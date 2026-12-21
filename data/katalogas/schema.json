@@ -46,33 +46,13 @@
    "properties": {
     "id": {
      "type": "string",
-     "pattern": "^(PK|PV)-[A-Z]{3,4}-[0-9a-f]{8}$",
-     "description": "PK = parduotuvės produktas, PV = procedūrinis variantas; 8 hex = stabili maiša (kategorija + gamintojas + modelis + matmenys + šaltinis)"
+     "pattern": "^(PK|PV|PF)-[A-Z]{3,4}-[0-9a-f]{8}$",
+     "description": "PK = parduotuvės produktas (importas), PV = procedūrinis variantas, PF = FABLE įrašas; 8 hex = stabili maiša (kategorija + gamintojas + modelis + matmenys + šaltinis)"
     },
     "kategorija": {
      "type": "string",
-     "enum": [
-      "langai",
-      "durys",
-      "stogai",
-      "fasadai",
-      "grindys",
-      "sienos",
-      "lubos",
-      "laiptai",
-      "turekliai",
-      "virtuves",
-      "vonios",
-      "sviestuvai",
-      "baldai",
-      "aplinka",
-      "dekoras",
-      "medziagos",
-      "langu-priedai",
-      "laiptu-priedai",
-      "vonios-priedai",
-      "virtuves-priedai"
-     ]
+     "pattern": "^[a-z0-9-]+$",
+     "description": "Kategorijos raktas (langai, durys, … arba nauja – FABLE: docs/VISKAS-NAMUOSE.md); rodomas pavadinimas – N.Variantai.registruok(kat, pavadinimas)"
     },
     "tipas": {
      "type": "string",
@@ -233,7 +213,8 @@
        "type": "string",
        "enum": [
         "informatorius",
-        "procedurinis"
+        "procedurinis",
+        "fable"
        ]
       },
       "nuoroda": {
@@ -290,7 +271,10 @@
        "nera-matmenu",
        "dublikatas-pasalintas",
        "lygis-neapskaiciuotas",
-       "kaina-prielaida"
+       "kaina-prielaida",
+       "nera-gamintojo",
+       "nera-modelio",
+       "neprasta-kaina"
       ]
      }
     },
@@ -339,6 +323,13 @@
         "null"
        ],
        "description": "Esamos medžiagos id (data/materials, MAT-…), kai variantas tik nuoroda į jau turimą medžiagą"
+      },
+      "ekvivalentas": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Tikram gaminiui: artimiausio procedūrinio varianto id (3D ir modelio kaina imami iš jo)"
       }
      }
     },
@@ -401,6 +392,10 @@
        "description": "Varianto savybės, kurių modelis dar nepalaiko (rodoma pastaba, kad aprašas ≠ 3D)"
       }
      }
+    },
+    "tikras": {
+     "type": "boolean",
+     "description": "Parduotuvės produktas, praėjęs automatinę patikrą (gamintojas, modelis, matmenys, kaina, nuoroda, data ≤ 90 d., ne dublikatas, ne išskirtis) – rodomas programoje su ženkleliu „tikras gaminys“"
     }
    }
   }

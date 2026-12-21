@@ -5,13 +5,13 @@
  * rebuild iš N.Terrain.ground ir tų pačių taisyklių kaip i-site.js kuokštai (namas +60 cm, dangos, takai, nuovažos, gatvė, kaimynai, statūs šlaitai).
  * Stiebeliai išnyksta su atstumu (mažėja iki 0), siūbuoja vėjyje, priima šešėlius; spalva – nuo tamsios šaknies iki šviesios viršūnės,
  * makro dėmės (sausesnės / sodresnės) – derinta su Aplinkos (i-env.js) prislopinta žole (#76885a).
- * Lygiai: Žema – spindulys 8 m, 3 stiebeliai kuokšte, be vėjo; Vidutinė – 14 m, 4; Aukšta – 20 m, 6. Kamera > 30 m virš žemės – nepiešiama.
+ * Lygiai: Žema – spindulys 8 m, 3 stiebeliai kuokšte, be vėjo; Vidutinė – 14 m, 4; Aukšta – 18 m, 6. Kamera > 30 m virš žemės – nepiešiama.
  * Išjungti: p.site.grass3d === false (Aplinkos jungiklis) arba N.GL_ZOLE_OFF = true. */
 (function () {
   const N = window.N, T = window.THREE;
   if (!N || !T || !N.View3D) return;
   const P = N.View3D.prototype, _rebuild = P.rebuild, G = N.G;
-  const LVQ = { low: { R: 8, cell: 0.5, blades: 3, wind: 0 }, med: { R: 14, cell: 0.4, blades: 4, wind: 1 }, high: { R: 20, cell: 0.36, blades: 6, wind: 1 } };
+  const LVQ = { low: { R: 8, cell: 0.5, blades: 3, wind: 0 }, med: { R: 14, cell: 0.4, blades: 4, wind: 1 }, high: { R: 18, cell: 0.38, blades: 6, wind: 1 } };
   const ground = (p, x, y) => { try { const g = N.Terrain.ground(p, x, y); return isFinite(g) ? g : -45; } catch (e) { return -45; } };
   const edgeNear = (pts, x, y, d) => { for (let i = 0; i < pts.length; i++) { const pr = G.proj(pts[i], pts[(i + 1) % pts.length], [x, y]); if (pr.d < d) return true; } return false; };
   /** Tos pačios taisyklės kaip i-site.js noGrassTest (namas, dangos, takai, nuovažos, i-env keep – gatvė, kaimynai). */
@@ -49,7 +49,7 @@
     const pos = [], uv = [], col = [], idx = [], r = (() => { let a = 99; return () => (a = (a * 16807) % 2147483647) / 2147483647; })();
     const root = new T.Color('#46602f'), tip = new T.Color('#8a9f5c'), c = new T.Color();
     for (let b = 0; b < n; b++) {
-      const a = r() * Math.PI * 2, ox = (r() - 0.5) * lv.cell * 0.9, oz = (r() - 0.5) * lv.cell * 0.9, h = 0.22 + r() * 0.3, w = 0.03 + r() * 0.018, lean = 0.06 + r() * 0.16;
+      const a = r() * Math.PI * 2, ox = (r() - 0.5) * lv.cell * 0.9, oz = (r() - 0.5) * lv.cell * 0.9, h = 0.15 + r() * 0.22, w = 0.028 + r() * 0.016, lean = 0.06 + r() * 0.16;
       const ca = Math.cos(a), sa = Math.sin(a), base = pos.length / 3;
       [0, 0.45, 0.8, 1].forEach((t, k) => {
         const ww = k === 3 ? 0 : w * (1 - t * 0.7), y = h * t, bend = lean * t * t;
@@ -73,14 +73,14 @@
     g.boundingSphere = new T.Sphere(new T.Vector3(), 1e6);
     return g;
   }
-  const UNI = { uCam: { value: new T.Vector3() }, uCell: { value: 0.35 }, uR: { value: 16 }, uT: { value: 0 }, uWind: { value: 1 }, uMap: { value: null }, uRect: { value: new T.Vector4() }, uMapN: { value: new T.Vector2(1, 1) } };
+  const UNI = { uTint: { value: new T.Color(1, 1, 1) }, uCam: { value: new T.Vector3() }, uCell: { value: 0.35 }, uR: { value: 16 }, uT: { value: 0 }, uWind: { value: 1 }, uMap: { value: null }, uRect: { value: new T.Vector4() }, uMapN: { value: new T.Vector2(1, 1) } };
   let MAT = null;
   function grassMat() {
     if (MAT) return MAT;
     const m = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.9, metalness: 0 });
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, UNI);
-      sh.vertexShader = `uniform vec3 uCam; uniform float uCell; uniform float uR; uniform float uT; uniform float uWind; uniform sampler2D uMap; uniform vec4 uRect; uniform vec2 uMapN;
+      sh.vertexShader = `uniform vec3 uTint; uniform vec3 uCam; uniform float uCell; uniform float uR; uniform float uT; uniform float uWind; uniform sampler2D uMap; uniform vec4 uRect; uniform vec2 uMapN;
         attribute vec2 aOff; varying float vGl;
         float gh(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
         float gn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(gh(i), gh(i + vec2(1, 0)), f.x), mix(gh(i + vec2(0, 1)), gh(i + vec2(1, 1)), f.x), f.y); }
@@ -107,7 +107,7 @@
           lp.z += uWind * (cos(uT * 1.3 + wp.y * 0.27) * 0.4) * 0.1 * bend;
           vec3 transformed = vec3(wp.x, mp.r - 0.01, wp.y) + lp;
           vGl = gpat;
-          vColor.rgb *= mix(vec3(1.04, 1.0, 0.85), vec3(0.9, 1.02, 0.95), gpat) * (0.85 + 0.25 * h3);`);
+          vColor.rgb *= mix(vec3(1.04, 1.0, 0.85), vec3(0.9, 1.02, 0.95), gpat) * (0.85 + 0.25 * h3) * uTint;`);
       sh.fragmentShader = 'varying float vGl;\n' + sh.fragmentShader;
     };
     m.customProgramCacheKey = () => 'gl-grass';
@@ -132,7 +132,7 @@
   }
   P.rebuild = function (...a) {
     const r = _rebuild.apply(this, a);
-    try { if (this._glGrassMap) { this._glGrassMap.tex.dispose(); this._glGrassMap = null; } this._glGrass = null; build(this); } catch (e) { console.error('GRAFIKA-L žolė', e); }
+    try { if (this._glGrassMap) { this._glGrassMap.tex.dispose(); this._glGrassMap = null; } this._glGrass = null; build(this); season(this); } catch (e) { console.error('GRAFIKA-L žolė', e); }
     return r;
   };
   const al0 = P._applyLevel;
@@ -146,8 +146,26 @@
   N.GL.hooks.push((view, now) => {
     const g = view._glGrass; if (!g) return;
     const c = view.cam.position; UNI.uCam.value.copy(c); UNI.uT.value = now / 1000;
+    // orbitoje iš viršaus žolės centras slenka link taikinio (namo), kad tanki žolė būtų matomoje vietoje, ne po kamera
+    if (view.mode !== 'walk' && view.orbit) { const t = view.orbit.target, k = Math.min(0.75, Math.max(0, (c.y - t.y - 1.5) / 12)); UNI.uCam.value.x += (t.x - c.x) * k; UNI.uCam.value.z += (t.z - c.z) * k; }
     // aukštai virš žemės (orbita iš toli) – nepiešiama
-    g.visible = c.y < 30 && (view.cam.position.distanceTo(view.orbit && view.mode !== 'walk' ? view.orbit.target : c) < 60 || view.mode === 'walk');
+    g.visible = !view._glPT && !view._glWinter && c.y < 30 && (view.cam.position.distanceTo(view.orbit && view.mode !== 'walk' ? view.orbit.target : c) < 60 || view.mode === 'walk');
   });
-  N.GL.grass = { build, LVQ };
+  // kelių spindulių sekimas (renderPathTraced) mato tik tikrą geometriją – šešėliuoklėje išdėstyta žolė tada paslepiama
+  const pt0 = P.renderPathTraced;
+  if (pt0) P.renderPathTraced = async function () {
+    this._glPT = true; if (this._glGrass) this._glGrass.visible = false;
+    try { return await pt0.apply(this, arguments); } finally { this._glPT = false; }
+  };
+  /** Sezonas (derinta su i-site.js TUFT_TINT): pavasaris – gaivesnė, ruduo – gelsva, žiemą tankios žolės nėra (kaip kuokštų). */
+  const TINT = { spring: '#e8ffd0', summer: '#ffffff', autumn: '#e6b860', winter: '#f0f3f5' };
+  function season(view) {
+    const p = view.p, s = (N.Core && N.Core.site && N.Core.site.seasonOf) ? N.Core.site.seasonOf(p) : 'summer';
+    UNI.uTint.value.set(TINT[s] || '#ffffff'); view._glWinter = s === 'winter';
+    if (N.GL.trees && N.GL.trees.season) N.GL.trees.season(s);
+    view.dirty = true;
+  }
+  if (N.Site3D && N.Site3D.setTime) { const st0 = N.Site3D.setTime; N.Site3D.setTime = function (view) { const r = st0.apply(this, arguments); try { season(view); } catch (e) { console.error('GRAFIKA-L sezonas', e); } return r; }; }
+  N.GL.season = season;
+  N.GL.grass = { build, LVQ, season };
 })();

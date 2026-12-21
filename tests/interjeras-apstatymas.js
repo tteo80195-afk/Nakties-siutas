@@ -100,6 +100,18 @@ const srv = http.createServer((q, s) => {
     });
     ok(roof.bad.length === 0, `pastogės baldai ir lempos telpa po stogu (${roof.n} daiktų)` + (roof.bad.length ? ': ' + roof.bad.slice(0, 4).join('; ') : ''));
   }
+  { // VISKAS NAMUOSE: kino, sporto salės ir techninės patalpos gauna naują įrangą (kino komplektas, sporto komplektai, filtras / siurblys / valdiklių spinta)
+    const eq = await pg.evaluate(() => {
+      const out = {};
+      for (const ty of ['cinema', 'gym', 'tech']) {
+        N.App.newFromTemplate('vila-220'); const p = N.App.p;
+        const r = p.rooms.filter((q) => q.type === 'living').sort((a, b) => N.roomArea(b) - N.roomArea(a))[0]; r.type = ty;
+        N.furnishRoom(p, r, { mode: 'replace' }); out[ty] = N.roomItems(p, r).map((i) => i.cat).filter((c) => /^ik-/.test(c));
+      }
+      return out;
+    });
+    ok(eq.cinema.some((c) => /^ik-cinema-/.test(c)) && eq.gym.some((c) => /^ik-gym-/.test(c)) && eq.tech.some((c) => /^ik-(filter|vacuum|smart)-/.test(c)), 'kino / sporto / techninė patalpa apstatoma nauja įranga: ' + JSON.stringify(eq));
+  }
   ok(!errs.length, 'konsolės klaidų: ' + errs.length + (errs.length ? ' ' + errs[0] : ''));
   await b.close(); srv.close();
   if (fails.length) { console.log('KRITO: ' + fails.length); process.exit(1); }

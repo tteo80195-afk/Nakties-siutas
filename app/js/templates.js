@@ -1403,7 +1403,7 @@
 
   def('su-kabinetu-garazu', 'Dviaukštis su dvivietčiu garažu', 'Dviejų aukštų namas su dvivietčiu garažu, kabinetu ir keturiais miegamaisiais.', ['dviaukštis', 'su garažu', 'didelis'], () =>
     house({
-      id: 'su-kabinetu-garazu', name: 'Dviaukštis su dvivietčiu garažu', W: 1580, // K3: svečių kambarys ≥ 2,6 m
+      id: 'su-kabinetu-garazu', name: 'Dviaukštis su dvivietčiu garažu', W: 1800, // K3: svečių kambarys ≥ 2,6 m
       D: 1040, Lw: 660, Ht: 420, Cw: 240,
       top: [['office', 'Kabinetas', 340], ['bath', 'Vonia', 280, { win: 'Vonios' }], ['bedroom', 'Svečių kambarys', '*']],
       bottom: [['hall', 'Prieškambaris', 300, { ext: { type: 'ext-alu-side' } }], ['laundry', 'Skalbykla', 200], ['tech', 'Techninė patalpa', '*']],

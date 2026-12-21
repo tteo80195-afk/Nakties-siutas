@@ -27,7 +27,7 @@ KAT.forEach((k) => {
   });
 });
 /* generatorius = failai (struktūra); kainų nuokrypis – tik pranešimas */
-const G = require('../tools/variantai-gen.js').sukurk();
+const G = require('../tools/variantai-gen.js').sukurk({ procedurinis: true });
 let kainuNuokrypis = 0;
 Object.keys(G).forEach((k) => {
   const nauji = JSON.parse(G[k]).irasai, seni = rd(k + '-variantai.json');

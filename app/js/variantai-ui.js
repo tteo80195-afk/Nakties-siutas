@@ -23,7 +23,7 @@
 .vk-kort canvas{width:100%;aspect-ratio:1;border-radius:var(--r-sm,6px);background:var(--soft2,#f5f6f8)}
 .vk-kort b{font-weight:600;font-size:var(--fs-sm,12.5px);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .vk-kaina{font-size:var(--fs-sm,12.5px);color:var(--ink2,#424955)}
-.vk-lyg{font-size:var(--fs-xs,11px);color:var(--mut,#5d6573)}
+.vk-zen{justify-self:start;font-size:var(--fs-xs,11px);font-weight:600;background:var(--good,#0f9d58);color:#fff;border-radius:var(--r-pill,999px);padding:1px 8px}.vk-lyg{font-size:var(--fs-xs,11px);color:var(--mut,#5d6573)}
 .vk-det{border:1px solid var(--line,#e4e6eb);background:var(--card,#fff);border-radius:var(--r-lg,16px);padding:var(--sp-4,16px);display:grid;grid-template-columns:minmax(220px,380px) 1fr;gap:var(--sp-4,16px)}
 .vk-det[hidden]{display:none}
 .vk-vaizdas{aspect-ratio:1;border-radius:var(--r-md,10px);background:var(--soft2,#f5f6f8);overflow:hidden;position:relative}
@@ -64,7 +64,7 @@
     if (!document.getElementById('vk-css')) { const s = document.createElement('style'); s.id = 'vk-css'; s.textContent = CSS; document.head.appendChild(s); }
     host.innerHTML = '';
     host.classList.add('vk');
-    const S = { kat: opts.kategorija || 'langai', f: { stiliai: [], unikalus: true, taikomas: !!opts.taikomas, objektai: opts.objektai || null, tipas: opts.tipas || null }, rodyti: PAGE, sel: null, raw: null };
+    const S = { kat: opts.kategorija || 'langai', f: { stiliai: [], unikalus: true, taikomas: !!opts.taikomas, objektai: opts.objektai || null, tipas: opts.tipas || null, cats: opts.cats || null }, rodyti: PAGE, sel: null, raw: null };
     const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
     const tabs = el('div', 'vk-tabs'), filt = el('div', 'vk-filtrai'), sar = el('div', 'vk-grid'), daugiau = el('button', 'vk-daugiau', 'Rodyti daugiau'), det = el('div', 'vk-det');
     det.hidden = true; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Kategorijos');
@@ -74,7 +74,7 @@
       tabs.innerHTML = '';
       (opts.kategorijos || V.kategorijos().filter((k) => V.KATEGORIJOS[k] && k !== 'medziagos')).forEach((k) => {
         const b = el('button', '', esc(V.KATEGORIJOS[k] || k)); b.type = 'button'; b.setAttribute('aria-pressed', String(k === S.kat)); b.dataset.kat = k;
-        b.onclick = () => { S.kat = k; S.f = { stiliai: [], unikalus: true, taikomas: !!opts.taikomas, objektai: opts.objektai || null, tipas: opts.tipas || null }; S.rodyti = PAGE; closeDet(); renderAll(); };
+        b.onclick = () => { S.kat = k; S.f = { stiliai: [], unikalus: true, taikomas: !!opts.taikomas, objektai: opts.objektai || null, tipas: opts.tipas || null, cats: opts.cats || null }; S.rodyti = PAGE; closeDet(); renderAll(); };
         tabs.appendChild(b);
       });
     }
@@ -98,15 +98,19 @@
       const num = (key, t) => { const i = el('input'); i.type = 'number'; i.min = '0'; i.step = '1'; i.value = S.f[key] == null ? '' : S.f[key]; i.setAttribute('aria-label', t); i.onchange = () => { S.f[key] = i.value === '' ? null : Math.max(0, +i.value); S.rodyti = PAGE; renderAll(); }; return lab(t, i); };
       const tp = el('select'); tp.setAttribute('aria-label', 'Tipas'); tp.innerHTML = '<option value="">Visi tipai</option>' + tipai.map((t) => `<option value="${esc(t)}"${S.f.tipas === t ? ' selected' : ''}>${esc(t)}</option>`).join('');
       tp.onchange = () => { S.f.tipas = tp.value || null; S.rodyti = PAGE; renderAll(); };
+      const sr = el('select'); sr.className = 'vk-saltinis'; sr.setAttribute('aria-label', 'Rodyti');
+      const nr = V.all(S.kat).filter((r) => r.saltinis.tipas === 'informatorius' && (!opts.taikomas || r.taikymas)).length;
+      sr.innerHTML = '<option value="">Visi variantai ir gaminiai</option><option value="informatorius"' + (S.f.saltinis === 'informatorius' ? ' selected' : '') + '>Tik tikri gaminiai (' + nr + ')</option><option value="procedurinis"' + (S.f.saltinis === 'procedurinis' ? ' selected' : '') + '>Tik programos variantai</option>';
+      sr.onchange = () => { S.f.saltinis = sr.value || null; S.rodyti = PAGE; renderAll(); };
       const q = el('input'); q.type = 'search'; q.value = S.f.q || ''; q.placeholder = 'Pavadinimas, gamintojas…'; q.setAttribute('aria-label', 'Paieška');
       q.onchange = () => { S.f.q = q.value.trim() || null; S.rodyti = PAGE; renderAll(); };
       const sena = el('input'); sena.type = 'checkbox'; sena.checked = !!S.f.slepkSenas; sena.id = 'vk-sena'; sena.onchange = () => { S.f.slepkSenas = sena.checked; renderAll(); };
       const slabel = el('label', '', ''); slabel.setAttribute('for', 'vk-sena'); slabel.append(sena, document.createTextNode(' Slėpti pasenusias kainas'));
       const nera = el('input'); nera.type = 'checkbox'; nera.checked = !!S.f.slepkBeKainos; nera.id = 'vk-nera'; nera.onchange = () => { S.f.slepkBeKainos = nera.checked; renderAll(); };
       const nlabel = el('label', '', ''); nlabel.setAttribute('for', 'vk-nera'); nlabel.append(nera, document.createTextNode(' Slėpti be kainos'));
-      const clr = el('button', 'vk-valyti', 'Išvalyti filtrus'); clr.type = 'button'; clr.onclick = () => { S.f = { stiliai: [], unikalus: true, taikomas: !!opts.taikomas, objektai: opts.objektai || null, tipas: opts.tipas || null }; S.rodyti = PAGE; renderAll(); };
+      const clr = el('button', 'vk-valyti', 'Išvalyti filtrus'); clr.type = 'button'; clr.onclick = () => { S.f = { stiliai: [], unikalus: true, taikomas: !!opts.taikomas, objektai: opts.objektai || null, tipas: opts.tipas || null, cats: opts.cats || null }; S.rodyti = PAGE; renderAll(); };
       const cnt = el('span', 'vk-n', 'Rasta: <b class="vk-viso">' + fc.viso + '</b>' + (fc.kaina.min != null ? ' · kainos ' + Math.round(fc.kaina.min) + '–' + Math.round(fc.kaina.max) + ' €' : ''));
-      row.append(num('min', 'Kaina nuo, €'), num('max', 'Kaina iki, €'), lab('Tipas', tp), lab('Paieška', q), slabel, nlabel, clr, cnt);
+      row.append(num('min', 'Kaina nuo, €'), num('max', 'Kaina iki, €'), lab('Rodyti', sr), lab('Tipas', tp), lab('Paieška', q), slabel, nlabel, clr, cnt);
       filt.append(lyg, st, row);
     }
     function priceTxt(r) { return V.kainaTekstas(r); }
@@ -118,7 +122,9 @@
       S.raw.slice(0, S.rodyti).forEach((r) => {
         const b = el('button', 'vk-kort'); b.type = 'button'; b.dataset.id = r.id; b.setAttribute('aria-pressed', String(S.sel === r.id));
         const c = el('canvas'); c.width = 160; c.height = 160; c.dataset.id = r.id;
-        b.append(c, el('b', '', esc(r.pavadinimas)), el('span', 'vk-kaina', esc(priceTxt(r))), el('span', 'vk-lyg', r.kainosLygis ? esc(V.LYGIAI[r.kainosLygis]) : ''));
+        const real = r.saltinis.tipas === 'informatorius';
+        b.append(c, el('b', '', esc(r.pavadinimas)), el('span', 'vk-kaina', esc(priceTxt(r))), el('span', 'vk-lyg', (r.kainosLygis ? esc(V.LYGIAI[r.kainosLygis]) : '') + (real && r.saltinis.parduotuve ? ' · ' + esc(r.saltinis.parduotuve) : '')));
+        if (real) b.insertBefore(el('span', 'vk-zen', 'Tikras gaminys'), c.nextSibling);
         b.onclick = () => openDet(r.id);
         sar.appendChild(b); if (io) io.observe(c); else paint(c);
       });
@@ -134,11 +140,12 @@
       S.sel = id; [...sar.children].forEach((c) => c.setAttribute && c.setAttribute('aria-pressed', String(c.dataset && c.dataset.id === id)));
       if (raf) cancelAnimationFrame(raf); if (rend) { rend.dispose(); rend = null; }
       const it = K.normalize(V.toKatRow(r)), g = K.gen3d(it), v = r.variantai || {}, p = v.parametrai || {};
-      const rows = [['Kategorija', V.KATEGORIJOS[r.kategorija] + (r.tipas ? ' · ' + r.tipas : '')], r.gamintojas ? ['Gamintojas', r.gamintojas] : null, r.matmenys ? ['Matmenys', r.matmenys.raw + ' mm'] : null,
+      const rows = [['Kategorija', V.pavadinimas(r.kategorija) + (r.tipas ? ' · ' + r.tipas : '')], r.gamintojas ? ['Gamintojas', r.gamintojas] : null, r.matmenys ? ['Matmenys', r.matmenys.raw + ' mm'] : null,
         (v.spalvos || []).length ? ['Spalva', v.spalvos.join(', ')] : null, (v.medziagos || []).length ? ['Medžiaga', v.medziagos.join(', ')] : null,
         ...Object.keys(p).filter((k) => !/^(lizdai|medziaga)$/.test(k)).map((k) => [k[0].toUpperCase() + k.slice(1), p[k]]),
         ['Kaina', priceTxt(r)], r.kainosLygis ? ['Kainos lygis', V.LYGIAI[r.kainosLygis]] : null, (r.stiliai || []).length ? ['Stiliai', r.stiliai.map((s) => V.STILIAI[s] || s).join(', ')] : null,
-        r.saltinis.tipas === 'informatorius' ? ['Šaltinis', (r.saltinis.parduotuve || 'parduotuvė') + (r.saltinis.data ? ', kaina ' + r.saltinis.data : '')] : ['Šaltinis', 'projekto kainynas'],
+        r.saltinis.tipas === 'informatorius' ? ['Tikras gaminys', 'taip – ' + (r.saltinis.parduotuve || 'parduotuvė') + (r.saltinis.data ? ', kaina patikrinta ' + r.saltinis.data : '')] : ['Šaltinis', 'projekto kainynas'],
+        r.saltinis.tipas === 'informatorius' && r.vizualas && r.vizualas.ekvivalentas ? ['3D ir modelio kaina', 'artimiausias programos modelio variantas (tipas, matmenys, spalva); parduotuvės kaina rodoma aukščiau'] : null,
         r.taikymas && (r.taikymas.netaikoma || []).length ? ['Pastaba', 'Programos modelyje šiuo metu netaikoma: ' + r.taikymas.netaikoma.join(', ')] : null,
         r.saltinis.nuoroda ? ['Nuoroda', `<a href="${esc(r.saltinis.nuoroda)}" target="_blank" rel="noopener">Atidaryti pas pardavėją</a>`] : null].filter(Boolean);
       det.hidden = false;

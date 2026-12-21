@@ -8,7 +8,7 @@
 //  3) (kritikas 31 B2) mansardoje nė vienas baldas neaukštesnis už nuožulnias lubas toje vietoje (N.TplPlus.roofClash: viršus
 //     z + aukštis lyginamas su N.Attic.ceilAt daikto pagrindo kampuose) – „baldai neišlenda per stogą“;
 //  4) (Kokybė) kolona (p.supports kind 'column') nestovi gyvenamojo kambario (svetainė, miegamasis, vaikų, virtuvė, valgomasis,
-//     kabinetas) viduje toliau nei 30 cm nuo sienos ir nekerta baldo;
+//     kabinetas) viduje toliau nei 30 cm nuo sienos, nestovi ant laiptų pėdsako / angoje ir nekerta baldo;
 //  5) apsaugų pranešimų nėra (N.Apsaugos.check – pvz. „Garažas uždėtas ant Techninė patalpa“).
 // Baziniai šablonai, kurių pataisymas keičia auksinius (tests/golden.js), surašyti WAIT – „laukia P sprendimo“: jų radiniai
 // spausdinami, bet nekrenta; jei toks šablonas jau švarus – pranešama, kad jį reikia išbraukti iš WAIT. Naujas bazinis
@@ -62,6 +62,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
           const xy = [c.x, c.y], out = [];
           const room = p.rooms.find((r) => r.level === c.level && LIVE.includes(r.type) && r.pts && r.pts.length >= 3 && G.inPoly(xy, r.pts));
           if (room && !N.levelGeom(p, c.level).walls.some((w) => w.kind !== 'fence' && G.proj(w.a, w.b, xy).d <= (w.t || 12) / 2 + 30)) out.push(`[kolona kambaryje] ${room.name} (${c.level}): ${Math.round(c.x)}, ${Math.round(c.y)}`);
+          if (p.items.some((it) => (N.ITEMS[it.cat] || {}).stairs && (it.level === c.level || it.level === c.level - 1) && N.stairHoleParts(it, 0).some((pp) => G.inPoly(xy, pp)))) out.push(`[kolona laiptuose] (${c.level}): ${Math.round(c.x)}, ${Math.round(c.y)}`);
           const hw = ((N.Core.Structure.colRow(c, p) || {}).bMm || 100) / 20;
           p.items.filter((it) => it.level === c.level && !SOFT.test(it.cat) && !(N.ITEMS[it.cat] || {}).ceiling && !(N.ITEMS[it.cat] || {}).stairs).forEach((it) => {
             const dm = N.itemDims(it), P = G.itemPts(it, dm.w, dm.d), xs = P.map((q) => q[0]), ys = P.map((q) => q[1]);
