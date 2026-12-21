@@ -66,6 +66,7 @@
   function metrics(p, opts) {
     const e = N.estimate(p, { extras: false });
     let days = null, energy = null, cls = null;
+    if (opts && opts.lite) return { cost: e.total, days, energy, cls }; // tik kaina (greita lentelė „kas keičiasi“)
     try { days = N.Schedule.simulate(p, e, (opts && opts.start) || startOf(p), { events: false }).total; } catch (x) { /* grafiko duomenų nėra */ }
     try { const en = N.Norms.energy(p); energy = en.costYear; cls = en.cls; } catch (x) { /* normų nėra */ }
     return { cost: e.total, days, energy, cls };
@@ -115,7 +116,7 @@
     const c = memo.get(p), key = (p._rev || 0) + '|' + (N.PRICES_REV || 0);
     if (c && c.key === key) return c.v;
     const v = {};
-    LV.forEach((lv) => { const ch = {}; NODES.forEach((n) => { ch[n.id] = lv; }); try { v[lv] = N.estimate(apply(p, ch).p, { extras: false }).total; } catch (e) { v[lv] = null; } });
+    LV.forEach((lv) => { const ch = {}; NODES.forEach((n) => { ch[n.id] = lv; }); try { v[lv] = N.estimate(apply(p, ch).p).total; } catch (e) { v[lv] = null; } });
     memo.set(p, { key, v });
     return v;
   }
@@ -142,7 +143,13 @@
     if (!p) return '';
     const cur = mode(p), T = totals(p);
     const btn = ([k, l]) => `<button type="button" class="btn sm${cur === k ? ' pri' : ''}" data-lvq="${k}" aria-pressed="${cur === k}" title="${esc(tt(k === 'own' ? 'Nieko nekeičiama – jūsų pasirinkimai lieka' : 'Visi mazgai (pamatai, sienos, šiltinimas, stogas, langai, šildymas, vėdinimas, grindys) perjungiami į šį lygį'))}">${esc(tt(l))}${T[k] != null ? `<small style="display:block;font-weight:400">${esc(eur(T[k]))}</small>` : ''}</button>`;
-    return `<div class="lvsw" role="group" aria-label="${esc(tt('Kokybės lygis'))}" style="margin:8px 0"><p class="mu" style="margin:0 0 4px">${esc(tt('Kokybės lygis'))}</p><div class="row" style="flex-wrap:wrap;gap:6px">${MODES.map(btn).join('')}</div></div>`;
+    return `<div class="lvsw" role="group" aria-label="${esc(tt('Kokybės lygis'))}" style="margin:8px 0"><p class="mu" style="margin:0 0 4px">${esc(tt('Kokybės lygis'))}</p><div class="row" style="flex-wrap:wrap;gap:6px">${MODES.map(btn).join('')}</div><details class="simd" data-lvdiff="1"><summary>${esc(tt('Kas keičiasi pagal lygį ir kiek kainuoja skirtumas'))}</summary><div class="lvd"></div></details></div>`;
   }
-  N.Levels = { LEVELS: LV, LABEL, nodes: NODES, find, apply, quote, table, metrics, MODES, mode, pick, totals, set, switchHtml };
+  /** „Kas keičiasi“: kiekvienam mazgui – ką parenka kiekvienas lygis ir kiek kainuoja skirtumas nuo „Optimaliai“ (tik kaina, be grafiko). */
+  function diffHtml(p) {
+    const T = table(p, { lite: true }), M = N.fmtMoney || ((v) => Math.round(v) + ' €');
+    const cell = (n, lv) => { const o = n.levels.find((x) => x.id === 'opt'), c = n.levels.find((x) => x.id === lv); if (!c.ok) return `<td class="mu">${esc(tt('netinka'))}: ${esc(c.why)}</td>`; const d = lv === 'opt' || o.cost == null ? null : c.cost - o.cost; return `<td>${esc(tt(c.choice))}${d == null ? '' : ` <b style="white-space:nowrap">${d >= 0 ? '+' : '−'}${esc(M(Math.abs(d)))}</b>`}</td>`; };
+    return `<table class="ovt"><thead><tr><th>${esc(tt('Mazgas'))}</th>${LV.map((lv) => `<th>${esc(tt(LABEL[lv]))}</th>`).join('')}</tr></thead><tbody>${T.nodes.map((n) => `<tr><td><b>${esc(tt(n.name))}</b></td>${LV.map((lv) => cell(n, lv)).join('')}</tr>`).join('')}</tbody></table><p class="mu">${esc(tt('Skirtumas – kiek pasikeičia sąmata, jei šį mazgą pakeistumėte į lygį, palyginti su „Optimaliai“ (mazgai nepriklausomi, bendra suma – viršuje prie mygtukų).'))}</p>`;
+  }
+  N.Levels = { diffHtml, LEVELS: LV, LABEL, nodes: NODES, find, apply, quote, table, metrics, MODES, mode, pick, totals, set, switchHtml };
 })();

@@ -560,7 +560,7 @@
   /* Kokybės lygio jungiklis (Ekonomiškai / Optimaliai / Premium / Rinksiuosi pats) – sąmatos skydelyje ir Statybos skydelyje; N.Levels.switchHtml (sprendimu-lygiai.js) */
   if (N.Levels && N.Levels.switchHtml) {
     const pc = A.panelCost;
-    if (pc) A.panelCost = function () { return N.Levels.switchHtml(this.p) + pc.apply(this, arguments); };
+    if (pc) A.panelCost = function () { let ex = ''; try { ex = N.PriceUnc && N.PriceUnc.prelimHtml ? N.PriceUnc.prelimHtml(this.est()) : ''; } catch (e) { ex = ''; } return N.Levels.switchHtml(this.p) + pc.apply(this, arguments) + ex; };
     document.addEventListener('click', (e) => {
       const b = e.target.closest && e.target.closest('[data-lvq]'); if (!b || !A.p || !N.Levels) return;
       const r = N.Levels.set(A, b.dataset.lvq);
@@ -616,6 +616,7 @@
   const stName = (k) => t((N.GROUP_NAMES || {})[k] || k);
   const fN = (v, d = 1) => (N.fmtN ? N.fmtN(v, d) : String(Math.round(v * 10 ** d) / 10 ** d));
   const dStr = (d) => d.toLocaleDateString(N.LOCALE, { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const prl = (r, v) => (N.PriceUnc && N.PriceUnc.badge ? N.PriceUnc.badge({ id: r.id, src: r.src || ((N.PRICES[r.id] || {}).src === 'est' ? 'est' : 'sheet') }, v) : '');
   const UNIT = (u) => String(u || '').replace('.', '');
   B.model = function (app) {
     const e = app.est(), start = app.simStartDate(), M = app.simModel(start), plan = M.plan, ctx = M.ctx;
@@ -625,7 +626,7 @@
   B.materials = function (e) {
     return N.STAGES.filter((st) => st.key !== 'extras').map((st) => {
       const ls = e.lines.filter((l) => l.stage === st.key), by = new Map(), sums = {};
-      ls.forEach((l) => { const k = l.id + '|' + l.unit; const r = by.get(k) || { id: l.id, name: l.name, unit: l.unit, qty: 0, m: 0, d: 0, h: 0, extra: l.tag === 'extras' }; r.qty += l.qty; r.m += l.m; r.d += l.d; r.h += l.h; by.set(k, r); if (!r.extra) sums[UNIT(l.unit)] = (sums[UNIT(l.unit)] || 0) + l.qty; });
+      ls.forEach((l) => { const k = l.id + '|' + l.unit; const r = by.get(k) || { id: l.id, name: l.name, unit: l.unit, qty: 0, m: 0, d: 0, h: 0, src: l.src, extra: l.tag === 'extras' }; r.qty += l.qty; r.m += l.m; r.d += l.d; r.h += l.h; by.set(k, r); if (!r.extra) sums[UNIT(l.unit)] = (sums[UNIT(l.unit)] || 0) + l.qty; });
       return { key: st.key, name: stName(st.key), rows: [...by.values()], sums, m: ls.reduce((a, l) => a + l.m, 0), d: ls.reduce((a, l) => a + l.d, 0), h: ls.reduce((a, l) => a + l.h, 0) };
     }).filter((x) => x.rows.length);
   };
@@ -633,7 +634,7 @@
     let h = '';
     B.materials(m.e).forEach((g) => {
       const sm = ['m³', 'm²', 'm', 'vnt', 'kg', 't'].filter((u) => g.sums[u]).map((u) => `${fN(g.sums[u], g.sums[u] < 10 ? 2 : 0)} ${u}`).join(' · ');
-      h += `<h4 style="margin:10px 0 2px">${esc(g.name)} <span class="mu">${esc(sm)}</span></h4><table class="ovt"><thead><tr><th>${t('Kodas')}</th><th>${t('Pavadinimas')}</th><th style="text-align:right">${t('Kiekis')}</th><th>${t('Vnt.')}</th><th style="text-align:right">${t('Medžiaga')}</th><th style="text-align:right">${t('Darbas')}</th></tr></thead><tbody>${g.rows.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(t(r.name))}</td><td style="text-align:right">${fN(r.qty, r.qty < 10 ? 2 : 1)}</td><td>${esc(r.unit)}</td><td style="text-align:right">${Eu(r.m)}</td><td style="text-align:right">${Eu(r.d)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4"><b>${t('Iš viso')}</b></td><td style="text-align:right"><b>${Eu(g.m)}</b></td><td style="text-align:right"><b>${Eu(g.d)}</b></td></tr></tfoot></table>`;
+      h += `<h4 style="margin:10px 0 2px">${esc(g.name)} <span class="mu">${esc(sm)}</span></h4><table class="ovt"><thead><tr><th>${t('Kodas')}</th><th>${t('Pavadinimas')}</th><th style="text-align:right">${t('Kiekis')}</th><th>${t('Vnt.')}</th><th style="text-align:right">${t('Medžiaga')}</th><th style="text-align:right">${t('Darbas')}</th></tr></thead><tbody>${g.rows.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(t(r.name))}${prl(r, r.m + r.d)}</td><td style="text-align:right">${fN(r.qty, r.qty < 10 ? 2 : 1)}</td><td>${esc(r.unit)}</td><td style="text-align:right">${Eu(r.m)}</td><td style="text-align:right">${Eu(r.d)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4"><b>${t('Iš viso')}</b></td><td style="text-align:right"><b>${Eu(g.m)}</b></td><td style="text-align:right"><b>${Eu(g.d)}</b></td></tr></tfoot></table>`;
     });
     if (N.Layers && N.Layers.quantities) {
       try {
@@ -680,14 +681,14 @@
       const ls = m.e.lines.filter((l) => by.includes(l.stage) && !used.has(l) && l.m > 0 && l.tag !== 'extras');
       ls.forEach((l) => used.add(l));
       if (!ls.length) return;
-      const g = new Map(); ls.forEach((l) => { const k = l.id + '|' + l.unit; const r = g.get(k) || { id: l.id, name: l.name, unit: l.unit, qty: 0, m: 0 }; r.qty += l.qty; r.m += l.m; g.set(k, r); });
+      const g = new Map(); ls.forEach((l) => { const k = l.id + '|' + l.unit; const r = g.get(k) || { id: l.id, name: l.name, unit: l.unit, qty: 0, m: 0, src: l.src }; r.qty += l.qty; r.m += l.m; g.set(k, r); });
       out.push({ stage: s.name, start, order: new Date(start.getTime() - lead * 864e5), lead, rows: [...g.values()], total: ls.reduce((a, l) => a + l.m, 0) });
     });
     return out;
   };
   B.buyHtml = function (m) {
     const B2 = B.buy(m); let tot = 0;
-    return `<p><button type="button" class="btn sm" data-bpcsv="buy">CSV</button></p>` + B2.map((x) => { tot += x.total; return `<h4 style="margin:10px 0 2px">${esc(t(x.stage))} <span class="mu">${t('užsakyti iki {o} (pristatymas ≈ {l} d.), darbai prasideda {s}', { o: dStr(x.order), l: x.lead, s: dStr(x.start) })}</span></h4><table class="ovt"><tbody>${x.rows.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(t(r.name))}</td><td style="text-align:right">${fN(r.qty, r.qty < 10 ? 2 : 1)} ${esc(r.unit)}</td><td style="text-align:right">${Eu(r.m)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3"><b>${t('Etapo pirkiniai')}</b></td><td style="text-align:right"><b>${Eu(x.total)}</b></td></tr></tfoot></table>`; }).join('') + `<p><b>${t('Pirkinių (medžiagų) suma')}: ${Eu(tot)}</b></p>`;
+    return `<p><button type="button" class="btn sm" data-bpcsv="buy">CSV</button></p>` + B2.map((x) => { tot += x.total; return `<h4 style="margin:10px 0 2px">${esc(t(x.stage))} <span class="mu">${t('užsakyti iki {o} (pristatymas ≈ {l} d.), darbai prasideda {s}', { o: dStr(x.order), l: x.lead, s: dStr(x.start) })}</span></h4><table class="ovt"><tbody>${x.rows.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(t(r.name))}${prl(r, r.m)}</td><td style="text-align:right">${fN(r.qty, r.qty < 10 ? 2 : 1)} ${esc(r.unit)}</td><td style="text-align:right">${Eu(r.m)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3"><b>${t('Etapo pirkiniai')}</b></td><td style="text-align:right"><b>${Eu(x.total)}</b></td></tr></tfoot></table>`; }).join('') + `<p><b>${t('Pirkinių (medžiagų) suma')}: ${Eu(tot)}</b></p>`;
   };
   /** Savikaina vs kaina klientui: pagal sąmatos etapus; antkainis – N.Pro (Dokumentai → Statybininko įrankis). */
   B.costHtml = function (m) {
@@ -713,6 +714,7 @@
     a.href = url; a.download = (b.dataset.bpcsv === 'buy' ? 'pirkimai-pagal-etapus' : 'medziagu-ziniarastis') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   });
   document.addEventListener('toggle', (ev) => {
+    const d0 = ev.target; if (d0 && d0.matches && d0.matches('details[data-lvdiff]') && d0.open && A.p) { const bx = d0.querySelector('.lvd'); if (bx && bx.dataset.done !== String(A.p._rev)) { try { bx.innerHTML = N.Levels.diffHtml(A.p); bx.dataset.done = String(A.p._rev); } catch (e) { bx.innerHTML = `<p class="warn">${esc(String(e.message || e))}</p>`; } } return; }
     const d = ev.target; if (!d || !d.matches || !d.matches('details[data-bp]') || !d.open) return;
     const box = d.querySelector('.bpb'); if (!box || box.dataset.done === String(A.p && A.p._rev)) return;
     try {
@@ -738,6 +740,7 @@
   const rw0 = A.renderWallet;
   A.renderWallet = function () { const r = rw0.apply(this, arguments); try { lvSelSync(); } catch (e) { /* be juostos */ } return r; };
   const css = `
+.prl{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:9px;background:#fff1d6;color:#8a5a00;font-size:11px;font-weight:600;white-space:nowrap}.prlbox{margin-top:12px}
 .prl{display:inline-block;font:600 10px/1.5 Inter,sans-serif;color:light-dark(#6b7280,#9aa0aa);background:light-dark(#eceef1,#262a31);border-radius:6px;padding:0 5px;vertical-align:1px;letter-spacing:.02em}
 .simmc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .simmc div{background:var(--soft2);border-radius:12px;padding:9px 12px;border:1px solid var(--line)}

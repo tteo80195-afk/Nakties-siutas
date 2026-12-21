@@ -162,6 +162,16 @@
     "Pirkimų sąrašas pagal etapus ir datas": "Purchase list by stage and date",
     "Savikaina ir kaina klientui": "Cost and client price",
     "CSV": "CSV",
+    "Preliminari kaina – prielaida, tikslinama. Intervalas nuo {a} iki {b}.": "Preliminary price – an assumption, to be refined. Range {a} to {b}.",
+    "preliminari": "preliminary",
+    "Preliminarios kainos: {p} % sumos ({n} eil.)": "Preliminary prices: {p} % of the total ({n} lines)",
+    "intervalas nuo {a} iki {b}": "range {a} to {b}",
+    "Šios kainos – prielaidos pagal analogus ar nepatikrintas lenteles, o ne rangovo pasiūlymas; intervalas −15…+30 %. Patikslinkite su rangovu.": "These prices are assumptions based on analogues or unchecked tables, not a contractor quote; range −15…+30 %. Confirm with a contractor.",
+    "Kurios eilutės preliminarios": "Which lines are preliminary",
+    "netinka": "not possible",
+    "Mazgas": "Item",
+    "Kas keičiasi pagal lygį ir kiek kainuoja skirtumas": "What changes per level and the price difference",
+    "Skirtumas – kiek pasikeičia sąmata, jei šį mazgą pakeistumėte į lygį, palyginti su „Optimaliai“ (mazgai nepriklausomi, bendra suma – viršuje prie mygtukų).": "Difference – how much the estimate changes if you switch this item to the level, compared with “Optimal” (items are independent, the overall total is above, by the buttons).",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();
