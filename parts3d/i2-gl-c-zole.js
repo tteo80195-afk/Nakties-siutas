@@ -117,6 +117,10 @@
           float an = h4 * 6.2831, ca = cos(an), sa = sin(an);
           float hb = clamp(mp.b, 0.1, 1.0);
           vec3 lp = position * vec3(0.4 + 0.6 * hb, s * hb, 0.4 + 0.6 * hb); // trumpa veja – stiebeliai nelinksta ant takų
+          // nupjauta veja: tikslus 3–5 cm aukštis (uv.y – stiebelio aukščio dalis), be didelio atsitiktinumo; pereina į aukštesnę toliau
+          float fade = min(1.0, s / 0.55);
+          float lawnY = uv.y * (0.03 + 0.02 * h3) * step(0.02, s) * fade;
+          lp.y = mix(lawnY, lp.y, smoothstep(0.2, 0.55, hb));
           lp.xz *= step(0.02, s);
           lp = vec3(ca * lp.x - sa * lp.z, lp.y, sa * lp.x + ca * lp.z);
           float bend = uv.y * uv.y * s * hb;
