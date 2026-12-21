@@ -177,8 +177,8 @@
   const bays = (p) => scan(p).v;
   /** T67: informacinis radinys (unverified: true) – perdangos klojimo kryptis nenurodyta, priimta trumpesnė, o ilgesnė viršija ribą.
    *  Normų būsena „Nepatikrinta“ – pagal lauką unverified (norms.js). */
-  function dirFindings(p) {
-    return scan(p).dir.map((d) => ({
+  function dirFindings(p, skip) {
+    return scan(p).dir.filter((d) => !(skip && skip.has(d.li + '|' + d.kind))).map((d) => ({
       severity: 'patarimas', code: 'str-dir', str: true, unverified: true, level: d.li, roomId: null,
       title: t('Nepatikrinta: perdangos klojimo kryptis nenurodyta – priimta trumpesnė ({s} m)', { s: f1(d.span / 100) }),
       text: t('Nepatikrinta: {sl} – klojimo kryptis modelyje nenurodyta, todėl tarpatramis tikrintas trumpesne kryptimi (~{s} m ≤ {m} m). Kita kryptimi tarpatramis ~{o} m viršija ribą {m} m ({n}, {th} mm): jei plokštės ar sijos klojamos ilgesne kryptimi, reikia papildomų atramų.', { sl: slabName(d).toLowerCase(), s: f1(d.span / 100), o: isFinite(d.other) ? f1(d.other / 100) : '–', m: f1(d.row.maxSpanCm / 100), n: t(d.row.name).toLowerCase(), th: Math.round(d.row.tMm) }),
@@ -219,8 +219,17 @@
   }
 
   /** Radiniai normų formatu (structcheck.js kviečia vietoj senosios vienos perdangos patikros). */
+  /* S5 (kritika, 2026-12-21): vienai perdangai – vienas tarpatramio pranešimas su viena klojimo krypties prielaida: kelių laukų ir „kryptis nenurodyta“
+     radiniai sujungiami (rodomas didžiausias laukas; po jo sutvarkymo parodomas kitas – pasiūlymai tie patys). */
   function findings(p) {
-    return thinFindings(p).concat(noSupportFindings(p), dirFindings(p), bays(p).map((b) => {
+    const grp = new Map();
+    bays(p).forEach((b) => { const k = b.li + '|' + b.kind, g = grp.get(k); if (!g) grp.set(k, { b, n: 1, k }); else { g.n++; if (b.span > g.b.span) g.b = b; } });
+    const dirOf = new Map(scan(p).dir.map((d) => [d.li + '|' + d.kind, d]));
+    const skip = new Set(grp.keys());
+    return thinFindings(p).concat(noSupportFindings(p), dirFindings(p, skip), [...grp.values()].map((g) => { const f = spanFinding(p, g.b), ex = []; if (g.n > 1) ex.push(t('Tokių laukų šioje perdangoje: {n}; rodomas didžiausias.', { n: g.n })); if (dirOf.has(g.k)) ex.push(t('Prielaida: perdangos klojimo kryptis modelyje nenurodyta, todėl tikrinta trumpesne kryptimi.')); if (ex.length) f.text += ' ' + ex.join(' '); return f; }), colFindings(p), bigOpenFindings(p)); // TK-603 kolonos, TK-605 didelės angos
+  }
+  function spanFinding(p, b) {
+    {
       // patalpa nurodoma, jei laukas – vienoje patalpoje (kitaip – visas aukštas)
       const inR = p.rooms.filter((r) => { if (r.level !== b.li || N.isOutdoor(r) || r.pts.length < 3) return false; const q = G.bbox(r.pts); return q.x0 < b.rect.x1 - 30 && q.x1 > b.rect.x0 + 30 && q.y0 < b.rect.y1 - 30 && q.y1 > b.rect.y0 + 30; });
       const room = inR.length === 1 ? inR[0] : null;
@@ -234,7 +243,7 @@
         val: f1(b.span / 100) + ' m', lim: '≤ ' + f1(b.row.maxSpanCm / 100) + ' m', at: b.pt, bay: b,
         els: [{ k: 'pt', li: b.li, x: b.pt[0], y: b.pt[1] }, { k: 'seg', li: b.li, a: b.A, b: b.B, t: 8 }].concat(inR.map((r) => ({ k: 'room', id: r.id }))), // lauko patalpos – plane ir 3D
       };
-    }), colFindings(p), bigOpenFindings(p)); // TK-603 kolonos, TK-605 didelės angos
+    }
   }
 
   /* ---------- Pasiūlymai ---------- */

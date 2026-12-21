@@ -214,7 +214,7 @@
   // viena funkcija – N.Core.money(v, ctx) (core/format.js); čia – ploni apvalkalai senam kodui
   /** o.markup – antkainis % (statybininko kaina užsakovui), perduodamas aiškiai; globalių formatuotojų dokumentuose nekeičiame. */
   N.fmtMoney = (v, o) => N.Core.money(v, Object.assign({ ctx: 'doc' }, o));
-  N.fmtTer = (v) => N.Core.money(v, 'game');
+  N.fmtTer = (v) => N.Core.money(v); // 2026-12-21: tererių nebėra (savininkas) – „Biudžeto režimas“ eurais; vardas paliktas senam kodui
   N.fmtT = (v, o) => N.fmtMoney(v, o);
   N.fmtE = (v) => N.fmtMoney(v);
   /** T41: viena trukmės apvalinimo taisyklė – mėnesiai visada su 1 skaitmeniu po kablelio („14,0 mėn.“, ne „14 mėn.“). */

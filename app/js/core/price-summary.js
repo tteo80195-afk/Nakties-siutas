@@ -1,6 +1,6 @@
 /* T33 / V2-E1. Viena kaina (agentas S2). Failas: app/js/core/price-summary.js (kraunamas prieš model.js; viską skaito kvietimo metu).
    Priedai pagal statybų grafiką – KIEKIO EILUTĖS sąmatos etape „extras“ (N.Core.extrasLines → estimate.js): darbai, kurių nėra sąmatoje,
-   pasirinktos rizikų mažinimo priemonės, žiemos priemonės, laikinas šildymas (m²·d × €/m²·d), medžiagų brangimas statybų metu;
+   pasirinktos rizikų mažinimo priemonės, žiemos priemonės, laikinas šildymas (m²·d × €/m²·d);
    kiekvienos – kiekis, vieneto kaina ir pagrindimas iš grafiko (N.Schedule, 2 modelis, be netikėtumų, projekto pradžia ir priemonės).
    Grafikas skaičiuojamas iš sąmatos be priedų (est.base / est.subtotal), todėl ciklo nėra. Sąmatos suma est.total – VIENAS skaičius;
    sąmata be priedų rodoma tik kaip tarpinė suma. P50 / P90 – Monte Karlo (500 scenarijų su rizikomis R1–R12), rodomi kaip intervalas.
@@ -61,10 +61,9 @@
     const wp = ctx.winterPct ? (ctx.winterPct.min + ctx.winterPct.max) / 2 / 100 : 0;
     x.stages.forEach((s, i) => {
       const st = ctx.stages[i];
-      const w = s.cold > 0 ? st.mapped * wp : 0, h = s.heat > 0 ? s.heat * ctx.heatPerDay : 0, dr = s.extra - w - h;
+      const w = s.cold > 0 ? st.mapped * wp : 0, h = s.heat > 0 ? s.heat * ctx.heatPerDay : 0;
       if (w) L('winter', 'GRF-ZIE', t('Žiemos priemonės') + ' – ' + sn(st), 1, 'kompl.', w, t('{c} šaltų d. (< +5 °C): {k} % × etapo kaina {v}', { c: s.cold, k: nf(wp * 100, 1), v: E(st.mapped) }));
       if (h) L('heat', 'GRF-SIL', t('Laikinas šildymas') + ' – ' + sn(st), s.heat * ctx.area, 'm²·d', ctx.heatPerDay / ctx.area, t('{d} šildymo sezono d. × {a} m² × ≈ {k} €/m²·d – prielaida, tikslinama', { d: s.heat, a: nf(ctx.area, 1), k: nf(ctx.heatPerDay / ctx.area, 2) }));
-      if (Math.abs(dr) >= 0.005) L('drift', 'GRF-BRA', t('Medžiagų brangimas statybų metu') + ' – ' + sn(st), 1, 'kompl.', dr, t('medžiagos {m} × ≈ {r} %/m. × pusė statybos trukmės ({y} m. ÷ 2) – prielaida, tikslinama', { m: E(st.base * ctx.matShare), r: nf(ctx.drift * 100, 1), y: nf((x.finish || 0) / 365, 2) }));
     });
     xmemo.set(p, { key, lines: out });
     return out.map((l) => Object.assign({}, l));
@@ -89,7 +88,7 @@
     } catch (e) { console.warn('N.Core.Price', e); return null; }
   }
 
-  const KIND = { notInEst: 'Darbai, kurių nėra sąmatoje', geology: 'Geologiniai tyrimai neužsakyti (išbraukta iš sąmatos)', other: 'Kiti grafiko pokyčiai', winter: 'Žiemos priemonės', heat: 'Laikinas šildymas', drift: 'Medžiagų brangimas statybų metu' };
+  const KIND = { notInEst: 'Darbai, kurių nėra sąmatoje', geology: 'Geologiniai tyrimai neužsakyti (išbraukta iš sąmatos)', other: 'Kiti grafiko pokyčiai', winter: 'Žiemos priemonės', heat: 'Laikinas šildymas' };
   /** Viena kaina iš sąmatos: tarpinė suma (be priedų) + priedų eilutės (sugrupuotos pagal rūšį) = est.total. */
   function summary(p, o = {}) {
     const A = N.App;

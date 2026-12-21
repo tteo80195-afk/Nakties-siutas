@@ -1280,8 +1280,8 @@
         }
         return r;
       }).join('') + '</div>';
-      const need = PS ? PS.total : e.total, can = this.wallet.balance >= need;
-      h += `<div><h2>Statyba</h2><p class="mu">Jūsų tererių: <b>${N.fmtTer(this.wallet.balance)}</b>. ${can ? 'Užtenka visam namui.' : 'Visam namui neužtenka: trūksta ' + N.fmtTer(need - this.wallet.balance) + '.'}</p>
+      const B = this.budgetState ? this.budgetState() : { budget: null };
+      h += `<div><h2>Statyba</h2><p class="mu">${B.budget == null ? 'Biudžetas nenustatytas (viršuje – „Biudžetas“).' : (B.left >= 0 ? 'Biudžeto likutis: <b>' + N.fmtMoney(B.left) + '</b>.' : 'Biudžetas viršytas <b>' + N.fmtMoney(-B.left) + '</b>.')}</p>
         <div class="row simbig"><button class="btn acc w big" data-act="gobuild" aria-label="Statyti namą: atidaryti statybų simuliaciją">▶ Statyti</button></div>
         <div class="row"><button class="btn w" data-act="pdf">Atsisiųsti PDF</button></div>
         <div class="row"><button class="btn w" data-act="drawings">Brėžiniai: fasadai, pjūviai, DXF</button></div>
@@ -1379,11 +1379,6 @@
       if (info.idx >= info.stages.length) { sim.status = 'done'; this.locked = false; this.save(); this.applyStage(); this.renderPanel(); this.renderFloors(); this.toast('Namas pastatytas!'); return; }
       const cur = info.stages[info.idx];
       if (!sim.paid[cur.key]) {
-        if (this.wallet.balance < cur.cost) {
-          if (sim.blocked !== cur.name) { sim.blocked = cur.name; sim.status = 'paused'; this.renderPanel(); this.toast('Trūksta tererių etapui „' + cur.name + '“.'); }
-          return;
-        }
-        this.wallet.balance -= cur.cost;
         this.wallet.spent = (this.wallet.spent || 0) + cur.cost;
         sim.spent += cur.cost;
         sim.paid[cur.key] = true;
@@ -1411,7 +1406,6 @@
         if (ev.addCost) {
           st.cost += ev.addCost;
           if (sim.paid[st.key]) {
-            this.wallet.balance -= ev.addCost;
             this.wallet.spent = (this.wallet.spent || 0) + ev.addCost;
             sim.spent += ev.addCost;
             N.Store.setWallet(this.wallet);

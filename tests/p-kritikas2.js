@@ -99,16 +99,20 @@ const VB = 'Statybininkams: savikaina, antkainis, kaina užsakovui, savi įkaini
     }
   }
 
-  /* Tereriai */
+  /* Biudžeto režimas (S2, 2026-12-21: vietoj tererių) */
   const w0 = await pg.evaluate(() => document.querySelector('#wallet').title);
-  chk(w0 === TER, 'piniginės užuomina paaiškina tererius', w0);
-  await click('#wallet', 400);
-  const tp = await pg.evaluate(() => { const d = document.querySelector('#terPop'); return d ? d.textContent : null; });
-  chk(tp && /statybų žaidimo pinigai/.test(tp) && /eurais juostelėje/.test(tp), 'pirmą kartą paspaudus – trumpas paaiškinimas šalia piniginės', tp);
-  await click('#terPop [data-terok]', 300);
+  chk(/Biudžeto režimas/.test(w0) && /likutį arba viršijimą/.test(w0), 'biudžeto juostos užuomina paaiškina biudžeto režimą', w0);
   await click('#wallet', 500);
-  const dlg = await pg.evaluate(() => ({ open: document.querySelector('#dlg').open, pop: !!document.querySelector('#terPop'), tx: document.querySelector('#dlg').textContent.slice(0, 200) }));
-  chk(dlg.open && !dlg.pop && /Tereriai/.test(dlg.tx), 'vėliau paspaudus – piniginės langas', JSON.stringify(dlg));
+  const dlg = await pg.evaluate(() => ({ open: document.querySelector('#dlg').open, pop: !!document.querySelector('#terPop'), tx: document.querySelector('#dlg').textContent.slice(0, 200), inp: !!document.querySelector('#budIn') }));
+  chk(dlg.open && !dlg.pop && dlg.inp && /Biudžetas/.test(dlg.tx), 'paspaudus – biudžeto langas su įvesties lauku (eurais)', JSON.stringify(dlg));
+  await pg.fill('#budIn', '1000'); await pg.click('#dlgf button[value="ok"]'); await wait(400);
+  const ov = await pg.evaluate(() => ({ lab: document.querySelector('#wallet .wl').textContent, val: document.querySelector('#bal').textContent, over: document.querySelector('#wallet').classList.contains('over') }));
+  chk(/viršytas/.test(ov.lab) && /€/.test(ov.val) && ov.over, 'per mažas biudžetas – juosta rodo viršijimą (raudona)', JSON.stringify(ov));
+  await click('#wallet', 500); await pg.fill('#budIn', '99999999'); await pg.click('#dlgf button[value="ok"]'); await wait(400);
+  const lf = await pg.evaluate(() => ({ lab: document.querySelector('#wallet .wl').textContent, val: document.querySelector('#bal').textContent, over: document.querySelector('#wallet').classList.contains('over') }));
+  chk(/likutis/.test(lf.lab) && /€/.test(lf.val) && !lf.over, 'pakankamas biudžetas – juosta rodo likutį', JSON.stringify(lf));
+  await click('#wallet', 500); await pg.click('#dlgf button[value="none"]'); await wait(400);
+  chk(await pg.evaluate(() => /nenustatytas/.test(document.querySelector('#bal').textContent)), 'be biudžeto – „nenustatytas“');
   await pg.keyboard.press('Escape'); await wait(300);
 
   /* (14) Versija – viena vieta */

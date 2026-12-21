@@ -160,7 +160,7 @@ const interiorCost = RB.cost([['GRI-01', L0 + L1], ['GRI-05', fOak], ['GRI-07', 
   ['SAP-01', plasterSum], ['SAP-02', paintSum], ['LUB-01', ceilSum], ['SIL-05', L0, 2], ['LAN-07', sills], ['DUR-04', 6], ['LAI-01', 1]]) + 6 * HANDLE;
 
 /* ---------- Kiti etapai ---------- */
-const prepCost = RB.cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(80 * 1.6)], ['PAR-05', 1]]);
+const prepCost = RB.cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(80 * 1.6)], ['PAR-05', 1], ['PAR-08', 1]]);
 const foundCost = RB.cost([['PAM-01', extLen], ['PAM-01', extLen, 20 / 130]]);
 const facadeCost = RB.cost([['FAS-01', fac0 + fac1], ['SIL-01', fac0 + fac1], ['FAS-06', extLenO * 0.5], ['LAN-08', sills + 0.1 * 7]]);
 const landCost = RB.landDefault(400, 80, build / 2, false); // sklypas 20 × 20 m be tvoros: veja = 400 − užstatymo plotas 87,36

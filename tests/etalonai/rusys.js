@@ -92,7 +92,7 @@ const fOak = NET.c3.a + NET.c4.a + NET.c6.a, fTile = NET.c2.a + NET.c1.a + NET.c
 const skirting = NET.c3.per - 3 * 0.8 + NET.c4.per - 0.8 + NET.c6.per - 0.8 + NET.m4.per - 0.8;
 
 /* Etapai */
-const prep = cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(A0 * 1.6)], ['PAR-05', 1]]);
+const prep = cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(A0 * 1.6)], ['PAR-05', 1], ['PAR-08', 1]]);
 const found = cost([['PAM-01', pam01], ['PAM-01', pam01, deepMult], ['PAM-04', pam04], ['PAM-05', pam05], ['PAM-06', pam06], ['PAM-07', pam07], ['SIE-06', sie06b], ['PER-01', perB]]);
 const topSlab = A0; // V2-E5: lubų g/b perdanga po šaltu stogu (plotas iki ašių 96 m²)
 const shell = cost([['SIE-01', sie01], ['SIE-05', sie05], ['SIE-07', lintels], ['PER-01', topSlab]]);
