@@ -103,7 +103,8 @@ const ST = () => { const p = N.App.p, A = N.App; return { id: p.id, name: p.name
     chk(csv.ok && csv.pool, `${tag}: sąmata CSV (${csv.size} B) su baseino eilute`, JSON.stringify(csv));
     const xl = await dl('Excel', () => (N.XLSX ? N.XLSX.export(N.App) : N.App.csv()));
     chk(xl.ok, `${tag}: sąmata Excel (${xl.size} B)`, JSON.stringify(xl));
-    const pdf = await dl('PDF', () => { N.App.pdf(); let k = 0; const iv = setInterval(() => { const b = document.querySelector('#dlg[open] button[value="ok"]'); if (b || ++k > 60) { clearInterval(iv); if (b) b.click(); } }, 250); });
+    const pdf = await dl('PDF', () => { N.App.pdf(); let k = 0, st = 0; const iv = setInterval(() => { // 1) parinkčių langas „Kurti PDF“, 2) peržiūra „Atsisiųsti PDF“
+      const b = document.querySelector(st ? '#dlg[open] button[value="dl"]' : '#dlg[open] button[value="ok"]'); if (b) { b.click(); st++; } if (st > 1 || ++k > 500) clearInterval(iv); }, 300); });
     chk(pdf.ok && pdf.pdf, `${tag}: PDF (${pdf.size} B)`, JSON.stringify(pdf));
     const sh = await dl('pirkiniai', () => { N.App.setStep('docs'); setTimeout(() => { const b = document.querySelector('#pb [data-act="shopping"]'); if (b) b.click(); }, 800); });
     if (!sh.ok) { await pg.waitForTimeout(800); await pg.screenshot({ path: path.join(outDir, `po-${W}x${H}-pirkiniai.png`) }); }

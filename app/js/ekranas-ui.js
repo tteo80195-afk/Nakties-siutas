@@ -279,6 +279,19 @@
         return r;
       };
     }
+    if (A.setTool && !A._ekTool) { // piešimo įrankis (pvz. „Stoglangis“ Išorėje), kai 2D langelis suskleistas – išskleidžiamas (telefone – 2D plano lapas), kad būtų kur spustelėti
+      A._ekTool = true;
+      const st0 = A.setTool;
+      A.setTool = function (tl) {
+        const r = st0.apply(this, arguments);
+        try {
+          const Sh = N.Shell, draw = tl && tl !== 'select' && tl !== 'eng';
+          if (draw && phone()) { if (N.Screens && N.Screens.cur && N.Screens.cur() !== 'plan') N.Screens.sheet('plan'); }
+          else if (draw && Sh && Sh.ins && Sh.ins.off && !Sh._swap) { Sh._autoFold = false; Sh._ekUser = document.body.dataset.zone || ''; Sh.setInset({ off: false }, false); }
+        } catch (e) { console.warn('EKRANAS setTool', e); }
+        return r;
+      };
+    }
     if (A.setStep) { // ta pati zona dar kartą (pvz. „Vidus“ būnant Viduje): P setStep išskleidžia, zona nesikeičia – sinchronizuojama čia
       const step0 = A.setStep;
       A.setStep = function () { const r = step0.apply(this, arguments); try { syncFold(); reframe(); } catch (e) { console.warn('EKRANAS setStep', e); } return r; };
