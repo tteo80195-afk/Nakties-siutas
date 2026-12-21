@@ -10,7 +10,7 @@
   const N = (root.N = root.N || {});
   const S = (N.Statyb = N.Statyb || {});
   const TARGETS = ['A+', 'A++'];
-  const f = (v, d) => (v == null || !isFinite(v) ? '—' : (N.fmtN ? N.fmtN(v, d == null ? 2 : d) : v.toFixed(d == null ? 2 : d).replace('.', ',')));
+  const f = (v, d) => (v == null || !isFinite(v) ? '—' : (N.fmtN ? N.fmtN(v, d == null ? 2 : d) : v.toFixed(d == null ? 2 : d).replace('.', N.Statyb.dc)));
 
   function energy(p) {
     if (!N.Norms || !N.Norms.energy) return null;
@@ -28,7 +28,7 @@
       'mažinti šilumos nuostolius: storesnis šiltinimas, šiltesni langai, sandarumas, rekuperacija; efektyvesnis šilumos šaltinis', '<');
     row('c2', 'Karšto vandens energija (rodiklis C2)', e.C2, f(e.C2), { 'A+': A.C2['A+'], 'A++': A.C2['A++'] }, (v, L) => v <= L + 1e-9,
       'karštą vandenį ruošti šilumos siurbliu arba atsinaujinančia energija (ne elektriniu boileriu ar dujomis)', '≤');
-    row('n50', 'Sandarumas n50, 1/h', e.n50, (+e.n50).toFixed(2).replace('.', ',').replace(/0$/, ''), { 'A+': A.n50['A+'], 'A++': A.n50['A++'] }, (v, L) => v <= L + 1e-9,
+    row('n50', 'Sandarumas n50, 1/h', e.n50, (+e.n50).toFixed(2).replace('.', N.Statyb.dc).replace(/0$/, ''), { 'A+': A.n50['A+'], 'A++': A.n50['A++'] }, (v, L) => v <= L + 1e-9,
       e.recup ? 'sandarinti: langų ir durų montavimas su juostomis, garo izoliacijos sandūros, inžinerinių angų sandarinimas; tarpinis sandarumo bandymas' : 'įrengti mechaninį vėdinimą su rekuperacija ir sandarinti pastatą (be rekuperacijos laikoma n50 ≈ 1,0)', '≤');
     row('eta', 'Rekuperatoriaus naudingumas', e.etaRec, e.etaRec == null ? 'nėra rekuperacijos' : f(e.etaRec), { 'A+': A.etaRec['A+'], 'A++': A.etaRec['A++'] }, (v, L) => v >= L - 1e-9,
       'rekuperatorius su šilumokaičio naudingumu ne mažesniu už ribą', '≥');
@@ -117,7 +117,7 @@
       const HS = (N.HEATING && N.HEATING[U.heat]) || {}, pv = (N.PV_SIZES || []).find((k) => k >= 3 && k > (+U.solar || 0));
       let c = null;
       if ((miss.includes('n50') || miss.includes('eta')) && !U.recup) c = { id: 'recup', what: 'Mechaninis vėdinimas su rekuperacija', detail: 'be rekuperacijos sandarumas laikomas n50 ≈ 1,0 1/h; su ja – 0,6', fn: setU({ recup: true }) };
-      else if (miss.includes('n50') && +U.n50 > A.n50[target]) c = { id: 'n50', what: `Sandarinti pastatą iki n50 ≤ ${String(A.n50[target]).replace('.', ',')} 1/h`, detail: `dabar įrašyta ${String(U.n50).replace('.', ',')} 1/h; sandarinimo juostos, garo izoliacijos sandūros, tarpinis sandarumo bandymas`, noCost: true, fn: setU({ n50: A.n50[target] }) };
+      else if (miss.includes('n50') && +U.n50 > A.n50[target]) c = { id: 'n50', what: `Sandarinti pastatą iki n50 ≤ ${String(A.n50[target]).replace('.', N.Statyb.dc)} 1/h`, detail: `dabar įrašyta ${String(U.n50).replace('.', N.Statyb.dc)} 1/h; sandarinimo juostos, garo izoliacijos sandūros, tarpinis sandarumo bandymas`, noCost: true, fn: setU({ n50: A.n50[target] }) };
       else if (miss.includes('c2') && !HS.ambient) c = { id: 'heat', what: 'Šilumos siurblys oras–vanduo', detail: `vietoje: ${(HS.short || 'dabartinis šaltinis').toLowerCase()} – karštas vanduo ruošiamas atsinaujinančia energija`, fn: setU({ heat: 'INZ-02' }) };
       else if (miss.includes('aei') && HS.fuel === 'gas') c = { id: 'heat', what: 'Šilumos siurblys oras–vanduo', detail: 'vietoje dujinio katilo – atsinaujinančios energijos dalis', fn: setU({ heat: 'INZ-02' }) };
       else if ((miss.includes('aei') || miss.includes('c2')) && pv) c = { id: 'pv', el: 'pv', from: +U.solar || 0, to: pv, what: 'Saulės elektrinė', unit: 'kW', fn: setU({ solar: pv }) };
@@ -153,11 +153,11 @@
       const prev = r.el && steps.find((x) => x.el === r.el);
       if (prev) { prev.to = r.to; prev.cost += r.cost; if (r.uTo != null) prev.uTo = r.uTo; prev.fns.push(r.fn); } else steps.push(Object.assign({}, r, { fns: [r.fn] }));
     });
-    const f3 = (v) => (+v).toFixed(3).replace('.', ','), fc = (v) => String(+(+v).toFixed(1)).replace('.', ',');
+    const f3 = (v) => (+v).toFixed(3).replace('.', N.Statyb.dc), fc = (v) => String(+(+v).toFixed(1)).replace('.', N.Statyb.dc);
     steps.forEach((x) => {
-      if (x.el && x.unit === 'cm') { x.text = `${x.what}: ${fc(x.from)} → ${fc(x.to)} cm (+${fc(x.to - x.from)} cm)`; x.detail = x.uFrom != null && x.uTo != null ? `U ${f3(x.uFrom)} → ${f3(x.uTo)} W/(m²·K), atskaitinė U(A++) ≤ ${String(A.U[x.el]).replace('.', ',')}` : ''; }
+      if (x.el && x.unit === 'cm') { x.text = `${x.what}: ${fc(x.from)} → ${fc(x.to)} cm (+${fc(x.to - x.from)} cm)`; x.detail = x.uFrom != null && x.uTo != null ? `U ${f3(x.uFrom)} → ${f3(x.uTo)} W/(m²·K), atskaitinė U(A++) ≤ ${String(A.U[x.el]).replace('.', N.Statyb.dc)}` : ''; }
       else if (x.el === 'pv') { x.text = x.from ? `Saulės elektrinė: ${fc(x.from)} → ${fc(x.to)} kW` : `Saulės elektrinė ~${fc(x.to)} kW`; x.detail = 'atsinaujinančios energijos dalis (Kers > 1)'; }
-      else if (x.id === 'win') { x.text = x.what; x.detail = x.uw != null && x.uwTo != null ? `vidutinė Uw ${f3(x.uw)} → ${f3(x.uwTo)} W/(m²·K), atskaitinė ≤ ${String(A.U.win).replace('.', ',')}` : ''; }
+      else if (x.id === 'win') { x.text = x.what; x.detail = x.uw != null && x.uwTo != null ? `vidutinė Uw ${f3(x.uw)} → ${f3(x.uwTo)} W/(m²·K), atskaitinė ≤ ${String(A.U.win).replace('.', N.Statyb.dc)}` : ''; }
       else x.text = x.what;
     });
     const ok = !!E && reached(E);

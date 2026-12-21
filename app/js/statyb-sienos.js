@@ -123,7 +123,7 @@
         const near = (w.rooms || []).map((id) => rooms.find((r) => r.id === id)).filter(Boolean).map((r) => r.name || ((N.ROOM_TYPES || {})[r.type] || {}).name || r.type).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3);
         const kind = w.ext ? 'išorinė' : bearing ? 'vidinė laikanti' : 'pertvara';
         out.push({ key: w.key || w.keys[0], keys: keysOf(w), li, ext: !!w.ext, bearing, len, a: w.a, b: w.b, tPlan: w.t, asm: w.asm, wall: w, src: G0.src, custom: G0.custom, preset: G0.preset, layers: G0.layers, U: c.U, R: c.R, t: c.t,
-          assume: G0.layers.some((l) => l.assume), label: `${lvName(li)} · ${kind}${w.ext ? ' (' + sideOf(p, w, polys) + ' pusė)' : ''} · ${len.toFixed(1).replace('.', ',')} m${near.length ? ' · ' + near.join(', ') : ''}` });
+          assume: G0.layers.some((l) => l.assume), label: `${lvName(li)} · ${kind}${w.ext ? ' (' + sideOf(p, w, polys) + ' pusė)' : ''} · ${len.toFixed(1).replace('.', N.Statyb.dc)} m${near.length ? ' · ' + near.join(', ') : ''}` });
       });
     });
     return out;

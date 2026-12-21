@@ -12,7 +12,7 @@
   const N = (window.N = window.N || {});
   const S = (N.Statyb = N.Statyb || {});
   if (!S.summary) return;
-  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', ','));
+  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', N.Statyb.dc));
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const builder = (p) => !!(S.isBuilder && S.isBuilder(p));
   /** Konstrukcijos dokumentams: viso namo sprendimai ir kiekviena siena su savais sluoksniais (statyb-sienos.js). */
@@ -24,7 +24,7 @@
   const NOTE = 'U pagal STR 2.01.02:2016 (LST EN ISO 6946). Lambda – tipinės projektinės vertės, tikslinamos pagal gaminio deklaraciją. Preliminaru – ne darbo projektas.';
 
   /* ---------- CSV ---------- */
-  const csv = (rows) => '\ufeff' + rows.map((r) => r.map((c) => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(';')).join('\r\n') + '\r\n';
+  const csv = (rows) => '\ufeff' + rows.map((r) => r.map((c) => '"' + String(c == null ? '' : typeof c === 'string' ? N.Statyb.tr(c) : c).replace(/"/g, '""') + '"').join(';')).join('\r\n') + '\r\n';
   function layersCSV(p) {
     const rows = [['Konstrukcija', 'Tipinis sprendimas', 'Nr.', 'Sluoksnis', 'Storis, mm', 'λ, W/(m·K)', 'R, m²·K/W', 'Įskaičiuota į U', 'Pastaba']];
     kinds(p).forEach((k) => {
@@ -139,7 +139,8 @@
   const rgb = (hex) => { const h = (hex || '#999999').replace('#', ''), n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
   function pdfPages(doc, p, lt0) {
     if (!builder(p)) return 0;
-    const lt = (s) => (lt0 || ((x) => x))(String(s).replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/λ/g, 'lambda').replace(/·/g, ' ').replace(/→/g, '->').replace(/–/g, '-').replace(/Σ/g, 'Suma').replace(/[Øø]/g, 'D').replace(/[„“”]/g, '"').replace(/×/g, 'x').replace(/³/g, '3').replace(/[  ]/g, ' '));
+    const asc = (s) => String(s).replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/λ/g, 'lambda').replace(/·/g, ' ').replace(/→/g, '->').replace(/–/g, '-').replace(/Σ/g, 'Suma').replace(/[Øø]/g, 'D').replace(/[„“”]/g, '"').replace(/×/g, 'x').replace(/³/g, '3').replace(/[  ]/g, ' ');
+    const lt = (s) => { s = String(s); let t = N.Statyb.tr(s); if (t === s) t = N.Statyb.tr(asc(s)); return (lt0 || ((x) => x))(asc(t)); }; // EN: verčiama prieš keičiant ženklus į ASCII
     const W = 297, M = 14, ink = () => doc.setTextColor(17, 19, 23), mut = () => doc.setTextColor(93, 101, 115);
     const head = (title, sub) => { doc.addPage(); doc.setFont('helvetica', 'bold'); doc.setFontSize(16); ink(); doc.text(lt(title), M, 16); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); mut(); doc.text(lt(sub), M, 22); };
     let pages = 0;
@@ -233,9 +234,9 @@
       <h3>Sluoksnių lentelė (peržiūra)</h3><table data-docs-prev><thead><tr><th>Konstrukcija</th><th>Sluoksniai (iš vidaus į išorę)</th><th class="n">Storis, cm</th><th class="n">U, W/(m²·K)</th></tr></thead><tbody>${K.map((k) => `<tr><td>${esc(k.name)}<br><span class="mu">${esc(k.presetName)}</span></td><td class="mu">${k.rows.map((r) => esc(r.name) + (r.kind === 'mem' ? '' : ' ' + fn(r.t, r.t % 1 ? 1 : 0) + ' mm')).join(' · ')}</td><td class="n">${fn(k.t / 10, 1)}</td><td class="n">${fn(k.U, 3)}</td></tr>`).join('')}</tbody></table>`;
   }, act(el, app) {
     const a = el.dataset.sx, p = app.p, base = (app.fileBase ? app.fileBase() : (p.name || 'namas')).replace(/\s+/g, ' ');
-    if (a === 'csvL') download(base + ' – konstrukcijų sluoksniai.csv', layersCSV(p), 'text/csv;charset=utf-8');
-    if (a === 'csvM') download(base + ' – inžinerijos kiekiai.csv', mepCSV(p), 'text/csv;charset=utf-8');
-    if (a === 'dxf') download(base + ' – inžinerijos schemos ir sluoksniai.dxf', N.DXF && N.DXF.toBytes ? N.DXF.toBytes(dxf(p)) : dxf(p), 'application/dxf');
+    if (a === 'csvL') download(base + ' – ' + S.tr('konstrukcijų sluoksniai.csv'), layersCSV(p), 'text/csv;charset=utf-8');
+    if (a === 'csvM') download(base + ' – ' + S.tr('inžinerijos kiekiai.csv'), mepCSV(p), 'text/csv;charset=utf-8');
+    if (a === 'dxf') download(base + ' – ' + S.tr('inžinerijos schemos ir sluoksniai.dxf'), N.DXF && N.DXF.toBytes ? N.DXF.toBytes(dxf(p)) : dxf(p), 'application/dxf');
     return null;
   } });
 })();
