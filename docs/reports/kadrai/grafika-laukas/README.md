@@ -84,3 +84,21 @@ Kaimynų stiliai (klasikinis / modernus / mansardinis, spalvos per viršūnių s
 | Gatvė prie vartų | [83 / 186k](pries-naktis/naktis-gatve.jpg) | [84 / 186k](po-naktis/naktis-gatve.jpg) | [51 / 96k](pries-naktis/naktis-gatve-low.jpg) | [52 / 96k](po-naktis/naktis-gatve-low.jpg) |
 | Kaimyno fasadas | [71 / 161k](pries-naktis/naktis-kaimynas.jpg) | [73 / 161k](po-naktis/naktis-kaimynas.jpg) | [45 / 64k](pries-naktis/naktis-kaimynas-low.jpg) | [46 / 64k](po-naktis/naktis-kaimynas-low.jpg) |
 | Mėnulis ir žvaigždės | [216 / 213k](pries-naktis/naktis-dangus.jpg) | [218 / 213k](po-naktis/naktis-dangus.jpg) | [125 / 115k](pries-naktis/naktis-dangus-low.jpg) | [126 / 115k](po-naktis/naktis-dangus-low.jpg) |
+
+## „Perspektyva“ – kino skrydis (`N.GL.cine`, `parts3d/i2-gl-i-pristatymas.js`; `node tests/grafika-laukas-pristatymas.js po-pristatymas [šablonas]`, `KOKYBE`, `MOOD=auksine|esamas`)
+Kelias pagal sceną (19 s): tolis (aukštai, 3/4) → artėjimas → kiemas (4,6 m) → terasa (akių aukštis) → pro didžiausią svetainės langą → svetainės gilumoje pasisukama į lango sieną (sodas pro langą). Centripetinis Catmull-Rom, laikas → lanko ilgis monotoniniu kubiniu (greitis tolydus, maks. ~10 m/s, šuolis tarp kadrų ≤ 0,3 m/s). Auksinė valanda: saulė 6–16° iš lauko į svetainės langą (~35°) – ilgi šešėliai ant terasos, saulės dėmės kambaryje. GV vidaus režimas įsijungia perėjus pro langą. Esc – praleidžia, kamera / laikas / orai grąžinami. Medžiagos sukompiliuojamos prieš skrydį.
+
+Pristatymo kadrai 1920 × 1080 (`N.GL.cine.stills`): [tolis](po-pristatymas/pristatymas-tolis.jpg) · [terasa](po-pristatymas/pristatymas-terasa.jpg) · [svetainė](po-pristatymas/pristatymas-svetaine.jpg); barn-90: [tolis](po-pristatymas/pristatymas-tolis-barn-90.jpg) · [terasa](po-pristatymas/pristatymas-terasa-barn-90.jpg) · [svetainė](po-pristatymas/pristatymas-svetaine-barn-90.jpg).
+
+Draw calls skrydžio metu (kino kadrai 960 × 540, t – sekundės):
+
+| Šablonas | t=0 | t=6 | t=9 | t=11.5 | t=15 | t=16.6 | t=19 |
+|---|---|---|---|---|---|---|---|
+| dviaukstis-180 Vid. | [246](po-pristatymas/kino-0.jpg) | [237](po-pristatymas/kino-6.jpg) | [235](po-pristatymas/kino-9.jpg) | [227](po-pristatymas/kino-11_5.jpg) | [173](po-pristatymas/kino-15.jpg) | [153](po-pristatymas/kino-16_6.jpg) | [227](po-pristatymas/kino-19.jpg) |
+| dviaukstis-180 Žema | [145](po-pristatymas/kino-0-low.jpg) | [137](po-pristatymas/kino-6-low.jpg) | [134](po-pristatymas/kino-9-low.jpg) | [128](po-pristatymas/kino-11_5-low.jpg) | [104](po-pristatymas/kino-15-low.jpg) | [117](po-pristatymas/kino-16_6-low.jpg) | [169](po-pristatymas/kino-19-low.jpg) |
+| barn-90 Vid. | [181](po-pristatymas/kino-0-barn-90.jpg) | [169](po-pristatymas/kino-6-barn-90.jpg) | [168](po-pristatymas/kino-9-barn-90.jpg) | [165](po-pristatymas/kino-11_5-barn-90.jpg) | [128](po-pristatymas/kino-15-barn-90.jpg) | [121](po-pristatymas/kino-16_6-barn-90.jpg) | [178](po-pristatymas/kino-19-barn-90.jpg) |
+| atriumas-170 Vid. | [198](po-pristatymas/kino-0-atriumas-170.jpg) | [189](po-pristatymas/kino-6-atriumas-170.jpg) | [154](po-pristatymas/kino-9-atriumas-170.jpg) | [136](po-pristatymas/kino-11_5-atriumas-170.jpg) | [105](po-pristatymas/kino-15-atriumas-170.jpg) | [101](po-pristatymas/kino-16_6-atriumas-170.jpg) | [160](po-pristatymas/kino-19-atriumas-170.jpg) |
+| jaukus-80 Vid. | [171](po-pristatymas/kino-0-jaukus-80.jpg) | [160](po-pristatymas/kino-6-jaukus-80.jpg) | [161](po-pristatymas/kino-9-jaukus-80.jpg) | [159](po-pristatymas/kino-11_5-jaukus-80.jpg) | [134](po-pristatymas/kino-15-jaukus-80.jpg) | [123](po-pristatymas/kino-16_6-jaukus-80.jpg) | [167](po-pristatymas/kino-19-jaukus-80.jpg) |
+| dviaukstis-180 esamas (13 val.) | [246](po-pristatymas/kino-0-esamas.jpg) | [237](po-pristatymas/kino-6-esamas.jpg) | [235](po-pristatymas/kino-9-esamas.jpg) | [227](po-pristatymas/kino-11_5-esamas.jpg) | [173](po-pristatymas/kino-15-esamas.jpg) | [153](po-pristatymas/kino-16_6-esamas.jpg) | [227](po-pristatymas/kino-19-esamas.jpg) |
+
+Palyginimui: įprastas 3/4 vaizdas tuo pačiu metu – 237 (Vid.) / 141 (Žema); skrydis naujų objektų nekuria (tik kamera ir apšvietimas).
