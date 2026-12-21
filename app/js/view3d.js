@@ -2717,6 +2717,7 @@ vec3 NamasAgX( vec3 color ) {
     const reveal = matOf('reveal');
 
     const touches = (w, end) => {
+      let best = 0;
       const u = [(w.b[0] - w.a[0]), (w.b[1] - w.a[1])];
       const lu = Math.hypot(u[0], u[1]) || 1;
       for (const o of walls) {
@@ -2725,11 +2726,12 @@ vec3 NamasAgX( vec3 color ) {
           if (G.dist(q, end) < 1.5) {
             const v = [o.b[0] - o.a[0], o.b[1] - o.a[1]];
             const lv = Math.hypot(v[0], v[1]) || 1;
-            if (Math.abs((u[0] * v[0] + u[1] * v[1]) / (lu * lv)) < 0.995) return true;
+            const c = Math.abs((u[0] * v[0] + u[1] * v[1]) / (lu * lv));
+            if (c < 0.995) best = Math.max(best, c < 0.7072 ? 1 : Math.tan(Math.acos(c) / 2)); // P (apvalios sienos): beveik tiesioje sandūroje – nuožambos ilgis (t/2)·tan(φ/2), ne t/2 (kitaip briaunos kyšo)
           }
         }
       }
-      return false;
+      return best;
     };
 
     // akcentinė siena (r.accent): ilgiausia kambario siena, pirmenybė be angų
@@ -2769,7 +2771,7 @@ vec3 NamasAgX( vec3 color ) {
       const off = t / 2 + 15;
       const rPos = roomAt(rooms, [mid[0] + n[0] * off, mid[1] + n[1] * off]);
       const rNeg = roomAt(rooms, [mid[0] - n[0] * off, mid[1] - n[1] * off]);
-      const e0 = touches(w, w.a) ? t / 2 : 0, e1 = touches(w, w.b) ? t / 2 : 0;
+      const e0 = (t / 2) * touches(w, w.a), e1 = (t / 2) * touches(w, w.b);
       const stage = basement ? 'found' : 'shell:' + li;
       const meta = { stage, level: li, part: 'wall', baseY: M(z0), pick: { kind: 'wallbatch', level: li } };
       const rawId = basement ? 'raw-concrete' : w.ext ? 'raw-block' : 'raw-gk';
