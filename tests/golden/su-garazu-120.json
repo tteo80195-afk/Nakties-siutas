@@ -1,12 +1,12 @@
 {
- "total": 230711.51,
+ "total": 231731.76,
  "stages": {
   "facade": 16537.75,
   "found": 15317.26,
   "furniture": 12322.53,
   "interior": 39095.25,
-  "landscape": 16409.15,
-  "mep": 34501.22,
+  "landscape": 17424.32,
+  "mep": 34506.3,
   "openings": 11114.87,
   "prep": 9286.75,
   "roof": 43711.99,
@@ -58,6 +58,7 @@
   "interior:SAP-04": 45,
   "interior:SIL-05": 147,
   "interior:VON-06": 21.1,
+  "landscape:APL-03": 10.3,
   "landscape:APL-07": 20,
   "landscape:APL-08": 1,
   "landscape:APL-14": 1,
