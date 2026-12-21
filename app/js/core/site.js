@@ -479,7 +479,17 @@
      Kryptis D8: stačiausio nuolydžio kaimynas; lokalūs minimumai, kurių sritis neliečia sklypo krašto, – balos; langelis ≤ 1 m nuo namo,
      kurio srautas artėja prie sienos (arba stovi prie jos), – „srautas į pamatą“. Kiekis – racionalusis metodas Q = C · i · A
      (i – projektinis lietaus intensyvumas, l/(s·ha), numatyta 130 – prielaida; C pagal dangą). Lietvamzdžiai – N.Core.facade.downpipes(p) (Modulis C), jei yra. */
-  const RUNOFF_C = { roof: 0.9, paving: 0.8, gravel: 0.5, deck: 0.7, lawn: 0.15, bed: 0.2, pool: 1.0, pond: 1.0, path: 0.8, ramp: 0.9 };
+  /** Žaliojo stogo dalis (0…1) nuo namo kontūro ploto: pagrindinis (p.roof.type 'green') ir atskiri stogai su apdaila 'green' (RoofGeo.quantities).
+      Nuotėkio koeficientas žaliam stogui RUNOFF_C.green = 0,5 – PRIELAIDA (ekstensyvus stogas, substratas ~6–10 cm; literatūroje 0,3–0,7 pagal storį) – tikslinama. */
+  function greenRoofShare(p, footA) {
+    try {
+      const RQ = N.RoofGeo && N.RoofGeo.quantities ? N.RoofGeo.quantities(p) : null;
+      if (!RQ) return 0;
+      const g = (RQ.main && RQ.main.finish === 'green' ? RQ.main.plan || 0 : 0) + (RQ.parts || []).reduce((t, q) => t + (q.finish === 'green' ? q.plan || 0 : 0), 0);
+      return footA > 0 ? Math.max(0, Math.min(1, g / footA)) : 0;
+    } catch (e) { return 0; }
+  }
+  const RUNOFF_C = { green: 0.5, roof: 0.9, paving: 0.8, gravel: 0.5, deck: 0.7, lawn: 0.15, bed: 0.2, pool: 1.0, pond: 1.0, path: 0.8, ramp: 0.9 };
   const RAIN_I = 130;
   function water(p, opt) {
     opt = opt || {};
@@ -565,7 +575,21 @@
     const i_ = opt.i || RAIN_I, catchments = [];
     const Q = (C, A) => (C * i_ * A) / 1e4;
     const roofA = house.reduce((t, P) => t + G().absArea(P) / 1e4, 0);
-    if (roofA > 0) catchments.push({ id: 'roof', kind: 'roof', name: 'Stogas', C: RUNOFF_C.roof, A: r2(roofA), Q: Q(RUNOFF_C.roof, roofA) });
+    if (roofA > 0) {
+      const gs = greenRoofShare(p, roofA), Cr = Math.round((RUNOFF_C.roof * (1 - gs) + RUNOFF_C.green * gs) * 1000) / 1000;
+      catchments.push({ id: 'roof', kind: 'roof', name: gs > 0.99 ? 'Žalias stogas' : gs > 0.01 ? 'Stogas (dalis žalia)' : 'Stogas', C: Cr, A: r2(roofA), Q: Q(Cr, roofA), green: Math.round(gs * 100) / 100 });
+    }
+    // P nuovaža į požeminį garažą (p.ramps): atvira juosta renka lietų ir tekina jį į garažo vartus – reikia latako su grotelėmis apačioje (NUO-02, P)
+    (p.ramps || []).forEach((r) => {
+      try {
+        const ax = r.pts && r.pts.length >= 2 ? r.pts : N.Nuovaza.path(r), L = ax.reduce((t, v, i) => (i ? t + Math.hypot(v[0] - ax[i - 1][0], v[1] - ax[i - 1][1]) : 0), 0), A = (L * (r.width || 300)) / 1e4;
+        if (A > 0.5) {
+          const Cn = RUNOFF_C.ramp, q = Q(Cn, A);
+          catchments.push({ id: r.id || 'nuovaza', kind: 'garageRamp', name: 'Nuovaža į garažą', C: Cn, A: r2(A), Q: q });
+          findings.push({ code: 'garage-ramp', text: `Nuovaža (${nf(A, 1)} m²) nuleidžia ~${nf(q, 1)} l/s į garažo vartus – apačioje reikia latako su grotelėmis ir nuvedimo (ne į pamatų drenažą)`, at: ax[0], fixes: ['linijinis latakas su grotelėmis apačioje (NUO-02)', 'siurblinis šulinys, jei nuovaža žemiau kanalizacijos'] });
+        }
+      } catch (e) { /* be nuovažos */ }
+    });
     let objs = [];
     try { objs = opt.objs || derive(p).objs; } catch (e) { objs = []; }
     objs.filter((o) => (o.geom.t === 'polygon' || o.kind === 'path' || o.kind === 'ramp') && o.q).forEach((o) => {
@@ -596,7 +620,7 @@
     opt = opt || {};
     const W = water(p, { cell: opt.cell || 100, objs: [] }), mm = opt.mm || (p.site && p.site.rainMm) || RAIN_MM;
     const roof = W.catchments.find((c) => c.kind === 'roof'), roofA = roof ? roof.A : 0;
-    const yieldM3 = Math.round(((roofA * mm) / 1000) * 0.9 * 0.9 * 10) / 10, need = Math.max(1, Math.round(yieldM3 * 0.06 * 10) / 10);
+    const yieldM3 = Math.round(((roofA * mm) / 1000) * (roof && roof.C > 0 ? roof.C : 0.9) * 0.9 * 10) / 10, need = Math.max(1, Math.round(yieldM3 * 0.06 * 10) / 10);
     const tanks = (p.items || []).filter((i) => i.cat === 'rain-tank'), tank = tanks[0] ? { id: tanks[0].id, x: tanks[0].x, y: tanks[0].y } : null;
     const drains = ((p.site && p.site.objects) || []).filter((o) => o.kind === 'raindrain');
     const pipes = tank ? W.downpipes.map((d) => ({ from: [d.x, d.y], to: [tank.x, tank.y], len: Math.round(Math.hypot(d.x - tank.x, d.y - tank.y)) })) : [];
@@ -920,5 +944,5 @@
     return S.objects.length < n;
   }
 
-  C.site = { rainHarvest, rainConnect, rainDisconnect, GARLAND, fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
+  C.site = { defaultNorth: (p) => (N.Terrain && N.Terrain.defaultNorth ? N.Terrain.defaultNorth(p) : 180), rainHarvest, rainConnect, rainDisconnect, GARLAND, fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
 })();

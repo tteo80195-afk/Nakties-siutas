@@ -27,6 +27,7 @@
   .rd-lab.bad{fill:#d33}
   .sh-g{pointer-events:none}
   .sh-g path{fill:light-dark(#2b3440,#000)}
+  .sp-attr{pointer-events:none;font-size:10px;fill:light-dark(#555,#aaa)}
   .sp-north{pointer-events:none}
   .sp-north circle{fill:light-dark(rgba(255,255,255,.9),rgba(30,32,36,.9));stroke:light-dark(#bbb,#555);stroke-width:1px}
   .sp-north path.n{fill:#d33}
@@ -371,6 +372,8 @@
     if (L.under) g.insertAdjacentHTML('afterbegin', L.under);
     if (L.over) g.insertAdjacentHTML('beforeend', L.over);
     if (this.app.step !== 'cost' && this.app.step !== 'build') this.svg.insertAdjacentHTML('beforeend', northArrow(this));
+    const cd = (this.p.site || {}).cadastre; // CC BY 4.0: šaltinio nuoroda matoma ten, kur rodoma kadastro riba
+    if (cd && cd.att && this.app.step === 'ext') this.svg.insertAdjacentHTML('beforeend', `<text class="sp-attr" x="8" y="${(this.svg.clientHeight || 400) - 8}">${esc(cd.att)}</text>`);
   });
 
   /* ---------- Skydelis ---------- */
@@ -410,7 +413,7 @@
     let h = `<div><h2>Sklypo riba</h2><div class="kpi"><div class="hi"><b>${f1(a / 100)} a</b><span>${Math.round(a).toLocaleString('lt-LT')} m²</span></div><div><b>${f1(per / 100)} m</b><span>perimetras</span></div><div><b>${poly.length}</b><span>kampai</span></div></div>`;
     h += distNote(p);
     h += `<p class="mu">Tempkite kampus. „+“ kraštinės viduryje – naujas kampas. Alt + spustelėti kampą arba Delete – pašalinti kampą.</p></div>`;
-    h += `<div class="row">${N.siteIsPoly(p) ? '<button class="btn" data-srect="1">Grąžinti stačiakampį</button>' : ''}<button class="btn" data-sedit="1">Įvesti ribas ilgiais ir kampais</button><button class="btn builder-only" data-survey="1">Importuoti geodeziją (DXF)</button><button class="btn builder-only" data-lks="1">Ribų taškai LKS-94</button></div>`;
+    h += `<div class="row">${N.siteIsPoly(p) ? '<button class="btn" data-srect="1">Grąžinti stačiakampį</button>' : ''}<button class="btn" data-cad="1">Sklypo riba pagal kadastro Nr.</button><button class="btn" data-sedit="1">Įvesti ribas ilgiais ir kampais</button><button class="btn builder-only" data-survey="1">Importuoti geodeziją (DXF)</button><button class="btn builder-only" data-lks="1">Ribų taškai LKS-94</button></div>`;
     return h;
   }
 
@@ -457,13 +460,14 @@
     return finish(rows, 0);
   }
   /** Centruoja ties dabartiniu sklypu (namas lieka toje pačioje vietoje sklypo vidurio atžvilgiu) ir įrašo p.site.poly. */
-  function applyPoly(app, res) {
+  function applyPoly(app, res, hold) {
     if (!res || !res.ok) return false;
     if (app.locked) { app.lockedToast && app.lockedToast(); return false; }
     const p = app.p, s = site(p), c = N.sitePolygon(p), cb = G.bbox(c), nb = G.bbox(res.pts);
     const dx = (cb.x0 + cb.x1) / 2 - (nb.x0 + nb.x1) / 2, dy = (cb.y0 + cb.y1) / 2 - (nb.y0 + nb.y1) / 2;
     s.poly = res.pts.map((v) => [Math.round(v[0] + dx), Math.round(v[1] + dy)]);
-    N.siteSync(p); p._rev = (p._rev || 0) + 1; app.commit();
+    N.siteSync(p); p._rev = (p._rev || 0) + 1;
+    if (!hold) app.commit(); // hold – kvietėjas pats įrašo likusius laukus ir daro vieną commit (vienas atšaukimo žingsnis)
     return true;
   }
   N.SiteEdit = { fromEdges, fromPoints, apply: applyPoly };
@@ -497,6 +501,118 @@
     }));
   }
   N.SiteEdit.open = openEdit;
+
+  /* ===== Sklypo riba pagal kadastro numerį (geoportal.lt / INSPIRE WFS, CC BY 4.0) =====
+     Šaltinis: VĮ Registrų centras, Nekilnojamojo turto kadastro atviri duomenys (CC BY 4.0), INSPIRE rinkinys „Cadastral Parcels“
+     (Statybos sektoriaus plėtros agentūra): https://www.inspire-geoportal.lt/geoserver/cp/wfs, sluoksnis cp:CP.CadastralParcel, laukas label = kadastro Nr.
+     Naršyklė tiesiogiai kreiptis gali tik jei serveris leidžia CORS (2026-12-20 neleidžia) – tada: nuoroda + įklijavimas arba failas (GeoJSON, EPSG:3346),
+     arba `node tools/kadastras.js <Nr.>`. Reljefas iš šio šaltinio NEkraunamas (aukščių duomenų su aiškia licencija nėra – žr. aplinka.md). */
+  const CAD = {
+    WFS: 'https://www.inspire-geoportal.lt/geoserver/cp/wfs',
+    ATTR: 'Sklypo riba: © VĮ Registrų centras, NTK atviri duomenys, CC BY 4.0 (INSPIRE WFS, geoportal.lt); perprojektuota į plano koordinates.',
+    LIC: 'https://creativecommons.org/licenses/by/4.0/',
+  };
+  /** „5350/0005:0163“ (taip pat tarpai, brūkšneliai, trumpesni numeriai) → kanoninis kadastro Nr. arba null. */
+  CAD.normalize = (t) => {
+    const m = String(t || '').trim().match(/^(\d{4})\s*[\/\\]\s*(\d{4})\s*[:;.]\s*(\d{1,4})$/);
+    return m ? `${m[1]}/${m[2]}:${m[3].padStart(4, '0')}` : null;
+  };
+  CAD.url = (nr) => `${CAD.WFS}?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp:CP.CadastralParcel&outputFormat=application/json&srsName=EPSG:3346&cql_filter=${encodeURIComponent(`label='${nr}'`)}`;
+  const inLKS = (E, Nn) => E > 2e5 && E < 7.5e5 && Nn > 5.8e6 && Nn < 6.3e6;
+  /** GeoJSON tekstas (WFS atsakymas ar failas) → { ok, parcels: [{ nr, area, ring: [[E, N], …] }], msg }. Koordinatės – LKS-94 (EPSG:3346): [Y rytai, X šiaurė]. */
+  CAD.parse = (txt) => {
+    let J;
+    try { J = typeof txt === 'string' ? JSON.parse(txt) : txt; } catch (e) { return { ok: false, msg: 'Failas nėra GeoJSON (JSON) – parsisiųskite atsakymą nuoroda „Atidaryti atsakymą“ ir įklijuokite visą tekstą.' }; }
+    const fs = !J ? [] : J.type === 'FeatureCollection' ? J.features || [] : J.type === 'Feature' ? [J] : J.coordinates ? [{ geometry: J, properties: {} }] : [];
+    const out = [];
+    let multi = false, skew = false;
+    fs.forEach((ft) => {
+      const g = ft && ft.geometry; if (!g) return;
+      const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+      if (polys.length > 1) multi = true;
+      polys.forEach((pl) => {
+        let ring = (pl[0] || []).map((c) => [+c[0], +c[1]]);
+        if (ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) ring = ring.slice(0, -1);
+        if (ring.length < 3 || ring.some((c) => !isFinite(c[0]) || !isFinite(c[1]))) return;
+        if (!ring.every((c) => inLKS(c[0], c[1]))) { skew = true; return; }
+        const pr = ft.properties || {};
+        out.push({ nr: pr.label || null, area: +pr.areavalue || null, use: pr.description || '', ver: pr.versionid || '', ring });
+      });
+    });
+    if (!out.length) return { ok: false, msg: skew ? 'Koordinatės ne LKS-94 (EPSG:3346): parsisiųskite su srsName=EPSG:3346 (nuoroda programoje tokia pati).' : 'Sklypo kontūro faile nerasta (tuščias atsakymas – patikrinkite kadastro numerį).' };
+    out.sort((a, b) => G.absArea(b.ring) - G.absArea(a.ring));
+    return { ok: true, parcels: out, multi };
+  };
+  /** Kontūras plano cm: x = rytai, y = −šiaurė (plano viršus – šiaurė), centruota; + LKS taškai ir platuma/ilguma. */
+  CAD.toPlan = (par) => {
+    const r = par.ring, E0 = r.reduce((t, c) => t + c[0], 0) / r.length, N0 = r.reduce((t, c) => t + c[1], 0) / r.length;
+    const pts = r.map((c) => [Math.round((c[0] - E0) * 100), Math.round(-(c[1] - N0) * 100)]);
+    const geo = N.Sun && N.Sun.lks2wgs ? N.Sun.lks2wgs(N0, E0) : null; // lks2wgs(X šiaurė, Y rytai)
+    return { pts, E0, N0, geo, area: Math.round(G.absArea(pts) / 100) / 100 };
+  };
+  /** Įrašo kontūrą į p.site (vienas atšaukimo žingsnis): poly centruotas ties dabartiniu sklypu, lks taškai, platuma/ilguma, šiaurė 0°, šaltinio žyma. */
+  CAD.apply = (app, par) => {
+    if (app.locked) { app.lockedToast && app.lockedToast(); return false; }
+    const T = CAD.toPlan(par);
+    if (!applyPoly(app, { ok: true, pts: T.pts }, true)) return false;
+    const p = app.p, s = site(p), poly = s.poly;
+    // poly centruotas pagal dabartinį sklypą – LKS taškai su ta pačia plano padėtimi
+    s.lks = { pts: poly.map((q, i) => ({ x: q[0], y: q[1], X: +par.ring[i][1].toFixed(2), Y: +par.ring[i][0].toFixed(2) })) };
+    if (T.geo) s.geo = { lat: +T.geo.lat.toFixed(6), lon: +T.geo.lon.toFixed(6) };
+    s.north = 0; // kadastro kontūras orientuotas šiaurės atžvilgiu (plano viršus – šiaurė)
+    s.ntrSrc = 'kadastras';
+    s.cadastre = { nr: par.nr || null, area: par.area || null, use: par.use || '', ver: par.ver ? String(par.ver).slice(0, 10) : '', src: 'VĮ Registrų centras, NTK atviri duomenys', lic: 'CC BY 4.0', att: CAD.ATTR };
+    N.siteSync(p); p._rev = (p._rev || 0) + 1; app.commit();
+    return true;
+  };
+  /** Tiesioginis kreipimasis (veikia tik jei serveris leidžia CORS ar programa pasiekiama per tarpinį serverį). */
+  CAD.fetch = async (nr, ms) => {
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null, tm = ctl ? setTimeout(() => ctl.abort(), ms || 8000) : 0;
+    try {
+      const r = await fetch(CAD.url(nr), ctl ? { signal: ctl.signal } : {});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.text();
+    } finally { clearTimeout(tm); }
+  };
+  N.Cadastre = CAD;
+  function openCadastre(app) {
+    const cur = (site(app.p).cadastre || {}).nr || '';
+    app.dialog(`<h3>Sklypo riba pagal kadastro numerį</h3>
+      <p class="mu">Įveskite sklypo kadastro numerį (pvz., 5350/0005:0163) – ribos kontūras bus paimtas iš atvirų Registrų centro duomenų (geoportal.lt). Aukščių (reljefo) šis šaltinis neduoda – juos įveskite pasirinkdami šabloną ar importuodami geodeziją.</p>
+      <label class="f">Kadastro Nr.<input id="cd-nr" value="${cur}" placeholder="5350/0005:0163" autocomplete="off"></label>
+      <div class="row"><button type="button" class="btn" id="cd-go">Rasti sklypą</button> <a id="cd-open" class="btn" target="_blank" rel="noopener" style="display:none">Atidaryti atsakymą</a></div>
+      <div id="cd-paste" style="display:none"><p class="mu">Naršyklė negali pati paimti duomenų iš serverio. Spustelėkite „Atidaryti atsakymą“, nukopijuokite visą tekstą ir įklijuokite čia (arba pasirinkite išsaugotą failą).</p>
+        <textarea id="cd-t" rows="5" style="width:100%;font-family:monospace" placeholder='{"type":"FeatureCollection", …}'></textarea>
+        <label class="f">Arba failas (.json, .geojson)<input type="file" id="cd-f" accept=".json,.geojson,application/json"></label></div>
+      <div class="note" id="cd-r">Įveskite kadastro numerį.</div>
+      <p class="mu" style="font-size:12px">${CAD.ATTR} Licencija: <a href="${CAD.LIC}" target="_blank" rel="noopener">CC BY 4.0</a>. Matininko ribos ženklinimas ir sklypo plano tikslumas – matininko atsakomybė.</p>
+      <div class="row"><button class="btn" value="cancel">Atšaukti</button><button class="btn pri" value="ok" id="cd-ok" disabled>Taikyti sklypui</button></div>`, (v) => {
+      if (v !== 'ok' || !st.par) return;
+      if (CAD.apply(app, st.par)) app.toast(`Sklypo riba pakeista pagal kadastrą ${st.par.nr || ''}: ${f1(N.siteArea(app.p) / 100)} a. Atšaukti – Ctrl+Z.`);
+    });
+    const st = { par: null };
+    const F = document.getElementById('dlgf'), q = (s) => F.querySelector(s), nrI = q('#cd-nr'), R = q('#cd-r'), ok = q('#cd-ok');
+    const show = (res, nr) => {
+      st.par = null; ok.disabled = true;
+      if (!res.ok) { R.className = 'warn'; R.textContent = res.msg; return; }
+      const want = nr ? res.parcels.find((x) => x.nr === nr) : null, par = want || res.parcels[0];
+      if (nr && !want && res.parcels.length > 1) { R.className = 'warn'; R.textContent = `Faile ${res.parcels.length} sklypai, bet ${nr} tarp jų nėra.`; return; }
+      const T = CAD.toPlan(par), dev = par.area ? Math.abs(T.area - par.area) / par.area : 0;
+      st.par = par; ok.disabled = false;
+      R.className = dev > 0.03 ? 'warn' : 'note';
+      R.textContent = `Sklypas ${par.nr || ''}: kontūro plotas ${T.area} m² (${f1(T.area / 100)} a), ${par.ring.length} kampų${par.area ? `; registro plotas ${par.area} m²${dev > 0.03 ? ' – skiriasi daugiau nei 3 %, patikrinkite' : ''}` : ''}.${res.multi ? ' Daugiadalis sklypas – imama didžiausia dalis.' : ''}`;
+    };
+    const manual = (nr) => { q('#cd-paste').style.display = ''; const a = q('#cd-open'); a.style.display = ''; a.href = CAD.url(nr); };
+    q('#cd-go').addEventListener('click', async () => {
+      const nr = CAD.normalize(nrI.value);
+      if (!nr) { R.className = 'warn'; R.textContent = 'Numerio formatas: 4 skaitmenys / 4 skaitmenys : sklypo Nr., pvz. 5350/0005:0163.'; return; }
+      nrI.value = nr; R.className = 'note'; R.textContent = 'Ieškoma…';
+      try { show(CAD.parse(await CAD.fetch(nr)), nr); } catch (e) { manual(nr); R.className = 'note'; R.textContent = 'Tiesioginis kreipimasis neįmanomas (serveris neleidžia naršyklei) – naudokite nuorodą ir įklijavimą.'; }
+    });
+    q('#cd-t').addEventListener('input', (e) => show(CAD.parse(e.target.value), CAD.normalize(nrI.value)));
+    q('#cd-f').addEventListener('change', (e) => { const fl = e.target.files && e.target.files[0]; if (!fl) return; const rd = new FileReader(); rd.onload = () => show(CAD.parse(String(rd.result)), CAD.normalize(nrI.value)); rd.readAsText(fl); });
+  }
+  CAD.open = openCadastre;
   function panelRoadTool(app) {
     const ws = app.roadKind === 'driveway' ? [250, 300, 350, 400] : [90, 120, 150, 200];
     let h = `<div><h2>Įrankis</h2><h3>Įvažiavimas ar takas</h3><p class="mu">Spustelėkite kelio taškus nuo gatvės iki namo. Kelias seka reljefą; nuolydis rodomas kiekvienoje atkarpoje, virš ${MAX_SLOPE} % – raudonai.</p></div>`;
@@ -540,7 +656,7 @@
       h = h.replace(/<div class="g2"><label class="f">Plotis, m<input id="f-sw"[\s\S]*?<\/p>/, `<p class="mu">Laisvos formos sklypas: ${f1(N.siteArea(p) / 100)} a (${Math.round(N.siteArea(p)).toLocaleString('lt-LT')} m²), ${N.sitePolygon(p).length} kampai.</p>`);
     }
     // sklypo ribos veiksmai – po tvoros mygtukais
-    const extra = `<div class="row"><button class="btn" data-ssel="1">Keisti sklypo ribas</button><button class="btn" data-sedit="1">Įvesti ribas ilgiais ir kampais</button><button class="btn builder-only" data-survey="1">Importuoti geodeziją (DXF)</button><button class="btn builder-only" data-lks="1">Ribų taškai LKS-94</button></div>${distNote(p)}`;
+    const extra = `<div class="row"><button class="btn" data-ssel="1">Keisti sklypo ribas</button><button class="btn" data-cad="1">Sklypo riba pagal kadastro Nr.</button><button class="btn" data-sedit="1">Įvesti ribas ilgiais ir kampais</button><button class="btn builder-only" data-survey="1">Importuoti geodeziją (DXF)</button><button class="btn builder-only" data-lks="1">Ribų taškai LKS-94</button></div>${distNote(p)}`;
     const k = h.indexOf('<div class="row"><button class="btn" data-act="tool-zone">');
     h = k >= 0 ? h.slice(0, k) + extra + h.slice(k) : h + extra;
     return h + panelSun(this);
@@ -554,6 +670,7 @@
       if (f) N.Norms.applyFix(this, d.sfit ? f : Object.assign({}, f, { fx: f.fx2 }));
       return;
     }
+    if (d.cad) return openCadastre(this);
     if (d.sedit) return openEdit(this);
     if (!(d.ssel || d.srect || d.survey || d.rdk || d.rdw || d.rdend || d.sunday || d.sunh)) return orig.call(this, e);
     const p = this.p;

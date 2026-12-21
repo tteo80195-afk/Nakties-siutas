@@ -452,6 +452,13 @@
     p.levels.forEach((l) => { if (l.idx <= 0) N.levelPolys(p, l.idx).forEach((q) => polys.push({ pts: q, pad: 60 })); });
     p.rooms.forEach((r) => { if (N.isOutdoor && N.isOutdoor(r) && r.type !== 'lawn' && r.pts && r.pts.length >= 3) polys.push({ pts: r.pts, pad: 15 }); });
     ((D && D.objs) || []).forEach((o) => { if (['paving', 'deck', 'pool', 'pond', 'bed', 'wall'].includes(o.kind) && o.geom && o.geom.pts && o.geom.pts.length >= 3) polys.push({ pts: o.geom.pts, pad: 10 }); else if ((o.kind === 'path' || o.kind === 'ramp') && o.geom && o.geom.pts && o.geom.pts.length >= 2) polys.push({ pts: N.Core.site.stripPoly(o.geom.pts, ((o.cfg && o.cfg.w) || (o.kind === 'ramp' ? 300 : 100)) + 10), pad: 5 }); });
+    // P nuovažos (p.ramps, nuovaza.js): įkasta juosta tarp sienučių – žolės kuokštų ten nebūna
+    (p.ramps || []).forEach((r) => {
+      try {
+        const NV = N.Nuovaza, ax = r.pts && r.pts.length >= 2 ? r.pts : NV.path(r), h = (r.width || 300) / 2 + 30;
+        polys.push({ pts: NV.offset(ax, h).concat(NV.offset(ax, -h).reverse()), pad: 30 });
+      } catch (e) { /* be nuovažos */ }
+    });
     const boxes = polys.map((q) => ({ b: G.bbox(q.pts), q }));
     return (x, y) => boxes.some(({ b, q }) => x >= b.x0 - q.pad && x <= b.x1 + q.pad && y >= b.y0 - q.pad && y <= b.y1 + q.pad && (G.inPoly([x, y], q.pts) || edgeNear(q.pts, x, y, q.pad)));
   }
@@ -499,6 +506,40 @@
     view.root.add(im);
     view.tuftCount = mx.length;
     return mx.length;
+  }
+  /** Pamato (cokolio) sienelė žemyn iki žemės ten, kur po 1 aukšto siena nėra rūsio, o žemė žemiau cokolio (rūsio namas šlaite su išėjimu į kiemą):
+      b-build.js cokolį su rūsiu leidžia tik iki −45 cm, todėl dalinio rūsio namo siena kabėtų ore. Brėžiama tik šlaite, kai yra bent vienas rūsys. */
+  function buildSkirt(view) {
+    const p = view.p;
+    if (!N.Terrain || N.Terrain.isFlat(p)) return 0;
+    const bp = []; (p.levels || []).forEach((l) => { if (l.idx < 0) N.levelPolys(p, l.idx).forEach((q) => bp.push(q)); });
+    if (!bp.length) return 0;
+    let g0; try { g0 = N.levelGeom(p, 0); } catch (e) { return 0; }
+    const covered = (q, t) => bp.some((pg) => G.inPoly(q, pg) || edgeNear(pg, q[0], q[1], t + 15));
+    const seg = [];
+    ((g0 && g0.walls) || []).filter((w) => w.ext && G.dist(w.a, w.b) > 1).forEach((w) => {
+      const L = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], nn = [-u[1], u[0]], t = w.t || 30, k = Math.max(1, Math.ceil(L / 25)), ln = L / k;
+      for (let i = 0; i < k; i++) {
+        const sm = (i + 0.5) * ln, c = [w.a[0] + u[0] * sm, w.a[1] + u[1] * sm];
+        if (covered(c, t)) continue;
+        const o = t / 2 + 8, g = Math.min(ground(p, c[0] + nn[0] * o, c[1] + nn[1] * o), ground(p, c[0] - nn[0] * o, c[1] - nn[1] * o));
+        if (g > -60) continue;
+        seg.push({ c, u, ln: ln + 1, t: t * 0.98, bot: g - 5 });
+      }
+    });
+    if (!seg.length) return 0;
+    const im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat((p.exterior && p.exterior.plinth) || '#55595f', { roughness: 0.85 }), seg.length);
+    const q = new T.Quaternion(), sc = new T.Vector3(), ps = new T.Vector3(), up = new T.Vector3(0, 1, 0);
+    seg.forEach((s, i) => {
+      const top = -45, h = (top - s.bot) / 100;
+      q.setFromAxisAngle(up, -Math.atan2(s.u[1], s.u[0]));
+      ps.set(M(s.c[0]), M((top + s.bot) / 2), M(s.c[1])); sc.set(M(s.ln), h, M(s.t));
+      im.setMatrixAt(i, new T.Matrix4().compose(ps, q, sc));
+    });
+    im.instanceMatrix.needsUpdate = true; im.castShadow = true; im.receiveShadow = true;
+    Object.assign(im.userData, { disposable: true, stage: 'found', part: 'skirt' });
+    view.root.add(im);
+    return seg.length;
   }
   /** Atraminių sienučių viršaus antdėklas (28 cm, +5 cm) ir pamato juosta – ta pati geometrija kaip c-roof.js sienutė, tik papildoma detalė. */
   function buildCoping(view) {
@@ -556,7 +597,7 @@
     if (!p || !N.Terrain || (p.site && p.site.detail3d === false)) return;
     const D = N.Core && N.Core.site ? N.Core.site.derive(p) : null;
     view.contourSegs = 0; view.contourLabels = 0;
-    view.groundDetail = { contours: buildContours3D(view), colors: terrainColors(view), tufts: buildTufts(view, D), coping: buildCoping(view), stairs: buildStairs(view) };
+    view.groundDetail = { contours: buildContours3D(view), colors: terrainColors(view), tufts: buildTufts(view, D), coping: buildCoping(view), stairs: buildStairs(view), skirt: buildSkirt(view) };
   }
   P.rebuild = function (...a) {
     const r = _rebuild.apply(this, a);
