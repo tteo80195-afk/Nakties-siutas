@@ -251,6 +251,9 @@ function tikri() {
       if (!c) return;
       st.rodomi++;
       const q = JSON.parse(JSON.stringify(r));
+      /* tik faktai: be laisvo teksto iš pardavėjų aprašų (kita), trumpos spalvos / medžiagos reikšmės */
+      delete q.variantai.kita; q.variantai.spalvos = (q.variantai.spalvos || []).filter((x) => x.length <= 40); q.variantai.medziagos = (q.variantai.medziagos || []).filter((x) => x.length <= 40);
+      q.kaina.pastaba = q.kaina.pastaba && q.kaina.pastaba.length > 90 ? q.kaina.pastaba.slice(0, 90).replace(/[;,(]?[^;,()]*$/, '') : q.kaina.pastaba;
       q.taikymas = JSON.parse(JSON.stringify(c.taikymas));
       q.vizualas = Object.assign({}, q.vizualas, { gen: c.vizualas.gen, parametrai: c.vizualas.parametrai, paviršius: c.vizualas.paviršius, medziaga: c.vizualas.medziaga, ekvivalentas: c.id });
       q.kaina.sudetis = JSON.parse(JSON.stringify(c.kaina.sudetis));
