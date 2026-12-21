@@ -77,7 +77,7 @@
    "failas": "inzinerija.json",
    "kategorija": "inzinerija",
    "tipas": "produktai",
-   "irasai": 206
+   "irasai": 121
   },
   {
    "failas": "iranga.json",
@@ -156,6 +156,18 @@
    "kategorija": "sienos",
    "tipas": "produktai",
    "irasai": 133
+  },
+  {
+   "failas": "sildymas-variantai.json",
+   "kategorija": "sildymas",
+   "tipas": "variantai",
+   "irasai": 1
+  },
+  {
+   "failas": "sildymas.json",
+   "kategorija": "sildymas",
+   "tipas": "produktai",
+   "irasai": 85
   },
   {
    "failas": "stogai-variantai.json",

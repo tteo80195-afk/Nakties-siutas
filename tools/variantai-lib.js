@@ -5,10 +5,10 @@
 const crypto = require('crypto');
 
 const STALE_DAYS = 90;
-const KATEGORIJOS = ['langai', 'durys', 'stogai', 'fasadai', 'grindys', 'sienos', 'lubos', 'laiptai', 'turekliai', 'virtuves', 'vonios', 'sviestuvai', 'baldai', 'aplinka', 'dekoras', 'medziagos', 'langu-priedai', 'laiptu-priedai', 'vonios-priedai', 'virtuves-priedai', 'iranga', 'inzinerija', 'kiemas'];
-const PREFIKSAS = { langai: 'LNG', durys: 'DUR', stogai: 'STG', fasadai: 'FSD', grindys: 'GRN', sienos: 'SIE', lubos: 'LUB', laiptai: 'LPT', turekliai: 'TRK', virtuves: 'VRT', vonios: 'VON', sviestuvai: 'SVS', baldai: 'BLD', aplinka: 'APL', dekoras: 'DEK', medziagos: 'MED', 'langu-priedai': 'LNP', 'laiptu-priedai': 'LPP', 'vonios-priedai': 'VNP', 'virtuves-priedai': 'VRP', iranga: 'IRA', inzinerija: 'INZ', kiemas: 'KIE' };
+const KATEGORIJOS = ['langai', 'durys', 'stogai', 'fasadai', 'grindys', 'sienos', 'lubos', 'laiptai', 'turekliai', 'virtuves', 'vonios', 'sviestuvai', 'baldai', 'aplinka', 'dekoras', 'medziagos', 'langu-priedai', 'laiptu-priedai', 'vonios-priedai', 'virtuves-priedai', 'iranga', 'inzinerija', 'kiemas', 'sildymas'];
+const PREFIKSAS = { langai: 'LNG', durys: 'DUR', stogai: 'STG', fasadai: 'FSD', grindys: 'GRN', sienos: 'SIE', lubos: 'LUB', laiptai: 'LPT', turekliai: 'TRK', virtuves: 'VRT', vonios: 'VON', sviestuvai: 'SVS', baldai: 'BLD', aplinka: 'APL', dekoras: 'DEK', medziagos: 'MED', 'langu-priedai': 'LNP', 'laiptu-priedai': 'LPP', 'vonios-priedai': 'VNP', 'virtuves-priedai': 'VRP', iranga: 'IRA', inzinerija: 'INZ', kiemas: 'KIE', sildymas: 'SLD' };
 /* KatGfx generatorius kiekvienai kategorijai (app/js/katgfx/*.js) */
-const GEN = { langai: 'windows', durys: 'doors', stogai: 'roofing', fasadai: 'medziaga', grindys: 'floor', sienos: 'paint', lubos: 'paint', laiptai: 'stairs', turekliai: 'railings', virtuves: 'furniture', vonios: 'sanitary', sviestuvai: 'lights', baldai: 'furniture', aplinka: 'garden', dekoras: 'textile', medziagos: 'medziaga', 'langu-priedai': 'windows', 'laiptu-priedai': 'stairs', 'vonios-priedai': 'sanitary', 'virtuves-priedai': 'furniture', iranga: 'furniture', inzinerija: 'medziaga', kiemas: 'garden' };
+const GEN = { langai: 'windows', durys: 'doors', stogai: 'roofing', fasadai: 'medziaga', grindys: 'floor', sienos: 'paint', lubos: 'paint', laiptai: 'stairs', turekliai: 'railings', virtuves: 'furniture', vonios: 'sanitary', sviestuvai: 'lights', baldai: 'furniture', aplinka: 'garden', dekoras: 'textile', medziagos: 'medziaga', 'langu-priedai': 'windows', 'laiptu-priedai': 'stairs', 'vonios-priedai': 'sanitary', 'virtuves-priedai': 'furniture', iranga: 'furniture', inzinerija: 'medziaga', kiemas: 'garden', sildymas: 'furniture' };
 
 /* ---------- CSV (RFC 4180: kabutės, "" – kabutė, BOM) ---------- */
 function parseCsv(text, delim) {
@@ -108,13 +108,24 @@ function klasifikuok(fmt, r) {
   if (k && PRIEDAI[k.kategorija] && PRIEDAI[k.kategorija].test(norm(k.tipas))) k.kategorija = { langai: 'langu', laiptai: 'laiptu', vonios: 'vonios', virtuves: 'virtuves' }[k.kategorija] + '-priedai';
   return k;
 }
-const P_KATEGORIJOS = ['stogai', 'fasadai', 'laiptai', 'turekliai', 'kiemas'];
+const P_KATEGORIJOS = ['stogai', 'fasadai', 'laiptai', 'turekliai', 'kiemas', 'virtuves', 'vonios', 'sildymas'];
+/* leidžiami `tipas` žodžiai kiekvienai šablono kategorijai (normalizuoti; nežinomas tipas – importuojamas, bet įrašomas į ataskaitą `nezinomiTipai`) */
+const P_TIPAI = {
+  stogai: /betonin|keramin|molio|bitumin|plieni|metalin|falc|profiliuot|skalun|membran/, fasadai: /tink|klinker|plyt|dailylent|mediena|fibrocement|kasetes|akmen|kompozit|wpc/, laiptai: /sraigt|tiesus|l formos|u formos|plaukiojan|konsolin|vedykl|modulin/, turekliai: /stikl|lyn|strypu|balust|medin|metal/,
+  kiemas: /basein|kubil|spa|pirtis|pergol|siltnam|gult|dus|virtuv|terasin|trinkel|sviestuv/,
+  virtuves: /komplekt|serij|fasad|durel|stalvir|sala|pusiasal|technik|maisytuv|kriauk|spintel/,
+  vonios: /klozet|unitaz|praustuv|dus|vonia|bide|vonios baldai|spintel|maisytuv|dusas|santechnik/,
+  sildymas: /siurbl|katil|radiator|grindin|kolektor|termostat|valdikl|kaupikl|boiler|sildytuv/,
+};
 /* kiemo gaminiai (baseinai, kubilai, pergolės, šiltnamiai, gultai, vejapjovės…) iš A formato lentelių: pagal kategorijos žodžius, nepriklausomai nuo srities pavadinimo */
 const KIEMO_ZODZIAI = /basein|baseyn|kubil|\bspa\b|lauko pirtis|pergol|siltnam|vejapjov|robotas vejai|gult|lauko dus|kepsin|terasines lentos|terasine lenta|trinkel|lauko virtuv|sodo baldai|lauko baldai|batutas|lauko apsvietimas|vejos|laistym/;
 function klasifikuok0(fmt, r) {
   if (fmt === 'P') { const k = norm(r['kategorija']); return P_KATEGORIJOS.includes(k) ? { kategorija: k, tipas: r['tipas'] } : null; }
   if (fmt === 'S') return { kategorija: 'sviestuvai', tipas: r['tipas'] };
-  if (fmt === 'B') return { kategorija: /^inzinerija/.test(norm(r['kategorija'])) ? 'inzinerija' : 'aplinka', tipas: r['tipas'] || r['kategorija'] };
+  if (fmt === 'B') {
+    const inz = /^inzinerija/.test(norm(r['kategorija'])), tp = r['tipas'] || r['kategorija'];
+    return { kategorija: inz ? (/oras-vanduo|oras-oras|gruntas-vanduo|geoterm|sildymo|kolektor|termostat|katil|radiator|hibridin|kaupikl/.test(norm(tp + ' ' + r['kategorija'])) && !/rekuperat|nuotek|valymo|ziedas|septik|saules|dangtis|siurbline/.test(norm(tp)) ? 'sildymas' : 'inzinerija') : 'aplinka', tipas: tp };
+  }
   if (fmt === 'M') return /stogo danga/.test(norm(r['grupe'])) ? { kategorija: 'stogai', tipas: r['grupe'] } : { kategorija: 'medziagos', tipas: r['grupe'] };
   const sr = norm(r['sritis']), k = norm(r['kategorija']);
   if (sr === 'kiemas' || ((sr === 'aplinka' || sr === 'sodas' || sr === 'lauko irenginiai') && KIEMO_ZODZIAI.test(k))) return { kategorija: 'kiemas', tipas: r['kategorija'] };
@@ -155,7 +166,9 @@ function gaukLaukus(fmt, r) {
   if (fmt === 'P') {
     const nuo = parseNum(r['kaina_nuo']), iki = parseNum(r['kaina_iki']), a = nuo != null ? nuo : iki, b = iki != null ? iki : nuo;
     const kaina = a == null ? '' : String(Math.round(((a + b) / 2) * 100) / 100), vnt = r['vienetas'] || '';
-    return { pav: [r['gamintojas'], r['modelis'], r['tipas'], r['medziaga']].filter(Boolean).join(' '), gam: r['gamintojas'], serija: r['modelis'], dim: r['matmenys'] || r['matmenys (mm)'] || '', spalva: r['spalva'], med: r['medziaga'], kaina, vienetas: /€/.test(vnt) ? vnt : (vnt ? '€/' + vnt : ''), nuoroda: r['nuoroda'], data: r['data'], pat: r['patikrinta'] || r['patikrinta (taip/ne)'], kita: [a != null && b != null && a !== b ? 'kainos intervalas ' + a + '–' + b + ' €' : '', r['pastaba']].filter(Boolean).join('; '), intervalas: a != null && b != null && a !== b ? { nuo: Math.min(a, b), iki: Math.max(a, b) } : null };
+    const CORE = ['kategorija', 'tipas', 'gamintojas', 'modelis', 'medziaga', 'spalva', 'matmenys', 'matmenys (mm)', 'kaina_nuo', 'kaina_iki', 'vienetas', 'nuoroda', 'data', 'patikrinta', 'patikrinta (taip/ne)', 'pastaba', '_eil', '_ilgis'], param = {};
+    Object.keys(r).forEach((c) => { const v = String(r[c] == null ? '' : r[c]).trim(); if (CORE.includes(c) || !v || v.length > 40) return; const n = parseNum(v); param[c.replace(/\s+/g, '_')] = n != null && /^[\d.,\s]+$/.test(v) ? n : v; });   // šablono papildomi (kategorijos) stulpeliai – faktai: galia_kw, fasadas, montavimas…
+    return { param: Object.keys(param).length ? param : null, pav: [r['gamintojas'], r['modelis'], r['tipas'], r['medziaga']].filter(Boolean).join(' '), gam: r['gamintojas'], serija: r['modelis'], dim: r['matmenys'] || r['matmenys (mm)'] || '', spalva: r['spalva'], med: r['medziaga'], kaina, vienetas: /€/.test(vnt) ? vnt : (vnt ? '€/' + vnt : ''), nuoroda: r['nuoroda'], data: r['data'], pat: r['patikrinta'] || r['patikrinta (taip/ne)'], kita: [a != null && b != null && a !== b ? 'kainos intervalas ' + a + '–' + b + ' €' : '', r['pastaba']].filter(Boolean).join('; '), intervalas: a != null && b != null && a !== b ? { nuo: Math.min(a, b), iki: Math.max(a, b) } : null };
   }
   if (fmt === 'M') {
     return { pav: [r['medziaga'], r['specifikacija']].filter(Boolean).join(' '), gam: '', serija: '', dim: /\d/.test(r['specifikacija']) ? r['specifikacija'] : '', spalva: '', med: '', kaina: r['kaina_su_pvm'], vienetas: r['vienetas'], nuoroda: r['nuoroda'], data: r['data'], pat: r['patikrinta'], kita: r['pastaba'] };
@@ -208,6 +221,8 @@ function eilute(failas, fmt, r, ctx) {
   };
   if (d.neaiski && d.data) rec.saltinis.dataNeaiski = true;
   if (f.intervalas) rec.kaina.intervalas = f.intervalas;
+  if (f.param) rec.variantai.parametrai = f.param;
+  if (fmt === 'P' && P_TIPAI[kl.kategorija] && !P_TIPAI[kl.kategorija].test(norm(kl.tipas)) && ctx.nezinomi) ctx.nezinomi.push(kl.kategorija + ': ' + kl.tipas);
   rec.id = 'PK-' + PREFIKSAS[kl.kategorija] + '-' + maisa(kl.kategorija, kl.tipas, f.gam, f.pav, f.dim, host(f.nuoroda) || f.nuoroda);
   return { rec };
 }
@@ -258,7 +273,7 @@ function priskirkLygius(recs) {
 
 /* failai: {'langai.csv': tekstas, …} → {kategorijos: {kat: [įrašai]}, ataskaita} */
 function importuok(failai, opts) {
-  const ctx = { now: opts.now };
+  const ctx = { now: opts.now, nezinomi: [] };
   const ataskaita = { data: ctx.now, failai: {}, praleista: {}, dublikatai: 0, kategorijos: {} };
   const visi = [];
   Object.keys(failai).sort().forEach((fn) => {
@@ -299,6 +314,7 @@ function importuok(failai, opts) {
     kat[k].forEach((r) => { if (r.ispejimai.includes('kaina-sena')) c.sena++; if (r.ispejimai.includes('nera-kainos')) c.neraKainos++; if (r.ispejimai.includes('nepatikrinta')) c.nepatikrinta++; if (r.kainosLygis) c.lygiai[r.kainosLygis - 1]++; });
     ataskaita.kategorijos[k] = c;
   });
+  if (ctx.nezinomi.length) ataskaita.nezinomiTipai = Array.from(new Set(ctx.nezinomi)).sort();
   return { kategorijos: kat, ataskaita };
 }
 
@@ -321,4 +337,4 @@ function serializuok(doc) {
   return galva + ',"irasai":[\n' + irasai.map((r) => JSON.stringify(r)).join(',\n') + '\n]}\n';
 }
 
-module.exports = { P_KATEGORIJOS, MATMENYS_NEBUTINI, pazymekTikrus, lygiuFunkcija, serializuok, rasykIndeksa, STALE_DAYS, KATEGORIJOS, PREFIKSAS, GEN, formatas, parseCsv, csvObjects, parseNum, parseDate, parseDims, parseUnit, spalvaHex, norm, maisa, eilute, importuok, priskirkLygius, arSena, daysBetween, host };
+module.exports = { P_TIPAI, P_KATEGORIJOS, MATMENYS_NEBUTINI, pazymekTikrus, lygiuFunkcija, serializuok, rasykIndeksa, STALE_DAYS, KATEGORIJOS, PREFIKSAS, GEN, formatas, parseCsv, csvObjects, parseNum, parseDate, parseDims, parseUnit, spalvaHex, norm, maisa, eilute, importuok, priskirkLygius, arSena, daysBetween, host };

@@ -389,16 +389,28 @@
     28
    ]
   },
-  "inzinerija": {
-   "irasai": 206,
+  "sildymas": {
+   "irasai": 85,
    "tikri": 1,
    "sena": 0,
    "neraKainos": 3,
-   "nepatikrinta": 205,
+   "nepatikrinta": 84,
    "lygiai": [
-    65,
-    69,
-    63
+    28,
+    22,
+    29
+   ]
+  },
+  "inzinerija": {
+   "irasai": 121,
+   "tikri": 0,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 121,
+   "lygiai": [
+    36,
+    45,
+    35
    ]
   },
   "vonios-priedai": {

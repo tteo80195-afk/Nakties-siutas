@@ -87,6 +87,13 @@
    "rodoma": 996
   },
   {
+   "failas": "sildymas-variantai.json",
+   "kategorija": "sildymas",
+   "tipas": "variantai",
+   "irasai": 1,
+   "rodoma": 1
+  },
+  {
    "failas": "stogai-variantai.json",
    "kategorija": "stogai",
    "tipas": "variantai",
