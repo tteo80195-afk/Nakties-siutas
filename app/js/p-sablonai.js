@@ -953,16 +953,42 @@
     return null;
   }
   const priceTxt = (v) => (v > 0 ? '≈ ' + (N.Core && N.Core.money ? N.Core.money(Math.round(v / 1000) * 1000) : Math.round(v) + ' €') : '');
-  /** Tingus perskaičiavimas: kortelės be kainos (data-tpp) – fone, po vieną per laisvą naršyklės akimirką. */
+  /** Tingus perskaičiavimas: kortelės be kainos (data-tpp) – fone, po vieną per laisvą naršyklės akimirką.
+      FABLE-A (krovimas): skaičiuojamos TIK ekrane matomos kortelės (ne visi 311 šablonų), tik kai šablonų langas atidarytas,
+      po kiekvieno skaičiavimo – ne trumpesnė už jį pertrauka (gija užimta ≤ 50 %), o vartotojui spaudžiant – palaukiama.
+      Anksčiau pasenus N.TPL_PRICES raktui visi šablonai buvo skaičiuojami iškart po pradžios ekrano (~0,5 s kiekvienas) –
+      pradžia ir „Pradėti nuo šablono“ lėtame kompiuteryje atrodė pilki dešimtis sekundžių. */
   function pricesSoon(app) {
     const ric = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 8, didTimeout: true }), 16));
     const furn = (app && app.tplFurn) === 'off' ? 'off' : 'keep';
-    const run = (dl) => {
+    const later = (ms) => { PR.q = setTimeout(() => { PR.q = ric(run, { timeout: 400 }); }, ms); };
+    const busy = () => { try { return !!(navigator.scheduling && navigator.scheduling.isInputPending && navigator.scheduling.isInputPending()); } catch (e) { return false; } };
+    /** Pirmoji ekrane (± 300 px) matoma kortelė be kainos; null – tokių nėra (langas uždarytas arba visos matomos jau turi kainą). */
+    const nextVisible = (st) => {
+      const H = window.innerHeight || 900, W = window.innerWidth || 1440;
+      const els = st.querySelectorAll('[data-tpl] [data-tpp]');
+      for (let i = 0; i < els.length; i++) {
+        const card = els[i].closest('[data-tpl]');
+        if (!card || card.offsetParent === null) return null; // šablonų tinklelis paslėptas (pradžios vaizdas „home“)
+        const r = card.getBoundingClientRect();
+        if (r.bottom > -300 && r.top < H + 300 && r.right > 0 && r.left < W) return els[i];
+        if (r.top >= H + 300) return null; // kortelės eina iš viršaus į apačią – toliau tik žemesnės
+      }
+      return null;
+    };
+    const run = () => {
       const st = document.getElementById('start');
       if (!st || st.hidden) { PR.q = null; return; }
       syncKey();
+      const needCanary = PR.canary == null && N.TPL_PRICES && N.TPL_PRICES.key === pricesKey();
+      if (!needCanary && !st.querySelector('[data-tpl] [data-tpp]')) { PR.q = null; return; }
+      const c1 = st.querySelector('[data-tpl]'), shown = !!(c1 && c1.offsetParent !== null);
+      if (!shown || busy()) { later(shown ? 80 : 300); return; } // šablonų langas neatidarytas arba vartotojas spaudžia – pigi patikra vėliau
+      const el = needCanary ? null : nextVisible(st);
+      if (!needCanary && !el) { later(300); return; } // visos matomos kortelės jau su kaina – kitos, kai bus paslinkta iki jų
+      const t0 = performance.now();
       // kontrolinis šablonas: ar iš anksto apskaičiuotos kainos dar galioja (pasikeitus kodui ar katalogo kainoms)
-      if (PR.canary == null && N.TPL_PRICES && N.TPL_PRICES.key === pricesKey()) {
+      if (needCanary) {
         const id = Object.keys(N.TPL_PRICES.p || {})[0], t = id && (find(id) || (N.TEMPLATES || []).find((x) => x.id === id));
         if (t) {
           let v = 0;
@@ -972,26 +998,21 @@
           PR.live[id] = [v, null];
           if (!PR.canary) refresh(furn); // pasenusios – rodomos kortelės perpiešiamos be kainų ir skaičiuojamos iš naujo
         } else PR.canary = true;
-        PR.q = ric(run, { timeout: 400 });
+        later(Math.max(30, performance.now() - t0));
         return;
       }
-      let n = 0;
-      do {
-        const el = st.querySelector('[data-tpl] [data-tpp]');
-        if (!el) { PR.q = null; return; }
-        const card0 = el.closest('[data-tpl]'), id = card0.dataset.tpl;
-        const t = find(id) || (N.TEMPLATES || []).find((x) => x.id === id);
-        let v = price(id, furn);
-        if (v == null && t) {
-          try { v = computePrice(t, furn); } catch (e) { v = 0; }
-          (PR.live[id] = PR.live[id] || [null, null])[furn === 'off' ? 1 : 0] = v;
-        }
-        el.removeAttribute('data-tpp');
-        el.textContent = priceTxt(v);
-        if (t && t._s && furn === 'keep') t._s.total = v || null;
-        n++;
-      } while (n < 4 && dl && dl.timeRemaining() > 12);
-      PR.q = ric(run, { timeout: 400 });
+      const card0 = el.closest('[data-tpl]'), id = card0.dataset.tpl;
+      const t = find(id) || (N.TEMPLATES || []).find((x) => x.id === id);
+      let v = price(id, furn);
+      if (v == null && t) {
+        try { v = computePrice(t, furn); } catch (e) { v = 0; }
+        (PR.live[id] = PR.live[id] || [null, null])[furn === 'off' ? 1 : 0] = v;
+      }
+      el.removeAttribute('data-tpp');
+      el.textContent = priceTxt(v);
+      if (t && t._s && furn === 'keep') t._s.total = v || null;
+      PR.busyMs = (PR.busyMs || 0) + (performance.now() - t0); PR.done = (PR.done || 0) + 1;
+      later(Math.max(30, performance.now() - t0));
     };
     if (!PR.q) PR.q = ric(run, { timeout: 400 });
   }
