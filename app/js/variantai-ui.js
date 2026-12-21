@@ -109,6 +109,8 @@
       so.onchange = () => { S.f.rikiuok = so.value; S.rodyti = PAGE; renderAll(); };
       const q = el('input'); q.type = 'search'; q.value = S.f.q || ''; q.placeholder = 'Pavadinimas, gamintojas…'; q.setAttribute('aria-label', 'Paieška');
       q.onchange = () => { S.f.q = q.value.trim() || null; S.rodyti = PAGE; renderAll(); };
+      let qt = 0; // filtruoja rašant (be Enter): perpiešiamos tik kortelės ir skaičius, paieškos laukas neperkuriamas
+      q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { S.f.q = q.value.trim() || null; S.rodyti = PAGE; renderGrid(); const v = host.querySelector('.vk-viso'); if (v) v.textContent = V.facets(S.kat, S.f).viso; }, 120); };
       const sena = el('input'); sena.type = 'checkbox'; sena.checked = !!S.f.slepkSenas; sena.id = 'vk-sena'; sena.onchange = () => { S.f.slepkSenas = sena.checked; renderAll(); };
       const slabel = el('label', '', ''); slabel.setAttribute('for', 'vk-sena'); slabel.append(sena, document.createTextNode(' Slėpti pasenusias kainas'));
       const nera = el('input'); nera.type = 'checkbox'; nera.checked = !!S.f.slepkBeKainos; nera.id = 'vk-nera'; nera.onchange = () => { S.f.slepkBeKainos = nera.checked; renderAll(); };

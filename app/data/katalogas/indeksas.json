@@ -41,8 +41,8 @@
    "failas": "grindys-variantai.json",
    "kategorija": "grindys",
    "tipas": "variantai",
-   "irasai": 1293,
-   "rodoma": 1272
+   "irasai": 1428,
+   "rodoma": 1407
   },
   {
    "failas": "iranga-variantai.json",
@@ -62,22 +62,22 @@
    "failas": "langai-variantai.json",
    "kategorija": "langai",
    "tipas": "variantai",
-   "irasai": 249,
-   "rodoma": 224
+   "irasai": 423,
+   "rodoma": 293
   },
   {
    "failas": "lubos-variantai.json",
    "kategorija": "lubos",
    "tipas": "variantai",
-   "irasai": 182,
-   "rodoma": 172
+   "irasai": 226,
+   "rodoma": 216
   },
   {
    "failas": "sienos-variantai.json",
    "kategorija": "sienos",
    "tipas": "variantai",
-   "irasai": 520,
-   "rodoma": 512
+   "irasai": 641,
+   "rodoma": 633
   },
   {
    "failas": "stogai-variantai.json",
@@ -97,8 +97,8 @@
    "failas": "turekliai-variantai.json",
    "kategorija": "turekliai",
    "tipas": "variantai",
-   "irasai": 39,
-   "rodoma": 39
+   "irasai": 48,
+   "rodoma": 48
   },
   {
    "failas": "virtuves-variantai.json",

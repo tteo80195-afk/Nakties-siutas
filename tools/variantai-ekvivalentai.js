@@ -19,7 +19,9 @@ function susiek(r, cands, N) {
   switch (r.kategorija) {
     case 'langai': {
       let fr = /alium/.test(T) ? 'alu' : /medin|mediena|ąžuol|pusi/.test(T) ? 'wood' : 'pvc', st;
-      if (/stoglang/.test(tp)) { fr = 'wood'; st = 'single'; }
+      if (/stoglang|stogo lang|stogo liuk|liukas|tunel/.test(tp)) { fr = 'wood'; st = 'single'; }
+      else if (/stumdom|kampin|stiklinim/.test(tp)) { fr = 'alu'; st = 'hst'; }
+      else if (/panoram/.test(tp)) { fr = 'alu'; st = (d[0] || 0) >= 2000 || /m²/.test(r.kaina.vienetas || '') ? 'corner' : 'tall'; }
       else if (/fiksuot/.test(T)) st = 'fixed';
       else { const w = d[0] || 900, h = d[1] || 1200; st = Math.max(w, h) >= 2000 && Math.min(w, h) >= 900 && h >= 2000 ? 'tall' : w < 1100 ? 'single' : w < 1800 ? 'double' : 'triple'; }
       const col = r.vizualas && r.vizualas.spalva, light = col ? cd(col, '#f3f3f0') < 0.12 : true;
@@ -28,6 +30,11 @@ function susiek(r, cands, N) {
       return best(a.length ? a : K((c) => c.taikymas.objektas === 'langas' && lau(c).frame === fr), r);
     }
     case 'durys': {
+      if (/segment|pakelia|garaz|rulon|varti|vartai/.test(tp + ' ' + T) && !/vidaus|durų varčia/.test(tp)) {
+        const dbl = (d[0] || 0) >= 3600 ? 'garage-double' : 'garage';
+        const g = K((c) => c.taikymas.objektas === 'durys' && lau(c).type === dbl);
+        if (g.length) return best(g, r, 0.2);
+      }
       const ext = /lauko|isorin/.test(tp) || (/nenurodyta/.test(tp) && /lauko|isorin/.test(T));
       const a = K((c) => c.taikymas.objektas === 'durys' && !!(N.DOOR_TYPES[lau(c).type] || {}).ext === ext && !/garage/.test(lau(c).type) && lau(c).type !== 'opening');
       // artimiausias pagal kainą, tada spalvą (skirtingos kainos grupės – skirtingi durų tipai)
@@ -35,7 +42,7 @@ function susiek(r, cands, N) {
     }
     case 'laiptai': return best(K((c) => c.taikymas.objektas === 'laiptai' && (c.vizualas.parametrai || {}).type === 'spiral'), r, 0.1);
     case 'turekliai': {
-      const k = /medin|mediena|ąžuol|uosis|pušis|bukas/.test(T) ? 'wood' : 'steel';
+      const k = /stikl/.test(T) ? 'glass' : /lyn/.test(T) ? 'cable' : /medin|mediena|ąžuol|uosis|pušis|bukas/.test(T) ? 'wood' : 'steel';
       return best(K((c) => c.taikymas.objektas === 'turekliai' && lau(c).railing === k), r, 0);
     }
     case 'grindys': {
