@@ -43,7 +43,14 @@
       if (!d) return [];
       if (d.stairs) return [{ kat: 'laiptai', label: t('Laiptai'), obj: it, how: 'color' }, { kat: 'turekliai', label: t('Turėklai'), obj: it, how: 'rail' }];
       if (isKitchenCat(it.cat) || d.grp === 'Virtuvė') return [{ kat: 'virtuves', label: t('Virtuvė'), obj: it, how: 'kitchen' }];
-      return [];
+      // VARIANTAI: šviestuvai, dekoras, įranga, lauko daiktai, baldai – kiekvienas daiktas turi savo katalogo skydelį
+      if (d.lamp || d.sym === 'light' || /light|lamp|pendant|sconce|šviest/i.test(it.cat)) return [{ kat: 'sviestuvai', label: t('Šviestuvas'), obj: it, how: 'item' }];
+      if (d.grp === 'Elektra') return [];
+      if (d.grp === 'Dekoras') return [{ kat: 'dekoras', label: t('Dekoras'), obj: it, how: 'item' }];
+      if (d.outdoor || d.grp === 'Aplinka') return [{ kat: 'aplinka', label: t('Aplinka'), obj: it, how: 'item' }];
+      if (d.fable || /^(Techninė|Sportas|Pirtis|Pramogos|SPA|Šildymas)/.test(d.grp || '')) return [{ kat: 'iranga', label: t('Įranga'), obj: it, how: 'item' }];
+      if (BATH.test(it.cat) || d.grp === 'Vonia') return [{ kat: 'vonios', label: t('Vonia'), obj: it, how: 'item' }];
+      return [{ kat: 'baldai', label: t('Baldai'), obj: it, how: 'item' }];
     }
     if (sel.kind === 'room') {
       const r = p.rooms.find((q) => q.id === sel.id);
@@ -53,8 +60,9 @@
       if (BATH.test(r.type || '')) out.push({ kat: 'vonios', label: t('Vonia'), obj: r, how: 'bath' });
       return out;
     }
-    if (sel.kind === 'roof') return [{ kat: 'stogai', label: t('Stogo danga'), obj: p.roof, how: 'roof' }];
-    if (sel.kind === 'wall') return [{ kat: 'fasadai', label: t('Fasadas'), obj: p.exterior, how: 'facade' }];
+    if (sel.kind === 'roof' || sel.kind === 'roofpart') return p.roof ? [{ kat: 'stogai', label: t('Stogo danga'), obj: p.roof, how: 'roof' }] : [];
+    if (sel.kind === 'wall' || sel.kind === 'facade') { const w = sel.wall; if (sel.kind === 'wall' && w && !w.ext) return []; return p.exterior ? [{ kat: 'fasadai', label: t('Fasadas'), obj: p.exterior, how: 'facade' }] : []; }
+    if (sel.kind === 'house' || sel.kind === 'exterior') return [].concat(p.roof ? [{ kat: 'stogai', label: t('Stogo danga'), obj: p.roof, how: 'roof' }] : [], p.exterior ? [{ kat: 'fasadai', label: t('Fasadas'), obj: p.exterior, how: 'facade' }] : []);
     return [];
   }
 
@@ -160,7 +168,7 @@
   fetch(BASE + 'indeksas.json').then((r) => r.json()).then((ix) => { counts = {}; (ix.failai || []).forEach((f) => { counts[f.kategorija] = (counts[f.kategorija] || 0) + (f.rodoma != null ? f.rodoma : f.irasai || 0); }); }).catch(() => { counts = null; });
   if (N.ItemPanel) {
     N.ItemPanel.register('p-variantai', {
-      kinds: ['opening', 'item', 'room', 'roof', 'wall'], order: 12, title: t('Katalogas'),
+      kinds: ['opening', 'item', 'room', 'roof', 'roofpart', 'wall', 'facade', 'house', 'exterior'], order: 12, title: t('Katalogas'),
       render(s, p) {
         const tg = targetsOf(s, p);
         if (!tg.length) return '';
