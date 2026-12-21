@@ -148,7 +148,7 @@
     const v = SK.variantOf ? SK.variantOf('sk-kubilas', c) : [], st = v[3] || 0, c2 = v[2] || '#2b2b2b', wood = SK.woodMat(c, 'kub'), inner = SK.woodMat(lighten(c, 0.18), 'kubi'), metal = mat(c2, { roughness: 0.4, metalness: 0.7 });
     const wm = waterMat('#3f9fc2', 'med'), seg = 48, tub = st === 2, rimM = mat(lighten(c, 0.14), { roughness: 0.5 });
     if (st === 1) { // kvadratinis: dėžė su įgilinimu
-      const hw = w / 2, hd = d / 2, t = 0.11, H = h, y0 = 0.12;
+      const hw = w / 2, hd = d / 2, t = 0.11, H = 0.9, y0 = 0.12;
       B(g, wood, -hw, 0, -hd, hw, H, -hd + t); B(g, wood, -hw, 0, hd - t, hw, H, hd); B(g, wood, -hw, 0, -hd + t, -hw + t, H, hd - t); B(g, wood, hw - t, 0, -hd + t, hw, H, hd - t); B(g, inner, -hw + t, 0, -hd + t, hw - t, y0, hd - t);
       wallQ(g, inner, -hw + t, -hd + t, hw - t, -hd + t, y0, H, [0, 0, 1]); wallQ(g, inner, hw - t, hd - t, -hw + t, hd - t, y0, H, [0, 0, -1]);
       wallQ(g, inner, -hw + t, hd - t, -hw + t, -hd + t, y0, H, [1, 0, 0]); wallQ(g, inner, hw - t, -hd + t, hw - t, hd - t, y0, H, [-1, 0, 0]);
@@ -159,7 +159,7 @@
       B(g, mat('#2b2d30', { roughness: 0.6 }, 'med'), -0.3, 0.1, hd, 0.3, 0.6, hd + 0.05); B(g, wood, -0.4, 0, hd + 0.05, 0.4, 0.3, hd + 0.45);
       B(g, mat('#f6f0de', { glow: '#7fd8ff' }, 'high'), -hw + t + 0.1, y0 + 0.01, -hd + t + 0.1, -hw + t + 0.4, y0 + 0.03, -hd + t + 0.4);
     } else { // apvalus (kubilas / ofuro)
-      const r = Math.min(w, d) / 2 * (tub ? 0.78 : 1), H = tub ? h * 1.05 : h, rt = 0.09, y0 = 0.12;
+      const r = Math.min(w, d) / 2 * (tub ? 0.78 : 1), H = tub ? 0.95 : 0.9, rt = 0.09, y0 = 0.12; // kubilo kraštas ~0,9 m virš žemės
       lathe(g, wood, [[r, 0], [r, H]], seg); lathe(g, inner, [[r - rt, H], [r - rt, y0]], seg);
       const fl = mk(new T.CircleGeometry(r - rt, seg), inner); fl.rotation.x = -Math.PI / 2; fl.position.y = y0; g.add(fl);
       const rim = mk(new T.RingGeometry(r - rt, r + 0.02, seg), rimM); rim.rotation.x = -Math.PI / 2; rim.position.y = H + 0.004; g.add(rim);
