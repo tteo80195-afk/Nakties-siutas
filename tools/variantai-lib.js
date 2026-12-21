@@ -5,10 +5,10 @@
 const crypto = require('crypto');
 
 const STALE_DAYS = 90;
-const KATEGORIJOS = ['langai', 'durys', 'stogai', 'fasadai', 'grindys', 'sienos', 'lubos', 'laiptai', 'turekliai', 'virtuves', 'vonios', 'sviestuvai', 'baldai', 'aplinka', 'dekoras', 'medziagos'];
-const PREFIKSAS = { langai: 'LNG', durys: 'DUR', stogai: 'STG', fasadai: 'FSD', grindys: 'GRN', sienos: 'SIE', lubos: 'LUB', laiptai: 'LPT', turekliai: 'TRK', virtuves: 'VRT', vonios: 'VON', sviestuvai: 'SVS', baldai: 'BLD', aplinka: 'APL', dekoras: 'DEK', medziagos: 'MED' };
+const KATEGORIJOS = ['langai', 'durys', 'stogai', 'fasadai', 'grindys', 'sienos', 'lubos', 'laiptai', 'turekliai', 'virtuves', 'vonios', 'sviestuvai', 'baldai', 'aplinka', 'dekoras', 'medziagos', 'langu-priedai', 'laiptu-priedai', 'vonios-priedai', 'virtuves-priedai'];
+const PREFIKSAS = { langai: 'LNG', durys: 'DUR', stogai: 'STG', fasadai: 'FSD', grindys: 'GRN', sienos: 'SIE', lubos: 'LUB', laiptai: 'LPT', turekliai: 'TRK', virtuves: 'VRT', vonios: 'VON', sviestuvai: 'SVS', baldai: 'BLD', aplinka: 'APL', dekoras: 'DEK', medziagos: 'MED', 'langu-priedai': 'LNP', 'laiptu-priedai': 'LPP', 'vonios-priedai': 'VNP', 'virtuves-priedai': 'VRP' };
 /* KatGfx generatorius kiekvienai kategorijai (app/js/katgfx/*.js) */
-const GEN = { langai: 'windows', durys: 'doors', stogai: 'roofing', fasadai: 'medziaga', grindys: 'floor', sienos: 'paint', lubos: 'paint', laiptai: 'stairs', turekliai: 'railings', virtuves: 'furniture', vonios: 'sanitary', sviestuvai: 'lights', baldai: 'furniture', aplinka: 'garden', dekoras: 'textile', medziagos: 'medziaga' };
+const GEN = { langai: 'windows', durys: 'doors', stogai: 'roofing', fasadai: 'medziaga', grindys: 'floor', sienos: 'paint', lubos: 'paint', laiptai: 'stairs', turekliai: 'railings', virtuves: 'furniture', vonios: 'sanitary', sviestuvai: 'lights', baldai: 'furniture', aplinka: 'garden', dekoras: 'textile', medziagos: 'medziaga', 'langu-priedai': 'windows', 'laiptu-priedai': 'stairs', 'vonios-priedai': 'sanitary', 'virtuves-priedai': 'furniture' };
 
 /* ---------- CSV (RFC 4180: kabutės, "" – kabutė, BOM) ---------- */
 function parseCsv(text, delim) {
@@ -97,7 +97,14 @@ function formatas(cols) {
 }
 
 /* ---------- eilutė → kategorija ---------- */
+/* Priedai (palangės, pakopų lentos, maišytuvai, buitinė technika) – ne pats gaminys: atskiros „-priedai“ kategorijos, kad langų / laiptų / vonių / virtuvių sąraše matytųsi gaminiai */
+const PRIEDAI = { langai: /palang|antgal|stiklo paketas|profilis/, laiptai: /pakop/, vonios: /maisytuv|potinkin/, virtuves: /maisytuv|technika/ };
 function klasifikuok(fmt, r) {
+  const k = klasifikuok0(fmt, r);
+  if (k && PRIEDAI[k.kategorija] && PRIEDAI[k.kategorija].test(norm(k.tipas))) k.kategorija = { langai: 'langu', laiptai: 'laiptu', vonios: 'vonios', virtuves: 'virtuves' }[k.kategorija] + '-priedai';
+  return k;
+}
+function klasifikuok0(fmt, r) {
   if (fmt === 'S') return { kategorija: 'sviestuvai', tipas: r['tipas'] };
   if (fmt === 'B') return { kategorija: 'aplinka', tipas: r['tipas'] || r['kategorija'] };
   if (fmt === 'M') return /stogo danga/.test(norm(r['grupe'])) ? { kategorija: 'stogai', tipas: r['grupe'] } : { kategorija: 'medziagos', tipas: r['grupe'] };

@@ -277,6 +277,10 @@
       default: L.rotation.z = sn(w * 4) * 0.5; R.rotation.z = -sn(w * 4) * 0.5; // eina
     }
   }
+  /** 3 kokybės lygiai (0 – maža, 1 – vidutinė, 2 – aukšta): dalelių dalis, daugiausia dirbančiųjų etape, aura švytėjimas. Numatytasis – 2; saugoma naršyklėje. */
+  const QL = { fx: [0.3, 0.65, 1], workers: [2, 4, 6], aura: [false, true, true] };
+  P.setBuildQuality = function (q) { q = clamp(Math.round(+q), 0, 2); this._bQ = q; try { if (N.LS) N.LS.set('nk-bq', q); } catch (e) { /* be saugyklos */ } this._bPSig = null; if (this.bAnim) this._bStep(true); return q; };
+  P._bQuality = function () { if (this._bQ == null) { let q = 2; try { const v = N.LS && N.LS.get('nk-bq'); if (v != null) q = clamp(+v, 0, 2); } catch (e) { /* numatytasis */ } this._bQ = q; } return this._bQ; };
   const FXK = {
     dust: { n: 70, life: [1.3, 2.4], size: 1.5, grow: 2.2, col: '#b9ab8e', add: false, a: 0.5, vel: (v, r) => v.set((r() - 0.5) * 0.7, 0.3 + r() * 0.6, (r() - 0.5) * 0.7), g: 0 },
     puff: { n: 40, life: [0.8, 1.5], size: 0.5, grow: 1.6, col: '#cfc6b4', add: false, a: 0.45, vel: (v, r) => v.set((r() - 0.5) * 0.5, 0.2 + r() * 0.4, (r() - 0.5) * 0.5), g: 0 },
@@ -308,7 +312,9 @@
       S.pts.material.uniforms.scale.value = sc;
       if (!S.src.length && !S.live) return;
       let live = false;
+      const nAct = Math.max(1, Math.round(S.n * QL.fx[this._bQuality()]));
       for (let i = 0; i < S.n; i++) {
+        if (i >= nAct) { S.ag[i] = 1; S.age[i] = 9; continue; }
         let age = S.age[i];
         if (age >= S.life[i]) { // spawn
           const src = S.src.length ? S.src[i % S.src.length] : null;
@@ -343,10 +349,12 @@
       box(boom, 3.0, 0.32, 0.32, 1.5, 0, 0, mat(COL.ochre));
       const stick = new T.Group(); stick.position.set(3.0, 0, 0); boom.add(stick);
       box(stick, 0.28, 2.0, 0.28, 0, -1.0, 0, mat(COL.ochre));
-      box(stick, 0.7, 0.45, 0.7, 0.15, -2.1, 0, mat(COL.steel));
+      const bucket = new T.Group(); bucket.position.set(0, -2.0, 0); stick.add(bucket);
+      box(bucket, 0.8, 0.5, 0.9, 0.25, -0.15, 0, mat(COL.steel)); box(bucket, 0.1, 0.12, 0.9, 0.62, -0.38, 0, mat(COL.dark));
+      const soil = new T.Mesh(CONE, mat(COL.soil)); soil.scale.set(0.35, 0.3, 0.35); soil.position.set(0.25, 0.2, 0); bucket.add(soil); // G4: kaušas su gruntu
       const tip = new T.Object3D(); tip.position.set(0.15, -2.3, 0); stick.add(tip);
       g.userData.fx = [{ k: 'dust', o: tip, on: (t) => Math.sin(t * 0.7) < -0.1 }];
-      g.userData.upd = (t) => { body.rotation.y = Math.sin(t * 0.35) * 0.9; boom.rotation.z = -0.45 + Math.sin(t * 0.7) * 0.28; stick.rotation.z = 0.35 + Math.sin(t * 0.7 + 1.1) * 0.4; };
+      g.userData.upd = (t) => { bucket.rotation.z = Math.sin(t * 0.7 + 2.2) * 0.7; soil.visible = Math.sin(t * 0.7) > -0.1; body.rotation.y = Math.sin(t * 0.35) * 0.9; boom.rotation.z = -0.45 + Math.sin(t * 0.7) * 0.28; stick.rotation.z = 0.35 + Math.sin(t * 0.7 + 1.1) * 0.4; };
       return g;
     },
     savivartis() {
@@ -367,13 +375,16 @@
       g.userData.upd = (t) => { d.rotation.y = t * 0.8; };
       return g;
     },
-    kranas(h) {
+    kranas(h, kind) {
       const g = new T.Group();
       box(g, 0.6, h, 0.6, 0, h / 2, 0, mat(COL.ochre)); box(g, 3, 0.5, 3, 0, 0.25, 0, mat(COL.concrete));
       const sl = new T.Group(); sl.position.y = h; g.add(sl);
       box(sl, 12, 0.4, 0.45, 4.5, 0.4, 0, mat(COL.ochre)); box(sl, 4, 0.5, 0.6, -2.3, 0.4, 0, mat(COL.ochre)); box(sl, 1.2, 1.3, 1.0, -3.6, 0.2, 0, mat(COL.concrete)); box(sl, 1.2, 1.4, 1.2, 0, 1.0, 0, mat(COL.ochre));
       const hook = new T.Group(); hook.position.set(8, 0, 0); sl.add(hook);
-      const rope = box(hook, 0.04, 1, 0.04, 0, -3, 0, mat(COL.dark)), blk = box(hook, 0.4, 0.3, 0.4, 0, -6.1, 0, mat(COL.steel)), load = box(hook, 1.5, 0.8, 1.0, 0, -7, 0, mat(COL.pale));
+      const rope = box(hook, 0.04, 1, 0.04, 0, -3, 0, mat(COL.dark)), blk = box(hook, 0.4, 0.3, 0.4, 0, -6.1, 0, mat(COL.steel)), load = new T.Group();
+      hook.add(load);
+      if (kind === 'roof') { box(load, 6.5, 0.18, 0.18, 0, 0, 0, mat(COL.timber)); box(load, 6.0, 0.14, 0.14, 0, 0.9, 0, mat(COL.timber)); [-2, 0, 2].forEach((x) => box(load, 0.12, 0.9, 0.12, x, 0.45, 0, mat(COL.timber))); } // stogo santvara
+      else { for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) box(load, 0.55, 0.4, 0.4, (i - 1) * 0.6, 0.2 + j * 0.42, 0, mat(COL.pale)); } // blokų paketas
       g.userData.upd = (t, base) => {
         sl.rotation.y = (base || 0) + Math.sin(t * 0.13) * 1.1; hook.position.x = 6 + Math.sin(t * 0.21) * 2.4;
         const len = Math.min(h - 1.5, 3 + 3.2 * (0.5 + 0.5 * Math.sin(t * 0.5))); // G4: krovinys kyla ir leidžiasi
@@ -394,14 +405,15 @@
       return g;
     },
     mound() { const o = new T.Mesh(CONE, mat(COL.soil)); o.scale.set(2.0, 1.1, 2.0); o.position.y = 0.55; o.castShadow = true; const g = new T.Group(); g.add(o); return g; },
-    worker(role) { // G4: „aura“ stiliaus figūra (kaip E2 veikėjas) su rankomis ir įrankiu; poza pagal darbo rūšį
+    worker(role, q) { // G4: „aura“ stiliaus figūra (kaip E2 veikėjas) su rankomis ir įrankiu; poza pagal darbo rūšį
       role = role || 'walk';
       const g = new T.Group(), col = wmat(ROLE_COL[role] || '#ffd23f'), body = new T.Group();
       g.add(body);
       body.add(new T.Mesh(WBODY, col));
-      const ab = new T.Mesh(WBODY, AURA); ab.scale.set(1.18, 1.02, 1.18); body.add(ab);
+      const au = q == null || QL.aura[q];
+      if (au) { const ab = new T.Mesh(WBODY, AURA); ab.scale.set(1.18, 1.02, 1.18); body.add(ab); }
       const h = new T.Mesh(SPH, col); h.scale.setScalar(0.14); h.position.y = 1.55; body.add(h);
-      const ah = new T.Mesh(SPH, AURA); ah.scale.setScalar(0.18); ah.position.y = 1.55; body.add(ah);
+      if (au) { const ah = new T.Mesh(SPH, AURA); ah.scale.setScalar(0.18); ah.position.y = 1.55; body.add(ah); }
       const hat = new T.Mesh(SPH, mat('#e3d35a')); hat.scale.set(0.16, 0.09, 0.16); hat.position.y = 1.67; body.add(hat);
       const arms = [-1, 1].map((sg) => { const a = new T.Group(); a.position.set(0, 1.2, sg * 0.2); body.add(a); cyl(a, 0.05, 0.55, 0, -0.27, 0, col); return a; });
       const tool = new T.Group(); tool.position.set(0, -0.55, 0); arms[1].add(tool);
@@ -490,7 +502,7 @@
       case 'betono maišyklė': case 'maišyklė-siurblys': return { m: MODEL['betono maišyklė'](), path: [[H.cx + out * 1.6, H.cz - H.hz - 5], [H.cx + H.hx + 4, H.cz - H.hz - 5]], ground: true, rotY: Math.PI };
       case 'betono siurblys': return { m: MODEL.siurblys(), x: H.cx + H.hx + 5.5, z: H.cz, rot: Math.PI, ground: true, static: true };
       case 'tinko mašina': return { m: MODEL.tinkas(), x: H.cx - H.hx - 7.5, z: H.cz + H.hz * 0.3, rot: 0, ground: true, static: true };
-      case 'kranas': return { m: MODEL.kranas(H.top - H.base + 4), x: H.cx + H.hx + 5, z: H.cz - H.hz - 5, ground: true, crane: true };
+      case 'kranas': return { m: MODEL.kranas(H.top - H.base + 4, k), x: H.cx + H.hx + 5, z: H.cz - H.hz - 5, ground: true, crane: true };
       case 'volelis': return { m: MODEL.volelis(), x: H.cx - H.hx, z: H.cz + H.hz + 3, ground: true, roll: true };
       case 'pastoliai': return { m: MODEL.scaffold(H.top - H.base, 2 * H.hx, 2 * H.hz), x: H.cx, z: H.cz, ground: true, scaff: true };
       default: return null;
@@ -501,7 +513,7 @@
   P._bProps = function (F) {
     if (!this._bGroup) { this._bGroup = new T.Group(); this._bGroup.name = 'build-anim'; this.scene.add(this._bGroup); this._bItems = []; }
     if (!this._bGroup.parent) this.scene.add(this._bGroup);
-    const sig = F.act.map((x) => x.s.key + ':' + (x.ph ? x.ph.id : '')).join('|');
+    const sig = this._bQuality() + '#' + F.act.map((x) => x.s.key + ':' + (x.ph ? x.ph.id : '')).join('|');
     if (sig === this._bPSig) return;
     this._bPSig = sig;
     this._bItems.forEach((it) => this._bGroup.remove(it.m));
@@ -517,7 +529,7 @@
         if (only && ph && !only.includes(ph.id)) return;
         if (seen.has(name)) return;
         seen.add(name);
-        const it = layout(name, H);
+        const it = layout(name, H, s.kind);
         if (it) { it.name = name; add(it); }
       });
       const id = ph ? ph.id : '';
@@ -530,8 +542,8 @@
       if ((s.kind === 'prep' && id === 'setout') || s.kind === 'final') add({ m: MODEL.theodolite(), x: H.cx - H.hx - 3.5, z: H.cz + H.hz + 3, ground: true, static: true });
       if (s.kind === 'final' || s.kind === 'test') add({ m: MODEL.fan(), x: H.cx, z: H.cz + H.hz + 0.2, ground: true, static: true });
       if (s.kind === 'found' && id === 'cure') { const hs = new T.Object3D(); hs.position.set(H.cx - H.hx - 1.6, 0.8, H.cz + H.hz + 0.6); hs.rotation.y = 0; this._bGroup.add(hs); add({ m: hs, static: true, fx: true }); this._bFxAdd({ k: 'water', o: hs }, { m: hs }); } // betono laistymas
-      const roles = ROLES[s.kind] || ['walk'], n = clamp(Math.round(s.workers || 0), 0, 6);
-      for (let i = 0; i < n; i++) add({ m: MODEL.worker(roles[i % roles.length]), role: roles[i % roles.length], wk: i, n, ring: s.kind === 'facade' || s.kind === 'frame' || s.kind === 'walls' || s.kind === 'roof', inside: s.kind === 'interior' || s.kind === 'screed', ground: true });
+      const roles = ROLES[s.kind] || ['walk'], n = clamp(Math.round(s.workers || 0), 0, QL.workers[this._bQuality()]);
+      for (let i = 0; i < n; i++) add({ m: MODEL.worker(roles[i % roles.length], this._bQuality()), role: roles[i % roles.length], wk: i, n, ring: s.kind === 'facade' || s.kind === 'frame' || s.kind === 'walls' || s.kind === 'roof', inside: s.kind === 'interior' || s.kind === 'screed', ground: true });
     });
     // pastoliai fasado etape stovi ir prieš tai, kai jau pradėti darbai prie sienų – tik fasado fazėje (aukščiau)
     this._bGroup.visible = true;

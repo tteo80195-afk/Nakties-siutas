@@ -39,7 +39,8 @@
     for (let i = 1; i < pts.length; i++) { acc += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z); if (pts[i].vtx && i < pts.length - 1) { post.add(i); acc = 0; } else if (acc >= 0.95) { post.add(i); acc = 0; } }
     post.forEach((i) => { const q = pts[i], end = i === 0 || i === pts.length - 1; ap3Post(g, S.mat, q.x, q.z, F.yt(q.s) - 0.02, hy(q), end ? tw * 1.3 : tw); });
     // rankena: nuo stovo iki stovo (sklandžiai per visus taškus)
-    for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1]; ap3Bar(g, S.mat, [a.x, hy(a) - 0.02, a.z], [b.x, hy(b) - 0.02, b.z], wood ? 0.06 : 0.045, 0.04); }
+    for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1]; ap3Bar(g, S.mat, [a.x, hy(a) - 0.02, a.z], [b.x, hy(b) - 0.02, b.z], wood ? 0.06 : 0.045, 0.04); if (F.seg) F.seg(a, b); }
+    const bal = { carry: 0.055 };
     for (let i = 0; i + 1 < pts.length; i++) {
       const a = pts[i], b = pts[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z);
       if (L < 0.02) continue;
@@ -50,8 +51,10 @@
       } else if (S.kind === 'cable') {
         for (let k = 1; k <= 5; k++) { const f = 0.09 + k * (F.RH - 0.22) / 5; ap3Bar(g, S.mat, [a.x, F.yl(a.s) + f, a.z], [b.x, F.yl(b.s) + f, b.z], 0.008, 0.008); }
       } else {
-        const nB = Math.max(1, Math.ceil(L / 0.11));
-        for (let k = 1; k < nB; k++) { const f = k / nB, s = a.s + (b.s - a.s) * f; ap3Post(g, S.mat, a.x + (b.x - a.x) * f, a.z + (b.z - a.z) * f, F.yt(s), F.yl(s) + F.RH - 0.04, wood ? 0.026 : 0.014); }
+        // balustrai kas ~11 cm pagal kelią (atkarpos gali būti trumpesnės nei 11 cm)
+        let t = bal.carry;
+        while (t < L) { const f = t / L, s = a.s + (b.s - a.s) * f; ap3Post(g, S.mat, a.x + (b.x - a.x) * f, a.z + (b.z - a.z) * f, F.yt(s), F.yl(s) + F.RH - 0.04, wood ? 0.026 : 0.014); t += 0.11; }
+        bal.carry = t - L;
       }
     }
   }
@@ -101,10 +104,11 @@
     const S = ap3RailMats(p, it);
     const walls = (N.levelGeom(p, it.level || 0).walls || []).filter((wl) => wl.kind !== 'fence' && wl.a && wl.b);
     const atWall = (q, nOut) => { const W = ap3W(it, q, nOut); return walls.some((wl) => G.proj(wl.a, wl.b, W).d < (wl.t || 20) / 2 + 15); };
-    let cnt = 0, cw = 0;
+    let cnt = 0;
+    const segFn = def.stairs === 'straight' ? null : (a, b) => ap3SegAdd(it.level || 0, ap3W(it, [a.x, a.z]), ap3W(it, [b.x, b.z]), 'stair'); // tiesių laiptų šonus jau sudeda P (stairSide)
     if (def.stairs === 'spiral') {
       const Rr = Math.min(w, d) / 2 - 0.04, tot = Math.PI * 2 * 0.85, pts = [];
-      const F = { RH, yl: (t) => Math.min(rise, (t + 1) * r), yt: (t) => Math.min(rise, (Math.floor(t + 1e-6) + 1) * r) }; // s = pakopos numeris (trupmeninis)
+      const F = { RH, seg: segFn, yl: (t) => Math.min(rise, (t + 1) * r), yt: (t) => Math.min(rise, (Math.floor(t + 1e-6) + 1) * r) }; // s = pakopos numeris (trupmeninis)
       for (let i = 0; i < n; i++) { const a = Math.PI / 2 + ((i + 0.5) / n) * tot, q = [Math.cos(a) * Rr, Math.sin(a) * Rr]; pts.push({ x: q[0], z: q[1], s: i, vtx: false, open: !atWall(q, [Math.cos(a), Math.sin(a)]) }); }
       // rankena: tarp gretimų pakopų; stovai – kas 4 pakopa; balustras kiekvienai pakopai
       let run = [];
@@ -114,12 +118,12 @@
       return cnt;
     }
     const FS = ap3FlightSides(def, w, d), go = FS.tot / n;
-    const F = { RH, yl: (s) => Math.min(rise, r + (s * r) / go), yt: (s) => Math.min(rise, (Math.floor(Math.max(0, s) / go + 1e-6) + 1) * r) };
+    const F = { RH, seg: segFn, yl: (s) => Math.min(rise, r + (s * r) / go), yt: (s) => Math.min(rise, (Math.floor(Math.max(0, s) / go + 1e-6) + 1) * r) };
     // mėginiai kiekvienoje pusėje: atvira / prie sienos
     const info = FS.sides.map((sd) => {
       const samples = [];
       for (let k = 0; k + 1 < sd.V.length; k++) {
-        const a = sd.V[k], b = sd.V[k + 1], L = Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]), m = Math.max(1, Math.ceil(L / 0.25));
+        const a = sd.V[k], b = sd.V[k + 1], L = Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]), m = Math.max(1, Math.ceil(L / 0.1));
         for (let j = k === 0 ? 0 : 1; j <= m; j++) {
           const f = j / m, q = [a.p[0] + (b.p[0] - a.p[0]) * f, a.p[1] + (b.p[1] - a.p[1]) * f], nOut = sd.nrm[k];
           samples.push({ x: q[0] - nOut[0] * 0.03, z: q[1] - nOut[1] * 0.03, s: a.s + (b.s - a.s) * f, vtx: j === m && k + 1 < sd.V.length - 1 || (j === 0 && k === 0), open: !atWall(q, nOut), seg: k, nOut });
@@ -128,6 +132,7 @@
       const len = (open) => { let t = 0; for (let i = 1; i < samples.length; i++) if (samples[i].open === open && samples[i - 1].open === open) t += Math.hypot(samples[i].x - samples[i - 1].x, samples[i].z - samples[i - 1].z); return t; };
       return { sd, samples, open: len(true), wall: len(false) };
     });
+    stat[it.id].sides = info.map((q) => [+q.open.toFixed(1), +q.wall.toFixed(1)]); // m atvirų / prie sienos – diagnostikai
     const anyOpen = info.some((q) => q.open > 0.3);
     // sienos rankenai: 'both' – visos sienos pusės; 'open' – tik jei atvirų pusių nėra, ir tik viena (ilgesnė sienos pusė)
     let wallSide = -1;
@@ -135,7 +140,7 @@
     info.forEach((q, si) => {
       let run = [];
       const flush = (open) => {
-        if (run.length >= 2 && Math.hypot(run[run.length - 1].x - run[0].x, run[run.length - 1].z - run[0].z) > 0.2) {
+        if (run.length >= 2 && run.reduce((t, q2, j) => t + (j ? Math.hypot(q2.x - run[j - 1].x, q2.z - run[j - 1].z) : 0), 0) > 0.2) { // ilgis pagal kelią (U „akis“ sugrįžta į pradžią)
           if (open) { ap3GuardPoly(g, S, run, F); cnt++; stat[it.id].open++; }
           else if (wallSide === -2 || wallSide === si) { ap3WallRail(g, S, run.map((s0) => Object.assign({}, s0, { x: s0.x - s0.nOut[0] * 0.04, z: s0.z - s0.nOut[1] * 0.04 })), F, (s0) => run[0].nOut); cnt++; stat[it.id].wall++; }
         }
@@ -206,5 +211,19 @@
       const r = orig.apply(this, arguments);
       try { ap3RampRails(ctx); } catch (e) { console.error('3D: nuovažos aptvarai', e); }
       return r;
+    };
+  })();
+
+  /* ---------- aptvarai kaip kliūtys figūrai: walkData apvyniojimas + API ----------
+     N.Apdaila.railSegs(p, li) → [{a, b, r, rail, kind}] (plano cm) – aptvarų atkarpos aukšte li (angų kraštai, atviri kraštai, L / U / sraigtinių laiptų šonai).
+     Atkarpos sudaromos kuriant 3D (po rebuild), todėl atitinka matomus turėklus; P walkData jas prideda prie wd.segs (_collide: r + 28 cm). */
+  (N.Apdaila = N.Apdaila || {}).railSegs = (p, li) => (AP_SEGS.get(li) || []).slice();
+  (function () {
+    if (typeof walkData !== 'function') return;
+    const orig = walkData;
+    walkData = function (p) {
+      const W = orig.apply(this, arguments);
+      try { for (const [li, wd] of W) { const add = AP_SEGS.get(li); if (add && add.length) add.forEach((q) => wd.segs.push(q)); } } catch (e) { console.error('3D: aptvarų kliūtys', e); }
+      return W;
     };
   })();

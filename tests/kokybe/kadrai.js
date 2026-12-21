@@ -15,7 +15,8 @@ const sha = (() => { // programos bazė: naktis-cedreo commit (kokybės šakos t
   try { return execSync('git merge-base HEAD origin/naktis-cedreo', { cwd }).toString().trim().slice(0, 7); } catch (e) { try { return execSync('git rev-parse --short HEAD', { cwd }).toString().trim(); } catch (e2) { return 'nežinomas'; } }
 })();
 const day = new Date().toISOString().slice(0, 10);
-const tag = process.argv[2] || '';
+const VAK = process.argv.includes('--vakaras'); // vakaro kadrai: v3.setDaylight({ hour: 20, month: 12 }) po kiekvienos kameros
+const tag = (process.argv.slice(2).filter((a) => !a.startsWith('--')).join('-') || '') + (VAK ? (process.argv.slice(2).some((a) => !a.startsWith('--')) ? '-' : '') + 'vakaras' : '');
 const DIR = path.join(KD, `${day}-${sha}${tag ? '-' + tag : ''}`);
 
 // Visada 1600 × 900, pikselio santykis 1 – kadrai palyginami nepriklausomai nuo sąsajos išdėstymo (2D langelio, skydelių)
@@ -49,7 +50,7 @@ const CAM = {
   await L.openTpl(pg, 'dviaukstis-180');
   await pg.waitForFunction(() => !N.App.v3._compiling, null, { timeout: 30000 }).catch(() => {});
   const settle = async () => { await pg.waitForFunction(() => !N.App.v3._tw && !N.App.v3._busy, null, { timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(900); };
-  const save = async (n) => { await pg.evaluate(() => { const v = N.App.v3; if (v.mode === 'walk') v._applyWalkCam(); }); const img = await pg.evaluate(SHOT); fs.writeFileSync(path.join(DIR, n + '.jpg'), Buffer.from(img.split(',')[1], 'base64')); console.log('  ' + n); };
+  const save = async (n) => { if (VAK) { await pg.evaluate(() => N.App.v3.setDaylight({ hour: 20, month: 12 })); await pg.waitForTimeout(900); } await pg.evaluate(() => { const v = N.App.v3; if (v.mode === 'walk') v._applyWalkCam(); }); const img = await pg.evaluate(SHOT); fs.writeFileSync(path.join(DIR, n + '.jpg'), Buffer.from(img.split(',')[1], 'base64')); console.log('  ' + n); };
   const orbit = (o) => pg.evaluate(`(${ORBIT.toString()})(${JSON.stringify(o)})`);
   const walk = (o) => pg.evaluate(`(${WALK.toString()})(${JSON.stringify(o)})`);
   await orbit(CAM.lauke); await settle(); await save('1-lauke-diena');

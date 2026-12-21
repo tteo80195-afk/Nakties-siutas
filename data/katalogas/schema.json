@@ -67,7 +67,11 @@
       "baldai",
       "aplinka",
       "dekoras",
-      "medziagos"
+      "medziagos",
+      "langu-priedai",
+      "laiptu-priedai",
+      "vonios-priedai",
+      "virtuves-priedai"
      ]
     },
     "tipas": {
@@ -361,6 +365,42 @@
       ]
      },
      "description": "Stiliai pagal data/palettes/PAL-*.json (filtras „pagal stilių“)"
+    },
+    "taikymas": {
+     "type": "object",
+     "required": [
+      "objektas",
+      "laukai"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "objektas": {
+       "type": "string",
+       "enum": [
+        "langas",
+        "durys",
+        "stogas",
+        "laiptai",
+        "medziaga",
+        "virtuve",
+        "vonia",
+        "tvora",
+        "daiktas",
+        "turekliai"
+       ]
+      },
+      "laukai": {
+       "type": "object",
+       "description": "Programos modelio laukai (N.WIN_FRAMES / DOOR_TYPES / ROOF_TYPES / ITEMS / MAT raktai), kuriuos pasirinkimas nustato; kaina ir 3D seka iš jų"
+      },
+      "netaikoma": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "Varianto savybės, kurių modelis dar nepalaiko (rodoma pastaba, kad aprašas ≠ 3D)"
+      }
+     }
     }
    }
   }

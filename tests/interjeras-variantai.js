@@ -47,6 +47,12 @@ const srv = http.createServer((q, s) => {
     const kcat = Object.keys(N.ITEMS).find((k) => /^km-b\d+$/.test(k));
     const ks = ['', 'shaker', 'handleless', 'groove'].map((fs) => sig({ cat: kcat, x: 0, y: 0, rot: 0, level: 0, color: '#f2f2ef', fs: fs || undefined }));
     out.kitchenStyles = new Set(ks).size;
+    out.prev = [N.Kitchen.preview({ layout: 'U', front: 'shaker', worktop: 'quartz', color: '#8a9a7a' }, 160), N.IK.bathPreview({ wc: 'wall-hung', basin: 'vanity', shower: 'both', tapColor: '#c8a24a' }, 240)].map((u) => /^data:image\/svg\+xml/.test(u) && u.length > 500);
+    // kokybės lygiai: low < medium < high pagal trikampių skaičių (ITEM_CACHE įtraukia kokybę į raktą)
+    const tri = (cat) => { const g = N.item3D({ cat, x: 0, y: 0, rot: 0, level: 0 }); let n = 0; g.traverse((m) => { if (m.isMesh) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return n; };
+    const q0 = N.View3D.quality, qt = {};
+    for (const q of ['low', 'medium', 'high']) { N.View3D.quality = q; qt[q] = ['sofa3', 'shelf', 'bed160', 'curtain'].map(tri).reduce((a, b) => a + b, 0); }
+    N.View3D.quality = q0; out.quality = qt;
     const rt = { eco: 0, mid: 0, prem: 0, none: 0 };
     for (const d of Object.values(N.ITEMS)) if (d.ik && d.ik.real) rt[N.IK.realTier(d) || 'none']++;
     out.realTiers = rt;
@@ -63,6 +69,8 @@ const srv = http.createServer((q, s) => {
   ok(res.same.length <= res.nf * 0.1, 'kainos lygiai skiriasi 3D (medžiagos / geometrija): nesiskiria ' + res.same.length + '/' + res.nf + (res.same.length ? ' (' + res.same.slice(0, 40).join(', ') + ')' : ''));
   ok(res.realTiers.eco > 0 && res.realTiers.mid > 0 && res.realTiers.prem > 0 && res.realTiers.none === 0, 'tikros prekės suskirstytos į kainos lygius pagal kainą tipo viduje: ' + JSON.stringify(res.realTiers));
   ok(res.kitchenStyles === 4, 'virtuvės fasado stiliai (plokščias, rėmelinis, be rankenų, grioveliai) – 4 skirtingi 3D: ' + res.kitchenStyles);
+  ok(res.prev.every(Boolean), 'VARIANTAI miniatiūros: N.Kitchen.preview (virtuvės komplektas) ir N.IK.bathPreview (vonios komplektas) grąžina paveikslėlį');
+  ok(res.quality.low < res.quality.medium && res.quality.medium < res.quality.high, 'kokybės lygiai (low < medium < high) pagal trikampius: ' + JSON.stringify(res.quality));
   ok(res.dimBad.length === 0, 'matmenys tikri (0 < matmuo ≤ 7 m)' + (res.dimBad.length ? ': ' + res.dimBad.slice(0, 5).join(', ') : ''));
   ok(errs.length === 0, 'konsolės klaidų nėra' + (errs.length ? ': ' + errs[0] : ''));
   await b.close(); srv.close();

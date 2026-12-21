@@ -69,7 +69,15 @@
     const V = variantOf(rec), code = V.codes[0] && V.codes[0].code;
     const mat = viz.medziaga || pp.medziaga ? legacyOf(viz.medziaga || pp.medziaga) : null;
     const o = tg.obj;
-    switch (tg.how) {
+    // VARIANTAI: įrašas su taikymu (rec.taikymas = { objektas, laukai }) – tiksliai tie modelio laukai
+    const TK = rec.taikymas, LK = (TK && TK.laukai) || {};
+    if (TK && TK.objektas === 'langas' && tg.how === 'window') { if (N.WIN_FRAMES[LK.frame]) o.frame = LK.frame; if (N.WIN_STYLES[LK.style]) o.style = LK.style; if (LK.color) o.color = LK.color; o.variant = V; return V; }
+    if (TK && TK.objektas === 'durys' && tg.how === 'door') { const d = N.DOOR_TYPES[LK.type]; if (d && !!d.ext === !!(N.DOOR_TYPES[o.type] || {}).ext) o.type = LK.type; if (LK.color) o.color = LK.color; o.variant = V; return V; }
+    if (TK && TK.objektas === 'stogas' && tg.how === 'roof' && p.roof) { if (N.ROOF_TYPES[LK.type]) p.roof.type = LK.type; if (N.MAT[LK.cover]) p.roof.cover = LK.cover; p.roof.variant = V; return V; }
+    if (TK && TK.objektas === 'medziaga' && LK.mat && N.MAT[LK.mat] && /^(floor|wall|ceil|roof|facade)$/.test(tg.how)) {
+      if (tg.how === 'floor') o.floor = LK.mat; else if (tg.how === 'wall') o.wall = LK.mat; else if (tg.how === 'ceil') o.ceil = LK.mat; else if (tg.how === 'roof' && p.roof) p.roof.cover = LK.mat; else if (tg.how === 'facade' && p.exterior) p.exterior.facade = LK.mat;
+    } else if (TK && TK.objektas === 'virtuve' && tg.how === 'kitchen' && o.pts) { o.kitchen = Object.assign({}, o.kitchen || {}, LK.front ? { front: LK.front } : {}, LK.top ? { top: LK.top } : {}); }
+    else switch (tg.how) {
       case 'window': {
         const fr = FRAME[pp.profilis] || FRAME[vp.frame] || Object.keys(N.WIN_FRAMES || {}).find((k) => N.WIN_FRAMES[k].price === code) || o.frame;
         if (fr && N.WIN_FRAMES[fr]) o.frame = fr;

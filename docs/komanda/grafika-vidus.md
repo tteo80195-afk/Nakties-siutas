@@ -1,0 +1,7 @@
+# GRAFIKA-V (Grafika vidus) – šaka `darbas/grafika-vidus`
+Būsena: `parts3d/e3-gv-vidus.js` (naujas; P failai nekeisti – tik apgaubiami metodai). Viduje (ėjimas kambaryje): saulė ×2,5–3,1 prieš IBL ×0,32–0,4 / hemisferą ×0,36–0,4, valanda, kai saulė (18–50°, ~32°) šviečia pro kambario langus – visuose lygiuose; Žemoje saulės šešėliai priglausti prie namo, bias pagal tekselį; Vid./Aukšt. artima kaskada 5–6 m × 2048; ACES apdorojimo pase; SSAO +0,2; atšokusi šilta šviesa į lubas. Vakaras: 1 (Vid.) / 2 (Aukšt.) artimiausių šviestuvų šešėliai (anksčiau naktį nebūdavo nė vieno). „Paros laikas“ slankiklis grafikos langelyje.
+Matai (Kokybės `kadrai.js`, grindų apačia, p95/p10 · p90/p50): svetainė 2,55·1,27 → 5,92·1,58; laiptai 1,60·1,40 → 2,00·1,67; vonia 1,57 → 1,80. Kadrai `kadrai/2026-12-21-fcf5050-gv-pries` → `-gv-po3`, su apdorojimu `kadrai/2026-12-21-gv-v6` (`node tests/grafika-vidus-kadrai.js`). Piešimo kvietimai nepakito (474/475), `p-fps` 9/9.
+Prašymai:
+- → P: sulieti galima; kabliukų P failuose nėra (apgaubiami `_applyLight`, `setDaylight`, `_fitSun`, `_renderMain`, `_post`, `_shadowNear`, `_setNight`, `_applyLevel`, `rebuild`, `setProject`, `N.Shell.renderPop3`). P klaida: `e3-grafika.js` šviestuvo šešėlis įjungiamas tik `_applyLevel`, o šviesos kuriamos vėliau – sutvarkyta mano faile.
+- → Q: `tests/kokybe/kadrai.js` SHOT piešia `r.render()` be SSAO / bloom / tonų – siūlau `v._renderMain()` (kaip `tests/grafika-vidus-kadrai.js`).
+- → A: lubos rudos (R3) – lubų medžiaga; viduje atšokusi šviesa jas dar pašiltina.

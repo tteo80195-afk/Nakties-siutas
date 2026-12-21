@@ -1,0 +1,103 @@
+{
+ "head": "8e40df9",
+ "base": "8e40df9",
+ "at": "2026-12-21T11:51:03.242Z",
+ "rows": {
+  "1": {
+   "s": "žalia",
+   "why": ""
+  },
+  "2": {
+   "s": "žalia",
+   "why": ""
+  },
+  "3": {
+   "s": "raudona",
+   "why": "(3) trečiu asmeniu veikėjas ekrane: nematomas 42/312 kadrų (13.5 %), 3 šablonuose"
+  },
+  "4": {
+   "s": "raudona",
+   "why": "(2) pro duris praeinama: nepraeita 3/70 (4.3 %), 2 šablonuose · (5) „spustelėk ir eik“ į gretimą kambarį: nepavyko 3/20 (15.0 %), 2 šablonuose"
+  },
+  "5": {
+   "s": "raudona",
+   "why": "(2) į laiptų angą iš šono: 1/3 (33 %)"
+  },
+  "6": {
+   "s": "raudona",
+   "why": "programos įkėlimas – be konsolės įspėjimų"
+  },
+  "7": {
+   "s": "žalia",
+   "why": ""
+  },
+  "8": {
+   "s": "raudona",
+   "why": "(A) skydelio laukai neišveda kambario už sklypo (2 šablonai)"
+  },
+  "9": {
+   "s": "raudona",
+   "why": "(4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (1/6 taškų) · (4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (1/6 taškų)"
+  },
+  "10": {
+   "s": "žalia",
+   "why": ""
+  },
+  "12": {
+   "s": "žalia",
+   "why": ""
+  },
+  "16": {
+   "s": "raudona",
+   "why": "(A) langas: programos skydelyje ≥ 10 gaminių (yra 0; N.VariantaiUI index.html neįkeltas) · (A) durys: programos skydelyje ≥ 10 gaminių (yra 0; N.VariantaiUI index.html neįkeltas) · (A) laiptai: programos skydelyje ≥ 10 gaminių (yra 0; N.VariantaiUI index.html neįkeltas) · (A) grindys: programos skyd"
+  },
+  "17": {
+   "s": "raudona",
+   "why": "(E1) bėgimas skiriasi nuo ėjimo (7.0114 / 6.7393) · (E3) pėdos ant pakopų ±4 cm: 2/10"
+  },
+  "18": {
+   "s": "žalia",
+   "why": ""
+  },
+  "19": {
+   "s": "raudona",
+   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 25/27"
+  },
+  "20": {
+   "s": "raudona",
+   "why": "(S1) einant groja žingsniai (svetainė 0, plytelės / holas 0 garsų) · (S1) ant skirtingų dangų žingsniai skiriasi · (S2) garso jungiklis nerastas; išjungus einant garsų 0"
+  },
+  "21": {
+   "s": "raudona",
+   "why": "(G1) saulės dėmės ant grindų: šviesiausi 5 % / mediana = 1.34 (≥ 1,6)"
+  },
+  "2a": {
+   "s": "raudona",
+   "why": "(2) N2: pro atidarytas slaptas duris įeinama 6/8"
+  },
+  "5a": {
+   "s": "raudona",
+   "why": "(1) baldai neužtveria kambarių: 1 kambarių nepasiekiami tik dėl baldų · (1) planas: 28 kambarių nepasiekiami ir be baldų"
+  },
+  "7a": {
+   "s": "raudona",
+   "why": "(C) Greitas namas: be normų klaidų ir įspėjimų (pažeista 16/16)"
+  },
+  "10a": {
+   "s": "raudona",
+   "why": "(1) kolonos nestovi ant baldų / per stalą: 34 iš 206 · (2) kolonos ne durų angoje: 13 iš 206"
+  },
+  "10b": {
+   "s": "raudona",
+   "why": "(1a) kolonos nestovi laiptuose: 31 kolonų, 10 šablonų"
+  },
+  "k31": {
+   "s": "raudona",
+   "why": "(T) trikampis namas: stogas dengia visą kontūrą (0/9 stogo tipų)"
+  },
+  "g": {
+   "s": "raudona",
+   "why": "jaukus-80-virsus: vaizdo dydis pasikeitė (480×427 ≠ 480×417) · jaukus-80-pietryciai: vaizdo dydis pasikeitė (480×427 ≠ 480×417) · jaukus-80-siaures-vakarai: vaizdo dydis pasikeitė (480×427 ≠ 480×417) · dviaukstis-180-virsus: vaizdo dydis pasikeitė (480×427 ≠ 480×417) · dviaukstis-180-pietryciai: vai"
+  }
+ }
+}
