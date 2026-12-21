@@ -9287,6 +9287,121 @@ vec3 NamasAgX( vec3 color ) {
       else if (kind === 'keypad') { rb(g, blk, -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.004); for (let r = 0; r < 3; r++) for (let i = 0; i < 2; i++) bx(g, plain('#3a3d41', { roughness: 0.5 }), -w / 2 + 0.008 + i * 0.033, 0.012 + r * 0.035, d / 2, -w / 2 + 0.036 + i * 0.033, 0.04 + r * 0.035, d / 2 + 0.002); }
       else { cy(g, plain('#3a3d41', { roughness: 0.9 }), 0, 0, 0, w * 0.48, h * 0.85, w * 0.5, 24); cy(g, blk, 0, h * 0.85, 0, w * 0.5, 0.01, w * 0.5, 24); const ring = new T.Mesh(new T.TorusGeometry(w * 0.28, 0.004, 6, 24), MATS.glow('#7fd0ff')); ring.rotation.x = Math.PI / 2; ring.position.y = h * 0.86; g.add(ring); }
     },
+    // —— virtuvės technika, plautuvės, maišytuvai, dušai, išmanus klozetas, radiatoriai ——
+    ikOven: (g, w, d, h, c, def) => {
+      const kind = ikP(def, 'kind', 'single'), inox = lum(c) > 0.55 && c !== '#f2f2ef', body = plain(c, { roughness: inox ? 0.3 : 0.25, metalness: inox ? 0.7 : 0.1 }), glass = plain('#101214', { roughness: 0.06, metalness: 0.3 }), hm = MATS.metal('#c8cbcf');
+      const door = (y0, y1, zf, x0 = -w / 2, x1 = w / 2) => { rb(g, body, x0, y0, zf - 0.04, x1, y1, zf, 0.01); bx(g, glass, x0 + 0.04, y0 + 0.06, zf, x1 - 0.04, y1 - 0.05, zf + 0.004); bx(g, hm, x0 + 0.05, y1 - 0.045, zf + 0.004, x1 - 0.05, y1 - 0.035, zf + 0.03); };
+      if (kind === 'range' || kind === 'retro') {
+        rb(g, body, -w / 2, 0.05, -d / 2, w / 2, h - 0.03, d / 2 - 0.03, 0.02); bx(g, plain('#1d1d1f'), -w / 2 + 0.02, 0, -d / 2 + 0.03, w / 2 - 0.02, 0.05, d / 2 - 0.08);
+        door(0.1, h * 0.62, d / 2); bx(g, glass, -w / 2 + 0.01, h - 0.03, -d / 2, w / 2 - 0.01, h, d / 2 - 0.03);
+        const zz = kind === 'range' ? 5 : 4; for (let i = 0; i < zz; i++) { const a = (i / zz) * Math.PI * 2, rx = i === 0 && kind === 'range' ? 0 : Math.cos(a) * w * 0.26, rz = i === 0 && kind === 'range' ? 0 : Math.sin(a) * d * 0.22; cy(g, plain('#2a2c30', { roughness: 0.4 }), rx, h, rz, 0.075 + (i === 0 ? 0.02 : 0), 0.012, 0.075 + (i === 0 ? 0.02 : 0), 20); }
+        for (let i = 0; i < 5; i++) cy(g, kind === 'retro' ? MATS.chrome() : plain('#1d1d1f', { roughness: 0.3 }), -w / 2 + 0.08 + i * ((w - 0.16) / 4), h * 0.8, d / 2 - 0.03, 0.022, 0.025, 0.022, 12).rotation.x = Math.PI / 2;
+        if (kind === 'retro') { bx(g, MATS.chrome(), -w / 2 + 0.02, h * 0.58, d / 2, w / 2 - 0.02, h * 0.6, d / 2 + 0.05); }
+        return;
+      }
+      rb(g, body, -w / 2, 0, -d / 2, w / 2, h, d / 2 - 0.02, 0.01);
+      if (kind === 'double' || kind === 'combo') { door(0.02, h * 0.5 - 0.01, d / 2); door(h * 0.5 + 0.01, h - 0.02, d / 2); }
+      else { door(0.02, h - 0.02, d / 2); }
+      if (kind === 'steam') bx(g, plain('#7fb8d8', { roughness: 0.3, emissive: '#1b6f8c', emissiveIntensity: 0.4 }), w / 2 - 0.12, h - 0.1, d / 2 - 0.004, w / 2 - 0.04, h - 0.06, d / 2 + 0.004);
+      for (let i = 0; i < 3; i++) cy(g, plain('#1d1d1f', { roughness: 0.3 }), -w * 0.2 + i * w * 0.2, h - 0.02, d / 2 - 0.01, 0.015, 0.012, 0.015, 10).rotation.x = Math.PI / 2;
+    },
+    ikHob: (g, w, d, h, c, def) => {
+      const kind = ikP(def, 'kind', 'ind4'), gl = plain('#111214', { roughness: 0.08, metalness: 0.25 }), ring = plain('#3a3c40', { roughness: 0.3 }), steel = MATS.metal('#c7cacc');
+      if (/^gas|wok/.test(kind)) {
+        bx(g, kind === 'gas4' || kind === 'wok' ? steel : gl, -w / 2, 0, -d / 2, w / 2, h * 0.5, d / 2);
+        const pos = kind === 'wok' ? [[-0.25, -0.1, 0.045], [-0.25, 0.1, 0.045], [0.0, -0.1, 0.045], [0.0, 0.1, 0.045], [0.25, 0, 0.075]] : [[-0.15, -0.1, 0.05], [-0.15, 0.1, 0.04], [0.15, -0.1, 0.04], [0.15, 0.1, 0.05]];
+        for (const [x, z, r] of pos) { cy(g, plain('#1d1d1f', { roughness: 0.5, metalness: 0.5 }), x * (w / 0.6), h * 0.5, z, r, 0.015, r, 18); cy(g, plain('#555', { roughness: 0.4, metalness: 0.8 }), x * (w / 0.6), h * 0.5 + 0.015, z, r * 0.5, 0.01, r * 0.5, 14); }
+        for (let i = 0; i < 4; i++) bx(g, plain('#1d1d1f', { roughness: 0.5, metalness: 0.5 }), -w / 2 + 0.01 + i * 0.01, h * 0.5 + 0.02, -d / 2 + 0.01 + (i % 2) * 0.17, w / 2 - 0.01, h * 0.5 + 0.026, -d / 2 + 0.03 + (i % 2) * 0.17); // grotelės
+        return;
+      }
+      bx(g, gl, -w / 2, 0, -d / 2, w / 2, h, d / 2);
+      const rz = kind === 'ind5' ? [[-0.28, -0.1, 0.1], [-0.28, 0.12, 0.08], [0, 0, 0.12], [0.28, -0.1, 0.09], [0.28, 0.12, 0.09]] : kind === 'domino' ? [[0, -0.1, 0.08], [0, 0.12, 0.07]] : kind === 'flex' ? [[-0.28, -0.1, 0.09], [-0.28, 0.12, 0.09], [0.15, 0.01, 0.16], [0.35, 0.01, 0.1]] : [[-0.14, -0.1, 0.09], [-0.14, 0.12, 0.07], [0.14, -0.1, 0.08], [0.14, 0.12, 0.09]];
+      for (const [x, z, r] of rz) cy(g, ring, x * (kind === 'domino' ? 1 : w / 0.6), h, z, r, 0.001, r, 28);
+      if (kind === 'flex') bx(g, ring, 0.0 - 0.0, h, -0.17, 0.4, h + 0.001, 0.19);
+      if (kind === 'downdraft') bx(g, steel, -0.08, h, -0.02, 0.08, h + 0.01, 0.02);
+      bx(g, plain('#3a3d41', { roughness: 0.4 }), -w * 0.2, h, d / 2 - 0.05, w * 0.2, h + 0.001, d / 2 - 0.02);
+    },
+    ikHood: (g, w, d, h, c, def) => {
+      const kind = ikP(def, 'kind', 'chimney'), st = plain(c, { roughness: 0.3, metalness: lum(c) > 0.5 ? 0.7 : 0.2 }), gl = MATS.glass(), dk = plain('#1d1d1f');
+      if (kind === 'chimney') { bx(g, st, -w / 2, 0, -d / 2, w / 2, 0.22, d / 2); bx(g, st, -0.15, 0.22, -d / 2, 0.15, h, -d / 2 + 0.3); bx(g, dk, -w / 2 + 0.03, -0.001, -d / 2 + 0.05, w / 2 - 0.03, 0.002, d / 2 - 0.05); }
+      else if (kind === 'canopy') { bx(g, st, -w / 2, 0, -d / 2, w / 2, h, d / 2 - 0.02); bx(g, dk, -w / 2 + 0.04, -0.001, -d / 2 + 0.05, w / 2 - 0.04, 0.002, d / 2 - 0.06); }
+      else if (kind === 'telescopic') { bx(g, st, -w / 2, 0, -d / 2, w / 2, h, d / 2 - 0.1); bx(g, st, -w / 2 + 0.02, -0.002, d / 2 - 0.12, w / 2 - 0.02, 0.008, d / 2); }
+      else if (kind === 'island') { cy(g, st, 0, h * 0.5, 0, 0.1, h * 0.5, 0.1, 4); bx(g, st, -w / 2, 0, -d / 2, w / 2, 0.2, d / 2); bx(g, dk, -w / 2 + 0.04, -0.001, -d / 2 + 0.04, w / 2 - 0.04, 0.002, d / 2 - 0.04); for (const sx of [-0.2, 0.2]) cy(g, plain('#aaa', { metalness: 0.8, roughness: 0.3 }), sx, 0.2 + (h - 0.2) * 0.5, 0, 0.004, h - 0.2, 0.004, 6); }
+      else if (kind === 'inclined' || kind === 'curved') { const a = new T.Mesh(boxGeo(w, 0.06, d * 1.15), gl); a.rotation.x = kind === 'inclined' ? -0.62 : -0.8; a.position.set(0, h * 0.55, -d / 2 + 0.2); g.add(a); bx(g, st, -w / 2, 0, -d / 2, w / 2, 0.08, d / 2); bx(g, st, -w / 2, 0, -d / 2, w / 2, h * 0.4, -d / 2 + 0.06); bx(g, dk, -w / 2 + 0.03, -0.001, -d / 2 + 0.1, w / 2 - 0.03, 0.002, d / 2 - 0.05); }
+      else { rb(g, st, -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.01); bx(g, dk, -w / 2 + 0.08, -0.002, -d / 2 + 0.08, w / 2 - 0.08, 0.002, d / 2 - 0.08); for (let i = 0; i < 8; i++) bx(g, plain('#bbb'), -w / 2 + 0.1 + i * ((w - 0.2) / 8), -0.004, -d / 2 + 0.09, -w / 2 + 0.11 + i * ((w - 0.2) / 8), 0.0, d / 2 - 0.09); }
+    },
+    ikDish: (g, w, d, h, c, def) => {
+      const kind = ikP(def, 'kind', 'free'), body = plain(c, { roughness: lum(c) > 0.55 && c !== '#f2f2ef' ? 0.3 : 0.25, metalness: lum(c) > 0.55 && c !== '#f2f2ef' ? 0.7 : 0.1 }), hm = MATS.metal('#c8cbcf'), zf = d / 2;
+      if (kind === 'compact') { rb(g, body, -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.015); bx(g, plain('#16191c', { roughness: 0.1 }), -w / 2 + 0.04, 0.05, d / 2 - 0.004, w / 2 - 0.04, h - 0.1, d / 2 + 0.003); bx(g, plain('#2a2c30'), -w / 2 + 0.04, h - 0.08, d / 2, w / 2 - 0.04, h - 0.02, d / 2 + 0.004); return; }
+      rb(g, body, -w / 2, 0.08, -d / 2, w / 2, h, zf - 0.02, 0.01); bx(g, plain('#1d1d1f'), -w / 2 + 0.02, 0, -d / 2 + 0.03, w / 2 - 0.02, 0.08, zf - 0.08);
+      if (kind === 'drawer') { for (const y of [0.1, 0.5]) { rb(g, body, -w / 2 + 0.005, y, zf - 0.04, w / 2 - 0.005, y + 0.37, zf, 0.01); bx(g, hm, -w / 2 + 0.05, y + 0.3, zf, w / 2 - 0.05, y + 0.315, zf + 0.025); } return; }
+      rb(g, body, -w / 2 + 0.005, 0.09, zf - 0.04, w / 2 - 0.005, h - 0.1, zf, 0.01);
+      if (kind === 'built') bx(g, hm, -w / 2 + 0.06, h - 0.2, zf, w / 2 - 0.06, h - 0.19, zf + 0.03); else bx(g, hm, -w / 2 + 0.03, h - 0.17, zf, w / 2 - 0.03, h - 0.15, zf + 0.04);
+      bx(g, plain('#16191c', { roughness: 0.1 }), -w / 2 + 0.03, h - 0.09, zf - 0.01, w / 2 - 0.03, h - 0.01, zf + 0.003);
+      if (kind !== 'built') for (let i = 0; i < 3; i++) bx(g, MATS.glow('#7fd0ff'), -w * 0.15 + i * w * 0.15, h - 0.06, zf + 0.003, -w * 0.15 + i * w * 0.15 + 0.02, h - 0.045, zf + 0.005);
+    },
+    ikCoffee: (g, w, d, h, c, def) => {
+      const kind = ikP(def, 'kind', 'built'), body = plain(c, { roughness: 0.3, metalness: lum(c) > 0.55 && c !== '#f2f2ef' ? 0.6 : 0.1 }), blk = plain('#1d1e20', { roughness: 0.4 }), scr = plain('#0c1824', { roughness: 0.1, emissive: '#1b4f7a', emissiveIntensity: 0.5 });
+      if (kind === 'built') { rb(g, body, -w / 2, 0, -d / 2, w / 2, h, d / 2 - 0.02, 0.01); bx(g, blk, -w / 2 + 0.03, 0.04, d / 2 - 0.022, w / 2 - 0.03, h - 0.04, d / 2 - 0.016); bx(g, scr, w / 2 - 0.22, h - 0.12, d / 2 - 0.016, w / 2 - 0.05, h - 0.06, d / 2 - 0.012); bx(g, MATS.chrome(), -0.06, 0.18, d / 2 - 0.02, 0.06, 0.27, d / 2 + 0.02); cy(g, plain('#e9e6df', { roughness: 0.3 }), 0, 0.04, d / 2 - 0.04, 0.04, 0.07, 0.035, 14); if (ikP(def, 'steam', 0)) cy(g, MATS.chrome(), w / 2 - 0.12, 0.1, d / 2 + 0.01, 0.005, 0.12, 0.005, 6); return; }
+      if (kind === 'capsule') { rb(g, body, -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.02); bx(g, blk, -w / 2 + 0.02, h * 0.5, -d / 2 + 0.01, w / 2 - 0.02, h - 0.01, d / 2 - 0.02); cy(g, plain('#e9e6df', { roughness: 0.4 }), 0, 0, d / 2 - 0.06, 0.03, 0.06, 0.03, 10); return; }
+      if (kind === 'drip') { rb(g, body, -w / 2, 0, -d / 2, w / 2, 0.04, d / 2, 0.01); bx(g, body, -w / 2, 0.04, -d / 2, -w / 2 + 0.04, h, -d / 2 + 0.06); bx(g, body, -w / 2, h - 0.08, -d / 2, w / 2, h, d / 2 - 0.05); const jug = cy(g, MATS.glass(), 0, 0.04, 0.03, 0.055, 0.17, 0.065, 16); jug.castShadow = false; return; }
+      rb(g, body, -w / 2, 0.04, -d / 2, w / 2, h, d / 2, 0.03); bx(g, blk, -w / 2, 0, -d / 2, w / 2, 0.04, d / 2); bx(g, blk, -w * 0.3, 0.06, d / 2 - 0.12, w * 0.3, 0.075, d / 2 - 0.02);
+      cy(g, MATS.chrome(), 0, h * 0.45, d / 2 - 0.15, 0.02, 0.07, 0.02, 10); bx(g, scr, -w * 0.25, h * 0.7, d / 2 - 0.003, w * 0.25, h * 0.85, d / 2 + 0.002);
+      if (kind === 'espresso') { cy(g, MATS.chrome(), -w * 0.3, h, 0, 0.07, 0.04, 0.09, 14); sph(g, blk, -w * 0.3, h + 0.07, 0, 0.065); }
+    },
+    ikSink: (g, w, d, h, c, def) => {
+      const kind = ikP(def, 'kind', 'single'), st = kind === 'granite' ? plain('#26272a', { roughness: 0.55 }) : kind === 'apron' ? plain('#f4f2ec', { roughness: 0.15 }) : MATS.metal('#c7cacc'), dim = plain('#5a5d61', { roughness: 0.4 });
+      const bowl = (x0, x1, z0, z1) => { bx(g, st, x0, 0, z0, x1, 0.01, z1); bx(g, st, x0, 0, z0, x0 + 0.008, h, z1); bx(g, st, x1 - 0.008, 0, z0, x1, h, z1); bx(g, st, x0, 0, z0, x1, h, z0 + 0.008); bx(g, st, x0, 0, z1 - 0.008, x1, h, z1); cy(g, dim, (x0 + x1) / 2, 0.011, (z0 + z1) / 2, 0.025, 0.002, 0.025, 14); };
+      const rim = (x0, x1, z0, z1) => { bx(g, st, x0 - 0.02, h - 0.005, z0 - 0.02, x1 + 0.02, h + 0.008, z0); bx(g, st, x0 - 0.02, h - 0.005, z1, x1 + 0.02, h + 0.008, z1 + 0.02); bx(g, st, x0 - 0.02, h - 0.005, z0, x0, h + 0.008, z1); bx(g, st, x1, h - 0.005, z0, x1 + 0.02, h + 0.008, z1); };
+      if (kind === 'single' || kind === 'granite' || kind === 'apron') { bowl(-w / 2 + 0.03, w / 2 - 0.03, -d / 2 + 0.05, d / 2 - 0.05); rim(-w / 2 + 0.03, w / 2 - 0.03, -d / 2 + 0.05, d / 2 - 0.05); if (kind === 'apron') bx(g, st, -w / 2 + 0.03, -0.04, d / 2 - 0.05, w / 2 - 0.03, h + 0.008, d / 2 - 0.02); }
+      else if (kind === 'double') { const m = 0; bowl(-w / 2 + 0.03, -0.01, -d / 2 + 0.05, d / 2 - 0.05); bowl(0.01, w / 2 - 0.03, -d / 2 + 0.05, d / 2 - 0.05); rim(-w / 2 + 0.03, w / 2 - 0.03, -d / 2 + 0.05, d / 2 - 0.05); }
+      else if (kind === 'drainer') { bowl(-w / 2 + 0.03, w / 2 - 0.3, -d / 2 + 0.05, d / 2 - 0.05); bx(g, st, w / 2 - 0.3, h - 0.01, -d / 2 + 0.05, w / 2 - 0.03, h + 0.004, d / 2 - 0.05); for (let i = 0; i < 6; i++) bx(g, dim, w / 2 - 0.26 + 0, h + 0.004, -d / 2 + 0.08 + i * 0.06, w / 2 - 0.06, h + 0.007, -d / 2 + 0.09 + i * 0.06); }
+      else if (kind === 'round') { cy(g, st, 0, 0, 0, w * 0.46, h, w * 0.4, 28); cy(g, dim, 0, h - 0.002, 0, w * 0.4, 0.004, w * 0.4, 28); cy(g, st, 0, h - 0.004, 0, w * 0.5, 0.01, w * 0.5, 28); }
+      else { bowl(-w / 2 + 0.03, 0.1, -d / 2 + 0.03, d / 2 - 0.35); bowl(-w / 2 + 0.03, w / 2 - 0.03, d / 2 - 0.35, d / 2 - 0.03); rim(-w / 2 + 0.03, w / 2 - 0.03, -d / 2 + 0.03, d / 2 - 0.03); } // corner
+    },
+    ikFaucet: (g, w, d, h, c, def) => {
+      const kind = ikP(def, 'kind', 'kitchen'), m = MATS.metal(c), mk = (pts, r) => { const cv = new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(q[0], q[1], q[2]))); const o = new T.Mesh(new T.TubeGeometry(cv, 18, r, 10, false), m); g.add(o); return o; };
+      if (kind === 'kitchen' || kind === 'pulldown') { cy(g, m, 0, 0, 0, 0.025, 0.06, 0.025, 14); mk([[0, 0.06, 0], [0, h * 0.8, 0], [0, h, d * 0.2], [0, h * 0.92, d * 0.45], [0, h * 0.8, d * 0.5]], 0.0125); cy(g, m, 0.04, 0.06, 0.0, 0.007, 0.1, 0.007, 8).rotation.z = -0.6; if (kind === 'pulldown') cy(g, m, 0, h * 0.78, d * 0.5, 0.017, 0.07, 0.013, 10); }
+      else if (kind === 'basin') { cy(g, m, 0, 0, 0, 0.022, h * 0.9, 0.022, 14); mk([[0, h * 0.85, 0], [0, h, 0.01], [0, h * 0.97, d * 0.5], [0, h * 0.9, d * 0.55]], 0.011); bx(g, m, 0.03, h * 0.5, -0.008, 0.075, h * 0.54, 0.008); }
+      else if (kind === 'wall') { bx(g, m, -0.03, 0, -d / 2, 0.03, 0.06, -d / 2 + 0.02); mk([[0, 0.03, -d / 2 + 0.02], [0, 0.04, 0], [0, 0.03, d / 2 - 0.02]], 0.011); cy(g, m, 0.07, 0.02, -d / 2 + 0.03, 0.02, 0.03, 0.02, 10).rotation.x = Math.PI / 2; cy(g, m, -0.07, 0.02, -d / 2 + 0.03, 0.02, 0.03, 0.02, 10).rotation.x = Math.PI / 2; }
+      else if (kind === 'waterfall') { cy(g, m, 0, 0, 0, 0.03, h - 0.02, 0.03, 4); bx(g, m, -0.04, h - 0.03, -0.005, 0.04, h - 0.015, d / 2); bx(g, m, -0.04, 0, 0.0, 0.04, h - 0.03, 0.01); }
+      else if (kind === 'bridge') { for (const sx of [-1, 1]) { cy(g, m, sx * w * 0.35, 0, 0, 0.022, h * 0.55, 0.018, 12); cy(g, plain('#e9e6df', { roughness: 0.3 }), sx * w * 0.35, h * 0.55, 0, 0.022, 0.02, 0.022, 12); } mk([[-w * 0.35, h * 0.58, 0], [-w * 0.35, h * 0.85, 0], [0, h * 0.9, 0], [w * 0.35, h * 0.85, 0], [w * 0.35, h * 0.6, 0]], 0.008); mk([[0, h * 0.9, 0], [0, h * 1.0, d * 0.2], [0, h * 0.9, d * 0.5]], 0.011); }
+      else if (kind === 'shower') { bx(g, m, -w / 2, 0, -d / 2, w / 2, 0.015, d / 2); cy(g, m, -0.05, 0.015, 0.0, 0.025, 0.04, 0.025, 12).rotation.x = Math.PI / 2; cy(g, m, 0.05, 0.015, 0.0, 0.025, 0.04, 0.025, 12).rotation.x = Math.PI / 2; bx(g, m, -0.015, -0.1, d / 2 - 0.02, 0.015, 0.0, d / 2); }
+      else { cy(g, m, 0, 0, 0, 0.026, h * 0.75, 0.024, 14); mk([[0, h * 0.7, 0], [0, h, 0.02], [0, h * 0.94, d * 0.5]], 0.012); bx(g, MATS.glow('#7fd0ff'), -0.006, h * 0.4, 0.02, 0.006, h * 0.44, 0.026); }
+    },
+    ikRain: (g, w, d, h, c, def) => {
+      const kind = ikP(def, 'kind', 'round'), m = MATS.metal(c), pl = (r) => cy(g, m, 0, 0, 0, r, 0.012, r, 28);
+      const arm = (len) => { const o = new T.Mesh(cylGeo(0.012, 0.012, len, 10), m); o.rotation.x = Math.PI / 2; o.position.set(0, 0, len / 2); g.add(o); };
+      if (kind === 'ceiling') { cy(g, m, 0, 0, 0, w * 0.5, 0.02, w * 0.5, 36); cy(g, plain('#cfd2d4', { roughness: 0.3, metalness: 0.5 }), 0, -0.001, 0, w * 0.46, 0.004, w * 0.46, 36); return; }
+      if (kind === 'rail') { cy(g, m, 0, 0, 0, 0.012, h, 0.012, 10); cy(g, m, 0, 0, 0, 0.04, 0.03, 0.04, 14); const hh = new T.Mesh(cylGeo(0.02, 0.016, 0.2, 12), m); hh.position.set(0.03, h * 0.62, 0.03); hh.rotation.z = -0.15; g.add(hh); return; }
+      const top = h; bx(g, m, -0.02, 0, -d / 2, 0.02, 0.07, -d / 2 + 0.02); cy(g, m, 0, 0.03, -d / 2 + 0.01, 0.012, top - 0.03, 0.012, 10);
+      const arm0 = new T.Group(); arm0.position.set(0, top, -d / 2 + 0.01); g.add(arm0); const ao = new T.Mesh(cylGeo(0.012, 0.012, d * 0.7, 10), m); ao.rotation.x = Math.PI / 2; ao.position.set(0, 0, d * 0.35); arm0.add(ao);
+      const R = Math.min(w, d) * 0.5; if (kind === 'square') bx(arm0, m, -R * 0.5, -0.012, d * 0.7 - R, R * 0.5, 0.004, d * 0.7); else if (kind === 'slim') bx(arm0, m, -w / 2, -0.008, d * 0.2, w / 2, 0.002, d * 0.62); else { const dsk = new T.Mesh(cylGeo(R * 0.55, R * 0.55, 0.014, 28), m); dsk.position.set(0, -0.004, d * 0.7 - R * 0.45); arm0.add(dsk); }
+      cy(g, m, 0.1, 0.0, -d / 2 + 0.02, 0.02, 0.05, 0.02, 10); const hand = new T.Mesh(cylGeo(0.018, 0.014, 0.2, 10), m); hand.position.set(0.1, h * 0.45, -d / 2 + 0.06); hand.rotation.z = -0.1; g.add(hand);
+      if (kind === 'waterfall') { bx(g, m, -0.1, top * 0.55, -d / 2 + 0.02, 0.1, top * 0.55 + 0.02, -d / 2 + 0.12); for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) cy(g, m, sx * 0.16, 0.4 + i * 0.25, -d / 2 + 0.02, 0.012, 0.01, 0.012, 8).rotation.x = Math.PI / 2; }
+    },
+    ikSmartWC: (g, w, d, h, c, def) => {
+      const kind = ikP(def, 'kind', 'floor'), cer = MATS.ceramic(), blk = plain('#1d1e20', { roughness: 0.3 }), seatY = 0.42;
+      if (kind === 'seat') { rb(g, cer, -w / 2, 0, -d / 2 + 0.05, w / 2, 0.05, d / 2 - 0.05, 0.03); rb(g, plain('#f4f2ec', { roughness: 0.2 }), -w / 2 + 0.02, 0.05, -d / 2 + 0.05, w / 2 - 0.02, 0.09, d / 2 - 0.1, 0.04); bx(g, blk, w / 2 - 0.02, 0.05, -d / 2 + 0.05, w / 2 + 0.06, 0.1, -d / 2 + 0.2); return; }
+      const wall = kind === 'wall';
+      if (!wall) { rb(g, cer, -w / 2 + 0.02, 0, -d / 2 + 0.1, w / 2 - 0.02, seatY - 0.06, d / 2 - 0.15, 0.04); } else { rb(g, cer, -w / 2 + 0.02, 0.2, -d / 2 + 0.1, w / 2 - 0.02, seatY - 0.04, d / 2 - 0.1, 0.05); bx(g, plain('#cfd2d4', { roughness: 0.5 }), -w / 2, 0.1, -d / 2, w / 2, h - 0.1, -d / 2 + 0.12); }
+      rb(g, plain('#f4f2ec', { roughness: 0.18 }), -w / 2 + 0.02, seatY - 0.06, -d / 2 + 0.12, w / 2 - 0.02, seatY + 0.02, d / 2 - 0.1, 0.05); // elektroninė sėdynė
+      rb(g, cer, -w / 2 + 0.02, seatY + 0.02, -d / 2 + 0.05, w / 2 - 0.02, seatY + 0.44, -d / 2 + 0.2, 0.04); // atlošas / bakelis
+      if (kind === 'tankless') { rb(g, cer, -w / 2 + 0.02, seatY + 0.02, -d / 2 + 0.05, w / 2 - 0.02, seatY + 0.25, -d / 2 + 0.28, 0.06); }
+      bx(g, blk, w / 2 - 0.02, seatY - 0.04, -d / 2 + 0.2, w / 2 + 0.05, seatY + 0.03, -d / 2 + 0.45); bx(g, MATS.glow('#7fd0ff'), w / 2 + 0.02, seatY + 0.03, -d / 2 + 0.28, w / 2 + 0.045, seatY + 0.034, -d / 2 + 0.36);
+      if (kind === 'remote') { bx(g, blk, w / 2 + 0.08, 0.0, -d / 2 + 0.1, w / 2 + 0.14, 0.015, -d / 2 + 0.22); }
+    },
+    ikRadiator: (g, w, d, h, c, def) => {
+      const kind = ikP(def, 'kind', 'panel'), m = plain(c, { roughness: 0.4, metalness: lum(c) < 0.5 ? 0.3 : 0.05 }), pipe = MATS.metal('#c7cacc');
+      if (kind === 'panel') { for (let k = 0; k < 2; k++) rb(g, m, -w / 2, 0.03, -d / 2 + k * 0.05, w / 2, h - 0.03, -d / 2 + 0.04 + k * 0.05, 0.006); for (let i = 1; i < 14; i++) bx(g, m, -w / 2 + (w * i) / 14 - 0.004, h - 0.03, -d / 2 + 0.02, -w / 2 + (w * i) / 14 + 0.004, h, d / 2 - 0.02); bx(g, m, -w / 2, h - 0.01, -d / 2, w / 2, h, d / 2); }
+      else if (kind === 'column') { const n = Math.max(6, Math.round(w / 0.065)); for (let i = 0; i < n; i++) { const x = -w / 2 + 0.03 + (i * (w - 0.06)) / (n - 1); cy(g, m, x, 0.06, -d / 2 + 0.06, 0.02, h - 0.1, 0.02, 10); cy(g, m, x, 0.06, -d / 2 + 0.1, 0.02, h - 0.1, 0.02, 10); } bx(g, m, -w / 2, 0.02, -d / 2 + 0.03, w / 2, 0.07, -d / 2 + 0.14); bx(g, m, -w / 2, h - 0.04, -d / 2 + 0.03, w / 2, h, -d / 2 + 0.14); }
+      else if (kind === 'vertical') { const n = 6; for (let i = 0; i < n; i++) rb(g, m, -w / 2 + (i * w) / n + 0.003, 0.05, -d / 2, -w / 2 + ((i + 1) * w) / n - 0.003, h - 0.05, d / 2, 0.01); }
+      else if (kind === 'glass') { rb(g, plain(lum(c) > 0.7 ? '#e9e6df' : '#2b2b2c', { roughness: 0.05, metalness: 0.4 }), -w / 2, 0.03, -d / 2, w / 2, h - 0.03, d / 2, 0.006); bx(g, pipe, -w / 2 + 0.04, 0, -d / 2, -w / 2 + 0.06, 0.03, -d / 2 + 0.03); bx(g, pipe, w / 2 - 0.06, 0, -d / 2, w / 2 - 0.04, 0.03, -d / 2 + 0.03); }
+      else if (kind === 'trench') { bx(g, plain('#2b2b2c', { roughness: 0.5 }), -w / 2, 0, -d / 2, w / 2, h, d / 2); for (let i = 0; i < Math.round(w / 0.018); i++) bx(g, MATS.metal('#9aa0a6'), -w / 2 + 0.02 + i * 0.018, h, -d / 2 + 0.02, -w / 2 + 0.028 + i * 0.018, h + 0.004, d / 2 - 0.02); }
+      else if (kind === 'skirting') { rb(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.003); for (let i = 1; i < 14; i++) bx(g, plain('#1d1e20'), -w / 2 + (w * i) / 14, h * 0.3, d / 2 - 0.002, -w / 2 + (w * i) / 14 + 0.004, h * 0.8, d / 2); }
+      else { rb(g, plain(c, { roughness: 0.6 }), -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.004); for (let i = 1; i < 5; i++) bx(g, plain('#1d1e20'), -w / 2 + 0.02, (h * i) / 5, d / 2 - 0.001, w / 2 - 0.02, (h * i) / 5 + 0.002, d / 2); }
+      if (kind === 'panel' || kind === 'column' || kind === 'vertical') for (const sx of [-1, 1]) cy(g, pipe, sx * (w / 2 - 0.04), 0, -d / 2 + 0.02, 0.012, 0.06, 0.012, 8);
+    },
   });
 
   /* ================= Kelių spindulių sekimo pagalbininkai (C1) =================
