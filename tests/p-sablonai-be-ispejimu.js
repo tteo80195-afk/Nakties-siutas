@@ -1,5 +1,6 @@
 // K3 (kritikas: „Paruoštas šablonas jau turi konstrukcinių problemų“): kiekvienas šablonas – 29 baziniai (N.TEMPLATES) ir visi
 // papildomi (N.TPL_INF + N.TPL_GEN, N.TplPlus.all()) – atidaromas taip, kaip vartotojo (N.App.newFromTemplate(id)), ir tikrinama:
+// Tikrinami vartotojui rodomi šablonai; paslėpti (meta.hide, priežastis meta.bad – tools/sablonai-lib.js) tik išvardinami.
 //  1) atidarant nėra klaidų (pageerror, console.error) – klaidos priskiriamos šablonui, kurį tuo metu atidarinėjome;
 //  2) N.Norms.check(N.App.p) neturi nė vieno „klaida“ ar „įspėjimas“ lygio radinio (normos, konstrukcijos: str-span tarpatramis,
 //     str-offset siena be atramos, str-bigopen didelė anga, str-rafter gegnės, str-lintel sąrama ir kt.; patarimai – leidžiami).
@@ -33,10 +34,12 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.reload();
   await pg.waitForFunction(() => window.N && N.App && N.TplPlus && N.TEMPLATES && N.Norms, null, { timeout: 90000 });
   await pg.waitForTimeout(800);
-  const all = await pg.evaluate(() => ({ base: N.TEMPLATES.map((t) => t.id), plus: N.TplPlus.all().map((t) => t.id) }));
+  // tik vartotojui rodomi šablonai (N.TplPlus.all()); paslėpti su priežastimi (meta.hide – lieka normų įspėjimai) – tik pranešama
+  const all = await pg.evaluate(() => ({ base: N.TEMPLATES.map((t) => t.id), plus: N.TplPlus.all().map((t) => t.id), hidden: (N.TPL_INF || []).concat(N.TPL_GEN || []).filter((d) => d.meta && d.meta.hide).map((d) => d.id + ' – ' + d.meta.bad) }));
   const ids = all.base.concat(all.plus).filter((id) => !ONLY.length || ONLY.includes(id));
   console.log(`Šablonų: ${all.base.length} baziniai + ${all.plus.length} papildomi = ${all.base.length + all.plus.length}`);
-  if (!ONLY.length) chk(all.base.length >= 29 && all.plus.length >= 290, `Visi šablonai rasti (${all.base.length + all.plus.length})`);
+  if (all.hidden.length) console.log(`Paslėpti su priežastimi (galerijoje ir vedlyje nerodomi): ${all.hidden.length}\n  ` + all.hidden.map((x) => x.slice(0, 200)).join('\n  '));
+  if (!ONLY.length) chk(all.base.length >= 29 && all.plus.length + all.hidden.length >= 290 && all.hidden.length <= 15, `Visi šablonai rasti (rodomi ${all.base.length + all.plus.length}, paslėpti ${all.hidden.length} ≤ 15)`);
 
   const bad = [], wait = [], clean = [], nerr = [];
   const t0 = Date.now();

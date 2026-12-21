@@ -57,8 +57,12 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(inf.n === csvRows && inf.n >= 52, `Importuoti visi informatorių namai: ${inf.n}/${csvRows} CSV eilučių`);
   // netinkantys – aiškiai išvardinti su priežastimi (meta.bad); pirmieji 52 (sablonai-01/02) – visi tinka
   const first = await pg.evaluate(() => (N.TPL_INF || []).filter((d) => /sablonai-0[12]\.csv/.test((d.src || {}).csv)).map((d) => (d.meta && d.meta.bad ? d.id : '')));
+  // K3: paslėpti su priežastimi (meta.hide – lieka normų įspėjimai, galerijoje nerodomi) – ne importo klaida
+  const hid = await pg.evaluate(() => (N.TPL_INF || []).filter((d) => d.meta && d.meta.hide).map((d) => d.id));
+  first.forEach((x, i) => { if (hid.includes(x)) first[i] = ''; });
   chk(first.length === 52 && !first.filter(Boolean).length, `Pirmieji informatorių namai (sablonai-01/02): ${first.length - first.filter(Boolean).length}/52`, first.filter(Boolean).join(', '));
-  chk(inf.bad.length <= 2, `Tinka ${inf.n - inf.bad.length}/${inf.n}; netinkantys su priežastimi: ${inf.bad.length ? inf.bad.join(' | ') : 'nėra'}`);
+  const badReal = inf.bad.filter((x) => !hid.includes(x.split(':')[0]));
+  chk(badReal.length <= 2 && inf.bad.every((x) => x.split(': ')[1]), `Tinka ${inf.n - inf.bad.length}/${inf.n}; netinkantys su priežastimi: ${badReal.length ? badReal.join(' | ') : 'nėra'}; paslėpti dėl normų įspėjimų (galerijoje nerodomi): ${hid.length}`, inf.bad.filter((x) => hid.includes(x.split(':')[0])).map((x) => x.slice(0, 160)).join(' | '));
   chk(inf.rows.some((r) => r.id === 'inf-ma-0r-2m-02' && !r.err && Math.abs(r.area - r.csvArea) / r.csvArea <= r.tol), 'Mažas realus namas ma-0r-2m-02 (54 m², 1 aukštas + mansarda) importuotas', JSON.stringify(inf.rows.find((r) => r.id === 'inf-ma-0r-2m-02')));
   const rowsBad = (f) => inf.rows.filter(f).map((r) => r.id + (r.err ? ' ' + r.err : ''));
   chk(!rowsBad((r) => r.err).length, `Visi ${inf.rows.length} importuoti šablonai sukuriami be išimčių`, rowsBad((r) => r.err).join(' | '));
