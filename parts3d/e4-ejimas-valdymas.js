@@ -88,6 +88,8 @@
       ej.padBtn = bt.slice();
       if (l[2] > 0 || r[2] > 0) { ej.padT = performance.now(); if (N.EjimasGarsai) N.EjimasGarsai.wake(); }
     }
+    // --- sėdint / atsirėmus (e4-ejimas-saveikos.js): nejudama, judėjimo klavišas – atsistoti ---
+    if (this._ejActIn) { const r = this._ejActIn(dt, f, s); if (r) { ej.pivot = false; return r; } }
     // --- apsisukimas vietoje (trečiu asmeniu, stovint) ---
     ej.pivot = false;
     // trumpas paspaudimas (klavišas jau atleistas, U6) – be apsisukimo, iškart žingsnis

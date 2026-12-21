@@ -398,6 +398,8 @@
         bn.quaternion.premultiply(_q);
       }
     }
+    // sąveikos (e4-ejimas-saveikos.js): sėdėti, atsiremti į turėklą – poza viršija eiseną
+    if (this._ejAct && this._ejActPose) { this._ejActPose(S, bones, H, dt, armIK); S.reach = 0; S.hrail = 0; return; }
     if (q === 'low') { S.reach = 0; return; }
     // --- ranka prie rankenos ---
     const dtg = this._ejDoorTarget(S);
@@ -552,6 +554,8 @@
     o.gaitName = (E.NAMES && E.NAMES[o.gait]) || o.gait;
     o.reach = S && S.reach ? Math.round(S.reach * 1000) / 1000 : 0;
     o.rail = S && S.hrail ? Math.round(S.hrail * 1000) / 1000 : 0;
+    o.act = this._ejAct ? { kind: this._ejAct.kind, phase: this._ejAct.phase, k: Math.round(this._ejAct.k * 1000) / 1000 } : null;
+    o.hint = this._ejHintTxt || '';
     o.surface = (S && S.surface) || null;
     o.steps = (S && S.steps) || 0;
     o.quality = this._ejQ();
