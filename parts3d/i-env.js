@@ -658,6 +658,14 @@
     const c = ctxOf(view); if (!c) { applyGrass(view, []); addColliders(view, null); return 0; }
     dropLegacy(view);
     [buildStreet, buildGate, buildPaths, buildNeighbours, buildHorizon, buildForest].forEach((f) => { try { f(c); } catch (e) { console.error('3D aplinka (G2): ' + f.name, e); } });
+    // lauko daiktų (baseinas, pergola, virtuvė, žaidimų aikštelė …) pėdsakai – žolės kuokštų / tankios žolės išimtys (augalai – ne)
+    try {
+      (p.items || []).forEach((it) => {
+        const def = N.ITEMS && N.ITEMS[it.cat]; if (!def || !def.outdoor || (it.level || 0) !== 0 || /^(tree|conifer|bush|hedge|flower|plant)/.test(def.sym || '') || /^(tree|conifer)/.test(def.model || '')) return;
+        const dm = N.itemDims(it); if (dm.w < 40 && dm.d < 40) return;
+        c.keep.push({ pts: G.itemPts(it, dm.w, dm.d), pad: 25 });
+      });
+    } catch (e) { /* be daiktų */ }
     view.grassMeshes = applyGrass(view, c.keep);
     const nSeg = addColliders(view, c);
     view.env = { keep: c.keep, route: c.route || null, lampHeads: c.lampHeads || [], leaves: c.leaves || [], colliders: nSeg, gates: (c.leaves || []).length, meshes: c.R.length, lamps: c.lamps || 0, paths: c.paths || 0, neighbours: c.neighbours || 0, forest: c.forest || 0, forestLod: c.forestLod || [0, 0], hills: !!c.hills, side: c.F.side, gateOk: c.F.gateOk, ms: performance.now() - t0 };

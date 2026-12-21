@@ -9,7 +9,7 @@
   if (!T) return;
   const G = N.G;
   // FABLE šaltinis (4838f1b): k – kainos (ekon./vid./prem. €), v – variantai [pavadinimas, spalva, spalva2], m – matmenys m
-  const FABLE = {"grindys-terasine-lenta":{"n":"Terasinės lentos (WPC ar mediena)","k":[45,80,140],"v":[["Maumedis","#B98452",null],["Termo uosis","#6E4526",null],["WPC pilka","#7B7D80",null],["WPC ruda","#6B4A34",null],["WPC antracitas","#3A3C3F",null],["Tikmedis","#A8733F",null]],"m":null,"u":"m2"},"kubilas-lauko":{"n":"Lauko kubilas","k":[1500,3000,5500],"v":[["Eglė","#D9B98A","#2B2B2B"],["Termo mediena","#7A4E2E","#2B2B2B"],["Maumedis","#B98452","#2B2B2B"],["Juoda WPC","#232426","#B9BDC2"],["Pilka WPC","#77797C","#F1F1EE"],["Raudonasis kedras","#A65A36","#2B2B2B"]],"m":[2.0,2.0,1.1],"u":"vnt"},"baseinas-lauko":{"n":"Lauko baseinas","k":[15000,30000,60000],"v":[["Žydra danga","#4FB3D9",null],["Balta danga","#DDF1F5",null],["Smėlio danga","#9FD3C7",null],["Pilka danga","#6F9FAE",null],["Tamsiai mėlyna mozaika","#1F5F99",null],["Juoda (veidrodinis)","#1D3B45",null]],"m":[8.0,4.0,1.5],"u":"vnt"},"lauko-virtuve":{"n":"Lauko virtuvė su kepsnine","k":[1500,4500,12000],"v":[["Betonas ir nerūdijantis plienas","#A3A39F","#B9BDC2"],["Juodas plienas ir medis","#1F2022","#A8733F"],["Baltas tinkas ir akmuo","#EFEDE8","#8C8579"],["Klinkerio plytos","#9C4A35","#3A3D41"],["Antracitas ir granitas","#3A3D41","#55585C"],["Smėlio akmuo","#C7A77D","#6B4A34"]],"m":[3.0,0.75,0.95],"u":"vnt"},"pergola":{"n":"Pergola / pavėsinė","k":[1500,4000,10000],"v":[["Antracito aliuminis","#3A3D41",null],["Baltas aliuminis","#F2F2EF",null],["Maumedis","#B98452",null],["Termo mediena","#6E4526",null],["Juoda","#1C1D1F",null],["Pilka","#8B8E92",null]],"m":[4.0,3.0,2.6],"u":"vnt"},"lauzaviete":{"n":"Laužavietė","k":[150,600,2000],"v":[["Corten plienas","#8A4B2A",null],["Juodas plienas","#1F2022",null],["Betonas","#A3A39F",null],["Lauko akmuo","#8C8579",null],["Klinkeris","#9C4A35",null],["Nerūdijantis plienas","#B9BDC2",null]],"m":[1.2,1.2,0.45],"u":"vnt"},"siltnamis":{"n":"Šiltnamis / oranžerija","k":[500,2000,6000],"v":[["Sidabro aliuminis","#B9BDC2",null],["Antracitas","#3A3D41",null],["Juodas","#1C1D1F",null],["Baltas","#F2F2EF",null],["Žalias","#2F5B41",null],["Medinis karkasas","#B98452",null]],"m":[3.0,4.0,2.4],"u":"vnt"},"zaidimu-aikstele":{"n":"Vaikų žaidimų aikštelė","k":[400,1500,5000],"v":[["Natūralus medis, žalia","#C89F6A","#4E9A55"],["Natūralus medis, mėlyna","#C89F6A","#3B7FC4"],["Natūralus medis, raudona","#C89F6A","#C4443B"],["Natūralus medis, geltona","#C89F6A","#E2B93B"],["Pilkas medis, mėtinė","#8E877C","#8FCFB8"],["Baltas medis, rožinė","#EFEDE8","#E3A3B0"]],"m":[4.0,3.0,2.8],"u":"vnt"},"ev-ikrovimo-stotele":{"n":"Elektromobilio įkrovimo stotelė","k":[600,1100,2200],"v":[["Balta","#F2F2EF",null],["Juoda","#1C1D1F",null],["Antracitas","#3A3D41",null],["Sidabrinė","#B9BDC2",null],["Grafitas","#55595E",null],["Smėlio","#CDBFA6",null]],"m":[0.25,0.15,0.4],"u":"vnt"},"robotas-vejapjove":{"n":"Robotas vejapjovė su stotele","k":[600,1200,2500],"v":[["Pilka","#6E7074",null],["Juoda","#1C1D1F",null],["Oranžinė","#E0752B",null],["Žalia","#3E8A4A",null],["Balta","#F2F2EF",null],["Raudona","#B8322C",null]],"m":[0.6,0.45,0.28],"u":"vnt"}};
+  const FABLE = {"grindys-terasine-lenta":{"n":"Terasinės lentos (WPC ar mediena)","k":[45,80,140],"v":[["Maumedis","#B98452",null],["Termo uosis","#6E4526",null],["WPC pilka","#7B7D80",null],["WPC ruda","#6B4A34",null],["WPC antracitas","#3A3C3F",null],["Tikmedis","#A8733F",null]],"m":null,"u":"m2"},"kubilas-lauko":{"n":"Lauko kubilas","k":[1500,3000,5500],"v":[["Eglė","#D9B98A","#2B2B2B"],["Termo mediena","#7A4E2E","#2B2B2B"],["Maumedis","#B98452","#2B2B2B"],["Juoda WPC","#232426","#B9BDC2"],["Pilka WPC","#77797C","#F1F1EE"],["Raudonasis kedras","#A65A36","#2B2B2B"]],"m":[2,2,1.1],"u":"vnt"},"baseinas-lauko":{"n":"Lauko baseinas","k":[15000,30000,60000],"v":[["Žydra danga","#4FB3D9",null],["Balta danga","#DDF1F5",null],["Smėlio danga","#9FD3C7",null],["Pilka danga","#6F9FAE",null],["Tamsiai mėlyna mozaika","#1F5F99",null],["Juoda (veidrodinis)","#1D3B45",null]],"m":[8,4,1.5],"u":"vnt"},"lauko-virtuve":{"n":"Lauko virtuvė su kepsnine","k":[1500,4500,12000],"v":[["Betonas ir nerūdijantis plienas","#A3A39F","#B9BDC2"],["Juodas plienas ir medis","#1F2022","#A8733F"],["Baltas tinkas ir akmuo","#EFEDE8","#8C8579"],["Klinkerio plytos","#9C4A35","#3A3D41"],["Antracitas ir granitas","#3A3D41","#55585C"],["Smėlio akmuo","#C7A77D","#6B4A34"]],"m":[3,0.75,0.95],"u":"vnt"},"pergola":{"n":"Pergola / pavėsinė","k":[1500,4000,10000],"v":[["Antracito aliuminis","#3A3D41",null],["Baltas aliuminis","#F2F2EF",null],["Maumedis","#B98452",null],["Termo mediena","#6E4526",null],["Juoda","#1C1D1F",null],["Pilka","#8B8E92",null]],"m":[4,3,2.6],"u":"vnt"},"lauzaviete":{"n":"Laužavietė","k":[150,600,2000],"v":[["Corten plienas","#8A4B2A",null],["Juodas plienas","#1F2022",null],["Betonas","#A3A39F",null],["Lauko akmuo","#8C8579",null],["Klinkeris","#9C4A35",null],["Nerūdijantis plienas","#B9BDC2",null]],"m":[1.2,1.2,0.45],"u":"vnt"},"siltnamis":{"n":"Šiltnamis / oranžerija","k":[500,2000,6000],"v":[["Sidabro aliuminis","#B9BDC2",null],["Antracitas","#3A3D41",null],["Juodas","#1C1D1F",null],["Baltas","#F2F2EF",null],["Žalias","#2F5B41",null],["Medinis karkasas","#B98452",null]],"m":[3,4,2.4],"u":"vnt"},"zaidimu-aikstele":{"n":"Vaikų žaidimų aikštelė","k":[400,1500,5000],"v":[["Natūralus medis, žalia","#C89F6A","#4E9A55"],["Natūralus medis, mėlyna","#C89F6A","#3B7FC4"],["Natūralus medis, raudona","#C89F6A","#C4443B"],["Natūralus medis, geltona","#C89F6A","#E2B93B"],["Pilkas medis, mėtinė","#8E877C","#8FCFB8"],["Baltas medis, rožinė","#EFEDE8","#E3A3B0"]],"m":[4,3,2.8],"u":"vnt"},"ev-ikrovimo-stotele":{"n":"Elektromobilio įkrovimo stotelė","k":[600,1100,2200],"v":[["Balta","#F2F2EF",null],["Juoda","#1C1D1F",null],["Antracitas","#3A3D41",null],["Sidabrinė","#B9BDC2",null],["Grafitas","#55595E",null],["Smėlio","#CDBFA6",null]],"m":[0.25,0.15,0.4],"u":"vnt"},"robotas-vejapjove":{"n":"Robotas vejapjovė su stotele","k":[600,1200,2500],"v":[["Pilka","#6E7074",null],["Juoda","#1C1D1F",null],["Oranžinė","#E0752B",null],["Žalia","#3E8A4A",null],["Balta","#F2F2EF",null],["Raudona","#B8322C",null]],"m":[0.6,0.45,0.28],"u":"vnt"}};
   const TYPES = [
     { cat: 'sk-baseinas', fable: 'baseinas-lauko', name: 'Lauko baseinas', w: 800, d: 400, h: 40, price: 'APL-11', prefer: 'rear' },
     { cat: 'sk-pergola', fable: 'pergola', name: 'Pergola / pavėsinė', w: 400, d: 300, h: 260, price: 'APL-47', prefer: 'house' },
@@ -223,7 +223,7 @@
   window.addEventListener && window.addEventListener('DOMContentLoaded', register);
 
   /* ---------- išdėstymas laisvoje vietoje ---------- */
-  function spotFor(p, t) {
+  function spotFor(p, t, env) {
     const poly = N.sitePolygon(p), houses = N.levelPolys ? N.levelPolys(p, 0) : [];
     const hb = houses.length ? G.bbox([].concat(...houses)) : null, hc = hb ? [(hb.x0 + hb.x1) / 2, (hb.y0 + hb.y1) / 2] : G.centroid(poly);
     const F = N.Terrain.streetFrame ? N.Terrain.streetFrame(p) : null;
@@ -231,6 +231,11 @@
     const outs = (p.rooms || []).filter((r) => N.isOutdoor(r) && r.pts && r.pts.length >= 3);
     const near = (pts, q, r) => { for (let i = 0; i < pts.length; i++) if (G.proj(pts[i], pts[(i + 1) % pts.length], q).d < r) return true; return false; };
     const gate = N.Core && N.Core.site ? N.Core.site.gatePoint(p) : hc;
+    // EV: prie garažo / įvažiavimo – artimiausia įvažiavimo zona (jei yra), kitaip vartai
+    const drv = (p.rooms || []).find((r) => r.type === 'driveway' && (r.level || 0) === 0 && r.pts && r.pts.length >= 3);
+    const dDrv = (q) => { if (!drv) return Math.hypot(q[0] - gate[0], q[1] - gate[1]); if (G.inPoly(q, drv.pts)) return 1e4; let m = 1e9; for (let i = 0; i < drv.pts.length; i++) m = Math.min(m, G.proj(drv.pts[i], drv.pts[(i + 1) % drv.pts.length], q).d); return m; };
+    const route = env && env.route && env.route.length >= 2 ? env.route : null, ent = N.Terrain.entranceInfo ? N.Terrain.entranceInfo(p) : null;
+    const onRoute = (q) => (route && near(route, q, 130)) || (ent && Math.hypot(q[0] - ent.c[0], q[1] - ent.c[1]) < 280);
     const hr = Math.hypot(t.w, t.d) / 2 + 30, best = { sc: -1e18, q: null, rot: 0 }, bb = G.bbox(poly);
     for (const rot of [0, 90]) for (let x = bb.x0 + 100; x < bb.x1 - 100; x += 50) for (let y = bb.y0 + 100; y < bb.y1 - 100; y += 50) {
       const q = [x, y], hw = (rot ? t.d : t.w) / 2 + 40, hd = (rot ? t.w : t.d) / 2 + 40;
@@ -238,10 +243,11 @@
       if (!pts.every((c) => G.inPoly(c, poly) && !near(poly, c, 60))) continue;
       if (houses.some((hp) => pts.some((c) => G.inPoly(c, hp) || near(hp, c, 120)))) continue;
       if (outs.some((r) => pts.some((c) => G.inPoly(c, r.pts)))) continue;
+      if (pts.some(onRoute)) continue;
       if (items.some((o) => Math.hypot(o.c[0] - x, o.c[1] - y) < o.r + hr)) continue;
       const dh = Math.hypot(x - hc[0], y - hc[1]), dg = Math.hypot(x - gate[0], y - gate[1]);
       const ds = F ? (x - F.o[0]) * F.n[0] + (y - F.o[1]) * F.n[1] : 0; // < 0 – sklype; mažesnė reikšmė = toliau nuo gatvės
-      const sc = t.prefer === 'rear' ? -ds - 0.2 * dh : t.prefer === 'gate' ? -dg : -dh;
+      const sc = t.prefer === 'rear' ? -ds - 0.2 * dh : t.prefer === 'gate' ? -dDrv(q) : -dh;
       if (sc > best.sc) { best.sc = sc; best.q = q; best.rot = rot; }
     }
     return best.q ? { x: best.q[0], y: best.q[1], rot: best.rot } : null;
@@ -249,7 +255,7 @@
   function addNew(app, cat, variant) {
     const t = TYPES.find((x) => x.cat === cat), def = N.ITEMS[cat];
     if (!t || !def) return { err: 'nežinomas tipas' };
-    const s = spotFor(app.p, t);
+    const s = spotFor(app.p, t, app.v3 && app.v3.env);
     if (!s) return { err: 'Sklype nėra laisvos vietos – sumažinkite kitus objektus arba pasirinkite mažesnį.' };
     const col = def.colors && def.colors[variant | 0] ? def.colors[variant | 0][0] : undefined;
     app.addItem({ cat, x: s.x, y: s.y, rot: s.rot, color: col }, true);

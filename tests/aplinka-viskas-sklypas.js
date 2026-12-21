@@ -81,6 +81,20 @@ srv.listen(0, async () => {
   const U = await pg.evaluate(async () => { N.App.setStep('ext'); N.App.renderPanel(); await new Promise((r) => setTimeout(r, 300)); const sel = document.querySelector('#f-sktype'); const n0 = N.App.p.items.length; const btn = document.querySelector('[data-skadd]'); if (btn) btn.click(); await new Promise((r) => setTimeout(r, 300)); return { has: !!sel, opts: sel ? sel.options.length : 0, added: N.App.p.items.length - n0 }; });
   ok(U.has && U.opts === 9 && U.added === 1, `sklypo skydelis: daiktų sąrašas (${U.opts}), „Pridėti sklype“ → +${U.added}`);
 
+  // terasinės lentos: „Taikyti visoms terasoms“
+  const Dk = await pg.evaluate(async () => { N.App.newFromTemplate('seimos-100'); N.App.setStep('ext'); N.App.renderPanel(); await new Promise((r) => setTimeout(r, 300)); const sel = document.querySelector('#f-skdeck'); sel.value = 'out-deck-fb5'; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-skdeck]').click(); await new Promise((r) => setTimeout(r, 500)); const t = N.App.p.rooms.filter((r) => r.type === 'terrace'); const m = N._matOf ? N._matOf('out-deck-fb5') : null; return { n: t.length, ok: t.every((r) => r.floor === 'out-deck-fb5'), map: !!(m && m.map), col: m && '#' + m.color.getHexString() }; });
+  ok(Dk.n >= 1 && Dk.ok && Dk.map, 'terasinės lentos (WPC antracitas) pritaikytos terasai: ' + JSON.stringify(Dk));
+  // žolės kuokštai nedygsta baseino / virtuvės / aikštelės viduje
+  const Gr = await pg.evaluate(async () => {
+    N.App.newFromTemplate('seimos-100'); await new Promise((r) => setTimeout(r, 300));
+    for (const c of ['sk-baseinas', 'sk-aikstele', 'sk-virtuve']) N.SkDaiktai.add(N.App, c, 0);
+    await new Promise((r) => setTimeout(r, 900));
+    const p = N.App.p, v = N.App.v3, items = p.items.filter((i) => /^sk-/.test(i.cat)), polys = items.map((i) => { const d = N.itemDims(i); return N.G.itemPts(i, d.w, d.d); });
+    let inside = 0, total = 0; const m4 = new THREE.Matrix4();
+    v.root.children.forEach((o) => { if (o.isInstancedMesh && o.userData.part === 'tufts') for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m4); const x = m4.elements[12] * 100, y = m4.elements[14] * 100; total++; if (polys.some((q) => N.G.inPoly([x, y], q))) inside++; } });
+    return { inside, total };
+  });
+  ok(Gr.total > 50 && Gr.inside === 0, `žolės kuokštai ne daiktų viduje (${Gr.inside} iš ${Gr.total})`);
   // mažas sklypas ir kiti šablonai – be klaidų
   const O = await pg.evaluate(async () => { const r = []; for (const id of ['kompaktiskas-110', 'miesto-3', 'dviaukstis-180']) { N.App.newFromTemplate(id); await new Promise((x) => setTimeout(x, 150)); let n = 0; for (const t of N.SkDaiktai.TYPES) if (N.SkDaiktai.add(N.App, t.cat, 0).ok) n++; await new Promise((x) => setTimeout(x, 300)); r.push(id + ':' + n); } return r; });
   ok(errs.length === 0, 'be konsolės klaidų (' + O.join(', ') + ') ' + errs.slice(0, 2).join(' | '));
