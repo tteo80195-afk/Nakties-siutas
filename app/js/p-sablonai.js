@@ -491,20 +491,42 @@
     if (wizardOk(r)) return { ok: true, r };
     const W = r.p.wizard, base = Object.assign({}, o, { form: W.form0, fl: W.fl, bas: W.bas });
     delete base.w; delete base.dd;
-    let fewer = null, bigger = null;
-    for (let b = W.bed - 1; b >= 1 && !fewer; b--) { const r2 = wizardRun(Object.assign({}, base, { bed: b, area: W.area })); if (wizardOk(r2)) fewer = { bed: b, area: r2.area }; }
-    let lo = W.area, x = up5(Math.max(W.area + 5, r.minArea || 0));
-    while (x <= AREA_MAX) {
-      const r2 = wizardRun(Object.assign({}, base, { bed: W.bed, area: x }));
-      if (wizardOk(r2)) { bigger = { area: x, bed: W.bed }; break; }
-      lo = x; x = x >= AREA_MAX ? AREA_MAX + 1 : Math.min(AREA_MAX, up5(x * 1.15 + 5));
+    const okAt = (bed, area) => wizardOk(wizardRun(Object.assign({}, base, { bed, area })));
+    // per mažas (mažiausias namas didesnis, kambariai per maži / siauri) ar per didelis (kambarys > 150 m², per tamsūs)
+    const small = !!r.minArea || r.form !== W.form0 || r.warn.some((x) => x.code === 'area' || x.code === 'width');
+    // 1) kitas miegamųjų skaičius tam pačiam plotui: per mažam – mažiau, per dideliam – daugiau
+    let beds = null;
+    const order = [];
+    for (let b = W.bed - 1; b >= 1; b--) order.push(b);
+    for (let b = W.bed + 1; b <= 6; b++) (small ? order.push(b) : order.unshift(b));
+    for (const b of order) if (okAt(b, W.area)) { beds = { bed: b, area: W.area }; break; }
+    // 2) mažiausias tinkamas didesnis plotas (tiems patiems miegamiesiems, jei nepavyksta – vienu ar dviem mažiau)
+    let bigger = null;
+    for (let b = W.bed; b >= Math.max(1, W.bed - 2) && !bigger; b--) {
+      let lo = W.area, x = up5(Math.max(W.area + 5, r.minArea || 0));
+      while (x <= AREA_MAX) {
+        if (okAt(b, x)) { bigger = { area: x, bed: b }; break; }
+        lo = x; x = x >= AREA_MAX ? AREA_MAX + 1 : Math.min(AREA_MAX, up5(x * 1.15 + 5));
+      }
+      for (let i = 0; i < 3 && bigger && bigger.area - lo > 5; i++) { // mažiausias tinkamas (kas 5 m²)
+        const m = up5((lo + bigger.area) / 2);
+        if (m >= bigger.area) break;
+        if (okAt(b, m)) bigger.area = m; else lo = m;
+      }
     }
-    for (let i = 0; i < 3 && bigger && bigger.area - lo > 5; i++) { // mažiausias tinkamas (kas 5 m²)
-      const m = up5((lo + bigger.area) / 2);
-      if (m >= bigger.area) break;
-      if (wizardOk(wizardRun(Object.assign({}, base, { bed: W.bed, area: m })))) bigger.area = m; else lo = m;
+    // 3) per didelis – didžiausias tinkamas mažesnis plotas
+    let smaller = null;
+    if (!small || !bigger) {
+      let hi = W.area, x = Math.floor(Math.min(W.area - 5, W.area / 1.15) / 5) * 5;
+      while (x >= 30) { if (okAt(W.bed, x)) { smaller = { area: x, bed: W.bed }; break; } hi = x; x = Math.floor((x / 1.15 - 5) / 5) * 5; }
+      for (let i = 0; i < 3 && smaller && hi - smaller.area > 5; i++) {
+        const m = Math.floor((hi + smaller.area) / 10) * 5;
+        if (m <= smaller.area) break;
+        if (okAt(W.bed, m)) smaller.area = m; else hi = m;
+      }
     }
-    return { ok: false, r, asked: W.area, bed: W.bed, form: W.form0, fl: W.fl, fewer, bigger };
+    const fewer = beds && beds.bed < W.bed ? beds : null; // suderinamumui (ankstesnis laukas)
+    return { ok: false, r, asked: W.area, bed: W.bed, form: W.form0, fl: W.fl, small, beds, fewer, bigger, smaller };
   }
 
   /* ---------- Šablonų langas: filtras, kortelės, miniatiūros ---------- */

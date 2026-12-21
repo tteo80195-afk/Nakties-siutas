@@ -132,8 +132,8 @@
       w.w = N.clamp(num('us-wz-w', w.w), 6, 30); w.d = N.clamp(num('us-wz-d', w.d), 6, 30);
       if (k === 'go') return U.wizardGo(b);
       if (k === 'back') return U.view('home');
-      const pick = k === 'parea' || k === 'pbed'; // P1: pasiūlymas – didesnis plotas arba mažiau miegamųjų, ir iškart kuriama
-      if (k === 'parea') { w.mode = 'area'; w.area = N.clamp(Math.round(+v), 20, 400); } else if (k === 'pbed') w.bed = N.clamp(Math.round(+v), 1, 6);
+      const pick = k === 'pick'; // P1: pasiūlymas „plotas_miegamieji“ – ir iškart kuriama
+      if (pick) { const [a, bd] = v.split('_').map(Number); w.mode = 'area'; w.area = N.clamp(Math.round(a), 20, 400); w.bed = N.clamp(Math.round(bd), 1, 6); }
       else if (k === 'bas' || k === 'bed') w[k] = +v; else w[k] = v;
       const sec = document.querySelector('#start .us-wizv');
       if (sec) { const nx = document.createElement('div'); nx.innerHTML = U.wizardHTML(); sec.replaceWith(nx.firstElementChild); }
@@ -165,14 +165,15 @@
     },
     /** P1: „6 miegamiesiems reikia bent 75 m²“ + mygtukai „Mažiau miegamųjų“ / „Didesnis plotas“. */
     wizardOffer(el, plan) {
-      const F = N.TplPlus.FORM_NAME[plan.form] || '', fl = { 1: '1 aukšto', 1.5: '1 + mansardos', 2: '2 aukštų', 3: '3 aukštų' }[plan.fl] || '';
-      const head = plan.bigger
-        ? t('{n} miegamiesiems ({f}, {fl} namas) reikia bent {x} m² – prie {a} m² kambariai būtų per maži ar per siauri.', { n: plan.bed, f: t(F).toLowerCase(), fl: t(fl), x: plan.bigger.area, a: plan.asked })
-        : t('{n} miegamųjų {f} {fl} namas be pastabų netelpa net į {x} m².', { n: plan.bed, f: t(F).toLowerCase(), fl: t(fl), x: 400 });
-      const btn = [];
-      if (plan.fewer) btn.push(`<button type="button" class="btn" data-uswz="pbed:${plan.fewer.bed}">${esc(t('{b} miegam. – {a} m²', { b: plan.fewer.bed, a: plan.asked }))}</button>`);
-      if (plan.bigger) btn.push(`<button type="button" class="btn acc" data-uswz="parea:${plan.bigger.area}">${esc(t('{a} m² – {b} miegam.', { a: plan.bigger.area, b: plan.bed }))}</button>`);
-      el.innerHTML = `<span class="us-wzoffer" role="alert" data-uswz-offer><b>${esc(head)}</b> ${esc(t('Pasirinkite:'))} ${btn.join(' ')}</span>`;
+      const F = t(N.TplPlus.FORM_NAME[plan.form] || '').toLowerCase(), fl = t({ 1: '1 aukšto', 1.5: '1 + mansardos', 2: '2 aukštų', 3: '3 aukštų' }[plan.fl] || '');
+      const v = { n: plan.bed, f: F, fl, a: plan.asked };
+      const head = plan.small && plan.bigger && plan.bigger.bed === plan.bed
+        ? t('{n} miegamiesiems ({f}, {fl} namas) reikia bent {x} m² – prie {a} m² kambariai būtų per maži ar per siauri.', Object.assign({ x: plan.bigger.area }, v))
+        : !plan.small ? t('{a} m² {n} miegam. namui ({f}, {fl}) per daug – kambariai būtų per dideli ar per tamsūs.', v)
+          : t('{n} miegam. {f} {fl} namo {a} m² plote be pastabų sukurti nepavyksta.', v);
+      const opts = [plan.beds, plan.bigger, plan.smaller].filter(Boolean).filter((q, i, A) => A.findIndex((z) => z.area === q.area && z.bed === q.bed) === i);
+      const btn = opts.map((q, i) => `<button type="button" class="btn${i === 0 ? ' acc' : ''}" data-uswz="pick:${q.area}_${q.bed}">${esc(t('{a} m² – {b} miegam.', { a: q.area, b: q.bed }))}</button>`);
+      el.innerHTML = `<span class="us-wzoffer" role="alert" data-uswz-offer><b>${esc(head)}</b> ${btn.length ? esc(t('Pasirinkite:')) + ' ' + btn.join(' ') : esc(t('Pakeiskite formą ar aukštų skaičių.'))}</span>`;
     },
     /** Šablonų / projektų vaizdo viršus: grįžti į pradžią. */
     bar(app) {
