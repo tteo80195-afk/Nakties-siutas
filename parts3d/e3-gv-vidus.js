@@ -421,7 +421,7 @@
         Object.assign(m.uniforms, FX); Object.assign(pp.compP.u, FX);
         m.fragmentShader = m.fragmentShader.replace('uniform float aoK;', `uniform float aoK; uniform sampler2D nkDepth; uniform mat4 nkInvVP; uniform mat4 nkPrevVP; uniform float nkMB; uniform vec4 nkFog; uniform vec3 nkFogCol; uniform vec3 nkCam;
           vec3 nkWorld(vec2 uv, float d){ vec4 p = nkInvVP * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return p.xyz / p.w; }`)
-          .replace(l0, `vec3 c = texture2D(tColor, vUv).rgb; float nkD = texture2D(nkDepth, vUv).x; vec3 nkP = nkWorld(vUv, min(nkD, 0.99999));
+          .replace(l0, `vec3 c = texture2D(tColor, vUv).rgb; float nkD = 1.0; vec3 nkP = nkCam; if (nkMB > 0.0 || nkFog.w > 0.0) { nkD = texture2D(nkDepth, vUv).x; nkP = nkWorld(vUv, min(nkD, 0.99999)); }
             if (nkMB > 0.0) { vec4 nkPc = nkPrevVP * vec4(nkP, 1.0); vec2 nkVel = (vUv - (nkPc.xy / nkPc.w * 0.5 + 0.5)) * nkMB; float nkL = length(nkVel);
               if (nkL > 0.0008) { nkVel *= min(1.0, 0.012 / nkL); vec3 nkA = c; for (int i = 1; i < 6; i++) nkA += texture2D(tColor, vUv - nkVel * float(i) / 5.0).rgb; c = nkA / 6.0; } }`)
           .replace(l1, l1 + `
@@ -1016,8 +1016,8 @@
   { const rp = P.renderPhoto; if (typeof rp === 'function') P.renderPhoto = function () { const s0 = this._gvSh && this._gvSh.visible; if (this._gvSh) this._gvSh.visible = false; const r = rp.apply(this, arguments); const back = () => { if (this._gvSh) this._gvSh.visible = s0; }; if (r && r.then) r.then(back, back); else back(); return r; }; }
 
   /* ---------- Rūkas paklonėse ir judesio suliejimas (Aukšta) ----------
-   * Rūkas: lauke, kai saulė žema rytą (iki ~15°) ar vakare / auksinę valandą ir prieblandoje – tankus prie žemės (aukščio eksponentė,
-   * ~1,5 m), horizonto spalvos; rūke stipresnis bloom – aureolės aplink šviestuvus. Išjungti: N.GV.fog = false.
+   * Rūkas: tik Aukšta, tik rytą lauke, kai saulė žema (iki ~15°) – tankus prie žemės (aukščio eksponentė, ~1,5 m), horizonto
+   * spalvos; rūke stipresnis bloom. Išjungti: N.GV.fog = false.
    * Judesio suliejimas: tik pirmu asmeniu bėgant (> 2,5 m/s), labai lengvas (≤ 1,2 % ekrano), kameros judesio reprojekcija.
    * Išjungti: N.GV.motionBlur = false. */
   const FX = { nkDepth: { value: null }, nkInvVP: { value: new T.Matrix4() }, nkPrevVP: { value: new T.Matrix4() }, nkMB: { value: 0 }, nkFog: { value: new T.Vector4(0, 0, 1, 0) }, nkFogCol: { value: new T.Vector3() }, nkCam: { value: new T.Vector3() } };
@@ -1039,8 +1039,7 @@
     if (hi && out && ls && !(N.GV && N.GV.fog === false)) {
       const alt = this.sunPos ? this.sunPos.alt : 30, h = this.daylight ? this.daylight.hour : 12;
       const low = N.clamp(1 - (alt - 2) / 14, 0, 1) * (1 - ls.night * 0.4); // žema saulė / prieblanda
-      f = h < 12 ? low : low * 0.65; // rytą tankiau, vakare – plonesnis sluoksnis
-      if (ls.night > 0.6) f = 0.35; // naktį – plonas rūko sluoksnis šviestuvų aureolėms
+      f = h < 12 && ls.night < 0.6 ? low : 0; // tik rytą (koordinatorius: vakare / naktį – be rūko, FPS atsarga)
     }
     const z0 = this.p && N.levelZ ? M(N.levelZ(this.p, 0)) : 0;
     FX.nkFog.value.set(0.035, z0 - 0.2, 0.75, f);
