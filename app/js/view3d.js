@@ -24892,7 +24892,7 @@ function isoMetal(color, o) {
     const T0 = (() => { const S = c.S, ts = [[S.x - 19800, S.y - 19800], [S.x + S.w + 19800, S.y - 19800], [S.x + S.w + 19800, S.y + S.d + 19800], [S.x - 19800, S.y + S.d + 19800]].map((q) => (q[0] - F.o[0]) * F.u[0] + (q[1] - F.o[1]) * F.u[1]); return [Math.min(...ts), Math.max(...ts)]; })();
     const lamps = [];
     for (let t = T0[0] + 600; t < T0[1] - 600; t += 3600) { const q = c.at(t, 218); if (Math.abs(t - (c.tmin + c.tmax) / 2) < 25000) lamps.push(q); }
-    const pole = new Acc(), lens = new Acc(), pools = new Acc();
+    const pole = new Acc(), lens = new Acc(), pools = new Acc(); c.view._glStreetLamps = [];
     lamps.forEach((q) => {
       const g = G(q), x = M(q[0]), z = M(q[1]), K = 6, ax = -F.n[0], az = -F.n[1]; // gembė – į gatvę
       for (let i = 0; i < K; i++) {
@@ -24911,6 +24911,7 @@ function isoMetal(color, o) {
       const hc = [M(q[0]) + ax * 1.75, M(q[1]) + az * 1.75];
       obox(pole, [hc[0] * 100, hc[1] * 100], [ax, az], [-az, ax], -35, 35, -16, 16, g + 6.98, g + 7.1, 'nNuUt');
       obox(lens, [hc[0] * 100, hc[1] * 100], [ax, az], [-az, ax], -30, 30, -12, 12, g + 6.96, g + 6.98, 'b');
+      (c.view._glStreetLamps = c.view._glStreetLamps || []).push([hc[0], g + 6.95, hc[1]]);
       const gp = G([hc[0] * 100, hc[1] * 100]) + 0.06, RP = 5.5; // naktinė šviesos dėmė ant gatvės
       pools.quad([hc[0] - RP, gp, hc[1] - RP, 0, 0], [hc[0] + RP, gp, hc[1] - RP, 1, 0], [hc[0] + RP, gp, hc[1] + RP, 1, 1], [hc[0] - RP, gp, hc[1] + RP, 0, 1], UP);
     });
@@ -25173,14 +25174,16 @@ function isoMetal(color, o) {
     return out;
   }
   function clear(view) {
-    (view._glSv || []).forEach((o) => { view.root.remove(o); if (o.geometry) o.geometry.dispose(); });
+    (view._glSv || []).forEach((o) => { view.root.remove(o); if (o.geometry && !o.userData.sharedGeo) o.geometry.dispose(); });
     view._glSv = [];
   }
   function build(view) {
     clear(view);
     if (N.GL_SVIESOS_OFF || !view.p) return;
     try { buildWindows(view); } catch (e) { console.error('GRAFIKA-L langų šviesa', e); }
-    const L = lampsOf(view); if (!L.length) return;
+    const L = lampsOf(view);
+    try { buildWater(view, L, windows(view).filter((w) => w.lit)); } catch (e) { console.error('GRAFIKA-L vandens atspindžiai', e); }
+    if (!L.length) return;
     // dėmės
     const g = new T.PlaneGeometry(2, 2); g.rotateX(-Math.PI / 2);
     const im = new T.InstancedMesh(g, poolMat(), L.length), m4 = new T.Matrix4(), R = 2.6;
@@ -25262,6 +25265,50 @@ function isoMetal(color, o) {
     mk(gp, gu, gi, WG, 'gl-window-glow'); mk(pp, pu, pi, WP, 'gl-window-light');
     view._glWin = { windows: W.length, pools: pi.length / 6 };
   }
+  /* ---------- baseino vanduo vakare: šviestuvų ir langų atspindžiai (perdanga ant Aplinkos vandens, jų failai nekeičiami) ---------- */
+  const NL = 16, WU = { uL: { value: Array.from({ length: NL }, () => new T.Vector4()) }, uLc: { value: Array.from({ length: NL }, () => new T.Color()) }, uN: { value: 0 }, uT: { value: 0 }, uNight: { value: 0 } };
+  let WM = null;
+  function reflMat() {
+    if (WM) return WM;
+    const m = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: T.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, fog: false });
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, WU);
+      sh.vertexShader = 'varying vec3 vWr;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWr = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = `uniform vec4 uL[${NL}]; uniform vec3 uLc[${NL}]; uniform int uN; uniform float uT; uniform float uNight; varying vec3 vWr;
+        float rh(vec2 q){ return sin(q.x * 5.3 + uT * 1.6) * 0.45 + sin(q.y * 6.7 - uT * 1.25) * 0.4 + sin((q.x + q.y) * 11.0 + uT * 2.3) * 0.15; }\n` + sh.fragmentShader.replace('#include <map_fragment>', `
+          vec2 q = vWr.xz; float e = 0.04, amp = 0.07;
+          vec3 Nn = normalize(vec3(-(rh(q + vec2(e, 0.0)) - rh(q - vec2(e, 0.0))) / (2.0 * e) * amp, 1.0, -(rh(q + vec2(0.0, e)) - rh(q - vec2(0.0, e))) / (2.0 * e) * amp));
+          vec3 V = normalize(vWr - cameraPosition), R = reflect(V, Nn);
+          float F = 0.25 + 0.75 * pow(1.0 - abs(V.y), 4.0);
+          vec3 col = vec3(0.0);
+          for (int i = 0; i < ${NL}; i++) { if (i >= uN) break; vec3 d = uL[i].xyz - vWr; d = normalize(d); float s = max(dot(R, d), 0.0); col += uLc[i] * uL[i].w * (pow(s, 380.0) * 5.0 + pow(s, 40.0) * 0.8); }
+          diffuseColor = vec4(col * F * uNight, 1.0);`);
+    };
+    m.customProgramCacheKey = () => 'gl-water-refl';
+    m.userData.cached = true;
+    return (WM = m);
+  }
+  function buildWater(view, lamps, wins) {
+    const water = []; view.root.updateMatrixWorld(true);
+    view.root.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.userData && o.material.userData.skWater && o.visible) water.push(o); });
+    if (!water.length) return;
+    // šviesos: sodo šviestuvai, gatvės šviestuvai, šviečiantys langai (centras + 2 kraštai – „plotas“) – artimiausi vandeniui
+    const c0 = new T.Vector3(); water[0].getWorldPosition(c0);
+    const src = [];
+    lamps.forEach((l) => src.push([l.x, l.y + l.h * 0.92, l.z, 1.6, 0xffd49a]));
+    (view._glStreetLamps || []).forEach((l) => src.push([l[0], l[1], l[2], 2.2, 0xffcf8a]));
+    wins.forEach((w) => { const M = (cm) => cm / 100, cx = w.x + w.n[0] * 24, cy = w.y + w.n[1] * 24, ym = w.fy + M(w.sill + w.h / 2); (w.w > 140 ? [-0.38, -0.19, 0, 0.19, 0.38] : [-0.25, 0, 0.25]).forEach((f) => src.push([M(cx + w.u[0] * w.w * f), ym, M(cy + w.u[1] * w.w * f), 2.0, 0xffc27a])); });
+    src.sort((a, b) => Math.hypot(a[0] - c0.x, a[2] - c0.z) - Math.hypot(b[0] - c0.x, b[2] - c0.z));
+    const n = Math.min(NL, src.length); WU.uN.value = n;
+    for (let i = 0; i < n; i++) { WU.uL.value[i].set(src[i][0], src[i][1], src[i][2], src[i][3]); WU.uLc.value[i].set(src[i][4]); }
+    water.forEach((w) => {
+      const ov = new T.Mesh(w.geometry, reflMat()); ov.matrixAutoUpdate = false; ov.matrix.copy(w.matrixWorld); ov.renderOrder = 5; ov.castShadow = ov.receiveShadow = false; ov.raycast = () => {};
+      Object.assign(ov.userData, { stage: 'ground', part: 'gl-water-refl', glL: 1, noPick: true, sharedGeo: true });
+      view.root.add(ov); view._glSv.push(ov);
+    });
+    view._glWater = { meshes: water.length, lights: n };
+    N.GL.waterLights = { pos: WU.uL.value, col: WU.uLc.value, n }; // → APLINKA: gali naudoti savo vandens šeideryje (pasaulio m, w – stiprumas)
+  }
   P.rebuild = function (...a) { const r = _rebuild.apply(this, a); try { this._glSv = []; build(this); } catch (e) { console.error('GRAFIKA-L sodo šviesos', e); } return r; };
   const al0 = P._applyLevel;
   if (al0) P._applyLevel = function (lv) { const prev = this.gfxLevel, r = al0.apply(this, arguments); try { if (prev && prev !== lv && this.root && this.p) build(this); } catch (e) { console.error('GRAFIKA-L sodo šviesos', e); } return r; };
@@ -25270,6 +25317,7 @@ function isoMetal(color, o) {
   N.GL.hooks.push((view) => {
     const nt = view.ls ? view.ls.night : 0, k = Math.max(0, (nt - 0.25) / 0.75);
     if (PM) { PM.opacity = 0.75 * k; PM.visible = k > 0.01; }
+    WU.uT.value = performance.now() / 1000; WU.uNight.value = k; if (WM) WM.visible = k > 0.01;
     if (WG) { WG.opacity = 0.55 * k; WG.visible = k > 0.01; } if (WP) { WP.opacity = 0.6 * k; WP.visible = k > 0.01; }
     (view._glSv || []).forEach((o) => { if (o.isPointLight) o.intensity = 3.2 * k; });
   });
