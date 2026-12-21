@@ -219,7 +219,28 @@
       N.stairPrice.kWrapped = true; N.stairPrice.base = base;
     }
     const IA = N.IsoreArch;
-    if (IA && !IA.linesK) { IA.linesK = IA.lines; IA.lines = (q) => ArchPrice.lines(q); }
+    // Išorė (2026-12-21) pati kainuoja ARCH-nn-E|O|P (p.exterior.tier, numatyta O) ir langines / žaliuzes / numerį / pašto dėžutę – K tik perduoda visuotinį lygio jungiklį (eco / opt / prem → E / O / P);
+    // ankstesnė K versija (ArchPrice.lines) paliekama kaip atsarginė, kai Išorės `lines` neturi ARCH kodų
+    if (IA && !IA.linesK) {
+      IA.linesK = IA.lines;
+      IA.lines = (q) => {
+        const ex = q && q.exterior, gl = { eco: 'E', opt: 'O', prem: 'P' }[q && q.ui && q.ui.quality], tier = gl || (ex && /^[EOP]$/.test(ex.tier) ? ex.tier : 'O'), prev = ex && ex.tier;
+        if (ex && gl) ex.tier = gl;
+        let out; try { out = IA.linesK(q); } finally { if (ex && gl) { if (prev === undefined) delete ex.tier; else ex.tier = prev; } }
+        // fasado šviestuvai: ELE-53 (vienas lygis) → LAU-FSV-01-E|O|P; namo numeris ir pašto dėžutė: FAS-NUM-01 / FAS-PAS-01 (kodo be lygio Išorė neturi → K prideda eilutes)
+        out = out.map((l) => (l.code === 'ELE-53' && get('LAU-FSV-01-' + tier) ? Object.assign({}, l, { code: 'LAU-FSV-01-' + tier }) : l));
+        const one = (code, on, name) => { const c = code + '-' + tier; if (!on || !get(c) || out.some((l) => l.code === c)) return; const b = { f: (N.t ? N.t(name) : name) + ' (1 vnt., prielaida – tikslinama)', el: [{ k: 'facade' }] }, nm = N.t ? N.t(name) : name; out.push({ stage: 'facade', code: c, qty: 1, unit: 'vnt', basis: b, el: b.el, name: nm, opts: { b, name: nm } }); };
+        one('FAS-NUM-01', ex && ex.houseNumber && ex.houseNumber.text, 'Namo numeris (lentelė)');
+        one('FAS-PAS-01', ex && ex.mailbox, 'Pašto dėžutė');
+        return out;
+      };
+    }
+    // garažo vartų tipai (Išorė, N.DOOR_TYPES): ritininiai ir dvivėriai – K lygių kodai (NAM-GAR-03 / NAM-GAR-02)
+    const DT = N.DOOR_TYPES, lv2 = lvOf(p), glob = ['eco', 'opt', 'prem'].includes(p && p.ui && p.ui.quality);
+    if (DT) {
+      if (DT['garage-roller'] && get('NAM-GAR-03-' + lv2)) { const d = DT['garage-roller']; if (!d.kOrig) d.kOrig = [d.price, d.mult]; d.price = 'NAM-GAR-03-' + lv2; d.mult = 1; }
+      if (DT['garage-swing'] && glob && get('NAM-GAR-02-' + lv2)) { const d = DT['garage-swing']; if (!d.kOrig) d.kOrig = [d.price, d.mult]; d.price = 'NAM-GAR-02-' + lv2; }
+    }
   };
   C.kItemsWrap = function () { // iškviečiama iš estimate.js: apgaubia N.Core.itemLines / itemQuote
     if (!C.itemLines || C.itemLines.kWrapped) return;

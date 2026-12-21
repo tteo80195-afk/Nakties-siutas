@@ -618,6 +618,8 @@
     "lubos virš floor #": "ceiling above floor #",
     "floor # dalis be aukštesnio aukšto": "part of floor # without a higher floor",
     "plokščio stogo plokštė virš floor #": "flat-roof slab above floor #",
+    "Mansardos stogas": "Mansard roof",
+    "laužtas": "broken-pitch",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();
