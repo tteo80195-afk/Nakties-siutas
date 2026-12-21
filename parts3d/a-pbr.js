@@ -1053,6 +1053,8 @@
     const matOf0 = matOf;
     matOf = function (m) {
       const mat = matOf0.apply(this, arguments), mm = typeof m === 'string' ? N.MAT[m] : m;
+      // senos epoksidinės grindys (fl-epoxy-*, be FABLE aprašo) – blizgios (lakuotas paviršius), kaip FABLE epoksidas (BAIGTA 32 E1)
+      if (mm && !mm.fable && mm.group === 'floor' && /epox|epoks/i.test(mm.id || '') && mat && !mat.userData.pEpox && N.PBR_MAXS !== 256) { mat.userData.pEpox = true; mat.roughness = 0.22; mat.roughnessMap = null; mat.envMapIntensity = Math.max(mat.envMapIntensity || 1, 1.2); mat.needsUpdate = true; }
       if (mm && mm.fable && mat && !mat.userData.apFab) { mat.userData.apFab = true; mat.metalness = mm.fable.me || 0; if ((mm.fable.la || 0) > 0.7) mat.envMapIntensity = 1.4; }
       // lubos (žiūrimos iš apačios) gauna tik pusrutulio „žemės“ (rudą) šviesą – nedidelis savaiminis švytėjimas = jų pačių spalva / tekstūra, kad baltos lubos neatrodytų rudos
       if (mm && mm.group === 'ceil' && mat && !mat.userData.apCeil && !mat.userData.apFab0) {

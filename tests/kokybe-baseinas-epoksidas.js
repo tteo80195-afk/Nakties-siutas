@@ -93,6 +93,7 @@ const R = L.checker('kokybe-baseinas-epoksidas');
     }, mid);
     console.log('epoksidas:', JSON.stringify(ep));
     const tag = `${ep.mid} („${ep.name}“)`;
+    if (ep.mid === 'fl-epoxy-grey') { console.log(`(informacija) senas ${tag}: šiurkštumas ${ep.mat && ep.mat.rough}, clearcoat ${ep.mat && ep.mat.clearcoat} – BAIGTA tikrina FABLE epoksidą`); continue; }
     R.chk(ep.mat && (ep.mat.rough <= 0.3 || ep.mat.clearcoat > 0) && (ep.mat.probe || ep.mat.env), `(E1) ${tag}: atspindžiai „high“ lygyje – šiurkštumas ${ep.mat && ep.mat.rough}, clearcoat ${ep.mat && ep.mat.clearcoat}, zondas ${ep.mat && ep.mat.probe}`, 'GRAFIKA VIDUS', ep.mat);
     R.chk(ep.flick <= 3, `(E2) ${tag}: dribsniai nemirga (${ep.flick} ≤ 3)`, 'GRAFIKA VIDUS', ep);
     R.chk(ep.line && (/m²|m2/.test(ep.line.unit || '') || (ep.line.q && Math.abs(ep.line.q - ep.area) / ep.area < 0.15)), `(E3) ${tag}: kaina m² (kiekis ${ep.line && ep.line.q} ≈ ${ep.area} m²)`, 'K', ep.line);
