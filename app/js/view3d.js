@@ -5258,6 +5258,18 @@ vec3 NamasAgX( vec3 color ) {
     mk(0.042, yTop, z0 + 0.03, 1.1); // užlenktas kraštas
     mk(0.026, yTop + 0.004, z0 + (z1 - z0) * 0.38, 1.6); mk(0.022, yTop + 0.003, z0 + (z1 - z0) * 0.7, 1.8);
   }
+  /** Smulkmenos ant stalviršio (yTop – stalviršio aukštis; x0..x1, z0..z1 – laisvas plotas): kavos staliukui – knygos, vaza, žvakė; valgomajam – takelis, vaza, dubuo; komodai – rėmelis, vaza. */
+  function topDecor(g, kind, x0, x1, z0, z1, yTop, seed) {
+    if (clutterK() <= 0) return;
+    const R = rng(hashStr('td' + seed)), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, wd = x1 - x0, dp = z1 - z0;
+    const cer = plain(['#e9e6df', '#b0623f', '#3d5446', '#d9b26a', '#2b2b2c'][Math.floor(R() * 5)], { roughness: 0.25 });
+    const vase = (x, z, vh) => { cy(g, cer, x, yTop, z, 0.045, vh, 0.07, 16); for (let i = 0; i < 3; i++) cy(g, plain('#8a7a5a', { roughness: 0.9 }), x + (R() - 0.5) * 0.04, yTop + vh, z + (R() - 0.5) * 0.04, 0.003, 0.16 + R() * 0.08, 0.003, 5); };
+    const books = (x, z, n) => { let y = yTop; const cols = ['#7a2a22', '#1f3a5f', '#d9b26a', '#e9e6df', '#3d5446']; for (let i = 0; i < n; i++) { const bw = 0.2 + R() * 0.06, bd = 0.15 + R() * 0.04, th = 0.025 + R() * 0.015; bx(g, plain(cols[Math.floor(R() * cols.length)], { roughness: 0.8 }), x - bw / 2 + (R() - 0.5) * 0.02, y, z - bd / 2, x + bw / 2 + (R() - 0.5) * 0.02, y + th, z + bd / 2); y += th; } return y; };
+    if (kind === 'coffee') { const y = books(cx - wd * 0.22, cz, 2 + Math.floor(R() * 2)); cy(g, plain('#e9e6df', { roughness: 0.3 }), cx - wd * 0.22, y, cz, 0.05, 0.06, 0.05, 16); vase(cx + wd * 0.25, cz - dp * 0.1, 0.16); cy(g, plain('#d9d2c0', { roughness: 0.5 }), cx + wd * 0.05, yTop, cz + dp * 0.18, 0.03, 0.07, 0.03, 12); }
+    else if (kind === 'dining') { bx(g, plain('#c9bba0', { roughness: 0.95 }), cx - wd * 0.3, yTop, cz - 0.1, cx + wd * 0.3, yTop + 0.004, cz + 0.1); vase(cx - wd * 0.08, cz, 0.18); const o = new T.Mesh(new T.SphereGeometry(0.1, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), plain('#b0623f', { roughness: 0.3 })); o.scale.set(1, 0.55, 1); o.position.set(cx + wd * 0.18, yTop + 0.055, cz); g.add(o); }
+    else if (kind === 'round') { vase(cx, cz, 0.2); }
+    else { const fw = 0.22, fr = bx(g, MATS.wood('#8b6a4a'), x0 + 0.12, yTop, cz - 0.02, x0 + 0.12 + fw, yTop + 0.28, cz + 0.01); fr.rotation.x = -0.1; bx(g, plain('#c9a27a', { roughness: 0.85 }), x0 + 0.135, yTop + 0.02, cz + 0.011, x0 + 0.12 + fw - 0.015, yTop + 0.265, cz + 0.014).rotation.x = -0.1; vase(x1 - 0.14, cz, 0.15); }
+  }
   /** Klostuota užuolaidos plokštė (x: x0→x1, y: y0→y1): z = amp·sin(…) – tikros klostės vietoj stačiakampių; abipusė, su šešėliais klostėse. */
   function pleatPanel(g, mat, x0, x1, y0, y1, z0, amp, folds) {
     const nx = Math.max(8, Math.round((x1 - x0) / 0.02)), ny = 2, pos = [], nor = [], uv = [], idx = [];
@@ -5391,12 +5403,14 @@ vec3 NamasAgX( vec3 color ) {
       rb(g, m, -w / 2, h - 0.04, -d / 2, w / 2, h, d / 2, 0.01);
       bx(g, m, -w / 2 + 0.04, 0.06, -d / 2 + 0.04, w / 2 - 0.04, 0.08, d / 2 - 0.04);
       legs4(g, MATS.black(), w, d, h - 0.04, 0.06, 0.015);
+      if (h < 0.6 && w >= 0.7) topDecor(g, 'coffee', -w / 2 + 0.1, w / 2 - 0.1, -d / 2 + 0.1, d / 2 - 0.1, h, 'c' + w + d);
     },
     roundTable: (g, w, d, h, c) => {
       const m = MATS.wood(c);
       const t = cy(g, m, 0, h - 0.035, 0, w / 2, 0.035, w / 2, 40); t.scale.z = d / w;
       cy(g, MATS.black(), 0, 0, 0, 0.04, h - 0.035);
       cy(g, MATS.black(), 0, 0, 0, Math.min(w, d) * 0.3, 0.02, null, 30);
+      if (w >= 0.6) topDecor(g, 'round', -w / 4, w / 4, -d / 4, d / 4, h, 'r' + w);
     },
     tvUnit: (g, w, d, h, c) => {
       const m = MATS.wood(c);
@@ -5478,6 +5492,7 @@ vec3 NamasAgX( vec3 color ) {
       const m = MATS.wood(c);
       rb(g, m, -w / 2, h - 0.04, -d / 2, w / 2, h, d / 2, 0.012);
       legs4(g, m, w, d, h - 0.04, 0.08, 0.03);
+      topDecor(g, 'dining', -w / 2, w / 2, -d / 2, d / 2, h, 'dn' + w + d);
       const seats = def.seats || 6;
       const per = Math.max(1, Math.floor(seats / 2));
       const ends = seats - per * 2;
@@ -5614,6 +5629,7 @@ vec3 NamasAgX( vec3 color ) {
       for (let r = 1; r < 3; r++) bx(g, gap, -w / 2 + 0.01, 0.1 + ((h - 0.1) * r) / 3, d / 2, w / 2 - 0.01, 0.1 + ((h - 0.1) * r) / 3 + 0.004, d / 2 + 0.003);
       bx(g, gap, -0.002, 0.11, d / 2, 0.002, h - 0.01, d / 2 + 0.003);
       for (let r = 0; r < 3; r++) for (const sx of [-1, 1]) sph(g, MATS.metal('#c9a35a'), sx * w / 4, 0.1 + ((h - 0.1) * (r + 0.5)) / 3, d / 2 + 0.015, 0.015);
+      if (w >= 0.7) topDecor(g, 'dresser', -w / 2 + 0.05, w / 2 - 0.05, -d / 2, d / 2, h, 'd' + w);
     },
     desk: (g, w, d, h, c) => {
       const m = MATS.wood(c), bk = MATS.black();

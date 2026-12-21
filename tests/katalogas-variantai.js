@@ -68,11 +68,11 @@ srv.listen(0, async () => {
   await pg.keyboard.press('Escape');
   await pg.click('#dock [data-tool="furniture"]'); await pg.waitForTimeout(300);
   await search('aksominė sofa');
-  const kpick = await pg.evaluate(() => { const b = document.querySelector('#pb .cat [data-icol]'); return b ? { cat: b.dataset.cat, col: b.dataset.icol } : null; });
+  const kpick = await pg.evaluate(() => { const b = document.querySelector('#pb .cat [data-icol][data-cat^="KAT-"]') || document.querySelector('#pb .cat [data-icol]'); return b ? { cat: b.dataset.cat, col: b.dataset.icol } : null; });
   ok(!!kpick, 'KAT spalvos variantas randamas paieška („aksominė sofa“)');
   if (kpick) {
     await pg.click(`#pb .cat [data-cat="${kpick.cat}"][data-icol="${kpick.col}"]`); await pg.waitForTimeout(300);
-    await pg.mouse.click(box[0] + 120, box[1] - 160); await pg.waitForTimeout(400);
+    await pg.mouse.click(box[0] + 10, box[1] - 10); await pg.waitForTimeout(400);
     const k = await pg.evaluate(() => { const it = N.App.p.items[N.App.p.items.length - 1]; const links = [...document.querySelectorAll('#pb .kat-shops a')].map((a) => a.textContent + ' ' + a.href); return { cat: it.cat, color: it.color, links }; });
     ok(k.cat === kpick.cat && k.color === kpick.col && k.links.some((l) => /ikea\.com\/lt\/lt\/search\/\?q=/.test(l)), `KAT variantas padėtas su spalva ${k.color}; parduotuvių nuorodos: ${k.links.join(' | ')}`);
   }
