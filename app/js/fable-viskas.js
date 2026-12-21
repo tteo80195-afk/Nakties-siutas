@@ -2,7 +2,7 @@
    1) paviršiai: N.FableData.pavirsiai → N.MAT (grindys / sienos / lubos, 3 kainos lygiai; kaina = kainyno kodas × daugiklis);
       3D – procedūrinė tekstūra (fable-tekstura.js) uždedama ant view3d medžiagos (N._matOf), 3 kokybės lygiai pagal N.View3D.quality;
    2) daiktai: N.FableData.daiktai → N.ITEMS (po vieną kiekvienam kainos lygiui; paletėje rodomas „optimalus“), 3D – N.FURN_EXT.fable (fable-modeliai.js);
-   3) katalogas: įrašai app/data/katalogas/fable-*-variantai.json prijungiami prie N.Variantai (tas pats „Rinktis iš katalogo“ dialogas),
+   3) katalogas: įrašai app/data/katalogas/fable-*.json (docs/KATALOGAS-FORMATAS.md) prijungiami prie N.Variantai (tas pats „Rinktis iš katalogo“ dialogas),
       miniatiūros ir 3D peržiūra – savos; pažymėtam FABLE daiktui ir patalpai skydelyje – mygtukas „Rinktis iš katalogo“.
    Reikia (index.html, prieš šį failą): js/fable-data.js, js/fable-tekstura.js, js/fable-modeliai.js. */
 (function () {
@@ -15,10 +15,6 @@
   const KOK = { low: 'zema', medium: 'vidutine', high: 'auksta' };
   const kokybe = () => KOK[(N.View3D && N.View3D.quality) || 'high'] || 'auksta';
 
-  /* „Rinktis iš katalogo“ langas (ui-variantai.js, #vkdlg) po pasirinkimo nustato hidden, bet eilutinis display:flex jo nepaslepia –
-     langas likdavo ant viršaus. Laikinas pataisymas čia; tikrasis – P faile (docs/komanda/fable.md „→ P“). */
-  if (typeof document !== 'undefined' && !document.getElementById('fable-css')) { const st = document.createElement('style'); st.id = 'fable-css'; st.textContent = '#vkdlg[hidden]{display:none!important}'; document.head.appendChild(st); }
-
   /* ---------- 1) paviršiai → N.MAT ---------- */
   const matId = (e, vi, l) => 'fable-' + e.id + '-' + (vi + 1) + '-' + l;
   const MATS = [];
@@ -26,7 +22,7 @@
     const id = matId(e, vi, l);
     // Neišvardijama savybė: N.MAT[id] veikia visur (taikymas, 3D, sąmata), bet Object.keys(N.MAT) jos nemato – medžiagų parinkikliai ir
     // N.Core.materials.coverage() lieka kaip buvę (įrašų data/materials šioms medžiagoms dar nėra – žr. docs/komanda/fable.md „→ P“).
-    Object.defineProperty(N.MAT, id, { enumerable: false, configurable: true, writable: true, value: { id, group: e.g, name: e.pav + ' – ' + v[0].toLowerCase() + ' (' + LYG[l] + ')', short: v[0], tex: e.tex, color: v[1].toLowerCase(), price: e.kodas, mult: e.koef[l - 1], dyn: true,
+    Object.defineProperty(N.MAT, id, { enumerable: false, configurable: true, writable: true, value: { id, group: e.g, name: e.pav + ' – ' + v[0].toLowerCase() + ' (' + LYG[l] + ')', short: v[0], tex: e.tex, color: v[1].toLowerCase(), price: e.kodai[l - 1], mult: e.koef[l - 1], dyn: true,
       fable: { tipas: e.id, rastas: e.rastas, c1: v[1], c2: v[2] || null, r: e.r, m: e.m, l } } });
     MATS.push(id);
   })));
@@ -64,15 +60,16 @@
     });
     return n;
   }
-  let rev0 = null, kok0 = null, proj0 = null;
+  let rev0 = null, kok0 = null, proj0 = null, naud = [];
   /** Projekte naudojamos FABLE medžiagos (bet kuriame lauke: patalpos, zonos, fasadas). */
-  function naudojamos(p) { const s = new Set(); try { (JSON.stringify(p).match(/fable-[a-z0-9-]+-\d+-[123]/g) || []).forEach((id) => { if (N.MAT[id] && N.MAT[id].fable) s.add(id); }); } catch (e) { /* */ } return [...s]; }
+  function naudojamos(p) { const s = new Set(); try { (JSON.stringify(p).match(/fable-[a-z0-9-]+-\d+-[123]/g) || []).forEach((id) => { if (N.MAT[id] && N.MAT[id].fable && N.MAT[id].fable.rastas) s.add(id); }); } catch (e) { /* */ } return [...s]; }
+  /** Projekto medžiagų sąrašas perskaitomas pasikeitus projektui; tekstūra tikrinama kiekvieną kartą – view3d perstatydamas sceną
+      medžiagų talpyklą gali išvalyti ir sukurti naujas (be mūsų tekstūros). Patikra pigi: keli Map paieškos kvietimai. */
   function sinchronizuok(force) {
     const a = A(); if (!a || !a.p || !a.v3) return 0;
     const kok = kokybe();
-    if (!force && a.p === proj0 && a.p._rev === rev0 && kok === kok0) return 0;
-    proj0 = a.p; rev0 = a.p._rev; kok0 = kok;
-    let n = 0; naudojamos(a.p).forEach((id) => { n += taikykMedziaga(id); });
+    if (force || a.p !== proj0 || a.p._rev !== rev0 || kok !== kok0) { proj0 = a.p; rev0 = a.p._rev; kok0 = kok; naud = naudojamos(a.p); }
+    let n = 0; naud.forEach((id) => { n += taikykMedziaga(id); });
     if (n) { a.v3.dirty = true; if (a.v3.requestRender) a.v3.requestRender(); }
     return n;
   }
@@ -80,11 +77,15 @@
 
   /* ---------- 2) daiktai → N.ITEMS ---------- */
   const catOf = (e, l) => 'fable-' + e.id + '-' + l;
+  /* Šiuos tipus savo kataloguose jau turi kitos sritys (INTERJERAS – N.IK „ik-…“, APLINKA – „sk-…“, IŠORĖ – ant namo): baldų paletėje FABLE
+     dublikato nerodome (hidden), bet per „Įranga ir poilsis → Pridėti iš katalogo“ jie pasiekiami su 3 kainos lygiais ir KAINOS kodais. */
+  const KITUR = new Set(['sauna-suomiska', 'sauna-infraraudonuju', 'pirtis-garine', 'spa-sukurine-vonia', 'baseinas-vidaus', 'zidinys-malkinis', 'zidinys-dujinis', 'zidinys-bio', 'zidinys-elektrinis', 'krosnele-malkine', 'namu-kinas', 'sporto-sale', 'biliardo-stalas', 'vyno-kambarys',
+    'kondicionierius', 'dulkiu-siurblys-centrinis', 'vandens-filtras', 'ismanieji-namai', 'baseinas-lauko', 'pergola', 'lauko-virtuve', 'ev-ikrovimo-stotele', 'kubilas-lauko', 'lauzaviete', 'siltnamis', 'zaidimu-aikstele', 'robotas-vejapjove', 'garazo-vartai', 'saules-elektrine', 'silumos-siurblys', 'apsauga-kameros']);
   const AUKSTIS = { 'ev-ikrovimo-stotele': 110, kondicionierius: 220, 'ismanieji-namai': 130, 'apsauga-kameros': 240, 'energijos-kaupiklis': 20, rekuperatorius: 110, 'dulkiu-siurblys-centrinis': 60, 'zidinys-bio': 60, 'zidinys-elektrinis': 50 };
   D.daiktai.forEach((e) => [1, 2, 3].forEach((l) => {
     const cat = catOf(e, l), c2 = {}; e.v.forEach((v) => { c2[v[1].toLowerCase()] = v[2] ? v[2].toLowerCase() : null; });
     N.ITEMS[cat] = Object.assign({ id: cat, mult: e.koef[l - 1], colors: e.v.map((v) => [v[1].toLowerCase(), v[0]]), sockets: 0, name: e.pav + (l === 2 ? '' : ' (' + LYG[l] + ')'), grp: e.grp, w: e.w, d: e.d, h: e.h,
-      model: 'fable', sym: e.w > 60 && e.d > 30 ? 'rect' : 'thin', price: e.kodas, hidden: l !== 2, kw: 'fable viskas namuose ' + e.tipas.toLowerCase(), fable: { tipas: e.id, l, c2 } },
+      model: 'fable', sym: e.w > 60 && e.d > 30 ? 'rect' : 'thin', price: e.kodai[l - 1], hidden: l !== 2 || KITUR.has(e.id), kw: 'fable viskas namuose ' + e.tipas.toLowerCase(), fable: { tipas: e.id, l, c2 } },
     e.wall ? { wall: true } : {}, e.outdoor ? { outdoor: true } : {}, AUKSTIS[e.id] ? { z: AUKSTIS[e.id] } : {});
   }));
   const daiktoTipas = (cat) => { const d = N.ITEMS[cat]; return d && d.fable ? D.daiktai.find((e) => e.id === d.fable.tipas) : null; };
@@ -92,12 +93,16 @@
   /* ---------- 3) katalogas ---------- */
   const FAILAI = ['grindys', 'sienos', 'lubos', 'iranga'];
   let irasai = null, irasaiP = null;
-  const ikelk = (base) => irasaiP || (irasaiP = Promise.all(FAILAI.map((k) => fetch((base || 'data/katalogas/') + 'fable-' + k + '-variantai.json').then((r) => r.json()))).then((ds) => (irasai = ds)).catch((e) => { irasaiP = null; throw e; }));
+  const arFable = (r) => !!(r && r.vizualas && r.vizualas.gen === 'fable');
+  const ikelk = (base) => irasaiP || (irasaiP = Promise.all(FAILAI.map((k) => fetch((base || 'data/katalogas/') + 'fable-' + k + '.json').then((r) => r.json()))).then((ds) => (irasai = ds)).catch((e) => { irasaiP = null; throw e; }));
+  /** Ar FABLE įrašai jau kataloge (V.load juos prijungia pats, kai indeksas.json turi „papildomi“: ["fable-indeksas.json"] – docs/KATALOGAS-FORMATAS.md). */
+  const jauYra = () => { const V = N.Variantai; return !!(V && V.all('iranga').some(arFable) && V.all('grindys').some(arFable)); };
   function prijunk() {
-    const V = N.Variantai; if (!V || !irasai) return 0;
+    const V = N.Variantai; if (!V) return 0;
+    if (V.registruok) V.registruok('iranga', 'Įranga ir poilsis'); else V.KATEGORIJOS.iranga = 'Įranga ir poilsis';
+    if (!irasai || jauYra()) return 0;
     let n = 0;
-    irasai.forEach((d) => { const kiti = V.all(d.kategorija).filter((r) => !/^FBL-/.test(r.id)); V.pridek(d.kategorija, { produktai: [], variantai: kiti.concat(d.irasai) }); n += d.irasai.length; });
-    V.KATEGORIJOS.iranga = 'Įranga ir poilsis';
+    irasai.forEach((d) => { const kiti = V.all(d.kategorija).filter((r) => !arFable(r)); V.pridek(d.kategorija, { produktai: kiti, variantai: d.irasai }); n += d.irasai.length; });
     return n;
   }
   /** Miniatiūra: paviršiams – procedūrinė tekstūra, daiktams – 3D modelio vaizdas. */
@@ -146,14 +151,14 @@
     if (V && V.load && !V.__fable) {
       V.__fable = true;
       const load0 = V.load, piesk0 = V.piesk;
-      V.load = async (base, only) => { await load0(base, only); try { await ikelk(base); prijunk(); } catch (e) { console.warn('FABLE katalogas neįkeltas', e); } return V.count(); };
-      V.piesk = (r, canvas, size) => (r && r.vizualas && r.vizualas.gen === 'fable' ? piesk(r, canvas, size) : piesk0(r, canvas, size));
-      if (V.count().viso) ikelk().then(prijunk).catch(() => {});
+      V.load = async (base, only) => { await load0(base, only); try { if (!jauYra()) await ikelk(base); prijunk(); } catch (e) { console.warn('FABLE katalogas neįkeltas', e); } return V.count(); };
+      V.piesk = (r, canvas, size) => (arFable(r) ? piesk(r, canvas, size) : piesk0(r, canvas, size));
+      if (V.count().viso && !jauYra()) ikelk().then(prijunk).catch(() => {}); else prijunk();
     }
     if (K && K.gen3d && !K.__fable) {
       K.__fable = true;
       const gen0 = K.gen3d;
-      K.gen3d = (it) => { const r = it && /^FBL-/.test(it.id || '') && N.Variantai && N.Variantai.byId[it.id]; return r ? { build: (x, T) => perziura(r, T) } : gen0(it); };
+      K.gen3d = (it) => { const r = it && it.id && N.Variantai && N.Variantai.byId && N.Variantai.byId[it.id]; return arFable(r) ? { build: (x, T) => perziura(r, T) } : gen0(it); };
     }
     return !!(V && V.__fable && K && K.__fable);
   }
@@ -186,7 +191,7 @@
   function atverk(opts) {
     const P = N.VariantaiP;
     if (!P || !P.load) { A().toast('Katalogas neįkeltas.'); return Promise.resolve(null); }
-    return P.load().then(() => { lopyk(); return N.Variantai.all('iranga').some((r) => /^FBL-/.test(r.id)) ? null : ikelk().then(prijunk); }).then(() => N.VariantaiUI.dialog(Object.assign({ kategorija: 'iranga', tinka: () => ({ ok: true }) }, opts)))
+    return P.load().then(() => { lopyk(); return jauYra() ? prijunk() : ikelk().then(prijunk); }).then(() => N.VariantaiUI.dialog(Object.assign({ kategorija: 'iranga', tinka: () => ({ ok: true }) }, opts)))
       .catch((e) => { console.warn('FABLE katalogas', e); A().toast('Katalogo įkelti nepavyko. Patikrinkite ryšį ir pabandykite dar kartą.'); return null; });
   }
   if (N.ItemPanel && N.ItemPanel.register) {
@@ -209,5 +214,5 @@
       },
     });
   }
-  N.Fable = { medziagos: () => MATS.slice(), matId, catOf, drobe, taikykMedziaga, sinchronizuok, naudojamos, ikelk, prijunk, lopyk, piesk, perziura, atverk, taikykDaiktui, pridekPatalpoje, daiktoTipas, kokybe };
+  N.Fable = { daiktai: () => D.daiktai.map((e) => e.id), paleteje: () => D.daiktai.filter((e) => !KITUR.has(e.id)).map((e) => e.id), medziagos: () => MATS.slice(), matId, catOf, drobe, taikykMedziaga, sinchronizuok, naudojamos, ikelk, prijunk, lopyk, piesk, perziura, atverk, taikykDaiktui, pridekPatalpoje, daiktoTipas, kokybe };
 })();
