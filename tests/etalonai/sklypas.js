@@ -43,6 +43,7 @@ const lawn = site - foot - hard; // veja = sklypas − užstatymas (išorinis ko
 const treePit = 0.8 * 0.8 * 0.6, mulch = Math.PI * 0.6 * 0.6; // medžio laja 400 cm: duobė 0,3 × laja ≤ 80 cm, gylis 60; mulčias Ø 0,6 × laja ≤ 120 cm
 /* Kainos (m + d) – N.Core.PriceBook, kainų lapo skyrius „Aplinka“ (prices.js / prices-sheet.js), perrašyta 2026-12-14 po V2-E8 sulyjimo */
 const PR = { 'TVR-01': 20.5, 'TVR-04': 1200, 'TVR-05': 400, 'TVR-06': 490, 'TVR-07': 200, 'TER-01': 67, 'TER-04': 10, 'DNG-01': 31, 'DNG-02': 25, 'DNG-05': 15, 'PAM-04': 24, 'APL-ZEM-01': 16.5, 'AUG-01': 80, 'APL-MUL-01': 5, 'AUG-05': 3.5, 'BAS-01': 20000 };
+Object.keys(PR).forEach((k) => { PR[k] *= RB.MARKET; }); // 2026-12-20: rinka +10 %
 /* TK-264: projekte baseinas betoninis (cfg.type = concrete); kainų lape „Aplinka“ yra tik kompozitinis BAS-01 (20 000 €), betoninio kodo nėra –
    prielaida (kaip senojoje programos logikoje: kompozitinis = 0,8 × betoninio): betoninis = 20 000 / 0,8 = 25 000 €. Iki 2026-12-14 rankinis čia
    klaidingai ėmė kompozitinio kainą (atkartojo TK-264). */
@@ -64,7 +65,9 @@ const padCut = (1280 * intDz(-140, 850) - 1040 * intDz(-20, 820)) / 1e6; // aik�
 const trans = (2 * ((15 * 900 + 0.8 * 9000) / 0.06)) / 1e6;
 const cut = padCut + trans;
 // po namu (juostiniai pamatai): žemė virš grindų pagrindo −45 cm turi būti nukasta (programa PAM-02 atveju lygina iki −45)
-const houseCut = (1040 * (81 * 840 - 0.03 * (820 * 820 - 20 * 20))) / 1e6;
+const houseCut0 = (1040 * (81 * 840 - 0.03 * (820 * 820 - 20 * 20))) / 1e6;
+// D3 (savininko sprendimas 2026-12-20, variantas B): augalinį gruntą po namu jau nuima PAR-04 → iškasa po namu − pėdsakas 80 m² × 0,25 m
+const houseCut = houseCut0 - 80 * 0.25;
 // atraminės sienelės: šiaurinis kraštas 12,8 m (dz 59,4), rytų ir vakarų kraštai nuo y = −140 iki y = 350 (4,9 m)
 const wallL = 12.8 + 2 * 4.9;
 const wallA = 12.8 * ((dz(-140) + 30) / 100) + (2 * (intDz(-140, 350) + 30 * 490)) / 1e4;
@@ -95,7 +98,7 @@ const facadeCost = RB.cost([['FAS-01', facade], ['SIL-01', facade], ['FAS-06', 3
 const hstK = RB.PR['LAN-11'][0] / RB.PR['LAN-01'][0];
 const openCost = RB.cost([['DUR-02', 1], ['LAN-05', winHst], ['LAN-11', winPvc], ['LAN-06', winA]]) + winHst * RB.PR['LAN-05'][0] * (hstK - 1) + RB.HANDLE.minimal;
 const prepCost = RB.cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(80 * 1.6)], ['PAR-05', 1], ['APL-ZEM-01', cut + houseCut]]); // B8: sąmatoje kodas APL-ZEM-01; rankinėje kainų lentelėje _ranka-b jo nėra, kaina ta pati 24 €/m³ (lapo PAM-04)
-const foundCost = RB.cost([['PAM-01', 36]]) + wallA * 130; // atraminės g/b sienelės PAM-08 – 70 + 60 €/m² (kainų lapas)
+const foundCost = RB.cost([['PAM-01', 36]]) + wallA * 200 * RB.MARKET; // atraminės g/b sienelės PAM-08 – 200 €/m² (savininko sprendimas 2026-12-20) × rinka +10 %
 // vidaus apdaila: svetainė [20…594]×[20…780], miegamasis [606…980]×[20…444], vonia [606…794]×[456…780], prieškambaris [806…980]×[456…780]
 const per = (k) => (2 * (net[k][0] + net[k][1])) / 100, ar = (k) => (net[k][0] * net[k][1]) / 1e4;
 const paintW = { s0liv: per('s0liv') * H - 2 * wA(150, 150) - winHst - d80 - d90, s0bed: per('s0bed') * H - wA(150, 150) - 2 * d80, s0hal: per('s0hal') * H - 2.1 - d80 };

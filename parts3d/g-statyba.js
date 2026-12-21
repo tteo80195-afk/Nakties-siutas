@@ -161,12 +161,26 @@
       const o = this.orbit, cv = this.renderer.domElement, cr = cv.getBoundingClientRect();
       const pn = document.getElementById('panel'), pr = pn && pn.getBoundingClientRect();
       const ov = pr && pr.width > 0 && pr.left > cr.left + 80 ? Math.max(0, cr.right - pr.left) : 0; // skydelis uždengia dešinę drobės dalį
-      if (ov > 40 && cr.width > 300) {
-        const vis = Math.max(120, cr.width - ov);
-        o.radius *= Math.min(1.25, Math.sqrt(cr.width / vis)); // šiek tiek atitolinama, kad namas tilptų į matomą dalį
-        const wh = 2 * o.radius * Math.tan((this.cam.fov * Math.PI) / 360) * this.cam.aspect; // matomas pasaulio plotis ties taikiniu
-        const sh = (ov / 2 / cr.width) * wh;
-        o.target.x += Math.cos(o.theta) * sh; o.target.z -= Math.sin(o.theta) * sh; // taikinys į dešinę = namas ekrane kairėn
+      // 2026-12-20: tikslus kadravimas – namo gabaritinės dėžės (pėdsakas × aukštis) kampai projektuojami į kamerą; radiusas – mažiausias, su kuriuo dėžė telpa
+      // į matomą (be skydelio) dalį su paraštėmis; taikinys perstumiamas, kad namas būtų matomos dalies viduryje (ilgi / dideli namai nebelieka smulkūs)
+      const p = this.p, b = this._bbox && this._bbox();
+      if (p && b && cr.width > 300 && cr.height > 200) {
+        const top = Math.max(0, ...p.levels.map((l) => l.idx));
+        const H = (N.levelZ(p, top) + (N.getLevel(p, top) || { height: 280 }).height) / 100 + 1.5;
+        const cs = [];
+        [b.x0, b.x1].forEach((x) => [b.y0, b.y1].forEach((z) => [0, H].forEach((y) => cs.push(new T.Vector3(x / 100, y, z / 100)))));
+        const vis = Math.max(0.3, (cr.width - ov) / cr.width), availX = 2 * vis * 0.86, availY = 2 * 0.8;
+        const ext = (r) => {
+          o.radius = r; this._applyOrbit(); this.cam.updateMatrixWorld(true);
+          let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+          cs.forEach((c) => { const v = c.clone().project(this.cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); });
+          return { w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2 };
+        };
+        let lo = 3, hi = Math.max(10, o.radius * 1.3);
+        for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2, e = ext(m); if (e.w <= availX && e.h <= availY) hi = m; else lo = m; }
+        const e = ext(hi), wh = 2 * hi * Math.tan((this.cam.fov * Math.PI) / 360) * this.cam.aspect;
+        const sh = ((e.cx - -(1 - vis)) / 2) * wh; // matomos dalies vidurys NDC x = −(1 − vis)
+        o.target.x += Math.cos(o.theta) * sh; o.target.z -= Math.sin(o.theta) * sh;
       }
       this._applyOrbit();
       this.dirty = true;

@@ -109,6 +109,27 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
     }, id));
   }
   chk(vr.every((x) => x.stages >= 8 && !x.bad && x.on), 'įvairūs šablonai (' + VAR.join(', ') + '): animacija per visą laiką be klaidų', vr);
+  // 10 etaloninių namų (P, data/etalonai-10): animacija per visą laiką be klaidų, namas telpa į kadrą (tikslus kadravimas _bFit: gabaritinės dėžės kampai matomoje dalyje)
+  const E10 = path.join(__dirname, '..', 'data', 'etalonai-10');
+  const e10 = fs.existsSync(E10) ? fs.readdirSync(E10).filter((f) => /^\d\d-.*\.json$/.test(f) && !/saltiniai|fiksuota/.test(f)) : [];
+  const er = [];
+  for (const f of e10) {
+    const json = JSON.parse(fs.readFileSync(path.join(E10, f), 'utf8'));
+    await pg.evaluate((j) => { N.App.setProject(N.normalize(j), true); const st = document.getElementById('start'); if (st) st.style.display = 'none'; }, json); await pg.waitForTimeout(500);
+    await pg.click('#steps li[data-step="build"]'); await pg.waitForTimeout(300);
+    const has = await pg.$('[data-act="simstart"]'); if (has) { await has.click(); await pg.waitForTimeout(300); }
+    er.push(await pg.evaluate((id) => {
+      const A = N.App, v = A.v3, plan = N.Schedule.animPlan(A.p.sim), tot = Math.max(...plan.map((s) => s.t1));
+      A.p.sim.status = 'paused'; let bad = '';
+      for (let i = 0; i <= 12 && !bad; i++) { try { A.p.sim.day = (tot * i) / 12; A.applyStage(); v._bStep(true); v.renderer.render(v.scene, v.cam); } catch (e) { bad = i + ': ' + String(e).slice(0, 80); } }
+      // namo gabaritinės dėžės kampai matomi kadre (NDC |x|,|y| ≤ 1)
+      const b = v._bbox(), top = Math.max(0, ...A.p.levels.map((l) => l.idx)), H = (N.levelZ(A.p, top) + (N.getLevel(A.p, top) || { height: 280 }).height) / 100;
+      v.cam.updateMatrixWorld(true); let out = 0;
+      [b.x0, b.x1].forEach((x) => [b.y0, b.y1].forEach((z) => [0, H].forEach((y) => { const q = v.cam.position.clone().set(x / 100, y, z / 100).project(v.cam); if (Math.abs(q.x) > 1 || Math.abs(q.y) > 1) out++; })));
+      return { id, stages: plan.length, bad, out };
+    }, f));
+  }
+  chk(!e10.length || (er.length === e10.length && er.every((x) => x.stages >= 8 && !x.bad && x.out === 0)), `10 etaloninių namų (${e10.length}): animacija per visą laiką be klaidų, namas telpa kadre`, er.filter((x) => x.bad || x.out));
   chk(!errs.length, 'be klaidų konsolėje ' + errs.slice(0, 3).join(' | '));
   await b.close(); srv.close();
   console.log(bad ? `ANIMACIJA: KLAIDA ${bad}` : `ANIMACIJA: OK ${ok}/${ok + bad}`);

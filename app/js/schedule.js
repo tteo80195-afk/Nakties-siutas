@@ -369,6 +369,9 @@
         s.byQty = true;
       });
     }
+    // savininko sprendimas 2026-12-20: kiekviena trukmė = rinkos vertė + 10 % (darbų trukmės; fizinės laukimo trukmės – betono brandinimas, lyginamojo sluoksnio džiūvimas – normatyvinės, nekeičiamos)
+    const MK = N.Core.PriceBook.market;
+    stages.forEach((s) => { s.dur = { min: s.dur.min * MK.dur, mode: s.dur.mode * MK.dur, max: s.dur.max * MK.dur }; });
     stages.forEach((s) => { if (s.notInEst) s.mapped = (s.share / 100) * total; s.base = s.mapped; });
 
     // priemonių kainos (žinomos iš anksto); žiemos priemonės ir šildymas – pagal grafiką, run()
@@ -379,14 +382,14 @@
     const mitCost = {};
     const priceOf = (m) => {
       const pr = m.price || {};
-      if (pr.kind === 'eur') return pr.value;
+      if (pr.kind === 'eur') return pr.value * N.Core.PriceBook.market.price;
       if (pr.kind === 'pctTotal') return (pr.value / 100) * total;
       if (pr.kind === 'pctMaterials') return (pr.value / 100) * (B0.totalM || total * matShare);
       if (pr.kind === 'pctLabour') return (pr.value / 100) * (B0.totalD || total * labShare);
       if (pr.kind === 'pctStage') { const s = find(pr.stages || []); return s ? (pr.value / 100) * s.mapped : 0; }
       if (pr.kind === 'estimateLine') return geologyCost;
-      if (pr.kind === 'perHeatDayM2') return pr.value * area; // per dieną
-      if (pr.kind === 'perM2') return find(pr.stages || []) ? pr.value * area : 0; // tik jei etapas yra (pvz. be lyginamojo sluoksnio – 0)
+      if (pr.kind === 'perHeatDayM2') return pr.value * area * N.Core.PriceBook.market.price; // per dieną
+      if (pr.kind === 'perM2') return find(pr.stages || []) ? pr.value * area * N.Core.PriceBook.market.price : 0; // tik jei etapas yra (pvz. be lyginamojo sluoksnio – 0)
       if (pr.kind === 'pctStageWhenUsed') return null; // priklauso nuo grafiko
       return 0;
     };
@@ -415,7 +418,7 @@
       noticeWd: D.noticeWaitWorkdays.value,
       winterPct: SR.winterMeasures.costPct, winterF: SR.winterMeasures.durationFactor.value,
       groundMonths: new Set(SR.groundMonths.value.map((m) => m - 1)),
-      heatPerDay: SR.temporaryHeating.eurPerM2Day.value * area,
+      heatPerDay: SR.temporaryHeating.eurPerM2Day.value * area * N.Core.PriceBook.market.price,
       drift: (D.priceDrift.annualPct ? D.priceDrift.annualPct.value : D.priceDrift.monthlyPct.value * 12) / 100, // metinis indeksas (kainų pokalbis): × pusė trukmės
       heatMonths: (SR.temporaryHeating.heatMonths && SR.temporaryHeating.heatMonths.value) || [10, 11, 12, 1, 2, 3, 4],
     };

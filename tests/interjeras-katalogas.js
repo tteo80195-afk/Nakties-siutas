@@ -74,7 +74,7 @@ srv.listen(0, async () => {
   ok(imp.bedN === 2 && imp.bedW.join() === '165,185', `lova: dydžiai kaip atskiros šeimos (${imp.bedW})`);
   ok(imp.arka && /ARKA/.test(imp.arka), `kabutėse esantis ; ir „“: ${imp.arka}`);
   ok(imp.entries.some((e) => e[0] === 'product' && e[1]) && imp.entries.every((e) => e[2] > 0), `katalogo įrašai: ${imp.entries.map((e) => e.join('/')).join(', ')}`);
-  ok(imp.sofaQuote && Math.abs(imp.sofaQuote[0] - 329) < 0.5 && Math.abs(imp.sofaQuote[1] - 349.5) < 0.5, `kortelės kaina = N.catalogQuote: ${imp.sofaQuote}`);
+  ok(imp.sofaQuote && Math.abs(imp.sofaQuote[0] - 329 * 1.1) < 0.5 && Math.abs(imp.sofaQuote[1] - 349.5 * 1.1) < 0.5, `kortelės kaina = N.catalogQuote: ${imp.sofaQuote}`);
   ok(imp.src && imp.src.real && imp.src.links.length >= 1 && /example\.com\/p\/sofa-1/.test(imp.src.links[0].url), `šaltinis: ${imp.src && imp.src.text}, tiesioginė nuoroda`);
   ok(imp.dupe === 0, 'pakartotinis importas dublikatų nesukuria');
 

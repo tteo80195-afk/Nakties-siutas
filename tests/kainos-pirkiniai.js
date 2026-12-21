@@ -94,6 +94,18 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
   chk(X.xsig === 'PK' && X.xsize > 3000 && X.xhas.every(Boolean), `XLSX: zip, lapas, nuorodos HYPERLINK ir suma (${X.xsize} B)`, X);
   chk(X.pdfInfo && X.pdfInfo.head === '%PDF-' && X.pdfInfo.size > 3000, `PDF: ${X.pdfInfo && (X.pdfInfo.size || X.pdfInfo.err)} B`, X.pdfInfo);
 
+  // kaminai (X / Išorė p.roof.chimneys) – kaina sąmatoje (KAM-01…03, 2026-12-20) ir pirkinių sąraše su gaminio nuoroda; turėklų stilius
+  const CH = await pg.evaluate(() => {
+    N.App.newFromTemplate('seimos-100'); const p = N.App.p;
+    const e0 = N.estimate(p).total, R = N.RoofGeo.model(p), f = R.roofs[0].faces[0];
+    const c = f.pts.reduce((a, q) => [a[0] + q[0] / f.pts.length, a[1] + q[1] / f.pts.length], [0, 0]);
+    ['brick', 'steel', 'vent'].forEach((k, i) => N.Isore.chimneys.add(p, { x: c[0] + i * 40, y: c[1], kind: k }));
+    p._rev++;
+    const est = N.estimate(p), B = N.Shopping.build(p, est), K = est.lines.filter((l) => /^KAM-/.test(l.id));
+    const rows = B.rows.filter((r) => /^KAM-/.test(r.code));
+    return { n: K.length, d: est.total - e0, sumK: K.reduce((a, l) => a + l.m, 0), sumB: rows.reduce((a, r) => a + r.sum, 0), basis: K.every((l) => l.b && l.b.f), urls: rows.every((r) => /^https?:\/\/[^/]+\/.{12,}/.test(r.url)), srcPrice: ['KAM-01', 'KAM-02', 'KAM-03'].every((id) => N.PRICES[id] && N.PRICES[id].src === 'est') };
+  });
+  chk(CH.n === 3 && CH.d > 1500 && CH.basis && Math.abs(CH.sumK - CH.sumB) < 0.5 && CH.urls && CH.srcPrice, `kaminai: 3 sąmatos eilutės (KAM-01…03, +${Math.round(CH.d)} €), kiekio pagrindimas, pirkinių sąraše – gaminio nuoroda ir ta pati medžiagų suma`, CH);
   // dialogas
   const D = await pg.evaluate(async () => {
     N.App.newFromTemplate('seimos-100');

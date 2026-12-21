@@ -151,13 +151,13 @@ function dataChecks() {
     const p3 = JSON.parse(JSON.stringify(p)); p3.exterior.structure = 'SIE-02';
     const cF = S.prepare(p2, e), cM = S.prepare(p3, e), c260 = S.prepare(p, e, { area: 260 });
     out.sys = { frame: cF.system + ':' + cF.stages[0].id, masonry: cM.system + ':' + cM.stages[0].id, scale260: c260.scale, scale130: S.prepare(p, e, { area: 130 }).scale, k10_260: c260.stages.find((s) => s.id === 'M11').dur.mode };
-    // greitai džiūstantis sluoksnis: džiūvimas ≤ 14 d., pabaiga ne vėlesnė, kaina + 5 T/m²
+    // greitai džiūstantis sluoksnis: džiūvimas ≤ 14 d., pabaiga ne vėlesnė, kaina + 5 T/m² × rinka 1,1
     out.qs = ['frame', 'masonry'].map((system) => {
       const a = S.prepare(p, e, { system }), b2 = S.prepare(p, e, { system, mit: { quickscreed: true } });
       const sid = system === 'frame' ? 'K09' : 'M09';
       const res = [];
       for (let m = 0; m < 12; m++) res.push([S.run(a, m0(m), {}).finish, S.run(b2, m0(m), {}).finish]);
-      return { system, cm: a.screedCm, waitA: a.stages.find((s) => s.id === sid).wait.mode, waitB: b2.stages.find((s) => s.id === sid).wait.mode, never: res.every(([x, y]) => y <= x), gain: Math.round(res.reduce((acc, [x, y]) => acc + x - y, 0) / 12), dCost: Math.round(b2.stages.reduce((acc, s) => acc + s.base, 0) - a.stages.reduce((acc, s) => acc + s.base, 0)), expect: Math.round(5 * a.area) };
+      return { system, cm: a.screedCm, waitA: a.stages.find((s) => s.id === sid).wait.mode, waitB: b2.stages.find((s) => s.id === sid).wait.mode, never: res.every(([x, y]) => y <= x), gain: Math.round(res.reduce((acc, [x, y]) => acc + x - y, 0) / 12), dCost: Math.round(b2.stages.reduce((acc, s) => acc + s.base, 0) - a.stages.reduce((acc, s) => acc + s.base, 0)), expect: Math.round(5 * a.area * N.Core.PriceBook.market.price) };
     });
     // xlsx „Etapai“: 2 modelis (P50 / P90), senas – atsarginis
     const sheetTxt = () => new TextDecoder().decode(N.XLSX.build(p)); // ZIP be glaudinimo – XML matomas tekste

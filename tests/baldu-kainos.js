@@ -25,7 +25,7 @@ srv.listen(0, async () => {
     items.forEach((it) => {
       const s = S.get(it.price), P = N.PRICES[it.price];
       if (!P || P.src !== 'sheet' || P.m !== s.m || P.d !== s.d) bad.push(`${it.id} (${it.price}): programoje ${P ? P.m + '+' + P.d : '–'}, lentelėje ${s.m}+${s.d}`);
-      const want = (s.m + s.d) * (it.mult != null ? it.mult : 1), got = N.unitPrice(it.price, it.mult).t;
+      const want = (s.m + s.d) * (it.mult != null ? it.mult : 1), got = N.unitPrice(it.price, it.mult).t / N.Core.PriceBook.market.price; // rinka +10 %
       if (Math.abs(want - got) > 0.01) bad.push(`${it.id}: kaina ${got} ≠ lentelė × daugiklis ${want}`);
     });
     const bal = items.filter((it) => /^BAL-/.test(it.price));
@@ -43,9 +43,9 @@ srv.listen(0, async () => {
   const num = (t) => +t.replace(/[^\d,]/g, '').replace(',', '.');
   // T37 + ARCHITEKTURA-v2 E1: kortelė rodo numatytojo dydžio daikto kainą taip, kaip ją skaičiuoja sąmata (N.catalogQuote → N.Core.itemQuote),
   // be „nuo …“ (pigiausio dydžio kaina buvo sugeneruota proporcingai). Spinta skaičiuojama už m: kortelėje – numatytasis 2 m plotis × 310 €/m.
-  const want = await pg.evaluate(() => ['desk', 'wardrobe', 'rug'].map((id) => { const it = N.ITEMS[id]; return { id, base: N.unitPrice(it.price, it.mult).t, card: N.catalogQuote(id), w: it.w }; }));
+  const want = await pg.evaluate(() => ['desk', 'wardrobe', 'rug'].map((id) => { const it = N.ITEMS[id]; return { id, base: N.unitPrice(it.price, it.mult).t / N.Core.PriceBook.market.price, card: N.catalogQuote(id) / N.Core.PriceBook.market.price, w: it.w }; })); // 2026-12-20: kainos su rinka +10 % – lyginama su lentelės kaina
   const got = [desk, ward, rug].map(num);
-  ok(want.every((w, i) => Math.abs(got[i] - w.card) <= 1) && ![desk, ward, rug].some((t) => /nuo/.test(t)) && want[0].base === 250 && want[1].base === 310 && want[2].base === 130 && Math.abs(want[1].card - 310 * want[1].w / 100) < 0.01 && want[0].card === 250 && want[2].card === 130,
+  ok(want.every((w, i) => Math.abs(got[i] - w.card * 1.1) <= 1) && ![desk, ward, rug].some((t) => /nuo/.test(t)) && Math.abs(want[0].base - 250) < 0.01 && Math.abs(want[1].base - 310) < 0.01 && Math.abs(want[2].base - 130) < 0.01 && Math.abs(want[1].card - 310 * want[1].w / 100) < 0.01 && Math.abs(want[0].card - 250) < 0.01 && Math.abs(want[2].card - 130) < 0.01,
     `katalogo kortelės: darbo stalas „${desk}“, spinta „${ward}“ (${want[1].w} cm × 310 €/m), kilimas „${rug}“ = sąmatos kaina numatytajam dydžiui (lentelė: 250, 310/m, 130), be proporcingos „nuo“ kainos`);
   ok(!errs.length, 'konsolėje klaidų nėra' + (errs.length ? ': ' + errs[0] : ''));
   console.log(fails.length ? `BALDŲ KAINOS: ${fails.length} KLAIDOS` : 'BALDŲ KAINOS: OK');

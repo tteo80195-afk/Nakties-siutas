@@ -63,7 +63,7 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
     const S0 = r.S, R0 = Math.round;
     // N.Core.Price.summary – pilnu tikslumu; rodoma – suapvalinta tik per N.Core.money
     const S = Object.assign({}, S0, { base: R0(S0.base), total: R0(S0.total), p50: R0(S0.p50), p90: R0(S0.p90), addSum: R0(S0.addSum), adds: S0.adds.map((a) => Object.assign({}, a, { amount: R0(a.amount) })) });
-    const allowed = new Set([R0(r.totM), R0(r.totD), S.base, S.total, S.p50, S.p90, Math.abs(S.addSum), ...S.adds.map((a) => Math.abs(a.amount))].concat(S0.unc ? [R0(S0.unc.reserve), R0(S0.unc.lo), R0(S0.unc.hi)] : []));
+    const allowed = new Set([R0(r.totM), R0(r.totD), S.base, S.total, S.p50, S.p90, Math.abs(S.addSum), ...S.adds.map((a) => Math.abs(a.amount))].concat(S0.unc ? [R0(S0.unc.lo), R0(S0.unc.hi)] : []));
     const sumAdds = S0.adds.reduce((a, x) => a + x.amount, 0);
     chk(Math.abs(S0.total - r.estTotal) < 1e-9 && Math.abs(S0.base - r.sub) < 1e-9 && Math.abs(S0.base + sumAdds - S0.total) < 1e-6 && Math.abs(r.xSum - sumAdds) < 1e-6 && r.xN > 0 && r.xOk, `${id}: viena suma – sąmata ${S0.total.toFixed(2)} = tarpinė suma ${S0.base.toFixed(2)} + ${r.xN} priedų eilučių etape „extras“ (kiekis × vieneto kaina, pagrindimas) ${sumAdds.toFixed(2)}`, S.adds.map((a) => a.key + ' ' + a.amount).join(', '));
     chk(Math.abs(r.estSh - r.uncEst) < 1e-9, `${id}: preliminarių kainų dalis – viena taisyklė (estimate.estShare = GRK-06 būsena „įvertinimas“: ${(r.estSh * 100).toFixed(1)} %); fiksuoto „±10 %“ nebėra`);
@@ -192,7 +192,7 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
   chk(!errs.length, 'be konsolės klaidų', errs.slice(0, 3).join(' | '));
 
   out.forEach((c) => console.log((c.ok ? 'OK   ' : 'FAIL ') + c.name + (c.info ? ' – ' + c.info : '')));
-  report.forEach(({ id, S }) => console.log(`  ${id}: bazinė ${S.base} | ${S.adds.map((a) => a.name + ' ' + a.amount).join(' | ')} | = ${S.total} | P50 ${S.p50} P90 ${S.p90} | rezervas ${S.unc && S.unc.reservePct} % ${S.unc && Math.round(S.unc.reserve)}`));
+  report.forEach(({ id, S }) => console.log(`  ${id}: bazinė ${S.base} | ${S.adds.map((a) => a.name + ' ' + a.amount).join(' | ')} | = ${S.total} | P50 ${S.p50} P90 ${S.p90}`));
   const ok = out.every((c) => c.ok);
   console.log(ok ? `T33 VIENA KAINA: OK ${out.length}/${out.length}` : `T33 VIENA KAINA: KLAIDA ${out.filter((c) => !c.ok).length}/${out.length}`);
   await b.close(); srv.close(); process.exit(ok ? 0 : 1);

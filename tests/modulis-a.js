@@ -628,7 +628,7 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     const S = I.SERIES[0], F = I.seriesForms(S);
     // kainos – tik katalogo (KAT) eilutės: kiekvienas formos × audinio derinys = N.PRICES[KAT id]
     let exact = 0, n = 0;
-    F.forEach((f) => f.fabrics.forEach((x) => { n++; const q = N.catalogQuote(f.cat, { color: x.hex }); if (N.PRICES[x.id] && Math.abs(q - (N.PRICES[x.id].m + N.PRICES[x.id].d)) < 0.01) exact++; }));
+    F.forEach((f) => f.fabrics.forEach((x) => { n++; const q = N.catalogQuote(f.cat, { color: x.hex }); if (N.PRICES[x.id] && Math.abs(q - (N.PRICES[x.id].m + N.PRICES[x.id].d) * N.Core.PriceBook.market.price) < 0.01) exact++; }));
     out.kivik = { forms: F.map((f) => f.form + ' ×' + f.fabrics.length).join(', '), n, exact };
     out.noCopy = !JSON.stringify(N.PRODUCT_FAMILIES).includes('KIVIK') && !JSON.stringify(N.PRODUCT_FAMILIES).includes('VIMLE');
     out.vk = I.seriesVariants(S).map((v) => v.label + ' ' + Math.round(v.price));
@@ -642,7 +642,7 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     it.color = leather.hex; p._rev++;
     const e1 = N.estimate(p).lines.filter((l) => l.b && (l.b.el || []).some((x) => x.id === it.id));
     const pv1 = N.itemPreview(it, 160);
-    out.place = { cat0: e0.map((l) => l.id + ' ' + Math.round(l.t)).join(','), cat1: e1.map((l) => l.id + ' ' + Math.round(l.t)).join(','), ok: e1.length === 1 && Math.abs(e1[0].t - N.catalogQuote(it.cat, { color: it.color })) < 0.01 && Math.abs(e1[0].t - (N.PRICES[leather.id].m + N.PRICES[leather.id].d)) < 0.01, prevDiff: !!pv0 && !!pv1 && pv0 !== pv1 };
+    out.place = { cat0: e0.map((l) => l.id + ' ' + Math.round(l.t)).join(','), cat1: e1.map((l) => l.id + ' ' + Math.round(l.t)).join(','), ok: e1.length === 1 && Math.abs(e1[0].t - N.catalogQuote(it.cat, { color: it.color })) < 0.01 && Math.abs(e1[0].t - (N.PRICES[leather.id].m + N.PRICES[leather.id].d) * N.Core.PriceBook.market.price) < 0.01, prevDiff: !!pv0 && !!pv1 && pv0 !== pv1 };
     p.items = p.items.filter((x) => x !== it);
     // kampinė PAX (parametrinė; kampas – prielaida)
     const cr = C.resolve('ikea-pax', { shape: 'corner', L: 240, L2: 200 });

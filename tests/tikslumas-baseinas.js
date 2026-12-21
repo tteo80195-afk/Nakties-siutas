@@ -31,9 +31,10 @@ const json = JSON.parse(fs.readFileSync(path.join(__dirname, 'golden', 'projects
   const out = [];
   const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: JSON.stringify(info) });
   const [c, k, d] = res;
-  chk(Math.abs(c.t - 25000) < 0.01 && /betonin/.test(c.name), 'betoninis: 25 000 €, pavadinime „betoninis“', c);
-  chk(Math.abs(k.t - 20000) < 0.01 && /kompozit/.test(k.name), 'kompozitinis: 20 000 €', k);
-  chk(Math.abs(d.t - 25000) < 0.01, 'tipas nenurodytas → numatytasis betoninis 25 000 €', d);
+  // 2026-12-20: kainos = lapo kaina × rinka +10 % (PriceBook.market)
+  chk(Math.abs(c.t - 25000 * 1.1) < 0.01 && /betonin/.test(c.name), 'betoninis: 25 000 €, pavadinime „betoninis“', c);
+  chk(Math.abs(k.t - 20000 * 1.1) < 0.01 && /kompozit/.test(k.name), 'kompozitinis: 20 000 €', k);
+  chk(Math.abs(d.t - 25000 * 1.1) < 0.01, 'tipas nenurodytas → numatytasis betoninis 25 000 €', d);
   chk(res.every((r) => r.shell === 68 && r.edge === 24 && r.inc === 0), 'vonia 68 m², kraštas 24 m, įskaičiuotos eilutės 0 €', res.map((r) => [r.shell, r.edge, r.inc]));
   out.forEach((r) => console.log((r.ok ? 'OK   ' : 'KLAIDA ') + r.name + (r.ok ? '' : ' ' + r.info)));
   const bad = out.filter((r) => !r.ok).length;

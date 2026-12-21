@@ -31,8 +31,8 @@ const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? 
     // kainynas
     const codes = Object.keys(N.PRICES);
     const from = {}; codes.forEach((k) => { const g = PB.get(k); from[g.from] = (from[g.from] || 0) + 1; });
-    const unitOk = codes.every((k) => { const a = PB.unit(k, 1.3), u = N.unitPrice(k, 1.3), pr = N.PRICES[k]; return a.t === u.t && Math.abs(a.t - (pr.m + pr.d) * 1.3) < 1e-9; });
-    const getOk = codes.every((k) => { const g = PB.get(k), pr = N.PRICES[k]; return g.m === (pr.m || 0) && g.d === (pr.d || 0) && g.src === (pr.src || 'est') && (/^KAT-/.test(k) ? g.from === 'KAT' || g.from === 'OWN' : true); });
+    const unitOk = codes.every((k) => { const a = PB.unit(k, 1.3), u = N.unitPrice(k, 1.3), pr = N.PRICES[k]; return a.t === u.t && Math.abs(a.t - (pr.m + pr.d) * 1.3 * (pr.src === 'own' ? 1 : PB.market.price)) < 1e-9; }); // 2026-12-20: rinka +10 %
+    const getOk = codes.every((k) => { const g = PB.get(k), pr = N.PRICES[k]; return Math.abs(g.m - (pr.m || 0) * (pr.src === 'own' ? 1 : PB.market.price)) < 1e-9 && Math.abs(g.d - (pr.d || 0) * (pr.src === 'own' ? 1 : PB.market.price)) < 1e-9 && g.src === (pr.src || 'est') && (/^KAT-/.test(k) ? g.from === 'KAT' || g.from === 'OWN' : true); });
     // daiktai
     const p = N.normalize(N.TEMPLATES.find((t) => t.id === 'seimos-100').build());
     p.utilities = Object.assign({}, p.utilities, { recup: false, heat: 'INZ-04x' }); // kad rekuperatorius / šilumos siurblys nebūtų „jau inžinerijoje“

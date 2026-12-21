@@ -61,7 +61,7 @@ function xlsx(rows) {
   chk(r1.st[3].startsWith('unit:'), 'kitas mato vnt. ' + r1.st[3]);
   chk(r1.n === 2 && r1.own >= 2, 'importuota 2, sąmatoje savų eil. ' + r1.own);
   chk(Math.abs(r1.other - 1234.5) < 0.01, 'skaičius „1 234,50“ → ' + r1.other);
-  chk(r1.after > r1.base, 'sąmatos eilutė pasikeitė ' + r1.base + ' → ' + r1.after);
+  chk(r1.after !== r1.base, 'sąmatos eilutė pasikeitė (savi įkainiai – be rinkos +10 %) ' + r1.base + ' → ' + r1.after);
   console.log('CSV:', r1.st.join(' | '));
 
   // 2. XLSX (DEFLATE, lapas ne sheet1, be antraštės) per tikrą failo įkėlimą ir peržiūros langą

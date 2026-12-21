@@ -46,7 +46,7 @@ let ok = 0, bad = 0; const chk = (c, m) => { if (c) { ok++; console.log('  ✓ '
   chk(r.rows.filter((o) => o.years <= 1.25).every((o) => o.drift >= 800 && o.drift <= 3500), 'brangimas vidutiniams namams (≤ 1,25 m.) ~1 000–3 000 €');
   chk(r.rows.every((o) => o.heatDaysJuneOnly <= o.heatDays && (o.heatDays === 0 || o.heatDaysJuneOnly < o.heatDays)), 'šildymas skaičiuojamas tik šildymo sezono mėnesiais (sezoną pakeitus į birželį – dienų mažiau / 0): ' + r.rows.map((o) => `${o.id} ${o.heatDays}→${o.heatDaysJuneOnly}`).join('; '));
   chk(r.rows.every((o) => o.txt), 'GRF-SIL / GRF-BRA pagrinduose „≈“ ir „prielaida“');
-  chk(r.aplLine && Math.abs(r.aplLine.unit - 16.5) < 0.6, `APL-ZEM-01 sąmatos eilutė (su-rusiu): ${r.aplLine && r.aplLine.qty} m³ × ${r.aplLine && r.aplLine.unit} €`);
+  chk(r.aplLine && Math.abs(r.aplLine.unit - 16.5 * 1.1) < 0.6, `APL-ZEM-01 sąmatos eilutė (su-rusiu): ${r.aplLine && r.aplLine.qty} m³ × ${r.aplLine && r.aplLine.unit} €`);
   chk(!errs.length, 'puslapio klaidų nėra ' + errs.slice(0, 2).join(' | '));
   console.log(`KAINŲ PRIELAIDOS: ${ok} ✓, ${bad} ✗`);
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);

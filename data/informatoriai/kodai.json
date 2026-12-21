@@ -1,5 +1,5 @@
 {
-  "_apie": "K, 2026-12-19: kainų informatoriaus CSV (darbai.csv) eilutės ↔ mūsų kainų kodai. field: d = darbas, m = medžiaga, t = m + d; k = daugiklis (informanto vienetas → mūsų vienetas); isimtis – kodėl skirtumas paliktas (lapo eilutė „Užpildyta“ – savininko / rangovo kaina, be savininko sprendimo nekeičiama).",
+  "_apie": "K, 2026-12-19: kainų informatoriaus CSV (darbai.csv) eilutės ↔ mūsų kainų kodai. field: d = darbas, m = medžiaga, t = m + d; k = daugiklis (informanto vienetas → mūsų vienetas); isimtis – kodėl skirtumas paliktas (lapo eilutė „Užpildyta“ – savininko / rangovo kaina, be savininko sprendimo nekeičiama). 2026-12-20: eilutės su `file` (papildomos-islaidos) – raktas `paslauga`; min / max gali būti nurodyti ranka (EUR/m² × tipinis namas 130 m²).",
   "rows": [
     {
       "code": "STD-09",
@@ -125,6 +125,31 @@
       "field": "d",
       "darbas": "Kelio / nuoteku / drenazu tiesimas",
       "isimtis": "informatorius 35 €/m apima kasimą, vamzdžio klojimą ir užpylimą; mūsų 7 €/m – tik klojimas, kasimas (APL-ZEM-01/02) ir smėlio pagrindas (INZ-84) – atskiros sąmatos eilutės"
+    },
+    {
+      "code": "PAR-01",
+      "field": "t",
+      "file": "papildomos-islaidos",
+      "paslauga": "Individualaus namo projektas su derinimu ir statybos leidimu",
+      "min": 3250,
+      "max": 7020,
+      "pastaba": "25 €/m² (architektūra + derinimas + leidimas, Eldaro) × 130 m² = 3 250; viršutinė riba: 40 €/m² (Aika) + SK 9 + SVOK 5 €/m² = 54 × 130 = 7 020. Lapo 5 500 €/kompl. – viduje"
+    },
+    {
+      "code": "PAR-03",
+      "field": "t",
+      "file": "papildomos-islaidos",
+      "paslauga": "Pastato nuzymejimas (asiu nuzymejimas)",
+      "min": 177,
+      "max": 266,
+      "pastaba": "sklypo nužymėjimas 49 + pastato nužymėjimas 49 + topografinė nuotrauka 9,9 €/ar × ~8 ar = 177; su inžinerinių tinklų nuotrauka 89 = 266 (nuo kainos, PVM šaltinyje nenurodytas)"
+    },
+    {
+      "code": "ELE-05",
+      "field": "t",
+      "file": "papildomos-islaidos",
+      "paslauga": "Naujo namo elektros ivadas 11 kW iki 100 m: ESO imoka + kabelis, skydas, elektriko darbai (bendras vertinimas)",
+      "isimtis": "ESO įmoka 11 kW iki 100 m: 1 106 € (2026) arba 1 659 € nuo 2027-01-01 (+50 %); su kabeliu, skydu ir elektriko darbais tinklaraščio vertinimas 2 100–3 500 €. Lapo ELE-05 (1 000 €, „Užpildyta“) paliekama – klausimas savininkui (namas bus prijungiamas po 2027-01-01)"
     }
   ]
 }

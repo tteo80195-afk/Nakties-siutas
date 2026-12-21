@@ -362,9 +362,12 @@
       const ew = N.Terrain.earthworks(p);
       const tB = B('žemės darbų tūris iš sklypo reljefo (aukščio taškai) ir grindų altitudės – Terrain.earthworks', [{ k: 'site' }, { k: 'level', li: g0 }]);
       // TK-262: kartu su žeme po namu (grindų pagrindas −45 cm; ew.house) – ew.cutAll / ew.fillAll
-      const eC = ew.cutAll != null ? ew.cutAll : ew.cut, eF = ew.fillAll != null ? ew.fillAll : ew.fill;
+      // D3 (TIKSLUMAS.md, savininko sprendimas 2026-12-20 – variantas B, sluoksnis 0,25 m): augalinį gruntą po namu jau nuima PAR-04, todėl iškasos po namu
+      // tūris mažinamas pėdsakas × 0,25 m (ne daugiau nei iškasama po namu); lygiame sklype (ew.house.cut = 0) poveikio nėra
+      const TOPSOIL_T = 0.25, hTop = ew.house && ew.house.cut > 0 ? Math.min(ew.house.cut, X.foot0 * TOPSOIL_T) : 0;
+      const eC = (ew.cutAll != null ? ew.cutAll : ew.cut) - hTop, eF = ew.fillAll != null ? ew.fillAll : ew.fill;
       // B8: PAM-04 – tik rūsio iškasa (found); reljefo žemės darbai – APL-ZEM-01 (iškasa ir grunto išvežimas)
-      if (eC >= 0.5) add('prep', 'APL-ZEM-01', +eC.toFixed(1), { name: 'Žemės darbai šlaite – iškasa ir išvežimas', b: tB });
+      if (eC >= 0.5) add('prep', 'APL-ZEM-01', +eC.toFixed(1), { name: 'Žemės darbai šlaite – iškasa ir išvežimas', b: hTop > 0 ? B(`žemės darbų tūris iš sklypo reljefo (aukščio taškai) ir grindų altitudės – Terrain.earthworks; atmesta augalinio grunto po namu ${nf(hTop, 1)} m³ (pėdsakas × 0,25 m – jau nuimta PAR-04)`, [{ k: 'site' }, { k: 'level', li: g0 }]) : tB });
       if (eF >= 0.5) add('prep', 'PAR-06', +eF.toFixed(1), { b: tB });
       const ws = N.Terrain.wallSummary(p);
       if (ws.A >= 0.5) add('found', 'PAM-08', +ws.A.toFixed(1), { b: B(`atraminių sienelių ilgis ${nf(ws.L, 1)} m × vid. aukštis ${nf(ws.hAvg / 100)} m`, [{ k: 'site' }]), name: `Atraminės g/b sienelės (aukščių skirtumas > ${N.Terrain.info(p).ret} cm): ${N.fmtN(ws.L, 1)} m, vid. aukštis ${N.fmtN(ws.hAvg / 100, 2)} m, iki ${N.fmtN(ws.hMax / 100, 2)} m` });
@@ -491,6 +494,20 @@
         (cnt[w.preset] = cnt[w.preset] || 0), cnt[w.preset]++;
       });
       Object.entries(cnt).forEach(([k, n]) => { const pr = N.ROOF_WIN[k]; add('roof', pr.price, n, { mult: pr.mult || 1, name: pr.name }); });
+    }
+    // Kaminai (X / Išorė, p.roof.chimneys; kaina į sąmatą – K, 2026-12-20): moduliniam / plieniniam – ilgis nuo pirmo aukšto grindų iki kamino viršaus
+    // (N.RoofGeo.chimneyTop, ne mažiau kaip 2 m), ventiliaciniam kaminėliui – vnt. Kainos KAM-01…03 (prices.js, gaminių duomenys data/isore/stogo-priedai.json).
+    if (ground.length && p.roof && Array.isArray(p.roof.chimneys) && p.roof.chimneys.length) {
+      const CH = { brick: ['KAM-01', 'Kaminas (moduliniai blokai, tinkuotas)'], steel: ['KAM-02', 'Izoliuotas plieninis dūmtraukis'], vent: ['KAM-03', 'Ventiliacinis kaminėlis'] };
+      const { B, nf } = X;
+      p.roof.chimneys.forEach((c) => {
+        const k = CH[c.kind] || CH.brick;
+        if (c.kind === 'vent') { add('roof', k[0], 1, { name: k[1], b: B('ventiliacinis kaminėlis 1 vnt. (stogo priedas)', [{ k: 'site' }]) }); return; }
+        let top = null;
+        try { const t = N.RoofGeo && N.RoofGeo.chimneyTop ? N.RoofGeo.chimneyTop(p, c.x, c.y) : null; top = t && t.top; } catch (e) { top = null; }
+        const len = Math.max(2, (top != null ? top : 400) / 100);
+        add('roof', k[0], +len.toFixed(1), { name: k[1], b: B(`kamino ilgis nuo pirmo aukšto grindų iki viršaus ${nf(len, 1)} m${top != null ? ' (aukštis pagal stogo geometriją ir kraigo taisyklę)' : ' (prielaida 4 m)'}`, [{ k: 'site' }]) });
+      });
     }
     return out;
   }

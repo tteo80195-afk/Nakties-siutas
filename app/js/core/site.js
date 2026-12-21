@@ -649,6 +649,7 @@
 
   /* ---------- Kiekiai ---------- */
   const PRICE = (code) => (C.PriceBook ? C.PriceBook.get(code) : (N.PRICES || {})[code]);
+  const MKT = C.PriceBook && C.PriceBook.market ? C.PriceBook.market.price : 1; // 2026-12-20: rinka +10 % (core/pricebook.js)
   /** Projekto kontekstas (kaip estimate.js): pirmo aukšto plotas iki sienų ašių ir ar namas yra. */
   function ctxOf(p) {
     try {
@@ -784,7 +785,7 @@
           let mult = F.mult || 1, nm = F.name || KINDS.fence.name, bs = basis + m2;
           const pr = cfg.product && !F.perM2 && F.style !== 'hedge' ? fenceRow(cfg.product) : null, pm = pr ? fenceMatPerM(pr, hm) : null, bp = PRICE(F.price);
           if (pm != null && bp && (bp.m || 0) + (bp.d || 0) > 0) {
-            mult = (pm + (bp.d || 0)) / ((bp.m || 0) + (bp.d || 0)); nm = `${F.name || KINDS.fence.name}: ${pr.name}`; q.product = pr.id; q.productPerM = r2(pm);
+            mult = (pm * MKT + (bp.d || 0)) / ((bp.m || 0) + (bp.d || 0)); /* PriceBook jau su rinka +10 %: gaminio (parduotuvės) kaina – irgi × 1,1 */ nm = `${F.name || KINDS.fence.name}: ${pr.name}`; q.product = pr.id; q.productPerM = r2(pm);
             bs += `; gaminys „${pr.name}“ ${nf(pm)} €/m (medžiaga${pr.price.verified ? '' : ', nepatikrinta'}; ${pr.price.unit}) + įrengimas ${nf(bp.d || 0)} €/m (bazinio kodo darbas – prielaida, tikslinama)`;
           }
           L(F.price, qq, F.perM2 ? 'm²' : 'm', nm, bs, { mult, el: o.ref === 'fence' ? [{ k: 'site' }] : el });
@@ -793,14 +794,14 @@
         if (F.style !== 'hedge' && q.gates) {
           if (PRICE('TVR-04')) {
             const gr = fenceRow(cfg.gateProduct), gm = gr ? gateMat(gr) : null, g4 = PRICE('TVR-04'), gt = (g4.m || 0) + (g4.d || 0);
-            if (gm != null && gt > 0) { q.gateProduct = gr.id; L('TVR-04', q.gates, 'vnt', 'Vartai: ' + gr.name, `${q.gates} vnt. × ${nf(gm)} € (gaminio kaina; įrengimas – pagal bazinį kodą, prielaida)`, Object.assign({ mult: gm / gt }, gEl)); }
+            if (gm != null && gt > 0) { q.gateProduct = gr.id; L('TVR-04', q.gates, 'vnt', 'Vartai: ' + gr.name, `${q.gates} vnt. × ${nf(gm)} € (gaminio kaina; įrengimas – pagal bazinį kodą, prielaida)`, Object.assign({ mult: (gm * MKT) / gt }, gEl)); }
             else L('TVR-04', q.gates, 'vnt', 'Stumdomi kiemo vartai', q.gates + ' vnt.', gEl);
             L('TVR-05', q.gates, 'vnt', 'Vartų pamatas', q.gates + ' vnt.', gEl);
             if (cfg.auto !== false) L('TVR-06', q.gates, 'kompl.', 'Vartų automatika', q.gates + ' kompl.', gEl);
           } else L('APL-02', q.gates, 'vnt', (PRICE('APL-02') || {}).name, q.gates + ' vnt.', gEl);
         }
         { const wr = fenceRow(cfg.wicketProduct), wm = wr ? gateMat(wr) : null, w7 = PRICE('TVR-07'), wt = w7 ? (w7.m || 0) + (w7.d || 0) : 0;
-          if (wm != null && wt > 0) { q.wicketProduct = wr.id; L('TVR-07', q.wickets, 'vnt', 'Varteliai: ' + wr.name, `${q.wickets} vnt. × ${nf(wm)} € (gaminio kaina; įrengimas – pagal bazinį kodą, prielaida)`, { mult: wm / wt }); }
+          if (wm != null && wt > 0) { q.wicketProduct = wr.id; L('TVR-07', q.wickets, 'vnt', 'Varteliai: ' + wr.name, `${q.wickets} vnt. × ${nf(wm)} € (gaminio kaina; įrengimas – pagal bazinį kodą, prielaida)`, { mult: (wm * MKT) / wt }); }
           else L('TVR-07', q.wickets, 'vnt', 'Varteliai', q.wickets + ' vnt.'); }
         break;
       }

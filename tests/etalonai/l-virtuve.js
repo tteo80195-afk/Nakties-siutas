@@ -54,17 +54,18 @@ const KM = {
   // B90: KAT 90 cm apatinės spintelės nėra – programos įvertis 80 cm × 1,12 (kitchen.js mod('B90') est)
   B90: Math.round(KAT['009'] * 1.12) + 25,
 };
+Object.keys(KM).forEach((k) => { KM[k] *= RB.MARKET; }); // 2026-12-20: rinka +10 % (kainos lape / katalogo kaina × 1,1)
 const mods = { C90: 1, D60: 3, H60D: 1, W60: 1, S60: 1, B30: 2, TO60: 1, TF60: 1, B80: 3, HD60: 1, U90: 1, U60: 1, U80: 3, B90: 1 };
 const modSum = Object.entries(mods).reduce((s, [k, n]) => s + n * KM[k], 0);
 // Stalviršiai: L eilė – išilgai sienų nuo kampo iki paskutinės žemos spintelės: šiaurinė 20…380 (360), vakarinė 20…350 (330), kampe gylis 62 kartą
 const topL = (380 - 20) + (350 - 20) - 62; // 628 cm
 const topI = 240 + 2 * 2; // sala + 2 cm iš abiejų galų
 const VIR02 = 150; // €/m, laminuotas stalviršis (VIR-02 120 + 30, materialo daugiklis 1)
-const tops = ((topL + topI) / 100) * VIR02;
+const tops = ((topL + topI) / 100) * VIR02 * RB.MARKET;
 const kitchen = modSum + tops; // virtuvės planuotojo suma (be kėdžių)
-const stools = 4 * 69; // BAL-25
+const stools = 4 * 69 * RB.MARKET; // BAL-25
 const BAL03 = 310; // €/m spinta
-const wardrobes = 2 * BAL03 + 2.5 * BAL03 * 1.25;
+const wardrobes = (2 * BAL03 + 2.5 * BAL03 * 1.25) * RB.MARKET;
 const furniture = kitchen + stools + wardrobes;
 
 /* ---------- Apdaila ---------- */
@@ -73,7 +74,8 @@ const kitWall = perNet('v0kit') * (H / 100) - (120 * 110 + 90 * 210 + 80 * 210) 
 
 /* ---------- Sąmata ---------- */
 const PRICE = { 'SIE-01': 55, 'SIE-05': 40, 'SIE-07': 54, 'PER-01': 75, 'DUR-02': 580, 'LAN-11': 230, 'LAN-06': 54 };
-const HANDLE = 40; // N.HANDLES.minimal.add
+Object.keys(PRICE).forEach((k) => { PRICE[k] *= RB.MARKET; }); // 2026-12-20: rinka +10 %
+const HANDLE = 40 * RB.MARKET; // N.HANDLES.minimal.add (rinka +10 %)
 const openCost = PRICE['DUR-02'] + HANDLE + winA * (PRICE['LAN-11'] + PRICE['LAN-06']);
 // lubų perdanga virš vienintelio aukšto (po šaltu stogu): reikalinga laikanti konstrukcija, projekte – g/b (PER-01), plotas ašimis 12 × 9
 const shellCost = (sieExt + gables) * PRICE['SIE-01'] + part * PRICE['SIE-05'] + lintels * PRICE['SIE-07'] + axis * PRICE['PER-01'];
@@ -122,7 +124,7 @@ const winAz = [[wA(120, 110), 0], [wA(240, 150), 0], [wA(150, 150), 90], [wA(150
 const M = RB.monthly({ Ah: naudAh, V, UA, Aenv: wallEnv + roofEnv + axis + winA + 2.1, ref: { walls: wallEnv, roof: roofEnv, floor: axis * 0.6, win: winA, doors: 2.1 },
   win: winAz.map(([a, az]) => [a, az, 0.8]), solar: 3 });
 const cls = RB.clsOf({ C1: M.C1, C2: M.C2, Kers: M.Kers, Henv, HenvA });
-const schedCost = winA * (230 + 54) + RB.cost([['LAN-07', sills], ['LAN-08', sills + 0.1 * 6], ['DUR-02', 1], ['DUR-04', 6]]) + 7 * HANDLE;
+const schedCost = winA * (230 + 54) * RB.MARKET + RB.cost([['LAN-07', sills], ['LAN-08', sills + 0.1 * 6], ['DUR-02', 1], ['DUR-04', 6]]) + 7 * HANDLE;
 
 const ln = (id) => `E.lines.filter(l=>l.id==='${id}').reduce((s,l)=>s+l.qty,0)`;
 const lnRoom = (id, rid) => `E.lines.filter(l=>l.id==='${id}'&&l.b&&l.b.el.some(e=>e.id==='${rid}')).reduce((s,l)=>s+l.qty,0)`;
@@ -178,7 +180,7 @@ module.exports = {
     { k: 'el-sock', label: 'Rozetės: plane (pasiūlymas + 3 įdėtos) − sąmatoje', v: 0, abs: 0, unit: 'vnt', get: `(()=>{const E2=(N.Eng.view(p).elec||[]);return E2.filter(q=>q.t==='socket').length+p.items.filter(it=>(N.ITEMS[it.cat]||{}).price==='ELE-02').length-${ln('ELE-02')}})()`, f: '0' },
     { k: 'el-user', label: 'Vartotojo rozetės ir šviestuvai plane', v: 5, unit: 'vnt', get: `p.items.filter(it=>['ELE-02','ELE-04'].includes((N.ITEMS[it.cat]||{}).price)).length`, f: '3 rozetės + 2 pakabinami' },
     { k: 'el-pts', label: 'Elektros taškai: plane − sąmatoje (ELE-48)', v: 0, abs: 0, unit: 'vnt', get: `(()=>{const E2=(N.Eng.view(p).elec||[]);return E2.filter(q=>!['panel','smoke','smokeco'].includes(q.t)).length+p.items.filter(it=>['ELE-02','ELE-03','ELE-04'].includes((N.ITEMS[it.cat]||{}).price)).length-${ln('ELE-48')}})()`, f: '0' },
-    { k: 'el-pend', label: 'Pakabinami šviestuvai (ELE-04 × 1,6)', v: 2 * 90 * 1.6, unit: '€', get: `E.lines.filter(l=>l.id==='ELE-04'&&l.mult===1.6).reduce((s,l)=>s+l.t,0)`, f: '2 × 90 × 1,6' },
+    { k: 'el-pend', label: 'Pakabinami šviestuvai (ELE-04 × 1,6)', v: 2 * 90 * 1.6 * RB.MARKET, unit: '€', get: `E.lines.filter(l=>l.id==='ELE-04'&&l.mult===1.6).reduce((s,l)=>s+l.t,0)`, f: '2 × 90 × 1,6' },
     // --- sąmata ---
     { k: 'c-open', label: 'Sąmata: langai ir lauko durys', v: openCost, unit: '€', get: stage('openings'), f: '580 + 40 + 13,02 × 284' },
     { k: 'c-shell', label: 'Sąmata: sienos ir perdangos', v: shellCost, unit: '€', get: stage('shell'), f: '(108,78 + 30,93) × 55 + 73,41 × 40 + 13,5 × 54 + perdanga 108 × 75' },
