@@ -97,7 +97,7 @@
   },
   "laiptai": {
    "irasai": 9,
-   "tikri": 8,
+   "tikri": 9,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -133,7 +133,7 @@
   },
   "baldai": {
    "irasai": 387,
-   "tikri": 317,
+   "tikri": 319,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -157,7 +157,7 @@
   },
   "virtuves-priedai": {
    "irasai": 99,
-   "tikri": 0,
+   "tikri": 99,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -193,7 +193,7 @@
   },
   "grindys": {
    "irasai": 352,
-   "tikri": 196,
+   "tikri": 202,
    "sena": 0,
    "neraKainos": 31,
    "nepatikrinta": 12,
@@ -265,7 +265,7 @@
   },
   "vonios-priedai": {
    "irasai": 47,
-   "tikri": 0,
+   "tikri": 37,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -289,7 +289,7 @@
   },
   "sviestuvai": {
    "irasai": 704,
-   "tikri": 208,
+   "tikri": 627,
    "sena": 0,
    "neraKainos": 71,
    "nepatikrinta": 0,
