@@ -1,5 +1,13 @@
 # I – Interjeras
 
+## Sprintas (2026-12-21, iki 14:30) – kas padaryta, paprastai
+
+- **Baldai nebeužstoja**: nuo kiekvienų durų (ir slaptų) laisvas takas ≥ 60 cm, durų anga ir zona tuščios; jei baldas trukdo – perkeliamas, lova pakeičiama mažesne, kitaip šalinamas mažiausiai svarbus daiktas. Tikrinama: 0 iš 4671 kambarių nepasiekiami (323 šablonai), 0 baldų per sienas / duris.
+- **Baldai nebelenda per stogą ir koloną**: pastogėje baldai perkeliami, sumažinamas aukštis arba šalinami (0 iš 1495 pastogės daiktų); kolonos – kaip sienos (liko 3 daiktai plano geometrijoje – žr. „→ P“).
+- **Grafika**: nuožulnos, kontaktinės pustamsės, klostuotos užuolaidos, antklodžių klostės, sofų siūlės, smulkmenos lentynose / stalviršiuose / virtuvėje, spiraliniai augalų lapai, 3 kokybės lygiai (low / medium / high), LOD, instancing.
+- **Variantai**: 3 kainos lygiai visoms šeimoms, 5 naujų tipų, virtuvės fasadų stiliai, virtuvės ir vonios komplekto miniatiūros VARIANTAI.
+- Testai: `npm run test:interjeras` 22/22, golden 29/29.
+
 ## Ką padariau per naktį (2026-12-21, paprastai)
 - Visi apstatomi kambariai gauna šviestuvus: lubų (pagal kambario paskirtį ir plotą), pakabinamus virš valgomojo stalo ir virtuvės salos, stalinius prie lovos ir ant darbo stalo, sieninį prie praustuvo. Šablonuose – visose 345 patalpose, 10 etaloninių namų – visose.
 - Namas apstatomas kaip tikras: tankiose voniose neberanda skalbyklos ir vonios šalia dušo, kad liktų praėjimas; siauruose WC, miegamuosiuose ir valgomuosiuose atsiranda unitazas, spinta, stalas.

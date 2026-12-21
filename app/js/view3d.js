@@ -6995,7 +6995,7 @@ vec3 NamasAgX( vec3 color ) {
     const x = cv.getContext('2d'), gr = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
     gr.addColorStop(0, 'rgba(255,236,200,1)'); gr.addColorStop(0.18, 'rgba(255,214,150,0.55)'); gr.addColorStop(0.5, 'rgba(255,190,110,0.14)'); gr.addColorStop(1, 'rgba(255,170,90,0)');
     x.fillStyle = gr; x.fillRect(0, 0, S, S);
-    const tex = new T.CanvasTexture(cv);
+    const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
     HALO_MAT = new T.SpriteMaterial({ map: tex, color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false });
     HALO_MAT.userData.cached = true;
     return HALO_MAT;
