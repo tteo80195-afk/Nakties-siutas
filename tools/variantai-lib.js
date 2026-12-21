@@ -108,13 +108,16 @@ function klasifikuok(fmt, r) {
   if (k && PRIEDAI[k.kategorija] && PRIEDAI[k.kategorija].test(norm(k.tipas))) k.kategorija = { langai: 'langu', laiptai: 'laiptu', vonios: 'vonios', virtuves: 'virtuves' }[k.kategorija] + '-priedai';
   return k;
 }
-const P_KATEGORIJOS = ['stogai', 'fasadai', 'laiptai', 'turekliai'];
+const P_KATEGORIJOS = ['stogai', 'fasadai', 'laiptai', 'turekliai', 'kiemas'];
+/* kiemo gaminiai (baseinai, kubilai, pergolės, šiltnamiai, gultai, vejapjovės…) iš A formato lentelių: pagal kategorijos žodžius, nepriklausomai nuo srities pavadinimo */
+const KIEMO_ZODZIAI = /basein|baseyn|kubil|\bspa\b|lauko pirtis|pergol|siltnam|vejapjov|robotas vejai|gult|lauko dus|kepsin|terasines lentos|terasine lenta|trinkel|lauko virtuv|sodo baldai|lauko baldai|batutas|lauko apsvietimas|vejos|laistym/;
 function klasifikuok0(fmt, r) {
   if (fmt === 'P') { const k = norm(r['kategorija']); return P_KATEGORIJOS.includes(k) ? { kategorija: k, tipas: r['tipas'] } : null; }
   if (fmt === 'S') return { kategorija: 'sviestuvai', tipas: r['tipas'] };
   if (fmt === 'B') return { kategorija: /^inzinerija/.test(norm(r['kategorija'])) ? 'inzinerija' : 'aplinka', tipas: r['tipas'] || r['kategorija'] };
   if (fmt === 'M') return /stogo danga/.test(norm(r['grupe'])) ? { kategorija: 'stogai', tipas: r['grupe'] } : { kategorija: 'medziagos', tipas: r['grupe'] };
   const sr = norm(r['sritis']), k = norm(r['kategorija']);
+  if (sr === 'kiemas' || ((sr === 'aplinka' || sr === 'sodas' || sr === 'lauko irenginiai') && KIEMO_ZODZIAI.test(k))) return { kategorija: 'kiemas', tipas: r['kategorija'] };
   if (sr === 'garazo vartai') return { kategorija: 'durys', tipas: r['kategorija'] };
   if (sr === 'architektura') {
     if (/turekl/.test(k)) return { kategorija: 'turekliai', tipas: r['kategorija'] };
