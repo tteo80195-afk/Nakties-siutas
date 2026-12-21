@@ -3,7 +3,7 @@
 // įsibėgėjimas iki ėjimo greičio per 0,15–0,3 s; paleidus – 'stop' ir sustojama per 0,15–0,3 s; C – lėtas ėjimas ('slow', ~75 cm/s);
 // dukart W – risnojimas ('jog', ~260); Shift – bėgimas ('run', ~420); S iš vietos trečiu asmeniu – 'turn' (apsisukimas vietoje ≤ 0,35 s,
 // kol pasisuka – nejuda); pultelis (N.Ejimas.padMock): kairė lazdelė mažai – 'slow', iki galo – 'jog', A – 'run', dešinė – suka žvilgsnį;
-// kokybė Žema – be gylio paruošimo, figState().quality; konsolėje klaidų nėra.
+// kokybė Žema – be gylio paruošimo, figState().quality; figūros animacijos CPU kaina kadrui; konsolėje klaidų nėra.
 // Paleidimas: node tests/ejimas-busenos.js  (paskutinė eilutė „EJIMAS-BUSENOS: OK n/n“)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -130,6 +130,30 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     const b2 = v.figState().quality; N.Ejimas.quality = null; return { a, depthVis, d2, b: b2 };
   });
   chk(q.a === 'low' && q.depthVis === false && q.d2 === true, 'Žema – be gylio paruošimo; Vidutinė/Aukšta – su juo', q);
+  // 9) figūros animacijos kaina (CPU, ms kadrui) kiekvienam lygiui – einant
+  await reset();
+  const cost = await pg.evaluate(() => {
+    const v = N.App.v3, w = v.walk, out = {};
+    v._hold = true;
+    for (const q of ['low', 'med', 'high']) {
+      N.Ejimas.quality = q; w.keys.clear(); w.keys.add('KeyW');
+      let t = 0; const n = 240;
+      for (let i = 0; i < n; i++) { v._walkStep(1 / 60); if (i % 60 === 0) w.yaw += 1.5; const t0 = performance.now(); const f = v._figPre(1 / 60); t += performance.now() - t0; if (f) v.scene.remove(f); }
+      out[q] = +(t / n).toFixed(3);
+      w.keys.clear(); for (let i = 0; i < 60; i++) v._walkStep(1 / 60);
+    }
+    N.Ejimas.quality = null; v._hold = false; v.dirty = true;
+    return out;
+  });
+  chk(cost.low <= cost.high * 1.2 + 0.05 && cost.med < 1.5, 'figūros animacija pigi: < 1,5 ms kadrui (Vidutinė), Žema ≤ Aukšta', cost);
+  // 10) pirmu asmeniu (figūra nepiešiama) – žingsnių garsai pagal nueitą atstumą
+  await pg.evaluate(() => N.App.setCamType('first')); await pg.waitForTimeout(400);
+  await reset();
+  await pg.evaluate(() => { N.EjimasGarsai.played.length = 0; });
+  r = await sim(['KeyW'], 1.5);
+  const fp = await pg.evaluate(() => N.EjimasGarsai.played.map((q) => q[0]));
+  const nStep = fp.filter((q) => /^step:/.test(q)).length;
+  chk(nStep >= 2 && nStep <= 5, 'pirmu asmeniu: 1,5 s ėjimo – 2–5 žingsnių garsai', fp);
   chk(!errs.length, 'konsolėje klaidų nėra', errs.join(' | '));
   console.log('EJIMAS-BUSENOS: ' + (failN ? 'KLAIDA' : 'OK') + ' ' + okN + '/' + (okN + failN));
   await b.close(); srv.close();

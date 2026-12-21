@@ -93,13 +93,57 @@
   /* ---------- Būsenų mašina + sluoksniai ---------- */
   const _fa = P._figAnim;
   if (_fa) P._figAnim = function (dt) {
-    const S0 = this._figS;
+    const S0 = this._figS, w = this.walk;
+    // perkelta (teleportas, „Ištrauk mane“, testai) – pėdos statomos iš naujo ant pakopų / grindų, ne paliekamos senoje vietoje
+    if (S0 && S0.init) {
+      const mv = Math.hypot(w.x - S0.x, w.y - S0.y), v = Math.hypot(w.vx || 0, w.vy || 0);
+      if (mv > Math.max(15, (v + 60) * Math.max(dt, 1 / 60) * 2.5) || w.level !== S0.level) S0.init = false;
+    }
     const sw0 = S0 && S0.init ? S0.feet[0].sw : false, sw1 = S0 && S0.init ? S0.feet[1].sw : false;
-    const r = _fa.call(this, dt);
+    const fresh = !S0 || !S0.init;
+    let r = _fa.call(this, dt);
     const S = this._figS;
     if (!S || !S.init) return r;
-    try { this._ejPost(S, dt, [sw0, sw1]); } catch (e) { if (!this._ejErr) { this._ejErr = true; console.warn('ėjimo sluoksniai', e); } }
+    // ką tik pastatyta laiptuose – abi pėdos ant tos pakopos, kuri po kūno centru (ne ant žemesnės, jei centras prie pakopos krašto)
+    if (fresh && S.stair && this.treadY && this._ejPlant(S)) r = _fa.call(this, 0) || r;
+    try { this._ejGround(S); this._ejPost(S, dt, [sw0, sw1]); } catch (e) { if (!this._ejErr) { this._ejErr = true; console.warn('ėjimo sluoksniai', e); } }
     return r || S.reach > 0.01;
+  };
+
+  /** Žemė po figūra: šaknis (w.fy) laiptuose – nuožulni (kamerai), o pėdos – ant pakopų. Žiedas po kojomis – ant pakopos po centru
+   *  (treadY), ribų dėžė (SkinnedMesh.boundingBox) – nuo žemiausios pėdos, kad niekas nebūtų „po pakopa“. */
+  P._ejGround = function (S) {
+    const w = this.walk, pr = this._fig.userData.parts, H = N.clamp(this.userHeight || 175, 100, 230) / 100;
+    const ty = this.treadY ? this.treadY(w.x, w.y, w.level) : w.fy;
+    const lo = Math.min(S.out[0], S.out[1]);
+    let gy = ty;
+    // žiedas – ne žemiau už žemiausią pėdą ir ne aukščiau už aukščiausią (pakopos krašte)
+    gy = Math.max(Math.min(gy, Math.max(S.out[0], S.out[1])), lo);
+    pr.marks.position.y = gy - w.fy + 0.02;
+    const by = (Math.min(lo, gy) - w.fy) / H;
+    pr.body.children.forEach((o) => { if (o.isSkinnedMesh && o.boundingBox) o.boundingBox.min.y = by; });
+    S.ground = gy;
+  };
+
+  /** Pėdos perstatomos išilgai kūno krypties (±30 cm), kad visa pėda (kulnas–pagalvėlė) būtų ant pakopos po centru. */
+  P._ejPlant = function (S) {
+    const w = this.walk, H = N.clamp(this.userHeight || 175, 100, 230) / 100, ty = this.treadY(w.x, w.y, w.level);
+    const dx = Math.cos(S.body), dz = Math.sin(S.body), a = -0.06 * H, b = 0.035 * H;
+    const tr = (x, z) => this._figTread(x * 100, z * 100, w.level);
+    let moved = false;
+    for (let i = 0; i < 2; i++) {
+      const f = S.feet[i];
+      if (f.sw || Math.abs(f.y - ty) < 0.02) continue;
+      for (let k = 1; k <= 10; k++) {
+        let hit = false;
+        for (let sg = 1; sg >= -1; sg -= 2) {
+          const o = sg * k * 0.03, x = f.x + dx * o, z = f.z + dz * o;
+          if (Math.abs(tr(x, z) - ty) < 0.02 && Math.abs(tr(x + dx * a, z + dz * a) - ty) < 0.02 && Math.abs(tr(x + dx * b, z + dz * b) - ty) < 0.02) { f.x = x; f.z = z; f.y = ty; hit = moved = true; break; }
+        }
+        if (hit) break;
+      }
+    }
+    return moved;
   };
 
   P._ejPost = function (S, dt, sw) {

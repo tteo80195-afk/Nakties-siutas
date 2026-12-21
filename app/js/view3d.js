@@ -13506,13 +13506,57 @@ vec3 NamasAgX( vec3 color ) {
   /* ---------- Būsenų mašina + sluoksniai ---------- */
   const _fa = P._figAnim;
   if (_fa) P._figAnim = function (dt) {
-    const S0 = this._figS;
+    const S0 = this._figS, w = this.walk;
+    // perkelta (teleportas, „Ištrauk mane“, testai) – pėdos statomos iš naujo ant pakopų / grindų, ne paliekamos senoje vietoje
+    if (S0 && S0.init) {
+      const mv = Math.hypot(w.x - S0.x, w.y - S0.y), v = Math.hypot(w.vx || 0, w.vy || 0);
+      if (mv > Math.max(15, (v + 60) * Math.max(dt, 1 / 60) * 2.5) || w.level !== S0.level) S0.init = false;
+    }
     const sw0 = S0 && S0.init ? S0.feet[0].sw : false, sw1 = S0 && S0.init ? S0.feet[1].sw : false;
-    const r = _fa.call(this, dt);
+    const fresh = !S0 || !S0.init;
+    let r = _fa.call(this, dt);
     const S = this._figS;
     if (!S || !S.init) return r;
-    try { this._ejPost(S, dt, [sw0, sw1]); } catch (e) { if (!this._ejErr) { this._ejErr = true; console.warn('ėjimo sluoksniai', e); } }
+    // ką tik pastatyta laiptuose – abi pėdos ant tos pakopos, kuri po kūno centru (ne ant žemesnės, jei centras prie pakopos krašto)
+    if (fresh && S.stair && this.treadY && this._ejPlant(S)) r = _fa.call(this, 0) || r;
+    try { this._ejGround(S); this._ejPost(S, dt, [sw0, sw1]); } catch (e) { if (!this._ejErr) { this._ejErr = true; console.warn('ėjimo sluoksniai', e); } }
     return r || S.reach > 0.01;
+  };
+
+  /** Žemė po figūra: šaknis (w.fy) laiptuose – nuožulni (kamerai), o pėdos – ant pakopų. Žiedas po kojomis – ant pakopos po centru
+   *  (treadY), ribų dėžė (SkinnedMesh.boundingBox) – nuo žemiausios pėdos, kad niekas nebūtų „po pakopa“. */
+  P._ejGround = function (S) {
+    const w = this.walk, pr = this._fig.userData.parts, H = N.clamp(this.userHeight || 175, 100, 230) / 100;
+    const ty = this.treadY ? this.treadY(w.x, w.y, w.level) : w.fy;
+    const lo = Math.min(S.out[0], S.out[1]);
+    let gy = ty;
+    // žiedas – ne žemiau už žemiausią pėdą ir ne aukščiau už aukščiausią (pakopos krašte)
+    gy = Math.max(Math.min(gy, Math.max(S.out[0], S.out[1])), lo);
+    pr.marks.position.y = gy - w.fy + 0.02;
+    const by = (Math.min(lo, gy) - w.fy) / H;
+    pr.body.children.forEach((o) => { if (o.isSkinnedMesh && o.boundingBox) o.boundingBox.min.y = by; });
+    S.ground = gy;
+  };
+
+  /** Pėdos perstatomos išilgai kūno krypties (±30 cm), kad visa pėda (kulnas–pagalvėlė) būtų ant pakopos po centru. */
+  P._ejPlant = function (S) {
+    const w = this.walk, H = N.clamp(this.userHeight || 175, 100, 230) / 100, ty = this.treadY(w.x, w.y, w.level);
+    const dx = Math.cos(S.body), dz = Math.sin(S.body), a = -0.06 * H, b = 0.035 * H;
+    const tr = (x, z) => this._figTread(x * 100, z * 100, w.level);
+    let moved = false;
+    for (let i = 0; i < 2; i++) {
+      const f = S.feet[i];
+      if (f.sw || Math.abs(f.y - ty) < 0.02) continue;
+      for (let k = 1; k <= 10; k++) {
+        let hit = false;
+        for (let sg = 1; sg >= -1; sg -= 2) {
+          const o = sg * k * 0.03, x = f.x + dx * o, z = f.z + dz * o;
+          if (Math.abs(tr(x, z) - ty) < 0.02 && Math.abs(tr(x + dx * a, z + dz * a) - ty) < 0.02 && Math.abs(tr(x + dx * b, z + dz * b) - ty) < 0.02) { f.x = x; f.z = z; f.y = ty; hit = moved = true; break; }
+        }
+        if (hit) break;
+      }
+    }
+    return moved;
   };
 
   P._ejPost = function (S, dt, sw) {
@@ -13819,7 +13863,7 @@ vec3 NamasAgX( vec3 color ) {
     if (this._ejBtn && this._ejBtn.parentElement === host) return this._ejBtn;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'ej-garsas';
-    b.style.cssText = 'position:absolute;left:12px;bottom:12px;z-index:6;font:12px/1.2 system-ui,sans-serif;padding:5px 9px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(20,22,28,.55);color:#fff;cursor:pointer;display:none';
+    b.style.cssText = 'position:absolute;left:12px;bottom:46px;z-index:6;font:12px/1.2 system-ui,sans-serif;padding:5px 9px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(20,22,28,.55);color:#fff;cursor:pointer;display:none';
     b.addEventListener('click', (e) => { e.stopPropagation(); G.wake(); G.toggle(); });
     b.addEventListener('pointerdown', (e) => e.stopPropagation());
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
@@ -13831,8 +13875,22 @@ vec3 NamasAgX( vec3 color ) {
   };
   const _ws = P._walkStep;
   if (_ws) P._walkStep = function (dt) {
+    const w = this.walk, x0 = w.x, y0 = w.y;
     const r = _ws.call(this, dt);
     if (!this._ejBtnOn) { this._ejBtnOn = true; const b = this._ejSndBtn(); if (b) b.style.display = ''; }
+    // pirmu asmeniu figūra nepiešiama (jos žingsnių įvykių nėra) – žingsniai pagal nueitą atstumą
+    if (!this._figOn && this.mode === 'walk') {
+      const d = Math.hypot(w.x - x0, w.y - y0), spd = dt > 0 ? d / dt : 0;
+      if (spd > 20) {
+        const stride = Math.max(45, Math.min(110, 40 + 0.16 * spd)); // cm vienam žingsniui
+        w.ejDist = (w.ejDist || 0) + d;
+        if (w.ejDist >= stride) {
+          w.ejDist -= stride; w.ejSide = !w.ejSide;
+          const st = this._figStair ? !!this._figStair(w.x, w.y, w.level) : false;
+          G.step(surface(this, w.x, w.y, w.level, st), Math.max(0.2, Math.min(1.25, 0.25 + spd / 420)), w.ejSide ? 0.15 : -0.15);
+        }
+      } else w.ejDist = Math.min(w.ejDist || 0, 20);
+    }
     return r;
   };
   // išėjus iš ėjimo režimo – mygtukas paslepiamas (tikrinama retai, iš įprasto kadro)
@@ -13875,6 +13933,7 @@ vec3 NamasAgX( vec3 color ) {
   E.NAMES = { idle: 'Stovi', slow: 'Lėtas ėjimas', walk: 'Ėjimas', jog: 'Risnojimas', run: 'Bėgimas', turn: 'Apsisukimas', start: 'Pradeda eiti', stop: 'Sustoja', stairsUp: 'Lipa aukštyn', stairsDown: 'Lipa žemyn' };
 
   const DZ = 0.18; // lazdelės negyvoji zona
+  const HELD = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown'];
   const adiff = (a, b) => { let d = a - b; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; return d; };
   const _out = [0, 0];
   const _gt = { v: 150, a: 680, g: 'walk' };
@@ -13939,7 +13998,9 @@ vec3 NamasAgX( vec3 color ) {
     }
     // --- apsisukimas vietoje (trečiu asmeniu, stovint) ---
     ej.pivot = false;
-    if ((f || s) && this.camType === 'third' && (w.spd || 0) < 30) {
+    // trumpas paspaudimas (klavišas jau atleistas, U6) – be apsisukimo, iškart žingsnis
+    const held = ej.padMag > 0 || HELD.some((k) => w.keys.has(k));
+    if ((f || s) && held && this.camType === 'third' && (w.spd || 0) < 30) {
       const fx = Math.cos(w.yaw), fy = Math.sin(w.yaw);
       const want = Math.atan2(fy * f + fx * s, fx * f - fy * s);
       const body = w.body != null ? w.body : w.yaw, da = adiff(want, body);
