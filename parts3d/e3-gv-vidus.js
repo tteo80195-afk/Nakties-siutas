@@ -41,12 +41,14 @@
     this.scene.traverse((o) => {
       if (!o.material) return;
       const ms = Array.isArray(o.material) ? o.material : [o.material];
+      const ceil = o.userData && o.userData.part === 'ceil';
       for (const m of ms) {
+        if (ceil && m && m.userData && !m.userData.gvCeil) m.userData.gvCeil = true;
         if (!m || seen.has(m) || m.envMapIntensity === undefined) continue;
         seen.add(m);
         const u = m.userData || (m.userData = {});
         if (u.gvE == null || Math.abs(m.envMapIntensity - u.gvEs) > 1e-6) u.gvE = m.envMapIntensity; // kas nors pakeitė – nauja bazė
-        const v = u.gvE * k;
+        const v = u.gvE * k * (m.userData.gvCeil && k < 1 ? 1.6 : 1); // lubos (žiūri žemyn): neutralios aplinkos daugiau – atšvaitas nuo apšviestų grindų, lubos šviesios
         if (m.envMapIntensity !== v) m.envMapIntensity = v;
         u.gvEs = v;
       }
@@ -73,7 +75,7 @@
     if (!this._moon) this.sun.intensity = b.sunI * (1 + (q.sun - 1) * k * day);
     const expK = 1 + (q.exp - 1) * k * (0.35 + 0.65 * day);
     this.renderer.toneMappingExposure = b.exp * expK;
-    const sky = this.envRT && this.scene.environment === this.envRT.texture;
+    const sky = (this.envRT && this.scene.environment === this.envRT.texture) || (this._gvNeu && this.scene.environment === this._gvNeu.texture);
     g.sky = sky;
     const envK = 1 + ((sky ? q.env : q.probe) - 1) * k * (0.5 + 0.5 * day) * rk;
     if (Math.abs((this._gvEnvK || 1) - envK) > 1e-3 || g.envStale) { g.envStale = false; this._gvEnvScale(envK); }
@@ -152,11 +154,11 @@
       const was = g.k > 0.5;
       g.k = dt > 0 ? (Math.abs(tgt - g.k) < 0.02 ? tgt : g.k + (tgt - g.k) * Math.min(1, dt / 0.15)) : tgt;
       this._gvApply();
-      if ((g.k > 0.5) !== was) this._fitSun();
+      if ((g.k > 0.5) !== was) { this._gvShadowSide(g.k > 0.5); this._fitSun(); this._shC = null; }
       this.dirty = true;
     }
     // naujai įkeltos medžiagos (baldai, PBR tekstūros) – kas 1 s
-    const sky = this.envRT && this.scene.environment === this.envRT.texture;
+    const sky = (this.envRT && this.scene.environment === this.envRT.texture) || (this._gvNeu && this.scene.environment === this._gvNeu.texture);
     if (g.k > 0 && (now - (g.envT || 0) > 1000 || sky !== g.sky)) { g.envT = now; g.envStale = true; this._gvApply(); }
   };
   // perstačius sceną – medžiagos naujos
@@ -357,4 +359,59 @@
       return A > 0 ? clamp((wa / A) * 8, 0.6, 1) : 1;
     } catch (e) { return 1; }
   };
+
+  /* ---------- Šviesos plyšiai (kritikas 4c9a) ----------
+   * three.js šešėlių žemėlapį pagal nutylėjimą piešia galinėmis sienelėmis (shadowSide = BackSide). Viduje sienos vidaus paviršius,
+   * angų šlaitai ir sandūros tada turi tą patį gylį kaip šešėlio žemėlapis – ties kampais ir virš langų prasisunkia baltos šviesos
+   * linijos. Vidaus režime nepermatomi šešėlį metantys paviršiai piešiami abiem pusėmis (DoubleSide) – artimiausias saulei
+   * paviršius uždengia viską už jo. Tai tik šešėlių paso būsena (šeideriai neperkompiliuojami); išėjus – grąžinama. */
+  P._gvShadowSide = function (on) {
+    const seen = new Set();
+    this.scene.traverse((o) => {
+      if (!o.isMesh || !o.castShadow || !o.material) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (!m || seen.has(m) || m.transparent) continue;
+        seen.add(m);
+        const u = m.userData || (m.userData = {});
+        if (on) { if (!u.gvSS) { u.gvSS = { v: m.shadowSide }; m.shadowSide = T.DoubleSide; } }
+        else if (u.gvSS) { m.shadowSide = u.gvSS.v; delete u.gvSS; }
+      }
+    });
+    if (this.sun) this.sun.shadow.needsUpdate = true;
+    if (this.sunNear) this.sunNear.shadow.needsUpdate = true;
+    (this.lampLights || []).forEach((L) => { if (L.castShadow) L.shadow.needsUpdate = true; });
+  };
+  // perstačius sceną viduje – naujoms medžiagoms irgi
+  { const rb = P.rebuild; if (typeof rb === 'function') P.rebuild = function () { const r = rb.apply(this, arguments); if (this._gv && this._gv.k > 0.5) this._gvShadowSide(true); return r; }; }
+
+  /* ---------- Baltos lubos (kritikas 4c9a) ----------
+   * Lubos žiūri žemyn, todėl aplinkos šviesą (IBL) ima iš apatinės dangaus pusės – ji ruda (žemė, #8f8676), ir lubos atrodo rudos.
+   * Viduje dieną, kai aplinka – dangus (Žema / Vidutinė be zondo), naudojama neutrali „kambario“ aplinka: šviesios sienos ir lubos,
+   * šiek tiek šiltesnės grindys. Sukuriama vieną kartą (PMREM, kaip P dangaus aplinka). Naktį – dangaus (tamsi) aplinka. */
+  P._gvNeutralEnv = function () {
+    if (this._gvNeu !== undefined) return this._gvNeu;
+    try {
+      const es = new T.Scene();
+      const m = new T.ShaderMaterial({
+        side: T.BackSide, depthWrite: false,
+        vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'varying vec3 vP; void main(){ float y = vP.y; vec3 top = vec3(0.86, 0.85, 0.83), mid = vec3(0.80, 0.79, 0.77), flo = vec3(0.62, 0.56, 0.50); vec3 c = y > 0.0 ? mix(mid, top, smoothstep(0.0, 0.7, y)) : mix(mid, flo, smoothstep(0.0, 0.5, -y)); gl_FragColor = vec4(c, 1.0); }',
+      });
+      es.add(new T.Mesh(new T.SphereGeometry(50, 32, 16), m));
+      this._pm = this._pm || new T.PMREMGenerator(this.renderer);
+      this._gvNeu = this._pm.fromScene(es, 0.04);
+      m.dispose();
+    } catch (e) { console.warn('GRAFIKA-V aplinka', e); this._gvNeu = null; }
+    return this._gvNeu;
+  };
+  { const pe = P._probeEnv; if (typeof pe === 'function') P._probeEnv = function () {
+    const r = pe.apply(this, arguments);
+    const g = this._gv, ls = this.ls;
+    if (g && g.k > 0.5 && this.envRT && this.scene.environment === this.envRT.texture && (!ls || ls.night < 0.3)) {
+      const n = this._gvNeutralEnv();
+      if (n) this.scene.environment = n.texture;
+    } else if (this._gvNeu && this.scene.environment === this._gvNeu.texture && !(g && g.k > 0.5)) this.scene.environment = this.envRT ? this.envRT.texture : null;
+    return r;
+  }; }
+  { const d0 = P.dispose; P.dispose = function () { if (this._gvNeu) { this._gvNeu.dispose(); this._gvNeu = null; } return d0 ? d0.apply(this, arguments) : undefined; }; }
 })();
