@@ -15,7 +15,7 @@
     { cat: 'sk-pergola', fable: 'pergola', name: 'Pergola / pavėsinė', w: 400, d: 300, h: 260, price: 'APL-47', prefer: 'house' },
     { cat: 'sk-virtuve', fable: 'lauko-virtuve', name: 'Lauko virtuvė su kepsnine', w: 300, d: 75, h: 95, price: 'APL-54', prefer: 'house' },
     { cat: 'sk-ev', fable: 'ev-ikrovimo-stotele', name: 'EV įkrovimo stotelė', w: 25, d: 20, h: 135, price: 'ELE-22', prefer: 'gate' },
-    { cat: 'sk-kubilas', fable: 'kubilas-lauko', name: 'Lauko kubilas', w: 200, d: 200, h: 110, price: 'APL-41', prefer: 'house' },
+    { cat: 'sk-kubilas', fable: 'kubilas-lauko', name: 'Lauko kubilas', w: 200, d: 200, h: 90, price: 'APL-41', prefer: 'house' },
     { cat: 'sk-lauzaviete', fable: 'lauzaviete', name: 'Laužavietė', w: 120, d: 120, h: 45, price: 'APL-48', prefer: 'rear' },
     { cat: 'sk-siltnamis', fable: 'siltnamis', name: 'Šiltnamis / oranžerija', w: 300, d: 400, h: 240, price: 'APL-42', perM2: true, prefer: 'rear' },
     { cat: 'sk-aikstele', fable: 'zaidimu-aikstele', name: 'Vaikų žaidimų aikštelė', w: 400, d: 300, h: 280, price: 'APL-43', prefer: 'rear' },

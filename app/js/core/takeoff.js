@@ -719,7 +719,7 @@
       if (U.water === 'well') add('mep', 'INZ-04', 1);
       if (U.sewer === 'local') add('mep', 'INZ-05', 1);
       if (U.water === 'city' || U.sewer === 'city') add('mep', 'INZ-06', 1);
-      if (U.solar > 0) add('mep', 'ELE-06', U.solar, { b: { f: `pasirinkta saulės elektrinės galia ${U.solar} kW (Išorė → Inžinerija)`, el: [{ k: 'roof' }] } });
+      if (U.solar > 0) add('mep', (N.Core.PriceBook.lvCode ? N.Core.PriceBook.lvCode(p, 'NAM-SAE-02', 'ELE-06') : 'ELE-06'), U.solar, { name: N.t('Saulės elektrinė ant stogo (kWp, su inverteriu, konstrukcija ir montavimu)'), b: { f: `pasirinkta saulės elektrinės galia ${U.solar} kW (Išorė → Inžinerija)`, el: [{ k: 'roof' }] } });
     }
     return out;
   }

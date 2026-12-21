@@ -816,3 +816,14 @@ skaičiavimas – prices.js eilutės (est, preliminari). Poveikis: visi šablona
 
 | 2026-12-21 | X: mansardos (lūžtinio) stogo priedas – KAINOS ARCH-15 už viršutinio aukšto grindų m² (karkasas, šiltinimas nuožulnioms sienoms, dormerių linijos); ilgėja statybos terminas (laikinas šildymas GRF-SIL) | mansarda-130 | roof (ARCH-15-O), interior (GRF-SIL), mep | 268 430 € | 284 738 € (+6,08 %) | Mansardos stogas turi papildomą konstrukciją virš įprasto šlaitinio stogo (Kokybė BAIGTA 25); kiekis – 121 m² grindų, kaina 60 + 50 €/m² (O lygis) × 1,1 rinka; prielaida – tikslinama |
 | 2026-12-21 | X: mansardos ARCH-15 priedas grąžintas į sąmatą – KAINOS `ArchPrice.lines` apvalkalas jį buvo išmetęs; `N.IsoreArch.extraLines` + 1 eilutė pricebook.js (kartu grįžta ir GRF-SIL dėl ilgesnio termino) | mansarda-130 | roof (ARCH-15-O), interior (GRF-SIL), mep | 276 295 € | 292 603 € (+5,90 %) | Tas pats, kas ankstesniame X įraše (+6,08 %): 121 m² × (60 + 50) €/m² × rinka; tik bazė šiuo metu aukštesnė po K kainų pataisų. Jokių kitų šablonų pokyčių nėra. |
+
+## K: mansardos priedas ARCH-15 (2026-12-21)
+
+Išorė (darbas/isore) mansardos stogui prideda ARCH-15 eilutę (viršutinio aukšto grindų m²). K sumažino ARCH-15 (O 110 → 50 €/m², stogo konstrukcija jau STO-05 – kad
+nebūtų dvigubo skaičiavimo): mansarda-130 +3,0 % (ARCH-15-O 121 m² ≈ 6,7 tūkst. €; GRF-SIL +4,8 tūkst. € – laikino šildymo kaina pagal pailgėjusį stogo etapą). Kitų šablonų pokyčių nėra.
+
+## K: saulės elektrinė ant stogo – NAM-SAE-02 (2026-12-21)
+
+K sprendimas (koordinatorius: PV pagal kWp su inverteriu ir montavimu): sąmatos eilutė ELE-06 (590 €/kW) pakeista NAM-SAE-02-E|O|P (3 lygiai; O 620 €/kW pagal ENA 2026 II ketv.
+vidurkį 591 €/kW; moduliai, inverteris, konstrukcija, montavimas). Poveikis: šablonai su saulės elektrine (cabin-40, jaukus-80 ir kt.) +0,05–0,1 %. Parama – tik informacinė pastaba, suma nesikeičia.
+

@@ -211,7 +211,7 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
 .ek-kp.mu{font-weight:400;font-size:12px}
 .ek-kb{display:flex;gap:4px;flex-wrap:wrap}
 @media(max-width:700px){
-  .ek-kdlg{padding:0;align-items:stretch}
+  .ek-kdlg{padding:0;align-items:flex-start}
   .ek-kbox{border-radius:0;min-height:100%;padding:12px 12px 16px}
   .ek-kgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .ek-khead h2{font-size:18px;flex:1 1 0;min-width:0}
@@ -311,3 +311,86 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
 .ek-ali .ek-kic svg{width:100%;height:100%;display:block}
 .ek-ali>span:nth-child(2){flex:1 1 160px;min-width:0;display:flex;flex-direction:column}
 .ek-ali small{font-size:11.5px}
+
+/* ---------- 13) Orai, saulėlydis, gyvas namas (js/ekranas-orai.js) ---------- */
+.ek-wx{position:absolute;z-index:5;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:0;border-radius:8px;background:rgba(255,255,255,.88);color:#1d2228;font:600 12.5px/1 Inter,system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.ek-wx[hidden]{display:none}
+.ek-wx:hover,.ek-wx[aria-expanded=true]{background:#fff;color:var(--blue)}
+.ek-wxpop{position:absolute;z-index:8;width:min(330px,calc(100% - 16px));padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 12px 32px var(--shadow)}
+.ek-wxpop[hidden]{display:none}
+.ek-wxpop h3{margin:4px 0 0;font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.ek-wxrow{display:flex;flex-wrap:wrap;gap:6px}
+.ek-wxsw{display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer}
+.ek-wxsw input{margin-top:2px;width:18px;height:18px}
+.ek-wxsw b{display:block;font-weight:600}
+.ek-wxsw small{display:block;font-size:11.5px;line-height:1.3}
+#v3clock .ek-sunset{border:0;background:none;padding:0 2px;font-size:15px;line-height:1;cursor:pointer}
+main.swap:not(.walk) .ek-wx{display:none}
+
+/* ---------- 14) Energija (js/ekranas-energija.js) ---------- */
+.ek-ebox{max-width:820px}
+.ek-eapx{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,#b7791f 16%,transparent);color:#8a5a12;white-space:nowrap}
+.ek-esec{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.ek-esec h3{margin:0 0 8px;font-size:15px}
+.ek-erow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ek-ekpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.ek-ekpi>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.ek-ekpi span{font-size:12px;color:var(--mut)}
+.ek-ekpi b{font-size:18px;font-variant-numeric:tabular-nums}
+.ek-ekpi small{font-size:11px;color:var(--mut);line-height:1.3}
+.ek-etbl{width:100%;border-collapse:collapse;font-size:13px}
+.ek-etbl td,.ek-etbl th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.ek-etbl .n,.ek-ecmp td:not(:first-child),.ek-ecmp th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ek-etbl th{font-size:11.5px;color:var(--mut);font-weight:600}
+.ek-etbl tr.on td{font-weight:600}
+.ek-ecls{display:inline-block;min-width:44px;padding:3px 8px;border-radius:6px;color:#fff;font-weight:700;text-align:center}
+.ek-edet{margin-top:8px}
+.ek-edet summary{cursor:pointer;font-size:13px;font-weight:600;padding:4px 0}
+.ek-enote{margin:14px 0 0;font-size:12px;color:var(--mut);line-height:1.45}
+.ek-egap{margin:8px 0 0;font-size:13px;line-height:1.45;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.ek-egap-b{min-height:34px;font-size:13px}
+.ek-eic{display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,#f2b705 18%,var(--card))}
+
+/* ---------- 15) Statybininko „Kontrolė“ statybvietoje (js/ekranas-kontrole.js; STATYB statyb-kontrole.js HTML) ---------- */
+.ek-qf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.ek-qfb{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.ek-qfb b{font-weight:700}
+.ek-qfb.busy{opacity:.55;pointer-events:none}
+.ek-qft{display:flex;flex-wrap:wrap;gap:6px}
+.ek-qth{padding:0;width:48px;height:48px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--bg2,#eee);cursor:pointer}
+.ek-qth img{width:100%;height:100%;object-fit:cover;display:block}
+.ek-qonly{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.ek-qonly input{margin:0}
+.ek-qnote{margin:4px 0 8px;font-size:12px}
+.statyb .st-body.ek-qc-only tr.qc-done{display:none!important}
+#ekQfView{position:fixed;inset:0;z-index:50;background:rgba(10,14,20,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;box-sizing:border-box}
+#ekQfView[hidden]{display:none}
+#ekQfView figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%;min-height:0;flex:0 1 auto}
+#ekQfView img{width:min(100%,960px);height:auto;max-width:100%;max-height:calc(100dvh - 170px);object-fit:contain;border-radius:8px}
+#ekQfView figcaption{color:#fff;text-align:center;display:flex;flex-direction:column;gap:2px;font-size:14px}
+#ekQfView figcaption .mu{color:#c9d1db;font-size:12px}
+#ekQfView .ek-qfa{display:flex;gap:10px}
+#ekQfView .ek-qfa .btn{min-height:48px;min-width:120px;font-size:16px}
+#ekQfView .ek-qfdel.arm{background:#c0392b;color:#fff;border-color:#c0392b}
+@media(max-width:700px){
+  #dlg .statyb .st-body details[data-qc]>summary{min-height:48px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:16px;padding:6px 2px;cursor:pointer}
+  #dlg .statyb .st-body details[data-qc]>summary::before{content:"▸";font-size:14px;width:16px;flex:none}
+  #dlg .statyb .st-body details[data-qc][open]>summary::before{content:"▾"}
+  #dlg .statyb .st-body table[data-qc-t]{display:block;width:100%}
+  #dlg .statyb .st-body table[data-qc-t] tbody{display:block}
+  #dlg .statyb .st-body table[data-qc-t] tr[data-qc-i]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;padding:12px;margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff)}
+  #dlg .statyb .st-body table[data-qc-t] tr[data-qc-i].qc-done{background:color-mix(in srgb,#1f8a4c 9%,var(--card,#fff));border-color:color-mix(in srgb,#1f8a4c 45%,var(--line))}
+  #dlg .statyb .st-body table[data-qc-t] tr[data-qc-i] td{display:block;padding:0!important;border:0!important;min-width:0!important;font-size:13px;overflow-wrap:anywhere}
+  #dlg .statyb .st-body table[data-qc-t] tr[data-qc-i] td[data-ekl]::before{content:attr(data-ekl);display:block;font-size:11px;color:var(--mut);margin-bottom:1px}
+  #dlg .statyb .st-body table[data-qc-t] tr[data-qc-i] td:nth-child(1),#dlg .statyb .st-body table[data-qc-t] tr[data-qc-i] td:nth-child(4),#dlg .statyb .st-body table[data-qc-t] tr[data-qc-i] td:nth-child(5){grid-column:1/-1}
+  #dlg .statyb .st-body table[data-qc-t] tr[data-qc-i] td:nth-child(1) label{min-height:48px;align-items:center!important;gap:12px!important;font-size:15.5px;font-weight:600;line-height:1.3;overflow-wrap:normal}
+  #dlg .statyb .st-body table[data-qc-t] tr[data-qc-i] td:nth-child(1) input[type=checkbox]{width:30px;height:30px;margin:0!important;accent-color:#1f8a4c;flex:none}
+  #dlg .statyb .st-body table[data-qc-t] tr[data-qc-i] td:nth-child(5){display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:4px!important}
+  #dlg .statyb .st-body table[data-qc-t] tr[data-qc-i] td:nth-child(5)>b{font-size:13px;color:#1f8a4c}
+  #dlg .statyb .st-body table[data-qc-t] tr[data-qc-i] td:nth-child(5)>span.mu{display:none}
+  #dlg .statyb .st-body table[data-qc-t] tr[data-qc-i] td:nth-child(5) input[data-sx=qcNote]{flex:1 1 100%;min-height:44px!important;text-align:left;font-size:16px!important;margin:0!important;padding:8px 10px;box-sizing:border-box;border-radius:10px}
+  #dlg .statyb .st-body table[data-qc-t] .ek-qf{flex:1 1 100%;margin:0}
+  #dlg .statyb .st-body table[data-qc-t] .ek-qfb{min-height:48px;font-size:15px;padding:0 16px}
+  #dlg .statyb .st-body table[data-qc-t] .ek-qth{width:64px;height:64px}
+  #dlg .statyb .st-body .st-act .btn,#dlg .statyb .st-body .st-act .ek-qonly{min-height:44px}
+}
