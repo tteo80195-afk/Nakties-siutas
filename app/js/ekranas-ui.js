@@ -486,6 +486,10 @@
     window.addEventListener('resize', () => { if (E._moreOn) setMore(false); });
     // N.Shell / N.App gali būti paruošti vėliau
     swapUI(); patchInsets(); watchWalk(); menuUndo();
+    // išsaugojimas: A.save() rašo po 0,9 s – uždarant / perkraunant kortelę iškart po pakeitimo paskutinis pakeitimas dingdavo → įrašoma nedelsiant
+    const flush = () => { const A = N.App; if (!A || !A.p || A.viewOnly || !N.Store || !N.Store.save) return; try { clearTimeout(A._st); N.Store.save(A.p); } catch (e) { /* vieta baigėsi – lieka ankstesnė kopija */ } };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
     try { if (N.LS && N.LS.get('nk-ek-v3min')) setV3Min(true); } catch (e) { /* */ }
     { const ps = $('#pstrip'); if (ps && window.ResizeObserver) new ResizeObserver(() => placeUnderStrip()).observe(ps); }
     setInterval(() => { syncLv(); placeUnderStrip(); }, 700); // K select'as kuriamas ir atnaujinamas per A.renderWallet – pigus sinchronizavimas
