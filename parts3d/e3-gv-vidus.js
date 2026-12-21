@@ -414,4 +414,42 @@
     return r;
   }; }
   { const d0 = P.dispose; P.dispose = function () { if (this._gvNeu) { this._gvNeu.dispose(); this._gvNeu = null; } return d0 ? d0.apply(this, arguments) : undefined; }; }
+
+  /* ---------- Matomas paros laiko slankiklis 3D vaizde (savininko prašymas) ----------
+   * Maža kortelė 3D vaizdo apačioje dešinėje: saulė / mėnulis, valanda, slankiklis 5:00–23:30. Telefone (≤ 700 px) nerodoma
+   * (ten – grafikos langelyje). Valanda sinchronizuojama su setDaylight (pvz. „saulė pro langus“ įėjus į kambarį). */
+  P._gvClockUI = function () {
+    if (this._gvClk !== undefined) return this._gvClk;
+    const host = document.getElementById('v3') || (this.renderer && this.renderer.domElement.parentElement);
+    if (!host || !this.setUserHour) return (this._gvClk = null);
+    const tt = (x) => (N.t ? N.t(x) : x);
+    const el = document.createElement('div');
+    el.id = 'v3clock';
+    el.className = 'gv-clock';
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', tt('Paros laikas'));
+    el.style.cssText = 'position:absolute;right:10px;bottom:10px;z-index:4;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.86);box-shadow:0 1px 4px rgba(0,0,0,.18);font:12px/1.2 system-ui,sans-serif;color:#222;pointer-events:auto';
+    el.innerHTML = `<span class="gv-ic" aria-hidden="true">☀</span><output class="gv-h" style="min-width:36px;font-variant-numeric:tabular-nums">14:00</output><input type="range" min="5" max="23.5" step="0.25" aria-label="${tt('Paros laikas (saulė, vakaras su šviestuvais)')}" title="${tt('Paros laikas: saulė pro langus, vakare – šviestuvai')}" style="width:120px">`;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    host.appendChild(el);
+    const inp = el.querySelector('input');
+    inp.addEventListener('input', () => { this.setUserHour(+inp.value); });
+    ['pointerdown', 'wheel', 'keydown', 'click'].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation()));
+    this._gvClk = el;
+    this._gvClockSync();
+    return el;
+  };
+  P._gvClockSync = function () {
+    const el = this._gvClk;
+    if (!el) return;
+    const d = this.daylight || { hour: 14 }, night = this.ls ? this.ls.night : 0;
+    el.hidden = (window.innerWidth || 1000) <= 700;
+    el.querySelector('.gv-h').textContent = fmtH(d.hour);
+    el.querySelector('.gv-ic').textContent = night > 0.5 ? '☾' : '☀';
+    const inp = el.querySelector('input');
+    if (document.activeElement !== inp) inp.value = d.hour;
+  };
+  { const sd = P.setDaylight; P.setDaylight = function () { const r = sd.apply(this, arguments); try { this._gvClockSync(); } catch (e) { /* UI dar nėra */ } return r; }; }
+  { const sp = P.setProject; if (typeof sp === 'function') P.setProject = function () { const r = sp.apply(this, arguments); try { this._gvClockUI(); this._gvClockSync(); } catch (e) { console.warn('GRAFIKA-V laikrodis', e); } return r; }; }
+  { const d0 = P.dispose; P.dispose = function () { if (this._gvClk) { this._gvClk.remove(); this._gvClk = undefined; } return d0 ? d0.apply(this, arguments) : undefined; }; }
 })();
