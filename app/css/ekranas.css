@@ -214,7 +214,8 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
   .ek-kdlg{padding:0;align-items:stretch}
   .ek-kbox{border-radius:0;min-height:100%;padding:12px 12px 16px}
   .ek-kgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .ek-khead h2{font-size:18px}
+  .ek-khead h2{font-size:18px;flex:1 1 0;min-width:0}
+  .ek-kpr{order:3;flex:1 1 100%}
   .ek-kx span{display:none}
 }
 
@@ -257,3 +258,4 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
 /* Grafikas (K svg.gantt / svg.cash) – telefone slenkamas į šoną, šriftas nesumažėja */
 .ek-gs{max-width:100%;flex-shrink:0}
 @media(max-width:700px){.ek-gs{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.ek-gs>svg.gantt{width:480px!important;min-width:480px;height:auto}.ek-gs>svg.cash{width:440px!important;min-width:440px;height:auto}}
+@media(max-width:700px){#dlg .statyb .ek-ts{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px 0}#dlg .statyb .ek-ts>table{width:max-content;min-width:100%}#dlg .statyb .ek-ts td,#dlg .statyb .ek-ts th{overflow-wrap:normal;hyphens:manual;white-space:nowrap}}

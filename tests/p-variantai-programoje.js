@@ -89,6 +89,11 @@ async function run() {
     return { was, now: r.floor, rec: rec && rec.pavadinimas };
   });
   chk(fl.now && fl.now !== fl.was, 'grindų variantas keičia kambario grindų medžiagą', JSON.stringify(fl));
+  // VARIANTAI (koordinatorius 16:20): katalogo skydeliai šviestuvams, baldams, dekorui, stogui ir fasadui
+  const kk = await pg.evaluate(() => { const A = N.App, p = A.p, P = N.VariantaiP, k = (sel) => P.targetsOf(sel, p).map((x) => x.kat).join(',');
+    const by = (re) => p.items.find((it) => re.test(it.cat)); const lamp = by(/pendant|ceiling-light|lamp/), sofa = by(/sofa/), ext = (N.levelGeom(p, 0).walls || []).find((w) => w.ext);
+    return { lamp: lamp && k({ kind: 'item', id: lamp.id }), sofa: sofa && k({ kind: 'item', id: sofa.id }), roof: k({ kind: 'roof' }), wall: ext ? k({ kind: 'wall', wall: ext }) : null }; });
+  chk(kk.lamp === 'sviestuvai' && kk.sofa === 'baldai' && kk.roof === 'stogai' && kk.wall === 'fasadai', 'šviestuvo, sofos, stogo ir išorės sienos skydeliuose – šviestuvai / baldai / stogai / fasadai', JSON.stringify(kk));
   chk(!errs.length, '0 klaidų konsolėje', errs.slice(0, 3).join(' | '));
   console.log('VARIANTAI-PROGRAMOJE: ' + (failN ? 'KLAIDA' : 'OK') + ' ' + okN + '/' + (okN + failN));
   await b.close(); srv.close();

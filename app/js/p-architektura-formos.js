@@ -23,7 +23,7 @@
   const doorStyle = (o) => ((N.DOOR_TYPES || {})[o.type] || {}).style;
   const Arch = (N.Arch = Object.assign(N.Arch || {}, { // bendra vardų erdvė su p-architektura.js (antresolė, lygiai)
     /** Ar anga turi arkinį viršų (tik anga be durų ir langas). */
-    on(o) { return !!(o && o.arch && (o.kind === 'window' || (o.kind === 'door' && doorStyle(o) === 'opening'))); },
+    on(o) { return !!(o && (o.arch || (o.kind === 'window' && ((N.WIN_STYLES || {})[o.style] || {}).arch)) && (o.kind === 'window' || (o.kind === 'door' && doorStyle(o) === 'opening'))); }, // FABLE-B: lango tipas „Arkinis“ (N.WIN_STYLES.arch)
     rise(o) {
       const w = +o.w || 90, h = +o.h || 210;
       const want = o.arch && typeof o.arch === 'object' && +o.arch.rise > 0 ? +o.arch.rise : Math.min(w / 2, h * 0.35);

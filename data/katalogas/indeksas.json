@@ -119,7 +119,7 @@
    "failas": "lubos-variantai.json",
    "kategorija": "lubos",
    "tipas": "variantai",
-   "irasai": 192
+   "irasai": 210
   },
   {
    "failas": "lubos.json",
@@ -173,7 +173,7 @@
    "failas": "turekliai-variantai.json",
    "kategorija": "turekliai",
    "tipas": "variantai",
-   "irasai": 36
+   "irasai": 40
   },
   {
    "failas": "turekliai.json",
