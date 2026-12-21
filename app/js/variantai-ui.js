@@ -64,7 +64,7 @@
     if (!document.getElementById('vk-css')) { const s = document.createElement('style'); s.id = 'vk-css'; s.textContent = CSS; document.head.appendChild(s); }
     host.innerHTML = '';
     host.classList.add('vk');
-    const S = { kat: opts.kategorija || 'langai', f: { stiliai: [], unikalus: true, taikomas: !!opts.taikomas }, rodyti: PAGE, sel: null, raw: null };
+    const S = { kat: opts.kategorija || 'langai', f: { stiliai: [], unikalus: true, taikomas: !!opts.taikomas, objektai: opts.objektai || null, tipas: opts.tipas || null }, rodyti: PAGE, sel: null, raw: null };
     const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
     const tabs = el('div', 'vk-tabs'), filt = el('div', 'vk-filtrai'), sar = el('div', 'vk-grid'), daugiau = el('button', 'vk-daugiau', 'Rodyti daugiau'), det = el('div', 'vk-det');
     det.hidden = true; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Kategorijos');
@@ -74,7 +74,7 @@
       tabs.innerHTML = '';
       (opts.kategorijos || V.kategorijos().filter((k) => V.KATEGORIJOS[k] && k !== 'medziagos')).forEach((k) => {
         const b = el('button', '', esc(V.KATEGORIJOS[k] || k)); b.type = 'button'; b.setAttribute('aria-pressed', String(k === S.kat)); b.dataset.kat = k;
-        b.onclick = () => { S.kat = k; S.f = { stiliai: [], unikalus: true, taikomas: !!opts.taikomas }; S.rodyti = PAGE; closeDet(); renderAll(); };
+        b.onclick = () => { S.kat = k; S.f = { stiliai: [], unikalus: true, taikomas: !!opts.taikomas, objektai: opts.objektai || null, tipas: opts.tipas || null }; S.rodyti = PAGE; closeDet(); renderAll(); };
         tabs.appendChild(b);
       });
     }
@@ -104,7 +104,7 @@
       const slabel = el('label', '', ''); slabel.setAttribute('for', 'vk-sena'); slabel.append(sena, document.createTextNode(' Slėpti pasenusias kainas'));
       const nera = el('input'); nera.type = 'checkbox'; nera.checked = !!S.f.slepkBeKainos; nera.id = 'vk-nera'; nera.onchange = () => { S.f.slepkBeKainos = nera.checked; renderAll(); };
       const nlabel = el('label', '', ''); nlabel.setAttribute('for', 'vk-nera'); nlabel.append(nera, document.createTextNode(' Slėpti be kainos'));
-      const clr = el('button', 'vk-valyti', 'Išvalyti filtrus'); clr.type = 'button'; clr.onclick = () => { S.f = { stiliai: [], unikalus: true, taikomas: !!opts.taikomas }; S.rodyti = PAGE; renderAll(); };
+      const clr = el('button', 'vk-valyti', 'Išvalyti filtrus'); clr.type = 'button'; clr.onclick = () => { S.f = { stiliai: [], unikalus: true, taikomas: !!opts.taikomas, objektai: opts.objektai || null, tipas: opts.tipas || null }; S.rodyti = PAGE; renderAll(); };
       const cnt = el('span', 'vk-n', 'Rasta: <b class="vk-viso">' + fc.viso + '</b>' + (fc.kaina.min != null ? ' · kainos ' + Math.round(fc.kaina.min) + '–' + Math.round(fc.kaina.max) + ' €' : ''));
       row.append(num('min', 'Kaina nuo, €'), num('max', 'Kaina iki, €'), lab('Tipas', tp), lab('Paieška', q), slabel, nlabel, clr, cnt);
       filt.append(lyg, st, row);

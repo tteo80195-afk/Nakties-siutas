@@ -9,7 +9,7 @@
   const app = (c) => (c && c.app) || N.App;
   const selOf = (c) => (c && c.sel) || (app(c) && app(c).sel) || null;
   const room = (a, s) => (s && s.kind === 'room' ? a.p.rooms.find((r) => r.id === s.id) : null);
-  const NEED = { langas: 'Pirmiausia pasirinkite langą plane arba 3D vaizde.', durys: 'Pirmiausia pasirinkite duris plane arba 3D vaizde.', laiptai: 'Pirmiausia pasirinkite laiptus.', virtuve: 'Pirmiausia pasirinkite virtuvės patalpą.', vonia: 'Pirmiausia pasirinkite vonios patalpą.' };
+  const NEED = { langas: 'Pirmiausia pasirinkite langą plane arba 3D vaizde.', durys: 'Pirmiausia pasirinkite duris plane arba 3D vaizde.', laiptai: 'Pirmiausia pasirinkite laiptus.', virtuve: 'Pirmiausia pasirinkite virtuvės patalpą.', daiktas: 'Pirmiausia pasirinkite daiktą plane arba 3D vaizde.', vonia: 'Pirmiausia pasirinkite vonios patalpą.' };
   const SLOT = { grindys: 'floor', sienos: 'wall', lubos: 'ceil', fasadai: 'facade', stogai: 'cover' };
 
   T.tinka = (rec, ctx) => {
@@ -20,6 +20,13 @@
     if (o === 'langas') { const x = s && s.kind === 'opening' && a.p.openings.find((q) => q.id === s.id); if (!x || x.kind !== 'window') return { ok: false, reason: NEED.langas }; }
     if (o === 'durys') { const x = s && s.kind === 'opening' && a.p.openings.find((q) => q.id === s.id); if (!x || x.kind !== 'door') return { ok: false, reason: NEED.durys }; }
     if (o === 'laiptai') { const x = s && s.kind === 'item' && a.p.items.find((q) => q.id === s.id); if (!x || !(N.ITEMS[x.cat] || {}).stairs) return { ok: false, reason: NEED.laiptai }; }
+    if (o === 'daiktas') {
+      const x = s && s.kind === 'item' && a.p.items.find((q) => q.id === s.id);
+      if (!x) return { ok: false, reason: NEED.daiktas };
+      const from = N.ITEMS[x.cat] || {}, to = N.ITEMS[tk.laukai.cat] || {};
+      const grp = (g) => (g === 'Svetainė' || g === 'Valgomasis' || g === 'Miegamasis' || g === 'Prieškambaris' || g === 'Kabinetas' || g === 'Vaikų kambarys' ? 'baldai' : g);
+      if (grp(from.grp) !== grp(to.grp) && !(from.grp === 'Elektra' && to.grp === 'Elektra') && !(from.grp === 'Svetainė' && to.grp === 'Elektra')) return { ok: false, reason: 'Pažymėtas daiktas („' + (from.name || x.cat) + '“) – kitos rūšies nei šis variantas; pasirinkite tos pačios rūšies daiktą.' };
+    }
     if (o === 'virtuve' && !room(a, s)) return { ok: false, reason: NEED.virtuve };
     if (o === 'medziaga') {
       const slot = (ctx && ctx.slot) || SLOT[rec.kategorija];
@@ -45,6 +52,14 @@
       R.type = L.type; R.cover = L.cover;
       if (L.type === 'barn' && R.pitch < 40) R.pitch = 45;
       if (rt.pitched && N.RoofGeo && N.RoofGeo.fitPitch) R.pitch = N.RoofGeo.fitPitch(R, prev);
+      return done(rec.pavadinimas);
+    }
+    if (o === 'turekliai') { p.exterior.railing = L.railing; p.exterior.railColor = L.railColor; return done(rec.pavadinimas + ' (išoriniai turėklai: terasos, balkonai)'); }
+    if (o === 'tvora') { p.site.fence = L.fence; return done(rec.pavadinimas + (rec.taikymas.netaikoma && rec.taikymas.netaikoma.length ? ' (pritaikyta artimiausia modelio tvora)' : '')); }
+    if (o === 'daiktas') {
+      const it = p.items.find((q) => q.id === s.id), to = N.ITEMS[L.cat];
+      it.cat = L.cat; if (L.color) it.color = L.color; else delete it.color;
+      if (it.w != null) it.w = to.w; if (it.d != null) it.d = to.d;
       return done(rec.pavadinimas);
     }
     if (o === 'laiptai') {
