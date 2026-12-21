@@ -623,6 +623,15 @@
     "su inverteriu": "with inverter",
     "konstrukcija ir montavimu": "mounting structure and installation",
     "Saulės elektrinė: parama – tik informacija, sąmatos suma jos nemažina. APVA ankstesniuose kvietimuose gyventojams kompensavo ≈ 255 €/kW (iki 10 kW, 2025 m.), elektrinėms su kaupikliu – iki ≈ 5 000 €; 2026 m. gyventojams nauji kvietimai neskelbiami, naujos priemonės planuojamos 2027 m. – sąlygas tikrinkite apva.lrv.lt ir Energetikos ministerijoje.": "Solar PV: support is information only and does not reduce the estimate total. In earlier calls APVA compensated residents ≈ €255/kW (up to 10 kW, 2025) and up to ≈ €5,000 for systems with a battery; no new calls for residents are announced for 2026, new schemes are planned for 2027 – check the terms at apva.lrv.lt and with the Ministry of Energy.",
+    "Mokėjimų grafikas (kliento mokėjimai)": "Payment schedule (client payments)",
+    "Mokėjimas": "Payment",
+    "Suma": "Amount",
+    "Šaltiniai": "Sources",
+    "Avansas {a} %, sulaikoma {r} %, mokėjimas per {d} darbo d. po etapo akto. Rangovo didžiausia finansavimo spraga be paskolos: {g}.": "Advance {a} %, retention {r} %, payment within {d} working days after the stage acceptance act. Contractor’s peak funding gap without a loan: {g}.",
+    "Tipinė praktika, ne teisinis patarimas. Prieš pasirašydami sutartį pasitarkite su teisininku; sutartyje aiškiai nurodykite etapus, patikros aktą, mokėjimo terminą ir avanso grąžinimo sąlygas.": "Typical practice, not legal advice. Consult a lawyer before signing; state the stages, the inspection act, the payment term and the advance refund terms clearly in the contract.",
+    "Avansas pasirašant sutartį": "Advance on signing the contract",
+    "Etapo mokėjimas po akto": "Stage payment after the act (net of advance share and retention)",
+    "Sulaikytos dalies išmokėjimas po galutinio akto ir defektų pašalinimo": "Release of retention after the final act and defect rectification",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

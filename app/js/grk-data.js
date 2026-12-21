@@ -1,4 +1,4 @@
-/* Sugeneruota iš data/rules/sequence/lt-eiliskumas.json, data/selections/lt-pasirinkimai.json, data/orders/lt-uzsakymai.json (node tools/schedule-data.js) – rankomis neredaguoti. */
+/* Sugeneruota iš data/rules/sequence/lt-eiliskumas.json, data/selections/lt-pasirinkimai.json, data/orders/lt-uzsakymai.json, data/orders/mokejimai.json (node tools/schedule-data.js) – rankomis neredaguoti. */
 (function () {
   const N = (window.N = window.N || {});
   N.SEQUENCE_RULES = {
@@ -661,5 +661,102 @@
     "Pristatymo etapas: sąmatos eilutės etapas → grafiko etapas, kuriame ta medžiaga naudojama (estLines atitikmuo, kitaip stagePick: first – pirmas, last – paskutinis to sąmatos etapo darbas, pvz. grindų danga – vidaus apdailoje, ne tinkavime).",
     "Pakuotės (S5): viena lentelė visai programai – raktas yra medžiagos pavadinimas iš medžiagų sąnaudų lentelės (app/js/quantities.js R), dydis – medžiagos vienetais. Medžiagų žiniaraštis (N.BOM, CSV) ir užsakymai tiekėjams (N.Orders) pakuotes skaičiuoja ta pačia funkcija N.Packs (sąmatos kiekis × sąnaudos 1 vienetui ÷ pakuotės dydis, suapvalinta į viršų)."
    ]
+  };
+  N.PAY_TERMS = {
+   "_apie": "Tipinė mokėjimų praktika privataus namo statybos rangoje Lietuvoje – informacinė, NE teisinis patarimas. Procentai – pavyzdžiai iš viešų pasiūlymų ir pavyzdinių sutarčių; konkrečią tvarką nustato sutartis. K, 2026-12-21; naudoja N.Schedule.payments (app/js/schedule.js), Statybininko 10 ratas (→ STATYB).",
+   "data": "2026-12-21",
+   "disclaimer": "Tipinė praktika, ne teisinis patarimas. Prieš pasirašydami sutartį pasitarkite su teisininku; sutartyje aiškiai nurodykite etapus, patikros aktą, mokėjimo terminą ir avanso grąžinimo sąlygas.",
+   "terms": {
+    "advance": {
+     "min": 0.1,
+     "typical": 0.15,
+     "max": 0.3,
+     "warn": 0.3,
+     "note": "Avansas pasirašant sutartį. Dažniausiai 10–20 %, pavyzdžiai iki 30 %; 50 % laikoma per dideliu (rizika – paslaugos.lt „Klausk profesionalų“).",
+     "sources": [
+      {
+       "t": "UAB Plote (individualių namų statyba): „su 15 % avansu“",
+       "url": "https://paslaugos.lt/uab-plote-us1302",
+       "date": "2026-12-21"
+      },
+      {
+       "t": "paslaugos.lt Klausk profesionalų: „Meistrai su sutarties pasirašymu prašo sumokėti avansą 50 %“ – patarimas dalinti avansą / mažinti iki ~20 %",
+       "url": "https://paslaugos.lt/klausk-profesionalu/meistrai-su-sutarties-pasirasymu-praso-sumoketi-avansa-50-qid18171",
+       "date": "2026-12-21"
+      },
+      {
+       "t": "finonamai.lt: ką sutartyje reiškia „avansas“, „išankstinis mokėjimas“, „užstatas“ (teismas traktuoja kaip avansą; avansas nėra užtikrinimas)",
+       "url": "https://finonamai.lt/informacija/patikeje-namo-statybos-mums/",
+       "date": "2026-12-21"
+      }
+     ]
+    },
+    "stagePayment": {
+     "afterWorkingDays": 5,
+     "min": 3,
+     "max": 10,
+     "note": "Etapo mokėjimas – po etapo patikros ir darbų priėmimo–perdavimo akto; terminas sutartyje (prielaida 5 darbo dienos).",
+     "sources": [
+      {
+       "t": "VPT statybos rangos sutarties bendrosios sąlygos (2021-12-15): atskiri skyriai – išankstinis mokėjimas (avansas), tarpiniai mokėjimai, galutinis atsiskaitymas (procentai ir terminai – sutarties specialiosiose sąlygose)",
+       "url": "https://vpt.lrv.lt/uploads/vpt/documents/files/1_Statybos_rangos_sut_Bendrosios_salygos_20211215.docx",
+       "date": "2026-12-21"
+      }
+     ]
+    },
+    "retention": {
+     "typical": 0.05,
+     "releaseAfterWorkingDays": 22,
+     "note": "Sulaikoma dalis (garantinis įsipareigojimų užtikrinimas) – 5 % sutarties kainos; mokama po galutinio akto ir defektų pašalinimo (prielaida 30 d.). Pavyzdinėse viešojo sektoriaus sutartyse garantinio laikotarpio užtikrinimas ≥ 5 % ir ≥ 3 m.; privačioje praktikoje – 0–5 %, derama.",
+     "sources": [
+      {
+       "t": "Pavyzdinė sutarties sąlyga: garantinio laikotarpio prievolių įvykdymo užtikrinimas ≥ 5 % sutarties kainos, galioja ≥ 3 m. nuo galutinio priėmimo–perdavimo akto (lawinsider.com, pavyzdys, ne įstatymas)",
+       "url": "https://lawinsider.com/lt/clause/garantijos",
+       "date": "2026-12-21"
+      }
+     ]
+    },
+    "loan": {
+     "note": "Statybos paskola bankuose išmokama dalimis pagal statybos eigą (sklypas, pamatai, sienos / stogas ir t. t.); procentai – kiekvieno banko sąlygose. Pinigų srautas – pagal etapų mokėjimus.",
+     "sources": [
+      {
+       "t": "finonamai.lt: paskola namo statybai išmokama etapais pagal statybos eigą; trys variantai (etapais / vienkartinė / kombinuota)",
+       "url": "https://finonamai.lt/informacija/skoliname-pinigus-namo-statybai/",
+       "date": "2026-12-21"
+      }
+     ]
+    },
+    "materials": {
+     "prepay": {
+      "openings": 0.3,
+      "roof": 0.3,
+      "furniture": 0.3,
+      "facade": 0.2,
+      "default": 0
+     },
+     "note": "Užsakomų gaminių (langai, durys, stogo danga, baldai) gamintojai paprastai prašo išankstinio mokėjimo ≈ 30–50 % užsakant, likusią dalį – prieš pristatymą; standartinės medžiagos – mokama pristatymo dieną. Procentai – PRIELAIDA, tikslinama pagal tiekėją.",
+     "sources": []
+    }
+   },
+   "presets": {
+    "saugus": {
+     "name": "Saugus užsakovui (mažesnis avansas)",
+     "advance": 0.1,
+     "retention": 0.05,
+     "payDelay": 5
+    },
+    "tipinis": {
+     "name": "Tipinis",
+     "advance": 0.15,
+     "retention": 0.05,
+     "payDelay": 5
+    },
+    "rangovui": {
+     "name": "Palankus rangovui (didesnis avansas)",
+     "advance": 0.3,
+     "retention": 0,
+     "payDelay": 3
+    }
+   }
   };
 })();
