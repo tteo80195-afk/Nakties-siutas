@@ -79,7 +79,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
           if (wind && k % 3 === 0) for (let i = 0; i < 2; i++) {
             if (!st.stance[i]) continue;
             rc.set(new THREE.Vector3(st.ball[i][0] / 100, st.feet[i] + 0.3, st.ball[i][1] / 100), new THREE.Vector3(0, -1, 0)); rc.far = 0.9;
-            const h = rc.intersectObjects(v.root.children, true).find((q) => q.object.visible && !(q.object.userData && (q.object.userData.fig || q.object.userData.ejFront)));
+            // lubų šviestuvai – ne pakopa (šablone pakeitus laiptus į platesnius Uw, 200 cm, 1 a. kambario šviestuvai lieka laiptų angoje 2,60–2,80 m)
+            const h = rc.intersectObjects(v.root.children, true).find((q) => q.object.visible && !(q.object.userData && (q.object.userData.fig || q.object.userData.ejFront || q.object.userData.ceilingItem)));
             out.rayN++;
             if (!h || Math.abs(h.point.y - st.feet[i]) >= 0.03) { if (out.rayBad.length < 6) out.rayBad.push([k, i, st.feet[i], h ? +h.point.y.toFixed(3) : null]); }
           }
@@ -98,9 +99,9 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
       if (r.err) { chk(false, nm, r.err); continue; }
       // žinoma P (2026-12-21, tas pats be e4-ejimas-*.js): sraigtiniuose _floorAt neperjungia aukšto emuliuojant ėjimo liniją
       // (P taiso, p-laiptai-tipai WIP); U aikštelėje vienas kadras – pėda ant kitos vijos pakopos. Rodoma kaip INFO, ne klaida.
-      // pasukamos U (Uw): be ĖJIMO failų tas pats – aikštelėje pėda virš tarpo tarp maršų, žemyn – N.stairWinderT viena pakopa žemiau nei 3D,
-      // kamera šokteli iki 3,2 m (→ P, docs/komanda/ejimas.md)
-      const knownP = cat === 'stairs-spiral' || ((cat === 'stairs-u' || cat === 'stairs-u-winder') && r.bad.length <= 1 && !r.nan) || cat === 'stairs-u-winder';
+      // pasukamos U (Uw) – P pataisė (2026-12-21): pėdos taikinys posūkyje nebeiššoka už laiptų galo, kamera sukasi ≤ 35 cm lanko / kadrą
+      // ir pirma pritraukiama prie sienos – tikrinama kaip visi (nebe INFO)
+      const knownP = cat === 'stairs-spiral' || (cat === 'stairs-u' && r.bad.length <= 1 && !r.nan);
       const chkP = (c, name, extra) => { if (c || !knownP) chk(c, name, extra); else console.log('INFO (žinoma P) ' + name + ' – ' + JSON.stringify(extra).slice(0, 300)); };
       chkP(r.lv1 !== r.lv0, nm + ': aukštas pasikeitė', [r.lv0, r.lv1, r.len]);
       chkP((r.gaits[down ? 'stairsDown' : 'stairsUp'] || 0) > 5, nm + ': būsena ' + (down ? 'stairsDown' : 'stairsUp'), r.gaits);
