@@ -2158,11 +2158,11 @@ vec3 NamasAgX( vec3 color ) {
     let n = 0;
         for (let i = 0; i < foot.length; i++) {
           if (i === skip) continue;
-          const a = foot[i], b = foot[(i + 1) % foot.length], L = G.dist(a, b), step = 25, k = Math.max(1, Math.ceil(L / step));
+          const a = foot[i], b = foot[(i + 1) % foot.length], L = G.dist(a, b), step = 10, k = Math.max(1, Math.ceil(L / step));
           let run = null;
           for (let j = 0; j <= k; j++) {
             const q = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k], free = !nearWall(q, 14) && drop(q) > 0.3;
-            if (free && !run) run = j; if ((!free || j === k) && run != null) { const j1 = free ? j : j - 1; if (j1 > run) { const qa = [a[0] + (b[0] - a[0]) * run / k, a[1] + (b[1] - a[1]) * run / k], qb = [a[0] + (b[0] - a[0]) * j1 / k, a[1] + (b[1] - a[1]) * j1 / k]; n += ap3GuardRun(g, st, qa, qb, y0); } run = null; }
+            if (free && run == null) run = j; if ((!free || j === k) && run != null) { const j1 = free ? j : j - 1; if (j1 > run) { const fa = Math.max(0, run - 0.5) / k, /* galai – pusė žingsnio iki sienos / staktos */ fb = Math.min(k, j1 + 0.5) / k, qa = [a[0] + (b[0] - a[0]) * fa, a[1] + (b[1] - a[1]) * fa], qb = [a[0] + (b[0] - a[0]) * fb, a[1] + (b[1] - a[1]) * fb]; n += ap3GuardRun(g, st, qa, qb, y0); } run = null; }
           }
         }
     return n;
@@ -2229,7 +2229,8 @@ vec3 NamasAgX( vec3 color ) {
     const orig = buildItems;
     buildItems = function (ctx) {
       AP_SEGS.clear();
-      for (const k of Array.from(ITEM_CACHE.keys())) if (/^stairs-/.test(k)) ITEM_CACHE.delete(k); // aukštis priklauso nuo stogo – talpyklos raktas jo neįtraukia
+      // laiptų talpyklos nenaudojame: raktas neturi aukšto, apdailos, turėklų režimo ir sienų (sukrauti vienodi laiptai dalintųsi viena geometrija, o turėklai / kliūtys priklauso nuo aukšto)
+      if (!ITEM_CACHE.__apStairs) { const og = ITEM_CACHE.get.bind(ITEM_CACHE); ITEM_CACHE.get = (k) => (/^stairs-/.test(k) ? undefined : og(k)); ITEM_CACHE.__apStairs = true; }
       const r = orig.apply(this, arguments);
       try { ap3StairFinish(ctx); } catch (e) { console.error('3D: laiptų apdaila', e); }
       try { ap3Guards(ctx); } catch (e) { console.error('3D: aptvarai', e); }
@@ -2339,6 +2340,7 @@ vec3 NamasAgX( vec3 color ) {
     post.forEach((i) => { const q = pts[i], end = i === 0 || i === pts.length - 1; ap3Post(g, S.mat, q.x, q.z, F.yt(q.s) - 0.02, hy(q), end ? tw * 1.3 : tw); });
     // rankena: nuo stovo iki stovo (sklandžiai per visus taškus)
     for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1]; ap3Bar(g, S.mat, [a.x, hy(a) - 0.02, a.z], [b.x, hy(b) - 0.02, b.z], wood ? 0.06 : 0.045, 0.04); if (F.seg) F.seg(a, b); }
+    const bal = { carry: 0.055 };
     for (let i = 0; i + 1 < pts.length; i++) {
       const a = pts[i], b = pts[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z);
       if (L < 0.02) continue;
@@ -2349,8 +2351,10 @@ vec3 NamasAgX( vec3 color ) {
       } else if (S.kind === 'cable') {
         for (let k = 1; k <= 5; k++) { const f = 0.09 + k * (F.RH - 0.22) / 5; ap3Bar(g, S.mat, [a.x, F.yl(a.s) + f, a.z], [b.x, F.yl(b.s) + f, b.z], 0.008, 0.008); }
       } else {
-        const nB = Math.max(1, Math.ceil(L / 0.11));
-        for (let k = 1; k < nB; k++) { const f = k / nB, s = a.s + (b.s - a.s) * f; ap3Post(g, S.mat, a.x + (b.x - a.x) * f, a.z + (b.z - a.z) * f, F.yt(s), F.yl(s) + F.RH - 0.04, wood ? 0.026 : 0.014); }
+        // balustrai kas ~11 cm pagal kelią (atkarpos gali būti trumpesnės nei 11 cm)
+        let t = bal.carry;
+        while (t < L) { const f = t / L, s = a.s + (b.s - a.s) * f; ap3Post(g, S.mat, a.x + (b.x - a.x) * f, a.z + (b.z - a.z) * f, F.yt(s), F.yl(s) + F.RH - 0.04, wood ? 0.026 : 0.014); t += 0.11; }
+        bal.carry = t - L;
       }
     }
   }
@@ -2419,7 +2423,7 @@ vec3 NamasAgX( vec3 color ) {
     const info = FS.sides.map((sd) => {
       const samples = [];
       for (let k = 0; k + 1 < sd.V.length; k++) {
-        const a = sd.V[k], b = sd.V[k + 1], L = Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]), m = Math.max(1, Math.ceil(L / 0.25));
+        const a = sd.V[k], b = sd.V[k + 1], L = Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]), m = Math.max(1, Math.ceil(L / 0.1));
         for (let j = k === 0 ? 0 : 1; j <= m; j++) {
           const f = j / m, q = [a.p[0] + (b.p[0] - a.p[0]) * f, a.p[1] + (b.p[1] - a.p[1]) * f], nOut = sd.nrm[k];
           samples.push({ x: q[0] - nOut[0] * 0.03, z: q[1] - nOut[1] * 0.03, s: a.s + (b.s - a.s) * f, vtx: j === m && k + 1 < sd.V.length - 1 || (j === 0 && k === 0), open: !atWall(q, nOut), seg: k, nOut });
@@ -2428,6 +2432,7 @@ vec3 NamasAgX( vec3 color ) {
       const len = (open) => { let t = 0; for (let i = 1; i < samples.length; i++) if (samples[i].open === open && samples[i - 1].open === open) t += Math.hypot(samples[i].x - samples[i - 1].x, samples[i].z - samples[i - 1].z); return t; };
       return { sd, samples, open: len(true), wall: len(false) };
     });
+    stat[it.id].sides = info.map((q) => [+q.open.toFixed(1), +q.wall.toFixed(1)]); // m atvirų / prie sienos – diagnostikai
     const anyOpen = info.some((q) => q.open > 0.3);
     // sienos rankenai: 'both' – visos sienos pusės; 'open' – tik jei atvirų pusių nėra, ir tik viena (ilgesnė sienos pusė)
     let wallSide = -1;
@@ -2435,7 +2440,7 @@ vec3 NamasAgX( vec3 color ) {
     info.forEach((q, si) => {
       let run = [];
       const flush = (open) => {
-        if (run.length >= 2 && Math.hypot(run[run.length - 1].x - run[0].x, run[run.length - 1].z - run[0].z) > 0.2) {
+        if (run.length >= 2 && run.reduce((t, q2, j) => t + (j ? Math.hypot(q2.x - run[j - 1].x, q2.z - run[j - 1].z) : 0), 0) > 0.2) { // ilgis pagal kelią (U „akis“ sugrįžta į pradžią)
           if (open) { ap3GuardPoly(g, S, run, F); cnt++; stat[it.id].open++; }
           else if (wallSide === -2 || wallSide === si) { ap3WallRail(g, S, run.map((s0) => Object.assign({}, s0, { x: s0.x - s0.nOut[0] * 0.04, z: s0.z - s0.nOut[1] * 0.04 })), F, (s0) => run[0].nOut); cnt++; stat[it.id].wall++; }
         }
