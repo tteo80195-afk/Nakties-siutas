@@ -234,6 +234,7 @@
   });
   const LV = [['', 0], ['-e', 1], ['-p', 2]];
   function fableData(fb) { return N.FableData && N.FableData.daiktai ? N.FableData.daiktai.find((e) => e.id === fb) : null; }
+  SK.SYM = SK.SYM || { 'sk-virtuve': 'kitchen', 'sk-pergola': 'pergola', 'sk-lauzaviete': 'firepit', 'sk-siltnamis': 'greenhouse', 'sk-tvenkinys': 'pond', 'sk-kubilas': 'hottub' };
   function registerTiers() {
     SK.TYPES.forEach((t) => {
       const base = N.ITEMS[t.cat]; if (!base) return;
@@ -242,7 +243,7 @@
       LV.forEach(([suf, li]) => {
         const id = t.cat + suf, it = N.ITEMS[id] || (li ? (N.ITEMS[id] = Object.assign({}, base, { id, hidden: true })) : base);
         if (fd) { it.price = fd.kodai[li === 0 ? 1 : li === 1 ? 0 : 2]; it.mult = fd.koef[li === 0 ? 1 : li === 1 ? 0 : 2]; }
-        it.colors = base.colors; it.skTier = li; it.model = t.cat; it.fable = t.fable;
+        it.colors = base.colors; it.skTier = li; it.model = t.cat; it.fable = t.fable; if (SK.SYM[t.cat]) it.sym = SK.SYM[t.cat]; // plano simbolis (plan2d.js sym)
         if (li) it.name = t.name + (li === 1 ? ' (ekonominis)' : ' (premium)');
         if (fd) it.fableKainos = fd.eur;
       });
