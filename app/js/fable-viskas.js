@@ -64,15 +64,16 @@
     });
     return n;
   }
-  let rev0 = null, kok0 = null, proj0 = null;
+  let rev0 = null, kok0 = null, proj0 = null, naud = [];
   /** Projekte naudojamos FABLE medžiagos (bet kuriame lauke: patalpos, zonos, fasadas). */
-  function naudojamos(p) { const s = new Set(); try { (JSON.stringify(p).match(/fable-[a-z0-9-]+-\d+-[123]/g) || []).forEach((id) => { if (N.MAT[id] && N.MAT[id].fable) s.add(id); }); } catch (e) { /* */ } return [...s]; }
+  function naudojamos(p) { const s = new Set(); try { (JSON.stringify(p).match(/fable-[a-z0-9-]+-\d+-[123]/g) || []).forEach((id) => { if (N.MAT[id] && N.MAT[id].fable && N.MAT[id].fable.rastas) s.add(id); }); } catch (e) { /* */ } return [...s]; }
+  /** Projekto medžiagų sąrašas perskaitomas pasikeitus projektui; tekstūra tikrinama kiekvieną kartą – view3d perstatydamas sceną
+      medžiagų talpyklą gali išvalyti ir sukurti naujas (be mūsų tekstūros). Patikra pigi: keli Map paieškos kvietimai. */
   function sinchronizuok(force) {
     const a = A(); if (!a || !a.p || !a.v3) return 0;
     const kok = kokybe();
-    if (!force && a.p === proj0 && a.p._rev === rev0 && kok === kok0) return 0;
-    proj0 = a.p; rev0 = a.p._rev; kok0 = kok;
-    let n = 0; naudojamos(a.p).forEach((id) => { n += taikykMedziaga(id); });
+    if (force || a.p !== proj0 || a.p._rev !== rev0 || kok !== kok0) { proj0 = a.p; rev0 = a.p._rev; kok0 = kok; naud = naudojamos(a.p); }
+    let n = 0; naud.forEach((id) => { n += taikykMedziaga(id); });
     if (n) { a.v3.dirty = true; if (a.v3.requestRender) a.v3.requestRender(); }
     return n;
   }
