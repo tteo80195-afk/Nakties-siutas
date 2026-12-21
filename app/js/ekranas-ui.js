@@ -27,6 +27,7 @@
     const s = $('#start');
     if (!s) return;
     s.classList.add('ek-start');
+    s.classList.toggle('ek-cont', !!s.querySelector('.us-home .us-cont')); // grįžus – pagrindinis „Tęsti projektą“, šablonas – antrinis
     const ch = s.querySelector('.us-home .us-choices');
     if (ch && !ch.querySelector('.ek-or')) {
       const first = ch.querySelector('[data-act="templates"]');
