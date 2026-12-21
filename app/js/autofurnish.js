@@ -174,6 +174,13 @@
         if (near(P)) obst.push({ id: it.id, cat: it.cat, poly: P, v: [0, 999] });
       }
     }
+    // konstrukcinės kolonos (p.supports, kind 'column') – kaip sienos: baldai jų apeina (bet kuriame aukštyje, kuris jas turi)
+    for (const sc of p.supports || []) {
+      if (sc.kind !== 'column' || sc.level !== r.level || sc.x == null) continue;
+      const hs = N.colHalf ? N.colHalf(sc) : 7;
+      const P = [[sc.x - hs, sc.y - hs], [sc.x + hs, sc.y - hs], [sc.x + hs, sc.y + hs], [sc.x - hs, sc.y + hs]];
+      if (near(P)) obst.push({ id: sc.id, cat: 'column', poly: P, v: [0, 999] });
+    }
     // pastogė: daiktas turi tilpti po nuožulnia lubų dalimi
     const att = N.Attic && N.Attic.info ? N.Attic.info(p) : null;
     const ceilAt = att && att.li === r.level ? (x, y) => N.Attic.ceilAt(p, x, y) : null;
@@ -956,11 +963,13 @@
   /** Antriniai vonios įrenginiai: skalbyklė vonioje ir vonia, jei yra ir dušas – tankioje patalpoje išimami paskutiniai. */
   const fcSecond = (p, it, r) => it.cat === 'washer' || (it.cat === 'bathtub' && N.roomItems(p, r).some((q) => q.cat === 'shower'));
   const fcRemovable = (it, r, p) => (p && /^(bath|wc)$/.test(r.type) && fcSecond(p, it, r)) || !FC_KEY.test(it.cat) && !(it.cat.startsWith('wardrobe') && /bed/.test(r.type)) && !(/^desk/.test(it.cat) && r.type === 'office');
+  /** Kolonos pusė (cm) su 3 cm rezervu: iš gaminio kodo (SHS100 → 10 cm skerspjūvis), kitaip 7 cm. */
+  N.colHalf = (c) => { const m = /(\d{2,3})/.exec(String(c.product || '')); return (m ? +m[1] / 20 : 5) + 2; };
   /** Ar daiktas telpa po stogo nuolydžiu (pastogės aukšte): visų kampų lubų aukštis ≥ daikto viršus + 2 cm. */
   function roofOk(p, it) {
     const att = N.Attic && N.Attic.info ? N.Attic.info(p) : null;
     if (!att || att.li !== it.level || !N.Attic.ceilAt) return true;
-    const dm = N.itemDims(it), top = (it.z != null ? it.z : (DEF(it.cat) || {}).z || 0) + dm.h;
+    const dm = N.itemDims(it), top = (it.z != null ? it.z : (DEF(it.cat) || {}).z || 0) + (/^(bed|crib|bunk)/.test(it.cat) ? Math.min(dm.h, 65) : dm.h); // lovai – čiužinio aukštis (galvūgalis gali būti žemas)
     return G.itemPts(it, dm.w, dm.d).every((q) => N.Attic.ceilAt(p, q[0], q[1]) >= top + 2);
   }
   function fcFix(p, li, roomIds, opt = {}) {
@@ -968,11 +977,21 @@
     if (!FC || !FC.compute) return { moved: 0, removed: [] };
     const out = { moved: 0, removed: [] };
     const rooms = p.rooms.filter((r) => roomIds.includes(r.id));
-    const hard = (iss) => iss.filter((x) => x.kind === 'wall' || x.kind === 'item' || x.kind === 'door').length;
+    const hard = (iss) => iss.filter((x) => x.kind === 'wall' || x.kind === 'item' || x.kind === 'door' || x.kind === 'roof').length;
     let iss = FC.compute(p, li);
     const fcPassOk = new Map();
     const roomOfIss = (x) => rooms.find((r) => r.id === x.room) || null;
     const inside = (it, r) => { const d = N.itemDims(it); return G.itemPts(it, d.w, d.d).every((q) => G.inPoly(q, r.pts) || G.distToPoly && G.distToPoly(q, r.pts) < 1.5); };
+    // jei daiktas po stogo nuolydžiu netelpa – sumažina jo aukštį (spintos, dušas, veidrodis ...; ≥ 70 % standartinio arba ≥ 90 cm); true, jei dabar telpa
+    const fitRoof = (it) => {
+      if (roofOk(p, it)) return true;
+      const att = N.Attic && N.Attic.info ? N.Attic.info(p) : null, dm0 = N.itemDims(it);
+      if (!att || att.li !== it.level || it.h || /^(stairs|sofa|armchair|table|dining|chair|stool)/.test(it.cat)) return false;
+      const lim = Math.min(...G.itemPts(it, dm0.w, dm0.d).map((q) => N.Attic.ceilAt(p, q[0], q[1]))) - 3 - (it.z != null ? it.z : (DEF(it.cat) || {}).z || 0);
+      if (!(lim >= Math.min(0.7 * dm0.h, 90))) return false;
+      it.h = Math.floor(lim);
+      return true;
+    };
     for (let guard = 0; guard < 14; guard++) {
       const rel = iss.filter((x) => roomOfIss(x) && !(x.kind === 'pass' && fcPassOk.get(x.room) === false));
       if (!rel.length) break;
@@ -1000,6 +1019,7 @@
         N.roomItems(p, r).filter((it) => (it.auto || opt.any) && !N.ITEMS[it.cat].ceiling && !(it.z >= 60)).sort((a, b) => fcRank(a, r) - fcRank(b, r)).forEach((it) => push(it, r));
       }
       let done = false;
+      if (rel.every((x) => x.kind === 'pass')) cands.sort((a, b) => { const A = N.itemDims(a.it), B = N.itemDims(b.it); return B.w * B.d - A.w * A.d; }); // siauram praėjimui – pirmiausia didžiausi baldai (lova, spinta)
       for (const { it, r } of cands.slice(0, 8)) {
         const n0 = iss.length, h0 = hard(iss);
         const low = fcRank(it, r) < 50 && fcRemovable(it, r, p);
@@ -1011,6 +1031,25 @@
           p.items.splice(idx, 0, it);
           continue;
         }
+        if (it.z == null && iss.some((x) => x.kind === 'roof' && x.id === it.id)) { // po stogo nuolydžiu netelpa: kita vieta ARBA pritaikytas aukštis – renkamasi, kas palieka mažiau pastabų
+          const sx = it.x, sy = it.y, sr = it.rot || 0, bb = G.bbox(r.pts), cand = [];
+          const wallIt = (DEF(it.cat) || {}).wall || (DEF(it.cat) || {}).z != null; // prie sienos kabantys daiktai neperkeliami į kambario vidurį
+          if (!wallIt) for (let x = bb.x0 + 10; x < bb.x0 + bb.w; x += 20) for (let y = bb.y0 + 10; y < bb.y0 + bb.h; y += 20) for (const dr of [0, 180, 90, 270]) {
+            it.x = x; it.y = y; it.rot = (sr + dr) % 360;
+            if (inside(it, r) && roofOk(p, it)) cand.push([x, y, it.rot, Math.hypot(x - sx, y - sy) + (dr ? 25 : 0)]);
+          }
+          cand.sort((a, b) => a[3] - b[3]);
+          let A = null, B = null;
+          for (const c of cand.slice(0, 14)) {
+            it.x = c[0]; it.y = c[1]; it.rot = c[2];
+            const ni = FC.compute(p, li);
+            if (ni.length < n0 && hard(ni) < h0) { A = { x: c[0], y: c[1], rot: c[2], ni }; break; }
+          }
+          it.x = sx; it.y = sy; it.rot = sr;
+          if (!/^(stairs|sofa|armchair|table|dining|chair|stool)/.test(it.cat) && !it.h && fitRoof(it)) { const ni = FC.compute(p, li); if (hard(ni) < h0) B = { h: it.h, ni }; delete it.h; }
+          const pick = A && (!B || A.ni.length < B.ni.length) ? A : B;
+          if (pick) { if (pick === A) { it.x = A.x; it.y = A.y; it.rot = A.rot; } else it.h = B.h; iss = pick.ni; done = true; out.moved++; break; }
+        }
         const x0 = it.x, y0 = it.y, a = ((it.rot || 0) * Math.PI) / 180;
         const ax = [[Math.cos(a), Math.sin(a)], [-Math.sin(a), Math.cos(a)]];
         // 1. pastūmimas išilgai baldo ašių (pirmiausia išilgai sienos)
@@ -1018,9 +1057,12 @@
           for (const [ui, u] of ax.entries()) {
             if (ui === 1 && Math.abs(k) > 30) continue; // nuo sienos atitraukiama nedaug
             it.x = x0 + u[0] * k; it.y = y0 + u[1] * k;
-            if (!inside(it, r) || !roofOk(p, it)) continue;
+            if (!inside(it, r)) continue;
+            const h00 = it.h, okR = fitRoof(it);
+            if (!okR) { it.h = h00; continue; }
             const ni = FC.compute(p, li);
             if (ni.length < n0 && hard(ni) <= h0) { iss = ni; done = true; out.moved++; break; }
+            it.h = h00;
           }
           if (done) break;
         }
@@ -1208,6 +1250,14 @@
         const f = fcFix(p, li, res._done.filter((r) => r.level === li).map((r) => r.id));
         res.fixMoved += f.moved; res.fixRemoved += f.removed.length; res.added -= f.removed.length;
       } catch (e) { console.error('Baldų patikra', e); }
+    }
+    // staliniai šviestuvai, kurių atramos (naktinės spintelės / stalo) nebeliko po perstūmimo ar pašalinimo – šalinami (nekabo ore)
+    for (const li of [...new Set((res._done || []).map((r) => r.level))]) {
+      const lamps = p.items.filter((it) => it.auto && it.level === li && it.cat === 'lamp-table' && it.z != null);
+      for (const l of lamps) {
+        const sup = p.items.some((q) => q !== l && q.level === li && !q.ceiling && (DEF(q.cat) || {}).model !== 'rug' && (q.z == null) && (() => { const dm = N.itemDims(q); return Math.abs(dm.h - l.z) < 3 && G.inPoly([l.x, l.y], G.itemPts(q, dm.w + 6, dm.d + 6)); })());
+        if (!sup) { p.items.splice(p.items.indexOf(l), 1); res.added -= 1; }
+      }
     }
     delete res._done;
     return res;
