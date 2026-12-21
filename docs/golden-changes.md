@@ -821,3 +821,8 @@ skaičiavimas – prices.js eilutės (est, preliminari). Poveikis: visi šablona
 Išorė (darbas/isore) mansardos stogui prideda ARCH-15 eilutę (viršutinio aukšto grindų m²). K sumažino ARCH-15 (O 110 → 50 €/m², stogo konstrukcija jau STO-05 – kad
 nebūtų dvigubo skaičiavimo): mansarda-130 +3,0 % (ARCH-15-O 121 m² ≈ 6,7 tūkst. €; GRF-SIL +4,8 tūkst. € – laikino šildymo kaina pagal pailgėjusį stogo etapą). Kitų šablonų pokyčių nėra.
 
+## K: saulės elektrinė ant stogo – NAM-SAE-02 (2026-12-21)
+
+K sprendimas (koordinatorius: PV pagal kWp su inverteriu ir montavimu): sąmatos eilutė ELE-06 (590 €/kW) pakeista NAM-SAE-02-E|O|P (3 lygiai; O 620 €/kW pagal ENA 2026 II ketv.
+vidurkį 591 €/kW; moduliai, inverteris, konstrukcija, montavimas). Poveikis: šablonai su saulės elektrine (cabin-40, jaukus-80 ir kt.) +0,05–0,1 %. Parama – tik informacinė pastaba, suma nesikeičia.
+
