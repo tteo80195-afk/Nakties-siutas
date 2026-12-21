@@ -1,0 +1,230 @@
+
+/* ================= ĖJIMAS 33: žingsnių ir durų garsai – procedūrinis WebAudio (be failų, be licencijų) =================
+ * Dangos: parketas (medis, laminatas, vinilas, kamštis, lauko terasa), plytelės (plytelės, betonas, mikrocementas, akmuo, trinkelės),
+ * žolė (žolė, žvyras, mulčias, žemė be dangos), laiptai, kilimas. Kiekvienai – 4 garso variantai, sugeneruojami vieną kartą
+ * (triukšmas + filtrai + slopimas JS'e), grojami su atsitiktiniu aukščiu ±6 % ir garsumu pagal greitį.
+ * Durys: atsidarant – skląstis + girgždesys, užsidarant – smūgis + skląstis (apgaubia e-view.js _doorsTick).
+ * Garsumo jungiklis: mygtukas 3D vaizde (tik vaikštant), klavišas M; numatytai įjungta tyliai (0,25); localStorage 'nk-ejimas-garsas'.
+ * AudioContext kuriamas tik po naudotojo veiksmo (naršyklės taisyklė). N.EjimasGarsai – API (surface, step, door, toggle, set). */
+(function () {
+  const N = (window.N = window.N || {});
+  const T = window.THREE;
+  if (!T || !N.View3D) return;
+  const P = N.View3D.prototype;
+  const LSK = 'nk-ejimas-garsas';
+  let cfg = { on: true, vol: 0.25 };
+  try { const s = JSON.parse(localStorage.getItem(LSK) || 'null'); if (s && typeof s.on === 'boolean') cfg = { on: s.on, vol: typeof s.vol === 'number' ? Math.max(0, Math.min(1, s.vol)) : 0.25 }; } catch (e) { /* numatyta */ }
+  const save = () => { try { localStorage.setItem(LSK, JSON.stringify(cfg)); } catch (e) { /* pilna saugykla – nesvarbu */ } };
+
+  /* ---------- Dangos klasifikacija ---------- */
+  const SURF = ['parketas', 'plyteles', 'zole', 'laiptai', 'kilimas'];
+  const SURF_NAMES = { parketas: 'Parketas', plyteles: 'Plytelės', zole: 'Žolė', laiptai: 'Laiptai', kilimas: 'Kilimas' };
+  /** Dangos id → garso klasė. */
+  function classOf(id) {
+    id = String(id || '');
+    if (/carpet|kilim|rug/.test(id)) return 'kilimas';
+    if (/grass|gravel|bark|zol|soil|lawn|water/.test(id)) return 'zole';
+    if (/deck|oak|wood|pine|walnut|ash|herring|chevron|lam-|vinyl|cork|rubber|parq|board|larch|thermo/.test(id) && !/tile-wood/.test(id)) return 'parketas';
+    return 'plyteles'; // plytelės, betonas, epoksidas, mikrocementas, akmuo, trinkelės
+  }
+  function inPoly(x, y, pts) {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi || 1e-9) + xi) c = !c;
+    }
+    return c;
+  }
+  /** Danga plano taške (cm) aukšte level: laiptai → 'laiptai'; kambario / lauko zonos danga; žemė be zonos → 'zole'. */
+  function surface(v, x, y, level, onStairs) {
+    if (onStairs) return 'laiptai';
+    const p = v && v.p;
+    if (!p || !p.rooms) return 'parketas';
+    let best = null;
+    for (const r of p.rooms) {
+      if ((r.level || 0) !== level || !r.pts || r.pts.length < 3) continue;
+      if (!inPoly(x, y, r.pts)) continue;
+      const out = N.isOutdoor ? N.isOutdoor(r) : false;
+      // vidaus kambarys svarbesnis už lauko zoną (terasa po stogu ir pan.)
+      if (!best || (best.out && !out)) best = { r, out };
+    }
+    if (!best) return level === 0 ? 'zole' : 'parketas';
+    const r = best.r, rt = (N.ROOM_TYPES && N.ROOM_TYPES[r.type]) || {};
+    const id = r.floor || rt.floor || (best.out ? 'out-paving' : 'fl-oak-natural');
+    return classOf(id);
+  }
+
+  /* ---------- Sintezė ---------- */
+  let ac = null, master = null, bufs = null, doorBufs = null, seed = 12345;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  /** Biquad juostinis / žemų / aukštų filtras (RBJ), taikomas masyvui vietoje. */
+  function biquad(a, sr, type, f0, Q) {
+    const w0 = (2 * Math.PI * f0) / sr, cs = Math.cos(w0), al = Math.sin(w0) / (2 * Q);
+    let b0, b1, b2;
+    if (type === 'lp') { b0 = (1 - cs) / 2; b1 = 1 - cs; b2 = b0; }
+    else if (type === 'hp') { b0 = (1 + cs) / 2; b1 = -(1 + cs); b2 = b0; }
+    else { b0 = al; b1 = 0; b2 = -al; }
+    const a0 = 1 + al, a1 = -2 * cs, a2 = 1 - al;
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < a.length; i++) {
+      const x = a[i], y = (b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+      x2 = x1; x1 = x; y2 = y1; y1 = y; a[i] = y;
+    }
+    return a;
+  }
+  function norm(a, peak) { let m = 1e-9; for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i])); const k = peak / m; for (let i = 0; i < a.length; i++) a[i] *= k; return a; }
+  /** Vienas žingsnio garsas (Float32Array): dangos s, variantas k. */
+  function synthStep(s, sr, k) {
+    const j = 1 + (k - 1.5) * 0.06; // variantų skirtumai
+    const dur = s === 'zole' ? 0.2 : s === 'kilimas' ? 0.12 : s === 'laiptai' ? 0.2 : 0.14;
+    const n = Math.round(dur * sr), a = new Float32Array(n), b = new Float32Array(n);
+    for (let i = 0; i < n; i++) a[i] = rnd() * 2 - 1;
+    if (s === 'parketas') {
+      biquad(a, sr, 'bp', 700 * j, 1.4); biquad(a, sr, 'lp', 2500, 0.7);
+      for (let i = 0; i < n; i++) { const t = i / sr; b[i] = a[i] * Math.exp(-t / 0.025) + 0.9 * Math.sin(2 * Math.PI * 115 * j * t) * Math.exp(-t / 0.03) + 0.25 * Math.sin(2 * Math.PI * 340 * j * t) * Math.exp(-t / 0.02); }
+    } else if (s === 'plyteles') {
+      const c = new Float32Array(a); biquad(a, sr, 'hp', 1800 * j, 0.8); biquad(c, sr, 'bp', 1300 * j, 3);
+      for (let i = 0; i < n; i++) { const t = i / sr; b[i] = a[i] * Math.exp(-t / 0.008) * 1.2 + c[i] * Math.exp(-t / 0.03) * 0.8 + 0.35 * Math.sin(2 * Math.PI * 160 * t) * Math.exp(-t / 0.015); }
+    } else if (s === 'zole') {
+      biquad(a, sr, 'bp', 3800 * j, 0.6); biquad(a, sr, 'lp', 7000, 0.7);
+      for (let i = 0; i < n; i++) { const t = i / sr, env = (1 - Math.exp(-t / 0.02)) * Math.exp(-t / 0.06), cr = 0.6 + 0.4 * Math.sin(2 * Math.PI * (40 + 20 * k) * t); b[i] = a[i] * env * cr + 0.2 * Math.sin(2 * Math.PI * 80 * t) * Math.exp(-t / 0.03); }
+    } else if (s === 'laiptai') {
+      biquad(a, sr, 'bp', 420 * j, 2.2);
+      for (let i = 0; i < n; i++) { const t = i / sr; b[i] = a[i] * Math.exp(-t / 0.04) + 1.0 * Math.sin(2 * Math.PI * 90 * j * t) * Math.exp(-t / 0.06) + 0.4 * Math.sin(2 * Math.PI * 210 * j * t) * Math.exp(-t / 0.05); }
+    } else { // kilimas
+      biquad(a, sr, 'lp', 320 * j, 0.7);
+      for (let i = 0; i < n; i++) { const t = i / sr; b[i] = a[i] * (1 - Math.exp(-t / 0.006)) * Math.exp(-t / 0.035) + 0.3 * Math.sin(2 * Math.PI * 70 * t) * Math.exp(-t / 0.025); }
+    }
+    const peak = { parketas: 0.7, plyteles: 0.6, zole: 0.45, laiptai: 0.85, kilimas: 0.35 }[s];
+    // trumpi galai be spragtelėjimų
+    const fade = Math.min(n, Math.round(0.004 * sr));
+    for (let i = 0; i < fade; i++) b[n - 1 - i] *= i / fade;
+    return norm(b, peak);
+  }
+  function synthDoor(open, sr) {
+    const dur = open ? 0.75 : 0.35, n = Math.round(dur * sr), a = new Float32Array(n);
+    // skląstis
+    const cl = new Float32Array(Math.round(0.03 * sr));
+    for (let i = 0; i < cl.length; i++) cl[i] = rnd() * 2 - 1;
+    biquad(cl, sr, 'bp', 2600, 2.5);
+    const at = open ? 0 : Math.round(0.07 * sr);
+    for (let i = 0; i < cl.length && at + i < n; i++) a[at + i] += cl[i] * Math.exp(-i / sr / 0.006) * 0.9;
+    if (open) { // girgždesys: pjūklas su lėtai kintančiu aukščiu per juostinį filtrą
+      const c = new Float32Array(n); let ph = 0;
+      for (let i = 0; i < n; i++) { const t = i / sr, f = 180 + 70 * Math.sin(2 * Math.PI * 1.3 * t) + 30 * Math.sin(2 * Math.PI * 7 * t); ph += f / sr; c[i] = (ph % 1) * 2 - 1; }
+      biquad(c, sr, 'bp', 1100, 4);
+      for (let i = 0; i < n; i++) { const t = i / sr, env = Math.min(1, Math.max(0, (t - 0.06) / 0.08)) * Math.exp(-Math.max(0, t - 0.15) / 0.3); a[i] += c[i] * env * 0.35; }
+    } else { // smūgis
+      for (let i = 0; i < n; i++) { const t = i / sr; a[i] += (Math.sin(2 * Math.PI * 75 * t) * 0.9 + (rnd() * 2 - 1) * 0.15) * Math.exp(-t / 0.07); }
+    }
+    return norm(a, open ? 0.5 : 0.75);
+  }
+  function ensure() {
+    if (ac) return ac.state !== 'closed';
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return false;
+    try { ac = new C(); } catch (e) { ac = null; return false; }
+    master = ac.createGain(); master.gain.value = cfg.on ? cfg.vol : 0; master.connect(ac.destination);
+    const sr = ac.sampleRate;
+    bufs = {};
+    for (const s of SURF) { bufs[s] = []; for (let k = 0; k < 4; k++) { const d = synthStep(s, sr, k), b = ac.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); bufs[s].push(b); } }
+    doorBufs = {};
+    for (const o of [true, false]) { const d = synthDoor(o, sr), b = ac.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); doorBufs[o ? 'open' : 'close'] = b; }
+    return true;
+  }
+  let gestured = false;
+  const G = {
+    SURF, SURF_NAMES, classOf, surface, synthStep, synthDoor,
+    played: [], // paskutiniai 30 garsų [rūšis, laikas] – testams
+    get on() { return cfg.on; },
+    get vol() { return cfg.vol; },
+    /** Po naudotojo veiksmo (klavišas, paspaudimas) – sukurti / pažadinti garso kontekstą. */
+    wake() { gestured = true; if (ac && cfg.on && ac.state === 'suspended') ac.resume().catch(() => {}); }, // kontekstas kuriamas tik pirmam garsui (lipni naudotojo aktyvacija)
+    set(on, vol) { cfg.on = !!on; if (typeof vol === 'number') cfg.vol = Math.max(0, Math.min(1, vol)); save(); if (master) master.gain.value = cfg.on ? cfg.vol : 0; if (cfg.on) this.wake(); syncBtns(); return cfg.on; },
+    toggle() { return this.set(!cfg.on); },
+    _log(k) { this.played.push([k, Math.round(performance.now())]); if (this.played.length > 30) this.played.shift(); },
+    _play(buf, gain, pan, rate) {
+      if (!cfg.on || !gestured || !ensure()) return false;
+      if (ac.state === 'suspended') ac.resume().catch(() => {});
+      const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate || 1;
+      const g = ac.createGain(); g.gain.value = gain;
+      let last = g;
+      if (ac.createStereoPanner) { const pn = ac.createStereoPanner(); pn.pan.value = Math.max(-1, Math.min(1, pan || 0)); g.connect(pn); last = pn; }
+      src.connect(g); last.connect(master); src.start();
+      return true;
+    },
+    /** Žingsnis: danga s, stiprumas k (0,2–1,25), stereo pan. */
+    step(s, k, pan) {
+      this._log('step:' + s);
+      if (!cfg.on || !gestured || !ensure()) return false;
+      const a = bufs[s] || bufs.parketas;
+      return this._play(a[Math.floor(rnd() * a.length) % a.length], Math.max(0.05, Math.min(1.3, k)), pan, 0.94 + rnd() * 0.12);
+    },
+    /** Durys: open – atsidaro / užsidaro, k – garsumas pagal atstumą. */
+    door(open, k, pan) {
+      this._log(open ? 'door:open' : 'door:close');
+      if (!cfg.on || !gestured || !ensure()) return false;
+      return this._play(doorBufs[open ? 'open' : 'close'], Math.max(0.05, Math.min(1, k)), pan, 0.95 + rnd() * 0.1);
+    },
+  };
+  N.EjimasGarsai = G;
+
+  /* ---------- Durų garsai: apgaubiamas _doorsTick ---------- */
+  const _dt = P._doorsTick;
+  if (_dt) P._doorsTick = function (dt) {
+    const ctx = this.ctx, ds = ctx && ctx._doors;
+    let pre = null;
+    if (ds && ds.length && this.mode === 'walk') { pre = this._ejDoorPre || (this._ejDoorPre = []); pre.length = ds.length; for (let i = 0; i < ds.length; i++) pre[i] = ds[i].cur; }
+    const r = _dt.call(this, dt);
+    if (pre && ctx._doors === ds) {
+      const w = this.walk;
+      for (let i = 0; i < ds.length; i++) {
+        const d = ds[i], a = pre[i], b = d.cur;
+        const op = a <= 0.001 && b > 0.001, cl = a > 0.02 && b <= 0.02 && b < a;
+        if (!op && !cl) continue;
+        const dist = Math.hypot(d.p.x * 100 - w.x, d.p.z * 100 - w.y) / 100;
+        const ang = Math.atan2(d.p.z * 100 - w.y, d.p.x * 100 - w.x) - (w.yaw || 0);
+        G.door(op, 0.9 / (1 + dist * 0.6), Math.sin(ang) * 0.6);
+      }
+    }
+    return r;
+  };
+
+  /* ---------- Jungiklis 3D vaizde (tik vaikštant) ---------- */
+  const btns = new Set();
+  function syncBtns() { for (const b of btns) { b.textContent = cfg.on ? '♪ Garsas: įj.' : '♪ Garsas: išj.'; b.setAttribute('aria-pressed', cfg.on ? 'true' : 'false'); b.title = 'Žingsnių ir durų garsai (M)'; } }
+  P._ejSndBtn = function () {
+    const el = this.renderer && this.renderer.domElement, host = el && el.parentElement;
+    if (!host) return null;
+    if (this._ejBtn && this._ejBtn.parentElement === host) return this._ejBtn;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ej-garsas';
+    b.style.cssText = 'position:absolute;left:12px;bottom:12px;z-index:6;font:12px/1.2 system-ui,sans-serif;padding:5px 9px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(20,22,28,.55);color:#fff;cursor:pointer;display:none';
+    b.addEventListener('click', (e) => { e.stopPropagation(); G.wake(); G.toggle(); });
+    b.addEventListener('pointerdown', (e) => e.stopPropagation());
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    host.appendChild(b);
+    btns.add(b);
+    this._ejBtn = b;
+    syncBtns();
+    return b;
+  };
+  const _ws = P._walkStep;
+  if (_ws) P._walkStep = function (dt) {
+    const r = _ws.call(this, dt);
+    if (!this._ejBtnOn) { this._ejBtnOn = true; const b = this._ejSndBtn(); if (b) b.style.display = ''; }
+    return r;
+  };
+  // išėjus iš ėjimo režimo – mygtukas paslepiamas (tikrinama retai, iš įprasto kadro)
+  const _tick = P._tick;
+  if (_tick) P._tick = function () {
+    if (this._ejBtnOn && this.mode !== 'walk') { this._ejBtnOn = false; if (this._ejBtn) this._ejBtn.style.display = 'none'; }
+    return _tick.apply(this, arguments);
+  };
+  // pirmas naudotojo veiksmas (klavišas / paspaudimas) – garso kontekstas leidžiamas
+  const first = () => { G.wake(); };
+  window.addEventListener('pointerdown', first, { capture: true, passive: true });
+  window.addEventListener('keydown', first, { capture: true });
+  const _dispose = P.dispose;
+  if (_dispose) P.dispose = function () { if (this._ejBtn) { btns.delete(this._ejBtn); this._ejBtn.remove(); this._ejBtn = null; } return _dispose.apply(this, arguments); };
+})();

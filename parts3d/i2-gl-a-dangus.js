@@ -1,0 +1,124 @@
+/* ================= GRAFIKA-L 1: dangus su debesimis ir tolio migla (GRAFIKA LAUKAS) =================
+ * Atskiras failas (savas IIFE). e-view.js dangaus sferos medžiagai (this.sky) pakeičia tik fragmentų šešėliuoklę, uniformos tos pačios
+ * (top / hor / gnd / sunDir / sunCol / sunDisc / glow / clouds / night – jas ir toliau nustato e-view.js setDaylight pagal paros laiką ir mėnesį),
+ * pridedamos uT (debesų dreifas, s – kaupiamas tik piešiant) ir uQ (kokybės lygis 0 / 1 / 2):
+ *  – sodresnis zenitas, šviesesnė horizonto juosta, Mie aureolė aplink saulę (paros laikas – iš setDaylight spalvų);
+ *  – kamuoliniai debesys (fbm su lauko iškraipymu): savišešėlis žvelgiant į saulę (Žema – 1 mėginys, Vidutinė – 1, Aukšta – 2),
+ *    pilkšvai melsvi pagrindai, šviesūs kraštai prieš saulę („sidabrinis kraštas“), auksinę valandą – nusidažo saulės spalva;
+ *  – plunksniniai debesys aukštai (Vidutinė / Aukšta);
+ *  – saulės diskas uždengiamas debesų; dithering prieš juostas.
+ * Migla: Žema – tiesinė (kaip buvo), Vidutinė / Aukšta – eksponentinė (tolis susilieja su horizontu tolygiai, arti – švaru).
+ * Nuotraukų / kelių spindulių sekimo dangus (_ptSky, skyColJS) nekeičiamas – tik realaus laiko vaizdas. Išjungti: N.GL_DANGUS_OFF = true. */
+(function () {
+  const N = window.N, T = window.THREE;
+  if (!N || !T || !N.View3D) return;
+  const P = N.View3D.prototype;
+  const LV = { low: 0, med: 1, high: 2 };
+  const FS = `
+    uniform vec3 top; uniform vec3 hor; uniform vec3 gnd; uniform vec3 sunDir; uniform vec3 sunCol;
+    uniform float sunDisc; uniform float glow; uniform float clouds; uniform float night; uniform float uT; uniform float uQ;
+    varying vec3 vP;
+    float h21(vec2 p){ p = fract(p * vec2(233.34, 851.73)); p += dot(p, p + 23.45); return fract(p.x * p.y); }
+    float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
+    float fbm(vec2 p, float oct){ float a = 0.5, s = 0.0, w = 0.0;
+      for (int i = 0; i < 7; i++) { if (float(i) >= oct) break; s += a * vn(p); w += a; p = mat2(1.6, 1.2, -1.2, 1.6) * p + vec2(17.1, 9.2); a *= 0.5; }
+      return s / w; }
+    void main(){
+      vec3 d = normalize(vP);
+      float h = d.y, hp = max(h, 0.0);
+      float sdr = dot(d, sunDir), sd = max(0.0, sdr);
+      // pagrindas: sodresnis zenitas, šviesi horizonto juosta (daugkartinė sklaida), žemiau horizonto – migla į žemę
+      vec3 zen = top * vec3(0.80, 0.93, 1.10);
+      vec3 c = mix(hor, zen, pow(min(1.0, hp * 1.7), 0.5));
+      c += hor * 0.10 * exp(-hp * 16.0) * (1.0 - night);
+      if (h < 0.0) c = mix(hor, gnd, smoothstep(0.0, 0.3, -h));
+      // Mie aureolė
+      c += sunCol * glow * (0.07 * pow(sd, 3.0) + 0.22 * pow(sd, 14.0) + 0.55 * pow(sd, 160.0));
+      float cov = 0.0;
+      if (h > 0.0 && clouds > 0.0) {
+        vec2 wind = vec2(uT * 0.0045, uT * 0.0018);
+        // plunksniniai (aukšti, ištempti)
+        if (uQ > 0.5) {
+          vec2 qc = d.xz / (h + 0.05) * 0.32 + wind * 0.5;
+          float ci = fbm(vec2(qc.x * 0.55 + qc.y * 0.3, qc.y * 2.6), 4.0);
+          float cc = smoothstep(0.56, 0.82, ci) * smoothstep(0.02, 0.3, h) * 0.5 * clamp(clouds * 1.8, 0.0, 1.0);
+          c = mix(c, mix(hor, vec3(1.02), 0.75) * (1.0 - 0.85 * night) + sunCol * glow * 0.3 * pow(sd, 6.0), cc);
+        }
+        // kamuoliniai
+        float oc = uQ > 1.5 ? 6.0 : (uQ > 0.5 ? 5.0 : 4.0);
+        vec2 q = d.xz / (h + 0.11) * 1.5 + wind;
+        float wp = fbm(q * 0.45 + vec2(7.3, 2.9), 3.0);
+        vec2 qw = q + vec2(3.1, 1.7) + 1.45 * wp;
+        float n = fbm(qw, oc);
+        float thr = 0.58 - 0.24 * clouds;
+        cov = smoothstep(thr, thr + 0.07, n) * smoothstep(0.0, 0.09, h);
+        if (cov > 0.002) {
+          vec2 st = normalize(sunDir.xz + vec2(1e-4)) * 0.16 * (1.0 - 0.6 * sunDir.y);
+          float n2 = fbm(qw + st, oc - 1.0);
+          float occ = n2 - n;
+          if (uQ > 1.5) occ = 0.6 * occ + 0.4 * (fbm(qw + st * 2.2, oc - 2.0) - n);
+          float lit = clamp(0.6 - occ * 9.0, 0.0, 1.0);
+          float thick = smoothstep(thr, thr + 0.3, n);
+          vec3 shadowC = mix(hor * 0.8, vec3(0.5, 0.56, 0.68), 0.6) * (0.98 - 0.3 * thick);
+          vec3 litC = vec3(1.07, 1.05, 1.02);
+          vec3 cc = mix(shadowC, litC, lit);
+          cc *= mix(vec3(1.0), sunCol, 0.25 + 0.4 * glow * 0.4);
+          cc += sunCol * glow * pow(sd, 9.0) * (1.0 - thick) * 0.8; // sidabrinis kraštas
+          cc *= mix(1.0, 0.13, night);
+          float hz = smoothstep(0.0, 0.22, h);
+          cc = mix(mix(hor, cc, 0.45), cc, hz); // prie horizonto – miglotesni
+          c = mix(c, cc, cov * 0.96);
+        }
+      }
+      if (sunDisc > 0.0) c = mix(c, sunCol * sunDisc, smoothstep(0.99975, 0.99987, sdr) * (1.0 - cov));
+      c += (h21(gl_FragCoord.xy + fract(uT)) - 0.5) / 255.0;
+      gl_FragColor = vec4(c, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`;
+
+  function upgrade(view) {
+    if (N.GL_DANGUS_OFF || !view.sky || !view.sky.material || !view.sky.material.uniforms) return false;
+    const m = view.sky.material, u = m.uniforms;
+    if (m.userData.gl === 1) return true;
+    u.uT = { value: 0 }; u.uQ = { value: LV[view.gfxLevel] != null ? LV[view.gfxLevel] : 1 };
+    m.fragmentShader = FS; m.userData.gl = 1; m.needsUpdate = true;
+    return true;
+  }
+  /** Migla pagal lygį: Žema – tiesinė 90–520 m, Vidutinė / Aukšta – eksponentinė (tolis tolygiai į horizontą). */
+  function fog(view) {
+    const sc = view.scene; if (!sc || !sc.fog || N.GL_DANGUS_OFF) return;
+    const lv = view.gfxLevel || 'med', col = sc.fog.color.clone();
+    if (lv === 'low') { if (!sc.fog.isFog) sc.fog = new T.Fog(col, 90, 520); }
+    else {
+      const den = lv === 'high' ? 0.0021 : 0.0024;
+      if (!sc.fog.isFogExp2) sc.fog = new T.FogExp2(col, den); else sc.fog.density = den;
+    }
+  }
+  const sd0 = P.setDaylight;
+  P.setDaylight = function () {
+    const r = sd0.apply(this, arguments);
+    try { upgrade(this); fog(this); } catch (e) { console.error('GRAFIKA-L dangus', e); }
+    return r;
+  };
+  const al0 = P._applyLevel;
+  if (al0) P._applyLevel = function (lv) {
+    const r = al0.apply(this, arguments);
+    try { if (upgrade(this)) this.sky.material.uniforms.uQ.value = LV[lv] != null ? LV[lv] : 1; fog(this); } catch (e) { console.error('GRAFIKA-L dangus', e); }
+    return r;
+  };
+  // debesų dreifas: laikas kaupiamas tik piešiant (be priverstinio perpiešimo – ramiai stovint vaizdas nekinta)
+  const rm0 = P._renderMain;
+  if (rm0) P._renderMain = function () {
+    const now = performance.now(), u = this.sky && this.sky.material && this.sky.material.uniforms;
+    if (u && u.uT) { const dt = Math.min(0.1, Math.max(0, (now - (this._glSkyT || now)) / 1000)); u.uT.value += dt; }
+    this._glSkyT = now;
+    if (N.GL && N.GL.frame) N.GL.frame(this, now);
+    return rm0.apply(this, arguments);
+  };
+  // bendras kas-kadro kabliukas kitiems GRAFIKA-L failams (žolė, vėjas): N.GL.hooks.push((view, now) => …)
+  N.GL = N.GL || { hooks: [] };
+  N.GL.frame = (view, now) => { for (const f of N.GL.hooks) { try { f(view, now); } catch (e) { console.error('GRAFIKA-L kadras', e); } } };
+  N.GL.sky = { upgrade, fog };
+})();

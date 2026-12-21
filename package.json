@@ -18,7 +18,8 @@
     "test:ejimas": "node tools/test-sritis.js ejimas",
     "test:grafika-vidus": "node tools/test-sritis.js grafika-vidus",
     "test:grafika-laukas": "node tools/test-sritis.js grafika-laukas",
-    "test:ekranas": "node tools/test-sritis.js ekranas"
+    "test:ekranas": "node tools/test-sritis.js ekranas",
+    "test:fable": "node tools/test-sritis.js fable"
   },
   "keywords": [],
   "author": "",
