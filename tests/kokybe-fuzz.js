@@ -13,7 +13,7 @@
    Paleidimas: node tests/kokybe-fuzz.js [sėkla=33] [atvejų=28]; visi: KOKYBE_VISI=1 (200 atvejų). */
 const L = require('./kokybe/lib.js');
 const R = L.checker('kokybe-fuzz');
-const SEED = parseInt(process.argv[2], 10) || 33, NCASE = parseInt(process.argv[3], 10) || (L.VISI ? 200 : 28);
+const SEED = parseInt(process.argv[2], 10) || 33, NCASE = parseInt(process.argv[3], 10) || (L.VISI ? 200 : L.GREITAI ? 15 : 28);
 const BASE = ['jaukus-80', 'dviaukstis-180', 'su-rusiu', 'seimos-100'];
 
 /* Puslapyje: atvejo taikymas. Grąžina { tag, present(): boolean (absurdas dar projekte), why } */

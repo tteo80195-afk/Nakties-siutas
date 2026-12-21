@@ -12,7 +12,7 @@
    Paskutinė eilutė: „KOKYBE-SABLONAI: OK n/n“ arba „KRENTA …“ su sritimis. Detalės – $OUT/kokybe-sablonai.json (numatyta /tmp/namas-test-out). */
 const L = require('./kokybe/lib.js');
 const R = L.checker('kokybe-sablonai');
-const QUICK = 36, ZF_EVERY = L.VISI ? 3 : 4, MAXEX = 6;
+const QUICK = L.GREITAI ? 16 : 36, ZF_EVERY = L.VISI ? 3 : 4, MAXEX = 6;
 
 // Naršyklės pusė: vieno šablono statinės patikros (b–g)
 const PAGE_CHECK = (zf) => {

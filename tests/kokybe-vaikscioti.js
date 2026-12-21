@@ -13,6 +13,7 @@ const L = require('./kokybe/lib.js');
 const R = L.checker('kokybe-vaikscioti');
 const QUICK_TPL = ['jaukus-80', 'dviaukstis-180', 'klasika-mansarda', 'su-rusiu', 'miesto-3', 'inf-ma-0r-1m-02', 'su-garazu-180', 'seimos-100'];
 const ONLY_STAIRS = process.env.KOKYBE_LAIPTAI === '1';
+if (L.GREITAI) QUICK_TPL.splice(3);
 
 /* (1) + (2) – sienos ir durys */
 const WALLS = () => {

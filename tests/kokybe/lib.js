@@ -6,6 +6,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const APP = path.join(ROOT, 'app');
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.hdr': 'application/octet-stream', '.woff2': 'font/woff2' };
 const VISI = process.env.KOKYBE_VISI === '1' || process.argv.includes('--visi');
+const GREITAI = !VISI && process.env.KOKYBE_GREITAI === '1'; // npm run test:kokybe – mažiausia imtis (≤ 3 min visiems)
 // konsolės triukšmas, kuris nėra programos klaida (programinis WebGL, favicon)
 const NOISE = /GPU stall|GL Driver|GPU state invalid|swiftshader|SwiftShader|WebGL: too many|favicon|Automatic fallback to software WebGL|\[\.WebGL-/i;
 
@@ -79,4 +80,4 @@ function checker(name) {
   return R;
 }
 
-module.exports = { open, openTpl, templates, checker, server, VISI, ROOT, APP };
+module.exports = { open, openTpl, templates, checker, server, VISI, GREITAI, ROOT, APP };

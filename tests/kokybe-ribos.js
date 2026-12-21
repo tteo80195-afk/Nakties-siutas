@@ -8,7 +8,7 @@
    Greitai: 4 šablonai, 30 vedlio derinių (~1,5 min). Visi: KOKYBE_VISI=1 (12 šablonų, visi vedlio deriniai). */
 const L = require('./kokybe/lib.js');
 const R = L.checker('kokybe-ribos');
-const TPLS = L.VISI ? ['jaukus-80', 'seimos-100', 'dviaukstis-180', 'su-rusiu', 'miesto-3', 'l-150', 'vila-220', 'kubas-160', 'cabin-40', 'atriumas-170', 'mini-barn-60', 'dvibutis'] : ['jaukus-80', 'dviaukstis-180', 'su-rusiu', 'cabin-40'];
+const TPLS = L.GREITAI ? ['jaukus-80', 'dviaukstis-180'] : L.VISI ? ['jaukus-80', 'seimos-100', 'dviaukstis-180', 'su-rusiu', 'miesto-3', 'l-150', 'vila-220', 'kubas-160', 'cabin-40', 'atriumas-170', 'mini-barn-60', 'dvibutis'] : ['jaukus-80', 'dviaukstis-180', 'su-rusiu', 'cabin-40'];
 
 const OUTSIDE = () => {
   const p = N.App.p, s = p.site || {}, t = 2, o = [];
@@ -108,7 +108,7 @@ const MSG = () => [...document.querySelectorAll('.toast, #toast, [role="alert"],
   const combos = [];
   for (const form of FORMS) for (const fl of FL) for (const bas of [0, 1, 2]) for (const bed of [1, 3, 6]) for (const area of [40, 90, 180, 400]) combos.push({ form, fl, bas, bed, area });
   let st = 7; const rnd = () => { st = (st * 1103515245 + 12345) % 2147483648; return st / 2147483648; };
-  const list = L.VISI ? combos : Array.from({ length: 30 }, () => combos[Math.floor(rnd() * combos.length)]);
+  const list = L.VISI ? combos : Array.from({ length: L.GREITAI ? 16 : 30 }, () => combos[Math.floor(rnd() * combos.length)]);
   const wz = await pg.evaluate((list) => {
     const out = { site: [], norms: [], note: [], crash: [], codes: {} };
     for (const o of list) {

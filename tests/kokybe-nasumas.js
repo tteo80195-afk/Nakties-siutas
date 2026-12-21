@@ -7,12 +7,13 @@
        tada FPS tik išvedamas, o krenta – pagal CPU dalį ir biudžetus žemiau. Priverstinai: KOKYBE_FPS_GRIEZTAI=1.
      – CPU dalis (renderer.render JS laikas, p95): ≤ 8 ms vidutiniame, ≤ 16 ms silpname (kitaip 60 / 30 FPS nepasiekiami jokiu GPU);
      – draw calls ≤ 800, trikampiai ≤ 1 500 000 per kadrą; JS atmintis ≤ 400 MB; geometrijų ≤ 4000, tekstūrų ≤ 400;
-     – šablono atidarymas (3D pastatymas) ≤ 4 s vidutiniame.
+     – šablono atidarymas (3D pastatymas) ≤ 4 s vidutiniame (tik su tikru GPU);
+     – nutekėjimas: tas pats šablonų ratas 3 kartus – geometrijų / tekstūrų / JS atminties neturi daugėti.
    Greitai: 4 šablonai (~2 min). Visi: KOKYBE_VISI=1 (kas 12-as šablonas). Lentelė – $OUT/kokybe-nasumas.json. */
 const L = require('./kokybe/lib.js');
 const R = L.checker('kokybe-nasumas');
 const LIM = { fpsMid: 60, fpsLow: 30, p99Mid: 50, cpuMid: 8, cpuLow: 16, calls: 800, tris: 1.5e6, heapMB: 400, geos: 4000, texs: 400, openMs: 4000 };
-const QUICK = ['cabin-40', 'jaukus-80', 'dviaukstis-180', 'vila-220'];
+const QUICK = L.GREITAI ? ['jaukus-80', 'vila-220'] : ['cabin-40', 'jaukus-80', 'dviaukstis-180', 'vila-220'];
 
 const MEASURE = async (o) => {
   const v = N.App.v3, r = v.renderer;
@@ -55,16 +56,16 @@ const MEASURE = async (o) => {
     const s0 = Date.now();
     await L.openTpl(pg, id, 90000);
     const openMs = Date.now() - s0;
-    R.chk(openMs <= LIM.openMs, `${id}: atidarymas ${openMs} ms ≤ ${LIM.openMs}`, 'P');
-    for (const hq of [false, true]) {
+    if (strictFps) R.chk(openMs <= LIM.openMs, `${id}: atidarymas ${openMs} ms ≤ ${LIM.openMs}`, 'P'); else console.log(`${id}: atidarymas ${openMs} ms (programinis GPU – tik informacijai)`);
+    for (const hq of (L.GREITAI && id !== list[0] ? [false] : [false, true])) {
       await pg.evaluate((hq) => N.App.v3.setHighQuality(hq), hq);
       await pg.evaluate(() => { N.App.setCamType('top'); N.App.v3.fitView(); });
       await pg.waitForTimeout(600);
       for (const cpu of [1, 4]) {
         await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
-        const orb = await pg.evaluate(MEASURE, { ms: 2500 });
+        const orb = await pg.evaluate(MEASURE, { ms: L.GREITAI ? 1500 : 2500 });
         await pg.evaluate(() => N.App.setCamType('third')); await pg.waitForTimeout(400);
-        const wk = await pg.evaluate(MEASURE, { ms: 2000, walk: true });
+        const wk = await pg.evaluate(MEASURE, { ms: L.GREITAI ? 1200 : 2000, walk: true });
         await pg.evaluate(() => N.App.setCamType('top'));
         await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
         const tag = `${id} ${hq ? 'aukšta' : 'įprasta'} ${cpu === 1 ? 'vidutinis' : 'silpnas ×4'}`;
