@@ -141,3 +141,10 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 - ← P: Apdailos, Išorės ir Interjero prašymai dėl daikto skydelio (dukart paspaudus) – atsakyta Būsenoje „Daikto skydelio API (E1)“ (`N.ItemPanel`, `ui-item.js`); Apdailos schemos laukai `r.skirting`, `r.cornice`, `o.sillMat`, laiptų `finish` – `core/schema.js`.
 - ← L: cokolis (pasiūlymas B) – `core/takeoff.js` terrain(): kai `p.site.prep === 'B'`, eilutė PAM-08 × `prepOptions(p)` B `q.plinth` m² (etapas „found“, su pagrindimu; testas `tests/p-cokolis.js`). `renderEmpty()` – Aplinkos skirtukuose užrašo nėra.
 - → L: K pridėjo `APL-COK-01` („Cokolio / atraminė juosta, 25 cm (aukštesnis cokolis)“). Jei cokoliui tinka jis – pakeiskite kodą `terrain.js` prepOptions B eilutėje, P sąmatoje pakeis tą patį (kad pasiūlymo kaina = sąmata).
+
+## ← ĖJIMAS 33: kabliukai `parts3d/e-view.js` (šaka `darbas/ejimas`)
+- `_walkStep`, po `if (K('KeyA')) s -= 1;`: `if (this._walkIn) { const g = this._walkIn(dt, f, s); f = g[0]; s = g[1]; }` – pultelio kairė lazdelė (analoginė kryptis) ir apsisukimas vietoje (`e4-ejimas-valdymas.js`); be failo – nieko nekeičia.
+- `_walkStep`, `const vmax = run ? 400 : 150, L = …` → `const L = Math.hypot(f, s), gt = this._walkGait ? this._walkGait(run, L) : null, vmax = gt ? gt.v : run ? 400 : 150;` – eisenos greitis (lėtas 75 / ėjimas 150 / risnojimas 260 / bėgimas 420).
+- `_walkStep`, `const acc = (run ? 1100 : 800) * dt` → `(gt ? gt.a : run ? 1100 : 800) * dt` – įsibėgėjimas 0,2–0,26 s kiekvienai eisenai.
+- `_walkStep`, `const dec = 700 * dt` → `(w.dec || 700) * dt` – sustojimas per 0,22 s ir bėgant (anksčiau iš 400 cm/s – 0,57 s).
+- Kiti mano failai tik apgaubia prototipą (`_figAnim`, `_figTread`, `figState`, `_doorsTick`, `_walkStep`, `_tick`, `dispose`) – `e2-figura.js`, `e3-grafika.js`, `app.js`, `index.html` nekeisti.
