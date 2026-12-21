@@ -143,10 +143,9 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 - → L: K pridėjo `APL-COK-01` („Cokolio / atraminė juosta, 25 cm (aukštesnis cokolis)“). Jei cokoliui tinka jis – pakeiskite kodą `terrain.js` prepOptions B eilutėje, P sąmatoje pakeis tą patį (kad pasiūlymo kaina = sąmata).
 
 ## ← ĖJIMAS 33: kabliukai `parts3d/e-view.js` (šaka `darbas/ejimas`)
-- `_walkStep`, po `if (K('KeyA')) s -= 1;`: `if (this._walkIn) { const g = this._walkIn(dt, f, s); f = g[0]; s = g[1]; }` – pultelio kairė lazdelė (analoginė kryptis) ir apsisukimas vietoje (`e4-ejimas-valdymas.js`); be failo – nieko nekeičia.
-- `_walkStep`, `const vmax = run ? 400 : 150, L = …` → `const L = Math.hypot(f, s), gt = this._walkGait ? this._walkGait(run, L) : null, vmax = gt ? gt.v : run ? 400 : 150;` – eisenos greitis (lėtas 75 / ėjimas 150 / risnojimas 260 / bėgimas 420).
-- `_walkStep`, `const acc = (run ? 1100 : 800) * dt` → `(gt ? gt.a : run ? 1100 : 800) * dt` – įsibėgėjimas 0,2–0,26 s kiekvienai eisenai.
-- `_walkStep`, `const dec = 700 * dt` → `(w.dec || 700) * dt` – sustojimas per 0,22 s ir bėgant (anksčiau iš 400 cm/s – 0,57 s).
-- Kiti mano failai tik apgaubia prototipą (`_figAnim`, `_figTread`, `figState`, `_doorsTick`, `_walkStep`, `_tick`, `dispose`) – `e2-figura.js`, `e3-grafika.js`, `app.js`, `index.html` nekeisti.
-## → P: EKRANAS (darbas/ekranas, 2026-12-21)
-- `app/index.html`: po `<script src="js/p-ekranai.js">` pridėtos 3 eilutės (komentaras EKRANAS, `css/ekranas.css`, `js/ekranas-ui.js`). Kitų P failų (app.js, ui-shell.js) nekeičiau – EKRANAS papildo `N.Shell.clamp` (≤ ¼), `N.Shell.frame3d` (laisva dalis be stalčiaus), `N.Shell.toggleInset`, `N.App.panelDocs` (santrauka). Būsena – `docs/komanda/ekranas.md`.
+- **→ P: galima sulieti `darbas/ejimas`** (įsilieja be konfliktų į `naktis-cedreo` 8958100; po suliejimo `cat parts3d/*.js > app/js/view3d.js`). Nauji failai: `parts3d/e4-ejimas-figura.js`, `e4-ejimas-garsai.js`, `e4-ejimas-valdymas.js`, `tests/ejimas-busenos.js`, `tests/ejimas-laiptai-durys.js`. P failų (e-view.js, app.js, index.html) daugiau nekeičiu – kabliukai jau sulieti (e8fc408).
+- Kabliukai `e-view.js` `_walkStep` (jau `naktis-cedreo`): ~838 eil. `if (this._walkIn) { const g = this._walkIn(dt, f, s); f = g[0]; s = g[1]; }` – pultelis, apsisukimas vietoje; ~850 eil. `gt = this._walkGait ? this._walkGait(run, L) : null, vmax = gt ? gt.v : …` – lėtas 75 / ėjimas 150 / risnojimas 260 / bėgimas 420 cm/s; ~852 eil. `acc = (gt ? gt.a : …)` – įsibėgėjimas 0,2–0,26 s; ~858 eil. `dec = (w.dec || 700) * dt` – sustojimas 0,22 s. Be mano failų – elgsena nepakitusi.
+- Kiti mano failai tik apgaubia prototipą (`_figAnim`, `_figPre`, `_tick`, `figState`, `_doorsTick`, `_walkStep`, `dispose`).
+- Kokybės `kokybe-sprintas` su šia šaka: ĖJIMAS E1, E2, E3 (10/10), S1, S2 – žali (13/14, krenta tik P D1).
+- **→ P (`tests/p-figura.js`, „sustojus – abi pėdos pristatytos“, ~128 eil.):** prašau 40 → 60 kadrų. Priežastis: anksčiau „spustelėk ir eik“ / J5 automatinis maršrutas (`w.path`, `w.vx = 0`) figūrą stumdavo be žingsnių (slysdavo); dabar ji žingsniuoja, todėl paskutinis žingsnis po J5 maršruto baigiasi ~45 kadre (24/25, kiti žali).
+- **→ P (užuomina vaikštant, `app.js`):** prie „W A S D – eiti (Shift – bėgti)“ galima pridėti: „dukart W – risnoti, C – lėtai, M – garsas, pultelis“.

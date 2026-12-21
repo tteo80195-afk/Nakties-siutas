@@ -95,9 +95,12 @@
   if (_fa) P._figAnim = function (dt) {
     const S0 = this._figS, w = this.walk;
     // perkelta (teleportas, „Ištrauk mane“, testai) – pėdos statomos iš naujo ant pakopų / grindų, ne paliekamos senoje vietoje
+    const now = performance.now();
     if (S0 && S0.init) {
-      const mv = Math.hypot(w.x - S0.x, w.y - S0.y), v = Math.hypot(w.vx || 0, w.vy || 0);
-      if (mv > Math.max(15, (v + 60) * Math.max(dt, 1 / 60) * 2.5) || w.level !== S0.level) S0.init = false;
+      // riba – pagal tikrai praėjusį laiką (lėti kadrai, pvz. programinis GPU ~1 k/s, nėra teleportas)
+      const mv = Math.hypot(w.x - S0.x, w.y - S0.y), v = Math.max(Math.hypot(w.vx || 0, w.vy || 0), 450 * (w.path && w.path.length ? 1 : 0));
+      const el = Math.max(dt, 1 / 60, S0.ejT ? Math.min(2, (now - S0.ejT) / 1000) : 0);
+      if (mv > Math.max(15, (v + 60) * el * 2.5) || Math.abs(w.level - S0.level) > 1) S0.init = false;
     }
     const sw0 = S0 && S0.init ? S0.feet[0].sw : false, sw1 = S0 && S0.init ? S0.feet[1].sw : false;
     const fresh = !S0 || !S0.init;
@@ -116,13 +119,14 @@
     }
     // „spustelėk ir eik“ (maršrutas) – e-view.js w.vx nenaudoja (0), figūra slysdavo be žingsnių: greitis – iš poslinkio
     let vx0 = null, vy0 = null;
-    if (S0 && S0.init && dt > 0 && Math.hypot(w.vx || 0, w.vy || 0) < 1) {
+    if (S0 && S0.init && dt > 0 && w.path && w.path.length && Math.hypot(w.vx || 0, w.vy || 0) < 1) {
       const ddx = w.x - S0.x, ddy = w.y - S0.y;
       if (Math.hypot(ddx, ddy) > 0.3) { vx0 = w.vx; vy0 = w.vy; w.vx = ddx / dt; w.vy = ddy / dt; }
     }
     let r;
     try { r = _fa.call(this, dt); } finally { if (vx0 !== null || vy0 !== null) { w.vx = vx0; w.vy = vy0; } }
     const S = this._figS;
+    if (S) S.ejT = now;
     if (!S || !S.init) return r;
     // ką tik pastatyta laiptuose – abi pėdos ant tos pakopos, kuri po kūno centru (ne ant žemesnės, jei centras prie pakopos krašto)
     if (fresh && S.stair && this.treadY && this._ejPlant(S)) r = _fa.call(this, 0) || r;
@@ -171,11 +175,11 @@
   P._ejPost = function (S, dt, sw) {
     const w = this.walk, q = this._ejQ(), ej = this._ej || {}, bones = this._fig.userData.parts.bones;
     const H = N.clamp(this.userHeight || 175, 100, 230) / 100;
-    if (S.reach == null) { S.reach = 0; S.gait = 'idle'; S.log = []; S.vy = 0; S.fy0 = w.fy; S.surface = null; S.lead = 0; S.gaitT = 0; }
+    if (S.reach == null) { S.reach = 0; S.gait = 'idle'; S.log = []; S.ejVy = 0; S.fy0 = w.fy; S.surface = null; S.lead = 0; S.gaitT = 0; }
     // --- vertikalus greitis (laiptai aukštyn / žemyn) ---
     const vy = dt > 0 ? (w.fy - S.fy0) / dt : 0;
     S.fy0 = w.fy;
-    S.vy += (vy - S.vy) * Math.min(1, dt * 8);
+    S.ejVy += (vy - S.ejVy) * Math.min(1, dt * 8);
     // --- eisenos būsena ---
     const inN = w.inN || 0, input = inN !== S.inN0 || !!(w.path && w.path.length) || !!ej.pivot;
     S.inN0 = inN;
@@ -184,8 +188,8 @@
     let g;
     if (ej.pivot || (spd < 25 && Math.abs(S.turn) > 1.4)) g = 'turn';
     else if (spd < 12 && !S.loco) g = 'idle';
-    else if (S.stair && S.vy > 0.04) g = 'stairsUp';
-    else if (S.stair && S.vy < -0.04) g = 'stairsDown';
+    else if (S.stair && S.ejVy > 0.04) g = 'stairsUp';
+    else if (S.stair && S.ejVy < -0.04) g = 'stairsDown';
     else if (!input && spd > 12) g = 'stop';
     else if (input && spd < tgt * 0.85 && (S.gait === 'idle' || S.gait === 'start' || S.gait === 'turn' || S.gait === 'stop')) g = 'start';
     else g = E.gaitOf ? E.gaitOf(spd) : spd < 205 ? 'walk' : 'run';
@@ -284,7 +288,7 @@
     o.steps = (S && S.steps) || 0;
     o.quality = this._ejQ();
     o.log = S && S.log ? S.log.slice() : [];
-    o.vy = S && S.vy ? Math.round(S.vy * 1000) / 1000 : 0;
+    o.vy = S && S.ejVy ? Math.round(S.ejVy * 1000) / 1000 : 0;
     o.wgait = this.walk.gait || 'walk';
     if (S && S.reach > 0.01 && this._fig) {
       // plaštakos galas (pasaulio m) – testams: ar ranka pasiekė rankeną
