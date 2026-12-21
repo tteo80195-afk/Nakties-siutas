@@ -83,6 +83,12 @@ for (const id of TPL) {
   if (!lazy || !same || !fresh) bad.push(`tingumas ${lazy}, talpykla ${same}, nauja po _rev ${fresh}`);
   chk(!bad.length, `${id}: D (${Date.now() - t0} ms) – plotai = auksiniai (naud ${A.naud.toFixed(2)}, statybinis ${A.build.toFixed(2)}), ${nr} kambarių netArea, ${covered} sienų raktų, ${D.slabs.length} perdangos, ${D.roofs.length} stogai, takeoff ${D.takeoff.lines.length} eil.${extra}`, bad.slice(0, 4).join(' || '));
 }
+// A schema: r.tileZones, r.ceilP – netinkama forma duoda tik įspėjimą (ne klaidą)
+if (N.Core.validate) {
+  const v = N.Core.validate({ schema: 2, settings: {}, walls: [], levels: [{ idx: 0, height: 280 }], rooms: [{ id: 'r1', level: 0, type: 'bath', pts: [[0, 0], [300, 0], [300, 300], [0, 300]], tileZones: [{ preset: 'shower', edge: 0, s0: 50, s1: 10, y0: 0, y1: 'a' }], ceilP: 5 }], openings: [], items: [] });
+  const w = (v.warnings || []).join(' | ');
+  chk(/tileZones\[0\]\.y1/.test(w) && /s1 < s0/.test(w) && /ceilP – reikia objekto/.test(w) && !(v.errors || []).some((e) => /tileZones|ceilP/.test(e)), 'schema: r.tileZones / r.ceilP – netinkama forma = įspėjimai', w.slice(0, 200));
+}
 const ms = Date.now() - T0;
 chk(ms <= 10000, `trukmė ${ms} ms ≤ 10 s`);
 if (JSON_MODE) { console.log(JSON.stringify(JSON_OUT)); process.exit(0); }

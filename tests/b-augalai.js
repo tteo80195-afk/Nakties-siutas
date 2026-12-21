@@ -27,7 +27,7 @@ srv.listen(0, async () => {
     const p = A.p; p.items = p.items.filter((i) => !N.ITEMS[i.cat].outdoor); // be šablono augalų
     const hb = N.houseBBox(p), sb = N.G.bbox(N.sitePolygon(p));
     // katalogas
-    const sp = window.SHEET_PLANTS, cat = sp.filter((x) => N.ITEMS[x.id] && N.ITEMS[x.id].outdoor && N.ITEMS[x.id].grp === 'Aplinka');
+    const sp = window.SHEET_PLANTS, cat = sp.filter((x) => !/^AUG-N/.test(x.id) && N.ITEMS[x.id] && N.ITEMS[x.id].outdoor && N.ITEMS[x.id].grp === 'Aplinka'); // K lapo rūšys (L papildymai AUG-N… – plants-extra.js)
     const src = N.priceSource(N.ITEMS['AUG-T02']);
     // augalai: beržas (laisvas), liepa (katalogo daiktas, susietas), gyvatvorė iš tujų „Smaragd“ 10 m, 3 liepos prie namo (įspėjimams)
     const birch = S.add(p, { kind: 'plant', geom: { t: 'point', pts: [[sb.x0 + 500, sb.y1 - 400]] }, cfg: { species: 'AUG-T03' } });

@@ -131,6 +131,13 @@
 
   /* ---------- Kambarių tipai (bazė; pilnas sąrašas catalog.js) ---------- */
   N.isOutdoor = (r) => !!(N.ROOM_TYPES && N.ROOM_TYPES[r.type] && N.ROOM_TYPES[r.type].outdoor);
+  /* E13b (app/js/p-erdves.js): erdvės – ne patalpos. 'void' – tuštuma / antresolė (be grindų, apatinė patalpa dvigubo aukščio),
+     'attic' – neįrengta pastogė (grindys yra, be apdailos, nešildoma). Abi – aukšto kontūre (sienos ir stogas tęsiasi), bet ne plotas ir ne normos. */
+  N.isVoid = (r) => !!r && r.type === 'void';
+  N.isAttic = (r) => !!r && r.type === 'attic';
+  N.isSpace = (r) => !!r && (r.type === 'void' || r.type === 'attic');
+  /** Tuštumos kraštas prie šių tipų patalpų – atviras (be sienos, su turėklu); prie kitų (miegamasis, vonia ir pan.) – siena. */
+  N.VOID_OPEN = { void: 1, corridor: 1, hall: 1, living: 1, dining: 1, kitchen: 1, room: 1, office: 1, gym: 1 };
 
   /* ---------- Sienų skaičiavimas iš kambarių ---------- */
   // talpykla atskira kiekvienam projekto objektui: šablonų miniatiūros nesimaišo su atidarytu projektu
@@ -199,8 +206,13 @@
     // Išorės kontūrai iš išorinių atkarpų
     const loops = chainLoops(raw.filter((s) => s.ext));
 
+    // E13b: tuštumos kraštas prie atviros patalpos (koridorius, svetainė…) – be sienos; prie kitos patalpos (ne tuštumos) – turėklas
+    const byId = new Map(indoor.map((r) => [r.id, r]));
+    const openSeg = (s) => s.rooms.length === 2 && s.rooms.some((id) => N.isVoid(byId.get(id))) && s.rooms.every((id) => N.VOID_OPEN[(byId.get(id) || {}).type]);
+    const rails = raw.filter((s) => openSeg(s) && !s.rooms.every((id) => N.isVoid(byId.get(id)))).map((s) => ({ a: s.a, b: s.b, rooms: s.rooms }));
+
     // Sujungiame kolinearias atkarpas tos pačios rūšies
-    const merged = mergeCollinear(raw);
+    const merged = mergeCollinear(rails.length || indoor.some(N.isVoid) ? raw.filter((s) => !openSeg(s)) : raw);
     const walls = merged.map((s, i) => ({
       id: 'd' + li + '_' + i,
       a: s.a, b: s.b,
@@ -214,7 +226,7 @@
       walls.push({ id: w.id, a: w.a, b: w.b, t: w.t || S.intWall, ext: !!w.ext, derived: false, rooms: [], kind: w.kind || 'wall', bearing: w.bearing === true, ...(W ? { key: 'm:' + w.id } : null) })
     );
     if (W) walls.forEach((w) => W.apply(p, w)); // storis = Σ sluoksnių (numatytieji – 40 / 12 cm kaip v1), bearing iš wallProps
-    const res = { walls, loops, rooms: indoor, raw };
+    const res = { walls, loops, rooms: indoor, raw, rails };
     res.openings = attachOpenings(p, li, walls);
     pc.m.set(ck, res);
     return res;
@@ -435,6 +447,7 @@
     // V2-E3: v1 projektas → schema 2. Jau migruotas (schema 2) – nemigruojamas dar kartą: atšaukimo / pakartojimo būsena (App.restore)
     // turi likti tiksliai tokia, kokia įrašyta istorijoje (SCN-10); įkeliant iš saugyklos storage.js migruoja visada.
     if (N.Core && N.Core.migrate && out.schema !== (N.Core.SCHEMA || 2)) N.Core.migrate(out);
+    if (N.Apsaugos) N.Apsaugos.sanitize(out); // E12: sugadinti duomenys (NaN, < 3 taškai, dubliai) neįsileidžiami
     return out;
   };
 

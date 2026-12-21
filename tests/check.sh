@@ -140,6 +140,13 @@ echo "--- E3 aukštai +3/−2 (P)"; timeout 600 node $R/tests/p-aukstai.js 2>&1 
 echo "--- E3 bendros sienos tempimas (P)"; timeout 600 node $R/tests/p-bendra-siena.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- E3 slaptas kambarys (P)"; timeout 600 node $R/tests/p-slaptas-kambarys.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- E3 nuovažos ir požeminis garažas (P)"; timeout 600 node $R/tests/p-nuovaza.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Statybų video maršrutas (P/K)"; timeout 600 node $R/tests/p-statybu-video.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- 3D stogo / fasado pažymėjimas (P/X)"; timeout 600 node $R/tests/p-3d-stogo-pick.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Kainos juostelės pokytis (P/L)"; timeout 600 node $R/tests/p-kainos-pokytis.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- E13 10 etaloninių namų (P)"; timeout 600 node $R/tests/p-etalonai-10.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- E5 šablonai, filtras, vedlys (P)"; timeout 600 node $R/tests/p-sablonai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- E13b tuštuma, pastogė, lubų aukštis (P)"; timeout 600 node $R/tests/p-erdves.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- E12 apsaugos (P)"; timeout 600 node $R/tests/p-apsaugos.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- auksiniai vaizdai (V2-E0)"; timeout 900 node "$R/tests/golden.js" --check 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 # V2: auksiniai vaizdai negali keistis be įrašo docs/golden-changes.md
 if [ -n "$(cd "$R" && git diff --name-only HEAD -- tests/golden 2>/dev/null)" ] && [ -z "$(cd "$R" && git diff --name-only HEAD -- docs/golden-changes.md 2>/dev/null)" ]; then echo "KRITO: tests/golden pakeisti be įrašo docs/golden-changes.md"; bad=1; fi

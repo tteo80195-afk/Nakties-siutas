@@ -37,7 +37,9 @@ srv.listen(0, async () => {
   await pg.selectOption('#f-pf-soil', ''); await pg.selectOption('#f-pf-light', 'shade'); await pg.selectOption('#f-pf-price', '10'); await pg.waitForTimeout(300);
   const sh = await opts();
   const shOk = await pg.evaluate((ids) => ids.every((id) => { const r = window.SHEET_PLANTS.find((x) => x.id === id), P = N.PRICES[id]; return /pavėsis/.test(String(r.light).replace(/pusiau pavėsis/g, '')) && P.m + P.d <= 10; }), sh.ids);
-  ok(all.ids.length === 31 && ev.ids.length === 11 && evOk && ac.ids.join() === 'AUG-V01' && sh.ids.length >= 1 && shOk && /Tinka \d+ iš 31/.test(sh.txt), `filtrai: visi ${all.ids.length}, visžaliai ${ev.ids.length}, rūgštus dirvožemis ${ac.ids.join()}, pavėsis + iki 10 € – ${sh.ids.join(', ')} („${sh.txt.trim()}“)`);
+  // rūšių skaičius – iš katalogo (K lapas 31 rūšis + L plants-extra.js papildymai)
+  const exp = await pg.evaluate(() => { const c = window.SHEET_PLANTS.filter((x) => N.ITEMS[x.id] && N.ITEMS[x.id].outdoor && N.ITEMS[x.id].grp === 'Aplinka'); return { all: c.length, base: c.filter((x) => !/^AUG-N/.test(x.id)).length, ev: c.filter((x) => /Spygliuotis|Visžalis/.test(x.group)).length }; });
+  ok(exp.base === 31 && all.ids.length === exp.all && ev.ids.length === exp.ev && ev.ids.filter((id) => !/^AUG-N/.test(id)).length === 11 && evOk && ac.ids.join() === 'AUG-V01' && sh.ids.length >= 1 && shOk && new RegExp('Tinka \\d+ iš ' + exp.all).test(sh.txt), `filtrai: visi ${all.ids.length}, visžaliai ${ev.ids.length}, rūgštus dirvožemis ${ac.ids.join()}, pavėsis + iki 10 € – ${sh.ids.join(', ')} („${sh.txt.trim()}“)`);
   await pg.click('#dock [data-tool="select"]'); await pg.waitForTimeout(300);
 
   // 2. Pirkinių sąrašas

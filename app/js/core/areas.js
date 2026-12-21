@@ -17,6 +17,9 @@
   const allLevels = (p) => p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length).sort((a, b) => a - b);
   const indoor = (p, li) => p.rooms.filter((r) => (li == null || r.level === li) && !N.isOutdoor(r) && r.pts.length >= 3);
   const roomName = (r) => r.name || (N.ROOM_TYPES[r.type] || {}).name || 'Patalpa';
+  // E13b (p-erdves.js): tuštuma – ne plotas, neįrengta pastogė – atskira eilutė (ne naudingasis ir ne bendrasis); model.js N.isVoid / N.isAttic
+  const isV = (r) => !!(N.isVoid && N.isVoid(r)), isA = (r) => !!(N.isAttic && N.isAttic(r));
+  const isSp = (r) => isV(r) || isA(r);
   // atmintinė pagal projekto versiją (_rev), kaip N.Norms
   const memo = new WeakMap();
   function cached(p, key, fn) {
@@ -115,11 +118,15 @@
   function levelGross(p, li) {
     const g = N.levelGeom(p, li);
     const d = (p.settings.extWall || 40) / 2;
-    let a = indoor(p, li).reduce((s, r) => s + G.absArea(r.pts), 0);
+    const all = indoor(p, li).reduce((s, r) => s + G.absArea(r.pts), 0);
+    let a = all;
     g.loops.forEach((L, k) => {
       const hole = g.loops.some((M, j) => j !== k && G.absArea(M) > G.absArea(L) && G.inPoly(G.centroid(L), M));
       a += G.perimeter(L) * d + (hole ? -4 : 4) * d * d;
     });
+    // E13b: tuštuma ir neįrengta pastogė – ne aukšto plotas; kontūro priedas mažinamas proporcingai (be erdvių – nepakinta)
+    const sp = isSp ? indoor(p, li).filter(isSp).reduce((s, r) => s + G.absArea(r.pts), 0) : 0;
+    if (sp > 0) a = all > sp ? a * (all - sp) / all : 0;
     return a / 1e4;
   }
 
@@ -294,9 +301,11 @@
   function computeAreas(p) {
     const levels = allLevels(p).map((li) => {
       const L = lvl(p, li);
-      const o = { li, name: N.levelName(li), gross: levelGross(p, li), axis: indoor(p, li).reduce((s, r) => s + G.absArea(r.pts), 0) / 1e4, gyv: 0, pag: 0, neg: 0, excluded: 0, rooms: [] };
+      const o = { li, name: N.levelName(li), gross: levelGross(p, li), axis: indoor(p, li).filter((r) => !isV(r)).reduce((s, r) => s + G.absArea(r.pts), 0) / 1e4, gyv: 0, pag: 0, neg: 0, excluded: 0, rooms: [] };
       indoor(p, li).forEach((r) => {
+        if (isV(r)) return; // tuštuma: grindų nėra – ne plotas (axis irgi be jos – perdanga ten nestatoma)
         const a = netArea(p, r);
+        if (isA(r)) { o.attic = (o.attic || 0) + a; o.rooms.push({ id: r.id, name: roomName(r), type: r.type, cls: 'pst', area: a, low: 0, net: a }); return; }
         const cls = classOf(r);
         // Patalpų dalys, žemesnės nei 1,6 m, į plotą neįskaičiuojamos (STR 2.02.01:2004 4.24 p.; mansardos pakraščiai)
         const low = Math.min(a, lowArea(p, r));
@@ -331,7 +340,7 @@
     const foot = g0 ? g0.gross : 0;
     return {
       levels,
-      gyv: sum('gyv'), pag: sum('pag'), naud: sum('naud'), neg: sum('neg'), all: sum('all'), bend: sum('all'), gross: sum('gross'), excluded: sum('excluded'),
+      gyv: sum('gyv'), pag: sum('pag'), naud: sum('naud'), neg: sum('neg'), all: sum('all'), bend: sum('all'), gross: sum('gross'), excluded: sum('excluded'), ...(levels.some((l) => l.attic) ? { attic: levels.reduce((s, l) => s + (l.attic || 0), 0) } : null),
       // V2-E2 vardai: bendr – bendrasis (STR), build – statybinis (išorinis kontūras), axis – patalpų poligonai iki sienų ašių (kiekiams)
       bendr: sum('all'), build: sum('gross'), axis: sum('axis'),
       terrace, terGround, balcony: terrace - terGround + roofTer, roofTerrace: roofTer, footprint: foot, site, cover: site ? foot / site : 0,
@@ -339,7 +348,7 @@
   }
 
   /* ---------- Plotų lentelė pagal LT sąvokas (ekranui ir PDF) ---------- */
-  const CLS_LT = { gyv: 'gyvenamoji', pag: 'pagalbinė', neg: 'negyvenamoji' };
+  const CLS_LT = { gyv: 'gyvenamoji', pag: 'pagalbinė', neg: 'negyvenamoji', pst: 'neįrengta pastogė' };
   const AREA_NOTES = [
     'Gyvenamasis plotas – gyvenamųjų kambarių (svetainės, valgomojo, miegamųjų, kabineto ir pan.) grindų plotų suma.',
     'Pagalbinis plotas – kitų šildomų patalpų (virtuvės, vonių, WC, koridorių, holų, sandėliukų, techninių) plotų suma.',
@@ -354,7 +363,7 @@
     const r2 = (v) => Math.round(v * 100) / 100;
     const fm = (v) => N.fmtN(v, 2);
     const rows = [];
-    const ord = { gyv: 0, pag: 1, neg: 2 };
+    const ord = { gyv: 0, pag: 1, neg: 2, pst: 3 };
     A.levels.forEach((l) => {
       rows.push({ kind: 'level', level: l.li, cells: [l.name, '', '', ''] });
       l.rooms.slice().sort((a, b) => ord[a.cls] - ord[b.cls] || b.area - a.area).forEach((r) => rows.push({ kind: 'room', level: l.li, id: r.id, cls: r.cls, area: r2(r.area), low: r2(r.low), cells: [r.name, CLS_LT[r.cls], fm(r.area), r.low > 0.005 ? fm(r.low) : ''] }));
@@ -362,9 +371,9 @@
       if (l.terrace > 0.005) rows.push({ kind: 'out', level: l.li, area: r2(l.terrace), cells: [l.li <= 0 ? 'Terasos' : 'Balkonai, terasos', 'lauko', fm(l.terrace), ''] });
     });
     if (A.roofTerrace > 0.005) rows.push({ kind: 'out', level: null, area: r2(A.roofTerrace), cells: ['Terasos ant stogo', 'lauko', fm(A.roofTerrace), ''] });
-    const totals = { gyvenamasis: r2(A.gyv), pagalbinis: r2(A.pag), naudingasis: r2(A.naud), negyvenamasis: r2(A.neg), bendrasis: r2(A.bend), neiskaiciuota: r2(A.excluded), terasos: r2(A.terGround), balkonai: r2(A.balcony), statybinis: r2(A.gross) };
+    const totals = { ...(A.attic > 0.005 ? { pastoge: r2(A.attic) } : null), gyvenamasis: r2(A.gyv), pagalbinis: r2(A.pag), naudingasis: r2(A.naud), negyvenamasis: r2(A.neg), bendrasis: r2(A.bend), neiskaiciuota: r2(A.excluded), terasos: r2(A.terGround), balkonai: r2(A.balcony), statybinis: r2(A.gross) };
     [['Gyvenamasis plotas', A.gyv], ['Pagalbinis plotas', A.pag], ['Naudingasis plotas', A.naud], ...(A.neg > 0.005 ? [['Negyvenamųjų patalpų plotas', A.neg]] : []), ['Bendrasis plotas', A.bend],
-      ...(A.excluded > 0.005 ? [['Neįskaičiuota (žemiau 1,6 m)', A.excluded]] : []), ...(A.terGround > 0.005 ? [['Terasos (atskirai)', A.terGround]] : []), ...(A.balcony > 0.005 ? [['Balkonai ir stogo terasos (atskirai)', A.balcony]] : []),
+      ...(A.excluded > 0.005 ? [['Neįskaičiuota (žemiau 1,6 m)', A.excluded]] : []), ...(A.attic > 0.005 ? [['Neįrengta pastogė (atskirai)', A.attic]] : []), ...(A.terGround > 0.005 ? [['Terasos (atskirai)', A.terGround]] : []), ...(A.balcony > 0.005 ? [['Balkonai ir stogo terasos (atskirai)', A.balcony]] : []),
       ['Statybinis plotas (išorinis kontūras)', A.gross]].forEach(([n, v]) => rows.push({ kind: 'total', area: r2(v), raw: v, cells: [n, '', fm(v), ''] }) /* TK-302: raw – neapvalintas (vienas apvalinimas rodant) */);
     return { cols: ['Patalpa', 'Paskirtis', 'Plotas, m²', 'Neįskaičiuota < 1,6 m, m²'], rows, totals, notes: AREA_NOTES.slice() };
   }
@@ -378,6 +387,7 @@
     if (A.neg > 0.05) h += row('Negyvenamosios patalpos', A.neg, compact ? '' : 'garažas');
     h += row('Bendrasis plotas', A.bend, compact ? '' : 'naudingasis + negyvenamosios, be terasų');
     if (A.excluded > 0.05) h += row('Neįskaičiuota: žemiau 1,6 m', A.excluded, compact ? '' : 'mansardos pakraščiai po šlaitu');
+    if (A.attic > 0.05) h += row('Neįrengta pastogė', A.attic, compact ? '' : 'atskirai, į naudingąjį ir bendrąjį plotą neįeina');
     if (A.terGround > 0.05) h += row('Terasos', A.terGround, compact ? '' : 'atskirai, į bendrąjį plotą neįeina');
     if (A.balcony > 0.05) h += row('Balkonai ir stogo terasos', A.balcony, compact ? '' : 'atskirai');
     h += row('Statybinis plotas', A.gross, compact ? '' : 'pagal išorinį sienų kontūrą');
@@ -399,12 +409,12 @@
   function roomArea(p, r) {
     const l = areasCached(p).levels.find((x) => x.li === r.level);
     const o = l && l.rooms.find((x) => x.id === r.id);
-    return o ? o.area : roomNetArea(p, r);
+    return o ? o.area : isV(r) ? 0 : roomNetArea(p, r);
   }
   /** Aukšto plotai: {naud, bend, gyv, pag, neg, gross, axis, rooms}. */
   const levelArea = (p, li) => areasCached(p).levels.find((x) => x.li === li) || { li, naud: 0, bend: 0, all: 0, gyv: 0, pag: 0, neg: 0, gross: 0, axis: 0, excluded: 0, rooms: [] };
   /** Grynasis plotas rodiniams ir kiekiams (buvęs N.roomNetArea): patalpai – netArea, lauko zonai – jos plotas. */
-  const roomNetArea = (p, r) => (N.isOutdoor(r) ? G.absArea(r.pts) / 1e4 : netArea(p, r));
+  const roomNetArea = (p, r) => (N.isOutdoor(r) ? G.absArea(r.pts) / 1e4 : isV(r) ? 0 : netArea(p, r));
 
   const pub = (f) => function (...a) { G = N.G; return f.apply(this, a); };
   const A = pub(areasCached);

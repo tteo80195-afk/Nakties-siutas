@@ -2357,11 +2357,16 @@ vec3 NamasAgX( vec3 color ) {
     for (const r of rooms) {
       const hb = holesIn(r, below);
       const pick = { kind: 'room', id: r.id };
+      // E13b (b5-erdves.js): tuštuma – be grindų ir perdangos (lieka tik lubos aukščiau); neįrengta pastogė – tik perdanga, be apdailos ir lubų
+      const isV = N.isVoid && N.isVoid(r), isA = N.isAttic && N.isAttic(r);
+      if (isV) { buildVoidCeil(ctx, li, r, L, z0, pick); continue; }
       // apdaila
-      const fin = new T.Mesh(flatGeo(r.pts, M(z0) + 0.012, hb), matOf(floorMatId(r)));
-      fin.receiveShadow = true;
-      Object.assign(fin.userData, { stage: 'interior', level: li, part: 'floor', pick, disposable: true });
-      root.add(fin); ctx.pick.set(r.id, fin);
+      if (!isA) {
+        const fin = new T.Mesh(flatGeo(r.pts, M(z0) + 0.012, hb), matOf(floorMatId(r)));
+        fin.receiveShadow = true;
+        Object.assign(fin.userData, { stage: 'interior', level: li, part: 'floor', pick, disposable: true });
+        root.add(fin); ctx.pick.set(r.id, fin);
+      }
       // konstrukcija
       let y0, y1, st;
       if (li === 0) { y0 = -0.3; y1 = 0.0; st = 'found'; }
@@ -2371,11 +2376,15 @@ vec3 NamasAgX( vec3 color ) {
       sl.receiveShadow = true; sl.castShadow = li > 0;
       Object.assign(sl.userData, { stage: st, level: li, part: 'slab', pick, disposable: true });
       root.add(sl);
-      // lubos
-      const hc = holesIn(r, here);
+      if (isA) { ctx.pick.set(r.id, sl); continue; }
+      // lubos (E13b: r.ceilH – žemesnės lubos; tuštuma virš patalpos – lubų toje vietoje nėra, patalpa dvigubo aukščio)
+      const VC = voidCeilOf(p, r);
+      if (VC.skip) continue;
+      const hc = holesIn(r, here).concat(VC.holes);
+      const cH = N.roomCeilH ? N.roomCeilH(p, r) : L.height;
       const cm = matOf(r.ceil || 'ceil-gk-white', { side: T.BackSide });
-      const ce = new T.Mesh(flatGeo(r.pts, M(z0 + L.height) - 0.003, hc), cm);
-      (ctx.ceils || (ctx.ceils = [])).push({ mesh: ce, room: r, level: li, y: M(z0 + L.height) - 0.003, holes: hc });
+      const ce = new T.Mesh(flatGeo(r.pts, M(z0 + cH) - 0.003, hc), cm);
+      (ctx.ceils || (ctx.ceils = [])).push({ mesh: ce, room: r, level: li, y: M(z0 + cH) - 0.003, holes: hc });
       atticCeil(ctx, li, r, ce);
       ce.receiveShadow = true;
       Object.assign(ce.userData, { stage: 'interior', level: li, part: 'ceil', disposable: true });
@@ -2385,6 +2394,7 @@ vec3 NamasAgX( vec3 color ) {
 
   /* ---------- Lauko zonos ---------- */
   function buildOutdoor(ctx) {
+    safe(() => buildVoidRails(ctx), 'antresolės turėklai'); // E13b (b5-erdves.js)
     safe(() => buildRamps(ctx), 'nuovažos'); safe(() => buildSecretHatches(ctx), 'slapti liukai'); // E3.4 / E3.3 (b3-nuovaza.js, b4-slaptas.js)
     const { p, root } = ctx;
     for (const r of p.rooms) {
@@ -2914,6 +2924,90 @@ vec3 NamasAgX( vec3 color ) {
       n++;
     }
     return n;
+  }
+  /* ================= E13b (P): tuštuma (antresolė) ir neįrengta pastogė 3D (app/js/p-erdves.js) =================
+     Tuštuma: grindų ir perdangos nėra – lieka tik jos lubos (aukšto lubos ar nuožulnios pastogėje); apatinio aukšto patalpa po ja –
+     be lubų toje vietoje (voidCeilOf: visa po tuštuma – lubų nėra, tuštuma patalpos viduje – anga lubose, dalinis persidengimas – iškilios
+     tuštumos sankirta). Turėklas (stiklas + porankis, 1 m) – tuštumos kraštuose prie atvirų tos pačios aukšto patalpų (N.levelGeom rails). */
+  function voidInset(pts, d) {
+    const c = G.centroid(pts);
+    return pts.map((v) => { const dx = c[0] - v[0], dy = c[1] - v[1], L = Math.hypot(dx, dy) || 1; return [v[0] + (dx / L) * d, v[1] + (dy / L) * d]; });
+  }
+  function voidConvex(q) {
+    const s0 = G.area(q) > 0 ? 1 : -1;
+    return q.every((v, i) => { const a = q[(i + q.length - 1) % q.length], c = q[(i + 1) % q.length]; return ((v[0] - a[0]) * (c[1] - v[1]) - (v[1] - a[1]) * (c[0] - v[0])) * s0 >= -1e-6; });
+  }
+  function voidClip(subj, clip) { // Sutherland–Hodgman: subj ∩ iškilus clip
+    const s0 = G.area(clip) > 0 ? 1 : -1;
+    let out = subj;
+    for (let i = 0; i < clip.length && out.length; i++) {
+      const A = clip[i], B = clip[(i + 1) % clip.length], inp = out;
+      const side = (q) => s0 * ((B[0] - A[0]) * (q[1] - A[1]) - (B[1] - A[1]) * (q[0] - A[0]));
+      out = [];
+      for (let k = 0; k < inp.length; k++) {
+        const P = inp[k], Q = inp[(k + 1) % inp.length], sp = side(P), sq = side(Q);
+        if (sp >= 0) out.push(P);
+        if ((sp >= 0) !== (sq >= 0)) { const t = sp / (sp - sq); out.push([P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t]); }
+      }
+    }
+    return out;
+  }
+  /** Patalpos r lubos po aukšto r.level + 1 tuštumomis: { skip – lubų visai nėra, holes – angos lubose }. */
+  function voidCeilOf(p, r) {
+    const res = { skip: false, holes: [] };
+    if (!N.isVoid) return res;
+    const vs = p.rooms.filter((q) => q.level === r.level + 1 && N.isVoid(q) && q.pts.length >= 3);
+    if (!vs.length) return res;
+    const ri = voidInset(r.pts, 3);
+    for (const v of vs) {
+      if (ri.every((q) => G.inPoly(q, v.pts))) { res.skip = true; return res; }
+      const vi = voidInset(v.pts, 3);
+      if (vi.every((q) => G.inPoly(q, r.pts))) { res.holes.push(v.pts); continue; }
+      if (!ri.some((q) => G.inPoly(q, v.pts)) && !vi.some((q) => G.inPoly(q, r.pts))) continue;
+      const c = voidConvex(v.pts) ? voidClip(r.pts, v.pts) : voidConvex(r.pts) ? voidClip(v.pts, r.pts) : [];
+      if (c.length >= 3 && G.absArea(c) > 100) {
+        if (G.absArea(c) >= G.absArea(r.pts) * 0.98) { res.skip = true; return res; }
+        res.holes.push(voidInset(c, 0.5));
+      }
+    }
+    return res;
+  }
+  /** Tuštumos lubos (pati tuštuma grindų neturi): aukšto lubos arba nuožulnios pastogėje; spustelėjus – parenkama tuštuma. */
+  function buildVoidCeil(ctx, li, r, L, z0, pick) {
+    const { root } = ctx;
+    const cm = matOf(r.ceil || 'ceil-gk-white', { side: T.BackSide });
+    const ce = new T.Mesh(flatGeo(r.pts, M(z0 + L.height) - 0.003, []), cm);
+    (ctx.ceils || (ctx.ceils = [])).push({ mesh: ce, room: r, level: li, y: M(z0 + L.height) - 0.003, holes: [] });
+    atticCeil(ctx, li, r, ce);
+    ce.receiveShadow = true;
+    Object.assign(ce.userData, { stage: 'interior', level: li, part: 'ceil', pick, disposable: true });
+    root.add(ce); ctx.pick.set(r.id, ce);
+  }
+  /** Antresolės turėklai: grūdinto stiklo plokštė ir porankis, aukštis 1 m nuo grindų (STR – ≥ 0,9 m). */
+  function buildVoidRails(ctx) {
+    const { p, root } = ctx;
+    if (!N.voidRails) return;
+    const glass = plain('#cfe3ee', { roughness: 0.1, metalness: 0, transparent: true, opacity: 0.35 }), steel = MATS.metal('#9aa0a6');
+    p.levels.forEach((l) => {
+      const rs = N.voidRails(p, l.idx);
+      if (!rs.length) return;
+      const y0 = M(N.levelZ(p, l.idx));
+      rs.forEach((q) => {
+        const L = G.dist(q.a, q.b);
+        if (L < 5) return;
+        const u = [(q.b[0] - q.a[0]) / L, (q.b[1] - q.a[1]) / L], rot = Math.atan2(-u[1], u[0]);
+        const cx = M((q.a[0] + q.b[0]) / 2), cz = M((q.a[1] + q.b[1]) / 2);
+        const add = (geo, mat, y) => {
+          const m = new T.Mesh(geo, mat);
+          m.position.set(cx, y, cz); m.rotation.y = rot;
+          m.castShadow = !mat.transparent; m.receiveShadow = true;
+          Object.assign(m.userData, { stage: 'interior', level: l.idx, part: 'rail', disposable: true });
+          root.add(m);
+        };
+        add(new T.BoxGeometry(M(L), 0.9, 0.012), glass, y0 + 0.05 + 0.45);
+        add(new T.BoxGeometry(M(L), 0.05, 0.05), steel, y0 + 0.975);
+      });
+    });
   }
 
   /* ================= Stogo langai ================= */
@@ -9170,6 +9264,7 @@ vec3 NamasAgX( vec3 color ) {
         if (!pk) { if (h.object.userData.stage === 'ground') { sel = null; break; } continue; }
         if (pk.kind === 'wallbatch') sel = exact ? this._wallSel(h, pk.level) : this._wallAt(h, pk.level);
         else if (h.object.isInstancedMesh && h.object.userData.instIds && h.instanceId != null) sel = { kind: 'item', id: h.object.userData.instIds[h.instanceId] };
+        else if (pk.kind === 'roof' || pk.kind === 'facadeZone') sel = Object.assign({}, pk); // X: c-roof.js / fasado tinkleliai su userData.pick { kind: 'roof', id } arba { kind: 'facadeZone', key, role, level }
         else sel = { kind: pk.kind, id: pk.id };
         if (sel) break;
       }

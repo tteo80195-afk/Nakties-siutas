@@ -422,11 +422,16 @@
     for (const r of rooms) {
       const hb = holesIn(r, below);
       const pick = { kind: 'room', id: r.id };
+      // E13b (b5-erdves.js): tuštuma – be grindų ir perdangos (lieka tik lubos aukščiau); neįrengta pastogė – tik perdanga, be apdailos ir lubų
+      const isV = N.isVoid && N.isVoid(r), isA = N.isAttic && N.isAttic(r);
+      if (isV) { buildVoidCeil(ctx, li, r, L, z0, pick); continue; }
       // apdaila
-      const fin = new T.Mesh(flatGeo(r.pts, M(z0) + 0.012, hb), matOf(floorMatId(r)));
-      fin.receiveShadow = true;
-      Object.assign(fin.userData, { stage: 'interior', level: li, part: 'floor', pick, disposable: true });
-      root.add(fin); ctx.pick.set(r.id, fin);
+      if (!isA) {
+        const fin = new T.Mesh(flatGeo(r.pts, M(z0) + 0.012, hb), matOf(floorMatId(r)));
+        fin.receiveShadow = true;
+        Object.assign(fin.userData, { stage: 'interior', level: li, part: 'floor', pick, disposable: true });
+        root.add(fin); ctx.pick.set(r.id, fin);
+      }
       // konstrukcija
       let y0, y1, st;
       if (li === 0) { y0 = -0.3; y1 = 0.0; st = 'found'; }
@@ -436,11 +441,15 @@
       sl.receiveShadow = true; sl.castShadow = li > 0;
       Object.assign(sl.userData, { stage: st, level: li, part: 'slab', pick, disposable: true });
       root.add(sl);
-      // lubos
-      const hc = holesIn(r, here);
+      if (isA) { ctx.pick.set(r.id, sl); continue; }
+      // lubos (E13b: r.ceilH – žemesnės lubos; tuštuma virš patalpos – lubų toje vietoje nėra, patalpa dvigubo aukščio)
+      const VC = voidCeilOf(p, r);
+      if (VC.skip) continue;
+      const hc = holesIn(r, here).concat(VC.holes);
+      const cH = N.roomCeilH ? N.roomCeilH(p, r) : L.height;
       const cm = matOf(r.ceil || 'ceil-gk-white', { side: T.BackSide });
-      const ce = new T.Mesh(flatGeo(r.pts, M(z0 + L.height) - 0.003, hc), cm);
-      (ctx.ceils || (ctx.ceils = [])).push({ mesh: ce, room: r, level: li, y: M(z0 + L.height) - 0.003, holes: hc });
+      const ce = new T.Mesh(flatGeo(r.pts, M(z0 + cH) - 0.003, hc), cm);
+      (ctx.ceils || (ctx.ceils = [])).push({ mesh: ce, room: r, level: li, y: M(z0 + cH) - 0.003, holes: hc });
       atticCeil(ctx, li, r, ce);
       ce.receiveShadow = true;
       Object.assign(ce.userData, { stage: 'interior', level: li, part: 'ceil', disposable: true });
@@ -450,6 +459,7 @@
 
   /* ---------- Lauko zonos ---------- */
   function buildOutdoor(ctx) {
+    safe(() => buildVoidRails(ctx), 'antresolės turėklai'); // E13b (b5-erdves.js)
     safe(() => buildRamps(ctx), 'nuovažos'); safe(() => buildSecretHatches(ctx), 'slapti liukai'); // E3.4 / E3.3 (b3-nuovaza.js, b4-slaptas.js)
     const { p, root } = ctx;
     for (const r of p.rooms) {
