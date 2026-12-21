@@ -268,6 +268,7 @@
     if (f.ut) p.utilities = Object.assign({}, p.utilities, f.ut);
     if (f.frame) p.openings.forEach((o) => { if (o.kind === 'window' && o.frame !== 'woodal') o.frame = f.frame; });
     if (f.roof) p.roof = Object.assign({}, p.roof, f.roof);
+    if (f.rwin) p.roof.windows = JSON.parse(JSON.stringify(f.rwin)); // stoglangiai ir frontonėliai (evakuacinis langas mansardoje)
     // angų pataisos (evakuacinis langas, šviesa) – pagal vietą [aukštas, x, y] (angų id kas kartą nauji)
     (f.ops || []).forEach((q) => {
       const at = (li, x, y) => p.openings.find((o) => o.level === li && Math.abs(o.x - x) < 1 && Math.abs(o.y - y) < 1);

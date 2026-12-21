@@ -125,20 +125,23 @@ function polishOne(d) {
   const PREF = ['roof', 'floor', 'wall', 'win', 'recup', 'pv', 'found', 'struct', 'heat', 'geo'];
   const ex0 = JSON.stringify(p.exterior || {}), ut0 = Object.assign({}, p.utilities || {});
   let frame = null;
-  for (let i = 0; i < 5; i++) {
-    const e0 = N.Norms.energy(p);
-    if (!e0 || e0.passA) break;
-    const tries = N.Norms.improveCands(p).map(([key, name, fn]) => { const c = N.clone(p); fn(c); c._rev = (c._rev || 0) + 1; const e = N.Norms.energy(c); return { key, fn, pass: e.passA, gain: e0.C1 - e.C1, pref: PREF.indexOf(key) < 0 ? 99 : PREF.indexOf(key) }; });
-    const ok = tries.filter((t) => t.pass).sort((a, b) => a.pref - b.pref)[0];
-    const pick = ok || tries.sort((a, b) => b.gain - a.gain)[0];
-    if (!pick || pick.gain <= 0) break;
-    pick.fn(p); p._rev = (p._rev || 0) + 1;
-    if (pick.key === 'win') frame = 'pvcA';
-  }
-  if (JSON.stringify(p.exterior || {}) !== ex0) { const a = JSON.parse(ex0), ex = {}; Object.keys(p.exterior).forEach((k) => { if (JSON.stringify(p.exterior[k]) !== JSON.stringify(a[k])) ex[k] = p.exterior[k]; }); fix.ex = ex; }
-  const ut = {}; Object.keys(p.utilities || {}).forEach((k) => { if (JSON.stringify(p.utilities[k]) !== JSON.stringify(ut0[k])) ut[k] = p.utilities[k]; });
-  if (Object.keys(ut).length) fix.ut = ut;
-  if (frame) fix.frame = frame;
+  const energize = () => {
+    for (let i = 0; i < 5; i++) {
+      const e0 = N.Norms.energy(p);
+      if (!e0 || e0.passA) break;
+      const tries = N.Norms.improveCands(p).map(([key, name, fn]) => { const c = N.clone(p); fn(c); c._rev = (c._rev || 0) + 1; const e = N.Norms.energy(c); return { key, fn, pass: e.passA, gain: e0.C1 - e.C1, pref: PREF.indexOf(key) < 0 ? 99 : PREF.indexOf(key) }; });
+      const ok = tries.filter((t) => t.pass).sort((a, b) => a.pref - b.pref)[0];
+      const pick = ok || tries.sort((a, b) => b.gain - a.gain)[0];
+      if (!pick || pick.gain <= 0) break;
+      pick.fn(p); p._rev = (p._rev || 0) + 1;
+      if (pick.key === 'win') frame = 'pvcA';
+    }
+    if (JSON.stringify(p.exterior || {}) !== ex0) { const a = JSON.parse(ex0), ex = {}; Object.keys(p.exterior).forEach((k) => { if (JSON.stringify(p.exterior[k]) !== JSON.stringify(a[k])) ex[k] = p.exterior[k]; }); fix.ex = ex; }
+    const ut = {}; Object.keys(p.utilities || {}).forEach((k) => { if (JSON.stringify(p.utilities[k]) !== JSON.stringify(ut0[k])) ut[k] = p.utilities[k]; });
+    if (Object.keys(ut).length) fix.ut = ut;
+    if (frame) fix.frame = frame;
+  };
+  energize();
   // gegnių tarpatramis: mažesnis žingsnis
   if (warn(p).some((x) => x.code === 'str-rafter')) {
     for (const r of [{ rafterStep: 60 }, { purlins: 1 }, { purlins: 1, rafterStep: 60 }, { purlins: 2 }]) {
@@ -158,6 +161,28 @@ function polishOne(d) {
     try { N.Norms.applyFix(app, f); } catch (e) { /* nepavyko – kitas radinys */ }
     p._rev = (p._rev || 0) + 1;
   }
+  // vis dar per mažai šviesos (didinti nebėra kur – angos ≤ 2,4 m) – papildomas langas (N.Norms.winPlan, kaip „Pridėti langą“)
+  for (let i = 0; i < 4; i++) {
+    const f = warn(p).find((x) => x.code === 'light' && x.roomId);
+    if (!f) break;
+    let o = null;
+    try { o = N.Norms.winPlan(p, f.roomId); } catch (e) { o = null; }
+    if (!o) break;
+    p.openings.push(o); p._rev = (p._rev || 0) + 1;
+  }
+  // mansardos miegamasis be evakuacinio lango (stoglangio apačia per aukštai – aukšta pusaukštė sienelė): stoglangis → frontonėlis
+  // (kukulė, palangė ~0,9 m; N.ROOF_WIN dormer-gable)
+  const rw0 = JSON.stringify((p.roof || {}).windows || null);
+  warn(p).filter((x) => x.code === 'escape' && !x.fx && x.roomId).forEach((x) => {
+    const r = p.rooms.find((q) => q.id === x.roomId), W = (p.roof && p.roof.windows) || [];
+    const w = r && W.find((q) => q.kind !== 'dormer' && N.G.inPoly([q.x, q.y], r.pts));
+    if (!w || !N.ROOF_WIN || !N.ROOF_WIN['dormer-gable']) return;
+    const c = N.clone(p), cw = c.roof.windows.find((q) => q.id === w.id);
+    Object.assign(cw, { preset: 'dormer-gable', kind: 'dormer', w: N.ROOF_WIN['dormer-gable'].w || 200 });
+    c._rev = (c._rev || 0) + 1;
+    if (!warn(c).some((y) => y.code === 'escape' && y.roomId === x.roomId)) { Object.assign(w, cw); p._rev = (p._rev || 0) + 1; }
+  });
+  if (JSON.stringify((p.roof || {}).windows || null) !== rw0) fix.rwin = JSON.parse(JSON.stringify(p.roof.windows));
   const ops = [];
   const ids = new Set(p.openings.map((o) => o.id));
   snap.forEach((o0, id) => { if (!ids.has(id)) ops.push(['del', o0.level, o0.x, o0.y]); });
@@ -169,7 +194,7 @@ function polishOne(d) {
     Object.keys(o0).forEach((k) => { if (!(k in o)) ch[k] = null; });
     if (Object.keys(ch).length) ops.push(['set', o0.level, o0.x, o0.y, ch]);
   });
-  if (ops.length) { fix.ops = ops; d.fix = fix; p = N.TplPlus.build(d); }
+  if (ops.length || fix.rwin) { if (ops.length) fix.ops = ops; d.fix = fix; p = N.TplPlus.build(d); energize(); d.fix = fix; p = N.TplPlus.build(d); } // frontonėliai ir langai keičia šilumos nuostolius
   // perdangų tarpatramis, 2 aukšto sienos be atramos
   if (warn(p).some((x) => /^str-(span|offset)$/.test(x.code))) {
     const lv = p.levels.map((l) => l.idx);
