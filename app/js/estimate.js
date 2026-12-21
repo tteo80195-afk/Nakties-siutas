@@ -109,6 +109,7 @@
 
     /* V2-E4: visi kiekiai, išskyrus angas (core/openings.js), baldus (core/takeoff-items.js), aplinką (core/site.js) ir priedus
        (core/price-summary.js), – core/takeoff.js (N.Core.takeoff); čia tik kainos (N.Core.PriceBook per add), eilučių tvarka ta pati */
+    if (N.Core.archWrap) N.Core.archWrap(p); // K: architektūros bruožų ARCH-* kainos (core/pricebook.js)
     const TK = N.Core.takeoff, TX = TK.ctx(p);
     const addT = (l) => add(l.stage, l.code, l.qty, Object.assign({ origin: 'takeoff' }, l.opts));
     const { allLevels, geo, foot0, totalGross, indoorRooms } = TX; // plotai iki sienų ašių (core/areas.js), T32
