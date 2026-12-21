@@ -223,7 +223,7 @@
   window.addEventListener && window.addEventListener('DOMContentLoaded', register);
 
   /* ---------- išdėstymas laisvoje vietoje ---------- */
-  function spotFor(p, t) {
+  function spotFor(p, t, env) {
     const poly = N.sitePolygon(p), houses = N.levelPolys ? N.levelPolys(p, 0) : [];
     const hb = houses.length ? G.bbox([].concat(...houses)) : null, hc = hb ? [(hb.x0 + hb.x1) / 2, (hb.y0 + hb.y1) / 2] : G.centroid(poly);
     const F = N.Terrain.streetFrame ? N.Terrain.streetFrame(p) : null;
@@ -231,6 +231,8 @@
     const outs = (p.rooms || []).filter((r) => N.isOutdoor(r) && r.pts && r.pts.length >= 3);
     const near = (pts, q, r) => { for (let i = 0; i < pts.length; i++) if (G.proj(pts[i], pts[(i + 1) % pts.length], q).d < r) return true; return false; };
     const gate = N.Core && N.Core.site ? N.Core.site.gatePoint(p) : hc;
+    const route = env && env.route && env.route.length >= 2 ? env.route : null, ent = N.Terrain.entranceInfo ? N.Terrain.entranceInfo(p) : null;
+    const onRoute = (q) => (route && near(route, q, 130)) || (ent && Math.hypot(q[0] - ent.c[0], q[1] - ent.c[1]) < 280);
     const hr = Math.hypot(t.w, t.d) / 2 + 30, best = { sc: -1e18, q: null, rot: 0 }, bb = G.bbox(poly);
     for (const rot of [0, 90]) for (let x = bb.x0 + 100; x < bb.x1 - 100; x += 50) for (let y = bb.y0 + 100; y < bb.y1 - 100; y += 50) {
       const q = [x, y], hw = (rot ? t.d : t.w) / 2 + 40, hd = (rot ? t.w : t.d) / 2 + 40;
@@ -238,6 +240,7 @@
       if (!pts.every((c) => G.inPoly(c, poly) && !near(poly, c, 60))) continue;
       if (houses.some((hp) => pts.some((c) => G.inPoly(c, hp) || near(hp, c, 120)))) continue;
       if (outs.some((r) => pts.some((c) => G.inPoly(c, r.pts)))) continue;
+      if (pts.some(onRoute)) continue;
       if (items.some((o) => Math.hypot(o.c[0] - x, o.c[1] - y) < o.r + hr)) continue;
       const dh = Math.hypot(x - hc[0], y - hc[1]), dg = Math.hypot(x - gate[0], y - gate[1]);
       const ds = F ? (x - F.o[0]) * F.n[0] + (y - F.o[1]) * F.n[1] : 0; // < 0 – sklype; mažesnė reikšmė = toliau nuo gatvės
@@ -249,7 +252,7 @@
   function addNew(app, cat, variant) {
     const t = TYPES.find((x) => x.cat === cat), def = N.ITEMS[cat];
     if (!t || !def) return { err: 'nežinomas tipas' };
-    const s = spotFor(app.p, t);
+    const s = spotFor(app.p, t, app.v3 && app.v3.env);
     if (!s) return { err: 'Sklype nėra laisvos vietos – sumažinkite kitus objektus arba pasirinkite mažesnį.' };
     const col = def.colors && def.colors[variant | 0] ? def.colors[variant | 0][0] : undefined;
     app.addItem({ cat, x: s.x, y: s.y, rot: s.rot, color: col }, true);

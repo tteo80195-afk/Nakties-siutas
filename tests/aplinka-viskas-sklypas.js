@@ -81,6 +81,9 @@ srv.listen(0, async () => {
   const U = await pg.evaluate(async () => { N.App.setStep('ext'); N.App.renderPanel(); await new Promise((r) => setTimeout(r, 300)); const sel = document.querySelector('#f-sktype'); const n0 = N.App.p.items.length; const btn = document.querySelector('[data-skadd]'); if (btn) btn.click(); await new Promise((r) => setTimeout(r, 300)); return { has: !!sel, opts: sel ? sel.options.length : 0, added: N.App.p.items.length - n0 }; });
   ok(U.has && U.opts === 9 && U.added === 1, `sklypo skydelis: daiktų sąrašas (${U.opts}), „Pridėti sklype“ → +${U.added}`);
 
+  // terasinės lentos: „Taikyti visoms terasoms“
+  const Dk = await pg.evaluate(async () => { N.App.newFromTemplate('seimos-100'); N.App.setStep('ext'); N.App.renderPanel(); await new Promise((r) => setTimeout(r, 300)); const sel = document.querySelector('#f-skdeck'); sel.value = 'out-deck-fb5'; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-skdeck]').click(); await new Promise((r) => setTimeout(r, 500)); const t = N.App.p.rooms.filter((r) => r.type === 'terrace'); const m = N._matOf ? N._matOf('out-deck-fb5') : null; return { n: t.length, ok: t.every((r) => r.floor === 'out-deck-fb5'), map: !!(m && m.map), col: m && '#' + m.color.getHexString() }; });
+  ok(Dk.n >= 1 && Dk.ok && Dk.map, 'terasinės lentos (WPC antracitas) pritaikytos terasai: ' + JSON.stringify(Dk));
   // žolės kuokštai nedygsta baseino / virtuvės / aikštelės viduje
   const Gr = await pg.evaluate(async () => {
     N.App.newFromTemplate('seimos-100'); await new Promise((r) => setTimeout(r, 300));
