@@ -57,7 +57,7 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
     let tot = 0; for (let j = 0; j < s[0].length; j++) { let mn = Infinity, mx = -Infinity; for (const f of s) { mn = Math.min(mn, f[j]); mx = Math.max(mx, f[j]); } tot += mx - mn; }
     return { n: s.length, varc: +tot.toFixed(4), parts: s[0].length / 6 };
   };
-  await pg.click('canvas', { position: { x: 50, y: 50 } }).catch(() => {});
+  await pg.keyboard.press('ShiftLeft'); // naudotojo gestas (garsui) – be spustelėjimo į drobę (jis įjungtų „spustelėk ir eik“)
   const idle = await sample([], 1200), walk = await sample(['KeyW'], 1500), run = await sample(['ShiftLeft', 'KeyW'], 1500);
   const figInfo = await pg.evaluate(() => { const f = N.App.v3._fig; if (!f) return { none: true }; let bones = 0, meshes = 0, skinned = 0; f.traverse((o) => { if (o.isBone) bones++; if (o.isMesh) meshes++; if (o.isSkinnedMesh) skinned++; }); return { bones, meshes, skinned, state: f.userData.state || f.userData.anim || null }; });
   console.log('figūra:', JSON.stringify(figInfo), 'stovint', idle.varc, 'einant', walk.varc, 'bėgant', run.varc);
@@ -188,7 +188,7 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
   // ---------- S1, S2 garsas ----------
   const walkSound = async (re) => {
     await pg.evaluate((re) => { const p = N.App.p, G = N.G, r = p.rooms.filter((x) => x.level === 0 && new RegExp(re).test(x.type)).sort((a, b) => G.absArea(b.pts) - G.absArea(a.pts))[0]; const v = N.App.v3; N.App.setCamType('first', v._collide(...G.centroid(r.pts), 0)); const w = v.walk; for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; if (v._clearPath([w.x, w.y], [w.x + Math.cos(a) * 250, w.y + Math.sin(a) * 250], w.level, 30)) { w.yaw = a; break; } } window._kokAud = []; }, re);
-    await pg.waitForTimeout(300); await pg.click('canvas', { position: { x: 60, y: 60 } }).catch(() => {});
+    await pg.waitForTimeout(300); await pg.keyboard.press('ShiftLeft');
     const p0 = await pg.evaluate(() => [N.App.v3.walk.x, N.App.v3.walk.y]);
     await pg.keyboard.down('KeyW'); await pg.waitForTimeout(1600); await pg.keyboard.up('KeyW'); await pg.waitForTimeout(200);
     const a = await pg.evaluate(() => window._kokAud.slice()); a.moved = await pg.evaluate((p0) => Math.round(Math.hypot(N.App.v3.walk.x - p0[0], N.App.v3.walk.y - p0[1])), p0); return a;

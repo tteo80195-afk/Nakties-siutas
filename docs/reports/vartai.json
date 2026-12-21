@@ -1,7 +1,7 @@
 {
- "head": "80214b71",
- "base": "80214b7",
- "at": "2026-12-21T13:02:17.668Z",
+ "head": "6ccada3f",
+ "base": "6ccada3",
+ "at": "2026-12-21T13:11:48.169Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -14,11 +14,9 @@
    "keys": []
   },
   "3": {
-   "s": "raudona",
-   "why": "(3) trečiu asmeniu veikėjas ekrane: nematomas 36/312 kadrų (11.5 %), 2 šablonuose",
-   "keys": [
-    "(#) trečiu asmeniu veikėjas ekrane: nematomas #/# kadrų (# #)# # šablonuose"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "4": {
    "s": "žalia",
@@ -38,9 +36,13 @@
    ]
   },
   "7": {
-   "s": "žalia",
-   "why": "",
-   "keys": []
+   "s": "raudona",
+   "why": "(ii) absurdas atmestas: priimta 11 iš 60 · (iii) su paaiškinimu: be pranešimo 9 iš 60 · (iv) neįmanomam namui kaina neskaičiuojama: įkainota 9 iš 60",
+   "keys": [
+    "(ii) absurdas atmestas: priimta # iš #",
+    "(iii) su paaiškinimu: be pranešimo # iš #",
+    "(iv) neįmanomam namui kaina neskaičiuojama: įkainota # iš #"
+   ]
   },
   "8": {
    "s": "žalia",
@@ -49,9 +51,8 @@
   },
   "9": {
    "s": "raudona",
-   "why": "(4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (2/6 taškų) · (4) stairs-u (miesto-3, 0→1): užlipama aukštyn · (4) stairs-u (miesto-3, 1→0): nulipama žemyn · (4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs",
+   "why": "(4) stairs-u (miesto-3, 0→1): užlipama aukštyn · (4) stairs-u (miesto-3, 1→0): nulipama žemyn · (4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (5/6 taškų)",
    "keys": [
-    "(#) stairs-straight: lipant trečiu asmeniu veikėjas matomas (#/# taškų)",
     "(#) stairs-u (miesto-# #→#): užlipama aukštyn",
     "(#) stairs-u (miesto-# #→#): nulipama žemyn",
     "(#) stairs-spiral (inf-ma-#r-#m-# #→#): užlipama aukštyn",
@@ -82,13 +83,15 @@
    ]
   },
   "17": {
-   "s": "žalia",
-   "why": "",
-   "keys": []
+   "s": "raudona",
+   "why": "(E1) einant figūra animuota (pozos pokytis 6.364, stovint 7.396; kaulų 14)",
+   "keys": [
+    "(E#) einant figūra animuota (pozos pokytis # stovint #; kaulų #)"
+   ]
   },
   "18": {
    "s": "raudona",
-   "why": "(K3) kameros šuolių > 50 cm per kadrą: 69 / 2733 · (K3) 1 ↔ 3 asmens persijungimų 68 / min (≤ 4)",
+   "why": "(K3) kameros šuolių > 50 cm per kadrą: 69 / 2733 · (K3) 1 ↔ 3 asmens persijungimų 62 / min (≤ 4)",
    "keys": [
     "(K#) kameros šuolių > # cm per kadrą: # / #",
     "(K#) # ↔ # asmens persijungimų # / min (≤ #)"
@@ -114,6 +117,11 @@
    ]
   },
   "22": {
+   "s": "žalia",
+   "why": "",
+   "keys": []
+  },
+  "23": {
    "s": "žalia",
    "why": "",
    "keys": []
@@ -150,6 +158,11 @@
    "why": "",
    "keys": []
   },
+  "23b": {
+   "s": "žalia",
+   "why": "",
+   "keys": []
+  },
   "k31": {
    "s": "raudona",
    "why": "(T) trikampis namas: stogas dengia visą kontūrą (0/9 stogo tipų)",
@@ -159,7 +172,7 @@
   },
   "g": {
    "s": "raudona",
-   "why": "jaukus-80-siaures-vakarai: skiriasi 4.18 % taškų (≤ 4 %), vidutiniškai 6.16 (≤ 6) · jaukus-80-pirmu: skiriasi 0.00 % taškų (≤ 4 %), vidutiniškai 10.31 (≤ 6) · jaukus-80-treciu: skiriasi 7.38 % taškų (≤ 6 %), vidutiniškai 18.87 (≤ 9) · dviaukstis-180-pirmu: skiriasi 0.00 % taškų (≤ 4 %), vidutiniškai",
+   "why": "jaukus-80-siaures-vakarai: skiriasi 4.21 % taškų (≤ 4 %), vidutiniškai 6.13 (≤ 6) · jaukus-80-pirmu: skiriasi 0.00 % taškų (≤ 4 %), vidutiniškai 10.31 (≤ 6) · jaukus-80-treciu: skiriasi 7.94 % taškų (≤ 6 %), vidutiniškai 19.69 (≤ 9) · dviaukstis-180-pirmu: skiriasi 0.00 % taškų (≤ 4 %), vidutiniškai",
    "keys": [
     "jaukus-#-siaures-vakarai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "jaukus-#-pirmu: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
@@ -167,7 +180,6 @@
     "dviaukstis-#-pirmu: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "dviaukstis-#-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kė",
     "dviaukstis-#-treciu: vaizdo dydis pasikeitė (#×# ≠ #×#)",
-    "klasika-mansarda-virsus: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsake",
     "klasika-mansarda-pirmu: vaizdo dydis pasikeitė (#×# ≠ #×#)",
     "klasika-mansarda-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsak",
