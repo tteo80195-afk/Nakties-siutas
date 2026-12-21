@@ -64,8 +64,8 @@ const FIT = () => {
     const p0 = await pg.evaluate(() => N.estimate(N.App.p).total);
     await pg.click('#ekKiemas [data-kadd="pool-comp"]'); await pg.waitForTimeout(1200);
     const pool = await pg.evaluate((p0) => {
-      const p = N.App.p, o = p.site.objects.filter((x) => x.by === 'kiemas' && x.kind === 'pool').pop();
-      const xs = o.geom.pts.map((q) => q[0]), ys = o.geom.pts.map((q) => q[1]), R = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+      const p = N.App.p, it = p.items.filter((x) => /^sk-baseinas/.test(x.cat)).pop(), c = N.ITEMS[it.cat], w = it.w || c.w, d = it.d || c.d;
+      const R = { x0: it.x - w / 2, x1: it.x + w / 2, y0: it.y - d / 2, y1: it.y + d / 2 };
       const onHouse = p.rooms.filter((r) => !N.isOutdoor(r) && (r.level || 0) === 0).some((r) => r.pts.some((q) => q[0] > R.x0 && q[0] < R.x1 && q[1] > R.y0 && q[1] < R.y1) || (() => { const c = [(R.x0 + R.x1) / 2, (R.y0 + R.y1) / 2]; return N.G.inPoly(c, r.pts); })());
       const s = p.site, inSite = R.x0 >= s.x && R.y0 >= s.y && R.x1 <= s.x + s.w && R.y1 <= s.y + s.d;
       return { d: Math.round(N.estimate(p).total - p0), onHouse, inSite };
@@ -76,7 +76,7 @@ const FIT = () => {
     const rs = await pg.evaluate(() => { const b = document.querySelector('#ekKiemas [data-kmode="restyle"]'); return b ? b.dataset.kadd : null; });
     if (rs) {
       await pg.click(`#ekKiemas [data-kmode="restyle"][data-kadd="${rs}"]`); await pg.waitForTimeout(900);
-      chk(await pg.evaluate((id) => { const o = N.Kiemas.TABS().flatMap((x) => x.opts).find((x) => x.id === id); return N.App.p.site.objects.filter((x) => !x.ref && (x.kind === 'paving' || x.kind === 'deck')).some((x) => x.cfg && x.cfg.mat === o.mat); }, rs), `${tag}: „Visoms“ – esamoms dangoms nauja medžiaga`);
+      chk(await pg.evaluate((id) => { const o = N.Kiemas.TABS().flatMap((x) => x.opts).find((x) => x.id === id); return N.App.p.site.objects.filter((x) => !x.ref && (x.kind === 'paving' || x.kind === 'deck')).some((x) => x.cfg && x.cfg.mat === o.mat) || N.App.p.rooms.some((r) => N.isOutdoor(r) && r.floor === o.mat); }, rs), `${tag}: „Visoms“ – esamoms dangoms nauja medžiaga`);
     }
     // gultas
     await pg.click('#ekKiemas [data-ktab="rest"]'); await pg.waitForTimeout(300);

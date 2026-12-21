@@ -45,6 +45,16 @@
     },
   };
 
+  const skCat = (L) => (L === 1 && has('sk-baseinas-e') ? 'sk-baseinas-e' : L === 3 && has('sk-baseinas-p') ? 'sk-baseinas-p' : 'sk-baseinas');
+  /** Kiemo baseinai – Aplinkos sk-baseinas variantai (spalva = variantas): [id, spalva, pavadinimas, pastaba]. */
+  const SKPOOL = [
+    ['pool-comp', '#4fb3d9', 'Stačiakampis baseinas, žydras', 'gylis ~1,5 m, aikštelė su gultais – Aplinkos modelis'],
+    ['pool-conc', '#1d3b45', 'Stačiakampis baseinas, juodas (veidrodinis)', 'gylis ~1,5 m, aikštelė su gultais'],
+    ['pool-round', '#4fb3d8', 'Apvalus baseinas, žydras', 'apvalus, aikštelė aplink'],
+    ['pool-inf', '#4db5dc', 'Begalybės krašto baseinas, žydras', 'begalybės kraštas su lataku (preliminari kaina)'],
+    ['pool-inf2', '#1e3d48', 'Begalybės krašto baseinas, juodas', 'begalybės kraštas su lataku'],
+    ['pool-nat', '#a9d4c6', 'Natūralaus akmens baseinas', 'natūralus krantas, akmenys'],
+  ];
   /* ---------- pasirinkimai (tik esami duomenys) ---------- */
   const itemOpt = (id, cat, pv, note) => (has(cat) ? { id, how: 'item', cat, name: N.ITEMS[cat].name, pv, note, color: N.ITEMS[cat].color || (N.ITEMS[cat].colors && N.ITEMS[cat].colors[0] && N.ITEMS[cat].colors[0][0]) } : null);
   const matOpt = (id, mid, kind, pv) => (mat(mid) ? { id, how: kind, mat: mid, name: mat(mid).name.replace(/ \((ekonominė|optimali|premium)\)$/, ''), pv, color: mat(mid).color } : null);
@@ -53,9 +63,9 @@
     const fb = (k) => k + '-' + L; // FABLE kainos lygis pagal K jungiklį
     const T = [
       { id: 'pools', name: 'Baseinai ir kubilai', opts: [
-        { id: 'pool-comp', how: 'pool', cfg: { type: 'composite', depth: 150 }, size: [800, 400], name: 'Įprastas baseinas 8 × 4 m (kompozitinis)', pv: 'pool', note: 'iškasa, vonia, kraštas ir įranga – Aplinkos sąmata' },
-        { id: 'pool-conc', how: 'pool', cfg: { type: 'concrete', depth: 150 }, size: [800, 400], name: 'Betoninis baseinas 8 × 4 m', pv: 'pool', note: 'betoninis – Aplinkos kainodara (prielaida – tikslinama)' },
-        has(L === 1 ? 'sk-baseinas-e' : L === 3 ? 'sk-baseinas-p' : 'sk-baseinas') ? { id: 'pool-inf', how: 'item', cat: L === 1 ? 'sk-baseinas-e' : L === 3 ? 'sk-baseinas-p' : 'sk-baseinas', extra: { infinity: true }, name: 'Begalybės baseinas 8 × 4 m', pv: 'poolInf', note: 'begalybės kraštas – Kainų baseino modelis (preliminari kaina)' } : { id: 'pool-inf', how: 'none', name: 'Begalybės baseinas', pv: 'poolInf', note: 'ruošia Aplinka – duomenų ir kainos dar nėra' },
+        // Aplinkos baseinas sk-baseinas (parts3d/i-sklypas-vanduo2.js): variantas – pagal spalvą (SkDaiktai VAR): stačiakampis (0), apvalus (1), begalybės kraštas (2), natūralus (3); aikštelė su gultais – jų modelis
+        ...SKPOOL.map(([id, color, name, note]) => (has(skCat(L)) ? { id, how: 'sk', cat: skCat(L), color, name, pv: /inf/.test(id) ? 'poolInf' : 'pool', note } : null)),
+        has('sk-kubilas') ? { id: 'tub-sk', how: 'sk', cat: 'sk-kubilas' + (L === 1 && has('sk-kubilas-e') ? '-e' : L === 3 && has('sk-kubilas-p') ? '-p' : ''), color: '#a65a36', name: 'Lauko kubilas (kedras)', pv: 'tub', note: 'Aplinkos kubilas' } : null,
         itemOpt('tub', 'hot-tub', 'tub'), itemOpt('tub-fb', fb('fable-kubilas-lauko'), 'tub'), itemOpt('plunge', 'cold-plunge', 'tub'),
       ] },
       { id: 'paving', name: 'Dangos', opts: [
@@ -119,7 +129,25 @@
     opts = opts || {};
     p.site = p.site || {}; p.site.objects = Array.isArray(p.site.objects) ? p.site.objects : [];
     p.items = p.items || [];
-    if (o.how === 'pool' || o.how === 'site' || (o.how === 'paving' || o.how === 'deck' || o.how === 'gravel') && !opts.restyle) {
+    if (o.how === 'pool') { // senas Aplinkos „pool“ objektas (gylis 0,38 m) nebenaudojamas – katalogo / Variantų baseinai → sk-baseinas (stačiakampis), dydis pagal vandens plotą + aikštelė
+      const sz = o.size || [800, 400], c = o.cfg || {};
+      o = { how: 'sk', cat: skCat(tier()), color: c.type === 'concrete' ? '#1f5f99' : '#4fb3d9', w: Math.round(sz[0] + 150), d: Math.round(sz[1] + 170) };
+    }
+    if (o.how === 'sk') { // Aplinkos sklypo daiktas (sk-baseinas, sk-kubilas): vieta – jų spotFor (kiemo pusė), kitaip mūsų spot
+      const c = (N.ITEMS || {})[o.cat];
+      if (!c) return null;
+      const SK = N.SkDaiktai, T = SK && SK.TYPES ? SK.TYPES.find((x) => x.cat === o.cat.replace(/-[ep]$/, '')) : null, env = A() && A().v3 ? A().v3.env : null;
+      const W0 = o.w || (T && T.w) || c.w || 300, D0 = o.d || (T && T.d) || c.d || 300;
+      let s = null, sc = 1;
+      if (T && SK.spotFor && !opts.at) for (sc of [1, 0.85, 0.75, 0.66]) { try { s = SK.spotFor(p, Object.assign({}, T, { w: Math.round(W0 * sc), d: Math.round(D0 * sc) }), env); } catch (e) { s = null; } if (s) break; }
+      if (!s) { sc = 1; const at = opts.at || spot(p, W0, D0); s = { x: Math.round(at.x + W0 / 2), y: Math.round(at.y + D0 / 2), rot: 0 }; }
+      const it = { id: uid('i'), level: 0, cat: o.cat, x: Math.round(s.x), y: Math.round(s.y), rot: s.rot || 0 };
+      if (o.color) it.color = o.color;
+      if (o.w || sc < 1) { it.w = Math.round(W0 * sc); it.d = Math.round(D0 * sc); }
+      p.items.push(it);
+      return { item: it, at: s };
+    }
+    if (o.how === 'site' || (o.how === 'paving' || o.how === 'deck' || o.how === 'gravel') && !opts.restyle) {
       const kind = o.how === 'site' ? o.kind : o.how === 'gravel' ? 'paving' : o.how;
       const [w, h] = o.size || (o.how === 'site' ? [o.len || 600, 20] : [500, 400]);
       const at = opts.at || spot(p, w, h);
