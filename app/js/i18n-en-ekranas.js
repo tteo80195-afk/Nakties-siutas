@@ -52,6 +52,18 @@
     "Išsamiai – Statybininkas": "Details – Builder",
     "Iki A++ dar netenkina: {l}": "Not yet meeting A++: {l}",
     "A++ reikalavimai pagal projekto duomenis tenkinami": "A++ requirements met according to project data",
+    // Baseinas: gylis ir aikštelė (ekranas-kiemas.js)
+    "Baseinas: gylis ir aikštelė": "Pool: depth and surround",
+    "Baseino gylis": "Pool depth",
+    "įprastas": "standard",
+    "vandens gylis ≈ {w} m (vandens linija {l} cm žemiau krašto)": "water depth ≈ {w} m (waterline {l} cm below the edge)",
+    "Aikštelės danga": "Surround paving",
+    "Trinkelės": "Pavers",
+    "Keramikos plytelės 60×60": "Ceramic tiles 60×60",
+    "Terasinė lenta": "Decking",
+    "Seklioji dalis 0,9 m, gilesnė – iki pasirinkto gylio. Gilesnis baseinas – daugiau kasimo ir korpuso (sąmatoje).": "Shallow end 0.9 m, deep end down to the chosen depth. A deeper pool means more excavation and shell (in the estimate).",
+    "Baseino gylis: {d} cm": "Pool depth: {d} cm",
+    "Aikštelės danga: {n}": "Surround paving: {n}",
     // Kontrolė statybvietoje (ekranas-kontrole.js)
     "Tik neatlikti": "Open only",
     "📷 Nuotraukos saugomos tik šiame įrenginyje – niekur neįkeliamos ir į PDF / CSV nepatenka.": "📷 Photos are stored on this device only – never uploaded and not included in PDF / CSV.",

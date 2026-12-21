@@ -68,3 +68,19 @@ Kaip: kamera lauke – nepiešiami vidaus daiktai toli nuo kamerai atsuktų lang
 | Žiema – Vidus | [477 / 366k](pries-r10/orai-ziema-vidus.jpg) | [477 / 358k](po/orai-ziema-vidus.jpg) |
 
 Kaimynų stiliai (klasikinis / modernus / mansardinis, spalvos per viršūnių spalvas): [kaimynai-stiliai-vid.jpg](po/kaimynai-stiliai-vid.jpg). Horizontas – miško siena (1 kvietimas); pusnys palei nuvalytą taką ir be kuokštų sniege; varvekliai po stogų kraštais (latakų linija).
+
+## Ratas po b4be9c1d: auksinė valanda ir naktinis kvartalas (prieš = b4be9c1d, po = šis ratas)
+**Auksinė valanda** (`BUSENA=auksine node tests/grafika-laukas-orai.js`, prieš – `GOLD_OFF=1`; valanda – nuotraukos „Auksinė valanda“ `bestHour('golden', 7)` pagal kamerą). Radinys: šešėlių kameros ribos sklypą apima (šešėlių žemėlapyje namas yra ir 9° kampu; ribų išplėtimas ±70 m vaizdo nekeitė), šešėlių nesimatė dėl **kontrasto** – dangaus IBL lieka dienos stiprumo, o žema saulė ant vejos duoda tik sin(alt) (20° – 0,34). Pataisa (`i2-gl-h-orai.js`, lauke, saulė < 40°, giedra): IBL ×0,28…1, hemisfera ×0,4…1 ir melsvesnė (šešėlis vėsus), saulė ×1…1,9, ekspozicija ×1…1,2; P `bestHour('golden')` – saulė ~75° nuo kameros nugaros (šešėliai skersai kadro, ne už namo); dideliame sklype šešėlių kamera išplečiama iki viso sklypo (≤ ±45 m, PCFSoft kraštai). Vidus (GV) nekeičiamas.
+| Kadras | Prieš | Po |
+|---|---|---|
+| 3/4 iš viršaus | [237 / 214k](pries-auksine/orai-auksine-orbita.jpg) | [237 / 214k](po-auksine/orai-auksine-orbita.jpg) |
+| Sodo takas | [124 / 199k](pries-auksine/orai-auksine-takas.jpg) | [124 / 199k](po-auksine/orai-auksine-takas.jpg) |
+| Į saulę (ilgi tvoros / medžių šešėliai link kameros) | [76 / 194k](pries-auksine/orai-auksine-i-saule.jpg) | [76 / 194k](po-auksine/orai-auksine-i-saule.jpg) |
+
+**Naktinis kvartalas** (`node tests/grafika-laukas-naktis.js <žyma>`, rugsėjis 23:20; prieš – `APP_ROOT` su b4be9c1d `view3d.js`): kaimynų langai ~42 % šviečia, kiekvienas savo atspalviu (šilta kaitrinė, oranžinė, neutrali, šalta LED – viena medžiaga su viršūnių spalvomis, viršuje šviesiau), ~9 % – mėlynas TV mirgėjimas (be priverstinio perpiešimo; Žema – be TV); prieangių šviestuvai (~70 % namų) su šviesos dėme ant sienos, laiptelio ir žemės; mėnulis (jūros, aureolė, didesnis už saulę), žvaigždės, Paukščių Takas (Vid. / Aukšta). Gatvės šviestuvų dėmės ant asfalto – kaip anksčiau.
+| Kadras | Prieš Vid. | Po Vid. | Prieš Žema | Po Žema |
+|---|---|---|---|---|
+| Kvartalas iš viršaus | [132 / 197k](pries-naktis/naktis-kvartalas.jpg) | [134 / 197k](po-naktis/naktis-kvartalas.jpg) | [84 / 101k](pries-naktis/naktis-kvartalas-low.jpg) | [85 / 101k](po-naktis/naktis-kvartalas-low.jpg) |
+| Gatvė prie vartų | [83 / 186k](pries-naktis/naktis-gatve.jpg) | [84 / 186k](po-naktis/naktis-gatve.jpg) | [51 / 96k](pries-naktis/naktis-gatve-low.jpg) | [52 / 96k](po-naktis/naktis-gatve-low.jpg) |
+| Kaimyno fasadas | [71 / 161k](pries-naktis/naktis-kaimynas.jpg) | [73 / 161k](po-naktis/naktis-kaimynas.jpg) | [45 / 64k](pries-naktis/naktis-kaimynas-low.jpg) | [46 / 64k](po-naktis/naktis-kaimynas-low.jpg) |
+| Mėnulis ir žvaigždės | [216 / 213k](pries-naktis/naktis-dangus.jpg) | [218 / 213k](po-naktis/naktis-dangus.jpg) | [125 / 115k](pries-naktis/naktis-dangus-low.jpg) | [126 / 115k](po-naktis/naktis-dangus-low.jpg) |

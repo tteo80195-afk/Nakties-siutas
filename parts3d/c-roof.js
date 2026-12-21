@@ -972,14 +972,22 @@
       const zLo = Math.min.apply(null, zs) - 25, zHi = Math.max.apply(null, zs);
       const meta = { stage: 'roof', level: main.level, part: main.level < N.topLevel(p) ? 'exproof' : 'roof', baseY: M(main.yb) };
       const A = [c.x - w / 2, c.y - d / 2], u = [1, 0], n = [0, 1];
-      if (kind === 'steel') {
-        const r = M(w / 2), C = (z) => new T.Vector3(M(c.x), M(z), M(c.y));
-        pipeTube(b, meta, metal, C(zLo), C(zTop), r);
-        pipeTube(b, meta, metal, C(zTop), C(zTop + 8), r * 1.25);            // lietaus gaubtas
-        pipeTube(b, meta, metal, C(zHi - 2), C(zHi + 14), r * 1.35);         // apskardos apvadas prie stogo
+      if (kind === 'steel-sq') { // nerūdijančio plieno kvadratinis: dvisienė dėžė su lietaus gaubtu (stogelis) ir apskarda
+        const ss = plain('#c9ccd0', { metalness: 0.85, roughness: 0.28 }), sx = { pn: ss, nn: ss, end0: ss, end1: ss, top: ss };
+        b.obox(meta, A, u, n, 0, w, 0, d, M(zLo), M(zTop), sx);
+        b.obox(meta, A, u, n, -3, w + 3, -3, d + 3, M(zHi - 2), M(zHi + 10), sx);
+        b.obox(meta, A, u, n, -4, w + 4, -4, d + 4, M(zTop), M(zTop + 3), { pn: ss, nn: ss, end0: ss, end1: ss, top: ss, bot: ss });
+        for (const [x0, x1] of [[2, w * 0.3], [w * 0.7, w - 2]]) b.obox(meta, A, u, n, x0, x1, 2, d - 2, M(zTop - 8), M(zTop), { pn: ss, nn: ss, end0: ss, end1: ss, top: ss });
         continue;
       }
-      const sm = kind === 'vent' ? plain('#d8d8d4', { roughness: 0.8 }) : matOf(c.mat || 'fac-plaster-white');
+      if (kind === 'steel' || kind === 'steel-black') {
+        const r = M(w / 2), C = (z) => new T.Vector3(M(c.x), M(z), M(c.y)), mt = kind === 'steel-black' ? plain('#1d1f22', { metalness: 0.5, roughness: 0.5 }) : metal;
+        pipeTube(b, meta, mt, C(zLo), C(zTop), r);
+        pipeTube(b, meta, mt, C(zTop), C(zTop + 8), r * 1.25);
+        pipeTube(b, meta, mt, C(zHi - 2), C(zHi + 14), r * 1.35);
+        continue;
+      }
+      const sm = kind === 'vent' ? plain('#d8d8d4', { roughness: 0.8 }) : matOf(c.mat || (kind === 'clinker' ? 'fac-brick-red' : kind === 'stone' ? 'fac-stone' : 'fac-plaster-white'));
       const shaft = { pn: sm, nn: sm, end0: sm, end1: sm };
       b.obox(meta, A, u, n, 0, w, 0, d, M(zLo), M(zTop), shaft);
       b.obox(meta, A, u, n, -3, w + 3, -3, d + 3, M(zHi - 2), M(zHi + 9), { pn: metal, nn: metal, end0: metal, end1: metal, top: metal }); // apskarda prie stogo

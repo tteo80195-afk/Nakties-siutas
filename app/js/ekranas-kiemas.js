@@ -439,6 +439,55 @@
   }
   K.epoxyPanel = epoxyPanel;
 
+  /* ---------- baseino gylis ir aikštelės danga (daikto skydelyje) – APLINKA N.SkDaiktai.setPool / APRONS / POOL, kaina – K sąmata ---------- */
+  const DEPTHS = [90, 120, 135, 150, 180];
+  const SKD = () => N.SkDaiktai || null;
+  let poolMemo = { k: null, v: null };
+  function poolDeltas(p, it) {
+    const k = it.id + '|' + (p._rev || 0) + '|' + (it.depth || '') + '|' + (it.apron || '') + '|' + (N.PRICES_REV || '');
+    if (poolMemo.k === k) return poolMemo.v;
+    let v = {};
+    try {
+      const base = total(clone(p)), cur = +it.depth || (SKD().POOL || {}).depth || 135;
+      DEPTHS.forEach((dd) => { if (dd === cur) { v[dd] = 0; return; } const q = clone(p), x = q.items.find((i) => i.id === it.id); x.depth = dd; q._rev = (q._rev || 0) + 1; const tt = total(q); v[dd] = tt != null && base != null ? tt - base : null; });
+    } catch (e) { v = {}; }
+    poolMemo = { k, v };
+    return v;
+  }
+  function poolPanel(s, p) {
+    const it = (p.items || []).find((x) => x.id === s.id), S = SKD();
+    if (!it || !/^sk-baseinas/.test(it.cat) || !S || !S.setPool || !S.APRONS) return '';
+    const PO = S.POOL || { depth: 135, waterline: 12, min: 90, max: 250 }, cur = +it.depth || PO.depth;
+    const ap = S.apronOf ? S.apronOf(it) : it.apron, D = poolDeltas(p, it), list = DEPTHS.includes(cur) ? DEPTHS : DEPTHS.concat(cur).sort((a, b) => a - b);
+    const sg = (v) => (v == null ? '' : v === 0 ? '' : ` <small>${v > 0 ? '+' : '−'}${esc(money(Math.abs(v)))}</small>`);
+    return `<div class="ek-pool">
+      <div class="ek-pl"><b>${esc(t('Baseino gylis'))}</b><span class="mu">${esc(t('vandens gylis ≈ {w} m (vandens linija {l} cm žemiau krašto)', { w: N.fmtN ? N.fmtN((cur - PO.waterline) / 100, 2) : ((cur - PO.waterline) / 100).toFixed(2), l: PO.waterline }))}</span></div>
+      <div class="ek-pch" role="group" aria-label="${esc(t('Baseino gylis'))}">${list.map((dd) => `<button type="button" class="chip${dd === cur ? ' on' : ''}" data-pdep="${dd}" aria-pressed="${dd === cur}">${dd} cm${dd === PO.depth ? ` <small>${esc(t('įprastas'))}</small>` : ''}${sg(D[dd])}</button>`).join('')}</div>
+      <div class="ek-pl"><b>${esc(t('Aikštelės danga'))}</b></div>
+      <div class="ek-pch" role="group" aria-label="${esc(t('Aikštelės danga'))}">${S.APRONS.map((a) => `<button type="button" class="chip${a.id === ap ? ' on' : ''}" data-papr="${esc(a.id)}" aria-pressed="${a.id === ap}">${esc(t(a.name))}</button>`).join('')}</div>
+      <p class="mu ek-pnote">${esc(t('Seklioji dalis 0,9 m, gilesnė – iki pasirinkto gylio. Gilesnis baseinas – daugiau kasimo ir korpuso (sąmatoje).'))}</p></div>`;
+  }
+  function poolClick(e, s, p) {
+    const S = SKD(), a = A(); if (!S || !a) return false;
+    const dB = e.target.closest('[data-pdep]'), aB = e.target.closest('[data-papr]');
+    if (!dB && !aB) return false;
+    const b0 = total(clone(p));
+    const ok = S.setPool(a, s.id, dB ? { depth: +dB.dataset.pdep } : { apron: aB.dataset.papr });
+    if (ok) {
+      const d = b0 != null ? total(clone(a.p)) - b0 : null, ds = d != null && Math.abs(d) >= 1 ? ` (${d > 0 ? '+' : '−'}${money(Math.abs(d))})` : '';
+      a.toast(dB ? t('Baseino gylis: {d} cm', { d: dB.dataset.pdep }) + ds : t('Aikštelės danga: {n}', { n: t((S.APRONS.find((x) => x.id === aB.dataset.papr) || {}).name || '') }) + ds);
+      if (a.renderPanel) a.renderPanel();
+    }
+    return true;
+  }
+  function registerPool() {
+    if (!N.ItemPanel || !N.ItemPanel.register || K._plReg) return !!K._plReg;
+    K._plReg = true;
+    N.ItemPanel.register('ekranas-baseinas', { kinds: ['item'], order: 28, title: t('Baseinas: gylis ir aikštelė'), render: poolPanel, onClick: poolClick });
+    return true;
+  }
+  K.poolPanel = poolPanel;
+
   /* ---------- įėjimai skydeliuose ---------- */
   function entries() {
     const pb = $('#pb'), z = document.body.dataset.zone || '', a = A();
@@ -498,6 +547,7 @@
   K.fab = fab;
   function init() {
     registerEpoxy(); if (!K._epReg) setTimeout(registerEpoxy, 500);
+    registerPool(); if (!K._plReg) setTimeout(registerPool, 500);
     const pb = $('#pb');
     if (!pb) return;
     let q = false;

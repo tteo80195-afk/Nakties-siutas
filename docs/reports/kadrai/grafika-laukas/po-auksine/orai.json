@@ -1,0 +1,19 @@
+{
+ "auksine-orbita": {
+  "calls": 237,
+  "tris": 214244
+ },
+ "auksine-takas": {
+  "calls": 124,
+  "tris": 199214
+ },
+ "auksine-i-saule": {
+  "calls": 76,
+  "tris": 194112
+ },
+ "auksine-vidus": {
+  "calls": 460,
+  "tris": 444098
+ },
+ "errors": []
+}

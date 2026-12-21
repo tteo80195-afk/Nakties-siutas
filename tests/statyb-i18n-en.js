@@ -41,7 +41,7 @@ async function run() {
     return { lang: N.LANG, dict: !!(N.I18N && N.I18N.statyb), tr: S.tr('storis 25 cm'), dc: S.dc, tabs, title: document.querySelector('.statyb h2, #dlgf h2').textContent.trim(), u: document.querySelector('.statyb').innerText.match(/\d,\d{3}/) ? 1 : 0,
       csv: S.orderCSV(N.App.p).split('\r\n')[0], est: N.estimate(N.App.p, { extras: false }).total };
   });
-  chk(lt.lang === 'lt' && !lt.dict && !L.reqs.some((u) => /i18n-en/.test(u)), 'lietuviškai: EN žodynas (i18n-en-statyb.js) nekraunamas', L.reqs.filter((u) => /i18n/.test(u)));
+  chk(lt.lang === 'lt' && !lt.dict && !L.reqs.some((u) => /i18n-en-statyb/.test(u)), 'lietuviškai: EN žodynas (i18n-en-statyb.js) nekraunamas', L.reqs.filter((u) => /i18n/.test(u)));
   chk(lt.tr === 'storis 25 cm' && lt.dc === ',' && lt.u === 1 && lt.tabs.includes('Siena') && lt.tabs.includes('Brigadai') && lt.tabs.includes('Energinė klasė'), 'lietuviškai: tekstai ir skaičiai (kablelis) nepakitę', [lt.tr, lt.dc, lt.tabs]);
   chk(!L.errs.length, 'lietuviškai: be puslapio klaidų', L.errs.slice(0, 3));
   await L.pg.close();
@@ -65,8 +65,8 @@ async function run() {
   await pg.evaluate(() => N.Statyb.open(N.App, 'wall')); await pg.waitForTimeout(400);
   const H = await pg.evaluate(() => ({ title: (document.querySelector('#dlgf h2') || {}).textContent, tabs: [...document.querySelectorAll('.statyb [role="tab"]')].map((x) => [x.dataset.tab, x.textContent.trim()]) }));
   const names = Object.fromEntries(H.tabs);
-  chk(H.tabs.length === 12 && names.qc === 'Quality control' && names.wall === 'Wall' && names.roof === 'Roof' && names.energy === 'Energy class' && names.mep === 'Services' && names.bear === 'Load-bearing elements' && names.norms === 'Building rules' && names.docs === 'Documents' && names.crew === 'Site crew' && !H.tabs.some((t) => LT.test(t[1])),
-    'langas: 12 skirtukų pavadinimai angliški', H);
+  chk(H.tabs.length === 13 && names.qc === 'Quality control' && names.pay === 'Payments' && names.wall === 'Wall' && names.roof === 'Roof' && names.energy === 'Energy class' && names.mep === 'Services' && names.bear === 'Load-bearing elements' && names.norms === 'Building rules' && names.docs === 'Documents' && names.crew === 'Site crew' && !H.tabs.some((t) => LT.test(t[1])),
+    'langas: 13 skirtukų pavadinimai angliški', H);
   let all = 0, left = 0; const frame = [], attrs = [], per = {}, texts = {};
   for (const [id] of H.tabs) { const r = await scan(pg, id); all += r.all; left += r.left.length; frame.push(...r.frame); attrs.push(...r.attrs); per[id] = r.left.length + '/' + r.all; texts[id] = r.text; if (r.left.length) per[id + '!'] = [...new Set(r.left)].slice(0, 4); }
   chk(!frame.length, 'langas: skirtukuose, antraštėse, lentelių galvose, mygtukuose, žymose ir sąrašuose lietuviškų raidžių nėra', frame.slice(0, 8));

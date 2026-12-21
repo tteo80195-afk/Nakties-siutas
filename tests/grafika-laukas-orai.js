@@ -4,11 +4,13 @@
    Naudojimas: KOKYBE=med|low node tests/grafika-laukas-orai.js [žyma=po] → docs/reports/kadrai/grafika-laukas/<žyma>/orai-*.jpg */
 const L = require('./kokybe/lib.js');
 const fs = require('fs'), path = require('path');
+const GOFF = !!process.env.GOLD_OFF; // prieš: be auksinės valandos pataisų (N.GL_GOLD_OFF)
 const tag = process.argv[2] || 'po', Q = process.env.KOKYBE || 'med', SUF = Q === 'med' ? '' : '-' + Q, ONLY = process.env.BUSENA || '';
 const DIR = path.join(L.ROOT, 'docs', 'reports', 'kadrai', 'grafika-laukas', tag);
 const STATES = [
   ['giedra', { sky: 'giedra', snow: false }, { hour: 14, month: 7 }],
   ['saulelydis', { sky: 'giedra', snow: false }, 'sunset'],
+  ['auksine', { sky: 'giedra', snow: false }, 'golden'], // nuotraukos „Auksinė valanda“: P bestHour('golden', 7) pagal kamerą
   ['debesuota', { sky: 'debesuota', snow: false }, { hour: 14, month: 7 }],
   ['lietus', { sky: 'lietus', snow: false }, { hour: 14, month: 9 }],
   ['ziema', { sky: 'debesuota', snow: true }, { hour: 13, month: 12 }],
@@ -24,10 +26,12 @@ const CAMS = [['orbita', { t: [9, 1.5, 5.3], th: 0.7, ph: 1.2, r: 26 }], ['takas
   await pg.waitForTimeout(1500);
   for (const [name, w, day] of STATES.filter((s) => !ONLY || s[0] === ONLY)) {
     for (const [cn, cam] of CAMS) {
-      const r = await pg.evaluate(async ([w, day, cam]) => {
+      const r = await pg.evaluate(async ([w, day, cam, goff]) => {
         const v = N.App.v3, raf = () => new Promise((res) => requestAnimationFrame(res));
+        N.GL_GOLD_OFF = goff;
         if (N.GL.weather) N.GL.weather.set(w);
-        if (day === 'sunset') { v.setDaylight({ hour: 14, month: 7 }); N.GL.weather && N.GL.weather.sunset(); } else v.setDaylight(day);
+        if (day === 'golden') v.setDaylight({ hour: 14, month: 7 });
+        else if (day === 'sunset') { v.setDaylight({ hour: 14, month: 7 }); N.GL.weather && N.GL.weather.sunset(); } else v.setDaylight(day);
         if (!cam.walk) N.App.setCamType('top');
         if (cam.walk) { // svetainė pirmu asmeniu, žiūrint į langą (lašai / šerkšnas)
           const A = N.App; A.setCamType('first', [80, 980]); const w = v.walk; w.x = 80; w.y = 980; w.level = 0; w.path = null; const f = v._floorAt(w.x, w.y, 0); w.fy = f.y; w.tfy = f.y; w.yaw = Math.atan2(507 - 980, 367 - 80); w.pitch = -0.05; v._applyWalkCam();
@@ -42,6 +46,7 @@ const CAMS = [['orbita', { t: [9, 1.5, 5.3], th: 0.7, ph: 1.2, r: 26 }], ['takas
           const rr = Math.hypot(tx - ex, 0.6, tz - ez); v.orbit.target.set(tx, g + 2.3, tz); v.orbit.radius = rr; v.orbit.phi = 1.52; v.orbit.theta = Math.atan2(ex - tx, ez - tz);
         } else { v.orbit.target.set(cam.t[0], cam.t[1], cam.t[2]); v.orbit.theta = cam.th; v.orbit.phi = cam.ph; v.orbit.radius = cam.r; }
         if (!cam.walk) v._applyOrbit(); else v._applyWalkCam();
+        if (day === 'golden') v.setDaylight({ hour: v.bestHour('golden', 7), month: 7 });
         for (let i = 0; i < 8; i++) { v.dirty = true; await raf(); }
         await new Promise((res) => setTimeout(res, 600)); for (let i = 0; i < 4; i++) { v.dirty = true; await raf(); }
         const R = v.renderer, W = 1600, H = 900, old = R.getSize(new THREE.Vector2()), pr = R.getPixelRatio();
@@ -51,7 +56,7 @@ const CAMS = [['orbita', { t: [9, 1.5, 5.3], th: 0.7, ph: 1.2, r: 26 }], ['takas
         finally { R.setPixelRatio(pr); R.setSize(old.x, old.y, false); v.cam.aspect = old.x / old.y; v.cam.updateProjectionMatrix(); }
         const st = v._gfxStats || {};
         return { url: c.toDataURL('image/jpeg', 0.86), calls: st.calls, tris: st.tris };
-      }, [w, day, cam]);
+      }, [w, day, cam, GOFF]);
       fs.writeFileSync(path.join(DIR, `orai-${name}-${cn}${SUF}.jpg`), Buffer.from(r.url.split(',')[1], 'base64'));
       out[`${name}-${cn}`] = { calls: r.calls, tris: r.tris };
       console.log(name, cn, JSON.stringify(out[`${name}-${cn}`]));

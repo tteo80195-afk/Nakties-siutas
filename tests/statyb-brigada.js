@@ -14,6 +14,7 @@ async function run() {
   pg.on('request', (r) => { if (r.url().indexOf(origin) !== 0 && !/^(data|blob|about):/.test(r.url())) reqs.push(r.url()); });
   await pg.goto(origin + '/'); await pg.waitForFunction(() => window.N && N.App && N.TEMPLATES && N.Statyb && N.Statyb.orderList && N.BOM && N.RoofGeo, null, { timeout: 60000 });
   await pg.evaluate(() => { N.UIStart.setVersion('builder', true); N.App.newFromTemplate('dviaukstis-terasa'); }); await pg.waitForTimeout(1500);
+  await pg.evaluate(() => N.App.commit()); await pg.waitForTimeout(800); // po suliejimo su naktis-cedreo pirmas commit pats pakeičia sąmatą ~2,5 € (ELE-40 kabelis, inžinerijos modelis) – pradinė kaina imama po jo (→ P)
   const est0 = await pg.evaluate(() => N.estimate(N.App.p, { extras: false }).total);
   // 0) ruošinių pakavimas – ranka: [3,2 3,2 2,6 2,6 1,0] į 6 m → (3,2 + 2,6), (3,2 + 2,6), (1,0) = 3; [4 4 2 2] → 2; [5,9 0,05 0,05] → 1; 7 × 2 m → 3 + 3 + 1
   const P = await pg.evaluate(() => { const f = N.Statyb.pack1d; return [f([3.2, 3.2, 2.6, 2.6, 1.0], 6).length, f([4, 4, 2, 2], 6).length, f([5.9, 0.05, 0.05], 6).length, f([2, 2, 2, 2, 2, 2, 2], 6).map((q) => q.pieces.length).join(), f([], 6).length]; });

@@ -1,0 +1,19 @@
+{
+ "kvartalas": {
+  "calls": 85,
+  "tris": 101268
+ },
+ "gatve": {
+  "calls": 52,
+  "tris": 96218
+ },
+ "kaimynas": {
+  "calls": 46,
+  "tris": 64132
+ },
+ "dangus": {
+  "calls": 126,
+  "tris": 115040
+ },
+ "errors": []
+}

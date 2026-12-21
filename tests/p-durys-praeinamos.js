@@ -42,6 +42,16 @@ srv.listen(0, async () => {
       const ds = [-60, -30, 0, 30, 60].map((k) => { const P = [c[0] + n[0] * k, c[1] + n[1] * k], q = v._collide(P[0], P[1], 0); return +Math.hypot(q[0] - P[0], q[1] - P[1]).toFixed(1); });
       return { t: w.t, ds }; });
     chk(r90 && r90.t >= 30 && r90.ds.every((d) => d <= 1), '90 cm durys storoje išorinėje sienoje praeinamos (kiaurai sienos storį)', JSON.stringify(r90));
+    // ĖJIMAS: uždaryti garažo vartai nepraeinami; atidarius (v._openDoors) – praeinami
+    await pg.evaluate(() => N.App.newFromTemplate('su-garazu-120'));
+    await pg.waitForFunction(() => N.App.v3 && N.App.v3.wd && N.App.v3.wd.get(0), null, { timeout: 90000 }); await pg.waitForTimeout(500);
+    const gg = await pg.evaluate(() => { const A = N.App, p = A.p, v = A.v3, g = N.levelGeom(p, 0); if (v.walkData) v.walkData();
+      const at = g.openings.find((x) => x.o.kind === 'door' && (N.DOOR_TYPES[x.o.type] || {}).style === 'garage'); if (!at) return null;
+      const w = at.wall, L = N.G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along];
+      const q0 = v._collide(c[0], c[1], 0), closed = +Math.hypot(q0[0] - c[0], q0[1] - c[1]).toFixed(1);
+      v._openDoors = v._openDoors || new Set(); v._openDoors.add(at.o.id); const q1 = v._collide(c[0], c[1], 0); v._openDoors.delete(at.o.id);
+      return { closed, open: +Math.hypot(q1[0] - c[0], q1[1] - c[1]).toFixed(1) }; });
+    chk(gg && gg.closed > 20 && gg.open <= 1, 'garažo vartai: uždaryti nepraeinami, atidaryti – praeinami', JSON.stringify(gg));
     chk(!errs.length, 'be pageerror', errs.join(' | '));
   } catch (e) { chk(false, 'vykdymas', e.stack); }
   await b.close(); srv.close();
