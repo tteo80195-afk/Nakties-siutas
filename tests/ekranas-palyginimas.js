@@ -1,4 +1,5 @@
 // EKRANAS – variantų palyginimas A / B / C (js/ekranas-palyginimas.js; duomenys – P N.Pro p.variants), 1600×900, 1280×800 ir 390×844.
+//  B – kitos sienos, saulės elektrinė 5 kWp ir juoda keraminė čerpė (matoma 3D).
 //  Įėjimai: meniu „Variantų palyginimas (A / B / C)“, Dokumentai; „Išsaugoti kaip A / B / C“ (perrašyti / pašalinti – du žingsniai);
 //  lentelė: kaina, €/m², bendrasis plotas, energinė klasė, šildymo ir KV išlaidos, trukmė (P50), sprendimai; skirtumai paryškinti (geriau / blogiau),
 //  „Tik skirtumai“; 3D juosta A / B – vienu paspaudimu, kamera ta pati; „Dabar“ grąžina neišsaugotą darbinę būseną; „Atšaukti“; PDF; telefone – be horizontalios slinkties.
@@ -40,20 +41,21 @@ const CAM = () => { const o = N.App.v3.orbit; return [o.theta, o.phi, o.radius, 
     chk(sA.v === 'A:A variantas' && sA.pro === 2 && sA.cols === 3, `${tag}: „Išsaugoti kaip A“ – p.variants (tas pats N.Pro formatas, statybininko „Variantai“ mato)`, JSON.stringify(sA));
     await pg.click('#ekCmp .ek-kx'); await pg.waitForTimeout(200);
     // pakeičiamas namas: sienos, saulės elektrinė, stogas – ir B
-    await pg.evaluate(() => { const p = N.App.p, cur = (p.exterior || {}).structure || 'SIE-01'; p.exterior = Object.assign({}, p.exterior, { structure: Object.keys(N.STRUCTURES).find((k) => k !== cur) }); p.utilities = Object.assign({}, p.utilities, { solar: 5 }); N.App.commit(); });
+    await pg.evaluate(() => { const p = N.App.p, cur = (p.exterior || {}).structure || 'SIE-01'; p.exterior = Object.assign({}, p.exterior, { structure: Object.keys(N.STRUCTURES).find((k) => k !== cur) }); p.utilities = Object.assign({}, p.utilities, { solar: 5 }); p.roof = Object.assign({}, p.roof, { cover: p.roof.cover === 'roof-ceramic-black' ? 'roof-concrete-red' : 'roof-ceramic-black' }); N.App.commit(); });
     await pg.waitForTimeout(800);
     await pg.evaluate(() => N.EkPalyginimas.open()); await pg.waitForTimeout(400);
     await pg.click('#ekCmp [data-cact="save"][data-slot="B"]'); await pg.waitForTimeout(900);
     const T = await pg.evaluate(() => {
       const d = document.querySelector('#ekCmp'), heads = [...d.querySelectorAll('.ek-ct thead th')].map((h) => h.textContent.trim()), rows = [...d.querySelectorAll('.ek-ct tbody tr')];
       const row = (k) => { const r = d.querySelector(`.ek-ct tr[data-crow="${k}"]`); return r ? [...r.querySelectorAll('td')].map((td) => ({ t: td.textContent.trim(), c: td.className })) : null; };
-      return { heads, n: rows.length, names: rows.map((r) => r.querySelector('th').textContent.trim()), total: row('total'), wall: row('wall'), heat: row('heat'), area: row('area'), same: d.querySelectorAll('.ek-ct tr.same').length, M: N.EkPalyginimas.metrics('B') };
+      return { heads, n: rows.length, names: rows.map((r) => r.querySelector('th').textContent.trim()), total: row('total'), wall: row('wall'), roof: row('roof'), heat: row('heat'), area: row('area'), same: d.querySelectorAll('.ek-ct tr.same').length, M: N.EkPalyginimas.metrics('B') };
     });
     chk(T.n === 10 && /Kaina/.test(T.names[0]) && T.names.some((x) => /m²/.test(x)) && T.names.some((x) => /plotas/.test(x)) && T.names.some((x) => /Energinė klasė/.test(x)) && T.names.some((x) => /Šildymas ir karštas vanduo/.test(x)) && T.names.some((x) => /trukmė/.test(x)), `${tag}: lentelė – kaina, €/m², plotas, energinė klasė, šildymo išlaidos, trukmė + sprendimai`, JSON.stringify(T.names));
     chk(T.M && T.M.total > 50000 && T.M.area > 50 && Math.abs(T.M.eur - T.M.total / T.M.area) < 0.01 && !!T.M.cls && T.M.heat > 0 && T.M.months > 3, `${tag}: B rodikliai (${Math.round(T.M && T.M.total)} €, ${T.M && T.M.cls}, ${T.M && T.M.months && T.M.months.toFixed(1)} mėn.)`, JSON.stringify(T.M));
     chk(T.wall && T.wall.length === 3 && !/diff/.test(T.wall[2].c), `${tag}: „Dabar“ = B – sienos B stulpelyje nepažymėtos`, JSON.stringify(T.wall));
     chk(T.wall && /diff/.test(T.wall[1].c), `${tag}: A sienos skiriasi nuo dabartinių – paryškinta`, JSON.stringify(T.wall));
     chk(T.heat && /diff/.test(T.heat[1].c) && /bad|good/.test(T.heat[1].c) && /[+−]/.test(T.heat[1].t), `${tag}: šildymo išlaidos A – skirtumas su ženklu ir spalva (geriau / blogiau)`, JSON.stringify(T.heat));
+    chk(T.roof && /diff/.test(T.roof[1].c), `${tag}: stogo danga A ≠ dabartinė – paryškinta`, JSON.stringify(T.roof));
     chk(T.area && !/diff/.test(T.area.map((x) => x.c).join(' ')) && T.same >= 1, `${tag}: vienodos eilutės (plotas) – nepažymėtos, prislopintos`, JSON.stringify(T.area));
     await pg.click('#ekCmp .ek-conly'); await pg.waitForTimeout(300);
     chk(await pg.evaluate(() => document.querySelectorAll('#ekCmp .ek-ct tbody tr').length < 10 && !document.querySelector('#ekCmp .ek-ct tr.same')), `${tag}: „Tik skirtumai“ – vienodos eilutės paslėptos`);
