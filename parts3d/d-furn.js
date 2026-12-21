@@ -125,7 +125,13 @@
       }
     }
     if (kind === 'coffee') { const y = books(cx - wd * 0.22, cz, 2 + Math.floor(R() * 2)); cy(g, plain('#e9e6df', { roughness: 0.3 }), cx - wd * 0.22, y, cz, 0.05, 0.06, 0.05, 16); vase(cx + wd * 0.25, cz - dp * 0.1, 0.16); cy(g, plain('#d9d2c0', { roughness: 0.5 }), cx + wd * 0.05, yTop, cz + dp * 0.18, 0.03, 0.07, 0.03, 12); }
-    else if (kind === 'dining') { bx(g, plain('#c9bba0', { roughness: 0.95 }), cx - wd * 0.3, yTop, cz - 0.1, cx + wd * 0.3, yTop + 0.004, cz + 0.1); vase(cx - wd * 0.08, cz, 0.18); const o = new T.Mesh(new T.SphereGeometry(0.1, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), plain('#b0623f', { roughness: 0.3 })); o.scale.set(1, 0.55, 1); o.position.set(cx + wd * 0.18, yTop + 0.055, cz); g.add(o); }
+    else if (kind === 'dining') {
+      if (clutterK() >= 0.5 && wd > 1.1 && dp > 0.6) { // stalo serviravimas: lėkštės, įrankiai, taurės – po vieną vietą kas ~0,55 m abiejose pusėse
+        const ns = Math.max(2, Math.min(4, Math.floor((wd - 0.4) / 0.55)));
+        for (const sz of [-1, 1]) for (let q = 0; q < ns; q++) { const px = x0 + 0.3 + ((wd - 0.6) * (q + 0.5)) / ns, pz = cz + sz * (dp * 0.5 - 0.2);
+          cy(g, plain('#f2f2ef', { roughness: 0.2 }), px, yTop, pz, 0.1, 0.012, 0.1, 22); cy(g, plain('#e4e1da', { roughness: 0.3 }), px, yTop + 0.012, pz, 0.065, 0.004, 0.065, 20);
+          bx(g, MATS.metal('#c7cacc'), px - 0.145, yTop, pz - 0.09, px - 0.135, yTop + 0.003, pz + 0.09); bx(g, MATS.metal('#c7cacc'), px + 0.135, yTop, pz - 0.09, px + 0.145, yTop + 0.003, pz + 0.09);
+          cy(g, plain('#dfe9ee', { transparent: true, opacity: 0.45, roughness: 0.04 }), px + 0.1, yTop, pz - sz * 0.13, 0.03, 0.11, 0.028, 12); } } bx(g, plain('#c9bba0', { roughness: 0.95 }), cx - wd * 0.3, yTop, cz - 0.1, cx + wd * 0.3, yTop + 0.004, cz + 0.1); vase(cx - wd * 0.08, cz, 0.18); const o = new T.Mesh(new T.SphereGeometry(0.1, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), plain('#b0623f', { roughness: 0.3 })); o.scale.set(1, 0.55, 1); o.position.set(cx + wd * 0.18, yTop + 0.055, cz); g.add(o); }
     else if (kind === 'round') { vase(cx, cz, 0.2); }
     else { const fw = 0.22, fr = bx(g, MATS.wood('#8b6a4a'), x0 + 0.12, yTop, cz - 0.02, x0 + 0.12 + fw, yTop + 0.28, cz + 0.01); fr.rotation.x = -0.1; bx(g, plain('#c9a27a', { roughness: 0.85 }), x0 + 0.135, yTop + 0.02, cz + 0.011, x0 + 0.12 + fw - 0.015, yTop + 0.265, cz + 0.014).rotation.x = -0.1; vase(x1 - 0.14, cz, 0.15); }
   }

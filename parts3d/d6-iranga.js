@@ -246,13 +246,17 @@
     },
     ikDish: (g, w, d, h, c, def) => {
       const kind = ikP(def, 'kind', 'free'), body = plain(c, { roughness: lum(c) > 0.55 && c !== '#f2f2ef' ? 0.3 : 0.25, metalness: lum(c) > 0.55 && c !== '#f2f2ef' ? 0.7 : 0.1 }), hm = MATS.metal('#c8cbcf'), zf = d / 2;
-      if (kind === 'compact') { rb(g, body, -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.015); bx(g, plain('#16191c', { roughness: 0.1 }), -w / 2 + 0.04, 0.05, d / 2 - 0.004, w / 2 - 0.04, h - 0.1, d / 2 + 0.003); bx(g, plain('#2a2c30'), -w / 2 + 0.04, h - 0.08, d / 2, w / 2 - 0.04, h - 0.02, d / 2 + 0.004); return; }
+      if (kind === 'compact') { rb(g, body, -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.015); bx(g, plain('#16191c', { roughness: 0.1 }), -w / 2 + 0.04, 0.05, d / 2 - 0.004, w / 2 - 0.04, h - 0.1, d / 2 + 0.003); bx(g, plain('#2a2c30'), -w / 2 + 0.04, h - 0.08, d / 2, w / 2 - 0.04, h - 0.02, d / 2 + 0.004); const hb2 = new T.Mesh(cylGeo(0.007, 0.007, w - 0.14, 8), hm); hb2.rotation.z = Math.PI / 2; hb2.position.set(0, h - 0.075, d / 2 + 0.03); g.add(hb2); bx(g, MATS.glow('#7fd0ff'), w * 0.2, h - 0.04, d / 2 + 0.002, w * 0.2 + 0.05, h - 0.034, d / 2 + 0.004); return; }
       rb(g, body, -w / 2, 0.08, -d / 2, w / 2, h, zf - 0.02, 0.01); bx(g, plain('#1d1d1f'), -w / 2 + 0.02, 0, -d / 2 + 0.03, w / 2 - 0.02, 0.08, zf - 0.08);
       if (kind === 'drawer') { for (const y of [0.1, 0.5]) { rb(g, body, -w / 2 + 0.005, y, zf - 0.04, w / 2 - 0.005, y + 0.37, zf, 0.01); bx(g, hm, -w / 2 + 0.05, y + 0.3, zf, w / 2 - 0.05, y + 0.315, zf + 0.025); } return; }
-      rb(g, body, -w / 2 + 0.005, 0.09, zf - 0.04, w / 2 - 0.005, h - 0.1, zf, 0.01);
-      if (kind === 'built') bx(g, hm, -w / 2 + 0.06, h - 0.2, zf, w / 2 - 0.06, h - 0.19, zf + 0.03); else bx(g, hm, -w / 2 + 0.03, h - 0.17, zf, w / 2 - 0.03, h - 0.15, zf + 0.04);
-      bx(g, plain('#16191c', { roughness: 0.1 }), -w / 2 + 0.03, h - 0.09, zf - 0.01, w / 2 - 0.03, h - 0.01, zf + 0.003);
-      if (kind !== 'built') for (let i = 0; i < 3; i++) bx(g, MATS.glow('#7fd0ff'), -w * 0.15 + i * w * 0.15, h - 0.06, zf + 0.003, -w * 0.15 + i * w * 0.15 + 0.02, h - 0.045, zf + 0.005);
+      rb(g, body, -w / 2 + 0.005, 0.09, zf - 0.04, w / 2 - 0.005, h - 0.1, zf, 0.012);                     // durys
+      bx(g, plain('#16191c', { roughness: 0.9 }), -w / 2 + 0.008, h - 0.103, zf - 0.002, w / 2 - 0.008, h - 0.098, zf + 0.001);  // ssandariklio tarpas
+      const hb = new T.Mesh(cylGeo(0.0085, 0.0085, w - (kind === 'built' ? 0.18 : 0.1), 10), hm); hb.rotation.z = Math.PI / 2; hb.position.set(0, h - 0.165, zf + 0.04); g.add(hb); // strypo rankena
+      for (const sx of [-1, 1]) bx(g, hm, sx * (w / 2 - (kind === 'built' ? 0.09 : 0.05)) - 0.007, h - 0.172, zf, sx * (w / 2 - (kind === 'built' ? 0.09 : 0.05)) + 0.007, h - 0.158, zf + 0.04);
+      bx(g, plain('#14171a', { roughness: 0.08, metalness: 0.3 }), -w / 2 + 0.02, h - 0.095, zf - 0.006, w / 2 - 0.02, h - 0.012, zf + 0.002); // valdymo juosta
+      bx(g, plain('#0c1824', { roughness: 0.1, emissive: '#1b4f7a', emissiveIntensity: 0.8 }), -w * 0.12, h - 0.08, zf + 0.002, w * 0.12, h - 0.045, zf + 0.0035);
+      for (let k = 0; k < 4; k++) cy(g, k === 3 ? hm : plain('#cfd2d4', { roughness: 0.4 }), -w * 0.4 + k * 0.035 + (k === 3 ? w * 0.74 : 0), h - 0.053, zf + 0.004, k === 3 ? 0.014 : 0.007, 0.006, k === 3 ? 0.014 : 0.007, 12).rotation.x = Math.PI / 2;
+      if (kind !== 'built') for (let i = 0; i < 3; i++) bx(g, MATS.glow('#7fd0ff'), w * 0.2 + i * 0.03, h - 0.032, zf + 0.002, w * 0.2 + i * 0.03 + 0.012, h - 0.026, zf + 0.0035);
     },
     ikCoffee: (g, w, d, h, c, def) => {
       const kind = ikP(def, 'kind', 'built'), body = plain(c, { roughness: 0.3, metalness: lum(c) > 0.55 && c !== '#f2f2ef' ? 0.6 : 0.1 }), blk = plain('#1d1e20', { roughness: 0.4 }), scr = plain('#0c1824', { roughness: 0.1, emissive: '#1b4f7a', emissiveIntensity: 0.5 });
