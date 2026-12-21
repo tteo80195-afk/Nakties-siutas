@@ -59,6 +59,13 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await wait(300);
   const gp = await pg.evaluate(() => ({ h: document.querySelector('#panel h2[data-wtitle]').textContent, n: (document.querySelector('#panel .wgap') || {}).textContent || '' }));
   chk(gp.h === 'Išorinė siena (kambarys „Dirbtuvės“)' && /„Sandėlis“.*tarpas ~8 cm.*nesusiliečia/.test(gp.n), '(5) Tarpas tarp kambarių: paaiškinimas, kodėl tai ne bendra siena', JSON.stringify(gp));
+  // „Suglausti kambarius“ – mažesnis kambarys pastumiamas, siena tampa vidine (vienas atšaukimas)
+  const nU = await pg.evaluate(() => N.App.hist.u.length);
+  const hasGlue = await pg.evaluate(() => !!document.querySelector('#panel [data-act="wallglue"]'));
+  if (hasGlue) await pg.click('#panel [data-act="wallglue"]'); await pg.waitForTimeout(400);
+  const gl = await pg.evaluate((nU) => { const p = N.App.p, g = N.levelGeom(p, N.App.level); const ids = p.rooms.filter((r) => /Dirbtuvės|Sandėlis/.test(r.name)).map((r) => r.id); return { shared: g.walls.some((w) => !w.ext && ids.every((id) => (w.rooms || []).includes(id))), steps: N.App.hist.u.length - nU }; }, nU);
+  chk(hasGlue && gl.shared && gl.steps === 1, '(5) „Suglausti kambarius“ – siena tampa bendra vidine, vienas atšaukimo žingsnis', JSON.stringify(gl));
+  await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(300);
   await pg.evaluate(() => { const A = N.App; A.p.rooms = A.p.rooms.filter((r) => r.id !== 'k4a' && r.id !== 'k4b'); A.commit(); A.select(null); }); await wait(300);
   // tempimas: siena per arti – oranžinis ⚠ su paaiškinimu
   P5 = await wallAt(keys.i);

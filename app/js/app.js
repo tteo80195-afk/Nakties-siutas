@@ -1020,7 +1020,7 @@
       if (rooms.length === 1) title += ` (kambarys ${q(rooms[0])})`;
       else if (rooms.length > 1) title += ` (kambariai ${list(rooms)})`;
       // tarpas tarp dviejų kambarių: lygiagreti kito kambario išorinė siena arčiau nei 2 sienų storiai – atrodo kaip bendra, bet tai dvi išorinės
-      let note = '';
+      let note = '', gap = null;
       try {
         const g = N.levelGeom(p, w.level != null ? w.level : this.level), Lw = G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
         for (const o of g.walls) {
@@ -1033,11 +1033,12 @@
           if (d > 0.5 && d < (w.t + o.t) && ov > 30) {
             const other = (o.rooms || []).map((id) => p.rooms.find((r) => r.id === id)).find((r) => r && !N.isOutdoor(r));
             note = `Šalia – ${other ? 'kambario ' + q(other) : 'kito kambario'} siena, tarpas ~${Math.round(d)} cm: kambariai nesusiliečia, todėl tai dvi išorinės sienos. Patraukite kambario kraštą iki kaimyno – siena taps bendra (vidine).`;
+            gap = { a: (w.rooms || []).find((id) => { const r = p.rooms.find((x) => x.id === id); return r && !N.isOutdoor(r); }), b: other && other.id, dx: Math.round(-u[1] * Math.sign((o.a[0] - w.a[0]) * -u[1] + (o.a[1] - w.a[1]) * u[0]) * d), dy: Math.round(u[0] * Math.sign((o.a[0] - w.a[0]) * -u[1] + (o.a[1] - w.a[1]) * u[0]) * d) };
             break;
           }
         }
       } catch (e) { /* paaiškinimas neprivalomas */ }
-      return { title, note };
+      return { title, note, gap };
     },
     panelSel() {
       const s = this.sel, p = this.p, o = this.selObj();
@@ -1046,7 +1047,7 @@
         const w = s.wall;
         const L = G.dist(w.a, w.b);
         const WT = this.wallTitle(w);
-        return `<div><h2 data-wtitle="${w.ext ? 'ext' : 'int'}">${esc(WT.title)}</h2><h3>${f1(L / 100)} m</h3><p class="mu">Storis ${w.t} cm. Siena susidaro iš kambarių kraštų: tempkite ją pele, kad pakeistumėte kambarių dydį.</p>${WT.note ? `<p class="note wgap">${esc(WT.note)}</p>` : ''}
+        return `<div><h2 data-wtitle="${w.ext ? 'ext' : 'int'}">${esc(WT.title)}</h2><h3>${f1(L / 100)} m</h3><p class="mu">Storis ${w.t} cm. Siena susidaro iš kambarių kraštų: tempkite ją pele, kad pakeistumėte kambarių dydį.</p>${WT.note ? `<p class="note wgap">${esc(WT.note)}</p>${WT.gap && WT.gap.a && WT.gap.b ? `<div class="row"><button class="btn sm pri" data-act="wallglue" data-ga="${esc(WT.gap.a)}" data-gb="${esc(WT.gap.b)}" data-gx="${WT.gap.dx}" data-gy="${WT.gap.dy}">Suglausti kambarius</button></div>` : ''}` : ''}
           <div class="row"><button class="btn" data-act="tool-door">Pridėti duris</button><button class="btn" data-act="tool-window">Pridėti langą</button></div>${N.Span && N.Span.wallPanelHTML ? N.Span.wallPanelHTML(this, w) : ''}${N.UIItem && N.UIItem.wallSides ? '' : N.MatPicker && N.MatPicker.sideBlock ? N.MatPicker.sideBlock(this, w) : ''}</div>
           <div class="note">Išorinių sienų storis ${p.settings.extWall} cm, vidinių ${p.settings.intWall} cm. Konstrukciją galima pasirinkti 3 žingsnyje.</div>`;
       }
@@ -2229,6 +2230,14 @@
       if (a === 'bgdel') { this.plan.bg = null; try { N.LS.del ? N.LS.del('nk-bg-' + this.p.id) : N.LS.set('nk-bg-' + this.p.id, null); } catch (e) { /* fono paveikslas neprivalomas; N.LS pats grąžina false/null, kai localStorage pilnas ar nepasiekiamas */ } this.plan.render(); this.renderEmpty(); return this.renderPanel(); }
       if (a === 'newblank') { this.setProject(N.newProject(), true); this.showStart(false); return; }
       if (a === 'closestart') return this.showStart(false);
+      if (a === 'wallglue') { // kritikas 4 (5): tarpas tarp kambarių – mažesnis kambarys pastumiamas iki kaimyno (siena tampa bendra), vienas atšaukimas
+        const ra = this.p.rooms.find((r) => r.id === b.dataset.ga), rb = this.p.rooms.find((r) => r.id === b.dataset.gb), dx = +b.dataset.gx || 0, dy = +b.dataset.gy || 0;
+        if (!ra || !rb || (!dx && !dy)) return;
+        const mv = G.absArea(ra.pts) <= G.absArea(rb.pts) ? [ra, 1] : [rb, -1];
+        mv[0].pts = mv[0].pts.map((q) => [Math.round(q[0] + mv[1] * dx), Math.round(q[1] + mv[1] * dy)]);
+        this.sel = null; this.commit(); this.toast('Kambariai suglausti – siena dabar bendra (vidinė).');
+        return;
+      }
       if (a === 'copyoutline') { const from = this.level > 0 ? this.level - 1 : this.level + 1; return this.busy('Kuriama…', () => { this.copyOutline(from, this.level); this.commit(); this.renderEmpty && this.renderEmpty(); }); this.commit(); this.plan.fit(); return; }
       if (a === 'dellevel') return this.deleteLevel(this.level);
     },
