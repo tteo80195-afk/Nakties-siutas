@@ -1,0 +1,75 @@
+{
+ "low-orbita": {
+  "calls": 556,
+  "tris": 96811,
+  "ms": 183,
+  "objs": 757,
+  "geoms": 596,
+  "tex": 87
+ },
+ "low-gatve": {
+  "calls": 27,
+  "tris": 17139,
+  "ms": 115,
+  "objs": 757,
+  "geoms": 598,
+  "tex": 87
+ },
+ "low-sodas": {
+  "calls": 28,
+  "tris": 27513,
+  "ms": 145,
+  "objs": 757,
+  "geoms": 603,
+  "tex": 87
+ },
+ "med-orbita": {
+  "calls": 565,
+  "tris": 118415,
+  "ms": 317,
+  "objs": 760,
+  "geoms": 613,
+  "tex": 104
+ },
+ "med-gatve": {
+  "calls": 32,
+  "tris": 38631,
+  "ms": 219,
+  "objs": 760,
+  "geoms": 613,
+  "tex": 104
+ },
+ "med-sodas": {
+  "calls": 33,
+  "tris": 49005,
+  "ms": 294,
+  "objs": 760,
+  "geoms": 613,
+  "tex": 104
+ },
+ "high-orbita": {
+  "calls": 565,
+  "tris": 192423,
+  "ms": 372,
+  "objs": 760,
+  "geoms": 616,
+  "tex": 92
+ },
+ "high-gatve": {
+  "calls": 32,
+  "tris": 112639,
+  "ms": 267,
+  "objs": 760,
+  "geoms": 616,
+  "tex": 96
+ },
+ "high-sodas": {
+  "calls": 33,
+  "tris": 123013,
+  "ms": 352,
+  "objs": 760,
+  "geoms": 616,
+  "tex": 96
+ },
+ "errors": []
+}

@@ -118,7 +118,8 @@ async function run() {
   await pg.mouse.click(scr[0], scr[1]); await wait(300);
   const j6a = await pg.evaluate(() => ({ sel: N.App.sel, path: N.App.v3.walk.path, dims: document.querySelectorAll('#cv .dim, #cv .dimtxt').length }));
   await waitWalk();
-  const j6 = await pg.evaluate((q) => { const w = N.App.v3.walk; return { d: Math.hypot(w.x - q[0], w.y - q[1]) }; }, tgt);
+  // tikslas – laisva vieta prie paspausto taško (kambario centre gali stovėti lova – ten neįeinama)
+  const j6 = await pg.evaluate((q) => { const v = N.App.v3, w = v.walk, f = v._collide(q[0], q[1], w.level); return { d: Math.hypot(w.x - f[0], w.y - f[1]) }; }, tgt);
   chk(!j6a.sel && (j6a.path || j6.d < 80) && j6.d < 80, 'J6: paspaudimas mini plane – figūrėlė nueina į tą vietą, kambarys nepažymimas', JSON.stringify({ j6a: { sel: j6a.sel, path: !!j6a.path }, j6 }));
   const t1 = await pg.evaluate(() => document.getElementById('inTitle').textContent);
   chk(/1 aukštas/.test(t1), 'J4: mini plano antraštė – „2D planas · 1 aukštas“', t1);

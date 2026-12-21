@@ -1404,10 +1404,10 @@
         }).join('');
         // didelis „▶ Statyti“ (kainos.md: N.App.simBuildBtn iš simui.js) – iškart po antrašte
         const big = this.simBuildBtn ? this.simBuildBtn() : '<div class="row simbig"><button class="btn acc w big" data-act="simstart">▶ Statyti</button></div>';
-        return `<div><h2>Statybų simuliacija</h2><h3>Pastatykite savo namą</h3><p class="mu">Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo pradžioje sumokama tereriais.</p></div>
+        return `<div><h2>Statybų simuliacija</h2><h3>Pastatykite savo namą</h3><p class="mu">Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo išlaidos rodomos eurais; viršijus biudžetą – įspėjama, statybos nestabdomos.</p></div>
           ${big}
           <div class="row"><button class="btn w" data-act="buildvideo" aria-label="Statybų video: kamera apskrieja namą, statybos eina nuo pirmos iki paskutinės dienos">🎬 Statybų video</button></div>
-          <div class="kpi"><div class="hi"><b>${N.fmtT(pl.stages.reduce((a, s) => a + s.cost, 0))}</b><span>visa kaina</span></div><div><b>${pl.total} d. d.</b><span>${N.fmtMonths((end - start) / 864e5 / 30.44)} mėn. kalendoriuje</span></div><div><b>${N.fmtTer(this.wallet.balance)}</b><span>jūsų tereriai</span></div><div><b>${e.stages.length}</b><span>etapai</span></div></div>
+          <div class="kpi"><div class="hi"><b>${N.fmtT(pl.stages.reduce((a, s) => a + s.cost, 0))}</b><span>visa kaina</span></div><div><b>${pl.total} d. d.</b><span>${N.fmtMonths((end - start) / 864e5 / 30.44)} mėn. kalendoriuje</span></div><div><b>${N.fmtMoney(this.wallet.balance)}</b><span>jūsų tereriai</span></div><div><b>${e.stages.length}</b><span>etapai</span></div></div>
           <div class="f"><span>Statybų pradžia</span><div class="chips">${chips}</div></div>
           <p class="mu">Pradžia ${fmt(start)} → pabaiga apie ${fmt(end)}.</p>
           ${wint.length ? `<div class="warn">Žiema: ${wint.map((s) => esc(s.name.toLowerCase())).join(', ')} – lėčiau (×1,4)${wint.some((s) => s.extra) ? `, šildymas ir priedai betonui +${N.fmtT(wint.reduce((a, s) => a + s.extra, 0))}` : ''}. Pradėkite kovą–gegužę, kad dėžė būtų uždaryta iki šalnų.</div>` : ''}
@@ -1418,19 +1418,19 @@
       }
       const st = this.simInfo();
       const date = N.Schedule.wdDate(sim.startDate, sim.day);
-      let h = `<div><h2>${sim.status === 'done' ? 'Namas pastatytas' : 'Statybos vyksta'}</h2><div class="clock">${Math.floor(sim.day)} diena</div><p class="mu simdate">${date.toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' })} · išleista ${N.fmtTer(sim.spent)}</p></div>`;
+      let h = `<div><h2>${sim.status === 'done' ? 'Namas pastatytas' : 'Statybos vyksta'}</h2><div class="clock">${Math.floor(sim.day)} diena</div><p class="mu simdate">${date.toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' })} · išleista ${N.fmtMoney(sim.spent)}</p></div>`;
       if (sim.status !== 'done') {
         h += `<div class="row"><button class="btn ${sim.status === 'running' ? '' : 'acc'}" data-act="simtoggle">${sim.status === 'running' ? 'Pauzė' : 'Tęsti'}</button>${[1, 5, 20].map((s) => `<button class="btn sm${sim.speed === s ? ' pri' : ''}" data-simspeed="${s}">×${s}</button>`).join('')}</div>`;
-        if (sim.blocked) h += `<div class="warn">Trūksta tererių etapui „${esc(sim.blocked)}“. Papildykite piniginę.</div>`;
+        if (sim.blocked) h += `<div class="warn">Etapui „${esc(sim.blocked)}“ viršijamas biudžetas.</div>`;
       } else {
         h += `<div class="note">Statybos baigtos per ${N.nplural(Math.ceil(sim.day), 'dieną', 'dienas', 'dienų')}. Pasivaikščiokite po savo namą!</div><div class="row"><button class="btn acc" data-act="walk">Vaikščioti po namą</button></div>`;
       }
       h += `<div class="tl">${st.stages.map((s, i) => {
         const cls = i < st.idx || sim.status === 'done' ? 'done' : i === st.idx ? 'cur' : '';
         const pr = i === st.idx && sim.status !== 'done' ? Math.round(st.prog * 100) : i < st.idx ? 100 : 0;
-        return `<div class="st ${cls}" style="--p:${pr}"><span class="d"></span><span>${esc(s.name)}${s.winter ? ' <i class="wn" title="Žiema – lėčiau">❄</i>' : ''}</span><em>${s.days} d. · ${N.fmtTer(s.cost)}</em>${cls === 'cur' ? `<span class="pg"><b style="width:${pr}%"></b></span>` : ''}</div>`;
+        return `<div class="st ${cls}" style="--p:${pr}"><span class="d"></span><span>${esc(s.name)}${s.winter ? ' <i class="wn" title="Žiema – lėčiau">❄</i>' : ''}</span><em>${s.days} d. · ${N.fmtMoney(s.cost)}</em>${cls === 'cur' ? `<span class="pg"><b style="width:${pr}%"></b></span>` : ''}</div>`;
       }).join('')}</div>`;
-      if (sim.log && sim.log.length) h += `<h3>Statybų žurnalas</h3><div class="slog">${sim.log.slice().reverse().map((l) => `<div><b>${((d) => N.Schedule.MONTHS[d.getMonth()] + ' ' + d.getDate())(N.Schedule.wdDate(sim.startDate, l.day))}</b> ${esc(l.text)}${l.addDays ? ` <em>+${l.addDays} d.</em>` : ''}${l.addCost ? ` <em class="${l.addCost > 0 ? 'neg' : 'pos'}">${l.addCost > 0 ? '+' : '−'}${N.fmtTer(Math.abs(l.addCost))}</em>` : ''}</div>`).join('')}</div>`;
+      if (sim.log && sim.log.length) h += `<h3>Statybų žurnalas</h3><div class="slog">${sim.log.slice().reverse().map((l) => `<div><b>${((d) => N.Schedule.MONTHS[d.getMonth()] + ' ' + d.getDate())(N.Schedule.wdDate(sim.startDate, l.day))}</b> ${esc(l.text)}${l.addDays ? ` <em>+${l.addDays} d.</em>` : ''}${l.addCost ? ` <em class="${l.addCost > 0 ? 'neg' : 'pos'}">${l.addCost > 0 ? '+' : '−'}${N.fmtMoney(Math.abs(l.addCost))}</em>` : ''}</div>`).join('')}</div>`;
       if (sim.startDate && sim.stages) h += `<h3>Grafikas</h3><div class="ganttw">${N.Schedule.gantt(sim, sim.day)}</div>`;
       h += `<div class="row"><button class="btn danger sm" data-act="simreset">${sim.status === 'done' ? 'Statyti iš naujo' : 'Atšaukti statybas'}</button></div>`;
       return h;
@@ -1509,7 +1509,7 @@
         }
         (sim.log = sim.log || []).push({ day: ev.day, text: ev.text, addDays: ev.addDays, addCost: ev.addCost });
         this._simSig = null;
-        this.toast(ev.text + (ev.addDays ? ' (+' + ev.addDays + ' d.)' : '') + (ev.addCost ? ' (' + (ev.addCost > 0 ? '+' : '−') + N.fmtTer(Math.abs(ev.addCost)) + ')' : ''));
+        this.toast(ev.text + (ev.addDays ? ' (+' + ev.addDays + ' d.)' : '') + (ev.addCost ? ' (' + (ev.addCost > 0 ? '+' : '−') + N.fmtMoney(Math.abs(ev.addCost)) + ')' : ''));
       }
     },
     // Atnaujina tik kintančias reikšmes, kad mygtukai nebūtų perpiešiami po pele.
@@ -1525,7 +1525,7 @@
       const d = root.querySelector('.simdate');
       const gw = root.querySelector('.ganttw');
       if (gw && Math.floor(sim.day) !== this._gDay) { this._gDay = Math.floor(sim.day); gw.innerHTML = N.Schedule.gantt(sim, sim.day); }
-      if (d) d.textContent = date.toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' }) + ' · išleista ' + N.fmtTer(sim.spent);
+      if (d) d.textContent = date.toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' }) + ' · išleista ' + N.fmtMoney(sim.spent);
       const pr = Math.round(st.prog * 100);
       const cur = root.querySelector('.tl .st.cur');
       if (cur) { cur.style.setProperty('--p', pr); const b = cur.querySelector('.pg b'); if (b) b.style.width = pr + '%'; }
@@ -1553,7 +1553,7 @@
     },
     simReset() {
       const sim = this.p.sim;
-      const msg = sim && sim.status === 'done' ? 'Pastatytas namas bus nugriautas, o išleisti tereriai negrąžinami.' : 'Statybos bus sustabdytos. Išleisti tereriai negrąžinami.';
+      const msg = sim && sim.status === 'done' ? 'Simuliacija bus pradėta iš naujo – pastatytas namas dings iš simuliacijos.' : 'Simuliacija bus sustabdyta.';
       this.dialog(`<h2>${sim && sim.status === 'done' ? 'Statyti iš naujo?' : 'Atšaukti statybas?'}</h2><p class="mu">${msg}</p><div class="row"><button class="btn danger" value="yes">Taip</button><button class="btn" value="no">Ne</button></div>`, (v) => {
         if (v !== 'yes') return;
         this.p.sim = null;

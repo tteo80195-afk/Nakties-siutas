@@ -8,8 +8,8 @@
    "stulpeliuNeatitikimas": 0
   },
   "baldai.csv": {
-   "eilutes": 186,
-   "importuota": 186,
+   "eilutes": 522,
+   "importuota": 522,
    "praleista": 0,
    "stulpeliuNeatitikimas": 0
   },
@@ -26,8 +26,8 @@
    "stulpeliuNeatitikimas": 0
   },
   "grindys.csv": {
-   "eilutes": 306,
-   "importuota": 306,
+   "eilutes": 352,
+   "importuota": 352,
    "praleista": 0,
    "stulpeliuNeatitikimas": 0
   },
@@ -68,8 +68,8 @@
    "stulpeliuNeatitikimas": 0
   },
   "sviestuvai.csv": {
-   "eilutes": 651,
-   "importuota": 651,
+   "eilutes": 707,
+   "importuota": 707,
    "praleista": 0,
    "stulpeliuNeatitikimas": 0
   },
@@ -81,28 +81,39 @@
   }
  },
  "praleista": {},
- "dublikatai": 6,
+ "dublikatai": 8,
  "kategorijos": {
-  "langai": {
-   "irasai": 175,
+  "langu-priedai": {
+   "irasai": 98,
    "sena": 0,
-   "neraKainos": 67,
-   "nepatikrinta": 37,
+   "neraKainos": 29,
+   "nepatikrinta": 9,
    "lygiai": [
-    36,
-    41,
-    31
+    22,
+    19,
+    28
    ]
   },
   "laiptai": {
-   "irasai": 30,
+   "irasai": 9,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
    "lygiai": [
-    10,
-    9,
-    10
+    3,
+    3,
+    3
+   ]
+  },
+  "laiptu-priedai": {
+   "irasai": 21,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    7,
+    6,
+    7
    ]
   },
   "turekliai": {
@@ -117,36 +128,36 @@
    ]
   },
   "baldai": {
-   "irasai": 53,
+   "irasai": 387,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
    "lygiai": [
-    23,
-    16,
-    14
+    141,
+    120,
+    126
    ]
   },
   "vonios": {
-   "irasai": 242,
+   "irasai": 195,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
    "lygiai": [
-    87,
-    76,
-    79
+    66,
+    63,
+    66
    ]
   },
-  "virtuves": {
-   "irasai": 152,
+  "virtuves-priedai": {
+   "irasai": 99,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
    "lygiai": [
-    58,
-    45,
-    49
+    34,
+    31,
+    34
    ]
   },
   "dekoras": {
@@ -172,14 +183,25 @@
    ]
   },
   "grindys": {
-   "irasai": 306,
+   "irasai": 352,
    "sena": 0,
    "neraKainos": 31,
    "nepatikrinta": 12,
    "lygiai": [
-    91,
-    95,
-    85
+    106,
+    113,
+    98
+   ]
+  },
+  "langai": {
+   "irasai": 77,
+   "sena": 0,
+   "neraKainos": 38,
+   "nepatikrinta": 28,
+   "lygiai": [
+    13,
+    13,
+    13
    ]
   },
   "lubos": {
@@ -226,6 +248,17 @@
     11
    ]
   },
+  "vonios-priedai": {
+   "irasai": 47,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    13,
+    16,
+    18
+   ]
+  },
   "sienos": {
    "irasai": 133,
    "sena": 0,
@@ -238,14 +271,25 @@
    ]
   },
   "sviestuvai": {
-   "irasai": 648,
+   "irasai": 704,
    "sena": 0,
    "neraKainos": 71,
    "nepatikrinta": 0,
    "lygiai": [
-    192,
-    193,
-    192
+    211,
+    211,
+    211
+   ]
+  },
+  "virtuves": {
+   "irasai": 53,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    21,
+    17,
+    15
    ]
   }
  },

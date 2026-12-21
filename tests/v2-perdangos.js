@@ -124,7 +124,10 @@ const PROGS2 = [
     const I = N.Span.supInfo(A.p, x), u = N.Core.PriceBook.unit(I.code, I.mult);
     const r = { sel: A.sel, panelOk: /Sija S-1/.test(panel) && /Profilis/.test(panel) && /Ilgis/.test(panel) && /kg/.test(panel) && /Kaina/.test(panel) && !!document.getElementById('f-supprod'), price: I.price, priceExp: u.t * I.qty };
     const line0 = A.est().lines.filter((l) => l.id === 'SIJ-01').reduce((s, l) => s + l.t, 0), u0 = A.hist.u.length, t0 = A.est().total;
-    const selEl = document.getElementById('f-supprod'); selEl.value = 'HEB300'; selEl.dispatchEvent(new Event('change', { bubbles: true }));
+    // stipresnis profilis nei pasiūlytas (K3: kolonos ties sienomis – pasiūlymo profilis gali būti didesnis nei HEB 200)
+    const selEl = document.getElementById('f-supprod'), opts = [...selEl.options].map((o) => o.value).filter((v) => /^HEB/.test(v)), cur = x.product;
+    r.target = opts.find((v) => +v.slice(3) > +String(cur).replace(/\D/g, '')) || 'HEB300'; r.cur = cur;
+    selEl.value = r.target; selEl.dispatchEvent(new Event('change', { bubbles: true }));
     await new Promise((res) => setTimeout(res, 1500));
     let h3 = null, pick = null; if (A.v3 && A.v3.root) A.v3.root.traverse((o) => { if (o.userData && o.userData.pick && o.userData.pick.id === id) { h3 = o.geometry.parameters.height; pick = o.userData.pick; } });
     const line1 = A.est().lines.filter((l) => l.id === 'SIJ-01').reduce((s, l) => s + l.t, 0);
@@ -143,7 +146,7 @@ const PROGS2 = [
     return r;
   }, pt && pt.id);
   chk(pt && sp.sel && sp.sel.kind === 'support' && sp.sel.id === pt.id && sp.panelOk && Math.abs(sp.price - sp.priceExp) < 0.01, `plane spustelėjus siją – pažymėta, skydelyje profilis, ilgis, tarpatramis, kg ir kaina (PriceBook ${Math.round(sp.price)} €)`, { sel: sp.sel, panelOk: sp.panelOk });
-  chk(sp.prod === 'HEB300' && sp.steps === 1 && sp.dLine > 0 && sp.dTot >= sp.dLine && (!sp.has3d || Math.abs(sp.h3 - 0.3) < 1e-6), `profilio keitimas HEB 200 → HEB 300: 1 atšaukimo žingsnis, SIJ-01 +${sp.dLine} € (iš viso su priedais +${sp.dTot} €), 3D sijos aukštis ${sp.h3} m`, sp);
+  chk(sp.prod === sp.target && sp.steps === 1 && sp.dLine > 0 && sp.dTot >= sp.dLine && (!sp.has3d || Math.abs(sp.h3 - +sp.target.slice(3) / 1000) < 1e-6), `profilio keitimas į stipresnį (${sp.target}): 1 atšaukimo žingsnis, SIJ-01 +${sp.dLine} € (iš viso su priedais +${sp.dTot} €), 3D sijos aukštis ${sp.h3} m`, sp);
   chk(sp.weak.length === 1 && (!sp.has3d || (sp.pick && sp.pick.kind === 'support')) && sp.pick3d, 'per silpnas profilis (HEB 160) – radinys „Sijos S-1 profilis per silpnas“; 3D tinklelis pasirenkamas (pick: support), A.pick3d pažymi', { weak: sp.weak, pick: sp.pick, pick3d: sp.pick3d });
   chk(sp.del.beams === 1 && sp.del.cols >= 1 && sp.del.steps === 1 && sp.del.est === 0, `šalinimas: sija ir ${sp.del.cols} jos kolonos – vienas žingsnis, sąmatoje SIJ/KOL neliko`, sp.del);
 
@@ -169,7 +172,7 @@ const PROGS2 = [
     const ends = [b.a, b.b].every((q) => N.bearingWalls(A.p, 0).some((w) => N.G.proj(w.a, w.b, q).d < 1));
     // pamatai iš modelio: padiniai pamatai po apatinėmis kolonomis – pamatų plane, pjūvyje, 3D
     const pads = S.pads(A.p), fp = N.Drawings.contentSVG(A.p, 'found', 0, { S: 100 }).info.pads;
-    const sec = N.Drawings.sheetSVG(A.p, 'sect', { name: 'A', axis: 'y', pos: C[1].x }, {}).svg;
+    const sec = N.Drawings.sheetSVG(A.p, 'sect', { name: 'A', axis: 'y', pos: (C[1] || C[0] || { x: 350 }).x } /* K3: kolonos tik ties sienomis – jų gali būti 1 */, {}).svg;
     let pad3 = 0; if (A.v3 && A.v3.root) A.v3.root.traverse((o) => { if (o.userData && o.userData.part === 'pad') pad3++; });
     // konstrukcijų schema (brėžinių lapas K-11)
     const K = N.Drawings.kinds.struct, list = K.list(A.p), sh = N.Drawings.sheetSVG(A.p, 'struct', 0, {});
@@ -210,7 +213,10 @@ const PROGS2 = [
   chk(sd.v0[0] === '9,6 m' && sd.v1[0] === '16,2 m' && sd.v2[0] === '9,6 m' && sd.opts.join() === 'auto,x,y' && sd.arrows > 0, 'plokščių kryptis patalpoje (skydelis „Perdanga virš patalpos“): „išilgai x“ – tarpatramis 16,2 m ir schemoje rodyklės išilgai, „automatiškai“ – 9,6 m', sd);
   // sukrautos kolonos: dviejų aukštų šablone kolonos virš aukšto – iki pamato; KOL-02 tik po apatinėmis
   const st = await pg.evaluate(() => {
-    const p = N.normalize(N.TEMPLATES.find((t) => t.id === 'kompaktiskas-110').build()), S = N.Core.Structure;
+    // K3: šablonas – be iš anksto apskaičiuotų atramų (N.TPL_BASE_FIX), kad perdangos laukas ir pasiūlymas „sija su kolonomis“ būtų
+    const f0 = N.TPL_BASE_FIX; N.TPL_BASE_FIX = Object.assign({}, f0); delete N.TPL_BASE_FIX['kompaktiskas-110'];
+    let p; try { p = N.normalize(N.TEMPLATES.find((t) => t.id === 'kompaktiskas-110').build()); } finally { N.TPL_BASE_FIX = f0; }
+    const S = N.Core.Structure;
     const f = S.findings(p).find((x) => x.level === 1 && x.code === 'str-span'), pr = f && S.proposals(p, f).find((x) => x.k === 'col');
     if (!pr) return { none: true };
     S.applyOps(p, pr.ops);
