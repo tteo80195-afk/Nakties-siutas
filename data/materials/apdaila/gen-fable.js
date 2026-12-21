@@ -59,6 +59,12 @@ const ents = SRC.irasai.filter((e) => GROUP[e.kategorija]).concat(NEW_TYPES);
     });
     rows.push([e.id, GROUP[e.kategorija], e.pavadinimas, e.tipas, code, mult, m.rastas, m.siurkstumas, m.metalas, m.lakas, vr, EN_TYPE[e.id] || e.pavadinimas, e.ex || null]);
   }
+  // Pasiūlymas FABLE katalogui (jų generatorius rašo app/data/katalogas/fable-*.json): nauji tipai + papildomi variantai esamiems – FABLE šaltinio schema
+  const RAST = { 'grindys-epoksidas-3d': 'metalikas', 'grindys-parketo-mozaika': 'lentos', 'grindys-meniskas-parketas': 'lentos', 'grindys-masyvo-lentos': 'lentos', 'grindys-klinkerio-plyteles': 'plytos', 'grindys-terasine-termomediena': 'lentos', 'sienos-travertino-tinkas': 'tinkas', 'sienos-stiklo-blokeliai': 'kasetes' };
+  const pap = { versija: 1, pastaba: 'APDAILA pasiūlymas FABLE šaltiniui (tools/fable-saltinis.json): naujų tipų įrašai ir papildomi variantai esamiems tipams iki ≥ 10. Generuoja data/materials/apdaila/gen-fable.js; kainos – prielaida – tikslinama.', naujiTipai: [], papildomiVariantai: {} };
+  for (const e of NEW_TYPES) pap.naujiTipai.push({ id: e.id, kategorija: e.kategorija, tipas: e.tipas, pavadinimas: e.pavadinimas, vienetas: 'm2', kainos: { ekonominis: Math.round(e.kainos.vidutinis * 0.75), vidutinis: e.kainos.vidutinis, premium: Math.round(e.kainos.vidutinis * 1.5), preliminari: true }, medziaga: Object.assign({}, e.medziaga, { rastas: RAST[e.id] || e.medziaga.rastas }), variantai: e.variantai.map((v) => ({ pavadinimas: v.pavadinimas, spalva: v.spalva, spalva2: v.spalva2 })) });
+  for (const r of rows) { const e0 = SRC.irasai.find((x) => x.id === r[0]); if (!e0 || r[10].length <= e0.variantai.length) continue; pap.papildomiVariantai[r[0]] = r[10].slice(e0.variantai.length).map(([n, c1, c2]) => ({ pavadinimas: n, spalva: c1, spalva2: c2 || undefined })); }
+  fs.writeFileSync(path.join(ROOT, 'tools', 'apdaila-fable-papildymai.json'), JSON.stringify(pap, null, 1) + '\n');
   const block = `/* FABLE-BEGIN (GENERUOTA: node data/materials/apdaila/gen-fable.js – nerašyti rankomis) */
 /* FABLE „Viskas namuose“ paviršiai – ${rows.length} tipai, ${rows.reduce((s, r) => s + r[10].length, 0)} spalvų (grindys / sienos / lubos) kaip N.MAT (id: fb-<katalogo id>-<nr>, tex 'fable').
    Šaltinis tools/fable-saltinis.json (FABLE) + papildomi tipai / atspalviai (gen-fable.js), raštai – FableTekstura (fable-tekstura.js), 3D – parts3d/a-pbr.js (pbrFable, ≤ 512 px).
