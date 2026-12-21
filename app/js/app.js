@@ -1149,7 +1149,15 @@
       try {
         if (this.plan.moveSegment(d, edge[0], edge[1], ax === 'w' ? delta : 0, ax === 'h' ? delta : 0, { altKey: true }) === false) return 'stuck';
         const bad = info && N.Apsaugos.shapeBad(p, r.level, info, true);
-        return bad ? bad.why : 'ok';
+        if (bad) return bad.why;
+        // lauko zona (terasa), kurios kraštas sutampa su keičiama siena, užlįstų ant namo – commit tai atšauktų (siteui.js), todėl stabdoma čia
+        const TR = N.Terrain;
+        if (TR && TR.zoneConflicts && TR.zoneOverlap) {
+          const was = new Map(d.orig.map((q) => [q.id, q.pts]));
+          const z = TR.zoneConflicts(p).find((c) => { const o = was.get(c.id), q = p.rooms.find((x) => x.id === c.id); return !o || !q || JSON.stringify(o) !== JSON.stringify(q.pts) ? c.area > 0.05 + (o ? TR.zoneOverlap({ rooms: d.orig }, o) : 0) : false; });
+          if (z) return 'zone';
+        }
+        return 'ok';
       } finally {
         p.rooms.forEach((q, i) => { if (d.orig[i]) q.pts = d.orig[i].pts; });
         p.openings.forEach((q, i) => { const o = d.origO[i]; if (o) { q.x = o.x; q.y = o.y; } });

@@ -7,6 +7,7 @@
 //     (r.note) ir mažiausias galimas namas (r.minArea); forma – pasirinkta arba artimiausia (U/atriumas → L → stačiakampis) su paaiškinimu;
 //  4) mažas namas: vieno aukšto 1 miegamojo 36 m² ir U formos 60 m² (2 miegam.) – tikras mažas plotas (ne ~92 m²), < 25 m² – pranešimas.
 // Paleidimas: node tests/p-vedlys-deriniai.js [--greitai]   (--greitai – kas 7-as derinys; paskutinė eilutė „VEDLYS-DERINIAI: OK n/n“)
+// Tikrinamas generatorius (N.TplPlus.wizardRaw); vartotojo namas (N.TplPlus.wizard – tinkamas pasiūlymas, jei prašytas su įspėjimais) – tests/p-greitas-namas.js.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'app');
@@ -34,7 +35,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   for (let i = 0; i < combos.length; i += 12) {
     const part = await pg.evaluate((list) => list.map((o) => {
       try {
-        const r = N.TplPlus.wizard(o);
+        const r = N.TplPlus.wizardRaw(o);
         const A = N.Core.areas(r.p);
         const ag = (A.levels || []).filter((l) => l.li >= 0).reduce((s, l) => s + l.naud, 0);
         return { o, err: r.errors.map((x) => x.code), now: N.Norms.check(r.p).filter((x) => x.severity === 'klaida').map((x) => x.code), ag: Math.round(ag * 10) / 10, m: r.meta, note: r.note, minArea: r.minArea, form: r.form, rb: r.roomBad };
@@ -65,9 +66,9 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
 
   // --- 4) mažas namas ---
   const small = await pg.evaluate(() => [
-    N.TplPlus.wizard({ form: 'rect', fl: '1', bas: 0, bed: 1, area: 36 }), N.TplPlus.wizard({ form: 'U', fl: '1', bas: 0, bed: 2, area: 60 }),
-    N.TplPlus.wizard({ form: 'rect', fl: '1', bas: 0, bed: 1, area: 22 }), N.TplPlus.wizard({ form: 'rect', fl: '1.5', bas: 0, bed: 2, area: 62 }),
-    N.TplPlus.wizard({ form: 'rect', fl: '2', bas: 0, bed: 1, area: 50 }), N.TplPlus.wizard({ form: 'rect', fl: '3', bas: 0, bed: 1, area: 70 }),
+    N.TplPlus.wizardRaw({ form: 'rect', fl: '1', bas: 0, bed: 1, area: 36 }), N.TplPlus.wizardRaw({ form: 'U', fl: '1', bas: 0, bed: 2, area: 60 }),
+    N.TplPlus.wizardRaw({ form: 'rect', fl: '1', bas: 0, bed: 1, area: 22 }), N.TplPlus.wizardRaw({ form: 'rect', fl: '1.5', bas: 0, bed: 2, area: 62 }),
+    N.TplPlus.wizardRaw({ form: 'rect', fl: '2', bas: 0, bed: 1, area: 50 }), N.TplPlus.wizardRaw({ form: 'rect', fl: '3', bas: 0, bed: 1, area: 70 }),
   ].map((r) => ({ a: r.area, note: r.note, form: r.form, min: r.minArea, err: r.errors.length, studio: r.p.wizard.compact, tiny: r.p.wizard.tiny, rb: r.roomBad, fl: r.meta.fl })));
   chk(Math.abs(small[0].a / 36 - 1) <= 0.1 && !small[0].err && small[0].studio, `Mažas vieno aukšto 1 miegamojo 36 m² → ${small[0].a} m² (kompaktiškas)`, JSON.stringify(small[0]));
   chk(small[1].a <= 66 && /artimiausios formos/.test(small[1].note) && ['L', 'rect'].includes(small[1].form), `U formos 60 m² → ${small[1].a} m², ${small[1].form} su paaiškinimu (ne ~92 m²)`, JSON.stringify(small[1]));
