@@ -228,20 +228,22 @@
      planas – užrašas ir pakopų brūkšniai (plan2d.js), sąmata – žemiau (pakopos ir pakelto lygio grindų konstrukcija; prielaida – tikslinama). */
   A.STEP = { rise: 18, tread: 30 };
   A.floorOff = (p, r) => {
-    const v = Math.round(+(r && r.floorOff) || 0);
+    // FABLE-B (KOKYBĖ 19 / BAIGTA C): 1 a. garažo grindys pagal nutylėjimą – žemės lygyje (ir šablonuose); r.floorOff – vartotojo įrašytas lygis
+    const v = r && r.floorOff == null && (r.level || 0) === 0 && (N.ROOM_TYPES[r.type] || {}).garage ? A.GARAGE_DROP : Math.round(+(r && r.floorOff) || 0);
     if (!v || N.isOutdoor(r) || (N.isSpace && N.isSpace(r))) return 0;
     const L = (N.getLevel && N.getLevel(p, r.level)) || { height: 270 };
     return N.clamp(v, r.level > 0 ? 0 : -150, Math.min(150, L.height - 200));
   };
   /* FABLE-B (Aruodo testas, 1): garažo grindys žemės lygyje – pirmo aukšto garažas nuleidžiamas A.GARAGE_DROP cm (cokolis 45 cm, grindys 5 cm virš žemės);
      vartai nuleidžiami iki garažo grindų (A.garageDoorDrop), cokolis po vartais iškerpamas (b-build.js), į namą – pakopos (A.flights). */
-  A.GARAGE_DROP = -40;
+  A.GARAGE_DROP = -43; // grindys 2 cm virš žemės (cokolis 45 cm) – KOKYBĖS riba ±5 cm
+  A.isGarageDoor = (o) => !!o && o.kind === 'door' && (o.type === 'garage' || ((N.DOOR_TYPES && N.DOOR_TYPES[o.type]) || {}).style === 'garage'); // visi garažo vartų tipai
   A.garageDoorDrop = (p, o, rp, rn) => {
-    if (!o || o.kind !== 'door' || o.type !== 'garage' || (o.level || 0) !== 0 || (rp && rn) || (!rp && !rn)) return 0;
+    if (!A.isGarageDoor(o) || (o.level || 0) !== 0 || (rp && rn) || (!rp && !rn)) return 0;
     const r = rp || rn, fo = (N.ROOM_TYPES[r.type] || {}).garage ? A.floorOff(p, r) : 0;
     return fo < 0 ? fo : 0;
   };
-  A.hasSplit = (p) => p.rooms.some((r) => r.floorOff && A.floorOff(p, r));
+  A.hasSplit = (p) => p.rooms.some((r) => A.floorOff(p, r));
   A.roomAt = (p, li, x, y) => p.rooms.find((r) => r.level === li && !N.isOutdoor(r) && !(N.isSpace && N.isSpace(r)) && r.pts.length >= 3 && G.inPoly([x, y], r.pts)) || null;
   const FL = new WeakMap();
   /** Pakopų maršai aukšte li: [{ o (durų id), c, u (išilgai sienos), n (į žemesnę patalpą), t (sienos storis), w, steps, rise, tread, len, lo, hi (cm), loRoom, hiRoom }]. */
@@ -260,7 +262,7 @@
       const ra = side(1), rb = side(-1);
       const oa = ra ? A.floorOff(p, ra) : 0, ob = rb ? A.floorOff(p, rb) : 0;
       if (Math.abs(oa - ob) < 5 || (!ra && !rb)) return;
-      if (o.type === 'garage' && (!ra || !rb)) return; // FABLE-B (Aruodo 1): garažo vartai į lauką – be pakopų, vartai nuleidžiami iki garažo grindų (b-build.js)
+      if (A.isGarageDoor(o) && (!ra || !rb)) return; // FABLE-B (Aruodo 1): garažo vartai į lauką – be pakopų, vartai nuleidžiami iki garažo grindų (b-build.js)
       const sg = oa < ob ? 1 : -1, lo = Math.min(oa, ob), hi = Math.max(oa, ob), n = Math.max(1, Math.ceil((hi - lo) / A.STEP.rise));
       out.push({ o: o.id, c: [o.x, o.y], u, n: [nr[0] * sg, nr[1] * sg], t, w: o.w, steps: n, rise: (hi - lo) / n, tread: A.STEP.tread, len: n * A.STEP.tread, lo, hi, loRoom: (sg > 0 ? ra : rb) || null, hiRoom: (sg > 0 ? rb : ra) || null });
     });
@@ -297,6 +299,7 @@
     p.rooms.forEach((r) => {
       const o = A.floorOff(p, r);
       if (!o) return;
+      if (o === A.GARAGE_DROP && r.floorOff == null) return; // garažo plokštė tiesiog žemės lygyje – papildomo darbo nėra (FABLE-B)
       const a = G.absArea(r.pts) / 1e4;
       add('interior', 'GRI-01', +a.toFixed(1), { mult: +(Math.abs(o) / 10).toFixed(2), level: r.level,
         name: (o > 0 ? 'Pakelto lygio grindų konstrukcija +' : 'Nuleisto lygio grindys (kasimas, pagrindas) −') + N.fmtN(Math.abs(o) / 100, 2) + ' m – ' + (r.name || ''),
@@ -424,7 +427,8 @@
       const r = app.selObj && app.selObj();
       if (!r) return true;
       const v = Math.round(+el.value || 0);
-      if (!v) delete r.floorOff; else { r.floorOff = v; const c = A.floorOff(app.p, r); if (c !== v) { app.toast(t('Grindų lygis apribotas iki {v} cm (aukštyje turi likti ≥ 2,0 m, žemyn – tik pirmame aukšte ar rūsyje).', { v: c })); if (c) r.floorOff = c; else delete r.floorOff; } }
+      const gar0 = (r.level || 0) === 0 && (N.ROOM_TYPES[r.type] || {}).garage; // FABLE-B: garažui 0 – įrašomas (namo grindų lygis), tuščia – žemės lygis pagal nutylėjimą
+      if (!v && !gar0) delete r.floorOff; else if (!v) r.floorOff = 0; else { r.floorOff = v; const c = A.floorOff(app.p, r); if (c !== v) { app.toast(t('Grindų lygis apribotas iki {v} cm (aukštyje turi likti ≥ 2,0 m, žemyn – tik pirmame aukšte ar rūsyje).', { v: c })); if (c) r.floorOff = c; else delete r.floorOff; } }
       return done(app, { ok: true });
     }
     if (el.id !== 'f-mezzd') return false;

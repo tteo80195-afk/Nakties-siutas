@@ -245,6 +245,16 @@
         const w = S / 5, h = S / 10;
         const joint = shade(col, -0.35);
         fill(joint); ctx.fillRect(0, 0, S, S);
+        if (mat.pat === 'herring') { // FABLE-B (Aruodo 10): trinkelių raštas „eglutė“ (90°, trinkelė 2 : 1, tinklelis 8 × 8 – tekstūra kartojasi be siūlės)
+          const c = S / 8;
+          for (let j = -2; j < 10; j++) for (let i = -2; i < 10; i++) {
+            const k = (((i - j) % 4) + 4) % 4;
+            if (k === 0) { fill(shade(col, (r() - 0.5) * 0.18)); ctx.fillRect(i * c + 2, j * c + 2, 2 * c - 4, c - 4); }
+            else if (k === 3) { fill(shade(col, (r() - 0.5) * 0.18)); ctx.fillRect(i * c + 2, j * c + 2, c - 4, 2 * c - 4); }
+          }
+          noise(2500, 0.07, 2);
+          break;
+        }
         for (let j = 0; j < 10; j++) {
           const off = (j % 2) * w / 2;
           for (let i = -1; i <= 5; i++) {
@@ -326,7 +336,7 @@
   }
 
   function getTexture(mat) {
-    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + '|' + (mat.group === 'wall' ? mat.id : '');
+    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + '|' + (mat.group === 'wall' ? mat.id : '') + (mat.tex === 'paving' && mat.pat ? '|' + mat.pat : ''); // FABLE-B: trinkelių raštas
     if (TEX_CACHE.has(key)) return TEX_CACHE.get(key);
     const pb = typeof pbrSet === 'function' && !(mat.group === 'wall' && mat.tex === 'panel' && !matHook('scanOf', mat)) ? pbrSet(mat) : null; // a-pbr.js; tapetai – tik su skenuotu rinkiniu (E7)
     if (pb) { TEX_CACHE.set(key, pb.map); return pb.map; }
@@ -388,7 +398,7 @@
   };
   function plain(color, o = {}) {
     const key = 'p|' + color + '|' + JSON.stringify(o);
-    return cached(key, () => new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.7, metalness: 0 }, o)));
+    return cached(key, () => { const pr = Object.assign({ color: color == null ? '#cccccc' : color, roughness: 0.7, metalness: 0 }, o); Object.keys(pr).forEach((k) => pr[k] === undefined && delete pr[k]); return new T.MeshStandardMaterial(pr); }); // be „parameter 'color' has value of undefined“
   }
   const MATS = {
     fabric: (c) => cached('fab|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.95, map: getTexture({ tex: 'carpet', color: '#ffffff', id: 'fabtex' }) })),

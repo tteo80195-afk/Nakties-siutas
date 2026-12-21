@@ -62,7 +62,7 @@ S.ORDER.forEach((k) => S.PRESETS[k].forEach((P) => {
   const a = S.calc(P.layers(I), k), b = S.calc(P.layers(I2), k);
   list.push(k + '/' + P.id + ' U=' + a.U.toFixed(3));
   if (!(a.ok && a.U > 0 && a.U < 5 && a.t > 0)) all = false;
-  if (P.layers(I).some((l) => l.main) && k !== 'found' && !(b.U < a.U)) mono = false;
+  if (P.layers(I).some((l) => l.main) && k !== 'found' && k !== 'base' && !(b.U < a.U)) mono = false; // pamatų ir rūsio sienos šiltinimo storis – ne iš projekto laukų
 }));
 chk(all, 'visi tipiniai sprendimai suskaičiuojami (' + list.length + ')', list);
 chk(mono, 'storesnis šiltinimas → mažesnė U visuose sprendimuose');
@@ -92,6 +92,19 @@ chk(r.ok && r.near && p.exterior.structure === 'SIE-04' && S.get(p, 'wall').pres
 chk(S.applyPreset(p, 'roof', 'plokscias').ok === false, 'šlaitiniam stogui plokščio stogo sluoksniai nepritaikomi (su paaiškinimu)');
 p.rooms.push({ level: -1 });
 chk(S.applyPreset(p, 'found', 'poliniai').ok === false && p.exterior.foundation === 'PAM-01', 'su rūsiu poliniai pamatai nepritaikomi');
+
+// 12. Rūsio / cokolinio aukšto siena grunte: Rsi 0,13, Rse 0 (gruntas); hidroizoliacija ir drenažinė membrana varžos neturi, užpilas – gruntas.
+//     10 tinko (0,57) + 250 g/b (2,3) + 150 XPS (0,035): R = 0,13 + 0,01754 + 0,10870 + 4,28571 = 4,54195 → U = 0,22017
+const pb = { exterior: {}, roof: { type: 'gable' }, rooms: [{ level: -1, pts: [[0, 0], [100, 0], [100, 100]] }], levels: [{ idx: -1 }, { idx: 0 }] };
+c = S.calc(S.get(pb, 'base').layers, 'base');
+chk(near(c.R, 4.54195, 0.0002) && near(c.U, 0.22017, 0.0001) && c.Rse === 0, 'rūsio siena: g/b 25 cm + XPS 15 cm, Rse = 0 (gruntas) → U = 0,220', { R: c.R, U: c.U });
+chk(S.kindsOf(pb).includes('base') && !S.kindsOf({ exterior: {}, rooms: [{ level: 0 }], levels: [{ idx: 0 }] }).includes('base') && S.summary(pb).length === 6, 'rūsio sienos rūšis rodoma tik kai yra požeminis aukštas (arba namas įkastas į šlaitą)');
+let bc = S.baseChecks(pb);
+chk(bc.find((x) => x.id === 'wp').ok && bc.find((x) => x.id === 'ins').ok && bc.find((x) => x.id === 'drain').ok && bc.find((x) => x.id === 'ring').ok === null, 'numatytasis sprendimas: hidroizoliacija, XPS ir drenažas yra; žiedinis drenažas – projektuotojo sprendimas');
+const lb = S.get(pb, 'base').layers.filter((l) => l.m !== 'hidro-tept' && l.m !== 'drenaz-membr'); lb.find((l) => l.main).m = 'vata';
+S.set(pb, 'base', lb); bc = S.baseChecks(pb);
+chk(!bc.find((x) => x.id === 'wp').ok && !bc.find((x) => x.id === 'ins').ok && !bc.find((x) => x.id === 'drain').ok && bc.every((x) => x.fix), 'pašalinus hidroizoliaciją ir membraną, XPS pakeitus vata – trys įspėjimai su „ką daryti“', bc.map((x) => [x.id, x.ok]));
+chk(S.presetOf('base', 'balta-vonia') && S.baseChecks(Object.assign({}, pb, { statyb: { k: { base: { sig: 'base', layers: S.presetOf('base', 'balta-vonia').layers() } } } })).find((x) => x.id === 'wp').ok, 'vandeniui nelaidus betonas („baltoji vonia“) laikomas hidroizoliacija');
 
 console.log(bad ? `STATYB U VERTĖS: KLAIDA ${bad}` : `STATYB U VERTĖS: OK ${ok}/${ok + bad}`);
 process.exit(bad ? 1 : 0);
