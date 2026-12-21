@@ -40,6 +40,8 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
   chk(rt.n >= 6 && rt.after > rt.before, 'darbo įkainių lentelė: ' + rt.n + ' specialybių, pakeitus €/val. darbo savikaina keičiasi (' + rt.before + ' → ' + rt.after + ')', rt);
   const pdf = await Promise.all([pg.waitForEvent('download', { timeout: 20000 }).catch(() => null), pg.evaluate(() => N.Builder.offerPdf(N.App).then((r) => r))]);
   chk(pdf[0] && /pasiulymas/.test(pdf[0].suggestedFilename()) && pdf[1].rows >= 8, 'pasiūlymo PDF su etapais sugeneruotas (' + (pdf[1] && pdf[1].rows) + ' etapų)', pdf[1]);
+  const tf = await pg.evaluate(() => { const b = document.querySelector('[data-bpb="rates"]'); const txt = b.textContent.replace(/\s+/g, ' '); const m = /Valandos: sąmata ([\d  ]+) val\. = grafikas ([\d  ]+) val\./.exec(txt); return { cells: [...b.querySelectorAll('tbody tr')].filter((r) => /\d+–\d+ [✓↑↓]/.test(r.cells[3].textContent)).length, rows: b.querySelectorAll('tbody tr').length, hE: m && +m[1].replace(/\D/g, ''), hG: m && +m[2].replace(/\D/g, ''), tariffs: Object.keys(N.Builder.tariff).length }; });
+  chk(tf.cells >= 8 && tf.cells === tf.rows && tf.hE > 0 && Math.abs(tf.hE - tf.hG) <= Math.max(2, tf.hE * 0.03), 'darbo įkainių lentelė: rinkos tarifų intervalai (LT) prie kiekvienos specialybės ir valandos sąmatoje = grafike (' + tf.hE + ' ≈ ' + tf.hG + ')', tf);
   const s3 = await snap();
   chk(s3.total === s1.total, 'atidarius skiltis kaina nepasikeitė', { s1, s3 });
   chk(!errs.length, 'be puslapio klaidų', errs.slice(0, 3));

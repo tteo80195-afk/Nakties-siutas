@@ -6,8 +6,8 @@
    "failas": "aplinka-variantai.json",
    "kategorija": "aplinka",
    "tipas": "variantai",
-   "irasai": 60,
-   "rodoma": 58
+   "irasai": 63,
+   "rodoma": 61
   },
   {
    "failas": "baldai-variantai.json",
@@ -41,8 +41,8 @@
    "failas": "grindys-variantai.json",
    "kategorija": "grindys",
    "tipas": "variantai",
-   "irasai": 1428,
-   "rodoma": 1824
+   "irasai": 1444,
+   "rodoma": 1840
   },
   {
    "failas": "iranga-variantai.json",
@@ -50,6 +50,13 @@
    "tipas": "variantai",
    "irasai": 35,
    "rodoma": 2191
+  },
+  {
+   "failas": "kiemas-variantai.json",
+   "kategorija": "kiemas",
+   "tipas": "variantai",
+   "irasai": 224,
+   "rodoma": 152
   },
   {
    "failas": "laiptai-variantai.json",

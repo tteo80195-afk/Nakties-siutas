@@ -264,7 +264,49 @@ function frameSpalvos() {
   const j = JSON.parse(fs.readFileSync(path.join(OUT, 'medziagos-papildomos.json'), 'utf8'));
   j.medziagos.forEach((m) => {
     if (!N.MAT[m.id]) Object.defineProperty(N.MAT, m.id, { enumerable: false, configurable: true, writable: true, value: Object.assign({}, m) });
-    mk('fasadai', 'Klinkeris', m.name, { medziaga: m.id, lizdai: ['facade'] }, { gen: 'medziaga', medziaga: m.id, spalva: m.color, pbr: null, paviršius: 'brick', apibr: m }, [[m.price, m.mult]], ['classic', 'country', 'neoclassic'], 'Tipinis klinkerio atspalvis; 3D – procedūrinės plytos šia spalva', { objektas: 'medziaga', laukai: { mat: m.id, lizdai: ['facade'] } });
+    const kat = m.kat || 'fasadai', slot = m.group === 'floor' ? 'floor' : 'facade';
+    mk(kat, m.tipas || 'Klinkeris', m.name, { medziaga: m.id, lizdai: [slot] }, { gen: 'medziaga', medziaga: m.id, spalva: m.color, pbr: null, paviršius: m.tex === 'brick' ? 'brick' : 'plain', apibr: m }, [[m.price, m.mult]], m.stiliai || ['classic', 'country', 'neoclassic'], m.group === 'floor' ? 'Tipinis epoksido atspalvis; kaina – NAM kodas × koeficientas (prielaida – tikslinama); 3D – lygus paviršius šia spalva' : 'Tipinis klinkerio atspalvis; 3D – procedūrinės plytos šia spalva', { objektas: 'medziaga', laukai: { mat: m.id, lizdai: [slot] } });
+  });
+})();
+
+/* ---------- A13. KIEMAS: baseinai, kubilai, trinkelės, terasinės lentos, gultai, lauko šviestuvai ----------
+   Elementų id – iš Aplinkos (core/site.js: p.site.objects { kind: pool | paving | deck, cfg }) ir FABLE (N.FableData: medžiagos fable-<id>-<variantas>-<lygis>, daiktai fable-<id>-<lygis>);
+   kainos – kainyno kodai (NAM-… su K koeficientu; baseino – BAS-01 × tipas × plotas, prielaida – tikslinama: tikslią sąmatą skaičiuoja Aplinka pagal plotą, gylį ir įrangą).
+   Pritaikymas – N.Kiemas.change (EKRANAS) arba N.Kiemas.add; tik faktai, jokių parduotuvių nuotraukų ir aprašų. */
+(function kiemas() {
+  const LYG = ['', 'ekonominė', 'optimali', 'premium'];
+  let F = null; try { F = require('./materials-gen.js').loadApp(['fable-data.js']).FableData; } catch (e) { F = null; }
+  // baseinai: tipas × dydis × šildymas
+  const TIPAI = [['betoninis', 'concrete', 1.25, '#9a9a96', ['industrial', 'minimal'], null], ['kompozitinis', 'composite', 1, '#e9e4da', ['minimal', 'scandi'], null], ['karkasinis (pastatomas)', 'composite', 0.45, '#8f9aa3', ['country', 'minimal'], 'karkasinis baseinas modelyje rodomas kaip kompozitinis (kitos rūšies nėra)']];
+  [[600, 300], [800, 400], [1000, 500], [1200, 600]].forEach(([w, h]) => TIPAI.forEach(([tn, tk, f, rim, st, note]) => [false, true].forEach((heat) => {
+    const A = (w * h) / 1e4, koef = Math.round(f * (A / 32) * (heat ? 1.12 : 1) * 1000) / 1000;
+    mk('kiemas', 'Baseinas', `Baseinas ${tn}, ${w / 100} × ${h / 100} m${heat ? ', su šildymu' : ''}`, { tipas: tn, plotis: w, ilgis: h, sildymas: heat }, { gen: 'garden', spalva: rim, parametrai: { kind: 'pool', w, h, type: tk, heat } }, [['BAS-01', koef]], st, 'Kortelės kaina – BAS-01 × tipas × plotas (prielaida – tikslinama); sąmata – pagal plotą, gylį ir įrangą', { objektas: 'kiemas', laukai: { how: 'pool', cfg: { type: tk, depth: 150, heat }, size: [w, h] }, netaikoma: note ? [note] : [] });
+  })));
+  if (!F) return;
+  const LAUKAS = new Set(['lauko-trinkeles', 'grindys-terasa-termomediena']);
+  // paviršiai: trinkelės, terasinės lentos (visi variantai × 3 lygiai)
+  F.pavirsiai.filter((e) => e.g === 'out' && /trinkel|plyt|akmen|granit/i.test(e.id + e.pav) || /terasa/.test(e.id)).forEach((e) => e.v.forEach((v, vi) => [1, 2, 3].forEach((l) => {
+    const deck = /terasa/.test(e.id), id = 'fable-' + e.id + '-' + (vi + 1) + '-' + l;
+    mk('kiemas', deck ? 'Terasinės lentos' : 'Trinkelės ir dangos', `${e.pav} – ${v[0].toLowerCase()} (${LYG[l]})`, { elementas: e.id, variantas: v[0], lygis: l }, { gen: 'medziaga', medziaga: id, spalva: v[1], paviršius: deck ? 'boards' : 'paving', pbr: null }, [[e.kodai[l - 1], e.koef[l - 1]]], deck ? ['scandi', 'country', 'japandi'] : ['minimal', 'classic'], 'FABLE „Viskas namuose“ – preliminari kaina (' + e.eur[l - 1] + ' €/m², rinkos orientyras); 3D – procedūrinė tekstūra', { objektas: 'kiemas', laukai: { how: deck ? 'deck' : 'paving', mat: id } });
+  })));
+  // daiktai: kubilai, pirtys, lauko virtuvė, lauko dušas, baseinai (FABLE) – spalvų variantai × 3 lygiai
+  F.daiktai.filter((e) => e.outdoor && /kubil|pirtis|(^|-)dusas|virtuv|baseyn|gult|sviest|pavesin|pergol/i.test(e.id)).forEach((e) => e.v.forEach((v, vi) => [1, 2, 3].forEach((l) => {
+    mk('kiemas', e.pav, `${e.pav} – ${v[0].toLowerCase()} (${LYG[l]})`, { elementas: e.id, variantas: v[0], lygis: l }, { gen: 'garden', spalva: v[1], parametrai: { kind: e.id, w: e.w, d: e.d } }, [[e.kodai[l - 1], e.koef[l - 1]]], ['country', 'scandi', 'minimal'], 'FABLE „Viskas namuose“ – preliminari kaina (' + e.eur[l - 1] + ' €/vnt., rinkos orientyras)', { objektas: 'kiemas', laukai: { how: 'item', cat: 'fable-' + e.id + '-' + l, color: v[1] } });
+  })));
+  // gultai ir lauko šviestuvai – tipiniai variantai (medžiaga / tipas × spalva); 3D – artimiausias programos daiktas
+  const GM = [['medinis', 'LBA-02', 1, 0.8], ['aliuminio su tekstilene', 'LBA-02', 1.4, 0.9], ['ratano imitacijos (polirotangas)', 'LBA-02', 1.7, 1.0], ['kompozitinis (WPC)', 'LBA-02', 2.0, 1.0]];
+  [['#b08a5a', 'natūrali mediena'], ['#3a3d41', 'antracitas'], ['#f2f1ed', 'balta'], ['#7b7b78', 'pilka']].forEach(([hex, cn]) => GM.forEach(([mn, kodas, f]) => {
+    if (!PB.get(kodas)) return;
+    mk('kiemas', 'Gultai', `Gultas ${mn}, ${cn}`, { elementas: 'lounger', medziaga: mn, spalva: cn }, { gen: 'garden', spalva: hex, parametrai: { kind: 'lounger', w: 70, d: 200 } }, [[kodas, f * 0.6]], ['scandi', 'country', 'coastal'], 'Kainyno kodas × koeficientas – prielaida – tikslinama; 3D – programos gultas (spalva)', { objektas: 'kiemas', laukai: { how: 'item', cat: 'lounger', color: hex }, netaikoma: ['medžiaga (3D rodo gultą pasirinkta spalva)'] });
+  }));
+  [['stulpelis (pastatomas)', 'LAP-01', 'lamp-out'], ['sieninis', 'LAP-02', 'lamp-out'], ['saulės energijos', 'LAP-01', 'solar-lamp'], ['įleidžiamas į dangą', 'LAP-01', 'lamp-out']].forEach(([tn, kodas, cat]) => [['#232426', 'juoda'], ['#3a3d41', 'antracitas'], ['#f2f1ed', 'balta'], ['#b8a066', 'žalvaris'], ['#b7b9bb', 'nerūdijantis plienas']].forEach(([hex, cn]) => {
+    if (!PB.get(kodas)) return;
+    mk('kiemas', 'Lauko šviestuvai', `Lauko šviestuvas ${tn}, ${cn}`, { elementas: cat, tipas: tn, spalva: cn }, { gen: 'lights', spalva: hex, parametrai: { kind: 'outdoor-light', style: tn } }, [[kodas, 1]], ['minimal', 'industrial', 'country'], 'Programos kainyno kodas ' + kodas, { objektas: 'kiemas', laukai: { how: 'item', cat }, netaikoma: ['tipas ir spalva (3D rodo programos lauko šviestuvą)'] });
+  }));
+  // esami programos daiktai: kubilas, šaltas kubilas, pirtis-statinė, gultai, lauko šviestuvai
+  [['hot-tub', 'Kubilas / SPA'], ['cold-plunge', 'Kubilas / SPA'], ['barrel-sauna', 'Kubilas / SPA'], ['lounger', 'Gultai'], ['KAT-LAU-004', 'Gultai'], ['out-sofa', 'Gultai'], ['lamp-out', 'Lauko šviestuvai'], ['solar-lamp', 'Lauko šviestuvai']].forEach(([k, tp]) => {
+    const i = N.ITEMS[k]; if (!i || !i.price || !PB.get(i.price)) return;
+    (i.colors && i.colors.length ? i.colors : [[null, '']]).forEach(([hex, cn]) => mk('kiemas', tp, cn ? `${i.name}, ${cn.toLowerCase()}` : i.name, { elementas: k, spalva: cn || null }, { gen: 'garden', spalva: hex, parametrai: { kind: k, w: i.w, d: i.d } }, [[i.price, i.mult || 1]], ['country', 'scandi', 'minimal'], 'Programos katalogo daiktas (' + i.price + ')', { objektas: 'kiemas', laukai: Object.assign({ how: 'item', cat: k }, hex ? { color: hex } : {}) }));
   });
 })();
 

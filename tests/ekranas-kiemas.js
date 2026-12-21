@@ -42,13 +42,22 @@ const FIT = () => {
     const counts = {};
     for (const k of ['pools', 'paving', 'rest', 'lights']) {
       await pg.click(`#ekKiemas [data-ktab="${k}"]`); await pg.waitForTimeout(400);
-      counts[k] = await pg.evaluate(() => { const c = [...document.querySelectorAll('#ekKiemas .ek-kc:not(.off)')]; return { n: c.length, pv: c.filter((x) => x.querySelector('.ek-kpv svg')).length, pr: c.filter((x) => /[+−]\s?[\d\s ]+\s?€/.test(x.querySelector('.ek-kp').textContent)).length }; });
+      await pg.waitForFunction(() => !/Įkeliamas katalogas/.test(document.querySelector('#ekKiemas').textContent), null, { timeout: 30000 }).catch(() => {});
+      counts[k] = await pg.evaluate(() => { const c = [...document.querySelectorAll('#ekKiemas .ek-kc:not(.off):not(.ek-kcat)')]; return { n: c.length, pv: c.filter((x) => x.querySelector('.ek-kpv svg')).length, pr: c.filter((x) => /[+−]\s?[\d\s ]+\s?€/.test(x.querySelector('.ek-kp').textContent)).length }; });
+      const KC = await pg.evaluate(() => { const c = [...document.querySelectorAll('#ekKiemas .ek-kcat')]; return { n: c.length, pv: c.filter((x) => x.querySelector('.ek-kpv svg, .ek-kpv canvas:not([hidden])')).length, rng: c.filter((x) => /nuo .+ iki .+/.test(x.querySelector('.ek-kr').textContent)).length, pre: c.filter((x) => x.querySelector('.ek-kpre')).length }; });
+      chk(KC.n >= 1 && KC.pv === KC.n && KC.rng === KC.n, `${tag} ${k}: katalogas – ${KC.n} variantų su peržiūra ir kaina intervalu (${KC.pre} „preliminari“)`, JSON.stringify(KC));
       const F = await pg.evaluate(FIT);
       chk(!F.out && !F.cut.length && !F.doc, `${tag} ${k}: langas telpa, mygtukai nenukirsti`, JSON.stringify(F));
       if (shots) await pg.screenshot({ path: path.join(outDir, `po-${W}x${H}-kiemas-${k}.png`) });
     }
     chk(counts.pools.n >= 4 && counts.paving.n >= 12 && counts.rest.n >= 8 && counts.lights.n >= 4, `${tag}: pasirinkimų – baseinai ${counts.pools.n}, dangos ${counts.paving.n}, poilsis ${counts.rest.n}, šviestuvai ${counts.lights.n}`, JSON.stringify(counts));
     chk(Object.values(counts).every((c) => c.pv === c.n && c.pr === c.n), `${tag}: kiekviena kortelė – su peržiūra ir kaina „+X €“`, JSON.stringify(counts));
+    const honest = await pg.evaluate(() => { const bad = []; document.querySelectorAll('#ekKiemas .ek-kcat').forEach((c) => { const r = N.Variantai.all('kiemas').find((x) => x.id === c.dataset.kat); const prel = !(r.saltinis && r.saltinis.patikrinta) || (r.ispejimai || []).includes('kaina-prielaida'); if (prel !== !!c.querySelector('.ek-kpre')) bad.push(r.id); }); return bad; });
+    chk(!honest.length, `${tag}: nepatikrintos kainos – su ženkleliu „preliminari“, patikrintos – be jo`, honest.join(','));
+    // katalogo įrašas → kieme
+    const kc0 = await pg.evaluate(() => (N.App.p.site.objects || []).length + N.App.p.items.length);
+    await pg.evaluate(() => document.querySelector('#ekKiemas [data-kcat]').click()); await pg.waitForTimeout(900);
+    chk(await pg.evaluate((n) => (N.App.p.site.objects || []).length + N.App.p.items.length === n + 1, kc0), `${tag}: katalogo variantas pridėtas į kiemą`);
     // baseinas
     await pg.click('#ekKiemas [data-ktab="pools"]'); await pg.waitForTimeout(300);
     const shown = await pg.evaluate(() => { const c = document.querySelector('#ekKiemas [data-kopt="pool-comp"] .ek-kp').textContent; return parseFloat(c.replace(/[^\d,]/g, '').replace(',', '.')); });
