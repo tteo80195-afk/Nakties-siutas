@@ -145,7 +145,7 @@
           + (SH.length ? `<select data-cuf="shop" aria-label="Parduotuvė">${opt([['', 'Visos parduotuvės']].concat(SH.map((x) => [x, x])), shf)}</select>` : '')
           + (() => {
             if (!N.catalogEntries) return '';
-            const E0 = N.catalogEntries(), X0 = indexOf(E0), inG = (e) => q || g === '__pop' || X0.m.get(e).grp === g, ok = (e) => allSetH.has(e.cat) && inG(e);
+            const E0 = N.catalogEntries(), X0 = indexOf(E0), inG = (e) => q || g === '__pop' || X0.m.get(e).grp === g, ok = (e) => allSetH.has(e.cat) && inG(e) && (!kf || (kf === 'real' ? e.real : !e.real)); // pasirinkimai tik tie, kurie turi įrašų pagal rūšies filtrą
             const uniq = (k) => { const c = new Map(); E0.forEach((e) => { if (!ok(e)) return; const v = X0.m.get(e)[k]; if (v) c.set(v, (c.get(v) || 0) + 1); }); return [...c.keys()].sort((a, b) => a.localeCompare(b, 'lt')); };
             const subs = q ? [] : uniq('sub'), mats = uniq('mat'), brands = uniq('brand');
             return (subs.length > 1 ? `<select data-cuf="sub" aria-label="Tipas">${opt([['', 'Visi tipai']].concat(subs.map((x) => [x, x])), subOk)}</select>` : '')

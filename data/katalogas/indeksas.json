@@ -17,13 +17,19 @@
    "failas": "baldai-variantai.json",
    "kategorija": "baldai",
    "tipas": "variantai",
-   "irasai": 253
+   "irasai": 246
   },
   {
    "failas": "baldai.json",
    "kategorija": "baldai",
    "tipas": "produktai",
    "irasai": 387
+  },
+  {
+   "failas": "dekoras-variantai.json",
+   "kategorija": "dekoras",
+   "tipas": "variantai",
+   "irasai": 32
   },
   {
    "failas": "dekoras.json",
@@ -143,7 +149,7 @@
    "failas": "sviestuvai-variantai.json",
    "kategorija": "sviestuvai",
    "tipas": "variantai",
-   "irasai": 18
+   "irasai": 21
   },
   {
    "failas": "sviestuvai.json",

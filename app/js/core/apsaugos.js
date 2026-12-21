@@ -21,7 +21,7 @@
   const ok = (v) => num(v) && Math.abs(v) < BIG;
   const fmt = (v, d) => (N.fmtN ? N.fmtN(v, d) : String(Math.round(v * 10 ** d) / 10 ** d).replace('.', ','));
 
-  const LIM = { roomMin: 2e4, roomMax: 150e4, garageMax: 250e4, outMin: 0.25e4, cantilever: 150, siteTol: 5, ratio: 8, corLen: 2000, sideMin: 60 };
+  const LIM = { roomMin: 2e4, roomMax: 150e4, garageMax: 250e4, outMin: 0.25e4, cantilever: 150, siteTol: 1, ratio: 8, corLen: 2000, sideMin: 60 };
   // kritikas P2: keičiant dydį (laukeliu, tempimu) kraštinių santykis ne didesnis kaip 8 : 1; koridorius / holas – be santykio ribos, bet ilgis iki 20 m
   // (šablonuose ilgiausias stačiakampis koridorius – 19 m). Jau esantys (šablonai, seni projektai) – neliečiami, riba taikoma tik didinant.
 
@@ -842,6 +842,7 @@
     if (why === 'len') return tr('koridorius ar holas – iki {c} m ilgio', { c: LIM.corLen / 100 });
     if (why === 'side') return tr('didžiausia kraštinė – {s} m', { s: (N.SIZE_MAX ? N.SIZE_MAX.side : 5000) / 100 });
     if (why === 'min') return tr('mažiausia kraštinė – {s} m', { s: fmt(LIM.sideMin / 100, 1) });
+    if (why === 'zone') return tr('toliau siena užlįstų ant lauko zonos (terasos, trinkelių), o lauko zona negali dengti namo');
     if (why === 'stuck') return tr('gretimas kambarys taptų per mažas (< {m} m²)', { m: LIM.roomMin / 1e4 });
     return '';
   }

@@ -19,7 +19,7 @@ srv.listen(0, async () => {
   const agg = await pg.evaluate(async (ids) => {
     const out = { n: 0, noDetail: [], sums: { kerbs: 0, gravel: 0, edge: 0, bins: 0, pots: 0, lamps: 0 } };
     for (const id of ids) {
-      N.App.newFromTemplate(id); await new Promise((r) => setTimeout(r, 80));
+      N.App.newFromTemplate(id); await new Promise((r) => setTimeout(r, 250));
       const d = N.App.v3.detail; out.n++;
       if (!d) { out.noDetail.push(id); continue; }
       for (const k of Object.keys(out.sums)) out.sums[k] += d[k] || 0;

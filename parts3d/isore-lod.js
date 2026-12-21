@@ -2,11 +2,19 @@
      c-roof.js smulkias detales (stogo dangos eilės ir siūlės, kraigo kepurių juostos, apskardos, langų apvadai) pažymi userData.lod = 1 | 2.
      Prieš kiekvieną perpiešiamą kadrą (View3D._tick) detalė, kurios artimiausia dalis toliau nei riba, išjungiama kameros sluoksnyje 0
      (o.layers) – ne o.visible, todėl nesikerta su P statybos etapais / pjūviu; išjungta detalė nepiešiama ir šešėlių perėjime.
-     Ribos (m, nuo kameros iki artimiausios detalės dalies): 1 – 55, 2 – 90, 3 (smulkios langų dalys) – 40. Išjungti: N.View3D.isoreLod.enabled = false. */
+     Ribos (m, nuo kameros iki artimiausios detalės dalies) pagal kokybės lygį (N.View3D.isoreLod.setQuality('low'|'medium'|'high')): aukšta 55 / 90 / 40, vidutinė 32 / 60 / 24, žema 18 / 35 / 12 (1 – dangos eilės, siūlės; 2 – apvadai, vėjalentės; 3 – smulkios langų dalys). Išjungti: N.View3D.isoreLod.enabled = false. */
   (function isoreLod() {
     const N = window.N, T = window.THREE;
     if (!N || !T || !N.View3D || N.View3D.prototype._isoreLodOn) return;
-    const LOD = N.View3D.isoreLod = { enabled: true, limit: { 1: 55, 2: 90, 3: 40 }, hidden: 0, total: 0 };
+    const LEVELS = { low: { 1: 18, 2: 35, 3: 12 }, medium: { 1: 32, 2: 60, 3: 24 }, high: { 1: 55, 2: 90, 3: 40 } }; // 3 kokybės lygiai (m)
+    const LOD = N.View3D.isoreLod = { enabled: true, quality: 'high', levels: LEVELS, limit: Object.assign({}, LEVELS.high), hidden: 0, total: 0 };
+    /** Kokybės lygis: 'low' | 'medium' | 'high' (arba 0 / 1 / 2). GRAFIKA gali nustatyti čia, nes ribos perskaičiuojamos prieš kiekvieną kadrą. */
+    LOD.setQuality = (q) => {
+      const k = typeof q === 'number' ? ['low', 'medium', 'high'][Math.max(0, Math.min(2, q))] : String(q || 'high').toLowerCase();
+      LOD.quality = LEVELS[k] ? k : 'high'; LOD.limit = Object.assign({}, LEVELS[LOD.quality]);
+      const v = N.App && N.App.v3; if (v) v.dirty = true;
+      return LOD.quality;
+    };
     const C = new T.Vector3();
     function inOpening(o) { for (let q = o.parent; q; q = q.parent) { if (q.userData && q.userData.part === 'opening') return true; } return false; }
     /** Surenka LOD detales: c-roof.js žymėtos (userData.lod) + smulkios langų / durų dalys (rankenėlės, vyriai – spindulys < 7 cm; riba 3). */

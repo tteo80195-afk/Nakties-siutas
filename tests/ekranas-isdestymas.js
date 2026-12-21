@@ -1,8 +1,8 @@
 // EKRANAS: išdėstymas 1280×800, 1440×900, 1920×1080 (ir 390×844 pradžia).
 //  – pradžia: vienas pagrindinis pasirinkimas (.ek-pri), kiti – nuorodos (ne kortelės), fone – namo vaizdas;
 //  – 3D mygtukai vienoje eilutėje (Planas, Išorė, Statyba, Dokumentai), juosta neužlenda už stalčiaus, „Daugiau“ meniu veikia;
-//  – 2D langelis ≤ ¼ 3D ploto (net tempiant didesnį), Planas – atviras, Išorė / Statyba / Dokumentai – suskleistas;
-//  – kamera kadruoja laisvoje dalyje: atidarius stalčių kadras pasislenka į kairę (dx < 0);
+//  – 2D langelis ≤ ¼ 3D ploto (net tempiant didesnį), Planas / Dokumentai – atviras, Išorė / Statyba – suskleistas;
+//  – kamera kadruoja laisvoje dalyje: atidarius stalčių kadras visas kairiau stalčiaus;
 //  – Dokumentai: santrauka (vaizdas, plotas, kaina, trukmė, pasirinkimai), failai – po „Atsisiųsti“ (suskleista);
 //  – kainos juostos elementai nepersidengia, antraštės „Kur esu“ ir pavadinimas nenukirpti.
 // Paleidimas: node tests/ekranas-isdestymas.js  (paskutinė eilutė „EKRANAS: OK n/n“)
@@ -22,7 +22,8 @@ const BAR = () => {
   const right = Math.max(...R.map((r) => r.right));
   const pan = document.body.dataset.drawer ? document.querySelector('#panel').getBoundingClientRect() : null;
   const v3 = document.querySelector('#v3').getBoundingClientRect(), cv = document.querySelector('#cv').getBoundingClientRect();
-  return { n: els.length, ids: els.map((e) => e.id), oneRow: Math.max(...tops) - Math.min(...tops) <= 2, right, panLeft: pan ? pan.left : null, frac: (cv.width * cv.height) / (v3.width * v3.height), off: N.Shell.ins.off, fs: N.App.v3._fs };
+  const fs = N.App.v3._fs, cx = fs ? v3.width / 2 + fs.dx : null;
+  return { cx, panRel: pan ? pan.left - v3.left : null, n: els.length, ids: els.map((e) => e.id), oneRow: Math.max(...tops) - Math.min(...tops) <= 2, right, panLeft: pan ? pan.left : null, frac: (cv.width * cv.height) / (v3.width * v3.height), off: N.Shell.ins.off, fs: N.App.v3._fs };
 };
 
 (async () => {
@@ -58,8 +59,9 @@ const BAR = () => {
       chk(r.oneRow, `${tag} ${z}: 3D mygtukai vienoje eilutėje (${r.n})`, JSON.stringify(r));
       if (r.panLeft != null) chk(r.right <= r.panLeft - 4, `${tag} ${z}: 3D juosta neužlenda už stalčiaus`, JSON.stringify(r));
       chk(r.frac <= 0.2501, `${tag} ${z}: 2D langelis ${(r.frac * 100).toFixed(0)} % 3D ploto (≤ 25 %)`, JSON.stringify(r));
-      chk(z === 'plan' ? !r.off : r.off, `${tag} ${z}: 2D langelis ${z === 'plan' ? 'atviras' : 'suskleistas'}`, JSON.stringify(r));
-      if (z === 'build' || z === 'docs') chk(r.fs && r.fs.dx < 0, `${tag} ${z}: namas kadruojamas laisvoje dalyje kairiau stalčiaus`, JSON.stringify(r.fs));
+      const fold = z === 'out' || z === 'build';
+      chk(fold ? r.off : !r.off, `${tag} ${z}: 2D langelis ${fold ? 'suskleistas' : 'atviras'}`, JSON.stringify(r));
+      if (z === 'build' || z === 'docs') chk(r.fs && r.cx != null && r.panRel != null && r.cx + r.fs.w / 2 <= r.panRel + 2, `${tag} ${z}: namas kadruojamas laisvoje dalyje kairiau stalčiaus`, JSON.stringify({ fs: r.fs, cx: r.cx, panRel: r.panRel }));
     }
     // ≤ ¼ net tempiant didesnį
     await pg.evaluate(() => N.App.setStep('plan')); await pg.waitForTimeout(500);
@@ -105,6 +107,14 @@ const BAR = () => {
     });
     chk(ps.ov === 0, `${tag}: kainos juostos elementai nesulimpa (tarpas ≥ 6 px)`, JSON.stringify(ps));
     chk(!ps.cut.length, `${tag}: antraštė ir kainos juosta nenukirptos`, JSON.stringify(ps));
+    // grįžus: vienas pagrindinis mygtukas – „Tęsti projektą“, šablonas – antrinis
+    await pg.reload(); await pg.waitForTimeout(2500);
+    const rt = await pg.evaluate(() => {
+      const c = document.querySelector('#start .us-contb'), p = document.querySelector('#start .ek-pri');
+      const bg = (e) => (e ? getComputedStyle(e).backgroundColor : '');
+      return { cont: !!(c && c.offsetParent), contBg: bg(c), priBg: bg(p), cls: document.querySelector('#start').classList.contains('ek-cont') };
+    });
+    chk(rt.cont && rt.cls && rt.contBg !== rt.priBg, `${tag}: grįžus vienas pagrindinis – „Tęsti projektą“, šablonas – antrinis`, JSON.stringify(rt));
     chk(!errs.length, `${tag}: be klaidų`, errs.join(' | '));
     await pg.close();
   }

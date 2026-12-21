@@ -24,8 +24,9 @@
       const x = s && s.kind === 'item' && a.p.items.find((q) => q.id === s.id);
       if (!x) return { ok: false, reason: NEED.daiktas };
       const from = N.ITEMS[x.cat] || {}, to = N.ITEMS[tk.laukai.cat] || {};
-      const grp = (g) => (g === 'Svetainė' || g === 'Valgomasis' || g === 'Miegamasis' || g === 'Prieškambaris' || g === 'Kabinetas' || g === 'Vaikų kambarys' ? 'baldai' : g);
-      if (grp(from.grp) !== grp(to.grp) && !(from.grp === 'Elektra' && to.grp === 'Elektra') && !(from.grp === 'Svetainė' && to.grp === 'Elektra')) return { ok: false, reason: 'Pažymėtas daiktas („' + (from.name || x.cat) + '“) – kitos rūšies nei šis variantas; pasirinkite tos pačios rūšies daiktą.' };
+      const grp = (g) => (g === 'Dekoras' ? 'baldai' : g === 'Svetainė' || g === 'Valgomasis' || g === 'Miegamasis' || g === 'Prieškambaris' || g === 'Kabinetas' || g === 'Vaikų kambarys' ? 'baldai' : g);
+      const LG = ['ceiling-light', 'pendant', 'spotlight', 'wall-light', 'track-light', 'chandelier', 'lamp-floor', 'lamp-table'];
+      if (!(LG.includes(x.cat) && LG.includes(tk.laukai.cat)) && grp(from.grp) !== grp(to.grp) && !(from.grp === 'Elektra' && to.grp === 'Elektra') && !(from.grp === 'Svetainė' && to.grp === 'Elektra')) return { ok: false, reason: 'Pažymėtas daiktas („' + (from.name || x.cat) + '“) – kitos rūšies nei šis variantas; pasirinkite tos pačios rūšies daiktą.' };
     }
     if (o === 'vonia' && !room(a, s)) return { ok: false, reason: NEED.vonia };
     if (o === 'virtuve' && !room(a, s)) return { ok: false, reason: NEED.virtuve };
