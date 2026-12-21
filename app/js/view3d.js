@@ -16504,6 +16504,91 @@ function isoMetal(color, o) {
     GRADE.nkGreen.value.set((0.1 * d + 0.32 * gd) / sw * out * (1 - 0.5 * ov), (0.16 * d + 0.2 * gd + 0.1 * n) / sw * out);
     GRADE.nkSat.value = sat; GRADE.nkCon.value = con; GRADE.nkSh.value.set(sh[0], sh[1], sh[2]); GRADE.nkHi.value.set(hi[0], hi[1], hi[2]);
   };
+
+  /* ---------- Tūrinė šviesa: saulės spinduliai pro langus su dulkėmis (tik Aukšta, viduje, diena) ----------
+   * Kiekvienam kambario langui, į kurį šviečia saulė, – permatomas adityvus tūris (lango stačiakampis ištemptas palei saulės kryptį
+   * iki grindų). Šviesumas: silpsta tolstant nuo lango ir link kraštų (žiūrėjimo kampas), dulkės – 3D triukšmas (lėtai juda).
+   * Stipriausia rytą ir auksinę valandą (žema saulė), vidurdienį – silpnai. Keli piešimo kvietimai, šešėlių nemeta. N.GV.shafts = false – išjungti. */
+  const SHAFT_VS = `
+    varying vec3 vW; varying vec3 vN; varying float vT;
+    attribute float aT;
+    void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vT = aT; gl_Position = projectionMatrix * viewMatrix * w; }`;
+  const SHAFT_FS = `
+    uniform vec3 uCol; uniform float uK; uniform float uTime;
+    varying vec3 vW; varying vec3 vN; varying float vT;
+    float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+    float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+                 mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+    void main(){
+      vec3 V = normalize(cameraPosition - vW);
+      float edge = pow(abs(dot(normalize(vN), V)), 1.5);              // tūrio kraštai – švelnūs
+      float along = pow(1.0 - clamp(vT, 0.0, 1.0), 1.6);               // silpsta tolstant nuo lango
+      float dust = 0.55 + 0.45 * n3(vW * 9.0 + vec3(0.0, uTime * 0.05, uTime * 0.03)) + 0.35 * pow(n3(vW * 31.0 + uTime * 0.08), 6.0);
+      float a = uK * edge * along * dust;
+      gl_FragColor = vec4(uCol * a, 1.0);
+    }`;
+  P._gvShaftsUpdate = function () {
+    const g = this._gv, ls = this.ls, on = g && g.k > 0.5 && this.gfxLevel === 'high' && !(N.GV && N.GV.shafts === false) && ls && ls.night < 0.3 && !this._moon && this.sunDir.y > 0.02;
+    const grp = this._gvSh;
+    if (!on) { if (grp && grp.visible) { grp.visible = false; this.dirty = true; } return; }
+    const rm = g.room, key = rm ? (rm.id || '') + '|' + this.sunDir.toArray().map((v) => v.toFixed(3)).join() + '|' + this.ctx : '';
+    if (grp && grp.userData.key === key) { if (!grp.visible) { grp.visible = true; this.dirty = true; } grp.userData.u.uTime.value = performance.now() / 1000; return; }
+    // perstatyti
+    let G0 = grp;
+    if (!G0) {
+      const u = { uCol: { value: new T.Color() }, uK: { value: 0 }, uTime: { value: 0 } };
+      const m = new T.ShaderMaterial({ vertexShader: SHAFT_VS, fragmentShader: SHAFT_FS, uniforms: u, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
+      m.toneMapped = true;
+      G0 = this._gvSh = new T.Group(); G0.name = 'gv-spinduliai'; G0.userData.u = u; G0.userData.m = m;
+      this.scene.add(G0);
+    }
+    G0.children.slice().forEach((c) => { G0.remove(c); c.geometry.dispose(); });
+    G0.userData.key = key;
+    const u = G0.userData.u, d = this.sunDir, sd = new T.Vector3(-d.x, -d.y, -d.z); // spindulio kryptis (į kambarį, žemyn)
+    const alt = this.sunPos ? this.sunPos.alt : 30;
+    u.uK.value = 0.08 * N.clamp(1.25 - alt / 45, 0.3, 1.1) * N.clamp(this.sun.intensity / 4, 0.4, 1.5);
+    u.uCol.value.copy(this.sun.color);
+    if (!rm) { G0.visible = false; return; }
+    try {
+      const p = this.p, Gm = N.G, geo = N.levelGeom(p, rm.level), z0 = M(N.levelZ(p, rm.level));
+      for (const at of geo.openings) {
+        if (!at.wall || !at.wall.ext) continue;
+        const glassy = at.o.kind === 'window' || /glass|alu|slid|terr|stikl/.test(String(at.o.type || at.o.style || ''));
+        if (!glassy) continue;
+        const wl = at.wall, Lw = Gm.dist(wl.a, wl.b), ux = (wl.b[0] - wl.a[0]) / Lw, uy = (wl.b[1] - wl.a[1]) / Lw, c = [wl.a[0] + ux * at.along, wl.a[1] + uy * at.along];
+        let n = [-uy, ux];
+        if (Gm.inPoly([c[0] + n[0] * 40, c[1] + n[1] * 40], rm.pts)) n = [-n[0], -n[1]]; else if (!Gm.inPoly([c[0] - n[0] * 40, c[1] - n[1] * 40], rm.pts)) continue; // n – į lauką
+        const into = sd.x * -n[0] + sd.z * -n[1];
+        if (into <= 0.08) continue;
+        const w = M(at.o.w || 100), hh = M(at.o.h || 120), sill = M(at.o.sill != null ? at.o.sill : 90), th = M(wl.th || wl.t || 30) / 2;
+        const cx = M(c[0]) - n[0] * th, cz = M(c[1]) - n[1] * th; // vidinė sienos plokštuma
+        const y0 = z0 + sill, y1 = z0 + sill + hh;
+        const L = Math.min(9, (y1 - z0) / Math.max(0.05, -sd.y) );
+        const tx = ux, tz = uy;
+        const q = [[cx - tx * w / 2, y0, cz - tz * w / 2], [cx + tx * w / 2, y0, cz + tz * w / 2], [cx + tx * w / 2, y1, cz + tz * w / 2], [cx - tx * w / 2, y1, cz - tz * w / 2]];
+        const f = q.map((v) => [v[0] + sd.x * L, v[1] + sd.y * L, v[2] + sd.z * L]);
+        // šonai: (q0,q1,f1,f0), (q1,q2,f2,f1), (q2,q3,f3,f2), (q3,q0,f0,f3); tolimas galas be dangtelio
+        const pos = [], tt = [];
+        const quad = (a, b, cc, dd, ta, tb, tc, td) => { pos.push(...a, ...b, ...cc, ...a, ...cc, ...dd); tt.push(ta, tb, tc, ta, tc, td); };
+        for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(q[i], q[j], f[j], f[i], 0, 0, 1, 1); }
+        const bg = new T.BufferGeometry();
+        bg.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+        bg.setAttribute('aT', new T.Float32BufferAttribute(tt, 1));
+        bg.computeVertexNormals();
+        const mesh = new T.Mesh(bg, G0.userData.m);
+        mesh.renderOrder = 5; mesh.frustumCulled = true; mesh.castShadow = false; mesh.receiveShadow = false;
+        mesh.userData.gvShaft = true;
+        G0.add(mesh);
+      }
+    } catch (e) { console.warn('GRAFIKA-V spinduliai', e); }
+    G0.visible = G0.children.length > 0;
+    this.dirty = true;
+  };
+  { const rm2 = P._renderMain; P._renderMain = function () { try { this._gvShaftsUpdate(); } catch (e) { /* kosmetika */ } return rm2.apply(this, arguments); }; }
+  // spinduliai nepatenka į kambario zondą, nuotraukas ir šešėlius
+  { const pm2 = P._probeMake; if (typeof pm2 === 'function') P._probeMake = function () { const s0 = this._gvSh && this._gvSh.visible; if (this._gvSh) this._gvSh.visible = false; try { return pm2.apply(this, arguments); } finally { if (this._gvSh) this._gvSh.visible = s0; } }; }
+  { const rp = P.renderPhoto; if (typeof rp === 'function') P.renderPhoto = function () { const s0 = this._gvSh && this._gvSh.visible; if (this._gvSh) this._gvSh.visible = false; const r = rp.apply(this, arguments); const back = () => { if (this._gvSh) this._gvSh.visible = s0; }; if (r && r.then) r.then(back, back); else back(); return r; }; }
 })();
 /* ================= ĖJIMAS 33: GYVAS NAMAS 2 – automobilis ir garažo vartai =================
  * - Automobilis (katalogas 'car', garaže ar ant įvažos): priėjus prie vairuotojo durelių (kairė pusė) – „E – sėsti į automobilį“;
