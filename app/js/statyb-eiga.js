@@ -57,14 +57,14 @@
     const sig = (p._rev || 0) + '|' + (N.PRICES_REV || 0) + '|' + JSON.stringify(p.schedule || null) + '|' + JSON.stringify((p.statyb && p.statyb.order) || null);
     if (cache && cache.p === p && cache.sig === sig) return cache.P;
     let est, sim, plan;
-    try { est = N.estimate(p); sim = N.Schedule.simulate(p, est, N.Core.Price.startOf(p), { events: false }); plan = N.Schedule.animPlan(sim); } catch (e) { if (N.reportError) N.reportError('statyb.eiga.progress', e); return null; }
+    try { est = N.estimate(p); sim = N.Schedule.simulate(p, est, N.Core.Price.startOf(p), Object.assign({ events: false }, N.Core.Price.argsOf ? N.Core.Price.argsOf(p) : {})); plan = N.Schedule.animPlan(sim); } catch (e) { if (N.reportError) N.reportError('statyb.eiga.progress', e); return null; }
     if (!sim || !sim.stages || !sim.stages.length) return null;
     const date = (wd) => { try { return dstr(N.Schedule.wdDate(sim.startDate, Math.round(wd))); } catch (e) { return ''; } };
     const stages = plan.map((a) => {
       const s = sim.stages.find((x) => x.key === a.key) || {}, st = stepOf(a.kind), pour = a.kind === 'found' && (a.phases || []).find((f) => f.id === 'pour');
       // rep – būdinga etapo diena (rodoma paspaudus etapą): pamatams – betonavimo vidurys (iki tol – tik klojiniai), kitiems – etapo vidurys
       return { rep: pour ? (pour.t0 + pour.t1) / 2 : (a.t0 + a.t1) / 2, key: a.key, name: a.name, kind: a.kind, step: st[0], layer: st[1], col: st[2], t0: a.t0, t1: a.t1, release: Math.max(a.release || a.t1, a.t1), d0: date(a.t0), d1: date(a.t1),
-        crew: s.crew || null, workers: a.workers || null, machines: (a.machines || []).slice(), hours: s.hrs || 0, cost: s.cost || 0, extra: s.extra || 0, phases: a.phases || [], est: s.est || [], view: s.view || [], wait: s.waitKind || null, mats: [] };
+        crew: s.crew || null, workers: a.workers || null, machines: (a.machines || []).slice(), hours: s.hrs || 0, cost: s.cost || 0, extra: s.extra || 0, phases: a.phases || [], est: s.est || [], view: s.view || [], wait: s.waitKind || null, mats: [], matCost: 0, matEst: [] };
     });
     // sąmatos eilutės kodas → sąmatos etapas → grafiko etapas
     const lineStage = {};
@@ -77,8 +77,16 @@
       if (!st) { unassigned++; return; }
       st.mats.push({ name: r.name, unit: r.unit, need: r.need, order: r.order, pack: r.pack || '', code });
     }));
+    // medžiagų vertė pagal etapą (sąmatos eilučių medžiagų dalis, tas pats priskyrimas kaip kiekiams) – mokėjimų grafikui (10 ratas)
+    let matUn = 0;
+    (est.lines || []).forEach((l) => {
+      if (!(l.m > 0.005) || l.tag === 'extras') return;
+      const st = pick(stages.filter((s) => s.est.includes(l.stage)), l.stage, String(l.id || ''), String(l.name || ''));
+      if (!st) { matUn += l.m; return; }
+      st.matCost += l.m; if (!st.matEst.includes(l.stage)) st.matEst.push(l.stage);
+    });
     const total = sim.total, cost = stages.reduce((a, s) => a + s.cost, 0);
-    const P = { plan, stages, total, weeks: Math.ceil(total / WEEK), cost, extra: stages.reduce((a, s) => a + s.extra, 0), start: date(0), end: date(total), date, startDate: sim.startDate, system: sim.system, unassigned, rev: sig };
+    const P = { sim, est, plan, stages, total, weeks: Math.ceil(total / WEEK), cost, extra: stages.reduce((a, s) => a + s.extra, 0), start: date(0), end: date(total), date, startDate: sim.startDate, system: sim.system, unassigned, matUn, rev: sig };
     P.slots = slots(P);
     cache = { p, sig, P };
     return P;
