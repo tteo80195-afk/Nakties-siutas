@@ -250,6 +250,11 @@
       if (s === 'out') { this.extTab = OUT_TABS.includes(this._outTab) ? this._outTab : 'roof'; s = 'ext'; }
       else if (s === 'site') { this.extTab = SITE_TABS.includes(this._siteTab) ? this._siteTab : 'site'; s = 'ext'; }
       this.step = s;
+      // U2: „Statyba“ – 2D plano langelis laikinai suskleidžiamas (namas neuždengtas), išėjus – grąžinamas (nustatymas neišsaugomas)
+      if (N.Shell && N.Shell.ins && N.Shell.setInset) {
+        if (s === 'build' && !N.Shell.ins.off) { N.Shell._autoFold = true; N.Shell.setInset({ off: true }, false); }
+        else if (s !== 'build' && N.Shell._autoFold) { N.Shell._autoFold = false; N.Shell.setInset({ off: false }, false); }
+      }
       this.renderSteps();
       const main = $('#main');
       main.classList.toggle('big', s === 'build' || this.big === true);
