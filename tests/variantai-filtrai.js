@@ -14,7 +14,7 @@ ok(Object.keys(V.byId).length === c.viso, 'id unikalūs įkėlus');
 
 /* lygiai */
 ['langai', 'durys', 'virtuves', 'grindys'].forEach((k) => {
-  const viso = V.all(k).length, f = V.facets(k);
+  const viso = V.filter(k, {}).length, f = V.facets(k);
   ok(f.viso === viso, k + ': aspektų viso ' + f.viso + ' ≠ ' + viso);
   ok(f.lygiai[1] > 0 && f.lygiai[2] > 0 && f.lygiai[3] > 0, k + ': trūksta lygio');
   [1, 2, 3].forEach((l) => ok(V.filter(k, { lygis: l }).length === f.lygiai[l], k + ': filtras lygis ' + l + ' ≠ aspektai'));
@@ -44,7 +44,9 @@ ok(V.filter('langai', { saltinis: 'procedurinis' }).every((r) => r.saltinis.tipa
 ok(V.filter('langai', { tikPatikrinta: true }).every((r) => r.saltinis.patikrinta), 'tikPatikrinta');
 const informatoriaus = V.all('grindys').find((r) => r.saltinis.tipas === 'informatorius' && r.saltinis.data);
 ok(!V.arSena(informatoriaus, informatoriaus.saltinis.data) && V.arSena(informatoriaus, '2099-01-01'), 'arSena pagal datą');
-ok(V.filter('grindys', { slepkSenas: true, now: '2099-01-01' }).every((r) => r.saltinis.tipas !== 'informatorius'), 'slepkSenas: po 70 metų lieka tik kainyno kainos');
+ok(V.filter('grindys', { now: '2099-01-01' }).every((r) => r.saltinis.tipas !== 'informatorius'), 'pasenę (> 90 d.): pagal nutylėjimą lieka tik kainyno kainos');
+ok(V.filter('grindys', { now: '2099-01-01', rodykSenas: true }).some((r) => r.saltinis.tipas === 'informatorius'), 'rodykSenas: pasenę įrašai matomi tik peržiūrai');
+ok(V.filter('grindys', {}).some((r) => r.saltinis.tipas === 'informatorius'), 'šviežios kainos rodomos');
 const proc = V.all('langai').find((r) => r.saltinis.tipas === 'procedurinis');
 ok(!V.arSena(proc, '2099-01-01'), 'kainyno (procedūrinio) varianto kaina nelaikoma sena pagal datą');
 /* kainos tekstas */

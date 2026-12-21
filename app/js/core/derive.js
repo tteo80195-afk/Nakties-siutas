@@ -15,6 +15,8 @@
      D.points   – N.Core.points(p): virtuvės modulių inžineriniai taškai (plautuvė – šaltas, karštas vanduo, nuotekos; core/products.js)
      D.roofs    – N.Core.roofs.list(p): stogų įrašai { id, kind, level, … } (core/roofs.js, E3)
      D.facade   – N.Core.facade(p), jei modulis įkeltas (kitaip null)
+     D.constructions – N.Statyb.constructions(p): konstrukcijų sluoksniai ir U (siena, stogas, grindys ant grunto, perdanga, pamatai, rūsio siena; statyb-derive.js),
+                  jei modulis įkeltas (kitaip null); tas pats modulis papildo D.walls[k].layers, D.slabs[i], D.roofs[i] laukais u, r, layers / thermal
    D.refresh(k?) – pamiršta dalį k (ar visas), pvz. kai kainos ar 3D stogo langai pasikeitė nedidinant _rev.
    N.Core.derive.invalidate(p) – pamiršta visą p D. Taisyklė: naujas UI kodas plotų, kiekių, kainų ir normų nebeskaičiuoja – skaito D.
    Įkeliamas prieš model.js; visi kiti moduliai skaitomi kvietimo metu. */
@@ -86,6 +88,7 @@
     points: (p) => (typeof Core.points === 'function' ? Core.points(p) : []), // Modulis A: inžineriniai taškai iš produktų (core/products.js N.Core.points)
     roofs: (p) => (Core.roofs && has(Core.roofs, 'list') ? Core.roofs.list(p) : []), // E3: stogai (core/roofs.js N.Core.roofs.list)
     facade: (p) => (typeof Core.facade === 'function' ? Core.facade(p) : Core.facade && has(Core.facade, 'derive') ? Core.facade.derive(p) : null),
+    constructions: (p) => (N.Statyb && has(N.Statyb, 'constructions') ? N.Statyb.constructions(p) : null), // STATYB kabliukas: konstrukcijų sluoksniai ir U (statyb-derive.js)
   };
 
   function build(p, key) {
@@ -93,7 +96,7 @@
     const D = { p, key, rev: p._rev || 0, schema: p.schema || 1, parts: Object.keys(PARTS) };
     Object.keys(PARTS).forEach((k) => Object.defineProperty(D, k, {
       enumerable: true,
-      get() { if (!(k in vals)) vals[k] = PARTS[k](p, D); return vals[k]; },
+      get() { if (!(k in vals)) { vals[k] = PARTS[k](p, D); if (N.Statyb && has(N.Statyb, 'deriveHook')) vals[k] = N.Statyb.deriveHook(k, vals[k], p, D); } return vals[k]; }, // STATYB kabliukas: sienų, perdangų ir stogų sluoksniai su U
     }));
     D.has = (k) => k in vals;
     D.refresh = (k) => { if (k) delete vals[k]; else Object.keys(vals).forEach((x) => delete vals[x]); return D; };
