@@ -100,11 +100,15 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     A.v3.rebuild(); await new Promise((r) => setTimeout(r, 300));
     let stair3d = false; A.v3.root.traverse((o) => { if (o.userData && (o.userData.itemId === it.id || o.userData.id === it.id || (o.userData.pick && o.userData.pick.id === it.id))) stair3d = true; });
     const est = N.estimate(A.p);
-    return { it: true, topY: it.y + top[1], x: it.x, clash: N.stairClash ? N.stairClash(A.p, it).bad : null, geomOk: N.stairGeom(it, A.p).ok, stair3d, lai: est.lines.filter((l) => /^LAI-0[1-3]/.test(l.id)).length, rails: N.voidRails(A.p, 1).reduce((s, q) => s + N.G.dist(q.a, q.b), 0) };
+    const v = A.v3, z1 = N.levelZ(A.p, 1) / 100, nearTop = v._floorAt(it.x, it.y - it.d / 2 + 15, 0, z1 - 0.1);
+    const wd1 = v.wd && v.wd.get(1), obst = wd1 ? wd1.segs.filter((q) => q.obst).length : -1;
+    const walk = { lvl: nearTop.level, y: +(nearTop.y - z1).toFixed(2), obst };
+    return { walk, it: true, topY: it.y + top[1], x: it.x, clash: N.stairClash ? N.stairClash(A.p, it).bad : null, geomOk: N.stairGeom(it, A.p).ok, stair3d, lai: est.lines.filter((l) => /^LAI-0[1-3]/.test(l.id)).length, rails: N.voidRails(A.p, 1).reduce((s, q) => s + N.G.dist(q.a, q.b), 0) };
   });
   chk(st.it && Math.abs(st.topY - 200) < 1, 'Laiptai į antresolę: viršus ties antresolės kraštu (y = 2 m)', JSON.stringify(st));
   chk(st.clash === 0, 'Laiptai nekerta sienų', JSON.stringify(st));
   chk(st.geomOk && st.lai > 0 && st.stair3d, 'Laiptų geometrija tinkama, sąmatoje ir 3D', JSON.stringify(st));
+  chk(st.walk && st.walk.lvl === 1 && Math.abs(st.walk.y) < 0.2 && st.walk.obst >= 2, 'Ėjimas: laiptų viršuje – 2 aukštas (antresolė); turėklai – kliūtys', JSON.stringify(st.walk));
   chk(Math.abs(st.rails - 900) < 2, 'Turėkle ties laiptų viršumi – 1 m tarpas (10 → 9 m)', st.rails);
 
   // 4) išjungus – perdanga grįžta; atšaukimas grąžina
