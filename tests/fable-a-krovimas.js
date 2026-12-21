@@ -6,7 +6,7 @@
 //   (3) paspaudus „Pradėti nuo šablono“ kortelės matomos ≤ 3 s;
 //   (4) fone skaičiuojamos tik matomos kortelės (ne visi 311 šablonų) ir matomos kainas gauna;
 //   (5) iš anksto apskaičiuotos kainos (p-sablonai-kainos.js) galioja – be lėtinimo kortelės iškart su kainomis.
-// Naudojimas: node tests/fablea-krovimas.js
+// Naudojimas: node tests/fable-a-krovimas.js
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const APP = process.env.APP_ROOT || path.join(__dirname, '..', 'app');
