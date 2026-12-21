@@ -535,12 +535,24 @@
     }
     const en = C.energy(p);
     if (en && !en.passA) {
-      let best = C.improve(p).find((x) => x.to === 'A++') || C.improve(p)[0];
-      // Kers < 1 → pirmiausia siūloma saulės elektrinė („Pridėti ~3 kW saulės elektrinę (+X T)“)
-      if (en.failA.includes('aei') && !(+(p.utilities || {}).solar > 0)) { const pvI = C.improve(p).find((x) => x.key === 'pv'); if (pvI && (pvI.to === 'A++' || !best || best.to !== 'A++')) best = pvI; }
+      // Sparta: pigiausias patobulinimas (C.improve – iki 10 sąmatų projekto kopijose) skaičiuojamas tingiai – tik kai kas nors
+      // perskaito radinio „fix“ arba „fx“ (normų skydelis, PDF, ataskaita), ne kiekvieno app.commit() metu. Rezultatas tas pats.
+      const bestOf = () => {
+        let best = C.improve(p).find((x) => x.to === 'A++') || C.improve(p)[0];
+        // Kers < 1 → pirmiausia siūloma saulės elektrinė („Pridėti ~3 kW saulės elektrinę (+X T)“)
+        if (en.failA.includes('aei') && !(+(p.utilities || {}).solar > 0)) { const pvI = C.improve(p).find((x) => x.key === 'pv'); if (pvI && (pvI.to === 'A++' || !best || best.to !== 'A++')) best = pvI; }
+        return best;
+      };
       add(en.cls === 'A+' ? 'įspėjimas' : 'klaida', 'energy', 'Energinė klasė ' + en.cls + ' – reikia A++',
         `Nuo 2021 m. nauji namai Lietuvoje turi būti A++ klasės (STR 2.01.02). Pagal mūsų skaičiavimą šis namas – ${en.cls} klasės${en.blocks.length ? ': ' + en.blocks.join('; ') : ''}.`,
-        best ? best.name + ' (' + (best.cost >= 0 ? '+' : '−') + N.fmtT(Math.abs(best.cost)) + (best.to !== en.cls ? ', klasė ' + en.cls + ' → ' + best.to : '') + '). Daugiau – skiltyje „Energinis naudingumas“.' : 'Žr. skiltį „Energinis naudingumas“.', null, null, best ? { fx: { k: 'improve', key: best.key, name: best.key === 'pv' ? `${best.name} (${best.cost >= 0 ? '+' : '−'}${N.fmtT(Math.abs(best.cost))})` : best.name } } : null);
+        '', null, null);
+      lazyFix(out[out.length - 1], p, () => {
+        const best = bestOf();
+        return {
+          fix: best ? best.name + ' (' + (best.cost >= 0 ? '+' : '−') + N.fmtT(Math.abs(best.cost)) + (best.to !== en.cls ? ', klasė ' + en.cls + ' → ' + best.to : '') + '). Daugiau – skiltyje „Energinis naudingumas“.' : 'Žr. skiltį „Energinis naudingumas“.',
+          fx: best ? { k: 'improve', key: best.key, name: best.key === 'pv' ? `${best.name} (${best.cost >= 0 ? '+' : '−'}${N.fmtT(Math.abs(best.cost))})` : best.name } : undefined,
+        };
+      }, 'improve');
     }
     // katilinė ir dūmtraukis dujiniam ar granulių katilui
     const heat = (p.utilities || {}).heat;
@@ -1260,7 +1272,7 @@
   function improve(p, base) {
     base = base || energy(p);
     if (!base) return [];
-    const total0 = N.estimate(p).total;
+    const total0 = (N.Core && N.Core.derive ? N.Core.derive(p).cost : N.estimate(p)).total; // sparta: dabartinė sąmata – iš D (talpykla)
     const rank = (c) => CLASSES.findIndex((x) => x[0] === c);
     const out = improveCands(p).map(([key, name, fn]) => {
       const q = N.clone(p);
@@ -1339,12 +1351,39 @@
   }
 
   /* ---------- Talpykla pagal projekto versiją ---------- */
+  // raktas – projekto _rev ir kainų versija (N.PRICES_REV: statybininko įkainiai keičia kainas nedidindami _rev → patobulinimų kainos)
   const memo = new WeakMap();
+  const revOf = (p) => (p._rev || 0) + '|' + (N.PRICES_REV || 0);
   function cached(p, key, fn) {
     let m = memo.get(p);
-    if (!m || m.rev !== (p._rev || 0)) { m = { rev: p._rev || 0 }; memo.set(p, m); }
+    if (!m || m.rev !== revOf(p)) { m = { rev: revOf(p) }; memo.set(p, m); }
     if (!(key in m)) m[key] = fn();
     return m[key];
+  }
+  /** Ar talpykloje jau yra šios projekto versijos rezultatas (neskaičiuojant). */
+  function ready(p, key) { const m = memo.get(p); return !!m && m.rev === revOf(p) && key in m; }
+  /** Tingus radinio „fix“ / „fx“ (brangūs „kas būtų jei“ skaičiavimai): calc() kviečiamas tik perskaičius lauką, vieną kartą.
+   *  Priskyrimas (f.fix = …) paverčia lauką paprastu. f._lazyReady() – ar jau galima skaityti be brangaus skaičiavimo. */
+  function lazyFix(f, p, calc, fxK, need) {
+    let v = null;
+    const val = () => v || (v = calc());
+    ['fix', 'fx'].forEach((k) => Object.defineProperty(f, k, {
+      enumerable: true, configurable: true,
+      get() { return val()[k]; },
+      set(x) { Object.defineProperty(f, k, { value: x, writable: true, enumerable: true, configurable: true }); },
+    }));
+    Object.defineProperty(f, '_lazyReady', { value: () => v != null || ready(p, need || 'i'), enumerable: false, configurable: true });
+    if (fxK) Object.defineProperty(f, '_fxK', { value: fxK, enumerable: false, configurable: true }); // „fx.k“, jei fx bus
+  }
+  /** Brangus skaičiavimas fone: po paskutinio keitimo palaukiama ~600 ms (ir naršyklės laisvo laiko), tada fn(). Tas pats raktas –
+   *  ankstesnis laukiantis iškvietimas atšaukiamas (debounce). Naudojama skydeliams: „Skaičiuojama…“ → rezultatas. */
+  const idleT = {};
+  function later(key, fn, ms) {
+    clearTimeout(idleT[key]);
+    idleT[key] = setTimeout(() => {
+      const go = () => { delete idleT[key]; try { fn(); } catch (e) { console.warn(e); } };
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 1500 }); else go();
+    }, ms == null ? 600 : ms);
   }
   const C = {
     areas: (p) => cached(p, 'a', () => areas(p)),
@@ -2031,7 +2070,7 @@
   }
   // „Pataisyti visus“: tik saugūs pataisymai – be išlaidų energijai (improve), be sklypo ir kaimyno sutikimo, be stogo nuolydžio ir laiptų ilgio keitimo
   const SAFE = ['kitchen', 'doors', 'addwin', 'light', 'roofwin', 'escape', 'sill', 'guard', 'doorw', 'doorh', 'height', 'recup', 'stairw', 'rail', 'firedoor', 'smoke', 'lux'];
-  const fixable = (p, list) => list.filter((f) => f.fx && SAFE.includes(f.fx.k) && fixLabel(p, f));
+  const fixable = (p, list) => list.filter((f) => (!f._fxK || SAFE.includes(f._fxK)) && f.fx && SAFE.includes(f.fx.k) && fixLabel(p, f)); // _fxK – tingaus radinio pataisymo rūšis (neskaičiuojant)
   /** Visi saugūs pataisymai vienu kartu: keli praėjimai (pataisymas gali atverti kitą), vienas app.commit() – vienas atšaukimo žingsnis. */
   function applyAll(app) {
     const p = app.p;
@@ -2322,13 +2361,29 @@
       h += `<div class="g2"><label class="f">Šilumos šaltinis<select id="fe-heat">${Object.entries(N.HEATING).map(([k, v]) => opt(k, e ? e.heat : U.heat, v.short)).join('')}</select></label>`;
       const pvs = N.PV_SIZES.includes(+U.solar || 0) ? N.PV_SIZES : [...N.PV_SIZES, +U.solar].sort((a, b) => a - b);
       h += `<label class="f">Saulės elektrinė<select id="fe-pv">${pvs.map((k) => opt(k, +U.solar || 0, k ? k + ' kW' : 'Nėra')).join('')}</select></label></div>`;
-      const hs = C.heatings(p);
+      // Sparta: šildymo ir pamatų palyginimai – ~10 sąmatų projekto kopijose; skaičiuojami ne per commit, o fone (~600 ms po
+      // paskutinio keitimo), tada skydelis perpiešiamas. Jau suskaičiuoti (ta pati _rev ir kainų versija) – rodomi iškart.
+      const cmpReady = ready(p, 'h') && ready(p, 'f');
+      if (!cmpReady) {
+        h += `<p class="mu" data-nwait="ext" style="font-size:12px">${esc(tr('Skaičiuojamas šildymo ir pamatų palyginimas…'))}</p>`;
+        const rv = revOf(p);
+        let waitN = 0;
+        const run = () => later('ext', () => {
+          if (app.p !== p || revOf(p) !== rv || !document.querySelector('#pb [data-nwait="ext"]')) return; // skydelis jau kitas
+          const a = document.activeElement;
+          if (a && a.closest && a.closest('#pb') && /^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName) && waitN++ < 3) return run(); // vartotojas renkasi – dar palaukti
+          C.heatings(p); C.foundations(p);
+          app.renderPanel();
+        });
+        run();
+      }
+      const hs = cmpReady ? C.heatings(p) : null;
       if (hs) {
         h += `<table class="atab ftab"><tr><th>Šaltinis</th><th>Kaina*</th><th>Per metus</th><th>AEI</th><th>Klasė</th></tr>`;
         h += hs.map((r) => `<tr class="${r.cur ? 'hi' : ''}"><td>${esc(r.name)}</td><td>${N.fmtT(r.price)}</td><td>${N.fmtE(r.year)}</td><td>${Math.round(r.ren * 100)} %</td><td><span class="ecls sm" style="background:${(CLASSES.find((c) => c[0] === r.cls) || CLASSES[8])[2]}">${r.cls}</span></td></tr>`).join('');
         h += `</table><p class="mu" style="font-size:12px">* visa inžinerijos dalis (su grindiniu šildymu, rekuperacija, saulės elektrine). AEI – atsinaujinanti energija; A++ reikia daugiau nei 50 %. ${esc((N.HEATING[e ? e.heat : 'INZ-02'] || {}).note || '')}</p>`;
       }
-      const fd = C.foundations(p);
+      const fd = cmpReady ? C.foundations(p) : null;
       if (fd) {
         h += `</div><div class="eext"><h2>Pamatų palyginimas</h2>`;
         h += `<table class="atab ftab"><tr><th>Pamatai</th><th>Kaina</th><th>Nuostoliai</th><th>Sklypui</th></tr>`;

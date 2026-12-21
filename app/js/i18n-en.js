@@ -4151,6 +4151,7 @@
   "Neįrengta pastogė": "Unfinished attic",
   "Neįrengta pastogė (atskirai)": "Unfinished attic (separately)",
   "Antresolės turėklas": "Mezzanine railing",
+  "Skaičiuojamas šildymo ir pamatų palyginimas…": "Calculating the heating and foundation comparison…",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

@@ -155,7 +155,7 @@
   function ceilOptions0(p, li) {
     const L = N.getLevel(p, li), sl = L && CS.slabsD(p).find((d) => d.li === li && d.kind === 'top');
     if (!sl) return null;
-    const cur = L.ceil === 'timber' ? 'timber' : 'rc', t0 = N.estimate(p).total;
+    const cur = L.ceil === 'timber' ? 'timber' : 'rc', t0 = (N.Core && N.Core.derive ? N.Core.derive(p).cost : N.estimate(p)).total; // sparta: dabartinė sąmata – iš D (jau suskaičiuota kainos juostelei)
     const alt = (v) => { const c = N.clone(p), Lc = N.getLevel(c, li); if (v === 'timber') Lc.ceil = 'timber'; else delete Lc.ceil; c._rev = (c._rev || 0) + 1; return N.estimate(c).total - t0; };
     return { cur, opts: [{ v: 'rc', label: t('G/b plokštė (numatyta)'), d: cur === 'rc' ? 0 : alt('rc') }, { v: 'timber', label: t('Medinės sijos su šiltinimu'), d: cur === 'timber' ? 0 : alt('timber') }] };
   }
