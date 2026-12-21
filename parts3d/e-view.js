@@ -1197,17 +1197,20 @@
         // pritraukiama iškart (sienos nepereina), atsitraukiama pamažu (~0,4 s)
         if (ok < t3.cur) t3.cur = ok;
         else { t3.cur += (ok - t3.cur) * (1 - Math.exp(-dt * 4)); if (ok - t3.cur > 0.01) busy = true; }
-        // N4: labai ankšta (WC, 3 × 3 m slaptas kambarys) – laikinai pirmo asmens vaizdas (figūra paslepiama), atsiradus vietai – atgal
-        t3.fp = ok < 0.55;
-        if (t3.fp) {
-          t3.cur = 0;
-          const eye = Math.min(w.fy + H * 0.93, ceil - 0.12), cp = Math.cos(w.pitch);
-          c.position.set(M(w.x), eye, M(w.y));
-          c.lookAt(c.position.x + Math.cos(w.yaw) * cp, eye + Math.sin(w.pitch), c.position.z + Math.sin(w.yaw) * cp);
-          this.headLamp.position.copy(c.position);
-          return busy;
-        }
-        c.position.copy(piv).addScaledVector(dir, t3.cur);
+        // N4 / sprintas A: labai ankšta – SKLANDUS perėjimas į pirmo asmens vaizdą (t3.fpk 0…1, su histereze), atsiradus vietai – atgal
+        t3.fpk = t3.fpk || 0;
+        const fpWant = ok < 0.55 ? 1 : ok > 0.8 ? 0 : t3.fpk > 0.5 ? 1 : 0;
+        t3.fpk += (fpWant - t3.fpk) * (1 - Math.exp(-dt * 7));
+        if (Math.abs(fpWant - t3.fpk) < 0.004) t3.fpk = fpWant; else busy = true;
+        t3.fp = t3.fpk > 0.5;
+        // per petį: kamera ir taikinys pastumti į šoną (w.shoulder: 1 – dešinė, −1 – kairė; Q – sukeisti), ne per sieną
+        const sh = w.shoulder || 1, rgt = new T.Vector3(-Math.sin(w.yaw) * sh, 0, Math.cos(w.yaw) * sh);
+        const shFree = this._thirdFree(piv, rgt, 0.45, w.level);
+        t3.sh = t3.sh == null ? 0 : t3.sh;
+        const shWant = Math.max(0, Math.min(0.38, shFree - 0.08)) * N.clamp(t3.cur / 1.2, 0, 1) * sh;
+        t3.sh += (shWant - t3.sh) * (1 - Math.exp(-dt * 6)); if (Math.abs(shWant - t3.sh) > 0.003) busy = true;
+        const shV = new T.Vector3(-Math.sin(w.yaw), 0, Math.cos(w.yaw)).multiplyScalar(t3.sh);
+        c.position.copy(piv).addScaledVector(dir, t3.cur).add(shV);
         // vertikaliai: name – tarp grindų ir lubų, lauke – virš žemės
         const ci = flat && this._insideAt(c.position.x * 100, c.position.z * 100, w.level);
         const ceilC = M(N.levelZ(this.p, w.level) + L.height);
@@ -1216,8 +1219,18 @@
         // labai arti (figūrėlė prie sienos) – žiūrima pro figūrėlę į priekį (ji tada permatoma, e2-figura.js)
         const near = N.clamp(1 - t3.cur / 0.6, 0, 1);
         // pritraukta kamera (durys, siauras holas) – žiūrima žemiau (į krūtinę), kad kadre liktų visas veikėjas, ne tik galva
-        const tgt = piv.clone(); tgt.y -= 0.5 * N.clamp(1 - t3.cur / 1.8, 0, 1);
-        c.lookAt(near > 0 ? tgt.add(new T.Vector3(Math.cos(w.yaw), -0.25, Math.sin(w.yaw)).multiplyScalar(near * 1.5 + 0.01)) : tgt);
+        let tgt = piv.clone().addScaledVector(shV, 0.6); tgt.y -= 0.5 * N.clamp(1 - t3.cur / 1.8, 0, 1);
+        if (near > 0) tgt = tgt.add(new T.Vector3(Math.cos(w.yaw), -0.25, Math.sin(w.yaw)).multiplyScalar(near * 1.5 + 0.01));
+        if (t3.fpk > 0) { // pirmo asmens akys ir žvilgsnis – maišoma pagal fpk
+          const eye = new T.Vector3(M(w.x), Math.min(w.fy + H * 0.93, ceil - 0.12), M(w.y)), cp = Math.cos(w.pitch);
+          const look = eye.clone().add(new T.Vector3(Math.cos(w.yaw) * cp, Math.sin(w.pitch), Math.sin(w.yaw) * cp));
+          const k = t3.fpk * t3.fpk * (3 - 2 * t3.fpk);
+          c.position.lerp(eye, k); tgt.lerp(look, k);
+        }
+        c.lookAt(tgt);
+        // bėgant – platesnis matymo kampas (greičio pojūtis), sklandžiai
+        const fovW = 58 + 8 * N.clamp(((w.spd || 0) - 160) / 200, 0, 1) * (1 - t3.fpk);
+        if (Math.abs(c.fov - fovW) > 0.05) { c.fov += (fovW - c.fov) * (1 - Math.exp(-dt * 4)); c.updateProjectionMatrix(); busy = true; }
       } else {
         // žingsnio siūbavimas: tik einant, ~1,5 cm (nekelia supimo)
         const sp = N.clamp((w.spd || 0) / 150, 0, 1.6);
@@ -1267,9 +1280,12 @@
       if (!ctx || !ctx._doors || this.mode !== 'walk') return false;
       // N2: pirmiausia – slaptos durys, kurių užuomina rodoma („E – atidaryti“), tada bet kurios slaptos šalia, tik tada artimiausios paprastos
       //   (vyrių taškas – ne varčios vidurys, todėl „artimiausios“ dažnai būdavo kitos durys)
-      const rank = (d) => { const sec = d.o.userData.doorPivot && d.o.userData.doorPivot.secret; return sec && sec === this._nearSec ? 0 : sec ? 1 : 2; };
+      //   Sprintas A: tarp lygių – tos, į kurias žiūrima (varčios vidurio kryptis vs žvilgsnis; už nugaros – tik jei nieko priekyje)
+      const rank = (d) => { const sec = d.o.userData.doorPivot && d.o.userData.doorPivot.secret; return sec && sec === this._nearSec ? 0 : 1; };
+      const mid = (d) => { if (!d.mid) { const bb = new T.Box3().setFromObject(d.o), c = bb.getCenter(new T.Vector3()); d.mid = [c.x * 100, c.z * 100]; } return d.mid; };
+      const score = (d) => { const m = mid(d), dx = m[0] - w.x, dy = m[1] - w.y, L = Math.hypot(dx, dy) || 1, cos = (dx * Math.cos(w.yaw) + dy * Math.sin(w.yaw)) / L; return L + 220 * (1 - cos); };
       let best = null;
-      for (const d of ctx._doors) { const dd = Math.hypot(d.p.x * 100 - w.x, d.p.z * 100 - w.y), rk = rank(d); if (Math.abs(d.p.y - w.fy) < 1.5 && dd < 200 && (!best || rk < best.rk || (rk === best.rk && dd < best.dd))) best = { d, dd, rk }; }
+      for (const d of ctx._doors) { const dd = Math.hypot(mid(d)[0] - w.x, mid(d)[1] - w.y), rk = rank(d), sc = score(d); if (Math.abs(d.p.y - w.fy) < 1.5 && dd < 220 && (!best || rk < best.rk || (rk === best.rk && sc < best.sc))) best = { d, dd, rk, sc }; }
       if (!best) return false;
       best.d.force = best.d.cur > 0.5 ? 0 : 1;
       this.dirty = true;
@@ -1685,6 +1701,7 @@
           const tg = e.target && e.target.tagName;
           if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
           if (e.code === 'KeyE') { if (this.doorToggle()) e.preventDefault(); return; } // V8: E – durys
+          if (e.code === 'KeyQ' && this.camType === 'third') { this.walk.shoulder = -(this.walk.shoulder || 1); this.dirty = true; e.preventDefault(); return; } // per kurį petį žiūri kamera
           if (e.code === 'Escape' && (document.pointerLockElement === el || performance.now() - (this._plOff || 0) < 300)) return; // pirmas Esc – tik atlaisvina pelę
           if (e.code === 'Escape') {
             this.setCamType('top');
