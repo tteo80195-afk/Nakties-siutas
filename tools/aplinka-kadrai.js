@@ -23,9 +23,19 @@ const SCENES = {
   'japonu-bonsai': { empty: true, setup: ADD('sk-japonu-sodas', 9), item: 'sk-japonu-sodas', cam: [[0.7, 1.0, 12], [0.7, 1.05, 11], [0.3, 1.25, 4.0]] },
   'fontanas-modernus': { empty: true, setup: ADD('sk-fontanas', 4), item: 'sk-fontanas', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.25, 3.5]] },
   'gelynas-levanda': { empty: true, setup: ADD('sk-gelynas', 6), item: 'sk-gelynas', cam: [[0.7, 1.0, 10], [0.7, 1.05, 9], [0.3, 1.3, 3.5]] },
+  virtuve: { setup: ADD('sk-virtuve', 0), item: 'sk-virtuve', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.22, 4]] },
+  pergola: { setup: ADD('sk-pergola', 0), item: 'sk-pergola', cam: [[0.7, 1.0, 11], [0.7, 1.05, 10], [0.3, 1.22, 5]] },
+  siltnamis: { setup: ADD('sk-siltnamis', 0), item: 'sk-siltnamis', cam: [[0.7, 1.0, 10], [0.7, 1.05, 9], [0.3, 1.22, 4.5]] },
+  lysves: { setup: ADD('sk-lysves', 0), item: 'sk-lysves', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.22, 4]] },
+  sandeliukas: { setup: ADD('sk-sandeliukas', 0), item: 'sk-sandeliukas', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.22, 4]] },
+  tvenkinys: { setup: ADD('sk-tvenkinys', 0), item: 'sk-tvenkinys', cam: [[0.7, 1.0, 11], [0.7, 1.05, 10], [0.3, 1.22, 4.5]] },
+  aikstele: { setup: ADD('sk-aikstele', 0), item: 'sk-aikstele', cam: [[0.7, 1.0, 11], [0.7, 1.05, 10], [0.3, 1.22, 5]] },
+  robotas: { setup: ADD('sk-robotas', 0), item: 'sk-robotas', cam: [[0.7, 1.0, 7], [0.7, 1.05, 6], [0.3, 1.25, 3]] },
+  laistymas: { setup: ADD('sk-laistymas', 0), item: 'sk-laistymas', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.25, 4]] },
   lauzaviete: { setup: ADD('sk-lauzaviete', 0), item: 'sk-lauzaviete', cam: [[0.7, 1.0, 8], [0.7, 1.05, 7], [0.3, 1.25, 3]] },
   sviestuvai: { empty: true, setup: ADD('sk-sodo-sviestuvai', 0), item: 'sk-sodo-sviestuvai', cam: [[0.7, 1.0, 10], [0.7, 1.05, 9], [0.3, 1.25, 4]] }
 };
+for (const k of ['virtuve', 'pergola', 'lauzaviete', 'siltnamis', 'lysves', 'sandeliukas', 'tvenkinys', 'aikstele', 'robotas', 'laistymas', 'baseinas']) if (SCENES[k]) SCENES[k + '-ziema'] = Object.assign({}, SCENES[k], { winter: true, setup: SCENES[k].setup + "; N.App.p.site.time = Object.assign({}, N.App.p.site.time, { season: 'winter' }); N.App.commit(); await new Promise(r=>setTimeout(r,800));" });
 (async () => {
   const names = process.argv[2] === 'visos' || !process.argv[2] ? Object.keys(SCENES) : [process.argv[2]], tag = process.argv[3] || 'po', FPS = !process.argv.includes('--be-fps');
   fs.mkdirSync(OUT, { recursive: true });

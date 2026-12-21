@@ -799,3 +799,18 @@ Kainų pokalbis patikrino 5 prielaidas su LT rinkos šaltiniais. Parametrai: `sc
 | 2026-12-21 | K: investicija – plane pastatytas rekuperatorius / šilumos siurblio blokas nebeįkainojami antrą kartą; INZ-02 šilumos siurblys 8 500 € (rinka) | su-kabinetu-garazu | mep (INZ-02, INZ-03) | 429 795 € | 433 885 € (+0,95 %) | Statybininko klausimas: įjungus rekuperaciją sąmata mažėjo ~3 700 €, o šilumos siurblys buvo ~5 800 € pigesnis už dujinį katilą – plane pastatyti `recup` / `heatpump-in` daiktai buvo įkainojami papildomai, kai sistema išjungta arba pasirinktas kitas šaltinis (estimate.js). Dabar sistemos kaina – tik per inžinerijos eilutes. INZ-02: klima.lt / termo1.lt oras–vanduo su boileriu ir montavimu 8 000–13 000 € (prices.js PRICE_REV). |
 | 2026-12-21 | K: investicija – plane pastatytas rekuperatorius / šilumos siurblio blokas nebeįkainojami antrą kartą; INZ-02 šilumos siurblys 8 500 € (rinka) | mini-barn-60 | mep (INZ-02, INZ-03) | 183 926 € | 188 016 € (+2,22 %) | Statybininko klausimas: įjungus rekuperaciją sąmata mažėjo ~3 700 €, o šilumos siurblys buvo ~5 800 € pigesnis už dujinį katilą – plane pastatyti `recup` / `heatpump-in` daiktai buvo įkainojami papildomai, kai sistema išjungta arba pasirinktas kitas šaltinis (estimate.js). Dabar sistemos kaina – tik per inžinerijos eilutes. INZ-02: klima.lt / termo1.lt oras–vanduo su boileriu ir montavimu 8 000–13 000 € (prices.js PRICE_REV). |
 | 2026-12-21 | K: investicija – plane pastatytas rekuperatorius / šilumos siurblio blokas nebeįkainojami antrą kartą; INZ-02 šilumos siurblys 8 500 € (rinka) | pusantro-160 | mep (INZ-02, INZ-03) | 307 933 € | 312 024 € (+1,33 %) | Statybininko klausimas: įjungus rekuperaciją sąmata mažėjo ~3 700 €, o šilumos siurblys buvo ~5 800 € pigesnis už dujinį katilą – plane pastatyti `recup` / `heatpump-in` daiktai buvo įkainojami papildomai, kai sistema išjungta arba pasirinktas kitas šaltinis (estimate.js). Dabar sistemos kaina – tik per inžinerijos eilutes. INZ-02: klima.lt / termo1.lt oras–vanduo su boileriu ir montavimu 8 000–13 000 € (prices.js PRICE_REV). |
+
+
+## K: stoglangiai kainuojami ARCH-11 (2026-12-21)
+
+K sprendimas (savininko užduotis „architektūros bruožų kainos“): stoglangis (N.ROOF_WIN) ir kukulė kainuojami ARCH-11 / ARCH-02 (Velux standartas su
+montavimo paketu, lemora.lt / stogdengiai.lt; preliminari, 3 lygiai) vietoj bendrųjų STD-10 / LAN-15 / STD-14 / STO-08; kaina ×plotas / 78×118 cm.
+Poveikis: barn-15, mansarda-130, klasika-mansarda, pusantro-160 (8–11 stoglangių, +≈ 4 700–5 800 € stogo etape, +1,7–2,2 %). Intervalas nuo
+preliminari -15 … +30 % rodomas per esamus ženkliukus. Testas tests/kainos-architektura.js.
+
+## K: fasadų sistemų bazinės kainos (2026-12-21)
+
+K sprendimas (Variantai pastebėjimas: klinkeris vs tinkas, architektura.csv): FAS-01 tinkuojamas fasadas su EPS 20 cm 60 → 74 €/m² (su ×1,1 – 81), FAS-12
+(akmens vata) 75 → 89, FAS-03 klinkerio plytelės 66 → 83 (su FAS-05 šiltinimu 134 €/m², intervalas 120–160), FAS-04 fibrocementas 90 → 68. Šaltiniai ir
+skaičiavimas – prices.js eilutės (est, preliminari). Poveikis: visi šablonai su tinku (+≈ 1–2 %), su klinkeriu / fibrocementu – pagal medžiagas. Testas tests/kainos-fasadai.js.
+
