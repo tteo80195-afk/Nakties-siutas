@@ -65,6 +65,8 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 
 ## Būsena
 
+- **Artefakto versija 1797859570-4c9a** (2026-12-21 13:26 UTC, commit f4cbc87): U laiptai (miesto-3) žali Kokybės teste, L1 – įstrižų sienų namui plokščias stogas su paaiškinimu, suliejimas 13:25 (ejimas, kokybe, fable, aplinka, K3, p-durni2). Patikros: kokybe-vaikscioti 17/20 (krenta tik sraigtiniai inf-ma-0r-1m-02 – šablonas paslėptas, žr. → Q; p-laiptai-tipai su g-15-0-1-2 sraigtiniais 7/7), kokybe-telefonas 7/7, etalonai 40/40, p-variantai-programoje 14/14, p-ui-puslapis 52/52, p-slaptos-durys 8/8, golden 29/29, core 7/7. Paskelbtoje versijoje **nėra FABLE** (`js/fable-*.js`, `data/katalogas/fable-*.json` – 1,8 MB kitos sesijos duomenų dar neperžiūrėti; žyma `index.html` paskelbtoje kopijoje išimta) ir informatorių produktų (tik procedūriniai variantai) – laukia koordinatoriaus peržiūros.
+
 - **Artefakto versija 1797858974-cb50** (2026-12-21 13:16 UTC, commit ed8a9c2): katalogo blokatorius pataisytas (sluoksnis užsidaro: ✕ / Esc / pasirinkus; testas tikrina tikrą paspaudimą), kamera (52f1bed perjungimo logika), laiptai (sraigtiniai, sukrauti U, į rūsį – `tests/p-laiptai-tipai.js` 7/7, įskaitant g-15-0-1-2 sraigtinius), visos šakos sulietos 13:00. Po jos: U (miesto-3) Kokybės teste žalias (_floorAt kaip 8958100 + figūra perstatoma pakeitus projektą), L1 – įstrižų sienų namui automatiškai plokščias stogas su paaiškinimu.
 - → Q: `kokybe-vaikscioti` (4) sraigtiniams naudokite **g-15-0-1-2** (K3: inf-ma-0r-1m-02 paslėptas – testas tada lipa per miesto-3 sukrautus laiptus, kur sraigtiniu paverčiamas tik vienas iš dviejų).
 - → ĖJIMAS: `tests/p-figura.js` 24/25 – „sustojus abi pėdos pristatytos“ (po eisenos pakeitimų pėda lieka ore 40 kadrų); U6 trumpas paspaudimas – 2 cm.
