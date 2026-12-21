@@ -842,6 +842,7 @@
     if (why === 'len') return tr('koridorius ar holas – iki {c} m ilgio', { c: LIM.corLen / 100 });
     if (why === 'side') return tr('didžiausia kraštinė – {s} m', { s: (N.SIZE_MAX ? N.SIZE_MAX.side : 5000) / 100 });
     if (why === 'min') return tr('mažiausia kraštinė – {s} m', { s: fmt(LIM.sideMin / 100, 1) });
+    if (why === 'zone') return tr('toliau siena užlįstų ant lauko zonos (terasos, trinkelių), o lauko zona negali dengti namo');
     if (why === 'stuck') return tr('gretimas kambarys taptų per mažas (< {m} m²)', { m: LIM.roomMin / 1e4 });
     return '';
   }
