@@ -512,8 +512,49 @@
     });
     view._glBushInfo = { bushes: list.length, lv };
   }
+  /* ---------- horizontas: miško siena (2 žiedai, viena geometrija, 1 piešimo kvietimas) – tarp miško juostos ir Aplinkos kalvų ---------- */
+  let HT = null;
+  function treelineTex() {
+    if (HT) return HT;
+    const W = 1024, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), r = rng(101);
+    const draw = (x, base, h, conif, sh) => {
+      const col = (k) => `rgb(${Math.round(sh * 0.42 * k)},${Math.round(sh * 0.62 * k)},${Math.round(sh * 0.45 * k)})`;
+      if (conif) { for (let t = 0; t < 7; t++) { const f = t / 7, y = base - h * (0.12 + f * 0.86), w = h * 0.2 * (1 - f * 0.8); g.fillStyle = col(0.85 + f * 0.35); g.beginPath(); g.moveTo(x, y - h * 0.16); g.lineTo(x + w, y + h * 0.05); g.lineTo(x - w, y + h * 0.05); g.closePath(); g.fill(); } }
+      else { for (let t = 0; t < 9; t++) { const a = r() * 6.283, rr = Math.sqrt(r()) * h * 0.26; g.fillStyle = col(0.85 + 0.35 * (1 - (Math.sin(a) * rr / (h * 0.26) + 1) / 2)); g.beginPath(); g.arc(x + Math.cos(a) * rr, base - h * 0.58 + Math.sin(a) * rr * 0.8, h * (0.12 + r() * 0.1), 0, 6.283); g.fill(); } }
+    };
+    for (let pass = 0; pass < 3; pass++) for (let i = 0; i < 140; i++) {
+      const x = r() * W, h = H * (0.45 + r() * 0.5) * (pass === 2 ? 0.85 : 1), conif = r() < 0.55, sh = 150 + r() * 70 - pass * 18;
+      [x, x - W, x + W].forEach((xx) => draw(xx, H, h, conif, sh));
+    }
+    g.fillStyle = 'rgb(46,62,44)'; g.fillRect(0, H - 14, W, 14); // pagrindas – be tarpų
+    HT = new T.CanvasTexture(cv); HT.colorSpace = T.SRGBColorSpace; HT.wrapS = T.RepeatWrapping; HT.anisotropy = 4;
+    return HT;
+  }
+  let HM = null;
+  function buildHorizon(view) {
+    if (view._glHor) { view.root.remove(view._glHor); view._glHor.geometry.dispose(); view._glHor = null; }
+    const p = view.p; if (N.GL_MEDZIAI_OFF || !p || !N.Terrain || !N.Terrain.siteOf) return;
+    const S = N.Terrain.siteOf(p), cx = S.x + S.w / 2, cy = S.y + S.d / 2, half = Math.max(S.w, S.d) / 2;
+    const pos = [], uv = [], nor = [], idx = [], SEG = 144;
+    [[half + 22000, 17, 0], [half + 25500, 24, 0.37]].forEach(([R, Hm, uo]) => {
+      const o = pos.length / 3, rep = Math.round((2 * Math.PI * R / 100) / 34);
+      for (let k = 0; k <= SEG; k++) {
+        const a = (k / SEG) * Math.PI * 2, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R, gy = ((N.Terrain.ground(p, x, y) || 0) / 100) - 0.4;
+        const u = (k / SEG) * rep + uo;
+        pos.push(x / 100, gy, y / 100, x / 100, gy + Hm, y / 100); uv.push(u, 0, u, 1);
+        nor.push(-Math.cos(a), 0.25, -Math.sin(a), -Math.cos(a), 0.25, -Math.sin(a));
+      }
+      for (let k = 0; k < SEG; k++) { const b = o + k * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+    });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setIndex(idx); g.computeBoundingSphere();
+    HM = HM || Object.assign(new T.MeshLambertMaterial({ map: treelineTex(), alphaTest: 0.5, side: T.DoubleSide }), { userData: { cached: true } });
+    const m = new T.Mesh(g, HM); m.castShadow = m.receiveShadow = false; m.raycast = () => {}; m.frustumCulled = false;
+    Object.assign(m.userData, { stage: 'ground', part: 'gl-horizon', glL: 1, noPick: true });
+    view.root.add(m); view._glHor = m;
+  }
   P.rebuild = function (...a) {
     const r = _rebuild.apply(this, a);
+    this._glHor = null; try { buildHorizon(this); } catch (e) { console.error('GRAFIKA-L horizontas', e); }
     this._glBushes = []; this._glBushSrc = [];
     try { replaceBushes(this); } catch (e) { console.error('GRAFIKA-L krūmai', e); }
     this._glTreeData = null;

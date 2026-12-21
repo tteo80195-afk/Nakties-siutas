@@ -25,16 +25,16 @@
   "tris": 188483
  },
  "giedra-orbita": {
-  "calls": 280,
-  "tris": 236627
+  "calls": 281,
+  "tris": 238040
  },
  "giedra-takas": {
-  "calls": 129,
-  "tris": 191597
+  "calls": 130,
+  "tris": 193010
  },
  "giedra-i-saule": {
-  "calls": 84,
-  "tris": 188483
+  "calls": 85,
+  "tris": 191284
  },
  "lietus-orbita": {
   "calls": 284,
@@ -69,8 +69,8 @@
   "tris": 353486
  },
  "giedra-vidus": {
-  "calls": 481,
-  "tris": 442053
+  "calls": 482,
+  "tris": 440470
  },
  "saulelydis-vidus": {
   "calls": 481,
