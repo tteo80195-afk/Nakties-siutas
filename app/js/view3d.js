@@ -4799,6 +4799,15 @@ vec3 NamasAgX( vec3 color ) {
      Vietinė sistema: plotis w išilgai x (−w/2..w/2), gylis d išilgai z (−d/2 – nugara, +d/2 – priekis),
      aukštis nuo y=0. Matmenys metrais. Plano rot=0: nugara viršuje (−y), priekis žemyn (+y). */
   const GEO = new Map();
+  /** BoxGeometry UV – metrais (kaip pastatų paviršiai: tekstūros `repeat` = 1/pasaulio dydis), kad medienos/audinio raštas visur turėtų tikrą mastelį. */
+  function uvMetres(g, w, h, d, sx, sy, sz) {
+    const uv = g.attributes.uv;
+    const faces = [[(sz + 1) * (sy + 1), d, h], [(sz + 1) * (sy + 1), d, h], [(sx + 1) * (sz + 1), w, d], [(sx + 1) * (sz + 1), w, d], [(sx + 1) * (sy + 1), w, h], [(sx + 1) * (sy + 1), w, h]];
+    let o = 0;
+    // rašto kryptis – išilgai ilgesnės paviršiaus kraštinės (durų plokštės – vertikaliai, stalviršiai – išilgai)
+    for (const [n, fu, fv] of faces) { const sw = fv > fu * 1.02; for (let i = o; i < o + n; i++) { const a = uv.getX(i), b = uv.getY(i); if (sw) uv.setXY(i, b * fv, a * fu); else uv.setXY(i, a * fu, b * fv); } o += n; }
+    return g;
+  }
   // Mažos detalės lygis (LOD): statant „paprastą“ modelio variantą (toli nuo kameros) – be nuožulnų, rečiau suskaidyti apvalumai
   let LOW = false;
   /** Dėžė su nuožulniomis (apvaliomis) briaunomis: paviršiaus tinklelis su sustojimais briaunos juostoje, viršūnės projektuojamos
@@ -4830,6 +4839,7 @@ vec3 NamasAgX( vec3 color ) {
       if (dir.lengthSq() > 1e-12) { dir.normalize(); v.copy(inner).addScaledVector(dir, r); nor.setXYZ(i, dir.x, dir.y, dir.z); }
       pos.setXYZ(i, v.x, v.y, v.z);
     }
+    uvMetres(g, w, h, d, offs.length * 2 - 1, offs.length * 2 - 1, offs.length * 2 - 1);
     GEO.set(k, g);
     return g;
   }
@@ -4841,7 +4851,7 @@ vec3 NamasAgX( vec3 color ) {
   };
   function boxGeo(w, h, d) {
     const k = 'b|' + w.toFixed(3) + '|' + h.toFixed(3) + '|' + d.toFixed(3);
-    if (!GEO.has(k)) GEO.set(k, new T.BoxGeometry(Math.max(w, 1e-3), Math.max(h, 1e-3), Math.max(d, 1e-3)));
+    if (!GEO.has(k)) GEO.set(k, uvMetres(new T.BoxGeometry(Math.max(w, 1e-3), Math.max(h, 1e-3), Math.max(d, 1e-3)), Math.max(w, 1e-3), Math.max(h, 1e-3), Math.max(d, 1e-3), 1, 1, 1));
     return GEO.get(k);
   }
   function cylGeo(rt, rb, h, seg = 16, open = false) {
@@ -5188,7 +5198,8 @@ vec3 NamasAgX( vec3 color ) {
       lampSmall(g, 0, h, -0.02);
     },
     wardrobe: (g, w, d, h, c) => {
-      const m = plain(c, { roughness: 0.55 });
+      const [cr, cg, cb] = hexToRgb(c), woody = cr > cg && cg > cb && (cr - cb) / Math.max(1, cr) > 0.22 && lum(c) < 0.8; // medienos atspalvis – su tekstūra (grūdėtumas), kitos spalvos – dažyti fasadai
+      const m = woody ? MATS.wood(c) : plain(c, { roughness: 0.55 });
       rb(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2 - 0.0, 0.008);
       bx(g, plain('#1d1d1f'), -w / 2 + 0.02, 0, d / 2 - 0.05, w / 2 - 0.02, 0.02, d / 2);
       cabinetFronts(g, -w / 2, w / 2, 0.02, h - 0.02, d / 2, Math.max(2, Math.round(w / 0.5)), MATS.metal('#9aa0a6'), plain('#1d1d1f'), true, m);
@@ -6327,7 +6338,7 @@ vec3 NamasAgX( vec3 color ) {
     const m = new T.Mesh(g, SHADOW_MAT);
     m.renderOrder = 2; m.castShadow = false; m.receiveShadow = false;
     Object.assign(m.userData, { stage: 'furniture', level: li, part: 'contactShadow', disposable: true });
-    m.frustumCulled = false;
+    m.frustumCulled = false; m.raycast = () => {}; // pelės paspaudimas „praeina“ pro pustamsę
     return m;
   }
   function buildItems(ctx) {
@@ -6489,7 +6500,7 @@ vec3 NamasAgX( vec3 color ) {
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3));
     const m = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
-    m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false;
+    m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.raycast = () => {};
     Object.assign(m.userData, { stage: 'furniture', part: 'lodProbe', disposable: true });
     const last = new T.Vector3(1e9, 1e9, 1e9);
     m.onBeforeRender = (r, sc, cam) => {
