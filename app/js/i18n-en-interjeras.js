@@ -6,6 +6,10 @@
   N.I18N = N.I18N || {};
   const d = {
     "Pakeisti kitu": "Swap for another",
+    "pigus": "budget",
+    "vidutinis": "mid-range",
+    "premium": "premium",
+    "Kainos lygis": "Price tier",
     "Kaina apytikslė (pagal vidutines rinkos kainas) – tikslinama pasirinkus konkrečią prekę.": "Approximate price (average market prices) – refined once you pick a specific product.",
     "orientacinė kaina": "indicative price",
     "prielaida – tikslinama": "assumption – to be refined",

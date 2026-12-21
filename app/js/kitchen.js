@@ -27,6 +27,8 @@
   const DEP = 60, TOPD = 62, TOPZ = 87, TOPT = 3, BASEH = 87, TALLH = 220, UPZ = 145, UPH = 72, UPD = 35;
   const ISL_F = TOPD + 122, ISL_C = ISL_F + DEP / 2, ISL_T0 = TOPD + 120, ISL_T1 = ISL_F + DEP + 30; // salos fasadas, centras, stalviršio ribos (nuo sienos)
   const BW = [30, 40, 45, 60, 80, 90];
+  // fasado stilius (3D): plokščias, rėmelinis (shaker), be rankenų (J profilis), grioveliai; 3D – parts3d/d4-kitchen.js KM.fronts
+  const FSTYLES = [['', 'Plokščias'], ['shaker', 'Rėmelinis (shaker)'], ['handleless', 'Be rankenų'], ['groove', 'Grioveliai']];
   const SHAPES = [['line', 'Tiesi'], ['L', 'L forma'], ['U', 'U forma'], ['island', 'Su sala'], ['par', 'Dvieilė']];
   const SHAPE_NAME = Object.fromEntries(SHAPES);
 
@@ -613,7 +615,7 @@
     const lvH = (N.getLevel(p, r.level) || { height: 270 }).height || 270;
     const item = (code, x, y, rot, extra) => {
       const M = MODS[code];
-      const it = Object.assign({ id: N.uid('i'), level: r.level, cat: 'km-' + code.toLowerCase(), x: r1(x), y: r1(y), rot, color: col, kg: r.id, km: M.km }, extra || {});
+      const it = Object.assign({ id: N.uid('i'), level: r.level, cat: 'km-' + code.toLowerCase(), x: r1(x), y: r1(y), rot, color: col, kg: r.id, km: M.km }, k.fs ? { fs: k.fs } : {}, extra || {});
       out.push(it);
       return it;
     };
@@ -1080,6 +1082,7 @@
     const runLen = p.items.filter((it) => it.kg === r.id && it.km === 'top').reduce((s, it) => s + (it.len || 0), 0);
     h += `<div class="kpi" style="margin-top:10px"><div class="hi"><b>${eur(sm.sum)}</b><span>moduliai su montavimu</span></div><div><b>${nMod}</b><span>modulių</span></div><div><b>${f1(runLen / 100)} m</b><span>stalviršis</span></div></div>`;
     h += `<h3 style="margin-top:12px">Fasadai</h3><div class="kmsw">${FRONTS().map(([c, n]) => `<button class="${(k.front || FRONTS()[0][0]) === c ? 'on' : ''}" data-kmfront="${c}" title="${esc(n)}"><i style="background:${c}"></i>${esc(n)}</button>`).join('')}</div>`;
+    h += `<h3>Fasado stilius</h3><div class="seg">${FSTYLES.map(([v, t]) => `<button class="${(k.fs || '') === v ? 'on' : ''}" data-kmfs="${v || 'flat'}">${t}</button>`).join('')}</div>`;
     const tops = worktops();
     if (tops.length) h += `<h3>Stalviršis</h3><div class="kmsw">${tops.map((m) => `<button class="${k.top === m.id ? 'on' : ''}" data-kmtop="${esc(m.id)}" title="${esc(m.name)}"><i style="background:${m.color || '#ccc'}"></i>${esc(m.short || m.name)}</button>`).join('')}</div>`;
     h += `<div class="row"><button class="btn sm${k.upper !== false ? ' on' : ''}" data-kmupper="1">Viršutinės spintelės: ${k.upper !== false ? 'yra' : 'nėra'}</button></div>`;
@@ -1117,7 +1120,7 @@
     wrap(A, 'panelClick', function (orig, e) {
       const b = e.target.closest('button');
       const d = b ? b.dataset : {};
-      const mine = d.kmgo || d.kmshape || d.kmfront || d.kmtop || d.kmupper || d.kmfix || d.kmdel || d.kmroom;
+      const mine = d.kmgo || d.kmshape || d.kmfront || d.kmfs || d.kmtop || d.kmupper || d.kmfix || d.kmdel || d.kmroom;
       if (!mine) return orig.call(this, e);
       if (d.kmroom) return this.select({ kind: 'room', id: d.kmroom });
       if (this.locked) return this.lockedToast();
@@ -1135,6 +1138,7 @@
       if (d.kmgo) return regen(d.kmgo === 'auto' ? { auto: true } : {}, d.kmgo === 'auto' ? (res) => { const n = SHAPE_NAME[res.shape] || ''; return tt('Virtuvė suplanuota: {x}.', { x: /^[LU] /.test(n) ? tt(n) : tt(n).toLowerCase() }); } : null);
       if (d.kmshape) return regen({ shape: d.kmshape });
       if (d.kmfront) { r.kitchen.front = d.kmfront; p.items.forEach((it) => { if (it.kg === r.id && it.km !== 'stool' && it.km !== 'hood') it.color = d.kmfront; }); return this.commit(); }
+      if (d.kmfs) { const v = d.kmfs === 'flat' ? '' : d.kmfs; r.kitchen.fs = v || undefined; p.items.forEach((it) => { if (it.kg === r.id && it.km !== 'top' && it.km !== 'stool') { if (v) it.fs = v; else delete it.fs; } }); return this.commit(); }
       if (d.kmtop) { r.kitchen.top = d.kmtop; const cat = topCat(d.kmtop); p.items.forEach((it) => { if (it.kg === r.id && it.km === 'top') { it.cat = cat; it.tmat = d.kmtop; } }); return this.commit(); }
       if (d.kmupper) { r.kitchen.upper = r.kitchen.upper === false; return regen(r.kitchen.edited ? { useSeq: true } : {}); }
       if (d.kmdel) { remove(p, r); this.commit(); return this.toast(tt('Virtuvė pašalinta, ankstesni baldai atstatyti.')); }

@@ -39,6 +39,8 @@
     ikCeilingLight: 'paint', ikPendant: 'shade', ikWallLight: 'paint', ikRecessed: 'paint', ikTrack: 'paint', ikStrip: 'paint', ikFloorLamp: 'shade', ikTableLamp: 'shade', ikBollard: 'metal' };
   IK.PAL = PAL;
 
+  /** Kainos lygiai: [id, pavadinimas, kainos daugiklis vidutinio atžvilgiu]. */
+  IK.TIERS = [['eco', 'pigus', 0.62], ['mid', 'vidutinis', 1], ['prem', 'premium', 1.9]];
   /* ---------- Parametrinės šeimos ---------- */
   const catKw = (t, st) => norm([t.lt, t.sub, t.grp, st[1]].join(' ')) + ' ikparam';
   IK.registerGeneric = () => {
@@ -47,22 +49,23 @@
     IK.TYPE_ORDER.forEach((tid) => {
       const t = T[tid];
       if (!IK.READY.has(t.model)) return;
-      (t.styles || []).forEach((st) => {
-        const id = 'ik-' + tid + '-' + st[0];
+      (t.styles || []).forEach((st) => IK.TIERS.forEach(([tk, tl, tm]) => {
+        // trys kainos lygiai: vidutinis – įprastas id (suderinamumas), pigus „-eco“, premium „-prem“; 3D medžiagos pagal p.tier (parts3d/d-furn.js)
+        const id = 'ik-' + tid + '-' + st[0] + (tk === 'mid' ? '' : '-' + tk);
         if (F[id]) return;
         const pal = PAL[t.palKey || PAL_OF[t.model]] || PAL.wood;
-        const p = Object.assign({}, st[2]);
+        const p = Object.assign({}, st[2], { tier: tk });
         const def = {
-          id, name: t.lt + ', ' + st[1], grp: t.grp, sub: t.sub, w: t.dims[0], d: t.dims[1], h: t.dims[2], model: t.model, sym: t.sym, price: t.ref,
-          mult: r1((t.mult || 1) * (st[3] || 1) * 100) / 100, sockets: t.sockets || 0, colors: pal, kw: catKw(t, st), pop: 0,
-          ik: { type: tid, style: st[0], p, generic: true },
+          id, name: t.lt + ', ' + st[1] + (tk === 'mid' ? '' : ' (' + tl + ')'), grp: t.grp, sub: t.sub, w: (p.dims || t.dims)[0], d: (p.dims || t.dims)[1], h: (p.dims || t.dims)[2], model: t.model, sym: p.sym || t.sym, price: t.ref,
+          mult: r1((t.mult || 1) * (st[3] || 1) * tm * 100) / 100, sockets: t.sockets || 0, colors: pal, kw: catKw(t, st) + ' ' + tl, pop: 0,
+          ik: { type: tid, style: st[0], tier: tk, p, generic: true },
         };
         ['wall', 'ceiling', 'outdoor', 'z', 'perM', 'light', 'seats'].forEach((k) => { if (t[k] !== undefined) def[k] = t[k]; });
         if (t.lamp) def.lamp = Object.assign({}, t.lamp, st[2] && st[2].K ? { K: st[2].K } : {});
         F[id] = Object.assign({ id, mult: 1, colors: null, sockets: 0 }, def);
         IK.ORDER_ALL.push(id);
         n++;
-      });
+      }));
     });
     return n;
   };
@@ -92,7 +95,7 @@
   const HEAD = {
     id: ['id'], area: ['sritis', 'sritis/kategorija'], cat: ['kategorija', 'tipas'], sub: ['subkategorija', 'potipis'], name: ['pavadinimas', 'prekes pavadinimas', 'name'], brand: ['gamintojas', 'prekes zenklas'], series: ['serija'],
     dims: ['matmenys', 'matmenys mm', 'matmenys, mm', 'matmenys (mm)'], color: ['spalva/variantai', 'spalva', 'spalva / variantai', 'spalvos', 'variantai'], hex: ['spalva hex', 'hex'], mat: ['medziaga', 'medziaga/pavirsius'],
-    price: ['kaina eur', 'kaina', 'kaina €', 'kaina, eur'], unit: ['vnt', 'vnt.', 'vienetas'], lm: ['lm', 'liumenai', 'srautas lm'], K: ['k', 'kelvinai', 'spalvine temperatura', 'spalvos temperatura k'], W: ['w', 'galia', 'galia w viso (apskaiciuota)', 'galia w (kaip nurodyta)'], ip: ['ip'],
+    vis: ['vaizdas', 'vis', '3d vaizdas'], price: ['kaina eur', 'kaina', 'kaina €', 'kaina, eur'], unit: ['vnt', 'vnt.', 'vienetas'], lm: ['lm', 'liumenai', 'srautas lm'], K: ['k', 'kelvinai', 'spalvine temperatura', 'spalvos temperatura k'], W: ['w', 'galia', 'galia w viso (apskaiciuota)', 'galia w (kaip nurodyta)'], ip: ['ip'],
     url: ['nuoroda', 'url'], date: ['data'], checked: ['patikrinta', 'patikrinta (taip/ne)'], sku: ['artikulas', 'sku'], shop: ['parduotuve', 'saltinis'],
   };
   const HEADN = {};
@@ -189,9 +192,28 @@
     return [r1(w), r1(Math.max(1, d)), r1(Math.max(1, h))];
   };
   /** Tikros prekės 3D parametrai iš pavadinimo ir medžiagos (kojos, porankiai, durelės, gaubtas ir pan.). Tik spėjimas pagal raktažodžius – ne duomenų išgalvojimas. */
+  /** Kainos lygis tikrai prekei: iš stulpelio „vaizdas“ (tipas/stilius/lygis) arba pagal kainą tipo viduje (apatinė trečdalis – pigus, viršutinė – premium); skaičiuojama tingiai. */
+  const TERT = {};
+  IK.realTier = (def) => {
+    const ik = def && def.ik;
+    if (!ik || !ik.real) return null;
+    if (ik._tier !== undefined) return ik._tier;
+    const base = def.kat && def.kat.base;
+    if (!(base > 0)) return null;
+    let T3 = TERT[ik.type];
+    if (!T3) {
+      const pr = Object.values(F).filter((d) => d.ik && d.ik.real && d.ik.type === ik.type && d.kat && d.kat.base > 0).map((d) => d.kat.base).sort((a, b) => a - b);
+      T3 = TERT[ik.type] = pr.length < 6 ? [0, Infinity] : [pr[Math.floor(pr.length / 3)], pr[Math.floor((pr.length * 2) / 3)]];
+    }
+    return (ik._tier = base <= T3[0] ? 'eco' : base >= T3[1] ? 'prem' : 'mid');
+  };
   IK.guessParams = (t, r) => {
     const n = norm([r.name, r.mat, r.sub].join(' '));
-    const p = Object.assign({}, (t.styles[0] || [0, 0, {}])[2]);
+    // stulpelis „vaizdas“ = tipas/stilius[/lygis]: 3D išvaizda kaip to parametrinio stiliaus (pvz., sofa/modern/prem)
+    const vm = /^([a-z0-9-]+)\/([a-z0-9]+)(?:\/(eco|mid|prem))?$/i.exec(String(r.vis || '').trim());
+    const vst = vm && vm[1] === t.id ? (t.styles || []).find((x) => x[0] === vm[2]) : null;
+    const p = Object.assign({}, (vst || t.styles[0] || [0, 0, {}])[2]);
+    const tm = /\/(eco|mid|prem)$/i.exec(String(r.vis || '')); if (tm) p.tier = tm[1].toLowerCase();
     const has = (re) => re.test(n);
     switch (t.model) {
       case 'ikSofa': p.legs = has(/metal|plien/) ? 'metal' : has(/medien|azuol|berz/) ? 'wood' : p.legs; if (has(/gulimuoju|chaise|su gulim/)) p.chaise = 1; if (has(/kampin|l formos/)) p.corner = 1; break;
