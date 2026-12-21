@@ -394,3 +394,13 @@ main.swap:not(.walk) .ek-wx{display:none}
   #dlg .statyb .st-body table[data-qc-t] .ek-qth{width:64px;height:64px}
   #dlg .statyb .st-body .st-act .btn,#dlg .statyb .st-body .st-act .ek-qonly{min-height:44px}
 }
+
+/* ---------- 16) Baseino gylis ir aikštelės danga – daikto skydelyje (js/ekranas-kiemas.js; APLINKA SkDaiktai.setPool) ---------- */
+.ek-pool{display:flex;flex-direction:column;gap:6px}
+.ek-pl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:4px;font-size:13px}
+.ek-pl .mu{font-size:12px}
+.ek-pch{display:flex;flex-wrap:wrap;gap:6px}
+.ek-pch .chip{min-height:36px;display:inline-flex;align-items:center;gap:4px}
+.ek-pch .chip small{font-size:11px;opacity:.8;font-variant-numeric:tabular-nums}
+.ek-pnote{margin:2px 0 0;font-size:12px}
+@media(max-width:700px){.ek-pch .chip{min-height:44px}}
