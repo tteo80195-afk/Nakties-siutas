@@ -70,8 +70,10 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
     chk(Math.abs(S0.total - r.stagesSum) <= r.nStages * 0.5 && S0.p50 === r.mcRaw50 && S0.p90 === r.mcRaw90 && S.p50 > 0 && S.p90 >= S.p50, `${id}: sąmatos suma = „Statybos“ etapų kainų suma ${r.stagesSum} (žaidime apvalinama etapais, ≤ ${r.nStages} × 0,5 €); P50 ${S.p50} / P90 ${S.p90} – Monte Karlo`);
     // sąmatos skydelis
     const C = r.cost, rowNum = (x) => +x.replace(/\D/g, '');
-    const rowsOk = C.rows.length === S.adds.length + 2 && rowNum(C.rows[0][2]) === S.base && rowNum(C.rows[C.rows.length - 1][2]) === S.total && S.adds.every((a, i) => rowNum(C.rows[i + 1][2]) === Math.abs(a.amount))
-      && Math.abs(C.rows.slice(0, -1).reduce((a, x) => a + (/^\s*−/.test(x[1]) ? -1 : 1) * rowNum(x[2]), 0) - S.total) <= (C.rows.length - 1) * 0.5;
+    // K (kritikas 4 a): sąmatos skydelyje „Iš viso“ eilutės nebėra (N.Price.html total:false) – suma rodoma didžiuoju skaičiumi viršuje (C.big)
+    const tot = C.rows.length === S.adds.length + 2, R = tot ? C.rows.slice(0, -1) : C.rows;
+    const rowsOk = (tot || C.rows.length === S.adds.length + 1) && rowNum(C.rows[0][2]) === S.base && (!tot || rowNum(C.rows[C.rows.length - 1][2]) === S.total) && S.adds.every((a, i) => rowNum(C.rows[i + 1][2]) === Math.abs(a.amount))
+      && Math.abs(R.reduce((a, x) => a + (/^\s*−/.test(x[1]) ? -1 : 1) * rowNum(x[2]), 0) - S.total) <= R.length * 0.5;
     chk(norm(C.big) === money(S.total) && norm(C.eq) === norm(C.eqText) && /^Sąmata be priedų [\d ]+ € [+−] priedai pagal grafiką [\d ]+ € = [\d ]+ €$/.test(norm(C.eq)) && rowsOk && norm(C.range).includes('P50 ' + money(S.p50)) && norm(C.range).includes('P90 ' + money(S.p90)), `${id}: sąmatos skydelis – ${norm(C.big)}, „${norm(C.eq)}“, ${C.rows.length} eil., P50/P90`);
     // viršutinėje dalyje (iki „Pagal etapus“) kitos sumos – tik medžiagos/darbai ir kaina už m² (ne kainos variantai)
     const topTxt = flat(norm(C.top != null ? C.top : C.txt.split('Patikrintos kainos')[0]));
