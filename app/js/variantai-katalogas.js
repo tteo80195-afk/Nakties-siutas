@@ -79,17 +79,25 @@
     if (f.q) { const t = norm([r.pavadinimas, r.gamintojas, r.tipas, r.serija].join(' ')); if (!norm(f.q).split(/\s+/).every((w) => t.includes(w))) return false; }
     return true;
   };
+  /** Vizualinis parašas: du įrašai su tuo pačiu parašu piešiami vienodai (skiriasi tik dydis ar kaina) – sąraše rodomas vienas. */
+  V.vizPar = (r) => {
+    const z = r.vizualas || {};
+    if (r.saltinis.tipas === 'procedurinis') return [r.kategorija, z.spalva, z.paviršius, z.medziaga, JSON.stringify(z.parametrai || {})].join('|');
+    return [r.kategorija, z.gen, z.spalva, ((r.variantai.spalvos || [])[0] || ''), norm(r.tipas), norm(r.pavadinimas).replace(/[0-9][0-9.,×x*\- ]*(mm|cm|m|w|l|kw|lm|k)?\b/g, '').replace(/\s+/g, ' ').trim()].join('|');
+  };
+  const dedup = (a) => { const seen = new Set(); return a.filter((r) => { const k = V.vizPar(r); if (seen.has(k)) return false; seen.add(k); return true; }); };
   /** Filtravimas: f = { lygis: 1|[1,2], stiliai: ['scandi'], min, max (€), tipas, q, saltinis: 'procedurinis'|'informatorius', tikPatikrinta, slepkSenas, slepkBeKainos, now }.
       Rikiuojama pagal kainą (be kainos – gale), tada pagal id (stabili tvarka). */
   V.filter = (kat, f) => {
     f = f || {};
-    return V.all(kat).filter((r) => tinka(r, f)).sort((a, b) => {
+    const rez = V.all(kat).filter((r) => tinka(r, f)).sort((a, b) => {
       const x = V.kaina(a), y = V.kaina(b);
       if (x == null && y == null) return a.id < b.id ? -1 : 1;
       if (x == null) return 1;
       if (y == null) return -1;
       return x - y || (a.id < b.id ? -1 : 1);
     });
+    return f.unikalus ? dedup(rez) : rez;
   };
   /** Aspektai filtrų juostai: kiek rezultatų kiekvienam lygiui / stiliui / tipui (kiti filtrai taikomi), kainų intervalas. */
   V.facets = (kat, f) => {
@@ -102,6 +110,7 @@
       if (tinka(r, f, 'kaina')) { const e = V.kaina(r); if (e != null) { out.kaina.min = out.kaina.min == null ? e : Math.min(out.kaina.min, e); out.kaina.max = out.kaina.max == null ? e : Math.max(out.kaina.max, e); } }
       if (tinka(r, f)) out.viso++;
     });
+    if (f.unikalus) out.viso = V.filter(kat, f).length;
     return out;
   };
 
@@ -110,12 +119,12 @@
   const DIMS = { langai: '1200×1400', durys: '900×2100', laiptai: '900×2800', turekliai: '2000×1000' };
   /* Procedūrinio varianto pavadinimas „KatGfx kalba“: generatorių parametrai skaitomi iš teksto (g3d-langai / g3d-laiptai / g3d-dangos),
      todėl iš struktūrinių parametrų sudaromas kanoninis pavadinimas. Vartotojui rodomas r.pavadinimas, ne šis. */
-  const FRAME = { pvc: 'PVC langas', wood: 'Medinis langas', alu: 'Aliuminio langas', woodalu: 'Medžio–aliuminio langas' };
+  const FRAME = { pvc: 'PVC langas', wood: 'Medinis langas', alu: 'Aliuminio langas', woodalu: 'Medžio–aliuminio langas', woodal: 'Medžio–aliuminio langas' };
   const OPEN = { fixed: 'fiksuotas', turn: 'varstomas', 'tilt-turn': 'atverčiamas-varstomas', 'varstomas-atlenkiamas': 'atverčiamas-varstomas', varstomas: 'varstomas', fiksuotas: 'fiksuotas', 'lift-slide': 'HST pakeliamas-stumdomas' };
   const STAIR = { straight: 'Tiesūs', 'L-landing': 'L formos su aikštele', 'L-winder': 'L formos su pasukamosiomis pakopomis (laiptelėmis)', U: 'U formos', spiral: 'Sraigtiniai', floating: 'Tiesūs konsoliniai' };
   const STSTR = { wood: 'mediniai', concrete: 'betoniniai gelžbetoniniai', 'steel-wood': 'metaliniai su medinėmis pakopomis' };
   const RAIL = { 'glass-frame': 'stiklo turėklai', 'glass-frameless': 'stiklo turėklai be rėmo', 'vertical-rods': 'vertikalūs strypai', 'horizontal-rods': 'horizontalūs strypai', cables: 'horizontalūs lynai', 'wood-balusters': 'mediniai balustrai', wrought: 'vertikalūs kalto metalo strypai', perforated: 'vertikalūs strypai (perforuotas lakštas)' };
-  const COVER = { 'concrete-tile': 'betoninės čerpės', 'clay-tile': 'keraminės čerpės', 'standing-seam': 'klotinė skarda (stačiosios siūlės)', trapezoid: 'profiliuota skarda moduliai', shingle: 'bituminės čerpelės', 'steel-tile': 'plieninės čerpės moduliai' };
+  const COVER = [[/concrete/, 'betoninės čerpės'], [/ceramic/, 'keraminės čerpės'], [/seam/, 'klotinė skarda (stačiosios siūlės)'], [/profile/, 'profiliuota skarda moduliai'], [/shingle/, 'bituminės čerpelės'], [/steeltile/, 'plieninės čerpės moduliai'], [/slate/, 'skalūnas']];
   V.kanonVardas = (r) => {
     if (!r.saltinis || r.saltinis.tipas !== 'procedurinis') return r.pavadinimas;
     const p = (r.vizualas && r.vizualas.parametrai) || {};
@@ -124,7 +133,7 @@
     }
     if (r.kategorija === 'laiptai' && p.type) return STAIR[p.type] + ' laiptai, ' + STSTR[p.structure] + ', pakopos ' + (p.tread || '');
     if (r.kategorija === 'turekliai' && p.kind) return 'Turėklai, ' + RAIL[p.kind];
-    if (r.kategorija === 'stogai' && p.covering && COVER[p.covering]) return COVER[p.covering][0].toUpperCase() + COVER[p.covering].slice(1);
+    if (r.kategorija === 'stogai' && p.cover) { const c = COVER.find((x) => x[0].test(p.cover)); if (c) return c[1][0].toUpperCase() + c[1].slice(1); }
     return r.pavadinimas;
   };
   V.toKatRow = (r) => {
@@ -141,8 +150,14 @@
       unit: (r.kaina && r.kaina.vienetas) || 'vnt.', dims, color: z.spalva || ((v.spalvos || [])[0]) || '', material: (v.medziagos || [])[0] || (r.kategorija === 'turekliai' ? '' : p.medziaga || p.danga) || '', url: r.saltinis.nuoroda || '', date: r.saltinis.data || '',
     };
   };
-  /** Miniatiūra (K.thumb); reikalauja įkeltų N.KatGfx generatorių. */
-  V.preview = (r, size) => { const K = N.KatGfx; return K.thumb(K.normalize(V.toKatRow(r)), size || 128); };
+  /** Piešia miniatiūrą į canvas: pirma savi procedūriniai vaizdai (N.VariantaiVaizdai: laiptai, virtuvės, vonios, stogai), kitaip N.KatGfx. */
+  V.piesk = (r, canvas, size) => {
+    size = size || canvas.width || 160;
+    if (N.VariantaiVaizdai && N.VariantaiVaizdai.draw(r, canvas, size)) return canvas;
+    const K = N.KatGfx; K.drawThumb(K.normalize(V.toKatRow(r)), size, canvas); return canvas;
+  };
+  /** Programos modelio laukai, kuriuos šis variantas nustato (langas: frame/style/color; durys: type/color; stogas: type/cover; laiptai: cat/color; medžiaga: mat; virtuvė: shape/front/top; vonia: items; tvora: fence/color) arba null. */
+  V.taikymas = (r) => r.taikymas || null;
 
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })();

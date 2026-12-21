@@ -24,7 +24,7 @@ const ok = (c, m, info) => { if (!c) { bad++; console.log('KLAIDA: ' + m + (info
   await pg.waitForSelector('.vk-kort', { timeout: 20000 });
   const n = () => pg.evaluate(() => +document.querySelector('.vk-viso').textContent);
   const kort = () => pg.locator('.vk-kort').count();
-  const exp = (f) => pg.evaluate((f) => N.Variantai.filter('durys', f).length, f);
+  const exp = (f) => pg.evaluate((f) => N.Variantai.filter('durys', Object.assign({ unikalus: true }, f)).length, f);
   const total = await exp({});
   ok(await n() === total && total > 100, 'durys: rasta = ' + total, await n());
   ok(await kort() === Math.min(48, total), 'kortelių skaičius = min(48, rasta)', await kort());
@@ -61,7 +61,7 @@ const ok = (c, m, info) => { if (!c) { bad++; console.log('KLAIDA: ' + m + (info
   /* kita kategorija: langai (3D detalė) */
   await pg.click('.vk-tabs button[data-kat="langai"]');
   await pg.waitForSelector('.vk-kort');
-  ok(await n() === await pg.evaluate(() => N.Variantai.filter('langai', {}).length), 'langai: rasta');
+  ok(await n() === await pg.evaluate(() => N.Variantai.filter('langai', { unikalus: true }).length), 'langai: rasta');
   await pg.locator('.vk-kort').first().click();
   await pg.waitForSelector('.vk-det:not([hidden]) .vk-vaizdas canvas');
   /* „rodyti daugiau“ */

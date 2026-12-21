@@ -39,7 +39,7 @@
     if (!document.getElementById('vk-css')) { const s = document.createElement('style'); s.id = 'vk-css'; s.textContent = CSS; document.head.appendChild(s); }
     host.innerHTML = '';
     host.classList.add('vk');
-    const S = { kat: opts.kategorija || 'langai', f: { stiliai: [] }, rodyti: PAGE, sel: null, raw: null };
+    const S = { kat: opts.kategorija || 'langai', f: { stiliai: [], unikalus: true }, rodyti: PAGE, sel: null, raw: null };
     const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
     const tabs = el('div', 'vk-tabs'), filt = el('div', 'vk-filtrai'), sar = el('div', 'vk-grid'), daugiau = el('button', 'vk-daugiau', 'Rodyti daugiau'), det = el('div', 'vk-det');
     det.hidden = true; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Kategorijos');
@@ -49,7 +49,7 @@
       tabs.innerHTML = '';
       (opts.kategorijos || V.kategorijos().filter((k) => V.KATEGORIJOS[k] && k !== 'medziagos')).forEach((k) => {
         const b = el('button', '', esc(V.KATEGORIJOS[k] || k)); b.type = 'button'; b.setAttribute('aria-pressed', String(k === S.kat)); b.dataset.kat = k;
-        b.onclick = () => { S.kat = k; S.f = { stiliai: [] }; S.rodyti = PAGE; closeDet(); renderAll(); };
+        b.onclick = () => { S.kat = k; S.f = { stiliai: [], unikalus: true }; S.rodyti = PAGE; closeDet(); renderAll(); };
         tabs.appendChild(b);
       });
     }
@@ -79,14 +79,14 @@
       const slabel = el('label', '', ''); slabel.setAttribute('for', 'vk-sena'); slabel.append(sena, document.createTextNode(' Slėpti pasenusias kainas'));
       const nera = el('input'); nera.type = 'checkbox'; nera.checked = !!S.f.slepkBeKainos; nera.id = 'vk-nera'; nera.onchange = () => { S.f.slepkBeKainos = nera.checked; renderAll(); };
       const nlabel = el('label', '', ''); nlabel.setAttribute('for', 'vk-nera'); nlabel.append(nera, document.createTextNode(' Slėpti be kainos'));
-      const clr = el('button', 'vk-valyti', 'Išvalyti filtrus'); clr.type = 'button'; clr.onclick = () => { S.f = { stiliai: [] }; S.rodyti = PAGE; renderAll(); };
+      const clr = el('button', 'vk-valyti', 'Išvalyti filtrus'); clr.type = 'button'; clr.onclick = () => { S.f = { stiliai: [], unikalus: true }; S.rodyti = PAGE; renderAll(); };
       const cnt = el('span', 'vk-n', 'Rasta: <b class="vk-viso">' + fc.viso + '</b>' + (fc.kaina.min != null ? ' · kainos ' + Math.round(fc.kaina.min) + '–' + Math.round(fc.kaina.max) + ' €' : ''));
       row.append(num('min', 'Kaina nuo, €'), num('max', 'Kaina iki, €'), lab('Tipas', tp), lab('Paieška', q), slabel, nlabel, clr, cnt);
       filt.append(lyg, st, row);
     }
     function priceTxt(r) { return V.kainaTekstas(r); }
     const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); paint(e.target); } }), { rootMargin: '200px' }) : null;
-    function paint(c) { const r = V.byId[c.dataset.id]; if (!r) return; try { K.drawThumb(K.normalize(V.toKatRow(r)), 160, c); } catch (e) { /* paliekama tuščia */ } }
+    function paint(c) { const r = V.byId[c.dataset.id]; if (!r) return; try { V.piesk(r, c, 160); } catch (e) { /* paliekama tuščia */ } }
     function renderGrid() {
       S.raw = V.filter(S.kat, S.f);
       sar.innerHTML = '';
@@ -120,7 +120,7 @@
       const box = det.querySelector('.vk-vaizdas'), act = det.querySelector('p');
       const pick = el('button', 'vk-btn', 'Pasirinkti šį variantą'); pick.type = 'button'; pick.onclick = () => { if (opts.onPick) opts.onPick(r, V); };
       const cl = el('button', 'vk-btn antr', 'Uždaryti'); cl.type = 'button'; cl.onclick = closeDet; act.append(pick, cl);
-      const flat = () => { const c = el('canvas'); c.width = c.height = 380; box.appendChild(c); try { K.drawThumb(it, 380, c); } catch (e) { /* tuščia */ } };
+      const flat = () => { const c = el('canvas'); c.width = c.height = 380; box.appendChild(c); try { V.piesk(r, c, 380); } catch (e) { /* tuščia */ } };
       if (!g || !window.THREE) return flat();
       try {
         obj = g.build(it, window.THREE);
