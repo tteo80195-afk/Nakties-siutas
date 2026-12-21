@@ -10,7 +10,7 @@
 
   V.LYGIAI = { 1: 'Ekonomiškai', 2: 'Optimaliai', 3: 'Premium' };
   V.STILIAI = { boho: 'Boho', classic: 'Klasikinis', coastal: 'Pajūrio', country: 'Kaimiškas', dark: 'Tamsus šiuolaikinis', eco: 'Ekologiškas', farmhouse: 'Sodybos', industrial: 'Industrinis', japandi: 'Japandi', loft: 'Loftas', mediterranean: 'Vidurio jūros', minimal: 'Minimalistinis', neoclassic: 'Neoklasikinis', scandi: 'Skandinaviškas', warm: 'Šiltas' };
-  V.KATEGORIJOS = { langai: 'Langai', durys: 'Durys', stogai: 'Stogai', fasadai: 'Fasadai', grindys: 'Grindys', sienos: 'Sienos', lubos: 'Lubos', laiptai: 'Laiptai', turekliai: 'Turėklai', virtuves: 'Virtuvės', vonios: 'Vonios', sviestuvai: 'Šviestuvai', baldai: 'Baldai', aplinka: 'Aplinka', dekoras: 'Dekoras', medziagos: 'Statybinės medžiagos' };
+  V.KATEGORIJOS = { langai: 'Langai', durys: 'Durys', stogai: 'Stogai', fasadai: 'Fasadai', grindys: 'Grindys', sienos: 'Sienos', lubos: 'Lubos', laiptai: 'Laiptai', turekliai: 'Turėklai', virtuves: 'Virtuvės', vonios: 'Vonios', sviestuvai: 'Šviestuvai', baldai: 'Baldai', aplinka: 'Aplinka', dekoras: 'Dekoras', medziagos: 'Statybinės medžiagos', 'langu-priedai': 'Langų priedai (palangės, stiklo paketai, profiliai)', 'laiptu-priedai': 'Laiptų priedai (pakopų lentos)', 'vonios-priedai': 'Vonios priedai (maišytuvai)', 'virtuves-priedai': 'Virtuvės priedai (maišytuvai, technika)' };
   const STALE_DAYS = 90;
   let DOCS = {}; // kategorija → { produktai: [], variantai: [] }
   let ALL = [];
@@ -106,7 +106,7 @@
   };
 
   /* ---------- Adapteris į N.KatGfx (K.normalize(V.toKatRow(r)) → K.thumb / K.gen3d) ---------- */
-  const KATCAT = { langai: 'windows', durys: 'doors', stogai: 'roofing', laiptai: 'stairs', turekliai: 'railings', sviestuvai: 'lights', baldai: 'furniture', virtuves: 'paint', vonios: 'sanitary', dekoras: 'textile', grindys: 'floor', aplinka: 'garden', sienos: 'paint', fasadai: 'paint', lubos: 'paint', medziagos: 'paint' };
+  const KATCAT = { langai: 'windows', durys: 'doors', stogai: 'roofing', laiptai: 'stairs', turekliai: 'railings', sviestuvai: 'lights', baldai: 'furniture', virtuves: 'paint', vonios: 'sanitary', dekoras: 'textile', grindys: 'floor', aplinka: 'garden', sienos: 'paint', fasadai: 'paint', lubos: 'paint', medziagos: 'paint', 'langu-priedai': 'windows', 'laiptu-priedai': 'stairs', 'vonios-priedai': 'sanitary', 'virtuves-priedai': 'furniture' };
   const DIMS = { langai: '1200×1400', durys: '900×2100', laiptai: '900×2800', turekliai: '2000×1000' };
   /* Procedūrinio varianto pavadinimas „KatGfx kalba“: generatorių parametrai skaitomi iš teksto (g3d-langai / g3d-laiptai / g3d-dangos),
      todėl iš struktūrinių parametrų sudaromas kanoninis pavadinimas. Vartotojui rodomas r.pavadinimas, ne šis. */
