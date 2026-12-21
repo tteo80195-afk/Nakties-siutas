@@ -265,7 +265,7 @@
 .ve-t{width:100%;border-collapse:collapse}.ve-t td,.ve-t th{padding:2px 4px 2px 0;text-align:left;vertical-align:top;font-weight:400}.ve-t th{color:var(--mut);font-size:11.5px}.ve-t td.n,.ve-t th.n{text-align:right;white-space:nowrap}
 .ve-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}.ve-l li{display:flex;gap:6px;align-items:baseline}.ve-l li span{flex:1}.ve-l li em{font-style:normal;color:var(--mut);font-size:11.5px;white-space:nowrap}
 .ve-l li.later{opacity:.5}.ve-l li.now span{font-weight:600}
-.ve-m{color:var(--mut);font-size:11.5px;margin:0}
+.ve-m{color:var(--mut);font-size:11.5px;margin:0}.ve-card .lnk{border:0;background:none;color:var(--acc);cursor:pointer;padding:0;font:inherit;text-decoration:underline}
 .ve-bar{position:absolute;left:8px;right:8px;bottom:8px;padding:9px 12px 10px;background:var(--card);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:6px}
 .ve-ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ve-ctl .btn{min-height:32px;padding:0 12px}.ve-ctl select{min-height:32px}.ve-ctl .ve-d{margin-left:auto;color:var(--mut);white-space:nowrap}.ve-ctl .ve-d b{color:var(--ink)}
 .ve-g{position:relative;height:34px;border-radius:6px;background:var(--line)}.ve-g button{position:absolute;height:9px;border:0;border-radius:3px;padding:0;cursor:pointer;min-width:3px;opacity:.9}.ve-g button:hover,.ve-g button:focus-visible{opacity:1;outline:2px solid var(--acc)}
@@ -302,6 +302,11 @@
     else h += `<div><span>Darbai nevyksta – pertrauka pagal grafiką (sezonas arba technologinis laukimas).${A.next ? ' Toliau: ' + esc(A.next.step) + ' nuo ' + esc(A.next.d0) + '.' : ''}</span></div>`;
     A.curing.forEach((c) => { h += `<div><span>${esc(c.step)}: betonas kietėja iki ${esc(c.until)}.</span></div>`; });
     h += '</div>';
+    // kokybės kontrolė (9 ratas): vykstančių etapų patikros
+    if (S.qc) {
+      const Q = S.qc(p), rows = Q ? A.active.map((s) => Q.stages.find((x) => x.key === s.key)).filter(Boolean) : [];
+      if (rows.length) h += `<div class="ve-sec" data-ve-qc><h4>Kokybės kontrolė</h4>${rows.map((r) => `<div>${esc(r.step)}: atlikta ${r.done} iš ${r.n} patikrų</div>`).join('')}<button type="button" class="lnk" data-ve="qc">Atidaryti kontrolės sąrašą</button></div>`;
+    }
     // kaina
     h += `<div class="ve-sec ve-cost"><h4>Kaina iki šiol</h4><b data-ve-cost>${esc(eur(A.cost))}</b> iš ${esc(eur(A.total))} (<span data-ve-share>${fn(A.share * 100)}</span> %)<progress max="1" value="${A.share.toFixed(4)}" data-ve-pr aria-label="Atliktų darbų dalis"></progress>
       <p class="ve-m">Atliktų darbų vertė pagal sąmatą, tolygiai per etapo trukmę${P.extra > 0 ? '; žiemos darbų priedai (' + esc(eur(P.extra)) + ') neįskaičiuoti' : ''}. Mokėjimų grafikas – skiltyje „Statyti“.</p></div>`;
@@ -327,7 +332,7 @@
     h += '</div>';
     return h;
   }
-  const cardSig = (A) => [A.week, A.active.map((s) => s.key + s.phaseId).join(','), A.curing.length, A.layer, A.finished, A.next && A.next.key, A.layer ? layersAt(E.app.p, E.P, A.layer, A.day).map((r) => r.state[0]).join('') : ''].join('|');
+  const cardSig = (A) => [A.week, A.active.map((s) => s.key + s.phaseId).join(','), A.curing.length, A.layer, A.finished, A.next && A.next.key, A.layer ? layersAt(E.app.p, E.P, A.layer, A.day).map((r) => r.state[0]).join('') : '', S.qc && A.active.length ? (S.qc(E.app.p) || {}).done : 0].join('|');
   function paint(full) {
     if (!E || !E.el) return;
     const P = E.P, A = (E.at = progressAt(P, E.day)), el = E.el;
@@ -418,6 +423,7 @@
       const k = b.dataset.ve;
       if (k === 'close') return close();
       if (k === 'play') return E.playing ? pause() : play();
+      if (k === 'qc' && S.open) return S.open(E.app, 'qc');
       if (k === 'prev') return jump(-1);
       if (k === 'next') return jump(1);
       if (k === 'stage') { const s = E.P.stages.find((x) => x.key === b.dataset.key); if (s) { E.playing = false; setDay(s.rep); } }
