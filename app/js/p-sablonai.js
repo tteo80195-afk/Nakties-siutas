@@ -181,9 +181,17 @@
       const base = ROOF[d.roof.type] || {};
       o.roof = Object.assign({}, base, d.roof);
       if (o.roof.type === 'green') o.roof.green = true;
+      delete o.roof.ends; delete o.roof.guess; // aprašo žymės (pusvalmis taikomas build(), guess – importo), ne p.roof laukai
     }
     if (d.knee && o.knee) o.knee = d.knee; // aukštesnė pusaukštė sienelė (normų „attic“ pataisa, kaip generatoriuje)
     if (o.knee && !['gable', 'hip', 'barn', 'mansard'].includes(o.roof.type)) o.roof = Object.assign({}, ROOF.gable, { pitch: 40 });
+    // K4: išorės paletė (app/js/p-sablonai-isore.js): fasadas, viršutinis aukštas, akcentai, cokolis, rėmų spalva, stogo danga
+    const X = d.ext && N.TplExt && N.TplExt.EXT[d.ext];
+    if (X) {
+      o.exterior = Object.assign({}, X.ex);
+      o.theme = Object.assign({}, o.theme, { frameColor: X.frame, extDoorColor: X.door });
+      if (!(d.roof && d.roof.cover)) o.roof.cover = o.roof.type === 'green' ? 'roof-pvc-grey' : ['flat', 'terrace'].includes(o.roof.type) ? X.flat : X.cover;
+    }
     if (d.terrace === false) o.terrace = { d: 0 };
     return o;
   }
@@ -203,6 +211,11 @@
   function build(d) {
     const p = N._house(specOf(d));
     if (d.mirror) mirror(p);
+    // K4: pusvalminis stogas (dvišlaitis, frontonų viršūnės nusklembtos) – išorės stogų formų taikymu (isore-stogai.js), po veidrodžio
+    if (d.roof && d.roof.ends === 'half' && N.Isore && N.Isore.roofs && N.Isore.roofs.applyForm) {
+      const keep = { pitch: p.roof.pitch, overhang: p.roof.overhang, cover: p.roof.cover };
+      if (N.Isore.roofs.applyForm(p, 'ISO-STOGAS-PUSVALMIS').ok) Object.assign(p.roof, keep);
+    }
     p.template = d.id;
     p.name = d.name;
     return N.normalize(p);
@@ -245,7 +258,9 @@
   }
   function descOf(d) {
     const m = d.meta || {};
-    const parts = [FL_NAME[d.fl === '1.5' ? 1.5 : +d.fl] + (d.bas ? (d.bas > 1 ? ', 2 rūsiai' : ', su rūsiu') : ''), (FORM_NAME[d.form] || '').toLowerCase() + ' planas', ROOF_NAME[(d.roof || {}).type] ? ROOF_NAME[d.roof.type] + ' stogas' : ''];
+    const rn = d.roof && d.roof.ends === 'half' ? 'pusvalminis' : ROOF_NAME[(d.roof || {}).type];
+    const X = d.ext && N.TplExt && N.TplExt.EXT[d.ext];
+    const parts = [FL_NAME[d.fl === '1.5' ? 1.5 : +d.fl] + (d.bas ? (d.bas > 1 ? ', 2 rūsiai' : ', su rūsiu') : ''), (FORM_NAME[d.form] || '').toLowerCase() + ' planas', rn ? rn + ' stogas' : '', X ? 'fasadas – ' + X.name : ''];
     if (d.compact) parts.push('kompaktiškas išdėstymas');
     else {
       if (d.garage) parts.push(d.garage === 2 ? 'dvivietis garažas' : 'garažas');

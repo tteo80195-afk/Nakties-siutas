@@ -3,7 +3,9 @@
 //     pageerror, naudingasis plotas ±15 % nuo CSV, miegamųjų, aukštų ir rūsių skaičius sutampa, normų klaidų 0, kambariai ≤ 150 m²
 //     (garažas ≤ 250 m²) ir ≥ 2 m²; importuotos visos visų CSV failų eilutės ir visos tinka (ir mažas ma-0r-2m-02);
 //  2) deriniai (aukštai {1, 1+mansarda, 2} × rūsiai {0, 1} × miegamieji {2–5}) – kiekvienam ≥ 5 šablonai, poromis skirtingi
-//     (forma + stogas + išdėstymas: bet kurie du skiriasi bent dviem iš trijų), retesniems (3 aukštai, 2 rūsiai, 1 ir 6 miegamieji) ≥ 1;
+//     (K4: pora „vienoda“, jei sutampa stogo rūšis, fasado medžiagos grupė ir plano forma), retesniems (3 aukštai, 2 rūsiai,
+//     1 ir 6 miegamieji) ≥ 1; dažniems – ≥ 5 labai skirtingi (skiriasi stogo rūšis IR fasadas IR forma); plokščių stogų
+//     generuotuose ≤ 30 %; išorės paletės (app/js/p-sablonai-isore.js) – medžiagos yra kataloge, pritaikomos sukurtam namui;
 //  3) visi papildomi šablonai (N.TEMPLATES_PLUS) sukuriami be klaidų, meta (filtrui) sutampa su sugeneruotu projektu;
 //  4) šablonų lango filtras (aukštai × rūsiai × miegamieji) rodo teisingą kortelių skaičių, šablonai nekuriami iš anksto;
 //  5) miniatiūros: app/img/sablonai/<id>.jpg yra kiekvienam šablonui (29 esami + papildomi), ≤ 25 kB;
@@ -65,26 +67,43 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(!rowsBad((r) => !r.err && r.norms.length).length, 'Normų klaidų 0', inf.rows.filter((r) => r.norms && r.norms.length).map((r) => r.id + ' ' + r.norms.join(',')).join(' | '));
   chk(!rowsBad((r) => !r.err && r.big.length).length, 'Kambariai ≤ 150 m² (garažas ≤ 250) ir ≥ 2 m²', inf.rows.filter((r) => r.big && r.big.length).map((r) => r.id + JSON.stringify(r.big)).join(' | '));
 
-  // --- 2) deriniai ir skirtingumas ---
+  // --- 2) deriniai ir skirtingumas (K4: stogo rūšis, fasado medžiagos grupė, plano forma) ---
   const comb = await pg.evaluate(() => {
-    const L = N.TplPlus.all().map((t) => ({ id: t.id, m: t.meta, form: t.d.form, roof: (t.d.roof || {}).type, lay: [t.d.garage ? 'g' + t.d.garage : '', t.d.open === false ? 'k' : '', t.d.office ? 'o' : '', t.d.mirror ? 'm' : ''].join('') || '-' }));
+    const X = N.TplExt;
+    const L = N.TplPlus.all().map((t) => {
+      const e = X.EXT[t.d.ext] || null;
+      return { id: t.id, m: t.meta, gen: !t.d.src, form: t.d.form, roof: X.roofKind(t.d.roof), rt: (t.d.roof || {}).type, fam: e ? e.fam : '?', fac: e ? e.ex.facade : '?' };
+    });
     const by = {};
     L.forEach((x) => { const k = x.m.fl + '|' + x.m.bas + '|' + x.m.bed; (by[k] = by[k] || []).push(x); });
-    // esami 29 šablonai taip pat dalyvauja filtre (stogas / forma iš projekto)
     const res = {};
     Object.entries(by).forEach(([k, l]) => {
-      // didžiausias poromis skirtingų rinkinys (godus): pora tinka, jei skiriasi bent 2 iš 3 (forma, stogas, išdėstymas)
+      // „vienodi“ – sutampa stogo rūšis, fasado medžiagos grupė ir plano forma; didžiausias poromis skirtingų rinkinys (godus)
       const pick = [];
-      l.forEach((x) => { if (pick.every((y) => (x.form !== y.form) + (x.roof !== y.roof) + (x.lay !== y.lay) >= 2)) pick.push(x); });
-      res[k] = { n: l.length, diverse: pick.length };
+      l.forEach((x) => { if (pick.every((y) => x.roof !== y.roof || x.fam !== y.fam || x.form !== y.form)) pick.push(x); });
+      // „labai skirtingi“ – skiriasi VISKUO: stogo rūšis IR fasadas (medžiaga ar spalva) IR forma (generuoti pirmiau)
+      const strong = [];
+      l.slice().sort((a, b) => b.gen - a.gen).forEach((x) => { if (strong.every((y) => x.roof !== y.roof && x.fac !== y.fac && x.form !== y.form)) strong.push(x); });
+      res[k] = { n: l.length, diverse: pick.length, strong: strong.length, ids: strong.map((x) => x.id) };
     });
-    return res;
+    const gen = L.filter((x) => x.gen);
+    const flat = gen.filter((x) => ['flat', 'green', 'terrace'].includes(x.rt)).length;
+    const noExt = L.filter((x) => x.fac === '?').map((x) => x.id);
+    const badMat = Object.entries(X.EXT).filter(([, e]) => ![e.ex.facade, e.ex.upper, e.ex.accent, e.ex.plinthMat, e.cover, e.flat].filter(Boolean).every((m) => N.MAT[m])).map(([id]) => id);
+    const kinds = new Set(gen.map((x) => x.roof)), fams = new Set(L.map((x) => x.fam)), forms = new Set(L.map((x) => x.form));
+    return { res, flat, gen: gen.length, noExt, badMat, kinds: [...kinds], fams: [...fams], forms: [...forms] };
   });
   const need = [];
   for (const fl of ['1', '1.5', '2']) for (const bas of [0, 1]) for (const bed of [2, 3, 4, 5]) need.push([fl + '|' + bas + '|' + bed, 5]);
   [['3|0|3', 1], ['3|0|4', 1], ['3|1|4', 1], ['2|2|4', 1], ['2|2|5', 1], ['1|0|1', 1], ['1.5|0|1', 1], ['1|0|6', 1], ['2|0|6', 1], ['2|1|6', 1]].forEach((x) => need.push(x));
-  const short = need.filter(([k, n]) => !comb[k] || comb[k].diverse < n).map(([k, n]) => `${k}: ${comb[k] ? comb[k].diverse : 0}/${n}`);
-  chk(!short.length, `Deriniai (${need.length}): kiekvienam ≥ 5 (retiems ≥ 1) poromis skirtingi šablonai`, short.join(' | '));
+  const C = comb.res;
+  const short = need.filter(([k, n]) => !C[k] || C[k].diverse < n).map(([k, n]) => `${k}: ${C[k] ? C[k].diverse : 0}/${n}`);
+  chk(!short.length, `Deriniai (${need.length}): kiekvienam ≥ 5 (retiems ≥ 1) poromis skirtingi (stogas, fasado grupė, forma)`, short.join(' | '));
+  const weak = need.filter(([, n]) => n === 5).filter(([k]) => !C[k] || C[k].strong < 5).map(([k]) => `${k}: ${C[k] ? C[k].strong : 0}/5`);
+  chk(!weak.length, 'Dažni deriniai (24): ≥ 5 labai skirtingi – skiriasi stogo rūšis IR fasadas IR forma', weak.join(' | '));
+  chk(comb.flat <= 0.3 * comb.gen, `Plokščių stogų generuotuose ≤ 30 %: ${comb.flat}/${comb.gen}`);
+  chk(comb.kinds.length >= 8 && comb.fams.length >= 4 && comb.forms.length >= 5, `Įvairovė: stogų rūšių ${comb.kinds.length}, fasado grupių ${comb.fams.length}, formų ${comb.forms.length}`, comb.kinds.join(',') + ' / ' + comb.fams.join(','));
+  chk(!comb.noExt.length && !comb.badMat.length, 'Visi papildomi šablonai su išorės palete, paletių medžiagos yra kataloge (N.MAT)', comb.noExt.slice(0, 5).join(',') + ' ' + comb.badMat.join(','));
 
   // --- 3) visi papildomi šablonai ---
   const all = await pg.evaluate(() => {
@@ -99,13 +118,17 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
         if (m.fl !== t.meta.fl || m.bas !== t.meta.bas || m.bed !== t.meta.bed || Math.abs(m.area - t.meta.area) > 1) mis.push(t.id);
         const big = p.rooms.filter((x) => !N.isOutdoor(x)).some((x) => { const a = N.G.area(x.pts) / 1e4; return (x.type === 'garage' ? a > 250 : a > 150) || a < 2; });
         if (big) bad.push(t.id + ' kambario dydis');
+        const e = N.TplExt.EXT[t.d.ext];
+        if (e && (p.exterior.facade !== e.ex.facade || p.exterior.frame !== e.frame)) bad.push(t.id + ' fasadas ' + p.exterior.facade);
+        if (e && !t.d.roof.cover && p.roof.type !== 'green' && p.roof.cover !== (['flat', 'terrace'].includes(p.roof.type) ? e.flat : e.cover)) bad.push(t.id + ' danga ' + p.roof.cover);
+        if (t.d.roof.ends === 'half' && !(p.roof.edges || []).some((x) => x.mode === 'half')) bad.push(t.id + ' pusvalmis netaikytas');
       } catch (e) { bad.push(t.id + ' ' + e.message); }
     });
     return { n, bad, mis, total: N.TplPlus.all().length, base: N.TEMPLATES.length };
   });
   chk(all.base === 29, 'Esamų šablonų sąrašas nepakeistas (29)', all.base);
   chk(all.n >= 120, `Generuotų šablonų: ${all.n} (iš viso papildomų ${all.total})`);
-  chk(!all.bad.length, 'Generuoti šablonai: be išimčių, normų klaidų 0, kambarių ribos', all.bad.slice(0, 8).join(' | '));
+  chk(!all.bad.length, 'Generuoti šablonai: be išimčių, normų klaidų 0, kambarių ribos, fasadas / danga / pusvalmis pagal paletę', all.bad.slice(0, 8).join(' | '));
   chk(!all.mis.length, 'Filtro meta sutampa su sugeneruotu projektu', all.mis.slice(0, 8).join(' | '));
 
   // --- 4) šablonų lango filtras ---
