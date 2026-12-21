@@ -121,6 +121,13 @@
       const cur2 = (p.exterior || {}).railing || 'glass';
       h += `<h3>${esc(t('Stogo terasos turėklai'))}</h3><div class="chips">` + I.railings.styles().map((s) => { const m = need('railings') ? I.railings.medianPerM(s) : null; return `<button class="chip${s === cur2 ? ' on' : ''}" data-act="rail" data-id="${s}">${esc(t(({ glass: 'Stiklas', steel: 'Plienas', wood: 'Mediena', cable: 'Kabeliai' })[s]))}${m ? ' · ~' + Math.round(m) + ' €/m' : ''}</button>`; }).join('') + '</div>';
     }
+    /* stogas virš viso kontūro: apatinio aukšto dalis, kurios nedengia viršutinis aukštas */
+    if (sel.id === 'main' && I.roofs.lowerGroups && I.roofs.lowerGroups(p).length) {
+      const KS = [['shed', 'Vienšlaitis'], ['gable', 'Dvišlaitis'], ['hip', 'Keturšlaitis'], ['flat', 'Plokščias']];
+      h += `<h3>${esc(t('Apatinio aukšto stogas (virš viso kontūro)'))}</h3><p class="mu">${esc(t('Viršutinis aukštas mažesnis – apatinio aukšto dalis dabar be šlaitinio stogo.'))}</p><div class="chips">` + KS.map(([k, n]) => `<button class="chip" data-act="lower" data-k="${k}">${esc(t(n))}</button>`).join('') + '</div>';
+    } else if (sel.id === 'main' && (p.roofs || []).some((q) => q.lowerAuto)) {
+      h += `<h3>${esc(t('Apatinio aukšto stogas (virš viso kontūro)'))}</h3><div class="chips"><button class="chip" data-act="lower" data-k="x">${esc(t('Pašalinti'))}</button></div>`;
+    }
     /* terasos aikštelė ant žalio / membraninio plokščio stogo */
     if (!pitched && ((N.ROOF_TYPES[rec.type] || {}).flat) && rec.type !== 'terrace' && I.roofs.setDeck) {
       const RO = N.RoofGeo.roofObj(p, sel.id), has = RO && RO.deck;
@@ -175,6 +182,11 @@
       return done(r.ok ? t('Kaminas pridėtas; aukštis') + ' ' + r.info.height + ' cm (' + r.info.rule + ')' : r.why);
     }
     if (a === 'chim-del') { I.chimneys.remove(p, b.dataset.id); return done(''); }
+    if (a === 'lower') {
+      const k = b.dataset.k;
+      if (k === 'x') { I.roofs.removeLower(p); return done(''); }
+      const r = I.roofs.coverLower(p, k); return done(r.ok ? t('Apatinio aukšto stogas pridėtas') : r.why);
+    }
     if (a === 'deck') {
       const k = b.dataset.k, RO = N.RoofGeo.roofObj(p, sel.id);
       if (k === 'add') { const d = I.roofs.defaultDeck(p, sel.id, { share: 0.4, corner: 'se' }); if (d) I.roofs.setDeck(p, d, sel.id); }
