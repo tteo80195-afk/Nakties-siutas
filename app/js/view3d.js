@@ -14110,7 +14110,7 @@ vec3 NamasAgX( vec3 color ) {
           if (neu) { if (!('gvEnv0' in u)) u.gvEnv0 = m.envMap; if (m.envMap !== neu.texture) m.envMap = neu.texture; }
           else if ('gvEnv0' in u) { m.envMap = u.gvEnv0; delete u.gvEnv0; }
         }
-        const v = u.gvE * k * (m.userData.gvCeil && k < 1 ? 1.6 : 1); // lubos (žiūri žemyn): neutralios aplinkos daugiau – atšvaitas nuo grindų, lubos šviesios
+        const v = u.gvE * k * (m.userData.gvCeil && k < 1 ? 1.2 : 1); // lubos (žiūri žemyn): neutralios aplinkos daugiau – atšvaitas nuo grindų, lubos šviesios
         if (m.envMapIntensity !== v) m.envMapIntensity = v;
         u.gvEs = v;
       }
