@@ -40,7 +40,19 @@ function susiek(r, cands, N) {
       // artimiausias pagal kainą, tada spalvą (skirtingos kainos grupės – skirtingi durų tipai)
       return best(a, r, 1.2);
     }
-    case 'laiptai': return best(K((c) => c.taikymas.objektas === 'laiptai' && (c.vizualas.parametrai || {}).type === 'spiral'), r, 0.1);
+    case 'laiptai': {
+      /* tipas pagal aprašą: sraigtiniai (nėra aprašo – sraigtiniai: seniausi informatorių įrašai), plaukiojantys / konsoliniai, L / U formos, tiesūs */
+      const ty = /plaukiojan|konsolin/.test(T) ? 'floating' : /vedykl|kvarto|winder/.test(T) ? 'L-winder' : /\bu\s*formos|u formos|\bu-/.test(T) ? 'U' : /\bl\s*formos|l formos|kampiniai/.test(T) ? 'L-landing' : /tiesus|tiesiniai|tiesi\b|tiesūs|vienaaukst/.test(T) ? 'straight' : 'spiral';
+      const stru = /metal|plien|nerud/.test(T) ? 'steel' : /betonin/.test(T) ? 'concrete' : /medin|mediena|ąžuol|uosis|pušis|buko/.test(T) ? 'wood' : null;
+      let a = K((c) => c.taikymas.objektas === 'laiptai' && (c.vizualas.parametrai || {}).type === ty);
+      const b = stru ? a.filter((c) => (c.vizualas.parametrai || {}).structure === stru) : [];
+      return best(b.length ? b : a, r, 0.3);
+    }
+    case 'fasadai': {
+      const sf = /klinker|plyt/.test(T) ? /^bricks?$/ : /tink|dazym|dažym|dekoratyv/.test(T) ? /^plaster$/ : /dailylent|apkal|mediena|medin|termo|maumedz|maumedž|kedras|degint/.test(T) ? /^siding$/ : /akmen|akmuo/.test(T) ? /^stone$/ : /skalun|skalūn/.test(T) ? /^tiles$/ : /kasetes|kasetės|skarda|metalin|gofruot/.test(T) ? /^(corrugated|panels)$/ : /fibrocement|hpl|plokst/.test(T) ? /^panels$/ : null;
+      const a = K((c) => c.taikymas.objektas === 'medziaga' && c.kategorija === 'fasadai' && (!sf || sf.test(c.vizualas['paviršius'] || '')));
+      return best(a, r, 0.1);
+    }
     case 'turekliai': {
       const k = /stikl/.test(T) ? 'glass' : /lyn/.test(T) ? 'cable' : /medin|mediena|ąžuol|uosis|pušis|bukas/.test(T) ? 'wood' : 'steel';
       return best(K((c) => c.taikymas.objektas === 'turekliai' && lau(c).railing === k), r, 0);

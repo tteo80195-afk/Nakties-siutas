@@ -93,6 +93,7 @@ function formatas(cols) {
   if (has('sritis', 'tipas', 'potipis', 'pavadinimas', 'kaina €')) return 'S';
   if (has('grupe', 'medziaga', 'kaina_su_pvm', 'nuoroda') && !c.includes('darbas')) return 'M';
   if (has('kategorija', 'gamintojas', 'modelis', 'kaina_su_pvm', 'parduotuve', 'nuoroda')) return 'B';
+  if (has('kategorija', 'tipas', 'gamintojas', 'modelis', 'medziaga', 'kaina_nuo', 'kaina_iki', 'nuoroda', 'data')) return 'P';   // šablonas stogams / fasadams / laiptams (kainos intervalas)
   return null;
 }
 
@@ -104,7 +105,9 @@ function klasifikuok(fmt, r) {
   if (k && PRIEDAI[k.kategorija] && PRIEDAI[k.kategorija].test(norm(k.tipas))) k.kategorija = { langai: 'langu', laiptai: 'laiptu', vonios: 'vonios', virtuves: 'virtuves' }[k.kategorija] + '-priedai';
   return k;
 }
+const P_KATEGORIJOS = ['stogai', 'fasadai', 'laiptai', 'turekliai'];
 function klasifikuok0(fmt, r) {
+  if (fmt === 'P') { const k = norm(r['kategorija']); return P_KATEGORIJOS.includes(k) ? { kategorija: k, tipas: r['tipas'] } : null; }
   if (fmt === 'S') return { kategorija: 'sviestuvai', tipas: r['tipas'] };
   if (fmt === 'B') return { kategorija: /^inzinerija/.test(norm(r['kategorija'])) ? 'inzinerija' : 'aplinka', tipas: r['tipas'] || r['kategorija'] };
   if (fmt === 'M') return /stogo danga/.test(norm(r['grupe'])) ? { kategorija: 'stogai', tipas: r['grupe'] } : { kategorija: 'medziagos', tipas: r['grupe'] };
@@ -139,6 +142,11 @@ function klasifikuok0(fmt, r) {
 }
 
 function gaukLaukus(fmt, r) {
+  if (fmt === 'P') {
+    const nuo = parseNum(r['kaina_nuo']), iki = parseNum(r['kaina_iki']), a = nuo != null ? nuo : iki, b = iki != null ? iki : nuo;
+    const kaina = a == null ? '' : String(Math.round(((a + b) / 2) * 100) / 100), vnt = r['vienetas'] || '';
+    return { pav: [r['gamintojas'], r['modelis'], r['tipas'], r['medziaga']].filter(Boolean).join(' '), gam: r['gamintojas'], serija: r['modelis'], dim: r['matmenys'] || r['matmenys (mm)'] || '', spalva: r['spalva'], med: r['medziaga'], kaina, vienetas: /€/.test(vnt) ? vnt : (vnt ? '€/' + vnt : ''), nuoroda: r['nuoroda'], data: r['data'], pat: r['patikrinta'] || r['patikrinta (taip/ne)'], kita: [a != null && b != null && a !== b ? 'kainos intervalas ' + a + '–' + b + ' €' : '', r['pastaba']].filter(Boolean).join('; '), intervalas: a != null && b != null && a !== b ? { nuo: Math.min(a, b), iki: Math.max(a, b) } : null };
+  }
   if (fmt === 'M') {
     return { pav: [r['medziaga'], r['specifikacija']].filter(Boolean).join(' '), gam: '', serija: '', dim: /\d/.test(r['specifikacija']) ? r['specifikacija'] : '', spalva: '', med: '', kaina: r['kaina_su_pvm'], vienetas: r['vienetas'], nuoroda: r['nuoroda'], data: r['data'], pat: r['patikrinta'], kita: r['pastaba'] };
   }
@@ -172,7 +180,8 @@ function eilute(failas, fmt, r, ctx) {
     if (d.neaiski) ispejimai.push('data-neaiski');
     if (daysBetween(d.data, ctx.now) > STALE_DAYS) ispejimai.push('kaina-sena');
   }
-  const pat = /^taip$/i.test(f.pat || '');
+  const sena = !!(d.data && daysBetween(d.data, ctx.now) > STALE_DAYS);
+  const pat = /^taip$/i.test(f.pat || '') && !sena;   // pasenęs įrašas nebelaikomas patikrintu (patikrinta: pasenę)
   if (!pat) ispejimai.push('nepatikrinta');
   if (!f.nuoroda) ispejimai.push('nera-nuorodos');
   const dm = parseDims(f.dim);
@@ -184,10 +193,11 @@ function eilute(failas, fmt, r, ctx) {
     id: null, kategorija: kl.kategorija, tipas: kl.tipas || null, gamintojas: f.gam && !/^nenurodyta$/i.test(f.gam) ? f.gam : null, serija: f.serija || null, pavadinimas: f.pav,
     matmenys: dm, variantai: Object.assign({ spalvos }, f.med ? { medziagos: [f.med] } : {}, kita.length ? { kita } : {}), kainosLygis: null,
     kaina: { eur: kaina, vienetas: u.vienetas, tipas: kaina == null ? 'nera' : 'rinka', pastaba: u.pastaba },
-    saltinis: { tipas: 'informatorius', nuoroda: f.nuoroda || null, failas: failas, eilute: r._eil, parduotuve: host(f.nuoroda), data: d.data, patikrinta: pat },
+    saltinis: { tipas: 'informatorius', nuoroda: f.nuoroda || null, failas: failas, eilute: r._eil, parduotuve: host(f.nuoroda), data: d.data, patikrinta: pat, patikrintaBusena: sena ? 'pasene' : (/^taip$/i.test(f.pat || '') ? 'taip' : 'ne') },
     ispejimai, vizualas: { gen: kl.gen || GEN[kl.kategorija], spalva: spalvaHex(f.spalva, f.pav), pbr: null, modelis: null },
   };
   if (d.neaiski && d.data) rec.saltinis.dataNeaiski = true;
+  if (f.intervalas) rec.kaina.intervalas = f.intervalas;
   rec.id = 'PK-' + PREFIKSAS[kl.kategorija] + '-' + maisa(kl.kategorija, kl.tipas, f.gam, f.pav, f.dim, host(f.nuoroda) || f.nuoroda);
   return { rec };
 }
@@ -301,4 +311,4 @@ function serializuok(doc) {
   return galva + ',"irasai":[\n' + irasai.map((r) => JSON.stringify(r)).join(',\n') + '\n]}\n';
 }
 
-module.exports = { MATMENYS_NEBUTINI, pazymekTikrus, lygiuFunkcija, serializuok, rasykIndeksa, STALE_DAYS, KATEGORIJOS, PREFIKSAS, GEN, formatas, parseCsv, csvObjects, parseNum, parseDate, parseDims, parseUnit, spalvaHex, norm, maisa, eilute, importuok, priskirkLygius, arSena, daysBetween, host };
+module.exports = { P_KATEGORIJOS, MATMENYS_NEBUTINI, pazymekTikrus, lygiuFunkcija, serializuok, rasykIndeksa, STALE_DAYS, KATEGORIJOS, PREFIKSAS, GEN, formatas, parseCsv, csvObjects, parseNum, parseDate, parseDims, parseUnit, spalvaHex, norm, maisa, eilute, importuok, priskirkLygius, arSena, daysBetween, host };
