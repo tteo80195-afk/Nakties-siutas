@@ -207,6 +207,9 @@
       r.shadowMap.type = st;
       this._recompile();
     }
+    // I prašymas: artimiausias šviestuvas meta šešėlį (tik „Aukšta“; pasikeitus šviestuvui – perpiešiamas)
+    const L0 = this.lampLights && this.lampLights[0], ls = lv === 'high';
+    if (L0 && L0.castShadow !== ls) { L0.castShadow = ls; if (ls) { L0.shadow.mapSize.set(512, 512); L0.shadow.bias = -0.002; L0.shadow.autoUpdate = false; L0.shadow.needsUpdate = true; } this._recompile(); }
     if (this.setHighQuality && (lv === 'high') !== !!this.hq) this.setHighQuality(lv === 'high'); // R2: nuotraukinės (skenuotos) medžiagos – tik „Aukšta“
     if (prev !== lv && this.opts && this.opts.onQuality) { try { this.opts.onQuality(lv); } catch (e) { console.error(e); } }
     this.resize();

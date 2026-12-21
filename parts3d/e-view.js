@@ -1650,9 +1650,11 @@
       if (this._tw) this._twApply(now);
       if (this._pbrV !== PBR_V) { this._pbrV = PBR_V; this.dirty = true; } // a-pbr.js: baigta foninė tekstūra
       if (this._ftSync) this._ftPoll();
+      if (this._lampBusy) this.dirty = true; // šviestuvų stiprumas dar keičiasi
       if (!this.dirty || this._compiling || this._hold) return; // a-pbr.js: kol kompiliuojama – ankstesnis kadras; _hold – PDF vaizdų serija (tarpinių kadrų nereikia)
       this.dirty = false;
       if (this.lampLights.length && now - (this._lampT || 0) > 250) { this._lampT = now; this._assignLamps(); }
+      if (this.lampLights.length && this._lampLerp(dt)) this._lampBusy = true; else this._lampBusy = false;
       this.sky.position.copy(this.cam.position);
       PBR_LOOP = true;
       const tf = performance.now();
@@ -1975,6 +1977,18 @@
       this._nightMats();
     }
     /** Realias šviesas gauna arčiausiai kameros esantys šviestuvai (šviesų skaičius pastovus – nėra šeiderių perkompiliavimo). */
+    /** Šviestuvų stiprumo perėjimas (~0,25 s) – grąžina, ar dar keičiasi. */
+    _lampLerp(dt) {
+      let ch = false;
+      for (const L of this.lampLights) {
+        const t = L.userData.tgt;
+        if (t == null || Math.abs(L.intensity - t) < 1e-3) continue;
+        L.intensity += (t - L.intensity) * Math.min(1, dt / 0.25);
+        if (Math.abs(L.intensity - t) < 1e-3) L.intensity = t;
+        ch = true;
+      }
+      return ch;
+    }
     _assignLamps() {
       const n = this._night || 0;
       const c = this.cam.position;
@@ -1989,9 +2003,11 @@
       vis.sort((a, b) => d2(a) - d2(b));
       this.lampLights.forEach((L, i) => {
         const l = vis[i];
-        if (!l) { L.intensity = 0; return; }
+        // I prašymas: šviesos nešokinėja – stiprumas keičiamas sklandžiai (_lampLerp), kitam šviestuvui slotas įsižiebia nuo 0
+        if (!l) { L.userData.tgt = 0; return; }
+        if (L.userData.lamp !== l) { if (L.userData.lamp) L.intensity = 0; L.userData.lamp = l; if (L.castShadow) L.shadow.needsUpdate = true; }
         L.position.set(l.x, l.y, l.z);
-        L.intensity = l.power * n;
+        L.userData.tgt = l.power * n;
         L.color.set(l.color || '#ffcf98');
         L.distance = l.kind === 'out' || l.kind === 'wall' ? 7 : 8;
       });

@@ -147,10 +147,14 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
       let maxStep = 0, prev = [v.walk.x, v.walk.y], prevC = v.cam.position.clone(), maxCam = 0;
       const t0 = performance.now();
       while (performance.now() - t0 < 30000 && v.walk.path) {
+        const tp = performance.now();
         await new Promise((r) => setTimeout(r, 50));
+        // V9 (2026-12-21): judėjimas nepriklauso nuo kadrų – lėtame programiniame WebGL vienas kadras gali trukti iki 1 s, todėl šuolis
+        // vertinamas greičiu (cm per 50 ms realaus laiko): ėjimas 150 cm/s → ≤ 40 cm / 50 ms atitinka ≤ 800 cm/s
+        const k = 50 / Math.max(50, performance.now() - tp);
         const q = [v.walk.x, v.walk.y];
-        maxStep = Math.max(maxStep, Math.hypot(q[0] - prev[0], q[1] - prev[1])); prev = q;
-        maxCam = Math.max(maxCam, v.cam.position.distanceTo(prevC) * 100); prevC = v.cam.position.clone();
+        maxStep = Math.max(maxStep, Math.hypot(q[0] - prev[0], q[1] - prev[1]) * k); prev = q;
+        maxCam = Math.max(maxCam, v.cam.position.distanceTo(prevC) * 100 * k); prevC = v.cam.position.clone();
         tr.push(document.getElementById('whereIO').textContent);
       }
       await new Promise((r) => setTimeout(r, 400));

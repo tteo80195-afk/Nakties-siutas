@@ -87,7 +87,8 @@ const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? 
   chk(!vis.length, 'vartotojo tekstuose nėra „TODO-patikrinti“', vis[0]);
   fs.writeFileSync(path.join(REP, 'konstrukcijos.md'), `# GRK-14 Konstrukcijų patikra – 29 šablonų radiniai\n\nSugeneruota: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} · \`node tests/konstrukcijos.js\`\n\nTaisyklės ir ribos – \`data/rules/structure/lt-konstrukcijos.json\` (visos pažymėtos TODO-patikrinti; vartotojui – „prielaida – tikslinama“). Radiniai – įspėjimai su žyma „Patikrinti konstruktoriui“: normų sąraše, PDF normų lape, PP pakete (10 skyrius) ir leidimo ZIP kontroliniame sąraše.\n\nIš viso: ${tot} radiniai ${withF} šablonuose, daugiausia ${maxPer} šablonui; klaidingų (reikšmė neviršija ribos) daugiausia ${falseN} šablonui.\n\n| Šablonas | Radinys | Reikšmė | Riba | Peržiūra | Tekstas |\n|---|---|---|---|---|---|\n${rows.join('\n')}\n`);
   // 4. UI: paspaudimas, PDF, PP kontrolinis sąrašas
-  await pg.evaluate(async () => { const A = N.App; A.newFromTemplate('vila-220'); await new Promise((r) => setTimeout(r, 500)); A.setStep('cost'); A.normsOpen = true; A.renderPanel(); });
+  // K3 (2026-12-21): vila-220 jau be konstrukcinių įspėjimų (sijos, kolonos, sąramos) – radiniams sukelti atramos ir sąramos pašalinamos
+  await pg.evaluate(async () => { const A = N.App; A.newFromTemplate('vila-220'); await new Promise((r) => setTimeout(r, 500)); A.p.supports = []; A.p.openings.forEach((o) => { delete o.lintel; }); A.commit(); await new Promise((r) => setTimeout(r, 300)); A.setStep('cost'); A.normsOpen = true; A.renderPanel(); });
   await pg.waitForTimeout(400);
   const ui = await pg.evaluate(() => {
     const A = N.App, i = A._nf.findIndex((f) => f.str);

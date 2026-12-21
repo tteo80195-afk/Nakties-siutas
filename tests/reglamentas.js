@@ -131,7 +131,11 @@ const BUILD = `(() => {
   // 6. Šablonai be ribų: bendrosios STR normos – tik įspėjimai (taikomos, kai detalusis planas nenustato)
   const r8 = await pg.evaluate(() => N.TEMPLATES.map((t) => { const p = N.normalize(t.build()); return [t.id, N.Norms.check(p).filter((f) => f.code === 'cover' || /^reg-/.test(f.code)).map((f) => f.severity + ':' + f.code).join(',')]; }).filter((x) => x[1]));
   chk(!r8.some((x) => /klaida/.test(x[1])), 'šablonuose be reglamento – jokių klaidų → ' + JSON.stringify(r8));
-  chk(r8.length === 1 && r8[0][0] === 'miesto-3' && r8[0][1] === 'įspėjimas:reg-intens', 'vienintelis įspėjimas – miesto-3 intensyvumas 0,63 > 0,4 (3 aukštai 371 m² sklype) → ' + JSON.stringify(r8));
+  // K3 (2026-12-21): miesto-3 sklypas padidintas (intensyvumas ≤ 0,4) – šablonuose reglamento įspėjimų nebelieka;
+  // pati intensyvumo patikra tikrinama tuo pačiu šablonu, sumažinus sklypą
+  chk(r8.length === 0, 'K3: šablonuose be reglamento – reglamento įspėjimų nėra → ' + JSON.stringify(r8));
+  const r8b = await pg.evaluate(() => { const t = N.TEMPLATES.find((q) => q.id === 'miesto-3'); const p = N.normalize(t.build()); p.site.w = Math.round(p.site.w * 0.7); p.site.d = Math.round(p.site.d * 0.7); return N.Norms.check(p).filter((f) => f.code === 'reg-intens').map((f) => f.severity); });
+  chk(r8b.length === 1 && r8b[0] === 'įspėjimas', 'miesto-3 su sumažintu sklypu (×0,7) – intensyvumo įspėjimas „reg-intens“ → ' + JSON.stringify(r8b));
   chk(!errs.length, 'konsolės klaidos: ' + errs.join(' | '));
   console.log(bad ? `REGLAMENTAS: ${bad} KLAIDŲ (${ok} gerai)` : `REGLAMENTAS OK (${ok}/${ok}) – tankis, intensyvumas, aukštis, aukštai, atstumai, statybos linija, nuolydis, želdynai`);
   process.exitCode = bad ? 1 : 0;

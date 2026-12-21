@@ -286,7 +286,7 @@
     if (o.labels !== false) {
       rooms.forEach((r) => {
         const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room;
-        const c = labelPoint(r.pts);
+        let c = labelPoint(r.pts);
         const bb = G.bbox(r.pts);
         const minSide = Math.min(bb.w, bb.h);
         let k = N.clamp(minSide * s / 7, 9, 15);
@@ -308,6 +308,8 @@
         while (!name2 && name.length > 4 && tw(name, k) > avail) name = name.slice(0, -2).replace(/\s+$/, '') + '…';
         if (!name2 && name.length <= 4 && tw(name, k) > avail) return;
         const showArea = bb.h * s > k * (name2 ? 4.3 : 3);
+        // P4 (I prašymas): etiketė – į laisvą nuo baldų vietą (N.labelSpot, autofurnish.js), kad nelįstų ant baldų ir laiptų
+        if (N.labelSpot) { const twp = Math.max(tw(name, k), name2 ? tw(name2, k) : 0, 6 * 0.58 * k), thp = k * ((name2 ? 3.4 : 2.4) + (showArea ? 1.2 : 0)); const q = N.labelSpot(p, r, twp / s, thp / s); if (q) c = q; }
         out += `<text class="lb" x="${c[0]}" y="${c[1] - (name2 ? fs(k * 0.6) : 0)}" style="font-size:${fs(k)}px"><tspan x="${c[0]}" font-weight="600">${esc(name)}</tspan>${name2 ? `<tspan x="${c[0]}" dy="${fs(k * 1.15)}" font-weight="600">${esc(name2)}</tspan>` : ''}${showArea ? `<tspan x="${c[0]}" dy="${fs(k * 1.25)}" class="mu2">${f1(area)} m²</tspan>` : ''}</text>`;
       });
     }

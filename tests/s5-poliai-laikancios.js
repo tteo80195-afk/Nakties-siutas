@@ -53,7 +53,8 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
       return { a, c, back: Math.abs(e3.total - e0.total) < 0.01, gk0 };
     });
     if (r.skip) { chk(false, `${id}: nerasta 2 vidinių nelaikančių sienų`); continue; }
-    chk(r.a.bearing && Math.abs(r.a.sie06 - r.a.exp) <= 0.051 && Math.abs(r.a.gkDrop - r.a.exp) <= 0.11 && /laikanč/.test(r.a.name || ''), `${id}: pažymėta laikančia siena – SIE-06 „${r.a.name}“ +${r.a.sie06.toFixed(1)} m² = laisvas ilgis × aukštis − angos ${r.a.exp.toFixed(2)} m²; GK pertvarų −${r.a.gkDrop.toFixed(1)} m²`, r.a);
+    // K3 (2026-12-21): šablonuose jau yra laikančių vidinių sienų – SIE-06 skirtumas tarp dviejų (po 0,1 m² apvalintų) eilučių, paklaida iki 0,1 m²
+    chk(r.a.bearing && Math.abs(r.a.sie06 - r.a.exp) <= 0.101 && Math.abs(r.a.gkDrop - r.a.exp) <= 0.11 && /laikanč/.test(r.a.name || ''), `${id}: pažymėta laikančia siena – SIE-06 „${r.a.name}“ +${r.a.sie06.toFixed(1)} m² = laisvas ilgis × aukštis − angos ${r.a.exp.toFixed(2)} m²; GK pertvarų −${r.a.gkDrop.toFixed(1)} m²`, r.a);
     chk(r.c.asm === 'ASM-EXT-SIE03' && r.c.bearing && Math.abs(r.c.sie03 - r.c.exp) <= 0.051, `${id}: vidinė siena su rinkiniu ASM-EXT-SIE03 (${r.c.t} cm) – SIE-03 +${r.c.sie03.toFixed(1)} m² = ${r.c.exp.toFixed(2)} m²`, r.c);
     chk(r.back, `${id}: pašalinus sienos savybes – sąmata kaip pradžioje`);
   }

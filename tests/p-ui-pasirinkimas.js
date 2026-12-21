@@ -299,12 +299,16 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     await pg.evaluate(() => { const A = N.App; A.setTool('select'); A.select({ kind: 'room', id: A.p.rooms[A.p.rooms.length - 1].id }); }); await wait(400);
     const lab = await pg.evaluate(() => { const e = document.querySelector('#f-rw'); return e ? { lab: e.closest('label').textContent.trim(), v: e.value } : null; });
     chk(lab && /Plotis, m/.test(lab.lab) && lab.v === '4,5', 'Kambario skydelis: „Plotis, m“ = 4,5 (metrai su kableliu)', JSON.stringify(lab));
+    // K1 (2026-12-21): kambarys niekada neišeina už sklypo – kad matmenų įvedimą tikrintume be ribos įtakos, kambarys perkeliamas į laisvą sklypo kampą
+    await pg.evaluate(() => { const A = N.App, r = A.selObj(), s = A.p.site, b = N.G.bbox(r.pts), dx = s.x + 200 - b.x0, dy = s.y + 200 - b.y0; r.pts = r.pts.map((q) => [q[0] + dx, q[1] + dy]); A.commit(); A.select({ kind: 'room', id: r.id }); }); await wait(400);
     await pg.fill('#f-rw', '5,2'); await pg.press('#f-rw', 'Tab'); await wait(500);
     const w52 = await pg.evaluate(() => N.G.bbox(N.App.selObj().pts).w);
     chk(w52 === 520, 'Kambario plotis įvestas „5,2“ → 520 cm', w52);
     await pg.fill('#f-rw', '600'); await pg.press('#f-rw', 'Tab'); await wait(500);
     const w600 = await pg.evaluate(() => ({ w: N.G.bbox(N.App.selObj().pts).w, t: N.App._toasts.slice(-1)[0] }));
-    chk(w600.w === 520 && /Per didelis/.test(w600.t), 'Kambario plotis „600“ (m) atmestas su pranešimu', JSON.stringify(w600));
+    // P3 (2026-12-21): per didelė reikšmė apkerpama iki didžiausios leistinos, priežastis – prie lauko (.fnote), ne dingstantis pranešimas
+    const w600b = await pg.evaluate(() => ({ note: (document.querySelector('#pb .fnote, .fnote') || {}).textContent || '' }));
+    chk(w600.w >= 520 && w600.w <= 2401 && /apribotas/.test(w600b.note), 'Kambario plotis „600“ (m) – apribotas iki leistino (kraštinių santykis ≤ 8:1, t. y. ≤ 24 m), priežastis prie lauko', JSON.stringify(Object.assign(w600, w600b)));
     // lubinis šviestuvas
     await pg.evaluate(() => { const A = N.App; A.select(null); A.plan.fit(); }); await wait(400);
     const L = await pg.evaluate(() => {

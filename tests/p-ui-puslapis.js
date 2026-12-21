@@ -210,7 +210,8 @@ function staticCheck() {
   const nv = /cm$/.test(fw.lab) ? String(fw.v + 100) : String(+(fw.v + 1).toFixed(2)).replace('.', ',');
   await pg.fill('#f-rw', nv); await pg.press('#f-rw', 'Enter'); await pg.waitForTimeout(1500);
   const p2 = await P();
-  chk(p2.total > p1.total + 100 && p2.sum === p2.exp && Math.abs(p2.data - p2.total) < 0.01, `po pakeitimo juostelė atsinaujina (${p1.sum} → ${p2.sum})`, JSON.stringify(p2));
+  // K3/K1 (2026-12-21): seimos-100 virtuvės platinimas gali perstumti bendrą sieną (kaimyninis kambarys siaurėja) – kaina keičiasi, bet nebūtinai didėja
+  chk(Math.abs(p2.total - p1.total) > 1 && p2.sum === p2.exp && Math.abs(p2.data - p2.total) < 0.01, `po pakeitimo juostelė atsinaujina (${p1.sum} → ${p2.sum})`, JSON.stringify(p2));
   chk(p2.dur === p2.expDur, 'po pakeitimo trukmė atsinaujina kartu', JSON.stringify(p2));
   void big;
   const t0 = await pg.evaluate(() => { const t = performance.now(); for (let i = 0; i < 50; i++) N.Shell.renderPrice(); return performance.now() - t; });

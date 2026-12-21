@@ -80,7 +80,12 @@ const VB = 'Statybininkams: savikaina, antkainis, kaina užsakovui, savi įkaini
 
   /* (13) Zonos „tikrinti“: paaiškinimas ir mygtukas kiekvienai eilutei */
   await pg.evaluate(() => N.App.setStep('plan')); await wait(500);
-  const zcs = await pg.evaluate(() => [...document.querySelectorAll('#steps .zc')].map((b) => b.dataset.zc));
+  // kritika 31 A15 (2026-12-21): kol namas braižomas (1 patalpa, be lauko durų) – „tikrinti“ / klaidų ženkleliai nerodomi
+  const draftZ = await pg.evaluate(() => [...document.querySelectorAll('#steps .zc,#steps .nbad')].filter((b) => b.getBoundingClientRect().width > 0).length);
+  chk(draftZ === 0, 'A15: braižomame name (1 patalpa, be lauko durų) – „tikrinti“ ir klaidų ženklelių nėra', draftZ);
+  // toliau – namas „baigtas“: dar viena patalpa ir lauko durys (tada skaitikliai rodomi)
+  await pg.evaluate(() => { const A = N.App, r = A.p.rooms[0], b = N.G.bbox(r.pts); A.addRoom(N.G.rectPts(b.x1, b.y0, 300, 300)); const w = N.levelGeom(A.p, 0).walls.find((q) => q.ext); const L = N.G.dist(w.a, w.b); A.p.openings.push({ id: N.uid('o'), kind: 'door', type: 'ext-steel', level: 0, x: w.a[0] + (w.b[0] - w.a[0]) * 0.5, y: w.a[1] + (w.b[1] - w.a[1]) * 0.5, w: 100, h: 210, sill: 0 }); void L; A.commit(); A.setStep('plan'); }); await wait(800);
+  const zcs = await pg.evaluate(() => [...document.querySelectorAll('#steps .zc')].filter((b) => b.getBoundingClientRect().width > 0).map((b) => b.dataset.zc));
   const zk = zcs.find((k) => k === 'plan') || zcs[0];
   chk(!!zk, 'prie zonų yra „tikrinti“ skaitiklis', JSON.stringify(zcs));
   if (zk) {
