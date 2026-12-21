@@ -19,7 +19,9 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('nk-mission-off', '1'); localStorage.setItem('nk-mission', JSON.stringify({ on: false, i: 0, done: [], skipped: [] })); });
   await pg.reload(); await pg.waitForTimeout(1500);
-  await pg.evaluate(() => { N.App.newFromTemplate('seimos-100'); });
+  // kritika 31 L7: lauko nuovaža statoma tik sklype – šablono sklypas (31 × 33 m, namas prie ribų) 17 m nuovažai per mažas,
+  // todėl bandymui sklypas padidinamas 30 m į visas puses (tikrinami nuovažų tipai, ne sklypo dydis; „už sklypo“ – tests/p-durni.js)
+  await pg.evaluate(() => { N.App.newFromTemplate('seimos-100'); const S = N.App.p.site; S.x -= 3000; S.y -= 3000; S.w += 6000; S.d += 6000; delete S.poly; N.App.setProject(N.App.p); });
   await pg.waitForTimeout(1500);
   await pg.evaluate(() => { N.App.setLevel(0); N.App.setTool('select'); N.App.plan.fit(); });
   await pg.waitForTimeout(400);

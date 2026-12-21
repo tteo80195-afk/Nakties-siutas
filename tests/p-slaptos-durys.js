@@ -69,6 +69,26 @@ async function run() {
     chk(r.back, 'N2: grįžtama atgal neišeinant iš pirmo asmens', JSON.stringify(r));
     chk(r.fp || !r.figOn || r.cur >= 0.8, 'N4: slaptame kambaryje trečiu asmeniu – kamera atitraukta ≥ 0,8 m arba (ankštai) pirmo asmens vaizdas, figūra neuždengia', JSON.stringify(r));
   }
+  // 2a: paverčiant kambarį slaptu nelieka paprastų durų į jį (uždarius slaptas – neįeinama); su „Palikti paprastas“ – grąžinamos
+  const a2 = await pg.evaluate(() => {
+    const DT = N.DOOR_TYPES, out = { n: 0, bad: [], keep: 0 };
+    for (const t of N.TEMPLATES.slice(0, 40)) {
+      let p0; try { p0 = t.build(); } catch (e) { continue; }
+      for (const r0 of p0.rooms.filter((q) => !N.isOutdoor(q) && q.pts && q.pts.length >= 3).slice(0, 4)) {
+        const p = JSON.parse(JSON.stringify(p0)), r = p.rooms.find((q) => q.id === r0.id);
+        const res = N.Slaptas.apply(p, r.id, 'bookcase');
+        if (!res.ok || !res.door) continue;
+        out.n++;
+        p._rev = (p._rev || 0) + 1;
+        const plain = N.Slaptas.doorsOf(p, r).filter((x) => !(DT[x.o.type] || {}).secret && !(x.o.secretOf && x.o.secretOf !== r.id));
+        const toSecret = plain.filter((x) => { const ids = (x.wall.rooms || []).filter((id) => id !== r.id); return ids.length && ids.every((id) => (p.rooms.find((q) => q.id === id) || {}).secret); });
+        if (plain.length > toSecret.length && out.bad.length < 5) out.bad.push(t.id + ':' + r.id + ':' + plain.map((x) => x.o.type).join(','));
+        if (res.others && res.others.length) out.keep++;
+      }
+    }
+    return out;
+  });
+  chk(a2.n >= 40 && !a2.bad.length, '2a: paverčiant kambarį slaptu jo paprastos durys tampa slaptomis (' + a2.n + ' kambarių, iš jų ' + a2.keep + ' su pasirinkimu „Palikti paprastas“)', JSON.stringify(a2));
   chk(!errs.length, 'be klaidų konsolėje', errs.slice(0, 3).join(' | '));
   console.log(`SLAPTOS DURYS: ${failN ? 'KLAIDOS' : 'OK'} ${okN}/${okN + failN}`);
   await b.close(); srv.close();

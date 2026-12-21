@@ -115,6 +115,30 @@
     if (o.inside) { r.inside = true; r.type = 'straight'; }
     return fit(p, r, o.slope || 0.14);
   }
+  /** Kritika 31 L7: lauko nuovaža – tik prie namo ir sklype. Grąžina priežastį (tekstas) arba null. Vidinė – netikrinama. */
+  function placeErr(p, r) {
+    if (!r || r.inside) return null;
+    const pts = r.pts && r.pts.length >= 2 ? r.pts : path(r);
+    if (!pts || pts.length < 2 || !pts.every((v) => isFinite(v[0]) && isFinite(v[1]))) return t('Nuovažos padėtis netinkama.');
+    const ins = (li) => p.rooms.filter((q) => q.level === li && !N.isOutdoor(q) && q.pts && q.pts.length >= 3).map((q) => q.pts);
+    const house = ins(0).concat(ins(r.fromLevel)), foot = [r.x, r.y];
+    const near = house.some((P) => G.inPoly(foot, P) || P.some((a, i) => G.proj(a, P[(i + 1) % P.length], foot).d <= 150));
+    if (!house.length || !near) return t('Nuovaža statoma tik prie namo – spustelėkite ties namo išorine siena (ten bus garažo vartai).');
+    const plot = N.sitePolygon ? N.sitePolygon(p) : null;
+    if (plot && plot.length >= 3 && pts.some((v) => !G.inPoly(v, plot))) return t('Nuovaža išeitų už sklypo ribų – rinkitės kitą sieną, kryptį ar tipą (zigzagas – trumpesnis).');
+    let s = 0;
+    for (let i = 1; i < pts.length; i++) { // nuo 1 m nuo vartų ašis neina per 1 aukšto patalpas
+      const a = pts[i - 1], b = pts[i], L = G.dist(a, b);
+      for (let k = 0; k <= Math.ceil(L / 50); k++) {
+        const d = s + Math.min(L, k * 50);
+        if (d < 100) continue;
+        const q = [a[0] + ((b[0] - a[0]) * Math.min(L, k * 50)) / (L || 1), a[1] + ((b[1] - a[1]) * Math.min(L, k * 50)) / (L || 1)];
+        if (ins(0).some((P) => G.inPoly(q, P))) return t('Nuovaža eitų per namą – spustelėkite ties išorine siena, kad ji eitų į kiemą.');
+      }
+      s += L;
+    }
+    return null;
+  }
   const ramp = (p, id) => (p.ramps || []).find((r) => r.id === id) || null;
   const regen = (r) => { if (r.x != null) r.pts = round(path(r)); return r; };
 
@@ -247,7 +271,7 @@
   }
   if (N.Core && N.Core.takeoff && N.Core.takeoff.ext) N.Core.takeoff.ext(takeoffLines);
 
-  const API = (N.Nuovaza = { TYPES, SLOPE_OK, SLOPE_MAX, MIN_W, WALL, path, length, offset, profile, zAlong, check, fit, make, regen, ramp, placeAt, ensureGarage, takeoffLines, levelZ, groundZ, holeOf, holes, holesIn, makeInside });
+  const API = (N.Nuovaza = { placeErr, TYPES, SLOPE_OK, SLOPE_MAX, MIN_W, WALL, path, length, offset, profile, zAlong, check, fit, make, regen, ramp, placeAt, ensureGarage, takeoffLines, levelZ, groundZ, holeOf, holes, holesIn, makeInside });
 
   /* ================= Sąsaja (tik naršyklėje su N.App) ================= */
   const A = N.App;
@@ -320,6 +344,7 @@
       }
       const pl = placeAt(p, plan.li, w, opt.fromLevel);
       const r = make(p, { type: opt.type, fromLevel: opt.fromLevel, width: opt.width, x: pl.x, y: pl.y, dir: pl.dir });
+      { const er = placeErr(p, r); if (er) return app.toast(er); } // kritika 31 L7: tik prie namo ir sklype
       (p.ramps = p.ramps || []).push(r);
       const msgs = opt.garage ? ensureGarage(p, r) : [];
       app.commit();
