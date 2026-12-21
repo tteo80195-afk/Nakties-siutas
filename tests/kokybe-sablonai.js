@@ -59,7 +59,9 @@ const PAGE_CHECK = (zf) => {
   // (e, f) stogas
   if (v && T && v.root) {
     const roofM = [];
-    v.root.children.forEach((o) => { if ((o.userData.stage === 'roof' || o.userData.part === 'roof' || o.userData.part === 'exproof') && o.visible !== false) o.traverse((m) => { if (m.isMesh) roofM.push(m); }); });
+    // stogo plokštumos; ploni elementai (latakai, lietvamzdžiai, kraigo juostos < 0,6 m pločio) – ne stogas, jų nelaikome
+    const bx = new T.Box3();
+    v.root.children.forEach((o) => { if ((o.userData.stage === 'roof' || o.userData.part === 'roof' || o.userData.part === 'exproof') && o.visible !== false) o.traverse((m) => { if (!m.isMesh) return; bx.setFromObject(m); if (Math.min(bx.max.x - bx.min.x, bx.max.z - bx.min.z) >= 0.6) roofM.push(m); }); });
     const coverM = roofM.slice();
     v.root.children.forEach((o) => { const st = String(o.userData.stage || ''); if (st.startsWith('slab:') || o.userData.part === 'ceil') o.traverse((m) => { if (m.isMesh) coverM.push(m); }); });
     const rc = new T.Raycaster(), dn = new T.Vector3(0, -1, 0);
@@ -89,7 +91,7 @@ const PAGE_CHECK = (zf) => {
         for (const [dx, dz] of [[0, 0], [-sx, -sz], [sx, -sz], [-sx, sz], [sx, sz]]) {
           // spindulys iš viršaus žemyn: pirmas stogo paviršius (vienpusės plokštumos matomos tik iš viršaus)
           rc.set(new T.Vector3(cx + dx, box.max.y + 40, cz + dz), dn); rc.far = 80;
-          const h = rc.intersectObjects(roofM, false).find((x) => x.point.y > box.min.y + 0.05);
+          const h = rc.intersectObjects(roofM, false).find((x) => x.point.y > box.min.y + 0.05 && (!x.face || x.face.normal.clone().transformDirection(x.object.matrixWorld).y > 0.2));
           if (h) worst = Math.max(worst, box.max.y - h.point.y);
         }
         if (worst > 0.03) out.roof.push(`${it.cat} (${it.level}) +${Math.round(worst * 100)} cm`);
