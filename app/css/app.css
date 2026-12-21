@@ -819,3 +819,11 @@ body.p-norooms #v3 .v3bar>:not(#v3fit):not(#v3big),body.p-norooms #v3pop{display
 @keyframes nflash{0%{box-shadow:0 0 0 3px color-mix(in srgb,#e08a00 70%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 .nlive .nlbg{cursor:pointer}
 #panel .wgap{font-size:13px}
+/* Kritikas 4 (9): aukštų sąrašas – pavadinimas ir plotas vienoje eilutėje visuose pločiuose (netelpa – trumpinys, app.js fitFloors) */
+.flr{min-width:0;overflow:hidden;gap:4px}
+.flr .fn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit}
+.flr span{flex:none;font-size:11px;letter-spacing:-.01em}
+/* Kritikas 4 (9): aukštų daugiausia 5 (N.LEVEL_RANGE −2…+2) – sąrašas tiksliai jiems (fiksuotas aukštis, T19); žemame ekrane 1280×720
+   atlaisvinta vietos įrankių grupei (kritikas 3 (6): išskleista grupė telpa) */
+#flist{height:188px!important}
+@media (max-height:800px){#flist{height:168px!important}}

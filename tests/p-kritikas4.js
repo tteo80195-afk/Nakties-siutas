@@ -135,6 +135,41 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const h6 = await inRoom();
   chk(h6.type === 'garage' && h6.dot > 0.7, '(6) Garažas (1 aukštas): pirmu asmeniu – garažo viduje, žiūrint į centrą', JSON.stringify(h6));
   await pg.evaluate(() => N.App.stopWalk()); await wait(400);
+  // (9) aukštų sąrašas: „Rūsys −2“, „3 aukštas“ ir plotas vienoje eilutėje 1280–1920 px pločiuose; fiksuotas aukštis
+  await pg.evaluate(() => N.App.newFromTemplate('seimos-100')); await wait(1500);
+  await pg.evaluate(() => { const p = N.App.p; for (const i of [1, 2, -1, -2]) if (!N.getLevel(p, i)) p.levels.push({ idx: i, height: i < 0 ? 250 : 270, slab: 30 }); N.sortLevels(p); N.App.setLevel(0); });
+  const fl9 = (wide) => pg.evaluate((wide) => {
+    const L = document.querySelector('#flist');
+    if (wide) L.style.fontFamily = '"DejaVu Sans", Verdana, sans-serif'; else L.style.fontFamily = '';
+    L.querySelectorAll('.flr span').forEach((s) => (s.textContent = '123,4 m²')); N.App.fitFloors();
+    const bs = [...L.querySelectorAll('.flr')];
+    return { h: Math.round(L.getBoundingClientRect().height), n: bs.length,
+      bad: bs.filter((b) => { const n = b.querySelector('.fn'), sp = b.querySelector('span'), r = b.getBoundingClientRect(), a = n.getBoundingClientRect(), c = sp.getBoundingClientRect(); return b.scrollWidth > b.clientWidth + 1 || n.scrollWidth > n.clientWidth + 1 || r.height > 34 || Math.abs(a.top + a.height / 2 - (c.top + c.height / 2)) > 3 || c.right > r.right - 4; }).map((b) => b.textContent),
+      names: bs.map((b) => b.querySelector('.fn').textContent), titles: bs.every((b) => /^(Rūsys|Rūsys −2|\d aukštas) · 123,4 m²$/.test(b.title) || /^(Rūsys|Rūsys −2|\d aukštas) · /.test(b.title)), scroll: L.scrollHeight > L.clientHeight + 2 };
+  }, wide);
+  const covF = () => pg.evaluate(() => { const v = N.App.v3, c = v.cam; c.updateMatrixWorld(); const cv = v.renderer.domElement.getBoundingClientRect(), fs = v._fsOn ? v._fsOn() : null; const b = v._bbox(); const pts = [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1], [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2]]; const ins = !document.querySelector('#main').classList.contains('inoff') && !N.Shell._swap ? document.querySelector('#cv').getBoundingClientRect() : null;
+        const T = v.orbit.target.constructor; const scr = pts.map(([x, y]) => { const q = new T(x / 100, 1, y / 100).project(c); return [cv.left + (q.x + 1) / 2 * cv.width + (fs ? fs.dx : 0), cv.top + (1 - q.y) / 2 * cv.height + (fs ? fs.dy : 0)]; });
+        const under = scr.filter(([x, y]) => ins && x > ins.left + 2 && x < ins.right - 2 && y > ins.top + 2 && y < ins.bottom - 2).length;
+        return { under, out: scr.filter(([x, y]) => x < cv.left || x > cv.right || y < cv.top || y > cv.bottom).length, ins: ins ? [ins.left, ins.top, ins.right, ins.bottom].map(Math.round) : null, fs, scr: scr.map((q) => q.map(Math.round)) }; });
+  await pg.evaluate(() => N.App.v3.fitView()); await wait(300);
+  for (const [W, H] of [[1920, 1080], [1280, 720], [1366, 768], [1440, 900], [1600, 1000]]) {
+    await pg.setViewportSize({ width: W, height: H }); await wait(500);
+    const a9 = await fl9(false);
+    chk(a9.n === 5 && !a9.bad.length && !a9.scroll && a9.names.includes('Rūsys −2') && a9.names.includes('3 aukštas') && a9.titles, `(9) ${W}×${H}: aukštų pavadinimai ir plotai vienoje eilutėje, pilni („Rūsys −2“, „3 aukštas“)`, JSON.stringify(a9));
+    const b9 = await fl9(true);
+    chk(!b9.bad.length && !b9.scroll && b9.titles, `(9) ${W}×${H}: platesniu šriftu – vis tiek viena eilutė (jei reikia – trumpinys, pilnas pavadinimas title)`, JSON.stringify(b9));
+    await fl9(false);
+    // 2D langelis nedengia namo 3D: namo vidurys – 3D drobėje, ne po langeliu (ir po aukšto perjungimo)
+    for (const lv of [0, 1]) {
+      await pg.evaluate((lv) => N.App.setLevel(lv), lv); await wait(400); // be fitView: kamera perkadruojama pati, pasikeitus ekranui / 2D langeliui
+      const cov = await covF();
+      chk(cov.under === 0 && cov.out === 0, `(9) ${W}×${H}, ${lv + 1} aukštas: 2D langelis nedengia namo 3D (kampai ir vidurys matomi)`, JSON.stringify(cov));
+    }
+  }
+  await pg.setViewportSize({ width: 1600, height: 1000 }); await wait(400);
+  await pg.click('#inFold'); await wait(500); await pg.click('#inFold'); await wait(700);
+  const cf = await covF();
+  chk(cf.under === 0 && cf.out === 0 && cf.ins, '(9) Suskleidus ir vėl atvėrus 2D langelį – namas perkadruojamas, langelis jo nedengia', JSON.stringify(cf));
   //@@REST@@
   chk(errs.length === 0, '0 klaidų konsolėje', errs.slice(0, 3).join(' | '));
   console.log(failN ? `KRITIKAS 4: ${failN} KLAIDOS` : `KRITIKAS 4: OK ${okN}/${okN}`);

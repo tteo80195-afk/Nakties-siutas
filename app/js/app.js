@@ -514,17 +514,29 @@
       lv.forEach((l) => {
         if (l.idx === -1 || (l.idx === -2 && !p.levels.some((q) => q.idx === -1))) h += '<div class="gl">Žemės lygis</div>';
         const area = N.Core.areas.levelArea(p, l.idx).naud;
-        h += `<button class="flr${l.idx === this.level ? ' on' : ''}${l.idx < 0 ? ' bs' : ''}" data-lv="${l.idx}">${N.levelName(l.idx)}<span>${area ? f1(area) + ' m²' : 'tuščia'}</span></button>`;
+        // kritikas 4 (9): pavadinimas ir plotas – vienoje eilutėje; netelpa (platesnis šriftas, siauras stulpelis) – trumpinys „R−2“ / „3 a.“, pilnas – title
+        const nm = N.levelName(l.idx), ar = area ? f1(area) + ' m²' : 'tuščia';
+        h += `<button class="flr${l.idx === this.level ? ' on' : ''}${l.idx < 0 ? ' bs' : ''}" data-lv="${l.idx}" title="${esc(nm + ' · ' + ar)}"><b class="fn" data-full="${esc(nm)}" data-short="${esc(l.idx < 0 ? 'R−' + -l.idx : l.idx + 1 + ' a.')}">${esc(nm)}</b><span>${ar}</span></button>`;
       });
       if (!p.levels.some((l) => l.idx < 0)) h += '<div class="gl">Žemės lygis</div>';
       const fl = $('#flist');
       fl.innerHTML = h;
+      this.fitFloors();
       const on = fl.querySelector('.flr.on'); // aukštų sąrašas fiksuoto aukščio – aktyvus aukštas visada matomas
       const rel = on ? on.offsetTop - fl.offsetTop : 0;
       if (on && (rel < fl.scrollTop || rel + on.offsetHeight > fl.scrollTop + fl.clientHeight)) fl.scrollTop = rel - 4;
       const ids = p.levels.map((l) => l.idx);
       $('#addUp').disabled = Math.max(...ids) >= N.LEVEL_RANGE.max || this.locked;
       $('#addDn').disabled = Math.min(...ids) <= N.LEVEL_RANGE.min || this.locked;
+    },
+    /** Kritikas 4 (9): aukšto pavadinimas netelpa vienoje eilutėje su plotu – trumpinys (pilnas pavadinimas – title). */
+    fitFloors() {
+      const fl = $('#flist');
+      if (!fl) return;
+      fl.querySelectorAll('.flr .fn').forEach((b) => {
+        b.textContent = b.dataset.full;
+        if (b.scrollWidth > b.clientWidth + 0.5) b.textContent = b.dataset.short;
+      });
     },
     setLevel(idx) {
       const prev = this.level;
@@ -2154,7 +2166,8 @@
       // klaviatūra
       document.addEventListener('keydown', (e) => this.keydown(e));
       document.addEventListener('keyup', (e) => { if (e.code === 'Space') this.plan.spaceDown = false; });
-      window.addEventListener('resize', () => { this.plan.render(); this.renderMini(); if (this.v3) this.v3.resize(); });
+      window.addEventListener('resize', () => { this.plan.render(); this.renderMini(); if (this.v3) this.v3.resize(); this.fitFloors(); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.fitFloors()); // kritikas 4 (9): šriftas įkeltas vėliau – pločiai kiti
       // plano ir 3D skirtukas
       const sp = $('#split');
       const r0 = +N.LS.get('nk-v3r');

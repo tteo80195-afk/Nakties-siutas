@@ -9341,13 +9341,15 @@ vec3 NamasAgX( vec3 color ) {
       o.target.set(cx, Math.min(H * 0.35, 3), cz);
       o.theta = 0.62; o.phi = 1.08;
       // kritikas 2 (16): atvertas 2D langelis – kadruojama pagal likusią matomą 3D dalį (setFrame)
-      const fs = this._fsOn(), kh = fs ? N.clamp(fs.h / fs.H, 0.5, 1) : 1; // ne mažiau nei pusė vaizdo aukščio – namas nesumažėja per daug
+      const fs = this._fsOn(), kh = fs ? N.clamp(fs.h / fs.H, 0.22, 1) : 1; // kritikas 4: namas telpa laisvoje dalyje ir žemame ekrane (anksčiau ≥ 0,5 – 2D langelis dengė namo kampą)
       const fov = 2 * Math.atan(Math.tan((this.cam.fov * Math.PI) / 360) * kh);
-      const asp = Math.max(0.5, fs ? fs.w / Math.max(1, fs.h) : this.cam.aspect);
+      const asp = Math.max(fs ? 0.25 : 0.5, fs ? fs.w / Math.max(1, fs.h) : this.cam.aspect);
       o.radius = (R / Math.sin(fov / 2)) * (asp < 1 ? 1 / asp : 1) * 0.95;
       this._applyOrbit();
+      this._fitPose = this._pose(); // kritikas 4: pasikeitus 2D langeliui (setFrame) kamera perkadruojama, jei vartotojas jos nejudino
       this.dirty = true;
     }
+    _pose() { const o = this.orbit; return o && o.target ? [o.target.x, o.target.y, o.target.z, o.theta, o.phi, o.radius].map((v) => +(+v).toFixed(3)).join(',') : ''; }
     /** Ekrano taškas → NDC be 2D langelio poslinkio (raycast'ai sutampa su tuo, kas matoma ekrane). */
     _ndc(cx, cy, r) {
       const v = new T.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
@@ -9362,7 +9364,11 @@ vec3 NamasAgX( vec3 color ) {
       const nf = ok ? { dx: Math.round(f.dx), dy: Math.round(f.dy), w: Math.max(1, f.w), h: Math.max(1, f.h) } : null;
       const same = JSON.stringify(nf) === JSON.stringify(this._fs || null);
       this._fs = nf;
-      if (!same) this.dirty = true;
+      if (!same) {
+        this.dirty = true;
+        // kritikas 4: 2D langelis atvertas / suskleistas / pakeistas, ekranas pakeistas – namas perkadruojamas, jei kamera tebėra „pritaikyta“
+        if (this.mode === 'orbit' && !this.orbit.look && this._fitPose && this._fitPose === this._pose()) this.fitView();
+      }
       return !same;
     }
     frame() { return this._fs ? Object.assign({}, this._fs) : null; }
