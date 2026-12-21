@@ -61,8 +61,9 @@
     if (!sim || !sim.stages || !sim.stages.length) return null;
     const date = (wd) => { try { return dstr(N.Schedule.wdDate(sim.startDate, Math.round(wd))); } catch (e) { return ''; } };
     const stages = plan.map((a) => {
-      const s = sim.stages.find((x) => x.key === a.key) || {}, st = stepOf(a.kind);
-      return { key: a.key, name: a.name, kind: a.kind, step: st[0], layer: st[1], col: st[2], t0: a.t0, t1: a.t1, release: Math.max(a.release || a.t1, a.t1), d0: date(a.t0), d1: date(a.t1),
+      const s = sim.stages.find((x) => x.key === a.key) || {}, st = stepOf(a.kind), pour = a.kind === 'found' && (a.phases || []).find((f) => f.id === 'pour');
+      // rep – būdinga etapo diena (rodoma paspaudus etapą): pamatams – betonavimo vidurys (iki tol – tik klojiniai), kitiems – etapo vidurys
+      return { rep: pour ? (pour.t0 + pour.t1) / 2 : (a.t0 + a.t1) / 2, key: a.key, name: a.name, kind: a.kind, step: st[0], layer: st[1], col: st[2], t0: a.t0, t1: a.t1, release: Math.max(a.release || a.t1, a.t1), d0: date(a.t0), d1: date(a.t1),
         crew: s.crew || null, workers: a.workers || null, machines: (a.machines || []).slice(), hours: s.hrs || 0, cost: s.cost || 0, extra: s.extra || 0, phases: a.phases || [], est: s.est || [], view: s.view || [], wait: s.waitKind || null, mats: [] };
     });
     // sąmatos eilutės kodas → sąmatos etapas → grafiko etapas
@@ -118,7 +119,7 @@
     const mk = ((S.MATS || {})[id] || {}).kind;
     const struct = mk === 'mas' || mk === 'con' || mk === 'wood';
     if (kind === 'rafter') return 'truss';
-    if (kind === 'found' || kind === 'base') return 'found';
+    if (kind === 'found' || kind === 'base') return struct ? 'found' : mk === 'fin' ? 'finish' : 'ground'; // betonas / blokai → hidroizoliacija, šiltinimas, užpilas (betonui sukietėjus) → cokolio apdaila su fasadu
     if (kind === 'wall' || kind === 'iwall') {
       if (frac && mk === 'ins') return 'cavity';
       if (struct || rel === 0 || frac || id === 'osb') return 'walls';
@@ -312,7 +313,7 @@
     // sluoksniai pjūvyje
     if (A.layer) {
       const rows = layersAt(p, P, A.layer, A.day);
-      h += `<div class="ve-sec"><h4>Pjūvyje – sluoksniai: ${esc(KIND_NAME[A.layer] || A.layer)}</h4><ol class="ve-l">${rows.map((r) => `<li class="${r.state}"><i style="background:${r.col}"></i><span>${esc(r.name)}${r.t ? ' ' + fn(r.t, r.t % 1 ? 1 : 0) + ' mm' : ''}</span><em>${r.state === 'done' ? 'įrengta' : r.state === 'now' ? 'įrengiama dabar' : 'vėliau: ' + esc(r.step || '—')}</em></li>`).join('')}</ol></div>`;
+      h += `<div class="ve-sec"><h4>Pjūvyje – sluoksniai: ${esc(KIND_NAME[A.layer] || A.layer)}</h4><ol class="ve-l">${rows.map((r) => `<li class="${r.state}"><i style="background:${r.col}"></i><span>${esc(r.name)}${r.t ? ' ' + fn(r.t, r.t % 1 ? 1 : 0) + ' mm' : ''}</span><em>${r.state === 'done' ? 'įrengta' : r.state === 'now' ? 'įrengiama dabar' : A.active.some((s) => s.key === r.stage) ? 'vėliau šiame etape' : 'vėliau: ' + esc(r.step || '—')}</em></li>`).join('')}</ol></div>`;
     }
     // medžiagos
     const mats = A.crewWeek.flatMap((c) => c.mats.map((m) => Object.assign({ step: c.step }, m))).filter((m) => m.qty > 1e-6);
@@ -419,7 +420,7 @@
       if (k === 'play') return E.playing ? pause() : play();
       if (k === 'prev') return jump(-1);
       if (k === 'next') return jump(1);
-      if (k === 'stage') { const s = E.P.stages.find((x) => x.key === b.dataset.key); if (s) { E.playing = false; setDay(s.t0 + (s.t1 - s.t0) * 0.5); } }
+      if (k === 'stage') { const s = E.P.stages.find((x) => x.key === b.dataset.key); if (s) { E.playing = false; setDay(s.rep); } }
     });
     el.addEventListener('input', (e) => { const b = e.target.closest('[data-ve="day"]'); if (b && E) { E.playing = false; setDay(+b.value); } });
     el.addEventListener('change', (e) => { const b = e.target.closest('[data-ve="speed"]'); if (b && E) E.speed = +b.value || 5; });

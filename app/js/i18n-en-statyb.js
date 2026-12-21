@@ -937,6 +937,7 @@
     "Vėdinimo ventiliatoriai, Wh/m³": "Ventilation fans, Wh/m³",
     "Vėdinimui ΦV, W": "For ventilation ΦV, W",
     "vėliau": "later",
+    "vėliau šiame etape": "later in this stage",
     "Ventiliacijos kanalai / šachtos": "Ventilation shafts",
     "Vidinės laikančios sienos - mūrinės - # aukštas": "Internal load-bearing walls - masonry - floor #",
     "Vidinės laikančios sienos – mūrinės – # aukštas": "Internal load-bearing walls – masonry – floor #",
