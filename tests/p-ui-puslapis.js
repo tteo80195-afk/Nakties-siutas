@@ -70,7 +70,8 @@ function staticCheck() {
   for (const z of ['in', 'out', 'site', 'plan']) {
     await click(`#steps [data-zone="${z}"]`, 700);
     const g = await geo();
-    if (!same(g.v3, g0.v3) || !same(g.cv, g0.cv)) moved.push(z + ' ' + JSON.stringify({ v3: g.v3, cv: g.cv }));
+    // EKRANAS (sprintas 2026-12-21): 3D zonose (Vidus / Išorė / Aplinka) 2D langelis suskleidžiamas į juostelę – leidžiama; 3D nejuda
+    if (!same(g.v3, g0.v3) || !(same(g.cv, g0.cv) || (z !== 'plan' && g.cv && g.cv.h <= 40))) moved.push(z + ' ' + JSON.stringify({ v3: g.v3, cv: g.cv }));
     if (noOverlap(g).length) moved.push(z + ': dengiasi ' + noOverlap(g).join(','));
   }
   chk(!moved.length, 'Planas → Vidus → Išorė → Aplinka → Planas: 3D ir 2D langelis nepajuda ir nepakeičia dydžio', moved.join(' | '));
@@ -105,7 +106,7 @@ function staticCheck() {
   await pg.reload(); await pg.waitForTimeout(1500);
   await pg.evaluate(() => N.App.newFromTemplate('seimos-100')); await pg.waitForTimeout(1500);
   const re = await pg.evaluate(() => ({ off: document.querySelector('#main').classList.contains('inoff'), w: N.Shell.inset().w, h: N.Shell.inset().h }));
-  chk(re.off && re.w === 600 && re.h === 440, 'po perkrovimo langelis lieka suskleistas, dydis – tas pats', JSON.stringify(re));
+  chk(re.off && re.w <= 600 && re.h <= 440 && re.w >= 300, 'po perkrovimo langelis lieka suskleistas, dydis – tas pats arba apribotas iki ¼ 3D (EKRANAS)', JSON.stringify(re));
   await pg.keyboard.press('3'); await pg.waitForTimeout(400);
   g = await geo();
   chk(!(await pg.evaluate(() => document.querySelector('#main').classList.contains('inoff'))) && Math.abs(g.cv.w - gS.cv.w) <= 1 && Math.abs(g.cv.h - gS.cv.h) <= 1, 'klavišas „3“ išskleidžia langelį to paties dydžio', JSON.stringify(g.cv));
@@ -123,7 +124,7 @@ function staticCheck() {
     if (how === 'esc') { await pg.mouse.click(5, 895); await pg.keyboard.press('Escape'); await pg.waitForTimeout(600); }
     if (how === 'again') await click(`#steps [data-zone="${z}"]`, 600);
     const after = await pg.evaluate(() => ({ step: N.App.step, zone: document.body.dataset.zone, d: document.body.dataset.drawer || null, bar: !document.querySelector('#dbar').hidden }));
-    dr[z] = { open: s.step === z && s.d === z && s.bar && s.t === title && s.pb > 50, still: same(gd.v3, gA.v3) && (z === 'build' ? s.fold : same(gd.cv, gA.cv)), /* U2 (2026-12-21): „Statyboje“ 2D langelis suskleidžiamas – 3D nejuda */ closed: !after.d && !after.bar && after.step === 'ext' && after.zone === 'site', how };
+    dr[z] = { open: s.step === z && s.d === z && s.bar && s.t === title && s.pb > 50, still: same(gd.v3, gA.v3) && (z === 'build' || s.fold ? s.fold || same(gd.cv, gA.cv) : same(gd.cv, gA.cv)), /* EKRANAS: stalčiuose langelis gali būti suskleistas */ /* U2 (2026-12-21): „Statyboje“ 2D langelis suskleidžiamas – 3D nejuda */ closed: !after.d && !after.bar && after.step === 'ext' && after.zone === 'site', how };
   }
   chk(Object.values(dr).every((x) => x.open), 'Sąmata, Statyba, Dokumentai atsidaro kaip stalčiai su pavadinimu ir turiniu', JSON.stringify(dr));
   chk(Object.values(dr).every((x) => x.still), 'atidarius stalčių 3D ir 2D langelis nepajuda', JSON.stringify(dr));
@@ -230,7 +231,7 @@ function staticCheck() {
     for (const n of bad.slice(0, 5)) {
       try { const r = await cdp.send('DOM.resolveNode', { backendNodeId: n.backendDOMNodeId }); const v = await cdp.send('Runtime.callFunctionOn', { objectId: r.object.objectId, functionDeclaration: 'function(){return this.outerHTML.slice(0,120)}', returnByValue: true }); out.push(n.role.value + ' ' + v.result.value); } catch (e) { out.push(n.role.value); }
     }
-    const icon = await pg.evaluate(() => [...document.querySelectorAll('button,[role=button]')].filter((b) => b.offsetParent && !b.closest('[hidden]') && !/[\p{L}\p{N}]/u.test(b.innerText || '') && !b.getAttribute('aria-label') && !b.getAttribute('aria-labelledby')).map((b) => b.outerHTML.slice(0, 100)));
+    const icon = await pg.evaluate(() => [...document.querySelectorAll('button,[role=button]')].filter((b) => b.offsetParent && !b.closest('[hidden]') && !(b.closest('details:not([open])') && !b.closest('summary')) && !/[\p{L}\p{N}]/u.test(b.innerText || '') && !b.getAttribute('aria-label') && !b.getAttribute('aria-labelledby')).map((b) => b.outerHTML.slice(0, 100)));
     const num = await pg.evaluate(() => [...document.querySelectorAll('#pb input, #wherePop input')].filter((e) => e.offsetParent && e.labels && e.labels[0] && /,\s*(cm|mm|m|m²|°)\s*$/i.test(e.labels[0].childNodes[0] ? e.labels[0].childNodes[0].textContent.trim() : '') && !(e.type === 'number' || e.type === 'range' || /decimal|numeric/.test(e.inputMode))).map((e) => e.id || e.outerHTML.slice(0, 80)));
     return { where, n: nodes.filter((x) => !x.ignored && x.role && AX_ROLES.has(x.role.value)).length, bad: bad.length, ex: out, icon, num };
   };

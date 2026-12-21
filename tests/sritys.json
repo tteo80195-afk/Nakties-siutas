@@ -11,5 +11,6 @@
   "grafika-vidus": [],
   "grafika-laukas": [],
   "ekranas": [],
+  "fable": [],
   "p": ["_load", "v2-schema", "v2-derive", "v2-perdangos", "t32-plotai", "t34-tarpatramis", "ui-zonos", "tab-fokusas", "misija", "radiniai-c", "scenarijai-08-10", "bc-perziura", "katgfx-branduolys", "katgfx-worker", "i18n-en-ikelimas", "ui-tekstai", "golden"]
 }
