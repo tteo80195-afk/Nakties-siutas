@@ -17,7 +17,7 @@ const srv = http.createServer((q, s) => {
   pg.on('console', (m) => { if (m.type() === 'error' && !/GPU stall|GL Driver|WebGL/i.test(m.text())) errs.push('CONSOLE: ' + m.text().slice(0, 200)); });
   await pg.goto('http://localhost:' + srv.address().port + '/', { timeout: 90000 }); await pg.waitForTimeout(1500);
   const r = await pg.evaluate(() => {
-    const PRE = /^ik-(clock|basket|textile|devices|freezer|candle|crib|rustic|smallapp|piano|library|heat|game|laundry|store|safe|climate|pet|bathacc|kitacc|dish|oven|ac|fridge|wine)-/;
+    const PRE = /^ik-(clock|basket|textile|devices|freezer|candle|crib|rustic|smallapp|piano|library|heat|game|laundry|store|safe|climate|pet|bathacc|kitacc|household|dish|oven|ac|fridge|wine)-/;
     const ids = Object.keys(N.ITEMS).filter((k) => PRE.test(k));
     N.App.newFromTemplate('seimos-100'); const p = N.App.p, room = p.rooms.find((x) => x.type === 'living') || p.rooms[0];
     const ctr = room.pts.reduce((a, q) => [a[0] + q[0] / room.pts.length, a[1] + q[1] / room.pts.length], [0, 0]);
