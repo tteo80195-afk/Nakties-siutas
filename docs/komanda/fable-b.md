@@ -4,7 +4,7 @@ Testai: `npm run test:fable-b` – 8/8 žali (15:18 UTC); po garažo pakeitimo 1
 - 4) Kambarys nuo 1 m²: techninė, sandėliukas, drabužinė, WC, skalbykla (`N.Apsaugos.roomMinOf`); „Auto“ 1–2 m² → sandėliukas. `fable-b-mazas-kambarys` 10/10.
 - 5) Pastogės sienelė nuo 0 cm (`attic.js`, `L.knee0`). `fable-b-pastoges-sienele` 12/12.
 - 6) Sublokuotas namas: sienos skydelyje „Bendra siena su kaimynu“ (`fable-b-sublokuotas.js`, `N.Party`, `p.exterior.party`): be langų / durų, be fasado apdailos, 3D kaimyno tūris (`b7-fable-b-sublokuotas.js`), ARCH-24 – kai KAINOS kodas bus sulietas. `fable-b-sublokuotas` 13/13.
-- 7) Ištrynus kambarį jo baldai ir šviestuvai ištrinami kartu (`apsaugos.js enforceGone`, vienas atšaukimo žingsnis). `fable-b-kambario-trynimas` 10/10.
+- 7) Ištrynus kambarį jo baldai ir šviestuvai ištrinami kartu (`apsaugos.js enforceGone`, vienas atšaukimo žingsnis). `fable-b-kambario-trynimas` 10/10 (po suliejimo dalį daiktų pirmiau pašalina Interjero `N.dropOrphans` – pranešime skaičius tada mažesnis; → I / P: suvienodinti); `kokybe-aruodas` E žalia.
 - 10) Terasa ant terasos – įspėjimas su plotu ir „Pataisyti“ (kodas `stack`), `fable-b-terasos` 8/8; trinkelių raštas „eglutė“ (`out-paving-herring*`, `pat: 'herring'`), `fable-b-trinkeliu-rastai` 8/8.
 - Pakeisti svetimi testai: `p-apsaugos`, `p-durni` – „tiny“ kambarys 1 → 0,9 m² (1 m² sandėliukas / WC dabar leidžiamas).
 ## Nepadaryta (kitai sesijai)
