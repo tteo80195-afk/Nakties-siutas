@@ -29,17 +29,21 @@ async function run(b, port, stale) {
   await pg.addInitScript((stale) => {
     window._lt = [];
     try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window._lt.push([e.startTime, e.duration]))).observe({ entryTypes: ['longtask'] }); } catch (e) {}
-    const iv = setInterval(() => {
+    // pradžios ekranas „matomas“: #start atidengtas ir jame yra „Pradėti nuo šablono“ → artimiausias nupieštas kadras
+    // (MutationObserver + requestAnimationFrame; laikmačio apklausa vėluotų dėl vėlesnių ilgų užduočių ir matuotų ne tai)
+    const seen = () => {
       const s = document.getElementById('start');
-      if (s && !s.hidden && s.querySelector('[data-act="templates"]')) {
-        window._tStart = performance.now(); clearInterval(iv);
-        if (stale && window.N && N.TPL_PRICES) N.TPL_PRICES.key = 'pasenes'; // blogiausias atvejis: visos kortelės be kainų
-      }
-    }, 20);
+      if (window._tDom || !s || s.hidden || !s.querySelector('[data-act="templates"]')) return;
+      window._tDom = performance.now();
+      if (stale && window.N && N.TPL_PRICES) N.TPL_PRICES.key = 'pasenes'; // blogiausias atvejis: visos kortelės be kainų
+      requestAnimationFrame(() => { window._tStart = performance.now(); });
+    };
+    new MutationObserver(seen).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
   }, stale);
   await pg.goto(`http://localhost:${port}/`, { timeout: 120000, waitUntil: 'commit' });
   await pg.waitForFunction(() => window._tStart, null, { timeout: 120000, polling: 50 });
   const tStart = await pg.evaluate(() => Math.round(window._tStart));
+  await pg.waitForFunction(() => document.querySelectorAll('#start [data-tpl]').length > 100, null, { timeout: 60000, polling: 50 }); // kortelės sukuriamos po pirmo kadro
   if (stale) await pg.evaluate(() => N.App.renderStart()); // kortelės – jau su pasenusiu raktu (be kainų)
   await pg.evaluate(() => { window._lt = []; window._t1 = performance.now(); });
   await pg.waitForTimeout(4000);
