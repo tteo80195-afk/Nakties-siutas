@@ -5,13 +5,13 @@
  * rebuild iš N.Terrain.ground ir tų pačių taisyklių kaip i-site.js kuokštai (namas +60 cm, dangos, takai, nuovažos, gatvė, kaimynai, statūs šlaitai).
  * Stiebeliai išnyksta su atstumu (mažėja iki 0), siūbuoja vėjyje, priima šešėlius; spalva – nuo tamsios šaknies iki šviesios viršūnės,
  * makro dėmės (sausesnės / sodresnės) – derinta su Aplinkos (i-env.js) prislopinta žole (#76885a).
- * Lygiai: Žema – spindulys 8 m, 3 stiebeliai kuokšte, be vėjo; Vidutinė – 14 m, 4; Aukšta – 18 m, 6. Kamera > 30 m virš žemės – nepiešiama.
+ * Lygiai: Žema – spindulys 10 m, 3 stiebeliai kuokšte, be vėjo; Vidutinė – 14 m, 4; Aukšta – 18 m, 6. Kamera > 30 m virš žemės – nepiešiama.
  * Išjungti: p.site.grass3d === false (Aplinkos jungiklis) arba N.GL_ZOLE_OFF = true. */
 (function () {
   const N = window.N, T = window.THREE;
   if (!N || !T || !N.View3D) return;
   const P = N.View3D.prototype, _rebuild = P.rebuild, G = N.G;
-  const LVQ = { low: { R: 8, cell: 0.5, blades: 3, wind: 0 }, med: { R: 14, cell: 0.4, blades: 4, wind: 1 }, high: { R: 18, cell: 0.38, blades: 6, wind: 1 } };
+  const LVQ = { low: { R: 10, cell: 0.42, blades: 3, wind: 0 }, med: { R: 14, cell: 0.4, blades: 4, wind: 1 }, high: { R: 18, cell: 0.38, blades: 6, wind: 1 } };
   const ground = (p, x, y) => { try { const g = N.Terrain.ground(p, x, y); return isFinite(g) ? g : -45; } catch (e) { return -45; } };
   const edgeNear = (pts, x, y, d) => { for (let i = 0; i < pts.length; i++) { const pr = G.proj(pts[i], pts[(i + 1) % pts.length], [x, y]); if (pr.d < d) return true; } return false; };
   /** Tos pačios taisyklės kaip i-site.js noGrassTest (namas, dangos, takai, nuovažos, i-env keep – gatvė, kaimynai). */
