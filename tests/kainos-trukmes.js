@@ -9,7 +9,7 @@ const sim = (id, o) => { const e = N.estimate(P[id]); return { e, s: S.simulate(
 chk(D.productivity && D.productivity.siteNorms.length >= 4 && D.stages.filter((s) => s.crew > 0).length >= 15, 'duomenyse yra našumo normos ir brigadų dydžiai (' + D.stages.filter((s) => s.crew > 0).length + ' etapų)');
 // etalonas: ~130 m² namo trukmė artima tyrimo trukmei (kalibravimas)
 const ref = sim('seimos-100'), ctx = S.prepare(P['seimos-100'], ref.e, {});
-const near = ctx.stages.filter((s) => s.src.crew && s.byQty && !s.src.qtyGroup).every((s) => Math.abs(s.dur.mode / (s.src.durationWorkdays.mode * (s.src.scalesWithArea ? ctx.scale : 1)) - 1) < 0.12);
+const near = ctx.stages.filter((s) => s.src.crew && s.byQty && !s.src.qtyGroup).every((s) => Math.abs(s.dur.mode / (s.src.durationWorkdays.mode * (s.src.scalesWithArea ? ctx.scale : 1) * N.Core.PriceBook.market.dur) - 1) < 0.12); // tyrimo trukmė × rinka +10 % (2026-12-20)
 chk(near, 'etaloninio namo (seimos-100) etapų trukmė ≈ tyrimo trukmė (±12 %)');
 // kiekiai keičia trukmę: rūsys ilgina pamatus, šlaitas – sklypo paruošimą
 const base = sim('seimos-100').s, rus = sim('su-rusiu').s, slope = sim('sklypas').s;
