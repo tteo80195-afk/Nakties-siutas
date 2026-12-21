@@ -15,12 +15,12 @@ Pildo KOKYBĖ (Q) po kiekvieno P suliejimo, tik iš to paleidimo rezultatų (tes
 | 4 | „Spustelėk ir eik“ nesėkmės (V3) | 0 | greita imtis: maršrutai **0 / 20**, pro duris **0 / 70** ✅ (2276bd5 pilna imtis: 295 / 798) – pilna imtis laukia 13:50 | ✅ | 8958100 | 2026-12-21 | `kokybe-vaikscioti` (2, 5) |
 | 5 | Kiaurai baldų / laiptų šonų / tvorų | 0 % | baldai **0 / 2735**, laiptų anga **0 / 85**, tvora **0 / 468** ✅ (52 šablonai); atskirai: trečiu asmeniu pradžia baldo viduje 1 / 52 | ✅ | 1687c5b | 2026-12-21 | `kokybe-kliutys` (VISI) |
 | 5a | Kiekvienas kambarys pasiekiamas pėsčiomis nuo įėjimo (su baldais) | 0 nepasiekiamų | ⏳ perleidžiama (pilname paleidime viršyta 20 min riba – apkrova); paskutinė greita imtis bf61efe: žr. vartai.md | ⏳ | 1687c5b | 2026-12-21 | perleidžiama |
-| 6 | Visi šablonai: konsolės klaidos / įspėjimai / baldai per stogą | 0 / 0 / 0 | ⏳ perleidžiama (pilname paleidime viršyta 20 min riba – apkrova); paskutinė greita imtis bf61efe: žr. vartai.md | ⏳ | 1687c5b | 2026-12-21 | perleidžiama |
+| 6 | Visi šablonai: konsolės klaidos / įspėjimai / baldai per stogą | 0 / 0 / 0 | 311 rodomų šablonų: klaidų **0**, įspėjimų atidarant **0**; **įkeliant – three.js „build/three.min.js deprecated“** ❌; baldai per stogą **0** ✅; normų įspėjimų 0 ✅; sklype 0 ✅. Atskirai: baldai per sienas **31 / 311** (veidrodžiai, unitazai, spinta; 9be7c18 – 1) → I / FABLE | ❌ | 1687c5b | 2026-12-21 | `kokybe-sablonai` (VISI) |
 | 7a | Greitas namas be normų įspėjimų (P1) | 0 | ⏳ perleidžiama (pilname paleidime viršyta 20 min riba – apkrova); paskutinė greita imtis bf61efe: žr. vartai.md | ⏳ | 1687c5b | 2026-12-21 | perleidžiama |
 | 7 | Durni dizainai (fuzz ≥ 500): atmesti su paaiškinimu, 0 € įkainota | 100 % / 0 | ⏳ perleidžiama (pilname paleidime viršyta 20 min riba – apkrova); paskutinė greita imtis bf61efe: žr. vartai.md | ⏳ | 1687c5b | 2026-12-21 | perleidžiama |
 | 8 | Siena už sklypo | 0 | ⏳ perleidžiama (pilname paleidime viršyta 20 min riba – apkrova); paskutinė greita imtis bf61efe: žr. vartai.md | ⏳ | 1687c5b | 2026-12-21 | perleidžiama |
 | 9 | Visi laiptų tipai: matomi iš viršaus ir 0 įstrigimų | 0 | tiesūs, L, U, į rūsį ✅; **sraigtiniai – neužlipami** (įstringama 1,98 m) ❌; lipant tiesiais trečiu asmeniu figūra matoma 5 / 6 | ❌ | 1687c5b | 2026-12-21 | `kokybe-vaikscioti` (4) |
-| 10 | Z-fighting detektorius | 0 plokštumų | ⏳ perleidžiama (pilname paleidime viršyta 20 min riba – apkrova); paskutinė greita imtis bf61efe: žr. vartai.md | ⏳ | 1687c5b | 2026-12-21 | perleidžiama |
+| 10 | Z-fighting detektorius | 0 plokštumų | **103 / 104** tikrintų šablonų: gatvės šiukšliadėžės ↔ gatvė (`ground/det-bin` ↔ `ground/gl-street`), bordiūras ↔ zona (`ground/det-kerb`) → GRAFIKA LAUKAS | ❌ | 1687c5b | 2026-12-21 | `kokybe-sablonai` (g, VISI) |
 | 10a | Kolonos nestovi ant baldų / durų angose | 0 | per baldus **13 / 136**, durų angose **14 / 136** | ❌ | 1687c5b | 2026-12-21 | `kokybe-kolonos` |
 | 10b | Kolonos nestovi laiptuose | 0 | **0** ✅ | ✅ | 1687c5b | 2026-12-21 | `kokybe-kolonos` (1a) |
 | 11 | FPS ≥ 60 vidutiniame, ≥ 30 silpname (tikras GPU) | ≥ 60 / ≥ 30 | **nepatikrinta – savininko langas neatidarytas** (konteineryje tik programinis GPU; `node tests/kokybe-nasumas.js` su tikru GPU tikrina automatiškai) | ➖ | – | – | `kokybe-nasumas` |
@@ -42,6 +42,20 @@ Pildo KOKYBĖ (Q) po kiekvieno P suliejimo, tik iš to paleidimo rezultatų (tes
 | 27 | Viskas namuose (docs/VISKAS-NAMUOSE.md) | visos „yra“ | **100 iš 123** eilučių „yra“ (81 %), „nėra“ – 23 | ❌ | 1687c5b | 2026-12-21 | `docs/VISKAS-NAMUOSE.md` (`node tests/fable-viskas.js`) |
 | 30 | Grafikos balas (savininko galerija, 8 kadrai 1600 × 900; riba 8 / 10 kiekvienam) + automatiniai matai | ≥ 8 / 10; matai nekrinta | balas – **vertina kritikas** (kadrai `docs/reports/galerija/`); matai 7cc7c5b: vienspalvių blokų dalis – lauke-diena 19 %, lauke-vakaras 34 %, kiemas-baseinas-trinkeles 20 %, epoksidines-grindys 56 %, svetaine-diena 70 %, svetaine-vakaras 47 %, vonia 53 %, virtuve 68 %; **lubos rusvos**: RGB [118, 106, 86] (baltumas 0.73, riba ≥ 0,9); **AO kampuose nėra** (sienos ir lubų sandūra 1, riba < 0,93); augalai: 29 vnt., trikampių vid. 3230 / max 23088, lapų kortelių 39 | ❌ | 7cc7c5b | 2026-12-21 | `node tests/kokybe/galerija.js` |
 
+### Aruodo radiniai (kritikas 31, 1687c5b3) – „Kas taiso“
+
+| # | Kriterijus | Riba | Dabar | Būsena | Kas taiso | Data | Testas |
+|---|---|---|---|---|---|---|---|
+| A | **KRITINĖ**: fasado plotas ≤ perimetras × aukštis | 0 | šablonuose ✅ 12 / 12 mansardinių (zonos ir sąmata); **kritiko 6 namo 2 a. fasadas 1 670 m² / 110 240 €** (rankinis) – apsaugos dar nėra | ❌ | FABLE-B | 2026-12-21 | `kokybe-aruodas` (A) |
+| B | Priestato stogas nekyla virš kraigo | 0 | šablonuose ✅ (1 su keliais stogais imtyje); kritiko atvejis – rankinis | ❌ | FABLE-B | 2026-12-21 | `kokybe-aruodas` (B) |
+| C | Garažo vartai iki žemės | ±5 cm | **12 / 12** – vartai +45 cm, grindys +46 cm (eil. 28) | ❌ | FABLE-B | 2026-12-21 | `kokybe-garazas` |
+| D | Pakeitus vonios plotą gretimas kambarys nesideformuoja | 0 | ✅ 4 / 4 šablonai (plotis +0,5 m – kaimynai lieka stačiakampiai); kritiko atvejis – rankinis | ❌ | FABLE-B | 2026-12-21 | `kokybe-aruodas` (D) |
+| E | Ištrynus kambarį nelieka baldų / šviestuvų | 0 | **4 / 4 blogai**: ištrynus sandėliuką / prieškambarį / WC lieka spinta, lentyna, unitazas, lubinis šviestuvas | ❌ | FABLE-B | 2026-12-21 | `kokybe-aruodas` (E) |
+| F | Kraigo kryptis (pasirenkama / teisinga) | taip | testo dar nėra | ➖ | IŠORĖ | 2026-12-21 | – |
+| G | Laiptai su pasukamomis pakopomis | yra | **nėra** (eil. 25) | ❌ | P | 2026-12-21 | `kokybe-architektura` |
+| H | Arkinis langas ir vitrinos > 4 m | yra | **nėra**: langų tipuose arkinio nėra, didžiausio pločio lauko nėra | ❌ | VARIANTAI | 2026-12-21 | `kokybe-aruodas` (V) |
+| I | Namo įkasimas į šlaitą | yra | testo dar nėra | ➖ | FABLE-B | 2026-12-21 | – |
+
 ## Statybininko versija
 
 Savininkas 2026-12-21: „Padaryk ir statybininko versiją.“ STATYBININKAS (`darbas/statybininkas`) daro 1 ir 4, KAINOS – 5. Testas `tests/kokybe-statybininkas.js` (vartuose).
@@ -57,4 +71,4 @@ Savininkas 2026-12-21: „Padaryk ir statybininko versiją.“ STATYBININKAS (`d
 | S6 | STR normos su formulėmis | yra | **iš dalies**: normų radiniai yra, bet patikrinimo išvestyje formulių nėra (formulės tik po „Kodėl?“ – automatiškai nerandamos) | ❌ | 1687c5b | 2026-12-21 | `kokybe-statybininkas` (S6) |
 | S7 | Dokumentai su konstrukcijų ir inžinerijos lapais | yra | **iš dalies**: brėžiniai, PDF, pjūviai / konstrukcijos yra; inžinerijos lapų `N.Drawings` sąraše nerasta | ❌ | 1687c5b | 2026-12-21 | `kokybe-statybininkas` (S7) |
 | 28 | Garažo grindys žemės lygyje, vartai iki žemės (visi šablonai su garažu) | ±5 cm | **12 / 12 netinka**: grindys +46 cm, vartų apačia +45 cm virš žemės prie vartų (100 šablonų su garažu, tikrinta kas 8-as) | ❌ | 1687c5b | 2026-12-21 | `kokybe-garazas` |
-| 29 | Aruodo namų atitikimas | ≥ 90–95 % | kritikas 31: 2 namas **88 %**, 3 – **78 %**, 4 – **83 %**, 5 – **80 %** | ❌ | – | 2026-12-21 | kritikas / koordinatorius |
+| 29 | Aruodo namų atitikimas | ≥ 90–95 % | kritikas 31 (1687c5b3): 1) **90 %**, 2) **88 %**, 3) **78 %**, 4) **83 %**, 5) **80 %**, 6) **70 %** | ❌ | 1687c5b | 2026-12-21 | kritikas / koordinatorius |
