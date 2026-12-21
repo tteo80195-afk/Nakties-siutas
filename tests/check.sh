@@ -160,6 +160,7 @@ echo "--- K1/K2/P2/P3 sklypo ribos (P)"; timeout 1200 node $R/tests/p-ribos.js 2
 echo "--- P1 Greitas namas (P)"; timeout 1200 node $R/tests/p-greitas-namas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- A11/A12 Namas pagal norus (P)"; timeout 600 node $R/tests/p-pagal-norus.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- N2 slaptos durys ėjimo režime (P)"; timeout 600 node $R/tests/p-slaptos-durys.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- VARIANTAI katalogas programoje (P)"; timeout 600 node $R/tests/p-variantai-programoje.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- auksiniai vaizdai (V2-E0)"; timeout 900 node "$R/tests/golden.js" --check 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 # V2: auksiniai vaizdai negali keistis be įrašo docs/golden-changes.md
 if [ -n "$(cd "$R" && git diff --name-only HEAD -- tests/golden 2>/dev/null)" ] && [ -z "$(cd "$R" && git diff --name-only HEAD -- docs/golden-changes.md 2>/dev/null)" ]; then echo "KRITO: tests/golden pakeisti be įrašo docs/golden-changes.md"; bad=1; fi

@@ -4295,6 +4295,16 @@
   "{l} pasiekiamas tik laiptais – laiptai pridėti automatiškai (galite juos perkelti).": "{l} can only be reached by stairs – stairs were added automatically (you can move them).",
   "„{n}“ nepadėtas – rūsys statomas tik po namu (po aukščiau esančiomis patalpomis).": "“{n}” was not placed – a basement can only be built under the house (under the rooms above).",
   "Laiptams automatiškai vietos nerasta – padidinkite holą ar koridorių arba įdėkite laiptus patys: „Baldai“ → „Laiptai“.": "No place for stairs was found automatically – enlarge the hall or corridor, or add stairs yourself: “Furniture” → “Stairs”.",
+  "Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo išlaidos rodomos eurais; viršijus biudžetą – įspėjama, statybos nestabdomos.": "Time runs faster: one working day lasts a second or less. Each stage's cost is shown in euros; going over the budget shows a warning, construction is not stopped.",
+  "Etapui „{s}“ viršijamas biudžetas.": "Stage “{s}” goes over the budget.",
+  "Simuliacija bus pradėta iš naujo – pastatytas namas dings iš simuliacijos.": "The simulation will restart – the built house will disappear from the simulation.",
+  "Simuliacija bus sustabdyta.": "The simulation will be stopped.",
+  "Rinktis iš katalogo": "Choose from the catalogue",
+  "Katalogas": "Catalogue",
+  "Įkeliamas katalogas…": "Loading the catalogue…",
+  "Pasirinkta: {n}": "Selected: {n}",
+  "Katalogo įkelti nepavyko. Patikrinkite ryšį ir pabandykite dar kartą.": "The catalogue could not be loaded. Check the connection and try again.",
+  "Stogo danga": "Roof covering",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;
