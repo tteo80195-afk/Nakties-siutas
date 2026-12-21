@@ -1,6 +1,6 @@
 # Testuotojo radiniai T10, T15, T18, T19 – regresijos testas
 
-Paleidimas: `node tests/tab-fokusas.js` (Playwright, 1440×900; veiksmai – spustelėjimai ir klaviatūra). Data: 2026-12-19.
+Paleidimas: `node tests/tab-fokusas.js` (Playwright, 1440×900; veiksmai – spustelėjimai ir klaviatūra). Data: 2026-12-21.
 
 **Rezultatas: 18/18.**
 
@@ -21,8 +21,8 @@ Paleidimas: `node tests/tab-fokusas.js` (Playwright, 1440×900; veiksmai – spu
 | T18 | pranešimas „✓ Langai“ neuždengia mygtukų | OK | laisva vieta |
 | T18 | pranešimas „✓ Kaina“ neuždengia mygtukų | OK | laisva vieta |
 | T18 | pranešimas „Šablonas „Šeimos namas“ “ neuždengia mygtukų | OK | laisva vieta |
-| T18 | mygtukuose nėra „Pataisyti: Taikyti:“ | OK | mygtukų 2, pasikartojančių 0 |
-| T19 | įrankis „Kambarys“ toje pačioje vietoje (5 aukštai) | OK | pradžia: 443; + aukštas: 443; + rūsys: 443; + aukštas (3): 443; + rūsys (2): 443 |
+| T18 | mygtukuose nėra „Pataisyti: Taikyti:“ | OK | mygtukų 0, pasikartojančių 0 |
+| T19 | įrankis „Kambarys“ toje pačioje vietoje (5 aukštai) | OK | pradžia: 494; + aukštas: 494; + rūsys: 494; + aukštas (3): 494; + rūsys (2): 494 |
 | — | be konsolės klaidų | OK |  |
 
 Pranešimo vietos: ✓ Langai → nieko; ✓ Kaina → nieko; Šablonas „Še → nieko.

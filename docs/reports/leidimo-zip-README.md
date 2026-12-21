@@ -1,6 +1,6 @@
 # Šeimos namas – statybos leidimo paketas (juodraštis)
 
-Sugeneruota 2026-12-19 programa „Namo konfigūratorius“. Tai projektinių pasiūlymų juodraštis: jį peržiūri, pataiso ir pasirašo atestuotas projekto vadovas, tada pateikia per IS „Infostatyba“.
+Sugeneruota 2026-12-21 programa „Namo konfigūratorius“. Tai projektinių pasiūlymų juodraštis: jį peržiūri, pataiso ir pasirašo atestuotas projekto vadovas, tada pateikia per IS „Infostatyba“.
 
 ## Atsakomybės ribos
 
@@ -10,13 +10,13 @@ Sugeneruota 2026-12-19 programa „Namo konfigūratorius“. Tai projektinių pa
 
 ## Failai
 
-- 01 Projektiniai pasiūlymai.pdf – projektiniai pasiūlymai su spaudais, aiškinamuoju raštu ir brėžiniais (2,9 MB)
-- 02 Brėžiniai.dxf – visi brėžiniai (AutoCAD 2000, sluoksniai, matmenys) (912 kB)
+- 01 Projektiniai pasiūlymai.pdf – projektiniai pasiūlymai su spaudais, aiškinamuoju raštu ir brėžiniais (2,8 MB)
+- 02 Brėžiniai.dxf – visi brėžiniai (AutoCAD 2000, sluoksniai, matmenys) (928 kB)
 - 03 Modelis.ifc – BIM modelis IFC4 (Revit, ArchiCAD) (48 kB)
-- 04 Sąmata.xlsx – sąmata su formulėmis, medžiagų kiekiai, etapai (406 kB)
+- 04 Sąmata.xlsx – sąmata su formulėmis, medžiagų kiekiai, etapai (395 kB)
 - 05 Prielaidos.md – prielaidų sąrašas: kas paimta iš numatytųjų reikšmių ar įvertinta (5 kB)
 - 06 Duomenų kilmė.csv – kilmės ataskaita: kas įvesta naudotojo, kas iš šablono ar numatyta (1 kB)
-- 07 Normų patikra.csv – normų patikrų rezultatai (supaprastinta patikra, ne ekspertizė) (15 kB)
+- 07 Normų patikra.csv – normų patikrų rezultatai (supaprastinta patikra, ne ekspertizė) (14 kB)
 
 ## STR 1.04.04:2017 8 priedo kontrolinis sąrašas
 

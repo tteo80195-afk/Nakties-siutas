@@ -64,10 +64,26 @@
     const rank = (w) => (inR(w) ? (w.rooms.every((id) => id === r.id || !room(p, id).secret) ? 0 : 1) : 2);
     const W0 = Math.min(dt.w, 90);
     /** Laisva vieta sienoje (cm nuo a) plotiui ow – arčiausiai vidurio, ne ant kitų angų (±10 cm). */
+    /** N1: sienos atkarpa [lo, hi] (cm nuo a), kurią liečia kambario q kraštinės (ištisinė siena gali eiti pro kelis kambarius). */
+    const span = (w, q) => {
+      const L = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], tol = (w.t || 12) / 2 + 3;
+      let lo = Infinity, hi = -Infinity;
+      for (let i = 0; i < q.pts.length; i++) {
+        const A = q.pts[i], B = q.pts[(i + 1) % q.pts.length];
+        const off = (P) => Math.abs((P[0] - w.a[0]) * u[1] - (P[1] - w.a[1]) * u[0]), at = (P) => (P[0] - w.a[0]) * u[0] + (P[1] - w.a[1]) * u[1];
+        if (off(A) > tol || off(B) > tol) continue;
+        lo = Math.min(lo, at(A), at(B)); hi = Math.max(hi, at(A), at(B));
+      }
+      return [Math.max(0, lo), Math.min(L, hi)];
+    };
     const spot = (w, ow) => {
       const L = G.dist(w.a, w.b), busy = g.openings.filter((x) => x.wall === w).map((x) => [x.along - x.o.w / 2 - 10, x.along + x.o.w / 2 + 10]);
-      for (let d = 0; d <= L / 2; d += 10) for (const s of [L / 2 - d, L / 2 + d]) {
-        if (s - ow / 2 < 15 || s + ow / 2 > L - 15) continue;
+      // N1: vieta – tik ten, kur siena liečia IR slaptą kambarį, IR kitą (vidaus) kambarį; išorinėje – kur liečia slaptą
+      let [lo, hi] = span(w, r);
+      if (inR(w)) { const q = room(p, w.rooms.find((id) => id !== r.id)); if (q) { const o2 = span(w, q); lo = Math.max(lo, o2[0]); hi = Math.min(hi, o2[1]); } }
+      if (!(hi - lo >= ow + 30)) return null;
+      for (let d = 0; d <= L / 2; d += 10) for (const s of [(lo + hi) / 2 - d, (lo + hi) / 2 + d]) {
+        if (s - ow / 2 < lo + 15 || s + ow / 2 > hi - 15) continue;
         if (!busy.some(([a, b]) => s + ow / 2 > a && s - ow / 2 < b)) return s;
       }
       return null;
