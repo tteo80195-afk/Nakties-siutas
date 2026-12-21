@@ -485,6 +485,14 @@
       };
       build(true);
       if (![0, 1, 2, 3].some((k) => mode[k] === 'slope')) build(false);
+      // vienšlaitis, kurio žemoji pusė remiasi į gretimą stogą (nėra išorinės žemosios pusės): žemoji pusė – bet kuri išorinė (juostos tarp dviejų stogų)
+      if (o.type === 'shed' && ![0, 1, 2, 3].some((k) => mode[k] === 'slope')) {
+        for (const k of axis === 'x' ? [1, 3, 0, 2] : [0, 2, 1, 3]) {
+          if (kind[k] !== 'ext' && kind[k] !== 'extNoOv') continue;
+          kLow = k; build(true);
+          if ([0, 1, 2, 3].some((q) => mode[q] === 'slope')) break;
+        }
+      }
       if (![0, 1, 2, 3].some((k) => mode[k] === 'slope')) return;
       const rr = wr.map((v, k) => (kind[k] === 'ext' ? v + SGN[k] * o.ov : v));
       const mk = (k, pitch, line, z0) => {

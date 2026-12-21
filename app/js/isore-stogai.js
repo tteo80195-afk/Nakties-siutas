@@ -147,6 +147,44 @@
     if (p._rev != null) p._rev++;
     return n0 - (p.roofs || []).length;
   }
+  /* ---------- Keli vienšlaičiai skirtingomis kryptimis ----------
+     Viršutinio aukšto patalpos grupuojamos į stačiakampes juostas (eilės pagal y arba stulpeliai pagal x); kiekviena juosta –
+     atskiras vienšlaitis, gretimų juostų žemosios pusės priešingos (aukštosios sueina viduryje). */
+  function shedBands(p) {
+    const top = N.topLevel(p), G = N.G;
+    const inPart = new Set(); (p.roofs || []).forEach((q) => (q.rooms || []).forEach((id) => inPart.add(id)));
+    const rs = p.rooms.filter((r) => r.level === top && !N.isOutdoor(r) && r.pts && r.pts.length >= 3 && !inPart.has(r.id));
+    if (rs.length < 2) return null;
+    const bb = (r) => { const xs = r.pts.map((q) => q[0]), ys = r.pts.map((q) => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+    const area = (r) => Math.abs(G.area ? G.area(r.pts) : r.pts.reduce((a, q, i) => { const w = r.pts[(i + 1) % r.pts.length]; return a + q[0] * w[1] - w[0] * q[1]; }, 0) / 2);
+    for (const axis of ['y', 'x']) {
+      const k0 = axis === 'y' ? 1 : 0, k1 = k0 + 2, B = rs.map((r) => ({ r, b: bb(r) })).sort((a, b) => a.b[k0] - b.b[k0]);
+      const bands = [];
+      for (const it of B) { const last = bands[bands.length - 1]; if (last && it.b[k0] < last.hi - 20) { last.items.push(it); last.hi = Math.max(last.hi, it.b[k1]); } else bands.push({ items: [it], lo: it.b[k0], hi: it.b[k1] }); }
+      if (bands.length < 2) continue;
+      // juosta turi būti stačiakampis: patalpų plotų suma = apgaubiančio stačiakampio plotas
+      const okBands = bands.every((bd) => { const x0 = Math.min(...bd.items.map((i) => i.b[0])), y0 = Math.min(...bd.items.map((i) => i.b[1])), x1 = Math.max(...bd.items.map((i) => i.b[2])), y1 = Math.max(...bd.items.map((i) => i.b[3])); return Math.abs(bd.items.reduce((a, i) => a + area(i.r), 0) - (x1 - x0) * (y1 - y0)) < 0.02 * (x1 - x0) * (y1 - y0); });
+      if (okBands) return { axis, bands: bands.map((bd) => bd.items.map((i) => i.r.id)) };
+    }
+    return null;
+  }
+  function splitSheds(p, opts) {
+    opts = opts || {};
+    const sb = shedBands(p);
+    if (!sb) return { ok: false, why: 'viršutinio aukšto patalpos nesidėsto į stačiakampes juostas', n: 0 };
+    removeSheds(p);
+    const DIRS = sb.axis === 'y' ? ['N', 'S'] : ['W', 'E'], pitch = opts.pitch || 10;
+    p.roofs = (p.roofs || []).concat(sb.bands.map((ids, i) => ({ id: 'rf-shed' + (i + 1), rooms: ids, type: 'shed', dir: (opts.dirs || [])[i] || DIRS[i % 2], pitch, overhang: opts.overhang != null ? opts.overhang : 30, shedAuto: true })));
+    if (p._rev != null) p._rev++;
+    return { ok: true, why: '', n: sb.bands.length, axis: sb.axis };
+  }
+  function removeSheds(p) {
+    const n0 = (p.roofs || []).length;
+    p.roofs = (p.roofs || []).filter((q) => !q.shedAuto);
+    if (!p.roofs.length) delete p.roofs;
+    if (p._rev != null) p._rev++;
+    return n0 - (p.roofs || []).length;
+  }
   function applyForm(p, formId, opts) {
     opts = opts || {};
     const f = form(formId), changes = [];
@@ -328,5 +366,5 @@
   I.windows = { list: windows, add: addWindow, remove: removeWindow, presets: () => Object.keys(N.ROOF_WIN || {}).filter((k) => /^(sky|dormer)-/.test(k)).map((k) => Object.assign({ preset: k }, N.ROOF_WIN[k])) };
 
   if (N.Core && N.Core.facade && N.Core.facade.attach) I.attach = N.Core.facade.attach; // priestatai (balkonas, veranda…) – core/facade.js
-  I.roofs = Object.assign(I.roofs || {}, { forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, lowerGroups, coverLower, removeLower, placeDormers, removeIsoDormers });
+  I.roofs = Object.assign(I.roofs || {}, { forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, lowerGroups, coverLower, removeLower, shedBands, splitSheds, removeSheds, placeDormers, removeIsoDormers });
 })();

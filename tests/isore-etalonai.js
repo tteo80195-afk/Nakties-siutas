@@ -68,6 +68,20 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
     out.lowHip = run('vila-220', null, (p) => { N.Isore.roofs.coverLower(p, 'hip'); });
     N.App.newFromTemplate('dviaukstis-180'); const lw = N.App.p; const lg = N.Isore.roofs.lowerGroups(lw).length; N.Isore.roofs.coverLower(lw, 'gable');
     out.lowApi = { before: lg, after: N.Isore.roofs.lowerGroups(lw).length, parts: (lw.roofs || []).length, removed: N.Isore.roofs.removeLower(lw), left: (lw.roofs || []).length };
+    // keli vienšlaičiai skirtingomis kryptimis
+    out.sheds = run('su-kabinetu-garazu', null, (p) => { N.Isore.roofs.splitSheds(p); });
+    N.App.newFromTemplate('dviaukstis-180'); const sp = N.App.p; const sr = N.Isore.roofs.splitSheds(sp);
+    const dirs = (sp.roofs || []).filter((q) => q.shedAuto).map((q) => q.dir), faces = N.RoofGeo.model(sp).roofs.filter((q) => q.id.startsWith('rf-shed')).map((q) => (q.faces || []).length);
+    out.shedApi = { ok: sr.ok, n: sr.n, dirs, faces, removed: N.Isore.roofs.removeSheds(sp), left: (sp.roofs || []).length };
+    // balkonas 1 aukšte virš šlaito
+    N.App.newFromTemplate('seimos-100'); const bp = N.App.p;
+    const b0 = N.Core.facade.attach.add(bp, { kind: 'balcony', level: 0, side: 'S' });          // lygioje vietoje – atmetama
+    const b1 = N.Core.facade.attach.add(bp, { kind: 'balcony', level: 0, side: 'S', raised: true }); // aiškiai prašoma – leidžiama
+    const bl = N.Core.facade.attach.lines(bp).filter((q) => /šlaito/.test(q.name || ''));
+    N.App.newFromTemplate('seimos-100'); const sl = N.App.p; sl.site = sl.site || {}; sl.site.points = [{ x: -2000, y: -2000, z: -45 }, { x: 4000, y: -2000, z: -45 }, { x: -2000, y: 4000, z: -1245 }]; sl._rev++;
+    const bs = N.Core.facade.attach.add(sl, { kind: 'balcony', level: 0, side: 'S' });   // šlaite – leidžiama be raised
+    out.balcSlope = { ok: bs.ok, raised: !!(bs.attach && bs.attach.raised) };
+    out.balc = { r0: b0.ok, why0: b0.why || '', r1: b1.ok, raised: !!(b1.attach && b1.attach.raised), post: bl.length, est: N.estimate(bp).total };
     // aikštelės API: pridėti / pakeisti / pašalinti
     N.App.newFromTemplate('zalias-130'); const q = N.App.p;
     const d0 = N.Isore.roofs.defaultDeck(q, 'main', { share: 0.3, corner: 'nv' }); N.Isore.roofs.setDeck(q, d0, 'main');
@@ -78,7 +92,7 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
     out.api = { a1, a2, gone: !N.RoofGeo.model(q).roofs[0].deck, clone: !!N.clone };
     return out;
   });
-  const API = R.api, LOW = R.lowApi; delete R.api; delete R.lowApi;
+  const API = R.api, LOW = R.lowApi, SH = R.shedApi, BAL = R.balc, BS = R.balcSlope; delete R.balc; delete R.balcSlope; delete R.api; delete R.lowApi; delete R.shedApi;
   const all = Object.entries(R);
   for (const [k, v] of all) chk(v.ok && v.holes === 0 && v.total > 0, `${k}: ${v.tpl} ${v.form || '(šablono stogas)'} – stogai ${v.types.join(' + ')}, skylių ${v.holes}/${v.n}, sąmata ${Math.round(v.total)} €${v.ok ? '' : ' – ' + v.why}`);
   chk(R.hips.types.filter((t) => t.startsWith('hip')).length === 2, 'keli keturšlaičiai: pagrindinis ir garažo stogai abu keturšlaičiai');
@@ -90,6 +104,9 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
   chk(API.a1 > 10 && API.a2 > 0 && API.a2 < API.a1 * 0.6 && API.gone, `aikštelės API: ${API.a1 && API.a1.toFixed(1)} → ${API.a2 && API.a2.toFixed(1)} m² → pašalinta`);
   chk(LOW.before === 1 && LOW.after === 0 && LOW.parts === 1 && LOW.removed === 1 && LOW.left === 0, `stogas virš viso kontūro: ${LOW.before} grupė → ${LOW.after}, pridėta ir pašalinta`);
   chk(R.lowShed.types.some((t) => t.startsWith('shed')) && R.lowHip.types.filter((t) => t.startsWith('hip')).length >= 1, 'apatinio aukšto priestatas: vienšlaitis / keturšlaitis');
+  chk(SH.ok && SH.n >= 2 && new Set(SH.dirs).size >= 2 && SH.faces.every((f) => f >= 1) && SH.removed === SH.n && SH.left === 0, `keli vienšlaičiai: ${SH.n} juostos, kryptys ${SH.dirs.join('/')}, šlaitų ${SH.faces.join('/')}`);
+  chk(!BAL.r0 && BAL.r1 && BAL.raised && BAL.post === 1 && BAL.est > 0, `balkonas 1 aukšte: lygioje vietoje atmestas (${BAL.why0.slice(0, 40)}…), raised – leidžiamas, stulpų eilutė sąmatoje`);
+  chk(BS.ok && BS.raised, 'balkonas 1 aukšte šlaitiniame sklype leidžiamas be papildomo prašymo');
   chk(errs.length === 0, 'puslapio klaidų nėra' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   console.log(bad ? `\nISORE-ETALONAI: ${bad} KLAIDŲ (${ok} ✓)` : `\nISORE-ETALONAI: OK (${ok} ✓)`);
   await b.close(); srv.close();

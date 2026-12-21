@@ -128,6 +128,13 @@
     } else if (sel.id === 'main' && (p.roofs || []).some((q) => q.lowerAuto)) {
       h += `<h3>${esc(t('Apatinio aukšto stogas (virš viso kontūro)'))}</h3><div class="chips"><button class="chip" data-act="lower" data-k="x">${esc(t('Pašalinti'))}</button></div>`;
     }
+    /* keli vienšlaičiai skirtingomis kryptimis (viršutinio aukšto juostos) */
+    if (sel.id === 'main' && I.roofs.shedBands) {
+      const sb = I.roofs.shedBands(p), has = (p.roofs || []).some((q) => q.shedAuto);
+      if (sb || has) h += `<h3>${esc(t('Keli vienšlaičiai skirtingomis kryptimis'))}</h3><div class="chips">` + (has
+        ? `<button class="chip" data-act="sheds" data-k="x">${esc(t('Pašalinti'))}</button>`
+        : `<button class="chip" data-act="sheds" data-k="add">${esc(t('Padalyti į juostas'))} (${sb.bands.length})</button>`) + '</div>';
+    }
     /* terasos aikštelė ant žalio / membraninio plokščio stogo */
     if (!pitched && ((N.ROOF_TYPES[rec.type] || {}).flat) && rec.type !== 'terrace' && I.roofs.setDeck) {
       const RO = N.RoofGeo.roofObj(p, sel.id), has = RO && RO.deck;
@@ -153,6 +160,7 @@
     const K = I.attach.kinds();
     h += `<label class="f">${esc(t('Tipas'))}<select data-act="att-kind">${Object.keys(K).map((k) => opt(k, K[k].name, k === ST.att.kind)).join('')}</select></label>`;
     const SIDES = { S: 'Pietų', N: 'Šiaurės', E: 'Rytų', W: 'Vakarų' };
+    if (ST.att.kind === 'balcony') h += `<label class="f">${esc(t('Aukštas'))}<select data-act="att-lvl"><option value="top"${ST.att.low ? '' : ' selected'}>${esc(t('Viršutinis aukštas'))}</option><option value="low"${ST.att.low ? ' selected' : ''}>${esc(t('1 aukštas (virš šlaito, ant stulpų)'))}</option></select></label>`;
     h += `<label class="f">${esc(t('Pusė'))}<select data-act="att-side">${Object.keys(SIDES).map((k) => opt(k, t(SIDES[k]), k === (ST.att.side || 'S'))).join('')}</select></label>`;
     h += `<label class="f">${esc(t('Plotis, cm'))}<input type="number" step="10" min="100" max="1200" data-act="att-w" value="${ST.att.w || K[ST.att.kind].w}"></label><label class="f">${esc(t('Gylis, cm'))}<input type="number" step="10" min="60" max="800" data-act="att-d" value="${ST.att.d || K[ST.att.kind].d}"></label>`;
     h += `<button class="btn" data-act="att-add">${esc(t('Pridėti'))}</button>`;
@@ -182,6 +190,10 @@
       return done(r.ok ? t('Kaminas pridėtas; aukštis') + ' ' + r.info.height + ' cm (' + r.info.rule + ')' : r.why);
     }
     if (a === 'chim-del') { I.chimneys.remove(p, b.dataset.id); return done(''); }
+    if (a === 'sheds') {
+      if (b.dataset.k === 'x') { I.roofs.removeSheds(p); return done(''); }
+      const r = I.roofs.splitSheds(p); return done(r.ok ? t('Vienšlaičiai pridėti') : t(r.why));
+    }
     if (a === 'lower') {
       const k = b.dataset.k;
       if (k === 'x') { I.roofs.removeLower(p); return done(''); }
@@ -195,7 +207,7 @@
       return done('');
     }
     if (a === 'rail') { I.railings.setStyle(p, b.dataset.id); return done(''); }
-    if (a === 'att-add') { const r = I.attach.add(p, { kind: ST.att.kind, side: ST.att.side || 'S', w: ST.att.w, d: ST.att.d, level: ST.att.kind === 'balcony' ? Math.max(1, N.topLevel(p)) : undefined }); return done(r.ok ? t('Pridėta') : r.why); }
+    if (a === 'att-add') { const r = I.attach.add(p, { kind: ST.att.kind, side: ST.att.side || 'S', w: ST.att.w, d: ST.att.d, level: ST.att.kind === 'balcony' ? (ST.att.low ? 0 : Math.max(1, N.topLevel(p))) : undefined, raised: !!(ST.att.kind === 'balcony' && ST.att.low) }); return done(r.ok ? t('Pridėta') : r.why); }
     if (a === 'att-del') { I.attach.remove(p, b.dataset.id); return done(''); }
     if (a === 'soffit') { p.exterior = p.exterior || {}; if (b.dataset.id) p.exterior.soffit = b.dataset.id; else delete p.exterior.soffit; p._rev = (p._rev || 0) + 1; return done(''); }
     if (a === 'fascia') { p.exterior = p.exterior || {}; if (b.dataset.id === '#3a3d41') delete p.exterior.fasciaColor; else p.exterior.fasciaColor = b.dataset.id; p._rev = (p._rev || 0) + 1; return done(''); }
@@ -211,6 +223,7 @@
     else if (a === 'chim') ST.chim = el.value;
     else if (a === 'att-kind') { ST.att.kind = el.value; ST.att.w = null; ST.att.d = null; }
     else if (a === 'att-side') ST.att.side = el.value;
+    else if (a === 'att-lvl') ST.att.low = el.value === 'low';
     else if (a === 'att-w') ST.att.w = +el.value || null;
     else if (a === 'att-d') ST.att.d = +el.value || null;
     else return false;

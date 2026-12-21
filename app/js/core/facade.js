@@ -948,6 +948,12 @@
     carport: { name: 'Automobilio stoginė (carport)', w: 300, d: 550, level: 0, roof: 'flat', posts: true, free: true, h: 250 },
     pergola: { name: 'Pavėsinė', w: 360, d: 360, level: 0, roof: 'slats', posts: true, free: true, h: 250 },
   };
+  /** Žemės nuokrypis po balkono išorine briauna: grindų aukštis − reljefas (cm); 1 aukšto balkonas virš šlaito remiasi į stulpus. */
+  function attDrop(p, a) {
+    const z0 = N.levelZ ? N.levelZ(p, a.level) : 0, cx = a.a[0] + a.u[0] * a.w / 2 + a.n[0] * a.d, cy = a.a[1] + a.u[1] * a.w / 2 + a.n[1] * a.d;
+    let g = -45; try { const v = N.Terrain && N.Terrain.ground ? N.Terrain.ground(p, cx, cy) : -45; if (isFinite(v)) g = v; } catch (e) { /* be reljefo */ }
+    return Math.max(0, z0 - g);
+  }
   const attList = (p) => ((p.exterior && p.exterior.attach) || []).slice();
   function attPlace(p, kind, level, side, w) {
     const polys = N.levelPolys(p, level);
@@ -990,7 +996,8 @@
       const top = N.topLevel(p);
       const level = spec.level != null ? spec.level : K.level;
       if (level > top) return { ok: false, why: 'tokio aukšto nėra' };
-      if (spec.kind === 'balcony' && level < 1) return { ok: false, why: 'balkonui reikia antro ar aukštesnio aukšto' };
+      // balkonas 1 aukšte (level 0) – tik virš šlaito (žemė po išorine briauna ≥ 60 cm žemiau grindų) arba kai aiškiai prašoma (spec.raised)
+      const raisedWanted = spec.kind === 'balcony' && level < 1;
       const w = N.clamp(+spec.w || K.w, 100, 1200), d = N.clamp(+spec.d || K.d, 60, 800);
       const pl = attPlace(p, spec.kind, level, spec.side || 'S', w);
       if (!pl) return { ok: false, why: 'nepavyko rasti sienos' };
@@ -999,6 +1006,11 @@
       p.exterior = p.exterior || {};
       p.exterior.attach = p.exterior.attach || [];
       const rec = { id: N.uid('at'), kind: spec.kind, level, a, u: pl.u, n: pl.n, w, d };
+      if (raisedWanted) {
+        const drop = attDrop(p, rec);
+        if (!spec.raised && drop < 60) return { ok: false, why: 'balkonui 1 aukšte reikia šlaito (žemė ≥ 60 cm žemiau grindų) arba antro aukšto; kai norite vis tiek – raised: true' };
+        rec.raised = true;
+      }
       if (spec.rail) rec.rail = spec.rail;
       if (K.free) rec.free = true;
       p.exterior.attach.push(rec);
@@ -1044,6 +1056,7 @@
           push('STO-06', A, 'm²', t('plokštė'), `${nf(a.w / 100, 1)} × ${nf(a.d / 100, 1)} m`);
           push('STD-08', A, 'm²', t('grindų danga'), `${nf(A, 1)} m²`);
           push('STO-07', per, 'm', t('turėklai'), `${nf(a.w / 100, 1)} + 2 × ${nf(a.d / 100, 1)} m`);
+          if (a.raised || a.level < 1) { const dr = attDrop(p, a), np = Math.max(2, Math.ceil(a.w / 250) + 1); push('SIJ-02', np * (dr + 22) / 100, 'm', t('stulpai virš šlaito'), `${np} stulpai × ${nf((dr + 22) / 100, 1)} m (žemė ${nf(dr / 100, 1)} m žemiau grindų)`); }
         } else if (a.kind === 'canopy' && a.style === 'glass') {
           push('STD-10', Math.max(1, Math.ceil(A / 0.92)), 'vnt', t('stiklinis stogelis'), `${nf(A, 1)} m² ÷ 0,92 m² (78×118 stoglangio analogas)`);
           push('SIJ-02', 2.0, 'm', t('kronšteinai'), '2 plieniniai kronšteinai po ~1 m');
