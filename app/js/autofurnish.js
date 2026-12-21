@@ -753,7 +753,14 @@
       R.wall('shoe-bench', { zones: frontZone(60), score: (c) => -R.doorDist([c.o.x, c.o.y]) * 0.05, optional: true });
       R.wall('hall-mirror', { zones: frontZone(50), score: (c) => -c.e.items * 20, optional: true });
     },
-    corridor(R) { if (R.minSide >= 170) R.wall('shoe-cabinet', { zones: frontZone(90), score: cornerScore, optional: true }); },
+    corridor(R) {
+      // koridorius neturi likti tuščias: batų spintelė (siauresniame – su mažesne laisva zona), komoda ir veidrodis erdvesniame
+      let ok = false;
+      if (R.minSide >= 170) ok = !!R.wall('shoe-cabinet', { zones: frontZone(90), score: cornerScore, optional: true });
+      else if (R.minSide >= 125) ok = !!R.wall('shoe-cabinet', { zones: frontZone(65), score: cornerScore, optional: true });
+      if (R.area >= 8 && R.minSide >= 150) { R.wall('sideboard', { zones: frontZone(85), score: (c) => -c.e.items * 30 + cornerScore(c) * 0.1, optional: true }); R.wall('hall-mirror', { zones: frontZone(30), score: (c) => -c.e.items * 20, optional: true }); }
+      return ok;
+    },
     tech(R) {
       R.wall('heatpump-in', { zones: frontZone(70), score: cornerScore, optional: true });
       R.wall('recup', { zones: frontZone(70), score: cornerScore, optional: true });

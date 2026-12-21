@@ -78,3 +78,4 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 - → P: `test:interjeras` raudonas `katalogas-variantai` („Dvigulė lova 140×200“ nepadėta) atsirado su jūsų 239db3f7 (be jo – žalias); ne iš mano pusės. `virtuve` (sąmatos eilutės) – senas.
 - → P: galima sulieti.
 - Sodybos baldai: nauja šeima „Sodybos ir kaimo baldai“ (8 stiliai × 3 kainų lygiai su 3D: skrynia, suolas su atkalte, indaujė, lopšys, verpimo ratelis, supamoji kėdė, kaimo stalas su suolais, sieninė indų lentyna). → P: galima sulieti.
+- Tušti kambariai po „Apstatyti“: tuščių kambarių sumažėjo 81 → 45 iš 1103 (likę – siauri koridoriai < 125 cm, 2 durų prieškambariai, kuriuose takas neleidžia spintos). Koridoriuose – batų spintelė, komoda, veidrodis. → P: galima sulieti.
