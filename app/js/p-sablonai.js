@@ -84,9 +84,9 @@
     o.Hb = Math.max(200, r10(230 * g));
     delete o.wing; delete o.garage; delete o.after;
     let top, bot;
-    if (tiny && two && nb === 1 && o.knee) {
-      // labai mažas namas su mansarda (vasarnamis ~40 m²): apačioje svetainė su virtuvėle, vonia ir prieškambaris,
-      // sraigtiniai laiptai siaurame hole; mansardoje – vienas miegamasis ir nedidelis sandėliukas
+    if (tiny && two && nb <= 2) {
+      // labai mažas namas su mansarda ar keliais aukštais (vasarnamis ~40 m², 2 aukštai ~50 m²): apačioje svetainė su
+      // virtuvėle, vonia ir prieškambaris, sraigtiniai laiptai siaurame hole; viršuje – 1–2 miegamieji (vienam – ir sandėliukas)
       o.Lw = Math.max(280, r10(330 * g));
       o.Cw = 180; o.Ht = Math.max(190, r10(230 * g)); o.Hb = Math.max(150, r10(190 * g));
       o.upper.stairs = 'stairs-spiral';
@@ -94,7 +94,8 @@
       bot = [['hall', 'Prieškambaris', '*', { ext: {} }]];
       o.W = o.Lw + Math.max(180, r10(210 * g));
       o.upper.top = [['bedroom', 'Miegamasis', '*']];
-      o.upper.bottom = [['storage', 'Sandėliukas', '*', { win: false }]];
+      o.upper.bottom = nb > 1 ? [['kids', 'Kambarys 2', '*']] : [['storage', 'Sandėliukas', '*', { win: false }]];
+      if (nb > 1) o.Hb = Math.max(o.Hb, 250);
       o.upper.x0 = 0;
     } else if (!two) {
       o.Cw = 120;
@@ -172,6 +173,7 @@
       if (!up2Beds) t[0] = ['office', 'Kabinetas', '*'];
       const b = up2Beds > 1 ? [['kids', 'Kambarys', '*'], ['storage', 'Sandėliukas', 160, { win: false }]] : [['office', 'Poilsio kambarys', '*'], ['storage', 'Sandėliukas', 160, { win: false }]];
       o.upper2 = { height: 270, top: t, bottom: b };
+      if (d.tiny && d.compact) o.upper2 = { height: 270, top: [t[0]], bottom: [b[0]] }; // labai mažas triaukštis – be antros vonios ir sandėliuko
       delete o.knee;
     }
     // rūsiai
@@ -369,9 +371,20 @@
       if (r3.A < r.A || Math.abs(r3.A - T) < Math.abs(r.A - T)) { r = r3; st = { k: 0.62, compact: r3.k }; }
       delete d.compact;
     }
+    // vis dar per didelis 1–2 miegamųjų daugiaaukštis – labai mažas išdėstymas (d.tiny: sraigtiniai laiptai, mažesni aukštų pėdsakai),
+    // tik jei be normų klaidų ir kambarių ribų pažeidimų
+    if (r.A > T * 1.1 && d.fl !== '1' && d.bed <= 2 && !['T', 'U', 'atrium'].includes(d.form)) {
+      const keep = { k: d.k, knee: d.knee };
+      d.k = 0.62; d.tiny = 1; if (d.fl === '1.5') d.knee = 160;
+      const r4 = fitArea(d, T, 'compact', 1, 0.85, 1.6, 6);
+      if (r4.A < r.A - 1 && !errsOf(r4.p).length && !roomBad(r4.p)) { r = r4; st = { k: 0.62, compact: r4.k, tiny: 1 }; if (d.knee) st.knee = d.knee; }
+      else { delete d.tiny; if (keep.knee == null) delete d.knee; else d.knee = keep.knee; }
+      d.k = keep.k; delete d.compact;
+    }
     Object.assign(d, st);
     if (!st.s) delete d.s;
     if (!st.compact) delete d.compact;
+    if (!st.tiny) delete d.tiny;
     return r;
   }
   /** Artimiausios formos mažam namui: U / atriumas → L → stačiakampis; T → L → stačiakampis; L → stačiakampis. */
@@ -439,9 +452,10 @@
       minArea = A;
       note = (note ? note + ' ' : '') + tt('Mažiausias {fl} namas su {n} miegam. – apie {a} m² (prašėte {b} m²), todėl sukūrėme jį.', { fl: flN, n: bed, a: A, b: asked });
     } else if (Ar < T * 0.9) note = (note ? note + ' ' : '') + tt('Didžiausias toks namas – apie {a} m² (prašėte {b} m²).', { a: A, b: asked });
+    if (d.tiny) note = (note ? note + ' ' : '') + tt('Mažam namui – kompaktiškas išdėstymas su sraigtiniais laiptais (laiptus galėsite pakeisti).');
     p.name = 'Mano namas – ' + (FORM_NAME[form] || '').toLowerCase() + ', ' + flN;
     p.template = null;
-    p.wizard = { form, form0, fl, bas, bed, area: asked, compact: !!d.compact };
+    p.wizard = { form, form0, fl, bas, bed, area: asked, compact: !!d.compact, tiny: !!d.tiny };
     return { p, errors: errs, meta: metaOfProject(p), note, minArea, area: A, form, roomBad: roomBad(p) };
   }
 
