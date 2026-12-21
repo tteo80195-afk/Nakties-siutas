@@ -50,6 +50,12 @@
     return { stage, id, qty, mult: 1, name, level: it.level, unit: pr.u, b: { f, el: [{ k: 'item', id: it.id }] }, m: pr.m * qty, d: pr.d * qty, t: (pr.m + pr.d) * qty, h: pr.h * qty, src: pr.src };
   }
   const MAP1 = { parasol: ['LAU-SKE-01', 'Skėtis nuo saulės'], 'solar-lamp': ['LAU-LSV-01', 'Sodo šviestuvas'] };
+  // [kodas, matas: 'a' – m² (w × d × koef.), 'n' – vnt. (kiekis), 'u' – 1 kompl.]
+  const MAP2 = { 'sk-japonu-sodas': ['NAM-JAP-01', 'a'], 'sk-gelynas': ['NAM-GEL-01', 'a'], 'sk-zoles': ['NAM-ZOL-01', 'a'], 'sk-fontanas': ['NAM-FON-01', 'u'], 'sk-tvenkinys': ['NAM-TVE-01', 'a', 0, 0.8],
+    'sk-krepsinis': ['NAM-SPA-02', 'u'], 'sk-tenisas': ['NAM-SPA-03', 'u'], 'sk-treniruokliai': ['NAM-SPA-04', 'u'], 'sk-sandeliukas': ['NAM-SAN-01', 'u'], 'sk-kompostine': ['NAM-KOM-01', 'u'],
+    'sk-lysves': ['NAM-LYS-01', 'a'], 'sk-vistide': ['NAM-VIS-01', 'u'], 'sk-voljeras': ['NAM-VOL-01', 'a'], 'sk-aviliai': ['NAM-AVI-01', 'n', 3], 'sk-malkine': ['NAM-MAL-01', 'u'], 'sk-greznys': ['NAM-GRE-01', 'u'],
+    'sk-valymas': ['NAM-NUO-01', 'u'], 'sk-laistymas': ['NAM-LIE-01', 'u'], 'sk-sildoma-danga': ['NAM-SNI-01', 'a'], 'sk-tvartas': ['NAM-UKI-01', 'a'], 'sk-darzine': ['NAM-UKI-02', 'a'], 'sk-garazas': ['NAM-UKI-03', 'a'],
+    'sk-sodo-sviestuvai': ['LAU-LSV-01', 'n', 4] };
   const KItems = {
     lines(p, it) {
       const c = N.ITEMS && N.ITEMS[it.cat];
@@ -79,10 +85,14 @@
         return out.filter(Boolean);
       }
       if (it.cat === 'sk-pergola') { const r = row(p, it, L, 'NAM-PER-01', A, nm, `${nfm(dm.w / 100)} × ${nfm(dm.d / 100)} m = ${nfm(A)} m²`); return r ? [r] : null; }
-      if (c.price && /^(LAU|NAM|POOL|KIE|EPO|ARCH)-/.test(c.price) && !/-[EOP]$/.test(c.price)) { // bet kuris katalogo daiktas su K lygių kodu (pvz. gultas LAU-GUL-01, pavėsinė LAU-PAV-01)
-        const q = c.perM2 ? A : c.perM ? dm.w / 100 : 1, r = row(p, it, c.outdoor ? L : 'furniture', c.price, q, nm, c.perM2 ? `${nfm(dm.w / 100)} × ${nfm(dm.d / 100)} m = ${nfm(A)} m²` : c.perM ? `ilgis ${nfm(dm.w / 100)} m` : '1 vnt.');
+      const sfx = c.price && /^((?:LAU|NAM|POOL|KIE|EPO|ARCH)-.+)-[EOP]$/.exec(c.price), gl = ['eco', 'opt', 'prem'].includes(p && p.ui && p.ui.quality); // Aplinkos daiktai su fiksuotu lygiu (-O, -E, -P): visuotinis lygio jungiklis juos perrašo, „rinksiuosi pats“ – lieka daikto lygis
+      const cp = sfx && gl ? sfx[1] : c.price;
+      if (cp && /^(LAU|NAM|POOL|KIE|EPO|ARCH)-/.test(cp) && (sfx ? true : !/-[EOP]$/.test(cp))) {
+        const q = c.perM2 ? A : c.perM ? dm.w / 100 : 1, r = row(p, it, c.outdoor ? L : 'furniture', cp, q, nm, c.perM2 ? `${nfm(dm.w / 100)} × ${nfm(dm.d / 100)} m = ${nfm(A)} m²` : c.perM ? `ilgis ${nfm(dm.w / 100)} m` : '1 vnt.');
         return r ? [r] : null;
       }
+      const m2 = MAP2[it.cat]; // Aplinkos sodo / kiemo daiktai (be savo K kodo kataloge, kaina APL-44 × daugiklis): NAM-* kodai, 3 lygiai
+      if (m2) { const q = m2[1] === 'a' ? A * (m2[3] || 1) : m2[1] === 'n' ? m2[2] : 1, qt = m2[1] === 'a' ? `${nfm(dm.w / 100)} × ${nfm(dm.d / 100)} m${m2[3] ? ' × ' + nfm(m2[3]) : ''} = ${nfm(q)} m²` : m2[1] === 'n' ? q + ' vnt. (prielaida)' : '1 vnt.', r = row(p, it, L, m2[0], q, nm, qt); if (r) return [r]; }
       if (MAP1[it.cat]) { const r = row(p, it, L, MAP1[it.cat][0], 1, nm || MAP1[it.cat][1], '1 vnt.'); return r ? [r] : null; }
       return null;
     },
@@ -90,6 +100,7 @@
   /** Kainų intervalas kainyno kodui (3 lygiai): nuo Ekonomiškai iki Premium, tikėtina – Optimaliai; preliminari (est). Variantų katalogui: kiekvienas variantas gali rodyti „nuo X iki Y €/vnt.“. */
   KItems.range = (code, mult = 1) => { const t3 = ['E', 'O', 'P'].map((x) => get(code + '-' + x)); if (t3.some((x) => !x)) return null; const v = t3.map((x) => (x.m + x.d) * mult); return { lo: v[0], mid: v[1], hi: v[2], unit: t3[1].u, prelim: t3.every((x) => x.src === 'est'), codes: ['E', 'O', 'P'].map((x) => code + '-' + x) }; };
   /** Variantų katalogui (Variantai): kiemo dangų ir epoksido tipų kainų kodai – kiekvienam variantui rodyti `N.Core.KItems.range(kodas)` („nuo lo iki hi €/vnt., tikėtina mid“, preliminari). */
+  KItems.MAP2 = MAP2;
   KItems.CODES = { kiemas: { trinkelės: 'KIE-01', keramika: 'KIE-02', 'terasinė lenta': 'KIE-03', žvyras: 'KIE-04' }, epoksidas: { 'vienspalvis / grafitas': 'EPO-01', dribsniai: 'EPO-02', metalizuotas: 'EPO-03' }, 'lauko daiktai': { gultas: 'LAU-GUL-01', skėtis: 'LAU-SKE-01', šviestuvas: 'LAU-LSV-01', pavėsinė: 'LAU-PAV-01' } };
   C.KItems = KItems;
   /* ---------- Architektūros bruožai (Išorė: N.IsoreArch, stogo langai) – kainos iš ARCH-* kodų (3 lygiai, preliminari) ----------
