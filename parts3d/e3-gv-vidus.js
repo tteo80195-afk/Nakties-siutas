@@ -78,7 +78,8 @@
     const rk = g.rk == null ? 1 : g.rk;
     // lauke auksinę valandą – saulė stipresnė, išsklaidyta šviesa silpnesnė: ilgi, aiškūs (PCF Soft – minkštų kraštų) šešėliai per veją
     const gold = ls ? ls.gold * (1 - ls.night) : 0, gk = gold * (1 - k);
-    this.hemi.intensity = b.hemiI * (1 + (q.hemi - 1) * k * rk) * (1 - 0.5 * gk);
+    const nk = ls ? ls.night * k : 0; // naktį viduje – aplinkos šviesa silpnesnė, šviestuvų dėmės ryškesnės
+    this.hemi.intensity = b.hemiI * (1 + (q.hemi - 1) * k * rk) * (1 - 0.5 * gk) * (1 - 0.35 * nk);
     // atšokusi šviesa: lubos ir apatinės pusės gauna šiltą atšvaitą proporcingai saulei; viršutinės – blankesnę kambario šviesą
     const sunK = clamp(b.sunI / 2.8, 0, 1) * day;
     // atšokusi šviesa – kambario grindų spalvos atspalvis (≤ 30 %, kad lubos neparuduotų), stiprumas pagal saulę
@@ -93,7 +94,7 @@
     if (g.sky !== sky) g.envStale = true; // lubų daugiklis priklauso nuo aplinkos rūšies
     g.sky = sky;
     // kambario zondas jau su lempomis / saule – mažinamas visada; lauke auksinę valandą – dangaus aplinkos šviesa silpnesnė (ilgi šešėliai kontrastingesni)
-    const envK = (1 + ((sky ? q.env : q.probe) - 1) * k * (sky ? 0.5 + 0.5 * day : 1) * rk) * (1 - 0.45 * gk);
+    const envK = (1 + ((sky ? q.env : q.probe) - 1) * k * (sky ? 0.5 + 0.5 * day : 1) * rk) * (1 - 0.45 * gk) * (1 - 0.35 * nk);
     if (Math.abs((this._gvEnvK || 1) - envK) > 1e-3 || g.envStale) { g.envStale = false; this._gvEnvScale(envK); }
     // langai iš vidaus dieną – šviesūs (akinimas): stiklas šiek tiek šviečia, ACES / bloom jį išplečia kaip persišvietusį vaizdą lauke
     const glare = k * day * clamp((b.sunI || 0) / 2.8, 0, 1) * (q.glare || 0);
@@ -1048,4 +1049,42 @@
     FX.nkFogCol.value.set(hc.r * 0.8 + sc.r * 0.2, hc.g * 0.8 + sc.g * 0.2, hc.b * 0.8 + sc.b * 0.2).multiplyScalar(lum * 1.15);
     if (f > 0 || FX.nkMB.value > 0) this.dirty = this.dirty || FX.nkMB.value > 0;
   };
+
+  /* ---------- Vakaro interjeras: šviestuvų tipai (atspalvis 2700–3000 K ir šviesos dėmės dydis) ----------
+   * P šviesų kaupykla šviestuvams duoda vienodą spalvą ir nuotolį. Čia pagal tipą: lubinis – 3000 K, platus; pakabinamas – 2700 K,
+   * ryški dėmė po juo (4 m); toršeras – 2700 K (4,5 m); LED juosta – 3000 K (2,5 m, ant stalviršio); naktinė lempa – 2700 K (3 m).
+   * Tipas atpažįstamas iš daikto katalogo (N.ITEMS[cat].model) pagal šviestuvo vietą. */
+  const LAMP_T = {
+    lubinis: { c: '#ffd3a6', d: 5.5, k: 0.85 }, pakabinamas: { c: '#ffc489', d: 4, k: 1.4 }, torseras: { c: '#ffbf82', d: 4.5, k: 1.2 },
+    led: { c: '#ffd8ae', d: 2.5, k: 1 }, naktine: { c: '#ffb878', d: 3, k: 1.1 }, virt: { c: '#ffd3a6', d: 6, k: 0.9 },
+  };
+  N.GV = Object.assign(N.GV || {}, { lampTypes: LAMP_T });
+  { const cl2 = P._collectLamps; if (typeof cl2 === 'function') P._collectLamps = function () {
+    const r = cl2.apply(this, arguments);
+    try {
+      const p = this.p, out = this.lamps || [];
+      for (const l of out) {
+        if (l.gvType) continue;
+        if (l.gv === 'led') { l.gvType = 'led'; continue; }
+        if (l.gv === 'naktine') { l.gvType = 'naktine'; continue; }
+        if (l.kind === 'virt') { l.gvType = 'virt'; continue; }
+        if (l.kind === 'out' || l.kind === 'wall') continue;
+        const isLamp = (q) => { const d = N.ITEMS && N.ITEMS[q.cat]; return !!(d && (d.lamp || /light|lamp|pendant|sviest/i.test(String(d.model || '') + q.cat))); };
+        const it = (p.items || []).find((q) => q.level === l.level && Math.abs(M(q.x) - l.x) < 0.02 && Math.abs(M(q.y) - l.z) < 0.02 && isLamp(q)); // toje pačioje vietoje gali būti ir sala
+        const md = it && N.ITEMS && N.ITEMS[it.cat] ? String(N.ITEMS[it.cat].model || it.cat) : '';
+        l.gvType = /pendant|kaban/i.test(md + (it ? it.cat : '')) ? 'pakabinamas' : /floor/i.test(md) ? 'torseras' : /table|desk|stal/i.test(md) ? 'naktine' : 'lubinis';
+      }
+    } catch (e) { /* tipai – kosmetika */ }
+    return r;
+  }; }
+  { const as1 = P._assignLamps; if (typeof as1 === 'function') P._assignLamps = function () {
+    const r = as1.apply(this, arguments);
+    for (const L of this.lampLights || []) {
+      const l = L.userData.lamp, t = l && LAMP_T[l.gvType];
+      if (!t) continue;
+      L.color.set(t.c); L.distance = t.d;
+      if (L.userData.tgt > 0 && L.userData.gvK !== L.userData.tgt) { L.userData.tgt *= t.k; L.userData.gvK = L.userData.tgt; } // galia pagal tipą (vieną kartą tikslui)
+    }
+    return r;
+  }; }
 })();
