@@ -372,7 +372,7 @@
   it('towel', { name: 'Rankšluosčių džiovintuvas', grp: 'Vonia', w: 50, d: 8, h: 110, model: 'towel', sym: 'thin', price: 'VON-05', sockets: 1, wall: true });
   it('washer', { name: 'Skalbimo mašina', grp: 'Vonia', w: 60, d: 60, h: 85, model: 'washer', sym: 'washer', price: 'VON-07', sockets: 1, wall: true });
   it('dryer', { name: 'Džiovyklė', grp: 'Vonia', w: 60, d: 60, h: 85, model: 'washer', sym: 'washer', price: 'VON-08', sockets: 1, wall: true });
-  it('mirror', { name: 'Veidrodis su apšvietimu', grp: 'Vonia', w: 80, d: 4, h: 80, model: 'mirror', sym: 'thin', price: 'VON-09', sockets: 1, wall: true });
+  it('mirror', { name: 'Veidrodis su apšvietimu', grp: 'Vonia', w: 80, d: 4, h: 80, z: 110, model: 'mirror', sym: 'thin', price: 'VON-09', sockets: 1, wall: true });
   it('sauna-bench', { name: 'Pirties gultai', grp: 'Vonia', w: 200, d: 120, h: 110, model: 'saunaBench', sym: 'rect', price: 'INZ-08', mult: 0.4 });
   it('sauna-stove', { name: 'Pirties krosnelė', grp: 'Vonia', w: 50, d: 50, h: 80, model: 'saunaStove', sym: 'rect', price: 'INZ-08', mult: 0.3, sockets: 1 });
 
@@ -420,6 +420,9 @@
     const d = F[o.cat] || {};
     return { w: o.w || d.w || 50, d: o.d || d.d || 50, h: o.h || d.h || 50 };
   };
+
+  /** Aukštas stovintis daiktas (spinta, šaldytuvas, lentyna ≥ 150 cm) – 3 asmens kamera gali jį daryti permatomą (3D: InstancedMesh.userData.tall). */
+  N.isTallItem = (o) => { const d = F[o.cat] || {}; if (d.ceiling || d.stairs || d.outdoor || d.wall && (d.z || 0) >= 60) return false; return (o.z != null ? o.z : d.z || 0) < 60 && N.itemDims(o).h >= 150; };
 
   /* ---------- Stogai ---------- */
   N.ROOF_TYPES = {
