@@ -20145,20 +20145,26 @@ vec3 NamasAgX( vec3 color ) {
   /* ---------- gatvės detalės ---------- */
   function carGeo() {
     // 4,4 × 1,8 m, ašis +x; dalys: kėbulas (instanceColor), stiklai, ratai, žibintai
-    const body = new Acc(), glass = new Acc(), tyre = new Acc(), lamp = new Acc(), trim = new Acc(), rim = new Acc(), o = [0, 0], ux = [1, 0], nz = [0, 1];
-    obox(body, o, ux, nz, -215, 215, -88, 88, 0.42, 0.82);
-    obox(trim, o, ux, nz, -212, 212, -86, 86, 0.3, 0.42, 'nNuU'); // slenksčiai (tamsūs)
-    obox(trim, o, ux, nz, 214, 232, -86, 86, 0.3, 0.5, 'nNuUt'); obox(trim, o, ux, nz, -232, -214, -86, 86, 0.3, 0.5, 'nNuUt'); // buferiai
-    [-1, 1].forEach((s) => obox(trim, o, ux, nz, 52, 66, s > 0 ? 88 : -100, s > 0 ? 100 : -88, 0.9, 1.0)); // veidrodėliai
-    obox(body, o, ux, nz, -225, -200, -85, 85, 0.36, 0.76, 'U'); obox(body, o, ux, nz, 200, 228, -85, 85, 0.36, 0.72, 'u');
-    // salonas (nuožulnūs langai)
+    const body = new Acc(), glass = new Acc(), tyre = new Acc(), lamp = new Acc(), trim = new Acc(), rim = new Acc(), tail = new Acc(), o = [0, 0], ux = [1, 0], nz = [0, 1];
+    // kėbulas iš šoninio profilio (užpakalinis buferis → bagažinė → kapotas → priekis), suapvalinti galai plane
+    const OUT = [[-2.27, 0.36], [-2.31, 0.6], [-2.24, 0.84], [-1.95, 0.93], [1.0, 0.93], [1.85, 0.84], [2.24, 0.72], [2.31, 0.52], [2.26, 0.36]];
+    const hw = (x) => 0.88 - 0.1 * Math.max(0, (Math.abs(x) - 1.95) / 0.36), YB = 0.3;
+    for (let i = 0; i + 1 < OUT.length; i++) {
+      const [x0, y0] = OUT[i], [x1, y1] = OUT[i + 1], w0 = hw(x0), w1 = hw(x1), dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1;
+      body.quad([x0, y0, -w0], [x1, y1, -w1], [x1, y1, w1], [x0, y0, w0], [-dy / L, dx / L, 0]); // viršus / galai
+      [-1, 1].forEach((sg) => body.quad([x0, YB, sg * w0], [x1, YB, sg * w1], [x1, y1, sg * w1], [x0, y0, sg * w0], [0, 0, sg])); // šonai
+    }
+    obox(trim, o, ux, nz, -228, 228, -84, 84, 0.24, 0.32, 'nNuU'); // dugnas / slenksčiai
+    obox(trim, o, ux, nz, 222, 233, -80, 80, 0.33, 0.47, 'nNuUt'); obox(trim, o, ux, nz, -233, -222, -80, 80, 0.33, 0.47, 'nNuUt'); // buferiai
+    [-1, 1].forEach((sg) => obox(trim, o, ux, nz, 82, 96, sg > 0 ? 86 : -98, sg > 0 ? 98 : -86, 1.0, 1.09)); // veidrodėliai
+    // salonas: priekinis ir galinis stiklai, šoniniai langai, stogas (kėbulo spalvos), B statramstis
     const Pq = (x, z, y) => [x / 100, y, z / 100, 0, 0];
-    const yb = 0.82, yt = 1.38, xa = -120, xb = -70, xc = 60, xd = 120, zw = 78, zt = 68;
-    glass.quad(Pq(xc, -zw, yb), Pq(xd, -zw, yb), Pq(xd, zw, yb), Pq(xc, zw, yb), [0, 1, 0]);
-    glass.quad(Pq(xd, -zw, yb), Pq(xd, zw, yb), Pq(xc, zt, yt), Pq(xc, -zt, yt), [0.7, 0.7, 0]);
-    glass.quad(Pq(xa, -zw, yb), Pq(xa, zw, yb), Pq(xb, zt, yt), Pq(xb, -zt, yt), [-0.7, 0.7, 0]);
-    [-1, 1].forEach((s) => glass.quad(Pq(xa, s * zw, yb), Pq(xd, s * zw, yb), Pq(xc, s * zt, yt), Pq(xb, s * zt, yt), [0, 0.15, s]));
+    const yb = 0.93, yt = 1.42, xa = -185, xb = -105, xc = 35, xd = 100, zw = 80, zt = 64;
+    glass.quad(Pq(xd, -zw, yb), Pq(xd, zw, yb), Pq(xc, zt, yt), Pq(xc, -zt, yt), [0.62, 0.78, 0]);
+    glass.quad(Pq(xa, -zw, yb), Pq(xa, zw, yb), Pq(xb, zt, yt), Pq(xb, -zt, yt), [-0.55, 0.83, 0]);
+    [-1, 1].forEach((sg) => { glass.quad(Pq(xa, sg * zw, yb), Pq(xd, sg * zw, yb), Pq(xc, sg * zt, yt), Pq(xb, sg * zt, yt), [0, 0.2, sg]); trim.quad(Pq(-38, sg * (zw + 0.5), yb), Pq(-30, sg * (zw + 0.5), yb), Pq(-30, sg * (zt + 0.5), yt), Pq(-38, sg * (zt + 0.5), yt), [0, 0.2, sg]); });
     body.quad(Pq(xb, -zt, yt), Pq(xc, -zt, yt), Pq(xc, zt, yt), Pq(xb, zt, yt), [0, 1, 0]);
+    obox(tail, o, ux, nz, -233, -229, -80, -48, 0.66, 0.78, 'U'); obox(tail, o, ux, nz, -233, -229, 48, 80, 0.66, 0.78, 'U');
     // ratai: aštuoniakampės prizmės
     [[-140, -80], [-140, 80], [140, -80], [140, 80]].forEach(([x, z]) => {
       const R = 0.33, K = 10;
@@ -20171,10 +20177,10 @@ vec3 NamasAgX( vec3 color ) {
         rim.tri([x / 100, 0.33, zr, 0, 0], vr(a0), vr(a1), [0, 0, so]);
       }
     });
-    obox(lamp, o, ux, nz, 226, 229, -75, -45, 0.6, 0.7, 'u'); obox(lamp, o, ux, nz, 226, 229, 45, 75, 0.6, 0.7, 'u');
-    return { body: body.geo(), glass: glass.geo(), tyre: tyre.geo(), lamp: lamp.geo(), trim: trim.geo(), rim: rim.geo() };
+    obox(lamp, o, ux, nz, 229, 232, -76, -46, 0.6, 0.7, 'u'); obox(lamp, o, ux, nz, 229, 232, 46, 76, 0.6, 0.7, 'u');
+    return { body: body.geo(), glass: glass.geo(), tyre: tyre.geo(), lamp: lamp.geo(), trim: trim.geo(), rim: rim.geo(), tail: tail.geo() };
   }
-  let CAR = null;
+  let CAR = null; // perkuriama, jei pasikeitė dalių sąrašas
   const crossTex = (() => { let t = null; return () => {
     if (t) return t;
     const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; const g = cv.getContext('2d');
@@ -20285,11 +20291,12 @@ vec3 NamasAgX( vec3 color ) {
     (c.driveCars || []).forEach((dc2) => cars.push(Object.assign({ col: COLS[Math.floor(rnd() * COLS.length)] }, dc2)));
     if (cars.length) {
       CAR = CAR || carGeo();
-      const parts = [['body', A.mCar], ['glass', A.mCarGlass], ['tyre', A.mTyre], ['lamp', A.mCarLamp], ['trim', A.mTyre], ['rim', plain('#c3c7cb', { roughness: 0.3, metalness: 0.85 })]];
+      const parts = [['body', A.mCar], ['glass', A.mCarGlass], ['tyre', A.mTyre], ['lamp', A.mCarLamp], ['trim', A.mTyre], ['rim', plain('#c3c7cb', { roughness: 0.3, metalness: 0.85 })], ['tail', plain('#9a1414', { emissive: new T.Color('#ff2010'), emissiveIntensity: 0.25, roughness: 0.3 })]];
+      const VS = [[1, 1, 1], [0.88, 1.03, 0.97], [1.04, 1.2, 1.06]]; // sedanas, kompaktinis, visureigis
       const m4 = new T.Matrix4(), qq = new T.Quaternion(), sc = new T.Vector3(1, 1, 1), ps = new T.Vector3(), up = new T.Vector3(0, 1, 0), col = new T.Color();
       parts.forEach(([k, mat]) => {
         const im = new T.InstancedMesh(CAR[k], mat, cars.length);
-        cars.forEach((cr, i) => { qq.setFromAxisAngle(up, cr.yaw); ps.set(M(cr.q[0]), G(cr.q) + 0.02, M(cr.q[1])); m4.compose(ps, qq, sc); im.setMatrixAt(i, m4); if (k === 'body') im.setColorAt(i, col.set(cr.col)); });
+        cars.forEach((cr, i) => { qq.setFromAxisAngle(up, cr.yaw); ps.set(M(cr.q[0]), G(cr.q) + 0.02, M(cr.q[1])); const vs = VS[i % 3]; sc.set(vs[0], vs[1], vs[2]); m4.compose(ps, qq, sc); im.setMatrixAt(i, m4); if (k === 'body') im.setColorAt(i, col.set(cr.col)); });
         im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
         im.castShadow = k === 'body' && lv !== 'low'; im.receiveShadow = true; im.frustumCulled = false;
         Object.assign(im.userData, { sharedGeo: true, stage: 'ground', part: 'gl-cars' });
