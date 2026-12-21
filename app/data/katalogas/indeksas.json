@@ -27,29 +27,29 @@
    "failas": "durys-variantai.json",
    "kategorija": "durys",
    "tipas": "variantai",
-   "irasai": 398,
-   "rodoma": 313
+   "irasai": 416,
+   "rodoma": 361
   },
   {
    "failas": "fasadai-variantai.json",
    "kategorija": "fasadai",
    "tipas": "variantai",
-   "irasai": 57,
-   "rodoma": 57
+   "irasai": 71,
+   "rodoma": 212
   },
   {
    "failas": "grindys-variantai.json",
    "kategorija": "grindys",
    "tipas": "variantai",
-   "irasai": 1293,
-   "rodoma": 1272
+   "irasai": 1428,
+   "rodoma": 1824
   },
   {
    "failas": "iranga-variantai.json",
    "kategorija": "iranga",
    "tipas": "variantai",
    "irasai": 35,
-   "rodoma": 28
+   "rodoma": 2191
   },
   {
    "failas": "laiptai-variantai.json",
@@ -62,29 +62,29 @@
    "failas": "langai-variantai.json",
    "kategorija": "langai",
    "tipas": "variantai",
-   "irasai": 217,
-   "rodoma": 90
+   "irasai": 423,
+   "rodoma": 293
   },
   {
    "failas": "lubos-variantai.json",
    "kategorija": "lubos",
    "tipas": "variantai",
-   "irasai": 182,
-   "rodoma": 172
+   "irasai": 226,
+   "rodoma": 360
   },
   {
    "failas": "sienos-variantai.json",
    "kategorija": "sienos",
    "tipas": "variantai",
-   "irasai": 520,
-   "rodoma": 512
+   "irasai": 641,
+   "rodoma": 996
   },
   {
    "failas": "stogai-variantai.json",
    "kategorija": "stogai",
    "tipas": "variantai",
    "irasai": 245,
-   "rodoma": 245
+   "rodoma": 293
   },
   {
    "failas": "sviestuvai-variantai.json",
@@ -97,8 +97,8 @@
    "failas": "turekliai-variantai.json",
    "kategorija": "turekliai",
    "tipas": "variantai",
-   "irasai": 39,
-   "rodoma": 39
+   "irasai": 48,
+   "rodoma": 48
   },
   {
    "failas": "virtuves-variantai.json",

@@ -21,8 +21,10 @@
     floor: { name: 'Grindys ant grunto', rsi: 0.17, rse: 0, flow: 'down', env: true, note: 'Sluoksnių U – be grunto įtakos; energinės klasės skaičiavime grunto įtaka pridedama atskirai.' },
     slab: { name: 'Perdanga tarp aukštų', rsi: 0.17, rse: 0.17, flow: 'down', env: false, note: 'Tarp šildomų aukštų U nenormuojama – rodoma palyginimui.' },
     found: { name: 'Pamatai (cokolis)', rsi: 0.13, rse: 0.04, flow: 'h', env: false, note: 'Pamato ir sienos sandūros šilumos tiltelis energinės klasės skaičiavime vertinamas atskirai (Ψ).' },
+    // namas šlaite / su rūsiu: siena, besiliečianti su gruntu (išorėje – gruntas, Rse = 0); rodoma tik kai yra požeminis aukštas arba namas įkastas į šlaitą
+    base: { name: 'Rūsio / cokolinio aukšto siena', tab: 'Rūsio siena', rsi: 0.13, rse: 0, flow: 'h', env: false, when: (p) => !!p && slope(p).show, note: 'Sluoksnių U – be grunto įtakos; energinės klasės skaičiavime rūsio sienoms taikomas grunto koeficientas.' },
   };
-  const ORDER = ['wall', 'roof', 'floor', 'slab', 'found'];
+  const ORDER = ['wall', 'roof', 'floor', 'slab', 'found', 'base'];
 
   /** Medžiagos: lam – W/(m·K); kind: mas (mūras), con (betonas), ins (šiltinimas), wood, board, fin (apdaila), mem (plėvelė – varža neskaičiuojama),
       air (nevėdinamas oro tarpas), vent (vėdinamas oro tarpas), gr (gruntas / pasluoksnis – neskaičiuojamas). col – spalva pjūvyje. insKey – N.INSUL_TYPES raktas. */
@@ -62,10 +64,15 @@
     'grindu-danga': { name: 'Grindų danga (parketas / plytelės)', lam: 0.18, kind: 'fin', col: '#b98d5b' },
     'garo-izol': { name: 'Garo izoliacija', lam: 0, kind: 'mem', col: '#3b7dd8' },
     'difuzine': { name: 'Difuzinė plėvelė', lam: 0, kind: 'mem', col: '#5aa469' },
-    'hidroizol': { name: 'Hidroizoliacija', lam: 0, kind: 'mem', col: '#2b2f33' },
+    'hidroizol': { name: 'Hidroizoliacija', lam: 0, kind: 'mem', col: '#2b2f33', wp: true },
     'oro-tarpas': { name: 'Nevėdinamas oro tarpas', lam: 0, kind: 'air', col: '#e8f2fa' },
     'ved-tarpas': { name: 'Vėdinamas oro tarpas', lam: 0, kind: 'vent', col: '#d6eaf8' },
     'smelis': { name: 'Sutankintas smėlis / skalda', lam: 0, kind: 'gr', col: '#d8c79a' },
+    'gb-wu': { name: 'Vandeniui nelaidus gelžbetonis („baltoji vonia“)', lam: 2.3, kind: 'con', col: '#8f979e', wp: true },
+    'beton-blok': { name: 'Betoniniai pamatų blokai', lam: 1.3, kind: 'mas', col: '#a9aeb2' },
+    'hidro-tept': { name: 'Teptinė / ruloninė hidroizoliacija (2 sluoksniai)', lam: 0, kind: 'mem', col: '#1d2125', wp: true },
+    'drenaz-membr': { name: 'Drenažinė (kauburėlinė) membrana su geotekstile', lam: 0, kind: 'mem', col: '#2f6f4f', drain: true },
+    'drenaz-uzpilas': { name: 'Drenuojantis užpilas (skalda / žvyras)', lam: 0, kind: 'gr', col: '#c9bfa6', drain: true },
   };
   const L = (m, t, o) => Object.assign({ m, t }, o || {});
 
@@ -162,8 +169,9 @@
       { id: 'xps', name: 'XPS po išlyginamuoju sluoksniu', layers: (I) => [L('grindu-danga', 14), L('islyg', 70), L('hidroizol', 0), L('xps', I.floor * 10, { main: true }), L('betonas', 100), L('smelis', 200)] },
     ],
     slab: [
-      { id: 'gb', name: 'Monolitinė g/b perdanga 20 cm', set: { slabType: 'PER-01' }, layers: () => [L('grindu-danga', 14), L('islyg', 60), L('garso-izol', 30), L('gb-plokste', 200), L('tinkas-vid', 10)] },
-      { id: 'kiaurym', name: 'Kiaurymėtosios g/b plokštės 22 cm', set: { slabType: 'PER-01' }, near: true, layers: () => [L('grindu-danga', 14), L('islyg', 60), L('garso-izol', 30), L('kiaurym', 220), L('tinkas-vid', 10)] },
+      // PER-01 branduolyje (core/structure.js, struct-data.js) – kanalinės (kiaurymėtosios) g/b plokštės, 220 mm; monolitas – be atskiro įkainio
+      { id: 'kiaurym', name: 'Kanalinės (kiaurymėtosios) g/b plokštės 22 cm', set: { slabType: 'PER-01' }, layers: () => [L('grindu-danga', 14), L('islyg', 50), L('garso-izol', 16), L('kiaurym', 220), L('tinkas-vid', 10)] },
+      { id: 'gb', name: 'Monolitinė g/b perdanga 20 cm', set: { slabType: 'PER-01' }, near: true, layers: () => [L('grindu-danga', 14), L('islyg', 60), L('garso-izol', 30), L('gb-plokste', 200), L('tinkas-vid', 10)] },
       { id: 'medine', name: 'Medinė sijinė perdanga', set: { slabType: 'PER-02' }, layers: () => [L('grindu-danga', 14), L('osb', 22), L('vata-kark', 200, { frac: 0.1, m2: 'mediena' }), L('gk', 12.5)] },
       { id: 'clt', name: 'CLT perdanga 16 cm', set: { slabType: 'PER-02' }, near: true, layers: () => [L('grindu-danga', 14), L('islyg', 50), L('garso-izol', 30), L('clt', 160)] },
     ],
@@ -172,12 +180,17 @@
       { id: 'plokste', name: 'Pamatų plokštė', set: { foundation: 'PAM-02' }, layers: () => [L('gb-plokste', 250), L('hidroizol', 0), L('xps', 150, { main: true }), L('tinkas-fas', 8)] },
       { id: 'poliniai', name: 'Poliniai pamatai su rostverku', set: { foundation: 'PAM-03' }, need: (p) => (hasBasement(p) ? 'su rūsiu poliniai pamatai netinka' : null), layers: () => [L('gb', 400), L('hidroizol', 0), L('xps', 100, { main: true }), L('tinkas-fas', 8)] },
     ],
+    base: [
+      { id: 'gb-xps', name: 'Monolitinė g/b siena 25 cm + hidroizoliacija + XPS + drenažinė membrana', layers: () => [L('tinkas-vid', 10), L('gb', 250), L('hidro-tept', 0), L('xps', 150, { main: true }), L('drenaz-membr', 0), L('drenaz-uzpilas', 300)] },
+      { id: 'blokai-xps', name: 'Betoniniai pamatų blokai 40 cm + hidroizoliacija + XPS + drenažinė membrana', layers: () => [L('tinkas-vid', 15), L('beton-blok', 400), L('hidro-tept', 0), L('xps', 150, { main: true }), L('drenaz-membr', 0), L('drenaz-uzpilas', 300)] },
+      { id: 'balta-vonia', name: 'Vandeniui nelaidus g/b 30 cm („baltoji vonia“) + XPS – aukštam gruntiniam vandeniui', layers: () => [L('tinkas-vid', 10), L('gb-wu', 300), L('xps', 150, { main: true }), L('drenaz-membr', 0), L('drenaz-uzpilas', 300)] },
+    ],
   };
   const hasBasement = (p) => (p.levels || []).some((l) => l.level < 0 || l.index < 0) || (p.rooms || []).some((r) => r.level < 0);
   const presetOf = (kind, id) => (PRESETS[kind] || []).find((x) => x.id === id) || null;
   const WALL_BY = { 'SIE-01': 'keram', 'SIE-02': 'akyt', 'SIE-03': 'silik', 'SIE-04': 'karkasas' };
   const FOUND_BY = { 'PAM-01': 'juostiniai', 'PAM-02': 'plokste', 'PAM-03': 'poliniai' };
-  const SLAB_BY = { 'PER-01': 'gb', 'PER-02': 'medine' };
+  const SLAB_BY = { 'PER-01': 'kiaurym', 'PER-02': 'medine' };
   const INS_MAT = { eps: 'eps-graf', wool: 'vata', pir: 'pir' };
 
   /** Projekto šiltinimo duomenys (N.insulOf – estimate.js; be jo – numatytieji storiai). */
@@ -197,6 +210,7 @@
     if (kind === 'floor') return ex.foundation || 'PAM-01';
     if (kind === 'slab') return ex.slabType || 'PER-01';
     if (kind === 'found') return ex.foundation || 'PAM-01';
+    if (kind === 'base') return 'base';
     return '';
   }
   function defPreset(p, kind) {
@@ -204,8 +218,9 @@
     if (kind === 'wall') return WALL_BY[ex.structure || 'SIE-01'] || 'keram';
     if (kind === 'roof') return roofFlat(p) ? 'plokscias' : 'slaitinis';
     if (kind === 'floor') return (ex.foundation || 'PAM-01') === 'PAM-02' ? 'spp' : 'eps';
-    if (kind === 'slab') return SLAB_BY[ex.slabType || 'PER-01'] || 'gb';
+    if (kind === 'slab') return SLAB_BY[ex.slabType || 'PER-01'] || 'kiaurym';
     if (kind === 'found') return FOUND_BY[ex.foundation || 'PAM-01'] || 'juostiniai';
+    if (kind === 'base') return 'gb-xps';
     return null;
   }
   /** Numatytieji sluoksniai – iš projekto (lygio) sprendimų. */
@@ -293,12 +308,49 @@
   /** U energinės klasės skaičiavimui: u – norms.js vertė numatytiesiems sluoksniams. */
   const uAdj = (p, kind, u) => { const d = dR(p, kind); return d && u > 0 ? 1 / Math.max(0.05, 1 / u + d) : u; };
   function summary(p) {
-    return ORDER.map((kind) => {
+    return kindsOf(p).map((kind) => {
       const g = get(p, kind), c = calc(g.layers, kind), P = presetOf(kind, g.preset);
       return { kind, name: KINDS[kind].name, env: KINDS[kind].env, preset: g.preset, presetName: P ? P.name : '', near: !!(P && P.near), custom: g.custom, layers: g.layers, U: c.U, R: c.R, t: c.t, rows: c.rows, vent: c.vent };
     });
   }
+  /** Šiam projektui taikomos konstrukcijų rūšys (rūsio siena – tik kai yra požeminis aukštas arba namas įkastas į šlaitą). */
+  function kindsOf(p) { return ORDER.filter((k) => !KINDS[k].when || KINDS[k].when(p)); }
+  /** Namas šlaite / su rūsiu: { basement, dz (cm, natūralaus grunto aukščių skirtumas po namu), hi / lo (cm virš ±0,00), buried (m, kiek aukštutinė pusė
+      įkasta virš žemiausio šildomo aukšto grindų), show }. Reljefas – N.Terrain.natural (terrain.js); be jo – tik pagal požeminį aukštą. */
+  function slope(p) {
+    const basement = hasBasement(p);
+    let dz = 0, hi = null, lo = null;
+    try {
+      if (N.Terrain && N.Terrain.natural && N.houseBBox && (p.rooms || []).length) {
+        const pts = [];
+        (p.rooms || []).forEach((r) => { if (!(N.isOutdoor && N.isOutdoor(r))) (r.pts || []).forEach((q) => pts.push(q)); });
+        if (pts.length) {
+          const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+          const zs = [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1], [x0, (y0 + y1) / 2], [x1, (y0 + y1) / 2]].map(([x, y]) => N.Terrain.natural(p, x, y)).filter((z) => isFinite(z));
+          if (zs.length) { hi = Math.max(...zs); lo = Math.min(...zs); dz = hi - lo; }
+        }
+      }
+    } catch (e) { dz = 0; }
+    let floorZ = 0;
+    try { const lv = (p.levels || []).map((l) => (l.idx != null ? l.idx : l.level)).filter((x) => x != null); const low = Math.min(0, ...lv.filter((li) => (p.rooms || []).some((r) => r.level === li))); floorZ = N.levelZ ? N.levelZ(p, low) : 0; } catch (e) { floorZ = 0; }
+    const buried = hi != null ? Math.max(0, (hi - floorZ) / 100) : basement ? null : 0;
+    return { basement, dz, hi, lo, floorZ, buried, onSlope: dz >= 50, show: basement || (dz >= 50 && buried > 0.5) };
+  }
+  /** Rūsio / cokolinio aukšto sienos patikra: hidroizoliacija, drenažas, drėgmei atsparus šiltinimas. Tai NE geologinė išvada – tik kontrolinis sąrašas. */
+  function baseChecks(p) {
+    const g = get(p, 'base'), Sl = slope(p), ls = g.layers.map((l) => Object.assign({ mat: MATS[l.m] || {} }, l));
+    const wp = ls.some((l) => l.mat.wp), drainM = ls.some((l) => l.mat.drain && l.mat.kind === 'mem'), drainF = ls.some((l) => l.mat.drain && l.mat.kind === 'gr'), main = ls.find((l) => l.main) || ls.find((l) => l.mat.kind === 'ins');
+    const out = [];
+    out.push({ id: 'wp', ok: wp, name: 'Hidroizoliacija', text: wp ? 'Sluoksniuose yra hidroizoliacija (arba vandeniui nelaidus betonas).' : 'Sluoksniuose nėra hidroizoliacijos – grunte esanti siena be jos drėks.', fix: 'Pridėkite teptinę / ruloninę hidroizoliaciją išorinėje sienos pusėje arba rinkitės vandeniui nelaidų betoną.' });
+    out.push({ id: 'ins', ok: !!main && ['xps'].includes(main.m), name: 'Šiltinimas grunte', text: main ? (main.m === 'xps' ? `XPS ${main.t} mm – drėgmei atsparus šiltinimas.` : `${(MATS[main.m] || {}).name || main.m} grunte įmirksta ir praranda savybes.`) : 'Šiltinimo sluoksnio nėra.', fix: 'Grunte naudokite XPS (ekstruzinį polistireną) arba tam skirtą perimetrinį EPS.' });
+    out.push({ id: 'drain', ok: drainM && drainF, name: 'Drenažas prie sienos', text: drainM && drainF ? 'Yra drenažinė membrana ir drenuojantis užpilas.' : 'Trūksta ' + [drainM ? '' : 'drenažinės membranos', drainF ? '' : 'drenuojančio užpilo'].filter(Boolean).join(' ir ') + '.', fix: 'Apsaugokite hidroizoliaciją drenažine membrana ir užpilkite drenuojančiu gruntu (skalda, žvyru).' });
+    out.push({ id: 'ring', ok: null, name: 'Žiedinis drenažas', text: Sl.onSlope ? `Namas šlaite (aukščių skirtumas po namu ~${(Sl.dz / 100).toFixed(1).replace('.', ',')} m): paviršinis ir gruntinis vanduo teka link aukštutinės sienos – žiedinis drenažas pamatų pado lygyje su išleidimu į žemesnę vietą ar šulinį laikytinas būtinu.` : 'Žiedinis drenažas pamatų pado lygyje reikalingas, kai gruntas mažai laidus (molis, priemolis) arba gruntinis vanduo aukštai.', fix: 'Reikia geologinių tyrimų ir projektuotojo sprendimo (drenažo gylis, nuolydis ≥ 0,5 %, išleidimo vieta).' });
+    return out;
+  }
   const isBuilder = (p) => (N.UIStart ? N.UIStart.version(p) === 'builder' : !!(p && p.ui && p.ui.version === 'builder'));
 
-  N.Statyb = Object.assign(N.Statyb || {}, { KINDS, ORDER, MATS, PRESETS, airR, calc, defaults, get, set, applyPreset, reset, dR, uAdj, summary, isBuilder, presetOf, sigOf, insul });
+  /** Papildomi statybininko lango skirtukai (kiti statyb-*.js failai): S.tab({ id, name, html(p, app) → HTML, act?(el, app, ev) → true (pakeista – commit) | 'paint' }). */
+  const TABS = (N.Statyb && N.Statyb._tabs) || [];
+  const tab = (o) => { const i = TABS.findIndex((x) => x.id === o.id); if (i >= 0) TABS[i] = o; else TABS.push(o); };
+  N.Statyb = Object.assign(N.Statyb || {}, { _tabs: TABS, tab, KINDS, ORDER, MATS, PRESETS, airR, calc, defaults, get, set, applyPreset, reset, dR, uAdj, summary, isBuilder, presetOf, sigOf, insul, kindsOf, slope, baseChecks });
 })();

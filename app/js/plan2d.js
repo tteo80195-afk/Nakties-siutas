@@ -105,6 +105,7 @@
       case 'hedge': return R(x0, y0, w, d, d / 2, 'tree');
       case 'car': return R(x0, y0, w, d, 30) + R(x0 + 15, y0 + d * 0.22, w - 30, d * 0.2, 10, 'fl2') + R(x0 + 15, y0 + d * 0.62, w - 30, d * 0.14, 10, 'fl2');
       case 'stairs': case 'stairsL': case 'stairsU': case 'stairsSpiral': return stairsSym(kind, w, d);
+      case 'stairsLw': case 'stairsUw': return winderSym(kind === 'stairsLw' ? 'Lw' : 'Uw', w, d, c);
       case 'socket': return C(0, 0, 6, 'el') + L(-3, -1, -3, 3, 'elw') + L(3, -1, 3, 3, 'elw');
       case 'switch': return C(0, 0, 5, 'el') + L(0, 0, 9, -9, 'elw');
       case 'light': return C(0, 0, Math.max(8, m * 0.35), 'lt') + L(-m * 0.25, -m * 0.25, m * 0.25, m * 0.25, 'fl2') + L(m * 0.25, -m * 0.25, -m * 0.25, m * 0.25, 'fl2');
@@ -156,6 +157,18 @@
       s += `<circle class="fs" cx="0" cy="0" r="${r}"/><circle class="fl2" cx="0" cy="0" r="${r * 0.12}"/>`;
       for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; s += L(Math.cos(a) * r * 0.12, Math.sin(a) * r * 0.12, Math.cos(a) * r, Math.sin(a) * r); }
     }
+    return s;
+  }
+  /** Laiptai su pasukamomis pakopomis: kontūras, pakopų ribos (posūkyje – spinduliuojančios, kintamo pločio) ir ėjimo linija su rodykle. */
+  function winderSym(kind, w, d, it) {
+    const Wl = N.stairWinder(kind, w, d, it && it.cat && N.stairN ? N.stairN(Object.assign({}, it, { w, d })) : 16);
+    const f = (v) => Math.round(v * 10) / 10;
+    let s = `<path class="fs" d="M${Wl.outline.map((q) => f(q[0]) + ' ' + f(q[1])).join('L')}Z"/>`;
+    for (let j = 1; j < Wl.bnd.length - 1; j++) { const b = Wl.bnd[j]; s += `<line class="fl2" x1="${f(b.I[0])}" y1="${f(b.I[1])}" x2="${f(b.O[0])}" y2="${f(b.O[1])}"/>`; }
+    const P = Wl.path, e = P[P.length - 1], q = P[P.length - 2], L = Math.hypot(e[0] - q[0], e[1] - q[1]) || 1, ux = (e[0] - q[0]) / L, uy = (e[1] - q[1]) / L;
+    const tip = [e[0] - ux * 12, e[1] - uy * 12];
+    const pts = P.slice(0, -1).map((v, i) => (i ? 'L' : 'M') + f(v[0]) + ' ' + f(i ? v[1] : v[1] - 10)).join('') + `L${f(tip[0])} ${f(tip[1])}`;
+    s += `<path class="arr" d="${pts}m${f(-ux * 10 - uy * 8)} ${f(-uy * 10 + ux * 8)}l${f(ux * 10 + uy * 8)} ${f(uy * 10 - ux * 8)} ${f(-ux * 10 + uy * 8)} ${f(-uy * 10 - ux * 8)}"/>`;
     return s;
   }
   N.itemSymbol = sym;

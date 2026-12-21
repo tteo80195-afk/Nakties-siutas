@@ -44,6 +44,85 @@
   }
   const ikP = (def, k, dv) => (def && def.ik && def.ik.p && def.ik.p[k] != null ? def.ik.p[k] : dv);
 
+  /* ================= Kambariniai augalai lapų kortelėmis (vietoj briauniuotų burbulų) =================
+     Kiekvienas lapas – lenkta kortelė su gyslų tekstūra (map + normalMap), lapai sujungiami į vieną tinklelį pagal spalvą.
+     Rūšys: fikusas, kaučiukmedis, monstera, sansevjera, palmė, papartis, alyvmedis, orchidėja; vazonas su žeme ir lėkšte. */
+  const LEAF_KINDS = ['ficus', 'rubber', 'monstera', 'snake', 'palm', 'fern', 'olive', 'orchid'];
+  const leafGeoOf = (kind) => {
+    const key = 'leafcard|' + kind;
+    if (GEO.has(key)) return GEO.get(key);
+    const S = { ficus: [8, (t) => Math.sin(Math.PI * Math.pow(t, 0.8)) * 0.95, 0.35, 0.5], rubber: [8, (t) => Math.sin(Math.PI * Math.pow(t, 0.65)), 0.3, 0.35], olive: [6, (t) => 0.8 * Math.sin(Math.PI * Math.pow(t, 0.9)), 0.25, 0.3],
+      monstera: [14, null, 0.4, 0.55], snake: [8, (t) => (t < 0.88 ? 1 : (1 - t) / 0.12), 0.1, 0.05], palm: [4, (t) => Math.sin(Math.PI * Math.pow(t, 0.9)) * 0.9, 0.2, 0.4], fern: [4, (t) => Math.sin(Math.PI * Math.pow(t, 0.8)) * 0.9, 0.2, 0.3], orchid: [6, (t) => Math.pow(Math.sin(Math.PI * t), 0.55), 0.5, 0.3] }[kind];
+    const rows = S[0], prof = S[1] || ((t) => { const b = Math.sin(Math.PI * Math.pow(t, 0.7)), i = Math.round(t * rows); return t > 0.12 && t < 0.97 && i % 2 ? b * 0.42 : b; }), fold = S[2], curl = S[3];
+    const P = [], U = [], I = [];
+    for (let i = 0; i <= rows; i++) { const t = i / rows, pw = prof(t) * 0.5; for (let j = -1; j <= 1; j++) { P.push(j * pw, t, fold * Math.abs(j) * pw - curl * t * t * 0.5); U.push((j + 1) / 2, t); } }
+    for (let i = 0; i < rows; i++) for (let j = 0; j < 2; j++) { const a = i * 3 + j, b = a + 1, c = a + 3, d = a + 4; I.push(a, c, b, b, c, d); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
+    GEO.set(key, g); return g; // ilgis ir plotis – per mastelį (x = plotis, y = ilgis)
+  };
+  const leafMatOf = (kind, col) => cached('leafmat|' + kind + '|' + col, () => {
+    const hc = furnCanvas(64, 128, (x, w, h) => { x.fillStyle = '#7f7f7f'; x.fillRect(0, 0, w, h); x.strokeStyle = '#ffffff'; x.lineWidth = 3; x.beginPath(); x.moveTo(w / 2, 0); x.lineTo(w / 2, h); x.stroke(); x.lineWidth = 1.4; x.strokeStyle = '#dcdcdc'; const nv = kind === 'snake' ? 0 : kind === 'palm' || kind === 'fern' ? 0 : 7; for (let i = 0; i < nv; i++) { const y = h * (0.12 + i * 0.12); for (const sd of [-1, 1]) { x.beginPath(); x.moveTo(w / 2, y); x.quadraticCurveTo(w / 2 + sd * w * 0.25, y - h * 0.03, w / 2 + sd * w * 0.46, y - h * 0.1); x.stroke(); } } if (kind === 'snake') { x.strokeStyle = '#bbb'; x.lineWidth = 1; for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(w * (0.15 + i * 0.14), 0); x.lineTo(w * (0.15 + i * 0.14) + 2, h); x.stroke(); } } });
+    const cc = furnCanvas(64, 128, (x, w, h) => { const g1 = x.createLinearGradient(0, 0, w, 0); const mid = col, edge = kind === 'snake' ? '#c9c04a' : ikDark(col, 0.72); g1.addColorStop(0, edge); g1.addColorStop(kind === 'snake' ? 0.12 : 0.3, col); g1.addColorStop(0.5, kind === 'snake' ? col : ikMix(col, '#ffffff', 0.12)); g1.addColorStop(kind === 'snake' ? 0.88 : 0.7, col); g1.addColorStop(1, edge); x.fillStyle = g1; x.fillRect(0, 0, w, h); x.globalAlpha = 0.18; x.drawImage(hc, 0, 0); x.globalAlpha = 1; if (kind === 'snake') { x.fillStyle = 'rgba(20,40,20,0.22)'; for (let i = 0; i < 14; i++) x.fillRect(w * 0.18, h * (i / 14), w * 0.64, 3); } });
+    const m = new T.MeshStandardMaterial({ color: '#ffffff', roughness: kind === 'ficus' || kind === 'rubber' ? 0.38 : 0.62, side: T.DoubleSide, map: furnTex(cc, true) });
+    if (QL() !== 'low') { m.normalMap = furnTex(furnNormalCanvas(hc, 3.5), false); m.normalScale = new T.Vector2(0.55, 0.55); }
+    return m;
+  });
+  const leafBatches = () => {
+    const bs = new Map(), m = new T.Matrix4(), nm = new T.Matrix3(), v = new T.Vector3(), Y = new T.Vector3(0, 1, 0), q = new T.Quaternion(), qr = new T.Quaternion(), dv = new T.Vector3();
+    return {
+      /** Lapas: pagrindas, kryptis, ilgis, plotis, riedėjimas (apie ašį), spalva. */
+      leaf(kind, col, base, dir, len, wid, roll) {
+        const key = kind + '|' + col; let B = bs.get(key); if (!B) { B = { kind, col, P: [], N: [], U: [], I: [], off: 0 }; bs.set(key, B); }
+        const geo = leafGeoOf(kind); dv.set(dir[0], dir[1], dir[2]).normalize(); q.setFromUnitVectors(Y, dv); qr.setFromAxisAngle(Y, roll || 0); q.multiply(qr);
+        m.compose(new T.Vector3(base[0], base[1], base[2]), q, new T.Vector3(wid, len, len)); nm.getNormalMatrix(m);
+        const pa = geo.attributes.position, na = geo.attributes.normal, ua = geo.attributes.uv;
+        for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(m); B.P.push(v.x, v.y, v.z); v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); B.N.push(v.x, v.y, v.z); B.U.push(ua.getX(i), ua.getY(i)); }
+        const ia = geo.index.array; for (let i = 0; i < ia.length; i++) B.I.push(ia[i] + B.off); B.off += pa.count;
+      },
+      flush(g) { for (const B of bs.values()) { if (!B.P.length) continue; const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(B.P, 3)); bg.setAttribute('normal', new T.Float32BufferAttribute(B.N, 3)); bg.setAttribute('uv', new T.Float32BufferAttribute(B.U, 2)); bg.setIndex(B.I); const o = new T.Mesh(bg, leafMatOf(B.kind, B.col)); o.castShadow = QL() !== 'low'; g.add(o); } },
+    };
+  };
+  /** Vazonas su žeme, mulčiu ir lėkšte (pagal augalo dydį). Grąžina vazono aukštį. */
+  const plantPot = (g, pr, ph, c, kind) => {
+    const R = rng(hashStr('pot' + kind + c)), cer = kind === 'snake' || kind === 'olive' ? plain(c, { roughness: 0.55 }) : plain(c, { roughness: 0.28 });
+    ikLathe(g, cer, [[pr * 0.66, 0.012], [pr * 0.98, ph * 0.22], [pr * 1.1, ph * 0.72], [pr * 1.12, ph * 0.96], [pr * 1.05, ph], [pr * 0.96, ph - 0.012]], 0, 0.014, 0, 40);
+    cy(g, plain(ikDark(c, 0.8), { roughness: 0.5 }), 0, 0, 0, pr * 0.95, 0.016, pr * 0.95, 28); // lėkštė
+    cy(g, MATS.soil(), 0, ph - 0.05, 0, pr * 0.97, 0.045, pr * 0.97, 28);
+    if (QL() !== 'low') for (let i = 0; i < (QL() === 'high' ? 26 : 12); i++) { const a = R() * 6.28, r = pr * 0.85 * Math.sqrt(R()); sph(g, plain(['#8a7a68', '#6b5d4e', '#a09282'][i % 3], { roughness: 0.95 }), Math.cos(a) * r, ph - 0.004, Math.sin(a) * r, 0.012 + R() * 0.008); }
+  };
+  /** Augalo rūšis: lapų kortelės + stiebai. h – bendras aukštis (m), w – skersmuo. */
+  const plantSpecies = (g, kind, w, h, c, seed) => {
+    const R = rng(hashStr('pl' + kind + seed)), pr = Math.max(0.08, Math.min(w, 0.6) * 0.3), ph = Math.min(0.38, Math.max(0.16, h * 0.26)), B = leafBatches(), hq = QL() === 'high' ? 1 : QL() === 'medium' ? 0.7 : 0.45, stem = plain('#4a6a38', { roughness: 0.85 }), bark = plain('#5a4330', { roughness: 1 });
+    plantPot(g, pr, ph, c, kind);
+    const GR = ['#3e6b2c', '#4f7f35', '#5a8c3a', '#2f5a28'], top = h - ph, spread = Math.max(0.18, w * 0.5);
+    const dirOut = (a, el) => [Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)];
+    if (kind === 'ficus' || kind === 'rubber') {
+      const rub = kind === 'rubber', col = (i) => (rub ? ['#243d24', '#2f4a2c', '#4a2f2f'][i % 3] : GR[i % 4]), n = Math.round((rub ? 20 : 26) * hq) + 6;
+      ikTube(g, bark, [[0, ph - 0.02, 0], [0.01, ph + top * 0.4, 0.0], [-0.01, ph + top * 0.75, 0.01]], rub ? 0.014 : 0.016, 10);
+      for (let i = 0; i < n; i++) { const t = i / n, y = ph + top * (0.28 + 0.7 * t), a = i * 2.4 + R() * 0.5, L = (rub ? 0.24 : 0.26) * (0.8 + R() * 0.4) * Math.max(0.55, h / 1.3) * (1.15 - 0.45 * t); B.leaf(rub ? 'rubber' : 'ficus', col(i), [Math.cos(a) * 0.015, y, Math.sin(a) * 0.015], dirOut(a, 0.25 + R() * 0.6 - 0.35 * t), L, L * (rub ? 0.62 : 0.78), R() * 6.28); }
+    } else if (kind === 'olive') {
+      ikTube(g, plain('#6b5a47', { roughness: 1 }), [[0, ph - 0.02, 0], [0.03, ph + top * 0.35, -0.02], [-0.03, ph + top * 0.65, 0.03]], 0.018, 10);
+      const n = Math.round(60 * hq) + 14; for (let i = 0; i < n; i++) { const t = R(), y = ph + top * (0.38 + 0.6 * t), rad = spread * Math.sqrt(R()) * (0.35 + 0.65 * Math.sin(t * Math.PI)), a = R() * 6.28; B.leaf('olive', ['#7d8f6b', '#8da079', '#6f8160'][i % 3], [Math.cos(a) * rad * 0.4, y, Math.sin(a) * rad * 0.4], dirOut(a, 0.2 + R() * 0.9), 0.11 + R() * 0.05, 0.022, R() * 6.28); }
+    } else if (kind === 'monstera') {
+      const n = Math.round(9 * hq) + 3; for (let i = 0; i < n; i++) { const a = i * 2.4 + R(), reach = spread * (0.3 + R() * 0.7), ty = ph + top * (0.35 + R() * 0.55), tip = [Math.cos(a) * reach, ty, Math.sin(a) * reach], L = 0.24 + R() * 0.12; ikTube(g, stem, [[Math.cos(a) * 0.02, ph - 0.02, Math.sin(a) * 0.02], [Math.cos(a) * reach * 0.35, ph + (ty - ph) * 0.6, Math.sin(a) * reach * 0.35], tip], 0.006, 6); B.leaf('monstera', GR[i % 4], tip, dirOut(a, 0.5 + R() * 0.5), L * Math.max(0.7, h / 1.1), L * 0.9 * Math.max(0.7, h / 1.1), R() * 1.2 - 0.6); }
+    } else if (kind === 'snake') {
+      const n = Math.round(10 * hq) + 4; for (let i = 0; i < n; i++) { const a = i * 2.4 + R(), r0 = pr * 0.45 * Math.sqrt(R()), hh = top * (0.55 + R() * 0.45); B.leaf('snake', i % 3 ? '#3d6b3a' : '#4d7a3c', [Math.cos(a) * r0, ph - 0.02, Math.sin(a) * r0], dirOut(a, 1.2 + R() * 0.35), hh, 0.09 + R() * 0.03, R() * 6.28); }
+    } else if (kind === 'palm') {
+      ikTube(g, plain('#6b5640', { roughness: 1 }), [[0, ph - 0.02, 0], [0.02, ph + top * 0.45, 0.01], [0.0, ph + top * 0.8, 0]], 0.018, 8);
+      const nf = Math.round(7 * hq) + 3, np = Math.round(10 * hq) + 4; for (let i = 0; i < nf; i++) { const a = i * 2.4, L = Math.min(top * 0.55, spread * 1.5), base = [0, ph + top * 0.8, 0], col = GR[i % 4];
+        const pts = []; for (let k = 0; k <= 6; k++) { const t = k / 6; pts.push([Math.cos(a) * L * t * 0.9, base[1] + Math.sin(t * 1.7) * L * 0.5 - t * t * L * 0.6, Math.sin(a) * L * t * 0.9]); } ikTube(g, stem, pts, 0.005, 6);
+        for (let k = 2; k <= np; k++) { const t = k / (np + 1), q = pts[Math.min(6, Math.round(t * 6))], lenL = 0.16 * (1 - Math.abs(t - 0.5) * 0.9) * Math.max(0.7, h / 1.2); for (const sd of [-1, 1]) B.leaf('palm', col, q, [Math.cos(a + sd * 1.15), -0.25 - t * 0.2, Math.sin(a + sd * 1.15)], lenL, 0.035, 0); } }
+    } else if (kind === 'fern') {
+      const nf = Math.round(12 * hq) + 4; for (let i = 0; i < nf; i++) { const a = i * 2.4 + R() * 0.4, L = spread * (0.9 + R() * 0.5), col = ['#4f8a3c', '#5a9a44', '#3f7a32'][i % 3], pts = []; for (let k = 0; k <= 5; k++) { const t = k / 5; pts.push([Math.cos(a) * L * t, ph + top * 0.15 + Math.sin(t * 2.6) * L * 0.55 - t * t * L * 0.3, Math.sin(a) * L * t]); } ikTube(g, stem, pts, 0.003, 4);
+        const np = Math.round(9 * hq) + 3; for (let k = 1; k <= np; k++) { const t = k / (np + 1), q = pts[Math.min(5, Math.round(t * 5))], ll = 0.07 * (1 - t * 0.55) * Math.max(0.8, h / 0.8); for (const sd of [-1, 1]) B.leaf('fern', col, q, [Math.cos(a + sd * 1.4), -0.1 - t * 0.2, Math.sin(a + sd * 1.4)], ll, 0.03, 0); } }
+    } else { // orchidėja
+      const n = 5; B.leaf('orchid', '#3e6b2c', [0.02, ph - 0.02, 0], dirOut(0.3, 0.45), 0.2, 0.05, 0); B.leaf('orchid', '#4f7f35', [-0.02, ph - 0.02, 0], dirOut(3.4, 0.45), 0.19, 0.05, 0);
+      ikTube(g, plain('#6b8a4a', { roughness: 0.9 }), [[0, ph - 0.01, 0], [0.03, ph + top * 0.5, 0.02], [0.08, ph + top * 0.9, 0.02], [0.16, ph + top * 0.96, 0.02]], 0.004, 6);
+      for (let i = 0; i < n; i++) { const t = i / n, bp = [0.04 + t * 0.12, ph + top * (0.62 + 0.35 * t) + (i % 2) * 0.01, 0.02]; for (let k = 0; k < 5; k++) B.leaf('orchid', i % 2 ? '#f4e9f0' : '#e8a8c8', bp, dirOut((k / 5) * 6.28, 0.6 + (k % 2) * 0.25), 0.045, 0.035, 0); sph(g, plain('#f0d040', { roughness: 0.6 }), bp[0], bp[1] + 0.004, bp[2], 0.008); }
+    }
+    B.flush(g);
+  };
+
   Object.assign(FURN, {
     /* ---------- LUBINIAI ---------- */
     ikCeilingLight: (g, w, d, h, c, def) => {
@@ -376,6 +455,24 @@
       if (kind === 'electric') { const gl2 = MATS.glass(); rb(g, blk, -w / 2, 0, zb, w / 2, h, d / 2 - 0.02, 0.01); rb(g, gl2, -w / 2 + 0.04, 0.05, d / 2 - 0.004, w / 2 - 0.04, h - 0.05, d / 2 + 0.004, 0.004); const f = plain('#ff7a1a', { roughness: 0.6, emissive: '#ff5a10', emissiveIntensity: 1.1 }); for (let i = 0; i < 9; i++) bx(g, f, -w / 2 + 0.08 + i * ((w - 0.16) / 9), 0.09, d / 2 - 0.024, -w / 2 + 0.12 + i * ((w - 0.16) / 9), 0.09 + 0.08 + (i % 3) * 0.05, d / 2 - 0.004); return; }
       if (kind === 'linear') { rb(g, blk, -w / 2, 0.55, zb, w / 2, 0.55 + 0.45, d / 2, 0.01); rb(g, glass, -w / 2 + 0.05, 0.62, d / 2 - 0.004, w / 2 - 0.05, 0.92, d / 2 + 0.006, 0.006); bx(g, fire, -w / 2 + 0.1, 0.64, d / 2 - 0.03, w / 2 - 0.1, 0.7, d / 2 - 0.006); return; }
       if (kind === 'brick') { const br = plain(ikMix('#8c4a32', c, 0.2), { roughness: 0.9 }); rb(g, br, -w / 2, 0, zb, w / 2, h - 0.12, d / 2, 0.01); for (let r = 1; r < 12; r++) bx(g, plain('#cfc8bb'), -w / 2, r * 0.095, d / 2 - 0.003, w / 2, r * 0.095 + 0.006, d / 2 + 0.002); bx(g, plain('#1a1210'), -w * 0.28, 0.1, d / 2 - 0.006, w * 0.28, 0.62, d / 2 + 0.002); bx(g, fire, -w * 0.2, 0.12, d / 2 - 0.03, w * 0.2, 0.2, d / 2 - 0.006); bx(g, MATS.wood('#5a4330'), -w / 2 - 0.03, h - 0.12, zb - 0.02, w / 2 + 0.03, h, d / 2 + 0.04); return; }
+      if (kind === 'russian' || kind === 'bread' || kind === 'tile') {
+        const pl = plain(kind === 'russian' ? '#efe9dc' : kind === 'bread' ? ikMix('#b0623f', c, 0.25) : c, { roughness: kind === 'tile' ? 0.25 : 0.95 }), line = plain(kind === 'tile' ? '#d9d4c6' : '#bdb4a4', { roughness: 0.9 }), soot = plain('#141516', { roughness: 1 });
+        const arch = (cx, w2, y0, h2, zf, mat) => { bx(g, mat, cx - w2 / 2, y0, zf, cx + w2 / 2, y0 + h2 * 0.6, zf + 0.012); const a2 = cy(g, mat, cx, y0 + h2 * 0.6, zf + 0.006, w2 / 2, 0.012, w2 / 2, 20); a2.rotation.x = Math.PI / 2; a2.scale.y = 1; };
+        if (kind === 'bread') {
+          rb(g, pl, -w / 2, 0, zb, w / 2, h * 0.48, d / 2, 0.02); const dome = sph(g, pl, 0, h * 0.46, 0, Math.min(w, d) * 0.5, 1, 0.8, d / w, 1); dome.scale.set(w * 0.5, h * 0.3, d * 0.5); dome.position.y = h * 0.46;
+          bx(g, pl, -w * 0.12, h * 0.55, zb + 0.04, w * 0.12, h * 0.95, zb + 0.2); // kaminas
+          arch(0, w * 0.4, h * 0.12, h * 0.4, d / 2 - 0.006, soot); arch(0, w * 0.44, h * 0.1, h * 0.44, d / 2 - 0.02, plain('#8a6a45', { roughness: 0.9 })); bx(g, MATS.glow('#ff8a2a'), -w * 0.12, h * 0.13, d / 2 - 0.004, w * 0.12, h * 0.2, d / 2 + 0.002);
+          for (let r = 1; r < 6; r++) bx(g, line, -w / 2, (h * 0.48 * r) / 6, d / 2 - 0.002, w / 2, (h * 0.48 * r) / 6 + 0.004, d / 2 + 0.001); bx(g, plain('#4a3a22', { roughness: 0.8 }), -w * 0.5, 0.0, d / 2, -w * 0.3, 0.02, d / 2 + 0.25); return;
+        }
+        rb(g, pl, -w / 2, 0, zb, w / 2, h * (kind === 'tile' ? 0.88 : 0.62), d / 2, 0.02);
+        if (kind === 'russian') { rb(g, pl, -w / 2, h * 0.62, zb, w / 2, h * 0.7, d / 2, 0.01); rb(g, pl, -w * 0.3, h * 0.7, zb, w * 0.3, h * 0.97, zb + d * 0.5, 0.01); bx(g, pl, -w * 0.1, h * 0.97, zb + 0.1, w * 0.1, h, zb + 0.3);
+          arch(-w * 0.2, w * 0.3, h * 0.05, h * 0.32, d / 2 - 0.006, soot); arch(w * 0.28, w * 0.2, h * 0.12, h * 0.2, d / 2 - 0.006, soot); bx(g, MATS.glow('#ff8a2a'), -w * 0.28, h * 0.06, d / 2 - 0.004, -w * 0.12, h * 0.1, d / 2 + 0.002);
+          bx(g, plain('#2a2c30', { roughness: 0.6, metalness: 0.6 }), w * 0.28 - w * 0.07, h * 0.3, d / 2 - 0.002, w * 0.28 + w * 0.07, h * 0.4, d / 2 + 0.01); for (let i = 0; i < 4; i++) bx(g, plain('#2a2c30'), -w / 2 + 0.03 + i * 0.01, h * 0.45, d / 2 + 0.0, w / 2 - 0.03, h * 0.455, d / 2 + 0.004); }
+        else { // kaklinė krosnis: glazūruotos plytelės
+          for (let r = 1; r < 14; r++) bx(g, line, -w / 2, (h * 0.88 * r) / 14, d / 2 - 0.002, w / 2, (h * 0.88 * r) / 14 + 0.003, d / 2 + 0.002); for (let k = 1; k < 6; k++) bx(g, line, -w / 2 + (w * k) / 6, 0, d / 2 - 0.002, -w / 2 + (w * k) / 6 + 0.003, h * 0.88, d / 2 + 0.002);
+          rb(g, plain(ikDark(c, 0.8), { roughness: 0.3 }), -w / 2 - 0.02, h * 0.88, zb - 0.02, w / 2 + 0.02, h * 0.92, d / 2 + 0.02, 0.01); bx(g, soot, -w * 0.2, h * 0.14, d / 2 - 0.004, w * 0.2, h * 0.38, d / 2 + 0.004); bx(g, MATS.glow('#ff8a2a'), -w * 0.16, h * 0.16, d / 2 + 0.002, w * 0.16, h * 0.3, d / 2 + 0.006); bx(g, MATS.metal('#c8a24a'), -w * 0.22, h * 0.13, d / 2 + 0.004, w * 0.22, h * 0.14, d / 2 + 0.012); bx(g, MATS.metal('#c8a24a'), -w * 0.22, h * 0.38, d / 2 + 0.004, w * 0.22, h * 0.39, d / 2 + 0.012); }
+        return;
+      }
       // 'mantle': klasikinė apdaila su angos
       rb(g, stone, -w / 2, 0, zb, -w * 0.32, h * 0.9, d / 2, 0.01); rb(g, stone, w * 0.32, 0, zb, w / 2, h * 0.9, d / 2, 0.01); rb(g, stone, -w / 2, h * 0.7, zb, w / 2, h * 0.9, d / 2, 0.01); bx(g, stone, -w / 2 - 0.04, h * 0.9, zb, w / 2 + 0.04, h, d / 2 + 0.05);
       bx(g, plain('#141516'), -w * 0.32, 0, zb, w * 0.32, h * 0.7, zb + 0.04); bx(g, plain('#1a1210'), -w * 0.32, 0, zb + 0.04, w * 0.32, 0.03, d / 2); bx(g, fire, -w * 0.18, 0.05, zb + 0.1, w * 0.18, 0.16, zb + 0.3);
@@ -757,9 +854,9 @@
       if (shape === 'floor') { bx(g, fm, -w / 2 + 0.03, 0, z0 + dz - 0.03, -w / 2 + 0.05, 0.02, z0 + dz + 0.3); bx(g, fm, w / 2 - 0.05, 0, z0 + dz - 0.03, w / 2 - 0.03, 0.02, z0 + dz + 0.3); }
     },
     ikRug: (g, w, d, h, c, def) => {
-      const pat = ikP(def, 'pattern', 'plain'), round = ikP(def, 'round', 0), th = (pat === 'shag' ? 0.03 : 0.014) * (TIER === 'prem' ? 1.7 : TIER === 'eco' ? 0.6 : 1), fab = MATS.fabric(c), dk = MATS.fabric(ikDark(c, 0.78)), lt = MATS.fabric(ikMix(c, '#ffffff', 0.45));
+      const pat = ikP(def, 'pattern', 'plain'), round = ikP(def, 'round', 0), th = (pat === 'shag' ? 0.03 : 0.014) * (TIER === 'prem' ? 1.7 : TIER === 'eco' ? 0.6 : 1), fab = TIER === 'eco' ? MATS.fabric(c) : rugPile(c, pat === 'shag'), dk = MATS.fabric(ikDark(c, 0.78)), lt = MATS.fabric(ikMix(c, '#ffffff', 0.45));
       if (round) { const R = Math.min(w, d) / 2; cy(g, fab, 0, 0, 0, R, th, R, 56); if (pat === 'border') { ikTorus(g, dk, 0, th, 0, R * 0.9, 0.012, Math.PI / 2); } else if (pat === 'stripe') for (let i = 1; i <= 4; i++) ikTorus(g, i % 2 ? dk : lt, 0, th, 0, R * (0.2 + i * 0.17), 0.01, Math.PI / 2); return; }
-      rb(g, fab, -w / 2, 0, -d / 2, w / 2, th, d / 2, 0.004);
+      rb(g, fab, -w / 2, 0, -d / 2, w / 2, th, d / 2, 0.004); if (pat !== 'shag' && TIER !== 'eco') rugFringe(g, w, d, c);
       if (pat === 'border') { const e = 0.07; bx(g, dk, -w / 2 + e, th, -d / 2 + e, w / 2 - e, th + 0.003, -d / 2 + e + 0.025); bx(g, dk, -w / 2 + e, th, d / 2 - e - 0.025, w / 2 - e, th + 0.003, d / 2 - e); bx(g, dk, -w / 2 + e, th, -d / 2 + e, -w / 2 + e + 0.025, th + 0.003, d / 2 - e); bx(g, dk, w / 2 - e - 0.025, th, -d / 2 + e, w / 2 - e, th + 0.003, d / 2 - e); }
       else if (pat === 'stripe') { const n = Math.max(5, Math.round(d / 0.22)); for (let i = 0; i < n; i += 2) bx(g, dk, -w / 2, th, -d / 2 + (i * d) / n, w / 2, th + 0.002, -d / 2 + ((i + 1) * d) / n); }
       else if (pat === 'shag') { const R = rng(hashStr(def.id || 'rug')); for (let i = 0; i < 90; i++) bx(g, lt, -w / 2 + R() * w * 0.96, th, -d / 2 + R() * d * 0.96, -w / 2 + R() * w * 0.96 + 0.05, th + 0.004, -d / 2 + R() * d * 0.96 + 0.05); }
@@ -798,27 +895,15 @@
       if (kind !== 'sheer') for (const sd of [-1, 1]) bx(g, plain(ikDark(c, 0.55), { roughness: 0.9 }), sd * (w / 2 - pw * 0.5) - 0.02, h * 0.42, z0 + 0.0, sd * (w / 2 - pw * 0.5) + 0.02, h * 0.42 + 0.035, z0 + 0.11);
     },
     ikPlant: (g, w, d, h, c, def) => {
-      const kind = ikP(def, 'kind', 'ficus'), R = rng(hashStr((def.id || 'plant') + kind)), pr = Math.max(0.08, Math.min(w, d) * (kind === 'cactus' ? 0.32 : 0.3)), ph = Math.min(0.42, h * 0.3), cer = plain(c, { roughness: 0.25 });
-      ikLathe(g, cer, [[pr * 0.7, 0], [pr, ph * 0.2], [pr * 1.08, ph * 0.7], [pr * 1.04, ph]], 0, 0, 0, 36); cy(g, MATS.soil(), 0, ph - 0.025, 0, pr * 1.0, 0.02, pr * 1.0, 28);
-      const lf = (col) => MATS.leaf(col);
-      const leaf = (x, y, z, sx, sy, sz, col, rx, ry, rz) => { const o = sph(g, lf(col), x, y, z, 1, sx, sy, sz, 1); o.rotation.set(rx || 0, ry || 0, rz || 0); return o; };
-      const g1 = ['#3e6b2c', '#4f7f35', '#5a8c3a', '#2f5a28'];
-      if (kind === 'ficus' || kind === 'olive') {
-        const olive = kind === 'olive', tc = olive ? '#6b5a47' : '#5a4330';
-        ikTube(g, plain(tc, { roughness: 1 }), [[0, ph - 0.01, 0], [olive ? 0.03 : 0.0, ph + (h - ph) * 0.35, olive ? -0.02 : 0.0], [olive ? -0.03 : 0.02, ph + (h - ph) * 0.65, olive ? 0.03 : 0.0]], olive ? 0.02 : 0.015, 12);
-        const n = olive ? 44 : 34, cr = Math.min(w, d) * (olive ? 0.5 : 0.46);
-        for (let i = 0; i < n; i++) { const a = R() * Math.PI * 2, t = R(), rad = cr * Math.sqrt(R()) * (0.4 + 0.6 * Math.sin(t * Math.PI)), y = ph + (h - ph) * (0.42 + 0.56 * t); const col = olive ? ['#7d8f6b', '#8da079', '#6f8160'][Math.floor(R() * 3)] : g1[Math.floor(R() * 4)]; leaf(Math.cos(a) * rad, y, Math.sin(a) * rad, olive ? 0.07 : 0.11, olive ? 0.02 : 0.045, olive ? 0.03 : 0.07, col, R() * 1.2, R() * 6, R() * 1.2); }
-      } else if (kind === 'monstera') {
-        for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2 + R(), len = (h - ph) * (0.5 + R() * 0.5), tip = [Math.cos(a) * Math.min(w, d) * 0.42 * (0.4 + R() * 0.6), ph + len, Math.sin(a) * Math.min(w, d) * 0.42 * (0.4 + R() * 0.6)]; ikRod(g, plain('#4a6a38', { roughness: 0.9 }), [0, ph, 0], tip, 0.006, 6); const o = sph(g, lf(g1[i % 4]), tip[0], tip[1], tip[2], 1, 0.15, 0.008, 0.12, 1); o.rotation.set(0.5 * (R() - 0.5), a, 0.5 * (R() - 0.5)); }
-      } else if (kind === 'snake') {
-        for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2 + R(), r0 = pr * 0.35 * R(), hh = (h - ph) * (0.5 + R() * 0.5); const o = bx(g, lf(i % 2 ? '#3d6b3a' : '#4d7a3c'), -0.03, 0, -0.006, 0.03, hh, 0.006); o.position.set(Math.cos(a) * r0, ph + hh / 2, Math.sin(a) * r0); o.rotation.set(Math.sin(a) * 0.12, a * 2, -Math.cos(a) * 0.12); }
-      } else if (kind === 'palm') {
-        ikTube(g, plain('#6b5640', { roughness: 1 }), [[0, ph, 0], [0.02, ph + (h - ph) * 0.5, 0.01], [0.0, h * 0.86, 0]], 0.02, 10);
-        for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2 + 0.2, L = Math.min(w, d) * 0.55; ikTube(g, lf('#4f7f35'), [[0, h * 0.86, 0], [Math.cos(a) * L * 0.5, h * 0.93, Math.sin(a) * L * 0.5], [Math.cos(a) * L, h * 0.82, Math.sin(a) * L]], 0.012, 12); const o = sph(g, lf(g1[i % 4]), Math.cos(a) * L * 0.62, h * 0.9, Math.sin(a) * L * 0.62, 1, 0.16, 0.012, 0.045, 1); o.rotation.y = -a; }
-      } else { // kaktusas
-        const hh = h - ph; const body = new T.Mesh(cylGeo(pr * 0.5, pr * 0.55, hh, 18), lf('#4a7a4a')); body.position.set(0, ph + hh / 2, 0); g.add(body); sph(g, lf('#4a7a4a'), 0, h, 0, pr * 0.5, 1, 0.6, 1, 1);
+      const kind = ikP(def, 'kind', 'ficus');
+      if (kind === 'cactus') { // kaktusas: lygus kūnas + šakos (be lapų)
+        const pr = Math.max(0.08, Math.min(w, d) * 0.32), ph = Math.min(0.3, h * 0.3), lf = (col) => MATS.leaf(col), hh = h - ph; plantPot(g, pr, ph, c, 'cactus');
+        const body = new T.Mesh(cylGeo(pr * 0.5, pr * 0.55, hh, 18), lf('#4a7a4a')); body.position.set(0, ph + hh / 2, 0); g.add(body); sph(g, lf('#4a7a4a'), 0, h, 0, pr * 0.5, 1, 0.6, 1, 1);
+        for (let i = 0; i < 12; i++) bx(g, plain('#e9e0c0', { roughness: 1 }), -0.002, 0, -0.002, 0.002, 0.012, 0.002).position.set(Math.cos(i * 0.52) * pr * 0.52, ph + hh * (0.15 + 0.07 * i), Math.sin(i * 0.52) * pr * 0.52);
         for (const sd of [-1, 1]) { ikTube(g, lf('#4a7a4a'), [[sd * pr * 0.5, ph + hh * 0.35, 0], [sd * pr * 1.1, ph + hh * 0.38, 0], [sd * pr * 1.15, ph + hh * 0.7, 0]], pr * 0.22, 12); sph(g, lf('#4a7a4a'), sd * pr * 1.15, ph + hh * 0.7, 0, pr * 0.22); }
+        return;
       }
+      plantSpecies(g, kind === 'snake' || kind === 'palm' || kind === 'monstera' || kind === 'olive' || kind === 'fern' || kind === 'rubber' || kind === 'orchid' ? kind : 'ficus', Math.min(w, d), h, c, def.id || 'ik');
     },
     ikCushion: (g, w, d, h, c, def) => {
       const shape = ikP(def, 'shape', 'square'), fab = MATS.fabric(c);

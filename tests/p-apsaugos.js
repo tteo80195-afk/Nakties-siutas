@@ -95,10 +95,10 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
 
   // 4. per mažas kambarys – ištrinamas (tuščias)
   await hide();
-  await pg.evaluate(() => { N.App.p.rooms.push({ id: 'tiny', level: 0, type: 'storage', name: 'Mažylis', pts: [[3000, 0], [3100, 0], [3100, 100], [3000, 100]] }); N.App.commit(); });
+  await pg.evaluate(() => { N.App.p.rooms.push({ id: 'tiny', level: 0, type: 'storage', name: 'Mažylis', pts: [[3000, 0], [3090, 0], [3090, 100], [3000, 100]] }); N.App.commit(); }); // 0,9 m² (FABLE-B: sandėliukas leidžiamas nuo 1 m²)
   await wait(150);
   t = await toast();
-  chk(t.on && /labai mažas|per mažas/.test(t.txt), '1 m² kambarys – pranešimas', t.txt); // kritika 31 L4: naujas < 2 m² nesukuriamas iškart (su paaiškinimu)
+  chk(t.on && /labai mažas|per mažas/.test(t.txt), '0,9 m² kambarys – pranešimas', t.txt); // kritika 31 L4: naujas < 2 m² nesukuriamas iškart (su paaiškinimu)
   await fixClick(); await wait(150);
   chk(await pg.evaluate(() => !N.App.p.rooms.some((r) => r.id === 'tiny')), 'Tuščias mažas kambarys ištrintas');
 

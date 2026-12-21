@@ -23,7 +23,10 @@
   /** Pastogės sienelės aukštis arba 0 (pilnas aukštas). */
   function kneeOf(p, li) {
     const L = N.getLevel(p, li);
-    if (!L || !(L.knee > 0) || !eligible(p, li)) return 0;
+    if (!L || !eligible(p, li)) return 0;
+    // Aruodo testas (kritikas 31, 5): pastogės sienelė nuo 0 cm (stogas remiasi tiesiai į perdangą) – L.knee0; skaičiavimams 1 cm, kad pastogė liktų įjungta
+    if (L.knee0 && !(L.knee > 0)) return 1;
+    if (!(L.knee > 0)) return 0;
     return L.knee < L.height ? +L.knee : 0;
   }
 
@@ -187,7 +190,10 @@
     const Lw = G.dist(a, b), u = [(b[0] - a[0]) / Lw, (b[1] - a[1]) / Lw], n = [-u[1], u[0]];
     const f = (s) => {
       const x = a[0] + u[0] * s + n[0] * off, y = a[1] + u[1] * s + n[1] * off;
-      const v = mode === 'ceil' ? Math.min(I.H, underI(I, x, y) - I.g) : underI(I, x, y);
+      let v = mode === 'ceil' ? Math.min(I.H, underI(I, x, y) - I.g) : underI(I, x, y);
+      // FABLE-B (kritikas 31, BAIGTA A): taškas ne po pagrindiniu stogu (kambarys po atskiru stogu – underI = Infinity) – siena yra pilno aukšto
+      // (aukšto aukštis + 25 cm, kaip core/facade.js ne pastogės sienai), o ne „iki ribos“: su riba 99 999 cm fasadas ir mūras būdavo 1 km aukščio
+      if (!isFinite(v)) v = I.H + 25;
       return Math.max(0, Math.min(cap, v));
     };
     const st = 5, pts = [];
@@ -291,17 +297,17 @@
     levelBlock(app, L) {
       const p = app.p;
       if (!L || !eligible(p, L.idx)) return '';
-      const on = L.knee > 0;
+      const on = L.knee > 0 || !!L.knee0, kv = L.knee > 0 ? L.knee : 0;
       let h = `<div class="attic-ctl"><label class="f"><span><input type="checkbox" id="f-knee-on" ${on ? 'checked' : ''}> Pastogė: pusiau aukštas su nuožulniomis lubomis</span></label>`;
       if (on) {
-        h += `<label class="f">Pastogės sienelės aukštis (vidinis), cm<input id="f-knee" type="number" min="${ui.MIN}" max="${ui.MAX}" step="5" value="${L.knee}"></label>`;
+        h += `<label class="f">Pastogės sienelės aukštis (vidinis), cm<input id="f-knee" type="number" min="${ui.MIN}" max="${ui.MAX}" step="5" value="${kv}"></label>`;
         const rooms = p.rooms.filter((r) => r.level === L.idx && !N.isOutdoor(r) && r.pts.length >= 3);
         let low = 0, all = 0;
         // tas pats skaičiavimas kaip plotų lentelėje (grynasis plotas, riba 1,6 m – norms.js)
         if (N.Norms && N.Norms.lowPart) rooms.forEach((r) => { low += N.Norms.lowPart(p, r).area; all += N.Norms.netArea(p, r); });
         else rooms.forEach((r) => { const s = roomSurf(p, r); if (s) { low += s.low; all += s.floor; } });
         const I = info(p);
-        h += `<p class="mu">Stogas remiasi į ${L.knee} cm sienelę, lubos seka šlaitą iki ${(L.height / 100).toFixed(2).replace('.', ',')} m (sąvaros).${I && I.type === 'mansard' ? ' Mansardos apatinis šlaitas – beveik stačia siena.' : ''} Žemesnė nei 1,6 m grindų dalis – ~${(low).toFixed(1).replace('.', ',')} m² iš ${all.toFixed(1).replace('.', ',')} m² (į naudingą plotą neįskaičiuojama).</p>`;
+        h += `<p class="mu">${kv ? `Stogas remiasi į ${kv} cm sienelę` : 'Stogas remiasi tiesiai į perdangą (sienelės nėra)'}, lubos seka šlaitą iki ${(L.height / 100).toFixed(2).replace('.', ',')} m (sąvaros).${I && I.type === 'mansard' ? ' Mansardos apatinis šlaitas – beveik stačia siena.' : ''} Žemesnė nei 1,6 m grindų dalis – ~${(low).toFixed(1).replace('.', ',')} m² iš ${all.toFixed(1).replace('.', ',')} m² (į naudingą plotą neįskaičiuojama).</p>`;
         const bad = p.openings.filter((o) => o.level === L.idx && o.kind === 'window' && windowClash(p, o)).length;
         if (bad) h += `<div class="warn">${bad} lang. išorinėse sienose aukščiau už nuožulnias lubas. <button class="lnk" data-act="attic-fixwin">Pakeisti stoglangiais</button></div>`;
       }
@@ -316,8 +322,8 @@
     },
     input(app, el, live) {
       const p = app.p, L = N.getLevel(p, app.level);
-      if (el.id === 'f-knee-on') { if (live || !L) return true; if (el.checked) L.knee = ui.DEF; else delete L.knee; app.commit(); return true; }
-      if (el.id === 'f-knee') { if (live || !L) return true; L.knee = N.clamp(+el.value || ui.DEF, ui.MIN, Math.min(ui.MAX, L.height - 10)); app.commit(); return true; }
+      if (el.id === 'f-knee-on') { if (live || !L) return true; if (el.checked) L.knee = ui.DEF; else delete L.knee; delete L.knee0; app.commit(); return true; }
+      if (el.id === 'f-knee') { if (live || !L) return true; const v = el.value === '' || !isFinite(+el.value) ? ui.DEF : +el.value; L.knee = N.clamp(v, ui.MIN, Math.min(ui.MAX, L.height - 10)); if (L.knee > 0) delete L.knee0; else L.knee0 = true; app.commit(); return true; }
       return false;
     },
     click(app, b) {
@@ -329,7 +335,7 @@
       if (app.toast) app.toast(n ? `Pakeista stoglangiais: ${n}` : 'Nėra ką keisti');
       return true;
     },
-    MIN: 60, MAX: 180, DEF: 100,
+    MIN: 0, MAX: 180, DEF: 100,
   };
   /** Langus, kurie remiasi į nuožulnias lubas, keičia stoglangiais (šablonuose – tas pats principas). Grąžina pakeistų skaičių. */
   function convertWindows(p, onlyId) {
@@ -369,5 +375,5 @@
     return drop.size;
   }
 
-  N.Attic = { eligible, kneeOf, info, under, ceilAt, inWall, wallProfile, profAt, extAreas, roomSurf, windowClash, section, convertWindows, ui, mansardH1: (p, W) => { const I = info(p); return I ? Math.min(I.h1, Math.max(20, (W / 2 - 30) * T72)) / 100 : null; }, KNEE_MIN: 60, KNEE_MAX: 180, KNEE_DEF: 100 };
+  N.Attic = { eligible, kneeOf, info, under, ceilAt, inWall, wallProfile, profAt, extAreas, roomSurf, windowClash, section, convertWindows, ui, mansardH1: (p, W) => { const I = info(p); return I ? Math.min(I.h1, Math.max(20, (W / 2 - 30) * T72)) / 100 : null; }, KNEE_MIN: 0, KNEE_MAX: 180, KNEE_DEF: 100 };
 })();

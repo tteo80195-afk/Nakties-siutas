@@ -77,7 +77,18 @@
     const Sh = N.Shell, A = Sh && Sh.app, v = A && A.v3, main = $('#main');
     if (!v || !v.setFrame || !main) return null;
     let f = null;
-    if (!main.classList.contains('walk') && !Sh._swap && !phone()) {
+    if (phone() && !main.classList.contains('walk')) { // telefonas: namas tarp 3D juostos ir atidaryto lapo, su paraštėmis (nekertamas šonuose)
+      const R = $('#v3').getBoundingClientRect(), bar = $('#v3 .v3bar'), B = bar ? bar.getBoundingClientRect() : null, hd = $('#mshead');
+      if (R.width > 0 && R.height > 0) {
+        const W = R.width, H = R.height, y0 = B && B.height ? Math.max(0, B.bottom - R.top + 4) : 0;
+        let y1 = H;
+        if (document.body.dataset.ms && hd && !hd.hidden) { const T = hd.getBoundingClientRect(); if (T.height) y1 = Math.min(y1, T.top - R.top - 6); }
+        if (y1 - y0 > 80) f = { dx: 0, dy: (y0 + y1) / 2 - H / 2, w: W * 0.84, h: (y1 - y0) * 0.84 };
+      }
+      v.setFrame(f);
+      return f;
+    }
+    if (!main.classList.contains('walk') && !Sh._swap) {
       const R = $('#v3').getBoundingClientRect(), bar = $('#v3 .v3bar'), B = bar ? bar.getBoundingClientRect() : null;
       if (R.width > 0 && R.height > 0) {
         const W = R.width, H = R.height;
@@ -218,8 +229,17 @@
     const key = (A.p._rev || 0) + '|' + (A.p.id || '');
     if (E._shot && E._shot.key === key) return E._shot.url;
     let url = '';
-    const fs = v._fs;
-    try { v._fs = null; url = v.snapshot(640, 400); } catch (e) { url = ''; } finally { v._fs = fs; v.dirty = true; }
+    const fs = v._fs, o = v.orbit, cam = v.cam, asp = cam && cam.aspect, fp = v._fitPose;
+    const save = o && o.target && v.mode === 'orbit' && v.fitView && v._applyOrbit ? { t: o.target.clone(), th: o.theta, ph: o.phi, r: o.radius } : null;
+    try {
+      v._fs = null;
+      if (save) { cam.aspect = 1.6; cam.updateProjectionMatrix(); v.fitView(); } // namas visas 16:10 kadre, nepriklausomai nuo ekrano
+      url = v.snapshot(640, 400);
+    } catch (e) { url = ''; } finally {
+      v._fs = fs;
+      if (save) { o.target.copy(save.t); o.theta = save.th; o.phi = save.ph; o.radius = save.r; cam.aspect = asp; cam.updateProjectionMatrix(); v._applyOrbit(); v._fitPose = fp; }
+      v.dirty = true;
+    }
     if (url && url.length > 2000) E._shot = { key, url };
     return url;
   }
@@ -400,11 +420,11 @@
     if (st) new MutationObserver(() => decorateStart()).observe(st, { childList: true, subtree: true });
     let lastZ = null, lastD = null;
     new MutationObserver(() => {
-      const z = document.body.dataset.zone || '', d = document.body.dataset.drawer || '';
+      const z = document.body.dataset.zone || '', d = (document.body.dataset.drawer || '') + '|' + (document.body.dataset.ms || '');
       if (z === lastZ && d === lastD) return;
       lastZ = z; lastD = d;
       syncFold(); reframe(); setMore(false);
-    }).observe(document.body, { attributes: true, attributeFilter: ['data-zone', 'data-drawer'] });
+    }).observe(document.body, { attributes: true, attributeFilter: ['data-zone', 'data-drawer', 'data-ms'] });
     const hook = () => {
       const bar = $('#v3 .v3bar');
       if (!bar) return;

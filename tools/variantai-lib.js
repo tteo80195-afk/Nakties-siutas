@@ -98,7 +98,7 @@ function formatas(cols) {
 
 /* ---------- eilutė → kategorija ---------- */
 /* Priedai (palangės, pakopų lentos, maišytuvai, buitinė technika) – ne pats gaminys: atskiros „-priedai“ kategorijos, kad langų / laiptų / vonių / virtuvių sąraše matytųsi gaminiai */
-const PRIEDAI = { langai: /palang|antgal|stiklo paketas|profilis/, laiptai: /pakop/, vonios: /maisytuv|potinkin/, virtuves: /maisytuv|technika/ };
+const PRIEDAI = { langai: /palang|antgal|stiklo paketas|profilis|tunelio priedas/, laiptai: /pakop/, vonios: /maisytuv|potinkin/, virtuves: /maisytuv|technika/ };
 function klasifikuok(fmt, r) {
   const k = klasifikuok0(fmt, r);
   if (k && PRIEDAI[k.kategorija] && PRIEDAI[k.kategorija].test(norm(k.tipas))) k.kategorija = { langai: 'langu', laiptai: 'laiptu', vonios: 'vonios', virtuves: 'virtuves' }[k.kategorija] + '-priedai';
@@ -109,6 +109,12 @@ function klasifikuok0(fmt, r) {
   if (fmt === 'B') return { kategorija: /^inzinerija/.test(norm(r['kategorija'])) ? 'inzinerija' : 'aplinka', tipas: r['tipas'] || r['kategorija'] };
   if (fmt === 'M') return /stogo danga/.test(norm(r['grupe'])) ? { kategorija: 'stogai', tipas: r['grupe'] } : { kategorija: 'medziagos', tipas: r['grupe'] };
   const sr = norm(r['sritis']), k = norm(r['kategorija']);
+  if (sr === 'garazo vartai') return { kategorija: 'durys', tipas: r['kategorija'] };
+  if (sr === 'architektura') {
+    if (/turekl/.test(k)) return { kategorija: 'turekliai', tipas: r['kategorija'] };
+    if (/stogine|pergol|zieman|veranda|stiklinta pavesine|sodas/.test(k)) return { kategorija: 'aplinka', tipas: r['kategorija'] };
+    return { kategorija: 'langai', tipas: r['kategorija'] };   // stogo langai, liukai, šviesos tuneliai, panoraminiai langai ir stiklinimas
+  }
   if (sr === 'iranga') return { kategorija: 'iranga', tipas: r['kategorija'] };
   if (sr === 'langai') return { kategorija: 'langai', tipas: r['kategorija'] };
   if (sr === 'durys') return { kategorija: 'durys', tipas: r['kategorija'] };
@@ -282,7 +288,7 @@ function arSena(rec, now) { const d = rec.saltinis && rec.saltinis.data; return 
 /* data/katalogas/indeksas.json – failų sąrašas klientui (generuojamas; importas ir generatorius kviečia po rašymo) */
 function rasykIndeksa(dir) {
   const fs = require('fs'), path = require('path');
-  const failai = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !['schema.json', 'indeksas.json', 'import-ataskaita.json'].includes(f)).sort();
+  const failai = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !['schema.json', 'indeksas.json', 'import-ataskaita.json', 'medziagos-papildomos.json'].includes(f)).sort();
   const idx = { versija: 1, failai: failai.map((f) => { const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); return { failas: f, kategorija: j.kategorija, tipas: f.endsWith('-variantai.json') ? 'variantai' : 'produktai', irasai: j.irasai.length }; }) };
   fs.writeFileSync(path.join(dir, 'indeksas.json'), JSON.stringify(idx, null, 1) + '\n');
   return idx;

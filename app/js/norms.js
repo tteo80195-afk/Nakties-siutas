@@ -455,6 +455,9 @@
             fitOk ? `Pakeiskite laiptų ilgį į ~${sg.fitD} cm.` : 'Keiskite laiptų formą ar matmenis.', s.level, null,
             Object.assign({ val: `2h + b = ${n1(sg.rule)} cm`, lim: '60–65 cm' }, fx));
         }
+        // pasukamos pakopos (Lw, Uw; stairs.js N.stairWinder): siauriausias pakopos galas ≥ 10 cm (prielaida – tikslinama), gylis ėjimo linijoje – kaip tiesių
+        if (sg.winder && !sg.winder.ok) add('įspėjimas', 'stairwinder', 'Per siauros pasukamos pakopos', `${geo}; pasukamų pakopų siauriausias galas ${n1(sg.winder.narrow)} cm. Pasukamų pakopų siaurasis galas turėtų būti ne mažesnis kaip ${sg.winder.bMin} cm, kad pėda neslystų.`,
+          'Platinkite laiptus arba rinkitės L ar U formos laiptus su aikštele.', s.level, null, { val: `${n1(sg.winder.narrow)} cm`, lim: `≥ ${sg.winder.bMin} cm` });
         // turėklai: STR 2.02.12:2026 35.3 p. (laiptai ≥ 0,9 m aukščio – su turėklu), 71.1 p. (≥ 0,90 m); STR 2.02.09:2005 47.6 p.
         const RL = sg.rail;
         if (RL && RL.need && !RL.ok) {
@@ -1077,7 +1080,7 @@
       const g = N.levelGeom(p, i);
       const below = i < 0;
       const h = (L.height + L.slab) / 100;
-      const uW = below ? U_BASE * 0.6 : N.Core && N.Core.facade && N.Core.facade.uLevel ? N.Core.facade.uLevel(p, i, (code) => uWallOf(p, code), facOf(i)) : uWallOf(p, facOf(i)); // Modulis C: U pagal fasado zonų dalis (akcentai)
+      const uW = below ? sAdj('base', U_BASE) * 0.6 : N.Core && N.Core.facade && N.Core.facade.uLevel ? N.Core.facade.uLevel(p, i, (code) => uWallOf(p, code), facOf(i)) : uWallOf(p, facOf(i)); // Modulis C: U pagal fasado zonų dalis (akcentai)
       // pastogė (attic.js): išorinės sienos žemesnės – mažiname plotą tuo pačiu santykiu kaip sąmatoje
       const AKn = N.Attic && N.Attic.info(p);
       const extLenAll = g.walls.filter((w) => w.ext).reduce((s2, w) => s2 + G.dist(w.a, w.b) / 100, 0);
@@ -1087,7 +1090,7 @@
         const rs = w.rooms || [];
         if (w.ext) {
           if (garageIds.has(rs[0])) return;
-          put('walls', len * h * kAtt, uW, below ? STR_A.U.floor * 0.6 : STR_A.U.wall);
+          put('walls', len * h * kAtt, !below && N.Statyb && N.Statyb.uAdjWall ? N.Statyb.uAdjWall(p, w, uW) : uW, below ? STR_A.U.floor * 0.6 : STR_A.U.wall); // STATYB kabliukas: savi sienos sluoksniai (statyb-sienos.js; be p.statyb.w – tas pats uW)
           if (k === 0) el.edge.len += len;
         } else if (rs.length === 2 && garageIds.has(rs[0]) !== garageIds.has(rs[1])) {
           put('garage', len * (L.height / 100), 0.3 * 0.5);

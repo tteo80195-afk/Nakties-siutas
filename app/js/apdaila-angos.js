@@ -25,7 +25,7 @@
   const money = (v) => Math.round(v * 100) / 100;
   const cost = (o) => (N.Core && N.Core.openingCost ? N.Core.openingCost(o) : 0);
 
-  /** Leidžiami dydžiai (cm). Langai – N.WIN_MAX (400×400) ir mažiausias 30×30; durys – 50–500 × 150–300 (garažo vartams – plačiau). */
+  /** Leidžiami dydžiai (cm). Langai – N.WIN_MAX (600×400) ir mažiausias 30×30; durys – 50–500 × 150–300 (garažo vartams – plačiau). */
   O.limits = (o) => {
     if (kindOf(o) === 'window') {
       const mx = N.WIN_MAX || { w: 400, h: 400 };

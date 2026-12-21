@@ -136,7 +136,7 @@
     const kind = ((N.ITEMS || {})[it.cat] || {}).stairs;
     const a = ((it.rot || 0) * Math.PI) / 180;
     const W = (x0, y0, x1, y1) => [[x0 - e, y0 - e], [x1 + e, y0 - e], [x1 + e, y1 + e], [x0 - e, y1 + e]].map((q) => { const r = G.rot(q, a); return [r[0] + it.x, r[1] + it.y]; });
-    if (kind === 'L') {
+    if (kind === 'L' || kind === 'Lw') { // Lw – L su pasukamomis pakopomis (stairs.js N.stairWinder): tas pats L pėdsakas
       const fw = Math.min(110, w / 2);
       if (fw < w - 0.5) return [W(-w / 2, -d / 2, -w / 2 + fw, d / 2), W(-w / 2 + fw, -d / 2, w / 2, -d / 2 + fw)];
     }
@@ -146,7 +146,7 @@
   N.stairHoleOutline = (it) => {
     const dm = N.itemDims(it), w = dm.w, d = dm.d;
     const kind = ((N.ITEMS || {})[it.cat] || {}).stairs, fw = Math.min(110, w / 2);
-    if (kind !== 'L' || fw >= w - 0.5) return G.itemPts(it, w, d);
+    if ((kind !== 'L' && kind !== 'Lw') || fw >= w - 0.5) return G.itemPts(it, w, d);
     const a = ((it.rot || 0) * Math.PI) / 180;
     return [[-w / 2, d / 2], [-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, -d / 2 + fw], [-w / 2 + fw, -d / 2 + fw], [-w / 2 + fw, d / 2]]
       .map((q) => { const r = G.rot(q, a); return [r[0] + it.x, r[1] + it.y]; });

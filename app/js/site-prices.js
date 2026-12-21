@@ -27,7 +27,8 @@
   ITEMS.forEach(([id, code, mult]) => { const it = N.ITEMS && N.ITEMS[id]; if (it && has(code)) { it.price = code; if (mult != null) it.mult = mult; } });
   /** Lauko zonų dangos (medžiagos). */
   const MATS = [
-    ['out-grass', 'AUG-05', 1], ['out-paving', 'DNG-01', null], ['out-paving-dark', 'DNG-01', null], ['out-paving-red', 'DNG-01', null], ['out-paving-mix', 'DNG-01', null],
+    ['out-grass', 'AUG-05', 1], ['out-paving', 'DNG-01', null], ['out-paving-dark', 'DNG-01', null], ['out-paving-red', 'DNG-01', null], ['out-paving-mix', 'DNG-01', null], ['out-paving-herring', 'DNG-01', null], ['out-paving-herring-dark', 'DNG-01', null], ['out-paving-herring-red', 'DNG-01', null], // FABLE-B: raštas „eglutė“ – ta pati trinkelių kaina
+   
     ['out-slabs', 'DNG-01', null], ['out-granite', 'DNG-03', 1], ['out-gravel', 'DNG-04', 1], ['out-bark', 'DNG-04', null],
     ['out-deck', 'TER-01', 1], ['out-deck-larch', 'TER-02', 1], ['out-deck-thermo', 'TER-02', 1], ['out-deck-grey', 'TER-03', 1], ['out-water', 'BAS-01', null],
   ];

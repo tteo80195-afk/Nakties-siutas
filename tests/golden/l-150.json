@@ -1,15 +1,15 @@
 {
- "total": 291836.5,
+ "total": 296224.01,
  "stages": {
   "facade": 18405.96,
   "found": 17951.62,
   "furniture": 16655.43,
   "interior": 54208.51,
   "landscape": 15768.7,
-  "mep": 40306.28,
+  "mep": 44398.11,
   "openings": 23643.82,
   "prep": 9473.75,
-  "roof": 56956.82,
+  "roof": 57252.5,
   "shell": 38465.61
  },
  "lines": {
@@ -138,6 +138,7 @@
   "prep:PAR-04": 333,
   "prep:PAR-05": 1,
   "prep:PAR-08": 1,
+  "roof:LAN-10": 1.28,
   "roof:SIL-04": 287.4,
   "roof:STD-03": 287.4,
   "roof:STD-09": 45.6,

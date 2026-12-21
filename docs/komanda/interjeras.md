@@ -70,3 +70,14 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 - → P: galima sulieti.
 - 3 partija: užuolaidos (10 rūšių) ir žaliuzės (9) su 3D; nauji tipai su 3D ir 3 kainų lygiais: muzikos instrumentai (8), biblioteka (6, NAM-BIB-01), katilinė/šildymas (8, NAM-SIL-01), žaidimų stalai (8, NAM-POK/ZAI), skalbimo zona (7, NAM-SKA-01), sandėliavimas (7, NAM-SAN-02), seifai/gesintuvas (5), oro priežiūra (6). Kainos be NAM kodo – iš artimiausio kodo × koeficientas (prielaida – tikslinama).
 - → P: galima sulieti.
+- Kritika 31 (a): ištrynus kambarį jo daiktai (šviestuvai, spintelė) nebelieka lauke – `N.dropOrphans` (commit kabliukas + „Apstatyti visą namą“), testas `tests/interjeras-naslaiciai.js`. → FABLE-B: padaryta.
+- Kritika 31 (b): šablonų svetainė ≥ 14 m² visada su sofa, virtuvė ≥ 7 m² visada su moduliais (`N.completeRooms` po šablono atidarymo); siauros virtuvės gauna 90–150 cm bėgimą, siauros drabužinės – sistemą (mažesnė zona). Po „Apstatyti“ tuščių virtuvių nebelieka.
+- Kritika 31 (c): krosnys – rusiška su kepimo anga, duonos kupolinė, kaklinė; smulki virtuvės technika (duonkepė, skrudintuvas, virdulys, blenderis, mikrobangų, karšto oro, kombainas, ryžių virtuvas).
+- → P: galima sulieti.
+- GRAFIKOS KARTELĖ: augalai – lenktos lapų kortelės su gyslų normal žemėlapiu, 8 rūšys, vazonas su žeme/mulču/lėkšte; sofų audinys – pynimo normal+roughness, siūlės, sagos; kilimas – pluošto normal+roughness, apvadas, kutai; smulkmenos ant staliukų. Kadrai prieš/po: `docs/reports/kadrai/interjeras/`.
+- → P: `test:interjeras` raudonas `katalogas-variantai` („Dvigulė lova 140×200“ nepadėta) atsirado su jūsų 239db3f7 (be jo – žalias); ne iš mano pusės. `virtuve` (sąmatos eilutės) – senas.
+- → P: galima sulieti.
+- Sodybos baldai: nauja šeima „Sodybos ir kaimo baldai“ (8 stiliai × 3 kainų lygiai su 3D: skrynia, suolas su atkalte, indaujė, lopšys, verpimo ratelis, supamoji kėdė, kaimo stalas su suolais, sieninė indų lentyna). → P: galima sulieti.
+- Tušti kambariai po „Apstatyti“: tuščių kambarių sumažėjo 81 → 45 iš 1103 (likę – siauri koridoriai < 125 cm, 2 durų prieškambariai, kuriuose takas neleidžia spintos). Koridoriuose – batų spintelė, komoda, veidrodis. → P: galima sulieti.
+- Prižiūrėtojo papildymas: (1) `N.WIN_MAX` plotis 400 → 600 cm (`catalog.js:264`; APDAILA testas `tests/apdaila-angos.js` atnaujintas į 600/601 – → APDAILA: žr.). (2) Sodybos baldai: krosnys (rusiška, duonos kupolinė, kaklinė), bufetas, komoda, dvidurė spinta, suoliukas, skrynia, indaujė ir kt. – 12 stilių šeima „Sodybos ir kaimo baldai“. → FABLE: į „Viskas namuose“ įtraukti: Sodybos baldai (ik-rustic-*), krosnys (ik-fireplace-russian/bread/tile). (3) `tests/interjeras-pagrindiniai.js`: po „Apstatyti visą namą“ visuose šablonuose kiekvienas kambarys pagal paskirtį turi pagrindinius baldus – 0 iš 726 patikrintų kambarių be jų.
+- → P: galima sulieti.

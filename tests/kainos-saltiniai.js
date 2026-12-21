@@ -35,7 +35,7 @@ chk(Math.abs(tot('APL-ZEM-02') + tot('APL-ZEM-03') - tot('APL-ZEM-01')) < 0.5, '
 chk(P['DNG-01'].m === 16 && tot('DNG-01') + tot('DNG-02') === 56, 'trinkelės: medžiaga 16, įrengta su pagrindu 56 €/m²');
 chk(tot('TVR-01') < tot('TVR-01B') && tot('TVR-01B') < tot('TVR-01C'), 'tvoros: 3D < 2D < 2DS');
 // 4) VISKAS NAMUOSE (2026-12-21): kiekviena eilutė – 3 lygiai E < O < P, šaltinis, data, vienetas, medžiaga + darbas su PVM
-{ const codes = [...new Set(Object.keys(P).filter((k) => /^(NAM|ARCH)-.+-[EOP]$/.test(k)).map((k) => k.replace(/-[EOP]$/, '')))];
+{ const codes = [...new Set(Object.keys(P).filter((k) => /^(NAM|ARCH|POOL|KIE|EPO|LAU)-.+-[EOP]$/.test(k)).map((k) => k.replace(/-[EOP]$/, '')))];
   const t3 = (c) => ['E', 'O', 'P'].map((l) => P[c + '-' + l]);
   const okAll = codes.every((c) => { const r = t3(c); return r.every((x) => x && x.src === 'est' && x.u && x.date === '2026-12-21' && x.source && x.source.length > 40 && x.m > 0 && x.d >= 0) && tot(c + '-E') < tot(c + '-O') && tot(c + '-O') < tot(c + '-P'); });
   chk(codes.length >= 25 && okAll, 'VISKAS NAMUOSE: ' + codes.length + ' eilučių × 3 lygiai (E < O < P), su šaltiniu, data 2026-12-21, vienetu'); }
