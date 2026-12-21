@@ -953,10 +953,31 @@
   const GLOSS_R = { matt: 0.78, semi: 0.4, gloss: 0.1 };
   /** Procedūrinių tekstūrų didžiausias dydis (px): Žema 256, Vidutinė / Aukšta 512 (N.PBR_MAXS gali nustatyti kokybės lygis prieš perstatant sceną). */
   function pbrCap() { return Math.min(512, Math.max(128, (N.PBR_MAXS | 0) || 512)); }
+  /** APDAILA: blizgių grindų profiliai (ne FABLE medžiagoms) – ta pati atspindžių sistema (clearcoat + GV zondas + planarinis atspindys Aukštoje):
+      rough – bazinis šiurkštumas, la – skaidrus lakas, K – planarinio atspindžio stiprumas, R – kaip stipriai šiurkštumas jį slopina, cr – lako šiurkštumas, depth – reljefas. null = matinės. */
+  function floorGloss(mat) {
+    if (!mat || mat.fable || mat.gloss === 'matt' || (mat.group !== 'floor' && mat.group !== 'wall' && mat.group !== 'tile' && mat.group !== 'worktop')) return null;
+    const id = String(mat.id || ''), n = String(mat.name || ''), tex = mat.tex, g = glossOf(mat);
+    if (mat.group === 'wall' || mat.group === 'tile') return (tex === 'tile' || tex === 'marble') ? (g === 'semi' ? { kind: 'walltile', rough: 0.34, la: 0.35, K: 0, cr: 0.15 } : { kind: 'walltile', rough: tex === 'marble' ? 0.14 : 0.18, la: 0.42, K: 0, cr: 0.08 }) : null; // vonios / virtuvės sienų plytelės: glazūra atspindi lempas ir langus (GV zondas)
+    if (mat.group === 'worktop') return (tex === 'stone' || tex === 'marble') && !/laminuot/i.test(n) ? { kind: 'worktop', rough: tex === 'marble' ? 0.12 : 0.16, la: 0.6, K: 0, cr: 0.06, depth: 0.3 } : /laminuot|kompakt|hpl/i.test(n) ? { kind: 'worktop-lam', rough: 0.42, la: 0, K: 0 } : null; // stalviršiai: kvarcas / granitas / keramika blizga, laminatas pusiau matinis
+    if (/vinyl|vinil|-lam-|laminat|pvc/i.test(id + ' ' + n)) return null;
+    if (/(^|-)epoxy|epoksid/i.test(id + ' ' + n)) return { kind: 'epoxy', rough: 0.1, la: 1, K: 0.8, R: 2.5, cr: 0.03, depth: 0.2 };
+    if (/poliruot|lakuot/i.test(n) && /concrete|betonas/i.test(id + ' ' + n)) return { kind: 'polbeton', rough: 0.22, la: 0.7, K: 0.7, R: 1.6, cr: 0.08, depth: 0.3 };
+    if (tex === 'concrete') return /micro|mikrocement/i.test(id + ' ' + n) ? { kind: 'microcement', rough: 0.36, la: 0.4, K: 0.38, R: 1.1, cr: 0.16, depth: 0.45 } : null;
+    if (tex === 'marble') return { kind: 'marble', rough: g === 'semi' ? 0.3 : 0.12, la: 0.8, K: 0.8, R: 1.8, cr: 0.05 };
+    if (tex === 'tile') return g === 'semi' ? { kind: 'tile', rough: 0.34, la: 0.4, K: 0.35, R: 1.1, cr: 0.15 } : { kind: 'tile', rough: 0.2, la: 0.6, K: 0.6, R: 1.6, cr: 0.08 };
+    if (tex === 'wood' || tex === 'herring') return /ištepta|aliej|oiled|laminat|vinil|\bmat/i.test(n) && g !== 'gloss' ? null : { kind: 'parquet', rough: g === 'gloss' ? 0.22 : 0.36, la: g === 'gloss' ? 0.4 : 0.3, K: g === 'gloss' ? 0.32 : 0.2, R: 0.7, cr: 0.2 };
+    return null;
+  }
+  N.apFloorGloss = floorGloss;
+  /** Stalviršio PBR medžiaga pagal N.MAT id (wt-…): tekstūra + normalė + šiurkštumas + skaidrus lakas; naudoja virtuvės / vonios baldai (→ I / GRAFIKA-V: d-furn.js topMat). */
+  N.apWorktop = (id) => (typeof matOf === 'function' && N.MAT[id] ? matOf(id) : null);
   function pbrSpec(mat) {
     const sp = pbrSpec0(mat);
     if (sp && sp.S > pbrCap()) { const f = sp.S / pbrCap(); sp.S = pbrCap(); if (sp.gapPx) sp.gapPx /= f; if (sp.mortarPx) sp.mortarPx /= f; }
     if (sp && ['tile', 'marble', 'brick', 'herring', 'plaster', 'stone', 'wood'].includes(mat.tex)) { const g = glossOf(mat); if (g) sp.rough = GLOSS_R[g]; }
+    const fg = sp && floorGloss(mat); // grindys / sienų plytelės / stalviršiai
+    if (fg) { sp.rough = fg.rough; if (fg.depth != null) sp.depth = Math.min(sp.depth, fg.depth); }
     return sp;
   }
   function pbrSpec0(mat) {
@@ -1524,6 +1545,7 @@
         #endif` : '#include <map_fragment>')
         .replace('#include <opaque_fragment>', `
         #define APK ${(ph.userData.apK || 1).toFixed(2)}
+        #define APR ${(ph.userData.apR || 2.5).toFixed(2)}
         if (apOn > 0.5 && abs(vApW.y - apY) < 0.06) {
           float apNV = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
           vec2 apUV = vApR.xy / vApR.w + normal.xy * 0.03 * (1.0 - 0.5 * apNV);
@@ -1534,14 +1556,14 @@
           float apF = 0.36 + 0.64 * pow(1.0 - apNV, 3.0);
           float apFade = exp(-apDc * 0.11);                                  // silpnėjimas su atstumu                                 // silpnėjimas su atstumu
           vec2 apE = smoothstep(vec2(0.0), vec2(0.07), apUV) * smoothstep(vec2(0.0), vec2(0.07), 1.0 - apUV); // be staigios ribos
-          float apK = clamp(apF * apStr * APK * apFade * apE.x * apE.y * (1.0 - roughnessFactor * 2.5), 0.0, 0.92);
+          float apK = clamp(apF * apStr * APK * apFade * apE.x * apE.y * (1.0 - roughnessFactor * APR), 0.0, 0.92);
           outgoingLight = mix(outgoingLight, apRC, apK);
           if (apDbg > 0.5) outgoingLight = vec3(clamp(apHit * 0.2, 0.0, 1.0), apLod / 6.0, apK);
         }
         #include <opaque_fragment>`);
     };
     ph.onBeforeCompile.apMirror = true;
-    ph.customProgramCacheKey = () => 'apMirror';
+    const apKey = 'apMirror' + (ph.userData.apK || 1) + '|' + (ph.userData.apR || 2.5) + '|' + (ph.userData.apDepth || 0); ph.customProgramCacheKey = () => apKey;
   }
   N.apMirrorShader = apMirrorShader;
   const FAB_PHYS = new Map();
@@ -1553,11 +1575,13 @@
     if ((la < 0.3 && !metallic) || N.PBR_MAXS === 256) return mat; // Žema kokybė – paprasta medžiaga (FPS)
     ph = new T.MeshPhysicalMaterial({ color: mat.color.clone(), map: mat.map, normalMap: mat.normalMap, roughnessMap: mat.roughnessMap, roughness: mat.roughness, metalness: mat.metalness, envMapIntensity: 1.05, side: mat.side });
     if (mat.emissiveMap) { ph.emissive = mat.emissive.clone(); ph.emissiveMap = mat.emissiveMap; ph.emissiveIntensity = mat.emissiveIntensity; }
-    ph.clearcoat = Math.min(1, la + (metallic ? 0.3 : 0)); ph.clearcoatRoughness = Math.max(0.02, 0.25 - 0.23 * la);
+    if (fb.rough != null && !mat.roughnessMap) ph.roughness = fb.rough;
+    ph.clearcoat = Math.min(1, la + (metallic ? 0.3 : 0)); ph.clearcoatRoughness = fb.cr != null ? fb.cr : Math.max(0.02, 0.25 - 0.23 * la);
+    if (fb.cr != null && mat.roughnessMap && ['tile', 'walltile', 'marble', 'parquet', 'polbeton'].includes(fb.r)) { ph.clearcoatRoughnessMap = mat.roughnessMap; ph.clearcoatRoughness = 0.6; } // glazūra / lakas – tik ant plytelės; siūlė lieka matinė
     if (metallic) { ph.iridescence = 0.75; ph.iridescenceIOR = 1.55; ph.iridescenceThicknessRange = [160, 460]; ph.sheen = 0.3; ph.sheenColor = new T.Color('#dfe6ff'); ph.sheenRoughness = 0.4; }
     ph.userData = { cached: true, apFab: true, apPhysical: true, apCeil: mat.userData.apCeil };
     ph.name = mat.name;
-    if (la >= 0.8 && fb.g === 'floor' && fb.r !== 'mural') { ph.userData.apMirror = true; if (metallic) ph.userData.apDepth = 0.016; ph.userData.apK = metallic ? 0.5 : fb.r === 'dribsniai' ? 0.8 : 1; apMirrorShader(ph); }
+    if (fb.K != null ? fb.K > 0 : (la >= 0.8 && fb.g === 'floor' && fb.r !== 'mural')) { ph.userData.apMirror = true; if (metallic) ph.userData.apDepth = 0.016; ph.userData.apK = fb.K != null ? fb.K : metallic ? 0.5 : fb.r === 'dribsniai' ? 0.8 : 1; ph.userData.apR = fb.R || 2.5; apMirrorShader(ph); }
     FAB_PHYS.set(mat, ph);
     return ph;
   }
@@ -1573,6 +1597,7 @@
         if (mat.map && !mat.emissiveMap && (mat.side === T.BackSide || mat.side === T.DoubleSide)) { mat.emissive = new T.Color('#ffffff'); mat.emissiveMap = mat.map; mat.emissiveIntensity = 0.16; }
       }
       if (mm && mm.fable && mat && mm.fable.r !== 'mural') return fabPhysical(mat, Object.assign({ g: mm.group }, mm.fable));
+      if (mm && !mm.fable && mat && !mat.userData.apFab && !mat.userData.apPhysical) { const fg = floorGloss(mm); if (fg && fg.la) { return fabPhysical(mat, { g: mm.group, rough: fg.rough, la: fg.la, K: fg.K, R: fg.R, cr: fg.cr, r: fg.kind }); } }
       return mat;
     };
   }
