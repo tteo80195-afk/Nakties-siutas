@@ -616,3 +616,23 @@ Kiekvienam bruožui reikia: kuriama plane, matosi 3D, įeina į kainą (kainyno 
 | Mansarda su skirtingais nuolydžiais | IŠORĖ | iš dalies | mansardinis (laužtinis) stogas; skirtingi nuolydžiai – tikrinti |
 | Žiemos sodas | IŠORĖ | iš dalies | šablonuose; patalpos tipas – tikrinti |
 | Kampiniai ir panoraminiai langai | IŠORĖ | yra | `N.WIN_STYLES` corner, hst, tall |
+<!-- ARCHITEKTURA-P: rašo P (planas / konstrukcija); fable-gen.js šį bloką turi palikti (prašymas FABLE) -->
+## Architektūra – planas ir konstrukcija (P)
+
+Kiekvienam: kuriama plane → matosi 3D → įeina į sąmatą → testas. Kainos – esami kodai × daugiklis („prielaida – tikslinama“), kol K neįkainos (prašymai – P ataskaitoje).
+
+| Bruožas | Kaip sukurti plane | 3D | Sąmata | Testas | Būsena |
+|---|---|---|---|---|---|
+| Arka (anga be durų su lenktu viršumi) | „Durys“ → „Arka (be durų)“; pažymėtai angai be durų – „Arka (lenktas viršus)“, pakilimas cm (`o.arch`) | siena virš lanko (užpildas, angokraštis lanku) | „Arkos lanko įrengimas“ LUB-01 × 2 už lanko m (prielaida) | `tests/p-arch-arka.js` | yra |
+| Arkinis langas | pažymėtam langui – „Arkinis viršus“ | lanko užpildas virš lango (rėmas lieka stačiakampis už mūro) | lango kodas × 0,35 ploto priedas (prielaida) | `tests/p-arch-arka.js` | iš dalies (lenkto rėmo 3D nėra) |
+| Apvalus kambarys | „Kambarys“ → „Forma: Apvalus kambarys“ (ištempti stačiakampį; 16–48 kraštinių, plotas = π r²) | sienos atkarpomis, plokščias stogas formai | sienos, grindys, apdaila, atskiras plokščias stogas | `tests/p-arch-formos.js` | yra |
+| Pusapvalis erkeris (plane) | „Forma: Pusapvalis erkeris“ – plokščia pusė link namo | kaip apvalus; pagrindinis šlaitinis stogas lieka | kaip patalpa + plokščias stogas | `tests/p-arch-formos.js` | yra (erkerio langai / stogelis – IŠORĖ) |
+| Įstrižos sienos | „Forma“ (laisvas daugiakampis), „Nusklembtas kampas“, „Aštuonkampis“; viršūnių tempimas | yra | plotai iš `core/areas.js` | `tests/p-arch-formos.js` (l-istriza) | yra (visas namas su įstrižomis – plokščias stogas) |
+| Lenkta siena (laisva kreivė, ne kambario forma) | – | – | – | – | nėra |
+| Namų liftas per kelis aukštus | FABLE „Namų liftas“ → skydelyje „Per visus aukštus“ (`it.liftTo`) | kabina + stiklinė šachta kiekviename aukšte, angos perdangose | liftas 1 kartą (NAM-LIF-01) + šachtos sienos SIE-06, angų sąramos SIE-07, duobė PAM-04 (prielaida) | `tests/p-arch-liftas.js` | yra |
+| Antresolė | patalpos tipas „Tuštuma (antresolė)“ viršutiniame aukšte | be grindų, turėklai | turėklai LAI-04; plotas neįskaičiuojamas | E13b (p-erdves.js) | yra |
+| Dvigubo aukščio erdvė | tuštuma virš patalpos arba `r.ceilH` | apatinė patalpa be lubų | lubų plotas be tuštumos | E13b | yra |
+| Pusės aukšto lygiai (split-level) | – (aukštai tik pilni; vidinė nuovaža / laiptai tarp aukštų) | – | – | – | nėra |
+| Vidinis kiemas (atriumas) | šablonas „Namas su atriumu“ (U forma + terasa); atskiro įrankio nėra | yra (šablone) | yra | – | iš dalies |
+| Kolonos | „Kolona“ įrankis (konstrukcinė plieninė, KOL-01/02) | yra | yra | V2-E5 | iš dalies (dekoratyvinių / mūrinių kolonų nėra) |
+<!-- /ARCHITEKTURA-P -->

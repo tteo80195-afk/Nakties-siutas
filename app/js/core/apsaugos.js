@@ -869,9 +869,22 @@
     if (!rt || rt.flat || !Array.isArray(p.levels) || !p.levels.length) return;
     if (!snap || snap.id !== p.id || !p.rooms.some((r) => okRoom(r) && (!snap.R.has(r.id) || !samePts(snap.R.get(r.id), r.pts)))) return; // tik vartotojui keičiant formą (šablonai nekeičiami)
     const top = Math.max(...p.levels.map((l) => l.idx));
-    const polys = p.rooms.filter((r) => okRoom(r) && !isOut(r) && r.level === top).map((r) => r.pts);
-    const skew = polys.some((P) => P.some((a, k) => { const b = P[(k + 1) % P.length], dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]); return dx > 2 && dy > 2; }));
-    if (!skew) return;
+    const tops = p.rooms.filter((r) => okRoom(r) && !isOut(r) && r.level === top);
+    const skewP = (P) => P.some((a, k) => { const b = P[(k + 1) % P.length], dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]); return dx > 2 && dy > 2; });
+    const sk = tops.filter((r) => skewP(r.pts));
+    if (!sk.length) return;
+    // P (Architektūra): formos įrankiu nubrėžtos patalpos (r.shape – apvalus kambarys, erkeris…) gauna atskirą plokščią stogą,
+    // pagrindinis šlaitinis stogas lieka likusiai (stačiakampei) namo daliai
+    if (sk.every((r) => r.shape) && sk.length < tops.length) {
+      if (!Array.isArray(p.roofs)) p.roofs = [];
+      const have = new Set(p.roofs.flatMap((R) => (R && R.rooms) || []));
+      const add = sk.filter((r) => !have.has(r.id));
+      if (!add.length) return;
+      add.forEach((r) => p.roofs.push({ id: N.uid ? N.uid('rf') : 'rf-' + r.id, rooms: [r.id], type: 'flat', pitch: 3, overhang: 20, finish: 'membrane', parapet: 30, fall: 'auto', auto: true, shape: true }));
+      p._rev = (p._rev || 0) + 1;
+      stairMsgs.push({ text: tr('Apvaliai ar įstrižai patalpai – atskiras plokščias stogas; pagrindinis stogas lieka likusiai namo daliai.') });
+      return;
+    }
     p.roof.type = 'flat';
     if (RT.flat && N.MAT && p.roof.cover && N.MAT[p.roof.cover] && !N.MAT[p.roof.cover].flat) { const fc = Object.keys(N.MAT).find((k) => N.MAT[k].group === 'roof' && N.MAT[k].flat); if (fc) p.roof.cover = fc; }
     p._rev = (p._rev || 0) + 1;

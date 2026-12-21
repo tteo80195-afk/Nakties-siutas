@@ -241,11 +241,13 @@
           const m = [a[0] + u[0] * (ow * i) / st.cols, a[1] + u[1] * (ow * i) / st.cols];
           s += `<line class="ol" x1="${m[0] + n[0] * h}" y1="${m[1] + n[1] * h}" x2="${m[0] - n[0] * h}" y2="${m[1] - n[1] * h}"/>`;
         }
+        if (N.Arch && N.Arch.on(x.o)) s += N.Arch.planSvg(a, b, n, ow * 0.5); // P: arkinis langas
       } else {
         const dt = N.DOOR_TYPES[x.o.type] || {};
         const d = doorGeom(x);
         if (dt.style === 'opening') {
           s += `<line class="ol oa" x1="${a[0] + n[0] * h}" y1="${a[1] + n[1] * h}" x2="${b[0] + n[0] * h}" y2="${b[1] + n[1] * h}"/><line class="ol oa" x1="${a[0] - n[0] * h}" y1="${a[1] - n[1] * h}" x2="${b[0] - n[0] * h}" y2="${b[1] - n[1] * h}"/>`;
+          if (N.Arch && N.Arch.on(x.o)) s += N.Arch.planSvg(a, b, n, ow); // P: arka – brūkšninis lankas (p-architektura-formos.js)
         } else if (dt.style === 'sliding' || dt.style === 'garage') {
           const q = dt.style === 'garage' ? 0 : t / 2 + 4;
           s += `<line class="ol lf${dt.style === 'garage' ? ' oa' : ''}" x1="${a[0] + d.sv[0] * q - u[0] * (dt.style === 'garage' ? 0 : ow * 0.3)}" y1="${a[1] + d.sv[1] * q - u[1] * (dt.style === 'garage' ? 0 : ow * 0.3)}" x2="${b[0] + d.sv[0] * q - u[0] * (dt.style === 'garage' ? 0 : ow * 0.3)}" y2="${b[1] + d.sv[1] * q - u[1] * (dt.style === 'garage' ? 0 : ow * 0.3)}"/>`;
@@ -288,6 +290,11 @@
     p.items.filter((it) => it.level === li - 1 && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs).forEach((it) => {
       const dm = N.itemDims(it);
       out += `<g class="void" transform="translate(${it.x} ${it.y}) rotate(${it.rot || 0})"><rect x="${-dm.w / 2}" y="${-dm.d / 2}" width="${dm.w}" height="${dm.d}"/><line x1="${-dm.w / 2}" y1="${-dm.d / 2}" x2="${dm.w / 2}" y2="${dm.d / 2}"/></g>`;
+    });
+    // P: lifto šachta iš apatinio aukšto (N.Lift, p-architektura-formos.js) – kontūras su įstrižainėmis ir užrašu
+    if (N.Lift) N.Lift.list(p).filter((it) => li > (it.level || 0) && li <= +it.liftTo).forEach((it) => {
+      const q = N.Lift.foot(it), c = G.centroid(q);
+      out += `<g class="void liftshaft" data-lift="${it.id}"><polygon points="${P(q)}"/><line x1="${q[0][0]}" y1="${q[0][1]}" x2="${q[2][0]}" y2="${q[2][1]}"/><line x1="${q[1][0]}" y1="${q[1][1]}" x2="${q[3][0]}" y2="${q[3][1]}"/><text class="lb" x="${c[0]}" y="${c[1]}" style="font-size:${fs(11)}px;text-anchor:middle">${N.t ? N.t('Liftas') : 'Liftas'}</text></g>`;
     });
     // etiketės
     if (o.labels !== false) {
@@ -1089,7 +1096,8 @@
       if (d.type === 'pan') { if (d.click) this.app.select(null); else this.viewOnly(); return; }
       if (d.type === 'rect') {
         const x0 = Math.min(d.a[0], d.b[0]), y0 = Math.min(d.a[1], d.b[1]), x1 = Math.max(d.a[0], d.b[0]), y1 = Math.max(d.a[1], d.b[1]);
-        if (x1 - x0 >= 50 && y1 - y0 >= 50) this.app.addRoom(G.rectPts(x0, y0, x1 - x0, y1 - y0), this.tool === 'zone');
+        const shp = this.tool === 'room' && this.toolOpt.shape && N.ArchShapes ? this.toolOpt.shape : null; // P: formos (p-architektura-formos.js)
+        if (x1 - x0 >= 50 && y1 - y0 >= 50) this.app.addRoom(shp ? N.ArchShapes.pts(shp, x0, y0, x1, y1, this.p, this.li) : G.rectPts(x0, y0, x1 - x0, y1 - y0), this.tool === 'zone');
         else if (this.toolOpt.preset) {
           const [pw, ph] = this.toolOpt.preset;
           this.app.addRoom(G.rectPts(d.a[0], d.a[1], pw, ph), this.tool === 'zone');
@@ -1740,12 +1748,14 @@
       const lbl = (x, y, t) => `<g transform="translate(${x} ${y})"><rect class="tipb" x="${-34 / s}" y="${-11 / s}" width="${68 / s}" height="${20 / s}" rx="${10 / s}"/><text class="lb tipt" y="${4 / s}" style="font-size:${fs(12)}px">${t}</text></g>`;
       if (d && d.type === 'rect') {
         const x0 = Math.min(d.a[0], d.b[0]), y0 = Math.min(d.a[1], d.b[1]), w = Math.abs(d.b[0] - d.a[0]), h = Math.abs(d.b[1] - d.a[1]);
-        o += `<rect class="pv" x="${x0}" y="${y0}" width="${w}" height="${h}"/>`;
+        const shp = this.tool === 'room' && this.toolOpt.shape && N.ArchShapes ? this.toolOpt.shape : null; // P: formos peržiūra
+        if (shp && w >= 20 && h >= 20) o += `<polygon class="pv" points="${N.ArchShapes.pts(shp, x0, y0, x0 + w, y0 + h, p, this.li).map((q) => q.join(',')).join(' ')}"/>`;
+        else o += `<rect class="pv" x="${x0}" y="${y0}" width="${w}" height="${h}"/>`;
         // užrašai už stačiakampio ir nesidengia (T13): plotis – viršuje ne arčiau kampo nei 40 px, aukštis – kairėje,
         // plotas – viduje, o mažam stačiakampiui – po juo
         o += lbl(Math.max(x0 + w / 2, x0 + 40 / s), y0 - 18 / s, f1(w / 100) + ' m') + lbl(x0 - 40 / s, y0 + h / 2, f1(h / 100) + ' m');
         const small = w * s < 90 || h * s < 34;
-        o += lbl(small ? Math.max(x0 + w / 2, x0 + 40 / s) : x0 + w / 2, small ? y0 + h + 18 / s : y0 + h / 2, f1((w * h) / 1e4) + ' m²');
+        o += lbl(small ? Math.max(x0 + w / 2, x0 + 40 / s) : x0 + w / 2, small ? y0 + h + 18 / s : y0 + h / 2, f1((shp ? N.ArchShapes.exactArea(shp, w, h) : w * h) / 1e4) + ' m²');
       }
       const drawTool = ['poly', 'zonepoly', 'wall', 'room', 'zone', 'measure'].includes(this.tool);
       if (drawTool && !this.draft && !d) this.snap(this.cursor, { free: this.alt, draw: true }); // žymeklis prieš pirmą tašką
