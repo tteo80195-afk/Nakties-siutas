@@ -15,8 +15,8 @@
   const N = (root.N = root.N || {});
   const S = (N.Statyb = N.Statyb || {});
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', ','));
-  const csv = (rows) => '\ufeff' + rows.map((r) => r.map((c) => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(';')).join('\r\n') + '\r\n';
+  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', N.Statyb.dc));
+  const csv = (rows) => '\ufeff' + rows.map((r) => r.map((c) => '"' + String(c == null ? '' : typeof c === 'string' ? N.Statyb.tr(c) : c).replace(/"/g, '""') + '"').join(';')).join('\r\n') + '\r\n';
   const bump = (p) => { p._rev = (p._rev || 0) + 1; if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p); };
   const dstr = (d) => (d instanceof Date && !isNaN(d) ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : '');
 
@@ -37,7 +37,7 @@
       const pct = noRes ? 0 : g.reserve, need = x.raw != null ? x.raw : x.qty, raw = need * (1 + pct / 100);
       const pack = N.Packs && N.Packs.of ? N.Packs.of(x.name, x.unit) : null, packs = pack ? N.Packs.count(raw, pack) : null;
       const order = pack ? packs * pack.size : ceilTo(raw, x.unit === 'vnt' || raw >= 100 ? 1 : 0.1);
-      g.rows.push({ name: x.name, unit: x.unit, need, pct, noRes, order, packs, pack: pack ? `${packs} ${pack.name} po ${String(pack.size).replace('.', ',')} ${x.unit}` : '', from: x.from });
+      g.rows.push({ name: x.name, unit: x.unit, need, pct, noRes, order, packs, pack: pack ? `${packs} ${pack.name} po ${String(pack.size).replace('.', N.Statyb.dc)} ${x.unit}` : '', from: x.from });
     });
     return { reserve: reserveOf(p, null), groups, n: bom.length };
   }
@@ -204,7 +204,8 @@
 
   /* ---------- PDF lapai (A4 gulsčias; per N.exportPDF – lietuviškas šriftas) ---------- */
   function crewPdfPages(doc, p, lt0) {
-    const lt = (s) => (lt0 || ((x) => x))(String(s).replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/·/g, ' ').replace(/→/g, '->').replace(/–/g, '-').replace(/[„“”]/g, '"').replace(/×/g, 'x').replace(/³/g, '3').replace(/[  ]/g, ' '));
+    const asc = (s) => String(s).replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/·/g, ' ').replace(/→/g, '->').replace(/–/g, '-').replace(/[„“”]/g, '"').replace(/×/g, 'x').replace(/³/g, '3').replace(/[  ]/g, ' ');
+    const lt = (s) => { s = String(s); let t = N.Statyb.tr(s); if (t === s) t = N.Statyb.tr(asc(s)); return (lt0 || ((x) => x))(asc(t)); }; // EN: verčiama prieš keičiant ženklus į ASCII
     const W = 297, M = 14, ink = () => doc.setTextColor(17, 19, 23), mut = () => doc.setTextColor(93, 101, 115);
     let y = 0, pages = 0, cols = [];
     const head = (title, sub, c) => { doc.addPage(); pages++; doc.setFont('helvetica', 'bold'); doc.setFontSize(16); ink(); doc.text(lt(title), M, 16); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); mut(); doc.text(doc.splitTextToSize(lt(sub), W - 2 * M)[0], M, 22); cols = c; doc.setFont('helvetica', 'bold'); doc.setFontSize(7.6); ink(); c.forEach(([t, x]) => doc.text(lt(t), M + x, 30)); doc.setDrawColor(200, 204, 210); doc.setLineWidth(0.2); doc.line(M, 31.5, W - M, 31.5); doc.setFont('helvetica', 'normal'); y = 36; };
@@ -305,10 +306,10 @@
     if (a === 'resG') { if (ev !== 'change') return null; setReserve(p, el.value, el.dataset.g); return true; }
     if (a === 'stock') { if (ev !== 'change') return null; setCut(p, { stock: +el.value }); return true; }
     if (a === 'allow') { if (ev !== 'change') return null; setCut(p, { allow: el.value }); return true; }
-    if (a === 'csvO') dl(base + ' – medžiagų užsakymas.csv', orderCSV(p), 'text/csv;charset=utf-8');
-    if (a === 'csvC') dl(base + ' – pjovimo sąrašas.csv', cutCSV(p), 'text/csv;charset=utf-8');
-    if (a === 'csvW') dl(base + ' – darbų žiniaraštis.csv', workCSV(p), 'text/csv;charset=utf-8');
-    if (a === 'pdf') { el.disabled = true; el.textContent = 'Kuriamas PDF…'; crewPdf(p).then((b) => { if (b) dl(base + ' – dokumentai brigadai.pdf', b, 'application/pdf'); }).catch((e) => console.warn(e)).finally(() => { el.disabled = false; el.textContent = 'Atsisiųsti PDF (visi trys)'; }); }
+    if (a === 'csvO') dl(base + ' – ' + S.tr('medžiagų užsakymas.csv'), orderCSV(p), 'text/csv;charset=utf-8');
+    if (a === 'csvC') dl(base + ' – ' + S.tr('pjovimo sąrašas.csv'), cutCSV(p), 'text/csv;charset=utf-8');
+    if (a === 'csvW') dl(base + ' – ' + S.tr('darbų žiniaraštis.csv'), workCSV(p), 'text/csv;charset=utf-8');
+    if (a === 'pdf') { el.disabled = true; el.textContent = 'Kuriamas PDF…'; crewPdf(p).then((b) => { if (b) dl(base + ' – ' + S.tr('dokumentai brigadai.pdf'), b, 'application/pdf'); }).catch((e) => console.warn(e)).finally(() => { el.disabled = false; el.textContent = 'Atsisiųsti PDF (visi trys)'; }); }
     return null;
   } });
 })();
