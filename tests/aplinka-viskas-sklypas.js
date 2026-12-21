@@ -19,7 +19,7 @@ srv.listen(0, async () => {
     const S = N.SkDaiktai; if (!S) return null;
     return { types: S.TYPES.map((t) => { const d = N.ITEMS[t.cat]; return { cat: t.cat, fable: d && d.fable, cols: d && d.colors && d.colors.length, hasModel: !!N.FURN_EXT[t.cat], inFable: !!S.FABLE[t.fable] }; }), deck: [1, 2, 3, 4, 5, 6].filter((i) => N.MAT['out-deck-fb' + i] && N.MAT['out-deck-fb' + i].tex === 'deck').length };
   });
-  ok(C && C.types.length === 9 && C.types.every((t) => t.fable && t.cols >= 6 && t.hasModel && t.inFable), 'katalogas: 9 sklypo daiktų su FABLE kodais, ≥ 6 variantais ir 3D konstruktoriais');
+  ok(C && C.types.length === 9 && C.types.every((t) => t.fable && t.cols >= 10 && t.hasModel && t.inFable), 'katalogas: 9 sklypo daiktų su FABLE kodais, ≥ 10 variantų ir 3D konstruktoriais');
   ok(C && C.deck === 6, 'terasinės lentos: 6 FABLE variantai (N.MAT out-deck-fb1…6)');
 
   const P = await pg.evaluate(async () => {
@@ -39,6 +39,9 @@ srv.listen(0, async () => {
   ok(P.overlap === 0 && P.outside === 0 && P.inHouse === 0, `išdėstymas: be persidengimo (${P.overlap}), sklype (${P.outside} už ribų), ne namo viduje (${P.inHouse})`);
   ok(P.meshes >= 9 && P.colors === 9 && P.est, `3D: ${P.meshes} tinklų, variantų spalvos ${P.colors}, sąmata skaičiuojama`);
 
+  // 3 kainos lygiai, NAM-* kodai (FABLE), variantai skiriasi forma
+  const Tr = await pg.evaluate(async () => { await new Promise((r) => setTimeout(r, 1500)); return N.SkDaiktai.TYPES.map((t) => { const o = N.ITEMS[t.cat], e = N.ITEMS[t.cat + '-e'], pm = N.ITEMS[t.cat + '-p']; const styles = new Set((N.SkDaiktai.VAR[t.cat] || []).map((v) => v[3])); return { cat: t.cat, n: (N.SkDaiktai.VAR[t.cat] || []).length, nam: [e, o, pm].every((x) => x && /^NAM-/.test(x.price || '')), styles: styles.size, uniq: new Set((N.SkDaiktai.VAR[t.cat] || []).map((v) => v[1])).size }; }); });
+  ok(Tr.every((x) => x.n >= 10 && x.uniq === x.n && x.styles >= 2 && x.nam), 'kainų lygiai (-e / optimalus / -p) su NAM-* kodais, ≥ 10 unikalių variantų, ≥ 2 formos: ' + Tr.filter((x) => !(x.n >= 10 && x.uniq === x.n && x.styles >= 2 && x.nam)).map((x) => x.cat + JSON.stringify(x)).join(' '));
   // trys detalumo lygiai
   const Q = await pg.evaluate(async () => {
     const v = N.App.v3, res = {};
