@@ -9,11 +9,13 @@
      (iv)  kainos neskaičiuoja: jei absurdas liko projekte, kainos juostelė (N.Shell.price().total) nerodo naujos sumos.
    Atvejai: kambarys ant kambario, 45 × 2,4 m holas, 220 m² kambarys, kambarys ore (2 a. be atramos), rūsys be laiptų,
    laiptai į niekur (1 a. name), visas rūsys – slaptas kambarys, nuovaža per rūsio sieną be vartų, langas ant lango,
-   sofa per sieną, kambarys už sklypo, susikertantis kambarys, 40 cm ir 15 m lubų aukštis, 5 m durys 3 m sienoje.
+   sofa per sieną, kambarys už sklypo, susikertantis kambarys, 40 cm ir 15 m lubų aukštis, 5 m durys 3 m sienoje;
+   kritiko rankiniai: trikampis namas be stogo, karnizas 6 m, perdanga 0 cm, automobilis miegamajame, 3 lovos vienoje vietoje,
+   lova pievoje, garažas su vartais 2 aukšte, rūsio langas po žeme.
    Paleidimas: node tests/kokybe-fuzz.js [sėkla=33] [atvejų=28]; visi: KOKYBE_VISI=1 (200 atvejų). */
 const L = require('./kokybe/lib.js');
 const R = L.checker('kokybe-fuzz');
-const SEED = parseInt(process.argv[2], 10) || 33, NCASE = parseInt(process.argv[3], 10) || (L.VISI ? 200 : L.GREITAI ? 15 : 28);
+const SEED = parseInt(process.argv[2], 10) || 33, NCASE = parseInt(process.argv[3], 10) || (L.VISI ? 200 : L.GREITAI ? 23 : 28);
 const BASE = ['jaukus-80', 'dviaukstis-180', 'su-rusiu', 'seimos-100'];
 
 /* Puslapyje: atvejo taikymas. Grąžina { tag, present(): boolean (absurdas dar projekte), why } */
@@ -42,6 +44,15 @@ const APPLY = (c) => {
     case 'lubos-40': { const l = N.getLevel(p, 0); l.height = 40; chk = () => N.getLevel(p, 0).height < 200; break; }
     case 'lubos-1500': { const l = N.getLevel(p, 0); l.height = 1500; chk = () => N.getLevel(p, 0).height > 600; break; }
     case 'durys-5m': { const g = N.levelGeom(p, 0), w = g.walls.find((x) => G.dist(x.a, x.b) > 250 && G.dist(x.a, x.b) < 400); if (!w) return { skip: 'nėra 3 m sienos' }; const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2]; const o = { id: N.uid('o'), level: 0, kind: 'door', type: 'single', x: Math.round(m[0]), y: Math.round(m[1]), w: 500, h: 210, sill: 0, hinge: 'l' }; p.openings.push(o); id = o.id; chk = () => p.openings.some((x) => x.id === id && x.w > G.dist(w.a, w.b)); break; }
+    // kritiko rankiniai atvejai (koordinatorius 13:00)
+    case 'trikampis-be-stogo': { const b = [bb.x0, bb.y0]; p.rooms = [{ id: (id = N.uid('r')), level: 0, type: 'living', name: 'Trikampis', pts: [[b[0], b[1]], [b[0] + 1000, b[1] + 800], [b[0], b[1] + 800]] }]; p.items = []; p.openings = []; p.levels = p.levels.filter((l) => l.idx === 0); chk = () => { try { const m = N.RoofGeo.model(p); return !m.roofs.some((r) => (r.faces || []).length || (r.slabs || []).length); } catch (e) { return true; } }; break; }
+    case 'karnizas-6m': { p.roof.overhang = 600; chk = () => (p.roof.overhang || 0) > 150; break; }
+    case 'perdanga-0': { const l = N.getLevel(p, 1) || N.getLevel(p, 0); l.slab = 0; const li = l.idx; chk = () => (N.getLevel(p, li).slab || 0) < 10; break; }
+    case 'auto-miegamajame': { const r = p.rooms.find((x) => /bed|kids/.test(x.type)) || big; const c = G.centroid(r.pts); const it = { id: N.uid('i'), level: r.level, cat: 'car', x: Math.round(c[0]), y: Math.round(c[1]), rot: 0 }; p.items.push(it); id = it.id; chk = () => p.items.some((x) => x.id === id && p.rooms.some((q) => q.id === r.id && G.inPoly([x.x, x.y], q.pts))); break; }
+    case '3-lovos': { const r = p.rooms.find((x) => /bed/.test(x.type)) || big; const c = G.centroid(r.pts); const ids = [0, 1, 2].map(() => { const it = { id: N.uid('i'), level: r.level, cat: 'bed180', x: Math.round(c[0]), y: Math.round(c[1]), rot: 0 }; p.items.push(it); return it.id; }); id = ids[0]; chk = () => ids.filter((q) => p.items.some((x) => x.id === q && Math.hypot(x.x - c[0], x.y - c[1]) < 50)).length >= 2; break; }
+    case 'lova-pievoje': { const q = [Math.round(Math.min(s.x + s.w - 300, bb.x1 + 500)), Math.round((bb.y0 + bb.y1) / 2)]; const it = { id: N.uid('i'), level: 0, cat: 'bed180', x: q[0], y: q[1], rot: 0 }; p.items.push(it); id = it.id; chk = () => p.items.some((x) => x.id === id && !p.rooms.some((r) => r.level === 0 && !N.isOutdoor(r) && G.inPoly([x.x, x.y], r.pts))); break; }
+    case 'garazas-2a': { if (!N.getLevel(p, 1)) p.levels.push({ idx: 1, height: 270, slab: 30 }); const r = addRoom(1, rect(bb.x0 + 50, bb.y0 + 50, 600, 600), 'garage', 'Garažas'); const o = { id: N.uid('o'), level: 1, kind: 'door', type: 'garage', x: bb.x0 + 350, y: bb.y0 + 50, w: 250, h: 220, sill: 0, hinge: 'l' }; p.openings.push(o); id = r.id; chk = () => p.rooms.some((x) => x.id === id && x.level >= 1 && x.type === 'garage'); break; }
+    case 'rusio-langas': { if (!N.getLevel(p, -1)) p.levels.push({ idx: -1, height: 260, slab: 30 }); if (!p.rooms.some((r) => r.level === -1)) addRoom(-1, rect(bb.x0, bb.y0, Math.min(bb.w, 1000), Math.min(bb.h, 800)), 'storage', 'Rūsys'); const g = N.levelGeom(p, -1), w = g.walls.find((x) => x.ext && G.dist(x.a, x.b) > 200); if (!w) return { skip: 'nėra rūsio sienos' }; const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2]; const o = { id: N.uid('o'), level: -1, kind: 'window', type: 'single', x: Math.round(m[0]), y: Math.round(m[1]), w: 100, h: 60, sill: 50 }; p.openings.push(o); id = o.id; chk = () => p.openings.some((x) => x.id === id && N.levelZ(p, -1) + (x.sill || 0) + (x.h || 0) < -5); break; }
   }
   return { id, chk, msgs, why };
 };
@@ -52,7 +63,7 @@ const APPLY = (c) => {
   const pg = A.pg;
   // visi pranešimai (toast) – užrašomi
   await pg.evaluate(() => { const A = N.App, o = A.toast.bind(A); window._kokMsg = []; A.toast = (m, b, f) => { window._kokMsg.push(String(m)); return o(m, b, f); }; });
-  const KINDS = ['ant-kambario', 'koridorius-45', 'milzinas-220', 'ore', 'rusys-be-laiptu', 'laiptai-i-nieka', 'slaptas-rusys', 'nuovaza-per-siena', 'langas-ant-lango', 'sofa-per-siena', 'uz-sklypo', 'susikertantis', 'lubos-40', 'lubos-1500', 'durys-5m'];
+  const KINDS = ['ant-kambario', 'koridorius-45', 'milzinas-220', 'ore', 'rusys-be-laiptu', 'laiptai-i-nieka', 'slaptas-rusys', 'nuovaza-per-siena', 'langas-ant-lango', 'sofa-per-siena', 'uz-sklypo', 'susikertantis', 'lubos-40', 'lubos-1500', 'durys-5m', 'trikampis-be-stogo', 'karnizas-6m', 'perdanga-0', 'auto-miegamajame', '3-lovos', 'lova-pievoje', 'garazas-2a', 'rusio-langas'];
   let st = SEED >>> 0; const rnd = () => { st = (st * 1664525 + 1013904223) >>> 0; return st / 4294967296; };
   const cases = [];
   for (let i = 0; i < NCASE; i++) cases.push({ kind: i < KINDS.length ? KINDS[i] : KINDS[Math.floor(rnd() * KINDS.length)], base: BASE[Math.floor(rnd() * BASE.length)], seed: Math.floor(rnd() * 1e9) });

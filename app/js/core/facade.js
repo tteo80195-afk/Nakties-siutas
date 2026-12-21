@@ -492,7 +492,7 @@
   /** Stogo sąmatos priedas (core/takeoff.js roof): lietvamzdžių išvadai pagal R-GUT-DOWNPIPE. */
   function roofLines(p) {
     const g = gutters(p);
-    const ex = attach.lines(p).concat(trimLines(p), corniceLines(p));
+    const ex = attach.lines(p).concat(trimLines(p), corniceLines(p), fableLines(p));
     // karnizų apdaila (pakalės): p.exterior.soffit = N.MAT id (mediena / dažyta) – plotas = karnizų ilgis × iškyša (prielaida – tikslinama)
     const sf = (p.exterior || {}).soffit;
     if (sf && g.eave > 0.5) {
@@ -1068,6 +1068,26 @@
     summary(p) { const by = {}; equip.list(p).forEach((q) => { const k = q.fable + (q.kind === 'siren' ? ':sirena' : q.kind === 'camera' ? ':kamera' : ''); by[k] = (by[k] || 0) + 1; }); return { count: equip.list(p).length, by }; },
   };
 
+  /** FABLE „ant namo“ įrenginių sąmata (KAINOS kodai NAM-*): saulės elektrinė NAM-SAE-01 (€/kW), šilumos siurblys NAM-SIL-01, kondicionierius NAM-KON-01, apsauga NAM-APS-01 (komplektas – kameros / sirena).
+      Kainos pakopa: p.exterior.tier = 'E' | 'O' (numatyta) | 'P'. Garažo vartai skaičiuojami esamoje eilutėje DUR-08 (kodas NAM-GAR-01 – FABLE katalogui). */
+  function fableLines(p) {
+    const ex = p.exterior || {}, T = /^[EOP]$/.test(ex.tier) ? ex.tier : 'O', out = [], PB = N.Core && N.Core.PriceBook;
+    const mk = (stage, code, qty, unit, name, f) => {
+      if (!(qty > 0) || (PB && PB.get && !PB.get(code))) return;
+      const b = { f, el: [{ k: stage }] };
+      out.push({ stage, code, qty: +qty.toFixed(2), unit, basis: b, el: b.el, name: t(name), opts: { b, name: t(name) } });
+    };
+    const U = Object.assign({ solar: 0, heat: 'INZ-02' }, p.utilities || {});
+    // be dvigubo skaičiavimo: inžinerijoje (Išorė → Inžinerija) jau nurodyta saulės elektrinės galia ir šildymo būdas apskaičiuojami esamomis eilutėmis (ELE-06, INZ-02)
+    if (ex.solar) { const m = solarModel(p), extra = Math.max(0, m.kW - (+U.solar || 0)); mk('roof', 'NAM-SAE-01-' + T, extra, 'kW', 'Saulės elektrinė', `saulės elektrinė: ${m.n} modulių × 0,45 kW = ${m.kW} kW${U.solar > 0 ? ', iš jų ' + U.solar + ' kW jau įskaičiuota inžinerijoje (ELE-06)' : ''} (kaina – KAINOS NAM-SAE-01, hibridinė su baterija; prielaida – tikslinama)`); }
+    const hpAlready = !!((N.HEATING || {})[U.heat] || {}).ambient;
+    const L = equip.list(p), cnt = (k) => L.filter((q) => q.kind === k).length;
+    mk('facade', 'NAM-SIL-01-' + T, hpAlready ? 0 : cnt('heatpump'), 'kompl.', 'Šilumos siurblys oras–vanduo', 'šilumos siurblio lauko blokas (NAM-SIL-01, komplektas su boileriu – prielaida)');
+    mk('facade', 'NAM-KON-01-' + T, cnt('ac'), 'vnt', 'Kondicionierius (lauko blokas)', 'kondicionieriaus lauko blokas (NAM-KON-01)');
+    mk('facade', 'NAM-APS-01-' + T, cnt('camera') + cnt('siren') > 0 ? 1 : 0, 'kompl.', 'Apsaugos sistema (kameros, sirena)', `apsaugos komplektas: ${cnt('camera')} kameros, ${cnt('siren')} sirena (NAM-APS-01 – vienas komplektas)`);
+    return out;
+  }
+
   /* ---------- Priestatai (X / Išorė): balkonas, veranda, stogelis virš įėjimo, carport, pavėsinė – p.exterior.attach[] ----------
      { id, kind, level, a:[x,y] (kairysis kampas prie sienos išorinio paviršiaus), u:[ux,uy] (išilgai sienos), n:[nx,ny] (į išorę),
        w, d (cm), rail?: 'glass'|'steel'|'wood'|'cable', h? (cm, stogo viršus virš grindų), free?: true (be sienos) }.
@@ -1211,7 +1231,7 @@
   C.facade = {
     PL_VIS, PL_BASE, PL_MAX, SILL_ADD, PIPE_MAX, COMPLEX, ACCENT_ON, ROLE_NAME, COVER_MAX,
     cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, outward, zones, gableList, entrance, placement, isClinker, isWood,
-    attach, extOpenings, trimLines, corniceOf, corniceLines, solarModel, equip, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
+    attach, extOpenings, trimLines, corniceOf, corniceLines, solarModel, equip, fableLines, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
     palette, applyPalette, paletteDelta, windowsU, massWindows, check, uLevel, uShares,
     variantGroups, variants, applyVariant, styleOptions,
     RULES, rules, factsOf, comboPairs, comboFix, clashOf, snowGuards, hstFacts, winStyleOk, hstNeed,
