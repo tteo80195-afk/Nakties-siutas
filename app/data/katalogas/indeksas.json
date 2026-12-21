@@ -12,7 +12,7 @@
    "failas": "durys-variantai.json",
    "kategorija": "durys",
    "tipas": "variantai",
-   "irasai": 125
+   "irasai": 359
   },
   {
    "failas": "fasadai-variantai.json",
@@ -24,37 +24,37 @@
    "failas": "grindys-variantai.json",
    "kategorija": "grindys",
    "tipas": "variantai",
-   "irasai": 1012
+   "irasai": 1024
   },
   {
    "failas": "laiptai-variantai.json",
    "kategorija": "laiptai",
    "tipas": "variantai",
-   "irasai": 62
+   "irasai": 68
   },
   {
    "failas": "langai-variantai.json",
    "kategorija": "langai",
    "tipas": "variantai",
-   "irasai": 183
+   "irasai": 213
   },
   {
    "failas": "lubos-variantai.json",
    "kategorija": "lubos",
    "tipas": "variantai",
-   "irasai": 111
+   "irasai": 112
   },
   {
    "failas": "sienos-variantai.json",
    "kategorija": "sienos",
    "tipas": "variantai",
-   "irasai": 406
+   "irasai": 416
   },
   {
    "failas": "stogai-variantai.json",
    "kategorija": "stogai",
    "tipas": "variantai",
-   "irasai": 110
+   "irasai": 245
   },
   {
    "failas": "turekliai-variantai.json",

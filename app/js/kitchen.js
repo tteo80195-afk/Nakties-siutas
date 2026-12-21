@@ -1289,4 +1289,50 @@
   }
 
   N.Kitchen = { MODS, missing: MISSING, eligible, context, innerEdges, plan, apply, generate, remove, checks, fixPassage, symOf, topCat, SHAPES, FILL, FILL_PEN, BW, summary, rebuild, local, SP }; // summary – viena kaina (tests/viena-kaina.js)
+  /**
+   * Virtuvės komplekto miniatiūra (SVG data URL; VARIANTAI: rec.variantai.parametrai = { layout, front, worktop, color }).
+   * layout: straight | L | U | galley | island | peninsula; front: laminate | mdf-matt | acrylic-gloss | veneer | shaker | fenix | concrete-look;
+   * worktop: laminate | quartz | granite | oak | steel | concrete; color – fasado spalva (hex). Izometrinis vaizdas: apatinės spintelės, stalviršis, viršutinės.
+   */
+  N.Kitchen.preview = (par, px) => {
+    par = par || {};
+    const S = px || 160, col = /^#[0-9a-f]{6}$/i.test(par.color || '') ? par.color : '#f2f1ed';
+    const TOP = { laminate: '#d9d5cc', quartz: '#ebe9e4', granite: '#4b4b4e', oak: '#b88a55', steel: '#c7cace', concrete: '#9d9d9a' }[par.worktop] || '#d9d5cc';
+    const mix = (c, k) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(c.substr(i, 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+    const fr = par.front || 'laminate', L = par.layout || 'straight';
+    // plano stačiakampiai (m): [x, y, w, d, aukštis, viršutinės?]
+    const R = [];
+    const run = (x, y, w, d) => R.push([x, y, w, d, 0.9, 0]);
+    const up = (x, y, w, d) => R.push([x, y, w, d, 0.7, 1]);
+    if (L === 'straight') { run(0, 0, 3.6, 0.6); up(0, 0, 3.6, 0.35); }
+    else if (L === 'L' || L === 'island' || L === 'peninsula') { run(0, 0, 3.6, 0.6); run(0, 0.6, 0.6, 2.2); up(0.6, 0, 3.0, 0.35); if (L === 'island') run(1.3, 1.9, 2.0, 0.9); if (L === 'peninsula') run(1.8, 1.7, 0.7, 1.1); }
+    else if (L === 'U') { run(0, 0, 3.6, 0.6); run(0, 0.6, 0.6, 2.2); run(3.0, 0.6, 0.6, 2.2); up(0.6, 0, 2.4, 0.35); }
+    else { run(0, 0, 3.6, 0.6); run(0, 2.2, 3.6, 0.6); up(0, 0, 3.6, 0.35); }
+    // izometrija: x → (cos30, sin30), y → (−cos30, sin30), z → aukštyn
+    const k = S / 8.2, cx = S * 0.56, cy = S * 0.4, c30 = 0.866;
+    const P = (x, y, z) => [(cx + (x - y) * c30 * k).toFixed(1), (cy + (x + y) * 0.5 * k - z * k).toFixed(1)];
+    const poly = (pts, fill, extra) => `<polygon points="${pts.map((q) => q.join(',')).join(' ')}" fill="${fill}" ${extra || ''}/>`;
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}"><rect width="${S}" height="${S}" fill="#eceae5"/>`;
+    R.sort((a, b) => a[0] + a[1] + a[2] + a[3] - (b[0] + b[1] + b[2] + b[3])).sort((a, b) => a[5] - b[5] || (a[0] + a[1]) - (b[0] + b[1]));
+    for (const [x, y, w, d, h, upper] of R) {
+      const z0 = upper ? 1.4 : 0, z1 = z0 + (upper ? 0.7 : 0.86), zt = upper ? z1 : 0.9;
+      // dešinė (x+w) šoninė ir priekis (y+d)
+      const front = [P(x, y + d, z0), P(x + w, y + d, z0), P(x + w, y + d, z1), P(x, y + d, z1)], side = [P(x + w, y, z0), P(x + w, y + d, z0), P(x + w, y + d, z1), P(x + w, y, z1)];
+      svg += poly(front, col) + poly(side, mix(col, 0.82));
+      if (!upper) svg += poly([P(x, y, zt), P(x + w, y, zt), P(x + w, y + d, zt), P(x, y + d, zt)], TOP, 'stroke="#0002" stroke-width="0.4"'); else svg += poly([P(x, y, z1), P(x + w, y, z1), P(x + w, y + d, z1), P(x, y + d, z1)], mix(col, 1.06));
+      // durelių linijos ir detalės pagal fasado tipą
+      const n = Math.max(1, Math.round(w / 0.6));
+      for (let i = 0; i < n; i++) {
+        const xa = x + (w * i) / n, xb = x + (w * (i + 1)) / n, yf = y + d;
+        svg += `<polyline points="${[P(xa, yf, z0 + 0.02), P(xa, yf, z1 - 0.02)].map((q) => q.join(',')).join(' ')}" stroke="#0003" stroke-width="0.5"/>`;
+        if (fr === 'shaker') { const m = 0.07; svg += poly([P(xa + m, yf, z0 + m), P(xb - m, yf, z0 + m), P(xb - m, yf, z1 - m), P(xa + m, yf, z1 - m)], 'none', 'stroke="#0004" stroke-width="0.6"'); }
+        if (fr === 'veneer') for (let g = 1; g < 5; g++) svg += `<polyline points="${[P(xa + (xb - xa) * g / 5, yf, z0 + 0.04), P(xa + (xb - xa) * g / 5, yf, z1 - 0.04)].map((q) => q.join(',')).join(' ')}" stroke="${mix(col, 0.8)}" stroke-width="0.4"/>`;
+        if (fr !== 'fenix' && fr !== 'shaker' && !(par.handleless)) { const hx = (xa + xb) / 2; svg += `<polyline points="${[P(hx - 0.07, yf, z1 - 0.06), P(hx + 0.07, yf, z1 - 0.06)].map((q) => q.join(',')).join(' ')}" stroke="#222" stroke-width="1.1"/>`; }
+        if (fr === 'shaker') { const hx = xb - 0.08; svg += `<circle cx="${P(hx, yf, z1 - 0.12)[0]}" cy="${P(hx, yf, z1 - 0.12)[1]}" r="1.1" fill="#222"/>`; }
+      }
+      if (fr === 'acrylic-gloss') svg += poly(front, '#ffffff', 'opacity="0.18"');
+    }
+    svg += '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  };
 })();

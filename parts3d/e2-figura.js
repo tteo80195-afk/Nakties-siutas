@@ -514,7 +514,7 @@
     const f = this._fig, w = this.walk, H = N.clamp(this.userHeight || 175, 100, 230) / 100;
     if (f.userData.color !== this.figColor) this._figApplyColor();
     // trečiu asmeniu kamera prie pat figūrėlės (nugara į sieną) – figūrėlė permatoma, kad neuždengtų vaizdo
-    const fade = this.mode === 'walk' && this.third ? N.clamp((this.third.cur - 0.2) / 0.5, 0, 1) : 1;
+    const fade = this.mode === 'walk' && this.third ? N.clamp((this.third.cur - 0.2) / 0.5, 0, 1) * (1 - N.clamp(((this.third.fpk || 0) - 0.3) / 0.4, 0, 1)) : 1; // sklandus perėjimas į 1 asmenį (fpk)
     if (fade <= 0.02) { this._figOn = false; return null; }
     const pr = f.userData.parts;
     // užstota siena ar daiktu (e-view.js _figOcc) – aura matoma per sienas (rentgeno siluetas), kūnas – kaip įprasta

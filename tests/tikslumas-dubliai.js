@@ -40,7 +40,7 @@ const proj = (id) => JSON.parse(fs.readFileSync(path.join(PDIR, id + '.json'), '
       E.lines.filter((l) => l.id === 'PAM-04' && l.stage !== 'found').forEach((l) => res.pamOutside.push(t.id + ':' + l.stage));
       res.trench.push({ id: t.id, zem: sum(E, (l) => l.stage === 'mep' && l.id === 'APL-ZEM-01'), pam: sum(E, (l) => l.stage === 'mep' && l.id === 'PAM-04') });
       // D1
-      const base = E.lines.filter((l) => l.stage !== 'extras').reduce((s, l) => s + l.t, 0);
+      const base = E.lines.filter((l) => l.tag !== 'extras').reduce((s, l) => s + l.t, 0);
       const nie = E.lines.filter((l) => l.id === 'GRF-NIE');
       const names = nie.map((l) => l.name);
       res.nie[t.id] = { par: ['PAR-07', 'PAR-08'].every((c) => E.lines.some((l) => l.id === c && l.stage === (c === 'PAR-07' ? 'mep' : 'prep') && l.qty === 1)), base, nie: nie.reduce((s, l) => s + l.t, 0), names, mapped: nie.map((l) => (l.b && l.b.f) || '') };
@@ -58,7 +58,7 @@ const proj = (id) => JSON.parse(fs.readFileSync(path.join(PDIR, id + '.json'), '
     res.sk = { zem: sum(E, (l) => l.stage === 'prep' && l.id === 'APL-ZEM-01'), pam: sum(E, (l) => l.id === 'PAM-04'), name: (E.lines.find((l) => l.stage === 'prep' && l.id === 'APL-ZEM-01') || {}).name };
     // B8: savas rūsio iškasos įkainis neturi paveikti namo be rūsio
     const P0 = Object.assign({}, N.PRICES['PAM-04']);
-    const tot = (id) => { const q = load(id), E = N.estimate(q); return { t: E.lines.filter((l) => l.stage !== 'extras').reduce((s, l) => s + l.t, 0), v: sum(E, (l) => l.stage === 'found' && l.id === 'PAM-04') }; }; // sąmata be grafiko priedų
+    const tot = (id) => { const q = load(id), E = N.estimate(q); return { t: E.lines.filter((l) => l.tag !== 'extras').reduce((s, l) => s + l.t, 0), v: sum(E, (l) => l.stage === 'found' && l.id === 'PAM-04') }; }; // sąmata be grafiko priedų
     const a1 = tot('kompaktiskas-110'), r1 = tot('su-rusiu');
     // savininko sprendimas 2026-12-20: rinka +10 % taikoma lapo / įvertinimo kainoms, bet ne statybininko saviems įkainiams (src 'own', pricebook.js)
     N.PRICES['PAM-04'] = Object.assign({}, P0, { m: 0, d: 50, src: 'own' }); N.PRICES_REV = (N.PRICES_REV || 0) + 1;

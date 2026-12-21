@@ -174,6 +174,14 @@
 
   /* ---------- aptvarai: laiptų angos ir atviri antresolės / galerijos kraštai viršutiniuose aukštuose ---------- */
   const AP_GH = 1.0;
+  /** Aptvarų atkarpos figūros susidūrimams (plano cm): level → [{a, b, r, rail, kind}]. Pildoma kuriant 3D; walkData apvyniojimas (apdaila-3d3.js) prideda prie wd.segs. */
+  const AP_SEGS = new Map();
+  let AP_LV = 0;
+  function ap3SegAdd(li, a, b, kind) {
+    if (!(G.dist(a, b) > 4)) return;
+    if (!AP_SEGS.has(li)) AP_SEGS.set(li, []);
+    AP_SEGS.get(li).push({ a: [a[0], a[1]], b: [b[0], b[1]], r: 2, rail: true, kind });
+  }
   function ap3RailStyle(p, it) {
     const ST = N.Apdaila && N.Apdaila.stairs, f = it && ST ? ST.of(it) : {}, pr = (f.rail || f.baluster) && ST.product(f.rail || f.baluster);
     const gs = (p.interior || {}).guard || (p.apdaila || {}).guard;
@@ -187,6 +195,7 @@
   /** Vienas aptvaro ruožas a→b (plano cm) ant grindų y0 (m). */
   function ap3GuardRun(g, st, a, b, y0) {
     const L = G.dist(a, b); if (L < 8) return 0;
+    ap3SegAdd(AP_LV, a, b, 'guard');
     const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nn = [-u[1], u[0]], Ls = M(L);
     const nP = Math.max(1, Math.ceil(Ls / 1.1)), top = y0 + AP_GH;
     for (let i = 0; i <= nP; i++) { const s = (L * i) / nP; ap3Seg(g, st.mat, a, u, nn, Math.max(0, s - 2), Math.min(L, s + 2), -2, 2, y0, top); }
@@ -229,7 +238,7 @@
           const a = foot[i], b = foot[(i + 1) % foot.length], L = G.dist(a, b), step = 25, k = Math.max(1, Math.ceil(L / step));
           let run = null;
           for (let j = 0; j <= k; j++) {
-            const q = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k], free = !nearWall(q, 14) && drop(q) > 0.5;
+            const q = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k], free = !nearWall(q, 14) && drop(q) > 0.3;
             if (free && !run) run = j; if ((!free || j === k) && run != null) { const j1 = free ? j : j - 1; if (j1 > run) { const qa = [a[0] + (b[0] - a[0]) * run / k, a[1] + (b[1] - a[1]) * run / k], qb = [a[0] + (b[0] - a[0]) * j1 / k, a[1] + (b[1] - a[1]) * j1 / k]; n += ap3GuardRun(g, st, qa, qb, y0); } run = null; }
           }
         }
@@ -239,19 +248,21 @@
     const p = ctx.p, out = { holes: 0, edges: 0 };
     const top = N.topLevel ? N.topLevel(p) : 0;
     for (const lv of p.levels || []) {
-      const li = lv.idx;
+      const li = lv.idx; AP_LV = li;
       if (!N.getLevel(p, li - 1)) continue; // aptvarai – tik aukštuose, po kuriais yra žemesnis aukštas (laiptų angos; antresolės kraštai – tik li ≥ 1)
       const geom = ctx.ap3Geom && ctx.ap3Geom[li] ? ctx.ap3Geom[li] : ((ctx.ap3Geom = ctx.ap3Geom || {})[li] = N.levelGeom(p, li));
-      const nearWall = (q, tol) => geom.walls.some((w) => w.kind !== 'fence' && w.a && w.b && ap3DistSeg(q, w.a, w.b) <= (w.t || 12) / 2 + (tol == null ? 8 : tol));
+      // durų angos: prie sienos esanti anga nėra siena – ten aptvaras reikalingas (figūra / žmogus įeina tiesiai į laiptų angą)
+      const doorsAt = (geom.openings || []).filter((at) => at.o && at.o.kind === 'door' && at.wall && at.wall.a && at.wall.b).map((at) => { const w = at.wall, L = G.dist(w.a, w.b) || 1; return { c: [w.a[0] + ((w.b[0] - w.a[0]) / L) * at.along, w.a[1] + ((w.b[1] - w.a[1]) / L) * at.along], hw: (at.o.w || 90) / 2 + 6 }; });
+      const nearWall = (q, tol) => geom.walls.some((w) => w.kind !== 'fence' && w.a && w.b && ap3DistSeg(q, w.a, w.b) <= (w.t || 12) / 2 + (tol == null ? 8 : tol)) && !doorsAt.some((d) => G.dist(q, d.c) < d.hw);
       const rooms = (p.rooms || []).filter((r) => (r.level || 0) === li && r.pts && r.pts.length >= 3 && !(N.isOutdoor && N.isOutdoor(r)));
       const y0 = M(zOf(p, li)) + 0.012, g = new T.Group();
       let n = 0;
       // 1) laiptinės angos (laiptai žemesniame aukšte), be pakilimo pusės ir be ruožų prie sienų
       for (const it of stairsItems(p, li - 1)) {
-        const drop = ap3StairDrop(p, it, li), foot = itemFoot(it), st = ap3RailStyle(p, it), path = N.stairWorldPath ? N.stairWorldPath(it) : null, end = path && path.length ? path[path.length - 1] : null;
-        if (!rooms.some((r) => G.inPoly(G.centroid(foot), r.pts))) continue;
-        let skip = -1;
-        if (end) { let bd = Infinity; for (let i = 0; i < foot.length; i++) { const a = foot[i], b = foot[(i + 1) % foot.length], d = ap3DistSeg(end, a, b); if (d < bd) { bd = d; skip = i; } } }
+        const drop = ap3StairDrop(p, it, li), foot = (N.stairHoleOutline && N.stairHoleOutline(it)) || itemFoot(it), st = ap3RailStyle(p, it), path = N.stairWorldPath ? N.stairWorldPath(it) : null, end = path && path.length ? path[path.length - 1] : null;
+        const inR = (q) => rooms.some((r) => G.inPoly(q, r.pts));
+        if (!inR(G.centroid(foot)) && !foot.some((a, i) => { const b = foot[(i + 1) % foot.length], L = G.dist(a, b) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; return inR([m[0] + n[0] * 30, m[1] + n[1] * 30]) || inR([m[0] - n[0] * 30, m[1] - n[1] * 30]); })) continue; // anga aukšte – centre arba šalia yra kambarys
+        const skip = -1; // išėjimo pusė atpažįstama pagal kritimą (drop ≤ 0,3 m prie viršutinės pakopos) – U laiptų pradžios pusė išlieka aptverta
         n += ap3HoleEdges(g, st, foot, skip, drop, nearWall, y0);
         out.holes++;
       }
@@ -294,6 +305,7 @@
     if (typeof buildItems !== 'function') return;
     const orig = buildItems;
     buildItems = function (ctx) {
+      AP_SEGS.clear();
       for (const k of Array.from(ITEM_CACHE.keys())) if (/^stairs-/.test(k)) ITEM_CACHE.delete(k); // aukštis priklauso nuo stogo – talpyklos raktas jo neįtraukia
       const r = orig.apply(this, arguments);
       try { ap3StairFinish(ctx); } catch (e) { console.error('3D: laiptų apdaila', e); }
