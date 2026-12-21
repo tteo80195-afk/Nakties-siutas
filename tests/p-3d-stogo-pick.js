@@ -29,15 +29,16 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
       const e = { clientX: rc.left + gx * rc.width, clientY: rc.top + gy * rc.height };
       ray.setFromCamera(v._ndc(e.clientX, e.clientY, rc), v.cam);
       const h = ray.intersectObjects(v.root.children.filter((o) => o.visible), true).find((x) => { let o = x.object; while (o && o !== v.root) { if (!o.visible) return false; o = o.parent; } const m = x.object.material; return !(m && m.transparent && m.opacity < 0.35); });
-      if (h && h.object.userData && h.object.userData.stage === 'roof' && !h.object.userData.pick) { roof = h.object; ev = e; }
+      if (h && h.object.userData && h.object.userData.stage === 'roof' && (!h.object.userData.pick || h.object.userData.pick.kind === 'roof')) { roof = h.object; ev = e; } // X (2026-12-21) jau žymi stogą – originalus pick išsaugomas ir grąžinamas
     }
     if (!roof) return { err: 'stogas nematomas ekrane' };
-    const before = v._pickAt(ev);
+    const pick0 = roof.userData.pick;
+    const before = v._pickAt(ev); // su X žyme (jei yra)
     roof.userData.pick = { kind: 'roof', id: 'main' };
     const after = v._pickAt(ev);
     roof.userData.pick = { kind: 'facadeZone', key: 'k1', role: 'gable', level: 0 };
     const fz = v._pickAt(ev);
-    delete roof.userData.pick;
+    if (pick0) roof.userData.pick = pick0; else delete roof.userData.pick;
     return { before: before && before.kind, after, fz };
   });
   chk(!r.err, 'Rastas matomas stogo tinklelis', r.err);

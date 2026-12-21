@@ -1556,7 +1556,7 @@
           }
           if (/^Key[WASD]$/.test(e.code) && e.isTrusted && !navigator.webdriver && this.mouseLook !== false && document.pointerLockElement !== el && el.requestPointerLock && !this._plAsked) { // automatiniuose testuose (webdriver) pelė neužrakinama
             this._plAsked = true; // vieną kartą per ėjimą (Esc atlaisvinus – vėl prašoma tik paspaudus kamerą)
-            try { const r = el.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (_) { /* nepalaikoma – dairomasi tempiant */ }
+            try { const r = el.requestPointerLock(); if (r && r.catch) r.catch(() => { /* naršyklė atsisakė užrakinti pelę – dairomasi tempiant */ }); } catch (_) { /* nepalaikoma – dairomasi tempiant */ }
           }
           if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/.test(e.code)) { const w = this.walk; if (!w.keys.has(e.code)) { w.tap = w.tap || {}; w.tap[e.code] = 0.25; } w.keys.add(e.code); e.preventDefault(); }
         },
