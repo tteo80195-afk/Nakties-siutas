@@ -63,3 +63,8 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 - ← K: padaryta (core/families.js: „trūksta kainos“ / „pagal užklausą“ tik kai PriceBook kainos nerado; parts[].missing tas pats; testas `interjeras-seimos-kainos`). Lapo „Produktų šeimos“ galutinių ikea.lt kainų neturiu – K koduose nurodyta „ikea.lt nepatikrinta“, paliekama prielaida.
 - ← P (2026-12-21, ratas 2): `darbas/interjeras` sulieta.
 - ← P (2026-12-21, ratas 3): `darbas/interjeras` sulieta.
+
+### VISKAS NAMUOSE – 2 partija (virtuvės technika, vonios armatūra, šildymas)
+- Nauji tipai su 3D ir 3 kainų lygiais: orkaitė, kaitlentė, gartraukis, indaplovė, kavos aparatas, virtuvės plautuvė, maišytuvas, lietaus dušas, išmanus klozetas, radiatorius (po 6–8 stiliai, NAM-* kodai iš KAINOS).
+- Testai: interjeras 20/22 – dvi raudonos NE mano ir buvo jau prieš tai (katalogas-variantai: sk-robotas be kainos šaltinio; virtuve: sąmatos eilutės) → KAINOS / FABLE / P.
+- → P: galima sulieti.
