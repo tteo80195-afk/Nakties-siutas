@@ -266,11 +266,20 @@
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-kopen]'); if (!b) return; if (b.dataset.kopen === 'epoxy') K.epoxy(); else K.open(b.dataset.kopen); });
     pb.prepend(el);
   }
+  /** Grafikas (K svg.gantt) ir išlaidų stulpeliai telefone – slenkantis konteineris normaliu pločiu (įskaitomas šriftas). */
+  function wrapCharts() {
+    document.querySelectorAll('#pb svg.gantt, #pb svg.cash').forEach((g) => {
+      if (g.parentNode && g.parentNode.classList && g.parentNode.classList.contains('ek-gs')) return;
+      const w = document.createElement('div'); w.className = 'ek-gs'; w.setAttribute('tabindex', '0'); w.setAttribute('aria-label', t('Grafikas – slinkite į šoną'));
+      g.parentNode.insertBefore(w, g); w.appendChild(g);
+    });
+  }
+  K.wrapCharts = wrapCharts;
   function init() {
     const pb = $('#pb');
     if (!pb) return;
     let q = false;
-    new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; entries(); }); }).observe(pb, { childList: true });
+    new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; entries(); wrapCharts(); }); }).observe(pb, { childList: true, subtree: true });
     new MutationObserver(entries).observe(document.body, { attributes: true, attributeFilter: ['data-zone', 'data-drawer'] });
     entries();
   }

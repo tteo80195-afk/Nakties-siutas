@@ -217,3 +217,43 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
   .ek-khead h2{font-size:18px}
   .ek-kx span{display:none}
 }
+
+/* ---------- 11) Statybininko langas (STATYB statyb-skydelis.js) – telefone įskaitomas; logika ir HTML – STATYB ---------- */
+@media(max-width:700px){
+  #dlg .statyb .st-wrap{display:block}
+  #dlg .statyb .st-wrap>svg.st-sec,#dlg .statyb .st-wrap>.st-sec{display:block;width:100%;max-height:110px;margin-bottom:8px}
+  #dlg .statyb .st-tbl{display:block;width:100%;font-size:13px}
+  #dlg .statyb .st-tbl thead{display:none}
+  #dlg .statyb .st-tbl tbody{display:block}
+  #dlg .statyb .st-tbl tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+  #dlg .statyb .st-tbl td{display:block;padding:0!important;border:0!important;min-width:0}
+  #dlg .statyb .st-tbl td:first-child{grid-column:1/-1;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  #dlg .statyb .st-tbl td:first-child select{flex:1 1 180px;min-width:0;max-width:100%}
+  #dlg .statyb .st-tbl td input{width:100%;max-width:none;box-sizing:border-box}
+  #dlg .statyb .st-tbl tr[data-row] td:nth-child(2)::before{content:"Storis, mm"}
+  #dlg .statyb .st-tbl tr[data-row] td:nth-child(3)::before{content:"λ, W/(m·K)"}
+  #dlg .statyb .st-tbl tr[data-row] td:nth-child(4)::before{content:"R, m²·K/W"}
+  #dlg .statyb .st-tbl tr[data-row] td:nth-child(n+2):nth-child(-n+4)::before{display:block;font-size:11px;color:var(--mut);margin-bottom:2px;white-space:nowrap}
+  #dlg .statyb .st-tbl tr[data-row] td:nth-child(4){align-self:center;padding-top:14px!important;font-variant-numeric:tabular-nums}
+  #dlg .statyb .st-tbl td:nth-child(5){grid-column:1/-1;display:flex;justify-content:flex-end;gap:6px}
+  #dlg .statyb .st-tbl td:nth-child(5) .st-ib{min-width:36px;min-height:32px}
+  #dlg .statyb .st-tbl tr:not([data-row]){grid-template-columns:1fr auto auto}
+  #dlg .statyb .st-tbl tr:not([data-row]) td:first-child{grid-column:auto}
+  #dlg .statyb .st-tbl tr:not([data-row]) td:empty{display:none}
+  #dlg .statyb .st-body table:not(.st-tbl){width:100%;table-layout:auto;font-size:12px}
+  #dlg .statyb .st-body table:not(.st-tbl) th,#dlg .statyb .st-body table:not(.st-tbl) td{padding:5px 4px;overflow-wrap:anywhere;hyphens:auto}
+  #dlg .statyb .st-body table:not(.st-tbl) th{font-size:11px}
+  /* lentelės su laukais (pvz. „Laikantys elementai“) – kiekviena eilutė kortele */
+  #dlg .statyb .st-body table:not(.st-tbl):has(select,input) thead{display:none}
+  #dlg .statyb .st-body table:not(.st-tbl):has(select,input),#dlg .statyb .st-body table:not(.st-tbl):has(select,input) tbody{display:block;width:100%}
+  #dlg .statyb .st-body table:not(.st-tbl):has(select,input) tr{display:flex;flex-wrap:wrap;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  #dlg .statyb .st-body table:not(.st-tbl):has(select,input) td{display:block;padding:0!important;border:0!important;overflow-wrap:normal;hyphens:manual}
+  #dlg .statyb .st-body table:not(.st-tbl):has(select,input) td:first-child{flex:1 1 100%;font-weight:600}
+  #dlg .statyb .st-body table:not(.st-tbl):has(select,input) td:has(select,input){flex:1 1 100%}
+  #dlg .statyb .st-body table:not(.st-tbl) select{max-width:100%;width:100%}
+  #dlg .statyb .st-u{flex-wrap:wrap;gap:4px 12px}
+  #dlg .statyb .st-tabs{gap:4px}
+}
+/* Grafikas (K svg.gantt / svg.cash) – telefone slenkamas į šoną, šriftas nesumažėja */
+.ek-gs{max-width:100%;flex-shrink:0}
+@media(max-width:700px){.ek-gs{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.ek-gs>svg.gantt{width:480px!important;min-width:480px;height:auto}.ek-gs>svg.cash{width:440px!important;min-width:440px;height:auto}}
