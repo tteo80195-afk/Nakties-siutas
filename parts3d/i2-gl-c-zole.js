@@ -17,7 +17,7 @@
   /** Tos pačios taisyklės kaip i-site.js noGrassTest (namas, dangos, takai, nuovažos, i-env keep – gatvė, kaimynai). */
   function noGrass(p, view) {
     const D = N.Core && N.Core.site ? (() => { try { return N.Core.site.derive(p); } catch (e) { return null; } })() : null;
-    const polys = ((view.env && view.env.keep) || []).slice();
+    const polys = ((view.env && view.env.keep) || []).concat(view._glDriveKeep || []);
     p.levels.forEach((l) => { if (l.idx <= 0) N.levelPolys(p, l.idx).forEach((q) => polys.push({ pts: q, pad: 55 })); });
     p.rooms.forEach((r) => { if (N.isOutdoor && N.isOutdoor(r) && r.type !== 'lawn' && r.pts && r.pts.length >= 3) polys.push({ pts: r.pts, pad: 22 }); });
     ((D && D.objs) || []).forEach((o) => {

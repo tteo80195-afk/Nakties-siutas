@@ -1,0 +1,7 @@
+# Savininko galerija – grafikos kartelė
+
+Po kiekvieno suliejimo: `node tests/kokybe/galerija.js` (KOKYBĖ). 8 kadrai 1600 × 900, dviaukstis-180, fiksuotos kameros. Grafikos balą (riba 8 / 10) vertina kritikas; automatiniai matai – `matai.json`.
+
+| Data | Versija | Kadrai | Vienspalviai (svetainė diena) | Lubos (baltumas / skaistis) | AO kampuose | Augalo trikampiai (vid. / max) | Lapų kortelės | Grafikos balas (kritikas) |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-21 | 7cc7c5b | [8 kadrai](2026-12-21-7cc7c5b/) | 70 % | 0.73 / 0.42 | 1 | 3230 / 23088 | 39 | (kritikas) |

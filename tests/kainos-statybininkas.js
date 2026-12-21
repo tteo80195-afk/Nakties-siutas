@@ -32,6 +32,8 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
   chk(out.buy.rows > 20, 'pirkimų sąrašas pagal etapus ir datas: ' + out.buy.rows + ' eilučių', out.buy);
   const cost = await pg.evaluate(() => { const b = document.querySelector('#panel [data-bpb="cost"]'); const nums = [...b.querySelectorAll('tfoot td')].map((x) => +x.textContent.replace(/[^\d]/g, '')); return { nums, mk: N.Pro.s.markup, total: Math.round(N.App.est().total) }; });
   chk(cost.nums.length >= 6 && Math.abs(cost.nums[3] - cost.total) <= 1 && cost.nums[4] > cost.nums[3] && Math.abs(cost.nums[4] - cost.nums[3] * (1 + cost.mk / 100)) <= 2, 'savikaina = sąmata, kaina klientui = savikaina × (1 + antkainis)', cost);
+  const csv = await pg.evaluate(() => { const c = N.Builder.csv(N.App, 'buy'), m = N.Builder.csv(N.App, 'mat'); return { buy: c.split('\r\n').length, mat: m.split('\r\n').length, head: c.slice(1, 40), btn: document.querySelectorAll('#panel [data-bpcsv]').length }; });
+  chk(csv.buy > 20 && csv.mat > 30 && csv.btn === 2, 'CSV: pirkimų ' + csv.buy + ' ir žiniaraščio ' + csv.mat + ' eilučių, 2 mygtukai', csv);
   const s3 = await snap();
   chk(s3.total === s1.total, 'atidarius skiltis kaina nepasikeitė', { s1, s3 });
   chk(!errs.length, 'be puslapio klaidų', errs.slice(0, 3));
