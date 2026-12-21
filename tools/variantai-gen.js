@@ -193,8 +193,8 @@ const sp = (hex) => hex;
 (function daiktai() {
   const I = N.ITEMS, dm = (i) => `${Math.round(i.w * 10)}×${Math.round(i.d * 10)}×${Math.round((i.h || 0) * 10) || Math.round(i.d * 10)}`;
   const STY = [['scandi', 'minimal'], ['classic', 'neoclassic'], ['industrial', 'loft'], ['japandi', 'warm'], ['country', 'farmhouse']];
-  const add = (kat, key, maxCol, tipas) => {
-    const i = I[key]; if (!i || i.hidden || !i.price || !PB.get(i.price) || /^KAT-/.test(key)) return;
+  const add = (kat, key, maxCol, tipas, kat_ok) => {
+    const i = I[key]; if (!i || i.hidden || !i.price || !PB.get(i.price) || (/^KAT-/.test(key) && !kat_ok)) return;
     const cols = (i.colors && i.colors.length ? i.colors : [[null, '']]).slice(0, maxCol);
     cols.forEach(([hex, cn], ci) => {
       const rec = mk(kat, tipas || i.grp, cn ? `${i.name}, ${cn.toLowerCase()}` : i.name, { cat: key, spalva: cn || null }, { spalva: hex, parametrai: { cat: key, w: i.w, d: i.d, h: i.h } }, [[i.price, i.mult || 1]], STY[(key.length + ci) % STY.length], 'Kaina pagal programos katalogą (' + i.price + (i.perM ? ', €/m' : '') + ')', { objektas: 'daiktas', laukai: Object.assign({ cat: key }, hex ? { color: hex } : {}) });
@@ -204,6 +204,7 @@ const sp = (hex) => hex;
   ['Svetainė', 'Valgomasis', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys'].forEach((g) => Object.keys(I).filter((k) => I[k].grp === g && !/^lamp-/.test(k)).forEach((k) => add('baldai', k, 4)));
   ['ceiling-light', 'pendant', 'spotlight', 'wall-light', 'track-light', 'chandelier', 'lamp-floor', 'lamp-table'].forEach((k) => add('sviestuvai', k, 3, 'Šviestuvas'));
   ['rug', 'rug-runner', 'curtain', 'mirror-floor', 'plant-small', 'art', 'art-wide', 'art-set', 'shelf-deco'].forEach((k) => add('dekoras', k, 4, 'Dekoras'));
+  ['fridge', 'fridge-side', 'wine-cooler', 'KAT-VIR-043', 'KAT-VIR-045', 'KAT-VIR-047', 'KAT-VIR-039', 'KAT-VIR-040', 'KAT-VIR-049', 'KAT-VIR-050', 'KAT-VIR-052', 'KAT-VIR-054'].forEach((k) => add('virtuves-priedai', k, 2, 'Virtuvės technika', true));
   ['toilet', 'toilet-floor', 'bidet', 'sink', 'sink2', 'shower', 'shower-walkin', 'bathtub', 'bath-free', 'bath-corner'].forEach((k) => add('vonios', k, 3, 'Vonios įranga'));
 })();
 
