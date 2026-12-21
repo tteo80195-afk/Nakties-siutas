@@ -4651,7 +4651,16 @@ vec3 NamasAgX( vec3 color ) {
     }
     if (!r.flat) return;
     const topM = matOf(r.finish === 'terrace' ? 'out-deck-grey' : r.finish === 'green' ? 'roof-green' : 'roof-bitumen');
-    for (const s of r.slabs) roofSlab(batch, meta, shrinkRect(s.pts).map((q) => V3([q[0], q[1], s.z])), M(s.thick), topM, matOf('raw-slab'), facM);
+    // FABLE-B: s.poly – tikslaus kontūro trikampiai (roofgeo.js flat), nesitraukia; stačiakampės plokštės traukiamos 0,3 cm tik išorinėse pusėse –
+    // bendroje dviejų plokščių kraštinėje nebelieka 0,6 cm plyšio per visą stogą (L / T / kryžiaus formos plokšti stogai)
+    const bbS = (s) => { const xs = s.pts.map((q) => q[0]), ys = s.pts.map((q) => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+    const SB = r.slabs.map((s) => (s.poly ? null : bbS(s)));
+    const joined = (i, k) => { const A = SB[i]; return SB.some((B, j) => B && j !== i && (k % 2 === 0 ? Math.abs((k === 0 ? B[2] : B[0]) - A[k]) < 0.7 && B[1] < A[3] - 1 && B[3] > A[1] + 1 : Math.abs((k === 1 ? B[3] : B[1]) - A[k]) < 0.7 && B[0] < A[2] - 1 && B[2] > A[0] + 1)); };
+    r.slabs.forEach((s, i) => {
+      let pts = s.pts;
+      if (!s.poly) { const A = SB[i], d = 0.3, J = [0, 1, 2, 3].map((k) => joined(i, k)); pts = s.pts.map((q) => [Math.abs(q[0] - A[0]) < 0.01 ? (J[0] ? q[0] : q[0] + d) : J[2] ? q[0] : q[0] - d, Math.abs(q[1] - A[1]) < 0.01 ? (J[1] ? q[1] : q[1] + d) : J[3] ? q[1] : q[1] - d].concat(q.slice(2))); }
+      roofSlab(batch, meta, pts.map((q) => V3([q[0], q[1], s.z])), M(s.thick), topM, matOf('raw-slab'), facM);
+    });
     for (const s of r.parapets) {
       const u = [(s.b[0] - s.a[0]) / s.L, (s.b[1] - s.a[1]) / s.L], nn = [-u[1], u[0]], e2 = s.t / 2;
       batch.obox(meta, s.a, u, nn, -e2 + 0.6, s.L + e2 - 0.6, -e2 + 0.3, e2 - 0.3, M(s.z0), M(s.z1), { pn: facM, nn: facM, end0: facM, end1: facM }); // G4: 0,3 cm į vidų – nesutampa su sienos plokštuma

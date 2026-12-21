@@ -403,13 +403,40 @@
     return { axis: A0 / 1e4, rects: Ar / 1e4, plan: plan / 1e4, perExt: perExt / 100, perOffExt: perOffExt / 100, loops };
   }
 
+  /** FABLE-B (kritikas 31 „lieka skylė“, p.md R7): šlaitinis stogas statomas iš stačiakampių, todėl prie įstrižos sienos (nupjauto kampo) langelis,
+      kurio centras ant įstrižainės, likdavo be stogo (pvz. 3 × 3 m kampas – 4,5 m² skylė). Kiekvienai įstrižai kontūro kraštinei pridedamas jos
+      gabaritų stačiakampis – stogas dengia iki stačiakampio kampo ir kabo virš nupjautos sienos (kaip tikruose namuose su nupjautu kampu).
+      Tik kai priedas mažas (≤ 12 % kontūro ploto – ta pati riba kaip coverage().overshoot); dideliems įstrižiems planams (trikampis namas) nekeičiama –
+      ten P (apsaugos.js enforceRoof) parenka plokščią stogą, kuris dabar tiksliai seka kontūrą. */
+  function squareOff(inc) {
+    const dg = (a, b) => Math.abs(b[0] - a[0]) > 0.5 && Math.abs(b[1] - a[1]) > 0.5;
+    if (!inc.some((q) => q.some((a, i) => dg(a, q[(i + 1) % q.length])))) return inc;
+    let loops; try { loops = unionOutline(inc); } catch (e) { return inc; }
+    if (!loops.length || loops.some((L) => polyA(L) <= 0)) return inc;
+    const A0 = loops.reduce((s, L) => s + polyA(L), 0), add = [];
+    let extra = 0;
+    loops.forEach((L) => L.forEach((a, i) => {
+      const b = L[(i + 1) % L.length];
+      if (!dg(a, b)) return;
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]), nn = [(b[1] - a[1]) / len, -(b[0] - a[0]) / len], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      const c = [[a[0], b[1]], [b[0], a[1]]].find((q) => (q[0] - mid[0]) * nn[0] + (q[1] - mid[1]) * nn[1] > 0.5); // stačiakampio kampas išorinėje pusėje
+      if (!c) return;
+      const t = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3];
+      if (inc.some((q) => G.inPoly(t, q))) return; // įgaubtas kampas – ten jau namas
+      add.push(G.rectPts(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])));
+      extra += Math.abs((b[0] - a[0]) * (b[1] - a[1])) / 2;
+    }));
+    return add.length && extra <= 0.12 * A0 ? inc.concat(add) : inc;
+  }
+
   /* ---------- Šlaitinis stogas ---------- */
   function pitched(p, o) {
     const ext = p.settings.extWall || 40, e2 = ext / 2;
     const thick = o.thick || THICK;
     const res = { faces: [], walls: [], edges: [], lines: { ridge: [], hip: [], eave: [], rake: [], top: [], flash: [] }, rects: [] };
-    const rects = N.coverRects(o.inc, o.exc || []);
-    const inside = (pt) => o.inc.some((q) => G.inPoly(pt, q)) && !(o.exc || []).some((q) => G.inPoly(pt, q));
+    const inc = squareOff(o.inc); // FABLE-B: nupjauti (įstriži) kampai – šlaitinis stogas dengia iki stačiakampio kampo (iškyša virš nupjauto kampo), skylės nelieka
+    const rects = N.coverRects(inc, o.exc || []);
+    const inside = (pt) => inc.some((q) => G.inPoly(pt, q)) && !(o.exc || []).some((q) => G.inPoly(pt, q));
     const ab = o.abut || [];
     const inAb = (pt) => ab.some((q) => G.inPoly(pt, q));
     rects.forEach((r, ri) => {
@@ -584,6 +611,32 @@
   }
 
   /* ---------- Plokščias stogas ---------- */
+  /** Paprasto (be skylių, teigiamo ploto) daugiakampio trianguliacija „ausų“ metodu; null – nepavyko. */
+  function earClip(P) {
+    const V = P.map((q) => [q[0], q[1]]).filter((q, i, A) => { const n = A[(i + 1) % A.length]; return Math.hypot(n[0] - q[0], n[1] - q[1]) > 0.05; });
+    if (V.length < 3) return null;
+    const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const inT = (q, a, b, c) => cr(a, b, q) > 1e-7 && cr(b, c, q) > 1e-7 && cr(c, a, q) > 1e-7;
+    const out = [];
+    let guard = V.length * V.length + 10;
+    while (V.length > 3 && guard-- > 0) {
+      let cut = -1;
+      for (let i = 0; i < V.length; i++) {
+        const a = V[(i + V.length - 1) % V.length], b = V[i], c = V[(i + 1) % V.length];
+        if (cr(a, b, c) <= 1e-7) continue; // įgaubtas ar tiesus kampas
+        if (V.some((q) => q !== a && q !== b && q !== c && inT(q, a, b, c))) continue;
+        cut = i; out.push([a, b, c]); break;
+      }
+      if (cut < 0) { // tik kolinearūs taškai liko – išmetame vieną ir tęsiame
+        const k = V.findIndex((b, i) => Math.abs(cr(V[(i + V.length - 1) % V.length], b, V[(i + 1) % V.length])) <= 1e-7);
+        if (k < 0) return null;
+        cut = k;
+      }
+      V.splice(cut, 1);
+    }
+    if (V.length === 3 && Math.abs(cr(V[0], V[1], V[2])) > 1e-7) out.push([V[0], V[1], V[2]]);
+    return out.length ? out : null;
+  }
   function distSeg(q, a, b) {
     const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l2));
     return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy);
@@ -597,14 +650,28 @@
     const ph = o.finish === 'terrace' ? 15 : parapetH(o);
     const res = { slabs: [], parapets: [], rails: [], drains: [], arrows: [], lines: { coping: [], flash: [], eave: [] }, finish: o.finish, ph, top: o.yb + slabT };
     const rects = N.coverRects(o.inc, exc);
-    rects.forEach((r) => {
+    // FABLE-B (kritikas 31 „stogas dengia visą kontūrą“, p.md L1 / R7): planui su įstrižomis sienomis plokščio stogo plokštė – tikslus kontūras
+    // (trikampiais), o ne stačiakampių artinys: trikampio namo stogas buvo iš 39 laiptuotų juostų, nupjauto kampo trikampis (~4,5 m²) likdavo be stogo,
+    // parapetai – pagal stačiakampį tinklelį. Tik kai nėra iškirpimų (exc) ir terasos aikštelės (deck); kitaip – kaip anksčiau.
+    const skewLoops = (() => {
+      if (exc.length || o.deck) return null;
+      if (!o.inc.some((q) => q.some((a, i) => { const b = q[(i + 1) % q.length]; return Math.abs(b[0] - a[0]) > 0.5 && Math.abs(b[1] - a[1]) > 0.5; }))) return null;
+      let loops; try { loops = unionOutline(o.inc); } catch (e) { return null; }
+      if (!loops.length || loops.some((L) => polyA(L) <= 0)) return null; // vidinės skylės (atriumas) – senas kelias
+      const tris = [];
+      for (const L of loops) { const O = offsetLoop(L, (m, nn) => (isAb([m[0] + nn[0] * 20, m[1] + nn[1] * 20]) ? -e2 : e2)), T3 = earClip(O); if (!T3) return null; tris.push(...T3); }
+      return { loops, tris };
+    })();
+    if (skewLoops) skewLoops.tris.forEach((t) => { const c = [(t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3]; res.slabs.push({ pts: t, z: o.yb + slabT, thick: slabT, rect: [c[0], c[1], c[0], c[1]], poly: true }); });
+    else rects.forEach((r) => {
       const [x0, y0, x1, y1] = r;
       const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
       const side = (pt) => (inside(pt) ? 0 : isAb(pt) ? -e2 : e2);
       const ex = [side([x0 - 20, my]), side([mx, y0 - 20]), side([x1 + 20, my]), side([mx, y1 + 20])];
       res.slabs.push({ pts: G.rectPts(x0 - ex[0], y0 - ex[1], x1 - x0 + ex[0] + ex[2], y1 - y0 + ex[1] + ex[3]), z: o.yb + slabT, thick: slabT, rect: r });
     });
-    const segs = outline(o.inc, exc, (pt) => (isAb(pt) ? 'abut' : 'ext'));
+    const segs = skewLoops ? [].concat(...skewLoops.loops.map((L) => L.map((a, i) => { const b = L[(i + 1) % L.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nn = [(b[1] - a[1]) / len, -(b[0] - a[0]) / len]; return { a, b, o: nn, L: len, c: isAb([(a[0] + b[0]) / 2 + nn[0] * 20, (a[1] + b[1]) / 2 + nn[1] * 20]) ? 'abut' : 'ext' }; })))
+      : outline(o.inc, exc, (pt) => (isAb(pt) ? 'abut' : 'ext'));
     const zTop = o.yb + slabT;
     segs.forEach((s) => {
       if (s.L < 5) return;
@@ -637,7 +704,7 @@
     const fall = DIR_K[o.fall] != null ? o.fall : 'auto';
     let area = 0;
     rects.forEach((r) => { area += ((r[2] - r[0]) * (r[3] - r[1])) / 1e4; });
-    res.area = area;
+    res.area = skewLoops ? skewLoops.loops.reduce((s, L) => s + polyA(L), 0) / 1e4 : area; // įstrižas planas – tikras kontūro plotas
     rects.forEach((r) => {
       const [x0, y0, x1, y1] = r;
       const ar = ((x1 - x0) * (y1 - y0)) / 1e4;
