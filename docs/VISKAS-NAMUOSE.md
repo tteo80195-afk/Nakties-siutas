@@ -616,6 +616,34 @@ Kiekviena pozicija ieškoma pagal žodžio šaknį: **yra** – tos srities kata
 | Platesnės durys | – | programos duomenyse (ne kataloge) | iš dalies |
 | Turėklai vonioje | – | programos duomenyse (ne kataloge) | iš dalies |
 
+## Architektūra (P + IŠORĖ, 2026-12-21 14:00 UTC – pradinė būklė; atnaujinama po kiekvieno suliejimo)
+
+Kiekvienam bruožui reikia: kuriama plane, matosi 3D, įeina į kainą (kainyno kodai → KAINOS), testas. Būsena: **yra** / **iš dalies** / **nėra**.
+
+| Bruožas | Sritis | Būsena | Kas yra / ko trūksta |
+|---|---|---|---|
+| Antresolė | P | iš dalies | duomenyse (`model.js`, šablonuose) yra, pilnos plano priemonės su turėklu ir laiptais – nėra (P darbininkas arch1) |
+| Dvigubo aukščio erdvė | P | iš dalies | tuštuma virš patalpos (`voidCeilOf`, erdvės tipas), reikia aiškios parinkties, turėklo ir kainos (arch1) |
+| Pusės aukšto lygiai (split-level) | P | nėra | (arch1) |
+| Vidinis kiemas (atriumas) | P | iš dalies | atriumo šablonai ir vedlio forma; trūksta patalpos tipo be stogo su stiklinimu ir nuvedimu (arch1) |
+| Liftas | P (+ FABLE daiktas) | iš dalies | FABLE `namu-liftas` daiktas; trūksta šachtos per aukštus, angų perdangose (arch2) |
+| Arkos | P | nėra | anga be durų su arka – (arch2) |
+| Įstrižos sienos | P | iš dalies | braižomos; stogas – automatiškai plokščias (L1); (arch2) |
+| Apvalios sienos | P | nėra | apvalus kambarys / pusapvalis erkeris plane (arch2) |
+| Kolonos | P | yra | `p.supports` kolonos ir sijos (konstrukcija, 3D, kaina) |
+| Erkeriai | IŠORĖ | iš dalies | stogo dalis (`c-roof.js`), šablonuose |
+| Stogo langai su iškyša (frontonėliai) | IŠORĖ | iš dalies | brėžiniuose / apdailoje (`dormer`) |
+| Balkonai, prancūziški balkonai | IŠORĖ | iš dalies | `isore-skydelis.js` |
+| Stogo terasa | IŠORĖ | yra | stogo tipas „Plokščias su terasa“ |
+| Stoglangiai | IŠORĖ | yra | įrankis „Stoglangis“ |
+| Prieangis su stogeliu | IŠORĖ | iš dalies | stogelis (`isore-skydelis.js`) |
+| Pergolė prie namo | IŠORĖ (+ L) | iš dalies | aplinkos objektas; prie namo sienos – tikrinti |
+| Stoginė automobiliui | IŠORĖ (+ L) | iš dalies | plane (`plan2d.js` carport) |
+| Mansarda su skirtingais nuolydžiais | IŠORĖ | iš dalies | mansardinis (laužtinis) stogas; skirtingi nuolydžiai – tikrinti |
+| Žiemos sodas | IŠORĖ | iš dalies | šablonuose; patalpos tipas – tikrinti |
+| Kampiniai ir panoraminiai langai | IŠORĖ | yra | `N.WIN_STYLES` corner, hst, tall |
+
+
 ## Dar nėra
 
 | Kategorija | Tipas | Pavadinimas | Kam siūloma | Būsena |

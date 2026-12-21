@@ -1,7 +1,7 @@
 // ĖJIMAS 33: figūra visų tipų laiptais (tiesūs, L, U, sraigtiniai – dviaukstis-180, laiptai pakeičiami; į rūsį – su-rusiu), aukštyn ir žemyn.
 // Figūra vedama laiptų ėjimo linija (N.stairWorldPath) 140 cm/s, fiksuotu žingsniu 1/30 s (_floorAt – aukštis ir aukštas, kaip ėjime).
 // Tikrinama: atraminės pėdos ant pakopos (|pėda − _figTread| < 3 cm), būsena stairsUp / stairsDown, aukštas pasikeičia, poza be NaN,
-// pėdos posūkis kūno atžvilgiu ≤ 9,5° per kadrą (kritikas 31 – nebetrūkčioja; be e4-ejimas-*.js buvo iki 94°), konsolėje klaidų nėra.
+// ranka ant turėklo (jei laiptai jį turi), pėdos posūkis pasaulio koordinatėmis ≤ 15° per kadrą (kritikas 31 – nebetrūkčioja; be e4-ejimas-*.js buvo iki 94°), konsolėje klaidų nėra.
 // Sraigtinių aukšto keitimas ir U aikštelės vienas kadras – INFO (žinoma P, tas pats be ĖJIMO failų).
 // Paleidimas: node tests/ejimas-laiptai-tipai.js  (paskutinė eilutė „EJIMAS-LAIPTAI-TIPAI: OK n/n“)
 const { chromium } = require('playwright');
@@ -60,6 +60,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
           const f = v._figPre(dt); if (f) v.scene.remove(f);
           const st = v.figState(); out.n++;
           out.gaits[st.gait] = (out.gaits[st.gait] || 0) + 1;
+          out.rail = Math.max(out.rail || 0, st.rail || 0);
           out.lv1 = w.level;
           if (!st.ball) continue;
           if (!st.feet.every(Number.isFinite)) out.nan++;
@@ -71,10 +72,12 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
             if (Math.abs(st.feet[i] - tr) >= 0.03 && Math.abs(st.feet[i] - tr2) >= 0.03 && out.bad.length < 6) out.bad.push([k, i, st.feet[i], +tr.toFixed(3), +tr2.toFixed(3)]);
           }
           const bones = v._fig.userData.parts.bones;
-          [10, 13].forEach((bi, i) => { tq.copy(bones[bi].quaternion); if (fq[i] && k > 2) { const a = fq[i].angleTo(tq); if (a > out.rot) { out.rot = a; out.rotAt = k; } } fq[i] = tq.clone(); });
+          v._fig.updateMatrixWorld(true);
+          [10, 13].forEach((bi, i) => { bones[bi].getWorldQuaternion(tq); if (fq[i] && k > 2) { const a = fq[i].angleTo(tq); if (a > out.rot) { out.rot = a; out.rotAt = k; } } fq[i] = tq.clone(); });
         }
         N.Ejimas.quality = null; v._hold = false; v.dirty = true;
         out.rot = +out.rot.toFixed(3);
+        try { const g = N.stairGeom(it, p); out.rails = g && g.rail ? g.rail.rails : []; } catch (e) { out.rails = []; }
         return out;
       }, [down, tpl === 'su-rusiu']);
       const nm = tpl + ' ' + (cat || 'į rūsį') + (down ? ' žemyn' : ' aukštyn');
@@ -86,7 +89,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
       chkP(r.lv1 !== r.lv0, nm + ': aukštas pasikeitė', [r.lv0, r.lv1, r.len]);
       chkP((r.gaits[down ? 'stairsDown' : 'stairsUp'] || 0) > 5, nm + ': būsena ' + (down ? 'stairsDown' : 'stairsUp'), r.gaits);
       chkP(!r.bad.length && !r.nan, nm + ': atraminės pėdos ant pakopų (< 3 cm), be NaN', { bad: r.bad, nan: r.nan });
-      chk(r.rot <= 0.165, nm + ': pėdos posūkis ≤ 9,5°/kadrą (kūno atžvilgiu)', { rot: r.rot, at: r.rotAt });
+      if (r.rails && r.rails.length) chkP(r.rail > 0.5, nm + ': ranka ant turėklo (' + r.rails.join(', ') + ')', r.rail); else console.log('INFO ' + nm + ': turėklų nėra');
+      chk(r.rot <= 0.262, nm + ': pėdos posūkis pasaulyje ≤ 15°/kadrą', { rot: r.rot, at: r.rotAt });
     }
   }
   chk(!errs.length, 'konsolėje klaidų nėra', errs.join(' | '));

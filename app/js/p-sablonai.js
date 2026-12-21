@@ -364,9 +364,27 @@
   const fixOf = (id) => (N.TPL_BASE_FIX || {})[id] || ((find(id) || { d: {} }).d.fix) || null;
   /** Kritikas 31 B2: mansardos baldų pataisos f.items – pagal vietą [aukštas, x, y, kategorija] po N.furnCheckFix (newFromTemplate,
       computePrice): patraukti į aukštesnę vietą, žemesnis arba pašalinti (apskaičiuota tools/sablonai-lib.js, roofClash). */
+  /** Interjeras / kritikas 31: kolona balde (dušas, veidrodis ant kolonos) – baldas pastumiamas nuo kolonos kambario ribose (iki 90 cm). */
+  function colFurn(p) {
+    const G = N.G, cols = (p.supports || []).filter((s) => s.kind === 'column').map((s) => ({ li: s.level, xy: [s.x != null ? s.x : s.a && s.a[0], s.y != null ? s.y : s.a && s.a[1]] })).filter((c) => isFinite(c.xy[0]));
+    if (!cols.length) return 0;
+    let n = 0;
+    p.items.forEach((it) => {
+      const d = N.ITEMS[it.cat]; if (!d || d.stairs || d.ceiling || it.cat === 'rug') return;
+      const dm = N.itemDims(it), hit = (x, y) => cols.some((c) => c.li === it.level && G.inPoly(c.xy, G.itemPts(Object.assign({}, it, { x, y }), dm.w + 24, dm.d + 24)));
+      if (!hit(it.x, it.y)) return;
+      const r = p.rooms.find((q) => q.level === it.level && q.pts && q.pts.length >= 3 && G.inPoly([it.x, it.y], q.pts)); if (!r) return;
+      const inR = (x, y) => G.itemPts(Object.assign({}, it, { x, y }), dm.w - 4, dm.d - 4).every((q) => G.inPoly(q, r.pts));
+      for (let dist = 10; dist <= 90; dist += 10) {
+        for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2, x = Math.round(it.x + Math.cos(a) * dist), y = Math.round(it.y + Math.sin(a) * dist); if (!hit(x, y) && inR(x, y)) { it.x = x; it.y = y; n++; return; } }
+      }
+    });
+    return n;
+  }
   function afterFurn(p, id) {
     const f = fixOf(id);
-    if (!f || !f.items) return p;
+    const cf = () => { try { if (colFurn(p)) p._rev = (p._rev || 0) + 1; } catch (e) { console.warn('kolonos ir baldai', e); } };
+    if (!f || !f.items) { cf(); return p; }
     f.items.forEach((q) => {
       const it = p.items.find((o) => o.level === q[1] && o.cat === q[4] && Math.abs(o.x - q[2]) < 1 && Math.abs(o.y - q[3]) < 1);
       if (!it) return;
@@ -374,6 +392,7 @@
       else if (q[0] === 'iset') Object.assign(it, q[5]);
     });
     p._rev = (p._rev || 0) + 1;
+    cf();
     return p;
   }
   /** Stoglangiai, angos, laikančios sienos, sijos ir kolonos (applyFix2 tęsinys). */
