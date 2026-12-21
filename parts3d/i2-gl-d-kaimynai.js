@@ -31,17 +31,19 @@
   const tm = (m, fb) => { try { return N._matOf ? N._matOf(m, { overlay: false }) : plain(fb); } catch (e) { return plain(fb); } };
 
   /* ---------- kaupiklis ---------- */
-  function Acc() { this.pos = []; this.nor = []; this.uv = []; this.idx = []; }
+  function Acc(colored) { this.pos = []; this.nor = []; this.uv = []; this.idx = []; this.col = colored ? [] : null; this.cur = [1, 1, 1]; }
+  /** Atspalvinta nuoroda į bendrą (spalvotą) kaupiklį – kelios „medžiagos“ vienu tinklu ir vienu piešimo kvietimu (našumo biudžetas). */
+  const tint = (base, hex) => { const c = new T.Color(hex), cc = [c.r, c.g, c.b]; return { quad: (...a) => { base.cur = cc; base.quad(...a); }, tri: (...a) => { base.cur = cc; base.tri(...a); } }; };
   Acc.prototype.quad = function (a, b, c, d, n) {
     const o = this.pos.length / 3;
-    [a, b, c, d].forEach((v) => { this.pos.push(v[0], v[1], v[2]); this.uv.push(v[3] || 0, v[4] || 0); this.nor.push(n[0], n[1], n[2]); });
+    [a, b, c, d].forEach((v) => { this.pos.push(v[0], v[1], v[2]); this.uv.push(v[3] || 0, v[4] || 0); this.nor.push(n[0], n[1], n[2]); if (this.col) this.col.push(this.cur[0], this.cur[1], this.cur[2]); });
     const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
     if (cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] >= 0) this.idx.push(o, o + 1, o + 2, o, o + 2, o + 3); else this.idx.push(o, o + 2, o + 1, o, o + 3, o + 2);
   };
   Acc.prototype.tri = function (a, b, c, n) {
     const o = this.pos.length / 3;
-    [a, b, c].forEach((v) => { this.pos.push(v[0], v[1], v[2]); this.uv.push(v[3] || 0, v[4] || 0); this.nor.push(n[0], n[1], n[2]); });
+    [a, b, c].forEach((v) => { this.pos.push(v[0], v[1], v[2]); this.uv.push(v[3] || 0, v[4] || 0); this.nor.push(n[0], n[1], n[2]); if (this.col) this.col.push(this.cur[0], this.cur[1], this.cur[2]); });
     const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
     if (cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] >= 0) this.idx.push(o, o + 1, o + 2); else this.idx.push(o, o + 2, o + 1);
@@ -52,6 +54,7 @@
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(this.pos), 3));
     g.setAttribute('normal', new T.BufferAttribute(new Float32Array(this.nor), 3));
     g.setAttribute('uv', new T.BufferAttribute(new Float32Array(this.uv), 2));
+    if (this.col) g.setAttribute('color', new T.BufferAttribute(new Float32Array(this.col), 3));
     g.setIndex(this.pos.length / 3 > 65000 ? new T.Uint32BufferAttribute(this.idx, 1) : new T.Uint16BufferAttribute(this.idx, 1));
     g.computeBoundingSphere();
     return g;
@@ -379,6 +382,7 @@
     if (cars.length) {
       CAR = CAR || carGeo();
       const parts = [['body', A.mCar], ['glass', A.mCarGlass], ['tyre', A.mTyre], ['lamp', A.mCarLamp], ['trim', A.mTyre], ['rim', plain('#c3c7cb', { roughness: 0.3, metalness: 0.85 })], ['tail', plain('#9a1414', { emissive: new T.Color('#ff2010'), emissiveIntensity: 0.25, roughness: 0.3 })]];
+      if (lv === 'low') parts.splice(3); // Žema: kėbulas, stiklai, padangos
       const VS = [[1, 1, 1], [0.88, 1.03, 0.97], [1.04, 1.2, 1.06]]; // sedanas, kompaktinis, visureigis
       const m4 = new T.Matrix4(), qq = new T.Quaternion(), sc = new T.Vector3(1, 1, 1), ps = new T.Vector3(), up = new T.Vector3(0, 1, 0), col = new T.Color();
       parts.forEach(([k, mat]) => {
@@ -389,7 +393,7 @@
         Object.assign(im.userData, { sharedGeo: true, stage: 'ground', part: 'gl-cars' });
         add(im);
       });
-      if (N.GL.ao) { const sm = N.GL.ao.spots('box', cars.map((cr) => ({ x: M(cr.q[0]), y: G(cr.q), z: M(cr.q[1]), sx: 2.75, sz: 1.25, rot: cr.yaw }))); if (sm) add(sm); }
+      if (N.GL.ao && lv !== 'low') { const sm = N.GL.ao.spots('box', cars.map((cr) => ({ x: M(cr.q[0]), y: G(cr.q), z: M(cr.q[1]), sx: 2.75, sz: 1.25, rot: cr.yaw }))); if (sm) add(sm); }
     }
     // kelio ženklai, pašto dėžutė, konteineriai prie vartų
     if (F.gateOk) {
@@ -425,11 +429,13 @@
     c.view = view; c.driveCars = []; c.driveKeep = []; c.aoPolys = [];
     const lv = view.gfxLevel || 'med', R = view._glNb;
     const lr = rng(Math.round((c.S.w + 3) * (c.S.d + 7)));
+    const WALLAcc = new Acc(true), PLAINAcc = new Acc(true), RTAcc = new Acc(true), RSAcc = new Acc(true);
     const A = {
       lit: () => lr() < 0.38,
-      wall: WALLS.map(() => new Acc()), wallX: {}, coping: new Acc(), solar: new Acc(), drive: new Acc(), mail: new Acc(),
-      wallOf: (k) => (typeof k === 'number' ? A.wall[k] : (A.wallX[k] = A.wallX[k] || new Acc())), roof: ROOFS.map(() => new Acc()), plinth: new Acc(), glass: new Acc(), frameW: new Acc(), frameD: new Acc(),
-      sill: new Acc(), glassLit: new Acc(), door: new Acc(), gdoor: new Acc(), fascia: new Acc(), metal: new Acc(), brick: new Acc(), step: new Acc(),
+      wallAll: WALLAcc, plainAll: PLAINAcc, roofTile: RTAcc, roofSeam: RSAcc,
+      wall: WALLS.map((h) => tint(WALLAcc, h)), wallX: {}, coping: tint(PLAINAcc, '#d9d7d2'), solar: new Acc(), drive: new Acc(), mail: tint(PLAINAcc, '#2f5d3a'),
+      wallOf: (k) => (typeof k === 'number' ? A.wall[k] : (A.wallX[k] = A.wallX[k] || new Acc())), roof: ROOFS.map(([h, t]) => tint(t === 'seam' ? RSAcc : RTAcc, h)), plinth: tint(PLAINAcc, '#5b5d60'), glass: new Acc(), frameW: tint(PLAINAcc, '#f1f1ee'), frameD: tint(PLAINAcc, '#353a3f'),
+      sill: tint(PLAINAcc, '#c9c6c0'), glassLit: new Acc(), door: tint(PLAINAcc, '#6a4630'), gdoor: tint(PLAINAcc, '#c8c8c4'), fascia: tint(PLAINAcc, '#e4e0d8'), metal: tint(PLAINAcc, '#8b8f93'), brick: new Acc(), step: tint(PLAINAcc, '#a9a6a0'),
       mPole: plain('#3d4246', { roughness: 0.45, metalness: 0.7 }), mLens: plain('#fff6dc', { emissive: new T.Color('#ffe2a8'), emissiveIntensity: 0, roughness: 0.3 }),
       mCar: plain('#ffffff', { roughness: 0.25, metalness: 0.55 }), mCarGlass: plain('#141b22', { roughness: 0.05, metalness: 0.8 }), mTyre: plain('#1b1b1c', { roughness: 0.9 }), mCarLamp: plain('#f2f2ea', { emissive: new T.Color('#fff0d0'), emissiveIntensity: 0.2 }),
       mSign: (() => { const k = 'sign'; if (!PM.has(k)) { const m = new T.MeshStandardMaterial({ map: signTex(), roughness: 0.4, side: T.DoubleSide }); m.userData.cached = true; PM.set(k, m); } return PM.get(k); })(),
@@ -498,17 +504,17 @@
       old.forEach((o) => { view.root.remove(o); o.geometry && o.geometry.dispose(); });
       if (N.GL.ao && c.aoPolys.length) { const am = N.GL.ao.stripMesh(p, c.aoPolys, 100, 2, view); if (am) { view.root.add(am); R.push(am); } }
       const put = (acc, mat) => { const m = mesh(acc.geo(), mat, 'env-neighbors'); if (m) { view.root.add(m); R.push(m); } };
-      A.wall.forEach((a, i) => put(a, tm({ tex: 'plaster', color: WALLS[i], id: 'env-wall' + i }, WALLS[i])));
+      const vc = (m, o) => { const k = 'vc-' + m.uuid; if (!PM.has(k)) { const c2 = m.clone(); c2.vertexColors = true; c2.color = new T.Color(1, 1, 1); Object.assign(c2, o || {}); c2.userData = Object.assign({}, m.userData, { cached: true }); PM.set(k, c2); } return PM.get(k); };
+      put(A.wallAll, vc(tm({ tex: 'plaster', color: '#ffffff', id: 'gl-wall-w' }, '#ffffff')));
+      put(A.roofTile, vc(tm({ tex: 'rooftile', color: '#ffffff', id: 'gl-roof-tile-w' }, '#ffffff')));
+      put(A.roofSeam, vc(tm({ tex: 'seam', color: '#ffffff', id: 'gl-roof-seam-w' }, '#ffffff')));
+      put(A.plainAll, (() => { const k = 'plainAll'; if (!PM.has(k)) { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.12 }); m.userData.cached = true; PM.set(k, m); } return PM.get(k); })());
       const FX = { brick0: ['brick', '#9b5a44'], brick1: ['brick', '#b38a6a'], wood: ['wood', '#8a6a4a'], woodD: ['wood', '#4e4a45'] };
       Object.keys(A.wallX).forEach((k) => put(A.wallX[k], tm({ tex: FX[k][0], color: FX[k][1], id: 'gl-fac-' + k }, FX[k][1])));
-      put(A.coping, plain('#d9d7d2', { roughness: 0.7 })); put(A.solar, plain('#1b2540', { roughness: 0.15, metalness: 0.6, off: [-2, -4] }));
-      put(A.drive, tm({ tex: 'paving', color: '#a39e95', id: 'gl-drive' }, '#a39e95')); put(A.mail, A.mMail);
-      A.roof.forEach((a, i) => put(a, tm({ tex: ROOFS[i][1], color: ROOFS[i][0], id: 'env-roof' + i }, ROOFS[i][0])));
-      put(A.plinth, plain('#5b5d60', { roughness: 0.9 })); put(A.glass, plain('#2f4352', { roughness: 0.03, metalness: 0.9, envMapIntensity: 1.6, off: [-2, -4] })); put(A.glassLit, A.mLit);
-      put(A.frameW, plain('#f1f1ee', { roughness: 0.45 })); put(A.frameD, plain('#353a3f', { roughness: 0.45 })); put(A.sill, plain('#c9c6c0', { roughness: 0.5, metalness: 0.2 }));
-      put(A.door, plain('#6a4630', { roughness: 0.6, off: [-2, -4] })); put(A.gdoor, plain('#c8c8c4', { roughness: 0.5, metalness: 0.3, off: [-2, -4] }));
-      put(A.fascia, plain('#e4e0d8', { roughness: 0.7 })); put(A.metal, plain('#8b8f93', { roughness: 0.4, metalness: 0.6 }));
-      put(A.brick, tm({ tex: 'brick', color: '#8a5a48', id: 'env-brick' }, '#8a5a48')); put(A.step, plain('#a9a6a0', { roughness: 0.85 }));
+      put(A.solar, plain('#1b2540', { roughness: 0.15, metalness: 0.6, off: [-2, -4] }));
+      put(A.drive, tm({ tex: 'paving', color: '#a39e95', id: 'gl-drive' }, '#a39e95')); 
+      put(A.glass, plain('#2f4352', { roughness: 0.03, metalness: 0.9, envMapIntensity: 1.6, off: [-2, -4] })); put(A.glassLit, A.mLit);
+      put(A.brick, tm({ tex: 'brick', color: '#8a5a48', id: 'env-brick' }, '#8a5a48'));
     }
     const SR = [];
     try { street(c, A, lv, SR); } catch (e) { console.error('GRAFIKA-L gatvė', e); }

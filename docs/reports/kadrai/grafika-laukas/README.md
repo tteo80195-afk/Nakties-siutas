@@ -27,3 +27,18 @@
 | Baseinas vakaras į namą (langai, atspindžiai) | [n](pries/kiemas-baseinas-vakaras-namas.jpg) 404 / 147k | [n](po/kiemas-baseinas-vakaras-namas.jpg) 471 / 286k |
 
 Pastaba: „prieš“ – be dangaus, medžių, žolės, kaimynų, AO, šviesų ir dangų sluoksnių (dėl to mažiau kvietimų); palyginimas su ankstesne GRAFIKA-L versija – `tests/grafika-laukas.js` (akių aukštyje ≤ 90).
+
+## Našumo biudžetas kieme (koordinatorius po ed96): prieš = bac123ad, po = šis ratas; draw calls / trikampiai, 1600 × 900
+`KOKYBE=med|low node tests/grafika-laukas-kiemas.js <žyma>` (`kiemas.json`, `kiemas-low.json`); „prieš“ – `APP_ROOT=<bac123ad worktree>/app … pries-bac123ad`.
+
+| Scena | Vid. prieš | Vid. po | Žema prieš | Žema po |
+|---|---|---|---|---|
+| Gėlynas diena | 120 / 184k | 122 / 196k | 105 / 86k | 77 / 112k |
+| Gėlynas vakaras | 126 / 184k | 128 / 196k | 111 / 87k | 83 / 112k |
+| Japonų sodas diena | 143 / 238k | 144 / 254k | 127 / 139k | 92 / 168k |
+| Japonų sodas vakaras | 149 / 238k | 150 / 254k | 133 / 139k | 98 / 168k |
+| Baseinas diena | 168 / 188k | 166 / 198k | 135 / 86k | 78 / 105k |
+| Baseinas vakaras | 174 / 188k | 172 / 198k | 141 / 86k | 84 / 105k |
+| **Baseinas vakaras į namą** | **469 / 288k** | **223 / 214k** (≤ 250) | **430 / 180k** | **109 / 116k** (≤ 120) |
+
+Kaip: kamera lauke – nepiešiami vidaus daiktai toli nuo kamerai atsuktų langų ir angos nusuktuose fasaduose (Žema – visas vidus); angų rėmai ir sklypo daiktai suliejami pagal medžiagos parašą (Žema – vienas Lambert tinklas su viršūnių spalvomis, alfa medžiagos atskirai); Žema – be šešėlių žemėlapio ir taškinių šviesų, mažiau medžių rūšių, paprastesni automobiliai; kaimynų paprastos medžiagos – viena su viršūnių spalvomis. Trikampių Vid. / Žema šiek tiek daugiau – lapų kortelių krūmai vietoj briaunotų rutulių (katalogo „bush“ / „plant“, Aplinkos vazonai). Originalai lieka pasirenkami (nematomi, spindulys juos mato).

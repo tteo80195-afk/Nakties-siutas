@@ -33,6 +33,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
         forest: v._glForest, grass: v._glGrassInfo, grassVis: !!(v._glGrass && v._glGrass.visible), nb: v._glNbInfo, gl, oldForest, oldNb,
         cars: v.root.children.filter((o) => o.userData.part === 'gl-cars').length, lamps: parts['env-lamps'] || 0, gardens: parts['gl-gardens'] || 0,
         calls: v._gfxStats ? v._gfxStats.calls : -1, tris: v._gfxStats ? v._gfxStats.tris : -1,
+        shadows: v.renderer.shadowMap.enabled, ptVisible: (() => { let n = 0; v.scene.traverse((o) => { if ((o.isPointLight || o.isSpotLight) && o.visible) n++; }); return n; })(),
       };
     }, q);
   }
@@ -43,7 +44,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     chk(s.forest && s.forest.near + s.forest.far > 50 && s.oldForest === 0, `${q}: miškas pakeistas (artimi + impostoriai, krūmai), senų kūgių nėra`, JSON.stringify(s.forest));
     chk(s.grass && s.grassVis && s.grass.tris > 0, `${q}: tanki žolė aplink kamerą matoma`, JSON.stringify(s.grass));
     chk(s.nb && s.nb.houses && s.oldNb === 0 && s.gardens > 0, `${q}: kaimynų namai su detalėmis ir sodais, senų dėžių nėra`, JSON.stringify({ nb: s.nb, gardens: s.gardens }));
-    chk(s.cars >= 4 && s.lamps > 0, `${q}: gatvė – automobiliai ir šviestuvai`, JSON.stringify({ cars: s.cars, lamps: s.lamps }));
+    chk(s.cars >= (q === 'low' ? 3 : 4) && s.lamps > 0, `${q}: gatvė – automobiliai ir šviestuvai (Žema – supaprastinti)`, JSON.stringify({ cars: s.cars, lamps: s.lamps }));
+    chk(q === 'low' ? !s.shadows && s.ptVisible === 0 : s.shadows, `${q}: ${q === 'low' ? 'be šešėlių ir taškinių šviesų' : 'šešėliai įjungti'}`, JSON.stringify({ shadows: s.shadows, pt: s.ptVisible }));
     chk(s.calls > 0 && s.calls <= 90, `${q}: piešimo kvietimai akių aukštyje ≤ 90`, `${s.calls} kvietimų, ${s.tris} trikampių`);
   }
   chk(st.low.grass.tris < st.med.grass.tris && st.med.grass.tris < st.high.grass.tris, 'žolės kiekis: Žema < Vidutinė < Aukšta', [st.low.grass.tris, st.med.grass.tris, st.high.grass.tris].join(' < '));

@@ -7,6 +7,8 @@ const L = require('./kokybe/lib.js');
 const fs = require('fs'), path = require('path');
 const tag = process.argv[2] || 'po';
 const DIR = path.join(L.ROOT, 'docs', 'reports', 'kadrai', 'grafika-laukas', tag);
+const Q = process.env.KOKYBE || 'med', SUF = Q === 'med' ? '' : '-' + Q;
+const ONLY = process.env.SCENA || '';
 const SCENES = [['gelynas', 'sk-gelynas', 0, 5.5], ['japonu-bonsai', 'sk-japonu-sodas', 9, 6.5], ['baseinas', 'sk-baseinas', 0, 9]];
 (async () => {
   fs.mkdirSync(DIR, { recursive: true });
@@ -18,14 +20,14 @@ const SCENES = [['gelynas', 'sk-gelynas', 0, 5.5], ['japonu-bonsai', 'sk-japonu-
     await pg.reload(); await pg.waitForFunction(() => window.N && N.App && N.TplPlus, null, { timeout: 120000 }); await pg.waitForTimeout(800);
   }
   const out = {};
-  for (const [name, cat, variant, dist] of SCENES) {
-    const ok = await pg.evaluate(async ([cat, variant]) => {
+  for (const [name, cat, variant, dist] of SCENES.filter((x) => !ONLY || x[0] === ONLY)) {
+    const ok = await pg.evaluate(async ([cat, variant, Q]) => {
       N.App.newFromTemplate('seimos-100'); await new Promise((r) => setTimeout(r, 800));
       if (!N.SkDaiktai || !N.SkDaiktai.add) return 'nėra N.SkDaiktai';
       try { N.SkDaiktai.add(N.App, cat, variant); } catch (e) { return 'ERR ' + e.message; }
-      await new Promise((r) => setTimeout(r, 900)); N.App.v3.setQuality('med'); await new Promise((r) => setTimeout(r, 600));
+      await new Promise((r) => setTimeout(r, 900)); N.App.v3.setQuality(Q); await new Promise((r) => setTimeout(r, 1800));
       return !!N.App.p.items.find((i) => i.cat === cat);
-    }, [cat, variant]);
+    }, [cat, variant, Q]);
     if (ok !== true) { console.log(name, 'nepavyko:', ok); continue; }
     for (const [shot, hour, rev] of [['diena', 14], ['vakaras', 23.2]].concat(cat === 'sk-baseinas' ? [['vakaras-namas', 23.2, 1]] : [])) {
       const r = await pg.evaluate(async ([cat, dist, hour, rev]) => {
@@ -39,6 +41,7 @@ const SCENES = [['gelynas', 'sk-gelynas', 0, 5.5], ['japonu-bonsai', 'sk-japonu-
         v.orbit.target.set(it.x / 100, qy, it.y / 100); v.orbit.radius = rr; v.orbit.phi = Math.min(1.52, Math.acos((cy - qy) / rr)); v.orbit.theta = Math.atan2((C[0] - it.x) / 100, (C[1] - it.y) / 100); v._applyOrbit();
         const R = v.renderer, W = 1600, H = 900;
         for (let i = 0; i < 8; i++) { v.dirty = true; await new Promise((res) => requestAnimationFrame(res)); }
+        await new Promise((res) => setTimeout(res, 400)); for (let i = 0; i < 4; i++) { v.dirty = true; await new Promise((res) => requestAnimationFrame(res)); }
         const old = R.getSize(new THREE.Vector2()), pr = R.getPixelRatio();
         R.setPixelRatio(1); R.setSize(W, H, false); v.cam.aspect = W / H; v.cam.updateProjectionMatrix();
         const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -46,15 +49,15 @@ const SCENES = [['gelynas', 'sk-gelynas', 0, 5.5], ['japonu-bonsai', 'sk-japonu-
         try { for (; n < 3; n++) { if (v._renderMain) v._renderMain(); else R.render(v.scene, v.cam); } c.getContext('2d').drawImage(R.domElement, 0, 0); }
         finally { R.setPixelRatio(pr); R.setSize(old.x, old.y, false); v.cam.aspect = old.x / old.y; v.cam.updateProjectionMatrix(); }
         const st = v._gfxStats || {};
-        return { url: c.toDataURL('image/jpeg', 0.86), calls: st.calls, tris: st.tris, ms: Math.round((performance.now() - t0) / n) };
+        return { url: c.toDataURL('image/jpeg', 0.86), calls: st.calls, tris: st.tris, ms: Math.round((performance.now() - t0) / n), merged: v._glMergeInfo && v._glMergeInfo.sources, culled: (v._glCulled || []).length };
       }, [cat, dist, hour, rev]);
-      fs.writeFileSync(path.join(DIR, `kiemas-${name}-${shot}.jpg`), Buffer.from(r.url.split(',')[1], 'base64'));
-      out[`${name}-${shot}`] = { calls: r.calls, tris: r.tris, ms: r.ms };
+      fs.writeFileSync(path.join(DIR, `kiemas-${name}-${shot}${SUF}.jpg`), Buffer.from(r.url.split(',')[1], 'base64'));
+      out[`${name}-${shot}`] = { calls: r.calls, tris: r.tris, ms: r.ms, merged: r.merged, culled: r.culled };
       console.log(name, shot, JSON.stringify(out[`${name}-${shot}`]));
     }
   }
   out.errors = A.log.err.slice(0, 10);
-  fs.writeFileSync(path.join(DIR, 'kiemas.json'), JSON.stringify(out, null, 1));
+  fs.writeFileSync(path.join(DIR, 'kiemas' + SUF + '.json'), JSON.stringify(out, null, 1));
   await A.close();
   console.log(`KIEMAS: ${tag} – ${out.errors.length} konsolės klaidų`);
 })().catch((e) => { console.log('KIEMAS: lūžo – ' + e.message); process.exit(1); });
