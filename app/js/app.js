@@ -428,6 +428,7 @@
       this.setHint(HINTS[t] || '', t === 'select');
     },
     doorOpt() {
+      if (this.doorType === 'arka') return { w: this.doorW || 100, h: 230 }; // P: arka (p-architektura.js)
       const t = this.doorType === 'auto' ? 'int-flat' : this.doorType;
       const dt = N.DOOR_TYPES[t];
       return { w: this.doorW || dt.w, h: dt.h };
@@ -510,8 +511,8 @@
         h += `<div><h2>Zonos tipas</h2><div class="types">` + N.OUT_ORDER.map((k) => `<button class="ty${this.zoneType === k ? ' on' : ''}" data-zt="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${N.ROOM_TYPES[k].name}</button>`).join('') + '</div></div>';
       }
       if (t === 'door') {
-        const types = ['auto', 'int-flat', 'int-panel', 'int-glass', 'int-sliding', 'int-double', 'int-hidden', 'opening', 'ext-classic', 'ext-glass', 'ext-alu-side', 'ext-pivot', 'garage'];
-        h += `<div><h2>Durų tipas</h2><div class="chips">` + types.map((k) => `<button class="chip${this.doorType === k ? ' on' : ''}" data-dt="${k}">${k === 'auto' ? 'Automatiškai' : N.DOOR_TYPES[k].name.replace('Vidaus durys – ', '').replace('Lauko durys – ', 'Lauko: ')}</button>`).join('') + '</div><p class="mu">„Automatiškai“: išorinėje sienoje – lauko durys, viduje – vidaus.</p></div>';
+        const types = ['auto', 'int-flat', 'int-panel', 'int-glass', 'int-sliding', 'int-double', 'int-hidden', 'opening', 'arka', 'ext-classic', 'ext-glass', 'ext-alu-side', 'ext-pivot', 'garage'];
+        h += `<div><h2>Durų tipas</h2><div class="chips">` + types.map((k) => `<button class="chip${this.doorType === k ? ' on' : ''}" data-dt="${k}">${k === 'auto' ? 'Automatiškai' : k === 'arka' ? 'Arka (be durų)' : N.DOOR_TYPES[k].name.replace('Vidaus durys – ', '').replace('Lauko durys – ', 'Lauko: ')}</button>`).join('') + '</div><p class="mu">„Automatiškai“: išorinėje sienoje – lauko durys, viduje – vidaus.</p></div>';
         h += `<div><h2>Vidaus durų plotis, cm</h2><div class="chips"><button class="chip${!this.doorW ? ' on' : ''}" data-dw="0">Standartinis</button>` + [70, 80, 90, 100, 120].map((w) => `<button class="chip${(this.doorW || 0) === w ? ' on' : ''}" data-dw="${w}">${w}</button>`).join('') + '</div></div>';
       }
       if (t === 'window') {
@@ -706,10 +707,13 @@
         if (!wall.ext) this.toast('Langas įdėtas į vidinę sieną. Paprastai langai būna išorinėse sienose.');
       } else {
         let t = this.doorType;
+        const arka = t === 'arka'; // P: arka – anga be durų su lenktu viršumi (o.arch, p-architektura.js)
+        if (arka) t = 'opening';
         if (t === 'auto') t = wall.ext ? 'ext-classic' : 'int-flat';
         const dt = N.DOOR_TYPES[t];
-        const w = this.doorW && !dt.ext ? this.doorW : dt.w;
-        o = { id: N.uid('o'), level: this.level, kind: 'door', type: t, x: c[0], y: c[1], w: Math.min(w, L - 10), h: dt.h, sill: 0, hinge: 'l', flip: side < 0, color: dt.ext ? '#2f3338' : '#f5f5f2', handle: 'lever' };
+        const w = arka ? this.doorW || 100 : this.doorW && !dt.ext ? this.doorW : dt.w;
+        o = { id: N.uid('o'), level: this.level, kind: 'door', type: t, x: c[0], y: c[1], w: Math.min(w, L - 10), h: arka ? Math.min(230, (N.getLevel(this.p, this.level) || { height: 280 }).height - 20) : dt.h, sill: 0, hinge: 'l', flip: side < 0, color: dt.ext ? '#2f3338' : '#f5f5f2', handle: 'lever' };
+        if (arka) o.arch = true;
       }
       this.p.openings.push(o);
       this.commit();

@@ -2778,7 +2778,9 @@ vec3 NamasAgX( vec3 color ) {
       // angos
       const ops = (byWall.get(w) || []).map((at) => {
         const o = at.o;
-        return { s0: at.along - o.w / 2, s1: at.along + o.w / 2, y0: Math.max(0, o.sill || 0), y1: Math.min(hcm, (o.sill || 0) + o.h), o };
+        const op = { s0: at.along - o.w / 2, s1: at.along + o.w / 2, y0: Math.max(0, o.sill || 0), y1: Math.min(hcm, (o.sill || 0) + o.h), o };
+        if (N.Arch && N.Arch.on(o)) { op.arch = true; op.ys = Math.min(op.y1, (o.sill || 0) + N.Arch.spring(o)); op.at = at.along; } // P: arka – angokraštis iki lanko pradžios
+        return op;
       }).sort((a, b) => a.s0 - b.s0);
 
       const pieces = [];
@@ -2810,7 +2812,7 @@ vec3 NamasAgX( vec3 color ) {
         for (const [on, sAt, sg] of [[j0, pc.s0, 1], [j1, pc.s1, -1]]) {
           if (!on) continue;
           const op = ops.find((q) => Math.abs((sg > 0 ? q.s1 : q.s0) - sAt) < 0.6) || { y0: 0, y1: pc.y1 };
-          const ya = M(z0 + op.y0), yb = M(z0 + op.y1);
+          const ya = M(z0 + op.y0), yb = M(z0 + (op.ys != null ? op.ys : op.y1));
           const Q = (k, y) => new T.Vector3(M(w.a[0] + u[0] * sAt + n[0] * k), y, M(w.a[1] + u[1] * sAt + n[1] * k));
           const k0 = -t / 2 - 0.25, k1 = t / 2 + 0.25; // iki apdailos plokštumų – be plyšių kampuose
           batch.poly(meta, reveal, [Q(k0, ya), Q(k1, ya), Q(k1, yb), Q(k0, yb)], new T.Vector3(-u[0] * sg, 0, -u[1] * sg));
@@ -2863,6 +2865,8 @@ vec3 NamasAgX( vec3 color ) {
           }
         }
       }
+      // P: arkos – sienos dalis tarp lanko ir angos viršaus (p-architektura.js)
+      for (const op of ops) if (op.arch) archFill({ batch, meta, w, u, n, t, z0, op, raw, reveal, sides: [[1, rPos], [-1, rNeg]], matFor: (room) => (room ? finMat(wallMatFor(room, w)) : w.ext && !basement ? facM : raw) });
       // cokolis (iki žemės – šlaite žemoje pusėje matosi aukštesnis)
       if (li === 0 && w.ext) {
         const outSg = rPos ? -1 : 1;
@@ -2894,6 +2898,24 @@ vec3 NamasAgX( vec3 color ) {
         batch.obox(pileCtx.pm, [q.x, q.y], [1, 0], [0, 1], -13, 13, -13, 13, Math.min(gy, -0.3) - 0.3, -0.3, { pn: pr, nn: pr, end0: pr, end1: pr });
       });
       N.Core.piles.last3d = PL.length;
+    }
+  }
+  /** P: arkos užpildas – kiekvienam lanko segmentui priekinė / galinė trapecija (apdaila arba fasadas) ir apatinė angokraščio juosta. */
+  function archFill(A) {
+    const { batch, meta, w, u, n, t, z0, op, reveal } = A, o = op.o, sill = o.sill || 0, top = op.y1;
+    const cv = N.Arch.curve(o, Math.max(10, Math.min(32, Math.round(N.Arch.len(o) / 12)))), cc = N.Arch.center(o);
+    const P = (s, k, y) => new T.Vector3(M(w.a[0] + u[0] * s + n[0] * k), M(z0 + y), M(w.a[1] + u[1] * s + n[1] * k));
+    for (let i = 0; i < cv.length - 1; i++) {
+      const sa = op.at + cv[i][0], sb = op.at + cv[i + 1][0], ya = Math.min(top, sill + cv[i][1]), yb = Math.min(top, sill + cv[i + 1][1]);
+      if (top - Math.min(ya, yb) < 0.05) continue;
+      for (const [sg, room] of A.sides) {
+        const k = sg * (t / 2 + 0.25);
+        batch.poly(meta, A.matFor(room), [P(sa, k, ya), P(sb, k, yb), P(sb, k, top), P(sa, k, top)], new T.Vector3(n[0] * sg, 0, n[1] * sg));
+      }
+      // angokraštis (lanko apačia) – normalė į lanko centrą
+      const sm = (sa + sb) / 2 - op.at, ym = (ya + yb) / 2 - sill, dx = cc[0] - sm, dy = cc[1] - ym, dl = Math.hypot(dx, dy) || 1;
+      const k0 = -t / 2 - 0.25, k1 = t / 2 + 0.25;
+      batch.poly(meta, reveal, [P(sa, k0, ya), P(sb, k0, yb), P(sb, k1, yb), P(sa, k1, ya)], new T.Vector3(u[0] * dx / dl, dy / dl, u[1] * dx / dl));
     }
   }
   const FIN_CACHE = new Map();

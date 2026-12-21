@@ -241,11 +241,13 @@
           const m = [a[0] + u[0] * (ow * i) / st.cols, a[1] + u[1] * (ow * i) / st.cols];
           s += `<line class="ol" x1="${m[0] + n[0] * h}" y1="${m[1] + n[1] * h}" x2="${m[0] - n[0] * h}" y2="${m[1] - n[1] * h}"/>`;
         }
+        if (N.Arch && N.Arch.on(x.o)) s += N.Arch.planSvg(a, b, n, ow * 0.5); // P: arkinis langas
       } else {
         const dt = N.DOOR_TYPES[x.o.type] || {};
         const d = doorGeom(x);
         if (dt.style === 'opening') {
           s += `<line class="ol oa" x1="${a[0] + n[0] * h}" y1="${a[1] + n[1] * h}" x2="${b[0] + n[0] * h}" y2="${b[1] + n[1] * h}"/><line class="ol oa" x1="${a[0] - n[0] * h}" y1="${a[1] - n[1] * h}" x2="${b[0] - n[0] * h}" y2="${b[1] - n[1] * h}"/>`;
+          if (N.Arch && N.Arch.on(x.o)) s += N.Arch.planSvg(a, b, n, ow); // P: arka – brūkšninis lankas (p-architektura.js)
         } else if (dt.style === 'sliding' || dt.style === 'garage') {
           const q = dt.style === 'garage' ? 0 : t / 2 + 4;
           s += `<line class="ol lf${dt.style === 'garage' ? ' oa' : ''}" x1="${a[0] + d.sv[0] * q - u[0] * (dt.style === 'garage' ? 0 : ow * 0.3)}" y1="${a[1] + d.sv[1] * q - u[1] * (dt.style === 'garage' ? 0 : ow * 0.3)}" x2="${b[0] + d.sv[0] * q - u[0] * (dt.style === 'garage' ? 0 : ow * 0.3)}" y2="${b[1] + d.sv[1] * q - u[1] * (dt.style === 'garage' ? 0 : ow * 0.3)}"/>`;
