@@ -492,7 +492,7 @@
   /** Stogo sąmatos priedas (core/takeoff.js roof): lietvamzdžių išvadai pagal R-GUT-DOWNPIPE. */
   function roofLines(p) {
     const g = gutters(p);
-    const ex = attach.lines(p).concat(trimLines(p));
+    const ex = attach.lines(p).concat(trimLines(p), corniceLines(p));
     // karnizų apdaila (pakalės): p.exterior.soffit = N.MAT id (mediena / dažyta) – plotas = karnizų ilgis × iškyša (prielaida – tikslinama)
     const sf = (p.exterior || {}).soffit;
     if (sf && g.eave > 0.5) {
@@ -550,7 +550,7 @@
           return pr.t > 0 && pr.t < 1 && off > t / 2 - 5 && off < t / 2 + 150 && Math.min(L.a[2], L.b[2]) > top;
         });
         const len = (o.w + 200) / 100;
-        res.list.push({ door: o.id, kind: dt.style === 'garage' ? 'garage' : 'door', name: (dt.style === 'garage' ? t_('Garažo vartai') : t_('Lauko durys')) + ' ' + o.w + '×' + o.h, eave: !!hit, guard: !!hit && res.on, len });
+        res.list.push({ door: o.id, kind: dt.style === 'garage' ? 'garage' : 'door', name: (dt.style === 'garage' ? t_('Garažo vartai') : t_('Lauko durys')) + ' ' + o.w + '×' + o.h, eave: !!hit, guard: !!hit && res.on, len, c: [Math.round(c[0]), Math.round(c[1])], line: hit ? { a: hit.a, b: hit.b } : null }); // line / c – 3D sniego užtvaroms (c-roof.js)
         if (hit && res.on) res.len += len;
       });
       return res;
@@ -937,6 +937,137 @@
     return [{ stage: 'facade', code: m.price, qty: +area.toFixed(2), unit: 'm²', basis: b, el: b.el, name, mult: m.mult, opts: { b, name, mult: m.mult } }];
   }
 
+  /** Dekoratyvinis karnizas (S2/S1): p.exterior.cornice = { style: 'simple' | 'classic', mat?: N.MAT id (numatyta fac-paint-white) } – juosta po stogo karnizu aplink viršutinio aukšto sienas.
+      Kaina – plotas (perimetras × (aukštis + išsikišimas)) × medžiagos kaina (prielaida – tikslinama). */
+  const CORN = { simple: { h: 14, proj: 6 }, classic: { h: 24, proj: 11 } };
+  function corniceOf(p) {
+    const c = (p.exterior || {}).cornice;
+    if (!c || !CORN[c.style]) return null;
+    const m = (N.MAT || {})[c.mat || 'fac-paint-white'];
+    return Object.assign({ mat: c.mat || 'fac-paint-white', m }, CORN[c.style], { style: c.style });
+  }
+  function cornicePerim(p) {
+    const top = N.topLevel(p);
+    let len = 0;
+    N.levelGeom(p, top).loops.forEach((L) => { for (let i = 0; i < L.length; i++) { const a = L[i], b = L[(i + 1) % L.length]; len += N.G.dist(a, b); } });
+    return len;
+  }
+  function corniceLines(p) {
+    const c = corniceOf(p);
+    if (!c || !c.m || !c.m.price) return [];
+    const len = cornicePerim(p) / 100, area = len * (c.h + c.proj) / 100;
+    if (area < 0.05) return [];
+    const b = { f: `dekoratyvinis karnizas (${c.style === 'classic' ? 'klasikinis' : 'paprastas'}): perimetras ${len.toFixed(1)} m × ${c.h + c.proj} cm (prielaida – tikslinama)`, el: [{ k: 'facade' }] };
+    const name = t('Dekoratyvinis karnizas');
+    return [{ stage: 'facade', code: c.m.price, qty: +area.toFixed(2), unit: 'm²', basis: b, el: b.el, name, mult: c.m.mult, opts: { b, name, mult: c.m.mult } }];
+  }
+
+  /* ---------- Saulės elektrinė (S5): p.exterior.solar = { variant (FABLE „saules-elektrine“ variantas: full-black | juodi-sidabro-remas | melyni | stiklas-stiklas | integruoti | terakota),
+       faces?: 'south' (numatyta – šlaitai, atsukti ±70° nuo pietų) | 'all' }. Moduliai (172 × 113 cm, 0,45 kW) klojami eilėmis ant kiekvieno tinkamo šlaito plokštumos
+       (pl: z = a·x + b·y + c): 35 cm nuo šlaito kraštų, aplink stoglangius / kaminus laisva juosta. Kainą skaičiuoja KAINOS (čia – kiekis: moduliai, kW, plotas). ---------- */
+  const SOL = { W: 113, Lm: 172, gap: 2, margin: 35, kW: 0.45 };
+  function solarModel(p) {
+    return cached(p, 'solar', () => {
+      const S0 = (p.exterior || {}).solar, res = { on: !!S0, variant: S0 && S0.variant || 'full-black', modules: [], n: 0, kW: 0, area: 0, faces: 0 };
+      if (!S0 || !N.RoofGeo) return res;
+      const G = N.G, nd = (p.daylight && p.daylight.north != null) ? p.daylight.north : (N.Terrain && N.Terrain.defaultNorth ? N.Terrain.defaultNorth(p) : 180), th = nd * Math.PI / 180, south = [-Math.sin(th), Math.cos(th)];
+      const blocks = [];
+      ((p.roof && p.roof.windows) || []).forEach((w) => { if (w && w.x != null) { const d = (N.ROOF_WIN || {})[w.preset] || {}; blocks.push([w.x, w.y, Math.max(+w.w || d.w || 78, +w.h || d.h || 118) / 2 + (d.kind === 'dormer' ? 90 : 35)]); } });
+      ((p.roof && p.roof.chimneys) || []).forEach((c) => blocks.push([c.x, c.y, Math.max(c.w || 51, c.d || 51) / 2 + 45]));
+      N.RoofGeo.model(p).roofs.forEach((r) => {
+        if (!r.pitched) return;
+        (r.faces || []).forEach((f) => {
+          if (!f.pl || !f.P2) return;
+          const gx = f.pl.a, gy = f.pl.b, gl = Math.hypot(gx, gy);
+          if (gl < 0.14) return;
+          const up = [gx / gl, gy / gl], face = [-up[0], -up[1]];
+          if (S0.faces !== 'all' && face[0] * south[0] + face[1] * south[1] < 0.34) return;
+          const u = [-up[1], up[0]], cosT = 1 / Math.sqrt(1 + gl * gl), run = SOL.Lm * cosT;
+          const ss = f.P2.map((q) => q[0] * u[0] + q[1] * u[1]), ts = f.P2.map((q) => q[0] * up[0] + q[1] * up[1]);
+          const s0 = Math.min(...ss), s1 = Math.max(...ss), t0 = Math.min(...ts), t1 = Math.max(...ts);
+          const P = (s, t) => [s * u[0] + t * up[0], s * u[1] + t * up[1]];
+          const okPt = (q) => G.inPoly(q, f.P2) && f.P2.every((a, i) => G.proj(a, f.P2[(i + 1) % f.P2.length], q).d >= SOL.margin - 0.5);
+          const nz = Math.sqrt(1 + gl * gl);
+          const mods = [];
+          for (let t = t0 + SOL.margin; t + run <= t1 - SOL.margin + 0.5; t += run + SOL.gap) {
+            for (let s = s0 + SOL.margin; s + SOL.W <= s1 - SOL.margin + 0.5; s += SOL.W + SOL.gap) {
+              const c4 = [P(s, t), P(s + SOL.W, t), P(s + SOL.W, t + run), P(s, t + run)], mid = P(s + SOL.W / 2, t + run / 2);
+              if (!c4.every(okPt) || !okPt(mid)) continue;
+              if (blocks.some(([bx, by, br]) => [...c4, mid].some((q) => Math.hypot(q[0] - bx, q[1] - by) < br) || Math.hypot(mid[0] - bx, mid[1] - by) < br + 60)) continue;
+              mods.push({ pts: c4.map((q) => [q[0], q[1], f.pl.a * q[0] + f.pl.b * q[1] + f.pl.c]), roof: r.id, level: r.level });
+            }
+          }
+          if (mods.length) { res.faces++; mods.forEach((m) => { m.n = [-gx / nz, -gy / nz, 1 / nz]; res.modules.push(m); }); }
+        });
+      });
+      // plokšti stogai: 12° pasvirę stovai (rack) eilėmis pietų link, 70 cm nuo parapetų, eilių žingsnis 3,6 m
+      if (S0.faces !== 'pitched') {
+        const flat = N.RoofGeo.model(p).roofs.filter((r) => r.flat && r.slabs && r.slabs.length);
+        const ax = Math.abs(south[1]) >= Math.abs(south[0]) ? 1 : 0, sg = south[ax] >= 0 ? 1 : -1, tilt = 12 * Math.PI / 180, run = SOL.Lm * Math.cos(tilt), rise = SOL.Lm * Math.sin(tilt), pitch = run + 190;
+        flat.forEach((r) => r.slabs.forEach((sl) => {
+          if (r.deck || r.finish === 'terrace') return; // terasos nedengiame
+          const [x0, y0, x1, y1] = sl.rect.map((v, i) => v + (i < 2 ? 70 : -70));
+          const lo = ax === 1 ? x0 : y0, hi = ax === 1 ? x1 : y1, a0 = ax === 1 ? y0 : x0, a1 = ax === 1 ? y1 : x1, zb = sl.z;
+          for (let t = a0; t + run <= a1; t += pitch) for (let q = lo; q + SOL.W <= hi; q += SOL.W + SOL.gap) {
+            const c = (qq, tt, z) => (ax === 1 ? [qq, tt, z] : [tt, qq, z]);
+            // pietinė briauna žemai, šiaurinė – aukštai
+            const tS = sg > 0 ? t + run : t, tN = sg > 0 ? t : t + run;
+            const pts = [c(q, tS, zb + 12), c(q + SOL.W, tS, zb + 12), c(q + SOL.W, tN, zb + 12 + rise), c(q, tN, zb + 12 + rise)];
+            const nn = ax === 1 ? [0, sg * Math.sin(tilt), Math.cos(tilt)] : [sg * Math.sin(tilt), 0, Math.cos(tilt)];
+            if (blocks.some(([bx, by, br]) => Math.hypot(q + SOL.W / 2 - (ax === 1 ? bx : by), t + run / 2 - (ax === 1 ? by : bx)) < br + 100)) continue;
+            res.modules.push({ pts, n: nn, roof: r.id, level: r.level, rack: true, zb });
+          }
+        }));
+      }
+      if (S0.kW > 0) res.modules = res.modules.slice(0, Math.max(1, Math.ceil(S0.kW / SOL.kW)));
+      res.n = res.modules.length; res.kW = +(res.n * SOL.kW).toFixed(2); res.area = +(res.n * SOL.W * SOL.Lm / 1e4).toFixed(1);
+      return res;
+    });
+  }
+
+  /* ---------- Įrenginiai ant fasado (S5, FABLE „Viskas namuose“): p.exterior.equip = [{ id, kind: 'heatpump' | 'ac' | 'camera' | 'siren', level, a:[x,y] (taškas ant sienos išorinio paviršiaus),
+       n (į išorę), u (išilgai sienos), z (cm virš grindų / žemės – žr. ground), ground?: true (stovi ant žemės), var: spalvos id, fable: katalogo id }].
+       Kaina – KAINOS (čia tik kiekiai: N.Core.facade.equip.summary). ---------- */
+  const EQ = {
+    heatpump: { name: 'Šilumos siurblio lauko blokas', fable: 'silumos-siurblys', size: [110, 45, 100], ground: true, pref: 0.82 },
+    ac: { name: 'Kondicionieriaus lauko blokas', fable: 'kondicionierius', size: [80, 30, 55], z: 45, ground: true, pref: 0.18 },
+    camera: { name: 'Vaizdo kamera', fable: 'apsauga-kameros', size: [10, 25, 10], z: 285, pref: 0.04 },
+    siren: { name: 'Signalizacijos sirena', fable: 'apsauga-kameros', size: [28, 10, 20], z: 250, pref: 0.88 },
+  };
+  const SIDEV = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
+  const equip = {
+    kinds: () => EQ,
+    list: (p) => ((p.exterior && p.exterior.equip) || []).slice(),
+    add(p, spec) {
+      spec = spec || {};
+      const K = EQ[spec.kind];
+      if (!K) return { ok: false, why: 'nežinomas įrenginys ' + spec.kind };
+      const li = spec.level != null ? spec.level : (spec.kind === 'camera' || spec.kind === 'siren') ? 0 : 0, G = N.G, D = SIDEV[spec.side] || SIDEV.S;
+      const g = N.levelGeom(p, li), W = K.size[0], t0 = (p.settings && p.settings.extWall) || 40;
+      const cand = g.walls.filter((w) => w.ext).map((w) => { const L = G.dist(w.a, w.b) || 1, n = outward(p, li, w); return { w, L, n, u: [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], dot: n[0] * D[0] + n[1] * D[1] }; }).filter((c) => c.dot > 0.7 && c.L > W + 2 * t0).sort((a, b) => b.L - a.L);
+      if (!cand.length) return { ok: false, why: 'toje pusėje nėra išorinės sienos' };
+      const ops = g.openings;
+      for (const c of cand) {
+        const free = (s) => s - W / 2 - 25 > 0 && s + W / 2 + 25 < c.L && !ops.some((q) => q.wall && sameSeg(q.wall, c.w) && Math.abs((G.dist(q.wall.a, c.w.a) < 1 ? q.along : c.L - q.along) - s) < q.o.w / 2 + W / 2 + 30);
+        const prefs = [spec.along != null ? spec.along : K.pref, 0.15, 0.85, 0.5, 0.3, 0.7, 0.05, 0.95];
+        for (const f of prefs) {
+          const s = Math.max(W / 2 + 30, Math.min(c.L - W / 2 - 30, f * c.L));
+          if (!free(s)) continue;
+          const t = c.w.t || t0, A = [c.w.a[0] + c.u[0] * s + c.n[0] * (c.n[0] * -0 + 0) , c.w.a[1] + c.u[1] * s];
+          // sienos juosta – išorinis paviršius: centras + n · t/2
+          const rec = { id: N.uid('eq'), kind: spec.kind, level: li, a: [Math.round(A[0] + c.n[0] * t / 2), Math.round(A[1] + c.n[1] * t / 2)], n: c.n, u: c.u, z: spec.z != null ? spec.z : (K.z || 0), ground: !!K.ground && li === 0, var: spec.var || 'balta', fable: K.fable };
+          p.exterior = p.exterior || {};
+          (p.exterior.equip = p.exterior.equip || []).push(rec);
+          p._rev = (p._rev || 0) + 1;
+          return { ok: true, rec };
+        }
+      }
+      return { ok: false, why: 'sienoje nėra laisvos vietos' };
+    },
+    remove(p, id) { const e = p.exterior; if (!e || !e.equip) return false; const n = e.equip.length; e.equip = e.equip.filter((q) => q.id !== id); if (!e.equip.length) delete e.equip; p._rev = (p._rev || 0) + 1; return e.equip ? e.equip.length !== n : true; },
+    summary(p) { const by = {}; equip.list(p).forEach((q) => { const k = q.fable + (q.kind === 'siren' ? ':sirena' : q.kind === 'camera' ? ':kamera' : ''); by[k] = (by[k] || 0) + 1; }); return { count: equip.list(p).length, by }; },
+  };
+
   /* ---------- Priestatai (X / Išorė): balkonas, veranda, stogelis virš įėjimo, carport, pavėsinė – p.exterior.attach[] ----------
      { id, kind, level, a:[x,y] (kairysis kampas prie sienos išorinio paviršiaus), u:[ux,uy] (išilgai sienos), n:[nx,ny] (į išorę),
        w, d (cm), rail?: 'glass'|'steel'|'wood'|'cable', h? (cm, stogo viršus virš grindų), free?: true (be sienos) }.
@@ -1080,7 +1211,7 @@
   C.facade = {
     PL_VIS, PL_BASE, PL_MAX, SILL_ADD, PIPE_MAX, COMPLEX, ACCENT_ON, ROLE_NAME, COVER_MAX,
     cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, outward, zones, gableList, entrance, placement, isClinker, isWood,
-    attach, extOpenings, trimLines, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
+    attach, extOpenings, trimLines, corniceOf, corniceLines, solarModel, equip, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
     palette, applyPalette, paletteDelta, windowsU, massWindows, check, uLevel, uShares,
     variantGroups, variants, applyVariant, styleOptions,
     RULES, rules, factsOf, comboPairs, comboFix, clashOf, snowGuards, hstFacts, winStyleOk, hstNeed,

@@ -125,3 +125,15 @@
 @media (min-width:1251px){#hdr .where{flex:none;min-width:auto}#hdr .whereb{max-width:none}#hdr .whereb .crumb{flex:none;max-width:none}}
 @media (max-width:2000px){#hdr .brand .bt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @media (min-width:1251px) and (max-width:1700px){#hdr .us-ver button{padding:0 9px}#hdr .hr{gap:2px}}
+/* grįžus: vienas pagrindinis – „Tęsti projektą“; „Rinktis šabloną“ – antrinis (rėmelis) */
+#start.ek-start .us-cont{flex-direction:column;align-items:flex-start;gap:8px;padding:0;background:none}
+#start.ek-start .us-cont .us-contb{min-height:56px;padding:0 24px;font-size:18px;font-weight:600;border-radius:var(--r-lg,16px);box-shadow:0 10px 28px color-mix(in srgb,var(--blue) 30%,transparent)}
+#start.ek-start .us-cont .mu{font-size:13px}
+#start.ek-start.ek-cont .us-choices>.us-card.ek-pri{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;padding:14px 20px}
+#start.ek-start.ek-cont .us-choices>.us-card.ek-pri svg{stroke:var(--blue);width:36px;height:36px}
+#start.ek-start.ek-cont .us-choices>.us-card.ek-pri b{font-size:18px}
+#start.ek-start.ek-cont .us-choices>.us-card.ek-pri span{color:var(--mut)}
+#start.ek-start.ek-cont .us-choices>.us-card.ek-pri::after{color:var(--blue)}
+#start.ek-start.ek-cont .us-choices>.us-card.ek-pri:hover{border-color:var(--blue)}
+/* pradžios ekrane užuominos ir parinktys po juo nerodomos */
+body:has(#start:not([hidden])) #bottom{visibility:hidden}

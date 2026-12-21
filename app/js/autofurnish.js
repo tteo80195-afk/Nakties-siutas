@@ -661,7 +661,12 @@
       bath: [{}, { order: 1 }, { order: 2 }, { noWasher: true }, { noTub: true }, { noTub: true, noWasher: true }],
     },
     room(R) { const lg = loungeSet(R, { area: R.area, deferExtras: true }); loungeExtras(R, lg); },
-    cinema(R) { loungeSet(R, { sofa: R.area >= 18 ? 'sofaU' : 'sofa3', tv: 'tv-wall', armchair: false }); },
+    cinema(R) {
+      // namų kino komplektas (ekranas prie sienos, sėdynės prieš jį): pagal plotą 2 / 4 / 6 vietų; netelpa – senasis sofos rinkinys
+      const cat = R.area >= 22 && R.minSide >= 340 ? 'ik-cinema-six' : R.area >= 12 ? 'ik-cinema-four' : 'ik-cinema-two';
+      if (DEF(cat) && R.wall(cat, { zones: frontZone(30), score: (c) => c.e.L * 0.05 - R.edgeDoors(c.e) * 60 - R.edgeWins(c.e) * 40, optional: true })) return;
+      loungeSet(R, { sofa: R.area >= 18 ? 'sofaU' : 'sofa3', tv: 'tv-wall', armchair: false });
+    },
     kitchen(R, ctx, V = {}) {
       const k = kitchenSet(R, { island: !V.noIsland && R.area >= 16 && R.minSide >= 340, allowL: true, allowU: !V.noU });
       if (!ctx.hasDining && !ctx.livingKitchen && R.area >= 9) {
@@ -746,6 +751,12 @@
       R.wall('water-heater', { zones: frontZone(60), score: cornerScore, optional: true });
       R.wall('elec-panel', { zones: frontZone(70), score: (c) => -R.doorDist([c.o.x, c.o.y]) * 0.05, optional: true });
       R.wall('tech-shelf', { zones: frontZone(60), score: (c) => -c.e.items * 20, optional: true });
+      // vandens filtras, centrinis dulkių siurblys ir išmaniųjų namų valdiklių spinta – kiek telpa (techninėje patalpoje)
+      if (R.area >= 5) {
+        if (DEF('ik-filter-tank')) R.wall('ik-filter-tank', { zones: frontZone(60), score: cornerScore, optional: true });
+        if (R.area >= 8 && DEF('ik-vacuum-unit')) R.wall('ik-vacuum-unit', { zones: frontZone(60), score: cornerScore, optional: true });
+        if (DEF('ik-smart-hub')) R.wall('ik-smart-hub', { zones: frontZone(60), score: (c) => -R.doorDist([c.o.x, c.o.y]) * 0.03, optional: true });
+      }
     },
     laundry(R) {
       R.wall('washer', { zones: frontZone(70), score: cornerScore, optional: true });
@@ -781,6 +792,11 @@
       R.wall('sauna-stove', { zones: frontZone(30), score: (c) => -R.doorDist([c.o.x, c.o.y]) * 0.1 + cornerScore(c) * 0.2, optional: true });
     },
     gym(R) {
+      // sporto salės komplektai (kardio / jėga / funkcinė zona) – kiek telpa; likusį plotą užpildo senieji treniruokliai
+      const sets = R.area >= 20 ? ['ik-gym-strength', 'ik-gym-cardio', 'ik-gym-functional'] : R.area >= 10 ? ['ik-gym-cardio', 'ik-gym-functional'] : ['ik-gym-functional'];
+      let placed = 0;
+      for (const c of sets) if (DEF(c) && R.wall(c, { zones: frontZone(40), score: (x) => -x.e.items * 30 + x.e.L * 0.03, optional: true })) placed++;
+      if (placed) return;
       R.wall('treadmill', { zones: frontZone(60), score: cornerScore, optional: true });
       R.wall('weight-rack', { zones: frontZone(80), score: (c) => -c.e.items * 40, optional: true });
       R.wall('ex-bike', { zones: frontZone(50), score: (c) => -c.e.items * 30, optional: true });
@@ -1491,5 +1507,23 @@
     }
     return best;
   };
+  // Pasiekiamumas po šablono atidarymo: P pataisos (N.TplPlus.afterFurn) vykdomos po N.furnCheckFix ir gali vėl užstoti duris – todėl po newFromTemplate
+  // dar kartą taisome (idempotentiška; kai P pats pridės N.reachAll kvietimą į afterFurn – nieko nebekeičia).
+  (() => {
+    const t0 = Date.now(), iv = setInterval(() => {
+      const A = N.App;
+      if (A && typeof A.newFromTemplate === 'function') {
+        clearInterval(iv);
+        if (A._reachHook) return;
+        A._reachHook = true;
+        const orig = A.newFromTemplate;
+        A.newFromTemplate = function (id, ...a) {
+          const r = orig.call(this, id, ...a);
+          try { if (this.p && N.reachAll) N.reachAll(this.p, { any: true }); } catch (e) { console.error('Pasiekiamumas', e); }
+          return r;
+        };
+      } else if (Date.now() - t0 > 30000) clearInterval(iv);
+    }, 100);
+  })();
   N._furnishDebug = { roomCtx, overlap, insidePoly, localRect, PLANS, kitchenSet, loungeSet, diningSet, context, compCands, cornersOf, cornerTry, legList, decorRoom, curtains };
 })();
