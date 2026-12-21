@@ -74,12 +74,15 @@ function parseUnit(s) {
 function host(url) { const m = String(url || '').match(/^https?:\/\/(?:www\.)?([^/]+)/i); return m ? m[1].toLowerCase() : null; }
 
 /* LT spalvų žodžiai → HEX (tik vizualizacijai; ne šaltinio duomuo) */
-const SPALVOS = [['balta', '#f2f1ed'], ['baltas', '#f2f1ed'], ['juoda', '#232323'], ['juodas', '#232323'], ['antracit', '#3a3d41'], ['pilka', '#8d8f91'], ['pilkas', '#8d8f91'], ['sidabr', '#bfc1c4'], ['grafit', '#46484b'], ['smėl', '#d9c9a3'], ['smel', '#d9c9a3'], ['kreminė', '#eadfc4'], ['kreminis', '#eadfc4'], ['smiltin', '#cbb88e'], ['bež', '#d7c7a8'], ['šviesiai ruda', '#a88561'], ['šviesus ąžuol', '#c9a679'], ['ąžuol', '#b08a5a'], ['uosis', '#c8aa80'], ['uosio', '#c8aa80'], ['riešut', '#6d4a31'], ['tamsiai ruda', '#4b3324'], ['ruda', '#7a5636'], ['ruda', '#7a5636'], ['rudas', '#7a5636'], ['pušis', '#d6b273'], ['pušies', '#d6b273'], ['bukas', '#cfa171'], ['buko', '#cfa171'], ['klevas', '#e0c9a0'], ['klevo', '#e0c9a0'], ['vyšni', '#8a4a35'], ['raud', '#a73a2f'], ['žalia', '#4f7a4a'], ['žalias', '#4f7a4a'], ['mėlyn', '#3f5f8a'], ['geltona', '#e0c040'], ['auksin', '#c8a24a'], ['nerūd', '#b7b9bb'], ['chrom', '#c9cacc'], ['bronz', '#8a6a3a'], ['varin', '#b0673e']];
+const SPALVOS = [['balta', '#f2f1ed'], ['baltas', '#f2f1ed'], ['juoda', '#232323'], ['juodas', '#232323'], ['antracit', '#3a3d41'], ['pilka', '#8d8f91'], ['pilkas', '#8d8f91'], ['sidabr', '#bfc1c4'], ['grafit', '#46484b'], ['smėl', '#d9c9a3'], ['smel', '#d9c9a3'], ['kreminė', '#eadfc4'], ['kreminis', '#eadfc4'], ['smiltin', '#cbb88e'], ['bež', '#d7c7a8'], ['šviesiai ruda', '#a88561'], ['šviesus ąžuol', '#c9a679'], ['ąžuol', '#b08a5a'], ['uosis', '#c8aa80'], ['uosio', '#c8aa80'], ['riešut', '#6d4a31'], ['tamsiai ruda', '#4b3324'], ['ruda', '#7a5636'], ['ruda', '#7a5636'], ['rudas', '#7a5636'], ['pušis', '#d6b273'], ['pušies', '#d6b273'], ['bukas', '#cfa171'], ['buko', '#cfa171'], ['klevas', '#e0c9a0'], ['klevo', '#e0c9a0'], ['vyšni', '#8a4a35'], ['raud', '#a73a2f'], ['žalia', '#4f7a4a'], ['žalias', '#4f7a4a'], ['mėlyn', '#3f5f8a'], ['geltona', '#e0c040'], ['auksin', '#c8a24a'], ['nerūd', '#b7b9bb'], ['chrom', '#c9cacc'], ['bronz', '#8a6a3a'], ['varin', '#b0673e'], ['bordo', '#6e2e2a'], ['čili', '#a73a2f'], ['chili', '#a73a2f'], ['rožin', '#d3a29a'], ['rozin', '#d3a29a'], ['oranž', '#d9822b']];
+/* angliški spalvų žodžiai (gaminių pavadinimuose, pvz. „Timbela H-GREY“) – tik kaip atskiri žodžiai */
+const SPALVOS_EN = [['grey', '#8d8f91'], ['gray', '#8d8f91'], ['green', '#4f7a4a'], ['brown', '#7a5636'], ['black', '#232323'], ['white', '#f2f1ed'], ['red', '#a73a2f'], ['blue', '#3f5f8a']];
 function spalvaHex(...tekstai) {
   const t = tekstai.join(' ').toLowerCase();
   const hex = t.match(/#[0-9a-f]{6}\b/i);
   if (hex) return hex[0].toLowerCase();
   for (const [k, h] of SPALVOS) if (t.indexOf(k) >= 0) return h;
+  for (const [k, h] of SPALVOS_EN) if (new RegExp('(^|[^a-z])' + k + '($|[^a-z])').test(t)) return h;
   return null;
 }
 
