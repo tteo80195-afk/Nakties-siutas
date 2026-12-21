@@ -14104,7 +14104,7 @@ vec3 NamasAgX( vec3 color ) {
     // env – dangaus IBL daugiklis; probe – kai aplinka jau kambario zondas (jis užfiksuotas jau patamsintame kambaryje, todėl beveik nemažinamas)
     // ACES (Vidutinė / Aukšta, apdorojimo pase) šviesias dėmes suspaudžia švelniai – saulę galima kelti nepersišviečiant
     low: { env: 0.34, probe: 1, hemi: 0.5, sun: 3.1, exp: 1.12, bounce: 0.7, nb: 0.7 },
-    med: { env: 0.38, probe: 0.8, hemi: 0.38, sun: 2.8, exp: 1.25, bounce: 0.8, nb: 0.8 },
+    med: { env: 0.38, probe: 0.7, hemi: 0.38, sun: 2.8, exp: 1.25, bounce: 0.8, nb: 0.8 },
     high: { env: 0.38, probe: 0.62, hemi: 0.36, sun: 2.9, exp: 1.25, bounce: 0.85, nb: 0.8 },
   };
   N.GV_INTERIOR = IN;
@@ -14129,7 +14129,13 @@ vec3 NamasAgX( vec3 color ) {
         seen.add(m);
         const u = m.userData || (m.userData = {});
         if (u.gvE == null || Math.abs(m.envMapIntensity - u.gvEs) > 1e-6) u.gvE = m.envMapIntensity; // kas nors pakeitė – nauja bazė
-        const v = u.gvE * k * (m.userData.gvCeil && k < 1 ? 1.6 : 1); // lubos (žiūri žemyn): neutralios aplinkos daugiau – atšvaitas nuo apšviestų grindų, lubos šviesios
+        // lubos: viduje dieną – neutrali kambario aplinka (zonde ir dangaus apačioje matyti grindys / žemė – lubos rudėtų)
+        if (m.userData.gvCeil) {
+          const ls = this.ls, neu = k < 1 && (!ls || ls.night < 0.3) ? this._gvNeutralEnv() : null;
+          if (neu) { if (!('gvEnv0' in u)) u.gvEnv0 = m.envMap; if (m.envMap !== neu.texture) m.envMap = neu.texture; }
+          else if ('gvEnv0' in u) { m.envMap = u.gvEnv0; delete u.gvEnv0; }
+        }
+        const v = u.gvE * k * (m.userData.gvCeil && k < 1 ? 1.2 : 1); // lubos (žiūri žemyn): neutralios aplinkos daugiau – atšvaitas nuo grindų, lubos šviesios
         if (m.envMapIntensity !== v) m.envMapIntensity = v;
         u.gvEs = v;
       }
@@ -14159,6 +14165,7 @@ vec3 NamasAgX( vec3 color ) {
     const expK = 1 + (q.exp - 1) * k * (0.35 + 0.65 * day);
     this.renderer.toneMappingExposure = b.exp * expK;
     const sky = (this.envRT && this.scene.environment === this.envRT.texture) || (this._gvNeu && this.scene.environment === this._gvNeu.texture);
+    if (g.sky !== sky) g.envStale = true; // lubų daugiklis priklauso nuo aplinkos rūšies
     g.sky = sky;
     const envK = 1 + ((sky ? q.env : q.probe) - 1) * k * (0.5 + 0.5 * day) * rk;
     if (Math.abs((this._gvEnvK || 1) - envK) > 1e-3 || g.envStale) { g.envStale = false; this._gvEnvScale(envK); }
@@ -14262,11 +14269,11 @@ vec3 NamasAgX( vec3 color ) {
     return this.setDaylight({ hour: h });
   };
 
-  /* ---------- Vakaras: šviestuvų šešėliai (Vidutinė – artimiausias, Aukšta – 2 artimiausi; Žema – be) ----------
+  /* ---------- Vakaras: šviestuvų šešėliai (Žema – artimiausias 256 px, Vidutinė – artimiausias 512, Aukšta – 2 artimiausi 512) ----------
    * P (e3-grafika.js) šešėlį įjungia tik keičiant lygį, o šviestuvų šviesos sukuriamos vėliau (_setNight) – todėl naktį šešėlių nebūdavo.
    * Įjungiama iškart sukūrus šviesas (tas pats šeiderių perkompiliavimas, kaip naujoms šviesoms), žemėlapis 512, perpiešiamas tik
    * pasikeitus šviestuvui ar scenai. */
-  const LAMP_SH = { low: 0, med: 1, high: 2 };
+  const LAMP_SH = { low: 1, med: 1, high: 2 }; const LAMP_MAP = { low: 256, med: 512, high: 512 };
   P._gvLampShadows = function () {
     const n = LAMP_SH[this.gfxLevel] || 0, Ls = this.lampLights || [];
     let ch = false;
@@ -14274,7 +14281,7 @@ vec3 NamasAgX( vec3 color ) {
       const on = i < n;
       if (L.castShadow === on) return;
       L.castShadow = on; ch = true;
-      if (on) { L.shadow.mapSize.set(512, 512); L.shadow.bias = -0.002; L.shadow.normalBias = 0.02; L.shadow.camera.near = 0.45; /* šviestuvo gaubtas šešėlio nemeta */ L.shadow.autoUpdate = false; L.shadow.needsUpdate = true; }
+      if (on) { const ms = LAMP_MAP[this.gfxLevel] || 512; L.shadow.mapSize.set(ms, ms); if (L.shadow.map) { L.shadow.map.dispose(); L.shadow.map = null; } L.shadow.bias = -0.002; L.shadow.normalBias = 0.02; L.shadow.camera.near = 0.45; /* šviestuvo gaubtas šešėlio nemeta */ L.shadow.autoUpdate = false; L.shadow.needsUpdate = true; }
     });
     if (ch && this._recompile) this._recompile();
     return ch;
