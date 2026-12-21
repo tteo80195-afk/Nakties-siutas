@@ -172,6 +172,20 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(/Laiptai veda į niekur|vestų į niekur/.test(a7.t) && /Pridėti aukštą/.test(a7.btn), 'A7: vieno aukšto name laiptai į niekur – įspėjimas su „Pridėti aukštą“', JSON.stringify(a7));
   await pg.evaluate(() => { const d = document.querySelector('#dlg'); if (d.open) d.close(); });
 
+  // P3b (kokybe-ribos VISI): l-150 svetainė 7,1 m pločio, „Ilgis“ = 200 – apatinė siena sutampa su terasos kraštu; anksčiau commit
+  // atšaukdavo pakeitimą (terasa užlįstų ant namo), žymėjimas dingdavo ir laukas be paaiškinimo. Dabar – sustoja prieš terasą, priežastis prie lauko.
+  const p3b = await pg.evaluate(async () => {
+    N.App.newFromTemplate('l-150'); N.App.showStart(false); N.App.setLevel(0);
+    const r = N.App.p.rooms.filter((x) => x.level === 0 && !N.isOutdoor(x) && x.pts.length === 4).sort((a, b) => N.G.absArea(b.pts) - N.G.absArea(a.pts))[0];
+    const set = async (q, v) => { N.App.select({ kind: 'room', id: r.id }); N.App.renderPanel(); const el = document.querySelector(q); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((f) => setTimeout(f, 250)); };
+    await set('#f-rw', '7,1');
+    const h0 = N.G.bbox(r.pts).h, Z = () => (N.Terrain && N.Terrain.zoneConflicts ? N.Terrain.zoneConflicts(N.App.p).reduce((s, z) => s + z.area, 0) : 0), z0 = Z();
+    await set('#f-rh', '200');
+    const rm = N.App.p.rooms.find((x) => x.id === r.id), n = document.querySelector('.fnote');
+    return { h0, h: rm && N.G.bbox(rm.pts).h, sel: !!(N.App.sel && N.App.sel.id === r.id), rh: (document.querySelector('#f-rh') || {}).value, note: n ? n.textContent : '', z0, z1: Z() };
+  });
+  chk(p3b.sel && p3b.rh && /Ilgis apribotas iki/.test(p3b.note) && p3b.z1 <= p3b.z0 + 0.05, 'P3b: „Ilgis“ ties terasa – sustoja prieš lauko zoną, žymėjimas lieka, priežastis prie lauko', JSON.stringify(p3b));
+
   chk(!errs.length, '0 klaidų konsolėje', errs.slice(0, 5).join(' | '));
   console.log(`RIBOS: ${failN ? 'KLAIDA' : 'OK'} ${okN}/${okN + failN}`);
   await b.close(); srv.close();
