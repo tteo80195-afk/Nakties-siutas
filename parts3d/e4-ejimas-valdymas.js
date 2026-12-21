@@ -127,7 +127,7 @@
   // prijungus pultelį – trumpa užuomina (N.App.toast, jei yra)
   if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('gamepadconnected', () => {
-      try { if (N.App && N.App.toast) N.App.toast('Pultelis prijungtas: kairė lazdelė – eiti, dešinė – dairytis, A – bėgti, X – durys, B – lėtai.'); } catch (e) { /* be užuominos */ }
+      try { if (N.App && N.App.toast) N.App.toast(N.LANG === 'en' ? 'Gamepad connected: left stick – walk, right stick – look, A – run, X – doors, B – slow.' : 'Pultelis prijungtas: kairė lazdelė – eiti, dešinė – dairytis, A – bėgti, X – durys, B – lėtai.'); } catch (e) { /* be užuominos */ }
     });
   }
 
