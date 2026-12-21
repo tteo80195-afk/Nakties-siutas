@@ -18988,6 +18988,17 @@ vec3 NamasAgX( vec3 color ) {
     const old = c.view.root.children.filter((o) => o.userData && o.userData.part === 'env-lamps' && !o.userData.glL);
     const had = c.view._glNbHad; if (old.length) had.lamps = true;
     if (lamps.length && had.lamps) { old.forEach((o) => { c.view.root.remove(o); o.geometry && o.geometry.dispose(); }); add(mesh(pole.geo(), A.mPole, 'env-lamps')); add(mesh(lens.geo(), A.mLens, 'env-lamps')); }
+    // gatvės medžių eilė priešingoje vejos juostoje (ne prie šviestuvų ir ne priešais vartus)
+    if (N.GL.trees && N.GL.trees.plant) {
+      const tr = rng(Math.round(c.S.w * 11 + c.S.d * 3)), pl = [], lampT = [];
+      for (let t = T0[0] + 600; t < T0[1] - 600; t += 3600) lampT.push(t);
+      for (let t = c.tmin - 6000; t < c.tmax + 6000; t += 1100 + tr() * 300) {
+        if (lampT.some((lt) => Math.abs(lt - t) < 350) || Math.abs(t - F.tg) < 500) continue;
+        const q = c.at(t, 1040 + (tr() - 0.5) * 30);
+        pl.push({ x: M(q[0]), y: G(q) - 0.05, z: M(q[1]), rot: tr() * 6.28, s: 0.62 + tr() * 0.15, k: 1, c: new T.Color('#6a9146').offsetHSL((tr() - 0.5) * 0.04, 0, (tr() - 0.5) * 0.06) });
+      }
+      N.GL.trees.plant(c.view, pl).forEach((m) => add(m));
+    }
     // automobiliai: pastatyti prie priešingo šaligatvio ir šalia vartų (ne vartuose)
     const cars = [], rnd = rng(Math.round(c.S.w * 3 + c.S.d * 5));
     const COLS = ['#9aa3ad', '#1d2430', '#7d1d22', '#e9ecef', '#3b4f63', '#4a4a4a', '#2e5a3e'];
