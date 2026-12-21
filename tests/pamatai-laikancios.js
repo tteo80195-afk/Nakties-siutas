@@ -87,6 +87,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   await b.close(); srv.close();
   R.forEach((x) => {
     x.ok = (!x.bearCase || (x.bearInt > 5 && x.fLen > x.per + 5)) && x.fLen <= x.per + x.bearInt + 0.05 && x.underPart === 0 && x.secUnder === 0 && (x.lo < 0 || (x.pam != null && Math.abs(x.pam - (x.per + x.bearFree)) < 0.2)) && Math.abs(x.form - x.formExp) <= Math.max(1, x.formExp * 0.01) /* žiniaraštis apvalina */ && (x.fMinT == null || x.fMinT >= 15);
+    if (!x.ok && process.env.DBG) console.log(JSON.stringify(x));
     console.log(`${x.ok ? 'OK  ' : 'FAIL'} ${x.id}: pamatai ${x.fLen} m ≤ ${x.per} + ${x.bearInt} m; po pertvaromis plane ${x.underPart}, pjūviuose ${x.secUnder}/${x.secChecked}; PAM-01 ${x.pam} (= ${x.per} + laisvas ${x.bearFree}); klojiniai ${x.form} m² (buvo ~${x.formOld})`);
   });
   const pass = R.filter((x) => x.ok).length, fine = pass === R.length && !errs.length;

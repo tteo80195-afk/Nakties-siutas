@@ -158,9 +158,9 @@
       const prod = (id) => SL.find((x) => x.id === id) || null;
       // vidaus palangė – į kambarį (sIn pusėje), išorės – priešingoje pusėje
       if (sm.in) { const pr = prod(sm.in), d = pr && pr.d ? pr.d / 10 : 20, th = 3, col = ap3Mat(ap3Col(pr ? pr.n + ' ' + (pr.col || '') + ' ' + (pr.mat || '') : sm.in, '#f3f3ef'), { roughness: 0.4 });
-        const mm = new T.Mesh(new T.BoxGeometry(M(o.w + 8), M(th), M(d)), col); mm.position.set(0, M(th) / 2, M(sIn * (w.t / 2 + d / 2 - 5))); grp.add(mm); }
+        const mm = new T.Mesh(new T.BoxGeometry(M(o.w + 8), M(th), M(d)), col); mm.position.set(0, M(th) / 2 + 0.003, M(sIn * (w.t / 2 + d / 2 - 5))); grp.add(mm); }
       if (sm.out) { const pr = prod(sm.out), d = pr && pr.d ? pr.d / 10 : 10, th = 1.5, col = ap3Mat(ap3Col(pr ? pr.n + ' ' + (pr.col || '') + ' ' + (pr.mat || '') : sm.out, '#8f9296'), { roughness: 0.35, metalness: pr && /akmen|granit|marmur|kalkakmen|travert/i.test(pr.mat + pr.n) ? 0 : 0.5 });
-        const mm = new T.Mesh(new T.BoxGeometry(M(o.w + 6), M(th), M(d)), col); mm.position.set(0, -M(th) / 2, M(-sIn * (w.t / 2 + d / 2 - 3))); grp.add(mm); }
+        const mm = new T.Mesh(new T.BoxGeometry(M(o.w + 6), M(th), M(d)), col); mm.position.set(0, -M(th) / 2 - 0.003, M(-sIn * (w.t / 2 + d / 2 - 3))); grp.add(mm); }
       grp.position.set(M(c[0]), yb, M(c[1]));
       grp.rotation.y = Math.atan2(-u[1], u[0]);
       grp.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.userData.disposable = true; } });

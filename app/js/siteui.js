@@ -673,7 +673,7 @@
       block(b) { boxes.push(b); },
       /** x, y – kotvos taškas (cm), text, fpx – šrifto dydis ekrane; grąžina {x, y, anchor} */
       at(x, y, text, fpx, gap) {
-        const w = Math.max(1, String(text).length) * fpx * 0.6 / s, h = fpx * 1.15 / s, g = (gap || 8) / s;
+        const w = Math.max(1, String(text).length) * fpx * 0.7 / s, h = fpx * 1.4 / s, g = (gap || 8) / s;
         const cands = [];
         for (let k = 0; k < 4; k++) {
           const d = g * (1 + k * 1.6);

@@ -56,7 +56,14 @@ srv.listen(0, async () => {
   const B = await pg.evaluate(() => {
     const A = N.App, T = N.Terrain, o = {};
     A.newFromTemplate('su-rusiu');
-    A.p.ramps = [{ id: 'r1', type: 'straight', fromLevel: -1, toLevel: 0, x: 800, y: 1100, dir: 90, len: 1800, width: 350 }];
+    { A.p.site.x -= 1200; A.p.site.y -= 1200; A.p.site.w += 2400; A.p.site.d += 2400; } // didesnis sklypas – 18 m nuovažai
+    { // P (kritika 31 L7): nuovaža tik prie namo ir sklype – statoma P įrankio keliu (placeAt + placeErr)
+      const rs = A.p.rooms.filter((q) => !N.isOutdoor(q) && q.level === 0), bb = N.G.bbox([].concat(...rs.map((q) => q.pts))), cx = (bb.x0 + bb.x1) / 2, cy = (bb.y0 + bb.y1) / 2;
+      for (const w of [[cx, bb.y1], [cx, bb.y0], [bb.x1, cy], [bb.x0, cy]]) {
+        const pl = N.Nuovaza.placeAt(A.p, 0, w, -1), r = N.Nuovaza.make(A.p, { type: 'straight', fromLevel: -1, width: 350, x: pl.x, y: pl.y, dir: pl.dir });
+        if (!N.Nuovaza.placeErr(A.p, r)) { A.p.ramps = [r]; break; }
+      }
+    }
     A.commit(); A.v3.rebuild();
     const ax = A.p.ramps[0].pts && A.p.ramps[0].pts.length ? A.p.ramps[0].pts : N.Nuovaza.path(A.p.ramps[0]);
     o.axis = ax.length;

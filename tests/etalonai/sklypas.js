@@ -124,7 +124,7 @@ const schedCost = openCost + RB.cost([['LAN-07', sills], ['LAN-08', sills + 0.4]
 
 const ln = (id) => `E.lines.filter(l=>l.id==='${id}').reduce((s,l)=>s+l.qty,0)`;
 const fence = `N.Core.site.derive(p).objs.find(o=>o.kind==='fence').q`;
-const stage = (k) => `E.stages.find(s=>s.key==='${k}').cost`;
+const stage = (k) => `E.lines.filter((l) => l.stage === '${k}' && l.tag !== 'extras').reduce((s, l) => s + l.t, 0)`;
 
 module.exports = {
   id: 'sklypas', order: 6, title: '6. Namas sklype: tvora, dangos, baseinas, šlaitas',

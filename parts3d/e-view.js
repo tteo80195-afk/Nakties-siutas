@@ -110,13 +110,13 @@
         const dd = N.itemDims(it);
         if (dd.h < 25 || dd.w < 15 || dd.d < 15) continue;
         const a = ((it.rot || 0) * Math.PI) / 180;
-        boxes.push({ c: [it.x, it.y], u: [Math.cos(a), Math.sin(a)], hw: dd.w / 2, hd: dd.d / 2, id: it.id });
+        boxes.push({ c: [it.x, it.y], u: [Math.cos(a), Math.sin(a)], hw: dd.w / 2, hd: dd.d / 2, id: it.id, top: (it.z || dd.z || 0) + dd.h });
       }
       // Kokybė 5: kolonos (p.supports) – kliūtys; tiesių laiptų šonai (turėklai / sienelės) – sienos atkarpos (lipama tik nuo galo)
       for (const sp of p.supports || []) {
         if (sp.kind !== 'column' || sp.level !== li) continue;
         const cx = sp.x != null ? sp.x : sp.a && sp.a[0], cy = sp.y != null ? sp.y : sp.a && sp.a[1];
-        if (isFinite(cx) && isFinite(cy)) boxes.push({ c: [cx, cy], u: [1, 0], hw: 9, hd: 9, id: sp.id });
+        if (isFinite(cx) && isFinite(cy)) boxes.push({ c: [cx, cy], u: [1, 0], hw: 9, hd: 9, id: sp.id, top: 9999 });
       }
       for (const it of p.items) {
         if (it.level !== li || !N.ITEMS[it.cat] || N.ITEMS[it.cat].stairs !== 'straight') continue;
@@ -126,7 +126,9 @@
       }
       // Kokybė: į laiptų angą viršutiniame aukšte iš šono neįkrentama – angos kraštinės (išskyrus tą, prie kurios laiptai baigiasi) yra sienos
       for (const it of p.items) {
-        if (it.level !== li - 1 || !N.ITEMS[it.cat] || !N.ITEMS[it.cat].stairs) continue;
+        if (it.level !== li - 1 || !N.ITEMS[it.cat] || !N.ITEMS[it.cat].stairs || N.ITEMS[it.cat].stairs === 'spiral') continue; // sraigtiniai – išėjimas angos viduje (ne prie krašto): angos kraštai jų neužtveria (regresija 79b4e92)
+        // sukrauti laiptai (šio aukšto laiptai aukštyn stovi toje pačioje angoje) – kraštų nėra, kitaip užtveriama jų apačia (regresija miesto-3)
+        { const d0 = N.itemDims(it), bx = G.bbox(G.itemPts(it, d0.w, d0.d)); if (p.items.some((q) => q !== it && q.level === li && N.ITEMS[q.cat] && N.ITEMS[q.cat].stairs && (() => { const dq = N.itemDims(q), bq = G.bbox(G.itemPts(q, dq.w, dq.d)); return Math.min(bx.x1, bq.x1) - Math.max(bx.x0, bq.x0) > 20 && Math.min(bx.y1, bq.y1) - Math.max(bx.y0, bq.y0) > 20; })())) continue; }
         const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a);
         const P = (lx, ly) => [it.x + lx * ux - ly * uy, it.y + lx * uy + ly * ux];
         const cs = [P(-dd.w / 2, -dd.d / 2), P(dd.w / 2, -dd.d / 2), P(dd.w / 2, dd.d / 2), P(-dd.w / 2, dd.d / 2)];
@@ -775,9 +777,11 @@
       const wd = this.wd && this.wd.get(level);
       // Kokybė (miesto-3): sukrautuose laiptuose (U virš U) tame pačiame plane yra ir laiptai aukštyn iš šio aukšto, ir laiptai žemyn iš
       // apatinio – imamas tas, kurio pakopa arčiausiai dabartinio aukščio (ref = w.fy), ne pirmas pasitaikęs (anksčiau nulipti nepavykdavo)
-      if (ref == null) ref = this.walk && this.walk.level === level ? this.walk.fy : z;
+      // ref nenurodytas (paieškos, testai, padėjimas) – kaip anksčiau: pirmiausia šio aukšto laiptai (regresija: sraigtiniai / U „įstrigdavo“ 1,94 m,
+      // nes buvo imamas pasenęs figūros aukštis); judant (_walkStep / _walkTry) perduodamas ref = w.fy
+      if (ref == null && this.walk && this.walk.level === level && Math.hypot(this.walk.x - x, this.walk.y - y) < 150) ref = this.walk.fy; // šalia figūros – jos aukštis (sukrauti laiptai)
       let best = null;
-      const take = (c) => { if (!best || Math.abs(c.y - ref) < Math.abs(best.y - ref)) best = c; };
+      const take = (c) => { if (!best || (ref != null && Math.abs(c.y - ref) < Math.abs(best.y - ref))) best = c; };
       if (wd) for (const it of wd.stairs) {
         const t = stairProgress(it, [x, y]);
         if (t == null) continue;
@@ -835,6 +839,7 @@
       if (K('KeyS') || K('ArrowDown')) f -= 1;
       if (K('KeyD')) s += 1;
       if (K('KeyA')) s -= 1;
+      if (this._walkIn) { const g = this._walkIn(dt, f, s); f = g[0]; s = g[1]; } // ĖJIMAS: pultelis, apsisukimas vietoje (e4-ejimas-valdymas.js)
       if (K('ArrowLeft')) w.yaw -= 1.8 * dt;
       if (K('ArrowRight')) w.yaw += 1.8 * dt;
       let moved = K('ArrowLeft') || K('ArrowRight');
@@ -846,15 +851,15 @@
       if (f || s) {
         w.path = null; // klavišai nutraukia „spustelėk ir eik“
         const run = w.keys.has('ShiftLeft') || w.keys.has('ShiftRight');
-        const vmax = run ? 400 : 150, L = Math.hypot(f, s);
+        const L = Math.hypot(f, s), gt = this._walkGait ? this._walkGait(run, L) : null, vmax = gt ? gt.v : run ? 400 : 150; // ĖJIMAS: lėtas / ėjimas / risnojimas / bėgimas
         const fx = Math.cos(w.yaw), fy = Math.sin(w.yaw), rx = -fy, ry = fx; // dešinė (plano y žemyn)
         const tx = ((fx * f + rx * s) / L) * vmax, ty = ((fy * f + ry * s) / L) * vmax;
         // pagreitis: ~0,2 s iki ėjimo greičio, ~0,35 s iki bėgimo; staigus apsisukimas – greičiau (stabdymas + pagreitis)
-        const acc = (run ? 1100 : 800) * dt, dvx = tx - w.vx, dvy = ty - w.vy, dl = Math.hypot(dvx, dvy);
+        const acc = (gt ? gt.a : run ? 1100 : 800) * dt, dvx = tx - w.vx, dvy = ty - w.vy, dl = Math.hypot(dvx, dvy);
         if (dl <= acc) { w.vx = tx; w.vy = ty; } else { w.vx += (dvx / dl) * acc; w.vy += (dvy / dl) * acc; }
         w.lastIn = performance.now(); intent = Math.atan2(ty, tx);
       } else if (w.spd > 0.5) {
-        const dec = 700 * dt, v = Math.hypot(w.vx, w.vy), k = v > dec ? (v - dec) / v : 0; // ~0,2 s sustojimas (nebe „įkalta“)
+        const dec = (w.dec || 700) * dt, v = Math.hypot(w.vx, w.vy), k = v > dec ? (v - dec) / v : 0; // ~0,2 s sustojimas (nebe „įkalta“)
         w.vx *= k; w.vy *= k;
       } else { w.vx = 0; w.vy = 0; }
       if (Math.hypot(w.vx, w.vy) > 0.5) {
@@ -874,7 +879,7 @@
           moved = true;
         }
       } else w.body = w.yaw;
-      const tf = w.tfy != null ? w.tfy : this._floorAt(w.x, w.y, w.level).y;
+      const tf = w.tfy != null ? w.tfy : this._floorAt(w.x, w.y, w.level, w.fy).y;
       if (Math.abs(tf - w.fy) > 0.001) { w.fy += (tf - w.fy) * Math.min(1, dt * 12); moved = true; }
       else w.fy = tf;
       if (w.level > lv0) { this._stairTop(false, !!(f || s)); w.topChk = 3; } // einant (klavišai) – nesukama dar laiptuose (kitaip įeinama į angos kraštą) // J5: užlipus – žvilgsnis į laisvą pusę, ne į sieną
@@ -917,7 +922,7 @@
       if (here) o = [w.x, w.y]; else w.topO = o;
       const free = (a, d) => this._clearPath(o, [o[0] + Math.cos(a) * d, o[1] + Math.sin(a) * d], w.level, R);
       const reach = (a) => { let d = 0; while (d < 320 && free(a, d + 20)) d += 20; return d; };
-      if (dry || reach(w.yaw) >= 200) return;
+      if (dry || reach(w.yaw) >= (here ? 280 : 200)) return; // nulipus – priekyje turi likti ≥ 2,8 m (einama toliau)
       // laisviausia kryptis (iki 3,2 m), mažesnis posūkis – geriau
       let best = null;
       // atgal laiptais žemyn nesukama (anga – ne laisva vieta)
@@ -989,7 +994,7 @@
       // V1: joks stūmimas (pvz. iš baldo prie sienos) negali perkelti per sienos ašį
       const wd = this.wd && this.wd.get(w.level);
       if (wd && wd.segs.some((sg) => !(sg.door && this._openDoors && this._openDoors.has(sg.door)) && segDist([w.x, w.y], [nx, ny], sg.a, sg.b) < 0.5)) return false;
-      const fl = this._floorAt(nx, ny, w.level);
+      const fl = this._floorAt(nx, ny, w.level, w.fy);
       if (fl.y - w.fy >= 0.6) return false;
       if (w.path && fl.level !== w.level) return false; // V3: maršrutu į kitą aukštą neužlipama netyčia
       const d = Math.hypot(nx - w.x, ny - w.y);
@@ -1194,30 +1199,52 @@
         if (Math.abs(best.dy - t3.off.dy) + Math.abs(best.de - t3.off.de) > 0.01) busy = true;
         const dir = mk(t3.off.dy, t3.off.de);
         const ok = this._thirdFree(piv, dir, want, w.level);
-        // pritraukiama iškart (sienos nepereina), atsitraukiama pamažu (~0,4 s)
-        if (ok < t3.cur) t3.cur = ok;
-        else { t3.cur += (ok - t3.cur) * (1 - Math.exp(-dt * 4)); if (ok - t3.cur > 0.01) busy = true; }
-        // N4: labai ankšta (WC, 3 × 3 m slaptas kambarys) – laikinai pirmo asmens vaizdas (figūra paslepiama), atsiradus vietai – atgal
-        t3.fp = ok < 0.55;
-        if (t3.fp) {
-          t3.cur = 0;
-          const eye = Math.min(w.fy + H * 0.93, ceil - 0.12), cp = Math.cos(w.pitch);
-          c.position.set(M(w.x), eye, M(w.y));
-          c.lookAt(c.position.x + Math.cos(w.yaw) * cp, eye + Math.sin(w.pitch), c.position.z + Math.sin(w.yaw) * cp);
-          this.headLamp.position.copy(c.position);
-          return busy;
-        }
-        c.position.copy(piv).addScaledVector(dir, t3.cur);
+        // kritikas 31 (kamera): kampas pastebimas iš anksto (kryptys ±0,2 rad) – pritraukiama ne greičiau kaip 10 m/s, atgal – lėtai (~0,6 s);
+        // tik jei kamera jau būtų sienoje (daugiau nei 5 cm už laisvo atstumo) – iškart iki laisvo
+        const okA = Math.min(ok, this._thirdFree(piv, mk(t3.off.dy + 0.2, t3.off.de), want, w.level) + 0.15, this._thirdFree(piv, mk(t3.off.dy - 0.2, t3.off.de), want, w.level) + 0.15);
+        if (okA < t3.cur) { t3.cur = Math.max(okA, t3.cur - 10 * dt); if (t3.cur > ok + 0.05) t3.cur = ok; busy = true; }
+        else { t3.cur += (okA - t3.cur) * (1 - Math.exp(-dt * 2.5)); if (okA - t3.cur > 0.01) busy = true; }
+        // ankštai – vaizdas iš viršaus (t3.fpk): įjungiama, jei ankšta ≥ 0,2 s, išjungiama, jei laisva ≥ 0,4 s (be 1↔3 blaškymosi); perėjimas sklandus
+        t3.fpk = t3.fpk || 0; t3.cramT = t3.cramT || 0; t3.freeT = t3.freeT || 0;
+        if (ok < 0.6) { t3.cramT += dt; t3.freeT = 0; } else if (ok > 0.85) { t3.freeT += dt; t3.cramT = 0; } else { t3.cramT = 0; t3.freeT = 0; }
+        if (t3.cramT >= 0.2) t3.fpOn = true; else if (t3.freeT >= 0.4) t3.fpOn = false;
+        const fpWant = t3.fpOn ? 1 : 0;
+        t3.fpk += (fpWant - t3.fpk) * (1 - Math.exp(-dt * 6));
+        if (Math.abs(fpWant - t3.fpk) < 0.004) t3.fpk = fpWant; else busy = true;
+        t3.fp = t3.fpk > 0.5;
+        // per petį: kamera ir taikinys pastumti į šoną (w.shoulder: 1 – dešinė, −1 – kairė; Q – sukeisti), ne per sieną
+        const sh = w.shoulder || 1, rgt = new T.Vector3(-Math.sin(w.yaw) * sh, 0, Math.cos(w.yaw) * sh);
+        const shFree = this._thirdFree(piv, rgt, 0.45, w.level);
+        t3.sh = t3.sh == null ? 0 : t3.sh;
+        const shWant = Math.max(0, Math.min(0.38, shFree - 0.08)) * N.clamp(t3.cur / 1.2, 0, 1) * sh;
+        t3.sh += (shWant - t3.sh) * (1 - Math.exp(-dt * 6)); if (Math.abs(shWant - t3.sh) > 0.003) busy = true;
+        const shV = new T.Vector3(-Math.sin(w.yaw), 0, Math.cos(w.yaw)).multiplyScalar(t3.sh);
+        // kamera nuo pastumto (per petį) taško: jei taip atsitrenktų į sieną – priartinama (kitaip ji atsidurtų už sienos)
+        const pivS = piv.clone().add(shV), okS = Math.abs(t3.sh) > 0.01 ? this._thirdFree(pivS, dir, t3.cur, w.level) : t3.cur;
+        c.position.copy(pivS).addScaledVector(dir, Math.min(t3.cur, okS));
         // vertikaliai: name – tarp grindų ir lubų, lauke – virš žemės
         const ci = flat && this._insideAt(c.position.x * 100, c.position.z * 100, w.level);
         const ceilC = M(N.levelZ(this.p, w.level) + L.height);
         if (ci) c.position.y = N.clamp(c.position.y, M(N.levelZ(this.p, w.level)) + 0.25, ceilC - 0.3);
         else if (w.level === 0) c.position.y = Math.max(c.position.y, GY(this.p, c.position.x * 100, c.position.z * 100) + 0.3);
         // labai arti (figūrėlė prie sienos) – žiūrima pro figūrėlę į priekį (ji tada permatoma, e2-figura.js)
-        const near = N.clamp(1 - t3.cur / 0.6, 0, 1);
+        const near = N.clamp(1 - t3.cur / 0.6, 0, 1) * (1 - N.clamp(t3.fpk * 2, 0, 1));
         // pritraukta kamera (durys, siauras holas) – žiūrima žemiau (į krūtinę), kad kadre liktų visas veikėjas, ne tik galva
-        const tgt = piv.clone(); tgt.y -= 0.5 * N.clamp(1 - t3.cur / 1.8, 0, 1);
-        c.lookAt(near > 0 ? tgt.add(new T.Vector3(Math.cos(w.yaw), -0.25, Math.sin(w.yaw)).multiplyScalar(near * 1.5 + 0.01)) : tgt);
+        let tgt = piv.clone().addScaledVector(shV, 0.6); tgt.y -= 0.5 * N.clamp(1 - t3.cur / 1.8, 0, 1);
+        if (near > 0) tgt = tgt.add(new T.Vector3(Math.cos(w.yaw), -0.25, Math.sin(w.yaw)).multiplyScalar(near * 1.5 + 0.01));
+        if (t3.fpk > 0) { // ankštai (BAIGTA 3: veikėjas visada matomas) – kamera sklandžiai pakyla virš galvos ir šiek tiek už nugaros, žiūri žemyn į veikėją
+          const fx = Math.cos(w.yaw), fz = Math.sin(w.yaw);
+          let bk = 0.25; if (!this._clearPath([w.x, w.y], [w.x - fx * 40, w.y - fz * 40], w.level, 12)) bk = 0.05;
+          const top = Math.min(w.fy + H + 0.55, (Number.isFinite(ceil) ? ceil : w.fy + H + 0.8) - 0.12);
+          const over = new T.Vector3(M(w.x) - fx * bk, top, M(w.y) - fz * bk);
+          const look = new T.Vector3(M(w.x) + fx * 0.6, w.fy + 0.55, M(w.y) + fz * 0.6);
+          const k = t3.fpk * t3.fpk * (3 - 2 * t3.fpk);
+          c.position.lerp(over, k); tgt.lerp(look, k);
+        }
+        c.lookAt(tgt);
+        // bėgant – platesnis matymo kampas (greičio pojūtis), sklandžiai
+        const fovW = 58 + 8 * N.clamp(((w.spd || 0) - 160) / 200, 0, 1) * (1 - t3.fpk);
+        if (Math.abs(c.fov - fovW) > 0.05) { c.fov += (fovW - c.fov) * (1 - Math.exp(-dt * 4)); c.updateProjectionMatrix(); busy = true; }
       } else {
         // žingsnio siūbavimas: tik einant, ~1,5 cm (nekelia supimo)
         const sp = N.clamp((w.spd || 0) / 150, 0, 1.6);
@@ -1267,9 +1294,12 @@
       if (!ctx || !ctx._doors || this.mode !== 'walk') return false;
       // N2: pirmiausia – slaptos durys, kurių užuomina rodoma („E – atidaryti“), tada bet kurios slaptos šalia, tik tada artimiausios paprastos
       //   (vyrių taškas – ne varčios vidurys, todėl „artimiausios“ dažnai būdavo kitos durys)
-      const rank = (d) => { const sec = d.o.userData.doorPivot && d.o.userData.doorPivot.secret; return sec && sec === this._nearSec ? 0 : sec ? 1 : 2; };
+      //   Sprintas A: tarp lygių – tos, į kurias žiūrima (varčios vidurio kryptis vs žvilgsnis; už nugaros – tik jei nieko priekyje)
+      const rank = (d) => { const sec = d.o.userData.doorPivot && d.o.userData.doorPivot.secret; return sec && sec === this._nearSec ? 0 : 1; };
+      const mid = (d) => { if (!d.mid) { const bb = new T.Box3().setFromObject(d.o), c = bb.getCenter(new T.Vector3()); d.mid = [c.x * 100, c.z * 100]; } return d.mid; };
+      const score = (d) => { const m = mid(d), dx = m[0] - w.x, dy = m[1] - w.y, L = Math.hypot(dx, dy) || 1, cos = (dx * Math.cos(w.yaw) + dy * Math.sin(w.yaw)) / L; return L + 220 * (1 - cos); };
       let best = null;
-      for (const d of ctx._doors) { const dd = Math.hypot(d.p.x * 100 - w.x, d.p.z * 100 - w.y), rk = rank(d); if (Math.abs(d.p.y - w.fy) < 1.5 && dd < 200 && (!best || rk < best.rk || (rk === best.rk && dd < best.dd))) best = { d, dd, rk }; }
+      for (const d of ctx._doors) { const dd = Math.hypot(mid(d)[0] - w.x, mid(d)[1] - w.y), rk = rank(d), sc = score(d); if (Math.abs(d.p.y - w.fy) < 1.5 && dd < 220 && (!best || rk < best.rk || (rk === best.rk && sc < best.sc))) best = { d, dd, rk, sc }; }
       if (!best) return false;
       best.d.force = best.d.cur > 0.5 ? 0 : 1;
       this.dirty = true;
@@ -1351,10 +1381,13 @@
           const segs = wd.segs.filter((s) => !(Math.max(s.a[0], s.b[0]) < x0 || Math.min(s.a[0], s.b[0]) > x1 || Math.max(s.a[1], s.b[1]) < y0 || Math.min(s.a[1], s.b[1]) > y1));
           // žingsnis 5 cm < sienos storis + 2R – sienos „peršokti“ negalima
           const heads = (wd.heads || []).filter((s) => !(Math.max(s.a[0], s.b[0]) < x0 || Math.min(s.a[0], s.b[0]) > x1 || Math.max(s.a[1], s.b[1]) < y0 || Math.min(s.a[1], s.b[1]) > y1));
-          for (let i = 1; i <= steps && (segs.length || heads.length); i++) {
+          const fl = M(N.levelZ(this.p, level)), tall = (wd.boxes || []).filter((bx) => bx.top > 120 && !(Math.max(bx.c[0] + bx.hw + bx.hd, 0) < x0 || bx.c[0] - bx.hw - bx.hd > x1 || bx.c[1] + bx.hw + bx.hd < y0 || bx.c[1] - bx.hw - bx.hd > y1));
+          for (let i = 1; i <= steps && (segs.length || heads.length || tall.length); i++) {
             const t = (want * i) / steps, q = [hx + dir.x * t * 100, hz + dir.z * t * 100], qy = head.y + dir.y * t;
             // J2: pro duris – tik žemiau sąramos (su 0,25 m atsarga), aukščiau – siena virš durų
             if (segs.some((s) => G.proj(s.a, s.b, q).d < s.r + R) || heads.some((s) => qy > s.z - 0.25 && G.proj(s.a, s.b, q).d < s.r + R)) { best = (want * (i - 1)) / steps; break; }
+            // aukšti baldai (spintos, dušo kabina): kamera į juos nelenda (taškas balde žemiau jo viršaus)
+            if (tall.some((bx) => qy < fl + bx.top / 100 + 0.1 && boxHit(bx, q, q, 12))) { best = (want * (i - 1)) / steps; break; }
           }
         }
       }
@@ -1685,6 +1718,7 @@
           const tg = e.target && e.target.tagName;
           if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
           if (e.code === 'KeyE') { if (this.doorToggle()) e.preventDefault(); return; } // V8: E – durys
+          if (e.code === 'KeyQ' && this.camType === 'third') { this.walk.shoulder = -(this.walk.shoulder || 1); this.dirty = true; e.preventDefault(); return; } // per kurį petį žiūri kamera
           if (e.code === 'Escape' && (document.pointerLockElement === el || performance.now() - (this._plOff || 0) < 300)) return; // pirmas Esc – tik atlaisvina pelę
           if (e.code === 'Escape') {
             this.setCamType('top');

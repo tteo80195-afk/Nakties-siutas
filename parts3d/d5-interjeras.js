@@ -302,6 +302,7 @@
       for (let i = 0; i < n; i++) {
         const a = inner0 + i * cw + 0.003, b = inner0 + (i + 1) * cw - 0.003;
         rb(g, fabD, a, deck + 0.005, zb + bt - 0.01, b, seatTop, zf - 0.005, 0.045);
+        if (TIER !== 'eco' && clutterK() > 0) { const pm = MATS.fabric(ikDark(c, 0.78)); const pr = new T.Mesh(cylGeo(0.0065, 0.0065, b - a - 0.04, 8), pm); pr.rotation.z = Math.PI / 2; pr.position.set((a + b) / 2, seatTop - 0.012, zf - 0.008); g.add(pr); }
         const bk = rb(g, fab, a + 0.005, seatTop - 0.02, zb + bt * 0.35, b - 0.005, Math.min(h * 0.97, bh + (back === 'low' ? 0.04 : 0.02)), zb + bt + 0.115, 0.06);
         bk.rotation.x = -0.1; bk.position.z -= 0.0; bk.position.y += 0.0;
         if (back === 'tufted' || TIER === 'prem') for (let k = 0; k < 3; k++) sph(g, MATS.fabric(ikDark(c, 0.7)), (a + b) / 2 - cw * 0.2 + k * cw * 0.2, (seatTop + bh) / 2 + 0.02, zb + bt + 0.115, 0.012);
@@ -546,6 +547,7 @@
         if (base === 'legs' || base === 'metal') for (const sx of [-1, 1]) for (const sz of [-1, 1]) ikLeg(g, base === 'metal' ? 'metal' : 'wood', sx * (fw / 2 - 0.04), sz * (zf - 0.08), y0 - 0.13, base === 'metal' ? 0.016 : 0.032);
         rb(g, linen, -fw / 2 + 0.02, y0, zb + 0.07, fw / 2 - 0.02, y0 + mt, zf - 0.04, 0.05);
         rb(g, duvet, -fw / 2 + 0.005, y0 + mt - 0.02, zb + d * 0.32, fw / 2 - 0.005, y0 + mt + 0.045, zf - 0.02, 0.035);
+        duvetFolds(g, duvet, -fw / 2 + 0.02, fw / 2 - 0.02, y0 + mt + 0.045, zb + d * 0.32, zf - 0.03);
         const np = W > 1.3 ? 2 : 1, pw = np === 2 ? (fw - 0.2) / 2 - 0.02 : Math.min(0.5, fw - 0.2);
         for (let i = 0; i < np; i++) { const cx = np === 2 ? (i ? 1 : -1) * ((pw + 0.04) / 2) : 0; rb(g, linen, cx - pw / 2, y0 + mt - 0.01, zb + 0.1, cx + pw / 2, y0 + mt + 0.1, zb + 0.5, 0.04).rotation.x = -0.08; }
       };
@@ -763,7 +765,7 @@
       if (kind === 'pleat') { const n = Math.round(h * 0.75 / 0.03); for (let i = 0; i < n; i++) { const y = h - 0.06 - i * 0.03; const o1 = bx(g, cm, -w / 2, y - 0.03, z0 + 0.03, w / 2, y, z0 + 0.033); o1.rotation.x = i % 2 ? 0.55 : -0.55; } bx(g, rod, -w / 2, h - 0.05, z0 + 0.015, w / 2, h, z0 + 0.06); return; }
       const rl = new T.Mesh(cylGeo(0.011, 0.011, w + 0.12, 10), rod); rl.rotation.z = Math.PI / 2; rl.position.set(0, h - 0.04, z0 + 0.05); g.add(rl); sph(g, rod, -w / 2 - 0.07, h - 0.04, z0 + 0.05, 0.022); sph(g, rod, w / 2 + 0.07, h - 0.04, z0 + 0.05, 0.022);
       const pw = w * 0.34, n = Math.max(8, Math.round(pw / 0.045));
-      for (const sd of [-1, 1]) for (let i = 0; i < n; i++) { const t = i / n, x = sd * (w / 2 - t * pw) , amp = 0.03 + 0.012 * Math.sin(i * 1.3), zz = z0 + 0.05 + Math.sin(i * Math.PI * 0.9) * amp; const o = bx(g, cm, x - pw / n * 0.85, 0.02, zz - 0.006, x + pw / n * 0.85, h - 0.05, zz + 0.006); o.position.y += 0.0; }
+      for (const sd of [-1, 1]) { const xa = sd < 0 ? -w / 2 : w / 2 - pw; pleatPanel(g, cm, xa, xa + pw, 0.02, h - 0.06, z0 + 0.06, kind === 'sheer' ? 0.025 : 0.035, Math.max(3, Math.round(pw / 0.1))); }
       if (kind !== 'sheer') for (const sd of [-1, 1]) bx(g, plain(ikDark(c, 0.55), { roughness: 0.9 }), sd * (w / 2 - pw * 0.5) - 0.02, h * 0.42, z0 + 0.0, sd * (w / 2 - pw * 0.5) + 0.02, h * 0.42 + 0.035, z0 + 0.11);
     },
     ikPlant: (g, w, d, h, c, def) => {

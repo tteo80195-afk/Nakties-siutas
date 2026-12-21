@@ -118,6 +118,33 @@
         break;
       }
     }
+    // 1b. konstrukcinės kolonos (p.supports) – kaip sienos
+    for (const sc of p.supports || []) {
+      if (sc.kind !== 'column' || sc.level !== li || sc.x == null) continue;
+      const hs = N.colHalf ? N.colHalf(sc) : 7, R = [[sc.x - hs, sc.y - hs], [sc.x + hs, sc.y - hs], [sc.x + hs, sc.y + hs], [sc.x - hs, sc.y + hs]];
+      for (const o of L) if (!o.c.stairs && sat(o.P, R, TOL) && o.v[0] < 250) add(o, 'wall', `${name(o)} kerta kolonos vietą`);
+      for (const it of p.items || []) { // plokšti sieniniai daiktai (veidrodžiai, paveikslai) – irgi nelenda į koloną
+        if (it.level !== li || L.some((o) => o.it === it)) continue;
+        const c = DEF(it.cat); if (c.ceiling || c.outdoor || c.stairs || c.sym === 'rug' || /rug|runner|kilim/i.test(c.model || '') || isCurtain(c)) continue;
+        const dm = N.itemDims(it), P = G.itemPts(it, dm.w, dm.d);
+        if (zOf(it, c) < 250 && sat(P, R, TOL)) { const r0 = roomOf([it.x, it.y]); out.push({ id: it.id, room: r0 ? r0.id : null, kind: 'wall', msg: `${it.name || c.name || it.cat} kerta kolonos vietą` }); }
+      }
+    }
+    // 1c. pastogė: daiktas neturi lįsti pro stogo nuolydį (lubų aukštis kiekviename kampe ≥ daikto viršus)
+    {
+      const att = N.Attic && N.Attic.info ? N.Attic.info(p) : null;
+      if (att && att.li === li && N.Attic.ceilAt) {
+        for (const it of p.items || []) { // visi daiktai (ir veidrodžiai, paveikslai), išskyrus kilimus, lubų ir lauko
+          if (it.level !== li) continue;
+          const c = DEF(it.cat);
+          if (c.ceiling || c.outdoor || c.stairs || c.sym === 'rug' || /rug|runner|kilim/i.test(c.model || '') || isCurtain(c)) continue;
+          const dm = N.itemDims(it), z = zOf(it, c);
+          const top = /^(bed|crib|bunk)/.test(it.cat) ? Math.min(z + dm.h, z + 65) : z + dm.h;
+          const P = G.itemPts(it, dm.w, dm.d);
+          if (P.some((q) => N.Attic.ceilAt(p, q[0], q[1]) < top - 1)) { const r0 = roomOf([it.x, it.y]); out.push({ id: it.id, room: r0 ? r0.id : null, kind: 'roof', msg: `${it.name || c.name || it.cat} per aukštas po stogo nuolydžiu` }); }
+        }
+      }
+    }
     // 2. baldai tarpusavyje (rūšiuojama pagal x – tikrinamos tik persidengiančių ribų poros)
     for (const o of L) { let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; for (const q of o.P) { a0 = Math.min(a0, q[0]); a1 = Math.max(a1, q[0]); b0 = Math.min(b0, q[1]); b1 = Math.max(b1, q[1]); } o.bb = [a0, b0, a1, b1]; }
     const SX = L.slice().sort((a, b) => a.bb[0] - b.bb[0]);
@@ -153,6 +180,7 @@
       if (nx * ny > 120000) continue;
       const rw = WR.filter(({ w }) => w.rooms.includes(r.id) || (!w.derived));
       const ri = low.filter((o) => o.r === r || o.P.some((q) => G.inPoly(q, r.pts)));
+      if (!ri.some((o) => !o.c.stairs)) continue; // kambaryje be baldų (tik laiptai) siauras praėjimas – ne baldų, o plano geometrijos klaida (žr. normų patikrą)
       const clr = new Float32Array(nx * ny).fill(-1);
       const half = PASS / 2;
       const R = half + 1; // toliau nei praėjimo pusplotis atstumas nebesvarbus

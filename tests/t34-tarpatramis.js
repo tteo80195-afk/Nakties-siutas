@@ -169,9 +169,19 @@ const PROGS = [
   chk(/Tarpatramis 9,6 m > 7,2 m/.test(tN), 'PDF normų lape – „Tarpatramis 9,6 m > 7,2 m …“', (tN.match(/Tarpatramis[^.]{0,110}/) || [tN.slice(0, 80)])[0]);
   chk(/Tarpatramis 9,6 m > 7,2 m/.test(tP), 'PP pakete (10 skyrius, konstrukcijos) – radinys', (tP.match(/Tarpatramis[^.]{0,110}/) || [tP.slice(0, 80)])[0]);
 
-  // 5. 29 šablonai: nekeičiami; kurie įspėja ir kokie pasiūlymai
+  // 5. 29 šablonai. K3 (tyčinis pokytis, docs/golden-changes.md „K3“): bazinių šablonų atramos (laikančios vidinės sienos, sijos,
+  //    kolonos) – iš anksto apskaičiuotos ir saugomos N.TPL_BASE_FIX. Tikrinama: su pataisomis įspėjimų 0; kiekviena šablono atrama
+  //    pagrįsta (be pataisų tas šablonas įspėja „Tarpatramis > …“ ar „siena be atramos“); pasiūlymų logika – ant šablonų be pataisų.
   const T = await pg.evaluate(() => N.TEMPLATES.map((tp) => {
-    const p = N.normalize(tp.build()); p._rev = 1;
+    const fx = (N.TPL_BASE_FIX || {})[tp.id] || null, f0 = N.TPL_BASE_FIX;
+    const pf = N.normalize(tp.build()); pf._rev = 1;
+    const warnFix = N.Struct.check(pf).filter((f) => f.code === 'str-span' || f.code === 'str-offset').length;
+    const structFix = !!(Object.values(pf.wallProps || {}).some((x) => x && x.bearing) || (pf.supports || []).length);
+    N.TPL_BASE_FIX = Object.assign({}, f0); delete N.TPL_BASE_FIX[tp.id];
+    let p;
+    try { p = N.normalize(tp.build()); } finally { N.TPL_BASE_FIX = f0; }
+    p._rev = 1;
+    const need = N.Struct.check(p).filter((f) => f.code === 'str-span' || f.code === 'str-offset').length;
     const F = N.Struct.check(p).filter((f) => f.code === 'str-span');
     const rows = F.map((f) => {
       const P = N.Span.proposals(p, f);
@@ -179,10 +189,13 @@ const PROGS = [
       if (P[0]) { const c = N.clone(p); c._rev = 5; N.Core.Structure.applyOps(c, P[0].ops); cleared = !N.Struct.check(c).some((g) => g.code === 'str-span' && g.level === f.level && g.bay.kind === f.bay.kind && g.bay.rect.x0 < f.bay.rect.x1 && g.bay.rect.x1 > f.bay.rect.x0 && g.bay.rect.y0 < f.bay.rect.y1 && g.bay.rect.y1 > f.bay.rect.y0); }
       return { lv: N.levelName(f.level), kind: f.bay.kind, val: f.val, lim: f.lim, props: P.map((x) => x.k + ': ' + x.label), cleared };
     });
-    return { id: tp.id, struct: !!(Object.values(p.wallProps || {}).some((x) => x && x.bearing) || (p.supports || []).length), rows };
+    return { id: tp.id, struct: !!(Object.values(p.wallProps || {}).some((x) => x && x.bearing) || (p.supports || []).length), structFix, fixHas: !!(fx && (fx.bear || fx.sup)), warnFix, need, rows };
   }));
   const warnT = T.filter((x) => x.rows.length);
-  chk(T.length === 29 && T.every((x) => !x.struct), `29 šablonai nekeisti (be laikančių vidinių sienų ir sijų); įspėja ${warnT.length}: ${warnT.map((x) => x.id).join(', ')}`);
+  chk(T.length === 29 && T.every((x) => !x.struct), `29 šablonų geometrija be pataisų – be laikančių vidinių sienų ir sijų; be pataisų įspėja ${warnT.length}: ${warnT.map((x) => x.id).join(', ')}`);
+  chk(T.every((x) => !x.warnFix), `K3: su pataisomis (N.TPL_BASE_FIX) įspėjimų „Tarpatramis“ / „siena be atramos“ – 0`, T.filter((x) => x.warnFix).map((x) => x.id + ' ' + x.warnFix).join(', '));
+  const unj = T.filter((x) => x.structFix && !(x.fixHas && x.need > 0));
+  chk(!unj.length, `K3: atramos pagrįstos – ${T.filter((x) => x.structFix).length} šablonų su laikančiomis sienomis / sijomis, visi be jų įspėja`, unj.map((x) => x.id).join(', '));
   const allRows = warnT.flatMap((x) => x.rows), withP = allRows.filter((r) => r.props.length), clr = allRows.filter((r) => r.cleared);
   chk(withP.length >= allRows.length * 0.8 && clr.length === withP.length, `šablonų laukai: ${allRows.length}, su pasiūlymu ${withP.length}, pirmas pasiūlymas pašalina įspėjimą ${clr.length}/${withP.length}`);
 

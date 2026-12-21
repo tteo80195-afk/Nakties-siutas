@@ -261,6 +261,7 @@
     });
     // susieti v1 augalai (d-furn.js): grupė arba InstancedMesh matrica mastelyje (nubraižytas dydis = brandus)
     const ctx = view.ctx || {};
+    view._instIdx = null; // instancijų indeksas perskaičiuojamas kaskart: kiti sluoksniai (d-furn / apdaila) gali perstatyti InstancedMesh po rebuild
     if (ctx.pick) {
       const idx = view._instIdx || (view._instIdx = (() => { const m = new Map(); view.root.children.forEach((o) => { if (o.isInstancedMesh && o.userData.instIds) o.userData.instIds.forEach((id, k) => { if (!m.has(id)) m.set(id, []); m.get(id).push([o, k]); }); }); return m; })());
       S.objects(p).filter((o) => o.linked && o.kind === 'plant' && o.item).forEach((o) => {
