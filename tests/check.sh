@@ -148,6 +148,8 @@ echo "--- E5 šablonai, filtras, vedlys (P)"; timeout 600 node $R/tests/p-sablon
 echo "--- E13b tuštuma, pastogė, lubų aukštis (P)"; timeout 600 node $R/tests/p-erdves.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- E12 apsaugos (P)"; timeout 600 node $R/tests/p-apsaugos.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Kritikas 3 (P)"; timeout 1200 node $R/tests/p-kritikas3.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Kritikas 4 (P)"; timeout 1200 node $R/tests/p-kritikas4.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Sparta: commit trukmė (P)"; timeout 1200 node $R/tests/p-sparta-commit.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- E12 chaosas 300 veiksmų (P)"; timeout 1200 node $R/tests/p-chaosas.js 12 300 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- E5 vedlio deriniai, greitai (P)"; timeout 1200 node $R/tests/p-vedlys-deriniai.js --greitai 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- auksiniai vaizdai (V2-E0)"; timeout 900 node "$R/tests/golden.js" --check 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
