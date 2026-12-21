@@ -284,7 +284,7 @@
   P._nearLight = function () {
     if (this.sunNear || !this.sun) return this.sunNear;
     const L = (this.sunNear = new T.DirectionalLight('#ffffff', 0));
-    L.castShadow = true;
+    L.castShadow = !!(Q[this.gfxLevel] && Q[this.gfxLevel].near); // kaip lygis – be perkompiliavimo pirmame kadre
     L.shadow.bias = this.sun.shadow.bias; L.shadow.normalBias = this.sun.shadow.normalBias * 0.6;
     L.shadow.mapSize.set(2048, 2048);
     L.shadow.autoUpdate = false;
@@ -327,7 +327,8 @@
   };
   P._recompile = function () { this.scene.traverse((o) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => (m.needsUpdate = true)); }); };
 
-  { const sp = P.setProject; P.setProject = function () { this._nearLight(); return sp.apply(this, arguments); }; }
+  // kokybė ir šešėlių tipas nustatomi PRIEŠ pirmą scenos statybą – kitaip pirmame kadre visos medžiagos perkompiliuojamos (ilga užduotis ~1 s)
+  { const sp = P.setProject; P.setProject = function () { if (!this.gfxLevel) this.setQuality(LS('nk-gfx') || 'auto'); this._nearLight(); return sp.apply(this, arguments); }; }
   /* ---------- Šešėlių žemėlapis – ne kiekvieną kadrą (sparta) ----------
    * Anksčiau šešėliai buvo perpiešiami kiekvienam kadrui (visa scena dar kartą). Dabar – tik kai kas nors pasikeitė: perstatyta scena,
    * šviesa / saulė, matomi aukštai, šešėlių kaskada pasislinko; be to, kol vaizdas keičiasi, ne dažniau kaip kas 0,7 s (daiktų tempimas ir pan.). */
