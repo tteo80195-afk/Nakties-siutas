@@ -1204,5 +1204,48 @@
     delete res._done;
     return res;
   };
+  /**
+   * Etiketės vieta 2D plane BE baldų: stačiakampis tw × th (cm) visas kambario viduje ir nepersidengiantis su baldų kontūrais.
+   * Grąžina [x, y] (stačiakampio centras, arčiausiai kambario centro) arba null, jei laisvos vietos nėra (tada plano braižytojas
+   * palieka įprastą N.labelPoint). Kiekvienam baldui paliekamas 4 cm tarpas. Neskaičiuojami: lubų daiktai, kilimai, sieniniai plokšti daiktai.
+   */
+  N.labelSpot = (p, r, tw, th) => {
+    if (!p || !r || !r.pts || r.pts.length < 3) return null;
+    const hw = tw / 2 + 2, hh = th / 2 + 2;
+    const rects = [];
+    for (const it of p.items) {
+      if (it.level !== r.level || !G.inPoly([it.x, it.y], r.pts)) continue;
+      const d = DEF(it.cat);
+      if (!d || d.ceiling || d.model === 'rug' || d.model === 'ikRug') continue;
+      const dm = N.itemDims(it);
+      if (d.sym === 'thin' && dm.d < 8) continue;
+      const a = ((it.rot || 0) * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a), ex = dm.w / 2 + 4, ey = dm.d / 2 + 4;
+      rects.push({ x: it.x, y: it.y, c, sn, ex, ey, r: Math.hypot(ex, ey) });
+    }
+    // ašiai lygiagretus stačiakampis (centras q, pusės hw, hh) kertasi su pasuktu stačiakampiu (SAT)
+    const hit = (q, R) => {
+      if (Math.hypot(q[0] - R.x, q[1] - R.y) > R.r + Math.hypot(hw, hh)) return false;
+      const dx = q[0] - R.x, dy = q[1] - R.y;
+      // R ašys
+      const ux = R.c, uy = R.sn, vx = -R.sn, vy = R.c;
+      if (Math.abs(dx * ux + dy * uy) > R.ex + hw * Math.abs(ux) + hh * Math.abs(uy)) return false;
+      if (Math.abs(dx * vx + dy * vy) > R.ey + hw * Math.abs(vx) + hh * Math.abs(vy)) return false;
+      // x, y ašys
+      if (Math.abs(dx) > hw + R.ex * Math.abs(ux) + R.ey * Math.abs(vx)) return false;
+      if (Math.abs(dy) > hh + R.ex * Math.abs(uy) + R.ey * Math.abs(vy)) return false;
+      return true;
+    };
+    const bb = G.bbox(r.pts), c0 = N.labelPoint ? N.labelPoint(r.pts) : G.centroid(r.pts);
+    const inside = (q) => [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh], [0, -hh], [0, hh], [-hw, 0], [hw, 0]].every(([ox, oy]) => G.inPoly([q[0] + ox, q[1] + oy], r.pts));
+    let best = null, bd = 1e12;
+    const step = 10;
+    for (let x = bb.x0 + hw; x <= bb.x0 + bb.w - hw; x += step) for (let y = bb.y0 + hh; y <= bb.y0 + bb.h - hh; y += step) {
+      const q = [x, y], dd = (x - c0[0]) ** 2 + ((y - c0[1]) * 1.3) ** 2;
+      if (dd >= bd || !inside(q)) continue;
+      if (rects.some((R) => hit(q, R))) continue;
+      best = q; bd = dd;
+    }
+    return best;
+  };
   N._furnishDebug = { roomCtx, overlap, insidePoly, localRect, PLANS, kitchenSet, loungeSet, diningSet, context, compCands, cornersOf, cornerTry, legList, decorRoom, curtains };
 })();
