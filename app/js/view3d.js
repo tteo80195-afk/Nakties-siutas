@@ -5380,14 +5380,22 @@ function isoMetal(color, o) {
       const zLo = Math.min.apply(null, zs) - 25, zHi = Math.max.apply(null, zs);
       const meta = { stage: 'roof', level: main.level, part: main.level < N.topLevel(p) ? 'exproof' : 'roof', baseY: M(main.yb) };
       const A = [c.x - w / 2, c.y - d / 2], u = [1, 0], n = [0, 1];
-      if (kind === 'steel') {
-        const r = M(w / 2), C = (z) => new T.Vector3(M(c.x), M(z), M(c.y));
-        pipeTube(b, meta, metal, C(zLo), C(zTop), r);
-        pipeTube(b, meta, metal, C(zTop), C(zTop + 8), r * 1.25);            // lietaus gaubtas
-        pipeTube(b, meta, metal, C(zHi - 2), C(zHi + 14), r * 1.35);         // apskardos apvadas prie stogo
+      if (kind === 'steel-sq') { // nerūdijančio plieno kvadratinis: dvisienė dėžė su lietaus gaubtu (stogelis) ir apskarda
+        const ss = plain('#c9ccd0', { metalness: 0.85, roughness: 0.28 }), sx = { pn: ss, nn: ss, end0: ss, end1: ss, top: ss };
+        b.obox(meta, A, u, n, 0, w, 0, d, M(zLo), M(zTop), sx);
+        b.obox(meta, A, u, n, -3, w + 3, -3, d + 3, M(zHi - 2), M(zHi + 10), sx);
+        b.obox(meta, A, u, n, -4, w + 4, -4, d + 4, M(zTop), M(zTop + 3), { pn: ss, nn: ss, end0: ss, end1: ss, top: ss, bot: ss });
+        for (const [x0, x1] of [[2, w * 0.3], [w * 0.7, w - 2]]) b.obox(meta, A, u, n, x0, x1, 2, d - 2, M(zTop - 8), M(zTop), { pn: ss, nn: ss, end0: ss, end1: ss, top: ss });
         continue;
       }
-      const sm = kind === 'vent' ? plain('#d8d8d4', { roughness: 0.8 }) : matOf(c.mat || 'fac-plaster-white');
+      if (kind === 'steel' || kind === 'steel-black') {
+        const r = M(w / 2), C = (z) => new T.Vector3(M(c.x), M(z), M(c.y)), mt = kind === 'steel-black' ? plain('#1d1f22', { metalness: 0.5, roughness: 0.5 }) : metal;
+        pipeTube(b, meta, mt, C(zLo), C(zTop), r);
+        pipeTube(b, meta, mt, C(zTop), C(zTop + 8), r * 1.25);
+        pipeTube(b, meta, mt, C(zHi - 2), C(zHi + 14), r * 1.35);
+        continue;
+      }
+      const sm = kind === 'vent' ? plain('#d8d8d4', { roughness: 0.8 }) : matOf(c.mat || (kind === 'clinker' ? 'fac-brick-red' : kind === 'stone' ? 'fac-stone' : 'fac-plaster-white'));
       const shaft = { pn: sm, nn: sm, end0: sm, end1: sm };
       b.obox(meta, A, u, n, 0, w, 0, d, M(zLo), M(zTop), shaft);
       b.obox(meta, A, u, n, -3, w + 3, -3, d + 3, M(zHi - 2), M(zHi + 9), { pn: metal, nn: metal, end0: metal, end1: metal, top: metal }); // apskarda prie stogo
@@ -28338,6 +28346,7 @@ function isoMetal(color, o) {
     K.hooks.push(buildArch);
     K.hooks.push(buildGarageRamps);
     K.hooks.push(buildShutters);
+    K.hooks.push(buildRoofAccessories);
     K.hooks.push(buildHouseNumber);
 
     function buildArch(ctx) {
@@ -28351,6 +28360,58 @@ function isoMetal(color, o) {
     }
 
 
+    /** Sniego užtvarai per visą karnizą (p.exterior.snowRoof) ir stogo lipynė (p.exterior.roofLadder). */
+    function buildRoofAccessories(ctx) {
+      const p = ctx.p, A = N.IsoreArch, ex = p.exterior || {};
+      if (!A || (!(ex.snowRoof && ex.snowRoof.style) && !(ex.roofLadder && ex.roofLadder.style)) || !N.RoofGeo) return;
+      const mR = N.RoofGeo.model(p), recOf = {}; mR.roofs.forEach((r) => { recOf[r.id] = r; });
+      const top = N.topLevel(p), b = ctx.batch, V3 = (x, y, z) => new T.Vector3(K.M(x), K.M(z), K.M(y));
+      const metaOf = (rec, tag) => ({ stage: rec.level < 0 ? 'found' : 'roof', level: rec.level, part: rec.level < top ? 'exproof' : 'roof', baseY: K.M(rec.yb), zone: tag });
+      if (ex.snowRoof && ex.snowRoof.style) {
+        const st = A.SNOW_STYLES[ex.snowRoof.style] || A.SNOW_STYLES.tube, rows = st[3], kind = ex.snowRoof.style, tube = K.plain('#2f3338', { metalness: 0.6, roughness: 0.4 }), brk = K.plain('#26282b', { metalness: 0.5, roughness: 0.5 });
+        for (const ch of A.eaveChains(p)) {
+          const rec = recOf[ch.roof]; if (!rec) continue;
+          const meta = K.lodMeta(metaOf(rec, 'snowroof'), 1, 'snowroof'), n = ch.pts.length, ns = ch.closed && n > 2 ? n : n - 1;
+          for (let i = 0; i < ns; i++) {
+            const a = ch.pts[i], c = ch.pts[(i + 1) % n], dx = c[0] - a[0], dy = c[1] - a[1], L = Math.hypot(dx, dy); if (L < 40) continue;
+            const u = [dx / L, dy / L]; let nn = [-u[1], u[0]];
+            const zAt = (x, y) => N.RoofGeo.surfaceAt(mR, x, y), mx = (a[0] + c[0]) / 2, my = (a[1] + c[1]) / 2, z1 = zAt(mx + nn[0] * 40, my + nn[1] * 40), z2 = zAt(mx - nn[0] * 40, my - nn[1] * 40);
+            if ((z2 != null ? z2 : -1e9) > (z1 != null ? z1 : -1e9)) nn = [-nn[0], -nn[1]]; // nn – į stogo vidų (kylant)
+            for (let row = 0; row < rows; row++) {
+              const off = 50 + row * 90, p0 = [a[0] + nn[0] * off + u[0] * 15, a[1] + nn[1] * off + u[1] * 15], p1 = [c[0] + nn[0] * off - u[0] * 15, c[1] + nn[1] * off - u[1] * 15];
+              const za = zAt(p0[0], p0[1]), zb = zAt(p1[0], p1[1]); if (za == null || zb == null) continue;
+              const seg = kind === 'hooks' ? Math.max(1, Math.floor((L - 30) / 80)) : 1, y0 = 6;
+              for (let k = 0; k < seg; k++) {
+                const t0 = kind === 'hooks' ? k / seg + 0.1 / seg : 0, t1 = kind === 'hooks' ? (k + 1) / seg - 0.1 / seg : 1, q0 = [p0[0] + (p1[0] - p0[0]) * t0, p0[1] + (p1[1] - p0[1]) * t0], q1 = [p0[0] + (p1[0] - p0[0]) * t1, p0[1] + (p1[1] - p0[1]) * t1];
+                const z0 = za + (zb - za) * t0 + y0, z1b = za + (zb - za) * t1 + y0;
+                if (kind === 'grille') { const h0 = 12; for (const [dz, rr] of [[0, 1.0], [h0 / 2, 0.8], [h0, 1.0]]) K.pipeTube(b, meta, tube, V3(q0[0], q0[1], z0 + dz), V3(q1[0], q1[1], z1b + dz), K.M(rr)); }
+                else if (kind === 'hooks') { K.pipeTube(b, meta, tube, V3(q0[0], q0[1], z0), V3(q1[0], q1[1], z1b), K.M(0.9)); }
+                else K.pipeTube(b, meta, tube, V3(q0[0], q0[1], z0), V3(q1[0], q1[1], z1b), K.M(1.4));
+              }
+              const nb = Math.max(2, Math.floor(L / 60));
+              for (let k = 0; k <= nb; k++) { const t = k / nb, q = [p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t], zz = za + (zb - za) * t; K.pipeTube(b, meta, brk, V3(q[0], q[1], zz - 1), V3(q[0], q[1], zz + 6), K.M(1.2)); }
+            }
+          }
+        }
+      }
+      if (ex.roofLadder && ex.roofLadder.style) {
+        const lad = A.roofLadder(p), rec = lad && recOf[lad.roof];
+        if (lad && rec) {
+          const col = ex.roofLadder.style === 'black' ? '#1d1f22' : '#aeb3b8', rail = K.plain(col, { metalness: 0.7, roughness: 0.4 }), meta = K.lodMeta(metaOf(rec, 'roofladder'), 1, 'roofladder'), metaB = metaOf(rec, 'roofladder');
+          const gx = lad.face.pl.a, gy = lad.face.pl.b, nz = Math.sqrt(1 + gx * gx + gy * gy), nrm = [-gx / nz, -gy / nz, 1 / nz];
+          const lat = (s2) => [lad.a[0] + lad.u[0] * s2, lad.a[1] + lad.u[1] * s2], Zp = (q) => lad.face.pl.a * q[0] + lad.face.pl.b * q[1] + lad.face.pl.c;
+          const L = lad.len * 100, dx = lad.b[0] - lad.a[0], dy = lad.b[1] - lad.a[1], dz = lad.b[2] - lad.a[2];
+          for (const s2 of [-22, 22]) {
+            const a2 = lat(s2), b2 = [a2[0] + dx, a2[1] + dy], za = Zp(a2) + 11 * nrm[2] + 0, zb = Zp(b2) + 11 * nrm[2];
+            K.pipeTube(b, metaB, rail, V3(a2[0] + nrm[0] * 11, a2[1] + nrm[1] * 11, za), V3(b2[0] + nrm[0] * 11, b2[1] + nrm[1] * 11, zb), K.M(1.5));
+          }
+          const nr = Math.max(3, Math.floor(L / 33));
+          for (let k = 0; k <= nr; k++) { const t = k / nr, q = [lad.a[0] + dx * t, lad.a[1] + dy * t], zq = lad.a[2] + dz * t, p0 = lat(-22), p1 = lat(22), o = [q[0] - lad.a[0], q[1] - lad.a[1]]; K.pipeTube(b, meta, rail, V3(p0[0] + o[0] + nrm[0] * 11, p0[1] + o[1] + nrm[1] * 11, zq + 11 * nrm[2]), V3(p1[0] + o[0] + nrm[0] * 11, p1[1] + o[1] + nrm[1] * 11, zq + 11 * nrm[2]), K.M(1.1)); }
+          const nb = Math.max(2, Math.floor(L / 120));
+          for (let k = 0; k <= nb; k++) for (const s2 of [-22, 22]) { const t = k / nb, a2 = lat(s2), q = [a2[0] + dx * t, a2[1] + dy * t], zq = lad.a[2] + dz * t; K.pipeTube(b, meta, rail, V3(q[0], q[1], zq - 0.5), V3(q[0] + nrm[0] * 11, q[1] + nrm[1] * 11, zq + 11 * nrm[2]), K.M(1.0)); }
+        }
+      }
+    }
     /** Namo numeris (p.exterior.houseNumber = { text, style }): lentelė šalia įėjimo durų (kitoje pusėje nei pašto dėžutė), ~1,6 m aukštyje. */
     function buildHouseNumber(ctx) {
       const p = ctx.p, hn = p.exterior && p.exterior.houseNumber, G = N.G;
@@ -28746,6 +28807,37 @@ function isoMetal(color, o) {
         else if (kind === 'flood') { bx(-9, 9, 0, 3, -7, 7); bx(-8, 8, 3, 11, -6, 5); bx(-6.5, 6.5, 10.6, 11.4, -4.5, 3.5, glow); tb(5, 6, 8, 11.5, 3.2); }
         else if (kind === 'twin') { bx(-11, 11, 0, 2.4, -4, 4); for (const q of [-8, 8]) { tb(3, -2, 5, 5, 0.1); bx(q - 3.5, q + 3.5, 2.4, 11, -4.5, 3.5); bx(q - 2.6, q + 2.6, 11, 11.6, -3.6, 2.6, glow); } }
         else { bx(-3.5, 3.5, 0, 0.9, -3.5, 3.5); bx(-2.4, 2.4, 0.9, 1.3, -2.4, 2.4, glow); } // žymeklis
+      }
+      /* ---------- Elektromobilio įkroviklis (lauke): sieninis / stulpelis; kabelis, LED, laikiklis ---------- */
+      evcharger() {
+        const { a, pr } = this, m = a.w / 2, rc = pr.rc || '#f1f1ee', kind = pr.kind, y0 = 125;
+        const body = K.plain(rc, { roughness: 0.35 }), dark = K.plain('#1b1c1e', { roughness: 0.5 }), led = K.plain('#57c26a', { roughness: 0.3, emissive: '#57c26a', emissiveIntensity: 1.0 }), cab = K.plain('#16171a', { roughness: 0.8 });
+        const bx = (s0, s1, h0, h1, ya, yb, mt) => this.box(m + s0, m + s1, h0, h1, ya, yb, mt || body, this.meta);
+        const tb = (h0, ya, h1, yb, r, mt) => K.pipeTube(this.b, this.meta, mt || cab, this.V(m, h0, ya), this.V(m, h1, yb), K.M(r));
+        if (kind === 'post' || kind === 'post2') {
+          const g = this.ground(m, a.d / 2) - this.z0, hh = (a.h || 140), two = kind === 'post2', wd = two ? 17 : 10;
+          bx(-wd, wd, 3, a.d - 4, g, g + 6, K.plain('#8d8b86', { roughness: 0.9 }));
+          bx(-wd + 2, wd - 2, 6, a.d - 7, g + 6, g + hh);
+          for (const q of two ? [-8, 8] : [0]) { bx(q - 4, q + 4, a.d - 7, a.d - 6.2, g + hh * 0.66, g + hh * 0.9, dark); bx(q - 1.5, q + 1.5, a.d - 6.2, a.d - 5.8, g + hh * 0.86, g + hh * 0.88, led); tb(a.d - 6, g + hh * 0.5, a.d + 3, g + hh * 0.35, 1.6); }
+        } else if (kind === 'mini') { bx(-9, 9, 0, 9, y0 - 14, y0 + 14); bx(-1.5, 1.5, 9, 9.4, y0 + 5, y0 + 9, led); bx(-6, 6, 9, 9.3, y0 - 8, y0 + 2, dark); }
+        else if (kind === 'flush') { bx(-11, 11, 0, 2, y0 - 16, y0 + 16, dark); bx(-8, 8, 2, 3, y0 - 12, y0 + 12, body); bx(-2, 2, 3, 3.4, y0 + 7, y0 + 9, led); }
+        else {
+          bx(-11, 11, 0, 13, y0 - 20, y0 + 20); bx(-8, 8, 13, 13.5, y0 - 4, y0 + 15, dark); bx(-2.5, 2.5, 13.5, 14, y0 + 11, y0 + 13, led);
+          bx(-4, 4, 12, 17, y0 - 17, y0 - 10, dark); tb(15, y0 - 14, 15, y0 - 24, 1.6); // jungtis ir kabelis
+          if (kind === 'cable') { bx(-12, 12, 12.5, 15, y0 - 38, y0 - 24, dark); for (let i = 0; i < 5; i++) tb(15 + i * 0.2, y0 - 14 - i * 2, 13, y0 - 44, 1.7); }
+          if (kind === 'canopy') bx(-16, 16, -0.5, 24, y0 + 20, y0 + 24, K.plain('#3a3d41', { roughness: 0.5, metalness: 0.4 }));
+        }
+      }
+      /* ---------- Lauko elektros lizdas ---------- */
+      outlet() {
+        const { a, pr } = this, m = a.w / 2, kind = pr.kind, rc = pr.rc || '#8d9196', y0 = (a.h || 45), body = K.plain(rc, { roughness: 0.55 }), dark = K.plain('#1b1c1e', { roughness: 0.6 });
+        const bx = (s0, s1, h0, h1, ya, yb, mt) => this.box(m + s0, m + s1, h0, h1, ya, yb, mt || body, this.meta);
+        if (kind === 'post3') { const g = this.ground(m, a.d / 2) - this.z0; bx(-5, 5, 2, a.d - 2, g, g + (a.h || 75), K.plain('#2f3338', { roughness: 0.5, metalness: 0.4 })); for (const k of [-3.4, 0, 3.4]) bx(k - 1.4, k + 1.4, a.d - 2, a.d - 1.2, g + 50, g + 58, dark); }
+        else if (kind === 'cee') { bx(-7, 7, 0, 7, y0 - 9, y0 + 9); bx(-4.5, 4.5, 7, 9.5, y0 - 5, y0 + 5, K.plain('#8f1a14', { roughness: 0.5 })); }
+        else if (kind === 'double') { bx(-4, 4, 0, 4.2, y0 - 10, y0 + 10); for (const q of [-5, 5]) { bx(-2.2, 2.2, 4.2, 4.8, y0 + q - 2.2, y0 + q + 2.2, dark); } }
+        else if (kind === 'cover') { bx(-4, 4, 0, 4, y0 - 5, y0 + 5); bx(-4.2, 4.2, 4, 5.6, y0 - 5.2, y0 + 5.4, body); bx(-2, 2, 5.6, 6.2, y0 + 3, y0 + 4.2, dark); }
+        else if (kind === 'usb') { bx(-4, 4, 0, 4, y0 - 6, y0 + 6); bx(-2.2, 2.2, 4, 4.6, y0 - 1, y0 + 3, dark); bx(-2, 2, 4, 4.5, y0 - 5, y0 - 3.5, K.plain('#4aa3ff', { roughness: 0.4 })); }
+        else { bx(-4, 4, 0, 4, y0 - 5, y0 + 5); bx(-2.2, 2.2, 4, 4.6, y0 - 2.2, y0 + 2.2, dark); }
       }
       carport() {
         const { a, pr } = this, w = a.w, d = a.d, H = a.h || 250, fm = pr.frame === 'wood' ? this.wood : K.plain(pr.frame === 'alu' ? '#9aa0a6' : '#2f3338', { metalness: pr.frame === 'wood' ? 0 : 0.55, roughness: 0.45 });
