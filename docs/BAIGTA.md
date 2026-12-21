@@ -2,7 +2,7 @@
 
 **Produktas galutinis, kai visi žalia.**
 
-**Galutinis pilnas paleidimas: naktis-cedreo 1687c5b (Suliejimas 13:47), 13:54–14:26 UTC** (`KOKYBE_VISI=1 node tests/kokybe/vartai.js`). Verdiktas 14:30: **naujai paraudusių žalių eilučių nėra** (vartų „PARAUDO 5, 16“ – susiejimo artefaktai: 5 – nauja pradžios vietos patikra, 16 – naujas (C) matas, ne regresijos). Bet **7 eilutės (2a, 5a, 6, 7, 7a, 8, 10) be pilno rezultato** – fuzz 500, visi šablonai, pasiekiamumas, ribos nutraukti ties 20 min riba; perleidžiama (riba 45 min), įrašysiu. Vėlesni P suliejimai (ce4df83…) – greiti vartai.
+**Galutinis pilnas paleidimas: naktis-cedreo 1687c5b (Suliejimas 13:47), 13:54–14:26 UTC** (`KOKYBE_VISI=1 node tests/kokybe/vartai.js`). Verdiktas 14:30: **naujai paraudusių žalių eilučių nėra** (vartų „PARAUDO 5, 16“ – susiejimo artefaktai: 5 – nauja pradžios vietos patikra, 16 – naujas (C) matas, ne regresijos). Perleista po 14:26 (riba 45 min): 2a, 5a, 6, 7a, 8, 10 – įrašyta; **7 (fuzz 500) – dar vyksta** – fuzz 500, visi šablonai, pasiekiamumas, ribos nutraukti ties 20 min riba; perleidžiama (riba 45 min), įrašysiu. Vėlesni P suliejimai (ce4df83…) – greiti vartai.
 
 Pildo KOKYBĖ (Q) po kiekvieno P suliejimo, tik iš to paleidimo rezultatų (testai `tests/kokybe-*.js`, ataskaita `docs/reports/kokybe.md`). Būsena: ✅ žalia · ❌ raudona · ⚠️ mano testas žalias, bet kritikas mato klaidų · ⏳ laukia (testas dar vyksta) · ➖ nepatikrinta.
 
@@ -10,15 +10,15 @@ Pildo KOKYBĖ (Q) po kiekvieno P suliejimo, tik iš to paleidimo rezultatų (tes
 |---|---|---|---|---|---|---|---|
 | 1 | Kiaurai sienas su durimis (V1) | 0 % | **0,9 %** (25 / 2908 bandymų, 20 / 108 šablonų; ab04 – visuose) | ❌ | 2276bd5 | 2026-12-21 | `kokybe-vaikscioti` (1, kas 3-ias šablonas) |
 | 2 | Slaptos durys teisingoje vietoje (N1) | 100 % | **0 klaidų** (VISI); kritikas: 0 / 4671 | ✅ | 1687c5b | 2026-12-21 | `kokybe-kritika31` (N1) |
-| 2a | Pro atidarytas slaptas duris įeinama (N2) | 100 % | ⏳ perleidžiama (pilname paleidime viršyta 20 min riba – apkrova); paskutinė greita imtis bf61efe: žr. vartai.md | ⏳ | 1687c5b | 2026-12-21 | perleidžiama |
+| 2a | Pro atidarytas slaptas duris įeinama (N2) | 100 % | atidarius įeinama **271 / 290 (93 %)**; uždarius nepraeinama **0 / 290** ✅; N1 durys teisingoje vietoje 290 / 290 ✅ | ❌ | 1687c5b | 2026-12-21 | `kokybe-pasiekiamumas` (2, VISI) |
 | 3 | Trečiu asmeniu veikėjas nematomas (V2 / N4) | 0 % padėčių | **3,2 %** kadrų (23 / 728; 8 šablonai) | ❌ | 1687c5b | 2026-12-21 | `kokybe-vaikscioti` (3) |
 | 4 | „Spustelėk ir eik“ nesėkmės (V3) | 0 | greita imtis: maršrutai **0 / 20**, pro duris **0 / 70** ✅ (2276bd5 pilna imtis: 295 / 798) – pilna imtis laukia 13:50 | ✅ | 8958100 | 2026-12-21 | `kokybe-vaikscioti` (2, 5) |
 | 5 | Kiaurai baldų / laiptų šonų / tvorų | 0 % | baldai **0 / 2735**, laiptų anga **0 / 85**, tvora **0 / 468** ✅ (52 šablonai); atskirai: trečiu asmeniu pradžia baldo viduje 1 / 52 | ✅ | 1687c5b | 2026-12-21 | `kokybe-kliutys` (VISI) |
-| 5a | Kiekvienas kambarys pasiekiamas pėsčiomis nuo įėjimo (su baldais) | 0 nepasiekiamų | ⏳ perleidžiama (pilname paleidime viršyta 20 min riba – apkrova); paskutinė greita imtis bf61efe: žr. vartai.md | ⏳ | 1687c5b | 2026-12-21 | perleidžiama |
+| 5a | Kiekvienas kambarys pasiekiamas pėsčiomis nuo įėjimo (su baldais) | 0 nepasiekiamų | **893 / 4381 (20,4 %)**, 138 / 311 šablonų: dėl baldo **40** (I); ne dėl baldo 853 – **ištisas aukštas nepasiekiamas 692** (laiptai; tikėtina sraigtinių laiptų klaida, eil. 9), atskiras kambarys (sienos / durys / angos) **161** (P); kritikas: 4,1 % (180 / 4381) – kitas metodas (mano – tikra žaidimo fizika) | ❌ | 1687c5b | 2026-12-21 | `kokybe-pasiekiamumas` (VISI) |
 | 6 | Visi šablonai: konsolės klaidos / įspėjimai / baldai per stogą | 0 / 0 / 0 | 311 rodomų šablonų: klaidų **0**, įspėjimų atidarant **0**; **įkeliant – three.js „build/three.min.js deprecated“** ❌; baldai per stogą **0** ✅; normų įspėjimų 0 ✅; sklype 0 ✅. Atskirai: baldai per sienas **31 / 311** (veidrodžiai, unitazai, spinta; 9be7c18 – 1) → I / FABLE | ❌ | 1687c5b | 2026-12-21 | `kokybe-sablonai` (VISI) |
-| 7a | Greitas namas be normų įspėjimų (P1) | 0 | ⏳ perleidžiama (pilname paleidime viršyta 20 min riba – apkrova); paskutinė greita imtis bf61efe: žr. vartai.md | ⏳ | 1687c5b | 2026-12-21 | perleidžiama |
+| 7a | Greitas namas be normų įspėjimų (P1) | 0 | **2 / 30** derinių su įspėjimais | ❌ | 1687c5b | 2026-12-21 | `kokybe-ribos` (C) |
 | 7 | Durni dizainai (fuzz ≥ 500): atmesti su paaiškinimu, 0 € įkainota | 100 % / 0 | ⏳ perleidžiama (pilname paleidime viršyta 20 min riba – apkrova); paskutinė greita imtis bf61efe: žr. vartai.md | ⏳ | 1687c5b | 2026-12-21 | perleidžiama |
-| 8 | Siena už sklypo | 0 | ⏳ perleidžiama (pilname paleidime viršyta 20 min riba – apkrova); paskutinė greita imtis bf61efe: žr. vartai.md | ⏳ | 1687c5b | 2026-12-21 | perleidžiama |
+| 8 | Siena už sklypo | 0 | laukai, tempimas, K2 ✅; šablonai 0 / 311 ✅ | ✅ | 1687c5b | 2026-12-21 | `kokybe-ribos`, `kokybe-sablonai` (c) |
 | 9 | Visi laiptų tipai: matomi iš viršaus ir 0 įstrigimų | 0 | tiesūs, L, U, į rūsį ✅; **sraigtiniai – neužlipami** (įstringama 1,98 m) ❌; lipant tiesiais trečiu asmeniu figūra matoma 5 / 6 | ❌ | 1687c5b | 2026-12-21 | `kokybe-vaikscioti` (4) |
 | 10 | Z-fighting detektorius | 0 plokštumų | **103 / 104** tikrintų šablonų: gatvės šiukšliadėžės ↔ gatvė (`ground/det-bin` ↔ `ground/gl-street`), bordiūras ↔ zona (`ground/det-kerb`) → GRAFIKA LAUKAS | ❌ | 1687c5b | 2026-12-21 | `kokybe-sablonai` (g, VISI) |
 | 10a | Kolonos nestovi ant baldų / durų angose | 0 | per baldus **13 / 136**, durų angose **14 / 136** | ❌ | 1687c5b | 2026-12-21 | `kokybe-kolonos` |
