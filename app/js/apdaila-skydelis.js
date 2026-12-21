@@ -23,7 +23,7 @@
     'Kosourų, balustrų ir stulpų kainos – ES gamintojų / parduotuvių (LT šaltiniai neprieinami); prielaida – tikslinama': 'Stringer, baluster and post prices – EU makers / shops (LT sources unavailable); assumption – to be refined',
     'Balustrai': 'Balusters', 'Stulpai': 'Posts', 'Kosouras (šoninė sija)': 'Stringer (side beam)', 'šaltinis': 'source',
     'Gatavi sraigtiniai laiptai (kainų orientyrai)': 'Ready-made spiral staircases (price guides)', 'Gatavi moduliniai laiptai (kainų orientyrai)': 'Ready-made modular staircases (price guides)',
-    'Kainos iš ES parduotuvių (pagal šaltinį su PVM arba be); prielaida – tikslinama': 'Prices from EU shops (VAT as stated at the source); assumption – to be refined',
+    'Kainos iš ES parduotuvių, visos su 21 % PVM (šaltinio kainos be PVM perskaičiuotos × 1,21); prielaida – tikslinama': 'Prices from EU shops, all incl. 21 % VAT (source prices excl. VAT converted × 1.21); assumption – to be refined',
     'Atidaryti knygų lentyną': 'Open the bookcase', 'Uždaryti knygų lentyną': 'Close the bookcase', 'Slaptų durų lentyna sukasi apie vyrį': 'The secret-door bookcase swings on its hinge',
     'Taikyti': 'Apply', 'Grindjuostė': 'Skirting board', 'Karnizas': 'Cornice', 'be': 'none', 'Rodoma {n} iš {m}': 'Showing {n} of {m}', 'Nieko nerasta – keiskite filtrus': 'Nothing found – change the filters',
     'Dydis': 'Size', 'Rėmas': 'Frame', 'Varstymas': 'Opening type', 'Durų gaminys': 'Door product', 'Kaina': 'Price', 'Taikyti visiems panašiems': 'Apply to all similar',
@@ -221,7 +221,7 @@
   function kitsHtml(it) {
     const ST = N.Apdaila.stairs, spiral = ((N.ITEMS[it.cat] || {}).stairs) === 'spiral', ks = ST.kits(spiral ? 'sraigtiniai' : 'komplektas').slice().sort((a, b) => a.eur - b.eur).slice(0, 6);
     if (!ks.length) return '';
-    return `<details class="q"><summary>${esc(t(spiral ? 'Gatavi sraigtiniai laiptai (kainų orientyrai)' : 'Gatavi moduliniai laiptai (kainų orientyrai)'))}</summary>${ks.map((k) => `<div>${esc(k.n)} – ${money(k.eur)} <a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(k.g || t('šaltinis'))}</a></div>`).join('')}<div class="mu">${esc(t('Kainos iš ES parduotuvių (pagal šaltinį su PVM arba be); prielaida – tikslinama'))}</div></details>`;
+    return `<details class="q"><summary>${esc(t(spiral ? 'Gatavi sraigtiniai laiptai (kainų orientyrai)' : 'Gatavi moduliniai laiptai (kainų orientyrai)'))}</summary>${ks.map((k) => `<div>${esc(k.n)} – ${money(k.eur)} <a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(k.g || t('šaltinis'))}</a></div>`).join('')}<div class="mu">${esc(t('Kainos iš ES parduotuvių, visos su 21 % PVM (šaltinio kainos be PVM perskaičiuotos × 1,21); prielaida – tikslinama'))}</div></details>`;
   }
   function onStairsInput(e, sel, p) {
     const slot = e.target.dataset && e.target.dataset.apSt;

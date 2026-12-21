@@ -72,9 +72,9 @@ const stairKits = [];
 const seen2 = new Set();
 for (const r of read('laiptai-2.csv').concat(read('laiptai-3.csv'))) {
   const dk = r.pavadinimas + '|' + r['kaina €']; if (seen2.has(dk)) continue; seen2.add(dk);
-  const un = r['vienetas'], md = r['matmenys (mm)'], cat = r.kategorija, nm = r.pavadinimas.replace(/\s+/g, ' ').slice(0, 90), eur = num(String(r['kaina €']).replace(/^nuo\s*/i, ''));
+  const un = r['vienetas'], md = r['matmenys (mm)'], cat = r.kategorija, nm = r.pavadinimas.replace(/\s+/g, ' ').slice(0, 90), eur0 = num(String(r['kaina €']).replace(/^nuo\s*/i, '')), exVat = /\bbe PVM\b/i.test(r['spalva/variantai']) && !/su PVM/i.test(r['spalva/variantai']), eur = Math.round(eur0 * (exVat ? 1.21 : 1) * 100) / 100; // TK-401: visos kainos su 21 % PVM – šaltinio kainos be PVM × 1,21
   if (!(eur > 0.5 && eur < 20000)) continue;
-  const mk = { n: nm, g: maker(r.gamintojas), mat: r['medžiaga'].slice(0, 50), col: r['spalva/variantai'].slice(0, 60), dims: md.slice(0, 60), u: r.nuoroda, dt: isoDate(r.data) };
+  const mk = { n: nm, g: maker(r.gamintojas), mat: r['medžiaga'].slice(0, 50), col: r['spalva/variantai'].slice(0, 60), dims: md.slice(0, 60), u: r.nuoroda, dt: isoDate(r.data), vat: exVat ? 'calc' : 'src' }; // vat: calc – šaltinyje be PVM, perskaičiuota ×1,21
   const Lm = /ilgis\s*(\d{3,4})/i.exec(md), kit5 = /\((\d+)\s*vnt/.exec(un), sec2 = /2 m sekcija/.test(un);
   if (/laiptai-(sraigtiniai|komplektas)/.test(cat)) { stairKits.push(Object.assign({ id: uid('sk-', nm), kind: /sraigt/.test(cat) ? 'sraigtiniai' : 'komplektas', eur }, mk)); continue; }
   if (cat === 'laiptu-balustras') { stairs.push(Object.assign({ id: uid('st-', nm), kind: 'balustras', eur: Math.round((kit5 ? eur / +kit5[1] : eur) * 100) / 100, per: 'vnt' }, mk)); continue; }

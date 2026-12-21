@@ -131,6 +131,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     return { n: ST.steps(A.p, it), lines: L.length, kinds: L.map((l) => l.kind).join(','), tot: L.reduce((a, l) => a + l.total, 0), ncol: D.paintColours.length, ral: D.paintColours.filter((c) => c.sys === 'RAL').length, ncs: D.paintColours.filter((c) => c.sys === 'NCS').length, trims: D.trims.length, stairs: D.stairFinish.length };
   });
   chk(st.n >= 4 && st.lines === 2 && st.tot > 0 && st.ral >= 60 && st.ncs >= 60 && st.trims >= 90 && st.stairs >= 30, 'laiptų apdaila: eilutės, RAL / NCS spalvos, grindjuostės duomenys', JSON.stringify(st));
+  const vt = await pg.evaluate(() => { const k = N.APDAILA.stairKits.filter((x) => x.vat === 'calc'); const g = k.find((x) => /Civik/.test(x.n)); return { n: k.length, civik: g && g.eur, txt: !/arba be/.test(document.body.innerHTML) }; });
+  chk(vt.n >= 6 && Math.abs(vt.civik - 1234.93) < 0.02, 'laiptų komplektų kainos be PVM perskaičiuotos × 1,21 (TK-401)', JSON.stringify(vt));
   const bl = await pg.evaluate(() => window.__bal);
   chk(bl.n === 4 && bl.bal >= 10 && bl.post >= 2 && bl.kits >= 5 && bl.sills >= 100, 'balustrai / stulpai (kiekiai pagal turėklo ilgį), sraigtinių komplektų orientyrai, 100+ palangių', JSON.stringify(bl));
   const sk = await pg.evaluate(() => { N.App.select({ kind: 'item', id: 'ap-stairs' }); return new Promise((r) => setTimeout(() => r(!!document.querySelector('#pb [data-ip="apdaila-laiptai"] [data-ap-st="tread"]')), 600)); });
