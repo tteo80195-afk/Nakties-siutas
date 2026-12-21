@@ -789,3 +789,23 @@ body.p-norooms #v3 .v3bar>:not(#v3fit):not(#v3big),body.p-norooms #v3pop{display
 #pstrip .pdelta.on{opacity:1}
 #pstrip .pdelta.up{color:#b4532a}
 #pstrip .pdelta.dn{color:#2f7d4f}
+
+/* kritikas 3 (6): suskleidžiamos įrankių grupės */
+#dock .dgrp{grid-column:1/-1;min-height:22px!important;flex-direction:row!important;justify-content:space-between!important;padding:2px 8px!important;font-size:11px!important;font-weight:600!important;color:var(--mut)!important;text-transform:uppercase;letter-spacing:.03em;border-top:1px solid var(--line)!important;border-radius:0!important;margin-top:2px}
+#dock .dgrp i{font-style:normal}
+/* kritikas 3 (4): visi aukštai (iki 6) matomi be slinkimo, užrašai nelūžta */
+#flist{height:auto!important;max-height:none;overflow:visible}
+.flr{min-height:30px;padding:0 9px;font-size:13px;white-space:nowrap}
+.flr span{font-size:11.5px}
+@media (max-height:800px){.flr{min-height:26px}}
+/* kritikas 3 (3): „Kuriama…“ uždanga */
+.busy-ov{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(246,246,243,.55);backdrop-filter:blur(1px)}
+.busy-ov[hidden]{display:none}
+.busy-box{display:flex;align-items:center;gap:10px;padding:14px 20px;border-radius:12px;background:var(--card,#fff);box-shadow:0 8px 30px rgba(0,0,0,.15);font-weight:600}
+.busy-spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line,#ddd);border-top-color:var(--accent,#3b6);animation:busyspin .8s linear infinite}
+@keyframes busyspin{to{transform:rotate(360deg)}}
+#v3fig.vtx{width:auto;padding:0 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+#v3fig[hidden]{display:none}
+/* kritikas 3: antraštė telpa 1600 px pločio ekrane – „Viduje · 1 aukštas“ nenukerpamas */
+@media(max-width:1700px){.saved{display:none}#mbtn .tx{display:none}}
+@media(max-width:1700px) and (min-width:1501px){.where{min-width:170px}}

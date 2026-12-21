@@ -33,7 +33,7 @@
   </ol>
   <div class="hr">
     <span id="saved" class="saved">Išsaugota</span>
-    <button class="wallet" id="wallet" title="Tereriai – statybų žaidimo pinigai: jais apmokate statybų simuliaciją; tikroji kaina – eurais juostelėje." aria-label="Tereriai – statybų žaidimo pinigai. Spustelėkite – paaiškinimas"><span class="wl">Tereriai</span><b id="bal">1 000 000 T</b></button>
+    <button class="wallet" id="wallet" title="Tereriai – statybų žaidimo pinigai: jais apmokate statybų simuliaciją; tikroji kaina – eurais juostelėje." aria-label="Tereriai – statybų žaidimo pinigai. Spustelėkite – paaiškinimas"><span class="wl">Žaidimo tereriai</span><b id="bal">1 000 000 T</b></button>
     <button class="hb" id="undo" title="Atšaukti (Ctrl+Z)" aria-label="Atšaukti"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></button>
     <button class="hb" id="redo" title="Pakartoti (Ctrl+Y)" aria-label="Pakartoti"><svg class="ic" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/></svg></button>
     <button class="hb" id="help" title="Spartieji klavišai (?)" aria-label="Pagalba"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.2-1.5 2.5"/><path d="M12 17.5v.01"/></svg></button>
@@ -85,6 +85,7 @@
         <button type="button" data-cam="third" class="vb" aria-pressed="false" title="Trečiu asmeniu: kamera seka figūrėlę iš už nugaros (spustelėkite grindis – eiti ten)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="5" r="2"/><path d="M15 8v7l-2 6M15 15l2 6M12 11h6"/><path d="M3 15l5-3v6z"/></svg><span>Trečiu asmeniu</span></button>
         <button type="button" id="v3walk" data-cam="first" class="vb" aria-pressed="false" title="Pirmu asmeniu: žiūrite figūrėlės akimis (spustelėkite grindis – eiti, W A S D)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Pirmu asmeniu</span></button>
       </div>
+      <button type="button" id="v3fig" class="vb vtx" hidden title="Figūrėlės ūgis (1,0–2,3 m) ir spalva" aria-label="Figūrėlės ūgis ir spalva">Ūgis 1,80 m</button>
       <button id="v3cut" class="vb" title="Rodyti tik šį aukštą be stogo"><svg class="ic" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M3 10h18" stroke-dasharray="2 2"/></svg><span>Be stogo</span></button>
       <button id="v3fit" class="vb" title="Rodyti visą namą" aria-label="Rodyti visą namą"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       <button id="v3views" class="vb" aria-expanded="false" aria-controls="v3pop" title="Išsaugoti vaizdai, figūrėlės ūgis ir spalva"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Vaizdai</span></button>

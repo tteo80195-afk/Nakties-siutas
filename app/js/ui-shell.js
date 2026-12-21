@@ -141,6 +141,8 @@
       const ins = !!(this.app && this.app.v3 && this.app.v3.inside && this.app.v3.inside()); // kritikas 2 (7): „Viduje“ akių lygyje – ne „Iš viršaus“
       if (!ins && this._inHint && this.app.setHint && ($('#hint') || {}).textContent === this._inHint) { this.app.setHint(''); this._inHint = null; } // išėjus iš kambario – „Viduje …“ užuomina nebetinka
       document.querySelectorAll('#v3cam [data-cam]').forEach((b) => { const on = b.dataset.cam === ct && !ins; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      // kritikas 3: figūrėlės ūgis lengvai randamas – trečiu / pirmu asmeniu matomas mygtukas „Ūgis 1,80 m“ (atidaro figūrėlės langelį)
+      { const fb = $('#v3fig'); if (fb && this.app && this.app.p) { const hM = N.clamp(((this.app.p.settings || {}).userHeight || 180) / 100, 1, 2.3); fb.hidden = ct === 'top' && !this.app.walking; fb.textContent = t('Ūgis {h} m', { h: hM.toFixed(2).replace('.', ',') }); } }
       if (this.popOpen) this.renderPop3();
     },
     setPop3(on) {
@@ -181,6 +183,7 @@
       const cm = Math.round(N.clamp(m, 1, 2.3) * 100);
       A.p.settings.userHeight = cm;
       if (A.v3) A.v3.setUserHeight(cm);
+      { const fb = $('#v3fig'); if (fb) fb.textContent = t('Ūgis {h} m', { h: (cm / 100).toFixed(2).replace('.', ',') }); }
       if (commit) this._projTouch();
       return cm;
     },
@@ -394,7 +397,12 @@
       if (!A || !A.p) return { io: 'in', text: t('Viduje'), crumb: '' };
       let io, room = null;
       const W = A.walking && A.plan && A.plan.walker;
-      if (W) { room = this.roomAt(W.x, W.y, W.level); io = room ? 'in' : 'out'; }
+      let empty = false;
+      if (W) {
+        room = this.roomAt(W.x, W.y, W.level); io = room ? 'in' : 'out';
+        // kritikas 3 (2): rūsys ar aukštas be patalpų – figūrėlė namo pėdsake, tai „Viduje · Rūsys −2 · tuščias aukštas“, ne „Lauke“
+        if (!room && W.level !== 0 && !(A.p.rooms || []).some((r) => r.level === W.level && !N.isOutdoor(r))) { io = 'in'; empty = true; }
+      }
       else {
         const z = this.drawer() ? this.last.zone : A.zone ? A.zone() : 'plan';
         io = z === 'out' || z === 'site' ? 'out' : 'in';
@@ -403,7 +411,7 @@
         else if (o && (s.kind === 'item' || s.kind === 'opening') && o.x != null) room = this.roomAt(o.x, o.y, o.level != null ? o.level : A.level);
       }
       let crumb;
-      if (io === 'in') crumb = [N.levelName ? t(N.levelName(A.level)) : '', room && !N.isOutdoor(room) ? room.name : ''].filter(Boolean).join(' · ');
+      if (io === 'in') crumb = [N.levelName ? t(N.levelName(W ? W.level : A.level)) : '', room && !N.isOutdoor(room) ? room.name : '', empty ? t('tuščias aukštas') : ''].filter(Boolean).join(' · ');
       else {
         const z = W ? 'site' : this.drawer() ? this.last.zone : A.zone ? A.zone() : 'out';
         crumb = [z === 'site' ? t('Aplinka') : t('Išorė'), room ? room.name : ''].filter(Boolean).join(' · ');
@@ -556,6 +564,7 @@
       { const sw = $('#inSwap'); if (sw) sw.addEventListener('click', (e) => { e.stopPropagation(); this.toggleSwap(); }); }
       const cam = $('#v3cam');
       if (cam) cam.addEventListener('click', (e) => { const b = e.target.closest('[data-cam]'); if (b && A.p) A.setCamType(b.dataset.cam); });
+      { const fb = $('#v3fig'); if (fb) fb.addEventListener('click', (e) => { e.stopPropagation(); this.setPop3(true); setTimeout(() => { const h = $('#v3h'); if (h) { h.focus(); h.select && h.select(); } }, 0); }); }
       const vv = $('#v3views'), pop = $('#v3pop');
       if (vv && pop) {
         vv.addEventListener('click', (e) => { e.stopPropagation(); this.setPop3(!this.popOpen); });
@@ -570,7 +579,7 @@
         });
         pop.addEventListener('input', (e) => { if (e.target.id === 'v3h') { const v = parseFloat(String(e.target.value).replace(',', '.')); if (v >= 1 && v <= 2.3) this.setFigHeight(v, false); } });
         pop.addEventListener('change', (e) => { if (e.target.id === 'v3h') { const v = parseFloat(String(e.target.value).replace(',', '.')); const cm = this.setFigHeight(isFinite(v) ? v : 1.8); e.target.value = (cm / 100).toFixed(2); this.renderPop3(); } });
-        document.addEventListener('click', (e) => { if (this.popOpen && !e.target.closest('#v3pop,#v3views')) this.setPop3(false); });
+        document.addEventListener('click', (e) => { if (this.popOpen && !e.target.closest('#v3pop,#v3views,#v3fig')) this.setPop3(false); });
       }
       $('#inbar').addEventListener('dblclick', (e) => { if (!e.target.closest('button')) this.toggleInset(); });
       // stalčiai

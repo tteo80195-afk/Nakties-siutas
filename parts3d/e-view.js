@@ -598,8 +598,18 @@
         } else {
           const d = p.openings.find((o) => o.kind === 'door' && o.level === level) || p.openings.find((o) => o.kind === 'door');
           const b = this._bbox();
-          if (d) { x = d.x; y = d.y + 150; yaw = -Math.PI / 2; }
+          if (level !== 0 && b && isFinite(b.x0)) { x = (b.x0 + b.x1) / 2; y = (b.y0 + b.y1) / 2; yaw = -Math.PI / 2; this.walk.empty = true; } // kritikas 3 (2): tuščias rūsys / aukštas – namo pėdsako viduryje (ne žemėje už namo)
+          else if (d) { x = d.x; y = d.y + 150; yaw = -Math.PI / 2; }
           else { x = (b.x0 + b.x1) / 2; y = b.y1 + 300; }
+        }
+      }
+      else {
+        // kritikas 3 (5): figūrėlė pastatyta prie sienos – pradinė kryptis į kambario vidų (į centrą), ne į sieną
+        const rIn = p.rooms.find((r) => r.level === level && !N.isOutdoor(r) && r.pts && r.pts.length >= 3 && G.inPoly([x, y], r.pts));
+        if (rIn) {
+          let c = G.centroid(rIn.pts);
+          if (!G.inPoly(c, rIn.pts)) { const b = G.bbox(rIn.pts); c = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2]; }
+          if (Math.hypot(c[0] - x, c[1] - y) > 40) yaw = Math.atan2(c[1] - y, c[0] - x);
         }
       }
       const w = this.walk;

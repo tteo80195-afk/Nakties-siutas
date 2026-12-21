@@ -27,6 +27,8 @@
     secline: { name: 'Pjūvio linija', key: '', ic: '<path d="M4 12h16" stroke-dasharray="4 2 1 2"/><path d="M5 12V6M19 12V6"/><path d="M3 8l2-3 2 3M17 8l2-3 2 3"/>' },
     eng: { name: 'Inžinerija', key: 'I', ic: '<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>' },
   };
+  // kritikas 3 (6): įrankių grupių pavadinimai (pagal pirmą žinomą grupės įrankį)
+  const DOCK_GROUPS = { room: 'Piešti', poly: 'Piešti', wall: 'Piešti', door: 'Įdėti', window: 'Įdėti', stairs: 'Įdėti', furniture: 'Įdėti', measure: 'Matuoti', secline: 'Matuoti', beam: 'Konstrukcija', column: 'Konstrukcija', secret: 'Ypatingi', ramp: 'Ypatingi', zone: 'Aplinka', zonepoly: 'Aplinka', road: 'Aplinka', outdoor: 'Aplinka', siteobj: 'Aplinka', roofwin: 'Stogas ir inžinerija', epoint: 'Stogas ir inžinerija', eng: 'Inžinerija' };
   const STEP_TOOLS = {
     plan: ['select', '|', 'room', 'poly', 'wall', '|', 'door', 'window', 'stairs', 'furniture', '|', 'measure', 'secline', '|', 'beam', 'column'],
     finish: ['select', '|', 'furniture', 'door', 'window', '|', 'eng'],
@@ -419,14 +421,43 @@
       } else this._dockZone = null;
       $('#bottom').style.display = tools.length ? '' : 'none';
       $('#dock').dataset.zone = this._dockZone || this.step;
-      $('#dock').innerHTML = tools
-        .map((t) => {
-          if (t === '|') return '<span class="sep"></span>';
-          const T = TOOLS[t];
-          const on = this.toolUi === t || (!this.toolUi && t === 'select');
-          return `<button data-tool="${t}" class="${on ? 'on' : ''}${other.has(t) ? ' oz' : ''}" title="${T.name}${T.key ? ' (' + T.key + ')' : ''}${other.has(t) ? ' – ' + (this._dockZone === 'out' ? 'Aplinka' : 'Išorė') : ''}"><svg class="ic" viewBox="0 0 24 24">${T.ic}</svg>${T.name}</button>`;
-        })
-        .join('');
+      // kritikas 3 (6): grupės (tarp „|“) suskleidžiamos – žemame ekrane apatiniai įrankiai (Siena, Kolona) nenukerpami
+      const btn = (t) => {
+        const T = TOOLS[t];
+        const on = this.toolUi === t || (!this.toolUi && t === 'select');
+        return `<button data-tool="${t}" class="${on ? 'on' : ''}${other.has(t) ? ' oz' : ''}" title="${T.name}${T.key ? ' (' + T.key + ')' : ''}${other.has(t) ? ' – ' + (this._dockZone === 'out' ? 'Aplinka' : 'Išorė') : ''}"><svg class="ic" viewBox="0 0 24 24">${T.ic}</svg>${T.name}</button>`;
+      };
+      const groups = [[]];
+      tools.forEach((t) => { if (t === '|') groups.push([]); else groups[groups.length - 1].push(t); });
+      const gname = (g) => DOCK_GROUPS[g.find((t) => DOCK_GROUPS[t])] || 'Kiti įrankiai';
+      this._dockOpen = this._dockOpen || {};
+      const cur = this.toolUi || 'select';
+      $('#dock').innerHTML = groups.filter((g) => g.length).map((g, i) => {
+        if (i === 0) return g.map(btn).join('');
+        const key = this.step + ':' + g[0], open = this._dockOpen[key] !== false || g.includes(cur);
+        return `<button type="button" class="dgrp${open ? ' open' : ''}" data-dgrp="${key}" aria-expanded="${open}" title="${open ? 'Suskleisti' : 'Išskleisti'}: ${gname(g)}">${gname(g)}<i aria-hidden="true">${open ? '▾' : '▸'}</i></button>` + (open ? g.map(btn).join('') : '');
+      }).join('');
+      this._fitDock();
+    },
+    /** Įrankių juosta netelpa į kairį stulpelį – suskleidžiamos grupės nuo galo (ne su aktyviu įrankiu ir ne tos, kurias vartotojas pats išskleidė). */
+    _fitDock() {
+      const d = $('#dock'), col = d && d.closest('.lcol');
+      if (!d || !col || this._fitting) return;
+      const over = () => d.getBoundingClientRect().bottom > Math.min(window.innerHeight, col.getBoundingClientRect().bottom) + 1;
+      if (!over()) return;
+      const hs = [...d.querySelectorAll('.dgrp.open')].reverse();
+      this._fitting = true;
+      try {
+        for (const h of hs) {
+          if (!over()) break;
+          const k = h.dataset.dgrp;
+          if (this._dockUser && this._dockUser[k]) continue;
+          const tools = []; for (let n = h.nextElementSibling; n && !n.classList.contains('dgrp'); n = n.nextElementSibling) tools.push(n);
+          if (tools.some((n) => n.classList.contains('on'))) continue;
+          this._dockOpen[k] = false;
+          tools.forEach((n) => n.remove()); h.classList.remove('open'); h.setAttribute('aria-expanded', 'false'); h.querySelector('i').textContent = '▸';
+        }
+      } finally { this._fitting = false; }
     },
     renderOpts() {
       const t = this.plan.tool;
@@ -509,11 +540,24 @@
       if (g.loops.length) {
         this.dialog(`<h2>${N.levelName(idx)} pridėtas</h2><p class="mu">Ar nukopijuoti išorės kontūrą iš ${from < idx ? 'apatinio' : 'viršutinio'} aukšto? Tada belieka padalinti jį į kambarius.</p>
           <div class="row"><button class="btn pri" value="copy">Kopijuoti kontūrą</button><button class="btn" value="no">Pradėti tuščią</button></div>`, (v) => {
-          if (v === 'copy') this.copyOutline(from, idx);
+          if (v === 'copy') return this.busy('Kuriamas ' + N.levelName(idx).toLowerCase() + '…', () => { this.copyOutline(from, idx); this.setLevel(idx); this.commit(); }); // kritikas 3 (3)
           this.setLevel(idx);
           this.commit();
         });
       } else { this.setLevel(idx); this.commit(); }
+    },
+    /** Kritikas 3 (3): ilgas veiksmas (aukšto kopijavimas, šablonas) – „Kuriama…“ uždanga, kol perpiešiamas 2D ir 3D (ne pilkas ekranas). */
+    busy(label, fn) {
+      let ov = document.getElementById('busy');
+      if (!ov) { ov = document.createElement('div'); ov.id = 'busy'; ov.className = 'busy-ov'; ov.setAttribute('role', 'status'); ov.setAttribute('aria-live', 'polite'); document.body.appendChild(ov); }
+      ov.innerHTML = `<div class="busy-box"><span class="busy-spin" aria-hidden="true"></span>${esc(N.t ? N.t(label || 'Kuriama…') : label || 'Kuriama…')}</div>`;
+      ov.hidden = false;
+      const done = () => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => { ov.hidden = true; })), 350); // 3D perstatomas po ~120 ms – uždanga nuimama po jo
+      return new Promise((res) => requestAnimationFrame(() => setTimeout(() => {
+        let r = null;
+        try { r = fn(); } catch (e) { console.error(e); this.toast('Nepavyko: ' + e.message); }
+        done(); res(r);
+      }, 30)));
     },
     copyOutline(from, to) {
       const g = N.levelGeom(this.p, from);
@@ -1404,6 +1448,9 @@
       if (N.Shell) N.Shell.renderWhere(); // E1.5: vaikštant – kur stovi figūrėlė (Lauke / Viduje · aukštas · kambarys)
       const hint = $('#v3hint');
       hint.textContent = N.t ? N.t('Spustelėkite grindis – eiti ten; tempkite – dairytis; W A S D – eiti, Esc – baigti') : 'Spustelėkite grindis – eiti ten; tempkite – dairytis; W A S D – eiti, Esc – baigti';
+      // kritikas 3 (2): tuščias rūsys / aukštas – paaiškinimas vietoje „spustelėkite grindis“ (grindų dar nėra)
+      const wl = this.v3.walk && this.v3.walk.level != null ? this.v3.walk.level : this.level;
+      if (!this.p.rooms.some((r) => r.level === wl && !N.isOutdoor(r))) hint.textContent = (N.t ? N.t('{l} dar tuščias – nubraižykite patalpą plane (įrankis „Kambarys“), tada čia atsiras grindys ir sienos. W A S D – eiti, Esc – baigti', { l: N.levelName(wl) }) : N.levelName(wl) + ' dar tuščias – nubraižykite patalpą plane (įrankis „Kambarys“), tada čia atsiras grindys ir sienos. W A S D – eiti, Esc – baigti');
       hint.hidden = false;
       setTimeout(() => (hint.hidden = true), 6000);
       setTimeout(() => { this.v3.resize(); this.plan.fit(); }, 60);
@@ -1974,7 +2021,12 @@
       on('#zin', 'click', () => this.plan.zoom(1.25));
       on('#zout', 'click', () => this.plan.zoom(0.8));
       on('#zfit', 'click', () => this.plan.fit());
-      on('#dock', 'click', (e) => { const b = e.target.closest('[data-tool]'); if (b) this.setTool(b.dataset.tool); });
+      on('#dock', 'click', (e) => {
+        const g = e.target.closest('[data-dgrp]');
+        if (g) { const k = g.dataset.dgrp, open = !g.classList.contains('open'); this._dockOpen[k] = open; (this._dockUser = this._dockUser || {})[k] = open; this.renderDock(); return; }
+        const b = e.target.closest('[data-tool]'); if (b) this.setTool(b.dataset.tool);
+      });
+      window.addEventListener('resize', () => { clearTimeout(this._dockRs); this._dockRs = setTimeout(() => { this._dockOpen = {}; this.renderDock(); }, 200); });
       on('#opts', 'click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
         const d = b.dataset;
@@ -2114,7 +2166,7 @@
       if (a === 'bgdel') { this.plan.bg = null; try { N.LS.del ? N.LS.del('nk-bg-' + this.p.id) : N.LS.set('nk-bg-' + this.p.id, null); } catch (e) { /* fono paveikslas neprivalomas; N.LS pats grąžina false/null, kai localStorage pilnas ar nepasiekiamas */ } this.plan.render(); this.renderEmpty(); return this.renderPanel(); }
       if (a === 'newblank') { this.setProject(N.newProject(), true); this.showStart(false); return; }
       if (a === 'closestart') return this.showStart(false);
-      if (a === 'copyoutline') { const from = this.level > 0 ? this.level - 1 : this.level + 1; this.copyOutline(from, this.level); this.commit(); this.plan.fit(); return; }
+      if (a === 'copyoutline') { const from = this.level > 0 ? this.level - 1 : this.level + 1; return this.busy('Kuriama…', () => { this.copyOutline(from, this.level); this.commit(); this.renderEmpty && this.renderEmpty(); }); this.commit(); this.plan.fit(); return; }
       if (a === 'dellevel') return this.deleteLevel(this.level);
     },
     panelClick(e) {
