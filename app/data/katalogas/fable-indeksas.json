@@ -23,6 +23,16 @@
    "irasai": 81
   },
   {
+   "failas": "fable-stogai.json",
+   "kategorija": "stogai",
+   "irasai": 30
+  },
+  {
+   "failas": "fable-lauko-dangos.json",
+   "kategorija": "lauko-dangos",
+   "irasai": 126
+  },
+  {
    "failas": "fable-durys.json",
    "kategorija": "durys",
    "irasai": 30
@@ -30,7 +40,7 @@
   {
    "failas": "fable-iranga.json",
    "kategorija": "iranga",
-   "irasai": 1263
+   "irasai": 1635
   }
  ]
 }

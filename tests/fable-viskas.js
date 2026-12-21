@@ -23,7 +23,7 @@ const eil = []; { let hdr = null;
   }); }
 const kiek = { yra: 0, 'iš dalies': 0, 'nėra': 0 };
 eil.forEach((e) => { ok(e.busena in kiek, 'eilutės būsena yra / iš dalies / nėra', e.c); kiek[e.busena] = (kiek[e.busena] || 0) + 1; });
-const FB = {}; ['grindys', 'sienos', 'lubos', 'fasadai', 'durys', 'iranga'].forEach((k) => { FB[k] = J(path.join(KAT, 'fable-' + k + '.json')); });
+const FB = {}; ['grindys', 'sienos', 'lubos', 'fasadai', 'stogai', 'lauko-dangos', 'durys', 'iranga'].forEach((k) => { FB[k] = J(path.join(KAT, 'fable-' + k + '.json')); });
 const fbVisi = [].concat(...Object.values(FB).map((d) => d.irasai));
 const saltinis = J(path.join(R, 'tools/fable-saltinis.json'));
 const sandbox = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(APP, 'js/fable-data.js'), 'utf8'), sandbox);
@@ -58,7 +58,7 @@ eil.filter((e) => e.busena === 'yra' && e.kat).forEach((e) => {
 ok(fbYra === saltinis.irasai.length, 'visos šaltinio eilutės yra sąraše (' + fbYra + ' / ' + saltinis.irasai.length + ')');
 ok(new Set(fbVisi.map((r) => r.id)).size === fbVisi.length && fbVisi.every((r) => /^PF-[A-Z]{3,4}-[0-9a-f]{8}$/.test(r.id) && r.saltinis.tipas === 'fable'), 'FABLE katalogo id nesikartoja, PF-… formatas (docs/KATALOGAS-FORMATAS.md)');
 const ix = J(path.join(KAT, 'fable-indeksas.json'));
-ok(ix.failai.length === 6 && ix.failai.every((f) => FB[f.kategorija] && FB[f.kategorija].irasai.length === f.irasai), 'fable-indeksas.json atitinka failus', ix.failai);
+ok(ix.failai.length === 8 && ix.failai.every((f) => FB[f.kategorija] && FB[f.kategorija].irasai.length === f.irasai), 'fable-indeksas.json atitinka failus', ix.failai);
 try { const VV = require(path.join(R, 'tools/variantai-validate.js')), rr = VV.patikra(Object.keys(FB).map((k) => path.join(KAT, 'fable-' + k + '.json')), new Date().toISOString().slice(0, 10)); ok(rr.klaidos.length === 0, 'tools/variantai-validate.js: FABLE failai be klaidų', rr.klaidos.slice(0, 3)); } catch (e) { console.log('  (variantai-validate nerastas – praleista)'); }
 /* schema (data/katalogas/schema.json), jei yra tikrintuvas */
 try {
@@ -145,7 +145,7 @@ else (async () => {
       const tot = () => { N.Core.derive.invalidate && N.Core.derive.invalidate(p); return N.Core.derive(p).price.total; };
       const tex = () => { const s = new Set(); A.v3.root.traverse((x) => { if (x.isMesh) [].concat(x.material || []).forEach((m) => { const k = m && m.map && m.map.userData && m.map.userData.fable; if (k) s.add(k); }); }); return s; };
       for (const e of N.FableData.pavirsiai) {
-        if (e.g === 'facade') continue; // fasadai – atskirai (B2f)
+        if (e.g !== 'floor' && e.g !== 'wall' && e.g !== 'ceil') continue; // fasadai, stogai, lauko dangos – atskirai (B2f)
         const kainos = [];
         for (const l of [1, 2, 3]) {
           const mat = N.Fable.matId(e, 0, l), rec = V.all(e.g === 'floor' ? 'grindys' : e.g === 'wall' ? 'sienos' : 'lubos').find((x) => x.taikymas && x.taikymas.laukai.mat === mat);
@@ -168,18 +168,22 @@ else (async () => {
       const tot = () => { N.Core.derive.invalidate && N.Core.derive.invalidate(p); return N.Core.derive(p).price.total; };
       const tex = () => { const s = new Set(); A.v3.root.traverse((x) => { if (x.isMesh) [].concat(x.material || []).forEach((m) => { const k = m && m.map && m.map.userData && m.map.userData.fable; if (k) s.add(k); }); }); return s; };
       const f0 = p.exterior.facade;
-      for (const e of N.FableData.pavirsiai.filter((x) => x.g === 'facade')) {
-        const kainos = []; let texOk = false, set = false;
+      const c0 = p.roof.cover, lauk = p.rooms.find((x) => N.isOutdoor(x) && x.pts), lf0 = lauk && lauk.floor;
+      for (const e of N.FableData.pavirsiai.filter((x) => x.g === 'facade' || x.g === 'roof' || x.g === 'out')) {
+        const kainos = []; let texOk = false, set = false; const KT = { facade: 'fasadai', roof: 'stogai', out: 'lauko-dangos' }[e.g];
         for (const l of [1, 2, 3]) {
-          const mat = N.Fable.matId(e, 0, l), rec = V.all('fasadai').find((x) => x.taikymas && x.taikymas.laukai.mat === mat);
+          const mat = N.Fable.matId(e, 0, l), rec = V.all(KT).find((x) => x.taikymas && x.taikymas.laukai.mat === mat);
           if (!rec) { out.push({ id: e.id, err: 'nėra kataloge ' + mat }); continue; }
-          p.exterior.facade = f0; const t0 = tot();
-          N.VariantaiP.apply(p, { kat: 'fasadai', how: 'facade', obj: p.exterior, label: 'Fasadas' }, rec); A.commit(); kainos.push(tot() - t0);
-          if (l === 2) { set = p.exterior.facade === mat; const f = N.MAT[mat].fable, key = f.rastas + '|' + f.c1 + '|' + (f.c2 || '') + '|' + N.Fable.kokybe(); for (let i = 0; i < 40 && !tex().has(key); i++) await new Promise((res) => setTimeout(res, 250)); texOk = tex().has(key); }
+          p.exterior.facade = f0; p.roof.cover = c0; if (lauk) lauk.floor = lf0; A.commit(); const t0 = tot();
+          if (e.g === 'facade') { N.VariantaiP.apply(p, { kat: 'fasadai', how: 'facade', obj: p.exterior, label: 'Fasadas' }, rec); A.commit(); }
+          else if (e.g === 'roof') { N.VariantaiP.apply(p, { kat: 'stogai', how: 'roof', obj: p.roof, label: 'Stogo danga' }, rec); A.commit(); }
+          else N.Fable.taikykDanga(rec, lauk.id);
+          kainos.push(tot() - t0);
+          if (l === 2) { set = (e.g === 'facade' ? p.exterior.facade : e.g === 'roof' ? p.roof.cover : lauk.floor) === mat; const f = N.MAT[mat].fable, key = f.rastas + '|' + f.c1 + '|' + (f.c2 || '') + '|' + N.Fable.kokybe(); for (let i = 0; i < 40 && !tex().has(key); i++) await new Promise((res) => setTimeout(res, 250)); texOk = tex().has(key); }
         }
         out.push({ id: e.id, set, tex: texOk, kainos: kainos.map((x) => Math.round(x)), didejanti: kainos[0] < kainos[1] && kainos[1] < kainos[2] });
       }
-      p.exterior.facade = f0; A.commit();
+      p.exterior.facade = f0; p.roof.cover = c0; if (lauk) lauk.floor = lf0; A.commit();
       const o = p.openings.find((x) => x.kind === 'door' && (N.DOOR_TYPES[x.type] || {}).ext);
       for (const e of (N.FableData.durys || [])) {
         const t00 = o.type, c00 = o.color, kain = []; let okT = true;
@@ -189,7 +193,7 @@ else (async () => {
       }
       return out;
     });
-    fd.forEach((x) => { if (x.err) ok(false, x.id + ': ' + x.err); else if (x.durys) ok(x.okT && x.kain.length === 3 && x.kain[0] < x.kain[1] && x.kain[1] < x.kain[2] && Math.abs(x.kain[1] - x.kat[1]) < x.kat[1] * 0.35, x.id + ': durų tipas ir spalva pritaikomi, kaina didėja su lygiu', x); else ok(x.set && x.tex && x.didejanti, x.id + ': fasadas – modelis, 3D tekstūra ir kaina keičiasi', x); });
+    fd.forEach((x) => { if (x.err) ok(false, x.id + ': ' + x.err); else if (x.durys) ok(x.okT && x.kain.length === 3 && x.kain[0] < x.kain[1] && x.kain[1] < x.kain[2] && Math.abs(x.kain[1] - x.kat[1]) < x.kat[1] * 0.35, x.id + ': durų tipas ir spalva pritaikomi, kaina didėja su lygiu', x); else ok(x.set && x.tex && x.didejanti, x.id + ': fasadas / stogas / lauko danga – modelis, 3D tekstūra ir kaina keičiasi', x); });
 
     /* B3. daiktai: pridėjimas patalpoje ir keitimas per katalogo dialogą */
     await pg.evaluate(() => N.App.select({ kind: 'room', id: window.__r })); await pg.waitForTimeout(300);

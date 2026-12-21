@@ -17,7 +17,7 @@
     kilimas: { kartojimas_m: 0.4 }, lentos: { kartojimas_m: 0.84 }, lentjuostes: { kartojimas_m: 0.32 },
     plytos: { kartojimas_m: 1.0 }, kasetes: { kartojimas_m: 1.2 },
     blokeliai: { kartojimas_m: 0.95 }, mozaika: { kartojimas_m: 1.2 }, meniskas: { kartojimas_m: 1.6 }, travertinas: { kartojimas_m: 1.5 },
-    lapai: { kartojimas_m: 1.0 }, akmuo: { kartojimas_m: 1.4 },
+    lapai: { kartojimas_m: 1.0 }, akmuo: { kartojimas_m: 1.4 }, trinkeles: { kartojimas_m: 1.2 },
     // fototapetai: viena plytelė = 3,6 m sienos (apačia – grindys); kartojasi tik horizontaliai
     'foto-kalnai': { kartojimas_m: 3.6 }, 'foto-miskas': { kartojimas_m: 3.6 }, 'foto-miestas': { kartojimas_m: 3.6 }, 'foto-bangos': { kartojimas_m: 3.6 },
     'foto-lapai': { kartojimas_m: 3.6 }, 'foto-geometrija': { kartojimas_m: 3.6 }, 'foto-debesys': { kartojimas_m: 3.6 }
@@ -211,6 +211,13 @@
         var x0 = e.xs[i], x1 = i + 1 < e.xs.length ? e.xs[i + 1] : 1, dx = Math.min(uu - x0, x1 - uu), dy = Math.min(fy, 1 - fy) / AR, sm = T.fbm(u, w, 12, 12, 3);
         if (dx < 0.008 || dy < 0.008) return sviesa(c2, 0.8 + 0.25 * sm);
         var t = e.tn[i]; return sviesa(mix(c1, c2, t[1] * 0.18), t[0] * (0.84 + 0.3 * sm) * (Math.min(dx, dy) < 0.02 ? 0.88 : 1));
+      });
+    } else if (rastas === 'trinkeles') { // betoninės trinkelės 20 × 10 cm, perrišimas per pusę; spalva2 – antra trinkelių spalva (mišinys)
+      var TE = 12, TS = 6, tt = []; for (var ti = 0; ti < TE * TS; ti++) tt.push([0.84 + R() * 0.3, R()]);
+      kiekvienas(function (u, w) {
+        var e = Math.floor(w * TE), fv = w * TE - e, uu = mod(u * TS + (e % 2) * 0.5, TS), k = Math.floor(uu), fu = uu - k, sm = T.fbm(u, w, 24, 24, 3), t = tt[e * TS + k];
+        if (fv < 0.07 || fu < 0.035) return sviesa(c1, 0.5 + 0.15 * sm);
+        return sviesa(turi2 && t[1] > 0.6 ? c2 : c1, t[0] * (0.85 + 0.28 * sm) * (fv < 0.14 || fu < 0.07 ? 0.9 : 1));
       });
     } else if (rastas.indexOf('foto-') === 0) { // fototapetai (w = 0 – plytelės viršus; siena 2,7 m mato w ∈ [0,25; 1])
       var hsh = function (i, k) { var x = Math.sin(i * 127.1 + k * 311.7 + seed * 17.3) * 43758.5453; return x - Math.floor(x); };
