@@ -21,7 +21,7 @@
 
   /* ---------------- 1) Arka ---------------- */
   const doorStyle = (o) => ((N.DOOR_TYPES || {})[o.type] || {}).style;
-  const Arch = (N.Arch = {
+  const Arch = (N.Arch = Object.assign(N.Arch || {}, { // bendra vardų erdvė su p-architektura.js (antresolė, lygiai)
     /** Ar anga turi arkinį viršų (tik anga be durų ir langas). */
     on(o) { return !!(o && o.arch && (o.kind === 'window' || (o.kind === 'door' && doorStyle(o) === 'opening'))); },
     rise(o) {
@@ -41,7 +41,7 @@
     center(o) { const a = (+o.w || 90) / 2, r = Arch.rise(o), R = (a * a + r * r) / (2 * r); return [0, (+o.h || 210) - R, R]; },
     len(o) { const a = (+o.w || 90) / 2, r = Arch.rise(o), R = (a * a + r * r) / (2 * r); return 2 * R * Math.asin(Math.min(1, a / R)); },
     spring(o) { return (+o.h || 210) - Arch.rise(o); },
-  });
+  }));
 
   // sąmata: N.Core.openingLines papildymas (core/openings.js – A gaminių duomenys; čia tik arkos priedas, P geometrija)
   const C = N.Core || {};
