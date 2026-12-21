@@ -138,7 +138,7 @@ const flt = arithF("/^STK-|^STD-2[01]$/.test(l.id)");
 const baseHand = prep + found + shell + roofSt + openings + facadeSt + interior + land;
 
 const rm = (id) => `A.levels.find((l) => l.li === 0).rooms.find((r) => r.id === '${id}').net`;
-const stage = (s, ex) => `E.lines.filter((l) => l.stage === '${s}'${ex ? ` && !${ex}.test(l.id)` : ''}).reduce((s, l) => s + l.t, 0)`;
+const stage = (s, ex) => `E.lines.filter((l) => l.stage === '${s}' && l.tag !== 'extras'${ex ? ` && !${ex}.test(l.id)` : ''}).reduce((s, l) => s + l.t, 0)`;
 const q = 0.05; // kiekiai sąmatoje suapvalinti iki 0,1
 
 module.exports = {

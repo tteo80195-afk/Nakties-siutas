@@ -8,7 +8,7 @@ const T = path.join(__dirname, '..');
 const OUT = process.env.OUT || path.join(os.tmpdir(), 'namas-test-out');
 fs.mkdirSync(OUT, { recursive: true });
 const env = Object.assign({}, process.env, { OUT }, process.env.KOKYBE_VISI === '1' ? {} : { KOKYBE_GREITAI: '1' });
-const P1 = ['kokybe-sablonai', 'kokybe-vaikscioti', 'kokybe-ribos', 'kokybe-fuzz', 'kokybe-kliutys', 'kokybe-kritika31', 'kokybe-telefonas', 'kokybe-golden'], P2 = ['kokybe-nasumas'];
+const P1 = ['kokybe-sablonai', 'kokybe-vaikscioti', 'kokybe-ribos', 'kokybe-fuzz', 'kokybe-kliutys', 'kokybe-kritika31', 'kokybe-telefonas', 'kokybe-kolonos', 'kokybe-pasiekiamumas', 'kokybe-golden'], P2 = ['kokybe-nasumas'];
 const run = (t) => new Promise((res) => {
   const t0 = Date.now(); let out = '';
   const c = spawn(process.execPath, [path.join(T, t + '.js')], { env, cwd: path.join(T, '..') });

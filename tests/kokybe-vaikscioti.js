@@ -92,14 +92,14 @@ const VIS = () => {
   const A = await L.open();
   const all = await A.pg.evaluate(() => [...new Set(N.TEMPLATES.concat(N.TplPlus.all()).map((t) => t.id))]);
   const list = ONLY_STAIRS ? [] : L.VISI ? all.filter((_, i) => i % 3 === 0) : QUICK_TPL.filter((id) => all.includes(id));
-  const agg = { through: [], door: [], vis: [], visN: 0, route: [], routeN: 0, err: [] };
+  const agg = { through: [], door: [], vis: [], visN: 0, visB: 0, route: [], routeN: 0, routeB: 0, err: [], thrB: 0, doorB: 0 };
   let tried = 0, doors = 0;
   for (const id of list) {
     A.log.ctx = id; const e0 = A.log.err.length;
     await L.openTpl(A.pg, id);
     await A.pg.evaluate(() => N.App.setCamType('third')); await A.pg.waitForTimeout(300);
     const r = await A.pg.evaluate(WALLS);
-    tried += r.tried; doors += r.doors;
+    tried += r.tried; doors += r.doors; agg.thrB += r.through.length; agg.doorB += r.door.length;
     if (r.through.length) agg.through.push(`${id}: ${r.through.length}/${r.tried} (${r.through.slice(0, 2).join('; ')})`);
     if (r.door.length) agg.door.push(`${id}: ${r.door.length} (${r.door.slice(0, 2).join('; ')})`);
     // (3) matomumas kiekviename kambaryje
@@ -110,6 +110,7 @@ const VIS = () => {
       await A.pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       const b = await A.pg.evaluate(VIS);
       agg.visN += 8;
+      agg.visB += b.length;
       if (b.length) bads.push(`„${rm.n}“ (${rm.li}) ${b.length}/8`);
     }
     if (bads.length) agg.vis.push(`${id}: ${bads.slice(0, 4).join(', ')}${bads.length > 4 ? ' +' + (bads.length - 4) : ''}`);
@@ -131,14 +132,14 @@ const VIS = () => {
       }
       return { n, out };
     }, rooms);
-    agg.routeN += rt.n;
+    agg.routeN += rt.n; agg.routeB += rt.out.length;
     if (rt.out.length) agg.route.push(`${id}: ${rt.out.length}/${rt.n} (${rt.out.slice(0, 2).join('; ')})`);
     A.log.err.slice(e0).forEach((x) => agg.err.push(x));
   }
-  R.chk(!agg.through.length, `(1) sienos šalia durų nekiaurios: ${tried} bandymų, kiaurai ${agg.through.length} šablonuose`, 'P', agg.through.slice(0, 4).join(' | '));
-  R.chk(!agg.door.length, `(2) pro duris praeinama: ${doors} bandymų, nepraeita ${agg.door.length} šablonuose`, 'P', agg.door.slice(0, 4).join(' | '));
-  R.chk(!agg.vis.length, `(3) trečiu asmeniu veikėjas ekrane: ${agg.visN} kadrų, nematyti ${agg.vis.length} šablonuose`, 'P', agg.vis.slice(0, 4).join(' | '));
-  R.chk(!agg.route.length, `(5) „spustelėk ir eik“ į gretimą kambarį: ${agg.routeN} maršrutų, nepavyko ${agg.route.length} šablonuose`, 'P', agg.route.slice(0, 4).join(' | '));
+  R.chk(!agg.through.length, `(1) sienos šalia durų nekiaurios: kiaurai ${agg.thrB}/${tried} (${(agg.thrB / Math.max(1, tried) * 100).toFixed(1)} %), ${agg.through.length} šablonuose`, 'P', agg.through.slice(0, 4).join(' | '));
+  R.chk(!agg.door.length, `(2) pro duris praeinama: nepraeita ${agg.doorB}/${doors} (${(agg.doorB / Math.max(1, doors) * 100).toFixed(1)} %), ${agg.door.length} šablonuose`, 'P', agg.door.slice(0, 4).join(' | '));
+  R.chk(!agg.vis.length, `(3) trečiu asmeniu veikėjas ekrane: nematomas ${agg.visB}/${agg.visN} kadrų (${(agg.visB / Math.max(1, agg.visN) * 100).toFixed(1)} %), ${agg.vis.length} šablonuose`, 'P', agg.vis.slice(0, 4).join(' | '));
+  R.chk(!agg.route.length, `(5) „spustelėk ir eik“ į gretimą kambarį: nepavyko ${agg.routeB}/${agg.routeN} (${(agg.routeB / Math.max(1, agg.routeN) * 100).toFixed(1)} %), ${agg.route.length} šablonuose`, 'P', agg.route.slice(0, 4).join(' | '));
 
   // (4) laiptai: kiekvienas tipas
   const STAIRS = [['stairs-straight', 'dviaukstis-180'], ['stairs-l', 'dviaukstis-180'], ['stairs-u', 'miesto-3'], ['stairs-spiral', 'inf-ma-0r-1m-02'], ['stairs-straight', 'su-rusiu']];

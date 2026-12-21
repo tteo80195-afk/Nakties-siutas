@@ -15,7 +15,7 @@ let ok = 0, bad = 0; const chk = (c, m) => { if (c) { ok++; console.log('  ✓ '
     const out = { apl: N.PRICES['APL-ZEM-01'], per3: N.PRICES['PER-03'], hm, ann, rows: [] };
     ['seimos-100', 'mansarda-130', 'vila-220', 'cabin-40', 'su-rusiu'].forEach((id) => {
       N.App.newFromTemplate(id); const p = N.App.p;
-      const est = N.estimate(p), L = est.lines.filter((l) => l.stage === 'extras');
+      const est = N.estimate(p), L = est.lines.filter((l) => l.tag === 'extras');
       const base = N.estimate(p, { extras: false });
       const ctx = N.Schedule.prepare(p, base, {});
       const x = N.Schedule.simulate(p, base, new Date(2026, 11, 13).getTime(), { ctx, events: false }).detail;
