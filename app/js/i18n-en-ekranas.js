@@ -51,6 +51,19 @@
     "Išsamiai – Statybininkas": "Details – Builder",
     "Iki A++ dar netenkina: {l}": "Not yet meeting A++: {l}",
     "A++ reikalavimai pagal projekto duomenis tenkinami": "A++ requirements met according to project data",
+    // Kontrolė statybvietoje (ekranas-kontrole.js)
+    "Tik neatlikti": "Open only",
+    "📷 Nuotraukos saugomos tik šiame įrenginyje – niekur neįkeliamos ir į PDF / CSV nepatenka.": "📷 Photos are stored on this device only – never uploaded and not included in PDF / CSV.",
+    "Kada": "When",
+    "Kas tikrina": "Checked by",
+    "Išsaugoti": "Keep",
+    "Nuotrauka": "Photo",
+    "Nuotrauka {d}": "Photo {d}",
+    "Tikrai ištrinti?": "Really delete?",
+    "Ištrinti": "Delete",
+    "tik šiame įrenginyje": "this device only",
+    "Nuotrauka išsaugota šiame įrenginyje ({n}).": "Photo saved on this device ({n}).",
+    "Nuotraukos išsaugoti nepavyko.": "Could not save the photo.",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();
