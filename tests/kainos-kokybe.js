@@ -15,13 +15,17 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
   chk(vis.length === 4 && ['eco', 'opt', 'prem', 'own'].every((k) => vis.some((v) => v.startsWith(k + ':'))), 'sąmatos skydelyje matomas jungiklis (4 mygtukai su kainomis)', vis);
   const price = async () => pg.evaluate(() => ({ est: Math.round(N.App.est().total), strip: document.querySelector('#psum') && document.querySelector('#psum').textContent, mode: N.Levels.mode(N.App.p), foot: N.App.p.exterior && N.App.p.exterior.roofCover, rev: N.App.p._rev }));
   const R = {};
+  const shown = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#panel [data-lvq]')].map((x) => [x.dataset.lvq, +x.textContent.replace(/\D/g, '')])));
   for (const k of ['eco', 'opt', 'prem']) { await pg.click(`#panel [data-lvq="${k}"]`); await pg.waitForTimeout(900); R[k] = await price(); }
+  chk(['eco', 'opt', 'prem'].every((k) => Math.abs(shown[k] - R[k].est) <= 1), 'mygtuke rodoma kaina = kaina, kuri gaunama paspaudus (su priedais pagal grafiką)', { shown, got: [R.eco.est, R.opt.est, R.prem.est] });
   chk(R.eco.est < R.opt.est && R.opt.est < R.prem.est, `perjungus kaina auga E < O < P: ${R.eco.est} < ${R.opt.est} < ${R.prem.est}`, R);
   chk(R.eco.mode === 'eco' && R.opt.mode === 'opt' && R.prem.mode === 'prem', 'p.ui.quality įrašomas');
   const strip = await pg.evaluate(() => document.querySelector('#psum').textContent.replace(/\D/g, ''));
   chk(Math.abs(+strip - R.prem.est) <= 1, 'kainos juosta perskaičiuota pagal Premium', { strip, est: R.prem.est });
   const act = await pg.evaluate(() => document.querySelector('#panel [data-lvq="prem"]').classList.contains('pri'));
   chk(act, 'aktyvus lygis paryškintas');
+  const df = await pg.evaluate(async () => { const d = document.querySelector('#panel details[data-lvdiff]'); d.open = true; d.dispatchEvent(new Event('toggle')); await new Promise((r) => setTimeout(r, 1500)); const b = d.querySelector('.lvd'); return { rows: b.querySelectorAll('tbody tr').length, delta: (b.textContent.match(/[+−][\d  ]+ €/g) || []).length, head: [...b.querySelectorAll('th')].map((x) => x.textContent) }; });
+  chk(df.rows === 8 && df.delta >= 10 && df.head.length === 4, 'skiltis „Kas keičiasi“: 8 mazgai × 3 lygiai su kainos skirtumais', df);
   // Rinksiuosi pats – nieko nekeičia
   await pg.click('#panel [data-lvq="own"]'); await pg.waitForTimeout(500);
   const own = await price();
