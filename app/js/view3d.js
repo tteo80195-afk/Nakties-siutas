@@ -2891,7 +2891,7 @@ vec3 NamasAgX( vec3 color ) {
             facQ(quad, pc.y0, pc.y1);
           } else if (w.ext && basement) {
             // cokolinis aukštas: atidengta rūsio siena šlaite
-            const bm = p.site && p.site.walkout ? facM : plain(p.exterior.plinth || '#55595f', { roughness: 0.85 });
+            const bm = p.site && p.site.walkout ? facM : matOf({ id: 'plinth-' + (p.exterior.plinth || '#55595f'), tex: 'concrete', color: p.exterior.plinth || '#55595f' }); // X (grafikos kartelė): cokolis su PBR (normalės + šiurkštumas), ne vienspalvis
             quad(pc.y0, pc.y1 + (pc.y1 >= L.height - 1 ? (L.slab || 0) : 0), bm, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
           }
         }
@@ -2902,7 +2902,7 @@ vec3 NamasAgX( vec3 color ) {
       if (li === 0 && w.ext) {
         const outSg = rPos ? -1 : 1;
         const pm = { stage: 'found', level: 0, part: 'plinth', baseY: 0, zone: 'plinth' };
-        const pl = plM || plain(p.exterior.plinth || '#55595f', { roughness: 0.85 }); // Modulis C: cokolio medžiaga (N.Core.facade.plinthInfo)
+        const pl = plM || matOf({ id: 'plinth-' + (p.exterior.plinth || '#55595f'), tex: 'concrete', color: p.exterior.plinth || '#55595f' }); // X (grafikos kartelė): cokolis su PBR (normalės + šiurkštumas), ne vienspalvis // Modulis C: cokolio medžiaga (N.Core.facade.plinthInfo)
         const hasBase = p.levels.some((l) => l.idx < 0 && N.levelPolys(p, l.idx).length);
         let gmin = TERRAIN_Y;
         const samples = [];
