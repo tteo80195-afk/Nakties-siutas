@@ -519,6 +519,71 @@
      "spalva2": "#7fc4c0"
     }
    ]
+  },
+  {
+   "id": "sienos-fototapetai",
+   "kategorija": "Sienos",
+   "tipas": "Fototapetai",
+   "pavadinimas": "Fototapetai (procedūriniai paveikslai)",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 26,
+    "vidutinis": 35,
+    "premium": 53,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "lygus",
+    "siurkstumas": 0.8,
+    "metalas": 0,
+    "lakas": 0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Kalnai",
+     "spalva": "#8aa2b8"
+    },
+    {
+     "pavadinimas": "Saulėlydis jūroje",
+     "spalva": "#e0627a"
+    },
+    {
+     "pavadinimas": "Pušynas",
+     "spalva": "#3f6e57"
+    },
+    {
+     "pavadinimas": "Tropiniai lapai",
+     "spalva": "#1e7a4c"
+    },
+    {
+     "pavadinimas": "Miesto siluetas",
+     "spalva": "#46506e"
+    },
+    {
+     "pavadinimas": "Žvaigždėtas dangus",
+     "spalva": "#1f2b5a"
+    },
+    {
+     "pavadinimas": "Akvarelė",
+     "spalva": "#e8c9b8"
+    },
+    {
+     "pavadinimas": "Geometrija",
+     "spalva": "#d96b4a"
+    },
+    {
+     "pavadinimas": "Gėlių pieva",
+     "spalva": "#7fb35a"
+    },
+    {
+     "pavadinimas": "Marmurinis raštas",
+     "spalva": "#b8b4ad"
+    },
+    {
+     "pavadinimas": "Jūros bangos",
+     "spalva": "#6aa3bf"
+    }
+   ]
   }
  ],
  "papildomiVariantai": {
