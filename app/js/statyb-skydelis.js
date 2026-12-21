@@ -132,6 +132,13 @@
     S.ENERGY_TARGETS.forEach((k) => {
       const m = E.missing[k];
       h += `<h3>Ko trūksta iki ${k}</h3>` + (m.length ? `<ul data-miss="${k}">${m.map((x) => `<li>${esc(x.txt)}<br><span class="mu">Ką daryti: ${esc(x.fix)}.</span></li>`).join('')}</ul>` : `<p class="ok" data-miss="${k}">Visi ${k} reikalavimai tenkinami.</p>`);
+      if (m.length && S.energyPlan) {
+        let P = null;
+        try { P = S.energyPlanPeek(p, k); } catch (x) { P = null; }
+        if (!P) h += `<div class="st-act" data-plan-ask="${k}"><button type="button" class="btn sm" data-st="planCalc" data-target="${k}">Parinkti priemones iki ${k} ir jų kainą</button></div>`;
+        if (P && P.steps.length) h += `<table data-plan="${k}"><thead><tr><th>Priemonė iki ${k} (konkrečiai šiam namui)</th><th>Poveikis</th><th class="n">Kaina</th></tr></thead><tbody>${P.steps.map((x) => `<tr><td>${esc(x.text)}</td><td class="mu">${esc(x.detail || '')}</td><td class="n">${x.noCost ? '<span title="Sandarinimo darbų atskiro įkainio nėra – prielaida – tikslinama">neįkainota</span>' : (x.cost >= 0 ? '+' : '−') + eur(Math.abs(x.cost))}</td></tr>`).join('')}</tbody><tfoot><tr><td><b>Iš viso</b> – klasė ${esc(P.from)} → <b>${esc(P.cls)}</b>${P.ok ? '' : ` <span class="no">(${k} šiomis priemonėmis nepasiekiama)</span>`}</td><td class="mu">${P.year > 1 ? `šildymo ir elektros išlaidos mažėja ~${eur(P.year)} per metus` : ''}</td><td class="n"><b>${P.total >= 0 ? '+' : '−'}${eur(Math.abs(P.total))}</b></td></tr></tfoot></table>${P.ok ? '' : `<p class="mu">Lieka: ${P.left.map((x) => esc(x.name)).join('; ')}.</p>`}<div class="st-act"><button type="button" class="btn sm" data-st="plan" data-target="${k}">Pritaikyti šias priemones projektui</button></div><p class="mu">Kainos – iš tos pačios sąmatos (skirtumas tarp projekto su priemone ir be jos). Preliminaru: tikslų šiltinimo storį ir langus parenka projektuotojas.</p>`;
+        else if (P && !P.steps.length && !P.ok) h += `<p class="mu" data-plan="${k}">Programa nerado priemonių, kuriomis šis namas pasiektų ${k} – reikia projektuotojo sprendimo.</p>`;
+      }
     });
     h += `<h3>Sandarumas</h3><label class="f">Projektinis arba išmatuotas n50, 1/h <span class="mu">(tuščia – programos prielaida: su rekuperacija 0,6, be jos 1,0)</span><input type="text" inputmode="decimal" data-st="n50" value="${E.n50Set ? fn(E.n50, 2) : ''}" placeholder="${fn(E.n50, 1)}" style="max-width:120px"></label>`;
     if (E.improve.length) h += `<h3>Galimi patobulinimai</h3><ul>${E.improve.map((x) => `<li>${esc(x.name)} – ${x.cost >= 0 ? '+' : '−'}${eur(Math.abs(x.cost))}${x.to !== x.from ? `, klasė ${esc(x.from)} → ${esc(x.to)}` : ''}${x.dYear ? `, sutaupoma ~${eur(x.dYear)} per metus` : ''}</li>`).join('')}</ul><p class="mu">Patobulinimai taikomi skiltyje „Išorė“ (šiltinimas, šildymas, saulės elektrinė).</p>`;
@@ -180,6 +187,8 @@
     }
     if (a === 'cut3d') { const d = document.getElementById('dlg'); if (d && d.open) d.close('ok'); if (A.v3 && A.v3.statybSet) A.v3.statybSet({ cut: true, kind: S.KINDS[kind] ? kind : null }); return; }
     if (a === 'n50') { if (ev !== 'change') return; S.setN50(p, el.value); changed(); return; }
+    if (a === 'planCalc') { el.disabled = true; el.textContent = 'Skaičiuojama…'; const t = el.dataset.target; setTimeout(() => { try { S.energyPlan(p, t); } catch (x) { console.warn(x); } repaint(); }, 30); return; }
+    if (a === 'plan') { const n = S.energyPlanApply(p, el.dataset.target); if (n) changed(`Pritaikyta priemonių: ${n}. Atšaukti – Ctrl+Z.`); return; }
     if (!S.KINDS[kind]) return;
     if (a === 'preset') {
       if (ev !== 'change') return;
