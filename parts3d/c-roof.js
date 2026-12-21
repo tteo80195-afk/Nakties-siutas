@@ -314,6 +314,7 @@
     pbrSpec = function (mat) {
       const sp = specBase(mat);
       if (!sp && mat && mat.tex === 'stone' && /^fac-/.test(mat.id || '')) return { gen: 'stoneCladding', world: 1.6, S: 512, depth: 9, rough: 0.88 };
+      if (sp && sp.gen === 'rooftile') return Object.assign({}, sp, { depth: sp.depth * 1.45 }); // ryškesnis čerpių reljefas (normal map)
       return sp;
     };
   }
@@ -331,7 +332,7 @@
     f = f || 2;
     const k = m.uuid + '|' + f;
     let c = OVL_CACHE.get(k);
-    if (!c) { c = m.clone(); c.polygonOffset = true; c.polygonOffsetFactor = -f; c.polygonOffsetUnits = -2 * f; c.userData = Object.assign({}, m.userData, { cached: true, ovl: f }); OVL_CACHE.set(k, c); }
+    if (!c) { c = m.clone(); c.polygonOffset = true; c.polygonOffsetFactor = -f; c.polygonOffsetUnits = -2 * f; c.userData = Object.assign({}, m.userData, { cached: true, ovl: f }); if (m.userData.isoWeatherKind) { c.userData.isoWeather = false; isoWeatherize(c, m.userData.isoWeatherKind); } OVL_CACHE.set(k, c); }
     return c;
   }
   function roofSlab(batch, meta, pts, thick, topM, botM, edgeM) {
@@ -474,7 +475,7 @@
     const facM = matOf(r.level >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade);
     const under = matOf((p.exterior || {}).soffit && N.MAT[p.exterior.soffit] ? p.exterior.soffit : 'roof-under'); // pakalės (X / Išorė)
     const fascia = plain((p.exterior || {}).fasciaColor || '#3a3d41', { roughness: 0.6 });
-    const metal = plain('#5b5f66', { metalness: 0.5, roughness: 0.4 });
+    const metal = isoMetal('#5b5f66');
     const V3 = (q) => new T.Vector3(M(q[0]), M(q[2]), M(q[1]));
     const metalO = ovl(metal, 2);
     const strip = (L, z0, z1) => {
@@ -507,19 +508,31 @@
         }
         const d = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l = Math.hypot(d[0], d[1]);
         const n = [(-d[1] / l) * 12, (d[0] / l) * 12];
-        // kraigo / kampo čerpė: dvi nuožulnios juostos (stogelis) + skersinės siūlės kas ~40 cm
-        const ctr = (q, k) => [q[0], q[1], q[2] + k];
-        roofSlab(batch, lodMeta(meta, 1), [[L.a[0] + n[0], L.a[1] + n[1], L.a[2] + 1], [L.b[0] + n[0], L.b[1] + n[1], L.b[2] + 1], ctr(L.b, 6), ctr(L.a, 6)].map(V3), 0.04, capM, capM, capM);
-        roofSlab(batch, lodMeta(meta, 1), [ctr(L.a, 6), ctr(L.b, 6), [L.b[0] - n[0], L.b[1] - n[1], L.b[2] + 1], [L.a[0] - n[0], L.a[1] - n[1], L.a[2] + 1]].map(V3), 0.04, capM, capM, capM);
+        // kraigo / kampo čerpė: apvalus (4 nuožulnių juostų) profilis su gale uždaromuoju galiuku + skersinės siūlės kas ~40 cm
+        const CP = [[12, 1], [9.9, 3.1], [6.7, 5.0], [3.3, 6.3], [0, 6.8]]; // [atstumas nuo ašies cm, aukštis cm virš šlaito]
+        const at = (q, sg, k) => [q[0] + (n[0] * sg * CP[k][0]) / 12, q[1] + (n[1] * sg * CP[k][0]) / 12, q[2] + CP[k][1]];
+        for (let k = 0; k < CP.length - 1; k++) {
+          roofSlab(batch, lodMeta(meta, 1), [at(L.a, 1, k), at(L.b, 1, k), at(L.b, 1, k + 1), at(L.a, 1, k + 1)].map(V3), 0.04, capM, capM, capM);
+          roofSlab(batch, lodMeta(meta, 1), [at(L.a, -1, k + 1), at(L.b, -1, k + 1), at(L.b, -1, k), at(L.a, -1, k)].map(V3), 0.04, capM, capM, capM);
+        }
+        if (!hipSet.has(L0)) { // kraigo galų dangteliai (be skylės frontono pusėje)
+          for (const [q, sd] of [[L.a, -1], [L.b, 1]]) {
+            const w = new T.Vector3(((L.b[0] - L.a[0]) / l) * sd, 0, ((L.b[1] - L.a[1]) / l) * sd), e = [(L.b[0] - L.a[0]) / l * 0.6 * sd, (L.b[1] - L.a[1]) / l * 0.6 * sd];
+            const prof = [-1, 1].flatMap((sg) => (sg > 0 ? [0, 1, 2, 3, 4] : [3, 2, 1, 0]).map((k) => at(q, sg, k))).map((a) => [a[0] + e[0], a[1] + e[1], a[2]]);
+            batch.poly(lodMeta(meta, 1), capM, prof.map(V3), w);
+          }
+        }
         const nj = Math.min(60, Math.floor(l / 40)), jm = ovl(plain(shadeHex(cover.color, 0.55), { roughness: 0.8 }), 3);
         for (let j = 1; j <= nj; j++) {
-          const t = j / (nj + 1), cx = L.a[0] + d[0] * t, cy = L.a[1] + d[1] * t, cz = L.a[2] + (L.b[2] - L.a[2]) * t, ux = d[0] / l, uy = d[1] / l;
-          batch.poly(lodMeta(meta, 1), jm, [[cx + n[0] - ux, cy + n[1] - uy, cz + 1.6], [cx + n[0] + ux, cy + n[1] + uy, cz + 1.6], [cx + ux, cy + uy, cz + 6.6], [cx - ux, cy - uy, cz + 6.6]].map(V3), new T.Vector3(n[0], 0.5, n[1]));
-          batch.poly(lodMeta(meta, 1), jm, [[cx - n[0] - ux, cy - n[1] - uy, cz + 1.6], [cx - n[0] + ux, cy - n[1] + uy, cz + 1.6], [cx + ux, cy + uy, cz + 6.6], [cx - ux, cy - uy, cz + 6.6]].map(V3), new T.Vector3(-n[0], 0.5, -n[1]));
+          const t = j / (nj + 1), ux = d[0] / l, uy = d[1] / l, sh = (q, k) => [q[0] + d[0] * t, q[1] + d[1] * t, q[2] + (L.b[2] - L.a[2]) * t];
+          for (const sg of [1, -1]) for (let k = 0; k < CP.length - 1; k++) {
+            const A = at(sh(L.a), sg, k), B = at(sh(L.a), sg, k + 1);
+            batch.poly(lodMeta(meta, 1), jm, [[A[0] - ux, A[1] - uy, A[2] + 0.35], [A[0] + ux, A[1] + uy, A[2] + 0.35], [B[0] + ux, B[1] + uy, B[2] + 0.35], [B[0] - ux, B[1] - uy, B[2] + 0.35]].map(V3), new T.Vector3(sg * n[0] / 12, 1.5, sg * n[1] / 12));
+          }
         }
       }
       // slėniai: plokščias cinko apvadas (slėnio latakas) – 2 × 14 cm
-      const valM = ovl(plain('#9ba1a7', { metalness: 0.6, roughness: 0.4 }), 2);
+      const valM = ovl(isoMetal('#9ba1a7'), 2);
       for (const L of r.lines.valley || []) {
         const d = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l = Math.hypot(d[0], d[1]);
         if (l < 8) continue;
@@ -540,6 +553,11 @@
         batch.poly(bm, bargeM, [P(L.a, th, top), P(L.b, th, top), P(L.b, th, bot), P(L.a, th, bot)], new T.Vector3(nx, 0, ny));
         batch.poly(bm, bargeM, [P(L.a, 0, top), P(L.b, 0, top), P(L.b, th, top), P(L.a, th, top)], new T.Vector3(0, 1, 0));
         batch.poly(bm, bargeM, [P(L.a, 0, bot), P(L.a, th, bot), P(L.b, th, bot), P(L.b, 0, bot)], new T.Vector3(0, -1, 0));
+        // kraštinė čerpė (verge): dangos spalvos juosta ant vėjalentės viršaus – 3 cm virš šlaito, išsikiša 0,8 cm už vėjalentės
+        const vm = lodMeta(meta, 1, 'barge'), v0 = -4, v1 = th + 0.8, vt = top + 2.4, vb = top - 3.5;
+        batch.poly(vm, capM, [P(L.a, v0, vt), P(L.b, v0, vt), P(L.b, v1, vt), P(L.a, v1, vt)], new T.Vector3(0, 1, 0));
+        batch.poly(vm, capM, [P(L.a, v1, vt), P(L.b, v1, vt), P(L.b, v1, vb), P(L.a, v1, vb)], new T.Vector3(nx, 0, ny));
+        batch.poly(vm, capM, [P(L.a, v0, vb), P(L.b, v0, vb), P(L.b, v0, vt), P(L.a, v0, vt)], new T.Vector3(-nx, 0, -ny));
       }
       for (const L of r.lines.flash) strip(L, -2, 16);
       return;
@@ -602,12 +620,12 @@
     const faces = [];
     Object.keys(recs).forEach((id) => recs[id].faces.forEach((f) => faces.push({ id, xy: f.pts.map((q) => [q[0], q[1]]), pl: f.pl })));
     const inRoof = (id, x, y) => faces.some((f) => f.id === id && G.inPoly([x, y], f.xy));
-    const metal = ovl(plain((p.exterior || {}).fasciaColor || '#3d4146', { metalness: 0.55, roughness: 0.38 }), 2); // G4: latakas prie karnizo juostos – polygonOffset
+    const metal = ovl(isoMetal((p.exterior || {}).fasciaColor || '#3d4146'), 2); // G4: latakas prie karnizo juostos – polygonOffset
     const V3 = (x, y, z) => new T.Vector3(M(x), M(z), M(y));
     const segs = [];
     const R = GUT.R, NA = 8;
     const prof = (rad) => Array.from({ length: NA + 1 }, (_, j) => { const th = Math.PI + (j / NA) * Math.PI; return { s: GUT.s0 + R + rad * Math.cos(th), h: -GUT.drop + rad * Math.sin(th), c: Math.cos(th), sn: Math.sin(th) }; });
-    const outer = prof(R), inner = prof(R - 0.5);
+    const outer = prof(R), inner = prof(R - 0.5), outer2 = prof(R + 0.45), strapM = ovl(isoMetal('#2c2f33', { rough: 1.1, metal: 0.8 }), 3);
     for (const run of g.runs) {
       const rec = recs[run.roof];
       if (!rec) continue;
@@ -656,6 +674,16 @@
             ctx.batch.poly(meta, metal, [pt(i, inner[k]), pt(j, inner[k]), pt(j, inner[k + 1]), pt(i, inner[k + 1])], wo.clone().negate());
           }
           segs.push({ a: P[i], b: P[j], n: nrm, u: dirs[i].u, roof: run.roof, meta });
+          // latako kabliai (juostelės apie latako profilį kas ~60 cm)
+          const nst = Math.floor(dirs[i].l / 60);
+          for (let q = 0; q < nst; q++) {
+            const tc = (q + 0.5) / nst, hw = 0.9 / dirs[i].l; // ±0,9 cm išilgai
+            const lp = (pr, tt) => pt(i, pr).lerp(pt(j, pr), tt);
+            for (let k = 0; k < NA; k++) {
+              const wo = new T.Vector3(nrm[0] * (outer2[k].c + outer2[k + 1].c) / 2, (outer2[k].sn + outer2[k + 1].sn) / 2, nrm[1] * (outer2[k].c + outer2[k + 1].c) / 2);
+              ctx.batch.poly(lodMeta(meta, 1), strapM, [lp(outer2[k], tc - hw), lp(outer2[k], tc + hw), lp(outer2[k + 1], tc + hw), lp(outer2[k + 1], tc - hw)], wo);
+            }
+          }
         }
         if (!closed) { // galų dangteliai
           [[0, -1], [n - 1, 1]].forEach(([i, sd]) => {
@@ -703,6 +731,11 @@
       pipeTube(b, recMeta(rec, top), metal, V3(gx, gy, zTop), V3(gx, gy, zKnee), pr);
       if (zWall < zKnee - 1) pipeTube(b, recMeta(rec, top), metal, V3(gx, gy, zKnee), V3(wx, wy, zWall), pr);
       pipeTube(b, recMeta(rec, top), metal, V3(wx, wy, zWall), V3(wx, wy, zb), pr);
+      // lietvamzdžio apkabos kas ~1,2 m + latako išleidimo piltuvas ir apačios alkūnė
+      const lm = lodMeta(recMeta(rec, top), 1), clampM = ovl(isoMetal('#2c2f33', { rough: 1.1, metal: 0.8 }), 3);
+      for (let zc = zWall - 30; zc > zb + 25; zc -= 120) pipeTube(b, lm, clampM, V3(wx, wy, zc + 1.5), V3(wx, wy, zc - 1.5), pr * 1.3);
+      pipeTube(b, lm, clampM, V3(gx, gy, zTop + 1), V3(gx, gy, zTop - 4), pr * 1.55);
+      if (zb < zg + 5) { const ox = nrm[0] * 5, oy = nrm[1] * 5; pipeTube(b, lm, metal, V3(wx, wy, zb + 8), V3(wx + ox, wy + oy, zb), pr); }
     }
   }
   const recMeta = (rec, top) => ({ stage: rec.level < 0 ? 'found' : 'roof', level: rec.level, part: rec.level < top ? 'exproof' : 'roof', baseY: M(rec.yb) });

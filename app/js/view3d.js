@@ -4067,6 +4067,158 @@ vec3 NamasAgX( vec3 color ) {
     }
     return k;
   }
+/* ISORE (X) – išorės paviršių „gyvumas“: fasado ir stogo nevienodumas (purslų zona, lietaus dryžiai, labai švelnios spalvų dėmės),
+   metalo (latakų / lietvamzdžių) šiurkštumo žemėlapis ir stiklas su dangaus + medžių atspindžiu bei tamsesniu vidumi.
+   Failas dalijasi a-core … d3-pano IIFE sritimi (T, N, matOf, pbrGlass, plain); įkeliamas prieš c-roof.js, todėl čia tik funkcijų deklaracijos
+   ir kabliukai į matOf / pbrGlass (naudojami vykdymo metu). Nieko nekeičia sąmatoje ar geometrijoje. */
+
+/* ---------- GLSL pagalbinės funkcijos (value noise pagal pasaulio koordinates) ---------- */
+const ISO_GLSL = `
+  varying vec3 vIsoW; varying vec3 vIsoN;
+  float isoH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float isoNz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(isoH(i), isoH(i + vec2(1.0, 0.0)), f.x), mix(isoH(i + vec2(0.0, 1.0)), isoH(i + vec2(1.0, 1.0)), f.x), f.y); }
+`;
+/** Parametrai pagal paviršiaus rūšį: m – makro dėmių amplitudė, s – lietaus dryžių, g – purslų zonos tamsinimas, sc – dėmių mastelis. */
+const ISO_WEATHER = {
+  plaster: { m: 0.06, s: 0.10, g: 0.75, sc: 1.0 },
+  brick: { m: 0.085, s: 0.06, g: 0.5, sc: 0.8 },
+  stone: { m: 0.07, s: 0.05, g: 0.45, sc: 0.8 },
+  sidingH: { m: 0.075, s: 0.11, g: 0.45, sc: 1.2 },
+  sidingV: { m: 0.075, s: 0.11, g: 0.45, sc: 1.2 },
+  panel: { m: 0.04, s: 0.05, g: 0.3, sc: 1.0 },
+  rooftile: { m: 0.075, s: 0.05, g: 0, sc: 1.3, roof: 1 },
+  seam: { m: 0.03, s: 0.05, g: 0, sc: 1.6, roof: 1 },
+};
+/** Prideda prie MeshStandardMaterial pasaulio koordinatėmis grįstą nevienodumą (tinko dėmės, purslų juosta, lietaus dryžiai, čerpių ‘samanos’). */
+function isoWeatherize(mat, kind) {
+  const w = ISO_WEATHER[kind];
+  if (!w || mat.userData.isoWeather || typeof mat.onBeforeCompile !== 'function') return mat;
+  mat.userData.isoWeather = true; mat.userData.isoWeatherKind = kind;
+  const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
+  mat.onBeforeCompile = (sh, rend) => {
+    if (prev) prev.call(mat, sh, rend);
+    sh.vertexShader = 'varying vec3 vIsoW; varying vec3 vIsoN;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vIsoW = (modelMatrix * vec4(transformed, 1.0)).xyz; vIsoN = normalize(mat3(modelMatrix) * objectNormal);`);
+    const roof = w.roof ? 1.0 : 0.0;
+    sh.fragmentShader = ISO_GLSL + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      {
+        vec3 W = vIsoW; float vert = 1.0 - smoothstep(0.35, 0.7, abs(vIsoN.y));
+        float al = W.x + W.z;                       // koordinatė išilgai sienos (sienos – ašių lygiagrečios)
+        vec2 wu = vec2(al, W.y) / ${w.sc.toFixed(2)};
+        float macro = isoNz(wu * vec2(0.50, 0.34) + 3.1) - 0.5;      // ~2 m dėmės
+        float mid = isoNz(wu * vec2(1.9, 1.3) + 9.7) - 0.5;          // ~50 cm
+        float fine = isoNz(wu * vec2(7.0, 5.0)) - 0.5;
+        float dev = macro * ${w.m.toFixed(3)} * 2.0 + mid * ${w.m.toFixed(3)} + fine * ${(w.m * 0.35).toFixed(3)};
+        diffuseColor.rgb *= vec3(1.0 + dev * 1.04, 1.0 + dev, 1.0 + dev * 0.9);
+        ${roof ? `
+        // čerpės: išplovimas ir ‘samanos’ šešėlinėse vietose – žalsvas atspalvis retais lopais, tamsesnės juostos pagal vandens tekėjimą
+        float mo = smoothstep(0.62, 0.9, isoNz(vec2(W.x, W.z) * 0.9 + 17.0));
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.84, 0.92, 0.76), mo * 0.45);
+        float fl = isoNz(vec2(W.x * 7.0 + W.z * 3.0, W.z * 1.2 - W.x * 0.5 + 5.0));
+        diffuseColor.rgb *= 1.0 - smoothstep(0.62, 0.95, fl) * ${w.s.toFixed(3)} * 1.6;
+        ` : `
+        // lietaus dryžiai (vertikalūs, aukščiau – ryškesni) ir purslų juosta prie žemės
+        float wob = isoNz(vec2(al * 2.5, 1.0)) * 2.2;
+        float st = isoNz(vec2(al * 11.0, W.y * 0.42 + wob));
+        st = smoothstep(0.58, 0.92, st) * smoothstep(0.6, 3.0, W.y);
+        diffuseColor.rgb *= 1.0 - st * ${w.s.toFixed(3)} * vert;
+        float edge = isoNz(vec2(al * 3.5, 4.0)) * 0.28;
+        float spl = (1.0 - smoothstep(0.38, 1.0 + edge, W.y)) * vert;
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.78, 0.77, 0.70), spl * ${w.g.toFixed(2)});
+        `}
+      }`);
+  };
+  mat.customProgramCacheKey = () => prevKey + '|isoW|' + kind;
+  mat.needsUpdate = true;
+  return mat;
+}
+
+/* ---------- matOf kabliukas: fasado ir stogo dangų medžiagoms ---------- */
+(function () {
+  const matOf0 = matOf;
+  matOf = function (m) {
+    const mat = matOf0.apply(this, arguments), mm = typeof m === 'string' ? N.MAT[m] : m;
+    if (mm && mat && !mat.userData.isoWeather && (mm.group === 'facade' || mm.group === 'roof') && ISO_WEATHER[mm.tex] && N.PBR_MAXS !== 256) isoWeatherize(mat, mm.tex);
+    return mat;
+  };
+})();
+
+/* ---------- Metalas (latakai, lietvamzdžiai, kraigo skarda): šiurkštumo žemėlapis – šepetėlio brūkšniai ir oksidacijos dėmės ---------- */
+const ISO_METAL = new Map();
+let ISO_METAL_TEX = null;
+function isoMetalTex() {
+  if (ISO_METAL_TEX) return ISO_METAL_TEX;
+  const W = 128, H = 256, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d'), id = x.createImageData(W, H);
+  let s = 7;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const col = Array.from({ length: W }, () => rnd()), blot = Array.from({ length: 8 * 16 }, () => rnd());
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    // šiurkštumas G kanale (three: roughnessMap.g), metališkumas B kanale (metalnessMap.b)
+    const streak = col[i] * 0.5 + col[(i + 1) % W] * 0.3 + col[(i + 5) % W] * 0.2;
+    const bl = blot[Math.floor(j / 16) * 8 + Math.floor(i / 16)];
+    const rough = 0.30 + streak * 0.22 + (bl > 0.8 ? 0.28 : 0) * rnd() + (rnd() - 0.5) * 0.05;
+    const k = (j * W + i) * 4;
+    id.data[k] = 255; id.data[k + 1] = Math.max(0, Math.min(255, rough * 255)); id.data[k + 2] = bl > 0.85 ? 150 : 235; id.data[k + 3] = 255;
+  }
+  x.putImageData(id, 0, 0);
+  const t = new T.CanvasTexture(c);
+  t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; t.userData = { cached: true };
+  ISO_METAL_TEX = t;
+  return t;
+}
+/** Latakų / lietvamzdžių / skardos medžiaga: metalas su šiurkštumo ir metališkumo žemėlapiais (UV metrais → 1 m raštas). */
+function isoMetal(color, o) {
+  o = o || {};
+  const key = color + '|' + (o.rough || 1) + '|' + (o.metal || 0.85);
+  let m = ISO_METAL.get(key);
+  if (m) return m;
+  const tx = isoMetalTex();
+  m = new T.MeshStandardMaterial({ color, roughness: o.rough || 1, metalness: o.metal || 0.85, roughnessMap: tx, metalnessMap: tx, envMapIntensity: 1.35 });
+  m.userData.cached = true;
+  ISO_METAL.set(key, m);
+  return m;
+}
+
+/* ---------- Stiklas: dangaus + medžių atspindys, tamsesnis vidus ---------- */
+(function () {
+  if (typeof pbrGlass !== 'function') return;
+  const pbrGlass0 = pbrGlass;
+  pbrGlass = function (mat) {
+    pbrGlass0(mat);
+    mat.envMapIntensity = 1.7;
+    mat.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+        vec3 gV = normalize(vViewPosition), gN = normalize(normal);
+        float gNV = abs(dot(gN, gV));
+        float gF = 0.11 + 0.89 * pow(1.0 - gNV, 4.0);   // stilizuotas Frenelis (tikras ~4 %, čia ~11 % – atspindys matomas ir statmenai)
+        vec3 gW = inverseTransformDirection(reflect(-gV, gN), viewMatrix);   // atspindžio kryptis pasaulyje
+        float gAz = atan(gW.z, gW.x);
+        // medžių siluetas horizonte (sin-aukštis ~ 0,10–0,30), žemiau – tamsi žemė / veja
+        float gTl = 0.17 + 0.07 * sin(gAz * 5.0 + 1.0) + 0.045 * sin(gAz * 13.0 + 2.3) + 0.025 * sin(gAz * 31.0 + 0.7);
+        float gTree = smoothstep(gTl + 0.02, gTl - 0.02, gW.y) * smoothstep(-0.02, 0.03, gW.y);   // medžių juosta tarp horizonto ir siluetų viršaus
+        float gGnd = smoothstep(0.02, -0.04, gW.y);                                                   // žemiau horizonto – veja / takai (tamsiau ir ramiau)
+        float gLeaf = 0.5 + 0.5 * sin(gAz * 83.0 + gW.y * 37.0) * sin(gAz * 47.0 - gW.y * 61.0);
+        float gSkyL = 0.5;
+        #if defined( USE_ENVMAP )
+          vec3 gEnv = getIBLRadiance(gV, gN, 0.05);
+          gSkyL = dot(gEnv, vec3(0.3, 0.59, 0.11));
+          outgoingLight += gEnv * (gF - 0.04) * 0.85;   // papildomas dangaus atspindys virš PBR dalies
+        #endif
+        vec3 gTreeC = vec3(0.20, 0.30, 0.13) * (0.4 + 0.6 * gLeaf) * clamp(gSkyL * 0.9 + 0.06, 0.0, 1.0);
+        vec3 gGndC = vec3(0.20, 0.23, 0.14) * clamp(gSkyL * 0.8 + 0.05, 0.0, 1.0);
+        outgoingLight += vec3(0.015, 0.025, 0.04) * (gSkyL + 0.1) * (0.3 + gF);   // lengvas mėlsvas dangaus ‘rūkas’ ant stiklo
+        vec3 gBase = outgoingLight;
+        outgoingLight = mix(gBase, gBase * 0.5 + gTreeC * (gF * 3.0 + 0.2), gTree * 0.95);
+        outgoingLight = mix(outgoingLight, outgoingLight * 0.7 + gGndC * (gF * 1.4 + 0.05), gGnd * 0.8);
+        // praleidžiamos šviesos dalis 38 % → vidus matomas, bet tamsesnis (kaip tikras stiklas iš lauko)
+        float gA = clamp(1.0 - (1.0 - gF) * 0.38, 0.0, 1.0) * clamp(opacity / 0.28, 0.0, 3.0);
+        gl_FragColor = vec4(outgoingLight, clamp(gA, 0.0, 1.0));`);
+    };
+    mat.customProgramCacheKey = () => 'isoGlass1';
+  };
+})();
 
   /* ================= Stogo langai ================= */
   // Aktyvus tik statant pagrindinį stogą: roofSlab išpjauna angas ir užregistruoja langų statybos darbus.
@@ -4383,6 +4535,7 @@ vec3 NamasAgX( vec3 color ) {
     pbrSpec = function (mat) {
       const sp = specBase(mat);
       if (!sp && mat && mat.tex === 'stone' && /^fac-/.test(mat.id || '')) return { gen: 'stoneCladding', world: 1.6, S: 512, depth: 9, rough: 0.88 };
+      if (sp && sp.gen === 'rooftile') return Object.assign({}, sp, { depth: sp.depth * 1.45 }); // ryškesnis čerpių reljefas (normal map)
       return sp;
     };
   }
@@ -4400,7 +4553,7 @@ vec3 NamasAgX( vec3 color ) {
     f = f || 2;
     const k = m.uuid + '|' + f;
     let c = OVL_CACHE.get(k);
-    if (!c) { c = m.clone(); c.polygonOffset = true; c.polygonOffsetFactor = -f; c.polygonOffsetUnits = -2 * f; c.userData = Object.assign({}, m.userData, { cached: true, ovl: f }); OVL_CACHE.set(k, c); }
+    if (!c) { c = m.clone(); c.polygonOffset = true; c.polygonOffsetFactor = -f; c.polygonOffsetUnits = -2 * f; c.userData = Object.assign({}, m.userData, { cached: true, ovl: f }); if (m.userData.isoWeatherKind) { c.userData.isoWeather = false; isoWeatherize(c, m.userData.isoWeatherKind); } OVL_CACHE.set(k, c); }
     return c;
   }
   function roofSlab(batch, meta, pts, thick, topM, botM, edgeM) {
@@ -4543,7 +4696,7 @@ vec3 NamasAgX( vec3 color ) {
     const facM = matOf(r.level >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade);
     const under = matOf((p.exterior || {}).soffit && N.MAT[p.exterior.soffit] ? p.exterior.soffit : 'roof-under'); // pakalės (X / Išorė)
     const fascia = plain((p.exterior || {}).fasciaColor || '#3a3d41', { roughness: 0.6 });
-    const metal = plain('#5b5f66', { metalness: 0.5, roughness: 0.4 });
+    const metal = isoMetal('#5b5f66');
     const V3 = (q) => new T.Vector3(M(q[0]), M(q[2]), M(q[1]));
     const metalO = ovl(metal, 2);
     const strip = (L, z0, z1) => {
@@ -4576,19 +4729,31 @@ vec3 NamasAgX( vec3 color ) {
         }
         const d = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l = Math.hypot(d[0], d[1]);
         const n = [(-d[1] / l) * 12, (d[0] / l) * 12];
-        // kraigo / kampo čerpė: dvi nuožulnios juostos (stogelis) + skersinės siūlės kas ~40 cm
-        const ctr = (q, k) => [q[0], q[1], q[2] + k];
-        roofSlab(batch, lodMeta(meta, 1), [[L.a[0] + n[0], L.a[1] + n[1], L.a[2] + 1], [L.b[0] + n[0], L.b[1] + n[1], L.b[2] + 1], ctr(L.b, 6), ctr(L.a, 6)].map(V3), 0.04, capM, capM, capM);
-        roofSlab(batch, lodMeta(meta, 1), [ctr(L.a, 6), ctr(L.b, 6), [L.b[0] - n[0], L.b[1] - n[1], L.b[2] + 1], [L.a[0] - n[0], L.a[1] - n[1], L.a[2] + 1]].map(V3), 0.04, capM, capM, capM);
+        // kraigo / kampo čerpė: apvalus (4 nuožulnių juostų) profilis su gale uždaromuoju galiuku + skersinės siūlės kas ~40 cm
+        const CP = [[12, 1], [9.9, 3.1], [6.7, 5.0], [3.3, 6.3], [0, 6.8]]; // [atstumas nuo ašies cm, aukštis cm virš šlaito]
+        const at = (q, sg, k) => [q[0] + (n[0] * sg * CP[k][0]) / 12, q[1] + (n[1] * sg * CP[k][0]) / 12, q[2] + CP[k][1]];
+        for (let k = 0; k < CP.length - 1; k++) {
+          roofSlab(batch, lodMeta(meta, 1), [at(L.a, 1, k), at(L.b, 1, k), at(L.b, 1, k + 1), at(L.a, 1, k + 1)].map(V3), 0.04, capM, capM, capM);
+          roofSlab(batch, lodMeta(meta, 1), [at(L.a, -1, k + 1), at(L.b, -1, k + 1), at(L.b, -1, k), at(L.a, -1, k)].map(V3), 0.04, capM, capM, capM);
+        }
+        if (!hipSet.has(L0)) { // kraigo galų dangteliai (be skylės frontono pusėje)
+          for (const [q, sd] of [[L.a, -1], [L.b, 1]]) {
+            const w = new T.Vector3(((L.b[0] - L.a[0]) / l) * sd, 0, ((L.b[1] - L.a[1]) / l) * sd), e = [(L.b[0] - L.a[0]) / l * 0.6 * sd, (L.b[1] - L.a[1]) / l * 0.6 * sd];
+            const prof = [-1, 1].flatMap((sg) => (sg > 0 ? [0, 1, 2, 3, 4] : [3, 2, 1, 0]).map((k) => at(q, sg, k))).map((a) => [a[0] + e[0], a[1] + e[1], a[2]]);
+            batch.poly(lodMeta(meta, 1), capM, prof.map(V3), w);
+          }
+        }
         const nj = Math.min(60, Math.floor(l / 40)), jm = ovl(plain(shadeHex(cover.color, 0.55), { roughness: 0.8 }), 3);
         for (let j = 1; j <= nj; j++) {
-          const t = j / (nj + 1), cx = L.a[0] + d[0] * t, cy = L.a[1] + d[1] * t, cz = L.a[2] + (L.b[2] - L.a[2]) * t, ux = d[0] / l, uy = d[1] / l;
-          batch.poly(lodMeta(meta, 1), jm, [[cx + n[0] - ux, cy + n[1] - uy, cz + 1.6], [cx + n[0] + ux, cy + n[1] + uy, cz + 1.6], [cx + ux, cy + uy, cz + 6.6], [cx - ux, cy - uy, cz + 6.6]].map(V3), new T.Vector3(n[0], 0.5, n[1]));
-          batch.poly(lodMeta(meta, 1), jm, [[cx - n[0] - ux, cy - n[1] - uy, cz + 1.6], [cx - n[0] + ux, cy - n[1] + uy, cz + 1.6], [cx + ux, cy + uy, cz + 6.6], [cx - ux, cy - uy, cz + 6.6]].map(V3), new T.Vector3(-n[0], 0.5, -n[1]));
+          const t = j / (nj + 1), ux = d[0] / l, uy = d[1] / l, sh = (q, k) => [q[0] + d[0] * t, q[1] + d[1] * t, q[2] + (L.b[2] - L.a[2]) * t];
+          for (const sg of [1, -1]) for (let k = 0; k < CP.length - 1; k++) {
+            const A = at(sh(L.a), sg, k), B = at(sh(L.a), sg, k + 1);
+            batch.poly(lodMeta(meta, 1), jm, [[A[0] - ux, A[1] - uy, A[2] + 0.35], [A[0] + ux, A[1] + uy, A[2] + 0.35], [B[0] + ux, B[1] + uy, B[2] + 0.35], [B[0] - ux, B[1] - uy, B[2] + 0.35]].map(V3), new T.Vector3(sg * n[0] / 12, 1.5, sg * n[1] / 12));
+          }
         }
       }
       // slėniai: plokščias cinko apvadas (slėnio latakas) – 2 × 14 cm
-      const valM = ovl(plain('#9ba1a7', { metalness: 0.6, roughness: 0.4 }), 2);
+      const valM = ovl(isoMetal('#9ba1a7'), 2);
       for (const L of r.lines.valley || []) {
         const d = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l = Math.hypot(d[0], d[1]);
         if (l < 8) continue;
@@ -4609,6 +4774,11 @@ vec3 NamasAgX( vec3 color ) {
         batch.poly(bm, bargeM, [P(L.a, th, top), P(L.b, th, top), P(L.b, th, bot), P(L.a, th, bot)], new T.Vector3(nx, 0, ny));
         batch.poly(bm, bargeM, [P(L.a, 0, top), P(L.b, 0, top), P(L.b, th, top), P(L.a, th, top)], new T.Vector3(0, 1, 0));
         batch.poly(bm, bargeM, [P(L.a, 0, bot), P(L.a, th, bot), P(L.b, th, bot), P(L.b, 0, bot)], new T.Vector3(0, -1, 0));
+        // kraštinė čerpė (verge): dangos spalvos juosta ant vėjalentės viršaus – 3 cm virš šlaito, išsikiša 0,8 cm už vėjalentės
+        const vm = lodMeta(meta, 1, 'barge'), v0 = -4, v1 = th + 0.8, vt = top + 2.4, vb = top - 3.5;
+        batch.poly(vm, capM, [P(L.a, v0, vt), P(L.b, v0, vt), P(L.b, v1, vt), P(L.a, v1, vt)], new T.Vector3(0, 1, 0));
+        batch.poly(vm, capM, [P(L.a, v1, vt), P(L.b, v1, vt), P(L.b, v1, vb), P(L.a, v1, vb)], new T.Vector3(nx, 0, ny));
+        batch.poly(vm, capM, [P(L.a, v0, vb), P(L.b, v0, vb), P(L.b, v0, vt), P(L.a, v0, vt)], new T.Vector3(-nx, 0, -ny));
       }
       for (const L of r.lines.flash) strip(L, -2, 16);
       return;
@@ -4671,12 +4841,12 @@ vec3 NamasAgX( vec3 color ) {
     const faces = [];
     Object.keys(recs).forEach((id) => recs[id].faces.forEach((f) => faces.push({ id, xy: f.pts.map((q) => [q[0], q[1]]), pl: f.pl })));
     const inRoof = (id, x, y) => faces.some((f) => f.id === id && G.inPoly([x, y], f.xy));
-    const metal = ovl(plain((p.exterior || {}).fasciaColor || '#3d4146', { metalness: 0.55, roughness: 0.38 }), 2); // G4: latakas prie karnizo juostos – polygonOffset
+    const metal = ovl(isoMetal((p.exterior || {}).fasciaColor || '#3d4146'), 2); // G4: latakas prie karnizo juostos – polygonOffset
     const V3 = (x, y, z) => new T.Vector3(M(x), M(z), M(y));
     const segs = [];
     const R = GUT.R, NA = 8;
     const prof = (rad) => Array.from({ length: NA + 1 }, (_, j) => { const th = Math.PI + (j / NA) * Math.PI; return { s: GUT.s0 + R + rad * Math.cos(th), h: -GUT.drop + rad * Math.sin(th), c: Math.cos(th), sn: Math.sin(th) }; });
-    const outer = prof(R), inner = prof(R - 0.5);
+    const outer = prof(R), inner = prof(R - 0.5), outer2 = prof(R + 0.45), strapM = ovl(isoMetal('#2c2f33', { rough: 1.1, metal: 0.8 }), 3);
     for (const run of g.runs) {
       const rec = recs[run.roof];
       if (!rec) continue;
@@ -4725,6 +4895,16 @@ vec3 NamasAgX( vec3 color ) {
             ctx.batch.poly(meta, metal, [pt(i, inner[k]), pt(j, inner[k]), pt(j, inner[k + 1]), pt(i, inner[k + 1])], wo.clone().negate());
           }
           segs.push({ a: P[i], b: P[j], n: nrm, u: dirs[i].u, roof: run.roof, meta });
+          // latako kabliai (juostelės apie latako profilį kas ~60 cm)
+          const nst = Math.floor(dirs[i].l / 60);
+          for (let q = 0; q < nst; q++) {
+            const tc = (q + 0.5) / nst, hw = 0.9 / dirs[i].l; // ±0,9 cm išilgai
+            const lp = (pr, tt) => pt(i, pr).lerp(pt(j, pr), tt);
+            for (let k = 0; k < NA; k++) {
+              const wo = new T.Vector3(nrm[0] * (outer2[k].c + outer2[k + 1].c) / 2, (outer2[k].sn + outer2[k + 1].sn) / 2, nrm[1] * (outer2[k].c + outer2[k + 1].c) / 2);
+              ctx.batch.poly(lodMeta(meta, 1), strapM, [lp(outer2[k], tc - hw), lp(outer2[k], tc + hw), lp(outer2[k + 1], tc + hw), lp(outer2[k + 1], tc - hw)], wo);
+            }
+          }
         }
         if (!closed) { // galų dangteliai
           [[0, -1], [n - 1, 1]].forEach(([i, sd]) => {
@@ -4772,6 +4952,11 @@ vec3 NamasAgX( vec3 color ) {
       pipeTube(b, recMeta(rec, top), metal, V3(gx, gy, zTop), V3(gx, gy, zKnee), pr);
       if (zWall < zKnee - 1) pipeTube(b, recMeta(rec, top), metal, V3(gx, gy, zKnee), V3(wx, wy, zWall), pr);
       pipeTube(b, recMeta(rec, top), metal, V3(wx, wy, zWall), V3(wx, wy, zb), pr);
+      // lietvamzdžio apkabos kas ~1,2 m + latako išleidimo piltuvas ir apačios alkūnė
+      const lm = lodMeta(recMeta(rec, top), 1), clampM = ovl(isoMetal('#2c2f33', { rough: 1.1, metal: 0.8 }), 3);
+      for (let zc = zWall - 30; zc > zb + 25; zc -= 120) pipeTube(b, lm, clampM, V3(wx, wy, zc + 1.5), V3(wx, wy, zc - 1.5), pr * 1.3);
+      pipeTube(b, lm, clampM, V3(gx, gy, zTop + 1), V3(gx, gy, zTop - 4), pr * 1.55);
+      if (zb < zg + 5) { const ox = nrm[0] * 5, oy = nrm[1] * 5; pipeTube(b, lm, metal, V3(wx, wy, zb + 8), V3(wx + ox, wy + oy, zb), pr); }
     }
   }
   const recMeta = (rec, top) => ({ stage: rec.level < 0 ? 'found' : 'roof', level: rec.level, part: rec.level < top ? 'exproof' : 'roof', baseY: M(rec.yb) });
