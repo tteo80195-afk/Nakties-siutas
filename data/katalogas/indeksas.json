@@ -170,6 +170,12 @@
    "irasai": 15
   },
   {
+   "failas": "virtuves-priedai-variantai.json",
+   "kategorija": "virtuves-priedai",
+   "tipas": "variantai",
+   "irasai": 20
+  },
+  {
    "failas": "virtuves-priedai.json",
    "kategorija": "virtuves-priedai",
    "tipas": "produktai",

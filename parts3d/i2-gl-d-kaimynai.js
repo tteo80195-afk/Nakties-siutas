@@ -15,6 +15,7 @@
   const WALLS = ['#e8dfcf', '#d3d9db', '#d9c9b0', '#bcc7b4', '#ebe6de', '#a79c90', '#f0ebe0'];
   const ROOFS = [['#7a3f31', 'rooftile'], ['#4a4d52', 'seam'], ['#5b4a42', 'rooftile'], ['#6b6e72', 'rooftile']];
   const ground = (p, x, y) => { try { const g = N.Terrain.ground(p, x, y); return isFinite(g) ? g : -45; } catch (e) { return -45; } };
+  const SPC = { azuolas: '#678f45', berzas: '#86a84f', obelis: '#6f9a45', egle: '#4b8a5c', pusis: '#557a4e', krumas: '#6f9448', gyvatvore: '#4f7d3c' };
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const PM = new Map();
   const plain = (col, o) => {
@@ -332,24 +333,40 @@
     const old = view.root.children.filter((o) => o.userData && o.userData.part === 'env-neighbors' && !o.userData.glL);
     const had = view._glNbHad || (view._glNbHad = {}); if (old.length) had.nb = true;
     if (had.nb) {
-      const list = (view.env && view.env.houses) || houses(c);
+      const list = ((view.env && view.env.houses) || houses(c)).map((h) => Object.assign({}, h));
+      // persidengiantys namai (i-env vietos šone) atstumiami vienas nuo kito išilgai gatvės – tolyn nuo sklypo
+      const mid = (c.tmin + c.tmax) / 2;
+      for (let pass = 0; pass < 3; pass++) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+        const a2 = list[i], b2 = list[j], gw = (o) => o.w / 2 + (o.gar ? 400 : 0) + 250;
+        if (Math.abs(a2.dc - b2.dc) < (a2.d + b2.d) / 2 + 300 && Math.abs(a2.tc - b2.tc) < gw(a2) + gw(b2)) {
+          const mv = Math.abs(b2.tc - mid) >= Math.abs(a2.tc - mid) ? b2 : a2, o2 = mv === b2 ? a2 : b2, sg = mv.tc >= mid ? 1 : -1;
+          mv.tc = o2.tc + sg * (gw(a2) + gw(b2) + 50);
+        }
+      }
       list.forEach((h) => { try { house(c, h, A, lv); } catch (e) { console.error('GRAFIKA-L namas', e); } });
       // sodai: priekyje medis ir krūmai prie fasado, gale – medis / eglė (N.GL.trees)
       if (N.GL.trees && N.GL.trees.plant) {
         const gr = rng(list.length * 31 + Math.round(c.tmin)), pl = [], F = c.F, sitePoly = N.sitePolygon(p);
         list.forEach((h) => {
           const at = (s2, od) => { const q = c.at(h.tc + s2, h.dc + od); return [M(q[0]), M(ground(p, q[0], q[1])), M(q[1])]; };
-          const put = (s2, od, k, sc) => {
+          const put = (s2, od, k, sc, sx, rot) => {
             // ne ant kito namo (i-env vietos kartais greta / persidengia) ir ne sklype
-            const tt = h.tc + s2, dd = h.dc + od, R0 = k === 2 ? 60 : 260;
+            const tt = h.tc + s2, dd = h.dc + od, R0 = k === 'krumas' || k === 'gyvatvore' ? 50 : 260;
             if (list.some((o) => Math.abs(tt - o.tc) < o.w / 2 + R0 + (o.gar ? 400 : 0) && Math.abs(dd - o.dc) < o.d / 2 + R0)) return;
             if (N.G.inPoly(c.at(tt, dd), sitePoly)) return;
-            const [x, y, z] = at(s2, od); pl.push({ x, y: y - 0.05, z, rot: gr() * 6.28, s: sc, k, c: new T.Color(k === 1 ? '#678f45' : k === 0 ? '#4b8a5c' : '#6f9448').offsetHSL((gr() - 0.5) * 0.05, 0, (gr() - 0.5) * 0.08) }); };
+            const [x, y, z] = at(s2, od); pl.push({ x, y: y - 0.05, z, rot: rot != null ? rot : gr() * 6.28, s: sc, sx, k, c: new T.Color(SPC[k] || '#6f9448').offsetHSL((gr() - 0.5) * 0.05, 0, (gr() - 0.5) * 0.08) }); };
           const fd = h.face * (h.d / 2 + 380);
-          put((gr() < 0.5 ? -1 : 1) * h.w * 0.32, fd, 1, 0.7 + gr() * 0.25);
+          const fsp = ['azuolas', 'berzas', 'obelis', 'obelis'][Math.floor(gr() * 4)];
+          put((gr() < 0.5 ? -1 : 1) * h.w * 0.32, fd, fsp, fsp === 'obelis' ? 0.9 + gr() * 0.3 : 0.7 + gr() * 0.25);
           const nb = lv === 'low' ? 2 : 4;
-          for (let i = 0; i < nb; i++) put(-h.w / 2 + 120 + (i + 0.5) * (h.w - 240) / nb + (gr() - 0.5) * 60, h.face * (h.d / 2 + 85), 2, 0.55 + gr() * 0.3);
-          put((gr() - 0.5) * h.w * 0.6, -h.face * (h.d / 2 + 450 + gr() * 200), gr() < 0.5 ? 0 : 1, 0.65 + gr() * 0.3);
+          for (let i = 0; i < nb; i++) put(-h.w / 2 + 120 + (i + 0.5) * (h.w - 240) / nb + (gr() - 0.5) * 60, h.face * (h.d / 2 + 85), 'krumas', 0.55 + gr() * 0.3);
+          // gyvatvorė sklypo priekyje (≈ 60 % namų), su tarpu takui ties durimis; Žemoje – kas antram
+          if (gr() < (lv === 'low' ? 0.3 : 0.6)) {
+            const lineD = h.face > 0 ? -75 : 1215, od = lineD - h.dc, ds = -h.w / 2 + h.w / Math.max(2, Math.round(h.w / 320)) / 2, hs = 0.85 + gr() * 0.35;
+            for (let s2 = -h.w / 2 - 250; s2 < h.w / 2 + 250; s2 += 200) if (Math.abs(s2 + 100 - ds) > 170) put(s2 + 100, od, 'gyvatvore', hs, 2.02, Math.atan2(-F.u[1], F.u[0]));
+          }
+          put((gr() - 0.5) * h.w * 0.6, -h.face * (h.d / 2 + 450 + gr() * 200), ['egle', 'pusis', 'obelis', 'azuolas', 'berzas'][Math.floor(gr() * 5)], 0.65 + gr() * 0.3);
+          if (lv !== 'low' && gr() < 0.6) put((gr() - 0.5) * h.w, -h.face * (h.d / 2 + 300), 'obelis', 0.8 + gr() * 0.3);
         });
         N.GL.trees.plant(view, pl).forEach((m) => { view.root.add(m); R.push(m); });
       }
