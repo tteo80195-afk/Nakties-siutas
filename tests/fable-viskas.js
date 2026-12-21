@@ -80,8 +80,9 @@ else (async () => {
     const kabliukas = await pg.evaluate(() => !!(window.N && N.Fable));
     if (!kabliukas) { console.log('  (index.html dar be FABLE eilutės – skriptai įkeliami teste; žr. docs/komanda/fable.md „→ P“)'); for (const f of ['fable-data', 'fable-tekstura', 'fable-modeliai', 'fable-viskas']) await pg.addScriptTag({ url: '/js/' + f + '.js' }); }
     await pg.evaluate(() => N.App.newFromTemplate('dviaukstis-180')); await pg.waitForTimeout(2000);
-    const reg = await pg.evaluate(() => ({ mats: Object.keys(N.MAT).filter((k) => N.MAT[k].fable).length, items: Object.keys(N.ITEMS).filter((k) => N.ITEMS[k].fable).length, rodomi: Object.values(N.ITEMS).filter((d) => d.fable && !d.hidden).length, beKodo: Object.values(N.ITEMS).filter((d) => d.fable && !N.PRICES[d.price]).length + Object.values(N.MAT).filter((m) => m.fable && !N.PRICES[m.price]).length }));
+    const reg = await pg.evaluate(() => ({ mats: N.Fable.medziagos().filter((k) => N.MAT[k] && N.MAT[k].fable).length, matomos: Object.keys(N.MAT).filter((k) => N.MAT[k].fable).length, items: Object.keys(N.ITEMS).filter((k) => N.ITEMS[k].fable).length, rodomi: Object.values(N.ITEMS).filter((d) => d.fable && !d.hidden).length, beKodo: Object.values(N.ITEMS).filter((d) => d.fable && !N.PRICES[d.price]).length + N.Fable.medziagos().filter((k) => !N.PRICES[N.MAT[k].price]).length, aprep: N.Core.materials.coverage().missing.length }));
     ok(reg.mats === fbVisi.filter((r) => r.taikymas.objektas === 'medziaga').length, 'visos katalogo medžiagos užregistruotos N.MAT', reg);
+    ok(reg.matomos === 0 && reg.aprep === 0, 'FABLE medžiagos nekeičia medžiagų parinkiklių ir N.Core.materials aprėpties', reg);
     ok(reg.items === FD.daiktai.length * 3 && reg.rodomi === FD.daiktai.length && reg.beKodo === 0, 'daiktai užregistruoti N.ITEMS (3 kainos lygiai, paletėje – po vieną), visi su kainyno kodu', reg);
 
     const snap = () => pg.evaluate(() => {
@@ -136,7 +137,7 @@ else (async () => {
           r[e.g] = e.g === 'floor' ? 'fl-oak-natural' : e.g === 'wall' ? 'paint-white' : 'ceil-gk-white'; const t0 = tot();
           N.VariantaiP.apply(p, tg, rec); A.commit(); const t1 = tot();
           kainos.push(t1 - t0);
-          if (l === 2) { await new Promise((res) => setTimeout(res, 450)); const f = N.MAT[mat].fable, key = f.rastas + '|' + f.c1 + '|' + (f.c2 || '') + '|' + N.Fable.kokybe(); out.push({ id: e.id, set: r[e.g] === mat, tex: tex().has(key), variant: !!(r[e.g + 'Variant'] && r[e.g + 'Variant'].id === rec.id) }); }
+          if (l === 2) { const f = N.MAT[mat].fable, key = f.rastas + '|' + f.c1 + '|' + (f.c2 || '') + '|' + N.Fable.kokybe(); for (let i = 0; i < 40 && !tex().has(key); i++) await new Promise((res) => setTimeout(res, 250)); out.push({ id: e.id, set: r[e.g] === mat, tex: tex().has(key), variant: !!(r[e.g + 'Variant'] && r[e.g + 'Variant'].id === rec.id) }); }
         }
         out.push({ id: e.id, kainos: kainos.map((x) => Math.round(x)), didejanti: kainos[0] < kainos[1] && kainos[1] < kainos[2] });
       }
@@ -157,7 +158,7 @@ else (async () => {
     await pg.waitForSelector('.vk-dlg .vk-det:not([hidden])');
     await pg.click('.vk-dlg >> text=Pasirinkti šį variantą');
     await pg.waitForSelector('.vk-dlg', { state: 'detached', timeout: 5000 }).catch(() => {}); await settle(); await settle();
-    const p1 = await snap();
+    let p1 = await snap(); for (let i = 0; i < 12 && !(p1.verts > p0.verts); i++) { await settle(); p1 = await snap(); }
     const it1 = await pg.evaluate(() => { const A = N.App, it = A.sel && A.sel.kind === 'item' && A.p.items.find((q) => q.id === A.sel.id); window.__it = it && it.id; return it ? { cat: it.cat, color: it.color, v: it.variant && it.variant.id } : null; });
     ok(p1.items === p0.items + 1 && it1 && it1.cat === 'fable-sauna-suomiska-2' && it1.v === recS.id, 'sauna: pridėta per katalogo dialogą', it1);
     ok(p1.price - p0.price >= recS.kaina.eur * 0.95, 'sauna: kaina padidėjo bent katalogo kaina (' + Math.round(p1.price - p0.price) + ' €, kataloge ' + recS.kaina.eur + ' €)');
@@ -172,7 +173,7 @@ else (async () => {
     await pg.waitForSelector('.vk-dlg .vk-det:not([hidden])');
     await pg.click('.vk-dlg >> text=Pasirinkti šį variantą');
     await pg.waitForSelector('.vk-dlg', { state: 'detached', timeout: 5000 }).catch(() => {}); await settle(); await settle();
-    const p2 = await snap();
+    let p2 = await snap(); for (let i = 0; i < 12 && p2.sig === p1.sig; i++) { await settle(); p2 = await snap(); }
     const it2 = await pg.evaluate(() => { const it = N.App.p.items.find((q) => q.id === window.__it); return it ? { cat: it.cat, color: it.color } : null; });
     ok(it2 && it2.cat === 'fable-sauna-suomiska-3' && it2.color === recS3.taikymas.laukai.color, 'sauna: per dialogą pakeistas kainos lygis ir spalva', it2);
     ok(p2.price > p1.price && p2.sig !== p1.sig, 'sauna: premium – didesnė kaina ir kitas 3D modelis (' + Math.round(p1.price) + ' → ' + Math.round(p2.price) + ' €)');

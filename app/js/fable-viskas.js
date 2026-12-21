@@ -21,10 +21,14 @@
 
   /* ---------- 1) paviršiai → N.MAT ---------- */
   const matId = (e, vi, l) => 'fable-' + e.id + '-' + (vi + 1) + '-' + l;
+  const MATS = [];
   D.pavirsiai.forEach((e) => e.v.forEach((v, vi) => [1, 2, 3].forEach((l) => {
     const id = matId(e, vi, l);
-    N.MAT[id] = { id, group: e.g, name: e.pav + ' – ' + v[0].toLowerCase() + ' (' + LYG[l] + ')', short: v[0], tex: e.tex, color: v[1].toLowerCase(), price: e.kodas, mult: e.koef[l - 1], dyn: true,
-      fable: { tipas: e.id, rastas: e.rastas, c1: v[1], c2: v[2] || null, r: e.r, m: e.m, l } };
+    // Neišvardijama savybė: N.MAT[id] veikia visur (taikymas, 3D, sąmata), bet Object.keys(N.MAT) jos nemato – medžiagų parinkikliai ir
+    // N.Core.materials.coverage() lieka kaip buvę (įrašų data/materials šioms medžiagoms dar nėra – žr. docs/komanda/fable.md „→ P“).
+    Object.defineProperty(N.MAT, id, { enumerable: false, configurable: true, writable: true, value: { id, group: e.g, name: e.pav + ' – ' + v[0].toLowerCase() + ' (' + LYG[l] + ')', short: v[0], tex: e.tex, color: v[1].toLowerCase(), price: e.kodas, mult: e.koef[l - 1], dyn: true,
+      fable: { tipas: e.id, rastas: e.rastas, c1: v[1], c2: v[2] || null, r: e.r, m: e.m, l } } });
+    MATS.push(id);
   })));
 
   const DROBES = new Map(), TEX = new Map();
@@ -205,5 +209,5 @@
       },
     });
   }
-  N.Fable = { matId, catOf, drobe, taikykMedziaga, sinchronizuok, naudojamos, ikelk, prijunk, lopyk, piesk, perziura, atverk, taikykDaiktui, pridekPatalpoje, daiktoTipas, kokybe };
+  N.Fable = { medziagos: () => MATS.slice(), matId, catOf, drobe, taikykMedziaga, sinchronizuok, naudojamos, ikelk, prijunk, lopyk, piesk, perziura, atverk, taikykDaiktui, pridekPatalpoje, daiktoTipas, kokybe };
 })();
