@@ -23451,8 +23451,8 @@ vec3 NamasAgX( vec3 color ) {
       const sg = A > 0 ? 1 : -1;
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i], b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 5) continue;
-        const nx = (dy / L) * sg, ny = (-dx / L) * sg, ex = (dx / L) * w * 0.5, ey = (dy / L) * w * 0.5; // išorinė normalė; galai šiek tiek ištęsti (kampai)
-        const q = [[a[0] - ex, a[1] - ey], [b[0] + ex, b[1] + ey], [b[0] + ex + nx * w, b[1] + ey + ny * w], [a[0] - ex + nx * w, a[1] - ey + ny * w]];
+        const dir = w < 0 ? -1 : 1, aw = Math.abs(w), nx = (dy / L) * sg * dir, ny = (-dx / L) * sg * dir, ex = (dx / L) * aw * 0.5 * dir, ey = (dy / L) * aw * 0.5 * dir; // w < 0 – į vidų // išorinė normalė; galai šiek tiek ištęsti (kampai)
+        const q = [[a[0] - ex, a[1] - ey], [b[0] + ex, b[1] + ey], [b[0] + ex + nx * aw, b[1] + ey + ny * aw], [a[0] - ex + nx * aw, a[1] - ey + ny * aw]];
         const o = pos.length / 3;
         q.forEach((c, k) => { pos.push(M(c[0]), surfY(p, c[0], c[1]) + lift / 100, M(c[1])); uv.push(k === 1 || k === 2 ? 1 : 0, k >= 2 ? 0 : 1); });
         idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
@@ -24144,6 +24144,27 @@ vec3 NamasAgX( vec3 color ) {
     Object.assign(m.userData, { disposable: true, stage: 'ground', part: 'gl-lawn', glL: 1, noPick: true });
     return m;
   }
+  /** Aplinkos (i-site.js) žolės kuokštai: ant kietų paviršių (kaukė = 0 bet kuriame iš 4 artimiausių langelių) – paslepiami (mastelis 0),
+      prie namo / takų – sutrumpinami pagal vejos aukščio daugiklį (koordinatorius: „nesodinti ant kietų paviršių“, „trumpesni prie namo“). */
+  function trimTufts(view, M) {
+    const tf = view.root.children.find((o) => o.isInstancedMesh && o.userData && o.userData.part === 'tufts');
+    if (!tf || !M) return 0;
+    const d = M.tex.image.data, nx = M.size.x, ny = M.size.y, step = 1 / (M.rect.z * nx), x0 = M.rect.x, z0 = M.rect.y;
+    const orig = tf.userData.glOrig || (tf.userData.glOrig = Array.from({ length: tf.count }, (_, i) => { const m = new T.Matrix4(); tf.getMatrixAt(i, m); return m; }));
+    const ps = new T.Vector3(), q = new T.Quaternion(), sc = new T.Vector3(), m4 = new T.Matrix4();
+    let hid = 0;
+    orig.forEach((m, i) => {
+      m.decompose(ps, q, sc);
+      const fx = (ps.x - x0) / step, fz = (ps.z - z0) / step, i0 = Math.floor(fx), j0 = Math.floor(fz);
+      let ok = i0 >= 0 && j0 >= 0 && i0 + 1 < nx && j0 + 1 < ny, hb = 1;
+      if (ok) for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const t = ((j0 + dj) * nx + i0 + di) * 4; if (d[t + 1] < 0.5) ok = false; hb = Math.min(hb, d[t + 2]); }
+      if (!ok) { sc.set(0, 0, 0); hid++; } else { const k = Math.max(0.25, Math.min(1, hb * 1.4)); sc.y *= k; sc.x *= 0.85 + 0.15 * k; sc.z *= 0.85 + 0.15 * k; }
+      m4.compose(ps, q, sc); tf.setMatrixAt(i, m4);
+    });
+    tf.instanceMatrix.needsUpdate = true;
+    view._glTuftsHidden = hid;
+    return hid;
+  }
   function build(view) {
     if (view._glGrass) { view.root.remove(view._glGrass); view._glGrass.geometry.dispose(); view._glGrass = null; }
     if (view._glLawn && (!view._glGrassMap || N.GL_ZOLE_OFF)) { view.root.remove(view._glLawn); view._glLawn.geometry.dispose(); view._glLawn = null; }
@@ -24161,6 +24182,7 @@ vec3 NamasAgX( vec3 color ) {
     view.root.add(mesh); view._glGrass = mesh;
     if (view._glLawn) { view.root.remove(view._glLawn); view._glLawn.geometry.dispose(); view._glLawn = null; }
     try { const lm = lawnMesh(view, M); view.root.add(lm); view._glLawn = lm; } catch (e) { console.error('GRAFIKA-L veja', e); }
+    try { trimTufts(view, M); } catch (e) { console.error('GRAFIKA-L kuokštai', e); }
     view._glGrassInfo = { inst: mesh.geometry.instanceCount, blades: lv.blades, R: lv.R, tris: mesh.geometry.instanceCount * lv.blades * 5 };
   }
   P.rebuild = function (...a) {
@@ -24200,7 +24222,7 @@ vec3 NamasAgX( vec3 color ) {
   }
   if (N.Site3D && N.Site3D.setTime) { const st0 = N.Site3D.setTime; N.Site3D.setTime = function (view) { const r = st0.apply(this, arguments); try { season(view); } catch (e) { console.error('GRAFIKA-L sezonas', e); } return r; }; }
   N.GL.season = season;
-  N.GL.grass = { build, LVQ, season };
+  N.GL.grass = { build, LVQ, season, trimTufts };
 })();
 /* ================= GRAFIKA-L 4: kaimynų namai ir gatvės detalės (GRAFIKA LAUKAS) =================
  * Atskiras failas (savas IIFE). Po kiekvieno N.View3D.rebuild i-env.js kaimynų tūriai („env-neighbors“ – dėžės su plokščiais langais)
@@ -24739,8 +24761,140 @@ vec3 NamasAgX( vec3 color ) {
   // naktį šviestuvų gaubtai šviečia
   N.GL = N.GL || { hooks: [] };
   N.GL.hooks = N.GL.hooks || [];
-  N.GL.hooks.push((view) => { const m = view._glLens; if (!m) return; const nt = view.ls ? view.ls.night : 0, e = nt > 0.25 ? 2.2 * nt : 0; if (m.emissiveIntensity !== e) m.emissiveIntensity = e; const L = view._glLit, el = Math.max(0, (nt - 0.15) / 0.85) * 1.3; if (L && L.emissiveIntensity !== el) L.emissiveIntensity = el; const Pp = view._glPool, op = Math.max(0, (nt - 0.3) / 0.7) * 0.55; if (Pp) { Pp.opacity = op; Pp.visible = op > 0.01; } });
+  N.GL.hooks.push((view) => { const m = view._glLens; if (!m) return; const nt = view.ls ? view.ls.night : 0, e = nt > 0.25 ? 2.2 * nt : 0; if (m.emissiveIntensity !== e) m.emissiveIntensity = e; const L = view._glLit, el = Math.max(0, (nt - 0.15) / 0.85) * 0.85; if (L && L.emissiveIntensity !== el) L.emissiveIntensity = el; const Pp = view._glPool, op = Math.max(0, (nt - 0.3) / 0.7) * 0.55; if (Pp) { Pp.opacity = op; Pp.visible = op > 0.01; } });
   N.GL.neighbours = { build, houses };
+})();
+/* ================= GRAFIKA-L 6: sodo šviestuvų šviesa vakare (GRAFIKA LAUKAS) =================
+ * Atskiras failas (savas IIFE). Aplinkos sodo šviestuvai (i-sklypas.js „det-lamp“ – stulpeliai su gaubtais) vakare:
+ *  – šiltos šviesos dėmė ant žemės / tako po kiekvienu (additive, r ≈ 2,6 m, visi lygiai, 1 piešimo kvietimas);
+ *  – Vidutinė / Aukšta: iki 3 tikrų taškinių šviesų (be šešėlių) prie arčiausiai namo esančių šviestuvų – apšviečia taką, augalus, tvorą.
+ *    Šviesų skaičius pastovus (dieną intensyvumas 0), todėl dienos ↔ nakties perjungimas medžiagų neperkompiliuoja.
+ * Intensyvumas – pagal view.ls.night (kaip gatvės šviestuvų). Išjungti: N.GL_SVIESOS_OFF = true. */
+(function () {
+  const N = window.N, T = window.THREE;
+  if (!N || !T || !N.View3D) return;
+  const P = N.View3D.prototype, _rebuild = P.rebuild;
+  let PM = null;
+  function poolMat() {
+    if (PM) return PM;
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,205,140,1)'); gr.addColorStop(0.3, 'rgba(255,190,120,0.6)'); gr.addColorStop(0.7, 'rgba(255,170,100,0.15)'); gr.addColorStop(1, 'rgba(255,160,90,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace;
+    PM = new T.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12, fog: false });
+    PM.userData.cached = true;
+    return PM;
+  }
+  function lampsOf(view) {
+    const out = [], m = new T.Matrix4(), ps = new T.Vector3();
+    const im = view.root.children.find((o) => o.isInstancedMesh && o.userData && o.userData.part === 'det-lamp');
+    if (im) { if (!im.geometry.boundingBox) im.geometry.computeBoundingBox(); const hy = im.geometry.boundingBox.max.y; for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, m); ps.setFromMatrixPosition(m); out.push({ x: ps.x, y: ps.y, z: ps.z, h: Math.max(0.5, hy) }); } }
+    return out;
+  }
+  function clear(view) {
+    (view._glSv || []).forEach((o) => { view.root.remove(o); if (o.geometry) o.geometry.dispose(); });
+    view._glSv = [];
+  }
+  function build(view) {
+    clear(view);
+    if (N.GL_SVIESOS_OFF || !view.p) return;
+    const L = lampsOf(view); if (!L.length) return;
+    // dėmės
+    const g = new T.PlaneGeometry(2, 2); g.rotateX(-Math.PI / 2);
+    const im = new T.InstancedMesh(g, poolMat(), L.length), m4 = new T.Matrix4(), R = 2.6;
+    L.forEach((l, i) => { m4.makeScale(R, 1, R); m4.setPosition(l.x, l.y + 0.04, l.z); im.setMatrixAt(i, m4); });
+    im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.castShadow = im.receiveShadow = false; im.renderOrder = 3; im.raycast = () => {};
+    Object.assign(im.userData, { stage: 'ground', part: 'gl-lamplight', glL: 1, noPick: true });
+    view.root.add(im); view._glSv.push(im);
+    // tikros šviesos (Vid. / Aukšta): arčiausiai namo esantys šviestuvai
+    if (view.gfxLevel !== 'low') {
+      const S = N.Terrain.siteOf(view.p), cx = (S.x + S.w / 2) / 100, cz = (S.y + S.d / 2) / 100;
+      L.slice().sort((a, b) => Math.hypot(a.x - cx, a.z - cz) - Math.hypot(b.x - cx, b.z - cz)).slice(0, 3).forEach((l) => {
+        const pl = new T.PointLight(0xffc98a, 0, 7, 2); pl.position.set(l.x, l.y + l.h * 0.9, l.z); pl.castShadow = false;
+        Object.assign(pl.userData, { stage: 'ground', part: 'gl-lamplight', glL: 1 });
+        view.root.add(pl); view._glSv.push(pl);
+      });
+    }
+    view._glSvInfo = { lamps: L.length, lights: view._glSv.filter((o) => o.isPointLight).length };
+  }
+  P.rebuild = function (...a) { const r = _rebuild.apply(this, a); try { this._glSv = []; build(this); } catch (e) { console.error('GRAFIKA-L sodo šviesos', e); } return r; };
+  const al0 = P._applyLevel;
+  if (al0) P._applyLevel = function (lv) { const prev = this.gfxLevel, r = al0.apply(this, arguments); try { if (prev && prev !== lv && this.root && this.p) build(this); } catch (e) { console.error('GRAFIKA-L sodo šviesos', e); } return r; };
+  N.GL = N.GL || { hooks: [] };
+  N.GL.hooks = N.GL.hooks || [];
+  N.GL.hooks.push((view) => {
+    const nt = view.ls ? view.ls.night : 0, k = Math.max(0, (nt - 0.25) / 0.75);
+    if (PM) { PM.opacity = 0.75 * k; PM.visible = k > 0.01; }
+    (view._glSv || []).forEach((o) => { if (o.isPointLight) o.intensity = 3.2 * k; });
+  });
+  N.GL.lamps = { build };
+})();
+/* ================= GRAFIKA-L 7: kietų dangų perdanga – siūlių AO, nešvarumai (GRAFIKA LAUKAS) =================
+ * Atskiras failas (savas IIFE). Trinkelių / takų / terasų medžiagos – bendros (A / GRAFIKA VIDUS PBR, normal + roughness), jų nekeičiame.
+ * Po rebuild virš tų pačių tinklų (ta pati geometrija ir transformacija, savas tinklas) piešiama permatoma tamsinanti perdanga:
+ *  – siūlių AO: iš tos pačios spalvų tekstūros – pikselis tamsesnis už vietinį vidurkį (aukštesnis mipmap) → siūlė → tamsinama;
+ *  – nešvarumai: pasaulio koordinačių triukšmo dėmės, šiek tiek tamsesnis bendras tonas („per šviesios“);
+ *  – kraštai: juosta ~30 cm į vidų nuo aikštelių / takų kontūrų (D.objs paving / path / deck) – nešvaresni kraštai.
+ * Taikoma: Aplinkos sklypo dangos (siteobj, zone, env-path, env-gate). Vienas papildomas piešimo kvietimas kiekvienam tinklui.
+ * Lygiai: Žema – tik bendras tonas ir kraštai (be siūlių), Vidutinė / Aukšta – viskas. Išjungti: N.GL_DANGOS_OFF = true. */
+(function () {
+  const N = window.N, T = window.THREE;
+  if (!N || !T || !N.View3D) return;
+  const P = N.View3D.prototype, _rebuild = P.rebuild;
+  const PARTS = new Set(['siteobj', 'zone', 'env-path', 'env-gate']);
+  const MATS = new Map(), U = { uSeam: { value: 1 } };
+  function overlayMat(src) {
+    const key = src.uuid;
+    if (MATS.has(key)) return MATS.get(key);
+    const m = new T.MeshBasicMaterial({ color: 0x000000, map: src.map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3, fog: true });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uSeam = U.uSeam;
+      sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = 'uniform float uSeam; varying vec3 vWp;\n float dh(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }\n float dn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dh(i), dh(i + vec2(1, 0)), f.x), mix(dh(i + vec2(0, 1)), dh(i + vec2(1, 1)), f.x), f.y); }\n'
+        + sh.fragmentShader.replace('#include <map_fragment>', `
+          float a = 0.1;
+          #ifdef USE_MAP
+            vec3 tc = texture2D(map, vMapUv).rgb; vec3 tm = texture2D(map, vMapUv, 4.5).rgb;
+            float l = dot(tc, vec3(0.3, 0.59, 0.11)), lm = dot(tm, vec3(0.3, 0.59, 0.11));
+            a += uSeam * clamp((lm - l) * 5.0, 0.0, 1.0) * 0.55;                 // siūlės
+          #endif
+          float gn = dn(vWp.xz * 0.9) * 0.6 + dn(vWp.xz * 3.7) * 0.4;
+          a += smoothstep(0.55, 0.9, gn) * 0.16;                                     // nešvarumų dėmės
+          diffuseColor = vec4(0.06, 0.055, 0.045, clamp(a, 0.0, 0.7));`);
+    };
+    m.customProgramCacheKey = () => 'gl-dangos';
+    m.userData.cached = true;
+    MATS.set(key, m);
+    return m;
+  }
+  function clear(view) { (view._glDg || []).forEach((o) => { if (o.parent) o.parent.remove(o); if (o.userData.ownGeo && o.geometry) o.geometry.dispose(); }); view._glDg = []; }
+  function build(view) {
+    clear(view);
+    if (N.GL_DANGOS_OFF || !view.p) return;
+    U.uSeam.value = view.gfxLevel === 'low' ? 0 : 1;
+    const src = [];
+    view.root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.userData && PARTS.has(o.userData.part) && !o.userData.glL && o.visible) { const m = Array.isArray(o.material) ? null : o.material; if (m && m.map && m.isMeshStandardMaterial && o.geometry && o.geometry.attributes.uv) src.push(o); } });
+    src.forEach((o) => {
+      const ov = new T.Mesh(o.geometry, overlayMat(o.material));
+      ov.matrixAutoUpdate = false; o.updateMatrixWorld(true); ov.matrix.copy(o.matrixWorld); // root – be transformacijos
+      ov.castShadow = ov.receiveShadow = false; ov.renderOrder = 1; ov.raycast = () => {};
+      Object.assign(ov.userData, { stage: 'ground', part: 'gl-dangos', glL: 1, noPick: true, sharedGeo: true });
+      view.root.add(ov); view._glDg.push(ov);
+    });
+    // nešvarūs kraštai: juosta į vidų nuo dangų kontūrų
+    if (N.GL.ao && N.Core && N.Core.site) {
+      let D = null; try { D = N.Core.site.derive(view.p); } catch (e) { D = null; }
+      const polys = ((D && D.objs) || []).filter((o) => ['paving', 'deck'].includes(o.kind) && o.geom && o.geom.pts && o.geom.pts.length >= 3).map((o) => o.geom.pts);
+      const em = polys.length ? N.GL.ao.stripMesh(view.p, polys, -32, 3.5, view) : null;
+      if (em) { em.userData.part = 'gl-dangos'; em.userData.ownGeo = true; view.root.add(em); view._glDg.push(em); }
+    }
+    view._glDgInfo = { overlays: src.length };
+  }
+  P.rebuild = function (...a) { const r = _rebuild.apply(this, a); try { this._glDg = []; build(this); } catch (e) { console.error('GRAFIKA-L dangos', e); } return r; };
+  const al0 = P._applyLevel;
+  if (al0) P._applyLevel = function () { const r = al0.apply(this, arguments); try { U.uSeam.value = this.gfxLevel === 'low' ? 0 : 1; } catch (e) { /* */ } return r; };
+  N.GL = N.GL || { hooks: [] };
+  N.GL.dangos = { build };
 })();
   /* ================= X / Išorė: architektūriniai priestatai 3D (core/isore-arch.js) =================
      Balkonas, prancūziškas balkonas, erkeris, prieangis, pergolė, stoginė, žiemos sodas, kampinis / panoraminis langas – procedūriškai pagal varianto parametrus.
