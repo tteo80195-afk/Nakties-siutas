@@ -1,116 +1,56 @@
 # KOKYBĖ – automatinių elgsenos testų ataskaita
 
-Data: 2026-12-21 · šaka `darbas/kokybe` (nuo `naktis-cedreo` 1b05361) · naršyklė Chromium (Playwright), programinis GPU SwiftShader.
-
-Kas tai: testai patys atidaro šablonus, vaikšto po namą, lipa laiptais, keičia laukus, tempia pele, laužo planą absurdiškais pakeitimais ir lygina 3D vaizdus. Jie nieko netaiso: kiekvienas kritimas nurodo sritį, kuri turi taisyti (pagal `docs/KOMANDA.md` 2 sk.).
+Bazė: **naktis-cedreo 2276bd5** (2026-12-21) · Chromium (Playwright), programinis GPU SwiftShader · kriterijai – `docs/BAIGTA.md`, kadrai – `docs/reports/kadrai/`.
+Testai nieko netaiso: kiekviena eilutė nurodo sritį (`docs/KOMANDA.md` 2 sk.), kuri taiso. „Laukia“ – tos eilės paleidimas ant 2276bd5 dar vyksta; skliaustuose – paskutinis matavimas ant ankstesnės bazės.
 
 ## Kaip paleisti
 
 | Komanda | Trukmė | Kas |
 |---|---|---|
-| `node tests/kokybe/run.js` (po P prašymo – `npm run test:kokybe`) | **2 min 45 s** | visi 6 testai greitai: 5 lygiagrečiai, našumas atskirai |
-| `KOKYBE_VISI=1 node tests/kokybe/run.js` | ~40 min | visi 323 šablonai, visi vedlio deriniai, 200 fuzz atvejų |
-| `node tests/kokybe-<vardas>.js` | 0,5–3 min | vienas testas (vidutinė imtis) |
-| `node tests/kokybe-golden.js --write` | 40 s | perrašyti auksinius vaizdus po tyčinio grafikos pakeitimo |
+| `node tests/kokybe/run.js` | ~3 min | visi testai greitai (3 lygiagrečiai, našumas atskirai) |
+| `npm run test:kokybe` | ~12 min | `tools/test-sritis.js kokybe`: visi `tests/kokybe-*.js` iš eilės, vidutinė imtis |
+| `KOKYBE_VISI=1 node tests/kokybe-<vardas>.js` | 5–30 min | pilna imtis (visi 323 šablonai; fuzz – `node tests/kokybe-fuzz.js 33 500`) |
+| `node tests/kokybe/kadrai.js po` | 1 min | 6 kadrai „prieš / po“ (fiksuotos kameros, 1600 × 900) |
 
-Paskutinė kiekvieno testo eilutė – `KOKYBE-<VARDAS>: OK n/n` arba `KRENTA n/m (P x, I y …)`. Detalės JSON – `$OUT/kokybe-*.json` (numatyta `/tmp/namas-test-out`).
+## Rezultatai (2276bd5)
 
-## Rezultatas dabar: 1 iš 6 testų žalias
-
-| Testas | Rezultatas | Kas krenta | Sritis |
+| Testas | Rezultatas | Sritis | Failas |
 |---|---|---|---|
-| `kokybe-sablonai` | KRENTA | žr. 1 | P, I, X |
-| `kokybe-vaikscioti` | KRENTA | žr. 2 | P |
-| `kokybe-ribos` | KRENTA | žr. 3 | P |
-| `kokybe-fuzz` | KRENTA | žr. 4 | P, K |
-| `kokybe-nasumas` | KRENTA | žr. 5 | P |
-| `kokybe-golden` | OK 16/16 | – (atskaitos taškas įrašytas dabar) | – |
+| **Šablonai (visi 323)** – konsolės klaidos | **0** | – | – |
+| Šablonai – konsolės įspėjimai | **188** `QuotaExceededError` (žr. žemiau) + three.js „Scripts build/three.min.js are deprecated“ kiekvieną įkėlimą | **P** | `app/js/photo.js:219`; `app/vendor/three.min.js` |
+| Šablonai – normų klaidos / įspėjimai (K3, B1) | **10 / 323** (buvo 322 / 323 ant ab04): `area` ×11, `width` ×9, `str-span` ×1 | **P** | šablonų duomenys, `app/js/p-sablonai.js` |
+| Šablonai – kambariai ir daiktai sklype | **0 / 323** | – | – |
+| Šablonai – baldai per sienas | **1 / 323** (`g-1-0-6-1`: `bed90`) | **I** | `app/js/autofurnish.js` |
+| **Šablonai – baldai per stogą (B2)** | **58 / 323** šablonų: kvadratiniai dušai mansardose +6…+27 cm, veidrodžiai +18…+20 cm | **I** | `app/js/autofurnish.js` (aukštis prieš stogą toje vietoje) |
+| Šablonai – kambarys be stogo / perdangos virš jo | **0 / 323** | – | – |
+| **Z-fighting** | **108 / 108** tikrintų šablonų (1,19 mln. trikampių): angų rėmų horizontalios plokštumos (y = 0,30 / 0,85 / 1,40 m) sutampa su sienos angos šlaitais, iki 0,3 m² vienai angai | **P** (A – jei palangė) | `parts3d/b-build.js` ~554 (`openings/opening`); `parts3d/apdaila-3d.js` 155 |
+| **Kolonos per baldus** (tarpatramio pataisos) | **32 / 193** kolonų kerta baldus (valgomojo stalai `dining6`, automobiliai garaže, fotelis); **12 / 193** durų angose; 118 stovi laisvai kambario viduryje (kadre „po“ – du tamsūs stulpai prie valgomojo stalo) | **P** | `app/js/tarpatramis.js` (kolonos vieta – vengti baldų ir angų) |
+| **Fuzz – durni dizainai (500 atvejų, sėkla 33)** | lūžimų **0**, NaN **0**; priimta **241 / 500 (48 %)**, be paaiškinimo **152 / 500 (30 %)**, įkainota **241 / 500** | **P** (priėmimas, pranešimai), **K** (kaina) | `app/js/core/apsaugos.js`, `ui-slaptas.js`, `nuovaza.js`; kaina – `core/price-summary.js` / juostelė |
+| Fuzz pagal atvejį (blogi / visi) | kambarys ant kambario 48/48, 45 m holas 21/21, rūsys be laiptų 32/32, laiptai į niekur 27/27, slaptas rūsys 37/37, nuovaža be vartų 40/40, sofa per sieną 20/20, susikertantis (atmestas tyliai) 40/40, lubos 40 cm / 15 m (atmesta tyliai) 23/23, 42/42, 5 m durys 16/31; **žali**: 220 m² 0/32, kambarys ore 0/37, langas ant lango 0/42, už sklypo 0/28 | P, K | ten pat |
+| Kliūtys – kiaurai baldų | laukia (daee8c9: **0 / 388**) | – | – |
+| Kliūtys – į laiptų angą iš šono | laukia (daee8c9: **7 / 7 = 100 %**, įkrentama 1,4–2,9 m) | **P** | `parts3d/e-view.js` (turėklai – ne kliūtis) |
+| Kliūtys – pro tvorą | laukia (daee8c9: **45 / 45 = 100 %**) | **P** (L – tvoros duomenys) | `parts3d/e-view.js` `walkData` |
+| Vaikščiojimas – kiaurai sienas šalia durų (V1) | laukia (1b05361: visuose šablonuose; P pataisė `at.o.w`) | P | `parts3d/e-view.js` |
+| Vaikščiojimas – trečiu asmeniu veikėjas nematomas (V2) | laukia | P | `parts3d/e-view.js` `_thirdFree` |
+| Vaikščiojimas – „spustelėk ir eik“ (V3) | laukia (1b05361: 2 a. maršrutai įkrenta į laiptų angą) | P | `parts3d/e-view.js` `_route` |
+| Laiptai – U formos (miesto-3) | laukia (daee8c9: užlipama, **nenulipama**) | **P** | `parts3d/e-view.js` `_floorAt` / `stairProgress` |
+| Ribos – laukas „Plotis“ 45 m, tempimas (K1) | laukia (1b05361: už sklypo) | P | `core/apsaugos.js`, `plan2d.js` |
+| Ribos – atstumai iki ribų (K2) | laukia (1b05361: visi 4 „−9 m“) | P | `app/js/norms.js` `siteReg()` ~735 |
+| Kritika 31 – N1, 0 m², aukšto trynimas, trikampis | laukia (daee8c9: 0 m² ištrinamas be pranešimo; kambarys tiksliai ant kito priimtas ir įkainotas; ištrynus 1 a. kambarius 9/9 2 a. kybo, įkainota 241 668 €; **trikampis namas – stogo nėra nė vienu iš 9 tipų**) | P, K, **X** | `apsaugos.js`; `roofgeo.js` (0 plokštumų trikampiui) |
+| Telefonas 390 px / planšetė 1024 px | laukia (daee8c9: **OK 7 / 7**) | – | – |
+| Auksiniai vaizdai | laukia; 3 vaizdai **žinomai blogi** (veikėjas valgomojo stale / kėdėse) – krenta, kol neištaisyta | P | `setCamType(tipas, taškas)` – atsiradimo vieta |
+| Našumas | 2276bd5 laukia (daee8c9: draw calls 263–589, trikampiai 97–205 k, JS 242–257 MB – OK; CPU dalis silpname ×4 23–77 ms > 16; **nutekėjimas** +~64 geometrijos kas šablonų ratą) | P | 3D branduolys (`dispose` keičiant projektą) |
+| FPS ≥ 60 / ≥ 30 | **nepatikrinta** – tik programinis GPU (2–7 FPS); reikia paleisti kompiuteryje su GPU | – | `tests/kokybe-nasumas.js` |
+| katgfx 100 k prekių paieška | 405 ms > 300 ms (koordinatoriaus duomenys) | **P** (KOMANDA: `katgfx/core.js` nepaskirtas) | `app/js/katgfx/core.js` |
 
-## 1. Šablonai (visi 323: `N.TEMPLATES` 29 + `N.TplPlus.all()` 294)
+### QuotaExceededError – kas tai
 
-<!-- VISI-SABLONAI -->
+`app/js/photo.js:219`: 3D miniatiūra (JPEG dataURL) rašoma į `localStorage` raktu `nk-th3d-<šablonas>`. Pati talpykla ribojama ~1 MB, bet ta pati `localStorage` dalijasi su projekto automatiniu išsaugojimu (`app/js/storage.js` `set()` – klaidą praryja ir grąžina `false`). Atidarius ~150+ šablonų per vieną sesiją kvota baigiasi: miniatiūra nerašoma (įspėjimas), o **automatinis išsaugojimas gali tyliai nepavykti** (`set` → `false`, vartotojas neperspėjamas). Sritis **P** (`photo.js`, `storage.js` – KOMANDA: nepaskirti → P). Siūlymas: miniatiūras – į IndexedDB arba `sessionStorage`, o nepavykus išsaugoti projektą – aiškus pranešimas.
 
-| Patikra | Rezultatas | Sritis |
-|---|---|---|
-| Konsolės klaidos atidarant | 0 – K4 (`groundLevels` TypeError) nebesikartoja | – |
-| Konsolės įspėjimai | three.js „Scripts build/three.min.js are deprecated with r150+“ kiekvieną kartą įkeliant | P (`app/vendor`, ES moduliai) |
-| Normų klaidos ir įspėjimai (K3, B1) | žr. lentelę viršuje; dažniausi `str-span`, `str-bigopen`, `width`, `area`, `escape`, `energy` | P (šablonai, `p-sablonai.js` generatorius) |
-| Kambariai ir daiktai sklype | 0 pažeidimų | – |
-| Baldai per sienas / prieš duris (plano geometrija) | 0 pažeidimų | – |
-| **Baldai per stogą (B2)** | spintos, dušai, lovos, virtuvės spintelės iki **+193 cm** virš stogo (`vienslaitis-100` spinta) | **I** (`autofurnish.js`: baldo aukštis prieš stogą toje vietoje) |
-| **Kambarys be stogo ir perdangos virš jo (L1)** | `inf-2a-0r-3m-06`: „Svetainė su valgomuoju“, 2 a. miegamasis, vonia ir kt. – spindulys aukštyn nepataiko nei į stogą, nei į perdangą | **X** (`roofgeo.js` / `c-roof.js`) |
-| **Z-fighting** | kiekviename tikrintame šablone: lango palangės / rėmo horizontali plokštuma (y = 0,30 / 0,85 / 1,40 m) sutampa su sienos angos apačia ar viršumi (`openings/opening` ↔ `shell:N/wall`, iki 0,3 m² vienai angai) – mirga angos šlaitai | **P** (`parts3d/b-build.js` ~554, angų rėmai; arba A – palangė `apdaila-3d.js` 155) |
+## Grafika „prieš / po“ (`docs/reports/kadrai/`)
 
-## 2. Vaikščiojimas (V1, V2, V3, J1, J2)
-
-| Patikra | Rezultatas | Sritis |
-|---|---|---|
-| **Siena šalia durų nekiauri (V1)** | kiaurai **visuose** tikrintuose šablonuose: `jaukus-80` 19/19, `dviaukstis-180` 42/43 bandymų. Priežastis – `parts3d/e-view.js` `walkData()`: durų tarpas `at.L` (visos sienos ilgis), turi būti `at.o.w` (durų plotis) | **P** (`e-view.js` → perkurti `view3d.js`) |
-| Pro ≥ 70 cm duris praeinama | 1 šablone (`inf-ma-0r-1m-02`) 80 cm durys 62 cm nuo sienos galo nepraeinamos abiem kryptimis | P |
-| **Trečiu asmeniu veikėjas ekrane (V2)** | 312–784 kadrų, nematomas visuose šablonuose: prieškambaryje 5–6 iš 8 krypčių, WC, holas, koridorius. Didžioji dalis – V1 pasekmė (kamera pro tą pačią kiaurą sieną) | P |
-| **„Spustelėk ir eik“ (V3)** | 2 a. maršrutas į gretimą kambarį baigiasi 1 a. (įkrenta į laiptų angą); `su-rusiu` – rūsyje 3,4 m nuo tikslo | P |
-| Laiptai: tiesūs, L, sraigtiniai, į rūsį | aukštyn ir žemyn praeinama | – |
-| **Laiptai U (`miesto-3`)** | užlipama, bet **nulipti negalima** – nuo 2 a. nėra kelio atgal (`_floorAt` / `stairProgress` U formai) | **P** |
-| Veikėjas matomas lipant | tiesiuose ir U laiptuose trečio asmens kamera dalį kelio mato tik sieną | P |
-
-Pastaba: auksiniame vaizde (`tests/kokybe/golden/*-treciu.jpg`) veikėjas stovi kiaurai valgomojo stalo – baldai nėra kliūtis (V4, P).
-
-## 3. Ribos (K1, K2, P1, P3)
-
-| Patikra | Rezultatas | Sritis |
-|---|---|---|
-| **Laukas „Plotis, m“ = 45 / 60, „Ilgis, m“ = 200, X = −50 m** | priimta, koridorius už sklypo (K1 tebėra; apsaugos – tik „švelnus“ pranešimas su „Pataisyti“) | **P** (`core/apsaugos.js`: sklypo ribą daryti draudimu) |
-| **Tempimas pele** (kambarys, viršūnė) | už sklypo ribos | **P** (`plan2d.js`) |
-| **Atstumai iki ribų (K2)** | išstūmus tik rytinį šoną – visi 4 atstumai „−9 m“. Priežastis `app/js/norms.js` `siteReg()` ~735: `G.inPoly(vo, site) ? 0 : -1e6` pridedamas **kiekvienai** kraštinei – turi būti tik tai, už kurios viršūnė | **P** (`norms.js`) |
-| **Greitas namas (P1)** | 16 / 30 iš 16 / 30 derinių – su normų įspėjimais (`width`, `str-span`, `area`, `energy`, `light`, `str-bigopen`, `escape`, `stairspiral`); be lūžimų, visi sklype | **P** (`p-sablonai.js` vedlys) |
-| Plotas pakeistas > 15 % be paaiškinimo | be rūsių – 0 (r.note yra) | – |
-
-## 4. Durni dizainai (fuzz, sėkla 33)
-
-Programa **nelūžo** nė karto ir NaN neatsirado. Bet absurdus **priima ir įkainoja**:
-
-| Atvejis | Priimta | Pranešimas | Kaina pasikeitė | Sritis |
-|---|---|---|---|---|
-| Kambarys ant kambario (A1) | taip | taip („Pataisyti“) | 184 913 → 199 480 € | P |
-| 45 × 2,4 m holas (P2) | taip | taip (už sklypo) | 345 215 → 473 947 € | P |
-| 219 m² kambarys | sumažinta iki 150 m² | taip | 345 215 → 457 401 € | – (riba veikia) |
-| Kambarys ore 2 a. be atramos | taip | taip („kabo ore“) | pasikeitė | P |
-| Rūsys be laiptų (A6) | taip | **ne** | 345 215 → 373 472 € | P |
-| Laiptai į niekur (A7) | taip | **ne** | 212 132 → 217 290 € | P |
-| Visas rūsys – slaptas kambarys (A4) | taip (sumažintas iki 150 m², bet liko slaptas) | tik apie plotą | 212 132 → 315 961 € | P (`ui-slaptas.js`) |
-| Nuovaža per rūsio sieną be vartų (A5) | taip | **ne** | 358 134 → 372 453 € | P (`nuovaza.js`) |
-| Langas ant lango (A3) | taip | **ne** | 212 132 → 212 690 € | P / A (`opening-sched.js`) |
-| Sofa per sieną (A9) | taip | **ne** | 184 913 → 185 468 € | I (`furncheck.js`) |
-| Kambarys už sklypo | taip | taip | 345 215 → 368 550 € | P |
-| Susikertantis kambarys | atmesta (ištiesinta tyliai) | **ne** | – | P |
-| Lubos 40 cm / 15 m | atmesta (grąžinta tyliai) | **ne** | – | P |
-| 5 m durys 3 m sienoje | taip | **ne** | 184 913 → 183 963 € | P |
-
-**→ K:** kol projektas turi neišspręstą „neįmanomą“ klaidą, kainos juostelė ir sąmata turi nerodyti sumos (pvz. „Kaina – pataisius klaidas“). Dabar įkainojami visi priimti absurdai.
-
-## 5. Našumas
-
-Konteineryje GPU programinis (SwiftShader), todėl **FPS ribos (≥ 60 vidutiniame, ≥ 30 silpname) čia nepatikrintos** – testas jas tikrina automatiškai, kai paleidžiamas kompiuteryje su tikru GPU (arba `KOKYBE_FPS_GRIEZTAI=1`). Čia krenta tai, kas nuo GPU nepriklauso:
-
-| Matas | jaukus-80 | dviaukstis-180 | vila-220 | Riba | Sritis |
-|---|---|---|---|---|---|
-| Draw calls | 263–288 | 443–525 | 478–589 | ≤ 800 | OK |
-| Trikampiai | 97–103 k | 174–184 k | 185–205 k | ≤ 1,5 M | OK |
-| JS atmintis | 242–257 MB | | | ≤ 400 MB | OK |
-| CPU dalis (render p95), vidutinis | 7–18 ms | 5–12 ms | 5–9 ms | ≤ 8 ms | **P** – ribinė |
-| CPU dalis, silpnas ×4 | 14–24 ms | 23–77 ms | 25–35 ms | ≤ 16 ms | **P** – viršija 2× |
-| **Nutekėjimas** | tas pats 4 šablonų ratas 3 kartus: geometrijų 944 → 1008 → 1073 (+~64 kas ratą), tekstūrų 111 → 114 | | | neturi augti | **P** (3D branduolys: `dispose` keičiant projektą) |
-| FPS (SwiftShader, tik informacija) | 2–7 | | | | – |
-
-Kokybės lygiai: yra tik „įprasta“ ir „aukšta“ (`setHighQuality`). **→ P:** „silpno kompiuterio“ lygio (be šešėlių, mažesnė raiška) ir automatinio parinkimo nėra (kritika R2) – testas paruoštas trims lygiams, kai jie atsiras.
-
-## 6. Auksiniai vaizdai
-
-3 šablonai (`jaukus-80`, `dviaukstis-180`, `klasika-mansarda`) × 5 kampai (iš viršaus, pietryčiai, šiaurės vakarai, pirmu ir trečiu asmeniu), 480 px JPEG (`tests/kokybe/golden/`, 456 KB). Laikas fiksuotas 2026-06-21 12:00. Krenta, jei skiriasi > 4 % taškų arba vidutinis skirtumas > 6; nesutapus – skirtumo vaizdas `$OUT/kokybe-golden-*-diff.png`. Tyčinis grafikos pakeitimas – `--write` ir eilutė šiame faile.
+ab04 (c5546d4) → 2276bd5, tie patys 6 kampai, 1600 × 900: atsirado kaimynų namai ir takas iki durų; figūra su rankomis ir kojomis; vonioje trečiu asmeniu figūra matoma (ab04 – tik siena); statybų kadre – etapas su technika. Lieka: žolė vienspalvė su kuokštais; vidaus šešėliai silpni; svetainėje – tamsūs kolonų stulpai prie stalo.
 
 ## Ko testai dar netikrina
 
-- Tikro FPS su GPU (reikia paleisti kompiuteryje, ne konteineryje).
-- Telefono / planšetės išdėstymo (D1, D2) ir kitų naršyklių.
-- Laiptų matomumo iš viršaus (J1 – „pakopų nesimato pro angą“) – reikia vaizdo analizės, ne geometrijos.
-- Kambarių aukštų iki 3 + 2 rūsių šablonų pakopinio lipimo per visus aukštus (tikrinama po vieną aukšto porą).
+Tikro FPS su GPU; kitų naršyklių; laiptų matomumo iš viršaus (tik kadru); ėjimo / lipimo animacijos (tik kadru). Ruošiami: kambarių pasiekiamumas nuo įėjimo su baldais, įėjimas pro atidarytas slaptas duris (N2).

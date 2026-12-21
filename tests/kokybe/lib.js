@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const APP = path.join(ROOT, 'app');
+const APP = process.env.APP_ROOT || path.join(ROOT, 'app'); // APP_ROOT – kita programos kopija (pvz. ankstesnio commit'o kadrams „prieš“)
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.hdr': 'application/octet-stream', '.woff2': 'font/woff2' };
 const VISI = process.env.KOKYBE_VISI === '1' || process.argv.includes('--visi');
 const GREITAI = !VISI && process.env.KOKYBE_GREITAI === '1'; // npm run test:kokybe – mažiausia imtis (≤ 3 min visiems)
