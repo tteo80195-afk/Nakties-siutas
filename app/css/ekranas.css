@@ -311,3 +311,18 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
 .ek-ali .ek-kic svg{width:100%;height:100%;display:block}
 .ek-ali>span:nth-child(2){flex:1 1 160px;min-width:0;display:flex;flex-direction:column}
 .ek-ali small{font-size:11.5px}
+
+/* ---------- 13) Orai, saulėlydis, gyvas namas (js/ekranas-orai.js) ---------- */
+.ek-wx{position:absolute;z-index:5;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:0;border-radius:8px;background:rgba(255,255,255,.88);color:#1d2228;font:600 12.5px/1 Inter,system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.ek-wx[hidden]{display:none}
+.ek-wx:hover,.ek-wx[aria-expanded=true]{background:#fff;color:var(--blue)}
+.ek-wxpop{position:absolute;z-index:8;width:min(330px,calc(100% - 16px));padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 12px 32px var(--shadow)}
+.ek-wxpop[hidden]{display:none}
+.ek-wxpop h3{margin:4px 0 0;font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.ek-wxrow{display:flex;flex-wrap:wrap;gap:6px}
+.ek-wxsw{display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer}
+.ek-wxsw input{margin-top:2px;width:18px;height:18px}
+.ek-wxsw b{display:block;font-weight:600}
+.ek-wxsw small{display:block;font-size:11.5px;line-height:1.3}
+#v3clock .ek-sunset{border:0;background:none;padding:0 2px;font-size:15px;line-height:1;cursor:pointer}
+main.swap:not(.walk) .ek-wx{display:none}
