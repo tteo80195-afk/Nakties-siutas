@@ -5606,7 +5606,8 @@ vec3 NamasAgX( vec3 color ) {
         bx(g, MATS.chrome(), x - 0.012, 1.02, -d / 2 + 0.05, x + 0.012, 1.04, -d / 2 + 0.17);
       }
     },
-    shower: (g, w, d, h, c) => {
+    shower: (g0, w, d, h, c) => {
+      const g = new T.Group(); // modelis ~2,1 m (kolonėlė su lietaus galva) – sumažinamas pagal daikto aukštį (pastogėje – ne aukščiau stogo)
       const cer = MATS.ceramic(), ch = MATS.chrome(), cabin = w <= d * 1.15; // kabina su durimis arba walk-in sienelė
       rb(g, cer, -w / 2, 0, -d / 2, w / 2, 0.05, d / 2, 0.012);
       const dr = bx(g, plain('#6b6f75', { roughness: 0.3, metalness: 0.6 }), -0.07, 0.05, -0.012 + (d / 2 - 0.3) * 0.4, 0.07, 0.052, 0.012 + (d / 2 - 0.3) * 0.4);
@@ -5635,6 +5636,8 @@ vec3 NamasAgX( vec3 color ) {
       cy(g, plain('#cfd2d4', { roughness: 0.25, metalness: 0.6 }), xc, 2.062, zc + 0.26, 0.12, 0.004, 0.12, 28);
       bx(g, ch, xc - 0.075, 1.45, zc + 0.002, xc - 0.07, 1.8, zc + 0.03);
       cy(g, plain('#d8dadb', { roughness: 0.2, metalness: 0.7 }), xc - 0.0725, 1.55, zc + 0.045, 0.014, 0.17);
+      g.scale.y = Math.min(1, h / 2.1);
+      g0.add(g);
     },
     bathtub: (g, w, d, h, c) => {
       const cer = MATS.ceramic(), ch = MATS.chrome(), wall = 0.055, r = Math.min(0.12, d / 3.5);

@@ -45,6 +45,21 @@
 
   /** Kainos lygiai: [id, pavadinimas, kainos daugiklis vidutinio atžvilgiu]. */
   IK.TIERS = [['eco', 'pigus', 0.62], ['mid', 'vidutinis', 1], ['prem', 'premium', 1.9]];
+  /**
+   * Vonios komplekto miniatiūra (VARIANTAI: rec.variantai.parametrai = { wc, basin, shower, tapColor }) – SVG data URL su N.itemThumb miniatiūromis:
+   * unitazas, praustuvas / spintelė, dušas arba vonia (+ armatūros spalvos apskritimas). px – bendras plotis.
+   */
+  IK.bathPreview = (par, px) => {
+    par = par || {};
+    const W = px || 320;
+    const sh = { 'walk-in': ['ik-shower-walkin'], 'walk-in-black': ['ik-shower-frame'], bath: ['ik-bathtub-rect'], freestanding: ['ik-bathtub-oval'], both: ['ik-shower-sliding', 'ik-bathtub-rect'] }[par.shower] || ['ik-shower-walkin'];
+    const ids = [par.wc === 'floor' ? 'ik-toilet-floor' : 'ik-toilet-wall', par.basin === 'tall' ? 'ik-bath-tall-doors' : 'ik-vanity-wall'].concat(sh);
+    const n = ids.length, cols = n > 3 ? 2 : n, rows = Math.ceil(n / cols), cell = Math.round(W / cols), H = cell * rows;
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#eceae5"/>`;
+    ids.forEach((id, i) => { const u = N.itemThumb && N.itemThumb(id, null, cell); if (u) svg += `<image x="${(i % cols) * cell}" y="${Math.floor(i / cols) * cell}" width="${cell}" height="${cell}" href="${u}" xlink:href="${u}"/>`; });
+    if (par.tapColor) svg += `<circle cx="${W - 14}" cy="14" r="8" fill="${par.tapColor}" stroke="#0003"/>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg + '</svg>');
+  };
   /* ---------- Parametrinės šeimos ---------- */
   const catKw = (t, st) => norm([t.lt, t.sub, t.grp, st[1]].join(' ')) + ' ikparam';
   IK.registerGeneric = () => {
