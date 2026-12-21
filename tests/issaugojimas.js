@@ -121,7 +121,7 @@ async function editAndTime(pg, name, cloud) {
   await pg.waitForTimeout(1500);
   const rest = await pg.evaluate(async () => ({ rooms: N.App.p.rooms.length, vers: (await N.Store.listVersions(N.App.p.id)).map((v) => v.label) }));
   chk(vlist.some((x) => /Prieš keičiant planą/.test(x)), `pavadinta versija sąraše: ${vlist.join(' | ')}`);
-  chk(cmp.patalpos && cmp.patalpos[1] !== cmp.patalpos[2] && cmp.trukme && /P50/.test(cmp.trukme[0]), `palyginimas: patalpos ${cmp.patalpos && cmp.patalpos.slice(1).join(' → ')}, ${cmp.trukme && cmp.trukme.join(' ')}`);
+  chk(cmp.patalpos && cmp.patalpos[1] !== cmp.patalpos[2] && cmp.trukme && /P50|Statybų trukmė/.test(cmp.trukme[0]) /* paprastoje versijoje be „P50“ žargono (kritikas 1 (14)) */, `palyginimas: patalpos ${cmp.patalpos && cmp.patalpos.slice(1).join(' → ')}, ${cmp.trukme && cmp.trukme.join(' ')}`);
   chk(rest.rooms === nRooms0 && rest.vers.some((l) => /Prieš atkuriant/.test(l)), `atkurta (${rest.rooms} patalpos), prieš tai išsaugota „Prieš atkuriant …“`);
   // automatinė kopija – ne dažniau kaip kas 20 min.
   const auto = await pg.evaluate(async () => {
