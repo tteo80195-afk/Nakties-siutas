@@ -49,6 +49,12 @@
       { id: 'door', name: 'Lauko durys', U: avg(e.el.doors), ref: uA.door, a: e.el.doors && e.el.doors.a },
     ].filter((x) => x.U != null && x.a > 0.01).map((x) => Object.assign(x, { ok: x.U <= x.ref + 1e-9, share: e.Henv > 0 && x.a ? (x.U * x.a) / e.Henv : null }));
 
+    // visos atitvaros, kurias vertina energinė klasė (Σ U·A + tilteliai = Htr): sienos (ir rūsio, ir su savais sluoksniais), stogas, grindys ant grunto
+    // (ir rūsio), pamato ir sienos sandūra (Ψ·l), langai, durys, siena į nešildomą garažą, šiluminiai tilteliai
+    const hasBase = (p.levels || []).some((l) => l.idx < 0 && (p.rooms || []).some((r) => r.level === l.idx));
+    const EN = [['walls', hasBase ? 'Išorinės sienos (su rūsio sienomis)' : 'Išorinės sienos', 'wall'], ['roof', 'Stogas', 'roof'], ['floor', hasBase ? 'Grindys ant grunto (rūsio grindys)' : 'Grindys ant grunto (su grunto įtaka)', 'floor'], ['edge', 'Pamato ir sienos sandūra (Ψ·l)', 'found'], ['windows', 'Langai', null], ['doors', 'Lauko durys', null], ['garage', 'Siena į nešildomą garažą', null]];
+    const env = EN.filter(([k]) => e.el[k] && (e.el[k].ua > 1e-9 || e.el[k].a > 0.01)).map(([k, name, kind]) => ({ id: k, name, kind, a: e.el[k].a > 0.01 ? e.el[k].a : null, len: e.el[k].len || null, U: e.el[k].a > 0.01 ? e.el[k].ua / e.el[k].a : null, ua: e.el[k].ua, share: e.Htr > 0 ? e.el[k].ua / e.Htr : null }));
+    env.push({ id: 'bridge', name: 'Šiluminiai tilteliai (priedas ΔU)', kind: null, a: null, U: null, ua: e.Hbridge, share: e.Htr > 0 ? e.Hbridge / e.Htr : null });
     const missing = {};
     TARGETS.forEach((k) => {
       missing[k] = rows.filter((r) => !r.ok[k]).map((r) => ({ id: r.id, name: r.name, txt: `${r.name}: dabar ${r.txt}, reikia ${r.unit} ${f(r.need[k], r.id === 'henv' ? 0 : r.id === 'n50' ? 1 : 2)}`, fix: r.fix }));
@@ -58,7 +64,7 @@
     try { improve = (N.Norms.improve(p) || []).slice(0, 5).map((x) => ({ key: x.key, name: x.name, cost: x.cost, from: x.from, to: x.to, dYear: x.dYear })); } catch (x) { improve = []; }
     const reach = (k) => !missing[k].length;
     return {
-      cls: e.cls, color: e.color, reach: { 'A+': reach('A+'), 'A++': reach('A++') }, rows, u, missing, improve,
+      cls: e.cls, color: e.color, reach: { 'A+': reach('A+'), 'A++': reach('A++') }, rows, u, env, Htr: e.Htr, missing, improve,
       n50: e.n50, n50Set: +U.n50 > 0, recup: !!e.recup, heat: e.heatName,
       note: 'Preliminarus įvertinimas pagal STR 2.01.02:2016 – ne energinio naudingumo sertifikatas. Sertifikatą išduoda atestuotas ekspertas, išmatavus pastato sandarumą.',
       noteShort: 'Skaičiuojama supaprastintai pagal STR 2.01.02:2016 iš projekto duomenų. Sertifikatą išduoda atestuotas ekspertas, išmatavus pastato sandarumą.',
