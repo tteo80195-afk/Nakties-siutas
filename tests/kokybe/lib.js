@@ -35,6 +35,7 @@ async function open(opts = {}) {
   });
   pg.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) log.err.push(`[${log.ctx}] HTTP ${r.status()} ${r.url()}`); });
   const url = 'http://localhost:' + srv.address().port + '/';
+  if (opts.fixedTime) await pg.clock.setFixedTime(new Date(opts.fixedTime)); // Date.now fiksuotas (sezonas, saulė), laikmačiai veikia
   await pg.goto(url, { timeout: 120000 });
   await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('nk-mission-off', '1'); localStorage.setItem('nk-mission', JSON.stringify({ on: false, i: 0, done: [], skipped: [] })); });
   await pg.reload({ timeout: 120000 });
