@@ -6,8 +6,8 @@
    "failas": "aplinka-variantai.json",
    "kategorija": "aplinka",
    "tipas": "variantai",
-   "irasai": 56,
-   "rodoma": 54
+   "irasai": 60,
+   "rodoma": 58
   },
   {
    "failas": "baldai-variantai.json",
@@ -43,6 +43,13 @@
    "tipas": "variantai",
    "irasai": 1293,
    "rodoma": 1272
+  },
+  {
+   "failas": "iranga-variantai.json",
+   "kategorija": "iranga",
+   "tipas": "variantai",
+   "irasai": 35,
+   "rodoma": 28
   },
   {
    "failas": "laiptai-variantai.json",

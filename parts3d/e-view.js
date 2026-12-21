@@ -8,6 +8,7 @@
       safe(() => buildWalls(ctx, li), 'sienos ' + li);
       safe(() => buildFloors(ctx, li), 'grindys ' + li);
       safe(() => buildOpenings(ctx, li), 'angos ' + li);
+      safe(() => buildLiftShafts(ctx, li), 'lifto šachta ' + li); // P: liftas per kelis aukštus (b-build.js, p-architektura-formos.js)
     }
     safe(() => buildSupports(ctx), 'sijos ir kolonos'); // V2-E5 (b2-struct.js)
     safe(() => buildOutdoor(ctx), 'lauko zonos');
@@ -584,7 +585,8 @@
           else if (ud.pick && (ud.pick.kind === 'item' || ud.pick.kind === 'opening')) vis = (hashStr(String(ud.pick.id == null ? o.uuid : ud.pick.id)) % 1000) / 1000 < prog; // be id (pvz. statybų figūros) – pagal objektą
           else if (ud.part === 'slab' || ud.part === 'floor' || ud.part === 'finish' || ud.part === 'facade') vis = prog > 0.15;
         }
-        o.visible = vis;
+        o.visible = vis; ud.viewVis = vis; // baldų LOD (d-furn lodWrite) šito nepanaikina
+        if (vis && o.isInstancedMesh && o.count === 0) o.visible = false;
       }
       // reljefas permatomas, kai žiūrima į rūsį
       const ctx = this.ctx;
@@ -814,6 +816,7 @@
           return { y: GY(p, x, y), level };
         }
       }
+      if (N.Arch && N.Arch.floorAtCm) { const fo = N.Arch.floorAtCm(p, level, x, y); if (fo) return { y: z + M(fo), level }; } // pusės aukšto lygiai ir pakopos (p-architektura.js)
       return { y: z, level };
     }
     _collide(x, y, level) {

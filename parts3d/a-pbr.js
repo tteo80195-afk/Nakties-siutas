@@ -856,7 +856,29 @@
   }
   /** FABLE „Viskas namuose“ paviršiai (mat.tex === 'fable', mat.fable = {r: raštas, c2, ro: šiurkštumas, me: metališkumas, la: lako blizgesys, seed}):
       spalvos tekstūra – FableTekstura.drobe (app/js/fable-tekstura.js, ≤ 512 px pagal kokybės lygį), normalės ir šiurkštumas – iš jos šviesumo (iškilumas pagal raštą). */
-  const FAB_DEPTH = { lygus: 0.05, metalikas: 0.08, dribsniai: 0.3, teracas: 0.25, betonas: 0.6, mikrocementas: 0.35, kamstis: 0.8, guma: 0.5, tinkas: 0.5, kilimas: 0.9, lentos: 0.6, lentjuostes: 1.0, plytos: 2.0, kasetes: 3.0 }; // mm
+  /** Fototapetai (procedūriniai, be išorinių paveikslų): fb.r === 'mural', fb.m – scena. Drobė S × S = 3,0 m × 2,6 m, horizontaliai besiūlė (formos piešiamos ir ±W). */
+  function fabMural(id, S, seed) {
+    const c = makeCanvas(S), x = c.getContext('2d'), R = rng(seed * 977 + 5);
+    const W = S, H = S, put = (fn) => { for (const dx of [-W, 0, W]) { x.save(); x.translate(dx, 0); fn(); x.restore(); } };
+    const grad = (stops, y0 = 0, y1 = H) => { const g = x.createLinearGradient(0, y0, 0, y1); stops.forEach(([t, col]) => g.addColorStop(t, col)); x.fillStyle = g; x.fillRect(0, y0, W, y1 - y0); };
+    const ridge = (base, amp, col, p1, p2, ph) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, H); for (let i = 0; i <= W; i += 4) { const u = (i / W) * Math.PI * 2; x.lineTo(i, base - amp * (0.55 * Math.sin(u * p1 + ph) + 0.3 * Math.sin(u * p2 + ph * 2.3) + 0.15 * Math.sin(u * (p2 * 3) + ph * 0.7))); } x.lineTo(W, H); x.closePath(); x.fill(); };
+    const SC = {
+      kalnai() { grad([[0, '#9cc4e4'], [0.6, '#e9f0f4']]); ridge(H * 0.55, 90, '#b9c8d6', 2, 5, 0.4); ridge(H * 0.65, 80, '#8aa2b8', 3, 7, 1.7); ridge(H * 0.78, 60, '#4f6b6a', 2, 6, 2.9); ridge(H * 0.9, 40, '#2f4a43', 4, 9, 0.9); },
+      saulelydis() { grad([[0, '#2b2f6b'], [0.45, '#e0627a'], [0.62, '#ffb35c'], [0.63, '#2a4d78'], [1, '#12284a']]); x.fillStyle = '#ffd98a'; x.beginPath(); x.arc(W * 0.5, H * 0.58, 46, Math.PI, 0); x.fill(); for (let i = 0; i < 40; i++) { x.fillStyle = 'rgba(255,200,120,' + (0.5 - i * 0.01) + ')'; x.fillRect(W * 0.5 - 40 + R() * 80 - i, H * 0.63 + i * 8, 80 - i, 2); } },
+      miskas() { grad([[0, '#d6e6dc'], [1, '#f3f1e6']]); [['#a9c4b0', 0.55, 30, 11], ['#6f9c80', 0.7, 42, 9], ['#3f6e57', 0.85, 58, 7], ['#1f4a3a', 1.0, 76, 6]].forEach(([col, by, h, n]) => { for (let i = 0; i < n * 2; i++) { const px = (i / (n * 2)) * W + R() * 14, hh = h * (1.2 + R() * 0.7); put(() => { x.fillStyle = col; x.beginPath(); x.moveTo(px, H * by - hh); x.lineTo(px - hh * 0.32, H * by); x.lineTo(px + hh * 0.32, H * by); x.closePath(); x.fill(); }); } x.fillStyle = col; x.fillRect(0, H * by - 2, W, H); }); },
+      tropikai() { grad([[0, '#0f4a3a'], [1, '#2f8a5a']]); for (let i = 0; i < 26; i++) { const px = R() * W, py = R() * H, a = R() * Math.PI, l = 70 + R() * 90, w = 22 + R() * 26, col = ['#1e7a4c', '#3fa56a', '#0d5a3a', '#6cc58a'][i % 4]; put(() => { x.translate(px, py); x.rotate(a); x.fillStyle = col; x.beginPath(); x.ellipse(0, 0, l, w, 0, 0, Math.PI * 2); x.fill(); x.strokeStyle = 'rgba(0,40,20,.5)'; x.lineWidth = 2; x.beginPath(); x.moveTo(-l, 0); x.lineTo(l, 0); x.stroke(); }); } },
+      miestas() { grad([[0, '#1d2a4a'], [0.7, '#e08a6a'], [1, '#f2c18a']]); for (let k = 0; k < 3; k++) { const col = ['#46506e', '#2e3652', '#161b2e'][k]; let px = 0; while (px < W) { const bw = 26 + R() * 40, bh = 80 + k * 30 + R() * 150; put(() => { x.fillStyle = col; x.fillRect(px, H - bh, bw, bh); x.fillStyle = k === 2 ? '#ffd98a' : 'rgba(255,225,150,.5)'; for (let wy = H - bh + 8; wy < H - 8; wy += 14) for (let wx = px + 5; wx < px + bw - 5; wx += 10) if (R() < 0.45) x.fillRect(wx, wy, 4, 6); }); px += bw + 2; } } },
+      zvaigzdes() { grad([[0, '#060a1c'], [1, '#1f2b5a']]); for (let i = 0; i < 260; i++) { x.fillStyle = 'rgba(255,255,240,' + (0.3 + R() * 0.7) + ')'; const r = R() < 0.1 ? 2 : 1; x.fillRect(R() * W, R() * H, r, r); } const g = x.createRadialGradient(W * 0.3, H * 0.4, 5, W * 0.3, H * 0.4, 200); g.addColorStop(0, 'rgba(160,120,255,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); put(() => { x.fillStyle = g; x.fillRect(0, 0, W, H); }); },
+      akvarele() { x.fillStyle = '#f6efe6'; x.fillRect(0, 0, W, H); for (let i = 0; i < 18; i++) { const px = R() * W, py = R() * H, r = 50 + R() * 110, col = ['rgba(120,170,210,.35)', 'rgba(230,150,160,.35)', 'rgba(240,200,120,.35)', 'rgba(150,200,170,.35)'][i % 4]; put(() => { const g = x.createRadialGradient(px, py, 4, px, py, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2); }); } },
+      geometrija() { x.fillStyle = '#f2ead8'; x.fillRect(0, 0, W, H); const cols = ['#d96b4a', '#2f5d6b', '#e8b64a', '#8aa88a']; for (let i = 0; i < 32; i++) { const px = R() * W, py = R() * H, s = 30 + R() * 50, col = cols[i % 4], t = i % 3; put(() => { x.fillStyle = col; x.beginPath(); if (t === 0) x.arc(px, py, s * 0.5, 0, Math.PI * 2); else if (t === 1) { x.moveTo(px, py - s * 0.6); x.lineTo(px - s * 0.55, py + s * 0.4); x.lineTo(px + s * 0.55, py + s * 0.4); x.closePath(); } else x.rect(px - s * 0.4, py - s * 0.4, s * 0.8, s * 0.8); x.fill(); }); } },
+      pieva() { grad([[0, '#bfe0f2'], [0.5, '#e8f4e0'], [0.52, '#7fb35a'], [1, '#3f7a3a']]); for (let i = 0; i < 160; i++) { const px = R() * W, py = H * 0.55 + R() * H * 0.45, r = 3 + (py / H - 0.5) * 9, col = ['#ffffff', '#f6d44a', '#e86a8a', '#b58ae8'][i % 4]; put(() => { x.fillStyle = col; x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill(); }); } },
+      marmuras() { x.fillStyle = '#eceae6'; x.fillRect(0, 0, W, H); for (let k = 0; k < 7; k++) { x.strokeStyle = 'rgba(' + (60 + k * 12) + ',' + (60 + k * 12) + ',' + (70 + k * 10) + ',' + (0.15 + R() * 0.25) + ')'; x.lineWidth = 1 + R() * 2.5; const ph = R() * 6, a = 8 + R() * 22; x.beginPath(); for (let i = 0; i <= W; i += 3) { const u = (i / W) * Math.PI * 2, y = H * (0.1 + 0.13 * k) + a * Math.sin(u * 2 + ph) + a * 0.6 * Math.sin(u * 5 + ph * 2) + H * 0.12 * Math.sin(u + ph * 0.5); i ? x.lineTo(i, y) : x.moveTo(i, y); } x.stroke(); } },
+      bangos() { grad([[0, '#e8f3f6'], [1, '#bcdbe6']]); for (let k = 0; k < 14; k++) { x.strokeStyle = 'rgba(' + (40 + k * 6) + ',' + (110 + k * 4) + ',' + (150 + k * 3) + ',.55)'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= W; i += 3) { const u = (i / W) * Math.PI * 2, y = H * (0.15 + k * 0.06) + 14 * Math.sin(u * 4 + k * 0.7) + 6 * Math.sin(u * 9 + k); i ? x.lineTo(i, y) : x.moveTo(i, y); } x.stroke(); } },
+    };
+    (SC[id] || SC.akvarele)();
+    return c;
+  }
+  const FAB_DEPTH = { mural: 0.05, lygus: 0.05, metalikas: 0.08, dribsniai: 0.3, teracas: 0.25, betonas: 0.6, mikrocementas: 0.35, kamstis: 0.8, guma: 0.5, tinkas: 0.5, kilimas: 0.9, lentos: 0.6, lentjuostes: 1.0, plytos: 2.0, kasetes: 3.0 }; // mm
   function pbrFable(mat) {
     const fb = mat.fable;
     if (!fb) return null;
@@ -873,8 +895,9 @@
         if (job.done) return true;
         if (!job.c) { // 1 žingsnis: spalvos raštas (iki ~120 ms) – po jo, jei laikas baigėsi, normalės skaičiuojamos kitame žingsnyje
           const FT = window.FableTekstura;
-          if (!FT) { if (++tries < 400) return false; job.done = true; return true; } // raštų biblioteka neįkelta – lieka vienspalvė
-          job.c = FT.drobe(fb.r, { spalva: mat.color, spalva2: fb.c2 || undefined }, S0, fb.seed || 1);
+          if (!FT && fb.r !== 'mural') { if (++tries < 400) return false; job.done = true; return true; } // raštų biblioteka neįkelta – lieka vienspalvė
+          if (fb.r === 'mural') { job.c = fabMural(fb.m, S0, fb.seed || 1); job.c.kartojimas_m = 3.0; job.c.kartojimas_v = 2.6; }
+          else job.c = FT.drobe(fb.r, { spalva: mat.color, spalva2: fb.c2 || undefined }, S0, fb.seed || 1);
           if (end != null && end !== Infinity && pbrNow() > end) return false;
         }
         const c = job.c, S = c.width, kart = c.kartojimas_m || 1;
@@ -896,7 +919,8 @@
           }
         }
         nctx.putImageData(nimg, 0, 0); rctx.putImageData(rimg, 0, 0);
-        for (const t of [set.map, set.normalMap, set.roughnessMap]) t.repeat.set(1 / kart, 1 / kart);
+        const kv = c.kartojimas_v || kart;
+        for (const t of [set.map, set.normalMap, set.roughnessMap]) t.repeat.set(1 / kart, 1 / kv);
         job.done = true;
         pbrSwap(set.map, c); pbrSwap(set.normalMap, nc); pbrSwap(set.roughnessMap, rc);
         return true;

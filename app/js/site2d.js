@@ -98,7 +98,7 @@
         <label class="f">Variantas<select id="f-skvar">${cols.map((c, i) => `<option value="${i}" ${i === sk.v ? 'selected' : ''}>${esc(c[1])}</option>`).join('')}</select></label>
         <label class="f">Kainos lygis<select id="f-sktier">${['Ekonominis', 'Optimalus', 'Premium'].map((n, i) => `<option value="${i}" ${(app.skTier == null ? 1 : app.skTier) === i ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <div class="row"><button class="btn sm" data-skadd="1">Pridėti sklype</button></div><p class="mu" style="font-size:12px">Daiktas dedamas laisvoje vietoje; vėliau perkelkite ar pasukite plane. Tas pats daiktas – katalogo grupėje „Aplinka“.</p>
-        <label class="f">Terasos lentos<select id="f-skdeck">${[1, 2, 3, 4, 5, 6].map((i) => { const m = N.MAT['out-deck-fb' + i]; return m ? `<option value="out-deck-fb${i}" ${app.skDeck === 'out-deck-fb' + i ? 'selected' : ''}>${esc(m.short)}</option>` : ''; }).join('')}</select></label>
+        <label class="f">Terasos lentos<select id="f-skdeck">${Array.from({ length: 16 }, (_, k) => k + 1).map((i) => { const m = N.MAT['out-deck-fb' + i]; return m ? `<option value="out-deck-fb${i}" ${app.skDeck === 'out-deck-fb' + i ? 'selected' : ''}>${esc(m.short)}</option>` : ''; }).join('')}</select></label>
         <div class="row"><button class="btn sm" data-skdeck="1">Taikyti visoms terasoms</button></div></div>`;
     }
     if (app.siteWater) {

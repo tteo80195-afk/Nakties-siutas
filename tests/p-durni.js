@@ -152,7 +152,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const a6 = await pg.evaluate(async () => {
     const A = N.App; A.select(null); A.setStep('cost'); await new Promise((r) => setTimeout(r, 600));
     const w = document.querySelector('#pstrip #pwarn'), n = document.querySelector('#pb [data-unreach]');
-    return { w: w && w.textContent, n: n && n.textContent, total: +document.querySelector('#pstrip').dataset.total };
+    return { w: w && (w.title || w.textContent), /* trumpas tekstas juostelėje, visas – title (Aruodo testas: kaina nebenukerpama) */ n: n && n.textContent, total: +document.querySelector('#pstrip').dataset.total };
   });
   chk(a6.w && /nepasiekiamas aukštas – trūksta laiptų/.test(a6.w) && a6.total > 0, 'A6: kainos juostelėje – „nepasiekiamas aukštas – trūksta laiptų“ (kaina lieka)', JSON.stringify(a6));
   chk(a6.n && /nepasiekiamas aukštas – trūksta laiptų/.test(a6.n), 'A6: sąmatoje – eilutė apie nepasiekiamą aukštą', JSON.stringify(a6));
