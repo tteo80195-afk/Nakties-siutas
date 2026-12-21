@@ -1090,7 +1090,7 @@
         const rs = w.rooms || [];
         if (w.ext) {
           if (garageIds.has(rs[0])) return;
-          put('walls', len * h * kAtt, uW, below ? STR_A.U.floor * 0.6 : STR_A.U.wall);
+          put('walls', len * h * kAtt, !below && N.Statyb && N.Statyb.uAdjWall ? N.Statyb.uAdjWall(p, w, uW) : uW, below ? STR_A.U.floor * 0.6 : STR_A.U.wall); // STATYB kabliukas: savi sienos sluoksniai (statyb-sienos.js; be p.statyb.w – tas pats uW)
           if (k === 0) el.edge.len += len;
         } else if (rs.length === 2 && garageIds.has(rs[0]) !== garageIds.has(rs[1])) {
           put('garage', len * (L.height / 100), 0.3 * 0.5);

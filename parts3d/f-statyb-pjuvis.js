@@ -67,7 +67,7 @@
     S.U0 = U0;
     const E = 0.012; // pjūvio „plokštelės“ pusstoris m
     const to3 = (v, h) => (ax === 'x' ? new T.Vector3(M(U0), h, M(v)) : new T.Vector3(M(v), h, M(U0)));
-    const count = { wall: 0, floor: 0, slab: 0, roof: 0, found: 0, base: 0 };
+    const count = { wall: 0, floor: 0, slab: 0, roof: 0, found: 0, base: 0, iwall: 0 };
     /** Stačiakampis pjūvio plokštumoje: v ∈ [v1, v2] cm, aukštis ∈ [h1, h2] m. */
     const rect = (v1, v2, h1, h2, col, kind, name) => {
       if (!(Math.abs(v2 - v1) > 0.05) || !(h2 - h1 > 0.0005)) return;
@@ -103,7 +103,7 @@
       const polys = polysOf(li);
       if (!polys.length) return;
       const z0 = M(zOf(li)), zTop = M(zOf(li) + LV(li).height + (li === top ? 0 : LV(li).slab || 0));
-      (G.walls || []).filter((w) => w.ext && w.kind !== 'fence').forEach((w) => {
+      (G.walls || []).filter((w) => w.kind !== 'fence').forEach((w) => {
         const u = ax === 'x' ? 0 : 1, v = 1 - u, a = w.a, c = w.b;
         if (!((a[u] - U0) * (c[u] - U0) < 0)) return;
         const L = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, du = (c[u] - a[u]) / L; // sienos krypties dedamoji statmenai pjūviui
@@ -111,13 +111,21 @@
         const t = (U0 - a[u]) / (c[u] - a[u]), vc = a[v] + (c[v] - a[v]) * t, k = 1 / Math.abs(du); // įstrižai sienai pjūvis platesnis
         // kuri pusė – vidus: taškas šalia sienos patalpoje
         const probe = (s) => { const q = ax === 'x' ? [U0, vc + s] : [vc + s, U0]; return polys.some((pts) => inPoly(q, pts)); };
+        const toStack = (ls) => ls.filter((l) => +l.t > 0).map((l) => { const m = St.MATS[l.m] || {}; return { t: +l.t / 10, col: m.col || '#999999', name: l.name || m.name || l.m }; });
+        if (!w.ext) { // vidinė siena / pertvara: sluoksniai simetriškai apie ašį, per aukšto aukštį
+          if (!St.wallGet) return;
+          const Li = toStack(St.wallGet(p, w).layers), sum = Li.reduce((a2, l) => a2 + l.t, 0) * k;
+          let si = vc - sum / 2;
+          Li.forEach((l) => { const d = l.t * k; rect(si, si + d, z0, M(zOf(li) + LV(li).height), l.col, 'iwall', l.name); si += d; });
+          return;
+        }
         const half = ((w.t || 40) / 2) * k;
         const dir = probe(-(half + 15)) ? 1 : probe(half + 15) ? -1 : 0; // +1: išorė – didėjančio v kryptimi
         if (!dir) return;
         let s = vc - dir * half; // vidinis sienos paviršius
         const hr = li >= 0 ? hitAt(vc) : null, z1 = hr != null && hr > z0 + 0.3 && hr < zTop ? hr : zTop; // žemas šlaitas (mansarda) – siena iki stogo
         // rūsio (požeminio aukšto) sienos – rūsio sienos sluoksniai (g/b, hidroizoliacija, XPS, drenažas), antžeminės – sienos sluoksniai
-        (li < 0 ? baseL : wallL).forEach((l) => { const d = l.t * k; rect(s, s + dir * d, z0, z1, l.col, li < 0 ? 'base' : 'wall', l.name); s += dir * d; });
+        (li < 0 ? baseL : St.wallGet ? toStack(St.wallGet(p, w).layers) : wallL).forEach((l) => { const d = l.t * k; rect(s, s + dir * d, z0, z1, l.col, li < 0 ? 'base' : 'wall', l.name); s += dir * d; });
         if (li === lowest && z0 > -0.05) { // pamatai (schema): nuo grindų lygio žemyn
           let f = vc - dir * half;
           foundL.forEach((l) => { const d = l.t * k; rect(f, f + dir * d, z0 - M(foundDepth), z0, l.col, 'found', l.name); f += dir * d; });

@@ -15,7 +15,12 @@
   const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', ','));
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const builder = (p) => !!(S.isBuilder && S.isBuilder(p));
-  const kinds = (p) => S.summary(p).filter((x) => !S.KINDS[x.kind].when || S.KINDS[x.kind].when(p));
+  /** Konstrukcijos dokumentams: viso namo sprendimai ir kiekviena siena su savais sluoksniais (statyb-sienos.js). */
+  const kinds = (p) => {
+    const K = S.summary(p).filter((x) => !S.KINDS[x.kind].when || S.KINDS[x.kind].when(p));
+    if (S.walls) S.walls(p).filter((w) => w.custom).forEach((w) => { const c = S.calc(w.layers, S.wallKind(w)), P = w.preset ? S.presetOf(S.wallKind(w), w.preset) : null; K.push({ kind: S.wallKind(w), name: 'Siena: ' + w.label, presetName: P ? P.name : 'savi sluoksniai', near: false, custom: true, layers: w.layers, U: c.U, R: c.R, t: c.t, rows: c.rows, vent: c.vent, wall: w.key }); });
+    return K;
+  };
   const NOTE = 'U pagal STR 2.01.02:2016 (LST EN ISO 6946). Lambda – tipinės projektinės vertės, tikslinamos pagal gaminio deklaraciją. Preliminaru – ne darbo projektas.';
 
   /* ---------- CSV ---------- */
