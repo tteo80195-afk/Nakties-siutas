@@ -59,9 +59,9 @@
    "neraKainos": 67,
    "nepatikrinta": 37,
    "lygiai": [
-    33,
+    36,
     41,
-    34
+    31
    ]
   },
   "laiptai": {
@@ -70,8 +70,8 @@
    "neraKainos": 0,
    "nepatikrinta": 0,
    "lygiai": [
-    9,
     10,
+    9,
     10
    ]
   },
@@ -92,8 +92,8 @@
    "neraKainos": 0,
    "nepatikrinta": 0,
    "lygiai": [
-    20,
-    19,
+    23,
+    16,
     14
    ]
   },
@@ -104,8 +104,8 @@
    "nepatikrinta": 0,
    "lygiai": [
     17,
-    17,
-    19
+    19,
+    17
    ]
   },
   "virtuves": {
@@ -114,8 +114,8 @@
    "neraKainos": 0,
    "nepatikrinta": 0,
    "lygiai": [
-    24,
     28,
+    24,
     28
    ]
   },
@@ -125,9 +125,9 @@
    "neraKainos": 0,
    "nepatikrinta": 0,
    "lygiai": [
-    27,
     29,
-    30
+    31,
+    26
    ]
   },
   "durys": {
@@ -136,9 +136,9 @@
    "neraKainos": 0,
    "nepatikrinta": 0,
    "lygiai": [
-    13,
-    21,
-    25
+    17,
+    25,
+    17
    ]
   },
   "grindys": {
@@ -147,9 +147,9 @@
    "neraKainos": 31,
    "nepatikrinta": 12,
    "lygiai": [
-    77,
-    76,
-    112
+    94,
+    88,
+    83
    ]
   },
   "medziagos": {
@@ -159,8 +159,8 @@
    "nepatikrinta": 61,
    "lygiai": [
     18,
-    16,
-    25
+    17,
+    24
    ]
   },
   "stogai": {
@@ -180,9 +180,9 @@
    "neraKainos": 71,
    "nepatikrinta": 0,
    "lygiai": [
-    184,
-    196,
-    197
+    192,
+    193,
+    192
    ]
   }
  },

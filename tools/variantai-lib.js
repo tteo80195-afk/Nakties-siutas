@@ -164,6 +164,13 @@ function eilute(failas, r, ctx) {
 
 function dublikatoRaktas(rec) { return [rec.kategorija, rec.tipas, rec.gamintojas, rec.pavadinimas, rec.matmenys && rec.matmenys.raw, rec.saltinis.parduotuve].map(norm).join('|'); }
 
+/* Tercilės su lygiomis kainomis: vienodos kainos visada tame pačiame lygyje (pagal serijos vidurio vietą rūšiuotame sąraše) */
+function lygiuFunkcija(vals) {
+  const k = vals.slice().sort((a, b) => a - b), n = k.length, m = new Map();
+  for (let i = 0, j; i < n; i = j) { j = i; while (j < n && k[j] === k[i]) j++; const c = (i + j) / 2 / n; m.set(k[i], c < 1 / 3 ? 1 : c < 2 / 3 ? 2 : 3); }
+  return (v) => m.get(v);
+}
+
 /* Kainos lygiai: tercilės (kategorija|tipas|vienetas, jei ≥ 9 įrašų; kitaip kategorija|vienetas; kitaip null) */
 function priskirkLygius(recs) {
   const grupes = (key) => { const g = {}; recs.forEach((r) => { if (r.kaina.eur == null || r.kaina.tipas !== 'rinka') return; const k = key(r); (g[k] = g[k] || []).push(r); }); return g; };
@@ -175,9 +182,7 @@ function priskirkLygius(recs) {
     let g = gT[r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas];
     if (!g || g.length < MIN) g = gK[r.kategorija + '|' + r.kaina.vienetas];
     if (!g || g.length < MIN) { r.ispejimai.push('lygis-neapskaiciuotas'); return; }
-    const k = g.map((x) => x.kaina.eur).sort((a, b) => a - b), n = k.length;
-    const t1 = k[Math.floor(n / 3)], t2 = k[Math.floor((2 * n) / 3)];
-    r.kainosLygis = r.kaina.eur < t1 ? 1 : r.kaina.eur < t2 ? 2 : 3;
+    r.kainosLygis = lygiuFunkcija(g.map((x) => x.kaina.eur))(r.kaina.eur);
   });
 }
 
@@ -243,4 +248,4 @@ function serializuok(doc) {
   return galva + ',"irasai":[\n' + irasai.map((r) => JSON.stringify(r)).join(',\n') + '\n]}\n';
 }
 
-module.exports = { serializuok, rasykIndeksa, STALE_DAYS, KATEGORIJOS, PREFIKSAS, GEN, PREKIU_FAILAI, parseCsv, csvObjects, parseNum, parseDate, parseDims, parseUnit, spalvaHex, norm, maisa, eilute, importuok, priskirkLygius, arSena, daysBetween, host };
+module.exports = { lygiuFunkcija, serializuok, rasykIndeksa, STALE_DAYS, KATEGORIJOS, PREFIKSAS, GEN, PREKIU_FAILAI, parseCsv, csvObjects, parseNum, parseDate, parseDims, parseUnit, spalvaHex, norm, maisa, eilute, importuok, priskirkLygius, arSena, daysBetween, host };
