@@ -277,7 +277,10 @@
     p.wallProps = Object.assign({}, p.wallProps || {});
     keys.forEach((k) => {
       const P = Object.assign({}, (p.wallProps || {})[k] || {});
-      if (on) P.bearing = true; else delete P.bearing;
+      // K3: laikanti vidinė siena – mūrinė ≥ 15 cm (pamatas po ja, N.BEARING_T): lengvai pertvarai (be pasirinkto rinkinio, plonesnei nei
+      // 15 cm) priskiriamas laikančios mūrinės sienos rinkinys ASM-INT-SIL175; nuėmus laikančią – grąžinama (bearAsm žymė)
+      const thin = !P.asm && !P.set && W.segT && W.segT(p, k, false) < (N.BEARING_T || 15) && W.asm && W.asm('ASM-INT-SIL175');
+      if (on) { P.bearing = true; if (thin) { P.asm = 'ASM-INT-SIL175'; P.bearAsm = true; } } else { delete P.bearing; if (P.bearAsm) { delete P.asm; delete P.bearAsm; } }
       W.setProps(p, k, Object.keys(P).length ? P : null);
     });
   }
@@ -617,6 +620,27 @@
     for (let k = 1; k <= n; k++) { const u = k / (n + 1); out.push([r.A[0] + (r.B[0] - r.A[0]) * u, r.A[1] + (r.B[1] - r.A[1]) * u]); }
     return out;
   }
+  /** K3 (Kokybė: kolona per valgomojo stalą): kolonų vietos sijoje A–B – tik ten, kur sija kerta sieną ar pertvarą (arba ≤ 30 cm nuo jos)
+   *  ir ne laisvame gyvenamojo kambario plote nė viename aukšte, kuriame kolona stovi (li ir žemesni iki pamato). Mažiausias kolonų
+   *  skaičius, kad kiekviena sijos atkarpa ≤ maxSpan (godžiai – toliausia tinkama vieta). null – tinkamų vietų nėra. */
+  const LIVE = ['living', 'bedroom', 'kids', 'kitchen', 'dining', 'office'];
+  function colPlaces(p, li, A, B, clear, maxSpan) {
+    const L = G.dist(A, B) || 1, u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], off = (L - clear) / 2, lv = lvls(p).filter((l) => l <= li);
+    const nearWall = (l, xy) => N.levelGeom(p, l).walls.some((w) => w.kind !== 'fence' && G.proj(w.a, w.b, xy).d <= (w.t || 12) / 2 + 30);
+    const freeLive = (l, xy) => p.rooms.some((r) => r.level === l && LIVE.includes(r.type) && r.pts && r.pts.length >= 3 && G.inPoly(xy, r.pts)) && !nearWall(l, xy);
+    const okAt = (xy) => lv.every((l) => !N.levelPolys(p, l).some((pp) => G.inPoly(xy, pp)) || !freeLive(l, xy));
+    // kandidatai – sijos sankirtos su šio aukšto sienomis (ir kas 10 cm, jei taškas tinka – pvz. ne gyvenamosios patalpos)
+    const cand = [];
+    for (let s = off + 30; s <= off + clear - 30; s += 10) { const xy = [Math.round(A[0] + u[0] * s), Math.round(A[1] + u[1] * s)]; if (okAt(xy)) cand.push({ s, xy }); }
+    const out = [];
+    let cur = off;
+    while (off + clear - cur > maxSpan) {
+      const nx = cand.filter((c) => c.s > cur + 30 && c.s - cur <= maxSpan).pop();
+      if (!nx) return null;
+      out.push(nx.xy); cur = nx.s;
+    }
+    return out;
+  }
   let seq = 0;
   const nid = (pfx) => pfx + Date.now().toString(36).slice(-4) + (++seq).toString(36) + Math.random().toString(36).slice(2, 5);
   /** b) tik sijos (plieninės HEB) per visą lauką; c) sija su kolonomis (mažesnis profilis). Bandomos abi sijų kryptys:
@@ -655,16 +679,18 @@
         if (!sec) return null;
         beams.push({ id: nid('s'), kind: 'beam', level: b.li, a: ln.a, b: ln.b, mat: sec.mat, product: sec.id, slab: b.kind, clear: Math.round(ln.clear), trib: +trib.toFixed(2) });
       } else {
-        const ref = pickSec('steel', 450) || BEAMS()[0];
-        const n = Math.max(1, Math.ceil(ln.clear / ref.maxSpanCm) - 1);
-        const cw = (colRow({ product: 'SHS100' }).bMm || 100) / 10;
-        const sec = pickSec('steel', ((ln.clear - n * cw) / (n + 1)) * kb);
+        // K3: kolonos – tik ties sienomis / pertvaromis (colPlaces), atkarpos ≤ didžiausio profilio tarpatramio
+        const big = BEAMS().filter((x) => x.mat === 'steel').reduce((m, x) => Math.max(m, x.maxSpanCm || 0), 0) || 450;
+        const P = colPlaces(p, b.li, ln.a, ln.b, ln.clear, big / kb);
+        if (!P || !P.length) return null;
+        const u = unit(ln.a, ln.b), L = G.dist(ln.a, ln.b), off = (L - ln.clear) / 2, sOf = (xy) => (xy[0] - ln.a[0]) * u[0] + (xy[1] - ln.a[1]) * u[1];
+        const ss = [off].concat(P.map(sOf), [off + ln.clear]), maxSeg = Math.max(...ss.slice(1).map((v, i) => v - ss[i]));
+        const n = P.length;
+        const sec = pickSec('steel', maxSeg * kb);
         if (!sec) return null;
         const id = nid('s');
         beams.push({ id, kind: 'beam', level: b.li, a: ln.a, b: ln.b, mat: sec.mat, product: sec.id, slab: b.kind, clear: Math.round(ln.clear), cols: n, trib: +trib.toFixed(2) });
-        const u = unit(ln.a, ln.b), L = G.dist(ln.a, ln.b), off = (L - ln.clear) / 2;
-        for (let k = 1; k <= n; k++) {
-          const s = off + (ln.clear * k) / (n + 1), xy = [Math.round(ln.a[0] + u[0] * s), Math.round(ln.a[1] + u[1] * s)];
+        for (const xy of P) {
           cols.push({ id: nid('k'), kind: 'column', level: b.li, x: xy[0], y: xy[1], product: 'SHS100', beam: id });
           // virš aukštesnio aukšto – kolona per visus žemesnius aukštus iki pamato (jei ten nėra laikančios sienos)
           lv.filter((l) => l < b.li).forEach((l) => {
@@ -768,13 +794,17 @@
           sup.push({ id: nid('s'), kind: 'beam', level: below, a: A, b: B, mat: sec.mat, product: sec.id, slab: 'wall', clear: Math.round(r.span), wl });
           continue;
         }
-        const ref = pickSec('steel', 450) || BEAMS()[0], n = Math.max(1, Math.ceil(r.span / ref.maxSpanCm) - 1);
-        const sec = pickBeamRow(r.span / (n + 1) + brg, wl); // kraštinis tarpatramis: nuo atramos centro iki kolonos centro
+        // K3: kolonos – tik ties sienomis / pertvaromis žemesniame aukšte (colPlaces), ne laisvame gyvenamojo kambario plote
+        const ref = pickSec('steel', 450) || BEAMS()[0];
+        const P = colPlaces(p, below, A, B, r.span, ref.maxSpanCm);
+        if (!P || !P.length) return null;
+        const n = P.length, Lb = G.dist(A, B), ub = unit(A, B), off = (Lb - r.span) / 2, sOf = (xy) => (xy[0] - A[0]) * ub[0] + (xy[1] - A[1]) * ub[1];
+        const ss = [off].concat(P.map(sOf), [off + r.span]), maxSeg = Math.max(...ss.slice(1).map((v, i) => v - ss[i]));
+        const sec = pickBeamRow(maxSeg + brg, wl); // kraštinis tarpatramis: nuo atramos centro iki kolonos centro
         if (!sec) return null;
-        const id = nid('s'), Lb = G.dist(A, B), ub = unit(A, B), off = (Lb - r.span) / 2;
+        const id = nid('s');
         sup.push({ id, kind: 'beam', level: below, a: A, b: B, mat: sec.mat, product: sec.id, slab: 'wall', clear: Math.round(r.span), cols: n, wl });
-        for (let k = 1; k <= n; k++) {
-          const s = off + (r.span * k) / (n + 1), xy = [Math.round(A[0] + ub[0] * s), Math.round(A[1] + ub[1] * s)];
+        for (const xy of P) {
           sup.push({ id: nid('k'), kind: 'column', level: below, x: xy[0], y: xy[1], product: 'SHS100', beam: id });
           lv.filter((l) => l < below).forEach((l) => { if (N.levelPolys(p, l).some((pp) => G.inPoly(xy, pp)) && !N.bearingWalls(p, l).some((w) => G.proj(w.a, w.b, xy).d <= (w.t || 20) / 2 + 5) && !colAt(p, l, xy, sup)) sup.push({ id: nid('k'), kind: 'column', level: l, x: xy[0], y: xy[1], product: 'SHS100', under: id }); });
         }
@@ -969,5 +999,5 @@
     }
   }
 
-  N.Core.Structure = { ceilTimber, bigOpenings, lintelLines, colLoads, lineLoad, transferLoad, steelNeed, spanAt, manualBeam, manualColumn, pads, refitBeam, beamLine, beamFindings, offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, thinSlabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
+  N.Core.Structure = { colPlaces, ceilTimber, bigOpenings, lintelLines, colLoads, lineLoad, transferLoad, steelNeed, spanAt, manualBeam, manualColumn, pads, refitBeam, beamLine, beamFindings, offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, thinSlabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
 })();

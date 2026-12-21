@@ -5,39 +5,39 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 156 785 € (**+17,80 %**; šablonų pokytis +10,05 % … +22,71 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 6,5 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 165 828 € (**+17,93 %**; šablonų pokytis +9,95 % … +23,60 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 6,6 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 306 256 | +18,93 % | 5,8 % |
-| barn-15 | 248 894 | 281 316 | +13,03 % | 5,4 % |
+| atriumas-170 | 257 501 | 305 625 | +18,69 % | 5,8 % |
+| barn-15 | 248 894 | 280 943 | +12,88 % | 5,4 % |
 | barn-90 | 195 642 | 221 701 | +13,32 % | 5,0 % |
 | cabin-40 | 122 224 | 141 319 | +15,62 % | 5,0 % |
-| drugelis-110 | 206 824 | 243 924 | +17,94 % | 4,9 % |
-| dviaukstis-180 | 292 600 | 351 883 | +20,26 % | 9,1 % |
-| dviaukstis-terasa | 249 009 | 292 891 | +17,62 % | 5,2 % |
-| dvibutis | 327 747 | 388 344 | +18,49 % | 7,9 % |
-| erdvus-120 | 218 822 | 255 877 | +16,93 % | 6,5 % |
-| jaukus-80 | 158 862 | 186 348 | +17,30 % | 5,4 % |
-| keturslaitis-140 | 241 578 | 291 062 | +20,48 % | 6,3 % |
-| klasika-mansarda | 248 898 | 278 476 | +11,88 % | 5,5 % |
-| kompaktiskas-110 | 187 515 | 218 698 | +16,63 % | 7,6 % |
-| kubas-160 | 279 994 | 324 488 | +15,89 % | 6,6 % |
-| l-150 | 245 908 | 294 304 | +19,68 % | 6,8 % |
-| mansarda-130 | 243 807 | 268 301 | +10,05 % | 5,7 % |
+| drugelis-110 | 206 824 | 243 640 | +17,80 % | 4,9 % |
+| dviaukstis-180 | 292 600 | 354 781 | +21,25 % | 10,0 % |
+| dviaukstis-terasa | 249 009 | 291 878 | +17,22 % | 5,1 % |
+| dvibutis | 327 747 | 386 959 | +18,07 % | 7,8 % |
+| erdvus-120 | 218 822 | 255 417 | +16,72 % | 6,5 % |
+| jaukus-80 | 158 862 | 186 043 | +17,11 % | 5,5 % |
+| keturslaitis-140 | 241 578 | 290 211 | +20,13 % | 6,3 % |
+| klasika-mansarda | 248 898 | 278 258 | +11,80 % | 5,5 % |
+| kompaktiskas-110 | 187 515 | 218 557 | +16,55 % | 7,6 % |
+| kubas-160 | 279 994 | 324 267 | +15,81 % | 6,6 % |
+| l-150 | 245 908 | 293 699 | +19,43 % | 6,7 % |
+| mansarda-130 | 243 807 | 268 065 | +9,95 % | 5,6 % |
 | miesto-3 | 252 416 | 291 204 | +15,37 % | 4,5 % |
 | mini-barn-60 | 151 209 | 183 595 | +21,42 % | 4,6 % |
-| pusantro-160 | 276 411 | 310 831 | +12,45 % | 6,8 % |
-| seimos-100 | 180 689 | 216 673 | +19,92 % | 5,9 % |
-| skandinaviskas-120 | 225 792 | 270 545 | +19,82 % | 6,0 % |
-| sodyba-pirtis | 214 193 | 257 659 | +20,29 % | 5,7 % |
-| su-garazu-120 | 193 824 | 232 612 | +20,01 % | 6,6 % |
-| su-garazu-180 | 306 709 | 372 415 | +21,42 % | 11,3 % |
-| su-kabinetu-garazu | 328 477 | 403 072 | +22,71 % | 10,9 % |
-| su-rusiu | 305 044 | 352 545 | +15,57 % | 6,7 % |
-| vienslaitis-100 | 185 833 | 223 308 | +20,17 % | 5,6 % |
-| vila-220 | 388 237 | 467 756 | +20,48 % | 10,1 % |
-| zalias-130 | 189 753 | 229 381 | +20,88 % | 4,6 % |
+| pusantro-160 | 276 411 | 310 453 | +12,32 % | 6,8 % |
+| seimos-100 | 180 689 | 216 308 | +19,71 % | 5,9 % |
+| skandinaviskas-120 | 225 792 | 269 825 | +19,50 % | 6,0 % |
+| sodyba-pirtis | 214 193 | 257 219 | +20,09 % | 5,7 % |
+| su-garazu-120 | 193 824 | 232 223 | +19,81 % | 6,6 % |
+| su-garazu-180 | 306 709 | 379 086 | +23,60 % | 12,9 % |
+| su-kabinetu-garazu | 328 477 | 402 189 | +22,44 % | 10,9 % |
+| su-rusiu | 305 044 | 351 892 | +15,36 % | 6,7 % |
+| vienslaitis-100 | 185 833 | 222 813 | +19,90 % | 5,6 % |
+| vila-220 | 388 237 | 478 743 | +23,31 % | 12,2 % |
+| zalias-130 | 189 753 | 228 915 | +20,64 % | 4,5 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -81,6 +81,41 @@ Sąmata – auksinio vaizdo suma prieš → po.
 | su-kabinetu-garazu | geometrija: W 1560→1580, kabinetas 360→340 (svečių k. ≥ 2,6 m); plieninės sąramos didelėms angoms; 3 sienos laikančios; 2 sijos, 0 kolonos | 388 553 → 411 540 € (+5,92 %) |
 | mini-barn-60 | geometrija: D 700→760 (2-asis miegamasis ≥ 2,6 m) | 178 767 → 186 183 € (+4,15 %) |
 | pusantro-160 | plieninės sąramos didelėms angoms; 3 sienos laikančios; 10 mansardos baldai patraukti / žemesni / pašalinti | 312 270 → 316 647 € (+1,40 %) |
+
+## K3 papildymas: laikančios vidinės sienos – mūrinės 175 mm (2026-12-21)
+
+Vidinė siena, padaryta laikančia (K3 šablonų pataisos ir „Pataisyti“ tarpatramiui – N.Core.Structure.setBearing), jei buvo lengva
+pertvara (< 15 cm), gauna laikančios mūrinės sienos rinkinį ASM-INT-SIL175 (silikatiniai blokeliai 175 mm + tinkas): pamatas po ja,
+kaip po laikančia (N.BEARING_T = 15 cm; tests/pamatai-laikancios.js), sąmatoje – mūrinė, ne gipso pertvara. PAM-01 – laisvas ilgis tarp
+sienų paviršių (TK-101). Sąmata – auksinio vaizdo suma prieš → po.
+
+| Šablonas | Sąmata prieš → po |
+|---|---:|
+| jaukus-80 | 186 348 → 186 043 € (-0,16 %) |
+| seimos-100 | 216 673 → 216 308 € (-0,17 %) |
+| su-garazu-120 | 232 612 → 232 223 € (-0,17 %) |
+| erdvus-120 | 255 877 → 255 417 € (-0,18 %) |
+| l-150 | 294 304 → 293 699 € (-0,21 %) |
+| su-garazu-180 | 372 415 → 379 086 € (+1,79 %) |
+| atriumas-170 | 306 256 → 305 625 € (-0,21 %) |
+| barn-15 | 281 316 → 280 943 € (-0,13 %) |
+| mansarda-130 | 268 301 → 268 065 € (-0,09 %) |
+| klasika-mansarda | 278 476 → 278 258 € (-0,08 %) |
+| kubas-160 | 324 488 → 324 267 € (-0,07 %) |
+| dviaukstis-terasa | 292 891 → 291 878 € (-0,35 %) |
+| su-rusiu | 352 545 → 351 892 € (-0,19 %) |
+| dvibutis | 388 344 → 386 959 € (-0,36 %) |
+| vila-220 | 467 756 → 478 743 € (+2,35 %) |
+| keturslaitis-140 | 291 062 → 290 211 € (-0,29 %) |
+| drugelis-110 | 243 924 → 243 640 € (-0,12 %) |
+| vienslaitis-100 | 223 308 → 222 813 € (-0,22 %) |
+| zalias-130 | 229 381 → 228 915 € (-0,20 %) |
+| skandinaviskas-120 | 270 545 → 269 825 € (-0,27 %) |
+| dviaukstis-180 | 351 883 → 354 781 € (+0,82 %) |
+| kompaktiskas-110 | 218 698 → 218 557 € (-0,06 %) |
+| sodyba-pirtis | 257 659 → 257 219 € (-0,17 %) |
+| su-kabinetu-garazu | 403 072 → 402 189 € (-0,22 %) |
+| pusantro-160 | 310 831 → 310 453 € (-0,12 %) |
 
 ## Naujos sąnaudų grupės (Architekto A1)
 

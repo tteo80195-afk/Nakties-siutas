@@ -226,13 +226,21 @@ function polishOne(d) {
     const box = (o) => { const dm = N.itemDims(o), P = N.G.itemPts(o, dm.w, dm.d); const xs = P.map((q) => q[0]), ys = P.map((q) => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
     const ovl = (a, b) => a[0] < b[2] - 1 && a[2] > b[0] + 1 && a[1] < b[3] - 1 && a[3] > b[1] + 1;
     const SOFT = /rug|carpet|light|lamp|plant|towel/i;
-    N.TplPlus.roofClash(c).forEach(({ it }) => {
+    // Kokybė: baldai apeina kolonas (p.supports kind 'column', SHS 100 mm) – kertantys patraukiami, kitaip pašalinami
+    const colBox = (k) => { const h = ((N.Core.Structure.colRow(k, c) || {}).bMm || 100) / 20 + 2; return [k.x - h, k.y - h, k.x + h, k.y + h]; }; // tikras profilis (pagal apkrovą) + 2 cm
+    const COLS = (c.supports || []).filter((k) => k.kind === 'column');
+    const hitCol = (o) => COLS.some((k) => k.level === o.level && ovl(box(o), colBox(k)));
+    const AI = N.Attic && N.Attic.info ? N.Attic.info(c) : null;
+    const list = N.TplPlus.roofClash(c).map((x) => x.it);
+    c.items.forEach((it) => { if (!list.includes(it) && !SOFT.test(it.cat) && !(N.ITEMS[it.cat] || {}).ceiling && !(N.ITEMS[it.cat] || {}).stairs && !/curtain|blind|smoke|socket|switch|chandelier|pendant/i.test(it.cat) && hitCol(it)) list.push(it); });
+    list.forEach((it) => {
       const x0 = it.x, y0 = it.y, room = c.rooms.find((r) => r.level === it.level && !N.isOutdoor(r) && N.G.inPoly([x0, y0], r.pts));
       const dm = N.itemDims(it), D = N.ITEMS[it.cat] || {}, z = it.z != null ? it.z : D.z || 0;
       const fits = () => {
         const P = N.G.itemPts(it, dm.w, dm.d);
         if (room && !P.every((q) => N.G.inPoly(q, room.pts))) return false;
-        if (P.concat([[it.x, it.y]]).some((q) => N.Attic.ceilAt(c, q[0], q[1]) < z + (it.h || dm.h) - 1)) return false;
+        if (AI && it.level === AI.li && P.concat([[it.x, it.y]]).some((q) => N.Attic.ceilAt(c, q[0], q[1]) < z + (it.h || dm.h) - 1)) return false;
+        if (hitCol(it)) return false;
         const b = box(it);
         return !c.items.some((o) => o !== it && o.level === it.level && !SOFT.test(o.cat) && !(N.ITEMS[o.cat] || {}).ceiling && ovl(b, box(o)));
       };
@@ -240,14 +248,16 @@ function polishOne(d) {
       for (let k = 10; k <= 300 && !best; k += 10) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { it.x = x0 + dx * k; it.y = y0 + dy * k; if (fits()) { best = [it.x, it.y]; break; } }
       it.x = x0; it.y = y0;
       if (best) { itemOps.push(['iset', it.level, x0, y0, it.cat, { x: best[0], y: best[1] }]); Object.assign(it, { x: best[0], y: best[1] }); return; }
-      const ceil = Math.min(...N.G.itemPts(it, dm.w, dm.d).concat([[x0, y0]]).map((q) => N.Attic.ceilAt(c, q[0], q[1])));
-      if (/wardrobe|shelf|cabinet|dresser|kids-set/i.test(it.cat) && ceil - z - 5 >= 60) { const h = Math.floor((ceil - z - 5) / 5) * 5; itemOps.push(['iset', it.level, x0, y0, it.cat, { h }]); it.h = h; return; }
+      const ceil = AI && it.level === AI.li ? Math.min(...N.G.itemPts(it, dm.w, dm.d).concat([[x0, y0]]).map((q) => N.Attic.ceilAt(c, q[0], q[1]))) : -1;
+      if (!hitCol(it) && /wardrobe|shelf|cabinet|dresser|kids-set/i.test(it.cat) && ceil - z - 5 >= 60) { const h = Math.floor((ceil - z - 5) / 5) * 5; itemOps.push(['iset', it.level, x0, y0, it.cat, { h }]); it.h = h; return; }
       itemOps.push(['idel', it.level, x0, y0, it.cat]); c.items.splice(c.items.indexOf(it), 1);
     });
     if (itemOps.length) fix.items = itemOps;
     c._rev = (c._rev || 0) + 1;
   }
   if (!Object.keys(fix).length) delete d.fix; else d.fix = fix;
+  // filtro duomenys – iš galutinio projekto (laikančios sienos mūrinės, storesnės – plotas šiek tiek keičiasi)
+  if (!d.base && d.meta) { const m = N.TplPlus.metaOfProject(B(d)); ['fl', 'bas', 'bed', 'area', 'garage'].forEach((k) => { if (k in m) d.meta[k] = m[k]; }); }
   // likę – kaip atidarius (newFromTemplate: po N.furnCheckFix ir baldų pataisų)
   return { d, left: warn(c).map((x) => x.code + ': ' + x.title).concat(N.TplPlus.roofClash(c).map((x) => 'roof-item: ' + x.it.cat + ' ' + Math.round(x.top) + ' > ' + Math.round(x.ceil))) };
 }
