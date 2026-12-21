@@ -45,8 +45,10 @@ const pool = async (list, n) => { const q = list.slice(), out = []; await Promis
     const j = J[t];
     if (!j) { rows[id] = { s: 'lūžo', why: (res.find((r) => r.t === t) || {}).last || 'nėra rezultato' }; continue; }
     const f = j.fail.filter((x) => re.test(x.msg));
-    rows[id] = f.length ? { s: 'raudona', why: f.map((x) => x.msg).join(' · ').slice(0, 300) } : { s: 'žalia', why: '' };
+    const keys = f.map((x) => x.msg.replace(/[0-9.,%]+/g, '#').slice(0, 90));
+    rows[id] = f.length ? { s: 'raudona', why: f.map((x) => x.msg).join(' · ').slice(0, 300), keys } : { s: 'žalia', why: '', keys: [] };
     if (rows[id].s !== 'žalia' && prev[id] && prev[id].s === 'žalia') red.push(`${id} ${name}: ${rows[id].why || rows[id].s}`);
+    else if (prev[id] && prev[id].keys && rows[id].s === 'raudona') { const nw = f.filter((x, i) => !prev[id].keys.includes(keys[i])); if (nw.length) red.push(`${id} ${name} – PABLOGĖJO (naujas kritimas): ${nw.map((x) => x.msg).join(' · ').slice(0, 250)}`); }
   }
   const md = [`# Vartai (KOKYBĖ) – greitas BAIGTA`, ``, `naktis-cedreo **${head}** (bazė šakoje ${base}) · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · ${Math.round((Date.now() - t0) / 60000)} min · imtis: ${env.KOKYBE_GREITAI ? 'greita' : 'pilna'}`, ``,
     red.length ? `**PARAUDO (buvo žalia) – → P: NESKELBTI:**\n${red.map((x) => '- ' + x).join('\n')}\n` : `Naujai paraudusių eilučių nėra.\n`,
