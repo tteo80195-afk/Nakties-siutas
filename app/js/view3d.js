@@ -14466,8 +14466,8 @@ vec3 NamasAgX( vec3 color ) {
     // env – dangaus IBL daugiklis; probe – kai aplinka jau kambario zondas (jis užfiksuotas jau patamsintame kambaryje, todėl beveik nemažinamas)
     // ACES (Vidutinė / Aukšta, apdorojimo pase) šviesias dėmes suspaudžia švelniai – saulę galima kelti nepersišviečiant
     low: { env: 0.34, probe: 1, hemi: 0.5, sun: 3.1, exp: 1.12, bounce: 0.7, nb: 0.7, glare: 0.35, aoR: 1 },
-    med: { env: 0.38, probe: 0.5, hemi: 0.38, sun: 2.8, exp: 1.12, bounce: 0.8, nb: 0.8, glare: 0.45, aoR: 1.4 },
-    high: { env: 0.38, probe: 0.45, hemi: 0.36, sun: 2.9, exp: 1.08, bounce: 0.85, nb: 0.8, glare: 0.5, aoR: 1.7 },
+    med: { env: 0.38, probe: 0.5, hemi: 0.38, sun: 2.8, exp: 1.12, bounce: 0.8, nb: 0.8, glare: 0.45, aoR: 1.4, aoPow: 1.4 },
+    high: { env: 0.38, probe: 0.45, hemi: 0.36, sun: 2.9, exp: 1.08, bounce: 0.85, nb: 0.8, glare: 0.5, aoR: 1.7, aoPow: 1.8 },
   };
   N.GV_INTERIOR = IN;
   const BOUNCE = new T.Color('#e4ded6'); // beveik neutrali: hemisferos „žemė“ dažo lubas – šilta spalva jas rudino (kritikas 4c9a) // šilta atšvaitų spalva (medinės grindys, saulė)
@@ -14489,6 +14489,7 @@ vec3 NamasAgX( vec3 color ) {
         if (ceil && m && m.userData && !m.userData.gvCeil) m.userData.gvCeil = true;
         if (m && m.transparent && m.customProgramCacheKey && m.emissive && m.customProgramCacheKey() === 'fresnelGlass') glass.add(m);
         if (m && !m.userData.gvBox && this._gvGlossy(o, m)) gvBoxPatch(m);
+        if (m && m.userData.gvDet === undefined) { const d = this._gvDetKind(o, m); m.userData.gvDet = d; if (d) gvDetPatch(m, d); }
         if (!m || seen.has(m) || m.envMapIntensity === undefined) continue;
         seen.add(m);
         const u = m.userData || (m.userData = {});
@@ -14713,7 +14714,8 @@ vec3 NamasAgX( vec3 color ) {
    * perskaičiuojama pagal a-tone.js bazes (Neutral 1,3 → ACES 1,0; viduje ÷1,0), scenos medžiagos neperkompiliuojamos. */
   { const po = P._post; if (typeof po === 'function') P._post = function () {
     const g = this._gv, tn = this.getTone ? this.getTone() : null, q = arguments[0];
-    { const pp = this._pp, u = pp && pp.aoP && pp.aoP.u && pp.aoP.u.nkRadK; if (u) u.value = g && g.k > 0.5 ? ((IN[this.gfxLevel] || IN.med).aoR || 1) : 1; }
+    { const pp = this._pp, u = pp && pp.aoP && pp.aoP.u && pp.aoP.u.nkRadK; if (u) u.value = g && g.k > 0.5 ? ((IN[this.gfxLevel] || IN.med).aoR || 1) : 1;
+      const w = pp && pp.compP && pp.compP.u && pp.compP.u.nkAoPow; if (w) w.value = g && g.k > 0.5 ? ((IN[this.gfxLevel] || IN.med).aoPow || 1) : 1; }
     // SSAO kampuose viduje stipresnis (aplinkos šviesa silpnesnė, todėl kampų tamsinimas turi būti aiškesnis)
     if (g && g.k > 0.5 && q && q.ao > 0) { const ao0 = q.ao; q.ao = Math.min(0.95, ao0 + 0.2); try { return this._gvPostTone(po, arguments, tn); } finally { q.ao = ao0; } }
     return this._gvPostTone(po, arguments, tn);
@@ -14819,7 +14821,9 @@ vec3 NamasAgX( vec3 color ) {
       m.userData.gvAo = true;
       const a = 'if (aoK > 0.0) { float a = texture2D(tAo, vUv).r; c *= mix(1.0, a, aoK); }';
       if (m.fragmentShader.includes(a)) {
-        m.fragmentShader = m.fragmentShader.replace(a, 'if (aoK > 0.0) { float a = texture2D(tAo, vUv).r; float lu = dot(c, vec3(0.2126, 0.7152, 0.0722)) * toneMappingExposure; c *= mix(1.0, a, aoK * (1.0 - 0.75 * smoothstep(0.9, 3.0, lu))); }');
+        m.fragmentShader = m.fragmentShader.replace(a, 'if (aoK > 0.0) { float a = texture2D(tAo, vUv).r; float lu = dot(c, vec3(0.2126, 0.7152, 0.0722)) * toneMappingExposure; a = pow(a, nkAoPow); c *= mix(1.0, a, aoK * (1.0 - 0.8 * smoothstep(1.8, 4.5, lu))); }');
+        m.uniforms.nkAoPow = pp.compP.u.nkAoPow = { value: 1 };
+        m.fragmentShader = m.fragmentShader.replace('uniform float aoK;', 'uniform float aoK; uniform float nkAoPow;');
         m.needsUpdate = true;
       }
     }
@@ -14998,6 +15002,125 @@ vec3 NamasAgX( vec3 color ) {
     } else if (BOX.nkBoxOn.value) { BOX.nkBoxOn.value = 0; this._gvBoxRoom = null; }
     return r;
   }; }
+
+  /* ---------- Mikro paviršius: audinio pynė ir tinko nelygumai (procedūrinė normalė, be tekstūrų) ----------
+   * Sofos, kilimai, lovos (matiniai daiktai be normal map) – pynė (~1,2 cm) ir ~4 cm netolygumas, sienos ir lubos be normal map – labai subtilus tinkas.
+   * Tik Vidutinė / Aukšta viduje (DET.on); toli – išnyksta (pagal fwidth, be mirgėjimo). Medžiagų spalvos / tekstūros nekeičiamos –
+   * tik šviesos kryptis paviršiuje; tikras medžiagas (normal map) daro jų savininkai (I / A). */
+  const DET = { nkDetOn: { value: 0 } };
+  const DET_GLSL = `
+	#ifdef NK_DET
+	if ( nkDetOn > 0.5 ) {
+		vec3 nkW = cameraPosition + ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz;
+		vec3 nkWN = abs( inverseTransformDirection( normal, viewMatrix ) );
+		int nkAx = nkWN.x > nkWN.y && nkWN.x > nkWN.z ? 0 : ( nkWN.y > nkWN.z ? 1 : 2 );
+		vec2 nkU = nkAx == 0 ? nkW.zy : ( nkAx == 1 ? nkW.xz : nkW.xy );
+		vec2 nkG;
+		#if NK_DET == 1
+			float nkF = 520.0; // pynė ~1,2 cm
+			vec2 nkA = nkU * nkF;
+			nkG = vec2( cos( nkA.x ) * sin( nkA.y ), sin( nkA.x ) * cos( nkA.y ) ) * 0.3;
+			nkG += vec2( sin( nkU.y * 140.0 + sin( nkU.x * 97.0 ) * 2.0 ), cos( nkU.x * 151.0 + sin( nkU.y * 89.0 ) * 2.0 ) ) * 0.09; // ~4 cm netolygumas
+		#else
+			float nkF = 160.0; // tinkas ~4 cm ir ~1 cm
+			nkG = vec2( sin( nkU.x * 61.0 + sin( nkU.y * 47.0 ) * 2.0 ), cos( nkU.y * 53.0 + sin( nkU.x * 39.0 ) * 2.0 ) ) * 0.025
+				+ vec2( sin( nkU.x * nkF + cos( nkU.y * 131.0 ) * 3.0 ), cos( nkU.y * nkF + sin( nkU.x * 117.0 ) * 3.0 ) ) * 0.018;
+		#endif
+		float nkFade = clamp( 1.0 - length( fwidth( nkU ) ) * nkF * 0.2, 0.0, 1.0 );
+		vec3 nkGW = nkAx == 0 ? vec3( 0.0, nkG.y, nkG.x ) : ( nkAx == 1 ? vec3( nkG.x, 0.0, nkG.y ) : vec3( nkG.x, nkG.y, 0.0 ) );
+		vec3 nkGV = ( viewMatrix * vec4( nkGW, 0.0 ) ).xyz;
+		normal = normalize( normal - ( nkGV - normal * dot( nkGV, normal ) ) * nkFade );
+	}
+	#endif`;
+  // audinio / tinko albedo ir šiurkštumo raštas (aplinkos šviesoje normalė beveik nematoma – pynę rodo spalvos ir blizgumo kaita)
+  const DET_ALB = `
+	#ifdef NK_DET
+	if ( nkDetOn > 0.5 ) {
+		vec3 nkW2 = cameraPosition + ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz;
+		vec3 nkN2 = abs( inverseTransformDirection( normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) ), viewMatrix ) );
+		vec2 nkU2 = nkN2.x > nkN2.y && nkN2.x > nkN2.z ? nkW2.zy : ( nkN2.y > nkN2.z ? nkW2.xz : nkW2.xy );
+		#if NK_DET == 1
+			vec2 nkA2 = nkU2 * 520.0;
+			float nkH = sin( nkA2.x ) * sin( nkA2.y );
+			float nkM = sin( nkU2.x * 97.0 + sin( nkU2.y * 71.0 ) * 2.0 ) * cos( nkU2.y * 83.0 + sin( nkU2.x * 59.0 ) * 2.0 );
+			float nkFa = clamp( 1.0 - length( fwidth( nkU2 ) ) * 520.0 * 0.2, 0.0, 1.0 );
+			diffuseColor.rgb *= 1.0 + ( 0.14 * nkH * nkFa + 0.06 * nkM );
+			roughnessFactor = clamp( roughnessFactor + 0.06 * nkH * nkFa, 0.0, 1.0 );
+		#else
+			float nkM = sin( nkU2.x * 61.0 + sin( nkU2.y * 47.0 ) * 2.0 ) * cos( nkU2.y * 53.0 + sin( nkU2.x * 39.0 ) * 2.0 );
+			diffuseColor.rgb *= 1.0 + 0.02 * nkM;
+		#endif
+	}
+	#endif`;
+  function gvDetPatch(m, kind) {
+    const ob0 = m.onBeforeCompile, ck0 = m.customProgramCacheKey;
+    m.defines = Object.assign(m.defines || {}, { NK_DET: kind });
+    m.onBeforeCompile = function (sh, r) {
+      if (ob0) ob0.call(this, sh, r);
+      Object.assign(sh.uniforms, DET);
+      sh.fragmentShader = 'uniform float nkDetOn;\n' + sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + DET_ALB).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + DET_GLSL);
+    };
+    m.customProgramCacheKey = function () { return (ck0 ? ck0.call(this) : '') + '|gvDet' + kind; };
+    m.needsUpdate = true;
+  }
+  /** 1 – audinys, 2 – tinkas, 0 – nieko. */
+  P._gvDetKind = function (o, m) {
+    if (!m.isMeshStandardMaterial || m.normalMap || m.transparent || m.isMeshPhysicalMaterial && m.transmission > 0) return 0;
+    if (this.gfxLevel === 'low') return 0; // Žemoje nepatcinama (pasikeitus lygiui – patikrinama iš naujo)
+    const ud = o.userData || {}, part = ud.part || (o.parent && o.parent.userData && o.parent.userData.part) || '';
+    if (part === 'item' && m.roughness >= 0.75 && m.metalness < 0.1) return 1;
+    if (part === 'wall' || part === 'finish' || part === 'ceil') return 2;
+    return 0;
+  };
+  { const al = P._applyLevel; if (typeof al === 'function') P._applyLevel = function () { const r = al.apply(this, arguments); this.scene && this.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { if (m && m.userData && m.userData.gvDet === 0) delete m.userData.gvDet; }); }); if (this._gv) this._gv.envStale = true; return r; }; }
+
+  /* ---------- Atšokusi šviesa nuo saulės dėmės (pigi: viena taškinė šviesa be šešėlio) ----------
+   * Šviesa sukuriama prieš pirmą scenos statybą (kaip P kokybės nustatymas) – kitaip visos medžiagos persikompiliuotų.
+   * Viduje dieną padedama ties saulės dėmės centru, 6 cm po grindų paviršiumi (spindulys iš kambario langų pagal saulės kryptį), spalva – grindų ×
+   * saulės, stiprumas pagal dėmės plotą ir saulę; lauke ir naktį – 0. */
+  P._gvBounceLight = function () {
+    if (this._gvBL || !this.scene) return this._gvBL;
+    const L = (this._gvBL = new T.PointLight('#ffd9b0', 0, 4.5, 2));
+    L.name = 'gv-atsoka';
+    this.scene.add(L);
+    return L;
+  };
+  { const sp = P.setProject; if (typeof sp === 'function') P.setProject = function () { this._gvBounceLight(); return sp.apply(this, arguments); }; }
+  P._gvBounceUpdate = function () {
+    const L = this._gvBL, g = this._gv;
+    if (!L || !g) return;
+    const ls = this.ls, day = ls ? 1 - ls.night : 1;
+    const rm = g.room, key = rm && g.k > 0.5 && day > 0.3 && !this._moon ? (rm.id || '') + '|' + this.sunDir.toArray().map((v) => v.toFixed(3)).join() : '';
+    if (key === g.bKey) return;
+    g.bKey = key;
+    if (!key) { if (L.intensity) { L.intensity = 0; this.dirty = true; } return; }
+    // dėmės centras: langų centrai + saulės spindulys žemyn iki grindų (vidurkis pagal plotą)
+    const p = this.p, G = N.G, z0 = M(N.levelZ(p, rm.level)), d = this.sunDir;
+    let sx = 0, sz = 0, sa = 0;
+    try {
+      const geo = N.levelGeom(p, rm.level);
+      for (const at of geo.openings) {
+        if (!at.wall || !at.wall.ext || at.o.kind !== 'window') continue;
+        const wl = at.wall, Lw = G.dist(wl.a, wl.b), u = [(wl.b[0] - wl.a[0]) / Lw, (wl.b[1] - wl.a[1]) / Lw], c = [wl.a[0] + u[0] * at.along, wl.a[1] + u[1] * at.along];
+        const n = [-u[1], u[0]], ins = G.inPoly([c[0] - n[0] * 40, c[1] - n[1] * 40], rm.pts) ? [-n[0], -n[1]] : G.inPoly([c[0] + n[0] * 40, c[1] + n[1] * 40], rm.pts) ? n : null;
+        if (!ins) continue;
+        const facing = -(d.x * ins[0] + d.z * ins[1]); // saulė šviečia į kambarį
+        if (facing <= 0.05 || d.y <= 0.05) continue;
+        const hy = M((at.o.sill || 90) + (at.o.h || 120) / 2), t = hy / d.y; // nuo lango centro iki grindų
+        const fx = M(c[0]) - d.x * t, fz = M(c[1]) - d.z * t;
+        if (!G.inPoly([fx * 100, fz * 100], rm.pts)) continue;
+        const a = M(at.o.w || 100) * M(at.o.h || 120) * facing;
+        sx += fx * a; sz += fz * a; sa += a;
+      }
+    } catch (e) { sa = 0; }
+    if (sa <= 0) { L.intensity = 0; this.dirty = true; return; }
+    L.position.set(sx / sa, z0 - 0.06, sz / sa); // po grindų paviršiumi: grindų neapšviečia (jokio karšto taško), tik sienas, baldus, lubas iš apačios
+    const fc = g.floorC || new T.Color('#c9a27a');
+    L.color.copy(fc).lerp(new T.Color('#ffffff'), 0.35).multiply(this.sun.color);
+    L.intensity = Math.min(6, 2.2 * sa) * clamp(this.sun.intensity / 6, 0, 1.4) * day;
+    this.dirty = true;
+  };
+  { const rm0 = P._renderMain; P._renderMain = function () { try { const g = this._gv; DET.nkDetOn.value = g && g.k > 0.5 && this.gfxLevel !== 'low' && !this._gvNoDet ? 1 : 0; /* _gvNoDet – palyginimo kadrams */ this._gvBounceUpdate(); } catch (e) { /* tik kosmetika */ } return rm0.apply(this, arguments); }; }
 })();
 
 /* ================= ĖJIMAS 33: figūros eisenos būsenos, ranka prie durų rankenos, kokybės lygiai, žingsnių įvykiai =================
