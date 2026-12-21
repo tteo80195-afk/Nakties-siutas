@@ -416,7 +416,7 @@
     const pb = $('#pb'), z = document.body.dataset.zone || '', a = A();
     if (!pb || !a || !a.p || document.body.dataset.drawer) return;
     const want = z === 'site' || z === 'plan' ? 'yard' : z === 'in' ? 'epoxy' : ''; // pirmas naudotojas: kiemas pasiekiamas ir iš Plano
-    const cur = pb.querySelector(':scope > .ek-kent');
+    const cur = pb.querySelector(':scope > .ek-kent:not(.ek-aent)');
     if (cur && cur.dataset.k === want) return;
     if (cur) cur.remove();
     if (!want) return;
