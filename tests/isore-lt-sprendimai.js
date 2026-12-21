@@ -30,7 +30,7 @@ const R = L.checker('isore-lt-sprendimai');
   R.chk(so.inv && so.invAuto === 'pv' && so.in3d, `inverteris: automatinis plano daiktas${so.garage ? ' garaže' : ''}, matosi 3D (${JSON.stringify([so.inv, so.invAuto, so.in3d])})`, 'X');
   R.chk(so.U5 > 0 && so.U5 < so.U && so.n5 < so.n, `riba 5 kW: ${so.n5} modulių, U.solar = ${so.U5}`, 'X');
   R.chk(Math.abs(so.Uall - so.U) < 0.05, 'visas tinkamas stogas grąžina kWp', 'X');
-  const sl = await lines(/^ELE-06/);
+  const sl = await lines(/^(ELE-06|NAM-SAE)/);
   R.chk(sl.length && (await price()) > p0, `saulės elektrinė sąmatoje: ${sl.join(',')}`, 'X');
   const eng = await A.pg.evaluate(() => { const e = N.Norms.energy(N.App.p); return e ? { pv: e.pvKwh || e.pv || e.solarPV || null, keys: Object.keys(e).filter((k) => /pv|sol/i.test(k)) } : null; });
   R.chk(eng && eng.keys.length, 'inžinerija (energijos skaičiavimas) mato saulės elektrinę: ' + (eng ? eng.keys.join(',') : '–'), 'X');

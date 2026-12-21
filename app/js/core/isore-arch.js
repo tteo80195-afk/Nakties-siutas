@@ -485,6 +485,17 @@
       return m === 'all' || (m === 'ground' && x.li === 0) || (m === 'upper' && x.li >= 1);
     });
   }
+  /** Siūlės / apvadai tarp fasado medžiagų (p.exterior.seam): juostos aukštų sandūroje, cokolio juosta, kampų profiliai. Kodas FAS-SIU-01 (→ K, €/m); kol jo nėra – STD-22 (kraštų skarda) × stiliaus koef. (prielaida – tikslinama). */
+  function seamLines(p) {
+    const Fc = F(), PB = C.PriceBook, has = (c) => !PB || !PB.get || !!PB.get(c);
+    if (!Fc || !Fc.seams) return [];
+    const S = Fc.seams(p); if (!S.on || S.len < 0.3) return [];
+    const st = Fc.SEAM_STYLES[S.style], code = has('FAS-SIU-01') ? 'FAS-SIU-01' : 'STD-22';
+    if (!has(code)) return [];
+    const nm = t('Fasado siūlės / apvadai') + ' – ' + t(st[0]), nf1 = (x) => (+x).toFixed(1).replace('.', ',');
+    const b = { f: `${nm}: aukštų sandūros juostos ${nf1(S.band)} m + cokolio juosta ${nf1(S.plinth)} m + kampų profiliai ${nf1(S.corner)} m` + (code === 'STD-22' ? ' (kainos kodo nėra – STD-22 skarda, prielaida – tikslinama)' : ''), el: [{ k: 'facade' }] };
+    return [{ stage: 'facade', code, qty: +S.len.toFixed(1), unit: 'm', basis: b, el: b.el, name: nm, mult: st[5] !== 1 ? st[5] : undefined, opts: { b, name: nm, mult: st[5] !== 1 ? st[5] : undefined } }];
+  }
   function extLines(p) {
     const ex = p.exterior || {}, out = [], PB = C.PriceBook, has = (c) => !PB || !PB.get || !!PB.get(c), tier = /^[EOP]$/.test(ex.tier) ? ex.tier : 'O';
     const mk = (kind, cfg, code0, label, STY) => {
@@ -500,6 +511,7 @@
     one('FAS-PAS-01', ex.mailbox, 'Pašto dėžutė');
     mk('shutter', ex.shutters, 'NAM-LAN-01', 'Langinės', SHUTTER_STYLES);
     roofAccLines(p).forEach((l) => out.push(l));
+    seamLines(p).forEach((l) => out.push(l));
     mk('blind', ex.blinds, 'NAM-ZAL-01', 'Lauko žaluzės / roletai', BLIND_STYLES);
     return out;
   }
