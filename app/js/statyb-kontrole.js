@@ -13,7 +13,8 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const dstr = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const csv = (rows) => '\ufeff' + rows.map((r) => r.map((c) => '"' + String(c == null ? '' : typeof c === 'string' ? N.Statyb.tr(c) : c).replace(/"/g, '""') + '"').join(';')).join('\r\n') + '\r\n';
-  const ADVICE = 'Kontrolinis sąrašas – ne teisinė išvada ir ne statybos techninės priežiūros pakaitalas. Kurie punktai, aktai ir bandymai privalomi jūsų statybai – pasitarkite su technine priežiūra.';
+  const REVIEW = 'Neperžiūrėta specialisto – tik pagalbinė priemonė.';
+  const ADVICE = REVIEW + ' Kontrolinis sąrašas – ne teisinė išvada ir ne statybos techninės priežiūros pakaitalas. Kurie punktai, aktai ir bandymai privalomi jūsų statybai – pasitarkite su technine priežiūra.';
 
   const ROLES = { sv: 'statybos vadovas', tp: 'techninė priežiūra', ko: 'konstruktorius', ge: 'geodezininkas', uz: 'užsakovas', in: 'sistemos rangovas', ma: 'matavimų specialistas', op: 'tinklų operatorius' };
   const q = (id, text, when, who, ev, cond) => ({ id, text, when, who: who.split(' '), ev, cond: cond || null });
@@ -183,7 +184,7 @@
       const items = (ITEMS[s.kind] || []).filter((it) => !it.cond || ctx[it.cond]).map((it) => { const r = st[it.id] || {}; return { id: it.id, text: it.text, when: it.when, who: it.who.map((k) => ROLES[k] || k), ev: it.ev, done: !!r.d, date: r.d || '', note: r.n || '' }; });
       return Object.assign({}, s, { next: src[i + 1] ? src[i + 1].step : null, items, n: items.length, done: items.filter((x) => x.done).length });
     }).filter((s) => s.n);
-    return { stages, n: stages.reduce((a, s) => a + s.n, 0), done: stages.reduce((a, s) => a + s.done, 0), advice: ADVICE, scheduled: !!P };
+    return { stages, n: stages.reduce((a, s) => a + s.n, 0), done: stages.reduce((a, s) => a + s.done, 0), advice: ADVICE, reviewed: false, review: REVIEW, scheduled: !!P };
   }
   const known = (id) => Object.keys(ITEMS).some((k) => ITEMS[k].some((it) => it.id === id));
   function slot(p, id) { if (!p || !known(id)) return null; if (!p.statyb || typeof p.statyb !== 'object') p.statyb = {}; if (!p.statyb.qc || typeof p.statyb.qc !== 'object') p.statyb.qc = {}; return p.statyb.qc; }
@@ -274,7 +275,7 @@
     const Q = qc(p);
     if (!Q) return '<p class="mu">Kontrolės sąrašo sudaryti nepavyko.</p>';
     let h = `<p class="mu">Kiekvienam statybos etapui – patikros punktai, kuriuos verta atlikti prieš kitą darbą, kol dar matyti ir galima taisyti: ką tikrinti, kas tikrina ir kokius dokumentus ar nuotraukas išsaugoti.</p>
-      <div class="st-pre"><b>Kontrolinis sąrašas, ne teisinė išvada.</b> Jis nepakeičia statybos techninės priežiūros. Kurie punktai, aktai ir bandymai privalomi jūsų statybai – pasitarkite su technine priežiūra.</div>
+      <div class="st-pre" data-qc-review><span class="st-flag">neperžiūrėta specialisto – tik pagalbinė priemonė</span> <b>Kontrolinis sąrašas, ne teisinė išvada.</b> Punktų turinio netikrino nei statybos techninė priežiūra, nei konstruktorius. Jis nepakeičia statybos techninės priežiūros. Kurie punktai, aktai ir bandymai privalomi jūsų statybai – pasitarkite su technine priežiūra.</div>
       <div class="st-act"><button type="button" class="btn sm" data-sx="qcPdf">Atsisiųsti PDF</button><button type="button" class="btn sm" data-sx="qcCsv">Kontrolės sąrašas (CSV)</button><span class="mu" data-qc-sum>Atlikta ${Q.done} iš ${Q.n} patikrų</span></div>`;
     const firstOpen = Q.stages.findIndex((s) => s.done < s.n), keep = openKeys; // po žymėjimo lieka atverti tie patys etapai
     Q.stages.forEach((s, i) => {

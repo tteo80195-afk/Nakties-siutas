@@ -57,7 +57,7 @@
     const sig = (p._rev || 0) + '|' + (N.PRICES_REV || 0) + '|' + JSON.stringify(p.schedule || null) + '|' + JSON.stringify((p.statyb && p.statyb.order) || null);
     if (cache && cache.p === p && cache.sig === sig) return cache.P;
     let est, sim, plan;
-    try { est = N.estimate(p); sim = N.Schedule.simulate(p, est, N.Core.Price.startOf(p), { events: false }); plan = N.Schedule.animPlan(sim); } catch (e) { if (N.reportError) N.reportError('statyb.eiga.progress', e); return null; }
+    try { est = N.estimate(p); sim = N.Schedule.simulate(p, est, N.Core.Price.startOf(p), Object.assign({ events: false }, N.Core.Price.argsOf ? N.Core.Price.argsOf(p) : {})); plan = N.Schedule.animPlan(sim); } catch (e) { if (N.reportError) N.reportError('statyb.eiga.progress', e); return null; }
     if (!sim || !sim.stages || !sim.stages.length) return null;
     const date = (wd) => { try { return dstr(N.Schedule.wdDate(sim.startDate, Math.round(wd))); } catch (e) { return ''; } };
     const stages = plan.map((a) => {
@@ -78,7 +78,7 @@
       st.mats.push({ name: r.name, unit: r.unit, need: r.need, order: r.order, pack: r.pack || '', code });
     }));
     const total = sim.total, cost = stages.reduce((a, s) => a + s.cost, 0);
-    const P = { plan, stages, total, weeks: Math.ceil(total / WEEK), cost, extra: stages.reduce((a, s) => a + s.extra, 0), start: date(0), end: date(total), date, startDate: sim.startDate, system: sim.system, unassigned, rev: sig };
+    const P = { sim, est, plan, stages, total, weeks: Math.ceil(total / WEEK), cost, extra: stages.reduce((a, s) => a + s.extra, 0), start: date(0), end: date(total), date, startDate: sim.startDate, system: sim.system, unassigned, rev: sig };
     P.slots = slots(P);
     cache = { p, sig, P };
     return P;
