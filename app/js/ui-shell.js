@@ -335,18 +335,38 @@
       this.renderCam();
       return r;
     },
-    /** Atsarginis: aukšte kambarių nėra – iš viršaus į aukštą be stogo (kaip E1). */
-    topInside(A) {
+    /** Kritikas 4 (6): perjungus į rūsį (−1, −2) 3D rodo rūsį – „Be stogo“ (pjūvis to aukšto, aukštesni paslėpti, žemė su iškasa),
+        kamera į rūsio kambarius (ar namo pėdsaką, jei rūsys tuščias). Grįžus į antžeminį aukštą – „Be stogo“ kaip buvo prieš rūsį. */
+    levelView(A, idx, prev) {
+      const v = A && A.v3;
+      if (!v || !A.p || A.walking || v.mode === 'walk') return;
+      const btn = $('#v3cut');
+      if (idx < 0) {
+        if (!A.cutaway) { this._basCut = true; A.cutaway = true; v.setCutaway(true); if (btn) btn.classList.add('on'); }
+        v.setFocusLevel(idx);
+        this.topInside(A, idx, 0.6);
+        this.renderCam();
+      } else if (prev != null && prev < 0) {
+        if (this._basCut && A.cutaway) { A.cutaway = false; v.setCutaway(false); if (btn) btn.classList.remove('on'); }
+        this._basCut = false;
+        v.fitView();
+        this.renderCam();
+      }
+    },
+    /** Atsarginis: aukšte kambarių nėra – iš viršaus į aukštą be stogo (kaip E1). li – aukštas (numatytai A.level), phi – kampas nuo vertikalės. */
+    topInside(A, li, phi) {
       const v = A.v3;
       try {
-        const pts = A.p.rooms.filter((r) => r.level === A.level && !N.isOutdoor(r) && r.pts && r.pts.length >= 3).flatMap((r) => r.pts);
+        if (li == null) li = A.level;
+        let pts = A.p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts && r.pts.length >= 3).flatMap((r) => r.pts);
+        if (!pts.length && phi != null) pts = A.p.rooms.filter((r) => !N.isOutdoor(r) && r.pts && r.pts.length >= 3).flatMap((r) => r.pts); // tuščias rūsys – namo pėdsakas
         const o = v.orbit;
         if (!pts.length || !o || !o.target || !v._applyOrbit) return;
         const bb = N.G.bbox(pts), m = (c) => c / 100;
-        const z0 = N.levelZ ? m(N.levelZ(A.p, A.level)) : 0;
+        const z0 = N.levelZ ? m(N.levelZ(A.p, li)) : 0;
         o.target.set(m((bb.x0 + bb.x1) / 2), z0 + 1.0, m((bb.y0 + bb.y1) / 2));
         const R = Math.max(3, Math.hypot(m(bb.x1 - bb.x0), m(bb.y1 - bb.y0)) / 2), fov = ((v.cam && v.cam.fov) || 50) * Math.PI / 180;
-        o.phi = 0.72;
+        o.phi = phi != null ? phi : 0.72;
         o.radius = (R / Math.sin(fov / 2)) * 0.95;
         v._applyOrbit();
         v.dirty = true;

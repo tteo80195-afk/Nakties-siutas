@@ -8888,14 +8888,16 @@ vec3 NamasAgX( vec3 color ) {
       this.dirty = true;
     }
     setUserHeight(cm) { if (cm > 50) this.userHeight = cm; this.dirty = true; }
-    walkStart(x, y, level) {
+    walkStart(x, y, level, rid) {
       const p = this.p;
       if (!p) return;
       if (level == null) level = this.focus;
       if (!N.getLevel(p, level)) level = 0;
       let yaw = -Math.PI / 2;
       if (x == null || y == null) {
-        const rooms = p.rooms.filter((r) => r.level === level && !N.isOutdoor(r) && r.pts.length >= 3);
+        // kritikas 4 (6): rid – pažymėtas kambarys (pvz. garažas): startas jo viduje, žiūrint į jo centrą; kitaip – didžiausias aukšto kambarys
+        const all = p.rooms.filter((r) => r.level === level && !N.isOutdoor(r) && r.pts.length >= 3), one = rid && all.filter((r) => r.id === rid);
+        const rooms = one && one.length ? one : all;
         let best = null;
         for (const r of rooms) { const a = Math.abs(G.area(r.pts)); if (!best || a > best.a) best = { r, a }; }
         if (best) {

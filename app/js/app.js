@@ -527,10 +527,12 @@
       $('#addDn').disabled = Math.min(...ids) <= N.LEVEL_RANGE.min || this.locked;
     },
     setLevel(idx) {
+      const prev = this.level;
       this.level = idx;
       this.sel = null;
       this.plan.draft = null;
       if (this.v3) this.v3.setFocusLevel(idx);
+      if (this.v3 && N.Shell && N.Shell.levelView && prev !== idx) N.Shell.levelView(this, idx, prev); // kritikas 4 (6): rūsys – 3D be žemės ir stogo, kamera į rūsį
       this.renderFloors(); this.renderEmpty(); this.renderPanel();
       this.plan.render();
       if (!this.p.rooms.some((r) => r.level === idx)) this.plan.render(); else this.plan.fit();
@@ -1469,13 +1471,15 @@
     },
     startWalkAt(w, type) {
       if (!this.v3) return;
-      const resume = !w && !this.walking;
+      // kritikas 4 (6): pažymėtas šio aukšto kambarys (pvz. garažas) – figūrėlė pradeda jo viduje, žiūrėdama į centrą (ne ten, kur stovėjo)
+      const selR = !w && this.sel && this.sel.kind === 'room' ? this.p.rooms.find((r) => r.id === this.sel.id && r.level === this.level && !N.isOutdoor(r)) : null;
+      const resume = !w && !this.walking && !selR;
       this.walking = true;
       $('#main').classList.add('walk', 'big');
       this.v3.setUserHeight(N.clamp(this.p.settings.userHeight || 180, 100, 230));
       if (this.p.settings.figColor && this.v3.setFigColor) this.v3.setFigColor(this.p.settings.figColor);
       type = type || (this.v3.camType !== 'top' ? this.v3.camType : 'first');
-      if (w || !resume) { this.v3.camType = type; this.v3.setMode('walk'); this.v3.walkStart(w ? w[0] : undefined, w ? w[1] : undefined, this.level); }
+      if (w || !resume) { this.v3.camType = type; this.v3.setMode('walk'); this.v3.walkStart(w ? w[0] : undefined, w ? w[1] : undefined, this.level, selR ? selR.id : undefined); }
       else this.v3.setCamType(type); // E2: figūrėlė tęsia ten, kur stovėjo (tame pačiame aukšte), perėjimas sklandus
       this._walkUI();
     },

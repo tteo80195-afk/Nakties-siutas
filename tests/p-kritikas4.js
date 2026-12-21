@@ -75,6 +75,66 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   }
   await pg.keyboard.press('Control+z'); await wait(400);
   await pg.evaluate(() => N.App.select(null));
+  // (6) rūsys: 3D be stogo, žemė su iškasa, kamera į rūsio kambarius; grįžus – kaip buvo
+  await pg.evaluate(() => N.App.newFromTemplate('su-rusiu')); await wait(2500);
+  await pg.evaluate(() => { N.App.setStep('plan'); N.App.setLevel(0); }); await wait(500);
+  const v6 = () => pg.evaluate(() => {
+    const A = N.App, v = A.v3, o = v.orbit, ctx = v.ctx, c = v.cam, T = window.THREE || null;
+    const vis0 = v.root.children.filter((q) => q.userData.level === 0 && q.userData.part === 'wall' && q.visible).length;
+    const visB = v.root.children.filter((q) => q.userData.level === A.level && q.userData.part === 'wall' && q.visible).length;
+    const rs = A.p.rooms.filter((r) => r.level === A.level && !N.isOutdoor(r)), bb = rs.length ? N.G.bbox(rs.flatMap((r) => r.pts)) : null;
+    const tg = o.target, z = N.levelZ(A.p, A.level) / 100;
+    // taikinys (rūsio vidurys) ekrane: 3D drobėje, ne po atvertu 2D langeliu
+    const pv = tg.clone().project(c), cv = v.renderer.domElement.getBoundingClientRect();
+    const fs = v._fsOn ? v._fsOn() : null; // 2D langelio kadro poslinkis (setViewOffset piešiant)
+    const sx = cv.left + (pv.x + 1) / 2 * cv.width + (fs ? fs.dx : 0), sy = cv.top + (1 - pv.y) / 2 * cv.height + (fs ? fs.dy : 0);
+    const ins = !document.querySelector('#main').classList.contains('inoff') && !N.Shell._swap ? document.querySelector('#cv').getBoundingClientRect() : null;
+    const under = !!ins && sx > ins.left && sx < ins.right && sy > ins.top && sy < ins.bottom;
+    return { lvl: A.level, cut: v.cutaway, btn: document.querySelector('#v3cut').classList.contains('on'), tcut: ctx.terrainCut ? ctx.terrainCut.visible : null, tplot: ctx.terrainPlot ? ctx.terrainPlot.visible : null,
+      ty: +tg.y.toFixed(2), z, inBB: !!bb && tg.x * 100 > bb.x0 && tg.x * 100 < bb.x1 && tg.z * 100 > bb.y0 && tg.z * 100 < bb.y1, vis0, visB, onScreen: sx > cv.left && sx < cv.right && sy > cv.top && sy < cv.bottom, under };
+  });
+  const a6 = await v6();
+  await pg.evaluate(() => N.App.setLevel(-1)); await wait(900);
+  const b6 = await v6();
+  chk(!a6.cut && b6.cut && b6.btn && b6.tcut === true && b6.tplot === false, '(6) Rūsyje 3D automatiškai „Be stogo“, žemė su iškasa (sklypo paviršius nepiešiamas virš rūsio)', JSON.stringify(b6));
+  chk(b6.vis0 === 0 && b6.visB > 0, '(6) Aukštesni aukštai paslėpti, rūsio sienos matomos', JSON.stringify(b6));
+  chk(b6.inBB && b6.ty < 0 && Math.abs(b6.ty - (b6.z + 1)) < 0.05 && b6.onScreen && !b6.under, '(6) Kamera nukreipta į rūsio kambarius (taikinys rūsio lygyje, ekrane, ne po 2D langeliu)', JSON.stringify(b6));
+  await pg.evaluate(() => N.App.setLevel(0)); await wait(700);
+  const c6 = await v6();
+  chk(!c6.cut && !c6.btn && c6.tplot === true && c6.vis0 > 0, '(6) Grįžus į 1 aukštą – „Be stogo“ kaip buvo (išjungta), žemė vėl matoma', JSON.stringify(c6));
+  // pirmu asmeniu rūsyje – kambario viduje, žiūrint į centrą
+  const inRoom = () => pg.evaluate(() => { const A = N.App, w = A.v3.walk; const r = A.p.rooms.find((q) => q.level === w.level && !N.isOutdoor(q) && N.G.inPoly([w.x, w.y], q.pts)); if (!r) return { lvl: w.level, room: null }; const c = N.G.centroid(r.pts), d = [Math.cos(w.yaw), Math.sin(w.yaw)], to = [c[0] - w.x, c[1] - w.y], L = Math.hypot(to[0], to[1]) || 1; return { lvl: w.level, room: r.name, type: r.type, dot: +((d[0] * to[0] + d[1] * to[1]) / L).toFixed(2), io: document.querySelector('#whereIO').textContent }; });
+  await pg.evaluate(() => { N.App.setLevel(-1); N.App.setCamType('first', null); }); await wait(900);
+  const f6 = await inRoom();
+  chk(f6.lvl === -1 && f6.room && f6.dot > 0.7 && f6.io === 'Viduje', '(6) Pirmu asmeniu rūsyje – startas kambario viduje, žiūrint į centrą', JSON.stringify(f6));
+  await pg.evaluate(() => N.App.stopWalk()); await wait(400);
+  // požeminis garažas (nuovaža): pažymėjus garažą – pirmu ir trečiu asmeniu startas garažo viduje
+  await pg.evaluate(() => N.App.newFromTemplate('seimos-100')); await wait(2000);
+  const gid = await pg.evaluate(() => {
+    const A = N.App, p = A.p; A.setLevel(0);
+    const g = N.levelGeom(p, 0), w = g.walls.filter((q) => q.ext).sort((a, b) => N.G.dist(b.a, b.b) - N.G.dist(a.a, a.b))[0];
+    const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2], at = N.Nuovaza.placeAt(p, 0, m, -1);
+    const R = N.Nuovaza.make(p, { type: 'straight', x: at.x, y: at.y, dir: at.dir, fromLevel: -1 });
+    (p.ramps = p.ramps || []).push(R); N.Nuovaza.ensureGarage(p, R); A.commit();
+    const gr = p.rooms.find((r) => r.level === -1 && r.type === 'garage');
+    return gr ? gr.id : null;
+  });
+  await wait(800);
+  if (gid) {
+    for (const ty of ['first', 'third']) {
+      await pg.evaluate((id) => { N.App.setLevel(-1); N.App.select({ kind: 'room', id }); }, gid); await wait(300);
+      await pg.evaluate((ty) => N.App.setCamType(ty, null), ty); await wait(900);
+      const g6 = await inRoom();
+      chk(g6.lvl === -1 && g6.type === 'garage' && g6.dot > 0.7, `(6) Požeminis garažas: ${ty === 'first' ? 'pirmu' : 'trečiu'} asmeniu – startas garažo viduje, žiūrint į centrą`, JSON.stringify(g6));
+      await pg.evaluate(() => N.App.stopWalk()); await wait(400);
+    }
+  } else chk(false, '(6) Požeminis garažas sukurtas (nuovaža)');
+  // antžeminis garažas
+  await pg.evaluate(() => N.App.newFromTemplate('su-garazu-120')); await wait(2000);
+  await pg.evaluate(() => { const A = N.App, gr = A.p.rooms.find((r) => r.level === 0 && r.type === 'garage'); A.setLevel(0); A.select({ kind: 'room', id: gr.id }); A.setCamType('first', null); }); await wait(900);
+  const h6 = await inRoom();
+  chk(h6.type === 'garage' && h6.dot > 0.7, '(6) Garažas (1 aukštas): pirmu asmeniu – garažo viduje, žiūrint į centrą', JSON.stringify(h6));
+  await pg.evaluate(() => N.App.stopWalk()); await wait(400);
   //@@REST@@
   chk(errs.length === 0, '0 klaidų konsolėje', errs.slice(0, 3).join(' | '));
   console.log(failN ? `KRITIKAS 4: ${failN} KLAIDOS` : `KRITIKAS 4: OK ${okN}/${okN}`);
