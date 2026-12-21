@@ -30,6 +30,7 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
       });
     });
     p.ui = Object.assign({}, p.ui, { quality: 'opt' }); out.back = Math.round(tot() - base);
+    out.spiral = [N.stairPrice({ cat: 'stairs-spiral' }).id, N.stairPrice({ cat: 'stairs-straight' }).id, Math.round(N.unitPrice('LAI-06', 1).t)];
     const rg = N.Core.ArchPrice.range('ARCH-03', 3.6, 1); out.range = rg && [rg.lo < rg.mid, rg.mid < rg.hi, rg.prelim];
     return out;
   });
@@ -38,6 +39,7 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
   Object.keys(T).forEach((t) => { const o = T[t]; chk(!o.why && o.eco > 0 && o.eco < o.opt && o.opt < o.prem, `${t}: įjungus kaina kinta, E < O < P (${o.eco} < ${o.opt} < ${o.prem} €)`, o); chk(o.arch && o.src, `${t}: ARCH-* kodas pagal lygį, šaltinis „est“ (preliminari)`, o.codes); });
   Object.keys(R.rw).forEach((k) => { const o = R.rw[k]; chk(o.eco > 0 && o.eco < o.opt && o.opt < o.prem, `${k}: ${o.code} pagal lygį (${o.eco} < ${o.opt} < ${o.prem} €)`, o); chk(o.price === o.code + '-P', `${k}: ROOF_WIN.price sekia lygį`, o.price); });
   chk(Object.keys(T).length === 8 && R.feat === 20, `8 Išorės tipai ir 20 bruožų lentelėje (${R.feat})`);
+  chk(R.spiral[0] === 'LAI-06' && R.spiral[1] !== 'LAI-06' && R.spiral[2] > 1500 && R.spiral[2] < 3500, 'sraigtiniai laiptai – LAI-06 (realūs komplektai 1 119–1 779 €), kiti laiptai nepakitę', R.spiral);
   chk(R.back === 0, 'pašalinus viską sąmata grįžta', R.back);
   chk(R.range && R.range[0] && R.range[1] && R.range[2], 'ArchPrice.range: intervalas lo < mid < hi, preliminari', R.range);
   chk(errs.length === 0, 'be JS klaidų', errs);

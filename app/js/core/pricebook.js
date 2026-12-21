@@ -177,6 +177,11 @@
   C.ArchPrice = ArchPrice;
   C.archWrap = function (p) { // iš estimate.js prieš takeoff.roofWindows ir facade (N.IsoreArch.lines → K versija)
     ArchPrice.windows(p);
+    if (N.stairPrice && !N.stairPrice.kWrapped) { // sraigtiniai laiptai – realūs gamykliniai komplektai (LAI-06, 9 kainos 1 119–1 779 €) vietoj bendrų metalinių LAI-03
+      const base = N.stairPrice;
+      N.stairPrice = (it) => { const c = (N.ITEMS && N.ITEMS[it.cat]) || {}; return c.stairs === 'spiral' && get('LAI-06') ? { id: 'LAI-06', mult: 1 } : base(it); };
+      N.stairPrice.kWrapped = true; N.stairPrice.base = base;
+    }
     const IA = N.IsoreArch;
     if (IA && !IA.linesK) { IA.linesK = IA.lines; IA.lines = (q) => ArchPrice.lines(q); }
   };
