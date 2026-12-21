@@ -11454,7 +11454,7 @@ vec3 NamasAgX( vec3 color ) {
         const t3 = this.third;
         const head = new T.Vector3(M(w.x), Math.min(w.fy + H * 0.88, ceil - 0.15), M(w.y));
         // sekimo taškas: horizontaliai beveik iškart (figūra neišbėga iš kadro), vertikaliai lėčiau (laiptai – be trūkčiojimo)
-        if (!t3.piv || t3.piv.distanceTo(head) > 3) t3.piv = head.clone();
+        if (!t3.piv || t3.piv.distanceTo(head) > 3) { t3.piv = head.clone(); t3.yaw = w.yaw; } // perkelta – kamera iškart už nugaros
         const kh = 1 - Math.exp(-dt * 18), kv = 1 - Math.exp(-dt * 7);
         t3.piv.x += (head.x - t3.piv.x) * kh; t3.piv.z += (head.z - t3.piv.z) * kh; t3.piv.y += (head.y - t3.piv.y) * kv;
         if (t3.piv.distanceTo(head) > 0.004) busy = true;
@@ -11462,7 +11462,17 @@ vec3 NamasAgX( vec3 color ) {
         // kamera šiek tiek per petį (dešinėje), kad figūra neuždengtų vaizdo centro
         const el0 = N.clamp(0.3 - w.pitch, -0.15, 1.3);
         const want = t3.dist;
-        const mk = (dy, de) => { const e = N.clamp(el0 + de, -0.15, 1.35), a = w.yaw + dy; return new T.Vector3(-Math.cos(a) * Math.cos(e), Math.sin(e), -Math.sin(a) * Math.cos(e)); };
+        // FABLE-A (K3): kameros posūkis seka veikėjo posūkį ribotu kampiniu greičiu (≤ 6 rad/s ir ≤ 30 cm lanko per kadrą) –
+        // staigiai pasisukus (maršruto posūkis, 0,37 rad per kadrą) kamera nebešoka 0,6–0,9 m per kadrą
+        if (t3.yaw == null || !Number.isFinite(t3.yaw)) t3.yaw = w.yaw;
+        let yawDir = 0;
+        { let dq = w.yaw - t3.yaw; dq -= Math.round(dq / (2 * Math.PI)) * 2 * Math.PI;
+          yawDir = Math.abs(dq) > 0.03 ? Math.sign(dq) : 0;
+          // einant maršrutu (spustelėk ir eik) – ≤ 6 rad/s ir ≤ 18 cm lanko per kadrą; valdant pačiam (pelė, klavišai) – iki 14 rad/s
+          const mx = w.path ? Math.min(6 * dt, 0.18 / Math.max(t3.cur || 0, 0.5)) : 14 * dt;
+          t3.yaw = w.yaw - dq + N.clamp(dq * (1 - Math.exp(-dt * 20)), -mx, mx); if (Math.abs(dq) > 0.002) busy = true; }
+        const cy = t3.yaw;
+        const mk = (dy, de) => { const e = N.clamp(el0 + de, -0.15, 1.35), a = cy + dy; return new T.Vector3(-Math.cos(a) * Math.cos(e), Math.sin(e), -Math.sin(a) * Math.cos(e)); };
         // (d) kaip GTA: jei už nugaros ankšta (< 1,2 m), kamera „nuslysta“ į šoną ar aukščiau, kur laisviau (sklandžiai, t3.off)
         let best = { dy: 0, de: 0, ok: this._thirdFree(piv, mk(0, 0), want, w.level) };
         if (best.ok < Math.min(1.2, want)) {
@@ -11473,33 +11483,64 @@ vec3 NamasAgX( vec3 color ) {
         }
         t3.off = t3.off || { dy: 0, de: 0 };
         const ko = 1 - Math.exp(-dt * 5);
-        t3.off.dy += (best.dy - t3.off.dy) * ko; t3.off.de += (best.de - t3.off.de) * ko;
+        { const mo = 0.2 / Math.max(t3.cur || 0, 0.5); // FABLE-A (K3): ≤ 20 cm lanko per kadrą, kad ir koks kadro laikas
+          t3.off.dy += N.clamp((best.dy - t3.off.dy) * ko, -mo, mo); t3.off.de += N.clamp((best.de - t3.off.de) * ko, -mo, mo); }
         if (Math.abs(best.dy - t3.off.dy) + Math.abs(best.de - t3.off.de) > 0.01) busy = true;
         const dir = mk(t3.off.dy, t3.off.de);
         // kritikas 31: laisvas atstumas – mažesnis iš dviejų: nuo galvos ir nuo peties taško (kamera per petį)
-        const shPrev = t3.sh || 0, pivSh = Math.abs(shPrev) > 0.01 ? piv.clone().add(new T.Vector3(-Math.sin(w.yaw) * shPrev, 0, Math.cos(w.yaw) * shPrev)) : null;
+        // FABLE-A (K3): peties poslinkis iškart apribojamas laisva vieta šone – kitaip peties taškas atsidurdavo sienoje, laisvas atstumas
+        // tapdavo 0 ir kamera per vieną kadrą šokdavo 2–3 m prie galvos (o po to atgal: 1 ↔ 3 persijungimai)
+        const sh = w.shoulder || 1, rgt = new T.Vector3(-Math.sin(cy) * sh, 0, Math.cos(cy) * sh);
+        const shFree = this._thirdFree(piv, rgt, 0.45, w.level), shMax = Math.max(0, Math.min(0.38, shFree - 0.08));
+        if (t3.sh != null && Math.abs(t3.sh) > shMax) t3.sh = Math.sign(t3.sh) * shMax;
+        const shPrev = t3.sh || 0, pivSh = Math.abs(shPrev) > 0.01 ? piv.clone().add(new T.Vector3(-Math.sin(cy) * shPrev, 0, Math.cos(cy) * shPrev)) : null;
         const ok = Math.min(this._thirdFree(piv, dir, want, w.level), pivSh ? this._thirdFree(pivSh, dir, want, w.level) : Infinity);
         // kritikas 31 (kamera): kampas pastebimas iš anksto (kryptys ±0,2 rad) – pritraukiama ne greičiau kaip 10 m/s, atgal – lėtai (~0,6 s);
         // tik jei kamera jau būtų sienoje (daugiau nei 5 cm už laisvo atstumo) – iškart iki laisvo
         const pa = pivSh || piv, okA = Math.min(ok, this._thirdFree(pa, mk(t3.off.dy + 0.2, t3.off.de), want, w.level) + 0.15, this._thirdFree(pa, mk(t3.off.dy - 0.2, t3.off.de), want, w.level) + 0.15);
-        if (okA < t3.cur) { t3.cur = Math.max(okA, t3.cur - 10 * dt); if (t3.cur > ok + 0.05) t3.cur = ok; busy = true; }
-        else { t3.cur = Math.min(okA, t3.cur + 2 * dt); if (okA - t3.cur > 0.01) busy = true; } // atgal lėtai (~2 m/s)
+        // FABLE-A (K3): kliūtis pastebima ir pagal veikėjo judėjimą – laisvas atstumas ten, kur galva bus už 5–80 cm kelio
+        // (praėjus duris sąrama staiga atsiduria tarp kameros ir galvos: laisvas atstumas 3,2 → 0,75 m per vieną kadrą).
+        // Leidžiama atsarga 3 m kiekvienam kelio metrui (einant 1,5 m/s kamera spėja pritraukti 10 m/s) – pritraukiama tolygiai iš anksto.
+        let okF = okA;
+        // kamerai sukantis aplink veikėją – kliūtis sukimosi kryptimi pastebima anksčiau (0,45 ir 0,8 rad priekyje)
+        if (yawDir) for (const [da, al] of [[0.45, 0.3], [0.8, 0.7]]) okF = Math.min(okF, this._thirdFree(pa, mk(t3.off.dy + yawDir * da, t3.off.de), want, w.level) + al);
+        { const hp = t3.hp, mvx = hp ? head.x - hp[0] : 0, mvz = hp ? head.z - hp[1] : 0, ml = Math.hypot(mvx, mvz);
+          t3.hp = [head.x, head.z];
+          if (ml > 0.004 && ml < 0.5) for (const fd of [0.05, 0.1, 0.2, 0.35, 0.55, 0.8]) {
+            if (3 * fd >= t3.cur) break; // toliau – atsarga didesnė už dabartinį atstumą (nieko nekeistų)
+            for (const q of pivSh ? [piv, pivSh] : [piv]) { // ir nuo galvos, ir nuo peties taško (kaip tikrasis laisvas atstumas)
+              const fut = q.clone(); fut.x += (mvx / ml) * fd; fut.z += (mvz / ml) * fd;
+              okF = Math.min(okF, this._thirdFree(fut, dir, want, w.level, true) + 3 * fd); // tik sienos, sąramos ir aukšti baldai (be stogo spindulio – pigiau)
+            }
+          } }
+        // pritraukiama ≤ 10 m/s ir ≤ 24 cm per kadrą, atgal ≤ 2 m/s ir ≤ 12 cm per kadrą (ribos – per kadrą, ne tik per sekundę)
+        if (okF < t3.cur) { t3.cur = Math.max(okF, t3.cur - Math.min(10 * dt, 0.24)); if (t3.cur > ok + 0.05) t3.cur = ok; busy = true; }
+        else { t3.cur = Math.min(okF, t3.cur + Math.min(2 * dt, 0.12)); if (okF - t3.cur > 0.01) busy = true; } // atgal lėtai (~2 m/s)
         // ankštai – vaizdas iš viršaus (t3.fpk, 52f1bed logika: tolygiai pagal laisvą atstumą – be 1↔3 perjunginėjimo)
         t3.fpk = t3.fpk || 0;
-        const fpWant = N.clamp((0.95 - ok) / 0.4, 0, 1);
-        t3.fpk += (fpWant - t3.fpk) * (1 - Math.exp(-dt * (fpWant > t3.fpk ? 16 : 5)));
+        // FABLE-A (K3, kritikas 31): į ankštą vaizdą tik po 0,2 s ankštumo (iškart – kai vietos < 45 cm), atgal – tik po 0,4 s laisvės
+        if (ok < 0.95) { t3.tT = (t3.tT || 0) + dt; t3.fT = 0; } else { t3.fT = (t3.fT || 0) + dt; t3.tT = 0; }
+        if (!t3.tight && (t3.tT >= 0.2 || ok < 0.45)) t3.tight = true;
+        else if (t3.tight && t3.fT >= 0.4) t3.tight = false;
+        if (t3.tight && ok < 0.95) t3.fpHold = N.clamp((0.95 - ok) / 0.4, 0, 1);
+        const fpWant = t3.tight ? (t3.fpHold || 0) : 0;
+        { const mf = 0.16 / Math.max(t3.fpDist || 1, 0.16); // ≤ ~30 cm kameros kelio per kadrą pereinant į ankštą vaizdą ir atgal
+          t3.fpk += N.clamp((fpWant - t3.fpk) * (1 - Math.exp(-dt * (fpWant > t3.fpk ? 16 : 5))), -mf, mf); }
         if (Math.abs(fpWant - t3.fpk) < 0.004) t3.fpk = fpWant; else busy = true;
         t3.fp = t3.fp ? t3.fpk > 0.3 : t3.fpk > 0.6; // histerezė – be 1↔3 blaškymosi
         // per petį: kamera ir taikinys pastumti į šoną (w.shoulder: 1 – dešinė, −1 – kairė; Q – sukeisti), ne per sieną
-        const sh = w.shoulder || 1, rgt = new T.Vector3(-Math.sin(w.yaw) * sh, 0, Math.cos(w.yaw) * sh);
-        const shFree = this._thirdFree(piv, rgt, 0.45, w.level);
         t3.sh = t3.sh == null ? 0 : t3.sh;
-        const shWant = Math.max(0, Math.min(0.38, shFree - 0.08)) * N.clamp(t3.cur / 1.2, 0, 1) * sh;
+        const shWant = shMax * N.clamp(t3.cur / 1.2, 0, 1) * sh;
         t3.sh += (shWant - t3.sh) * (1 - Math.exp(-dt * 6)); if (Math.abs(shWant - t3.sh) > 0.003) busy = true;
-        const shV = new T.Vector3(-Math.sin(w.yaw), 0, Math.cos(w.yaw)).multiplyScalar(t3.sh);
+        const shV = new T.Vector3(-Math.sin(cy), 0, Math.cos(cy)).multiplyScalar(t3.sh);
         // kamera nuo pastumto (per petį) taško: jei taip atsitrenktų į sieną – priartinama (kitaip ji atsidurtų už sienos)
-        const pivS = piv.clone().add(shV), okS = Math.abs(t3.sh) > 0.01 ? this._thirdFree(pivS, dir, t3.cur, w.level) : t3.cur;
+        let pivS = piv.clone().add(shV), okS = Math.abs(t3.sh) > 0.01 ? this._thirdFree(pivS, dir, t3.cur, w.level) : t3.cur;
+        // FABLE-A (K3): jei nuo peties taško kelias užstotas, o nuo galvos laisvas – atsisakoma peties poslinkio (≤ 38 cm), o ne šokama 2–3 m prie galvos
+        if (okS < t3.cur - 0.05 && Math.abs(t3.sh) > 0.01) { const o0 = this._thirdFree(piv, dir, t3.cur, w.level); if (o0 > okS) { t3.sh = 0; shV.set(0, 0, 0); pivS = piv.clone(); okS = o0; } }
         c.position.copy(pivS).addScaledVector(dir, Math.min(t3.cur, okS));
+        // FABLE-A (K3): pritraukta visai prie galvos (< 42 cm) kamera kyla virš jos, o ne lenda į galvą – pereinant į ankštą vaizdą
+        // (ir grįžtant) nebelieka trumpo „pirmo asmens“ kadro (1 ↔ 3 persijungimai)
+        { const hd = Math.hypot(c.position.x - head.x, c.position.z - head.z); if (hd < 0.42) c.position.y = Math.max(c.position.y, head.y + Math.sqrt(0.42 * 0.42 - hd * hd)); }
         // vertikaliai: name – tarp grindų ir lubų, lauke – virš žemės
         const ci = flat && this._insideAt(c.position.x * 100, c.position.z * 100, w.level);
         const ceilC = M(N.levelZ(this.p, w.level) + L.height);
@@ -11517,6 +11558,7 @@ vec3 NamasAgX( vec3 color ) {
           const over = new T.Vector3(M(w.x) - fx * bk, top, M(w.y) - fz * bk);
           const look = new T.Vector3(M(w.x) + fx * 0.6, w.fy + 0.55, M(w.y) + fz * 0.6);
           const k = t3.fpk * t3.fpk * (3 - 2 * t3.fpk);
+          t3.fpDist = c.position.distanceTo(over);
           c.position.lerp(over, k); tgt.lerp(look, k);
         }
         c.lookAt(tgt);
@@ -11646,7 +11688,7 @@ vec3 NamasAgX( vec3 color ) {
       return wd.loops.some((lp) => G.inPoly([x, y], lp)) || wd.rooms.some((r) => !N.isOutdoor(r) && G.inPoly([x, y], r.pts));
     }
     /** Trečio asmens kamera: kiek toli (m) nuo galvos kryptimi dir galima atsitraukti, nepereinant sienų (aukšto atkarpos) ir stogo. */
-    _thirdFree(head, dir, want, level) {
+    _thirdFree(head, dir, want, level, noRoof) {
       const R = 22, steps = Math.max(4, Math.ceil(want / 0.05));
       const hx = head.x * 100, hz = head.z * 100;
       const L = Math.hypot(dir.x, dir.z);
@@ -11671,7 +11713,7 @@ vec3 NamasAgX( vec3 color ) {
       }
       // stogas ir perdangos – spindulys nuo galvos iki kameros
       const roof = this._roofMeshes();
-      if (roof.length && best > 0.3) {
+      if (!noRoof && roof.length && best > 0.3) {
         const rc = (this._rc3 = this._rc3 || new T.Raycaster());
         rc.set(head, dir.clone().normalize()); rc.far = best + 0.3;
         const h = rc.intersectObjects(roof, false).find((x) => x.object.visible !== false);
