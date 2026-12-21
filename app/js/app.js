@@ -1834,7 +1834,7 @@
       const p = N.normalize(t.build());
       const bare = (opt && opt.furn ? opt.furn : this.tplFurn) === 'off'; // E5: „Nuimti baldus“ – lieka durys, langai, laiptai, santechnika
       if (bare && N.TplPlus) N.TplPlus.stripFurniture(p);
-      else if (N.furnCheckFix) N.furnCheckFix(p, { any: true }); // šablono baldai: praėjimai, durys, priėjimas (N.FurnCheck)
+      else if (N.furnCheckFix) { N.furnCheckFix(p, { any: true }); if (N.TplPlus && N.TplPlus.afterFurn) N.TplPlus.afterFurn(p, t.id); } // šablono baldai: praėjimai, durys, priėjimas (N.FurnCheck); K3/B2: mansardos baldai po lubomis
       p.id = N.uid('p');
       p.created = Date.now();
       this.setProject(p, true);

@@ -149,10 +149,21 @@
     }
     if (d.compact && !wingForm) compact(o, d.compact, d.bed, three, d.tiny);
     else if (d.s && d.s < 1) shrink(o, d.s);
+    // K3: mažiausi patalpų pločiai pagal tipą ir juostų gylis depth (d.mw, ašimis, cm) – kad kambariai atitiktų normų plotį ir plotą (tools/sablonai-lib.js)
+    const MW = d.mw || {};
+    if (d.mw) {
+      if (MW.living) o.Lw = Math.max(o.Lw, MW.living);
+      if (MW.depth) { o.Ht = Math.max(o.Ht, MW.depth); o.Hb = Math.max(o.Hb, MW.depth); } // sekli juosta (kompaktiškas namas)
+      // sparnas: jo plotis – sparno patalpų plotis (T formos „Holas į sparną“ – tokio pat pločio)
+      const wm = o.wing ? o.wing.rooms.reduce((m, q) => (q[0] !== 'garage' && MW[q[0]] ? Math.max(m, MW[q[0]]) : m), 0) : 0;
+      if (o.wing && wm > o.wing.w) { o.wing.w = wm; bot.forEach((q) => { if (q[0] === 'corridor' && /sparn/i.test(q[1])) q[2] = wm; }); }
+      [o.top, o.bottom].concat(o.upper ? [o.upper.top, o.upper.bottom] : []).concat(o.wing ? [o.wing.rooms] : []).forEach((l) => l.forEach((q) => { if (isNum(q[2]) && MW[q[0]] && !(q[3] && q[3].fixed)) q[2] = Math.max(q[2], MW[q[0]]); }));
+    }
+    const smin = (l) => l.reduce((m, q) => (q[2] === '*' && MW[q[0]] ? Math.max(m, MW[q[0]]) : m), 260);
     // plotis: '*' patalpoms turi likti vietos
     const width = () => o.W - o.Lw;
-    let def = Math.max(starDeficit(top, width()), starDeficit(bot, width()));
-    if (o.upper) def = Math.max(def, starDeficit(o.upper.top, o.W - (o.upper.x0 || 0)), starDeficit(o.upper.bottom, o.W - (o.upper.x0 || 0)));
+    let def = Math.max(starDeficit(top, width(), smin(top)), starDeficit(bot, width(), smin(bot)));
+    if (o.upper) def = Math.max(def, starDeficit(o.upper.top, o.W - (o.upper.x0 || 0), smin(o.upper.top)), starDeficit(o.upper.bottom, o.W - (o.upper.x0 || 0), smin(o.upper.bottom)));
     if (def > 0) o.W += Math.ceil(def / 10) * 10;
     if (d.form === 'T' && o.wing) {
       let x = o.Lw;
@@ -222,6 +233,103 @@
     return p;
   }
 
+  /** K3 (kritikas: „paruoštas šablonas jau turi konstrukcinių problemų“): šablono pataisos, apskaičiuotos įrankiu
+      (tools/sablonai-lib.js polish) ir saugomos apraše d.fix – build() jas tik pritaiko (deterministiškai, be paieškos):
+      open – angos > 2,4 m laikančiose sienose gauna plieninę sąramą o.lintel (HEB pagal apkrovą, N.Core.Structure.bigOpenings); tik jei
+      profilio nėra – siaurinama iki open cm (platesnė nei 3 m – dvi angos su ≥ 40 cm mūro stulpu);
+      ex / ut / frame – energinės klasės A++ sprendimai (šiltinimas, inžinerija, langų rėmai; kaip generatoriaus energize);
+      roof – stogo laukai (gegnių žingsnis, tarpiniai gulekšniai purlins); ops – angų pakeitimai pagal vietą (evakuacinis langas,
+      šviesa: N.Norms pataisos); bear – sienos, padarytos laikančiomis (atkarpos → p.wallProps raktai), sup – sijos ir kolonos
+      (p.supports; N.Core.Structure.auto rezultatas: perdangos tarpatramis ≤ ribos, 2 aukšto sienos ant atramų). */
+  function capOpenings(p, lim) {
+    const S = N.Core && N.Core.Structure;
+    if (!S || !S.bigOpenings) return;
+    p._rev = (p._rev || 0) + 1;
+    const big = S.bigOpenings(p).filter((q) => !q.lintOk);
+    big.forEach((q) => {
+      const o = q.o, w = q.wall, L = N.G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L];
+      // pirmiausia – plieninė sąrama virš angos (o.lintel, N.Core.Structure: profilis pagal apkrovą); tik jei profilio lentelėje nėra – siaurinama
+      if (q.heb) { o.lintel = q.heb.id; return; }
+      if (o.w <= 300 || o.type === 'garage') { o.w = lim; return; }
+      const half = Math.min(lim, Math.floor((o.w - 40) / 20) * 10), pier = o.w - 2 * half, sh = (half + pier) / 2;
+      const o2 = Object.assign({}, o, { id: N.uid('o') });
+      o.w = half; o2.w = half;
+      o.x = Math.round((o.x - u[0] * sh) * 10) / 10; o.y = Math.round((o.y - u[1] * sh) * 10) / 10;
+      o2.x = Math.round((o2.x + u[0] * sh) * 10) / 10; o2.y = Math.round((o2.y + u[1] * sh) * 10) / 10;
+      p.openings.push(o2);
+    });
+    p._rev = (p._rev || 0) + 1;
+  }
+  /** K3 / kritikas 31 B2: mansardos baldai, kurie aukštesni už nuožulnias lubas toje vietoje (N.Attic.ceilAt) – „išlenda per stogą“.
+      Tikrinami pastogės aukšto daiktai (be šviestuvų, kilimų, laiptų, langų/durų priedų): viršus = z + aukštis, lubos – mažiausios
+      daikto pagrindo kampuose ir centre. Grąžina [{ it, top, ceil }] (ceil < top − tol). */
+  const ROOF_SKIP = /light|lamp|chandelier|rug|carpet|stairs|curtain|blind|smoke|detector|socket|switch|sconce|spot|pendant/i;
+  function roofClash(p, tol = 1) {
+    const A = N.Attic && N.Attic.info ? N.Attic.info(p) : null;
+    if (!A) return [];
+    const out = [];
+    p.items.forEach((it) => {
+      if (it.level !== A.li || ROOF_SKIP.test(it.cat)) return;
+      const D = N.ITEMS[it.cat] || {};
+      if (D.stairs || D.ceiling || D.outdoor) return;
+      const dm = N.itemDims(it), z = it.z != null ? it.z : D.z || 0, top = z + dm.h;
+      const P = N.G.itemPts(it, dm.w, dm.d).concat([[it.x, it.y]]);
+      const ceil = Math.min(...P.map((q) => N.Attic.ceilAt(p, q[0], q[1])).filter((v) => isFinite(v)));
+      if (isFinite(ceil) && ceil < top - tol) out.push({ it, top, ceil });
+    });
+    return out;
+  }
+  function applyFix(p, f) {
+    if (!f) return p;
+    if (f.open) capOpenings(p, f.open);
+    const r = applyFix2(p, f);
+    if (f.open) capOpenings(p, f.open); // vidinės sienos, tapusios laikančiomis (bear), ir padidinti langai (ops)
+    return r;
+  }
+  function applyFix2(p, f) {
+    if (f.ex) p.exterior = Object.assign({}, p.exterior, f.ex);
+    if (f.ut) p.utilities = Object.assign({}, p.utilities, f.ut);
+    if (f.frame) p.openings.forEach((o) => { if (o.kind === 'window' && o.frame !== 'woodal') o.frame = f.frame; });
+    if (f.roof) p.roof = Object.assign({}, p.roof, f.roof);
+    return applyRoofWin(p, f);
+  }
+  /** Šablono pataisos (N.TPL_BASE_FIX bazinio arba aprašo d.fix). */
+  const fixOf = (id) => (N.TPL_BASE_FIX || {})[id] || ((find(id) || { d: {} }).d.fix) || null;
+  /** Kritikas 31 B2: mansardos baldų pataisos f.items – pagal vietą [aukštas, x, y, kategorija] po N.furnCheckFix (newFromTemplate,
+      computePrice): patraukti į aukštesnę vietą, žemesnis arba pašalinti (apskaičiuota tools/sablonai-lib.js, roofClash). */
+  function afterFurn(p, id) {
+    const f = fixOf(id);
+    if (!f || !f.items) return p;
+    f.items.forEach((q) => {
+      const it = p.items.find((o) => o.level === q[1] && o.cat === q[4] && Math.abs(o.x - q[2]) < 1 && Math.abs(o.y - q[3]) < 1);
+      if (!it) return;
+      if (q[0] === 'idel') p.items.splice(p.items.indexOf(it), 1);
+      else if (q[0] === 'iset') Object.assign(it, q[5]);
+    });
+    p._rev = (p._rev || 0) + 1;
+    return p;
+  }
+  /** Stoglangiai, angos, laikančios sienos, sijos ir kolonos (applyFix2 tęsinys). */
+  function applyRoofWin(p, f) {
+    if (f.rwin) p.roof.windows = JSON.parse(JSON.stringify(f.rwin)); // stoglangiai ir frontonėliai (evakuacinis langas mansardoje)
+    // angų pataisos (evakuacinis langas, šviesa) – pagal vietą [aukštas, x, y] (angų id kas kartą nauji)
+    (f.ops || []).forEach((q) => {
+      const at = (li, x, y) => p.openings.find((o) => o.level === li && Math.abs(o.x - x) < 1 && Math.abs(o.y - y) < 1);
+      if (q[0] === 'add') p.openings.push(Object.assign({}, q[1], { id: N.uid('o') }));
+      else if (q[0] === 'set') { const o = at(q[1], q[2], q[3]); if (o) Object.assign(o, q[4]); }
+      else if (q[0] === 'del') { const o = at(q[1], q[2], q[3]); if (o) p.openings.splice(p.openings.indexOf(o), 1); }
+    });
+    // laikančios sienos – atkarpomis [aukštas, ax, ay, bx, by] (sienų raktai priklauso nuo patalpų id, kurie kas kartą nauji)
+    if (f.bear && f.bear.length && N.Core && N.Core.Structure) {
+      const keys = [];
+      f.bear.forEach(([li, ax, ay, bx, by]) => { const q = { a: [ax, ay], b: [bx, by] }; N.levelGeom(p, li).walls.forEach((w) => { if (w.kind !== 'fence' && !w.ext && N.onBearLine(q, w)) keys.push(...N.Core.Structure.keysOf(w)); }); });
+      if (keys.length) N.Core.Structure.setBearing(p, keys, true);
+    }
+    if (f.sup) p.supports = JSON.parse(JSON.stringify(f.sup));
+    p._rev = (p._rev || 0) + 1;
+    return p;
+  }
+
   function build(d) {
     const p = N._house(specOf(d));
     if (d.mirror) mirror(p);
@@ -232,7 +340,7 @@
     }
     p.template = d.id;
     p.name = d.name;
-    return N.normalize(p);
+    return applyFix(N.normalize(p), d.fix);
   }
 
   /* ---------- Baldai ---------- */
@@ -537,7 +645,7 @@
   function computePrice(t, furn) {
     const p = N.normalize(t.build());
     if (furn === 'off') stripFurniture(p);
-    else if (N.furnCheckFix) N.furnCheckFix(p, { any: true });
+    else if (N.furnCheckFix) { N.furnCheckFix(p, { any: true }); afterFurn(p, t.id); }
     if (N.MatPicker) N.MatPicker.ensure(p);
     return Math.round(N.Core.derive(p).cost.total);
   }
@@ -620,6 +728,6 @@
     return `<button class="tc${wizOn && t._fit < -5 ? ' dim' : ''}${t.d.src ? ' real' : ''}" data-tpl="${esc(t.id)}"><div class="tv">${badge}${thumb}</div><div class="tb"><b>${esc(t.name)}</b>${priceSpan(t.id, furn)}${src}<p>${esc(st)}${t.desc ? '<br>' + esc(t.desc) : ''}</p><div class="tags">${(t.tags || []).slice(0, 4).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></button>`;
   }
 
-  N.TplPlus = { fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME };
+  N.TplPlus = { applyFix, afterFurn, fixOf, capOpenings, roofClash, fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME };
   Object.defineProperty(N, 'TEMPLATES_PLUS', { get: all, configurable: true });
 })();

@@ -124,6 +124,9 @@
       const TB = N.RoofGeo.RAFTER_TABLE || [], top = TB.filter((r) => isFinite(r[0])).pop() || [640, 75, 225], lim = top[0];
       ((ST && ST.roofs) || []).forEach((r) => {
         if (!r.sec || !r.sec.support) return;
+        // K3: tarpiniai gulekšniai (p.roof.purlins – statramsčiai su gulekšniu ant laikančių sienų ar sijų) dalija gegnės tarpatramį
+        const pur = Math.max(0, Math.round(+((p.roof || {}).purlins) || 0));
+        if (pur && (r.spanMax / (pur + 1)) * Math.sqrt((r.step || 80) / 80) <= lim + 0.5) return;
         const lv = levels.length ? levels[levels.length - 1] : 0;
         add('str-rafter', t('Gegnių tarpatramis {s} m > {m} m', { s: f2(r.spanMax / 100), m: f1(lim / 100) }),
           t('{nm}: gegnės horizontalus tarpatramis ~{s} m (nuo sienos išorės iki kraigo, be {o} cm karnizo{st}) viršija didžiausią programos gegnių lentelės tarpatramį {m} m ({sec} mm, žingsnis 80 cm; prielaida – tikslinama pagal LST EN 1995-1-1 ir sniego apkrovą).', { nm: r.label || t('Stogas'), s: f2(r.spanMax / 100), o: Math.round(r.ov || 0), st: r.step !== 80 ? t('; žingsniui {k} cm – {l} m', { k: r.step, l: f2(r.sec.L80 / 100) }) : '', m: f1(lim / 100), sec: top[1] + '×' + top[2] }),

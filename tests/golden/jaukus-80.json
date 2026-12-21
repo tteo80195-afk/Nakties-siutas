@@ -1,28 +1,28 @@
 {
- "total": 184912.5,
+ "total": 189000.49,
  "stages": {
-  "extras": 5135.19,
+  "extras": 5437.04,
   "facade": 12263.15,
-  "found": 9383.4,
+  "found": 12284.76,
   "furniture": 11829.73,
-  "interior": 26977.61,
+  "interior": 27888.14,
   "landscape": 14551.17,
   "mep": 30575.05,
   "openings": 11006.24,
   "prep": 8134.5,
   "roof": 31713.14,
-  "shell": 23343.31
+  "shell": 23317.57
  },
  "lines": {
   "extras:GRF-BRA": 13,
   "extras:GRF-MIT": 1,
   "extras:GRF-NIE": 1,
-  "extras:GRF-SIL": 1553.22,
+  "extras:GRF-SIL": 2070.96,
   "facade:FAS-01": 148.4,
   "facade:FAS-06": 22.8,
   "facade:LAN-08": 7.7,
   "facade:SIL-01": 148.4,
-  "found:PAM-01": 88,
+  "found:PAM-01": 103.7,
   "furniture:BAL-02": 1,
   "furniture:BAL-03": 4.2,
   "furniture:BAL-04": 1,
@@ -54,7 +54,7 @@
   "interior:GRI-09": 66.3,
   "interior:LAN-07": 7,
   "interior:LUB-01": 103.6,
-  "interior:SAP-01": 44.6,
+  "interior:SAP-01": 83.1,
   "interior:SAP-02": 229.2,
   "interior:SAP-04": 30.4,
   "interior:SIL-05": 103.5,
@@ -148,8 +148,9 @@
   "roof:STO-01": 181.8,
   "shell:PER-01": 116.2,
   "shell:SIE-01": 143.5,
-  "shell:SIE-05": 82.6,
-  "shell:SIE-07": 13.7,
+  "shell:SIE-05": 43.6,
+  "shell:SIE-06": 39,
+  "shell:SIE-07": 17.6,
   "shell:SIJ-01": 3.5
  },
  "areas": {
@@ -170,7 +171,6 @@
  },
  "cls": "A++",
  "struct": [
-  "str-bigopen",
-  "str-span"
+  "str-dir"
  ]
 }
