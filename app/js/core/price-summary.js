@@ -137,7 +137,9 @@
     h += `<p class="pr-eq">${nb(eqText(S))}</p><div class="pr-l">`;
     h += row('pr-b', t('Tarpinė suma (sąmata be priedų)'), E(S.base));
     S.adds.forEach((a) => { h += row('pr-a', (a.amount < 0 ? '− ' : '+ ') + a.name, E(Math.abs(a.amount))); });
-    h += row('pr-t', t('Iš viso (statybos kaina)'), E(S.total)) + '</div>';
+    // kritiko radinys (a): kai kaina jau rodoma dideliu skaičiumi (app.js „Namo kaina“) – o.total === false praleidžia pasikartojančią „Iš viso“ eilutę
+    if (o.total !== false) h += row('pr-t', t('Iš viso (statybos kaina)'), E(S.total));
+    h += '</div>';
     h += `<p class="mu pr-m builder-only">${esc(t('Kainos ir trukmės – rinka +10 %: statybose niekada nespėjama ir netelpama į kainą, todėl atskiro rezervo nėra.'))}</p>`;
     if (S.p50 != null) h += `<p class="mu pr-r builder-only">${nb(rangeText(S))}. ${esc(t('P50 – pusė scenarijų kainuoja mažiau, P90 – 9 iš 10.'))}</p>`;
     if (S.unc && o.unc !== false) h += `<p class="mu pr-u builder-only">${nb(uncText(S))}.</p>`;
