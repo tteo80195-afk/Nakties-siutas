@@ -193,6 +193,7 @@ Jei savininkas leis CC BY 4.0: (1) įrašyti į `CLAUDE.md` ir `docs/licencijos.
 - → P: `tests/b-sodo-braizymas.js` (sezonai v1 medžiams, vila-220: žiema 17 iš 21 paslėpta) krenta tik kai kiti testai kartu apkrauna mašiną – kartojasi ir ant `origin/naktis-cedreo` be mano paskutinių pakeitimų (prieš paskutinį sulietimą buvo žalias); po sulietimo atsirado kažkas nuo kadrų laiko priklausomo (galimai `isore-lod.js` / `apdaila-3d2.js` instIds perstatymas). Atskirai testas žalias.
 - → P: galima sulieti `darbas/aplinka` (2026-12-21 sprintas: sklypo detalės, kolizija su vartais, kokybės lygiai, žolė; `test:aplinka` 35/35; sulieta su naktis-cedreo ir `darbas/grafika-laukas` GL failais iki 12:10).
 - → P: galima sulieti `darbas/aplinka` (VISKAS NAMUOSE – sklypas: 9 daiktai + terasinės lentos, `aplinka-viskas-sklypas`; `test:aplinka` 36/36 prieš paskutinius smulkius pakeitimus).
+- → P: galima sulieti `darbas/aplinka` (2026-12-21 14:25: sklypo daiktai 26 tipų × 12 variantų × 3 kainų lygiai, terasinių lentų 16 variantų, gyvatvorės tvoros vartai; testai `aplinka-viskas-sklypas`, `aplinka-kolizija`, `aplinka-detales`, `materials` žali).
 - → X: `c-roof.js` `buildStreet` / `buildNeighbors` galima pašalinti – juos pakeičia `parts3d/i-env.js` (kol kas pašalinami po rebuild).
 - → P: galima sulieti `darbas/aplinka` (2026-12-20: kadastras, D3-B, šiaurės funkcija, etalonų dalis; `test:aplinka` žalias – žr. būseną viršuje).
 - (formatas: `→ P: ko reikia, kodėl, kuriame faile`)

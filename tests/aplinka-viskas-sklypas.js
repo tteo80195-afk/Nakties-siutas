@@ -17,10 +17,10 @@ srv.listen(0, async () => {
 
   const C = await pg.evaluate(() => {
     const S = N.SkDaiktai; if (!S) return null;
-    return { types: S.TYPES.map((t) => { const d = N.ITEMS[t.cat]; return { cat: t.cat, fable: d && d.fable, cols: d && d.colors && d.colors.length, hasModel: !!N.FURN_EXT[t.cat], inFable: !!S.FABLE[t.fable] }; }), deck: [1, 2, 3, 4, 5, 6].filter((i) => N.MAT['out-deck-fb' + i] && N.MAT['out-deck-fb' + i].tex === 'deck').length };
+    return { types: S.TYPES.map((t) => { const d = N.ITEMS[t.cat]; return { cat: t.cat, fable: d && d.fable, cols: d && d.colors && d.colors.length, hasModel: !!N.FURN_EXT[t.cat], inFable: !!S.FABLE[t.fable] }; }), deck: Array.from({ length: 16 }, (_, k) => k + 1).filter((i) => N.MAT['out-deck-fb' + i] && N.MAT['out-deck-fb' + i].tex === 'deck').length };
   });
   ok(C && C.types.length >= 9 && C.types.every((t) => t.fable && t.cols >= 10 && t.hasModel && t.inFable), 'katalogas: 9 sklypo daiktų su FABLE kodais, ≥ 10 variantų ir 3D konstruktoriais');
-  ok(C && C.deck === 6, 'terasinės lentos: 6 FABLE variantai (N.MAT out-deck-fb1…6)');
+  ok(C && C.deck >= 12, 'terasinės lentos: ' + (C && C.deck) + ' variantų (6 FABLE + papildomi; N.MAT out-deck-fb*)');
 
   const P = await pg.evaluate(async () => {
     N.App.newFromTemplate('seimos-100'); await new Promise((r) => setTimeout(r, 400));

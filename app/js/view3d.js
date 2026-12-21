@@ -19067,7 +19067,8 @@ vec3 NamasAgX( vec3 color ) {
     });
     // terasinės lentos: N.MAT out-deck-* (FABLE grindys-terasine-lenta)
     const f = FABLE['grindys-terasine-lenta'];
-    if (f && N.MAT) f.v.forEach((v, i) => { const id = 'out-deck-fb' + (i + 1); if (!N.MAT[id]) Object.defineProperty(N.MAT, id, { enumerable: false, writable: true, configurable: true, value: { id, group: 'out', name: 'Terasinė lenta – ' + v[0], short: v[0], tex: 'deck', color: v[1].toLowerCase(), price: 'APL-06', mult: /WPC/.test(v[0]) ? 1.25 : /Tik|Termo/.test(v[0]) ? 1.4 : 1, fable: 'grindys-terasine-lenta' } }); });
+    const DECK_EXTRA = [['Termo pušis', '#8a5a34', 1.35], ['Termo uosis tamsus', '#5a3920', 1.45], ['Bambukas', '#c9a56a', 1.1], ['Garapa', '#9c6b3b', 1.5], ['Ipė', '#5b3c26', 1.8], ['WPC smėlio', '#c3ad8a', 1.25], ['WPC šviesiai pilka', '#a2a4a7', 1.25], ['WPC juoda', '#2a2b2d', 1.3], ['Akacija', '#b08a4e', 1.2], ['Senintas tikmedis', '#8f8374', 1.7]];
+    if (f && N.MAT) f.v.concat(DECK_EXTRA.map((e) => [e[0], e[1], null, e[2]])).forEach((v, i) => { const id = 'out-deck-fb' + (i + 1); if (!N.MAT[id]) Object.defineProperty(N.MAT, id, { enumerable: false, writable: true, configurable: true, value: { id, group: 'out', name: 'Terasinė lenta – ' + v[0], short: v[0], tex: 'deck', color: v[1].toLowerCase(), price: 'APL-06', mult: v[3] || (/WPC/.test(v[0]) ? 1.25 : /Tik|Termo/.test(v[0]) ? 1.4 : 1), fable: 'grindys-terasine-lenta' } }); });
     return true;
   }
   register();
