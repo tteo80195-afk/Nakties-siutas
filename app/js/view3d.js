@@ -22985,6 +22985,27 @@ vec3 NamasAgX( vec3 color ) {
     Object.assign(m.userData, { disposable: true, stage: 'ground', part: 'gl-lawn', glL: 1, noPick: true });
     return m;
   }
+  /** Aplinkos (i-site.js) žolės kuokštai: ant kietų paviršių (kaukė = 0 bet kuriame iš 4 artimiausių langelių) – paslepiami (mastelis 0),
+      prie namo / takų – sutrumpinami pagal vejos aukščio daugiklį (koordinatorius: „nesodinti ant kietų paviršių“, „trumpesni prie namo“). */
+  function trimTufts(view, M) {
+    const tf = view.root.children.find((o) => o.isInstancedMesh && o.userData && o.userData.part === 'tufts');
+    if (!tf || !M) return 0;
+    const d = M.tex.image.data, nx = M.size.x, ny = M.size.y, step = 1 / (M.rect.z * nx), x0 = M.rect.x, z0 = M.rect.y;
+    const orig = tf.userData.glOrig || (tf.userData.glOrig = Array.from({ length: tf.count }, (_, i) => { const m = new T.Matrix4(); tf.getMatrixAt(i, m); return m; }));
+    const ps = new T.Vector3(), q = new T.Quaternion(), sc = new T.Vector3(), m4 = new T.Matrix4();
+    let hid = 0;
+    orig.forEach((m, i) => {
+      m.decompose(ps, q, sc);
+      const fx = (ps.x - x0) / step, fz = (ps.z - z0) / step, i0 = Math.floor(fx), j0 = Math.floor(fz);
+      let ok = i0 >= 0 && j0 >= 0 && i0 + 1 < nx && j0 + 1 < ny, hb = 1;
+      if (ok) for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const t = ((j0 + dj) * nx + i0 + di) * 4; if (d[t + 1] < 0.5) ok = false; hb = Math.min(hb, d[t + 2]); }
+      if (!ok) { sc.set(0, 0, 0); hid++; } else { const k = Math.max(0.25, Math.min(1, hb * 1.4)); sc.y *= k; sc.x *= 0.85 + 0.15 * k; sc.z *= 0.85 + 0.15 * k; }
+      m4.compose(ps, q, sc); tf.setMatrixAt(i, m4);
+    });
+    tf.instanceMatrix.needsUpdate = true;
+    view._glTuftsHidden = hid;
+    return hid;
+  }
   function build(view) {
     if (view._glGrass) { view.root.remove(view._glGrass); view._glGrass.geometry.dispose(); view._glGrass = null; }
     if (view._glLawn && (!view._glGrassMap || N.GL_ZOLE_OFF)) { view.root.remove(view._glLawn); view._glLawn.geometry.dispose(); view._glLawn = null; }
@@ -23002,6 +23023,7 @@ vec3 NamasAgX( vec3 color ) {
     view.root.add(mesh); view._glGrass = mesh;
     if (view._glLawn) { view.root.remove(view._glLawn); view._glLawn.geometry.dispose(); view._glLawn = null; }
     try { const lm = lawnMesh(view, M); view.root.add(lm); view._glLawn = lm; } catch (e) { console.error('GRAFIKA-L veja', e); }
+    try { trimTufts(view, M); } catch (e) { console.error('GRAFIKA-L kuokštai', e); }
     view._glGrassInfo = { inst: mesh.geometry.instanceCount, blades: lv.blades, R: lv.R, tris: mesh.geometry.instanceCount * lv.blades * 5 };
   }
   P.rebuild = function (...a) {
@@ -23041,7 +23063,7 @@ vec3 NamasAgX( vec3 color ) {
   }
   if (N.Site3D && N.Site3D.setTime) { const st0 = N.Site3D.setTime; N.Site3D.setTime = function (view) { const r = st0.apply(this, arguments); try { season(view); } catch (e) { console.error('GRAFIKA-L sezonas', e); } return r; }; }
   N.GL.season = season;
-  N.GL.grass = { build, LVQ, season };
+  N.GL.grass = { build, LVQ, season, trimTufts };
 })();
 /* ================= GRAFIKA-L 4: kaimynų namai ir gatvės detalės (GRAFIKA LAUKAS) =================
  * Atskiras failas (savas IIFE). Po kiekvieno N.View3D.rebuild i-env.js kaimynų tūriai („env-neighbors“ – dėžės su plokščiais langais)
