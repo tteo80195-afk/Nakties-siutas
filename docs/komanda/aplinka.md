@@ -230,3 +230,9 @@ Jei savininkas leis CC BY 4.0: (1) įrašyti į `CLAUDE.md` ir `docs/licencijos.
 - → **K (Kainos):** kainos kodai aikštelei: `NAM-BAS-APR-T` (trinkelės), `NAM-BAS-APR-K` (keramika), `NAM-BAS-APR-L` (terasinė lenta), €/m²; plotas ≈ elemento plotas − vandens plotas (apytiksliai `w·d − (w−2(A+0,3))·(d−2(A+0,3))`, A ≈ clamp(0,14·min(w,d); 0,5; 1,0) m).
 - Mažame sklype baseinas dedamas mažesnis (×0,85 / 0,75 / 0,66 nuo 9×5,2 m; item.w/item.d nustatomi).
 - Papildyta: kubilo garai matomi vakare (12 sprite'ų, animuoja ir be GL kabliuko), laužavietė su animuota liepsna (`SK.plant.flame`), pirkinių sąrašas įtraukia fasado takeoff „Aplinka“ eilutes (nuovaža prie garažo vartų).
+
+## 29. Būsena 2026-12-21 (pilnas `npm run test:aplinka`)
+- Pilnas paleidimas: **36/37** žali; vienintelis kritęs – `aplinka-kolizija` (E varčiai atidaryti): EJIMAS modulis (e4-ejimas-saveikos.js) palieka seną `v._ejCand` perjungus šabloną, o testas nevaro kadrų – testas dabar nuvalo `_ejCand` prieš E; `aplinka-kolizija` atskirai – VISI OK. (→ EJIMAS: tikrame žaidime kandidatas perskaičiuojamas kas kadrą, bet verta nuvalyti `_ejCand` keičiant projektą.)
+- Taip pat pataisyta: pirkinių sąrašas (core/site.js) įtraukia fasado takeoff „Aplinka“ eilutes (nuovaža prie garažo vartų) ir kodą APL-03/04 – `b-pirkiniai` OK.
+- Sodas (pagal koordinatoriaus peržiūrą): grėbtas žvyras – baltas smulkus su bangomis ir koncentriniais ratais (normal), akmenys – rieduliai su samanų „sijonu“, bonsai 30–60 cm su samanų kauburėliu, levanda – pilkai žali kupstai su violetinėmis/mėlynomis varpomis, gėlių spalvos mažiau sodrios.
+→ P: galima sulieti.

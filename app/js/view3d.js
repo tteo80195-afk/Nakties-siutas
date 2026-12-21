@@ -22467,8 +22467,8 @@ function isoMetal(color, o) {
   P.cardMat = (tex, c, tier, tag) => cached('cm|' + tag + c + (tier || ''), () => { const m = new T.MeshStandardMaterial({ color: c, map: tex, alphaTest: 0.45, side: T.DoubleSide, roughness: 0.7 }); m.userData.cached = true; if (tier) m.userData.glTier = tier; return m; });
   P.bladeMat = (c, tier) => cached('bm|' + c + (tier || ''), () => { const m = new T.MeshStandardMaterial({ color: c, map: P.bladeTex(), side: T.DoubleSide, roughness: 0.72 }); m.userData.cached = true; if (tier) m.userData.glTier = tier; return m; });
   P.gravelMat = (c, key, build) => cached('gv|' + c + key, () => {
-    const S = 512, h = cvs(S, S, (g) => { g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); build && build(g, S); const R = rng(11); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},0.1)`; g.fillRect(R() * S, R() * S, 2 + R() * 2, 2 + R() * 2); } });
-    const m = SK.maps ? SK.maps(h, 1.8, 0.8, 0.15) : {}, col = cvs(S, S, (g) => { const R = rng(21); g.fillStyle = c; g.fillRect(0, 0, S, S); for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${R() > 0.5 ? 255 : 40},${R() > 0.5 ? 255 : 40},${R() > 0.5 ? 255 : 40},0.12)`; g.fillRect(R() * S, R() * S, 1.5 + R() * 2, 1.5 + R() * 2); } });
+    const S = build ? 1024 : 512, h = cvs(S, S, (g) => { g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); build && build(g, S); const R = rng(11); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},0.1)`; g.fillRect(R() * S, R() * S, 2 + R() * 2, 2 + R() * 2); } });
+    const m = SK.maps ? SK.maps(h, build ? 1.5 : 1.8, 0.8, 0.15) : {}, col = cvs(S, S, (g) => { const R = rng(21); g.fillStyle = c; g.fillRect(0, 0, S, S); for (let i = 0; i < (build ? 20000 : 5000); i++) { g.fillStyle = `rgba(${R() > 0.5 ? 255 : 40},${R() > 0.5 ? 255 : 40},${R() > 0.5 ? 255 : 40},0.12)`; g.fillRect(R() * S, R() * S, 1.5 + R() * 2, 1.5 + R() * 2); } });
     const ct = texOf(col); ct.wrapS = ct.wrapT = T.ClampToEdgeWrapping; if (m.normalMap) m.normalMap.wrapS = m.normalMap.wrapT = T.ClampToEdgeWrapping; if (m.roughnessMap) m.roughnessMap.wrapS = m.roughnessMap.wrapT = T.ClampToEdgeWrapping;
     const mm = new T.MeshStandardMaterial({ color: '#c9c9c9', map: ct, normalMap: m.normalMap, roughnessMap: m.roughnessMap, roughness: 1, metalness: 0 }); mm.userData.cached = true; return mm;
   });
@@ -22483,7 +22483,7 @@ function isoMetal(color, o) {
     const m = new T.MeshStandardMaterial({ color: c, map: texOf(col), normalMap: mp.normalMap, roughnessMap: mp.roughnessMap, roughness: 1, metalness: 0 }); m.userData.cached = true; return m;
   });
   P.stone = (c, id) => P.noiseMat(c, 'stone' + (id || ''), { seed: 7, blobs: 3, k: 3.4 });
-  P.moss = () => P.noiseMat('#3f5c24', 'moss', { seed: 19, blobs: 5, k: 2.2, r0: 0.95, rk: 0.05 });
+  P.moss = () => P.noiseMat('#33491f', 'moss', { seed: 19, blobs: 5, k: 2.2, r0: 0.95, rk: 0.05 });
   P.wood = (c, id) => (SK.woodMat ? SK.woodMat(c, id) : mat(c, { roughness: 0.7 }));
 
   /* ---------- geometrija ---------- */
@@ -22529,7 +22529,7 @@ function isoMetal(color, o) {
   };
   /** Akmuo su sklandžia (analitine) normale: sferos paviršius × triukšmas, suplotas. Grąžina meshą. */
   P.rock = (g, m, x, y, z, r, seed, flat, ry) => {
-    const R = rng(seed || 1), ph1 = R() * 6, ph2 = R() * 6, ph3 = R() * 6, k1 = 2 + R() * 2, k2 = 3 + R() * 3, sx = 0.85 + R() * 0.5, sz = 0.85 + R() * 0.5, fl = flat == null ? 0.62 : flat;
+    const R = rng(seed || 1), ph1 = R() * 6, ph2 = R() * 6, ph3 = R() * 6, k1 = 2 + R() * 2, k2 = 3 + R() * 3, sx = 0.85 + R() * 0.5, sz = 0.85 + R() * 0.5, fl = flat == null ? 0.62 : (flat <= 0.3 ? flat : 0.75 + flat * 0.5);
     const F = (d) => 1 + 0.2 * Math.sin(d.x * k1 * 2 + ph1) * Math.cos(d.z * k1 * 2 + ph2) + 0.1 * Math.sin(d.y * k2 * 3 + d.x * 4 + ph3) + 0.05 * Math.sin((d.x + d.z) * 9 + ph1);
     const P3 = (d) => { const f = F(d); return new T.Vector3(d.x * f * sx, Math.max(d.y, -0.15) * f * fl, d.z * f * sz); };
     const geo = new T.SphereGeometry(r, 28, 20), pa = geo.attributes.position, na = geo.attributes.normal, ua = geo.attributes.uv, d = new T.Vector3(), t1 = new T.Vector3(), t2 = new T.Vector3();
@@ -22539,7 +22539,9 @@ function isoMetal(color, o) {
       const p0 = P3(d), pa1 = P3(d.clone().addScaledVector(t1, e).normalize()), pb = P3(d.clone().addScaledVector(t2, e).normalize()); const nrm = pa1.sub(p0).cross(pb.sub(p0)).normalize(); if (nrm.dot(d) < 0) nrm.negate();
       pa.setXYZ(i, p0.x * r, p0.y * r, p0.z * r); na.setXYZ(i, nrm.x, nrm.y, nrm.z); ua.setXY(i, ua.getX(i) * 1.4, ua.getY(i) * 1.4);
     }
-    const me = addGeo(g, geo, m, true); me.position.set(x, y + r * 0.1 * fl, z); if (ry) me.rotation.y = ry; return me;
+    const me = addGeo(g, geo, m, true); me.position.set(x, y + r * 0.1 * fl, z); if (ry) me.rotation.y = ry;
+    if (flat != null && flat > 0.3 && r >= 0.08 && m !== P.moss()) P.rock(g, P.moss(), x, y - 0.004, z, r * 1.07, (seed || 1) + 91, 0.22, ry); // samanų „sijonas“ apačioje
+    return me;
   };
   /** Šviesos dėmė ant žemės (naktį), registruojama N.SkDaiktai.NIGHTM (opacity ← naktis). */
   P.poolLight = (g, x, z, r, y, color, k) => {
@@ -22588,7 +22590,8 @@ function isoMetal(color, o) {
     P.taperTube(g, [[x - lean * 0.5, base + h * 0.55, z], [x - 0.12 * s, base + h * 0.7, z + 0.04 * s], [x - 0.2 * s, base + h * 0.78, z + 0.02 * s]], 0.014 * s, 0.006 * s, wd, 7);
     const fm = P.foliageMat(col || '#3f7a3a', kind === 0 || kind === 2), pads = kind === 0 ? [[0.0, 1.0, 0, 0.16], [-0.2, 0.8, 0.02, 0.12], [0.18, 0.74, -0.03, 0.11]] : kind === 2 ? [[0, 0.95, 0, 0.14], [-0.16, 0.8, 0.05, 0.12], [0.15, 0.7, -0.04, 0.1], [0.02, 0.6, 0.1, 0.08]] : [[0.02, 1.02, 0, 0.18], [-0.17, 0.82, 0.03, 0.12]];
     pads.forEach((q, i) => P.cardCloud(g, x + lean + q[0] * s, base + h * q[1] + 0.04 * s, z + q[2] * s, q[3] * s * 1.25, q[3] * s * 0.55, q[3] * s * 1.15, 26, 0.09 * s, fm, (seed || 3) * 7 + i));
-    const mo = new T.Mesh(new T.CircleGeometry(0.13 * s, 16), P.moss()); mo.rotation.x = -Math.PI / 2; mo.position.set(x, base + 0.002, z); g.add(mo);
+    const mo = new T.Mesh(new T.SphereGeometry(0.15 * s, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), P.moss()); mo.scale.set(1, 0.28, 1); mo.position.set(x, base - 0.004, z); mo.receiveShadow = true; g.add(mo);
+    for (let i = 0; i < 7; i++) { const a = R() * 6.28, rr = (0.06 + R() * 0.07) * s; P.rock(g, P.stone('#b9b4a8', 'peb'), x + Math.cos(a) * rr, base + 0.004, z + Math.sin(a) * rr, 0.012 * s * (0.7 + R()), 700 + i, 0.55, a); }
   };
   P.tex = { cached, cvs, texOf };
 })();
@@ -22607,10 +22610,11 @@ function isoMetal(color, o) {
   const edgeStones = (g, m, x0, z0, x1, z1, n, seed, r0) => { const R = rng(seed); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; P.rock(g, m, lerp(x0, x1, t) + (R() - 0.5) * 0.05, 0, lerp(z0, z1, t) + (R() - 0.5) * 0.05, (r0 || 0.1) * (0.8 + R() * 0.5), seed * 31 + i, 0.55, R() * 6); } };
   /** Ratilai žvyre (aukščio žemėlapis): koncentriniai apie akmenis, kitur lygiagrečios linijos. */
   const rake = (rocks, w, d) => (g, S) => {
-    g.lineCap = 'round'; const ex = S / w, ez = S / d;
-    for (let y = 6; y < S; y += 15) { g.strokeStyle = '#b4b4b4'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, y); g.lineTo(S, y); g.stroke(); g.strokeStyle = '#5a5a5a'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y + 7); g.lineTo(S, y + 7); g.stroke(); }
-    for (const [rx, rz, rr] of rocks) { const cx = (rx + w / 2) * ex, cy = (0.5 + rz / d) * S; g.fillStyle = '#808080'; g.beginPath(); g.ellipse(cx, cy, (rr + 0.12) * ex, (rr + 0.12) * ez, 0, 0, 7); g.fill();
-      for (let k = 0; k < 5; k++) { const rr2 = rr + 0.2 + k * 0.1; g.strokeStyle = '#b4b4b4'; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, rr2 * ex, rr2 * ez, 0, 0, 7); g.stroke(); g.strokeStyle = '#5a5a5a'; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, cy, (rr2 + 0.05) * ex, (rr2 + 0.05) * ez, 0, 0, 7); g.stroke(); } }
+    g.lineCap = 'round'; const ex = S / w, ez = S / d, st = 0.05, ridge = '#b4b4b4', groove = '#747474';
+    const wave = (y, col, lw) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); for (let x = 0; x <= S; x += 8) { const yy = y + Math.sin(x / ex * 6 + y * 0.013) * 0.007 * ez; if (x) g.lineTo(x, yy); else g.moveTo(x, yy); } g.stroke(); };
+    for (let y = 0.02 * ez; y < S; y += st * ez) { wave(y, ridge, 2); wave(y + 0.022 * ez, groove, 2); }
+    for (const [rx, rz, rr] of rocks) { const cx = (rx + w / 2) * ex, cy = (0.5 + rz / d) * S; g.fillStyle = '#808080'; g.beginPath(); g.ellipse(cx, cy, (rr + 0.14) * ex, (rr + 0.14) * ez, 0, 0, 7); g.fill();
+      for (let k = 0; k < 8; k++) { const r2 = rr + 0.18 + k * st; g.strokeStyle = ridge; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, cy, r2 * ex, r2 * ez, 0, 0, 7); g.stroke(); g.strokeStyle = groove; g.beginPath(); g.ellipse(cx, cy, (r2 + 0.022) * ex, (r2 + 0.022) * ez, 0, 0, 7); g.stroke(); } }
   };
   const gravel = (g, c, w, d, y, key, rocks, x, z) => { const m = P.gravelMat(c, key, rocks ? rake(rocks, w, d) : null); return PLANE(g, m, w, d, y, x, z); };
   const moss = () => P.moss();
@@ -22644,7 +22648,7 @@ function isoMetal(color, o) {
       if (form === 0) { // sausas sodas
         const rocks = [[-hw * 0.35, hd * 0.1, 0.3], [-hw * 0.12, -hd * 0.12, 0.2], [-hw * 0.2, hd * 0.32, 0.15], [hw * 0.38, -hd * 0.25, 0.26], [hw * 0.55, -hd * 0.05, 0.16]];
         gravel(g, c, w - 0.2, d - 0.2, 0.012, key, rocks);
-        rocks.forEach((q, i) => { P.rock(g, i % 2 ? st2 : st, q[0], 0, q[1], q[2], 20 + i, 0.8 + R() * 0.3, R() * 6); P.rock(g, moss(), q[0] + 0.02, q[2] * 0.62, q[1], q[2] * 0.7, 50 + i, 0.28, 0); });
+        rocks.forEach((q, i) => { P.rock(g, i % 2 ? st2 : st, q[0], 0, q[1], q[2], 20 + i, 0.8 + R() * 0.3, R() * 6); });
         edgeStones(g, st2, -hw + 0.1, -hd + 0.1, hw - 0.1, -hd + 0.1, 11, 3, 0.1); edgeStones(g, st2, -hw + 0.1, hd - 0.1, hw - 0.1, hd - 0.1, 11, 4, 0.1); edgeStones(g, st2, -hw + 0.1, -hd + 0.1, -hw + 0.1, hd - 0.1, 8, 5, 0.1); edgeStones(g, st2, hw - 0.1, -hd + 0.1, hw - 0.1, hd - 0.1, 8, 6, 0.1);
         niwaki(g, hw * 0.62, hd * 0.45, 0.9, 0, lighten(c2, -0.1), 31); lant(hw * 0.78, -hd * 0.62, 1.2);
         for (let i = 0; i < 6; i++) P.cardCloud(g, -hw + 0.3 + R() * 0.5, 0.1, -hd + 0.3 + i * 0.3, 0.16, 0.09, 0.16, 12, 0.09, P.foliageMat(lighten(c2, 0.12)), 70 + i);
@@ -22668,14 +22672,14 @@ function isoMetal(color, o) {
         const bn = Math.round(w / 0.1) - 2; for (let i = 0; i < bn; i++) { const x = -hw + 0.1 + i * 0.1, hh = 1.35 + (R() - 0.5) * 0.04; CY(g, bam, x, 0, -hd + 0.12, 0.034, hh, 10); for (let k = 1; k < 4; k++) CY(g, P.wood('#8f7f4a', 'bamn'), x, k * 0.33, -hd + 0.12, 0.037, 0.018, 10); }
         for (const yy of [0.35, 0.95]) CY(g, P.wood('#6e5a38', 'bam2'), 0, yy, -hd + 0.16, 0.025, w - 0.2, 8).rotation.z = Math.PI / 2;
         lant(-hw * 0.7, -hd * 0.45, 1.5); niwaki(g, hw * 0.7, hd * 0.5, 0.8, 1, c2, 55);
-        P.bonsai(g, -hw * 0.05, 0.4, hd * 0.55, 1.2, 0, lighten(c2, -0.1), '#6b4a3a', 5); B(g, P.wood('#7a5a3a', 'stand'), -hw * 0.05 - 0.2, 0, hd * 0.55 - 0.2, -hw * 0.05 + 0.2, 0.4, hd * 0.55 + 0.2);
+        P.bonsai(g, -hw * 0.05, 0.4, hd * 0.55, 0.9, 0, lighten(c2, -0.1), '#6b4a3a', 5); B(g, P.wood('#7a5a3a', 'stand'), -hw * 0.05 - 0.2, 0, hd * 0.55 - 0.2, -hw * 0.05 + 0.2, 0.4, hd * 0.55 + 0.2);
       } else { // bonsai ekspozicija
-        gravel(g, c, w - 0.2, d - 0.2, 0.01, key, [[0, hd * 0.6, 0.1]]);
+        const rk3 = [[-hw * 0.55, hd * 0.55, 0.2], [hw * 0.1, hd * 0.62, 0.15], [hw * 0.55, hd * 0.45, 0.12]]; gravel(g, c, w - 0.2, d - 0.2, 0.01, key, rk3); rk3.forEach((q, i) => P.rock(g, i % 2 ? st : st2, q[0], 0, q[1], q[2], 160 + i, 1.0, R() * 6));
         const tw = Math.min(w - 0.6, 2.6), tz = -0.1, wd = P.wood('#7a5636', 'bt');
         B(g, wd, -tw / 2, 0.55, tz - 0.35, tw / 2, 0.6, tz + 0.35); for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(g, wd, sx * (tw / 2 - 0.08) - 0.04, 0, tz + sz * 0.28 - 0.04, sx * (tw / 2 - 0.08) + 0.04, 0.55, tz + sz * 0.28 + 0.04);
         B(g, st, -tw / 2 + 0.02, 0.6, tz - 0.31, tw / 2 - 0.02, 0.63, tz + 0.31); // akmens plokštė
         const kinds = [[0, lighten(c2, -0.12), '#3a4a63'], [1, c2, '#7a3a2a'], [2, lighten(c2, -0.2), '#4a4f54'], [1, lighten(c2, 0.1), '#2f3a2f']];
-        kinds.slice(0, tw > 2 ? 4 : 3).forEach((q, i, a) => P.bonsai(g, lerp(-tw / 2 + 0.4, tw / 2 - 0.4, i / (a.length - 1)), 0.63, tz, 1.6, q[0], q[1], q[2], 10 + i));
+        kinds.slice(0, tw > 2 ? 4 : 3).forEach((q, i, a) => P.bonsai(g, lerp(-tw / 2 + 0.4, tw / 2 - 0.4, i / (a.length - 1)), 0.63, tz, 0.95, q[0], q[1], q[2], 10 + i));
         for (let i = 0; i < 5; i++) P.rock(g, st2, lerp(-tw / 2, tw / 2, R()), 0, tz + 0.5 + R() * 0.3, 0.09 + R() * 0.05, 140 + i, 0.5, R() * 6);
         lant(hw * 0.75, hd * 0.55, 1.0); niwaki(g, -hw * 0.75, hd * 0.55, 0.7, 0, lighten(c2, -0.1), 61);
       }
@@ -22719,8 +22723,9 @@ function isoMetal(color, o) {
 
   /* ================= 3) Gėlynai ================= */
   /** Gėlių galvutės (alpha kortelės): list [x,y,z,s,tilt]; kind – petalTex tipas; vertikalios (levanda) – kryžminės. */
+  const soft = (c) => { const o = new T.Color(c), h = {}; o.getHSL(h); o.setHSL(h.h, h.s * 0.62, Math.min(0.86, h.l * 0.95 + 0.1)); return '#' + o.getHexString(); };
   const heads = (g, list, kind, col, tier, seed) => {
-    if (!list.length) return; const R = rng(seed), pos = [], uv = [], nor = [], idx = [], upr = kind === 3, m = P.cardMat(P.petalTex(kind), col, tier, 'pt' + kind);
+    if (!list.length) return; const R = rng(seed), pos = [], uv = [], nor = [], idx = [], upr = kind === 3, m = P.cardMat(P.petalTex(kind), soft(col), tier, 'pt' + kind);
     list.forEach((q) => {
       const o = pos.length / 3, ph = R() * Math.PI * 2, tl = upr ? 0 : 0.35 + R() * 0.55, v = [[-1, 0], [1, 0], [1, 1], [-1, 1]];
       for (let k = 0; k < (upr ? 2 : 1); k++) { const ro = pos.length / 3; for (const [a, b] of v) { let x = a * q[3] / 2, y = 0, z = -b * q[3] / 2 + q[3] / 2 * 0; if (upr) { y = b * q[3]; z = 0; x = a * q[3] * 0.17; } // vertikali kortelė
@@ -22744,7 +22749,10 @@ function isoMetal(color, o) {
       if (form === 0) { area.forEach((q, i) => { const front = (q[1] + hd) / d; P.cardCloud(g, q[0], 0.2, q[1], 0.13, 0.07, 0.13, 10, 0.12, fol, i); const hh = 0.42 + (1 - front) * 0.3 + R() * 0.1; (i % 2 ? L : L2).push([q[0], 0.14 + hh, q[1], 0.2 + R() * 0.05]); stems.push([q[0], hh, q[1], 0, 0.08, R() * 6]); }); stemsAt(g, stems, '#4d7a35'); heads(g, L, 0, c, null, 5); heads(g, L2, 0, c2, null, 6); }
       else if (form === 1) { for (let i = 0; i < 5; i++) { const x = lerp(-hw + 0.45, hw - 0.45, i / 4), z = (i % 2 ? 0.18 : -0.12) * d; P.cardCloud(g, x, 0.5, z, 0.32, 0.34, 0.32, 46, 0.16, P.foliageMat('#3f6a2f'), 10 + i); P.cardCloud(g, x, 0.5, z, 0.34, 0.34, 0.34, 30, 0.16, P.cardMat(P.foliageTex(), '#5f8c3a', 'med', 'rf'), 20 + i); const hs = []; for (let k = 0; k < 9; k++) { const a = R() * 6.28, rr = 0.2 + R() * 0.12; hs.push([x + Math.cos(a) * rr, 0.42 + R() * 0.4, z + Math.sin(a) * rr, 0.14 + R() * 0.04]); } heads(g, hs, 2, i % 2 ? c : c2, null, 30 + i); }
         area.filter((q, i) => i % 3 === 0).forEach((q, i) => P.cardCloud(g, q[0], 0.18, q[1], 0.12, 0.06, 0.12, 8, 0.1, fol2, 70 + i)); }
-      else if (form === 2) { for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { const x = lerp(-hw + 0.35, hw - 0.35, i / 5) + (j ? 0.2 : 0), z = (j ? 0.22 : -0.2) * d; P.cardCloud(g, x, 0.3, z, 0.26, 0.17, 0.26, 24, 0.14, P.foliageMat('#7a8f6a'), 40 + i * 2 + j); const hs = [], ss = []; for (let k = 0; k < 14; k++) { const a = R() * 6.28, rr = Math.sqrt(R()) * 0.22, hh = 0.38 + R() * 0.15; hs.push([x + Math.cos(a) * rr, 0.14 + hh, z + Math.sin(a) * rr, 0.34 + R() * 0.08]); ss.push([x + Math.cos(a) * rr, hh, z + Math.sin(a) * rr, 0, 0.03, a]); } stemsAt(g, ss, '#6f8a58'); heads(g, hs, 3, c, null, 50 + i); heads(g, hs.filter((q, k) => k % 2), 3, c2 === '#e6dcf6' ? '#c9b8ee' : lighten(c, 0.25), 'med', 60 + i); }
+      else if (form === 2) { const pi = Math.max(0, SK.VAR['sk-gelynas'].findIndex((v) => v[1] === c)) % 3, vio = ['#8a74c9', '#6f86d6', '#a283cc'][pi], vio2 = ['#a897dc', '#93a6e4', '#c0a6dc'][pi], grey = P.foliageMat('#8da38c'), grey2 = P.cardMat(P.foliageTex(), '#a3b5a0', 'med', 'lv');
+        for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { const x = lerp(-hw + 0.35, hw - 0.35, i / 5) + (j ? 0.2 : 0), z = (j ? 0.22 : -0.2) * d; P.cardCloud(g, x, 0.27, z, 0.3, 0.16, 0.3, 46, 0.15, grey, 40 + i * 2 + j); P.cardCloud(g, x, 0.28, z, 0.32, 0.17, 0.32, 24, 0.15, grey2, 140 + i * 2 + j);
+          const hs = [], hs2 = [], ss = []; for (let k = 0; k < 22; k++) { const a = R() * 6.28, rr = Math.sqrt(R()) * 0.27, hh = 0.3 + R() * 0.18; (k % 2 ? hs : hs2).push([x + Math.cos(a) * rr, 0.14 + hh, z + Math.sin(a) * rr, 0.24 + R() * 0.08]); ss.push([x + Math.cos(a) * rr, hh, z + Math.sin(a) * rr, 0, 0.05, a]); }
+          stemsAt(g, ss, '#7f9a72'); heads(g, hs, 3, vio, null, 50 + i); heads(g, hs2, 3, vio2, 'med', 60 + i); }
         if (w > 2) { B(g, P.wood('#8a5b3a', 'bnc'), -0.3, 0.45, hd + 0.2, 0.3, 0.48, hd + 0.45); } }
       else { area.forEach((q, i) => { const kind = [0, 3, 4][i % 3], hh = 0.3 + R() * 0.35; P.cardCloud(g, q[0], 0.2, q[1], 0.14, 0.1, 0.14, 8, 0.12, fol, 90 + i); stems.push([q[0], hh, q[1], 0, 0.08, R() * 6]); (kind === 0 ? L : kind === 4 ? L2 : []).push([q[0], 0.14 + hh, q[1], 0.15 + R() * 0.05]); if (kind === 3) { stems.pop(); stems.push([q[0], hh, q[1], 0, 0.08, R() * 6]); } });
         stemsAt(g, stems, '#5f8c3a'); heads(g, L, 0, c, null, 80); heads(g, L2, 4, c2, null, 81); const sp = area.filter((q, i) => i % 3 === 1).map((q) => [q[0], 0.14 + 0.5, q[1], 0.36]); heads(g, sp, 3, lighten(c, 0.2), null, 82);
