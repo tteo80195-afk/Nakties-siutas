@@ -157,7 +157,9 @@
       // sparnas: jo plotis – sparno patalpų plotis (T formos „Holas į sparną“ – tokio pat pločio)
       const wm = o.wing ? o.wing.rooms.reduce((m, q) => (q[0] !== 'garage' && MW[q[0]] ? Math.max(m, MW[q[0]]) : m), 0) : 0;
       if (o.wing && wm > o.wing.w) { o.wing.w = wm; bot.forEach((q) => { if (q[0] === 'corridor' && /sparn/i.test(q[1])) q[2] = wm; }); }
-      [o.top, o.bottom].concat(o.upper ? [o.upper.top, o.upper.bottom] : []).concat(o.wing ? [o.wing.rooms] : []).forEach((l) => l.forEach((q) => { if (isNum(q[2]) && MW[q[0]] && !(q[3] && q[3].fixed)) q[2] = Math.max(q[2], MW[q[0]]); }));
+      [o.top, o.bottom].concat(o.upper ? [o.upper.top, o.upper.bottom] : []).forEach((l) => l.forEach((q) => { if (isNum(q[2]) && MW[q[0]] && !(q[3] && q[3].fixed)) q[2] = Math.max(q[2], MW[q[0]]); }));
+      // sparno patalpos ilgis (išilgai sparno) – su atsarga: plotas didėja ilginant sparną, ne platinant (plotis riboja holą / durų sieną)
+      if (o.wing) o.wing.rooms.forEach((q) => { if (isNum(q[2]) && MW[q[0]] && q[0] !== 'garage') q[2] = Math.max(q[2], MW[q[0]] + 60); });
     }
     const smin = (l) => l.reduce((m, q) => (q[2] === '*' && MW[q[0]] ? Math.max(m, MW[q[0]]) : m), 260);
     // plotis: '*' patalpoms turi likti vietos
@@ -200,6 +202,7 @@
       const need = Math.max(sumFixed(o.basement.top), sumFixed(o.basement.bottom)) + 300;
       if (o.W - o.Lw < need) o.basement.x0 = Math.max(0, Math.round((o.W - need) / 10) * 10);
     }
+    if (d.cw && o.upper && !d.bas) o.Cw = d.cw; // K3: siauresnis koridorius / holas mažame dviaukščiame (daugiau ploto kambariams)
     o.D = o.Ht + o.Cw + o.Hb;
     // stogas
     if (d.roof) {
@@ -218,6 +221,8 @@
       if (!(d.roof && d.roof.cover)) o.roof.cover = o.roof.type === 'green' ? 'roof-pvc-grey' : ['flat', 'terrace'].includes(o.roof.type) ? X.flat : X.cover;
     }
     if (d.terrace === false) o.terrace = { d: 0 };
+    if (d.h0) o.h0 = d.h0; // K3: žemesnis 1 aukštas (sraigtinių laiptų pakopa ≤ 20 cm)
+    if (d.stairs && o.upper) o.upper.stairs = d.stairs; // B3: laiptų tipas (U formos – visu koridoriaus pločiu)
     return o;
   }
 
