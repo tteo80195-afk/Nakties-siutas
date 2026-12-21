@@ -100,7 +100,59 @@
   }
   if (N.Core && N.Core.takeoff && N.Core.takeoff.ext) N.Core.takeoff.ext(takeoffLines);
 
-  const API = (N.Slaptas = { KINDS, typeOf, apply, clear, kindOf, doorsOf, takeoffLines });
+  /* ---------- kritikas 4 (7): sąsajos žymos – kambario name projekte nekeičiamas (sąmata, ataskaitos) ---------- */
+  const HOW = {
+    bookcase: 'Įėjimas – už knygų lentynos kambaryje {e}: lentyna atsidaro kaip durys.',
+    wall: 'Įėjimas – sienos plokštė kambaryje {e}: durys be staktos ir rankenos, apdailintos kaip siena.',
+    mirror: 'Įėjimas – didelis veidrodis kambaryje {e}: veidrodis atsidaro kaip durys.',
+    hatch: 'Įėjimas – grindų liukas iš viršaus ({e}), žemyn – sulankstomos kopėčios.',
+  };
+  const linkCache = new WeakMap();
+  /** Slaptų kambarių ryšiai: { entry: Map(įėjimo kambario id → [slapto kambario id]), via: Map(slapto id → [įėjimo kambario id]) }. */
+  function links(p) {
+    const c = linkCache.get(p);
+    if (c && c.rev === (p._rev || 0)) return c;
+    const entry = new Map(), via = new Map();
+    const add = (eid, sid) => { if (!eid || eid === sid) return; if (!entry.has(eid)) entry.set(eid, []); if (!entry.get(eid).includes(sid)) entry.get(eid).push(sid); if (!via.has(sid)) via.set(sid, []); if (!via.get(sid).includes(eid)) via.get(sid).push(eid); };
+    const sec = p.rooms.filter((r) => r.secret);
+    if (sec.length) {
+      const lvls = new Set(sec.map((r) => r.level));
+      lvls.forEach((li) => N.levelGeom(p, li).openings.forEach((x) => {
+        const dt = DT[x.o.type] || {};
+        if (x.o.kind !== 'door' || !dt.secret || !x.wall) return;
+        const rs = (x.wall.rooms || []).map((id) => room(p, id)).filter((r) => r && !N.isOutdoor(r));
+        const sr = (x.o.secretOf && room(p, x.o.secretOf)) || rs.find((r) => r.secret);
+        if (!sr) return;
+        rs.filter((r) => r.id !== sr.id && !r.secret).forEach((r) => add(r.id, sr.id));
+      }));
+      sec.filter((r) => r.hatch).forEach((r) => { const up = p.rooms.find((q) => q.level === r.level + 1 && !N.isOutdoor(q) && q.pts && q.pts.length >= 3 && G.inPoly([r.hatch.x, r.hatch.y], q.pts)); if (up) add(up.id, r.id); });
+    }
+    const out = { rev: p._rev || 0, entry, via };
+    linkCache.set(p, out);
+    return out;
+  }
+  /** Žyma sąsajai: 'slaptas kambarys' | 'slaptas įėjimas' | ''. */
+  function tag(p, r) {
+    if (!p || !r) return '';
+    if (r.secret) return t('slaptas kambarys');
+    return links(p).entry.has(r.id) ? t('slaptas įėjimas') : '';
+  }
+  /** Kambario pavadinimas sąsajoje: „Svetainė (slaptas įėjimas)“, „Sandėlis (slaptas kambarys)“. */
+  function label(r, p) {
+    p = p || (N.App && N.App.p);
+    const nm = (r && r.name) || ((N.ROOM_TYPES[r && r.type] || {}).name) || t('Kambarys');
+    const tg = tag(p, r);
+    return tg && !new RegExp(tg, 'i').test(nm) ? `${nm} (${tg})` : nm;
+  }
+  /** Kaip patekti į slaptą kambarį (vienas sakinys skydeliui). */
+  function how(p, r) {
+    const k = kindOf(p, r), ids = links(p).via.get(r.id) || [];
+    const e = ids.map((id) => room(p, id)).filter(Boolean).map((q) => '„' + (q.name || '') + '“').join(', ');
+    return t(HOW[k] || HOW.bookcase, { e: e || (k === 'hatch' ? t('aukštu aukščiau') : t('šalia')) });
+  }
+  N.roomLabel = label;
+
+  const API = (N.Slaptas = { KINDS, typeOf, apply, clear, kindOf, doorsOf, takeoffLines, links, tag, label, how });
 
   /* ================= Sąsaja ================= */
   const A = N.App;
@@ -119,6 +171,12 @@
       const c = inner(r), k = kindOf(p, r);
       o += `<g class="slp-room" data-id="${esc(r.id)}" style="pointer-events:none"><polygon points="${P(r.pts)}" fill="url(#slp-hatch)" stroke="#6b4fa0" stroke-width="${px(1.5)}" stroke-dasharray="${px(7)} ${px(4)}"/>`;
       o += `<text x="${c[0].toFixed(1)}" y="${(c[1] + 34 / s).toFixed(1)}" font-size="${px(11)}" text-anchor="middle" fill="#4b3577" stroke="#fff" stroke-width="${px(3)}" paint-order="stroke">${esc(t('slaptas') + ' · ' + t(KINDS[k]).toLowerCase())}</text></g>`;
+    });
+    // kritikas 4 (7): kambarys, per kurį patenkama į slaptą – žyma „(slaptas įėjimas)“ po pavadinimu (name projekte nekeičiamas)
+    const L = links(p);
+    p.rooms.filter((r) => r.level === li && L.entry.has(r.id) && r.pts && r.pts.length >= 3).forEach((r) => {
+      const c = N.labelPoint ? N.labelPoint(r.pts) : inner(r);
+      o += `<text class="slp-entry" data-id="${esc(r.id)}" x="${c[0].toFixed(1)}" y="${(c[1] + 34 / s).toFixed(1)}" font-size="${px(11)}" text-anchor="middle" fill="#4b3577" stroke="#fff" stroke-width="${px(3)}" paint-order="stroke" style="pointer-events:none">(${esc(t('slaptas įėjimas'))})</text>`;
     });
     // liukai: kambario aukšte – kopėčios, aukštu aukščiau – dangtis
     sec.filter((r) => r.hatch && (r.level === li || r.level + 1 === li)).forEach((r) => {
@@ -201,9 +259,14 @@
       }
       const r = room(p, s.id);
       if (!r || N.isOutdoor(r)) return '';
-      if (!r.secret) return `<div class="row"><button class="btn" data-k="on">${esc(t('Padaryti slaptu kambariu'))}</button></div>`;
+      if (!r.secret) {
+        // kritikas 4 (7): iš šio kambario – įėjimas į slaptą kambarį
+        const to = (links(p).entry.get(r.id) || []).map((id) => room(p, id)).filter(Boolean);
+        const ent = to.length ? `<div class="slp-entryinfo"><h2>${esc(label(r, p))}</h2><p class="mu">${esc(t('Iš šio kambario – slaptas įėjimas į {n}.', { n: to.map((q) => '„' + (q.name || '') + '“ (' + t(KINDS[kindOf(p, q)]).toLowerCase() + ')').join(', ') }))}</p></div>` : '';
+        return ent + `<div class="row"><button class="btn" data-k="on">${esc(t('Padaryti slaptu kambariu'))}</button></div>`;
+      }
       const k = kindOf(p, r);
-      let h = `<h2>${esc(t('Slaptas kambarys'))}</h2><p class="mu">${esc(t('Maskuotė – kaip įeinama:'))}</p>` + chips(k, Object.keys(KINDS));
+      let h = `<h2>${esc(t('Slaptas kambarys'))}</h2><p class="slp-how">${esc(how(p, r))}</p><p class="mu">${esc(t('Maskuotė – kaip įeinama:'))}</p>` + chips(k, Object.keys(KINDS));
       if (r.hatch) {
         h += `<label class="f">${esc(t('Liuko centras X, m'))}<input data-f="hx" id="slp-hx" type="text" inputmode="decimal" value="${f1(r.hatch.x / 100, 2)}"></label><label class="f">${esc(t('Liuko centras Y, m'))}<input data-f="hy" id="slp-hy" type="text" inputmode="decimal" value="${f1(r.hatch.y / 100, 2)}"></label><label class="f">${esc(t('Liuko dydis, m'))}<input data-f="hw" id="slp-hw" type="text" inputmode="decimal" value="${f1((r.hatch.w || 80) / 100, 2)}"></label>`;
         h += estOf(D, (l) => l.b && (l.b.el || []).some((e) => e.k === 'room' && e.id === r.id) && (l.id === 'SLP-01' || /liuk/i.test(l.name || '')));

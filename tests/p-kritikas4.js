@@ -170,6 +170,38 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.click('#inFold'); await wait(500); await pg.click('#inFold'); await wait(700);
   const cf = await covF();
   chk(cf.under === 0 && cf.out === 0 && cf.ins, '(9) Suskleidus ir vėl atvėrus 2D langelį – namas perkadruojamas, langelis jo nedengia', JSON.stringify(cf));
+  // (7) slaptas kambarys: įėjimo kambarys – „Svetainė (slaptas įėjimas)“ plane ir skydelyje, slaptas – „Slaptas kambarys“ ir kaip įeiti
+  await pg.evaluate(() => N.App.newFromTemplate('seimos-100')); await wait(1500);
+  const s7 = await pg.evaluate(() => {
+    const A = N.App, p = A.p; A.setLevel(0);
+    const g = N.levelGeom(p, 0), w = g.walls.find((q) => q.derived && !q.ext && q.rooms.length === 2 && N.G.dist(q.a, q.b) >= 250 && q.rooms.every((id) => !N.isOutdoor(p.rooms.find((r) => r.id === id))));
+    const [sid, eid] = w.rooms, sr = p.rooms.find((r) => r.id === sid), er = p.rooms.find((r) => r.id === eid);
+    // durys tarp jų – kad įėjimas būtų iš kaimyninio kambario
+    p.openings = p.openings.filter((o) => !(o.kind === 'door' && o.level === 0 && N.G.proj(w.a, w.b, [o.x, o.y]).d < 30 && N.G.proj(w.a, w.b, [o.x, o.y]).t > 0 && N.G.proj(w.a, w.b, [o.x, o.y]).t < 1));
+    p.openings.push({ id: 'k4d', level: 0, kind: 'door', type: 'int-flat', x: Math.round((w.a[0] + w.b[0]) / 2), y: Math.round((w.a[1] + w.b[1]) / 2), w: 90, h: 210, sill: 0, hinge: 'l', flip: false });
+    const names0 = p.rooms.map((r) => r.name).join('|');
+    const res = N.Slaptas.apply(p, sid, 'bookcase'); A.commit();
+    // kiti durų angos į slaptą kambarį (iš koridoriaus ir pan.) – lieka paprastos; įėjimo kambarys – per slaptas duris
+    const L = N.Slaptas.links(p);
+    return { sid, eid, sname: sr.name, ename: er.name, ok: res.ok, entry: [...L.entry.keys()], namesSame: p.rooms.map((r) => r.name).join('|') === names0 };
+  });
+  await wait(500);
+  const e7 = s7.entry.includes(s7.eid) ? s7.eid : s7.entry[0];
+  const en7 = await pg.evaluate((id) => N.App.p.rooms.find((r) => r.id === id).name, e7);
+  chk(s7.ok && e7 && s7.namesSame, '(7) Slaptas kambarys sukurtas, kambarių name projekte nepakeisti (sąmata, ataskaitos)', JSON.stringify(s7));
+  const pl7 = await pg.evaluate((id) => { const tx = document.querySelector(`#svg .slp-entry[data-id="${id}"]`); return tx ? tx.textContent : ''; }, e7);
+  chk(pl7 === '(slaptas įėjimas)', `(7) Plane prie „${en7}“ – žyma „(slaptas įėjimas)“`, pl7);
+  await pg.evaluate((id) => N.App.select({ kind: 'room', id }), e7); await wait(500);
+  const pe7 = await pg.evaluate(() => ({ tag: (document.querySelector('#panel [data-rtag]') || {}).textContent || '', info: (document.querySelector('#panel .slp-entryinfo') || {}).textContent || '', name: document.querySelector('#f-name').value }));
+  chk(pe7.tag === `${en7} (slaptas įėjimas)` && pe7.info.includes(`„${s7.sname}“`) && /knygų lentyna/.test(pe7.info) && pe7.name === en7, `(7) Skydelyje: „${en7} (slaptas įėjimas)“ ir į kurį slaptą kambarį (pavadinimo laukas – tikras name)`, JSON.stringify(pe7));
+  await pg.evaluate((id) => N.App.select({ kind: 'room', id }), s7.sid); await wait(500);
+  const ps7 = await pg.evaluate(() => ({ tag: (document.querySelector('#panel [data-rtag]') || {}).textContent || '', h2: [...document.querySelectorAll('#panel h2')].map((h) => h.textContent), how: (document.querySelector('#panel .slp-how') || {}).textContent || '' }));
+  chk(ps7.tag === `${s7.sname} (slaptas kambarys)` && ps7.h2.includes('Slaptas kambarys') && /Įėjimas – už knygų lentynos kambaryje „/.test(ps7.how) && ps7.how.includes(`„${en7}“`), '(7) Slaptas kambarys: „Slaptas kambarys“ ir paaiškinimas, kaip įeiti (maskuotė, iš kurio kambario)', JSON.stringify(ps7));
+  const ls7 = await pg.evaluate(() => { N.App.select(null); return [...document.querySelectorAll('#panel [data-selroom] b')].map((b) => b.textContent); });
+  chk(ls7.includes(`${en7} (slaptas įėjimas)`) && ls7.includes(`${s7.sname} (slaptas kambarys)`), '(7) Aukšto patalpų sąraše – žymos „(slaptas įėjimas)“ ir „(slaptas kambarys)“', JSON.stringify(ls7));
+  // liukas: įėjimas iš viršutinio aukšto
+  const h7 = await pg.evaluate((sid) => { const A = N.App, p = A.p; if (!N.getLevel(p, 1)) { p.levels.push({ idx: 1, height: 270, slab: 30 }); N.sortLevels(p); A.copyOutline(0, 1); } N.Slaptas.apply(p, sid, 'hatch'); A.commit(); const r = p.rooms.find((q) => q.id === sid); return { how: N.Slaptas.how(p, r), up: (N.Slaptas.links(p).via.get(sid) || []).map((id) => p.rooms.find((q) => q.id === id).level) }; }, s7.sid);
+  chk(/grindų liukas iš viršaus \(„/.test(h7.how) && h7.up.includes(1), '(7) Grindų liukas: „Įėjimas – grindų liukas iš viršaus („…“)“, žyma viršutinio aukšto kambaryje', JSON.stringify(h7));
   //@@REST@@
   chk(errs.length === 0, '0 klaidų konsolėje', errs.slice(0, 3).join(' | '));
   console.log(failN ? `KRITIKAS 4: ${failN} KLAIDOS` : `KRITIKAS 4: OK ${okN}/${okN}`);

@@ -827,3 +827,6 @@ body.p-norooms #v3 .v3bar>:not(#v3fit):not(#v3big),body.p-norooms #v3pop{display
    atlaisvinta vietos įrankių grupei (kritikas 3 (6): išskleista grupė telpa) */
 #flist{height:188px!important}
 @media (max-height:800px){#flist{height:168px!important}}
+/* Kritikas 4 (7): slapto kambario žymos sąsajoje */
+#panel .rtag{margin:6px 0 0;padding:4px 8px;border-radius:6px;background:color-mix(in srgb,#6b4fa0 10%,transparent);color:#4b3577;font-size:13px;font-weight:600}
+#panel .slp-how{margin:4px 0 8px;font-size:13px;line-height:1.4}
