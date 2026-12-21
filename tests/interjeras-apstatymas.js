@@ -64,6 +64,25 @@ const srv = http.createServer((q, s) => {
   });
   ok(U.keep && U.n === U.none.all + 1, `vartotojo šviestuvas paliktas, savų nededama (lubų šviestuvų kambaryje: ${U.n}, šablone buvo ${U.none.all})`);
   ok(U.none.auto === 0, `lights:false – savų šviestuvų nededama (rasta ${U.none.auto})`);
+  // P etaloniniai namai (data/etalonai-10): apstatomi iki galo – šviestuvai visur, bent vienas unitazas, lova, virtuvė, valgomojo stalas ar sala
+  const dir = path.join(__dirname, '..', 'data', 'etalonai-10');
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^\d\d-.*\.json$/.test(f)).sort() : [];
+  if (files.length) {
+    const E = await pg.evaluate((jsons) => jsons.map((j) => {
+      const p = N.normalize(JSON.parse(j));
+      N.furnishHouse(p, { userItems: 'replace', decor: true });
+      const rooms = p.rooms.filter((r) => N.canFurnish(r));
+      const inRoom = (r) => p.items.filter((it) => it.level === r.level && N.G.inPoly([it.x, it.y], r.pts));
+      const noLight = rooms.filter((r) => !inRoom(r).some((it) => (N.ITEMS[it.cat] || {}).ceiling && (N.ITEMS[it.cat] || {}).price === 'ELE-04')).map((r) => r.name);
+      const has = (re) => p.items.some((it) => re.test(it.cat));
+      const typed = (ty) => p.rooms.filter((r) => r.type === ty).length;
+      const emptyLiving = p.rooms.filter((r) => /^(living|room|bedroom|kids)$/.test(r.type) && N.canFurnish(r) && N.roomArea(r) >= 9 && inRoom(r).filter((it) => !(N.ITEMS[it.cat] || {}).ceiling).length < 2).map((r) => r.name);
+      return { name: p.name, noLight, toilet: has(/^toilet/), bed: has(/^bed/), kitchen: typed('kitchen') + typed('living') > 0 ? has(/^(kit-|km-)/) : true, emptyLiving };
+    }), files.map((f) => fs.readFileSync(path.join(dir, f), 'utf8')));
+    ok(E.length === files.length && E.every((e) => !e.noLight.length), `etaloniniai namai (${E.length}): šviestuvai visose patalpose` + (E.some((e) => e.noLight.length) ? ': ' + E.filter((e) => e.noLight.length).map((e) => e.name + ' [' + e.noLight.join(', ') + ']').join('; ') : ''));
+    ok(E.every((e) => e.toilet && e.bed && e.kitchen), 'etaloniniuose namuose yra unitazas, lova ir virtuvės baldai');
+    ok(E.every((e) => !e.emptyLiving.length), 'etaloninių namų gyvenamosios patalpos ≥ 9 m² neliko tuščios' + (E.some((e) => e.emptyLiving.length) ? ': ' + E.map((e) => e.emptyLiving.join(',')).join(';') : ''));
+  }
   ok(!errs.length, 'konsolės klaidų: ' + errs.length + (errs.length ? ' ' + errs[0] : ''));
   await b.close(); srv.close();
   if (fails.length) { console.log('KRITO: ' + fails.length); process.exit(1); }
