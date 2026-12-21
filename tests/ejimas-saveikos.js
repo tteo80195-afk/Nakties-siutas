@@ -73,6 +73,34 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     chk(/atsistoti/.test(r.sit.hint), nm + ': užuomina „E – atsistoti“', r.sit.hint);
     chk(!r.stand.act && r.dist > 30, nm + ': W – atsistojama ir einama', { act: r.stand.act, dist: r.dist });
   }
+  // --- spintų / šaldytuvo durelės ---
+  for (const model of ['wardrobe', 'kitchenLow', 'kitchenUpper', 'kitchenTall', 'fridge']) {
+    const tid = await pg.evaluate((model) => { if (N.App.p.items.some((it) => N.ITEMS[it.cat] && N.ITEMS[it.cat].model === model)) return null; for (const t of N.TEMPLATES) { try { if (t.build().items.some((it) => N.ITEMS[it.cat] && N.ITEMS[it.cat].model === model)) return t.id; } catch (e) { /* kitas */ } } return 'nera'; }, model);
+    if (tid === 'nera') { console.log('INFO ' + model + ': šablonuose nėra'); continue; }
+    if (tid) await open(tid);
+    const r = await pg.evaluate((model) => {
+      const v = N.App.v3, w = v.walk, p = N.App.p;
+      const its = p.items.filter((it) => N.ITEMS[it.cat] && N.ITEMS[it.cat].model === model);
+      for (const it of its) {
+        const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, ly = dd.d / 2 + 70, x = it.x - ly * Math.sin(a), y = it.y + ly * Math.cos(a);
+        const c = v._collide(x, y, it.level || 0);
+        if (Math.hypot(c[0] - x, c[1] - y) > 3) continue;
+        v.walkStart(x, y, it.level || 0); w.yaw = w.body = Math.atan2(it.y - y, it.x - x); w.vx = w.vy = 0; v._ejAct = null;
+        const s0 = window.__sim([], 0.4);
+        if (!/atidaryti/.test(s0.hint)) continue;
+        const s1 = window.__sim([], 0.7, true);
+        const f = (v._ejFronts || [])[0], ang = f ? +Math.abs(f.piv.rotation.y).toFixed(2) : null, vis = f ? f.g.visible : false, inScene = f ? !!f.g.parent : false;
+        const s2 = window.__sim([], 0.8, true);
+        return { cat: it.cat, hint: s0.hint, hint1: s1.hint, ang, vis, inScene, left: (v._ejFronts || []).length, reach: true };
+      }
+      return { none: true, n: its.length };
+    }, model);
+    if (r.none) { console.log('INFO ' + model + ': šablone nėra / nepasiekiama', r.n); continue; }
+    chk(/^E – atidaryti/.test(r.hint), model + ' (' + r.cat + '): užuomina', r.hint);
+    chk(r.vis && r.inScene && r.ang > 1.4, model + ': E – durelės atsidaro (≥ 80°)', r);
+    chk(/^E – uždaryti/.test(r.hint1), model + ': užuomina „E – uždaryti“', r.hint1);
+    chk(r.left === 0, model + ': E – uždaroma, persidengimas pašalintas', r.left);
+  }
   // --- šviestuvas naktį ---
   const L = await pg.evaluate(() => {
     const v = N.App.v3, w = v.walk, p = N.App.p;
