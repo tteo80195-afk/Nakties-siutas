@@ -48,6 +48,7 @@
     "Skaičiavimas apytikslis: supaprastintai pagal STR 2.01.02:2016 iš projekto duomenų. Tai ne energinio naudingumo sertifikatas ir ne pažadas – tikrosios sąnaudos priklauso nuo gyventojų įpročių, kainų, orų ir įrengimo kokybės.": "Approximate calculation: simplified per STR 2.01.02:2016 from project data. This is not an energy performance certificate and not a promise – real costs depend on occupants' habits, prices, weather and installation quality.",
     "Saulės elektrinė: {k} kWp (apytiksliai).": "Solar plant: {k} kWp (approximate).",
     "Saulės elektrinė pašalinta.": "Solar plant removed.",
+    "intervalas {a}–{b}": "range {a}–{b}",
     "Išsamiai – Statybininkas": "Details – Builder",
     "Iki A++ dar netenkina: {l}": "Not yet meeting A++: {l}",
     "A++ reikalavimai pagal projekto duomenis tenkinami": "A++ requirements met according to project data",

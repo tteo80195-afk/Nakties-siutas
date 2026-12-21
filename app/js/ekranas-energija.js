@@ -33,7 +33,13 @@
     const q = clone(p); q.utilities = Object.assign({}, q.utilities, { solar: 0 }); if (q.exterior) delete q.exterior.solar; q._rev = (q._rev || 0) + 1;
     const now = en(p), base = en(q);
     const inv = kW > 0 || (roof && roof.on) ? (() => { const a = total(p), b = total(q); return a != null && b != null ? a - b : null; })() : 0;
-    return { kW, roofKW: roof && roof.on ? roof.kW : 0, roofN: roof && roof.on ? roof.n : 0, now, base, inv, heatKW: heatKW(p), yieldKWh: kW * YIELD };
+    // KAINOS: saulės elektrinės eilutės (NAM-SAE-02 už kWp, ELE-06, NAM-KAU) – „preliminari“ ir paramos pastaba (N.PriceUnc.pvNote; tik informacija)
+    let est = null; try { est = N.estimate(p); } catch (e) { est = null; }
+    const PU = N.PriceUnc, pvL = est && est.lines ? est.lines.filter((l) => /^(NAM-SAE|ELE-06|NAM-KAU)/.test(l.id) && l.t > 0) : [];
+    const prelim = !!(PU && PU.isPrelim && pvL.some((l) => { try { return PU.isPrelim(l); } catch (e) { return false; } }));
+    const invR = inv > 0 && prelim && PU.rangeOf ? PU.rangeOf(inv, 'est') : null;
+    const pvNote = PU && PU.pvNote && est ? (() => { try { return PU.pvNote(est); } catch (e) { return ''; } })() : '';
+    return { kW, roofKW: roof && roof.on ? roof.kW : 0, roofN: roof && roof.on ? roof.n : 0, now, base, inv, invR, prelim, pvNote, heatKW: heatKW(p), yieldKWh: kW * YIELD };
   };
 
   /* ---------- langas ---------- */
@@ -64,7 +70,7 @@
         <div class="ek-erow" role="group" aria-label="${esc(t('Saulės elektrinės galia'))}">${KWP.map((k) => `<button type="button" class="chip${Math.abs(D.kW - k) < 0.01 ? ' on' : ''}" data-ekw="${k}" aria-pressed="${Math.abs(D.kW - k) < 0.01}">${k ? esc(t('{k} kWp', { k })) : esc(t('Nėra'))}</button>`).join('')}</div>
         <div class="ek-ekpi"><div><span>${esc(t('Galia'))}</span><b>${f1(D.kW)} kWp</b><small>${D.roofN ? esc(t('stogo moduliai (Išorė): {n} vnt., {k} kWp', { n: D.roofN, k: f1(D.roofKW) })) : esc(t('moduliai ant stogo – Išorė → Stogas → Saulės elektrinė'))}</small></div>
           <div><span>${esc(t('Metinė gamyba'))}</span><b>≈ ${kwh(D.yieldKWh)} kWh</b><small>${esc(t('prielaida {y} kWh/kWp per metus; Lietuvoje orientacinis intervalas ~900–1 050 (PVGIS, EK JRC), priklauso nuo krypties ir šešėlių', { y: YIELD }))}</small></div>
-          <div><span>${esc(t('Investicija'))}</span><b>${D.inv ? money(D.inv) : '–'}</b><small>${esc(t('sąmatos skirtumas su elektrine ir be jos'))}</small></div></div></section>` +
+          <div><span>${esc(t('Investicija'))}${D.prelim ? ` <em class="ek-kpre">${esc(t('preliminari'))}</em>` : ''}</span><b>${D.inv ? money(D.inv) : '–'}</b><small>${D.invR ? esc(t('intervalas {a}–{b}', { a: money(D.invR.lo), b: money(D.invR.hi) })) + '; ' : ''}${esc(t('sąmatos skirtumas su elektrine ir be jos'))}</small></div></div>${D.inv ? D.pvNote || '' : ''}</section>` +
       `<section class="ek-esec"><h3>🔥 ${esc(t('Poreikis per metus'))}</h3>
         <table class="ek-etbl"><tbody>
           <tr><td>${esc(t('Šildymas'))}</td><td class="n">${kwh(n.Qh)} kWh</td></tr>

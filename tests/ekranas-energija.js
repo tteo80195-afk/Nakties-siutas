@@ -48,6 +48,7 @@ const ORDER = ['A++', 'A+', 'A', 'B', 'C', 'D', 'E', 'F', 'G'];
     chk(D0.note, `${tag}: be pažadų – pastaba „ne pažadas“`);
     chk(D0.need, `${tag}: poreikis – šildymas, karštas vanduo, elektra, šildymo galia`);
     chk(D0.chips.join(',') === '0,3,5,8,10' && D0.on && D0.on.ekw === '0', `${tag}: kWp mygtukai 0/3/5/8/10, pažymėta „Nėra“`, JSON.stringify(D0));
+    chk(await pg.evaluate(() => { const bx = document.querySelector('#ekEnergy .ek-ebox'), n = bx.querySelector('.ek-enote'); return bx.getBoundingClientRect().bottom >= n.getBoundingClientRect().bottom - 1; }), `${tag}: lango fonas apima visą turinį (ilgas langas slenkamas)`);
     chk(D0.fitsW && !D0.hscroll, `${tag}: langas telpa į plotį, be horizontalios slinkties`, JSON.stringify(D0));
     const c0 = await pg.evaluate(() => { const x = N.EkEnergija.data(N.App.p); return { kW: x.kW, cost: x.now.costYear, base: x.base.costYear, cls: x.now.cls, bcls: x.base.cls, inv: x.inv, tot: N.estimate(N.App.p).total }; });
     chk(c0.kW === 0 && c0.cost === c0.base && c0.cls === c0.bcls && !c0.inv, `${tag}: be elektrinės – „prieš“ = „dabar“, investicijos nėra`, JSON.stringify(c0));
@@ -57,12 +58,15 @@ const ORDER = ['A++', 'A+', 'A', 'B', 'C', 'D', 'E', 'F', 'G'];
     chk(!c5.ext, `${tag}: stogo modulių (Išorė) nejungia`, JSON.stringify(c5));
     chk(c5.y === 4750 && /4\s?750 kWh/.test(c5.txt), `${tag}: metinė gamyba ≈ 4 750 kWh`, c5.txt);
     chk(c5.inv > 0 && Math.abs(c5.tot - c0.tot - c5.inv) < 2, `${tag}: investicija = sąmatos skirtumas (${c5.inv} €)`, JSON.stringify([c0.tot, c5.tot, c5.inv]));
+    const pv = await pg.evaluate(() => { const d = document.querySelector('#ekEnergy'); return { pre: !!d.querySelector('.ek-ekpi .ek-kpre'), rng: /intervalas/.test(d.querySelector('.ek-ekpi').textContent), note: !!d.querySelector('[data-pvnote]') && /tik informacija/.test(d.querySelector('[data-pvnote]').textContent), data: (({ prelim, invR }) => ({ prelim, invR }))(N.EkEnergija.data(N.App.p)) }; });
+    chk(pv.data.prelim ? pv.pre && pv.rng : !pv.pre, `${tag}: investicija – „preliminari“ ir intervalas, kai Kainų kaina nepatikrinta`, JSON.stringify(pv));
+    chk(pv.note, `${tag}: Kainų paramos pastaba (tik informacija, sąmatos nemažina)`, JSON.stringify(pv));
     chk(c5.cost < c5.base && c5.base === c0.base, `${tag}: sąnaudos su elektrine mažesnės (${c5.base} → ${c5.cost} €)`, JSON.stringify(c5));
     chk(ORDER.indexOf(c5.cls) <= ORDER.indexOf(c5.bcls), `${tag}: klasė prieš/po (${c5.bcls} → ${c5.cls}) ne blogesnė`);
     const shown = await pg.evaluate(() => [...document.querySelectorAll('#ekEnergy .ek-ecmp tbody tr:first-child td')].slice(1).map((td) => td.textContent.trim()));
     chk(shown[0] === c5.bcls && shown[1] === c5.cls, `${tag}: lentelėje rodoma klasė prieš/po`, JSON.stringify(shown));
     if (shots) await pg.screenshot({ path: path.join(outDir, `po-${W}x${H}-energija.png`) });
-    if (phone && shots) { await pg.evaluate(() => { const bx = document.querySelector('#ekEnergy .ek-ebox'); bx.scrollTop = bx.scrollHeight; }); await pg.waitForTimeout(200); await pg.screenshot({ path: path.join(outDir, `po-${W}x${H}-energija-apacia.png`) }); }
+    if (phone && shots) { await pg.evaluate(() => { const o = document.querySelector('#ekEnergy'); o.scrollTop = o.scrollHeight; }); await pg.waitForTimeout(200); await pg.screenshot({ path: path.join(outDir, `po-${W}x${H}-energija-apacia.png`) }); }
     await pg.evaluate(() => { const d = document.querySelector('#ekEnergy details'); if (d) d.open = true; });
     chk(await pg.evaluate(() => document.querySelectorAll('#ekEnergy details tbody tr').length >= 2), `${tag}: šildymo šaltinių palyginimas (Kainos / normos)`);
     const gap = await pg.evaluate(() => { const g = document.querySelector('#ekEnergy .ek-egap'); return g ? g.textContent : null; });
