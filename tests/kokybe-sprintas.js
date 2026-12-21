@@ -51,14 +51,14 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
   await pg.waitForTimeout(800);
   const sample = async (keys, ms) => {
     for (const k of keys) await pg.keyboard.down(k);
-    const s = await pg.evaluate(async (ms) => { const out = []; const t = performance.now(); while (performance.now() - t < ms) { await new Promise((r) => requestAnimationFrame(r)); const g = (() => { const v = N.App.v3, f = v._fig; if (!f) return null; const a = []; f.traverse((o) => { if (o !== f) a.push(o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z); }); return a; })(); if (g) out.push(g); } return out; }, ms);
+    const s = await pg.evaluate(async (ms) => { const out = []; const t = performance.now(); while (performance.now() - t < ms || out.length < 60) { if (performance.now() - t > ms * 3) break; await new Promise((r) => requestAnimationFrame(r)); const g = (() => { const v = N.App.v3, f = v._fig; if (!f) return null; const a = []; f.traverse((o) => { if (o !== f) a.push(o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z); }); return a; })(); if (g) out.push(g); } return out; }, ms);
     for (const k of keys.slice().reverse()) await pg.keyboard.up(k);
     if (s.length < 2) return { n: s.length, varc: 0 };
     let tot = 0; for (let j = 0; j < s[0].length; j++) { let mn = Infinity, mx = -Infinity; for (const f of s) { mn = Math.min(mn, f[j]); mx = Math.max(mx, f[j]); } tot += mx - mn; }
     return { n: s.length, varc: +tot.toFixed(4), parts: s[0].length / 6 };
   };
   await pg.keyboard.press('ShiftLeft'); // naudotojo gestas (garsui) – be spustelėjimo į drobę (jis įjungtų „spustelėk ir eik“)
-  const idle = await sample([], 1200), walk = await sample(['KeyW'], 1500), run = await sample(['ShiftLeft', 'KeyW'], 1500);
+  const idle = await sample([], 3000), walk = await sample(['KeyW'], 15000), run = await sample(['ShiftLeft', 'KeyW'], 15000); // ĖJIMAS: ≥ 15 s ir ≥ 60 kadrų
   const figInfo = await pg.evaluate(() => { const f = N.App.v3._fig; if (!f) return { none: true }; let bones = 0, meshes = 0, skinned = 0; f.traverse((o) => { if (o.isBone) bones++; if (o.isMesh) meshes++; if (o.isSkinnedMesh) skinned++; }); return { bones, meshes, skinned, state: f.userData.state || f.userData.anim || null }; });
   console.log('figūra:', JSON.stringify(figInfo), 'stovint', idle.varc, 'einant', walk.varc, 'bėgant', run.varc);
   R.chk(walk.varc > 0.05 && walk.varc > idle.varc * 1.5, `(E1) einant figūra animuota (pozos pokytis ${walk.varc}, stovint ${idle.varc}; kaulų ${figInfo.bones || 0})`, 'ĖJIMAS', figInfo);

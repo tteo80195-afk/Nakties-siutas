@@ -275,6 +275,19 @@
     });
   }
   K.wrapCharts = wrapCharts;
+  /** Statybininko lange (STATYB) plačios lentelės be laukų telefone – slenkamos į šoną savo rėmelyje (stulpeliai nesuspaudžiami). */
+  function wrapWide() {
+    if (!(window.matchMedia && matchMedia('(max-width:700px)').matches)) return;
+    document.querySelectorAll('#dlg .statyb .st-body table:not(.st-tbl)').forEach((tb) => {
+      if (tb.querySelector('select,input')) return;
+      const par = tb.parentNode;
+      if (par && par.classList && par.classList.contains('ek-ts')) return;
+      if (tb.getBoundingClientRect().right <= (tb.closest('.statyb') || document.body).getBoundingClientRect().right + 1) return;
+      const w = document.createElement('div'); w.className = 'ek-ts'; w.setAttribute('tabindex', '0'); w.setAttribute('aria-label', t('Lentelė – slinkite į šoną'));
+      par.insertBefore(w, tb); w.appendChild(tb);
+    });
+  }
+  K.wrapWide = wrapWide;
   function init() {
     const pb = $('#pb');
     if (!pb) return;
@@ -282,6 +295,8 @@
     new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; entries(); wrapCharts(); }); }).observe(pb, { childList: true, subtree: true });
     new MutationObserver(entries).observe(document.body, { attributes: true, attributeFilter: ['data-zone', 'data-drawer'] });
     entries();
+    const f = $('#dlgf');
+    if (f) { let q2 = false; new MutationObserver(() => { if (q2) return; q2 = true; requestAnimationFrame(() => { q2 = false; wrapWide(); }); }).observe(f, { childList: true, subtree: true }); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

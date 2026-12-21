@@ -1,0 +1,70 @@
+{
+ "versija": "0c2fa10",
+ "data": "2026-12-21T15:49:16.832Z",
+ "kadrai": {
+  "01-lauke-diena": {
+   "vienspalviai": 0.178
+  },
+  "02-lauke-vakaras": {
+   "vienspalviai": 0.29
+  },
+  "03-kiemas-baseinas-trinkeles": {
+   "vienspalviai": 0.192
+  },
+  "04-epoksidines-grindys": {
+   "vienspalviai": 0.469
+  },
+  "05-svetaine-diena": {
+   "vienspalviai": 0.666,
+   "lubos": {
+    "rgb": [
+     191,
+     186,
+     180
+    ],
+    "baltumas": 0.94,
+    "skaistis": 0.73
+   },
+   "aoKampuose": 0.999,
+   "aoTasku": 17
+  },
+  "06-svetaine-vakaras": {
+   "vienspalviai": 0.576,
+   "lubos": {
+    "rgb": [
+     247,
+     234,
+     221
+    ],
+    "baltumas": 0.9,
+    "skaistis": 0.92
+   },
+   "aoKampuose": 0.993,
+   "aoTasku": 17
+  },
+  "07-vonia": {
+   "vienspalviai": 0.536
+  },
+  "08-virtuve": {
+   "vienspalviai": 0.655,
+   "lubos": {
+    "rgb": [
+     197,
+     191,
+     185
+    ],
+    "baltumas": 0.94,
+    "skaistis": 0.75
+   },
+   "aoKampuose": 0.995,
+   "aoTasku": 17
+  }
+ },
+ "augalai": {
+  "augalu": 29,
+  "trikampiuVid": 3230,
+  "trikampiuMax": 23088,
+  "lapuKorteles": 45
+ },
+ "konsoles_klaidos": 0
+}

@@ -10,4 +10,5 @@
 | Vakaras – gatvė | [5](pries/5-vakaras-gatve.jpg) | [5](po/5-vakaras-gatve.jpg) |
 | Sodas iš arti (šviestuvas, tvora) | [6](pries/6-sodas-tvora.jpg) | [6](po/6-sodas-tvora.jpg) |
 | Vakaras ant tako | [7](pries/7-vakaras-takas.jpg) | [7](po/7-vakaras-takas.jpg) |
+| Vakaras – terasa, langų šviesa (738×638 – 3D langas) | [9](pries/9-vakaras-terasa.jpg) | [9](po/9-vakaras-terasa.jpg) |
 | Stambus – žievė, AO | – | [z](po/6-stambus-zieve.jpg) |
