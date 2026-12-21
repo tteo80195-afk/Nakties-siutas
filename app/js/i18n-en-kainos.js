@@ -120,6 +120,7 @@
     "Pasirinkimai lieka jūsų": "Your choices are kept",
     "Kokybės lygis: {l} – kaina ir trukmė perskaičiuotos": "Quality level: {l} – price and duration recalculated",
     "kai kurie mazgai netinka ir nekeisti": "some items do not fit and were left unchanged",
+    "Kokybės lygis: Ekonomiškai / Optimaliai / Premium / Rinksiuosi pats": "Quality level: Economy / Optimal / Premium / I will choose myself",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

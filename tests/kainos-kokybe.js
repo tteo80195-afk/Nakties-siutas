@@ -34,6 +34,8 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
   chk(await pg.evaluate(() => document.querySelectorAll('#panel [data-lvq]').length === 4), 'jungiklis matomas ir Statybos skydelyje');
   const codes = await pg.evaluate(() => { const A = N.App; N.Levels.set(A, 'eco'); const e = N.Levels.pick(A.p, 'NAM-SAU-01'); N.Levels.set(A, 'prem'); const pr = N.Levels.pick(A.p, 'NAM-SAU-01-O'); return { e, pr, ok: N.PRICES[e].m + N.PRICES[e].d < N.PRICES[pr].m + N.PRICES[pr].d }; });
   chk(codes.e === 'NAM-SAU-01-E' && codes.pr === 'NAM-SAU-01-P' && codes.ok, 'N.Levels.pick: kainos kodai pagal lygį (E / P), E < P', codes);
+  const sel = await pg.evaluate(() => { const s = document.getElementById('lvsel'); if (!s) return null; const A = N.App, r = {}; ['eco', 'prem'].forEach((k) => { s.value = k; s.dispatchEvent(new Event('change')); r[k] = Math.round(A.est().total); }); return { vis: !s.hidden && s.offsetWidth > 0, r }; });
+  chk(sel && sel.vis && sel.r.eco < sel.r.prem, 'viršutinėje juostoje (visada matomas) lygio pasirinkimas keičia kainą E < P', sel);
   chk(!errs.length, 'be puslapio klaidų', errs.slice(0, 2));
   await b.close(); srv.close();
   console.log(bad ? `KOKYBĖS LYGIAI: KLAIDA ${bad}` : `KOKYBĖS LYGIAI: OK ${ok}/${ok + bad}`); process.exit(bad ? 1 : 0);

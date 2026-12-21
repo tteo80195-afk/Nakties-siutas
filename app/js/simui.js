@@ -608,6 +608,22 @@
     });
   };
 
+  /* Kokybės lygis viršutinėje juostoje (visada matomas, taip pat pradžios santraukoje): <select id="lvsel"> prieš biudžetą; sinchronizuojamas su p.ui.quality per A.renderWallet */
+  const lvSelSync = () => {
+    const w = document.getElementById('wallet'); if (!w || !N.Levels) return;
+    let sel = document.getElementById('lvsel');
+    if (!sel) {
+      sel = document.createElement('select'); sel.id = 'lvsel'; sel.className = 'btn sm'; sel.setAttribute('aria-label', t('Kokybės lygis')); sel.title = t('Kokybės lygis: Ekonomiškai / Optimaliai / Premium / Rinksiuosi pats');
+      sel.style.cssText = 'max-width:120px;margin-right:4px;font-size:12px;padding:4px 6px';
+      sel.innerHTML = N.Levels.MODES.map(([k, l]) => `<option value="${k}">${esc(t(l))}</option>`).join('');
+      sel.addEventListener('change', () => { if (A.p) { const r = N.Levels.set(A, sel.value); if (r && A.toast) A.toast(r.mode === 'own' ? t('Pasirinkimai lieka jūsų') : t('Kokybės lygis: {l} – kaina ir trukmė perskaičiuotos', { l: t(N.Levels.LABEL[r.mode]) })); } });
+      w.parentNode.insertBefore(sel, w);
+    }
+    const m = A.p ? N.Levels.mode(A.p) : 'own'; if (sel.value !== m) sel.value = m;
+    sel.hidden = !A.p;
+  };
+  const rw0 = A.renderWallet;
+  A.renderWallet = function () { const r = rw0.apply(this, arguments); try { lvSelSync(); } catch (e) { /* be juostos */ } return r; };
   const css = `
 .prl{display:inline-block;font:600 10px/1.5 Inter,sans-serif;color:light-dark(#6b7280,#9aa0aa);background:light-dark(#eceef1,#262a31);border-radius:6px;padding:0 5px;vertical-align:1px;letter-spacing:.02em}
 .simmc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
