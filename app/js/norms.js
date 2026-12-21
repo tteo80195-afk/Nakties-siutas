@@ -764,7 +764,9 @@
             const n1 = nrm(u, v), n2 = nrm(v, w), k12 = 1 + n1[0] * n2[0] + n1[1] * n2[1];
             const off = k12 > 0.2 ? [(e * (n1[0] + n2[0])) / k12, (e * (n1[1] + n2[1])) / k12] : [0, 0];
             const vo = [v[0] + off[0], v[1] + off[1]];
-            d = Math.min(d, G.proj(a, b, vo).d + (G.inPoly(vo, site) ? 0 : -1e6));
+            // kritikas K2: taškas už sklypo neigiamas tik tai ribai, už kurios tiesės jis yra (ne visoms keturioms)
+            const so = (vo[0] - a[0]) * nx + (vo[1] - a[1]) * ny;
+            d = Math.min(d, !G.inPoly(vo, site) && so > 0 ? -so : G.proj(a, b, vo).d);
             d = Math.min(d, G.proj(v, w, a).d - e, G.proj(v, w, b).d - e);
           });
         });

@@ -6,7 +6,8 @@
       tik ≥ 0,25 m² (atsitiktinis paspaudimas); viršutinių aukštų kambariai – virš apatinio aukšto kambarių (leidžiama konsolė
       iki 1,5 m); lauko zonos / balkonai ir rūsiai (gali būti didesni už namą: garažas, sandėlis po terasa) kontūro taisyklės neturi;
       kambariai, lauko zonos ir daiktai – sklype; kambario kraštinės nesusikerta. Laisvos formos ir siauri koridoriai (9 × 1 m)
-      leidžiami – kraštinių santykio ribų nėra.
+      leidžiami – kraštinių santykio ribų nėra (bet keičiant dydį – 3c: santykis ≤ 8 : 1, koridorius / holas ≤ 20 m; senų neliečiame).
+   3b) sklypo riba griežta (K1): kambarys negali išeiti už sklypo jokiu keliu – pakeitimas sustabdomas ties riba, naujas perkeliamas į sklypą.
    3) fix(p, issue) – protingas taisymas: sumažinti / padidinti iki ribos (mastelis apie centrą), perkelti į sklypą ar virš
       apatinio aukšto (artimiausias poslinkis), ištrinti tuščią mažą kambarį, ištiesinti susikertančią formą.
    4) afterCommit(app) – po commit: jei atsirado NAUJA problema, rodomas švelnus pranešimas su mygtuku „Pataisyti“
@@ -20,7 +21,9 @@
   const ok = (v) => num(v) && Math.abs(v) < BIG;
   const fmt = (v, d) => (N.fmtN ? N.fmtN(v, d) : String(Math.round(v * 10 ** d) / 10 ** d).replace('.', ','));
 
-  const LIM = { roomMin: 2e4, roomMax: 150e4, garageMax: 250e4, outMin: 0.25e4, cantilever: 150, siteTol: 5 };
+  const LIM = { roomMin: 2e4, roomMax: 150e4, garageMax: 250e4, outMin: 0.25e4, cantilever: 150, siteTol: 5, ratio: 8, corLen: 2000, sideMin: 60 };
+  // kritikas P2: keičiant dydį (laukeliu, tempimu) kraštinių santykis ne didesnis kaip 8 : 1; koridorius / holas – be santykio ribos, bet ilgis iki 20 m
+  // (šablonuose ilgiausias stačiakampis koridorius – 19 m). Jau esantys (šablonai, seni projektai) – neliečiami, riba taikoma tik didinant.
 
   /* ---------- 1. Saugiklis ---------- */
   const cleanPts = (pts) => {
@@ -166,6 +169,13 @@
     }
     return null;
   }
+  /** Kritikas A1: kurį iš dviejų persidengiančių kambarių judinti – ką tik pakeistą / pridėtą (recent), kitaip naujesnį (didesnis indeksas).
+      Senieji kambariai niekada nestumdomi dėl naujo. */
+  let recent = null;
+  function mover(p, a, b) {
+    if (recent && recent.id === p.id) { const ra = recent.ids.has(a.id), rb = recent.ids.has(b.id); if (ra !== rb) return ra ? a : b; }
+    return p.rooms.indexOf(a) > p.rooms.indexOf(b) ? a : b;
+  }
   /** Kitos to paties aukšto vidaus patalpos. */
   const sameLevel = (p, r) => p.rooms.filter((q) => q !== r && q.level === r.level && !isOut(q) && q.pts && q.pts.length >= 3);
   /** Mažiausias atstumas tarp dviejų daugiakampių (cm) ir artimiausių taškų pora [iš A, iš B]. */
@@ -208,7 +218,7 @@
         else if (A < LIM.roomMin - 1) out.push(Object.assign({ code: 'small', lim: LIM.roomMin, msg: tr('„{n}“ labai mažas – {a} m². Mažiausias kambarys – {m} m².', { n: nm, a: fmt(A / 1e4, 1), m: LIM.roomMin / 1e4 }) }, base));
         // kritikas b5a1 (1): kambarys uždėtas ant kito to paties aukšto kambario – persidengti negali; „Pataisyti“ perstumia šalia
         const ov = overlapWith(p, r);
-        if (ov) out.push(Object.assign({ code: 'overlap', msg: tr('„{n}“ uždėtas ant „{m}“ – kambariai negali persidengti. „Pataisyti“ perstums jį šalia.', { n: nm, m: rName(ov) }) }, base));
+        if (ov && mover(p, r, ov) === r) out.push(Object.assign({ code: 'overlap', msg: tr('„{n}“ uždėtas ant „{m}“ – kambariai negali persidengti. „Pataisyti“ perstums jį šalia.', { n: nm, m: rName(ov) }) }, base));
         // kritikas 4 (3): kambarys atskirtas nuo namo (to paties aukšto) – įspėjimas, „Pataisyti“ pritraukia prie namo
         if (detached(p, r)) out.push(Object.assign({ code: 'apart', msg: tr('„{n}“ atskirtas nuo namo – nesiliečia su kitais kambariais.', { n: nm }) }, base));
         if (r.level > 0 && lvIds.has(r.level - 1)) {
@@ -236,8 +246,8 @@
   const shift = (pts, dx, dy) => pts.map((v) => [Math.round(v[0] + dx), Math.round(v[1] + dy)]);
   const scaleAbout = (pts, k, c) => pts.map((v) => [Math.round(c[0] + (v[0] - c[0]) * k), Math.round(c[1] + (v[1] - c[1]) * k)]);
   /** Artimiausias poslinkis, kuriuo visi mėginiai tenkina okFn (spiralinė paieška tinkleliu). */
-  function findShift(smp, okFn, size) {
-    const step = Math.max(10, Math.round(size / 24)), R = 48;
+  function findShift(smp, okFn, size, rings) {
+    const step = Math.max(10, Math.round(size / 24)), R = rings || 48;
     if (smp.every(okFn)) return [0, 0];
     let best = null;
     for (let ring = 1; ring <= R; ring++) {
@@ -397,6 +407,13 @@
       r.pts = scaleAbout(r.pts, Math.sqrt((max * 0.995) / A), G().centroid(r.pts));
       enforced.push({ id: r.id, name: rName(r), a: A, max, orig });
     });
+    const r0 = JSON.stringify(p.rooms.map((r) => r && r.pts));
+    try { enforceSite(p); } catch (e) { console.warn('sklypo riba', e); siteStops = []; }
+    if (enforced.length || JSON.stringify(p.rooms.map((r) => r && r.pts)) !== r0) p._rev = (p._rev || 0) + 1; // geometrija pakeista po _rev++ – atmintinės iš naujo
+    try { enforceOpenings(p); } catch (e) { console.warn('angos', e); openStops = []; }
+    if (snap && snap.id === p.id) recent = { id: p.id, ids: new Set(p.rooms.filter((r) => r && Array.isArray(r.pts) && !samePts(snap.R.get(r.id), r.pts)).map((r) => r.id)) };
+    else recent = null;
+    takeSnap(p);
     return enforced;
   }
   /** „Padalinti“: kambario pradinė forma padalinama į ⌈plotas / riba⌉ dalių (pirmoji – tas pats kambarys, kitos – nauji to paties tipo). */
@@ -411,12 +428,152 @@
     return true;
   }
 
+  /* ---------- 3b. Sklypo riba – griežta (kritikas K1) ----------
+     Jokiu būdu (laukeliu, tempimu, pridėjimu, įklijavimu, kopijavimu) kambario ar lauko zonos siena neišeina už sklypo ribos:
+     pakeisti kambariai grąžinami iki ribos (visiems pakeistiems kambariams, angoms ir daiktams – ta pati pakeitimo dalis t, kad bendros sienos
+     liktų bendros), naujas kambarys perkeliamas į sklypą (fitInto). Jau buvę už ribos (senas projektas, sumažintas sklypas) – tik įspėjimas
+     su „Pataisyti“. Palyginama su paskutine įrašyta būsena (snap: kambarių taškai, angų ir daiktų padėtys). */
+  const inSite = (p, pts, site) => { site = site === undefined ? sitePoly(p) : site; return !site || !Array.isArray(pts) || pts.every((q) => inAny(q, [site], LIM.siteTol)); };
+  let snap = null, siteStops = [];
+  function takeSnap(p) {
+    if (!p || !Array.isArray(p.rooms)) { snap = null; return; }
+    const R = new Map(), O = new Map(), I = new Map();
+    p.rooms.forEach((r) => { if (r && r.id != null && Array.isArray(r.pts)) R.set(r.id, r.pts.map((v) => [v[0], v[1]])); });
+    (p.openings || []).forEach((o) => { if (o && o.id != null && num(o.x) && num(o.y)) O.set(o.id, [o.x, o.y]); });
+    (p.items || []).forEach((o) => { if (o && o.id != null && num(o.x) && num(o.y)) I.set(o.id, [o.x, o.y]); });
+    snap = { id: p.id, R, O, I };
+  }
+  const samePts = (a, b) => a && b && a.length === b.length && a.every((v, i) => v[0] === b[i][0] && v[1] === b[i][1]);
+  function enforceSite(p) {
+    siteStops = [];
+    const site = sitePoly(p);
+    if (!site || !snap || snap.id !== p.id) return siteStops;
+    const S = snap.R, rooms = p.rooms.filter((r) => r && Array.isArray(r.pts) && r.pts.length >= 3);
+    const changed = rooms.filter((r) => S.has(r.id) && !samePts(S.get(r.id), r.pts));
+    const bad = changed.filter((r) => !inSite(p, r.pts, site) && inSite(p, S.get(r.id), site));
+    if (bad.length) {
+      if (changed.every((r) => S.get(r.id).length === r.pts.length)) {
+        const cur = new Map(changed.map((r) => [r.id, r.pts]));
+        const at = (r, t) => { const a = S.get(r.id); return cur.get(r.id).map((v, i) => [Math.round(a[i][0] + (v[0] - a[i][0]) * t), Math.round(a[i][1] + (v[1] - a[i][1]) * t)]); };
+        let lo = 0, hi = 1;
+        for (let k = 0; k < 16; k++) { const m = (lo + hi) / 2; if (bad.every((r) => inSite(p, at(r, m), site))) lo = m; else hi = m; }
+        changed.forEach((r) => { const q = at(r, lo); if (q.every((v) => ok(v[0]) && ok(v[1]))) r.pts = q; });
+        const lp = (arr, M) => (arr || []).forEach((o) => { const a = o && M.get(o.id); if (a && num(o.x) && num(o.y) && (a[0] !== o.x || a[1] !== o.y)) { o.x = Math.round(a[0] + (o.x - a[0]) * lo); o.y = Math.round(a[1] + (o.y - a[1]) * lo); } });
+        lp(p.openings, snap.O); lp(p.items, snap.I);
+      } else bad.forEach((r) => (r.pts = S.get(r.id).map((v) => v.slice())));
+      bad.forEach((r) => siteStops.push({ id: r.id, name: rName(r), how: 'stop' }));
+    }
+    rooms.forEach((r) => {
+      if (S.has(r.id) || inSite(p, r.pts, site) || selfCross(r.pts)) return; // susikertantis – pirma „Pataisyti“ (ištiesinti), tada į sklypą
+      // naujas kambarys – artimiausia vieta sklype, kur jis neuždengia kitų to paties aukšto patalpų; jei tokios nėra – tiesiog į sklypą
+      const others = isOut(r) ? [] : sameLevel(p, r).map((q) => q.pts), fb = G().bbox(site);
+      const sh = others.length && others.length < 60 ? findShift(samples(r.pts), (q) => inAny(q, [site], 0) && !others.some((P) => G().inPoly(q, P) && edgeDist(q, P) > 5), Math.max(fb.w, fb.h), 24) : null; // ribotas darbas (≤ 49² poslinkių)
+      const np = sh ? shift(r.pts, sh[0], sh[1]) : fitInto(r.pts, [site], 0);
+      if (np && np.length >= 3 && np.every((v) => ok(v[0]) && ok(v[1]))) { r.pts = np; siteStops.push({ id: r.id, name: rName(r), how: 'move' }); }
+    });
+    return siteStops;
+  }
+  /* ---------- 3b2. Angos neužlipa viena ant kitos (kritikas A3) ----------
+     Nauja ar perkelta anga (langas, durys), uždėta ant kitos tos pačios sienos angos, perstumiama į artimiausią laisvą vietą toje sienoje;
+     jei vietos nėra – nepadedama (pašalinama) su paaiškinimu. Kartu pajudėjusios (perkeltas visas kambarys) ir senos – neliečiamos. */
+  let openStops = [];
+  function enforceOpenings(p) {
+    openStops = [];
+    if (!snap || snap.id !== p.id || !Array.isArray(p.openings) || !N.levelGeom) return 0;
+    const O = snap.O, moved = (o) => { const a = O.get(o.id); return !a ? [Infinity, Infinity] : [o.x - a[0], o.y - a[1]]; };
+    const ch = p.openings.filter((o) => o && num(o.x) && num(o.y) && (!O.has(o.id) || O.get(o.id)[0] !== o.x || O.get(o.id)[1] !== o.y));
+    if (!ch.length) return 0;
+    let n = 0;
+    const kill = new Set();
+    ch.forEach((o) => {
+      const g = N.levelGeom(p, o.level), x = (g.openings || []).find((q) => q.o === o);
+      if (!x || !x.wall) return;
+      const mo = moved(o), gap = 5;
+      const others = g.openings.filter((y) => y.o !== o && y.wall === x.wall && !kill.has(y.o) && !(isFinite(mo[0]) && (() => { const m = moved(y.o); return Math.abs(m[0] - mo[0]) < 1 && Math.abs(m[1] - mo[1]) < 1; })()));
+      const hw = (o.w || 90) / 2, clash = (t) => others.some((y) => Math.abs(t - y.along) < hw + (y.o.w || 90) / 2 + gap);
+      if (!clash(x.along)) return;
+      const L = x.L, lo = Math.min(hw, L / 2), hi = Math.max(lo, L - hw);
+      let best = null;
+      for (let d = 0; d <= L; d += 5) for (const t of [x.along + d, x.along - d]) if (t >= lo && t <= hi && !clash(t) && best == null) best = t;
+      const dr = o.kind === 'door';
+      if (best == null) { kill.add(o); openStops.push(dr ? tr('Durys nepadėtos: šioje sienoje vietos nėra – ten jau yra kita anga.') : tr('Langas nepadėtas: šioje sienoje vietos nėra – ten jau yra kita anga.')); n++; return; }
+      const fr = N.openingFrame ? N.openingFrame(Object.assign({}, x, { along: best })) : null;
+      if (!fr || !ok(fr.c[0]) || !ok(fr.c[1])) return;
+      o.x = Math.round(fr.c[0]); o.y = Math.round(fr.c[1]);
+      const dd = { d: fmt(Math.abs(best - x.along) / 100, 2) };
+      openStops.push(dr ? tr('Durys perstumtos {d} m – ant kitos angos dėti negalima.', dd) : tr('Langas perstumtas {d} m – ant kitos angos dėti negalima.', dd));
+      n++;
+      p._rev = (p._rev || 0) + 1; // levelGeom atmintinė – iš naujo
+    });
+    if (kill.size) { p.openings = p.openings.filter((o) => !kill.has(o)); p._rev = (p._rev || 0) + 1; }
+    return n;
+  }
+  /* ---------- 3c. Dydžio ribos keičiant (kritikas P2, K1) – laukeliai ir tempimas ---------- */
+  const longType = (r) => r.type === 'corridor' || r.type === 'hall';
+  const noShape = (r) => isOut(r) || !!(N.ROOM_TYPES && N.ROOM_TYPES[r.type] && N.ROOM_TYPES[r.type].space);
+  const dims = (pts) => { const b = G().bbox(pts); return { L: Math.max(b.w, b.h), S: Math.max(1, Math.min(b.w, b.h)) }; };
+  /** Leistinas kraštinės ilgis (cm), kai kita kraštinė – other: { lo, hi, why, whyLo } (stačiakampiam kambariui). */
+  function sideRange(r, other) {
+    let hi = N.SIZE_MAX ? N.SIZE_MAX.side : 5000, why = 'side', lo = LIM.sideMin, whyLo = 'min';
+    if (!noShape(r)) {
+      const a = Math.floor((isGarage(r) ? LIM.garageMax : LIM.roomMax) / Math.max(1, other));
+      if (a < hi) { hi = a; why = 'area'; }
+      if (longType(r)) { if (LIM.corLen < hi) { hi = LIM.corLen; why = 'len'; } }
+      else {
+        const q = Math.floor(other * LIM.ratio), ql = Math.ceil(other / LIM.ratio);
+        if (q < hi) { hi = q; why = 'ratio'; }
+        if (ql > lo) { lo = ql; whyLo = 'ratio'; }
+      }
+    }
+    if (lo > hi) lo = hi;
+    return { lo, hi, why, whyLo };
+  }
+  /** Ribos priežastis žmogui: „toliau – sklypo riba“, „didžiausias kambarys – 150 m²“ ir t. t. */
+  function whyText(why, r) {
+    if (why === 'site') return tr('toliau – sklypo riba');
+    if (why === 'area') return isGarage(r) ? tr('didžiausias garažas – {g} m²', { g: LIM.garageMax / 1e4 }) : tr('didžiausias kambarys – {m} m² (garažas – {g} m²)', { m: LIM.roomMax / 1e4, g: LIM.garageMax / 1e4 });
+    if (why === 'ratio') return tr('kraštinių santykis – ne daugiau kaip {k} : 1 (koridoriui ir holui – iki {c} m ilgio)', { k: LIM.ratio, c: LIM.corLen / 100 });
+    if (why === 'len') return tr('koridorius ar holas – iki {c} m ilgio', { c: LIM.corLen / 100 });
+    if (why === 'side') return tr('didžiausia kraštinė – {s} m', { s: (N.SIZE_MAX ? N.SIZE_MAX.side : 5000) / 100 });
+    if (why === 'min') return tr('mažiausia kraštinė – {s} m', { s: fmt(LIM.sideMin / 100, 1) });
+    if (why === 'stuck') return tr('gretimas kambarys taptų per mažas (< {m} m²)', { m: LIM.roomMin / 1e4 });
+    return '';
+  }
+  /** Tempimo / dydžio keitimo pradžios būsena: kurie aukšto kambariai sklype, jų kraštinės. */
+  function shapeInfo(p, li) {
+    const site = sitePoly(p), m = new Map();
+    p.rooms.forEach((r) => { if (r && r.level === li && Array.isArray(r.pts) && r.pts.length >= 3) m.set(r.id, Object.assign({ inS: inSite(p, r.pts, site), A: G().absArea(r.pts) }, dims(r.pts))); });
+    return m;
+  }
+  /** Ar pakeitimas peržengė ribą: kambarys, buvęs sklype, išėjo; ar santykis / koridoriaus ilgis išaugo virš ribos. null – gerai. */
+  function shapeBad(p, li, info, minA) {
+    const site = sitePoly(p);
+    for (const r of p.rooms) {
+      const b = r && r.level === li && info.get(r.id);
+      if (!b || !Array.isArray(r.pts) || r.pts.length < 3) continue;
+      if (b.inS && !inSite(p, r.pts, site)) return { why: 'site', r };
+      if (noShape(r)) continue;
+      if (minA && b.A >= LIM.roomMin && G().absArea(r.pts) < LIM.roomMin) return { why: 'stuck', r }; // laukeliu gretimas nesuspaudžiamas iki < 2 m²
+      const d = dims(r.pts);
+      if (longType(r)) { if (d.L > LIM.corLen && d.L > b.L + 1) return { why: 'len', r }; }
+      else if (d.L / d.S > LIM.ratio && d.L / d.S > b.L / b.S + 0.01) return { why: 'ratio', r };
+    }
+    return null;
+  }
+
   /* ---------- 4. Po commit – švelnus pranešimas ---------- */
   let prev = null, prevId = null;
   function afterCommit(app) {
     if (!app || !app.p) return [];
     let list;
     try { list = check(app.p); } catch (e) { console.warn(e); return []; }
+    let sNew = [];
+    try {
+      // tik kai šiame žingsnyje pasikeitė aukštai ar laiptai (pridėtas aukštas / rūsys, įdėti ar ištrinti laiptai) – ne braižant kambarius
+      const si = stairIssues(app.p), sk = new Set(si.map((x) => x.key)), sig = stairSig(app.p);
+      if (stairKnown && stairKnown.id === app.p.id && stairKnown.sig !== sig) sNew = si.filter((x) => !stairKnown.keys.has(x.key));
+      stairKnown = { id: app.p.id, keys: sk, sig };
+    } catch (e) { console.warn('laiptai', e); }
     const keys = new Set(list.map((i) => i.key));
     let fresh = prev && prevId === app.p.id ? list.filter((i) => !prev.has(i.key)) : [];
     fresh = groupHouse(app.p, fresh).sort((a, b) => (a.code === 'apart') - (b.code === 'apart')); // „atskirtas“ – po svarbesnių (sklypas, dydis, ore)
@@ -432,16 +589,47 @@
       });
       return fresh;
     }
+    const st = siteStops;
+    siteStops = [];
+    if (openStops.length && app.toast) { const m = openStops[0]; openStops = []; if (!fresh.length && !st.length) { app.toast(m, tr('Gerai'), () => {}); return fresh; } }
+    const stopMsg = st.length ? (st[0].how === 'move' ? tr('„{n}“ perkeltas į sklypą – toliau sklypo riba.', { n: st[0].name }) : tr('„{n}“ sustabdytas ties sklypo riba – už sklypo statyti negalima.', { n: st[0].name })) + ' ' : '';
+    if (stopMsg && !fresh.length && app.toast) { app.toast(stopMsg.trim(), tr('Gerai'), () => {}); return fresh; }
     if (fresh.length && app.toast) {
       const more = fresh.length > 1 ? ' ' + tr('(ir dar {k})', { k: fresh.length - 1 }) : '';
-      app.toast(fresh[0].msg + more, tr('Pataisyti'), () => {
+      app.toast(stopMsg + fresh[0].msg + more, tr('Pataisyti'), () => {
         let n = 0;
         fresh.forEach((i) => { try { if (fix(app.p, i)) n++; } catch (e) { console.warn(e); } });
         if (n) app.commit();
         else app.toast(tr('Automatiškai pataisyti nepavyko – pakeiskite formą ar padėtį ranka.'));
       });
-    }
+    } else if (sNew.length && app.toast) stairToast(app, sNew[0]);
     return fresh;
+  }
+  /* ---------- 4b. Laiptai (kritikas A6, A7) ----------
+     Aukštas su patalpomis, į kurį nėra laiptų – „… nepasiekiamas – nėra laiptų“ ir „Pridėti laiptus“ (N.autoStair);
+     laiptai viršutiniame aukšte, virš kurio nieko nėra (ir stogas ne terasa) – „Laiptai veda į niekur“ ir „Pridėti aukštą“.
+     Rodoma vieną kartą (kai atsiranda); normų skiltyje klaida „Aukštas nepasiekiamas“ lieka, kol laiptų nėra. */
+  let stairKnown = null;
+  function stairIssues(p) {
+    const out = [];
+    if (!p || !Array.isArray(p.levels) || !Array.isArray(p.rooms)) return out;
+    const lv = p.levels.map((l) => l.idx), has = (li) => p.rooms.some((r) => r && r.level === li && !isOut(r) && Array.isArray(r.pts) && r.pts.length >= 3);
+    const stairs = (p.items || []).filter((it) => it && N.ITEMS && (N.ITEMS[it.cat] || {}).stairs);
+    lv.forEach((a) => { if (lv.includes(a + 1) && has(a) && has(a + 1) && !stairs.some((s) => (s.level || 0) === a)) out.push({ key: 'nostair:' + a, kind: 'nostair', a }); });
+    const rt = (N.ROOF_TYPES && p.roof && N.ROOF_TYPES[p.roof.type]) || {}, terr = rt.terrace || (p.roof && p.roof.exposed === 'terrace');
+    if (!terr) stairs.forEach((s) => { const li = s.level || 0; if (!lv.includes(li + 1)) out.push({ key: 'nowhere:' + s.id, kind: 'nowhere', id: s.id, a: li }); });
+    return out;
+  }
+  const stairSig = (p) => (p.levels || []).map((l) => l.idx).join(',') + '|' + (p.items || []).filter((it) => it && N.ITEMS && (N.ITEMS[it.cat] || {}).stairs).map((it) => it.id + '@' + (it.level || 0)).join(',');
+  function stairToast(app, s) {
+    const p = app.p, ln = (li) => (N.levelName ? N.levelName(li) : String(li));
+    if (s.kind === 'nostair') {
+      const un = s.a >= 0 ? s.a + 1 : s.a, it = N.autoStair ? N.autoStair(p, s.a) : null;
+      const msg = tr('{l} nepasiekiamas – nėra laiptų.', { l: ln(un) });
+      if (it) return app.toast(msg, tr('Pridėti laiptus'), () => { const q = N.autoStair(app.p, s.a); if (!q) return; app.p.items.push(q); app.commit(); });
+      return app.toast(msg + ' ' + tr('Nubraižykite holą ar koridorių ({l}) ir įdėkite laiptus: „Baldai“ → „Laiptai“.', { l: ln(s.a).toLowerCase() }));
+    }
+    return app.toast(tr('Laiptai veda į niekur – virš „{l}“ nėra aukšto.', { l: ln(s.a) }), tr('Pridėti aukštą'), () => { if (app.addLevel) app.addLevel(true); });
   }
   /** Daug namo patalpų už sklypo (pvz. sumažinus sklypą) – viena problema „namas“, taisoma vienu poslinkiu, ne kiekviena patalpa atskirai. */
   function groupHouse(p, list) {
@@ -452,7 +640,7 @@
     return [{ kind: 'house', id: 'house', code: 'site', key: 'house', msg: tr('Namas išeina už sklypo ribų.') }].concat(list.filter((i) => !ids.has(i.key)));
   }
   /** Po įkėlimo / atšaukimo – esamos problemos tampa „žinomos“ (nerodomos iš naujo). */
-  function remember(p) { try { prev = new Set(check(p).map((i) => i.key)); prevId = p && p.id; } catch (e) { prev = null; } }
+  function remember(p) { try { prev = new Set(check(p).map((i) => i.key)); prevId = p && p.id; } catch (e) { prev = null; } takeSnap(p); try { stairKnown = { id: p && p.id, keys: new Set(stairIssues(p).map((x) => x.key)), sig: stairSig(p) }; } catch (e) { stairKnown = null; } }
 
-  N.Apsaugos = { LIM, sanitize, check, fix, afterCommit, remember, selfCross, fixLabel, enforce, splitN, detached, attach };
+  N.Apsaugos = { stairIssues, stairToast, LIM, sanitize, check, fix, afterCommit, remember, selfCross, fixLabel, enforce, splitN, detached, attach, inSite, sideRange, whyText, shapeInfo, shapeBad, sitePoly };
 })();

@@ -551,6 +551,16 @@
         if (!n) break;
       }
     }
+    // kritikas P1: ir kambarių įspėjimai, kuriuos generatorius moka pataisyti (šviesa, evakuacinis langas) – kaip „Pataisyti“ normų skiltyje
+    if (N.Norms.applyFix) {
+      const fake = { p, locked: false, commit() { p._rev = (p._rev || 0) + 1; }, toast() {}, renderPanel() {} };
+      for (let pass = 0; pass < 3; pass++) {
+        let n = 0;
+        roomWarns(p).forEach((f) => { try { if (f.severity !== 'klaida' && f.fx && N.Norms.fixLabel(p, f) && N.Norms.applyFix(fake, f)) n++; } catch (e) { /* pataisymas neprivalomas */ } });
+        if (!n) break;
+      }
+      errs = errsOf(p);
+    }
     if (N.furnCheckFix) { try { N.furnCheckFix(p, { any: true }); } catch (e) { console.warn('furncheck', e); } }
     const Ar = agArea(p), A = Math.round(Ar);
     let note = '', minArea = null;
@@ -564,7 +574,67 @@
     p.name = 'Mano namas – ' + (FORM_NAME[form] || '').toLowerCase() + ', ' + flN;
     p.template = null;
     p.wizard = { form, form0, fl, bas, bed, area: asked, compact: !!d.compact, tiny: !!d.tiny };
-    return { p, errors: errs, meta: metaOfProject(p), note, minArea, area: A, form, roomBad: roomBad(p) };
+    const warn = roomWarns(p);
+    return { p, errors: errs, warn, meta: metaOfProject(p), note, minArea, area: A, form, roomBad: roomBad(p) };
+  }
+  /* kritikas P1: vedlys tyliai nekeičia užsakymo. wizardPlan(o) – prieš kuriant: jei namas su tokiu plotu, forma ir miegamųjų skaičiumi
+     gautųsi didesnis, kitos formos ar su kambarių įspėjimais (per maži / per siauri kambariai, šviesa), grąžinami du pasiūlymai:
+     mažiau miegamųjų (kiek telpa) ir mažiausias tinkamas plotas. Namas kuriamas tik be kambarių įspėjimų ir apsaugų pranešimų. */
+  const ROOM_WARN = ['area', 'width', 'light', 'escape', 'stairspiral', 'height', 'attic', 'doorw', 'vent'];
+  const roomWarns = (p) => N.Norms.check(p).filter((x) => x.severity === 'klaida' || (x.severity === 'įspėjimas' && ROOM_WARN.includes(x.code)));
+  const runCache = new Map();
+  function wizardRun(o) {
+    const k = JSON.stringify(o);
+    if (runCache.has(k)) return runCache.get(k);
+    const r = wizard(o);
+    if (runCache.size > 60) runCache.delete(runCache.keys().next().value);
+    runCache.set(k, r);
+    return r;
+  }
+  /** Tinkamas namas: toks, kokio prašyta (forma, ne didesnis plotas), be kambarių įspėjimų ir apsaugų pranešimų. */
+  const wizardOk = (r) => !r.warn.length && !r.minArea && !r.roomBad && r.form === r.p.wizard.form0 && !(N.Apsaugos && N.Apsaugos.check(r.p).length);
+  const AREA_MAX = 400, up5 = (x) => Math.ceil(x / 5) * 5;
+  function wizardPlan(o) {
+    const r = wizardRun(o);
+    if (wizardOk(r)) return { ok: true, r };
+    const W = r.p.wizard, base = Object.assign({}, o, { form: W.form0, fl: W.fl, bas: W.bas });
+    delete base.w; delete base.dd;
+    const okAt = (bed, area) => wizardOk(wizardRun(Object.assign({}, base, { bed, area })));
+    // per mažas (mažiausias namas didesnis, kambariai per maži / siauri) ar per didelis (kambarys > 150 m², per tamsūs)
+    const small = !!r.minArea || r.form !== W.form0 || r.warn.some((x) => x.code === 'area' || x.code === 'width');
+    // 1) kitas miegamųjų skaičius tam pačiam plotui: per mažam – mažiau, per dideliam – daugiau
+    let beds = null;
+    const order = [];
+    for (let b = W.bed - 1; b >= 1; b--) order.push(b);
+    for (let b = W.bed + 1; b <= 6; b++) (small ? order.push(b) : order.unshift(b));
+    for (const b of order) if (okAt(b, W.area)) { beds = { bed: b, area: W.area }; break; }
+    // 2) mažiausias tinkamas didesnis plotas (tiems patiems miegamiesiems, jei nepavyksta – vienu ar dviem mažiau)
+    let bigger = null;
+    for (let b = W.bed; b >= Math.max(1, W.bed - 2) && !bigger; b--) {
+      let lo = W.area, x = up5(Math.max(W.area + 5, r.minArea || 0));
+      while (x <= AREA_MAX) {
+        if (okAt(b, x)) { bigger = { area: x, bed: b }; break; }
+        lo = x; x = x >= AREA_MAX ? AREA_MAX + 1 : Math.min(AREA_MAX, up5(x * 1.15 + 5));
+      }
+      for (let i = 0; i < 3 && bigger && bigger.area - lo > 5; i++) { // mažiausias tinkamas (kas 5 m²)
+        const m = up5((lo + bigger.area) / 2);
+        if (m >= bigger.area) break;
+        if (okAt(b, m)) bigger.area = m; else lo = m;
+      }
+    }
+    // 3) per didelis – didžiausias tinkamas mažesnis plotas
+    let smaller = null;
+    if (!small || !bigger) {
+      let hi = W.area, x = Math.floor(Math.min(W.area - 5, W.area / 1.15) / 5) * 5;
+      while (x >= 30) { if (okAt(W.bed, x)) { smaller = { area: x, bed: W.bed }; break; } hi = x; x = Math.floor((x / 1.15 - 5) / 5) * 5; }
+      for (let i = 0; i < 3 && smaller && hi - smaller.area > 5; i++) {
+        const m = Math.floor((hi + smaller.area) / 10) * 5;
+        if (m <= smaller.area) break;
+        if (okAt(W.bed, m)) smaller.area = m; else hi = m;
+      }
+    }
+    const fewer = beds && beds.bed < W.bed ? beds : null; // suderinamumui (ankstesnis laukas)
+    return { ok: false, r, asked: W.area, bed: W.bed, form: W.form0, fl: W.fl, small, beds, fewer, bigger, smaller };
   }
 
   /* ---------- Šablonų langas: filtras, kortelės, miniatiūros ---------- */
@@ -728,6 +798,6 @@
     return `<button class="tc${wizOn && t._fit < -5 ? ' dim' : ''}${t.d.src ? ' real' : ''}" data-tpl="${esc(t.id)}"><div class="tv">${badge}${thumb}</div><div class="tb"><b>${esc(t.name)}</b>${priceSpan(t.id, furn)}${src}<p>${esc(st)}${t.desc ? '<br>' + esc(t.desc) : ''}</p><div class="tags">${(t.tags || []).slice(0, 4).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></button>`;
   }
 
-  N.TplPlus = { applyFix, afterFurn, fixOf, capOpenings, roofClash, fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME };
+  N.TplPlus = { applyFix, afterFurn, fixOf, capOpenings, roofClash, fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME, wizardPlan, wizardOk };
   Object.defineProperty(N, 'TEMPLATES_PLUS', { get: all, configurable: true });
 })();

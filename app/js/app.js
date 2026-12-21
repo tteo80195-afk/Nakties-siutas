@@ -572,8 +572,18 @@
           if (v === 'copy') return this.busy('Kuriamas ' + N.levelName(idx).toLowerCase() + '…', () => { this.copyOutline(from, idx); this.setLevel(idx); this.commit(); }); // kritikas 3 (3)
           this.setLevel(idx);
           this.commit();
+          this.offerStairs(idx);
         });
-      } else { this.setLevel(idx); this.commit(); }
+      } else { this.setLevel(idx); this.commit(); this.offerStairs(idx); }
+    },
+    /** Kritikas A6: tuščias naujas aukštas / rūsys – iškart pasiūlomi laiptai (viršutiniam – apatiniame aukšte), rūsiui – kaip juos įdėti. */
+    offerStairs(idx) {
+      const p = this.p, lower = idx > 0 ? idx - 1 : idx;
+      if ((p.items || []).some((it) => (N.ITEMS[it.cat] || {}).stairs && (it.level || 0) === lower)) return;
+      if (N.Apsaugos && N.Apsaugos.stairIssues(p).length) return; // jau parodyta po commit
+      const name = N.levelName(idx);
+      if (idx > 0 && N.autoStair && N.autoStair(p, lower)) return this.toast(N.t('{l} nepasiekiamas – nėra laiptų.', { l: name }), N.t('Pridėti laiptus'), () => { const q = N.autoStair(this.p, lower); if (q) { this.p.items.push(q); this.commit(); } });
+      this.toast(N.t('{l} nepasiekiamas – nėra laiptų.', { l: name }) + ' ' + N.t('Nubraižykite holą ar koridorių ({l}) ir įdėkite laiptus: „Baldai“ → „Laiptai“.', { l: N.levelName(lower).toLowerCase() }));
     },
     /** Kritikas 3 (3): ilgas veiksmas (aukšto kopijavimas, šablonas) – „Kuriama…“ uždanga, kol perpiešiamas 2D ir 3D (ne pilkas ekranas). */
     busy(label, fn) {
@@ -685,6 +695,7 @@
       }
       this.p.openings.push(o);
       this.commit();
+      if (!this.p.openings.includes(o)) return; // A3: ant kitos angos ir vietos sienoje nėra – nepadėta (pranešimas – N.Apsaugos)
       this.select({ kind: 'opening', id: o.id });
       this.checkWindows();
     },
@@ -716,6 +727,7 @@
 
     /* ---------- Žymėjimas ---------- */
     select(sel) {
+      if (this.fieldNote && !(sel && sel.id === this.fieldNote.room)) this.fieldNote = null;
       this.sel = sel;
       if (this.v3) this.v3.select(sel && sel.id ? sel : null);
       this.plan.render();
@@ -1073,6 +1085,48 @@
       return r.pts.every((a, i) => { const b = r.pts[(i + 1) % 4]; return a[0] === b[0] || a[1] === b[1]; });
     },
     // Pakeičia stačiakampio kambario plotį (ax 'w') ar ilgį (ax 'h'), stumdamas dešinę / apatinę sieną kartu su kaimynais.
+    /** K1 / P2 / P3: kambario plotis ar ilgis laukeliu – apkerpamas iki didžiausio leistino (plotas, kraštinių santykis, koridoriaus ilgis,
+        sklypo riba, gretimi kambariai) ir prie lauko rodoma kodėl (lieka, kol uždaroma ✕ ar pažymimas kitas objektas). */
+    fitRoomSize(r, ax, want, fid) {
+      const A = N.Apsaugos, bb = G.bbox(r.pts), cur = ax === 'w' ? bb.w : bb.h, other = ax === 'w' ? bb.h : bb.w;
+      const R = A && A.sideRange ? A.sideRange(r, other) : { lo: 60, hi: N.SIZE_MAX.side };
+      let v = Math.round(want), why = null;
+      if (v > R.hi && v > cur) { v = Math.max(cur, R.hi); why = R.why; } else if (v < R.lo && v < cur) { v = Math.min(cur, R.lo); why = R.whyLo; }
+      if (v !== cur) {
+        const res = this.sizeTrial(r, ax, v);
+        if (res !== 'ok') { // didžiausias pavykstantis tarp dabartinio ir norimo
+          let a = cur, b = v;
+          while (Math.abs(b - a) > 1) { const m = Math.round((a + b) / 2); if (this.sizeTrial(r, ax, m) === 'ok') a = m; else b = m; }
+          v = a; why = res;
+        }
+      }
+      const lab = ax === 'w' ? N.t('Plotis') : N.t('Ilgis');
+      this.fieldNote = why ? { room: r.id, id: fid, msg: N.t('{f} apribotas iki {v} m: {w}.', { f: lab, v: N.fmtM(v), w: A && A.whyText ? A.whyText(why, r) : '' }) } : null;
+      if (v !== cur) this.setRoomSize(r, ax, v); else this.renderPanel();
+    },
+    /** Bandomasis dydžio keitimas be įrašo: 'ok', 'site' (išeitų už sklypo), 'ratio' / 'len' (per siauras / per ilgas), 'stuck' (gretimas apsiverstų). */
+    sizeTrial(r, ax, val) {
+      const bb = G.bbox(r.pts), delta = Math.round(val - (ax === 'w' ? bb.w : bb.h));
+      if (!delta) return 'ok';
+      const edge = ax === 'w' ? r.pts.filter((v) => v[0] === bb.x1) : r.pts.filter((v) => v[1] === bb.y1);
+      if (edge.length !== 2) return 'stuck';
+      const p = this.p, d = { orig: N.clone(p.rooms), origO: N.clone(p.openings), origI: N.clone(p.items) };
+      const info = N.Apsaugos && N.Apsaugos.shapeInfo ? N.Apsaugos.shapeInfo(p, r.level) : null;
+      const li = this.plan.li, ch = this.changed;
+      this.changed = () => {};
+      this.plan.li = r.level;
+      try {
+        if (this.plan.moveSegment(d, edge[0], edge[1], ax === 'w' ? delta : 0, ax === 'h' ? delta : 0, { altKey: true }) === false) return 'stuck';
+        const bad = info && N.Apsaugos.shapeBad(p, r.level, info, true);
+        return bad ? bad.why : 'ok';
+      } finally {
+        p.rooms.forEach((q, i) => { if (d.orig[i]) q.pts = d.orig[i].pts; });
+        p.openings.forEach((q, i) => { const o = d.origO[i]; if (o) { q.x = o.x; q.y = o.y; } });
+        p.items.forEach((q, i) => { const o = d.origI[i]; if (o) { q.x = o.x; q.y = o.y; } });
+        this.plan.li = li;
+        this.changed = ch;
+      }
+    },
     setRoomSize(r, ax, val) {
       const bb = G.bbox(r.pts);
       const delta = Math.round(val - (ax === 'w' ? bb.w : bb.h));
@@ -1098,9 +1152,9 @@
       const rtag = !out && N.Slaptas && N.Slaptas.tag ? N.Slaptas.tag(p, r) : ''; // kritikas 4 (7): „Svetainė (slaptas įėjimas)“ – žyma sąsajoje, name nekeičiamas
       let h = `<div><h2>${out ? 'Lauko zona' : 'Patalpa'}</h2><label class="f">Pavadinimas<input id="f-name" type="text" value="${esc(r.name || '')}"></label>${rtag ? `<p class="rtag" data-rtag>${esc(N.roomLabel(r, p))}</p>` : ''}
         <div class="kpi" style="margin-top:10px"><div class="hi"><b>${f1(net)} m²</b><span>${out ? 'plotas' : 'naudingasis plotas'}</span></div>${!out && floorA - net > 0.05 ? `<div title="Grindys įrengiamos visame plote; dalis žemiau 1,6 m į plotą neįskaičiuojama (STR 2.02.01:2004 4.24 p.)"><b>${f1(floorA)} m²</b><span>grindų plotas (su dalimi žemiau 1,6 m)</span></div>` : ''}<div><b>${f1(bb.w / 100)}×${f1(bb.h / 100)}</b><span>m (pagal sienų ašis)</span></div></div>
-        ${this.rectRoom(r) && !this.locked ? `<div class="g2" style="margin-top:10px"><label class="f">Plotis, m<input id="f-rw" type="text" inputmode="decimal" value="${N.fmtM(bb.w)}"></label><label class="f">Ilgis, m<input id="f-rh" type="text" inputmode="decimal" value="${N.fmtM(bb.h)}"></label></div><p class="mu">Keičiama dešinė arba apatinė siena; gretimi kambariai prisitaiko.</p>` : ''}
+        ${this.rectRoom(r) && !this.locked ? `<div class="g2" style="margin-top:10px"><label class="f">Plotis, m<input id="f-rw" type="text" inputmode="decimal" value="${N.fmtM(bb.w)}"></label><label class="f">Ilgis, m<input id="f-rh" type="text" inputmode="decimal" value="${N.fmtM(bb.h)}"></label></div>${this.fieldNote && this.fieldNote.room === r.id ? `<p class="fnote" role="status" data-fnote="${this.fieldNote.id}">${esc(this.fieldNote.msg)}<button class="x" data-act="fnote-x" title="Uždaryti" aria-label="Uždaryti">✕</button></p>` : ''}<p class="mu">Keičiama dešinė arba apatinė siena; gretimi kambariai prisitaiko.</p>` : ''}
         ${!out && !(N.isSpace && N.isSpace(r)) ? `<label class="f builder-only" style="margin-top:8px" title="Neprivaloma: žemesnės lubos šioje patalpoje. Aukštesnėms – viršutiniame aukšte virš patalpos nubraižykite „Tuštumą (antresolę)“.">Lubų aukštis, cm<input id="f-ceilh" type="number" min="200" max="${(N.getLevel(this.p, r.level) || {}).height || 280}" placeholder="${(N.getLevel(this.p, r.level) || {}).height || 280} (kaip aukšto)" value="${+r.ceilH > 0 ? +r.ceilH : ''}"></label>` : ''}
-        <div class="types">${order.map((k) => `<button class="ty${r.type === k ? ' on' : ''}" data-settype="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${N.ROOM_TYPES[k].name}</button>`).join('')}</div></div>`;
+        <div class="types">${order.map((k) => `<button class="ty${r.type === k ? ' on' : ''}" data-settype="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${k === 'hall' ? 'Prieškambaris / holas' : N.ROOM_TYPES[k].name}</button>`).join('')}</div></div>`; // P5: šablonų „Holas“ – tas pats tipas
       if (N.Norms && !out) h += N.Norms.ui.roomInfo(this, r); // šviesa, langų kryptys, aukštis po šlaitu
       if (N.Span && N.Span.roomPanelHTML && !out) h += N.Span.roomPanelHTML(this, r); // V2-E5: perdangos plokščių kryptis
       h += this.finishBlock(r, this.step !== 'finish');
@@ -2282,6 +2336,7 @@
         if (a.startsWith('tool-')) return this.setTool(a.slice(5));
         if (a === 'del') return this.deleteSel();
         if (a === 'dup') return this.duplicateSel();
+        if (a === 'fnote-x') { this.fieldNote = null; return this.renderPanel(); } // P3: atmesto / apkirpto dydžio paaiškinimas uždaromas tik ranka
         if (a === 'splitv' || a === 'splith') return this.splitRoom(this.selObj(), a === 'splitv' ? 'x' : 'y');
         if (a === 'rot') return this.rotateSel(90);
         if (a === 'pitchmin' && N.RoofGeo) { const w = N.RoofGeo.pitchWarn(p.roof, p); if (w) { p.roof.pitch = Math.max(+p.roof.pitch || 0, w.min); (p.roof.edges || []).forEach((c) => { if (c.pitch != null && c.pitch < w.min) c.pitch = w.min; }); return this.commit(); } return; } // T62: ir savo nuolydžio kraštinės
@@ -2396,10 +2451,9 @@
       if (live && el.type === 'text' && id !== 'f-name') return;
       if ((id === 'f-rw' || id === 'f-rh') && o && this.sel.kind === 'room') { // E1: kambario dydis metrais (5,0 arba 5.0), kaip pagalboje ir plane
         if (live || this.locked) return;
-        const m = N.parseM(v), bb = G.bbox(o.pts), ax = id === 'f-rw' ? 'w' : 'h';
-        const err = m == null || m <= 0 ? N.t('Įveskite skaičių metrais, pvz. 4,5.') : N.roomSizeErr(G.rectPts(0, 0, ax === 'w' ? m : bb.w, ax === 'h' ? m : bb.h));
-        if (err) { this.toast(err); this.renderPanel(); return; }
-        this.setRoomSize(o, ax, N.clamp(m, 60, N.SIZE_MAX.side)); return;
+        const m = N.parseM(v), ax = id === 'f-rw' ? 'w' : 'h';
+        if (m == null || m <= 0 || !isFinite(m)) { this.fieldNote = { room: o.id, id, msg: N.t('Įveskite skaičių metrais, pvz. 4,5.') }; this.renderPanel(); return; }
+        return this.fitRoomSize(o, ax, m, id); // K1, P2, P3: sustabdoma ties riba, priežastis – prie lauko
       }
       if (id === 'f-ceilh' && o && this.sel.kind === 'room') { // E13b: patalpos lubų aukštis (≤ aukšto); tuščia – kaip aukšto
         const H = (N.getLevel(p, o.level) || {}).height || 280, c = Math.round(+el.value);
