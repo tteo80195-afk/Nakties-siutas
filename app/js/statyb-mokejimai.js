@@ -152,7 +152,8 @@
     const rule = `Avansas ${fn(P.opts.adv)} % etapo medžiagų vertės, sulaikoma ${fn(P.opts.ret, P.opts.ret % 1 ? 1 : 0)} %, apmokėjimo terminas ${P.opts.term} d.`;
     head('Mokėjimų grafikas', ADVICE, [['Data', 0], ['Etapas', 24], ['Mokėjimas', 70], ['Suma', 150, true], ['Sąlyga', 156], ['Apmokėta', 236], ['Parašas', 258]]);
     P.pays.forEach((x) => { row([x.date, x.step, x.label, eur(x.amount), x.kind === 'adv' ? x.cond : x.ready ? 'patikros atliktos – galima mokėti' : 'mokėti ' + x.cond, x.paid || '']); doc.setDrawColor(200, 204, 210); doc.setLineWidth(0.15); if (!x.paid) doc.line(M + 236, y - 3.6, M + 254, y - 3.6); doc.line(M + 258, y - 3.6, W - M, y - 3.6); });
-    row(['', '', 'IŠ VISO', eur(P.total), rule], true);
+    row(['', '', 'IŠ VISO', eur(P.total)], true);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); mut(); doc.text(lt(rule), M, y + 1.5); y += 6;
     head('Medžiagų pirkimas pagal pristatymo terminus', 'Užsakyti iki = darbų pradžia − pristatymo terminas (KAINŲ pirkimų sąrašas). ' + rule, [['Etapas', 0], ['Užsakyti iki', 70], ['Pristatymo terminas, d.', 104], ['Darbų pradžia', 146], ['Medžiagų vertė', 218, true], ['Avansas', 262, true]]);
     P.buy.forEach((b) => row([b.step, b.order, String(b.lead), b.start, eur(b.mat), eur(b.adv)]));
     row(['IŠ VISO', '', '', '', eur(P.mat), eur(P.adv)], true);
