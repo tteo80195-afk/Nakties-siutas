@@ -199,6 +199,7 @@
     const up = lv.filter((l) => l.idx >= 0).length, dn = lv.filter((l) => l.idx < 0).length;
     const beds = rooms.filter((r) => /^(bedroom|kids|guest)$|miegam/i.test(String(r.type || '')) || /miegam/i.test(String(r.name || ''))).length;
     const picks = [];
+    if (N.Levels && N.Levels.mode && N.Levels.MODES) { const m = N.Levels.mode(p), ml = (N.Levels.MODES.find((x) => x[0] === m) || [])[1]; if (ml) picks.push([t('Kainos lygis'), t(ml)]); } // K: p.ui.quality
     picks.push([t('Aukštai'), up + (dn ? ' + ' + t('rūsys') + (dn > 1 ? ' ×' + dn : '') : '')]);
     picks.push([t('Patalpos'), rooms.length + (beds ? ' · ' + t('miegamieji') + ' ' + beds : '')]);
     const M = N.MAT || {}, ex = p.exterior || {}, rf = p.roof || {};
@@ -238,6 +239,7 @@
         <div class="ek-k-pr"><span>${esc(t('Kaina'))}</span><b>${esc(price)}</b>${S.lo != null ? `<small>${esc(t('tikėtinas intervalas su rizikomis'))}</small>` : ''}</div>
         <div><span>${esc(t('Statybos trukmė'))}</span><b>${esc(dur)}</b></div>
       </div>
+      ${N.Levels && N.Levels.switchHtml ? `<div class="ek-lv">${N.Levels.switchHtml(A.p)}</div>` : ''}
       <dl class="ek-picks">${S.picks.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       <div class="ek-act doc-top" data-doctop="1"><button class="btn pri" data-act="docsave">${esc(t('Išsaugoti'))}</button><button class="btn" data-act="docvers">${esc(t('Palyginti variantus'))}</button><button class="btn" data-act="xlsx" title="${esc(t('Excel: sąmata, kiekiai (pirkinių sąrašas), etapai'))}">${esc(t('Sąmata ir pirkinių sąrašas'))}</button></div>
     </section>`;
@@ -267,6 +269,35 @@
       return `${sum}<details class="ek-dl"><summary><b>${esc(t('Atsisiųsti'))}</b><span class="mu">${esc(t('PDF, brėžiniai, sąmata Excel, pirkinių sąrašas, 3D modeliai'))}</span></summary>${base}</details>`;
     };
   }
+
+  /* ---------- 5) Kokybės lygis (K: N.Levels, simui.js #lvsel) – matomas jungiklis po kainos juosta ----------
+     Logika – K: mygtukas nustato K <select id="lvsel"> reikšmę ir iššaukia jo „change“ (N.Levels.set, toast). Select'as perkeliamas
+     iš antraštės čia (antraštėje 1280 px jis išstumdavo „Atšaukti / Pagalba / Meniu“), lieka DOM'e (testai, AI agentai). */
+  function syncLv() {
+    const sel = $('#lvsel'), ps = $('#pstrip');
+    if (!sel || !ps || !N.Levels || !N.Levels.MODES) return;
+    let box = $('#ekLv');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ekLv'; box.className = 'eklv'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', t('Kokybės lygis'));
+      box.title = t('Kokybės lygis: Ekonomiškai / Optimaliai / Premium / Rinksiuosi pats – visi konstrukcijos mazgai perjungiami, kaina ir trukmė perskaičiuojamos');
+      box.innerHTML = `<span class="eklv-k">${esc(t('Lygis'))}</span><div class="eklv-b">${N.Levels.MODES.map(([k, l]) => `<button type="button" data-eklv="${k}" aria-pressed="false">${esc(t(l))}</button>`).join('')}</div>`;
+      box.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-eklv]'), sl = $('#lvsel');
+        if (!b || !sl) return;
+        sl.value = b.dataset.eklv;
+        sl.dispatchEvent(new Event('change', { bubbles: true }));
+        setTimeout(syncLv, 30);
+      });
+      ps.after(box);
+    }
+    if (sel.parentNode !== box) box.appendChild(sel);
+    const m = sel.value;
+    box.querySelectorAll('[data-eklv]').forEach((b) => { const on = b.dataset.eklv === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    const hide = !!(sel.hidden || ps.hidden);
+    if (box.hidden !== hide) box.hidden = hide;
+  }
+  E.syncLv = syncLv;
 
   /* ---------- paleidimas ---------- */
   function init() {
@@ -302,6 +333,8 @@
     });
     window.addEventListener('resize', () => { if (E._moreOn) setMore(false); });
     // N.Shell / N.App gali būti paruošti vėliau
+    setInterval(syncLv, 700); // K select'as kuriamas ir atnaujinamas per A.renderWallet – pigus sinchronizavimas
+    document.addEventListener('change', (e) => { if (e.target && e.target.id === 'lvsel') setTimeout(syncLv, 0); });
     let n = 0;
     const iv = setInterval(() => { patchShell(); patchDocs(); if ((N.Shell && N.Shell._ek && N.App && N.App._ekDocs) || ++n > 50) clearInterval(iv); }, 100);
   }
