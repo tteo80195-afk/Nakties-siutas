@@ -708,6 +708,17 @@
     const c = S.cash(m.plan), mk = N.Pro ? +N.Pro.s.markup || 0 : 0;
     return `<div class="cashw">${c.svg}</div><table class="ovt"><thead><tr><th>${t('Mėnuo')}</th><th style="text-align:right">${t('Savikaina')}</th><th style="text-align:right">${t('Kaupiamoji')}</th><th style="text-align:right">${t('Kaina klientui')}</th><th style="text-align:right">${t('Kaupiamoji klientui')}</th></tr></thead><tbody>${c.months.map((r) => `<tr><td>${r.year}-${String(r.month + 1).padStart(2, '0')}</td><td style="text-align:right">${Eu(r.cost)}</td><td style="text-align:right">${Eu(r.cum)}</td><td style="text-align:right">${Eu(r.cost * (1 + mk / 100))}</td><td style="text-align:right">${Eu(r.cum * (1 + mk / 100))}</td></tr>`).join('')}</tbody></table><p class="mu">${t('Pinigų srautas – pagal etapų mokėjimo grafiką; antkainis {k} %.', { k: mk })}</p>`;
   };
+  /* Mokėjimų grafikas (tipinė praktika, data/orders/mokejimai.json; ne teisinis patarimas): avansas, etapų mokėjimai po akto, sulaikyta dalis; klientui – su antkainiu. */
+  const cashBase = B.cashHtml;
+  B.cashHtml = function (m) {
+    let h = cashBase.call(this, m), pay = null;
+    try { const mk = N.Pro ? +N.Pro.s.markup || 0 : 0; pay = S.payments && N.PAY_TERMS ? S.payments(m.plan, { preset: 'tipinis', scale: 1 + mk / 100 }) : null; } catch (e) { N.reportError && N.reportError('simui.payments', e); }
+    if (!pay) return h;
+    const Eu = (v) => (N.fmtMoney ? N.fmtMoney(v) : Math.round(v) + ' €'), TT = N.PAY_TERMS.terms, src = [TT.advance, TT.stagePayment, TT.retention, TT.loan].map((x) => x.sources || []).reduce((a, b) => a.concat(b), []);
+    h += `<h3 style="margin:10px 0 4px">${t('Mokėjimų grafikas (kliento mokėjimai)')}</h3><table class="ovt"><thead><tr><th>${t('Data')}</th><th>${t('Mokėjimas')}</th><th style="text-align:right">${t('Suma')}</th></tr></thead><tbody>${pay.events.map((e) => `<tr><td>${e.date.toLocaleDateString(N.LOCALE)}</td><td>${t(e.short)}${e.stage ? ' – ' + t(e.stage) : ''}</td><td style="text-align:right">${Eu(e.amount)}</td></tr>`).join('')}</tbody></table>`;
+    h += `<p class="mu">${t('Avansas {a} %, sulaikoma {r} %, mokėjimas per {d} darbo d. po etapo akto. Rangovo didžiausia finansavimo spraga be paskolos: {g}.', { a: Math.round(pay.terms.advance * 100), r: Math.round(pay.terms.retention * 100), d: pay.terms.payDelay, g: Eu(pay.peakGap) })} <b>${t(pay.disclaimer)}</b></p><details><summary>${t('Šaltiniai')}</summary><ul class="mu">${src.map((x) => `<li><a href="${x.url}" target="_blank" rel="noopener">${t(x.t)}</a> (${x.date})</li>`).join('')}</ul></details>`;
+    return h;
+  };
   /* Darbo įkainių lentelė (€/val. pagal specialybę) – statybininkas gali keisti; saugoma N.Pro.s.rates (įmonės nustatymuose). Numatytasis = sąmatos įkainis (darbas € ÷ valandos). */
   const SPEC = [['found', 'Žemės ir betono darbai (betonuotojas)'], ['prep', 'Paruošiamieji, dokumentai'], ['shell', 'Mūrininkas / karkasininkas'], ['roof', 'Stogdengys'], ['openings', 'Langų ir durų montuotojas'], ['mep', 'Santechnikas / elektrikas'], ['facade', 'Fasadininkas'], ['interior', 'Apdailininkas (tinkuotojas, dažytojas)'], ['furniture', 'Baldų montuotojas'], ['landscape', 'Aplinkos darbininkas']];
   /* Darbo valandos kainos LT (€/val., kaina užsakovui su PVM) pagal darbų rūšį – intervalai su šaltiniais; naudojami „Darbo įkainių lentelėje“ palyginimui su sąmatos įkainiu (darbas ÷ valandos).

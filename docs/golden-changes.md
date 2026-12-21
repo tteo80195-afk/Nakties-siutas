@@ -5,39 +5,39 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 274 524 € (**+19,50 %**; šablonų pokytis +10,10 % … +31,67 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 9,9 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 359 341 € (**+20,72 %**; šablonų pokytis +15,08 % … +33,52 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 15,2 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 309 196 | +20,08 % | 8,7 % |
-| barn-15 | 248 894 | 283 630 | +13,96 % | 8,6 % |
-| barn-90 | 195 642 | 226 140 | +15,59 % | 9,0 % |
-| cabin-40 | 122 224 | 145 730 | +19,23 % | 11,2 % |
-| drugelis-110 | 206 824 | 246 079 | +18,98 % | 8,7 % |
-| dviaukstis-180 | 292 600 | 356 873 | +21,97 % | 11,8 % |
-| dviaukstis-terasa | 249 009 | 293 533 | +17,88 % | 8,3 % |
-| dvibutis | 327 747 | 390 915 | +19,27 % | 10,2 % |
-| erdvus-120 | 218 822 | 258 681 | +18,22 % | 10,1 % |
-| jaukus-80 | 158 862 | 189 579 | +19,34 % | 10,3 % |
-| keturslaitis-140 | 241 578 | 293 481 | +21,49 % | 9,4 % |
-| klasika-mansarda | 248 898 | 278 271 | +11,80 % | 8,8 % |
-| kompaktiskas-110 | 187 515 | 223 016 | +18,93 % | 11,6 % |
-| kubas-160 | 279 994 | 328 296 | +17,25 % | 9,4 % |
-| l-150 | 245 908 | 296 224 | +20,46 % | 9,8 % |
-| mansarda-130 | 243 807 | 268 430 | +10,10 % | 9,1 % |
-| miesto-3 | 252 416 | 295 295 | +16,99 % | 7,6 % |
-| mini-barn-60 | 151 209 | 188 016 | +24,34 % | 9,5 % |
-| pusantro-160 | 276 411 | 311 565 | +12,72 % | 9,8 % |
-| seimos-100 | 180 689 | 218 687 | +21,03 % | 10,0 % |
-| skandinaviskas-120 | 225 792 | 273 605 | +21,18 % | 9,3 % |
-| sodyba-pirtis | 214 193 | 260 102 | +21,43 % | 9,2 % |
-| su-garazu-120 | 193 824 | 235 701 | +21,61 % | 10,5 % |
-| su-garazu-180 | 306 709 | 379 325 | +23,68 % | 14,2 % |
-| su-kabinetu-garazu | 328 477 | 432 515 | +31,67 % | 12,3 % |
-| su-rusiu | 305 044 | 354 962 | +16,36 % | 9,3 % |
-| vienslaitis-100 | 185 833 | 225 117 | +21,14 % | 9,7 % |
-| vila-220 | 388 237 | 479 261 | +23,45 % | 13,3 % |
-| zalias-130 | 189 753 | 232 297 | +22,42 % | 8,5 % |
+| atriumas-170 | 257 501 | 312 295 | +21,28 % | 14,3 % |
+| barn-15 | 248 894 | 288 470 | +15,90 % | 12,9 % |
+| barn-90 | 195 642 | 226 239 | +15,64 % | 9,9 % |
+| cabin-40 | 122 224 | 145 829 | +19,31 % | 12,6 % |
+| drugelis-110 | 206 824 | 243 989 | +17,97 % | 12,4 % |
+| dviaukstis-180 | 292 600 | 362 383 | +23,85 % | 19,9 % |
+| dviaukstis-terasa | 249 009 | 295 766 | +18,78 % | 12,7 % |
+| dvibutis | 327 747 | 393 413 | +20,04 % | 13,8 % |
+| erdvus-120 | 218 822 | 261 039 | +19,29 % | 15,3 % |
+| jaukus-80 | 158 862 | 191 975 | +20,84 % | 17,5 % |
+| keturslaitis-140 | 241 578 | 296 507 | +22,74 % | 14,8 % |
+| klasika-mansarda | 248 898 | 286 444 | +15,08 % | 19,2 % |
+| kompaktiskas-110 | 187 515 | 224 855 | +19,91 % | 16,3 % |
+| kubas-160 | 279 994 | 327 137 | +16,84 % | 15,5 % |
+| l-150 | 245 908 | 299 009 | +21,59 % | 15,1 % |
+| mansarda-130 | 243 807 | 284 746 | +16,79 % | 20,7 % |
+| miesto-3 | 252 416 | 301 870 | +19,59 % | 18,5 % |
+| mini-barn-60 | 151 209 | 188 116 | +24,41 % | 10,6 % |
+| pusantro-160 | 276 411 | 320 905 | +16,10 % | 20,5 % |
+| seimos-100 | 180 689 | 221 002 | +22,31 % | 15,9 % |
+| skandinaviskas-120 | 225 792 | 273 705 | +21,22 % | 10,1 % |
+| sodyba-pirtis | 214 193 | 260 202 | +21,48 % | 10,0 % |
+| su-garazu-120 | 193 824 | 238 102 | +22,84 % | 16,3 % |
+| su-garazu-180 | 306 709 | 383 044 | +24,89 % | 19,5 % |
+| su-kabinetu-garazu | 328 477 | 438 577 | +33,52 % | 19,5 % |
+| su-rusiu | 305 044 | 358 567 | +17,55 % | 14,5 % |
+| vienslaitis-100 | 185 833 | 220 683 | +18,75 % | 17,1 % |
+| vila-220 | 388 237 | 482 075 | +24,17 % | 16,6 % |
+| zalias-130 | 189 753 | 232 396 | +22,47 % | 9,4 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -815,3 +815,21 @@ K sprendimas (Variantai pastebėjimas: klinkeris vs tinkas, architektura.csv): F
 skaičiavimas – prices.js eilutės (est, preliminari). Poveikis: visi šablonai su tinku (+≈ 1–2 %), su klinkeriu / fibrocementu – pagal medžiagas. Testas tests/kainos-fasadai.js.
 
 | 2026-12-21 | X: mansardos (lūžtinio) stogo priedas – KAINOS ARCH-15 už viršutinio aukšto grindų m² (karkasas, šiltinimas nuožulnioms sienoms, dormerių linijos); ilgėja statybos terminas (laikinas šildymas GRF-SIL) | mansarda-130 | roof (ARCH-15-O), interior (GRF-SIL), mep | 268 430 € | 284 738 € (+6,08 %) | Mansardos stogas turi papildomą konstrukciją virš įprasto šlaitinio stogo (Kokybė BAIGTA 25); kiekis – 121 m² grindų, kaina 60 + 50 €/m² (O lygis) × 1,1 rinka; prielaida – tikslinama |
+
+## K: mansardos priedas ARCH-15 (2026-12-21)
+
+Išorė (darbas/isore) mansardos stogui prideda ARCH-15 eilutę (viršutinio aukšto grindų m²). K sumažino ARCH-15 (O 110 → 50 €/m², stogo konstrukcija jau STO-05 – kad
+nebūtų dvigubo skaičiavimo): mansarda-130 +3,0 % (ARCH-15-O 121 m² ≈ 6,7 tūkst. €; GRF-SIL +4,8 tūkst. € – laikino šildymo kaina pagal pailgėjusį stogo etapą). Kitų šablonų pokyčių nėra.
+
+## K: saulės elektrinė ant stogo – NAM-SAE-02 (2026-12-21)
+
+K sprendimas (koordinatorius: PV pagal kWp su inverteriu ir montavimu): sąmatos eilutė ELE-06 (590 €/kW) pakeista NAM-SAE-02-E|O|P (3 lygiai; O 620 €/kW pagal ENA 2026 II ketv.
+vidurkį 591 €/kW; moduliai, inverteris, konstrukcija, montavimas). Poveikis: šablonai su saulės elektrine (cabin-40, jaukus-80 ir kt.) +0,05–0,1 %. Parama – tik informacinė pastaba, suma nesikeičia.
+
+| 2026-12-21 | X: mansardos ARCH-15 priedas grąžintas į sąmatą – KAINOS `ArchPrice.lines` apvalkalas jį buvo išmetęs; `N.IsoreArch.extraLines` + 1 eilutė pricebook.js (kartu grįžta ir GRF-SIL dėl ilgesnio termino) | mansarda-130 | roof (ARCH-15-O), interior (GRF-SIL), mep | 276 295 € | 292 603 € (+5,90 %) | Tas pats, kas ankstesniame X įraše (+6,08 %): 121 m² × (60 + 50) €/m² × rinka; tik bazė šiuo metu aukštesnė po K kainų pataisų. Jokių kitų šablonų pokyčių nėra. |
+| 2026-12-21 | I (f4ad1323): lubų šviestuvai virš laiptų angos perkeliami į kambarį už angos (arba šalinami) – keičiasi šviestuvų kabelių ilgis | barn-15 | mep ELE-40 260 → 253 m | 288 488 € | 288 470 € (−0,01 %) | Šviestuvas nebekabo ore virš laiptų angos; kabelių trasa iki naujos vietos |
+| 2026-12-21 | I (f4ad1323): lubų šviestuvai virš laiptų angos perkeliami į kambarį už angos (arba šalinami) – keičiasi šviestuvų kabelių ilgis | klasika-mansarda | mep ELE-40 ±1–3 m | 286 447 € | 286 444 € (−0,00 %) | Šviestuvas nebekabo ore virš laiptų angos; kabelių trasa iki naujos vietos |
+| 2026-12-21 | I (f4ad1323): lubų šviestuvai virš laiptų angos perkeliami į kambarį už angos (arba šalinami) – keičiasi šviestuvų kabelių ilgis | dviaukstis-terasa | mep ELE-40 ±1–3 m | 295 768 € | 295 766 € (−0,00 %) | Šviestuvas nebekabo ore virš laiptų angos; kabelių trasa iki naujos vietos |
+| 2026-12-21 | I (f4ad1323): lubų šviestuvai virš laiptų angos perkeliami į kambarį už angos (arba šalinami) – keičiasi šviestuvų kabelių ilgis | miesto-3 | mep ELE-40 ±1–3 m | 301 865 € | 301 870 € (+0,00 %) | Šviestuvas nebekabo ore virš laiptų angos; kabelių trasa iki naujos vietos |
+| 2026-12-21 | I (f4ad1323): lubų šviestuvai virš laiptų angos perkeliami į kambarį už angos (arba šalinami) – keičiasi šviestuvų kabelių ilgis | dviaukstis-180 | mep ELE-40 ±1–3 m | 362 375 € | 362 383 € (+0,00 %) | Šviestuvas nebekabo ore virš laiptų angos; kabelių trasa iki naujos vietos |
+| 2026-12-21 | I (f4ad1323): lubų šviestuvai virš laiptų angos perkeliami į kambarį už angos (arba šalinami) – keičiasi šviestuvų kabelių ilgis | pusantro-160 | mep ELE-40 ±1–3 m | 320 897 € | 320 905 € (+0,00 %) | Šviestuvas nebekabo ore virš laiptų angos; kabelių trasa iki naujos vietos |

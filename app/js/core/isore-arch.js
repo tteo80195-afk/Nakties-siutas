@@ -197,6 +197,36 @@
         V('mini-led-sienoje', 'Mažas įleidžiamas LED žymeklis', 'Small recessed LED marker', { kind: 'marker', rc: '#2f3338', lm: 120, h: 60, w: 8 }, 0.5),
       ],
     },
+    evcharger: {
+      name: 'Elektromobilio įkroviklis (lauke)', en: 'EV charger (outdoor)', level: 'ground', w: 30, d: 16, h: 125, anchor: 'garage', codes: 'ev',
+      variants: [
+        V('sieninis-7kw-baltas', 'Sieninis 7,4 kW, baltas', 'Wall box 7.4 kW, white', { kind: 'box', rc: '#f1f1ee', kw: 7.4 }, 0.85),
+        V('sieninis-11kw-juodas', 'Sieninis 11 kW, juodas', 'Wall box 11 kW, black', { kind: 'box', rc: '#1f2124', kw: 11 }, 1.0),
+        V('sieninis-22kw-kabelis', 'Sieninis 22 kW su kabeliu ir laikikliu', 'Wall box 22 kW with cable holder', { kind: 'cable', rc: '#2f3338', kw: 22 }, 1.5),
+        V('kompaktinis-mini', 'Kompaktiškas (mažas) 7,4 kW', 'Compact 7.4 kW', { kind: 'mini', rc: '#d9dadb', kw: 7.4, w: 22, h: 40 }, 0.8),
+        V('stulpelis-vienas', 'Stulpelis ant pamato, 11 kW', 'Pedestal, 11 kW', { kind: 'post', rc: '#2f3338', kw: 11, w: 24, d: 22, h: 140, ground: 1 }, 1.45),
+        V('stulpelis-dvigubas', 'Dvigubas stulpelis (2 automobiliai)', 'Twin pedestal (2 cars)', { kind: 'post2', rc: '#2f3338', kw: 22, w: 36, d: 22, h: 140, ground: 1 }, 2.3),
+        V('su-stogeliu', 'Sieninis su apsauginiu stogeliu', 'Wall box with weather canopy', { kind: 'canopy', rc: '#f1f1ee', kw: 11 }, 1.15),
+        V('sieninis-11kw-antracitas', 'Sieninis 11 kW, antracitas', 'Wall box 11 kW, anthracite', { kind: 'box', rc: '#4a4d52', kw: 11 }, 1.0),
+        V('sieninis-7kw-sidabrinis', 'Sieninis 7,4 kW, sidabrinis', 'Wall box 7.4 kW, silver', { kind: 'box', rc: '#b9bcc0', kw: 7.4 }, 0.9),
+        V('i-fasada-itaisytas', 'Įleistas į sieną (skydelis)', 'Flush wall-recessed panel', { kind: 'flush', rc: '#15171a', kw: 11, w: 26, h: 130 }, 1.3),
+      ],
+    },
+    outlet: {
+      name: 'Lauko elektros lizdas', en: 'Outdoor power socket', level: 'ground', w: 12, d: 8, h: 45, anchor: 'wall', codes: 'socket',
+      variants: [
+        V('vienas-ip44-pilkas', 'Vienas lizdas IP44, pilkas', 'Single socket IP44, grey', { kind: 'single', rc: '#8d9196' }, 1.0),
+        V('dvigubas-ip44', 'Dvigubas lizdas IP44', 'Double socket IP44', { kind: 'double', rc: '#8d9196', w: 12, h: 45 }, 1.7),
+        V('su-dangteliu-baltas', 'Su atverčiamu dangteliu, baltas', 'With flip cover, white', { kind: 'cover', rc: '#efefec' }, 1.1),
+        V('juodas-modernus', 'Juodas modernus', 'Black modern', { kind: 'single', rc: '#1b1c1e' }, 1.2),
+        V('terasos-aukstas', 'Terasai (1,2 m aukštyje)', 'Terrace height (1.2 m)', { kind: 'single', rc: '#8d9196', h: 120 }, 1.0),
+        V('trifazis-400v', 'Trifazis 400 V (CEE, raudonas)', 'Three-phase 400 V (CEE, red)', { kind: 'cee', rc: '#b3261e', w: 16, d: 12 }, 1.0),
+        V('dvigubas-juodas', 'Dvigubas lizdas IP44, juodas', 'Double socket IP44, black', { kind: 'double', rc: '#1b1c1e', w: 12, h: 45 }, 1.9),
+        V('vienas-antracitas', 'Vienas lizdas IP44, antracitas', 'Single socket IP44, anthracite', { kind: 'single', rc: '#4a4d52' }, 1.1),
+        V('lizdas-usb', 'Lizdas su USB', 'Socket with USB', { kind: 'usb', rc: '#8d9196' }, 1.3),
+        V('stulpelis-3-lizdai', 'Stulpelis su 3 lizdais (sode)', 'Garden pedestal, 3 sockets', { kind: 'post3', rc: '#2f3338', w: 14, d: 14, h: 75, ground: 1 }, 2.6),
+      ],
+    },
   };
   // EN vertimai dinaminiams pavadinimams (skydelis naudoja t())
   const en = {};
@@ -248,6 +278,10 @@
     if (spec.opening) anchor = ops.find((x) => x.o.id === spec.opening);
     else if (T.anchor === 'door' || T.anchor === 'entrance') anchor = ops.filter((x) => x.o.kind === 'door' && (T.anchor === 'entrance' ? !/garage/.test(x.o.type) : true) && (spec.side ? want(x) : true))[0];
     else if (T.anchor === 'window') anchor = ops.filter((x) => x.o.kind === 'window' && (spec.side ? want(x) : true)).sort((a, b) => b.o.w - a.o.w)[0];
+    if (!anchor && T.anchor === 'garage') { // šalia garažo vartų (kitoje pusėje nuo durų plokštės), 35 cm nuo staktos
+      const gd = ops.find((x) => x.o.kind === 'door' && /garage/.test(x.o.type || '') && (!spec.side || want(x)));
+      if (gd) { const t0 = gd.t || e2(p) * 2, off = gd.o.w / 2 + 35 + w / 2; return { level, a: [Math.round(gd.c[0] + gd.n[0] * t0 / 2 + gd.u[0] * (off - w / 2)), Math.round(gd.c[1] + gd.n[1] * t0 / 2 + gd.u[1] * (off - w / 2))], u: gd.u, n: gd.n, w, garage: gd.o.id, y: 0 }; }
+    }
     if (anchor && (!spec.side || want(anchor) || spec.opening)) {
       const x = anchor, t0 = x.t || e2(p) * 2;
       return { level, a: [Math.round(x.c[0] + x.n[0] * t0 / 2 - x.u[0] * w / 2), Math.round(x.c[1] + x.n[1] * t0 / 2 - x.u[1] * w / 2)], u: x.u, n: x.n, w, opening: x.o.id, y: x.o.kind === 'window' ? x.o.sill || 0 : 0 };
@@ -333,6 +367,106 @@
     return n;
   }
 
+  /** Saulės elektrinė ↔ inžinerija: išorės 3D modelio galia (kWp) įrašoma į p.utilities.solar (Statybininkas / normos / sąmatos ELE-06 skaito ją), o inverteris
+      auto-daiktu „pv-inverter“ pastatomas garaže (kitaip techninėje / pirmo aukšto patalpoje). Kviečiama iš N.App.commit (isore-arch-items.js) ir skydelio. */
+  function placeOnWall(p, room, w, d) {
+    const G2 = G(), pts = room.pts, ops = (p.openings || []).filter((o) => (o.level || 0) === (room.level || 0));
+    const edges = pts.map((a, i) => { const b = pts[(i + 1) % pts.length], L = G2.dist(a, b); return { a, b, L }; }).filter((e) => e.L >= w + 30).sort((x, y) => y.L - x.L);
+    for (const e of edges) {
+      const u = [(e.b[0] - e.a[0]) / e.L, (e.b[1] - e.a[1]) / e.L];
+      let n = [-u[1], u[0]]; const mid = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2];
+      if (!G2.inPoly([mid[0] + n[0] * 15, mid[1] + n[1] * 15], pts)) n = [-n[0], -n[1]];
+      for (const t of [0.5, 0.3, 0.7, 0.15, 0.85]) {
+        const c = [e.a[0] + u[0] * e.L * t, e.a[1] + u[1] * e.L * t];
+        if (ops.some((o) => Math.hypot(o.x - c[0], o.y - c[1]) < (o.w || 90) / 2 + w / 2 + 25)) continue;
+        return { x: Math.round(c[0] + n[0] * (d / 2 + 2)), y: Math.round(c[1] + n[1] * (d / 2 + 2)), rot: Math.round(Math.atan2(-n[0], n[1]) * 180 / Math.PI * 10) / 10 };
+      }
+    }
+    return null;
+  }
+  function syncPv(p) {
+    const ex = p.exterior || {}, sol = ex.solar;
+    let changed = false;
+    p.items = p.items || [];
+    const have = p.items.find((i) => i.cat === 'pv-inverter' && i.auto === 'pv');
+    if (sol && F() && F().solarModel) {
+      const m = F().solarModel(p), U = p.utilities = p.utilities || {};
+      if (m.n > 0) {
+        if (!sol.syncU) { sol.prevU = +U.solar || 0; sol.syncU = true; } if (U.pvPrev == null) U.pvPrev = sol.prevU;
+        const kw = +m.kW.toFixed(1);
+        if (+U.solar !== kw) { U.solar = kw; changed = true; }
+        if (!have) {
+          const rooms = (p.rooms || []).filter((r) => (r.level || 0) === 0 && r.pts && r.pts.length >= 3 && !(N.isOutdoor && N.isOutdoor(r)));
+          const pick = rooms.find((r) => r.type === 'garage') || rooms.find((r) => r.type === 'tech') || rooms.find((r) => r.type === 'storage') || rooms[0];
+          const def = (N.ITEMS || {})['pv-inverter'], pos = pick && def ? placeOnWall(p, pick, def.w, def.d) : null;
+          if (pos) { p.items.push(Object.assign({ id: N.uid ? N.uid('i') : 'i' + Math.random().toString(36).slice(2, 8), level: 0, cat: 'pv-inverter', auto: 'pv' }, pos)); changed = true; }
+        }
+      }
+    } else {
+      if (have) { p.items = p.items.filter((i) => i !== have); changed = true; }
+      const U2 = p.utilities; if (!sol && U2 && U2.pvPrev != null) { U2.solar = U2.pvPrev; delete U2.pvPrev; changed = true; }
+    }
+    if (changed) { p._rev = (p._rev || 0) + 1; if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p); }
+    return changed;
+  }
+
+  /* ---------- Stogo priedai: sniego užtvarai per visą karnizą (p.exterior.snowRoof) ir stogo lipynė (p.exterior.roofLadder) ---------- */
+  const SNOW_STYLES = { tube: ['Vamzdiniai (1 eilė)', 'Tubular (1 row)', 1.0, 1], tube2: ['Vamzdiniai (2 eilės)', 'Tubular (2 rows)', 1.0, 2], grille: ['Grotelės (tinklelis)', 'Grille / mesh', 1.5, 1], hooks: ['Kabliai / ledlaužiai (ruožai)', 'Snow hooks (segments)', 0.7, 1] };
+  const LADDER_STYLES = { galv: ['Cinkuota', 'Galvanised', 1.0], black: ['Juoda (dažyta)', 'Black (painted)', 1.15] };
+  Object.values(SNOW_STYLES).concat(Object.values(LADDER_STYLES)).forEach(([lt, e]) => { en[lt] = e; });
+  Object.assign(en, { 'Sniego užtvarai ant stogo': 'Roof snow guards', 'Stogo lipynė': 'Roof ladder', 'Kaminas': 'Chimney' });
+  N.I18N.en = Object.assign(N.I18N.en, en);
+  /** Karnizo grandinės (iš N.Core.facade.gutters): [{ roof, pts:[[x, y, z]…], closed }]. */
+  function eaveChains(p) {
+    const g = F() && F().gutters ? F().gutters(p) : null, out = [];
+    if (!g || g.legacy || !g.runs) return out;
+    g.runs.forEach((run) => (run.parts || [run]).forEach((ch) => { if (ch.pts && ch.pts.length >= 2) out.push({ roof: run.roof, pts: ch.pts.map((q) => [q[0], q[1], q[2] || 0]), closed: !!ch.closed }); }));
+    return out;
+  }
+  function eaveLength(p) { return eaveChains(p).reduce((s2, ch) => { let L = 0; for (let i = 0; i < ch.pts.length - 1; i++) L += G().dist(ch.pts[i], ch.pts[i + 1]); if (ch.closed && ch.pts.length > 2) L += G().dist(ch.pts[ch.pts.length - 1], ch.pts[0]); return s2 + L; }, 0) / 100; }
+  /** Stogo lipynė: šlaito parinkimas (su kaminu – tas šlaitas, kitaip didžiausias šlaitas, atsuktas nuo įėjimo) ir linija nuo karnizo iki kraigo: { a, b:[x,y,z] cm, len m, roof, up:[dx,dy] }. */
+  function roofLadder(p) {
+    const R = N.RoofGeo; if (!R || !R.model) return null;
+    const m = R.model(p), G2 = G(), chs = (p.roof && p.roof.chimneys) || [];
+    let ent = null; try { const x = F().extOpenings(p).find((q) => q.o.kind === 'door' && !/garage/.test(q.o.type || '')); ent = x ? x.n : null; } catch (e) { ent = null; }
+    let best = null;
+    m.roofs.forEach((r) => { if (!r.pitched) return; (r.faces || []).forEach((f) => {
+      if (!f.pl || !f.P2 || f.P2.length < 3) return;
+      const gl = Math.hypot(f.pl.a, f.pl.b); if (gl < 0.14) return;
+      const area = Math.abs(G2.area ? G2.area(f.P2) : G2.absArea(f.P2)), face = [-f.pl.a / gl, -f.pl.b / gl], hasCh = chs.some((c) => G2.inPoly([c.x, c.y], f.P2));
+      const score = (hasCh ? 1e9 : 0) + area * (ent ? 1.6 - (face[0] * ent[0] + face[1] * ent[1]) : 1);
+      if (!best || score > best.score) best = { score, f, gl, r, hasCh };
+    }); });
+    if (!best) return null;
+    const { f, gl, r } = best, up = [f.pl.a / gl, f.pl.b / gl], u = [-up[1], up[0]];
+    const ss = f.P2.map((q) => q[0] * u[0] + q[1] * u[1]), ts = f.P2.map((q) => q[0] * up[0] + q[1] * up[1]);
+    const s0 = Math.min(...ss), s1 = Math.max(...ss), t0 = Math.min(...ts), t1 = Math.max(...ts);
+    const ch = chs.find((c) => G2.inPoly([c.x, c.y], f.P2));
+    let sPos = ch ? ch.x * u[0] + ch.y * u[1] + (ch.w || 51) / 2 + 55 : s0 + Math.min(120, (s1 - s0) / 4);
+    sPos = Math.max(s0 + 60, Math.min(s1 - 60, sPos));
+    const P = (s2, t) => [s2 * u[0] + t * up[0], s2 * u[1] + t * up[1]], Z = (q) => f.pl.a * q[0] + f.pl.b * q[1] + f.pl.c;
+    // linijos galai – tik ten, kur taškas lieka šlaito kontūre (kraigo link trumpinama)
+    const inside = (q) => G2.inPoly(q, f.P2);
+    let ta = t0 + 28, tb = t1 - 35;
+    while (tb > ta + 80 && !inside(P(sPos, tb))) tb -= 15;
+    while (ta < tb - 80 && !inside(P(sPos, ta))) ta += 15;
+    if (tb - ta < 120) return null;
+    const qa = P(sPos, ta), qb = P(sPos, tb), A = [qa[0], qa[1], Z(qa)], B = [qb[0], qb[1], Z(qb)];
+    return { a: A, b: B, len: Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]) / 100, roof: r.id, up, u, face: f };
+  }
+  function roofAccLines(p) {
+    const ex = p.exterior || {}, out = [], PB = C.PriceBook, has = (c) => !PB || !PB.get || !!PB.get(c);
+    if (ex.snowRoof && ex.snowRoof.style && has('STD-25')) {
+      const st = SNOW_STYLES[ex.snowRoof.style] || SNOW_STYLES.tube, rows = st[3], L = eaveLength(p) * rows;
+      if (L > 0.5) { const b = { f: `${t('Sniego užtvarai ant stogo')} – ${t(st[0])}: karnizo ilgis ${(L / rows).toFixed(1).replace('.', ',')} m × ${rows} eil. (prielaida – tikslinama)`, el: [{ k: 'roof' }] }; out.push({ stage: 'roof', code: 'STD-25', qty: +L.toFixed(1), unit: 'm', basis: b, el: b.el, name: t('Sniego užtvarai ant stogo') + ' – ' + t(st[0]), mult: st[2] !== 1 ? st[2] : undefined, opts: { b, name: t('Sniego užtvarai ant stogo') + ' – ' + t(st[0]), mult: st[2] !== 1 ? st[2] : undefined } }); }
+    }
+    if (ex.roofLadder && ex.roofLadder.style) {
+      const lad = roofLadder(p), st = LADDER_STYLES[ex.roofLadder.style] || LADDER_STYLES.galv, code = has('STD-26') ? 'STD-26' : 'STD-25', mm = code === 'STD-26' ? 1 : 4; // STD-26 – siūlomas KAINOS kodas (→ K); kol jo nėra – STD-25 × 4 (prielaida)
+      if (lad && has(code)) { const nm = t('Stogo lipynė') + ' – ' + t(st[0]), b = { f: `${nm}: ${lad.len.toFixed(1).replace('.', ',')} m` + (code === 'STD-25' ? ' (kainos kodo nėra – STD-25 × 4, prielaida – tikslinama)' : ''), el: [{ k: 'roof' }] }; out.push({ stage: 'roof', code, qty: +lad.len.toFixed(1), unit: 'm', basis: b, el: b.el, name: nm, mult: +(st[2] * mm).toFixed(2), opts: { b, name: nm, mult: +(st[2] * mm).toFixed(2) } }); }
+    }
+    return out;
+  }
+
   /* ---------- Langinės ir lauko žaluzės (p.exterior.shutters / blinds): visiems išoriniams langams pagal režimą; kaina NAM-LAN-01 / NAM-ZAL-01 (KAINOS, m²) ---------- */
   const SHUTTER_STYLES = { louvre: ['Žaliuzinės (lamelinės)', 'Louvred', 1.0], panel: ['Filenginės', 'Panelled', 1.15], batten: ['Lentinės (Z formos)', 'Board-and-batten', 0.9], modern: ['Plokščios aliuminio', 'Flat aluminium', 1.25] };
   const BLIND_STYLES = { zip: ['ZIP roletai', 'ZIP screens', 1.0], raffstore: ['Raffstore žaliuzės', 'Raffstore', 1.35], roller: ['Išoriniai roletai', 'Roller shutters', 0.85] };
@@ -365,12 +499,13 @@
     one('FAS-NUM-01', ex.houseNumber && ex.houseNumber.text, 'Namo numeris (lentelė)');
     one('FAS-PAS-01', ex.mailbox, 'Pašto dėžutė');
     mk('shutter', ex.shutters, 'NAM-LAN-01', 'Langinės', SHUTTER_STYLES);
+    roofAccLines(p).forEach((l) => out.push(l));
     mk('blind', ex.blinds, 'NAM-ZAL-01', 'Lauko žaluzės / roletai', BLIND_STYLES);
     return out;
   }
 
   const ARCH = {
-    types: TYPES, TYPES, list, list0, variantOf, syncDoors, ensureDoor, SHUTTER_STYLES, BLIND_STYLES, SH_MODES, extTargets,
+    types: TYPES, TYPES, list, list0, variantOf, syncDoors, ensureDoor, syncPv, SNOW_STYLES, LADDER_STYLES, eaveChains, eaveLength, roofLadder, SHUTTER_STYLES, BLIND_STYLES, SH_MODES, extTargets,
     variants: (type) => (TYPES[type] ? TYPES[type].variants.slice() : []),
     add(p, spec) {
       spec = spec || {};
@@ -391,7 +526,11 @@
     remove(p, id) { const e = p.exterior; if (!e || !e.arch) return false; const n = e.arch.length; e.arch = e.arch.filter((q) => q.id !== id); if (!e.arch.length) delete e.arch; p._rev = (p._rev || 0) + 1; return !e.arch || e.arch.length !== n; },
     summary(p) { const by = {}; list(p).forEach((r) => { by[r.type] = (by[r.type] || 0) + 1; }); return { count: list(p).length, by }; },
     /** Sąmatos eilutės: komponentai iš esamų KAINOS kodų (STO plokštė / turėklai / stogas, STD danga, SIJ konstrukcija, LAN stiklinimas) × variantų daugiklis. */
-    lines(p) {
+    lines(p) { return ARCH.linesImpl(p, false); },
+    /** Tik tai, ko KAINOS versija (core/pricebook.js ArchPrice.lines) neįkainoja: nauji tipai (kolonada, arka, šviestuvai, EV, lizdai), langinės, žaliuzės, numeris, stogo priedai, mansarda. */
+    extraLines(p) { return ARCH.linesImpl(p, true); },
+    linesImpl(p, onlyExtra) {
+      const KSET = { balcony: 1, juliet: 1, bay: 1, porch: 1, pergola: 1, carport: 1, conservatory: 1, cornerwin: 1 };
       const out = [], PB = C.PriceBook, has = (c) => !PB || !PB.get || !!PB.get(c), nf = (x, d) => (+x).toFixed(d == null ? 1 : d).replace('.', ',');
       const cov = (N.MAT || {})[(p.roof || {}).cover] || null, covCode = cov && cov.price && has(cov.price) ? cov.price : 'STD-01', covMult = cov && cov.mult ? cov.mult : 1;
       // Mansardos (lūžtinio) stogo priedas – KAINOS ARCH-15 (už viršutinio aukšto grindų m²: papildomas karkasas, šiltinimas nuožulnioms sienoms, dormerių linijos)
@@ -402,7 +541,7 @@
       }
       list(p).forEach((a) => {
         const T = TYPES[a.type], v = variantOf(a.type, a.variant);
-        if (!T || !v) return;
+        if (!T || !v || (onlyExtra && KSET[a.type])) return;
         const pr = v.p, A = (a.w * a.d) / 1e4, per = (a.w + 2 * a.d) / 100, H = (a.h || T.h) / 100, nm = t(T.name) + ' – ' + t(v.name);
         const push = (code, qty, unit, what, f, mult) => {
           if (!has(code) || !(qty > 0.001)) return;
@@ -413,10 +552,10 @@
         const glazA = (a.type === 'bay' ? Pm * Hm * (pr.glass === 'full' ? 0.85 : 0.55) * (pr.floors === 2 ? 2 : 1) : a.type === 'conservatory' ? Pm * Math.min(H, 2.2) * 0.7 + A * (pr.roof === 'flat' ? 0.9 : 1.15) : a.type === 'cornerwin' ? ((a.w / 100) * ((a.h || T.h) / 100)) * (a.corner ? 2 : 1) : 0);
         // KAINOS `ARCH-nn-E|O|P` (Architektūros elementai): vienas kodas už visą elementą; lygis – p.exterior.tier (numatyta O); nėra kodo – komponentų būdas žemiau
         const tier = /^[EOP]$/.test((p.exterior || {}).tier) ? p.exterior.tier : 'O';
-        const AC = { facelight: ['ELE-53', 1, 'vnt', 'fasado šviestuvas', 'lauko sieninis šviestuvas IP44'], colonnade: ['ARCH-08', (pr.n || 3) * (pr.twin ? 2 : 1), 'vnt', 'kolonos', `${(pr.n || 3) * (pr.twin ? 2 : 1)} kolonos` + (pr.beam === 'pediment' ? ' su frontonu' : '')], arcade: ['ARCH-09', pr.n || 1, 'vnt', 'arkos', `${pr.n || 1} arka(-os)`], bay: ['ARCH-01', A * (pr.floors === 2 ? 2 : 1), 'm²', 'išsikišusi dalis', `${nf(A)} m² plano${pr.floors === 2 ? ' × 2 aukštai' : ''}`], balcony: ['ARCH-03', A, 'm²', 'balkonas su turėklu', `${nf(A)} m²`], juliet: ['ARCH-04', a.w / 100, 'm', 'turėklas', `${nf(a.w / 100)} m`],
+        const AC = { evcharger: ['NAM-EVC-01', 1, 'vnt', 'elektromobilio įkroviklis', `${pr.kw || 11} kW įkrovimo stotelė`], outlet: [pr.kind === 'cee' ? 'ELE-59' : 'ELE-02', 1, 'vnt', pr.kind === 'cee' ? 'trifazis lizdas' : 'lauko lizdas IP44', pr.kind === 'cee' ? 'trifazė rozetė 400 V' : 'lizdas IP44 (ELE-02 × 2 – prielaida)', pr.kind === 'cee' ? 1 : 2], facelight: ['ELE-53', 1, 'vnt', 'fasado šviestuvas', 'lauko sieninis šviestuvas IP44'], colonnade: ['ARCH-08', (pr.n || 3) * (pr.twin ? 2 : 1), 'vnt', 'kolonos', `${(pr.n || 3) * (pr.twin ? 2 : 1)} kolonos` + (pr.beam === 'pediment' ? ' su frontonu' : '')], arcade: ['ARCH-09', pr.n || 1, 'vnt', 'arkos', `${pr.n || 1} arka(-os)`], bay: ['ARCH-01', A * (pr.floors === 2 ? 2 : 1), 'm²', 'išsikišusi dalis', `${nf(A)} m² plano${pr.floors === 2 ? ' × 2 aukštai' : ''}`], balcony: ['ARCH-03', A, 'm²', 'balkonas su turėklu', `${nf(A)} m²`], juliet: ['ARCH-04', a.w / 100, 'm', 'turėklas', `${nf(a.w / 100)} m`],
           porch: ['ARCH-12', 1, 'vnt', 'prieangis su stogeliu', `${nf(A)} m² (bazinis 2,6 × 1,6 m)`, Math.max(0.5, Math.min(3, A / 4.2))], pergola: ['ARCH-13', A, 'm²', 'pergolė', `${nf(A)} m²`], carport: ['ARCH-14', A, 'm²', 'stoginė', `${nf(A)} m²`],
           conservatory: ['ARCH-18', A, 'm²', 'žiemos sodas', `${nf(A)} m²`], cornerwin: ['ARCH-10', glazA, 'm²', 'kampinis / panoraminis langas', `${nf(glazA)} m² stiklinimo`] }[a.type];
-        const acCode = AC && (/^ELE-/.test(AC[0]) ? AC[0] : AC[0] + '-' + tier);
+        const acCode = AC && (/^ELE-/.test(AC[0]) ? AC[0] : AC[0] + '-' + tier); // ELE-* kodai be lygio priesagos
         if (AC && has(acCode)) { push(acCode, AC[1], AC[2], AC[3], AC[4], AC[5]); return; }
         switch (a.type) {
           case 'balcony':

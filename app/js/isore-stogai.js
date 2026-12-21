@@ -245,6 +245,10 @@
     brick: { name: 'Mūrinis / moduliniai blokai, tinkuotas', w: 51, d: 51, note: 'prielaida: 51×51 cm (kamino blokai Schiedel Isokern/Rondo + apdaila); vidinis skerspjūvis pagal katilą' },
     steel: { name: 'Izoliuotas plieninis dūmtraukis (Ø150 vidinis, dvisienis)', w: 25, d: 25, note: 'Jeremias DW13 Ø150: išorinis ≈ 20–25 cm (duomenys: stogo-priedai.json, chimney)' },
     vent: { name: 'Ventiliacinis kaminėlis', w: 30, d: 30, note: 'prielaida' },
+    clinker: { name: 'Mūrinis, klinkerio plytų apdaila', w: 51, d: 51, note: 'KAM-01 × 1,3 (apdailos priedas – prielaida, tikslinama)' },
+    stone: { name: 'Mūrinis, akmens apdaila', w: 55, d: 55, note: 'KAM-01 × 1,5 (apdailos priedas – prielaida, tikslinama)' },
+    'steel-sq': { name: 'Nerūdijančio plieno kvadratinis (dvisienis)', w: 34, d: 34, note: 'KAM-02 × 1,2 (prielaida, tikslinama)' },
+    'steel-black': { name: 'Plieninis juodas (dažytas, dvisienis)', w: 25, d: 25, note: 'KAM-02 × 1,05 (prielaida, tikslinama)' },
   };
   const chimneys = {
     kinds: () => Object.keys(CHIM).map((k) => Object.assign({ kind: k }, CHIM[k])),

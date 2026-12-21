@@ -972,14 +972,22 @@
       const zLo = Math.min.apply(null, zs) - 25, zHi = Math.max.apply(null, zs);
       const meta = { stage: 'roof', level: main.level, part: main.level < N.topLevel(p) ? 'exproof' : 'roof', baseY: M(main.yb) };
       const A = [c.x - w / 2, c.y - d / 2], u = [1, 0], n = [0, 1];
-      if (kind === 'steel') {
-        const r = M(w / 2), C = (z) => new T.Vector3(M(c.x), M(z), M(c.y));
-        pipeTube(b, meta, metal, C(zLo), C(zTop), r);
-        pipeTube(b, meta, metal, C(zTop), C(zTop + 8), r * 1.25);            // lietaus gaubtas
-        pipeTube(b, meta, metal, C(zHi - 2), C(zHi + 14), r * 1.35);         // apskardos apvadas prie stogo
+      if (kind === 'steel-sq') { // nerūdijančio plieno kvadratinis: dvisienė dėžė su lietaus gaubtu (stogelis) ir apskarda
+        const ss = plain('#c9ccd0', { metalness: 0.85, roughness: 0.28 }), sx = { pn: ss, nn: ss, end0: ss, end1: ss, top: ss };
+        b.obox(meta, A, u, n, 0, w, 0, d, M(zLo), M(zTop), sx);
+        b.obox(meta, A, u, n, -3, w + 3, -3, d + 3, M(zHi - 2), M(zHi + 10), sx);
+        b.obox(meta, A, u, n, -4, w + 4, -4, d + 4, M(zTop), M(zTop + 3), { pn: ss, nn: ss, end0: ss, end1: ss, top: ss, bot: ss });
+        for (const [x0, x1] of [[2, w * 0.3], [w * 0.7, w - 2]]) b.obox(meta, A, u, n, x0, x1, 2, d - 2, M(zTop - 8), M(zTop), { pn: ss, nn: ss, end0: ss, end1: ss, top: ss });
         continue;
       }
-      const sm = kind === 'vent' ? plain('#d8d8d4', { roughness: 0.8 }) : matOf(c.mat || 'fac-plaster-white');
+      if (kind === 'steel' || kind === 'steel-black') {
+        const r = M(w / 2), C = (z) => new T.Vector3(M(c.x), M(z), M(c.y)), mt = kind === 'steel-black' ? plain('#1d1f22', { metalness: 0.5, roughness: 0.5 }) : metal;
+        pipeTube(b, meta, mt, C(zLo), C(zTop), r);
+        pipeTube(b, meta, mt, C(zTop), C(zTop + 8), r * 1.25);
+        pipeTube(b, meta, mt, C(zHi - 2), C(zHi + 14), r * 1.35);
+        continue;
+      }
+      const sm = kind === 'vent' ? plain('#d8d8d4', { roughness: 0.8 }) : matOf(c.mat || (kind === 'clinker' ? 'fac-brick-red' : kind === 'stone' ? 'fac-stone' : 'fac-plaster-white'));
       const shaft = { pn: sm, nn: sm, end0: sm, end1: sm };
       b.obox(meta, A, u, n, 0, w, 0, d, M(zLo), M(zTop), shaft);
       b.obox(meta, A, u, n, -3, w + 3, -3, d + 3, M(zHi - 2), M(zHi + 9), { pn: metal, nn: metal, end0: metal, end1: metal, top: metal }); // apskarda prie stogo
@@ -1457,6 +1465,11 @@
       for (let i = 0; i < 8; i++) { x.fillStyle = shade(color, (i % 3 - 1) * 0.08); x.fillRect((i * S) / 8 + 3, 0, S / 8 - 6, S); }
     } else if (style === 'slat') {
       for (let j = 0; j < 12; j++) x.fillRect(0, (j * S) / 12 + 3, S, S / 12 - 7);
+    } else if (style === 'louver') { // žaliuzinė: horizontalios lamelės su šešėliu
+      for (let j = 0; j < 8; j++) { const g = x.createLinearGradient(0, (j * S) / 8, 0, (j * S) / 8 + S / 8 - 6); g.addColorStop(0, shade(color, 0.12)); g.addColorStop(1, shade(color, -0.18)); x.fillStyle = g; x.fillRect(0, (j * S) / 8 + 2, S, S / 8 - 7); }
+    } else if (style === 'mesh') { // tinklinė: plonas suvirintas tinklas
+      for (let i = 0; i <= 20; i++) x.fillRect((i * S) / 20 - 1, 0, 2, S);
+      for (let j = 0; j <= 10; j++) x.fillRect(0, (j * S) / 10 - 1, S, 2);
     }
     const t = new T.CanvasTexture(c);
     t.wrapS = t.wrapT = T.RepeatWrapping;
@@ -1687,6 +1700,12 @@
             const y0 = Math.min(st[k][1], st[k + 1][1]) - 0.15, y1 = Math.max(st[k][1], st[k + 1][1]) + fh;
             b.obox(meta, a, u, nn, st[k][0] - 2, st[k + 1][0] + 2, -35, 35, y0, y1, { pn: lm, nn: lm, top: lt, end0: lm, end1: lm });
           }
+          continue;
+        }
+        if (F.style === 'brick') { // mūrinė tvora: 25 cm siena su dangteliu, tarp 38 cm stulpų (klinkeris, PBR)
+          const bmat = matOf('fac-brick-red'), cap = plain('#a9a7a1', { roughness: 0.9 });
+          for (const [ps, y0] of st) { b.obox(meta, a, u, nn, ps - 19, ps + 19, -19, 19, y0 - 0.1, y0 + fh + 0.1, { pn: bmat, nn: bmat, end0: bmat, end1: bmat }); b.obox(meta, a, u, nn, ps - 23, ps + 23, -23, 23, y0 + fh + 0.1, y0 + fh + 0.17, { pn: cap, nn: cap, end0: cap, end1: cap, top: cap, bot: cap }); }
+          for (let k = 0; k < n; k++) { const y0 = Math.min(st[k][1], st[k + 1][1]), y1 = Math.max(st[k][1], st[k + 1][1]); b.obox(meta, a, u, nn, st[k][0] + 19, st[k + 1][0] - 19, -12.5, 12.5, y0 - 0.1, y1 + fh - 0.12, { pn: bmat, nn: bmat }); b.obox(meta, a, u, nn, st[k][0] + 19, st[k + 1][0] - 19, -15, 15, y1 + fh - 0.12, y1 + fh - 0.05, { pn: cap, nn: cap, top: cap, bot: cap, end0: cap, end1: cap }); }
           continue;
         }
         for (const [ps, y0] of st) b.obox(meta, a, u, nn, ps - 4, ps + 4, -4, 4, y0 - 0.1, y0 + fh + 0.05, { pn: postM, nn: postM, end0: postM, end1: postM, top: postM });

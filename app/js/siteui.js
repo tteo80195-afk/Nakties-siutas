@@ -424,7 +424,9 @@
     if (!F || !F.price || s.fence === 'none' || /hedge/.test(F.style || '') || !S2 || !S2.fenceProdOptions) return '';
     const hm = (s.fenceH || 150) / 100;
     return `<div><h2>Tvoros gaminys</h2><label class="f">Gaminys (išorės katalogas)<select id="f-fprod"><option value="" ${!s.fenceProduct ? 'selected' : ''}>Standartinė tvora (bazinė kaina)</option>${S2.fenceProdOptions(S2.FENCE_K, s.fenceProduct, hm)}</select></label>
-      <label class="f">Vartai<select id="f-fgate"><option value="">Standartiniai</option>${S2.fenceProdOptions(['gate-sliding', 'gate-swing'], s.fenceGateProduct, hm)}</select></label></div>`;
+      <label class="f">Vartai<select id="f-fgate"><option value="">Standartiniai</option>${S2.fenceProdOptions(['gate-sliding', 'gate-swing'], s.fenceGateProduct, hm)}</select></label>
+      <label class="f">Vartų tipas<select id="f-ftype"><option value="sliding" ${s.fenceGate !== 'swing' ? 'selected' : ''}>Stumdomi</option><option value="swing" ${s.fenceGate === 'swing' ? 'selected' : ''}>Varstomi (dviveriai)</option></select></label>
+      <label class="f"><input type="checkbox" id="f-fauto" ${s.fenceAuto === false ? '' : 'checked'}> Vartų automatika (pultai, fotoelementai)</label></div>`;
   }
 
   wrap(A, 'setTool', function (orig, t, opt) {
@@ -465,6 +467,14 @@
   });
   wrap(A, 'panelInput', function (orig, e, live) {
     const el = e.target, id = el.id, p = this.p;
+    if (id === 'f-ftype' || id === 'f-fauto') { // X: vartų tipas / automatika
+      if (live) return;
+      if (this.locked) return this.lockedToast();
+      const s0 = site(p);
+      if (id === 'f-ftype') { if (el.value === 'swing') s0.fenceGate = 'swing'; else delete s0.fenceGate; } else if (el.checked) delete s0.fenceAuto; else s0.fenceAuto = false;
+      p._rev = (p._rev || 0) + 1;
+      return this.commit();
+    }
     if (id === 'f-fprod' || id === 'f-fgate') {
       if (live) return;
       if (this.locked) return this.lockedToast();

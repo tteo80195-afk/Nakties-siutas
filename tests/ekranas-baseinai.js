@@ -1,8 +1,8 @@
 // EKRANAS – Kiemo baseinai (Kokybė BAIGTA 31): kiekvienas Kiemo skydelio baseinas kuria Aplinkos `sk-baseinas` su tinkamu variantu
-// (ne seną Aplinkos „pool“ objektą, gylis 0,38 m). Matavimas – kaip tests/kokybe-baseinas-epoksidas.js: 3D tinkleliai su pick.id = daikto id,
-// vanduo (permatomas), gylis = vandens paviršius − dugnas ≥ 0,9 m, aikštelė aplink ≥ 0,3 m; begalybės variantai – stilius 2 (SkDaiktai.variantOf);
+// (ne seną Aplinkos „pool“ objektą, gylis 0,38 m). Matavimas – daikto 3D geometrija (atskiri arba sujungti tinkleliai, bet kuri kokybė):
+// vandens gylis = kraštas − dugnas − vandens linija ≥ 0,9 m, aikštelė aplink ≥ 0,3 m; begalybės variantai – stilius 2 (SkDaiktai.variantOf);
 // apvalus – 1, natūralus – 3, stačiakampis – 0; kaina pasikeičia; katalogo (Variantų) baseinas – irgi sk-baseinas.
-// Gylis ≥ 0,9 m – Aplinkos modelio savybė (parts3d/i-sklypas-vanduo2.js: H = max(h, 0,45)) – rodoma „KRENTA [APLINKA]“, EKRANAS rezultatui įtakos neturi.
+// Gylis – APLINKA (įleistas į gruntą, item.depth, SK.POOL) – pataisyta 2026-12-21, dabar įprastas patikrinimas.
 // Paleidimas: node tests/ekranas-baseinai.js [kadrai]   (paskutinė eilutė „EKRANAS BASEINAI: OK n/n“)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -17,20 +17,25 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
 const chkL = (c, name, extra) => { if (c) okN++; else lN++; console.log((c ? 'OK   ' : 'KRENTA [APLINKA] ') + name + (extra != null && !c ? ' – ' + String(extra).slice(0, 300) : '')); };
 const WANT = { 'pool-comp': 0, 'pool-conc': 0, 'pool-round': 1, 'pool-inf': 2, 'pool-inf2': 2, 'pool-nat': 3 };
 const MEASURE = (id) => {
-  const v = N.App.v3, T = THREE, out = {};
-  const meshes = []; v.root.traverse((o) => { if (!o.isMesh) return; let ok = false; for (let q = o; q && !ok; q = q.parent) { const pk = q.userData && q.userData.pick; if (pk && pk.id === id) ok = true; } if (!ok && o.isInstancedMesh && o.userData.instIds && o.userData.instIds.includes(id)) ok = true; if (ok) meshes.push(o); });
+  // Geometrija, ne medžiagos: APLINKA baseinas gali būti atskiri tinkleliai arba vienas sujungtas (kvietimų biudžetas, Žema kokybė – be vandens).
+  // Daikto viršūnės pasaulio koordinatėmis: duobė = žemiau pagrindo > 0,3 m; aikštelė + apvadas = ±0,1 m nuo pagrindo.
+  // Gylis (vandens) = pagrindas − dugnas − vandens linija (SK.POOL.waterline); aikštelė = mažiausia paraštė tarp išorinio krašto ir duobės.
+  const v = N.App.v3, T = THREE, out = {}, p = N.App.p, it = p.items.find((x) => x.id === id);
+  const meshes = []; v.root.traverse((o) => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return; let ok = false; for (let q = o; q && !ok; q = q.parent) { const pk = q.userData && q.userData.pick; if (pk && pk.id === id && !o.isInstancedMesh) ok = true; } let inst = -1; if (o.isInstancedMesh && o.userData.instIds) { inst = o.userData.instIds.indexOf(id); ok = inst >= 0; } if (ok) meshes.push([o, inst]); });
   out.meshes = meshes.length;
-  const isW = (o) => { const m = Array.isArray(o.material) ? o.material[0] : o.material; return m && (/water|vand/i.test((m.name || '') + (o.name || '') + JSON.stringify(o.userData || {}).slice(0, 200)) || m.transmission > 0 || (m.transparent && m.opacity < 0.98) || (m.isShaderMaterial && /fresnel|frenel|water/i.test(m.fragmentShader || ''))); };
-  const water = meshes.filter(isW);
-  const all = new T.Box3(); meshes.forEach((o) => all.union(new T.Box3().setFromObject(o)));
-  if (water.length) {
-    const wb = new T.Box3(); water.forEach((o) => wb.union(new T.Box3().setFromObject(o)));
-    const lows = meshes.filter((o) => !isW(o)).map((o) => new T.Box3().setFromObject(o)).filter((b) => b.max.x > wb.min.x && b.min.x < wb.max.x && b.max.z > wb.min.z && b.min.z < wb.max.z).map((b) => b.min.y);
-    out.depth = lows.length ? +(wb.max.y - Math.min(...lows)).toFixed(2) : null;
-    out.apron = +Math.min(wb.min.x - all.min.x, all.max.x - wb.max.x, wb.min.z - all.min.z, all.max.z - wb.max.z).toFixed(2);
+  if (!it || !meshes.length) return out;
+  const base = N.Terrain && N.Terrain.ground ? N.Terrain.ground(p, it.x, it.y) / 100 : 0, wl = ((N.SkDaiktai && N.SkDaiktai.POOL && N.SkDaiktai.POOL.waterline) || 12) / 100;
+  const pit = new T.Box3(), deck = new T.Box3(), V = new T.Vector3(), M = new T.Matrix4(), IM = new T.Matrix4(); let minY = Infinity;
+  meshes.forEach(([o, inst]) => { o.updateMatrixWorld(true); M.copy(o.matrixWorld); if (inst >= 0) { o.getMatrixAt(inst, IM); M.multiply(IM); } const P = o.geometry.attributes.position;
+    for (let i = 0; i < P.count; i++) { V.fromBufferAttribute(P, i).applyMatrix4(M); const dy = V.y - base; if (dy < -0.3) { pit.expandByPoint(V); if (V.y < minY) minY = V.y; } else if (Math.abs(dy) < 0.1) deck.expandByPoint(V); } });
+  if (isFinite(minY)) {
+    out.pitDepth = +(base - minY).toFixed(2);
+    out.depth = +(base - minY - wl).toFixed(2);
+    if (!deck.isEmpty()) out.apron = +Math.min(pit.min.x - deck.min.x, deck.max.x - pit.max.x, pit.min.z - deck.min.z, deck.max.z - pit.max.z).toFixed(2);
   }
-  const it = N.App.p.items.find((x) => x.id === id), vv = it && N.SkDaiktai && N.SkDaiktai.variantOf ? N.SkDaiktai.variantOf('sk-baseinas', it.color) : null;
-  out.cat = it && it.cat; out.style = vv ? vv[3] : null; out.variant = vv ? vv[0] : null;
+  out.itDepth = it.depth || null;
+  const vv = N.SkDaiktai && N.SkDaiktai.variantOf ? N.SkDaiktai.variantOf('sk-baseinas', it.color) : null;
+  out.cat = it.cat; out.style = vv ? vv[3] : null; out.variant = vv ? vv[0] : null;
   return out;
 };
 (async () => {
@@ -52,9 +57,10 @@ const MEASURE = (id) => {
     const r = await pg.evaluate((p0) => { const p = N.App.p, it = p.items.filter((x) => /^sk-baseinas/.test(x.cat)).pop(); return { id: it && it.id, old: (p.site.objects || []).some((o) => o.kind === 'pool' && o.by === 'kiemas'), d: Math.round(N.estimate(p).total) - p0 }; }, p0);
     chk(!!name && !!r.id && !r.old, `${id}: „${name}“ – Aplinkos sk-baseinas (ne senas pool objektas)`, JSON.stringify(r));
     if (!r.id) continue;
-    const m = await pg.evaluate(MEASURE, r.id);
+    let m = await pg.evaluate(MEASURE, r.id);
+    for (let k = 0; k < 12 && m.depth == null; k++) { await pg.waitForTimeout(800); m = await pg.evaluate(MEASURE, r.id); } // APLINKA baseino 3D (instanced, kvietimų biudžetas) gali būti perstatomas po _busy
     chk(m.style === WANT[id], `${id}: variantas „${m.variant || 'stačiakampis'}“ (stilius ${m.style}, laukta ${WANT[id]})`, JSON.stringify(m));
-    chkL(m.depth != null && m.depth >= 0.9, `${id}: gylis ${m.depth} m (≥ 0,9) – Aplinkos modelis: gylis = daikto aukštis h`, JSON.stringify(m));
+    chk(m.depth != null && m.depth >= 0.9, `${id}: gylis ${m.depth} m (≥ 0,9) – vandens gylis = kraštas − dugnas − vandens linija`, JSON.stringify(m));
     chk(m.apron != null && m.apron >= 0.3, `${id}: aikštelė aplink ${m.apron} m (≥ 0,3)`, JSON.stringify(m));
     chk(r.d > 1000, `${id}: kaina +${r.d} €`);
     if (shots) { await pg.evaluate((pid) => { const it = N.App.p.items.find((x) => x.id === pid), v = N.App.v3; v.fitView(); v.orbit.target.set(it.x / 100, 0, it.y / 100); v.orbit.radius = 14; v.orbit.phi = 0.95; v._applyOrbit(); v.dirty = true; }, r.id); await pg.waitForTimeout(2500); await pg.screenshot({ path: path.join(outDir, `po-1600x900-${id}.png`) }); }
@@ -64,6 +70,26 @@ const MEASURE = (id) => {
   await pg.evaluate(() => N.Kiemas.open('pools')); await pg.waitForFunction(() => document.querySelector('#ekKiemas .ek-kcat'), null, { timeout: 30000 }).catch(() => {});
   const kat = await pg.evaluate(() => { const b = [...document.querySelectorAll('#ekKiemas .ek-kcat')].find((c) => /Baseinas/.test(c.querySelector('b').textContent)); if (!b) return { none: 1 }; b.querySelector('[data-kcat]').click(); const p = N.App.p; return { sk: p.items.some((x) => /^sk-baseinas/.test(x.cat)), old: (p.site.objects || []).some((o) => o.kind === 'pool' && o.by === 'kiemas') }; });
   chk(kat.sk && !kat.old, 'katalogo baseinas – sk-baseinas', JSON.stringify(kat));
+  // baseino gylis ir aikštelės danga – daikto skydelyje (APLINKA SkDaiktai.setPool; kaina – K)
+  await pg.evaluate(() => N.App.newFromTemplate('seimos-100')); await ready(); await pg.waitForTimeout(800);
+  await pg.evaluate(() => { N.App.setStep('site'); N.Kiemas.open('pools'); }); await pg.waitForTimeout(900);
+  await pg.click('#ekKiemas [data-kadd="pool-comp"]'); await pg.waitForTimeout(600);
+  await pg.evaluate(() => N.Kiemas.close()); await ready(); await pg.waitForTimeout(1500);
+  const pid = await pg.evaluate(() => { const it = N.App.p.items.filter((x) => /^sk-baseinas/.test(x.cat)).pop(); N.App.select({ kind: 'item', id: it.id }); return it.id; }); await pg.waitForTimeout(1200);
+  const PP = await pg.evaluate(() => { const e = document.querySelector('#pb .ek-pool'); return e && e.offsetParent ? { dep: [...e.querySelectorAll('[data-pdep]')].map((b) => +b.dataset.pdep), on: +(e.querySelector('[data-pdep].on') || {}).dataset.pdep, apr: [...e.querySelectorAll('[data-papr]')].map((b) => b.dataset.papr), txt: e.textContent } : null; });
+  chk(PP && PP.dep.join(',') === '90,120,135,150,180' && PP.on === 135 && PP.apr.length === 3 && /vandens gylis ≈ 1,23 m/.test(PP.txt), 'pažymėtas baseinas: skydelyje gylis 90–180 cm (įprastas 135) ir 3 aikštelės dangos', JSON.stringify(PP));
+  const q0 = await pg.evaluate(() => N.estimate(N.App.p).total);
+  await pg.click('#pb .ek-pool [data-pdep="180"]'); await ready(); await pg.waitForTimeout(1500);
+  let m2 = await pg.evaluate(MEASURE, pid); for (let k = 0; k < 10 && !(m2.depth > 1.5); k++) { await pg.waitForTimeout(800); m2 = await pg.evaluate(MEASURE, pid); }
+  const P2 = await pg.evaluate((q0) => { const it = N.App.p.items.find((x) => /^sk-baseinas/.test(x.cat) && x.depth); return { depth: it && it.depth, d: Math.round(N.estimate(N.App.p).total - q0), on: +(document.querySelector('#pb .ek-pool [data-pdep].on') || {}).dataset.pdep }; }, q0);
+  chk(P2.depth === 180 && P2.on === 180 && P2.d > 0, `gylis 180 cm – item.depth, kaina +${P2.d} € (kasimas, gylio priedas)`, JSON.stringify(P2));
+  chk(m2.depth >= 1.6, `3D – vandens gylis ${m2.depth} m (kraštas − dugnas ${m2.pitDepth} m)`, JSON.stringify(m2));
+  if (shots) { await pg.evaluate((id) => { const it = N.App.p.items.find((x) => x.id === id), v = N.App.v3; v.orbit.target.set(it.x / 100, -0.5, it.y / 100); v.orbit.radius = 10; v.orbit.phi = 0.9; v._applyOrbit(); v.dirty = true; }, pid); await pg.waitForTimeout(2500); await pg.screenshot({ path: path.join(outDir, 'po-1600x900-gylis-180.png') }); }
+  await pg.click('#pb .ek-pool [data-papr="deck"]'); await pg.waitForTimeout(800);
+  chk(await pg.evaluate((id) => N.App.p.items.find((x) => x.id === id).apron === 'deck' && !!document.querySelector('#pb .ek-pool [data-papr="deck"].on'), pid), 'aikštelės danga „Terasinė lenta“ – item.apron');
+  await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(600);
+  await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(600);
+  chk(await pg.evaluate((id) => { const it = N.App.p.items.find((x) => x.id === id); return it && !it.apron && !it.depth; }, pid), 'atšaukti – gylis ir danga grįžta');
   chk(!errs.length, 'be klaidų', errs.join(' | '));
   await b.close(); srv.close();
   console.log(`EKRANAS BASEINAI: ${failN ? 'KLAIDA' : 'OK'} ${okN}/${okN + failN + lN}${lN ? ` (APLINKA krenta: ${lN})` : ''}`);

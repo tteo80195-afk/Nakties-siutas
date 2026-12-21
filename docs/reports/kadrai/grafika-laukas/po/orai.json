@@ -53,20 +53,20 @@
   "tris": 445285
  },
  "ziema-orbita": {
-  "calls": 275,
-  "tris": 159597
+  "calls": 276,
+  "tris": 161951
  },
  "ziema-takas": {
   "calls": 125,
-  "tris": 109506
+  "tris": 111498
  },
  "ziema-i-saule": {
   "calls": 79,
-  "tris": 107584
+  "tris": 109704
  },
  "ziema-vidus": {
-  "calls": 476,
-  "tris": 353486
+  "calls": 477,
+  "tris": 357702
  },
  "giedra-vidus": {
   "calls": 482,

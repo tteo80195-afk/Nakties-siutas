@@ -224,6 +224,16 @@
     "balkonui reikia antro ar aukštesnio aukšto": "a balcony needs a second or higher storey",
     "nėra priestato ": "no attachment ",
     "Lietvamzdžių išvadai (alkūnės, trapas su smėlio gaudykle, prijungimas)": "Downpipe outlets (bends, gully with sand trap, connection)",
+    "Fasado šiltinimas": "Facade insulation",
+    "Sienos pjūvis": "Wall section",
+    "Lauke": "Outside",
+    "Viduje": "Inside",
+    "Bendras storis": "Total thickness",
+    "šiltinimas": "insulation",
+    "Storis, cm": "Thickness, cm",
+    "Sienos U": "Wall U-value",
+    "kainos pokytis lyginant su dabartine – visame name": "price change versus current – whole house",
+    "A++ riba": "A++ limit",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

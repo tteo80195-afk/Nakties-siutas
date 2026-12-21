@@ -690,6 +690,7 @@
     };
     const out = [];
     const chain = (list) => { // list: [{q, ri}] iš eilės per kampus
+      list = list.filter(({ q, ri }) => ext(q, ri)); // eilės tik su aukštomis spintomis (be stalviršio) – praleidžiamos (dvibutis: a – šaldytuvo spinta, m – pagrindinė)
       const pts = [], segE = [];
       let len = 0;
       list.forEach(({ q, ri }, j) => {
