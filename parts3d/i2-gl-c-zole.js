@@ -49,7 +49,7 @@
     const pos = [], uv = [], col = [], idx = [], r = (() => { let a = 99; return () => (a = (a * 16807) % 2147483647) / 2147483647; })();
     const root = new T.Color('#46602f'), tip = new T.Color('#8a9f5c'), c = new T.Color();
     for (let b = 0; b < n; b++) {
-      const a = r() * Math.PI * 2, ox = (r() - 0.5) * lv.cell * 0.9, oz = (r() - 0.5) * lv.cell * 0.9, h = 0.22 + r() * 0.3, w = 0.03 + r() * 0.018, lean = 0.06 + r() * 0.16;
+      const a = r() * Math.PI * 2, ox = (r() - 0.5) * lv.cell * 0.9, oz = (r() - 0.5) * lv.cell * 0.9, h = 0.15 + r() * 0.22, w = 0.028 + r() * 0.016, lean = 0.06 + r() * 0.16;
       const ca = Math.cos(a), sa = Math.sin(a), base = pos.length / 3;
       [0, 0.45, 0.8, 1].forEach((t, k) => {
         const ww = k === 3 ? 0 : w * (1 - t * 0.7), y = h * t, bend = lean * t * t;

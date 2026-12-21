@@ -51,6 +51,8 @@
         float wp = fbm(q * 0.45 + vec2(7.3, 2.9), 3.0);
         vec2 qw = q + vec2(3.1, 1.7) + 1.45 * wp;
         float n = fbm(qw, oc);
+        // kraštų erozija smulkiu triukšmu (Vid. / Aukšta) – „kamuoliniai“ kraštai vietoj suliejimų
+        if (uQ > 0.5) { float er = fbm(qw * 3.7 + vec2(wind.y * 3.0, 1.3), 3.0); n -= (1.0 - smoothstep(0.45, 0.75, n)) * (er - 0.45) * 0.22; }
         float thr = 0.58 - 0.24 * clouds;
         cov = smoothstep(thr, thr + 0.07, n) * smoothstep(0.0, 0.09, h);
         if (cov > 0.002) {
