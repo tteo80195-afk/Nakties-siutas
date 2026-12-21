@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* KOKYBĖ: grafikos kadrai „prieš ir po“ – po kiekvieno suliejimo tie patys 6 kampai, kad matytųsi, ar artėjame prie GTA lygio
    (šešėliai viduje, žolės spalva, figūra su rankomis / kojomis, statybų animacija).
-   Šablonas dviaukstis-180, laikas fiksuotas 2026-06-21 12:00, langas 1600 × 900, 3D – didysis langas.
+   Šablonas dviaukstis-180, laikas fiksuotas 2026-06-21 12:00, kameros pozicijos fiksuotos (CAM), kadras visada 1600 × 900.
+   „Prieš“ iš kito commit'o: git worktree add /tmp/x <commit>; APP_ROOT=/tmp/x/app node tests/kokybe/kadrai.js pries
    Kadrai: 1 lauke-diena (3/4 iš pietryčių), 2 vidus-svetaine (pirmu asmeniu), 3 vonia-treciu (trečiu asmeniu vonioje),
    4 laiptai-is-virsaus (2 a., žiūrint žemyn į laiptus), 5 sklypas-is-virsaus, 6 statyba (~55 % statybų eigos).
    Naudojimas: node tests/kokybe/kadrai.js [žyma]  → docs/reports/kadrai/<data>-<commit>/*.jpg ir eilutė docs/reports/kadrai/README.md.
@@ -9,27 +10,35 @@
 const L = require('./lib.js');
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const KD = path.join(L.ROOT, 'docs', 'reports', 'kadrai');
-const sha = (() => { try { return execSync('git rev-parse --short HEAD', { cwd: process.env.APP_ROOT ? path.dirname(process.env.APP_ROOT) : L.ROOT }).toString().trim(); } catch (e) { return 'nežinomas'; } })();
+const sha = (() => { // programos bazė: naktis-cedreo commit (kokybės šakos testų commit'ai programos nekeičia)
+  const cwd = process.env.APP_ROOT ? path.dirname(process.env.APP_ROOT) : L.ROOT;
+  try { return execSync('git merge-base HEAD origin/naktis-cedreo', { cwd }).toString().trim().slice(0, 7); } catch (e) { try { return execSync('git rev-parse --short HEAD', { cwd }).toString().trim(); } catch (e2) { return 'nežinomas'; } }
+})();
 const day = new Date().toISOString().slice(0, 10);
 const tag = process.argv[2] || '';
 const DIR = path.join(KD, `${day}-${sha}${tag ? '-' + tag : ''}`);
 
+// Visada 1600 × 900, pikselio santykis 1 – kadrai palyginami nepriklausomai nuo sąsajos išdėstymo (2D langelio, skydelių)
 const SHOT = async () => {
-  const v = N.App.v3; v.dirty = true;
-  for (let i = 0; i < 6; i++) await new Promise((r) => requestAnimationFrame(r));
-  const src = v.renderer.domElement, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const v = N.App.v3, r = v.renderer, W = 1600, H = 900; v.dirty = true;
+  for (let i = 0; i < 6; i++) await new Promise((res) => requestAnimationFrame(res));
+  const old = r.getSize(new THREE.Vector2()), pr = r.getPixelRatio(), asp = v.cam.aspect;
+  r.setPixelRatio(1); r.setSize(W, H, false); v.cam.aspect = W / H; v.cam.updateProjectionMatrix();
+  if (v.mode === 'walk') v._applyWalkCam();
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
   const fig = v._figPre ? v._figPre() : null;
-  try { v.renderer.render(v.scene, v.cam); c.getContext('2d').drawImage(src, 0, 0); } finally { if (fig) v.scene.remove(fig); }
+  try { r.render(v.scene, v.cam); c.getContext('2d').drawImage(r.domElement, 0, 0); } finally { if (fig) v.scene.remove(fig); r.setPixelRatio(pr); r.setSize(old.x, old.y, false); v.cam.aspect = asp; v.cam.updateProjectionMatrix(); }
   return c.toDataURL('image/jpeg', 0.85);
 };
-const ROOM_PT = (type) => { // laisvas taškas kambaryje (centras, nustumtas nuo sienų ir baldų)
-  const p = N.App.p, G = N.G, rs = p.rooms.filter((r) => !N.isOutdoor(r) && (type.test(r.type) || type.test(r.name || ''))).sort((a, b) => G.absArea(b.pts) - G.absArea(a.pts));
-  const r = rs[0] || p.rooms.find((x) => !N.isOutdoor(x)), bb = G.bbox(r.pts), v = N.App.v3;
-  const clear = (q) => !p.items.some((i) => i.level === r.level && N.ITEMS[i.cat] && !N.ITEMS[i.cat].stairs && N.itemDims(i).h >= 30 && G.inPoly(q, G.itemPts(i, N.itemDims(i).w + 50, N.itemDims(i).d + 50)));
-  let best = G.centroid(r.pts);
-  for (let k = 0; k < 400; k++) { const q = [bb.x0 + 40 + Math.random() * (bb.w - 80), bb.y0 + 40 + Math.random() * (bb.h - 80)]; if (G.inPoly(q, r.pts) && clear(q)) { best = q; break; } }
-  const c = v._collide ? v._collide(best[0], best[1], r.level) : best;
-  return { q: c, li: r.level, bb, name: r.name || r.type };
+// Fiksuotos kameros (dviaukstis-180; plano cm, aukščiai m): vienodos visoms versijoms
+const ORBIT = (o) => { N.App.setCamType('top'); const v = N.App.v3; v.orbit.target.set(o.t[0], o.t[1], o.t[2]); v.orbit.theta = o.th; v.orbit.phi = o.ph; v.orbit.radius = o.r; v._applyOrbit(); };
+const WALK = (o) => { const A = N.App, v = A.v3; if (A.setLevel) A.setLevel(o.li); A.setCamType(o.type, [o.x, o.y]); const w = v.walk; w.x = o.x; w.y = o.y; w.level = o.li; w.path = null; const f = v._floorAt(o.x, o.y, o.li); w.fy = f.y; w.tfy = f.y; w.yaw = o.yaw; w.pitch = o.pitch; if (v.third) v.third.cur = v.third.dist; v._applyWalkCam(); };
+const CAM = {
+  lauke: { t: [9, 1.5, 5.3], th: 0.7, ph: 1.2, r: 26 },
+  svetaine: { type: 'first', li: 0, x: 80, y: 980, yaw: Math.atan2(507 - 980, 367 - 80), pitch: -0.1 },
+  vonia: { type: 'third', li: 1, x: 770, y: 300, yaw: -Math.PI / 2, pitch: -0.05 },
+  laiptai: { type: 'first', li: 1, x: 1355, y: 478, yaw: Math.PI, pitch: -0.75 },
+  sklypas: { t: [9, 0, 8.25], th: 0, ph: 0.12, r: 46 },
 };
 
 (async () => {
@@ -40,35 +49,18 @@ const ROOM_PT = (type) => { // laisvas taškas kambaryje (centras, nustumtas nuo
   await L.openTpl(pg, 'dviaukstis-180');
   await pg.waitForFunction(() => !N.App.v3._compiling, null, { timeout: 30000 }).catch(() => {});
   const settle = async () => { await pg.waitForFunction(() => !N.App.v3._tw && !N.App.v3._busy, null, { timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(900); };
-  const save = async (n) => { const img = await pg.evaluate(SHOT); fs.writeFileSync(path.join(DIR, n + '.jpg'), Buffer.from(img.split(',')[1], 'base64')); console.log('  ' + n); };
-  // 1 lauke dieną
-  await pg.evaluate(() => { N.App.setCamType('top'); const v = N.App.v3; v.fitView(); v.orbit.theta = 0.7; v.orbit.phi = 1.2; v.orbit.radius *= 0.8; v._applyOrbit(); });
-  await settle(); await save('1-lauke-diena');
-  // 2 vidus – svetainė pirmu asmeniu
-  await pg.evaluate((src) => { const f = eval('(' + src + ')'); const r = f(/living|svetain/i); N.App.setCamType('first', r.q); const w = N.App.v3.walk; const c = [(r.bb.x0 + r.bb.x1) / 2, (r.bb.y0 + r.bb.y1) / 2]; w.yaw = Math.atan2(c[1] - r.q[1], c[0] - r.q[0]) || 0.3; w.pitch = -0.1; }, ROOM_PT.toString());
-  await settle(); await pg.evaluate(() => N.App.v3._applyWalkCam()); await save('2-vidus-svetaine');
-  // 3 vonia trečiu asmeniu
-  await pg.evaluate((src) => { const f = eval('(' + src + ')'); const r = f(/bath|vonia/i); N.App.setLevel && N.App.setLevel(r.li); N.App.setCamType('third', r.q); const w = N.App.v3.walk; w.level = r.li; const c = [(r.bb.x0 + r.bb.x1) / 2, (r.bb.y0 + r.bb.y1) / 2]; w.yaw = Math.atan2(c[1] - r.q[1], c[0] - r.q[0]) || 0.3; w.pitch = -0.05; }, ROOM_PT.toString());
-  await settle(); await pg.evaluate(() => N.App.v3._applyWalkCam()); await save('3-vonia-treciu');
-  // 4 laiptai iš viršaus: 2 a., prie laiptų angos išėjimo, žiūrint žemyn
-  await pg.evaluate(() => {
-    const p = N.App.p, G = N.G, v = N.App.v3, it = p.items.find((i) => N.ITEMS[i.cat] && N.ITEMS[i.cat].stairs && N.getLevel(p, i.level + 1));
-    if (!it) return;
-    const up = it.level + 1, z1 = N.levelZ(p, up) / 100, hole = (N.stairHoleOutline && N.stairHoleOutline(it)) || G.itemPts(it, N.itemDims(it).w, N.itemDims(it).d), c = G.centroid(hole);
-    let pick = null;
-    for (let i = 0; i < hole.length; i++) { const a = hole[i], b = hole[(i + 1) % hole.length], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = G.dist(m, c) || 1, n = [(c[0] - m[0]) / d, (c[1] - m[1]) / d]; const f = v._floorAt(m[0] + n[0] * 20, m[1] + n[1] * 20, up); if (f.level === up && f.y > z1 - 0.25) pick = { m, n }; }
-    if (!pick) { const m = hole[0]; pick = { m, n: [(c[0] - m[0]) / (G.dist(m, c) || 1), (c[1] - m[1]) / (G.dist(m, c) || 1)] }; }
-    const q = [pick.m[0] - pick.n[0] * 70, pick.m[1] - pick.n[1] * 70];
-    N.App.setLevel && N.App.setLevel(up); N.App.setCamType('first', q);
-    const w = v.walk; w.x = q[0]; w.y = q[1]; w.level = up; const f = v._floorAt(q[0], q[1], up); w.fy = f.y; w.tfy = f.y; w.yaw = Math.atan2(pick.n[1], pick.n[0]); w.pitch = -0.75;
-  });
-  await settle(); await pg.evaluate(() => N.App.v3._applyWalkCam()); await save('4-laiptai-is-virsaus');
-  // 5 sklypas iš viršaus
-  await pg.evaluate(() => { N.App.setLevel && N.App.setLevel(0); N.App.setCamType('top'); const v = N.App.v3, s = N.App.p.site; v.fitView(); if (s && s.w) { v.orbit.target.set((s.x + s.w / 2) / 100, 0, (s.y + s.d / 2) / 100); v.orbit.radius = Math.hypot(s.w, s.d) / 100 * 0.95; } v.orbit.theta = 0; v.orbit.phi = 0.12; v._applyOrbit(); });
-  await settle(); await save('5-sklypas-is-virsaus');
+  const save = async (n) => { await pg.evaluate(() => { const v = N.App.v3; if (v.mode === 'walk') v._applyWalkCam(); }); const img = await pg.evaluate(SHOT); fs.writeFileSync(path.join(DIR, n + '.jpg'), Buffer.from(img.split(',')[1], 'base64')); console.log('  ' + n); };
+  const orbit = (o) => pg.evaluate(`(${ORBIT.toString()})(${JSON.stringify(o)})`);
+  const walk = (o) => pg.evaluate(`(${WALK.toString()})(${JSON.stringify(o)})`);
+  await orbit(CAM.lauke); await settle(); await save('1-lauke-diena');
+  await walk(CAM.svetaine); await settle(); await save('2-vidus-svetaine');
+  await walk(CAM.vonia); await settle(); await save('3-vonia-treciu');
+  await walk(CAM.laiptai); await settle(); await save('4-laiptai-is-virsaus');
+  await pg.evaluate(() => { if (N.App.setLevel) N.App.setLevel(0); });
+  await orbit(CAM.sklypas); await settle(); await save('5-sklypas-is-virsaus');
   // 6 statyba ~55 %
-  await pg.evaluate(() => { const A = N.App; if (A.setStep) A.setStep('build'); A.simStart(); const s = A.p.sim, tot = s.stages.reduce((a, x) => a + x.days, 0); s.day = Math.round(tot * 0.55); s.status = 'paused'; A.applyStage(); if (A.v3.setBuildAnim && N.Schedule && N.Schedule.animPlan) { try { A.v3.setBuildAnim({ plan: N.Schedule.animPlan(s), day: s.day, speed: 0 }); } catch (e) { console.warn('animPlan', e.message); } } A.setCamType('top'); const v = A.v3; v.fitView(); v.orbit.theta = 0.7; v.orbit.phi = 1.1; v._applyOrbit(); });
-  await settle(); await pg.waitForTimeout(1500); await save('6-statyba');
+  await pg.evaluate(() => { const A = N.App; if (A.setStep) A.setStep('build'); A.simStart(); const s = A.p.sim, tot = s.stages.reduce((a, x) => a + x.days, 0); s.day = Math.round(tot * 0.55); s.status = 'paused'; A.applyStage(); if (A.v3.setBuildAnim && N.Schedule && N.Schedule.animPlan) { try { A.v3.setBuildAnim({ plan: N.Schedule.animPlan(s), day: s.day, speed: 0 }); } catch (e) { console.warn('animPlan', e.message); } } });
+  await orbit(CAM.lauke); await settle(); await pg.waitForTimeout(1500); await save('6-statyba');
   const errs = A.log.err.slice();
   await A.close();
   // README eilutė
