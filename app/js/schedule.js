@@ -336,6 +336,7 @@
       if (!cand.length) return;
       let pool = 0, hpool = 0;
       (es.lines || []).forEach((l) => {
+        if (l.tag === 'extras') return; // grafiko priedai (šildymas, žiemos priemonės, priemonės) – ne etapo bazė (jie skaičiuojami iš grafiko)
         if (l.id === 'PAR-02') { geologyCost += l.t; if (!mit.geology) return; }
         const t = cand.find((s) => (s.src.estLines || []).some((x) => l.id === x || String(l.id).startsWith(x + '/')));
         // K, 2026-12-19: darbo valandos (kainyno h × kiekis) skirstomos kaip kaina; sklypo darbų normos (kiekis ÷ brigados našumas) – etapui su qtyGroup

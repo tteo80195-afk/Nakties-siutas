@@ -112,6 +112,7 @@
     "biudžeto likutis": "budget left",
     "Tokių laukų šioje perdangoje: {n}; rodomas didžiausias.": "Similar bays in this slab: {n}; the largest is shown.",
     "Prielaida: perdangos klojimo kryptis modelyje nenurodyta, todėl tikrinta trumpesne kryptimi.": "Assumption: the slab laying direction is not specified in the model, so the shorter direction was checked.",
+    "Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Išlaidos kaupiasi etapais; biudžeto likutį matote viršuje.": "Time runs faster: one working day lasts a second or less. Costs accumulate stage by stage; your budget balance is shown at the top.",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();
