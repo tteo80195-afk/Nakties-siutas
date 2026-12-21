@@ -39,7 +39,7 @@ async function run() {
   const H = await pg.evaluate(async () => { const A = N.App, p = A.p, M0 = N.Statyb.mep(p), a = M0.heatTot; p.exterior = Object.assign({}, p.exterior, { insWall: 15, insRoof: 25 }); A.commit(); await new Promise((r) => setTimeout(r, 800)); N.Statyb.open(A, 'mep'); await new Promise((r) => setTimeout(r, 500));
     const M1 = N.Statyb.mep(p), c = M1.heatTot, e = N.Norms.energy(p), modelU = N.Eng.view(p).sum.heat.loss.u.wall; return { a: a.PhiT, c: c.PhiT, ka: a.kW, kc: c.kW, s0: M0.heatStale, s1: M1.heatStale, uTab: c.u.wall, uNow: e.uWall, modelU, note: !!document.querySelector('.statyb [data-heat-fresh]'), sumOk: Math.abs(M1.heatRooms.reduce((s, r) => s + r.Phi, 0) - (c.PhiT + c.PhiV)) <= M1.heatRooms.length }; });
   chk(H.c > H.a && H.kc >= H.ka && Math.abs(H.uTab - H.uNow) < 1e-9 && H.sumOk, `plonesnis šiltinimas → šildymo galios lentelė skaičiuojama su dabartine sienų U ${H.uNow.toFixed(3)}: nuostoliai per atitvaras ${H.a} → ${H.c} W (galia ${H.ka} → ${H.kc} kW)`, H);
-  chk(!H.s0 && H.s1 && H.note, 'kai inžinerijos modelis dar su senomis U (N.Eng parašas neapima atitvarų) – lentelė perskaičiuojama ir tai parašoma', H);
+  chk(!H.s0 && (H.s1 ? H.note : Math.abs(H.modelU - H.uNow) < 1e-9), 'pakeitus šiltinimą inžinerijos modelis perskaičiuojamas pats (P: Eng.usig) – lentelė ir modelis su ta pačia U; jei modelis dar senas, lentelė perskaičiuojama ir tai parašoma', H);
   if (Math.abs(H.modelU - H.uNow) > 1e-6) console.log(`  (žinoma klaida, → P: Eng.sig neapima p.exterior – pakeitus šiltinimą N.Eng modelyje lieka sienų U ${H.modelU.toFixed(3)} vietoje ${H.uNow.toFixed(3)}; šildymo eilutės sąmatoje neatsinaujina)`);
   chk(!errs.length, 'be puslapio klaidų', errs.slice(0, 3));
   await b.close(); srv.close();
