@@ -11,3 +11,5 @@
 - → X: trikampis namas – stogo nėra nė vienu iš 9 tipų (`roofgeo.js` 0 plokštumų).
 - → A: (žr. P z-fighting – jei palangė / staktos A).
 - → P: **NESKELBTI (9be7c18): sraigtiniais laiptais nebeužlipama** (`inf-ma-0r-1m-02` – įstringama 1,94 m; 2276bd5 – OK); tikėtina 8f63985 / e8615a5 (laiptų angos kolizija, „užeinama į aikštelę“). Dėl to nepasiekiamų kambarių 838 → 1646 (ištisi aukštai 928).
+- → P: **NESKELBTI 3abb28e** – paraudo 10 (z-fighting: `ground/det-bin` ↔ `ground/gl-street`, → GRAFIKA LAUKAS) ir 21 (saulės dėmės 1,49 < 1,6, buvo ≥ 1,6, → GRAFIKA VIDUS); kamera K3: šuoliai > 50 cm 69 / 2733, sienoje 21, persijungimų 14 / min; sraigtiniai laiptai įstringa 1,94 m.
+- → EKRANAS: `tests/ekranas-kadrai.js` – laukti `N.App.v3.ctx && !N.App.v3._busy` vietoj fiksuotų 9 s (kadras „3d-isore“ be namo – scena dar nepastatyta); ant 3abb28e namas matomas 36 / 36.

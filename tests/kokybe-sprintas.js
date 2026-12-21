@@ -100,7 +100,8 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
       f.updateMatrixWorld(true); const b = new T.Box3(); let sk = 0; f.traverse((o) => { if (o.isSkinnedMesh) { sk++; b.union(new T.Box3().setFromObject(o, true)); } }); if (!sk) b.setFromObject(f, true); // tik kūnas (ne žiedas po figūra)
       // žemiausia pakopa po kūnu (±20 cm aplink centrą): pėda gali stovėti žemesnėje pakopoje – tai ne klaida; klaida – žemiau jos
       const tys = [[0, 0], [20, 0], [-20, 0], [0, 20], [0, -20]].map(([dx, dy]) => v.treadY(w.x + dx, w.y + dy, w.level)).filter((x) => x != null);
-      return tys.length ? +(b.min.y - Math.min(...tys)).toFixed(3) : null;
+      // pėda turi būti ant kurios nors pakopos po kūnu (ne tarp jų, ne pakibusi, ne įsmegusi)
+      return tys.length ? +tys.map((ty) => b.min.y - ty).sort((a, c) => Math.abs(a) - Math.abs(c))[0].toFixed(3) : null;
     }, q);
     if (r != null) feet.d.push(r);
   }
@@ -125,6 +126,36 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
   });
   R.chk(!cam.cross, `(K1) trečio asmens kamera nepereina sienų: kerta ${cam.cross}/${cam.n}`, 'P', cam.ex.join(', '));
   R.chk(!cam.tightBad, `(K2) ankštai (< 5 m²): figūra matoma arba pirmas asmuo – blogai ${cam.tightBad}/${cam.tight}`, 'P');
+  // ---------- K3 kameros tolydumas (kritikas 31): šuoliai > 50 cm per kadrą, kamera sienoje, 1 ↔ 3 asmens persijungimai ----------
+  const k3 = await pg.evaluate(() => {
+    const v = N.App.v3, p = N.App.p, G = N.G, w = v.walk, dt = 1 / 60, out = { frames: 0, jumps: 0, inWall: 0, switches: 0 };
+    N.App.setCamType('third'); v._busy = true;
+    try {
+      const rooms = p.rooms.filter((r) => r.level === 0 && !N.isOutdoor(r) && !N.isSpace(r) && r.pts.length >= 3);
+      const c0 = v._collide(...G.centroid(rooms[0].pts), 0); w.x = c0[0]; w.y = c0[1]; w.level = 0; w.vx = 0; w.vy = 0;
+      let prev = null, near = null;
+      for (const r of rooms.slice(1).concat(rooms[0])) {
+        const c = G.centroid(r.pts); if (!G.inPoly(c, r.pts)) continue;
+        v.walkTo(c[0], c[1]);
+        for (let i = 0; i < 1200 && w.path; i++) {
+          v._walkStep(dt); v._applyWalkCam(); out.frames++;
+          const cp = v.cam.position.clone();
+          if (prev && cp.distanceTo(prev) > 0.5) out.jumps++;
+          prev = cp;
+          const wd = v.wd.get(w.level); if (wd && wd.segs.some((s) => G.proj(s.a, s.b, [cp.x * 100, cp.z * 100]).d < s.r - 1 && cp.y * 100 < N.levelZ(p, w.level) + 250)) out.inWall++;
+          const H = v.userHeight / 100, nr = Math.hypot(cp.x - w.x / 100, cp.z - w.y / 100, cp.y - (w.fy + H * 0.88)) < 0.35;
+          if (near != null && nr !== near) out.switches++;
+          near = nr;
+        }
+      }
+    } finally { v._busy = false; }
+    out.perMin = +(out.switches / Math.max(1, out.frames / 3600)).toFixed(1);
+    return out;
+  });
+  console.log(`(K3) kamera: kadrų ${k3.frames}, šuolių > 50 cm ${k3.jumps}, kamera sienoje ${k3.inWall}, 1↔3 persijungimų ${k3.switches} (${k3.perMin} / min)`);
+  R.chk(!k3.jumps, `(K3) kameros šuolių > 50 cm per kadrą: ${k3.jumps} / ${k3.frames}`, 'P', k3);
+  R.chk(!k3.inWall, `(K3) kamera sienos viduje: ${k3.inWall} / ${k3.frames} kadrų`, 'P', k3);
+  R.chk(k3.perMin <= 4, `(K3) 1 ↔ 3 asmens persijungimų ${k3.perMin} / min (≤ 4)`, 'P', k3);
   // ---------- D1 E durys ----------
   await pg.evaluate(() => N.App.setCamType('first'));
   await pg.waitForTimeout(400);

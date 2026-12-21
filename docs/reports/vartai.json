@@ -1,7 +1,7 @@
 {
- "head": "89581009",
- "base": "8958100",
- "at": "2026-12-21T12:10:02.307Z",
+ "head": "3abb28ee",
+ "base": "3abb28e",
+ "at": "2026-12-21T12:21:53.911Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -13,7 +13,7 @@
   },
   "3": {
    "s": "raudona",
-   "why": "(3) trečiu asmeniu veikėjas ekrane: nematomas 43/312 kadrų (13.8 %), 2 šablonuose"
+   "why": "(3) trečiu asmeniu veikėjas ekrane: nematomas 37/312 kadrų (11.9 %), 2 šablonuose"
   },
   "4": {
    "s": "žalia",
@@ -37,11 +37,11 @@
   },
   "9": {
    "s": "raudona",
-   "why": "(4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (2/6 taškų) · (4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (2/6 taškų)"
+   "why": "(4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (2/6 taškų) · (4) stairs-u: lipant trečiu asmeniu veikėjas matomas (5/10 taškų) · (4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs-straight: lipant trečiu asm"
   },
   "10": {
-   "s": "žalia",
-   "why": ""
+   "s": "raudona",
+   "why": "(g) z-fighting: sutampančios plokštumos 4 iš 4 šablonų (65329 trikampių)"
   },
   "12": {
    "s": "žalia",
@@ -49,11 +49,11 @@
   },
   "16": {
    "s": "raudona",
-   "why": "(A) langas: programos skydelyje ≥ 10 gaminių (yra 0; N.VariantaiUI index.html neįkeltas) · (A) durys: programos skydelyje ≥ 10 gaminių (yra 0; N.VariantaiUI index.html neįkeltas) · (A) laiptai: programos skydelyje ≥ 10 gaminių (yra 0; N.VariantaiUI index.html neįkeltas) · (A) grindys: programos skyd"
+   "why": "(A) laiptai: programoje „Laiptai (68)“ – gaminių 48, skirtingų vaizdų 8 (≥ 10) · (A) virtuvė: pasirinkus kitą gaminį keičiasi kaina ir 3D ({\"price\":false,\"d3\":true,\"model\":true,\"pick\":true}) · (A) vonia: pasirinkus kitą gaminį keičiasi kaina ir 3D ({\"price\":false,\"d3\":true,\"model\":true,\"pick\":true})"
   },
   "17": {
    "s": "raudona",
-   "why": "(E3) pėdos ant pakopų ±4 cm: 8/10"
+   "why": "(E1) einant figūra animuota (pozos pokytis 0.0147, stovint 0.0669; kaulų 14) · (E3) pėdos ant pakopų ±4 cm: 2/10"
   },
   "18": {
    "s": "žalia",
@@ -64,12 +64,12 @@
    "why": "(D1) E atidaro tas duris, į kurias žiūrima: 25/27"
   },
   "20": {
-   "s": "raudona",
-   "why": "(S1) einant groja žingsniai (svetainė 0 garsų / 234 cm, plytelės / holas 4 / 217 cm) · (S1) ant skirtingų dangų žingsniai skiriasi"
-  },
-  "21": {
    "s": "žalia",
    "why": ""
+  },
+  "21": {
+   "s": "raudona",
+   "why": "(G1) saulės dėmės ant grindų: šviesiausi 5 % / mediana = 1.49 (≥ 1,6)"
   },
   "2a": {
    "s": "raudona",
@@ -97,7 +97,7 @@
   },
   "g": {
    "s": "raudona",
-   "why": "jaukus-80-pirmu: skiriasi 44.41 % taškų (≤ 4 %), vidutiniškai 50.28 (≤ 6) · jaukus-80-treciu: skiriasi 54.88 % taškų (≤ 4 %), vidutiniškai 55.07 (≤ 6) · dviaukstis-180-pirmu: vaizdo dydis pasikeitė (480×279 ≠ 480×270) · dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomoj"
+   "why": "jaukus-80-pietryciai: skiriasi 5.41 % taškų (≤ 4 %), vidutiniškai 7.45 (≤ 6) · jaukus-80-pirmu: skiriasi 29.62 % taškų (≤ 4 %), vidutiniškai 60.64 (≤ 6) · jaukus-80-treciu: skiriasi 37.90 % taškų (≤ 6 %), vidutiniškai 61.30 (≤ 9) · dviaukstis-180-pirmu: skiriasi 1.41 % taškų (≤ 4 %), vidutiniškai 32"
   }
  }
 }
