@@ -6008,7 +6008,7 @@ vec3 NamasAgX( vec3 color ) {
     });
     const hd = hc.getContext('2d').getImageData(0, 0, n, n).data;
     const rc = furnCanvas(n, n, (x, w) => { const im = x.createImageData(w, w); for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { const v = (kind === 'velvet' ? 205 : 232) - 40 * (hd[(j * w + i) * 4] / 255) + (rnd() - 0.5) * 18, o4 = (j * w + i) * 4; im.data[o4] = im.data[o4 + 1] = im.data[o4 + 2] = v; im.data[o4 + 3] = 255; } x.putImageData(im, 0, 0); });
-    const rep = kind === 'boucle' ? 36 : 28;
+    const rep = kind === 'boucle' ? 26 : 18;
     return { normal: furnTex(furnNormalCanvas(hc, kind === 'velvet' ? 1.2 : 2.4), false, rep), rough: furnTex(rc, false, rep) };
   });
   /** Kilimo pluošto žemėlapis: smulkūs kuokšteliai (normal + roughness), ilgas „shag“ – stambesni. */
@@ -6019,13 +6019,25 @@ vec3 NamasAgX( vec3 color ) {
     const rep = long ? 16 : 26;
     return { normal: furnTex(furnNormalCanvas(hc, long ? 2.2 : 1.6), false, rep), rough: furnTex(rc, false, rep) };
   });
+  /** Medienos rievės (išilginės juostos) – normal + roughness; šepetėlio vaizdas metalui (vertikalūs brūkšniai). */
+  const grainMaps = (brushed) => furnTexOnce('grain|' + (brushed ? 'b' : 'w'), () => {
+    const n = 128, rnd = rng(brushed ? 5 : 11), base = []; for (let i = 0; i < n; i++) base.push(rnd());
+    const hc = furnCanvas(n, n, (x, w) => { const im = x.createImageData(w, w); for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { const lo = base[(brushed ? i : j) % n], ring = brushed ? 0 : 0.5 + 0.5 * Math.sin((j + Math.sin(i * 0.05) * 6) * 0.55 + lo * 6), v = brushed ? 0.35 + 0.65 * lo * (0.7 + 0.3 * rnd()) : 0.3 * lo + 0.5 * ring + 0.2 * rnd(), o4 = (j * w + i) * 4; im.data[o4] = im.data[o4 + 1] = im.data[o4 + 2] = v * 255; im.data[o4 + 3] = 255; } x.putImageData(im, 0, 0); });
+    const hd = hc.getContext('2d').getImageData(0, 0, n, n).data;
+    const rc = furnCanvas(n, n, (x, w) => { const im = x.createImageData(w, w); for (let i = 0; i < w * w; i++) { const v = (brushed ? 110 : 170) + hd[i * 4] * (brushed ? 90 : 60); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; } x.putImageData(im, 0, 0); });
+    const rep = brushed ? 4 : 3;
+    return { normal: furnTex(furnNormalCanvas(hc, brushed ? 1.2 : 1.8), false, rep), rough: furnTex(rc, false, rep) };
+  });
+  const seamMat = (m) => plain('#' + new T.Color(m && m.color ? m.color : '#888888').multiplyScalar(0.6).getHexString(), { roughness: 1 });
   const withMaps = (m, mp, ns) => { if (QL() === 'low' || !mp) return m; m.normalMap = mp.normal; m.roughnessMap = mp.rough; m.normalScale = new T.Vector2(ns || 0.7, ns || 0.7); m.needsUpdate = true; return m; };
 
   /** Kilimo kutai (abiejuose galuose) – plokštuma su alfa žemėlapiu. */
   function rugFringe(g, w, d, c) {
     if (w >= 1.0 && QL() !== 'low') { const fr = furnTexOnce('fringe', () => { const cv = furnCanvas(128, 32, (x, W, H) => { x.strokeStyle = '#fff'; x.lineWidth = 2.4; for (let i = 0; i < 64; i++) { x.beginPath(); x.moveTo(i * 2 + 1, 0); x.lineTo(i * 2 + 1 + (i % 3 - 1) * 0.8, H); x.stroke(); } }); const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t; }); const fm = cached('fringe|' + c, () => new T.MeshStandardMaterial({ color: lighten(c, 0.25), roughness: 1, alphaMap: fr, alphaTest: 0.5, side: T.DoubleSide })); for (const sz of [-1, 1]) { const o = new T.Mesh(new T.PlaneGeometry(w - 0.06, 0.06), fm); o.rotation.x = -Math.PI / 2; o.position.set(0, 0.0045, sz * (d / 2 + 0.028)); g.add(o); } }
   }
-  const rugPile = (c, long) => cached('pile|' + (long ? 'L' : 'S') + QL() + c, () => withMaps(new T.MeshStandardMaterial({ color: c, roughness: 1, map: getTexture({ tex: 'carpet', color: '#ffffff', id: 'fabtex' }) }), pileMaps(long), long ? 1.5 : 1.1));
+  const rugPile = (c, long) => cached('pile|' + (long ? 'L' : 'S') + QL() + c, () => withMaps(new T.MeshStandardMaterial({ color: c, roughness: 1 }), pileMaps(long), long ? 1.5 : 1.1));
+  /** Apvadas (siūlė su pyplyste) išilgai x ašies – pagalvėlės krašte. */
+  function weltX(g, m, x0, x1, y, z) { if (clutterK() <= 0 || x1 - x0 < 0.08) return; const o = new T.Mesh(cylGeo(0.0065, 0.0065, x1 - x0, 6), m); o.rotation.z = Math.PI / 2; o.position.set((x0 + x1) / 2, y, z); g.add(o); }
   /** Dirbtinės siūlės: stačiakampio kontūras (viršuje – horizontalus, face≠0 – ant atlošo pagalvėlės priekinės sienelės) iš plonų juostelių. */
   function stitchRect(g, m, x0, x1, z0, z1, y, f) {
     if (clutterK() <= 0 || x1 - x0 < 0.05) return;
@@ -6056,7 +6068,7 @@ vec3 NamasAgX( vec3 color ) {
     const len = alongX ? sx1 - sx0 : sz1 - sz0;
     const n = Math.max(1, Math.round(len / 0.65));
     for (let i = 0; i < n; i++) {
-      if (alongX) { const a = sx0 + (len * i) / n, b = sx0 + (len * (i + 1)) / n; rb(g, fab, a + 0.005, baseTop, sz0, b - 0.005, seatH, sz1 - 0.01, 0.07); stitchRect(g, seam, a + 0.005 + 0.085, b - 0.005 - 0.085, sz0 + 0.085, sz1 - 0.01 - 0.085, seatH + 0.0004); }
+      if (alongX) { const a = sx0 + (len * i) / n, b = sx0 + (len * (i + 1)) / n; rb(g, fab, a + 0.005, baseTop, sz0, b - 0.005, seatH, sz1 - 0.01, 0.07); weltX(g, seam, a + 0.03, b - 0.03, seatH - 0.0205, sz1 - 0.01 - 0.0205); stitchRect(g, seam, a + 0.005 + 0.085, b - 0.005 - 0.085, sz0 + 0.085, sz1 - 0.01 - 0.085, seatH + 0.0004); }
       else { const a = sz0 + (len * i) / n, b = sz0 + (len * (i + 1)) / n; rb(g, fab, sx0, baseTop, a + 0.005, sx1 - 0.01, seatH, b - 0.005, 0.07); stitchRect(g, seam, sx0 + 0.085, sx1 - 0.01 - 0.085, a + 0.005 + 0.085, b - 0.005 - 0.085, seatH + 0.0004); }
     }
     // atlošo pagalvėlės
@@ -6067,6 +6079,7 @@ vec3 NamasAgX( vec3 color ) {
           const a = sx0 + ((sx1 - sx0) * i) / m, b = sx0 + ((sx1 - sx0) * (i + 1)) / m;
           const zz = e === '-z' ? [sz0, sz0 + 0.17] : [sz1 - 0.17, sz1];
           rb(g, fab, a + 0.01, seatH, zz[0], b - 0.01, H - 0.04, zz[1], 0.07);
+          if (clutterK() > 0) weltX(g, seam, a + 0.04, b - 0.04, H - 0.04 - 0.0205, e === '-z' ? (zz[0] + zz[1]) / 2 : (zz[0] + zz[1]) / 2);
           if (clutterK() > 0) { const yy = (seatH + H - 0.04) / 2, zf = e === '-z' ? zz[1] + 0.0004 : zz[0] - 0.0004; stitchRect(g, seam, a + 0.01 + 0.085, b - 0.01 - 0.085, 0, 0, 0, { face: e === '-z' ? 1 : -1, y0: seatH + 0.085, y1: H - 0.04 - 0.085, z: zf }); sph(g, seam, (a + b) / 2, yy, zf + (e === '-z' ? 0.003 : -0.003), 0.011, 1, 1, 0.55, 1); }
         }
       } else {
@@ -6086,6 +6099,7 @@ vec3 NamasAgX( vec3 color ) {
     const s = seatM || m;
     rb(c, s, -0.22, 0.43, -0.22, 0.22, 0.48, 0.22, 0.02);
     rb(c, s, -0.21, 0.5, -0.24, 0.21, 0.88, -0.2, 0.02);
+    if (clutterK() > 0 && seatM !== undefined) { const sm = seamMat(s); stitchRect(c, sm, -0.17, 0.17, -0.17, 0.17, 0.4805); stitchRect(c, sm, -0.15, 0.15, 0, 0, 0, { face: 1, y0: 0.56, y1: 0.82, z: -0.2 + 0.0004 }); }
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) cy(c, m, sx * 0.19, 0, sz * 0.19, 0.016, 0.43, 0.013, 8);
     c.position.set(x, 0, z); c.rotation.y = ry;
     g.add(c);
@@ -7311,6 +7325,7 @@ vec3 NamasAgX( vec3 color ) {
       const x = -seatW / 2 + (seatW * (i + 0.5)) / n * (n > 2 ? 1 : 0.8) + (n > 2 ? 0 : seatW * 0.1);
       const pv = new T.Group(); pv.position.set(x, 0.62, z); pv.rotation.set(-0.25, (i - (n - 1) / 2) * 0.12, (i % 2 ? 0.08 : -0.06)); g.add(pv);
       rb(pv, MATS.fabric(cols[i % cols.length]), -0.21, -0.19, -0.06, 0.21, 0.19, 0.06, 0.05);
+      if (clutterK() > 0) { const sm = seamMat(MATS.fabric(cols[i % cols.length])); bx(pv, sm, -0.21, 0.185, -0.004, 0.21, 0.195, 0.004); bx(pv, sm, -0.21, -0.195, -0.004, 0.21, -0.185, 0.004); bx(pv, sm, -0.215, -0.19, -0.004, -0.205, 0.19, 0.004); bx(pv, sm, 0.205, -0.19, -0.004, 0.215, 0.19, 0.004); sph(pv, sm, 0, 0, 0.061, 0.011, 1, 1, 0.5, 1); }
     }
   }
 
@@ -7485,13 +7500,14 @@ vec3 NamasAgX( vec3 color ) {
   (() => {
     const o = { fabric: MATS.fabric, wood: MATS.wood, metal: MATS.metal };
     // audinys: pigus – lygus sintetinis, premium – aksomas (sheen)
-    MATS.fabric = (c) => TIER === 'prem' ? cached('t-vel|' + QL() + c, () => withMaps(new T.MeshPhysicalMaterial({ color: c, roughness: 0.92, sheen: 1, sheenRoughness: 0.45, sheenColor: new T.Color(lighten(c, 0.5)) }), weaveMaps('velvet'), 0.6))
-      : TIER === 'eco' ? cached('t-efab|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 1 })) : cached('fabw|' + QL() + c, () => withMaps(new T.MeshStandardMaterial({ color: c, roughness: 0.95, map: getTexture({ tex: 'carpet', color: '#ffffff', id: 'fabtex' }) }), weaveMaps('plain'), 0.55));
+    MATS.fabric = (c) => TIER === 'prem' ? cached('t-vel|' + QL() + c, () => withMaps(new T.MeshPhysicalMaterial({ color: c, roughness: 0.92, sheen: 1, sheenRoughness: 0.45, sheenColor: new T.Color(lighten(c, 0.5)) }), weaveMaps('velvet'), 0.8))
+      : TIER === 'eco' ? cached('t-efab|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 1 })) : cached('fabw|' + QL() + c, () => withMaps(new T.MeshStandardMaterial({ color: c, roughness: 0.95 }), weaveMaps('plain'), 0.95));
     // mediena: pigus – dažytas MDF be rašto, premium – masyvas su lako sluoksniu
     MATS.wood = (c) => TIER === 'prem' ? cached('t-wd|' + c, () => new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.4, clearcoat: 0.45, clearcoatRoughness: 0.28, map: getTexture({ tex: 'woodfine', color: c, id: 'woodfine' + c }) }))
-      : TIER === 'eco' ? cached('t-ewd|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.62 })) : o.wood(c);
+      : TIER === 'eco' ? cached('t-ewd|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.62 })) : cached('wdg|' + QL() + c, () => withMaps(new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.55, clearcoat: QL() === 'low' ? 0 : 0.22, clearcoatRoughness: 0.4, map: getTexture({ tex: 'woodfine', color: c, id: 'woodfine' + c }) }), grainMaps(false), 0.5));
     // metalas: pigus – dažytas, premium – šlifuotas / poliruotas
     const neutral = (c) => { const [r, g, b] = hexToRgb(c); return Math.max(r, g, b) - Math.min(r, g, b) < 28 && lum(c) > 0.35 && lum(c) < 0.85; };
+    const blkO = MATS.black; MATS.black = () => (TIER === 'eco' ? blkO() : cached('blkm|' + QL(), () => withMaps(new T.MeshStandardMaterial({ color: '#1b1c1e', roughness: 0.38, metalness: 0.6 }), grainMaps(true), 0.35)));
     MATS.metal = (c) => TIER === 'prem' ? cached('t-met|' + c, () => new T.MeshStandardMaterial({ color: neutral(c) ? '#bd9a52' : c, roughness: 0.2, metalness: 1 })) // pilkos furnitūros vietoje – žalvaris
       : TIER === 'eco' ? cached('t-emet|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0.25 })) : o.metal(c);
   })();
