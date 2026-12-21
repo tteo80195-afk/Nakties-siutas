@@ -6,6 +6,7 @@
     if (!N || !T || !N.IsoreKit) return;
     const K = N.IsoreKit;
     K.hooks.push(buildArch);
+    K.hooks.push(buildGarageRamps);
 
     function buildArch(ctx) {
       const p = ctx.p, A = N.IsoreArch;
@@ -14,6 +15,22 @@
         const spec = A.types[a.type], v = spec && A.variantOf(a.type, a.variant);
         if (!v) continue;
         try { new Builder(ctx, a, v, spec).run(); } catch (e) { console.error('3D: architektūra ' + a.type, e); }
+      }
+    }
+
+
+    /** Nuovažos prie garažo vartų (N.Core.facade.garageRamps) – betoninė pleištinė nuovaža nuo vartų slenksčio iki žemės. */
+    function buildGarageRamps(ctx) {
+      const F = N.Core && N.Core.facade;
+      if (!F || !F.garageRamps) return;
+      const m = K.matOf('out-paving-dark'), edge = K.plain('#9c9c97', { roughness: 0.9 }), b = ctx.batch;
+      for (const r of F.garageRamps(ctx.p)) {
+        const meta = { stage: 'landscape', level: 0, part: 'siteobj', baseY: 0, zone: 'ramp' };
+        const P = (s, d, z) => new T.Vector3(K.M(r.a[0] + r.u[0] * s + r.n[0] * d), K.M(z), K.M(r.a[1] + r.u[1] * s + r.n[1] * d)), h = r.W / 2;
+        const slope = new T.Vector3(-r.n[0] * (r.z0 - r.zEnd) / r.L, 1, -r.n[1] * (r.z0 - r.zEnd) / r.L).normalize();
+        b.poly(meta, m, [P(-h, 0, r.z0), P(h, 0, r.z0), P(h, r.L, r.zEnd), P(-h, r.L, r.zEnd)], slope);
+        b.poly(meta, edge, [P(-h, 0, r.z0), P(-h, r.L, r.zEnd), P(-h, 0, r.zEnd - 1)], new T.Vector3(-r.u[0], 0, -r.u[1]));
+        b.poly(meta, edge, [P(h, 0, r.z0), P(h, 0, r.zEnd - 1), P(h, r.L, r.zEnd)], new T.Vector3(r.u[0], 0, r.u[1]));
       }
     }
 
@@ -118,7 +135,7 @@
       /* ---------- Prancūziškas balkonas ---------- */
       juliet() {
         const { a, pr } = this, w = a.w, d = Math.max(8, a.d), y = a.y || 0, H = a.h || 105, A = this.A, rc = pr.rc;
-        const gl = pr.rail === 'glass', mk = (aa, uu, nn, s1, h) => this.ctx.glassPanels.push({ a: aa, u: uu, nn, s0: 0, s1, h, y0: K.M(this.z0 + y + 8), y1: K.M(this.z0 + y + H), level: a.level, part: 'exproof', stage: 'roof', style: gl && !pr.handrail ? undefined : pr.rail, color: rc, noRail: gl && pr.frameless });
+        const gl = pr.rail === 'glass', mk = (aa, uu, nn, s1, h) => this.ctx.glassPanels.push({ a: aa, u: uu, nn, s0: 0, s1, h, y0: K.M(this.z0 + y + 8), y1: K.M(this.z0 + y + H), level: a.level, part: 'exproof', stage: 'roof', style: gl ? 'glass' : pr.rail, color: rc, noRail: gl && pr.frameless });
         mk(A, this.u, this.n, w, d - 2); mk(A, this.n, this.u, d, 2); mk([A[0] + this.u[0] * w, A[1] + this.u[1] * w], this.n, this.u, d, -2);
         this.box(-2, w + 2, 0, d + 4, y, y + 4, K.plain('#9c9c97', { roughness: 0.8 }));            // slenkstis / apatinė juosta
         if (pr.scroll) for (let s = 12; s < w - 8; s += 28) this.tube(s, d, y + 20, s + 10, d + 2, y + 60, 1.2, this.steel);

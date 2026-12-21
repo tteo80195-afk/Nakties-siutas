@@ -492,7 +492,7 @@
   /** Stogo sąmatos priedas (core/takeoff.js roof): lietvamzdžių išvadai pagal R-GUT-DOWNPIPE. */
   function roofLines(p) {
     const g = gutters(p);
-    const ex = attach.lines(p).concat(trimLines(p), corniceLines(p), fableLines(p), N.IsoreArch ? N.IsoreArch.lines(p) : []);
+    const ex = attach.lines(p).concat(trimLines(p), corniceLines(p), fableLines(p), rampLines(p), N.IsoreArch ? N.IsoreArch.lines(p) : []);
     // karnizų apdaila (pakalės): p.exterior.soffit = N.MAT id (mediena / dažyta) – plotas = karnizų ilgis × iškyša (prielaida – tikslinama)
     const sf = (p.exterior || {}).soffit;
     if (sf && g.eave > 0.5) {
@@ -1088,6 +1088,37 @@
     return out;
   }
 
+  /** Nuovažos prie garažo vartų (kritikas 31): garažo grindys yra pirmo aukšto grindų lygyje (~45 cm virš žemės), todėl prieš kiekvienus garažo vartus – betoninė nuovaža
+      iki žemės (nuolydis ≤ 12 %). Grąžina [{ door, a:[x,y] (vartų centras ant sienos išorinio paviršiaus), u, n, W, L (cm), z0, zEnd, drop }]. Grindų nuleidimas garaže – P (→ P: kambario grindų aukštis). */
+  const RAMP_SLOPE = 0.12;
+  function garageRamps(p) {
+    return cached(p, 'ramps', () => {
+      const out = [], G = N.G;
+      if (!N.levelGeom || !(p.levels || []).length) return out;
+      const g = N.levelGeom(p, 0), ee = ((p.settings && p.settings.extWall) || 40) / 2;
+      const ground = (x, y) => { try { const v = N.Terrain && N.Terrain.ground ? N.Terrain.ground(p, x, y) : -45; return isFinite(v) ? v : -45; } catch (e) { return -45; } };
+      g.openings.forEach((at) => {
+        const o = at.o, dt = N.DOOR_TYPES && N.DOOR_TYPES[o.type];
+        if (!at.wall || o.kind !== 'door' || !dt || dt.style !== 'garage') return;
+        const w = at.wall, Lw = G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = outward(p, 0, w), t0 = (w.t || 40) / 2;
+        const c = [w.a[0] + u[0] * at.along + n[0] * t0, w.a[1] + u[1] * at.along + n[1] * t0], z0 = (o.sill || 0) - 0.5;
+        let L = 160, zEnd = z0;
+        for (let k = 0; k < 4; k++) { zEnd = ground(c[0] + n[0] * L, c[1] + n[1] * L) + 0.5; L = Math.max(120, Math.min(700, (z0 - zEnd) / RAMP_SLOPE)); }
+        zEnd = ground(c[0] + n[0] * L, c[1] + n[1] * L) + 0.5;
+        const drop = z0 - zEnd;
+        if (drop < 6) return;
+        out.push({ door: o.id, a: [Math.round(c[0]), Math.round(c[1])], u, n, W: Math.round(o.w + 30), L: Math.round(L), z0, zEnd, drop: Math.round(drop) });
+      });
+      return out;
+    });
+  }
+  function rampLines(p) {
+    const PB = N.Core && N.Core.PriceBook, rs = garageRamps(p);
+    if (!rs.length || (PB && PB.get && !PB.get('APL-03'))) return [];
+    const area = rs.reduce((s, r) => s + (r.W * r.L) / 1e4, 0), b = { f: `nuovaža prie garažo vartų: ${rs.length} × ~${Math.round(area / rs.length * 10) / 10} m² (nuolydis ≤ 12 %, monolitinis betonas – prielaida, tikslinama)`, el: [{ k: 'landscape' }] };
+    return [{ stage: 'landscape', code: 'APL-03', qty: +area.toFixed(1), unit: 'm²', basis: b, el: b.el, name: t('Nuovaža prie garažo vartų'), mult: 1.6, opts: { b, name: t('Nuovaža prie garažo vartų'), mult: 1.6 } }];
+  }
+
   /* ---------- Priestatai (X / Išorė): balkonas, veranda, stogelis virš įėjimo, carport, pavėsinė – p.exterior.attach[] ----------
      { id, kind, level, a:[x,y] (kairysis kampas prie sienos išorinio paviršiaus), u:[ux,uy] (išilgai sienos), n:[nx,ny] (į išorę),
        w, d (cm), rail?: 'glass'|'steel'|'wood'|'cable', h? (cm, stogo viršus virš grindų), free?: true (be sienos) }.
@@ -1231,7 +1262,7 @@
   C.facade = {
     PL_VIS, PL_BASE, PL_MAX, SILL_ADD, PIPE_MAX, COMPLEX, ACCENT_ON, ROLE_NAME, COVER_MAX,
     cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, outward, zones, gableList, entrance, placement, isClinker, isWood,
-    attach, extOpenings, trimLines, corniceOf, corniceLines, solarModel, equip, fableLines, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
+    attach, extOpenings, trimLines, corniceOf, corniceLines, solarModel, equip, fableLines, garageRamps, rampLines, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
     palette, applyPalette, paletteDelta, windowsU, massWindows, check, uLevel, uShares,
     variantGroups, variants, applyVariant, styleOptions,
     RULES, rules, factsOf, comboPairs, comboFix, clashOf, snowGuards, hstFacts, winStyleOk, hstNeed,

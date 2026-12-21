@@ -559,11 +559,11 @@
     }
     if (r.deck) {
       // terasos aikštelė ant žalio / membraninio stogo: lentų danga + turėklai atvirose pusėse
-      const [dx0, dy0, dx1, dy1] = r.deck.rect, dz = r.deck.z, deckM = matOf('out-deck-grey');
+      const [dx0, dy0, dx1, dy1] = r.deck.rect, dz = r.deck.z, deckM = matOf(r.deck.mat && N.MAT[r.deck.mat] ? r.deck.mat : 'out-deck-grey');
       roofSlab(batch, meta, [[dx0, dy0], [dx1, dy0], [dx1, dy1], [dx0, dy1]].map((q) => V3([q[0], q[1], dz + 6])), M(6), deckM, matOf('raw-slab'), facM);
       for (const s of r.deck.rails) {
         const u = [(s.b[0] - s.a[0]) / s.L, (s.b[1] - s.a[1]) / s.L], nn = [-u[1], u[0]];
-        ctx.glassPanels.push({ a: s.a, u, nn, s0: 0, s1: s.L, h: 0, y0: M(dz + 10), y1: M(dz + 110), level: r.level, part: meta.part, stage: 'roof' });
+        ctx.glassPanels.push({ a: s.a, u, nn, s0: 0, s1: s.L, h: 0, y0: M(dz + 10), y1: M(dz + 110), level: r.level, part: meta.part, stage: 'roof', style: r.deck.rail === 'frameless' ? 'glass' : r.deck.rail && r.deck.rail !== 'glass' ? r.deck.rail : undefined, noRail: r.deck.rail === 'frameless' });
       }
     }
     for (const L of r.lines.flash) strip(L, 0, 18);
@@ -1226,8 +1226,8 @@
         if (!A.s0) batch.poly(meta, facM, [V(wr.al0, wr.ac0, ybOuter), V(wr.al1, wr.ac0, ybOuter), V(wr.al1, wr.ac0, yHiW - thick / cosP), V(wr.al0, wr.ac0, yHiW - thick / cosP)], null);
         if (!A.s1) batch.poly(meta, facM, [V(wr.al0, wr.ac1, ybOuter), V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP), V(wr.al0, wr.ac1, yHiW - thick / cosP)], null);
       } else if (type === 'mansard') {
-        const steep = Math.tan((72 * Math.PI) / 180);
-        const h1 = (N.Attic && N.Attic.info(p) && N.Attic.mansardH1(p, W)) || Math.min(1.7, M(W / 2) * steep * 0.6);
+        const MS = R.mansard || {}, steep = Math.tan((Math.max(55, Math.min(82, +MS.low || 72)) * Math.PI) / 180);
+        const h1 = +MS.h1 > 0 ? +MS.h1 : (N.Attic && N.Attic.info(p) && N.Attic.mansardH1(p, W)) || Math.min(1.7, M(W / 2) * steep * 0.6);
         const ins = (h1 / steep) * 100; // cm
         const lo = { al0: wr.al0 - (A.e0 ? 0 : 15), al1: wr.al1 + (A.e1 ? 0 : 15), ac0: wr.ac0 - (A.s0 ? 0 : 15), ac1: wr.ac1 + (A.s1 ? 0 : 15) };
         const hi = { al0: A.e0 ? lo.al0 : lo.al0 + ins + 15, al1: A.e1 ? lo.al1 : lo.al1 - ins - 15, ac0: A.s0 ? lo.ac0 : lo.ac0 + ins + 15, ac1: A.s1 ? lo.ac1 : lo.ac1 - ins - 15 };
@@ -1238,7 +1238,7 @@
         if (!A.e0) sl([V(lo.al0, lo.ac1, ylo), V(lo.al0, lo.ac0, ylo), V(hi.al0, hi.ac0, yhi), V(hi.al0, hi.ac1, yhi)]);
         if (!A.e1) sl([V(lo.al1, lo.ac0, ylo), V(lo.al1, lo.ac1, ylo), V(hi.al1, hi.ac1, yhi), V(hi.al1, hi.ac0, yhi)]);
         // viršutinis žemas keturšlaitis
-        const t2 = Math.tan((18 * Math.PI) / 180);
+        const t2 = Math.tan((Math.max(8, Math.min(40, +MS.up || 18)) * Math.PI) / 180);
         const Wh = hi.ac1 - hi.ac0, mh = (hi.ac0 + hi.ac1) / 2;
         const ov2 = 20;
         const u0 = hi.al0 - (A.e0 ? 0 : ov2), u1 = hi.al1 + (A.e1 ? 0 : ov2), v0 = hi.ac0 - ov2, v1 = hi.ac1 + ov2;
