@@ -13434,13 +13434,13 @@ vec3 NamasAgX( vec3 color ) {
   const IN = {
     // env – dangaus IBL daugiklis; probe – kai aplinka jau vidaus zondas (P, Vidutinė / Aukšta): jis pats tamsesnis, todėl beveik nemažinamas
     // ACES (Vidutinė / Aukšta, apdorojimo pase) šviesias dėmes suspaudžia švelniai – saulę galima kelti nepersišviečiant
-    low: { env: 0.36, probe: 1, hemi: 0.45, sun: 2.5, exp: 1.12, bounce: 0.65, nb: 1.6 },
-    med: { env: 0.4, probe: 0.42, hemi: 0.42, sun: 2.4, exp: 1.3, bounce: 0.75, nb: 1.4 },
-    high: { env: 0.4, probe: 0.4, hemi: 0.4, sun: 2.5, exp: 1.3, bounce: 0.8, nb: 1.2 },
+    low: { env: 0.32, probe: 1, hemi: 0.4, sun: 3.1, exp: 1.05, bounce: 0.7, nb: 1.6 },
+    med: { env: 0.38, probe: 0.4, hemi: 0.38, sun: 2.8, exp: 1.25, bounce: 0.8, nb: 1.4 },
+    high: { env: 0.38, probe: 0.38, hemi: 0.36, sun: 2.9, exp: 1.25, bounce: 0.85, nb: 1.2 },
   };
   N.GV_INTERIOR = IN;
   const BOUNCE = new T.Color('#f0cfa4'); // šilta atšvaitų spalva (medinės grindys, saulė)
-  const CEIL_DIM = new T.Color('#c9d3df');
+  const CEIL_DIM = new T.Color('#d6d3cc'); // be melsvo atspalvio (kritika R3: šiltas, neutralus vidus)
 
   P._gvInside = function () {
     const w = this.walk;
@@ -13548,7 +13548,7 @@ vec3 NamasAgX( vec3 color ) {
     if (this.mode === 'walk') {
       if (inside && !g.hourDone && !this._dl0 && !g.userHour && !(this.p && this.p.settings && this.p.settings.sunLock) && this.walkSunHour) {
         g.hourDone = true;
-        const h = this.walkSunHour();
+        const h = this._gvSunHour();
         if (h != null && Math.abs(h - this.daylight.hour) > 0.2) { this._dl0 = Object.assign({}, this.daylight); this.setDaylight({ hour: h }); }
       }
     } else g.hourDone = false;
@@ -13662,6 +13662,40 @@ vec3 NamasAgX( vec3 color ) {
     try { return po.apply(this, args); } finally { r.toneMappingExposure = ex0; delete this.getTone; if (this.getTone !== gt) this.getTone = gt; }
   };
   }
+
+  /* ---------- Valanda „saulė pro langus“ (kaip P walkSunHour, bet dėmės ryškumas svarbiau) ----------
+   * Balas = Σ lango plotas × saulės kryptis į langą × sin(aukštis) (grindų apšvieta) × gylio daugiklis; saulė 18–50°, pirmenybė ~32°.
+   * P walkSunHour rinkdavosi ~7 val. (saulė 15°) – dėmė ilga, bet blanki (apšvieta ∝ sin 15° = 0,26). */
+  P._gvSunHour = function () {
+    const p = this.p, w = this.walk;
+    if (!p || !w || !w.placed) return null;
+    const G = N.G;
+    const r = p.rooms.find((q) => q.level === w.level && !N.isOutdoor(q) && q.pts && q.pts.length >= 3 && G.inPoly([w.x, w.y], q.pts));
+    if (!r) return null;
+    let g; try { g = N.levelGeom(p, w.level); } catch (e) { return null; }
+    const wins = [];
+    for (const at of g.openings) {
+      if (!at.wall || !at.wall.ext || (at.o.kind !== 'window' && !/glass|alu|slid|terr/.test(String(at.o.type || at.o.style || '')))) continue;
+      const wl = at.wall, L = G.dist(wl.a, wl.b), u = [(wl.b[0] - wl.a[0]) / L, (wl.b[1] - wl.a[1]) / L], c = [wl.a[0] + u[0] * at.along, wl.a[1] + u[1] * at.along];
+      let n = [-u[1], u[0]];
+      const inside = [c[0] - n[0] * 40, c[1] - n[1] * 40], outside = [c[0] + n[0] * 40, c[1] + n[1] * 40];
+      if (G.inPoly(outside, r.pts)) n = [-n[0], -n[1]]; else if (!G.inPoly(inside, r.pts)) continue;
+      wins.push({ n, a: (at.o.w || 100) * (at.o.h || 120) });
+    }
+    if (!wins.length) return null;
+    const month = (this.daylight && this.daylight.month) || 6;
+    let best = null;
+    for (let h = 7; h <= 19.5; h += 0.25) {
+      const sv = this.sunVector(h, month);
+      if (sv.alt < 18 || sv.alt > 50) continue;
+      const sh = [sv.v.x, sv.v.z], L = Math.hypot(sh[0], sh[1]) || 1;
+      let sc = 0;
+      for (const q of wins) sc += q.a * Math.max(0, (sh[0] * q.n[0] + sh[1] * q.n[1]) / L);
+      sc *= Math.sin((sv.alt * Math.PI) / 180) * (1 - Math.abs(sv.alt - 32) / 45);
+      if (sc > 0 && (!best || sc > best.s)) best = { s: sc, h };
+    }
+    return best ? best.h : (this.walkSunHour ? this.walkSunHour() : null);
+  };
 })();
 
 /* ================= 3D redagavimas: baldų vilkimas, katalogo įmetimas, dažymas, paryškinimas =================
