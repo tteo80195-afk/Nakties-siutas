@@ -743,8 +743,8 @@
     p.items.forEach((it) => {
       if (!it || !num(it.x) || !num(it.y)) return;
       const def = N.ITEMS[it.cat]; if (!def || def.stairs) return;
-      const a = I.get(it.id), moved = a && (a[0] !== it.x || a[1] !== it.y);
-      if (a && !moved) return;
+      const a = I.get(it.id), moved = false; // tik nauji baldai: perkeliamas (tempiant, įrašius X / Y) – vartotojo / AI valia, ne stumdoma (p-ui-pasirinkimas „X +50 cm“)
+      if (a) return;
       const li = it.level || 0, r = p.rooms.find((q) => okRoom(q) && q.level === li && !isOut(q) && G().inPoly([it.x, it.y], q.pts));
       if (!r) return;
       const dm = N.itemDims(it), w = Math.max(1, dm.w - 6), d = Math.max(1, dm.d - 6); // 3 cm užlaida – prie sienos priglaustas baldas tinka
