@@ -14767,38 +14767,12 @@ vec3 NamasAgX( vec3 color ) {
     const pr = this._fig.userData.parts;
     const dp = q !== 'low';
     this._fig.traverse((o) => { if (o.material === pr.mDepth && o.visible !== dp) o.visible = dp; });
-    if (q === 'low') { S.reach = 0; return; }
-    // --- ranka prie rankenos ---
-    const dtg = this._ejDoorTarget(S);
-    let want = 0;
-    if (dtg) {
-      const cb = Math.cos(S.body), sb = Math.sin(S.body), X = M(w.x), Z = M(w.y);
-      const dx = M(dtg.x) - X, dz = M(dtg.y) - Z;
-      const lx = (dx * cb + dz * sb) / H, lz = (-dx * sb + dz * cb) / H, ly = clamp((dtg.h) / H, 0.35, 0.7);
-      const i = lz < 0 ? 0 : 1;
-      // nepasiekiama (> 1,4 rankos ilgio nuo peties) – ranka tik kyla link jos
-      S.rS = i; S.rT = S.rT || new T.Vector3();
-      S.rT.set(lx, ly, lz);
-      want = dtg.dist < 110 ? 1 : 0.6;
-      S.rDoor = dtg.door;
-    }
-    const rate = want > S.reach ? dt / 0.2 : dt / 0.35;
-    S.reach = want > S.reach ? Math.min(want, S.reach + rate) : Math.max(want, S.reach - rate);
-    if (S.reach > 0.001 && S.rT) {
-      const k = S.reach * S.reach * (3 - 2 * S.reach);
-      armIK(bones, S.rS, S.rT, k);
-      // galva – į rankeną
-      const hb = bones[B_HEAD];
-      const ya = Math.atan2(-S.rT.z, S.rT.x) * 0.5 * k;
-      _qy.setFromAxisAngle(_Y, clamp(ya, -0.6, 0.6)); hb.quaternion.premultiply(_qy);
-      _q.setFromAxisAngle(_Z, -0.2 * k); hb.quaternion.multiply(_q);
-    }
     // --- bėgimo / risnojimo rankos (kaip GTA / RDR): žastas mojuoja priešingai to paties šono kojai, alkūnė sulenkta ~90° ---
     const kr = clamp((S.run - 0.2) / 0.6, 0, 1) * 0.9;
     if (kr > 0.01) {
       const pel = bones[0].position.x, half = Math.max(0.08, (0.5 * (S.stepLen || 0.7 * H)) / H);
       for (let i = 0; i < 2; i++) {
-        if ((S.reach > 0.05 && S.rS === i) || (S.hrail > 0.05 && S.hrS === i)) continue;
+        if ((q !== 'low' && S.reach > 0.05 && S.rS === i) || (q !== 'low' && S.hrail > 0.05 && S.hrS === i)) continue;
         const side = i === 0 ? -1 : 1, ua = bones[B_UA[i]], fa = bones[B_FA[i]];
         const fl = clamp((bones[B_FT[i]].position.x - pel) / half, -1, 1);
         const sw = -fl * 0.85 + 0.05, el = 1.55, ab = 0.12 * -side;
@@ -14825,6 +14799,32 @@ vec3 NamasAgX( vec3 color ) {
         bn.position.sub(piv).applyQuaternion(_q).add(piv);
         bn.quaternion.premultiply(_q);
       }
+    }
+    if (q === 'low') { S.reach = 0; return; }
+    // --- ranka prie rankenos ---
+    const dtg = this._ejDoorTarget(S);
+    let want = 0;
+    if (dtg) {
+      const cb = Math.cos(S.body), sb = Math.sin(S.body), X = M(w.x), Z = M(w.y);
+      const dx = M(dtg.x) - X, dz = M(dtg.y) - Z;
+      const lx = (dx * cb + dz * sb) / H, lz = (-dx * sb + dz * cb) / H, ly = clamp((dtg.h) / H, 0.35, 0.7);
+      const i = lz < 0 ? 0 : 1;
+      // nepasiekiama (> 1,4 rankos ilgio nuo peties) – ranka tik kyla link jos
+      S.rS = i; S.rT = S.rT || new T.Vector3();
+      S.rT.set(lx, ly, lz);
+      want = dtg.dist < 110 ? 1 : 0.6;
+      S.rDoor = dtg.door;
+    }
+    const rate = want > S.reach ? dt / 0.2 : dt / 0.35;
+    S.reach = want > S.reach ? Math.min(want, S.reach + rate) : Math.max(want, S.reach - rate);
+    if (S.reach > 0.001 && S.rT) {
+      const k = S.reach * S.reach * (3 - 2 * S.reach);
+      armIK(bones, S.rS, S.rT, k);
+      // galva – į rankeną
+      const hb = bones[B_HEAD];
+      const ya = Math.atan2(-S.rT.z, S.rT.x) * 0.5 * k;
+      _qy.setFromAxisAngle(_Y, clamp(ya, -0.6, 0.6)); hb.quaternion.premultiply(_qy);
+      _q.setFromAxisAngle(_Z, -0.2 * k); hb.quaternion.multiply(_q);
     }
     // --- ranka ant turėklo (laiptuose; jei durų rankena nesiekiama) ---
     const rt = S.reach < 0.05 ? this._ejRailTarget(S, H) : null;
