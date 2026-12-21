@@ -15684,7 +15684,9 @@ function isoMetal(color, o) {
     if (!b) return;
     // rk – kambario langingumas (0,6–1): kambarys be langų (rūsys, WC, sandėliukas) netamsinamas tiek, kiek šviesus su langais
     const rk = g.rk == null ? 1 : g.rk;
-    this.hemi.intensity = b.hemiI * (1 + (q.hemi - 1) * k * rk);
+    // lauke auksinę valandą – saulė stipresnė, išsklaidyta šviesa silpnesnė: ilgi, aiškūs (PCF Soft – minkštų kraštų) šešėliai per veją
+    const gold = ls ? ls.gold * (1 - ls.night) : 0, gk = gold * (1 - k);
+    this.hemi.intensity = b.hemiI * (1 + (q.hemi - 1) * k * rk) * (1 - 0.5 * gk);
     // atšokusi šviesa: lubos ir apatinės pusės gauna šiltą atšvaitą proporcingai saulei; viršutinės – blankesnę kambario šviesą
     const sunK = clamp(b.sunI / 2.8, 0, 1) * day;
     // atšokusi šviesa – kambario grindų spalvos atspalvis (≤ 30 %, kad lubos neparuduotų), stiprumas pagal saulę
@@ -15692,13 +15694,14 @@ function isoMetal(color, o) {
     const gC = b.hemiG.clone().lerp(bc.clone().multiplyScalar(0.55 + 0.9 * sunK * q.bounce), k);
     const sC = b.hemiS.clone().lerp(CEIL_DIM.clone().multiplyScalar(0.75 + 0.25 * day), k * 0.8);
     this.hemi.color.copy(sC); this.hemi.groundColor.copy(gC);
-    if (!this._moon) this.sun.intensity = b.sunI * (1 + (q.sun - 1) * k * day);
+    if (!this._moon) this.sun.intensity = b.sunI * (1 + (q.sun - 1) * k * day) * (1 + 1.3 * gk);
     const expK = (1 + (q.exp - 1) * k * (0.35 + 0.65 * day)) * (1 - 0.22 * k * (1 - day)) * (1 - 0.45 * (1 - rk) * k * day); // kambarys be langų dieną – tamsesnis (ne „balta dėžė“) // naktį viduje šviečia lempos – P nakties ekspozicijos pakėlimas viduje švelninamas
     this.renderer.toneMappingExposure = b.exp * expK;
     const sky = (this.envRT && this.scene.environment === this.envRT.texture) || (this._gvNeu && this.scene.environment === this._gvNeu.texture);
     if (g.sky !== sky) g.envStale = true; // lubų daugiklis priklauso nuo aplinkos rūšies
     g.sky = sky;
-    const envK = 1 + ((sky ? q.env : q.probe) - 1) * k * (sky ? 0.5 + 0.5 * day : 1) * rk; // kambario zondas jau su lempomis / saule – mažinamas visada
+    // kambario zondas jau su lempomis / saule – mažinamas visada; lauke auksinę valandą – dangaus aplinkos šviesa silpnesnė (ilgi šešėliai kontrastingesni)
+    const envK = (1 + ((sky ? q.env : q.probe) - 1) * k * (sky ? 0.5 + 0.5 * day : 1) * rk) * (1 - 0.45 * gk);
     if (Math.abs((this._gvEnvK || 1) - envK) > 1e-3 || g.envStale) { g.envStale = false; this._gvEnvScale(envK); }
     // langai iš vidaus dieną – šviesūs (akinimas): stiklas šiek tiek šviečia, ACES / bloom jį išplečia kaip persišvietusį vaizdą lauke
     const glare = k * day * clamp((b.sunI || 0) / 2.8, 0, 1) * (q.glare || 0);
@@ -16024,8 +16027,8 @@ function isoMetal(color, o) {
       const tl = 'c = tm < 0.5 ? NamasNeutral(c) : tm < 1.5 ? NamasAgX(c) : ACESFilmicToneMapping(c);';
       if (m.fragmentShader.includes(tl)) {
         Object.assign(m.uniforms, GRADE); Object.assign(pp.compP.u, GRADE);
-        m.fragmentShader = m.fragmentShader.replace('uniform float aoK;', 'uniform float aoK; uniform float nkSat; uniform float nkCon; uniform vec3 nkSh; uniform vec3 nkHi;')
-          .replace(tl, tl + ` { float nkL = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(nkL), c, nkSat); c = 0.18 * pow(max(c, vec3(0.0)) / 0.18, vec3(nkCon)); float nkW = smoothstep(0.02, 0.5, nkL); c *= mix(nkSh, nkHi, nkW); }`);
+        m.fragmentShader = m.fragmentShader.replace('uniform float aoK;', 'uniform float aoK; uniform float nkSat; uniform float nkCon; uniform vec3 nkSh; uniform vec3 nkHi; uniform vec2 nkGreen;')
+          .replace(tl, tl + ` { float nkGr = max(0.0, c.g - max(c.r, c.b)); c.r += nkGr * nkGreen.x; c.g -= nkGr * nkGreen.y; float nkL = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(nkL), c, nkSat); c = 0.18 * pow(max(c, vec3(0.0)) / 0.18, vec3(nkCon)); float nkW = smoothstep(0.02, 0.5, nkL); c *= mix(nkSh, nkHi, nkW); }`);
         m.needsUpdate = true;
       }
     }
@@ -16476,22 +16479,29 @@ function isoMetal(color, o) {
 
   /* ---------- Spalvų korekcija pagal paros laiką ir orus (apdorojimo pase, Vidutinė / Aukšta) ----------
    * Diena – šiek tiek sodriau, vėsesni šešėliai, šiltesnės šviesios vietos; auksinė valanda – šilta; naktis – melsvi šešėliai, šiltos
-   * lempos; apsiniaukę (N.GL.weather.clouds / rain, jei Grafika laukas jį nustato; kitaip dangaus debesuotumas) – blankiau, neutraliau. */
-  const GRADE = { nkSat: { value: 1 }, nkCon: { value: 1 }, nkSh: { value: new T.Vector3(1, 1, 1) }, nkHi: { value: new T.Vector3(1, 1, 1) } };
+   * lempos; apsiniaukę / lietus (N.GL.weather – GRAFIKA LAUKAS) – blankiau, neutraliau; sniegas – vėsiau. Lauke žaluma mažiau sodri ir
+   * gelsvesnė (auksinę valandą – labiau). */
+  const GRADE = { nkSat: { value: 1 }, nkCon: { value: 1 }, nkSh: { value: new T.Vector3(1, 1, 1) }, nkHi: { value: new T.Vector3(1, 1, 1) }, nkGreen: { value: new T.Vector2(0, 0) } };
   N.GV = Object.assign(N.GV || {}, { grade: GRADE });
   P._gvGradeSet = function () {
     const ls = this.ls || { night: 0, gold: 0 }, g = this._gv, kk = g ? g.k : 0;
-    const w = (N.GL && N.GL.weather) || {}, cl = clamp(w.clouds != null ? w.clouds : (this.daylight && this.daylight.clouds != null ? this.daylight.clouds : 0.35), 0, 1);
-    const ov = clamp((cl - 0.5) * 2, 0, 1) * (1 - ls.night) + clamp(w.rain || 0, 0, 1) * 0.6 + clamp(w.fog || 0, 0, 1) * 0.4; // apsiniaukimas 0..1
+    // orai – GRAFIKA LAUKAS N.GL.weather (giedra / debesuota / lietus, sniegas); jei nėra – dangaus debesuotumas
+    const W = N.GL && N.GL.weather, wx = W && W.get ? W.get() : {}, cl = clamp(this.daylight && this.daylight.clouds != null ? this.daylight.clouds : 0.35, 0, 1);
+    const ov = clamp(W && W.ovc ? W.ovc(this) : (cl - 0.5) * 2, 0, 1) * (1 - 0.6 * ls.night) + (wx.sky === 'lietus' ? 0.15 : 0); // apsiniaukimas 0..1
+    const snow = !!wx.snow;
     const n = ls.night, gd = ls.gold, d = 1 - Math.max(n, gd);
     const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
     // [diena, auksinė, naktis] → pagal svorius
     let sh = [0.985 * d + 1.0 * gd + 0.93 * n, 1.0 * d + 0.98 * gd + 0.97 * n, 1.025 * d + 0.95 * gd + 1.08 * n];
     let hi = [1.02 * d + 1.08 * gd + 1.06 * n, 1.0 * d + 1.0 * gd + 1.0 * n, 0.975 * d + 0.88 * gd + 0.9 * n];
-    let sat = 1.07 * d + 1.12 * gd + 0.95 * n, con = 1.05 * d + 1.06 * gd + 1.04 * n;
+    let sat = (1.0 + 0.06 * kk) * d + 1.05 * gd + 0.95 * n, con = 1.05 * d + 1.06 * gd + 1.04 * n; // lauke – nesodrinama (veja)
     const sw = d + gd + n || 1; sh = sh.map((x) => x / sw); hi = hi.map((x) => x / sw); sat /= sw; con /= sw;
     sh = lerp3(sh, [1, 1, 1.01], ov); hi = lerp3(hi, [1, 1, 1], ov); sat += (0.9 - sat) * ov; con += (0.97 - con) * ov;
     if (kk > 0) hi = lerp3(hi, [hi[0] * 1.015, hi[1], hi[2] * 0.985], kk); // viduje – kiek šilčiau
+    if (snow) { sh = lerp3(sh, [0.97, 1.0, 1.05], 0.7); hi = lerp3(hi, [0.99, 1.0, 1.03], 0.6); sat *= 0.92; } // sniegas – vėsu, blankiau
+    // žaluma (veja, medžiai) lauke: mažiau sodri ir kiek gelsvesnė; auksinę valandą – gelsviau
+    const out = 1 - kk;
+    GRADE.nkGreen.value.set((0.1 * d + 0.32 * gd) / sw * out * (1 - 0.5 * ov), (0.16 * d + 0.2 * gd + 0.1 * n) / sw * out);
     GRADE.nkSat.value = sat; GRADE.nkCon.value = con; GRADE.nkSh.value.set(sh[0], sh[1], sh[2]); GRADE.nkHi.value.set(hi[0], hi[1], hi[2]);
   };
 })();
