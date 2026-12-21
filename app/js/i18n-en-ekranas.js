@@ -54,7 +54,6 @@
     "A++ reikalavimai pagal projekto duomenis tenkinami": "A++ requirements met according to project data",
     // Baseinas: gylis ir aikštelė (ekranas-kiemas.js)
     "Baseinas: gylis ir aikštelė": "Pool: depth and surround",
-    "Gylis": "Depth",
     "Baseino gylis": "Pool depth",
     "įprastas": "standard",
     "vandens gylis ≈ {w} m (vandens linija {l} cm žemiau krašto)": "water depth ≈ {w} m (waterline {l} cm below the edge)",

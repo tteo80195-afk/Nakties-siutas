@@ -461,7 +461,7 @@
     const ap = S.apronOf ? S.apronOf(it) : it.apron, D = poolDeltas(p, it), list = DEPTHS.includes(cur) ? DEPTHS : DEPTHS.concat(cur).sort((a, b) => a - b);
     const sg = (v) => (v == null ? '' : v === 0 ? '' : ` <small>${v > 0 ? '+' : '−'}${esc(money(Math.abs(v)))}</small>`);
     return `<div class="ek-pool">
-      <div class="ek-pl"><b>${esc(t('Gylis'))}</b><span class="mu">${esc(t('vandens gylis ≈ {w} m (vandens linija {l} cm žemiau krašto)', { w: N.fmtN ? N.fmtN((cur - PO.waterline) / 100, 2) : ((cur - PO.waterline) / 100).toFixed(2), l: PO.waterline }))}</span></div>
+      <div class="ek-pl"><b>${esc(t('Baseino gylis'))}</b><span class="mu">${esc(t('vandens gylis ≈ {w} m (vandens linija {l} cm žemiau krašto)', { w: N.fmtN ? N.fmtN((cur - PO.waterline) / 100, 2) : ((cur - PO.waterline) / 100).toFixed(2), l: PO.waterline }))}</span></div>
       <div class="ek-pch" role="group" aria-label="${esc(t('Baseino gylis'))}">${list.map((dd) => `<button type="button" class="chip${dd === cur ? ' on' : ''}" data-pdep="${dd}" aria-pressed="${dd === cur}">${dd} cm${dd === PO.depth ? ` <small>${esc(t('įprastas'))}</small>` : ''}${sg(D[dd])}</button>`).join('')}</div>
       <div class="ek-pl"><b>${esc(t('Aikštelės danga'))}</b></div>
       <div class="ek-pch" role="group" aria-label="${esc(t('Aikštelės danga'))}">${S.APRONS.map((a) => `<button type="button" class="chip${a.id === ap ? ' on' : ''}" data-papr="${esc(a.id)}" aria-pressed="${a.id === ap}">${esc(t(a.name))}</button>`).join('')}</div>
