@@ -41,7 +41,7 @@
    "failas": "durys-variantai.json",
    "kategorija": "durys",
    "tipas": "variantai",
-   "irasai": 359
+   "irasai": 377
   },
   {
    "failas": "durys.json",
@@ -53,7 +53,7 @@
    "failas": "fasadai-variantai.json",
    "kategorija": "fasadai",
    "tipas": "variantai",
-   "irasai": 57
+   "irasai": 71
   },
   {
    "failas": "grindys-variantai.json",
@@ -101,7 +101,7 @@
    "failas": "langai-variantai.json",
    "kategorija": "langai",
    "tipas": "variantai",
-   "irasai": 213
+   "irasai": 245
   },
   {
    "failas": "langai.json",

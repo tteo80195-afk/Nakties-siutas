@@ -7,7 +7,7 @@ const D = path.join(__dirname, '../data/katalogas');
 let bad = 0;
 const ok = (c, m) => { if (!c) { bad++; if (bad < 30) console.log('KLAIDA: ' + m); } };
 const schema = JSON.parse(fs.readFileSync(path.join(D, 'schema.json'), 'utf8'));
-const failai = fs.readdirSync(D).filter((f) => f.endsWith('.json') && !['schema.json', 'indeksas.json', 'import-ataskaita.json'].includes(f));
+const failai = fs.readdirSync(D).filter((f) => f.endsWith('.json') && !['schema.json', 'indeksas.json', 'import-ataskaita.json', 'medziagos-papildomos.json'].includes(f));
 ok(failai.length > 0, 'nėra katalogo failų');
 const ids = new Set(); let viso = 0;
 failai.forEach((f) => {

@@ -233,6 +233,14 @@
     const L = (N.getLevel && N.getLevel(p, r.level)) || { height: 270 };
     return N.clamp(v, r.level > 0 ? 0 : -150, Math.min(150, L.height - 200));
   };
+  /* FABLE-B (Aruodo testas, 1): garažo grindys žemės lygyje – pirmo aukšto garažas nuleidžiamas A.GARAGE_DROP cm (cokolis 45 cm, grindys 5 cm virš žemės);
+     vartai nuleidžiami iki garažo grindų (A.garageDoorDrop), cokolis po vartais iškerpamas (b-build.js), į namą – pakopos (A.flights). */
+  A.GARAGE_DROP = -40;
+  A.garageDoorDrop = (p, o, rp, rn) => {
+    if (!o || o.kind !== 'door' || o.type !== 'garage' || (o.level || 0) !== 0 || (rp && rn) || (!rp && !rn)) return 0;
+    const r = rp || rn, fo = (N.ROOM_TYPES[r.type] || {}).garage ? A.floorOff(p, r) : 0;
+    return fo < 0 ? fo : 0;
+  };
   A.hasSplit = (p) => p.rooms.some((r) => r.floorOff && A.floorOff(p, r));
   A.roomAt = (p, li, x, y) => p.rooms.find((r) => r.level === li && !N.isOutdoor(r) && !(N.isSpace && N.isSpace(r)) && r.pts.length >= 3 && G.inPoly([x, y], r.pts)) || null;
   const FL = new WeakMap();
@@ -252,6 +260,7 @@
       const ra = side(1), rb = side(-1);
       const oa = ra ? A.floorOff(p, ra) : 0, ob = rb ? A.floorOff(p, rb) : 0;
       if (Math.abs(oa - ob) < 5 || (!ra && !rb)) return;
+      if (o.type === 'garage' && (!ra || !rb)) return; // FABLE-B (Aruodo 1): garažo vartai į lauką – be pakopų, vartai nuleidžiami iki garažo grindų (b-build.js)
       const sg = oa < ob ? 1 : -1, lo = Math.min(oa, ob), hi = Math.max(oa, ob), n = Math.max(1, Math.ceil((hi - lo) / A.STEP.rise));
       out.push({ o: o.id, c: [o.x, o.y], u, n: [nr[0] * sg, nr[1] * sg], t, w: o.w, steps: n, rise: (hi - lo) / n, tread: A.STEP.tread, len: n * A.STEP.tread, lo, hi, loRoom: (sg > 0 ? ra : rb) || null, hiRoom: (sg > 0 ? rb : ra) || null });
     });

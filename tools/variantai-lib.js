@@ -282,7 +282,7 @@ function arSena(rec, now) { const d = rec.saltinis && rec.saltinis.data; return 
 /* data/katalogas/indeksas.json – failų sąrašas klientui (generuojamas; importas ir generatorius kviečia po rašymo) */
 function rasykIndeksa(dir) {
   const fs = require('fs'), path = require('path');
-  const failai = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !['schema.json', 'indeksas.json', 'import-ataskaita.json'].includes(f)).sort();
+  const failai = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !['schema.json', 'indeksas.json', 'import-ataskaita.json', 'medziagos-papildomos.json'].includes(f)).sort();
   const idx = { versija: 1, failai: failai.map((f) => { const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); return { failas: f, kategorija: j.kategorija, tipas: f.endsWith('-variantai.json') ? 'variantai' : 'produktai', irasai: j.irasai.length }; }) };
   fs.writeFileSync(path.join(dir, 'indeksas.json'), JSON.stringify(idx, null, 1) + '\n');
   return idx;
