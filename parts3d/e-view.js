@@ -584,7 +584,8 @@
           else if (ud.pick && (ud.pick.kind === 'item' || ud.pick.kind === 'opening')) vis = (hashStr(String(ud.pick.id == null ? o.uuid : ud.pick.id)) % 1000) / 1000 < prog; // be id (pvz. statybų figūros) – pagal objektą
           else if (ud.part === 'slab' || ud.part === 'floor' || ud.part === 'finish' || ud.part === 'facade') vis = prog > 0.15;
         }
-        o.visible = vis;
+        o.visible = vis; ud.viewVis = vis; // baldų LOD (d-furn lodWrite) šito nepanaikina
+        if (vis && o.isInstancedMesh && o.count === 0) o.visible = false;
       }
       // reljefas permatomas, kai žiūrima į rūsį
       const ctx = this.ctx;

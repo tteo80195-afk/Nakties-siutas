@@ -1794,7 +1794,7 @@
     }
     const fin = (m, ids, k) => {
       if (!m) return;
-      m.count = k; m.visible = k > 0;
+      m.count = k; m.visible = k > 0 && m.userData.viewVis !== false; // P: rodinio slėpimas („Be stogo“ aukštesni aukštai) nepanaikinamas LOD perrašymu
       m.userData.instIds = ids; m.userData.pick = { kind: 'item', id: ids[0] };
       m.instanceMatrix.needsUpdate = true;
       m.computeBoundingSphere();
