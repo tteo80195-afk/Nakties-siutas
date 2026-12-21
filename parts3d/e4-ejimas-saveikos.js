@@ -229,6 +229,7 @@
     if (a) return { kind: 'stand', text: a.kind === 'sit' ? (a.swing ? 'nulipti nuo sūpynių' : a.hammock ? 'išlipti iš hamako' : a.car ? 'išlipti iš automobilio' : a.bed ? 'atsikelti iš lovos' : a.lie ? 'atsikelti' : a.tub ? 'išlipti iš kubilo' : 'atsistoti') : 'atsitraukti nuo turėklo' };
     const c = this._ejCand;
     if (!c) return null;
+    if (c.kind === 'lamp' && c.sw && c.d < 70) return c; // žiūrima į jungiklį (ir prie durų) – jungiklis
     if (c.kind !== 'lamp' && this._ejDoorDist() < c.d) return null; // durys arčiau – E jas atidaro (P)
     if (c.kind === 'lamp' && this._ejDoorDist() < 230) return null; // P doorToggle siekia 220 cm – durims pirmenybė
     return c;

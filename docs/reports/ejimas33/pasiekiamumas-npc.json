@@ -1,0 +1,6931 @@
+[
+ {
+  "id": "cabin-40",
+  "entry": {
+   "door": "omhgswuo",
+   "garage": false,
+   "at": [
+    865,
+    565
+   ]
+  },
+  "rooms": [
+   {
+    "id": "r0bcp5sx",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 33.3,
+    "ok": true,
+    "why": "",
+    "m": 8.6,
+    "blame": ""
+   },
+   {
+    "id": "r4dyfrn9",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 16.3,
+    "ok": true,
+    "why": "",
+    "m": 7.1,
+    "blame": ""
+   },
+   {
+    "id": "r084cy95",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 5.8,
+    "ok": true,
+    "why": "",
+    "m": 2.5,
+    "blame": ""
+   },
+   {
+    "id": "rivnibke",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 4.7,
+    "ok": true,
+    "why": "",
+    "m": 6,
+    "blame": ""
+   },
+   {
+    "id": "r4hi5hlw",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 4,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 1
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 1
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 1
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 1
+   }
+  ]
+ },
+ {
+  "id": "jaukus-80",
+  "entry": {
+   "door": "ock7tlpm",
+   "garage": false,
+   "at": [
+    645,
+    805
+   ]
+  },
+  "rooms": [
+   {
+    "id": "racjaek8",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 49.3,
+    "ok": true,
+    "why": "",
+    "m": 6.9,
+    "blame": ""
+   },
+   {
+    "id": "rhyzzmj8",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 14.4,
+    "ok": true,
+    "why": "",
+    "m": 6.3,
+    "blame": ""
+   },
+   {
+    "id": "rx3tjq6j",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 14.4,
+    "ok": true,
+    "why": "",
+    "m": 10.1,
+    "blame": ""
+   },
+   {
+    "id": "rzf5mcw2",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 11.4,
+    "ok": true,
+    "why": "",
+    "m": 6.4,
+    "blame": ""
+   },
+   {
+    "id": "r42iluvl",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 8.1,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "r0rt68jq",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 9.4,
+    "ok": true,
+    "why": "",
+    "m": 8,
+    "blame": ""
+   },
+   {
+    "id": "rhnpxuao",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 9.1,
+    "ok": true,
+    "why": "",
+    "m": 10.7,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 6
+   }
+  ]
+ },
+ {
+  "id": "seimos-100",
+  "entry": {
+   "door": "ox55fxpw",
+   "garage": false,
+   "at": [
+    665,
+    885
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rxwvslem",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 55.7,
+    "ok": true,
+    "why": "",
+    "m": 7.3,
+    "blame": ""
+   },
+   {
+    "id": "rvvrmp74",
+    "name": "Tėvų miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 16,
+    "ok": true,
+    "why": "",
+    "m": 6.9,
+    "blame": ""
+   },
+   {
+    "id": "rzcxop4u",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 12.2,
+    "ok": true,
+    "why": "",
+    "m": 10.3,
+    "blame": ""
+   },
+   {
+    "id": "r7w6zms4",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 12.2,
+    "ok": true,
+    "why": "",
+    "m": 13.2,
+    "blame": ""
+   },
+   {
+    "id": "rjuwxfj0",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 14.4,
+    "ok": true,
+    "why": "",
+    "m": 7.8,
+    "blame": ""
+   },
+   {
+    "id": "rzcvf7xf",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 9.8,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rbvbrqxc",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 5.5,
+    "ok": true,
+    "why": "",
+    "m": 8.6,
+    "blame": ""
+   },
+   {
+    "id": "rq5y4e13",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 10.9,
+    "ok": true,
+    "why": "",
+    "m": 10.2,
+    "blame": ""
+   },
+   {
+    "id": "ry2qhi41",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 11.3,
+    "ok": true,
+    "why": "",
+    "m": 13,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   }
+  ]
+ },
+ {
+  "id": "su-garazu-120",
+  "entry": {
+   "door": "ogu7512j",
+   "garage": false,
+   "at": [
+    665,
+    885
+   ]
+  },
+  "rooms": [
+   {
+    "id": "r9r12jxp",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 55.7,
+    "ok": true,
+    "why": "",
+    "m": 7.3,
+    "blame": ""
+   },
+   {
+    "id": "rqyippdg",
+    "name": "Tėvų miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 12.6,
+    "ok": true,
+    "why": "",
+    "m": 6.7,
+    "blame": ""
+   },
+   {
+    "id": "rrbc41dy",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 12.2,
+    "ok": true,
+    "why": "",
+    "m": 9.5,
+    "blame": ""
+   },
+   {
+    "id": "rnymv0qq",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 12.2,
+    "ok": true,
+    "why": "",
+    "m": 12.4,
+    "blame": ""
+   },
+   {
+    "id": "r9seq02f",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 13.2,
+    "ok": true,
+    "why": "",
+    "m": 7.4,
+    "blame": ""
+   },
+   {
+    "id": "r7ee4294",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 9.8,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rb5s12ox",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 5.5,
+    "ok": true,
+    "why": "",
+    "m": 8.6,
+    "blame": ""
+   },
+   {
+    "id": "re30re7f",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 10.9,
+    "ok": true,
+    "why": "",
+    "m": 10.2,
+    "blame": ""
+   },
+   {
+    "id": "r0936oho",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 8.2,
+    "ok": true,
+    "why": "",
+    "m": 12.8,
+    "blame": ""
+   },
+   {
+    "id": "r9ltwm1a",
+    "name": "Garažas",
+    "type": "garage",
+    "level": 0,
+    "area": 25.6,
+    "ok": true,
+    "why": "",
+    "m": 15.3,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   }
+  ]
+ },
+ {
+  "id": "erdvus-120",
+  "entry": {
+   "door": "o29y2a21",
+   "garage": false,
+   "at": [
+    710,
+    965
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rw6h884w",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 64.5,
+    "ok": true,
+    "why": "",
+    "m": 8.5,
+    "blame": ""
+   },
+   {
+    "id": "r8uk9xsy",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 17.2,
+    "ok": true,
+    "why": "",
+    "m": 7.8,
+    "blame": ""
+   },
+   {
+    "id": "rmqijn1o",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 11.2,
+    "ok": true,
+    "why": "",
+    "m": 11.5,
+    "blame": ""
+   },
+   {
+    "id": "rtdux6ia",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 17.2,
+    "ok": true,
+    "why": "",
+    "m": 14.2,
+    "blame": ""
+   },
+   {
+    "id": "r5fyk245",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 15.9,
+    "ok": true,
+    "why": "",
+    "m": 9.1,
+    "blame": ""
+   },
+   {
+    "id": "rxyny6h9",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 12,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rkocon8l",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 6.9,
+    "ok": true,
+    "why": "",
+    "m": 9.9,
+    "blame": ""
+   },
+   {
+    "id": "riejyvs6",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 13.8,
+    "ok": true,
+    "why": "",
+    "m": 11.6,
+    "blame": ""
+   },
+   {
+    "id": "rxfnk1h6",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 16.1,
+    "ok": true,
+    "why": "",
+    "m": 14.8,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 7
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 7
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 6
+   }
+  ]
+ },
+ {
+  "id": "l-150",
+  "entry": {
+   "door": "oi4d48j4",
+   "garage": false,
+   "at": [
+    685,
+    925
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rjgfpb94",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 82.4,
+    "ok": true,
+    "why": "",
+    "m": 8.4,
+    "blame": ""
+   },
+   {
+    "id": "riotijrl",
+    "name": "Tėvų miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 18.1,
+    "ok": true,
+    "why": "",
+    "m": 7.5,
+    "blame": ""
+   },
+   {
+    "id": "rsbjbr8j",
+    "name": "Drabužinė",
+    "type": "wardrobe",
+    "level": 0,
+    "area": 7.7,
+    "ok": true,
+    "why": "",
+    "m": 11.2,
+    "blame": ""
+   },
+   {
+    "id": "rm2hr7r2",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 11.2,
+    "ok": true,
+    "why": "",
+    "m": 12.8,
+    "blame": ""
+   },
+   {
+    "id": "rp5mi9a2",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 17.2,
+    "ok": true,
+    "why": "",
+    "m": 15.8,
+    "blame": ""
+   },
+   {
+    "id": "rxlknmd9",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 18.9,
+    "ok": true,
+    "why": "",
+    "m": 9.8,
+    "blame": ""
+   },
+   {
+    "id": "rms8cc9t",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 11.8,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rxmvfj4a",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 6.3,
+    "ok": true,
+    "why": "",
+    "m": 9.5,
+    "blame": ""
+   },
+   {
+    "id": "rdqa8cnn",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 8.4,
+    "ok": true,
+    "why": "",
+    "m": 11.1,
+    "blame": ""
+   },
+   {
+    "id": "rinnj66u",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 12.6,
+    "ok": true,
+    "why": "",
+    "m": 13.3,
+    "blame": ""
+   },
+   {
+    "id": "ruoi6n10",
+    "name": "Svečių kambarys",
+    "type": "bedroom",
+    "level": 0,
+    "area": 13.9,
+    "ok": true,
+    "why": "",
+    "m": 16,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 6
+   }
+  ]
+ },
+ {
+  "id": "su-garazu-180",
+  "entry": {
+   "door": "oc2fj4kb",
+   "garage": false,
+   "at": [
+    810,
+    1045
+   ]
+  },
+  "rooms": [
+   {
+    "id": "r5q7fkpj",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 78.4,
+    "ok": true,
+    "why": "",
+    "m": 9.3,
+    "blame": ""
+   },
+   {
+    "id": "roj7pyw7",
+    "name": "Tėvų miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 19.8,
+    "ok": true,
+    "why": "",
+    "m": 8.8,
+    "blame": ""
+   },
+   {
+    "id": "rve3ol2x",
+    "name": "Tėvų vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 12.6,
+    "ok": true,
+    "why": "",
+    "m": 12.7,
+    "blame": ""
+   },
+   {
+    "id": "rxxd4ao6",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 15.3,
+    "ok": true,
+    "why": "",
+    "m": 15.4,
+    "blame": ""
+   },
+   {
+    "id": "rrlc0c3m",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 15.3,
+    "ok": true,
+    "why": "",
+    "m": 18.8,
+    "blame": ""
+   },
+   {
+    "id": "rux1wrp6",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 21,
+    "ok": true,
+    "why": "",
+    "m": 11.3,
+    "blame": ""
+   },
+   {
+    "id": "rv066cdv",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 15.6,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "r6znvw9l",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 8.3,
+    "ok": true,
+    "why": "",
+    "m": 11,
+    "blame": ""
+   },
+   {
+    "id": "rfrz7r72",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 16.6,
+    "ok": true,
+    "why": "",
+    "m": 12.9,
+    "blame": ""
+   },
+   {
+    "id": "rgez6ubn",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 13.5,
+    "ok": true,
+    "why": "",
+    "m": 16,
+    "blame": ""
+   },
+   {
+    "id": "rn6dhxjh",
+    "name": "Skalbykla",
+    "type": "laundry",
+    "level": 0,
+    "area": 10.4,
+    "ok": true,
+    "why": "",
+    "m": 18.5,
+    "blame": ""
+   },
+   {
+    "id": "ra52hgwm",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 8.3,
+    "ok": true,
+    "why": "",
+    "m": 20.4,
+    "blame": ""
+   },
+   {
+    "id": "r4i7ce73",
+    "name": "Garažas",
+    "type": "garage",
+    "level": 0,
+    "area": 39.7,
+    "ok": true,
+    "why": "",
+    "m": 21.3,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 6
+   }
+  ]
+ },
+ {
+  "id": "atriumas-170",
+  "entry": {
+   "door": "oclzctw1",
+   "garage": false,
+   "at": [
+    665,
+    925
+   ]
+  },
+  "rooms": [
+   {
+    "id": "r4ryj6hl",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 81.2,
+    "ok": true,
+    "why": "",
+    "m": 8.4,
+    "blame": ""
+   },
+   {
+    "id": "rlpgdjo5",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 18.1,
+    "ok": true,
+    "why": "",
+    "m": 7.5,
+    "blame": ""
+   },
+   {
+    "id": "rkpd0x2i",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 11.2,
+    "ok": true,
+    "why": "",
+    "m": 11.3,
+    "blame": ""
+   },
+   {
+    "id": "re7k4uwq",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 13.8,
+    "ok": true,
+    "why": "",
+    "m": 13.8,
+    "blame": ""
+   },
+   {
+    "id": "rtzdbyem",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 15.5,
+    "ok": true,
+    "why": "",
+    "m": 17.1,
+    "blame": ""
+   },
+   {
+    "id": "rv5xm70y",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 20.4,
+    "ok": true,
+    "why": "",
+    "m": 10.2,
+    "blame": ""
+   },
+   {
+    "id": "r2v50a98",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 11.8,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rbwk9lb6",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 6.3,
+    "ok": true,
+    "why": "",
+    "m": 9.5,
+    "blame": ""
+   },
+   {
+    "id": "rvxiu0s0",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 12.6,
+    "ok": true,
+    "why": "",
+    "m": 11.3,
+    "blame": ""
+   },
+   {
+    "id": "rav5vkvy",
+    "name": "Skalbykla",
+    "type": "laundry",
+    "level": 0,
+    "area": 9.2,
+    "ok": true,
+    "why": "",
+    "m": 14.1,
+    "blame": ""
+   },
+   {
+    "id": "r9al9m5g",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 17.2,
+    "ok": true,
+    "why": "",
+    "m": 16.7,
+    "blame": ""
+   },
+   {
+    "id": "rzlsfwfv",
+    "name": "Garažas",
+    "type": "garage",
+    "level": 0,
+    "area": 26.9,
+    "ok": true,
+    "why": "",
+    "m": 22.5,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   }
+  ]
+ },
+ {
+  "id": "barn-90",
+  "entry": {
+   "door": "oho3v45b",
+   "garage": false,
+   "at": [
+    705,
+    685
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rdn2f6ig",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 47.1,
+    "ok": true,
+    "why": "",
+    "m": 8.2,
+    "blame": ""
+   },
+   {
+    "id": "rd749s6e",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 12.5,
+    "ok": true,
+    "why": "",
+    "m": 5.5,
+    "blame": ""
+   },
+   {
+    "id": "ruq25y0w",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 7.9,
+    "ok": true,
+    "why": "",
+    "m": 8.9,
+    "blame": ""
+   },
+   {
+    "id": "rswz2wnt",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 15.2,
+    "ok": true,
+    "why": "",
+    "m": 12,
+    "blame": ""
+   },
+   {
+    "id": "rwt3gwhn",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 15.1,
+    "ok": true,
+    "why": "",
+    "m": 7.4,
+    "blame": ""
+   },
+   {
+    "id": "rcwwgjnt",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 7,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "r6e6g0v7",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 5.2,
+    "ok": true,
+    "why": "",
+    "m": 7,
+    "blame": ""
+   },
+   {
+    "id": "rj5n62sz",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 19.1,
+    "ok": true,
+    "why": "",
+    "m": 10.7,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 1
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 1
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 1
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 1
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   }
+  ]
+ },
+ {
+  "id": "barn-15",
+  "entry": {
+   "door": "o0tyhv35",
+   "garage": false,
+   "at": [
+    710,
+    745
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rvhwbeoy",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 49.2,
+    "ok": true,
+    "why": "",
+    "m": 7,
+    "blame": ""
+   },
+   {
+    "id": "r1erlgts",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 11.6,
+    "ok": true,
+    "why": "",
+    "m": 6.6,
+    "blame": ""
+   },
+   {
+    "id": "rijlrcua",
+    "name": "Skalbykla",
+    "type": "laundry",
+    "level": 0,
+    "area": 13.1,
+    "ok": false,
+    "why": "kelią užstoja laiptai (per laiptų plotą – pasiekiama)",
+    "m": 0,
+    "blame": "planas"
+   },
+   {
+    "id": "r52y6rzy",
+    "name": "Holas",
+    "type": "hall",
+    "level": 0,
+    "area": 20.4,
+    "ok": true,
+    "why": "",
+    "m": 6.3,
+    "blame": ""
+   },
+   {
+    "id": "r4kv7a8a",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 8.7,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rykklyzn",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 4.9,
+    "ok": true,
+    "why": "",
+    "m": 7.6,
+    "blame": ""
+   },
+   {
+    "id": "rd49kkc1",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 11,
+    "ok": true,
+    "why": "",
+    "m": 10,
+    "blame": ""
+   },
+   {
+    "id": "r4reyjd9",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 1,
+    "area": 12.2,
+    "ok": true,
+    "why": "",
+    "m": 26.2,
+    "blame": ""
+   },
+   {
+    "id": "rkann32p",
+    "name": "Drabužinė",
+    "type": "wardrobe",
+    "level": 1,
+    "area": 5.2,
+    "ok": true,
+    "why": "",
+    "m": 29.6,
+    "blame": ""
+   },
+   {
+    "id": "rt2auylr",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 11,
+    "ok": true,
+    "why": "",
+    "m": 20.5,
+    "blame": ""
+   },
+   {
+    "id": "rk8leojb",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 13.6,
+    "ok": true,
+    "why": "",
+    "m": 13.5,
+    "blame": ""
+   },
+   {
+    "id": "r49fukps",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 1,
+    "area": 34.8,
+    "ok": true,
+    "why": "",
+    "m": 17.4,
+    "blame": ""
+   },
+   {
+    "id": "rfmzmh5e",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 12.2,
+    "ok": true,
+    "why": "",
+    "m": 26.3,
+    "blame": ""
+   },
+   {
+    "id": "rmm2m0g0",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 11.6,
+    "ok": true,
+    "why": "",
+    "m": 22,
+    "blame": ""
+   },
+   {
+    "id": "rhzsasx1",
+    "name": "Sandėliukas",
+    "type": "storage",
+    "level": 1,
+    "area": 18.3,
+    "ok": true,
+    "why": "",
+    "m": 19.1,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 12
+   }
+  ]
+ },
+ {
+  "id": "mansarda-130",
+  "entry": {
+   "door": "ov19hqd2",
+   "garage": false,
+   "at": [
+    650,
+    885
+   ]
+  },
+  "rooms": [
+   {
+    "id": "r4v22aiq",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 53.8,
+    "ok": true,
+    "why": "",
+    "m": 6.8,
+    "blame": ""
+   },
+   {
+    "id": "rnk6augp",
+    "name": "Svečių kambarys",
+    "type": "bedroom",
+    "level": 0,
+    "area": 14.4,
+    "ok": true,
+    "why": "",
+    "m": 7.1,
+    "blame": ""
+   },
+   {
+    "id": "rjqje3s8",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 12.2,
+    "ok": true,
+    "why": "",
+    "m": 11.8,
+    "blame": ""
+   },
+   {
+    "id": "rq5oq4gl",
+    "name": "Holas",
+    "type": "hall",
+    "level": 0,
+    "area": 16.8,
+    "ok": true,
+    "why": "",
+    "m": 6.2,
+    "blame": ""
+   },
+   {
+    "id": "rmqt8348",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 8.8,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "r9e4mm4r",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 15,
+    "ok": true,
+    "why": "",
+    "m": 8.8,
+    "blame": ""
+   },
+   {
+    "id": "rljgxj1t",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 1,
+    "area": 16.7,
+    "ok": true,
+    "why": "",
+    "m": 24.5,
+    "blame": ""
+   },
+   {
+    "id": "re2hx515",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 10.6,
+    "ok": true,
+    "why": "",
+    "m": 20,
+    "blame": ""
+   },
+   {
+    "id": "rt9pknln",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 20.5,
+    "ok": true,
+    "why": "",
+    "m": 13.6,
+    "blame": ""
+   },
+   {
+    "id": "ra6dbrvp",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 1,
+    "area": 30.2,
+    "ok": true,
+    "why": "",
+    "m": 16.1,
+    "blame": ""
+   },
+   {
+    "id": "r0b5m9zt",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 13.6,
+    "ok": true,
+    "why": "",
+    "m": 24.2,
+    "blame": ""
+   },
+   {
+    "id": "rxf9n21n",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 1,
+    "area": 11.6,
+    "ok": true,
+    "why": "",
+    "m": 20.3,
+    "blame": ""
+   },
+   {
+    "id": "rxa9qikl",
+    "name": "Sandėliukas",
+    "type": "storage",
+    "level": 1,
+    "area": 17.7,
+    "ok": true,
+    "why": "",
+    "m": 17.4,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 10
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 10
+   }
+  ]
+ },
+ {
+  "id": "klasika-mansarda",
+  "entry": {
+   "door": "of33n8xm",
+   "garage": false,
+   "at": [
+    660,
+    925
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rzuf3vr1",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 56,
+    "ok": true,
+    "why": "",
+    "m": 8.1,
+    "blame": ""
+   },
+   {
+    "id": "rmfexxv8",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 6.8,
+    "ok": true,
+    "why": "",
+    "m": 7.3,
+    "blame": ""
+   },
+   {
+    "id": "ropunly0",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 18.8,
+    "ok": true,
+    "why": "",
+    "m": 12.6,
+    "blame": ""
+   },
+   {
+    "id": "rle9nzii",
+    "name": "Holas",
+    "type": "hall",
+    "level": 0,
+    "area": 15.4,
+    "ok": true,
+    "why": "",
+    "m": 6,
+    "blame": ""
+   },
+   {
+    "id": "r7scusfr",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 10.1,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rt8sg29j",
+    "name": "Sandėliukas",
+    "type": "storage",
+    "level": 0,
+    "area": 5,
+    "ok": true,
+    "why": "",
+    "m": 8.4,
+    "blame": ""
+   },
+   {
+    "id": "rxcaka01",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 7.9,
+    "ok": true,
+    "why": "",
+    "m": 9.9,
+    "blame": ""
+   },
+   {
+    "id": "r5nie6vt",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 11.2,
+    "ok": true,
+    "why": "",
+    "m": 23.5,
+    "blame": ""
+   },
+   {
+    "id": "rus2p087",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 1,
+    "area": 16.8,
+    "ok": true,
+    "why": "",
+    "m": 20.5,
+    "blame": ""
+   },
+   {
+    "id": "r4wv7llp",
+    "name": "Drabužinė",
+    "type": "wardrobe",
+    "level": 1,
+    "area": 7.2,
+    "ok": true,
+    "why": "",
+    "m": 24.1,
+    "blame": ""
+   },
+   {
+    "id": "rsbqifw7",
+    "name": "Sandėliukas",
+    "type": "storage",
+    "level": 1,
+    "area": 12.8,
+    "ok": true,
+    "why": "",
+    "m": 12.5,
+    "blame": ""
+   },
+   {
+    "id": "rqrcx9h2",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 1,
+    "area": 28.8,
+    "ok": true,
+    "why": "",
+    "m": 15.4,
+    "blame": ""
+   },
+   {
+    "id": "r4w16dty",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 14.4,
+    "ok": true,
+    "why": "",
+    "m": 23.1,
+    "blame": ""
+   },
+   {
+    "id": "rx5mukpk",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 14.4,
+    "ok": true,
+    "why": "",
+    "m": 19.3,
+    "blame": ""
+   },
+   {
+    "id": "r54oyo6b",
+    "name": "Svečių kambarys",
+    "type": "bedroom",
+    "level": 1,
+    "area": 14.4,
+    "ok": true,
+    "why": "",
+    "m": 15,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 13
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 13
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 13
+   }
+  ]
+ },
+ {
+  "id": "kubas-160",
+  "entry": {
+   "door": "owkf2fxi",
+   "garage": false,
+   "at": [
+    625,
+    925
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rcsokw13",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 52,
+    "ok": true,
+    "why": "",
+    "m": 6.8,
+    "blame": ""
+   },
+   {
+    "id": "rkc505pi",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 23.2,
+    "ok": true,
+    "why": "",
+    "m": 12.7,
+    "blame": ""
+   },
+   {
+    "id": "rq44fz7o",
+    "name": "Holas",
+    "type": "hall",
+    "level": 0,
+    "area": 13.9,
+    "ok": true,
+    "why": "",
+    "m": 5.8,
+    "blame": ""
+   },
+   {
+    "id": "r9eidnso",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 9.4,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rogy62r4",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 5.4,
+    "ok": true,
+    "why": "",
+    "m": 8.3,
+    "blame": ""
+   },
+   {
+    "id": "r5z0t8dg",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 6.1,
+    "ok": true,
+    "why": "",
+    "m": 9.8,
+    "blame": ""
+   },
+   {
+    "id": "ruafcy2b",
+    "name": "Drabužinė",
+    "type": "wardrobe",
+    "level": 1,
+    "area": 9.6,
+    "ok": true,
+    "why": "",
+    "m": 19.9,
+    "blame": ""
+   },
+   {
+    "id": "rh2a7xej",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 1,
+    "area": 20.8,
+    "ok": true,
+    "why": "",
+    "m": 17.2,
+    "blame": ""
+   },
+   {
+    "id": "rfj16xoo",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 13.6,
+    "ok": true,
+    "why": "",
+    "m": 20.7,
+    "blame": ""
+   },
+   {
+    "id": "r0v3yyqo",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 1,
+    "area": 26.4,
+    "ok": true,
+    "why": "",
+    "m": 14.3,
+    "blame": ""
+   },
+   {
+    "id": "rmitf58k",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 13.7,
+    "ok": true,
+    "why": "",
+    "m": 22,
+    "blame": ""
+   },
+   {
+    "id": "r5etikcp",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 9.4,
+    "ok": true,
+    "why": "",
+    "m": 17.8,
+    "blame": ""
+   },
+   {
+    "id": "rs05axzl",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 16.6,
+    "ok": true,
+    "why": "",
+    "m": 20.2,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 10
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 10
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 14
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 14
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 12
+   }
+  ]
+ },
+ {
+  "id": "dviaukstis-terasa",
+  "entry": {
+   "door": "ome4m31l",
+   "garage": false,
+   "at": [
+    700,
+    925
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rgu79q5v",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 60,
+    "ok": true,
+    "why": "",
+    "m": 8.9,
+    "blame": ""
+   },
+   {
+    "id": "r6zjkias",
+    "name": "Svečių kambarys",
+    "type": "bedroom",
+    "level": 0,
+    "area": 15.2,
+    "ok": true,
+    "why": "",
+    "m": 9.9,
+    "blame": ""
+   },
+   {
+    "id": "r38menl3",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 8,
+    "ok": true,
+    "why": "",
+    "m": 11,
+    "blame": ""
+   },
+   {
+    "id": "rv704oo9",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 12,
+    "ok": false,
+    "why": "kelią užstoja laiptai (per laiptų plotą – pasiekiama)",
+    "m": 0,
+    "blame": "planas"
+   },
+   {
+    "id": "rlpqbvra",
+    "name": "Holas",
+    "type": "hall",
+    "level": 0,
+    "area": 21.1,
+    "ok": true,
+    "why": "",
+    "m": 7.2,
+    "blame": ""
+   },
+   {
+    "id": "rywb97l6",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 10.1,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rcn3be72",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 5.4,
+    "ok": true,
+    "why": "",
+    "m": 8.4,
+    "blame": ""
+   },
+   {
+    "id": "rhvqfsr9",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 16.2,
+    "ok": true,
+    "why": "",
+    "m": 10.7,
+    "blame": ""
+   },
+   {
+    "id": "ra266apw",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 1,
+    "area": 16,
+    "ok": true,
+    "why": "",
+    "m": 21.9,
+    "blame": ""
+   },
+   {
+    "id": "r1z853ln",
+    "name": "Drabužinė",
+    "type": "wardrobe",
+    "level": 1,
+    "area": 7.2,
+    "ok": true,
+    "why": "",
+    "m": 25.4,
+    "blame": ""
+   },
+   {
+    "id": "r9o4eryr",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 12,
+    "ok": true,
+    "why": "",
+    "m": 14.1,
+    "blame": ""
+   },
+   {
+    "id": "rwb0d00j",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 1,
+    "area": 21.1,
+    "ok": true,
+    "why": "",
+    "m": 15.4,
+    "blame": ""
+   },
+   {
+    "id": "r7a25buf",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 15.8,
+    "ok": true,
+    "why": "",
+    "m": 21.9,
+    "blame": ""
+   },
+   {
+    "id": "rakc68n9",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 15.8,
+    "ok": true,
+    "why": "",
+    "m": 17.5,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 11
+   }
+  ]
+ },
+ {
+  "id": "su-rusiu",
+  "entry": {
+   "door": "o5ua8ap2",
+   "garage": false,
+   "at": [
+    690,
+    985
+   ]
+  },
+  "rooms": [
+   {
+    "id": "r0t9i0zp",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 63.6,
+    "ok": true,
+    "why": "",
+    "m": 8.3,
+    "blame": ""
+   },
+   {
+    "id": "rigkdvlb",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 15.6,
+    "ok": true,
+    "why": "",
+    "m": 8.1,
+    "blame": ""
+   },
+   {
+    "id": "r8esvx15",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 13.1,
+    "ok": true,
+    "why": "",
+    "m": 13.8,
+    "blame": ""
+   },
+   {
+    "id": "rwooo43y",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 12.3,
+    "ok": true,
+    "why": "",
+    "m": 14,
+    "blame": ""
+   },
+   {
+    "id": "r5mtrogs",
+    "name": "Holas",
+    "type": "hall",
+    "level": 0,
+    "area": 24,
+    "ok": true,
+    "why": "",
+    "m": 10.6,
+    "blame": ""
+   },
+   {
+    "id": "ru4ys1ev",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 10.7,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rooeow3h",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 11.5,
+    "ok": true,
+    "why": "",
+    "m": 9.1,
+    "blame": ""
+   },
+   {
+    "id": "regs7pgn",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 6.2,
+    "ok": true,
+    "why": "",
+    "m": 11.7,
+    "blame": ""
+   },
+   {
+    "id": "rzswabni",
+    "name": "Skalbykla",
+    "type": "laundry",
+    "level": 0,
+    "area": 12.7,
+    "ok": true,
+    "why": "",
+    "m": 13.5,
+    "blame": ""
+   },
+   {
+    "id": "ra5bxjme",
+    "name": "Sporto salė",
+    "type": "gym",
+    "level": -1,
+    "area": 18,
+    "ok": true,
+    "why": "",
+    "m": 19,
+    "blame": ""
+   },
+   {
+    "id": "rthi2rsz",
+    "name": "Pirtis",
+    "type": "sauna",
+    "level": -1,
+    "area": 9.8,
+    "ok": true,
+    "why": "",
+    "m": 27.1,
+    "blame": ""
+   },
+   {
+    "id": "rmytuly4",
+    "name": "Dušas",
+    "type": "bath",
+    "level": -1,
+    "area": 13.1,
+    "ok": true,
+    "why": "",
+    "m": 28.4,
+    "blame": ""
+   },
+   {
+    "id": "rcrb4g69",
+    "name": "Rūsio koridorius",
+    "type": "corridor",
+    "level": -1,
+    "area": 24,
+    "ok": true,
+    "why": "",
+    "m": 21.3,
+    "blame": ""
+   },
+   {
+    "id": "rqkh0d0o",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": -1,
+    "area": 12.3,
+    "ok": true,
+    "why": "",
+    "m": 19.6,
+    "blame": ""
+   },
+   {
+    "id": "rlcha0zy",
+    "name": "Sandėlis",
+    "type": "storage",
+    "level": -1,
+    "area": 12.3,
+    "ok": true,
+    "why": "",
+    "m": 22.6,
+    "blame": ""
+   },
+   {
+    "id": "rdhtdioy",
+    "name": "Kino kambarys",
+    "type": "cinema",
+    "level": -1,
+    "area": 16.4,
+    "ok": true,
+    "why": "",
+    "m": 26,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 10
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 10
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 8
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 8
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 8
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 8
+   }
+  ]
+ },
+ {
+  "id": "miesto-3",
+  "entry": {
+   "door": "onottb5p",
+   "garage": false,
+   "at": [
+    270,
+    1085
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rinv5w42",
+    "name": "Virtuvė su valgomuoju",
+    "type": "kitchen",
+    "level": 0,
+    "area": 39.5,
+    "ok": true,
+    "why": "",
+    "m": 10.8,
+    "blame": ""
+   },
+   {
+    "id": "rqpo0m2g",
+    "name": "Holas",
+    "type": "hall",
+    "level": 0,
+    "area": 18.2,
+    "ok": true,
+    "why": "",
+    "m": 5.3,
+    "blame": ""
+   },
+   {
+    "id": "r7d2sc91",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 6.4,
+    "ok": true,
+    "why": "",
+    "m": 7.9,
+    "blame": ""
+   },
+   {
+    "id": "ryvf956w",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 12,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rhb5nqt4",
+    "name": "Techninė",
+    "type": "tech",
+    "level": 0,
+    "area": 12,
+    "ok": true,
+    "why": "",
+    "m": 5.7,
+    "blame": ""
+   },
+   {
+    "id": "r8cv1ad2",
+    "name": "Svetainė",
+    "type": "living",
+    "level": 1,
+    "area": 39.5,
+    "ok": true,
+    "why": "",
+    "m": 21.2,
+    "blame": ""
+   },
+   {
+    "id": "rx1hvmuv",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 1,
+    "area": 18.2,
+    "ok": true,
+    "why": "",
+    "m": 14.1,
+    "blame": ""
+   },
+   {
+    "id": "r8emdytr",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 10.4,
+    "ok": true,
+    "why": "",
+    "m": 19,
+    "blame": ""
+   },
+   {
+    "id": "rqwyouma",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 1,
+    "area": 20,
+    "ok": true,
+    "why": "",
+    "m": 17.2,
+    "blame": ""
+   },
+   {
+    "id": "r4dp5eg8",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 2,
+    "area": 29.1,
+    "ok": true,
+    "why": "",
+    "m": 29.6,
+    "blame": ""
+   },
+   {
+    "id": "rksvxfuv",
+    "name": "Drabužinė",
+    "type": "wardrobe",
+    "level": 2,
+    "area": 10.4,
+    "ok": true,
+    "why": "",
+    "m": 34.2,
+    "blame": ""
+   },
+   {
+    "id": "ruqqzxiw",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 2,
+    "area": 18.2,
+    "ok": true,
+    "why": "",
+    "m": 23.1,
+    "blame": ""
+   },
+   {
+    "id": "r5wqa3ln",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 2,
+    "area": 11.2,
+    "ok": true,
+    "why": "",
+    "m": 28,
+    "blame": ""
+   },
+   {
+    "id": "r4t2z76w",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 2,
+    "area": 19.2,
+    "ok": true,
+    "why": "",
+    "m": 25.8,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 17
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 17
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 17
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 17
+   }
+  ]
+ },
+ {
+  "id": "dvibutis",
+  "entry": {
+   "door": "oyra3dpp",
+   "garage": false,
+   "at": [
+    85,
+    945
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rr8ljzzc",
+    "name": "Virtuvė su valgomuoju",
+    "type": "kitchen",
+    "level": 0,
+    "area": 36,
+    "ok": true,
+    "why": "",
+    "m": 10.2,
+    "blame": ""
+   },
+   {
+    "id": "r1oy14nf",
+    "name": "Holas",
+    "type": "hall",
+    "level": 0,
+    "area": 21.6,
+    "ok": true,
+    "why": "",
+    "m": 7.5,
+    "blame": ""
+   },
+   {
+    "id": "r2praoce",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 9.1,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rt4zi8ch",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 5.7,
+    "ok": true,
+    "why": "",
+    "m": 8.4,
+    "blame": ""
+   },
+   {
+    "id": "rw0p1s7o",
+    "name": "Svetainė",
+    "type": "living",
+    "level": 0,
+    "area": 19.4,
+    "ok": true,
+    "why": "",
+    "m": 11.4,
+    "blame": ""
+   },
+   {
+    "id": "rlsjhetk",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 1,
+    "area": 16,
+    "ok": false,
+    "why": "kelias užstotas",
+    "m": 0,
+    "blame": "baldai"
+   },
+   {
+    "id": "rgmaph09",
+    "name": "Drabužinė",
+    "type": "wardrobe",
+    "level": 1,
+    "area": 8.8,
+    "ok": true,
+    "why": "",
+    "m": 26,
+    "blame": ""
+   },
+   {
+    "id": "rqfa21vy",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 11.2,
+    "ok": true,
+    "why": "",
+    "m": 14.5,
+    "blame": ""
+   },
+   {
+    "id": "r5gnd7wz",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 1,
+    "area": 21.6,
+    "ok": true,
+    "why": "",
+    "m": 15.7,
+    "blame": ""
+   },
+   {
+    "id": "rgotwhe9",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 16.7,
+    "ok": true,
+    "why": "",
+    "m": 22.6,
+    "blame": ""
+   },
+   {
+    "id": "rn4f8v7b",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 17.5,
+    "ok": true,
+    "why": "",
+    "m": 18.3,
+    "blame": ""
+   },
+   {
+    "id": "rssdja37",
+    "name": "Virtuvė su valgomuoju",
+    "type": "kitchen",
+    "level": 0,
+    "area": 36,
+    "ok": true,
+    "why": "",
+    "m": 29.2,
+    "blame": ""
+   },
+   {
+    "id": "r53v63se",
+    "name": "Holas",
+    "type": "hall",
+    "level": 0,
+    "area": 21.6,
+    "ok": true,
+    "why": "",
+    "m": 26.5,
+    "blame": ""
+   },
+   {
+    "id": "rp3bff0a",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 9.1,
+    "ok": true,
+    "why": "",
+    "m": 20.2,
+    "blame": ""
+   },
+   {
+    "id": "rpjdc13h",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 5.7,
+    "ok": true,
+    "why": "",
+    "m": 27.5,
+    "blame": ""
+   },
+   {
+    "id": "rg20awfi",
+    "name": "Svetainė",
+    "type": "living",
+    "level": 0,
+    "area": 19.4,
+    "ok": true,
+    "why": "",
+    "m": 30.5,
+    "blame": ""
+   },
+   {
+    "id": "rxif9yb6",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 1,
+    "area": 16,
+    "ok": false,
+    "why": "kelias užstotas",
+    "m": 0,
+    "blame": "baldai"
+   },
+   {
+    "id": "rfqjq7h7",
+    "name": "Drabužinė",
+    "type": "wardrobe",
+    "level": 1,
+    "area": 8.8,
+    "ok": true,
+    "why": "",
+    "m": 45,
+    "blame": ""
+   },
+   {
+    "id": "rxs0dd2l",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 11.2,
+    "ok": true,
+    "why": "",
+    "m": 33.5,
+    "blame": ""
+   },
+   {
+    "id": "rwm87gqb",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 1,
+    "area": 21.6,
+    "ok": true,
+    "why": "",
+    "m": 34.9,
+    "blame": ""
+   },
+   {
+    "id": "rjawaa1j",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 16.7,
+    "ok": true,
+    "why": "",
+    "m": 41.8,
+    "blame": ""
+   },
+   {
+    "id": "rbdnouwd",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 17.5,
+    "ok": true,
+    "why": "",
+    "m": 37.3,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 14
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 13
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 13
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 13
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 11
+   }
+  ]
+ },
+ {
+  "id": "vila-220",
+  "entry": {
+   "door": "o3vvfbo9",
+   "garage": false,
+   "at": [
+    880,
+    1025
+   ]
+  },
+  "rooms": [
+   {
+    "id": "ry83j6cl",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 83.6,
+    "ok": true,
+    "why": "",
+    "m": 8.5,
+    "blame": ""
+   },
+   {
+    "id": "rnq4l0ie",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 15.8,
+    "ok": true,
+    "why": "",
+    "m": 8.5,
+    "blame": ""
+   },
+   {
+    "id": "rr1mupym",
+    "name": "Svečių kambarys",
+    "type": "bedroom",
+    "level": 0,
+    "area": 15,
+    "ok": true,
+    "why": "",
+    "m": 13.3,
+    "blame": ""
+   },
+   {
+    "id": "r0zooa6f",
+    "name": "Svečių vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 10.6,
+    "ok": true,
+    "why": "",
+    "m": 14.4,
+    "blame": ""
+   },
+   {
+    "id": "rojsccmh",
+    "name": "Holas",
+    "type": "hall",
+    "level": 0,
+    "area": 22.6,
+    "ok": true,
+    "why": "",
+    "m": 8.2,
+    "blame": ""
+   },
+   {
+    "id": "r6z5n4uu",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 13.4,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rf1dlqo3",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 7.1,
+    "ok": true,
+    "why": "",
+    "m": 9.9,
+    "blame": ""
+   },
+   {
+    "id": "raella5k",
+    "name": "Skalbykla",
+    "type": "laundry",
+    "level": 0,
+    "area": 8.4,
+    "ok": true,
+    "why": "",
+    "m": 11.6,
+    "blame": ""
+   },
+   {
+    "id": "rub2qeu7",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 10.5,
+    "ok": true,
+    "why": "",
+    "m": 16,
+    "blame": ""
+   },
+   {
+    "id": "r5881q13",
+    "name": "Šeimininkų miegamasis",
+    "type": "bedroom",
+    "level": 1,
+    "area": 22.9,
+    "ok": true,
+    "why": "",
+    "m": 33.1,
+    "blame": ""
+   },
+   {
+    "id": "r2wvudl7",
+    "name": "Drabužinė",
+    "type": "wardrobe",
+    "level": 1,
+    "area": 9.7,
+    "ok": true,
+    "why": "",
+    "m": 37.4,
+    "blame": ""
+   },
+   {
+    "id": "rw2rfem4",
+    "name": "Šeimininkų vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 14.1,
+    "ok": true,
+    "why": "",
+    "m": 34.5,
+    "blame": ""
+   },
+   {
+    "id": "r4szw734",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 28.2,
+    "ok": true,
+    "why": "",
+    "m": 17.6,
+    "blame": ""
+   },
+   {
+    "id": "r1n8xszw",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 1,
+    "area": 40.8,
+    "ok": true,
+    "why": "",
+    "m": 16.8,
+    "blame": ""
+   },
+   {
+    "id": "r9n5iynq",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 17.6,
+    "ok": true,
+    "why": "",
+    "m": 32.7,
+    "blame": ""
+   },
+   {
+    "id": "r7j0c0cv",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 12.6,
+    "ok": true,
+    "why": "",
+    "m": 28.1,
+    "blame": ""
+   },
+   {
+    "id": "rj8pf00w",
+    "name": "Kino kambarys",
+    "type": "cinema",
+    "level": 1,
+    "area": 16.8,
+    "ok": true,
+    "why": "",
+    "m": 25.4,
+    "blame": ""
+   },
+   {
+    "id": "r1g0bsjk",
+    "name": "Biblioteka",
+    "type": "office",
+    "level": 1,
+    "area": 24.4,
+    "ok": true,
+    "why": "",
+    "m": 22.1,
+    "blame": ""
+   },
+   {
+    "id": "rdnhlh1z",
+    "name": "Garažas",
+    "type": "garage",
+    "level": 0,
+    "area": 43.4,
+    "ok": true,
+    "why": "",
+    "m": 16.8,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 13
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 13
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 11
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 12
+   }
+  ]
+ },
+ {
+  "id": "keturslaitis-140",
+  "entry": {
+   "door": "oxkjrt7z",
+   "garage": false,
+   "at": [
+    740,
+    1005
+   ]
+  },
+  "rooms": [
+   {
+    "id": "ra35rphf",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 69.1,
+    "ok": true,
+    "why": "",
+    "m": 8.9,
+    "blame": ""
+   },
+   {
+    "id": "r24pkvok",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 17.6,
+    "ok": true,
+    "why": "",
+    "m": 8.1,
+    "blame": ""
+   },
+   {
+    "id": "rkwls5j2",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 14.1,
+    "ok": true,
+    "why": "",
+    "m": 11.8,
+    "blame": ""
+   },
+   {
+    "id": "rrsb8m3a",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 19.4,
+    "ok": true,
+    "why": "",
+    "m": 15.3,
+    "blame": ""
+   },
+   {
+    "id": "rfrsz01x",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 17.4,
+    "ok": true,
+    "why": "",
+    "m": 9.9,
+    "blame": ""
+   },
+   {
+    "id": "rrs6t04n",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 13.7,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "r7hs2tf2",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 7.3,
+    "ok": true,
+    "why": "",
+    "m": 10.4,
+    "blame": ""
+   },
+   {
+    "id": "rf7el53k",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 14.7,
+    "ok": true,
+    "why": "",
+    "m": 12.1,
+    "blame": ""
+   },
+   {
+    "id": "rzbrtej8",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 14.7,
+    "ok": true,
+    "why": "",
+    "m": 15.1,
+    "blame": ""
+   },
+   {
+    "id": "rnxvo2eo",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 6.4,
+    "ok": false,
+    "why": "kelias užstotas",
+    "m": 0,
+    "blame": "baldai"
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   }
+  ]
+ },
+ {
+  "id": "drugelis-110",
+  "entry": {
+   "door": "oze2iadf",
+   "garage": false,
+   "at": [
+    710,
+    865
+   ]
+  },
+  "rooms": [
+   {
+    "id": "r954cza9",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 58.3,
+    "ok": true,
+    "why": "",
+    "m": 7.4,
+    "blame": ""
+   },
+   {
+    "id": "riragmm5",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 16.4,
+    "ok": true,
+    "why": "",
+    "m": 7,
+    "blame": ""
+   },
+   {
+    "id": "rsv2sc1g",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 25.4,
+    "ok": true,
+    "why": "",
+    "m": 11.7,
+    "blame": ""
+   },
+   {
+    "id": "r3a1yk1n",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 15.3,
+    "ok": true,
+    "why": "",
+    "m": 8.1,
+    "blame": ""
+   },
+   {
+    "id": "rqdb30zh",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 9.9,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "ro5f1kov",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 10.6,
+    "ok": true,
+    "why": "",
+    "m": 8.8,
+    "blame": ""
+   },
+   {
+    "id": "rx93iowl",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 6.8,
+    "ok": true,
+    "why": "",
+    "m": 11.5,
+    "blame": ""
+   },
+   {
+    "id": "rm10u153",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 11.4,
+    "ok": true,
+    "why": "",
+    "m": 13.5,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 6
+   }
+  ]
+ },
+ {
+  "id": "vienslaitis-100",
+  "entry": {
+   "door": "ots5kcmj",
+   "garage": false,
+   "at": [
+    665,
+    865
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rlofkn09",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 54.5,
+    "ok": true,
+    "why": "",
+    "m": 7.2,
+    "blame": ""
+   },
+   {
+    "id": "rjtfifpo",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 15.6,
+    "ok": true,
+    "why": "",
+    "m": 6.9,
+    "blame": ""
+   },
+   {
+    "id": "r8oruc79",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 11.9,
+    "ok": true,
+    "why": "",
+    "m": 10.3,
+    "blame": ""
+   },
+   {
+    "id": "ro52z8o8",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 11.9,
+    "ok": true,
+    "why": "",
+    "m": 13.1,
+    "blame": ""
+   },
+   {
+    "id": "rol225nl",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 14.4,
+    "ok": true,
+    "why": "",
+    "m": 7.7,
+    "blame": ""
+   },
+   {
+    "id": "rvdmwoun",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 9.5,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rgxqowu6",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 10.6,
+    "ok": true,
+    "why": "",
+    "m": 8.7,
+    "blame": ""
+   },
+   {
+    "id": "rbdar2b5",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 16.3,
+    "ok": true,
+    "why": "",
+    "m": 12,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   }
+  ]
+ },
+ {
+  "id": "zalias-130",
+  "entry": {
+   "door": "oxndkgvf",
+   "garage": false,
+   "at": [
+    710,
+    925
+   ]
+  },
+  "rooms": [
+   {
+    "id": "r7scvc40",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 62,
+    "ok": true,
+    "why": "",
+    "m": 8.1,
+    "blame": ""
+   },
+   {
+    "id": "rtf5b5vi",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 17.2,
+    "ok": true,
+    "why": "",
+    "m": 7.4,
+    "blame": ""
+   },
+   {
+    "id": "rttq3090",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 11.2,
+    "ok": true,
+    "why": "",
+    "m": 11.1,
+    "blame": ""
+   },
+   {
+    "id": "rvllmcnj",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 18.9,
+    "ok": true,
+    "why": "",
+    "m": 13.9,
+    "blame": ""
+   },
+   {
+    "id": "rho50ffo",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 16.5,
+    "ok": true,
+    "why": "",
+    "m": 8.9,
+    "blame": ""
+   },
+   {
+    "id": "r5f4jxmx",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 10.9,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rhmopbdv",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 6.3,
+    "ok": true,
+    "why": "",
+    "m": 9.2,
+    "blame": ""
+   },
+   {
+    "id": "rrz4jyza",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 8.4,
+    "ok": true,
+    "why": "",
+    "m": 10.8,
+    "blame": ""
+   },
+   {
+    "id": "rnnma6s4",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 20.6,
+    "ok": true,
+    "why": "",
+    "m": 13.5,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 7
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 7
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 6
+   }
+  ]
+ },
+ {
+  "id": "skandinaviskas-120",
+  "entry": {
+   "door": "o7tir5sk",
+   "garage": false,
+   "at": [
+    690,
+    885
+   ]
+  },
+  "rooms": [
+   {
+    "id": "ryxzulyp",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 82.8,
+    "ok": true,
+    "why": "",
+    "m": 8.2,
+    "blame": ""
+   },
+   {
+    "id": "ry4ozcrd",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 16.8,
+    "ok": true,
+    "why": "",
+    "m": 7,
+    "blame": ""
+   },
+   {
+    "id": "r5ucrwgo",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 12.6,
+    "ok": true,
+    "why": "",
+    "m": 10.6,
+    "blame": ""
+   },
+   {
+    "id": "rwfuwem7",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 0,
+    "area": 14.3,
+    "ok": true,
+    "why": "",
+    "m": 13.7,
+    "blame": ""
+   },
+   {
+    "id": "rbknlvl1",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 15.6,
+    "ok": true,
+    "why": "",
+    "m": 8.2,
+    "blame": ""
+   },
+   {
+    "id": "rz58lu2o",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 10.1,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rh0cyem3",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 11.7,
+    "ok": true,
+    "why": "",
+    "m": 9.2,
+    "blame": ""
+   },
+   {
+    "id": "rho8j84n",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 18.7,
+    "ok": true,
+    "why": "",
+    "m": 12.6,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   }
+  ]
+ },
+ {
+  "id": "dviaukstis-180",
+  "entry": {
+   "door": "org1hufr",
+   "garage": false,
+   "at": [
+    750,
+    985
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rmv9hctk",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 67.8,
+    "ok": true,
+    "why": "",
+    "m": 8.1,
+    "blame": ""
+   },
+   {
+    "id": "rmtohpcu",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 7.6,
+    "ok": true,
+    "why": "",
+    "m": 7.8,
+    "blame": ""
+   },
+   {
+    "id": "rekrwg9l",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 24.4,
+    "ok": true,
+    "why": "",
+    "m": 14,
+    "blame": ""
+   },
+   {
+    "id": "rt2n11kg",
+    "name": "Holas",
+    "type": "hall",
+    "level": 0,
+    "area": 18.2,
+    "ok": true,
+    "why": "",
+    "m": 7,
+    "blame": ""
+   },
+   {
+    "id": "ranokgbf",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 12,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "r6whzsy9",
+    "name": "Sandėliukas",
+    "type": "storage",
+    "level": 0,
+    "area": 7.2,
+    "ok": true,
+    "why": "",
+    "m": 9.3,
+    "blame": ""
+   },
+   {
+    "id": "r75l80sp",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 11.2,
+    "ok": true,
+    "why": "",
+    "m": 14.9,
+    "blame": ""
+   },
+   {
+    "id": "r1qu12lz",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 1,
+    "area": 18.5,
+    "ok": true,
+    "why": "",
+    "m": 26.9,
+    "blame": ""
+   },
+   {
+    "id": "raakq7bn",
+    "name": "Drabužinė",
+    "type": "wardrobe",
+    "level": 1,
+    "area": 7.6,
+    "ok": true,
+    "why": "",
+    "m": 30.3,
+    "blame": ""
+   },
+   {
+    "id": "rd35h8u9",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 12.6,
+    "ok": true,
+    "why": "",
+    "m": 32.6,
+    "blame": ""
+   },
+   {
+    "id": "roo1qvpu",
+    "name": "Darbo kambarys",
+    "type": "office",
+    "level": 1,
+    "area": 20.2,
+    "ok": true,
+    "why": "",
+    "m": 14.5,
+    "blame": ""
+   },
+   {
+    "id": "rkyvkine",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 1,
+    "area": 33.6,
+    "ok": true,
+    "why": "",
+    "m": 18.1,
+    "blame": ""
+   },
+   {
+    "id": "rvgeda11",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 15.2,
+    "ok": true,
+    "why": "",
+    "m": 26.7,
+    "blame": ""
+   },
+   {
+    "id": "rthe1b30",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 14.4,
+    "ok": true,
+    "why": "",
+    "m": 22.8,
+    "blame": ""
+   },
+   {
+    "id": "rlluhe2f",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 11.2,
+    "ok": true,
+    "why": "",
+    "m": 19.1,
+    "blame": ""
+   },
+   {
+    "id": "r01pzwux",
+    "name": "Skalbykla",
+    "type": "laundry",
+    "level": 1,
+    "area": 15.2,
+    "ok": true,
+    "why": "",
+    "m": 16.6,
+    "blame": ""
+   },
+   {
+    "id": "rjenzd0t",
+    "name": "Garažas",
+    "type": "garage",
+    "level": 0,
+    "area": 25.6,
+    "ok": true,
+    "why": "",
+    "m": 13.8,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 12
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 12
+   }
+  ]
+ },
+ {
+  "id": "kompaktiskas-110",
+  "entry": {
+   "door": "omqsowql",
+   "garage": false,
+   "at": [
+    600,
+    785
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rh8em142",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 41.3,
+    "ok": true,
+    "why": "",
+    "m": 5.9,
+    "blame": ""
+   },
+   {
+    "id": "r1bei8tc",
+    "name": "Sandėliukas",
+    "type": "storage",
+    "level": 0,
+    "area": 16.3,
+    "ok": true,
+    "why": "",
+    "m": 9.4,
+    "blame": ""
+   },
+   {
+    "id": "ro392t4y",
+    "name": "Holas",
+    "type": "hall",
+    "level": 0,
+    "area": 11.5,
+    "ok": true,
+    "why": "",
+    "m": 4.5,
+    "blame": ""
+   },
+   {
+    "id": "rem4zbe6",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 9,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rvikpfgw",
+    "name": "WC",
+    "type": "wc",
+    "level": 0,
+    "area": 4.5,
+    "ok": true,
+    "why": "",
+    "m": 7.7,
+    "blame": ""
+   },
+   {
+    "id": "r8s72huc",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 9.5,
+    "ok": true,
+    "why": "",
+    "m": 17.6,
+    "blame": ""
+   },
+   {
+    "id": "rba66n4o",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 1,
+    "area": 16.3,
+    "ok": true,
+    "why": "",
+    "m": 14.9,
+    "blame": ""
+   },
+   {
+    "id": "romqwg0w",
+    "name": "Drabužinė",
+    "type": "wardrobe",
+    "level": 1,
+    "area": 6.8,
+    "ok": true,
+    "why": "",
+    "m": 19.3,
+    "blame": ""
+   },
+   {
+    "id": "r42b41cz",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 1,
+    "area": 23,
+    "ok": true,
+    "why": "",
+    "m": 12.1,
+    "blame": ""
+   },
+   {
+    "id": "rq0dfea6",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 13.4,
+    "ok": true,
+    "why": "",
+    "m": 18.4,
+    "blame": ""
+   },
+   {
+    "id": "r8uyy7e1",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 13.4,
+    "ok": true,
+    "why": "",
+    "m": 16,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 10
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 10
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 10
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 10
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 10
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 10
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 10
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 10
+   }
+  ]
+ },
+ {
+  "id": "sodyba-pirtis",
+  "entry": {
+   "door": "ot46bgte",
+   "garage": false,
+   "at": [
+    730,
+    905
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rezfali6",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 62.7,
+    "ok": true,
+    "why": "",
+    "m": 7.9,
+    "blame": ""
+   },
+   {
+    "id": "ruos5feq",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 16.8,
+    "ok": true,
+    "why": "",
+    "m": 7.2,
+    "blame": ""
+   },
+   {
+    "id": "rylrpv7p",
+    "name": "Svečių kambarys",
+    "type": "bedroom",
+    "level": 0,
+    "area": 15.1,
+    "ok": true,
+    "why": "",
+    "m": 10.6,
+    "blame": ""
+   },
+   {
+    "id": "rsrkspj7",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 12.6,
+    "ok": true,
+    "why": "",
+    "m": 14.4,
+    "blame": ""
+   },
+   {
+    "id": "r1ho5aob",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 15.9,
+    "ok": true,
+    "why": "",
+    "m": 8.6,
+    "blame": ""
+   },
+   {
+    "id": "rca93bgx",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 10.7,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "r0jc4842",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 10.7,
+    "ok": true,
+    "why": "",
+    "m": 9.1,
+    "blame": ""
+   },
+   {
+    "id": "r007eh5q",
+    "name": "Pirtis",
+    "type": "sauna",
+    "level": 0,
+    "area": 9.8,
+    "ok": true,
+    "why": "",
+    "m": 11.4,
+    "blame": ""
+   },
+   {
+    "id": "r6kcsa97",
+    "name": "Poilsio kambarys",
+    "type": "room",
+    "level": 0,
+    "area": 12.3,
+    "ok": false,
+    "why": "kelias užstotas",
+    "m": 0,
+    "blame": "baldai"
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   }
+  ]
+ },
+ {
+  "id": "su-kabinetu-garazu",
+  "entry": {
+   "door": "o8kt89oo",
+   "garage": false,
+   "at": [
+    770,
+    965
+   ]
+  },
+  "rooms": [
+   {
+    "id": "rzjeb89x",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 68.6,
+    "ok": true,
+    "why": "",
+    "m": 7.9,
+    "blame": ""
+   },
+   {
+    "id": "rmmwkpri",
+    "name": "Kabinetas",
+    "type": "office",
+    "level": 0,
+    "area": 14.3,
+    "ok": true,
+    "why": "",
+    "m": 7.9,
+    "blame": ""
+   },
+   {
+    "id": "r5gt6j1j",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 11.8,
+    "ok": true,
+    "why": "",
+    "m": 10,
+    "blame": ""
+   },
+   {
+    "id": "r94ohfun",
+    "name": "Svečių kambarys",
+    "type": "bedroom",
+    "level": 0,
+    "area": 21.8,
+    "ok": true,
+    "why": "",
+    "m": 17.3,
+    "blame": ""
+   },
+   {
+    "id": "rdirtbrq",
+    "name": "Holas",
+    "type": "hall",
+    "level": 0,
+    "area": 27.4,
+    "ok": true,
+    "why": "",
+    "m": 8.8,
+    "blame": ""
+   },
+   {
+    "id": "r4iqa5q9",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 11.4,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rreqlv8y",
+    "name": "Skalbykla",
+    "type": "laundry",
+    "level": 0,
+    "area": 7.6,
+    "ok": true,
+    "why": "",
+    "m": 9.1,
+    "blame": ""
+   },
+   {
+    "id": "r80l6aro",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 24.3,
+    "ok": true,
+    "why": "",
+    "m": 22.2,
+    "blame": ""
+   },
+   {
+    "id": "r14skrdj",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 1,
+    "area": 19.3,
+    "ok": true,
+    "why": "",
+    "m": 33.8,
+    "blame": ""
+   },
+   {
+    "id": "ri1w2tlq",
+    "name": "Drabužinė",
+    "type": "wardrobe",
+    "level": 1,
+    "area": 8.4,
+    "ok": true,
+    "why": "",
+    "m": 37.2,
+    "blame": ""
+   },
+   {
+    "id": "rt8i158h",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 11.8,
+    "ok": true,
+    "why": "",
+    "m": 39.6,
+    "blame": ""
+   },
+   {
+    "id": "rw6w82pb",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 15.1,
+    "ok": true,
+    "why": "",
+    "m": 24.5,
+    "blame": ""
+   },
+   {
+    "id": "rggh8txw",
+    "name": "Darbo kambarys",
+    "type": "office",
+    "level": 1,
+    "area": 21,
+    "ok": true,
+    "why": "",
+    "m": 17.3,
+    "blame": ""
+   },
+   {
+    "id": "r8lru79e",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 1,
+    "area": 43.2,
+    "ok": true,
+    "why": "",
+    "m": 22.6,
+    "blame": ""
+   },
+   {
+    "id": "rteseo5n",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 16.7,
+    "ok": true,
+    "why": "",
+    "m": 33.7,
+    "blame": ""
+   },
+   {
+    "id": "rk68rj13",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 16,
+    "ok": true,
+    "why": "",
+    "m": 29.3,
+    "blame": ""
+   },
+   {
+    "id": "rpbaplco",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 11.4,
+    "ok": true,
+    "why": "",
+    "m": 24.8,
+    "blame": ""
+   },
+   {
+    "id": "rwymtjp1",
+    "name": "Sandėliukas",
+    "type": "storage",
+    "level": 1,
+    "area": 24.3,
+    "ok": true,
+    "why": "",
+    "m": 22.9,
+    "blame": ""
+   },
+   {
+    "id": "r7hs9hv8",
+    "name": "Garažas",
+    "type": "garage",
+    "level": 0,
+    "area": 39.7,
+    "ok": true,
+    "why": "",
+    "m": 18.7,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 7
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 7
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 6
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 14
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 14
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 14
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 14
+   }
+  ]
+ },
+ {
+  "id": "mini-barn-60",
+  "entry": {
+   "door": "obezwc1t",
+   "garage": false,
+   "at": [
+    585,
+    685
+   ]
+  },
+  "rooms": [
+   {
+    "id": "r5cb2isc",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 38,
+    "ok": true,
+    "why": "",
+    "m": 5.8,
+    "blame": ""
+   },
+   {
+    "id": "r9a5mmn3",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 0,
+    "area": 12.5,
+    "ok": true,
+    "why": "",
+    "m": 5.5,
+    "blame": ""
+   },
+   {
+    "id": "ryjz7vfj",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 12.5,
+    "ok": true,
+    "why": "",
+    "m": 9.4,
+    "blame": ""
+   },
+   {
+    "id": "rplvezlu",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 0,
+    "area": 9.9,
+    "ok": true,
+    "why": "",
+    "m": 5.9,
+    "blame": ""
+   },
+   {
+    "id": "rnv16fhu",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 6.9,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "r9cld6ux",
+    "name": "Miegamasis",
+    "type": "kids",
+    "level": 0,
+    "area": 15.9,
+    "ok": true,
+    "why": "",
+    "m": 8.3,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 2
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 5
+   }
+  ]
+ },
+ {
+  "id": "pusantro-160",
+  "entry": {
+   "door": "o3x8hc7t",
+   "garage": false,
+   "at": [
+    720,
+    925
+   ]
+  },
+  "rooms": [
+   {
+    "id": "ryrerna4",
+    "name": "Virtuvė su svetaine",
+    "type": "living",
+    "level": 0,
+    "area": 62,
+    "ok": true,
+    "why": "",
+    "m": 8,
+    "blame": ""
+   },
+   {
+    "id": "rcwv38v1",
+    "name": "Svečių kambarys",
+    "type": "bedroom",
+    "level": 0,
+    "area": 16,
+    "ok": true,
+    "why": "",
+    "m": 7.6,
+    "blame": ""
+   },
+   {
+    "id": "riozjzdz",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 0,
+    "area": 14.4,
+    "ok": true,
+    "why": "",
+    "m": 27.4,
+    "blame": ""
+   },
+   {
+    "id": "rgtenl9n",
+    "name": "Holas",
+    "type": "hall",
+    "level": 0,
+    "area": 18.2,
+    "ok": true,
+    "why": "",
+    "m": 6.6,
+    "blame": ""
+   },
+   {
+    "id": "r7h4jjvd",
+    "name": "Prieškambaris",
+    "type": "hall",
+    "level": 0,
+    "area": 10.1,
+    "ok": true,
+    "why": "",
+    "m": 0,
+    "blame": ""
+   },
+   {
+    "id": "rhun4lbj",
+    "name": "Techninė patalpa",
+    "type": "tech",
+    "level": 0,
+    "area": 17.3,
+    "ok": true,
+    "why": "",
+    "m": 9.4,
+    "blame": ""
+   },
+   {
+    "id": "rgtw3qtn",
+    "name": "Miegamasis",
+    "type": "bedroom",
+    "level": 1,
+    "area": 17.6,
+    "ok": true,
+    "why": "",
+    "m": 25.8,
+    "blame": ""
+   },
+   {
+    "id": "ru9t0qmj",
+    "name": "Drabužinė",
+    "type": "wardrobe",
+    "level": 1,
+    "area": 7.2,
+    "ok": true,
+    "why": "",
+    "m": 29.7,
+    "blame": ""
+   },
+   {
+    "id": "rvu0v01o",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 11.2,
+    "ok": true,
+    "why": "",
+    "m": 32,
+    "blame": ""
+   },
+   {
+    "id": "rtel2t5f",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 19.2,
+    "ok": true,
+    "why": "",
+    "m": 14,
+    "blame": ""
+   },
+   {
+    "id": "rav8r4an",
+    "name": "Koridorius",
+    "type": "corridor",
+    "level": 1,
+    "area": 33.1,
+    "ok": true,
+    "why": "",
+    "m": 17,
+    "blame": ""
+   },
+   {
+    "id": "rrurfmgv",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 15.1,
+    "ok": true,
+    "why": "",
+    "m": 26,
+    "blame": ""
+   },
+   {
+    "id": "rqj65mqd",
+    "name": "Vonia",
+    "type": "bath",
+    "level": 1,
+    "area": 9.4,
+    "ok": true,
+    "why": "",
+    "m": 21.5,
+    "blame": ""
+   },
+   {
+    "id": "rmypntm3",
+    "name": "Vaikų kambarys",
+    "type": "kids",
+    "level": 1,
+    "area": 15.1,
+    "ok": true,
+    "why": "",
+    "m": 19.2,
+    "blame": ""
+   },
+   {
+    "id": "rk4jgona",
+    "name": "Sandėliukas",
+    "type": "storage",
+    "level": 1,
+    "area": 10.1,
+    "ok": true,
+    "why": "",
+    "m": 14.7,
+    "blame": ""
+   },
+   {
+    "id": "rgumssee",
+    "name": "Garažas",
+    "type": "garage",
+    "level": 0,
+    "area": 24.8,
+    "ok": true,
+    "why": "",
+    "m": 14.3,
+    "blame": ""
+   }
+  ],
+  "life": [
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "virtuvė",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "suauges",
+    "from": "sofa",
+    "to": "miegamasis",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 5
+   },
+   {
+    "who": "suauges",
+    "from": "miegamasis",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 4
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 8
+   },
+   {
+    "who": "vaikas",
+    "from": "sofa",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 8
+   },
+   {
+    "who": "vaikas",
+    "from": "vaikų kambarys",
+    "to": "virtuvė",
+    "ok": true,
+    "why": "",
+    "n": 9
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "sofa",
+    "ok": true,
+    "why": "",
+    "n": 3
+   },
+   {
+    "who": "vaikas",
+    "from": "virtuvė",
+    "to": "vaikų kambarys",
+    "ok": true,
+    "why": "",
+    "n": 9
+   }
+  ]
+ }
+]
