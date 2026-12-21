@@ -1,0 +1,26 @@
+{
+ "versija": 1,
+ "pastaba": "FABLE „Viskas namuose“ – sugeneruota tools/fable-gen.js; kainos preliminarios",
+ "failai": [
+  {
+   "failas": "fable-grindys.json",
+   "kategorija": "grindys",
+   "irasai": 258
+  },
+  {
+   "failas": "fable-sienos.json",
+   "kategorija": "sienos",
+   "irasai": 273
+  },
+  {
+   "failas": "fable-lubos.json",
+   "kategorija": "lubos",
+   "irasai": 144
+  },
+  {
+   "failas": "fable-iranga.json",
+   "kategorija": "iranga",
+   "irasai": 792
+  }
+ ]
+}
