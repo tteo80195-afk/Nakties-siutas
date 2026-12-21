@@ -28,13 +28,17 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
       N.App.newFromTemplate(t); await new Promise((r) => setTimeout(r, 900));
       const p = N.App.p, doors = p.openings.filter((o) => o.kind === 'door' && /garage/.test(o.type)).length;
       if (!doors) return { doors: 0 };
+      // FABLE-B: garažo grindys pagal nutylėjimą žemės lygyje (N.Arch.GARAGE_DROP) – lygiame sklype nuovažos nėra; nuovaža tikrinama garažui namo grindų lygyje (r.floorOff = 0)
+      const flat0 = N.Core.facade.garageRamps(p).length;
+      p.rooms.forEach((r) => { if (r.type === 'garage' && r.level === 0) r.floorOff = 0; });
       p._rev++; N.App.v3.rebuild(); await new Promise((r) => setTimeout(r, 1500));
       const rs = N.Core.facade.garageRamps(p); let meshes = 0; N.App.v3.root.traverse((m) => { if (m.isMesh && m.userData.zone === 'ramp') meshes++; });
       const e = N.estimate(p), line = (e.lines || e.items || []).some((l) => /Nuovaža prie garažo/.test(l.name || ''));
-      return { doors, n: rs.length, slope: Math.max(...rs.map((r) => r.drop / r.L)), meshes, line, drop: rs.map((r) => r.drop) };
+      return { flat0, low: !!(N.Arch && N.Arch.GARAGE_DROP < 0), doors, n: rs.length, slope: Math.max(...rs.map((r) => r.drop / r.L)), meshes, line, drop: rs.map((r) => r.drop) };
     }, t);
     if (!R.doors) continue;
     withGarage++;
+    if (R.low) chk(R.flat0 === 0, `${t}: garažo grindys žemės lygyje – nuovažos nereikia (${R.flat0})`);
     chk(R.n === R.doors && R.slope <= 0.125 && R.meshes > 0 && R.line, `${t}: ${R.doors} garažo vartų → ${R.n} nuovažos (aukštis ${R.drop.join('/')} cm, nuolydis ${(R.slope * 100).toFixed(1)} %), 3D ${R.meshes}, sąmatoje`);
   }
   chk(withGarage >= 5, `šablonų su garažu: ${withGarage}`);

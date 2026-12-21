@@ -337,7 +337,10 @@ function rasykProgramai(check) {
   const ip = path.join(D, 'indeksas.json'), old = fs.existsSync(ip) ? JSON.parse(fs.readFileSync(ip, 'utf8')) : { versija: 1, failai: [] };
   /* rodoma = kiek kortelių mato vartotojas dialoge (unikalūs vaizdai) – mygtuko skaičius turi jam sutapti */
   const V = require('../app/js/variantai-katalogas.js');
-  const mano = Object.keys(out).sort().map((k) => { const d = JSON.parse(out[k]); V.init({ [k + '-variantai.json']: d }); return { failas: k + '-variantai.json', kategorija: k, tipas: 'variantai', irasai: d.irasai.length, rodoma: V.filter(k, { unikalus: true }).length }; });
+  /* kitų sričių (FABLE) failai tai pačiai kategorijai prisijungia dialoge (fable-indeksas.json) – skaičius turi juos apimti */
+  const kiti = {};
+  try { const fi = JSON.parse(fs.readFileSync(path.join(D, 'fable-indeksas.json'), 'utf8')); (fi.failai || []).forEach((x) => { const f = path.join(D, x.failas); if (fs.existsSync(f)) (kiti[x.kategorija] = kiti[x.kategorija] || []).push([x.failas, JSON.parse(fs.readFileSync(f, 'utf8'))]); }); } catch (e) { /* nėra */ }
+  const mano = Object.keys(out).sort().map((k) => { const d = JSON.parse(out[k]); const docs = { [k + '-variantai.json']: d }; (kiti[k] || []).forEach(([fn, fd]) => (docs[fn] = fd)); V.init(docs); return { failas: k + '-variantai.json', kategorija: k, tipas: 'variantai', irasai: d.irasai.length, rodoma: V.filter(k, { unikalus: true }).length }; });
   const mf = new Set(mano.map((x) => x.failas));
   const idx = Object.assign({}, old, { versija: 1, pastaba: 'Programos katalogas: procedūriniai variantai + tikri produktai su 3D atitikmeniu (tools/variantai-gen.js)', failai: mano.concat((old.failai || []).filter((x) => !mf.has(x.failas) && fs.existsSync(path.join(D, x.failas)))) });
   put('indeksas.json', JSON.stringify(idx, null, 1) + '\n');
