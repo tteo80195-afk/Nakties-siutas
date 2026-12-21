@@ -1,5 +1,14 @@
 # I – Interjeras
 
+## Ką padariau per naktį (2026-12-21, paprastai)
+- Visi apstatomi kambariai gauna šviestuvus: lubų (pagal kambario paskirtį ir plotą), pakabinamus virš valgomojo stalo ir virtuvės salos, stalinius prie lovos ir ant darbo stalo, sieninį prie praustuvo. Šablonuose – visose 345 patalpose, 10 etaloninių namų – visose.
+- Namas apstatomas kaip tikras: tankiose voniose neberanda skalbyklos ir vonios šalia dušo, kad liktų praėjimas; siauruose WC, miegamuosiuose ir valgomuosiuose atsiranda unitazas, spinta, stalas.
+- Poilsio / pramogų kambarys (tipas „room“) dabar apstatomas (sofa, televizorius, staliukas, užuolaidos).
+- 3D: spintų ir virtuvės durelės – atskiros užapvalintos plokštės; rankšluosčių džiovintuvas su laikikliais ir rankšluosčiu; (anksčiau) vonios, dušo kabinos, šaldytuvai.
+- Patikra: baldų pastabų šablonuose liko 2 (buvo 7), jos – iš planų (holo praėjimas, laiptai). 10 etaloninių namų: unitazas, lova ir virtuvė visur; šviestuvai visur.
+- Testai: interjeras 18/18, golden 29/29, p-etalonai-10 40/40. Naujas testas `tests/interjeras-apstatymas.js`.
+- Dar neišspręsta: 48–57 cm pločio „kambariai“ (skalbykla, rūbinė) lieka tušti; prieškambario ir vonios tikrų prekių mažai (tik IKEA) – laukiu JYSK / Ermitažo / Senukų duomenų iš informatoriaus (nauju nieko nėra).
+
 ## Ką padariau šiandien (2026-12-19, paprastai)
 - Katalogas: apie 3 860 tikrų prekių (IKEA LT ir šviestuvų lentelė) su pavadinimu, matmenimis, spalva, kaina, nuoroda ir data; dar ~200 savų parametrinių baldų ir šviestuvų.
 - Šviestuvai: 10 rūšių (lubiniai, kabinami, sieniniai, įleidžiami, bėgeliniai, juostos, toršerai, staliniai, lauko), kiekvienas su savu 3D modeliu; 3D scenoje jie šviečia pagal lumenus ir spalvos temperatūrą.
