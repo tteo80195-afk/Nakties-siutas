@@ -28029,7 +28029,7 @@ function isoMetal(color, o) {
   if (al0) P._applyLevel = function () { const r = al0.apply(this, arguments); try { if (this._glMerged) { unmerge(this); this._glMergeAt = performance.now() + 300; } this._glCullKey = null; } catch (e) { /* */ } return r; };
   /** Žema: be šešėlių žemėlapio ir be taškinių / prožektorių šviesų. */
   function lowLights(view) {
-    const low = view.gfxLevel === 'low' && !N.GL_NASUMAS_OFF, r = view.renderer;
+    const low = view.gfxLevel === 'low' && !N.GL_NASUMAS_OFF && camOutside(view), r = view.renderer; // P (vartai 21): tik lauke – viduje Žemoje lieka saulės dėmės (šešėliai) ir šviestuvai
     if (r && r.shadowMap.enabled === low) { r.shadowMap.enabled = !low; if (view._recompile) view._recompile(); }
     view.scene.traverse((o) => { if (o.isPointLight || o.isSpotLight) { if (low) { if (o.visible) { o.visible = false; o.userData.glLowHid = true; } } else if (o.userData.glLowHid) { o.visible = true; delete o.userData.glLowHid; } } });
   }
