@@ -22,12 +22,12 @@
   const IN = {
     // env – dangaus IBL daugiklis; probe – kai aplinka jau kambario zondas (jis užfiksuotas jau patamsintame kambaryje, todėl beveik nemažinamas)
     // ACES (Vidutinė / Aukšta, apdorojimo pase) šviesias dėmes suspaudžia švelniai – saulę galima kelti nepersišviečiant
-    low: { env: 0.34, probe: 1, hemi: 0.5, sun: 3.1, exp: 1.12, bounce: 0.7, nb: 1.6 },
-    med: { env: 0.38, probe: 0.8, hemi: 0.38, sun: 2.8, exp: 1.25, bounce: 0.8, nb: 1.4 },
-    high: { env: 0.38, probe: 0.62, hemi: 0.36, sun: 2.9, exp: 1.25, bounce: 0.85, nb: 1.2 },
+    low: { env: 0.34, probe: 1, hemi: 0.5, sun: 3.1, exp: 1.12, bounce: 0.7, nb: 0.7 },
+    med: { env: 0.38, probe: 0.8, hemi: 0.38, sun: 2.8, exp: 1.25, bounce: 0.8, nb: 0.8 },
+    high: { env: 0.38, probe: 0.62, hemi: 0.36, sun: 2.9, exp: 1.25, bounce: 0.85, nb: 0.8 },
   };
   N.GV_INTERIOR = IN;
-  const BOUNCE = new T.Color('#f0cfa4'); // šilta atšvaitų spalva (medinės grindys, saulė)
+  const BOUNCE = new T.Color('#e4ded6'); // beveik neutrali: hemisferos „žemė“ dažo lubas – šilta spalva jas rudino (kritikas 4c9a) // šilta atšvaitų spalva (medinės grindys, saulė)
   const CEIL_DIM = new T.Color('#d6d3cc'); // be melsvo atspalvio (kritika R3: šiltas, neutralus vidus)
 
   P._gvInside = function () {
@@ -117,7 +117,7 @@
     sc.updateProjectionMatrix();
     // bias pagal tekselio dydį: aštrus kraštas be „šešėlių spuogų“ (normalBias ~1,6 tekselio)
     const tx = (2 * R) / sun.shadow.mapSize.x;
-    sun.shadow.normalBias = Math.min(0.03, tx * IN.low.nb); sun.shadow.bias = -0.0002;
+    sun.shadow.normalBias = Math.min(0.03, tx * IN.low.nb); sun.shadow.bias = -0.0006;
     g.fitIn = true;
     sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
     sun.shadow.needsUpdate = true;
@@ -234,7 +234,7 @@
     try { return sn0.apply(this, arguments); } finally {
       q.near = s0.near; q.nearMap = s0.nearMap;
       const L = this.sunNear;
-      if (L && L.castShadow) { const tx = (2 * o.near) / L.shadow.mapSize.x, nb = tx * (IN[this.gfxLevel] || IN.med).nb; if (Math.abs(L.shadow.normalBias - nb) > 1e-5) { L.shadow.normalBias = nb; L.shadow.bias = -0.0002; L.shadow.needsUpdate = true; } }
+      if (L && L.castShadow) { const tx = (2 * o.near) / L.shadow.mapSize.x, nb = tx * (IN[this.gfxLevel] || IN.med).nb; if (Math.abs(L.shadow.normalBias - nb) > 1e-5) { L.shadow.normalBias = nb; L.shadow.bias = -0.0005; L.shadow.needsUpdate = true; } }
     }
   }; }
 

@@ -1,0 +1,30 @@
+{
+ "high-svetaine": {
+  "ms": 7,
+  "calls": 508,
+  "tris": 747195,
+  "contrast": 7.41
+ },
+ "high-vakaras": {
+  "ms": 5,
+  "calls": 508,
+  "tris": 747195,
+  "contrast": 4.04,
+  "lamps": 10,
+  "sh": 2
+ },
+ "low-svetaine": {
+  "ms": 4,
+  "calls": 497,
+  "tris": 310536,
+  "contrast": 5.89
+ },
+ "low-vakaras": {
+  "ms": 8,
+  "calls": 497,
+  "tris": 310536,
+  "contrast": 5.16,
+  "lamps": 10,
+  "sh": 0
+ }
+}

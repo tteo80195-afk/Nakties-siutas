@@ -7,3 +7,4 @@ Prašymai:
 - → A: lubos rudos (R3) – lubų medžiaga; viduje atšokusi šviesa jas dar pašiltina.
 - → P: po nuotraukos su „Vakaras“ ėjimo režime ir išėjus lieka 22:24 (bazėje fcf5050 – taip pat; `setMode` atstato `_dl0`, o `renderPhoto` – savo `saved`).
 - → I / P: po suliejimo (naktis-cedreo 7f38e43) svetainės kadre trikampių 193 k → 747 k (Aukšta), kvietimų 474 → 507 – nauji baldų / augalų modeliai; ne GRAFIKA-V; silpnam lygiui siūlau LOD / `InstancedMesh`. Kadras po suliejimo – `kadrai/2026-12-21-gv-m1`.
+- Pataisa (kritikas 4c9a): normalBias viduje 0,7–0,8 tekselio (buvo 1,2–1,6), bias −0,0005…−0,0006 – mažiau šviesos plyšių sandūrose / lango šlaituose; atšokusios šviesos spalva beveik neutrali (lubos nebe rudinamos). Jei lubos vis dar rudos Žemoje be apdorojimo – tai medžiaga → A (R3). Sulieti galima.
