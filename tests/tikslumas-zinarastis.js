@@ -123,8 +123,11 @@ chk(!/\bkat:\s*'\d+'/.test(kSrc), 'TK-258: kitchen.js moduliuose nėra „kat:�
   chk(near(sk.foot, 87.36, 0.01) && near(sk.lawn, 556.64, 0.5) && sk.lawnL === sk.lawn, 'TK-260: likusio sklypo veja = 750 − 87,36 − 106 = 556,64 → 557 m² (buvo 564, atimtas ašių plotas 80)', { lawn: sk.lawn, eilute: sk.lawnL, foot: sk.foot });
   chk(rel(sk.cut, 14.738, 0.005), 'TK-261: iškasa šlaite be namo pėdsako = 14,738 m³ analitiškai (buvo 17,93 – 50 cm tinklelis)', sk.cut);
   chk(near(sk.fill, 0, 0.05), 'TK-261: užpylimo nėra (aikštelė tik žeminama)', sk.fill);
-  chk(rel(sk.house.cut, 49.795, 0.002) && near(sk.house.fill, 0, 0.01), 'TK-262: po namu (juostiniai) nukasama iki −45 cm: 10,4 × ∫(81 − 0,06y) = 49,795 m³ (buvo 0)', sk.house);
-  chk(rel(sk.pam04, 64.53 - 80 * 0.25, 0.005), 'TK-261/262 + D3 B (savininko sprendimas 2026-12-20: augalinis gruntas po namu – 0,25 m): iškasa paruošiamuosiuose = 14,74 + 49,80 − 80 × 0,25 = 44,53 m³ (buvo 17,9)', sk.pam04);
+  // savininko sprendimas 2026-12-20 (D3-B): Terrain.earthworks house.cut – jau be augalinio sluoksnio (jį nuima PAR-04), house.topsoil – atmestas tūris
+  // 10,4 × 8,4 m × 0,25 m (gylis visur ≥ 31,8 cm); kartu – visa iškasa iki −45 cm
+  chk(rel(sk.house.cut + sk.house.topsoil, 49.795, 0.002) && near(sk.house.fill, 0, 0.01), 'TK-262: po namu (juostiniai) nukasama iki −45 cm: 10,4 × ∫(81 − 0,06y) = 49,795 m³ (buvo 0)', sk.house);
+  chk(rel(sk.house.topsoil, 10.4 * 8.4 * 0.25, 0.002), 'D3 B: augalinis sluoksnis po namu 10,4 × 8,4 × 0,25 = 21,84 m³ atimtas iš iškasos po namu', sk.house);
+  chk(rel(sk.pam04, 64.53 - 10.4 * 8.4 * 0.25, 0.005), 'TK-261/262 + D3 B (savininko sprendimas 2026-12-20: augalinis gruntas po namu – 0,25 m): iškasa paruošiamuosiuose = 14,74 + 49,80 − 87,36 × 0,25 = 42,69 m³ (buvo 17,9; sluoksnis – tame pačiame išorinio kontūro plote kaip iškasa)', sk.pam04);
   chk(near(sk.house3.cut, 0, 0.001) && rel(sk.cut3, 14.738, 0.005), 'TK-262: poliams (PAM-03) žemė po namu nekeičiama – 0 m³', { house: sk.house3, cut: sk.cut3 });
   chk(near(sk.L, 22.6, 0.05), 'TK-263: atraminių sienelių ilgis 12,8 + 2 × 4,9 = 22,6 m (buvo 23,2)', sk.L);
   chk(rel(sk.A, 18.764, 0.005), 'TK-263: atraminių sienelių plotas 18,76 m² (buvo 19,1)', sk.A);
