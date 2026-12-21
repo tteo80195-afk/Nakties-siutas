@@ -1811,13 +1811,13 @@
         // vienodos dalys piešiamos vienu kvietimu (InstancedMesh); grupė lieka pažymėjimo rėmeliui.
         // Du detalumo lygiai (LOD): arti – su nuožulnomis, toli – paprastas variantas (žr. lodUpdate)
         grp.updateMatrix();
-        const lo = lodParts(key, def, it, w, d, h, col, rise, parts);
+        const indoorLod = stage === 'furniture' && !def.outdoor, lo = lodParts(key, def, it, w, d, h, col, rise, parts, indoorLod);
         parts.forEach((pt, pi) => {
           const lp = lo.length < parts.length && pi >= lo.length ? { geo: null, mat: null } : lo[pi] || pt; // dalys be paprastos versijos (sujungtos į pirmąją) toli nepiešiamos
           const tall = N.isTallItem && N.isTallItem(it);
           const k = pt.geo.uuid + '|' + pt.mat.uuid + '|' + stage + '|' + li + '|' + (def.ceiling ? 1 : 0) + '|' + (cast ? 1 : 0) + '|' + (lp.geo ? lp.geo.uuid : 'x') + '|' + (lp.mat ? lp.mat.uuid : 'x') + '|' + (tall ? 1 : 0);
           let b = inst.get(k);
-          if (!b) inst.set(k, (b = { geo: pt.geo, mat: pt.mat, geoL: lp.geo, matL: lp.mat, ud: { stage, level: li, part: 'item', ceilingItem: !!def.ceiling, tall: !!tall }, cast, mats: [], ids: [], pos: [], inn: [], ng: [] }));
+          if (!b) inst.set(k, (b = { geo: pt.geo, mat: pt.mat, geoL: lp.geo, matL: lp.mat, ud: { stage, level: li, part: 'item', ceilingItem: !!def.ceiling, tall: !!tall }, cast, mats: [], ids: [], pos: [], inn: [], ng: [], indoor: indoorLod }));
           b.mats.push(grp.matrix.clone()); b.ids.push(it.id); b.pos.push([grp.position.x, grp.position.y, grp.position.z]); b.ng.push(nearG && nearG.length && !nearG.some((o) => o.any) ? nearG : null); b.inn.push((innerOnly ? 1 : 0) | (stage === 'furniture' && !def.outdoor && Math.max(w, d, h) < 0.7 ? 2 : 0));
           const proxy = new T.Mesh(pt.geo); proxy.visible = false; grp.add(proxy);
         });
@@ -1891,11 +1891,11 @@
     const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(P, 3)); bg.setAttribute('normal', new T.Float32BufferAttribute(Nn, 3)); bg.setAttribute('color', new T.Float32BufferAttribute(C, 3)); bg.setIndex(I);
     return { geo: bg, mat: FAR_MAT };
   }
-  function lodParts(key, def, it, w, d, h, col, rise, hi) {
+  function lodParts(key, def, it, w, d, h, col, rise, hi, indoor) {
     const lk = key + '|lo';
     let lo = ITEM_CACHE.get(lk);
     if (!lo) {
-      const low = buildParts(def, it, w, d, h, col, rise, true), mg = hi.length > 1 ? mergeFar(low) : null;
+      const low = buildParts(def, it, w, d, h, col, rise, true), mg = indoor && hi.length > 1 && !hi.some((q) => q.mat && q.mat.transparent) ? mergeFar(low) : null; // sujungiama tik vidaus baldai be permatomų dalių (ne baseinai, vanduo, stiklas, lauko objektai)
       if (mg) lo = [mg]; // vienas tinklas; likusios dalys toli nepiešiamos (žr. lodWrite: dropFar)
       else if (low.length !== hi.length) lo = hi;
       else lo = low.map((q, i) => (q.geo.attributes.position.count >= hi[i].geo.attributes.position.count ? hi[i] : q));
@@ -1935,7 +1935,7 @@
       }
       if (b.geoL !== b.geo) for (let i = 0; i < b.pos.length; i++) {
         const q = b.pos[i], dx = q[0] - c.x, dy = (q[1] - c.y) * 1.5, dz = q[2] - c.z, d2 = dx * dx + dy * dy + dz * dz;
-        const far = OUTSIDE || (b.far[i] ? d2 > R2 : d2 > H2); // iš lauko – visada paprastas (pigus) variantas
+        const far = (OUTSIDE && b.indoor) || (b.far[i] ? d2 > R2 : d2 > H2); // iš lauko – visada paprastas (pigus) variantas
         if (far !== !!b.far[i]) { b.far[i] = far ? 1 : 0; ch = true; }
       }
       if (ch) lodWrite(b);
