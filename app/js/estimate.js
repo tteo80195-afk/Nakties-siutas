@@ -99,7 +99,7 @@
       const extra = pr.src === 'missing' ? 0 : (opts.add || 0) * qty; // trūkstamos kainos eilutė – 0 € (suma nesikeičia, perspėjama)
       // K 2026-12-20: kainos dalis (mult < 1, pvz. baseino vandens paviršius 0,02 × BAS-01) – ir darbo valandų dalis (be to „Aplinka“ M12 gaudavo 5 333 val. ⇒ 183 d. d.)
       lines.push({
-        stage, sub: opts.sub || null, id, name: opts.name || pr.name, qty, unit: opts.unit || pr.u,
+        stage, sub: opts.sub || null, id, name: N.tLine ? N.tLine(opts.name || pr.name) : (opts.name || pr.name), qty, unit: opts.unit || pr.u,
         m: m + extra, d, t: m + d + extra, h: pr.h * qty * (opts.hmult == null ? Math.min(1, mult) : opts.hmult),  src: pr.src, level: opts.level, mult,
         origin: opts.origin || null, // S5 (E4): 'takeoff' – kiekis iš N.Core.takeoff (D.takeoff); medžiagų žiniaraštis ir užsakymai ima kiekį iš ten
         tag: opts.tag || null, // S5: 'stk' – stogo konstrukcijos eilutė, kurios gegnės, lotos ir plėvelė – atskiromis STK eilutėmis (quantities.js N.BOM)

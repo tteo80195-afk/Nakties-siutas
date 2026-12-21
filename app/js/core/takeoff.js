@@ -506,7 +506,7 @@
     // Kaminai (X / Išorė, p.roof.chimneys; kaina į sąmatą – K, 2026-12-20): moduliniam / plieniniam – ilgis nuo pirmo aukšto grindų iki kamino viršaus
     // (N.RoofGeo.chimneyTop, ne mažiau kaip 2 m), ventiliaciniam kaminėliui – vnt. Kainos KAM-01…03 (prices.js, gaminių duomenys data/isore/stogo-priedai.json).
     if (ground.length && p.roof && Array.isArray(p.roof.chimneys) && p.roof.chimneys.length) {
-      const CH = { brick: ['KAM-01', 'Kaminas (moduliniai blokai, tinkuotas)'], steel: ['KAM-02', 'Izoliuotas plieninis dūmtraukis'], vent: ['KAM-03', 'Ventiliacinis kaminėlis'] };
+      const CH = { brick: ['KAM-01', 'Kaminas (moduliniai blokai, tinkuotas)'], steel: ['KAM-02', 'Izoliuotas plieninis dūmtraukis'], vent: ['KAM-03', 'Ventiliacinis kaminėlis'], clinker: ['KAM-01', 'Kaminas (moduliniai blokai, klinkerio apdaila)', 1.3], stone: ['KAM-01', 'Kaminas (moduliniai blokai, akmens apdaila)', 1.5], 'steel-sq': ['KAM-02', 'Nerūdijančio plieno kvadratinis dūmtraukis', 1.2], 'steel-black': ['KAM-02', 'Plieninis juodas dūmtraukis', 1.05] };
       const { B, nf } = X;
       p.roof.chimneys.forEach((c) => {
         const k = CH[c.kind] || CH.brick;
@@ -514,7 +514,7 @@
         let top = null;
         try { const t = N.RoofGeo && N.RoofGeo.chimneyTop ? N.RoofGeo.chimneyTop(p, c.x, c.y) : null; top = t && t.top; } catch (e) { top = null; }
         const len = Math.max(2, (top != null ? top : 400) / 100);
-        add('roof', k[0], +len.toFixed(1), { name: k[1], b: B(`kamino ilgis nuo pirmo aukšto grindų iki viršaus ${nf(len, 1)} m${top != null ? ' (aukštis pagal stogo geometriją ir kraigo taisyklę)' : ' (prielaida 4 m)'}`, [{ k: 'site' }]) });
+        add('roof', k[0], +len.toFixed(1), { name: k[1], mult: k[2], b: B(`kamino ilgis nuo pirmo aukšto grindų iki viršaus ${nf(len, 1)} m${top != null ? ' (aukštis pagal stogo geometriją ir kraigo taisyklę)' : ' (prielaida 4 m)'}`, [{ k: 'site' }]) });
       });
     }
     return out;
@@ -719,7 +719,7 @@
       if (U.water === 'well') add('mep', 'INZ-04', 1);
       if (U.sewer === 'local') add('mep', 'INZ-05', 1);
       if (U.water === 'city' || U.sewer === 'city') add('mep', 'INZ-06', 1);
-      if (U.solar > 0) add('mep', 'ELE-06', U.solar, { b: { f: `pasirinkta saulės elektrinės galia ${U.solar} kW (Išorė → Inžinerija)`, el: [{ k: 'roof' }] } });
+      if (U.solar > 0) add('mep', (N.Core.PriceBook.lvCode ? N.Core.PriceBook.lvCode(p, 'NAM-SAE-02', 'ELE-06') : 'ELE-06'), U.solar, { name: N.t('Saulės elektrinė ant stogo (kWp, su inverteriu, konstrukcija ir montavimu)'), b: { f: `pasirinkta saulės elektrinės galia ${U.solar} kW (Išorė → Inžinerija)`, el: [{ k: 'roof' }] } });
     }
     return out;
   }

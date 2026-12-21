@@ -128,12 +128,19 @@
     const r = rangeOf(v != null ? v : l.t || 0, 'est'), M = N.fmtMoney || N.fmtT;
     return `<span class="prl" title="${esc(t('Preliminari kaina – prielaida, tikslinama. Intervalas nuo {a} iki {b}.', { a: M(r.lo), b: M(r.hi) }))}">${esc(t('preliminari'))} · ${esc(M(r.lo))}–${esc(M(r.hi))}</span>`;
   }
-  function prelimHtml(est) {
+  function prelimBox(est) {
     const g = new Map(); let sum = 0, tot = 0;
     est.lines.forEach((l) => { tot += l.t || 0; if (!isPrelim(l) || !(l.t > 0)) return; const r = g.get(l.id) || { id: l.id, name: l.name, qty: 0, unit: l.unit, t: 0 }; r.qty += l.qty; r.t += l.t; g.set(l.id, r); sum += l.t; });
     if (!g.size) return '';
     const rows = [...g.values()].sort((a, b) => b.t - a.t), R = rangeOf(sum, 'est'), M = N.fmtMoney || N.fmtT, pc = tot ? sum / tot * 100 : 0;
     return `<div class="note prlbox" data-prl="1"><p><b>${esc(t('Preliminarios kainos: {p} % sumos ({n} eil.)', { p: N.fmtN ? N.fmtN(pc, 1) : Math.round(pc * 10) / 10, n: rows.length }))}</b> · ${esc(M(sum))} (${esc(t('intervalas nuo {a} iki {b}', { a: M(R.lo), b: M(R.hi) }))})</p><p class="mu">${esc(t('Šios kainos – prielaidos pagal analogus ar nepatikrintas lenteles, o ne rangovo pasiūlymas; intervalas −15…+30 %. Patikslinkite su rangovu.'))}</p><details class="simd"><summary>${esc(t('Kurios eilutės preliminarios'))}</summary><table class="ovt"><tbody>${rows.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(t(r.name))}</td><td style="text-align:right">${esc(N.fmtN ? N.fmtN(r.qty, 2) : r.qty)} ${esc(r.unit || '')}</td><td style="text-align:right">${esc(M(r.t))}</td><td>${badge({ id: r.id, src: 'est' }, r.t)}</td></tr>`).join('')}</tbody></table></details></div>`;
   }
-  N.PriceUnc = { status, verified, summary, costHTML, pdfPage, missingText, isPrelim, rangeOf, badge, prelimHtml };
+  /** Galima parama saulės elektrinei – TIK INFORMACIJA, be pažadų ir be įtakos sąmatos sumai (K, 2026-12-21; šaltiniai: LRT, ENA, APVA – patikrinti 2026-12-21). */
+  const PV_NOTE = 'Saulės elektrinė: parama – tik informacija, sąmatos suma jos nemažina. APVA ankstesniuose kvietimuose gyventojams kompensavo ≈ 255 €/kW (iki 10 kW, 2025 m.), elektrinėms su kaupikliu – iki ≈ 5 000 €; 2026 m. gyventojams nauji kvietimai neskelbiami, naujos priemonės planuojamos 2027 m. – sąlygas tikrinkite apva.lrv.lt ir Energetikos ministerijoje.';
+  function pvNote(est) {
+    if (!est || !est.lines || !est.lines.some((l) => /^(NAM-SAE|ELE-06|NAM-KAU)/.test(l.id) && l.t > 0)) return '';
+    return `<div class="note" data-pvnote="1"><p class="mu">${esc(t(PV_NOTE))}</p></div>`;
+  }
+  const prelimHtml = (est) => prelimBox(est) + pvNote(est);
+  N.PriceUnc = { status, verified, summary, costHTML, pdfPage, missingText, isPrelim, rangeOf, badge, prelimHtml, pvNote };
 })();

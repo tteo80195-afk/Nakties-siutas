@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), APP = process.env.APP_ROOT || path.join(ROOT, 'app'), OUT = path.join(ROOT, 'docs', 'reports', 'kadrai', 'aplinka');
 const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg' };
-const ADD = (cat, v) => `N.App.newFromTemplate('seimos-100'); await new Promise(r=>setTimeout(r,600)); { const S=N.SkDaiktai; const r=S.add(N.App,'${cat}',${v|0}); }`;
+const ADD = (cat, v) => `N.App.v3.setQuality('high'); N.App.newFromTemplate('seimos-100'); await new Promise(r=>setTimeout(r,600)); { const S=N.SkDaiktai; const r=S.add(N.App,'${cat}',${v|0}); } N.App.v3.setQuality('high'); N.App.v3.rebuild(N.App.p); await new Promise(r=>setTimeout(r,900));`;
 const SCENES = {
   baseinas: { setup: ADD('sk-baseinas', 0), item: 'sk-baseinas', cam: [[0.7, 1.0, 16], [0.7, 1.05, 14], [0.4, 1.22, 6.5]] },
   'baseinas-apvalus': { setup: ADD('sk-baseinas', 6), item: 'sk-baseinas', cam: [[0.7, 1.0, 16], [0.7, 1.05, 14], [0.4, 1.22, 6.5]] },
@@ -40,6 +40,19 @@ const SCENES = {
   'lysves-trys': { setup: ADD('sk-lysves', 9), item: 'sk-lysves', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.22, 4]] },
   'sandeliukas-plokscias': { setup: ADD('sk-sandeliukas', 3), item: 'sk-sandeliukas', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.22, 4]] },
   'tvenkinys-terasa': { setup: ADD('sk-tvenkinys', 4), item: 'sk-tvenkinys', cam: [[0.7, 1.0, 11], [0.7, 1.05, 10], [0.3, 1.22, 4.5]] },
+  'virtuve-L': { setup: ADD('sk-virtuve', 6), item: 'sk-virtuve', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.22, 4.5]] },
+  'siltnamis-pristatomas': { setup: ADD('sk-siltnamis', 6), item: 'sk-siltnamis', cam: [[0.7, 1.0, 10], [0.7, 1.05, 9], [0.3, 1.22, 4.5]] },
+  'siltnamis-kupolas': { setup: ADD('sk-siltnamis', 8), item: 'sk-siltnamis', cam: [[0.7, 1.0, 10], [0.7, 1.05, 9], [0.3, 1.22, 4.5]] },
+  'siltnamis-oranzerija': { setup: ADD('sk-siltnamis', 10), item: 'sk-siltnamis', cam: [[0.7, 1.0, 10], [0.7, 1.05, 9], [0.3, 1.22, 4.5]] },
+  'sandeliukas-veranda': { setup: ADD('sk-sandeliukas', 6), item: 'sk-sandeliukas', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.22, 4.5]] },
+  'sandeliukas-rastinis': { setup: ADD('sk-sandeliukas', 9), item: 'sk-sandeliukas', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.22, 4.5]] },
+  'lauzaviete-dujos': { setup: ADD('sk-lauzaviete', 6), item: 'sk-lauzaviete', cam: [[0.7, 1.0, 8], [0.7, 1.05, 7], [0.3, 1.25, 3]] },
+  'lauzaviete-cimineja': { setup: ADD('sk-lauzaviete', 8), item: 'sk-lauzaviete', cam: [[0.7, 1.0, 8], [0.7, 1.05, 7], [0.3, 1.25, 3]] },
+  'pergola-pavesine': { setup: ADD('sk-pergola', 10), item: 'sk-pergola', cam: [[0.7, 1.0, 11], [0.7, 1.05, 10], [0.3, 1.22, 5]] },
+  'tvenkinys-papludimys': { setup: ADD('sk-tvenkinys', 8), item: 'sk-tvenkinys', cam: [[0.7, 1.0, 11], [0.7, 1.05, 10], [0.3, 1.22, 4.5]] },
+  'aikstele-siena': { setup: ADD('sk-aikstele', 6), item: 'sk-aikstele', cam: [[0.7, 1.0, 11], [0.7, 1.05, 10], [0.3, 1.22, 5]] },
+  'aikstele-supuokles': { setup: ADD('sk-aikstele', 8), item: 'sk-aikstele', cam: [[0.7, 1.0, 11], [0.7, 1.05, 10], [0.3, 1.22, 5]] },
+  'aikstele-lipimas': { setup: ADD('sk-aikstele', 10), item: 'sk-aikstele', cam: [[0.7, 1.0, 11], [0.7, 1.05, 10], [0.3, 1.22, 5]] },
   lauzaviete: { setup: ADD('sk-lauzaviete', 0), item: 'sk-lauzaviete', cam: [[0.7, 1.0, 8], [0.7, 1.05, 7], [0.3, 1.25, 3]] },
   sviestuvai: { empty: true, setup: ADD('sk-sodo-sviestuvai', 0), item: 'sk-sodo-sviestuvai', cam: [[0.7, 1.0, 10], [0.7, 1.05, 9], [0.3, 1.25, 4]] }
 };
@@ -64,7 +77,7 @@ for (const k of ['virtuve', 'pergola', 'lauzaviete', 'siltnamis', 'lysves', 'san
       const [th, ph, rr] = S.cam[k];
       const url = await pg.evaluate(async ([cat, th, ph, rr, night, k]) => {
         const v = N.App.v3, p = N.App.p, it = p.items.find((i) => i.cat === cat) || window.__ghost;
-        N.App.select && N.App.select(null); N.App.sel = null; v.setMode('orbit'); v.setQuality(k === 0 ? 'med' : 'high');
+        N.App.select && N.App.select(null); N.App.sel = null; v.setMode('orbit'); v.cam.userData.noLod = true; /* d-furn tolimas LOD (viena plokščia medžiaga) kadruose išjungiamas */ v.setQuality(k === 0 ? 'med' : 'high');
         v.setDaylight(night ? { hour: 21.5, month: 7 } : { hour: 14, month: 6 }); v._setNight(night ? 1 : 0); v._nightMats && v._nightMats();
         v.orbit.target.set(it.x / 100, N.Terrain.ground(p, it.x, it.y) / 100 + 0.6, it.y / 100); v.orbit.radius = rr; v.orbit.phi = ph; { const hr = N.Terrain.houseRect(p), hc = [(hr.x0 + hr.x1) / 200, (hr.y0 + hr.y1) / 200]; let best = null; const S0 = p.site || {}, inP = (x, z) => x > ((S0.x || 0) + 120) / 100 && x < ((S0.x || 0) + (S0.w || 1e5) - 120) / 100 && z > ((S0.y || 0) + 120) / 100 && z < ((S0.y || 0) + (S0.d || 1e5) - 120) / 100; for (let a = 0; a < 12; a++) { const th2 = th + a * 0.5236; v.orbit.theta = th2; v._applyOrbit(); const d = Math.hypot(v.cam.position.x - hc[0], v.cam.position.z - hc[1]), sc = (inP(v.cam.position.x, v.cam.position.z) ? 100 : 0) + d - Math.abs(a - 0) * 0.05 + (window.__frontZ && Math.abs(v.cam.position.x - it.x / 100) < 4 && v.cam.position.z > it.y / 100 + 3 ? 500 : 0); if (!best || sc > best.sc) best = { sc, th2 }; } v.orbit.theta = best.th2; v._applyOrbit(); }
         const R = v.renderer; R.setPixelRatio(1); R.setSize(1600, 900, false); v.cam.aspect = 16 / 9; v.cam.updateProjectionMatrix(); v.dirty = true;

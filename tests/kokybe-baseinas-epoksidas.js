@@ -37,8 +37,11 @@ const R = L.checker('kokybe-baseinas-epoksidas');
   const pw = await pg.evaluate((pool) => {
     const v = N.App.v3, T = THREE, G = N.G, out = {};
     const meshes = []; v.root.traverse((o) => { if (!o.isMesh) return; let ok = false; for (let q = o; q && !ok; q = q.parent) { const pk = q.userData && q.userData.pick; if (pk && pk.id === pool.id) ok = true; } if (!ok && o.isInstancedMesh && o.userData.instIds && o.userData.instIds.includes(pool.id)) ok = true; if (ok) meshes.push(o); });
+    /* ff7d048: baseinas – Fable modelis (`baseinas-lauko`), jo tinklai ne po daikto `pick` grupe, LOD iš toli – vienas tinklas → imami ir visi matomi tinklai baseino plote */
+    { const it = N.App.p.items.find((x) => x.id === pool.id), dm = it ? N.itemDims(it) : null;
+      if (it) v.scene.traverse((o) => { if (!o.isMesh || meshes.includes(o)) return; let vis = o.visible; for (let q = o.parent; vis && q; q = q.parent) vis = q.visible; if (!vis) return; const b = new T.Box3().setFromObject(o); if (b.isEmpty() || b.max.y - b.min.y > 4) return; const c = b.getCenter(new T.Vector3()), sx = b.max.x - b.min.x, sz = b.max.z - b.min.z; if (Math.abs(c.x * 100 - it.x) < dm.w / 2 + 60 && Math.abs(c.z * 100 - it.y) < dm.d / 2 + 60 && sx < (dm.w + 200) / 100 && sz < (dm.d + 200) / 100) meshes.push(o); }); }
     out.meshes = meshes.length;
-    const isW = (o) => { const m = Array.isArray(o.material) ? o.material[0] : o.material; return m && (/water|vand/i.test((m.name || '') + (o.name || '') + JSON.stringify(o.userData || {}).slice(0, 200)) || m.transmission > 0 || (m.transparent && m.opacity < 0.98) || (m.isShaderMaterial && /fresnel|frenel|water/i.test(m.fragmentShader || ''))); };
+    const isW = (o) => { const m = Array.isArray(o.material) ? o.material[0] : o.material; return m && (/water|vand/i.test((m.name || '') + (o.name || '') + Object.entries(o.userData || {}).map(([k, x]) => k + ':' + (typeof x === 'string' || typeof x === 'number' ? x : '')).join(' ').slice(0, 200) /* userData gali turėti ciklų (glTop.object) */) || m.transmission > 0 || (m.transparent && m.opacity < 0.98) || (m.isShaderMaterial && /fresnel|frenel|water/i.test(m.fragmentShader || ''))); };
     const water = meshes.filter(isW);
     const all = new T.Box3(); meshes.forEach((o) => all.union(new T.Box3().setFromObject(o)));
     if (water.length) {
@@ -50,6 +53,15 @@ const R = L.checker('kokybe-baseinas-epoksidas');
       out.depth = lows.length ? +(wb.max.y - Math.min(...lows)).toFixed(2) : null;
       out.apron = +Math.min(wb.min.x - all.min.x, all.max.x - wb.max.x, wb.min.z - all.min.z, all.max.z - wb.max.z).toFixed(2);
       out.waterBox = [wb.min.x * 100, wb.min.z * 100, wb.max.x * 100, wb.max.z * 100].map(Math.round);
+    }
+    /* ff7d048 (INTERJERAS LOD, d-furn.js): baseinas sujungtas į vieną tinklą (vandens tinklo nėra) → gylis spinduliu žemyn pagal baseino tinklus (ir paslėptus – LOD piešia kitaip) */
+    if (!water.length && meshes.length) {
+      const it = N.App.p.items.find((x) => x.id === pool.id), rc = new T.Raycaster(new T.Vector3(it.x / 100 + 0.37, 20, it.y / 100 + 0.23), new T.Vector3(0, -1, 0)); rc.layers.enableAll();
+      const ys = []; meshes.forEach((o) => { const vis = o.visible; o.visible = true; rc.intersectObject(o, false).forEach((h) => ys.push(h.point.y)); o.visible = vis; });
+      const mt = (o) => (Array.isArray(o.material) ? o.material[0] : o.material) || {};
+      out.water = { type: 'vienas sujungtas tinklas (LOD) – ' + (mt(meshes[0]).type || '?'), opacity: mt(meshes[0]).opacity, transparent: !!mt(meshes[0]).transparent, transmission: mt(meshes[0]).transmission || 0, merged: meshes.length };
+      if (ys.length >= 2) { ys.sort((a, b) => b - a); out.depth = +(ys[0] - ys[ys.length - 1]).toFixed(2); out.rayY = ys.map((y) => +y.toFixed(2)); }
+      const dm = N.itemDims(it); out.waterBox = [it.x - dm.w / 2 + 60, it.y - dm.d / 2 + 60, it.x + dm.w / 2 - 60, it.y + dm.d / 2 - 60].map(Math.round);
     }
     // P4: iš kranto (1 m prieš vandenį) į vandens centrą
     if (out.waterBox) {

@@ -179,6 +179,7 @@
     const bar = add(g, new T.CylinderGeometry(0.22, 0.2, 0.7, 16), mat('#2f5f48', { roughness: 0.6 }), true); bar.position.set(hw + 0.28, 0.35, -hd + 0.3); const wc = add(g, new T.CylinderGeometry(0.07, 0.06, 0.16, 12), steel('#8aa0a8', 0.4), true); wc.position.set(hw + 0.3, 0.08, -hd + 0.7);
   }
   override('sk-siltnamis', { 0: (g, w, d, h, c, c2, v) => greenhouse(g, w, d, h, c, c2, 0) });
+  Y.greenhouse = greenhouse; Y.kitchenBase = kitchenBase; Y.sink = sink; Y.grill = grill; Y.backsplash = backsplash; Y.stool = stool; Y.pergolaDecor = pergolaDecor; Y.logBench = logBench; Y.beds = beds;
 
   /* ================= 5) PAKELTOS DARŽO LYSVĖS ================= */
   function beds(g, w, d, h, c, c2, form) {

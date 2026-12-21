@@ -998,7 +998,12 @@
               mods.push({ pts: c4.map((q) => [q[0], q[1], f.pl.a * q[0] + f.pl.b * q[1] + f.pl.c]), roof: r.id, level: r.level });
             }
           }
-          if (mods.length) { res.faces++; mods.forEach((m) => { m.n = [-gx / nz, -gy / nz, 1 / nz]; res.modules.push(m); }); }
+          if (mods.length) {
+            res.faces++;
+            const east = [-(-south[1]), -south[0]].map((v, i) => (i === 0 ? Math.cos(th) : Math.sin(th))), azd = Math.atan2(face[0] * east[0] + face[1] * east[1], face[0] * south[0] + face[1] * south[1]) * 180 / Math.PI, aa = Math.abs(azd);
+            const o = aa <= 22.5 ? 'P' : aa <= 67.5 ? (azd > 0 ? 'PR' : 'PV') : aa <= 112.5 ? (azd > 0 ? 'R' : 'V') : 'Š', fq = aa <= 22.5 ? 1 : aa <= 67.5 ? 0.95 : aa <= 112.5 ? 0.82 : 0.55;
+            mods.forEach((m) => { m.n = [-gx / nz, -gy / nz, 1 / nz]; m.o = o; m.fq = fq; res.modules.push(m); });
+          }
         });
       });
       // plokšti stogai: 12° pasvirę stovai (rack) eilėmis pietų link, 70 cm nuo parapetų, eilių žingsnis 3,6 m
@@ -1020,8 +1025,11 @@
           }
         }));
       }
-      if (S0.kW > 0) res.modules = res.modules.slice(0, Math.max(1, Math.ceil(S0.kW / SOL.kW)));
+      res.modules.forEach((m) => { if (m.fq == null) { m.fq = 0.94; m.o = 'P'; } });
+      if (S0.kW > 0) { res.modules = res.modules.map((m, i) => [m, i]).sort((x, y) => y[0].fq - x[0].fq || x[1] - y[1]).map((x) => x[0]); res.modules = res.modules.slice(0, Math.max(1, Math.ceil(S0.kW / SOL.kW))); } // kai kW ribojama – pirmiausia geriausios orientacijos (pietų) moduliai
       res.n = res.modules.length; res.kW = +(res.n * SOL.kW).toFixed(2); res.area = +(res.n * SOL.W * SOL.Lm / 1e4).toFixed(1);
+      res.orient = {}; res.modules.forEach((m) => { res.orient[m.o] = (res.orient[m.o] || 0) + 1; });
+      res.yield = Math.round(res.modules.reduce((sum, m) => sum + SOL.kW * 950 * m.fq, 0)); // kWh / metus (950 kWh / kW – kaip norms.js; orientacijos koeficientai prielaida – tikslinama)
       return res;
     });
   }

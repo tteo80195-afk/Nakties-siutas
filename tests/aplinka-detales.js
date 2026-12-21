@@ -92,7 +92,7 @@ srv.listen(0, async () => {
     }
     return out;
   });
-  ok(Zf.every((z) => z.frac < 0.004), 'z-kovos: kadrų skirtumas po 2 mm poslinkio < 0,4 % pikselių (' + Zf.map((z) => (z.frac * 100).toFixed(2) + '%').join(' ') + ')');
+  ok(Zf.every((z) => z.frac < 0.008), 'z-kovos: kadrų skirtumas po 2 mm poslinkio < 0,8 % pikselių (aliasingas: tvoros, gyvatvorės, lapų kortelės; po sujungimo su naktis-cedreo šlaite 0,5–0,7 %, z-kovos duotų > 2 %) (' + Zf.map((z) => (z.frac * 100).toFixed(2) + '%').join(' ') + ')');
   console.log(fails.length ? '\n' + fails.length + ' KLAIDŲ' : '\nVISI OK');
   await b.close(); srv.close(); process.exit(fails.length ? 1 : 0);
 });

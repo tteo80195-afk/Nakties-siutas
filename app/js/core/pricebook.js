@@ -27,7 +27,9 @@
   };
   /** Trūkstama kaina: eilutė su kiekiu ir 0 €, src 'missing' – sąmata niekada tyliai neišmeta elemento. */
   const missing = (code, name) => ({ code: code || 'BE-KODO', m: 0, d: 0, h: 0, u: '', name: name || code || 'Be kainos kodo', src: 'missing', from: 'MISSING', checked: false });
-  C.PriceBook = { get, unit, missing, market: MARKET };
+  // kodas su kainos lygio priesaga (E | O | P pagal p.ui.quality), jei toks kodas yra kainyne; kitaip – atsarginis kodas (K, 2026-12-21)
+  const lvCode = (p, code, fb) => { const c = code + '-' + lvOf(p); return get(c) ? c : (fb || code); };
+  C.PriceBook = { get, unit, missing, market: MARKET, lvCode };
 
   /* ---------- 2026-12-21 (savininkas): lauko elementai įkainojami komponentais ir pagal kokybės lygį ----------
      N.Core.KItems.lines(p, it) → null (daiktas nepaprastas – kaip buvo) | sąmatos eilutės: baseinas (sk-baseinas: korpusas pagal m² vandens paviršiaus + gylio priedas + begalybės kraštas +
@@ -67,9 +69,10 @@
         const SKD = N.SkDaiktai, v = SKD && SKD.variantOf ? SKD.variantOf('sk-baseinas', it.color) : [null, it.color, null, 0], st = v[3] || 0, vi = SKD && SKD.VAR && SKD.VAR['sk-baseinas'] ? Math.max(0, SKD.VAR['sk-baseinas'].indexOf(v)) : 0, apT = vi % 3;
         const w = dm.w / 100, d = dm.d / 100, ap = Math.max(0.5, Math.min(1.0, 0.14 * Math.min(w, d))), ix = Math.max(0.3, w / 2 - ap - 0.3), iz = Math.max(0.3, d / 2 - ap - 0.3);
         const water = st === 1 ? Math.PI * Math.min(ix, iz) ** 2 : st === 3 ? 4 * ix * iz * 0.9 : 4 * ix * iz, apron = Math.max(0, w * d - (w - 2 * ap) * (d - 2 * ap));
-        const depth = it.depth > 0 ? +it.depth : 1.5, inf = st === 2 || it.infinity === true, extra = Math.max(0, (depth - 1.5) / 0.1), shape = ['stačiakampis', 'apvalus', 'begalybės', 'natūralus'][st];
+        const dRaw = +it.depth > 0 ? +it.depth : 135, depth = Math.max(0.9, Math.min(2.5, dRaw < 10 ? dRaw : dRaw / 100)), wDepth = depth - 0.12, inf = st === 2 || it.infinity === true, extra = Math.max(0, (wDepth - 1.5) / 0.1), // Aplinka (2026-12-21): item.depth – cm (90–250, numatytasis 135), vandens gylis = depth − 12 cm; kraštas žemės lygyje (įleistas baseinas)
+           shape = ['stačiakampis', 'apvalus', 'begalybės', 'natūralus'][st];
         out.push(row(p, it, L, 'POOL-01', water, nm + ' – korpusas ir danga', `${shape} baseinas: vandens paviršius ${nfm(water)} m² (aikštelė ${nfm(w)} × ${nfm(d)} m, apvadas ${nfm(ap)} m)`));
-        if (extra > 0) out.push(row(p, it, L, 'POOL-10', water * extra, nm + ' – gylio priedas', `gylis ${nfm(depth)} m (virš 1,5 m: ${nfm(extra)} × 0,1 m) × ${nfm(water)} m²`));
+        if (extra > 0) out.push(row(p, it, L, 'POOL-10', water * extra, nm + ' – gylio priedas', `vandens gylis ${nfm(wDepth)} m (virš 1,5 m: ${nfm(extra)} × 0,1 m) × ${nfm(water)} m²`));
         if (inf) out.push(row(p, it, L, 'POOL-02', water, nm + ' – begalybės kraštas', `begalybės kraštas, ${nfm(water)} m²`));
         out.push(row(p, it, L, 'POOL-11', water, nm + ' – filtravimas', `${nfm(water)} m² paviršiaus`));
         out.push(row(p, it, L, 'POOL-12', 1, nm + ' – šildymo siurblys', '1 kompl.'));
@@ -77,7 +80,7 @@
         out.push(row(p, it, L, ['KIE-01', 'KIE-02', 'KIE-03'][apT], apron, nm + ' – aikštelė aplink (' + ['trinkelės', 'keraminės plytelės', 'terasinė lenta'][apT] + ')', `aikštelė ${nfm(w)} × ${nfm(d)} m − (${nfm(w - 2 * ap)} × ${nfm(d - 2 * ap)} m) = ${nfm(apron)} m² su pagrindu`));
         out.push(row(p, it, L, 'LAU-GUL-01', 2, nm + ' – gultai', '2 vnt. (kaip 3D modelyje)'), row(p, it, L, 'LAU-SKE-01', 1, nm + ' – skėtis', '1 vnt. (kaip 3D modelyje)'));
         const vol = water * (depth + 0.3), ex = get('APL-ZEM-01');
-        if (ex) out.push({ stage: L, id: 'APL-ZEM-01', qty: vol, mult: 1, name: nm + ' – kasimas ir išvežimas', level: it.level, unit: 'm³', b: { f: `vandens paviršius ${nfm(water)} m² × (gylis ${nfm(depth)} + 0,3 m) = ${nfm(vol)} m³`, el: [{ k: 'item', id: it.id }] }, m: ex.m * vol, d: ex.d * vol, t: (ex.m + ex.d) * vol, h: ex.h * vol, src: ex.src });
+        if (ex) out.push({ stage: L, id: 'APL-ZEM-01', qty: vol, mult: 1, name: nm + ' – kasimas ir išvežimas', level: it.level, unit: 'm³', b: { f: `vandens paviršius ${nfm(water)} m² × (įleidimo gylis ${nfm(depth)} + 0,3 m pagrindo) = ${nfm(vol)} m³ (baseinas įleistas į gruntą, kraštas žemės lygyje)`, el: [{ k: 'item', id: it.id }] }, m: ex.m * vol, d: ex.d * vol, t: (ex.m + ex.d) * vol, h: ex.h * vol, src: ex.src });
         return out.filter(Boolean);
       }
       if (it.cat === 'sk-kubilas' || it.cat === 'hot-tub') {
@@ -102,6 +105,30 @@
   /** Variantų katalogui (Variantai): kiemo dangų ir epoksido tipų kainų kodai – kiekvienam variantui rodyti `N.Core.KItems.range(kodas)` („nuo lo iki hi €/vnt., tikėtina mid“, preliminari). */
   KItems.MAP2 = MAP2;
   KItems.CODES = { kiemas: { trinkelės: 'KIE-01', keramika: 'KIE-02', 'terasinė lenta': 'KIE-03', žvyras: 'KIE-04' }, epoksidas: { 'vienspalvis / grafitas': 'EPO-01', dribsniai: 'EPO-02', metalizuotas: 'EPO-03' }, 'lauko daiktai': { gultas: 'LAU-GUL-01', skėtis: 'LAU-SKE-01', šviestuvas: 'LAU-LSV-01', pavėsinė: 'LAU-PAV-01' } };
+  /* ---------- Sąmatos eilučių pavadinimų vertimas (K, 2026-12-21) ----------
+     Pavadinimai sudaromi iš dalių („Dažai – smėlio – Koridorius“, „Gipso kartono lubos, baltos – Vonia“): N.tLine skaido ties „ – “, „: “, „, “, „; “, „(“, „)“, „ → “, „ + “,
+     verčia kiekvieną dalį žodyne N.I18N.<kalba> (tiksliai arba su „#“ vietoj skaičių, arba su pakeista pirmos raidės didžiąja / mažąja) ir sujungia atgal. Be vertimo dalis lieka lietuviška. */
+  const TL_RE = /( – |: |, |; |\(|\)| → | \+ )/, TL_NUM = /\d+(?:[.,]\d+)?/g, tlCache = {};
+  const tlFlip = (x) => { const c = x[0]; return (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase()) + x.slice(1); };
+  const tlCase = (src, out) => { if (!out || !/[A-Za-zĄ-ž]/.test(src[0]) || (out.length > 1 && out[1] === out[1].toUpperCase() && /[A-Z]/.test(out[1]))) return out; const up = src[0] === src[0].toUpperCase(); return (up ? out[0].toUpperCase() : out[0].toLowerCase()) + out.slice(1); };
+  const tlPart = (D, p) => {
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(p), core = m[2];
+    if (!core || !/[A-Za-zĄ-ž]/.test(core)) return p;
+    const nums = core.match(TL_NUM) || [], key = core.replace(TL_NUM, '#');
+    let out = D[core] || D[key], viaFlip = false;
+    if (!out) { out = D[tlFlip(core)] || D[tlFlip(key)]; viaFlip = !!out; }
+    if (!out) return p;
+    if (viaFlip) out = tlCase(core, out);
+    let i = 0; if (nums.length && out.indexOf('#') >= 0) out = out.replace(/#/g, () => (i < nums.length ? nums[i++] : '#'));
+    return m[1] + out + m[3];
+  };
+  N.tLine = (s) => {
+    if (!s || N.LANG === 'lt' || typeof s !== 'string') return s;
+    const D = (N.I18N && N.I18N[N.LANG]) || null; if (!D) return s;
+    const ck = N.LANG + '|' + s; if (tlCache[ck] != null && tlCache[ck][0] === D) return tlCache[ck][1];
+    let out = D[s]; if (!out) out = s.split(TL_RE).map((p, i) => (i % 2 ? p : tlPart(D, p))).join('');
+    tlCache[ck] = [D, out]; return out;
+  };
   C.KItems = KItems;
   /* ---------- Architektūros bruožai (Išorė: N.IsoreArch, stogo langai) – kainos iš ARCH-* kodų (3 lygiai, preliminari) ----------
      K, 2026-12-21. N.IsoreArch.lines(p) pakeičiamas šia versija (apgaubiama C.archWrap(p) iš estimate.js): pagrindinė dalis – ARCH-* kodas
@@ -167,7 +194,7 @@
             break;
         }
       });
-      return out;
+      return out.concat(IA.extraLines ? IA.extraLines(p) : []); // X: tipai ir priedai, kurių čia nėra (kolonada, arka, šviestuvai, EV, lizdai, langinės, žaliuzės, stogo priedai, mansarda) – N.IsoreArch.extraLines
     },
     /** Stogo langai: price → ARCH-11 (stoglangis) / ARCH-02 (kukulė) pagal kainos lygį; mult – plotas / 78×118 (kupolui ×1,3) arba Išorės formos daugiklis. */
     windows(p) {
@@ -194,7 +221,28 @@
       N.stairPrice.kWrapped = true; N.stairPrice.base = base;
     }
     const IA = N.IsoreArch;
-    if (IA && !IA.linesK) { IA.linesK = IA.lines; IA.lines = (q) => ArchPrice.lines(q); }
+    // Išorė (2026-12-21) pati kainuoja ARCH-nn-E|O|P (p.exterior.tier, numatyta O) ir langines / žaliuzes / numerį / pašto dėžutę – K tik perduoda visuotinį lygio jungiklį (eco / opt / prem → E / O / P);
+    // ankstesnė K versija (ArchPrice.lines) paliekama kaip atsarginė, kai Išorės `lines` neturi ARCH kodų
+    if (IA && !IA.linesK) {
+      IA.linesK = IA.lines;
+      IA.lines = (q) => {
+        const ex = q && q.exterior, gl = { eco: 'E', opt: 'O', prem: 'P' }[q && q.ui && q.ui.quality], tier = gl || (ex && /^[EOP]$/.test(ex.tier) ? ex.tier : 'O'), prev = ex && ex.tier;
+        if (ex && gl) ex.tier = gl;
+        let out; try { out = IA.linesK(q); } finally { if (ex && gl) { if (prev === undefined) delete ex.tier; else ex.tier = prev; } }
+        // fasado šviestuvai: ELE-53 (vienas lygis) → LAU-FSV-01-E|O|P; namo numeris ir pašto dėžutė: FAS-NUM-01 / FAS-PAS-01 (kodo be lygio Išorė neturi → K prideda eilutes)
+        out = out.map((l) => (l.code === 'ELE-53' && get('LAU-FSV-01-' + tier) ? Object.assign({}, l, { code: 'LAU-FSV-01-' + tier }) : l));
+        const one = (code, on, name) => { const c = code + '-' + tier; if (!on || !get(c) || out.some((l) => l.code === c)) return; const b = { f: (N.t ? N.t(name) : name) + ' (1 vnt., prielaida – tikslinama)', el: [{ k: 'facade' }] }, nm = N.t ? N.t(name) : name; out.push({ stage: 'facade', code: c, qty: 1, unit: 'vnt', basis: b, el: b.el, name: nm, opts: { b, name: nm } }); };
+        one('FAS-NUM-01', ex && ex.houseNumber && ex.houseNumber.text, 'Namo numeris (lentelė)');
+        one('FAS-PAS-01', ex && ex.mailbox, 'Pašto dėžutė');
+        return out;
+      };
+    }
+    // garažo vartų tipai (Išorė, N.DOOR_TYPES): ritininiai ir dvivėriai – K lygių kodai (NAM-GAR-03 / NAM-GAR-02)
+    const DT = N.DOOR_TYPES, lv2 = lvOf(p), glob = ['eco', 'opt', 'prem'].includes(p && p.ui && p.ui.quality);
+    if (DT) {
+      if (DT['garage-roller'] && get('NAM-GAR-03-' + lv2)) { const d = DT['garage-roller']; if (!d.kOrig) d.kOrig = [d.price, d.mult]; d.price = 'NAM-GAR-03-' + lv2; d.mult = 1; }
+      if (DT['garage-swing'] && glob && get('NAM-GAR-02-' + lv2)) { const d = DT['garage-swing']; if (!d.kOrig) d.kOrig = [d.price, d.mult]; d.price = 'NAM-GAR-02-' + lv2; }
+    }
   };
   C.kItemsWrap = function () { // iškviečiama iš estimate.js: apgaubia N.Core.itemLines / itemQuote
     if (!C.itemLines || C.itemLines.kWrapped) return;

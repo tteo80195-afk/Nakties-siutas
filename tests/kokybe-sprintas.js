@@ -209,7 +209,7 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
     const LUMf = eval('(' + LUMs + ')'), p = N.App.p, G = N.G, v = N.App.v3, w = v.walk;
     const r = p.rooms.filter((x) => x.level === 0 && /living/.test(x.type)).sort((a, b) => G.absArea(b.pts) - G.absArea(a.pts))[0];
     const win = N.levelGeom(p, 0).openings.filter((at) => at.o.kind === 'window').map((at) => { const wl = at.wall, Lw = G.dist(wl.a, wl.b), u = [(wl.b[0] - wl.a[0]) / Lw, (wl.b[1] - wl.a[1]) / Lw]; return [wl.a[0] + u[0] * at.along, wl.a[1] + u[1] * at.along]; }).filter((q) => G.distToPoly ? G.distToPoly(q, r.pts) < 40 : true);
-    const c = G.centroid(r.pts); N.App.setCamType('first', v._collide(c[0], c[1], 0));
+    const c = G.centroid(r.pts); if (v.setQuality) v.setQuality('med'); /* be ekrano „auto“ = Žema (GL-8: Žemoje be šešėlių / taškinių šviesų) – matuojama Vidutinėje */ N.App.setCamType('first', v._collide(c[0], c[1], 0));
     await new Promise((res) => setTimeout(res, 600));
     let best = null;
     for (const q of win.slice(0, 6)) { w.yaw = Math.atan2(q[1] - w.y, q[0] - w.x); w.pitch = -0.55; v._applyWalkCam(); const s = await LUMf({ floor: true }); const k = s.p95 / Math.max(0.02, s.med); if (!best || k > best.k) best = { k: +k.toFixed(2), s }; }
@@ -222,7 +222,7 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
   await L.openTpl(B.pg, 'dviaukstis-180');
   const g2 = await B.pg.evaluate(async (LUMs) => {
     const LUMf = eval('(' + LUMs + ')'), p = N.App.p, G = N.G, v = N.App.v3, r = p.rooms.filter((x) => x.level === 0 && /living/.test(x.type))[0], c = G.centroid(r.pts);
-    N.App.setCamType('first', v._collide(c[0], c[1], 0)); v.walk.pitch = -0.1;
+    if (v.setQuality) v.setQuality('med'); N.App.setCamType('first', v._collide(c[0], c[1], 0)); v.walk.pitch = -0.1;
     await new Promise((res) => setTimeout(res, 900));
     v.setDaylight({ hour: 20, month: 12 }); // vakaras (ėjimo režimas pats parenka saulėtą valandą – perrašoma)
     await new Promise((res) => setTimeout(res, 900));

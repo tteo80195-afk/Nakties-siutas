@@ -114,7 +114,9 @@
     return n;
   }
   // atspalviai nerodomi kaip atskiri katalogo variantai (N.matsOf – visiems sąrašams), tik kaip pasirinkta reikšmė
-  if (N.matsOf && !N.matsOf._mp) { const base = N.matsOf; N.matsOf = (g) => base(g).filter((m) => !m.dyn); N.matsOf._mp = true; }
+  // techninės medžiagos (tech: true – senieji epoksidai tik techninėms patalpoms; naujus žr. FABLE epoksidus) pasirinkimo sąraše nerodomos, bet N.MAT lieka (stiliai, projektai, sąmata)
+  ['fl-epoxy-grey', 'fl-epoxy-beige'].forEach((id) => { if (N.MAT && N.MAT[id]) N.MAT[id].tech = true; });
+  if (N.matsOf && !N.matsOf._mp) { const base = N.matsOf; N.matsOf = (g) => base(g).filter((m) => !m.dyn && !m.tech); N.matsOf._mp = true; }
   const RECENT_KEY = 'nk-paint-recent';
   const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter((h) => /^#[0-9a-f]{6}$/.test(h)).slice(0, 8); } catch (e) { return []; } };
   const pushRecent = (hex) => { try { localStorage.setItem(RECENT_KEY, JSON.stringify([hex].concat(recent().filter((h) => h !== hex)).slice(0, 8))); } catch (e) { /* localStorage gali būti išjungtas – neseniai naudotos spalvos tik šioje sesijoje */ } };
