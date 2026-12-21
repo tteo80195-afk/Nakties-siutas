@@ -4251,6 +4251,8 @@
   "Patalpa neatitinka normos (pvz. per maža ar per siaura po sienos tempimo). Žemiau – kas negerai ir kaip pataisyti: mygtukas „Pataisyti“ (jei yra) arba patraukite sieną atgal (Ctrl+Z – atšaukti).": "The room does not meet a norm (e.g. too small or too narrow after dragging a wall). Below – what is wrong and how to fix it: the “Fix” button (if shown) or drag the wall back (Ctrl+Z – undo).",
   // kritika 31 „Nuo nulio ir durni dizainai“ (L2–L10, A6, N6–N9)
   "Lauko zona per maža – {a} m², todėl nesukurta.": "Outdoor zone too small – {a} m², so it was not created.",
+  "Garažo vartai {d} cm virš žemės (šlaitas) – nuovaža būtų per stati (daugiau kaip 12 %). Galima nuleisti garažo grindis iki žemės arba pakelti žemę prie vartų.": "The garage door is {d} cm above the ground (slope) – the ramp would be too steep (over 12 %). Lower the garage floor to the ground or raise the ground at the door.",
+  "Garažo vartai {d} cm žemiau žemės (šlaitas) – vartai įkasti. Galima pakelti garažo grindis iki žemės arba nukasti žemę prie vartų.": "The garage door is {d} cm below the ground (slope) – the door is buried. Raise the garage floor to the ground or excavate in front of the door.",
   "Kartu su kambariu „{n}“ ištrinti jo baldai ir šviestuvai ({k} vnt.).": "The furniture and lights of “{n}” were deleted together with the room ({k} pcs).",
   "Kambarys per mažas – {a} m², todėl nesukurtas. Mažiausias kambarys – {m} m².": "Room too small – {a} m², so it was not created. The smallest room is {m} m².",
   "Lauko zona per maža – {a} m². Mažiausia – {m} m².": "Outdoor zone too small – {a} m². The smallest is {m} m².",

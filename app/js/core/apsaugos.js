@@ -245,6 +245,14 @@
         out.push({ kind: 'item', id: it.id, code: 'site', msg: tr('„{n}“ išeina už sklypo ribų.', { n: nm }) });
       }
     });
+    // Aruodo testas (1): šlaite garažo vartai pakibę virš žemės ar įkasti – aiškus įspėjimas; „Pataisyti“ – garažo grindys pagal žemę prie vartų
+    try {
+      garageDoorGaps(p).forEach((x) => {
+        if (x.flat || (x.gap <= 90 && x.gap >= -25)) return; // iki ~85 cm – nuovaža prie vartų (N.Core.facade.garageRamps, ≤ 12 %, iki 7 m)
+        const d = fmt(Math.abs(x.gap), 0);
+        out.push({ kind: 'garage', id: x.o.id, code: 'gap', gap: x.gap, msg: x.gap > 0 ? tr('Garažo vartai {d} cm virš žemės (šlaitas) – nuovaža būtų per stati (daugiau kaip 12 %). Galima nuleisti garažo grindis iki žemės arba pakelti žemę prie vartų.', { d }) : tr('Garažo vartai {d} cm žemiau žemės (šlaitas) – vartai įkasti. Galima pakelti garažo grindis iki žemės arba nukasti žemę prie vartų.', { d }) });
+      });
+    } catch (e) { console.warn('garažo vartai', e); }
     out.forEach((i) => (i.key = i.kind + ':' + i.id + ':' + i.code));
     return out;
   }
@@ -315,6 +323,14 @@
   function fix(p, iss) {
     if (!iss) return false;
     if (iss.kind === 'house') return fixHouse(p);
+    if (iss.kind === 'garage') { // garažo grindys – 5 cm virš žemės prie vartų (ribos – N.Arch.floorOff)
+      const x = garageDoorGaps(p).find((q) => q.o.id === iss.id);
+      if (!x || !N.Arch) return false;
+      x.r.floorOff = Math.round(x.ground + 5);
+      const c = N.Arch.floorOff(p, x.r);
+      if (c) x.r.floorOff = c; else delete x.r.floorOff;
+      return c !== x.fo;
+    }
     if (iss.kind === 'item') {
       const it = (p.items || []).find((x) => x.id === iss.id), site = sitePoly(p);
       if (!it || !site) return false;
@@ -420,6 +436,7 @@
     try { enforceSite(p); } catch (e) { console.warn('sklypo riba', e); siteStops = []; }
     try { enforceRooms(app); } catch (e) { console.warn('kambariai', e); roomMsgs = []; }
     try { enforceGone(p); } catch (e) { console.warn('ištrinto kambario daiktai', e); }
+    try { enforceGarageFloor(p); } catch (e) { console.warn('garažo grindys', e); }
     if (enforced.length || JSON.stringify(p.rooms.map((r) => r && r.pts)) !== r0) p._rev = (p._rev || 0) + 1; // geometrija pakeista po _rev++ – atmintinės iš naujo
     try { enforceOpenings(p); } catch (e) { console.warn('angos', e); openStops = []; }
     try { enforceStairs(p); } catch (e) { console.warn('laiptai', e); stairMsgs = []; }
@@ -767,6 +784,39 @@
     p.items = p.items.filter((x) => !kill.has(x));
     roomMsgs.push({ text: tr('Kartu su kambariu „{n}“ ištrinti jo baldai ir šviestuvai ({k} vnt.).', { n: [...names].slice(0, 3).join('“, „'), k: kill.size }) });
     return kill.size;
+  }
+  /** Aruodo testas (kritikas 31, 1): naujo (ar ką tik garažu paversto) pirmo aukšto garažo grindys – žemės lygyje, ne ant 45 cm cokolio kaip namo:
+      r.floorOff = N.Arch.GARAGE_DROP (−40 cm; vartai nuleidžiami, cokolis po jais iškerpamas, į namą – pakopos). Šablonai ir seni projektai neliečiami;
+      vartotojo įrašytas lygis (kambario skydelis „Grindų lygis“) paliekamas. Pakeitus garažą į kitą patalpą – grindys grąžinamos į namo lygį. */
+  function enforceGarageFloor(p) {
+    if (!snap || snap.id !== p.id || !N.Arch || !(N.Arch.GARAGE_DROP < 0)) return;
+    const D = N.Arch.GARAGE_DROP;
+    p.rooms.forEach((r) => {
+      if (!okRoom(r) || isOut(r) || (r.level || 0) !== 0) return;
+      const was = snap.T.get(r.id), fresh = !snap.R.has(r.id);
+      if (isGarage(r) && (fresh || (was && was !== r.type)) && r.floorOff == null) { r.floorOff = D; p._rev = (p._rev || 0) + 1; }
+      else if (!isGarage(r) && was && was !== r.type && N.ROOM_TYPES[was] && N.ROOM_TYPES[was].garage && r.floorOff === D) { delete r.floorOff; p._rev = (p._rev || 0) + 1; }
+    });
+  }
+  /** Garažo vartų ir žemės aukščių skirtumas (cm; + vartai virš žemės, − įkasti); flat – žemė ties vartais kaip lygiame sklype (−45 cm). */
+  function garageDoorGaps(p) {
+    const out = [];
+    if (!N.Terrain || !N.Terrain.ground || !Array.isArray(p.openings) || !N.levelGeom) return out;
+    const ops = p.openings.filter((o) => o && o.kind === 'door' && o.type === 'garage' && (o.level || 0) === 0);
+    if (!ops.length) return out;
+    const g = N.levelGeom(p, 0);
+    (g.openings || []).forEach((at) => {
+      if (!at.wall || !ops.includes(at.o)) return;
+      const w = at.wall, L = G().dist(w.a, w.b); if (L < 1) return;
+      const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], n = [-u[1], u[0]], c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along], off = (w.t || 30) / 2 + 15;
+      const room = (sg) => p.rooms.find((r) => okRoom(r) && (r.level || 0) === 0 && !isOut(r) && G().inPoly([c[0] + n[0] * sg * off, c[1] + n[1] * sg * off], r.pts));
+      const rp = room(1), rn = room(-1); if ((rp && rn) || (!rp && !rn)) return;
+      const sg = rp ? -1 : 1, r = rp || rn, fo = N.Arch && N.Arch.floorOff ? N.Arch.floorOff(p, r) : 0;
+      const gr = N.Terrain.ground(p, c[0] + n[0] * sg * (off + 60), c[1] + n[1] * sg * (off + 60));
+      if (!num(gr)) return;
+      out.push({ o: at.o, r, fo, ground: gr, gap: fo - gr, flat: Math.abs(gr + 45) < 8 });
+    });
+    return out;
   }
   function enforceItems(p) {
     if (!snap || snap.id !== p.id || !Array.isArray(p.items) || !N.ITEMS || !G().itemPts || !N.itemDims) return;

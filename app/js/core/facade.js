@@ -1101,7 +1101,10 @@
         const o = at.o, dt = N.DOOR_TYPES && N.DOOR_TYPES[o.type];
         if (!at.wall || o.kind !== 'door' || !dt || dt.style !== 'garage') return;
         const w = at.wall, Lw = G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = outward(p, 0, w), t0 = (w.t || 40) / 2;
-        const c = [w.a[0] + u[0] * at.along + n[0] * t0, w.a[1] + u[1] * at.along + n[1] * t0], z0 = (o.sill || 0) - 0.5;
+        const c = [w.a[0] + u[0] * at.along + n[0] * t0, w.a[1] + u[1] * at.along + n[1] * t0];
+        // FABLE-B (Aruodo 1): nuleistų garažo grindų (N.Arch.garageDoorDrop) atveju nuovaža prasideda nuo garažo grindų – lygiame sklype jos nebereikia
+        const rIn = N.Arch && N.Arch.roomAt ? N.Arch.roomAt(p, 0, c[0] - n[0] * (2 * t0 + 15), c[1] - n[1] * (2 * t0 + 15)) : null;
+        const z0 = (o.sill || 0) + (rIn && N.Arch.garageDoorDrop ? N.Arch.garageDoorDrop(p, o, rIn, null) : 0) - 0.5;
         let L = 160, zEnd = z0;
         for (let k = 0; k < 4; k++) { zEnd = ground(c[0] + n[0] * L, c[1] + n[1] * L) + 0.5; L = Math.max(120, Math.min(700, (z0 - zEnd) / RAMP_SLOPE)); }
         zEnd = ground(c[0] + n[0] * L, c[1] + n[1] * L) + 0.5;
