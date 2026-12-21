@@ -280,7 +280,7 @@
     const O = orderList(p), C = cutList(p), Wk = workSheet(p);
     let h = `<p class="mu">Dokumentai statybos aikštelei: ką ir kiek užsakyti kiekvienam etapui, kaip supjauti gegnes ir sijas, kokie darbai ir kiek valandų. Viskas sukuriama šiame kompiuteryje – be išorinių paslaugų.</p>
       <div class="st-pre"><b>Preliminarūs dokumentai.</b> Kiekiai – iš sąmatos, ilgiai – iš modelio; prieš užsakant ir pjaunant patikrinkite su projektuotoju ir pamatuokite vietoje.</div>
-      <div class="st-act"><button type="button" class="btn sm" data-sx="pdf">Atsisiųsti PDF (visi trys)</button><button type="button" class="btn sm" data-sx="csvO">Užsakymas (CSV)</button><button type="button" class="btn sm" data-sx="csvC">Pjovimas (CSV)</button><button type="button" class="btn sm" data-sx="csvW">Darbai (CSV)</button></div>`;
+      <div class="st-act"><button type="button" class="btn sm" data-sx="pdf">Atsisiųsti PDF (visi trys)</button><button type="button" class="btn sm" data-sx="csvO">Užsakymas (CSV)</button><button type="button" class="btn sm" data-sx="csvC">Pjovimas (CSV)</button><button type="button" class="btn sm" data-sx="csvW">Darbai (CSV)</button><button type="button" class="btn sm" data-sx="eiga" title="3D namas statomas etapais pagal šį grafiką: sluoksniai pjūvyje, savaitės medžiagos, brigada ir kaina iki šiol">Statybos eiga 3D</button></div>`;
     if (O) {
       h += `<h3>1. Medžiagų užsakymas pagal etapą</h3><label class="f" style="max-width:360px">Atsarga užsakymui, % <span class="mu">(papildomas rezervas; normose atraižos jau įskaičiuotos)</span><input type="text" inputmode="decimal" data-sx="res" value="${fn(O.reserve, O.reserve % 1 ? 1 : 0)}" style="max-width:90px"></label>`;
       O.groups.forEach((g, i) => { h += `<details data-og="${esc(g.name)}"${i < 3 ? ' open' : ''}><summary><b>${esc(g.name)}</b> – ${g.rows.length} pozicijos <label class="mu" style="margin-left:10px">atsarga šiam etapui, % <input type="text" inputmode="decimal" data-sx="resG" data-g="${esc(g.name)}" value="${g.name === NO_RES_GROUP ? '' : fn(g.reserve, g.reserve % 1 ? 1 : 0)}" ${g.name === NO_RES_GROUP ? 'disabled placeholder="—"' : ''} style="width:48px"></label></summary>
@@ -308,6 +308,7 @@
     if (a === 'allow') { if (ev !== 'change') return null; setCut(p, { allow: el.value }); return true; }
     if (a === 'csvO') dl(base + ' – ' + S.tr('medžiagų užsakymas.csv'), orderCSV(p), 'text/csv;charset=utf-8');
     if (a === 'csvC') dl(base + ' – ' + S.tr('pjovimo sąrašas.csv'), cutCSV(p), 'text/csv;charset=utf-8');
+    if (a === 'eiga' && S.eiga) return S.eiga.open(app);
     if (a === 'csvW') dl(base + ' – ' + S.tr('darbų žiniaraštis.csv'), workCSV(p), 'text/csv;charset=utf-8');
     if (a === 'pdf') { el.disabled = true; el.textContent = 'Kuriamas PDF…'; crewPdf(p).then((b) => { if (b) dl(base + ' – ' + S.tr('dokumentai brigadai.pdf'), b, 'application/pdf'); }).catch((e) => console.warn(e)).finally(() => { el.disabled = false; el.textContent = 'Atsisiųsti PDF (visi trys)'; }); }
     return null;
