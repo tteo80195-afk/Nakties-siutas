@@ -77,14 +77,18 @@
     const RL = sgm && sgm.rail;
     if (!RL || !RL.rails.length || (!RL.need && RL.mode !== 'both')) return;
     const RH = (RL.h || 90) / 100;
-    const tAt = (q) => { // aukštis (m) virš laiptų apačios plano taške q (vietinės cm): pakopos paviršius
-      const j = Wl.treads.findIndex((P) => G.inPoly(q, P));
-      return j < 0 ? null : (j + 1) * r;
+    // rankenos aukštis – tolygi funkcija išilgai krašto: pakopos j kraštas [a_j, a_(j+1)] (vidiniame – u, išoriniame – o), jo viduryje – (j + 1)·h
+    const yAlong = (key, s) => {
+      const B = Wl.bnd, mids = [];
+      for (let j = 0; j < Wl.n; j++) mids.push([(B[j][key] + B[j + 1][key]) / 2, (j + 1) * r]);
+      if (s <= mids[0][0]) return mids[0][1];
+      for (let j = 1; j < mids.length; j++) if (s <= mids[j][0]) { const f = (s - mids[j - 1][0]) / (mids[j][0] - mids[j - 1][0] || 1); return mids[j - 1][1] + (mids[j][1] - mids[j - 1][1]) * f; }
+      return mids[mids.length - 1][1];
     };
     const sides = [];
-    if (RL.rails.includes('inner')) sides.push({ P: Wl.inner, sg: 1 });
+    if (RL.rails.includes('inner')) sides.push({ P: Wl.inner, sg: 1, key: 'u' });
     const outerIds = RL.rails.filter((id) => id !== 'inner');
-    if (outerIds.length) sides.push({ P: Wl.outer, sg: -1 });
+    if (outerIds.length) sides.push({ P: Wl.outer, sg: -1, key: 'o' });
     for (const sd of sides) {
       const pts = [];
       const c = [0];
@@ -92,23 +96,24 @@
       const tot = c[c.length - 1], k = Math.max(4, Math.ceil(tot / 12));
       for (let i = 0; i <= k; i++) {
         const s = (tot * i) / k;
-        let q = null, nrm = null;
+        let q = null, nrm = null, id = 'inner';
         for (let e = 1; e < sd.P.length; e++) if (s <= c[e] + 1e-6 || e === sd.P.length - 1) {
           const A = sd.P[e - 1], B = sd.P[e], L = c[e] - c[e - 1] || 1, f = Math.max(0, Math.min(1, (s - c[e - 1]) / L));
-          q = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f]; nrm = [-(B[1] - A[1]) / L, (B[0] - A[0]) / L]; break;
+          q = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f]; nrm = [-(B[1] - A[1]) / L, (B[0] - A[0]) / L];
+          if (sd.sg < 0) id = e === 1 ? 'left' : e === sd.P.length - 1 && def.stairs === 'Uw' ? 'right' : 'back'; // kaip stairs.js sideEdges
+          break;
         }
-        // 4 cm į laiptų vidų (vidinis kraštas: normalė į akį – atgal; išorinis – priešingai)
-        const qi = [q[0] - nrm[0] * 4 * sd.sg, q[1] - nrm[1] * 4 * sd.sg], y = tAt(qi);
-        if (y == null) continue;
-        pts.push({ x: qi[0] / 100, z: qi[1] / 100, y });
+        if (!RL.rails.includes(id)) { if (pts.length) pts.push(null); continue; } // šonas be turėklo (pvz. prie sienos) – tarpas
+        // 4 cm į laiptų vidų (vidinio krašto normalė žiūri į akį / tuščią kampą, išorinio – į laiptus)
+        const qi = [q[0] - nrm[0] * 4 * sd.sg, q[1] - nrm[1] * 4 * sd.sg];
+        const j = Wl.treads.findIndex((P) => G.inPoly(qi, P));
+        pts.push({ x: qi[0] / 100, z: qi[1] / 100, y: yAlong(sd.key, s), ty: j < 0 ? null : (j + 1) * r });
       }
-      if (pts.length < 2) continue;
-      // rankena – tolygi kreivė per pakopų aukščius (slenkantis vidurkis), stovai – kas antras taškas
-      const ys = pts.map((q, i) => { let a = 0, m = 0; for (let k2 = Math.max(0, i - 2); k2 <= Math.min(pts.length - 1, i + 2); k2++) { a += pts[k2].y; m++; } return a / m; });
       for (let i = 1; i < pts.length; i++) {
-        const o = wsBar(g, rail, [pts[i - 1].x, ys[i - 1] + RH, pts[i - 1].z], [pts[i].x, ys[i] + RH, pts[i].z], 0.04, 0.04);
+        if (!pts[i - 1] || !pts[i]) continue;
+        const o = wsBar(g, rail, [pts[i - 1].x, pts[i - 1].y + RH, pts[i - 1].z], [pts[i].x, pts[i].y + RH, pts[i].z], 0.04, 0.04);
         if (o) o.userData.rail = sd.sg > 0 ? 'inner' : 'outer';
       }
-      for (let i = 0; i < pts.length; i += 2) cy(g, rail, pts[i].x, pts[i].y, pts[i].z, 0.012, ys[i] + RH - pts[i].y, null, 6);
+      for (let i = 0; i < pts.length; i += 2) if (pts[i] && pts[i].ty != null) cy(g, rail, pts[i].x, pts[i].ty, pts[i].z, 0.012, pts[i].y + RH - pts[i].ty, null, 6); // stovai – nuo pakopos
     }
   }
