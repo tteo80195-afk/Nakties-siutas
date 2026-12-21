@@ -636,6 +636,18 @@
       p.openings.push(o);
     }
     if (has(/^str-(span|offset)$/) && S && S.auto) { S.auto(p, 12); p._rev = (p._rev || 0) + 1; }
+    // didelis vieno aukšto namas be laikančių vidinių sienų (pasiūlymų nėra – vienos sienos neužtenka): visos pertvaros – laikančios,
+    // tada sijos ir kolonos (N.Core.Structure.auto); priimama, jei konstrukcijų radinių sumažėja (didelės angos – sąramos žemiau)
+    if (has(/^str-span$/) && S && S.setBearing && S.keysOf && S.auto) {
+      const nStr = (q) => { q._rev = (q._rev || 0) + 1; return NO.check(q).filter((x) => /^str-/.test(x.code) && x.code !== 'str-bigopen' && (x.severity === 'klaida' || x.severity === 'įspėjimas')).length; };
+      const c = N.clone(p), keys = [];
+      (c.levels || []).forEach((l) => N.levelGeom(c, l.idx).walls.forEach((w) => { if (!w.ext && w.kind !== 'fence' && !N.isBearingWall(w)) keys.push(...S.keysOf(w)); }));
+      if (keys.length) {
+        S.setBearing(c, keys, true); c._rev = (c._rev || 0) + 1;
+        S.auto(c, 12);
+        if (nStr(c) < nStr(p)) { p.wallProps = c.wallProps; p.supports = c.supports; p._rev = (p._rev || 0) + 1; }
+      }
+    }
     if (has(/^str-bigopen$/)) capOpenings(p, 240);
     energize(); // nauji langai ir sąramos keičia šilumos nuostolius
     // užstatymo tankis: vedlio sklypas (stačiakampis) didinamas tolygiai į visas puses, kol tankis telpa į normą
