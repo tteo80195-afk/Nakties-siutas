@@ -152,7 +152,34 @@
     return { svg: o + '</svg>', max, maxLabel: MONTHS[mk.month] + ' ' + mk.year, months: all, total: M.total };
   }
 
-  N.Schedule = { plan, gantt, cash, monthly, wdDate, MONTHS, OUTDOOR };
+  /* ---------- Mokėjimų grafikas (K, 2026-12-21; Statybininko 10 ratas) ----------
+     Tipinė praktika (data/orders/mokejimai.json → N.PAY_TERMS; „tipinė praktika, ne teisinis patarimas“): avansas pasirašant sutartį (numatytasis 15 %), etapo mokėjimas po patikros ir akto
+     (stage.end + payDelay darbo d.), avansas įskaitomas proporcingai kiekvieno etapo mokėjimui, sulaikoma dalis (5 %) išmokama po galutinio akto + 22 d. d.; neprivalomi gaminių
+     išankstiniai mokėjimai (langai, durys, stogo danga, baldai – užsakymo data iš žiniaraščio). Rodo pinigų srautą (užsakovo mokėjimai) ir – kai pateikta savikaina per mėnesius – rangovo finansavimo spragą.
+     payments(sim, o): sim – S.simulate rezultatas (stages[{key,name,start,end,cost}], startDate); o: { preset | advance, retention, payDelay, scale (kaina klientui / savikaina), preorder: [{key, name, wd, amount}] }.
+     Grąžina { events:[{date, wd, kind, label, amount, key}], months:[{year, month, pay, cost, net, cum, gap}], total, advance, retention, peakGap, terms }. */
+  function payments(sim, o) {
+    o = o || {};
+    const T = (N.PAY_TERMS && N.PAY_TERMS.terms) || {}, P = (N.PAY_TERMS && N.PAY_TERMS.presets && N.PAY_TERMS.presets[o.preset || 'tipinis']) || {};
+    const A = Math.max(0, Math.min(0.5, o.advance != null ? o.advance : P.advance != null ? P.advance : (T.advance || {}).typical || 0.15));
+    const R = Math.max(0, Math.min(0.2, o.retention != null ? o.retention : P.retention != null ? P.retention : (T.retention || {}).typical || 0.05));
+    const D = Math.max(0, o.payDelay != null ? o.payDelay : P.payDelay != null ? P.payDelay : (T.stagePayment || {}).afterWorkingDays || 5), RD = (T.retention || {}).releaseAfterWorkingDays || 22, sc = o.scale || 1;
+    const stages = (sim.stages || []).filter((s) => (s.cost || 0) > 0), start = sim.startDate, ev = [];
+    const total = stages.reduce((a, s) => a + s.cost * sc, 0), last = stages.reduce((a, s) => Math.max(a, s.end != null ? s.end : (s.start || 0) + (s.days || 1)), 0);
+    const push = (wd, kind, label, amount, key, short, stage) => { if (Math.abs(amount) < 0.5) return; ev.push({ wd, date: wdDate(start, Math.max(0, wd)), kind, label, short: short || label, stage: stage || null, amount: Math.round(amount * 100) / 100, key: key || null }); };
+    push(0, 'advance', 'Avansas pasirašant sutartį (' + Math.round(A * 100) + ' % sutarties kainos)', total * A, null, 'Avansas pasirašant sutartį');
+    stages.forEach((s) => { const end = s.end != null ? s.end : (s.start || 0) + (s.days || 1), c = s.cost * sc; push(end + D, 'stage', 'Etapo „' + (s.name || s.key) + '“ mokėjimas po akto (be avanso dalies ir sulaikymo)', c * (1 - A - R), s.key, 'Etapo mokėjimas po akto', s.name || s.key); });
+    if (R > 0) push(last + D + RD, 'retention', 'Sulaikytos dalies (' + Math.round(R * 100) + ' %) išmokėjimas po galutinio akto ir defektų pašalinimo', total * R, null, 'Sulaikytos dalies išmokėjimas po galutinio akto ir defektų pašalinimo');
+    (o.preorder || []).forEach((p) => push(p.wd, 'material', p.name || 'Gaminių išankstinis mokėjimas', p.amount, p.key)); // jau įskaityti į etapo kainą – informacinė eilutė (pinigų srautas ankstesnis)
+    ev.sort((a, b) => a.wd - b.wd);
+    const by = new Map(); ev.forEach((e) => { if (e.kind === 'material') return; const k = e.date.getFullYear() * 12 + e.date.getMonth(), m = by.get(k) || { k, year: e.date.getFullYear(), month: e.date.getMonth(), pay: 0, cost: 0 }; m.pay += e.amount; by.set(k, m); });
+    const cm = monthly(sim); cm.months.forEach((c) => { const m = by.get(c.k) || { k: c.k, year: c.year, month: c.month, pay: 0, cost: 0 }; m.cost = c.cost; by.set(c.k, m); });
+    const months = [...by.values()].sort((a, b) => a.k - b.k); let cum = 0, peak = 0;
+    months.forEach((m) => { m.net = m.pay - m.cost; cum += m.net; m.cum = cum; m.gap = Math.min(0, cum); peak = Math.min(peak, cum); });
+    return { events: ev, months, total, advance: total * A, retention: total * R, peakGap: -peak, terms: { advance: A, retention: R, payDelay: D, retentionDelay: RD }, disclaimer: (N.PAY_TERMS && N.PAY_TERMS.disclaimer) || 'Tipinė praktika, ne teisinis patarimas.' };
+  }
+
+  N.Schedule = { plan, gantt, cash, monthly, wdDate, MONTHS, OUTDOOR, payments };
 
   /* =====================================================================
      2 modelis: etapai, sezoninės taisyklės, rizikos ir Monte Karlo pagal
