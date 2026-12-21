@@ -14431,7 +14431,7 @@ vec3 NamasAgX( vec3 color ) {
   // proporcijos – kaip e2-figura.js (ūgio dalimis)
   const UARM = 0.175, FARM = 0.15, HAND = 0.04, B_HEAD = 3, B_UA = [4, 6], B_FA = [5, 7];
   const THIGH = 0.245, SHIN = 0.247, BALL_X = 0.058, ANKLE_Y = 0.04, B_TH = [8, 11], B_SH = [9, 12], B_FT = [10, 13];
-  const FOOT_MAX = 0.15; // pėdos posūkio riba vienam kadrui kūno atžvilgiu (rad, ~8,6°; su kūno posūkiu – ≤ 15°)
+  const FOOT_MAX = 0.15; // pėdos posūkio riba vienam kadrui pasaulio koordinatėmis (rad, ~8,6°; kritiko riba – 15°)
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const _DOWN = new T.Vector3(0, -1, 0), _t = new T.Vector3(), _u = new T.Vector3(), _pole = new T.Vector3(), _el = new T.Vector3(), _v = new T.Vector3();
   const _q = new T.Quaternion(), _q2 = new T.Quaternion(), _qy = new T.Quaternion(), _Y = new T.Vector3(0, 1, 0), _Z = new T.Vector3(0, 0, 1);
@@ -14518,15 +14518,17 @@ vec3 NamasAgX( vec3 color ) {
     const mx = FOOT_MAX; // per kadrą (ir lėtuose kadruose – sklandu, tik lėčiau)
     if (!S.ejFoot) S.ejFoot = [null, null];
     for (let i = 0; i < 2; i++) {
-      const f = S.feet[i], prev = S.ejFoot[i];
-      if (!prev) { S.ejFoot[i] = [f.pa, f.ly]; continue; }
-      let pa = f.pa, ly = f.ly;
-      let dl = ly - prev[1]; dl -= Math.round(dl / (2 * Math.PI)) * 2 * Math.PI;
+      // ribojama pasaulio koordinatėmis: pėdos kryptis pasaulyje = kūnas − ly (kūno posūkis įskaitomas)
+      const f = S.feet[i], prev = S.ejFoot[i], wy = S.body - f.ly;
+      if (!prev) { S.ejFoot[i] = [f.pa, wy]; continue; }
+      const pa = f.pa, ly = f.ly;
+      let dl = wy - prev[1]; dl -= Math.round(dl / (2 * Math.PI)) * 2 * Math.PI;
       const dp = pa - prev[0];
       const dd = Math.hypot(dp, dl);
-      if (dd <= mx) { prev[0] = pa; prev[1] = ly; continue; }
-      const npa = prev[0] + (dp * mx) / dd, nly = prev[1] + (dl * mx) / dd; // bendras posūkis ≤ mx
-      prev[0] = npa; prev[1] = nly;
+      if (dd <= mx) { prev[0] = pa; prev[1] = wy; continue; }
+      const npa = prev[0] + (dp * mx) / dd, nwy = prev[1] + (dl * mx) / dd; // bendras posūkis ≤ mx
+      const nly = S.body - nwy;
+      prev[0] = npa; prev[1] = nwy;
       // pagalvėlė pagal e2 pozą: kulkšnis − pasuktas poslinkis (−BALL_X, ANKLE_Y)
       const ft = bones[B_FT[i]], th = bones[B_TH[i]], sh = bones[B_SH[i]];
       const off = (p, l, out) => { const c = Math.cos(p), s2 = Math.sin(p), ox = -BALL_X * c - ANKLE_Y * s2, oy = -BALL_X * s2 + ANKLE_Y * c; return out.set(Math.cos(l) * ox, oy, -Math.sin(l) * ox); };
@@ -14624,6 +14626,16 @@ vec3 NamasAgX( vec3 color ) {
     }
     const sw0 = S0 && S0.init ? S0.feet[0].sw : false, sw1 = S0 && S0.init ? S0.feet[1].sw : false;
     if (S0 && S0.init && S0.ejHold) this._ejHoldPre(S0);
+    // apsisukimas vietoje: kūnui sukantis, pėdos žengia mažais žingsneliais pakaitomis (ne tik pasisuka vietoje)
+    if (S0 && S0.init && this._ej && this._ej.pivot && !S0.feet[0].sw && !S0.feet[1].sw) {
+      const d0 = Math.abs(Math.atan2(Math.sin(S0.feet[0].yaw - S0.body), Math.cos(S0.feet[0].yaw - S0.body)));
+      const d1 = Math.abs(Math.atan2(Math.sin(S0.feet[1].yaw - S0.body), Math.cos(S0.feet[1].yaw - S0.body)));
+      const f = d0 >= d1 ? S0.feet[0] : S0.feet[1];
+      if (Math.max(d0, d1) > 0.35) {
+        f.sw = true; f.t = 0; f.dur = 0.16; f.lock = false;
+        f.fx = f.x; f.fz = f.z; f.fy = f.y; f.fyaw = f.yaw; f.tx = f.x; f.tz = f.z; f.ty = f.y; f.tyaw = f.yaw; f.rx = f.rz = 1e9;
+      }
+    }
     const fresh = !S0 || !S0.init;
     // pastatyta laiptuose – kūnas atsuka į laiptų kryptį (aukštyn ar žemyn, kas arčiau): pėdos tada vienoje pakopoje, ne skersai per dvi
     if (fresh && this._figStair && this.treadY && this._figStair(w.x, w.y, w.level)) {
@@ -15307,7 +15319,7 @@ vec3 NamasAgX( vec3 color ) {
       const body = w.body != null ? w.body : w.yaw, da = adiff(want, body);
       if (Math.abs(da) > 1.75 || (ej.pivotOn && Math.abs(da) > 0.45)) {
         ej.pivotOn = true; ej.pivot = true;
-        const st = Math.sign(da) * Math.min(Math.abs(da), 11 * dt); // ~180° per 0,29 s
+        const st = Math.sign(da) * Math.min(Math.abs(da), 9.5 * dt); // ~180° per 0,33 s (su žingsneliais, e4-ejimas-figura.js)
         w.body = body + st;
         _out[0] = 0; _out[1] = 0;
         return _out;
