@@ -5,7 +5,8 @@
 //   (2) po pradžios ekrano pagrindinė gija laisva: per 4 s ilgų užduočių (> 50 ms) suma ≤ 400 ms (anksčiau – ištisai užimta šablonų kainomis);
 //   (3) paspaudus „Pradėti nuo šablono“ kortelės matomos ≤ 3 s;
 //   (4) fone skaičiuojamos tik matomos kortelės (ne visi 311 šablonų) ir matomos kainas gauna;
-//   (5) iš anksto apskaičiuotos kainos (p-sablonai-kainos.js) galioja – be lėtinimo kortelės iškart su kainomis.
+//   (5) iš anksto apskaičiuotos kainos (p-sablonai-kainos.js) galioja – be lėtinimo kortelės iškart su kainomis;
+//   (6) atidarius šabloną pirmas 3D kadras (ne pilkas) per ≤ 15 s (programinis GPU, ~8 s; tikrame – greičiau). Pilka ilgiau = krenta.
 // Naudojimas: node tests/fable-a-krovimas.js
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -18,7 +19,7 @@ const srv = http.createServer((q, s) => {
 });
 let ok = 0, bad = 0;
 const chk = (c, m, x) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; console.log('  ✗ KLAIDA:', m, x || ''); } };
-const LIMIT = 3000, RATE = +process.env.CPU_RATE || 4;
+const LIMIT = 3000, RATE = +process.env.CPU_RATE || 4, LIMIT3D = +process.env.LIMIT_3D || 15000;
 
 async function run(b, port, stale) {
   const pg = await b.newPage({ viewport: { width: 1440, height: 900 } });
@@ -29,17 +30,21 @@ async function run(b, port, stale) {
   await pg.addInitScript((stale) => {
     window._lt = [];
     try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window._lt.push([e.startTime, e.duration]))).observe({ entryTypes: ['longtask'] }); } catch (e) {}
-    const iv = setInterval(() => {
+    // pradžios ekranas „matomas“: #start atidengtas ir jame yra „Pradėti nuo šablono“ → artimiausias nupieštas kadras
+    // (MutationObserver + requestAnimationFrame; laikmačio apklausa vėluotų dėl vėlesnių ilgų užduočių ir matuotų ne tai)
+    const seen = () => {
       const s = document.getElementById('start');
-      if (s && !s.hidden && s.querySelector('[data-act="templates"]')) {
-        window._tStart = performance.now(); clearInterval(iv);
-        if (stale && window.N && N.TPL_PRICES) N.TPL_PRICES.key = 'pasenes'; // blogiausias atvejis: visos kortelės be kainų
-      }
-    }, 20);
+      if (window._tDom || !s || s.hidden || !s.querySelector('[data-act="templates"]')) return;
+      window._tDom = performance.now();
+      if (stale && window.N && N.TPL_PRICES) N.TPL_PRICES.key = 'pasenes'; // blogiausias atvejis: visos kortelės be kainų
+      requestAnimationFrame(() => { window._tStart = performance.now(); });
+    };
+    new MutationObserver(seen).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
   }, stale);
   await pg.goto(`http://localhost:${port}/`, { timeout: 120000, waitUntil: 'commit' });
   await pg.waitForFunction(() => window._tStart, null, { timeout: 120000, polling: 50 });
   const tStart = await pg.evaluate(() => Math.round(window._tStart));
+  await pg.waitForFunction(() => document.querySelectorAll('#start [data-tpl]').length > 100, null, { timeout: 60000, polling: 50 }); // kortelės sukuriamos po pirmo kadro
   if (stale) await pg.evaluate(() => N.App.renderStart()); // kortelės – jau su pasenusiu raktu (be kainų)
   await pg.evaluate(() => { window._lt = []; window._t1 = performance.now(); });
   await pg.waitForTimeout(4000);
@@ -55,8 +60,25 @@ async function run(b, port, stale) {
     const vis = cards.filter((c) => { const r = c.getBoundingClientRect(); return r.bottom > 0 && r.top < H; });
     return { cards: cards.length, vis: vis.length, visPriced: vis.filter((c) => !c.querySelector('[data-tpp]') && /\d/.test((c.querySelector('.tp') || {}).textContent || '')).length, pending: cards.filter((c) => c.querySelector('[data-tpp]')).length };
   });
+  // (6) pirmas 3D kadras atidarius šabloną: ne pilkas (kadre – namas: bent 12 skirtingų spalvų lygių) per ≤ LIMIT3D
+  let t3d = null;
+  if (!stale) {
+    await pg.evaluate(() => { window._t3 = performance.now(); document.querySelector('#start [data-tpl="cabin-40"]').click(); });
+    await pg.waitForFunction(() => {
+      const A = N.App, v = A && A.v3, s = document.getElementById('start');
+      if (!s.hidden || !A.p || !v || !v.renderer || !v.ctx) return false;
+      const c = v.renderer.domElement, W = 96, H = 60, k = document.createElement('canvas'); k.width = W; k.height = H;
+      v.renderer.render(v.scene, v.cam); // tas pats kadras, kurį mato vartotojas (preserveDrawingBuffer nebūtinas)
+      const x = k.getContext('2d'); x.drawImage(c, 0, 0, W, H);
+      const d = x.getImageData(0, 0, W, H).data, set = new Set();
+      for (let i = 0; i < d.length; i += 4) set.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4));
+      if (set.size < 12) return false;
+      window._t3d = performance.now() - window._t3; return true;
+    }, null, { timeout: 60000, polling: 200 }).catch(() => {});
+    t3d = await pg.evaluate(() => (window._t3d ? Math.round(window._t3d) : null));
+  }
   await pg.close();
-  return { tStart, idle, tGal, wall, g, errs };
+  return { tStart, idle, tGal, wall, g, errs, t3d };
 }
 
 (async () => {
@@ -75,7 +97,8 @@ async function run(b, port, stale) {
   const n = await run(b, port, false);
   chk(n.tStart <= LIMIT && n.tGal <= LIMIT, `pradžia ${n.tStart} ms, galerija ${n.tGal} ms (≤ ${LIMIT})`);
   chk(n.g.pending === 0 && n.g.visPriced === n.g.vis, `(5) iš anksto apskaičiuotos kainos galioja: kortelių be kainos ${n.g.pending} / ${n.g.cards} (pasenus – node tools/sablonai-kainos.js)`, JSON.stringify(n.g));
-  console.log(`FABLE-A KROVIMAS: ${bad ? 'KLAIDA' : 'OK'} ${ok}/${ok + bad} · pradžia ${a.tStart} ms, galerija ${a.tGal} ms (CPU ×${RATE})`);
+  chk(n.t3d != null && n.t3d <= LIMIT3D, `(6) pirmas 3D kadras atidarius šabloną (ne pilkas): ${n.t3d == null ? 'neatsirado per 60 s' : n.t3d + ' ms'} (≤ ${LIMIT3D}; programinis GPU)`);
+  console.log(`FABLE-A KROVIMAS: ${bad ? 'KLAIDA' : 'OK'} ${ok}/${ok + bad} · pradžia ${a.tStart} ms, galerija ${a.tGal} ms (CPU ×${RATE}) · pirmas 3D kadras ${n.t3d} ms`);
   await b.close(); srv.close();
   process.exit(bad ? 1 : 0);
 })();

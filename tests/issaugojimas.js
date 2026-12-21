@@ -79,6 +79,7 @@ async function editAndTime(pg, name, cloud) {
   let pg = await open(ctx, port);
   await pg.evaluate(() => { localStorage.clear(); });
   await pg.reload(); await pg.waitForFunction(() => N.App && N.Store && N.Store.ready, null, { timeout: 90000 });
+  await pg.waitForSelector('[data-tpl]', { state: 'attached', timeout: 90000 }); // šablonų kortelės sukuriamos po pirmo pradžios ekrano kadro (FABLE-A krovimas)
   await pg.evaluate(() => document.querySelector('[data-tpl="seimos-100"]').click());
   await pg.waitForFunction(() => N.App.p && document.getElementById('start').hidden, null, { timeout: 60000 });
   await pg.waitForTimeout(1500);
@@ -164,6 +165,7 @@ async function editAndTime(pg, name, cloud) {
   await pg.evaluate(() => localStorage.clear());
   await pg.reload(); await pg.waitForFunction(() => N.App && N.Store && N.Store.ready, null, { timeout: 90000 });
   const mode = await pg.evaluate(() => N.Store.mode);
+  await pg.waitForSelector('[data-tpl]', { state: 'attached', timeout: 90000 }); // šablonų kortelės sukuriamos po pirmo pradžios ekrano kadro (FABLE-A krovimas)
   await pg.evaluate(() => document.querySelector('[data-tpl="kubas-160"]').click());
   await pg.waitForFunction(() => N.App.p && document.getElementById('start').hidden, null, { timeout: 60000 });
   await pg.waitForTimeout(1500);

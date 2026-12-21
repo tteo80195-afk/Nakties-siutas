@@ -84,7 +84,7 @@
   }
 
   /* ---------- Sintezė ---------- */
-  let ac = null, master = null, bufs = null, doorBufs = null, seed = 12345, wet = null, wetOut = null;
+  let ac = null, master = null, bufs = null, doorBufs = null, splashBufs = null, seed = 12345, wet = null, wetOut = null;
   const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
   /** Biquad juostinis / žemų / aukštų filtras (RBJ), taikomas masyvui vietoje. */
   function biquad(a, sr, type, f0, Q) {
@@ -170,6 +170,21 @@
     }
     return norm(a, open ? 0.5 : 0.75);
   }
+  /** Pliūkštelėjimas (vanduo): triukšmo pliūpsnis su krentančiu žemų dažnių filtru + keli burbuliukai (sinusai su kylančiu tonu). */
+  function synthSplash(sr, k) {
+    const dur = 0.55, n = Math.round(dur * sr), a = new Float32Array(n);
+    let lp = 0, lp2 = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr, x = rnd() * 2 - 1, f = 0.05 + 0.45 * Math.exp(-t / 0.08);
+      lp += (x - lp) * f; lp2 += (lp - lp2) * 0.5;
+      a[i] = (x - lp2) * 0.35 * Math.exp(-t / 0.06) + lp * 0.9 * Math.exp(-t / 0.16) * (1 - Math.exp(-t / 0.004));
+    }
+    for (let bI = 0; bI < 5; bI++) {
+      const t0 = 0.05 + rnd() * 0.3, f0 = 500 + rnd() * 700 + k * 40, L = Math.round(0.05 * sr), i0 = Math.round(t0 * sr);
+      for (let i = 0; i < L && i0 + i < n; i++) { const t = i / sr; a[i0 + i] += 0.15 * Math.sin(2 * Math.PI * (f0 + 2500 * t) * t) * Math.exp(-t / 0.015); }
+    }
+    return norm(a, 0.6);
+  }
   function ensure() {
     if (ac) return ac.state !== 'closed';
     const C = window.AudioContext || window.webkitAudioContext;
@@ -185,6 +200,8 @@
     } catch (e) { wet = null; }
     bufs = {};
     for (const s of SURF) { bufs[s] = []; for (let k = 0; k < 4; k++) { const d = synthStep(s, sr, k), b = ac.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); bufs[s].push(b); } }
+    splashBufs = [];
+    for (let k = 0; k < 3; k++) { const d = synthSplash(sr, k), b = ac.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); splashBufs.push(b); }
     doorBufs = {};
     for (const o of [true, false]) { const d = synthDoor(o, sr), b = ac.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); doorBufs[o ? 'open' : 'close'] = b; }
     return true;
@@ -221,6 +238,13 @@
     },
     /** Aido stiprumas 0…0,6 taške (cm): garažas – stiprus; didelis kambarys be baldų – vidutinis; baldai slopina; lauke – 0. */
     reverbAt(v, x, y, level) { return reverbAt(v, x, y, level); },
+    /** Pliūkštelėjimas (įlipant į vandenį, irkluojant, brendant): k – stiprumas 0,1–1. */
+    splash(k) {
+      this._log('splash');
+      if (!cfg.on || !gestured || !ensure() || !splashBufs) return false;
+      return this._play(splashBufs[Math.floor(rnd() * splashBufs.length) % splashBufs.length], Math.max(0.05, Math.min(1, k || 0.5)), 0, 0.9 + rnd() * 0.2);
+    },
+    synthSplash,
     /** Durys: open – atsidaro / užsidaro, k – garsumas pagal atstumą. */
     door(open, k, pan, rev) {
       this._log(open ? 'door:open' : 'door:close');
