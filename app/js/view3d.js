@@ -15133,14 +15133,16 @@ vec3 NamasAgX( vec3 color ) {
   P.setUserHour = function (h) {
     const g = this._gv || (this._gv = { k: 0, t: 0 });
     g.userHour = true; this._dl0 = null;
+    // projekto paros laikas (P setProject jį taiko po kiekvieno pakeitimo – kitaip vartotojo valanda dingtų)
+    if (this.p) { if (!this.p.daylight || typeof this.p.daylight !== 'object') this.p.daylight = {}; this.p.daylight.hour = N.clamp(+h, 0, 24); }
     return this.setDaylight({ hour: h });
   };
 
-  /* ---------- Vakaras: šviestuvų šešėliai (Žema – artimiausias 256 px, Vidutinė – artimiausias 512, Aukšta – 2 artimiausi 512) ----------
+  /* ---------- Vakaras: šviestuvų šešėliai (Žema / Vidutinė – artimiausias, Aukšta – 2 artimiausi; 256 px – minkštos ribos) ----------
    * P (e3-grafika.js) šešėlį įjungia tik keičiant lygį, o šviestuvų šviesos sukuriamos vėliau (_setNight) – todėl naktį šešėlių nebūdavo.
    * Įjungiama iškart sukūrus šviesas (tas pats šeiderių perkompiliavimas, kaip naujoms šviesoms), žemėlapis 512, perpiešiamas tik
    * pasikeitus šviestuvui ar scenai. */
-  const LAMP_SH = { low: 1, med: 1, high: 2 }; const LAMP_MAP = { low: 256, med: 512, high: 512 };
+  const LAMP_SH = { low: 1, med: 1, high: 2 }; const LAMP_MAP = { low: 256, med: 256, high: 256 }; // 256 + PCF Soft – minkštos šešėlių ribos (ir pigiau)
   P._gvLampShadows = function () {
     const n = LAMP_SH[this.gfxLevel] || 0, Ls = this.lampLights || [];
     let ch = false;
@@ -15259,7 +15261,7 @@ vec3 NamasAgX( vec3 color ) {
     return best ? best.h : wsh0 ? wsh0.call(this) : null;
   };
   // P setMode('walk') parenka valandą per walkSunHour – naudojama ši (ryškesnė dėmė)
-  P.walkSunHour = function () { return this._gvSunHour(); };
+  P.walkSunHour = function () { return this._gv && this._gv.userHour ? null : this._gvSunHour(); }; // vartotojo valanda (slankiklis) – neperrašoma
 
   /* ---------- Atspindžiai viduje: kambario zondas (plytelės, stiklas, chromas atspindi kambarį, ne dangų) ----------
    * P zondas (e3-grafika.js) – vienas aukštui, namo centre, Vidutinė / Aukšta. Aukštoje: zondas kambario centre (perkuriamas įėjus
@@ -15276,23 +15278,38 @@ vec3 NamasAgX( vec3 color ) {
     const rm = this._gvRoom(), k0 = this._envKey;
     this._gvProbeRoom = rm;
     // be strigimo: įėjus / pakeitus valandą zondas daromas po kelių kadrų (ne tame pačiame kadre kaip šešėliai ir dangaus PMREM)
-    if (g.probeHold > 0) { g.probeHold--; const b0 = this._probeBusy; this._probeBusy = true; try { return pe.apply(this, arguments); } finally { this._probeBusy = b0; } }
+    if (g.probeHold > 0 || this._lampBusy) { if (g.probeHold > 0) g.probeHold--; const b0 = this._probeBusy; this._probeBusy = true; try { return pe.apply(this, arguments); } finally { this._probeBusy = b0; } }
     this._envKey = (k0 || '') + '#' + (rm ? rm.id || this.p.rooms.indexOf(rm) : '');
     try { return pe.apply(this, arguments); } finally { this._envKey = k0; }
   }; }
-  { const pm = P._probeMake; if (typeof pm === 'function') P._probeMake = function () {
+  // kambario zondas (savas – P zondas visada 128 px namo centre): kambario centroidas, 1,5 m virš grindų; Aukšta 256 px, Vidutinė 128 px
+  const PROBE_PX = { med: 128, high: 256 };
+  { const pm = P._probeMake; if (typeof pm === 'function') P._probeMake = function (li, key) {
     const rm = this._gvProbeRoom;
-    if (!rm) return pm.apply(this, arguments);
+    if (!rm || !this.p) return pm.apply(this, arguments);
     const b = N.G.bbox(rm.pts);
     if (!b || !isFinite(b.x0)) return pm.apply(this, arguments);
-    // kambario centroidas (L formos kambariams – artimiausias vidaus taškas nuo stačiakampio centro)
     let cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
-    if (!N.G.inPoly([cx, cy], rm.pts)) { cx = this.walk.x; cy = this.walk.y; }
-    this._bbox = () => ({ x0: cx, x1: cx, y0: cy, y1: cy, w: 0, h: 0 });
-    let t;
-    try { t = pm.apply(this, arguments); } finally { delete this._bbox; }
-    if (t) t.userData = Object.assign(t.userData || {}, { gvRoom: rm, gvPos: new T.Vector3(M(cx), M(N.levelZ(this.p, rm.level)) + 1.5, M(cy)) });
-    return t;
+    if (!N.G.inPoly([cx, cy], rm.pts)) { cx = this.walk.x; cy = this.walk.y; } // L formos kambarys – figūrėlės vieta
+    const pos = new T.Vector3(M(cx), M(N.levelZ(this.p, rm.level)) + 1.5, M(cy));
+    this._probeBusy = true;
+    const r = this.renderer;
+    try {
+      const crt = new T.WebGLCubeRenderTarget(PROBE_PX[this.gfxLevel] || 128, { type: T.HalfFloatType });
+      const cc = new T.CubeCamera(0.1, 80, crt);
+      cc.position.copy(pos);
+      const env0 = this.scene.environment, prevT = r.getRenderTarget(), fig = this._fig, fv = fig && fig.visible;
+      this.scene.environment = this.envRT ? this.envRT.texture : null;
+      if (fig) fig.visible = false; // figūrėlė zonde neatsispindi
+      try { cc.update(r, this.scene); } finally { if (fig) fig.visible = fv; this.scene.environment = env0; r.setRenderTarget(prevT); }
+      this._pm = this._pm || new T.PMREMGenerator(r);
+      const t = this._pm.fromCubemap(crt.texture);
+      crt.dispose();
+      for (const [k, v] of this._probes) if (k.endsWith('|' + li)) { v.dispose(); this._probes.delete(k); } // senas to aukšto zondas
+      this._probes.set(key, t);
+      t.userData = Object.assign(t.userData || {}, { gvRoom: rm, gvPos: pos });
+      return t;
+    } catch (e) { console.warn('GRAFIKA-V zondas', e); return null; } finally { this._probeBusy = false; }
   }; }
 
   /* ---------- SSAO tik aplinkos šviesai (apytiksliai) ----------
@@ -15472,6 +15489,7 @@ vec3 NamasAgX( vec3 color ) {
     const u = m.userData || {};
     if (u.atspindys) return true;
     if (m.customProgramCacheKey && m.customProgramCacheKey() === 'fresnelGlass') return true;
+    if (m.isMeshPhysicalMaterial && m.clearcoat > 0) return true; // A: epoksidas, lakuotas parketas, teracas (skaidrus lakas)
     const ud = o.userData || {}, part = ud.part || (o.parent && o.parent.userData && o.parent.userData.part) || '';
     if (/^(env-|gl-|det-|terrain|tufts|siteobj|roof|exproof|facade)/.test(part)) return false;
     if (part === 'floor' && ud.pick && this.p) {
