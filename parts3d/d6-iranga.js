@@ -59,8 +59,8 @@
       rb(g, tile, -w / 2, 0, -d / 2, w / 2, h, -d / 2 + t, 0.01); rb(g, tile, -w / 2, 0, d / 2 - t, w / 2, h, d / 2, 0.01);
       rb(g, tile, -w / 2, 0, -d / 2 + t, -w / 2 + t, h, d / 2 - t, 0.01); rb(g, tile, w / 2 - t, 0, -d / 2 + t, w / 2, h, d / 2 - t, 0.01);
       bx(g, tile, -w / 2 + t, 0, -d / 2 + t, w / 2 - t, 0.05, d / 2 - t);
-      bx(g, cop, -w / 2 - 0.02, h - 0.03, -d / 2 - 0.02, w / 2 + 0.02, h, -d / 2 + t); bx(g, cop, -w / 2 - 0.02, h - 0.03, d / 2 - t, w / 2 + 0.02, h, d / 2 + 0.02);
-      bx(g, cop, -w / 2 - 0.02, h - 0.03, -d / 2 + t, -w / 2 + t, h, d / 2 - t); bx(g, cop, w / 2 - t, h - 0.03, -d / 2 + t, w / 2 + 0.02, h, d / 2 - t);
+      bx(g, cop, -w / 2 - 0.02, h - 0.03, -d / 2 - 0.02, w / 2 + 0.02, h + 0.012, -d / 2 + t); bx(g, cop, -w / 2 - 0.02, h - 0.03, d / 2 - t, w / 2 + 0.02, h + 0.012, d / 2 + 0.02);
+      bx(g, cop, -w / 2 - 0.02, h - 0.03, -d / 2 + t, -w / 2 + t, h + 0.012, d / 2 - t); bx(g, cop, w / 2 - t, h - 0.03, -d / 2 + t, w / 2 + 0.02, h + 0.012, d / 2 - t);
       const wt = bx(g, water, -w / 2 + t, wy - 0.01, -d / 2 + t, w / 2 - t, wy, d / 2 - t); wt.castShadow = false;
       for (let i = 0; i < 3; i++) bx(g, tile, w / 2 - t - 0.3 - i * 0.28, 0.05, d / 2 - t - 0.7, w / 2 - t - i * 0.28 - 0.02, 0.2 + (2 - i) * 0.15, d / 2 - t); // laipteliai
       if (kind === 'swimspa') { for (const sz of [-0.4, 0, 0.4]) cy(g, MATS.chrome(), -w / 2 + t + 0.005, h * 0.5, sz * (d / 2 - t), 0.03, 0.01, 0.03, 10).rotation.z = Math.PI / 2; bx(g, plain('#2b2b2c', { roughness: 0.7 }), -w / 2, 0, -d / 2, w / 2, 0.12, d / 2); } // srovės purkštukai + cokolis

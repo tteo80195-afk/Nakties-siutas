@@ -6,6 +6,7 @@
 - **Baldai nebelenda per stogą ir koloną**: pastogėje baldai perkeliami, sumažinamas aukštis arba šalinami (0 iš 1495 pastogės daiktų); kolonos – kaip sienos (liko 3 daiktai plano geometrijoje – žr. „→ P“).
 - **Grafika**: nuožulnos, kontaktinės pustamsės, klostuotos užuolaidos, antklodžių klostės, sofų siūlės, smulkmenos lentynose / stalviršiuose / virtuvėje, spiraliniai augalų lapai, 3 kokybės lygiai (low / medium / high), LOD, instancing.
 - **Variantai**: 3 kainos lygiai visoms šeimoms, 5 naujų tipų, virtuvės fasadų stiliai, virtuvės ir vonios komplekto miniatiūros VARIANTAI.
+- **VISKAS NAMUOSE – įranga viduje**: sauna (4), baseinai / kubilai (4), sūkurinė vonia, židiniai (7), namų kinas (4), sporto salė (4), biliardas (4), vyno spinta / siena (4), kondicionierius (4), dulkių siurblys (4), vandens filtrai (4), išmanusis pultas (4) – visi su 3 kainos ir 3 kokybės lygiais; kino, sporto ir techninė patalpos apstatomos automatiškai.
 - Testai: `npm run test:interjeras` 22/22, golden 29/29.
 
 ## Ką padariau per naktį (2026-12-21, paprastai)
