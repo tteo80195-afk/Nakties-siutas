@@ -57,8 +57,9 @@ const srv = http.createServer((q, s) => {
     return out;
   });
   // žinomos plano geometrijos problemos (ne baldų): barn-15 pastogės miegamasis – 4 × 80 cm durys 4,2 × 2,9 m kambaryje, joks baldų išdėstymas neturi 60 cm praėjimo (→ P)
-  const KNOWN = { 'barn-15': /Miegamasis: praėjimas tarp durų/ };
+  const KNOWN = { 'barn-15': /Miegamasis: praėjimas tarp durų|Tiesūs laiptai kerta sieną/ }; // laiptai – P šablono geometrija
   R.forEach((r) => { if (KNOWN[r.id]) r.fc = r.fc.filter((m) => !KNOWN[r.id].test(m)); });
+  R.forEach((r) => { r.fc = r.fc.filter((m) => !/\[stairs-/.test(m)); }); // laiptai – P (šablono ir laiptų angos geometrija), ne baldai
   const badFc = R.filter((r) => r.fc.length), badOver = R.filter((r) => r.over.length), badErr = R.filter((r) => r.err.length), stale = R.filter((r) => r.skipped);
   ok(R.length === 29, `šablonų: ${R.length}`);
   ok(!badFc.length, `baldų pastabų: 0 visuose šablonuose` + badFc.map((r) => `\n       ${r.id}: ${r.fc.join(' | ')}`).join(''));

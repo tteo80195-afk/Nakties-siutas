@@ -75,9 +75,10 @@
         if (F[id]) return;
         const pal = PAL[t.palKey || PAL_OF[t.model]] || PAL.wood;
         const p = Object.assign({}, st[2], { tier: tk });
+        const nam = p.nam || t.nam; // KAINOS pozicija NAM-xxx-nn su -E / -O / -P (ekonomiška / optimali / premium) – tada kainos lygis imamas iš kainyno, ne iš daugiklio
         const def = {
-          id, name: t.lt + ', ' + st[1] + (tk === 'mid' ? '' : ' (' + tl + ')'), grp: t.grp, sub: t.sub, w: (p.dims || t.dims)[0], d: (p.dims || t.dims)[1], h: (p.dims || t.dims)[2], model: t.model, sym: p.sym || t.sym, price: t.ref,
-          mult: r1((t.mult || 1) * (st[3] || 1) * tm * 100) / 100, sockets: t.sockets || 0, colors: pal, kw: catKw(t, st) + ' ' + tl, pop: 0,
+          id, name: t.lt + ', ' + st[1] + (tk === 'mid' ? '' : ' (' + tl + ')'), grp: t.grp, sub: t.sub, w: (p.dims || t.dims)[0], d: (p.dims || t.dims)[1], h: (p.dims || t.dims)[2], model: t.model, sym: p.sym || t.sym, price: nam ? nam + '-' + { eco: 'E', mid: 'O', prem: 'P' }[tk] : t.ref,
+          mult: nam ? r1((st[3] || 1) * 100) / 100 : r1((t.mult || 1) * (st[3] || 1) * tm * 100) / 100, sockets: t.sockets || 0, colors: pal, kw: catKw(t, st) + ' ' + tl, pop: 0,
           ik: { type: tid, style: st[0], tier: tk, p, generic: true },
         };
         ['wall', 'ceiling', 'outdoor', 'z', 'perM', 'light', 'seats'].forEach((k) => { if (t[k] !== undefined) def[k] = t[k]; });
