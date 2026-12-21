@@ -64,6 +64,23 @@ function calibrateOne(d) {
     }
     if (best.A < A) { p = best.p; A = best.A; d.compact = best.g; k = 0.62; d.k = 0.62; } else { delete d.compact; d.k = kp; if (sp) d.s = sp; }
   }
+  // vis dar per didelis vienos miegamosios mansardinis namas (vasarnamis ~40 m²) – labai mažas išdėstymas (d.tiny: sraigtiniai laiptai)
+  if (A > T * 1.08 && d.fl === '1.5' && d.bed === 1 && !d.bas && !['T', 'U', 'atrium'].includes(d.form)) {
+    const keep = { compact: d.compact, k: d.k, s: d.s, knee: d.knee };
+    let g = 1, best = null;
+    d.tiny = 1; delete d.s; d.k = 0.62; d.knee = 160; // aukštesnė pusaukštė sienelė – mažoje mansardoje 2,3 m aukščio pakanka miegamajam
+    for (let i = 0; i < 7; i++) {
+      d.compact = +g.toFixed(4);
+      const p2 = N.TplPlus.build(d), A2 = N.Norms.areas(p2).naud;
+      if (!best || Math.abs(A2 - T) < Math.abs(best.A - T)) best = { p: p2, A: A2, g: d.compact };
+      if (Math.abs(A2 - T) / T < 0.025) break;
+      const g2 = N.clamp(g * Math.pow(T / A2, 0.85), 0.85, 1.6);
+      if (Math.abs(g2 - g) < 0.003) break;
+      g = g2;
+    }
+    if (best.A < A) { p = best.p; A = best.A; d.compact = best.g; k = 0.62; }
+    else { delete d.tiny; Object.keys(keep).forEach((x) => { if (keep[x] == null) delete d[x]; else d[x] = keep[x]; }); }
+  }
   let errs = errsOf(p), rb = roomBad(p);
   const k0 = k;
   for (let i = 0; i < 4 && errs.some((x) => x.code === 'attic') && d.fl === '1.5'; i++) {

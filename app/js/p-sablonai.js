@@ -72,7 +72,7 @@
       prieškambaris – be drabužinės, skalbyklos, techninės ir kabineto, siauras koridorius (vieno aukšto – 1,2 m).
       g – mastelis nuo mažiausių išmatavimų (0,85–1,6). Tik formoms rect / row / L (kitų formų mažas namas – vedlio siūloma forma). */
   const MINC = { bedroom: 280, kids: 260, hall: 150, bath: 190, living: 330, office: 260 };
-  function compact(o, g, bed, three) {
+  function compact(o, g, bed, three, tiny) {
     const r10 = (v) => Math.round(v / 10) * 10;
     const w = (t, min) => Math.max(min || 0, r10((MINC[t] || 200) * g));
     const two = !!o.upper;
@@ -84,7 +84,19 @@
     o.Hb = Math.max(200, r10(230 * g));
     delete o.wing; delete o.garage; delete o.after;
     let top, bot;
-    if (!two) {
+    if (tiny && two && nb === 1 && o.knee) {
+      // labai mažas namas su mansarda (vasarnamis ~40 m²): apačioje svetainė su virtuvėle, vonia ir prieškambaris,
+      // sraigtiniai laiptai siaurame hole; mansardoje – vienas miegamasis ir nedidelis sandėliukas
+      o.Lw = Math.max(280, r10(330 * g));
+      o.Cw = 180; o.Ht = Math.max(190, r10(230 * g)); o.Hb = Math.max(150, r10(190 * g));
+      o.upper.stairs = 'stairs-spiral';
+      top = [['bath', 'Vonia', '*']];
+      bot = [['hall', 'Prieškambaris', '*', { ext: {} }]];
+      o.W = o.Lw + Math.max(180, r10(210 * g));
+      o.upper.top = [['bedroom', 'Miegamasis', '*']];
+      o.upper.bottom = [['storage', 'Sandėliukas', '*', { win: false }]];
+      o.upper.x0 = 0;
+    } else if (!two) {
       o.Cw = 120;
       top = []; for (let i = 0; i < nb; i++) top.push(bedR(i));
       bot = [['hall', 'Prieškambaris', w('hall', 130), { ext: {} }], ['bath', 'Vonia', w('bath', 170)]];
@@ -134,7 +146,7 @@
       const at = Math.max(1, Math.ceil(bot.length / 2));
       bot.splice(at, 0, ['corridor', 'Holas į sparną', o.wing.w, { win: false, fixed: true }]);
     }
-    if (d.compact && !wingForm) compact(o, d.compact, d.bed, three);
+    if (d.compact && !wingForm) compact(o, d.compact, d.bed, three, d.tiny);
     else if (d.s && d.s < 1) shrink(o, d.s);
     // plotis: '*' patalpoms turi likti vietos
     const width = () => o.W - o.Lw;
