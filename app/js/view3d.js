@@ -29319,6 +29319,7 @@ function isoMetal(color, o) {
     K.hooks.push(buildArch);
     K.hooks.push(buildGarageRamps);
     K.hooks.push(buildShutters);
+    K.hooks.push(buildSeams);
     K.hooks.push(buildRoofAccessories);
     K.hooks.push(buildHouseNumber);
 
@@ -29422,6 +29423,28 @@ function isoMetal(color, o) {
     let NUM_TEX = null;
 
     /** Langinės (p.exterior.shutters) ir lauko žaluzės / roletai (p.exterior.blinds): kiekvienam išoriniam langui (N.IsoreArch.extTargets). Smulkios detalės – lod 1. */
+    /* ---------- Siūlės / apvadai tarp fasado medžiagų (p.exterior.seam; N.Core.facade.seams): aukštų sandūros juosta, cokolio juosta, vertikalūs kampų profiliai ---------- */
+    function buildSeams(ctx) {
+      const p = ctx.p, F = N.Core && N.Core.facade;
+      if (!F || !F.seams || !(p.exterior && p.exterior.seam)) return;
+      const S = F.seams(p); if (!S.on || !S.items.length) return;
+      const st = F.SEAM_STYLES[S.style], proj = st[4], b = ctx.batch, metal = S.style === 'metal' || S.style === 'alu';
+      const m = K.plain(st[2], { roughness: metal ? 0.38 : 0.62, metalness: metal ? 0.55 : 0 }), dk = K.plain(new T.Color(st[2]).multiplyScalar(0.55).getStyle(), { roughness: 0.7 });
+      for (const it of S.items) {
+        const meta = { stage: 'facade', level: it.li, part: 'facade', baseY: 0, zone: 'seam' };
+        const mats = { pn: m, nn: m, end0: m, end1: m, top: m, bot: dk };
+        if (it.type === 'corner') {
+          const u = it.u, n = it.n, r = 2.2;
+          b.obox(meta, it.pt, u, n, -r, r, -r, r + 0.2, K.M(it.z), K.M(it.z + it.h), mats);
+          continue;
+        }
+        const Lw = Math.hypot(it.b[0] - it.a[0], it.b[1] - it.a[1]), u = [(it.b[0] - it.a[0]) / Lw, (it.b[1] - it.a[1]) / Lw], n = it.n, t2 = it.t / 2, hh = it.h;
+        const z0 = it.type === 'plinth' ? it.z + 1 : it.z;
+        // pagrindinė juosta + apatinė „lašo“ briauna
+        b.obox(meta, it.a, u, n, it.s0 + 0.5, it.s1 - 0.5, t2 - 0.4, t2 + proj, K.M(z0 - hh / 2), K.M(z0 + hh / 2), mats);
+        b.obox(meta, it.a, u, n, it.s0 + 0.5, it.s1 - 0.5, t2 + proj - 0.01, t2 + proj + 0.9, K.M(z0 - hh / 2), K.M(z0 - hh / 2 + 1.1), { pn: dk, nn: dk, end0: dk, end1: dk, top: dk, bot: dk });
+      }
+    }
     function buildShutters(ctx) {
       const p = ctx.p, A = N.IsoreArch, ex = p.exterior || {};
       if (!A || (!ex.shutters && !ex.blinds)) return;
