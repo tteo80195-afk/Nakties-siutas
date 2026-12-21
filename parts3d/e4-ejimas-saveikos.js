@@ -134,6 +134,15 @@
       const key = it.id + ':' + di, open = this._ejFronts && this._ejFronts.find((f) => f.key === key && f.want > 0);
       take({ kind: 'front', d: ly - dd.d / 2 + 10, it, door: doors[di], di, key, fr, text: (open ? 'uždaryti ' : 'atidaryti ') + fr.name });
     }
+    // langai (iš vidaus, ≤ 1,2 m, žiūrint į juos): E – atidaryti / uždaryti varčią
+    if (this.ctx && this.ctx.pick) for (const o of p.openings || []) {
+      if (o.kind !== 'window' || (o.level || 0) !== w.level || o.style === 'fixed') continue;
+      const dx = o.x - w.x, dy = o.y - w.y, d = Math.hypot(dx, dy);
+      if (d > 120 || (dx * fx + dy * fy) / (d || 1) < 0.35) continue;
+      if ((o.sill || 0) > 150) continue; // per aukštai (stoglangiai ir pan.)
+      const key = 'w:' + o.id, open = this._ejFronts && this._ejFronts.find((f) => f.key === key && f.want > 0);
+      take({ kind: 'window', d: d - 20, o, key, text: (open ? 'uždaryti' : 'atidaryti') + ' langą' });
+    }
     // šviesos jungiklis (catalog.js 'switch', ant sienos ~110 cm): ≤ 1 m, žiūrima į jį – perjungia visus to kambario šviestuvus
     for (const it of p.items) {
       if (it.cat !== 'switch' || (it.level || 0) !== w.level) continue;
@@ -193,6 +202,16 @@
     const w = this.walk, a = this._ejAct, c = this._ejCurrent();
     if (!c) return false;
     if (c.kind === 'stand') { if (a.phase !== 'out') { a.phase = 'out'; a.t = 0; } return true; }
+    if (c.kind === 'window') {
+      const L = this._ejFronts || (this._ejFronts = []);
+      let f = L.find((q) => q.key === c.key);
+      if (!f) { f = this._ejWindowMake(c.o, c.key); if (!f) return false; L.push(f); }
+      f.want = f.want > 0 ? 0 : 1;
+      this._ejReach = { x: f.hx, y: f.hy, h: f.hh, until: performance.now() + 700 };
+      if (N.EjimasGarsai) N.EjimasGarsai.door(f.want > 0, 0.25, 0);
+      this._ejCand = null; this.dirty = true;
+      return true;
+    }
     if (c.kind === 'front') {
       const L = this._ejFronts || (this._ejFronts = []);
       let f = L.find((q) => q.key === c.key);
@@ -320,6 +339,45 @@
     this.scene.add(g);
     return { key: c.key, g, piv, sign: q.hinge < 0 ? -1 : 1, cur: 0, want: 0, max: c.fr.fridge ? 1.75 : 1.6 };
   };
+  /** Langas: lango grupėje (b-build.js, ctx.pick) paslepiamas stiklas, arčiausias stulpelis – atidaroma varčia (rėmas + stiklas) ant vyrių
+   *  į kambario pusę (75°), kiti stulpeliai / viršlangis – uždari stiklai. Uždarius – stiklas grąžinamas, persidengimas pašalinamas. */
+  P._ejWindowMake = function (o, key) {
+    const grp = this.ctx.pick.get(o.id), w = this.walk;
+    if (!grp) return null;
+    const st = (N.WIN_STYLES && (N.WIN_STYLES[o.style] || N.WIN_STYLES[o.cat] || N.WIN_STYLES.single)) || { cols: 1, rows: 1 };
+    const glassM = []; grp.children.forEach((m) => { if (m.isMesh && m.material && m.material.transparent) glassM.push(m); });
+    if (!glassM.length) return null;
+    grp.updateMatrixWorld(true);
+    // kambario (figūros) pusė lango vietinėse koordinatėse
+    const loc = grp.worldToLocal(new T.Vector3(M(w.x), w.fy + 1, M(w.y))), sIn = loc.z >= 0 ? 1 : -1;
+    const W = M(o.w), Hh = M(o.h), ft = 0.065, iw = W - 2 * ft, ih = Hh - 2 * ft, cols = st.cols || 1, rows = st.rows || 1;
+    const t = (() => { const g = N.levelGeom(this.p, o.level || 0); const at = g.openings.find((q) => q.o === o || q.o.id === o.id); return at && at.wall ? M(at.wall.t) : 0.3; })();
+    const zc = -sIn * (t / 2 - 0.11);
+    const rh0 = rows === 2 ? ih * 0.7 : ih;
+    // arčiausias stulpelis
+    const colW = iw / cols; let ci = Math.floor((loc.x + iw / 2) / colW); ci = Math.max(0, Math.min(cols - 1, ci));
+    const g = new T.Group(), gm = glassM[0].material, fm = new T.MeshStandardMaterial({ color: o.colorIn || '#f4f4f2', roughness: 0.45 });
+    const box = (par, x0, y0, z0, x1, y1, z1, m) => { const b = new T.Mesh(new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); par.add(b); return b; };
+    // uždari stiklai kitur
+    for (let c = 0; c < cols; c++) {
+      const x0 = -W / 2 + ft + c * colW, x1 = x0 + colW;
+      if (c !== ci) box(g, x0, ft, zc - 0.006, x1, ft + rh0, zc + 0.006, gm);
+      if (rows === 2) box(g, x0, ft + rh0, zc - 0.006, x1, Hh - ft, zc + 0.006, gm);
+    }
+    // atidaroma varčia: vyriai kairėje (vietinė x0), sukasi į kambario pusę
+    const x0 = -W / 2 + ft + ci * colW + 0.01, sw = colW - 0.02, sh = rh0 - 0.02, sa = 0.045;
+    const piv = new T.Group(); piv.position.set(x0, ft + 0.01, zc); g.add(piv);
+    box(piv, 0, 0, -0.03, sw, sa, 0.03, fm); box(piv, 0, sh - sa, -0.03, sw, sh, 0.03, fm); box(piv, 0, 0, -0.03, sa, sh, 0.03, fm); box(piv, sw - sa, 0, -0.03, sw, sh, 0.03, fm);
+    box(piv, sa, sa, -0.006, sw - sa, sh - sa, 0.006, gm);
+    box(piv, sw - sa / 2 - 0.012, sh * 0.5, sIn * 0.03, sw - sa / 2 + 0.012, sh * 0.5 + 0.12, sIn * 0.05, new T.MeshStandardMaterial({ color: '#c9ccd0', metalness: 0.8, roughness: 0.3 }));
+    g.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.userData.ejFront = true; } });
+    g.visible = false;
+    grp.add(g);
+    // rankena (pasaulio cm) – rankai
+    const hw = new T.Vector3(x0 + sw - 0.03, ft + sh * 0.55, zc + sIn * 0.05); grp.localToWorld(hw);
+    return { key, g, piv, sign: -sIn, cur: 0, want: 0, max: 1.3, hx: hw.x * 100, hy: hw.z * 100, hh: hw.y - w.fy,
+      onShow: () => glassM.forEach((m) => { m.visible = false; }), onRemove: () => { glassM.forEach((m) => { m.visible = true; }); grp.remove(g); } };
+  };
   P._ejFrontsTick = function (dt) {
     const L = this._ejFronts;
     for (let i = L.length - 1; i >= 0; i--) {
@@ -329,9 +387,11 @@
         const e = f.cur * f.cur * (3 - 2 * f.cur);
         f.piv.rotation.y = f.sign * e * f.max;
         f.g.visible = f.cur > 0.001;
+        if (f.g.visible && f.onShow && !f.shown) { f.shown = true; f.onShow(); }
         this.dirty = true;
       } else if (f.want === 0 && f.cur <= 0.001) {
-        this.scene.remove(f.g); f.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+        if (f.onRemove) f.onRemove(); else this.scene.remove(f.g);
+        f.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && !(f.onRemove && o.material.transparent)) o.material.dispose(); });
         L.splice(i, 1);
       }
     }
