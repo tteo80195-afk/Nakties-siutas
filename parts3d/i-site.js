@@ -447,7 +447,7 @@
       const sg = sgs.slice().sort((a, b) => Math.hypot((b[0][0] + b[1][0]) / 2 - hcx, (b[0][1] + b[1][1]) / 2 - hcy) - Math.hypot((a[0][0] + a[1][0]) / 2 - hcx, (a[0][1] + a[1][1]) / 2 - hcy))[Math.min(sgs.length - 1, Math.floor(sgs.length * 0.15))], q = [(sg[0][0] + sg[1][0]) / 2, (sg[0][1] + sg[1][1]) / 2]; // užrašai toliau nuo namo
       const cv = document.createElement('canvas'); cv.width = 128; cv.height = 48;
       const cx = cv.getContext('2d'); cx.fillStyle = 'rgba(255,255,255,0.85)'; cx.fillRect(0, 0, 128, 48); cx.fillStyle = '#222'; cx.font = 'bold 30px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(N.Terrain.fmtZ(l), 64, 26);
-      const tx = new T.CanvasTexture(cv), sp = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: true, transparent: true }));
+      const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; const sp = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: true, transparent: true }));
       sp.scale.set(1.3, 0.49, 1); sp.position.set(M(q[0]), M(ground(p, q[0], q[1])) + 0.3, M(q[1])); sp.renderOrder = 5; sp.userData.label = true; if (view.ctx && view.ctx.ownMats) view.ctx.ownMats.push({ dispose() { tx.dispose(); sp.material.dispose(); } });
       Object.assign(sp.userData, { stage: 'ground', part: 'contours' });
       view.root.add(sp); labels++;
@@ -474,7 +474,7 @@
   }
   /** Žolės kuokštas: 5 susiaurėjantys lapeliai, spalva nuo tamsios šaknies iki šviesios viršūnės. */
   function tuftGeo() {
-    const pos = [], col = [], dark = new T.Color('#3e5f2a'), light = new T.Color('#9bc06a');
+    const pos = [], col = [], dark = new T.Color('#4a6139'), light = new T.Color('#8ea66a');
     const blade = (ang, lean, h) => {
       const ca = Math.cos(ang), sa = Math.sin(ang), w = 0.016;
       const P = (u, y, k) => [ca * u + sa * lean * k, y, sa * u - ca * lean * k];

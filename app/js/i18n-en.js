@@ -4059,6 +4059,7 @@
   "Ištrauk mane": "Get me out",
   "Įstrigote? Perkelia į artimiausią laisvą grindų vietą": "Stuck? Moves you to the nearest free floor spot",
   "Kol namas braižomas (nėra lauko durų ar tik viena patalpa), patikra nerodoma": "While the house is being drawn (no exterior door or only one room), checks are not shown",
+  "E (arba spustelėkite) – atidaryti slaptas duris": "E (or click) – open the secret door",
   // E3.3 / E3.4 (P): slaptas kambarys, nuovaža
   "Nuovaža": "Ramp",
   "Slaptas kambarys": "Secret room",

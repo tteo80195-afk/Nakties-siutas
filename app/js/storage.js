@@ -3,7 +3,17 @@
   const N = (window.N = window.N || {});
   const LS = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+    set(k, v) {
+      const val = JSON.stringify(v);
+      try { localStorage.setItem(k, val); return true; } catch (e) { /* vieta baigėsi – atlaisvinama žemiau */ }
+      // Kokybė (QuotaExceededError peržiūrint ~168 šablonus): išmetamos 3D miniatiūros (jos atsikuria); vartotojo versijų ir projektų neliečiame
+      try {
+        const keys = Object.keys(localStorage);
+        keys.filter((x) => x.startsWith('nk-th3d-')).forEach((x) => localStorage.removeItem(x));
+        try { localStorage.setItem(k, val); return true; } catch (e2) { /* dar trūksta */ }
+      } catch (e6) { /* localStorage nepasiekiamas */ }
+      return false;
+    },
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ } },
   };
   N.LS = LS;

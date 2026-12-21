@@ -116,14 +116,14 @@ function staticCheck() {
   const dr = {};
   for (const [z, title, how] of [['cost', 'Sąmata', 'btn'], ['build', 'Statyba', 'esc'], ['docs', 'Dokumentai', 'again']]) {
     await click(`#steps [data-zone="${z}"]`, 900);
-    const s = await pg.evaluate(() => ({ step: N.App.step, d: document.body.dataset.drawer || null, bar: !document.querySelector('#dbar').hidden, t: document.querySelector('#dtitle').textContent, pb: document.querySelector('#pb').textContent.length }));
+    const s = await pg.evaluate(() => ({ fold: !!(N.Shell && N.Shell.ins && N.Shell.ins.off), step: N.App.step, d: document.body.dataset.drawer || null, bar: !document.querySelector('#dbar').hidden, t: document.querySelector('#dtitle').textContent, pb: document.querySelector('#pb').textContent.length }));
     const gd = await geo();
     if (z === 'cost') await shot('puslapis-samata');
     if (how === 'btn') await click('#dclose', 600);
     if (how === 'esc') { await pg.mouse.click(5, 895); await pg.keyboard.press('Escape'); await pg.waitForTimeout(600); }
     if (how === 'again') await click(`#steps [data-zone="${z}"]`, 600);
     const after = await pg.evaluate(() => ({ step: N.App.step, zone: document.body.dataset.zone, d: document.body.dataset.drawer || null, bar: !document.querySelector('#dbar').hidden }));
-    dr[z] = { open: s.step === z && s.d === z && s.bar && s.t === title && s.pb > 50, still: same(gd.v3, gA.v3) && same(gd.cv, gA.cv), closed: !after.d && !after.bar && after.step === 'ext' && after.zone === 'site', how };
+    dr[z] = { open: s.step === z && s.d === z && s.bar && s.t === title && s.pb > 50, still: same(gd.v3, gA.v3) && (z === 'build' ? s.fold : same(gd.cv, gA.cv)), /* U2 (2026-12-21): „Statyboje“ 2D langelis suskleidžiamas – 3D nejuda */ closed: !after.d && !after.bar && after.step === 'ext' && after.zone === 'site', how };
   }
   chk(Object.values(dr).every((x) => x.open), 'Sąmata, Statyba, Dokumentai atsidaro kaip stalčiai su pavadinimu ir turiniu', JSON.stringify(dr));
   chk(Object.values(dr).every((x) => x.still), 'atidarius stalčių 3D ir 2D langelis nepajuda', JSON.stringify(dr));

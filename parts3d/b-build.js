@@ -554,10 +554,20 @@
       } catch (e) { console.error('Anga', e); }
       // sujungiame pagal medžiagą – mažiau piešimo kvietimų
       try {
+        // V8 / N2: durų varčios (doorPivot) sujungiamos atskirai ir lieka ant vyrių – ėjimo režime jos atsidaro (e-view.js _doorsTick)
+        const pivots = grp.children.filter((c) => c.userData && c.userData.doorPivot);
+        pivots.forEach((pv) => grp.remove(pv));
         const parts = mergeByMaterial(grp);
         grp.traverse((m) => { if (m.isMesh && !m.userData.shared) m.geometry.dispose(); });
         grp.clear();
         for (const pt of parts) grp.add(new T.Mesh(pt.geo, pt.mat));
+        for (const pv of pivots) {
+          const pp = mergeByMaterial(pv);
+          pv.traverse((m) => { if (m.isMesh && !m.userData.shared) m.geometry.dispose(); });
+          pv.clear();
+          for (const pt of pp) pv.add(new T.Mesh(pt.geo, pt.mat));
+          grp.add(pv);
+        }
       } catch (e) { console.error('Angos sujungimas', e); }
       grp.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material.transparent; m.receiveShadow = true; m.userData.disposable = !m.userData.shared; } });
       Object.assign(grp.userData, { stage: 'openings', level: li, part: 'opening', pick: { kind: 'opening', id: o.id } });
@@ -621,10 +631,12 @@
       bxLocal(grp, inner, -w / 2, h - ft, zi - 0.001, w / 2, h, zi + 0.001);
     }
     // palangės
-    if ((o.sill || 0) > 5 && D.ext !== 0) {
+    // Kokybė 6: kai palanges stato apdaila (o.sillMat, apdaila-3d.js) – P palangių nestato (dvigubos plokštumos mirgėjo);
+    // savoji vidaus palangė 2 mm aukščiau už angos apačią (nebe toje pačioje plokštumoje)
+    if ((o.sill || 0) > 5 && D.ext !== 0 && !o.sillMat) {
       const inSide = -D.ext;
       const zin0 = zc + inSide * fd / 2, zin1 = inSide * (D.t / 2 + 0.04);
-      bxLocal(grp, plain('#f4f3ef', { roughness: 0.4 }), -w / 2 - 0.03, -0.03, Math.min(zin0, zin1), w / 2 + 0.03, 0, Math.max(zin0, zin1));
+      bxLocal(grp, plain('#f4f3ef', { roughness: 0.4 }), -w / 2 - 0.03, -0.028, Math.min(zin0, zin1), w / 2 + 0.03, 0.002, Math.max(zin0, zin1));
       const zo0 = zc + D.ext * fd / 2, zo1 = D.ext * (D.t / 2 + 0.05);
       bxLocal(grp, plain('#4b4f55', { roughness: 0.4, metalness: 0.5 }), -w / 2 - 0.03, -0.045, Math.min(zo0, zo1), w / 2 + 0.03, -0.02, Math.max(zo0, zo1));
     }
