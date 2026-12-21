@@ -1,12 +1,12 @@
 {
- "total": 246079.33,
+ "total": 243844.23,
  "stages": {
-  "facade": 20800.01,
+  "facade": 18576.03,
   "found": 14496.89,
   "furniture": 11662.53,
   "interior": 35699.62,
   "landscape": 15382.08,
-  "mep": 37942.56,
+  "mep": 37931.44,
   "openings": 20277.95,
   "prep": 9237.25,
   "roof": 53275.41,

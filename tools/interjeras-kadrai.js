@@ -36,6 +36,8 @@ const SHOT = async ([W, H]) => {
 };
 const WALK = (o) => { const A = N.App, v = A.v3; if (A.setLevel) A.setLevel(o.li); A.setCamType(o.type, [o.x, o.y]); const w = v.walk; w.x = o.x; w.y = o.y; w.level = o.li; w.path = null; const f = v._floorAt(o.x, o.y, o.li); w.fy = f.y; w.tfy = f.y; w.yaw = o.yaw; w.pitch = o.pitch; if (v.third) v.third.cur = v.third.dist; v._applyWalkCam(); };
 const CAM0 = {
+  kiemas: { type: 'first', li: 0, x: -600, y: 700, yaw: 0, pitch: -0.05 },
+  'kiemas-siaure': { type: 'first', li: 0, x: 900, y: -600, yaw: Math.PI / 2, pitch: -0.05 },
   svetaine: { type: 'first', li: 0, x: 80, y: 980, yaw: Math.atan2(507 - 980, 367 - 80), pitch: -0.1 },
   sofa: { type: 'first', li: 0, x: 300, y: 700, yaw: Math.atan2(841 - 700, 470 - 300), pitch: -0.3 },
   stalas: { type: 'first', li: 0, x: 190, y: 770, yaw: Math.atan2(841 - 770, 295 - 190), pitch: -0.5 },

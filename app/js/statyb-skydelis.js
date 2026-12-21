@@ -10,7 +10,7 @@
   const S = (N.Statyb = N.Statyb || {});
   if (!S.calc) return;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', ','));
+  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', N.Statyb.dc));
   const num = (s) => { const v = parseFloat(String(s).replace(',', '.').replace(/[^\d.\-]/g, '')); return isFinite(v) ? v : NaN; };
   const eur = (v) => (N.fmtMoney ? N.fmtMoney(v) : Math.round(v) + ' €');
   let cur = { app: null, tab: 'wall' };
@@ -185,6 +185,7 @@
       if (!f || !f.querySelector('.statyb') || !cur.app) return;
       const d = f.closest('dialog'), sc = d.scrollTop, a = document.activeElement, key = a && f.contains(a) && a.dataset.st ? `[data-st="${a.dataset.st}"]` + (a.dataset.i != null ? `[data-i="${a.dataset.i}"]` : '') + (a.dataset.tab ? `[data-tab="${a.dataset.tab}"]` : '') : null;
       f.innerHTML = html(cur.app.p, cur.tab);
+      S.trDom(f);
       d.scrollTop = sc;
       const n = key && f.querySelector(key);
       if (n && n.tagName !== 'INPUT') n.focus();
@@ -194,7 +195,7 @@
     const A = cur.app;
     if (A.commit) A.commit();
     repaint();
-    if (msg && A.toast) A.toast(msg);
+    if (msg && A.toast) A.toast(S.tr(msg));
   }
   function act(el, ev) {
     const A = cur.app, p = A && A.p, a = el.dataset.st || '', kind = cur.tab;
@@ -218,7 +219,7 @@
       if (ev !== 'change') return;
       if (W && !el.value) { repaint(); return; }
       const r = W ? S.wallApplyPreset(p, W, el.value) : S.applyPreset(p, kind, el.value);
-      if (!r.ok) { repaint(); if (A.toast) A.toast('Šis sprendimas netinka: ' + r.why + '.'); return; }
+      if (!r.ok) { repaint(); if (A.toast) A.toast(S.tr('Šis sprendimas netinka') + ': ' + S.tr(r.why) + '.'); return; }
       changed();
       return;
     }
@@ -253,6 +254,7 @@
     const dl = document.getElementById('dlg');
     if (dl && dl.open && dl.querySelector('.statyb')) { repaint(); return; } // jau atidarytas – tik perpiešiamas (kitas skirtukas ar pasikeitęs projektas)
     app.dialog(html(app.p, cur.tab));
+    S.trDom(document.getElementById('dlgf'));
   };
 
   /* ---------- Įėjimai (tik statybininko versijoje – builder-only) ---------- */
@@ -271,6 +273,7 @@
       b.dataset.m = 'statyb'; b.className = 'builder-only';
       b.title = 'Sienų, stogo, grindų, perdangų ir pamatų sluoksniai (medžiaga, storis, λ), U vertės ir preliminari energinė klasė';
       b.textContent = 'Konstrukcijos: sluoksniai, U vertės, energinė klasė';
+      S.trDom(b);
       const after = menu.querySelector('[data-m="pro"]');
       if (after && after.nextSibling) menu.insertBefore(b, after.nextSibling); else menu.appendChild(b);
       b.addEventListener('click', () => S.open(N.App));
@@ -297,6 +300,7 @@
     const d = document.createElement('div');
     d.className = 'row builder-only';
     d.innerHTML = '<button type="button" class="btn" data-statyb="wall" title="Sluoksniai (medžiaga, storis, λ), tipiniai sprendimai ir U vertės">Sluoksniai ir U vertės</button><button type="button" class="btn" data-statyb="energy" title="Preliminari energinė klasė ir ko trūksta iki A+ / A++">Energinė klasė: ko trūksta</button>';
+    S.trDom(d);
     box.appendChild(d);
   }
   /** Plane pažymėta siena: skydelyje – „Šios sienos sluoksniai“ (tik statybininko versijoje). */
@@ -308,6 +312,7 @@
     const d = document.createElement('div');
     d.className = 'row builder-only';
     d.innerHTML = `<button type="button" class="btn" data-statyb="wall" data-wall="${esc(key)}" title="Šios sienos sluoksniai: medžiaga, storis, λ ir U">Šios sienos sluoksniai</button>`;
+    S.trDom(d);
     panel.appendChild(d);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();

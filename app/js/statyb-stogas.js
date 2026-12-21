@@ -12,7 +12,7 @@
   const S = (N.Statyb = N.Statyb || {});
   if (!S.calc) return;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', ','));
+  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', N.Statyb.dc));
   const vis = (s) => String(s || '').replace(/TODO-patikrinti:?\s*/g, 'prielaida – tikslinama: ');
   const ENG = 'reikia konstruktoriaus skaičiavimo';
 
@@ -76,6 +76,7 @@
         <details><summary>Gegnės pagal šlaitus (${R.faces.length})</summary><table data-roofst-faces><thead><tr><th>Šlaitas</th><th class="n">Nuolydis</th><th class="n">Gegnių</th><th class="n">Ilgis nuo–iki, m</th><th class="n">Iš viso, m</th></tr></thead><tbody>${R.faces.map((f, i) => `<tr><td>${i + 1}. ${esc(f.roof)}</td><td class="n">${fn(f.pitch, 0)}°</td><td class="n">${f.n}</td><td class="n">${fn(f.lenMin, 2)}–${fn(f.lenMax, 2)}</td><td class="n">${fn(f.len, 1)}</td></tr>`).join('')}</tbody></table></details>
         ${R.findings.map((f) => `<p><b>${esc(f.title)}</b> <span class="st-flag bad">${ENG}</span><br><span class="mu">${esc(f.text)} ${esc(f.fix)}</span></p>`).join('')}
         ${snowTxt}
+        ${(() => { try { const LR = S.longRafters ? S.longRafters(p) : null; return LR && S.longHtml ? S.longHtml(LR) : ''; } catch (e) { return ''; } })()}
         <h3>Stogo U su gegnėmis</h3><p class="mu" data-roofu>Be gegnių įtakos (ištisinis šiltinimas): U = <b>${fn(R.uHom, 3)}</b> W/(m²·K). Įvertinus gegnes ${esc(R.sec.name)} kas ${R.step} cm (medienos dalis ${fn(R.frac * 100, 1)} % per ${fn(Math.min(R.sec.h, R.mainT || R.sec.h), 0)} mm šiltinimo storio, jungtinis metodas pagal LST EN ISO 6946): U = <b>${fn(R.uRaf, 3)}</b> W/(m²·K). ${R.applied ? `Sluoksniuose gegnės įvertintos (medienos dalis ${fn(R.appliedFrac * 100, 1)} %) – energijos skaičiavimas naudoja U su gegnėmis.` : 'Dabar energijos skaičiavimas naudoja U be gegnių įtakos (kaip ir paprastoje versijoje).'}</p>
         <div class="st-act"><button type="button" class="btn sm" data-kx="${R.applied ? 'rafOff' : 'rafOn'}">${R.applied ? 'Nebevertinti gegnių U skaičiavime' : 'Įvertinti gegnes U ir energijos skaičiavime'}</button></div>`;
       return h;
