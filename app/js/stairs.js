@@ -305,4 +305,13 @@
     const len = Math.hypot(g.L, g.H) / 100;
     return Math.max(1, Math.round(len * 10) / 10);
   };
+  /** Aruodas 3–5: ar namas turi stogo terasą (plokščias stogas-terasa arba atviros žemesnių aukštų dalys – terasa). */
+  N.hasRoofTerrace = (p) => { const R = (p && p.roof) || {}; return !!((N.ROOF_TYPES && N.ROOF_TYPES[R.type] || {}).terrace || R.exposed === 'terrace' || (Array.isArray(p.roofs) && p.roofs.some((q) => q && q.finish === 'terrace'))); };
+  /** Aruodas 3–5: laiptų katalogo eilė – vidaus laiptai pirmi; lauko laiptai į stogo terasą (def.toRoof) – tik kai namas su stogo terasa
+      ir visada gale. get – iš sąrašo elemento gauna N.ITEMS aprašą (numatytasis – pats elementas). Stabilu (kita eilė nekeičiama). */
+  N.stairsOffer = (list, p, get) => {
+    get = get || ((x) => x);
+    const terr = N.hasRoofTerrace(p), rank = (x) => { const d = get(x) || {}; return d.toRoof || d.outdoor ? 1 : 0; };
+    return list.filter((x) => terr || !(get(x) || {}).toRoof).map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]);
+  };
 })();

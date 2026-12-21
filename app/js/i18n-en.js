@@ -4391,6 +4391,9 @@
   "Ištempkite stačiakampį – forma įbrėžiama į jį. Erkerio plokščia pusė – link namo.": "Drag a rectangle – the shape is inscribed in it. The flat side of a bay faces the house.",
   "Apvaliai ar įstrižai patalpai – atskiras plokščias stogas; pagrindinis stogas lieka likusiai namo daliai.": "The round or slanted room gets a separate flat roof; the main roof stays on the rest of the house.",
   "Liftas": "Lift",
+  "Laiptai į {l} – aukštas sukurtas: nukopijuotas {f} kontūras, virš laiptų – anga. Padalinkite jį į kambarius.": "Stairs to {l} – the floor was created: the {f} outline was copied, with an opening above the stairs. Divide it into rooms.",
+  "Rodyti {l}": "Show {l}",
+  "Laiptai į {l} – aukštas bus sukurtas.": "Stairs to {l} – the floor will be created.",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;
