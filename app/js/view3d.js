@@ -14812,7 +14812,7 @@ vec3 NamasAgX( vec3 color ) {
 
   /* ---------- Turėklas ---------- */
   // Laiptų daiktas po figūra (e2 aprašo centras = daikto x, y) ir jo turėklai (N.stairGeom(...).rail: rails, h). Tiesūs: 'left' / 'right'
-  // – x = ∓(w/2 − 4 cm) daikto koordinatėmis (kaip d-furn.js buildStairs); sraigtiniai: 'outer' – spindulys min(w, d)/2 − 4 cm.
+  // – x = ∓(w/2 − 4 cm) daikto koordinatėmis (kaip d-furn.js buildStairs); L / U – vidinė pusė; sraigtiniai: 'outer' – spindulys min(w, d)/2 − 4 cm.
   // Grąžina [x, y (cm plane), aukštis (m)] – turėklo viršus figūros eigos vietoje (truputį priekyje) arba null.
   const RAILC = new WeakMap();
   P._ejRailTarget = function (S, H) {
@@ -14845,6 +14845,20 @@ vec3 NamasAgX( vec3 color ) {
     } else if (rc.kind === 'spiral' && rc.rails.includes('outer')) {
       const R = Math.min(rc.w, rc.d) / 2 - 4, vx = w.x + fx - it.x, vy = w.y + fy - it.y, L = Math.hypot(vx, vy) || 1;
       x = it.x + (vx / L) * R; y = it.y + (vy / L) * R;
+    } else if (rc.kind === 'L' || rc.kind === 'U') {
+      // kaip d-furn.js buildStairs: L ir U turėklo stovai – vidinėje (atviroje) pusėje, ėjimo linija ± (pakopos plotis / 2 − 4 cm)
+      const pa = rc.path || (rc.path = N.stairWorldPath ? N.stairWorldPath(it) : null);
+      if (!pa || pa.length < 2) return null;
+      const qx = w.x + fx, qy = w.y + fy;
+      let best = null;
+      for (let i = 0; i < pa.length - 1; i++) {
+        const ax = pa[i][0], ay = pa[i][1], bx = pa[i + 1][0] - ax, by = pa[i + 1][1] - ay, L2 = bx * bx + by * by;
+        if (L2 < 1e-6) continue;
+        const t = clamp(((qx - ax) * bx + (qy - ay) * by) / L2, 0, 1), px = ax + bx * t, py = ay + by * t, dd = Math.hypot(qx - px, qy - py);
+        if (!best || dd < best.dd) { const L = Math.sqrt(L2); best = { dd, px, py, dx: bx / L, dy: by / L }; }
+      }
+      const side = rc.kind === 'U' ? -1 : 1, fw = rc.kind === 'U' ? (rc.w - 10) / 2 : Math.min(110, rc.w / 2), off = fw / 2 - 4;
+      x = best.px - best.dy * side * off; y = best.py + best.dx * side * off;
     } else return null;
     // aukštis: pakopų linija (nuožulni) toje vietoje + turėklo aukštis
     const z = this._floorAt(x, y, w.level, w.fy);
