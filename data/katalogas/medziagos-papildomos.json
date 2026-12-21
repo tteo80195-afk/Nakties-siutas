@@ -1,0 +1,146 @@
+{
+ "versija": 1,
+ "pastaba": "Papildomi klinkerio / plytų atspalviai (tipiniai gamintojų atspalviai; programos N.MAT medžiagos, tex 'brick'); sugeneruoja tools/variantai-bundle.js → app/js/variantai-medziagos.js",
+ "medziagos": [
+  {
+   "id": "vk-brick-raudonai-ruda-senovine",
+   "name": "Klinkeris – senovinis raudonai rudas",
+   "short": "senovinis raudonai rudas",
+   "group": "facade",
+   "tex": "brick",
+   "color": "#8a4b38",
+   "price": "FAS-03",
+   "mult": 1
+  },
+  {
+   "id": "vk-brick-bordo",
+   "name": "Klinkeris – bordo",
+   "short": "bordo",
+   "group": "facade",
+   "tex": "brick",
+   "color": "#6e2e2a",
+   "price": "FAS-03",
+   "mult": 1
+  },
+  {
+   "id": "vk-brick-oranzinis",
+   "name": "Klinkeris – oranžinis raudonas",
+   "short": "oranžinis raudonas",
+   "group": "facade",
+   "tex": "brick",
+   "color": "#b55a3a",
+   "price": "FAS-03",
+   "mult": 1
+  },
+  {
+   "id": "vk-brick-tamsiai-rudas",
+   "name": "Klinkeris – tamsiai rudas",
+   "short": "tamsiai rudas",
+   "group": "facade",
+   "tex": "brick",
+   "color": "#4d3328",
+   "price": "FAS-03",
+   "mult": 1
+  },
+  {
+   "id": "vk-brick-sokoladinis",
+   "name": "Klinkeris – šokoladinis",
+   "short": "šokoladinis",
+   "group": "facade",
+   "tex": "brick",
+   "color": "#5b3d30",
+   "price": "FAS-03",
+   "mult": 1
+  },
+  {
+   "id": "vk-brick-rudai-pilkas",
+   "name": "Klinkeris – rudai pilkas",
+   "short": "rudai pilkas",
+   "group": "facade",
+   "tex": "brick",
+   "color": "#6f5f56",
+   "price": "FAS-03",
+   "mult": 1
+  },
+  {
+   "id": "vk-brick-sviesiai-rudai-pilkas",
+   "name": "Klinkeris – šviesiai rudai pilkas",
+   "short": "šviesiai rudai pilkas",
+   "group": "facade",
+   "tex": "brick",
+   "color": "#8a7a6e",
+   "price": "FAS-03",
+   "mult": 1
+  },
+  {
+   "id": "vk-brick-grafitas",
+   "name": "Klinkeris – grafito",
+   "short": "grafito",
+   "group": "facade",
+   "tex": "brick",
+   "color": "#4a4a4c",
+   "price": "FAS-03",
+   "mult": 1
+  },
+  {
+   "id": "vk-brick-sviesiai-pilkas",
+   "name": "Klinkeris – šviesiai pilkas",
+   "short": "šviesiai pilkas",
+   "group": "facade",
+   "tex": "brick",
+   "color": "#a3a29d",
+   "price": "FAS-03",
+   "mult": 1
+  },
+  {
+   "id": "vk-brick-kreminis",
+   "name": "Klinkeris – kreminis",
+   "short": "kreminis",
+   "group": "facade",
+   "tex": "brick",
+   "color": "#d9cdb2",
+   "price": "FAS-03",
+   "mult": 1
+  },
+  {
+   "id": "vk-brick-ochra",
+   "name": "Klinkeris – ochros",
+   "short": "ochros",
+   "group": "facade",
+   "tex": "brick",
+   "color": "#b89a6a",
+   "price": "FAS-03",
+   "mult": 1
+  },
+  {
+   "id": "vk-brick-rusvai-pilkas-margas",
+   "name": "Klinkeris – rusvai pilkas margas",
+   "short": "rusvai pilkas margas",
+   "group": "facade",
+   "tex": "brick",
+   "color": "#7d7068",
+   "price": "FAS-03",
+   "mult": 1
+  },
+  {
+   "id": "vk-brick-terakota",
+   "name": "Klinkeris – terakota",
+   "short": "terakota",
+   "group": "facade",
+   "tex": "brick",
+   "color": "#a65a3e",
+   "price": "FAS-03",
+   "mult": 1
+  },
+  {
+   "id": "vk-brick-antracitas",
+   "name": "Klinkeris – antracito",
+   "short": "antracito",
+   "group": "facade",
+   "tex": "brick",
+   "color": "#3a3b3d",
+   "price": "FAS-03",
+   "mult": 1
+  }
+ ]
+}

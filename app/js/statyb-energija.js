@@ -3,7 +3,8 @@
    čia tik sudėliojama: kiekvienas reikalavimas → dabartinė reikšmė → riba A+ ir A++ → tenkina / ko trūksta ir ką daryti.
    U vertės – tos pačios, kurias naudoja energijos skaičiavimas (su statybininko pakeistais sluoksniais per N.Statyb.uAdj).
    PRELIMINARU: tai ne energinio naudingumo sertifikatas – sertifikatą išduoda atestuotas ekspertas pagal faktinius matavimus (sandarumo bandymą).
-   API: N.Statyb.energy(p) → { cls, target, rows[], u[], missing: { 'A+': [], 'A++': [] }, improve[], note }; N.Statyb.setN50(p, v). */
+   API: N.Statyb.energy(p) → { cls, target, rows[], u[], missing: { 'A+': [], 'A++': [] }, improve[], note }; N.Statyb.setN50(p, v);
+        N.Statyb.energyPlan(p, 'A+' | 'A++') → { ok, from, cls, steps: [{ text, detail, cost }], total, left[] }; N.Statyb.energyPlanApply(p, klasė). */
 (function () {
   const root = typeof window !== 'undefined' ? window : globalThis;
   const N = (root.N = root.N || {});
@@ -72,7 +73,102 @@
     if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p);
     return p.utilities.n50 || null;
   }
+  /* ---------- Priemonių paketas iki klasės: kuri atitvara, kiek cm šiltinimo, kokie langai – ir kiek tai kainuoja ----------
+     Nieko neskaičiuoja pats: kiekvienas žingsnis išbandomas projekto KOPIJOJE tuo pačiu N.Norms.energy, kaina – N.estimate skirtumas (KAINŲ įkainiai).
+     Godus parinkimas: kol klasė nepasiekta, imama priemonė, kuri šalina konkretų trūkumą (sandarumas / rekuperacija → karštas vanduo → AEI → atitvaros),
+     atitvaroms – ta, kuri duoda didžiausią naudą vienam eurui; pirmiausia atitvaros, kurių U viršija atskaitinę. Rezultatas preliminarus. */
+  const INS = { wall: ['insWall', 'Sienų šiltinimas', [15, 20, 25, 30, 35, 40]], roof: ['insRoof', 'Stogo šiltinimas', [25, 30, 35, 40, 45, 50]], floor: ['insFloor', 'Grindų ant grunto šiltinimas', [15, 20, 25, 30, 35, 40]] };
+  const rank = (c) => (N.ENERGY_CLASSES || []).findIndex((x) => x[0] === c);
+  const bump = (q) => { q._rev = (q._rev || 0) + 1; if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(q); };
+  const estOf = (q) => N.estimate(q, { extras: false }).total;
+  const planMemo = new WeakMap();
+  function plan(p, target) {
+    const hit = planPeek(p, target);
+    if (hit) return hit;
+    const res = planCalc(p, target), rev = (p._rev || 0) + '|' + (N.PRICES_REV || 0), m = planMemo.get(p);
+    planMemo.set(p, { rev, map: Object.assign({}, m && m.rev === rev ? m.map : {}, { [target]: res }) });
+    return res;
+  }
+  /** Jau suskaičiuotas paketas šiai projekto būsenai (arba null) – skaičiavimas trunka 1–3 s, todėl lange jis daromas tik paprašius. */
+  function planPeek(p, target) { const m = planMemo.get(p); return m && m.rev === (p._rev || 0) + '|' + (N.PRICES_REV || 0) && m.map[target] ? m.map[target] : null; }
+  function planCalc(p, target) {
+    const A = N.STR_ENERGY || N.Norms.STR_ENERGY;
+    let E = energy(p);
+    if (!E) return null;
+    const reached = (x) => rank(x.cls) >= 0 && rank(x.cls) <= rank(target);
+    if (reached(E)) return { target, ok: true, cls: E.cls, from: E.cls, steps: [], total: 0, left: [] };
+    let q = N.clone(p), cost = estOf(q);
+    const raw = [];
+    const hasBase = (p.levels || []).some((l) => l.idx < 0 && N.levelPolys && N.levelPolys(p, l.idx).length);
+    const setU = (o) => (x) => { x.utilities = Object.assign({}, x.utilities, o); };
+    const trial = (fn) => { const t = N.clone(q); fn(t); bump(t); return t; };
+    // po kiekvieno žingsnio – šviežia kopija: vietoje keičiamo objekto sąmata gali likti su senu inžinerijos modeliu (talpyklos pagal objektą)
+    const take = (c) => { c.fn(q); q = N.clone(q); bump(q); const c1 = estOf(q); raw.push(Object.assign({}, c, { cost: c.noCost ? 0 : c1 - cost })); cost = c1; };
+    for (let guard = 0; guard < 16; guard++) {
+      E = energy(q);
+      if (!E || reached(E)) break;
+      const miss = E.missing[target].map((x) => x.id), U = Object.assign({ recup: true, solar: 0, heat: 'INZ-02' }, q.utilities || {}), e = N.Norms.energy(q), I = N.insulOf(q);
+      const HS = (N.HEATING && N.HEATING[U.heat]) || {}, pv = (N.PV_SIZES || []).find((k) => k >= 3 && k > (+U.solar || 0));
+      let c = null;
+      if ((miss.includes('n50') || miss.includes('eta')) && !U.recup) c = { id: 'recup', what: 'Mechaninis vėdinimas su rekuperacija', detail: 'be rekuperacijos sandarumas laikomas n50 ≈ 1,0 1/h; su ja – 0,6', fn: setU({ recup: true }) };
+      else if (miss.includes('n50') && +U.n50 > A.n50[target]) c = { id: 'n50', what: `Sandarinti pastatą iki n50 ≤ ${String(A.n50[target]).replace('.', ',')} 1/h`, detail: `dabar įrašyta ${String(U.n50).replace('.', ',')} 1/h; sandarinimo juostos, garo izoliacijos sandūros, tarpinis sandarumo bandymas`, noCost: true, fn: setU({ n50: A.n50[target] }) };
+      else if (miss.includes('c2') && !HS.ambient) c = { id: 'heat', what: 'Šilumos siurblys oras–vanduo', detail: `vietoje: ${(HS.short || 'dabartinis šaltinis').toLowerCase()} – karštas vanduo ruošiamas atsinaujinančia energija`, fn: setU({ heat: 'INZ-02' }) };
+      else if (miss.includes('aei') && HS.fuel === 'gas') c = { id: 'heat', what: 'Šilumos siurblys oras–vanduo', detail: 'vietoje dujinio katilo – atsinaujinančios energijos dalis', fn: setU({ heat: 'INZ-02' }) };
+      else if ((miss.includes('aei') || miss.includes('c2')) && pv) c = { id: 'pv', el: 'pv', from: +U.solar || 0, to: pv, what: 'Saulės elektrinė', unit: 'kW', fn: setU({ solar: pv }) };
+      else if (miss.includes('henv') || miss.includes('c1')) {
+        const cands = [];
+        Object.keys(INS).forEach((k) => {
+          if (k === 'floor' && hasBase) return;
+          const [field, name, list] = INS[k], cur = I[k], nx = list.find((t) => t > cur + 1e-6);
+          if (nx) cands.push({ id: k, el: k, from: cur, to: nx, what: name, unit: 'cm', bad: !e.uOk[k], fn: (x) => { x.exterior = Object.assign({}, x.exterior, { [field]: nx }); } });
+        });
+        const wins = (q.openings || []).filter((o) => o.kind === 'window' && o.frame !== 'pvcA' && o.frame !== 'woodal');
+        const uw = e.el.windows && e.el.windows.a > 0.01 ? e.el.windows.ua / e.el.windows.a : null;
+        if (wins.length) cands.push({ id: 'win', what: `Langai: ${wins.length} vnt. keisti į PVC A++ (82 mm profilis, 3 stiklai)`, uw, bad: uw != null && uw > A.U.win + 1e-9, fn: (x) => { (x.openings || []).forEach((o) => { if (o.kind === 'window' && o.frame !== 'woodal') o.frame = 'pvcA'; }); } });
+        if (miss.includes('c1') && !miss.includes('henv')) { if (U.heat !== 'INZ-31') cands.push({ id: 'geo', what: 'Geoterminis šilumos siurblys', detail: 'efektyvesnis šilumos šaltinis', fn: setU({ heat: 'INZ-31' }) }); if (pv) cands.push({ id: 'pv', el: 'pv', from: +U.solar || 0, to: pv, what: 'Saulės elektrinė', unit: 'kW', fn: setU({ solar: pv }) }); }
+        const useHenv = miss.includes('henv');
+        let best = null;
+        cands.forEach((x) => {
+          const t = trial(x.fn), et = N.Norms.energy(t);
+          const gain = useHenv ? e.Henv - et.Henv : e.C1 - et.C1;
+          if (!(gain > 1e-6)) return;
+          const dc = Math.max(50, estOf(t) - cost), score = (gain / dc) * (x.bad ? 4 : 1); // pirmiausia – atitvaros, kurių U viršija atskaitinę
+          if (!best || score > best.score) best = Object.assign({}, x, { score, uTo: x.el && et['u' + x.el[0].toUpperCase() + x.el.slice(1)], uFrom: x.el && e['u' + x.el[0].toUpperCase() + x.el.slice(1)], uwTo: et.el.windows && et.el.windows.a > 0.01 ? et.el.windows.ua / et.el.windows.a : null });
+        });
+        c = best;
+      }
+      if (!c) break;
+      take(c);
+    }
+    E = energy(q);
+    // tos pačios atitvaros žingsniai sujungiami: 20 → 25 → 30 cm = „20 → 30 cm“
+    const steps = [];
+    raw.forEach((r) => {
+      const prev = r.el && steps.find((x) => x.el === r.el);
+      if (prev) { prev.to = r.to; prev.cost += r.cost; if (r.uTo != null) prev.uTo = r.uTo; prev.fns.push(r.fn); } else steps.push(Object.assign({}, r, { fns: [r.fn] }));
+    });
+    const f3 = (v) => (+v).toFixed(3).replace('.', ','), fc = (v) => String(+(+v).toFixed(1)).replace('.', ',');
+    steps.forEach((x) => {
+      if (x.el && x.unit === 'cm') { x.text = `${x.what}: ${fc(x.from)} → ${fc(x.to)} cm (+${fc(x.to - x.from)} cm)`; x.detail = x.uFrom != null && x.uTo != null ? `U ${f3(x.uFrom)} → ${f3(x.uTo)} W/(m²·K), atskaitinė U(A++) ≤ ${String(A.U[x.el]).replace('.', ',')}` : ''; }
+      else if (x.el === 'pv') { x.text = x.from ? `Saulės elektrinė: ${fc(x.from)} → ${fc(x.to)} kW` : `Saulės elektrinė ~${fc(x.to)} kW`; x.detail = 'atsinaujinančios energijos dalis (Kers > 1)'; }
+      else if (x.id === 'win') { x.text = x.what; x.detail = x.uw != null && x.uwTo != null ? `vidutinė Uw ${f3(x.uw)} → ${f3(x.uwTo)} W/(m²·K), atskaitinė ≤ ${String(A.U.win).replace('.', ',')}` : ''; }
+      else x.text = x.what;
+    });
+    const ok = !!E && reached(E);
+    return { target, ok, from: energy(p).cls, cls: E ? E.cls : null, steps, total: steps.reduce((s, x) => s + x.cost, 0), left: ok || !E ? [] : E.missing[target], year: (() => { try { return N.Norms.energy(p).costYear - N.Norms.energy(q).costYear; } catch (x) { return null; } })() };
+  }
+  /** Pritaiko paketą projektui (tie patys pakeitimai, kurie buvo išbandyti kopijoje). Grąžina pritaikytų žingsnių skaičių. */
+  function planApply(p, target) {
+    const P = plan(p, target);
+    if (!P || !P.steps.length) return 0;
+    P.steps.forEach((s) => s.fns.forEach((fn) => fn(p)));
+    bump(p);
+    return P.steps.length;
+  }
   S.energy = energy;
+  S.energyPlan = plan;
+  S.energyPlanPeek = planPeek;
+  S.energyPlanApply = planApply;
   S.setN50 = setN50;
   S.ENERGY_TARGETS = TARGETS;
 })();

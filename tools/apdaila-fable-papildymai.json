@@ -277,11 +277,23 @@
    "variantai": [
     {
      "pavadinimas": "Raudonas klinkeris",
-     "spalva": "#9c4a35"
+     "spalva": "#a4513a"
     },
     {
-     "pavadinimas": "Rusvas klinkeris",
-     "spalva": "#7b4a36"
+     "pavadinimas": "Rudas klinkeris",
+     "spalva": "#6f5342"
+    },
+    {
+     "pavadinimas": "Rudai pilkas klinkeris",
+     "spalva": "#6e655c"
+    },
+    {
+     "pavadinimas": "Tamsiai rudas klinkeris",
+     "spalva": "#4d3b30"
+    },
+    {
+     "pavadinimas": "Šiltai pilkas klinkeris",
+     "spalva": "#7d746b"
     },
     {
      "pavadinimas": "Smėlio klinkeris",
@@ -300,12 +312,8 @@
      "spalva": "#b5573a"
     },
     {
-     "pavadinimas": "Geltonas klinkeris",
-     "spalva": "#c9a85a"
-    },
-    {
      "pavadinimas": "Margas klinkeris",
-     "spalva": "#a8654a"
+     "spalva": "#8a6a55"
     },
     {
      "pavadinimas": "Juodas klinkeris",

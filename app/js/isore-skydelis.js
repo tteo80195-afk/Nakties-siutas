@@ -152,6 +152,17 @@
         h += `<p class="mu">${esc(sm.n + ' ' + t('modulių') + ' · ' + sm.kW + ' kW · ' + sm.area + ' m²')}${sm.n ? '' : ' – ' + esc(t('tinkamo šlaito nėra'))}</p>`;
       }
     }
+    /* kraigo kryptis (kritikas 31): pasukti 90° – išilgai / skersai; frontonų pusė pasikeičia (visiems šlaitiniams tipams, pagrindiniam ir dalims) */
+    if (!((N.ROOF_TYPES[rec.type] || {}).flat) && I.roofs.setRidge) {
+      const RO4 = N.RoofGeo.roofObj(p, sel.id), cr = (RO4 && RO4.ridge) || 'auto';
+      h += `<div class="f">${esc(t('Kraigo kryptis'))}</div><div class="chips">` + [['auto', 'Automatiškai'], ['along', 'Išilgai (ilgesnės pusės)'], ['across', 'Skersai (pasukta 90°)']].map(([k, n]) => `<button class="chip${k === cr ? ' on' : ''}" data-act="ridge-dir" data-id="${k}">${esc(t(n))}</button>`).join('') + '</div>';
+    }
+    /* tūrio dalies kraigo aukštis: kraigas žemesnis už įprastą (pvz. šoninis −0,6 m); taip pat kraigas niekada nebūna aukščiau pagrindinio (roofgeo) */
+    if (pitched && sel.id !== 'main') {
+      const RO3 = N.RoofGeo.roofObj(p, sel.id);
+      h += `<label class="f">${esc(t('Kraigas žemesnis už įprastą, cm'))}<input type="number" step="10" min="0" max="300" data-act="ridge-drop" value="${RO3 && RO3.ridgeDrop ? RO3.ridgeDrop : 0}"></label>`;
+      if (rec.rec && rec.rec.ridgeAdjusted) h += `<p class="mu">${esc(t('Nuolydis sumažintas iki') + ' ' + rec.rec.ridgeAdjusted.to + '° (' + t('kraigas ne aukščiau pagrindinio') + ')')}</p>`;
+    }
     /* terasos variantai (≥ 10) ant plokščio stogo */
     if (!pitched && ((N.ROOF_TYPES[rec.type] || {}).flat) && rec.type !== 'terrace' && I.roofs.setDeckVariant) {
       const RO2 = N.RoofGeo.roofObj(p, sel.id), cv = RO2 && RO2.deck && RO2.deck.variant;
@@ -257,6 +268,7 @@
     if (a === 'solar-kw') { p.exterior = p.exterior || {}; if (p.exterior.solar) { if (+b.dataset.k) p.exterior.solar.kW = +b.dataset.k; else delete p.exterior.solar.kW; p._rev = (p._rev || 0) + 1; } return done(''); }
     if (a === 'deck-var') { const r = I.roofs.setDeckVariant(p, b.dataset.id, sel.id); return done(r.ok ? '' : t(r.why)); }
     if (a === 'mansard-var') { const r = I.roofs.setMansard(p, b.dataset.id); return done(r.ok ? '' : t(r.why)); }
+    if (a === 'ridge-dir') { const r = I.roofs.setRidge(p, b.dataset.id, sel.id); return done(r.ok ? '' : t(r.why)); }
     if (a === 'rail') { I.railings.setStyle(p, b.dataset.id); return done(''); }
     if (a === 'att-add') { const r = I.attach.add(p, { kind: ST.att.kind, side: ST.att.side || 'S', w: ST.att.w, d: ST.att.d, level: ST.att.kind === 'balcony' ? (ST.att.low ? 0 : Math.max(1, N.topLevel(p))) : undefined, raised: !!(ST.att.kind === 'balcony' && ST.att.low) }); return done(r.ok ? t('Pridėta') : r.why); }
     if (a === 'ar-add') { const r = N.IsoreArch.add(p, { type: ST.ar.type, variant: ST.ar.variant, side: ST.ar.side, corner: ST.ar.corner }); return done(r.ok ? t('Priestatas pridėtas') : t(r.why)); }
@@ -288,6 +300,7 @@
     else if (a === 'att-lvl') ST.att.low = el.value === 'low';
     else if (a === 'att-w') ST.att.w = +el.value || null;
     else if (a === 'att-d') ST.att.d = +el.value || null;
+    else if (a === 'ridge-drop') { const RO = N.RoofGeo.roofObj(p, sel.id); if (RO) { const v = Math.max(0, Math.min(300, +el.value || 0)); if (v) RO.ridgeDrop = v; else delete RO.ridgeDrop; p._rev = (p._rev || 0) + 1; if (N.App && N.App.commit) N.App.commit(); } }
     else return false;
     N.ItemPanel.refresh();
     return true;

@@ -70,3 +70,7 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 - → P: galima sulieti.
 - 3 partija: užuolaidos (10 rūšių) ir žaliuzės (9) su 3D; nauji tipai su 3D ir 3 kainų lygiais: muzikos instrumentai (8), biblioteka (6, NAM-BIB-01), katilinė/šildymas (8, NAM-SIL-01), žaidimų stalai (8, NAM-POK/ZAI), skalbimo zona (7, NAM-SKA-01), sandėliavimas (7, NAM-SAN-02), seifai/gesintuvas (5), oro priežiūra (6). Kainos be NAM kodo – iš artimiausio kodo × koeficientas (prielaida – tikslinama).
 - → P: galima sulieti.
+- Kritika 31 (a): ištrynus kambarį jo daiktai (šviestuvai, spintelė) nebelieka lauke – `N.dropOrphans` (commit kabliukas + „Apstatyti visą namą“), testas `tests/interjeras-naslaiciai.js`. → FABLE-B: padaryta.
+- Kritika 31 (b): šablonų svetainė ≥ 14 m² visada su sofa, virtuvė ≥ 7 m² visada su moduliais (`N.completeRooms` po šablono atidarymo); siauros virtuvės gauna 90–150 cm bėgimą, siauros drabužinės – sistemą (mažesnė zona). Po „Apstatyti“ tuščių virtuvių nebelieka.
+- Kritika 31 (c): krosnys – rusiška su kepimo anga, duonos kupolinė, kaklinė; smulki virtuvės technika (duonkepė, skrudintuvas, virdulys, blenderis, mikrobangų, karšto oro, kombainas, ryžių virtuvas).
+- → P: galima sulieti.

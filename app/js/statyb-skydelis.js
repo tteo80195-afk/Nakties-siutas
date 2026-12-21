@@ -13,8 +13,12 @@
   const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', ','));
   const num = (s) => { const v = parseFloat(String(s).replace(',', '.').replace(/[^\d.\-]/g, '')); return isFinite(v) ? v : NaN; };
   const eur = (v) => (N.fmtMoney ? N.fmtMoney(v) : Math.round(v) + ' €');
-  const TABS = S.ORDER.concat(['energy']);
-  const TAB_NAME = { wall: 'Siena', roof: 'Stogas', floor: 'Grindys ant grunto', slab: 'Perdanga', found: 'Pamatai', energy: 'Energinė klasė' };
+  let cur = { app: null, tab: 'wall' };
+  const BASE_NAME = { wall: 'Siena', roof: 'Stogas', floor: 'Grindys ant grunto', slab: 'Perdanga', found: 'Pamatai', energy: 'Energinė klasė' };
+  const extra = (id) => (S._tabs || []).find((x) => x.id === id) || null; // kitų statyb-*.js failų skirtukai (S.tab)
+  const tabIds = () => S.ORDER.filter((k) => !S.KINDS[k].when || S.KINDS[k].when(cur.app && cur.app.p)).concat(['energy'], (S._tabs || []).map((x) => x.id));
+  const tabName = (k) => BASE_NAME[k] || (S.KINDS[k] && S.KINDS[k].tab) || (extra(k) || {}).name || k;
+  const TABS = { includes: (k) => tabIds().includes(k) };
   const GROUPS = [['mas', 'Mūras'], ['con', 'Betonas'], ['ins', 'Šiltinimas'], ['wood', 'Mediena'], ['board', 'Plokštės'], ['fin', 'Apdaila ir dangos'], ['mem', 'Plėvelės ir izoliacijos'], ['air', 'Oro tarpai'], ['vent', 'Oro tarpai'], ['gr', 'Pagrindas']];
   const CODE_NAME = (c) => (N.STRUCTURES && N.STRUCTURES[c]) || (N.FOUNDATIONS && N.FOUNDATIONS[c]) || (N.SLABS && N.SLABS[c]) || c;
 
@@ -24,7 +28,13 @@
     st.id = 'statyb-css';
     st.textContent = `#dlg:has(.statyb){width:min(1040px,96vw);max-width:96vw;box-sizing:border-box}
 .statyb .st-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
-.statyb .st-tabs button{white-space:nowrap}
+.statyb .st-tabs button{white-space:nowrap;flex:1 1 auto}
+.statyb .st-act{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.statyb .st-flag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:600;background:#fff3cd;color:#7a5200;border:1px solid #e6c976;white-space:nowrap}
+.statyb .st-flag.ok{background:#e6f4ea;color:#1b6b33;border-color:#a9d6b5}
+.statyb .st-flag.bad{background:#fde8e6;color:#a3221a;border-color:#eab0aa}
+.statyb details{margin:6px 0}.statyb summary{cursor:pointer}
+.statyb pre.st-calc{white-space:pre-wrap;font:12px/1.45 ui-monospace,monospace;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}
 .statyb .st-wrap{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start}
 .statyb .st-sec{width:150px;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .statyb table{width:100%;border-collapse:collapse;font-size:13px}
@@ -122,6 +132,13 @@
     S.ENERGY_TARGETS.forEach((k) => {
       const m = E.missing[k];
       h += `<h3>Ko trūksta iki ${k}</h3>` + (m.length ? `<ul data-miss="${k}">${m.map((x) => `<li>${esc(x.txt)}<br><span class="mu">Ką daryti: ${esc(x.fix)}.</span></li>`).join('')}</ul>` : `<p class="ok" data-miss="${k}">Visi ${k} reikalavimai tenkinami.</p>`);
+      if (m.length && S.energyPlan) {
+        let P = null;
+        try { P = S.energyPlanPeek(p, k); } catch (x) { P = null; }
+        if (!P) h += `<div class="st-act" data-plan-ask="${k}"><button type="button" class="btn sm" data-st="planCalc" data-target="${k}">Parinkti priemones iki ${k} ir jų kainą</button></div>`;
+        if (P && P.steps.length) h += `<table data-plan="${k}"><thead><tr><th>Priemonė iki ${k} (konkrečiai šiam namui)</th><th>Poveikis</th><th class="n">Kaina</th></tr></thead><tbody>${P.steps.map((x) => `<tr><td>${esc(x.text)}</td><td class="mu">${esc(x.detail || '')}</td><td class="n">${x.noCost ? '<span title="Sandarinimo darbų atskiro įkainio nėra – prielaida – tikslinama">neįkainota</span>' : (x.cost >= 0 ? '+' : '−') + eur(Math.abs(x.cost))}</td></tr>`).join('')}</tbody><tfoot><tr><td><b>Iš viso</b> – klasė ${esc(P.from)} → <b>${esc(P.cls)}</b>${P.ok ? '' : ` <span class="no">(${k} šiomis priemonėmis nepasiekiama)</span>`}</td><td class="mu">${P.year > 1 ? `šildymo ir elektros išlaidos mažėja ~${eur(P.year)} per metus` : ''}</td><td class="n"><b>${P.total >= 0 ? '+' : '−'}${eur(Math.abs(P.total))}</b></td></tr></tfoot></table>${P.ok ? '' : `<p class="mu">Lieka: ${P.left.map((x) => esc(x.name)).join('; ')}.</p>`}<div class="st-act"><button type="button" class="btn sm" data-st="plan" data-target="${k}">Pritaikyti šias priemones projektui</button></div><p class="mu">Kainos – iš tos pačios sąmatos (skirtumas tarp projekto su priemone ir be jos). Preliminaru: tikslų šiltinimo storį ir langus parenka projektuotojas.</p>`;
+        else if (P && !P.steps.length && !P.ok) h += `<p class="mu" data-plan="${k}">Programa nerado priemonių, kuriomis šis namas pasiektų ${k} – reikia projektuotojo sprendimo.</p>`;
+      }
     });
     h += `<h3>Sandarumas</h3><label class="f">Projektinis arba išmatuotas n50, 1/h <span class="mu">(tuščia – programos prielaida: su rekuperacija 0,6, be jos 1,0)</span><input type="text" inputmode="decimal" data-st="n50" value="${E.n50Set ? fn(E.n50, 2) : ''}" placeholder="${fn(E.n50, 1)}" style="max-width:120px"></label>`;
     if (E.improve.length) h += `<h3>Galimi patobulinimai</h3><ul>${E.improve.map((x) => `<li>${esc(x.name)} – ${x.cost >= 0 ? '+' : '−'}${eur(Math.abs(x.cost))}${x.to !== x.from ? `, klasė ${esc(x.from)} → ${esc(x.to)}` : ''}${x.dYear ? `, sutaupoma ~${eur(x.dYear)} per metus` : ''}</li>`).join('')}</ul><p class="mu">Patobulinimai taikomi skiltyje „Išorė“ (šiltinimas, šildymas, saulės elektrinė).</p>`;
@@ -132,12 +149,11 @@
     tab = TABS.includes(tab) ? tab : 'wall';
     return `<div class="statyb" data-tab="${tab}"><h2>Konstrukcijos ir energinė klasė</h2>
       <p class="mu">Statybininko versija: tas pats projektas ir ta pati kaina kaip paprastoje versijoje – čia matomi ir keičiami konstrukcijų sluoksniai.</p>
-      <div class="st-tabs seg" role="tablist">${TABS.map((k) => `<button type="button" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-st="tab" data-tab="${k}">${esc(TAB_NAME[k])}</button>`).join('')}</div>
-      <div class="st-body">${tab === 'energy' ? energyHtml(p) : kindHtml(p, tab)}</div>
+      <div class="st-tabs seg" role="tablist">${tabIds().map((k) => `<button type="button" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-st="tab" data-tab="${k}">${esc(tabName(k))}</button>`).join('')}</div>
+      <div class="st-body">${tab === 'energy' ? energyHtml(p) : extra(tab) ? extra(tab).html(p, cur.app) : kindHtml(p, tab)}</div>
       <div class="row" style="margin-top:14px;justify-content:flex-end">${N.View3D && N.View3D.prototype.statybSet ? '<button type="button" class="btn" data-st="cut3d">Rodyti 3D pjūvį su sluoksniais</button>' : ''}<button class="btn pri" value="ok">Uždaryti</button></div></div>`;
   }
 
-  let cur = { app: null, tab: 'wall' };
   let painting = false;
   /** Perpiešia langą. Atidedama: keičiant lauką (change kyla ir iš blur) turinio negalima keisti to paties įvykio metu. */
   function repaint() {
@@ -161,11 +177,18 @@
     if (msg && A.toast) A.toast(msg);
   }
   function act(el, ev) {
-    const A = cur.app, p = A && A.p, a = el.dataset.st, kind = cur.tab;
+    const A = cur.app, p = A && A.p, a = el.dataset.st || '', kind = cur.tab;
     if (!p) return;
     if (a === 'tab') { cur.tab = el.dataset.tab; repaint(); return; }
+    if (extra(kind) && el.dataset.sx != null) {
+      const r = extra(kind).act ? extra(kind).act(el, A, ev) : null;
+      if (r === 'close') { const d = document.getElementById('dlg'); if (d && d.open) d.close('ok'); } else if (r === true) changed(); else if (r === 'paint') repaint();
+      return;
+    }
     if (a === 'cut3d') { const d = document.getElementById('dlg'); if (d && d.open) d.close('ok'); if (A.v3 && A.v3.statybSet) A.v3.statybSet({ cut: true, kind: S.KINDS[kind] ? kind : null }); return; }
     if (a === 'n50') { if (ev !== 'change') return; S.setN50(p, el.value); changed(); return; }
+    if (a === 'planCalc') { el.disabled = true; el.textContent = 'Skaičiuojama…'; const t = el.dataset.target; setTimeout(() => { try { S.energyPlan(p, t); } catch (x) { console.warn(x); } repaint(); }, 30); return; }
+    if (a === 'plan') { const n = S.energyPlanApply(p, el.dataset.target); if (n) changed(`Pritaikyta priemonių: ${n}. Atšaukti – Ctrl+Z.`); return; }
     if (!S.KINDS[kind]) return;
     if (a === 'preset') {
       if (ev !== 'change') return;
@@ -194,11 +217,15 @@
   }
 
   S.html = html;
+  S.repaint = repaint;
   S.open = function (app, tab) {
     app = app || N.App;
     if (!app || !app.p || !app.dialog) return;
     css();
-    cur = { app, tab: TABS.includes(tab) ? tab : cur.tab || 'wall' };
+    cur.app = app;
+    cur.tab = TABS.includes(tab) ? tab : TABS.includes(cur.tab) ? cur.tab : 'wall';
+    const dl = document.getElementById('dlg');
+    if (dl && dl.open && dl.querySelector('.statyb')) { repaint(); return; } // jau atidarytas – tik perpiešiamas (kitas skirtukas ar pasikeitęs projektas)
     app.dialog(html(app.p, cur.tab));
   };
 
@@ -208,8 +235,8 @@
     const f = document.getElementById('dlgf');
     if (f && !f._statyb) {
       f._statyb = true;
-      f.addEventListener('click', (e) => { const b = e.target.closest('.statyb button[data-st]'); if (b) { e.preventDefault(); act(b, 'click'); } });
-      f.addEventListener('change', (e) => { const b = e.target.closest('.statyb [data-st]'); if (b && b.tagName !== 'BUTTON') act(b, 'change'); });
+      f.addEventListener('click', (e) => { const b = e.target.closest('.statyb button[data-st], .statyb button[data-sx]'); if (b) { e.preventDefault(); act(b, 'click'); } });
+      f.addEventListener('change', (e) => { const b = e.target.closest('.statyb [data-st], .statyb [data-sx]'); if (b && b.tagName !== 'BUTTON') act(b, 'change'); });
       f.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest('.statyb input')) { e.preventDefault(); e.target.blur(); } }); // Enter neuždaro lango – tik įrašo lauką
     }
     const menu = document.getElementById('menu');

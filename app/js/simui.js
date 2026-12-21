@@ -659,7 +659,7 @@
   B.ganttHtml = function (m) {
     const st = m.plan.stages, cs = m.ctx.stages, W = 640, L = 190, H = 20, top = 22, tot = Math.max(1, m.plan.total, ...st.map((s) => s.end)), sx = (d) => L + ((W - L - 8) * d) / tot;
     const idx = new Map(cs.map((c, i) => [c.id, i]));
-    let g = `<svg viewBox="0 0 ${W} ${top + st.length * H + 8}" width="100%" role="img" aria-label="${esc(t('Ganto grafikas'))}" style="max-width:100%">`;
+    let g = `<svg viewBox="0 0 ${W} ${top + st.length * H + 44}" width="100%" role="img" aria-label="${esc(t('Ganto grafikas'))}" style="max-width:100%">`;
     const step = tot > 400 ? 120 : tot > 200 ? 60 : 30;
     for (let d = 0; d <= tot; d += step) { const dd = S.wdDate(m.plan.startDate, d); g += `<line x1="${sx(d)}" y1="${top - 4}" x2="${sx(d)}" y2="${top + st.length * H}" stroke="#d0d4da" stroke-width=".6"/><text x="${sx(d) + 2}" y="12" font-size="9" fill="#6b7280">${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}</text>`; }
     st.forEach((s, i) => {
@@ -667,10 +667,16 @@
       g += `<text x="2" y="${y + 13}" font-size="10" fill="currentColor">${esc(t(s.name).slice(0, 30))}</text>`;
       if (s.ready < s.start) g += `<rect x="${sx(s.ready)}" y="${y + 6}" width="${Math.max(1, sx(s.start) - sx(s.ready))}" height="6" fill="#e3d3a8"><title>${esc(t('laukimas'))}</title></rect>`;
       g += `<rect x="${sx(s.start)}" y="${y + 3}" width="${Math.max(2, sx(s.end) - sx(s.start))}" height="${H - 8}" rx="3" fill="${s.heat > 0 ? '#e8590c' : s.cold > 0 ? '#5aa9e6' : '#3b6fb6'}"><title>${esc(t(s.name))}: ${Math.round(s.start)}–${Math.round(s.end)} d. d.</title></rect>`;
+      if (s.crew) g += `<text x="${sx(s.end) + 3}" y="${y + 14}" font-size="8" fill="#374151">${fN(s.crew, 1)} ${esc(t('žm.'))}</text>`;
       ((c && c.deps) || []).forEach((dep) => { const j = typeof dep === 'number' ? dep : idx.get(dep); if (j == null || !st[j]) return; const e0 = st[j]; g += `<path d="M${sx(e0.end)} ${top + j * H + H / 2 - 1} L${sx(e0.end) + 4} ${top + j * H + H / 2 - 1} L${sx(s.start) - 3} ${y + H / 2 - 1}" stroke="#374151" stroke-width=".8" fill="none" marker-end="url(#ar)"/>`; });
     });
+    // žiemos (gruod.–vas.) fonas ir brigadų lygiagretumas: Σ aktyvių etapų brigadų pagal darbo dieną
+    const occ = []; for (let d = 0; d <= Math.ceil(tot); d += Math.max(1, Math.round(tot / 160))) occ.push([d, st.reduce((a, x) => a + (d >= x.start && d < x.end ? (x.crew || 0) : 0), 0)]);
+    const mxo = Math.max(1, ...occ.map((o) => o[1])), by0 = top + st.length * H + 34;
+    g += `<text x="2" y="${top + st.length * H + 16}" font-size="10" fill="currentColor">${esc(t('Brigadų užimtumas (žm.)'))} ≤ ${fN(mxo, 1)}</text><polyline fill="#cfe3f7" stroke="#3b6fb6" stroke-width=".8" points="${sx(0)},${by0} ${occ.map(([d, v]) => `${sx(d)},${by0 - (v / mxo) * 26}`).join(' ')} ${sx(occ[occ.length - 1][0])},${by0}"/>`;
+    for (let d = 0; d <= tot; d++) { const dt = S.wdDate(m.plan.startDate, d), mo = dt.getMonth(); if ((mo === 11 || mo <= 1) && dt.getDate() <= 7 && (d === 0 || S.wdDate(m.plan.startDate, d - 1).getMonth() !== mo)) { const dEnd = Math.min(tot, d + 21); g += `<rect x="${sx(d)}" y="${top - 4}" width="${Math.max(1, sx(dEnd) - sx(d))}" height="${st.length * H + 4}" fill="#5aa9e6" opacity=".12"><title>${esc(t('Žiema – lėtesni lauko darbai'))}</title></rect>`; } }
     g += `<defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z" fill="#374151"/></marker></defs></svg>`;
-    return `<div style="overflow-x:auto">${g}</div><p class="mu">${t('Mėlyna – darbai, oranžinė – šildymo sezonas, šviesiai mėlyna – šaltis, smėlio – laukimas. Rodyklės – priklausomybės tarp etapų. Pradžia {d}.', { d: esc(dStr(new Date(m.plan.startDate))) })}</p>`;
+    return `<div style="overflow-x:auto">${g}</div><p class="mu">${t('Mėlyna – darbai, oranžinė – šildymo sezonas, šviesiai mėlyna – šaltis, smėlio – laukimas ir technologinės pertraukos (betono brandinimas, tinko / lyginamojo sluoksnio džiūvimas). Rodyklės – priklausomybės; šalia juostos – brigada; fone – žiemos mėnesiai; apačioje – brigadų lygiagretumas. Pradžia {d}.', { d: esc(dStr(new Date(m.plan.startDate))) })}</p>`;
   };
   /** Pirkimų sąrašas pagal etapus ir datas: kiekviena sąmatos medžiagų eilutė priskiriama pirmam grafiko etapui, kuris ją apima; „užsakyti iki“ = pradžia − pristatymo laikas. */
   const LEAD = { openings: 35, roof: 14, mep: 14, furniture: 28, facade: 10 };
@@ -695,9 +701,50 @@
     const mk = N.Pro ? +N.Pro.s.markup || 0 : 0, on = !!(N.Pro && N.Pro.on);
     const rows = N.STAGES.filter((st) => st.key !== 'extras').map((st) => { const ls = m.e.lines.filter((l) => l.stage === st.key); return { name: stName(st.key), m: ls.reduce((a, l) => a + l.m, 0), d: ls.reduce((a, l) => a + l.d, 0), t: ls.reduce((a, l) => a + l.t, 0) }; }).filter((r) => r.t);
     const T = rows.reduce((a, r) => a + r.t, 0), cl = (v) => v * (1 + mk / 100);
-    return `<table class="ovt"><thead><tr><th>${t('Etapas')}</th><th style="text-align:right">${t('Medžiagos')}</th><th style="text-align:right">${t('Darbai')}</th><th style="text-align:right">${t('Savikaina')}</th><th style="text-align:right">${t('Kaina klientui')}</th><th style="text-align:right">${t('Pelnas')}</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td style="text-align:right">${Eu(r.m)}</td><td style="text-align:right">${Eu(r.d)}</td><td style="text-align:right">${Eu(r.t)}</td><td style="text-align:right">${Eu(cl(r.t))}</td><td style="text-align:right">${Eu(cl(r.t) - r.t)}</td></tr>`).join('')}</tbody><tfoot><tr><td><b>${t('Iš viso')}</b></td><td></td><td></td><td style="text-align:right"><b>${Eu(T)}</b></td><td style="text-align:right"><b>${Eu(cl(T))}</b></td><td style="text-align:right"><b>${Eu(cl(T) - T)}</b></td></tr></tfoot></table><p class="mu">${t('Antkainis {k} % (Dokumentai → Statybininkas){x}. Savikaina – sąmatos suma su rinka +10 %.', { k: mk, x: on ? '' : ' – ' + t('įrankis išjungtas, rodoma pagal nustatytą antkainį') })}</p>`;
+    return `<table class="ovt"><thead><tr><th>${t('Etapas')}</th><th style="text-align:right">${t('Medžiagos')}</th><th style="text-align:right">${t('Darbai')}</th><th style="text-align:right">${t('Savikaina')}</th><th style="text-align:right">${t('Kaina klientui')}</th><th style="text-align:right">${t('Pelnas')}</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td style="text-align:right">${Eu(r.m)}</td><td style="text-align:right">${Eu(r.d)}</td><td style="text-align:right">${Eu(r.t)}</td><td style="text-align:right">${Eu(cl(r.t))}</td><td style="text-align:right">${Eu(cl(r.t) - r.t)}</td></tr>`).join('')}</tbody><tfoot><tr><td><b>${t('Iš viso')}</b></td><td></td><td></td><td style="text-align:right"><b>${Eu(T)}</b></td><td style="text-align:right"><b>${Eu(cl(T))}</b></td><td style="text-align:right"><b>${Eu(cl(T) - T)}</b></td></tr></tfoot></table><p><button type="button" class="btn sm pri" data-bpoffer="1">${t('Pasiūlymo PDF su etapais')}</button> <span class="mu">${t('Savikaina pagal jūsų darbo įkainius')}: ${Eu(T - B.rates(m.e).reduce((a, r) => a + r.d, 0) + B.rates(m.e).reduce((a, r) => a + r.mine, 0))}</span></p><p class="mu">${t('Antkainis {k} % (Dokumentai → Statybininkas){x}. Savikaina – sąmatos suma su rinka +10 %.', { k: mk, x: on ? '' : ' – ' + t('įrankis išjungtas, rodoma pagal nustatytą antkainį') })}</p>`;
   };
-  const SECT = [['mat', 'Medžiagų žiniaraštis pagal etapus (m³, m², vnt.)', 'matHtml'], ['lab', 'Darbo valandos ir brigados', 'labHtml'], ['gantt', 'Grafikas (Ganto juosta su priklausomybėmis)', 'ganttHtml'], ['buy', 'Pirkimų sąrašas pagal etapus ir datas', 'buyHtml'], ['cost', 'Savikaina ir kaina klientui', 'costHtml']];
+  /* Pinigų srautas pagal mėnesius (savikaina ir kaina klientui). */
+  B.cashHtml = function (m) {
+    const c = S.cash(m.plan), mk = N.Pro ? +N.Pro.s.markup || 0 : 0;
+    return `<div class="cashw">${c.svg}</div><table class="ovt"><thead><tr><th>${t('Mėnuo')}</th><th style="text-align:right">${t('Savikaina')}</th><th style="text-align:right">${t('Kaupiamoji')}</th><th style="text-align:right">${t('Kaina klientui')}</th><th style="text-align:right">${t('Kaupiamoji klientui')}</th></tr></thead><tbody>${c.months.map((r) => `<tr><td>${r.year}-${String(r.month + 1).padStart(2, '0')}</td><td style="text-align:right">${Eu(r.cost)}</td><td style="text-align:right">${Eu(r.cum)}</td><td style="text-align:right">${Eu(r.cost * (1 + mk / 100))}</td><td style="text-align:right">${Eu(r.cum * (1 + mk / 100))}</td></tr>`).join('')}</tbody></table><p class="mu">${t('Pinigų srautas – pagal etapų mokėjimo grafiką; antkainis {k} %.', { k: mk })}</p>`;
+  };
+  /* Darbo įkainių lentelė (€/val. pagal specialybę) – statybininkas gali keisti; saugoma N.Pro.s.rates (įmonės nustatymuose). Numatytasis = sąmatos įkainis (darbas € ÷ valandos). */
+  const SPEC = [['found', 'Žemės ir betono darbai (betonuotojas)'], ['prep', 'Paruošiamieji, dokumentai'], ['shell', 'Mūrininkas / karkasininkas'], ['roof', 'Stogdengys'], ['openings', 'Langų ir durų montuotojas'], ['mep', 'Santechnikas / elektrikas'], ['facade', 'Fasadininkas'], ['interior', 'Apdailininkas (tinkuotojas, dažytojas)'], ['furniture', 'Baldų montuotojas'], ['landscape', 'Aplinkos darbininkas']];
+  B.rates = function (e) {
+    const R = (N.Pro && N.Pro.s && N.Pro.s.rates) || {};
+    return SPEC.map(([k, name]) => { const ls = e.lines.filter((l) => l.stage === k), h = ls.reduce((a, l) => a + l.h, 0), d = ls.reduce((a, l) => a + l.d, 0), imp = h > 0 ? d / h : 0, own = +R[k] > 0 ? +R[k] : null; return { k, name, h, d, imp, own, mine: own != null ? own * h : d }; }).filter((r) => r.h > 0 || r.d > 0);
+  };
+  B.ratesHtml = function (m) {
+    const rows = B.rates(m.e), td = rows.reduce((a, r) => a + r.d, 0), tm = rows.reduce((a, r) => a + r.mine, 0);
+    return `<table class="ovt"><thead><tr><th>${t('Specialybė / etapai')}</th><th style="text-align:right">${t('Darbo val.')}</th><th style="text-align:right">${t('Sąmatos €/val.')}</th><th style="text-align:right">${t('Jūsų €/val.')}</th><th style="text-align:right">${t('Darbas pagal sąmatą')}</th><th style="text-align:right">${t('Darbas pagal jūsų įkainį')}</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(t(r.name))}</td><td style="text-align:right">${fN(r.h, 0)}</td><td style="text-align:right">${fN(r.imp, 1)}</td><td style="text-align:right"><input type="number" min="0" step="0.5" data-bprate="${r.k}" value="${r.own != null ? r.own : ''}" placeholder="${fN(r.imp, 1)}" style="width:70px;text-align:right"></td><td style="text-align:right">${Eu(r.d)}</td><td style="text-align:right">${Eu(r.mine)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4"><b>${t('Iš viso')}</b></td><td style="text-align:right"><b>${Eu(td)}</b></td><td style="text-align:right"><b>${Eu(tm)}</b></td></tr></tfoot></table><p class="mu">${t('Palikus tuščią – naudojamas sąmatos įkainis (darbas ÷ valandos). Jūsų įkainiai keičia tik šią lentelę ir savikainą „Savikaina ir kaina klientui“ skiltyje – sąmata ir kaina vartotojui nesikeičia.')}</p>`;
+  };
+  document.addEventListener('change', (ev) => {
+    const i = ev.target; if (!i || !i.matches || !i.matches('input[data-bprate]') || !N.Pro) return;
+    N.Pro.s.rates = Object.assign({}, N.Pro.s.rates || {}); const v = parseFloat(i.value);
+    if (v > 0) N.Pro.s.rates[i.dataset.bprate] = v; else delete N.Pro.s.rates[i.dataset.bprate];
+    if (N.Pro.save) N.Pro.save();
+    document.querySelectorAll('[data-bpb]').forEach((b) => { if (b.dataset.bpb === 'rates' || b.dataset.bpb === 'cost') b.dataset.done = ''; });
+    const box = i.closest('.bpb'); if (box) { try { const m = B.model(A); m.p = A.p; box.innerHTML = B.ratesHtml(m); box.dataset.done = String(A.p._rev); } catch (e) { /* be atnaujinimo */ } }
+  });
+  /** Pasiūlymo PDF su etapais (kaina klientui = savikaina × (1 + antkainis); be lietuviškų diakritikų – paprastas Helvetica). */
+  const ASC = (x) => String(x).replace(/[ąčęėįšųūžĄČĘĖĮŠŲŪŽ²³×–—„“…]/g, (c) => ({ ą: 'a', č: 'c', ę: 'e', ė: 'e', į: 'i', š: 's', ų: 'u', ū: 'u', ž: 'z', Ą: 'A', Č: 'C', Ę: 'E', Ė: 'E', Į: 'I', Š: 'S', Ų: 'U', Ū: 'U', Ž: 'Z', '²': '2', '³': '3', '×': 'x', '–': '-', '—': '-', '„': '"', '“': '"', '…': '...' }[c] || c));
+  B.offerPdf = async function (app) {
+    if (!window.jspdf) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'vendor/jspdf.umd.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    const m = B.model(app); m.p = app.p; const mk = N.Pro ? +N.Pro.s.markup || 0 : 0, s0 = N.Pro ? N.Pro.s : {}, { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' }), M = (v) => ASC(N.fmtMoney(v));
+    let y = 18; doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(ASC(s0.company || 'Statybos pasiulymas'), 14, y); y += 6;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); if (s0.contacts) { doc.text(ASC(s0.contacts), 14, y); y += 5; }
+    doc.text(ASC(`${app.p.name || 'Namas'} - ${new Date().toLocaleDateString(N.LOCALE)}; galioja ${s0.validity || 30} d.`), 14, y); y += 9;
+    const st = m.plan.stages, rows = N.STAGES.filter((x) => x.key !== 'extras').map((x) => { const ls = m.e.lines.filter((l) => l.stage === x.key), tt0 = ls.reduce((a, l) => a + l.t, 0); const sc = st.filter((q) => q.est.includes(x.key)); return { name: stName(x.key), v: tt0 * (1 + mk / 100), from: sc.length ? S.wdDate(m.plan.startDate, Math.min(...sc.map((q) => q.start))) : null, to: sc.length ? S.wdDate(m.plan.startDate, Math.max(...sc.map((q) => q.end))) : null }; }).filter((r) => r.v > 0);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text('Etapas', 14, y); doc.text('Darbai nuo - iki', 100, y); doc.text('Kaina su PVM', 196, y, { align: 'right' }); y += 2; doc.line(14, y, 196, y); y += 5; doc.setFont('helvetica', 'normal');
+    rows.forEach((r) => { doc.text(ASC(r.name), 14, y); if (r.from) doc.text(`${dStr(r.from)} - ${dStr(r.to)}`, 100, y); doc.text(M(r.v), 196, y, { align: 'right' }); y += 6; });
+    const tot = rows.reduce((a, r) => a + r.v, 0); y += 1; doc.line(14, y, 196, y); y += 6; doc.setFont('helvetica', 'bold'); doc.text('Iš viso', 14, y); doc.text(M(tot), 196, y, { align: 'right' }); y += 8; doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
+    const U = N.PriceUnc, pre = U ? m.e.lines.filter((l) => U.isPrelim(l)).reduce((a, l) => a + l.t, 0) / (m.e.total || 1) : 0;
+    doc.text(ASC(`Statybos trukme apie ${fN(m.plan.total, 0)} darbo dienu (su rinka +10 %). Preliminarios kainos sudaro ${fN(pre * 100, 1)} % sumos (intervalas -15...+30 %) - tikslinama sudarant sutarti.`), 14, y, { maxWidth: 182 });
+    doc.save('pasiulymas-su-etapais.pdf'); return { rows: rows.length, total: tot };
+  };
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-bpoffer]'); if (b && A.p) B.offerPdf(A).catch((x) => { if (A.toast) A.toast(String(x.message || x)); }); });
+
+  const SECT = [['mat', 'Medžiagų žiniaraštis pagal etapus (m³, m², vnt.)', 'matHtml'], ['lab', 'Darbo valandos ir brigados', 'labHtml'], ['gantt', 'Grafikas (Ganto juosta su priklausomybėmis)', 'ganttHtml'], ['buy', 'Pirkimų sąrašas pagal etapus ir datas', 'buyHtml'], ['cost', 'Savikaina ir kaina klientui', 'costHtml'], ['cash', 'Pinigų srautas pagal mėnesius', 'cashHtml'], ['rates', 'Darbo įkainių lentelė (€/val.)', 'ratesHtml']];
   B.html = function (app) {
     return `<div class="bpack builder-only" style="margin-top:14px"><h3>${t('Statybininko kiekiai ir darbai')}</h3><p class="mu">${t('Tik statybininko versijoje; skaičiai – iš tos pačios sąmatos ir grafiko, projektas nesikeičia.')}</p>${SECT.map(([k, l]) => `<details class="simd" data-bp="${k}"><summary>${esc(t(l))}</summary><div class="bpb" data-bpb="${k}"></div></details>`).join('')}</div>`;
   };

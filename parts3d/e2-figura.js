@@ -181,7 +181,7 @@
     }
     if (!segs.length) return null;
     const a = ((it.rot || 0) * Math.PI) / 180;
-    return { cx: it.x, cy: it.y, ca: Math.cos(a), sa: Math.sin(a), hw: dd.w / 2 + 5, hd: dd.d / 2 + 5, R: Math.min(dd.w, dd.d) / 2 + 5, spiral: def.stairs === 'spiral', lu: def.stairs === 'L' || def.stairs === 'U', lim: Math.min(dd.w, dd.d) * 0.4, segs, tot, n, z, rise, go: M(tot / n) };
+    return { cx: it.x, cy: it.y, ca: Math.cos(a), sa: Math.sin(a), hw: dd.w / 2 + 5, hd: dd.d / 2 + 5, R: Math.min(dd.w, dd.d) / 2 + 5, spiral: def.stairs === 'spiral', lu: def.stairs === 'L' || def.stairs === 'U', wit: (def.stairs === 'Lw' || def.stairs === 'Uw') && N.stairWinderT ? it : null, lim: Math.min(dd.w, dd.d) * 0.4, segs, tot, n, z, rise, go: M(tot / n) };
   }
   function stairsOf(v, li) {
     const wl = v.wd && v.wd.get(li);
@@ -192,6 +192,7 @@
   }
   /** Pažanga laiptais (neribota: < 0 – prieš pirmą pakopą, > 1 – už viršutinės) arba null, jei taškas ne laiptuose. */
   function stairT(d, x, y) {
+    if (d.wit) return N.stairWinderT(d.wit, [x, y]); // pasukamos pakopos (stairs.js): pakopa pagal jos daugiakampį
     const dx = x - d.cx, dy = y - d.cy, lx = dx * d.ca + dy * d.sa, ly = -dx * d.sa + dy * d.ca;
     if (d.spiral) { if (Math.hypot(lx, ly) > d.R) return null; } else if (Math.abs(lx) > d.hw || Math.abs(ly) > d.hd) return null;
     let bd = Infinity, bs = 0;
