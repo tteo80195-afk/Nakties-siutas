@@ -152,6 +152,16 @@
         h += `<p class="mu">${esc(sm.n + ' ' + t('modulių') + ' · ' + sm.kW + ' kW · ' + sm.area + ' m²')}${sm.n ? '' : ' – ' + esc(t('tinkamo šlaito nėra'))}</p>`;
       }
     }
+    /* terasos variantai (≥ 10) ant plokščio stogo */
+    if (!pitched && ((N.ROOF_TYPES[rec.type] || {}).flat) && rec.type !== 'terrace' && I.roofs.setDeckVariant) {
+      const RO2 = N.RoofGeo.roofObj(p, sel.id), cv = RO2 && RO2.deck && RO2.deck.variant;
+      h += `<div class="f">${esc(t('Terasos variantai'))} (${I.roofs.deckVariants.length})</div><div class="chips">` + I.roofs.deckVariants.map((v) => `<button class="chip${v.id === cv ? ' on' : ''}" data-act="deck-var" data-id="${v.id}">${esc(t(v.name))}</button>`).join('') + '</div>';
+    }
+    /* mansarda su skirtingais nuolydžiais (≥ 10 variantų) */
+    if (sel.id === 'main' && I.roofs.setMansard) {
+      const cm = p.roof && p.roof.type === 'mansard' ? (p.roof.mansard || {}).variant || 'klasikine' : '';
+      h += `<h3>${esc(t('Mansarda su skirtingais nuolydžiais'))} (${I.roofs.mansardVariants.length})</h3><div class="chips">` + I.roofs.mansardVariants.map((v) => `<button class="chip${v.id === cm ? ' on' : ''}" data-act="mansard-var" data-id="${v.id}">${esc(t(v.name))}</button>`).join('') + '</div>';
+    }
     /* karnizų apdaila (pakalės, vėjalentės) */
     if (pitched && sel.id === 'main') {
       const SO = [['', 'Numatytoji'], ['fac-wood-natural', 'Mediena'], ['fac-wood-grey', 'Pilka mediena'], ['fac-paint-white', 'Balta']], FC = [['#3a3d41', 'Grafitas'], ['#f1f0ea', 'Balta'], ['#45322e', 'Ruda'], ['#8d9094', 'Pilka']];
@@ -245,6 +255,8 @@
     }
     if (a === 'solar') { p.exterior = p.exterior || {}; if (b.dataset.id) p.exterior.solar = Object.assign({}, p.exterior.solar, { variant: b.dataset.id, fable: 'saules-elektrine' }); else delete p.exterior.solar; p._rev = (p._rev || 0) + 1; return done(''); }
     if (a === 'solar-kw') { p.exterior = p.exterior || {}; if (p.exterior.solar) { if (+b.dataset.k) p.exterior.solar.kW = +b.dataset.k; else delete p.exterior.solar.kW; p._rev = (p._rev || 0) + 1; } return done(''); }
+    if (a === 'deck-var') { const r = I.roofs.setDeckVariant(p, b.dataset.id, sel.id); return done(r.ok ? '' : t(r.why)); }
+    if (a === 'mansard-var') { const r = I.roofs.setMansard(p, b.dataset.id); return done(r.ok ? '' : t(r.why)); }
     if (a === 'rail') { I.railings.setStyle(p, b.dataset.id); return done(''); }
     if (a === 'att-add') { const r = I.attach.add(p, { kind: ST.att.kind, side: ST.att.side || 'S', w: ST.att.w, d: ST.att.d, level: ST.att.kind === 'balcony' ? (ST.att.low ? 0 : Math.max(1, N.topLevel(p))) : undefined, raised: !!(ST.att.kind === 'balcony' && ST.att.low) }); return done(r.ok ? t('Pridėta') : r.why); }
     if (a === 'ar-add') { const r = N.IsoreArch.add(p, { type: ST.ar.type, variant: ST.ar.variant, side: ST.ar.side, corner: ST.ar.corner }); return done(r.ok ? t('Priestatas pridėtas') : t(r.why)); }
