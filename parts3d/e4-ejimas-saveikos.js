@@ -202,6 +202,8 @@
       // šviestuvas – mažiau svarbus už baldą ar turėklą (atstumas + 150 cm)
       take({ kind: 'lamp', d: lb.d + 150, lamp: lb.l, text: off ? 'įjungti šviesą' : 'išjungti šviesą' });
     }
+    // kiti ĖJIMO failai (e4-ejimas-gyvas.js: automobilis, garažo vartai): E.cands – (v, w, take) => void
+    for (const fn of E.cands || []) { try { fn(this, w, take); } catch (e) { console.warn('ėjimo sąveikos', e); } }
     return best;
   };
   const lampKey = (l) => l.level + ':' + Math.round(l.x * 100) + ':' + Math.round(l.z * 100);
@@ -224,7 +226,7 @@
   /** Dabartinė sąveika (užuominai ir E): sėdint / atsirėmus – „atsistoti“. */
   P._ejCurrent = function () {
     const a = this._ejAct;
-    if (a) return { kind: 'stand', text: a.kind === 'sit' ? (a.swing ? 'nulipti nuo sūpynių' : a.hammock ? 'išlipti iš hamako' : a.bed ? 'atsikelti iš lovos' : a.lie ? 'atsikelti' : a.tub ? 'išlipti iš kubilo' : 'atsistoti') : 'atsitraukti nuo turėklo' };
+    if (a) return { kind: 'stand', text: a.kind === 'sit' ? (a.swing ? 'nulipti nuo sūpynių' : a.hammock ? 'išlipti iš hamako' : a.car ? 'išlipti iš automobilio' : a.bed ? 'atsikelti iš lovos' : a.lie ? 'atsikelti' : a.tub ? 'išlipti iš kubilo' : 'atsistoti') : 'atsitraukti nuo turėklo' };
     const c = this._ejCand;
     if (!c) return null;
     if (c.kind !== 'lamp' && this._ejDoorDist() < c.d) return null; // durys arčiau – E jas atidaro (P)
@@ -235,6 +237,7 @@
     const w = this.walk, a = this._ejAct, c = this._ejCurrent();
     if (!c) return false;
     if (c.kind === 'stand') { if (a.phase !== 'out') { a.phase = 'out'; a.t = 0; } return true; }
+    if (c.run) { const r = c.run.call(this, c); this._ejCand = null; this.dirty = true; return r !== false; } // E.cands veiksmas
     if (c.kind === 'window') {
       const L = this._ejFronts || (this._ejFronts = []);
       let f = L.find((q) => q.key === c.key);
@@ -274,7 +277,7 @@
     if (c.tub && N.EjimasGarsai && N.EjimasGarsai.splash) N.EjimasGarsai.splash(0.5);
     if (c.dining) { try { this._ejDiningMake(c.dining); } catch (e) { console.warn('ėjimo sąveikos', e); } }
     if (c.swing) { try { this._ejSwingMake(c.swing); } catch (e) { console.warn('ėjimo sąveikos', e); } }
-    this._ejAct = { kind: c.kind, lie: !!c.lie, bed: !!c.bed, tub: !!c.tub, dining: c.dining || null, swing: c.swing || null, hammock: !!c.hammock, phase: 'in', t: 0, k: 0, x0: w.x, y0: w.y, b0: w.body != null ? w.body : w.yaw, x1: c.x, y1: c.y, b1: c.body, h: c.h || 0.45, rail: c.rail || null, it: c.it || null };
+    this._ejAct = { kind: c.kind, lie: !!c.lie, bed: !!c.bed, tub: !!c.tub, dining: c.dining || null, swing: c.swing || null, hammock: !!c.hammock, car: c.car || null, phase: 'in', t: 0, k: 0, x0: w.x, y0: w.y, b0: w.body != null ? w.body : w.yaw, x1: c.x, y1: c.y, b1: c.body, h: c.h || 0.45, rail: c.rail || null, it: c.it || null };
     w.vx = w.vy = 0; w.path = null;
     this._ejCand = null; this.dirty = true;
     return true;
@@ -311,9 +314,9 @@
         let bx = a.kind === 'sit' ? a.x1 + Math.cos(a.b1) * out : a.x1 - Math.cos(a.b1) * 15, by = a.kind === 'sit' ? a.y1 + Math.sin(a.b1) * out : a.y1 - Math.sin(a.b1) * 15;
         if (a.lie) { bx = a.x0; by = a.y0; }
         if (a.dining) { bx = a.x1 - Math.cos(a.b1) * 30; by = a.y1 - Math.sin(a.b1) * 30; } // atsistojama atgal nuo stalo
-        if (a.swing || a.hammock) { bx = a.x0; by = a.y0; } // grįžtama ten, iš kur prieita
+        if (a.swing || a.hammock || a.car) { bx = a.x0; by = a.y0; } // grįžtama ten, iš kur prieita
         w.x = a.x1 + (bx - a.x1) * e; w.y = a.y1 + (by - a.y1) * e; a.k = 1 - e;
-        if (u >= 1) { this._ejAct = null; if (this._ejDin) this._ejDiningEnd(); if (this._ejSwg) this._ejSwingEnd(); }
+        if (u >= 1) { this._ejAct = null; if (this._ejDin) this._ejDiningEnd(); if (this._ejSwg) this._ejSwingEnd(); if (a.car && E.carOut) E.carOut(this, a); }
       }
       // sūpynės / hamakas: svyravimas (sūpynės – svyruoklė T ≈ 2,5 s, amplitudė įsibėgėja; hamakas – ±3°, ~4 s)
       if (a && (a.swing || a.hammock)) {
@@ -587,6 +590,9 @@
       setB(i === 0 ? 10 : 13, an.x, an.y, an.z, new T.Quaternion().setFromAxisAngle(_Z, Math.PI / 2 - 0.2));
     }
   }
+  // gyventojams (e4-ejimas-gyventojai.js): tos pačios pozos – kaulų { p, q } masyvas (bendras, perrašomas kito kvietimo)
+  E._sitPose = (s) => { sitPose(s); return SP; };
+  E._liePose = (s, be) => { liePose(s, be); return SP; };
   P._ejActPose = function (S, bones, H, dt, armIK) {
     const a = this._ejAct;
     if (!a || a.k <= 0.001) return;
