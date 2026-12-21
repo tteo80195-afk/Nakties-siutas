@@ -21,12 +21,13 @@
   // vidaus parametrai pagal kokybės lygį (Žemoje nėra SSAO – aplinkos šviesa kiek stipresnė, kad kampai nebūtų juodi)
   const IN = {
     // env – dangaus IBL daugiklis; probe – kai aplinka jau vidaus zondas (P, Vidutinė / Aukšta): jis pats tamsesnis, todėl beveik nemažinamas
-    low: { env: 0.45, probe: 1, hemi: 0.6, sun: 1.4, exp: 1.2, bounce: 0.6 },
-    med: { env: 0.45, probe: 0.62, hemi: 0.6, sun: 1.45, exp: 1.38, bounce: 0.7 },
-    high: { env: 0.45, probe: 0.6, hemi: 0.6, sun: 1.5, exp: 1.4, bounce: 0.75 },
+    // ACES (Vidutinė / Aukšta, apdorojimo pase) šviesias dėmes suspaudžia švelniai – saulę galima kelti nepersišviečiant
+    low: { env: 0.36, probe: 1, hemi: 0.45, sun: 2.5, exp: 1.12, bounce: 0.65, nb: 1.6 },
+    med: { env: 0.4, probe: 0.42, hemi: 0.42, sun: 2.4, exp: 1.3, bounce: 0.75, nb: 1.4 },
+    high: { env: 0.4, probe: 0.4, hemi: 0.4, sun: 2.5, exp: 1.3, bounce: 0.8, nb: 1.2 },
   };
   N.GV_INTERIOR = IN;
-  const BOUNCE = new T.Color('#e8c9a2'); // šilta atšvaitų spalva (medinės grindys, saulė)
+  const BOUNCE = new T.Color('#f0cfa4'); // šilta atšvaitų spalva (medinės grindys, saulė)
   const CEIL_DIM = new T.Color('#c9d3df');
 
   P._gvInside = function () {
@@ -102,7 +103,7 @@
   { const fit0 = P._fitSun; if (typeof fit0 === 'function') P._fitSun = function () {
     const r = fit0.apply(this, arguments);
     const g = this._gv;
-    if (!(g && g.k > 0.5 && this.gfxLevel === 'low' && this.p)) return r;
+    if (!(g && g.k > 0.5 && this.gfxLevel === 'low' && this.p)) { if (g && g.fitIn) { g.fitIn = false; this.sun.shadow.normalBias = 0.03; this.sun.shadow.bias = -0.0004; } return r; }
     const b = this._bbox();
     if (!b || !isFinite(b.x0)) return r;
     const sun = this.sun, sc = sun.shadow.camera;
@@ -112,6 +113,10 @@
     sun.target.position.copy(c);
     sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.near = 1; sc.far = 120;
     sc.updateProjectionMatrix();
+    // bias pagal tekselio dydį: aštrus kraštas be „šešėlių spuogų“ (normalBias ~1,6 tekselio)
+    const tx = (2 * R) / sun.shadow.mapSize.x;
+    sun.shadow.normalBias = Math.min(0.03, tx * IN.low.nb); sun.shadow.bias = -0.0002;
+    g.fitIn = true;
     sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
     sun.shadow.needsUpdate = true;
     return r;
@@ -159,4 +164,90 @@
     g.userHour = true; this._dl0 = null;
     return this.setDaylight({ hour: h });
   };
+
+  /* ---------- Vakaras: šviestuvų šešėliai (Vidutinė – artimiausias, Aukšta – 2 artimiausi; Žema – be) ----------
+   * P (e3-grafika.js) šešėlį įjungia tik keičiant lygį, o šviestuvų šviesos sukuriamos vėliau (_setNight) – todėl naktį šešėlių nebūdavo.
+   * Įjungiama iškart sukūrus šviesas (tas pats šeiderių perkompiliavimas, kaip naujoms šviesoms), žemėlapis 512, perpiešiamas tik
+   * pasikeitus šviestuvui ar scenai. */
+  const LAMP_SH = { low: 0, med: 1, high: 2 };
+  P._gvLampShadows = function () {
+    const n = LAMP_SH[this.gfxLevel] || 0, Ls = this.lampLights || [];
+    let ch = false;
+    Ls.forEach((L, i) => {
+      const on = i < n;
+      if (L.castShadow === on) return;
+      L.castShadow = on; ch = true;
+      if (on) { L.shadow.mapSize.set(512, 512); L.shadow.bias = -0.002; L.shadow.normalBias = 0.02; L.shadow.camera.near = 0.45; /* šviestuvo gaubtas šešėlio nemeta */ L.shadow.autoUpdate = false; L.shadow.needsUpdate = true; }
+    });
+    if (ch && this._recompile) this._recompile();
+    return ch;
+  };
+  { const sn = P._setNight; if (typeof sn === 'function') P._setNight = function () { const had = !!(this.lampLights && this.lampLights.length); const r = sn.apply(this, arguments); if (!had && this.lampLights && this.lampLights.length) this._gvLampShadows(); return r; }; }
+  { const al = P._applyLevel; if (typeof al === 'function') P._applyLevel = function () { const r = al.apply(this, arguments); if (this.lampLights && this.lampLights.length) this._gvLampShadows(); return r; }; }
+  { const rb = P.rebuild; if (typeof rb === 'function') P.rebuild = function () { const r = rb.apply(this, arguments); (this.lampLights || []).forEach((L) => { if (L.castShadow) L.shadow.needsUpdate = true; }); return r; }; }
+
+  /* ---------- Paros laiko slankiklis grafikos langelyje (#v3pop, P ui-shell.js – tik apgaubiamas renderPop3) ---------- */
+  const fmtH = (h) => { const m = Math.round(h * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  function hookShell() {
+    const S = N.Shell;
+    if (!S || typeof S.renderPop3 !== 'function' || S._gvPop) return;
+    S._gvPop = true;
+    const r0 = S.renderPop3;
+    S.renderPop3 = function () {
+      const ae = document.activeElement;
+      if (ae && ae.id === 'v3hour') return; // tempiant slankiklį langelis neperpiešiamas
+      const res = r0.apply(this, arguments);
+      try {
+        const A = this.app, v = A && A.v3, pop = document.getElementById('v3pop');
+        if (!v || !v.setUserHour || !pop || pop.querySelector('#v3hour')) return res;
+        const tt = (x) => (N.t ? N.t(x) : x);
+        const q = pop.querySelector('#v3q');
+        const host = q ? q.closest('label') : null;
+        const h = v.daylight ? v.daylight.hour : 14;
+        const wrap = document.createElement('label');
+        wrap.className = 'f';
+        wrap.innerHTML = `${tt('Paros laikas')} <output id="v3hourv">${fmtH(h)}</output><input id="v3hour" type="range" min="5" max="23.5" step="0.25" value="${h}" aria-label="${tt('Paros laikas (saulė, vakaras su šviestuvais)')}">`;
+        if (host && host.parentNode) host.parentNode.insertBefore(wrap, host.nextSibling); else pop.appendChild(wrap);
+        const inp = wrap.querySelector('input'), out = wrap.querySelector('output');
+        inp.addEventListener('input', () => { const x = +inp.value; out.textContent = fmtH(x); v.setUserHour(x); });
+      } catch (e) { console.warn('GRAFIKA-V laikas', e); }
+      return res;
+    };
+  }
+  if (document.readyState === 'complete') setTimeout(hookShell, 0); else window.addEventListener('load', hookShell);
+  { const sp = P.setProject; if (typeof sp === 'function') P.setProject = function () { hookShell(); return sp.apply(this, arguments); }; }
+
+  /* ---------- Aštresni šešėliai viduje (Vidutinė / Aukšta): artima kaskada mažesnė (5 / 6 m), bias pagal tekselį ---------- */
+  const NEAR_IN = { med: { near: 5, nearMap: 2048 }, high: { near: 6, nearMap: 2048 } };
+  { const sn0 = P._shadowNear; if (typeof sn0 === 'function') P._shadowNear = function () {
+    const g = this._gv, q = N.GFX_LEVELS && N.GFX_LEVELS[this.gfxLevel], o = NEAR_IN[this.gfxLevel];
+    if (!(g && g.k > 0.5 && q && o && q.near)) return sn0.apply(this, arguments);
+    const s0 = { near: q.near, nearMap: q.nearMap };
+    q.near = o.near; q.nearMap = o.nearMap;
+    try { return sn0.apply(this, arguments); } finally {
+      q.near = s0.near; q.nearMap = s0.nearMap;
+      const L = this.sunNear;
+      if (L && L.castShadow) { const tx = (2 * o.near) / L.shadow.mapSize.x, nb = tx * (IN[this.gfxLevel] || IN.med).nb; if (Math.abs(L.shadow.normalBias - nb) > 1e-5) { L.shadow.normalBias = nb; L.shadow.bias = -0.0002; L.shadow.needsUpdate = true; } }
+    }
+  }; }
+
+  /* ---------- ACES viduje (apdorojimo pase, Vidutinė / Aukšta) ----------
+   * Numatytasis Neutral (REN-02, katalogo spalvos) lieka lauke ir Žemoje; viduje, kai vartotojas tonų nekeitė, sudėjimo pasas
+   * naudoja ACES Filmic – saulės dėmės ir lempos suspaudžiamos švelniai (be perdegimo), šešėliai sodresni. Ekspozicija
+   * perskaičiuojama pagal a-tone.js bazes (Neutral 1,3 → ACES 1,0; viduje ÷1,0), scenos medžiagos neperkompiliuojamos. */
+  { const po = P._post; if (typeof po === 'function') P._post = function () {
+    const g = this._gv, tn = this.getTone ? this.getTone() : null, q = arguments[0];
+    // SSAO kampuose viduje stipresnis (aplinkos šviesa silpnesnė, todėl kampų tamsinimas turi būti aiškesnis)
+    if (g && g.k > 0.5 && q && q.ao > 0) { const ao0 = q.ao; q.ao = Math.min(0.95, ao0 + 0.2); try { return this._gvPostTone(po, arguments, tn); } finally { q.ao = ao0; } }
+    return this._gvPostTone(po, arguments, tn);
+  };
+  P._gvPostTone = function (po, args, tn) {
+    const g = this._gv;
+    if (!(g && g.k > 0.5 && tn && tn.mode === 'neutral' && !this.toneMode && !this._gvNoAces)) return po.apply(this, args);
+    const r = this.renderer, ex0 = r.toneMappingExposure, gt = this.getTone;
+    this.getTone = () => ({ mode: 'aces', ev: tn.ev });
+    r.toneMappingExposure = ex0 / 1.0; // ACES bazė 1,0 vs Neutral 1,3 – viduje kiek šviesiau (tamsūs kampai lieka)
+    try { return po.apply(this, args); } finally { r.toneMappingExposure = ex0; delete this.getTone; if (this.getTone !== gt) this.getTone = gt; }
+  };
+  }
 })();
