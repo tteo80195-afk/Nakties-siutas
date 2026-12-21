@@ -30,10 +30,11 @@ Testai nieko netaiso: kiekviena eilutė nurodo sritį (`docs/KOMANDA.md` 2 sk.),
 | Kliūtys – kiaurai baldų | laukia (daee8c9: **0 / 388**) | – | – |
 | Kliūtys – į laiptų angą iš šono | laukia (daee8c9: **7 / 7 = 100 %**, įkrentama 1,4–2,9 m) | **P** | `parts3d/e-view.js` (turėklai – ne kliūtis) |
 | Kliūtys – pro tvorą | laukia (daee8c9: **45 / 45 = 100 %**) | **P** (L – tvoros duomenys) | `parts3d/e-view.js` `walkData` |
-| Vaikščiojimas – kiaurai sienas šalia durų (V1) | laukia (1b05361: visuose šablonuose; P pataisė `at.o.w`) | P | `parts3d/e-view.js` |
-| Vaikščiojimas – trečiu asmeniu veikėjas nematomas (V2) | laukia | P | `parts3d/e-view.js` `_thirdFree` |
-| Vaikščiojimas – „spustelėk ir eik“ (V3) | laukia (1b05361: 2 a. maršrutai įkrenta į laiptų angą) | P | `parts3d/e-view.js` `_route` |
-| Laiptai – U formos (miesto-3) | laukia (daee8c9: užlipama, **nenulipama**) | **P** | `parts3d/e-view.js` `_floorAt` / `stairProgress` |
+| Vaikščiojimas – kiaurai sienas šalia durų (V1) | **1 / 190 (0,5 %)** – `inf-ma-0r-1m-02` (ab04: visuose šablonuose) | P | `parts3d/e-view.js` |
+| Vaikščiojimas – trečiu asmeniu veikėjas nematomas (V2) | **80 / 784 kadrų (10,2 %)** – prieškambariai, holai, sandėliukai, drabužinės | P | `parts3d/e-view.js` `_thirdFree` |
+| Vaikščiojimas – „spustelėk ir eik“ (V3) | **11 / 52 (21,2 %)** – stringa prie baldų (maršrutas neaplenkia V4 kliūčių), pvz. `dviaukstis-180` virtuvė → kabinetas liko 5,2 m |
+| Vaikščiojimas – pro duris praeinama | **4 / 180 (2,2 %)** nepraeita – 80 cm durys, sustojama ~60 cm prieš (tikėtina baldas prie durų) | P | `parts3d/e-view.js` `_route` |
+| Laiptai – U formos (miesto-3) | **įstringama aikštelėje 1,81 m – neužlipama** (daee8c9: užlipama, nenulipama); tiesūs, L, sraigtiniai, į rūsį – OK | **P** | `parts3d/e-view.js` `_floorAt` / `stairProgress` |
 | Ribos – laukas „Plotis“ 45 / 60 m, „Ilgis“ 200 m, X −50 m (K1) | **už sklypo** 4 šablonuose; tempimas pele – **0** (ištaisyta); atmestas laukas – su paaiškinimu | **P** | `core/apsaugos.js` / skydelio laukai |
 | Ribos – atstumai iki ribų (K2) | **ištaisyta** (neigiamas tik išstumtos pusės) | – | – |
 | Greitas namas (P1) | **30 / 30** derinių su normų įspėjimais (`width` ×53, `str-span` ×39, `area` ×27, `str-bigopen` ×21, `energy` ×19); visi sklype, be lūžimų | **P** | `app/js/p-sablonai.js` vedlys |
@@ -41,7 +42,7 @@ Testai nieko netaiso: kiekviena eilutė nurodo sritį (`docs/KOMANDA.md` 2 sk.),
 | Telefonas 390 px / planšetė 1024 px | **OK 7 / 7** | – | – |
 | **Pasiekiamumas nuo įėjimo** (8 šablonai) | **18 / 97** kambarių nepasiekiami (6 / 8 šablonų): dėl baldų 3 (`g-1-0-3-1` drabužinė, `inf-ma-0r-4m-06` miegamasis, `g-15-1-2-5` kino kambarys), dėl plano 15 (pvz. `inf-ma-0r-2m-01`: 120 cm anga iš holo į virtuvę vaikščiojimo kode nepraeinama – visas 1 a. ir 2 a. nepasiekiami) | **I** (3), **P** (15) | `autofurnish.js`; `parts3d/e-view.js` `walkData` (anga sienoje su 4 kambariais) |
 | Slaptas kambarys (N2) | atidarius įeinama **7 / 8**; uždarius pasiekiama kitu keliu **6 / 8** (slaptas kambarys lieka su įprastomis durimis) | **P** | `app/js/ui-slaptas.js` |
-| Auksiniai vaizdai | laukia; 3 vaizdai **žinomai blogi** (veikėjas valgomojo stale / kėdėse) – krenta, kol neištaisyta | P | `setCamType(tipas, taškas)` – atsiradimo vieta |
+| Auksiniai vaizdai | **16 / 19**; krenta tik 3 **žinomai blogi** (veikėjas valgomojo stale / kėdėse) – krenta, kol neištaisyta | P | `setCamType(tipas, taškas)` – atsiradimo vieta |
 | Našumas | 2276bd5 laukia (daee8c9: draw calls 263–589, trikampiai 97–205 k, JS 242–257 MB – OK; CPU dalis silpname ×4 23–77 ms > 16; **nutekėjimas** +~64 geometrijos kas šablonų ratą) | P | 3D branduolys (`dispose` keičiant projektą) |
 | FPS ≥ 60 / ≥ 30 | **nepatikrinta** – tik programinis GPU (2–7 FPS); reikia paleisti kompiuteryje su GPU | – | `tests/kokybe-nasumas.js` |
 | katgfx 100 k prekių paieška | 405 ms > 300 ms (koordinatoriaus duomenys) | **P** (KOMANDA: `katgfx/core.js` nepaskirtas) | `app/js/katgfx/core.js` |
