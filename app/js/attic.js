@@ -190,7 +190,10 @@
     const Lw = G.dist(a, b), u = [(b[0] - a[0]) / Lw, (b[1] - a[1]) / Lw], n = [-u[1], u[0]];
     const f = (s) => {
       const x = a[0] + u[0] * s + n[0] * off, y = a[1] + u[1] * s + n[1] * off;
-      const v = mode === 'ceil' ? Math.min(I.H, underI(I, x, y) - I.g) : underI(I, x, y);
+      let v = mode === 'ceil' ? Math.min(I.H, underI(I, x, y) - I.g) : underI(I, x, y);
+      // FABLE-B (kritikas 31, BAIGTA A): taškas ne po pagrindiniu stogu (kambarys po atskiru stogu – underI = Infinity) – siena yra pilno aukšto
+      // (aukšto aukštis + 25 cm, kaip core/facade.js ne pastogės sienai), o ne „iki ribos“: su riba 99 999 cm fasadas ir mūras būdavo 1 km aukščio
+      if (!isFinite(v)) v = I.H + 25;
       return Math.max(0, Math.min(cap, v));
     };
     const st = 5, pts = [];

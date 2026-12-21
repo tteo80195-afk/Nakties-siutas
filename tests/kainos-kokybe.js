@@ -24,8 +24,8 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
   chk(Math.abs(+strip - R.prem.est) <= 1, 'kainos juosta perskaičiuota pagal Premium', { strip, est: R.prem.est });
   const act = await pg.evaluate(() => document.querySelector('#panel [data-lvq="prem"]').classList.contains('pri'));
   chk(act, 'aktyvus lygis paryškintas');
-  const df = await pg.evaluate(async () => { const d = document.querySelector('#panel details[data-lvdiff]'); d.open = true; d.dispatchEvent(new Event('toggle')); await new Promise((r) => setTimeout(r, 1500)); const b = d.querySelector('.lvd'); return { rows: b.querySelectorAll('tbody tr').length, delta: (b.textContent.match(/[+−][\d  ]+ €/g) || []).length, head: [...b.querySelectorAll('th')].map((x) => x.textContent) }; });
-  chk(df.rows === 8 && df.delta >= 10 && df.head.length === 4, 'skiltis „Kas keičiasi“: 8 mazgai × 3 lygiai su kainos skirtumais', df);
+  const df = await pg.evaluate(async () => { const d = document.querySelector('#panel details[data-lvdiff]'); d.open = true; d.dispatchEvent(new Event('toggle')); await new Promise((r) => setTimeout(r, 1500)); const b = d.querySelector('.lvd'); return { rows: b.querySelectorAll('tbody tr').length, delta: (b.textContent.match(/[+−][\d  ]+ €/g) || []).length, head: [...b.querySelectorAll('th')].map((x) => x.textContent), cmp: b.querySelectorAll('table:nth-of-type(2) tbody tr').length }; });
+  chk(df.rows === 16 && df.delta >= 10 && df.head.length === 9 && df.cmp === 8, 'skiltis „Kas keičiasi“: 8 mazgai × 3 lygiai su kainos skirtumais + investicijos ir metinių sąnaudų palyginimas (6 šildymo šaltiniai, 2 vėdinimo variantai)', df);
   // Rinksiuosi pats – nieko nekeičia
   await pg.click('#panel [data-lvq="own"]'); await pg.waitForTimeout(500);
   const own = await price();

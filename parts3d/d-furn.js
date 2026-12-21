@@ -156,7 +156,7 @@
      Normal + roughness žemėlapiai gaunami iš aukščio kanalo; kokybė „low“ – be žemėlapių (pigiau). */
   const furnTexMemo = new Map();
   const furnTexOnce = (key, make) => { if (!furnTexMemo.has(key)) furnTexMemo.set(key, make()); return furnTexMemo.get(key); };
-  const furnCanvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
+  const furnCanvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d', { willReadFrequently: true }), w, h); return c; };
   /** Aukščio (R kanalo) paveikslas → normal žemėlapio canvas (apsiaučiantis kraštuose). */
   const furnNormalCanvas = (src, k) => {
     const w = src.width, h = src.height, d = src.getContext('2d').getImageData(0, 0, w, h).data, out = document.createElement('canvas'); out.width = w; out.height = h;

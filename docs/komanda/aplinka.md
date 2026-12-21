@@ -215,3 +215,12 @@ Jei savininkas leis CC BY 4.0: (1) įrašyti į `CLAUDE.md` ir `docs/licencijos.
 - Kadrai prieš/po: `docs/reports/kadrai/aplinka/{baseinas,baseinas-begalybes,kubilas}-{pries,po}-{diena,vakaras,stambiai}.jpg`; generuoja `node tools/aplinka-kadrai.js <scena> <pries|po>`; FPS – `fps.csv` (programinis WebGL, orientacinis).
 - Išjungti: `N.SKVANDUO_OFF = true`. Testai: aplinka-viskas-sklypas, aplinka-detales, materials, aplinka-aplinka3d – OK.
 → P: galima sulieti.
+
+## 27. Baseinas 2 (koordinatoriaus pastabos): vanduo su gyliu, akmens apvadas, begalybės kraštas, aikštelė aplink
+- `parts3d/i-sklypas-vanduo2.js` (naujas modelis `N.FURN_EXT['sk-baseinas']`): 4 formos (stilius pagal variantą): stačiakampis, apvalus, **begalybės** (vanduo be sienelės, žemiau surinkimo latakas su grotelėmis ir plėvele, žemesnė terasa), natūralus (laisva forma, riedulių apvadas).
+- Vanduo (`waterMat(c,tier,depth)`, vanduo.js): gylio gradientas (seklu – skaidru, giliau tamsiau), Frenelis su dangaus atspindžiu, judantys bangų normal žemėlapiai, kaustikai ir **vandens linija ant sienų** (plytelių šeideris). Apvadas – akmens PBR plokštės su siūlėmis ir apvalintu kraštu.
+- Aplink – aikštelė (pagal variantą: trinkelės / keramika 60×60 / terasinė lenta), gultai, skėtis, staliukas, šildymo siurblys, vazonai, gyvatvorė (vid./aukšta); kubilas – tuščiaviduris su vandeniu (SK.hotTub).
+- Numatytasis baseino dydis 900×520 (su aikštele); FABLE katalogo (8×4 m) – aikštelė proporcingai siaurėja. Testas `aplinka-viskas-sklypas`: skydelio „Pridėti“ tikrina mažą tipą (baseinui sklype reikia vietos).
+- Kadrai prieš/po: `docs/reports/kadrai/aplinka/baseinas*-{pries,po}-*.jpg`, `kubilas-*`; `node tools/aplinka-kadrai.js <scena> <pries|po>`.
+- Sodas (naujas): `i-sklypas-daiktai6a-augalai.js` (lapų kortelės, žolių juostos, gėlės, bonsai, akmenys, liepsna, šviesos dėmės) + `i-sklypas-daiktai7.js`: japoniškas sodas su bonsai, dekoratyvinės žolės, gėlynai, fontanai, sodo apšvietimas (12 variantų, 3 kainų lygiai, PBR). Kainos – provizorinės (APL-44 × mult), → K: įkainoti NAM kodus.
+→ P: galima sulieti.

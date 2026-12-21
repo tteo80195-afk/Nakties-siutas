@@ -11,7 +11,7 @@
    "failas": "aplinka.json",
    "kategorija": "aplinka",
    "tipas": "produktai",
-   "irasai": 253
+   "irasai": 326
   },
   {
    "failas": "baldai-variantai.json",
@@ -47,7 +47,7 @@
    "failas": "durys.json",
    "kategorija": "durys",
    "tipas": "produktai",
-   "irasai": 59
+   "irasai": 152
   },
   {
    "failas": "fasadai-variantai.json",
@@ -59,7 +59,7 @@
    "failas": "grindys-variantai.json",
    "kategorija": "grindys",
    "tipas": "variantai",
-   "irasai": 1091
+   "irasai": 1226
   },
   {
    "failas": "grindys.json",
@@ -71,13 +71,13 @@
    "failas": "inzinerija.json",
    "kategorija": "inzinerija",
    "tipas": "produktai",
-   "irasai": 173
+   "irasai": 206
   },
   {
    "failas": "iranga.json",
    "kategorija": "iranga",
    "tipas": "produktai",
-   "irasai": 201
+   "irasai": 238
   },
   {
    "failas": "laiptai-variantai.json",
@@ -107,19 +107,19 @@
    "failas": "langai.json",
    "kategorija": "langai",
    "tipas": "produktai",
-   "irasai": 77
+   "irasai": 329
   },
   {
    "failas": "langu-priedai.json",
    "kategorija": "langu-priedai",
    "tipas": "produktai",
-   "irasai": 98
+   "irasai": 102
   },
   {
    "failas": "lubos-variantai.json",
    "kategorija": "lubos",
    "tipas": "variantai",
-   "irasai": 148
+   "irasai": 192
   },
   {
    "failas": "lubos.json",
@@ -137,7 +137,7 @@
    "failas": "sienos-variantai.json",
    "kategorija": "sienos",
    "tipas": "variantai",
-   "irasai": 476
+   "irasai": 597
   },
   {
    "failas": "sienos.json",
@@ -179,7 +179,7 @@
    "failas": "turekliai.json",
    "kategorija": "turekliai",
    "tipas": "produktai",
-   "irasai": 15
+   "irasai": 40
   },
   {
    "failas": "virtuves-priedai-variantai.json",
