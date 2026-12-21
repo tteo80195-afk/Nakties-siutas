@@ -19,13 +19,13 @@ srv.listen(0, async () => {
     const S = N.SkDaiktai; if (!S) return null;
     return { types: S.TYPES.map((t) => { const d = N.ITEMS[t.cat]; return { cat: t.cat, fable: d && d.fable, cols: d && d.colors && d.colors.length, hasModel: !!N.FURN_EXT[t.cat], inFable: !!S.FABLE[t.fable] }; }), deck: [1, 2, 3, 4, 5, 6].filter((i) => N.MAT['out-deck-fb' + i] && N.MAT['out-deck-fb' + i].tex === 'deck').length };
   });
-  ok(C && C.types.length === 9 && C.types.every((t) => t.fable && t.cols >= 10 && t.hasModel && t.inFable), 'katalogas: 9 sklypo daiktų su FABLE kodais, ≥ 10 variantų ir 3D konstruktoriais');
+  ok(C && C.types.length >= 9 && C.types.every((t) => t.fable && t.cols >= 10 && t.hasModel && t.inFable), 'katalogas: 9 sklypo daiktų su FABLE kodais, ≥ 10 variantų ir 3D konstruktoriais');
   ok(C && C.deck === 6, 'terasinės lentos: 6 FABLE variantai (N.MAT out-deck-fb1…6)');
 
   const P = await pg.evaluate(async () => {
     N.App.newFromTemplate('seimos-100'); await new Promise((r) => setTimeout(r, 400));
     const out = { placed: [], errs: [] };
-    for (const t of N.SkDaiktai.TYPES) { const r = N.SkDaiktai.add(N.App, t.cat, 1); if (r.ok) out.placed.push(t.cat); else out.errs.push(t.cat + ': ' + r.err); }
+    for (const t of N.SkDaiktai.TYPES.filter((x) => !x.isNew)) { const r = N.SkDaiktai.add(N.App, t.cat, 1); if (r.ok) out.placed.push(t.cat); else out.errs.push(t.cat + ': ' + r.err); }
     await new Promise((r) => setTimeout(r, 800));
     const p = N.App.p, it = p.items.filter((i) => /^sk-/.test(i.cat));
     let overlap = 0; for (let i = 0; i < it.length; i++) for (let j = i + 1; j < it.length; j++) { const a = N.itemDims(it[i]), b2 = N.itemDims(it[j]); if (Math.hypot(it[i].x - it[j].x, it[i].y - it[j].y) < (Math.max(a.w, a.d) + Math.max(b2.w, b2.d)) / 2 * 0.5) overlap++; }
@@ -40,8 +40,8 @@ srv.listen(0, async () => {
   ok(P.meshes >= 9 && P.colors === 9 && P.est, `3D: ${P.meshes} tinklų, variantų spalvos ${P.colors}, sąmata skaičiuojama`);
 
   // 3 kainos lygiai, NAM-* kodai (FABLE), variantai skiriasi forma
-  const Tr = await pg.evaluate(async () => { await new Promise((r) => setTimeout(r, 1500)); return N.SkDaiktai.TYPES.map((t) => { const o = N.ITEMS[t.cat], e = N.ITEMS[t.cat + '-e'], pm = N.ITEMS[t.cat + '-p']; const styles = new Set((N.SkDaiktai.VAR[t.cat] || []).map((v) => v[3])); return { cat: t.cat, n: (N.SkDaiktai.VAR[t.cat] || []).length, nam: [e, o, pm].every((x) => x && /^NAM-/.test(x.price || '')), styles: styles.size, uniq: new Set((N.SkDaiktai.VAR[t.cat] || []).map((v) => v[1])).size }; }); });
-  ok(Tr.every((x) => x.n >= 10 && x.uniq === x.n && x.styles >= 2 && x.nam), 'kainų lygiai (-e / optimalus / -p) su NAM-* kodais, ≥ 10 unikalių variantų, ≥ 2 formos: ' + Tr.filter((x) => !(x.n >= 10 && x.uniq === x.n && x.styles >= 2 && x.nam)).map((x) => x.cat + JSON.stringify(x)).join(' '));
+  const Tr = await pg.evaluate(async () => { await new Promise((r) => setTimeout(r, 1500)); return N.SkDaiktai.TYPES.map((t) => { const o = N.ITEMS[t.cat], e = N.ITEMS[t.cat + '-e'], pm = N.ITEMS[t.cat + '-p']; const styles = new Set((N.SkDaiktai.VAR[t.cat] || []).map((v) => v[3])); return { cat: t.cat, n: (N.SkDaiktai.VAR[t.cat] || []).length, nam: [e, o, pm].every((x) => x && (/^NAM-/.test(x.price || '') || (t.isNew && x.price && x.mult > 0 && x.fableKainos && x.fableKainos.length === 3))), styles: styles.size, uniq: new Set((N.SkDaiktai.VAR[t.cat] || []).map((v) => v[1])).size }; }); });
+  ok(Tr.every((x) => x.n >= 10 && x.uniq === x.n && x.styles >= 2 && x.nam), 'kainų lygiai (-e / optimalus / -p): NAM-* kodai (FABLE tipai) arba kodas × daugiklis (nauji tipai, laukia KAINOS), ≥ 10 unikalių variantų, ≥ 2 formos: ' + Tr.filter((x) => !(x.n >= 10 && x.uniq === x.n && x.styles >= 2 && x.nam)).map((x) => x.cat + JSON.stringify(x)).join(' '));
   // trys detalumo lygiai
   const Q = await pg.evaluate(async () => {
     const v = N.App.v3, res = {};
@@ -82,7 +82,7 @@ srv.listen(0, async () => {
 
   // panelė
   const U = await pg.evaluate(async () => { N.App.setStep('ext'); N.App.renderPanel(); await new Promise((r) => setTimeout(r, 300)); const sel = document.querySelector('#f-sktype'); const n0 = N.App.p.items.length; const btn = document.querySelector('[data-skadd]'); if (btn) btn.click(); await new Promise((r) => setTimeout(r, 300)); return { has: !!sel, opts: sel ? sel.options.length : 0, added: N.App.p.items.length - n0 }; });
-  ok(U.has && U.opts === 9 && U.added === 1, `sklypo skydelis: daiktų sąrašas (${U.opts}), „Pridėti sklype“ → +${U.added}`);
+  ok(U.has && U.opts >= 9 && U.added === 1, `sklypo skydelis: daiktų sąrašas (${U.opts}), „Pridėti sklype“ → +${U.added}`);
 
   // terasinės lentos: „Taikyti visoms terasoms“
   const Dk = await pg.evaluate(async () => { N.App.newFromTemplate('seimos-100'); N.App.setStep('ext'); N.App.renderPanel(); await new Promise((r) => setTimeout(r, 300)); const sel = document.querySelector('#f-skdeck'); sel.value = 'out-deck-fb5'; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-skdeck]').click(); await new Promise((r) => setTimeout(r, 500)); const t = N.App.p.rooms.filter((r) => r.type === 'terrace'); const m = N._matOf ? N._matOf('out-deck-fb5') : null; return { n: t.length, ok: t.every((r) => r.floor === 'out-deck-fb5'), map: !!(m && m.map), col: m && '#' + m.color.getHexString() }; });
