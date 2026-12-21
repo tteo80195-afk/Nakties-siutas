@@ -157,7 +157,7 @@
       if ((it.cat === 'recup' && U.recup) || (it.cat === 'heatpump-in' && (!U.heat || U.heat === 'INZ-02' || U.heat === 'INZ-31'))) return;
       if (c.outdoor) return; // V2-E8: lauko daiktai – aplinkos objektai (core/site.js), eilutės pridedamos skyriuje „Aplinka“
       // ARCHITEKTURA-v2 E1: viena daikto kaina – eilutės iš N.Core.itemLines (core/takeoff-items.js; tą pačią sumą rodo katalogo kortelė ir virtuvė)
-      N.Core.itemLines(p, it).forEach((l) => add(l.stage, l.id, l.qty, { mult: l.mult, name: l.name, level: l.level, unit: l.unit, b: l.b }));
+      (N.Core.kItemsWrap && N.Core.kItemsWrap(), N.Core.itemLines(p, it)).forEach((l) => add(l.stage, l.id, l.qty, { mult: l.mult, name: l.name, level: l.level, unit: l.unit, b: l.b }));
     });
     // V2-E4: inžinerija (N.Eng.quantities arba vidurkiai pagal plotą, šildymo šaltinis, vanduo, PV) – core/takeoff.js
     TK.mep(p, TX).forEach(addT);
