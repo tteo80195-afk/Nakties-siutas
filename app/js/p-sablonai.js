@@ -156,7 +156,8 @@
       if (MW.depth) { o.Ht = Math.max(o.Ht, MW.depth); o.Hb = Math.max(o.Hb, MW.depth); } // sekli juosta (kompaktiškas namas)
       // sparnas: jo plotis – sparno patalpų plotis (T formos „Holas į sparną“ – tokio pat pločio)
       const wm = o.wing ? o.wing.rooms.reduce((m, q) => (q[0] !== 'garage' && MW[q[0]] ? Math.max(m, MW[q[0]]) : m), 0) : 0;
-      if (o.wing && wm > o.wing.w) { o.wing.w = wm; bot.forEach((q) => { if (q[0] === 'corridor' && /sparn/i.test(q[1])) q[2] = wm; }); }
+      // tik T formoje (holas į sparną – to paties pločio); U / atriume platesnis sparnas užlipa ant garažo
+      if (o.wing && wm > o.wing.w && d.form === 'T') { o.wing.w = wm; bot.forEach((q) => { if (q[0] === 'corridor' && /sparn/i.test(q[1])) q[2] = wm; }); }
       [o.top, o.bottom].concat(o.upper ? [o.upper.top, o.upper.bottom] : []).forEach((l) => l.forEach((q) => { if (isNum(q[2]) && MW[q[0]] && !(q[3] && q[3].fixed)) q[2] = Math.max(q[2], MW[q[0]]); }));
       // sparno patalpos ilgis (išilgai sparno) – su atsarga: plotas didėja ilginant sparną, ne platinant (plotis riboja holą / durų sieną)
       if (o.wing) o.wing.rooms.forEach((q) => { if (isNum(q[2]) && MW[q[0]] && q[0] !== 'garage') q[2] = Math.max(q[2], MW[q[0]] + 60); });
@@ -284,6 +285,43 @@
     });
     return out;
   }
+  /** K3 / Kokybė (laiptai užtveria duris): prieš kiekvienas duris iš abiejų pusių – laisvas ≥ 90 × 90 cm plotas (durų pločio, jei jos
+      platesnės), kuris nesikerta su laiptų pėdsaku tame aukšte (N.stairHoleParts) ir su laiptų anga iš žemesnio aukšto.
+      Grąžina [{ x (levelGeom anga), it (laiptai), side }]. */
+  const convexHit = (A, B) => {
+    const axes = (P) => P.map((q, i) => { const r = P[(i + 1) % P.length]; return [r[1] - q[1], q[0] - r[0]]; });
+    return axes(A).concat(axes(B)).every((n) => {
+      const pr = (P) => P.map((q) => q[0] * n[0] + q[1] * n[1]);
+      const a = pr(A), b = pr(B);
+      return Math.max(...a) > Math.min(...b) + 1 && Math.max(...b) > Math.min(...a) + 1;
+    });
+  };
+  function doorZones(x) {
+    const w = x.wall, L = N.G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], n = [-u[1], u[0]];
+    const c = [w.a[0] + u[0] * x.along, w.a[1] + u[1] * x.along], hw = Math.max(90, x.o.w) / 2, t = (w.t || 12) / 2;
+    return [1, -1].map((sg) => { const q = (a, b) => [c[0] + u[0] * a + n[0] * sg * b, c[1] + u[1] * a + n[1] * sg * b]; return [q(-hw, t), q(hw, t), q(hw, t + 90), q(-hw, t + 90)]; });
+  }
+  /** Durų abiejų pusių patalpos (taškai ± (pusė sienos + 20 cm) nuo durų centro); along – kita vieta toje pačioje sienoje. */
+  function doorSides(p, li, x, along) {
+    const w = x.wall, L = N.G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], n = [-u[1], u[0]], t = (w.t || 12) / 2 + 20;
+    const s = along == null ? x.along : along, c = [w.a[0] + u[0] * s, w.a[1] + u[1] * s];
+    return [1, -1].map((sg) => { const q = [c[0] + n[0] * sg * t, c[1] + n[1] * sg * t]; return p.rooms.find((r) => r.level === li && r.pts && r.pts.length >= 3 && N.G.inPoly(q, r.pts)) || null; });
+  }
+  function doorBlock(p) {
+    const out = [];
+    const ST = p.items.filter((it) => (N.ITEMS[it.cat] || {}).stairs);
+    if (!ST.length) return out;
+    (p.levels || []).map((l) => l.idx).forEach((li) => {
+      const parts = ST.filter((it) => it.level === li || it.level === li - 1).map((it) => ({ it, P: N.stairHoleParts(it, 0) }));
+      if (!parts.length) return;
+      N.levelGeom(p, li).openings.forEach((x) => {
+        if (x.o.kind !== 'door' || !x.wall || x.wall.kind === 'fence' || x.wall.kind === 'rail') return;
+        doorZones(x).forEach((Z, k) => { if (x.wall.ext && !N.levelPolys(p, li).some((pp) => N.G.inPoly([(Z[2][0] + Z[3][0]) / 2, (Z[2][1] + Z[3][1]) / 2], pp))) return; // lauko pusė
+          parts.forEach(({ it, P }) => { if (P.some((pp) => convexHit(Z, pp))) out.push({ x, it, side: k, li }); }); });
+      });
+    });
+    return out;
+  }
   function applyFix(p, f) {
     if (!f) return p;
     if (f.open) capOpenings(p, f.open);
@@ -316,6 +354,11 @@
   }
   /** Stoglangiai, angos, laikančios sienos, sijos ir kolonos (applyFix2 tęsinys). */
   function applyRoofWin(p, f) {
+    // laiptų vieta (Kokybė: laiptai neužstoja durų) – [aukštas, x, y, kategorija, {x, y, rot}] prieš baldų patikrą
+    (f.stairs || []).forEach((q) => {
+      const it = p.items.find((o) => o.level === q[0] && o.cat === q[3] && Math.abs(o.x - q[1]) < 1 && Math.abs(o.y - q[2]) < 1);
+      if (it) Object.assign(it, q[4]);
+    });
     if (f.rwin) p.roof.windows = JSON.parse(JSON.stringify(f.rwin)); // stoglangiai ir frontonėliai (evakuacinis langas mansardoje)
     // angų pataisos (evakuacinis langas, šviesa) – pagal vietą [aukštas, x, y] (angų id kas kartą nauji)
     (f.ops || []).forEach((q) => {
@@ -531,6 +574,22 @@
         if (r2.A < r.A - 1) { d = d2; r = r2; form = f2; }
         if (r.A <= T * 1.1) break;
       }
+    }
+    // K3: per siauri / per maži kambariai – didinamas tų tipų mažiausias plotis (d.mw, kaip šablonų įrankyje tools/sablonai-lib.js fitOne)
+    const MWB = { living: 360, bedroom: 300, kids: 300, office: 300, bath: 200, wc: 120, hall: 160, corridor: 120, kitchen: 220, depth: 300 };
+    for (let i = 0; i < 6; i++) {
+      const need = {};
+      N.Norms.check(r.p).filter((x) => (x.code === 'area' || x.code === 'width') && x.roomId).forEach((x) => {
+        const q = r.p.rooms.find((z) => z.id === x.roomId);
+        if (!q) return;
+        const xs = q.pts.map((v) => v[0]), ys = q.pts.map((v) => v[1]), wx = Math.max(...xs) - Math.min(...xs), wy = Math.max(...ys) - Math.min(...ys);
+        need[q.type !== 'living' && wy < wx - 5 && wy < 300 ? 'depth' : q.type] = 1; // sekli juosta – juostų gylis
+      });
+      if (!Object.keys(need).length) break;
+      const mw0 = d.mw;
+      d.mw = Object.assign({}, d.mw);
+      Object.keys(need).forEach((t2) => { d.mw[t2] = d.mw[t2] ? d.mw[t2] + 20 : MWB[t2] || 300; });
+      try { r = wizardTry(d, T); } catch (e) { d.mw = mw0; r = wizardTry(d, T); break; } // per platus kambarys nebetelpa išdėstyme
     }
     let p = r.p;
     // normų klaidos: mansardoje – aukštesnė pusaukštė sienelė, kitaip nežymiai keičiamas mastelis (kaip generatorius)
@@ -803,6 +862,6 @@
     return `<button class="tc${wizOn && t._fit < -5 ? ' dim' : ''}${t.d.src ? ' real' : ''}" data-tpl="${esc(t.id)}"><div class="tv">${badge}${thumb}</div><div class="tb"><b>${esc(t.name)}</b>${priceSpan(t.id, furn)}${src}<p>${esc(st)}${t.desc ? '<br>' + esc(t.desc) : ''}</p><div class="tags">${(t.tags || []).slice(0, 4).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></button>`;
   }
 
-  N.TplPlus = { applyFix, afterFurn, fixOf, capOpenings, roofClash, fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME, wizardPlan, wizardOk };
+  N.TplPlus = { doorBlock, doorZones, doorSides, _hit: convexHit, applyFix, afterFurn, fixOf, capOpenings, roofClash, fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME, wizardPlan, wizardOk };
   Object.defineProperty(N, 'TEMPLATES_PLUS', { get: all, configurable: true });
 })();
