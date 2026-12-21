@@ -111,7 +111,7 @@
     'kondicionierius', 'dulkiu-siurblys-centrinis', 'vandens-filtras', 'ismanieji-namai', 'baseinas-lauko', 'pergola', 'lauko-virtuve', 'ev-ikrovimo-stotele', 'kubilas-lauko', 'lauzaviete', 'siltnamis', 'zaidimu-aikstele', 'robotas-vejapjove', 'garazo-vartai', 'saules-elektrine', 'silumos-siurblys', 'apsauga-kameros']);
   const AUKSTIS = { 'ev-ikrovimo-stotele': 110, kondicionierius: 220, 'ismanieji-namai': 130, 'apsauga-kameros': 240, 'energijos-kaupiklis': 20, rekuperatorius: 110, 'dulkiu-siurblys-centrinis': 60, 'zidinys-bio': 60, 'zidinys-elektrinis': 50, domofonas: 130, gesintuvas: 30, smiginis: 143, 'padangu-laikiklis': 110,
     'ismanioji-spyna': 95, markize: 220, 'isorines-zaliuzes': 90, langines: 90, 'dujine-kaitlente': 90, 'kavos-aparatas': 130, 'lietaus-galva': 100, 'lubu-rozete': 262, veidrodis: 70,
-    radiatorius: 12, 'ranksluosciu-dziovintuvas': 60, gartraukis: 150, roletai: 90, 'vidaus-zaliuzes': 90, paveikslas: 110, liustra: 170, 'begeliu-sistema': 245, 'dujinis-katilas': 110 };
+    radiatorius: 12, 'ranksluosciu-dziovintuvas': 60, gartraukis: 150, roletai: 90, 'vidaus-zaliuzes': 90, paveikslas: 110, liustra: 170, 'begeliu-sistema': 245, 'dujinis-katilas': 110, 'plautuve-maisytuvas': 60, 'turekliai-vonioje': 70, 'led-juosta': 255 };
   D.daiktai.forEach((e) => [1, 2, 3].forEach((l) => {
     const cat = catOf(e, l), c2 = {}; e.v.forEach((v) => { c2[v[1].toLowerCase()] = v[2] ? v[2].toLowerCase() : null; });
     N.ITEMS[cat] = Object.assign({ id: cat, mult: e.koef[l - 1], colors: e.v.map((v) => [v[1].toLowerCase(), v[0]]), sockets: 0, name: e.pav + (l === 2 ? '' : ' (' + LYG[l] + ')'), grp: e.grp, w: e.w, d: e.d, h: e.h,
