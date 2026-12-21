@@ -10536,7 +10536,7 @@ vec3 NamasAgX( vec3 color ) {
       // apatinio – imamas tas, kurio pakopa arčiausiai dabartinio aukščio (ref = w.fy), ne pirmas pasitaikęs (anksčiau nulipti nepavykdavo)
       // ref nenurodytas (paieškos, testai, padėjimas) – kaip anksčiau: pirmiausia šio aukšto laiptai (regresija: sraigtiniai / U „įstrigdavo“ 1,94 m,
       // nes buvo imamas pasenęs figūros aukštis); judant (_walkStep / _walkTry) perduodamas ref = w.fy
-      if (ref == null && this.walk && this.walk.level === level && Math.hypot(this.walk.x - x, this.walk.y - y) < 150) ref = this.walk.fy; // šalia figūros – jos aukštis (sukrauti laiptai)
+      if (ref == null && this.walk && this.walk.level === level && Math.hypot(this.walk.x - x, this.walk.y - y) < 320) ref = this.walk.fy; // šalia figūros – jos aukštis (sukrauti laiptai)
       let best = null;
       const take = (c) => { if (!best || (ref != null && Math.abs(c.y - ref) < Math.abs(best.y - ref))) best = c; };
       if (wd) for (const it of wd.stairs) {
@@ -10961,12 +10961,10 @@ vec3 NamasAgX( vec3 color ) {
         const okA = Math.min(ok, this._thirdFree(piv, mk(t3.off.dy + 0.2, t3.off.de), want, w.level) + 0.15, this._thirdFree(piv, mk(t3.off.dy - 0.2, t3.off.de), want, w.level) + 0.15);
         if (okA < t3.cur) { t3.cur = Math.max(okA, t3.cur - 10 * dt); if (t3.cur > ok + 0.05) t3.cur = ok; busy = true; }
         else { t3.cur += (okA - t3.cur) * (1 - Math.exp(-dt * 2.5)); if (okA - t3.cur > 0.01) busy = true; }
-        // ankštai – vaizdas iš viršaus (t3.fpk): įjungiama, jei ankšta ≥ 0,2 s, išjungiama, jei laisva ≥ 0,4 s (be 1↔3 blaškymosi); perėjimas sklandus
-        t3.fpk = t3.fpk || 0; t3.cramT = t3.cramT || 0; t3.freeT = t3.freeT || 0;
-        if (ok < 0.6) { t3.cramT += dt; t3.freeT = 0; } else if (ok > 0.85) { t3.freeT += dt; t3.cramT = 0; } else { t3.cramT = 0; t3.freeT = 0; }
-        if (t3.cramT >= 0.2) t3.fpOn = true; else if (t3.freeT >= 0.4) t3.fpOn = false;
-        const fpWant = t3.fpOn ? 1 : 0;
-        t3.fpk += (fpWant - t3.fpk) * (1 - Math.exp(-dt * 6));
+        // ankštai – vaizdas iš viršaus (t3.fpk, 52f1bed logika: tolygiai pagal laisvą atstumą – be 1↔3 perjunginėjimo)
+        t3.fpk = t3.fpk || 0;
+        const fpWant = N.clamp((0.95 - ok) / 0.4, 0, 1);
+        t3.fpk += (fpWant - t3.fpk) * (1 - Math.exp(-dt * (fpWant > t3.fpk ? 16 : 5)));
         if (Math.abs(fpWant - t3.fpk) < 0.004) t3.fpk = fpWant; else busy = true;
         t3.fp = t3.fpk > 0.5;
         // per petį: kamera ir taikinys pastumti į šoną (w.shoulder: 1 – dešinė, −1 – kairė; Q – sukeisti), ne per sieną
