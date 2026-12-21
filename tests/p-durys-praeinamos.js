@@ -43,7 +43,7 @@ srv.listen(0, async () => {
       return { t: w.t, ds }; });
     chk(r90 && r90.t >= 30 && r90.ds.every((d) => d <= 1), '90 cm durys storoje išorinėje sienoje praeinamos (kiaurai sienos storį)', JSON.stringify(r90));
     // ĖJIMAS: uždaryti garažo vartai nepraeinami; atidarius (v._openDoors) – praeinami
-    await pg.evaluate(() => N.App.newFromTemplate('su-garazu-120'));
+    await pg.evaluate(() => { N.GARAGE_GATE_BLOCK = true; N.App.newFromTemplate('su-garazu-120'); });
     await pg.waitForFunction(() => N.App.v3 && N.App.v3.wd && N.App.v3.wd.get(0), null, { timeout: 90000 }); await pg.waitForTimeout(500);
     const gg = await pg.evaluate(() => { const A = N.App, p = A.p, v = A.v3, g = N.levelGeom(p, 0); if (v.walkData) v.walkData();
       const at = g.openings.find((x) => x.o.kind === 'door' && (N.DOOR_TYPES[x.o.type] || {}).style === 'garage'); if (!at) return null;
