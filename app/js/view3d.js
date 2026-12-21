@@ -26345,7 +26345,7 @@ function isoMetal(color, o) {
       sh.fragmentShader = 'varying vec3 vSw; varying float vSn;\n float sh2(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }\n float sn2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(sh2(i), sh2(i + vec2(1, 0)), f.x), mix(sh2(i + vec2(0, 1)), sh2(i + vec2(1, 1)), f.x), f.y); }\n'
         + sh.fragmentShader.replace('#include <opaque_fragment>', kind === 'roof'
           ? 'float thin = smoothstep(0.64, 0.86, sn2(vSw.xz * 0.9) * 0.7 + sn2(vSw.xz * 3.1) * 0.3); float row = step(0.2, fract(vSw.y * 4.4)); float cv = smoothstep(0.28, 0.5, vSn) * mix(1.0, 0.3 + 0.7 * row, thin * 0.85); gl_FragColor = vec4(outgoingLight * (0.93 + 0.1 * sn2(vSw.xz * 7.0)), cv);'
-          : kind === 'path' ? 'float cv = smoothstep(0.55, 0.75, sn2(vSw.xz * 0.9) * 0.6 + sn2(vSw.xz * 4.0) * 0.4) * 0.75 * smoothstep(0.5, 0.8, vSn); gl_FragColor = vec4(outgoingLight, cv);'
+          : kind === 'path' ? 'float fl0 = step(0.985, vSn); float cv = mix(0.97, smoothstep(0.55, 0.75, sn2(vSw.xz * 0.9) * 0.6 + sn2(vSw.xz * 4.0) * 0.4) * 0.75, fl0) * smoothstep(0.5, 0.7, vSn); gl_FragColor = vec4(outgoingLight, cv);'
           : kind === 'hard' ? 'float cv = (0.82 + 0.18 * sn2(vSw.xz * 2.3)) * smoothstep(0.55, 0.8, vSn); gl_FragColor = vec4(outgoingLight * (0.95 + 0.07 * sn2(vSw.xz * 9.0)), cv);'
           : 'float cv = smoothstep(0.2, 0.42, sn2(vSw.xz * 0.35) * 0.55 + sn2(vSw.xz * 1.6) * 0.3 + sn2(vSw.xz * 6.0) * 0.15 + 0.22) * smoothstep(0.5, 0.8, vSn); gl_FragColor = vec4(outgoingLight, cv * 0.97);');
     };
@@ -26383,7 +26383,7 @@ function isoMetal(color, o) {
         if (n.y < 0) n.negate();
         if (n.y < minY) continue;
         [a, b, c].forEach((v) => { pos.push(v.x + n.x * lift, v.y + n.y * lift, v.z + n.z * lift); nor.push(n.x, n.y, n.z); });
-        if (kind === 'roof') eaves.push([a.clone(), b.clone(), c.clone()]);
+        if (kind === 'roof' || kind === 'path') eaves.push([a.clone(), b.clone(), c.clone()]);
       }
     };
     src.forEach((o) => {
@@ -26411,6 +26411,30 @@ function isoMetal(color, o) {
         });
       });
       bakeSnow.eaves = ed;
+    }
+    // nuvalytas takas: pusnys palei šonus (išorinės tako kraštinės → apvalintas sniego volas ~25 cm aukščio, ~45 cm pločio)
+    if (kind === 'path' && eaves.length) {
+      const key = (v) => Math.round(v.x * 50) + ',' + Math.round(v.z * 50), ek = (p1, p2) => { const k1 = key(p1), k2 = key(p2); return k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1; };
+      const cntE = new Map(); eaves.forEach((t) => [[0, 1], [1, 2], [2, 0]].forEach(([i, j]) => { const k = ek(t[i], t[j]); cntE.set(k, (cntE.get(k) || 0) + 1); }));
+      const rr = (() => { let a = 29; return () => (a = (a * 16807) % 2147483647) / 2147483647; })();
+      const sgn = (px, pz, a1, b1) => (px - b1.x) * (a1.z - b1.z) - (a1.x - b1.x) * (pz - b1.z);
+      const inPath = (px, pz) => eaves.some((t) => { const d1 = sgn(px, pz, t[0], t[1]), d2 = sgn(px, pz, t[1], t[2]), d3 = sgn(px, pz, t[2], t[0]); return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)); });
+      eaves.forEach((t) => {
+        const cx = (t[0].x + t[1].x + t[2].x) / 3, cz = (t[0].z + t[1].z + t[2].z) / 3;
+        [[0, 1], [1, 2], [2, 0]].forEach(([i, j]) => {
+          const p1 = t[i], p2 = t[j]; if (cntE.get(ek(p1, p2)) !== 1) return;
+          const L = Math.hypot(p2.x - p1.x, p2.z - p1.z); if (L < 0.2) return;
+          // išorinė normalė statmenai kraštinei (į priešingą pusę nuo trikampio centro)
+          let ox = -(p2.z - p1.z) / L, oz = (p2.x - p1.x) / L; const mx = (p1.x + p2.x) / 2, mz = (p1.z + p2.z) / 2; if ((mx - cx) * ox + (mz - cz) * oz < 0) { ox = -ox; oz = -oz; }
+          if (inPath(mx + ox * 0.08, mz + oz * 0.08)) return; // tarpinė atkarpų siūlė – ne kraštas
+          const h1 = 0.18 + rr() * 0.12, h2 = 0.18 + rr() * 0.12;
+          const P = (v, out, up) => [v.x + ox * out, v.y + up, v.z + oz * out];
+          const q = (A, B, C, D, nx, ny, nz) => { [A, B, C, A, C, D].forEach((v) => { pos.push(v[0], v[1], v[2]); nor.push(nx, ny, nz); }); };
+          q(P(p1, 0.0, 0.03), P(p2, 0.0, 0.03), P(p2, 0.12, h2), P(p1, 0.12, h1), -ox * 0.7, 0.7, -oz * 0.7); // vidinis šlaitas
+          q(P(p1, 0.12, h1), P(p2, 0.12, h2), P(p2, 0.3, h2 * 0.85), P(p1, 0.3, h1 * 0.85), ox * 0.25, 1, oz * 0.25); // viršus (šiek tiek pasviręs – pilnas sniegas)
+          q(P(p1, 0.3, h1 * 0.85), P(p2, 0.3, h2 * 0.85), P(p2, 0.48, 0.0), P(p1, 0.48, 0.0), ox * 0.6, 0.8, oz * 0.6); // išorinis šlaitas
+        });
+      });
     }
     if (!pos.length) return null;
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.computeBoundingSphere();
@@ -26453,6 +26477,7 @@ function isoMetal(color, o) {
     if (N.GL.dangos && N.GL.dangos.U && N.GL.dangos.U.uWet.value !== wet) { N.GL.dangos.U.uWet.value = wet; try { N.GL.dangos.build(view); } catch (e) { /* */ } }
     // žiema: stogai ir žemė (iškepti), veja balta su pralopymais, tanki žolė paslepiama, medžiai – žiema + sniegas ant viršutinių kortelių
     view._glSnow = snow;
+    view.root.children.forEach((o) => { if (o.userData && o.userData.part === 'tufts') { if (snow) { if (o.userData.glSnowL == null) { o.userData.glSnowL = o.layers.mask; o.layers.set(30); } } else if (o.userData.glSnowL != null) { o.layers.mask = o.userData.glSnowL; delete o.userData.glSnowL; } } }); // kuokštai po sniegu
     if (snow) { bakeSnow.eaves = null; add(bakeSnow(view, 'roof')); add(icicles(view, bakeSnow.eaves)); add(bakeSnow(view, 'ground')); add(bakeSnow(view, 'hard')); add(bakeSnow(view, 'path')); }
     if (N.GL.grass && N.GL.grass.UNI) N.GL.grass.UNI.uSnow.value = snow ? 1 : 0;
     if (N.GL.trees && N.GL.trees.SUN) N.GL.trees.SUN.uSnow.value = snow ? 1 : 0;
