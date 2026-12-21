@@ -1624,7 +1624,7 @@
         A.newFromTemplate = function (id, ...a) {
           const r = orig.call(this, id, ...a);
           if (this.p) this._ikCnt = this.p.rooms.length;
-          try { if (this.p && N.fixStairLights) N.fixStairLights(this.p); } catch (e) { console.error('Laiptų šviestuvai', e); }
+          try { if (this.p && N.fixStairLights && N.fixStairLights(this.p)) { this.p._rev = (this.p._rev || 0) + 1; if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(this.p); } } catch (e) { console.error('Laiptų šviestuvai', e); } // P (vartai SV): perkėlus šviestuvus – nauja sąmata iš karto, ne po pirmo perjungimo
           try { if (this.p && N.completeRooms) N.completeRooms(this.p); } catch (e) { console.error('Papildymas', e); }
           try { if (this.p && N.reachAll) N.reachAll(this.p, { any: true }); } catch (e) { console.error('Pasiekiamumas', e); }
           return r;
