@@ -5,8 +5,7 @@
        sklypas.json: iškasa paruošiamuosiuose = aikštelė 14,738 + po namu iki −45 cm 49,795 = 64,53 m³ (etalonas sklypas), PAM-04 – 0.
        Statybininko savas rūsio iškasos įkainis (PAM-04 50 €/m³) namo be rūsio sumos nekeičia (Δ = 0 €); namui su rūsiu
        Δ (sąmata be grafiko priedų) = rūsio iškasos tūris × (50 − 24) €; su-rusiu: 366,1 × 26 = 9 518,6 €.
-   D1  Grafiko „Darbai, kurių nėra sąmatoje“ (GRF-NIE) – tik etapams be sąmatos etapų (estStages = []): K07 + K12 (karkasas) =
-       0,5 + 0,5 = 1 %, M13 (mūras) = 1 % sąmatos be priedų; etapai su sąmatos etapais (K01 paruošiamieji, K11 aplinka …) priedo neturi.
+   D1  Grafiko „Darbai, kurių nėra sąmatoje“ (GRF-NIE, % nuo sumos) nebėra: sandarumo bandymas PAR-07 (mep) ir baigiamieji dokumentai PAR-08 (prep) – tikros eilutės (2026-12-21).
    D2  Aplinka – vienas šaltinis: etapo „landscape“ eilučių tiek, kiek N.Core.site.derive (lauko daiktai neįkainojami antrą kartą
        per N.Core.itemLines); kitų etapų eilutėse nėra aplinkos kodų (APL-/AUG-/DNG-/TER-/TVR-), aplinkoje – namo PAR-/PAM-04. */
 const { chromium } = require('playwright');
@@ -44,7 +43,7 @@ const proj = (id) => JSON.parse(fs.readFileSync(path.join(PDIR, id + '.json'), '
       const base = E.lines.filter((l) => l.stage !== 'extras').reduce((s, l) => s + l.t, 0);
       const nie = E.lines.filter((l) => l.id === 'GRF-NIE');
       const names = nie.map((l) => l.name);
-      res.nie[t.id] = { base, nie: nie.reduce((s, l) => s + l.t, 0), names, mapped: nie.map((l) => (l.b && l.b.f) || '') };
+      res.nie[t.id] = { par: ['PAR-07', 'PAR-08'].every((c) => E.lines.some((l) => l.id === c && l.stage === (c === 'PAR-07' ? 'mep' : 'prep') && l.qty === 1)), base, nie: nie.reduce((s, l) => s + l.t, 0), names, mapped: nie.map((l) => (l.b && l.b.f) || '') };
       // D2
       const S = N.Core.site.derive(p, {}).lines.length, L = E.lines.filter((l) => l.stage === 'landscape').length;
       res.land.push({ id: t.id, site: S, est: L });
@@ -78,14 +77,13 @@ const proj = (id) => JSON.parse(fs.readFileSync(path.join(PDIR, id + '.json'), '
   chk(near(r.own.dNo, 0, 0.005), 'B8: savas rūsio iškasos įkainis PAM-04 50 €/m³ – namo be rūsio (kompaktiskas-110) suma nekinta (Δ = 0 €; anksčiau keitėsi tranšėjų kaina)', r.own);
   chk(near(r.own.dBas, r.own.vBas * (50 - r.own.p0 * r.own.mk), 0.05), `B8: namui su rūsiu (su-rusiu) sąmata be priedų Δ = rūsio iškasa 366,1 m³ × (50 savas − 24 × ${r.own.mk} rinka) € = ${(r.own.vBas * (50 - r.own.p0 * r.own.mk)).toFixed(1)} €`, r.own);
   // D1
-  chk(JSON.stringify(r.noEst) === JSON.stringify(['K07:0.5', 'K12:0.5', 'M13:1']), 'D1: grafiko etapai be sąmatos etapų – tik K07, K12, M13 (sandarumo bandymai, sertifikatas, deklaracija – sąmatoje tokių eilučių nėra)', r.noEst);
+  chk(r.noEst.length === 0, 'D1: nėra grafiko etapų be sąmatos etapų (2026-12-21: K07 sandarumo bandymas = PAR-07, K12 / M13 baigiamieji dokumentai = PAR-08 – tikros sąmatos eilutės)', r.noEst);
   const badNie = [];
   Object.entries(r.nie).forEach(([id, x]) => {
-    const pct = x.base ? (x.nie / x.base) * 100 : 0;
-    if (!(near(pct, 1, 0.001))) badNie.push(id + ' ' + pct.toFixed(3) + ' %');
-    if (x.names.some((n) => /Paruošiam|Aplinka|Žemės darbai|Inžinerin|Geolog/.test(n))) badNie.push(id + ' ' + x.names.join('; '));
+    if (x.nie !== 0 || x.names.length) badNie.push(id + ' GRF-NIE ' + x.nie.toFixed(2) + ' €');
+    if (!x.par) badNie.push(id + ' trūksta PAR-07 (mep) / PAR-08 (prep)');
   });
-  chk(badNie.length === 0, 'D1: GRF-NIE = 1,0 % sąmatos be priedų (K07 + K12 = 0,5 + 0,5 arba M13 = 1) visuose šablonuose; etapams su sąmatos eilutėmis priedo nėra', badNie.slice(0, 5));
+  chk(badNie.length === 0, 'D1: GRF-NIE (% nuo sumos) nebėra – visuose šablonuose sąmatoje yra PAR-07 sandarumo bandymas (etapas mep) ir PAR-08 baigiamieji dokumentai (prep)', badNie.slice(0, 5));
   // D2
   const badLand = r.land.filter((x) => x.site !== x.est);
   chk(badLand.length === 0, 'D2: aplinkos eilutės – vienas šaltinis N.Core.site.derive (lauko daiktai neįkainojami dar kartą baldų etape)', badLand.slice(0, 3));

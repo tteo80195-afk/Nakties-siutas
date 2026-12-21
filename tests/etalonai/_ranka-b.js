@@ -26,7 +26,7 @@ function offsetOut(P, o) {
    Šaltinis: N.PRICES po sujungimo (app/js/prices.js + app/js/prices-sheet.js kainų lentelė, src „sheet“; STD-21, STD-22 – „est“),
    nuskaityta 2026-12-14; 2026-12-19 atnaujinta pagal K kainų sutikrinimą (kainos.md, kainos-saltiniai.md): STD-21 13+9, STD-22 8+8, LAN-07 12+18, LAN-08 7+15, STK-04 1,3+0,9. Tai duomenys, ne kodas. */
 const PR = {
-  'PAR-01': [0, 5500], 'PAR-02': [0, 700], 'PAR-03': [0, 280], 'PAR-04': [0, 2.5], 'PAR-05': [300, 150],
+  'PAR-01': [0, 5500], 'PAR-02': [0, 700], 'PAR-03': [0, 280], 'PAR-04': [0, 2.5], 'PAR-05': [300, 150], 'PAR-07': [0, 220], 'PAR-08': [0, 850],
   'PAM-01': [105, 63], 'PAM-04': [0, 24], 'APL-ZEM-01': [0, 16.5], 'PAM-05': [65, 56], 'PAM-06': [33, 22], 'PAM-07': [85, 49],
   'SIE-01': [35, 20], 'SIE-05': [18, 22], 'SIE-06': [15, 19], 'SIE-07': [18, 36], 'PER-01': [60, 15],
   'LAI-01': [2400, 600], 'LAI-02': [1500, 1200],
@@ -76,7 +76,7 @@ function sumChecks(hand, flt, known) {
     { k: 'sum-ar', label: 'Aritmetinė patikra: inžinerija, šviestuvai, turėklai – kiekis × kaina = eilutė', v: 0, abs: 0.05, unit: '€', get: arithGet(flt), f: 'aritmetinė patikra (kiekiai NEperskaičiuoti nepriklausomai): Σ (kiekis × (m + d) × daugiklis − eilutės suma)' },
     { k: 'sum-stages', label: 'Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma', v: 0, abs: 0.05, unit: '€', get: "E.stages.filter((s) => s.key !== 'extras').reduce((s, x) => s + x.cost, 0) - E.base.total", f: 'aritmetinė patikra' },
     { k: 'sum-base', label: 'Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių)', v: hand, unit: '€', get: `E.base.total - ${sumT(flt)}`, known, f: 'Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių' },
-    { k: 'sum-total', label: 'Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių)', v: hand * 1.015, unit: '€', get: `E.total - 1.015 * ${sumT(flt)} - ${sumT(xF)}`, known, f: 'rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL' },
+    { k: 'sum-total', label: 'Sąmatos suma E.total (be grafiko priedų SIL/ZIE ir aritmetinių eilučių)', v: hand, unit: '€', get: `E.total - ${sumT(flt)} - ${sumT(xF)}`, known, f: 'rankinė tarpinė suma (2026-12-21: sandarumo bandymas PAR-07 ir baigiamieji dokumentai PAR-08 – tikros eilutės, ne % nuo sumos); programos pusėje atimtos aritmetinės eilutės ir grafiko priedai SIL/ZIE/GEO' },
     { k: 'sum-x', label: 'Aritmetinė patikra: E.total = E.base.total + priedų eilutės', v: 0, abs: 0.05, unit: '€', get: "E.total - E.base.total - E.lines.filter((l) => l.stage === 'extras').reduce((s, l) => s + l.t, 0)", f: 'aritmetinė patikra' },
   ];
 }

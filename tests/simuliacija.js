@@ -217,7 +217,7 @@ function dataChecks() {
   await pg.click('[data-simscreed="4"]');
   await pg.waitForTimeout(300);
   chk(await pg.evaluate(() => N.App.simOpts().screedCm === 4 && document.querySelector('[data-simscreed="4"]').classList.contains('pri')), 'lyginamojo sluoksnio storis keičiamas (4 cm)');
-  const w0 = await pg.evaluate(() => N.App.wallet.balance);
+  const w0 = await pg.evaluate(() => N.App.wallet.spent || 0);
   await pg.click('[data-act="simstart"]');
   await pg.waitForTimeout(300);
   await pg.click('[data-simspeed="20"]');
@@ -230,12 +230,12 @@ function dataChecks() {
     const A = N.App;
     let k = 0;
     while (A.p.sim.status === 'running' && k < 20000) { A._simT = performance.now() - 100; A.tick(); k++; if (k % 200 === 0) await new Promise((r) => setTimeout(r, 0)); }
-    if (A.p.sim.status === 'paused') { A.wallet.balance += 1e7; A.p.sim.status = 'running'; while (A.p.sim.status === 'running' && k < 40000) { A._simT = performance.now() - 100; A.tick(); k++; } }
+    if (A.p.sim.status === 'paused') { A.p.sim.status = 'running'; while (A.p.sim.status === 'running' && k < 40000) { A._simT = performance.now() - 100; A.tick(); k++; } }
     const sim = A.p.sim;
-    return { st: sim.status, ticks: k, day: sim.day, total: sim.total, spent: Math.round(sim.spent), log: sim.log.length, paid: Object.keys(sim.paid).length, n: sim.stages.length, h2: (document.querySelector('#pb h2') || {}).textContent, locked: A.locked, wallet: A.wallet.balance, cost: sim.cost };
+    return { st: sim.status, ticks: k, day: sim.day, total: sim.total, spent: Math.round(sim.spent), log: sim.log.length, paid: Object.keys(sim.paid).length, n: sim.stages.length, h2: (document.querySelector('#pb h2') || {}).textContent, locked: A.locked, wallet: A.wallet.spent, cost: sim.cost };
   });
-  chk(fin.st === 'done' && fin.paid === fin.n && !fin.locked && /pastatytas/.test(fin.h2 || ''), `pabaiga: ${fin.h2}, ${Math.ceil(fin.day)} d.d., apmokėti ${fin.paid}/${fin.n} etapai, išleista ${fin.spent} T, žurnale ${fin.log} įrašai`);
-  chk(Math.abs(w0 - fin.wallet - fin.spent) < 2, `piniginė sumažėjo tiek, kiek išleista (${Math.round(w0 - fin.wallet)} T)`);
+  chk(fin.st === 'done' && fin.paid === fin.n && !fin.locked && /pastatytas/.test(fin.h2 || ''), `pabaiga: ${fin.h2}, ${Math.ceil(fin.day)} d.d., apmokėti ${fin.paid}/${fin.n} etapai, išleista ${fin.spent} €, žurnale ${fin.log} įrašai`);
+  chk(Math.abs(fin.wallet - w0 - fin.spent) < 2, `biudžeto režimas: išleista eurais sutampa su statybų išlaidomis (${Math.round(fin.wallet - w0)} €), statyba nestabdoma`);
   // senos (1 modelio) išsaugotos simuliacijos suderinamumas
   await pg.click('[data-act="simreset"]'); await pg.waitForTimeout(300);
   await pg.click('dialog [value="yes"]').catch(() => {}); await pg.waitForTimeout(300);

@@ -107,7 +107,7 @@ const interiorCost = RB.cost([['GRI-01', naud], ['GRI-07', fTile], ['GRI-05', fO
   ['SAP-01', plasterSum], ['SAP-02', paintSum], ['LUB-01', naud], ['SIL-05', naud, 2], ['LAN-07', sills], ['DUR-04', 6]]) + 6 * HANDLE;
 
 /* ---------- Kiti etapai ---------- */
-const prepCost = RB.cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(axis * 1.6)], ['PAR-05', 1]]);
+const prepCost = RB.cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(axis * 1.6)], ['PAR-05', 1], ['PAR-08', 1]]);
 const foundCost = RB.cost([['PAM-01', extLen], ['PAM-01', extLen, 20 / 130]]); // padas −1,70 (įšalas 1,2 m nuo žemės −45) → +20 cm
 const facadeCost = RB.cost([['FAS-01', facExt + gables], ['SIL-01', facExt + gables], ['FAS-06', (extLen + 1.6) * 0.5], ['LAN-08', sills + 0.1 * 6]]);
 const c35 = Math.cos((35 * Math.PI) / 180), STK = RB.stkGable(13.4, 10.4, 35, [0.05, 0.2]); // gegnės 50×200 kas 80 cm (programos parinktas skerspjūvis)

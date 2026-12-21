@@ -549,7 +549,13 @@
    },
    "waitAfterDays": null,
    "paymentShare": 0.5,
-   "estStages": [],
+   "estStages": [
+    "mep"
+   ],
+   "estLines": [
+    "PAR-07"
+   ],
+   "estLinesOnly": true,
    "view3d": [],
    "source": "STR 2.01.02 (privalomas A++)",
    "fieldSources": {
@@ -844,7 +850,13 @@
    },
    "waitAfterDays": null,
    "paymentShare": 0.5,
-   "estStages": [],
+   "estStages": [
+    "prep"
+   ],
+   "estLines": [
+    "PAR-08"
+   ],
+   "estLinesOnly": true,
    "view3d": [],
    "source": "straipsnis TODO-patikrinti; trukmė – prielaida",
    "fieldSources": {
@@ -1611,7 +1623,13 @@
    },
    "waitAfterDays": null,
    "paymentShare": 1,
-   "estStages": [],
+   "estStages": [
+    "prep"
+   ],
+   "estLines": [
+    "PAR-08"
+   ],
+   "estLinesOnly": true,
    "view3d": [],
    "source": "prielaida",
    "fieldSources": {

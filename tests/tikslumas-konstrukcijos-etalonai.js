@@ -84,7 +84,7 @@ function progOf(B) {
   B.levels.forEach((li) => N.levelGeom(p, li).openings.forEach((x) => { if (x.wall && N.isBearingWall(x.wall) && x.o.w > 240) { const q = BO.find((y) => y.o.id === x.o.id); big.push({ id: x.o.id, w: x.o.w, ext: !!x.wall.ext, flagged: F.filter((f) => (f.els || []).some((e) => e.k === 'opening' && e.id === x.o.id)).map((f) => f.code), sec: q && q.heb ? q.heb.id : null, alt: q && q.ipe ? q.ipe.id : null, M: q ? q.need.M : null }); } }));
   const CL = CS.colLoads ? CS.colLoads(p) : new Map(), cols = (p.supports || []).filter((s) => s.kind === 'column').map((s) => Object.assign(S(s), CL.get(s.id) ? { row: CL.get(s.id).row.id, N: CL.get(s.id).N } : {}));
   const rows = (N.STRUCT_RULES.beam.rows || []).filter((r) => r.mat === 'steel').map((r) => ({ id: r.id, kgm: r.kgm, hMm: r.hMm, maxSpanCm: r.maxSpanCm }));
-  return { before, bw, codes: F.map((f) => f.code), F: F.map((f) => ({ code: f.code, level: f.level, val: f.val, kind: f.bay ? f.bay.kind : null })), slabs, props, off, applied,
+  return { before, bw, codes: F.map((f) => f.code), F: F.map((f) => ({ code: f.code, level: f.level, val: f.val, kind: f.bay ? f.bay.kind : null, dirNote: /Prielaida: perdangos klojimo kryptis/.test(f.text || '') })), slabs, props, off, applied,
     pam: line(/^PAM-01$/, /^Juostiniai/), sie07: line(/^SIE-07$/), sij: line(/^SIJ-/, /^Sija /), sijO: line(/^SIJ-/, /virš angos/), kol: line(/^KOL-/), sup: (p.supports || []).map(S), cols, big, rows, fy: (N.STRUCT_RULES.steel || {}).fy || 235, grade: (N.STRUCT_RULES.steel || {}).grade || 'S235' };
 }
 
@@ -135,9 +135,9 @@ function progOf(B) {
       const nm = `${pre}${s.kind === 'mid' ? 'tarpaukštinė' : s.kind === 'roof' ? 'plokščio stogo plokštė' : 'lubų perdanga'} virš ${s.li + 1} a.`;
       add(h.id, 'span', `${nm}: didžiausias laisvas tarpatramis (tarp paviršių, trumpesne kryptimi)`, H.r2(s.max), d ? d.maxSpan : null, { unit: 'cm', abs: 0.5, f: s.f });
       add(h.id, 'lim', `${nm}: lentelės riba (${s.type}, ${300 - 80} mm)`, s.lim, d ? d.limit : null, { unit: 'cm' });
-      add(h.id, 'bays', `${nm}: laukų virš ribos (radinių „Tarpatramis“)`, s.bays, p.F.filter((f) => f.code === 'str-span' && f.level === s.li && f.kind === s.kind).length, { unit: 'vnt.' });
+      add(h.id, 'bays', `${nm}: laukų virš ribos (radinių „Tarpatramis“)`, Math.min(1, s.bays), p.F.filter((f) => f.code === 'str-span' && f.level === s.li && f.kind === s.kind).length, { unit: 'vnt.' }); // S5 (2026-12-21): vienai perdangai – vienas tarpatramio pranešimas
       add(h.id, 'bays-d', `${nm}: slabsD laukų skaičius (= radinių)`, s.bays, d ? d.bays : null, { unit: 'vnt.' });
-      add(h.id, 'dir', `${nm}: „Nepatikrinta: klojimo kryptis“ (trumpesnė ≤ ribos, kita > ribos)`, s.dir, p.F.some((f) => f.code === 'str-dir' && f.level === s.li));
+      add(h.id, 'dir', `${nm}: „Nepatikrinta: klojimo kryptis“ (trumpesnė ≤ ribos, kita > ribos)`, s.dir, p.F.some((f) => (f.code === 'str-dir' || (f.code === 'str-span' && f.dirNote)) && f.level === s.li)); // S5: su viršijančiu lauku prielaida – to paties pranešimo tekste
     });
     if (hd.slabs0) slabChecks(hd.slabs0, p.before, 'be sijų: ');
     slabChecks(hd.slabs, p, hd.slabs0 ? 'su sijomis: ' : '');

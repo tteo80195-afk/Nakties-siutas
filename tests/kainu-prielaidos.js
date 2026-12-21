@@ -24,9 +24,9 @@ let ok = 0, bad = 0; const chk = (c, m) => { if (c) { ok++; console.log('  ✓ '
       const cal = x.cal; // kalendorius
       // kiekviena GRF-SIL eilutė: etapo heat dienos > 0 → patikrinama, kad bent viena jo diena šildymo mėnesį (sezonas)
       const sumDrift = L.filter((l) => l.id === 'GRF-BRA').reduce((s, l) => s + l.t, 0);
-      const expDrift = x.stages.reduce((s, st) => s + st.base * ctx.matShare, 0) * ctx.drift * (x.finish / 365) / 2;
+      const expDrift = 0; // 2026-12-21: brangimo priedo nėra (kainos jau rinka +10 %)
       const heat = L.filter((l) => l.id === 'GRF-SIL').reduce((s, l) => s + l.t, 0);
-      const txt = L.filter((l) => /GRF-(SIL|BRA)/.test(l.id)).every((l) => /≈/.test(l.b.f) && /prielaida/.test(l.b.f));
+      const txt = L.filter((l) => /GRF-SIL/.test(l.id)).every((l) => /≈/.test(l.b.f) && /prielaida/.test(l.b.f));
       // šildymo sezono patikra: perskaičiuojama su tuščiu sezonu – šildymas turi dingti
       const keep = D.seasonRules.temporaryHeating.heatMonths.value; D.seasonRules.temporaryHeating.heatMonths.value = [6];
       const ctx2 = N.Schedule.prepare(p, base, {}); const x2 = N.Schedule.simulate(p, base, new Date(2026, 11, 13).getTime(), { ctx: ctx2, events: false }).detail;
@@ -42,10 +42,9 @@ let ok = 0, bad = 0; const chk = (c, m) => { if (c) { ok++; console.log('  ✓ '
   chk(r.apl.m + r.apl.d === 16.5 && r.apl.src === 'est', `APL-ZEM-01 = ${r.apl.m + r.apl.d} €/m³ (≈ 16,5, prielaida)`);
   chk(r.per3.m + r.per3.d === 42 && r.per3.src === 'est', `PER-03 = ${r.per3.m + r.per3.d} €/m² (≈ 42, prielaida)`);
   chk(JSON.stringify(r.hm) === '[10,11,12,1,2,3,4]' && r.ann > 0.019 && r.ann < 0.051, `parametrai: šildymo mėnesiai ${r.hm.join(',')}, metinis indeksas ${(r.ann * 100).toFixed(1)} % (2–5 %)`);
-  chk(r.rows.every((o) => Math.abs(o.drift - o.expDrift) <= 2), 'brangimas = medžiagos × metinis indeksas × pusė trukmės (±2 €): ' + r.rows.map((o) => `${o.id} ${o.drift}/${o.expDrift} (${o.years} m.)`).join('; '));
-  chk(r.rows.filter((o) => o.years <= 1.25).every((o) => o.drift >= 800 && o.drift <= 3500), 'brangimas vidutiniams namams (≤ 1,25 m.) ~1 000–3 000 €');
+  chk(r.rows.every((o) => o.drift === 0), 'medžiagų brangimo eilutės (GRF-BRA) nėra – kainos jau rinka +10 %: ' + r.rows.map((o) => `${o.id} ${o.drift}/${o.expDrift} (${o.years} m.)`).join('; '));
   chk(r.rows.every((o) => o.heatDaysJuneOnly <= o.heatDays && (o.heatDays === 0 || o.heatDaysJuneOnly < o.heatDays)), 'šildymas skaičiuojamas tik šildymo sezono mėnesiais (sezoną pakeitus į birželį – dienų mažiau / 0): ' + r.rows.map((o) => `${o.id} ${o.heatDays}→${o.heatDaysJuneOnly}`).join('; '));
-  chk(r.rows.every((o) => o.txt), 'GRF-SIL / GRF-BRA pagrinduose „≈“ ir „prielaida“');
+  chk(r.rows.every((o) => o.txt), 'GRF-SIL pagrinde „≈“ ir „prielaida“');
   chk(r.aplLine && Math.abs(r.aplLine.unit - 16.5 * 1.1) < 0.6, `APL-ZEM-01 sąmatos eilutė (su-rusiu): ${r.aplLine && r.aplLine.qty} m³ × ${r.aplLine && r.aplLine.unit} €`);
   chk(!errs.length, 'puslapio klaidų nėra ' + errs.slice(0, 2).join(' | '));
   console.log(`KAINŲ PRIELAIDOS: ${ok} ✓, ${bad} ✗`);

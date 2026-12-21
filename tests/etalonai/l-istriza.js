@@ -90,7 +90,7 @@ const concrete = Pax * concPerM;
 const found = cost([['PAM-01', Pax], ['PAM-01', Pax, deepMult]]);
 const topSlab = Aax; // V2-E5: viršutinio aukšto lubų g/b perdanga po šaltu stogu – plotas iki sienų ašių
 const shell = cost([['SIE-01', extWall], ['SIE-05', partition], ['SIE-07', lintels], ['PER-01', topSlab]]);
-const prep = cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(Aax * 1.6)], ['PAR-05', 1]]);
+const prep = cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(Aax * 1.6)], ['PAR-05', 1], ['PAR-08', 1]]);
 // lietvamzdžių išvadai (programos taisyklė R-GUT-DOWNPIPE: vienas lietvamzdis ≤ 10 m latako): keturšlaičio karnizas – vienas uždaras
 // 47,6 m kontūras (latakas eina aplink visą namą, ir vidiniame kampe), todėl ⌈47,6 / 10⌉ = 5
 const pipes = Math.ceil(eave / 10 - 1e-9);

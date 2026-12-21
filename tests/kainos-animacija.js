@@ -112,6 +112,33 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
     }, id));
   }
   chk(vr.every((x) => x.stages >= 8 && !x.bad && x.on), 'įvairūs šablonai (' + VAR.join(', ') + '): animacija per visą laiką be klaidų', vr);
+  // G4 (savininkas 2026-12-21): gyva statyba – kiekviename etape kas nors juda (technika, aura figūros su įrankiais), dalelės (dulkės, žiežirbos, purslai, vanduo)
+  const g4 = [];
+  for (const id of ['su-rusiu', 'cabin-40']) {
+    await pg.evaluate((id) => { N.App.newFromTemplate(id); }, id); await pg.waitForTimeout(500);
+    await pg.click('#steps li[data-step="build"]'); await pg.waitForTimeout(300);
+    const has = await pg.$('[data-act="simstart"]'); if (has) { await has.click(); await pg.waitForTimeout(300); }
+    g4.push(await pg.evaluate((id) => {
+      const A = N.App, v = A.v3, plan = N.Schedule.animPlan(A.p.sim); A.p.sim.status = 'paused';
+      const snap = () => { let h = 0; (v._bItems || []).forEach((it) => it.m.traverse((o) => { h += o.position.x * 1.1 + o.position.y * 1.3 + o.position.z * 1.7 + o.rotation.x * 2.1 + o.rotation.y * 2.3 + o.rotation.z * 2.9; })); return h; };
+      const still = [], seen = { dust: 0, spark: 0, splash: 0, water: 0, puff: 0 }; let err = '', roles = {}, models = {};
+      plan.forEach((s) => [0.15, 0.5, 0.85].forEach((u) => {
+        try {
+          const day = s.t0 + (s.t1 - s.t0) * u; A.p.sim.day = day; A.applyStage(); v._bStep(true);
+          let now = performance.now(); for (let k = 0; k < 60; k++) { now += 50; v._bMove(day, now); }
+          const a = snap(); for (let k = 0; k < 14; k++) { now += 50; v._bMove(day, now); }
+          if (Math.abs(a - snap()) < 1e-6) still.push(s.key + '@' + u);
+          Object.keys(seen).forEach((k) => { const S = v._bFxS && v._bFxS[k]; if (S) { let n = 0; for (let j = 0; j < S.n; j++) if (S.ag[j] < 1) n++; seen[k] = Math.max(seen[k], n); } });
+          (v._bItems || []).forEach((it) => { if (it.role) roles[it.role] = 1; if (it.m.userData.upd && !it.role) models[it.name || (it.pane ? 'pane' : 'upd')] = 1; });
+          v.renderer.render(v.scene, v.cam);
+        } catch (e) { err = String(e).slice(0, 100); }
+      }));
+      return { id, stages: plan.length, still, err, seen, roles: Object.keys(roles), models: Object.keys(models) };
+    }, id));
+  }
+  chk(g4.every((x) => x.stages >= 12 && !x.still.length && !x.err), 'G4: kiekviename etape (3 momentai) kas nors juda – technika / aura figūros su įrankiais', g4.map((x) => ({ id: x.id, stages: x.stages, still: x.still, err: x.err })));
+  chk(g4[0].seen.dust > 0 && g4[0].seen.spark > 0 && g4[0].seen.splash > 0 && g4[0].seen.puff > 0, 'G4: dalelės – dulkės, žiežirbos, betono purslai ir plytų dulkelės atsiranda', g4[0].seen);
+  chk(['mason', 'hammer', 'carry', 'weld', 'paint', 'plaster', 'screed'].every((r) => g4[0].roles.includes(r)), 'G4: aura figūros dirba skirtingus darbus (mūrininkas, plaktukas, nešimas, suvirinimas, dažymas, tinkavimas, lyginamasis)', g4[0].roles);
   // 10 etaloninių namų (P, data/etalonai-10): animacija per visą laiką be klaidų, namas telpa į kadrą (tikslus kadravimas _bFit: gabaritinės dėžės kampai matomoje dalyje)
   const E10 = path.join(__dirname, '..', 'data', 'etalonai-10');
   const e10 = fs.existsSync(E10) ? fs.readdirSync(E10).filter((f) => /^\d\d-.*\.json$/.test(f) && !/saltiniai|fiksuota/.test(f)) : [];

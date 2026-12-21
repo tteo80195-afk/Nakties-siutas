@@ -80,7 +80,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await wait(1200);
   const dl = await pg.evaluate(() => N.App.v3.getDaylight());
   chk(dl.night < 0.5 && dl.hour >= 9 && dl.hour <= 17, '(9) Naujas projektas – diena (ne paveldėta naktis)', JSON.stringify({ hour: dl.hour, night: dl.night }));
-  chk(await pg.evaluate(() => /Žaidimo tereriai/.test(document.querySelector("#wallet").textContent) && /žaidimo pinigai/.test(document.querySelector("#wallet").title)), 'Tererių paaiškinimas prie piniginės');
+  chk(await pg.evaluate(() => /Biudžet/.test(document.querySelector("#wallet").textContent) && /Biudžeto režimas/.test(document.querySelector("#wallet").title)), 'Biudžeto režimo paaiškinimas prie biudžeto juostos');
   // L (savininko sprendimas): numatytoji šiaurė – šablonui įrašoma p.site.north (įėjimas iš šiaurės) ir northAuto
   await pg.evaluate(() => N.App.newFromTemplate('seimos-100')); await wait(800);
   chk(await pg.evaluate(() => { const s = N.App.p.site; return typeof s.north === 'number' && s.northAuto === true && s.north === N.Core.site.defaultNorth(N.App.p); }), 'Šablonui numatytoji šiaurė (p.site.north = defaultNorth, northAuto)');

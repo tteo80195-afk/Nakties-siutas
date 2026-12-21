@@ -9,7 +9,7 @@
   if (!A || !S || !S.prepare) return;
   const t = (s, v) => (N.t ? N.t(s, v) : s);
   const esc = (s) => (N.esc ? N.esc(String(s)) : String(s));
-  const T = (v) => N.fmtTer(v); // tereriai – tik žaidimo balansas (piniginė, mokėjimai vykstant statyboms)
+  const T = (v) => N.fmtMoney(v); // 2026-12-21 (savininkas): tererių nebėra – „Biudžeto režimas“ eurais (žr. A.budgetState)
   const Eu = (v) => N.fmtMoney(v); // kainos ir prognozės – eurais (savininko sprendimas 2026-12-14)
   const fmtD = (d) => new Date(d).toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' });
   const fmtM = (d) => { const x = new Date(d); return `${x.getFullYear()} ${S.MONTHS[x.getMonth()]} ${x.getDate()} d.`; };
@@ -192,7 +192,7 @@
       ${A.simBuildBtn()}
       <div class="row"><button class="btn w" data-act="buildvideo" aria-label="${esc(t('Statybų video: kamera apskrieja namą, statybos eina nuo pirmos iki paskutinės dienos'))}">🎬 ${esc(t('Statybų video'))}</button></div>
       <p class="mu simprev">${t('Kairėje – pastatytas namas (peržiūra). Paspaudus „Statyti“ namas bus statomas nuo sklypo paruošimo iki apdailos.')}</p>
-      <div class="kpi"><div class="hi"><b>${Eu(PS ? PS.total : plan.cost)}</b><span>${t('statybos kaina')}</span></div><div class="kpi-dur"><b>${N.durText(F)}</b><span>${bld ? t('statybos trukmė (P50), P90 – {b} mėn.', { b: N.fmtMonths(F.m90) }) : t('statybos trukmė')}</span></div><div><b>${T(app.wallet.balance)}</b><span>${t('jūsų tereriai')}</span></div><div><b>${st.length}</b><span>${t('etapai')}</span></div></div>
+      <div class="kpi"><div class="hi"><b>${Eu(PS ? PS.total : plan.cost)}</b><span>${t('statybos kaina')}</span></div><div class="kpi-dur"><b>${N.durText(F)}</b><span>${bld ? t('statybos trukmė (P50), P90 – {b} mėn.', { b: N.fmtMonths(F.m90) }) : t('statybos trukmė')}</span></div>${budKpi(app)}<div><b>${st.length}</b><span>${t('etapai')}</span></div></div>
       <div class="f"><span>${t('Statybų pradžia')}</span><div class="chips">${chips}</div></div>
       <p class="mu simend">${bld ? t('Pradžia {a} → pabaiga apie {b} (P50; P90 – {c})', { a: fmtD(start), b: fmtD(mc.p50.date), c: fmtD(mc.p90.date) }) : t('Pradžia {a} → pabaiga apie {b}', { a: fmtD(start), b: fmtD(mc.p50.date) })}</p>
       ${bld ? `<div class="simmc" data-mc-ms="${mc.ms.toFixed(1)}">
@@ -353,7 +353,6 @@
     if (sim.status !== 'done') {
       h += `<div class="row"><button class="btn ${sim.status === 'running' ? '' : 'acc'}" data-act="simtoggle">${sim.status === 'running' ? t('Pauzė') : t('Tęsti')}</button>${[1, 5, 20].map((s) => `<button class="btn sm${sim.speed === s ? ' pri' : ''}" data-simspeed="${s}">×${s}</button>`).join('')}</div>`;
       h += `<div class="row"><button class="btn sm" data-act="buildvideo">🎬 ${esc(t('Statybų video'))}</button></div>`;
-      if (sim.blocked) h += `<div class="warn">${t('Trūksta tererių etapui „{s}“. Papildykite piniginę.', { s: esc(t(sim.blocked)) })}</div>`;
     } else {
       h += `<div class="note">${N.tp(Math.ceil(sim.day), ['Statybos baigtos per {d} darbo dieną. Pasivaikščiokite po savo namą!', 'Statybos baigtos per {d} darbo dienas. Pasivaikščiokite po savo namą!', 'Statybos baigtos per {d} darbo dienų. Pasivaikščiokite po savo namą!'], { d: Math.ceil(sim.day) })}</div><div class="row"><button class="btn acc" data-act="walk">${t('Vaikščioti po namą')}</button><button class="btn" data-act="buildvideo">🎬 ${esc(t('Statybų video'))}</button></div>`;
     }
@@ -410,11 +409,7 @@
     // apmokami visi prasidėję etapai (lygiagretūs – kiekvienas savo pradžioje)
     for (const s of sim.stages) {
       if (s.start > sim.day + 1e-9 || sim.paid[s.key]) continue;
-      if (this.wallet.balance < s.cost) {
-        if (sim.blocked !== s.name) { sim.blocked = s.name; sim.status = 'paused'; this.renderPanel(); this.toast(t('Trūksta tererių etapui „{s}“.', { s: t(s.name) })); }
-        return;
-      }
-      this.wallet.balance -= s.cost;
+      // biudžeto režime statybų nestabdome: viršijimas rodomas juostoje (A.renderWallet)
       this.wallet.spent = (this.wallet.spent || 0) + s.cost;
       sim.spent += s.cost;
       sim.paid[s.key] = true;
@@ -448,7 +443,6 @@
       if (ev.done || sim.day < ev.day) continue;
       ev.done = true;
       if (ev.addCost) {
-        this.wallet.balance -= ev.addCost;
         this.wallet.spent = (this.wallet.spent || 0) + ev.addCost;
         sim.spent += ev.addCost;
         N.Store.setWallet(this.wallet);
@@ -552,6 +546,50 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
 
   /* ---------- Stiliai (atskirai nuo app.css, kad nesikirstų su kitais pakeitimais) ---------- */
+  /* ---------- S2: Biudžeto režimas (savininkas 2026-12-21: vietoj žaidimo „tererių“ – biudžetas eurais) ----------
+     Vartotojas įrašo biudžetą (€); viršutinėje juostoje – likutis arba viršijimas. Likutis = biudžetas − max(namo kaina pagal sąmatą, statybose išleista).
+     Laukas p. wallet.budget (N.Store.wallet); be biudžeto – „nenustatytas“. Statybų niekas nestabdo. */
+  const budKpi = (app) => { const B = app.budgetState(); return B.budget == null ? `<div><b>${t('nenustatytas')}</b><span>${t('biudžetas (viršuje – nustatyti)')}</span></div>` : `<div><b${B.left < 0 ? ' style="color:#c92a2a"' : ''}>${Eu(Math.abs(B.left))}</b><span>${B.left < 0 ? t('biudžeto viršijimas') : t('biudžeto likutis')}</span></div>`; };
+  A.budgetState = function () {
+    const w = this.wallet || {}, budget = w.budget > 0 ? +w.budget : null;
+    let total = null;
+    try { total = N.Shell && N.Shell._price && N.Shell._price.total != null ? N.Shell._price.total : (this.p ? this.est().total : null); } catch (e) { total = null; }
+    const spent = (this.p && this.p.sim && this.p.sim.spent) || 0, used = Math.max(total || 0, spent);
+    return { budget, total, spent, used, left: budget == null ? null : budget - used };
+  };
+  A.renderWallet = function () {
+    const w = document.getElementById('wallet'), b = document.getElementById('bal');
+    if (!w || !b) return;
+    const B = this.budgetState(), wl = w.querySelector('.wl');
+    let lab, val, over = false;
+    if (B.budget == null) { lab = t('Biudžetas'); val = t('nenustatytas'); }
+    else if (B.left >= 0) { lab = t('Biudžeto likutis'); val = Eu(B.left); }
+    else { lab = t('Biudžetas viršytas'); val = Eu(-B.left); over = true; }
+    if (wl) wl.textContent = lab;
+    b.textContent = val;
+    b.style.color = over ? '#c92a2a' : '';
+    w.classList.toggle('over', over);
+    const ttl = B.budget == null ? t('Biudžeto režimas: įrašykite, kiek eurų planuojate išleisti – juostoje matysite likutį arba viršijimą.')
+      : t('Biudžetas {b}; namo kaina {k}. Spustelėkite – keisti biudžetą.', { b: Eu(B.budget), k: Eu(B.used) });
+    w.title = ttl; w.setAttribute('aria-label', ttl);
+  };
+  A.walletPop = function () { if (this._terPop) { this._terPop.remove(); this._terPop = null; } };
+  A.walletClick = function () { this.walletPop(false); this.walletDialog(); };
+  A.walletDialog = function () {
+    const B = this.budgetState(), round = (v) => Math.ceil((v || 0) / 1000) * 1000;
+    this.dialog(`<h2>${esc(t('Biudžetas'))}</h2>
+      <p class="mu">${esc(t('Įrašykite, kiek eurų planuojate išleisti namui. Viršutinėje juostoje matysite biudžeto likutį arba viršijimą; sąmata, kainos ir dokumentai rodomi eurais.'))}</p>
+      <label class="f">${esc(t('Biudžetas, €'))}<input id="budIn" type="number" min="0" step="any" inputmode="numeric" value="${B.budget == null ? '' : Math.round(B.budget)}" placeholder="${B.total ? round(B.total) : ''}"></label>
+      <p class="mu" id="budInfo">${esc(t('Namo kaina pagal sąmatą: {k}. Statybose išleista: {s}.', { k: B.total != null ? Eu(B.total) : '–', s: Eu(B.spent) }))}${B.budget != null ? ' <b>' + esc(B.left >= 0 ? t('Likutis: {v}', { v: Eu(B.left) }) : t('Viršijimas: {v}', { v: Eu(-B.left) })) + '</b>' : ''}</p>
+      <div class="row"><button class="btn pri" value="ok">${esc(t('Išsaugoti'))}</button><button class="btn" value="none">${esc(t('Be biudžeto'))}</button><button class="btn" value="cancel">${esc(t('Uždaryti'))}</button></div>`, (rv, f) => {
+      if (rv === 'none') this.wallet.budget = null;
+      else if (rv === 'ok') { const v = parseFloat(String((f.querySelector('#budIn') || {}).value || '').replace(/\s/g, '').replace(',', '.')); this.wallet.budget = v > 0 ? Math.round(v) : null; }
+      else return;
+      N.Store.setWallet(this.wallet);
+      this.renderWallet();
+    });
+  };
+
   const css = `
 .prl{display:inline-block;font:600 10px/1.5 Inter,sans-serif;color:light-dark(#6b7280,#9aa0aa);background:light-dark(#eceef1,#262a31);border-radius:6px;padding:0 5px;vertical-align:1px;letter-spacing:.02em}
 .simmc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}

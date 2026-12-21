@@ -99,7 +99,7 @@ const facadeCost = RB.cost([['FAS-01', facade], ['SIL-01', facade], ['FAS-06', 3
 // (kainodaros sprendimas, prielaida – tikslinama; anksčiau rėmas HST kainos nekeitė – rankinis sekė seną programos taisyklę)
 const hstK = RB.PR['LAN-11'][0] / RB.PR['LAN-01'][0];
 const openCost = RB.cost([['DUR-02', 1], ['LAN-05', winHst], ['LAN-11', winPvc], ['LAN-06', winA]]) + winHst * RB.PR['LAN-05'][0] * (hstK - 1) + RB.HANDLE.minimal;
-const prepCost = RB.cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(80 * 1.6)], ['PAR-05', 1], ['APL-ZEM-01', cut + houseCut]]); // B8: sąmatoje kodas APL-ZEM-01; rankinėje kainų lentelėje _ranka-b jo nėra, kaina ta pati 24 €/m³ (lapo PAM-04)
+const prepCost = RB.cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(80 * 1.6)], ['PAR-05', 1], ['PAR-08', 1], ['APL-ZEM-01', cut + houseCut]]); // B8: sąmatoje kodas APL-ZEM-01; rankinėje kainų lentelėje _ranka-b jo nėra, kaina ta pati 24 €/m³ (lapo PAM-04)
 const foundCost = RB.cost([['PAM-01', 36]]) + wallA * 200 * RB.MARKET; // atraminės g/b sienelės PAM-08 – 200 €/m² (savininko sprendimas 2026-12-20) × rinka +10 %
 // vidaus apdaila: svetainė [20…594]×[20…780], miegamasis [606…980]×[20…444], vonia [606…794]×[456…780], prieškambaris [806…980]×[456…780]
 const per = (k) => (2 * (net[k][0] + net[k][1])) / 100, ar = (k) => (net[k][0] * net[k][1]) / 1e4;

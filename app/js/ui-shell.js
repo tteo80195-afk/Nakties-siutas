@@ -564,6 +564,7 @@
         this._pdT = setTimeout(() => { d.classList.remove('on'); }, 3500);
       }
       $('#psum').textContent = total != null ? N.Core.money(total) : '–';
+      if (A && A.renderWallet) A.renderWallet(); // S2: biudžeto likutis = biudžetas − namo kaina
       el.dataset.total = total != null ? String(total) : '';
       el.dataset.rev = String(p._rev || 0);
       // trukmė (Monte Karlo 500 scenarijų) – vėliau, kad redaguojant sąsaja neužstrigtų

@@ -103,7 +103,7 @@ const pam = P0 + 6.6;
 const baseZ = Math.floor((-45 - 120) / 10) * 10, deepMult = (-150 - baseZ) / 130; // kaip l-istriza: gilinimas 20 cm (tik išorinis kontūras)
 
 /* Etapai */
-const prep = cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(A0 * 1.6)], ['PAR-05', 1]]);
+const prep = cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(A0 * 1.6)], ['PAR-05', 1], ['PAR-08', 1]]);
 const found = cost([['PAM-01', pam], ['PAM-01', P0, deepMult]]);
 /* V2-E5 perdangos (realūs elementai, plotas iki ašių): lubų perdanga po šaltu stogu virš 2 a. – 56 m²; 1 a. dalies, virš kurios nėra 2 a.,
    g/b plokštė po plokščiu stogu – x 0…400 → 4 × 7 = 28 m² (2 a. pasislinkęs: 1 a. plotas − 2 a. plotas = 70 − 56 = 14 netinka, nes 14 m² 2 a. – konsolė) */

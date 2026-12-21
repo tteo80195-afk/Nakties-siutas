@@ -419,7 +419,6 @@
       winterPct: SR.winterMeasures.costPct, winterF: SR.winterMeasures.durationFactor.value,
       groundMonths: new Set(SR.groundMonths.value.map((m) => m - 1)),
       heatPerDay: SR.temporaryHeating.eurPerM2Day.value * area * N.Core.PriceBook.market.price,
-      drift: (D.priceDrift.annualPct ? D.priceDrift.annualPct.value : D.priceDrift.monthlyPct.value * 12) / 100, // metinis indeksas (kainų pokalbis): × pusė trukmės
       heatMonths: (SR.temporaryHeating.heatMonths && SR.temporaryHeating.heatMonths.value) || [10, 11, 12, 1, 2, 3, 4],
     };
   }
@@ -573,8 +572,7 @@
     }
     let finish = 0;
     for (let i = 0; i < n; i++) if (fin[i] > finish) finish = fin[i];
-    // medžiagų brangimas (kainų pokalbis): medžiagos × metinis indeksas × pusė statybos trukmės (metais) – kiekvienam etapui pagal jo medžiagas
-    if (!mit.prebuy && ctx.drift > 0) for (let i = 0; i < n; i++) extra[i] += S[i].base * ctx.matShare * ctx.drift * (finish / 365) / 2;
+    // 2026-12-21 (savininkas): medžiagų brangimo priedo nėra – kainos jau rinkos vertė +10 % (N.Core.PriceBook.market)
     // R4: kainų šuolis – brangsta likusios medžiagos
     if (hitR4) {
       const tau = Math.floor(q[P + 8] * finish), pct = between(R.R4.costImpact, q[P + 9]) / 100;

@@ -458,6 +458,9 @@
       add('prep', 'PAR-03', 1);
       add('prep', 'PAR-04', Math.round(foot0 * 1.6), { b: B(`pirmo aukšto plotas iki sienų ašių ${nf(foot0)} m² × 1,6 (nuimamas plotas su darbo zona aplink namą – prielaida)`, [{ k: 'level', li: g0 }]) });
       add('prep', 'PAR-05', 1);
+      // 2026-12-21: sandarumo bandymas ir baigiamieji dokumentai – tikros sąmatos eilutės savo etapuose (anksčiau grafike „darbai, kurių nėra sąmatoje“, % nuo sumos)
+      add('mep', 'PAR-07', 1);
+      add('prep', 'PAR-08', 1);
     }
     return out;
   }
