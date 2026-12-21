@@ -300,5 +300,8 @@
   }
   const isBuilder = (p) => (N.UIStart ? N.UIStart.version(p) === 'builder' : !!(p && p.ui && p.ui.version === 'builder'));
 
-  N.Statyb = Object.assign(N.Statyb || {}, { KINDS, ORDER, MATS, PRESETS, airR, calc, defaults, get, set, applyPreset, reset, dR, uAdj, summary, isBuilder, presetOf, sigOf, insul });
+  /** Papildomi statybininko lango skirtukai (kiti statyb-*.js failai): S.tab({ id, name, html(p, app) → HTML, act?(el, app, ev) → true (pakeista – commit) | 'paint' }). */
+  const TABS = (N.Statyb && N.Statyb._tabs) || [];
+  const tab = (o) => { const i = TABS.findIndex((x) => x.id === o.id); if (i >= 0) TABS[i] = o; else TABS.push(o); };
+  N.Statyb = Object.assign(N.Statyb || {}, { _tabs: TABS, tab, KINDS, ORDER, MATS, PRESETS, airR, calc, defaults, get, set, applyPreset, reset, dR, uAdj, summary, isBuilder, presetOf, sigOf, insul });
 })();

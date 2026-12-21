@@ -34,7 +34,7 @@ async function run() {
   // langas: 6 skirtukai, numatytieji sluoksniai, U artima energijos skaičiavimo U
   await pg.evaluate(() => document.querySelector('#panel [data-statyb="wall"]').click()); await pg.waitForTimeout(400);
   const d0 = await pg.evaluate(() => ({ open: document.getElementById('dlg').open, tabs: [...document.querySelectorAll('.statyb [data-st="tab"][role="tab"]')].map((x) => x.textContent), rows: document.querySelectorAll('.statyb .st-tbl tbody tr').length, u: parseFloat(document.getElementById('st-uval').textContent.replace(',', '.')), presets: document.querySelectorAll('.statyb [data-st="preset"] option').length, svg: !!document.querySelector('.statyb svg.st-sec rect') }));
-  chk(d0.open && d0.tabs.length === 6 && d0.rows >= 4 && d0.presets >= 7 && d0.svg, 'langas atidarytas: 6 skirtukai, sluoksnių lentelė, ≥ 7 sienų sprendimai, pjūvio eskizas', d0);
+  chk(d0.open && d0.tabs.length >= 6 && ['Siena', 'Stogas', 'Grindys ant grunto', 'Perdanga', 'Pamatai', 'Energinė klasė'].every((t) => d0.tabs.includes(t)) && d0.rows >= 4 && d0.presets >= 7 && d0.svg, 'langas atidarytas: skirtukai (5 konstrukcijos + energinė klasė), sluoksnių lentelė, ≥ 7 sienų sprendimai, pjūvio eskizas', d0);
   chk(Math.abs(d0.u - s1.uWall) / s1.uWall < 0.05, `sienos U iš sluoksnių (${d0.u}) sutampa su energijos skaičiavimo U (${s1.uWall.toFixed(3)}) ±5 %`);
   const s2 = await snap();
   chk(s2.json === s1.json && s2.est === s1.est, 'vien atidarius langą projektas ir kaina nepasikeitė');

@@ -13,8 +13,12 @@
   const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', ','));
   const num = (s) => { const v = parseFloat(String(s).replace(',', '.').replace(/[^\d.\-]/g, '')); return isFinite(v) ? v : NaN; };
   const eur = (v) => (N.fmtMoney ? N.fmtMoney(v) : Math.round(v) + ' €');
-  const TABS = S.ORDER.concat(['energy']);
-  const TAB_NAME = { wall: 'Siena', roof: 'Stogas', floor: 'Grindys ant grunto', slab: 'Perdanga', found: 'Pamatai', energy: 'Energinė klasė' };
+  let cur = { app: null, tab: 'wall' };
+  const BASE_NAME = { wall: 'Siena', roof: 'Stogas', floor: 'Grindys ant grunto', slab: 'Perdanga', found: 'Pamatai', energy: 'Energinė klasė' };
+  const extra = (id) => (S._tabs || []).find((x) => x.id === id) || null; // kitų statyb-*.js failų skirtukai (S.tab)
+  const tabIds = () => S.ORDER.filter((k) => !S.KINDS[k].when || S.KINDS[k].when(cur.app && cur.app.p)).concat(['energy'], (S._tabs || []).map((x) => x.id));
+  const tabName = (k) => BASE_NAME[k] || (S.KINDS[k] && S.KINDS[k].tab) || (extra(k) || {}).name || k;
+  const TABS = { includes: (k) => tabIds().includes(k) };
   const GROUPS = [['mas', 'Mūras'], ['con', 'Betonas'], ['ins', 'Šiltinimas'], ['wood', 'Mediena'], ['board', 'Plokštės'], ['fin', 'Apdaila ir dangos'], ['mem', 'Plėvelės ir izoliacijos'], ['air', 'Oro tarpai'], ['vent', 'Oro tarpai'], ['gr', 'Pagrindas']];
   const CODE_NAME = (c) => (N.STRUCTURES && N.STRUCTURES[c]) || (N.FOUNDATIONS && N.FOUNDATIONS[c]) || (N.SLABS && N.SLABS[c]) || c;
 
@@ -24,7 +28,13 @@
     st.id = 'statyb-css';
     st.textContent = `#dlg:has(.statyb){width:min(1040px,96vw);max-width:96vw;box-sizing:border-box}
 .statyb .st-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
-.statyb .st-tabs button{white-space:nowrap}
+.statyb .st-tabs button{white-space:nowrap;flex:1 1 auto}
+.statyb .st-act{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.statyb .st-flag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:600;background:#fff3cd;color:#7a5200;border:1px solid #e6c976;white-space:nowrap}
+.statyb .st-flag.ok{background:#e6f4ea;color:#1b6b33;border-color:#a9d6b5}
+.statyb .st-flag.bad{background:#fde8e6;color:#a3221a;border-color:#eab0aa}
+.statyb details{margin:6px 0}.statyb summary{cursor:pointer}
+.statyb pre.st-calc{white-space:pre-wrap;font:12px/1.45 ui-monospace,monospace;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}
 .statyb .st-wrap{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start}
 .statyb .st-sec{width:150px;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .statyb table{width:100%;border-collapse:collapse;font-size:13px}
@@ -132,12 +142,11 @@
     tab = TABS.includes(tab) ? tab : 'wall';
     return `<div class="statyb" data-tab="${tab}"><h2>Konstrukcijos ir energinė klasė</h2>
       <p class="mu">Statybininko versija: tas pats projektas ir ta pati kaina kaip paprastoje versijoje – čia matomi ir keičiami konstrukcijų sluoksniai.</p>
-      <div class="st-tabs seg" role="tablist">${TABS.map((k) => `<button type="button" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-st="tab" data-tab="${k}">${esc(TAB_NAME[k])}</button>`).join('')}</div>
-      <div class="st-body">${tab === 'energy' ? energyHtml(p) : kindHtml(p, tab)}</div>
+      <div class="st-tabs seg" role="tablist">${tabIds().map((k) => `<button type="button" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-st="tab" data-tab="${k}">${esc(tabName(k))}</button>`).join('')}</div>
+      <div class="st-body">${tab === 'energy' ? energyHtml(p) : extra(tab) ? extra(tab).html(p, cur.app) : kindHtml(p, tab)}</div>
       <div class="row" style="margin-top:14px;justify-content:flex-end">${N.View3D && N.View3D.prototype.statybSet ? '<button type="button" class="btn" data-st="cut3d">Rodyti 3D pjūvį su sluoksniais</button>' : ''}<button class="btn pri" value="ok">Uždaryti</button></div></div>`;
   }
 
-  let cur = { app: null, tab: 'wall' };
   let painting = false;
   /** Perpiešia langą. Atidedama: keičiant lauką (change kyla ir iš blur) turinio negalima keisti to paties įvykio metu. */
   function repaint() {
@@ -161,9 +170,14 @@
     if (msg && A.toast) A.toast(msg);
   }
   function act(el, ev) {
-    const A = cur.app, p = A && A.p, a = el.dataset.st, kind = cur.tab;
+    const A = cur.app, p = A && A.p, a = el.dataset.st || '', kind = cur.tab;
     if (!p) return;
     if (a === 'tab') { cur.tab = el.dataset.tab; repaint(); return; }
+    if (extra(kind) && el.dataset.sx != null) {
+      const r = extra(kind).act ? extra(kind).act(el, A, ev) : null;
+      if (r === 'close') { const d = document.getElementById('dlg'); if (d && d.open) d.close('ok'); } else if (r === true) changed(); else if (r === 'paint') repaint();
+      return;
+    }
     if (a === 'cut3d') { const d = document.getElementById('dlg'); if (d && d.open) d.close('ok'); if (A.v3 && A.v3.statybSet) A.v3.statybSet({ cut: true, kind: S.KINDS[kind] ? kind : null }); return; }
     if (a === 'n50') { if (ev !== 'change') return; S.setN50(p, el.value); changed(); return; }
     if (!S.KINDS[kind]) return;
@@ -198,7 +212,8 @@
     app = app || N.App;
     if (!app || !app.p || !app.dialog) return;
     css();
-    cur = { app, tab: TABS.includes(tab) ? tab : cur.tab || 'wall' };
+    cur.app = app;
+    cur.tab = TABS.includes(tab) ? tab : TABS.includes(cur.tab) ? cur.tab : 'wall';
     app.dialog(html(app.p, cur.tab));
   };
 
@@ -208,8 +223,8 @@
     const f = document.getElementById('dlgf');
     if (f && !f._statyb) {
       f._statyb = true;
-      f.addEventListener('click', (e) => { const b = e.target.closest('.statyb button[data-st]'); if (b) { e.preventDefault(); act(b, 'click'); } });
-      f.addEventListener('change', (e) => { const b = e.target.closest('.statyb [data-st]'); if (b && b.tagName !== 'BUTTON') act(b, 'change'); });
+      f.addEventListener('click', (e) => { const b = e.target.closest('.statyb button[data-st], .statyb button[data-sx]'); if (b) { e.preventDefault(); act(b, 'click'); } });
+      f.addEventListener('change', (e) => { const b = e.target.closest('.statyb [data-st], .statyb [data-sx]'); if (b && b.tagName !== 'BUTTON') act(b, 'change'); });
       f.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest('.statyb input')) { e.preventDefault(); e.target.blur(); } }); // Enter neuždaro lango – tik įrašo lauką
     }
     const menu = document.getElementById('menu');
