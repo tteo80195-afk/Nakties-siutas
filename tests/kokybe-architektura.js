@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
 const R = L.checker('kokybe-architektura');
 const F = [
   ['erkeriai', 'erker|bay.?window'], ['stogo langai', 'stogo lang|roofwin|mansardin.*lang|velux'], ['balkonai', 'balkon'], ['stogo terasa', 'stogo teras|roof.?terr|terasa ant stogo'],
-  ['antresolė', 'antresol|mezzanin'], ['dvigubas aukštis', 'dvigub.*aukšt|double.?height|tuštuma'], ['kolonos / arkos', '(architekt|apdailos|dekoratyv).*kolon|kolonada|arka|arkos|arkin|arch(way)?\\b'], ['kampiniai / panoraminiai langai', 'kampin.*lang|panoram|corner.?win'],
+  ['antresolė', 'antresol|mezzanin'], ['dvigubas aukštis', 'dvigub.*aukšt|double.?height|tuštuma'], ['kolonos / arkos', '(^|[\\s(„])(kolonad|arka\\b|arkos\\b|arkin|architektūrin.*kolon)'], ['kampiniai / panoraminiai langai', 'kampin.*lang|panoram|corner.?win'],
   ['stoglangiai', 'stoglang|skylight|šviesos šulin'], ['prieangis', 'prieang|porch'], ['pergolė', 'pergol'], ['stoginė', 'stogin|carport'], ['mansardos nuolydžiai', 'mansard'],
   ['split-level', 'split.?level|pusaukšt|pusiau aukšt|pakopin.*aukšt'], ['atriumas', 'atrium'], ['žiemos sodas', 'žiemos sod|winter.?garden|oranžer'], ['liftas', 'lift|elevator|keltuv'], ['apvalios / įstrižos sienos', 'apval.*sien|įstriž.*sien|lenkt.*sien|curved.?wall|arc.?wall|sienos lank'],
 ];
@@ -35,7 +35,7 @@ const F = [
       const tl = tools.concat(btns).filter((x) => re.test(x) && !/Tikras projektas|m² ·|PDF|IFC|BIM|panorama ir virtuali/i.test(x)).slice(0, 2);
       const o = { name, hits: hits.slice(0, 3).map((h) => h.kind + ': ' + h.n), tools: tl.map((x) => x.trim().slice(0, 40)) };
       // kūrimas: kambario tipas – kambarys šalia namo; daiktas – svetainėje
-      const room = hits.find((h) => h.kind === 'kambario tipas'), item = hits.find((h) => h.kind === 'daiktas');
+      const room = hits.find((h) => h.kind === 'kambario tipas'), item = name === 'kolonos / arkos' ? null : hits.find((h) => h.kind === 'daiktas');
       if (room || item) {
         const p = N.App.p, pr0 = N.Shell.price().total, bb = N.houseBBox(p);
         let id;
