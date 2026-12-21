@@ -1665,7 +1665,10 @@ vec3 NamasAgX( vec3 color ) {
   function ap3Seg(g, mat, a, u, nIn, s0, s1, d0, d1, y0, y1) {
     const len = M(s1 - s0), th = M(d1 - d0);
     if (len <= 0.002 || th <= 0.0005) return;
-    const m = new T.Mesh(new T.BoxGeometry(len, y1 - y0, th), mat);
+    const hy = y1 - y0, geo = new T.BoxGeometry(len, hy, th), uv = geo.attributes.uv, jit = (ap3Hash(Math.round(a[0] * 7 + s0) + '|' + Math.round(a[1] * 5 + y0 * 100)) % 997) / 100;
+    // UV metrais (kad medienos / dažų tekstūra neišsitemptų): ±x sienelės – gylis × aukštis, ±y – ilgis × gylis, ±z – ilgis × aukštis
+    for (let f = 0; f < 6; f++) { const su = f < 2 ? th : len, sv = f < 2 ? hy : f < 4 ? th : hy; for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, uv.getX(i) * su + jit, uv.getY(i) * sv); } }
+    const m = new T.Mesh(geo, mat);
     const mid = (s0 + s1) / 2, dm = (d0 + d1) / 2;
     m.position.set(M(a[0] + u[0] * mid + nIn[0] * dm), (y0 + y1) / 2, M(a[1] + u[1] * mid + nIn[1] * dm));
     m.rotation.y = Math.atan2(-u[1], u[0]);
@@ -1695,6 +1698,13 @@ vec3 NamasAgX( vec3 color ) {
   }
 
   /* ---------- grindjuostės ir karnizai ---------- */
+  /** Grindjuostės / karnizo medžiaga: mediena (nedažyta) – smulkių rievių PBR (woodfine + normalės); dažyta MDF / PVC – lygi pusiau blizgi. */
+  function ap3TrimMat(pr) {
+    const txt = (pr.n || '') + ' ' + (pr.mat || '') + ' ' + (pr.col || ''), hex = ap3Col(txt, '#f3f3ef');
+    const wood = /pušis|pusis|ąžuol|azuol|uosis|uosi|medien|riešut|bukas|beržas|maumedis|wood|oak|pine/i.test(txt) && !/balt|(?<!ne)dažyt|white|MDF|PVC|MPP|CPL/i.test(txt);
+    if (wood && typeof matOf === 'function') { try { return matOf({ id: 'ap3tw|' + hex, tex: 'woodfine', color: hex }); } catch (e) { /* paprasta medžiaga */ } }
+    return ap3Mat(hex, { roughness: 0.42 });
+  }
   function ap3Trims(ctx, li, rooms, z0, H) {
     const p = ctx.p, TR = N.Apdaila && N.Apdaila.trims;
     if (!TR) return;
@@ -1703,18 +1713,20 @@ vec3 NamasAgX( vec3 color ) {
       const c = TR.of(r, kind);
       if (!c) continue;
       const pr = c.pr, big = Math.max(pr.w || 60, pr.h || 20) / 10, small = Math.min(pr.w || 60, pr.h || 20) / 10;
-      const hh = c.h ? c.h / 10 : big, th = kind === 'skirting' ? Math.max(1, small) : Math.max(2, Math.min(hh, 12));
-      const col = ap3Mat(ap3Col(pr.n, '#f3f3ef'), { roughness: 0.5 });
+      const hh = c.h && c.h !== pr.h ? c.h / 10 : big, th = kind === 'skirting' ? Math.max(1, small) : Math.max(2, Math.min(hh, 12));
+      const col = ap3TrimMat(pr);
       const sgn = ap3Area(r.pts) >= 0 ? 1 : -1;
       const gaps = kind === 'skirting' ? TR.doorGaps(p, r) : [];
-      const y0 = kind === 'skirting' ? M(z0) + 0.012 : M(z0 + H) - M(hh) - 0.004, y1 = kind === 'skirting' ? y0 + M(hh) : M(z0 + H) - 0.004;
+      const yb = kind === 'skirting' ? M(z0) + 0.012 : M(z0 + H) - M(hh) - 0.004, hm = M(hh);
+      // profilis laiptais (nuo pagrindo): grindjuostė – storas pagrindas, siaurėjantis viršus; karnizas – siaurėja žemyn nuo lubų
+      const steps = kind === 'skirting' ? [[0, 0.72, 1], [0.72, 0.9, 0.78], [0.9, 1, 0.5]] : [[0, 0.34, 0.34], [0.34, 0.67, 0.67], [0.67, 1, 1]];
       for (let i = 0; i < r.pts.length; i++) {
         const a = r.pts[i], b = r.pts[(i + 1) % r.pts.length], L = G.dist(a, b);
         if (L < 5) continue;
         const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nIn = [-u[1] * sgn, u[0] * sgn];
         const hw = ap3Half(ctx, li, r, i), cuts = gaps.filter((q) => q.edge === i).map((q) => { const s = (q.o.x - a[0]) * u[0] + (q.o.y - a[1]) * u[1]; return [s - q.w / 2, s + q.w / 2]; }).sort((m, n) => m[0] - n[0]);
         let s = 0;
-        for (const [c0, c1] of cuts.concat([[L, L]])) { if (c0 > s) ap3Seg(g, col, a, u, nIn, s, Math.min(c0, L), hw, hw + th, y0, y1); s = Math.max(s, c1); }
+        for (const [c0, c1] of cuts.concat([[L, L]])) { if (c0 > s) for (const [f0, f1, dp] of steps) ap3Seg(g, col, a, u, nIn, s, Math.min(c0, L), hw, hw + th * dp, yb + hm * f0, yb + hm * f1); s = Math.max(s, c1); }
       }
     }
     ap3Flush(ctx, g, li, 'trim');

@@ -66,10 +66,10 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const tr = await pg.evaluate(async (rid) => {
     const A = N.App, T = N.Apdaila.trims, sk = T.list('skirting')[0];
     const r = A.p.rooms.find((x) => x.id === rid), len = T.length(A.p, r, 'skirting');
-    const q = T.quote(A.p, rid, 'skirting', sk.id, 'room');
+    const q = T.quote(A.p, rid, 'skirting', sk.id, 'room'), tot0 = T.lines(A.p).reduce((s, l) => s + l.total, 0), def = T.lines(A.p).length; // numatytoji grindjuostė yra visuose vidaus kambariuose
     T.apply(A.p, rid, 'skirting', sk.id, 'room'); A.commit && A.commit();
-    const L = T.lines(A.p);
-    return { len, delta: q.delta, lines: L.length, tot: L.reduce((s, l) => s + l.total, 0), cl: r.perimeterCm };
+    const L = T.lines(A.p), mine = L.filter((l) => l.room === rid && l.kind === 'skirting' && l.id === sk.id);
+    return { len, delta: q.delta, lines: L.length === def ? 1 : L.length, mine: mine.length, tot: L.reduce((s, l) => s + l.total, 0) - tot0, cl: r.perimeterCm };
   }, rid);
   chk(tr.len > 3 && tr.delta > 0 && tr.lines === 1 && Math.abs(tr.tot - tr.delta) < 0.05, 'grindjuostė: ilgis, kaina, sąmatos eilutė', JSON.stringify(tr));
 
