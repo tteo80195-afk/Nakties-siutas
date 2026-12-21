@@ -833,3 +833,9 @@ vidurkį 591 €/kW; moduliai, inverteris, konstrukcija, montavimas). Poveikis: 
 | 2026-12-21 | I (f4ad1323): lubų šviestuvai virš laiptų angos perkeliami į kambarį už angos (arba šalinami) – keičiasi šviestuvų kabelių ilgis | miesto-3 | mep ELE-40 ±1–3 m | 301 865 € | 301 870 € (+0,00 %) | Šviestuvas nebekabo ore virš laiptų angos; kabelių trasa iki naujos vietos |
 | 2026-12-21 | I (f4ad1323): lubų šviestuvai virš laiptų angos perkeliami į kambarį už angos (arba šalinami) – keičiasi šviestuvų kabelių ilgis | dviaukstis-180 | mep ELE-40 ±1–3 m | 362 375 € | 362 383 € (+0,00 %) | Šviestuvas nebekabo ore virš laiptų angos; kabelių trasa iki naujos vietos |
 | 2026-12-21 | I (f4ad1323): lubų šviestuvai virš laiptų angos perkeliami į kambarį už angos (arba šalinami) – keičiasi šviestuvų kabelių ilgis | pusantro-160 | mep ELE-40 ±1–3 m | 320 897 € | 320 905 € (+0,00 %) | Šviestuvas nebekabo ore virš laiptų angos; kabelių trasa iki naujos vietos |
+
+## K: vonios hidroizoliacija ir sienų plytelės (2026-12-21)
+
+K sprendimas (Apdailos nauji sienų tipai, koordinatorius): VON-06 vonios hidroizoliacija 12 → 22 €/m² (Ceresit CL 51 ≥ 1,4 kg/m² ⇒ 6–8,5 €/m² + gruntas, juosta, kampai + 2 sluoksnių darbas;
+senukai.lt 2026-12-21), SAP-04 sienų plytelės darbas 24 → 28 €/m² (paslaugos.lt: 25–35 €/m²). Poveikis: visi šablonai +0,1–0,35 % (vonių ir plytelių plotas). Testas tests/kainos-apdaila-sienos.js.
+
