@@ -50,7 +50,9 @@ const WALLS = () => {
             const k = side * (t / 2 + 45), a = at2(dr.along, k), b = at2(dr.along, -k);
             const c = v._collide(a[0], a[1], li); if (Math.hypot(c[0] - a[0], c[1] - a[1]) > 1) continue;
             put(a[0], a[1], li); out.doors++;
+            /* P fa39aec4: uždaryti garažo vartai nepraeinami – kaip žmogus, atidarome (E → v._openDoors) */ const gar = N.Arch && N.Arch.isGarageDoor && N.Arch.isGarageDoor(dr.o); if (gar) { v._openDoors = v._openDoors || new Set(); v._openDoors.add(dr.o.id); }
             walk(b, 40);
+            if (gar) v._openDoors.delete(dr.o.id);
             if (Math.sign(sd([w.x, w.y])) === Math.sign(k) || w.level !== li) out.door.push(`${li}: durys ${dr.o.w || 90} cm ties ${Math.round(dr.along)} cm (${side > 0 ? 'į vieną' : 'į kitą'} pusę) – liko ${Math.round(Math.hypot(w.x - b[0], w.y - b[1]))} cm`);
           }
         }
