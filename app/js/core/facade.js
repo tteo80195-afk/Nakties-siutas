@@ -500,6 +500,14 @@
       const bs = { f: `pakalės: karnizų ilgis ${nf(g.eave, 1)} m × iškyša ${nf(ov, 2)} m (prielaida – tikslinama)`, el: [{ k: 'roof' }] };
       if (!C.PriceBook || !C.PriceBook.get || C.PriceBook.get('FAS-02')) ex.push({ stage: 'roof', code: 'FAS-02', qty: +area.toFixed(1), unit: 'm²', basis: bs, el: bs.el, name: t('Karnizų pakalės'), mult: wood ? 1 : 0.7, opts: { b: bs, name: t('Karnizų pakalės'), mult: wood ? 1 : 0.7 } });
     }
+    // terasos aikštelė ant žalio / membraninio stogo (p.roof.deck / p.roofs[i].deck): danga STD-08, turėklai STO-07, žalio stogo plotas po aikštele atimamas
+    if (N.RoofGeo) N.RoofGeo.model(p).roofs.forEach((r) => {
+      if (!r.flat || !r.deck) return;
+      const d = r.deck, nm = r.id === 'main' ? '' : ' (' + r.id + ')', A = d.area, mk = (code, qty, unit, name, f, mult) => { const b = { f, el: [{ k: 'roof' }] }; return { stage: 'roof', code, qty: +qty.toFixed(2), unit, basis: b, el: b.el, name, mult, opts: { b, name, mult } }; };
+      ex.push(mk('STD-08', A * 0.85, 'm²', t('Terasos aikštelė ant stogo') + nm, `aikštelė ${nf(A, 1)} m² × 0,85 (prielaida – tikslinama)`));
+      if (d.railLen > 0.05) ex.push(mk('STO-07', d.railLen, 'm', t('Aikštelės turėklai') + nm, `atviros aikštelės pusės ${nf(d.railLen, 1)} m`));
+      if (r.finish === 'green') ex.push(mk('STD-07', -A, 'm²', t('Žalio stogo plotas po aikštele (atimama)') + nm, `${nf(A, 1)} m² žalio stogo uždengta aikštele`));
+    });
     if (!g.pipes) return ex;
     const f = g.legacy && !g.runs.length
       ? `drugelio stogas: vanduo išleidžiamas slėnio galuose – ${g.pipes} lietvamzdžiai`

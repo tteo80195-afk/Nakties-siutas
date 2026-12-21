@@ -3752,6 +3752,15 @@ vec3 NamasAgX( vec3 color ) {
       const inn = nn[0] * -s.o[0] + nn[1] * -s.o[1] > 0 ? 1 : -1;
       ctx.glassPanels.push({ a: s.a, u, nn, s0: -e2 + 5, s1: s.L + e2 - 5, h: inn * (e2 - 6), y0: M(s.z0 + 4), y1: M(s.z1), level: r.level, part: meta.part, stage: 'roof' });
     }
+    if (r.deck) {
+      // terasos aikštelė ant žalio / membraninio stogo: lentų danga + turėklai atvirose pusėse
+      const [dx0, dy0, dx1, dy1] = r.deck.rect, dz = r.deck.z, deckM = matOf('out-deck-grey');
+      roofSlab(batch, meta, [[dx0, dy0], [dx1, dy0], [dx1, dy1], [dx0, dy1]].map((q) => V3([q[0], q[1], dz + 6])), M(6), deckM, matOf('raw-slab'), facM);
+      for (const s of r.deck.rails) {
+        const u = [(s.b[0] - s.a[0]) / s.L, (s.b[1] - s.a[1]) / s.L], nn = [-u[1], u[0]];
+        ctx.glassPanels.push({ a: s.a, u, nn, s0: 0, s1: s.L, h: 0, y0: M(dz + 10), y1: M(dz + 110), level: r.level, part: meta.part, stage: 'roof' });
+      }
+    }
     for (const L of r.lines.flash) strip(L, 0, 18);
     // įlajos
     const dark = plain('#26292d', { roughness: 0.8 });

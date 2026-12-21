@@ -16,7 +16,7 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓ ' + m); } else { bad++
   const html = () => pg.evaluate(() => (document.getElementById('pb') || document.body).innerHTML);
   console.log('1. Registracija');
   const L = await pg.evaluate(() => N.ItemPanel.list().filter((x) => /^isore-/.test(x.id)).map((x) => x.id).sort());
-  chk(L.join() === 'isore-durys,isore-fasadas,isore-stogas,isore-tvora,isore-vartai', 'dalys: ' + L.join(', '));
+  chk(L.join() === 'isore-durys,isore-fasadas,isore-fasadas-siena,isore-stogas,isore-tvora,isore-vartai', 'dalys: ' + L.join(', '));
   await pg.evaluate(() => { N.App.newFromTemplate('seimos-100'); });
   await wait(1200);
   console.log('2. Stogas');
@@ -25,7 +25,7 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓ ' + m); } else { bad++
   let h = await html();
   chk(/Stogo forma/.test(h) && /data-act="form"/.test(h), 'rodoma stogo forma');
   const nForms = await pg.evaluate(() => document.querySelectorAll('[data-act="form"]').length);
-  chk(nForms === 13, 'formų mygtukų: ' + nForms);
+  chk(nForms === 14, 'formų mygtukų: ' + nForms);
   await pg.evaluate(() => document.querySelector('[data-act="form"][data-id="ISO-STOGAS-KETURSLAITIS"]').click());
   await wait(600);
   h = await html();
@@ -57,6 +57,17 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓ ' + m); } else { bad++
   chk(nc === 1, 'kaminas pridėtas');
   h = await html();
   chk(/Latakai ir lietvamzdžiai/.test(h) && /lietvamzdžių/.test(h), 'latakų / lietvamzdžių santrauka');
+  // terasos aikštelė ant žalio stogo: skydelio mygtukai
+  await pg.evaluate(() => { N.App.newFromTemplate('zalias-130'); N.App.select({ kind: 'roof', id: 'main' }); });
+  await wait(600);
+  chk(/data-k="add"/.test(await html()), 'žaliam stogui rodomas „Pridėti“ aikštelę');
+  await pg.evaluate(() => document.querySelector('[data-act="deck"][data-k="add"]').click());
+  await wait(500);
+  const dk1 = await pg.evaluate(() => (N.App.p.roof.deck || {}).w);
+  chk(dk1 > 200 && /data-k="\+"/.test(await html()), 'aikštelė pridėta: ' + dk1 + ' cm, rodomi Didinti / Mažinti / Pašalinti');
+  await pg.evaluate(() => document.querySelector('[data-act="deck"][data-k="x"]').click());
+  await wait(400);
+  chk(await pg.evaluate(() => !N.App.p.roof.deck), 'aikštelė pašalinta');
   console.log('3. Fasadas');
   await pg.evaluate(() => N.App.select({ kind: 'facadeZone', key: 'x', role: 'main' }));
   await wait(1500);

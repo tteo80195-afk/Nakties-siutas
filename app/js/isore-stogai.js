@@ -97,6 +97,24 @@
     return { ok: true, why: '', n: wins.length, windows: wins };
   }
 
+  /** Numatyta terasos aikštelė plokščiam stogui: share – dalis plokštės ploto, corner – ne|nv|se|sv (rytų/pietų... plano kampas: y didėja į pietus). */
+  function defaultDeck(p, id, spec) {
+    if (p._rev != null) p._rev++;
+    const m = RG().model(p), r = m.roofs.find((q) => q.id === id);
+    if (!r || !r.flat || !r.slabs || !r.slabs.length) return null;
+    const sl = r.slabs.slice().sort((a, b) => (b.rect[2] - b.rect[0]) * (b.rect[3] - b.rect[1]) - (a.rect[2] - a.rect[0]) * (a.rect[3] - a.rect[1]))[0];
+    const [x0, y0, x1, y1] = sl.rect, W = x1 - x0, H = y1 - y0, k = Math.sqrt(Math.max(0.1, Math.min(0.8, spec.share || 0.4)));
+    const w = Math.round(W * k), h = Math.round(H * k), c = spec.corner || 'se';
+    return { x: Math.round(c[1] === 'e' ? x1 - w : x0), y: Math.round(c[0] === 's' ? y1 - h : y0), w, h };
+  }
+  /** Pakeičia / pašalina (rect = null) terasos aikštelę: { x, y, w, h } cm. */
+  function setDeck(p, rect, roofId) {
+    const R = RG().roofObj(p, roofId || 'main');
+    if (!R) return { ok: false, why: 'stogo nėra' };
+    if (!rect) delete R.deck; else R.deck = { x: +rect.x, y: +rect.y, w: +rect.w, h: +rect.h };
+    if (p._rev != null) p._rev++;
+    return { ok: true };
+  }
   function applyForm(p, formId, opts) {
     opts = opts || {};
     const f = form(formId), changes = [];
@@ -139,6 +157,9 @@
       if (R.edges.length) changes.push('kraštai: ' + R.edges.map((e) => e.dir + ':' + e.mode).join(' '));
       else delete R.edges;
     }
+    // terasos aikštelė ant žalio stogo (forma.deck) – kitoms formoms pašalinama
+    if (f.deck && rt.flat) { const dk = defaultDeck(p, id, f.deck); if (dk) { R.deck = dk; changes.push('terasos aikštelė ' + Math.round(dk.w) + '×' + Math.round(dk.h) + ' cm'); } }
+    else if (R.deck) delete R.deck;
     if (id === 'main') {
       removeIsoDormers(p);
       if (f.dormers && opts.dormers !== false) { const d = placeDormers(p, formId, opts); changes.push(d.ok ? 'kukulės ' + d.n : 'kukulių nėra: ' + d.why); }
@@ -275,5 +296,5 @@
   I.windows = { list: windows, add: addWindow, remove: removeWindow, presets: () => Object.keys(N.ROOF_WIN || {}).filter((k) => /^(sky|dormer)-/.test(k)).map((k) => Object.assign({ preset: k }, N.ROOF_WIN[k])) };
 
   if (N.Core && N.Core.facade && N.Core.facade.attach) I.attach = N.Core.facade.attach; // priestatai (balkonas, veranda…) – core/facade.js
-  I.roofs = Object.assign(I.roofs || {}, { forms, form, planShape, suitable, currentForm, applyForm, placeDormers, removeIsoDormers });
+  I.roofs = Object.assign(I.roofs || {}, { forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, placeDormers, removeIsoDormers });
 })();
