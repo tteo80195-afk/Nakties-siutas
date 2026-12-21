@@ -10352,6 +10352,14 @@ vec3 NamasAgX( vec3 color ) {
         }
         if (hit) blocked++;
       }
+      // N4 (Kokybė: 13 % – figūrą ankštose vietose dengia spintos): kamera pačiame balde (spindulys iš vidaus jo paviršių „nemato“) –
+      // permatomas ir tas baldas (daikto ribos su 10 cm atsarga)
+      if (!this._itemBoxes || this._itemBoxes.ctx !== this.ctx) {
+        const list = [];
+        for (const o of this.root.children) { const pk = o.userData && o.userData.pick; if (pk && (pk.kind === 'item' || (o.userData.part === 'opening'))) { const b = new T.Box3().setFromObject(o); if (!b.isEmpty()) list.push({ o, b: b.expandByScalar(0.1) }); } }
+        this._itemBoxes = { ctx: this.ctx, list };
+      }
+      for (const it of this._itemBoxes.list) if (it.o.visible && it.b.containsPoint(c)) it.o.traverse((q) => { if (q.isMesh) want.add(q); });
       const occ = blocked > 0;
       let ch = occ !== !!this._figOcc;
       this._figOcc = occ;
