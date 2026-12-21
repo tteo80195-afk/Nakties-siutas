@@ -234,6 +234,7 @@
     const { p } = c, FN = fenceOf(p);
     if (!FN) return;
     const GE = gateEdge(p, c.poly); if (!GE) return;
+    if (N.IsoreGate && N.IsoreGate.build && N.IsoreGate.build(c, GE, FN)) return; // X: stumdomi vartai (parts3d/isore-tvoros.js)
     const L1 = GE.gc - 3 - GE.g0, L2 = GE.g1 - (GE.gc + 3);
     c.leaves = [];
     if (L1 > 40) { const l = leaf(c, GE, GE.g0, 1, L1, 'gate-A', FN); if (l) c.leaves.push(l); }
