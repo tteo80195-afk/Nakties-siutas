@@ -14761,11 +14761,14 @@ vec3 NamasAgX( vec3 color ) {
     const sw0 = S0 && S0.init ? S0.feet[0].sw : false, sw1 = S0 && S0.init ? S0.feet[1].sw : false;
     if (S0 && S0.init && S0.ejHold) this._ejHoldPre(S0);
     // apsisukimas vietoje: kūnui sukantis, pėdos žengia mažais žingsneliais pakaitomis (ne tik pasisuka vietoje)
-    if (S0 && S0.init && this._ej && this._ej.pivot && !S0.feet[0].sw && !S0.feet[1].sw) {
+    if (!E.noPivotSteps && S0 && S0.init && this._ej && this._ej.pivot && !S0.feet[0].sw && !S0.feet[1].sw) {
       const d0 = Math.abs(Math.atan2(Math.sin(S0.feet[0].yaw - S0.body), Math.cos(S0.feet[0].yaw - S0.body)));
       const d1 = Math.abs(Math.atan2(Math.sin(S0.feet[1].yaw - S0.body), Math.cos(S0.feet[1].yaw - S0.body)));
       const f = d0 >= d1 ? S0.feet[0] : S0.feet[1];
-      if (Math.max(d0, d1) > 0.35) {
+      // arti laiptų (≤ 80 cm) – be žingsnelių (pėdų fazė lieka tinkama lipimui; e2 pakopų žingsniai)
+      let nearSt = false;
+      if (this._onStairs) for (let k = 0; k < 8 && !nearSt; k++) { const a = (k * Math.PI) / 4, x = w.x + Math.cos(a) * 80, y = w.y + Math.sin(a) * 80; nearSt = this._onStairs(x, y, w.level) || this._onStairs(x, y, w.level - 1); }
+      if (!nearSt && Math.max(d0, d1) > 0.35) {
         f.sw = true; f.t = 0; f.dur = 0.16; f.lock = false;
         f.fx = f.x; f.fz = f.z; f.fy = f.y; f.fyaw = f.yaw; f.tx = f.x; f.tz = f.z; f.ty = f.y; f.tyaw = f.yaw; f.rx = f.rz = 1e9;
       }
@@ -14898,6 +14901,40 @@ vec3 NamasAgX( vec3 color ) {
     const pr = this._fig.userData.parts;
     const dp = q !== 'low';
     this._fig.traverse((o) => { if (o.material === pr.mDepth && o.visible !== dp) o.visible = dp; });
+    // --- bėgimo / risnojimo rankos (kaip GTA / RDR): žastas mojuoja priešingai to paties šono kojai, alkūnė sulenkta ~90° ---
+    const kr = clamp((S.run - 0.2) / 0.6, 0, 1) * 0.9;
+    if (kr > 0.01) {
+      const pel = bones[0].position.x, half = Math.max(0.08, (0.5 * (S.stepLen || 0.7 * H)) / H);
+      for (let i = 0; i < 2; i++) {
+        if ((q !== 'low' && S.reach > 0.05 && S.rS === i) || (q !== 'low' && S.hrail > 0.05 && S.hrS === i)) continue;
+        const side = i === 0 ? -1 : 1, ua = bones[B_UA[i]], fa = bones[B_FA[i]];
+        const fl = clamp((bones[B_FT[i]].position.x - pel) / half, -1, 1);
+        const sw = -fl * 0.85 + 0.05, el = 1.55, ab = 0.12 * -side;
+        _v.set(Math.sin(sw), -Math.cos(sw) * Math.cos(ab), -Math.cos(sw) * Math.sin(ab));
+        _q.setFromUnitVectors(_DOWN, _v); ua.quaternion.slerp(_q, kr);
+        _v.copy(_DOWN).applyQuaternion(ua.quaternion);
+        fa.position.copy(ua.position).addScaledVector(_v, UARM);
+        _v.set(Math.sin(sw + el), -Math.cos(sw + el) * Math.cos(ab), -Math.cos(sw + el) * Math.sin(ab));
+        _q2.setFromUnitVectors(_DOWN, _v); fa.quaternion.slerp(_q2, kr);
+      }
+    }
+    // --- liemens pasvirimas bėgant (kaip GTA, iki ~12°): krūtinė, galva ir rankos pasukami apie juosmenį (sąnariai lieka sujungti) ---
+    // + įsibėgėjant – dar į priekį, stabdant (sustojimas su inercija) – trumpam atgal
+    const sp = S.spd || 0, a0 = dt > 0 && S.ejSp0 != null ? (sp - S.ejSp0) / dt : 0;
+    S.ejSp0 = sp; S.ejAcc = (S.ejAcc || 0) + (a0 - (S.ejAcc || 0)) * Math.min(1, dt * 15);
+    const ac = S.ejAcc;
+    const lw = 0.22 * clamp((sp - 200) / 180, 0, 1) + 0.07 * clamp(ac / 1500, 0, 1) - 0.13 * clamp(-ac / 1000, 0, 1) * clamp(sp / 100, 0, 1)
+      + (g === 'stairsUp' ? 0.09 : g === 'stairsDown' ? -0.04 : 0); // lipant aukštyn – į priekį, žemyn – kiek atsilošia
+    S.ejLean = (S.ejLean || 0) + (lw - (S.ejLean || 0)) * Math.min(1, dt * 8);
+    if (Math.abs(S.ejLean) > 0.003) {
+      const piv = bones[1].position;
+      _q.setFromAxisAngle(_Z, -S.ejLean);
+      for (const bi of [2, 3, 4, 5, 6, 7]) {
+        const bn = bones[bi];
+        bn.position.sub(piv).applyQuaternion(_q).add(piv);
+        bn.quaternion.premultiply(_q);
+      }
+    }
     if (q === 'low') { S.reach = 0; return; }
     // --- ranka prie rankenos ---
     const dtg = this._ejDoorTarget(S);
@@ -14923,39 +14960,6 @@ vec3 NamasAgX( vec3 color ) {
       const ya = Math.atan2(-S.rT.z, S.rT.x) * 0.5 * k;
       _qy.setFromAxisAngle(_Y, clamp(ya, -0.6, 0.6)); hb.quaternion.premultiply(_qy);
       _q.setFromAxisAngle(_Z, -0.2 * k); hb.quaternion.multiply(_q);
-    }
-    // --- bėgimo / risnojimo rankos (kaip GTA / RDR): žastas mojuoja priešingai to paties šono kojai, alkūnė sulenkta ~90° ---
-    const kr = clamp((S.run - 0.2) / 0.6, 0, 1) * 0.9;
-    if (kr > 0.01) {
-      const pel = bones[0].position.x, half = Math.max(0.08, (0.5 * (S.stepLen || 0.7 * H)) / H);
-      for (let i = 0; i < 2; i++) {
-        if ((S.reach > 0.05 && S.rS === i) || (S.hrail > 0.05 && S.hrS === i)) continue;
-        const side = i === 0 ? -1 : 1, ua = bones[B_UA[i]], fa = bones[B_FA[i]];
-        const fl = clamp((bones[B_FT[i]].position.x - pel) / half, -1, 1);
-        const sw = -fl * 0.85 + 0.05, el = 1.55, ab = 0.12 * -side;
-        _v.set(Math.sin(sw), -Math.cos(sw) * Math.cos(ab), -Math.cos(sw) * Math.sin(ab));
-        _q.setFromUnitVectors(_DOWN, _v); ua.quaternion.slerp(_q, kr);
-        _v.copy(_DOWN).applyQuaternion(ua.quaternion);
-        fa.position.copy(ua.position).addScaledVector(_v, UARM);
-        _v.set(Math.sin(sw + el), -Math.cos(sw + el) * Math.cos(ab), -Math.cos(sw + el) * Math.sin(ab));
-        _q2.setFromUnitVectors(_DOWN, _v); fa.quaternion.slerp(_q2, kr);
-      }
-    }
-    // --- liemens pasvirimas bėgant (kaip GTA, iki ~12°): krūtinė, galva ir rankos pasukami apie juosmenį (sąnariai lieka sujungti) ---
-    // + įsibėgėjant – dar į priekį, stabdant (sustojimas su inercija) – trumpam atgal
-    const sp = S.spd || 0, a0 = dt > 0 && S.ejSp0 != null ? (sp - S.ejSp0) / dt : 0;
-    S.ejSp0 = sp; S.ejAcc = (S.ejAcc || 0) + (a0 - (S.ejAcc || 0)) * Math.min(1, dt * 15);
-    const ac = S.ejAcc;
-    const lw = 0.22 * clamp((sp - 200) / 180, 0, 1) + 0.07 * clamp(ac / 1500, 0, 1) - 0.13 * clamp(-ac / 1000, 0, 1) * clamp(sp / 100, 0, 1);
-    S.ejLean = (S.ejLean || 0) + (lw - (S.ejLean || 0)) * Math.min(1, dt * 8);
-    if (Math.abs(S.ejLean) > 0.003) {
-      const piv = bones[1].position;
-      _q.setFromAxisAngle(_Z, -S.ejLean);
-      for (const bi of [2, 3, 4, 5, 6, 7]) {
-        const bn = bones[bi];
-        bn.position.sub(piv).applyQuaternion(_q).add(piv);
-        bn.quaternion.premultiply(_q);
-      }
     }
     // --- ranka ant turėklo (laiptuose; jei durų rankena nesiekiama) ---
     const rt = S.reach < 0.05 ? this._ejRailTarget(S, H) : null;
@@ -15453,7 +15457,7 @@ vec3 NamasAgX( vec3 color ) {
       const body = w.body != null ? w.body : w.yaw, da = adiff(want, body);
       if (Math.abs(da) > 1.75 || (ej.pivotOn && Math.abs(da) > 0.45)) {
         ej.pivotOn = true; ej.pivot = true;
-        const st = Math.sign(da) * Math.min(Math.abs(da), 9.5 * dt); // ~180° per 0,33 s (su žingsneliais, e4-ejimas-figura.js)
+        const st = Math.sign(da) * Math.min(Math.abs(da), 11 * dt); // ~180° per 0,29 s (su žingsneliais, e4-ejimas-figura.js)
         w.body = body + st;
         _out[0] = 0; _out[1] = 0;
         return _out;
