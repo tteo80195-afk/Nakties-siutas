@@ -15,6 +15,9 @@
   let DOCS = {}; // kategorija → { produktai: [], variantai: [] }
   let ALL = [];
 
+  const reindex = () => { ALL = []; Object.keys(DOCS).forEach((k) => ALL.push(...DOCS[k].produktai, ...DOCS[k].variantai)); V.byId = Object.fromEntries(ALL.map((r) => [r.id, r])); };
+  /** Prideda vienos kategorijos duomenis ({ produktai: [], variantai: [] }); kartotinis kvietimas pakeičia. */
+  V.pridek = (kat, d) => { DOCS[kat] = { produktai: d.produktai || [], variantai: d.variantai || [] }; reindex(); };
   /** Sinchroninis įkėlimas: { 'langai.json': doc, 'langai-variantai.json': doc, … } (indeksas.json ir schema.json ignoruojami). */
   V.init = (failai) => {
     DOCS = {};
@@ -25,11 +28,17 @@
       const o = (DOCS[d.kategorija] = DOCS[d.kategorija] || { produktai: [], variantai: [] });
       (/-variantai\.json$/.test(f) ? o.variantai : o.produktai).push(...d.irasai);
     });
-    ALL = [];
-    Object.keys(DOCS).forEach((k) => ALL.push(...DOCS[k].produktai, ...DOCS[k].variantai));
-    V.byId = Object.fromEntries(ALL.map((r) => [r.id, r]));
+    reindex();
     return V.count();
   };
+  /** Tingus kategorijų įkėlimas per <script src="js/variantai-data/<kat>.js"> (veikia ir atidarius failą be serverio; sugeneruoja tools/variantai-bundle.js). */
+  V.ikelk = (kats, baseUrl) => Promise.all((kats || []).map((k) => new Promise((res, rej) => {
+    if (DOCS[k]) return res();
+    const D = (N.VariantaiData = N.VariantaiData || {});
+    const done = () => { if (D[k]) { V.pridek(k, D[k]); res(); } else rej(new Error('Nėra duomenų: ' + k)); };
+    if (D[k]) return done();
+    const sc = document.createElement('script'); sc.src = (baseUrl || 'js/variantai-data/') + k + '.js'; sc.onload = done; sc.onerror = () => rej(new Error('Nepavyko įkelti ' + sc.src)); document.head.appendChild(sc);
+  })));
   /** Asinchroninis įkėlimas per fetch: base – katalogo URL su „/“ gale (pvz. '../data/katalogas/'). */
   V.load = async (base, only) => {
     base = base || '../data/katalogas/';
@@ -73,6 +82,7 @@
       if (f.max != null && (e == null || e > f.max)) return false;
     }
     if (f.saltinis && r.saltinis.tipas !== f.saltinis) return false;
+    if (f.taikomas && !r.taikymas) return false;
     if (f.tikPatikrinta && !r.saltinis.patikrinta) return false;
     if (f.slepkSenas && V.arSena(r, f.now)) return false;
     if (f.slepkBeKainos && V.kaina(r) == null) return false;
