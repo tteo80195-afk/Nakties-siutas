@@ -631,17 +631,17 @@ Kiekvienam bruožui reikia: kuriama plane, matosi 3D, įeina į kainą (kainyno 
 | Įstrižos sienos | P | iš dalies | braižomos; stogas – automatiškai plokščias (L1); (arch2) |
 | Apvalios sienos | P | nėra | apvalus kambarys / pusapvalis erkeris plane (arch2) |
 | Kolonos | P | yra | `p.supports` kolonos ir sijos (konstrukcija, 3D, kaina) |
-| Erkeriai | IŠORĖ | iš dalies | stogo dalis (`c-roof.js`), šablonuose |
-| Stogo langai su iškyša (frontonėliai) | IŠORĖ | iš dalies | brėžiniuose / apdailoje (`dormer`) |
-| Balkonai, prancūziški balkonai | IŠORĖ | iš dalies | `isore-skydelis.js` |
-| Stogo terasa | IŠORĖ | yra | stogo tipas „Plokščias su terasa“ |
-| Stoglangiai | IŠORĖ | yra | įrankis „Stoglangis“ |
-| Prieangis su stogeliu | IŠORĖ | iš dalies | stogelis (`isore-skydelis.js`) |
-| Pergolė prie namo | IŠORĖ (+ L) | iš dalies | aplinkos objektas; prie namo sienos – tikrinti |
-| Stoginė automobiliui | IŠORĖ (+ L) | iš dalies | plane (`plan2d.js` carport) |
-| Mansarda su skirtingais nuolydžiais | IŠORĖ | iš dalies | mansardinis (laužtinis) stogas; skirtingi nuolydžiai – tikrinti |
-| Žiemos sodas | IŠORĖ | iš dalies | šablonuose; patalpos tipas – tikrinti |
-| Kampiniai ir panoraminiai langai | IŠORĖ | yra | `N.WIN_STYLES` corner, hst, tall |
+| Erkeriai | IŠORĖ | **yra** | 12 variantų (stačiakampis / trapecinis / pusapvalis × plokščias / valminis / vienšlaitis / dvišlaitis / kupolas / dviejų aukštų) – `N.IsoreArch` (`core/isore-arch.js`, 3D `parts3d/isore-arch.js`), skydelis „Stogas“, kaina (STO / STD / LAN-14), `tests/isore-arch.js` |
+| Stogo langai su iškyša (frontonėliai) | IŠORĖ | **yra** | 11 variantų (dvišlaitis / vienšlaitis / „bakselis“ × plotis 1,5–3,8 m), `N.ROOF_WIN dormer-*`, kaina STO-08, `tests/isore-stogo-bruozai.js` |
+| Balkonai, prancūziški balkonai | IŠORĖ | **yra** | balkonas 12 variantų, prancūziškas balkonas 12 (stiklas / plienas / kaltinis / trosai / mediena, plokštė, atramos), `tests/isore-arch.js` |
+| Stogo terasa | IŠORĖ | **yra** | stogo tipas „Plokščias su terasa“ + 12 terasos variantų ant plokščio stogo (vieta, dydis, danga, turėklai) |
+| Stoglangiai | IŠORĖ | **yra** | 10 dydžių + 2 plokščio stogo kupolai; šviesos tunelių nėra |
+| Prieangis su stogeliu | IŠORĖ | **yra** | 12 variantų (vienšlaitis / dvišlaitis / plokščias / stiklinis / valminis / arka × kronšteinai / kolonos / stulpai / mūriniai stulpai) |
+| Pergolė prie namo | IŠORĖ (+ L) | **yra** | 12 variantų (lentos / bioklimatinė žaliuzių / stiklas / audinys / grotelės; mediena / aliuminis / plienas) prie sienos |
+| Stoginė automobiliui | IŠORĖ (+ L) | **yra** | 12 variantų (1–3 vietos; plokščias / vienšlaitis / dvišlaitis / lenktas / žalias / saulės moduliai / polikarbonatas / su sandėliuku) |
+| Mansarda su skirtingais nuolydžiais | IŠORĖ | **yra** | 12 variantų (apatinis 55–82°, viršutinis 8–40°, lūžio aukštis) – `p.roof.mansard`, roofgeo / 3D / sąmata |
+| Žiemos sodas | IŠORĖ | **yra** | 12 variantų (vienšlaitis / dvišlaitis / valminis / daugiakampis / plokščias / lenktas stiklinis stogas; mūro cokolis / pilnas stiklas) |
+| Kampiniai ir panoraminiai langai | IŠORĖ | **yra** | `N.WIN_STYLES` corner, hst, tall + 11 priestatinių variantų (kampinis bekraštis / su stulpeliu / iki grindų, panoraminis 4–6 m, juostinis) |
 
 
 ## Dar nėra
@@ -649,11 +649,11 @@ Kiekvienam bruožui reikia: kuriama plane, matosi 3D, įeina į kainą (kainyno 
 | Kategorija | Tipas | Pavadinimas | Kam siūloma | Būsena |
 |---|---|---|---|---|
 | Langai ir durys | Apsauga nuo saulės | Roletai, žaliuzės, lauko žaliuzės, markizės | APDAILA / IŠORĖ | nėra |
-| Langai ir durys | Stoglangiai | Stoglangiai ir šviesos tuneliai | IŠORĖ | nėra |
+| Langai ir durys | Stoglangiai | Šviesos tuneliai | IŠORĖ | nėra (stoglangiai – yra) |
 | Langai ir durys | Užuolaidos | Užuolaidos ir karnizai | INTERJERAS | nėra |
 | Inžinerija | Vanduo | Vandens gręžinys, nuotekų valymo įrenginys (3D) | APLINKA | nėra |
 | Inžinerija | Vanduo | Lietaus vandens surinkimas ir laistymo sistema | APLINKA | nėra |
-| Inžinerija | Energija | Saulės elektrinė ant stogo (moduliai pagal stogo plokštumą) | IŠORĖ | nėra |
+| Inžinerija | Energija | Saulės elektrinė ant stogo (moduliai pagal stogo plokštumą) | IŠORĖ | **yra** (`N.Core.facade.solarModel`, 6 variantai, sąmata NAM-SAE-01) |
 | Inžinerija | Automatika | Išmaniosios spynos, garažo vartų pavara, laistymo automatika | FABLE | nėra |
 | Inžinerija | Šildymas | Šildomos lauko dangos, sniego tirpdymas | APLINKA | nėra |
 | Inžinerija | Klimatas | Sausintuvas, centrinis kondicionavimas | FABLE | nėra |
