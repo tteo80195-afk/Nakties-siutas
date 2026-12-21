@@ -99,7 +99,7 @@ function formatas(cols) {
 
 /* ---------- eilutė → kategorija ---------- */
 /* Priedai (palangės, pakopų lentos, maišytuvai, buitinė technika) – ne pats gaminys: atskiros „-priedai“ kategorijos, kad langų / laiptų / vonių / virtuvių sąraše matytųsi gaminiai */
-const PRIEDAI = { langai: /palang|antgal|stiklo paketas|profilis|tunelio priedas/, laiptai: /pakop/, vonios: /maisytuv|potinkin/, virtuves: /maisytuv|technika/ };
+const PRIEDAI = { langai: /palang|antgal|stiklo paketas|profilis|tunelio priedas/, laiptai: /pakop|pastog|kopec|sulankst/, vonios: /maisytuv|potinkin/, virtuves: /maisytuv|technika/ };
 function klasifikuok(fmt, r) {
   const k = klasifikuok0(fmt, r);
   if (k && PRIEDAI[k.kategorija] && PRIEDAI[k.kategorija].test(norm(k.tipas))) k.kategorija = { langai: 'langu', laiptai: 'laiptu', vonios: 'vonios', virtuves: 'virtuves' }[k.kategorija] + '-priedai';
@@ -116,6 +116,10 @@ function klasifikuok0(fmt, r) {
   if (sr === 'architektura') {
     if (/turekl/.test(k)) return { kategorija: 'turekliai', tipas: r['kategorija'] };
     if (/stogine|pergol|zieman|veranda|stiklinta pavesine|sodas/.test(k)) return { kategorija: 'aplinka', tipas: r['kategorija'] };
+    if (/^stogo danga|plokscio stogo danga/.test(k)) return { kategorija: 'stogai', tipas: r['kategorija'] };
+    if (/^fasado siltin/.test(k)) return { kategorija: 'medziagos', tipas: r['kategorija'] };   // šilumos izoliacija – ne matomas fasado variantas
+    if (/^fasado/.test(k)) return { kategorija: 'fasadai', tipas: r['kategorija'] };
+    if (/^laiptai/.test(k)) return { kategorija: 'laiptai', tipas: r['kategorija'] };
     return { kategorija: 'langai', tipas: r['kategorija'] };   // stogo langai, liukai, šviesos tuneliai, panoraminiai langai ir stiklinimas
   }
   if (sr === 'iranga') return { kategorija: 'iranga', tipas: r['kategorija'] };
@@ -207,7 +211,7 @@ function dublikatoRaktas(rec) { return [rec.kategorija, rec.tipas, rec.gamintoja
 /* „Tikras gaminys“: kai yra gamintojas, modelis, matmenys, kaina €, šaltinio nuoroda ir data (≤ 90 d.), įrašas praėjo validaciją, nėra dublikatas ir kaina
    nėra išskirtis savo grupėje (kategorija | tipas | vienetas; kaina ≥ 1/8 ir ≤ 8 × grupės mediana). Kitu atveju – `tikras: false` + įspėjimai (neatrodomas programoje). */
 /* kategorijos, kuriose matmenys neapsprendžia 3D atitikmens (šviestuvai, buitinė technika, maišytuvai) – „nera-matmenu“ netrukdo būti tikru gaminiu (koordinatoriaus sprendimas, galima atšaukti čia) */
-const MATMENYS_NEBUTINI = ['sviestuvai', 'virtuves-priedai', 'vonios-priedai'];
+const MATMENYS_NEBUTINI = ['sviestuvai', 'virtuves-priedai', 'vonios-priedai', 'stogai'];   // stogai: dangos 3D atitikmuo (tipas + spalva) nuo čerpės matmenų nepriklauso; kainos vienetai (m² / vnt. / pak.) rodomi kaip šaltinyje
 function pazymekTikrus(recs) {
   const g = {};
   recs.forEach((r) => { if (r.kaina.eur > 0 && r.kaina.tipas === 'rinka') (g[r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas] = g[r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas] || []).push(r.kaina.eur); });

@@ -42,7 +42,7 @@ function susiek(r, cands, N) {
     }
     case 'laiptai': {
       /* tipas pagal aprašą: sraigtiniai (nėra aprašo – sraigtiniai: seniausi informatorių įrašai), plaukiojantys / konsoliniai, L / U formos, tiesūs */
-      const ty = /plaukiojan|konsolin/.test(T) ? 'floating' : /vedykl|kvarto|winder/.test(T) ? 'L-winder' : /\bu\s*formos|u formos|\bu-/.test(T) ? 'U' : /\bl\s*formos|l formos|kampiniai/.test(T) ? 'L-landing' : /tiesus|tiesiniai|tiesi\b|tiesūs|vienaaukst/.test(T) ? 'straight' : 'spiral';
+      const ty = /plaukiojan|konsolin/.test(T) ? 'floating' : /vedykl|kvarto|winder/.test(T) ? 'L-winder' : /\bu\s*formos|u formos|\bu-/.test(T) ? 'U' : /\bl\s*formos|l formos|kampiniai/.test(T) ? 'L-landing' : /tiesus|tiesiniai|tiesi\b|tiesūs|vienaaukst|moduliniai|modulinis/.test(T) ? 'straight' : 'spiral';   // moduliniai (centrinė sija) – artimiausias modelio variantas: tiesūs
       const stru = /metal|plien|nerud/.test(T) ? 'steel' : /betonin/.test(T) ? 'concrete' : /medin|mediena|ąžuol|uosis|pušis|buko/.test(T) ? 'wood' : null;
       let a = K((c) => c.taikymas.objektas === 'laiptai' && (c.vizualas.parametrai || {}).type === ty);
       const b = stru ? a.filter((c) => (c.vizualas.parametrai || {}).structure === stru) : [];
