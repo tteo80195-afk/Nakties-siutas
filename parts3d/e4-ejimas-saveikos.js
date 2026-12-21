@@ -105,8 +105,10 @@
       }
     }
     // prijungtas balkonas (p.exterior.attach, core/facade.js): stačiakampis A + u·s + n·h, turėklas – išorinis kraštas ir galai
-    for (const at of (p.exterior && p.exterior.attach) || []) {
-      if (at.kind !== 'balcony' || (at.level || 0) !== w.level || !at.a || !at.u || !at.n) continue;
+    // + Išorės architektūros balkonai (p.exterior.arch, e4-ejimas-balkonas.js N.Ejimas.balconies)
+    const balc = E.balconies ? E.balconies(p, w.level) : ((p.exterior && p.exterior.attach) || []).filter((q) => q.kind === 'balcony' && (q.level || 0) === w.level);
+    for (const at of balc) {
+      if (!at.a || !at.u || !at.n) continue;
       const rx = w.x - at.a[0], ry = w.y - at.a[1], s0 = rx * at.u[0] + ry * at.u[1], h0 = rx * at.n[0] + ry * at.n[1];
       if (s0 < 0 || s0 > at.w || h0 < 0 || h0 > at.d) continue;
       for (const [ds, dh, nx, ny] of [[0, at.d - h0, at.n[0], at.n[1]], [s0, 0, -at.u[0], -at.u[1]], [at.w - s0, 0, at.u[0], at.u[1]]]) {
