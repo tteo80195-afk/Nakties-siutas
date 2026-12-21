@@ -1,7 +1,7 @@
 {
- "head": "f177fb0b",
- "base": "f177fb0",
- "at": "2026-12-21T16:13:50.083Z",
+ "head": "02410a5d",
+ "base": "02410a5",
+ "at": "2026-12-21T16:37:01.400Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -14,9 +14,11 @@
    "keys": []
   },
   "3": {
-   "s": "žalia",
-   "why": "",
-   "keys": []
+   "s": "raudona",
+   "why": "(3) trečiu asmeniu veikėjas ekrane: nematomas 3/312 kadrų (1.0 %), 1 šablonuose",
+   "keys": [
+    "(#) trečiu asmeniu veikėjas ekrane: nematomas #/# kadrų (# #)# # šablonuose"
+   ]
   },
   "4": {
    "s": "žalia",
@@ -30,10 +32,9 @@
   },
   "6": {
    "s": "raudona",
-   "why": "programos įkėlimas – be konsolės įspėjimų · (a) atidarant 16 šablonų – 0 konsolės įspėjimų (yra 2) · (d) baldai neišlenda per sienas: pažeista 2 iš 16",
+   "why": "programos įkėlimas – be konsolės įspėjimų · (d) baldai neišlenda per sienas: pažeista 2 iš 16",
    "keys": [
     "programos įkėlimas – be konsolės įspėjimų",
-    "(a) atidarant # šablonų – # konsolės įspėjimų (yra #)",
     "(d) baldai neišlenda per sienas: pažeista # iš #"
    ]
   },
@@ -188,24 +189,29 @@
    "keys": []
   },
   "A": {
-   "s": "lūžo",
-   "why": "Node.js v22.23.5"
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "B": {
-   "s": "lūžo",
-   "why": "Node.js v22.23.5"
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "D": {
-   "s": "lūžo",
-   "why": "Node.js v22.23.5"
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "E": {
-   "s": "lūžo",
-   "why": "Node.js v22.23.5"
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "H": {
-   "s": "lūžo",
-   "why": "Node.js v22.23.5"
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "SV": {
    "s": "žalia",
@@ -222,20 +228,16 @@
    ]
   },
   "k31": {
-   "s": "raudona",
-   "why": "(T) trikampis namas: stogas dengia visą kontūrą (6/9 stogo tipų)",
-   "keys": [
-    "(T) trikampis namas: stogas dengia visą kontūrą (#/# stogo tipų)"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "g": {
    "s": "raudona",
-   "why": "dviaukstis-180-virsus: skiriasi 14.73 % taškų (≤ 4 %), vidutiniškai 21.73 (≤ 6) · dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje); po pataisos: --write ir išimti iš KNOWN_BAD · dviaukstis-180-treciu: vaizdo dydi",
+   "why": "dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje); po pataisos: --write ir išimti iš KNOWN_BAD · dviaukstis-180-treciu: vaizdo dydis pasikeitė (480×279 ≠ 480×270) · klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis ",
    "keys": [
-    "dviaukstis-#-virsus: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "dviaukstis-#-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kė",
     "dviaukstis-#-treciu: vaizdo dydis pasikeitė (#×# ≠ #×#)",
-    "klasika-mansarda-virsus: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsake",
     "klasika-mansarda-pirmu: vaizdo dydis pasikeitė (#×# ≠ #×#)",
     "klasika-mansarda-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsak",
