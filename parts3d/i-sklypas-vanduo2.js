@@ -110,7 +110,8 @@
 
   /* ---------- pagrindinis modelis ---------- */
   function pool(g, w, d, h, c, def, it) {
-    const v = SK.variantOf ? SK.variantOf('sk-baseinas', c) : [], st = v[3] || 0, vi = SK.VAR && SK.VAR['sk-baseinas'] ? SK.VAR['sk-baseinas'].indexOf(v) : 0, apT = Math.max(0, vi) % 3;
+    const v = SK.variantOf ? SK.variantOf('sk-baseinas', c) : [], st = v[3] || 0, vi = SK.VAR && SK.VAR['sk-baseinas'] ? SK.VAR['sk-baseinas'].indexOf(v) : 0; let apT = Math.max(0, vi) % 3;
+    const apI = it && it.apron != null ? SK.APRONS.findIndex((a) => a.id === it.apron) : -1; if (apI >= 0) apT = apI;
     const hw = w / 2, hd = d / 2, A = Math.max(0.5, Math.min(1.0, 0.14 * Math.min(w, d))), cw = 0.3, H = Math.max(h, 0.45), ys = H - 0.07, y0 = 0.05, yt = H - 0.06;
     const tone = ['#a39d92', '#ece6da', '#a07c55'][apT], apM = apronMat(apT, tone), clad = claddM(), cope = stoneM('#d9d5cb', 'cp'), copeD = stoneM('#bdb8ac', 'cp2');
     const wm = SK.waterMat(lighten(c, -0.05), 'med', true), tFloor = SK.tileMat(lighten(c, 0.38), true, ys), tWall = SK.tileMat(lighten(c, 0.3), false, ys);
@@ -216,6 +217,10 @@
     if (P) { if (!inf) planterHedge(g, hw * 0.45, hw - 0.25, -hd + 0.28, yA, 0.55); for (const sx of [-1, 1]) { const px = sx * (hw - 0.4), pz = side > 0 ? hd - 0.4 : -hd + 0.4; const top = P.pot(g, px, yA, pz, 0.28, 0.5, ['#4a4f54', '#cfc7b8', '#7a5a40'][apT]); P.cardCloud(g, px, yA + top + 0.3, pz, 0.34, 0.4, 0.34, 40, 0.18, P.foliageMat('#6b8f45'), 600 + sx); } }
   }
 
+  /** Aikštelės dangos pasirinkimas (ID → UI, K → kainos): SK.setApron(app, itemId, 'pave'|'ceramic'|'deck') nustato item.apron ir item.fx (3D perstatomas; nenurodžius – pagal variantą). Kaina: NAM-BAS-APR-* (€/m²), plotas ≈ w·d − baseino vanduo. */
+  SK.APRONS = [{ id: 'pave', name: 'Trinkelės', price: 'NAM-BAS-APR-T' }, { id: 'ceramic', name: 'Keramikos plytelės 60×60', price: 'NAM-BAS-APR-K' }, { id: 'deck', name: 'Terasinė lenta', price: 'NAM-BAS-APR-L' }];
+  SK.apronOf = (it) => { const v = SK.variantOf ? SK.variantOf('sk-baseinas', it.color) : null, vi = v && SK.VAR ? Math.max(0, SK.VAR['sk-baseinas'].indexOf(v)) : 0; return it.apron || SK.APRONS[vi % 3].id; };
+  SK.setApron = (app, itemId, id) => { const it = app.p.items.find((i) => i.id === itemId); if (!it || !SK.APRONS.some((a) => a.id === id)) return false; it.apron = id; it.fx = id; app.commit(); return true; };
   N.FURN_EXT['sk-baseinas'] = SK.FX['sk-baseinas'] = pool;
   SK.pool = pool;
 })();
