@@ -42,6 +42,7 @@ const N1 = () => {
   // N1
   let n = 0; const bad = [];
   for (const id of N1_TPL) { await L.openTpl(pg, id); const r = await pg.evaluate(N1); n += r.n; r.bad.forEach((x) => bad.push(`${id} ${x}`)); }
+  console.log(`N1: ${n} bandymų, blogai ${bad.length}`);
   R.chk(n > 0 && !bad.length, `(N1) slaptos durys tarp slapto ir vidaus kambario: blogai ${bad.length}/${n} (${n ? Math.round((bad.length / n) * 100) : 0} %)`, 'P', bad.slice(0, 5).join(' | '));
 
   // Z: 0 m² ir persidengiantis
