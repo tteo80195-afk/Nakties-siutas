@@ -20085,7 +20085,7 @@ function isoMetal(color, o) {
   const P = N.View3D.prototype;
   const M = (cm) => cm / 100;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', ','));
+  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', N.Statyb.dc));
   const state = (v) => v._statyb || (v._statyb = { only: false, cut: false, axis: 'x', pos: 0.5, side: 1, kind: 'wall', grp: null, clip: new Map(), plane: new T.Plane(new T.Vector3(-1, 0, 0), 0), info: null });
   const isBuilder = (p) => !!(N.Statyb && N.Statyb.isBuilder && N.Statyb.isBuilder(p));
 
@@ -20148,7 +20148,7 @@ function isoMetal(color, o) {
       m.renderOrder = 5;
       S.grp.add(m);
       const e = new T.LineSegments(new T.EdgesGeometry(g), lineMat());
-      e.position.copy(m.position); e.renderOrder = 6;
+      e.position.copy(m.position); e.renderOrder = 6; e.userData.statybOf = m;
       S.grp.add(e);
       count[kind]++;
     };
@@ -20312,9 +20312,12 @@ function isoMetal(color, o) {
     this.root.traverse((o) => {
       if (!o.material) return;
       (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
-        if (!m || S.clip.has(m)) return;
-        S.clip.set(m, { c: m.clippingPlanes || null, s: !!m.clipShadows });
-        m.clippingPlanes = [S.plane]; m.clipShadows = true; m.needsUpdate = true;
+        if (!m) return;
+        const cp = m.clippingPlanes;
+        if (cp && cp.includes(S.plane)) return;
+        if (!S.clip.has(m)) S.clip.set(m, { c: cp || null, s: !!m.clipShadows });
+        // statybų animacijos (g-statyba.js) „kilimo“ plokštuma paliekama – pjūvio plokštuma pridedama šalia
+        m.clippingPlanes = cp && cp.length ? cp.concat([S.plane]) : [S.plane]; m.clipShadows = true; m.needsUpdate = true;
       });
     });
     this.dirty = true;
@@ -20322,8 +20325,20 @@ function isoMetal(color, o) {
   const camSide = (v, S) => { const c = v.cam && v.cam.position; if (!c) return 1; return (S.axis === 'y' ? c.z : c.x) >= M(S.U0 || 0) ? 1 : -1; };
 
   P.statybState = function () { const S = state(this); return { only: S.only, cut: S.cut, axis: S.axis, pos: S.pos, side: S.side, kind: S.kind, info: S.info }; };
+  function outer() {
+    if (P._statybOuter) return;
+    P._statybOuter = true;
+    const uv = P._updateVisibility;
+    P._updateVisibility = function () {
+      uv.apply(this, arguments);
+      const S = this._statyb;
+      if (S && S.cut && this.bAnim && this.mode !== 'walk') this._statybClip(); // animacija ką tik perrašė savo medžiagų plokštumas
+      if (S && typeof S.after === 'function') { try { S.after(this); } catch (e) { if (N.reportError) N.reportError('statyb.eiga.3d', e); } }
+    };
+  }
   P.statybSet = function (o = {}) {
     const S = state(this);
+    outer();
     if (!isBuilder(this.p) && (o.only || o.cut)) return this.statybState(); // paprastoje versijoje – nieko
     if (o.only != null) S.only = !!o.only;
     if (o.cut != null) S.cut = !!o.cut;
@@ -20361,6 +20376,7 @@ function isoMetal(color, o) {
         if (k === 'ax') return this.statybSet({ axis: b.dataset.v });
         if (k === 'kind') return this.statybSet({ kind: b.dataset.v });
         if (k === 'edit' && N.Statyb && N.Statyb.open) return N.Statyb.open(N.App, S.kind);
+        if (k === 'eiga' && N.Statyb && N.Statyb.eiga) { S.open = false; this._statybUI(); return N.Statyb.eiga.open(N.App); }
       });
       pop.addEventListener('change', (e) => { const b = e.target.closest('input[data-sp]'); if (!b) return; if (b.dataset.sp === 'only') this.statybSet({ only: b.checked }); if (b.dataset.sp === 'cut') this.statybSet({ cut: b.checked }); });
       pop.addEventListener('input', (e) => { const b = e.target.closest('input[data-sp="pos"]'); if (b) this.statybSet({ pos: +b.value / 100 }); });
@@ -20380,7 +20396,9 @@ function isoMetal(color, o) {
         <ol class="v3st-l">${c.rows.filter((r) => r.t > 0).map((r) => `<li><i style="background:${r.col}"></i><span>${esc(r.name)}</span><b>${fn(r.t, r.t % 1 ? 1 : 0)} mm</b></li>`).join('')}</ol>
         ${S.kind === 'roof' && S.rafters ? `<div class="v3st-m" data-sp-raf><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#b8834a;border:1px solid rgba(0,0,0,.3);vertical-align:-1px"></i> Gegnės ${esc(S.rafters.sec)} mm kas ${S.rafters.step} cm (pjūvyje: ${S.rafters.cross} skerspjūviai, ${S.rafters.along} išilgai)</div>` : ''}<div class="v3st-u">U = <b>${fn(c.U, 3)}</b> W/(m²·K) · ${fn(c.t / 10, 1)} cm <button type="button" class="lnk" data-sp="edit">Keisti sluoksnius</button></div>`;
     }
+    if (St && St.eiga) h += '<button type="button" class="btn" data-sp="eiga" title="3D namas statomas etapais pagal grafiką: sluoksniai pjūvyje, savaitės medžiagos, brigada ir kaina iki šiol">Statybos eiga 3D</button>';
     pop.innerHTML = h;
+    if (N.Statyb && N.Statyb.trDom) N.Statyb.trDom(pop);
   };
 
   /* ---------- Apgaubiami e-view.js metodai ---------- */
@@ -20431,6 +20449,7 @@ function isoMetal(color, o) {
     b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M4 13h16M4 17h16M9 9v11M15 9v11"/></svg><span>Konstrukcija</span>';
     b.addEventListener('click', () => { const v = N.App && N.App.v3; if (!v) return; const S = state(v); v.statybSet({ open: !S.open }); });
     const fit = document.getElementById('v3fit');
+    if (N.Statyb && N.Statyb.trDom) N.Statyb.trDom(b);
     bar.insertBefore(b, fit || null);
     // perjungus į paprastą versiją – režimai išjungiami (projektas nekeičiamas)
     new MutationObserver(() => { const v = N.App && N.App.v3, S = v && v._statyb; if (S && (S.only || S.cut || S.open) && document.body.classList.contains('v-simple')) { S.open = false; v.statybSet({ only: false, cut: false, open: false }); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
