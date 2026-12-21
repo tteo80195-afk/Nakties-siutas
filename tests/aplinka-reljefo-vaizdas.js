@@ -53,7 +53,7 @@ srv.listen(0, async () => {
   const on = await pg.evaluate(() => {
     const v = N.App.v3, m = v.ctx.terrainPlot || v.ctx.terrain, a = m.geometry.getAttribute('color'), pos = m.geometry.getAttribute('position');
     let ymin = 1e9, ymax = -1e9, i0 = 0, i1 = 0; for (let i = 0; i < pos.count; i++) { if (pos.getY(i) < ymin) { ymin = pos.getY(i); i0 = i; } if (pos.getY(i) > ymax) { ymax = pos.getY(i); i1 = i; } }
-    const sprites = v.root.children.filter((o) => o.isSprite).length;
+    const sprites = v.root.children.filter((o) => o.isSprite && o.userData && o.userData.part === "contours").length;
     return { hv: N.App.p.site.heightViz, seg: v.contourSegs, labels: v.contourLabels, sprites, lo: [a.getX(i0), a.getY(i0), a.getZ(i0)], hi: [a.getX(i1), a.getY(i1), a.getZ(i1)], range: ymax - ymin };
   });
   ok(on.hv === true && on.seg > 20 && on.labels >= 3 && on.sprites === on.labels, `horizontalės 3D: ${on.seg} atkarpų, ${on.labels} užrašų`);
