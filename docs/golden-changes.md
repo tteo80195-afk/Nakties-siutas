@@ -807,3 +807,10 @@ K sprendimas (savininko užduotis „architektūros bruožų kainos“): stoglan
 montavimo paketu, lemora.lt / stogdengiai.lt; preliminari, 3 lygiai) vietoj bendrųjų STD-10 / LAN-15 / STD-14 / STO-08; kaina ×plotas / 78×118 cm.
 Poveikis: barn-15, mansarda-130, klasika-mansarda, pusantro-160 (8–11 stoglangių, +≈ 4 700–5 800 € stogo etape, +1,7–2,2 %). Intervalas nuo
 preliminari -15 … +30 % rodomas per esamus ženkliukus. Testas tests/kainos-architektura.js.
+
+## K: fasadų sistemų bazinės kainos (2026-12-21)
+
+K sprendimas (Variantai pastebėjimas: klinkeris vs tinkas, architektura.csv): FAS-01 tinkuojamas fasadas su EPS 20 cm 60 → 74 €/m² (su ×1,1 – 81), FAS-12
+(akmens vata) 75 → 89, FAS-03 klinkerio plytelės 66 → 83 (su FAS-05 šiltinimu 134 €/m², intervalas 120–160), FAS-04 fibrocementas 90 → 68. Šaltiniai ir
+skaičiavimas – prices.js eilutės (est, preliminari). Poveikis: visi šablonai su tinku (+≈ 1–2 %), su klinkeriu / fibrocementu – pagal medžiagas. Testas tests/kainos-fasadai.js.
+
