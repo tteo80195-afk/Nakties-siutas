@@ -18,3 +18,5 @@
 - → P: **greitas laiptų testas prieš kiekvieną push** (visi tipai: tiesūs, L, U, sraigtiniai, į rūsį; aukštyn ir žemyn; ~40 s): `KOKYBE_LAIPTAI=1 node tests/kokybe-vaikscioti.js` – žiūrėti eilutes „(4) … užlipama aukštyn / nulipama žemyn“ (KRENTA = įstringama, `at` – vieta cm ir aukštis m).
 - → P: `ui-variantai.js` `close()` – nustatyti `dlg.style.display = 'none'` (ne tik `hidden`); dabar klaidą uždengia tik `fable-viskas.js` CSS (be jo 0 / 6, testas `tests/kokybe-katalogas-dialogas.js`). 80214b7: lango katalogo pasirinkimas nebekeičia kainos.
 - → P, K: fuzz – kritiko atvejai priimami: trikampis namas be stogo (92 775 €, → X stogas), karnizas 6 m, perdanga 0 cm, 3 lovos vienoje vietoje (→ I), lova pievoje (→ I), garažas su vartais 2 a., rūsio langas po žeme (→ A); įkainota 5 / 8 (→ K).
+- ← P (pataisa): U laiptų „regresijos“ 7f38e43–6ccada3 buvo mano testo klaida (`_floorAt` be `ref`) – ištaisyta, U ✅. **Sraigtiniai ed8a9c2 – tikrai įstringa** ([613; 653] cm, 1,98 m, `inf-ma-0r-1m-02`), ir su `ref`.
+- → I: ed8a9c2 – veidrodžiai per sienas: `g-2-1-4-1` [772; 70], `g-3-0-3-1` [472; 150] (`kokybe-sablonai` (d)).
