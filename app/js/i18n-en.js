@@ -4324,6 +4324,10 @@
   "Baldas „{n}“ pastumtas į laisvą vietą – lovos viena ant kitos statyti negalima.": "“{n}” moved to a free spot – beds cannot be placed on top of each other.",
   "Baldas „{n}“ nepadėtas – kambaryje „{r}“ daugiau lovų netelpa.": "“{n}” not placed – no more beds fit in “{r}”.",
   "Baldas „{n}“ nepadėtas – toje vietoje jau stovi kita lova.": "“{n}” not placed – another bed is already there.",
+  "L formos laiptai su pasukamomis pakopomis": "L-shaped stairs with winders",
+  "U formos laiptai su pasukamomis pakopomis": "U-shaped stairs with winders",
+  "Per siauros pasukamos pakopos": "Winder treads too narrow",
+  "Platinkite laiptus arba rinkitės L ar U formos laiptus su aikštele.": "Make the stairs wider or choose L- or U-shaped stairs with a landing.",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;
