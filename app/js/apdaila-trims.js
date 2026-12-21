@@ -125,10 +125,25 @@
   ST.list = (kind) => (D.stairFinish || []).filter((x) => x.kind === kind);
   /** Gatavi laiptų komplektai (orientyras kainai): sraigtiniai / moduliniai – N.APDAILA.stairKits. */
   ST.kits = (kind) => (D.stairKits || []).filter((x) => !kind || x.kind === kind);
+  /* ================= lauko sraigtiniai laiptai į stogo terasą (Izolda) =================
+     Naujas daiktas `stairs-spiral-roof`: stovi lauke prie namo, pakyla iki stogo terasos (visų aukštų aukštis – 3D apdorojimas parts3d/apdaila-3d2.js, `def.toRoof`).
+     Kaina – sraigtiniai laiptai kaip LAI-03 (metalas su medinėmis pakopomis, 1 kompl.) × aukštų skaičius iki terasos (prielaida – tikslinama);
+     orientyrai – N.APDAILA.stairKits (sraigtiniai: Ø1200–1600, aukštis 2,8–3,6 m, 1 071–4 454 €; Civik Zink – cinkuotas, lauko). */
+  if (N.ITEMS && !N.ITEMS['stairs-spiral-roof']) {
+    N.ITEMS['stairs-spiral-roof'] = { name: 'Sraigtiniai laiptai lauke į stogo terasą', grp: 'Laiptai', w: 150, d: 150, h: 0, model: 'stairsSpiral', sym: 'stairsSpiral', price: 'LAI-03', stairs: 'spiral', toRoof: true, outdoor: true, colors: [['#3b3f45', 'Grafito'], ['#8f9296', 'Cinkuoti'], ['#f2f2ef', 'Balti']] };
+    ((N.I18N = N.I18N || {}).en = N.I18N.en || {})['Sraigtiniai laiptai lauke į stogo terasą'] = 'Outdoor spiral stairs to the roof terrace';
+  }
+  ST.isRoofSpiral = (it) => !!(it && N.ITEMS && N.ITEMS[it.cat] && N.ITEMS[it.cat].toRoof);
+  /** Aukštų skaičius, kurį apima lauko laiptai iki stogo terasos (kainai: LAI-03 × aukštai). */
+  ST.storeys = (p) => Math.max(1, (N.topLevel ? N.topLevel(p) : 0) + 1);
   ST.lines = (p) => {
     const out = [];
     for (const it of p.items || []) {
       if (!ST.isStairs(it)) continue;
+      if (ST.isRoofSpiral(it) && ST.storeys(p) > 1 && N.Core && N.Core.PriceBook && N.Core.PriceBook.unit) { // pagrindinė kaina (LAI-03) – 1 aukštui; likusieji aukštai – atskira eilutė
+        const q = ST.storeys(p) - 1, u = N.Core.PriceBook.unit('LAI-03', 1), pr = u && u.t ? Math.round(u.t * 100) / 100 : 0;
+        out.push({ item: it.id, kind: 'stair-extra-storey', id: 'LAI-03', name: 'Sraigtiniai laiptai į stogo terasą – papildomi aukštai (LAI-03; prielaida – tikslinama)', qty: q, unit: 'kompl.', price: pr, total: Math.round(q * pr * 100) / 100, src: null });
+      }
       const f = ST.of(it), n = ST.steps(p, it);
       for (const [slot, id] of Object.entries(f)) {
         const pr = id && ST.product(id);

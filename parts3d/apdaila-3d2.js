@@ -261,9 +261,11 @@
     if (typeof buildItems !== 'function') return;
     const orig = buildItems;
     buildItems = function (ctx) {
+      for (const k of Array.from(ITEM_CACHE.keys())) if (/^stairs-spiral-roof\|/.test(k)) ITEM_CACHE.delete(k); // aukštis priklauso nuo stogo – talpyklos raktas jo neįtraukia
       const r = orig.apply(this, arguments);
       try { ap3StairFinish(ctx); } catch (e) { console.error('3D: laiptų apdaila', e); }
       try { ap3Guards(ctx); } catch (e) { console.error('3D: aptvarai', e); }
+      try { ap3RoofSpirals(ctx); } catch (e) { console.error('3D: stogo laiptai', e); }
       return r;
     };
   })();
@@ -295,3 +297,35 @@
       if (nm === 'buildSkylight') buildSkylight = wrapped; else buildDormer = wrapped;
     }
   })();
+
+  /* ---------- lauko sraigtiniai laiptai į stogo terasą (def.toRoof): aukštis iki terasos, aikštelė viršuje ---------- */
+  function ap3RoofRise(p, it) {
+    const top = N.topLevel(p), Lt = LVL(p, top), z0 = zOf(p, it.level || 0);
+    return M(roofBaseCm(p, top, Lt) - z0) + 0.25; // + stogo plokštės storis (terasos grindys)
+  }
+  (function () {
+    if (typeof buildStairs !== 'function') return;
+    const orig = buildStairs;
+    buildStairs = function (g, it, def, w, d, rise, col) {
+      if (def && def.toRoof && N.App && N.App.p) { try { rise = ap3RoofRise(N.App.p, it); } catch (e) { /* paliekame įprastą aukštį */ } }
+      return orig.call(this, g, it, def, w, d, rise, col);
+    };
+  })();
+  function ap3RoofSpirals(ctx) {
+    const p = ctx.p;
+    for (const it of p.items || []) {
+      const def = N.ITEMS[it.cat];
+      if (!def || !def.toRoof) continue;
+      const grp = ctx.pick && ctx.pick.get(it.id);
+      if (grp) grp.userData.stage = 'landscape';
+      ctx.root.traverse((m) => { if (m.isInstancedMesh && m.userData.instIds && m.userData.instIds.length === 1 && m.userData.instIds[0] === it.id) m.userData.stage = 'landscape'; });
+      // viršutinė aikštelė (grotelės) ir stulpelis terasos aukštyje
+      const rise = ap3RoofRise(p, it), R = Math.min(M(N.itemDims(it).w), M(N.itemDims(it).d)) / 2, y = M(zOf(p, it.level || 0)) + rise;
+      const g = new T.Group(), mt = plain('#3b3f45', { roughness: 0.5, metalness: 0.6 });
+      const pl = new T.Mesh(new T.CylinderGeometry(R * 0.98, R * 0.98, 0.04, 28), mt); pl.position.set(M(it.x), y - 0.02, M(it.y)); g.add(pl);
+      const post = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 1.0, 8), mt); post.position.set(M(it.x), y + 0.5, M(it.y)); g.add(post);
+      g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.userData.disposable = true; } });
+      Object.assign(g.userData, { stage: 'landscape', level: it.level || 0, part: 'roofspiral', disposable: true, pick: { kind: 'item', id: it.id } });
+      ctx.root.add(g);
+    }
+  }
