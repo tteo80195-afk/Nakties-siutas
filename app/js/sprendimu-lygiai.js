@@ -116,7 +116,7 @@
     const c = memo.get(p), key = (p._rev || 0) + '|' + (N.PRICES_REV || 0);
     if (c && c.key === key) return c.v;
     const v = {};
-    LV.forEach((lv) => { const ch = {}; NODES.forEach((n) => { ch[n.id] = lv; }); try { v[lv] = N.estimate(apply(p, ch).p).total; } catch (e) { v[lv] = null; } });
+    LV.forEach((lv) => { const ch = {}; NODES.forEach((n) => { ch[n.id] = lv; }); try { const q = apply(p, ch).p; q.ui = Object.assign({}, q.ui, { quality: lv }); v[lv] = N.estimate(q).total; } catch (e) { v[lv] = null; } });
     memo.set(p, { key, v });
     return v;
   }
@@ -131,7 +131,9 @@
       Object.keys(r.p).forEach((k) => { p[k] = r.p[k]; });
       p.ui = ui;
     }
-    p.ui = Object.assign({}, p.ui || {}, { quality: m });
+    const prevM = mode(p), nu = Object.assign({}, p.ui || {}, { quality: m }); // „rinksiuosi pats“ išlaiko paskutinį lygį kainų kodams (p.ui.qlast), kad kaina nesikeistų
+    if (m === 'own') { if (prevM !== 'own') nu.qlast = prevM; } else delete nu.qlast;
+    p.ui = nu;
     if (app.commit) app.commit();
     return { mode: m, skipped };
   }
@@ -158,6 +160,13 @@
     const T = table(p, { lite: true }), M = N.fmtMoney || ((v) => Math.round(v) + ' €');
     const cell = (n, lv) => { const o = n.levels.find((x) => x.id === 'opt'), c = n.levels.find((x) => x.id === lv); if (!c.ok) return `<td class="mu">${esc(tt('netinka'))}: ${esc(c.why)}</td>`; const d = lv === 'opt' || o.cost == null ? null : c.cost - o.cost; return `<td>${esc(tt(c.choice))}${d == null ? '' : ` <b style="white-space:nowrap">${d >= 0 ? '+' : '−'}${esc(M(Math.abs(d)))}</b>`}</td>`; };
     let cmp = ''; try { const C = compare(p), Mo = N.fmtMoney || ((v) => Math.round(v) + ' €'), sg = (v) => (v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Mo(Math.abs(v))); cmp = `<h4 style="margin:12px 0 2px">${esc(tt('Investicija ir metinės sąnaudos – atskirai'))}</h4><table class="ovt"><thead><tr><th>${esc(tt('Variantas'))}</th><th style="text-align:right">${esc(tt('Investicija (sąmata)'))}</th><th style="text-align:right">${esc(tt('Skirtumas nuo dabartinio'))}</th><th style="text-align:right">${esc(tt('Energija, €/m.'))}</th><th style="text-align:right">${esc(tt('Skirtumas, €/m.'))}</th></tr></thead><tbody>${C.rows.map((r) => `<tr><td>${esc(tt(r.name))}</td><td style="text-align:right">${Mo(r.inv)}</td><td style="text-align:right">${sg(r.dInv)}</td><td style="text-align:right">${r.ann == null ? '–' : Mo(r.ann)}</td><td style="text-align:right">${sg(r.dAnn)}</td></tr>`).join('')}</tbody></table><p class="mu">${esc(tt('Rekuperacija ir šilumos siurblys investiciją didina, bet mažina metines energijos sąnaudas; palyginimas – dabartinis projektas su tik šiuo pakeitimu.'))}</p>`; } catch (e) { cmp = ''; }
+    // namo kaina per 30 metų (N.Tco, core/price-summary.js): kainos be infliacijos
+    try {
+      if (N.Tco && N.Tco.compare) {
+        const Mo = N.fmtMoney || ((v) => Math.round(v) + ' €'), sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Mo(Math.abs(v)), TC = N.Tco.compare(p, { metai: 30 });
+        cmp += `<h4 style="margin:12px 0 2px">${esc(tt('Namo kaina per 30 metų'))}</h4><table class="ovt"><thead><tr><th>${esc(tt('Variantas'))}</th><th style="text-align:right">${esc(tt('Statyba (sąmata)'))}</th><th style="text-align:right">${esc(tt('Eksploatacija, €/m. (vid.)'))}</th><th style="text-align:right">${esc(tt('Iš viso per 30 m.'))}</th><th style="text-align:right">${esc(tt('Skirtumas nuo dabartinio'))}</th></tr></thead><tbody>${TC.rows.map((r) => `<tr><td>${esc(tt(r.name))}</td><td style="text-align:right">${Mo(r.invest)}</td><td style="text-align:right">${Mo(r.annual)}</td><td style="text-align:right">${Mo(r.total)}</td><td style="text-align:right">${sg(r.dTotal)}</td></tr>`).join('')}</tbody></table><p class="mu">${esc(TC.base.note)} ${esc(tt('Priežiūros ciklai ir įrangos keitimas – iš eksploatacijos duomenų; eilutės be šaltinio pažymėtos „patikrinta: ne“.'))}</p>`;
+      }
+    } catch (e) { N.reportError && N.reportError('levels.tco', e); }
     return `<table class="ovt"><thead><tr><th>${esc(tt('Mazgas'))}</th>${LV.map((lv) => `<th>${esc(tt(LABEL[lv]))}</th>`).join('')}</tr></thead><tbody>${T.nodes.map((n) => `<tr><td><b>${esc(tt(n.name))}</b></td>${LV.map((lv) => cell(n, lv)).join('')}</tr>`).join('')}</tbody></table><p class="mu">${esc(tt('Skirtumas – kiek pasikeičia sąmata, jei šį mazgą pakeistumėte į lygį, palyginti su „Optimaliai“ (mazgai nepriklausomi, bendra suma – viršuje prie mygtukų).'))}</p>` + cmp;
   }
   N.Levels = { compare, diffHtml, LEVELS: LV, LABEL, nodes: NODES, find, apply, quote, table, metrics, MODES, mode, pick, totals, set, switchHtml };
