@@ -273,18 +273,29 @@
    * perskaičiuojama pagal a-tone.js bazes (Neutral 1,3 → ACES 1,0; viduje ÷1,0), scenos medžiagos neperkompiliuojamos. */
   { const po = P._post; if (typeof po === 'function') P._post = function () {
     const g = this._gv, tn = this.getTone ? this.getTone() : null, q = arguments[0];
+    try { this._gvGradeSet(); } catch (e) { /* korekcija – neprivaloma */ }
+    if (q && q.bloom > 0 && !q._gvB) { // bloom: vakare / viduje šiek tiek stipresnis (lempos, saulės dėmės, šviečiantys langai)
+      const ls = this.ls, n = ls ? ls.night : 0, kk = g ? g.k : 0, b0 = q.bloom;
+      q._gvB = true; q.bloom = b0 * (1 + 0.9 * n + 0.35 * kk);
+      try { return this._gvPostAo(po, arguments, tn, g, q); } finally { q.bloom = b0; delete q._gvB; }
+    }
+    return this._gvPostAo(po, arguments, tn, g, q);
+  };
+  P._gvPostAo = function (po, args, tn, g, q) {
     { const pp = this._pp, u = pp && pp.aoP && pp.aoP.u && pp.aoP.u.nkRadK; if (u) u.value = g && g.k > 0.5 ? ((IN[this.gfxLevel] || IN.med).aoR || 1) : 1;
       const w = pp && pp.compP && pp.compP.u && pp.compP.u.nkAoPow; if (w) w.value = g && g.k > 0.5 ? ((IN[this.gfxLevel] || IN.med).aoPow || 1) : 1; }
     // SSAO kampuose viduje stipresnis (aplinkos šviesa silpnesnė, todėl kampų tamsinimas turi būti aiškesnis)
-    if (g && g.k > 0.5 && q && q.ao > 0) { const ao0 = q.ao; q.ao = Math.min(0.95, ao0 + 0.2); try { return this._gvPostTone(po, arguments, tn); } finally { q.ao = ao0; } }
-    return this._gvPostTone(po, arguments, tn);
+    if (g && g.k > 0.5 && q && q.ao > 0) { const ao0 = q.ao; q.ao = Math.min(0.95, ao0 + 0.2); try { return this._gvPostTone(po, args, tn); } finally { q.ao = ao0; } }
+    return this._gvPostTone(po, args, tn);
   };
   P._gvPostTone = function (po, args, tn) {
     const g = this._gv;
-    if (!(g && g.k > 0.5 && tn && tn.mode === 'neutral' && !this.toneMode && !this._gvNoAces)) return po.apply(this, args);
+    // ACES Filmic apdorojimo pase visur (Vidutinė / Aukšta), kai vartotojas tonų nekeitė: šviesios vietos (langai, saulė, lempos)
+    // suspaudžiamos švelniai, nedega baltai; medžiagų šeideriai (Neutral, REN-02) ir nuotraukų kelias nekeičiami
+    if (!(g && tn && tn.mode === 'neutral' && !this.toneMode && !this._gvNoAces)) return po.apply(this, args);
     const r = this.renderer, ex0 = r.toneMappingExposure, gt = this.getTone;
     this.getTone = () => ({ mode: 'aces', ev: tn.ev });
-    r.toneMappingExposure = ex0 / 1.0; // ACES bazė 1,0 vs Neutral 1,3 – viduje kiek šviesiau (tamsūs kampai lieka)
+    r.toneMappingExposure = ex0 / (1.12 - 0.12 * (g.k || 0)); // ACES bazė 1,0 vs Neutral 1,3: lauke ÷1,12, viduje ÷1,0 (tamsūs kampai lieka)
     try { return po.apply(this, args); } finally { r.toneMappingExposure = ex0; delete this.getTone; if (this.getTone !== gt) this.getTone = gt; }
   };
   }
@@ -383,6 +394,11 @@
    * pasus) AO silpninamas šviesiose vietose (tiesioginė šviesa): kampai ir tarpai po baldais tamsūs, dėmė lieka ryški. */
   { const pi = P._postInit; if (typeof pi === 'function') P._postInit = function () {
     const pp = pi.apply(this, arguments);
+    // kraštų glotninimas: FXAA (P) visada; Aukštoje su diskrečia vaizdo plokšte – dar MSAA 2× scenos tekstūrai (turėklai, baldų kraštai).
+    // Programiniame / integruotame GL MSAA kainuoja ~15 % (matuota) – ten neįjungiama. Rankiniu būdu: N.GV.msaa = 0 | 2 | 4.
+    const gq = this.getQuality ? this.getQuality() : {}, want = N.GV && N.GV.msaa != null ? N.GV.msaa : this._gvMsaa != null ? this._gvMsaa : gq.gpu === 'gpu' ? 2 : 0;
+    const ns = this.gfxLevel === 'high' && !this._gvNoMsaa ? want : 0;
+    if (pp && pp.rt && (pp.rt.samples || 0) !== ns) { pp.rt.dispose(); pp.rt.samples = ns; }
     // SSAO spindulio daugiklis (viduje kampams – platesnis, švelnesnis tamsinimas)
     const am = pp && pp.aoP && pp.aoP.m;
     if (am && !am.userData.gvR) {
@@ -394,6 +410,17 @@
       }
     }
     const m = pp && pp.compP && pp.compP.m;
+    // spalvų korekcija po tonų: sodrumas, kontrastas (apie 18 % pilką), šešėlių / šviesių vietų atspalviai (split toning)
+    if (m && !m.userData.gvGrade) {
+      m.userData.gvGrade = true;
+      const tl = 'c = tm < 0.5 ? NamasNeutral(c) : tm < 1.5 ? NamasAgX(c) : ACESFilmicToneMapping(c);';
+      if (m.fragmentShader.includes(tl)) {
+        Object.assign(m.uniforms, GRADE); Object.assign(pp.compP.u, GRADE);
+        m.fragmentShader = m.fragmentShader.replace('uniform float aoK;', 'uniform float aoK; uniform float nkSat; uniform float nkCon; uniform vec3 nkSh; uniform vec3 nkHi;')
+          .replace(tl, tl + ` { float nkL = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(nkL), c, nkSat); c = 0.18 * pow(max(c, vec3(0.0)) / 0.18, vec3(nkCon)); float nkW = smoothstep(0.02, 0.5, nkL); c *= mix(nkSh, nkHi, nkW); }`);
+        m.needsUpdate = true;
+      }
+    }
     if (m && !m.userData.gvAo) {
       m.userData.gvAo = true;
       const a = 'if (aoK > 0.0) { float a = texture2D(tAo, vUv).r; c *= mix(1.0, a, aoK); }';
@@ -838,4 +865,25 @@
     for (const e of ol.list) if (e.o.visible && !e.ws.some((i) => face[i])) { e.o.visible = false; hid.push(e.o); }
     try { return rm1.apply(this, arguments); } finally { for (const o of hid) o.visible = true; }
   }; }
+
+  /* ---------- Spalvų korekcija pagal paros laiką ir orus (apdorojimo pase, Vidutinė / Aukšta) ----------
+   * Diena – šiek tiek sodriau, vėsesni šešėliai, šiltesnės šviesios vietos; auksinė valanda – šilta; naktis – melsvi šešėliai, šiltos
+   * lempos; apsiniaukę (N.GL.weather.clouds / rain, jei Grafika laukas jį nustato; kitaip dangaus debesuotumas) – blankiau, neutraliau. */
+  const GRADE = { nkSat: { value: 1 }, nkCon: { value: 1 }, nkSh: { value: new T.Vector3(1, 1, 1) }, nkHi: { value: new T.Vector3(1, 1, 1) } };
+  N.GV = Object.assign(N.GV || {}, { grade: GRADE });
+  P._gvGradeSet = function () {
+    const ls = this.ls || { night: 0, gold: 0 }, g = this._gv, kk = g ? g.k : 0;
+    const w = (N.GL && N.GL.weather) || {}, cl = clamp(w.clouds != null ? w.clouds : (this.daylight && this.daylight.clouds != null ? this.daylight.clouds : 0.35), 0, 1);
+    const ov = clamp((cl - 0.5) * 2, 0, 1) * (1 - ls.night) + clamp(w.rain || 0, 0, 1) * 0.6 + clamp(w.fog || 0, 0, 1) * 0.4; // apsiniaukimas 0..1
+    const n = ls.night, gd = ls.gold, d = 1 - Math.max(n, gd);
+    const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    // [diena, auksinė, naktis] → pagal svorius
+    let sh = [0.985 * d + 1.0 * gd + 0.93 * n, 1.0 * d + 0.98 * gd + 0.97 * n, 1.025 * d + 0.95 * gd + 1.08 * n];
+    let hi = [1.02 * d + 1.08 * gd + 1.06 * n, 1.0 * d + 1.0 * gd + 1.0 * n, 0.975 * d + 0.88 * gd + 0.9 * n];
+    let sat = 1.07 * d + 1.12 * gd + 0.95 * n, con = 1.05 * d + 1.06 * gd + 1.04 * n;
+    const sw = d + gd + n || 1; sh = sh.map((x) => x / sw); hi = hi.map((x) => x / sw); sat /= sw; con /= sw;
+    sh = lerp3(sh, [1, 1, 1.01], ov); hi = lerp3(hi, [1, 1, 1], ov); sat += (0.9 - sat) * ov; con += (0.97 - con) * ov;
+    if (kk > 0) hi = lerp3(hi, [hi[0] * 1.015, hi[1], hi[2] * 0.985], kk); // viduje – kiek šilčiau
+    GRADE.nkSat.value = sat; GRADE.nkCon.value = con; GRADE.nkSh.value.set(sh[0], sh[1], sh[2]); GRADE.nkHi.value.set(hi[0], hi[1], hi[2]);
+  };
 })();
