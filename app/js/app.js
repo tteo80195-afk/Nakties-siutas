@@ -363,7 +363,14 @@
       if (!hasRooms && z === 'out') return card('Išorė dar tuščia', 'Stogas ir fasadas kuriami pagal namo kontūrą – pirmiausia nubraižykite patalpas.', [go('plan', 'Braižyti planą', true), tpl]);
       if (!hasRooms && z === 'cost') return card('Sąmata dar tuščia', 'Kaina skaičiuojama iš plano: nubraižykite patalpas arba pradėkite nuo šablono.', [go('plan', 'Braižyti planą', true), tpl]);
       if (!hasRooms && z === 'docs') return card('Dokumentų dar nėra', 'Brėžiniai, sąmata ir leidimo paketas sudaromi iš plano.', [go('plan', 'Braižyti planą', true), tpl]);
-      if (z === 'site' && !p.rooms.some((r) => N.isOutdoor(r)) && !(N.Norms && N.Norms.siteKnown && N.Norms.siteKnown(p)))
+      // kritika 31 N6: įrašius sklypo plotį kortelė nedingsta, kol žymeklis sklypo laukuose (kitaip laukai pašoka ir gylis neįrašomas)
+      const inSite = !!(document.activeElement && /^f-s[wd]$/.test(document.activeElement.id) && this._zSite === p.id);
+      if (inSite && !this._zSiteOut) { this._zSiteOut = true; document.addEventListener('focusout', () => setTimeout(() => { // išėjus iš laukų – pasenusi kortelė nuimama (po 250 ms, kad spustelėjimas spėtų įvykti)
+        if (!this._zSite || (document.activeElement && /^f-s[wd]$/.test(document.activeElement.id)) || !document.querySelector('#pb .zempty[data-zempty="site"]')) return;
+        this._zSite = null;
+        if (this.p && N.Norms && N.Norms.siteKnown && N.Norms.siteKnown(this.p)) this.renderPanel();
+      }, 250)); }
+      if (z === 'site' && ((!p.rooms.some((r) => N.isOutdoor(r)) && !(N.Norms && N.Norms.siteKnown && N.Norms.siteKnown(p))) || inSite) && ((this._zSite = p.id), true))
         return card('Aplinka dar neaprašyta', 'Įveskite tikrąjį sklypo dydį ar ribas, tada pieškite terasas, takus ir įvažiavimą.', ['<button class="btn pri" data-zfocus="f-sw">Įvesti sklypo dydį</button>', '<button class="btn" data-act="tool-zone">Piešti terasą ar taką</button>']);
       return '';
     },
@@ -526,7 +533,7 @@
       let h = '';
       lv.forEach((l) => {
         if (l.idx === -1 || (l.idx === -2 && !p.levels.some((q) => q.idx === -1))) h += '<div class="gl">Žemės lygis</div>';
-        const area = N.Core.areas.levelArea(p, l.idx).naud;
+        const la = N.Core.areas.levelArea(p, l.idx), area = la.naud || la.all || la.neg || 0; // kritika 31 L8: garažas, sandėlis (nenaudingasis plotas) – ne „tuščia“
         // kritikas 4 (9): pavadinimas ir plotas – vienoje eilutėje; netelpa (platesnis šriftas, siauras stulpelis) – trumpinys „R−2“ / „3 a.“, pilnas – title
         const nm = N.levelName(l.idx), ar = area ? f1(area) + ' m²' : 'tuščia';
         h += `<button class="flr${l.idx === this.level ? ' on' : ''}${l.idx < 0 ? ' bs' : ''}" data-lv="${l.idx}" title="${esc(nm + ' · ' + ar)}"><b class="fn" data-full="${esc(nm)}" data-short="${esc(l.idx < 0 ? 'R−' + -l.idx : l.idx + 1 + ' a.')}">${esc(nm)}</b><span>${ar}</span></button>`;
@@ -614,6 +621,7 @@
     deleteLevel(idx) {
       const p = this.p;
       if (idx === 0) { this.toast('Pirmo aukšto ištrinti negalima.'); return; }
+      { const nx = idx > 0 ? idx + 1 : idx - 1; if (p.levels.some((l) => l.idx === nx)) { this.toast(N.t('Pirma ištrinkite aukštą „{l}“ – kitaip jis liktų be atramos.', { l: N.levelName(nx) })); return; } } // kritika 31 L2
       const has = p.rooms.some((r) => r.level === idx);
       const go = () => {
         p.levels = p.levels.filter((l) => l.idx !== idx);
@@ -629,6 +637,10 @@
     addRoom(pts, outdoor) {
       if (this.locked) return this.lockedToast();
       { const big = N.roomSizeErr && N.roomSizeErr(pts); if (big) return this.toast(big); } // E1: nerealus dydis – pranešimas, ne užstrigimas
+      { // kritika 31 L4: per mažas kambarys (0,05 × 0,05 m – „0 m²“ už 32 000 €) nesukuriamas
+        const A = G.absArea(pts), L = (N.Apsaugos && N.Apsaugos.LIM) || { roomMin: 2e4, outMin: 0.25e4 }, min = outdoor ? L.outMin : L.roomMin;
+        if (!(A >= min - 1)) return this.toast(outdoor ? N.t('Lauko zona per maža – {a} m². Mažiausia – {m} m².', { a: N.fmtN(A / 1e4, 2), m: N.fmtN(min / 1e4, 2) }) : N.t('Kambarys per mažas – {a} m², todėl nesukurtas. Mažiausias kambarys – {m} m².', { a: N.fmtN(A / 1e4, 2), m: min / 1e4 }));
+      }
       const type = outdoor ? this.zoneType : this.roomType === 'auto' || !N.ROOM_TYPES[this.roomType] ? this.guessRoomType(pts, this.level) : this.roomType;
       const T = N.ROOM_TYPES[type];
       const level = outdoor ? 0 : this.level;
@@ -766,6 +778,19 @@
       if (s.kind === 'support' && N.Span) { N.Span.removeSupport(this, s.id); return; } // V2-E5
       const k = map[s.kind];
       if (!k) return;
+      // kritika 31 L2: ant ištrinamo kambario stovi viršutinio aukšto kambarys – klausiama, ar trinti abu (kitaip jis kabotų ore)
+      if (s.kind === 'room' && N.Apsaugos && N.Apsaugos.dependents) {
+        const r = this.p.rooms.find((x) => x.id === s.id), up = r ? N.Apsaugos.dependents(this.p, [r]) : [];
+        if (up.length) {
+          const nm = (q) => esc(q.name || (N.ROOM_TYPES[q.type] || {}).name || ''), names = up.slice(0, 4).map(nm).join('“, „');
+          return this.dialog(`<h2>${esc(N.t('Ištrinti ir viršutinį?'))}</h2><p class="mu">${esc(N.t('Ant „{n}“ stovi {l} „{m}“. Be atramos jis kabotų ore.', { n: r.name || '', l: N.levelName(up[0].level).toLowerCase(), m: '\u0001' })).replace('\u0001', names)}</p><div class="row"><button class="btn danger" value="both">${esc(N.t('Ištrinti abu'))}</button><button class="btn" value="no">${esc(N.t('Atšaukti'))}</button></div>`, (v) => {
+            if (v !== 'both') return;
+            const kill = new Set([r.id].concat(up.map((q) => q.id)));
+            this.p.rooms = this.p.rooms.filter((x) => !kill.has(x.id));
+            this.sel = null; this.commit(); this.renderMini();
+          });
+        }
+      }
       this.p[k] = this.p[k].filter((x) => x.id !== s.id);
       this.sel = null;
       this.commit();
@@ -1332,6 +1357,10 @@
       let h = `<div><h2>Namo kaina</h2><div class="big"><b>${N.fmtMoney(PS ? PS.total : e.total)}</b></div>${PS ? N.Price.html(PS, { unc: false, total: false }) : ''}<p class="mu">Kainos su PVM, eurais. ${N.fmtMoney(e.total / Math.max(1, e.net))} už naudingojo ploto m²${e.garage > 0.05 ? ` (garažas ${f1(e.garage)} m² – į plotą neįskaičiuotas, jo kaina – sąmatoje)` : ''}.</p></div>`;
       h += `<div class="kpi"><div class="hi"><b>${f1(e.net)} m²</b><span>naudingasis plotas</span></div><div title="Statybinis plotas (pagal išorinį sienų kontūrą) ${f1(e.gross)} m²"><b>${f1(N.Core.areas(p).bend)} m²</b><span>bendrasis plotas</span></div><div><b>${N.fmtT(e.totalM)}</b><span>medžiagos</span></div><div><b>${N.fmtT(e.totalD)}</b><span>darbai</span></div>${(N.durationKPI && N.durationKPI(this)) || `<div><b>${days} d. d.</b><span>statybos trukmė</span></div>`}<div><b>${Math.round(e.hours).toLocaleString(N.LOCALE)} val.</b><span>darbo valandų</span></div></div>`;
       if (N.PriceUnc) h += `<div class="builder-only">${N.PriceUnc.costHTML(this, e)}</div>`; // GRK-06: patikrintų kainų dalis, intervalas, rezervas; E1.3: tik versijoje „Statybininkams“ (paprastoje – viena kaina)
+      { // kritika 31 A6: nepasiekiamas aukštas – kaina lieka, bet sąmatoje aiški eilutė ir „Pridėti laiptus“
+        const un = N.Apsaugos && N.Apsaugos.stairIssues ? N.Apsaugos.stairIssues(p).filter((x) => x.kind === 'nostair') : [];
+        un.forEach((x) => { const lv = x.a >= 0 ? x.a + 1 : x.a; h += `<div class="note warn" data-unreach="${lv}">${esc(N.t('{l}: nepasiekiamas aukštas – trūksta laiptų. Jo kaina įskaičiuota, bet be laiptų juo naudotis negalima.', { l: N.levelName(lv) }))}${N.autoStair && N.autoStair(p, x.a) ? ` <button class="btn sm" data-act="addstair" data-li="${x.a}">${esc(N.t('Pridėti laiptus'))}</button>` : ''}</div>`; });
+      }
       if (e.estShare > 0.02) h += `<div class="note">${Math.round(e.estShare * 100)} % sumos – preliminarios kainos. Kainų katalogas pildomas ir sąmata atsinaujins.</div>`;
       if (N.Pro) h += N.Pro.costBlock(this, e);
       if (N.Norms) h += N.Norms.ui.block(this);
@@ -2312,6 +2341,7 @@
       }
       if (a === 'copyoutline') { const from = this.level > 0 ? this.level - 1 : this.level + 1; return this.busy('Kuriama…', () => { this.copyOutline(from, this.level); this.commit(); this.renderEmpty && this.renderEmpty(); }); this.commit(); this.plan.fit(); return; }
       if (a === 'dellevel') return this.deleteLevel(this.level);
+      if (a === 'addstair') { const it = N.autoStair && N.autoStair(this.p, +b.dataset.li); if (it) { this.p.items.push(it); this.commit(); } return; } // kritika 31 A6
     },
     panelClick(e) {
       const b = e.target.closest('button'); if (!b) return;
@@ -2382,7 +2412,7 @@
       // kambarys
       if (o && this.sel.kind === 'room') {
         if (d.settype) {
-          if (this.plan.tool === 'room' || this.plan.tool === 'poly') this.roomType = d.settype;
+          // kritika 31 N8: pakeitus nubraižyto kambario tipą, kitas naujas kambarys vis tiek spėjamas pagal dydį (ne „Virtuvė 3“)
           const T = N.ROOM_TYPES[d.settype], old = N.ROOM_TYPES[o.type] || {};
           if (!o.name || o.name === old.name || o.name.startsWith(old.name + ' ')) o.name = this.uniqueName(T.name, o.level);
           o.type = d.settype;
