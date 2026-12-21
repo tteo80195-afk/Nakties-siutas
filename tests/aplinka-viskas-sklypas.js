@@ -81,7 +81,7 @@ srv.listen(0, async () => {
   ok(Nt.e1 > Nt.e0 * 10, `naktį šviečia (${Nt.e0.toFixed(2)} → ${Nt.e1.toFixed(2)})`);
 
   // panelė
-  const U = await pg.evaluate(async () => { N.App.setStep('ext'); N.App.renderPanel(); await new Promise((r) => setTimeout(r, 300)); const sel = document.querySelector('#f-sktype'); const n0 = N.App.p.items.length; const btn = document.querySelector('[data-skadd]'); if (btn) btn.click(); await new Promise((r) => setTimeout(r, 300)); return { has: !!sel, opts: sel ? sel.options.length : 0, added: N.App.p.items.length - n0 }; });
+  const U = await pg.evaluate(async () => { N.App.setStep('ext'); N.App.renderPanel(); await new Promise((r) => setTimeout(r, 300)); const sel = document.querySelector('#f-sktype'); const n0 = N.App.p.items.length; if (sel) { sel.value = 'sk-kompostine'; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); } const btn = document.querySelector('[data-skadd]'); if (btn) btn.click(); await new Promise((r) => setTimeout(r, 300)); return { has: !!sel, opts: sel ? sel.options.length : 0, added: N.App.p.items.length - n0 }; });
   ok(U.has && U.opts >= 9 && U.added === 1, `sklypo skydelis: daiktų sąrašas (${U.opts}), „Pridėti sklype“ → +${U.added}`);
 
   // terasinės lentos: „Taikyti visoms terasoms“

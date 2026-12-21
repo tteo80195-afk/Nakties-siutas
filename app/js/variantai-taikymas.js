@@ -106,6 +106,8 @@
     if (o === 'laiptai') {
       const it = p.items.find((q) => q.id === s.id);
       it.cat = L.cat; it.color = L.color;
+      delete it.d; delete it.w; // nauja forma – jos tipiniai matmenys, tada pritaikomas ilgis pakopoms (stairs.js N.stairFit)
+      if (N.stairFit) { const f = N.stairFit(it, p); if (f && f.d) it.d = f.d; }
       return done(rec.pavadinimas);
     }
     if (o === 'medziaga') {
@@ -122,6 +124,9 @@
       if (!res.items) { res = K.plan(p, r, { auto: true, front: L.front, top: L.top }); auto = true; } // išdėstymas netinka patalpai – planuotojas parenka artimiausią
       if (!res.items) return { ok: false, reason: res.err || 'Nepavyko suplanuoti virtuvės.' };
       K.apply(p, r, res);
+      /* planuotojas perkuria virtuvės daiktus (seni id dingsta) – žyma „Pasirinkta“ rašoma ant patalpos ir naujų daiktų */
+      const tag = { id: rec.id, name: rec.pavadinimas, lvl: rec.kainosLygis || null, eur: rec.kaina && rec.kaina.eur != null ? rec.kaina.eur : null, unit: (rec.kaina && rec.kaina.vienetas) || null, codes: ((rec.kaina && rec.kaina.sudetis) || []).map((x) => ({ code: x.kodas, k: x.koef == null ? 1 : x.koef })) };
+      r.variant = tag; p.items.forEach((it) => { if (it.kg === r.id) it.variant = tag; });
       if (!(ctx && ctx.nocommit)) a.commit();
       const nm = (K.SHAPES.find((x) => x[0] === res.shape) || [])[1];
       return { ok: true, msg: rec.pavadinimas + (auto ? ' (patalpoje išdėstymas „' + (K.SHAPES.find((x) => x[0] === L.shape) || [])[1] + '“ netinka – parinkta: ' + nm + ')' : '') };

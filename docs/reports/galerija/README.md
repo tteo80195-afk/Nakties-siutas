@@ -5,3 +5,5 @@ Po kiekvieno suliejimo: `node tests/kokybe/galerija.js` (KOKYBĖ). 8 kadrai 1600
 | Data | Versija | Kadrai | Vienspalviai (svetainė diena) | Lubos (baltumas / skaistis) | AO kampuose | Augalo trikampiai (vid. / max) | Lapų kortelės | Grafikos balas (kritikas) |
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-21 | 7cc7c5b | [8 kadrai](2026-12-21-7cc7c5b/) | 70 % | 0.73 / 0.42 | 1 | 3230 / 23088 | 39 | (kritikas) |
+| 2026-12-21 | da3730a | [8 kadrai](2026-12-21-da3730a/) | 67 % | 0.97 / 0.91 | 1 | 3230 / 23088 | 45 | (kritikas) |
+| 2026-12-21 | 0c2fa10 | [8 kadrai](2026-12-21-0c2fa10/) | 67 % | 0.94 / 0.73 | 0.999 | 3230 / 23088 | 45 | (kritikas) |

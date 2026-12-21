@@ -190,6 +190,21 @@
     "Pinigų srautas pagal mėnesius": "Cash flow by month",
     "Darbo įkainių lentelė (€/val.)": "Labour rates table (€/h)",
     "Mėlyna – darbai, oranžinė – šildymo sezonas, šviesiai mėlyna – šaltis, smėlio – laukimas ir technologinės pertraukos (betono brandinimas, tinko / lyginamojo sluoksnio džiūvimas). Rodyklės – priklausomybės; šalia juostos – brigada; fone – žiemos mėnesiai; apačioje – brigadų lygiagretumas. Pradžia {d}.": "Blue – work, orange – heating season, light blue – cold, sand – waiting and technological pauses (concrete curing, plaster / screed drying). Arrows – dependencies; next to the bar – crew; background – winter months; bottom – crew parallelism. Start {d}.",
+    "Investicija ir metinės sąnaudos – atskirai": "Investment and annual costs – separately",
+    "Variantas": "Option",
+    "Investicija (sąmata)": "Investment (estimate)",
+    "Skirtumas nuo dabartinio": "Difference from current",
+    "Energija, €/m.": "Energy, €/yr",
+    "Skirtumas, €/m.": "Difference, €/yr",
+    "Rekuperacija (šilumos grąžinimas)": "Heat-recovery ventilation",
+    "Natūrali ventiliacija": "Natural ventilation",
+    "Rekuperacija ir šilumos siurblys investiciją didina, bet mažina metines energijos sąnaudas; palyginimas – dabartinis projektas su tik šiuo pakeitimu.": "Heat recovery and heat pumps raise the investment but lower yearly energy costs; comparison – the current project with only this change.",
+    "Šilumos siurblys oras–vanduo": "Air-to-water heat pump",
+    "Geoterminis šilumos siurblys": "Geothermal heat pump",
+    "Šilumos siurbliai oras–oras": "Air-to-air heat pumps",
+    "Granulių katilas": "Pellet boiler",
+    "Dujinis kondensacinis katilas": "Condensing gas boiler",
+    "Elektrinis katilas": "Electric boiler",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

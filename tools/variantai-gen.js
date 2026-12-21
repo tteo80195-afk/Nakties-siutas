@@ -150,7 +150,7 @@ function frameSpalvos() {
   T.forEach(([tn, tk, f]) => S.forEach(([sn, hex]) => {
     if (tk === 'wood-balusters' && !['ąžuolas', 'balta'].includes(sn)) return;
     if (tk === 'wrought' && !['juodas', 'bronza'].includes(sn)) return;
-    if (tk === 'cables' && !['nerūdijantis plienas', 'juodas'].includes(sn)) return;
+    if (tk === 'cables' && !['nerūdijantis plienas', 'juodas', 'antracitas', 'bronza', 'ąžuolas', 'balta'].includes(sn)) return;
     mk('turekliai', 'Turėklai', `Turėklai ${tn}, ${sn}`, { tipas: tn, medziaga: sn }, { spalva: hex, parametrai: { kind: tk, color: hex } }, [['LAI-04', f]], ST[tk], (f !== 1 ? 'Tipo koeficientas ' + f + ' – prielaida – tikslinama' : '') + (f !== 1 ? '. ' : '') + 'Taikoma išoriniams turėklams (p.exterior.railing: stiklas / plienas / mediena / lynai)', { objektas: 'turekliai', laukai: { railing: { 'glass-frame': 'glass', 'glass-frameless': 'glass', 'vertical-rods': 'steel', 'horizontal-rods': 'steel', cables: 'cable', 'wood-balusters': 'wood', wrought: 'steel', perforated: 'steel' }[tk], railColor: hex } });
   }));
 })();
@@ -206,6 +206,19 @@ function frameSpalvos() {
     ['su ekspozicinėmis medinėmis sijomis', 'beams', '#e8dfcf', [['LUB-01', 1], ['LUB-03', 0.35]], ['country', 'farmhouse', 'eco', 'loft']], ['akustinės lamelių plokštės', 'acoustic-slats', '#b08a5a', [['LUB-03', 1.4]], ['japandi', 'warm', 'minimal']], ['kesoninės su moldingais', 'coffered', '#f6f1e8', [['LUB-01', 1.7]], ['classic', 'neoclassic']],
   ];
   V.forEach(([n, pk, hex, sud, st]) => mk('lubos', 'Lubos', 'Lubos – ' + n, { sprendimas: n }, { gen: 'medziaga', spalva: hex, paviršius: pk, parametrai: { pattern: pk } }, sud, st, sud.some(([, f]) => f !== 1) ? 'Artimiausias kainyno kodas × koeficientas – prielaida – tikslinama' : null));
+})();
+
+/* ---------- A8b. LUBŲ PAPILDYMAI (VISKAS-NAMUOSE: daugiapakopės, skliautai, nišos) ----------
+   Programoje lubų forma kol kas lygi: pritaikoma spalva (N.MAT „vk-ceil-…“, tex plaster) ir kaina (LUB-01 × koeficientas – prielaida – tikslinama);
+   forma aprašyta „netaikoma“ (3D rodo lygias lubas). */
+(function lubosPapildymai() {
+  const SP = [['balta', '#f6f1e8'], ['šilta balta', '#f1e8d6'], ['šviesiai pilka', '#d9d9d6'], ['kreminė', '#eadfc4'], ['pilkšvai mėlyna', '#cfd8de'], ['grafito', '#4a4a4c']];
+  const T = [['daugiapakopės su LED juostomis', 'dp', 1.5, 'gk-coffer-led', ['neoclassic', 'classic', 'warm']], ['skliautinės (cilindrinis skliautas)', 'sk', 2.1, 'vault', ['mediterranean', 'classic', 'country']], ['su nišomis užuolaidoms ir apšvietimu', 'ni', 1.25, 'gk-shadow-gap', ['minimal', 'scandi', 'japandi']]];
+  T.forEach(([tn, tk, f, pat, st]) => SP.forEach(([cn, hex], i) => {
+    const m = { id: 'vk-ceil-' + tk + '-' + i, name: 'Lubos – ' + tn + ', ' + cn, short: tn, group: 'ceil', tex: 'plaster', color: hex, price: 'LUB-01', mult: f };
+    if (!N.MAT[m.id]) Object.defineProperty(N.MAT, m.id, { enumerable: false, configurable: true, writable: true, value: Object.assign({}, m) });
+    mk('lubos', 'Lubos', m.name, { sprendimas: tn, spalva: cn, medziaga: m.id }, { gen: 'medziaga', medziaga: m.id, spalva: hex, paviršius: pat, pbr: null, apibr: m, parametrai: { pattern: pat, color: hex } }, [['LUB-01', f]], st, 'Artimiausias kainyno kodas × koeficientas – prielaida – tikslinama', { objektas: 'medziaga', laukai: { mat: m.id, lizdai: ['ceiling'] }, netaikoma: ['lubų forma (3D rodo lygias lubas; pritaikoma spalva ir kaina)'] });
+  }));
 })();
 
 /* ---------- A9. APLINKA: tvoros, vartai, pavėsinės ---------- */
@@ -337,7 +350,10 @@ function rasykProgramai(check) {
   const ip = path.join(D, 'indeksas.json'), old = fs.existsSync(ip) ? JSON.parse(fs.readFileSync(ip, 'utf8')) : { versija: 1, failai: [] };
   /* rodoma = kiek kortelių mato vartotojas dialoge (unikalūs vaizdai) – mygtuko skaičius turi jam sutapti */
   const V = require('../app/js/variantai-katalogas.js');
-  const mano = Object.keys(out).sort().map((k) => { const d = JSON.parse(out[k]); V.init({ [k + '-variantai.json']: d }); return { failas: k + '-variantai.json', kategorija: k, tipas: 'variantai', irasai: d.irasai.length, rodoma: V.filter(k, { unikalus: true }).length }; });
+  /* kitų sričių (FABLE) failai tai pačiai kategorijai prisijungia dialoge (fable-indeksas.json) – skaičius turi juos apimti */
+  const kiti = {};
+  try { const fi = JSON.parse(fs.readFileSync(path.join(D, 'fable-indeksas.json'), 'utf8')); (fi.failai || []).forEach((x) => { const f = path.join(D, x.failas); if (fs.existsSync(f)) (kiti[x.kategorija] = kiti[x.kategorija] || []).push([x.failas, JSON.parse(fs.readFileSync(f, 'utf8'))]); }); } catch (e) { /* nėra */ }
+  const mano = Object.keys(out).sort().map((k) => { const d = JSON.parse(out[k]); const docs = { [k + '-variantai.json']: d }; (kiti[k] || []).forEach(([fn, fd]) => (docs[fn] = fd)); V.init(docs); return { failas: k + '-variantai.json', kategorija: k, tipas: 'variantai', irasai: d.irasai.length, rodoma: V.filter(k, { unikalus: true }).length }; });
   const mf = new Set(mano.map((x) => x.failas));
   const idx = Object.assign({}, old, { versija: 1, pastaba: 'Programos katalogas: procedūriniai variantai + tikri produktai su 3D atitikmeniu (tools/variantai-gen.js)', failai: mano.concat((old.failai || []).filter((x) => !mf.has(x.failas) && fs.existsSync(path.join(D, x.failas)))) });
   put('indeksas.json', JSON.stringify(idx, null, 1) + '\n');

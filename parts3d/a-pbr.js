@@ -376,6 +376,21 @@
     paving(spec) {
       const { seed } = spec;
       const w = 1 / 5, h = 1 / 10;
+      if (spec.herring) return (u, v, o, S) => { // FABLE-B (Aruodo 10): „eglutė“ – tas pats 8 × 8 tinklelis kaip a-core.js drawTex
+        const x = u * 8, y = v * 8, i = Math.floor(x), j = Math.floor(y), k = (((i - j) % 4) + 4) % 4, c = S / 8;
+        let bx, by, lx, ly, L, W;
+        if (k < 2) { bx = i - k; by = j; lx = x - bx; ly = y - by; L = 2; W = 1; }
+        else { bx = i; by = k === 2 ? j - 1 : j; lx = x - bx; ly = y - by; L = 1; W = 2; }
+        const dpx = Math.min(lx, L - lx, ly, W - ly) * c;
+        const body = sstep(1.5, 3, dpx), bev = sstep(1.5, 6, dpx);
+        const pid = ph2(((bx % 8) + 8) % 8, ((by % 8) + 8) % 8, seed);
+        const sp = pn(u * 200, v * 200, 200, 200, seed + 2);
+        o.m = (1 + (pid - 0.5) * 0.18 + (sp - 0.5) * 0.14) * (0.45 + 0.55 * body);
+        o.hs = (pid - 0.5) * 0.5;
+        o.h = bev + body * (sp - 0.5) * 0.2;
+        o.k = 0;
+        o.r = (1 - body) * 0.1;
+      };
       return (u, v, o, S) => {
         const row = Math.floor(v / h), lv = v / h - row;
         const cu = u / w + (row % 2) * 0.5, col = Math.floor(cu), lu = cu - col;
@@ -495,7 +510,7 @@
       case 'rooftile': return { gen: 'rooftile', world: 1.2, S: 512, depth: 14, rough: 0.62 };
       case 'seam': { const P = matHook('patternOf', mat); return { gen: 'seam', world: P && P.type === 'seam' && P.w ? (2 * P.w) / 1000 : 1.0, S: 512, depth: 9, rough: 0.38 }; } // 2 falcai tekstūroje
       case 'grass': return { gen: 'grass', world: 3.0, S: 512, depth: 3, rough: 0.96 };
-      case 'paving': return { gen: 'paving', world: 1.0, S: 512, depth: 5, rough: 0.86 };
+      case 'paving': return { gen: 'paving', world: 1.0, S: 512, depth: 5, rough: 0.86, herring: mat.pat === 'herring' };
       case 'gravel': return { gen: 'gravel', world: procWorld(mat, 1.0), S: 512, depth: 9, rough: 0.95 };
       default: return null;
     }

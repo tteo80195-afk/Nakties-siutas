@@ -48,8 +48,8 @@
       const sg = A > 0 ? 1 : -1;
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i], b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 5) continue;
-        const nx = (dy / L) * sg, ny = (-dx / L) * sg, ex = (dx / L) * w * 0.5, ey = (dy / L) * w * 0.5; // išorinė normalė; galai šiek tiek ištęsti (kampai)
-        const q = [[a[0] - ex, a[1] - ey], [b[0] + ex, b[1] + ey], [b[0] + ex + nx * w, b[1] + ey + ny * w], [a[0] - ex + nx * w, a[1] - ey + ny * w]];
+        const dir = w < 0 ? -1 : 1, aw = Math.abs(w), nx = (dy / L) * sg * dir, ny = (-dx / L) * sg * dir, ex = (dx / L) * aw * 0.5 * dir, ey = (dy / L) * aw * 0.5 * dir; // w < 0 – į vidų // išorinė normalė; galai šiek tiek ištęsti (kampai)
+        const q = [[a[0] - ex, a[1] - ey], [b[0] + ex, b[1] + ey], [b[0] + ex + nx * aw, b[1] + ey + ny * aw], [a[0] - ex + nx * aw, a[1] - ey + ny * aw]];
         const o = pos.length / 3;
         q.forEach((c, k) => { pos.push(M(c[0]), surfY(p, c[0], c[1]) + lift / 100, M(c[1])); uv.push(k === 1 || k === 2 ? 1 : 0, k >= 2 ? 0 : 1); });
         idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
@@ -89,5 +89,11 @@
   const al0 = P._applyLevel;
   if (al0) P._applyLevel = function () { const r = al0.apply(this, arguments); try { level(this); } catch (e) { console.error('GRAFIKA-L AO', e); } return r; };
   N.GL = N.GL || { hooks: [] };
-  N.GL.ao = { build, spots, stripMesh, level, mat };
+  /** Paviršiaus aukščio funkcija (m) kitiems GRAFIKA-L failams: (x, y plano cm) → y (matomas paviršius po spinduliu). */
+  function surface(view) {
+    const list = []; view.root.updateMatrixWorld(true);
+    view.root.traverse((o) => { const u = o.userData || {}; if ((o.isMesh || o.isInstancedMesh) && o.visible && !u.glL && u.part !== 'contours' && u.part !== 'tufts' && u.stage !== 'items' && u.part !== 'item' && o.geometry && o.geometry.attributes.position) list.push(o); });
+    return (x, y) => { SURF = list; const r = surfY(view.p, x, y); SURF = null; return r; };
+  }
+  N.GL.ao = { build, spots, stripMesh, level, mat, surface };
 })();
