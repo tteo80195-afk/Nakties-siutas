@@ -115,6 +115,38 @@
     if (p._rev != null) p._rev++;
     return { ok: true };
   }
+  /* ---------- Stogas virš viso pastato kontūro (viršutinis aukštas mažesnis) ----------
+     Apatinio aukšto patalpos, kurių nedengia viršutinis aukštas ir joks atskiras stogas, gauna savo šlaitinį stogą,
+     besiremiantį į viršutinio aukšto sieną (vienšlaitis) arba atskirą dvišlaitį / keturšlaitį / plokščią. */
+  function lowerGroups(p) {
+    const top = N.topLevel(p), RGm = RG(), out = [];
+    const inPart = new Set(); (p.roofs || []).forEach((q) => (q.rooms || []).forEach((id) => inPart.add(id)));
+    for (const L of (p.levels || []).map((l) => l.idx).sort((a, b) => a - b)) {
+      if (L < 0 || L >= top) continue;
+      const upper = N.levelPolys(p, L + 1); if (!upper.length) continue;
+      const free = p.rooms.filter((r) => r.level === L && !N.isOutdoor(r) && r.pts && r.pts.length >= 3 && !inPart.has(r.id) && !upper.some((q) => N.G.inPoly(N.G.centroid(r.pts), q)));
+      if (free.length) out.push({ level: L, rooms: free.map((r) => r.id) });
+    }
+    void RGm; return out;
+  }
+  const LOWER_KINDS = { shed: { type: 'shed', pitch: 15, overhang: 30 }, gable: { type: 'gable', pitch: 25, overhang: 40 }, hip: { type: 'hip', pitch: 25, overhang: 40 }, flat: { type: 'flat', finish: 'membrane', parapet: 45, fall: 'auto' } };
+  function coverLower(p, kind) {
+    const spec = LOWER_KINDS[kind || 'shed'];
+    if (!spec) return { ok: false, why: 'nežinomas stogo tipas: ' + kind, n: 0 };
+    removeLower(p);
+    const G = lowerGroups(p);
+    if (!G.length) return { ok: false, why: 'apatinio aukšto patalpų be stogo nėra (viršutinis aukštas dengia visą kontūrą)', n: 0 };
+    p.roofs = (p.roofs || []).concat(G.map((g) => Object.assign({ id: 'rf-low' + g.level, rooms: g.rooms, lowerAuto: true }, spec)));
+    if (p._rev != null) p._rev++;
+    return { ok: true, why: '', n: G.length };
+  }
+  function removeLower(p) {
+    const n0 = (p.roofs || []).length;
+    p.roofs = (p.roofs || []).filter((q) => !q.lowerAuto);
+    if (!p.roofs.length) delete p.roofs;
+    if (p._rev != null) p._rev++;
+    return n0 - (p.roofs || []).length;
+  }
   function applyForm(p, formId, opts) {
     opts = opts || {};
     const f = form(formId), changes = [];
@@ -296,5 +328,5 @@
   I.windows = { list: windows, add: addWindow, remove: removeWindow, presets: () => Object.keys(N.ROOF_WIN || {}).filter((k) => /^(sky|dormer)-/.test(k)).map((k) => Object.assign({ preset: k }, N.ROOF_WIN[k])) };
 
   if (N.Core && N.Core.facade && N.Core.facade.attach) I.attach = N.Core.facade.attach; // priestatai (balkonas, veranda…) – core/facade.js
-  I.roofs = Object.assign(I.roofs || {}, { forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, placeDormers, removeIsoDormers });
+  I.roofs = Object.assign(I.roofs || {}, { forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, lowerGroups, coverLower, removeLower, placeDormers, removeIsoDormers });
 })();
