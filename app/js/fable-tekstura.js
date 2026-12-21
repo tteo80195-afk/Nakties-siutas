@@ -133,10 +133,13 @@
       var JN = 8, jt = []; for (var j2 = 0; j2 < JN; j2++) jt.push([0.92 + R() * 0.16, R()]);
       kiekvienas(function (u, w) {
         var ji = Math.floor(u * JN), fu = u * JN - ji;
-        if (fu > 0.66) return sviesa(c2, 0.85 + 0.3 * T.v(u, w, S / 2, S / 2));
+        // švelnus perėjimas tarp lentjuostės ir tarpo (be aštraus krašto – iš tolo mažiau moiré; APDAILA prašymas)
+        var tarpas = sviesa(c2, 0.85 + 0.3 * T.v(u, w, S / 2, S / 2));
+        if (fu > 0.7) return tarpas;
         var gr = T.fbm(u * 0.5 + jt[ji][1], w + jt[ji][1], 64, 2, 4);
         var apv = 0.72 + 0.28 * ss(Math.min(fu, 0.66 - fu) * 14);
-        return sviesa(c1, jt[ji][0] * (0.84 + 0.3 * gr) * apv);
+        var k = Math.max(ss((fu - 0.6) / 0.1), 1 - ss(fu / 0.06));
+        return mix(sviesa(c1, jt[ji][0] * (0.84 + 0.3 * gr) * Math.max(0.72, apv)), tarpas, k);
       });
     } else if (rastas === 'plytos') {
       var EIL = 8, ST = 4, pt = []; for (var b = 0; b < EIL * ST; b++) pt.push(0.8 + R() * 0.38);
