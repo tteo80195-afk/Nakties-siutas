@@ -251,3 +251,9 @@ Jei savininkas leis CC BY 4.0: (1) įrašyti į `CLAUDE.md` ir `docs/licencijos.
 - → **ID (plano simboliai):** `SK.SYM` (plan2d `sym`): virtuvė `kitchen`, pergolė `pergola`, laužavietė `firepit`, šiltnamis `greenhouse`, tvenkinys `pond`, kubilas `hottub`; sandėliukas, lysvės, aikštelė, robotas, purkštukai – `rect` (nauji simboliai – prašyti P: `→ P:` plan2d.js).
 - → **K (kainos kodai, 3 lygiai Ekon./Opt./Prem. = `-e` / bazinis / `-p`):** virtuvė NAM-LVI-01-E/O/P; pergolė NAM-PER-01-*; laužavietė NAM-LAU-01-*; šiltnamis NAM-SLT-01-*; vaikų aikštelė NAM-ZAI-01-*; robotas NAM-ROB-01-*; **dar be NAM kodų (provizoriai):** daržo lysvės APL-45, sandėliukas APL-44, tvenkinys APL-11, laistymas APL-44 – → K: įkainoti NAM-LYS-01, NAM-SAN-01, NAM-TVE-01, NAM-LAI-01 (ID čia nustatomi `N.ITEMS[cat].price`).
 - Kadrai: `docs/reports/kadrai/aplinka/<scena>-{pries,po}-*.jpg` ir `<scena>-ziema-po-*.jpg` (žiema).
+
+## 32. Baseinas ĮLEISTAS Į GRUNTĄ (SKUBU koordinatoriaus prašymas)
+- Kraštas (apvadas) – žemės lygyje, dugnas žemiau: **vandens gylis ≈ item.depth − 12 cm**; numatytasis `item.depth` = **135 cm** (vandens ~1,23 m; seklioji dalis 0,9 m, nuolydis, gilioji dalis). Ribos 90–250 cm (`N.SkDaiktai.POOL`). → **ID (Ekranas):** gylį ir aikštelės dangą nustatykite `N.SkDaiktai.setPool(N.App, itemId, { depth: 135, apron: 'pave' })` (įrašo `item.depth`, `item.apron`, `item.fx` ir perpiešia; nustatant `item.depth` tiesiogiai 3D nepersistato).
+- Reljefo „duobė“: `SK.applyPits` – stencil kaukė baseino kontūre, žemės (`part: terrain/zone`) medžiagoms taikomas `stencilFunc NotEqual 1`; sklypo kameros / kitos ne-stencil sistemos nesutrikdomos. Item `h` (45) – tik tankumas/kolizijos aukštis; vandens gylį nulemia `item.depth`.
+- Testas: `tests/kokybe-baseinas-epoksidas.js` 10/10 (gylis 1,28 m ≥ 0,9; aikštelė ≥ 0,3; vanduo permatomas; figūra neina vandeniu).
+- Kubilas: kraštas ~0,9 m (ofuro 0,95 m) virš žemės; įrašas `TYPES h` = 90.
