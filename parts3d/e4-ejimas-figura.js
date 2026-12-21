@@ -22,7 +22,7 @@
   // proporcijos – kaip e2-figura.js (ūgio dalimis)
   const UARM = 0.175, FARM = 0.15, HAND = 0.04, B_HEAD = 3, B_UA = [4, 6], B_FA = [5, 7];
   const THIGH = 0.245, SHIN = 0.247, BALL_X = 0.058, ANKLE_Y = 0.04, B_TH = [8, 11], B_SH = [9, 12], B_FT = [10, 13];
-  const FOOT_MAX = 0.21; // pėdos posūkio riba vienam kadrui (rad, ~12°)
+  const FOOT_MAX = 0.15; // pėdos posūkio riba vienam kadrui kūno atžvilgiu (rad, ~8,6°; su kūno posūkiu – ≤ 15°)
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const _DOWN = new T.Vector3(0, -1, 0), _t = new T.Vector3(), _u = new T.Vector3(), _pole = new T.Vector3(), _el = new T.Vector3(), _v = new T.Vector3();
   const _q = new T.Quaternion(), _q2 = new T.Quaternion(), _qy = new T.Quaternion(), _Y = new T.Vector3(0, 1, 0), _Z = new T.Vector3(0, 0, 1);
@@ -140,6 +140,64 @@
       sh.position.copy(_kn); sh.quaternion.setFromUnitVectors(_DOWN, _v.subVectors(_A, _kn).normalize());
       ft.position.copy(_A); _e2.set(0, nly, npa, 'YZX'); ft.quaternion.setFromEuler(_e2);
     }
+  }
+
+  /* ---------- Vientisas kūnas (kritikas 4c9a: „manekenas – matosi atskiros dalys“) ---------- */
+  // Į e2-figura.js geometriją (ta pati, 3 piešimo kvietimai) pridedamos sąnarių sferos / elipsoidai, centruoti sąnariuose (kaulo pradžioje),
+  // todėl sukantis kaulams jos lieka vientisos ir užpildo tarpus (klubai, keliai, kulkšnys, pečiai, alkūnės, riešai, kaklas, juosmuo).
+  // Aura – vienas švytintis kontūras: išpūsto apvalkalo galinės sienelės su gylio testu (vidinės dalių ribos nebešviečia).
+  const JOINTS = [ // [kaulas, x, y, z, rx, ry, rz] – kaulo koordinatėmis, ūgio dalimis
+    [1, 0, -0.005, 0, 0.068, 0.04, 0.088], [2, 0, 0, 0, 0.064, 0.035, 0.094], // dubuo–pilvas, pilvas–krūtinė
+    [3, 0, 0.012, 0, 0.04, 0.035, 0.04], // kaklas
+    [4, 0, 0, 0, 0.036, 0.036, 0.036], [6, 0, 0, 0, 0.036, 0.036, 0.036], // pečiai
+    [5, 0, 0, 0, 0.027, 0.027, 0.027], [7, 0, 0, 0, 0.027, 0.027, 0.027], // alkūnės
+    [5, 0, -0.15, 0, 0.02, 0.022, 0.017], [7, 0, -0.15, 0, 0.02, 0.022, 0.017], // riešai
+    [8, 0, 0, 0, 0.056, 0.056, 0.056], [11, 0, 0, 0, 0.056, 0.056, 0.056], // klubai
+    [9, 0, 0, 0, 0.039, 0.039, 0.039], [12, 0, 0, 0, 0.039, 0.039, 0.039], // keliai
+    [10, 0, 0, 0, 0.025, 0.027, 0.025], [13, 0, 0, 0, 0.025, 0.027, 0.025], // kulkšnys
+  ];
+  function smoothBody(fig) {
+    const pr = fig.userData.parts;
+    if (!pr || pr.ejSmooth) return;
+    pr.ejSmooth = true;
+    const sk = [];
+    pr.body.children.forEach((o) => { if (o.isSkinnedMesh) sk.push(o); });
+    if (!sk.length) return;
+    const g0 = sk[0].geometry;
+    const parts = [g0];
+    for (const j of JOINTS) {
+      const g = new T.SphereGeometry(1, 12, 8);
+      g.scale(j[4], j[5], j[6]); g.translate(j[1], j[2], j[3]);
+      const n = g.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+      for (let i = 0; i < n; i++) { si[i * 4] = j[0]; sw[i * 4] = 1; }
+      g.setAttribute('skinIndex', new T.BufferAttribute(si, 4));
+      g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4));
+      g.deleteAttribute('uv');
+      parts.push(g);
+    }
+    // sujungiama ranka (be BufferGeometryUtils): position, normal, skinIndex, skinWeight, index
+    let nv = 0, ni = 0;
+    for (const g of parts) { nv += g.attributes.position.count; ni += g.index.count; }
+    const out = new T.BufferGeometry(), A = {};
+    for (const [k, sz, C] of [['position', 3, Float32Array], ['normal', 3, Float32Array], ['skinIndex', 4, Uint16Array], ['skinWeight', 4, Float32Array]]) A[k] = new C(nv * sz);
+    const idx = new Uint32Array(ni);
+    let ov = 0, oi = 0;
+    for (const g of parts) {
+      for (const k in A) A[k].set(g.attributes[k].array, ov * g.attributes[k].itemSize);
+      const ix = g.index.array;
+      for (let i = 0; i < ix.length; i++) idx[oi + i] = ix[i] + ov;
+      ov += g.attributes.position.count; oi += ix.length;
+      if (g !== g0) g.dispose();
+    }
+    out.setAttribute('position', new T.BufferAttribute(A.position, 3));
+    out.setAttribute('normal', new T.BufferAttribute(A.normal, 3));
+    out.setAttribute('skinIndex', new T.BufferAttribute(A.skinIndex, 4));
+    out.setAttribute('skinWeight', new T.BufferAttribute(A.skinWeight, 4));
+    out.setIndex(new T.BufferAttribute(idx, 1));
+    sk.forEach((o) => { o.geometry = out; });
+    g0.dispose();
+    // aura – vienas kontūras aplink visą siluetą
+    if (pr.mAura) { pr.mAura.side = T.BackSide; if (pr.mAura.uniforms && pr.mAura.uniforms.grow) pr.mAura.uniforms.grow.value = 0.016; pr.mAura.needsUpdate = true; }
   }
 
   /* ---------- Būsenų mašina + sluoksniai ---------- */
@@ -331,7 +389,9 @@
   // vėl pasirodžius pėdos būtų vietoje, o būsena / žingsniai nesustotų (žingsnių garsai tada – pagal atstumą, e4-ejimas-garsai.js).
   const _fp = P._figPre;
   if (_fp) P._figPre = function (dtSim) {
+    if (this._fig && !this._fig.userData.parts.ejSmooth) { try { smoothBody(this._fig); } catch (e) { console.warn('ėjimo sluoksniai', e); } }
     const f = _fp.call(this, dtSim);
+    if (f && !f.userData.parts.ejSmooth) { try { smoothBody(f); } catch (e) { console.warn('ėjimo sluoksniai', e); } }
     if (!f && this._fig && this.mode === 'walk' && this.camType === 'third' && this.walk && this.walk.placed && this.p) {
       const now = performance.now();
       const dt = dtSim > 0 ? Math.min(0.1, dtSim) : this._figT ? Math.min(0.1, Math.max(0, (now - this._figT) / 1000)) : 1 / 60;

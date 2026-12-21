@@ -1,7 +1,7 @@
 // ĖJIMAS 33: figūra visų tipų laiptais (tiesūs, L, U, sraigtiniai – dviaukstis-180, laiptai pakeičiami; į rūsį – su-rusiu), aukštyn ir žemyn.
 // Figūra vedama laiptų ėjimo linija (N.stairWorldPath) 140 cm/s, fiksuotu žingsniu 1/30 s (_floorAt – aukštis ir aukštas, kaip ėjime).
 // Tikrinama: atraminės pėdos ant pakopos (|pėda − _figTread| < 3 cm), būsena stairsUp / stairsDown, aukštas pasikeičia, poza be NaN,
-// pėdos posūkis kūno atžvilgiu ≤ 13° per kadrą (kritikas 31 – nebetrūkčioja; be e4-ejimas-*.js buvo iki 94°), konsolėje klaidų nėra.
+// pėdos posūkis kūno atžvilgiu ≤ 9,5° per kadrą (kritikas 31 – nebetrūkčioja; be e4-ejimas-*.js buvo iki 94°), konsolėje klaidų nėra.
 // Sraigtinių aukšto keitimas ir U aikštelės vienas kadras – INFO (žinoma P, tas pats be ĖJIMO failų).
 // Paleidimas: node tests/ejimas-laiptai-tipai.js  (paskutinė eilutė „EJIMAS-LAIPTAI-TIPAI: OK n/n“)
 const { chromium } = require('playwright');
@@ -86,7 +86,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
       chkP(r.lv1 !== r.lv0, nm + ': aukštas pasikeitė', [r.lv0, r.lv1, r.len]);
       chkP((r.gaits[down ? 'stairsDown' : 'stairsUp'] || 0) > 5, nm + ': būsena ' + (down ? 'stairsDown' : 'stairsUp'), r.gaits);
       chkP(!r.bad.length && !r.nan, nm + ': atraminės pėdos ant pakopų (< 3 cm), be NaN', { bad: r.bad, nan: r.nan });
-      chk(r.rot <= 0.23, nm + ': pėdos posūkis ≤ 13°/kadrą', { rot: r.rot, at: r.rotAt });
+      chk(r.rot <= 0.165, nm + ': pėdos posūkis ≤ 9,5°/kadrą (kūno atžvilgiu)', { rot: r.rot, at: r.rotAt });
     }
   }
   chk(!errs.length, 'konsolėje klaidų nėra', errs.join(' | '));
