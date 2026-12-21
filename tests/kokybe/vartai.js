@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, '..', '..'), T = path.join(ROOT, 'tests');
 const OUT = process.env.OUT || path.join(os.tmpdir(), 'namas-vartai');
 fs.mkdirSync(OUT, { recursive: true });
 const env = Object.assign({}, process.env, { OUT }, process.env.KOKYBE_VISI === '1' ? {} : { KOKYBE_GREITAI: '1' });
-const TESTS = [['kokybe-vaikscioti'], ['kokybe-sablonai'], ['kokybe-pasiekiamumas'], ['kokybe-fuzz', '33', process.env.KOKYBE_VISI === '1' ? '500' : '60'], ['kokybe-kliutys'], ['kokybe-sprintas'], ['kokybe-kolonos'], ['kokybe-ribos'], ['kokybe-kritika31'], ['kokybe-variantai'], ['kokybe-telefonas'], ['kokybe-golden']];
+const TESTS = [['kokybe-vaikscioti'], ['kokybe-sablonai'], ['kokybe-pasiekiamumas'], ['kokybe-fuzz', '33', process.env.KOKYBE_VISI === '1' ? '500' : '60'], ['kokybe-kliutys'], ['kokybe-sprintas'], ['kokybe-kolonos'], ['kokybe-ribos'], ['kokybe-kritika31'], ['kokybe-variantai'], ['kokybe-telefonas'], ['kokybe-namas-matomas'], ['kokybe-golden']];
 // BAIGTA eilutė → [testas, kritimo pranešimo šablonas]
 const ROWS = [
   ['1', 'V1 kiaurai sienas', 'kokybe-vaikscioti', /^\(1\)/], ['2', 'N1 slaptos durys', 'kokybe-kritika31', /^\(N1\)/], ['2a', 'N2 pro slaptas duris', 'kokybe-pasiekiamumas', /^\(2\)/],
@@ -20,6 +20,7 @@ const ROWS = [
   ['10a', 'kolonos ant baldų / durų', 'kokybe-kolonos', /^\((1|2)\) /], ['10b', 'kolonos laiptuose', 'kokybe-kolonos', /^\(1a\)/], ['12', 'telefonas', 'kokybe-telefonas', /./],
   ['16', 'variantai programoje', 'kokybe-variantai', /./], ['17', 'ėjimas: animacija, inercija, pėdos', 'kokybe-sprintas', /^\(E/], ['18', 'kamera', 'kokybe-sprintas', /^\(K/],
   ['19', 'E durys', 'kokybe-sprintas', /^\(D1/], ['20', 'garsas', 'kokybe-sprintas', /^\(S/], ['21', 'grafika vidus', 'kokybe-sprintas', /^\(G/],
+  ['22', 'namas matomas 3D iš viršaus ir lauke', 'kokybe-namas-matomas', /./],
   ['k31', 'kritika 31: 0 m², ant kito, aukšto trynimas, trikampis', 'kokybe-kritika31', /^\((Z|A|T)\)/], ['g', 'auksiniai vaizdai', 'kokybe-golden', /./],
 ];
 const run = (a) => new Promise((res) => {
@@ -44,8 +45,10 @@ const pool = async (list, n) => { const q = list.slice(), out = []; await Promis
     const j = J[t];
     if (!j) { rows[id] = { s: 'lūžo', why: (res.find((r) => r.t === t) || {}).last || 'nėra rezultato' }; continue; }
     const f = j.fail.filter((x) => re.test(x.msg));
-    rows[id] = f.length ? { s: 'raudona', why: f.map((x) => x.msg).join(' · ').slice(0, 300) } : { s: 'žalia', why: '' };
+    const keys = f.map((x) => x.msg.replace(/[0-9.,%]+/g, '#').slice(0, 90));
+    rows[id] = f.length ? { s: 'raudona', why: f.map((x) => x.msg).join(' · ').slice(0, 300), keys } : { s: 'žalia', why: '', keys: [] };
     if (rows[id].s !== 'žalia' && prev[id] && prev[id].s === 'žalia') red.push(`${id} ${name}: ${rows[id].why || rows[id].s}`);
+    else if (prev[id] && prev[id].keys && rows[id].s === 'raudona') { const nw = f.filter((x, i) => !prev[id].keys.includes(keys[i])); if (nw.length) red.push(`${id} ${name} – PABLOGĖJO (naujas kritimas): ${nw.map((x) => x.msg).join(' · ').slice(0, 250)}`); }
   }
   const md = [`# Vartai (KOKYBĖ) – greitas BAIGTA`, ``, `naktis-cedreo **${head}** (bazė šakoje ${base}) · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · ${Math.round((Date.now() - t0) / 60000)} min · imtis: ${env.KOKYBE_GREITAI ? 'greita' : 'pilna'}`, ``,
     red.length ? `**PARAUDO (buvo žalia) – → P: NESKELBTI:**\n${red.map((x) => '- ' + x).join('\n')}\n` : `Naujai paraudusių eilučių nėra.\n`,
