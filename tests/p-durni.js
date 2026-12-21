@@ -107,8 +107,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.evaluate(() => { const P = N.App.plan; N.App.setTool('room'); P.cursor = [2000, 0]; P.typed = '0,05×0,05'; P.applyTyped(); }); await wait(100);
   chk((await pg.evaluate(() => N.App.p.rooms.length)) === n4 && /per mažas/.test((await toast()).txt), 'L4: įrašius „0,05x0,05“ – kambario nėra, paaiškinta');
   await hide();
-  await pg.evaluate(() => { N.App.p.rooms.push({ id: 'tiny', level: 0, type: 'wc', name: 'WC', pts: N.G.rectPts(1200, 0, 100, 100) }); N.App.commit(); }); await wait(100);
-  chk(!(await pg.evaluate(() => N.App.p.rooms.some((r) => r.id === 'tiny'))) && /per mažas/.test((await toast()).txt), 'L4: 1 m² kambarys kitu keliu – pašalintas su paaiškinimu');
+  await pg.evaluate(() => { N.App.p.rooms.push({ id: 'tiny', level: 0, type: 'wc', name: 'WC', pts: N.G.rectPts(1200, 0, 90, 100) }); N.App.commit(); }); await wait(100); // 0,9 m² (FABLE-B: WC / sandėliukas / techninė – nuo 1 m²)
+  chk(!(await pg.evaluate(() => N.App.p.rooms.some((r) => r.id === 'tiny'))) && /per mažas/.test((await toast()).txt), 'L4: 0,9 m² kambarys kitu keliu – pašalintas su paaiškinimu');
 
   // ---------- L5 ----------
   await hide();
