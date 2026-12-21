@@ -15,25 +15,93 @@
   const OVC = { giedra: 0, debesuota: 0.85, lietus: 1 };
   const GREY = new T.Color('#c3c8cf');
   function wx(view) { return view._glWx || (view._glWx = load()); }
-  /** Po setDaylight: saulė, dangus, migla. */
+  /** Po setDaylight: dangus, migla (saulės ir hemisferos stiprumas – lightMods). */
   function applySky(view) {
     const w = wx(view), o = N.GL_ORAI_OFF ? 0 : OVC[w.sky] || 0;
     const u = view.sky && view.sky.material && view.sky.material.uniforms;
     if (u && u.uOvc) { u.uOvc.value = o; if (u.clouds) u.clouds.value = Math.max(u.clouds.value, 0.35 + 0.6 * o); }
-    if (view.sun && o > 0) view.sun.intensity *= 1 - 0.8 * o;
     const f = view.scene && view.scene.fog;
     if (f && o > 0) { f.color.lerp(GREY.clone().multiplyScalar(view.ls ? 1 - 0.85 * view.ls.night : 1), 0.6 * o); if (f.isFogExp2) f.density *= 1 + 1.6 * o; else { f.near *= 1 - 0.4 * o; f.far *= 1 - 0.45 * o; } if (view.scene.background && view.scene.background.isColor) view.scene.background.copy(f.color); }
     view.dirty = true;
   }
-  /** Po _applyLight: išsklaidyta šviesa (hemisfera) stipresnė ir pilkesnė. */
-  function applyAmb(view) {
-    const w = wx(view), o = N.GL_ORAI_OFF ? 0 : OVC[w.sky] || 0;
-    if (view.hemi && o > 0) { view.hemi.intensity *= 1 + 0.75 * o; view.hemi.color.lerp(GREY, 0.5 * o); view.hemi.groundColor.lerp(new T.Color('#6e6a62'), 0.3 * o); }
+  /* ---------- Auksinė valanda: žema saulė – ilgi, aiškiai matomi šešėliai ----------
+   * Šešėlių kameros ribos sklypą apima (tikrinta: šešėlių žemėlapyje namas yra ir 9° kampu, ribų išplėtimas vaizdo nekeičia);
+   * šešėlių nesimatė dėl kontrasto: dangaus IBL (PMREM) lieka dienos stiprumo, o saulė ant horizontalios vejos žemu kampu
+   * duoda tik sin(alt) dalį (20° – 0,34). Todėl žemai saulei: IBL ir hemisfera silpnesnės, šešėlis vėsesnis (melsva hemisfera),
+   * saulė stipresnė. Vidus (GV k → 1) nekeičiamas; debesuota / lietus – nėra (saulės nėra). */
+  const COOL = new T.Color('#9fb5da');
+  function goldK(view) {
+    const ls = view.ls, sp = view.sunPos;
+    if (N.GL_GOLD_OFF || !ls || !sp || view._moon || ls.night > 0.5) return 0;
+    const o = N.GL_ORAI_OFF ? 0 : OVC[wx(view).sky] || 0, x = N.clamp((40 - sp.alt) / 28, 0, 1);
+    const inK = view._gv ? view._gv.k || 0 : 0;
+    return x * x * (3 - 2 * x) * (1 - o) * (1 - inK) * (1 - ls.night);
   }
+  /** Saulės ir išsklaidytos šviesos daugikliai (orai + auksinė valanda). Taikoma ant P / GV bazės – kiekvieną kartą iš naujo. */
+  function lightMods(view) {
+    const o = N.GL_ORAI_OFF ? 0 : OVC[wx(view).sky] || 0, gk = goldK(view);
+    // mėnulio GV neatstato – stiprumas iš P formulės (0,8 · naktis), kad kartojant nesikauptų
+    if (view.sun) { if (view._moon) view.sun.intensity = 0.8 * (view.ls ? view.ls.night : 1) * (1 - 0.8 * o); else view.sun.intensity *= (1 - 0.8 * o) * (1 + 0.9 * gk); }
+    if (gk > 0 && view.renderer && GVA && view._gv && view._gv.base) view.renderer.toneMappingExposure *= 1 + 0.2 * gk; // GV ekspoziciją atstato iš bazės
+    if (view.hemi) {
+      if (o > 0) { view.hemi.intensity *= 1 + 0.75 * o; view.hemi.color.lerp(GREY, 0.5 * o); view.hemi.groundColor.lerp(new T.Color('#6e6a62'), 0.3 * o); }
+      if (gk > 0) { view.hemi.intensity *= 1 - 0.6 * gk; view.hemi.color.lerp(COOL, 0.35 * gk); }
+    }
+    view._glGold = gk;
+  }
+  // GV _gvApply kiekvieną kartą atstato saulę / hemisferą iš savo bazės – daugikliai dedami po jo (kitaip po perstatymo dingtų)
+  const GVA = typeof P._gvApply === 'function';
+  if (GVA) {
+    const ga0 = P._gvApply;
+    P._gvApply = function () {
+      const g = this._gv;
+      if (g && Math.abs((this._glGoldEnv || 0) - goldK(this)) > 0.01) g.envStale = true; // IBL daugiklis pasikeitė
+      const r = ga0.apply(this, arguments);
+      if (g && g.base && this.hemi && this.sun) { try { lightMods(this); } catch (e) { console.error('GRAFIKA-L orai', e); } }
+      return r;
+    };
+    const es0 = P._gvEnvScale;
+    if (typeof es0 === 'function') P._gvEnvScale = function (k) {
+      const gk = goldK(this); this._glGoldEnv = gk;
+      const r = es0.call(this, k * (1 - 0.72 * gk));
+      this._gvEnvK = k; // GV lygina su savo daugikliu – auksinės valandos daugiklis jam nematomas
+      return r;
+    };
+  }
+  /* Žema saulė lauke: šešėlių kamera apima visą sklypą (P priglaudžia ją prie namo – dideliame sklype ilgi medžių / tvoros šešėliai
+   * kraštuose dingtų). Kvadratas ne didesnis kaip ±45 m (2048 žemėlapis – ~4 cm tekselis, PCFSoft kraštai minkšti). */
+  { const fs0 = P._fitSun; if (typeof fs0 === 'function') P._fitSun = function () {
+    const r = fs0.apply(this, arguments);
+    const gk = goldK(this), s = this.p && this.p.site, sun = this.sun;
+    if (!(gk > 0.05 && s && sun && sun.shadow) || (this._gv && this._gv.k > 0.5)) return r;
+    const M = (v) => v / 100;
+    const cx = M(s.x + s.w / 2), cz = M(s.y + s.d / 2), half = Math.hypot(M(s.w), M(s.d)) / 2 + 3;
+    const sc = sun.shadow.camera, b = this._bbox();
+    const hx = M((b.x0 + b.x1) / 2), hz = M((b.y0 + b.y1) / 2);
+    const RR = Math.min(45, Math.max(sc.right, half + Math.hypot(cx - hx, cz - hz)));
+    if (RR <= sc.right + 0.01) return r;
+    sc.left = -RR; sc.right = RR; sc.top = RR; sc.bottom = -RR; sc.far = Math.max(sc.far, RR * 4); sc.updateProjectionMatrix();
+    sun.shadow.needsUpdate = true;
+    return r;
+  }; }
+  /* Nuotraukos „Auksinė valanda“ (P bestHour('golden')): P renkasi saulę ~40° nuo kameros nugaros – ilgi šešėliai krenta už namo ir nesimato.
+   * Čia – saulė iš šono (~75° nuo kameros nugaros): šešėliai driekiasi per veją skersai kadro, fasadas vis tiek apšviestas. */
+  { const bh0 = P.bestHour; if (typeof bh0 === 'function') P.bestHour = function (kind, month) {
+    if (kind !== 'golden' || N.GL_GOLD_OFF || !this.cam || !this.sunVector) return bh0.apply(this, arguments);
+    const c = this.cam.position, t = this.mode === 'walk' ? c.clone().add(new T.Vector3(0, 0, -1).applyQuaternion(this.cam.quaternion)) : this.orbit.target;
+    const back = new T.Vector2(c.x - t.x, c.z - t.z); if (back.lengthSq() < 1e-6) back.set(0, 1); back.normalize();
+    let best = null;
+    for (let h = 4; h <= 23.5; h += 0.25) {
+      const sv = this.sunVector(h, month); if (!(sv.alt > 5 && sv.alt < 16)) continue;
+      const sh = new T.Vector2(sv.v.x, sv.v.z).normalize(), ang = Math.acos(N.clamp(sh.dot(back), -1, 1));
+      const sc = Math.cos(Math.abs(ang - 75 * Math.PI / 180)) - Math.abs(sv.alt - 10) * 0.01;
+      if (!best || sc > best.s) best = { s: sc, h };
+    }
+    return best ? best.h : bh0.apply(this, arguments);
+  }; }
   const sd0 = P.setDaylight;
-  P.setDaylight = function () { const r = sd0.apply(this, arguments); try { applySky(this); } catch (e) { console.error('GRAFIKA-L orai', e); } return r; };
-  const al0 = P._applyLight;
-  if (al0) P._applyLight = function () { const r = al0.apply(this, arguments); try { applyAmb(this); } catch (e) { console.error('GRAFIKA-L orai', e); } return r; };
+  P.setDaylight = function () { const r = sd0.apply(this, arguments); try { applySky(this); if (!GVA || !(this._gv && this._gv.base)) lightMods(this); } catch (e) { console.error('GRAFIKA-L orai', e); } return r; };
+  // be GV: P _applyLight vienas (be setDaylight) daugiklių nepritaiko – GV yra visuose rinkiniuose
   const lv0 = P._applyLevel;
   if (lv0) P._applyLevel = function () { const r = lv0.apply(this, arguments); try { const f = this.scene && this.scene.fog, o = OVC[wx(this).sky] || 0; if (f && f.isFogExp2 && o > 0) f.density *= 1 + 1.6 * o; } catch (e) { /* */ } return r; };
   function view() { return N.App && N.App.v3; }
