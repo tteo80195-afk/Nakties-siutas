@@ -54,7 +54,9 @@ const srv = http.createServer((q, s) => {
   // statinė apsauga: programos kainos – su PVM (prices.js, glossary.js N.VAT_RATE); „be PVM“ dokumentuose – klaida (TK-401)
   const bePVM = fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js') && f !== 'i18n-en.js' && f !== 'view3d.js')
     // kainų duomenų šaltinių citatos ("src": "… 25 € be PVM") – šaltinio kaina, ne dokumento tekstas (įkainis jau su PVM: 25 × 1,21 ≈ 30 €)
-    .filter((f) => /be PVM/.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8').replace(/"src":\s*"[^"]*"/g, '')));
+    // 2026-12-21: ir "col" – apdailos katalogo (apdaila-papildymai.js stairKits) šaltinio pastaba „kaina be PVM“, vartotojui nerodoma (skydelis rodo tik n, eur, g);
+    // pačios be PVM kainos perskaičiavimas su PVM – A prašymas (p.md)
+    .filter((f) => /be PVM/.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8').replace(/"(src|col)":\s*"[^"]*"/g, '')));
   chk(!bePVM.length, 'TK-401: jokiame dokumente nerašoma „be PVM“ (visos kainos su PVM)', bePVM);
   chk(/T\(t\('Statybos kaina'\)\.toUpperCase\(\) \+ ' · ' \+ t\('su PVM'\)/.test(fs.readFileSync(path.join(ROOT, 'js/pdf-client.js'), 'utf8')), 'TK-402: kliento PDF kainos bloke „su PVM“ – visada, ne tik statybininko režime');
 
