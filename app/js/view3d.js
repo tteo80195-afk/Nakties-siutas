@@ -19108,10 +19108,15 @@ vec3 NamasAgX( vec3 color ) {
       list.forEach((h) => { try { house(c, h, A, lv); } catch (e) { console.error('GRAFIKA-L namas', e); } });
       // sodai: priekyje medis ir krūmai prie fasado, gale – medis / eglė (N.GL.trees)
       if (N.GL.trees && N.GL.trees.plant) {
-        const gr = rng(list.length * 31 + Math.round(c.tmin)), pl = [], F = c.F;
+        const gr = rng(list.length * 31 + Math.round(c.tmin)), pl = [], F = c.F, sitePoly = N.sitePolygon(p);
         list.forEach((h) => {
           const at = (s2, od) => { const q = c.at(h.tc + s2, h.dc + od); return [M(q[0]), M(ground(p, q[0], q[1])), M(q[1])]; };
-          const put = (s2, od, k, sc) => { const [x, y, z] = at(s2, od); pl.push({ x, y: y - 0.05, z, rot: gr() * 6.28, s: sc, k, c: new T.Color(k === 1 ? '#678f45' : k === 0 ? '#4b8a5c' : '#6f9448').offsetHSL((gr() - 0.5) * 0.05, 0, (gr() - 0.5) * 0.08) }); };
+          const put = (s2, od, k, sc) => {
+            // ne ant kito namo (i-env vietos kartais greta / persidengia) ir ne sklype
+            const tt = h.tc + s2, dd = h.dc + od, R0 = k === 2 ? 60 : 260;
+            if (list.some((o) => Math.abs(tt - o.tc) < o.w / 2 + R0 + (o.gar ? 400 : 0) && Math.abs(dd - o.dc) < o.d / 2 + R0)) return;
+            if (N.G.inPoly(c.at(tt, dd), sitePoly)) return;
+            const [x, y, z] = at(s2, od); pl.push({ x, y: y - 0.05, z, rot: gr() * 6.28, s: sc, k, c: new T.Color(k === 1 ? '#678f45' : k === 0 ? '#4b8a5c' : '#6f9448').offsetHSL((gr() - 0.5) * 0.05, 0, (gr() - 0.5) * 0.08) }); };
           const fd = h.face * (h.d / 2 + 380);
           put((gr() < 0.5 ? -1 : 1) * h.w * 0.32, fd, 1, 0.7 + gr() * 0.25);
           const nb = lv === 'low' ? 2 : 4;
