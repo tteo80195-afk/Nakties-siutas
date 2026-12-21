@@ -24,6 +24,8 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
       const kb = add({ cat: 'sk-kubilas', w: 200, d: 200 }), b5 = tot(); del(kb); const pg_ = add({ cat: 'sk-pergola', w: 400, d: 300 }), b6 = tot(); del(pg_);
       out.lv[lv] = { pool: b1 - b0, exp, infDelta: b2 - b1, infExp: Aq * unit('POOL-02-' + S), back: b4 - b0, kub: b5 - b0, perg: b6 - b0, pergExp: 12 * unit('NAM-PER-01-' + S), kubExp: 4 * unit('POOL-03-' + S) + unit('POOL-14-' + S) + unit('POOL-15-' + S) + unit('POOL-16-' + S), deep: b3 - (b0), deepExp: 2 * (b1 - b0) + Aq * 6 * unit('POOL-10-' + S) + unit('APL-ZEM-01') * Aq * 0.6 };
     });
+    N.ITEMS['t-gultas'] = { id: 't-gultas', name: 'Gultas', grp: 'Aplinka', w: 70, d: 200, h: 35, outdoor: true, mult: 1, price: 'LAU-GUL-01' };
+    p.ui = Object.assign({}, p.ui, { quality: 'opt' }); const g0 = tot(), gi = add({ cat: 't-gultas' }), g1 = tot(); out.gul = [g1 - g0, unit('LAU-GUL-01-O')]; del(gi); out.gulBack = tot() - g0;
     // kiti kodai
     out.codes = ['KIE-01', 'KIE-02', 'KIE-03', 'KIE-04', 'EPO-01', 'EPO-02', 'EPO-03', 'LAU-GUL-01', 'LAU-SKE-01', 'LAU-LSV-01', 'LAU-PAV-01'].map((c) => ['E', 'O', 'P'].map((l) => { const x = P[c + '-' + l]; return x ? [Math.round(x.m + x.d), x.src, !!x.source, x.u] : null; }));
     out.floors = { lam: P['GRI-03'] && P['GRI-03'].m + P['GRI-03'].d, par: P['GRI-05'] && P['GRI-05'].m + P['GRI-05'].d, oak: P['GRI-06'] && P['GRI-06'].m + P['GRI-06'].d, epo: ['EPO-01', 'EPO-02', 'EPO-03'].map((c) => P[c + '-O'].m + P[c + '-O'].d) };
@@ -39,6 +41,7 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
   chk(R.codes.every((r) => r.every((x) => x && x[1] === 'est' && x[2])), 'kiemo dangos, epoksidas, gultai, skėtis, šviestuvai, pavėsinė: kiekvienas kodas 3 lygiai, prielaida (preliminari) su šaltiniu', R.codes);
   chk(R.codes.every((r) => r[0][0] < r[1][0] && r[1][0] < r[2][0]), 'visų šių kodų lygiai E < O < P');
   chk(R.floors.epo[0] > R.floors.lam, 'epoksidas (' + R.floors.epo.map(Math.round).join(' / ') + ' €/m²) palyginti su laminatu ' + Math.round(R.floors.lam) + ', parketlente ' + Math.round(R.floors.par) + ', ąžuoliniu parketu ' + Math.round(R.floors.oak), R.floors);
+  chk(near(R.gul[0], R.gul[1]) && Math.abs(R.gulBack) < 0.01, 'daiktas su K lygių kodu (gultas LAU-GUL-01): įjungus +' + Math.round(R.gul[0]) + ' €, išjungus grįžta', R);
   chk(!errs.length, 'be puslapio klaidų', errs.slice(0, 3));
   await b.close(); srv.close();
   console.log(bad ? `LAUKO ELEMENTAI: KLAIDA ${bad}` : `LAUKO ELEMENTAI: OK ${ok}/${ok + bad}`); process.exit(bad ? 1 : 0);

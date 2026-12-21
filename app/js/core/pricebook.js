@@ -72,6 +72,10 @@
         return out.filter(Boolean);
       }
       if (it.cat === 'sk-pergola') { const r = row(p, it, L, 'NAM-PER-01', A, nm, `${nfm(dm.w / 100)} × ${nfm(dm.d / 100)} m = ${nfm(A)} m²`); return r ? [r] : null; }
+      if (c.price && /^(LAU|NAM|POOL|KIE|EPO|ARCH)-/.test(c.price) && !/-[EOP]$/.test(c.price)) { // bet kuris katalogo daiktas su K lygių kodu (pvz. gultas LAU-GUL-01, pavėsinė LAU-PAV-01)
+        const q = c.perM2 ? A : c.perM ? dm.w / 100 : 1, r = row(p, it, c.outdoor ? L : 'furniture', c.price, q, nm, c.perM2 ? `${nfm(dm.w / 100)} × ${nfm(dm.d / 100)} m = ${nfm(A)} m²` : c.perM ? `ilgis ${nfm(dm.w / 100)} m` : '1 vnt.');
+        return r ? [r] : null;
+      }
       if (MAP1[it.cat]) { const r = row(p, it, L, MAP1[it.cat][0], 1, nm || MAP1[it.cat][1], '1 vnt.'); return r ? [r] : null; }
       return null;
     },
