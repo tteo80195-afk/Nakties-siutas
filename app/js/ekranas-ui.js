@@ -96,7 +96,7 @@
         const sc = (r) => { const w = r.x1 - r.x0, h = r.y1 - r.y0; return w > 80 && h > 80 ? Math.min(w / 1.5, h) : 0; }; // namas ~1,5 : 1
         const r = rects.reduce((a, b) => (sc(b) > sc(a) ? b : a));
         if (!drawer && (!Sh.ins || Sh.ins.off)) { v.setFrame(null); return null; } // niekas neuždengia – vaizdas per visą 3D (kaip anksčiau)
-        if (sc(r) > 0) f = { dx: (r.x0 + r.x1) / 2 - W / 2, dy: (r.y0 + r.y1) / 2 - H / 2, w: (r.x1 - r.x0) * 0.86, h: (r.y1 - r.y0) * 0.86 }; // paraštė aplink namą
+        if (sc(r) > 0) f = { dx: (r.x0 + r.x1) / 2 - W / 2, dy: (r.y0 + r.y1) / 2 - H / 2, w: (r.x1 - r.x0) * 0.78, h: (r.y1 - r.y0) * 0.78 }; // paraštė aplink namą
       }
     }
     v.setFrame(f);

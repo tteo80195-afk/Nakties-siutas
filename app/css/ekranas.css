@@ -68,8 +68,10 @@
 }
 @media (max-width:1499px){#main .v3bar #v3fit>.ek-l{display:none}}
 /* atidarytas stalčius – kameros mygtukai tik piktogramos, kad juosta tilptų vienoje eilutėje */
-@media (min-width:701px) and (max-width:1800px){
+@media (min-width:701px) and (max-width:1400px){
   body[data-drawer] #main #v3cam .vb>span{display:none}
+}
+@media (min-width:701px) and (max-width:1800px){
   body[data-drawer] #main .v3bar #v3cut>span,body[data-drawer] #main .v3bar #v3fit>.ek-l{display:none!important}
 }
 .ek-mpop{position:absolute;z-index:6;width:260px;max-height:calc(100% - 64px);overflow:auto;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 12px 32px var(--shadow)}
