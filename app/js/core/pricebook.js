@@ -44,7 +44,7 @@
     return !!(col && /begal/i.test(col[1] || ''));
   };
   function row(p, it, stage, code, qty, name, f) {
-    const id = /^(POOL|LAU|NAM)-/.test(code) && !/-[EOP]$/.test(code) ? code + '-' + lvOf(p) : code;
+    const id = /^(POOL|LAU|NAM|KIE|EPO|ARCH)-/.test(code) && !/-[EOP]$/.test(code) ? code + '-' + lvOf(p) : code;
     const pr = get(id);
     if (!(qty > 0) || !pr) return null;
     return { stage, id, qty, mult: 1, name, level: it.level, unit: pr.u, b: { f, el: [{ k: 'item', id: it.id }] }, m: pr.m * qty, d: pr.d * qty, t: (pr.m + pr.d) * qty, h: pr.h * qty, src: pr.src };
@@ -56,15 +56,22 @@
       if (!c) return null;
       const dm = dimsOf(it, c), A = (dm.w * dm.d) / 1e4, nm = (N.itemName ? N.itemName(it) : c.name), L = 'landscape', out = [];
       if (it.cat === 'sk-baseinas') {
-        const depth = it.depth > 0 ? +it.depth : 1.5, inf = isInfinity(it, c), extra = Math.max(0, (depth - 1.5) / 0.1);
-        out.push(row(p, it, L, 'POOL-01', A, nm + ' – korpusas ir danga', `vandens paviršius ${nfm(dm.w / 100)} × ${nfm(dm.d / 100)} m = ${nfm(A)} m²`));
-        if (extra > 0) out.push(row(p, it, L, 'POOL-10', A * extra, nm + ' – gylio priedas', `gylis ${nfm(depth)} m (virš 1,5 m: ${nfm(extra)} × 0,1 m) × ${nfm(A)} m²`));
-        if (inf) out.push(row(p, it, L, 'POOL-02', A, nm + ' – begalybės kraštas', `begalybės kraštas, ${nfm(A)} m²`));
-        out.push(row(p, it, L, 'POOL-11', A, nm + ' – filtravimas', `${nfm(A)} m² paviršiaus`));
+        /* Aplinkos modelis (parts3d/i-sklypas-vanduo2.js): w × d – visa aikštelė; aplink – apvadas A (0,5–1,0 m = 0,14 × min(w, d)) ir akmens kraštas 0,3 m, vanduo viduje.
+           Variantas: formos stilius v[3] (0 stačiakampis, 1 apvalus, 2 begalybės, 3 natūralus) ir aikštelės tipas (indeksas % 3: 0 trinkelės, 1 keramika 60×60, 2 terasinė lenta). */
+        const SKD = N.SkDaiktai, v = SKD && SKD.variantOf ? SKD.variantOf('sk-baseinas', it.color) : [null, it.color, null, 0], st = v[3] || 0, vi = SKD && SKD.VAR && SKD.VAR['sk-baseinas'] ? Math.max(0, SKD.VAR['sk-baseinas'].indexOf(v)) : 0, apT = vi % 3;
+        const w = dm.w / 100, d = dm.d / 100, ap = Math.max(0.5, Math.min(1.0, 0.14 * Math.min(w, d))), ix = Math.max(0.3, w / 2 - ap - 0.3), iz = Math.max(0.3, d / 2 - ap - 0.3);
+        const water = st === 1 ? Math.PI * Math.min(ix, iz) ** 2 : st === 3 ? 4 * ix * iz * 0.9 : 4 * ix * iz, apron = Math.max(0, w * d - (w - 2 * ap) * (d - 2 * ap));
+        const depth = it.depth > 0 ? +it.depth : 1.5, inf = st === 2 || it.infinity === true, extra = Math.max(0, (depth - 1.5) / 0.1), shape = ['stačiakampis', 'apvalus', 'begalybės', 'natūralus'][st];
+        out.push(row(p, it, L, 'POOL-01', water, nm + ' – korpusas ir danga', `${shape} baseinas: vandens paviršius ${nfm(water)} m² (aikštelė ${nfm(w)} × ${nfm(d)} m, apvadas ${nfm(ap)} m)`));
+        if (extra > 0) out.push(row(p, it, L, 'POOL-10', water * extra, nm + ' – gylio priedas', `gylis ${nfm(depth)} m (virš 1,5 m: ${nfm(extra)} × 0,1 m) × ${nfm(water)} m²`));
+        if (inf) out.push(row(p, it, L, 'POOL-02', water, nm + ' – begalybės kraštas', `begalybės kraštas, ${nfm(water)} m²`));
+        out.push(row(p, it, L, 'POOL-11', water, nm + ' – filtravimas', `${nfm(water)} m² paviršiaus`));
         out.push(row(p, it, L, 'POOL-12', 1, nm + ' – šildymo siurblys', '1 kompl.'));
-        out.push(row(p, it, L, 'POOL-13', A, nm + ' – uždanga', `${nfm(A)} m²`));
-        const vol = A * (depth + 0.3), ex = get('APL-ZEM-01');
-        if (ex) out.push({ stage: L, id: 'APL-ZEM-01', qty: vol, mult: 1, name: nm + ' – kasimas ir išvežimas', level: it.level, unit: 'm³', b: { f: `paviršius ${nfm(A)} m² × (gylis ${nfm(depth)} + 0,3 m) = ${nfm(vol)} m³`, el: [{ k: 'item', id: it.id }] }, m: ex.m * vol, d: ex.d * vol, t: (ex.m + ex.d) * vol, h: ex.h * vol, src: ex.src });
+        out.push(row(p, it, L, 'POOL-13', water, nm + ' – uždanga', `${nfm(water)} m²`));
+        out.push(row(p, it, L, ['KIE-01', 'KIE-02', 'KIE-03'][apT], apron, nm + ' – aikštelė aplink (' + ['trinkelės', 'keraminės plytelės', 'terasinė lenta'][apT] + ')', `aikštelė ${nfm(w)} × ${nfm(d)} m − (${nfm(w - 2 * ap)} × ${nfm(d - 2 * ap)} m) = ${nfm(apron)} m² su pagrindu`));
+        out.push(row(p, it, L, 'LAU-GUL-01', 2, nm + ' – gultai', '2 vnt. (kaip 3D modelyje)'), row(p, it, L, 'LAU-SKE-01', 1, nm + ' – skėtis', '1 vnt. (kaip 3D modelyje)'));
+        const vol = water * (depth + 0.3), ex = get('APL-ZEM-01');
+        if (ex) out.push({ stage: L, id: 'APL-ZEM-01', qty: vol, mult: 1, name: nm + ' – kasimas ir išvežimas', level: it.level, unit: 'm³', b: { f: `vandens paviršius ${nfm(water)} m² × (gylis ${nfm(depth)} + 0,3 m) = ${nfm(vol)} m³`, el: [{ k: 'item', id: it.id }] }, m: ex.m * vol, d: ex.d * vol, t: (ex.m + ex.d) * vol, h: ex.h * vol, src: ex.src });
         return out.filter(Boolean);
       }
       if (it.cat === 'sk-kubilas' || it.cat === 'hot-tub') {
@@ -80,6 +87,10 @@
       return null;
     },
   };
+  /** Kainų intervalas kainyno kodui (3 lygiai): nuo Ekonomiškai iki Premium, tikėtina – Optimaliai; preliminari (est). Variantų katalogui: kiekvienas variantas gali rodyti „nuo X iki Y €/vnt.“. */
+  KItems.range = (code, mult = 1) => { const t3 = ['E', 'O', 'P'].map((x) => get(code + '-' + x)); if (t3.some((x) => !x)) return null; const v = t3.map((x) => (x.m + x.d) * mult); return { lo: v[0], mid: v[1], hi: v[2], unit: t3[1].u, prelim: t3.every((x) => x.src === 'est'), codes: ['E', 'O', 'P'].map((x) => code + '-' + x) }; };
+  /** Variantų katalogui (Variantai): kiemo dangų ir epoksido tipų kainų kodai – kiekvienam variantui rodyti `N.Core.KItems.range(kodas)` („nuo lo iki hi €/vnt., tikėtina mid“, preliminari). */
+  KItems.CODES = { kiemas: { trinkelės: 'KIE-01', keramika: 'KIE-02', 'terasinė lenta': 'KIE-03', žvyras: 'KIE-04' }, epoksidas: { 'vienspalvis / grafitas': 'EPO-01', dribsniai: 'EPO-02', metalizuotas: 'EPO-03' }, 'lauko daiktai': { gultas: 'LAU-GUL-01', skėtis: 'LAU-SKE-01', šviestuvas: 'LAU-LSV-01', pavėsinė: 'LAU-PAV-01' } };
   C.KItems = KItems;
   C.kItemsWrap = function () { // iškviečiama iš estimate.js: apgaubia N.Core.itemLines / itemQuote
     if (!C.itemLines || C.itemLines.kWrapped) return;

@@ -50,8 +50,8 @@
   P.cardMat = (tex, c, tier, tag) => cached('cm|' + tag + c + (tier || ''), () => { const m = new T.MeshStandardMaterial({ color: c, map: tex, alphaTest: 0.45, side: T.DoubleSide, roughness: 0.7 }); m.userData.cached = true; if (tier) m.userData.glTier = tier; return m; });
   P.bladeMat = (c, tier) => cached('bm|' + c + (tier || ''), () => { const m = new T.MeshStandardMaterial({ color: c, map: P.bladeTex(), side: T.DoubleSide, roughness: 0.72 }); m.userData.cached = true; if (tier) m.userData.glTier = tier; return m; });
   P.gravelMat = (c, key, build) => cached('gv|' + c + key, () => {
-    const S = 512, h = cvs(S, S, (g) => { g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); build && build(g, S); const R = rng(11); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},0.1)`; g.fillRect(R() * S, R() * S, 2 + R() * 2, 2 + R() * 2); } });
-    const m = SK.maps ? SK.maps(h, 1.8, 0.8, 0.15) : {}, col = cvs(S, S, (g) => { const R = rng(21); g.fillStyle = c; g.fillRect(0, 0, S, S); for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${R() > 0.5 ? 255 : 40},${R() > 0.5 ? 255 : 40},${R() > 0.5 ? 255 : 40},0.12)`; g.fillRect(R() * S, R() * S, 1.5 + R() * 2, 1.5 + R() * 2); } });
+    const S = build ? 1024 : 512, h = cvs(S, S, (g) => { g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); build && build(g, S); const R = rng(11); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},0.1)`; g.fillRect(R() * S, R() * S, 2 + R() * 2, 2 + R() * 2); } });
+    const m = SK.maps ? SK.maps(h, build ? 1.5 : 1.8, 0.8, 0.15) : {}, col = cvs(S, S, (g) => { const R = rng(21); g.fillStyle = c; g.fillRect(0, 0, S, S); for (let i = 0; i < (build ? 20000 : 5000); i++) { g.fillStyle = `rgba(${R() > 0.5 ? 255 : 40},${R() > 0.5 ? 255 : 40},${R() > 0.5 ? 255 : 40},0.12)`; g.fillRect(R() * S, R() * S, 1.5 + R() * 2, 1.5 + R() * 2); } });
     const ct = texOf(col); ct.wrapS = ct.wrapT = T.ClampToEdgeWrapping; if (m.normalMap) m.normalMap.wrapS = m.normalMap.wrapT = T.ClampToEdgeWrapping; if (m.roughnessMap) m.roughnessMap.wrapS = m.roughnessMap.wrapT = T.ClampToEdgeWrapping;
     const mm = new T.MeshStandardMaterial({ color: '#c9c9c9', map: ct, normalMap: m.normalMap, roughnessMap: m.roughnessMap, roughness: 1, metalness: 0 }); mm.userData.cached = true; return mm;
   });
@@ -66,7 +66,7 @@
     const m = new T.MeshStandardMaterial({ color: c, map: texOf(col), normalMap: mp.normalMap, roughnessMap: mp.roughnessMap, roughness: 1, metalness: 0 }); m.userData.cached = true; return m;
   });
   P.stone = (c, id) => P.noiseMat(c, 'stone' + (id || ''), { seed: 7, blobs: 3, k: 3.4 });
-  P.moss = () => P.noiseMat('#3f5c24', 'moss', { seed: 19, blobs: 5, k: 2.2, r0: 0.95, rk: 0.05 });
+  P.moss = () => P.noiseMat('#33491f', 'moss', { seed: 19, blobs: 5, k: 2.2, r0: 0.95, rk: 0.05 });
   P.wood = (c, id) => (SK.woodMat ? SK.woodMat(c, id) : mat(c, { roughness: 0.7 }));
 
   /* ---------- geometrija ---------- */
@@ -112,7 +112,7 @@
   };
   /** Akmuo su sklandžia (analitine) normale: sferos paviršius × triukšmas, suplotas. Grąžina meshą. */
   P.rock = (g, m, x, y, z, r, seed, flat, ry) => {
-    const R = rng(seed || 1), ph1 = R() * 6, ph2 = R() * 6, ph3 = R() * 6, k1 = 2 + R() * 2, k2 = 3 + R() * 3, sx = 0.85 + R() * 0.5, sz = 0.85 + R() * 0.5, fl = flat == null ? 0.62 : flat;
+    const R = rng(seed || 1), ph1 = R() * 6, ph2 = R() * 6, ph3 = R() * 6, k1 = 2 + R() * 2, k2 = 3 + R() * 3, sx = 0.85 + R() * 0.5, sz = 0.85 + R() * 0.5, fl = flat == null ? 0.62 : (flat <= 0.3 ? flat : 0.75 + flat * 0.5);
     const F = (d) => 1 + 0.2 * Math.sin(d.x * k1 * 2 + ph1) * Math.cos(d.z * k1 * 2 + ph2) + 0.1 * Math.sin(d.y * k2 * 3 + d.x * 4 + ph3) + 0.05 * Math.sin((d.x + d.z) * 9 + ph1);
     const P3 = (d) => { const f = F(d); return new T.Vector3(d.x * f * sx, Math.max(d.y, -0.15) * f * fl, d.z * f * sz); };
     const geo = new T.SphereGeometry(r, 28, 20), pa = geo.attributes.position, na = geo.attributes.normal, ua = geo.attributes.uv, d = new T.Vector3(), t1 = new T.Vector3(), t2 = new T.Vector3();
@@ -122,7 +122,9 @@
       const p0 = P3(d), pa1 = P3(d.clone().addScaledVector(t1, e).normalize()), pb = P3(d.clone().addScaledVector(t2, e).normalize()); const nrm = pa1.sub(p0).cross(pb.sub(p0)).normalize(); if (nrm.dot(d) < 0) nrm.negate();
       pa.setXYZ(i, p0.x * r, p0.y * r, p0.z * r); na.setXYZ(i, nrm.x, nrm.y, nrm.z); ua.setXY(i, ua.getX(i) * 1.4, ua.getY(i) * 1.4);
     }
-    const me = addGeo(g, geo, m, true); me.position.set(x, y + r * 0.1 * fl, z); if (ry) me.rotation.y = ry; return me;
+    const me = addGeo(g, geo, m, true); me.position.set(x, y + r * 0.1 * fl, z); if (ry) me.rotation.y = ry;
+    if (flat != null && flat > 0.3 && r >= 0.08 && m !== P.moss()) P.rock(g, P.moss(), x, y - 0.004, z, r * 1.07, (seed || 1) + 91, 0.22, ry); // samanų „sijonas“ apačioje
+    return me;
   };
   /** Šviesos dėmė ant žemės (naktį), registruojama N.SkDaiktai.NIGHTM (opacity ← naktis). */
   P.poolLight = (g, x, z, r, y, color, k) => {
@@ -133,8 +135,8 @@
   P.flame = (g, x, y, z, s, col) => {
     const m = cached('fl|' + (col || ''), () => {
       const mm = new T.ShaderMaterial({ uniforms: { uT: SK.uT || { value: 0 } },
-        vertexShader: 'varying vec2 vUv; uniform float uT; void main(){ vUv = uv; vec3 p = position; float h = uv.y; p.x += sin(uT*7.0 + p.y*9.0 + p.z*5.0)*0.1*h*h; p.z += cos(uT*6.0 + p.y*8.0 + p.x*4.0)*0.1*h*h; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
-        fragmentShader: 'varying vec2 vUv; uniform float uT; float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); } float nn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); } void main(){ float v = vUv.y, u = abs(vUv.x - 0.5) * 2.0; float n = nn(vec2(vUv.x*3.0, v*4.0 - uT*3.2)) * 0.6 + nn(vec2(vUv.x*7.0 + 3.0, v*9.0 - uT*5.5)) * 0.4; float wd = (1.0 - v) * (0.75 + 0.55*n) * 1.05; float m = smoothstep(wd, wd*0.45, u) * smoothstep(1.0, 0.55, v + (n-0.5)*0.3); vec3 c = mix(vec3(1.0,0.93,0.55), mix(vec3(1.0,0.5,0.1), vec3(0.75,0.12,0.03), smoothstep(0.35,1.0,v)), smoothstep(0.0,0.45,v)); gl_FragColor = vec4(c * (1.2 - v*0.3), m * 0.92); }',
+        vertexShader: '#include <common>\nvarying vec2 vUv; uniform float uT; void main(){ vUv = uv; vec3 transformed = position; float h = uv.y; transformed.x += sin(uT*7.0 + position.y*9.0 + position.z*5.0)*0.1*h*h; transformed.z += cos(uT*6.0 + position.y*8.0 + position.x*4.0)*0.1*h*h;\n#include <project_vertex>\n}',
+        fragmentShader: 'varying vec2 vUv; uniform float uT; float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); } float nn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); } void main(){ float v = vUv.y, u = abs(vUv.x - 0.5) * 2.0; float n = nn(vec2(vUv.x*3.0, v*4.0 - uT*3.2)) * 0.6 + nn(vec2(vUv.x*7.0 + 3.0, v*9.0 - uT*5.5)) * 0.4; float wd = (1.0 - v) * (0.75 + 0.55*n) * 1.05; float m = (1.0 - smoothstep(wd*0.45, wd, u)) * (1.0 - smoothstep(0.55, 1.0, v + (n-0.5)*0.3)); vec3 c = mix(vec3(1.0,0.93,0.55), mix(vec3(1.0,0.5,0.1), vec3(0.75,0.12,0.03), smoothstep(0.35,1.0,v)), smoothstep(0.0,0.45,v)); gl_FragColor = vec4(c * (1.2 - v*0.3), m * 0.92); }',
         transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
       mm.userData.cached = true; mm.userData.skWater = true; return mm;
     });
@@ -171,7 +173,8 @@
     P.taperTube(g, [[x - lean * 0.5, base + h * 0.55, z], [x - 0.12 * s, base + h * 0.7, z + 0.04 * s], [x - 0.2 * s, base + h * 0.78, z + 0.02 * s]], 0.014 * s, 0.006 * s, wd, 7);
     const fm = P.foliageMat(col || '#3f7a3a', kind === 0 || kind === 2), pads = kind === 0 ? [[0.0, 1.0, 0, 0.16], [-0.2, 0.8, 0.02, 0.12], [0.18, 0.74, -0.03, 0.11]] : kind === 2 ? [[0, 0.95, 0, 0.14], [-0.16, 0.8, 0.05, 0.12], [0.15, 0.7, -0.04, 0.1], [0.02, 0.6, 0.1, 0.08]] : [[0.02, 1.02, 0, 0.18], [-0.17, 0.82, 0.03, 0.12]];
     pads.forEach((q, i) => P.cardCloud(g, x + lean + q[0] * s, base + h * q[1] + 0.04 * s, z + q[2] * s, q[3] * s * 1.25, q[3] * s * 0.55, q[3] * s * 1.15, 26, 0.09 * s, fm, (seed || 3) * 7 + i));
-    const mo = new T.Mesh(new T.CircleGeometry(0.13 * s, 16), P.moss()); mo.rotation.x = -Math.PI / 2; mo.position.set(x, base + 0.002, z); g.add(mo);
+    const mo = new T.Mesh(new T.SphereGeometry(0.15 * s, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), P.moss()); mo.scale.set(1, 0.28, 1); mo.position.set(x, base - 0.004, z); mo.receiveShadow = true; g.add(mo);
+    for (let i = 0; i < 7; i++) { const a = R() * 6.28, rr = (0.06 + R() * 0.07) * s; P.rock(g, P.stone('#b9b4a8', 'peb'), x + Math.cos(a) * rr, base + 0.004, z + Math.sin(a) * rr, 0.012 * s * (0.7 + R()), 700 + i, 0.55, a); }
   };
   P.tex = { cached, cvs, texOf };
 })();

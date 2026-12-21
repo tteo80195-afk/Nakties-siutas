@@ -115,6 +115,12 @@
     } else if (kind === 'fern') {
       const nf = Math.round(12 * hq) + 4; for (let i = 0; i < nf; i++) { const a = i * 2.4 + R() * 0.4, L = spread * (0.9 + R() * 0.5), col = ['#4f8a3c', '#5a9a44', '#3f7a32'][i % 3], pts = []; for (let k = 0; k <= 5; k++) { const t = k / 5; pts.push([Math.cos(a) * L * t, ph + top * 0.15 + Math.sin(t * 2.6) * L * 0.55 - t * t * L * 0.3, Math.sin(a) * L * t]); } ikTube(g, stem, pts, 0.003, 4);
         const np = Math.round(9 * hq) + 3; for (let k = 1; k <= np; k++) { const t = k / (np + 1), q = pts[Math.min(5, Math.round(t * 5))], ll = 0.07 * (1 - t * 0.55) * Math.max(0.8, h / 0.8); for (const sd of [-1, 1]) B.leaf('fern', col, q, [Math.cos(a + sd * 1.4), -0.1 - t * 0.2, Math.sin(a + sd * 1.4)], ll, 0.03, 0); } }
+    } else if (kind === 'xmas') { // Kalėdų eglutė: kūgio pakopos, žaisliukai, girlianda, žvaigždė
+      const tiers = Math.round(6 * hq) + 3, gm = plain('#2f5a28', { roughness: 0.95 }), colr = ['#c0282d', '#d9b26a', '#e9e6df', '#2f6bd8'];
+      cy(g, bark, 0, ph, 0, 0.02, top, 0.02, 8);
+      for (let i = 0; i < tiers; i++) { const t = i / tiers, r0 = spread * (1 - t * 0.9) * 1.02, hh = top / tiers * 1.5; const cone = new T.Mesh(new T.ConeGeometry(r0, hh, 18, 1), gm); cone.position.y = ph + top * (t * 0.88) + hh / 2; g.add(cone); const rim = new T.Mesh(new T.TorusGeometry(r0 * 0.92, 0.012, 5, 22), plain('#d9b26a', { roughness: 0.4, metalness: 0.8 })); rim.rotation.x = Math.PI / 2; rim.position.y = ph + top * (t * 0.88) + 0.03; if (i % 2 === 0) g.add(rim); const nb = 3 + Math.floor(R() * 3); for (let k = 0; k < nb; k++) { const a = R() * 6.28, rr = r0 * (0.55 + R() * 0.4); sph(g, plain(colr[Math.floor(R() * 4)], { roughness: 0.2, metalness: 0.5 }), Math.cos(a) * rr, ph + top * (t * 0.88) + hh * 0.22, Math.sin(a) * rr, 0.02 + R() * 0.012); } }
+      const st = sph(g, MATS.glow('#ffd860'), 0, ph + top + 0.04, 0, 0.04, 1, 1, 0.3, 1); st.castShadow = false; for (let k = 0; k < 14; k++) { const a = k * 0.9, t = k / 14, rr = spread * (1 - t) * 0.8; sph(g, MATS.glow('#fff1c0'), Math.cos(a) * rr, ph + top * (0.15 + 0.7 * t), Math.sin(a) * rr, 0.008); }
+      bx(g, plain('#c0282d', { roughness: 0.9 }), -0.1, ph - 0.04, -0.1, 0.1, ph + 0.05, 0.1);
     } else { // orchidėja
       const n = 5; B.leaf('orchid', '#3e6b2c', [0.02, ph - 0.02, 0], dirOut(0.3, 0.45), 0.2, 0.05, 0); B.leaf('orchid', '#4f7f35', [-0.02, ph - 0.02, 0], dirOut(3.4, 0.45), 0.19, 0.05, 0);
       ikTube(g, plain('#6b8a4a', { roughness: 0.9 }), [[0, ph - 0.01, 0], [0.03, ph + top * 0.5, 0.02], [0.08, ph + top * 0.9, 0.02], [0.16, ph + top * 0.96, 0.02]], 0.004, 6);
@@ -903,7 +909,7 @@
         for (const sd of [-1, 1]) { ikTube(g, lf('#4a7a4a'), [[sd * pr * 0.5, ph + hh * 0.35, 0], [sd * pr * 1.1, ph + hh * 0.38, 0], [sd * pr * 1.15, ph + hh * 0.7, 0]], pr * 0.22, 12); sph(g, lf('#4a7a4a'), sd * pr * 1.15, ph + hh * 0.7, 0, pr * 0.22); }
         return;
       }
-      plantSpecies(g, kind === 'snake' || kind === 'palm' || kind === 'monstera' || kind === 'olive' || kind === 'fern' || kind === 'rubber' || kind === 'orchid' ? kind : 'ficus', Math.min(w, d), h, c, def.id || 'ik');
+      plantSpecies(g, /^(snake|palm|monstera|olive|fern|rubber|orchid|xmas)$/.test(kind) ? kind : 'ficus', Math.min(w, d), h, c, def.id || 'ik');
     },
     ikCushion: (g, w, d, h, c, def) => {
       const shape = ikP(def, 'shape', 'square'), fab = MATS.fabric(c);

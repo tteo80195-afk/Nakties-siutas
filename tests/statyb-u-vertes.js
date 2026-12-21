@@ -106,5 +106,14 @@ S.set(pb, 'base', lb); bc = S.baseChecks(pb);
 chk(!bc.find((x) => x.id === 'wp').ok && !bc.find((x) => x.id === 'ins').ok && !bc.find((x) => x.id === 'drain').ok && bc.every((x) => x.fix), 'pašalinus hidroizoliaciją ir membraną, XPS pakeitus vata – trys įspėjimai su „ką daryti“', bc.map((x) => [x.id, x.ok]));
 chk(S.presetOf('base', 'balta-vonia') && S.baseChecks(Object.assign({}, pb, { statyb: { k: { base: { sig: 'base', layers: S.presetOf('base', 'balta-vonia').layers() } } } })).find((x) => x.id === 'wp').ok, 'vandeniui nelaidus betonas („baltoji vonia“) laikomas hidroizoliacija');
 
+// 13. Gegnės tik dalyje šiltinimo storio (fracT): 400 mm vatos (0,037), iš jų 200 mm – tarp gegnių 63 mm kas 800 mm (medienos dalis 7,875 %, λ 0,13).
+//     Tas pats, kas du sluoksniai: 200 mm ištisinės vatos + 200 mm karkasinio. Ranka (jungtinis metodas, Rsi 0,10 + Rse 0,04):
+//     a: 0,14 + 5,40541 + 5,40541 = 10,95081; b: 0,14 + 5,40541 + 1,53846 = 7,08387; viršutinė 1 / (0,92125 / 10,95081 + 0,07875 / 7,08387) = 10,49925;
+//     apatinė 0,14 + 5,40541 + 1 / (0,92125 / 5,40541 + 0,07875 / 1,53846) = 10,05771 → R = 10,27848 → U = 0,09729
+const fr = 63 / 800;
+c = S.calc([L('vata-stog', 400, { main: true, frac: fr, fracT: 200, m2: 'mediena' })], 'roof');
+const c2 = S.calc([L('vata-stog', 200), L('vata-stog', 200, { frac: fr, m2: 'mediena' })], 'roof'), ch = S.calc([L('vata-stog', 400)], 'roof');
+chk(near(c.R, 10.27848, 0.0005) && near(c.U, 0.09729, 0.0001) && near(c.R, c2.R, 1e-9) && c.U > ch.U && c.rows.length === 1 && c.rows[0].fracT === 200 && near(c.t, 400, 1e-9), 'gegnės 63 mm kas 80 cm per 200 mm iš 400 mm šiltinimo: U = 0,0973 (be gegnių 0,0902); sluoksnis lentelėje lieka vienas', { R: c.R, U: c.U, hom: ch.U });
+
 console.log(bad ? `STATYB U VERTĖS: KLAIDA ${bad}` : `STATYB U VERTĖS: OK ${ok}/${ok + bad}`);
 process.exit(bad ? 1 : 0);

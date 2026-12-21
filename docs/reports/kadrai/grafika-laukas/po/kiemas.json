@@ -1,0 +1,38 @@
+{
+ "gelynas-diena": {
+  "calls": 120,
+  "tris": 184329,
+  "ms": 4356
+ },
+ "gelynas-vakaras": {
+  "calls": 126,
+  "tris": 184445,
+  "ms": 6479
+ },
+ "japonu-bonsai-diena": {
+  "calls": 143,
+  "tris": 237897,
+  "ms": 1558
+ },
+ "japonu-bonsai-vakaras": {
+  "calls": 149,
+  "tris": 238013,
+  "ms": 2613
+ },
+ "baseinas-diena": {
+  "calls": 168,
+  "tris": 188141,
+  "ms": 2580
+ },
+ "baseinas-vakaras": {
+  "calls": 174,
+  "tris": 188257,
+  "ms": 2972
+ },
+ "baseinas-vakaras-namas": {
+  "calls": 471,
+  "tris": 286326,
+  "ms": 3500
+ },
+ "errors": []
+}

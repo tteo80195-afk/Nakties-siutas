@@ -18,23 +18,24 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
     ['eco', 'opt', 'prem'].forEach((lv) => {
       p.ui = Object.assign({}, p.ui, { quality: lv }); const S = { eco: 'E', opt: 'O', prem: 'P' }[lv];
       const b0 = tot(), it = add({ cat: 'sk-baseinas', w: 800, d: 400 }), b1 = tot();
-      const Aq = 8 * 4, vol = Aq * 1.8, exp = Aq * (unit('POOL-01-' + S) + unit('POOL-11-' + S) + unit('POOL-13-' + S)) + unit('POOL-12-' + S) + unit('APL-ZEM-01') * vol;
+      const apw = 0.14 * 4, ix = 4 - apw - 0.3, iz = 2 - apw - 0.3, Aq = 4 * ix * iz, apron = 32 - (8 - 2 * apw) * (4 - 2 * apw), vol = Aq * 1.8, exp = Aq * (unit('POOL-01-' + S) + unit('POOL-11-' + S) + unit('POOL-13-' + S)) + unit('POOL-12-' + S) + unit('APL-ZEM-01') * vol + apron * unit('KIE-01-' + S) + 2 * unit('LAU-GUL-01-' + S) + unit('LAU-SKE-01-' + S);
       const inf = add({ cat: 'sk-baseinas', w: 800, d: 400, color: '#4db5dc' }); inf.id = 'inf'; const b2 = tot(); del(inf);
       const dp = add({ cat: 'sk-baseinas', w: 800, d: 400, depth: 2.1 }); const b3 = tot(); del(dp); del(it); const b4 = tot();
       const kb = add({ cat: 'sk-kubilas', w: 200, d: 200 }), b5 = tot(); del(kb); const pg_ = add({ cat: 'sk-pergola', w: 400, d: 300 }), b6 = tot(); del(pg_);
-      out.lv[lv] = { pool: b1 - b0, exp, infDelta: b2 - b1, infExp: Aq * unit('POOL-02-' + S), back: b4 - b0, kub: b5 - b0, perg: b6 - b0, pergExp: 12 * unit('NAM-PER-01-' + S), kubExp: 4 * unit('POOL-03-' + S) + unit('POOL-14-' + S) + unit('POOL-15-' + S) + unit('POOL-16-' + S), deep: b3 - (b0), deepExp: 2 * (b1 - b0) + Aq * 6 * unit('POOL-10-' + S) + unit('APL-ZEM-01') * Aq * 0.6 };
+      out.lv[lv] = { pool: b1 - b0, exp, infDelta: b2 - b1, infExp: Aq * unit('POOL-02-' + S) + apron * (unit('KIE-03-' + S) - unit('KIE-01-' + S)), back: b4 - b0, kub: b5 - b0, perg: b6 - b0, pergExp: 12 * unit('NAM-PER-01-' + S), kubExp: 4 * unit('POOL-03-' + S) + unit('POOL-14-' + S) + unit('POOL-15-' + S) + unit('POOL-16-' + S), deep: b3 - (b0), deepExp: 2 * (b1 - b0) + Aq * 6 * unit('POOL-10-' + S) + unit('APL-ZEM-01') * Aq * 0.6 };
     });
     N.ITEMS['t-gultas'] = { id: 't-gultas', name: 'Gultas', grp: 'Aplinka', w: 70, d: 200, h: 35, outdoor: true, mult: 1, price: 'LAU-GUL-01' };
     p.ui = Object.assign({}, p.ui, { quality: 'opt' }); const g0 = tot(), gi = add({ cat: 't-gultas' }), g1 = tot(); out.gul = [g1 - g0, unit('LAU-GUL-01-O')]; del(gi); out.gulBack = tot() - g0;
     // kiti kodai
     out.codes = ['KIE-01', 'KIE-02', 'KIE-03', 'KIE-04', 'EPO-01', 'EPO-02', 'EPO-03', 'LAU-GUL-01', 'LAU-SKE-01', 'LAU-LSV-01', 'LAU-PAV-01'].map((c) => ['E', 'O', 'P'].map((l) => { const x = P[c + '-' + l]; return x ? [Math.round(x.m + x.d), x.src, !!x.source, x.u] : null; }));
+    out.ranges = Object.values(N.Core.KItems.CODES).flatMap((g) => Object.values(g)).map((c) => N.Core.KItems.range(c)); out.rangeNull = out.ranges.some((r) => !r || !(r.lo < r.mid && r.mid < r.hi && r.prelim));
     out.floors = { lam: P['GRI-03'] && P['GRI-03'].m + P['GRI-03'].d, par: P['GRI-05'] && P['GRI-05'].m + P['GRI-05'].d, oak: P['GRI-06'] && P['GRI-06'].m + P['GRI-06'].d, epo: ['EPO-01', 'EPO-02', 'EPO-03'].map((c) => P[c + '-O'].m + P[c + '-O'].d) };
     return out;
   });
   const near = (a, b) => Math.abs(a - b) <= 0.02 * Math.max(1, Math.abs(b));
   ['eco', 'opt', 'prem'].forEach((lv) => { const x = R.lv[lv]; chk(near(x.pool, x.exp), `įjungus baseiną (${lv}) sąmata pasikeičia teisinga suma: ${Math.round(x.pool)} € = ${Math.round(x.exp)} €`, x); chk(Math.abs(x.back) < 0.01, `išjungus baseiną (${lv}) sąmata grįžta (Δ ${x.back.toFixed(2)} €)`); });
   chk(R.lv.eco.pool < R.lv.opt.pool && R.lv.opt.pool < R.lv.prem.pool, 'baseino kaina: Ekonomiškai < Optimaliai < Premium', [R.lv.eco.pool, R.lv.opt.pool, R.lv.prem.pool].map(Math.round));
-  chk(near(R.lv.opt.infDelta - R.lv.opt.pool, R.lv.opt.infExp), 'begalybės kraštas = įprastas baseinas + POOL-02 × m² (+' + Math.round(R.lv.opt.infDelta - R.lv.opt.pool) + ' €)', R.lv.opt);
+  chk(near(R.lv.opt.infDelta - R.lv.opt.pool, R.lv.opt.infExp), 'begalybės kraštas (variantas su terasine lenta) = įprastas baseinas + POOL-02 × m² + aikštelės kainų skirtumas (+' + Math.round(R.lv.opt.infDelta - R.lv.opt.pool) + ' €)', R.lv.opt);
   chk(near(R.lv.opt.deep, R.lv.opt.deepExp), 'gilesnis baseinas (2,1 m): gylio priedas POOL-10 + papildomas kasimas', R.lv.opt);
   chk(near(R.lv.opt.kub, R.lv.opt.kubExp), 'kubilas įkainotas komponentais (' + Math.round(R.lv.opt.kub) + ' €)', R.lv.opt);
   chk(near(R.lv.opt.perg, R.lv.opt.pergExp), 'pergolė – m² × lygio kaina (' + Math.round(R.lv.opt.perg) + ' €)', R.lv.opt);
@@ -42,6 +43,7 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
   chk(R.codes.every((r) => r[0][0] < r[1][0] && r[1][0] < r[2][0]), 'visų šių kodų lygiai E < O < P');
   chk(R.floors.epo[0] > R.floors.lam, 'epoksidas (' + R.floors.epo.map(Math.round).join(' / ') + ' €/m²) palyginti su laminatu ' + Math.round(R.floors.lam) + ', parketlente ' + Math.round(R.floors.par) + ', ąžuoliniu parketu ' + Math.round(R.floors.oak), R.floors);
   chk(near(R.gul[0], R.gul[1]) && Math.abs(R.gulBack) < 0.01, 'daiktas su K lygių kodu (gultas LAU-GUL-01): įjungus +' + Math.round(R.gul[0]) + ' €, išjungus grįžta', R);
+  chk(!R.rangeNull && R.ranges.length === 11, 'kiekvienas kiemo dangos / epoksido / lauko daikto tipas turi kainų intervalą (lo < tikėtina < hi, preliminari): ' + R.ranges.length, R.ranges.slice(0, 2));
   chk(!errs.length, 'be puslapio klaidų', errs.slice(0, 3));
   await b.close(); srv.close();
   console.log(bad ? `LAUKO ELEMENTAI: KLAIDA ${bad}` : `LAUKO ELEMENTAI: OK ${ok}/${ok + bad}`); process.exit(bad ? 1 : 0);
