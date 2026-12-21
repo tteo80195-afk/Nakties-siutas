@@ -41,7 +41,7 @@ async function run() {
     return { lang: N.LANG, dict: !!(N.I18N && N.I18N.statyb), tr: S.tr('storis 25 cm'), dc: S.dc, tabs, title: document.querySelector('.statyb h2, #dlgf h2').textContent.trim(), u: document.querySelector('.statyb').innerText.match(/\d,\d{3}/) ? 1 : 0,
       csv: S.orderCSV(N.App.p).split('\r\n')[0], est: N.estimate(N.App.p, { extras: false }).total };
   });
-  chk(lt.lang === 'lt' && !lt.dict && !L.reqs.some((u) => /i18n-en/.test(u)), 'lietuviškai: EN žodynas (i18n-en-statyb.js) nekraunamas', L.reqs.filter((u) => /i18n/.test(u)));
+  chk(lt.lang === 'lt' && !lt.dict && !L.reqs.some((u) => /i18n-en-statyb/.test(u)), 'lietuviškai: EN žodynas (i18n-en-statyb.js) nekraunamas', L.reqs.filter((u) => /i18n/.test(u)));
   chk(lt.tr === 'storis 25 cm' && lt.dc === ',' && lt.u === 1 && lt.tabs.includes('Siena') && lt.tabs.includes('Brigadai') && lt.tabs.includes('Energinė klasė'), 'lietuviškai: tekstai ir skaičiai (kablelis) nepakitę', [lt.tr, lt.dc, lt.tabs]);
   chk(!L.errs.length, 'lietuviškai: be puslapio klaidų', L.errs.slice(0, 3));
   await L.pg.close();
