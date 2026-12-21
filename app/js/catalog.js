@@ -265,7 +265,7 @@
     { name: 'Siauras', style: 'narrow', w: 40, h: 200, sill: 30 },
     { name: 'Vonios', style: 'single', w: 60, h: 90, sill: 140 },
   ];
-  N.WIN_MAX = { w: 400, h: 400 };
+  N.WIN_MAX = { w: 600, h: 400 };
 
   /* ---------- Durys ---------- */
   N.DOOR_TYPES = {
