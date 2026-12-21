@@ -1449,6 +1449,11 @@
     matOf = function (m) {
       const mat = matOf0.apply(this, arguments), mm = typeof m === 'string' ? N.MAT[m] : m;
       if (mm && mm.fable && mat && !mat.userData.apFab) { mat.userData.apFab = true; mat.metalness = mm.fable.me || 0; if ((mm.fable.la || 0) > 0.7) mat.envMapIntensity = 1.4; }
+      // lubos (žiūrimos iš apačios) gauna tik pusrutulio „žemės“ (rudą) šviesą – nedidelis savaiminis švytėjimas = jų pačių spalva / tekstūra, kad baltos lubos neatrodytų rudos
+      if (mm && mm.group === 'ceil' && mat && !mat.userData.apCeil && !mat.userData.apFab0) {
+        mat.userData.apCeil = true;
+        if (mat.map && !mat.emissiveMap && (mat.side === T.BackSide || mat.side === T.DoubleSide)) { mat.emissive = new T.Color('#ffffff'); mat.emissiveMap = mat.map; mat.emissiveIntensity = 0.45; }
+      }
       return mat;
     };
   }
