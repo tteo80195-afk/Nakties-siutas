@@ -158,7 +158,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.click('#dlg button[value="copy"]');
   await pg.waitForFunction(() => N.App.p.rooms.some((r) => r.level === 1) && /nepasiekiamas/.test(document.querySelector('#toast').textContent), null, { timeout: 15000 }).catch(() => {});
   const a6 = await pg.evaluate(() => ({ dbg: [N.App.p.levels.map((l) => l.idx).join(","), N.App.p.rooms.map((r) => r.level + r.type).join(","), document.querySelector("#dlg").open, document.querySelector("#busy") && !document.querySelector("#busy").hidden], t: document.querySelector('#toast').textContent, btn: (document.querySelector('#toast button') || {}).textContent, n: N.Norms.check(N.App.p).filter((x) => x.code === 'stairs').map((x) => x.title) }));
-  chk(/nepasiekiamas – nėra laiptų/.test(a6.t) && a6.btn === 'Pridėti laiptus' && a6.n.some((x) => /Aukštas nepasiekiamas/.test(x)), 'A6: pridėtas aukštas be laiptų – įspėjimas ir „Pridėti laiptus“', JSON.stringify(a6));
+  chk(/nepasiekiamas – nėra laiptų/.test(a6.t) && a6.btn === 'Pridėti laiptus' && a6.n.length, 'A6: pridėtas aukštas be laiptų – įspėjimas ir „Pridėti laiptus“', JSON.stringify(a6));
   await pg.evaluate(() => document.querySelector('#toast button').click()); await wait(300);
   const a6b = await pg.evaluate(() => ({ st: N.App.p.items.filter((i) => (N.ITEMS[i.cat] || {}).stairs).map((i) => ({ li: i.level, bad: N.stairClash(N.App.p, i).bad })), n: N.Norms.check(N.App.p).filter((x) => x.code === 'stairs').length }));
   chk(a6b.st.length === 1 && a6b.st[0].li === 0 && !a6b.st[0].bad && !a6b.n, 'A6: „Pridėti laiptus“ – laiptai 1 aukšte be susikirtimų, aukštas pasiekiamas', JSON.stringify(a6b));

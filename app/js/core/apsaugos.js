@@ -246,8 +246,8 @@
   const shift = (pts, dx, dy) => pts.map((v) => [Math.round(v[0] + dx), Math.round(v[1] + dy)]);
   const scaleAbout = (pts, k, c) => pts.map((v) => [Math.round(c[0] + (v[0] - c[0]) * k), Math.round(c[1] + (v[1] - c[1]) * k)]);
   /** Artimiausias poslinkis, kuriuo visi mėginiai tenkina okFn (spiralinė paieška tinkleliu). */
-  function findShift(smp, okFn, size) {
-    const step = Math.max(10, Math.round(size / 24)), R = 48;
+  function findShift(smp, okFn, size, rings) {
+    const step = Math.max(10, Math.round(size / 24)), R = rings || 48;
     if (smp.every(okFn)) return [0, 0];
     let best = null;
     for (let ring = 1; ring <= R; ring++) {
@@ -457,7 +457,7 @@
         const at = (r, t) => { const a = S.get(r.id); return cur.get(r.id).map((v, i) => [Math.round(a[i][0] + (v[0] - a[i][0]) * t), Math.round(a[i][1] + (v[1] - a[i][1]) * t)]); };
         let lo = 0, hi = 1;
         for (let k = 0; k < 16; k++) { const m = (lo + hi) / 2; if (bad.every((r) => inSite(p, at(r, m), site))) lo = m; else hi = m; }
-        changed.forEach((r) => (r.pts = at(r, lo)));
+        changed.forEach((r) => { const q = at(r, lo); if (q.every((v) => ok(v[0]) && ok(v[1]))) r.pts = q; });
         const lp = (arr, M) => (arr || []).forEach((o) => { const a = o && M.get(o.id); if (a && num(o.x) && num(o.y) && (a[0] !== o.x || a[1] !== o.y)) { o.x = Math.round(a[0] + (o.x - a[0]) * lo); o.y = Math.round(a[1] + (o.y - a[1]) * lo); } });
         lp(p.openings, snap.O); lp(p.items, snap.I);
       } else bad.forEach((r) => (r.pts = S.get(r.id).map((v) => v.slice())));
@@ -467,9 +467,9 @@
       if (S.has(r.id) || inSite(p, r.pts, site) || selfCross(r.pts)) return; // susikertantis – pirma „Pataisyti“ (ištiesinti), tada į sklypą
       // naujas kambarys – artimiausia vieta sklype, kur jis neuždengia kitų to paties aukšto patalpų; jei tokios nėra – tiesiog į sklypą
       const others = isOut(r) ? [] : sameLevel(p, r).map((q) => q.pts), fb = G().bbox(site);
-      const sh = others.length ? findShift(samples(r.pts, true), (q) => inAny(q, [site], 0) && !others.some((P) => G().inPoly(q, P) && edgeDist(q, P) > 5), Math.max(fb.w, fb.h)) : null;
+      const sh = others.length && others.length < 60 ? findShift(samples(r.pts), (q) => inAny(q, [site], 0) && !others.some((P) => G().inPoly(q, P) && edgeDist(q, P) > 5), Math.max(fb.w, fb.h), 24) : null; // ribotas darbas (≤ 49² poslinkių)
       const np = sh ? shift(r.pts, sh[0], sh[1]) : fitInto(r.pts, [site], 0);
-      if (np) { r.pts = np; siteStops.push({ id: r.id, name: rName(r), how: 'move' }); }
+      if (np && np.length >= 3 && np.every((v) => ok(v[0]) && ok(v[1]))) { r.pts = np; siteStops.push({ id: r.id, name: rName(r), how: 'move' }); }
     });
     return siteStops;
   }
@@ -498,7 +498,7 @@
       const dr = o.kind === 'door';
       if (best == null) { kill.add(o); openStops.push(dr ? tr('Durys nepadėtos: šioje sienoje vietos nėra – ten jau yra kita anga.') : tr('Langas nepadėtas: šioje sienoje vietos nėra – ten jau yra kita anga.')); n++; return; }
       const fr = N.openingFrame ? N.openingFrame(Object.assign({}, x, { along: best })) : null;
-      if (!fr) return;
+      if (!fr || !ok(fr.c[0]) || !ok(fr.c[1])) return;
       o.x = Math.round(fr.c[0]); o.y = Math.round(fr.c[1]);
       const dd = { d: fmt(Math.abs(best - x.along) / 100, 2) };
       openStops.push(dr ? tr('Durys perstumtos {d} m – ant kitos angos dėti negalima.', dd) : tr('Langas perstumtas {d} m – ant kitos angos dėti negalima.', dd));
