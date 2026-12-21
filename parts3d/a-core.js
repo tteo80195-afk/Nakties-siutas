@@ -398,7 +398,7 @@
   };
   function plain(color, o = {}) {
     const key = 'p|' + color + '|' + JSON.stringify(o);
-    return cached(key, () => new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.7, metalness: 0 }, o)));
+    return cached(key, () => { const pr = Object.assign({ color: color == null ? '#cccccc' : color, roughness: 0.7, metalness: 0 }, o); Object.keys(pr).forEach((k) => pr[k] === undefined && delete pr[k]); return new T.MeshStandardMaterial(pr); }); // be „parameter 'color' has value of undefined“
   }
   const MATS = {
     fabric: (c) => cached('fab|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.95, map: getTexture({ tex: 'carpet', color: '#ffffff', id: 'fabtex' }) })),
