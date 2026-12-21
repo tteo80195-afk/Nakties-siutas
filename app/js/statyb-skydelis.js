@@ -16,7 +16,7 @@
   let cur = { app: null, tab: 'wall' };
   const BASE_NAME = { wall: 'Siena', roof: 'Stogas', floor: 'Grindys ant grunto', slab: 'Perdanga', found: 'Pamatai', energy: 'Energinė klasė' };
   const extra = (id) => (S._tabs || []).find((x) => x.id === id) || null; // kitų statyb-*.js failų skirtukai (S.tab)
-  const tabIds = () => S.ORDER.filter((k) => !S.KINDS[k].when || S.KINDS[k].when(cur.app && cur.app.p)).concat(['energy'], (S._tabs || []).map((x) => x.id));
+  const tabIds = () => (cur.app && cur.app.p ? S.kindsOf(cur.app.p) : S.ORDER.filter((k) => !S.KINDS[k].when)).concat(['energy'], (S._tabs || []).map((x) => x.id));
   const tabName = (k) => BASE_NAME[k] || (S.KINDS[k] && S.KINDS[k].tab) || (extra(k) || {}).name || k;
   const TABS = { includes: (k) => tabIds().includes(k) };
   const GROUPS = [['mas', 'Mūras'], ['con', 'Betonas'], ['ins', 'Šiltinimas'], ['wood', 'Mediena'], ['board', 'Plokštės'], ['fin', 'Apdaila ir dangos'], ['mem', 'Plėvelės ir izoliacijos'], ['air', 'Oro tarpai'], ['vent', 'Oro tarpai'], ['gr', 'Pagrindas']];
@@ -61,7 +61,7 @@
 
   /** Pjūvio eskizas: sluoksniai masteliu (plėvelės – linija). Siena / pamatai – vertikalios juostos (kairėje vidus), kiti – horizontalios (viršuje vidus; stogui – viršuje išorė). */
   function sectionSvg(rows, kind) {
-    const W = 150, H = 190, pad = 14, vert = kind === 'wall' || kind === 'found';
+    const W = 150, H = 190, pad = 14, vert = kind === 'wall' || kind === 'found' || kind === 'base' || kind === 'iwall';
     const vis = rows.filter((r) => r.t > 0 || r.kind === 'mem');
     const tot = vis.reduce((s, r) => s + (r.kind === 'mem' ? 0 : r.t), 0) || 1;
     const span = (vert ? W : H) - pad * 2, k = span / tot;
@@ -74,7 +74,7 @@
       else g += vert ? `<rect x="${pos}" y="22" width="${d}" height="${H - 44}" fill="${r.col}" stroke="#55595f" stroke-width=".6"${dash}><title>${esc(r.name)} ${fn(r.t, 0)} mm</title></rect>` : `<rect x="12" y="${pos}" width="${W - 24}" height="${d}" fill="${r.col}" stroke="#55595f" stroke-width=".6"${dash}><title>${esc(r.name)} ${fn(r.t, 0)} mm</title></rect>`;
       pos += d;
     });
-    const a = kind === 'roof' ? 'išorė' : 'vidus', b = kind === 'roof' ? 'vidus' : kind === 'floor' ? 'gruntas' : kind === 'slab' ? 'apatinis aukštas' : 'išorė';
+    const a = kind === 'roof' ? 'išorė' : 'vidus', b = kind === 'roof' ? 'vidus' : kind === 'iwall' ? 'vidus' : kind === 'floor' || kind === 'base' ? 'gruntas' : kind === 'slab' ? 'apatinis aukštas' : 'išorė';
     const lab = vert ? `<text x="${pad}" y="14" font-size="10" fill="currentColor">${a}</text><text x="${W - pad}" y="14" font-size="10" text-anchor="end" fill="currentColor">${b}</text>` : `<text x="${W / 2}" y="10" font-size="10" text-anchor="middle" fill="currentColor">${a}</text><text x="${W / 2}" y="${H - 3}" font-size="10" text-anchor="middle" fill="currentColor">${b}</text>`;
     return `<svg class="st-sec" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pjūvio eskizas: ${vis.length} sluoksniai, ${fn(tot, 0)} mm">${g}${lab}</svg>`;
   }
@@ -92,31 +92,48 @@
   }
 
   function kindHtml(p, kind) {
-    const K = S.KINDS[kind], g = S.get(p, kind), c = S.calc(g.layers, kind), P = S.presetOf(kind, g.preset);
+    // siena: visos išorinės sienos (numatyta) arba viena pasirinkta siena (statyb-sienos.js)
+    const WL = kind === 'wall' && S.walls ? S.walls(p) : null, W = WL && cur.wall ? WL.find((w) => w.keys.includes(cur.wall)) || null : null;
+    if (WL && cur.wall && !W) cur.wall = null;
+    const ck = W ? S.wallKind(W) : kind;
+    const K = S.KINDS[ck], g = W ? S.wallGet(p, W) : S.get(p, kind), c = S.calc(g.layers, ck), P = S.presetOf(ck, g.preset);
     const ex = p.exterior || {};
-    let h = `<label class="f">Tipinis sprendimas<select data-st="preset">${S.PRESETS[kind].map((x) => `<option value="${x.id}"${x.id === g.preset ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>`;
-    if (P && P.near && P.set) { const code = Object.values(P.set)[0]; h += `<p class="mu st-near">Šiam sprendimui atskiro įkainio dar nėra – kaina skaičiuojama pagal artimiausią („${esc(CODE_NAME(code))}“), prielaida – tikslinama.</p>`; }
-    h += `<div class="st-wrap">${sectionSvg(c.rows, kind)}<div><table class="st-tbl"><thead><tr><th>Sluoksnis (iš ${kind === 'floor' || kind === 'slab' ? 'viršaus žemyn' : kind === 'roof' ? 'vidaus aukštyn' : 'vidaus į išorę'})</th><th class="n">Storis, mm</th><th class="n">λ, W/(m·K)</th><th class="n">R, m²·K/W</th><th></th></tr></thead><tbody>`;
+    let h = '';
+    if (WL) {
+      const own = WL.filter((w) => w.custom).length;
+      h += `<label class="f">Kurios sienos sluoksniai<select data-st="scope"><option value="">Visos išorinės sienos (viso namo sprendimas)</option>${WL.map((w) => `<option value="${esc(w.key)}"${W && w.key === W.key ? ' selected' : ''}>${esc(w.label)}${w.custom ? ' – savi sluoksniai' : ''}</option>`).join('')}</select></label>
+        <p class="mu" data-wscope>${W ? `Redaguojama viena siena: <b>${esc(W.label)}</b>. ${g.src === 'own' ? 'Jai įrašyti savi sluoksniai.' : g.src === 'asm' ? `Sluoksniai – iš sienų rinkinio „${esc(g.asmName || W.asm || '')}“.` : 'Kol kas – tokie pat kaip visų išorinių sienų.'}` : `Redaguojamos visos išorinės sienos. Sienų su savais sluoksniais: ${own}.`} Sieną galima pasirinkti ir plane (pažymėjus sieną – „Šios sienos sluoksniai“).</p>`;
+    }
+    h += `<label class="f">Tipinis sprendimas<select data-st="preset">${W && !g.preset ? '<option value="" selected>— (iš sienų rinkinio)</option>' : ''}${S.PRESETS[ck].map((x) => `<option value="${x.id}"${x.id === g.preset ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>`;
+    if (P && P.near && P.set && !W) { const code = Object.values(P.set)[0]; h += `<p class="mu st-near">Šiam sprendimui atskiro įkainio dar nėra – kaina skaičiuojama pagal artimiausią („${esc(CODE_NAME(code))}“), prielaida – tikslinama.</p>`; }
+    h += `<div class="st-wrap">${sectionSvg(c.rows, ck)}<div><table class="st-tbl"><thead><tr><th>Sluoksnis (iš ${kind === 'floor' || kind === 'slab' ? 'viršaus žemyn' : kind === 'roof' ? 'vidaus aukštyn' : 'vidaus į išorę'})</th><th class="n">Storis, mm</th><th class="n">λ, W/(m·K)</th><th class="n">R, m²·K/W</th><th></th></tr></thead><tbody>`;
     c.rows.forEach((r, i) => {
       const noLam = ['mem', 'air', 'vent', 'gr'].includes(r.kind), l = g.layers[i] || {};
       h += `<tr class="${r.counted || r.kind === 'mem' ? '' : 'off'}" data-row="${i}"><td><i class="st-sw" style="background:${r.col}"></i>${matSelect(r.m, i)}${r.main ? ' <span class="mu" title="Šio sluoksnio storis – tas pats, kurį rodo skiltis „Išorė → Šiltinimas“ ir sąmata">pagrindinis šiltinimas</span>' : ''}${r.frac ? `<br><label class="mu">karkaso (medienos) dalis, % <input type="text" inputmode="decimal" data-st="frac" data-i="${i}" value="${fn(r.frac * 100, 0)}" style="width:48px"></label>` : ''}</td>
         <td class="n">${r.kind === 'mem' ? '—' : `<input type="text" inputmode="decimal" data-st="t" data-i="${i}" value="${fn(r.t, r.t % 1 ? 1 : 0)}" aria-label="Storis, mm">`}</td>
-        <td class="n">${noLam ? '—' : `<input type="text" inputmode="decimal" data-st="lam" data-i="${i}" value="${fn(r.lam, 3)}" aria-label="λ, W/(m·K)"${l.lam ? ' title="Sava λ (pagal gamintojo deklaraciją)" style="font-weight:600"' : ''}>`}</td>
+        <td class="n">${noLam ? '—' : `<input type="text" inputmode="decimal" data-st="lam" data-i="${i}" value="${fn(r.lam, 3)}" aria-label="λ, W/(m·K)"${l.lam ? ' title="Sava λ (pagal gamintojo deklaraciją)" style="font-weight:600"' : ''}>${l.assume && !l.lam ? '<br><span class="st-flag" data-assume title="Sienų rinkinio duomenyse λ nėra – paimta tipinė vertė iš sluoksnių bibliotekos">prielaida</span>' : ''}`}</td>
         <td class="n">${r.kind === 'mem' ? '—' : r.counted ? fn(r.R, 3) : '<span title="Už vėdinamo oro tarpo arba grunte – į U neįskaičiuojama">neįsk.</span>'}</td>
         <td style="white-space:nowrap"><button type="button" class="st-ib" data-st="up" data-i="${i}" title="Perkelti arčiau vidaus" aria-label="Perkelti arčiau vidaus"${i === 0 ? ' disabled' : ''}>↑</button> <button type="button" class="st-ib" data-st="down" data-i="${i}" title="Perkelti arčiau išorės" aria-label="Perkelti arčiau išorės"${i === c.rows.length - 1 ? ' disabled' : ''}>↓</button> <button type="button" class="st-ib" data-st="del" data-i="${i}" title="Pašalinti sluoksnį" aria-label="Pašalinti sluoksnį"${c.rows.length <= 1 ? ' disabled' : ''}>×</button></td></tr>`;
     });
     h += `</tbody><tfoot><tr><td>Paviršių varžos Rsi + Rse${c.vent ? ' (vėdinamas tarpas: Rse = Rsi)' : ''}</td><td></td><td></td><td class="n">${fn(c.Rsi + c.Rse, 2)}</td><td></td></tr>
       <tr><td><b>Iš viso</b></td><td class="n"><b>${fn(c.t, 0)}</b></td><td></td><td class="n"><b>${fn(c.R, 3)}</b></td><td></td></tr></tfoot></table>
-      <div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-st="add">Pridėti sluoksnį</button><button type="button" class="btn sm" data-st="reset"${g.custom ? '' : ' disabled'}>Grąžinti numatytuosius</button></div></div></div>`;
+      <div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-st="add">Pridėti sluoksnį</button><button type="button" class="btn sm" data-st="reset"${g.custom ? '' : ' disabled'}>${W ? (W.ext ? 'Grąžinti kaip visų sienų' : 'Grąžinti rinkinio sluoksnius') : 'Grąžinti numatytuosius'}</button>${W && W.ext && g.custom ? '<button type="button" class="btn sm" data-st="toAll" title="Šios sienos sluoksniai taps viso namo išorinių sienų sluoksniais">Taikyti visoms išorinėms sienoms</button>' : ''}</div></div></div>`;
     // U ir palyginimas
     const A = N.STR_ENERGY || (N.Norms && N.Norms.STR_ENERGY), ref = K.env && A && A.U ? A.U[kind] : null;
+    if (W) h += `<p class="mu" data-wnote>Vienos sienos sluoksniai keičia ${W.ext ? 'tos sienos U ir namo energijos skaičiavimą' : 'tik šios sienos aprašą (vidinei sienai U nenormuojama)'}; sąmata skaičiuojama pagal viso namo konstrukcijos įkainį ir nuo vienos sienos sluoksnių nesikeičia (prielaida – tikslinama).</p>`;
     let e = null;
     try { e = K.env && N.Norms ? N.Norms.energy(p) : null; } catch (x) { e = null; }
     const uE = e ? { wall: e.uWall, roof: Math.max(e.uRoof || 0, e.uRoofLow || 0), floor: e.uFloor }[kind] : null;
     h += `<div class="st-u"><span style="white-space:nowrap">U = <b class="big" id="st-uval">${fn(c.U, 3)}</b> W/(m²·K)</span><span>storis ${fn(c.t / 10, 1)} cm</span>`;
     if (ref != null && kind !== 'floor') h += `<span>atskaitinė U(A++) ≤ ${fn(ref, 2)}: <span class="${c.U <= ref + 1e-9 ? 'ok' : 'no'}">${c.U <= ref + 1e-9 ? 'tenkina' : 'netenkina'}</span></span>`;
     if (uE != null && kind === 'floor') h += `<span>su grunto įtaka (energinės klasės skaičiavime): ${fn(uE * (e.fF || 1), 3)}; atskaitinė U(A++) ≤ ${fn(ref * (e.fF || 1), 3)}: <span class="${e.uOk.floor ? 'ok' : 'no'}">${e.uOk.floor ? 'tenkina' : 'netenkina'}</span></span>`;
-    h += `</div><p class="mu">${g.custom ? 'Sluoksniai pakeisti rankomis. Sąmata skaičiuojama pagal konstrukcijos įkainį ir pagrindinio šiltinimo storį – kitų sluoksnių medžiagos ar storio pakeitimas kainos nekeičia (prielaida – tikslinama).' : 'Numatytieji sluoksniai pagal projekto sprendimus (kokybės lygį).'} U skaičiuojama pagal STR 2.01.02:2016 (LST EN ISO 6946): U = 1 / (Rsi + Σ d/λ + Rse). λ – tipinės projektinės vertės; tikslinkite pagal gaminio deklaraciją.${K.note ? ' ' + esc(K.note) : ''}${kind === 'wall' && ex.upper ? ' Viršutinių aukštų fasadas gali skirtis – energijos skaičiavime vertinamas pagal fasado dalis.' : ''}</p>`;
+    h += `</div><p class="mu">${W ? '' : g.custom ? 'Sluoksniai pakeisti rankomis. Sąmata skaičiuojama pagal konstrukcijos įkainį ir pagrindinio šiltinimo storį – kitų sluoksnių medžiagos ar storio pakeitimas kainos nekeičia (prielaida – tikslinama).' : 'Numatytieji sluoksniai pagal projekto sprendimus (kokybės lygį).'} U skaičiuojama pagal STR 2.01.02:2016 (LST EN ISO 6946): U = 1 / (Rsi + Σ d/λ + Rse). λ – tipinės projektinės vertės; tikslinkite pagal gaminio deklaraciją.${K.note ? ' ' + esc(K.note) : ''}${kind === 'wall' && ex.upper ? ' Viršutinių aukštų fasadas gali skirtis – energijos skaičiavime vertinamas pagal fasado dalis.' : ''}</p>`;
+    if (kind === 'base' && S.baseChecks) {
+      const Sl = S.slope(p), C = S.baseChecks(p);
+      h += `<h3>Namas šlaite: hidroizoliacija ir drenažas</h3><p class="mu">${Sl.basement ? 'Projekte yra požeminis aukštas. ' : ''}${Sl.onSlope ? `Natūralaus grunto aukščių skirtumas po namu ~${fn(Sl.dz / 100, 1)} m${Sl.buried != null ? `; aukštutinėje pusėje gruntas ~${fn(Sl.buried, 1)} m virš žemiausio aukšto grindų` : ''}.` : 'Sklypas po namu beveik lygus.'}</p>
+        <table data-base><thead><tr><th>Patikra</th><th>Būsena</th><th>Ką daryti</th></tr></thead><tbody>${C.map((c) => `<tr data-bc="${c.id}"><td><b>${esc(c.name)}</b><br><span class="mu">${esc(c.text)}</span></td><td>${c.ok === true ? '<span class="st-flag ok">yra</span>' : c.ok === false ? '<span class="st-flag bad">trūksta</span>' : '<span class="st-flag">sprendžia projektuotojas</span>'}</td><td class="mu">${c.ok === true ? '' : esc(c.fix)}</td></tr>`).join('')}</tbody></table>
+        <p class="mu">Kontrolinis sąrašas, ne geologinė išvada. Rūsio sienos, hidroizoliacija ir iškasa sąmatoje – eilutės PAM-04…PAM-07; drenažo atskiros eilutės sąmatoje kol kas nėra (prielaida – tikslinama).</p>`;
+    }
     return h;
   }
 
@@ -190,15 +207,19 @@
     if (a === 'planCalc') { el.disabled = true; el.textContent = 'Skaičiuojama…'; const t = el.dataset.target; setTimeout(() => { try { S.energyPlan(p, t); } catch (x) { console.warn(x); } repaint(); }, 30); return; }
     if (a === 'plan') { const n = S.energyPlanApply(p, el.dataset.target); if (n) changed(`Pritaikyta priemonių: ${n}. Atšaukti – Ctrl+Z.`); return; }
     if (!S.KINDS[kind]) return;
+    if (a === 'scope') { if (ev !== 'change') return; cur.wall = el.value || null; repaint(); return; }
+    const W = kind === 'wall' && cur.wall && S.wallFind ? S.wallFind(p, cur.wall) : null; // viena pasirinkta siena
+    if (a === 'toAll' && W) { S.wallToAll(p, W); cur.wall = null; changed('Sluoksniai pritaikyti visoms išorinėms sienoms.'); return; }
     if (a === 'preset') {
       if (ev !== 'change') return;
-      const r = S.applyPreset(p, kind, el.value);
+      if (W && !el.value) { repaint(); return; }
+      const r = W ? S.wallApplyPreset(p, W, el.value) : S.applyPreset(p, kind, el.value);
       if (!r.ok) { repaint(); if (A.toast) A.toast('Šis sprendimas netinka: ' + r.why + '.'); return; }
       changed();
       return;
     }
-    if (a === 'reset') { S.reset(p, kind); changed('Grąžinti numatytieji sluoksniai.'); return; }
-    const g = S.get(p, kind), ls = g.layers.map((l) => Object.assign({}, l)), i = +el.dataset.i;
+    if (a === 'reset') { if (W) S.wallReset(p, W); else S.reset(p, kind); changed('Grąžinti numatytieji sluoksniai.'); return; }
+    const g = W ? S.wallGet(p, W) : S.get(p, kind), ls = g.layers.map((l) => Object.assign({}, l)), i = +el.dataset.i;
     if (a === 'add') {
       const at = Math.max(0, ls.findIndex((l) => l.main));
       ls.splice(at + 1, 0, { m: 'vata', t: 50 });
@@ -209,21 +230,22 @@
     } else if (ev === 'change' && ls[i]) {
       if (a === 'm') { const was = ls[i]; ls[i] = { m: el.value, t: was.t || 50 }; if (was.main) ls[i].main = true; if (was.frac) { ls[i].frac = was.frac; ls[i].m2 = was.m2; } if ((S.MATS[el.value] || {}).kind === 'mem') ls[i].t = 0; }
       if (a === 't') { const v = num(el.value); if (!(v >= 0)) { repaint(); return; } ls[i].t = Math.min(2000, v); }
-      if (a === 'lam') { const v = num(el.value); if (!(v > 0)) { repaint(); return; } ls[i].lam = v; }
+      if (a === 'lam') { const v = num(el.value); if (!(v > 0)) { repaint(); return; } ls[i].lam = v; delete ls[i].assume; }
       if (a === 'frac') { const v = num(el.value); if (!(v >= 0)) { repaint(); return; } if (v > 0) ls[i].frac = Math.min(90, v) / 100; else { delete ls[i].frac; delete ls[i].m2; } }
     } else return;
-    S.set(p, kind, ls, g.preset);
+    if (W) S.wallSet(p, W, ls, g.preset); else S.set(p, kind, ls, g.preset);
     changed();
   }
 
   S.html = html;
   S.repaint = repaint;
-  S.open = function (app, tab) {
+  S.open = function (app, tab, opts) {
     app = app || N.App;
     if (!app || !app.p || !app.dialog) return;
     css();
     cur.app = app;
     cur.tab = TABS.includes(tab) ? tab : TABS.includes(cur.tab) ? cur.tab : 'wall';
+    if (opts && 'wall' in opts) cur.wall = opts.wall || null; // viena siena (raktas) arba visos
     const dl = document.getElementById('dlg');
     if (dl && dl.open && dl.querySelector('.statyb')) { repaint(); return; } // jau atidarytas – tik perpiešiamas (kitas skirtukas ar pasikeitęs projektas)
     app.dialog(html(app.p, cur.tab));
@@ -251,7 +273,7 @@
     }
     if (!document._statybClick) {
       document._statybClick = true;
-      document.addEventListener('click', (e) => { const b = e.target.closest('[data-statyb]'); if (b) { e.preventDefault(); S.open(N.App, b.dataset.statyb); } });
+      document.addEventListener('click', (e) => { const b = e.target.closest('[data-statyb]'); if (b) { e.preventDefault(); S.open(N.App, b.dataset.statyb, b.dataset.wall != null ? { wall: b.dataset.wall } : undefined); } });
     }
     // skiltis „Išorė → Konstrukcija“: mygtukas po pasirinkimais (skydelį piešia app.js – čia tik papildoma po nupiešimo)
     const A = N.App;
@@ -263,6 +285,7 @@
     }
   }
   function panelHook() {
+    wallHook();
     const sel = document.querySelector('#panel #f-struct');
     if (!sel) return;
     const box = sel.closest('label').parentNode;
@@ -271,6 +294,17 @@
     d.className = 'row builder-only';
     d.innerHTML = '<button type="button" class="btn" data-statyb="wall" title="Sluoksniai (medžiaga, storis, λ), tipiniai sprendimai ir U vertės">Sluoksniai ir U vertės</button><button type="button" class="btn" data-statyb="energy" title="Preliminari energinė klasė ir ko trūksta iki A+ / A++">Energinė klasė: ko trūksta</button>';
     box.appendChild(d);
+  }
+  /** Plane pažymėta siena: skydelyje – „Šios sienos sluoksniai“ (tik statybininko versijoje). */
+  function wallHook() {
+    const A = N.App, panel = document.getElementById('panel'), sel = A && A.sel;
+    if (!panel || !sel || sel.kind !== 'wall' || !sel.wall || !S.wallFind || panel.querySelector('[data-statyb][data-wall]')) return;
+    const w = sel.wall, key = w.key || (w.keys || [])[0];
+    if (!key || w.kind === 'fence') return;
+    const d = document.createElement('div');
+    d.className = 'row builder-only';
+    d.innerHTML = `<button type="button" class="btn" data-statyb="wall" data-wall="${esc(key)}" title="Šios sienos sluoksniai: medžiaga, storis, λ ir U">Šios sienos sluoksniai</button>`;
+    panel.appendChild(d);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
   window.addEventListener('load', wire);
