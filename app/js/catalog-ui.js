@@ -124,6 +124,7 @@
         items = [...rec, ...pop].slice(0, 24);
         if (items.length < 12) items = [...items, ...all.filter((it) => !items.includes(it))].slice(0, 12);
       } else items = all.filter((it) => it.grp === g).sort((a, b) => (b.pop || 0) - (a.pop || 0));
+      if (mode === 'stairs' && N.stairsOffer) items = N.stairsOffer(items, app.p); // P (aruodas 3–5): vidaus laiptai pirmi, lauko į stogo terasą – tik su terasa, gale
       const sf = app.catSrc || '';
       const df = app.catDepth || '', tf = app.catTone || '', kf = app.catKind || '', shf = app.catShop || '', so = app.catSort || '';
       app._catG = g;
@@ -170,6 +171,7 @@
         const cmp = so === 'pa' ? (a, b) => (a[0].price || 1e12) - (b[0].price || 1e12) : so === 'pd' ? (a, b) => (b[0].price || 0) - (a[0].price || 0)
           : so === 'name' ? (a, b) => a[0].name.localeCompare(b[0].name, 'lt') : (a, b) => KIND_RANK[a[0].kind] - KIND_RANK[b[0].kind] || a[1] - b[1];
         ents = ents.sort((a, b) => cmp(a, b) || a[1] - b[1]).map((x) => x[0]);
+        if (mode === 'stairs' && N.stairsOffer) ents = N.stairsOffer(ents, app.p, (e) => N.ITEMS[e.cat]); // P (aruodas 3–5)
         UI.lastFilterMs = performance.now() - t0;
         const MAXE = 120;
         const nReal = ents.filter((e) => e.real).length, nSize = ents.filter((e) => e.kind === 'size').length, nGen = ents.length - nReal - nSize;
