@@ -14,6 +14,7 @@
   const BASE = -45; // natūralios žemės aukštis lygiame sklype
   const TOPSOIL = 25; // augalinio sluoksnio storis, cm (savininko sprendimas D3-B 2026-12-20; LT tipinė vertė – prielaida)
   const MARGIN = 120; // horizontali aikštelė aplink namą, cm
+  const EMBED_MIN = 35; // cm: žemė 2 m nuo namo aukščiau grindų pagrindo (−15) bent per tiek – pusė laikoma įkasta, kai įjungta p.site.embed
   const RET = 30; // CED-02: aukščių skirtumas > 30 cm → atraminė sienelė (p.site.talus – šlaitai iki 1 m)
   const RET_TALUS = 100;
   /* CED-02 pamatai ir įšalas. Įšalo gylis Lietuvoje 1,0–1,2 m (RSN 156-94 „Statybinė klimatologija“ – grunto įšalo gyliai;
@@ -168,6 +169,14 @@
       };
       I.lowSide = Object.keys(sides).sort((a, b) => sides[a] - sides[b])[0];
     }
+    // Namas įkastas į šlaitą (p.site.embed): pakiloje pusėje aikštelės ir atraminės sienelės nėra – gruntas remiasi į namo sieną (rūsys / cokolis = atraminė siena)
+    if (rect && s.embed && !(I.flat && I.zb == null)) {
+      const mid = (a, b) => (a + b) / 2, nat = (x, y) => natural(p, x, y, I);
+      const hi = { S: nat(mid(rect.x0, rect.x1), rect.y1 + 200), N: nat(mid(rect.x0, rect.x1), rect.y0 - 200), W: nat(rect.x0 - 200, mid(rect.y0, rect.y1)), E: nat(rect.x1 + 200, mid(rect.y0, rect.y1)) };
+      const em = {}; let any = false;
+      Object.keys(hi).forEach((k) => { if (hi[k] > -15 + EMBED_MIN) { em[k] = hi[k]; any = true; } });
+      I.embed = any ? em : null;
+    }
     I.ramps = rampsOf(p, I);
     return I;
   }
@@ -246,6 +255,7 @@
   function padRect(I) {
     const r = I.rect, m = { S: MARGIN, N: MARGIN, W: MARGIN, E: MARGIN };
     if (I.zb != null && I.lowSide) m[I.lowSide] = WALKOUT;
+    if (I.embed) Object.keys(I.embed).forEach((k) => { if (k !== I.lowSide) m[k] = 0; });
     return { x0: r.x0 - m.W, x1: r.x1 + m.E, y0: r.y0 - m.N, y1: r.y1 + m.S };
   }
 
@@ -381,7 +391,7 @@
   function retainingWalls(p) {
     const I = info(p);
     if (I.rw) return I.rw;
-    const out = [];
+    const out = [], emb = { L: 0, A: 0, hMax: 0 };
     const push = (a, b, za, zb, nIn) => {
       const L = G.dist(a, b); if (L < 1) return;
       const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
@@ -410,6 +420,10 @@
             if (ea > 0) { b = c; zb = zc; } else { a = c; za = zc; }
           }
           const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], outw = [m[0] - cx, m[1] - cy];
+          if (I.embed) { // įkasta pusė – tai namo siena: sienelė nestatoma, kaupiamas įkastos sienos ilgis ir aukštis
+            const sd = Math.abs(m[1] - P.y1) < 1 ? 'S' : Math.abs(m[1] - P.y0) < 1 ? 'N' : Math.abs(m[0] - P.x0) < 1 ? 'W' : Math.abs(m[0] - P.x1) < 1 ? 'E' : null;
+            if (sd && I.embed[sd]) { const hh = ((za.nat - za.pl) + (zb.nat - zb.pl)) / 2, L2 = G.dist(a, b); emb.L += L2 / 100; emb.A += (L2 / 100) * Math.max(0, hh) / 100; emb.hMax = Math.max(emb.hMax, za.nat - za.pl, zb.nat - zb.pl); continue; }
+          }
           const cutSide = za.nat + zb.nat > za.pl + zb.pl; // natūrali žemė aukščiau – laikoma išorė
           push(a, b, [za.nat, za.pl], [zb.nat, zb.pl], cutSide ? outw : [-outw[0], -outw[1]]);
         }
@@ -456,6 +470,7 @@
         }
       });
     });
+    I.embedInfo = I.embed ? { L: emb.L, A: emb.A, hMax: Math.max(0, emb.hMax), hAvg: emb.L > 0 ? (emb.A / emb.L) * 100 : 0, sides: Object.keys(I.embed) } : null;
     I.rw = out;
     return out;
   }
@@ -464,7 +479,9 @@
     const rw = retainingWalls(p);
     let L = 0, A = 0, hMax = 0;
     rw.forEach((w) => { L += w.L / 100; A += (w.L / 100) * ((w.h + 30) / 100); hMax = Math.max(hMax, w.top[0] - w.bot[0], w.top[1] - w.bot[1]); });
-    return { n: rw.length, L, A, hMax, hAvg: L > 0 ? (A / L) * 100 - 30 : 0 };
+    const em = info(p).embedInfo; // įkastos namo sienos dalis kainuojama kaip atraminė (gruntinio slėgio, hidroizoliacijos ir drenažo reikalavimai)
+    if (em && em.A > 0) { L += em.L; A += em.A + (em.L * 30) / 100; hMax = Math.max(hMax, em.hMax); }
+    return { n: rw.length + (em && em.L > 0 ? 1 : 0), L, A, hMax, hAvg: L > 0 ? (A / L) * 100 - 30 : 0, embed: em || null };
   }
 
   /** Ašies padalijimas integravimui: [a0, a1] skaidomas lūžio taškais (namo, aikštelės, zonų kraštai), kiekvienas intervalas –
@@ -1045,6 +1062,7 @@
   N.Terrain.entranceStairs = entranceStairsR;
   N.Terrain.zoneOverlap = zoneOverlap;
   N.Terrain.entranceNormal = entranceNormal;
+  N.Terrain.embedInfo = (p) => { retainingWalls(p); return info(p).embedInfo || null; };
   N.Terrain.entranceInfo = (p) => entranceNormal(p, 'info');
   N.Terrain.streetFrame = streetFrame;
   N.Terrain.defaultNorth = defaultNorth;

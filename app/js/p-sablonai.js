@@ -832,27 +832,48 @@
       namas su pataisomis (konstrukcijos, energija, šviesa). Generatoriaus elgsena be pasiūlymų – wizardRaw(o). */
   function wizardUser(o) {
     const pl = wizardPlan(o);
-    if (pl.ok) return pl.r;
-    const raw = pl.r;
+    const nwOf = (r) => N.Norms.check(r.p).filter((x) => x.severity === 'klaida' || x.severity === 'įspėjimas'); // visi įspėjimai (ir konstrukcijų)
+    const tryQ = (q, base) => {
+      const o2 = Object.assign({}, o, base, { bed: q.bed, area: q.area });
+      delete o2.w; delete o2.dd;
+      const p2 = wizardPlan(o2);
+      if (!p2.ok) return null;
+      p2.r.p._rev = (p2.r.p._rev || 0) + 1;
+      const ws = nwOf(p2.r);
+      return { q, r: p2.r, nw: ws.length, small: ws.some((x) => x.code === 'area' || x.code === 'width') };
+    };
+    // FABLE-A (BAIGTA 7a): po galutinių pataisų (storesnės sienos energijai ir pan.) kambarys gali likti keliomis dešimtosiomis m² per mažas
+    // (pvz. U formos 40 m² su 3 miegam. – vaikų kambarys 8,8 m² < 9 m²) – plotas didinamas po 5 m², kol įspėjimų nebelieka
+    const grow = (best, base) => {
+      for (let a = up5(best.q.area + 1), i = 0; best.nw && best.small && i < 10 && a <= AREA_MAX; i++, a += 5) {
+        const c = tryQ({ bed: best.q.bed, area: a }, base);
+        if (c && c.nw < best.nw) best = c;
+      }
+      return best;
+    };
+    const withNote = (best, asked, bed, small) => {
+      const { q, r } = best, why = small ? tt('kambariai būtų per maži ar per siauri') : tt('kambariai būtų per dideli ar per tamsūs');
+      const note = tt('Prašytas namas ({a} m², {n} miegam.) be pastabų netelpa – {w}, todėl sukūrėme {a2} m² su {n2} miegam. Dydį ir kambarius galėsite keisti plane.', { a: asked, n: bed, w: why, a2: r.area, n2: r.meta.bed });
+      const p = N.clone(r.p);
+      p.wizard = Object.assign({}, p.wizard, { asked, askedBed: bed });
+      return Object.assign({}, r, { p, note: r.note ? note + ' ' + r.note : note, offer: q, minArea: q.area > asked ? r.area : null });
+    };
+    if (pl.ok) {
+      const ws = nwOf(pl.r);
+      if (!ws.some((x) => x.code === 'area' || x.code === 'width')) return pl.r;
+      const W = pl.r.p.wizard, b = grow({ q: { bed: W.bed, area: W.area }, r: pl.r, nw: ws.length, small: true }, { form: W.form0, fl: W.fl, bas: W.bas });
+      return b.r === pl.r ? pl.r : withNote(b, W.area, W.bed, true);
+    }
+    const raw = pl.r, base = { form: pl.form, fl: pl.fl, bas: raw.p.wizard.bas };
     const order = pl.small ? [pl.bigger && pl.bigger.bed === pl.bed ? pl.bigger : null, pl.beds, pl.bigger, pl.smaller] : [pl.smaller, pl.beds, pl.bigger];
     let best = null;
     for (const q of order.filter(Boolean)) {
-      const o2 = Object.assign({}, o, { form: pl.form, fl: pl.fl, bas: raw.p.wizard.bas, bed: q.bed, area: q.area });
-      delete o2.w; delete o2.dd;
-      const p2 = wizardPlan(o2);
-      if (!p2.ok) continue;
-      p2.r.p._rev = (p2.r.p._rev || 0) + 1;
-      const nw = N.Norms.check(p2.r.p).filter((x) => x.severity === 'klaida' || x.severity === 'įspėjimas').length; // pirmenybė – be jokių įspėjimų (ir konstrukcijų)
-      if (!best || nw < best.nw) best = { q, r: p2.r, nw };
-      if (!nw) break;
+      const c = tryQ(q, base);
+      if (!c) continue;
+      if (!best || c.nw < best.nw) best = c; // pirmenybė – be jokių įspėjimų (ir konstrukcijų)
+      if (!best.nw) break;
     }
-    if (best) {
-      const { q, r } = best, why = pl.small ? tt('kambariai būtų per maži ar per siauri') : tt('kambariai būtų per dideli ar per tamsūs');
-      const note = tt('Prašytas namas ({a} m², {n} miegam.) be pastabų netelpa – {w}, todėl sukūrėme {a2} m² su {n2} miegam. Dydį ir kambarius galėsite keisti plane.', { a: pl.asked, n: pl.bed, w: why, a2: r.area, n2: r.meta.bed });
-      const p = N.clone(r.p);
-      p.wizard = Object.assign({}, p.wizard, { asked: pl.asked, askedBed: pl.bed });
-      return Object.assign({}, r, { p, note: r.note ? note + ' ' + r.note : note, offer: q, minArea: q.area > pl.asked ? r.area : null });
-    }
+    if (best) return withNote(grow(best, base), pl.asked, pl.bed, pl.small);
     return polished(Object.assign({}, raw, { p: N.clone(raw.p), _pol: false }));
   }
 
@@ -953,16 +974,42 @@
     return null;
   }
   const priceTxt = (v) => (v > 0 ? '≈ ' + (N.Core && N.Core.money ? N.Core.money(Math.round(v / 1000) * 1000) : Math.round(v) + ' €') : '');
-  /** Tingus perskaičiavimas: kortelės be kainos (data-tpp) – fone, po vieną per laisvą naršyklės akimirką. */
+  /** Tingus perskaičiavimas: kortelės be kainos (data-tpp) – fone, po vieną per laisvą naršyklės akimirką.
+      FABLE-A (krovimas): skaičiuojamos TIK ekrane matomos kortelės (ne visi 311 šablonų), tik kai šablonų langas atidarytas,
+      po kiekvieno skaičiavimo – ne trumpesnė už jį pertrauka (gija užimta ≤ 50 %), o vartotojui spaudžiant – palaukiama.
+      Anksčiau pasenus N.TPL_PRICES raktui visi šablonai buvo skaičiuojami iškart po pradžios ekrano (~0,5 s kiekvienas) –
+      pradžia ir „Pradėti nuo šablono“ lėtame kompiuteryje atrodė pilki dešimtis sekundžių. */
   function pricesSoon(app) {
     const ric = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 8, didTimeout: true }), 16));
     const furn = (app && app.tplFurn) === 'off' ? 'off' : 'keep';
-    const run = (dl) => {
+    const later = (ms) => { PR.q = setTimeout(() => { PR.q = ric(run, { timeout: 400 }); }, ms); };
+    const busy = () => { try { return !!(navigator.scheduling && navigator.scheduling.isInputPending && navigator.scheduling.isInputPending()); } catch (e) { return false; } };
+    /** Pirmoji ekrane (± 300 px) matoma kortelė be kainos; null – tokių nėra (langas uždarytas arba visos matomos jau turi kainą). */
+    const nextVisible = (st) => {
+      const H = window.innerHeight || 900, W = window.innerWidth || 1440;
+      const els = st.querySelectorAll('[data-tpl] [data-tpp]');
+      for (let i = 0; i < els.length; i++) {
+        const card = els[i].closest('[data-tpl]');
+        if (!card || card.offsetParent === null) return null; // šablonų tinklelis paslėptas (pradžios vaizdas „home“)
+        const r = card.getBoundingClientRect();
+        if (r.bottom > -300 && r.top < H + 300 && r.right > 0 && r.left < W) return els[i];
+        if (r.top >= H + 300) return null; // kortelės eina iš viršaus į apačią – toliau tik žemesnės
+      }
+      return null;
+    };
+    const run = () => {
       const st = document.getElementById('start');
       if (!st || st.hidden) { PR.q = null; return; }
       syncKey();
+      const needCanary = PR.canary == null && N.TPL_PRICES && N.TPL_PRICES.key === pricesKey();
+      if (!needCanary && !st.querySelector('[data-tpl] [data-tpp]')) { PR.q = null; return; }
+      const c1 = st.querySelector('[data-tpl]'), shown = !!(c1 && c1.offsetParent !== null);
+      if (!shown || busy()) { later(shown ? 80 : 300); return; } // šablonų langas neatidarytas arba vartotojas spaudžia – pigi patikra vėliau
+      const el = needCanary ? null : nextVisible(st);
+      if (!needCanary && !el) { later(300); return; } // visos matomos kortelės jau su kaina – kitos, kai bus paslinkta iki jų
+      const t0 = performance.now();
       // kontrolinis šablonas: ar iš anksto apskaičiuotos kainos dar galioja (pasikeitus kodui ar katalogo kainoms)
-      if (PR.canary == null && N.TPL_PRICES && N.TPL_PRICES.key === pricesKey()) {
+      if (needCanary) {
         const id = Object.keys(N.TPL_PRICES.p || {})[0], t = id && (find(id) || (N.TEMPLATES || []).find((x) => x.id === id));
         if (t) {
           let v = 0;
@@ -972,26 +1019,21 @@
           PR.live[id] = [v, null];
           if (!PR.canary) refresh(furn); // pasenusios – rodomos kortelės perpiešiamos be kainų ir skaičiuojamos iš naujo
         } else PR.canary = true;
-        PR.q = ric(run, { timeout: 400 });
+        later(Math.max(30, performance.now() - t0));
         return;
       }
-      let n = 0;
-      do {
-        const el = st.querySelector('[data-tpl] [data-tpp]');
-        if (!el) { PR.q = null; return; }
-        const card0 = el.closest('[data-tpl]'), id = card0.dataset.tpl;
-        const t = find(id) || (N.TEMPLATES || []).find((x) => x.id === id);
-        let v = price(id, furn);
-        if (v == null && t) {
-          try { v = computePrice(t, furn); } catch (e) { v = 0; }
-          (PR.live[id] = PR.live[id] || [null, null])[furn === 'off' ? 1 : 0] = v;
-        }
-        el.removeAttribute('data-tpp');
-        el.textContent = priceTxt(v);
-        if (t && t._s && furn === 'keep') t._s.total = v || null;
-        n++;
-      } while (n < 4 && dl && dl.timeRemaining() > 12);
-      PR.q = ric(run, { timeout: 400 });
+      const card0 = el.closest('[data-tpl]'), id = card0.dataset.tpl;
+      const t = find(id) || (N.TEMPLATES || []).find((x) => x.id === id);
+      let v = price(id, furn);
+      if (v == null && t) {
+        try { v = computePrice(t, furn); } catch (e) { v = 0; }
+        (PR.live[id] = PR.live[id] || [null, null])[furn === 'off' ? 1 : 0] = v;
+      }
+      el.removeAttribute('data-tpp');
+      el.textContent = priceTxt(v);
+      if (t && t._s && furn === 'keep') t._s.total = v || null;
+      PR.busyMs = (PR.busyMs || 0) + (performance.now() - t0); PR.done = (PR.done || 0) + 1;
+      later(Math.max(30, performance.now() - t0));
     };
     if (!PR.q) PR.q = ric(run, { timeout: 400 });
   }

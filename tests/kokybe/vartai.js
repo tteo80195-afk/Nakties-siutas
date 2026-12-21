@@ -12,7 +12,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const env = Object.assign({}, process.env, { OUT }, process.env.KOKYBE_VISI === '1' ? {} : { KOKYBE_GREITAI: '1' });
 const FULL = process.env.KOKYBE_VISI === '1';
 // pilnai (13:50 galutinis): ilgiausi pirmi; vaikščiojimas – vidutinė imtis (8 šablonai; pilna – ~40 min)
-const TESTS = FULL ? [['kokybe-fuzz', '33', '500'], ['kokybe-pasiekiamumas'], ['kokybe-sablonai'], ['kokybe-kliutys'], ['kokybe-vaikscioti', { KOKYBE_VISI: '' }], ['kokybe-kritika31'], ['kokybe-ribos'], ['kokybe-kolonos'], ['kokybe-sprintas'], ['kokybe-variantai'], ['kokybe-katalogas-dialogas'], ['kokybe-namas-matomas'], ['kokybe-telefonas'], ['kokybe-sablonu-galerija'], ['kokybe-statybininkas'], ['kokybe-architektura'], ['kokybe-golden']] : [['kokybe-vaikscioti'], ['kokybe-sablonai'], ['kokybe-pasiekiamumas'], ['kokybe-fuzz', '33', process.env.KOKYBE_VISI === '1' ? '500' : '60'], ['kokybe-kliutys'], ['kokybe-sprintas'], ['kokybe-kolonos'], ['kokybe-ribos'], ['kokybe-kritika31'], ['kokybe-variantai'], ['kokybe-telefonas'], ['kokybe-namas-matomas'], ['kokybe-katalogas-dialogas'], ['kokybe-sablonu-galerija'], ['kokybe-statybininkas'], ['kokybe-architektura'], ['kokybe-golden']];
+const TESTS = FULL ? [['kokybe-fuzz', '33', '500'], ['kokybe-pasiekiamumas'], ['kokybe-sablonai'], ['kokybe-kliutys'], ['kokybe-vaikscioti', { KOKYBE_VISI: '' }], ['kokybe-kritika31'], ['kokybe-ribos'], ['kokybe-kolonos'], ['kokybe-sprintas'], ['kokybe-variantai'], ['kokybe-katalogas-dialogas'], ['kokybe-namas-matomas'], ['kokybe-telefonas'], ['kokybe-sablonu-galerija'], ['kokybe-statybininkas'], ['kokybe-architektura'], ['kokybe-garazas'], ['kokybe-aruodas'], ['kokybe-golden']] : [['kokybe-vaikscioti'], ['kokybe-sablonai'], ['kokybe-pasiekiamumas'], ['kokybe-fuzz', '33', process.env.KOKYBE_VISI === '1' ? '500' : '60'], ['kokybe-kliutys'], ['kokybe-sprintas'], ['kokybe-kolonos'], ['kokybe-ribos'], ['kokybe-kritika31'], ['kokybe-variantai'], ['kokybe-telefonas'], ['kokybe-namas-matomas'], ['kokybe-katalogas-dialogas'], ['kokybe-sablonu-galerija'], ['kokybe-statybininkas'], ['kokybe-architektura'], ['kokybe-garazas'], ['kokybe-aruodas'], ['kokybe-golden']];
 // BAIGTA eilutė → [testas, kritimo pranešimo šablonas]
 const ROWS = [
   ['1', 'V1 kiaurai sienas', 'kokybe-vaikscioti', /^\(1\)/], ['2', 'N1 slaptos durys', 'kokybe-kritika31', /^\(N1\)/], ['2a', 'N2 pro slaptas duris', 'kokybe-pasiekiamumas', /^\(2\)/],
@@ -28,6 +28,9 @@ const ROWS = [
   ['24', 'šablonai rodomi visi, derinių ≥ 5', 'kokybe-sablonu-galerija', /./],
   ['25', 'architektūra: yra / kuriama / 3D / kaina', 'kokybe-architektura', /./],
   ['26', 'variantai: visos kategorijos ≥ 10 skirtingų', 'kokybe-variantai', /^\(C\)/],
+  ['28', 'garažo grindys ir vartai žemės lygyje', 'kokybe-garazas', /./],
+  ['A', 'Aruodas: fasado plotas ≤ perimetras × aukštis', 'kokybe-aruodas', /^\(A\)/], ['B', 'Aruodas: priestato stogas ≤ kraigas', 'kokybe-aruodas', /^\(B\)/],
+  ['D', 'Aruodas: vonios plotas nedeformuoja kaimyno', 'kokybe-aruodas', /^\(D\)/], ['E', 'Aruodas: ištrynus kambarį nelieka baldų', 'kokybe-aruodas', /^\(E\)/], ['H', 'Aruodas: arkinis langas, vitrinos > 4 m', 'kokybe-aruodas', /^\(V\)/],
   ['SV', 'statybininkas: Paprasta ↔ Statybininkams', 'kokybe-statybininkas', /^\(V\)/],
   ['S1-7', 'statybininko bruožai 1–7', 'kokybe-statybininkas', /^S\d/],
   ['k31', 'kritika 31: 0 m², ant kito, aukšto trynimas, trikampis', 'kokybe-kritika31', /^\((Z|A|T)\)/], ['g', 'auksiniai vaizdai', 'kokybe-golden', /./],
@@ -37,7 +40,7 @@ const run = (a) => new Promise((res) => {
   const extra = a.find((x) => typeof x === 'object') || {}, args = a.slice(1).filter((x) => typeof x === 'string');
   const c = spawn(process.execPath, [path.join(T, a[0] + '.js')].concat(args), { env: Object.assign({}, env, extra), cwd: ROOT });
   c.stdout.on('data', (d) => (out += d)); c.stderr.on('data', (d) => (out += d));
-  const kill = setTimeout(() => c.kill('SIGKILL'), 20 * 60000);
+  const kill = setTimeout(() => c.kill('SIGKILL'), (FULL ? 45 : 20) * 60000); // pilnai – ilgesnė riba (fuzz 500, visi šablonai)
   c.on('close', (code) => { clearTimeout(kill); res({ t: a[0], code, s: Math.round((Date.now() - t0) / 1000), last: (out.trim().split('\n').pop() || '').slice(0, 160) }); });
 });
 const pool = async (list, n) => { const q = list.slice(), out = []; await Promise.all(Array.from({ length: n }, async () => { while (q.length) out.push(await run(q.shift())); })); return out; };

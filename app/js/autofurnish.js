@@ -73,7 +73,11 @@
 
   /* ---------- Daiktų duomenys ---------- */
   const DEF = (cat) => N.ITEMS[cat];
-  const sizeOf = (cat, k) => { const c = DEF(cat); const s = c && c.sizes && c.sizes.find((x) => x.k === k); return s || null; };
+  const sizeOf = (cat, k) => {
+    const c = DEF(cat); const s = c && c.sizes && c.sizes.find((x) => x.k === k);
+    if (s || !c || !c.sizes || !c.sizes.some((x) => x.param) || !/^\d{2,3}$/.test(String(k))) return s || null;
+    const b = c.sizes.find((x) => x.param); return { k, name: (k / 100).toLocaleString('lt-LT') + ' m', w: +k, d: b.d, param: true, approx: false }; // parametrinio dydžio šeima (virtuvės moduliai) – bet koks plotis
+  };
   const dimsOf = (cat, k, over) => {
     const c = DEF(cat), s = k ? sizeOf(cat, k) : null;
     return { w: (over && over.w) || (s ? s.w : c.w), d: (over && over.d) || (s ? s.d : c.d), h: (over && over.h) || (s && s.h) || c.h };
@@ -350,6 +354,11 @@
         c.score = fit(c.len) + base(c.legs[0]) + (c.legs.some((l) => l.win && l.dm.w >= 90) ? 40 : 0);
         cands.push(c);
       }
+    }
+    // mažos / siauros virtuvės: trumpesnis (150 / 120 / 90 cm) modulių bėgimas, kad kambarys nelikų be virtuvės
+    for (const sz of ['150', '120', '90']) {
+      if (cands.length) break;
+      for (const c of distinct(R.wallCands('kit-base', { sizes: [sz], allSizes: true, zones: kz, score: (c) => fit(c.dm.w) - R.edgeWins(c.e) * 40 + base(c) }), 12)) cands.push(Object.assign(c, { len: c.dm.w, legs: [c] }));
     }
     if (!cands.length) return R.miss('kit-base', {});
     const commitC = (c) => { if (c.parts) c.parts.forEach((q) => R.commit(q)); else R.commit(c); };
@@ -765,7 +774,12 @@
       R.wall('tech-shelf', { zones: frontZone(60), score: (c) => -c.e.items * 20, optional: true });
     },
     storage(R) { for (let i = 0; i < 2; i++) R.wall('tech-shelf', { zones: frontZone(60), score: (c) => -c.e.items * 30 + c.e.L * 0.02, optional: true }); },
-    wardrobe(R) { for (let i = 0; i < 3; i++) R.wall('closet-system', { zones: frontZone(70), score: (c) => -c.e.items * 30 + cornerScore(c) * 0.2, optional: true }); },
+    wardrobe(R) {
+      let n = 0;
+      for (let i = 0; i < 3; i++) if (R.wall('closet-system', { zones: frontZone(70), score: (c) => -c.e.items * 30 + cornerScore(c) * 0.2, optional: true })) n++;
+      // siaura drabužinė: mažesnė laisva zona priešais (50 cm) – bent viena sistema, kad kambarys nelikų tuščias
+      for (let i = 0; i < 2 && !n; i++) if (R.wall('closet-system', { zones: frontZone(50), score: (c) => -c.e.items * 30 + cornerScore(c) * 0.2, optional: true })) n++;
+    },
     garage(R) {
       const gd = R.doors.filter((d) => d.garage);
       let cars = 0;
@@ -1428,9 +1442,39 @@
     if (fc && fc.removed.length) items = items.filter((it) => !fc.removed.includes(it));
     return { added: items, removed: drop, missing: R.missing, moved, fixed: fc };
   };
+  /**
+   * Šablono kambariai, kuriuose trūksta pagrindinių baldų (kritika 31 b): svetainė ≥ 14 m² be sofos, virtuvė ≥ 7 m² be virtuvės modulių.
+   * Tokio kambario turinys perstatomas automatiškai (visi šablono daiktai ten pakeičiami pilnu išdėstymu). Grąžina pataisytų kambarių skaičių.
+   */
+  N.completeRooms = (p) => {
+    let n = 0; const done = [];
+    for (const r of p.rooms.filter((q) => N.canFurnish(q))) {
+      const items = N.roomItems(p, r), a = N.roomArea(r);
+      const noSofa = r.type === 'living' && a >= 14 && !items.some((it) => /^sofa/.test(it.cat));
+      const noKit = /kitchen/.test(r.type) && a >= 7 && !items.some((it) => /^kit-(base|corner|island|tall)/.test(it.cat) || it.cat === 'island');
+      if (!noSofa && !noKit) continue;
+      try { N.furnishRoom(p, r, { mode: 'replace', noCheck: true }); n++; done.push(r); } catch (e) { console.error('Papildymas', e); }
+    }
+    for (const li of [...new Set(done.map((r) => r.level))]) { try { fcFix(p, li, done.filter((r) => r.level === li).map((r) => r.id)); } catch (e) { console.error('Baldų patikra', e); } }
+    return n;
+  };
+  /**
+   * Našlaičiai: baldai, šviestuvai ir kiti daiktai, kurių centras nepatenka į jokį to paties aukšto kambarį (pvz. kambarys ištrintas, o jo šviestuvai
+   * ir spintelė liko kaboti lauke). opt.all – šalinami ir vartotojo daiktai; kitaip tik sudėti automatiškai. Grąžina pašalintų sąrašą.
+   * Sienos / langai / durys, laiptai ir lauko daiktai (def.outdoor) neliečiami.
+   */
+  N.dropOrphans = (p, opt = {}) => {
+    const rooms = p.rooms.filter((r) => r.pts && r.pts.length >= 3);
+    const segD = (q, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L)) : 0; return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); };
+    const near = (q, r) => G.inPoly(q, r.pts) || r.pts.some((a, i) => segD(q, a, r.pts[(i + 1) % r.pts.length]) <= 30);
+    const gone = p.items.filter((it) => { const c = DEF(it.cat); if (!c || c.stairs || c.outdoor || c.wallItem || (!it.auto && !opt.all)) return false; if (it.level == null) return false; return !rooms.some((r) => r.level === it.level && near([it.x, it.y], r)); });
+    if (gone.length) { const ids = new Set(gone); p.items = p.items.filter((it) => !ids.has(it)); }
+    return gone;
+  };
   /** Visas namas (vidaus patalpos). userItems: 'keep' – vartotojo baldai paliekami, 'replace' – pašalinami. */
   N.furnishHouse = (p, opt = {}) => {
     const res = { added: 0, removed: 0, rooms: 0, missing: [] };
+    try { res.removed += N.dropOrphans(p, { all: opt.userItems === 'replace' }).length; } catch (e) { console.error('Našlaičiai', e); }
     const rooms = p.rooms.filter((r) => N.canFurnish(r)).sort((a, b) => N.roomArea(b) - N.roomArea(a));
     for (const r of rooms) {
       const has = N.roomItems(p, r).some((it) => !it.auto);
@@ -1519,9 +1563,24 @@
         const orig = A.newFromTemplate;
         A.newFromTemplate = function (id, ...a) {
           const r = orig.call(this, id, ...a);
+          try { if (this.p && N.completeRooms) N.completeRooms(this.p); } catch (e) { console.error('Papildymas', e); }
           try { if (this.p && N.reachAll) N.reachAll(this.p, { any: true }); } catch (e) { console.error('Pasiekiamumas', e); }
           return r;
         };
+        // Ištrynus kambarį jo baldai ir šviestuvai nebekaba lauke: prieš istorijos įrašą pašalinami daiktai be kambario (kritika 31 a)
+        if (typeof A.commit === 'function' && !A._orphanHook) {
+          A._orphanHook = true;
+          const oc = A.commit;
+          A.commit = function (...a) {
+            try {
+              const p = this.p, key = p && (p.id || p.name || ''), ids = p ? new Set(p.rooms.map((r) => r.id)) : null;
+              if (p && (!this._ikRooms || this._ikKey !== key) && this.hist && this.hist.last) { try { this._ikRooms = new Set(JSON.parse(this.hist.last).rooms.map((r) => r.id)); this._ikKey = key; } catch (e) { /* be pradinės būsenos */ } }
+              if (p && this._ikRooms && this._ikKey === key && [...this._ikRooms].some((id) => !ids.has(id)) && N.dropOrphans) N.dropOrphans(p, { all: true });
+              if (p) { this._ikRooms = new Set(p.rooms.map((r) => r.id)); this._ikKey = key; }
+            } catch (e) { console.error('Našlaičiai', e); }
+            return oc.apply(this, a);
+          };
+        }
       } else if (Date.now() - t0 > 30000) clearInterval(iv);
     }, 100);
   })();

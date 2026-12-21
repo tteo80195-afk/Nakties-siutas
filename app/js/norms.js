@@ -455,6 +455,9 @@
             fitOk ? `Pakeiskite laiptų ilgį į ~${sg.fitD} cm.` : 'Keiskite laiptų formą ar matmenis.', s.level, null,
             Object.assign({ val: `2h + b = ${n1(sg.rule)} cm`, lim: '60–65 cm' }, fx));
         }
+        // pasukamos pakopos (Lw, Uw; stairs.js N.stairWinder): siauriausias pakopos galas ≥ 10 cm (prielaida – tikslinama), gylis ėjimo linijoje – kaip tiesių
+        if (sg.winder && !sg.winder.ok) add('įspėjimas', 'stairwinder', 'Per siauros pasukamos pakopos', `${geo}; pasukamų pakopų siauriausias galas ${n1(sg.winder.narrow)} cm. Pasukamų pakopų siaurasis galas turėtų būti ne mažesnis kaip ${sg.winder.bMin} cm, kad pėda neslystų.`,
+          'Platinkite laiptus arba rinkitės L ar U formos laiptus su aikštele.', s.level, null, { val: `${n1(sg.winder.narrow)} cm`, lim: `≥ ${sg.winder.bMin} cm` });
         // turėklai: STR 2.02.12:2026 35.3 p. (laiptai ≥ 0,9 m aukščio – su turėklu), 71.1 p. (≥ 0,90 m); STR 2.02.09:2005 47.6 p.
         const RL = sg.rail;
         if (RL && RL.need && !RL.ok) {
@@ -905,7 +908,8 @@
     const I = N.insulOf(p, facPrice);
     const u0 = (U_WALL[ex.structure || 'SIE-01'] || 0.125) * (I.defType === 'wool' ? 1.06 : 1);
     const Rb = 1 / u0 - I.wall0 / 100 / N.INSUL_TYPES[I.defType].lam;
-    return 1 / (Rb + I.wall / 100 / N.INSUL_TYPES[I.type].lam);
+    const u = 1 / (Rb + I.wall / 100 / N.INSUL_TYPES[I.type].lam);
+    return N.Statyb && N.Statyb.uAdj ? N.Statyb.uAdj(p, 'wall', u) : u; // STATYB kabliukas: statybininko pakeisti sluoksniai (statyb-konstrukcijos.js); be p.statyb – tas pats u
   }
   const scaleU = (u0, t0, t, lam) => 1 / (1 / u0 - t0 / 100 / lam + t / 100 / lam);
   /** Numatytieji šiltinimo storiai (cm): mažiausi iš standartinių sąrašų, kuriems sienų, stogo ir grindų U ≤ U(A++)
@@ -1056,11 +1060,12 @@
     const facOf = (i) => { const m = (i >= 1 && ex.upper && N.MAT[ex.upper]) || N.MAT[ex.facade] || {}; return m.price || 'FAS-01'; };
     const uWall = uWallOf(p, facOf(0));
     const rt = N.ROOF_TYPES[p.roof.type] || {};
-    const uRoof = scaleU(rt.green ? 0.11 : p.roof.type === 'mansard' ? 0.13 : 0.12, ins.roof0, ins.roof, LAM_ROOF);
-    const uRoofLow = scaleU(0.12, ins.roof0, ins.roof, LAM_ROOF);
+    const sAdj = (k, u) => (N.Statyb && N.Statyb.uAdj ? N.Statyb.uAdj(p, k, u) : u); // STATYB kabliukas: stogo ir grindų sluoksniai (be p.statyb – nekeičia)
+    const uRoof = sAdj('roof', scaleU(rt.green ? 0.11 : p.roof.type === 'mansard' ? 0.13 : 0.12, ins.roof0, ins.roof, LAM_ROOF));
+    const uRoofLow = sAdj('roof', scaleU(0.12, ins.roof0, ins.roof, LAM_ROOF));
     const fnd = ex.foundation || 'PAM-01';
     const hasBase = levels[0] < 0;
-    const uFloor = scaleU(U_FLOOR[fnd] || 0.15, ins.floor0, ins.floor, LAM_FLOOR), fF = FLOOR_F[fnd] || 0.6;
+    const uFloor = sAdj('floor', scaleU(U_FLOOR[fnd] || 0.15, ins.floor0, ins.floor, LAM_FLOOR)), fF = FLOOR_F[fnd] || 0.6;
 
     const el = { walls: { a: 0, ua: 0 }, roof: { a: 0, ua: 0 }, floor: { a: 0, ua: 0 }, edge: { a: 0, ua: 0, len: 0 }, windows: { a: 0, ua: 0 }, doors: { a: 0, ua: 0 }, garage: { a: 0, ua: 0 } };
     // ur – norminis U(A++) tai pačiai atitvarai (STR 2.01.02:2016 6 lentelė) Henv(A++) palyginimui (2 priedo 88 p.)

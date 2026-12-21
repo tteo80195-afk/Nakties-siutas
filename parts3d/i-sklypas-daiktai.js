@@ -7,7 +7,7 @@
 (function () {
   const N = window.N = window.N || {}, T = window.THREE;
   if (!T) return;
-  const G = N.G;
+  const G = N.G, SK_ = {};
   // FABLE šaltinis (4838f1b): k – kainos (ekon./vid./prem. €), v – variantai [pavadinimas, spalva, spalva2], m – matmenys m
   const FABLE = {"grindys-terasine-lenta":{"n":"Terasinės lentos (WPC ar mediena)","k":[45,80,140],"v":[["Maumedis","#B98452",null],["Termo uosis","#6E4526",null],["WPC pilka","#7B7D80",null],["WPC ruda","#6B4A34",null],["WPC antracitas","#3A3C3F",null],["Tikmedis","#A8733F",null]],"m":null,"u":"m2"},"kubilas-lauko":{"n":"Lauko kubilas","k":[1500,3000,5500],"v":[["Eglė","#D9B98A","#2B2B2B"],["Termo mediena","#7A4E2E","#2B2B2B"],["Maumedis","#B98452","#2B2B2B"],["Juoda WPC","#232426","#B9BDC2"],["Pilka WPC","#77797C","#F1F1EE"],["Raudonasis kedras","#A65A36","#2B2B2B"]],"m":[2,2,1.1],"u":"vnt"},"baseinas-lauko":{"n":"Lauko baseinas","k":[15000,30000,60000],"v":[["Žydra danga","#4FB3D9",null],["Balta danga","#DDF1F5",null],["Smėlio danga","#9FD3C7",null],["Pilka danga","#6F9FAE",null],["Tamsiai mėlyna mozaika","#1F5F99",null],["Juoda (veidrodinis)","#1D3B45",null]],"m":[8,4,1.5],"u":"vnt"},"lauko-virtuve":{"n":"Lauko virtuvė su kepsnine","k":[1500,4500,12000],"v":[["Betonas ir nerūdijantis plienas","#A3A39F","#B9BDC2"],["Juodas plienas ir medis","#1F2022","#A8733F"],["Baltas tinkas ir akmuo","#EFEDE8","#8C8579"],["Klinkerio plytos","#9C4A35","#3A3D41"],["Antracitas ir granitas","#3A3D41","#55585C"],["Smėlio akmuo","#C7A77D","#6B4A34"]],"m":[3,0.75,0.95],"u":"vnt"},"pergola":{"n":"Pergola / pavėsinė","k":[1500,4000,10000],"v":[["Antracito aliuminis","#3A3D41",null],["Baltas aliuminis","#F2F2EF",null],["Maumedis","#B98452",null],["Termo mediena","#6E4526",null],["Juoda","#1C1D1F",null],["Pilka","#8B8E92",null]],"m":[4,3,2.6],"u":"vnt"},"lauzaviete":{"n":"Laužavietė","k":[150,600,2000],"v":[["Corten plienas","#8A4B2A",null],["Juodas plienas","#1F2022",null],["Betonas","#A3A39F",null],["Lauko akmuo","#8C8579",null],["Klinkeris","#9C4A35",null],["Nerūdijantis plienas","#B9BDC2",null]],"m":[1.2,1.2,0.45],"u":"vnt"},"siltnamis":{"n":"Šiltnamis / oranžerija","k":[500,2000,6000],"v":[["Sidabro aliuminis","#B9BDC2",null],["Antracitas","#3A3D41",null],["Juodas","#1C1D1F",null],["Baltas","#F2F2EF",null],["Žalias","#2F5B41",null],["Medinis karkasas","#B98452",null]],"m":[3,4,2.4],"u":"vnt"},"zaidimu-aikstele":{"n":"Vaikų žaidimų aikštelė","k":[400,1500,5000],"v":[["Natūralus medis, žalia","#C89F6A","#4E9A55"],["Natūralus medis, mėlyna","#C89F6A","#3B7FC4"],["Natūralus medis, raudona","#C89F6A","#C4443B"],["Natūralus medis, geltona","#C89F6A","#E2B93B"],["Pilkas medis, mėtinė","#8E877C","#8FCFB8"],["Baltas medis, rožinė","#EFEDE8","#E3A3B0"]],"m":[4,3,2.8],"u":"vnt"},"ev-ikrovimo-stotele":{"n":"Elektromobilio įkrovimo stotelė","k":[600,1100,2200],"v":[["Balta","#F2F2EF",null],["Juoda","#1C1D1F",null],["Antracitas","#3A3D41",null],["Sidabrinė","#B9BDC2",null],["Grafitas","#55595E",null],["Smėlio","#CDBFA6",null]],"m":[0.25,0.15,0.4],"u":"vnt"},"robotas-vejapjove":{"n":"Robotas vejapjovė su stotele","k":[600,1200,2500],"v":[["Pilka","#6E7074",null],["Juoda","#1C1D1F",null],["Oranžinė","#E0752B",null],["Žalia","#3E8A4A",null],["Balta","#F2F2EF",null],["Raudona","#B8322C",null]],"m":[0.6,0.45,0.28],"u":"vnt"}};
   const TYPES = [
@@ -44,7 +44,7 @@
     }
     return MC.get(k);
   };
-  const WATER = (c, tier) => mat(c, { roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.82 }, tier);
+  const WATER = (c, tier) => (N.SkDaiktai && N.SkDaiktai.waterMat ? N.SkDaiktai.waterMat(c, tier) : mat(c, { roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.82 }, tier));
   const B = (g, m, x0, y0, z0, x1, y1, z1) => { const me = new T.Mesh(new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m); me.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); me.castShadow = me.receiveShadow = true; g.add(me); return me; };
   const CY = (g, m, x, y, z, r, h, seg, r2) => { const me = new T.Mesh(new T.CylinderGeometry(r2 == null ? r : r2, r, h, seg || 24), m); me.position.set(x, y + h / 2, z); me.castShadow = me.receiveShadow = true; g.add(me); return me; };
   const SPH = (g, m, x, y, z, r, sx, sy, sz) => { const me = new T.Mesh(new T.SphereGeometry(r, 16, 12), m); me.position.set(x, y, z); me.scale.set(sx || 1, sy || 1, sz || 1); me.castShadow = true; g.add(me); return me; };
@@ -53,24 +53,16 @@
   /* ---------- modeliai (w, d, h – metrai; g centras ant žemės, y aukštyn) ---------- */
   const FX = {};
   FX['sk-baseinas'] = (g, w, d, h, c) => {
-    const c2 = col2('baseinas-lauko', c) || lighten(c, -0.4), rim = mat('#d8d4cb', { roughness: 0.85 }), cl = mat('#a9a69f', { roughness: 0.9 });
-    const rw = 0.32, H = h, hw = w / 2, hd = d / 2;
-    B(g, cl, -hw, 0, -hd, hw, H - 0.1, hd); // korpusas (apdaila)
+    const c2 = col2('baseinas-lauko', c) || lighten(c, -0.4), rim = N.SkDaiktai.stoneMat ? N.SkDaiktai.stoneMat('#d8d4cb', 'rim') : mat('#d8d4cb', { roughness: 0.85 }), cl = mat('#a9a69f', { roughness: 0.9 });
+    const rw = 0.32, H = Math.max(h, 0.5), hw = w / 2, hd = d / 2, iw = w - 2 * rw, id = d - 2 * rw;
+    if (N.SkDaiktai.poolBody) N.SkDaiktai.poolBody(g, w, d, H, rw, c, cl);
+    else { B(g, cl, -hw, 0, -hd, hw, H - 0.1, hd); B(g, mat(c2, { roughness: 0.5 }), -iw / 2, H - 0.12, -id / 2, iw / 2, H - 0.1, id / 2); }
     B(g, rim, -hw - 0.02, H - 0.1, -hd - 0.02, hw + 0.02, H, -hd + rw); B(g, rim, -hw - 0.02, H - 0.1, hd - rw, hw + 0.02, H, hd + 0.02);
     B(g, rim, -hw - 0.02, H - 0.1, -hd + rw, -hw + rw, H, hd - rw); B(g, rim, hw - rw, H - 0.1, -hd + rw, hw + 0.02, H, hd - rw);
-    const iw = w - 2 * rw, id = d - 2 * rw;
-    B(g, mat(c2, { roughness: 0.5 }), -iw / 2, H - 0.12, -id / 2, iw / 2, H - 0.1, id / 2); // vidinis dugnas (tamsesnis atspalvis)
+    for (let i = 0; i < 6; i++) B(g, mat('#cfc9bd', { roughness: 0.9 }, 'high'), -hw - 0.025, H - 0.1, -hd + 0.4 + i * (d - 0.8) / 5 - 0.01, -hw + 0.0, H + 0.002, -hd + 0.4 + i * (d - 0.8) / 5 + 0.01); // siūlės tarp apvado plokščių
     const wp = new T.Mesh(new T.PlaneGeometry(iw, id), WATER(c)); wp.rotation.x = -Math.PI / 2; wp.position.y = H - 0.07; g.add(wp);
-    B(g, mat(c, { roughness: 0.45 }), -iw / 2, H - 0.1, -id / 2, iw / 2, H - 0.075, -id / 2 + 0.04); // vandens kraštas
-    // med: kopėčios, laipteliai, skimeriai
-    const ch = mat('#c7cbd0', { roughness: 0.2, metalness: 0.9 }, 'med');
-    for (const sz of [-0.2, 0.2]) { CY(g, ch, hw - rw / 2 - 0.02, H, sz, 0.018, 0.5, 8); CY(g, ch, hw - rw / 2 - 0.02 - 0.0, H - 0.4, sz + 0.0, 0.015, 0.4, 8); }
-    B(g, mat('#6a6c70', {}, 'med'), -iw / 2, H - 0.12, id / 2 - 0.9, -iw / 2 + 0.9, H - 0.06, id / 2); // laipteliai kampe
     B(g, mat('#2c2f33', { roughness: 0.6 }, 'med'), -0.4, H, -hd + 0.04, 0.4, H + 0.01, -hd + 0.2); // skimerio dangtis
-    // high: plytelių juosta ir povandeninės lempos (naktį šviečia)
-    B(g, mat(lighten(c, 0.35), { roughness: 0.3 }, 'high'), -iw / 2 + 0.001, H - 0.19, -id / 2, iw / 2 - 0.001, H - 0.1, -id / 2 + 0.01);
-    B(g, mat(lighten(c, 0.35), { roughness: 0.3 }, 'high'), -iw / 2 + 0.001, H - 0.19, id / 2 - 0.01, iw / 2 - 0.001, H - 0.1, id / 2);
-    for (const sx of [-1, 0, 1]) CY(g, mat('#f6f0de', { glow: '#9fe3ff', roughness: 0.3 }, 'high'), sx * iw * 0.3, H - 0.11, id / 2 - 0.02, 0.07, 0.015, 14);
+    for (const sx of [-1, 0, 1]) { const lm = CY(g, mat('#f6f0de', { glow: '#9fe3ff', roughness: 0.3 }, 'high'), sx * iw * 0.3, H - 0.38, id / 2 - 0.02, 0.07, 0.015, 14); lm.rotation.x = Math.PI / 2; }
   };
   FX['sk-pergola'] = (g, w, d, h, c) => {
     const m = mat(c, { roughness: 0.5, metalness: /^#(3A3D41|F2F2EF|1C1D1F|8B8E92)$/i.test(c) ? 0.35 : 0 });
@@ -220,7 +212,8 @@
     });
     // terasinės lentos: N.MAT out-deck-* (FABLE grindys-terasine-lenta)
     const f = FABLE['grindys-terasine-lenta'];
-    if (f && N.MAT) f.v.forEach((v, i) => { const id = 'out-deck-fb' + (i + 1); if (!N.MAT[id]) Object.defineProperty(N.MAT, id, { enumerable: false, writable: true, configurable: true, value: { id, group: 'out', name: 'Terasinė lenta – ' + v[0], short: v[0], tex: 'deck', color: v[1].toLowerCase(), price: 'APL-06', mult: /WPC/.test(v[0]) ? 1.25 : /Tik|Termo/.test(v[0]) ? 1.4 : 1, fable: 'grindys-terasine-lenta' } }); });
+    const DECK_EXTRA = [['Termo pušis', '#8a5a34', 1.35], ['Termo uosis tamsus', '#5a3920', 1.45], ['Bambukas', '#c9a56a', 1.1], ['Garapa', '#9c6b3b', 1.5], ['Ipė', '#5b3c26', 1.8], ['WPC smėlio', '#c3ad8a', 1.25], ['WPC šviesiai pilka', '#a2a4a7', 1.25], ['WPC juoda', '#2a2b2d', 1.3], ['Akacija', '#b08a4e', 1.2], ['Senintas tikmedis', '#8f8374', 1.7]];
+    if (f && N.MAT) f.v.concat(DECK_EXTRA.map((e) => [e[0], e[1], null, e[2]])).forEach((v, i) => { const id = 'out-deck-fb' + (i + 1); if (!N.MAT[id]) Object.defineProperty(N.MAT, id, { enumerable: false, writable: true, configurable: true, value: { id, group: 'out', name: 'Terasinė lenta – ' + v[0], short: v[0], tex: 'deck', color: v[1].toLowerCase(), price: 'APL-06', mult: v[3] || (/WPC/.test(v[0]) ? 1.25 : /Tik|Termo/.test(v[0]) ? 1.4 : 1), fable: 'grindys-terasine-lenta' } }); });
     return true;
   }
   register();

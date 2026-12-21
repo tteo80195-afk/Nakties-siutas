@@ -14,7 +14,7 @@
   const eur = (v) => (v == null ? '–' : N.fmtN ? N.fmtN(v, 0) + ' €' : Math.round(v) + ' €');
   const sgn = (v) => (v > 0 ? '+' : '') + eur(v);
   const A = () => N.App;
-  const ST = { key: '', msg: '', roof: { ckind: null, row: null, col: 0 }, fac: { fkind: null, row: null, col: 0, scope: 'zone' }, fence: { row: null }, sky: 'sky-78x118', chim: 'brick', att: { kind: 'balcony' }, eq: { kind: 'heatpump', side: 'S', var: 'balta' } };
+  const ST = { key: '', msg: '', roof: { ckind: null, row: null, col: 0 }, fac: { fkind: null, row: null, col: 0, scope: 'zone' }, fence: { row: null }, sky: 'sky-78x118', chim: 'brick', att: { kind: 'balcony' }, eq: { kind: 'heatpump', side: 'S', var: 'balta' }, ar: { type: 'balcony', variant: null, side: 'S', corner: 'SE' } };
 
   /* ---------- bendri ---------- */
   const selKey = (s) => [s.kind, s.id || s.key || '', s.role || ''].join('|');
@@ -152,6 +152,27 @@
         h += `<p class="mu">${esc(sm.n + ' ' + t('modulių') + ' · ' + sm.kW + ' kW · ' + sm.area + ' m²')}${sm.n ? '' : ' – ' + esc(t('tinkamo šlaito nėra'))}</p>`;
       }
     }
+    /* kraigo kryptis (kritikas 31): pasukti 90° – išilgai / skersai; frontonų pusė pasikeičia (visiems šlaitiniams tipams, pagrindiniam ir dalims) */
+    if (!((N.ROOF_TYPES[rec.type] || {}).flat) && I.roofs.setRidge) {
+      const RO4 = N.RoofGeo.roofObj(p, sel.id), cr = (RO4 && RO4.ridge) || 'auto';
+      h += `<div class="f">${esc(t('Kraigo kryptis'))}</div><div class="chips">` + [['auto', 'Automatiškai'], ['along', 'Išilgai (ilgesnės pusės)'], ['across', 'Skersai (pasukta 90°)']].map(([k, n]) => `<button class="chip${k === cr ? ' on' : ''}" data-act="ridge-dir" data-id="${k}">${esc(t(n))}</button>`).join('') + '</div>';
+    }
+    /* tūrio dalies kraigo aukštis: kraigas žemesnis už įprastą (pvz. šoninis −0,6 m); taip pat kraigas niekada nebūna aukščiau pagrindinio (roofgeo) */
+    if (pitched && sel.id !== 'main') {
+      const RO3 = N.RoofGeo.roofObj(p, sel.id);
+      h += `<label class="f">${esc(t('Kraigas žemesnis už įprastą, cm'))}<input type="number" step="10" min="0" max="300" data-act="ridge-drop" value="${RO3 && RO3.ridgeDrop ? RO3.ridgeDrop : 0}"></label>`;
+      if (rec.rec && rec.rec.ridgeAdjusted) h += `<p class="mu">${esc(t('Nuolydis sumažintas iki') + ' ' + rec.rec.ridgeAdjusted.to + '° (' + t('kraigas ne aukščiau pagrindinio') + ')')}</p>`;
+    }
+    /* terasos variantai (≥ 10) ant plokščio stogo */
+    if (!pitched && ((N.ROOF_TYPES[rec.type] || {}).flat) && rec.type !== 'terrace' && I.roofs.setDeckVariant) {
+      const RO2 = N.RoofGeo.roofObj(p, sel.id), cv = RO2 && RO2.deck && RO2.deck.variant;
+      h += `<div class="f">${esc(t('Terasos variantai'))} (${I.roofs.deckVariants.length})</div><div class="chips">` + I.roofs.deckVariants.map((v) => `<button class="chip${v.id === cv ? ' on' : ''}" data-act="deck-var" data-id="${v.id}">${esc(t(v.name))}</button>`).join('') + '</div>';
+    }
+    /* mansarda su skirtingais nuolydžiais (≥ 10 variantų) */
+    if (sel.id === 'main' && I.roofs.setMansard) {
+      const cm = p.roof && p.roof.type === 'mansard' ? (p.roof.mansard || {}).variant || 'klasikine' : '';
+      h += `<h3>${esc(t('Mansarda su skirtingais nuolydžiais'))} (${I.roofs.mansardVariants.length})</h3><div class="chips">` + I.roofs.mansardVariants.map((v) => `<button class="chip${v.id === cm ? ' on' : ''}" data-act="mansard-var" data-id="${v.id}">${esc(t(v.name))}</button>`).join('') + '</div>';
+    }
     /* karnizų apdaila (pakalės, vėjalentės) */
     if (pitched && sel.id === 'main') {
       const SO = [['', 'Numatytoji'], ['fac-wood-natural', 'Mediena'], ['fac-wood-grey', 'Pilka mediena'], ['fac-paint-white', 'Balta']], FC = [['#3a3d41', 'Grafitas'], ['#f1f0ea', 'Balta'], ['#45322e', 'Ruda'], ['#8d9094', 'Pilka']];
@@ -159,6 +180,7 @@
       h += `<h3>${esc(t('Karnizų apdaila'))}</h3><div class="f">${esc(t('Pakalės (po iškyša)'))}</div><div class="chips">` + SO.map(([id, n]) => { const d = null; return `<button class="chip${id === (ex.soffit || '') ? ' on' : ''}" data-act="soffit" data-id="${esc(id)}">${esc(t(n))}${d && d.ok && d.delta ? ' ' + sgn(d.delta) : ''}</button>`; }).join('') + `</div><div class="f">${esc(t('Vėjalentės ir latakai'))}</div><div class="chips">` + FC.map(([hex, n]) => `<button class="chip${hex === (ex.fasciaColor || '#3a3d41') ? ' on' : ''}" data-act="fascia" data-id="${hex}">${sw(hex)}${esc(t(n))}</button>`).join('') + '</div>';
     }
     /* priestatai */
+    if (sel.id === 'main' && N.IsoreArch) h += archBlock(p);
     if (sel.id === 'main' && I.attach) h += attachBlock(p);
     if (sel.id === 'main' && N.Core.facade.equip) h += equipBlock(p);
     return h;
@@ -174,6 +196,22 @@
     h += `<label class="f">${esc(t('Pusė'))}<select data-act="att-side">${Object.keys(SIDES).map((k) => opt(k, t(SIDES[k]), k === (ST.att.side || 'S'))).join('')}</select></label>`;
     h += `<label class="f">${esc(t('Plotis, cm'))}<input type="number" step="10" min="100" max="1200" data-act="att-w" value="${ST.att.w || K[ST.att.kind].w}"></label><label class="f">${esc(t('Gylis, cm'))}<input type="number" step="10" min="60" max="800" data-act="att-d" value="${ST.att.d || K[ST.att.kind].d}"></label>`;
     h += `<button class="btn" data-act="att-add">${esc(t('Pridėti'))}</button>`;
+    return h;
+  }
+  /* architektūriniai priestatai (N.IsoreArch): balkonas, prancūziškas balkonas, erkeris, prieangis, pergolė, stoginė, žiemos sodas, kampinis / panoraminis langas – ≥ 10 variantų kiekvienas */
+  function archBlock(p) {
+    const A = N.IsoreArch, T = A.types, S = ST.ar, TY = T[S.type], vs = TY.variants, cur = vs.find((v) => v.id === S.variant) || vs[0];
+    S.variant = cur.id;
+    let h = `<h3>${esc(t('Architektūriniai priestatai'))}</h3>`;
+    const L = A.list(p);
+    h += L.length ? '<ul class="mu">' + L.map((r) => `<li>${esc(t(T[r.type].name))} – ${esc(t(A.variantOf(r.type, r.variant).name))} · ${Math.round(r.w)}×${Math.round(r.d)} cm <button class="btn sm" data-act="ar-del" data-id="${esc(r.id)}">${esc(t('Pašalinti'))}</button></li>`).join('') + '</ul>' : `<p class="mu">${esc(t('Priestatų nėra'))}</p>`;
+    h += `<label class="f">${esc(t('Tipas'))}<select data-act="ar-type">${Object.keys(T).map((k) => opt(k, T[k].name, k === S.type)).join('')}</select></label>`;
+    h += `<label class="f">${esc(t('Variantas'))} (${vs.length})<select data-act="ar-var">${vs.map((v) => opt(v.id, v.name, v.id === cur.id)).join('')}</select></label>`;
+    if (S.type === 'cornerwin') h += `<label class="f">${esc(t('Kampas'))}<select data-act="ar-corner">${['SE', 'SW', 'NE', 'NW'].map((k) => opt(k, k, k === S.corner)).join('')}</select></label>`;
+    else h += `<label class="f">${esc(t('Pusė'))}<select data-act="ar-side">${Object.entries({ S: 'Pietų', N: 'Šiaurės', E: 'Rytų', W: 'Vakarų' }).map(([k, n]) => opt(k, t(n), k === S.side)).join('')}</select></label>`;
+    h += `<button class="btn" data-act="ar-add">${esc(t('Pridėti'))}</button>`;
+    const c = L.length ? linesCost(A.lines(p)) : 0;
+    if (c) h += `<p class="mu">${esc(t('Priestatų kaina'))}: ~${eur(c)} (${esc(t('prielaida – tikslinama'))})</p>`;
     return h;
   }
   /* įrenginiai ant fasado (FABLE: šilumos siurblys, kondicionierius, apsaugos kameros / sirena) */
@@ -228,8 +266,13 @@
     }
     if (a === 'solar') { p.exterior = p.exterior || {}; if (b.dataset.id) p.exterior.solar = Object.assign({}, p.exterior.solar, { variant: b.dataset.id, fable: 'saules-elektrine' }); else delete p.exterior.solar; p._rev = (p._rev || 0) + 1; return done(''); }
     if (a === 'solar-kw') { p.exterior = p.exterior || {}; if (p.exterior.solar) { if (+b.dataset.k) p.exterior.solar.kW = +b.dataset.k; else delete p.exterior.solar.kW; p._rev = (p._rev || 0) + 1; } return done(''); }
+    if (a === 'deck-var') { const r = I.roofs.setDeckVariant(p, b.dataset.id, sel.id); return done(r.ok ? '' : t(r.why)); }
+    if (a === 'mansard-var') { const r = I.roofs.setMansard(p, b.dataset.id); return done(r.ok ? '' : t(r.why)); }
+    if (a === 'ridge-dir') { const r = I.roofs.setRidge(p, b.dataset.id, sel.id); return done(r.ok ? '' : t(r.why)); }
     if (a === 'rail') { I.railings.setStyle(p, b.dataset.id); return done(''); }
     if (a === 'att-add') { const r = I.attach.add(p, { kind: ST.att.kind, side: ST.att.side || 'S', w: ST.att.w, d: ST.att.d, level: ST.att.kind === 'balcony' ? (ST.att.low ? 0 : Math.max(1, N.topLevel(p))) : undefined, raised: !!(ST.att.kind === 'balcony' && ST.att.low) }); return done(r.ok ? t('Pridėta') : r.why); }
+    if (a === 'ar-add') { const r = N.IsoreArch.add(p, { type: ST.ar.type, variant: ST.ar.variant, side: ST.ar.side, corner: ST.ar.corner }); return done(r.ok ? t('Priestatas pridėtas') : t(r.why)); }
+    if (a === 'ar-del') { N.IsoreArch.remove(p, b.dataset.id); return done(''); }
     if (a === 'eq-add') { const r = N.Core.facade.equip.add(p, { kind: ST.eq.kind, side: ST.eq.side, var: ST.eq.var }); return done(r.ok ? t('Įrenginys pridėtas') : t(r.why)); }
     if (a === 'eq-del') { N.Core.facade.equip.remove(p, b.dataset.id); return done(''); }
     if (a === 'eq-var') { ST.eq.var = b.dataset.id; return done(''); }
@@ -248,11 +291,16 @@
     else if (a === 'chim') ST.chim = el.value;
     else if (a === 'att-kind') { ST.att.kind = el.value; ST.att.w = null; ST.att.d = null; }
     else if (a === 'att-side') ST.att.side = el.value;
+    else if (a === 'ar-type') { ST.ar.type = el.value; ST.ar.variant = null; }
+    else if (a === 'ar-var') ST.ar.variant = el.value;
+    else if (a === 'ar-side') ST.ar.side = el.value;
+    else if (a === 'ar-corner') ST.ar.corner = el.value;
     else if (a === 'eq-kind') ST.eq.kind = el.value;
     else if (a === 'eq-side') ST.eq.side = el.value;
     else if (a === 'att-lvl') ST.att.low = el.value === 'low';
     else if (a === 'att-w') ST.att.w = +el.value || null;
     else if (a === 'att-d') ST.att.d = +el.value || null;
+    else if (a === 'ridge-drop') { const RO = N.RoofGeo.roofObj(p, sel.id); if (RO) { const v = Math.max(0, Math.min(300, +el.value || 0)); if (v) RO.ridgeDrop = v; else delete RO.ridgeDrop; p._rev = (p._rev || 0) + 1; if (N.App && N.App.commit) N.App.commit(); } }
     else return false;
     N.ItemPanel.refresh();
     return true;

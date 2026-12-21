@@ -77,7 +77,18 @@
     const Sh = N.Shell, A = Sh && Sh.app, v = A && A.v3, main = $('#main');
     if (!v || !v.setFrame || !main) return null;
     let f = null;
-    if (!main.classList.contains('walk') && !Sh._swap && !phone()) {
+    if (phone() && !main.classList.contains('walk')) { // telefonas: namas tarp 3D juostos ir atidaryto lapo, su paraštėmis (nekertamas šonuose)
+      const R = $('#v3').getBoundingClientRect(), bar = $('#v3 .v3bar'), B = bar ? bar.getBoundingClientRect() : null, hd = $('#mshead');
+      if (R.width > 0 && R.height > 0) {
+        const W = R.width, H = R.height, y0 = B && B.height ? Math.max(0, B.bottom - R.top + 4) : 0;
+        let y1 = H;
+        if (document.body.dataset.ms && hd && !hd.hidden) { const T = hd.getBoundingClientRect(); if (T.height) y1 = Math.min(y1, T.top - R.top - 6); }
+        if (y1 - y0 > 80) f = { dx: 0, dy: (y0 + y1) / 2 - H / 2, w: W * 0.84, h: (y1 - y0) * 0.84 };
+      }
+      v.setFrame(f);
+      return f;
+    }
+    if (!main.classList.contains('walk') && !Sh._swap) {
       const R = $('#v3').getBoundingClientRect(), bar = $('#v3 .v3bar'), B = bar ? bar.getBoundingClientRect() : null;
       if (R.width > 0 && R.height > 0) {
         const W = R.width, H = R.height;
@@ -218,8 +229,17 @@
     const key = (A.p._rev || 0) + '|' + (A.p.id || '');
     if (E._shot && E._shot.key === key) return E._shot.url;
     let url = '';
-    const fs = v._fs;
-    try { v._fs = null; url = v.snapshot(640, 400); } catch (e) { url = ''; } finally { v._fs = fs; v.dirty = true; }
+    const fs = v._fs, o = v.orbit, cam = v.cam, asp = cam && cam.aspect, fp = v._fitPose;
+    const save = o && o.target && v.mode === 'orbit' && v.fitView && v._applyOrbit ? { t: o.target.clone(), th: o.theta, ph: o.phi, r: o.radius } : null;
+    try {
+      v._fs = null;
+      if (save) { cam.aspect = 1.6; cam.updateProjectionMatrix(); v.fitView(); } // namas visas 16:10 kadre, nepriklausomai nuo ekrano
+      url = v.snapshot(640, 400);
+    } catch (e) { url = ''; } finally {
+      v._fs = fs;
+      if (save) { o.target.copy(save.t); o.theta = save.th; o.phi = save.ph; o.radius = save.r; cam.aspect = asp; cam.updateProjectionMatrix(); v._applyOrbit(); v._fitPose = fp; }
+      v.dirty = true;
+    }
     if (url && url.length > 2000) E._shot = { key, url };
     return url;
   }
@@ -295,9 +315,101 @@
     const m = sel.value;
     box.querySelectorAll('[data-eklv]').forEach((b) => { const on = b.dataset.eklv === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     const hide = !!(sel.hidden || ps.hidden);
-    if (box.hidden !== hide) box.hidden = hide;
+    if (box.hidden !== hide) { box.hidden = hide; placeUnderStrip(); }
   }
   E.syncLv = syncLv;
+
+  /* ---------- 7) Kritikas 31: apkeistas vaizdas (2D didelis, 3D langelyje) – 3D langelį galima suskleisti ir tempti;
+     planas kadruojamas taip, kad langelis nedengtų namo (N.Shell.planInsets). ---------- */
+  const swapOn = () => { const m = $('#main'); return !!(m && m.classList.contains('swap') && !m.classList.contains('walk')) && !phone(); };
+  function swapUI() {
+    const v3 = $('#v3');
+    if (!v3 || $('#ekSwFold')) return;
+    const f = document.createElement('button');
+    f.type = 'button'; f.id = 'ekSwFold'; f.className = 'ek-swf';
+    f.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>${esc(t('Suskleisti 3D'))}</span>`;
+    f.addEventListener('click', (e) => { e.stopPropagation(); setV3Min(!$('#main').classList.contains('ek-v3min')); });
+    v3.appendChild(f);
+    const rs = document.createElement('div');
+    rs.id = 'ekSwRs'; rs.className = 'ek-swrs'; rs.setAttribute('role', 'separator'); rs.tabIndex = 0;
+    rs.setAttribute('aria-label', t('Keisti 3D langelio dydį (tempkite arba rodyklės)')); rs.title = t('Tempkite, kad pakeistumėte 3D langelio dydį');
+    v3.appendChild(rs);
+    const Sh = () => N.Shell;
+    const done = () => { const S = Sh(), A = N.App; if (!S) return; S.apply(true); if (A && A.v3) A.v3.resize(); if (A && A.plan) A.plan.fit(); };
+    rs.addEventListener('pointerdown', (e) => {
+      const S = Sh(); if (!S || !S.ins) return;
+      e.preventDefault(); e.stopPropagation(); rs.setPointerCapture(e.pointerId); rs.classList.add('on');
+      const R = v3.getBoundingClientRect(), dx = R.right - e.clientX, dy = e.clientY - R.top;
+      const mv = (ev) => { S.ins.w = ev.clientX + dx - R.left; S.ins.h = R.bottom - (ev.clientY - dy); S.apply(false); const A = N.App; if (A && A.v3) A.v3.resize(); };
+      const up = () => { rs.classList.remove('on'); rs.removeEventListener('pointermove', mv); rs.removeEventListener('pointerup', up); rs.removeEventListener('pointercancel', up); done(); };
+      rs.addEventListener('pointermove', mv); rs.addEventListener('pointerup', up); rs.addEventListener('pointercancel', up);
+    });
+    rs.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: [40, 0], ArrowLeft: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key], S = Sh();
+      if (!d || !S || !S.ins) return;
+      e.preventDefault(); e.stopPropagation(); S.ins.w += d[0]; S.ins.h += d[1]; done();
+    });
+  }
+  function setV3Min(on) {
+    const m = $('#main'), f = $('#ekSwFold');
+    if (!m) return;
+    m.classList.toggle('ek-v3min', !!on);
+    if (f) { f.setAttribute('aria-expanded', String(!on)); f.title = on ? t('Išskleisti 3D langelį') : t('Suskleisti 3D langelį'); const sp = f.querySelector('span'); if (sp) sp.textContent = on ? t('3D vaizdas') : t('Suskleisti 3D'); f.querySelector('path').setAttribute('d', on ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'); }
+    try { if (N.LS) N.LS.set('nk-ek-v3min', on ? 1 : null); } catch (e) { /* privatus režimas */ }
+    const A = N.App;
+    setTimeout(() => { if (A && A.v3) A.v3.resize(); if (A && A.plan && A.p) A.plan.fit(); }, 30);
+  }
+  E.setV3Min = setV3Min;
+  function patchInsets() {
+    const Sh = N.Shell;
+    if (!Sh || Sh._ekIns || !Sh.planInsets) return;
+    Sh._ekIns = true;
+    const pi0 = Sh.planInsets;
+    Sh.planInsets = function () {
+      const r = pi0.apply(this, arguments);
+      if (!swapOn()) return r;
+      const cv = $('#cv'), v3 = $('#v3');
+      if (!cv || !v3) return r;
+      const C = cv.getBoundingClientRect(), V = v3.getBoundingClientRect();
+      if (!C.width || !V.width) return r;
+      const top = Math.max(r.t, 46), right = Math.max(r.r, 62);
+      const iw = V.right - C.left + 12, ih = C.bottom - V.top + 12; // 3D langelis – apačioje kairėje
+      const aR = (C.width - iw - right) * (C.height - top - 16), aA = (C.width - 16 - right) * (C.height - ih - top); // namas dešiniau arba virš langelio
+      return aR >= aA ? Object.assign({}, r, { l: Math.max(r.l, iw), t: top, r: right }) : Object.assign({}, r, { b: Math.max(r.b, ih), t: top, r: right });
+    };
+  }
+
+  /* ---------- 8) Kritikas 31: grįžus iš „Pirmu / Trečiu asmeniu“ – atkuriamas prieš tai atidarytas lapas (telefonas) ir 2D langelis ---------- */
+  function watchWalk() {
+    const m = $('#main');
+    if (!m) return;
+    let was = m.classList.contains('walk'), before = null;
+    new MutationObserver(() => {
+      const w = m.classList.contains('walk');
+      if (w === was) return;
+      was = w;
+      if (w) { before = { ms: document.body.dataset.ms || '', off: N.Shell && N.Shell.ins ? N.Shell.ins.off : null }; return; }
+      const b = before; before = null;
+      setTimeout(() => {
+        if (b && b.ms && phone() && N.Screens && !document.body.dataset.ms) N.Screens.sheet(b.ms);
+        const S = N.Shell, A = N.App;
+        if (b && S && S.ins && b.off === false && S.ins.off) S.setInset({ off: false }, false);
+        if (A && A.plan && A.p) { try { A.plan.fit(); } catch (e) { /* planas dar nepasiruošęs */ } }
+      }, 80);
+    }).observe(m, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  /* ---------- 9) Kritikas 31: įspėjimas kainos juostoje (#pwarn) – atskiroje eilutėje, kaina visada pilna; lygio juostelė ir skydelis – žemiau ---------- */
+  function placeUnderStrip() {
+    const ps = $('#pstrip'), m = $('#main');
+    if (!ps || !m || phone()) return;
+    const lv = $('#ekLv'), M = m.getBoundingClientRect(), P = ps.getBoundingClientRect();
+    if (!P.height) return;
+    let y = P.bottom - M.top + 6;
+    if (lv && !lv.hidden) { lv.style.top = Math.round(y) + 'px'; y += lv.getBoundingClientRect().height + 8; } else y += 2;
+    m.style.setProperty('--ek-pt', Math.round(y) + 'px');
+  }
+  E.placeUnderStrip = placeUnderStrip;
 
   /* ---------- paleidimas ---------- */
   function init() {
@@ -308,11 +420,11 @@
     if (st) new MutationObserver(() => decorateStart()).observe(st, { childList: true, subtree: true });
     let lastZ = null, lastD = null;
     new MutationObserver(() => {
-      const z = document.body.dataset.zone || '', d = document.body.dataset.drawer || '';
+      const z = document.body.dataset.zone || '', d = (document.body.dataset.drawer || '') + '|' + (document.body.dataset.ms || '');
       if (z === lastZ && d === lastD) return;
       lastZ = z; lastD = d;
       syncFold(); reframe(); setMore(false);
-    }).observe(document.body, { attributes: true, attributeFilter: ['data-zone', 'data-drawer'] });
+    }).observe(document.body, { attributes: true, attributeFilter: ['data-zone', 'data-drawer', 'data-ms'] });
     const hook = () => {
       const bar = $('#v3 .v3bar');
       if (!bar) return;
@@ -333,10 +445,13 @@
     });
     window.addEventListener('resize', () => { if (E._moreOn) setMore(false); });
     // N.Shell / N.App gali būti paruošti vėliau
-    setInterval(syncLv, 700); // K select'as kuriamas ir atnaujinamas per A.renderWallet – pigus sinchronizavimas
+    swapUI(); patchInsets(); watchWalk();
+    try { if (N.LS && N.LS.get('nk-ek-v3min')) setV3Min(true); } catch (e) { /* */ }
+    { const ps = $('#pstrip'); if (ps && window.ResizeObserver) new ResizeObserver(() => placeUnderStrip()).observe(ps); }
+    setInterval(() => { syncLv(); placeUnderStrip(); }, 700); // K select'as kuriamas ir atnaujinamas per A.renderWallet – pigus sinchronizavimas
     document.addEventListener('change', (e) => { if (e.target && e.target.id === 'lvsel') setTimeout(syncLv, 0); });
     let n = 0;
-    const iv = setInterval(() => { patchShell(); patchDocs(); if ((N.Shell && N.Shell._ek && N.App && N.App._ekDocs) || ++n > 50) clearInterval(iv); }, 100);
+    const iv = setInterval(() => { patchShell(); patchDocs(); patchInsets(); if ((N.Shell && N.Shell._ek && N.App && N.App._ekDocs) || ++n > 50) clearInterval(iv); }, 100);
   }
   patchShell();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

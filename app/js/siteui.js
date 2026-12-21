@@ -386,6 +386,11 @@
     h += SL.html(app);
     h += `<h2 style="margin-top:12px">Gatvė</h2><div class="chips"><button class="chip${!s.street ? ' on' : ''}" data-sstreet="">Nerodyti</button>${Object.entries(N.STREET_SIDES).map(([k, v]) => `<button class="chip${s.street === k ? ' on' : ''}" data-sstreet="${k}">${esc(v)}</button>`).join('')}</div>`;
     h += `<label class="f"><span><input type="checkbox" id="f-snb" ${s.neighbors ? 'checked' : ''}> Rodyti kaimyninius namus</span></label>`;
+    if (!I.flat) { // įkasti namą į šlaitą: gruntas remiasi į namo sieną (kritika 31 a)
+      const em = T.embedInfo ? T.embedInfo(p) : null;
+      h += `<label class="f"><span><input type="checkbox" id="f-sembed" ${s.embed ? 'checked' : ''}> Namas įkastas į šlaitą (gruntas prie sienos, be aikštelės ir atraminės sienelės)</span></label>`;
+      if (s.embed) h += em ? `<p class="mu">Įkasta ${em.sides.map((k) => ({ S: 'apatinė', N: 'viršutinė', W: 'kairė', E: 'dešinė' }[k])).join(', ')} pusė: siena ${N.fmtN(em.L, 1)} m, grunto aukštis prie sienos vid. ${N.fmtN(em.hAvg / 100, 2)} m, didžiausias ${N.fmtN(em.hMax / 100, 2)} m. Namo siena dirba kaip atraminė – reikia hidroizoliacijos, drenažo ir konstrukcinio skaičiavimo (prielaida – tikslinama); kainoje – kaip atraminė siena (PAM-08).</p>` : '<p class="mu">Šlaitas šiame name pakankamai žemas – nė viena pusė neįkasta.</p>';
+    }
     if (hasBasement(p)) h += `<label class="f"><span><input type="checkbox" id="f-swo" ${s.walkout ? 'checked' : ''} ${I.flat ? 'disabled' : ''}> Rūsio išėjimas į kiemą (žemoje pusėje)</span></label>${I.flat ? '<p class="mu">Išėjimui į kiemą reikia nuolydžio – pasirinkite šlaito šabloną.</p>' : ''}`;
     if (!I.flat || I.zb != null || I.zones.length) {
       const ew = T.earthworks(p), rw = T.retainingWalls(p);
@@ -470,10 +475,11 @@
       return this.commit();
     }
     if (id === 'f-hviz') { if (live) return; site(p).heightViz = !!el.checked; p._rev = (p._rev || 0) + 1; return this.commit(); }
-    if (id !== 'f-snb' && id !== 'f-swo' && id !== 'f-epz' && id !== 'f-sgap') return orig.call(this, e, live);
+    if (id !== 'f-snb' && id !== 'f-swo' && id !== 'f-epz' && id !== 'f-sgap' && id !== 'f-sembed') return orig.call(this, e, live);
     if (live && id === 'f-epz') return;
     if (this.locked) return this.lockedToast();
     if (id === 'f-sgap') { site(p).gapView = el.checked; return this.commit(); }
+    if (id === 'f-sembed') { site(p).embed = el.checked; p._rev = (p._rev || 0) + 1; return this.commit(); }
     if (id === 'f-snb') { site(p).neighbors = el.checked; return this.commit(); }
     if (id === 'f-swo') {
       site(p).walkout = el.checked;
@@ -562,9 +568,39 @@
   /* Lauko zona negali dengti namo kambarių (Kritikas 1): nauja ar pakeista zona, kuri patenka į namo kontūrą, atšaukiama (istorija – tas pats
      žingsnis, kaip „Atšaukti“), rodomas pranešimas. Anksčiau buvusio persidengimo (senas projektas) tai neliečia, jei jis nepadidėja;
      namo pastūmimas ant zonos neatmetamas – rodomas įspėjimas zonos skydelyje (zoneWarn). */
+  /** Kritika 31 (c): lauko zona, išlindusi už sklypo ribos, apkarpoma pagal ribą (anksčiau – perstumiama ant namo ir atmetama su klaidinančia žinute). Tik išgaubtam sklypui. */
+  const polyDist = (pts, q) => { let d = Infinity; for (let i = 0; i < pts.length; i++) d = Math.min(d, G.proj(pts[i], pts[(i + 1) % pts.length], q).d); return d; };
+  function clipZonesToPlot(app) {
+    const p = app.p; if (!p || !N.sitePolygon || !G.clipConvex) return 0;
+    let plot; try { plot = N.sitePolygon(p); } catch (e) { return 0; }
+    if (!plot || plot.length < 3) return 0;
+    let sg = 0, convex = true;
+    for (let i = 0; i < plot.length; i++) { const a = plot[i], b = plot[(i + 1) % plot.length], c = plot[(i + 2) % plot.length], cr = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(cr) < 1e-6) continue; if (!sg) sg = Math.sign(cr); else if (Math.sign(cr) !== sg) convex = false; }
+    if (!convex) return 0;
+    let n = 0;
+    (p.rooms || []).forEach((r) => {
+      if (!N.isOutdoor || !N.isOutdoor(r) || !r.pts || r.pts.length < 3 || (r.level || 0) !== 0) return;
+      if (r.pts.every((q) => G.inPoly(q, plot) || polyDist(plot, q) < 1)) return;
+      const c = G.clipConvex(r.pts, plot);
+      if (c && c.length >= 3 && G.absArea(c) > 2500) { r.pts = c.map((q) => [Math.round(q[0]), Math.round(q[1])]); n++; }
+    });
+    return n;
+  }
+  /** Dvi lauko terasos viena ant kitos – įspėjimas (nėra draudimo). */
+  function terraceOverlaps(p) {
+    const t = (p.rooms || []).filter((r) => N.isOutdoor && N.isOutdoor(r) && r.type === 'terrace' && (r.level || 0) === 0 && r.pts && r.pts.length >= 3), out = [];
+    for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) {
+      const c = G.clipConvex ? G.clipConvex(t[i].pts, t[j].pts) : null;
+      if (c && c.length >= 3 && G.absArea(c) > 5000) out.push([t[i], t[j], G.absArea(c) / 1e4]);
+    }
+    return out;
+  }
+  T.terraceOverlaps = terraceOverlaps;
   wrap(A, 'commit', function (orig, ...a) {
+    if (!this._zoneGuard) { try { const nc = clipZonesToPlot(this); if (nc) this.toast('Lauko zona apkarpyta pagal sklypo ribą.'); } catch (e) { console.warn('zonos apkarpymas', e); } }
     const prev = this.hist ? this.hist.last : null;
     const r = orig.apply(this, a);
+    try { if (!this._zoneGuard) { const ov = terraceOverlaps(this.p); if (ov.length && !(this._terrWarn && this._terrWarn === ov.map((x) => x[0].id + x[1].id).join())) { this._terrWarn = ov.map((x) => x[0].id + x[1].id).join(); this.toast(`Dvi terasos dengia viena kitą (${N.fmtN(ov[0][2], 1)} m²) – sujunkite arba ištrinkite vieną (sąmatoje plotas skaičiuojamas dukart).`); } } } catch (e) { /* be įspėjimo */ }
     if (this._zoneGuard || !prev || this.hist.last === prev) return r;
     const bad = T.zoneConflicts(this.p);
     if (!bad.length) return r;
