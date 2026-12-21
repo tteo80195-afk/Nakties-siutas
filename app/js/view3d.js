@@ -17533,7 +17533,7 @@ function isoMetal(color, o) {
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const adiff = (a, b) => { let d = a - b; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; return d; };
   const HIP_W = 0.082, THIGH = 0.245, SHIN = 0.247, ABD_Y = 0.075, CHEST_Y = 0.085, SH_Y = 0.116, SH_W = 0.14, NECK_Y = 0.148;
-  const SEAT = [[/hotTub|kubil/i, 0.5, 'į kubilą', 'in'], [/lounger|gult/i, 0.38, 'ant gulto', 'lie'], [/sofa/i, 0.43, 'ant sofos'], [/armchair|fotel/i, 0.42, 'į fotelį'], [/bed|lov/i, 0.6, 'į lovą', 'bed'], [/chair|kėd|stool|taburet/i, 0.46, 'ant kėdės'], [/bench|suol/i, 0.45, 'ant suolo']];
+  const SEAT = [[/^swing\b|sūpyn/i, 0.44, 'ant sūpynių', 'swing'], [/hammock|hamak/i, 0.62, 'į hamaką', 'hammock'], [/hotTub|kubil/i, 0.5, 'į kubilą', 'in'], [/lounger|gult/i, 0.38, 'ant gulto', 'lie'], [/sofa/i, 0.43, 'ant sofos'], [/armchair|fotel/i, 0.42, 'į fotelį'], [/bed|lov/i, 0.6, 'į lovą', 'bed'], [/chair|kėd|stool|taburet/i, 0.46, 'ant kėdės'], [/bench|suol/i, 0.45, 'ant suolo']];
 
   /** Daikto su durelėmis aprašas: name (kilmininkas), doors(w, h) → [{ x0, x1, y0, y1, hinge: -1 kairė | 1 dešinė }] (m, daikto koordinatėmis). */
   function frontOf(it) {
@@ -17578,6 +17578,22 @@ function isoMetal(color, o) {
       let nx, ny, off, sx = clamp(lx, -hw + 30, hw - 30), sy = clamp(ly, -hd + 30, hd - 30);
       if (ey >= ex) { nx = 0; ny = Math.sign(ly) || 1; off = Math.max(10, hd - 24); sy = ny * off; } else { nx = Math.sign(lx) || 1; ny = 0; off = Math.max(10, hw - 24); sx = nx * off; }
       const ox = nx * ca - ny * sa, oy = nx * sa + ny * ca;
+      if (st.mode === 'swing') {
+        // sūpynės (d-furn.js swing): dvi sėdynės ties vietiniu x = ±0,25·w; sėdama veidu į pusę, iš kurios prieita (vietinė ±z)
+        const W = dd.w, si = lx < 0 ? -1 : 1, sxl = si * 0.25 * W, px = it.x + sxl * ca, py = it.y + sxl * sa, d = Math.hypot(px - w.x, py - w.y) - 20;
+        if (d > 130) continue;
+        const fz = Math.sign(ly) || 1;
+        take({ kind: 'sit', swing: { it, sx: sxl / 100, fz }, d, x: px, y: py, body: Math.atan2(fz * ca, -fz * sa), h: st.h, text: 'supuotis ' + st.txt, it });
+        continue;
+      }
+      if (st.mode === 'hammock') {
+        // hamakas (d-furn.js hammock): gulama išilgai (vietinė z), galva – tolimesniame gale, švelniai siūbuoja
+        const fe = Math.sign(ly) || 1, d = Math.hypot(it.x - w.x, it.y - w.y) - Math.min(hw, hd) - 40;
+        if (d > 130) continue;
+        // d-furn.js hammock: audinys – vamzdis (spindulys 0,35) išilgai kreivės, žemiausia ašis ~0,5·h + 0,05 → gulima ant jo viršaus
+        take({ kind: 'sit', lie: true, hammock: true, d, x: it.x, y: it.y, body: Math.atan2(fe * ca, -fe * sa), h: dd.h / 200 + 0.05 + 0.3, text: 'atsigulti ' + st.txt, it });
+        continue;
+      }
       if (st.mode === 'bed') {
         // lova: gulima ant nugaros, galva prie galvūgalio (vietinė −y, kaip d-furn.js bed), arčiau esančioje lovos pusėje (dvigulė)
         const side = dd.w > 120 ? (Math.sign(lx) || 1) * dd.w * 0.24 : 0, lyp = -hd + 105;
@@ -17723,7 +17739,7 @@ function isoMetal(color, o) {
   /** Dabartinė sąveika (užuominai ir E): sėdint / atsirėmus – „atsistoti“. */
   P._ejCurrent = function () {
     const a = this._ejAct;
-    if (a) return { kind: 'stand', text: a.kind === 'sit' ? (a.bed ? 'atsikelti iš lovos' : a.lie ? 'atsikelti' : a.tub ? 'išlipti iš kubilo' : 'atsistoti') : 'atsitraukti nuo turėklo' };
+    if (a) return { kind: 'stand', text: a.kind === 'sit' ? (a.swing ? 'nulipti nuo sūpynių' : a.hammock ? 'išlipti iš hamako' : a.bed ? 'atsikelti iš lovos' : a.lie ? 'atsikelti' : a.tub ? 'išlipti iš kubilo' : 'atsistoti') : 'atsitraukti nuo turėklo' };
     const c = this._ejCand;
     if (!c) return null;
     if (c.kind !== 'lamp' && this._ejDoorDist() < c.d) return null; // durys arčiau – E jas atidaro (P)
@@ -17772,7 +17788,8 @@ function isoMetal(color, o) {
     // atsisėsti / atsiremti
     if (c.tub && N.EjimasGarsai && N.EjimasGarsai.splash) N.EjimasGarsai.splash(0.5);
     if (c.dining) { try { this._ejDiningMake(c.dining); } catch (e) { console.warn('ėjimo sąveikos', e); } }
-    this._ejAct = { kind: c.kind, lie: !!c.lie, bed: !!c.bed, tub: !!c.tub, dining: c.dining || null, phase: 'in', t: 0, k: 0, x0: w.x, y0: w.y, b0: w.body != null ? w.body : w.yaw, x1: c.x, y1: c.y, b1: c.body, h: c.h || 0.45, rail: c.rail || null, it: c.it || null };
+    if (c.swing) { try { this._ejSwingMake(c.swing); } catch (e) { console.warn('ėjimo sąveikos', e); } }
+    this._ejAct = { kind: c.kind, lie: !!c.lie, bed: !!c.bed, tub: !!c.tub, dining: c.dining || null, swing: c.swing || null, hammock: !!c.hammock, phase: 'in', t: 0, k: 0, x0: w.x, y0: w.y, b0: w.body != null ? w.body : w.yaw, x1: c.x, y1: c.y, b1: c.body, h: c.h || 0.45, rail: c.rail || null, it: c.it || null };
     w.vx = w.vy = 0; w.path = null;
     this._ejCand = null; this.dirty = true;
     return true;
@@ -17809,8 +17826,17 @@ function isoMetal(color, o) {
         let bx = a.kind === 'sit' ? a.x1 + Math.cos(a.b1) * out : a.x1 - Math.cos(a.b1) * 15, by = a.kind === 'sit' ? a.y1 + Math.sin(a.b1) * out : a.y1 - Math.sin(a.b1) * 15;
         if (a.lie) { bx = a.x0; by = a.y0; }
         if (a.dining) { bx = a.x1 - Math.cos(a.b1) * 30; by = a.y1 - Math.sin(a.b1) * 30; } // atsistojama atgal nuo stalo
+        if (a.swing || a.hammock) { bx = a.x0; by = a.y0; } // grįžtama ten, iš kur prieita
         w.x = a.x1 + (bx - a.x1) * e; w.y = a.y1 + (by - a.y1) * e; a.k = 1 - e;
-        if (u >= 1) { this._ejAct = null; if (this._ejDin) this._ejDiningEnd(); }
+        if (u >= 1) { this._ejAct = null; if (this._ejDin) this._ejDiningEnd(); if (this._ejSwg) this._ejSwingEnd(); }
+      }
+      // sūpynės / hamakas: svyravimas (sūpynės – svyruoklė T ≈ 2,5 s, amplitudė įsibėgėja; hamakas – ±3°, ~4 s)
+      if (a && (a.swing || a.hammock)) {
+        a.st = (a.st || 0) + dt;
+        const amp = a.phase === 'hold' ? Math.min(1, (a.st - 0.45) / 2) : a.phase === 'out' ? 0 : 0;
+        a.amp = (a.amp || 0) + (Math.max(0, amp) - (a.amp || 0)) * Math.min(1, dt * 3);
+        a.th = a.swing ? 0.42 * a.amp * Math.sin((2 * Math.PI * a.st) / 2.5) : 0.05 * a.amp * Math.sin((2 * Math.PI * a.st) / 4);
+        if (this._ejSwg) this._ejSwg.piv.rotation.x = a.th * this._ejSwg.dir;
       }
       if (this._ejDin) { const k = this._ejAct ? clamp(this._ejAct.k * 1.6, 0, 1) : 0; this._ejDin.chair.position.set(this._ejDin.ox * 0.28 * k, 0, this._ejDin.oz * 0.28 * k); }
       w.vx = w.vy = 0;
@@ -17891,6 +17917,51 @@ function isoMetal(color, o) {
     this._ejDin = null;
     this.dirty = true;
   };
+  /* ---------- Sūpynės: pasirinkta sėdynė su virvėmis kabo ant skersinio ir svyruoja (originalas paslepiamas, kaip valgomajame) ---------- */
+  P._ejSwingMake = function (sw) {
+    if (this._ejSwg) this._ejSwingEnd();
+    const it = sw.it, dd = N.itemDims(it), H = dd.h / 100, a = ((it.rot || 0) * Math.PI) / 180;
+    if (!N.item3D) return;
+    const hide = [];
+    this.root.traverse((o) => { if (o.isInstancedMesh && o.userData.instIds) { const i = o.userData.instIds.indexOf(it.id); if (i >= 0) { const m = new T.Matrix4(); o.getMatrixAt(i, m); hide.push({ o, i, m }); o.setMatrixAt(i, _m0); o.instanceMatrix.needsUpdate = true; } } });
+    const pk = this.ctx && this.ctx.pick && this.ctx.pick.get(it.id);
+    if (!hide.length && pk && !pk.isInstancedMesh) { hide.push({ o: pk, vis: pk.visible }); pk.visible = false; }
+    const inSeat = (x, y, z) => Math.abs(x - sw.sx) < 0.27 && y < H - 0.12 && Math.abs(z) < 0.15;
+    const mk = (keep) => { const g = N.item3D(it); g.traverse((m) => { if (!m.isMesh) return; m.geometry = m.geometry.clone(); const pa = m.geometry.attributes.position; let an = null; for (let i = 0; i < pa.count; i++) { const ic = inSeat(pa.getX(i), pa.getY(i), pa.getZ(i)); if (ic !== keep) { if (!an) an = [pa.getX(i), pa.getY(i), pa.getZ(i)]; pa.setXYZ(i, an[0], an[1], an[2]); } } pa.needsUpdate = true; m.geometry.computeBoundingSphere(); m.castShadow = true; m.userData.ejFront = true; }); return g; };
+    const grp = new T.Group(), frame = mk(false), seat = mk(true), piv = new T.Group();
+    piv.position.set(0, H - 0.06, 0); seat.position.set(0, -(H - 0.06), 0); piv.add(seat); grp.add(frame, piv);
+    grp.position.set(M(it.x), this._floorAt ? this._floorAt(it.x, it.y, it.level || 0).y : 0, M(it.y)); grp.rotation.y = -a;
+    this.scene.add(grp);
+    this._ejSwg = { grp, piv, hide, L: H - 0.06 - 0.44, dir: 1, it: it.id, fz: sw.fz, sa: Math.sin(a), ca: Math.cos(a) };
+    this.dirty = true;
+  };
+  P._ejSwingEnd = function () {
+    const d = this._ejSwg; if (!d) return;
+    for (const h of d.hide) { if (h.m) { h.o.setMatrixAt(h.i, h.m); h.o.instanceMatrix.needsUpdate = true; } else h.o.visible = h.vis !== false; }
+    this.scene.remove(d.grp); d.grp.traverse((m) => { if (m.isMesh) m.geometry.dispose(); });
+    this._ejSwg = null; this.dirty = true;
+  };
+  // figūra kartu su sėdyne (svyruoklė): poslinkis ir pasvirimas – tik vaizde (walk.x / y nekeičiami)
+  const _fp = P._figPre;
+  if (_fp) P._figPre = function (dtSim) {
+    const f = _fp.call(this, dtSim), a = this._ejAct, fig = f || this._fig;
+    if (!fig) return f;
+    const pr = fig.userData.parts;
+    if (a && (a.swing || a.hammock) && a.th) {
+      const th = a.th;
+      if (a.swing && this._ejSwg) {
+        // sėdynės vietinė z kryptis plane – figūros „priekis“ (body); svyruoklė apie skersinį: z = L·sin θ, y = L·(1 − cos θ)
+        // sėdynė sukasi apie skersinį (vietinė x): taškas (0, −L, 0) → z = −L·sin θ, y = −L·cos θ; vietinė z plane = (−sin a, cos a)
+        const S = this._ejSwg, L = S.L, zl = -L * Math.sin(th);
+        fig.position.x += zl * -S.sa; fig.position.z += zl * S.ca; fig.position.y += L * (1 - Math.cos(th));
+        pr.body.rotation.z = -th * S.fz; // figūra žiūri į ±z – pasvyra kartu su sėdyne
+      } else if (a.hammock) pr.body.rotation.x = th;
+      pr.ejSwing = true;
+      fig.updateMatrixWorld(true);
+    } else if (pr.ejSwing) { pr.body.rotation.z = 0; pr.body.rotation.x = 0; pr.ejSwing = false; fig.updateMatrixWorld(true); }
+    return f;
+  };
+  E.swingState = (v) => (v && v._ejSwg && v._ejAct ? { th: +(v._ejAct.th || 0).toFixed(3), piv: +v._ejSwg.piv.rotation.x.toFixed(3) } : null);
   E.diningState = (v) => (v && v._ejDin ? { id: v._ejDin.id, off: +Math.hypot(v._ejDin.chair.position.x, v._ejDin.chair.position.z).toFixed(3) } : null);
 
   /* ---------- Durelės (persidengimas virš sujungto baldo fasado) ---------- */
@@ -18036,7 +18107,7 @@ function isoMetal(color, o) {
     if (!a || a.k <= 0.001) return;
     const k = a.k * a.k * (3 - 2 * a.k);
     if (a.kind === 'sit' && a.lie) {
-      liePose(clamp(a.h / H, 0.12, 0.4), a.bed ? 0.17 : (30 * Math.PI) / 180); // lovoje – ant pagalvės (~10°), gulte – atlošas 30°
+      liePose(clamp(a.h / H, 0.12, 0.6), a.bed ? 0.17 : a.hammock ? 0.32 : (30 * Math.PI) / 180); // lovoje – ant pagalvės (~10°), gulte – atlošas 30°
       for (let i = 0; i < 14; i++) { bones[i].position.lerp(SP[i].p, k); bones[i].quaternion.slerp(SP[i].q, k); }
     } else if (a.kind === 'sit') {
       sitPose(clamp(a.h / H, 0.15, 0.45));
@@ -18082,6 +18153,7 @@ function isoMetal(color, o) {
   const _tick = P._tick;
   if (_tick) P._tick = function () {
     if (this._ejDin && (this.mode !== 'walk' || !this._ejAct)) this._ejDiningEnd();
+    if (this._ejSwg && (this.mode !== 'walk' || !this._ejAct)) this._ejSwingEnd();
     if (this.mode !== 'walk' && (this._ejHintTxt || this._ejAct)) { this._ejAct = null; this._ejHintTxt = ''; if (this._ejHintEl) this._ejHintEl.style.display = 'none'; }
     if (this._ejFronts && this._ejFronts.length && (this.mode !== 'walk' || this._ejFrontsP !== this.p)) { for (const f of this._ejFronts) { f.want = 0; f.cur = 0; } this._ejFrontsTick(0); }
     this._ejFrontsP = this.p;
