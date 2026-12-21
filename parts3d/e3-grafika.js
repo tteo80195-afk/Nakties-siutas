@@ -389,6 +389,48 @@
     } catch (e) { console.warn('zondas', e); return null; } finally { this._probeBusy = false; }
   };
 
+  /* ---------- Saulė pro langus (grafikos ratas 2) ----------
+   * Įėjus į ėjimo režimą name (Vidutinė / Aukšta) parenkama tos pačios dienos valanda, kai saulė (15–45° aukštyje) šviečia pro to kambario
+   * langus – ant grindų krenta saulės dėmės su baldų šešėliais. Išėjus – grąžinamas ankstesnis paros laikas. Išjungti: p.settings.sunLock = true. */
+  P.walkSunHour = function () {
+    const p = this.p, w = this.walk;
+    if (!p || !w.placed) return null;
+    const r = p.rooms.find((q) => q.level === w.level && !N.isOutdoor(q) && q.pts && q.pts.length >= 3 && N.G.inPoly([w.x, w.y], q.pts));
+    if (!r) return null;
+    let g; try { g = N.levelGeom(p, w.level); } catch (e) { return null; }
+    const wins = [];
+    for (const at of g.openings) {
+      if (!at.wall || !at.wall.ext || (at.o.kind !== 'window' && !/glass|alu|slid|terr/.test(String(at.o.type || at.o.style || '')))) continue;
+      const wl = at.wall, L = N.G.dist(wl.a, wl.b), u = [(wl.b[0] - wl.a[0]) / L, (wl.b[1] - wl.a[1]) / L], c = [wl.a[0] + u[0] * at.along, wl.a[1] + u[1] * at.along];
+      let n = [-u[1], u[0]];
+      const inside = [c[0] - n[0] * 40, c[1] - n[1] * 40], outside = [c[0] + n[0] * 40, c[1] + n[1] * 40];
+      if (N.G.inPoly(outside, r.pts)) n = [-n[0], -n[1]]; else if (!N.G.inPoly(inside, r.pts)) continue; // ne šio kambario
+      wins.push({ n, a: (at.o.w || 100) * (at.o.h || 120) });
+    }
+    if (!wins.length) return null;
+    const month = this.daylight.month || 6;
+    let best = null;
+    for (let h = 7; h <= 19.5; h += 0.25) {
+      const sv = this.sunVector(h, month);
+      if (sv.alt < 12 || sv.alt > 50) continue;
+      const sh = [sv.v.x, sv.v.z], L = Math.hypot(sh[0], sh[1]) || 1;
+      let sc = 0;
+      for (const q of wins) sc += q.a * Math.max(0, (sh[0] * q.n[0] + sh[1] * q.n[1]) / L);
+      sc *= 1 - Math.abs(sv.alt - 28) / 60; // ~28° – dėmė gili, bet ne horizontali
+      if (sc > 0 && (!best || sc > best.s)) best = { s: sc, h };
+    }
+    return best ? best.h : null;
+  };
+  { const sm0 = P.setMode; P.setMode = function (m) {
+    const was = this.mode, r = sm0.apply(this, arguments);
+    const q = Q[this.gfxLevel];
+    if (m === 'walk' && was !== 'walk' && q && q.post && this.p && !(this.p.settings && this.p.settings.sunLock)) {
+      // walkStart dar nevyko – valanda parenkama po jo (kitą kadrą)
+      setTimeout(() => { if (this.mode !== 'walk') return; const h = this.walkSunHour(); if (h != null && Math.abs(h - this.daylight.hour) > 0.2) { this._dl0 = Object.assign({}, this.daylight); this.setDaylight({ hour: h }); } }, 0);
+    } else if (m !== 'walk' && was === 'walk' && this._dl0) { const d = this._dl0; this._dl0 = null; this.setDaylight({ hour: d.hour, month: d.month }); }
+    return r;
+  }; }
+
   /* ---------- Kadrų dažnis ir automatinis lygis ---------- */
   P._gfxTick = function (now) {
     const g = this._gfx;

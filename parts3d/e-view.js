@@ -361,7 +361,7 @@
       container.appendChild(r.domElement);
 
       const sc = (this.scene = new T.Scene());
-      sc.fog = new T.Fog(SKY_HOR.clone(), 120, 600);
+      sc.fog = new T.Fog(SKY_HOR.clone(), 90, 520); // grafikos ratas 2: švelni horizonto migla (tolimi kaimynai, miškas susilieja su dangumi)
       sc.background = SKY_HOR.clone();
       this.sky = new T.Mesh(new T.SphereGeometry(900, 32, 16), skyMaterial());
       this.sky.renderOrder = -1;
@@ -1784,7 +1784,7 @@
       u.sunCol.value.copy(moon ? new T.Color('#dfe6ff') : ls.sunC);
       u.sunDisc.value = moon ? 2.5 * ls.night : 40 * smooth(-1.5, 1, sp.alt);
       u.glow.value = moon ? 0.12 : (0.55 + 1.6 * ls.gold) * (1 - ls.night);
-      u.clouds.value = d.clouds != null ? d.clouds : 0.55;
+      u.clouds.value = d.clouds != null ? d.clouds : 0.35; // grafikos ratas 2: ramesnis dangus (mažiau debesų triukšmo)
       u.night.value = ls.night;
       this.scene.fog.color.copy(ls.hor);
       this.scene.background.copy(ls.hor);
