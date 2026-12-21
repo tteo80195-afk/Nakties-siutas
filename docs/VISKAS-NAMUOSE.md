@@ -138,6 +138,9 @@ Sritys pasiima savo „nėra“ ir „iš dalies“ eilutes; naujas eilutes prid
 | Gyvūnams | Šuns voljeras su būda | `suns-voljeras` | Cinkuotas, medinė būda, Antracito, termo būda, Juodas, pilka būda, Žalias, medinė būda, Cinkuotas, raudona būda, Antracito, balta būda | 300 / 900 / 2500 €/vnt. | APL-53 × daugiklis | – | yra |
 | Ūkis | Sodo sandėliukas | `sodo-sandeliukas` | Maumedis, Antracito skarda, Skandinaviška raudona, Pilka, Žalia, Balta, Juoda | 500 / 1500 / 4500 €/vnt. | APL-44 × daugiklis | – | yra |
 | Veja | Automatinė laistymo sistema | `laistymo-sistema` | Žali purkštuvai, Juodi purkštuvai, Nerūdijančio plieno, Rudi purkštuvai, Pilki purkštuvai | 800 / 1800 / 3500 €/vnt. | APL-48 × daugiklis | – | yra |
+| Stoginės | Dviračių stoginė su laikikliais | `dviraciu-stogine` | Antracito, Cinkuota, Maumedžio, Juoda, Žalia, Balta | 400 / 1200 / 3000 €/vnt. | APL-44 × daugiklis | – | yra |
+| Želdynai | Gyvatvorė (3 m atkarpa) | `gyvatvore` | Tujos, Buksmedžiai (žema), Ligustrai, Kukmedžiai, Skroblai, Bukai (rudeninė), Lauravyšnės, Raugerškiai raudoni, Forzitijos (žydinčios), Mišri laisva | 60 / 150 / 400 €/vnt. | APL-45 × daugiklis | – | yra |
+| Reljefas | Atraminė sienutė (3 m atkarpa) | `atramine-sienute` | Gabionai, Betono blokeliai, Skaldytas akmuo, Klinkerio plytos, Corten plienas, Mediniai rąsteliai, Monolitinis betonas, Smiltainis | 250 / 600 / 1500 €/vnt. | APL-48 × daugiklis | – | yra |
 
 ## Inžinerija
 
@@ -210,6 +213,7 @@ Sritys pasiima savo „nėra“ ir „iš dalies“ eilutes; naujas eilutes prid
 | Kavos aparatai | Įmontuojamas kavos aparatas | `kavos-aparatas` | Juodas stiklas, Nerūdijantis plienas, Baltas stiklas, Grafitas, Juodas su variu, Smėlio | 900 / 1800 / 3500 €/vnt. | BAL-34 × daugiklis | – | yra |
 | Gartraukiai | Gartraukis | `gartraukis` | Kamininis, nerūdijantis plienas, Kamininis, juodas, Kamininis, baltas, Pasviręs, juodas stiklas, Pasviręs, baltas stiklas, Salos cilindrinis, plienas, Salos cilindrinis, juodas, Įmontuojamas, plienas | 120 / 400 / 1200 €/vnt. | BAL-34 × daugiklis | – | yra |
 | Plautuvės | Virtuvės plautuvė su maišytuvu | `plautuve-maisytuvas` | Nerūdijantis plienas, Juodas granitas, Baltas granitas, Pilkas granitas, Smėlio granitas, Keramika balta, Vario, Aukso, Grafito su juodu maišytuvu, Plienas su ištraukiamu maišytuvu | 120 / 350 / 1100 €/vnt. | BAL-34 × daugiklis | – | yra |
+| Kaitlentės | Indukcinė kaitlentė | `indukcine-kaitlente` | Juodas stiklas, Baltas stiklas, Pilkas stiklas, Juodas su plieno rėmu, Juodas su vario rėmu, Grafito matinis | 200 / 500 / 1500 €/vnt. | BAL-34 × daugiklis | – | yra |
 
 ## Vonios įranga
 
@@ -218,6 +222,7 @@ Sritys pasiima savo „nėra“ ir „iš dalies“ eilutes; naujas eilutes prid
 | Dušai | Dušo sistema su lietaus galva | `lietaus-galva` | Chromas, Juoda matinė, Šlifuotas auksas, Šlifuotas nikelis, Varis, Balta, Grafitas | 150 / 400 / 1200 €/vnt. | INZ-24 × daugiklis | – | yra |
 | Skalbykla | Skalbyklos komplektas (skalbyklė, džiovyklė, spintelės) | `skalbykla` | Kolona, baltos spintelės, Kolona, ąžuolo spintelės, Kolona, antracito spintelės, Kolona, šalavijo spintelės, Kolona, mėlynos spintelės, Greta, baltos spintelės, Greta, ąžuolo spintelės, Greta, antracito spintelės, Greta, šalavijo spintelės, Greta, smėlio spintelės | 900 / 1800 / 3500 €/vnt. | BAL-34 × daugiklis | – | yra |
 | Šildymas | Rankšluosčių džiovintuvas (gyvatukas) | `ranksluosciu-dziovintuvas` | Chromas, Baltas, Juodas matinis, Antracitas, Šlifuotas auksas, Varis, Šlifuotas nikelis, Grafitas | 60 / 180 / 500 €/vnt. | INZ-21 × daugiklis | – | yra |
+| Klozetai | Išmanus klozetas (su bidė funkcija) | `ismanus-klozetas` | Baltas blizgus, Baltas matinis, Juodas matinis, Pilkas, Smėlio, Baltas su aukso detalėmis | 700 / 1600 / 4000 €/vnt. | INZ-24 × daugiklis | – | yra |
 
 ## Dekoras
 
@@ -379,11 +384,11 @@ Kiekviena pozicija ieškoma pagal žodžio šaknį: **yra** – tos srities kata
 | Įtempiamos matinės | `kat:fable-lubos/itempiam.*matin` | fable-lubos 9, lubos 5 | yra |
 | Įtempiamos blizgios | `kat:fable-lubos/itempiam.*blizg` | fable-lubos 6, lubos 3 | yra |
 | Įtempiamos šviečiančios | `kat:fable-lubos/svieciant,sviesos lub,zvaigzdet` | fable-lubos 18 | yra |
-| Medinės lubos | `kat:fable-lubos/medin,dailylent` | fable-lubos 36, fable-iranga 24, lubos 19 | yra |
+| Medinės lubos | `kat:fable-lubos/medin,dailylent` | fable-lubos 36, fable-iranga 27, lubos 19 | yra |
 | Dekoratyvinės ir atviros sijos | `kat:fable-lubos/sijos,sija` | fable-lubos 18, lubos 6 | yra |
 | Kasetinės | `kat:fable-lubos/kasetin` | fable-lubos 18, lubos 8 | yra |
 | Lamelės (lentjuostės) | `kat:fable-lubos/lentjuos,lamel` | fable-lubos 18, lubos 8 | yra |
-| Betoninės loft | `kat:fable-iranga/beton` | fable-iranga 45, fable-lubos 18, lubos 9 | yra |
+| Betoninės loft | `kat:fable-iranga/beton` | fable-iranga 51, fable-lubos 18, lubos 9 | yra |
 | Skliautai | – | kataloge tik lubos 1 | iš dalies |
 | Lubų rozetės | `kat:fable-iranga/lubu rozet` | fable-iranga 18 | yra |
 
@@ -438,9 +443,9 @@ Kiekviena pozicija ieškoma pagal žodžio šaknį: **yra** – tos srities kata
 | Sraigtiniai | `kat:laiptai/sraigtin` | laiptai 20 | yra |
 | Konsoliniai | `kat:laiptai/konsolin` | laiptai 10 | yra |
 | Su pakopų apšvietimu | – | – | nėra |
-| Turėklai – stiklas | `kat:fable-iranga/stikl` | fable-iranga 36, laiptai 19, turekliai 12 | yra |
+| Turėklai – stiklas | `kat:fable-iranga/stikl` | fable-iranga 45, laiptai 19, turekliai 12 | yra |
 | Turėklai – metalas | `kat:laiptai/metal,stryp` | laiptai 39, turekliai 17, fable-iranga 12 | yra |
-| Turėklai – medis | `kat:fable-iranga/medin,balustr` | fable-iranga 24, laiptai 11, turekliai 5 | yra |
+| Turėklai – medis | `kat:fable-iranga/medin,balustr` | fable-iranga 27, laiptai 11, turekliai 5 | yra |
 | Turėklai – lynai | – | kataloge tik turekliai 2 | iš dalies |
 | Liftas | `kat:fable-iranga/liftas` | fable-iranga 18 | yra |
 | Kopėčios į palėpę | `kat:fable-iranga/kopec` | fable-iranga 18 | yra |
@@ -449,22 +454,22 @@ Kiekviena pozicija ieškoma pagal žodžio šaknį: **yra** – tos srities kata
 
 | Pozicija | Katalogo id | Rasta | Būsena |
 |---|---|---|---|
-| Fasadai | `kat:virtuves/fasad,virtuv` | virtuves 283, fable-iranga 72, baldai 3 | yra |
+| Fasadai | `kat:virtuves/fasad,virtuv` | virtuves 283, virtuves-priedai 100, fable-iranga 72, baldai 3 | yra |
 | Stalviršis – kvarcas | `kat:virtuves/kvarc` | virtuves 81 | yra |
 | Stalviršis – granitas | `kat:virtuves/granit` | virtuves 35, fable-iranga 18 | yra |
 | Stalviršis – medis | `kat:virtuves/stalvirs.*(azuol,medzio,medis),medzio masyvo stalvirs` | virtuves 71 | yra |
 | Stalviršis – HPL | `kat:virtuves/hpl,laminuot` | virtuves 55 | yra |
-| Stalviršis – nerūdijantis plienas | `kat:fable-iranga/nerudijan` | fable-iranga 33, virtuves 20 | yra |
-| Stalviršis – betonas | `kat:fable-iranga/beton` | fable-iranga 45, virtuves 36, baldai 1 | yra |
+| Stalviršis – nerūdijantis plienas | `kat:fable-iranga/nerudijan` | fable-iranga 33, virtuves 20, virtuves-priedai 7 | yra |
+| Stalviršis – betonas | `kat:fable-iranga/beton` | fable-iranga 51, virtuves 36, baldai 1 | yra |
 | Sala | `kat:virtuves/sala,su sala` | virtuves 71, fable-iranga 9 | yra |
 | Baras | `kat:fable-iranga/baras,baro` | fable-iranga 18, baldai 5 | yra |
-| Orkaitė | – | kitos srities kataloge: virtuves-priedai 24 | iš dalies |
-| Indukcinė kaitlentė | – | kitos srities kataloge: virtuves-priedai 2 | iš dalies |
+| Orkaitė | `kat:virtuves-priedai/orkait` | virtuves-priedai 24 | yra |
+| Indukcinė kaitlentė | `kat:fable-iranga/indukcin` | fable-iranga 18, virtuves-priedai 2 | yra |
 | Dujinė kaitlentė | `kat:fable-iranga/dujin.*kaitlent` | fable-iranga 18 | yra |
 | Gartraukis | `kat:fable-iranga/gartrauk` | fable-iranga 24 | yra |
-| Šaldytuvas | – | kitos srities kataloge: virtuves-priedai 32 | iš dalies |
-| Vyno šaldytuvas | `kat:fable-iranga/vyno` | fable-iranga 18 | yra |
-| Indaplovė | – | kitos srities kataloge: virtuves-priedai 22 | iš dalies |
+| Šaldytuvas | `kat:virtuves-priedai/saldytuv` | virtuves-priedai 32 | yra |
+| Vyno šaldytuvas | `kat:fable-iranga/vyno` | fable-iranga 18, virtuves-priedai 2 | yra |
+| Indaplovė | `kat:virtuves-priedai/indaplov` | virtuves-priedai 22 | yra |
 | Įmontuojamas kavos aparatas | `kat:fable-iranga/kavos apar` | fable-iranga 18 | yra |
 | Plautuvės | `kat:fable-iranga/plautuv` | fable-iranga 30 | yra |
 | Maišytuvai | `kat:fable-iranga/maisytuv` | fable-iranga 30 | yra |
@@ -482,8 +487,8 @@ Kiekviena pozicija ieškoma pagal žodžio šaknį: **yra** – tos srities kata
 | Walk-in dušas | `kat:vonios/walk,be padeklo` | vonios 14 | yra |
 | Lietaus galva | `kat:fable-iranga/lietaus galv` | fable-iranga 21 | yra |
 | Pakabinamas klozetas | `kat:vonios/pakabinamas unitaz` | vonios 82 | yra |
-| Bidė | `kat:vonios/bide` | vonios 41 | yra |
-| Išmanus klozetas | – | kitos srities kataloge: sviestuvai 2 | iš dalies |
+| Bidė | `kat:vonios/bide` | vonios 41, fable-iranga 18 | yra |
+| Išmanus klozetas | `kat:fable-iranga/ismanus klozet,ismanusis unitaz` | fable-iranga 18 | yra |
 | Praustuvai | `kat:vonios/praustuv` | vonios 96 | yra |
 | Veidrodžiai su LED | `kat:fable-iranga/veidrod` | fable-iranga 36, vonios 7 | yra |
 | Rankšluosčių džiovintuvai | `kat:fable-iranga/dziovintuv,gyvatuk` | fable-iranga 24 | yra |
@@ -540,11 +545,11 @@ Kiekviena pozicija ieškoma pagal žodžio šaknį: **yra** – tos srities kata
 
 | Pozicija | Katalogo id | Rasta | Būsena |
 |---|---|---|---|
-| Užuolaidos | `kat:fable-iranga/uzuolaid` | fable-iranga 30 | yra |
-| Kilimai | `kat:baldai/kilim` | baldai 55 | yra |
-| Paveikslai | `kat:fable-iranga/paveiksl` | fable-iranga 30 | yra |
-| Veidrodžiai | `kat:fable-iranga/veidrod` | fable-iranga 36, baldai 1 | yra |
-| Augalai | `kat:fable-iranga/augal` | fable-iranga 30, baldai 2 | yra |
+| Užuolaidos | `kat:dekoras/uzuolaid` | dekoras 34, fable-iranga 30 | yra |
+| Kilimai | `kat:baldai/kilim` | baldai 55, dekoras 22 | yra |
+| Paveikslai | `kat:fable-iranga/paveiksl` | fable-iranga 30, dekoras 8 | yra |
+| Veidrodžiai | `kat:fable-iranga/veidrod` | fable-iranga 36, dekoras 3, baldai 1 | yra |
+| Augalai | `kat:fable-iranga/augal` | fable-iranga 30, baldai 2, dekoras 1 | yra |
 | Akvariumas | `kat:fable-iranga/akvarium` | fable-iranga 18 | yra |
 | Knygos | `kat:fable-iranga/knygos ir,knygu rinkin` | fable-iranga 30 | yra |
 | Vazos | `kat:fable-iranga/vaza,vazos` | fable-iranga 30 | yra |
@@ -635,7 +640,7 @@ Kiekviena pozicija ieškoma pagal žodžio šaknį: **yra** – tos srities kata
 | Balkonai | – | programos duomenyse (ne kataloge) | iš dalies |
 | Terasos | `kat:fable-iranga/teras` | fable-iranga 30, aplinka 6 | yra |
 | Pergolės | `kat:fable-iranga/pergol` | fable-iranga 18, aplinka 4 | yra |
-| Stoginės automobiliui | `kat:fable-iranga/stogin` | fable-iranga 18 | yra |
+| Stoginės automobiliui | `kat:fable-iranga/stogin` | fable-iranga 36 | yra |
 | Markizės | `kat:fable-iranga/markiz` | fable-iranga 30 | yra |
 | Erkeriai | – | programos duomenyse (ne kataloge) | iš dalies |
 
@@ -646,15 +651,15 @@ Kiekviena pozicija ieškoma pagal žodžio šaknį: **yra** – tos srities kata
 | Tvora segmentinė | – | kataloge tik aplinka 1 | iš dalies |
 | Tvora medinė | `kat:aplinka/tvora.*medin,medin.*tvor` | aplinka 13 | yra |
 | Tvora mūro | – | – | nėra |
-| Tvora – gabionai | – | kataloge tik fable-iranga 3, aplinka 1 | iš dalies |
-| Gyvatvorė | – | kataloge tik aplinka 1 | iš dalies |
+| Tvora – gabionai | – | kataloge tik aplinka 1 | iš dalies |
+| Gyvatvorė | `kat:fable-iranga/gyvatvor` | fable-iranga 30, aplinka 1 | yra |
 | Vartai stumdomi | – | kataloge tik aplinka 3 | iš dalies |
 | Vartai automatiniai | `kat:fable-iranga/automatin` | fable-iranga 15 | yra |
 | Takai – trinkelės | `kat:fable-lauko-dangos/trinkel` | fable-lauko-dangos 30, aplinka 4 | yra |
 | Takai – asfaltas | `kat:fable-lauko-dangos/asfalt` | fable-lauko-dangos 18 | yra |
-| Takai – žvyras | `kat:fable-lauko-dangos/zvyr,skald` | fable-lauko-dangos 30, aplinka 1 | yra |
+| Takai – žvyras | `kat:fable-lauko-dangos/zvyr,skald` | fable-lauko-dangos 30, fable-iranga 3, aplinka 1 | yra |
 | Guminė aikštelių danga | `kat:fable-lauko-dangos/gumin` | fable-lauko-dangos 18, fable-iranga 3 | yra |
-| Atraminės sienutės | – | programos duomenyse (ne kataloge) | iš dalies |
+| Atraminės sienutės | `kat:fable-iranga/atramin` | fable-iranga 24 | yra |
 | Veja | `kat:fable-lauko-dangos/veja ,veja$,vejos` | fable-lauko-dangos 30, aplinka 1 | yra |
 | Gėlynai | `kat:fable-iranga/gelyn` | fable-iranga 30 | yra |
 | Pakeltos lysvės | `kat:fable-iranga/lysv` | fable-iranga 30 | yra |
@@ -675,11 +680,11 @@ Kiekviena pozicija ieškoma pagal žodžio šaknį: **yra** – tos srities kata
 | Šuns voljeras | `kat:fable-iranga/voljer,suns` | fable-iranga 18 | yra |
 | Malkinė | `kat:fable-iranga/malkin[e ]` | fable-iranga 36 | yra |
 | Sandėliukas | `kat:fable-iranga/sandeliuk` | fable-iranga 21 | yra |
-| Apšvietimas | – | kitos srities kataloge: sviestuvai 15, vonios 3 | iš dalies |
+| Apšvietimas | `kat:sviestuvai/lauko sviestuv,apsviet,lauko` | sviestuvai 16, aplinka 8 | yra |
 | Laistymo sistema | `kat:fable-iranga/laistym` | fable-iranga 15 | yra |
 | Robotas vejapjovė | `kat:fable-iranga/vejapjov` | fable-iranga 18 | yra |
 | Pašto dėžutė | `kat:fable-iranga/pasto dez` | fable-iranga 24 | yra |
-| Dviračių stoginė | – | programos duomenyse (ne kataloge) | iš dalies |
+| Dviračių stoginė | `kat:fable-iranga/dviraci` | fable-iranga 18 | yra |
 | Šulinys | `kat:fable-iranga/sulin,grezin` | fable-iranga 18 | yra |
 
 ### Prieinamumas

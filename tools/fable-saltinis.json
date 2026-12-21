@@ -8683,6 +8683,278 @@
    ],
    "busena_pries": "nėra",
    "esama": ""
+  },
+  {
+   "id": "indukcine-kaitlente",
+   "kategorija": "Virtuvės technika",
+   "tipas": "Kaitlentės",
+   "pavadinimas": "Indukcinė kaitlentė",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 200,
+    "vidutinis": 500,
+    "premium": 1500,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "indukcine-kaitlente",
+    "matmenys_m": [
+     0.6,
+     0.52,
+     0.05
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Juodas stiklas",
+     "spalva": "#17181A"
+    },
+    {
+     "pavadinimas": "Baltas stiklas",
+     "spalva": "#F2F2EF"
+    },
+    {
+     "pavadinimas": "Pilkas stiklas",
+     "spalva": "#55595E"
+    },
+    {
+     "pavadinimas": "Juodas su plieno rėmu",
+     "spalva": "#1C1D1F",
+     "spalva2": "#B9BDC2"
+    },
+    {
+     "pavadinimas": "Juodas su vario rėmu",
+     "spalva": "#1C1D1F",
+     "spalva2": "#B0713F"
+    },
+    {
+     "pavadinimas": "Grafito matinis",
+     "spalva": "#3A3D41"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "ismanus-klozetas",
+   "kategorija": "Vonios įranga",
+   "tipas": "Klozetai",
+   "pavadinimas": "Išmanus klozetas (su bidė funkcija)",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 700,
+    "vidutinis": 1600,
+    "premium": 4000,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "ismanus-klozetas",
+    "matmenys_m": [
+     0.4,
+     0.68,
+     0.5
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Baltas blizgus",
+     "spalva": "#F6F5F0"
+    },
+    {
+     "pavadinimas": "Baltas matinis",
+     "spalva": "#ECEAE4"
+    },
+    {
+     "pavadinimas": "Juodas matinis",
+     "spalva": "#1E1F21"
+    },
+    {
+     "pavadinimas": "Pilkas",
+     "spalva": "#8B8E92"
+    },
+    {
+     "pavadinimas": "Smėlio",
+     "spalva": "#D9CFC0"
+    },
+    {
+     "pavadinimas": "Baltas su aukso detalėmis",
+     "spalva": "#F6F5F0",
+     "spalva2": "#C9A85A"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "dviraciu-stogine",
+   "kategorija": "Lauko erdvės",
+   "tipas": "Stoginės",
+   "pavadinimas": "Dviračių stoginė su laikikliais",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 400,
+    "vidutinis": 1200,
+    "premium": 3000,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "dviraciu-stogine",
+    "matmenys_m": [
+     2.4,
+     2.0,
+     2.2
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Antracito",
+     "spalva": "#3A3D41"
+    },
+    {
+     "pavadinimas": "Cinkuota",
+     "spalva": "#B9BDC2"
+    },
+    {
+     "pavadinimas": "Maumedžio",
+     "spalva": "#B98452"
+    },
+    {
+     "pavadinimas": "Juoda",
+     "spalva": "#1C1D1F"
+    },
+    {
+     "pavadinimas": "Žalia",
+     "spalva": "#2F5B41"
+    },
+    {
+     "pavadinimas": "Balta",
+     "spalva": "#F2F2EF"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "gyvatvore",
+   "kategorija": "Lauko erdvės",
+   "tipas": "Želdynai",
+   "pavadinimas": "Gyvatvorė (3 m atkarpa)",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 60,
+    "vidutinis": 150,
+    "premium": 400,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "gyvatvore",
+    "matmenys_m": [
+     3.0,
+     0.7,
+     1.6
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Tujos",
+     "spalva": "#2F5A34"
+    },
+    {
+     "pavadinimas": "Buksmedžiai (žema)",
+     "spalva": "#3A6B34"
+    },
+    {
+     "pavadinimas": "Ligustrai",
+     "spalva": "#4F7A3A"
+    },
+    {
+     "pavadinimas": "Kukmedžiai",
+     "spalva": "#24452A"
+    },
+    {
+     "pavadinimas": "Skroblai",
+     "spalva": "#6A8A3A"
+    },
+    {
+     "pavadinimas": "Bukai (rudeninė)",
+     "spalva": "#A66A34"
+    },
+    {
+     "pavadinimas": "Lauravyšnės",
+     "spalva": "#2F6B3A"
+    },
+    {
+     "pavadinimas": "Raugerškiai raudoni",
+     "spalva": "#8A3030"
+    },
+    {
+     "pavadinimas": "Forzitijos (žydinčios)",
+     "spalva": "#D9B83B"
+    },
+    {
+     "pavadinimas": "Mišri laisva",
+     "spalva": "#5A8A45"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "atramine-sienute",
+   "kategorija": "Lauko erdvės",
+   "tipas": "Reljefas",
+   "pavadinimas": "Atraminė sienutė (3 m atkarpa)",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 250,
+    "vidutinis": 600,
+    "premium": 1500,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "atramine-sienute",
+    "matmenys_m": [
+     3.0,
+     0.5,
+     1.0
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Gabionai",
+     "spalva": "#8C8A82"
+    },
+    {
+     "pavadinimas": "Betono blokeliai",
+     "spalva": "#A3A39F"
+    },
+    {
+     "pavadinimas": "Skaldytas akmuo",
+     "spalva": "#7A6E6A"
+    },
+    {
+     "pavadinimas": "Klinkerio plytos",
+     "spalva": "#9C4A35"
+    },
+    {
+     "pavadinimas": "Corten plienas",
+     "spalva": "#8A4B2A"
+    },
+    {
+     "pavadinimas": "Mediniai rąsteliai",
+     "spalva": "#B98452"
+    },
+    {
+     "pavadinimas": "Monolitinis betonas",
+     "spalva": "#B9B9B4"
+    },
+    {
+     "pavadinimas": "Smiltainis",
+     "spalva": "#CDB58D"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
   }
  ]
 }

@@ -934,6 +934,48 @@
     if (l === 3) { cy(g, M.metal('#6f7378'), w / 2 - 0.1, -d / 2 + 0.1, 0, 1.2, 0.015, 6); cy(g, M.paint('#e8e8e4'), w / 2 - 0.1, -d / 2 + 0.1, 1.2, 1.3, 0.05, 10); } // lietaus jutiklis
   };
 
+  B['indukcine-kaitlente'] = (g, w, d, h, c, c2, l, q) => {
+    const T = T3(), S = seg(q) + 8;
+    bx(g, mat(c, { roughness: /^#3a3/i.test(c) ? 0.5 : 0.06, metalness: 0.2 }), -w / 2, 0, -d / 2, w / 2, h * 0.5, d / 2); if (c2) { [-1, 1].forEach((s) => { bx(g, M.metal(c2), -w / 2, 0, s * (d / 2 - 0.004) - 0.004, w / 2, h * 0.55, s * (d / 2 - 0.004) + 0.004); bx(g, M.metal(c2), s * (w / 2 - 0.004) - 0.004, 0, -d / 2, s * (w / 2 - 0.004) + 0.004, h * 0.55, d / 2); }); }
+    const zon = l === 3 ? [[-0.15, 0, 0.2, 0.36]] : [];
+    if (l === 3) { const o = bx(g, M.paint('#8b8e92'), -0.25, h * 0.5, -0.2, -0.05, h * 0.5 + 0.001, 0.16); bx(g, M.dark(), -0.245, h * 0.5 + 0.001, -0.195, -0.055, h * 0.5 + 0.002, 0.155); } // „flex“ zona
+    const P = l === 1 ? [[-0.15, -0.1, 0.09], [0.15, -0.1, 0.07], [-0.15, 0.11, 0.07], [0.15, 0.11, 0.09]] : l === 2 ? [[-0.15, -0.1, 0.1], [0.15, -0.1, 0.075], [-0.15, 0.11, 0.075], [0.15, 0.11, 0.1]] : [[0.15, -0.1, 0.075], [0.15, 0.11, 0.105]];
+    P.forEach(([x, z, r]) => { const o = new T.Mesh(new T.RingGeometry(r - 0.004, r, S), M.paint('#8b8e92')); o.rotation.x = -Math.PI / 2; o.position.set(x, h * 0.5 + 0.001, z - 0.02); add(g, o); });
+    const nk = l === 1 ? 4 : 7; for (let i = 0; i < nk; i++) bx(g, M.glow(i === 0 ? '#ff3b30' : '#ff7a6a', 1.2), -w * 0.25 + (w * 0.5 * i) / (nk - 1) - 0.006, h * 0.5, d / 2 - 0.05, -w * 0.25 + (w * 0.5 * i) / (nk - 1) + 0.006, h * 0.5 + 0.001, d / 2 - 0.035); // jutiklinis valdymas
+  };
+  B['ismanus-klozetas'] = (g, w, d, h, c, c2, l, q) => {
+    const S = seg(q) + 6, m = mat(c, { roughness: /matin|^#(eceae4|1e1f21)/i.test(c) ? 0.5 : 0.12 }), ak = M.metal(c2 || '#c9ced6');
+    const b = cy(g, m, 0, d * 0.08, 0.08, h * 0.78, w * 0.42, S, w * 0.48); b.scale.set(1, 1, 1.35); bx(g, m, -w * 0.4, 0.08, -d / 2, w * 0.4, h * 0.78, -d * 0.05); // pakabinamas dubuo
+    const sd = cy(g, m, 0, d * 0.08, h * 0.78, h * 0.84, w * 0.5, S); sd.scale.set(1, 1, 1.35); bx(g, m, -w * 0.46, h * 0.78, -d / 2, w * 0.46, h * 0.9, -d * 0.12); // dangtis su elektronikos bloku
+    bx(g, M.dark(), w * 0.46, h * 0.72, -d * 0.1, w * 0.52, h * 0.8, d * 0.25); for (let i = 0; i < (l === 1 ? 2 : 4); i++) sph(g, M.glow(['#39d98a', '#9fe8ff', '#ffb347', '#ff7a6a'][i], 1.5), w * 0.525, h * 0.76, -d * 0.05 + i * d * 0.08, 0.006, 6); // šoninis valdymo pultas
+    if (l >= 2) bx(g, M.glow('#9fe8ff', 0.8), -w * 0.3, 0.085, d * 0.3, w * 0.3, 0.095, d * 0.32); // naktinis apšvietimas
+    if (l === 3) { bx(g, M.gloss('#f4f4f0'), -w * 0.9, h * 1.4, -d / 2, -w * 0.62, h * 1.75, -d / 2 + 0.02); bx(g, M.glow('#9fe8ff', 0.9), -w * 0.86, h * 1.55, -d / 2 + 0.02, -w * 0.66, h * 1.7, -d / 2 + 0.023); bx(g, ak, -w * 0.4, h * 0.9, -d / 2, w * 0.4, h * 0.91, -d * 0.12); } // sieninis pultelis
+  };
+  B['dviraciu-stogine'] = (g, w, d, h, c, c2, l, q) => {
+    const T = T3(), m = medisAr(c) ? M.wood(c) : M.metal(c), p = 0.07;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => bx(g, m, a * (w / 2 - p / 2) - p / 2, 0, b * (d / 2 - p / 2) - p / 2, a * (w / 2 - p / 2) + p / 2, b < 0 ? h - 0.35 : h - 0.1, b * (d / 2 - p / 2) + p / 2));
+    const rf = new T.Mesh(new T.BoxGeometry(w + 0.3, 0.04, Math.hypot(d + 0.3, 0.25)), l === 3 ? mat('#cfe3ea', { roughness: 0.1, transparent: true, opacity: 0.45 }) : M.metal('#3a3d41')); rf.position.set(0, h - 0.2, 0); rf.rotation.x = -Math.atan2(0.25, d); add(g, rf);
+    const n = l === 1 ? 3 : 5; for (let i = 0; i < n; i++) { const x = -w / 2 + 0.3 + ((w - 0.6) * i) / (n - 1), u = new T.Mesh(new T.TorusGeometry(0.35, 0.02, 6, seg(q), Math.PI), M.metal('#8d9196')); u.position.set(x, 0, -d * 0.15); u.rotation.y = Math.PI / 2; add(g, u); } // lankiniai laikikliai
+    if (l >= 2) { bx(g, m, -w / 2, 0.2, -d / 2, w / 2, h - 0.5, -d / 2 + 0.02); [-1, 1].forEach((s) => bx(g, m, s * (w / 2 - 0.01) - 0.01, 0.2, -d / 2, s * (w / 2 - 0.01) + 0.01, h - 0.5, 0)); } // sienelės
+    if (q !== 'low') { const x = -w / 2 + 0.3; [-0.5, 0.2].forEach((z) => { const r = new T.Mesh(new T.TorusGeometry(0.3, 0.015, 6, seg(q)), M.dark()); r.position.set(x + 0.04, 0.32, z); r.rotation.y = Math.PI / 2; add(g, r); }); bx(g, M.paint('#c4443b'), x + 0.025, 0.45, -0.5, x + 0.055, 0.5, 0.2); bx(g, M.paint('#c4443b'), x + 0.025, 0.5, -0.2, x + 0.055, 0.85, -0.16); bx(g, M.dark(), x - 0.02, 0.85, -0.3, x + 0.1, 0.88, -0.1); } // dviratis
+  };
+  B.gyvatvore = (g, w, d, h, c, c2, l, q, vi) => {
+    const zema = vi === 1, laisva = vi === 9 || vi === 8 || vi === 7, H = (zema ? 0.6 : h) * (l === 1 ? 0.7 : l === 2 ? 0.85 : 1), zl = M.fabric(c), n = Math.round(w / (zema ? 0.35 : 0.55)) * (q === 'low' ? 1 : 2);
+    bx(g, M.stone('#3b2c22'), -w / 2, 0, -d * 0.35, w / 2, 0.04, d * 0.35);
+    if (!laisva && l >= 2) bx(g, zl, -w / 2 + 0.05, 0.1, -d * (zema ? 0.25 : 0.38), w / 2 - 0.05, H - 0.05, d * (zema ? 0.25 : 0.38)); // karpyta – taisyklinga forma
+    for (let i = 0; i < n; i++) { const x = -w / 2 + (w * (i + 0.5)) / n, z = ((i * 37) % 3 - 1) * d * 0.12, r = (zema ? 0.2 : 0.3) * (0.85 + 0.3 * (((i * 53) % 100) / 100)), o = sph(g, M.fabric(lighten(c, ((i * 29) % 5 - 2) * 0.06)), x, H - r * (laisva ? 0.8 + ((i * 17) % 3) * 0.3 : 0.75), z, r, 7); o.scale.set(1.1, laisva ? 1.3 : 1, 1); if (vi === 0 || vi === 3) { o.scale.set(0.8, H / r * 0.55, 0.8); o.position.y = H * 0.5; } else if (laisva) { const hh = H * (0.75 + 0.25 * (((i * 17) % 3) / 2)); o.scale.set(1.15, hh / r * 0.5, 1.05); o.position.y = hh * 0.5; } if ((vi === 8 || vi === 9) && i % 2 === 0) sph(g, M.fabric(vi === 8 ? '#f2d24b' : '#e3a3b0'), x + 0.08, H * 0.6, z + r * 0.95, 0.05, 6); } // krūmai (žydintys – su žiedais)
+    if (l === 3) for (let i = 0; i <= 2; i++) cy(g, M.wood('#6e4526'), -w / 2 + (w * i) / 2, 0, 0, 0.5, 0.03, 6); // atraminiai kuoliukai
+  };
+  B['atramine-sienute'] = (g, w, d, h, c, c2, l, q, vi) => {
+    const H = h * (l === 1 ? 0.6 : l === 2 ? 0.8 : 1), m = vi === 4 ? mat(c, { roughness: 0.6, metalness: 0.5 }) : vi === 5 ? M.wood(c) : M.stone(c);
+    bx(g, M.fabric('#4f8a3a'), -w / 2, H - 0.06, -d / 2 - 0.6, w / 2, H, -d / 2 + 0.05); bx(g, M.stone('#5a4636'), -w / 2, 0, -d / 2 - 0.6, w / 2, H - 0.06, -d / 2 + 0.05); // sulaikomas gruntas su veja
+    if (vi === 5) { const n = Math.round(w / 0.16); for (let i = 0; i < n; i++) cy(g, i % 2 ? m : M.wood(lighten(c, -0.1)), -w / 2 + (w * (i + 0.5)) / n, 0, 0, H + 0.04 * (i % 3), 0.075, 8); } // rąsteliai
+    else if (vi === 4 || vi === 6) bx(g, m, -w / 2, 0, -d * 0.1, w / 2, H + 0.03, d * 0.05); // corten lakštas arba monolitas
+    else { const eil = vi === 0 ? 2 : vi === 3 ? 8 : 5, eh = H / eil, cols = vi === 0 ? 3 : vi === 3 ? 12 : 7; for (let r = 0; r < eil; r++) for (let i = 0; i < cols; i++) { const x0 = -w / 2 + (w * (i + (r % 2) * 0.5)) / cols; if (x0 > w / 2 - 0.05) continue; const b = bx(g, M.stone(lighten(c, (((i * 7 + r * 3) % 5) - 2) * 0.05)), Math.max(-w / 2, x0) + 0.006, r * eh + 0.004, -d * (vi === 0 ? 0.5 : 0.22), Math.min(w / 2, x0 + w / cols) - 0.006, (r + 1) * eh - 0.004, d * (vi === 0 ? 0.5 : 0.22) - (vi === 2 ? (((i + r) % 3) * 0.03) : 0)); } if (vi === 0) [-1, 0, 1].forEach((k) => bx(g, M.metal('#8d9196'), k * (w / 2 - 0.01) - 0.01, 0, -d * 0.5, k * (w / 2 - 0.01) + 0.01, H, d * 0.5)); } // gabionai, blokeliai, akmuo, klinkeris, smiltainis
+    if (l >= 2) bx(g, vi === 5 ? m : M.stone(lighten(c, -0.12)), -w / 2, H, -d * 0.28, w / 2, H + 0.05, d * 0.12); // dengiamoji plokštė
+    if (l === 3) for (let i = 0; i < 3; i++) sph(g, M.glow('#fff1cf', 1.8), -w / 2 + (w * (i + 0.5)) / 3, H * 0.5, d * 0.24, 0.03, 6); // įleidžiami šviestuvai
+  };
+
   /** Stato daikto modelį. tipas – N.FableData.daiktai[].id; c2 – antra spalva (arba null); l – kainos lygis 1–3; q – kokybė; vi – varianto nr. (forma). */
   function statyk(g, tipas, w, d, h, col, c2, l, q, vi) {
     const f = B[tipas];
