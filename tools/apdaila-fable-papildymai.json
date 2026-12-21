@@ -80,9 +80,9 @@
    "pavadinimas": "Parketo mozaika (kvadratai)",
    "vienetas": "m2",
    "kainos": {
-    "ekonominis": 68,
-    "vidutinis": 90,
-    "premium": 135,
+    "ekonominis": 64,
+    "vidutinis": 85,
+    "premium": 128,
     "preliminari": true
    },
    "medziaga": {
@@ -141,9 +141,9 @@
    "pavadinimas": "Meniškas parketas (prancūziška eglutė)",
    "vienetas": "m2",
    "kainos": {
-    "ekonominis": 105,
-    "vidutinis": 140,
-    "premium": 210,
+    "ekonominis": 143,
+    "vidutinis": 190,
+    "premium": 285,
     "preliminari": true
    },
    "medziaga": {
@@ -202,9 +202,9 @@
    "pavadinimas": "Masyvo lentos",
    "vienetas": "m2",
    "kainos": {
-    "ekonominis": 56,
-    "vidutinis": 75,
-    "premium": 113,
+    "ekonominis": 71,
+    "vidutinis": 95,
+    "premium": 143,
     "preliminari": true
    },
    "medziaga": {
@@ -393,9 +393,9 @@
    "pavadinimas": "Travertino tinkas",
    "vienetas": "m2",
    "kainos": {
-    "ekonominis": 53,
-    "vidutinis": 70,
-    "premium": 105,
+    "ekonominis": 56,
+    "vidutinis": 75,
+    "premium": 113,
     "preliminari": true
    },
    "medziaga": {
@@ -464,9 +464,9 @@
    "pavadinimas": "Stiklo blokeliai",
    "vienetas": "m2",
    "kainos": {
-    "ekonominis": 90,
-    "vidutinis": 120,
-    "premium": 180,
+    "ekonominis": 135,
+    "vidutinis": 180,
+    "premium": 270,
     "preliminari": true
    },
    "medziaga": {
@@ -535,9 +535,9 @@
    "pavadinimas": "Fototapetai (procedūriniai paveikslai)",
    "vienetas": "m2",
    "kainos": {
-    "ekonominis": 26,
-    "vidutinis": 35,
-    "premium": 53,
+    "ekonominis": 41,
+    "vidutinis": 55,
+    "premium": 83,
     "preliminari": true
    },
    "medziaga": {
@@ -1314,6 +1314,55 @@
    {
     "pavadinimas": "Sidabrinės (šaltas tonas)",
     "spalva": "#c6defd"
+   }
+  ],
+  "grindys-parketo-mozaika": [
+   {
+    "pavadinimas": "Wenge",
+    "spalva": "#3b2b22"
+   },
+   {
+    "pavadinimas": "Pilkas ąžuolas",
+    "spalva": "#aaa398"
+   },
+   {
+    "pavadinimas": "Dūminis ąžuolas",
+    "spalva": "#8a6547"
+   }
+  ],
+  "grindys-meniskas-parketas": [
+   {
+    "pavadinimas": "Tikmedis",
+    "spalva": "#a47a52"
+   },
+   {
+    "pavadinimas": "Wenge",
+    "spalva": "#3b2b22"
+   },
+   {
+    "pavadinimas": "Pilkas ąžuolas",
+    "spalva": "#aaa398"
+   },
+   {
+    "pavadinimas": "Dūminis ąžuolas",
+    "spalva": "#8a6547"
+   }
+  ],
+  "sienos-stiklo-blokeliai": [
+   {
+    "pavadinimas": "Violetinis",
+    "spalva": "#c9b8de",
+    "spalva2": "#a794c4"
+   },
+   {
+    "pavadinimas": "Dūminis",
+    "spalva": "#7d868b",
+    "spalva2": "#5b6469"
+   },
+   {
+    "pavadinimas": "Turkio",
+    "spalva": "#a7dcd9",
+    "spalva2": "#7fc4c0"
    }
   ]
  }

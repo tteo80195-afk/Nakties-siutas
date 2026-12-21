@@ -36,6 +36,7 @@
       if (!(LG.includes(x.cat) && LG.includes(tk.laukai.cat)) && grp(from.grp) !== grp(to.grp) && !(from.grp === 'Elektra' && to.grp === 'Elektra') && !(from.grp === 'Svetainė' && to.grp === 'Elektra')) return { ok: false, reason: 'Pažymėtas daiktas („' + (from.name || x.cat) + '“) – kitos rūšies nei šis variantas; pasirinkite tos pačios rūšies daiktą.' };
     }
     if (o === 'vonia' && !room(a, s)) return { ok: false, reason: NEED.vonia };
+    if (o === 'kiemas' && !(N.Kiemas && N.Kiemas.change)) return { ok: false, reason: 'Kiemo elementus deda „Kiemas“ skydelis (EKRANAS) – ši peržiūra kol kas tik informacinė.' };
     if (o === 'virtuve' && !room(a, s)) return { ok: false, reason: NEED.virtuve };
     if (o === 'medziaga') {
       const slot = (ctx && ctx.slot) || SLOT[rec.kategorija];
@@ -76,6 +77,7 @@
       if (rt.pitched && N.RoofGeo && N.RoofGeo.fitPitch) R.pitch = N.RoofGeo.fitPitch(R, prev);
       return done(rec.pavadinimas);
     }
+    if (o === 'kiemas') { const res = N.Kiemas.change(p, L, { at: null }); if (!res) return { ok: false, reason: 'Nepavyko pridėti kiemo elemento.' }; return done(rec.pavadinimas + ' (pridėta kieme)'); }
     if (o === 'vonia' || (o === 'daiktas' && s && s.kind === 'room')) {
       const LI = o === 'vonia' ? L.items : [L.cat];
       const r = room(a, s), ROLE = { wc: ['toilet', 'toilet-floor'], bidet: ['bidet'], basin: ['sink', 'sink2'], shower: ['shower', 'shower-walkin', 'shower-sq'], bath: ['bathtub', 'bath-free', 'bath-corner'] };

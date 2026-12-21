@@ -136,8 +136,7 @@
     CY(g, m, 0, 0, 0, r, h, 28, r * 0.92);
     CY(g, mat('#141414', { roughness: 0.95 }), 0, h - 0.06, 0, r * 0.88, 0.05, 24);
     for (let i = 0; i < 4; i++) { const o = B(g, mat('#4a3626', { roughness: 0.9 }), -0.2, 0, -0.04, 0.2, 0.08, 0.04); o.position.set(0, h + 0.0, 0); o.rotation.y = i * 0.8; }
-    SPH(g, mat('#ff8a2c', { glow: '#ff7a1a', roughness: 0.8 }), 0, h + 0.09, 0, 0.13, 1, 1.5, 1);
-    SPH(g, mat('#ffd24a', { glow: '#ffc040', roughness: 0.8 }, 'med'), 0, h + 0.14, 0, 0.07, 1, 1.7, 1);
+    if (N.SkDaiktai && N.SkDaiktai.plant) N.SkDaiktai.plant.flame(g, 0, h - 0.02, 0, 1.4); else { SPH(g, mat('#ff8a2c', { glow: '#ff7a1a', roughness: 0.8 }), 0, h + 0.09, 0, 0.13, 1, 1.5, 1); SPH(g, mat('#ffd24a', { glow: '#ffc040', roughness: 0.8 }, 'med'), 0, h + 0.14, 0, 0.07, 1, 1.7, 1); }
     // high: pakraščio akmenys + trys suoliukai
     for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; SPH(g, mat('#7b7a74', { roughness: 0.95 }, 'high'), Math.cos(a) * (r + 0.18), 0.1, Math.sin(a) * (r + 0.18), 0.17, 1, 0.6, 1); }
   };
@@ -252,11 +251,13 @@
   function addNew(app, cat, variant) {
     const t = TYPES.find((x) => x.cat === cat.replace(/-[ep]$/, '')), def = N.ITEMS[cat];
     if (!t || !def) return { err: 'nežinomas tipas' };
-    const s = spotFor(app.p, t, app.v3 && app.v3.env);
+    let s = null, sc = 1;
+    for (sc of [1, 0.85, 0.75, 0.66]) { s = spotFor(app.p, sc === 1 ? t : Object.assign({}, t, { w: Math.round(t.w * sc), d: Math.round(t.d * sc) }), app.v3 && app.v3.env); if (s) break; } // mažame sklype – mažesnis numatytasis dydis
     if (!s) return { err: 'Sklype nėra laisvos vietos – sumažinkite kitus objektus arba pasirinkite mažesnį.' };
-    const col = def.colors && def.colors[variant | 0] ? def.colors[variant | 0][0] : undefined;
-    app.addItem({ cat, x: s.x, y: s.y, rot: s.rot, color: col }, true);
-    return { ok: true, x: s.x, y: s.y };
+    const col = def.colors && def.colors[variant | 0] ? def.colors[variant | 0][0] : undefined, o = { cat, x: s.x, y: s.y, rot: s.rot, color: col };
+    app.addItem(o, true);
+    if (sc < 1) { const it2 = app.p.items[app.p.items.length - 1]; if (it2 && it2.cat === cat) { it2.w = Math.round(t.w * sc); it2.d = Math.round(t.d * sc); o.w = it2.w; o.d = it2.d; app.commit(); } }
+    return { ok: true, x: s.x, y: s.y, w: o.w, d: o.d, scale: sc };
   }
 
   /* ---------- kolizija: lauko daiktai (kliūtys figūrai) ---------- */

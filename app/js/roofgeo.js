@@ -521,7 +521,7 @@
         }
       }
       // keturšlaitis su pasuktu kraigu (kritikas 31): kraigą formuojančios plokštumos turi būti žemesnės už galinius šlaitus – galiniai šlaitai statesni (be to kraigas visada būtų išilgai ilgesnės pusės)
-      if (o.type === 'hip' && o.ridge) {
+      if (o.type === 'hip' && (o.ridge === 'along' || o.ridge === 'across')) {
         const rw = (x1 - x0) / 2, rd = (y1 - y0) / 2, runR = axis === 'y' ? rw : rd, runE = axis === 'y' ? rd : rw;
         if (runR > runE * 1.02) {
           const tanE = Math.min(Math.tan(74 * DEG), Math.tan(o.pitch * DEG) * (runR / runE) * 1.6), pe = Math.atan(tanE) / DEG;

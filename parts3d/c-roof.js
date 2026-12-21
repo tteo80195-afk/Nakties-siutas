@@ -164,7 +164,7 @@
     const { B } = job;
     const [[u0, v0], , [u1, v1]] = job.hole;
     const b = ctx.batch;
-    const meta = { stage: 'roof', level: top, part: 'roofwin' };
+    const meta = { stage: 'roof', level: top, part: 'roofwin', pick: { kind: 'roofwin', id: job.win && job.win.id } }; // pick – stogo lango id (plano įrankis „Stoglangis“, testas kokybe-architektura)
     const fr = plain('#3b3f45', { roughness: 0.45, metalness: 0.4 });
     const t = 0.07;
     if (job.kind === 'flat-dome') {
@@ -178,7 +178,7 @@
       const k = 0.28 * Math.min(u1 - u0, v1 - v0), hh = 0.2 + 0.32 * Math.min(1, (u1 - u0) / 1.2);
       const lo = [P(u0 - 0.04, v0 - 0.04, 0.2), P(u1 + 0.04, v0 - 0.04, 0.2), P(u1 + 0.04, v1 + 0.04, 0.2), P(u0 - 0.04, v1 + 0.04, 0.2)];
       const hi = [P(u0 + k, v0 + k, hh), P(u1 - k, v0 + k, hh), P(u1 - k, v1 - k, hh), P(u0 + k, v1 - k, hh)];
-      const gm = { stage: 'roof', level: top, part: 'roofwin', shadow: false };
+      const gm = { stage: 'roof', level: top, part: 'roofwin', shadow: false, pick: meta.pick };
       const C = P((u0 + u1) / 2, (v0 + v1) / 2, 0.2);
       for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; const mid = lo[i].clone().add(lo[j]).multiplyScalar(0.5); b.poly(gm, g, [lo[i], lo[j], hi[j], hi[i]], mid.sub(C).add(B.n.clone().multiplyScalar(0.3))); }
       b.poly(gm, g, hi, B.n);
@@ -188,7 +188,7 @@
       pbox(b, meta, B, u0 - t, u0, v0, v1, 0, 0.11, fr);
       pbox(b, meta, B, u1, u1 + t, v0, v1, 0, 0.11, fr);
       const P = (u, v) => B.at(u, v).addScaledVector(B.n, 0.085);
-      b.poly({ stage: 'roof', level: top, part: 'roofwin', shadow: false }, MATS.glass(), [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)], B.n);
+      b.poly({ stage: 'roof', level: top, part: 'roofwin', shadow: false, pick: meta.pick }, MATS.glass(), [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)], B.n);
     }
     lightWell(ctx, job, top);
   }
@@ -200,7 +200,7 @@
     const E = B.E, dH = B.dH;
     const wpt = (e, s, y) => new T.Vector3(F0.x + E.x * e - dH.x * s, y, F0.z + E.z * e - dH.z * s);
     const b = ctx.batch;
-    const meta = { stage: 'roof', level: top, part: 'roofwin' };
+    const meta = { stage: 'roof', level: top, part: 'roofwin', pick: { kind: 'roofwin', id: job.win && job.win.id } }; // pick – stogo lango id (plano įrankis „Stoglangis“, testas kokybe-architektura)
     const out = new T.Vector3(dH.x, 0, dH.z);
     const p = ctx.p;
     // priekinė siena su langu
@@ -230,7 +230,7 @@
     fbox(-ww / 2, ww / 2, wy0, wy0 + ft); fbox(-ww / 2, ww / 2, wy1 - ft, wy1);
     fbox(-ww / 2, -ww / 2 + ft, wy0, wy1); fbox(ww / 2 - ft, ww / 2, wy0, wy1);
     if (ww > 1.0) fbox(-ft / 2, ft / 2, wy0, wy1);
-    b.poly({ stage: 'roof', level: top, part: 'roofwin', shadow: false }, MATS.glass(), [wpt(-ww / 2, 0.08, wy0), wpt(ww / 2, 0.08, wy0), wpt(ww / 2, 0.08, wy1), wpt(-ww / 2, 0.08, wy1)], out);
+    b.poly({ stage: 'roof', level: top, part: 'roofwin', shadow: false, pick: meta.pick }, MATS.glass(), [wpt(-ww / 2, 0.08, wy0), wpt(ww / 2, 0.08, wy0), wpt(ww / 2, 0.08, wy1), wpt(-ww / 2, 0.08, wy1)], out);
     // šoninės sienelės
     for (const sg of [-1, 1]) {
       const e = (sg * W) / 2;

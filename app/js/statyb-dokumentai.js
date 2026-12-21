@@ -31,6 +31,19 @@
       k.rows.forEach((r, i) => rows.push([k.name, k.presetName, i + 1, r.name, r.kind === 'mem' ? '' : fn(r.t, r.t % 1 ? 1 : 0), ['mem', 'air', 'vent', 'gr'].includes(r.kind) ? '' : fn(r.lam, 3), r.counted ? fn(r.R, 3) : '', r.counted ? 'taip' : 'ne', (r.main ? 'pagrindinis šiltinimas' : '') + (r.frac ? ` karkaso dalis ${fn(r.frac * 100, 0)} %` : '')]));
       rows.push([k.name, k.presetName, '', 'IŠ VISO', fn(k.t, 0), '', fn(k.R, 3), '', `U = ${fn(k.U, 3)} W/(m²·K)${k.custom ? '; sluoksniai pakeisti rankomis' : ''}${k.near ? '; kaina pagal artimiausią įkainį – tikslinama' : ''}`]);
     });
+    const RS = S.roofStruct ? S.roofStruct(p) : null;
+    if (RS && !RS.flat) {
+      rows.push([]);
+      rows.push(['Stogo konstrukcija', 'Elementas', '', 'Skerspjūvis, mm', 'Kiekis, vnt', 'Ilgis, m', 'Tūris, m³', '', 'Pastaba']);
+      rows.push(['Stogo konstrukcija', 'Gegnės C24', '', RS.sec.name, RS.n, fn(RS.len, 1), fn(RS.m3, 2), '', `kas ${RS.step} cm; ilgiausia ${fn(RS.lenMax, 2)} m; horizontalus tarpatramis iki ${fn(RS.spanMax, 2)} m`]);
+      if (RS.hips.n) rows.push(['Stogo konstrukcija', 'Briaunų gegnės', '', RS.hsec ? RS.hsec.name : '', RS.hips.n, fn(RS.hips.len, 1), fn(RS.hips.m3, 2), '', '']);
+      if (RS.valleys.n) rows.push(['Stogo konstrukcija', 'Slėnių gegnės', '', RS.hsec ? RS.hsec.name : '', RS.valleys.n, fn(RS.valleys.len, 1), fn(RS.valleys.m3, 2), '', '']);
+      rows.push(['Stogo konstrukcija', 'Stogo mediena iš viso', '', '', '', '', fn(RS.m3All, 2), '', 'sąmatoje – STK-01']);
+      rows.push(['Stogo konstrukcija', 'Kontrlotos 25×50', '', '', '', fn(RS.counter, 0), '', '', '']);
+      rows.push(['Stogo konstrukcija', 'Grebėstai', '', '', '', fn(RS.battens, 0), '', '', '']);
+      rows.push(['Stogo konstrukcija', 'Stogo U', '', '', '', '', '', '', `be gegnių įtakos ${fn(RS.uHom, 3)}; su gegnėmis ${fn(RS.uRaf, 3)} W/(m²·K)`]);
+      rows.push(['Stogo konstrukcija', 'Sniego apkrova (prielaida)', '', '', '', '', '', '', `s = ${fn(RS.snow.s, 2)} kN/m² plano (LST EN 1991-1-3; sk = 1,6, μ1 = 0,8 – tikslinti pagal vietovę); preliminaru – reikia konstruktoriaus skaičiavimo`]);
+    }
     rows.push(['', '', '', NOTE.replace(/Lambda/, 'λ')]);
     return csv(rows);
   }

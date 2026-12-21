@@ -69,7 +69,7 @@ const VIS = () => {
   const rc = new T.Raycaster(), bad = [];
   for (let k = 0; k < 8; k++) {
     w.yaw = (k * Math.PI) / 4; w.pitch = -0.05;
-    v._applyWalkCam(); v.cam.updateMatrixWorld(true);
+    for (let s = 0; s < 40; s++) v._applyWalkCam(); /* kamera nusistovi (atsitraukia pamažu) – kaip vartotojui pasisukus ir palaukus */ v.cam.updateMatrixWorld(true);
     const cp = v.cam.position.clone();
     let seen = false;
     for (const hh of [0.88, 0.55]) {

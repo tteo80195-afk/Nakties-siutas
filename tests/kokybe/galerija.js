@@ -23,7 +23,7 @@ const SHOT = async (o) => {
   const fig = v._figPre ? v._figPre() : null;
   let m = {};
   try {
-    r.render(v.scene, v.cam); x.drawImage(r.domElement, 0, 0);
+    (v._renderMain ? v._renderMain() : v.renderer.render(v.scene, v.cam)); /* tikras kadro kelias su apdorojimu (SSAO, bloom, ACES, FXAA – e3-grafika.js _post) */ x.drawImage(r.domElement, 0, 0);
     const px = x.getImageData(0, 0, W, H).data, lum = (i) => (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255;
     // vienspalviai blokai
     let flat = 0, nb = 0;
@@ -71,6 +71,7 @@ const PLANTS = () => { // augalų / medžių trikampiai ir lapų kortelės
   const pg = A.pg;
   await pg.evaluate(() => { if (N.Shell && N.Shell.setSwap && N.Shell.swapped && !N.Shell.swapped()) N.Shell.setSwap(true); });
   await L.openTpl(pg, 'dviaukstis-180');
+  await pg.evaluate((q) => { const v = N.App.v3; if (v.setQuality) v.setQuality(q); }, 'high'); // fiksuotas grafikos lygis (ne „auto“ – programiniame GPU nukristų į „low“)
   // kiemas: baseinas 4 × 8 m su trinkelių aikštele į pietus nuo namo; svetainės grindys – epoksidinės
   await pg.evaluate(() => {
     const p = N.App.p, G = N.G, rooms0 = p.rooms.filter((r) => r.level === 0 && !N.isOutdoor(r)), bb = G.bbox(rooms0.flatMap((r) => r.pts));
