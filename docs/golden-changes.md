@@ -814,3 +814,4 @@ K sprendimas (Variantai pastebėjimas: klinkeris vs tinkas, architektura.csv): F
 (akmens vata) 75 → 89, FAS-03 klinkerio plytelės 66 → 83 (su FAS-05 šiltinimu 134 €/m², intervalas 120–160), FAS-04 fibrocementas 90 → 68. Šaltiniai ir
 skaičiavimas – prices.js eilutės (est, preliminari). Poveikis: visi šablonai su tinku (+≈ 1–2 %), su klinkeriu / fibrocementu – pagal medžiagas. Testas tests/kainos-fasadai.js.
 
+| 2026-12-21 | X: mansardos (lūžtinio) stogo priedas – KAINOS ARCH-15 už viršutinio aukšto grindų m² (karkasas, šiltinimas nuožulnioms sienoms, dormerių linijos); ilgėja statybos terminas (laikinas šildymas GRF-SIL) | mansarda-130 | roof (ARCH-15-O), interior (GRF-SIL), mep | 268 430 € | 284 738 € (+6,08 %) | Mansardos stogas turi papildomą konstrukciją virš įprasto šlaitinio stogo (Kokybė BAIGTA 25); kiekis – 121 m² grindų, kaina 60 + 50 €/m² (O lygis) × 1,1 rinka; prielaida – tikslinama |
