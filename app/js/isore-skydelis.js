@@ -354,6 +354,8 @@
           return g;
         };
         h += grp('shut', 'Langinės', AR.SHUTTER_STYLES, ex.shutters) + grp('bl', 'Lauko žaluzės / roletai', AR.BLIND_STYLES, ex.blinds); }
+      { const hn = (p.exterior || {}).houseNumber || {}, HS = [['plate', 'Emaliuota lentelė'], ['modern', 'Juoda moderni'], ['steel', 'Nerūdijantis plienas'], ['wood', 'Mediena']];
+        h += `<h3>${esc(t('Namo numeris'))}</h3><label class="f">${esc(t('Numeris'))}<input type="text" maxlength="6" data-act="hnum" value="${esc(hn.text || '')}" placeholder="12A"></label><div class="chips">` + HS.map(([id, n]) => `<button class="chip${(hn.style || 'plate') === id ? ' on' : ''}" data-act="hnum-style" data-id="${id}">${esc(t(n))}</button>`).join('') + '</div>'; }
       const sg = !!(p.exterior || {}).snowGuards;
       h += `<h3>${esc(t('Sniego užtvaros'))}</h3><div class="chips"><button class="chip${sg ? '' : ' on'}" data-act="snow" data-id="0">${esc(t('Be užtvarų'))}</button><button class="chip${sg ? ' on' : ''}" data-act="snow" data-id="1">${esc(t('Virš įėjimų'))}</button></div>`;
     }
@@ -374,6 +376,7 @@
         else if (p.exterior[key]) { const c = p.exterior[key]; if (what === 'mode') c.mode = id; else if (what === 'col') c.color = id; else if (what === 'closed') c.closed = id === '1'; else if (what === 'drop') c.drop = +id; }
         p._rev = (p._rev || 0) + 1; return done('');
       } }
+    { const hx = e.target.closest('[data-act="hnum-style"]'); if (hx) { p.exterior = p.exterior || {}; p.exterior.houseNumber = Object.assign({ text: '' }, p.exterior.houseNumber, { style: hx.dataset.id }); p._rev = (p._rev || 0) + 1; return done(''); } }
     const sb = e.target.closest('[data-act="snow"]');
     if (sb) { p.exterior = p.exterior || {}; if (sb.dataset.id === '1') p.exterior.snowGuards = true; else delete p.exterior.snowGuards; p._rev = (p._rev || 0) + 1; return done(''); }
     const b = e.target.closest('[data-act="fac-apply"]');
@@ -388,6 +391,7 @@
     else if (a === 'facade-row') { ST.fac.row = el.value; ST.fac.col = 0; }
     else if (a === 'facade-col') ST.fac.col = +el.value;
     else if (a === 'scope') ST.fac.scope = el.value;
+    else if (a === 'hnum') { const p = N.App && N.App.p; if (!p) return false; p.exterior = p.exterior || {}; const v = String(el.value || '').trim().slice(0, 6); if (v) p.exterior.houseNumber = Object.assign({ style: 'plate' }, p.exterior.houseNumber, { text: v }); else delete p.exterior.houseNumber; p._rev = (p._rev || 0) + 1; if (N.App.commit) N.App.commit(); return true; }
     else return false;
     N.ItemPanel.refresh();
     return true;

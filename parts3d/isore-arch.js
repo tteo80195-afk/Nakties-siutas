@@ -8,6 +8,7 @@
     K.hooks.push(buildArch);
     K.hooks.push(buildGarageRamps);
     K.hooks.push(buildShutters);
+    K.hooks.push(buildHouseNumber);
 
     function buildArch(ctx) {
       const p = ctx.p, A = N.IsoreArch;
@@ -19,6 +20,42 @@
       }
     }
 
+
+    /** Namo numeris (p.exterior.houseNumber = { text, style }): lentelė šalia įėjimo durų (kitoje pusėje nei pašto dėžutė), ~1,6 m aukštyje. */
+    function buildHouseNumber(ctx) {
+      const p = ctx.p, hn = p.exterior && p.exterior.houseNumber, G = N.G;
+      if (!hn || !hn.text) return;
+      const g0 = N.levelGeom(p, 0), at = g0.openings.find((a) => a.wall && a.wall.ext && a.o.kind === 'door' && !/garage/.test(a.o.type || '') && N.DOOR_TYPES && (N.DOOR_TYPES[a.o.cat || a.o.type] || {}).ext);
+      if (!at) return;
+      const w = at.wall, Lw = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], polys = N.levelPolys(p, 0), t = w.t || 40;
+      let nn = [-u[1], u[0]];
+      if (polys.some((pg) => G.inPoly([w.a[0] + u[0] * at.along + nn[0] * (t / 2 + 20), w.a[1] + u[1] * at.along + nn[1] * (t / 2 + 20)], pg))) nn = [-nn[0], -nn[1]];
+      const free = (s) => s - 20 > 0 && s + 20 < Lw && !g0.openings.some((q) => q !== at && q.wall === w && Math.abs(q.along - s) < q.o.w / 2 + 35);
+      const sL = at.along - at.o.w / 2 - 30, sR = at.along + at.o.w / 2 + 30, mb = !!(p.exterior || {}).mailbox;
+      const s = free(mb ? sL : sR) ? (mb ? sL : sR) : free(mb ? sR : sL) ? (mb ? sR : sL) : null;
+      if (s == null) return;
+      const st = hn.style || 'plate', txt = String(hn.text).slice(0, 6), key = st + '|' + txt;
+      NUM_TEX = NUM_TEX || new Map();
+      let mat = NUM_TEX.get(key);
+      if (!mat) {
+        const cv = K.makeCanvas(256); cv.height = 160; const x = cv.getContext('2d');
+        const bg = st === 'modern' ? '#1b1c1e' : st === 'steel' ? '#b9bdc2' : st === 'wood' ? '#8a6a46' : '#f4f3ee', fg = st === 'modern' ? '#f1f0ea' : st === 'steel' ? '#26282b' : st === 'wood' ? '#f1ead9' : '#1c1d1f';
+        x.fillStyle = bg; x.fillRect(0, 0, 256, 160); x.strokeStyle = fg; x.lineWidth = 5; if (st === 'plate') x.strokeRect(8, 8, 240, 144);
+        x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `bold ${txt.length > 3 ? 78 : txt.length > 2 ? 100 : 118}px sans-serif`; x.fillText(txt, 128, 86);
+        const tx = new T.CanvasTexture(cv); tx.anisotropy = 4; tx.userData = { cached: true };
+        mat = new T.MeshStandardMaterial({ map: tx, roughness: st === 'steel' ? 0.35 : 0.55, metalness: st === 'steel' ? 0.6 : 0 }); mat.userData.cached = true; NUM_TEX.set(key, mat);
+      }
+      const c = [w.a[0] + u[0] * s, w.a[1] + u[1] * s], A = [c[0] + nn[0] * (t / 2 - 1), c[1] + nn[1] * (t / 2 - 1)], z0 = K.zOf(p, 0), side = K.plain('#2f3338', { roughness: 0.6 });
+      const meta = { stage: 'facade', level: 0, part: 'facade', baseY: 0, zone: 'housenumber' };
+      const pw = st === 'modern' || st === 'steel' ? 20 : 22, ph = pw * 0.625;
+      ctx.batch.obox(meta, A, u, nn, -pw / 2, pw / 2, 0, 1.6, K.M(z0 + 160 - ph / 2), K.M(z0 + 160 + ph / 2), { pn: side, end0: side, end1: side, top: side, bot: side });
+      // priekinė plokštuma su skaičiais: UV metrais nuo kairio apatinio kampo (Batch.poly uvOrigin); tekstūra paskaičiuota 1 : 1 plokštės dydžiui
+      const sg = nn[1] * u[0] - nn[0] * u[1] >= 0 ? 1 : -1, V = (ss, yy) => new T.Vector3(K.M(A[0] + u[0] * ss + nn[0] * 1.7), K.M(z0 + yy), K.M(A[1] + u[1] * ss + nn[1] * 1.7));
+      const o0 = V(-sg * pw / 2, 160 - ph / 2);
+      mat.map.wrapS = mat.map.wrapT = T.ClampToEdgeWrapping; mat.map.repeat.set(1 / K.M(pw), 1 / K.M(ph));
+      ctx.batch.poly(meta, mat, [V(-pw / 2, 160 - ph / 2), V(pw / 2, 160 - ph / 2), V(pw / 2, 160 + ph / 2), V(-pw / 2, 160 + ph / 2)], new T.Vector3(nn[0], 0, nn[1]), o0);
+    }
+    let NUM_TEX = null;
 
     /** Langinės (p.exterior.shutters) ir lauko žaluzės / roletai (p.exterior.blinds): kiekvienam išoriniam langui (N.IsoreArch.extTargets). Smulkios detalės – lod 1. */
     function buildShutters(ctx) {

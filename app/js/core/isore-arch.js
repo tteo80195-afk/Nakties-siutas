@@ -360,6 +360,10 @@
       const b = { f: `${t(label)} – ${t(st[0])}: ${list.length} ${t('angos')}, ${area.toFixed(1).replace('.', ',')} m² (prielaida – tikslinama)`, el: [{ k: 'facade' }] };
       out.push({ stage: 'facade', code, qty: +area.toFixed(2), unit: 'm²', basis: b, el: b.el, name: t(label) + ' – ' + t(st[0]), mult: st[2] !== 1 ? st[2] : undefined, opts: { b, name: t(label) + ' – ' + t(st[0]), mult: st[2] !== 1 ? st[2] : undefined } });
     };
+    // namo numeris ir pašto dėžutė: KAINOS kodų kol kas nėra (→ K: siūlomi FAS-NUM-01 vnt, FAS-PAS-01 vnt) – eilutė atsiranda, kai kodai bus kainyne
+    const one = (code, on, name) => { if (on && has(code)) { const b = { f: t(name) + ' (1 vnt., prielaida – tikslinama)', el: [{ k: 'facade' }] }; out.push({ stage: 'facade', code, qty: 1, unit: 'vnt', basis: b, el: b.el, name: t(name), opts: { b, name: t(name) } }); } };
+    one('FAS-NUM-01', ex.houseNumber && ex.houseNumber.text, 'Namo numeris (lentelė)');
+    one('FAS-PAS-01', ex.mailbox, 'Pašto dėžutė');
     mk('shutter', ex.shutters, 'NAM-LAN-01', 'Langinės', SHUTTER_STYLES);
     mk('blind', ex.blinds, 'NAM-ZAL-01', 'Lauko žaluzės / roletai', BLIND_STYLES);
     return out;
