@@ -78,6 +78,28 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     const inside7 = await pg.evaluate((pts) => N.G.inPoly([N.App.v3.walk.x, N.App.v3.walk.y], pts), P0.pts);
     chk(!inside7 && !r7.water && r7.maxRot < 0.05, 'E – išlipama (figūra vėl stati, ne vandenyje)', { inside7, water: r7.water, rot: r7.maxRot });
   }
+  // --- baseino laiptai (APLINKOS formatas stairs: { a, b, d }): įlipama tik jais ---
+  if (P0) {
+    const st = await pg.evaluate((P0) => {
+      const p = N.App.p, r = p.rooms.find((q) => q.type === 'pool'); if (!r) return { none: true };
+      const A = r.pts[0], B = r.pts[1], L = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L];
+      r.stairs = { a: [A[0] + u[0] * 40, A[1] + u[1] * 40], b: [A[0] + u[0] * 160, A[1] + u[1] * 160], d: 120 };
+      const v = N.App.v3, w = v.walk, c = N.G.centroid(r.pts), m = [(r.stairs.a[0] + r.stairs.b[0]) / 2, (r.stairs.a[1] + r.stairs.b[1]) / 2];
+      let nx = c[0] - m[0], ny = c[1] - m[1]; const l = Math.hypot(nx, ny); nx /= l; ny /= l;
+      // toli nuo laiptų (kito krašto vidurys) – užuominos nėra
+      const C = r.pts[2], D = r.pts[3], m2 = [(C[0] + D[0]) / 2, (C[1] + D[1]) / 2]; let n2x = c[0] - m2[0], n2y = c[1] - m2[1]; const l2 = Math.hypot(n2x, n2y); n2x /= l2; n2y /= l2;
+      v.walkStart(m2[0] - n2x * 50, m2[1] - n2y * 50, 0); w.yaw = w.body = Math.atan2(n2y, n2x); v._ejWater = null; v._ejAct = null;
+      const s0 = window.__sim([], 0.4);
+      // prie laiptų – „įlipti laiptais“, E – vandenyje
+      v.walkStart(m[0] - nx * 50, m[1] - ny * 50, 0); w.yaw = w.body = Math.atan2(ny, nx);
+      const s1 = window.__sim([], 0.4), s2 = window.__sim([], 1.8, true);
+      const inside = N.G.inPoly([w.x, w.y], r.pts);
+      delete r.stairs; v._ejWater = null; v.walkStart(m[0] - nx * 80, m[1] - ny * 80, 0);
+      return { far: s0.hint, near: s1.hint, water: s2.water, inside };
+    }, P0);
+    chk(!st.none && !/įlipti/.test(st.far) && /įlipti į baseiną laiptais/.test(st.near), 'baseinas su laiptais: įlipti – tik prie laiptų', st);
+    chk(!st.none && st.inside && st.water, 'baseinas su laiptais: E – įlipama laiptais', st);
+  }
   // --- gultas ---
   const L = await pg.evaluate(() => {
     const v = N.App.v3, w = v.walk, p = N.App.p;
@@ -132,7 +154,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     }, K);
     chk(/^E – įlipti į kubilą/.test(r.hint), 'kubilas: užuomina „E – įlipti į kubilą“', r.hint);
     chk(r.sit.act && r.sit.act.kind === 'sit' && r.sit.act.phase === 'hold' && Math.hypot(r.sit.x - K[0], r.sit.y - K[1]) < 40, 'kubilas: E – sėdima viduje', { act: r.sit.act, d: Math.round(Math.hypot(r.sit.x - K[0], r.sit.y - K[1])) });
-    chk(r.snd.includes('splash'), 'kubilas: pliūkštelėjimas', r.snd);
+    chk(r.snd.includes('splash') && !r.snd.some((q) => /^step:/.test(q)), 'kubilas: pliūkštelėjimas, be žingsnių garsų', r.snd);
     await shot('po-7-kubilas', [1.4, 1.6, 1.6]);
     const s2 = await pg.evaluate(() => window.__sim(['KeyS'], 1.2));
     chk(!s2.act, 'kubilas: judant – išlipama', s2.act);

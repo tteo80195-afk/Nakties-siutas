@@ -16112,6 +16112,8 @@ function isoMetal(color, o) {
       const ddx = w.x - S0.x, ddy = w.y - S0.y;
       if (Math.hypot(ddx, ddy) > 0.3) { vx0 = w.vx; vy0 = w.vy; w.vx = ddx / dt; w.vy = ddy / dt; }
     }
+    // figūra buvo paslėpta (kamera prie jos), bet eisena tęsta (žr. _figPre žemiau) – e2 neatstato iš naujo (!_figOn), tęsia
+    if (S0 && S0.init && this._ejHidAnim && !this._figOn) this._figOn = true;
     let r;
     try { r = _fa.call(this, dt); } finally { if (vx0 !== null || vy0 !== null) { w.vx = vx0; w.vy = vy0; } }
     const S = this._figS;
@@ -16213,7 +16215,8 @@ function isoMetal(color, o) {
         const sf = N.EjimasGarsai ? N.EjimasGarsai.surface(this, f.x * 100, f.z * 100, w.level, !!S.stair) : null;
         S.surface = sf;
         S.steps = (S.steps || 0) + 1;
-        if (this._ejWater) { if (N.EjimasGarsai && N.EjimasGarsai.splash && !this._ejHidden && this._ejWmode !== 'swim') N.EjimasGarsai.splash(0.12); } // brendant – pliūkštelėjimai, ne žingsniai
+        if ((this._ejAct && this._ejAct.tub) || this._ejWT) { /* įlipant į kubilą / baseiną – ne žingsniai (pliūkštelėjimas jau groja) */ }
+        else if (this._ejWater) { if (N.EjimasGarsai && N.EjimasGarsai.splash && !this._ejHidden && this._ejWmode !== 'swim') N.EjimasGarsai.splash(0.12); } // brendant – pliūkštelėjimai, ne žingsniai
         else if (N.EjimasGarsai && sf && !this._ejHidden) N.EjimasGarsai.step(sf, clamp(0.25 + spd / 420, 0.2, 1.25), i ? 0.25 : -0.25, N.EjimasGarsai.reverbAt ? N.EjimasGarsai.reverbAt(this, f.x * 100, f.z * 100, w.level) : 0);
       }
     }
@@ -16359,7 +16362,7 @@ function isoMetal(color, o) {
     } else if (rc.kind === 'spiral' && rc.rails.includes('outer')) {
       const R = Math.min(rc.w, rc.d) / 2 - 4, vx = w.x + fx - it.x, vy = w.y + fy - it.y, L = Math.hypot(vx, vy) || 1;
       x = it.x + (vx / L) * R; y = it.y + (vy / L) * R;
-    } else if (rc.kind === 'L' || rc.kind === 'U') {
+    } else if (rc.kind === 'L' || rc.kind === 'U' || rc.kind === 'Lw' || rc.kind === 'Uw') {
       // kaip d-furn.js buildStairs: L ir U turėklo stovai – vidinėje (atviroje) pusėje, ėjimo linija ± (pakopos plotis / 2 − 4 cm)
       const pa = rc.path || (rc.path = N.stairWorldPath ? N.stairWorldPath(it) : null);
       if (!pa || pa.length < 2) return null;
@@ -16371,7 +16374,7 @@ function isoMetal(color, o) {
         const t = clamp(((qx - ax) * bx + (qy - ay) * by) / L2, 0, 1), px = ax + bx * t, py = ay + by * t, dd = Math.hypot(qx - px, qy - py);
         if (!best || dd < best.dd) { const L = Math.sqrt(L2); best = { dd, px, py, dx: bx / L, dy: by / L }; }
       }
-      const side = rc.kind === 'U' ? -1 : 1, fw = rc.kind === 'U' ? (rc.w - 10) / 2 : Math.min(110, rc.w / 2), off = fw / 2 - 4;
+      const U = rc.kind[0] === 'U', side = U ? -1 : 1, fw = U ? (rc.w - 10) / 2 : Math.min(110, rc.w / 2), off = fw / 2 - 4; // pasukamos (Lw / Uw) – kaip L / U
       x = best.px - best.dy * side * off; y = best.py + best.dx * side * off;
     } else return null;
     // aukštis: pakopų linija (nuožulni) toje vietoje + turėklo aukštis
@@ -16409,11 +16412,12 @@ function isoMetal(color, o) {
       this._figT = now;
       this._ejHidden = true; this._figOn = true;
       try { this._figAnim(dt); } catch (e) { /* kaip e2-figura.js – vienas įspėjimas */ }
-      this._ejHidden = false; this._figOn = false;
+      this._ejHidden = false; this._figOn = false; this._ejHidAnim = true;
       // grupės vieta ir posūkis – kaip e2 _figPre (kad pasirodžius ir matuojant nebūtų šuolio)
       const S = this._figS, fg = this._fig, w = this.walk, H = N.clamp(this.userHeight || 175, 100, 230) / 100;
       if (S && S.init) { fg.position.set(M(w.x), w.fy, M(w.y)); fg.rotation.y = -S.body; fg.userData.parts.body.scale.setScalar(H); }
     }
+    if (f) this._ejHidAnim = false;
     return f;
   };
 
@@ -17531,7 +17535,8 @@ function isoMetal(color, o) {
 /* ================= ĖJIMAS 33: baseinas – figūra vandeniu neina kaip grindimis =================
  * Baseinai: lauko zonos `type: 'pool'` (b-build.js) ir sklypo objektai `pool` / `pond` (p.site.objs, i-site.js).
  *  - kraštas – ėjimo kliūtis (P API N.WALK_OBST): einant link baseino figūra sustoja prie krašto (iš vidaus – neišeina);
- *  - prie krašto (≤ 75 cm, veidu į vandenį) – užuomina „E – įlipti į baseiną“, E: per 0,7 s įlipama (pliūkštelėjimas);
+ *  - prie krašto (≤ 75 cm, veidu į vandenį) – užuomina „E – įlipti į baseiną“, E: per 0,7 s įlipama (pliūkštelėjimas); jei baseinas turi
+ *    laiptus (`stairs: { a, b, d }` – laukiama iš APLINKOS) – įlipama / išlipama tik jais, palaipsniui nusileidžiant;
  *  - vandenyje: prie krašto (< 80 cm) – brenda (iki juosmens, lėtai), toliau – plaukia: kūnas gulsčias ant vandens, rankos kraulu,
  *    kojos plasnoja, kiekvienas mostas – tylus pliūkštelėjimas; greitis 80 cm/s (Shift – 140);
  *  - prie krašto iš vidaus – „E – išlipti iš baseino“. Būsena: figState().water ('wade' | 'swim' | null). */
@@ -17550,8 +17555,11 @@ function isoMetal(color, o) {
   function pools(p, li) {
     const out = [];
     if (!p) return out;
-    for (const r of p.rooms || []) if (r.type === 'pool' && (r.level || 0) === li && r.pts && r.pts.length >= 3) out.push({ pts: r.pts, id: 'r:' + r.id });
-    if (li === 0) for (const o of (p.site && (p.site.objs || p.site.objects)) || []) if ((o.kind === 'pool' || o.kind === 'pond') && o.geom && o.geom.pts && o.geom.pts.length >= 3) out.push({ pts: o.geom.pts, id: 's:' + (o.id || out.length) });
+    // baseino laiptai (→ APLINKA: formatas) – zonos `stairs` arba sklypo objekto `cfg.stairs`: { a: [x, y], b: [x, y] – viršutinė
+    // pakopa ant krašto (cm), d – laiptų ilgis į baseiną (cm, numatyta 120) }; kai yra – įlipama / išlipama tik jais, nusileidžiant palaipsniui
+    const st = (q) => (q && q.a && q.b ? { a: q.a, b: q.b, d: q.d || 120 } : null);
+    for (const r of p.rooms || []) if (r.type === 'pool' && (r.level || 0) === li && r.pts && r.pts.length >= 3) out.push({ pts: r.pts, id: 'r:' + r.id, stairs: st(r.stairs) });
+    if (li === 0) for (const o of (p.site && (p.site.objs || p.site.objects)) || []) if ((o.kind === 'pool' || o.kind === 'pond') && o.geom && o.geom.pts && o.geom.pts.length >= 3) out.push({ pts: o.geom.pts, id: 's:' + (o.id || out.length), stairs: st(o.cfg && o.cfg.stairs) });
     return out;
   }
   E.pools = pools;
@@ -17579,7 +17587,16 @@ function isoMetal(color, o) {
     const w = this.walk, fx = Math.cos(w.body != null ? w.body : w.yaw), fy = Math.sin(w.body != null ? w.body : w.yaw);
     if (this._ejWT) return null;
     for (const pl of pools(this.p, w.level)) {
-      const inside = inPoly(w.x, w.y, pl.pts), e = edgeNear(pl.pts, w.x, w.y);
+      const inside = inPoly(w.x, w.y, pl.pts);
+      if (pl.stairs) { // su laiptais – tik prie jų
+        const S = pl.stairs, mx = (S.a[0] + S.b[0]) / 2, my = (S.a[1] + S.b[1]) / 2, c = N.G ? N.G.centroid(pl.pts) : [mx, my];
+        let nx = c[0] - mx, ny = c[1] - my; const L = Math.hypot(nx, ny) || 1; nx /= L; ny /= L; // į baseiną
+        const ex = edgeNear([S.a, S.b], w.x, w.y);
+        if (!inside && ex && ex.d < 80 && nx * fx + ny * fy > 0.3) return { kind: 'water', d: ex.d + 15, enter: true, pool: pl, x1: mx + nx * (S.d + 20), y1: my + ny * (S.d + 20), T: 0.7 + S.d / 200, text: 'įlipti į baseiną laiptais' };
+        if (inside && Math.hypot(w.x - mx, w.y - my) < S.d + 70 && -(nx * fx + ny * fy) > 0.3) return { kind: 'water', d: 30, enter: false, pool: pl, x1: mx - nx * 45, y1: my - ny * 45, T: 0.7 + S.d / 200, text: 'išlipti laiptais' };
+        continue;
+      }
+      const e = edgeNear(pl.pts, w.x, w.y);
       if (!e || e.d > 75) continue;
       if (!inside) {
         // iš lauko: žiūrima į kraštą (link vandens)
@@ -17593,7 +17610,7 @@ function isoMetal(color, o) {
   };
   P._ejWaterDo = function (c) {
     const w = this.walk;
-    this._ejWT = { t: 0, x0: w.x, y0: w.y, x1: c.x1, y1: c.y1, enter: c.enter, pool: c.pool };
+    this._ejWT = { t: 0, x0: w.x, y0: w.y, x1: c.x1, y1: c.y1, enter: c.enter, pool: c.pool, T: c.T || 0.7 };
     w.vx = w.vy = 0; w.path = null;
     if (N.EjimasGarsai && N.EjimasGarsai.splash) N.EjimasGarsai.splash(c.enter ? 0.9 : 0.5);
     this.dirty = true;
@@ -17608,7 +17625,7 @@ function isoMetal(color, o) {
     const T2 = this._ejWT, w = this.walk;
     if (T2 && this.mode === 'walk') {
       T2.t += dt;
-      const u = clamp(T2.t / 0.7, 0, 1), e = u * u * (3 - 2 * u);
+      const u = clamp(T2.t / T2.T, 0, 1), e = u * u * (3 - 2 * u);
       w.x = T2.x0 + (T2.x1 - T2.x0) * e; w.y = T2.y0 + (T2.y1 - T2.y0) * e;
       w.body = Math.atan2(T2.y1 - T2.y0, T2.x1 - T2.x0); w.vx = w.vy = 0;
       if (u >= 1) { this._ejWater = T2.enter ? T2.pool : null; this._ejWT = null; }
@@ -17654,7 +17671,7 @@ function isoMetal(color, o) {
     // brendimas (prie krašto) ↔ plaukimas: sklandus perėjimas sw 0…1
     let wantSw = 0, inW = 0;
     if (wat) { const e = edgeNear(wat.pts, w.x, w.y); wantSw = e && e.d < 80 ? 0 : 1; inW = 1; }
-    else if (this._ejWT) inW = this._ejWT.enter ? clamp(this._ejWT.t / 0.7, 0, 1) : 1 - clamp(this._ejWT.t / 0.7, 0, 1);
+    else if (this._ejWT) inW = this._ejWT.enter ? clamp(this._ejWT.t / this._ejWT.T, 0, 1) : 1 - clamp(this._ejWT.t / this._ejWT.T, 0, 1);
     this._ejSw = (this._ejSw || 0) + (wantSw - (this._ejSw || 0)) * Math.min(1, dt * 3);
     this._ejIn = inW;
     const sw = this._ejSw * (wat ? 1 : 0);
