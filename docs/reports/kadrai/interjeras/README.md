@@ -30,3 +30,6 @@ Matavimas: kamera 7 m už namo ribos (4 šonai) ir viduje; `v._gfxStats.calls` p
 | kiemo kadras `kiemas-siaure` | 758 | 446 | −41 % (4,8 → 2,1 ms) |
 
 Kas pakeista (`parts3d/d-furn.js`): (1) toliau / iš lauko visos modelio dalys sujungiamos į VIENĄ tinklą su viršūnių spalvomis (1 kvietimas vietoj 4–8); (2) kai kamera už visų vidaus patalpų (be „Be stogo“ pjūvio) – nepiešiami daiktai, nuo kurių artimiausio lango (kuris žiūri į kamerą) toliau kaip 4,8 m (lubų – 6 m), smulkmenos (< 0,7 m) toliau kaip 8 m, viskas toliau kaip 30 m; (3) šviestuvų halo dieną nepiešiami. Viduje kokybė nekinta (LOD spindulys 16 m aukštoje kokybėje).
+
+## 4 etapas – nauji daiktai gyvame plane
+`SCENA=nauji node tools/interjeras-kadrai.js scena high nauji` – šablonas dviaukstis-180, į svetainę pridėti laikrodžiai (apvalus, gegutinis), pledas, žvakės ir žibintas ant staliuko, augintinio guolis, kačių draskyklė, žurnalų stovas, konsolė prie televizoriaus: `gyvas-planas-nauji-svetaine.jpg` (1600×900, aukšta kokybė; matosi mastelis ir kontaktiniai šešėliai).
