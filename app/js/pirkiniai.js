@@ -147,7 +147,7 @@
       const m = l.m - u.m, qty = l.qty - u.qty;
       if (!(m > 0.005)) return;
       const P = (N.PRICES && N.PRICES[l.id]) || {};
-      const row = { sec: SEC_MATS, code: l.id, name: l.name, brand: '', sku: '', qty: Math.max(0, qty), unit: l.unit || P.u || '', sum: m, unitPrice: qty > 0.0001 ? m / qty : 0, shop: '', url: '', kind: '', src: '', note: '', group: groupName(l.id), stage: l.stage };
+      const row = { sec: SEC_MATS, code: l.id, name: l.name, brand: '', sku: '', qty: Math.max(0, qty), unit: l.unit || P.u || '', sum: m, unitPrice: qty > 0.0001 ? m / qty : 0, shop: '', url: '', kind: '', src: '', note: '', group: groupName(l.id), stage: l.stage, prelim: !!(N.PriceUnc && N.PriceUnc.isPrelim(l)) };
       const pk = picked[l.id] && [...picked[l.id].values()].sort((a, b) => b.n - a.n);
       if (pk && pk.length) {
         row.product = pk[0].name; row.shop = pk[0].shop; row.url = pk[0].url; row.kind = 'prekė';
@@ -278,7 +278,7 @@
     const B = build(app.p);
     const kindLab = (r) => (r.kind === 'prekė' ? t('Prekė') : r.kind === 'paieška' ? t('Paieška') : r.kind === 'šaltinis' ? t('Šaltinis') : '');
     const body = B.sections.map((s) => s.rows.length ? `<tr class="sh-sec"><td colspan="6"><b>${esc(t(s.name))}</b> · ${s.rows.length} ${t('eil.')} · ${money(s.sum)}</td></tr>` + s.rows.map((r) => `<tr>
-      <td>${esc(r.name)}${r.brand ? `<br><small class="mu">${esc(r.brand)}${r.sku ? ' · ' + esc(r.sku) : ''}</small>` : ''}${r.product ? `<br><small class="mu">${esc(r.product)}</small>` : ''}</td>
+      <td>${esc(r.name)}${r.prelim && N.PriceUnc ? N.PriceUnc.badge({ id: r.code, src: 'est' }, r.sum) : ''}${r.brand ? `<br><small class="mu">${esc(r.brand)}${r.sku ? ' · ' + esc(r.sku) : ''}</small>` : ''}${r.product ? `<br><small class="mu">${esc(r.product)}</small>` : ''}</td>
       <td class="num">${esc(N.fmtN ? N.fmtN(r.qty, 2) : r2(r.qty))} ${esc(r.unit)}</td><td class="num">${money(r.unitPrice)}</td><td class="num">${money(r.sum)}</td>
       <td>${esc(r.shop || '–')}</td><td>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${kindLab(r)} ↗</a>` : '<span class="mu">–</span>'}</td></tr>`).join('') : '').join('');
     const html = `<div class="sh-dlg"><h2>${t('Pirkinių sąrašas')}</h2>

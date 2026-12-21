@@ -620,7 +620,7 @@
         if (x1 - x0 > 60 && y1 - y0 > 60) {
           const near = (a, b) => segs.some((q) => q.c !== 'abut' && Math.abs(Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1])) > 0 && distSeg([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q.a, q.b) < e2 + 30);
           const edges = [[[x0, y0], [x1, y0], [0, -1]], [[x1, y0], [x1, y1], [1, 0]], [[x1, y1], [x0, y1], [0, 1]], [[x0, y1], [x0, y0], [-1, 0]]];
-          res.deck = { rect: [x0, y0, x1, y1], z: zTop, area: ((x1 - x0) * (y1 - y0)) / 1e4, rails: edges.filter((E) => !near(E[0], E[1])).map((E) => ({ a: E[0], b: E[1], o: E[2], L: Math.hypot(E[1][0] - E[0][0], E[1][1] - E[0][1]) })) };
+          res.deck = { mat: dk.mat, rail: dk.rail, color: dk.color, rect: [x0, y0, x1, y1], z: zTop, area: ((x1 - x0) * (y1 - y0)) / 1e4, rails: edges.filter((E) => !near(E[0], E[1])).map((E) => ({ a: E[0], b: E[1], o: E[2], L: Math.hypot(E[1][0] - E[0][0], E[1][1] - E[0][1]) })) };
           res.deck.railLen = res.deck.rails.reduce((a, q) => a + q.L, 0) / 100;
         }
       }
@@ -995,29 +995,30 @@
     if (type !== 'mansard' && type !== 'butterfly') return null;
     const ext = p.settings.extWall || 40, grow = ext / 2 + (+R.overhang || 0);
     const rects = N.coverRects(mainPolys(p));
-    const T72 = Math.tan(72 * DEG), out = { type, faces: [], lines: { hip: [], valley: [] }, area: 0 };
+    const MS = R.mansard || {}, LOW = Math.max(55, Math.min(82, +MS.low || 72)), UPP = Math.max(8, Math.min(40, +MS.up || 18)); // mansarda: apatinis / viršutinis nuolydis (p.roof.mansard = {low, up, h1 (m)})
+    const T72 = Math.tan(LOW * DEG), out = { type, faces: [], lines: { hip: [], valley: [] }, area: 0 };
     const top = N.topLevel(p), z0 = mainBase(p, top);
     const face = (P2, dir, pitch, ri, k) => { out.faces.push({ P2, dir, pitch, uid: 'main:L' + ri + ':' + k, roof: 'main', rect: 'L' + ri }); out.area += Math.abs(polyA(P2)) / Math.cos(pitch * DEG) / 1e4; };
     rects.forEach((r, ri) => {
       const X0 = r[0] - grow, Y0 = r[1] - grow, X1 = r[2] + grow, Y1 = r[3] + grow, w = X1 - X0, d = Y1 - Y0;
       let x0 = X0, y0 = Y0, x1 = X1, y1 = Y1, zb = z0;
       if (type === 'mansard') {
-        const h1 = ((N.Attic && N.Attic.info(p) && N.Attic.mansardH1(p, Math.min(r[2] - r[0], r[3] - r[1]) + ext)) || Math.min(1.7, (Math.min(w, d) / 200) * T72 * 0.6)) * 100;
+        const h1 = (+MS.h1 > 0 ? +MS.h1 : ((N.Attic && N.Attic.info(p) && N.Attic.mansardH1(p, Math.min(r[2] - r[0], r[3] - r[1]) + ext)) || Math.min(1.7, (Math.min(w, d) / 200) * T72 * 0.6))) * 100;
         const i = h1 / T72;
         x0 = X0 + i; y0 = Y0 + i; x1 = X1 - i; y1 = Y1 - i; zb = z0 + h1;
-        face([[X0, Y0], [X1, Y0], [x1, y0], [x0, y0]], [0, -1], 72, ri, 'n');
-        face([[X1, Y1], [X0, Y1], [x0, y1], [x1, y1]], [0, 1], 72, ri, 's');
-        face([[X0, Y1], [X0, Y0], [x0, y0], [x0, y1]], [-1, 0], 72, ri, 'w');
-        face([[X1, Y0], [X1, Y1], [x1, y1], [x1, y0]], [1, 0], 72, ri, 'e');
+        face([[X0, Y0], [X1, Y0], [x1, y0], [x0, y0]], [0, -1], LOW, ri, 'n');
+        face([[X1, Y1], [X0, Y1], [x0, y1], [x1, y1]], [0, 1], LOW, ri, 's');
+        face([[X0, Y1], [X0, Y0], [x0, y0], [x0, y1]], [-1, 0], LOW, ri, 'w');
+        face([[X1, Y0], [X1, Y1], [x1, y1], [x1, y0]], [1, 0], LOW, ri, 'e');
         [[X0, Y0, x0, y0], [X1, Y0, x1, y0], [X1, Y1, x1, y1], [X0, Y1, x0, y1]].forEach((c) => out.lines.hip.push({ a: [c[0], c[1], z0], b: [c[2], c[3], z0 + h1] }));
         // viršutinis 18° keturšlaitis
-        const t18 = Math.tan(18 * DEG), lx = x1 - x0 >= y1 - y0, b2 = (lx ? y1 - y0 : x1 - x0) / 2, zr = zb + b2 * t18;
+        const t18 = Math.tan(UPP * DEG), lx = x1 - x0 >= y1 - y0, b2 = (lx ? y1 - y0 : x1 - x0) / 2, zr = zb + b2 * t18;
         if (lx) {
           const ym = (y0 + y1) / 2, ra = x0 + b2, rb = x1 - b2;
-          face([[x0, y0], [x1, y0], [rb, ym], [ra, ym]], [0, -1], 18, ri, 'un');
-          face([[x1, y1], [x0, y1], [ra, ym], [rb, ym]], [0, 1], 18, ri, 'us');
-          face([[x0, y1], [x0, y0], [ra, ym]], [-1, 0], 18, ri, 'uw');
-          face([[x1, y0], [x1, y1], [rb, ym]], [1, 0], 18, ri, 'ue');
+          face([[x0, y0], [x1, y0], [rb, ym], [ra, ym]], [0, -1], UPP, ri, 'un');
+          face([[x1, y1], [x0, y1], [ra, ym], [rb, ym]], [0, 1], UPP, ri, 'us');
+          face([[x0, y1], [x0, y0], [ra, ym]], [-1, 0], UPP, ri, 'uw');
+          face([[x1, y0], [x1, y1], [rb, ym]], [1, 0], UPP, ri, 'ue');
           [[x0, y0, ra], [x0, y1, ra], [x1, y0, rb], [x1, y1, rb]].forEach((c) => out.lines.hip.push({ a: [c[0], c[1], zb], b: [c[2], ym, zr] }));
         } else {
           const xm = (x0 + x1) / 2, ra = y0 + b2, rb = y1 - b2;
