@@ -19,8 +19,8 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  âœ
     if (gar) cases.ritininiai = [() => { gar._t = gar.type; gar.type = 'garage-roller'; }, () => { gar.type = gar._t; }, 'NAM-GAR-03'];
     Object.keys(cases).forEach((k) => {
       const [on, off, code] = cases[k], r = out.items[k] = { code };
-      ['eco', 'opt', 'prem'].forEach((lv) => { p.ui = Object.assign({}, p.ui, { quality: lv }); const S = { eco: 'E', opt: 'O', prem: 'P' }[lv], b0 = tot(); on(); const e = est(); r[lv] = Math.round(e.total - b0); r['has' + S] = e.lines.some((l) => l.id === code + '-' + S); off(); });
-      r.back = Math.round(tot() - base); r.src = ['E', 'O', 'P'].every((s) => N.PRICES[code + '-' + s] && N.PRICES[code + '-' + s].src === 'est' && /\d{4}-\d{2}-\d{2}/.test(N.PRICES[code + '-' + s].date || ''));
+      ['eco', 'opt', 'prem'].forEach((lv) => { p.ui = Object.assign({}, p.ui, { quality: lv }); const S = { eco: 'E', opt: 'O', prem: 'P' }[lv], b0 = tot(); on(); const e = est(); r[lv] = Math.round(e.total - b0); r['has' + S] = e.lines.some((l) => l.id === code + '-' + S); off(); r.backs = (r.backs || 0) + Math.abs(Math.round(tot() - b0)); });
+      r.back = r.backs; r.src = ['E', 'O', 'P'].every((s) => N.PRICES[code + '-' + s] && N.PRICES[code + '-' + s].src === 'est' && /\d{4}-\d{2}-\d{2}/.test(N.PRICES[code + '-' + s].date || ''));
     });
     return out;
   });

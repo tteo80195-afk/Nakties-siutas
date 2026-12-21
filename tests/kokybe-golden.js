@@ -69,7 +69,7 @@ const DIFF = async ({ a, b }) => {
     };
     /* P 17:50: „virsus“ kartais nespėja nusistovėti → laukti, kol kamera 3 matavimus iš eilės nejuda (≤ 5 s); kritimas kartojamas iki 2 kartų (geriausias) */
     const settle = async () => { let last = '', same = 0; for (let k = 0; k < 25 && same < 3; k++) { await pg.waitForTimeout(200); const c = await pg.evaluate(() => { const v = N.App.v3; if (v.mode === 'walk') v._applyWalkCam(); const q = (v.cam || v.camera).position; return [q.x, q.y, q.z].map((x) => x.toFixed(3)).join(','); }); same = c === last ? same + 1 : 0; last = c; } };
-    const shoot = async (fn) => { await pg.evaluate(`(${fn.toString()})()`); await pg.waitForFunction(() => !N.App.v3._tw, null, { timeout: 15000 }).catch(() => {}); await pg.waitForTimeout(700); await settle(); return pg.evaluate(SHOT); };
+    const shoot = async (fn) => { for (let k = 0; k < 2; k++) { /* 2 k.: pirmas vaizdas po šablono atidarymo kartais lieka su ankstesne kamera */ await pg.evaluate(`(${fn.toString()})()`); await pg.waitForFunction(() => !N.App.v3._tw, null, { timeout: 15000 }).catch(() => {}); await pg.waitForTimeout(700); await settle(); } await pg.waitForFunction(() => !N.App.v3._busy, null, { timeout: 20000 }).catch(() => {}); /* Išorės LOD (isore-lod.js) perskaičiuojamas tik kadre be _busy; GL-8 suliejimas (i2-gl-g-nasumas.js, _glMergeAt) – tik perpiešiant → kadrai, kol suliejimas baigtas */ await pg.evaluate(async () => { const v = N.App.v3, t0 = performance.now(); for (let i = 0; i < 3 || (v._glMergeAt && performance.now() - t0 < 6000); i++) { v.dirty = true; await new Promise((r) => requestAnimationFrame(r)); } for (let i = 0; i < 3; i++) { v.dirty = true; await new Promise((r) => requestAnimationFrame(r)); } }); return pg.evaluate(SHOT); };
     for (const [vn, fn] of Object.entries(views)) {
       let img = await shoot(fn);
       const name = `${id}-${vn}`, f = path.join(DIR, name + '.jpg');
@@ -82,7 +82,7 @@ const DIFF = async ({ a, b }) => {
       const gold = 'data:image/jpeg;base64,' + fs.readFileSync(f).toString('base64');
       let d = await pg.evaluate(DIFF, { a: gold, b: img });
       const lim0 = vn === 'treciu' ? { frac: 0.06, mean: 9 } : LIM;
-      for (let k = 0; k < 2 && !d.size && !(d.frac <= lim0.frac && d.mean <= lim0.mean); k++) { const img2 = await shoot(fn), d2 = await pg.evaluate(DIFF, { a: gold, b: img2 }); console.log(`  ${name}: pakartota ${k + 1} – ${(d2.frac * 100).toFixed(2)} % (buvo ${(d.frac * 100).toFixed(2)} %)`); if (d2.frac < d.frac) { d = d2; img = img2; } }
+      for (let k = 0; k < 2 && !d.size && !(d.frac <= lim0.frac && d.mean <= lim0.mean); k++) { await pg.waitForTimeout(3000); /* apkrautoje mašinoje modeliai / tekstūros kraunasi vėliau */ const img2 = await shoot(fn), d2 = await pg.evaluate(DIFF, { a: gold, b: img2 }); console.log(`  ${name}: pakartota ${k + 1} – ${(d2.frac * 100).toFixed(2)} % (buvo ${(d.frac * 100).toFixed(2)} %)`); if (d2.frac < d.frac) { d = d2; img = img2; } }
       if (d.size) { R.chk(false, `${name}: vaizdo dydis pasikeitė (${d.size})`, 'P'); continue; }
       const lim = vn === 'treciu' ? { frac: 0.06, mean: 9 } : LIM; // trečiu asmeniu – figūros kvėpavimo animacija
       const ok = d.frac <= lim.frac && d.mean <= lim.mean;

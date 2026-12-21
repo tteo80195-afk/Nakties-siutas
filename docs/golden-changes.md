@@ -837,3 +837,9 @@ vidurkį 591 €/kW; moduliai, inverteris, konstrukcija, montavimas). Poveikis: 
 | 2026-12-21 | I: techninė patalpa / skalbykla / garažas – aptarnavimo zona ≥ 60 cm, automobilis prie vartų, vandens įvadas ir kolektorius techninėje | dviaukstis-180 | mep ELE-43 12 → 9 vnt. | 362 383 € | 362 360 € (−0,01 %) | Techninėje / skalbykloje aptarnavimo zona ≥ 60 cm: mažiau lizdų (pašalintas trukdantis daiktas) |
 | 2026-12-21 | I: techninė patalpa / skalbykla / garažas – aptarnavimo zona ≥ 60 cm, automobilis prie vartų, vandens įvadas ir kolektorius techninėje | su-garazu-180 | furniture BAL-05 3 → 4; mep ELE-41 +1 | 383 044 € | 383 265 € (+0,06 %) | Garaže automobilis stovi prie vartų (nebe giliau), techninėje – papildomi daiktai (vandens įvadas); +1 stalas |
 | 2026-12-21 | I: techninė patalpa / skalbykla / garažas – aptarnavimo zona ≥ 60 cm, automobilis prie vartų, vandens įvadas ir kolektorius techninėje | su-kabinetu-garazu | furniture BAL-05 5 → 6; mep ELE-41 +1 | 438 577 € | 438 801 € (+0,05 %) | Garaže automobilis stovi prie vartų; techninė / skalbykla su aptarnavimo zona; +1 stalas |
+
+## K: vonios hidroizoliacija ir sienų plytelės (2026-12-21)
+
+K sprendimas (Apdailos nauji sienų tipai, koordinatorius): VON-06 vonios hidroizoliacija 12 → 22 €/m² (Ceresit CL 51 ≥ 1,4 kg/m² ⇒ 6–8,5 €/m² + gruntas, juosta, kampai + 2 sluoksnių darbas;
+senukai.lt 2026-12-21), SAP-04 sienų plytelės darbas 24 → 28 €/m² (paslaugos.lt: 25–35 €/m²). Poveikis: visi šablonai +0,1–0,35 % (vonių ir plytelių plotas). Testas tests/kainos-apdaila-sienos.js.
+
