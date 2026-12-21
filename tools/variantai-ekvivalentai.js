@@ -48,6 +48,10 @@ function susiek(r, cands, N) {
       const b = stru ? a.filter((c) => (c.vizualas.parametrai || {}).structure === stru) : [];
       return best(b.length ? b : a, r, 0.3);
     }
+    case 'sildymas': {   // modelyje yra tik vidinis šilumos siurblio / katilo blokas (heatpump-in); radiatoriai, grindinis šildymas, termostatai 3D atitikmens neturi (nerodomi, kol modelis jų neturi)
+      if (!/siurbl|katil|boiler|kaupikl|oras-vanduo|gruntas-vanduo|geoterm|hibridin/.test(T)) return null;
+      return best(K((c) => c.kategorija === 'sildymas' && c.taikymas && lau(c).cat === 'heatpump-in'), r, 0.4);
+    }
     case 'kiemas': {
       const tipoCands = (t) => K((c) => c.kategorija === 'kiemas' && c.taikymas && c.tipas === t);
       if (/basein|baseyn/.test(T)) {
