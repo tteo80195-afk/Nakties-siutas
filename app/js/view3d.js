@@ -2638,7 +2638,8 @@ vec3 NamasAgX( vec3 color ) {
       return res;
     };
     for (const r of rooms) {
-      const hb = holesIn(r, below);
+      const rh = N.Nuovaza && N.Nuovaza.holesIn ? N.Nuovaza.holesIn(p, li - 1, r.pts) : []; // vidinės nuovažos anga
+      const hb = holesIn(r, below).concat(rh);
       const pick = { kind: 'room', id: r.id };
       // E13b (b5-erdves.js): tuštuma – be grindų ir perdangos (lieka tik lubos aukščiau); neįrengta pastogė – tik perdanga, be apdailos ir lubų
       const isV = N.isVoid && N.isVoid(r), isA = N.isAttic && N.isAttic(r);
@@ -2655,7 +2656,7 @@ vec3 NamasAgX( vec3 color ) {
       if (li === 0) { y0 = -0.3; y1 = 0.0; st = 'found'; }
       else if (li < 0) { y0 = M(z0) - 0.25; y1 = M(z0); st = 'found'; }
       else { y0 = M(z0 - (prev.slab || 30)); y1 = M(z0); st = 'slab:' + li; }
-      const sl = new T.Mesh(slabGeo(r.pts, y0, y1, li > 0 ? hb : []), matOf('raw-slab'));
+      const sl = new T.Mesh(slabGeo(r.pts, y0, y1, li > 0 ? hb : rh), matOf('raw-slab'));
       sl.receiveShadow = true; sl.castShadow = li > 0;
       Object.assign(sl.userData, { stage: st, level: li, part: 'slab', pick, disposable: true });
       root.add(sl);
@@ -3062,6 +3063,24 @@ vec3 NamasAgX( vec3 color ) {
       const V = (q, zcm) => new T.Vector3(M(q[0]), M(zcm), M(q[1]));
       const meta = { stage: 'found', level: r.fromLevel, part: 'ramp' };
       const b = new Batch();
+      if (r.inside) { // vidinė nuovaža: nuožulni plokštė su šonais iki apatinių grindų (be sienučių, kaukės ir vartų)
+        const sl = matOf('raw-slab'), cc = matOf('raw-concrete');
+        for (let i = 0; i < pts.length - 1; i++) {
+          const j = i + 1, nL = new T.Vector3(L1[i][0] - R1[i][0], 0, L1[i][1] - R1[i][1]).normalize();
+          b.poly(meta, sl, [V(L1[i], zs[i]), V(R1[i], zs[i]), V(R1[j], zs[j]), V(L1[j], zs[j])], UP);
+          b.poly(meta, cc, [V(L1[i], pr.zBot), V(L1[j], pr.zBot), V(L1[j], zs[j]), V(L1[i], zs[i])], nL);
+          b.poly(meta, cc, [V(R1[i], pr.zBot), V(R1[j], pr.zBot), V(R1[j], zs[j]), V(R1[i], zs[i])], nL.clone().negate());
+        }
+        const e = pts.length - 1, tE = new T.Vector3(pts[e][0] - pts[e - 1][0], 0, pts[e][1] - pts[e - 1][1]).normalize();
+        b.poly(meta, cc, [V(L1[e], pr.zBot), V(R1[e], pr.zBot), V(R1[e], zs[e]), V(L1[e], zs[e])], tE);
+        const grp = new T.Group();
+        b.build(grp);
+        grp.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+        Object.assign(grp.userData, meta, { pick: { kind: 'ramp', id: r.id, level: r.toLevel }, ramp: r.id });
+        root.add(grp); ctx.pick.set(r.id, grp);
+        n++;
+        continue;
+      }
       const conc = matOf('raw-concrete'), slab = matOf('raw-slab'), metal = plain('#3d4146', { roughness: 0.4, metalness: 0.6 });
       const H3 = (a, c) => { const d = [c[0] - a[0], c[1] - a[1]], L = Math.hypot(d[0], d[1]) || 1; return new T.Vector3(d[0] / L, 0, d[1] / L); };
       for (let i = 0; i < pts.length - 1; i++) {

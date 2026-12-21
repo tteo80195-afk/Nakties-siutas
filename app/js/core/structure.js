@@ -95,7 +95,7 @@
     const A = axis ? [pt[0], pt[1] - lo.d] : [pt[0] - lo.d, pt[1]], B = axis ? [pt[0], pt[1] + hi.d] : [pt[0] + hi.d, pt[1]];
     return { span: lo.d + hi.d - lo.half - hi.half, A, B, lo, hi };
   }
-  const stairHoles = (p, li) => p.items.filter((it) => it.level === li && (N.ITEMS[it.cat] || {}).stairs).flatMap((it) => (N.stairHoleParts ? N.stairHoleParts(it, 20) : ((d) => [G.itemPts(it, d.w + 20, d.d + 20)])(N.itemDims(it))));
+  const stairHoles = (p, li) => p.items.filter((it) => it.level === li && (N.ITEMS[it.cat] || {}).stairs).flatMap((it) => (N.stairHoleParts ? N.stairHoleParts(it, 20) : ((d) => [G.itemPts(it, d.w + 20, d.d + 20)])(N.itemDims(it)))).concat(N.Nuovaza && N.Nuovaza.holes ? N.Nuovaza.holes(p, li) : []);
 
   /** V2-E5: plokščių (perdangos) kryptis patalpoje – r.slabDir: 'x' | 'y' (tarpatramis matuojamas ta kryptimi); be jo – trumpesnė kryptis. */
   const dirRooms = (p, li) => p.rooms.filter((r) => r.level === li && (r.slabDir === 'x' || r.slabDir === 'y') && r.pts && r.pts.length >= 3);

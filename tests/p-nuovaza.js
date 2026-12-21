@@ -1,7 +1,8 @@
 // E3.4 (P, KELIONE 4): nuovaža į požeminį garažą – įrankis „Nuovaža“ plano įrankių juostoje, 4 tipai (tiesi, su 90° posūkiu,
 // lenkta, zigzagu), nuo −1 / −2 iki 1 aukšto. Tikrinama: kiekvienas tipas sukuriamas paspaudus prie išorinės sienos, yra 2D ir 3D,
 // sukuriamas požeminis garažas su vartais, skydelio skaičiai keičia geometriją, nuolydžio ir pločio įspėjimai, sąmatos eilutės
-// (be kainos kodo – „Trūksta kainos“), atšaukimas.
+// (be kainos kodo – „Trūksta kainos“), atšaukimas. Vidinė nuovaža (inside: true, etalonas 57273HA): parinktis „Vidinė (tarp aukštų)“,
+// spustelėjimas ant 1 aukšto garažo → rampa iš rūsio į 1 aukštą, anga perdangoje (atimama iš 1 aukšto ploto ir perdangos), 3D, NUO-01.
 // Paleidimas: node tests/p-nuovaza.js  (paskutinė eilutė „NUOVAŽA: OK n/n“)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -136,6 +137,53 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   let n = nUndo;
   for (let k = 0; k < 40 && n > 0; k++) { await pg.evaluate(() => N.App.undo()); n = await pg.evaluate(() => (N.App.p.ramps || []).length); }
   chk(n === 0, 'Atšaukiant iki pradžios – nuovažų neliko', n);
+
+  // ---------- vidinė nuovaža tarp aukštų (inside: true) ----------
+  const vin = await pg.evaluate(() => {
+    const A = N.App, p = A.p, G = N.G;
+    if (!p.levels.some((l) => l.idx === -1)) p.levels.push({ idx: -1, height: 280, slab: 30 });
+    N.sortLevels(p);
+    const g0 = p.rooms.filter((r) => r.level === 0 && !N.isOutdoor(r)), bb = G.bbox(g0.flatMap((r) => r.pts));
+    const box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    // 1 aukšte – garažas 6 m juosta prie rytinės namo sienos
+    p.rooms.push({ id: N.uid('r'), level: 0, type: 'garage', name: 'Garažas V', pts: box(bb.x1, bb.y0, bb.x1 + 600, bb.y1) });
+    const cy = Math.round((bb.y0 + bb.y1) / 2); // rūsio garažas ≤ 250 m² (E12 riba): 26 × 9,5 m po 1 aukšto garažu ir namu
+    p.rooms.push({ id: N.uid('r'), level: -1, type: 'garage', name: 'Apatinis garažas', pts: box(bb.x1 - 2000, cy - 475, bb.x1 + 600, cy + 475) });
+    A.commit(); A.setLevel(0);
+    const gar = p.rooms.find((r) => r.name === 'Garažas V');
+    const tot0 = p.rooms.filter((r) => r.level === 0).reduce((s, r) => s + N.roomNetArea(p, r), 0);
+    return { c: G.centroid(gar.pts), tot0 };
+  });
+  await pg.evaluate(() => { N.App.setTool('ramp'); }); await wait(300);
+  chk(await pg.evaluate(() => !!document.querySelector('#pb [data-nz="in"][data-v="1"]')), 'Įrankio skydelyje – parinktis „Vidinė (tarp aukštų)“');
+  await pg.click('#pb [data-nz="in"][data-v="1"]'); await wait(200);
+  chk(await pg.evaluate(() => N.Nuovaza.opt.inside === true && !!document.querySelector('#pb .nz-in-help')), 'Pasirinkus „Vidinė“ – paaiškinimas skydelyje');
+  // spustelėjimas ne ant garažo – švelnus pranešimas, nuovaža nekuriama
+  const nIn0 = await pg.evaluate(() => (N.App.p.ramps || []).length);
+  await pg.evaluate(() => { const A = N.App, r = A.p.rooms.find((q) => q.level === 0 && q.type !== 'garage' && !N.isOutdoor(q)); A.__nzPt = N.G.centroid(r.pts); });
+  const downAt = (w) => pg.evaluate((w) => { N.PlanExt.tools.ramp.down(N.App.plan, w); }, w);
+  await downAt(await pg.evaluate(() => N.App.__nzPt)); await wait(300);
+  chk(await pg.evaluate((n) => (N.App.p.ramps || []).length === n, nIn0), 'Ne ant garažo – vidinė nuovaža nekuriama');
+  await downAt(vin.c); await wait(500);
+  const vi = await pg.evaluate((tot0) => {
+    const p = N.App.p, r = (p.ramps || []).find((x) => x.inside), NV = N.Nuovaza;
+    if (!r) return null;
+    const ck = NV.check(p, r), hole = NV.holeOf(p, r), tot1 = p.rooms.filter((q) => q.level === 0).reduce((s, q) => s + N.roomNetArea(p, q), 0);
+    const D = N.Core.derive(p), L = D.cost.lines.filter((l) => l.b && (l.b.el || []).some((e) => e.k === 'ramp' && e.id === r.id));
+    return { from: r.fromLevel, to: r.toLevel, type: r.type, slope: ck.pr.slope, drop: ck.pr.drop, errs: ck.issues.filter((x) => x.lvl === 'err').map((x) => x.k), warnIn: ck.issues.some((x) => x.k === 'inside'),
+      holeA: hole ? N.G.absArea(hole) / 1e4 : 0, inA: p.rooms.filter((q) => q.level === 0 && !N.isOutdoor(q)).reduce((s, q) => s + NV.holesIn(p, -1, q.pts).reduce((a, c) => a + N.G.absArea(c), 0), 0) / 1e4, d: tot0 - tot1, codes: L.map((l) => l.id), sel: N.App.sel && N.App.sel.kind, head: (document.querySelector('#pb h3') || {}).textContent || '' };
+  }, vin.tot0);
+  chk(vi && vi.from === -1 && vi.to === 0 && vi.type === 'straight', 'Vidinė nuovaža sukurta: iš rūsio −1 į 1 aukštą, tiesi', JSON.stringify(vi));
+  chk(vi && Math.abs(vi.drop - 310) < 1 && vi.slope <= 0.18 && !vi.errs.length && !vi.warnIn, 'Aukščių skirtumas – aukštas + perdanga (3,1 m), nuolydis ≤ 18 %, telpa apatiniame aukšte', JSON.stringify(vi));
+  chk(vi && vi.holeA > 10 && vi.inA > 5 && vi.d > 0.9 * vi.inA && vi.d < vi.inA + 0.6, 'Anga perdangoje atimama iš 1 aukšto ploto (kaip laiptų anga)', JSON.stringify(vi && { holeA: vi.holeA, inA: vi.inA, d: vi.d }));
+  chk(vi && vi.codes.length === 1 && vi.codes[0] === 'NUO-01', 'Sąmatoje – NUO-01 (plokštė), be iškasos ir atraminių sienučių', JSON.stringify(vi && vi.codes));
+  chk(vi && vi.sel === 'ramp' && /Vidinė/.test(vi.head), 'Pažymėta, skydelio antraštė „Vidinė (tarp aukštų)“', JSON.stringify(vi && vi.head));
+  await wait(1200);
+  const v3 = await pg.evaluate(() => { const A = N.App, id = (A.p.ramps.find((x) => x.inside) || {}).id; return { v3: !!(A.v3 && A.v3.root), has: !!(A.v3 && A.v3.root && A.v3.root.children.some((o) => o.userData.ramp === id)) }; });
+  chk(v3.v3 && v3.has, '3D: vidinė nuovaža nupiešta', JSON.stringify(v3));
+  const svi = await pg.evaluate(() => { const v = N.Core.validate(N.App.p); return { ok: v.ok, w: v.warnings.filter((x) => /ramps/.test(x)) }; });
+  chk(svi.ok && !svi.w.length, 'Schema: vidinė nuovaža be klaidų', JSON.stringify(svi));
+  await pg.evaluate(() => { N.Nuovaza.opt.inside = false; N.App.setTool('select'); });
 
   chk(!errs.length, 'Naršyklės klaidų nėra', errs.slice(0, 3).join(' | '));
   console.log(`NUOVAŽA: ${failN ? 'KLAIDA' : 'OK'} ${okN}/${okN + failN}`);

@@ -91,6 +91,8 @@
       const dm = N.itemDims(it), c = clipPoly(poly, G.itemPts(it, dm.w, dm.d));
       if (c.length >= 3) hole += G.absArea(c);
     });
+    // vidinės nuovažos (nuovaza.js, inside) anga perdangoje – kaip laiptų anga
+    if (N.Nuovaza && N.Nuovaza.holes) N.Nuovaza.holes(p, r.level - 1).forEach((h) => { const c = clipPoly(poly, h); if (c.length >= 3) hole += G.absArea(c); });
     return hole;
   }
   /** Kambario plotas grynasis (atėmus pusę sienų storio), m² – senas apytikslis būdas (kampai atimami du kartus); tik atsarginis kelias netArea viduje (išsigimęs kontūras). */
