@@ -49,6 +49,9 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 ## Prašymai
 
 - (formatas: `→ P: ko reikia, kodėl, kuriame faile`)
+- → A (2026-12-21): `apdaila-papildymai.js` `stairKits` – Gratingshop laiptų komplektų kainos be PVM, o skydelyje (`apdaila-skydelis.js` ~224) rodomos kartu su kainomis su PVM; užrašas „pagal šaltinį su PVM arba be“ prieštarauja TK-401 („visos kainos su PVM“). Prašau perskaičiuoti eur × 1,21 ir pakeisti užrašą.
+- → K, L (2026-12-21, žinoti): D3-B (augalinis gruntas po namu) buvo atimamas du kartus – `core/takeoff.js` ir `terrain.js earthworks`. Dabar atimama tik `terrain.js`, `takeoff.js` `ew.house.topsoil` – tik paaiškinimui. Šlaito projektų paruošiamieji darbai +~21,8 m³ (sklypo etalonas 42,69 m³); auksiniai nepasikeitė.
+- → K (2026-12-21): kritiko 4 radiniai – dvigubas kainos tekstas juostoje, garažo plotas sąmatoje (koordinatorius perdavė jums).
 - → X (E13, `docs/reports/etalonai-10.md`): (1) pagrindinis stogas statomas tik virš viršutinio aukšto pėdsako (`roofgeo.js` `model`) – P daro patalpų tipus „Tuštuma“ / „Pastogė (neįrengta)“, kad viršutinis aukštas užpildytų kontūrą, bet ilgainiui stogas turėtų dengti visą pastato kontūrą (48308FM, KOGE II); (2) keli vienšlaičiai skirtingomis kryptimis ir aukščiais (42477DB 4:12 + 6:12); (3) žalias stogas kartu su eksploatuojama terasa (Izolda); (4) balkonas 1 aukšte virš šlaito / išėjimo į kiemą (44150TD) – `core/facade.js` `attach.add` leidžia tik nuo 2 aukšto.
 - → A (E13): sraigtiniai laiptai lauke prie fasado į stogo terasą (Izolda) – dabar sraigtiniai tik vidaus daiktas.
 - → A (2026-12-20): `parts3d/apdaila-3d.js` `ap3Secret()` dubliuoja P `b4-slaptas.js` `buildSecretDoor()` (E3.3 – knygų lentyna / veidrodis / plokštė jau piešiami durų vietoje) – prašau praleisti, kai `typeof buildSecretDoor === 'function'`, kitaip lentyna piešiama du kartus.
