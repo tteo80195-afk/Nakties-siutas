@@ -423,7 +423,8 @@
     for (let k = 0; k < levels.length - 1; k++) {
       const a = levels[k], b = levels[k + 1];
       if (b !== a + 1) continue;
-      if (!stairs.some((s) => s.level === a)) add('klaida', 'stairs', (b > 0 ? N.levelName(b) : N.levelName(a)) + ' nepasiekiamas – nėra laiptų',
+      // kritika 31 L3: laiptai pievoje ar į niekur – ne jungtis (N.stairLinks: stovi name ir viršuje patenkama į patalpą)
+      if (!stairs.some((s) => s.level === a && (!N.stairLinks || N.stairLinks(p, s)))) add('klaida', 'stairs', (b > 0 ? N.levelName(b) : N.levelName(a)) + ' nepasiekiamas – nėra laiptų',
         'Tarp aukštų turi būti laiptai. Laiptai dedami apatiniame aukšte ir veda į viršutinį.',
         `Spauskite „Pridėti laiptus“ arba atidarykite ${N.levelName(a).toLowerCase()}, „Baldai“ → „Laiptai“ ir padėkite laiptus koridoriuje.`, a, null, { fx: { k: 'addstair', li: a } });
     }
@@ -2358,6 +2359,17 @@
     ];
     return rows;
   }
+  /** S4: „Paprastoje“ versijoje – vienas sakinys (be formulių ir skaičiavimų); visas tekstas – po „Kodėl?“. */
+  function shortText(t) {
+    t = String(t || '');
+    const simple = typeof document !== 'undefined' && document.body && document.body.dataset.ver !== 'builder';
+    if (!simple) return t;
+    const tech = /[=·³]|kNm|kN\b|cm³|W_?req|M_?Ed|S\d{3}\b|HEB|IPE|q_?d/;
+    if (!tech.test(t) && t.length <= 160) return t;
+    const sents = t.split(/(?<=[.!?])\s+/);
+    const one = sents.find((x) => !tech.test(x)) || sents[0].replace(/\s*\(.*?\)/g, '');
+    return one.length > 180 ? one.slice(0, 177).replace(/\s+\S*$/, '') + '…' : one;
+  }
   /** Po radiniu: „Pataisyti“ mygtukas (jei taisymas vienareikšmis) ir paaiškinimas su šaltiniu. */
   function findingExtra(p, f, attr) {
     const ru = ruleOf(f.code), lab = fixLabel(p, f);
@@ -2366,7 +2378,8 @@
     if (lab) h += `<button class="btn sm nfix" ${attr} title="${esc(tr('Vienas atšaukimo žingsnis (Ctrl+Z)'))}">${/^Taikyti: /.test(lab) ? esc(tr('Taikyti:')) + ' ' + esc(tr(lab.slice(9))) : esc(tr('Pataisyti:')) + ' ' + esc(tr(lab))}</button>`;
     if (f.fx2) { const l2 = fixLabel(p, Object.assign({}, f, { fx: f.fx2 })); if (l2) h += `<button class="btn sm nfix" ${attr.replace(/data-nfix(r?)=/, 'data-nfix$1-2=')}>${esc(tr(l2))}</button>`; }
     if (f.bay && N.Span && N.Span.buttonsHTML) { const m = /data-nfix(r?)="(\d+)"/.exec(attr); if (m) h += N.Span.buttonsHTML(p, f, m[1] ? 'nfr' : 'nf', +m[2]); } // T34: tarpatramio pasiūlymai
-    if (ru) h += `<details class="nwhy"><summary>${esc(tr('Kodėl?'))}</summary><p>${esc(tr(ru[4]))}</p><small class="builder-only">${esc(tr('Šaltinis:'))} ${esc(ru[2])}</small></details>`;
+    const full = f.text && shortText(f.text) !== f.text ? `<p class="nfull">${esc(f.text)}</p>` : ''; // S4: skaičiavimai – po „Kodėl?“
+    if (ru || full) h += `<details class="nwhy"><summary>${esc(tr('Kodėl?'))}</summary>${ru ? `<p>${esc(tr(ru[4]))}</p>` : ''}${full}${ru ? `<small class="builder-only">${esc(tr('Šaltinis:'))} ${esc(ru[2])}</small>` : ''}</details>`;
     return h + '</div>';
   }
   const opt = (v, cur, label) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${label}</option>`;
@@ -2515,7 +2528,7 @@
         h += `<p class="ngh">${k === 'all' ? 'Visam namui' : esc(N.levelName(k))}</p><div class="nlist">`;
         groups.get(k).forEach(([f, i]) => {
           const [lab, cls] = SEV[f.severity];
-          h += `<button class="nf ${cls}${app.sel && f.roomId && app.sel.id === f.roomId ? ' on' : ''}" data-nf="${i}"><em>${lab}</em><b>${esc(f.title)}</b><span>${esc(f.text)}</span><small>${esc(f.fix)}</small></button>` + findingExtra(p, f, 'data-nfix="' + i + '"');
+          h += `<button class="nf ${cls}${app.sel && f.roomId && app.sel.id === f.roomId ? ' on' : ''}" data-nf="${i}" title="${esc(f.text)}"><em>${lab}</em><b>${esc(f.title)}</b><span>${esc(shortText(f.text))}</span><small>${esc(f.fix)}</small></button>` + findingExtra(p, f, 'data-nfix="' + i + '"');
         });
         h += '</div>';
       });

@@ -78,9 +78,9 @@ function staticCheck() {
 
   /* 3. 2D langelis: dydis tempiant, suskleidimas, prisiminimas */
   const rs = await R('#inRs');
-  await pg.mouse.move(rs.l + rs.w / 2, rs.t + rs.h / 2); await pg.mouse.down(); await pg.mouse.move(rs.l + rs.w / 2 - 120, rs.t + rs.h / 2 + 90, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(400);
+  await pg.mouse.move(rs.l + rs.w / 2, rs.t + rs.h / 2); await pg.mouse.down(); await pg.mouse.move(rs.l + rs.w / 2 - 60, rs.t + rs.h / 2 + 50, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(400); // numatytas langelis mažesnis (kritikas 1440×900) – mažinama 60 × 50
   let g = await geo();
-  chk(Math.abs(g.cv.w - (g0.cv.w - 120)) <= 3 && Math.abs(g.cv.h - (g0.cv.h - 90)) <= 3 && g.cv.l === g0.cv.l && g.cv.b === g0.cv.b, 'tempiant rankenėlę langelis mažėja (plotis −120, aukštis −90), kairys apatinis kampas lieka', JSON.stringify(g.cv));
+  chk(Math.abs(g.cv.w - (g0.cv.w - 60)) <= 3 && Math.abs(g.cv.h - (g0.cv.h - 50)) <= 3 && g.cv.l === g0.cv.l && g.cv.b === g0.cv.b, 'tempiant rankenėlę langelis mažėja (plotis −60, aukštis −50), kairys apatinis kampas lieka', JSON.stringify(g.cv));
   const svgW = await pg.evaluate(() => Math.round(document.querySelector('#svg').getBoundingClientRect().width));
   chk(Math.abs(svgW - g.cv.w) <= 3, 'planas (#svg) užpildo langelį po dydžio pakeitimo', svgW + ' / ' + g.cv.w);
   const ls1 = await pg.evaluate(() => JSON.parse(localStorage.getItem('nk-inset') || 'null'));
@@ -116,14 +116,14 @@ function staticCheck() {
   const dr = {};
   for (const [z, title, how] of [['cost', 'Sąmata', 'btn'], ['build', 'Statyba', 'esc'], ['docs', 'Dokumentai', 'again']]) {
     await click(`#steps [data-zone="${z}"]`, 900);
-    const s = await pg.evaluate(() => ({ step: N.App.step, d: document.body.dataset.drawer || null, bar: !document.querySelector('#dbar').hidden, t: document.querySelector('#dtitle').textContent, pb: document.querySelector('#pb').textContent.length }));
+    const s = await pg.evaluate(() => ({ fold: !!(N.Shell && N.Shell.ins && N.Shell.ins.off), step: N.App.step, d: document.body.dataset.drawer || null, bar: !document.querySelector('#dbar').hidden, t: document.querySelector('#dtitle').textContent, pb: document.querySelector('#pb').textContent.length }));
     const gd = await geo();
     if (z === 'cost') await shot('puslapis-samata');
     if (how === 'btn') await click('#dclose', 600);
     if (how === 'esc') { await pg.mouse.click(5, 895); await pg.keyboard.press('Escape'); await pg.waitForTimeout(600); }
     if (how === 'again') await click(`#steps [data-zone="${z}"]`, 600);
     const after = await pg.evaluate(() => ({ step: N.App.step, zone: document.body.dataset.zone, d: document.body.dataset.drawer || null, bar: !document.querySelector('#dbar').hidden }));
-    dr[z] = { open: s.step === z && s.d === z && s.bar && s.t === title && s.pb > 50, still: same(gd.v3, gA.v3) && same(gd.cv, gA.cv), closed: !after.d && !after.bar && after.step === 'ext' && after.zone === 'site', how };
+    dr[z] = { open: s.step === z && s.d === z && s.bar && s.t === title && s.pb > 50, still: same(gd.v3, gA.v3) && (z === 'build' ? s.fold : same(gd.cv, gA.cv)), /* U2 (2026-12-21): „Statyboje“ 2D langelis suskleidžiamas – 3D nejuda */ closed: !after.d && !after.bar && after.step === 'ext' && after.zone === 'site', how };
   }
   chk(Object.values(dr).every((x) => x.open), 'Sąmata, Statyba, Dokumentai atsidaro kaip stalčiai su pavadinimu ir turiniu', JSON.stringify(dr));
   chk(Object.values(dr).every((x) => x.still), 'atidarius stalčių 3D ir 2D langelis nepajuda', JSON.stringify(dr));

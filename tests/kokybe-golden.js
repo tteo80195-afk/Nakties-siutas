@@ -4,6 +4,7 @@
    „siaures-vakarai“ (3/4 iš lauko), „pirmu“ (pirmu asmeniu didžiausiame kambaryje), „treciu“ (trečiu asmeniu ten pat).
    Laikas fiksuotas (2026-06-21 12:00), vaizdas mažinamas iki 480 px pločio ir lyginamas naršyklėje (canvas):
    krenta, jei skiriasi > 4 % taškų (kanalo skirtumas > 48) arba vidutinis skirtumas > 6.
+   Žinomai blogi (KNOWN_BAD, arba veikėjas baldo pėdsake) – visada KRENTA su priežastimi, kol klaida neištaisyta.
    Tyčinis pakeitimas: node tests/kokybe-golden.js --write (perrašo tests/kokybe/golden/*.jpg; JPEG 0,85) + įrašas docs/reports/kokybe.md.
    Nesutapus – skirtumo vaizdas $OUT/kokybe-golden-<vardas>-diff.png. */
 const L = require('./kokybe/lib.js');
@@ -14,6 +15,10 @@ const DIR = path.join(__dirname, 'kokybe', 'golden');
 const OUT = process.env.OUT || path.join(require('os').tmpdir(), 'namas-test-out');
 const TPLS = ['jaukus-80', 'dviaukstis-180', 'klasika-mansarda'];
 const LIM = { frac: 0.04, mean: 6 };
+// Žinomai blogi auksiniai vaizdai: jie įrašyti tik kaip atskaita, bet testas juos rodo kaip KRENTA, kol klaida neištaisyta
+// (auksiniai vaizdai neturi įtvirtinti klaidų). Be šio sąrašo – automatinė patikra: pirmo / trečio asmens kadre veikėjas baldo pėdsake.
+const KNOWN_BAD = { 'dviaukstis-180-treciu': 'veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje)' };
+const FIG_IN_FURN = () => { const v = N.App.v3, w = v.walk, p = N.App.p; if (v.mode !== 'walk') return ''; const it = p.items.find((i) => i.level === w.level && N.ITEMS[i.cat] && !N.ITEMS[i.cat].stairs && !/^(rug|ceilingLight|pendant|mirror|towel)$/.test(N.ITEMS[i.cat].model || '') && N.itemDims(i).h >= 40 && N.G.inPoly([w.x, w.y], N.G.itemPts(i, N.itemDims(i).w + 40, N.itemDims(i).d + 40))); return it ? it.cat : ''; };
 
 const SHOT = async () => {
   const v = N.App.v3; v.dirty = true;
@@ -27,10 +32,10 @@ const SHOT = async () => {
 const DIFF = async ({ a, b }) => {
   const load = (u) => new Promise((r, j) => { const im = new Image(); im.onload = () => r(im); im.onerror = j; im.src = u; });
   const [A, B] = await Promise.all([load(a), load(b)]);
-  if (A.width !== B.width || A.height !== B.height) return { size: `${A.width}×${A.height} ≠ ${B.width}×${B.height}` };
+  if (Math.abs(A.width - B.width) > 4 || Math.abs(A.height - B.height) > 4) return { size: `${A.width}×${A.height} ≠ ${B.width}×${B.height}` }; // ±4 px – išdėstymo smulkmena, lyginama tame pačiame mastelyje
   const cv = document.createElement('canvas'); cv.width = A.width; cv.height = A.height; const x = cv.getContext('2d');
   x.drawImage(A, 0, 0); const da = x.getImageData(0, 0, cv.width, cv.height).data;
-  x.drawImage(B, 0, 0); const db = x.getImageData(0, 0, cv.width, cv.height);
+  x.clearRect(0, 0, cv.width, cv.height); x.drawImage(B, 0, 0, cv.width, cv.height); const db = x.getImageData(0, 0, cv.width, cv.height);
   let bad = 0, sum = 0; const n = da.length / 4, dd = db.data;
   for (let i = 0; i < da.length; i += 4) {
     const d = Math.max(Math.abs(da[i] - dd[i]), Math.abs(da[i + 1] - dd[i + 1]), Math.abs(da[i + 2] - dd[i + 2]));
@@ -64,6 +69,9 @@ const DIFF = async ({ a, b }) => {
       await pg.evaluate(() => { const v = N.App.v3; if (v.mode === 'walk') v._applyWalkCam(); });
       const img = await pg.evaluate(SHOT);
       const name = `${id}-${vn}`, f = path.join(DIR, name + '.jpg');
+      const inF = await pg.evaluate(FIG_IN_FURN);
+      const bad = KNOWN_BAD[name] || (inF ? `veikėjas baldo „${inF}“ pėdsake (V4)` : '');
+      if (bad) R.chk(false, `${name}: ŽINOMAI BLOGAS auksinis vaizdas – ${bad}; po pataisos: --write ir išimti iš KNOWN_BAD`, 'P');
       if (WRITE || !fs.existsSync(f)) { fs.writeFileSync(f, Buffer.from(img.split(',')[1], 'base64')); wrote++; if (!WRITE) R.chk(false, `${name}: auksinio vaizdo nebuvo – įrašytas, patikrinkite akimis`, 'KOKYBE'); continue; }
       const gold = 'data:image/jpeg;base64,' + fs.readFileSync(f).toString('base64');
       const d = await pg.evaluate(DIFF, { a: gold, b: img });

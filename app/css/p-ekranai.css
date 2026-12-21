@@ -32,7 +32,7 @@ main.inoff #inbar{gap:8px}
 .where{flex:0 1 auto;min-width:0}
 .whereb{max-width:100%;min-width:0}
 .whereb .crumb{max-width:none;min-width:0;flex:0 1 auto;font-size:12.5px}
-@media(max-width:1700px){#hdr .us-ver .us-vq{display:none}}
+@media(max-width:1700px){#hdr .us-ver .us-vl{display:none}#hdr .us-ver .us-vq{padding:0 6px;min-width:0}} @media(max-width:1300px){#hdr .us-ver .us-vq{display:none}} /* P: vietoj „?“ slepiamas užrašas „Versija“ (grupė turi aria-label); „Kuo skiriasi versijos?“ rodomas nuo 1300 px */
 @media(max-width:1500px){#hdr{column-gap:6px}.steps li{padding:0 7px}#hdr .us-ver button{padding:0 9px}}
 @media(max-width:1440px){#hdr .hb{min-width:32px;padding:0 4px}.steps li{padding:0 6px}#hdr .us-ver button{padding:0 8px}}
 @media(max-width:1380px){#hdr .hb{min-width:32px;padding:0 4px}.steps li.dr:first-of-type,.steps li[data-zone=cost]{margin-left:8px}#pname{max-width:170px}.steps li{font-size:13px;padding:0 5px}#hdr .us-ver button{padding:0 8px;font-size:12.5px}.wallet{padding:0 6px!important}.whereb{padding:0 10px}}
@@ -130,3 +130,15 @@ main.inoff #inbar{gap:8px}
 }
 @keyframes msup{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.mshead,#floors,#dock,.cv,.panel{animation:none!important}}
+
+/* Kritikas (1440 × 900): 3D mygtukai – vienoje eilutėje (antriniai – tik piktograma, pavadinimas – title), 2D langelis mažesnis (ui-shell.js) */
+@media (min-width:900px) and (max-width:1680px){
+  #main .v3bar .vb:not([data-cam])>span,#main .v3bar .vb:not([data-cam]) .lbl{display:none}
+  #main .v3bar #v3cam .vb{padding-left:7px;padding-right:7px}
+  #main .v3bar{flex-wrap:nowrap;gap:4px}
+  #main .v3bar>*{flex:none}
+  #main .v3bar #v3cam{flex-wrap:nowrap}
+  #main .v3bar .vb{white-space:nowrap}
+  #main .v3bar>.vb:not(.vtx){padding-left:7px;padding-right:7px}
+}
+#main .v3bar [hidden]{display:none!important} /* „Ištrauk mane“, ūgis – tik vaikštant (hidden nugalėdavo .vb display) */

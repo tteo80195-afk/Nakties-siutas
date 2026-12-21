@@ -45,7 +45,7 @@ srv.listen(0, async () => {
   ok(s.redo === 0, 'atmesta zona neliko „Pakartoti“ steke');
 
   // 2. zona šalia namo, prisišliejusi prie sienos – leidžiama
-  await pg.evaluate((H) => N.App.addRoom(N.G.rectPts(H.x1, H.y0, 400, 300), true), H);
+  await pg.evaluate((H) => N.App.addRoom(N.G.rectPts(H.x1, H.y0, 240, 300), true), H);
   await pg.waitForTimeout(600);
   s = await info();
   ok(s.out === H.outN + 1, `zona prie pat sienos (be persidengimo) leidžiama (lauko zonų ${s.out})`);

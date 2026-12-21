@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* npm run test:kokybe – visi KOKYBĖS testai greitai (KOKYBE_GREITAI=1, tikslas ≤ 3 min):
-   1 etapas – 3 lygiagrečiai: šablonai, vaikščiojimas, ribos, fuzz, auksiniai vaizdai; 2 etapas – našumas vienas (be konkurencijos dėl CPU).
+   1 etapas – 3 lygiagrečiai: šablonai, vaikščiojimas, ribos, fuzz, kliūtys, kritika 31, telefonas, auksiniai vaizdai; 2 etapas – našumas vienas (be konkurencijos dėl CPU).
    Visa versija: KOKYBE_VISI=1 node tests/kokybe/run.js (ilga, ~40 min). Kiekvienas testas – ir atskirai: node tests/kokybe-<vardas>.js
    Išvestis: po vieną eilutę testui + suvestinė pagal sritis; detalės – $OUT/kokybe-*.json; ataskaita – docs/reports/kokybe.md. */
 const { spawn } = require('child_process'), path = require('path'), fs = require('fs'), os = require('os');
@@ -8,7 +8,7 @@ const T = path.join(__dirname, '..');
 const OUT = process.env.OUT || path.join(os.tmpdir(), 'namas-test-out');
 fs.mkdirSync(OUT, { recursive: true });
 const env = Object.assign({}, process.env, { OUT }, process.env.KOKYBE_VISI === '1' ? {} : { KOKYBE_GREITAI: '1' });
-const P1 = ['kokybe-sablonai', 'kokybe-vaikscioti', 'kokybe-ribos', 'kokybe-fuzz', 'kokybe-golden'], P2 = ['kokybe-nasumas'];
+const P1 = ['kokybe-sablonai', 'kokybe-vaikscioti', 'kokybe-ribos', 'kokybe-fuzz', 'kokybe-kliutys', 'kokybe-kritika31', 'kokybe-telefonas', 'kokybe-golden'], P2 = ['kokybe-nasumas'];
 const run = (t) => new Promise((res) => {
   const t0 = Date.now(); let out = '';
   const c = spawn(process.execPath, [path.join(T, t + '.js')], { env, cwd: path.join(T, '..') });

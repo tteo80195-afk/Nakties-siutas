@@ -33,7 +33,7 @@
       let st = null;
       try { st = JSON.parse(ls.get(LS) || 'null'); } catch (e) { st = null; }
       const r = this.area();
-      this.ins = { w: st && st.w > 0 ? st.w : Math.round(Math.max(r.w * 0.5, Math.min(560, r.w - 300))), h: st && st.h > 0 ? st.h : Math.round(r.h * 0.6), off: !!(st && st.off) };
+      this.ins = { w: st && st.w > 0 ? st.w : Math.round(N.clamp(r.w * 0.4, 340, 560)), h: st && st.h > 0 ? st.h : Math.round(N.clamp(r.h * 0.45, 280, 480)), off: !!(st && st.off) }; // kritikas: numatytai ~1/6 3D ploto (buvo ~1/3)
       this.apply(false);
       this.bind();
       if (ls.get('nk-swap') === '1') this.setSwap(true, false);
@@ -564,6 +564,17 @@
         this._pdT = setTimeout(() => { d.classList.remove('on'); }, 3500);
       }
       $('#psum').textContent = total != null ? N.Core.money(total) : '–';
+      // kritika 31 A6: nepasiekiamas aukštas – kaina nepašalinama, bet juostelėje aiški eilutė (ne tyliai)
+      { let un = [];
+        try { un = N.Apsaugos && N.Apsaugos.stairIssues ? N.Apsaugos.stairIssues(p).filter((x) => x.kind === 'nostair') : []; } catch (e) { un = []; }
+        let w = el.querySelector('#pwarn');
+        if (un.length) {
+          if (!w) { w = document.createElement('span'); w.id = 'pwarn'; w.className = 'pwarn'; w.style.cssText = 'display:block;font-size:11px;font-weight:600;color:#b42318;line-height:1.2;white-space:nowrap'; el.appendChild(w); }
+          const ln = (a) => N.levelName ? N.levelName(a >= 0 ? a + 1 : a) : String(a);
+          w.textContent = t('{l}: nepasiekiamas aukštas – trūksta laiptų', { l: un.map((x) => ln(x.a)).join(', ') });
+          el.dataset.unreach = String(un.length);
+        } else { if (w) w.remove(); delete el.dataset.unreach; }
+      }
       if (A && A.renderWallet) A.renderWallet(); // S2: biudžeto likutis = biudžetas − namo kaina
       el.dataset.total = total != null ? String(total) : '';
       el.dataset.rev = String(p._rev || 0);

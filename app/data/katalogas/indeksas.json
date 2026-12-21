@@ -1,0 +1,78 @@
+{
+ "versija": 1,
+ "pastaba": "Programos kopija: tik procedūriniai variantai (tools/katalogas-sync.js)",
+ "failai": [
+  {
+   "failas": "aplinka-variantai.json",
+   "kategorija": "aplinka",
+   "tipas": "variantai",
+   "irasai": 56
+  },
+  {
+   "failas": "durys-variantai.json",
+   "kategorija": "durys",
+   "tipas": "variantai",
+   "irasai": 125
+  },
+  {
+   "failas": "fasadai-variantai.json",
+   "kategorija": "fasadai",
+   "tipas": "variantai",
+   "irasai": 57
+  },
+  {
+   "failas": "grindys-variantai.json",
+   "kategorija": "grindys",
+   "tipas": "variantai",
+   "irasai": 1012
+  },
+  {
+   "failas": "laiptai-variantai.json",
+   "kategorija": "laiptai",
+   "tipas": "variantai",
+   "irasai": 62
+  },
+  {
+   "failas": "langai-variantai.json",
+   "kategorija": "langai",
+   "tipas": "variantai",
+   "irasai": 183
+  },
+  {
+   "failas": "lubos-variantai.json",
+   "kategorija": "lubos",
+   "tipas": "variantai",
+   "irasai": 111
+  },
+  {
+   "failas": "sienos-variantai.json",
+   "kategorija": "sienos",
+   "tipas": "variantai",
+   "irasai": 406
+  },
+  {
+   "failas": "stogai-variantai.json",
+   "kategorija": "stogai",
+   "tipas": "variantai",
+   "irasai": 110
+  },
+  {
+   "failas": "turekliai-variantai.json",
+   "kategorija": "turekliai",
+   "tipas": "variantai",
+   "irasai": 36
+  },
+  {
+   "failas": "virtuves-variantai.json",
+   "kategorija": "virtuves",
+   "tipas": "variantai",
+   "irasai": 263
+  },
+  {
+   "failas": "vonios-variantai.json",
+   "kategorija": "vonios",
+   "tipas": "variantai",
+   "irasai": 80
+  }
+ ]
+}

@@ -153,6 +153,7 @@
       const oN = fSpan ? FZ.outward(p, li, w) : null, sgOut = oN ? (oN[0] * n[0] + oN[1] * n[1] > 0 ? 1 : -1) : 0; // išorinė pusė
       const t = w.t;
       const hcm = w.ext ? L.height + L.slab : L.height;
+      const hasUp = !!N.getLevel(p, li + 1);
       const mid = [w.a[0] + u[0] * Lw / 2, w.a[1] + u[1] * Lw / 2];
       const off = t / 2 + 15;
       const rPos = roomAt(rooms, [mid[0] + n[0] * off, mid[1] + n[1] * off]);
@@ -189,7 +190,9 @@
           pn: raw, nn: raw,
           end0: in0 ? null : raw,
           end1: in1 ? null : raw,
-          top: pc.kind === 'below' ? reveal : raw,
+          // Kokybė 10: sienos viršus po aukštesnio aukšto perdanga (išorinė siena iki perdangos viršaus, rūsio – iki 1 a. grindų) nematomas
+          // ir sutaptų su perdangos viršumi (z-fighting) – nebraižomas
+          top: pc.kind === 'below' ? reveal : hasUp && pc.y1 >= hcm - 0.5 && (w.ext || basement) ? null : raw,
           bot: pc.kind === 'above' ? reveal : null,
         });
         // angokraštis tik angos aukštyje – kitaip iš toli fasade matosi plona balta linija per visą sienos aukštį
@@ -265,8 +268,9 @@
         }
         const piles = !hasBase && p.exterior.foundation === 'PAM-03';
         const yBot = hasBase ? TERRAIN_Y - 0.05 : piles ? -0.3 : Math.min(TERRAIN_Y, gmin) - 0.05;
-        batch.obox(pm, w.a, u, n, -e0, Lw + e1, -t / 2, t / 2, yBot, -0.0, {
-          pn: outSg > 0 ? pl : raw, nn: outSg < 0 ? pl : raw, end0: pl, end1: pl, bot: piles ? raw : null,
+        const tp = hasBase ? t / 2 + 0.8 : t / 2; // Kokybė 10: su rūsiu cokolis 8 mm storesnis už rūsio sieną ir fasadą (kitaip plokštumos sutampa)
+        batch.obox(pm, w.a, u, n, -e0, Lw + e1, -tp, tp, yBot, -0.0, {
+          pn: outSg > 0 ? pl : raw, nn: outSg < 0 ? pl : raw, end0: e0 > 0 ? null : pl, end1: e1 > 0 ? null : pl, bot: piles ? raw : null, // kampe galas kitame cokolyje
         });
         if (piles && !pileCtx) pileCtx = { pm }; // poliai – po ciklo, pagal N.Core.piles (S5)
       }
@@ -552,6 +556,8 @@
         if (o.kind === 'window') buildWindow(grp, o, dims, p);
         else buildDoor(grp, o, dims, p);
       } catch (e) { console.error('Anga', e); }
+      // Kokybė 10 (z-fighting): rėmas / stakta neturi sutapti su sienos angokraščiais – visa anga 3 mm siauresnė ir žemesnė iš kiekvienos pusės
+      if (dims.w > 0.05 && dims.h > 0.05) { grp.scale.set((dims.w - 0.006) / dims.w, (dims.h - 0.006) / dims.h, 1); grp.position.y += 0.003; }
       // sujungiame pagal medžiagą – mažiau piešimo kvietimų
       try {
         // V8 / N2: durų varčios (doorPivot) sujungiamos atskirai ir lieka ant vyrių – ėjimo režime jos atsidaro (e-view.js _doorsTick)
@@ -631,10 +637,12 @@
       bxLocal(grp, inner, -w / 2, h - ft, zi - 0.001, w / 2, h, zi + 0.001);
     }
     // palangės
-    if ((o.sill || 0) > 5 && D.ext !== 0) {
+    // Kokybė 6: kai palanges stato apdaila (o.sillMat, apdaila-3d.js) – P palangių nestato (dvigubos plokštumos mirgėjo);
+    // savoji vidaus palangė 2 mm aukščiau už angos apačią (nebe toje pačioje plokštumoje)
+    if ((o.sill || 0) > 5 && D.ext !== 0 && !o.sillMat) {
       const inSide = -D.ext;
       const zin0 = zc + inSide * fd / 2, zin1 = inSide * (D.t / 2 + 0.04);
-      bxLocal(grp, plain('#f4f3ef', { roughness: 0.4 }), -w / 2 - 0.03, -0.03, Math.min(zin0, zin1), w / 2 + 0.03, 0, Math.max(zin0, zin1));
+      bxLocal(grp, plain('#f4f3ef', { roughness: 0.4 }), -w / 2 - 0.03, -0.028, Math.min(zin0, zin1), w / 2 + 0.03, 0.002, Math.max(zin0, zin1));
       const zo0 = zc + D.ext * fd / 2, zo1 = D.ext * (D.t / 2 + 0.05);
       bxLocal(grp, plain('#4b4f55', { roughness: 0.4, metalness: 0.5 }), -w / 2 - 0.03, -0.045, Math.min(zo0, zo1), w / 2 + 0.03, -0.02, Math.max(zo0, zo1));
     }

@@ -160,6 +160,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     const bb = N.G.bbox(r.pts), long = bb.x1 - bb.x0 > bb.y1 - bb.y0;
     A.setCamType('third', long ? [bb.x0 + 80, (bb.y0 + bb.y1) / 2] : [(bb.x0 + bb.x1) / 2, bb.y0 + 80]);
     w.yaw = long ? 0 : Math.PI / 2;
+    // V4 (2026-12-21): baldai – kliūtys; bėgimui parenkama juosta be baldų (4,5 m laisvai)
+    for (let k = 0; k < 40; k++) { const o = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 20, s0 = long ? [bb.x0 + 80, (bb.y0 + bb.y1) / 2 + o] : [(bb.x0 + bb.x1) / 2 + o, bb.y0 + 80], s1 = long ? [s0[0] + 450, s0[1]] : [s0[0], s0[1] + 450]; if (N.G.inPoly(s0, r.pts) && v._clearPath(s0, s1, 0, 30)) { w.x = s0[0]; w.y = s0[1]; break; } }
     w.keys.clear(); w.keys.add('KeyW'); w.keys.add('ShiftLeft');
     const an = {};
     for (let k = 0; k < 45; k++) { v._walkStep(dt); const f = v._figPre(dt); if (f) v.scene.remove(f); const s = v.figState(); an[s.anim] = (an[s.anim] || 0) + 1; }

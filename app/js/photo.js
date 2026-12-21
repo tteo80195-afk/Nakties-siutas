@@ -218,7 +218,7 @@
             while (tot > 1e6 && idx.length > 1) { const [old, n] = idx.shift(); tot -= n; localStorage.removeItem('nk-th3d-' + old); }
             localStorage.setItem('nk-th3d-' + id, url);
             localStorage.setItem(IDX, JSON.stringify(idx));
-          } catch (e) { console.warn('3D miniatiūra', e); }
+          } catch (e) { if (!(e && /quota/i.test(e.name + e.message))) console.warn('3D miniatiūra', e); } // vieta baigėsi – miniatiūra tiesiog neišsaugoma (ne klaida)
         };
         img.src = png;
       } catch (e) { console.warn('3D miniatiūra', e); }

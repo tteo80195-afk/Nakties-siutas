@@ -14,7 +14,11 @@
     "test:aplinka": "node tools/test-sritis.js aplinka",
     "test:kainos": "node tools/test-sritis.js kainos",
     "test:variantai": "node tools/test-sritis.js variantai",
-    "test:kokybe": "node tests/kokybe/run.js"
+    "test:kokybe": "node tests/kokybe/run.js",
+    "test:ejimas": "node tools/test-sritis.js ejimas",
+    "test:grafika-vidus": "node tools/test-sritis.js grafika-vidus",
+    "test:grafika-laukas": "node tools/test-sritis.js grafika-laukas",
+    "test:ekranas": "node tools/test-sritis.js ekranas"
   },
   "keywords": [],
   "author": "",
