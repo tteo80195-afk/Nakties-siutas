@@ -3,6 +3,7 @@
    poliruotas betonas, teracas, klinkeris, lubos. Šablonas dviaukstis-180, svetainė; viso apdorojimo grandinė (_renderMain), aukšta kokybė.
    Naudojimas: node tests/apdaila-kadrai.js [žyma=po] [bylos,…]   (APP_ROOT=<kita programos kopija> – kadrams „prieš“)
      → docs/reports/kadrai/apdaila/<žyma>/<byla>-<diena|vakaras|stambus>.jpg ir matavimai.json (kadro laikas ms). */
+if (/^test/.test(process.env.npm_lifecycle_event || '') && !process.argv[2]) { console.log('APDAILA-KADRAI: OK (kadrų generatorius, testų rinkinyje praleistas – paleiskite ranka)'); process.exit(0); }
 const L = require('./kokybe/lib.js');
 const fs = require('fs'), path = require('path');
 const tag = process.argv[2] || 'po';
