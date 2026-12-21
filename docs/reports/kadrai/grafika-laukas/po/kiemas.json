@@ -1,38 +1,52 @@
 {
  "gelynas-diena": {
-  "calls": 120,
-  "tris": 184329,
-  "ms": 4356
+  "calls": 122,
+  "tris": 195749,
+  "ms": 4967,
+  "merged": 101,
+  "culled": 205
  },
  "gelynas-vakaras": {
-  "calls": 126,
-  "tris": 184445,
-  "ms": 6479
+  "calls": 128,
+  "tris": 195865,
+  "ms": 7895,
+  "merged": 101,
+  "culled": 205
  },
  "japonu-bonsai-diena": {
-  "calls": 143,
-  "tris": 237897,
-  "ms": 1558
+  "calls": 144,
+  "tris": 253949,
+  "ms": 1550,
+  "merged": 101,
+  "culled": 0
  },
  "japonu-bonsai-vakaras": {
-  "calls": 149,
-  "tris": 238013,
-  "ms": 2613
+  "calls": 150,
+  "tris": 254065,
+  "ms": 2473,
+  "merged": 101,
+  "culled": 0
  },
  "baseinas-diena": {
-  "calls": 168,
-  "tris": 188141,
-  "ms": 2580
+  "calls": 166,
+  "tris": 197507,
+  "ms": 2532,
+  "merged": 102,
+  "culled": 180
  },
  "baseinas-vakaras": {
-  "calls": 174,
-  "tris": 188257,
-  "ms": 2972
+  "calls": 172,
+  "tris": 197623,
+  "ms": 2074,
+  "merged": 102,
+  "culled": 180
  },
  "baseinas-vakaras-namas": {
-  "calls": 471,
-  "tris": 286326,
-  "ms": 3500
+  "calls": 223,
+  "tris": 214185,
+  "ms": 2052,
+  "merged": 102,
+  "culled": 220
  },
  "errors": []
 }

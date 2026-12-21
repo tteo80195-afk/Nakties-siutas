@@ -103,14 +103,14 @@
   /* ---------- medžiagos (talpykloje; vėjas – onBeforeCompile) ---------- */
   const MAT = {};
   // lapų peršvietimas prieš saulę (atmosferos „translucency“): uSunDir / uSunCol atnaujinami kas kadrą
-  const SUN = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(1, 1, 1) } };
+  const SUN = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(1, 1, 1) }, uSnow: { value: 0 } };
   function foliageMat(key, map, wind) {
     const k = key + (wind ? 'w' : '');
     if (MAT[k]) return MAT[k];
     const m = new T.MeshStandardMaterial({ map, alphaTest: 0.42, side: T.DoubleSide, roughness: 0.85, metalness: 0, vertexColors: true });
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uT = U.uT; sh.uniforms.uSunDir = SUN.uSunDir; sh.uniforms.uSunCol = SUN.uSunCol;
-      sh.vertexShader = 'uniform float uT;\nattribute float aw;\nvarying vec3 vWpT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      sh.uniforms.uT = U.uT; sh.uniforms.uSunDir = SUN.uSunDir; sh.uniforms.uSunCol = SUN.uSunCol; sh.uniforms.uSnow = SUN.uSnow;
+      sh.vertexShader = 'uniform float uT;\nattribute float aw;\nvarying vec3 vWpT;\nvarying float vUpN;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
           ${wind ? `#ifdef USE_INSTANCING
           { float ph = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.23; float wy = max(0.0, position.y - 1.6) * aw * 0.5;
             transformed.x += (sin(uT * 1.3 + ph + position.y * 0.4) * 0.6 + sin(uT * 3.1 + ph * 2.0 + position.z) * 0.25) * 0.05 * wy;
@@ -120,10 +120,17 @@
             #ifdef USE_INSTANCING
             wq = instanceMatrix * wq;
             #endif
-            vWpT = (modelMatrix * wq).xyz; }`);
-      sh.fragmentShader = 'uniform vec3 uSunDir; uniform vec3 uSunCol; varying vec3 vWpT;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
+            vWpT = (modelMatrix * wq).xyz;
+            vec4 nq = vec4(normal, 0.0);
+            #ifdef USE_INSTANCING
+            nq = instanceMatrix * nq;
+            #endif
+            vUpN = normalize((modelMatrix * nq).xyz).y; }`);
+      sh.fragmentShader = 'uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSnow; varying vec3 vWpT; varying float vUpN;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
           { vec3 vd = normalize(vWpT - cameraPosition); float tr = pow(max(0.0, dot(vd, uSunDir)), 5.0);
-            outgoingLight += diffuseColor.rgb * uSunCol * (0.08 + 0.55 * tr); }
+            outgoingLight += diffuseColor.rgb * uSunCol * (0.08 + 0.55 * tr);
+            float sn = uSnow * smoothstep(0.15, 0.6, vUpN) * (0.75 + 0.25 * fract(sin(dot(floor(vWpT.xz * 7.0), vec2(12.9, 78.2))) * 43758.5));
+            outgoingLight = mix(outgoingLight, vec3(0.86, 0.89, 0.93) * (0.55 + 0.45 * max(0.0, vUpN)) * (totalDiffuse.r + totalDiffuse.g + totalDiffuse.b + 0.6) / 2.2, sn * 0.9); }
           #include <opaque_fragment>`);
     };
     m.customProgramCacheKey = () => 'gl-foliage' + (wind ? '-wind' : '');
@@ -350,7 +357,8 @@
   /** Kitiems GRAFIKA-L failams (kaimynų sodai): list – { x, y, z (m), rot, s, k: 1 lapuotis / 0 eglė / 2 krūmas, c: T.Color }; grąžina InstancedMesh'us (nepridėtus). */
   function plant(view, list) {
     const lv = LVQ[view.gfxLevel] || LVQ.med, out = [], n = lv.cards, m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), sc = new T.Vector3(), ps = new T.Vector3();
-    const by = {}; list.forEach((t) => { const sp = SP[t.k] ? t.k : SP_NUM[t.k]; if (sp) (by[sp] = by[sp] || []).push(t); });
+    const LOWMAP = { berzas: 'azuolas', obelis: 'azuolas', pusis: 'egle' }; // Žema: mažiau rūšių – mažiau piešimo kvietimų
+    const by = {}; list.forEach((t) => { let sp = SP[t.k] ? t.k : SP_NUM[t.k]; if (sp && view.gfxLevel === 'low' && LOWMAP[sp]) sp = LOWMAP[sp]; if (sp) (by[sp] = by[sp] || []).push(t); });
     Object.keys(by).forEach((sp) => {
       const L = by[sp], S = SP[sp];
       const im = new T.InstancedMesh(spGeo(sp, n), spMat(sp, lv.wind), L.length);
@@ -424,7 +432,8 @@
     const groups = { near: {}, mid: {}, far: {}, b: [] }, r = rng(data.length * 13 + 5);
     data.forEach((t) => {
       const dd = Math.hypot(t.p.x - cx, t.p.z - cz), near = dd < lv.near, mid = !near && dd < lv.near * (lv.mid || 1); // vidutinis LOD išjungtas (kvietimų biudžetas), paliekamas parametras
-      if (near) (groups.near[t.sp] = groups.near[t.sp] || []).push(t); else if (mid) (groups.mid[t.sp] = groups.mid[t.sp] || []).push(t); else (groups.far[t.sp] = groups.far[t.sp] || []).push(t);
+      const fsp = view.gfxLevel === 'low' ? ({ berzas: 'azuolas', obelis: 'azuolas', pusis: 'egle' }[t.sp] || t.sp) : t.sp; // Žema: 2 impostorių rūšys
+      if (near) (groups.near[t.sp] = groups.near[t.sp] || []).push(t); else if (mid) (groups.mid[t.sp] = groups.mid[t.sp] || []).push(t); else (groups.far[fsp] = groups.far[fsp] || []).push(t);
       if (near && r() < lv.bush) for (let j = 0, nb = 1 + Math.floor(r() * 2); j < nb; j++) {
         const a = r() * 6.28, d = 2.5 + r() * 3.5;
         groups.b.push({ p: new T.Vector3(t.p.x + Math.cos(a) * d, t.p.y + 0.02, t.p.z + Math.sin(a) * d), q: new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), r() * 6.28), s: new T.Vector3(1, 1, 1).multiplyScalar(0.7 + r() * 0.9), c: new T.Color('#6c8f45').offsetHSL((r() - 0.5) * 0.06, 0, (r() - 0.5) * 0.1), k: 2 });
@@ -456,8 +465,98 @@
     const cnt = (o) => Object.values(o).reduce((a2, l) => a2 + l.length, 0);
     view._glForest = { near: cnt(groups.near), mid: cnt(groups.mid), far: cnt(groups.far), bushes: groups.b.length, cards: n, species: Object.keys(groups.near).concat(Object.keys(groups.mid).map((k2) => 'mid-' + k2), Object.keys(groups.far).map((k2) => 'imp-' + k2)) };
   }
+  /* ---------- sklypo krūmai (katalogo 'bush' – briaunoti rutuliai) → lapų kortelių krūmai ----------
+     Originalai (I / d-furn) lieka scenoje pasirinkimui (spindulys visible netikrina), bet nepiešiami; dydis – iš jų ribinės dėžės. */
+  function replaceBushes(view) {
+    (view._glBushes || []).forEach((o) => { view.root.remove(o); if (o.geometry && !o.userData.sharedGeo) o.geometry.dispose(); });
+    (view._glBushSrc || []).forEach((o) => { delete o.userData.glBushRep; o.visible = o.userData.viewVis !== false; });
+    view._glBushes = []; view._glBushSrc = [];
+    const p = view.p; if (N.GL_MEDZIAI_OFF || !p || !p.items) return;
+    const ids = new Set(p.items.filter((i) => i.cat === 'bush' || i.cat === 'plant' || /krum|krūm|shrub/i.test(i.model || '')).map((i) => String(i.id)));
+    const per = new Map(); view.root.updateMatrixWorld(true);
+    view.root.children.forEach((o) => {
+      const u = o.userData || {}; if (!o.isMesh || !(u.instIds || []).length) return;
+      const mine = u.instIds.map(String).filter((id) => ids.has(id)); if (!mine.length || mine.length !== u.instIds.length) return;
+      const mc = o.material && o.material.color, green = mc && mc.g > mc.r * 1.15 && mc.g > mc.b * 1.15;
+      if (!(o.material && ((o.material.userData && o.material.userData.leaf) || green))) return; // tik lapija (vazonas, kamienas lieka)
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const gb = o.geometry.boundingBox, im = new T.Matrix4();
+      u.instIds.map(String).forEach((id, k) => {
+        if (!per.has(id)) per.set(id, { box: new T.Box3(), src: [], col: null });
+        const e = per.get(id);
+        if (o.isInstancedMesh) { o.getMatrixAt(k, im); im.premultiply(o.matrixWorld); } else im.copy(o.matrixWorld);
+        e.box.union(gb.clone().applyMatrix4(im)); // tik šios kopijos dėžė
+        if (!e.src.includes(o)) e.src.push(o);
+        if (!e.col && o.material && o.material.color) e.col = o.material.color.clone();
+      });
+    });
+    // Aplinkos vazonai prie durų (i-sklypas.js „det-pot“): žalia lapija – kiekvienas tinklas atskirai
+    view.root.children.forEach((o, k) => {
+      const u = o.userData || {}, mc = o.material && !Array.isArray(o.material) && o.material.color;
+      if (!o.isMesh || u.part !== 'det-pot' || !mc || !(mc.g > mc.r * 1.15 && mc.g > mc.b * 1.15)) return;
+      const id = 'det-pot:' + k, e = { box: new T.Box3().setFromObject(o), src: [o], col: mc.clone() };
+      per.set(id, e);
+    });
+    const list = [], lv = view.gfxLevel;
+    per.forEach((e) => {
+      if (e.box.isEmpty()) return;
+      const sz = e.box.getSize(new T.Vector3()), c = e.box.getCenter(new T.Vector3());
+      const r = Math.max(0.2, Math.max(sz.x, sz.z) / 2), sc = r / 0.95, sy = Math.max(0.3, sz.y / 1.1) / sc;
+      list.push({ x: c.x, y: e.box.min.y, z: c.z, rot: (c.x * 7.1 + c.z * 3.3) % 6.28, s: sc, sy, k: 'krumas', c: (e.col || new T.Color('#5f8a3f')).clone().multiplyScalar(1.15) });
+      e.src.forEach((o) => { o.userData.glBushRep = true; o.visible = false; view._glBushSrc.push(o); });
+    });
+    if (!list.length) return;
+    plant(view, list).forEach((m) => {
+      if (m.isInstancedMesh && m.userData.species === 'krumas') { const m4 = new T.Matrix4(), q = new T.Quaternion(), ps = new T.Vector3(), sc2 = new T.Vector3(); list.forEach((t, i) => { m.getMatrixAt(i, m4); m4.decompose(ps, q, sc2); sc2.y *= t.sy; m4.compose(ps, q, sc2); m.setMatrixAt(i, m4); }); m.instanceMatrix.needsUpdate = true; }
+      Object.assign(m.userData, { part: 'gl-bush', stage: 'landscape' }); view.root.add(m); view._glBushes.push(m);
+    });
+    view._glBushInfo = { bushes: list.length, lv };
+  }
+  /* ---------- horizontas: miško siena (2 žiedai, viena geometrija, 1 piešimo kvietimas) – tarp miško juostos ir Aplinkos kalvų ---------- */
+  let HT = null;
+  function treelineTex() {
+    if (HT) return HT;
+    const W = 1024, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), r = rng(101);
+    const draw = (x, base, h, conif, sh) => {
+      const col = (k) => `rgb(${Math.round(sh * 0.42 * k)},${Math.round(sh * 0.62 * k)},${Math.round(sh * 0.45 * k)})`;
+      if (conif) { for (let t = 0; t < 7; t++) { const f = t / 7, y = base - h * (0.12 + f * 0.86), w = h * 0.2 * (1 - f * 0.8); g.fillStyle = col(0.85 + f * 0.35); g.beginPath(); g.moveTo(x, y - h * 0.16); g.lineTo(x + w, y + h * 0.05); g.lineTo(x - w, y + h * 0.05); g.closePath(); g.fill(); } }
+      else { for (let t = 0; t < 9; t++) { const a = r() * 6.283, rr = Math.sqrt(r()) * h * 0.26; g.fillStyle = col(0.85 + 0.35 * (1 - (Math.sin(a) * rr / (h * 0.26) + 1) / 2)); g.beginPath(); g.arc(x + Math.cos(a) * rr, base - h * 0.58 + Math.sin(a) * rr * 0.8, h * (0.12 + r() * 0.1), 0, 6.283); g.fill(); } }
+    };
+    for (let pass = 0; pass < 3; pass++) for (let i = 0; i < 140; i++) {
+      const x = r() * W, h = H * (0.45 + r() * 0.5) * (pass === 2 ? 0.85 : 1), conif = r() < 0.55, sh = 150 + r() * 70 - pass * 18;
+      [x, x - W, x + W].forEach((xx) => draw(xx, H, h, conif, sh));
+    }
+    g.fillStyle = 'rgb(46,62,44)'; g.fillRect(0, H - 14, W, 14); // pagrindas – be tarpų
+    HT = new T.CanvasTexture(cv); HT.colorSpace = T.SRGBColorSpace; HT.wrapS = T.RepeatWrapping; HT.anisotropy = 4;
+    return HT;
+  }
+  let HM = null;
+  function buildHorizon(view) {
+    if (view._glHor) { view.root.remove(view._glHor); view._glHor.geometry.dispose(); view._glHor = null; }
+    const p = view.p; if (N.GL_MEDZIAI_OFF || !p || !N.Terrain || !N.Terrain.siteOf) return;
+    const S = N.Terrain.siteOf(p), cx = S.x + S.w / 2, cy = S.y + S.d / 2, half = Math.max(S.w, S.d) / 2;
+    const pos = [], uv = [], nor = [], idx = [], SEG = 144;
+    [[half + 22000, 17, 0], [half + 25500, 24, 0.37]].forEach(([R, Hm, uo]) => {
+      const o = pos.length / 3, rep = Math.round((2 * Math.PI * R / 100) / 34);
+      for (let k = 0; k <= SEG; k++) {
+        const a = (k / SEG) * Math.PI * 2, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R, gy = ((N.Terrain.ground(p, x, y) || 0) / 100) - 0.4;
+        const u = (k / SEG) * rep + uo;
+        pos.push(x / 100, gy, y / 100, x / 100, gy + Hm, y / 100); uv.push(u, 0, u, 1);
+        nor.push(-Math.cos(a), 0.25, -Math.sin(a), -Math.cos(a), 0.25, -Math.sin(a));
+      }
+      for (let k = 0; k < SEG; k++) { const b = o + k * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+    });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setIndex(idx); g.computeBoundingSphere();
+    HM = HM || Object.assign(new T.MeshLambertMaterial({ map: treelineTex(), alphaTest: 0.5, side: T.DoubleSide }), { userData: { cached: true } });
+    const m = new T.Mesh(g, HM); m.castShadow = m.receiveShadow = false; m.raycast = () => {}; m.frustumCulled = false;
+    Object.assign(m.userData, { stage: 'ground', part: 'gl-horizon', glL: 1, noPick: true });
+    view.root.add(m); view._glHor = m;
+  }
   P.rebuild = function (...a) {
     const r = _rebuild.apply(this, a);
+    this._glHor = null; try { buildHorizon(this); } catch (e) { console.error('GRAFIKA-L horizontas', e); }
+    this._glBushes = []; this._glBushSrc = [];
+    try { replaceBushes(this); } catch (e) { console.error('GRAFIKA-L krūmai', e); }
     this._glTreeData = null;
     try { build(this); } catch (e) { console.error('GRAFIKA-L medžiai', e); }
     return r;
@@ -465,13 +564,14 @@
   const al0 = P._applyLevel;
   if (al0) P._applyLevel = function (lv) {
     const prev = this.gfxLevel, r = al0.apply(this, arguments);
-    try { if (prev && prev !== lv && this.root && this._glTreeData) build(this); } catch (e) { console.error('GRAFIKA-L medžiai', e); }
+    try { if (prev && prev !== lv && this.root && this._glTreeData) build(this); if (prev && prev !== lv && this.root) replaceBushes(this); } catch (e) { console.error('GRAFIKA-L medžiai', e); }
     return r;
   };
   N.GL = N.GL || { hooks: [] };
   N.GL.hooks = N.GL.hooks || [];
   N.GL.hooks.push((view, now) => {
     U.uT.value = now / 1000;
+    if (view._glBushSrc && view._glBushSrc.length) { const vis = view._glBushSrc.some((o) => o.userData.viewVis !== false); view._glBushSrc.forEach((o) => { o.visible = false; }); (view._glBushes || []).forEach((m) => { m.visible = vis; }); }
     if (view.sunDir) SUN.uSunDir.value.copy(view.sunDir);
     if (view.sun) SUN.uSunCol.value.copy(view.sun.color).multiplyScalar(Math.min(1.2, (view.sun.intensity || 0) / 2.4));
   });
@@ -487,5 +587,6 @@
       if ((k.startsWith('imp1') || k.startsWith('imp2')) && s === 'winter') m.color.set('#9a8c7c');
     });
   }
-  N.GL.trees = { build, plant, LVQ, season, SP };
+  if (N.Site3D && N.Site3D.setTime) { const st0 = N.Site3D.setTime; N.Site3D.setTime = function (view) { const r = st0.apply(this, arguments); try { if (view) replaceBushes(view); } catch (e) { console.error('GRAFIKA-L krūmai', e); } return r; }; }
+  N.GL.trees = { build, plant, LVQ, season, SP, replaceBushes, SUN };
 })();

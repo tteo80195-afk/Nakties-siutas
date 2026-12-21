@@ -8,8 +8,8 @@
    "stulpeliuNeatitikimas": 0
   },
   "architektura.csv": {
-   "eilutes": 292,
-   "importuota": 292,
+   "eilutes": 499,
+   "importuota": 499,
    "praleista": 0,
    "stulpeliuNeatitikimas": 0
   },
@@ -183,7 +183,7 @@
   }
  },
  "praleista": {},
- "dublikatai": 8,
+ "dublikatai": 17,
  "kategorijos": {
   "langu-priedai": {
    "irasai": 102,
@@ -198,27 +198,27 @@
    ]
   },
   "laiptai": {
-   "irasai": 9,
-   "tikri": 9,
+   "irasai": 43,
+   "tikri": 33,
    "sena": 0,
    "neraKainos": 0,
-   "nepatikrinta": 0,
+   "nepatikrinta": 7,
    "lygiai": [
-    3,
-    3,
-    3
+    11,
+    11,
+    18
    ]
   },
   "laiptu-priedai": {
-   "irasai": 21,
-   "tikri": 1,
+   "irasai": 29,
+   "tikri": 5,
    "sena": 0,
    "neraKainos": 0,
-   "nepatikrinta": 0,
+   "nepatikrinta": 1,
    "lygiai": [
     7,
     6,
-    7
+    9
    ]
   },
   "turekliai": {
@@ -255,6 +255,42 @@
     119,
     79,
     97
+   ]
+  },
+  "stogai": {
+   "irasai": 88,
+   "tikri": 50,
+   "sena": 0,
+   "neraKainos": 1,
+   "nepatikrinta": 35,
+   "lygiai": [
+    28,
+    26,
+    29
+   ]
+  },
+  "fasadai": {
+   "irasai": 68,
+   "tikri": 40,
+   "sena": 0,
+   "neraKainos": 1,
+   "nepatikrinta": 10,
+   "lygiai": [
+    25,
+    17,
+    19
+   ]
+  },
+  "medziagos": {
+   "irasai": 83,
+   "tikri": 11,
+   "sena": 1,
+   "neraKainos": 1,
+   "nepatikrinta": 61,
+   "lygiai": [
+    23,
+    22,
+    30
    ]
   },
   "baldai": {
@@ -353,30 +389,6 @@
     28
    ]
   },
-  "medziagos": {
-   "irasai": 70,
-   "tikri": 0,
-   "sena": 1,
-   "neraKainos": 1,
-   "nepatikrinta": 61,
-   "lygiai": [
-    18,
-    17,
-    24
-   ]
-  },
-  "stogai": {
-   "irasai": 13,
-   "tikri": 0,
-   "sena": 0,
-   "neraKainos": 1,
-   "nepatikrinta": 13,
-   "lygiai": [
-    0,
-    0,
-    0
-   ]
-  },
   "inzinerija": {
    "irasai": 206,
    "tikri": 1,
@@ -457,6 +469,6 @@
   "sablonai-07.csv",
   "skelbimai.csv"
  ],
- "idKolizijos": 6,
+ "idKolizijos": 12,
  "schemosKlaidos": 0
 }

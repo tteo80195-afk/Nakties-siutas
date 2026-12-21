@@ -50,6 +50,12 @@
     return { stage, id, qty, mult: 1, name, level: it.level, unit: pr.u, b: { f, el: [{ k: 'item', id: it.id }] }, m: pr.m * qty, d: pr.d * qty, t: (pr.m + pr.d) * qty, h: pr.h * qty, src: pr.src };
   }
   const MAP1 = { parasol: ['LAU-SKE-01', 'Skėtis nuo saulės'], 'solar-lamp': ['LAU-LSV-01', 'Sodo šviestuvas'] };
+  // [kodas, matas: 'a' – m² (w × d × koef.), 'n' – vnt. (kiekis), 'u' – 1 kompl.]
+  const MAP2 = { 'sk-japonu-sodas': ['NAM-JAP-01', 'a'], 'sk-gelynas': ['NAM-GEL-01', 'a'], 'sk-zoles': ['NAM-ZOL-01', 'a'], 'sk-fontanas': ['NAM-FON-01', 'u'], 'sk-tvenkinys': ['NAM-TVE-01', 'a', 0, 0.8],
+    'sk-krepsinis': ['NAM-SPA-02', 'u'], 'sk-tenisas': ['NAM-SPA-03', 'u'], 'sk-treniruokliai': ['NAM-SPA-04', 'u'], 'sk-sandeliukas': ['NAM-SAN-01', 'u'], 'sk-kompostine': ['NAM-KOM-01', 'u'],
+    'sk-lysves': ['NAM-LYS-01', 'a'], 'sk-vistide': ['NAM-VIS-01', 'u'], 'sk-voljeras': ['NAM-VOL-01', 'a'], 'sk-aviliai': ['NAM-AVI-01', 'n', 3], 'sk-malkine': ['NAM-MAL-01', 'u'], 'sk-greznys': ['NAM-GRE-01', 'u'],
+    'sk-valymas': ['NAM-NUO-01', 'u'], 'sk-laistymas': ['NAM-LIE-01', 'u'], 'sk-sildoma-danga': ['NAM-SNI-01', 'a'], 'sk-tvartas': ['NAM-UKI-01', 'a'], 'sk-darzine': ['NAM-UKI-02', 'a'], 'sk-garazas': ['NAM-UKI-03', 'a'],
+    'sk-sodo-sviestuvai': ['LAU-LSV-01', 'n', 4] };
   const KItems = {
     lines(p, it) {
       const c = N.ITEMS && N.ITEMS[it.cat];
@@ -79,10 +85,14 @@
         return out.filter(Boolean);
       }
       if (it.cat === 'sk-pergola') { const r = row(p, it, L, 'NAM-PER-01', A, nm, `${nfm(dm.w / 100)} × ${nfm(dm.d / 100)} m = ${nfm(A)} m²`); return r ? [r] : null; }
-      if (c.price && /^(LAU|NAM|POOL|KIE|EPO|ARCH)-/.test(c.price) && !/-[EOP]$/.test(c.price)) { // bet kuris katalogo daiktas su K lygių kodu (pvz. gultas LAU-GUL-01, pavėsinė LAU-PAV-01)
-        const q = c.perM2 ? A : c.perM ? dm.w / 100 : 1, r = row(p, it, c.outdoor ? L : 'furniture', c.price, q, nm, c.perM2 ? `${nfm(dm.w / 100)} × ${nfm(dm.d / 100)} m = ${nfm(A)} m²` : c.perM ? `ilgis ${nfm(dm.w / 100)} m` : '1 vnt.');
+      const sfx = c.price && /^((?:LAU|NAM|POOL|KIE|EPO|ARCH)-.+)-[EOP]$/.exec(c.price), gl = ['eco', 'opt', 'prem'].includes(p && p.ui && p.ui.quality); // Aplinkos daiktai su fiksuotu lygiu (-O, -E, -P): visuotinis lygio jungiklis juos perrašo, „rinksiuosi pats“ – lieka daikto lygis
+      const cp = sfx && gl ? sfx[1] : c.price;
+      if (cp && /^(LAU|NAM|POOL|KIE|EPO|ARCH)-/.test(cp) && (sfx ? true : !/-[EOP]$/.test(cp))) {
+        const q = c.perM2 ? A : c.perM ? dm.w / 100 : 1, r = row(p, it, c.outdoor ? L : 'furniture', cp, q, nm, c.perM2 ? `${nfm(dm.w / 100)} × ${nfm(dm.d / 100)} m = ${nfm(A)} m²` : c.perM ? `ilgis ${nfm(dm.w / 100)} m` : '1 vnt.');
         return r ? [r] : null;
       }
+      const m2 = MAP2[it.cat]; // Aplinkos sodo / kiemo daiktai (be savo K kodo kataloge, kaina APL-44 × daugiklis): NAM-* kodai, 3 lygiai
+      if (m2) { const q = m2[1] === 'a' ? A * (m2[3] || 1) : m2[1] === 'n' ? m2[2] : 1, qt = m2[1] === 'a' ? `${nfm(dm.w / 100)} × ${nfm(dm.d / 100)} m${m2[3] ? ' × ' + nfm(m2[3]) : ''} = ${nfm(q)} m²` : m2[1] === 'n' ? q + ' vnt. (prielaida)' : '1 vnt.', r = row(p, it, L, m2[0], q, nm, qt); if (r) return [r]; }
       if (MAP1[it.cat]) { const r = row(p, it, L, MAP1[it.cat][0], 1, nm || MAP1[it.cat][1], '1 vnt.'); return r ? [r] : null; }
       return null;
     },
@@ -90,8 +100,102 @@
   /** Kainų intervalas kainyno kodui (3 lygiai): nuo Ekonomiškai iki Premium, tikėtina – Optimaliai; preliminari (est). Variantų katalogui: kiekvienas variantas gali rodyti „nuo X iki Y €/vnt.“. */
   KItems.range = (code, mult = 1) => { const t3 = ['E', 'O', 'P'].map((x) => get(code + '-' + x)); if (t3.some((x) => !x)) return null; const v = t3.map((x) => (x.m + x.d) * mult); return { lo: v[0], mid: v[1], hi: v[2], unit: t3[1].u, prelim: t3.every((x) => x.src === 'est'), codes: ['E', 'O', 'P'].map((x) => code + '-' + x) }; };
   /** Variantų katalogui (Variantai): kiemo dangų ir epoksido tipų kainų kodai – kiekvienam variantui rodyti `N.Core.KItems.range(kodas)` („nuo lo iki hi €/vnt., tikėtina mid“, preliminari). */
+  KItems.MAP2 = MAP2;
   KItems.CODES = { kiemas: { trinkelės: 'KIE-01', keramika: 'KIE-02', 'terasinė lenta': 'KIE-03', žvyras: 'KIE-04' }, epoksidas: { 'vienspalvis / grafitas': 'EPO-01', dribsniai: 'EPO-02', metalizuotas: 'EPO-03' }, 'lauko daiktai': { gultas: 'LAU-GUL-01', skėtis: 'LAU-SKE-01', šviestuvas: 'LAU-LSV-01', pavėsinė: 'LAU-PAV-01' } };
   C.KItems = KItems;
+  /* ---------- Architektūros bruožai (Išorė: N.IsoreArch, stogo langai) – kainos iš ARCH-* kodų (3 lygiai, preliminari) ----------
+     K, 2026-12-21. N.IsoreArch.lines(p) pakeičiamas šia versija (apgaubiama C.archWrap(p) iš estimate.js): pagrindinė dalis – ARCH-* kodas
+     (medžiaga + darbas, intervalas E…P per KItems.range), papildomos dalys (danga, atramos) – esami kodai. Stogo langai (N.ROOF_WIN): price → ARCH-11 / ARCH-02 pagal lygį. */
+  const nfa = (x, d) => (+x).toFixed(d == null ? 1 : d).replace('.', ',');
+  const ARCH_FEATURES = { // 20 bruožų (docs/BAIGTA.md 25): kuo įkainojama (kodas) ir kas matuojama
+    'erkeriai': ['ARCH-01', 'm² (išsikišusi dalis × aukštų sk.)'], 'stogo langai (dormer)': ['ARCH-02', 'vnt × plotis / 2 m'], 'balkonai': ['ARCH-03 + ARCH-04', 'm² plokštė + m turėklų'],
+    'stogo terasa': ['ARCH-05 → STD-08 + STO-07', 'aikštelė m² ir turėklai m (membrana jau stogo kainoje)'], 'antresolė': ['ARCH-06', 'm²'], 'dvigubas aukštis': ['ARCH-07', 'm² priedas'],
+    'kolonos / arkos': ['ARCH-08 / ARCH-09', 'vnt'], 'kampiniai / panoraminiai langai': ['ARCH-10', 'm² stiklo'], 'stoglangiai': ['ARCH-11', 'vnt × plotas / 0,92 m²'],
+    'prieangis': ['ARCH-12', 'vnt × plotas / 4 m²'], 'pergolė': ['ARCH-13', 'm²'], 'stoginė': ['ARCH-14', 'm²'], 'mansardos nuolydžiai': ['STO-05 + ARCH-15', 'stogo tipo kaina; ARCH-15 – priedas už grindų m²'],
+    'split-level': ['ARCH-16 → GRI-01 + LAI-02', 'pakelto lygio grindys ir pakopos (p-architektura)'], 'atriumas': ['ARCH-17', 'm²'], 'žiemos sodas': ['ARCH-18', 'm²'], 'liftas': ['ARCH-19', 'vnt'],
+    'laiptai su pasukamomis pakopomis': ['ARCH-23', 'vnt'], 'sublokuotas namas': ['ARCH-24', 'm² bendros sienos'], 'apvalios / įstrižos sienos': ['ARCH-20', 'm² priedas']
+  };
+  const ArchPrice = {
+    FEATURES: ARCH_FEATURES,
+    lv: (p) => lvOf(p),
+    /** Intervalas ARCH kodui, tinka skydeliams: {lo, mid, hi, unit, prelim}. */
+    range: (code, qty, mult) => { const r = KItems.range(code, (qty == null ? 1 : qty) * (mult == null ? 1 : mult)); return r; },
+    lines(p) {
+      const IA = N.IsoreArch, out = [], lv = lvOf(p);
+      if (!IA || !IA.list) return out;
+      const cov = (N.MAT || {})[(p.roof || {}).cover] || null, covCode = cov && cov.price && get(cov.price) ? cov.price : 'STD-01', covMult = cov && cov.mult ? cov.mult : 1;
+      IA.list(p).forEach((a) => {
+        const T = IA.types[a.type], v = IA.variantOf ? IA.variantOf(a.type, a.variant) : null;
+        if (!T || !v) return;
+        const pr = v.p, A = (a.w * a.d) / 1e4, per = (a.w + 2 * a.d) / 100, H = (a.h || T.h) / 100, nm = (N.t ? N.t(T.name) : T.name) + ' – ' + (N.t ? N.t(v.name) : v.name);
+        const push = (code, qty, unit, what, f, mult) => {
+          const id = /^ARCH-/.test(code) ? code + '-' + lv : code;
+          if (!get(id) || !(qty > 0.001)) return;
+          const m = (mult || 1) * v.mult, b = { f: nm + ': ' + f + ' (prielaida – tikslinama)', el: [{ k: 'roof' }] }, w = nm + ' – ' + (N.t ? N.t(what) : what);
+          out.push({ stage: 'roof', code: id, qty: +qty.toFixed(2), unit, basis: b, el: b.el, name: w, mult: m !== 1 ? +m.toFixed(3) : undefined, opts: { b, name: w, mult: m !== 1 ? +m.toFixed(3) : undefined } });
+        };
+        const Pm = (a.w + 2 * a.d) / 100, Hm = Math.min(H, 2.6), fl = pr.floors === 2 ? 2 : 1;
+        switch (a.type) {
+          case 'balcony':
+            push('ARCH-03', A, 'm²', 'plokštė', `${nfa(a.w / 100)} × ${nfa(a.d / 100)} m`);
+            push('STD-08', A, 'm²', 'grindų danga', `${nfa(A)} m²`, pr.slab === 'stone' ? 1.6 : pr.slab === 'glassfloor' ? 2.5 : 1);
+            push('ARCH-04', per, 'm', 'turėklai', `${nfa(per)} m`, pr.rail === 'solid' ? 0.6 : pr.rail === 'cable' ? 0.9 : 1);
+            if (pr.sup === 'posts' || pr.sup === 'brackets') push('SIJ-02', pr.sup === 'posts' ? 3 * (H * 0.9) + a.w / 100 : 2 * 1.2 + a.w / 100, 'm', 'atramos', pr.sup === 'posts' ? 'stulpai ir sija' : 'kronšteinai');
+            break;
+          case 'juliet':
+            push('ARCH-04', a.w / 100, 'm', 'turėklas', `${nfa(a.w / 100)} m`, pr.rail === 'glass' ? 1 : 0.7);
+            if (pr.planter) push('SIJ-02', a.w / 100, 'm', 'gėlių dėžė', `${nfa(a.w / 100)} m`);
+            break;
+          case 'bay':
+            push('ARCH-01', A * fl, 'm²', 'erkeris (pamatas, sienos, stogas, langai)', `${nfa(a.w / 100)} × ${nfa(a.d / 100)} m${fl === 2 ? ' × 2 aukštai' : ''}`, pr.glass === 'full' ? 1.1 : 1);
+            break;
+          case 'porch':
+            push('ARCH-12', 1, 'vnt', 'prieangis su stogeliu', `${nfa(A)} m² (bazė 4 m²)`, Math.max(0.5, Math.min(4, A / 4)) * (pr.roof === 'glass' ? 1.1 : 1));
+            break;
+          case 'pergola':
+            push('ARCH-13', A, 'm²', 'pergolė', `${nfa(A)} m²`);
+            break;
+          case 'carport':
+            push('ARCH-14', A, 'm²', 'stoginė', `${nfa(A)} m²`, pr.roof === 'gable' || pr.roof === 'arch' ? 1.15 : 1);
+            if (pr.storage) push('STO-06', 2.4 * 1.5, 'm²', 'sandėliukas', '2,4 × 1,5 m');
+            break;
+          case 'conservatory':
+            push('ARCH-18', A, 'm²', 'žiemos sodas', `${nfa(A)} m²`, pr.roof === 'flat' ? 0.9 : 1);
+            break;
+          case 'cornerwin':
+            push('ARCH-10', (a.w / 100) * ((a.h || T.h) / 100) * (a.corner ? 2 : 1), 'm²', 'kampinis / panoraminis langas', `${nfa((a.w / 100) * ((a.h || T.h) / 100))} m²`);
+            break;
+        }
+      });
+      return out;
+    },
+    /** Stogo langai: price → ARCH-11 (stoglangis) / ARCH-02 (kukulė) pagal kainos lygį; mult – plotas / 78×118 (kupolui ×1,3) arba Išorės formos daugiklis. */
+    windows(p) {
+      const RW = N.ROOF_WIN; if (!RW) return;
+      const lv = lvOf(p);
+      Object.keys(RW).forEach((k) => {
+        const d = RW[k]; if (!d) return;
+        if (!d.kPrice) {
+          if (d.kind === 'dormer') d.kPrice = ['ARCH-02', d.mult || 1];
+          else if (d.kind === 'skylight' || d.kind === 'flat-dome') d.kPrice = ['ARCH-11', Math.round(((d.w || 78) * (d.h || 118)) / (78 * 118) * (d.kind === 'flat-dome' ? 1.3 : 1) * 100) / 100];
+          else return;
+          d.kOrig = [d.price, d.mult];
+        }
+        d.price = d.kPrice[0] + '-' + lv; d.mult = d.kPrice[1];
+      });
+    },
+  };
+  C.ArchPrice = ArchPrice;
+  C.archWrap = function (p) { // iš estimate.js prieš takeoff.roofWindows ir facade (N.IsoreArch.lines → K versija)
+    ArchPrice.windows(p);
+    if (N.stairPrice && !N.stairPrice.kWrapped) { // sraigtiniai laiptai – realūs gamykliniai komplektai (LAI-06, 9 kainos 1 119–1 779 €) vietoj bendrų metalinių LAI-03
+      const base = N.stairPrice;
+      N.stairPrice = (it) => { const c = (N.ITEMS && N.ITEMS[it.cat]) || {}; return c.stairs === 'spiral' && get('LAI-06') ? { id: 'LAI-06', mult: 1 } : base(it); };
+      N.stairPrice.kWrapped = true; N.stairPrice.base = base;
+    }
+    const IA = N.IsoreArch;
+    if (IA && !IA.linesK) { IA.linesK = IA.lines; IA.lines = (q) => ArchPrice.lines(q); }
+  };
   C.kItemsWrap = function () { // iškviečiama iš estimate.js: apgaubia N.Core.itemLines / itemQuote
     if (!C.itemLines || C.itemLines.kWrapped) return;
     const base = C.itemLines, baseQ = C.itemQuote;

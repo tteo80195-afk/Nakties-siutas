@@ -44,7 +44,7 @@ srv.listen(0, async () => {
 
   // 2. Pirkinių sąrašas
   const tab = await pg.$('#pb [data-extab="site"]'); if (tab) { await tab.click(); await pg.waitForTimeout(200); }
-  await pg.click('#pb [data-siteshop]'); await pg.waitForTimeout(500);
+  await pg.waitForSelector('#pb [data-siteshop]'); await pg.evaluate(() => document.querySelector('#pb [data-siteshop]').click()); await pg.waitForTimeout(500);
   const L = await pg.evaluate(() => {
     const p = N.App.p, S = N.Core.site, L = S.shopping(p), land = N.estimate(p).lines.filter((l) => l.stage === 'landscape').reduce((t, l) => t + l.t, 0);
     const posts = S.derive(p).objs.filter((o) => o.kind === 'fence').reduce((t, o) => t + o.q.posts, 0);

@@ -56,6 +56,12 @@
    "irasai": 71
   },
   {
+   "failas": "fasadai.json",
+   "kategorija": "fasadai",
+   "tipas": "produktai",
+   "irasai": 68
+  },
+  {
    "failas": "grindys-variantai.json",
    "kategorija": "grindys",
    "tipas": "variantai",
@@ -95,13 +101,13 @@
    "failas": "laiptai.json",
    "kategorija": "laiptai",
    "tipas": "produktai",
-   "irasai": 9
+   "irasai": 43
   },
   {
    "failas": "laiptu-priedai.json",
    "kategorija": "laiptu-priedai",
    "tipas": "produktai",
-   "irasai": 21
+   "irasai": 29
   },
   {
    "failas": "langai-variantai.json",
@@ -137,7 +143,7 @@
    "failas": "medziagos.json",
    "kategorija": "medziagos",
    "tipas": "produktai",
-   "irasai": 70
+   "irasai": 83
   },
   {
    "failas": "sienos-variantai.json",
@@ -161,7 +167,7 @@
    "failas": "stogai.json",
    "kategorija": "stogai",
    "tipas": "produktai",
-   "irasai": 13
+   "irasai": 88
   },
   {
    "failas": "sviestuvai-variantai.json",

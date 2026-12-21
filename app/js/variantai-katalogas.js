@@ -19,7 +19,17 @@
   let ALL = [];
 
   /* papildomos medžiagos (vizualas.apibr) → N.MAT neišvardijamai (kaip FABLE), kad 3D, kaina ir miniatiūra veiktų ir be variantai-medziagos.js */
-  const regMed = () => { if (!N.MAT) return; ALL.forEach((r) => { const m = r.vizualas && r.vizualas.apibr; if (m && !N.MAT[m.id]) Object.defineProperty(N.MAT, m.id, { enumerable: false, configurable: true, writable: true, value: Object.assign({}, m) }); }); };
+  /* Tikrų gaminių 3D mastelis iš faktų: m.vk = { grain (tinko grūdelis mm), board (lentos plotis mm), pat {type:'panels', w, h, joint} } – kabliukai N.Core.materials (kaip isore-gaminiai.js) */
+  let hooked = false;
+  const hookMat = () => {
+    const M = N.Core && N.Core.materials; if (hooked || !M) return; hooked = true;
+    const wrap = (fn, f) => { const o = M[fn]; M[fn] = function (m) { const r = typeof o === 'function' ? o.apply(this, arguments) : undefined; if (r) return r; const v = m && m.vk ? f(m.vk) : undefined; return v == null ? r : v; }; };
+    wrap('boardMM', (vk) => vk.board || undefined);
+    wrap('procWorldMM', (vk) => (vk.grain ? Math.round(vk.grain * 220) : undefined));   // 220 grūdelių langelių vienam pasaulio ilgiui (a-pbr.js plaster)
+    wrap('patternOf', (vk) => (vk.pat ? Object.assign({}, vk.pat) : undefined));
+    const ke = M.keyExtra; M.keyExtra = function (m) { const r = typeof ke === 'function' ? ke.apply(this, arguments) : ''; const vk = m && m.vk; return vk ? (r || '') + (vk.board ? 'b' + vk.board : '') + (vk.grain ? 'g' + vk.grain : '') + (vk.pat ? 'p' + vk.pat.w + 'x' + vk.pat.h : '') : r; };
+  };
+  const regMed = () => { if (!N.MAT) return; hookMat(); ALL.forEach((r) => { const m = r.vizualas && r.vizualas.apibr; if (m && !N.MAT[m.id]) Object.defineProperty(N.MAT, m.id, { enumerable: false, configurable: true, writable: true, value: Object.assign({}, m) }); }); };
   const reindex = () => { ALL = []; Object.keys(DOCS).forEach((k) => ALL.push(...DOCS[k].produktai, ...DOCS[k].variantai)); V.byId = Object.fromEntries(ALL.map((r) => [r.id, r])); regMed(); };
   /** Prideda vienos kategorijos duomenis ({ produktai: [], variantai: [] }); kartotinis kvietimas pakeičia. */
   V.pridek = (kat, d) => { DOCS[kat] = { produktai: d.produktai || [], variantai: d.variantai || [] }; reindex(); };
@@ -187,7 +197,7 @@
     size = size || canvas.width || 160;
     if (N.VariantaiVaizdai && N.VariantaiVaizdai.draw(r, canvas, size)) return canvas;
     const K = N.KatGfx; K.drawThumb(K.normalize(V.toKatRow(r)), size, canvas);
-    if (r.saltinis && r.saltinis.tipas === 'informatorius' && /^(turekliai|tvoros)$/.test(r.kategorija)) { // tikri gaminiai dalijasi keliais 3D atitikmenimis – juostelė su faktais (gamintojas, dydis, kaina) juos atskiria
+    if (r.saltinis && r.saltinis.tipas === 'informatorius' && /^(turekliai|tvoros|laiptai|stogai)$/.test(r.kategorija)) { // tikri gaminiai dalijasi keliais 3D atitikmenimis – juostelė su faktais (gamintojas, dydis, kaina) juos atskiria
       const x = canvas.getContext('2d'), kn = r.kaina && r.kaina.eur != null ? Math.round(r.kaina.eur) + ' €' : '';
       x.fillStyle = 'rgba(255,255,255,.82)'; x.fillRect(0, size * 0.78, size, size * 0.22); x.fillStyle = '#222'; x.textAlign = 'center';
       x.font = 'bold ' + Math.round(size / 12) + 'px sans-serif'; x.fillText(String(r.gamintojas || '').slice(0, 14), size / 2, size * 0.87);
