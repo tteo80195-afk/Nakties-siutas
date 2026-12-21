@@ -1209,19 +1209,56 @@
         this.changed = ch;
       }
     },
+    /* Kambario plotis / ilgis iš skydelio. Pagal nutylėjimą stumiama dešinė / apatinė siena (gretimi kambariai prisitaiko).
+       FABLE-B (kritikas 31, BAIGTA D): jei ta siena – tik dalis ilgesnės kaimyno sienos, kaimynas gautų įkirtimą (6–8 kampų daugiakampį,
+       „deformuojasi“). Tada bandoma priešinga (kairė / viršutinė) siena; jei ir ji deformuotų kaimyną – lieka pirmas variantas, su paaiškinimu. */
     setRoomSize(r, ax, val) {
       const bb = G.bbox(r.pts);
       const delta = Math.round(val - (ax === 'w' ? bb.w : bb.h));
       if (!delta) return;
-      const edge = ax === 'w' ? r.pts.filter((v) => v[0] === bb.x1) : r.pts.filter((v) => v[1] === bb.y1);
-      if (edge.length !== 2) return;
-      const p = this.p;
-      const d = { orig: N.clone(p.rooms), origO: N.clone(p.openings), origI: N.clone(p.items) };
-      const li = this.plan.li;
-      this.plan.li = r.level;
-      this.plan.moveSegment(d, edge[0], edge[1], ax === 'w' ? delta : 0, ax === 'h' ? delta : 0, { altKey: true });
-      this.plan.li = li;
+      const p = this.p, li = this.plan.li;
+      const isRect = (q) => q.pts.length === 4 && Math.abs(G.absArea(q.pts) - G.bbox(q.pts).w * G.bbox(q.pts).h) < 4;
+      const rects = new Set(p.rooms.filter((q) => q !== r && q.level === r.level && q.pts && q.pts.length >= 3 && isRect(q)).map((q) => q.id));
+      const size = () => { const b = G.bbox(r.pts); return ax === 'w' ? b.w : b.h; };
+      const tryEdge = (far, whole) => {
+        const k = ax === 'w' ? 0 : 1, b = G.bbox(r.pts), at = ax === 'w' ? (far ? b.x1 : b.x0) : far ? b.y1 : b.y0;
+        let edge = r.pts.filter((v) => v[k] === at);
+        if (edge.length !== 2) return null;
+        if (whole) { // visa bendra siena: ilgesnė kaimyno kraštinė toje pačioje linijoje, dengianti keičiamą atkarpą
+          const lo = Math.min(edge[0][1 - k], edge[1][1 - k]), hi = Math.max(edge[0][1 - k], edge[1][1 - k]);
+          const q = p.rooms.find((x) => rects.has(x.id) && (() => { const e = x.pts.filter((v) => v[k] === at); return e.length === 2 && Math.min(e[0][1 - k], e[1][1 - k]) <= lo && Math.max(e[0][1 - k], e[1][1 - k]) >= hi && Math.abs(e[0][1 - k] - e[1][1 - k]) > hi - lo + 1; })());
+          if (!q) return null;
+          edge = q.pts.filter((v) => v[k] === at);
+        }
+        const d = { orig: N.clone(p.rooms), origO: N.clone(p.openings), origI: N.clone(p.items) }, sg = far ? 1 : -1;
+        this.plan.li = r.level;
+        try { this.plan.moveSegment(d, edge[0], edge[1], ax === 'w' ? sg * delta : 0, ax === 'h' ? sg * delta : 0, { altKey: true }); } finally { this.plan.li = li; }
+        return { d, bad: p.rooms.filter((q) => rects.has(q.id) && !isRect(q)), ok: Math.abs(size() - val) <= 1 };
+      };
+      const undo = (d) => {
+        p.rooms.forEach((q, i) => { if (d.orig[i]) q.pts = d.orig[i].pts; });
+        p.openings.forEach((q, i) => { const o = d.origO[i]; if (o) { q.x = o.x; q.y = o.y; } });
+        p.items.forEach((q, i) => { const o = d.origI[i]; if (o) { q.x = o.x; q.y = o.y; } });
+      };
+      const t1 = tryEdge(true);
+      if (!t1) return;
+      let msg = '';
+      if (t1.bad.length) {
+        const nm = (q) => q.name || (N.ROOM_TYPES[q.type] || {}).name || '', who = nm(t1.bad[0]);
+        undo(t1.d);
+        const good = (t) => t && !t.bad.length && t.ok;
+        const t2 = tryEdge(false);
+        if (good(t2)) msg = N.t(ax === 'w' ? 'Pastumta kairė siena – kad gretimas kambarys „{n}“ nesideformuotų.' : 'Pastumta viršutinė siena – kad gretimas kambarys „{n}“ nesideformuotų.', { n: who });
+        else {
+          if (t2) undo(t2.d);
+          let t3 = tryEdge(true, true); // visa bendra siena su ilgesniu kaimynu (KELIONĖ 4: pastumi bendrą sieną – vienas mažėja, kitas didėja)
+          if (!good(t3)) { if (t3) undo(t3.d); t3 = tryEdge(false, true); }
+          if (good(t3)) msg = N.t('Pastumta visa bendra siena su „{n}“ – kartu pasikeitė ir kiti kambariai prie šios sienos.', { n: who });
+          else { if (t3) undo(t3.d); tryEdge(true); msg = N.t('Gretimas kambarys „{n}“ gavo įkirtimą – jo siena ilgesnė už keičiamą. Ištiesinsite pastūmę jo sieną arba atšaukę.', { n: who }); }
+        }
+      }
       this.commit();
+      if (msg) this.toast(msg);
     },
     panelRoom(r) {
       const p = this.p;
