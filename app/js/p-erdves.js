@@ -46,14 +46,14 @@
   N.voidRails = (p, li) => ((N.levelGeom(p, li) || {}).rails || []);
   N.voidRailLen = (p) => p.levels.reduce((s, l) => s + N.voidRails(p, l.idx).reduce((m, q) => m + N.G.dist(q.a, q.b) / 100, 0), 0);
 
-  // Sąmata: antresolės turėklas (tuštumos kraštas prie atvirų patalpų) – LAI-04 „Laiptų turėklai“, m (atskiro kodo kainyne nėra – prielaida)
+  // Sąmata: antresolės turėklas (tuštumos kraštas prie atvirų patalpų) – LAI-05 (K, 2026-12-21: atskiras kodas su šaltiniu), m
   if (N.Core && N.Core.takeoff && N.Core.takeoff.ext) N.Core.takeoff.ext((p, X, add) => {
     p.levels.forEach((l) => {
       const rs = N.voidRails(p, l.idx);
       if (!rs.length) return;
       const len = rs.reduce((m, q) => m + N.G.dist(q.a, q.b) / 100, 0);
-      add('interior', 'LAI-04', +len.toFixed(1), { name: 'Antresolės turėklas – ' + N.levelName(l.idx).toLowerCase(), level: l.idx,
-        b: X.B('tuštumos (antresolės) kraštai prie atvirų patalpų ' + N.fmtN(len, 2) + ' m (kaina – kaip laiptų turėklų LAI-04; prielaida – tikslinama)', rs.map((q) => ({ k: 'seg', li: l.idx, a: q.a, b: q.b, t: 5 }))) });
+      add('interior', 'LAI-05', +len.toFixed(1), { name: 'Antresolės turėklas – ' + N.levelName(l.idx).toLowerCase(), level: l.idx,
+        b: X.B('tuštumos (antresolės) kraštai prie atvirų patalpų ' + N.fmtN(len, 2) + ' m (atskiras kodas LAI-05, kaina iš turėklų duomenų – prielaida, tikslinama)', rs.map((q) => ({ k: 'seg', li: l.idx, a: q.a, b: q.b, t: 5 }))) });
     });
   });
 

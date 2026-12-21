@@ -190,6 +190,7 @@
     const cold = st.filter((s) => s.cold > 0);
     let h = `<div><h2>${t('Statybų simuliacija')}</h2><h3>${t('Pastatykite savo namą')}</h3><p class="mu">${t('Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo pradžioje sumokama tereriais.')}</p></div>
       ${A.simBuildBtn()}
+      <div class="row"><button class="btn w" data-act="buildvideo" aria-label="${esc(t('Statybų video: kamera apskrieja namą, statybos eina nuo pirmos iki paskutinės dienos'))}">🎬 ${esc(t('Statybų video'))}</button></div>
       <p class="mu simprev">${t('Kairėje – pastatytas namas (peržiūra). Paspaudus „Statyti“ namas bus statomas nuo sklypo paruošimo iki apdailos.')}</p>
       <div class="kpi"><div class="hi"><b>${Eu(PS ? PS.total : plan.cost)}</b><span>${t('statybos kaina')}</span></div><div class="kpi-dur"><b>${N.durText(F)}</b><span>${bld ? t('statybos trukmė (P50), P90 – {b} mėn.', { b: N.fmtMonths(F.m90) }) : t('statybos trukmė')}</span></div><div><b>${T(app.wallet.balance)}</b><span>${t('jūsų tereriai')}</span></div><div><b>${st.length}</b><span>${t('etapai')}</span></div></div>
       <div class="f"><span>${t('Statybų pradžia')}</span><div class="chips">${chips}</div></div>
@@ -351,9 +352,10 @@
     let h = `<div><h2>${sim.status === 'done' ? t('Namas pastatytas') : t('Statybos vyksta')}</h2><div class="clock">${Math.floor(sim.day)} ${t('diena')}</div><p class="mu simdate">${date.toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' })} · ${t('išleista')} ${T(sim.spent)}</p></div>`;
     if (sim.status !== 'done') {
       h += `<div class="row"><button class="btn ${sim.status === 'running' ? '' : 'acc'}" data-act="simtoggle">${sim.status === 'running' ? t('Pauzė') : t('Tęsti')}</button>${[1, 5, 20].map((s) => `<button class="btn sm${sim.speed === s ? ' pri' : ''}" data-simspeed="${s}">×${s}</button>`).join('')}</div>`;
+      h += `<div class="row"><button class="btn sm" data-act="buildvideo">🎬 ${esc(t('Statybų video'))}</button></div>`;
       if (sim.blocked) h += `<div class="warn">${t('Trūksta tererių etapui „{s}“. Papildykite piniginę.', { s: esc(t(sim.blocked)) })}</div>`;
     } else {
-      h += `<div class="note">${N.tp(Math.ceil(sim.day), ['Statybos baigtos per {d} darbo dieną. Pasivaikščiokite po savo namą!', 'Statybos baigtos per {d} darbo dienas. Pasivaikščiokite po savo namą!', 'Statybos baigtos per {d} darbo dienų. Pasivaikščiokite po savo namą!'], { d: Math.ceil(sim.day) })}</div><div class="row"><button class="btn acc" data-act="walk">${t('Vaikščioti po namą')}</button></div>`;
+      h += `<div class="note">${N.tp(Math.ceil(sim.day), ['Statybos baigtos per {d} darbo dieną. Pasivaikščiokite po savo namą!', 'Statybos baigtos per {d} darbo dienas. Pasivaikščiokite po savo namą!', 'Statybos baigtos per {d} darbo dienų. Pasivaikščiokite po savo namą!'], { d: Math.ceil(sim.day) })}</div><div class="row"><button class="btn acc" data-act="walk">${t('Vaikščioti po namą')}</button><button class="btn" data-act="buildvideo">🎬 ${esc(t('Statybų video'))}</button></div>`;
     }
     h += `<p class="simphase">${esc(phaseNow(app, sim))}</p>`;
     if (sim.mc) h += `<p class="mu simmcs builder-only">${t('Prognozė pradedant: P50 {a}, P90 {b}', { a: fmtM(sim.mc.p50.date), b: fmtM(sim.mc.p90.date) })}</p>`;
