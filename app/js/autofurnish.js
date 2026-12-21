@@ -643,7 +643,7 @@
     _variants: {
       living: [{}, { diningFirst: true }, { island: true }, { island: true, diningFirst: true }, { L: false }, { L: false, diningFirst: true }],
       kitchen: [{}, { noIsland: true }, { noU: true }, { noU: true, noIsland: true }],
-      bath: [{}, { order: 1 }, { order: 2 }],
+      bath: [{}, { order: 1 }, { order: 2 }, { noWasher: true }, { noTub: true }, { noTub: true, noWasher: true }],
     },
     cinema(R) { loungeSet(R, { sofa: R.area >= 18 ? 'sofaU' : 'sofa3', tv: 'tv-wall', armchair: false }); },
     kitchen(R, ctx, V = {}) {
@@ -703,14 +703,14 @@
       const toilet = () => R.wall('toilet', { zones: (o, w, d) => [{ poly: localRect(o, -38, d / 2, 38, d / 2 + 55) }, { poly: localRect(o, -36, -d / 2, 36, d / 2), door: false }], score: (c) => -c.e.items * 10 + cornerScore(c) * 0.1 });
       const sink = () => R.wall('sink', { sizes: R.area >= 7 ? ['100', '80', '60'] : ['80', '60'], zones: frontZone(65), score: (c) => -c.e.items * 10 - R.edgeWins(c.e) * 15 });
       if (big) {
-        const tub = R.wall('bathtub', { sizes: ['180', '170', '150'], zones: frontZone(60), score: (c) => fixScore(c) - Math.abs(c.e.L - c.dm.w) * 0.3, optional: true });
+        const tub = V.noTub ? null : R.wall('bathtub', { sizes: ['180', '170', '150'], zones: frontZone(60), score: (c) => fixScore(c) - Math.abs(c.e.L - c.dm.w) * 0.3, optional: true });
         toilet(); sink();
         R.wall('shower', { sizes: ['120', '90'], zones: frontZone(70), score: fixScore, optional: !!tub });
       } else {
         const wet = () => { const s = R.wall('shower', { sizes: ['120', '90'], zones: frontZone(65), score: fixScore, optional: true }); if (!s) R.wall('bathtub', { sizes: ['170', '150'], zones: frontZone(60), score: fixScore, optional: true }) || R.miss('shower', {}); };
         if (V.order === 1) { toilet(); wet(); sink(); } else if (V.order === 2) { toilet(); sink(); wet(); } else { wet(); toilet(); sink(); }
       }
-      if (!ctx.hasLaundry) R.wall('washer', { zones: frontZone(65), score: (c) => cornerScore(c) * 0.3, optional: true });
+      if (!ctx.hasLaundry && !V.noWasher) R.wall('washer', { zones: frontZone(65), score: (c) => cornerScore(c) * 0.3, optional: true });
       R.wall('towel', { score: (c) => -c.e.items * 5, optional: true });
     },
     wc(R) {
@@ -923,7 +923,7 @@
    */
   function alignPendants(p, r) {
     const inR = (it) => it.level === r.level && G.inPoly([it.x, it.y], r.pts);
-    const pend = p.items.filter((it) => inR(it) && /^(pendant|chandelier)$/.test((DEF(it.cat) || {}).model || ''));
+    const pend = p.items.filter((it) => inR(it) && /^(pendant|chandelier|ikPendant)$/.test((DEF(it.cat) || {}).model || ''));
     if (!pend.length) return 0;
     const tables = p.items.filter((it) => inR(it) && (/^dining/.test(it.cat) || /^kit-island/.test(it.cat))).sort((a, b) => (/^dining/.test(b.cat) ? 1 : 0) - (/^dining/.test(a.cat) ? 1 : 0));
     const used = new Set();
@@ -943,7 +943,9 @@
   const FC_KEY = /^(bed|sofa|dining|table-|kit-|island|fridge|toilet|wc|shower|bath|basin|sink|washer|dryer|stairs)/;
   const FC_LOW = ['plant', 'plant-small', 'lamp-floor', 'shelf-deco', 'mirror-floor', 'toy-box', 'kids-shelf', 'pouf', 'side-table', 'nightstand', 'art', 'art-wide', 'art-set', 'coffee', 'armchair', 'bench', 'towel', 'garage-shelf', 'workbench', 'desk-chair', 'bookshelf', 'dresser', 'shoe', 'tv'];
   const fcRank = (it, r) => { const i = FC_LOW.findIndex((k) => it.cat === k || it.cat.startsWith(k + '-')); return i >= 0 ? i : 50; };
-  const fcRemovable = (it, r) => !FC_KEY.test(it.cat) && !(it.cat.startsWith('wardrobe') && /bed/.test(r.type)) && !(/^desk/.test(it.cat) && r.type === 'office');
+  /** Antriniai vonios įrenginiai: skalbyklė vonioje ir vonia, jei yra ir dušas – tankioje patalpoje išimami paskutiniai. */
+  const fcSecond = (p, it, r) => it.cat === 'washer' || (it.cat === 'bathtub' && N.roomItems(p, r).some((q) => q.cat === 'shower'));
+  const fcRemovable = (it, r, p) => (p && /^(bath|wc)$/.test(r.type) && fcSecond(p, it, r)) || !FC_KEY.test(it.cat) && !(it.cat.startsWith('wardrobe') && /bed/.test(r.type)) && !(/^desk/.test(it.cat) && r.type === 'office');
   function fcFix(p, li, roomIds, opt = {}) {
     const FC = N.FurnCheck;
     if (!FC || !FC.compute) return { moved: 0, removed: [] };
@@ -959,7 +961,14 @@
       if (!rel.length) break;
       const cands = [];
       const push = (it, r) => { if (it && (it.auto || opt.any) && !N.ITEMS[it.cat].stairs && !cands.some((c) => c.it === it)) cands.push({ it, r }); };
-      for (const x of rel) if (x.id) push(p.items.find((it) => it.id === x.id), roomOfIss(x));
+      for (const x of rel) if (x.id) {
+        const r0 = roomOfIss(x);
+        const it0 = p.items.find((it) => it.id === x.id);
+        push(it0, r0);
+        // „neprieinama“: gretimi nesvarbūs daiktai (nuo artimiausio), kurie gali užstoti priėjimą
+        if (it0 && r0 && x.kind === 'reach') N.roomItems(p, r0).filter((it) => it !== it0 && (it.auto || opt.any) && fcRemovable(it, r0, p) && G.dist([it.x, it.y], [it0.x, it0.y]) < 160 && !(N.ITEMS[it.cat] || {}).ceiling).sort((a, b) => G.dist([a.x, a.y], [it0.x, it0.y]) - G.dist([b.x, b.y], [it0.x, it0.y])).slice(0, 3).forEach((it) => push(it, r0));
+        if (r0 && /^(bath|wc)$/.test(r0.type)) N.roomItems(p, r0).filter((it) => fcSecond(p, it, r0) && (it.auto || opt.any)).sort((a, b) => (a.cat === 'washer' ? -1 : 0) - (b.cat === 'washer' ? -1 : 0)).forEach((it) => push(it, r0));
+      }
       for (const x of rel) if (x.kind === 'pass' || x.kind === 'door') {
         const r = roomOfIss(x);
         if (x.kind === 'pass') { // ar padėtų net išėmus visus kambario baldus? (laiptai, siauras holas – ne baldų kaltė)
@@ -976,7 +985,7 @@
       let done = false;
       for (const { it, r } of cands.slice(0, 8)) {
         const n0 = iss.length, h0 = hard(iss);
-        const low = fcRank(it, r) < 50 && fcRemovable(it, r);
+        const low = fcRank(it, r) < 50 && fcRemovable(it, r, p);
         if (low) { // smulkus daiktas – iš karto bandome be jo
           const idx = p.items.indexOf(it);
           p.items.splice(idx, 1);
@@ -1001,7 +1010,7 @@
         if (done) break;
         it.x = x0; it.y = y0;
         // 2. pašalinimas (tik mažiau svarbūs daiktai)
-        if (!fcRemovable(it, r)) continue;
+        if (!fcRemovable(it, r, p)) continue;
         const idx = p.items.indexOf(it);
         p.items.splice(idx, 1);
         const ni = FC.compute(p, li);
@@ -1022,6 +1031,93 @@
     return res;
   };
 
+  /* ---------- Šviestuvai: kiekvienoje patalpoje (lubų, virš stalų pakabinami, prie lovų ir stalo staliniai, prie praustuvo sieniniai) ---------- */
+  const LST = {
+    living: ['ik-l-ceiling-drum', 'ik-l-ceiling-dome', 'ik-l-ceiling-ring', 'ik-l-ceiling-square'],
+    cinema: ['ik-l-recessed-round', 'ik-l-recessed-square'],
+    dining: ['ik-l-ceiling-ring', 'ik-l-ceiling-square'],
+    kitchen: ['ik-l-ceiling-panel', 'ik-l-ceiling-square'],
+    bedroom: ['ik-l-ceiling-drum', 'ik-l-ceiling-dome', 'ik-l-ceiling-disc'],
+    kids: ['ik-l-ceiling-dome', 'ik-l-ceiling-disc', 'ik-l-ceiling-drum'],
+    office: ['ik-l-ceiling-panel', 'ik-l-ceiling-square'],
+    hall: ['ik-l-ceiling-disc', 'ik-l-ceiling-square', 'ik-l-ceiling-dome'],
+    corridor: ['ik-l-ceiling-disc', 'ik-l-recessed-round'],
+    bath: ['KAT-SVS-017', 'ik-l-ceiling-disc'],
+    wc: ['KAT-SVS-017', 'ik-l-ceiling-disc'],
+    sauna: ['spotlight'],
+  };
+  const LPER = { living: 16, cinema: 7, dining: 18, kitchen: 9, bedroom: 16, kids: 14, office: 12, hall: 12, bath: 8, laundry: 12, tech: 14, garage: 18, gym: 14 };
+  const PEND_T = ['ik-l-pendant-cluster3', 'ik-l-pendant-linear', 'ik-l-pendant-bowl', 'ik-l-pendant-ring'];
+  const PEND_R = ['ik-l-pendant-dome', 'ik-l-pendant-globe', 'ik-l-pendant-ring', 'ik-l-pendant-bell'];
+  const PEND_I = ['ik-l-pendant-cylinder', 'ik-l-pendant-dome', 'ik-l-pendant-bell', 'ik-l-pendant-globe'];
+  const WALL_L = ['ik-l-wall-bar', 'ik-l-wall-half', 'ik-l-wall-dome', 'wall-light'];
+  const hashS = (s) => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  const pickCat = (list, seed) => { const ok = list.filter((k) => DEF(k) && Object.keys(DEF(k)).length); return ok.length ? ok[seed % ok.length] : null; };
+  /** Šviestuvas / detektorius (ne baldas): lubų, sieniniai. Stalinių ir toršerų čia nėra – tai baldai. */
+  const isLightItem = (it) => { const c = DEF(it.cat); return !!c && (c.price === 'ELE-04' || c.grp === 'Šviestuvai' || c.grp === 'Elektra') && !/smoke|ev-charger|elec-panel/.test(it.cat); };
+  /** n tolygiai išdėstytų lubų taškų: toliausiai nuo sienų ir vienas nuo kito, ne po žema pastoge. */
+  function ceilSpots(R, n, fixed = []) {
+    const bb = R.bb;
+    const hAt = R.attic && N.Attic && N.Attic.ceilAt ? (q) => N.Attic.ceilAt(R.p, q[0], q[1]) : () => 999;
+    let cand = [];
+    for (let x = bb.x0 + 15; x < bb.x0 + bb.w; x += 15) for (let y = bb.y0 + 15; y < bb.y0 + bb.h; y += 15) {
+      const q = [x, y];
+      if (!G.inPoly(q, R.inner)) continue;
+      cand.push({ q, w: Math.min(...R.ie.map((e) => G.proj(e.a, e.b, q).d)), h: hAt(q) });
+    }
+    const hi = cand.filter((c) => c.h >= 215);
+    if (hi.length) cand = hi;
+    const out = [], all = fixed.slice();
+    cand = cand.filter((c) => fixed.every((q) => G.dist(c.q, q) > 70));
+    for (let i = 0; i < n && cand.length; i++) {
+      let best = null, bs = -Infinity;
+      for (const c of cand) {
+        const dm = all.length ? Math.min(...all.map((q) => G.dist(q, c.q))) : 999;
+        const sc = Math.min(c.w, 120) * 2 + Math.min(dm, 400) * (all.length ? 0.6 : 0);
+        if (sc > bs) { bs = sc; best = c; }
+      }
+      out.push(best.q); all.push(best.q);
+      cand = cand.filter((c) => G.dist(c.q, best.q) > 60);
+    }
+    return out;
+  }
+  function lightRoom(R, opt = {}) {
+    const t = R.type, seed = hashS((R.r.id || '') + (R.r.name || '') + t);
+    const put = (cat, x, y, rot, z) => {
+      if (!cat) return null;
+      const { o, dm } = R.make(cat, x, y, rot || 0, null);
+      if (z != null) o.z = z;
+      R.placed.push({ id: o.id, cat, poly: G.itemPts(o, dm.w, dm.d), v: vRange(cat, dm.h, o.z), o });
+      return o;
+    };
+    // 1) virš valgomojo stalų ir salos – pakabinami
+    for (const F of R.placed.slice()) {
+      const o = F.o, dm = N.itemDims(o);
+      if (/^dining/.test(F.cat) || /^kit-island/.test(F.cat)) {
+        const isl = /^kit-island/.test(F.cat), round = /round/.test(F.cat);
+        const long = Math.max(dm.w, dm.d), ux = dm.w >= dm.d ? rightOf(o.rot) : fwdOf(o.rot);
+        const n = isl ? Math.max(2, Math.min(3, Math.round(long / 90))) : 1;
+        const cat = pickCat(isl ? PEND_I : round ? PEND_R : PEND_T, seed + (isl ? 1 : 0));
+        for (let i = 0; i < n; i++) { const off = n === 1 ? 0 : (i - (n - 1) / 2) * Math.min(100, (long - 50) / (n - 1)); put(cat, o.x + ux[0] * off, o.y + ux[1] * off, o.rot); }
+      }
+    }
+    // 2) staliniai: prie lovų, ant darbo stalo
+    const ns = R.placed.filter((F) => F.cat === 'nightstand').slice(0, 2);
+    for (const F of ns) { const dm = N.itemDims(F.o); put('lamp-table', F.o.x, F.o.y, F.o.rot, dm.h); }
+    const dk = R.placed.find((F) => F.cat === 'desk');
+    if (dk) { const dm = N.itemDims(dk.o), rx = rightOf(dk.o.rot), fw = fwdOf(dk.o.rot); put('lamp-table', dk.o.x + rx[0] * (dm.w / 2 - 22) - fw[0] * (dm.d / 2 - 22), dk.o.y + rx[1] * (dm.w / 2 - 22) - fw[1] * (dm.d / 2 - 22), dk.o.rot, dm.h); }
+    // 3) sieniniai: prie praustuvo ir prieškambario veidrodžio
+    const sink = R.placed.find((F) => F.cat === 'sink') || R.placed.find((F) => F.cat === 'hall-mirror');
+    if (sink) { const bw = backWall(R, sink.o); if (bw) wallNear(R, WALL_L.filter((k) => DEF(k) && Object.keys(DEF(k)).length).slice(0, 2), bw.e, bw.s, {}); }
+    // 4) lubų šviestuvai
+    if (opt.skipCeil) return;
+    let n;
+    if (t === 'corridor') n = Math.max(1, Math.min(6, Math.round(R.maxSide / 300)));
+    else n = Math.max(1, Math.min(6, Math.round(R.area / (LPER[t] || 14))));
+    const cat = pickCat(LST[t] || ['ik-l-ceiling-panel', 'ceiling-light'], seed) || 'ceiling-light';
+    const pend = R.placed.filter((F) => /pendant|chandelier/i.test((DEF(F.cat) || {}).model || '')).map((F) => [F.o.x, F.o.y]);
+    ceilSpots(R, n, pend).forEach((q) => put(cat, q[0], q[1], 0));
+  }
   /**
    * Apstato vieną kambarį. mode: 'auto' (pakeičia tik anksčiau automatiškai sudėtus), 'replace' (išmeta visus baldus), 'add' (papildo).
    * Grąžina { added, removed, missing }. Projektas keičiamas vietoje (commit – kviečiančiojo).
@@ -1030,17 +1126,30 @@
     if (!N.canFurnish(r)) return { added: [], removed: [], missing: [] };
     const mode = opt.mode || 'auto';
     const inRoom = N.roomItems(p, r);
-    const drop = inRoom.filter((it) => mode === 'replace' || it.auto);
+    const inR = (it) => it.level === r.level && G.inPoly([it.x, it.y], r.pts);
+    const withLights = opt.lights !== false;
+    const oldLights = withLights && mode !== 'add' ? p.items.filter((it) => it.auto && inR(it) && isLightItem(it)) : [];
+    const drop = inRoom.filter((it) => mode === 'replace' || it.auto).concat(oldLights);
     const dropIds = new Set(drop.map((it) => it.id));
+    const keepCeil = p.items.some((it) => !dropIds.has(it.id) && inR(it) && (DEF(it.cat) || {}).ceiling && (DEF(it.cat) || {}).price === 'ELE-04');
     const ctx = context(p, r);
     let R = null, bestScore = -Infinity;
     for (const V of PLANS._variants[r.type] || [{}]) {
       const R1 = roomCtx(p, r, { skip: dropIds });
       try { PLANS[r.type](R1, ctx, V); } catch (e) { console.error('Apstatymas', r.type, e); }
-      const sc = -R1.missing.reduce((t, m) => t + (MISS_W[m] || 100), 0) + R1.placed.length + (R1.placed.some((F) => /island/.test(F.cat)) ? 3 : 0);
+      let sc = -R1.missing.reduce((t, m) => t + (MISS_W[m] || 100), 0) + R1.placed.length + (R1.placed.some((F) => /island/.test(F.cat)) ? 3 : 0);
+      // variantų pasirinkimas atsižvelgia ir į baldų patikros pastabas (priėjimas, praėjimai, durys)
+      if ((PLANS._variants[r.type] || []).length > 1 && N.FurnCheck && N.FurnCheck.compute) {
+        const saved = p.items;
+        try {
+          p.items = saved.filter((it) => !dropIds.has(it.id)).concat(R1.placed.map((F) => F.o));
+          sc -= 45 * N.FurnCheck.compute(p, r.level).filter((x) => x.room === r.id).length;
+        } catch (e) { /* patikra neprieinama – lieka be pataisos */ } finally { p.items = saved; }
+      }
       if (sc > bestScore) { bestScore = sc; R = R1; }
     }
     if (opt.decor) { try { decorRoom(R); } catch (e) { console.error('Dekoras', r.type, e); } }
+    if (withLights) { try { lightRoom(R, { skipCeil: keepCeil }); } catch (e) { console.error('Šviestuvai', r.type, e); } }
     let items = R.placed.map((F) => F.o);
     if (mode === 'add') {
       // papildant – nekartojame jau esančių daiktų

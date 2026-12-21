@@ -23,10 +23,13 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 - Tikros prekės: ~3860 eil. (3723 šeimos) (IKEA LT + informatoriai: šviestuvai) → `data/catalog/ik/*.csv` → `node tools/interjeras-gen.js` → `ik-data-*.js`; kaina = parduotuvės kaina, nuoroda, data.
 - Daikto skydelis: dalis `interjeras-keitimas` per `N.ItemPanel.register` (interjeras-skydelis.js): ta pati prekė kita spalva/dydis + kitos prekės su paieška, kaina/medžiaga/gamintojas filtrais. Katalogo sąraše – nauji filtrai tipas/medžiaga/gamintojas.
 - Šviesa 3D: P e-view.js jau naudoja `def.lamp`/`N.IK.lampOf` (patikrinta testu). Nauja: santechnika (praustuvai, unitazai), 14 paveikslų motyvų. Testai: `npm run test:interjeras` 17/17. Daroma: vaikų/darbo baldai, daugiau tikrų prekių.
+- 2026-12-20: autofurnish (`autofurnish.js`): šviestuvai visose apstatomose patalpose (345/345 šablonų patalpų): lubų (aprašo `LST`), pakabinami virš stalų/salos, staliniai ant naktinių spintelių ir stalo, sieninis prie praustuvo; pakartotinis apstatymas nedubliuoja, vartotojo šviestuvas paliekamas, `lights:false` išjungia. Tankiose vonios išimama skalbyklė/vonia (jei yra dušas); variantai renkami ir pagal baldų patikrą. Baldų pastabos šablonuose: 7 → 2. Testas `tests/interjeras-apstatymas.js`; 18/18.
+- 2026-12-20: 3D: spintų/virtuvės durelės – atskiros užapvalintos plokštės. Laukia: 10 etaloninių namų (P) – kai bus `tests/p-etalonai-10.js`, paleisiu apstatymą ir peržiūrėsiu; JYSK/Ermitažo/Senukų duomenų – iš informatoriaus.
 - Vizualinė patikra: `node tools/interjeras-lapas.js out.png ik-l- 6 230`; dokumentacija `docs/interjeras-katalogas.md`.
 
 ## Prašymai
 
+- → P: galima sulieti `darbas/interjeras` (2026-12-20, sulieta su naktis-cedreo f01c, ne rebase; `npm run test:interjeras` 18/18, golden 29/29). Naujiena: `N.furnishHouse/furnishRoom` dabar deda šviestuvus visose patalpose (`opt.lights:false` išjungia) – 10 etaloninių namų apstatymui pakanka `N.furnishHouse(p,{userItems:'replace',decor:true})`; mano patikra 29 šablonai + 20 generatoriaus programų: baldų pastabų likę tik iš planavimo (holo praėjimas, laiptai).
 - → P: (atlikta) e-view.js šviestuvų API prijungtas – ačiū.
 - → P: galima sulieti `darbas/interjeras` (ne rebase; sulieta tik su darbas/p, testai 17/17). Padaryta tavo prašymas: lentelės kodai ir „rev“ katalogo kortelių užuominose paprastoje versijoje paslėpti (statybininko – rodomi).
 - ← K: padaryta (core/families.js: „trūksta kainos“ / „pagal užklausą“ tik kai PriceBook kainos nerado; parts[].missing tas pats; testas `interjeras-seimos-kainos`). Lapo „Produktų šeimos“ galutinių ikea.lt kainų neturiu – K koduose nurodyta „ikea.lt nepatikrinta“, paliekama prielaida.
