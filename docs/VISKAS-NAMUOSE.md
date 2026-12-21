@@ -24,6 +24,9 @@ Sritys pasiima savo „nėra“ ir „iš dalies“ eilutes; naujas eilutes prid
 | Linoleumas | Natūralus linoleumas | `grindys-linoleumas` | Pilkas marmurinis, Smėlio, Mėlynas, Žalias, Terakota, Grafitas | 25 / 40 / 60 €/m² | – | yra |
 | Kiliminė danga | Kiliminė danga | `grindys-kilimine-danga` | Šviesiai pilka, Smėlio, Grafitas, Tamsiai mėlyna, Tamsiai žalia, Vyno raudona | 15 / 30 / 60 €/m² | – | yra |
 | Terasos danga | Terasinės lentos (WPC ar mediena) | `grindys-terasine-lenta` | Maumedis, Termo uosis, WPC pilka, WPC ruda, WPC antracitas, Tikmedis | 45 / 80 / 140 €/m² | – | yra |
+| Akmens kilimas | Akmens kilimas (marmuro granulių danga) | `grindys-akmens-kilimas` | Smėlio, Šviesiai pilka, Baltas marmuras, Antracitas, Terakota, Rusva marga | 45 / 70 / 110 €/m² | – | yra |
+| Liejamos grindys | Liejamos poliuretaninės grindys | `grindys-poliuretanas` | Šviesiai pilka, Smėlio, Šalavijo žalia, Dangaus mėlyna, Pudros rožinė, Grafitas, Balta | 50 / 75 / 110 €/m² | – | yra |
+| Bambukas | Bambuko grindys | `grindys-bambukas` | Natūralus, Karamelinis, Tigrinis, Balintas, Espresso, Juodas | 40 / 60 / 90 €/m² | – | yra |
 
 ## Sienos
 
@@ -39,6 +42,11 @@ Sritys pasiima savo „nėra“ ir „iš dalies“ eilutes; naujas eilutes prid
 | Minkšta apdaila | Minkštos sienų plokštės (aksomas, oda) | `sienos-minkstos-plokstes` | Pilkas aksomas, Smaragdo aksomas, Tamsiai mėlynas aksomas, Smėlio oda, Konjako oda, Pudros rožinė | 60 / 100 / 170 €/m² | – | yra |
 | Žalia siena | Stabilizuotų samanų siena | `sienos-samanos` | Miško žalia, Šviesiai žalia, Tamsiai žalia, Alyvuogių, Rudeninė, Pilkai žalia | 150 / 250 / 400 €/m² | – | yra |
 | Dažai | Specialūs dažai (magnetiniai, kreidiniai, plaunami) | `sienos-specialus-dazai` | Kreidinė juoda, Kreidinė žalia, Magnetinė pilka, Rašoma balta, Vaikų kambario geltona, Vaikų kambario mėtinė | 15 / 25 / 40 €/m² | – | yra |
+| Stiklas ir veidrodis | Veidrodinė siena | `sienos-veidrodis` | Sidabrinis, Bronzinis, Grafitinis, Sendintas, Rožinio aukso, Mėlynas | 80 / 130 / 220 €/m² | – | yra |
+| Metalas | Metalo plokštės (varis, žalvaris, plienas) | `sienos-metalo-plokstes` | Varis, Žalvaris, Nerūdijantis plienas, Corten plienas, Juodas plienas, Cinkas | 90 / 150 / 250 €/m² | – | yra |
+| Kamštis | Kamštinė sienų danga | `sienos-kamstis` | Natūralus, Šviesus, Tamsus, Balintas, Pilkas, Juodas | 35 / 55 / 90 €/m² | – | yra |
+| Stiklas ir veidrodis | Dažyto stiklo plokštės (virtuvei, voniai) | `sienos-stiklo-plokstes` | Balta, Juoda, Smaragdinė, Tamsiai mėlyna, Pilka, Raudona, Mėtinė | 90 / 140 / 200 €/m² | – | yra |
+| Medžio apdaila | Medinės dailylentės | `sienos-dailylentes` | Pušis, Balinta, Ąžuolas, Pilka, Termo mediena, Juoda | 30 / 50 / 85 €/m² | – | yra |
 
 ## Lubos
 
@@ -50,6 +58,8 @@ Sritys pasiima savo „nėra“ ir „iš dalies“ eilutes; naujas eilutes prid
 | Kasetinės | Kasetinės (kesoninės) lubos | `lubos-kasetines` | Balta, Dramblio kaulo, Ąžuolas, Riešutas, Pilka, Juoda | 25 / 40 / 70 €/m² | – | yra |
 | Betonas | Atviras betonas (lakuotas) | `lubos-atviras-betonas` | Natūralus, Šviesus, Tamsus, Šiltas, Su klojinio žymėmis, Balintas | 10 / 18 / 30 €/m² | – | yra |
 | Sijos | Dekoratyvinės medinės sijos | `lubos-dekoratyvines-sijos` | Ąžuolas, Sendintas ąžuolas, Riešutas, Balinta pušis, Juoda, Pilka | 40 / 70 / 120 €/m² | – | yra |
+| Šviesos lubos | Žvaigždėtas dangus (šviesolaidžiai) | `lubos-zvaigzdetas-dangus` | Juodas, baltos žvaigždės, Tamsiai mėlynas, Violetinis, Grafitas, šiltos žvaigždės, Paukščių takas, Juodas, auksinės žvaigždės | 120 / 200 / 350 €/m² | – | yra |
+| Blizgios | Veidrodinės lubos | `lubos-veidrodines` | Sidabrinės, Bronzinės, Grafitinės, Juodos, Auksinės, Šampano | 60 / 95 / 150 €/m² | – | yra |
 
 ## SPA ir poilsis
 
@@ -115,6 +125,41 @@ Sritys pasiima savo „nėra“ ir „iš dalies“ eilutes; naujas eilutes prid
 |---|---|---|---|---|---|---|
 | Veja | Robotas vejapjovė su stotele | `robotas-vejapjove` | Pilka, Juoda, Oranžinė, Žalia, Balta, Raudona | 600 / 1200 / 2500 €/vnt. | – | yra |
 
+## Pramogos
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Programoje iki FABLE | Būsena |
+|---|---|---|---|---|---|---|
+| Žaidimų kambarys | Stalo teniso stalas | `stalo-tenisas` | Mėlynas, Žalias, Juodas, Pilkas, Antracitas (lauko), Raudonas | 250 / 500 / 1200 €/vnt. | – | yra |
+| Žaidimų kambarys | Stalo futbolas | `stalo-futbolas` | Juodas, Ąžuolas, Baltas, Riešutas, Pilkas, Raudonas | 200 / 600 / 1800 €/vnt. | – | yra |
+| Baras | Namų baras | `namu-baras` | Riešutas ir marmuras, Juoda ir žalvaris, Ąžuolas ir betonas, Balta ir ąžuolas, Tamsiai mėlyna ir marmuras, Smaragdinė ir juoda | 1200 / 3500 / 9000 €/vnt. | – | yra |
+| Akvariumas | Akvariumas su spintele | `akvariumas` | Juoda spintelė, Balta spintelė, Ąžuolo spintelė, Riešuto spintelė, Pilka spintelė, Antracito spintelė | 300 / 900 / 3000 €/vnt. | – | yra |
+
+## Saugumas
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Programoje iki FABLE | Būsena |
+|---|---|---|---|---|---|---|
+| Saugykla | Seifas | `seifas` | Antracitas, Juodas, Pilkas, Baltas, Tamsiai žalias, Bordo | 250 / 700 / 2500 €/vnt. | – | yra |
+
+## Inžinerija
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Programoje iki FABLE | Būsena |
+|---|---|---|---|---|---|---|
+| Energija | Elektros generatorius | `generatorius` | Geltonas, Raudonas, Žalias, Mėlynas, Pilkas, Juodas | 900 / 2500 / 7000 €/vnt. | – | yra |
+
+## Pagalbinės patalpos
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Programoje iki FABLE | Būsena |
+|---|---|---|---|---|---|---|
+| Garažas | Dirbtuvių stalas su įrankių siena | `dirbtuviu-stalas` | Antracitas, Raudonas, Mėlynas, Pilkas, Juodas, Žalias | 300 / 800 / 2200 €/vnt. | – | yra |
+
+## Lauko erdvės
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Programoje iki FABLE | Būsena |
+|---|---|---|---|---|---|---|
+| Vanduo | Lauko dušas | `lauko-dusas` | Nerūdijantis plienas, Juodas, Varis, Antracitas, Baltas, Žalvaris | 200 / 600 / 1800 €/vnt. | – | yra |
+| Ūkis | Malkinė | `malkine` | Maumedis, Termo mediena, Antracito metalas, Juoda, Pilka, Corten plienas | 250 / 600 / 1500 €/vnt. | – | yra |
+| Vanduo | Sodo fontanas | `fontanas` | Šviesus akmuo, Pilkas granitas, Smiltainis, Tamsus bazaltas, Terakota, Corten plienas | 300 / 1200 / 4000 €/vnt. | – | yra |
+
 ## Kitų sričių katalogai (buvo programoje iki FABLE)
 
 | Kategorija | Tipas | Pavadinimas | Katalogo id | Variantų | Būsena |
@@ -148,22 +193,21 @@ Sritys pasiima savo „nėra“ ir „iš dalies“ eilutes; naujas eilutes prid
 | Langai ir durys | Užuolaidos | Užuolaidos ir karnizai | INTERJERAS | nėra |
 | Inžinerija | Vanduo | Vandens gręžinys, nuotekų valymo įrenginys (3D) | APLINKA | nėra |
 | Inžinerija | Vanduo | Lietaus vandens surinkimas ir laistymo sistema | APLINKA | nėra |
-| Inžinerija | Energija | Generatorius, vėjo jėgainė | FABLE | nėra |
+| Inžinerija | Energija | Vėjo jėgainė | FABLE | nėra |
 | Inžinerija | Energija | Saulės elektrinė ant stogo (moduliai pagal stogo plokštumą) | IŠORĖ | nėra |
 | Inžinerija | Automatika | Vartų automatika, domofonas, išmaniosios spynos | FABLE | nėra |
 | Inžinerija | Šildymas | Šildomos lauko dangos, sniego tirpdymas | APLINKA | nėra |
 | Inžinerija | Klimatas | Oro drėkintuvas, sausintuvas, centrinis kondicionavimas | FABLE | nėra |
-| Pramogos | Žaidimų kambarys | Stalo futbolas, stalo tenisas, smiginis, žaidimų automatai | FABLE | nėra |
+| Pramogos | Žaidimų kambarys | Smiginis, žaidimų automatai, boulingo takelis | FABLE | nėra |
 | Pramogos | Muzika | Muzikos kambarys, garso izoliacija, įrašų studija | INTERJERAS | nėra |
 | Pramogos | Biblioteka | Biblioteka su kopėčiomis | INTERJERAS | nėra |
-| Pramogos | Baras | Namų baras | INTERJERAS | nėra |
 | Lauko erdvės | Sportas | Krepšinio aikštelė, teniso kortas, lauko treniruokliai | APLINKA | nėra |
-| Lauko erdvės | Vanduo | Lauko dušas, fontanas, maudymosi tvenkinys | APLINKA | nėra |
-| Lauko erdvės | Ūkis | Malkinė, sandėliukas, kompostinė, daržo lysvės | APLINKA | nėra |
+| Lauko erdvės | Vanduo | Maudymosi tvenkinys, upelis, kriokliai | APLINKA | nėra |
+| Lauko erdvės | Ūkis | Sodo sandėliukas, kompostinė, daržo lysvės | APLINKA | nėra |
 | Lauko erdvės | Gyvūnai | Voljeras, vištidė, bičių aviliai | APLINKA | nėra |
 | Saugumas | Priešgaisrinė | Gesintuvai, sprinkleriai, dūmų šalinimas | FABLE | nėra |
-| Saugumas | Saugykla | Seifas, saugus kambarys, slėptuvė | FABLE | nėra |
+| Saugumas | Saugykla | Saugus kambarys, slėptuvė | FABLE | nėra |
 | Pagalbinės patalpos | Skalbykla | Skalbykla su džiovykle, lyginimo vieta | INTERJERAS | nėra |
-| Pagalbinės patalpos | Garažas | Dirbtuvių stalas, įrankių siena, padangų laikikliai, automobilio keltuvas | FABLE | nėra |
+| Pagalbinės patalpos | Garažas | Padangų laikikliai, automobilio keltuvas, dviračių laikikliai | FABLE | nėra |
 | Pagalbinės patalpos | Sandėlis | Sandėliuko lentynos, rūsys, šaltasis sandėlis | INTERJERAS | nėra |
 | Prieinamumas | Judėjimas | Pandusas, laiptų keltuvas, turėklai vonioje | P | nėra |

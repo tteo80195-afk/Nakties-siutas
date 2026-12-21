@@ -555,6 +555,151 @@
    "esama": ""
   },
   {
+   "id": "grindys-akmens-kilimas",
+   "kategorija": "Grindys",
+   "tipas": "Akmens kilimas",
+   "pavadinimas": "Akmens kilimas (marmuro granulių danga)",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 45,
+    "vidutinis": 70,
+    "premium": 110,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "kamstis",
+    "siurkstumas": 0.45,
+    "metalas": 0.0,
+    "lakas": 0.0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Smėlio",
+     "spalva": "#CDB991"
+    },
+    {
+     "pavadinimas": "Šviesiai pilka",
+     "spalva": "#B9B8B3"
+    },
+    {
+     "pavadinimas": "Baltas marmuras",
+     "spalva": "#E6E3DC"
+    },
+    {
+     "pavadinimas": "Antracitas",
+     "spalva": "#4A4B4E"
+    },
+    {
+     "pavadinimas": "Terakota",
+     "spalva": "#B0694A"
+    },
+    {
+     "pavadinimas": "Rusva marga",
+     "spalva": "#9A7B5F"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "grindys-poliuretanas",
+   "kategorija": "Grindys",
+   "tipas": "Liejamos grindys",
+   "pavadinimas": "Liejamos poliuretaninės grindys",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 50,
+    "vidutinis": 75,
+    "premium": 110,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "lygus",
+    "siurkstumas": 0.4,
+    "metalas": 0.0,
+    "lakas": 0.0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Šviesiai pilka",
+     "spalva": "#C9CBCB"
+    },
+    {
+     "pavadinimas": "Smėlio",
+     "spalva": "#D6C9B2"
+    },
+    {
+     "pavadinimas": "Šalavijo žalia",
+     "spalva": "#A7B5A0"
+    },
+    {
+     "pavadinimas": "Dangaus mėlyna",
+     "spalva": "#9DB7C9"
+    },
+    {
+     "pavadinimas": "Pudros rožinė",
+     "spalva": "#DDBFB8"
+    },
+    {
+     "pavadinimas": "Grafitas",
+     "spalva": "#4B4E52"
+    },
+    {
+     "pavadinimas": "Balta",
+     "spalva": "#EEEEEA"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "grindys-bambukas",
+   "kategorija": "Grindys",
+   "tipas": "Bambukas",
+   "pavadinimas": "Bambuko grindys",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 40,
+    "vidutinis": 60,
+    "premium": 90,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "lentos",
+    "siurkstumas": 0.45,
+    "metalas": 0.0,
+    "lakas": 0.0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Natūralus",
+     "spalva": "#D9BE83"
+    },
+    {
+     "pavadinimas": "Karamelinis",
+     "spalva": "#B5864F"
+    },
+    {
+     "pavadinimas": "Tigrinis",
+     "spalva": "#A3713C"
+    },
+    {
+     "pavadinimas": "Balintas",
+     "spalva": "#E6D9BD"
+    },
+    {
+     "pavadinimas": "Espresso",
+     "spalva": "#4A3323"
+    },
+    {
+     "pavadinimas": "Juodas",
+     "spalva": "#2A2522"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
    "id": "sienos-dekoratyvinis-tinkas",
    "kategorija": "Sienos",
    "tipas": "Dekoratyvinis tinkas",
@@ -1062,6 +1207,257 @@
    "esama": ""
   },
   {
+   "id": "sienos-veidrodis",
+   "kategorija": "Sienos",
+   "tipas": "Stiklas ir veidrodis",
+   "pavadinimas": "Veidrodinė siena",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 80,
+    "vidutinis": 130,
+    "premium": 220,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "kasetes",
+    "siurkstumas": 0.06,
+    "metalas": 0.9,
+    "lakas": 0.0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Sidabrinis",
+     "spalva": "#DCE3E6",
+     "spalva2": "#B7C0C5"
+    },
+    {
+     "pavadinimas": "Bronzinis",
+     "spalva": "#B89878",
+     "spalva2": "#93755A"
+    },
+    {
+     "pavadinimas": "Grafitinis",
+     "spalva": "#6C7176",
+     "spalva2": "#4B4F53"
+    },
+    {
+     "pavadinimas": "Sendintas",
+     "spalva": "#C9C4B4",
+     "spalva2": "#9D9887"
+    },
+    {
+     "pavadinimas": "Rožinio aukso",
+     "spalva": "#DDB5A4",
+     "spalva2": "#B98F7E"
+    },
+    {
+     "pavadinimas": "Mėlynas",
+     "spalva": "#A9C3D6",
+     "spalva2": "#7F9DB3"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "sienos-metalo-plokstes",
+   "kategorija": "Sienos",
+   "tipas": "Metalas",
+   "pavadinimas": "Metalo plokštės (varis, žalvaris, plienas)",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 90,
+    "vidutinis": 150,
+    "premium": 250,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "metalikas",
+    "siurkstumas": 0.3,
+    "metalas": 0.85,
+    "lakas": 0.0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Varis",
+     "spalva": "#8A4B2E",
+     "spalva2": "#D08A5A"
+    },
+    {
+     "pavadinimas": "Žalvaris",
+     "spalva": "#8E6B2A",
+     "spalva2": "#D9B45F"
+    },
+    {
+     "pavadinimas": "Nerūdijantis plienas",
+     "spalva": "#8D9297",
+     "spalva2": "#D5D9DD"
+    },
+    {
+     "pavadinimas": "Corten plienas",
+     "spalva": "#6B3A22",
+     "spalva2": "#B0623A"
+    },
+    {
+     "pavadinimas": "Juodas plienas",
+     "spalva": "#1F2022",
+     "spalva2": "#55585C"
+    },
+    {
+     "pavadinimas": "Cinkas",
+     "spalva": "#6F767C",
+     "spalva2": "#AEB6BD"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "sienos-kamstis",
+   "kategorija": "Sienos",
+   "tipas": "Kamštis",
+   "pavadinimas": "Kamštinė sienų danga",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 35,
+    "vidutinis": 55,
+    "premium": 90,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "kamstis",
+    "siurkstumas": 0.8,
+    "metalas": 0.0,
+    "lakas": 0.0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Natūralus",
+     "spalva": "#C49A63"
+    },
+    {
+     "pavadinimas": "Šviesus",
+     "spalva": "#DDBD8C"
+    },
+    {
+     "pavadinimas": "Tamsus",
+     "spalva": "#7C5632"
+    },
+    {
+     "pavadinimas": "Balintas",
+     "spalva": "#E3D6BF"
+    },
+    {
+     "pavadinimas": "Pilkas",
+     "spalva": "#9A9288"
+    },
+    {
+     "pavadinimas": "Juodas",
+     "spalva": "#33302C"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "sienos-stiklo-plokstes",
+   "kategorija": "Sienos",
+   "tipas": "Stiklas ir veidrodis",
+   "pavadinimas": "Dažyto stiklo plokštės (virtuvei, voniai)",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 90,
+    "vidutinis": 140,
+    "premium": 200,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "lygus",
+    "siurkstumas": 0.05,
+    "metalas": 0.0,
+    "lakas": 0.0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Balta",
+     "spalva": "#F2F4F3"
+    },
+    {
+     "pavadinimas": "Juoda",
+     "spalva": "#17181A"
+    },
+    {
+     "pavadinimas": "Smaragdinė",
+     "spalva": "#1F6B58"
+    },
+    {
+     "pavadinimas": "Tamsiai mėlyna",
+     "spalva": "#22395C"
+    },
+    {
+     "pavadinimas": "Pilka",
+     "spalva": "#8E9498"
+    },
+    {
+     "pavadinimas": "Raudona",
+     "spalva": "#A3262A"
+    },
+    {
+     "pavadinimas": "Mėtinė",
+     "spalva": "#A9D6C2"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "sienos-dailylentes",
+   "kategorija": "Sienos",
+   "tipas": "Medžio apdaila",
+   "pavadinimas": "Medinės dailylentės",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 30,
+    "vidutinis": 50,
+    "premium": 85,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "lentos",
+    "siurkstumas": 0.7,
+    "metalas": 0.0,
+    "lakas": 0.0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Pušis",
+     "spalva": "#DDBE8C"
+    },
+    {
+     "pavadinimas": "Balinta",
+     "spalva": "#EDE6D8"
+    },
+    {
+     "pavadinimas": "Ąžuolas",
+     "spalva": "#B98F5C"
+    },
+    {
+     "pavadinimas": "Pilka",
+     "spalva": "#9A968E"
+    },
+    {
+     "pavadinimas": "Termo mediena",
+     "spalva": "#6E4526"
+    },
+    {
+     "pavadinimas": "Juoda",
+     "spalva": "#262321"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
    "id": "lubos-itempiamos",
    "kategorija": "Lubos",
    "tipas": "Įtempiamos",
@@ -1351,6 +1747,106 @@
     {
      "pavadinimas": "Pilka",
      "spalva": "#8B857C"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "lubos-zvaigzdetas-dangus",
+   "kategorija": "Lubos",
+   "tipas": "Šviesos lubos",
+   "pavadinimas": "Žvaigždėtas dangus (šviesolaidžiai)",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 120,
+    "vidutinis": 200,
+    "premium": 350,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "guma",
+    "siurkstumas": 0.95,
+    "metalas": 0.0,
+    "lakas": 0.0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Juodas, baltos žvaigždės",
+     "spalva": "#0E0F12",
+     "spalva2": "#FFFFFF"
+    },
+    {
+     "pavadinimas": "Tamsiai mėlynas",
+     "spalva": "#101B33",
+     "spalva2": "#EAF2FF"
+    },
+    {
+     "pavadinimas": "Violetinis",
+     "spalva": "#1D1230",
+     "spalva2": "#F1E6FF"
+    },
+    {
+     "pavadinimas": "Grafitas, šiltos žvaigždės",
+     "spalva": "#25272B",
+     "spalva2": "#FFE9BF"
+    },
+    {
+     "pavadinimas": "Paukščių takas",
+     "spalva": "#0C1424",
+     "spalva2": "#9FD0FF"
+    },
+    {
+     "pavadinimas": "Juodas, auksinės žvaigždės",
+     "spalva": "#0E0F12",
+     "spalva2": "#FFD56B"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "lubos-veidrodines",
+   "kategorija": "Lubos",
+   "tipas": "Blizgios",
+   "pavadinimas": "Veidrodinės lubos",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 60,
+    "vidutinis": 95,
+    "premium": 150,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "lygus",
+    "siurkstumas": 0.04,
+    "metalas": 0.9,
+    "lakas": 0.0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Sidabrinės",
+     "spalva": "#DCE3E6"
+    },
+    {
+     "pavadinimas": "Bronzinės",
+     "spalva": "#B89878"
+    },
+    {
+     "pavadinimas": "Grafitinės",
+     "spalva": "#6C7176"
+    },
+    {
+     "pavadinimas": "Juodos",
+     "spalva": "#141516"
+    },
+    {
+     "pavadinimas": "Auksinės",
+     "spalva": "#C9A85A"
+    },
+    {
+     "pavadinimas": "Šampano",
+     "spalva": "#DCCFB6"
     }
    ],
    "busena_pries": "nėra",
@@ -3063,6 +3559,515 @@
     {
      "pavadinimas": "Raudona",
      "spalva": "#B8322C"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "stalo-tenisas",
+   "kategorija": "Pramogos",
+   "tipas": "Žaidimų kambarys",
+   "pavadinimas": "Stalo teniso stalas",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 250,
+    "vidutinis": 500,
+    "premium": 1200,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "stalo-tenisas",
+    "matmenys_m": [
+     2.74,
+     1.53,
+     0.76
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Mėlynas",
+     "spalva": "#1F4F8A"
+    },
+    {
+     "pavadinimas": "Žalias",
+     "spalva": "#1F6B45"
+    },
+    {
+     "pavadinimas": "Juodas",
+     "spalva": "#1C1D1F"
+    },
+    {
+     "pavadinimas": "Pilkas",
+     "spalva": "#6E7074"
+    },
+    {
+     "pavadinimas": "Antracitas (lauko)",
+     "spalva": "#3A3D41"
+    },
+    {
+     "pavadinimas": "Raudonas",
+     "spalva": "#A3262A"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "stalo-futbolas",
+   "kategorija": "Pramogos",
+   "tipas": "Žaidimų kambarys",
+   "pavadinimas": "Stalo futbolas",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 200,
+    "vidutinis": 600,
+    "premium": 1800,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "stalo-futbolas",
+    "matmenys_m": [
+     1.4,
+     0.75,
+     0.9
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Juodas",
+     "spalva": "#1C1D1F",
+     "spalva2": "#C4443B"
+    },
+    {
+     "pavadinimas": "Ąžuolas",
+     "spalva": "#B98F5C",
+     "spalva2": "#1F4F8A"
+    },
+    {
+     "pavadinimas": "Baltas",
+     "spalva": "#F2F2EF",
+     "spalva2": "#C4443B"
+    },
+    {
+     "pavadinimas": "Riešutas",
+     "spalva": "#6B452B",
+     "spalva2": "#E2B93B"
+    },
+    {
+     "pavadinimas": "Pilkas",
+     "spalva": "#6E7074",
+     "spalva2": "#3B7FC4"
+    },
+    {
+     "pavadinimas": "Raudonas",
+     "spalva": "#A3262A",
+     "spalva2": "#1C1D1F"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "namu-baras",
+   "kategorija": "Pramogos",
+   "tipas": "Baras",
+   "pavadinimas": "Namų baras",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 1200,
+    "vidutinis": 3500,
+    "premium": 9000,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "namu-baras",
+    "matmenys_m": [
+     2.4,
+     1.9,
+     2.1
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Riešutas ir marmuras",
+     "spalva": "#6B452B",
+     "spalva2": "#E4E1DB"
+    },
+    {
+     "pavadinimas": "Juoda ir žalvaris",
+     "spalva": "#1C1D1F",
+     "spalva2": "#B8964A"
+    },
+    {
+     "pavadinimas": "Ąžuolas ir betonas",
+     "spalva": "#B98F5C",
+     "spalva2": "#A3A39F"
+    },
+    {
+     "pavadinimas": "Balta ir ąžuolas",
+     "spalva": "#F2F2EF",
+     "spalva2": "#B98F5C"
+    },
+    {
+     "pavadinimas": "Tamsiai mėlyna ir marmuras",
+     "spalva": "#22395C",
+     "spalva2": "#E4E1DB"
+    },
+    {
+     "pavadinimas": "Smaragdinė ir juoda",
+     "spalva": "#1F5B4A",
+     "spalva2": "#1C1D1F"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "akvariumas",
+   "kategorija": "Pramogos",
+   "tipas": "Akvariumas",
+   "pavadinimas": "Akvariumas su spintele",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 300,
+    "vidutinis": 900,
+    "premium": 3000,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "akvariumas",
+    "matmenys_m": [
+     1.2,
+     0.45,
+     1.4
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Juoda spintelė",
+     "spalva": "#1C1D1F"
+    },
+    {
+     "pavadinimas": "Balta spintelė",
+     "spalva": "#F2F2EF"
+    },
+    {
+     "pavadinimas": "Ąžuolo spintelė",
+     "spalva": "#B98F5C"
+    },
+    {
+     "pavadinimas": "Riešuto spintelė",
+     "spalva": "#6B452B"
+    },
+    {
+     "pavadinimas": "Pilka spintelė",
+     "spalva": "#8B8E92"
+    },
+    {
+     "pavadinimas": "Antracito spintelė",
+     "spalva": "#3A3D41"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "seifas",
+   "kategorija": "Saugumas",
+   "tipas": "Saugykla",
+   "pavadinimas": "Seifas",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 250,
+    "vidutinis": 700,
+    "premium": 2500,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "seifas",
+    "matmenys_m": [
+     0.5,
+     0.45,
+     0.65
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Antracitas",
+     "spalva": "#3A3D41"
+    },
+    {
+     "pavadinimas": "Juodas",
+     "spalva": "#1C1D1F"
+    },
+    {
+     "pavadinimas": "Pilkas",
+     "spalva": "#8B8E92"
+    },
+    {
+     "pavadinimas": "Baltas",
+     "spalva": "#F2F2EF"
+    },
+    {
+     "pavadinimas": "Tamsiai žalias",
+     "spalva": "#2F4D3D"
+    },
+    {
+     "pavadinimas": "Bordo",
+     "spalva": "#5E1F2A"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "generatorius",
+   "kategorija": "Inžinerija",
+   "tipas": "Energija",
+   "pavadinimas": "Elektros generatorius",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 900,
+    "vidutinis": 2500,
+    "premium": 7000,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "generatorius",
+    "matmenys_m": [
+     0.9,
+     0.6,
+     0.75
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Geltonas",
+     "spalva": "#E2B93B"
+    },
+    {
+     "pavadinimas": "Raudonas",
+     "spalva": "#B8322C"
+    },
+    {
+     "pavadinimas": "Žalias",
+     "spalva": "#3E8A4A"
+    },
+    {
+     "pavadinimas": "Mėlynas",
+     "spalva": "#2F5D8A"
+    },
+    {
+     "pavadinimas": "Pilkas",
+     "spalva": "#8B8E92"
+    },
+    {
+     "pavadinimas": "Juodas",
+     "spalva": "#1C1D1F"
+    }
+   ],
+   "pastaba": "Ekonominis – nešiojamas 3 kW, vidutinis – 6 kW, premium – stacionarus 12 kW su automatiniu perjungimu",
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "dirbtuviu-stalas",
+   "kategorija": "Pagalbinės patalpos",
+   "tipas": "Garažas",
+   "pavadinimas": "Dirbtuvių stalas su įrankių siena",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 300,
+    "vidutinis": 800,
+    "premium": 2200,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "dirbtuviu-stalas",
+    "matmenys_m": [
+     1.8,
+     0.65,
+     1.9
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Antracitas",
+     "spalva": "#3A3D41"
+    },
+    {
+     "pavadinimas": "Raudonas",
+     "spalva": "#B8322C"
+    },
+    {
+     "pavadinimas": "Mėlynas",
+     "spalva": "#2F5D8A"
+    },
+    {
+     "pavadinimas": "Pilkas",
+     "spalva": "#8B8E92"
+    },
+    {
+     "pavadinimas": "Juodas",
+     "spalva": "#1C1D1F"
+    },
+    {
+     "pavadinimas": "Žalias",
+     "spalva": "#2F6B46"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "lauko-dusas",
+   "kategorija": "Lauko erdvės",
+   "tipas": "Vanduo",
+   "pavadinimas": "Lauko dušas",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 200,
+    "vidutinis": 600,
+    "premium": 1800,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "lauko-dusas",
+    "matmenys_m": [
+     1.0,
+     1.0,
+     2.2
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Nerūdijantis plienas",
+     "spalva": "#B9BDC2",
+     "spalva2": "#B98452"
+    },
+    {
+     "pavadinimas": "Juodas",
+     "spalva": "#1C1D1F",
+     "spalva2": "#6E4526"
+    },
+    {
+     "pavadinimas": "Varis",
+     "spalva": "#B0713F",
+     "spalva2": "#B98452"
+    },
+    {
+     "pavadinimas": "Antracitas",
+     "spalva": "#3A3D41",
+     "spalva2": "#8E877C"
+    },
+    {
+     "pavadinimas": "Baltas",
+     "spalva": "#F2F2EF",
+     "spalva2": "#B98452"
+    },
+    {
+     "pavadinimas": "Žalvaris",
+     "spalva": "#B8964A",
+     "spalva2": "#6E4526"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "malkine",
+   "kategorija": "Lauko erdvės",
+   "tipas": "Ūkis",
+   "pavadinimas": "Malkinė",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 250,
+    "vidutinis": 600,
+    "premium": 1500,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "malkine",
+    "matmenys_m": [
+     2.0,
+     0.7,
+     1.9
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Maumedis",
+     "spalva": "#B98452"
+    },
+    {
+     "pavadinimas": "Termo mediena",
+     "spalva": "#6E4526"
+    },
+    {
+     "pavadinimas": "Antracito metalas",
+     "spalva": "#3A3D41"
+    },
+    {
+     "pavadinimas": "Juoda",
+     "spalva": "#1C1D1F"
+    },
+    {
+     "pavadinimas": "Pilka",
+     "spalva": "#8E877C"
+    },
+    {
+     "pavadinimas": "Corten plienas",
+     "spalva": "#8A4B2A"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "fontanas",
+   "kategorija": "Lauko erdvės",
+   "tipas": "Vanduo",
+   "pavadinimas": "Sodo fontanas",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 300,
+    "vidutinis": 1200,
+    "premium": 4000,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "fontanas",
+    "matmenys_m": [
+     1.6,
+     1.6,
+     1.3
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Šviesus akmuo",
+     "spalva": "#D9D5CC"
+    },
+    {
+     "pavadinimas": "Pilkas granitas",
+     "spalva": "#8C8C8A"
+    },
+    {
+     "pavadinimas": "Smiltainis",
+     "spalva": "#CDB58D"
+    },
+    {
+     "pavadinimas": "Tamsus bazaltas",
+     "spalva": "#3A3B3D"
+    },
+    {
+     "pavadinimas": "Terakota",
+     "spalva": "#B0694A"
+    },
+    {
+     "pavadinimas": "Corten plienas",
+     "spalva": "#8A4B2A"
     }
    ],
    "busena_pries": "nėra",
