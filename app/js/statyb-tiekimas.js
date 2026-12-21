@@ -38,7 +38,7 @@
   const SITE = { truckW: 3.5, palletM2: 1.5, storeMin: 16, storeMax: 60, storeDepth: 4, houseGap: 2, edgeGap: 1 };
 
   const store = (p) => (p && p.statyb && p.statyb.sup) || {};
-  const itemOf = (l) => ITEMS.find((it) => (!it.notEst || it.notEst !== l.est) && ((it.est && it.est === l.est) || (it.code && it.code.test(l.id)) || (it.text && it.text.test(l.name)))) || null;
+  const itemOf = (l) => ITEMS.find((it) => (!it.notEst || it.notEst !== l.est) && ((it.est && it.est === l.est) || (it.code && it.code.test(l.id)) || (it.text && it.text.test((l.lt || '') + ' ' + l.name)))) || null;
   const groupOf = (id) => { try { const g = N.Orders && N.Orders.groupOf ? N.Orders.groupOf(id) : null; return g ? { id: g.id, name: g.name } : { id: 'kita', name: 'Kitos medžiagos' }; } catch (e) { return { id: 'kita', name: 'Kitos medžiagos' }; } };
   const bufWd = () => { const v = N.ORDERS_DATA && N.ORDERS_DATA.deliveryBeforeWorkdays; return v && isFinite(+v.value) ? +v.value : 0; };
   /** Kada medžiaga reikalinga etape (darbo diena): pagal konstrukcijos sluoksnio įrengimo fazę (8 rato P.slots), kitaip – etapo pradžia. */
@@ -242,7 +242,8 @@
     if (G) {
       head('Statybvietė: sandėliavimas, privažiavimas, kranas', REVIEW + ' Siūlymas pagal sklypo planą – tikslinkite vietoje su rangovu.', [['', 0]]);
       // schema kairėje, vertinimai dešinėje
-      const bw = 128, bh = 150, ox = M, oy = 40, sc = Math.min(bw / (G.pb.x1 - G.pb.x0 + 600), bh / (G.pb.y1 - G.pb.y0 + 600)), X = (v) => ox + (v - G.pb.x0 + 300) * sc, Y = (v) => oy + (v - G.pb.y0 + 300) * sc;
+      const cr = G.crane.reach * 100, ub = { x0: Math.min(G.pb.x0 - 300, G.crane.at[0] - cr), x1: Math.max(G.pb.x1 + 300, G.crane.at[0] + cr), y0: Math.min(G.pb.y0 - 300, G.crane.at[1] - cr), y1: Math.max(G.pb.y1 + 300, G.crane.at[1] + cr) }; // telpa ir krano siekio apskritimas
+      const bw = 128, bh = 148, ox = M, oy = 40, sc = Math.min(bw / (ub.x1 - ub.x0), bh / (ub.y1 - ub.y0)), X = (v) => ox + (v - ub.x0) * sc, Y = (v) => oy + (v - ub.y0) * sc;
       const polyD = (a, col, wd) => { doc.setDrawColor(col[0], col[1], col[2]); doc.setLineWidth(wd); a.forEach((q, i) => { const n = a[(i + 1) % a.length]; doc.line(X(q[0]), Y(q[1]), X(n[0]), Y(n[1])); }); };
       polyD(G.poly, [43, 47, 51], 0.45);
       G.outdoor.forEach((r) => polyD(r.pts, [138, 143, 152], 0.2));
