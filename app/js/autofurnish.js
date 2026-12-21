@@ -151,7 +151,7 @@
       const dt = d.o.kind === 'door' ? N.DOOR_TYPES[d.o.type] || {} : {};
       const leaf = d.o.kind !== 'door' || d.o.type === 'opening' || /sliding|garage|hst|opening/.test(dt.style || '') ? 0 : /double/.test(dt.style || '') ? d.o.w / 2 : d.o.w;
       const depth = d.garage ? 120 : Math.max(Math.min(leaf, 120) + 10, 100);
-      zones.push({ kind: 'door', poly: zoneRect(d.e, d.s0 - 10, d.s1 + 10, depth) });
+      zones.push({ kind: 'door', poly: zoneRect(d.e, d.s0 - 10, d.s1 + 10, depth), shallow: zoneRect(d.e, d.s0 - 10, d.s1 + 10, 35) });
     }
     for (const w of wins) zones.push({ kind: 'win', poly: zoneRect(w.e, w.s0 - 5, w.s1 + 5, 55), v: [w.o.sill || 0, (w.o.sill || 0) + w.o.h] });
     // kliūtys: esami daiktai (išskyrus perstatomus), laiptai ir jų angos
@@ -205,7 +205,7 @@
         }
         for (const Z of zones) {
           if (Z.owner && (allow.has(Z.owner) || Z.owner === opts.parent)) continue;
-          if (Z.kind === 'door' || Z.kind === 'stairs') { if (!rug && overlap(P, Z.poly)) return why(Z.kind); }
+          if (Z.kind === 'door' || Z.kind === 'stairs') { if (!rug && overlap(P, opts.doorShallow && Z.shallow ? Z.shallow : Z.poly)) return why(Z.kind); }
           else if (Z.kind === 'win') { if (!rug && !opts.winOk && vOver(v, Z.v) && overlap(P, Z.poly)) return why('win'); }
           else if (!rug && !opts.useOk && v[0] < 100 && overlap(P, Z.poly)) return why('zone'); // sieniniai daiktai aukščiau 1 m ir užuolaidos naudojimo zonų netrukdo
         }
@@ -213,7 +213,7 @@
         for (const z of own) {
           if (z.must !== false && !insidePoly(z.poly, inner)) return why('own-inside');
           for (const F of [...obst, ...R.placed]) if (!F.rug && !allow.has(F.id) && F.id !== opts.parent && overlap(z.poly, F.poly)) return why('own-item:' + F.cat);
-          for (const Z of zones) if ((Z.kind === 'door' || Z.kind === 'stairs') && z.door !== false && overlap(z.poly, Z.poly, 15)) return why('own-door');
+          for (const Z of zones) if ((Z.kind === 'door' || Z.kind === 'stairs') && z.door !== false && !(opts.doorShallow && Z.kind === 'door') && overlap(z.poly, Z.poly, 15)) return why('own-door');
         }
         return { P, own, v, rug };
       },
@@ -253,6 +253,7 @@
             const ss = [];
             for (let s = dm.w / 2; s <= e.L - dm.w / 2 + 0.01; s += step) ss.push(s);
             ss.push(e.L - dm.w / 2);
+            if (e.L / 2 - dm.w / 2 > -0.01) ss.push(e.L / 2); // siaurose patalpose – tiksliai per sienos vidurį
             for (const s of ss) {
               const pt = add(add(e.a, e.u, s), e.n, dm.d / 2 + 0.6);
               const c = R.try(cat, pt[0], pt[1], rot, k, opts);
@@ -266,7 +267,12 @@
         }
         return out.sort((a, b) => b.score - a.score);
       },
-      wall(cat, opts = {}) { const c = R.wallCands(cat, opts)[0]; return c ? R.commit(c) : R.miss(cat, opts); },
+      /** Prie sienos; jei netelpa – pagrindiniams įrenginiams (unitazas, dušas, lova…) bandoma su sumažinta durų varstymo zona. */
+      wall(cat, opts = {}) {
+        let c = R.wallCands(cat, opts)[0];
+        if (!c && !opts.doorShallow && /^(toilet|shower|sink|bathtub|bed|wardrobe|kit-base|closet-system|washer|dryer|tech-shelf|hall-wardrobe|shoe)/.test(cat)) c = R.wallCands(cat, Object.assign({}, opts, { doorShallow: true }))[0];
+        return c ? R.commit(c) : R.miss(cat, opts);
+      },
       /** Laisvai stovintis daiktas (tinklelis visame kambaryje). */
       centerCands(cat, opts = {}) {
         const out = [];
@@ -617,6 +623,8 @@
     const tgt = opt.target || [R.bb.x0 + R.bb.w / 2, R.bb.y0 + R.bb.h / 2];
     let c = R.centerCands('dining6', { sizes: keys, target: tgt, zones: aroundZone(72), step: 10 })[0];
     if (!c) c = R.centerCands('dining-round', { sizes: ['6', '4'], target: tgt, zones: aroundZone(72), step: 10 })[0];
+    // siaurose patalpose – siauresnis praėjimas aplink stalą (60, vėliau 48 cm)
+    for (const m of [60, 48]) if (!c) c = R.centerCands('dining6', { sizes: ['4', '6'], target: tgt, zones: aroundZone(m), step: 10 })[0];
     return c ? R.commit(c) : R.miss('dining6', opt);
   }
 
@@ -645,6 +653,7 @@
       kitchen: [{}, { noIsland: true }, { noU: true }, { noU: true, noIsland: true }],
       bath: [{}, { order: 1 }, { order: 2 }, { noWasher: true }, { noTub: true }, { noTub: true, noWasher: true }],
     },
+    room(R) { const lg = loungeSet(R, { area: R.area, deferExtras: true }); loungeExtras(R, lg); },
     cinema(R) { loungeSet(R, { sofa: R.area >= 18 ? 'sofaU' : 'sofa3', tv: 'tv-wall', armchair: false }); },
     kitchen(R, ctx, V = {}) {
       const k = kitchenSet(R, { island: !V.noIsland && R.area >= 16 && R.minSide >= 340, allowL: true, allowU: !V.noU });
@@ -672,7 +681,7 @@
           if (c) R.commit(c);
         }
       }
-      const wd = R.wall('wardrobe', { sizes: areaSizes(a, [[16, ['300', '250', '200']], [11, ['250', '200', '150']], [0, ['200', '150', '100']]]), zones: frontZone(75), score: (c) => cornerScore(c) * 0.5 - R.edgeWins(c.e) * 30 + c.dm.w * 0.2, optional: a < 8 });
+      const wd = R.wall('wardrobe', { sizes: areaSizes(a, [[16, ['300', '250', '200', '150', '100']], [11, ['250', '200', '150', '100']], [0, ['200', '150', '100']]]), zones: frontZone(75), score: (c) => cornerScore(c) * 0.5 - R.edgeWins(c.e) * 30 + c.dm.w * 0.2, optional: a < 8 });
       if (!wd && R.attic) kneeWardrobe(R);
       if (a >= 14) R.wall('dresser', { zones: frontZone(60), score: (c) => -c.e.items * 30, optional: true });
     },
@@ -700,7 +709,7 @@
     bath(R, ctx, V = {}) {
       const big = R.area >= 6.5 && R.minSide >= 170;
       const fixScore = (c) => cornerScore(c) * 0.8 - (R.doorDist([c.o.x, c.o.y]) < 120 ? 50 : 0);
-      const toilet = () => R.wall('toilet', { zones: (o, w, d) => [{ poly: localRect(o, -38, d / 2, 38, d / 2 + 55) }, { poly: localRect(o, -36, -d / 2, 36, d / 2), door: false }], score: (c) => -c.e.items * 10 + cornerScore(c) * 0.1 });
+      const toilet = () => { for (const hw of [38, 32, 28]) if (!R.placed.some((F) => F.cat === 'toilet')) R.wall('toilet', { zones: (o, w, d) => [{ poly: localRect(o, -hw, d / 2, hw, d / 2 + 55) }, { poly: localRect(o, -Math.min(hw, 36), -d / 2, Math.min(hw, 36), d / 2), door: false }], score: (c) => -c.e.items * 10 + cornerScore(c) * 0.1, optional: hw > 28 }); };
       const sink = () => R.wall('sink', { sizes: R.area >= 7 ? ['100', '80', '60'] : ['80', '60'], zones: frontZone(65), score: (c) => -c.e.items * 10 - R.edgeWins(c.e) * 15 });
       if (big) {
         const tub = V.noTub ? null : R.wall('bathtub', { sizes: ['180', '170', '150'], zones: frontZone(60), score: (c) => fixScore(c) - Math.abs(c.e.L - c.dm.w) * 0.3, optional: true });
@@ -714,7 +723,8 @@
       R.wall('towel', { score: (c) => -c.e.items * 5, optional: true });
     },
     wc(R) {
-      R.wall('toilet', { zones: (o, w, d) => [{ poly: localRect(o, -40, d / 2, 40, d / 2 + 55) }, { poly: localRect(o, -36, -d / 2, 36, d / 2), door: false }], score: (c) => -R.edgeDoors(c.e) * 20 });
+      const tz = (hw) => (o, w, d) => [{ poly: localRect(o, -hw, d / 2, hw, d / 2 + 55) }, { poly: localRect(o, -Math.min(hw, 36), -d / 2, Math.min(hw, 36), d / 2), door: false }];
+      for (const hw of [40, 34, 30]) if (!R.placed.some((F) => F.cat === 'toilet')) R.wall('toilet', { zones: tz(hw), score: (c) => -R.edgeDoors(c.e) * 20, optional: hw > 30 });
       R.wall('sink', { sizes: ['60', '80'], zones: frontZone(60), score: (c) => -c.e.items * 10, optional: true }) || R.wall('laundry-sink', { zones: frontZone(55), optional: true });
     },
     hall(R) {
@@ -796,7 +806,7 @@
   /** Kambario daiktai: to paties aukšto, centras kambaryje. */
   N.roomItems = (p, r) => p.items.filter((it) => it.level === r.level && isFurniture(it) && G.inPoly([it.x, it.y], r.pts));
   /* ---------- Dekoras (pasirinktinai): paveikslai, augalai, kilimai, užuolaidos, pagalvėlės ---------- */
-  const CURTAIN_T = new Set(['living', 'cinema', 'dining', 'bedroom', 'kids', 'office', 'gym']);
+  const CURTAIN_T = new Set(['living', 'room', 'cinema', 'dining', 'bedroom', 'kids', 'office', 'gym']);
   /** Daiktas nugara į vidinę sieną e, centras – atstumu s nuo e.a. */
   function wallTry(R, cat, e, s, opts = {}) {
     const dm = dimsOf(cat, opts.k || null, opts.over);
@@ -857,7 +867,7 @@
     // pagalvėlės ant sofų
     for (const F of R.placed) if ((DEF(F.cat) || {}).model === 'sofa') F.o.pillows = F.cat === 'sofa2' || F.cat === 'sofa-bed' ? 2 : 3;
     if (CURTAIN_T.has(t)) curtains(R);
-    if (t === 'living' || t === 'cinema') {
+    if (t === 'living' || t === 'cinema' || t === 'room') {
       for (const so of [...P('sofa3'), ...P('sofa2')]) { const bw = backWall(R, so); if (bw) wallNear(R, ['art-wide', 'art'], bw.e, bw.s, {}); }
       const din = P('dining6')[0] || P('dining-round')[0];
       if (din) freeWall(R, ['art-set', 'art'], { near: [din.x, din.y], maxD: 260 });
@@ -1033,6 +1043,7 @@
 
   /* ---------- Šviestuvai: kiekvienoje patalpoje (lubų, virš stalų pakabinami, prie lovų ir stalo staliniai, prie praustuvo sieniniai) ---------- */
   const LST = {
+    room: ['ik-l-ceiling-drum', 'ik-l-ceiling-dome', 'ik-l-ceiling-ring'],
     living: ['ik-l-ceiling-drum', 'ik-l-ceiling-dome', 'ik-l-ceiling-ring', 'ik-l-ceiling-square'],
     cinema: ['ik-l-recessed-round', 'ik-l-recessed-square'],
     dining: ['ik-l-ceiling-ring', 'ik-l-ceiling-square'],
@@ -1041,12 +1052,12 @@
     kids: ['ik-l-ceiling-dome', 'ik-l-ceiling-disc', 'ik-l-ceiling-drum'],
     office: ['ik-l-ceiling-panel', 'ik-l-ceiling-square'],
     hall: ['ik-l-ceiling-disc', 'ik-l-ceiling-square', 'ik-l-ceiling-dome'],
-    corridor: ['ik-l-ceiling-disc', 'ik-l-recessed-round'],
-    bath: ['KAT-SVS-017', 'ik-l-ceiling-disc'],
-    wc: ['KAT-SVS-017', 'ik-l-ceiling-disc'],
+    corridor: ['ik-l-ceiling-disc', 'ik-l-ceiling-square'],
+    bath: ['ik-l-ceiling-disc', 'ik-l-ceiling-dome'],
+    wc: ['ik-l-ceiling-disc', 'ik-l-ceiling-dome'],
     sauna: ['spotlight'],
   };
-  const LPER = { living: 16, cinema: 7, dining: 18, kitchen: 9, bedroom: 16, kids: 14, office: 12, hall: 12, bath: 8, laundry: 12, tech: 14, garage: 18, gym: 14 };
+  const LPER = { room: 16, living: 16, cinema: 7, dining: 18, kitchen: 9, bedroom: 16, kids: 14, office: 12, hall: 12, bath: 8, laundry: 12, tech: 14, garage: 18, gym: 14 };
   const PEND_T = ['ik-l-pendant-cluster3', 'ik-l-pendant-linear', 'ik-l-pendant-bowl', 'ik-l-pendant-ring'];
   const PEND_R = ['ik-l-pendant-dome', 'ik-l-pendant-globe', 'ik-l-pendant-ring', 'ik-l-pendant-bell'];
   const PEND_I = ['ik-l-pendant-cylinder', 'ik-l-pendant-dome', 'ik-l-pendant-bell', 'ik-l-pendant-globe'];
