@@ -192,7 +192,14 @@
 
   /* ---------- Jungiklis 3D vaizde (tik vaikštant) ---------- */
   const btns = new Set();
-  function syncBtns() { for (const b of btns) { b.textContent = cfg.on ? '♪ Garsas: įj.' : '♪ Garsas: išj.'; b.setAttribute('aria-pressed', cfg.on ? 'true' : 'false'); b.title = 'Žingsnių ir durų garsai (M)'; } }
+  const EN = () => N.LANG === 'en';
+  function syncBtns() {
+    for (const b of btns) {
+      b.textContent = EN() ? (cfg.on ? '♪ Sound: on' : '♪ Sound: off') : cfg.on ? '♪ Garsas: įj.' : '♪ Garsas: išj.';
+      b.setAttribute('aria-pressed', cfg.on ? 'true' : 'false');
+      b.title = EN() ? 'Footstep and door sounds (M)' : 'Žingsnių ir durų garsai (M)';
+    }
+  }
   P._ejSndBtn = function () {
     const el = this.renderer && this.renderer.domElement, host = el && el.parentElement;
     if (!host) return null;

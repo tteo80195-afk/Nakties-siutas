@@ -6,3 +6,4 @@
 - **Kokybė:** Žema – be rankos IK ir galvos sluoksnių, be gylio paruošimo (pėdų IK lieka); Vidutinė – visa; Aukšta – + pečių kvėpavimas. Animacija ~0,05 ms/kadr.
 - **Testai:** `ejimas-busenos` 23/23, `ejimas-laiptai-durys` 23/23; P `p-ejimas` 25/25, `p-figura` 24/25 (→ P: 40→60 kadrų); Q `kokybe-sprintas` (naujas E3 – žemiausia pakopa ±20 cm, po 8 kadrų) ĖJIMAS žali, 11/13 (krenta P D1, GRAFIKA G1); Q `kokybe-vaikscioti` – tie patys 5 P kritimai ir be mano failų (regresijų nėra).
 - **→ P:** galima sulieti `darbas/ejimas` – smulkiai `docs/komanda/p.md` „← ĖJIMAS 33“.
+- **→ Q (`kokybe-sprintas` E1):** `pg.click('canvas', 50,50)` vaikštant paleidžia „spustelėk ir eik“ – „stovint“ mėginys iš tikrųjų eina (figūra dabar žingsniuoja), todėl E1 svyruoja; siūlau prieš mėginį `N.App.v3.walk.path = null` arba spausti ne drobę.

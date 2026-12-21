@@ -14375,7 +14375,14 @@ vec3 NamasAgX( vec3 color ) {
 
   /* ---------- Jungiklis 3D vaizde (tik vaikštant) ---------- */
   const btns = new Set();
-  function syncBtns() { for (const b of btns) { b.textContent = cfg.on ? '♪ Garsas: įj.' : '♪ Garsas: išj.'; b.setAttribute('aria-pressed', cfg.on ? 'true' : 'false'); b.title = 'Žingsnių ir durų garsai (M)'; } }
+  const EN = () => N.LANG === 'en';
+  function syncBtns() {
+    for (const b of btns) {
+      b.textContent = EN() ? (cfg.on ? '♪ Sound: on' : '♪ Sound: off') : cfg.on ? '♪ Garsas: įj.' : '♪ Garsas: išj.';
+      b.setAttribute('aria-pressed', cfg.on ? 'true' : 'false');
+      b.title = EN() ? 'Footstep and door sounds (M)' : 'Žingsnių ir durų garsai (M)';
+    }
+  }
   P._ejSndBtn = function () {
     const el = this.renderer && this.renderer.domElement, host = el && el.parentElement;
     if (!host) return null;
@@ -14554,7 +14561,7 @@ vec3 NamasAgX( vec3 color ) {
   // prijungus pultelį – trumpa užuomina (N.App.toast, jei yra)
   if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('gamepadconnected', () => {
-      try { if (N.App && N.App.toast) N.App.toast('Pultelis prijungtas: kairė lazdelė – eiti, dešinė – dairytis, A – bėgti, X – durys, B – lėtai.'); } catch (e) { /* be užuominos */ }
+      try { if (N.App && N.App.toast) N.App.toast(N.LANG === 'en' ? 'Gamepad connected: left stick – walk, right stick – look, A – run, X – doors, B – slow.' : 'Pultelis prijungtas: kairė lazdelė – eiti, dešinė – dairytis, A – bėgti, X – durys, B – lėtai.'); } catch (e) { /* be užuominos */ }
     });
   }
 
