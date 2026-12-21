@@ -171,15 +171,21 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   // --- dangos ir sintezė ---
   const G = await pg.evaluate(() => {
     const E = N.EjimasGarsai;
-    const cls = ['fl-oak-natural', 'fl-lam-oak', 'fl-tile-grey', 'fl-t-white-60', 'fl-concrete', 'fl-carpet-beige', 'out-grass', 'out-gravel', 'out-deck', 'out-paving', 'fl-tile-wood'].map((id) => [id, E.classOf(id)]);
+    const cls = ['fl-oak-natural', 'fl-lam-oak', 'fl-tile-grey', 'fl-t-white-60', 'fl-concrete', 'fl-carpet-beige', 'out-grass', 'out-gravel', 'out-deck', 'out-paving', 'fl-tile-wood',
+      'fl-epoxy-grey', 'fl-micro-light', 'fl-cork', 'fl-rubber', 'fl-t-slate', 'fl-t-travertine-60', 'out-granite', 'out-slabs', 'fl-vinyl-marble', 'fl-lam-concrete'].map((id) => [id, E.classOf(id)]);
+    const p = N.App.p, rv = p.rooms.map((r) => ({ t: r.type, out: N.isOutdoor(r), n: p.items.filter((it) => (it.level || 0) === (r.level || 0) && N.G.inPoly([it.x, it.y], r.pts)).length, rv: E.reverbAt(N.App.v3, ...N.G.centroid(r.pts), r.level || 0) }));
     const syn = E.SURF.map((s) => { const a = E.synthStep(s, 44100, 1); let m = 0, bad = 0; for (const x of a) { if (!Number.isFinite(x)) bad++; m = Math.max(m, Math.abs(x)); } return [s, +m.toFixed(2), +(a.length / 44100).toFixed(3), bad]; });
     const dr = [true, false].map((o) => { const a = E.synthDoor(o, 44100); let m = 0; for (const x of a) m = Math.max(m, Math.abs(x)); return +m.toFixed(2); });
     const on0 = E.on; E.set(false); const ls = JSON.parse(localStorage.getItem('nk-ejimas-garsas')); E.set(true, 0.25);
     const btn = document.querySelector('.ej-garsas');
-    return { cls, syn, dr, on0, ls, btn: btn ? { txt: btn.textContent, vis: btn.style.display !== 'none' } : null };
+    return { rv, cls, syn, dr, on0, ls, btn: btn ? { txt: btn.textContent, vis: btn.style.display !== 'none' } : null };
   });
-  const want = { 'fl-oak-natural': 'parketas', 'fl-lam-oak': 'parketas', 'fl-tile-grey': 'plyteles', 'fl-t-white-60': 'plyteles', 'fl-concrete': 'plyteles', 'fl-carpet-beige': 'kilimas', 'out-grass': 'zole', 'out-gravel': 'zole', 'out-deck': 'parketas', 'out-paving': 'plyteles', 'fl-tile-wood': 'plyteles' };
-  chk(G.cls.every(([id, c]) => want[id] === c), 'dangų klasifikacija (parketas / plytelės / žolė / kilimas)', G.cls);
+  const want = { 'fl-oak-natural': 'parketas', 'fl-lam-oak': 'parketas', 'fl-tile-grey': 'plyteles', 'fl-t-white-60': 'plyteles', 'fl-concrete': 'plyteles', 'fl-carpet-beige': 'kilimas', 'out-grass': 'zole', 'out-gravel': 'zvyras', 'out-deck': 'parketas', 'out-paving': 'trinkeles', 'fl-tile-wood': 'plyteles',
+    'fl-epoxy-grey': 'epoksidas', 'fl-micro-light': 'mikrocementas', 'fl-cork': 'kamstis', 'fl-rubber': 'guma', 'fl-t-slate': 'akmuo', 'fl-t-travertine-60': 'akmuo', 'out-granite': 'akmuo', 'out-slabs': 'trinkeles', 'fl-vinyl-marble': 'parketas', 'fl-lam-concrete': 'parketas' };
+  chk(G.rv.filter((q) => q.out).every((q) => q.rv === 0), 'aidas: lauke – nėra', G.rv.filter((q) => q.out));
+  chk(G.rv.filter((q) => /garage/.test(q.t)).every((q) => q.rv >= 0.45), 'aidas: garaže – stiprus (≥ 0,45)', G.rv.filter((q) => /garage/.test(q.t)));
+  chk(G.rv.filter((q) => !q.out && q.n >= 9).every((q) => q.rv <= 0.15), 'aidas: kambaryje su daug baldų – silpnas (≤ 0,15)', G.rv.filter((q) => !q.out && q.n >= 9));
+  chk(G.cls.every(([id, c]) => want[id] === c), 'dangų klasifikacija (12 dangų: parketas, plytelės, epoksidas, mikrocementas, kamštis, guma, akmuo, žolė, žvyras, trinkelės, kilimas)', G.cls);
   chk(G.syn.every((q) => q[1] > 0.1 && q[2] < 0.25 && q[3] === 0), 'žingsnių garsai: girdimi, trumpi, be NaN', G.syn);
   chk(G.dr.every((m) => m > 0.1), 'durų garsai sintezuoti', G.dr);
   chk(G.on0 === true && G.ls && G.ls.on === false, 'numatytai įjungta; jungiklis išsaugomas', { on0: G.on0, ls: G.ls });
