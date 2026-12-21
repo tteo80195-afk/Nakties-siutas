@@ -621,7 +621,11 @@
       const g = N.levelGeom(this.p, from);
       g.loops.forEach((loop, i) => {
         if (i > 0 && G.area(loop) * G.area(g.loops[0]) < 0) return;
-        this.p.rooms.push({ id: N.uid('r'), level: to, type: to < 0 ? 'storage' : 'room', name: to < 0 ? 'Rūsys' : 'Patalpa', pts: G.ccw(loop).map((v) => [v[0], v[1]]) });
+        // aruodas 3–5: kontūras > 150 m² (kambario riba, N.Apsaugos.enforce) – padalinamas į lygias dalis, o ne sumažinamas (kitaip 2 aukštas siauresnis už 1)
+        const pts = G.ccw(loop).map((v) => [v[0], v[1]]), A = G.absArea(pts), L = N.Apsaugos && N.Apsaugos.LIM, n = L && N.Apsaugos.splitN ? Math.ceil(A / (L.roomMax * 0.98)) : 1;
+        let parts = [pts];
+        if (n > 1) { const q = N.Apsaugos.splitN(pts, n).map((x) => G.ccw(x)); if (q.length === n && q.every((x) => G.absArea(x) <= L.roomMax)) parts = q; }
+        parts.forEach((q) => this.p.rooms.push({ id: N.uid('r'), level: to, type: to < 0 ? 'storage' : 'room', name: this.uniqueName(to < 0 ? 'Rūsys' : 'Patalpa', to), pts: q }));
       });
     },
     deleteLevel(idx) {

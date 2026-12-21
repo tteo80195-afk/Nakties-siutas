@@ -81,6 +81,17 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const c1d = await pg.evaluate(() => ({ lv: N.App.p.levels.map((l) => l.idx), st: N.App.p.items.filter((i) => (N.ITEMS[i.cat] || {}).stairs).length }));
   chk(c1d.lv.join() === '0,1' && c1d.st === 2, 'C1: antri laiptai – trečias aukštas nekuriamas', JSON.stringify(c1d));
 
+  // didelis namas (169 m² > 150 m² kambario ribos): 2 aukšto kontūras padalinamas, o ne sumažinamas
+  const c1b = await pg.evaluate(async () => {
+    const A = N.App; A.setProject(N.newProject(), true); A.showStart(false); A.setLevel(0);
+    const add = (x, y, w, h, t) => { A.roomType = t; A.addRoom(N.G.rectPts(x, y, w, h)); A.roomType = 'auto'; };
+    add(0, 0, 800, 700, 'living'); add(800, 0, 500, 700, 'hall'); add(0, 700, 1300, 600, 'bedroom');
+    A.startPlace('stairs-straight'); A.plan.placeItem([1050, 350], {}); await new Promise((r) => setTimeout(r, 300));
+    const p = A.p, sum = (li) => p.rooms.filter((r) => r.level === li).reduce((s, r) => s + N.G.absArea(r.pts) / 1e4, 0);
+    return { lv: p.levels.map((l) => l.idx), lo: sum(0), up: sum(1), names: p.rooms.filter((r) => r.level === 1).map((r) => r.name), iss: N.Apsaugos.stairIssues(p).map((x) => x.kind) };
+  });
+  chk(c1b.lv.join() === '0,1' && Math.abs(c1b.lo - c1b.up) < 0.5 && c1b.names.length >= 2 && new Set(c1b.names).size === c1b.names.length && !c1b.iss.length, 'C1: 169 m² namas – 2 aukštas visu kontūru (padalintas į dalis ≤ 150 m², ne sumažintas)', JSON.stringify(c1b));
+
   // ---------- C3: kambarių pavadinimai ----------
   const c3 = await pg.evaluate(() => {
     const A = N.App; A.setProject(N.newProject(), true); A.showStart(false); A.setLevel(0);
