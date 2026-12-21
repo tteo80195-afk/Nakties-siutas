@@ -1,0 +1,139 @@
+/* VARIANTAI: pasirinkimo skydelis – kategorijos, filtrai (kainos lygis, stilius, tipas, kaina nuo–iki, paieška), kortelės su vaizdu,
+   detalė su 3D peržiūra (N.KatGfx) ir „Pasirinkti“. Savarankiškas komponentas: N.VariantaiUI.mount(host, { kategorija, onPick, base }).
+   Reikia: vendor/three.min.js, katgfx/*.js, variantai-katalogas.js. Visi laukai ir mygtukai pavadinti žodžiais (valdymui ir per DDI naršyklėje).
+   Nieko neskaičiuoja pats – rodo tai, ką pateikia N.Variantai (katalogo kainos, lygiai, stiliai). */
+(function () {
+  const N = (window.N = window.N || {});
+  const UI = (N.VariantaiUI = N.VariantaiUI || {});
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const PAGE = 48;
+  const CSS = `.vk{font:var(--fs-md,14px)/1.4 system-ui,sans-serif;color:var(--ink,#111317);display:grid;gap:var(--sp-3,12px)}
+.vk button,.vk input,.vk select{font:inherit;color:inherit}
+.vk-tabs,.vk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.vk-tabs button,.vk-chips button{border:1px solid var(--line,#e4e6eb);background:var(--card,#fff);border-radius:var(--r-pill,999px);padding:5px 12px;cursor:pointer}
+.vk-tabs button[aria-pressed=true],.vk-chips button[aria-pressed=true]{background:var(--blue,#2340ff);border-color:var(--blue,#2340ff);color:#fff}
+.vk-chips button[disabled]{opacity:.45;cursor:default}
+.vk-row{display:flex;flex-wrap:wrap;gap:var(--sp-3,12px);align-items:end}
+.vk-row label{display:grid;gap:2px;font-size:var(--fs-sm,12.5px);color:var(--mut,#5d6573)}
+.vk-row input,.vk-row select{border:1px solid var(--line,#e4e6eb);background:var(--card,#fff);border-radius:var(--r-sm,6px);padding:6px 8px;min-width:90px}
+.vk-n{color:var(--mut,#5d6573)}
+.vk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:var(--sp-3,12px)}
+.vk-kort{border:1px solid var(--line,#e4e6eb);background:var(--card,#fff);border-radius:var(--r-md,10px);padding:8px;text-align:left;cursor:pointer;display:grid;gap:4px;align-content:start}
+.vk-kort:hover,.vk-kort[aria-pressed=true]{border-color:var(--blue,#2340ff)}
+.vk-kort canvas{width:100%;aspect-ratio:1;border-radius:var(--r-sm,6px);background:var(--soft2,#f5f6f8)}
+.vk-kort b{font-weight:600;font-size:var(--fs-sm,12.5px);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.vk-kaina{font-size:var(--fs-sm,12.5px);color:var(--ink2,#424955)}
+.vk-lyg{font-size:var(--fs-xs,11px);color:var(--mut,#5d6573)}
+.vk-det{border:1px solid var(--line,#e4e6eb);background:var(--card,#fff);border-radius:var(--r-lg,16px);padding:var(--sp-4,16px);display:grid;grid-template-columns:minmax(220px,380px) 1fr;gap:var(--sp-4,16px)}
+.vk-det[hidden]{display:none}
+.vk-vaizdas{aspect-ratio:1;border-radius:var(--r-md,10px);background:var(--soft2,#f5f6f8);overflow:hidden;position:relative}
+.vk-vaizdas canvas{width:100%;height:100%;display:block}
+.vk-det table{border-collapse:collapse;font-size:var(--fs-sm,12.5px)}.vk-det td{padding:3px 10px 3px 0;vertical-align:top}.vk-det td:first-child{color:var(--mut,#5d6573)}
+.vk-det .vk-btn{border:0;background:var(--blue,#2340ff);color:#fff;border-radius:var(--r-sm,6px);padding:8px 14px;cursor:pointer;margin-right:8px}
+.vk-det .vk-btn.antr{background:var(--neutral-bg,#eef0f3);color:var(--ink,#111317)}
+@media(max-width:700px){.vk-det{grid-template-columns:1fr}}`;
+
+  UI.mount = (host, opts) => {
+    opts = opts || {};
+    const V = N.Variantai, K = N.KatGfx;
+    if (!document.getElementById('vk-css')) { const s = document.createElement('style'); s.id = 'vk-css'; s.textContent = CSS; document.head.appendChild(s); }
+    host.innerHTML = '';
+    host.classList.add('vk');
+    const S = { kat: opts.kategorija || 'langai', f: { stiliai: [] }, rodyti: PAGE, sel: null, raw: null };
+    const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+    const tabs = el('div', 'vk-tabs'), filt = el('div', 'vk-filtrai'), sar = el('div', 'vk-grid'), daugiau = el('button', 'vk-daugiau', 'Rodyti daugiau'), det = el('div', 'vk-det');
+    det.hidden = true; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Kategorijos');
+    host.append(tabs, filt, sar, daugiau, det);
+
+    function renderTabs() {
+      tabs.innerHTML = '';
+      (opts.kategorijos || V.kategorijos().filter((k) => V.KATEGORIJOS[k] && k !== 'medziagos')).forEach((k) => {
+        const b = el('button', '', esc(V.KATEGORIJOS[k] || k)); b.type = 'button'; b.setAttribute('aria-pressed', String(k === S.kat)); b.dataset.kat = k;
+        b.onclick = () => { S.kat = k; S.f = { stiliai: [] }; S.rodyti = PAGE; closeDet(); renderAll(); };
+        tabs.appendChild(b);
+      });
+    }
+    function renderFilt() {
+      const fc = V.facets(S.kat, S.f), tipai = Object.keys(V.facets(S.kat, Object.assign({}, S.f, { tipas: null })).tipai).sort();
+      filt.innerHTML = '';
+      const lyg = el('div', 'vk-chips'); lyg.setAttribute('role', 'group'); lyg.setAttribute('aria-label', 'Kainos lygis');
+      [1, 2, 3].forEach((l) => {
+        const on = S.f.lygis === l, b = el('button', '', esc(V.LYGIAI[l]) + ' (' + fc.lygiai[l] + ')'); b.type = 'button'; b.dataset.lygis = l; b.setAttribute('aria-pressed', String(on)); b.disabled = !on && !fc.lygiai[l];
+        b.onclick = () => { S.f.lygis = on ? null : l; S.rodyti = PAGE; renderAll(); };
+        lyg.appendChild(b);
+      });
+      const st = el('div', 'vk-chips'); st.setAttribute('role', 'group'); st.setAttribute('aria-label', 'Stilius');
+      Object.keys(V.facets(S.kat, Object.assign({}, S.f, { stiliai: [] })).stiliai).sort().forEach((k) => {
+        const on = S.f.stiliai.includes(k), b = el('button', '', esc(V.STILIAI[k] || k) + ' (' + (fc.stiliai[k] || 0) + ')'); b.type = 'button'; b.dataset.stilius = k; b.setAttribute('aria-pressed', String(on)); b.disabled = !on && !fc.stiliai[k];
+        b.onclick = () => { S.f.stiliai = on ? S.f.stiliai.filter((x) => x !== k) : S.f.stiliai.concat(k); S.rodyti = PAGE; renderAll(); };
+        st.appendChild(b);
+      });
+      const row = el('div', 'vk-row');
+      const lab = (t, inner) => { const l = el('label', '', esc(t)); l.appendChild(inner); return l; };
+      const num = (key, t) => { const i = el('input'); i.type = 'number'; i.min = '0'; i.step = '1'; i.value = S.f[key] == null ? '' : S.f[key]; i.setAttribute('aria-label', t); i.onchange = () => { S.f[key] = i.value === '' ? null : Math.max(0, +i.value); S.rodyti = PAGE; renderAll(); }; return lab(t, i); };
+      const tp = el('select'); tp.setAttribute('aria-label', 'Tipas'); tp.innerHTML = '<option value="">Visi tipai</option>' + tipai.map((t) => `<option value="${esc(t)}"${S.f.tipas === t ? ' selected' : ''}>${esc(t)}</option>`).join('');
+      tp.onchange = () => { S.f.tipas = tp.value || null; S.rodyti = PAGE; renderAll(); };
+      const q = el('input'); q.type = 'search'; q.value = S.f.q || ''; q.placeholder = 'Pavadinimas, gamintojas…'; q.setAttribute('aria-label', 'Paieška');
+      q.onchange = () => { S.f.q = q.value.trim() || null; S.rodyti = PAGE; renderAll(); };
+      const sena = el('input'); sena.type = 'checkbox'; sena.checked = !!S.f.slepkSenas; sena.id = 'vk-sena'; sena.onchange = () => { S.f.slepkSenas = sena.checked; renderAll(); };
+      const slabel = el('label', '', ''); slabel.setAttribute('for', 'vk-sena'); slabel.append(sena, document.createTextNode(' Slėpti pasenusias kainas'));
+      const nera = el('input'); nera.type = 'checkbox'; nera.checked = !!S.f.slepkBeKainos; nera.id = 'vk-nera'; nera.onchange = () => { S.f.slepkBeKainos = nera.checked; renderAll(); };
+      const nlabel = el('label', '', ''); nlabel.setAttribute('for', 'vk-nera'); nlabel.append(nera, document.createTextNode(' Slėpti be kainos'));
+      const clr = el('button', 'vk-valyti', 'Išvalyti filtrus'); clr.type = 'button'; clr.onclick = () => { S.f = { stiliai: [] }; S.rodyti = PAGE; renderAll(); };
+      const cnt = el('span', 'vk-n', 'Rasta: <b class="vk-viso">' + fc.viso + '</b>' + (fc.kaina.min != null ? ' · kainos ' + Math.round(fc.kaina.min) + '–' + Math.round(fc.kaina.max) + ' €' : ''));
+      row.append(num('min', 'Kaina nuo, €'), num('max', 'Kaina iki, €'), lab('Tipas', tp), lab('Paieška', q), slabel, nlabel, clr, cnt);
+      filt.append(lyg, st, row);
+    }
+    function priceTxt(r) { return V.kainaTekstas(r); }
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); paint(e.target); } }), { rootMargin: '200px' }) : null;
+    function paint(c) { const r = V.byId[c.dataset.id]; if (!r) return; try { K.drawThumb(K.normalize(V.toKatRow(r)), 160, c); } catch (e) { /* paliekama tuščia */ } }
+    function renderGrid() {
+      S.raw = V.filter(S.kat, S.f);
+      sar.innerHTML = '';
+      S.raw.slice(0, S.rodyti).forEach((r) => {
+        const b = el('button', 'vk-kort'); b.type = 'button'; b.dataset.id = r.id; b.setAttribute('aria-pressed', String(S.sel === r.id));
+        const c = el('canvas'); c.width = 160; c.height = 160; c.dataset.id = r.id;
+        b.append(c, el('b', '', esc(r.pavadinimas)), el('span', 'vk-kaina', esc(priceTxt(r))), el('span', 'vk-lyg', r.kainosLygis ? esc(V.LYGIAI[r.kainosLygis]) : ''));
+        b.onclick = () => openDet(r.id);
+        sar.appendChild(b); if (io) io.observe(c); else paint(c);
+      });
+      daugiau.hidden = S.raw.length <= S.rodyti; daugiau.type = 'button';
+      daugiau.onclick = () => { S.rodyti += PAGE; renderGrid(); };
+      if (!S.raw.length) sar.appendChild(el('p', 'vk-nera', 'Pagal šiuos filtrus nieko nerasta. Pabandykite išvalyti filtrus.'));
+    }
+    /* ---------- detalė: 3D (jei yra generatorius) arba didelė miniatiūra ---------- */
+    let rend = null, raf = 0, obj = null;
+    function closeDet() { S.sel = null; det.hidden = true; if (raf) cancelAnimationFrame(raf); raf = 0; if (rend) { rend.dispose(); rend = null; } det.innerHTML = ''; }
+    function openDet(id) {
+      const r = V.byId[id]; if (!r) return;
+      S.sel = id; [...sar.children].forEach((c) => c.setAttribute && c.setAttribute('aria-pressed', String(c.dataset && c.dataset.id === id)));
+      if (raf) cancelAnimationFrame(raf); if (rend) { rend.dispose(); rend = null; }
+      const it = K.normalize(V.toKatRow(r)), g = K.gen3d(it), v = r.variantai || {}, p = v.parametrai || {};
+      const rows = [['Kategorija', V.KATEGORIJOS[r.kategorija] + (r.tipas ? ' · ' + r.tipas : '')], r.gamintojas ? ['Gamintojas', r.gamintojas] : null, r.matmenys ? ['Matmenys', r.matmenys.raw + ' mm'] : null,
+        (v.spalvos || []).length ? ['Spalva', v.spalvos.join(', ')] : null, (v.medziagos || []).length ? ['Medžiaga', v.medziagos.join(', ')] : null,
+        ...Object.keys(p).filter((k) => !/^(lizdai|medziaga)$/.test(k)).map((k) => [k[0].toUpperCase() + k.slice(1), p[k]]),
+        ['Kaina', priceTxt(r)], r.kainosLygis ? ['Kainos lygis', V.LYGIAI[r.kainosLygis]] : null, (r.stiliai || []).length ? ['Stiliai', r.stiliai.map((s) => V.STILIAI[s] || s).join(', ')] : null,
+        r.saltinis.tipas === 'informatorius' ? ['Šaltinis', (r.saltinis.parduotuve || 'parduotuvė') + (r.saltinis.data ? ', kaina ' + r.saltinis.data : '')] : ['Šaltinis', 'projekto kainynas'],
+        r.saltinis.nuoroda ? ['Nuoroda', `<a href="${esc(r.saltinis.nuoroda)}" target="_blank" rel="noopener">Atidaryti pas pardavėją</a>`] : null].filter(Boolean);
+      det.hidden = false;
+      det.innerHTML = '<div class="vk-vaizdas"></div><div><h3>' + esc(r.pavadinimas) + '</h3><table>' + rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${/^<a /.test(String(b)) ? b : esc(b)}</td></tr>`).join('') + '</table><p></p></div>';
+      const box = det.querySelector('.vk-vaizdas'), act = det.querySelector('p');
+      const pick = el('button', 'vk-btn', 'Pasirinkti šį variantą'); pick.type = 'button'; pick.onclick = () => { if (opts.onPick) opts.onPick(r, V); };
+      const cl = el('button', 'vk-btn antr', 'Uždaryti'); cl.type = 'button'; cl.onclick = closeDet; act.append(pick, cl);
+      const flat = () => { const c = el('canvas'); c.width = c.height = 380; box.appendChild(c); try { K.drawThumb(it, 380, c); } catch (e) { /* tuščia */ } };
+      if (!g || !window.THREE) return flat();
+      try {
+        obj = g.build(it, window.THREE);
+        rend = new window.THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); rend.setSize(380, 380, false); rend.localClippingEnabled = true; box.appendChild(rend.domElement);
+        const T = window.THREE, sc = new T.Scene(); sc.background = new T.Color('#ecebe7'); sc.add(new T.HemisphereLight(0xffffff, 0x8a8478, 1)); const sun = new T.DirectionalLight(0xffffff, 1.5); sun.position.set(3, 6, 4); sc.add(sun); sc.add(obj);
+        const bb = new T.Box3().setFromObject(obj), size = bb.getSize(new T.Vector3()), ctr = bb.getCenter(new T.Vector3()), R = Math.max(size.x, size.y, size.z) * 1.9 + 0.3, cam = new T.PerspectiveCamera(40, 1, 0.01, 100);
+        let yaw = 0.7; const loop = () => { yaw += 0.006; cam.position.set(ctr.x + R * Math.sin(yaw), ctr.y + R * 0.45, ctr.z + R * Math.cos(yaw)); cam.lookAt(ctr); rend.render(sc, cam); raf = requestAnimationFrame(loop); };
+        loop();
+      } catch (e) { if (rend) { rend.dispose(); rend = null; } box.innerHTML = ''; flat(); }
+    }
+    function renderAll() { renderTabs(); renderFilt(); renderGrid(); }
+    const start = () => renderAll();
+    if (V.count().viso) start(); else V.load(opts.base || '../data/katalogas/').then(start);
+    return { sel: () => S.sel, state: S, destroy: () => { closeDet(); host.innerHTML = ''; } };
+  };
+})();

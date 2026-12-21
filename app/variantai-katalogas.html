@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Variantų katalogas</title>
+<link rel="stylesheet" href="css/app.css">
+<style>body{margin:0;padding:var(--sp-5,24px);background:var(--paper,#fff);color:var(--ink,#111317)}h1{font-size:var(--fs-xl,20px);margin:0 0 var(--sp-3,12px)}</style>
+</head>
+<body>
+  <h1>Variantų katalogas</h1>
+  <div id="variantai"></div>
+  <p id="pasirinkta" aria-live="polite"></p>
+  <script src="vendor/three.min.js"></script>
+  <script src="js/katgfx/core.js"></script>
+  <script src="js/katgfx/draw.js"></script>
+    <script src="js/katgfx/g3d-baldai.js"></script>
+    <script src="js/katgfx/g3d-dangos.js"></script>
+    <script src="js/katgfx/g3d-laiptai.js"></script>
+    <script src="js/katgfx/g3d-langai.js"></script>
+    <script src="js/katgfx/lights-art.js"></script>
+    <script src="js/katgfx/paint-templates.js"></script>
+    <script src="js/katgfx/tiles.js"></script>
+  <script src="js/variantai-katalogas.js"></script>
+  <script src="js/variantai-ui.js"></script>
+  <script>
+    N.VariantaiUI.mount(document.getElementById('variantai'), {
+      kategorija: new URLSearchParams(location.search).get('kategorija') || 'langai',
+      base: '../data/katalogas/',
+      onPick: (r, V) => { document.getElementById('pasirinkta').textContent = 'Pasirinkta: ' + r.pavadinimas + ' – ' + V.kainaTekstas(r); }
+    });
+  </script>
+</body>
+</html>
