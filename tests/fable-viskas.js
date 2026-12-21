@@ -24,8 +24,9 @@ let fbYra = 0;
 eil.filter((e) => e.busena === 'yra').forEach((e) => {
   if (!ok(!!e.id, '„yra“ eilutė turi katalogo id', e.c)) return;
   if (/^kat:/.test(e.id)) { // kitų sričių katalogas: kat:<failas>/<žodžiai per kablelį>
-    const [f, q] = e.id.slice(4).split('/'), d = katCache[f] || (katCache[f] = J(path.join(KAT, f + '-variantai.json'))), rx = new RegExp(q.replace(/,/g, '|'), 'i');
-    const rs = d.irasai.filter((r) => rx.test(r.pavadinimas + ' ' + r.tipas) && r.kaina && r.kaina.eur != null);
+    const nrm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const k = e.id.indexOf('/'), f = e.id.slice(4, k), q = e.id.slice(k + 1), d = katCache[f] || (katCache[f] = J(path.join(KAT, /^fable-/.test(f) ? f + '.json' : f + '-variantai.json'))), rx = new RegExp(nrm(q).replace(/,/g, '|'));
+    const rs = d.irasai.filter((r) => rx.test(nrm(r.pavadinimas + ' ' + r.tipas)) && r.kaina && r.kaina.eur != null);
     ok(rs.length >= 5, e.id + ': kataloge ≥ 5 variantai su kaina (yra ' + rs.length + ')');
     return;
   }

@@ -4,6 +4,7 @@ Bendras sąrašas: `docs/VISKAS-NAMUOSE.md` (generuoja `node tools/fable-gen.js`
 Testai: `node tests/fable-viskas.js` (su naršykle, ~1,5 min.; `--be-narsykles` – 2 s), `node tools/variantai-validate.js app/data/katalogas/fable-{grindys,sienos,lubos,iranga}.json`.
 
 ## Būsena
+- 13:35 UTC: į `docs/VISKAS-NAMUOSE.md` įtrauktas koordinatoriaus pradžios sąrašas (290 pozicijų, 19 skyrių) su automatine būsena – paieška pagal žodžio šaknį visuose kataloguose ir programos duomenyse (`tools/fable-gen.js`, lentelė `SAR`). Iš viso sąraše 419 eilučių: „yra“ 274 (visos patikrintos testo: ≥ 5 katalogo variantai su kaina), „iš dalies“ 102, „nėra“ 43. „Iš dalies“ reiškia: kataloge 1–4 variantai, rasta tik kitos srities kataloge arba tik programos duomenyse – sritys turi patikslinti (paieška automatinė, galimi netikslumai).
 - 13:25 UTC (sulieta su `naktis-cedreo` 6ccada3): sąraše 129 eilutės – „yra“ 107 (88 FABLE + 19 kitų sričių katalogų), „nėra“ 22 (su siūlomu savininku). `tests/fable-viskas.js` – 1363 patikros OK (8 lygiagretūs paleidimai – stabilu); `p-variantai-programoje` 14/14 OK; `variantai-validate` 4 katalogo failams – OK (1593 įrašai).
 - 37 paviršių tipai (14 grindų, 15 sienų, 8 lubų) × 6–7 spalvos × 3 kainos lygiai = 675 medžiagos; 51 įrangos tipas × 6 spalvos × 3 lygiai = 918 variantų.
 - Katalogas – pagal `docs/KATALOGAS-FORMATAS.md`: `app/data/katalogas/fable-{grindys,sienos,lubos,iranga}.json` + `fable-indeksas.json`, id `PF-…`, `saltinis.tipas: 'fable'`, visi su `taikymas`.
