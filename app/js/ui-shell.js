@@ -270,8 +270,19 @@
       this.renderPrice();
     },
     /** Kritikas 1 (17): prie zonų – ne pliki skaičiai, o „2 be kainos“ / „1 tikrinti“ (skaičius + žodis, paaiškinimas – užuominoje). */
+    /** A15: namas dar braižomas (mažiau nei 2 patalpos arba nėra lauko durų) – „tikrinti“ / klaidų ženkleliai nerodomi. */
+    isDraft(A) {
+      const p = A && A.p;
+      if (!p) return false;
+      const rooms = (p.rooms || []).filter((r) => !N.isOutdoor(r));
+      const extDoor = (p.openings || []).some((o) => o.kind === 'door' && ((N.DOOR_TYPES && (N.DOOR_TYPES[o.cat] || N.DOOR_TYPES[o.type]) || {}).ext));
+      return rooms.length < 2 || !extDoor;
+    },
     zoneWords(A) {
       const v = A.zoneIssues ? A.zoneIssues() : {};
+      const draft = this.isDraft(A);
+      document.querySelectorAll('#steps .zc,#steps .nbad').forEach((b) => { b.style.display = draft ? 'none' : ''; if (draft) b.title = t('Kol namas braižomas (nėra lauko durų ar tik viena patalpa), patikra nerodoma'); });
+      if (draft) { document.querySelectorAll('#steps li.hz').forEach((li) => li.classList.remove('hz')); return; }
       document.querySelectorAll('#steps .zc').forEach((b) => {
         const x = v[b.dataset.zc] || { price: [], norm: [] }, n = x.price.length + x.norm.length;
         const w = x.price.length && x.norm.length ? t('trūkumai') : x.price.length ? t('be kainos') : t('tikrinti');
@@ -283,6 +294,7 @@
     },
     /** Normų klaidų ženklelis (norms.js, „Sąmata“) – irgi skaičius su žodžiu: „1 klaida“, „3 klaidos“. */
     badgeWords() {
+      if (this.isDraft(this.app)) { document.querySelectorAll('#steps .nbad').forEach((b) => { b.style.display = 'none'; }); return; } // A15
       document.querySelectorAll('#steps .nbad').forEach((b) => {
         const tx = b.textContent.trim();
         if (!/^\d+$/.test(tx)) return;

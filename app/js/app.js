@@ -95,6 +95,9 @@
     road: 'Spustelėkite kelio taškus nuo gatvės iki namo. Dukart spustelėkite arba Enter – baigti, Esc – atšaukti.',
     epoint: 'Spustelėkite sklype – taškas gaus esamą žemės aukštį, jį galėsite pakeisti dešinėje.',
     eng: 'Inžinerija: rozetės, jungikliai, vamzdynai ir ortakiai. Taškus galima tempti, Delete – ištrinti.',
+    stairs: 'Pasirinkite laiptus dešinėje ir spustelėkite plane apatiniame aukšte – viršuje anga atsiras pati. R – pasukti.',
+    furniture: 'Pasirinkite baldą dešinėje ir spustelėkite plane. Prie sienos baldas prilimpa pats. R – pasukti.',
+    outdoor: 'Pasirinkite objektą dešinėje ir spustelėkite sklype.',
   };
 
   const App = (N.App = {
@@ -394,6 +397,7 @@
         this.plan.draft = null;
         this.toolUi = t;
         this.renderDock(); this.renderOpts(); this.renderPanel(); this.plan.render();
+        this.setHint(HINTS[t] || '', false); // A17: užuomina pagal pasirinktą įrankį (ne ankstesnio)
         return;
       }
       this.catMode = null;
@@ -544,6 +548,7 @@
     setLevel(idx) {
       const prev = this.level;
       this.level = idx;
+      if (this.sel) this.select(null); // A14: keičiant aukštą žymėjimas (ir jo mygtukai – sukti, trinti) nuimamas visur
       this.sel = null;
       this.plan.draft = null;
       if (this.v3) this.v3.setFocusLevel(idx);
@@ -1508,7 +1513,7 @@
       if (N.Shell && N.Shell.renderCam) N.Shell.renderCam();
       if (N.Shell) N.Shell.renderWhere(); // E1.5: vaikštant – kur stovi figūrėlė (Lauke / Viduje · aukštas · kambarys)
       const hint = $('#v3hint');
-      hint.textContent = N.t ? N.t('Spustelėkite grindis – eiti ten; tempkite – dairytis; W A S D – eiti, Esc – baigti') : 'Spustelėkite grindis – eiti ten; tempkite – dairytis; W A S D – eiti, Esc – baigti';
+      hint.textContent = N.t ? N.t('Spustelėkite grindis – eiti ten; W A S D – eiti (Shift – bėgti), pradėjus eiti pelė suka kamerą; E – durys; Esc – atlaisvinti pelę / baigti') : 'Spustelėkite grindis – eiti ten; W A S D – eiti (Shift – bėgti), pradėjus eiti pelė suka kamerą; E – durys; Esc – atlaisvinti pelę / baigti';
       // kritikas 3 (2): tuščias rūsys / aukštas – paaiškinimas vietoje „spustelėkite grindis“ (grindų dar nėra)
       const wl = this.v3.walk && this.v3.walk.level != null ? this.v3.walk.level : this.level;
       if (!this.p.rooms.some((r) => r.level === wl && !N.isOutdoor(r))) hint.textContent = (N.t ? N.t('{l} dar tuščias – nubraižykite patalpą plane (įrankis „Kambarys“), tada čia atsiras grindys ir sienos. W A S D – eiti, Esc – baigti', { l: N.levelName(wl) }) : N.levelName(wl) + ' dar tuščias – nubraižykite patalpą plane (įrankis „Kambarys“), tada čia atsiras grindys ir sienos. W A S D – eiti, Esc – baigti');

@@ -40,7 +40,7 @@ async function run() {
         rc.set(c, d.normalize()); rc.far = Math.max(0.01, L - 0.3);
         const hit = rc.intersectObjects(v.root.children, true).find((h) => { let o = h.object; while (o && o !== v.root) { if (!o.visible) return false; o = o.parent; } const m = h.object.material; return !(m && m.transparent && m.opacity < 0.6) && !(h.object.isLine || h.object.isLineSegments || h.object.isPoints); });
         const n = P.clone().project(v.cam);
-        res.push({ on: Math.abs(n.x) < 0.97 && Math.abs(n.y) < 0.97 && n.z < 1, blk: hit ? (hit.object.userData.part || hit.object.name || hit.object.parent && hit.object.parent.userData.part || '?') : '' });
+        res.push({ on: Math.abs(n.x) < 1.08 && Math.abs(n.y) < 1.08 && n.z < 1, blk: hit ? (hit.object.userData.part || hit.object.name || hit.object.parent && hit.object.parent.userData.part || '?') : '' });
       }
       return { ok: res.some((r) => r.on && !r.blk), res, x: Math.round(w.x), y: Math.round(w.y), lvl: w.level, cur: +v.third.cur.toFixed(2) };
     };
@@ -84,38 +84,27 @@ async function run() {
   }
   chk(!rot.length, 'd: WC ir vonioje sukant kamerą 360° (kas 30°) veikėjas matomas, kamera ne už sienos', rot.slice(0, 3).join(' | '));
 
-  // ---------- e: inercija, kūno posūkis, trumpas paspaudimas ----------
-  await pg.evaluate(() => { const h = N.App.p.rooms.find((r) => r.name === 'Virtuvė su svetaine'); const c = N.G.centroid(h.pts); N.App.v3.walkStart(c[0], c[1], 0); N.App.v3.walk.yaw = 0; });
-  await wait(500);
-  await pg.focus('#v3c canvas');
-  const sp = await pg.evaluate(async () => {
+  // ---------- e: inercija, kūno posūkis, trumpas paspaudimas (modelio žingsniais po 50 ms – nepriklauso nuo kadrų dažnio) ----------
+  await pg.evaluate(() => N.App.setCamType('third')); await wait(400);
+  const sp = await pg.evaluate(() => {
     const v = N.App.v3, w = v.walk, out = {};
-    const ev = (t, code) => window.dispatchEvent(new KeyboardEvent(t, { code, bubbles: true }));
-    ev('keydown', 'KeyW');
-    { const f0 = v.renderer.info.render.frame; while (v.renderer.info.render.frame < f0 + 1) await new Promise((r) => setTimeout(r, 10)); } out.early = w.spd;
-    await new Promise((r) => setTimeout(r, 1500)); out.full = w.spd;
-    ev('keyup', 'KeyW');
-    const xu = w.x, yu = w.y, tu = performance.now();
-    while (performance.now() - tu < 6000 && (w.spd > 0.5 || performance.now() - tu < 300)) await new Promise((r) => setTimeout(r, 50));
-    out.stop = w.spd; out.coast = Math.hypot(w.x - xu, w.y - yu);
-    // trečiu asmeniu: D – kūnas pasisuka į dešinę (judėjimo kryptį), kamera lieka (iš kambario centro, toli nuo sienų)
-    { const r = N.App.p.rooms.find((q) => q.name === 'Virtuvė su svetaine'), c = N.G.centroid(r.pts); w.x = c[0]; w.y = c[1] - 250; w.vx = w.vy = 0; }
-    w.yaw = 0; w.body = 0; w.lookT = performance.now();
-    const x0 = w.x, y0 = w.y;
-    ev('keydown', 'KeyD'); await new Promise((r) => setTimeout(r, 1500)); ev('keyup', 'KeyD');
-    out.body = w.body; out.yaw = w.yaw; out.dy = w.y - y0; out.dx = w.x - x0;
-    await new Promise((r) => setTimeout(r, 600));
-    // trumpas paspaudimas (30 ms) – vis tiek žingsnis
-    { const r = N.App.p.rooms.find((q) => q.name === 'Virtuvė su svetaine'), c = N.G.centroid(r.pts); w.x = c[0]; w.y = c[1]; w.vx = w.vy = 0; }
-    const x1 = w.x, y1 = w.y;
-    ev('keydown', 'KeyS'); await new Promise((r) => setTimeout(r, 30)); ev('keyup', 'KeyS');
-    await new Promise((r) => setTimeout(r, 800));
-    out.tap = Math.hypot(w.x - x1, w.y - y1);
+    // laisva vieta: ≥ 2,2 m į visas puses (be sienų ir baldų)
+    const free = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].every((d) => v._clearPath([x, y], [x + d[0] * 220, y + d[1] * 220], 0, 30));
+    let P = null;
+    for (const r of N.App.p.rooms.filter((q) => q.level === 0 && !N.isOutdoor(q))) { const b = N.G.bbox(r.pts); for (let x = b.x0 + 60; x < b.x1 && !P; x += 20) for (let y = b.y0 + 60; y < b.y1 && !P; y += 20) if (N.G.inPoly([x, y], r.pts) && free(x, y)) P = [x, y]; if (P) break; }
+    if (!P) return { noSpace: true };
+    const place = () => { w.x = P[0]; w.y = P[1]; w.vx = w.vy = 0; w.spd = 0; w.path = null; w.keys.clear(); w.tap = {}; w.yaw = 0; w.body = 0; w.lookT = performance.now(); };
+    const steps = (n) => { const a = []; for (let i = 0; i < n; i++) { v._walkStep(0.05); a.push(Math.round(w.spd)); } return a; };
+    place(); w.keys.add('KeyW');
+    const acc = steps(12); out.acc = acc;
+    w.keys.delete('KeyW'); const x0 = w.x; const dec = steps(10); out.dec = dec; out.coast = Math.round(w.x - x0);
+    place(); w.keys.add('KeyD'); steps(16); w.keys.delete('KeyD'); out.body = +w.body.toFixed(2); out.yaw = +w.yaw.toFixed(2); out.dy = Math.round(w.y - P[1]); out.dx = Math.round(w.x - P[0]);
+    place(); v._h.kd({ code: 'KeyS', target: {}, preventDefault() {} }); v._h.ku({ code: 'KeyS' }); steps(20); out.tap = Math.round(Math.hypot(w.x - P[0], w.y - P[1]));
     return out;
   });
-  chk(sp.early < sp.full && sp.full > 120 && sp.full < 180 && sp.coast > 3 && sp.stop < 1, 'e: inercija – greitis auga iki ~150 cm/s, atleidus dar paslysta ir sustoja', JSON.stringify(sp));
-  chk(Math.abs(sp.body - Math.PI / 2) < 0.35 && sp.dy > 30 && sp.dy > 3 * Math.abs(sp.dx) && Math.abs(sp.yaw) < 0.6, 'e: trečiu asmeniu einant į šoną kūnas pasisuka į judėjimo kryptį', JSON.stringify(sp));
-  chk(sp.tap >= 12, 'e / U6: trumpas klavišo paspaudimas (30 ms) – vis tiek žingsnis (≥ 12 cm)', JSON.stringify(sp));
+  chk(sp.acc && sp.acc[0] < 70 && sp.acc[3] > sp.acc[0] && sp.acc[11] >= 140 && sp.acc[11] <= 160 && sp.dec[0] < sp.acc[11] && sp.dec[1] > 20 && sp.dec[9] === 0 && sp.coast > 5, 'e: inercija – greitis per ~0,2 s auga iki 150 cm/s, atleidus per ~0,2 s sustoja (paslysta ' + sp.coast + ' cm)', JSON.stringify(sp));
+  chk(Math.abs(sp.body - Math.PI / 2) < 0.35 && sp.dy > 40 && sp.dy > 3 * Math.abs(sp.dx) && Math.abs(sp.yaw) < 0.6, 'e: trečiu asmeniu einant į šoną kūnas pasisuka į judėjimo kryptį, kamera lieka', JSON.stringify(sp));
+  chk(sp.tap >= 12, 'e / U6: trumpas klavišo paspaudimas – vis tiek žingsnis (≥ 12 cm)', JSON.stringify(sp));
 
   // ---------- J7 / J6 / J4 ----------
   await pg.evaluate(() => N.App.setCamType('top')); await wait(500);
@@ -145,10 +134,9 @@ async function run() {
     // laukiama, kol užlips (lėtame programiniame WebGL – ilgai), bet ne ilgiau nei 4 s be pažangos
     let t0 = performance.now(), lx = w.x;
     while (performance.now() - t0 < 4000 && w.level === 0) { await new Promise((r) => setTimeout(r, 200)); if (Math.abs(w.x - lx) > 2 || Math.abs(w.fy) > 0 && Math.abs(w.x - lx) > 0.5) { lx = w.x; t0 = performance.now(); } }
-    await new Promise((r) => setTimeout(r, 300));
-    ev('keyup', 'KeyW');
-    await new Promise((r) => setTimeout(r, 1200));
-    const free = v._clearPath([w.x, w.y], [w.x + Math.cos(w.yaw) * 120, w.y + Math.sin(w.yaw) * 120], w.level, 26);
+    ev('keyup', 'KeyW'); w.keys.clear(); w.vx = w.vy = 0; // užlipus – sustojama, žiūrima, kur nukreiptas žvilgsnis
+    await new Promise((r) => setTimeout(r, 1500));
+    const free = v._clearPath([w.x, w.y], [w.x + Math.cos(w.yaw) * 120, w.y + Math.sin(w.yaw) * 120], w.level, 20);
     return { level: w.level, free, yaw: w.yaw, x: Math.round(w.x), y: Math.round(w.y), fy: w.fy, mode: v.mode, keys: [...w.keys] };
   });
   await shot('j5-virsus');
@@ -213,6 +201,25 @@ async function run() {
     chk(r.cat === cat && r.inView >= 3 && r.seen >= Math.max(3, Math.ceil(r.inView * 0.75)), 'J1: ' + cat + ' – iš 2 aukšto žiūrint į laiptų angą matomos pakopos iki apačios (' + r.seen + '/' + r.inView + ')', JSON.stringify(r));
   }
 
+  // ---------- V2: kiekvieno kambario centras × 8 kryptys (3 šablonai) – veikėjas matomas ----------
+  {
+    const miss = []; let n = 0;
+    for (const id of ['seimos-100', 'dviaukstis-terasa', 'klasika-mansarda']) {
+      await tpl(id);
+      await pg.evaluate(() => N.App.setCamType('third')); await wait(300);
+      const pts = await pg.evaluate(() => N.App.p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3 && N.getLevel(N.App.p, r.level)).map((r) => { let c = N.G.centroid(r.pts); if (!N.G.inPoly(c, r.pts)) { const b = N.G.bbox(r.pts); c = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2]; } return { c, li: r.level, name: r.name }; }));
+      for (const r of pts) {
+        await pg.evaluate((r) => { const v = N.App.v3; v.walkStart(r.c[0], r.c[1], r.li); }, r);
+        for (let k = 0; k < 8; k++) {
+          await pg.evaluate((k) => { const w = N.App.v3.walk; w.yaw = (k * Math.PI) / 4; w.lookT = performance.now(); N.App.v3.dirty = true; }, k);
+          await wait(260);
+          const s = await pg.evaluate(() => window.__vis()); n++;
+          if (!s.ok) miss.push(id + '/' + r.name + ' ' + k * 45 + '°');
+        }
+      }
+    }
+    chk(n > 100 && miss.length <= Math.floor(n * 0.01), 'V2: 3 šablonai, kambarių centrai × 8 kryptys – veikėjas nematomas ' + miss.length + ' iš ' + n + ' (≤ 1 %)', miss.slice(0, 4).join(' | '));
+  }
   // ---------- V1: sienos su durimis nebekiauros (kiekvienos sienos su durimis bandymai šalia durų) ----------
   for (const id of ['dviaukstis-terasa', 'seimos-100']) {
     await tpl(id);

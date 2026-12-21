@@ -2983,6 +2983,7 @@ vec3 NamasAgX( vec3 color ) {
         pg.position.set(s * (w / 2 - jt), 0, zc);
         pg.add(lg);
         pg.rotation.y = openAng ? -sw * openAng * (s > 0 ? -1 : 1) : 0;
+        pg.userData.doorPivot = { base: pg.rotation.y, dir: -sw * (s > 0 ? -1 : 1) }; // V8: ėjimo režime atsidaro priėjus
         grp.add(pg);
       }
       return;
@@ -3001,6 +3002,7 @@ vec3 NamasAgX( vec3 color ) {
     pg.add(lg);
     // pasukimas į varstymo pusę
     pg.rotation.y = hingeLeft ? -sw * openAng : sw * openAng;
+    pg.userData.doorPivot = { base: pg.rotation.y, dir: hingeLeft ? -sw : sw }; // V8: ėjimo režime atsidaro priėjus
     grp.add(pg);
   }
   /* ---------- V2-E5 (agentas S1): sijos ir kolonos (p.supports, N.Core.Structure) ---------- */
@@ -8903,7 +8905,7 @@ vec3 NamasAgX( vec3 color ) {
       return 0;
     }
     _updateVisibility() {
-      const cut = this.cutaway && this.mode !== 'walk';
+      const cut = this.cutaway && this.mode !== 'walk' && !(this.orbit && this.orbit.look); // A16: „Viduje“ akių lygyje lubos lieka
       const f = this.focus;
       for (const o of this.root.children) {
         const ud = o.userData;
@@ -9008,7 +9010,7 @@ vec3 NamasAgX( vec3 color ) {
       } else {
         if (document.pointerLockElement === this.renderer.domElement && document.exitPointerLock) document.exitPointerLock();
         this.camType = 'top';
-        this.orbit.look = false; // kritikas 2 (7): „Viduje“ vaizdas baigtas
+        if (this.orbit.look) { this.orbit.look = false; this._updateVisibility(); } // kritikas 2 (7): „Viduje“ vaizdas baigtas
         this.cam.fov = 42; this.cam.near = 0.1;
         this.headLamp.intensity = 0;
         this._applyOrbit();
@@ -9433,14 +9435,27 @@ vec3 NamasAgX( vec3 color ) {
         const head = new T.Vector3(M(w.x), Math.min(w.fy + H * 0.88, ceil - 0.15), M(w.y));
         // sekimo taškas: horizontaliai beveik iškart (figūra neišbėga iš kadro), vertikaliai lėčiau (laiptai – be trūkčiojimo)
         if (!t3.piv || t3.piv.distanceTo(head) > 3) t3.piv = head.clone();
-        const kh = 1 - Math.exp(-dt * 14), kv = 1 - Math.exp(-dt * 7);
+        const kh = 1 - Math.exp(-dt * 18), kv = 1 - Math.exp(-dt * 7);
         t3.piv.x += (head.x - t3.piv.x) * kh; t3.piv.z += (head.z - t3.piv.z) * kh; t3.piv.y += (head.y - t3.piv.y) * kv;
         if (t3.piv.distanceTo(head) > 0.004) busy = true;
         const piv = t3.piv;
         // kamera šiek tiek per petį (dešinėje), kad figūra neuždengtų vaizdo centro
-        const el = N.clamp(0.3 - w.pitch, -0.15, 1.3);
-        const dir = new T.Vector3(-Math.cos(w.yaw) * Math.cos(el), Math.sin(el), -Math.sin(w.yaw) * Math.cos(el));
+        const el0 = N.clamp(0.3 - w.pitch, -0.15, 1.3);
         const want = t3.dist;
+        const mk = (dy, de) => { const e = N.clamp(el0 + de, -0.15, 1.35), a = w.yaw + dy; return new T.Vector3(-Math.cos(a) * Math.cos(e), Math.sin(e), -Math.sin(a) * Math.cos(e)); };
+        // (d) kaip GTA: jei už nugaros ankšta (< 1,2 m), kamera „nuslysta“ į šoną ar aukščiau, kur laisviau (sklandžiai, t3.off)
+        let best = { dy: 0, de: 0, ok: this._thirdFree(piv, mk(0, 0), want, w.level) };
+        if (best.ok < Math.min(1.2, want)) {
+          for (const [dy, de] of [[0.4, 0], [-0.4, 0], [0, 0.45], [0.8, 0], [-0.8, 0], [0.45, 0.35], [-0.45, 0.35], [1.2, 0.2], [-1.2, 0.2]]) {
+            const ok = this._thirdFree(piv, mk(dy, de), want, w.level), sc = ok - 0.35 * Math.abs(dy) - 0.2 * de;
+            if (sc > best.ok - 0.35 * Math.abs(best.dy) - 0.2 * best.de + 0.15) best = { dy, de, ok };
+          }
+        }
+        t3.off = t3.off || { dy: 0, de: 0 };
+        const ko = 1 - Math.exp(-dt * 5);
+        t3.off.dy += (best.dy - t3.off.dy) * ko; t3.off.de += (best.de - t3.off.de) * ko;
+        if (Math.abs(best.dy - t3.off.dy) + Math.abs(best.de - t3.off.de) > 0.01) busy = true;
+        const dir = mk(t3.off.dy, t3.off.de);
         const ok = this._thirdFree(piv, dir, want, w.level);
         // pritraukiama iškart (sienos nepereina), atsitraukiama pamažu (~0,4 s)
         if (ok < t3.cur) t3.cur = ok;
@@ -9453,7 +9468,9 @@ vec3 NamasAgX( vec3 color ) {
         else if (w.level === 0) c.position.y = Math.max(c.position.y, GY(this.p, c.position.x * 100, c.position.z * 100) + 0.3);
         // labai arti (figūrėlė prie sienos) – žiūrima pro figūrėlę į priekį (ji tada permatoma, e2-figura.js)
         const near = N.clamp(1 - t3.cur / 0.6, 0, 1);
-        c.lookAt(near > 0 ? piv.clone().add(new T.Vector3(Math.cos(w.yaw), -0.25, Math.sin(w.yaw)).multiplyScalar(near * 1.5 + 0.01)) : piv);
+        // pritraukta kamera (durys, siauras holas) – žiūrima žemiau (į krūtinę), kad kadre liktų visas veikėjas, ne tik galva
+        const tgt = piv.clone(); tgt.y -= 0.5 * N.clamp(1 - t3.cur / 1.8, 0, 1);
+        c.lookAt(near > 0 ? tgt.add(new T.Vector3(Math.cos(w.yaw), -0.25, Math.sin(w.yaw)).multiplyScalar(near * 1.5 + 0.01)) : tgt);
       } else {
         // žingsnio siūbavimas: tik einant, ~1,5 cm (nekelia supimo)
         const sp = N.clamp((w.spd || 0) / 150, 0, 1.6);
@@ -9466,6 +9483,39 @@ vec3 NamasAgX( vec3 color ) {
       }
       this.headLamp.position.copy(c.position);
       return busy;
+    }
+    /** V8: durys ėjimo režime – atsidaro priėjus (≤ 1,3 m), užsidaro nuėjus; E – atidaryti / uždaryti artimiausias (laikoma, kol nuspręsta kitaip). */
+    _doorsTick(dt) {
+      const ctx = this.ctx;
+      if (!ctx) return;
+      if (!ctx._doors) {
+        ctx._doors = [];
+        this.root.traverse((o) => { if (o.userData.doorPivot) { o.updateMatrixWorld(true); const p = new T.Vector3(); o.getWorldPosition(p); ctx._doors.push({ o, p, cur: 0, force: null }); } });
+      }
+      const walk = this.mode === 'walk' && this.walk.placed, w = this.walk;
+      let moved = false;
+      for (const d of ctx._doors) {
+        const near = walk && Math.abs(d.p.y - w.fy) < 1.5 && Math.hypot(d.p.x * 100 - w.x, d.p.z * 100 - w.y) < 130;
+        const want = !walk ? 0 : d.force != null ? d.force : near ? 1 : 0;
+        if (Math.abs(want - d.cur) < 1e-3) continue;
+        d.cur += Math.sign(want - d.cur) * Math.min(Math.abs(want - d.cur), dt * 2.2);
+        const e = d.cur * d.cur * (3 - 2 * d.cur), pv = d.o.userData.doorPivot;
+        d.o.rotation.y = pv.base + pv.dir * e * 1.45 * (1 - Math.min(1, Math.abs(pv.base) / 1.45));
+        moved = true;
+      }
+      if (moved) this.dirty = true;
+      else if (this._doorsMoved) this._shDirty = true; // judėjimas baigtas – šešėliai perpiešiami vieną kartą
+      this._doorsMoved = moved;
+    }
+    doorToggle() {
+      const ctx = this.ctx, w = this.walk;
+      if (!ctx || !ctx._doors || this.mode !== 'walk') return false;
+      let best = null;
+      for (const d of ctx._doors) { const dd = Math.hypot(d.p.x * 100 - w.x, d.p.z * 100 - w.y); if (Math.abs(d.p.y - w.fy) < 1.5 && dd < 200 && (!best || dd < best.dd)) best = { d, dd }; }
+      if (!best) return false;
+      best.d.force = best.d.cur > 0.5 ? 0 : 1;
+      this.dirty = true;
+      return true;
     }
     /** (d) Trečiu asmeniu: kas ~0,1 s spinduliai kamera → galva / krūtinė. Užstojantis baldas (atskiras daiktas) tampa permatomas,
         užstojus sienai ar perdangai (sujungta geometrija) – _figOcc: figūros aura rodoma per sienas (e2-figura.js). */
@@ -9767,6 +9817,7 @@ vec3 NamasAgX( vec3 color ) {
       const o = this.orbit;
       this._twStart(0.6);
       o.look = true;
+      this._updateVisibility();
       o.target.set(M(c[0]), Math.max(fy + 0.6, ey - 0.45), M(c[1]));
       const d = new T.Vector3(M(cam[0]) - o.target.x, ey - o.target.y, M(cam[1]) - o.target.z), rr = Math.max(0.45, d.length());
       o.radius = rr; o.phi = Math.acos(N.clamp(d.y / rr, -1, 1)); o.theta = Math.atan2(d.x, d.z);
@@ -9780,6 +9831,7 @@ vec3 NamasAgX( vec3 color ) {
       const o = this.orbit;
       if (!o || !o.look) return;
       o.look = false;
+      this._updateVisibility();
       if (this.mode !== 'walk' && this.cam.fov !== 42) { this.cam.fov = 42; this.cam.updateProjectionMatrix(); }
     }
     inside() { return !!(this.orbit && this.orbit.look); }
@@ -9866,6 +9918,7 @@ vec3 NamasAgX( vec3 color ) {
           if (this.mode !== 'walk') return;
           const tg = e.target && e.target.tagName;
           if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+          if (e.code === 'KeyE') { if (this.doorToggle()) e.preventDefault(); return; } // V8: E – durys
           if (e.code === 'Escape' && (document.pointerLockElement === el || performance.now() - (this._plOff || 0) < 300)) return; // pirmas Esc – tik atlaisvina pelę
           if (e.code === 'Escape') {
             this.setCamType('top');
@@ -9990,7 +10043,8 @@ vec3 NamasAgX( vec3 color ) {
         if (mv) this.dirty = true;
         if ((this.dirty || this._tw || this._camBusy) && this._applyWalkCam()) { this._camBusy = true; this.dirty = true; } else this._camBusy = false;
         this._occFade(now);
-      } else { if (this._tw) this._applyOrbit(); if (this._fade && (this._fade.on.size || this._figOcc)) this._occFade(now); }
+        this._doorsTick(this._dt || dt);
+      } else { if (this._tw) this._applyOrbit(); if (this._fade && (this._fade.on.size || this._figOcc)) this._occFade(now); if (this.ctx && this.ctx._doors) this._doorsTick(dt); }
       if (this._tw) this._twApply(now);
       if (this._pbrV !== PBR_V) { this._pbrV = PBR_V; this.dirty = true; } // a-pbr.js: baigta foninė tekstūra
       if (this._ftSync) this._ftPoll();

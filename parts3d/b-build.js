@@ -742,6 +742,7 @@
         pg.position.set(s * (w / 2 - jt), 0, zc);
         pg.add(lg);
         pg.rotation.y = openAng ? -sw * openAng * (s > 0 ? -1 : 1) : 0;
+        pg.userData.doorPivot = { base: pg.rotation.y, dir: -sw * (s > 0 ? -1 : 1) }; // V8: ėjimo režime atsidaro priėjus
         grp.add(pg);
       }
       return;
@@ -760,5 +761,6 @@
     pg.add(lg);
     // pasukimas į varstymo pusę
     pg.rotation.y = hingeLeft ? -sw * openAng : sw * openAng;
+    pg.userData.doorPivot = { base: pg.rotation.y, dir: hingeLeft ? -sw : sw }; // V8: ėjimo režime atsidaro priėjus
     grp.add(pg);
   }

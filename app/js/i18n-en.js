@@ -3998,6 +3998,10 @@
   "Dar nėra. Pasirinkite kampą ir spauskite „Išsaugoti vaizdą“ – vėliau grįšite vienu paspaudimu.": "None yet. Choose an angle and press “Save view” – you can return with one click later.",
   "Vaizdas „{n}“ išsaugotas": "View “{n}” saved",
   "Spustelėkite grindis – eiti ten; tempkite – dairytis; W A S D – eiti, Esc – baigti": "Click the floor to walk there; drag to look around; W A S D to walk, Esc to finish",
+  "Spustelėkite grindis – eiti ten; W A S D – eiti (Shift – bėgti), pradėjus eiti pelė suka kamerą; E – durys; Esc – atlaisvinti pelę / baigti": "Click the floor to walk there; W A S D to walk (Shift to run), once you start walking the mouse turns the camera; E – doors; Esc – release the mouse / exit",
+  "Pasirinkite laiptus dešinėje ir spustelėkite plane apatiniame aukšte – viršuje anga atsiras pati. R – pasukti.": "Choose stairs on the right and click in the plan on the lower floor – the opening above is added automatically. R – rotate.",
+  "Pasirinkite baldą dešinėje ir spustelėkite plane. Prie sienos baldas prilimpa pats. R – pasukti.": "Choose an item on the right and click in the plan. Next to a wall it snaps on its own. R – rotate.",
+  "Pasirinkite objektą dešinėje ir spustelėkite sklype.": "Choose an object on the right and click on the plot.",
   // E3.3 / E3.4 (P): slaptas kambarys, nuovaža
   "Nuovaža": "Ramp",
   "Slaptas kambarys": "Secret room",
