@@ -115,7 +115,7 @@
 
   /* ---------- langas ---------- */
   let dlg = null, ui = null;
-  function close() { if (ui && ui.destroy) try { ui.destroy(); } catch (e) { /* */ } ui = null; if (dlg) dlg.hidden = true; }
+  function close() { if (ui && ui.destroy) try { ui.destroy(); } catch (e) { /* */ } ui = null; if (dlg) { dlg.hidden = true; dlg.style.display = 'none'; } } // eilutinis display:flex nugalėdavo hidden – sluoksnis likdavo
   function open(tg) {
     if (!dlg) {
       dlg = document.createElement('div');
@@ -128,7 +128,7 @@
       dlg.addEventListener('mousedown', (e) => { if (e.target === dlg) close(); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dlg && !dlg.hidden) close(); });
     }
-    dlg.hidden = false;
+    dlg.hidden = false; dlg.style.display = 'flex';
     dlg.querySelector('.vkh').textContent = t('Katalogas') + ' – ' + tg.label;
     const host = dlg.querySelector('.vkhost');
     host.innerHTML = '<p class="mu">' + esc(t('Įkeliamas katalogas…')) + '</p>';
