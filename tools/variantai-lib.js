@@ -5,10 +5,10 @@
 const crypto = require('crypto');
 
 const STALE_DAYS = 90;
-const KATEGORIJOS = ['langai', 'durys', 'stogai', 'fasadai', 'grindys', 'sienos', 'lubos', 'laiptai', 'turekliai', 'virtuves', 'vonios', 'sviestuvai', 'baldai', 'aplinka', 'dekoras', 'medziagos', 'langu-priedai', 'laiptu-priedai', 'vonios-priedai', 'virtuves-priedai'];
-const PREFIKSAS = { langai: 'LNG', durys: 'DUR', stogai: 'STG', fasadai: 'FSD', grindys: 'GRN', sienos: 'SIE', lubos: 'LUB', laiptai: 'LPT', turekliai: 'TRK', virtuves: 'VRT', vonios: 'VON', sviestuvai: 'SVS', baldai: 'BLD', aplinka: 'APL', dekoras: 'DEK', medziagos: 'MED', 'langu-priedai': 'LNP', 'laiptu-priedai': 'LPP', 'vonios-priedai': 'VNP', 'virtuves-priedai': 'VRP' };
+const KATEGORIJOS = ['langai', 'durys', 'stogai', 'fasadai', 'grindys', 'sienos', 'lubos', 'laiptai', 'turekliai', 'virtuves', 'vonios', 'sviestuvai', 'baldai', 'aplinka', 'dekoras', 'medziagos', 'langu-priedai', 'laiptu-priedai', 'vonios-priedai', 'virtuves-priedai', 'iranga', 'inzinerija'];
+const PREFIKSAS = { langai: 'LNG', durys: 'DUR', stogai: 'STG', fasadai: 'FSD', grindys: 'GRN', sienos: 'SIE', lubos: 'LUB', laiptai: 'LPT', turekliai: 'TRK', virtuves: 'VRT', vonios: 'VON', sviestuvai: 'SVS', baldai: 'BLD', aplinka: 'APL', dekoras: 'DEK', medziagos: 'MED', 'langu-priedai': 'LNP', 'laiptu-priedai': 'LPP', 'vonios-priedai': 'VNP', 'virtuves-priedai': 'VRP', iranga: 'IRA', inzinerija: 'INZ' };
 /* KatGfx generatorius kiekvienai kategorijai (app/js/katgfx/*.js) */
-const GEN = { langai: 'windows', durys: 'doors', stogai: 'roofing', fasadai: 'medziaga', grindys: 'floor', sienos: 'paint', lubos: 'paint', laiptai: 'stairs', turekliai: 'railings', virtuves: 'furniture', vonios: 'sanitary', sviestuvai: 'lights', baldai: 'furniture', aplinka: 'garden', dekoras: 'textile', medziagos: 'medziaga', 'langu-priedai': 'windows', 'laiptu-priedai': 'stairs', 'vonios-priedai': 'sanitary', 'virtuves-priedai': 'furniture' };
+const GEN = { langai: 'windows', durys: 'doors', stogai: 'roofing', fasadai: 'medziaga', grindys: 'floor', sienos: 'paint', lubos: 'paint', laiptai: 'stairs', turekliai: 'railings', virtuves: 'furniture', vonios: 'sanitary', sviestuvai: 'lights', baldai: 'furniture', aplinka: 'garden', dekoras: 'textile', medziagos: 'medziaga', 'langu-priedai': 'windows', 'laiptu-priedai': 'stairs', 'vonios-priedai': 'sanitary', 'virtuves-priedai': 'furniture', iranga: 'furniture', inzinerija: 'medziaga' };
 
 /* ---------- CSV (RFC 4180: kabutės, "" – kabutė, BOM) ---------- */
 function parseCsv(text, delim) {
@@ -106,9 +106,10 @@ function klasifikuok(fmt, r) {
 }
 function klasifikuok0(fmt, r) {
   if (fmt === 'S') return { kategorija: 'sviestuvai', tipas: r['tipas'] };
-  if (fmt === 'B') return { kategorija: 'aplinka', tipas: r['tipas'] || r['kategorija'] };
+  if (fmt === 'B') return { kategorija: /^inzinerija/.test(norm(r['kategorija'])) ? 'inzinerija' : 'aplinka', tipas: r['tipas'] || r['kategorija'] };
   if (fmt === 'M') return /stogo danga/.test(norm(r['grupe'])) ? { kategorija: 'stogai', tipas: r['grupe'] } : { kategorija: 'medziagos', tipas: r['grupe'] };
   const sr = norm(r['sritis']), k = norm(r['kategorija']);
+  if (sr === 'iranga') return { kategorija: 'iranga', tipas: r['kategorija'] };
   if (sr === 'langai') return { kategorija: 'langai', tipas: r['kategorija'] };
   if (sr === 'durys') return { kategorija: 'durys', tipas: r['kategorija'] };
   if (sr === 'grindys') return { kategorija: 'grindys', tipas: r['kategorija'], gen: /plytel/.test(k) ? 'tiles' : 'floor' };

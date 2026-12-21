@@ -15,11 +15,22 @@ Tikras = gamintojas + modelis + matmenys + kaina € + nuoroda + data ≤ 90 d. 
 | vonios | 195 | 90 | **90** | nėra matmenų 75; nėra gamintojo 45 |
 | sviestuvai | 704 | 627 | **548** | nėra kainos € 71; nėra matmenų 39; neįprasta kaina 6 |
 | baldai | 387 | 319 | **316** | nėra matmenų 67; neįprasta kaina 1 |
+| aplinka | 253 | 7 | **0** ⚠ | nepatikrinta 246; nėra kainos € 21; nėra matmenų 21; neįprasta kaina 2 |
 | dekoras | 86 | 69 | **69** | nėra gamintojo 17 |
 | langu-priedai | 98 | 7 | **0** ⚠ | nėra gamintojo 62; nėra kainos € 29; data neaiški 16; nepatikrinta 9 |
 | laiptu-priedai | 21 | 1 | **0** ⚠ | nėra gamintojo 20 |
 | vonios-priedai | 47 | 37 | **0** ⚠ | nėra matmenų 10; nėra gamintojo 10 |
 | virtuves-priedai | 99 | 99 | **80** | – |
+| iranga | 201 | 35 | **35** | nėra matmenų 163; nepatikrinta 14; nėra gamintojo 5; neįprasta kaina 3 |
+| inzinerija | 173 | 1 | **0** ⚠ | nepatikrinta 172; nėra matmenų 24; nėra kainos € 2; neįprasta kaina 1 |
 | fasadai | 0 | 0 | **0** ⚠ | informatorių duomenų nėra |
 | tvoros | 0 | 0 | **0** ⚠ | informatorių duomenų nėra |
 | stogai | 13 | 0 | **0** ⚠ | nėra datos 13; nepatikrinta 13; nėra gamintojo 13; nėra matmenų 9 |
+
+## Kur „matmenų“ nereikalaujama
+
+Šioms kategorijoms „nėra matmenų“ netrukdo būti tikru gaminiu (3D atitikmuo nuo matmenų nepriklauso): **sviestuvai, virtuves-priedai, vonios-priedai** (sąrašas – `MATMENYS_NEBUTINI`, `tools/variantai-lib.js`). Visoms kitoms kategorijoms reikalaujama: gamintojas, modelis, matmenys, kaina €, nuoroda, data ≤ 90 d., patikrinta „taip“.
+
+## Tipiniai variantai (ne konkretūs gaminiai)
+
+Kategorijose, kur tikrų gaminių < 10 (stogai, fasadai, tvoros, turėklai, langai, laiptai), programoje rodomi tipiniai variantai su ženkleliu „Tipinis variantas“: 3D ir kaina – pagal programos modelį ir kainyną. Skirtingų 3D rezultatų: žr. `tests/variantai-programoje.js` lentelę (tvoros – 5: modelyje tik 5 tvorų rūšys).

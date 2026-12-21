@@ -45,6 +45,8 @@
       'rooms[].ceilP': { type: 'object', note: 'lubų šablono parametrų perrašymai (apdaila-lubu-sablonai.js)' },
       'openings[].sillMat': { type: 'string|object', note: 'palangė: gaminio id (LAN-07/08 …) arba { in?: id, out?: id } – vidaus / išorės' },
       'rooms[].ceilH': { type: 'number', note: 'E13b: patalpos lubų aukštis, cm (neprivaloma; 50 … aukšto aukštis). Aukštesnės lubos – tuštuma (type void) viršutiniame aukšte virš patalpos' },
+      'rooms[].dblOf': { type: 'string', note: 'VISKAS NAMUOSE: tuštuma (type void), sukurta „Dvigubas aukštis“ virš apatinės patalpos (jos id) – p-architektura.js' },
+      'rooms[].mezzOf': { type: 'string', note: 'antresolė (type mezz) dvigubo aukščio patalpoje (apatinės patalpos id); mezzSide: n|s|w|e; items[].mezzOf – laiptai į antresolę' },
       'rooms[].secret': { type: 'boolean', note: 'E3.3: slaptas kambarys; secretKind: wall|bookcase|mirror|hatch; įėjimas – durys N.DOOR_TYPES secret-<kind> (apdaila-durys.js) su o.secretOf = kambario id arba r.hatch { x, y, w, d } cm (grindų liukas virš kambario)' },
       'items[stairs].finish': { type: 'string|object', note: 'laiptų (N.ITEMS[cat].stairs) apdaila: medžiagos id arba { tread?, riser?, rail? } – pakopos, kylis, turėklas' },
     },
