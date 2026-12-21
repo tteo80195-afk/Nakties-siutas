@@ -271,7 +271,7 @@
       };
     },
     bricks(spec) {
-      const { block, seed, mortarPx } = spec;
+      const { block, seed, mortarPx, glaze } = spec;
       const cols = 4, bw = 1 / cols, bh0 = block ? bw / 2 : bw / (spec.aspect || 3.3);
       const rows = Math.round(1 / bh0), bh = 1 / rows;
       return (u, v, o, S) => {
@@ -283,14 +283,14 @@
         const body = sstep(g, g + 1.5, dpx);
         const bid = ph2(((col % cols) + cols) % cols, row % rows, seed);
         const sp = pn(u * 180, v * 180, 180, 180, seed + 3);
-        o.m = 1 + (bid - 0.5) * (block ? 0.06 : 0.3) + (sp - 0.5) * (block ? 0.06 : 0.12);
-        o.hs = block ? 0 : (ph2(col, row, seed + 1) - 0.5) * 1.2;
+        o.m = 1 + (bid - 0.5) * (block ? 0.06 : glaze ? 0.05 : 0.3) + (sp - 0.5) * (block ? 0.06 : glaze ? 0.02 : 0.12);
+        o.hs = block || glaze ? 0 : (ph2(col, row, seed + 1) - 0.5) * 1.2;
         // kraštai šiek tiek tamsesni (degimas), paviršius su įdubimais
-        o.m *= block ? 1 : 0.92 + 0.08 * sstep(0, 6, dpx - g);
+        o.m *= block || glaze ? 1 : 0.92 + 0.08 * sstep(0, 6, dpx - g);
         const rough = pf(u, v, 24, 24, 3, seed + 11);
-        o.h = body * (0.75 + 0.25 * sstep(g, g + 3, dpx)) + body * (rough - 0.5) * 0.35 + (1 - body) * (sp - 0.5) * 0.2;
+        o.h = glaze ? body * (0.7 + 0.3 * sstep(g, g + 2.5, dpx)) - (1 - body) * 0.3 : body * (0.75 + 0.25 * sstep(g, g + 3, dpx)) + body * (rough - 0.5) * 0.35 + (1 - body) * (sp - 0.5) * 0.2;
         o.k = 1 - body;
-        o.r = (1 - body) * 0.08 + (sp - 0.5) * 0.05;
+        o.r = glaze ? (1 - body) * 0.65 : (1 - body) * 0.08 + (sp - 0.5) * 0.05;
       };
     },
     plaster(spec) {
@@ -461,7 +461,7 @@
   function floorGloss(mat) {
     if (!mat || mat.fable || mat.gloss === 'matt' || (mat.group !== 'floor' && mat.group !== 'wall' && mat.group !== 'tile' && mat.group !== 'worktop')) return null;
     const id = String(mat.id || ''), n = String(mat.name || ''), tex = mat.tex, g = glossOf(mat);
-    if (mat.group === 'wall' || mat.group === 'tile') return (tex === 'tile' || tex === 'marble') ? (g === 'semi' ? { kind: 'walltile', rough: 0.34, la: 0.35, K: 0, cr: 0.15 } : { kind: 'walltile', rough: tex === 'marble' ? 0.14 : 0.18, la: 0.42, K: 0, cr: 0.08 }) : null; // vonios / virtuvės sienų plytelės: glazūra atspindi lempas ir langus (GV zondas)
+    if (mat.group === 'wall' || mat.group === 'tile') return (tex === 'tile' || tex === 'marble' || (mat.group === 'tile' && tex === 'brick')) ? (g === 'semi' ? { kind: 'walltile', rough: 0.34, la: 0.35, K: 0, cr: 0.15 } : { kind: 'walltile', rough: tex === 'marble' ? 0.14 : 0.18, la: 0.42, K: 0, cr: 0.08 }) : null; // vonios / virtuvės sienų plytelės: glazūra atspindi lempas ir langus (GV zondas)
     if (mat.group === 'worktop') return (tex === 'stone' || tex === 'marble') && !/laminuot/i.test(n) ? { kind: 'worktop', rough: tex === 'marble' ? 0.12 : 0.16, la: 0.6, K: 0, cr: 0.06, depth: 0.3 } : /laminuot|kompakt|hpl/i.test(n) ? { kind: 'worktop-lam', rough: 0.42, la: 0, K: 0 } : null; // stalviršiai: kvarcas / granitas / keramika blizga, laminatas pusiau matinis
     if (/vinyl|vinil|-lam-|laminat|pvc/i.test(id + ' ' + n)) return null;
     if (/(^|-)epoxy|epoksid/i.test(id + ' ' + n)) return { kind: 'epoxy', rough: 0.1, la: 1, K: 0.8, R: 2.5, cr: 0.03, depth: 0.2 };
@@ -520,7 +520,7 @@
   }
   const isHexMat = (mat) => (mat.tex === 'tile' || mat.tex === 'marble') && (mat.lay === 'hex' || /šešiakamp|hexag|\bhex\b|-hex/i.test(String(mat.name || '') + ' ' + String(mat.id || '')));
   // šešiakampių plytelių skenuoto (kvadratinių plytelių) rinkinio nėra – naudojama procedūrinė šešiakampė tekstūra
-  if (typeof matHook === 'function') { const mh0 = matHook; matHook = function (name, m) { if (name === 'scanOf' && m && isHexMat(m)) return null; return mh0.apply(this, arguments); }; }
+  if (typeof matHook === 'function') { const mh0 = matHook; matHook = function (name, m) { if (name === 'scanOf' && m && (isHexMat(m) || (m.group === 'tile' && m.tex === 'brick'))) return null; return mh0.apply(this, arguments); }; }
   /** Papildomi tekstūros talpyklos raktai (a-core.js getTexture): parametrai, šešiakampis raštas – kad medžiagos su ta pačia spalva / dydžiu nesidalytų tekstūra. */
   function pbrKeyExtra(mat) { return (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (isHexMat(mat) ? '|hex' : ''); }
   function pbrSpec(mat) {
@@ -571,7 +571,9 @@
         if (lay === 'third' && gg[1] % 3) gg[1] *= 3;
         return { gen: 'tiles', world: (gg[0] * td[0]) / 100, worldV: (gg[1] * td[1]) / 100, S: 512, depth: mb ? 1.2 : 1.6, rough: mb ? 0.14 : 0.2, n: gg, groutMM: grout, tileMM: [td[0] * 10, td[1] * 10], marble: mb, layout: lay , tvar: mat.tvar};
       }
-      case 'brick': return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
+      case 'brick':
+        if (mat.group === 'tile') return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 1.8, rough: 0.2, mortarPx: 3.4, glaze: true }; // „metro“ plytelės – glazūruotos, ne klinkeris
+        return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
       // E7: procedūrinės tekstūros pakartojimas iš medžiagos įrašo (pbr.realSize, kai skenuoto rinkinio nėra), kitaip numatytasis
       case 'plaster': {
