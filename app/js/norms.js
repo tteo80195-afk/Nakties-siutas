@@ -423,9 +423,9 @@
     for (let k = 0; k < levels.length - 1; k++) {
       const a = levels[k], b = levels[k + 1];
       if (b !== a + 1) continue;
-      if (!stairs.some((s) => s.level === a)) add('klaida', 'stairs', 'Nėra laiptų: ' + N.levelName(a) + ' → ' + N.levelName(b),
+      if (!stairs.some((s) => s.level === a)) add('klaida', 'stairs', (b > 0 ? N.levelName(b) : N.levelName(a)) + ' nepasiekiamas – nėra laiptų',
         'Tarp aukštų turi būti laiptai. Laiptai dedami apatiniame aukšte ir veda į viršutinį.',
-        `Atidarykite ${N.levelName(a).toLowerCase()}, „Baldai“ → „Laiptai“ ir padėkite laiptus koridoriuje.`, a);
+        `Spauskite „Pridėti laiptus“ arba atidarykite ${N.levelName(a).toLowerCase()}, „Baldai“ → „Laiptai“ ir padėkite laiptus koridoriuje.`, a, null, { fx: { k: 'addstair', li: a } });
     }
     stairs.forEach((s) => {
       const c = N.ITEMS[s.cat];
@@ -1818,6 +1818,7 @@
     if (x.k === 'consent') return p.site ? 'Bus kaimyno sutikimas' : null;
     if (x.k === 'doors') { const P = doorPlan(p); if (!P.length) return null; const e = P.filter((q) => N.DOOR_TYPES[q.o.type].ext).length; return P.length === 1 ? (e ? 'Pridėti lauko duris' : 'Pridėti trūkstamas duris') : `Pridėti trūkstamas duris (${P.length})`; }
     if (x.k === 'addwin') { const o = winPlan(p, x.room); return o ? `Pridėti langą ${o.w}×${o.h}` : null; }
+    if (x.k === 'addstair') return N.autoStair && N.autoStair(p, x.li) ? 'Pridėti laiptus' : null;
     if (x.k === 'kitchen') return kitchenPlan(p) ? 'Svetainę paversti virtuve su svetaine' : null;
     if (x.k === 'delwall') return (p.walls || []).some((w) => w.id === x.id) ? 'Ištrinti pertvarą' : null;
     return null;
@@ -1840,6 +1841,7 @@
     else if (x.k === 'consent') p.site.consent = true;
     else if (x.k === 'doors') doorPlan(p).forEach((q) => p.openings.push(q.o));
     else if (x.k === 'addwin') p.openings.push(winPlan(p, x.room));
+    else if (x.k === 'addstair') { const it = N.autoStair(p, x.li); if (!it) return false; p.items.push(it); }
     else if (x.k === 'kitchen') {
       const r = kitchenPlan(p), T = N.ROOM_TYPES.kitchen, old = N.ROOM_TYPES[r.type] || {};
       if (!r.name || r.name === old.name || r.name.startsWith(old.name + ' ')) r.name = 'Virtuvė su svetaine';

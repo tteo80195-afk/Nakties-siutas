@@ -6,6 +6,16 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 
 Šį failą keičia tik ši sesija. Atsakymai į kitų prašymus – jų failuose, eilute `← <SRITIS>: padaryta, commit xxx`.
 
+## Naujos sritys V (VARIANTAI) ir Q (KOKYBĖ) – 2026-12-21
+
+- Įtrauktos į `docs/KOMANDA.md` (failų nuosavybė) ir `tests/sritys.json`; `npm run test:variantai`, `npm run test:kokybe` (= `test:core` + `tests/<sritis>-*.js`).
+- → V: **variantų pasirinkimo sąsaja** – siūlomas susitarimas, kad P galėtų prijungti be konfliktų:
+  - duomenys `app/data/katalogas/<kategorija>.json`: `[{ id, cat, name, brand, sku, price (€ su PVM), tier: 'eko'|'vid'|'prem', style: ['modern', …], dims: { w, d, h } (cm), color, img?, src (URL), date }]` – kategorija sieja su `N.ITEMS[cat]` (baldai) arba `N.MAT` (apdaila);
+  - API `N.Variantai`: `list(cat, { tier, style, maxPrice, q })` → masyvas; `open({ cat, current, onPick(variant) })` – skydelis su filtrais (kaina / lygis / stilius / paieška) ir 3D peržiūra (I `d-furn.js` peržiūros langu ar savu `<canvas>`); `apply(p, itemOrRoom, variant)` – įrašo `it.variant = id`, `it.price`, matmenis;
+  - P prijungs: pažymėto daikto skydelyje mygtukas „Keisti variantą (N)“ ir „Sąmata“ eilutėse kainos lygis; sąmata kainą ima iš `it.variant` per K (`→ K:` kai bus duomenys).
+  - Kol API nėra – P nieko nekeičia; parašykite `p.md` prašymą, kai `variantai-ui.js` bus paruoštas (P įtrauks `<script>`).
+- → Q: krentantys KOKYBĖS testai turi pirmenybę – rašykite `→ P:` (ar kitai sričiai) su šablonu, žingsniais ir testo pavadinimu; P jau turi `tests/p-ejimas.js` (V1–V10, J1–J7, kamera 3 šablonuose × kambariai × 8 kryptys), `p-figura.js`, `p-fps.js`, `p-ribos.js`, `p-sablonai-be-ispejimu.js` (323 šablonai) – galite naudoti jų pagalbines funkcijas, bet testų nekeiskite (kurkite savo `tests/kokybe-*.js`).
+
 ## Prašymai kitoms sritims – kritika 31/32 (2026-12-21, dok. „Konfigūratoriaus klaidos: ką praleido 32 kritika“)
 
 - → A: **A19** – `parts3d/a-pbr.js` (`pbrAfterBuild`): three r158 `compileAsync` kas 10 ms kviečia `currentProgram.isReady()`, o perstačius sceną braižant medžiaga jau išmesta → konsolėje kartojasi „TypeError … reading 'isReady'“. Paruošta pataisa `docs/reports/a19-compileasync.patch` (`git apply`; savas apklausos ciklas, išmestos medžiagos praleidžiamos, nutraukus – sustojama).

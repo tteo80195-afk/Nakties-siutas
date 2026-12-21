@@ -5,5 +5,7 @@
   "isore": ["modulis-c", "modulis-c2", "stiliaus-paketai", "stogo-nuolydis", "v2-stogai", "tikslumas-stogai"],
   "aplinka": ["augalai.node", "b-augalai", "b-pirkiniai", "b-sodas", "b-sodo-braizymas", "b-sodo-redagavimas", "e8-aplinka", "saules-valandos", "reglamentas", "tikslumas-baseinas"],
   "kainos": ["kaina-nedingsta", "kainu-neapibreztumas", "kainu-prielaidos", "t33-viena-kaina", "viena-kaina", "simuliacija", "v2-bom", "v2-takeoff", "rangovas", "tikslumas-samata", "tikslumas-zinarastis", "kiekiu-pagrindimas", "elektra-samata"],
+  "variantai": [],
+  "kokybe": [],
   "p": ["_load", "v2-schema", "v2-derive", "v2-perdangos", "t32-plotai", "t34-tarpatramis", "ui-zonos", "tab-fokusas", "misija", "radiniai-c", "scenarijai-08-10", "bc-perziura", "katgfx-branduolys", "katgfx-worker", "i18n-en-ikelimas", "ui-tekstai", "golden"]
 }

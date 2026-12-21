@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* npm run test:<sritis> – srities testai (tests/sritys.json + tests/<sritis>-*.js), po vieną, su laiko riba.
-   Naudojimas: node tools/test-sritis.js <interjeras|apdaila|isore|aplinka|kainos|p> */
+   Naudojimas: node tools/test-sritis.js <interjeras|apdaila|isore|aplinka|kainos|variantai|kokybe|p> */
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const R = path.join(__dirname, '..'), T = path.join(R, 'tests');
 const area = process.argv[2];

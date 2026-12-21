@@ -32,6 +32,10 @@ Taip pat – kol nepaskirta kitaip – brėžiniai, PDF, eksportas, normos, inž
 
 **K:** `prices*.js`, `site-prices.js`, `price-unc.js`, `estimate.js`, `quantities.js`, `qbasis.js`, `schedule*.js`, `trades.js`, `simui.js`, `core/pricebook.js`, `core/live-price.js`, `core/price-summary.js`, `core/assemblies-data.js`; `parts3d/g-video.js`, `parts3d/g-statyba.js`; `data/schedule`, `data/assemblies`, `data/orders`.
 
+**V (VARIANTAI, šaka `darbas/variantai`):** produktų katalogo duomenys `app/data/katalogas/*.json`, informatorių CSV importas su validacija (`tools/variantai-*.js`, `app/js/variantai-*.js`), variantų ir kainų lygių duomenys (≥ 10 variantų ir 3 kainos lygiai kiekvienai kategorijai); testai `tests/variantai-*.js`. Variantų pasirinkimo sąsaja (filtrai kaina / stilius, 3D peržiūra) – `app/js/variantai-ui.js` kuria V, į P failus (`app.js`, `ui-*.js`, `index.html`) jungia P pagal prašymą; esamas I katalogas (`catalog*.js`, `kat-*.js`) lieka I – V jį papildo per duomenis ir prašymus.
+
+**Q (KOKYBĖ, šaka `darbas/kokybe`):** elgsenos testai `tests/kokybe-*.js` ir jų pagalbiniai `tests/kokybe/*` (visi 323 šablonai, kiauros sienos, kamera, laiptai, ribos, z-fighting, FPS, „durni dizainai“ fuzz), `npm run test:kokybe`; programos kodo nekeičia – radinius rašo prašymais savininkams (`→ P:`, `→ I:` …). Krentantys KOKYBĖS testai turi pirmenybę prieš naujas funkcijas.
+
 Nepaminėtas failas priklauso **P**. Naujus failus savininkas kuria savo srityje ir pavadinimą pradeda srities žodžiu (pvz. `apdaila-parketas.js`, `data/materials/parketas-*.json`).
 
 ## 3. Bendri failai – kaip keisti be konfliktų
@@ -45,7 +49,7 @@ Nepaminėtas failas priklauso **P**. Naujus failus savininkas kuria savo srityje
 ## 4. Šakos ir suliejimas
 
 - Darbinė pagrindinė šaka: `naktis-cedreo`. Į `main` niekas nepushina.
-- Kiekviena sesija dirba savo šakoje: `darbas/p`, `darbas/interjeras`, `darbas/apdaila`, `darbas/isore`, `darbas/aplinka`, `darbas/kainos`.
+- Kiekviena sesija dirba savo šakoje: `darbas/p`, `darbas/interjeras`, `darbas/apdaila`, `darbas/isore`, `darbas/aplinka`, `darbas/kainos`, `darbas/variantai`, `darbas/kokybe`.
 - Prieš darbo pradžią ir kas ~2 val. – `git pull --rebase origin naktis-cedreo` į savo šaką.
 - Sulieja **tik P**: patikrina, ar pakeisti tik savininko failai, paleidžia pilną patikrą, tada sulieja į `naktis-cedreo`.
 - Commit pranešimas: `[SRITIS] trumpai ką` (pvz. `[APDAILA] parketas: 12 tipų × 6 spalvos`).

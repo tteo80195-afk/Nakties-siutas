@@ -12,7 +12,9 @@
     "test:apdaila": "node tools/test-sritis.js apdaila",
     "test:isore": "node tools/test-sritis.js isore",
     "test:aplinka": "node tools/test-sritis.js aplinka",
-    "test:kainos": "node tools/test-sritis.js kainos"
+    "test:kainos": "node tools/test-sritis.js kainos",
+    "test:variantai": "node tools/test-sritis.js variantai",
+    "test:kokybe": "node tools/test-sritis.js kokybe"
   },
   "keywords": [],
   "author": "",
