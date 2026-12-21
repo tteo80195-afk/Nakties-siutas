@@ -15,10 +15,14 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('nk-mission-off', '1'); });
   await pg.reload(); await pg.waitForTimeout(1000);
-  const src = JSON.parse(fs.readFileSync(path.join(root, 'data', 'katalogas', 'fable-saltinis.json'), 'utf8')).irasai.filter((e) => ['Grindys', 'Sienos', 'Lubos'].includes(e.kategorija));
+  const src = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'fable-saltinis.json'), 'utf8')).irasai.filter((e) => ['Grindys', 'Sienos', 'Lubos'].includes(e.kategorija));
   const nVar = src.reduce((s, e) => s + e.variantai.length, 0);
   const a = await pg.evaluate(() => { const T = N.APDAILA.fableTypes || [], ms = Object.values(N.MAT).filter((m) => m.tex === 'fable'); return { types: T.length, mats: ms.length, groups: [...new Set(ms.map((m) => m.group))].sort().join(','), noPrice: ms.filter((m) => !(N.Core.PriceBook.unit(m.price, m.mult).t > 0)).length, ft: !!window.FableTekstura }; });
-  chk(a.types === src.length && a.mats === nVar, `visi FABLE paviršių tipai ir spalvos įkelti kaip N.MAT (${src.length} tipų, ${nVar} spalvų)`, JSON.stringify(a));
+  chk(a.types >= src.length + 8 && a.mats >= nVar, `visi FABLE paviršių tipai ir spalvos įkelti kaip N.MAT (šaltinyje ${src.length} tipų, ${nVar} spalvų; programoje ${a.types} / ${a.mats})`, JSON.stringify(a));
+  const per = await pg.evaluate(() => (N.APDAILA.fableTypes || []).map((t) => [t.id, t.colors]).filter(([, n]) => n < 10));
+  chk(per.length === 0, 'kiekvienas paviršiaus tipas turi ≥ 10 skirtingų variantų', JSON.stringify(per.slice(0, 5)));
+  const ids8 = await pg.evaluate(() => ['grindys-epoksidas-3d', 'grindys-parketo-mozaika', 'grindys-meniskas-parketas', 'grindys-masyvo-lentos', 'grindys-klinkerio-plyteles', 'grindys-terasine-termomediena', 'sienos-travertino-tinkas', 'sienos-stiklo-blokeliai'].filter((id) => !(N.APDAILA.fableTypes || []).some((t) => t.katalogas === id)));
+  chk(ids8.length === 0, 'papildomi tipai (epoksidas 3D, parketo mozaika, meniškas parketas, masyvo lentos, klinkeris, termomediena, travertinas, stiklo blokeliai)', JSON.stringify(ids8));
   chk(a.groups === 'ceil,floor,wall' && a.noPrice === 0 && a.ft, 'grupės floor / wall / ceil, visos turi kainą, FableTekstura įkelta', JSON.stringify(a));
   const pr = await pg.evaluate((ids) => ids.map((id) => { const m = N.MAT['fb-' + id + '-1'], u = N.Core.PriceBook.unit(m.price, m.mult); return [id, Math.round(u.t * 10) / 10]; }), src.map((e) => e.id));
   const bad = pr.filter(([id, t], i) => Math.abs(t - src[i].kainos.vidutinis) > Math.max(0.6, src[i].kainos.vidutinis * 0.01));
