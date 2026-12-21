@@ -12,7 +12,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const env = Object.assign({}, process.env, { OUT }, process.env.KOKYBE_VISI === '1' ? {} : { KOKYBE_GREITAI: '1' });
 const FULL = process.env.KOKYBE_VISI === '1';
 // pilnai (13:50 galutinis): ilgiausi pirmi; vaikščiojimas – vidutinė imtis (8 šablonai; pilna – ~40 min)
-const TESTS = FULL ? [['kokybe-fuzz', '33', '500'], ['kokybe-pasiekiamumas'], ['kokybe-sablonai'], ['kokybe-kliutys'], ['kokybe-vaikscioti', { KOKYBE_VISI: '' }], ['kokybe-kritika31'], ['kokybe-ribos'], ['kokybe-kolonos'], ['kokybe-sprintas'], ['kokybe-variantai'], ['kokybe-katalogas-dialogas'], ['kokybe-namas-matomas'], ['kokybe-telefonas'], ['kokybe-golden']] : [['kokybe-vaikscioti'], ['kokybe-sablonai'], ['kokybe-pasiekiamumas'], ['kokybe-fuzz', '33', process.env.KOKYBE_VISI === '1' ? '500' : '60'], ['kokybe-kliutys'], ['kokybe-sprintas'], ['kokybe-kolonos'], ['kokybe-ribos'], ['kokybe-kritika31'], ['kokybe-variantai'], ['kokybe-telefonas'], ['kokybe-namas-matomas'], ['kokybe-katalogas-dialogas'], ['kokybe-golden']];
+const TESTS = FULL ? [['kokybe-fuzz', '33', '500'], ['kokybe-pasiekiamumas'], ['kokybe-sablonai'], ['kokybe-kliutys'], ['kokybe-vaikscioti', { KOKYBE_VISI: '' }], ['kokybe-kritika31'], ['kokybe-ribos'], ['kokybe-kolonos'], ['kokybe-sprintas'], ['kokybe-variantai'], ['kokybe-katalogas-dialogas'], ['kokybe-namas-matomas'], ['kokybe-telefonas'], ['kokybe-sablonu-galerija'], ['kokybe-golden']] : [['kokybe-vaikscioti'], ['kokybe-sablonai'], ['kokybe-pasiekiamumas'], ['kokybe-fuzz', '33', process.env.KOKYBE_VISI === '1' ? '500' : '60'], ['kokybe-kliutys'], ['kokybe-sprintas'], ['kokybe-kolonos'], ['kokybe-ribos'], ['kokybe-kritika31'], ['kokybe-variantai'], ['kokybe-telefonas'], ['kokybe-namas-matomas'], ['kokybe-katalogas-dialogas'], ['kokybe-sablonu-galerija'], ['kokybe-golden']];
 // BAIGTA eilutė → [testas, kritimo pranešimo šablonas]
 const ROWS = [
   ['1', 'V1 kiaurai sienas', 'kokybe-vaikscioti', /^\(1\)/], ['2', 'N1 slaptos durys', 'kokybe-kritika31', /^\(N1\)/], ['2a', 'N2 pro slaptas duris', 'kokybe-pasiekiamumas', /^\(2\)/],
@@ -25,6 +25,7 @@ const ROWS = [
   ['22', 'namas matomas 3D iš viršaus ir lauke', 'kokybe-namas-matomas', /./],
   ['23', 'katalogo langas uždarius neblokuoja (kaip yra)', 'kokybe-katalogas-dialogas', /^\[kaip yra\]/],
   ['23b', 'katalogo langas – be Fable CSS', 'kokybe-katalogas-dialogas', /^\[be Fable CSS\]/],
+  ['24', 'šablonai rodomi visi, derinių ≥ 5', 'kokybe-sablonu-galerija', /./],
   ['k31', 'kritika 31: 0 m², ant kito, aukšto trynimas, trikampis', 'kokybe-kritika31', /^\((Z|A|T)\)/], ['g', 'auksiniai vaizdai', 'kokybe-golden', /./],
 ];
 const run = (a) => new Promise((res) => {
