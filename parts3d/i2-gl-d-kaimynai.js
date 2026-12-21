@@ -246,7 +246,7 @@
       obox(pole, [hc[0] * 100, hc[1] * 100], [ax, az], [-az, ax], -35, 35, -16, 16, g + 6.98, g + 7.1, 'nNuUt');
       obox(lens, [hc[0] * 100, hc[1] * 100], [ax, az], [-az, ax], -30, 30, -12, 12, g + 6.96, g + 6.98, 'b');
     });
-    const old = c.view.root.children.filter((o) => o.userData && o.userData.part === 'env-lamps' && !o.userData.gl);
+    const old = c.view.root.children.filter((o) => o.userData && o.userData.part === 'env-lamps' && !o.userData.glL);
     const had = c.view._glNbHad; if (old.length) had.lamps = true;
     if (lamps.length && had.lamps) { old.forEach((o) => { c.view.root.remove(o); o.geometry && o.geometry.dispose(); }); add(mesh(pole.geo(), A.mPole, 'env-lamps')); add(mesh(lens.geo(), A.mLens, 'env-lamps')); }
     // automobiliai: pastatyti prie priešingo šaligatvio ir šalia vartų (ne vartuose)
@@ -290,7 +290,7 @@
   function mesh(g, mat, part) {
     if (!g) return null;
     const m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true;
-    Object.assign(m.userData, { disposable: true, stage: 'ground', part, gl: 1 });
+    Object.assign(m.userData, { disposable: true, stage: 'ground', part, glL: 1 });
     return m;
   }
 
@@ -310,7 +310,7 @@
       mSign: (() => { const k = 'sign'; if (!PM.has(k)) { const m = new T.MeshStandardMaterial({ map: signTex(), roughness: 0.4, side: T.DoubleSide }); m.userData.cached = true; PM.set(k, m); } return PM.get(k); })(),
       mMail: plain('#2f5d3a', { roughness: 0.5, metalness: 0.4 }), mBin: plain('#3e4a3f', { roughness: 0.7 }),
     };
-    const old = view.root.children.filter((o) => o.userData && o.userData.part === 'env-neighbors' && !o.userData.gl);
+    const old = view.root.children.filter((o) => o.userData && o.userData.part === 'env-neighbors' && !o.userData.glL);
     const had = view._glNbHad || (view._glNbHad = {}); if (old.length) had.nb = true;
     if (had.nb) {
       const list = (view.env && view.env.houses) || houses(c);
