@@ -78,9 +78,9 @@ function staticCheck() {
 
   /* 3. 2D langelis: dydis tempiant, suskleidimas, prisiminimas */
   const rs = await R('#inRs');
-  await pg.mouse.move(rs.l + rs.w / 2, rs.t + rs.h / 2); await pg.mouse.down(); await pg.mouse.move(rs.l + rs.w / 2 - 120, rs.t + rs.h / 2 + 90, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(400);
+  await pg.mouse.move(rs.l + rs.w / 2, rs.t + rs.h / 2); await pg.mouse.down(); await pg.mouse.move(rs.l + rs.w / 2 - 60, rs.t + rs.h / 2 + 50, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(400); // numatytas langelis mažesnis (kritikas 1440×900) – mažinama 60 × 50
   let g = await geo();
-  chk(Math.abs(g.cv.w - (g0.cv.w - 120)) <= 3 && Math.abs(g.cv.h - (g0.cv.h - 90)) <= 3 && g.cv.l === g0.cv.l && g.cv.b === g0.cv.b, 'tempiant rankenėlę langelis mažėja (plotis −120, aukštis −90), kairys apatinis kampas lieka', JSON.stringify(g.cv));
+  chk(Math.abs(g.cv.w - (g0.cv.w - 60)) <= 3 && Math.abs(g.cv.h - (g0.cv.h - 50)) <= 3 && g.cv.l === g0.cv.l && g.cv.b === g0.cv.b, 'tempiant rankenėlę langelis mažėja (plotis −60, aukštis −50), kairys apatinis kampas lieka', JSON.stringify(g.cv));
   const svgW = await pg.evaluate(() => Math.round(document.querySelector('#svg').getBoundingClientRect().width));
   chk(Math.abs(svgW - g.cv.w) <= 3, 'planas (#svg) užpildo langelį po dydžio pakeitimo', svgW + ' / ' + g.cv.w);
   const ls1 = await pg.evaluate(() => JSON.parse(localStorage.getItem('nk-inset') || 'null'));

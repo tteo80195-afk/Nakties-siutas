@@ -130,3 +130,15 @@ main.inoff #inbar{gap:8px}
 }
 @keyframes msup{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.mshead,#floors,#dock,.cv,.panel{animation:none!important}}
+
+/* Kritikas (1440 × 900): 3D mygtukai – vienoje eilutėje (antriniai – tik piktograma, pavadinimas – title), 2D langelis mažesnis (ui-shell.js) */
+@media (min-width:900px) and (max-width:1680px){
+  #main .v3bar .vb:not([data-cam])>span,#main .v3bar .vb:not([data-cam]) .lbl{display:none}
+  #main .v3bar #v3cam .vb{padding-left:7px;padding-right:7px}
+  #main .v3bar{flex-wrap:nowrap;gap:4px}
+  #main .v3bar>*{flex:none}
+  #main .v3bar #v3cam{flex-wrap:nowrap}
+  #main .v3bar .vb{white-space:nowrap}
+  #main .v3bar>.vb:not(.vtx){padding-left:7px;padding-right:7px}
+}
+#main .v3bar [hidden]{display:none!important} /* „Ištrauk mane“, ūgis – tik vaikštant (hidden nugalėdavo .vb display) */

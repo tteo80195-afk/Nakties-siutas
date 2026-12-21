@@ -2,6 +2,7 @@
    Plano x → three x, plano y → three z, aukštis → three y. Three vienetai – metrai. */
 (function () {
   const N = (window.N = window.N || {});
+  N.WALK_OBST = N.WALK_OBST || []; // ėjimo kliūtys iš kitų sričių (e-view.js walkData)
   const T = window.THREE;
   if (!T) { console.warn('THREE nerastas'); return; }
   const G = N.G;
@@ -2649,6 +2650,7 @@ vec3 NamasAgX( vec3 color ) {
       const oN = fSpan ? FZ.outward(p, li, w) : null, sgOut = oN ? (oN[0] * n[0] + oN[1] * n[1] > 0 ? 1 : -1) : 0; // išorinė pusė
       const t = w.t;
       const hcm = w.ext ? L.height + L.slab : L.height;
+      const hasUp = !!N.getLevel(p, li + 1);
       const mid = [w.a[0] + u[0] * Lw / 2, w.a[1] + u[1] * Lw / 2];
       const off = t / 2 + 15;
       const rPos = roomAt(rooms, [mid[0] + n[0] * off, mid[1] + n[1] * off]);
@@ -2685,7 +2687,9 @@ vec3 NamasAgX( vec3 color ) {
           pn: raw, nn: raw,
           end0: in0 ? null : raw,
           end1: in1 ? null : raw,
-          top: pc.kind === 'below' ? reveal : raw,
+          // Kokybė 10: sienos viršus po aukštesnio aukšto perdanga (išorinė siena iki perdangos viršaus, rūsio – iki 1 a. grindų) nematomas
+          // ir sutaptų su perdangos viršumi (z-fighting) – nebraižomas
+          top: pc.kind === 'below' ? reveal : hasUp && pc.y1 >= hcm - 0.5 && (w.ext || basement) ? null : raw,
           bot: pc.kind === 'above' ? reveal : null,
         });
         // angokraštis tik angos aukštyje – kitaip iš toli fasade matosi plona balta linija per visą sienos aukštį
@@ -2761,8 +2765,9 @@ vec3 NamasAgX( vec3 color ) {
         }
         const piles = !hasBase && p.exterior.foundation === 'PAM-03';
         const yBot = hasBase ? TERRAIN_Y - 0.05 : piles ? -0.3 : Math.min(TERRAIN_Y, gmin) - 0.05;
-        batch.obox(pm, w.a, u, n, -e0, Lw + e1, -t / 2, t / 2, yBot, -0.0, {
-          pn: outSg > 0 ? pl : raw, nn: outSg < 0 ? pl : raw, end0: pl, end1: pl, bot: piles ? raw : null,
+        const tp = hasBase ? t / 2 + 0.8 : t / 2; // Kokybė 10: su rūsiu cokolis 8 mm storesnis už rūsio sieną ir fasadą (kitaip plokštumos sutampa)
+        batch.obox(pm, w.a, u, n, -e0, Lw + e1, -tp, tp, yBot, -0.0, {
+          pn: outSg > 0 ? pl : raw, nn: outSg < 0 ? pl : raw, end0: e0 > 0 ? null : pl, end1: e1 > 0 ? null : pl, bot: piles ? raw : null, // kampe galas kitame cokolyje
         });
         if (piles && !pileCtx) pileCtx = { pm }; // poliai – po ciklo, pagal N.Core.piles (S5)
       }
@@ -3048,6 +3053,8 @@ vec3 NamasAgX( vec3 color ) {
         if (o.kind === 'window') buildWindow(grp, o, dims, p);
         else buildDoor(grp, o, dims, p);
       } catch (e) { console.error('Anga', e); }
+      // Kokybė 10 (z-fighting): rėmas / stakta neturi sutapti su sienos angokraščiais – visa anga 3 mm siauresnė ir žemesnė iš kiekvienos pusės
+      if (dims.w > 0.05 && dims.h > 0.05) { grp.scale.set((dims.w - 0.006) / dims.w, (dims.h - 0.006) / dims.h, 1); grp.position.y += 0.003; }
       // sujungiame pagal medžiagą – mažiau piešimo kvietimų
       try {
         // V8 / N2: durų varčios (doorPivot) sujungiamos atskirai ir lieka ant vyrių – ėjimo režime jos atsidaro (e-view.js _doorsTick)
@@ -3319,8 +3326,9 @@ vec3 NamasAgX( vec3 color ) {
       const R = S.beamRow(b), L = G.dist(b.a, b.b);
       if (L < 1) return;
       const u = [(b.b[0] - b.a[0]) / L, (b.b[1] - b.a[1]) / L], h = M((R.hMm || 200) / 10), w = M((R.bMm || 200) / 10);
-      const y1 = M(top(b.level)) - 0.004;
-      add(new T.BoxGeometry(M(L), h, w), R.mat === 'glulam' ? wood : steel, M((b.a[0] + b.b[0]) / 2), y1 - h / 2, M((b.a[1] + b.b[1]) / 2), Math.atan2(-u[1], u[0]),
+      // Kokybė 10: sijos viršus 4 mm perdangoje (ne ties lubų plokštuma – kitaip z-fighting); matoma dalis po lubomis ta pati
+      const y1 = M(top(b.level)) + 0.004;
+      add(new T.BoxGeometry(M(L), h + 0.008, w), R.mat === 'glulam' ? wood : steel, M((b.a[0] + b.b[0]) / 2), y1 - (h + 0.008) / 2, M((b.a[1] + b.b[1]) / 2), Math.atan2(-u[1], u[0]),
         { stage: 'shell', level: b.level, part: 'beam', pick: { kind: 'support', id: b.id } });
       nb++;
     });
@@ -9296,6 +9304,11 @@ vec3 NamasAgX( vec3 color ) {
         const S = p.site, c4 = [[S.x, S.y], [S.x + S.w, S.y], [S.x + S.w, S.y + S.d], [S.x, S.y + S.d]];
         for (let k = 0; k < 4; k++) segs.push({ a: c4[k], b: c4[(k + 1) % 4], r: 5, fence: true });
       }
+      // Kitų sričių kliūtys (Aplinka – tvoros, vartai; Vidus – turėklai): N.WALK_OBST.push((p, li) => ({ segs: [{ a:[x,y], b:[x,y], r }], boxes: [{ c, u, hw, hd }] }))
+      //   segs – plonos kliūtys (r – pusė storio, cm); boxes – stačiakampės (centras, kryptis u, pusės pločio / gylio). Klaida vienoje – kitos veikia.
+      for (const fn of N.WALK_OBST || []) {
+        try { const o = fn(p, li) || {}; (o.segs || []).forEach((q) => q && q.a && q.b && segs.push({ a: q.a, b: q.b, r: q.r || 3, obst: true })); (o.boxes || []).forEach((q) => q && q.c && boxes.push({ c: q.c, u: q.u || [1, 0], hw: q.hw || 10, hd: q.hd || 10, id: q.id || null })); } catch (e) { console.warn('WALK_OBST', e); }
+      }
       // V3: laiptai (šio aukšto ir kylantys iš apačios) – „spustelėk ir eik“ maršrutui kliūtis (į kitą aukštą – tik paspaudus kitą aukštą)
       const sboxes = p.items.filter((it) => (it.level === li || it.level === li - 1) && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs).map((it) => { const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180; return { c: [it.x, it.y], u: [Math.cos(a), Math.sin(a)], hw: dd.w / 2, hd: dd.d / 2, id: it.id }; });
       W.set(li, { segs, doors, heads, boxes, sboxes, loops: g.loops, rooms: g.rooms, stairs: p.items.filter((it) => it.level === li && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs) });
@@ -10026,12 +10039,12 @@ vec3 NamasAgX( vec3 color ) {
       const tf = w.tfy != null ? w.tfy : this._floorAt(w.x, w.y, w.level).y;
       if (Math.abs(tf - w.fy) > 0.001) { w.fy += (tf - w.fy) * Math.min(1, dt * 12); moved = true; }
       else w.fy = tf;
-      if (w.level > lv0) { this._stairTop(); w.topChk = 3; } // J5: užlipus – žvilgsnis į laisvą pusę, ne į sieną
+      if (w.level > lv0) { this._stairTop(false, !!(f || s)); w.topChk = 3; } // einant (klavišai) – nesukama dar laiptuose (kitaip įeinama į angos kraštą) // J5: užlipus – žvilgsnis į laisvą pusę, ne į sieną
       else if (w.topChk && !w.turn) { // J5: dar kartą – nulipus nuo paskutinės pakopos (iš tikros vietos), jei priekyje vis tiek siena
         w.topChk -= dt;
         if (w.topChk <= 0 || w.level !== lv0) w.topChk = 0;
-        else if (!this._onStairs(w.x, w.y, w.level - 1)) { if (!w.path) { w.topChk = 0; this._stairTop(true); } }
-        else if (!(f || s) && !w.path && w.topO) w.path = [w.topO.slice()]; // sustota paskutinėse pakopose – užlipama iki aikštelės (ne stovima angoje)
+        else if (!this._onStairs(w.x, w.y, w.level - 1)) { if (!w.path && (f || s || w.topAuto)) { w.topChk = 0; w.topAuto = false; this._stairTop(true); } } // sustojus pačiam – kamera nesukama
+        else if (!(f || s) && !w.path && w.topO && Math.hypot(w.topO[0] - w.x, w.topO[1] - w.y) > 20) { w.path = [w.topO.slice()]; w.topAuto = true; } // sustota paskutinėse pakopose – užlipama iki aikštelės (ne stovima angoje)
       }
       if (w.turn) { // J5: švelnus pasukimas (≈ 0,6 s); pajudinus pelę – nutraukiamas
         let da = w.turn.to - w.yaw; da = Math.atan2(Math.sin(da), Math.cos(da));
@@ -10050,7 +10063,7 @@ vec3 NamasAgX( vec3 color ) {
       return moved;
     }
     /** J5: laiptų viršuje – jei priekyje < 1,2 m laisvos vietos, žvilgsnis sklandžiai pasukamas į laisviausią kryptį (arčiausiai dabartinės). */
-    _stairTop(here) {
+    _stairTop(here, dry) {
       const w = this.walk, R = 26;
       // vertinama nuo laiptų viršutinio galo (ne nuo vietos, kur pasikeitė aukštas – ji dar laiptuose)
       let o = [w.x, w.y];
@@ -10066,7 +10079,7 @@ vec3 NamasAgX( vec3 color ) {
       if (here) o = [w.x, w.y]; else w.topO = o;
       const free = (a, d) => this._clearPath(o, [o[0] + Math.cos(a) * d, o[1] + Math.sin(a) * d], w.level, R);
       const reach = (a) => { let d = 0; while (d < 320 && free(a, d + 20)) d += 20; return d; };
-      if (reach(w.yaw) >= 200) return;
+      if (dry || reach(w.yaw) >= 200) return;
       // laisviausia kryptis (iki 3,2 m), mažesnis posūkis – geriau
       let best = null;
       // atgal laiptais žemyn nesukama (anga – ne laisva vieta)
@@ -10414,8 +10427,11 @@ vec3 NamasAgX( vec3 color ) {
     doorToggle() {
       const ctx = this.ctx, w = this.walk;
       if (!ctx || !ctx._doors || this.mode !== 'walk') return false;
+      // N2: pirmiausia – slaptos durys, kurių užuomina rodoma („E – atidaryti“), tada bet kurios slaptos šalia, tik tada artimiausios paprastos
+      //   (vyrių taškas – ne varčios vidurys, todėl „artimiausios“ dažnai būdavo kitos durys)
+      const rank = (d) => { const sec = d.o.userData.doorPivot && d.o.userData.doorPivot.secret; return sec && sec === this._nearSec ? 0 : sec ? 1 : 2; };
       let best = null;
-      for (const d of ctx._doors) { const dd = Math.hypot(d.p.x * 100 - w.x, d.p.z * 100 - w.y); if (Math.abs(d.p.y - w.fy) < 1.5 && dd < 200 && (!best || dd < best.dd)) best = { d, dd }; }
+      for (const d of ctx._doors) { const dd = Math.hypot(d.p.x * 100 - w.x, d.p.z * 100 - w.y), rk = rank(d); if (Math.abs(d.p.y - w.fy) < 1.5 && dd < 200 && (!best || rk < best.rk || (rk === best.rk && dd < best.dd))) best = { d, dd, rk }; }
       if (!best) return false;
       best.d.force = best.d.cur > 0.5 ? 0 : 1;
       this.dirty = true;

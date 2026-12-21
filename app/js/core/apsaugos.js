@@ -762,8 +762,18 @@
       automatiškai (N.autoStair – kaip mygtukas „Pridėti laiptus“). Vietos nėra, antžeminis aukštas ar tuščias aukštas – A6 įspėjimas. */
   function enforceAccess(p) {
     if (!snap || snap.id !== p.id || !N.autoStair) return;
-    const fresh = p.rooms.filter((r) => okRoom(r) && !isOut(r) && !snap.R.has(r.id));
+    let fresh = p.rooms.filter((r) => okRoom(r) && !isOut(r) && !snap.R.has(r.id));
     if (!fresh.length) return;
+    // rūsio kambarys – tik po namu (po aukštesnio aukšto patalpomis, ±0,3 m): kitaip nepadedamas
+    const kill = new Set();
+    fresh.forEach((r) => {
+      if (!(r.level < 0)) return;
+      const sup = p.rooms.filter((q) => okRoom(q) && !isOut(q) && q.level > r.level && q.level <= 0 && !kill.has(q.id)).map((q) => q.pts); // po bet kuriuo aukštesniu požeminiu ar 1 aukštu
+      if (sup.length && samples(r.pts).every((q) => sup.some((P) => G().inPoly(q, P) || edgeDist(q, P) <= 30))) return;
+      kill.add(r.id);
+      stairMsgs.push({ text: tr('„{n}“ nepadėtas – rūsys statomas tik po namu (po aukščiau esančiomis patalpomis).', { n: rName(r) }) });
+    });
+    if (kill.size) { p.rooms = p.rooms.filter((r) => !kill.has(r.id)); p._rev = (p._rev || 0) + 1; fresh = fresh.filter((r) => !kill.has(r.id)); if (!fresh.length) return; }
     for (const iss of stairIssues(p)) {
       if (iss.kind !== 'nostair' || iss.a >= 0 || !fresh.some((r) => r.level === iss.a)) continue; // tik rūsys (antžeminiai aukštai – A6 įspėjimas su „Pridėti laiptus“)
       const lvName = (li) => (N.levelName ? N.levelName(li) : String(li));

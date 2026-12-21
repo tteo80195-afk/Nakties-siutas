@@ -2,6 +2,7 @@
    Plano x → three x, plano y → three z, aukštis → three y. Three vienetai – metrai. */
 (function () {
   const N = (window.N = window.N || {});
+  N.WALK_OBST = N.WALK_OBST || []; // ėjimo kliūtys iš kitų sričių (e-view.js walkData)
   const T = window.THREE;
   if (!T) { console.warn('THREE nerastas'); return; }
   const G = N.G;

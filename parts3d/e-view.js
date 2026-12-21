@@ -142,6 +142,11 @@
         const S = p.site, c4 = [[S.x, S.y], [S.x + S.w, S.y], [S.x + S.w, S.y + S.d], [S.x, S.y + S.d]];
         for (let k = 0; k < 4; k++) segs.push({ a: c4[k], b: c4[(k + 1) % 4], r: 5, fence: true });
       }
+      // Kitų sričių kliūtys (Aplinka – tvoros, vartai; Vidus – turėklai): N.WALK_OBST.push((p, li) => ({ segs: [{ a:[x,y], b:[x,y], r }], boxes: [{ c, u, hw, hd }] }))
+      //   segs – plonos kliūtys (r – pusė storio, cm); boxes – stačiakampės (centras, kryptis u, pusės pločio / gylio). Klaida vienoje – kitos veikia.
+      for (const fn of N.WALK_OBST || []) {
+        try { const o = fn(p, li) || {}; (o.segs || []).forEach((q) => q && q.a && q.b && segs.push({ a: q.a, b: q.b, r: q.r || 3, obst: true })); (o.boxes || []).forEach((q) => q && q.c && boxes.push({ c: q.c, u: q.u || [1, 0], hw: q.hw || 10, hd: q.hd || 10, id: q.id || null })); } catch (e) { console.warn('WALK_OBST', e); }
+      }
       // V3: laiptai (šio aukšto ir kylantys iš apačios) – „spustelėk ir eik“ maršrutui kliūtis (į kitą aukštą – tik paspaudus kitą aukštą)
       const sboxes = p.items.filter((it) => (it.level === li || it.level === li - 1) && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs).map((it) => { const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180; return { c: [it.x, it.y], u: [Math.cos(a), Math.sin(a)], hw: dd.w / 2, hd: dd.d / 2, id: it.id }; });
       W.set(li, { segs, doors, heads, boxes, sboxes, loops: g.loops, rooms: g.rooms, stairs: p.items.filter((it) => it.level === li && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs) });
@@ -872,12 +877,12 @@
       const tf = w.tfy != null ? w.tfy : this._floorAt(w.x, w.y, w.level).y;
       if (Math.abs(tf - w.fy) > 0.001) { w.fy += (tf - w.fy) * Math.min(1, dt * 12); moved = true; }
       else w.fy = tf;
-      if (w.level > lv0) { this._stairTop(); w.topChk = 3; } // J5: užlipus – žvilgsnis į laisvą pusę, ne į sieną
+      if (w.level > lv0) { this._stairTop(false, !!(f || s)); w.topChk = 3; } // einant (klavišai) – nesukama dar laiptuose (kitaip įeinama į angos kraštą) // J5: užlipus – žvilgsnis į laisvą pusę, ne į sieną
       else if (w.topChk && !w.turn) { // J5: dar kartą – nulipus nuo paskutinės pakopos (iš tikros vietos), jei priekyje vis tiek siena
         w.topChk -= dt;
         if (w.topChk <= 0 || w.level !== lv0) w.topChk = 0;
-        else if (!this._onStairs(w.x, w.y, w.level - 1)) { if (!w.path) { w.topChk = 0; this._stairTop(true); } }
-        else if (!(f || s) && !w.path && w.topO) w.path = [w.topO.slice()]; // sustota paskutinėse pakopose – užlipama iki aikštelės (ne stovima angoje)
+        else if (!this._onStairs(w.x, w.y, w.level - 1)) { if (!w.path && (f || s || w.topAuto)) { w.topChk = 0; w.topAuto = false; this._stairTop(true); } } // sustojus pačiam – kamera nesukama
+        else if (!(f || s) && !w.path && w.topO && Math.hypot(w.topO[0] - w.x, w.topO[1] - w.y) > 20) { w.path = [w.topO.slice()]; w.topAuto = true; } // sustota paskutinėse pakopose – užlipama iki aikštelės (ne stovima angoje)
       }
       if (w.turn) { // J5: švelnus pasukimas (≈ 0,6 s); pajudinus pelę – nutraukiamas
         let da = w.turn.to - w.yaw; da = Math.atan2(Math.sin(da), Math.cos(da));
@@ -896,7 +901,7 @@
       return moved;
     }
     /** J5: laiptų viršuje – jei priekyje < 1,2 m laisvos vietos, žvilgsnis sklandžiai pasukamas į laisviausią kryptį (arčiausiai dabartinės). */
-    _stairTop(here) {
+    _stairTop(here, dry) {
       const w = this.walk, R = 26;
       // vertinama nuo laiptų viršutinio galo (ne nuo vietos, kur pasikeitė aukštas – ji dar laiptuose)
       let o = [w.x, w.y];
@@ -912,7 +917,7 @@
       if (here) o = [w.x, w.y]; else w.topO = o;
       const free = (a, d) => this._clearPath(o, [o[0] + Math.cos(a) * d, o[1] + Math.sin(a) * d], w.level, R);
       const reach = (a) => { let d = 0; while (d < 320 && free(a, d + 20)) d += 20; return d; };
-      if (reach(w.yaw) >= 200) return;
+      if (dry || reach(w.yaw) >= 200) return;
       // laisviausia kryptis (iki 3,2 m), mažesnis posūkis – geriau
       let best = null;
       // atgal laiptais žemyn nesukama (anga – ne laisva vieta)
@@ -1260,8 +1265,11 @@
     doorToggle() {
       const ctx = this.ctx, w = this.walk;
       if (!ctx || !ctx._doors || this.mode !== 'walk') return false;
+      // N2: pirmiausia – slaptos durys, kurių užuomina rodoma („E – atidaryti“), tada bet kurios slaptos šalia, tik tada artimiausios paprastos
+      //   (vyrių taškas – ne varčios vidurys, todėl „artimiausios“ dažnai būdavo kitos durys)
+      const rank = (d) => { const sec = d.o.userData.doorPivot && d.o.userData.doorPivot.secret; return sec && sec === this._nearSec ? 0 : sec ? 1 : 2; };
       let best = null;
-      for (const d of ctx._doors) { const dd = Math.hypot(d.p.x * 100 - w.x, d.p.z * 100 - w.y); if (Math.abs(d.p.y - w.fy) < 1.5 && dd < 200 && (!best || dd < best.dd)) best = { d, dd }; }
+      for (const d of ctx._doors) { const dd = Math.hypot(d.p.x * 100 - w.x, d.p.z * 100 - w.y), rk = rank(d); if (Math.abs(d.p.y - w.fy) < 1.5 && dd < 200 && (!best || rk < best.rk || (rk === best.rk && dd < best.dd))) best = { d, dd, rk }; }
       if (!best) return false;
       best.d.force = best.d.cur > 0.5 ? 0 : 1;
       this.dirty = true;

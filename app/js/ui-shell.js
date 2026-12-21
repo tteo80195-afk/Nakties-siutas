@@ -33,7 +33,7 @@
       let st = null;
       try { st = JSON.parse(ls.get(LS) || 'null'); } catch (e) { st = null; }
       const r = this.area();
-      this.ins = { w: st && st.w > 0 ? st.w : Math.round(Math.max(r.w * 0.5, Math.min(560, r.w - 300))), h: st && st.h > 0 ? st.h : Math.round(r.h * 0.6), off: !!(st && st.off) };
+      this.ins = { w: st && st.w > 0 ? st.w : Math.round(N.clamp(r.w * 0.4, 340, 560)), h: st && st.h > 0 ? st.h : Math.round(N.clamp(r.h * 0.45, 280, 480)), off: !!(st && st.off) }; // kritikas: numatytai ~1/6 3D ploto (buvo ~1/3)
       this.apply(false);
       this.bind();
       if (ls.get('nk-swap') === '1') this.setSwap(true, false);
