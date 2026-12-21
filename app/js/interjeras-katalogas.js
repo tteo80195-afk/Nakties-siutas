@@ -33,6 +33,10 @@
     art: [['#2b2b2c', 'Juodas rėmas'], ['#c9a27a', 'Ąžuolo rėmas'], ['#f2f2ef', 'Baltas rėmas'], ['#d9b26a', 'Auksinis rėmas'], ['#9a9ca0', 'Aliuminio rėmas']],
     plant: [['#e9e6df', 'Balta keramika'], ['#8c8f94', 'Pilka keramika'], ['#b0623f', 'Terakota'], ['#2b2b2c', 'Juoda keramika']],
     ceramic: [['#f4f3ef', 'Balta'], ['#e8e2d4', 'Dramblio kaulo'], ['#2b2b2c', 'Juoda matinė'], ['#c9c4b8', 'Smėlio']],
+    applw: [['#f2f2ef', 'Balta'], ['#d9dadb', 'Nerūdijantis plienas'], ['#2b2b2c', 'Juoda'], ['#9a9ca0', 'Grafitas']],
+    fire: [['#2b2b2c', 'Juoda'], ['#f2f2ef', 'Balta'], ['#9a9ca0', 'Betono'], ['#8c6a4a', 'Plytų']],
+    appl: [['#d9dadb', 'Nerūdijantis plienas'], ['#f2f2ef', 'Balta'], ['#2b2b2c', 'Juoda'], ['#9a9ca0', 'Grafitas']],
+    towel: [['#e8eaec', 'Chromas'], ['#2b2b2c', 'Juoda'], ['#f2f2ef', 'Balta'], ['#d9b26a', 'Žalvaris']],
     mirror: [['#2b2b2c', 'Juodas rėmas'], ['#c9a27a', 'Ąžuolo rėmas'], ['#d9b26a', 'Žalvario rėmas'], ['#f2f2ef', 'Baltas rėmas']],
   };
   const PAL_OF = { ikBasin: 'ceramic', ikToilet: 'ceramic', ikSofa: 'fabric', ikPouf: 'fabric', ikBed: 'fabric', ikTable: 'wood', ikCabinet: 'wood', ikShelf: 'wood', ikChair: 'wood', ikOfficeChair: 'fabric', ikRug: 'rug', ikCurtain: 'shade', ikArt: 'art', ikMirror: 'mirror', ikPlant: 'plant', ikCushion: 'fabric', ikVase: 'plant',
