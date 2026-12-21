@@ -116,6 +116,10 @@ function calibrateOne(d) {
  *  mažesnis gegnių žingsnis (roof.rafterStep 60); 4) perdangų tarpatramis ir 2 aukšto sienos be atramos – N.Core.Structure.auto
  *  (laikanti siena, sija, sija su kolona) – bear (naujos laikančios sienos atkarpomis) ir sup (p.supports). Grąžina likusius įspėjimus. */
 function polishOne(d) {
+  // šablonų atramos: kolonos tik ties sienomis / pertvaromis (be atsarginio tolygaus išdėstymo kambario viduryje)
+  N.Core.Structure.strictCols.on = true;
+  try { return polishOne0(d); } finally { N.Core.Structure.strictCols.on = false; }
+  function polishOne0(d) {
   // d.base – bazinis šablonas (N.TEMPLATES, pataisos N.TPL_BASE_FIX[id]); kitaip – papildomo šablono aprašas (N.TplPlus.build)
   const B = (d) => {
     if (!d.base) return N.TplPlus.build(d);
@@ -260,6 +264,7 @@ function polishOne(d) {
   if (!d.base && d.meta) { const m = N.TplPlus.metaOfProject(B(d)); ['fl', 'bas', 'bed', 'area', 'garage'].forEach((k) => { if (k in m) d.meta[k] = m[k]; }); }
   // likę – kaip atidarius (newFromTemplate: po N.furnCheckFix ir baldų pataisų)
   return { d, left: warn(c).map((x) => x.code + ': ' + x.title).concat(N.TplPlus.roofClash(c).map((x) => 'roof-item: ' + x.it.cat + ' ' + Math.round(x.top) + ' > ' + Math.round(x.ceil))) };
+  }
 }
 
 /** K3: naršyklėje – patalpų, kurios siauresnės ar mažesnės už normą (norms width / area), tipai ir jų ašinis plotis. */
