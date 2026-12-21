@@ -22439,22 +22439,31 @@ vec3 NamasAgX( vec3 color ) {
 
   /* ---------- medžiagos (talpykloje; vėjas – onBeforeCompile) ---------- */
   const MAT = {};
+  // lapų peršvietimas prieš saulę (atmosferos „translucency“): uSunDir / uSunCol atnaujinami kas kadrą
+  const SUN = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(1, 1, 1) } };
   function foliageMat(key, map, wind) {
     const k = key + (wind ? 'w' : '');
     if (MAT[k]) return MAT[k];
     const m = new T.MeshStandardMaterial({ map, alphaTest: 0.42, side: T.DoubleSide, roughness: 0.85, metalness: 0, vertexColors: true });
-    if (wind) {
-      m.onBeforeCompile = (sh) => {
-        sh.uniforms.uT = U.uT;
-        sh.vertexShader = 'uniform float uT;\nattribute float aw;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-          #ifdef USE_INSTANCING
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uT = U.uT; sh.uniforms.uSunDir = SUN.uSunDir; sh.uniforms.uSunCol = SUN.uSunCol;
+      sh.vertexShader = 'uniform float uT;\nattribute float aw;\nvarying vec3 vWpT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+          ${wind ? `#ifdef USE_INSTANCING
           { float ph = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.23; float wy = max(0.0, position.y - 1.6) * aw * 0.5;
             transformed.x += (sin(uT * 1.3 + ph + position.y * 0.4) * 0.6 + sin(uT * 3.1 + ph * 2.0 + position.z) * 0.25) * 0.05 * wy;
             transformed.z += (cos(uT * 1.1 + ph * 1.3) * 0.5 + sin(uT * 2.7 + position.x) * 0.25) * 0.04 * wy; }
-          #endif`);
-      };
-      m.customProgramCacheKey = () => 'gl-foliage-wind';
-    }
+          #endif` : ''}
+          { vec4 wq = vec4(transformed, 1.0);
+            #ifdef USE_INSTANCING
+            wq = instanceMatrix * wq;
+            #endif
+            vWpT = (modelMatrix * wq).xyz; }`);
+      sh.fragmentShader = 'uniform vec3 uSunDir; uniform vec3 uSunCol; varying vec3 vWpT;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
+          { vec3 vd = normalize(vWpT - cameraPosition); float tr = pow(max(0.0, dot(vd, uSunDir)), 5.0);
+            outgoingLight += diffuseColor.rgb * uSunCol * (0.08 + 0.55 * tr); }
+          #include <opaque_fragment>`);
+    };
+    m.customProgramCacheKey = () => 'gl-foliage' + (wind ? '-wind' : '');
     m.userData.cached = true;
     return (MAT[k] = m);
   }
@@ -22609,7 +22618,7 @@ vec3 NamasAgX( vec3 color ) {
     const k = 'pi' + n; if (GEO[k]) return GEO[k];
     const G = new Geo(), r = rng(91 + n);
     trunk(G, 0.24, 0.1, 9.2, 7);
-    const cl = [[0, 9.4, 0, 1.4]]; for (let i = 0; i < 5; i++) { const a = i * 1.3 + r(), d = 1.0 + r() * 0.9; cl.push([Math.cos(a) * d, 7.4 + r() * 1.8, Math.sin(a) * d, 0.9 + r() * 0.5]); }
+    const cl = [[0, 9.5, 0, 1.5]]; for (let i = 0; i < 8; i++) { const a = i * 0.9 + r(), d = 0.9 + r() * 1.1; cl.push([Math.cos(a) * d, 5.6 + (i / 7) * 3.4 + r() * 0.5, Math.sin(a) * d, 1.0 + r() * 0.6]); } // ilgesnis vainikas (ne „lazdelė su kamuoliu“)
     cl.slice(1).forEach(([x, y, z]) => trunk(G, 0.07, 0.03, Math.hypot(x, z) + 0.3, 4, 0, 0, x, z, y - 0.6));
     const per = Math.max(3, Math.round((n * 1.2) / cl.length));
     cl.forEach(([x, y, z, R]) => { for (let i = 0; i < per; i++) {
@@ -22700,6 +22709,29 @@ vec3 NamasAgX( vec3 color ) {
     m.userData.cached = true; return (MAT[k] = m);
   }
 
+  /* ---------- impostoriai iš tikro 3D medžio (render-to-texture, kartą rūšiai) ---------- */
+  const RTI = {};
+  function rttImp(view, sp) {
+    if (RTI[sp]) return RTI[sp];
+    const r = view.renderer; if (!r) return null;
+    const S = SP[sp], geo = spGeo(sp, 40); geo.computeBoundingBox();
+    const bb = geo.boundingBox, hw = Math.max(Math.abs(bb.min.x), bb.max.x, Math.abs(bb.min.z), bb.max.z) * 1.04, H = bb.max.y * 1.02;
+    const fw = Math.max(hw * 2, H * 0.5), fh = fw * 2; // 1:2 kadras
+    const lm = new T.MeshBasicMaterial({ map: S.tex(), alphaTest: 0.42, side: T.DoubleSide, vertexColors: true });
+    const bm = new T.MeshBasicMaterial({ color: new T.Color(S.bark || '#5f5144').multiplyScalar(0.9), vertexColors: true });
+    const sc = new T.Scene(), mesh = new T.Mesh(geo, S.noBark ? lm : [bm, lm]); sc.add(mesh);
+    const cam = new T.OrthographicCamera(-fw / 2, fw / 2, fh, 0, -50, 50); cam.position.set(0, 0, 20); cam.lookAt(0, 0, 0);
+    const rt = new T.WebGLRenderTarget(256, 512, { depthBuffer: true });
+    rt.texture.generateMipmaps = true; rt.texture.minFilter = T.LinearMipmapLinearFilter; rt.texture.magFilter = T.LinearFilter;
+    const prevT = r.getRenderTarget(), prevC = r.getClearColor(new T.Color()), prevA = r.getClearAlpha(), prevTM = r.toneMapping;
+    try { r.toneMapping = T.NoToneMapping; r.setRenderTarget(rt); r.setClearColor(0x000000, 0); r.clear(true, true, true); r.render(sc, cam); }
+    finally { r.setRenderTarget(prevT); r.setClearColor(prevC, prevA); r.toneMapping = prevTM; lm.dispose(); bm.dispose(); }
+    // dvi sukryžiuotos kortelės, kadro dydžio
+    const G = new Geo();
+    G.card(0, fh / 2, 0, fw / 2, 0, 0, fh / 2, 0, 0, [0, 0.35, 1], 0, 1); G.card(0, fh / 2, 0, 0, 0, 0, fh / 2, 0, fw / 2, [1, 0.35, 0], 0, 1);
+    return (RTI[sp] = { tex: rt.texture, geo: G.build(), rt });
+  }
+
   /* ---------- miško pakeitimas ---------- */
   function collect(view) {
     const out = [], old = view.root.children.filter((o) => o.isInstancedMesh && o.userData.part === 'env-forest' && !o.userData.glL);
@@ -22726,10 +22758,10 @@ vec3 NamasAgX( vec3 color ) {
     // centras: sklypo vidurys (kamera beveik visada prie namo)
     const S = N.Terrain && N.Terrain.siteOf ? N.Terrain.siteOf(view.p) : null;
     const cx = S ? (S.x + S.w / 2) / 100 : 0, cz = S ? (S.y + S.d / 2) / 100 : 0;
-    const groups = { near: {}, far: {}, b: [] }, r = rng(data.length * 13 + 5);
+    const groups = { near: {}, mid: {}, far: {}, b: [] }, r = rng(data.length * 13 + 5);
     data.forEach((t) => {
-      const near = Math.hypot(t.p.x - cx, t.p.z - cz) < lv.near;
-      if (near) (groups.near[t.sp] = groups.near[t.sp] || []).push(t); else (groups.far[t.imp] = groups.far[t.imp] || []).push(t);
+      const dd = Math.hypot(t.p.x - cx, t.p.z - cz), near = dd < lv.near, mid = !near && dd < lv.near * (lv.mid || 1); // vidutinis LOD išjungtas (kvietimų biudžetas), paliekamas parametras
+      if (near) (groups.near[t.sp] = groups.near[t.sp] || []).push(t); else if (mid) (groups.mid[t.sp] = groups.mid[t.sp] || []).push(t); else (groups.far[t.sp] = groups.far[t.sp] || []).push(t);
       if (near && r() < lv.bush) for (let j = 0, nb = 1 + Math.floor(r() * 2); j < nb; j++) {
         const a = r() * 6.28, d = 2.5 + r() * 3.5;
         groups.b.push({ p: new T.Vector3(t.p.x + Math.cos(a) * d, t.p.y + 0.02, t.p.z + Math.sin(a) * d), q: new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), r() * 6.28), s: new T.Vector3(1, 1, 1).multiplyScalar(0.7 + r() * 0.9), c: new T.Color('#6c8f45').offsetHSL((r() - 0.5) * 0.06, 0, (r() - 0.5) * 0.1), k: 2 });
@@ -22746,12 +22778,20 @@ vec3 NamasAgX( vec3 color ) {
     };
     const n = lv.cards, wind = lv.wind;
     Object.keys(groups.near).forEach((sp) => { mk(groups.near[sp], spGeo(sp, n), spMat(sp, wind), 'gl-forest-near', true); const last = view._glTrees[view._glTrees.length - 1]; if (last) last.userData.species = sp; });
-    Object.keys(groups.far).forEach((ik) => mk(groups.far[ik], impGeo(+ik), foliageMat('imp' + ik, impTex(+ik), false), 'gl-forest-far', true));
+    // vidutinis LOD: tas pats medis, perpus mažiau kortelių, be vėjo
+    Object.keys(groups.mid).forEach((sp) => { mk(groups.mid[sp], spGeo(sp, SP[sp].imp === 0 || SP[sp].imp === 3 ? Math.max(12, Math.round(n / 2)) : Math.max(6, Math.round(n / 3))), spMat(sp, false), 'gl-forest-mid', true); const last = view._glTrees[view._glTrees.length - 1]; if (last) last.userData.species = sp; });
+    // toli – impostorius iš tikro medžio (render-to-texture); jei nepavyko – pieštas
+    Object.keys(groups.far).forEach((sp) => {
+      let ri = null; try { ri = rttImp(view, sp); } catch (e) { ri = null; }
+      const L = groups.far[sp].map((t) => Object.assign({}, t, { c: t.c.clone().lerp(new T.Color(1, 1, 1), 0.35) }));
+      if (ri) mk(L, ri.geo, foliageMat('impR' + sp, ri.tex, false), 'gl-forest-far', true);
+      else mk(groups.far[sp], impGeo(SP[sp].imp), foliageMat('imp' + SP[sp].imp, impTex(SP[sp].imp), false), 'gl-forest-far', true);
+    });
     mk(groups.b, spGeo('krumas', n), spMat('krumas', wind), 'gl-bushes', true);
     if (N.GL.ao) { const near = Object.values(groups.near).flat(); const sm = N.GL.ao.spots('radial', near.map((t) => ({ x: t.p.x, y: t.p.y + 0.1, z: t.p.z, r: 2.2 * t.s.x })).concat(groups.b.map((t) => ({ x: t.p.x, y: t.p.y, z: t.p.z, r: 0.9 * t.s.x })))); if (sm) { view.root.add(sm); view._glTrees.push(sm); } }
     if (N.GL.season) N.GL.season(view);
     const cnt = (o) => Object.values(o).reduce((a2, l) => a2 + l.length, 0);
-    view._glForest = { near: cnt(groups.near), far: cnt(groups.far), bushes: groups.b.length, cards: n, species: Object.keys(groups.near).concat(Object.keys(groups.far).map((k2) => 'imp' + k2)) };
+    view._glForest = { near: cnt(groups.near), mid: cnt(groups.mid), far: cnt(groups.far), bushes: groups.b.length, cards: n, species: Object.keys(groups.near).concat(Object.keys(groups.mid).map((k2) => 'mid-' + k2), Object.keys(groups.far).map((k2) => 'imp-' + k2)) };
   }
   P.rebuild = function (...a) {
     const r = _rebuild.apply(this, a);
@@ -22767,13 +22807,17 @@ vec3 NamasAgX( vec3 color ) {
   };
   N.GL = N.GL || { hooks: [] };
   N.GL.hooks = N.GL.hooks || [];
-  N.GL.hooks.push((view, now) => { U.uT.value = now / 1000; });
+  N.GL.hooks.push((view, now) => {
+    U.uT.value = now / 1000;
+    if (view.sunDir) SUN.uSunDir.value.copy(view.sunDir);
+    if (view.sun) SUN.uSunCol.value.copy(view.sun.color).multiplyScalar(Math.min(1.2, (view.sun.intensity || 0) / 2.4));
+  });
   /** Sezonas (kaip i-site.js setTime: p.site.time.season): pavasaris – šviesesni, ruduo – gelsvi / rusvi lapai, žiemą lapuočiai be lapų (lieka kamienas ir šakos). */
   const SEAS = { spring: '#e6ffd0', summer: '#ffffff', autumn: '#f0a248', winter: '#ffffff' };
   function season(s) {
     Object.keys(MAT).forEach((k) => {
       const m = MAT[k]; if (!m || !m.color) return;
-      if (k.startsWith('leaf') || k.startsWith('imp1') || k.startsWith('imp2')) {
+      if (k.startsWith('leaf') || k.startsWith('imp1') || k.startsWith('imp2') || /^impR(azuolas|berzas|obelis|krumas)/.test(k)) {
         if (s === 'autumn') m.color.setRGB(3.6, 1.15, 0.25, T.LinearSRGBColorSpace); else m.color.set(SEAS[s] || "#ffffff"); // ruduo: žalia × (3,6; 1,15; 0,25) → oranžinė / gelsva
         m.visible = !(s === 'winter' && k.startsWith('leaf'));
       }
