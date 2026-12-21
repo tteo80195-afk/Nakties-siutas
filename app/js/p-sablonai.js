@@ -721,12 +721,19 @@
     if (pl.ok) return pl.r;
     const raw = pl.r;
     const order = pl.small ? [pl.bigger && pl.bigger.bed === pl.bed ? pl.bigger : null, pl.beds, pl.bigger, pl.smaller] : [pl.smaller, pl.beds, pl.bigger];
+    let best = null;
     for (const q of order.filter(Boolean)) {
       const o2 = Object.assign({}, o, { form: pl.form, fl: pl.fl, bas: raw.p.wizard.bas, bed: q.bed, area: q.area });
       delete o2.w; delete o2.dd;
       const p2 = wizardPlan(o2);
       if (!p2.ok) continue;
-      const r = p2.r, why = pl.small ? tt('kambariai būtų per maži ar per siauri') : tt('kambariai būtų per dideli ar per tamsūs');
+      p2.r.p._rev = (p2.r.p._rev || 0) + 1;
+      const nw = N.Norms.check(p2.r.p).filter((x) => x.severity === 'klaida' || x.severity === 'įspėjimas').length; // pirmenybė – be jokių įspėjimų (ir konstrukcijų)
+      if (!best || nw < best.nw) best = { q, r: p2.r, nw };
+      if (!nw) break;
+    }
+    if (best) {
+      const { q, r } = best, why = pl.small ? tt('kambariai būtų per maži ar per siauri') : tt('kambariai būtų per dideli ar per tamsūs');
       const note = tt('Prašytas namas ({a} m², {n} miegam.) be pastabų netelpa – {w}, todėl sukūrėme {a2} m² su {n2} miegam. Dydį ir kambarius galėsite keisti plane.', { a: pl.asked, n: pl.bed, w: why, a2: r.area, n2: r.meta.bed });
       const p = N.clone(r.p);
       p.wizard = Object.assign({}, p.wizard, { asked: pl.asked, askedBed: pl.bed });
