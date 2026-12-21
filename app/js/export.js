@@ -754,6 +754,7 @@
     if (opts.samata && N.PriceUnc && N.PriceUnc.pdfPage) await ext(() => N.PriceUnc.pdfPage(doc, p, lt, MO), 'Prielaidos ir nepatikrintos kainos'); // GRK-06 (agentas B2)
     if (opts.normos && N.Norms && N.Norms.pdfPage) await ext(() => N.Norms.pdfPage(doc, p, lt, MO), 'Plotai, energija ir normos');
     if (opts.inzinerija && N.Eng && N.Eng.pdfPages) await ext(() => N.Eng.pdfPages(doc, p, lt, MO), 'Inžinerinės sistemos');
+    if (N.Statyb && N.Statyb.pdfPages) await ext(() => N.Statyb.pdfPages(doc, p, lt, MO), 'Konstrukcijų sluoksniai ir inžinerijos kiekiai'); // STATYB kabliukas: tik statybininko versijoje (statyb-dokumentai.js)
 
     /* Turinys */
     doc.setPage(tocPage);

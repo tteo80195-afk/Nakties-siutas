@@ -73,7 +73,12 @@
       if ((dx * cb + dy * sb) / dist < 0.15) continue; // tik priekyje
       if (dist < bd) { bd = dist; best = d; }
     }
-    if (!best) return null;
+    if (!best) {
+      // spintos / šaldytuvo durelės (e4-ejimas-saveikos.js): trumpai siekiama rankenos
+      const r = this._ejReach;
+      if (r && performance.now() < r.until) { const dx = r.x - w.x, dy = r.y - w.y, dist = Math.hypot(dx, dy); if (dist < 140 && dist > 10 && (dx * cb + dy * sb) / dist > 0.1) return { x: r.x, y: r.y, h: r.h, dist, door: null }; }
+      return null;
+    }
     const h = best._ejH;
     return { x: h.x * 100, y: h.z * 100, h: 1.0, dist: bd, door: best };
   };
@@ -357,7 +362,8 @@
         const sf = N.EjimasGarsai ? N.EjimasGarsai.surface(this, f.x * 100, f.z * 100, w.level, !!S.stair) : null;
         S.surface = sf;
         S.steps = (S.steps || 0) + 1;
-        if (N.EjimasGarsai && sf && !this._ejHidden) N.EjimasGarsai.step(sf, clamp(0.25 + spd / 420, 0.2, 1.25), i ? 0.25 : -0.25, N.EjimasGarsai.reverbAt ? N.EjimasGarsai.reverbAt(this, f.x * 100, f.z * 100, w.level) : 0);
+        if (this._ejWater) { if (N.EjimasGarsai && N.EjimasGarsai.splash && !this._ejHidden && this._ejWmode !== 'swim') N.EjimasGarsai.splash(0.12); } // brendant – pliūkštelėjimai, ne žingsniai
+        else if (N.EjimasGarsai && sf && !this._ejHidden) N.EjimasGarsai.step(sf, clamp(0.25 + spd / 420, 0.2, 1.25), i ? 0.25 : -0.25, N.EjimasGarsai.reverbAt ? N.EjimasGarsai.reverbAt(this, f.x * 100, f.z * 100, w.level) : 0);
       }
     }
     // --- gylio paruošimas (Žema – be jo) ---
@@ -594,7 +600,7 @@
       this._fig.userData.parts.body.updateMatrixWorld(true);
       _v.applyMatrix4(this._fig.userData.parts.body.matrixWorld);
       o.hand = [Math.round(_v.x * 100), Math.round(_v.z * 100), Math.round(_v.y * 100) / 100];
-      const h = S.rDoor && S.rDoor._ejH;
+      const h = S.rDoor ? S.rDoor._ejH : null;
       if (h) o.handle = [Math.round(h.x * 100), Math.round(h.z * 100), Math.round((this.walk.fy + 1.0) * 100) / 100];
     }
     return o;

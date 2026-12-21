@@ -6,6 +6,8 @@
 | Diena 3/4 | [1](pries/1-diena.jpg) | [1](po/1-diena.jpg) |
 | Vakaras | [2](pries/2-vakaras.jpg) | [2](po/2-vakaras.jpg) |
 | Stambus – gatvė, kaimynai | [3](pries/3-stambus-gatve.jpg) | [3](po/3-stambus-gatve.jpg) |
-| Stambus – sodas, miškas | [4](pries/4-stambus-sodas.jpg) | [4](po/4-stambus-sodas.jpg) |
+| Sodo takas (nuo durų) | [4](pries/4-sodas-takas.jpg) | [4](po/4-sodas-takas.jpg) |
 | Vakaras – gatvė | [5](pries/5-vakaras-gatve.jpg) | [5](po/5-vakaras-gatve.jpg) |
-| Stambus – žievė, AO | – | [6](po/6-stambus-zieve.jpg) |
+| Sodas iš arti (šviestuvas, tvora) | [6](pries/6-sodas-tvora.jpg) | [6](po/6-sodas-tvora.jpg) |
+| Vakaras ant tako | [7](pries/7-vakaras-takas.jpg) | [7](po/7-vakaras-takas.jpg) |
+| Stambus – žievė, AO | – | [z](po/6-stambus-zieve.jpg) |

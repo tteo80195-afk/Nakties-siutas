@@ -1209,19 +1209,56 @@
         this.changed = ch;
       }
     },
+    /* Kambario plotis / ilgis iš skydelio. Pagal nutylėjimą stumiama dešinė / apatinė siena (gretimi kambariai prisitaiko).
+       FABLE-B (kritikas 31, BAIGTA D): jei ta siena – tik dalis ilgesnės kaimyno sienos, kaimynas gautų įkirtimą (6–8 kampų daugiakampį,
+       „deformuojasi“). Tada bandoma priešinga (kairė / viršutinė) siena; jei ir ji deformuotų kaimyną – lieka pirmas variantas, su paaiškinimu. */
     setRoomSize(r, ax, val) {
       const bb = G.bbox(r.pts);
       const delta = Math.round(val - (ax === 'w' ? bb.w : bb.h));
       if (!delta) return;
-      const edge = ax === 'w' ? r.pts.filter((v) => v[0] === bb.x1) : r.pts.filter((v) => v[1] === bb.y1);
-      if (edge.length !== 2) return;
-      const p = this.p;
-      const d = { orig: N.clone(p.rooms), origO: N.clone(p.openings), origI: N.clone(p.items) };
-      const li = this.plan.li;
-      this.plan.li = r.level;
-      this.plan.moveSegment(d, edge[0], edge[1], ax === 'w' ? delta : 0, ax === 'h' ? delta : 0, { altKey: true });
-      this.plan.li = li;
+      const p = this.p, li = this.plan.li;
+      const isRect = (q) => q.pts.length === 4 && Math.abs(G.absArea(q.pts) - G.bbox(q.pts).w * G.bbox(q.pts).h) < 4;
+      const rects = new Set(p.rooms.filter((q) => q !== r && q.level === r.level && q.pts && q.pts.length >= 3 && isRect(q)).map((q) => q.id));
+      const size = () => { const b = G.bbox(r.pts); return ax === 'w' ? b.w : b.h; };
+      const tryEdge = (far, whole) => {
+        const k = ax === 'w' ? 0 : 1, b = G.bbox(r.pts), at = ax === 'w' ? (far ? b.x1 : b.x0) : far ? b.y1 : b.y0;
+        let edge = r.pts.filter((v) => v[k] === at);
+        if (edge.length !== 2) return null;
+        if (whole) { // visa bendra siena: ilgesnė kaimyno kraštinė toje pačioje linijoje, dengianti keičiamą atkarpą
+          const lo = Math.min(edge[0][1 - k], edge[1][1 - k]), hi = Math.max(edge[0][1 - k], edge[1][1 - k]);
+          const q = p.rooms.find((x) => rects.has(x.id) && (() => { const e = x.pts.filter((v) => v[k] === at); return e.length === 2 && Math.min(e[0][1 - k], e[1][1 - k]) <= lo && Math.max(e[0][1 - k], e[1][1 - k]) >= hi && Math.abs(e[0][1 - k] - e[1][1 - k]) > hi - lo + 1; })());
+          if (!q) return null;
+          edge = q.pts.filter((v) => v[k] === at);
+        }
+        const d = { orig: N.clone(p.rooms), origO: N.clone(p.openings), origI: N.clone(p.items) }, sg = far ? 1 : -1;
+        this.plan.li = r.level;
+        try { this.plan.moveSegment(d, edge[0], edge[1], ax === 'w' ? sg * delta : 0, ax === 'h' ? sg * delta : 0, { altKey: true }); } finally { this.plan.li = li; }
+        return { d, bad: p.rooms.filter((q) => rects.has(q.id) && !isRect(q)), ok: Math.abs(size() - val) <= 1 };
+      };
+      const undo = (d) => {
+        p.rooms.forEach((q, i) => { if (d.orig[i]) q.pts = d.orig[i].pts; });
+        p.openings.forEach((q, i) => { const o = d.origO[i]; if (o) { q.x = o.x; q.y = o.y; } });
+        p.items.forEach((q, i) => { const o = d.origI[i]; if (o) { q.x = o.x; q.y = o.y; } });
+      };
+      const t1 = tryEdge(true);
+      if (!t1) return;
+      let msg = '';
+      if (t1.bad.length) {
+        const nm = (q) => q.name || (N.ROOM_TYPES[q.type] || {}).name || '', who = nm(t1.bad[0]);
+        undo(t1.d);
+        const good = (t) => t && !t.bad.length && t.ok;
+        const t2 = tryEdge(false);
+        if (good(t2)) msg = N.t(ax === 'w' ? 'Pastumta kairė siena – kad gretimas kambarys „{n}“ nesideformuotų.' : 'Pastumta viršutinė siena – kad gretimas kambarys „{n}“ nesideformuotų.', { n: who });
+        else {
+          if (t2) undo(t2.d);
+          let t3 = tryEdge(true, true); // visa bendra siena su ilgesniu kaimynu (KELIONĖ 4: pastumi bendrą sieną – vienas mažėja, kitas didėja)
+          if (!good(t3)) { if (t3) undo(t3.d); t3 = tryEdge(false, true); }
+          if (good(t3)) msg = N.t('Pastumta visa bendra siena su „{n}“ – kartu pasikeitė ir kiti kambariai prie šios sienos.', { n: who });
+          else { if (t3) undo(t3.d); tryEdge(true); msg = N.t('Gretimas kambarys „{n}“ gavo įkirtimą – jo siena ilgesnė už keičiamą. Ištiesinsite pastūmę jo sieną arba atšaukę.', { n: who }); }
+        }
+      }
       this.commit();
+      if (msg) this.toast(msg);
     },
     panelRoom(r) {
       const p = this.p;
@@ -1842,6 +1879,8 @@
       $('#start').hidden = !on;
       if (!on) return;
       this.startView = where === 'templates' || where === 'projects' ? where : 'home';
+      // „Mano projektai“ iš paskyros atnaujinami tik atidarant pradžios ekraną ir ne dažniau kaip kas 60 s (kitų įrenginių pakeitimai)
+      if (N.Store && N.Store.mode === 'cloud' && N.Store.listAge && N.Store.listAge() > 60000 && N.Store.listAge() !== Infinity) N.Store.list(true).then(() => { if (!$('#start').hidden) this.renderStart(); }, () => {});
       $('#start').dataset.view = this.startView;
       $('#start').scrollTop = 0;
       const pr = this.renderStart();
@@ -1854,8 +1893,11 @@
       const ft = this.tplTag || 'visi';
       const wz = (this.wiz = this.wiz || { bed: 0, floors: 'any', budget: 0, roof: 'any', garage: false });
       const wizOn = wz.bed || wz.floors !== 'any' || wz.budget || wz.roof !== 'any' || wz.garage;
+      // FABLE-A (krovimas): pirmą kartą rodant pradžios vaizdą („home“) šablonų kortelės nekuriamos (29 bazinių šablonų t.build() –
+      // ~0,3 s, lėtame kompiuteryje > 1 s iki pirmo vaizdo); jos sukuriamos iškart po pirmo nupiešto kadro (žr. funkcijos pabaigą)
+      const light = this.startView === 'home' && !this._tplReady && !wizOn;
       // šablonų duomenys atitikimui: plotas, kaina, stogas, garažas
-      (N.TEMPLATES || []).forEach((t) => {
+      if (!light) (N.TEMPLATES || []).forEach((t) => {
         try {
           if (!t._p) t._p = N.normalize(t.build());
           if (!t._s) {
@@ -1870,9 +1912,9 @@
           if (t._s.total == null && wz.budget) t._s.total = TP ? TP.computePrice(t, 'keep') : N.estimate(t._p).total;
         } catch (e) { console.warn(t.id, e); }
       });
-      if (TP) PLUS.forEach((t) => TP.statsOf(t));
+      if (TP && !light) PLUS.forEach((t) => TP.statsOf(t));
       // filtras „su garažu“ – pagal patalpas (ne tik žymą), kad nepraleistų šablonų su garažu sparne
-      let tpls = (N.TEMPLATES || []).concat(PLUS).filter((t) => ft === 'visi' || (ft === 'su garažu' ? !!(t._s && t._s.garage) : (t.tags || []).includes(ft)));
+      let tpls = light ? [] : (N.TEMPLATES || []).concat(PLUS).filter((t) => ft === 'visi' || (ft === 'su garažu' ? !!(t._s && t._s.garage) : (t.tags || []).includes(ft)));
       const fit = (t) => {
         const s = t._s; if (!s) return -99;
         let sc = 0;
@@ -1905,7 +1947,16 @@
         }).join('');
       }
       let projects = [];
-      try { projects = N.Store.ready ? await N.Store.list() : []; } catch (e) { N.reportError('app.projektuSarasas', e); }
+      // FABLE-A (krovimas paskelbtame artefakte): pradžios ekranas nelaukia paskyros saugyklos – piešiamas su paskutiniu žinomu projektų
+      // sąrašu (N.Store.peek), o paskyros sąrašas perskaitomas vieną kartą fone ir tada perpiešiama; žymos ir filtrai į saugyklą nesikreipia
+      try {
+        if (N.Store.ready) {
+          const known = N.Store.peek ? N.Store.peek() : null;
+          if (known) projects = known;
+          else if (N.Store.peek) { projects = N.Store.localList(); if (!this._plWait) { this._plWait = true; const again = () => { this._plWait = false; if (!$('#start').hidden) this.renderStart(); }; N.Store.list().then(again, () => { this._plWait = false; }); } }
+          else projects = await N.Store.list();
+        }
+      } catch (e) { N.reportError('app.projektuSarasas', e); }
       this._projects = projects;
       const pcards = projects.map((pr) => {
         let thumb = '';
@@ -1932,6 +1983,16 @@
         <div class="row"><button class="btn acc" data-act="newblank">Tuščias projektas</button><button class="btn ghost" data-act="newtrace">Perpiešti savo plano nuotrauką</button>${this.p ? '<button class="btn ghost" data-act="closestart">Grįžti į projektą</button>' : ''}</div></div></div>
         <div class="sb"><div class="in">${projects.length ? `<h2>Mano projektai</h2><div class="tg">${pcards}</div>` : ''}
         ${this.startTplHTML(tags, ft, wz, wizOn, gcards, tcards, tplAll)}</div></div>`;
+      if (light) { // kortelės – po pirmo kadro (requestAnimationFrame fone neveikia – atsarginis laikmatis)
+        if (!this._tplSoon) {
+          const full = () => { if (this._tplReady) return; this._tplReady = true; this.renderStart(); };
+          this._tplSoon = true;
+          if (window.requestAnimationFrame) requestAnimationFrame(() => setTimeout(full, 0));
+          setTimeout(full, 1200);
+        }
+        return;
+      }
+      this._tplReady = true;
       this.tplPricesSoon();
     },
     /** Šablonų pasirinkimo dalis (antraštė, „Padėsime išsirinkti“, filtrai, kortelės) – bendra senajam ir E1.3 pradžios ekranui. */

@@ -401,8 +401,11 @@
       });
       const mq = c.at(F.tg - 290, -40), mg = G(mq);
       obox(post, mq, F.u, F.n, -3, 3, -3, 3, mg, mg + 1.0, 'nNuU'); obox(box, mq, F.u, F.n, -20, 20, -16, 16, mg + 1.0, mg + 1.38);
-      [0, 1].forEach((k) => { const bq = c.at(F.tg + 300 + k * 75, -60), bg = G(bq); obox(bin, bq, F.u, F.n, -30, 30, -35, 35, bg, bg + 1.05, 'nNuUt'); });
-      add(mesh(post.geo(), A.mPole, 'gl-street')); add(mesh(plate.geo(), A.mSign, 'gl-street')); add(mesh(box.geo(), A.mMail, 'gl-street')); add(mesh(bin.geo(), A.mBin, 'gl-street'));
+      // FABLE-A (BAIGTA 10, z-fighting ground/det-bin ↔ ground/gl-street): sklypo detalės (i-sklypas.js) prie vartų jau stato du
+      // konteinerius toje pačioje vietoje – gatvės konteineriai tada nededami (dvi dėžės viena kitoje, sutampančios sienelės)
+      const siteBins = !!(c.view && c.view.detail && c.view.detail.bins > 0);
+      if (!siteBins) [0, 1].forEach((k) => { const bq = c.at(F.tg + 300 + k * 75, -60), bg = G(bq); obox(bin, bq, F.u, F.n, -30, 30, -35, 35, bg, bg + 1.05, 'nNuUt'); });
+      add(mesh(post.geo(), A.mPole, 'gl-street')); add(mesh(plate.geo(), A.mSign, 'gl-street')); add(mesh(box.geo(), A.mMail, 'gl-street')); if (!siteBins) add(mesh(bin.geo(), A.mBin, 'gl-street'));
     }
   }
   function mesh(g, mat, part) {
@@ -532,6 +535,6 @@
   // naktį šviestuvų gaubtai šviečia
   N.GL = N.GL || { hooks: [] };
   N.GL.hooks = N.GL.hooks || [];
-  N.GL.hooks.push((view) => { const m = view._glLens; if (!m) return; const nt = view.ls ? view.ls.night : 0, e = nt > 0.25 ? 2.2 * nt : 0; if (m.emissiveIntensity !== e) m.emissiveIntensity = e; const L = view._glLit, el = Math.max(0, (nt - 0.15) / 0.85) * 1.3; if (L && L.emissiveIntensity !== el) L.emissiveIntensity = el; const Pp = view._glPool, op = Math.max(0, (nt - 0.3) / 0.7) * 0.55; if (Pp) { Pp.opacity = op; Pp.visible = op > 0.01; } });
+  N.GL.hooks.push((view) => { const m = view._glLens; if (!m) return; const nt = view.ls ? view.ls.night : 0, e = nt > 0.25 ? 2.2 * nt : 0; if (m.emissiveIntensity !== e) m.emissiveIntensity = e; const L = view._glLit, el = Math.max(0, (nt - 0.15) / 0.85) * 0.85; if (L && L.emissiveIntensity !== el) L.emissiveIntensity = el; const Pp = view._glPool, op = Math.max(0, (nt - 0.3) / 0.7) * 0.55; if (Pp) { Pp.opacity = op; Pp.visible = op > 0.01; } });
   N.GL.neighbours = { build, houses };
 })();

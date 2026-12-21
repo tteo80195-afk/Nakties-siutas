@@ -74,7 +74,7 @@ const R = L.checker('kokybe-aruodas');
   R.chk(nD > 0 && !dBad.length, `(D) pakeitus vonios plotį gretimi kambariai nesideformuoja: blogai ${dBad.length} / ${nD}`, 'FABLE-B', dBad.join(' | '));
   R.chk(nE > 0 && !eBad.length, `(E) ištrynus kambarį baldai ir šviestuvai pašalinami: blogai ${eBad.length} / ${nE}`, 'FABLE-B', eBad.join(' | '));
   // V – arkinis langas, vitrinos > 4 m
-  const vv = await pg.evaluate(() => { const W = N.WIN_TYPES || N.WIN_STYLES || {}, t = JSON.stringify(W).toLowerCase(); const maxW = Math.max(0, ...Object.values(W).map((x) => (x && (x.maxW || x.wMax || x.w)) || 0)); return { arch: /ark|arch/.test(t + JSON.stringify(Object.keys(W))), maxW }; });
+  const vv = await pg.evaluate(() => { const W = N.WIN_TYPES || N.WIN_STYLES || {}, t = JSON.stringify(W).toLowerCase(); const maxW = Math.max(0, ...Object.values(W).map((x) => (x && (x.maxW || x.wMax || x.w)) || 0), (N.WIN_MAX && N.WIN_MAX.w) || 0); // N.WIN_MAX – programos lango pločio riba return { arch: /ark|arch/.test(t + JSON.stringify(Object.keys(W))), maxW }; });
   R.chk(vv.arch, `(V) arkinis langas yra langų tipuose`, 'VARIANTAI', vv);
   R.chk(vv.maxW > 400, `(V) vitrinos > 4 m pločio (didžiausias langų tipo plotis ${vv.maxW} cm)`, 'VARIANTAI', vv);
   console.log(`A: ${ab.nA} mansardinių, B: ${ab.nB} su keliais stogais, D: ${nD}, E: ${nE}; ${Math.round((Date.now() - t0) / 1000)} s`);
