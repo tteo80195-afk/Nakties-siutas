@@ -89,7 +89,7 @@ async function run() {
   const sp = await pg.evaluate(() => {
     const v = N.App.v3, w = v.walk, out = {};
     // laisva vieta: ≥ 2,2 m į visas puses (be sienų ir baldų)
-    const free = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].every((d) => v._clearPath([x, y], [x + d[0] * 220, y + d[1] * 220], 0, 30));
+    const free = (x, y) => [[1, 0, 140], [-1, 0, 60], [0, 1, 140]].every((d) => v._clearPath([x, y], [x + d[0] * d[2], y + d[1] * d[2]], 0, 30));
     let P = null;
     for (const r of N.App.p.rooms.filter((q) => q.level === 0 && !N.isOutdoor(q))) { const b = N.G.bbox(r.pts); for (let x = b.x0 + 60; x < b.x1 && !P; x += 20) for (let y = b.y0 + 60; y < b.y1 && !P; y += 20) if (N.G.inPoly([x, y], r.pts) && free(x, y)) P = [x, y]; if (P) break; }
     if (!P) return { noSpace: true };

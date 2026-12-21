@@ -76,8 +76,31 @@
     const f = document.getElementById('dlgf');
     const plotSel = f.elements.plot;
     plotSel.addEventListener('change', () => { f.querySelector('.gnps').hidden = plotSel.value !== 'size'; });
+    // A11: prieš kuriant – ar norai suderinami (miegamieji telpa į plotą, biudžetas – į plotą); jei ne – ką keisti (mygtukai)
+    const fixBox = () => f.querySelector('[data-genfix]') || (() => { const d = document.createElement('div'); d.dataset.genfix = ''; d.className = 'note gnfix'; f.querySelector('[data-genres]').before(d); return d; })();
+    f.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-gfx]');
+      if (!b) return;
+      e.preventDefault();
+      const [k, val] = b.dataset.gfx.split(':');
+      if (k === 'area') { f.elements.a0.value = val; f.elements.a1.value = Math.round(+val * 1.15 / 5) * 5; }
+      if (k === 'bed') f.elements.bed.value = val;
+      if (k === 'budget') f.elements.budget.value = val === '0' ? '' : val;
+      if (k === 'go') f._genForce = true;
+      fixBox().hidden = true;
+      f.querySelector('[data-gengo]').click();
+    });
     f.querySelector('[data-gengo]').addEventListener('click', () => {
       const q = read(f);
+      const fz = N.Gen.feasible ? N.Gen.feasible(q) : null;
+      if (fz && fz.issues.length && !f._genForce) {
+        const bx = fixBox();
+        bx.hidden = false;
+        bx.innerHTML = `<b>Norai nesuderinami:</b><ul>${fz.issues.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><div class="row">${fz.fixes.map((x) => `<button type="button" class="btn sm" data-gfx="${esc(x.k)}">${esc(x.label)}</button>`).join('')}<button type="button" class="btn sm" data-gfx="go:1">Kurti vis tiek</button></div>`;
+        f.querySelector('[data-genres]').innerHTML = '';
+        return;
+      }
+      f._genForce = false;
       A._genProg = q;
       const st = f.querySelector('[data-genst]');
       st.textContent = 'Kuriama…';
@@ -85,7 +108,7 @@
         try {
           const t0 = performance.now();
           res = N.Gen.variants(q, startOpen() ? null : A.p); // pradžios ekrane – ne ankstesnio projekto sklypas
-          const qn = N.Gen.norm(q);
+          const qn = N.Gen.norm(q); qn.area = q.area.slice(); // A12: rodoma tai, ką įrašė žmogus (ne apribota 45)
           f.querySelector('[data-genres]').innerHTML = res.map((v, i) => card(v, i, qn)).join('');
           st.textContent = `Sukurta per ${f1((performance.now() - t0) / 1000)} s.`;
         } catch (e) {
@@ -95,6 +118,29 @@
       }, 20);
     });
   }
+  /** A11: norų suderinamumas be kūrimo – mažiausias plotas pagal patalpas ir biudžeto užtenkamumas. { issues: [], fixes: [{k, label}] } */
+  N.Gen.feasible = function (q) {
+    const out = { issues: [], fixes: [] };
+    const bed = +q.bed || 1, bath = +q.bath || 1;
+    const raw = (nb) => ((q.open ? 20 : 24) + nb * 1.5 + 11 + (nb - 1) * 9 + bath * 4 + (q.office ? 9 : 0) + (q.utility ? 3 : 0)) * 1.1; // svetainė + virtuvė, miegamieji, vonios, kabinetas, skalbykla + koridoriai
+    const need = Math.round(raw(bed) / 5) * 5;
+    const a1 = q.area[1] || q.area[0];
+    if (a1 < need) {
+      out.issues.push(`${bed} ${bed === 1 ? 'miegamajam' : 'miegamiesiems'}${q.office ? ' ir kabinetui' : ''} reikia bent ~${need} m² (nurodėte ${q.area[0]}–${q.area[1]} m²).`);
+      out.fixes.push({ k: 'area:' + need, label: `Plotas ${need}–${Math.round(need * 1.15 / 5) * 5} m²` });
+      let fit = bed; while (fit > 1 && raw(fit) > a1) fit--;
+      if (fit < bed) out.fixes.push({ k: 'bed:' + fit, label: `Mažiau miegamųjų (${fit})` });
+    }
+    if (q.budget > 0) {
+      const perM2 = 1300, area = Math.max(need, q.area[0]), min = Math.round((area * perM2) / 5000) * 5000, can = Math.floor(q.budget / perM2);
+      if (q.budget < min * 0.85) {
+        out.issues.push(`Su ${N.fmtT ? N.fmtT(q.budget) : q.budget + ' €'} biudžetu galima pastatyti tik ~${can} m²; ~${area} m² namas kainuotų apie ${N.fmtT ? N.fmtT(min) : min + ' €'}.`);
+        out.fixes.push({ k: 'budget:' + min, label: `Biudžetas ~${N.fmtT ? N.fmtT(min) : min + ' €'}` });
+        out.fixes.push({ k: 'budget:0', label: 'Biudžetas nesvarbus' });
+      }
+    }
+    return out;
+  };
   N.Gen.open = open;
 
   // Įėjimai: meniu ir pradžios ekranas

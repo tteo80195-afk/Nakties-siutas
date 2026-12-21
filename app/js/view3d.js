@@ -9252,14 +9252,13 @@ vec3 NamasAgX( vec3 color ) {
       const sp = st && N.stairWorldPath ? N.stairWorldPath(st) : null;
       if (sp && sp.length >= 2) o = sp[sp.length - 1];
       const free = (a, d) => this._clearPath(o, [o[0] + Math.cos(a) * d, o[1] + Math.sin(a) * d], w.level, R);
-      if (free(w.yaw, 120)) return;
+      const reach = (a) => { let d = 0; while (d < 320 && free(a, d + 20)) d += 20; return d; };
+      if (reach(w.yaw) >= 200) return;
+      // laisviausia kryptis (iki 3,2 m), mažesnis posūkis – geriau
       let best = null;
-      for (let i = 1; i < 16; i++) {
-        for (const sg of [1, -1]) {
-          const a = w.yaw + sg * i * (Math.PI / 8);
-          if (free(a, 160) && (!best || i < best.i)) best = { a, i };
-        }
-        if (best) break;
+      for (let i = -8; i < 8; i++) {
+        const a = w.yaw + i * (Math.PI / 8), r = reach(a), sc = r - 25 * Math.abs(i);
+        if (r >= 120 && (!best || sc > best.sc)) best = { a, sc };
       }
       if (best) w.turn = { to: best.a, left: 0.9 };
     }

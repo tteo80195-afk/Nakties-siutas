@@ -342,6 +342,37 @@
       add('įspėjimas', 'partout', 'Pertvara už namo ribų', `Pertvaros (${f1(G.dist(w.a, w.b) / 100)} m) ${f1(o / 100)} m yra už išorinių sienų – 3D ji stovėtų kieme, sąmatoje būtų nereikalinga siena.`, 'Ištrinkite pertvarą arba perkelkite ją į namo vidų (tempkite pele).', w.level, null, { fx: { k: 'delwall', id: w.id } });
     });
 
+    // --- D3: persidengiančios angos toje pačioje sienoje; baldas kiaurai sienos ---
+    levels.forEach((li) => {
+      let g = null;
+      try { g = N.levelGeom(p, li); } catch (e) { return; }
+      const byWall = new Map();
+      for (const at of g.openings) { if (!at.wall) continue; const k = at.wall; if (!byWall.has(k)) byWall.set(k, []); byWall.get(k).push(at); }
+      const seenOp = new Set();
+      byWall.forEach((list) => {
+        list.sort((a, b) => a.along - b.along);
+        for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+          const a = list[i], b = list[j], ov = Math.min(a.along + a.o.w / 2, b.along + b.o.w / 2) - Math.max(a.along - a.o.w / 2, b.along - b.o.w / 2);
+          if (ov <= 2) continue;
+          const key = [a.o.id, b.o.id].sort().join('|');
+          if (seenOp.has(key)) continue;
+          seenOp.add(key);
+          const nm = (o) => (o.kind === 'door' ? 'durys' : 'langas');
+          add('klaida', 'opover', 'Angos persidengia', `Toje pačioje sienoje ${nm(a.o)} ir ${nm(b.o)} užlipa vienas ant kito (${f1(ov / 100)} m) – tokių angų pastatyti neįmanoma, o sąmatoje skaičiuojamos abi.`, 'Perkelkite vieną angą į laisvą sienos vietą arba ištrinkite.', li, null, { openingId: b.o.id });
+        }
+      });
+      for (const it of p.items) {
+        if (it.level !== li) continue;
+        const def = N.ITEMS[it.cat];
+        if (!def || def.stairs || def.outdoor || def.ceiling || it.cat === 'rug') continue;
+        const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a), hw = dd.w / 2 - 3, hd = dd.d / 2 - 3;
+        if (hw <= 0 || hd <= 0) continue;
+        const inside = (q) => { const dx = q[0] - it.x, dy = q[1] - it.y, lx = dx * ux + dy * uy, ly = -dx * uy + dy * ux; return Math.abs(lx) < hw && Math.abs(ly) < hd; };
+        const hit = g.walls.some((w) => { const L = G.dist(w.a, w.b), n = Math.max(2, Math.ceil(L / 5)); for (let k = 0; k <= n; k++) { const t = k / n; if (inside([w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t])) return true; } return false; });
+        if (hit) add('įspėjimas', 'furnwall', 'Baldas kiaurai sienos', `„${def.name}“ stovi per sieną – realiai jo taip pastatyti negalima.`, 'Perkelkite baldą į kambarį (dukart spustelėkite ir tempkite) arba pasukite.', li, null, { itemId: it.id });
+      }
+    });
+
     // --- būtinos patalpos ---
     const has = (t) => rooms.some((r) => r.type === t);
     const kitchenItems = p.items.some((it) => (N.ITEMS[it.cat] || {}).grp === 'Virtuvė');
