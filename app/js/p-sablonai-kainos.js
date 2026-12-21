@@ -1,7 +1,7 @@
 /* E5: šablonų kainos kortelėms (id → [su baldais, be baldų], €, be rezervo) – tools/sablonai-kainos.js, ranka nekeisti.
    key – kainų versija (N.TplPlus.pricesKey); nesutapus kortelės kainas perskaičiuoja fone. */
 window.N = window.N || {};
-N.TPL_PRICES = { key: "1|16safmg", p: {
+N.TPL_PRICES = { key: "1|1fh2jos", p: {
   "cabin-40": [142906,138155],
   "jaukus-80": [184913,176389],
   "seimos-100": [212132,201738],

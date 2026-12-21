@@ -43,7 +43,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(!r.err, 'Rastas matomas stogo tinklelis', r.err);
   chk(r.after && r.after.kind === 'roof' && r.after.id === 'main', 'Su pick { kind: roof } – pažymimas stogas „main“', JSON.stringify(r));
   chk(r.fz && r.fz.kind === 'facadeZone' && r.fz.key === 'k1' && r.fz.role === 'gable' && r.fz.level === 0, 'Su pick { kind: facadeZone } – perduodami key, role, level', JSON.stringify(r.fz));
-  chk(r.before !== 'roof', 'Be pick – stogas nepažymimas (kaip anksčiau)', r.before);
+  chk(r.before === 'roof', 'X (c-roof.js) jau žymi stogą userData.pick – paspaudus pažymimas stogas', r.before); // iki X darbo: be pick stogas nebuvo pažymimas
   chk(errs.length === 0, '0 klaidų konsolėje', errs.slice(0, 3).join(' | '));
   console.log(failN ? `STOGO PICK: ${failN} KLAIDOS` : `STOGO PICK: OK ${okN}/${okN}`);
   await b.close(); srv.close(); process.exit(failN ? 1 : 0);
