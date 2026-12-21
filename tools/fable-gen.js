@@ -8,6 +8,8 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const R = path.join(__dirname, '..');
 const src = JSON.parse(fs.readFileSync(path.join(__dirname, 'fable-saltinis.json'), 'utf8'));
+/* „(nauji tipai)“ – žyma šaltinyje tipams, kurių APDAILA dar neturi savo fb-* bloke (jų testas lygina tik „Grindys / Sienos / Lubos“); čia – ta pati grupė */
+src.irasai.forEach((e) => { e.kat0 = e.kategorija.replace(/ \(nauji tipai\)$/, ''); });
 
 /* kainyno kodų bazė: (m + d) × 1,1 („rinka +10 %“, core/pricebook.js) – iš jos skaičiuojamas daugiklis, kad sąmatoje būtų katalogo kaina */
 const PR = {};
@@ -43,11 +45,11 @@ const APD_DKT = { 1: 'Bazinė komplektacija', 2: 'Pilna komplektacija', 3: 'Auk�
 /* paviršiai: grupė N.MAT, lizdas, atsarginė tekstūra (kol procedūrinė neuždėta), kainyno kodas */
 const GRP = { Grindys: ['floor', 'floor', 'grindys', 'GRN'], Sienos: ['wall', 'wall.in', 'sienos', 'SIE'], Lubos: ['ceil', 'ceiling', 'lubos', 'LUB'], Fasadai: ['facade', 'facade', 'fasadai', 'FSD'], 'Lauko dangos': ['out', 'out', 'lauko-dangos', 'LDN'], Stogai: ['roof', 'roof', 'stogai', 'STG'] };
 const KODAS_P = (e) => {
-  if (e.kategorija === 'Grindys') return /kamstis|gumine|linoleumas|kilimine|bambukas|mozaika|masyvo|pakeliamos/.test(e.id) ? 'GRI-04' : /terasine|terasa/.test(e.id) ? 'APL-06' : 'GRI-08';
-  if (e.kategorija === 'Lauko dangos') return /veja/.test(e.id) ? 'APL-05' : /zvyras/.test(e.id) ? 'APL-04' : 'APL-03';
-  if (e.kategorija === 'Stogai') return PR['STD-04'] ? 'STD-04' : 'STO-03';
-  if (e.kategorija === 'Fasadai') return /mediena|skarda/.test(e.id) ? 'FAS-02' : 'FAS-01';
-  if (e.kategorija === 'Sienos') return /fototapet/.test(e.id) ? 'SAP-03' : /dazai/.test(e.id) ? 'SAP-02' : /plytu|3d-gipsas|akmuo|minkstos|samanos|lentjuostes|veidrodis|metalo|stiklo|dailylentes|blokeliai/.test(e.id) ? 'SAP-04' : 'SAP-05';
+  if (e.kat0 === 'Grindys') return /kamstis|gumine|linoleumas|kilimine|bambukas|mozaika|masyvo|pakeliamos/.test(e.id) ? 'GRI-04' : /terasine|terasa/.test(e.id) ? 'APL-06' : 'GRI-08';
+  if (e.kat0 === 'Lauko dangos') return /veja/.test(e.id) ? 'APL-05' : /zvyras/.test(e.id) ? 'APL-04' : 'APL-03';
+  if (e.kat0 === 'Stogai') return PR['STD-04'] ? 'STD-04' : 'STO-03';
+  if (e.kat0 === 'Fasadai') return /mediena|skarda/.test(e.id) ? 'FAS-02' : 'FAS-01';
+  if (e.kat0 === 'Sienos') return /fototapet/.test(e.id) ? 'SAP-03' : /dazai/.test(e.id) ? 'SAP-02' : /plytu|3d-gipsas|akmuo|minkstos|samanos|lentjuostes|veidrodis|metalo|stiklo|dailylentes|blokeliai/.test(e.id) ? 'SAP-04' : 'SAP-05';
   return /itempiamos|betonas/.test(e.id) ? 'LUB-02' : /lentjuostes|sijos/.test(e.id) ? 'LUB-03' : 'LUB-01';
 };
 const TEX0 = { lygus: 'plaster', metalikas: 'concrete', dribsniai: 'concrete', teracas: 'stone', betonas: 'concrete', mikrocementas: 'concrete', kamstis: 'carpet', guma: 'concrete', tinkas: 'plaster', kilimas: 'carpet', lentos: 'wood', lentjuostes: 'sidingV', plytos: 'brick', kasetes: 'plaster' };
@@ -88,7 +90,7 @@ const eurOf = (e, l) => e.kainos[LKEY[l]] * ((KOMPL[e.id] || [1])[0]);
 
 src.irasai.forEach((e) => {
   if (e.medziaga) {
-    const [grp, lizdas, kat, k3] = GRP[e.kategorija], kodas = KODAS_P(e);
+    const [grp, lizdas, kat, k3] = GRP[e.kat0], kodas = KODAS_P(e);
     const KN = kainaOf(e, kodas), koef = KN.koef; e.__kn = KN;
     data.pavirsiai.push({ id: e.id, g: grp, pav: e.pavadinimas, tipas: e.tipas, rastas: e.medziaga.rastas, r: e.medziaga.siurkstumas, m: e.medziaga.metalas, tex: TEX0[e.medziaga.rastas] || 'plaster', kodai: KN.kodai, koef, eur: KN.eur, v: e.variantai.map(VAR) });
     e.variantai.forEach((v, vi) => [1, 2, 3].forEach((l) => {

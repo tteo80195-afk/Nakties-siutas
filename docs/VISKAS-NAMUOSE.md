@@ -28,13 +28,6 @@ Sritys pasiima savo „nėra“ ir „iš dalies“ eilutes; naujas eilutes prid
 | Akmens kilimas | Akmens kilimas (marmuro granulių danga) | `grindys-akmens-kilimas` | Smėlio, Šviesiai pilka, Baltas marmuras, Antracitas, Terakota, Rusva marga | 45 / 70 / 110 €/m² | GRI-08 × daugiklis | – | yra |
 | Liejamos grindys | Liejamos poliuretaninės grindys | `grindys-poliuretanas` | Šviesiai pilka, Smėlio, Šalavijo žalia, Dangaus mėlyna, Pudros rožinė, Grafitas, Balta | 50 / 75 / 110 €/m² | GRI-08 × daugiklis | – | yra |
 | Bambukas | Bambuko grindys | `grindys-bambukas` | Natūralus, Karamelinis, Tigrinis, Balintas, Espresso, Juodas | 40 / 60 / 90 €/m² | GRI-04 × daugiklis | – | yra |
-| Parketas | Parketo mozaika | `grindys-parketo-mozaika` | Ąžuolas, Šviesus ąžuolas, Riešutas, Rūkytas ąžuolas, Uosis, Vyšnia, Bukas | 55 / 85 / 130 €/m² | GRI-04 × daugiklis | – | yra |
-| Parketas | Meniškas (rūmų) parketas | `grindys-meniskas-parketas` | Ąžuolas su riešutu, Šviesus ąžuolas su rūkytu, Riešutas su klevu, Vyšnia su venge, Uosis su ąžuolu, Rūkytas ąžuolas su auksiniu | 120 / 190 / 320 €/m² | GRI-08 × daugiklis | – | yra |
-| Masyvas | Masyvo lentos | `grindys-masyvo-lentos` | Ąžuolas natūralus, Ąžuolas balintas, Ąžuolas rūkytas, Uosis, Maumedis, Pušis, Riešutas, Tikmedis, Termo uosis, Juodas ąžuolas | 60 / 95 / 150 €/m² | GRI-04 × daugiklis | – | yra |
-| Terasos danga | Terasinės termomedienos lentos | `grindys-terasa-termomediena` | Termo uosis, Termo pušis, Termo eglė, Termo drebulė, Termo ąžuolas, Termo beržas, Termo radiata, Termo uosis tamsus, Termo pušis pilkėjanti, Termo bambukas | 70 / 105 / 160 €/m² | APL-06 × daugiklis | – | yra |
-| Plytelės | Klinkerio grindų plytelės | `grindys-klinkeris` | Raudonos, Rudos, Geltonos, Pilkos, Antracito, Margos senovinės, Smėlio | 45 / 70 / 110 €/m² | GRI-08 × daugiklis | – | yra |
-| Epoksidinės | Epoksidinės 3D grindys su piešiniu | `grindys-epoksidas-3d` | Vandenyno bangos, Smėlio kopos, Debesys, Tropikų lapai, Geometrija, Juoda ir auksas, Lagūna | 140 / 220 / 360 €/m² | GRI-08 × daugiklis | – | yra |
-| Techninės | Pakeliamos (techninės) grindys | `grindys-pakeliamos` | Pilkas PVC, Antracito kiliminė, Ąžuolo HPL, Balta, Akmens masė, Juodas linoleumas | 55 / 85 / 130 €/m² | GRI-04 × daugiklis | – | yra |
 
 ## Sienos
 
@@ -55,9 +48,6 @@ Sritys pasiima savo „nėra“ ir „iš dalies“ eilutes; naujas eilutes prid
 | Kamštis | Kamštinė sienų danga | `sienos-kamstis` | Natūralus, Šviesus, Tamsus, Balintas, Pilkas, Juodas | 35 / 55 / 90 €/m² | SAP-05 × daugiklis | – | yra |
 | Stiklas ir veidrodis | Dažyto stiklo plokštės (virtuvei, voniai) | `sienos-stiklo-plokstes` | Balta, Juoda, Smaragdinė, Tamsiai mėlyna, Pilka, Raudona, Mėtinė | 90 / 140 / 200 €/m² | SAP-04 × daugiklis | – | yra |
 | Medžio apdaila | Medinės dailylentės | `sienos-dailylentes` | Pušis, Balinta, Ąžuolas, Pilka, Termo mediena, Juoda | 30 / 50 / 85 €/m² | SAP-04 × daugiklis | – | yra |
-| Stiklas ir veidrodis | Stiklo blokelių siena | `sienos-stiklo-blokeliai` | Skaidrūs, Matiniai balti, Žalsvi, Mėlyni, Gintaro, Dūminiai pilki, Rožiniai | 120 / 180 / 260 €/m² | SAP-04 × daugiklis | – | yra |
-| Tapetai | Fototapetai | `sienos-fototapetai` | Kalnai auštant, Kalnai rūke, Miškas rūke, Rudeninis miškas, Miestas naktį, Miestas saulėlydyje, Jūros bangos, Smėlio kopos, Tropikų lapai, Tamsūs lapai, Geometrija pastelinė, Geometrija juoda ir auksas, Dangus su debesimis | 30 / 55 / 95 €/m² | SAP-03 × daugiklis | – | yra |
-| Dekoratyvinis tinkas | Travertino tinkas | `sienos-travertino-tinkas` | Dramblio kaulo, Smėlio, Romos klasika, Riešuto, Sidabrinis, Pilkas, Baltas, Rožinis, Auksinis, Grafitas | 45 / 75 / 120 €/m² | SAP-05 × daugiklis | – | yra |
 
 ## Lubos
 
@@ -186,6 +176,26 @@ Sritys pasiima savo „nėra“ ir „iš dalies“ eilutes; naujas eilutes prid
 | Garažas | Dirbtuvių stalas su įrankių siena | `dirbtuviu-stalas` | Antracitas, Raudonas, Mėlynas, Pilkas, Juodas, Žalias | 300 / 800 / 2200 €/vnt. | BAL-34 × daugiklis | – | yra |
 | Garažas | Sieninis padangų laikiklis | `padangu-laikiklis` | Antracitas, Juodas, Pilkas, Raudonas, Mėlynas, Cinkuotas | 60 / 150 / 400 €/vnt. | BAL-34 × daugiklis | – | yra |
 | Garažas | Automobilio keltuvas | `automobilio-keltuvas` | Mėlynas, Raudonas, Pilkas, Geltonas, Juodas, Oranžinis | 1800 / 3500 / 7000 €/vnt. | BAL-39 × daugiklis | – | yra |
+
+## Grindys (nauji tipai)
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Kainyno kodas | Taip pat programoje (kitos sritys, iki FABLE) | Būsena |
+|---|---|---|---|---|---|---|---|
+| Parketas | Parketo mozaika | `grindys-parketo-mozaika` | Ąžuolas, Šviesus ąžuolas, Riešutas, Rūkytas ąžuolas, Uosis, Vyšnia, Bukas | 55 / 85 / 130 €/m² | GRI-04 × daugiklis | – | yra |
+| Parketas | Meniškas (rūmų) parketas | `grindys-meniskas-parketas` | Ąžuolas su riešutu, Šviesus ąžuolas su rūkytu, Riešutas su klevu, Vyšnia su venge, Uosis su ąžuolu, Rūkytas ąžuolas su auksiniu | 120 / 190 / 320 €/m² | GRI-08 × daugiklis | – | yra |
+| Masyvas | Masyvo lentos | `grindys-masyvo-lentos` | Ąžuolas natūralus, Ąžuolas balintas, Ąžuolas rūkytas, Uosis, Maumedis, Pušis, Riešutas, Tikmedis, Termo uosis, Juodas ąžuolas | 60 / 95 / 150 €/m² | GRI-04 × daugiklis | – | yra |
+| Terasos danga | Terasinės termomedienos lentos | `grindys-terasa-termomediena` | Termo uosis, Termo pušis, Termo eglė, Termo drebulė, Termo ąžuolas, Termo beržas, Termo radiata, Termo uosis tamsus, Termo pušis pilkėjanti, Termo bambukas | 70 / 105 / 160 €/m² | APL-06 × daugiklis | – | yra |
+| Plytelės | Klinkerio grindų plytelės | `grindys-klinkeris` | Raudonos, Rudos, Geltonos, Pilkos, Antracito, Margos senovinės, Smėlio | 45 / 70 / 110 €/m² | GRI-08 × daugiklis | – | yra |
+| Epoksidinės | Epoksidinės 3D grindys su piešiniu | `grindys-epoksidas-3d` | Vandenyno bangos, Smėlio kopos, Debesys, Tropikų lapai, Geometrija, Juoda ir auksas, Lagūna | 140 / 220 / 360 €/m² | GRI-08 × daugiklis | – | yra |
+| Techninės | Pakeliamos (techninės) grindys | `grindys-pakeliamos` | Pilkas PVC, Antracito kiliminė, Ąžuolo HPL, Balta, Akmens masė, Juodas linoleumas | 55 / 85 / 130 €/m² | GRI-04 × daugiklis | – | yra |
+
+## Sienos (nauji tipai)
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Kainyno kodas | Taip pat programoje (kitos sritys, iki FABLE) | Būsena |
+|---|---|---|---|---|---|---|---|
+| Stiklas ir veidrodis | Stiklo blokelių siena | `sienos-stiklo-blokeliai` | Skaidrūs, Matiniai balti, Žalsvi, Mėlyni, Gintaro, Dūminiai pilki, Rožiniai | 120 / 180 / 260 €/m² | SAP-04 × daugiklis | – | yra |
+| Tapetai | Fototapetai | `sienos-fototapetai` | Kalnai auštant, Kalnai rūke, Miškas rūke, Rudeninis miškas, Miestas naktį, Miestas saulėlydyje, Jūros bangos, Smėlio kopos, Tropikų lapai, Tamsūs lapai, Geometrija pastelinė, Geometrija juoda ir auksas, Dangus su debesimis | 30 / 55 / 95 €/m² | SAP-03 × daugiklis | – | yra |
+| Dekoratyvinis tinkas | Travertino tinkas | `sienos-travertino-tinkas` | Dramblio kaulo, Smėlio, Romos klasika, Riešuto, Sidabrinis, Pilkas, Baltas, Rožinis, Auksinis, Grafitas | 45 / 75 / 120 €/m² | SAP-05 × daugiklis | – | yra |
 
 ## Fasadai
 

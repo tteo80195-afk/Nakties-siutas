@@ -4419,7 +4419,7 @@
   },
   {
    "id": "grindys-parketo-mozaika",
-   "kategorija": "Grindys",
+   "kategorija": "Grindys (nauji tipai)",
    "tipas": "Parketas",
    "pavadinimas": "Parketo mozaika",
    "vienetas": "m2",
@@ -4470,7 +4470,7 @@
   },
   {
    "id": "grindys-meniskas-parketas",
-   "kategorija": "Grindys",
+   "kategorija": "Grindys (nauji tipai)",
    "tipas": "Parketas",
    "pavadinimas": "Meniškas (rūmų) parketas",
    "vienetas": "m2",
@@ -4523,7 +4523,7 @@
   },
   {
    "id": "grindys-masyvo-lentos",
-   "kategorija": "Grindys",
+   "kategorija": "Grindys (nauji tipai)",
    "tipas": "Masyvas",
    "pavadinimas": "Masyvo lentos",
    "vienetas": "m2",
@@ -4586,7 +4586,7 @@
   },
   {
    "id": "grindys-terasa-termomediena",
-   "kategorija": "Grindys",
+   "kategorija": "Grindys (nauji tipai)",
    "tipas": "Terasos danga",
    "pavadinimas": "Terasinės termomedienos lentos",
    "vienetas": "m2",
@@ -4649,7 +4649,7 @@
   },
   {
    "id": "sienos-stiklo-blokeliai",
-   "kategorija": "Sienos",
+   "kategorija": "Sienos (nauji tipai)",
    "tipas": "Stiklas ir veidrodis",
    "pavadinimas": "Stiklo blokelių siena",
    "vienetas": "m2",
@@ -4707,7 +4707,7 @@
   },
   {
    "id": "sienos-fototapetai",
-   "kategorija": "Sienos",
+   "kategorija": "Sienos (nauji tipai)",
    "tipas": "Tapetai",
    "pavadinimas": "Fototapetai",
    "vienetas": "m2",
@@ -4808,7 +4808,7 @@
   },
   {
    "id": "sienos-travertino-tinkas",
-   "kategorija": "Sienos",
+   "kategorija": "Sienos (nauji tipai)",
    "tipas": "Dekoratyvinis tinkas",
    "pavadinimas": "Travertino tinkas",
    "vienetas": "m2",
@@ -7379,7 +7379,7 @@
   },
   {
    "id": "grindys-klinkeris",
-   "kategorija": "Grindys",
+   "kategorija": "Grindys (nauji tipai)",
    "tipas": "Plytelės",
    "pavadinimas": "Klinkerio grindų plytelės",
    "vienetas": "m2",
@@ -7437,7 +7437,7 @@
   },
   {
    "id": "grindys-epoksidas-3d",
-   "kategorija": "Grindys",
+   "kategorija": "Grindys (nauji tipai)",
    "tipas": "Epoksidinės",
    "pavadinimas": "Epoksidinės 3D grindys su piešiniu",
    "vienetas": "m2",
@@ -7502,7 +7502,7 @@
   },
   {
    "id": "grindys-pakeliamos",
-   "kategorija": "Grindys",
+   "kategorija": "Grindys (nauji tipai)",
    "tipas": "Techninės",
    "pavadinimas": "Pakeliamos (techninės) grindys",
    "vienetas": "m2",
