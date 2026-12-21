@@ -15884,10 +15884,10 @@ function isoMetal(color, o) {
    * perskaičiuojama pagal a-tone.js bazes (Neutral 1,3 → ACES 1,0; viduje ÷1,0), scenos medžiagos neperkompiliuojamos. */
   { const po = P._post; if (typeof po === 'function') P._post = function () {
     const g = this._gv, tn = this.getTone ? this.getTone() : null, q = arguments[0];
-    try { this._gvGradeSet(); } catch (e) { /* korekcija – neprivaloma */ }
+    try { this._gvGradeSet(); this._gvFxSet(q); } catch (e) { /* korekcija – neprivaloma */ }
     if (q && q.bloom > 0 && !q._gvB) { // bloom: vakare / viduje šiek tiek stipresnis (lempos, saulės dėmės, šviečiantys langai)
       const ls = this.ls, n = ls ? ls.night : 0, kk = g ? g.k : 0, b0 = q.bloom;
-      q._gvB = true; q.bloom = b0 * (1 + 0.9 * n + 0.35 * kk);
+      q._gvB = true; q.bloom = b0 * (1 + 0.9 * n + 0.35 * kk) * (1 + 1.2 * FX.nkFog.value.w); // rūke – aureolės aplink šviestuvus
       try { return this._gvPostAo(po, arguments, tn, g, q); } finally { q.bloom = b0; delete q._gvB; }
     }
     return this._gvPostAo(po, arguments, tn, g, q);
@@ -16021,6 +16021,25 @@ function isoMetal(color, o) {
       }
     }
     const m = pp && pp.compP && pp.compP.m;
+    // rūkas paklonėse (lauke, rytą / vakare) ir judesio suliejimas (pirmu asmeniu bėgant) – iš gylio tekstūros, prieš tonus (HDR)
+    if (m && !m.userData.gvFog) {
+      m.userData.gvFog = true;
+      const l0 = 'vec3 c = texture2D(tColor, vUv).rgb;', l1 = 'if (bloomK > 0.0) c += texture2D(tBloom, vUv).rgb * bloomK;';
+      if (m.fragmentShader.includes(l0) && m.fragmentShader.includes(l1)) {
+        Object.assign(m.uniforms, FX); Object.assign(pp.compP.u, FX);
+        m.fragmentShader = m.fragmentShader.replace('uniform float aoK;', `uniform float aoK; uniform sampler2D nkDepth; uniform mat4 nkInvVP; uniform mat4 nkPrevVP; uniform float nkMB; uniform vec4 nkFog; uniform vec3 nkFogCol; uniform vec3 nkCam;
+          vec3 nkWorld(vec2 uv, float d){ vec4 p = nkInvVP * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return p.xyz / p.w; }`)
+          .replace(l0, `vec3 c = texture2D(tColor, vUv).rgb; float nkD = texture2D(nkDepth, vUv).x; vec3 nkP = nkWorld(vUv, min(nkD, 0.99999));
+            if (nkMB > 0.0) { vec4 nkPc = nkPrevVP * vec4(nkP, 1.0); vec2 nkVel = (vUv - (nkPc.xy / nkPc.w * 0.5 + 0.5)) * nkMB; float nkL = length(nkVel);
+              if (nkL > 0.0008) { nkVel *= min(1.0, 0.025 / nkL); vec3 nkA = c; for (int i = 1; i < 6; i++) nkA += texture2D(tColor, vUv - nkVel * float(i) / 5.0).rgb; c = nkA / 6.0; } }`)
+          .replace(l1, l1 + `
+            if (nkFog.w > 0.0) { vec3 nkR = nkP - nkCam; float nkDist = length(nkR); if (nkD >= 0.99999) { nkR = normalize(nkR) * 400.0; nkDist = 400.0; }
+              float nkY0 = nkCam.y - nkFog.y, nkY1 = nkCam.y + nkR.y - nkFog.y, nkK = nkFog.z, nkDy = nkY1 - nkY0;
+              float nkI = abs(nkDy) > 0.01 ? (exp(-nkK * max(nkY0, 0.0)) - exp(-nkK * max(nkY1, 0.0))) / (nkK * nkDy) * nkDist : exp(-nkK * max(nkY0, 0.0)) * nkDist;
+              float nkF = (1.0 - exp(-nkFog.x * max(nkI, 0.0))) * nkFog.w; c = mix(c, nkFogCol, clamp(nkF, 0.0, 0.7)); }`);
+        m.needsUpdate = true;
+      }
+    }
     // spalvų korekcija po tonų: sodrumas, kontrastas (apie 18 % pilką), šešėlių / šviesių vietų atspalviai (split toning)
     if (m && !m.userData.gvGrade) {
       m.userData.gvGrade = true;
@@ -16603,6 +16622,41 @@ function isoMetal(color, o) {
   // spinduliai nepatenka į kambario zondą, nuotraukas ir šešėlius
   { const pm2 = P._probeMake; if (typeof pm2 === 'function') P._probeMake = function () { const s0 = this._gvSh && this._gvSh.visible; if (this._gvSh) this._gvSh.visible = false; try { return pm2.apply(this, arguments); } finally { if (this._gvSh) this._gvSh.visible = s0; } }; }
   { const rp = P.renderPhoto; if (typeof rp === 'function') P.renderPhoto = function () { const s0 = this._gvSh && this._gvSh.visible; if (this._gvSh) this._gvSh.visible = false; const r = rp.apply(this, arguments); const back = () => { if (this._gvSh) this._gvSh.visible = s0; }; if (r && r.then) r.then(back, back); else back(); return r; }; }
+
+  /* ---------- Rūkas paklonėse ir judesio suliejimas (Aukšta) ----------
+   * Rūkas: lauke, kai saulė žema rytą (iki ~15°) ar vakare / auksinę valandą ir prieblandoje – tankus prie žemės (aukščio eksponentė,
+   * ~1,5 m), horizonto spalvos; rūke stipresnis bloom – aureolės aplink šviestuvus. Išjungti: N.GV.fog = false.
+   * Judesio suliejimas: tik pirmu asmeniu bėgant (> 2,5 m/s), labai lengvas (≤ 2,5 % ekrano), kameros judesio reprojekcija.
+   * Išjungti: N.GV.motionBlur = false. */
+  const FX = { nkDepth: { value: null }, nkInvVP: { value: new T.Matrix4() }, nkPrevVP: { value: new T.Matrix4() }, nkMB: { value: 0 }, nkFog: { value: new T.Vector4(0, 0, 1, 0) }, nkFogCol: { value: new T.Vector3() }, nkCam: { value: new T.Vector3() } };
+  N.GV = Object.assign(N.GV || {}, { fx: FX });
+  P._gvFxSet = function (q) {
+    const pp = this._pp, cam = this.cam, hi = this.gfxLevel === 'high';
+    FX.nkDepth.value = pp && pp.rt ? pp.rt.depthTexture : null;
+    const vp = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    FX.nkInvVP.value.copy(vp).invert();
+    FX.nkPrevVP.value.copy(this._gvPrevVP || vp);
+    this._gvPrevVP = (this._gvPrevVP || new T.Matrix4()).copy(vp);
+    FX.nkCam.value.copy(cam.position);
+    // judesio suliejimas
+    const w = this.walk, sp = w ? Math.hypot(w.vx || 0, w.vy || 0) : 0;
+    FX.nkMB.value = hi && this.mode === 'walk' && this.camType === 'first' && !(N.GV && N.GV.motionBlur === false) ? N.clamp((sp - 250) / 200, 0, 1) * 0.6 : 0;
+    // rūkas
+    const g = this._gv, ls = this.ls, out = !(g && g.k > 0.5) && this.mode !== 'walk' || (g && g.k < 0.5 && this.mode === 'walk');
+    let f = 0;
+    if (hi && out && ls && !(N.GV && N.GV.fog === false)) {
+      const alt = this.sunPos ? this.sunPos.alt : 30, h = this.daylight ? this.daylight.hour : 12;
+      const low = N.clamp(1 - (alt - 2) / 14, 0, 1) * (1 - ls.night * 0.4); // žema saulė / prieblanda
+      f = h < 12 ? low : low * 0.65; // rytą tankiau, vakare – plonesnis sluoksnis
+      if (ls.night > 0.6) f = 0.35; // naktį – plonas rūko sluoksnis šviestuvų aureolėms
+    }
+    const z0 = this.p && N.levelZ ? M(N.levelZ(this.p, 0)) : 0;
+    FX.nkFog.value.set(0.035, z0 - 0.2, 0.75, f);
+    const hc = ls ? ls.hor : new T.Color('#dfe9f2'), sc = this.sun ? this.sun.color : new T.Color('#fff');
+    const lum = ls ? 0.35 + 0.9 * (1 - ls.night) : 1;
+    FX.nkFogCol.value.set(hc.r * 0.8 + sc.r * 0.2, hc.g * 0.8 + sc.g * 0.2, hc.b * 0.8 + sc.b * 0.2).multiplyScalar(lum * 1.15);
+    if (f > 0 || FX.nkMB.value > 0) this.dirty = this.dirty || FX.nkMB.value > 0;
+  };
 })();
 /* ================= ĖJIMAS 33: GYVAS NAMAS 2 – automobilis ir garažo vartai =================
  * - Automobilis (katalogas 'car', garaže ar ant įvažos): priėjus prie vairuotojo durelių (kairė pusė) – „E – sėsti į automobilį“;
