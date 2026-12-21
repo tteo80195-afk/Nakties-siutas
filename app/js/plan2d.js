@@ -468,6 +468,7 @@
       if (ext && this.p.site) { const S = this.p.site; pts.push([S.x, S.y], [S.x + S.w, S.y + S.d]); }
       if (!pts.length) this.p.rooms.filter((q) => !N.isOutdoor(q)).forEach((q) => q.pts.forEach((v) => pts.push(v)));
       if (!pts.length) this.p.rooms.forEach((q) => q.pts.forEach((v) => pts.push(v)));
+      if (!pts.length && this.p.site) { const S = this.p.site; pts.push([S.x, S.y], [S.x + S.w, S.y + S.d]); } // kritika 31 N7: tuščiame lape matoma visa sklypo riba
       if (this.bg) pts.push([this.bg.x, this.bg.y], [this.bg.x + this.bg.w * this.bg.cmPerPx, this.bg.y + this.bg.h * this.bg.cmPerPx]);
       const bb = pts.length ? G.bbox(pts) : { x0: 0, y0: 0, w: 1200, h: 900 };
       const W = Math.max(200, r.width - this.app.insets.l - this.app.insets.r), H = Math.max(200, r.height - this.app.insets.t - this.app.insets.b);
@@ -1467,8 +1468,13 @@
         world += `<image href="${b.url}" x="${b.x}" y="${b.y}" width="${b.w * b.cmPerPx}" height="${b.h * b.cmPerPx}" opacity="${b.opacity}" preserveAspectRatio="none" style="pointer-events:none"/>`;
       }
       // sklypas
+      // kritika 31 N7: sklypo riba (tikras kontūras) – visuose aukštuose; viršutiniuose ir rūsiuose – tik blanki punktyrinė linija
+      // (1 aukšte – kaip anksčiau rect.site: laisvos formos sklypą piešia siteplan.js)
       if (this.li === 0 && p.site) {
         world += `<rect class="site" x="${p.site.x}" y="${p.site.y}" width="${p.site.w}" height="${p.site.d}"/>`;
+      } else if (p.site) {
+        const SP = N.sitePolygon ? N.sitePolygon(p) : null, sp = SP && SP.length >= 3 ? SP : G.rectPts(p.site.x, p.site.y, p.site.w, p.site.d);
+        world += `<polygon class="site site-up" points="${sp.map((v) => v[0] + ',' + v[1]).join(' ')}" style="fill:none;opacity:.55"/>`;
       }
       world += N.drawLevel(p, this.li, { scale: s, sel, ghost: true, flag: this.flag, fcheck: !this.drag });
       // normos gyvai: pažeidimų kontūrai ir ⚠, mansardoje – 1,6 m riba (norms.js)

@@ -126,10 +126,11 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     const n1 = naud(), iss = N.Apsaugos.check(N.App.p).filter((i) => i.code === 'overlap').map((i) => i.id), t = document.querySelector('#toast').textContent;
     const b = document.querySelector('#toast button'); if (b) b.click();
     const same = JSON.stringify(N.App.p.rooms.slice(0, 5).map((r) => r.pts)) === old, left = N.Apsaugos.check(N.App.p).filter((i) => i.code === 'overlap').length;
-    return { n0, n1, iss, id6, t, same, left, n2: naud() };
+    const r6 = N.App.p.rooms.find((r) => r.id === id6), moved = !!r6 && !iss.length && Math.abs(N.G.absArea(r6.pts) / 1e4 - 20) < 0.1; // kritika 31 L6: naujas perstumiamas šalia iškart
+    return { n0, n1, iss, id6, t, same, left, n2: naud(), moved };
   });
-  chk(Math.abs(a1.n1 - a1.n0) < 0.2, 'A1: kambarys ant esamų – persidengianti dalis neįskaičiuojama į plotą', JSON.stringify(a1));
-  chk(a1.iss.length === 1 && a1.iss[0] === a1.id6 && /negali persidengti/.test(a1.t), 'A1: pranešimas tik apie naująjį kambarį', JSON.stringify(a1));
+  chk(a1.moved ? a1.n1 - a1.n0 > 15 && a1.n1 - a1.n0 <= 20 : Math.abs(a1.n1 - a1.n0) < 0.2, 'A1: kambarys ant esamų – persidengianti dalis neįskaičiuojama į plotą (L6: perstumtas šalia – naudingasis plotas + ≤ 20 m²)', JSON.stringify(a1));
+  chk(((a1.iss.length === 1 && a1.iss[0] === a1.id6) || a1.moved) && /negali persidengti/.test(a1.t), 'A1: pranešimas tik apie naująjį kambarį', JSON.stringify(a1));
   chk(a1.same && !a1.left && a1.n2 > a1.n0, 'A1: „Pataisyti“ perstūmė tik naująjį, senieji nejudėjo', JSON.stringify(a1));
 
   // A3: langas ant lango – perstumiamas, kai vietos nėra – nepadedamas
@@ -168,7 +169,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     N.App.p.items.push({ id: 'stx', level: 0, cat: 'stairs-straight', x: 300, y: 250, rot: 0, w: 100, d: 300 }); N.App.commit();
   });
   const a7 = await pg.evaluate(() => ({ t: document.querySelector('#toast').textContent, btn: (document.querySelector('#toast button') || {}).textContent }));
-  chk(/Laiptai veda į niekur/.test(a7.t) && /Pridėti aukštą/.test(a7.btn), 'A7: vieno aukšto name laiptai į niekur – įspėjimas su „Pridėti aukštą“', JSON.stringify(a7));
+  chk(/Laiptai veda į niekur|vestų į niekur/.test(a7.t) && /Pridėti aukštą/.test(a7.btn), 'A7: vieno aukšto name laiptai į niekur – įspėjimas su „Pridėti aukštą“', JSON.stringify(a7));
   await pg.evaluate(() => { const d = document.querySelector('#dlg'); if (d.open) d.close(); });
 
   chk(!errs.length, '0 klaidų konsolėje', errs.slice(0, 5).join(' | '));

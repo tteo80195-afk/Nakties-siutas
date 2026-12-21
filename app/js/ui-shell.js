@@ -564,6 +564,17 @@
         this._pdT = setTimeout(() => { d.classList.remove('on'); }, 3500);
       }
       $('#psum').textContent = total != null ? N.Core.money(total) : '–';
+      // kritika 31 A6: nepasiekiamas aukštas – kaina nepašalinama, bet juostelėje aiški eilutė (ne tyliai)
+      { let un = [];
+        try { un = N.Apsaugos && N.Apsaugos.stairIssues ? N.Apsaugos.stairIssues(p).filter((x) => x.kind === 'nostair') : []; } catch (e) { un = []; }
+        let w = el.querySelector('#pwarn');
+        if (un.length) {
+          if (!w) { w = document.createElement('span'); w.id = 'pwarn'; w.className = 'pwarn'; w.style.cssText = 'display:block;font-size:11px;font-weight:600;color:#b42318;line-height:1.2;white-space:nowrap'; el.appendChild(w); }
+          const ln = (a) => N.levelName ? N.levelName(a >= 0 ? a + 1 : a) : String(a);
+          w.textContent = t('{l}: nepasiekiamas aukštas – trūksta laiptų', { l: un.map((x) => ln(x.a)).join(', ') });
+          el.dataset.unreach = String(un.length);
+        } else { if (w) w.remove(); delete el.dataset.unreach; }
+      }
       if (A && A.renderWallet) A.renderWallet(); // S2: biudžeto likutis = biudžetas − namo kaina
       el.dataset.total = total != null ? String(total) : '';
       el.dataset.rev = String(p._rev || 0);
