@@ -1,75 +1,75 @@
 {
  "low-orbita": {
-  "calls": 593,
-  "tris": 216106,
-  "ms": 255,
-  "objs": 775,
-  "geoms": 636,
-  "tex": 105
- },
- "low-gatve": {
-  "calls": 61,
-  "tris": 55710,
-  "ms": 125,
-  "objs": 775,
-  "geoms": 652,
-  "tex": 105
- },
- "low-sodas": {
-  "calls": 61,
-  "tris": 66756,
-  "ms": 146,
-  "objs": 775,
-  "geoms": 675,
-  "tex": 105
- },
- "med-orbita": {
-  "calls": 642,
-  "tris": 307616,
-  "ms": 537,
-  "objs": 780,
-  "geoms": 702,
-  "tex": 121
- },
- "med-gatve": {
-  "calls": 73,
-  "tris": 144065,
-  "ms": 358,
-  "objs": 780,
-  "geoms": 703,
-  "tex": 121
- },
- "med-sodas": {
-  "calls": 72,
-  "tris": 155091,
-  "ms": 375,
-  "objs": 780,
-  "geoms": 703,
-  "tex": 121
- },
- "high-orbita": {
-  "calls": 646,
-  "tris": 562205,
-  "ms": 558,
-  "objs": 780,
-  "geoms": 713,
+  "calls": 598,
+  "tris": 217006,
+  "ms": 202,
+  "objs": 782,
+  "geoms": 643,
   "tex": 112
  },
+ "low-gatve": {
+  "calls": 68,
+  "tris": 56624,
+  "ms": 129,
+  "objs": 782,
+  "geoms": 659,
+  "tex": 112
+ },
+ "low-sodas": {
+  "calls": 65,
+  "tris": 67642,
+  "ms": 120,
+  "objs": 782,
+  "geoms": 682,
+  "tex": 112
+ },
+ "med-orbita": {
+  "calls": 648,
+  "tris": 309302,
+  "ms": 356,
+  "objs": 789,
+  "geoms": 711,
+  "tex": 127
+ },
+ "med-gatve": {
+  "calls": 80,
+  "tris": 145733,
+  "ms": 364,
+  "objs": 789,
+  "geoms": 713,
+  "tex": 127
+ },
+ "med-sodas": {
+  "calls": 76,
+  "tris": 156731,
+  "ms": 323,
+  "objs": 789,
+  "geoms": 713,
+  "tex": 127
+ },
+ "high-orbita": {
+  "calls": 652,
+  "tris": 564189,
+  "ms": 506,
+  "objs": 789,
+  "geoms": 722,
+  "tex": 116
+ },
  "high-gatve": {
-  "calls": 73,
-  "tris": 398533,
-  "ms": 531,
-  "objs": 780,
-  "geoms": 714,
-  "tex": 113
+  "calls": 80,
+  "tris": 400499,
+  "ms": 506,
+  "objs": 789,
+  "geoms": 724,
+  "tex": 117
  },
  "high-sodas": {
-  "calls": 72,
-  "tris": 409559,
-  "ms": 591,
-  "objs": 780,
-  "geoms": 714,
-  "tex": 113
+  "calls": 76,
+  "tris": 411497,
+  "ms": 445,
+  "objs": 789,
+  "geoms": 724,
+  "tex": 117
  },
  "errors": []
 }

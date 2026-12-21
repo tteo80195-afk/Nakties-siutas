@@ -20175,6 +20175,15 @@ vec3 NamasAgX( vec3 color ) {
     return { body: body.geo(), glass: glass.geo(), tyre: tyre.geo(), lamp: lamp.geo(), trim: trim.geo(), rim: rim.geo() };
   }
   let CAR = null;
+  const crossTex = (() => { let t = null; return () => {
+    if (t) return t;
+    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; const g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#1f5fb4'; g.fillRect(5, 5, 118, 118);
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(64, 14); g.lineTo(116, 108); g.lineTo(12, 108); g.closePath(); g.fill();
+    g.fillStyle = '#111'; g.beginPath(); g.arc(66, 44, 7, 0, 6.283); g.fill(); g.lineWidth = 6; g.strokeStyle = '#111'; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(64, 54); g.lineTo(58, 76); g.lineTo(48, 96); g.moveTo(58, 76); g.lineTo(70, 96); g.moveTo(62, 60); g.lineTo(76, 70); g.stroke();
+    for (let i = 0; i < 4; i++) g.fillRect(30 + i * 18, 100, 10, 5);
+    t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t; }; })();
   const signTex = (() => { let t = null; return () => {
     if (t) return t;
     const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; const g = cv.getContext('2d');
@@ -20212,12 +20221,51 @@ vec3 NamasAgX( vec3 color ) {
     const old = c.view.root.children.filter((o) => o.userData && o.userData.part === 'env-lamps' && !o.userData.glL);
     const had = c.view._glNbHad; if (old.length) had.lamps = true;
     if (lamps.length && had.lamps) { old.forEach((o) => { c.view.root.remove(o); o.geometry && o.geometry.dispose(); }); add(mesh(pole.geo(), A.mPole, 'env-lamps')); add(mesh(lens.geo(), A.mLens, 'env-lamps')); }
+    // elektros stulpai (mediniai, skersinis, izoliatoriai) priešingoje pusėje ir 3 įlinkę laidai tarp jų; pėsčiųjų perėja su ženklais
+    const poleT = [], tz = F.tg + 1700;
+    for (let t = c.tmin - 9000 + (F.tg % 4000); t < c.tmax + 9000; t += 4000) poleT.push(t);
+    {
+      const pw = new Acc(), wire = new Acc(), PD = 1125, top = 8.6, offs = [-75, 0, 75];
+      const PT = poleT.map((t) => { const q = c.at(t, PD); return { t, q, g: G(q) }; });
+      PT.forEach(({ q, g }) => {
+        const x = M(q[0]), z = M(q[1]), K = 6;
+        for (let i = 0; i < K; i++) { const a0 = (i / K) * 6.283, a1 = ((i + 1) / K) * 6.283, v = (a, r, y) => [x + Math.cos(a) * r, g + y, z + Math.sin(a) * r, i / K, y]; pw.quad(v(a0, 0.14, 0), v(a1, 0.14, 0), v(a1, 0.1, top + 0.4), v(a0, 0.1, top + 0.4), [Math.cos((a0 + a1) / 2), 0, Math.sin((a0 + a1) / 2)]); }
+        obox(pw, q, F.u, F.n, -6, 6, -95, 95, g + top - 0.06, g + top + 0.06);
+        offs.forEach((o) => obox(pw, q, F.u, F.n, -3, 3, o - 3, o + 3, g + top + 0.06, g + top + 0.2));
+      });
+      if (lv !== 'low') for (let i = 0; i + 1 < PT.length; i++) offs.forEach((o) => {
+        const a = PT[i], b = PT[i + 1], NS = 10, w = 0.012;
+        for (let k = 0; k < NS; k++) {
+          const f0 = k / NS, f1 = (k + 1) / NS, P0 = c.at(a.t + (b.t - a.t) * f0, PD + o), P1 = c.at(a.t + (b.t - a.t) * f1, PD + o);
+          const y0 = a.g + (b.g - a.g) * f0 + top + 0.2 - 0.9 * 4 * f0 * (1 - f0), y1 = a.g + (b.g - a.g) * f1 + top + 0.2 - 0.9 * 4 * f1 * (1 - f1);
+          const x0 = M(P0[0]), z0 = M(P0[1]), x1 = M(P1[0]), z1 = M(P1[1]), nx = F.n[0] * w, nz = F.n[1] * w;
+          wire.quad([x0 - nx, y0, z0 - nz], [x1 - nx, y1, z1 - nz], [x1 + nx, y1, z1 + nz], [x0 + nx, y0, z0 + nz], UP);
+          wire.quad([x0, y0 - w, z0], [x1, y1 - w, z1], [x1, y1 + w, z1], [x0, y0 + w, z0], [F.n[0], 0, F.n[1]]);
+        }
+      });
+      add(mesh(pw.geo(), A.mWood, 'gl-street')); const wm = mesh(wire.geo(), A.mWire, 'gl-street'); if (wm) { wm.castShadow = false; add(wm); }
+      // perėja: 4 m ilgio, 0,5 m pločio juostos per važiuojamąją dalį
+      const zb = new Acc();
+      for (let d = 265; d + 50 <= 905; d += 100) {
+        const V = (t, dd) => { const q = c.at(t, dd); return [M(q[0]), G(q) + 0.034, M(q[1]), 0, 0]; };
+        zb.quad(V(tz - 200, d), V(tz + 200, d), V(tz + 200, d + 50), V(tz - 200, d + 50), UP);
+      }
+      const zm = mesh(zb.geo(), A.mZebra, 'gl-street'); if (zm) { zm.castShadow = false; zm.renderOrder = 1; add(zm); }
+      const zp = new Acc(), zpl = new Acc();
+      [[tz - 260, 205, 1], [tz + 260, 960, -1]].forEach(([t, d, sg]) => {
+        const q = c.at(t, d), g = G(q); obox(zp, q, F.u, F.n, -3, 3, -3, 3, g, g + 2.6, 'nNuU');
+        const pq = c.at(t, d + sg * 4), cx = M(pq[0]), cz = M(pq[1]), hw = 0.3, nn = [F.n[0] * sg, 0, F.n[1] * sg];
+        const V = (a, b2, uu, vv) => [cx + F.u[0] * a, g + 2.3 + b2, cz + F.u[1] * a, uu, vv];
+        zpl.quad(V(-hw * sg, -hw, 0, 0), V(hw * sg, -hw, 1, 0), V(hw * sg, hw, 1, 1), V(-hw * sg, hw, 0, 1), nn);
+      });
+      add(mesh(zp.geo(), A.mPole, 'gl-street')); add(mesh(zpl.geo(), A.mCross, 'gl-street'));
+    }
     // gatvės medžių eilė priešingoje vejos juostoje (ne prie šviestuvų ir ne priešais vartus)
     if (N.GL.trees && N.GL.trees.plant) {
       const tr = rng(Math.round(c.S.w * 11 + c.S.d * 3)), pl = [], lampT = [];
       for (let t = T0[0] + 600; t < T0[1] - 600; t += 3600) lampT.push(t);
       for (let t = c.tmin - 6000; t < c.tmax + 6000; t += 1100 + tr() * 300) {
-        if (lampT.some((lt) => Math.abs(lt - t) < 350) || Math.abs(t - F.tg) < 500) continue;
+        if (lampT.some((lt) => Math.abs(lt - t) < 350) || Math.abs(t - F.tg) < 500 || poleT.some((pt) => Math.abs(pt - t) < 300) || Math.abs(t - tz) < 500) continue;
         const q = c.at(t, 1040 + (tr() - 0.5) * 30);
         pl.push({ x: M(q[0]), y: G(q) - 0.05, z: M(q[1]), rot: tr() * 6.28, s: 0.62 + tr() * 0.15, k: 1, c: new T.Color('#6a9146').offsetHSL((tr() - 0.5) * 0.04, 0, (tr() - 0.5) * 0.06) });
       }
@@ -20288,6 +20336,8 @@ vec3 NamasAgX( vec3 color ) {
       mCar: plain('#ffffff', { roughness: 0.25, metalness: 0.55 }), mCarGlass: plain('#141b22', { roughness: 0.05, metalness: 0.8 }), mTyre: plain('#1b1b1c', { roughness: 0.9 }), mCarLamp: plain('#f2f2ea', { emissive: new T.Color('#fff0d0'), emissiveIntensity: 0.2 }),
       mSign: (() => { const k = 'sign'; if (!PM.has(k)) { const m = new T.MeshStandardMaterial({ map: signTex(), roughness: 0.4, side: T.DoubleSide }); m.userData.cached = true; PM.set(k, m); } return PM.get(k); })(),
       mLit: plain('#26323a', { roughness: 0.05, metalness: 0.7, emissive: new T.Color('#ffc477'), emissiveIntensity: 0, off: [-2, -4] }),
+      mWood: plain('#5c4a3a', { roughness: 0.95 }), mWire: plain('#1c1c1e', { roughness: 0.6 }), mZebra: plain('#eeeeea', { roughness: 0.75, off: [-3, -6] }),
+      mCross: (() => { const k = 'cross'; if (!PM.has(k)) { const m = new T.MeshStandardMaterial({ map: crossTex(), roughness: 0.4, side: T.DoubleSide }); m.userData.cached = true; PM.set(k, m); } return PM.get(k); })(),
       mMail: plain('#2f5d3a', { roughness: 0.5, metalness: 0.4 }), mBin: plain('#3e4a3f', { roughness: 0.7 }),
     };
     const old = view.root.children.filter((o) => o.userData && o.userData.part === 'env-neighbors' && !o.userData.glL);
