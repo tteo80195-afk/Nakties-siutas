@@ -10,3 +10,4 @@
 - → I: baldai per stogą 58/323 šablonų (dušai mansardose +6…+27 cm, veidrodžiai +18…+20 cm, B2); lova `g-1-0-6-1` per sieną; 200 kambarių nepasiekiami tik dėl baldų (vonios, drabužinės, 2 a. miegamieji – palikti ≥ 60 cm praėjimą nuo durų, `autofurnish.js`).
 - → X: trikampis namas – stogo nėra nė vienu iš 9 tipų (`roofgeo.js` 0 plokštumų).
 - → A: (žr. P z-fighting – jei palangė / staktos A).
+- → P: **NESKELBTI (9be7c18): sraigtiniais laiptais nebeužlipama** (`inf-ma-0r-1m-02` – įstringama 1,94 m; 2276bd5 – OK); tikėtina 8f63985 / e8615a5 (laiptų angos kolizija, „užeinama į aikštelę“). Dėl to nepasiekiamų kambarių 838 → 1646 (ištisi aukštai 928).

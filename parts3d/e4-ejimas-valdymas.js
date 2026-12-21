@@ -25,6 +25,7 @@
   E.NAMES = { idle: 'Stovi', slow: 'Lėtas ėjimas', walk: 'Ėjimas', jog: 'Risnojimas', run: 'Bėgimas', turn: 'Apsisukimas', start: 'Pradeda eiti', stop: 'Sustoja', stairsUp: 'Lipa aukštyn', stairsDown: 'Lipa žemyn' };
 
   const DZ = 0.18; // lazdelės negyvoji zona
+  const HELD = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown'];
   const adiff = (a, b) => { let d = a - b; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; return d; };
   const _out = [0, 0];
   const _gt = { v: 150, a: 680, g: 'walk' };
@@ -89,7 +90,9 @@
     }
     // --- apsisukimas vietoje (trečiu asmeniu, stovint) ---
     ej.pivot = false;
-    if ((f || s) && this.camType === 'third' && (w.spd || 0) < 30) {
+    // trumpas paspaudimas (klavišas jau atleistas, U6) – be apsisukimo, iškart žingsnis
+    const held = ej.padMag > 0 || HELD.some((k) => w.keys.has(k));
+    if ((f || s) && held && this.camType === 'third' && (w.spd || 0) < 30) {
       const fx = Math.cos(w.yaw), fy = Math.sin(w.yaw);
       const want = Math.atan2(fy * f + fx * s, fx * f - fy * s);
       const body = w.body != null ? w.body : w.yaw, da = adiff(want, body);
