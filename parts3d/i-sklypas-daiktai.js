@@ -248,6 +248,7 @@
     }
     return best.q ? { x: best.q[0], y: best.q[1], rot: best.rot } : null;
   }
+  const FRONT = { 'sk-virtuve': 1, 'sk-sandeliukas': 1, 'sk-siltnamis': 1, 'sk-robotas': 1 };
   function addNew(app, cat, variant) {
     const t = TYPES.find((x) => x.cat === cat.replace(/-[ep]$/, '')), def = N.ITEMS[cat];
     if (!t || !def) return { err: 'nežinomas tipas' };
@@ -255,6 +256,8 @@
     for (sc of [1, 0.85, 0.75, 0.66]) { s = spotFor(app.p, sc === 1 ? t : Object.assign({}, t, { w: Math.round(t.w * sc), d: Math.round(t.d * sc) }), app.v3 && app.v3.env); if (s) break; } // mažame sklype – mažesnis numatytasis dydis
     if (!s) return { err: 'Sklype nėra laisvos vietos – sumažinkite kitus objektus arba pasirinkite mažesnį.' };
     const col = def.colors && def.colors[variant | 0] ? def.colors[variant | 0][0] : undefined, o = { cat, x: s.x, y: s.y, rot: s.rot, color: col };
+    if (FRONT[t.cat]) { // priekis (+z) – nuo namo: iš dviejų priešingų pasukimų renkamasi tas, kurio priekis žiūri toliau nuo namo
+      try { const hs = N.levelPolys ? N.levelPolys(app.p, 0) : [], hb = hs.length ? G.bbox([].concat(...hs)) : null; if (hb) { const u = [s.x - (hb.x0 + hb.x1) / 2, s.y - (hb.y0 + hb.y1) / 2], L = Math.hypot(u[0], u[1]) || 1, fr = (r) => { const a = (r * Math.PI) / 180; return -Math.sin(a) * u[0] / L + Math.cos(a) * u[1] / L; }; o.rot = fr(s.rot) >= fr(s.rot + 180) ? s.rot : (s.rot + 180) % 360; } } catch (e) { /* palikti numatytą */ } }
     app.addItem(o, true);
     if (sc < 1) { const it2 = app.p.items[app.p.items.length - 1]; if (it2 && it2.cat === cat) { it2.w = Math.round(t.w * sc); it2.d = Math.round(t.d * sc); o.w = it2.w; o.d = it2.d; app.commit(); } }
     return { ok: true, x: s.x, y: s.y, w: o.w, d: o.d, scale: sc };
