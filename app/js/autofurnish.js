@@ -1252,7 +1252,7 @@
       const c = N.reachRoom(p, r, opt);
       if (c.ok || c.empty) break;
       const KEEP = /^(heatpump|boiler|water-heater|recup|buffer-tank|elec-panel|net-rack|water-filter)/;
-      const essential = (it) => FC_KEY.test(it.cat) || KEEP.test(it.cat); // lova, virtuvė, unitazas, įranga – tik perkeliami, niekada nešalinami
+      const essential = (it) => (FC_KEY.test(it.cat) && !/^(sofa|kit-tall|kit-upper|kit-corner|dryer|washer|fridge|island|dining|table-)/.test(it.cat)) || KEEP.test(it.cat); // paskutinė išeitis: aukštos spintos, sofa, džiovyklė, valgomojo stalas gali būti pašalinti, kad kambarys būtų pasiekiamas // lova, virtuvė, unitazas, įranga – tik perkeliami, niekada nešalinami
       const items = N.roomItems(p, r).filter((it) => who(it) && reachItemBox(it));
       if (!items.length) break;
       const imp = (it) => (FC_KEY.test(it.cat) || (it.cat.startsWith('wardrobe') && /bed/.test(r.type)) ? 100 : fcRank(it, r));

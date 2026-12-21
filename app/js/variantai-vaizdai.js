@@ -156,6 +156,30 @@
     else { const n = Math.max(2, Math.min(5, Math.round(Math.max(dim[0] || 2400, dim[1] || 0) / 700))); for (let i = 0; i < n; i++) box(i * 0.82, 0, 0.3, 0.8, 0.9, 0.62, col, { deco: (f, q) => { ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); [bl(q, 0.06, 0.06), bl(q, 0.94, 0.06), bl(q, 0.94, 0.94), bl(q, 0.06, 0.94)].forEach((pt, k) => (k ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]))); ctx.closePath(); ctx.stroke(); line(ctx, bl(q, 0.82, 0.2), bl(q, 0.82, 0.32), '#555', 1.6); } }); box(-0.01, 0.9, 0.29, n * 0.82 + 0.02, 0.05, 0.64, '#ecebe6', { top: '#f3f2ee' }); if (n >= 3) for (let i = 0; i < n - 1; i++) box(i * 0.82 + 0.05, 1.5, 0.3, 0.75, 0.7, 0.36, col, { line: true }); }
   }
 
+  /* virtuvės technika (šaldytuvas, orkaitė, indaplovė, kaitlentė) – pagal tipą / pavadinimą, spalvą ir plotį */
+  function technika(ctx, S, rec) {
+    const T = String((rec.tipas || '') + ' ' + (rec.pavadinimas || '')).toLowerCase(), dm = (rec.matmenys && rec.matmenys.mm) || [];
+    const wcm = Math.max(45, Math.min(95, (dm.find((x) => x >= 400 && x <= 1000) || 600) / 10)) / 60;
+    const kind = /šaldytuv|saldytuv|fridge/.test(T) ? 'fridge' : /orkait|mikrobang|oven/.test(T) ? 'oven' : /indaplov/.test(T) ? 'dish' : /kaitlent|hob/.test(T) ? 'hob' : 'fridge';
+    const col = rec.vizualas.spalva || { fridge: '#c9cbcd', oven: '#2e3033', dish: '#c4c6c8', hob: '#1f2124' }[kind];
+    const u = S / 6, I = mkIso(ctx, S, S * 0.5, S * 0.7, u), box = I.box, P = I.P, W = 1.1 * wcm;
+    const brand = String(rec.gamintojas || '').slice(0, 9).toUpperCase(); // gamintojo pavadinimas ant priekio (tikras faktas) – kortelės skiriasi ir ženklu
+    const mark = (f, q, a, b) => { if (f === 'Z' && brand) { const c = bl(q, a, b); ctx.fillStyle = 'rgba(30,30,30,.75)'; ctx.font = 'bold ' + Math.round(S / 22) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(brand, c[0], c[1]); } };
+    const handle = (f, q, a, b) => { if (f === 'Z') line(ctx, bl(q, a, b), bl(q, a, b + 0.18), '#444', 2.2); };
+    if (kind === 'fridge') {
+      const side = /side|dvid|dviej/.test(T), w = side ? 1.7 : W, h = /integruo|įmontuo|178|194/.test(T) ? 2.9 : 3.1;
+      box(0, 0, 0, w, h, 1.1, col, { deco: (f, q) => { if (f !== 'Z') return; line(ctx, bl(q, 0, 0.62), bl(q, 1, 0.62), 'rgba(0,0,0,.4)', 1.2); if (side) line(ctx, bl(q, 0.5, 0), bl(q, 0.5, 1), 'rgba(0,0,0,.4)', 1.2); handle(f, q, side ? 0.46 : 0.9, 0.3); handle(f, q, side ? 0.54 : 0.9, 0.7); mark(f, q, 0.5, 0.52); } });
+    } else if (kind === 'oven') {
+      box(0, 0, 0, 1.7 * wcm, 1.7, 1.1, col, { deco: (f, q) => { if (f !== 'Z') return; I.poly([bl(q, 0.1, 0.4), bl(q, 0.9, 0.4), bl(q, 0.9, 0.88), bl(q, 0.1, 0.88)], 'rgba(150,190,210,.35)', 'rgba(255,255,255,.4)'); for (let i = 0; i < 4; i++) { const c = bl(q, 0.2 + i * 0.2, 0.2); ctx.beginPath(); ctx.arc(c[0], c[1], 2.2, 0, 7); ctx.fillStyle = '#cfd1d3'; ctx.fill(); } line(ctx, bl(q, 0.1, 0.33), bl(q, 0.9, 0.33), '#aaa', 1.6); ctx.fillStyle = '#ddd'; mark(f, q, 0.5, 0.1); } });
+    } else if (kind === 'dish') {
+      box(0, 0, 0, 1.6 * wcm, 2.0, 1.1, col, { deco: (f, q) => { if (f !== 'Z') return; line(ctx, bl(q, 0.05, 0.16), bl(q, 0.95, 0.16), 'rgba(0,0,0,.35)', 1.2); handle(f, q, 0.5, 0.05); mark(f, q, 0.5, 0.6); for (let i = 0; i < 3; i++) { const c = bl(q, 0.2 + i * 0.12, 0.08); ctx.beginPath(); ctx.arc(c[0], c[1], 1.6, 0, 7); ctx.fillStyle = '#999'; ctx.fill(); } } });
+    } else {
+      box(0, 0, 0, 2.2 * wcm, 0.12, 1.8, col, { top: sh(col, 0.08) });
+      const induct = /indukc/.test(T);
+      [[0.3, 0.3], [0.3, 1.05], [1.1 * wcm, 0.3], [1.1 * wcm, 1.05]].forEach(([x, z]) => { if (induct) { box(x, 0.12, z, 0.7, 0.01, 0.7, '#444', { line: false }); } else { const a = P(x + 0.35, 0.13, z + 0.35); ctx.beginPath(); ctx.ellipse(a[0], a[1], 0.42 * C30 * u, 0.42 * S30 * u, 0, 0, 7); ctx.fillStyle = '#3b3d40'; ctx.fill(); ctx.strokeStyle = '#999'; ctx.stroke(); } });
+    }
+  }
+
   /* ============================ VONIOS ============================ */
   function vonios(ctx, S, rec) {
     const p = rec.vizualas.parametrai || {}, tap = rec.vizualas.spalva || '#c9cacc';
@@ -223,10 +247,10 @@
     shadow(ctx, S, S * 0.5, S * 0.9, S * 0.4);
   }
 
-  VV.KATEGORIJOS = ['laiptai', 'virtuves', 'vonios', 'stogai'];
+  VV.KATEGORIJOS = ['laiptai', 'virtuves', 'vonios', 'stogai', 'virtuves-priedai'];
   /** Nupiešia procedūrinio varianto miniatiūrą; true – nupiešta. */
   VV.draw = (rec, canvas, size) => {
-    if (!rec || !rec.saltinis || !VV.KATEGORIJOS.includes(rec.kategorija) || (rec.saltinis.tipas !== 'procedurinis' && !(rec.saltinis.tipas === 'informatorius' && rec.kategorija === 'virtuves'))) return false;
+    if (!rec || !rec.saltinis || !VV.KATEGORIJOS.includes(rec.kategorija) || (rec.saltinis.tipas !== 'procedurinis' && !(rec.saltinis.tipas === 'informatorius' && /^virtuves/.test(rec.kategorija)))) return false;
     const pp = (rec.vizualas && rec.vizualas.parametrai) || {};
     if (rec.kategorija === 'vonios' && !pp.wc) return false;      // pavieniai daiktai – N.KatGfx
     if (rec.kategorija === 'laiptai' && !pp.type) return false;
@@ -234,7 +258,7 @@
     canvas.width = S; canvas.height = S;
     const ctx = canvas.getContext('2d');
     ctx.save(); bg(ctx, S);
-    const fn = rec.saltinis.tipas === 'informatorius' ? virtuvesTikras : { laiptai, virtuves, vonios, stogai }[rec.kategorija];
+    const fn = rec.kategorija === 'virtuves-priedai' ? technika : rec.saltinis.tipas === 'informatorius' ? virtuvesTikras : { laiptai, virtuves, vonios, stogai }[rec.kategorija];
     try {
       if (rec.kategorija === 'stogai' && rec.saltinis.tipas !== 'informatorius') fn(ctx, S, rec);
       else { // izometrinė scena: piešiama į permatomą drobę ir centruojama pagal turinio ribas

@@ -113,8 +113,8 @@
   A.panelBuild = function () {
     const sim = this.p.sim;
     if (!on() || (sim && sim.status !== 'idle' && !isM2(sim))) return orig.panelBuild.call(this);
-    if (!sim || sim.status === 'idle') return idlePanel(this);
-    return runPanel(this);
+    const h = !sim || sim.status === 'idle' ? idlePanel(this) : runPanel(this);
+    return h + (isBuilder(this.p) && N.Builder ? N.Builder.html(this) : ''); // statybininko kiekiai ir darbai – tik statybininko versijoje
   };
 
   /** Mėnesių lentelė: mėnuo, išlaidos, kaupiamoji suma (išskleidžiama). */
@@ -607,6 +607,107 @@
       this.renderWallet();
     });
   };
+
+  /* ---------- STATYBININKO versija (savininkas 2026-12-21): kiekiai ir darbai (tik p.ui.version = 'builder'; paprastoje – kaip buvo) ----------
+     N.Builder.html(app) – skydelio blokas su 5 skiltimis (užpildomos atidarius): medžiagų žiniaraštis pagal etapus, darbo valandos ir brigados, Ganto grafikas su priklausomybėmis,
+     pirkimų sąrašas pagal etapus ir datas, savikaina ir kaina klientui (N.Pro antkainis). Duomenys – tik skaitomi iš sąmatos / grafiko: projektas ir kaina nesikeičia.
+     STATYB (darbas/statybininkas) API: jei yra N.Layers.quantities(p) → [{stage, element, layer, area, thickness, volume, unit}], sluoksnių kiekiai rodomi žiniaraštyje. */
+  const B = (N.Builder = {});
+  const stName = (k) => t((N.GROUP_NAMES || {})[k] || k);
+  const fN = (v, d = 1) => (N.fmtN ? N.fmtN(v, d) : String(Math.round(v * 10 ** d) / 10 ** d));
+  const dStr = (d) => d.toLocaleDateString(N.LOCALE, { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const UNIT = (u) => String(u || '').replace('.', '');
+  B.model = function (app) {
+    const e = app.est(), start = app.simStartDate(), M = app.simModel(start), plan = M.plan, ctx = M.ctx;
+    return { e, start, M, plan, ctx };
+  };
+  /** Medžiagų žiniaraštis pagal sąmatos etapus: eilutės (kodas, kiekis, vnt., medžiaga €, darbas €) ir kiekių sumos pagal vienetus (m³, m², m, vnt.). */
+  B.materials = function (e) {
+    return N.STAGES.filter((st) => st.key !== 'extras').map((st) => {
+      const ls = e.lines.filter((l) => l.stage === st.key), by = new Map(), sums = {};
+      ls.forEach((l) => { const k = l.id + '|' + l.unit; const r = by.get(k) || { id: l.id, name: l.name, unit: l.unit, qty: 0, m: 0, d: 0, h: 0, extra: l.tag === 'extras' }; r.qty += l.qty; r.m += l.m; r.d += l.d; r.h += l.h; by.set(k, r); if (!r.extra) sums[UNIT(l.unit)] = (sums[UNIT(l.unit)] || 0) + l.qty; });
+      return { key: st.key, name: stName(st.key), rows: [...by.values()], sums, m: ls.reduce((a, l) => a + l.m, 0), d: ls.reduce((a, l) => a + l.d, 0), h: ls.reduce((a, l) => a + l.h, 0) };
+    }).filter((x) => x.rows.length);
+  };
+  B.matHtml = function (m) {
+    let h = '';
+    B.materials(m.e).forEach((g) => {
+      const sm = ['m³', 'm²', 'm', 'vnt', 'kg', 't'].filter((u) => g.sums[u]).map((u) => `${fN(g.sums[u], g.sums[u] < 10 ? 2 : 0)} ${u}`).join(' · ');
+      h += `<h4 style="margin:10px 0 2px">${esc(g.name)} <span class="mu">${esc(sm)}</span></h4><table class="ovt"><thead><tr><th>${t('Kodas')}</th><th>${t('Pavadinimas')}</th><th style="text-align:right">${t('Kiekis')}</th><th>${t('Vnt.')}</th><th style="text-align:right">${t('Medžiaga')}</th><th style="text-align:right">${t('Darbas')}</th></tr></thead><tbody>${g.rows.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(t(r.name))}</td><td style="text-align:right">${fN(r.qty, r.qty < 10 ? 2 : 1)}</td><td>${esc(r.unit)}</td><td style="text-align:right">${Eu(r.m)}</td><td style="text-align:right">${Eu(r.d)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4"><b>${t('Iš viso')}</b></td><td style="text-align:right"><b>${Eu(g.m)}</b></td><td style="text-align:right"><b>${Eu(g.d)}</b></td></tr></tfoot></table>`;
+    });
+    if (N.Layers && N.Layers.quantities) {
+      try {
+        const L = N.Layers.quantities(m.p) || [];
+        if (L.length) h += `<h4 style="margin:12px 0 2px">${t('Konstrukcijų sluoksniai')}</h4><table class="ovt"><thead><tr><th>${t('Elementas')}</th><th>${t('Sluoksnis')}</th><th style="text-align:right">${t('Storis, mm')}</th><th style="text-align:right">${t('Plotas, m²')}</th><th style="text-align:right">${t('Tūris, m³')}</th></tr></thead><tbody>${L.map((r) => `<tr><td>${esc(r.element || '')}</td><td>${esc(r.layer || '')}</td><td style="text-align:right">${r.thickness != null ? fN(r.thickness, 0) : ''}</td><td style="text-align:right">${r.area != null ? fN(r.area, 1) : ''}</td><td style="text-align:right">${r.volume != null ? fN(r.volume, 2) : ''}</td></tr>`).join('')}</tbody></table>`;
+      } catch (x) { /* sluoksnių API klaida – žiniaraštis be jų */ }
+    }
+    return h || `<p class="mu">${t('Sąmatos eilučių nėra')}</p>`;
+  };
+  /** Darbo valandos ir brigados pagal statybos etapus (iš grafiko: valandos, brigada, trukmė). */
+  B.labHtml = function (m) {
+    const st = m.plan.stages, eff = (m.ctx.D.productivity && m.ctx.D.productivity.efficiency && m.ctx.D.productivity.efficiency.value) || 0.85;
+    const rows = st.map((s) => {
+      const days = Math.max(0.1, s.end - s.start), crew = s.crew || (s.hrs > 0 ? Math.max(1, Math.round((s.hrs / (days * 8 * eff)) * 10) / 10) : 0);
+      const labour = m.e.lines.filter((l) => s.est.includes(l.stage) && l.tag !== 'extras').reduce((a, l) => a + l.d, 0) / Math.max(1, st.filter((x) => x.est.some((k) => s.est.includes(k))).length);
+      return { name: s.name, hrs: s.hrs || 0, crew, days: s.end - s.start, cost: labour };
+    });
+    const th = rows.reduce((a, r) => a + r.hrs, 0), tl = rows.reduce((a, r) => a + r.cost, 0);
+    return `<table class="ovt"><thead><tr><th>${t('Etapas')}</th><th style="text-align:right">${t('Darbo val.')}</th><th style="text-align:right">${t('Brigada, žm.')}</th><th style="text-align:right">${t('Trukmė, d. d.')}</th><th style="text-align:right">${t('Darbo savikaina')}</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(t(r.name))}</td><td style="text-align:right">${fN(r.hrs, 0)}</td><td style="text-align:right">${r.crew ? fN(r.crew, 1) : '–'}</td><td style="text-align:right">${fN(r.days, 0)}</td><td style="text-align:right">${Eu(r.cost)}</td></tr>`).join('')}</tbody><tfoot><tr><td><b>${t('Iš viso')}</b></td><td style="text-align:right"><b>${fN(th, 0)}</b></td><td></td><td style="text-align:right"><b>${fN(m.plan.total, 0)}</b></td><td style="text-align:right"><b>${Eu(tl)}</b></td></tr></tfoot></table><p class="mu">${t('Valandos – iš sąmatos (kainyno h × kiekis), brigada – iš grafiko normų; trukmė su rinka +10 %.')}</p>`;
+  };
+  /** Ganto juosta: etapai, jų pradžia / pabaiga, priklausomybės (rodyklės), šalčio / šildymo žymos. */
+  B.ganttHtml = function (m) {
+    const st = m.plan.stages, cs = m.ctx.stages, W = 640, L = 190, H = 20, top = 22, tot = Math.max(1, m.plan.total, ...st.map((s) => s.end)), sx = (d) => L + ((W - L - 8) * d) / tot;
+    const idx = new Map(cs.map((c, i) => [c.id, i]));
+    let g = `<svg viewBox="0 0 ${W} ${top + st.length * H + 8}" width="100%" role="img" aria-label="${esc(t('Ganto grafikas'))}" style="max-width:100%">`;
+    const step = tot > 400 ? 120 : tot > 200 ? 60 : 30;
+    for (let d = 0; d <= tot; d += step) { const dd = S.wdDate(m.plan.startDate, d); g += `<line x1="${sx(d)}" y1="${top - 4}" x2="${sx(d)}" y2="${top + st.length * H}" stroke="#d0d4da" stroke-width=".6"/><text x="${sx(d) + 2}" y="12" font-size="9" fill="#6b7280">${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}</text>`; }
+    st.forEach((s, i) => {
+      const y = top + i * H, c = cs[i];
+      g += `<text x="2" y="${y + 13}" font-size="10" fill="currentColor">${esc(t(s.name).slice(0, 30))}</text>`;
+      if (s.ready < s.start) g += `<rect x="${sx(s.ready)}" y="${y + 6}" width="${Math.max(1, sx(s.start) - sx(s.ready))}" height="6" fill="#e3d3a8"><title>${esc(t('laukimas'))}</title></rect>`;
+      g += `<rect x="${sx(s.start)}" y="${y + 3}" width="${Math.max(2, sx(s.end) - sx(s.start))}" height="${H - 8}" rx="3" fill="${s.heat > 0 ? '#e8590c' : s.cold > 0 ? '#5aa9e6' : '#3b6fb6'}"><title>${esc(t(s.name))}: ${Math.round(s.start)}–${Math.round(s.end)} d. d.</title></rect>`;
+      ((c && c.deps) || []).forEach((dep) => { const j = typeof dep === 'number' ? dep : idx.get(dep); if (j == null || !st[j]) return; const e0 = st[j]; g += `<path d="M${sx(e0.end)} ${top + j * H + H / 2 - 1} L${sx(e0.end) + 4} ${top + j * H + H / 2 - 1} L${sx(s.start) - 3} ${y + H / 2 - 1}" stroke="#374151" stroke-width=".8" fill="none" marker-end="url(#ar)"/>`; });
+    });
+    g += `<defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z" fill="#374151"/></marker></defs></svg>`;
+    return `<div style="overflow-x:auto">${g}</div><p class="mu">${t('Mėlyna – darbai, oranžinė – šildymo sezonas, šviesiai mėlyna – šaltis, smėlio – laukimas. Rodyklės – priklausomybės tarp etapų. Pradžia {d}.', { d: esc(dStr(new Date(m.plan.startDate))) })}</p>`;
+  };
+  /** Pirkimų sąrašas pagal etapus ir datas: kiekviena sąmatos medžiagų eilutė priskiriama pirmam grafiko etapui, kuris ją apima; „užsakyti iki“ = pradžia − pristatymo laikas. */
+  const LEAD = { openings: 35, roof: 14, mep: 14, furniture: 28, facade: 10 };
+  B.buy = function (m) {
+    const st = m.plan.stages, used = new Set(), out = [];
+    st.forEach((s) => {
+      const start = S.wdDate(m.plan.startDate, s.start), lead = Math.max(...s.est.map((k) => LEAD[k] || 7), 7), by = s.est.map((k) => k + '');
+      const ls = m.e.lines.filter((l) => by.includes(l.stage) && !used.has(l) && l.m > 0 && l.tag !== 'extras');
+      ls.forEach((l) => used.add(l));
+      if (!ls.length) return;
+      const g = new Map(); ls.forEach((l) => { const k = l.id + '|' + l.unit; const r = g.get(k) || { id: l.id, name: l.name, unit: l.unit, qty: 0, m: 0 }; r.qty += l.qty; r.m += l.m; g.set(k, r); });
+      out.push({ stage: s.name, start, order: new Date(start.getTime() - lead * 864e5), lead, rows: [...g.values()], total: ls.reduce((a, l) => a + l.m, 0) });
+    });
+    return out;
+  };
+  B.buyHtml = function (m) {
+    const B2 = B.buy(m); let tot = 0;
+    return B2.map((x) => { tot += x.total; return `<h4 style="margin:10px 0 2px">${esc(t(x.stage))} <span class="mu">${t('užsakyti iki {o} (pristatymas ≈ {l} d.), darbai prasideda {s}', { o: dStr(x.order), l: x.lead, s: dStr(x.start) })}</span></h4><table class="ovt"><tbody>${x.rows.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(t(r.name))}</td><td style="text-align:right">${fN(r.qty, r.qty < 10 ? 2 : 1)} ${esc(r.unit)}</td><td style="text-align:right">${Eu(r.m)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3"><b>${t('Etapo pirkiniai')}</b></td><td style="text-align:right"><b>${Eu(x.total)}</b></td></tr></tfoot></table>`; }).join('') + `<p><b>${t('Pirkinių (medžiagų) suma')}: ${Eu(tot)}</b></p>`;
+  };
+  /** Savikaina vs kaina klientui: pagal sąmatos etapus; antkainis – N.Pro (Dokumentai → Statybininko įrankis). */
+  B.costHtml = function (m) {
+    const mk = N.Pro ? +N.Pro.s.markup || 0 : 0, on = !!(N.Pro && N.Pro.on);
+    const rows = N.STAGES.filter((st) => st.key !== 'extras').map((st) => { const ls = m.e.lines.filter((l) => l.stage === st.key); return { name: stName(st.key), m: ls.reduce((a, l) => a + l.m, 0), d: ls.reduce((a, l) => a + l.d, 0), t: ls.reduce((a, l) => a + l.t, 0) }; }).filter((r) => r.t);
+    const T = rows.reduce((a, r) => a + r.t, 0), cl = (v) => v * (1 + mk / 100);
+    return `<table class="ovt"><thead><tr><th>${t('Etapas')}</th><th style="text-align:right">${t('Medžiagos')}</th><th style="text-align:right">${t('Darbai')}</th><th style="text-align:right">${t('Savikaina')}</th><th style="text-align:right">${t('Kaina klientui')}</th><th style="text-align:right">${t('Pelnas')}</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td style="text-align:right">${Eu(r.m)}</td><td style="text-align:right">${Eu(r.d)}</td><td style="text-align:right">${Eu(r.t)}</td><td style="text-align:right">${Eu(cl(r.t))}</td><td style="text-align:right">${Eu(cl(r.t) - r.t)}</td></tr>`).join('')}</tbody><tfoot><tr><td><b>${t('Iš viso')}</b></td><td></td><td></td><td style="text-align:right"><b>${Eu(T)}</b></td><td style="text-align:right"><b>${Eu(cl(T))}</b></td><td style="text-align:right"><b>${Eu(cl(T) - T)}</b></td></tr></tfoot></table><p class="mu">${t('Antkainis {k} % (Dokumentai → Statybininkas){x}. Savikaina – sąmatos suma su rinka +10 %.', { k: mk, x: on ? '' : ' – ' + t('įrankis išjungtas, rodoma pagal nustatytą antkainį') })}</p>`;
+  };
+  const SECT = [['mat', 'Medžiagų žiniaraštis pagal etapus (m³, m², vnt.)', 'matHtml'], ['lab', 'Darbo valandos ir brigados', 'labHtml'], ['gantt', 'Grafikas (Ganto juosta su priklausomybėmis)', 'ganttHtml'], ['buy', 'Pirkimų sąrašas pagal etapus ir datas', 'buyHtml'], ['cost', 'Savikaina ir kaina klientui', 'costHtml']];
+  B.html = function (app) {
+    return `<div class="bpack builder-only" style="margin-top:14px"><h3>${t('Statybininko kiekiai ir darbai')}</h3><p class="mu">${t('Tik statybininko versijoje; skaičiai – iš tos pačios sąmatos ir grafiko, projektas nesikeičia.')}</p>${SECT.map(([k, l]) => `<details class="simd" data-bp="${k}"><summary>${esc(t(l))}</summary><div class="bpb" data-bpb="${k}"></div></details>`).join('')}</div>`;
+  };
+  document.addEventListener('toggle', (ev) => {
+    const d = ev.target; if (!d || !d.matches || !d.matches('details[data-bp]') || !d.open) return;
+    const box = d.querySelector('.bpb'); if (!box || box.dataset.done === String(A.p && A.p._rev)) return;
+    try {
+      const m = B.model(A); m.p = A.p; const f = SECT.find((x) => x[0] === d.dataset.bp);
+      box.innerHTML = B[f[2]](m); box.dataset.done = String(A.p._rev);
+    } catch (e) { box.innerHTML = `<p class="warn">${esc(String(e.message || e))}</p>`; }
+  }, true);
 
   /* Kokybės lygis viršutinėje juostoje (visada matomas, taip pat pradžios santraukoje): <select id="lvsel"> prieš biudžetą; sinchronizuojamas su p.ui.quality per A.renderWallet */
   const lvSelSync = () => {

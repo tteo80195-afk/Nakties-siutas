@@ -22,7 +22,8 @@ const srv = http.createServer((q, s) => {
     N.TEMPLATES.concat(N.TplPlus.all()).forEach((t) => { if (!seen.has(t.id)) { seen.add(t.id); ids.push(t.id); } });
     const out = { tpl: 0, rooms: 0, before: 0, after: 0, removed: {}, moved: 0, ex: [], gen: { n: 0, bad: 0 }, user: { n: 0, bad: 0 } };
     const roomsOf = (p) => p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3);
-    const bad = (p) => roomsOf(p).filter((r) => { const c = N.reachRoom(p, r); return !c.ok && !c.empty; });
+    // 2+ durų (po 80 cm) < 9 m² kambaryje joks baldų išdėstymas neturi 60 cm tako – plano geometrija (→ P), ne baldų kaltė
+    const bad = (p) => roomsOf(p).filter((r) => { const c = N.reachRoom(p, r); return !c.ok && !c.empty && !(c.doors >= 2 && N.roomArea(r) < 9); });
     for (let i = 0; i < ids.length; i += step) {
       N.App.newFromTemplate(ids[i]); const p = N.App.p; out.tpl++; out.rooms += roomsOf(p).length;
       out.before += bad(p).length;
