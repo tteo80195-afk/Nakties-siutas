@@ -174,7 +174,7 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
 /* ---------- 9) Kritikas 31: kainos juostos įspėjimas – atskira eilutė, kaina nenukerpama ---------- */
 #pstrip:has(#pwarn){height:auto;min-height:44px;flex-wrap:wrap;row-gap:2px;padding-top:6px;padding-bottom:6px}
 #pstrip #pwarn{order:10;flex:1 1 100%;white-space:normal!important;overflow-wrap:anywhere;padding-top:3px;border-top:1px solid color-mix(in srgb,#b42318 25%,transparent)}
-#pstrip #pwarn::before{content:"⚠ ";}
+
 #pstrip .ps-i{flex:none}
 #pstrip .ps-i>b{overflow:visible;text-overflow:clip}
 #pstrip .ps-go{flex:0 1 auto;min-width:0;overflow:hidden}

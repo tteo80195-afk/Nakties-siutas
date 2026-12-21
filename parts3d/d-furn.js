@@ -1674,6 +1674,7 @@
       const col = it.color || (def.colors && def.colors[0][0]) || '#cccccc';
       let base = z0;
       let rise = 0;
+      const foIt = !def.stairs && !def.ceiling && !def.outdoor && N.Arch && N.Arch.offAt ? N.Arch.offAt(p, li, it.x, it.y) : 0; // FABLE-B (Aruodo 1): nuleistas garažas / pusės aukšto lygis – daiktas ant patalpos grindų
       const flatRug = def.model === 'rug' || def.model === 'ikRug'; // grindų danga: pakeliama virš grindų apdailos (z0+1,2 cm), kad nesutaptų plokštumos
       if (def.stairs) {
         const up = N.getLevel(p, li + 1);
@@ -1686,6 +1687,7 @@
         const inRoom = p.rooms.find((r) => r.level === li && G.inPoly([it.x, it.y], r.pts));
         if (li === 0 && (!inRoom || N.isOutdoor(inRoom))) base = inRoom && inRoom.type === 'terrace' ? terraceTopCm(p, inRoom) : groundCm(p, it.x, it.y);
       }
+      if (foIt) base += foIt;
       if (def.stairs) base -= 0.1; // 1 mm žemiau: viršutinė pakopa nesutampa su viršutinio aukšto grindų apdailos plokštuma
       const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed|birch|pine|boulder/.test(def.model) ? it.id : '', it.top || '', it.fx || '', it.pillows || '', it.fs || '', QL(), def.um && N.UserModels && N.UserModels.parsed.has(def.um) ? 'um' : ''].join('|');
       let parts = ITEM_CACHE.get(key);

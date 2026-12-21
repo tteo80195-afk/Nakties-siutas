@@ -422,6 +422,14 @@
     ['kukli-68', 'Kukli 68° / 16°, lūžis 1,1 m', 68, 16, 1.1],
     ['labai-stati-82', 'Labai stati 82° / 18°', 82, 18, 2.2],
   ].map(([id, name, low, up, h1]) => ({ id: id.replace('š', 's'), name, low, up, h1 }));
+  /** Kraigo kryptis: 'auto' | 'along' | 'across' (kritikas 31) – pagrindiniam (id 'main') ar atskirai stogo daliai. */
+  function setRidge(p, dir, roofId) {
+    const R = RG().roofObj(p, roofId || 'main');
+    if (!R) return { ok: false, why: 'stogo nėra' };
+    if (dir === 'along' || dir === 'across') R.ridge = dir; else delete R.ridge;
+    if (p._rev != null) p._rev++;
+    return { ok: true };
+  }
   function setMansard(p, variantId) {
     const v = MANSARD_VARIANTS.find((q) => q.id === variantId);
     if (!v) return { ok: false, why: 'nežinomas mansardos variantas' };
@@ -431,5 +439,5 @@
     if (p._rev != null) p._rev++;
     return { ok: true };
   }
-  I.roofs = Object.assign(I.roofs || {}, { deckVariants: DECK_VARIANTS, setDeckVariant, mansardVariants: MANSARD_VARIANTS, setMansard, forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, lowerGroups, coverLower, removeLower, shedBands, splitSheds, removeSheds, placeDormers, removeIsoDormers });
+  I.roofs = Object.assign(I.roofs || {}, { deckVariants: DECK_VARIANTS, setDeckVariant, setRidge, mansardVariants: MANSARD_VARIANTS, setMansard, forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, lowerGroups, coverLower, removeLower, shedBands, splitSheds, removeSheds, placeDormers, removeIsoDormers });
 })();

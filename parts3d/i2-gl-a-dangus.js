@@ -97,10 +97,13 @@
   /** Migla pagal lygį: Žema – tiesinė 90–520 m, Vidutinė / Aukšta – eksponentinė (tolis tolygiai į horizontą). */
   function fog(view) {
     const sc = view.scene; if (!sc || !sc.fog || N.GL_DANGUS_OFF) return;
-    const lv = view.gfxLevel || 'med', col = sc.fog.color.clone();
-    if (lv === 'low') { if (!sc.fog.isFog) sc.fog = new T.Fog(col, 90, 520); }
+    // šiltesnė oro perspektyva (koordinatorius): horizonto spalva + saulės atspalvis, retesnė migla
+    const lv = view.gfxLevel || 'med', ls = view.ls, col = ls && ls.hor ? ls.hor.clone() : sc.fog.color.clone();
+    if (ls && ls.sunC) col.lerp(ls.sunC, 0.2 * (1 - (ls.night || 0))).multiplyScalar(1.02);
+    sc.fog.color.copy(col);
+    if (lv === 'low') { if (!sc.fog.isFog) sc.fog = new T.Fog(col, 150, 720); else { sc.fog.near = 150; sc.fog.far = 720; } }
     else {
-      const den = lv === 'high' ? 0.0021 : 0.0024;
+      const den = lv === 'high' ? 0.00145 : 0.0016;
       if (!sc.fog.isFogExp2) sc.fog = new T.FogExp2(col, den); else sc.fog.density = den;
     }
   }

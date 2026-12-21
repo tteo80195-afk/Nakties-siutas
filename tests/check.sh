@@ -157,6 +157,7 @@ echo "--- Ėjimas ir kamera J1–J8, V1–V10 (P)"; timeout 2400 node $R/tests/p
 echo "--- Veikėjas J8 (figūra, eisena, pėdos) (P)"; timeout 1200 node $R/tests/p-figura.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Grafikos lygiai ir FPS (P)"; timeout 1200 node $R/tests/p-fps.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- K1/K2/P2/P3 sklypo ribos (P)"; timeout 1200 node $R/tests/p-ribos.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Aruodo 3–5 namai: laiptai be 2 aukšto, laiptų eilė, pavadinimai (P)"; timeout 900 node $R/tests/p-aruodas-c.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- P1 Greitas namas (P)"; timeout 1200 node $R/tests/p-greitas-namas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- A11/A12 Namas pagal norus (P)"; timeout 600 node $R/tests/p-pagal-norus.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- N2 slaptos durys ėjimo režime (P)"; timeout 600 node $R/tests/p-slaptos-durys.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
