@@ -114,6 +114,12 @@
     "Prielaida: perdangos klojimo kryptis modelyje nenurodyta, todėl tikrinta trumpesne kryptimi.": "Assumption: the slab laying direction is not specified in the model, so the shorter direction was checked.",
     "Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Išlaidos kaupiasi etapais; biudžeto likutį matote viršuje.": "Time runs faster: one working day lasts a second or less. Costs accumulate stage by stage; your budget balance is shown at the top.",
     "Animacijos kokybė": "Animation quality", "Maža": "Low", "Vidutinė": "Medium", "Aukšta": "High",
+    "Kokybės lygis": "Quality level", "Ekonomiškai": "Economy", "Optimaliai": "Optimal", "Premium": "Premium", "Rinksiuosi pats": "I will choose myself",
+    "Nieko nekeičiama – jūsų pasirinkimai lieka": "Nothing is changed – your choices stay",
+    "Visi mazgai (pamatai, sienos, šiltinimas, stogas, langai, šildymas, vėdinimas, grindys) perjungiami į šį lygį": "All items (foundations, walls, insulation, roof, windows, heating, ventilation, floors) are switched to this level",
+    "Pasirinkimai lieka jūsų": "Your choices are kept",
+    "Kokybės lygis: {l} – kaina ir trukmė perskaičiuotos": "Quality level: {l} – price and duration recalculated",
+    "kai kurie mazgai netinka ir nekeisti": "some items do not fit and were left unchanged",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

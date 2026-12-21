@@ -102,5 +102,47 @@
     const base = metrics(p, opts);
     return { base, nodes: NODES.map((n) => ({ id: n.id, name: n.name, levels: LV.map((lv) => Object.assign({ id: lv, pros: n.levels[lv].pros, cons: n.levels[lv].cons, why: n.levels[lv].why }, quote(p, n.id, lv, Object.assign({}, opts, { base })))) })) };
   }
-  N.Levels = { LEVELS: LV, LABEL, nodes: NODES, find, apply, quote, table, metrics };
+  /* ---------- Bendras kokybės lygis: Ekonomiškai / Optimaliai / Premium / Rinksiuosi pats (2026-12-21, savininko reikalavimas) ----------
+     p.ui.quality = 'eco' | 'opt' | 'prem' | 'own' (numatyta 'own'). set(app, lygis) – visus mazgus perjungia į lygį (N.Levels.apply), perskaičiuoja kainą / trukmę (A.commit);
+     'own' – nieko nekeičia, vartotojo pasirinkimai lieka. pick(p, kodas) – katalogo kainos kodas pagal lygį: NAM-…-E / -O / -P. */
+  const MODES = [['eco', 'Ekonomiškai'], ['opt', 'Optimaliai'], ['prem', 'Premium'], ['own', 'Rinksiuosi pats']];
+  const SUF = { eco: 'E', opt: 'O', prem: 'P' };
+  const mode = (p) => { const m = p && p.ui && p.ui.quality; return MODES.some((x) => x[0] === m) ? m : 'own'; };
+  const pick = (p, code) => (/-(E|O|P)$/.test(code) ? code.replace(/-(E|O|P)$/, '-' + (SUF[mode(p)] || 'O')) : code + '-' + (SUF[mode(p)] || 'O'));
+  /** Statybos kaina (be priedų pagal grafiką) visiems trims lygiams – talpykla pagal projekto _rev. */
+  const memo = new WeakMap();
+  function totals(p) {
+    const c = memo.get(p), key = (p._rev || 0) + '|' + (N.PRICES_REV || 0);
+    if (c && c.key === key) return c.v;
+    const v = {};
+    LV.forEach((lv) => { const ch = {}; NODES.forEach((n) => { ch[n.id] = lv; }); try { v[lv] = N.estimate(apply(p, ch).p, { extras: false }).total; } catch (e) { v[lv] = null; } });
+    memo.set(p, { key, v });
+    return v;
+  }
+  function set(app, m) {
+    const p = app && app.p;
+    if (!p || !MODES.some((x) => x[0] === m)) return null;
+    let skipped = [];
+    if (m !== 'own') {
+      const ch = {}; NODES.forEach((n) => { ch[n.id] = m; });
+      const r = apply(p, ch); skipped = r.skipped;
+      const ui = Object.assign({}, p.ui || {});
+      Object.keys(r.p).forEach((k) => { p[k] = r.p[k]; });
+      p.ui = ui;
+    }
+    p.ui = Object.assign({}, p.ui || {}, { quality: m });
+    if (app.commit) app.commit();
+    return { mode: m, skipped };
+  }
+  const eur = (v) => (v == null ? '' : (N.fmtMoney ? N.fmtMoney(v) : Math.round(v) + ' €'));
+  const esc = (x) => (N.esc ? N.esc(String(x)) : String(x));
+  const tt = (x) => (N.t ? N.t(x) : x);
+  /** Matomas jungiklis (sąmatos skydelis, Statybos skydelis, pradžios santrauka): mygtukai su kaina; paspaudimą tvarko A.* (simui.js) per [data-lvq]. */
+  function switchHtml(p) {
+    if (!p) return '';
+    const cur = mode(p), T = totals(p);
+    const btn = ([k, l]) => `<button type="button" class="btn sm${cur === k ? ' pri' : ''}" data-lvq="${k}" aria-pressed="${cur === k}" title="${esc(tt(k === 'own' ? 'Nieko nekeičiama – jūsų pasirinkimai lieka' : 'Visi mazgai (pamatai, sienos, šiltinimas, stogas, langai, šildymas, vėdinimas, grindys) perjungiami į šį lygį'))}">${esc(tt(l))}${T[k] != null ? `<small style="display:block;font-weight:400">${esc(eur(T[k]))}</small>` : ''}</button>`;
+    return `<div class="lvsw" role="group" aria-label="${esc(tt('Kokybės lygis'))}" style="margin:8px 0"><p class="mu" style="margin:0 0 4px">${esc(tt('Kokybės lygis'))}</p><div class="row" style="flex-wrap:wrap;gap:6px">${MODES.map(btn).join('')}</div></div>`;
+  }
+  N.Levels = { LEVELS: LV, LABEL, nodes: NODES, find, apply, quote, table, metrics, MODES, mode, pick, totals, set, switchHtml };
 })();
