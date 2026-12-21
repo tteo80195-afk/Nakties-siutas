@@ -19,7 +19,7 @@ const eil = []; { let hdr = null;
     const c = l.split('|').slice(1, -1).map((x) => x.trim());
     if (!hdr) { hdr = { b: c.indexOf('Būsena'), id: c.indexOf('Katalogo id') }; return; }
     if (/^-+$/.test(c[0].replace(/[: ]/g, '')) || hdr.b < 0) return;
-    eil.push({ c, busena: c[hdr.b], id: hdr.id >= 0 ? ((c[hdr.id].match(/`([^`]+)`/) || [])[1] || null) : null, kat: hdr.id >= 0 });
+    eil.push({ c, busena: ((String(c[hdr.b] || '').match(/^(yra|iš dalies|nėra)/) || [])[1]) || c[hdr.b], id: hdr.id >= 0 ? ((c[hdr.id].match(/`([^`]+)`/) || [])[1] || null) : null, kat: hdr.id >= 0 });
   }); }
 const kiek = { yra: 0, 'iš dalies': 0, 'nėra': 0 };
 eil.forEach((e) => { ok(e.busena in kiek, 'eilutės būsena yra / iš dalies / nėra', e.c); kiek[e.busena] = (kiek[e.busena] || 0) + 1; });
