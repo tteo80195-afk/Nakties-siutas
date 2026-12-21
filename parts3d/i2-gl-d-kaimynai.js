@@ -120,7 +120,7 @@
         A.wall[h.wi].tri(Pq(sg * W / 2, -Dd / 2, y1), Pq(sg * W / 2, Dd / 2, y1), Pq(sg * W / 2, 0, yr - th), [u[0] * sg, 0, u[1] * sg]);
         [-1, 1].forEach((sd) => A.fascia.quad(Pq(sg * Wx, sd * Dx, ye - th), Pq(sg * Wx, 0, yr - th), Pq(sg * Wx, 0, yr + 0.02), Pq(sg * Wx, sd * Dx, ye + 0.02), [u[0] * sg, 0, u[1] * sg]));
       });
-      obox(A.ridge[h.ri], C0, u, n, -Wx - 2, Wx + 2, -12, 12, yr - 0.02, yr + 0.08);
+      obox(A.roof[h.ri], C0, u, n, -Wx - 2, Wx + 2, -12, 12, yr - 0.02, yr + 0.08);
     } else {
       const rl = Math.max(0, W / 2 - Dd / 2);
       [-1, 1].forEach((sg) => {
@@ -130,7 +130,7 @@
         A.fascia.quad(Pq(sg * Wx, -Dx, ye - th), Pq(sg * Wx, Dx, ye - th), Pq(sg * Wx, Dx, ye), Pq(sg * Wx, -Dx, ye), [u[0] * sg, 0, u[1] * sg]);
       });
       obox(A.fascia, C0, u, n, -Wx, Wx, -Dx, Dx, ye - th, ye - th + 0.01, 'b');
-      if (rl > 0) obox(A.ridge[h.ri], C0, u, n, -rl, rl, -10, 10, yr - 0.02, yr + 0.07);
+      if (rl > 0) obox(A.roof[h.ri], C0, u, n, -rl, rl, -10, 10, yr - 0.02, yr + 0.07);
     }
     // latakai ir lietvamzdžiai
     if (det) [-1, 1].forEach((sg) => {
@@ -147,7 +147,7 @@
       const AX = gable ? n : u, NN = gable ? [u[0] * sd, u[1] * sd] : [n[0] * sd, n[1] * sd], base = gable ? at(sd * W / 2, 0) : at(0, sd * Dd / 2);
       const fz = 6, s0 = s - ww / 2, s1 = s + ww / 2, y2 = yy0 + hh2;
       const box = (acc, a0, a1, b0, b1, c0, c1, f) => obox(acc, base, AX, NN, a0, a1, b0, b1, c0, c1, f);
-      box(A.glass, s0, s1, -2, 1.2, yy0, y2, 'n');
+      box(A.lit() ? A.glassLit : A.glass, s0, s1, -2, 1.2, yy0, y2, 'n');
       box(fr, s0 - 7, s0, -1, fz, yy0, y2, 'nuUt'); box(fr, s1, s1 + 7, -1, fz, yy0, y2, 'nuUt');
       box(fr, s0 - 7, s1 + 7, -1, fz, y2, y2 + 0.07, 'nuUtb'); box(fr, s0 - 7, s1 + 7, -1, fz, yy0 - 0.06, yy0, 'nuUt');
       box(A.sill, s0 - 12, s1 + 12, -1, 9, yy0 - 0.1, yy0 - 0.06, 'nuUtb');
@@ -187,8 +187,11 @@
   /* ---------- gatvės detalės ---------- */
   function carGeo() {
     // 4,4 × 1,8 m, ašis +x; dalys: kėbulas (instanceColor), stiklai, ratai, žibintai
-    const body = new Acc(), glass = new Acc(), tyre = new Acc(), lamp = new Acc(), o = [0, 0], ux = [1, 0], nz = [0, 1];
-    obox(body, o, ux, nz, -220, 220, -88, 88, 0.32, 0.82);
+    const body = new Acc(), glass = new Acc(), tyre = new Acc(), lamp = new Acc(), trim = new Acc(), rim = new Acc(), o = [0, 0], ux = [1, 0], nz = [0, 1];
+    obox(body, o, ux, nz, -215, 215, -88, 88, 0.42, 0.82);
+    obox(trim, o, ux, nz, -212, 212, -86, 86, 0.3, 0.42, 'nNuU'); // slenksčiai (tamsūs)
+    obox(trim, o, ux, nz, 214, 232, -86, 86, 0.3, 0.5, 'nNuUt'); obox(trim, o, ux, nz, -232, -214, -86, 86, 0.3, 0.5, 'nNuUt'); // buferiai
+    [-1, 1].forEach((s) => obox(trim, o, ux, nz, 52, 66, s > 0 ? 88 : -100, s > 0 ? 100 : -88, 0.9, 1.0)); // veidrodėliai
     obox(body, o, ux, nz, -225, -200, -85, 85, 0.36, 0.76, 'U'); obox(body, o, ux, nz, 200, 228, -85, 85, 0.36, 0.72, 'u');
     // salonas (nuožulnūs langai)
     const Pq = (x, z, y) => [x / 100, y, z / 100, 0, 0];
@@ -206,10 +209,12 @@
         const v = (a, zz) => [x / 100 + Math.cos(a) * R, 0.33 + Math.sin(a) * R, zz, 0, 0];
         tyre.quad(v(a0, (z - 12) / 100), v(a1, (z - 12) / 100), v(a1, (z + 12) / 100), v(a0, (z + 12) / 100), [Math.cos((a0 + a1) / 2), Math.sin((a0 + a1) / 2), 0]);
         [-1, 1].forEach((s) => tyre.tri([x / 100, 0.33, (z + s * 12) / 100, 0, 0], v(a0, (z + s * 12) / 100), v(a1, (z + s * 12) / 100), [0, 0, s]));
+        const so = z > 0 ? 1 : -1, zr = (z + so * 12.5) / 100, vr = (a) => [x / 100 + Math.cos(a) * 0.2, 0.33 + Math.sin(a) * 0.2, zr, 0, 0];
+        rim.tri([x / 100, 0.33, zr, 0, 0], vr(a0), vr(a1), [0, 0, so]);
       }
     });
     obox(lamp, o, ux, nz, 226, 229, -75, -45, 0.6, 0.7, 'u'); obox(lamp, o, ux, nz, 226, 229, 45, 75, 0.6, 0.7, 'u');
-    return { body: body.geo(), glass: glass.geo(), tyre: tyre.geo(), lamp: lamp.geo() };
+    return { body: body.geo(), glass: glass.geo(), tyre: tyre.geo(), lamp: lamp.geo(), trim: trim.geo(), rim: rim.geo() };
   }
   let CAR = null;
   const signTex = (() => { let t = null; return () => {
@@ -246,9 +251,20 @@
       obox(pole, [hc[0] * 100, hc[1] * 100], [ax, az], [-az, ax], -35, 35, -16, 16, g + 6.98, g + 7.1, 'nNuUt');
       obox(lens, [hc[0] * 100, hc[1] * 100], [ax, az], [-az, ax], -30, 30, -12, 12, g + 6.96, g + 6.98, 'b');
     });
-    const old = c.view.root.children.filter((o) => o.userData && o.userData.part === 'env-lamps');
+    const old = c.view.root.children.filter((o) => o.userData && o.userData.part === 'env-lamps' && !o.userData.glL);
     const had = c.view._glNbHad; if (old.length) had.lamps = true;
-    if (lamps.length && had.lamps) { old.forEach((o) => { c.view.root.remove(o); o.geometry && o.geometry.dispose(); }); add(mesh(pole.geo(), A.mPole, 'gl-lamps')); add(mesh(lens.geo(), A.mLens, 'gl-lamps')); }
+    if (lamps.length && had.lamps) { old.forEach((o) => { c.view.root.remove(o); o.geometry && o.geometry.dispose(); }); add(mesh(pole.geo(), A.mPole, 'env-lamps')); add(mesh(lens.geo(), A.mLens, 'env-lamps')); }
+    // gatvės medžių eilė priešingoje vejos juostoje (ne prie šviestuvų ir ne priešais vartus)
+    if (N.GL.trees && N.GL.trees.plant) {
+      const tr = rng(Math.round(c.S.w * 11 + c.S.d * 3)), pl = [], lampT = [];
+      for (let t = T0[0] + 600; t < T0[1] - 600; t += 3600) lampT.push(t);
+      for (let t = c.tmin - 6000; t < c.tmax + 6000; t += 1100 + tr() * 300) {
+        if (lampT.some((lt) => Math.abs(lt - t) < 350) || Math.abs(t - F.tg) < 500) continue;
+        const q = c.at(t, 1040 + (tr() - 0.5) * 30);
+        pl.push({ x: M(q[0]), y: G(q) - 0.05, z: M(q[1]), rot: tr() * 6.28, s: 0.62 + tr() * 0.15, k: 1, c: new T.Color('#6a9146').offsetHSL((tr() - 0.5) * 0.04, 0, (tr() - 0.5) * 0.06) });
+      }
+      N.GL.trees.plant(c.view, pl).forEach((m) => add(m));
+    }
     // automobiliai: pastatyti prie priešingo šaligatvio ir šalia vartų (ne vartuose)
     const cars = [], rnd = rng(Math.round(c.S.w * 3 + c.S.d * 5));
     const COLS = ['#9aa3ad', '#1d2430', '#7d1d22', '#e9ecef', '#3b4f63', '#4a4a4a', '#2e5a3e'];
@@ -261,7 +277,7 @@
     }
     if (cars.length) {
       CAR = CAR || carGeo();
-      const parts = [['body', A.mCar], ['glass', A.mCarGlass], ['tyre', A.mTyre], ['lamp', A.mCarLamp]];
+      const parts = [['body', A.mCar], ['glass', A.mCarGlass], ['tyre', A.mTyre], ['lamp', A.mCarLamp], ['trim', A.mTyre], ['rim', plain('#c3c7cb', { roughness: 0.3, metalness: 0.85 })]];
       const m4 = new T.Matrix4(), qq = new T.Quaternion(), sc = new T.Vector3(1, 1, 1), ps = new T.Vector3(), up = new T.Vector3(0, 1, 0), col = new T.Color();
       parts.forEach(([k, mat]) => {
         const im = new T.InstancedMesh(CAR[k], mat, cars.length);
@@ -290,7 +306,7 @@
   function mesh(g, mat, part) {
     if (!g) return null;
     const m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true;
-    Object.assign(m.userData, { disposable: true, stage: 'ground', part });
+    Object.assign(m.userData, { disposable: true, stage: 'ground', part, glL: 1 });
     return m;
   }
 
@@ -302,25 +318,46 @@
     const c = ctxOf(p); if (!c) return;
     c.view = view;
     const lv = view.gfxLevel || 'med', R = view._glNb;
+    const lr = rng(Math.round((c.S.w + 3) * (c.S.d + 7)));
     const A = {
-      wall: WALLS.map(() => new Acc()), roof: ROOFS.map(() => new Acc()), ridge: ROOFS.map(() => new Acc()), plinth: new Acc(), glass: new Acc(), frameW: new Acc(), frameD: new Acc(),
-      sill: new Acc(), door: new Acc(), gdoor: new Acc(), fascia: new Acc(), metal: new Acc(), brick: new Acc(), step: new Acc(),
+      lit: () => lr() < 0.38,
+      wall: WALLS.map(() => new Acc()), roof: ROOFS.map(() => new Acc()), plinth: new Acc(), glass: new Acc(), frameW: new Acc(), frameD: new Acc(),
+      sill: new Acc(), glassLit: new Acc(), door: new Acc(), gdoor: new Acc(), fascia: new Acc(), metal: new Acc(), brick: new Acc(), step: new Acc(),
       mPole: plain('#3d4246', { roughness: 0.45, metalness: 0.7 }), mLens: plain('#fff6dc', { emissive: new T.Color('#ffe2a8'), emissiveIntensity: 0, roughness: 0.3 }),
       mCar: plain('#ffffff', { roughness: 0.25, metalness: 0.55 }), mCarGlass: plain('#141b22', { roughness: 0.05, metalness: 0.8 }), mTyre: plain('#1b1b1c', { roughness: 0.9 }), mCarLamp: plain('#f2f2ea', { emissive: new T.Color('#fff0d0'), emissiveIntensity: 0.2 }),
       mSign: (() => { const k = 'sign'; if (!PM.has(k)) { const m = new T.MeshStandardMaterial({ map: signTex(), roughness: 0.4, side: T.DoubleSide }); m.userData.cached = true; PM.set(k, m); } return PM.get(k); })(),
+      mLit: plain('#26323a', { roughness: 0.05, metalness: 0.7, emissive: new T.Color('#ffc477'), emissiveIntensity: 0, off: [-2, -4] }),
       mMail: plain('#2f5d3a', { roughness: 0.5, metalness: 0.4 }), mBin: plain('#3e4a3f', { roughness: 0.7 }),
     };
-    const old = view.root.children.filter((o) => o.userData && o.userData.part === 'env-neighbors');
+    const old = view.root.children.filter((o) => o.userData && o.userData.part === 'env-neighbors' && !o.userData.glL);
     const had = view._glNbHad || (view._glNbHad = {}); if (old.length) had.nb = true;
     if (had.nb) {
       const list = (view.env && view.env.houses) || houses(c);
       list.forEach((h) => { try { house(c, h, A, lv); } catch (e) { console.error('GRAFIKA-L namas', e); } });
+      // sodai: priekyje medis ir krūmai prie fasado, gale – medis / eglė (N.GL.trees)
+      if (N.GL.trees && N.GL.trees.plant) {
+        const gr = rng(list.length * 31 + Math.round(c.tmin)), pl = [], F = c.F, sitePoly = N.sitePolygon(p);
+        list.forEach((h) => {
+          const at = (s2, od) => { const q = c.at(h.tc + s2, h.dc + od); return [M(q[0]), M(ground(p, q[0], q[1])), M(q[1])]; };
+          const put = (s2, od, k, sc) => {
+            // ne ant kito namo (i-env vietos kartais greta / persidengia) ir ne sklype
+            const tt = h.tc + s2, dd = h.dc + od, R0 = k === 2 ? 60 : 260;
+            if (list.some((o) => Math.abs(tt - o.tc) < o.w / 2 + R0 + (o.gar ? 400 : 0) && Math.abs(dd - o.dc) < o.d / 2 + R0)) return;
+            if (N.G.inPoly(c.at(tt, dd), sitePoly)) return;
+            const [x, y, z] = at(s2, od); pl.push({ x, y: y - 0.05, z, rot: gr() * 6.28, s: sc, k, c: new T.Color(k === 1 ? '#678f45' : k === 0 ? '#4b8a5c' : '#6f9448').offsetHSL((gr() - 0.5) * 0.05, 0, (gr() - 0.5) * 0.08) }); };
+          const fd = h.face * (h.d / 2 + 380);
+          put((gr() < 0.5 ? -1 : 1) * h.w * 0.32, fd, 1, 0.7 + gr() * 0.25);
+          const nb = lv === 'low' ? 2 : 4;
+          for (let i = 0; i < nb; i++) put(-h.w / 2 + 120 + (i + 0.5) * (h.w - 240) / nb + (gr() - 0.5) * 60, h.face * (h.d / 2 + 85), 2, 0.55 + gr() * 0.3);
+          put((gr() - 0.5) * h.w * 0.6, -h.face * (h.d / 2 + 450 + gr() * 200), gr() < 0.5 ? 0 : 1, 0.65 + gr() * 0.3);
+        });
+        N.GL.trees.plant(view, pl).forEach((m) => { view.root.add(m); R.push(m); });
+      }
       old.forEach((o) => { view.root.remove(o); o.geometry && o.geometry.dispose(); });
-      const put = (acc, mat) => { const m = mesh(acc.geo(), mat, 'gl-neighbors'); if (m) { view.root.add(m); R.push(m); } };
+      const put = (acc, mat) => { const m = mesh(acc.geo(), mat, 'env-neighbors'); if (m) { view.root.add(m); R.push(m); } };
       A.wall.forEach((a, i) => put(a, tm({ tex: 'plaster', color: WALLS[i], id: 'env-wall' + i }, WALLS[i])));
       A.roof.forEach((a, i) => put(a, tm({ tex: ROOFS[i][1], color: ROOFS[i][0], id: 'env-roof' + i }, ROOFS[i][0])));
-      A.ridge.forEach((a, i) => put(a, plain(new T.Color(ROOFS[i][0]).multiplyScalar(0.8).getStyle(), { roughness: 0.7 })));
-      put(A.plinth, plain('#5b5d60', { roughness: 0.9 })); put(A.glass, plain('#1d2a33', { roughness: 0.04, metalness: 0.85, off: [-2, -4] }));
+      put(A.plinth, plain('#5b5d60', { roughness: 0.9 })); put(A.glass, plain('#1d2a33', { roughness: 0.04, metalness: 0.85, off: [-2, -4] })); put(A.glassLit, A.mLit);
       put(A.frameW, plain('#f1f1ee', { roughness: 0.45 })); put(A.frameD, plain('#353a3f', { roughness: 0.45 })); put(A.sill, plain('#c9c6c0', { roughness: 0.5, metalness: 0.2 }));
       put(A.door, plain('#6a4630', { roughness: 0.6, off: [-2, -4] })); put(A.gdoor, plain('#c8c8c4', { roughness: 0.5, metalness: 0.3, off: [-2, -4] }));
       put(A.fascia, plain('#e4e0d8', { roughness: 0.7 })); put(A.metal, plain('#8b8f93', { roughness: 0.4, metalness: 0.6 }));
@@ -329,7 +366,8 @@
     const SR = [];
     try { street(c, A, lv, SR); } catch (e) { console.error('GRAFIKA-L gatvė', e); }
     SR.forEach((m) => { view.root.add(m); R.push(m); });
-    view._glLens = A.mLens;
+    view._glLens = A.mLens; view._glLit = A.mLit;
+    if (N.GL.season) N.GL.season(view);
     view._glNbInfo = { houses: had.nb, meshes: R.length };
   }
   P.rebuild = function (...a) {
@@ -347,6 +385,6 @@
   // naktį šviestuvų gaubtai šviečia
   N.GL = N.GL || { hooks: [] };
   N.GL.hooks = N.GL.hooks || [];
-  N.GL.hooks.push((view) => { const m = view._glLens; if (!m) return; const nt = view.ls ? view.ls.night : 0, e = nt > 0.25 ? 2.2 * nt : 0; if (m.emissiveIntensity !== e) m.emissiveIntensity = e; });
+  N.GL.hooks.push((view) => { const m = view._glLens; if (!m) return; const nt = view.ls ? view.ls.night : 0, e = nt > 0.25 ? 2.2 * nt : 0; if (m.emissiveIntensity !== e) m.emissiveIntensity = e; const L = view._glLit, el = Math.max(0, (nt - 0.15) / 0.85) * 1.3; if (L && L.emissiveIntensity !== el) L.emissiveIntensity = el; });
   N.GL.neighbours = { build, houses };
 })();
