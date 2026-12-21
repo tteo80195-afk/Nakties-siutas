@@ -3681,7 +3681,7 @@ vec3 NamasAgX( vec3 color ) {
   function renderRoofRec(ctx, r) {
     const { p, batch } = ctx;
     const top = N.topLevel(p);
-    const meta = { stage: r.level < 0 ? 'found' : 'roof', level: r.level, part: r.level < top ? 'exproof' : 'roof', baseY: M(r.yb) };
+    const meta = { stage: r.level < 0 ? 'found' : 'roof', level: r.level, part: r.level < top ? 'exproof' : 'roof', baseY: M(r.yb), zone: 'roof:' + r.id, pick: { kind: 'roof', id: r.id } }; // pick – 3D paspaudimas pažymi stogą (e-view.js _pickAt); zone atskiria tinklelius pagal stogą
     const facM = matOf(r.level >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade);
     const under = matOf((p.exterior || {}).soffit && N.MAT[p.exterior.soffit] ? p.exterior.soffit : 'roof-under'); // pakalės (X / Išorė)
     const fascia = plain((p.exterior || {}).fasciaColor || '#3a3d41', { roughness: 0.6 });
@@ -3698,7 +3698,7 @@ vec3 NamasAgX( vec3 color ) {
       for (const f of r.faces) roofSlab(batch, meta, f.pts.map(V3), M(f.thick), coverM, r.type === 'barn' ? fascia : under, fascia);
       // Modulis C: frontono zona (N.Core.facade.gableMat – akcentas ant frontonų; tas pats brėžiniuose ir sąmatoje)
       const gz = N.Core && N.Core.facade ? N.Core.facade.gableMat(p, r.level) : null;
-      const gM = gz ? matOf(gz.mat) : facM, gMeta = gz ? Object.assign({}, meta, { zone: 'gable' }) : meta;
+      const gM = gz ? matOf(gz.mat) : facM, gMeta = Object.assign({}, meta, { zone: 'gable', pick: { kind: 'facadeZone', key: 'gable', role: 'gable', level: meta.level } });
       for (const w of r.walls) batch.poly(gMeta, gM, w.pts.map(V3), new T.Vector3(w.o[0], 0, w.o[1]));
       const capM = plain(shadeHex(cover.color, 0.8), { roughness: 0.7 }); // kraigo / kampų dangtelių spalva – kaip dangos
       const hipSet = new Set(r.lines.hip);
@@ -4003,6 +4003,16 @@ vec3 NamasAgX( vec3 color ) {
         box(0, w, 0, d, z0 - 22, z0 - 4, facM, deckM);
         box(0, w, 0, d, z0 - 4, z0, deckM);
         panels(105);
+        if (a.raised || a.level < 1) {
+          // balkonas 1 aukšte virš šlaito: plieniniai stulpai nuo reljefo iki plokštės apačios ir išilginė sija
+          const np = Math.max(2, Math.ceil(w / 250) + 1), steelP = plain('#3a3d41', { metalness: 0.5, roughness: 0.5 });
+          for (let i = 0; i < np; i++) {
+            const s = np === 1 ? w / 2 : 8 + (i * (w - 16)) / (np - 1), gx = A[0] + u[0] * s + n[0] * (d - 8), gy = A[1] + u[1] * s + n[1] * (d - 8);
+            let zg = -45; try { const v = N.Terrain && N.Terrain.ground ? N.Terrain.ground(p, gx, gy) : -45; if (isFinite(v)) zg = v; } catch (e) { /* be reljefo */ }
+            box(s - 6, s + 6, d - 14, d - 2, Math.min(zg, z0 - 30), z0 - 22, steelP);
+          }
+          box(0, w, d - 14, d - 2, z0 - 34, z0 - 22, steelP);
+        }
       } else if (a.kind === 'veranda' || a.kind === 'canopy') {
         const tan = Math.tan((8 * Math.PI) / 180), zw = z0 + H + d * tan, ze = z0 + H - 25 * tan;
         if (a.kind === 'veranda') { box(0, w, 0, d, z0 - 14, z0 - 4, conc, deckM); box(0, w, 0, d, z0 - 4, z0, deckM); posts(8, Math.max(2, Math.ceil(w / 250) + 1), 5, timber); }
@@ -4074,7 +4084,7 @@ vec3 NamasAgX( vec3 color ) {
     const facM = matOf(facId);
     const under = matOf('roof-under');
     const fascia = plain('#3a3d41', { roughness: 0.6 });
-    const meta = { stage: 'roof', level: top, part: 'roof', baseY: yb };
+    const meta = { stage: 'roof', level: top, part: 'roof', baseY: yb, zone: 'roof:main', pick: { kind: 'roof', id: 'main' } };
     const rects = N.coverRects(polys);
     const inside = (pt) => polys.some((q) => G.inPoly(pt, q));
 
@@ -4186,7 +4196,7 @@ vec3 NamasAgX( vec3 color ) {
       const yEave0 = yb - slope(wr.ac0 - rr.ac0), yEave1 = yb - slope(rr.ac1 - wr.ac1);
       const yR = yb + slope(W / 2);
       const gz = (type === 'gable' || type === 'barn') && N.Core && N.Core.facade ? N.Core.facade.gableMat(p, top) : null; // Modulis C: frontonų zona
-      const gM = gz ? matOf(gz.mat) : facM, gMeta = gz ? Object.assign({}, meta, { zone: 'gable' }) : meta;
+      const gM = gz ? matOf(gz.mat) : facM, gMeta = Object.assign({}, meta, { zone: 'gable', pick: { kind: 'facadeZone', key: 'gable', role: 'gable', level: meta.level } });
       const gab = (al, pts) => batch.poly(gMeta, gM, pts, null);
 
       if (type === 'gable' || type === 'barn') {
@@ -4269,7 +4279,7 @@ vec3 NamasAgX( vec3 color ) {
     for (const E of N.RoofGeo.exposed(p)) {
       const L = E.level;
       const yb = M(E.z);
-      const meta = { stage: L < 0 ? 'found' : 'roof', level: L, part: 'exproof', baseY: yb };
+      const meta = { stage: L < 0 ? 'found' : 'roof', level: L, part: 'exproof', baseY: yb, zone: 'roof:' + E.id, pick: { kind: 'roof', id: E.id } };
       const facM = matOf(L >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade);
       const ground = E.ground;
       const topM = matOf(ground ? 'out-paving' : terr ? 'out-deck' : 'roof-bitumen');
