@@ -1,7 +1,7 @@
 {
- "head": "02410a5d",
- "base": "02410a5",
- "at": "2026-12-21T16:37:01.400Z",
+ "head": "23f96d1d",
+ "base": "23f96d1",
+ "at": "2026-12-21T17:52:48.691Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -14,11 +14,9 @@
    "keys": []
   },
   "3": {
-   "s": "raudona",
-   "why": "(3) trečiu asmeniu veikėjas ekrane: nematomas 3/312 kadrų (1.0 %), 1 šablonuose",
-   "keys": [
-    "(#) trečiu asmeniu veikėjas ekrane: nematomas #/# kadrų (# #)# # šablonuose"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "4": {
    "s": "žalia",
@@ -123,7 +121,7 @@
   },
   "25": {
    "s": "raudona",
-   "why": "architektūros bruožų programoje yra 15 iš 20 · kuriama plane + matosi 3D + įeina į kainą: 11 iš 20",
+   "why": "architektūros bruožų programoje yra 19 iš 20 · kuriama plane + matosi 3D + įeina į kainą: 17 iš 20",
    "keys": [
     "architektūros bruožų programoje yra # iš #",
     "kuriama plane + matosi #D + įeina į kainą: # iš #"
@@ -141,18 +139,16 @@
   },
   "31": {
    "s": "raudona",
-   "why": "(P1) baseinas su gyliu (0.02 m ≥ 0,9) · (P2) begalybės kraštas su lataku – skydelyje (begalybės nėra, latakas nėra) · (P3) aikštelė / kraštas aplink baseiną (copingCount 0)",
+   "why": "(P1) baseinas su gyliu (0.38 m ≥ 0,9)",
    "keys": [
-    "(P#) baseinas su gyliu (# m ≥ #)",
-    "(P#) begalybės kraštas su lataku – skydelyje (begalybės nėra# latakas nėra)",
-    "(P#) aikštelė / kraštas aplink baseiną (copingCount #)"
+    "(P#) baseinas su gyliu (# m ≥ #)"
    ]
   },
   "32": {
    "s": "raudona",
-   "why": "(E1) epoksido atspindžiai „Aukštoje“: {\"name\":\"\",\"rough\":1,\"clearcoat\":0,\"env\":true,\"type\":\"MeshStandardMaterial\"}",
+   "why": "(E1) fl-epoxy-grey („Epoksidinės grindys – pilkos“): atspindžiai „high“ lygyje – šiurkštumas 1, clearcoat 0, zondas true",
    "keys": [
-    "(E#) epoksido atspindžiai „Aukštoje“: {\"name\":\"\"#\"rough\":#\"clearcoat\":#\"env\":true#\"type\":\""
+    "(E#) fl-epoxy-grey („Epoksidinės grindys – pilkos“): atspindžiai „high“ lygyje – šiurkštum"
    ]
   },
   "2a": {
