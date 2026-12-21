@@ -1,0 +1,113 @@
+# Viskas namuose
+
+Bendras visų sesijų sąrašas: kategorija → tipas → variantai. Kainos preliminarios (rinkos orientyras).
+
+Būsena: **yra** – kataloge, ≥5 variantai, kaina, matosi 3D; **iš dalies** – trūksta dalies; **nėra** – programoje dar nėra.
+Stulpelis „Programoje dabar“ – kas buvo iki FABLE darbo; „Būsena“ keičiama į **yra**, kai įrašas įkeltas ir praeina `node tests/fable-viskas.js`.
+
+
+## Grindys
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Programoje dabar | Būsena |
+|---|---|---|---|---|---|---|
+| Epoksidinės | Epoksidinės grindys – vienspalvės | `grindys-epoksidas-vienspalvis` | Šviesiai pilka, Grafitas, Balta, Smėlio, Mėlyna, Žalia, Antracitas | 35 / 55 / 85 €/m² | fl-epoxy-grey, fl-epoxy-beige, ep-epoksidas – 2–3 spalvos, betono tekstūra | iš dalies |
+| Epoksidinės | Epoksidinės grindys – metalizuotos | `grindys-epoksidas-metalizuotas` | Perlo sidabras, Grafitas ir sidabras, Varis, Okeano mėlyna, Auksas ir juoda, Smaragdas | 70 / 110 / 160 €/m² | – | nėra |
+| Epoksidinės | Epoksidinės grindys – su dribsniais | `grindys-epoksidas-dribsniai` | Pilka, juodi ir balti dribsniai, Smėlio, rudi dribsniai, Mėlyna, balti dribsniai, Grafitas, sidabro dribsniai, Balta, pilki dribsniai, Terakota, kreminiai dribsniai | 45 / 70 / 100 €/m² | – | nėra |
+| Mikrocementas | Mikrocemento grindys | `grindys-mikrocementas` | Šviesiai pilka, Šilta smėlio, Grafitas, Balta, Taupe, Antracitas | 60 / 90 / 130 €/m² | fl-micro-light/grey/warm, mk-mikrocementas – betono tekstūra | iš dalies |
+| Betonas | Poliruotas betonas | `grindys-poliruotas-betonas` | Natūralus pilkas, Šviesus, Tamsus grafitas, Šiltas smėlio, Su atvertu užpildu, Juodas | 40 / 65 / 100 €/m² | – | nėra |
+| Teracas | Teraco (terrazzo) grindys | `grindys-teracas` | Balta su pilkais, Kreminė su terakota, Pilka su baltais, Juoda su baltais, Rožinė su žaliais, Žalia su kreminiais | 80 / 130 / 220 €/m² | tik teraco plytelės (fl-tile-terrazzo, pt-terrazzo), liejamo teraco nėra | iš dalies |
+| Kamštis | Kamštinės grindys | `grindys-kamstis` | Natūralus, Šviesus, Tamsus, Balintas, Pilkas, Juodas | 30 / 50 / 80 €/m² | fl-cork + Egger kamštis – kilimo tekstūra | iš dalies |
+| Guminė danga | Guminė danga (sporto salė, garažas) | `grindys-gumine-danga` | Juoda, Juoda su pilkais taškais, Juoda su mėlynais taškais, Juoda su raudonais taškais, Pilka, Žalia | 25 / 45 / 75 €/m² | fl-rubber, gm-guma – viena spalva | iš dalies |
+| Linoleumas | Natūralus linoleumas | `grindys-linoleumas` | Pilkas marmurinis, Smėlio, Mėlynas, Žalias, Terakota, Grafitas | 25 / 40 / 60 €/m² | – | nėra |
+| Kiliminė danga | Kiliminė danga | `grindys-kilimine-danga` | Šviesiai pilka, Smėlio, Grafitas, Tamsiai mėlyna, Tamsiai žalia, Vyno raudona | 15 / 30 / 60 €/m² | – | nėra |
+| Terasos danga | Terasinės lentos (WPC ar mediena) | `grindys-terasine-lenta` | Maumedis, Termo uosis, WPC pilka, WPC ruda, WPC antracitas, Tikmedis | 45 / 80 / 140 €/m² | – | nėra |
+
+## Sienos
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Programoje dabar | Būsena |
+|---|---|---|---|---|---|---|
+| Dekoratyvinis tinkas | Venecijietiškas dekoratyvinis tinkas | `sienos-dekoratyvinis-tinkas` | Dramblio kaulo, Šiltai pilka, Terakota, Alyvuogių, Mėlynai pilka, Grafitas | 35 / 60 / 110 €/m² | – | nėra |
+| Mikrocementas | Mikrocementas sienoms | `sienos-mikrocementas` | Šviesiai pilka, Smėlio, Grafitas, Balta, Taupe, Žalsva | 55 / 85 / 120 €/m² | micro-wall – viena spalva | iš dalies |
+| Betonas | Betono imitacija (loft) | `sienos-betono-imitacija` | Šviesus betonas, Natūralus, Tamsus, Šiltas, Su klojinio žymėmis, Antracitas | 25 / 45 / 70 €/m² | – | nėra |
+| Medžio apdaila | Akustinės medinės lentjuostės | `sienos-lentjuostes` | Ąžuolas, Riešutas, Šviesus uosis, Juodas ąžuolas, Pilkas ąžuolas, Balintas ąžuolas | 45 / 80 / 140 €/m² | – | nėra |
+| Plytos | Klinkerio ir plytų apdaila | `sienos-plytu-apdaila` | Raudonos plytos, Baltos plytos, Pilkos plytos, Senovinės margos, Juodos plytos, Smėlio plytos | 40 / 70 / 110 €/m² | – | nėra |
+| 3D plokštės | 3D gipso plokštės | `sienos-3d-gipsas` | Balta, Šviesiai pilka, Smėlio, Grafitas, Tamsiai mėlyna, Šalavijo žalia | 30 / 55 / 90 €/m² | – | nėra |
+| Akmuo | Akmens lukštas (lankstus akmuo) | `sienos-lankstus-akmuo` | Pilkas skalūnas, Rūdžių skalūnas, Smiltainis, Juodas skalūnas, Baltas kvarcitas, Žalias skalūnas | 50 / 90 / 150 €/m² | – | nėra |
+| Minkšta apdaila | Minkštos sienų plokštės (aksomas, oda) | `sienos-minkstos-plokstes` | Pilkas aksomas, Smaragdo aksomas, Tamsiai mėlynas aksomas, Smėlio oda, Konjako oda, Pudros rožinė | 60 / 100 / 170 €/m² | – | nėra |
+| Žalia siena | Stabilizuotų samanų siena | `sienos-samanos` | Miško žalia, Šviesiai žalia, Tamsiai žalia, Alyvuogių, Rudeninė, Pilkai žalia | 150 / 250 / 400 €/m² | – | nėra |
+| Dažai | Specialūs dažai (magnetiniai, kreidiniai, plaunami) | `sienos-specialus-dazai` | Kreidinė juoda, Kreidinė žalia, Magnetinė pilka, Rašoma balta, Vaikų kambario geltona, Vaikų kambario mėtinė | 15 / 25 / 40 €/m² | – | nėra |
+
+## Lubos
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Programoje dabar | Būsena |
+|---|---|---|---|---|---|---|
+| Įtempiamos | Įtempiamos lubos | `lubos-itempiamos` | Matinė balta, Satino balta, Blizgi balta, Blizgi juoda, Matinė pilka, Matinė smėlio | 12 / 20 / 35 €/m² | – | nėra |
+| Medžio apdaila | Medinių lentjuosčių lubos | `lubos-lentjuostes` | Ąžuolas, Riešutas, Šviesus uosis, Juodas ąžuolas, Kedras, Balintas ąžuolas | 50 / 85 / 140 €/m² | – | nėra |
+| Akustinės | Akustinės lubų plokštės | `lubos-akustines` | Balta, Šviesiai pilka, Grafitas, Juoda, Smėlio, Tamsiai mėlyna | 30 / 50 / 90 €/m² | – | nėra |
+| Kasetinės | Kasetinės (kesoninės) lubos | `lubos-kasetines` | Balta, Dramblio kaulo, Ąžuolas, Riešutas, Pilka, Juoda | 25 / 40 / 70 €/m² | – | nėra |
+| Betonas | Atviras betonas (lakuotas) | `lubos-atviras-betonas` | Natūralus, Šviesus, Tamsus, Šiltas, Su klojinio žymėmis, Balintas | 10 / 18 / 30 €/m² | – | nėra |
+| Sijos | Dekoratyvinės medinės sijos | `lubos-dekoratyvines-sijos` | Ąžuolas, Sendintas ąžuolas, Riešutas, Balinta pušis, Juoda, Pilka | 40 / 70 / 120 €/m² | – | nėra |
+
+## SPA ir poilsis
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Programoje dabar | Būsena |
+|---|---|---|---|---|---|---|
+| Pirtis | Suomiška sauna | `sauna-suomiska` | Eglė, Alksnis, Drebulė, Termo drebulė, Kedras, Juodas termo medis | 3500 / 6500 / 12000 €/vnt. | tik gultai ir krosnelė (sauna-bench, sauna-stove), kabinos nėra | iš dalies |
+| Pirtis | Infraraudonųjų spindulių sauna | `sauna-infraraudonuju` | Eglė, Alksnis, Drebulė, Termo drebulė, Kedras, Juodas termo medis | 1800 / 3200 / 5500 €/vnt. | sauna-ir – be spalvų | iš dalies |
+| Pirtis | Garinė pirtis (hamamas) | `pirtis-garine` | Balta mozaika, Smėlio mozaika, Mėlyna mozaika, Smaragdo mozaika, Grafito mozaika, Aukso mozaika | 4500 / 8000 / 15000 €/vnt. | – | nėra |
+| SPA | Sūkurinė vonia (džakuzi) | `spa-sukurine-vonia` | Balta, pilkas apvadas, Perlo, rudas apvadas, Grafitas, juodas apvadas, Mėlynas marmuras, Balta, medžio apvadas, Smėlio, antracito apvadas | 3500 / 7000 / 14000 €/vnt. | – | nėra |
+| SPA | Lauko kubilas | `kubilas-lauko` | Eglė, Termo mediena, Maumedis, Juoda WPC, Pilka WPC, Raudonasis kedras | 1500 / 3000 / 5500 €/vnt. | hot-tub – 3 spalvos | iš dalies |
+| Baseinas | Lauko baseinas | `baseinas-lauko` | Žydra danga, Balta danga, Smėlio danga, Pilka danga, Tamsiai mėlyna mozaika, Juoda (veidrodinis) | 15000 / 30000 / 60000 €/vnt. | lauko zona „pool“ (vandens paviršius), be variantų | iš dalies |
+| Baseinas | Vidaus baseinas | `baseinas-vidaus` | Žydra mozaika, Balta mozaika, Smaragdo mozaika, Tamsiai mėlyna mozaika, Pilkas akmuo, Juodas akmuo | 25000 / 45000 / 90000 €/vnt. | – | nėra |
+
+## Šildymas ir ugnis
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Programoje dabar | Būsena |
+|---|---|---|---|---|---|---|
+| Židinys | Malkinis židinys | `zidinys-malkinis` | Baltas tinkas, Betonas, Juodas plienas, Natūralus akmuo, Raudonos plytos, Marmuras | 2500 / 4500 / 9000 €/vnt. | fireplace, fireplace-modern – 2–4 spalvos | iš dalies |
+| Židinys | Dujinis židinys | `zidinys-dujinis` | Baltas tinkas, Betonas, Juodas plienas, Natūralus akmuo, Marmuras, Riešuto apdaila | 3500 / 6000 / 11000 €/vnt. | – | nėra |
+| Židinys | Biožidinys | `zidinys-bio` | Juodas, Baltas, Nerūdijantis plienas, Betonas, Varis, Antracitas | 400 / 1200 / 3000 €/vnt. | fireplace-bio – 2 spalvos | iš dalies |
+| Židinys | Elektrinis židinys | `zidinys-elektrinis` | Juodas stiklas, Baltas rėmas, Ąžuolo portalas, Riešuto portalas, Betono portalas, Marmuro portalas | 300 / 900 / 2500 €/vnt. | – | nėra |
+| Krosnelė | Malkinė krosnelė | `krosnele-malkine` | Juodas ketus, Antracitas, Kreminis emalis, Raudonas emalis, Muilo akmuo, Baltos koklės | 800 / 1800 / 4000 €/vnt. | stove-fire – 3 spalvos | iš dalies |
+
+## Pramogos
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Programoje dabar | Būsena |
+|---|---|---|---|---|---|---|
+| Namų kinas | Namų kino salė | `namu-kinas` | Juodos odos kėdės, Bordo aksomas, Tamsiai mėlynas aksomas, Pilkas audinys, Konjako oda, Smaragdo aksomas | 3000 / 8000 / 25000 €/vnt. | – | nėra |
+| Sporto salė | Namų sporto salė | `sporto-sale` | Juoda ir raudona, Juoda ir pilka, Juoda ir mėlyna, Balta ir pilka, Juoda ir geltona, Medis ir juoda | 1500 / 5000 / 15000 €/vnt. | pavieniai treniruokliai (treadmill, ex-bike, weight-rack, rowing) | iš dalies |
+| Žaidimų kambarys | Biliardo stalas | `biliardo-stalas` | Žalias audinys, ąžuolas, Mėlynas audinys, riešutas, Pilkas audinys, juodas, Raudonas audinys, raudonmedis, Smėlio audinys, baltas, Juodas audinys, betonas | 1200 / 3000 / 7000 €/vnt. | – | nėra |
+| Vyno saugykla | Vyno kambarys / vyno spinta | `vyno-kambarys` | Ąžuolas, Riešutas, Juodas metalas ir stiklas, Nerūdijantis plienas, Balta, Raudonmedis | 800 / 3000 / 12000 €/vnt. | wine-cooler | iš dalies |
+
+## Lauko erdvės
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Programoje dabar | Būsena |
+|---|---|---|---|---|---|---|
+| Lauko virtuvė | Lauko virtuvė su kepsnine | `lauko-virtuve` | Betonas ir nerūdijantis plienas, Juodas plienas ir medis, Baltas tinkas ir akmuo, Klinkerio plytos, Antracitas ir granitas, Smėlio akmuo | 1500 / 4500 / 12000 €/vnt. | out-kitchen, grill | iš dalies |
+| Pergola | Pergola / pavėsinė | `pergola` | Antracito aliuminis, Baltas aliuminis, Maumedis, Termo mediena, Juoda, Pilka | 1500 / 4000 / 10000 €/vnt. | pergola, gazebo | iš dalies |
+| Laužavietė | Laužavietė | `lauzaviete` | Corten plienas, Juodas plienas, Betonas, Lauko akmuo, Klinkeris, Nerūdijantis plienas | 150 / 600 / 2000 €/vnt. | firepit | iš dalies |
+| Šiltnamis | Šiltnamis / oranžerija | `siltnamis` | Sidabro aliuminis, Antracitas, Juodas, Baltas, Žalias, Medinis karkasas | 500 / 2000 / 6000 €/vnt. | – | nėra |
+| Vaikams | Vaikų žaidimų aikštelė | `zaidimu-aikstele` | Natūralus medis, žalia, Natūralus medis, mėlyna, Natūralus medis, raudona, Natūralus medis, geltona, Pilkas medis, mėtinė, Baltas medis, rožinė | 400 / 1500 / 5000 €/vnt. | playground, sandbox, swing, trampoline | iš dalies |
+
+## Inžinerija
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Programoje dabar | Būsena |
+|---|---|---|---|---|---|---|
+| Elektromobiliai | Elektromobilio įkrovimo stotelė | `ev-ikrovimo-stotele` | Balta, Juoda, Antracitas, Sidabrinė, Grafitas, Smėlio | 600 / 1100 / 2200 €/vnt. | ev-charger – be spalvų | iš dalies |
+| Energija | Saulės elektrinė | `saules-elektrine` | Juodi moduliai (full black), Juodi, sidabro rėmas, Mėlyni polikristaliniai, Stiklas–stiklas (dvipusiai), Integruoti į stogą, Terakotos spalvos | 700 / 900 / 1200 €/kW | – | nėra |
+| Energija | Energijos kaupiklis (baterija) | `energijos-kaupiklis` | Balta, Juoda, Antracitas, Sidabrinė, Grafitas, Smėlio | 3000 / 5500 / 9000 €/vnt. | – | nėra |
+| Šildymas | Šilumos siurblys oras–vanduo | `silumos-siurblys` | Balta, Juoda, Antracitas, Sidabrinė, Grafitas, Smėlio | 5000 / 8000 / 13000 €/vnt. | heatpump-in, heatpump-out | iš dalies |
+| Vėdinimas | Rekuperatorius | `rekuperatorius` | Balta, Juoda, Antracitas, Sidabrinė, Grafitas, Smėlio | 2500 / 4500 / 8000 €/vnt. | recup | iš dalies |
+| Vėsinimas | Kondicionierius (sieninis) | `kondicionierius` | Balta, Juoda, Antracitas, Sidabrinė, Grafitas, Smėlio | 700 / 1200 / 2500 €/vnt. | – | nėra |
+| Automatika | Išmaniųjų namų valdymo pultas | `ismanieji-namai` | Balta, Juoda, Antracitas, Sidabrinė, Grafitas, Smėlio | 1500 / 5000 / 15000 €/vnt. | – | nėra |
+| Apsauga | Signalizacija ir vaizdo kameros | `apsauga-kameros` | Balta, Juoda, Antracitas, Sidabrinė, Grafitas, Smėlio | 500 / 1500 / 4000 €/vnt. | – | nėra |
+| Valymas | Centrinis dulkių siurblys | `dulkiu-siurblys-centrinis` | Balta, Juoda, Antracitas, Sidabrinė, Grafitas, Smėlio | 900 / 1500 / 2500 €/vnt. | – | nėra |
+| Vanduo | Vandens minkštinimo filtras | `vandens-filtras` | Balta, Juoda, Antracitas, Sidabrinė, Grafitas, Smėlio | 500 / 1000 / 2000 €/vnt. | water-filter | iš dalies |
+| Vartai | Segmentiniai garažo vartai | `garazo-vartai` | Antracitas, Balti, Sidabriniai, Auksinis ąžuolas, Riešutas, Juodi | 900 / 1800 / 3500 €/vnt. | – | nėra |
+| Liftas | Namų liftas | `namu-liftas` | Stiklas ir plienas, Juodas rėmas, Baltas, Antracitas, Bronza, Ąžuolo apdaila | 15000 / 25000 / 40000 €/vnt. | – | nėra |
+
+## Lauko erdvės
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Programoje dabar | Būsena |
+|---|---|---|---|---|---|---|
+| Veja | Robotas vejapjovė su stotele | `robotas-vejapjove` | Pilka, Juoda, Oranžinė, Žalia, Balta, Raudona | 600 / 1200 / 2500 €/vnt. | – | nėra |
