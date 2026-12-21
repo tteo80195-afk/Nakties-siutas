@@ -1491,5 +1491,23 @@
     }
     return best;
   };
+  // Pasiekiamumas po šablono atidarymo: P pataisos (N.TplPlus.afterFurn) vykdomos po N.furnCheckFix ir gali vėl užstoti duris – todėl po newFromTemplate
+  // dar kartą taisome (idempotentiška; kai P pats pridės N.reachAll kvietimą į afterFurn – nieko nebekeičia).
+  (() => {
+    const t0 = Date.now(), iv = setInterval(() => {
+      const A = N.App;
+      if (A && typeof A.newFromTemplate === 'function') {
+        clearInterval(iv);
+        if (A._reachHook) return;
+        A._reachHook = true;
+        const orig = A.newFromTemplate;
+        A.newFromTemplate = function (id, ...a) {
+          const r = orig.call(this, id, ...a);
+          try { if (this.p && N.reachAll) N.reachAll(this.p, { any: true }); } catch (e) { console.error('Pasiekiamumas', e); }
+          return r;
+        };
+      } else if (Date.now() - t0 > 30000) clearInterval(iv);
+    }, 100);
+  })();
   N._furnishDebug = { roomCtx, overlap, insidePoly, localRect, PLANS, kitchenSet, loungeSet, diningSet, context, compCands, cornersOf, cornerTry, legList, decorRoom, curtains };
 })();
