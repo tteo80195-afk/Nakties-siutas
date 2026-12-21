@@ -30,6 +30,9 @@ srv.listen(0, async () => {
   ok(agg.noDetail.length === 0, 'visuose šablonuose detalės sudarytos (be: ' + agg.noDetail.join(',') + ')');
   ok(Object.values(agg.sums).every((v) => v > 0), 'visos detalių rūšys atsiranda: ' + JSON.stringify(agg.sums));
 
+  // kritikas 4c9a: terasos lentų geometrinės linijos (moiré / z-kova) išjungtos
+  const Bd = await pg.evaluate(async () => { N.App.newFromTemplate('dviaukstis-terasa'); await new Promise((r) => setTimeout(r, 500)); return N.App.v3.detail && N.App.v3.detail.boards; });
+  ok(Bd === 0, 'terasa be plonų geometrinių lentų linijų (moiré / z-kovos šaltinis): ' + Bd);
   // trys kokybės lygiai
   const Q = await pg.evaluate(async () => {
     N.App.newFromTemplate('seimos-100'); await new Promise((r) => setTimeout(r, 500));

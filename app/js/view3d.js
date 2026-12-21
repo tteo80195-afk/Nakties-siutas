@@ -18874,6 +18874,7 @@ vec3 NamasAgX( vec3 color ) {
     { name: 'terasos lentų tarpai', lift: 0.2, off: [-3, -8] }
   ];
   let K = null, GLOW = null;
+  const FLOORM = new Map();
   const kit = () => K || (K = N.Env3D && N.Env3D.kit);
   const mats = {};
   const M_ = (k, mk) => mats[k] || (mats[k] = mk());
@@ -18992,7 +18993,7 @@ vec3 NamasAgX( vec3 color ) {
     try {
       const bd = new Acc(); let nb = 0;
       (p.rooms || []).forEach((r) => {
-        if (!N.isOutdoor(r) || (r.level || 0) !== 0 || r.type !== 'terrace' || !r.pts || r.pts.length < 3 || nb > 600) return;
+        if (!N.SiteDetail3D || !N.SiteDetail3D.BOARDS_GEOM || !N.isOutdoor(r) || (r.level || 0) !== 0 || r.type !== 'terrace' || !r.pts || r.pts.length < 3 || nb > 600) return; // kritikas 4c9a: plonos geometrinės linijos mirgėjo (moiré / z-kova) – išjungta, lentas rodo terasos tekstūra
         const bb = G.bbox(r.pts), alongX = bb.w >= bb.h, y = 0.012 + 0.002;
         const lo = alongX ? bb.y0 : bb.x0, hi = alongX ? bb.y1 : bb.x1;
         for (let v = lo + 7; v < hi && nb < 600; v += 14) {
@@ -19097,6 +19098,17 @@ vec3 NamasAgX( vec3 color ) {
         if (view._setNight) view._setNight(view._night || 0);
       }
     } catch (e) { console.error('lauko šviestuvai', e); }
+    // lauko zonų (terasa, trinkelės, įvažiavimas) grindys: nedidelis polygonOffset prieš perdangos viršų (z-kova toli nuo kameros)
+    try {
+      const OUT = new Set((p.rooms || []).filter((r) => N.isOutdoor(r)).map((r) => r.id));
+      view.root.children.forEach((o) => {
+        const u = o.userData || {}, pk = u.pick;
+        if (u.part !== 'zone' || !o.isMesh || !o.material || Array.isArray(o.material) || o.material.userData.skOff || !pk || !OUT.has(pk.id || pk)) return;
+        const key = o.material.uuid; let m = FLOORM.get(key);
+        if (!m) { m = o.material.clone(); m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; m.userData.cached = true; m.userData.skOff = true; FLOORM.set(key, m); }
+        o.material = m;
+      });
+    } catch (e) { console.error('lauko grindų offset', e); }
     applyLevel(view);
     if (view._nightMats) view._nightMats();
   }
@@ -19110,7 +19122,7 @@ vec3 NamasAgX( vec3 color ) {
   { const al = P._applyLevel; if (al) P._applyLevel = function () { const r = al.apply(this, arguments); try { applyLevel(this); } catch (e) { console.error(e); } return r; }; }
   // naktį šviečia šviestuvų galvutės
   { const nm = P._nightMats; if (nm) P._nightMats = function () { const r = nm.apply(this, arguments); if (GLOW) GLOW.emissiveIntensity = 0.03 + 4.5 * (this._night || 0); return r; }; }
-  N.SiteDetail3D = { build, applyLevel, LAYERS };
+  N.SiteDetail3D = { build, applyLevel, LAYERS, BOARDS_GEOM: false };
 })();
 /* ================= GRAFIKA-L 1: dangus su debesimis ir tolio migla (GRAFIKA LAUKAS) =================
  * Atskiras failas (savas IIFE). e-view.js dangaus sferos medžiagai (this.sky) pakeičia tik fragmentų šešėliuoklę, uniformos tos pačios
