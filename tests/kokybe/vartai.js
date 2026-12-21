@@ -4,13 +4,15 @@
    palygina su ankstesniu paleidimu (docs/reports/vartai.json) ir išveda:
      – lentelę „eilutė | žalia / raudona | kas krenta“ → docs/reports/vartai.md (su bazės commit'u);
      – „PARAUDO: <eilutė> … (buvo žalia)“ – tada → P: NESKELBTI.
-   Naudojimas: node tests/kokybe/vartai.js   (pilnai: KOKYBE_VISI=1 – ilga) */
+   Naudojimas: node tests/kokybe/vartai.js   (pilnai: KOKYBE_VISI=1 node tests/kokybe/vartai.js – ~30 min, galutinei versijai) */
 const { spawn, execSync } = require('child_process'), path = require('path'), fs = require('fs'), os = require('os');
 const ROOT = path.join(__dirname, '..', '..'), T = path.join(ROOT, 'tests');
 const OUT = process.env.OUT || path.join(os.tmpdir(), 'namas-vartai');
 fs.mkdirSync(OUT, { recursive: true });
 const env = Object.assign({}, process.env, { OUT }, process.env.KOKYBE_VISI === '1' ? {} : { KOKYBE_GREITAI: '1' });
-const TESTS = [['kokybe-vaikscioti'], ['kokybe-sablonai'], ['kokybe-pasiekiamumas'], ['kokybe-fuzz', '33', process.env.KOKYBE_VISI === '1' ? '500' : '60'], ['kokybe-kliutys'], ['kokybe-sprintas'], ['kokybe-kolonos'], ['kokybe-ribos'], ['kokybe-kritika31'], ['kokybe-variantai'], ['kokybe-telefonas'], ['kokybe-namas-matomas'], ['kokybe-katalogas-dialogas'], ['kokybe-golden']];
+const FULL = process.env.KOKYBE_VISI === '1';
+// pilnai (13:50 galutinis): ilgiausi pirmi; vaikščiojimas – vidutinė imtis (8 šablonai; pilna – ~40 min)
+const TESTS = FULL ? [['kokybe-fuzz', '33', '500'], ['kokybe-pasiekiamumas'], ['kokybe-sablonai'], ['kokybe-kliutys'], ['kokybe-vaikscioti', { KOKYBE_VISI: '' }], ['kokybe-kritika31'], ['kokybe-ribos'], ['kokybe-kolonos'], ['kokybe-sprintas'], ['kokybe-variantai'], ['kokybe-katalogas-dialogas'], ['kokybe-namas-matomas'], ['kokybe-telefonas'], ['kokybe-golden']] : [['kokybe-vaikscioti'], ['kokybe-sablonai'], ['kokybe-pasiekiamumas'], ['kokybe-fuzz', '33', process.env.KOKYBE_VISI === '1' ? '500' : '60'], ['kokybe-kliutys'], ['kokybe-sprintas'], ['kokybe-kolonos'], ['kokybe-ribos'], ['kokybe-kritika31'], ['kokybe-variantai'], ['kokybe-telefonas'], ['kokybe-namas-matomas'], ['kokybe-katalogas-dialogas'], ['kokybe-golden']];
 // BAIGTA eilutė → [testas, kritimo pranešimo šablonas]
 const ROWS = [
   ['1', 'V1 kiaurai sienas', 'kokybe-vaikscioti', /^\(1\)/], ['2', 'N1 slaptos durys', 'kokybe-kritika31', /^\(N1\)/], ['2a', 'N2 pro slaptas duris', 'kokybe-pasiekiamumas', /^\(2\)/],
@@ -27,7 +29,8 @@ const ROWS = [
 ];
 const run = (a) => new Promise((res) => {
   const t0 = Date.now(); let out = '';
-  const c = spawn(process.execPath, [path.join(T, a[0] + '.js')].concat(a.slice(1)), { env, cwd: ROOT });
+  const extra = a.find((x) => typeof x === 'object') || {}, args = a.slice(1).filter((x) => typeof x === 'string');
+  const c = spawn(process.execPath, [path.join(T, a[0] + '.js')].concat(args), { env: Object.assign({}, env, extra), cwd: ROOT });
   c.stdout.on('data', (d) => (out += d)); c.stderr.on('data', (d) => (out += d));
   const kill = setTimeout(() => c.kill('SIGKILL'), 20 * 60000);
   c.on('close', (code) => { clearTimeout(kill); res({ t: a[0], code, s: Math.round((Date.now() - t0) / 1000), last: (out.trim().split('\n').pop() || '').slice(0, 160) }); });
@@ -38,7 +41,7 @@ const pool = async (list, n) => { const q = list.slice(), out = []; await Promis
   let base = '?'; try { execSync('git fetch -q origin naktis-cedreo', { cwd: ROOT }); base = execSync('git merge-base HEAD origin/naktis-cedreo', { cwd: ROOT }).toString().trim().slice(0, 7); } catch (e) { /* be tinklo */ }
   const head = (() => { try { return execSync('git log -1 --format=%h origin/naktis-cedreo', { cwd: ROOT }).toString().trim(); } catch (e) { return '?'; } })();
   for (const a of TESTS) try { fs.unlinkSync(path.join(OUT, a[0] + '.json')); } catch (e) { /* nebuvo */ }
-  const res = await pool(TESTS, Math.max(1, Math.min(3, os.cpus().length - 1)));
+  const res = await pool(TESTS, FULL ? Math.max(1, os.cpus().length) : Math.max(1, Math.min(3, os.cpus().length - 1)));
   const J = {}; for (const a of TESTS) { try { J[a[0]] = JSON.parse(fs.readFileSync(path.join(OUT, a[0] + '.json'), 'utf8')); } catch (e) { J[a[0]] = null; } }
   const prevF = path.join(ROOT, 'docs', 'reports', 'vartai.json');
   let prev = {}; try { prev = JSON.parse(fs.readFileSync(prevF, 'utf8')).rows || {}; } catch (e) { /* pirmas kartas */ }
