@@ -4,11 +4,10 @@
   const N = (window.N = window.N || {});
   N.I18N = N.I18N || {};
   const d = {
-    "Rinktis šabloną": "Choose a template",
     "Arba:": "Or:",
     "Daugiau": "More",
     "Daugiau 3D įrankių": "More 3D tools",
-    "Daugiau 3D įrankių: dažyti, inžinerija, saulė, nuotraukos, video, 360°, vaizdai": "More 3D tools: paint, services, sun, photos, video, 360°, views",
+    "Daugiau 3D įrankių: dažyti, inžinerija, saulė, nuotraukos, video, 360°": "More 3D tools: paint, services, sun, photos, video, 360°",
     "Daugiau įrankių nėra": "No more tools",
     "įjungta": "on",
     "Rezultato santrauka": "Result summary",

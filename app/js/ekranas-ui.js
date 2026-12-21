@@ -1,11 +1,11 @@
 /* EKRANAS – išdėstymas ir sąsaja (sritis EKRANAS; stiliai – css/ekranas.css). Kitų modulių failų nekeičia: tik papildo jų API.
    1) Pradžia: fone – namo 3D vaizdas (img/ekranas-pradzia.jpg, programos atvaizdas), vienas aiškus pirmas pasirinkimas
-      „Rinktis šabloną“, kiti keliai – ramios nuorodos („Arba: …“), versija – kompaktiškas jungiklis.
-   2) 2D langelis: ne daugiau kaip ¼ 3D ploto (N.Shell.clamp), kampe; 3D zonose (Vidus, Išorė) ir stalčiuose
-      (Sąmata, Statyba, Dokumentai) – suskleistas; vartotojui išskleidus toje zonoje – paliekamas.
+      „Pradėti nuo šablono“ (grįžus – „Tęsti projektą“), kiti keliai – ramios nuorodos („Arba: …“), versija – kompaktiškas jungiklis.
+   2) 2D langelis: ne daugiau kaip ¼ 3D ploto (N.Shell.clamp), kampe; 3D zonose (Vidus, Išorė) ir Statyboje
+      – suskleistas (Sąmata, Dokumentai jo nejudina); vartotojui išskleidus toje zonoje – paliekamas.
       Kamera kadruoja namą LAISVOJE 3D dalyje: be 2D langelio ir be atidaryto stalčiaus (N.Shell.frame3d).
-   3) 3D mygtukų juosta: kamera, „Be stogo“, „Visas namas“, 2D – matomi; kiti (Dažyti, Inžinerija, saulė, foto, video,
-      360°, vaizdai ir t. t.) – meniu „Daugiau“ (meniu punktas spaudžia originalų mygtuką – modulių logika nekeičiama).
+   3) 3D mygtukų juosta: kamera, „Be stogo“, „Visas namas“, „Vaizdai“, 2D – matomi; kiti (Dažyti, Inžinerija, saulė, foto, video,
+      360° ir t. t.) – meniu „Daugiau“ (meniu punktas spaudžia originalų mygtuką – modulių logika nekeičiama).
    4) Dokumentai → rezultato santrauka: namo vaizdas, plotas, kaina intervalu, trukmė, svarbiausi pasirinkimai;
       failai – po „Atsisiųsti“ (N.App.panelDocs papildomas).
    API: N.Ekranas.frame(), N.Ekranas.summary(p) → {area, total, lo, hi, months, picks[]}, N.Ekranas.MAX_INSET (0,25). */
@@ -17,8 +17,8 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const phone = () => (N.Screens && N.Screens.phone ? N.Screens.phone() : innerWidth <= 700);
   const MAX_INSET = 0.25;
-  const FOLD = { in: 1, out: 1, build: 1, cost: 1, docs: 1 }; // zonos, kuriose 2D langelis suskleidžiamas
-  const KEEP = new Set(['v3cam', 'v3free', 'v3fig', 'v3cut', 'v3fit', 'v3big', 'ekMore']); // 3D juostoje lieka matomi
+  const FOLD = { in: 1, out: 1, build: 1 }; // 3D zonos ir Statyba – 2D langelis suskleidžiamas (Sąmata / Dokumentai jo nejudina – stalčius šalia)
+  const KEEP = new Set(['v3cam', 'v3free', 'v3fig', 'v3cut', 'v3fit', 'v3views', 'v3big', 'ekMore']); // 3D juostoje lieka matomi
 
   const E = (N.Ekranas = { MAX_INSET, FOLD, frame: () => frame3d() });
 
@@ -33,7 +33,6 @@
       const first = ch.querySelector('[data-act="templates"]');
       if (first) {
         first.classList.add('ek-pri');
-        const b = first.querySelector('b'); if (b) b.textContent = t('Rinktis šabloną');
         const or = document.createElement('span'); or.className = 'ek-or'; or.textContent = t('Arba:');
         first.after(or);
       }
@@ -130,7 +129,7 @@
       more = document.createElement('button');
       more.type = 'button'; more.id = 'ekMore'; more.className = 'vb vtx ek-more';
       more.setAttribute('aria-haspopup', 'true'); more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-controls', 'ekMorePop');
-      more.title = t('Daugiau 3D įrankių: dažyti, inžinerija, saulė, nuotraukos, video, 360°, vaizdai');
+      more.title = t('Daugiau 3D įrankių: dažyti, inžinerija, saulė, nuotraukos, video, 360°');
       more.innerHTML = `<span>${esc(t('Daugiau'))}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
       more.addEventListener('click', (e) => { e.stopPropagation(); setMore(!E._moreOn, e.detail === 0); }); // klaviatūra – fokusas į pirmą punktą
     }
@@ -240,7 +239,7 @@
         <div><span>${esc(t('Statybos trukmė'))}</span><b>${esc(dur)}</b></div>
       </div>
       <dl class="ek-picks">${S.picks.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-      <div class="ek-act"><button class="btn pri" data-act="docsave">${esc(t('Išsaugoti'))}</button><button class="btn" data-act="docvers">${esc(t('Palyginti variantus'))}</button><button class="btn" data-act="xlsx" title="${esc(t('Excel: sąmata, kiekiai (pirkinių sąrašas), etapai'))}">${esc(t('Sąmata ir pirkinių sąrašas'))}</button></div>
+      <div class="ek-act doc-top" data-doctop="1"><button class="btn pri" data-act="docsave">${esc(t('Išsaugoti'))}</button><button class="btn" data-act="docvers">${esc(t('Palyginti variantus'))}</button><button class="btn" data-act="xlsx" title="${esc(t('Excel: sąmata, kiekiai (pirkinių sąrašas), etapai'))}">${esc(t('Sąmata ir pirkinių sąrašas'))}</button></div>
     </section>`;
   }
   const fmtM = (m) => (N.fmtMonths ? N.fmtMonths(m) : (+m).toFixed(1).replace('.', ','));
@@ -255,6 +254,7 @@
       if (!sum) return base;
       base = base.replace(/<div class="doc-top"[^>]*>[\s\S]*?<\/div>/, ''); // veiksmai – santraukoje (vienas pirkinių sąrašo mygtukas, D11)
       setTimeout(() => {
+        document.querySelectorAll('#pb details.ek-dl button:not([aria-label])').forEach((b) => { const tx = b.textContent.replace(/\s+/g, ' ').trim(); if (tx) b.setAttribute('aria-label', tx); }); // suskleistame sąraše – pavadinimas ir be matomo teksto
         const el = document.querySelector('#pb [data-ekimg]');
         if (!el) return;
         const url = shotOf(this);
