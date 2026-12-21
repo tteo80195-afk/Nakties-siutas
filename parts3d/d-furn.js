@@ -1895,7 +1895,7 @@
     const lk = key + '|lo';
     let lo = ITEM_CACHE.get(lk);
     if (!lo) {
-      const low = buildParts(def, it, w, d, h, col, rise, true), mg = indoor && hi.length > 1 && !hi.some((q) => q.mat && q.mat.transparent) ? mergeFar(low) : null; // sujungiama tik vidaus baldai be permatomų dalių (ne baseinai, vanduo, stiklas, lauko objektai)
+      const low = buildParts(def, it, w, d, h, col, rise, true), mg = indoor && hi.length > 1 && !def.noFarMerge && !hi.some((q) => q.mat && q.mat.transparent) ? mergeFar(low) : null; // sujungiama tik vidaus baldai be permatomų dalių (I) ir ne APLINKOS „herojai“ (def.noFarMerge)
       if (mg) lo = [mg]; // vienas tinklas; likusios dalys toli nepiešiamos (žr. lodWrite: dropFar)
       else if (low.length !== hi.length) lo = hi;
       else lo = low.map((q, i) => (q.geo.attributes.position.count >= hi[i].geo.attributes.position.count ? hi[i] : q));
