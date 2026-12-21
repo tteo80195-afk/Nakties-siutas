@@ -298,7 +298,7 @@ Sritys pasiima savo „nėra“ ir „iš dalies“ eilutes; naujas eilutes prid
 | Virtuvė ir vonia | Vonios | Vonios komplektai ir įranga | `kat:vonios/.` | 185 | yra |
 | Baldai ir šviesa | Baldai | Baldai (svetainė, miegamasis, valgomasis, kabinetas, vaikų) | `kat:baldai/.` | 562 | yra |
 | Baldai ir šviesa | Šviestuvai | Šviestuvai | `kat:sviestuvai/.` | 569 | yra |
-| Lauko erdvės | Tvoros | Tvoros ir vartai | `kat:aplinka/tvora` | 27 | yra |
+| Lauko erdvės | Tvoros | Tvoros ir vartai | `kat:aplinka/tvora` | 31 | yra |
 
 ## Koordinatoriaus pradžios sąrašas – kas jau yra programoje (automatinė paieška)
 
@@ -402,7 +402,7 @@ Kiekviena pozicija ieškoma pagal žodžio šaknį: **yra** – tos srities kata
 | Stoglangiai | – | programos duomenyse (ne kataloge) | iš dalies |
 | Švieslangiai | – | – | nėra |
 | Stumdomos HS sistemos | `kat:langai/hst,stumdom` | langai 15 | yra |
-| Sulankstomos sistemos | – | kitos srities kataloge: baldai 3 | iš dalies |
+| Sulankstomos sistemos | – | kitos srities kataloge: baldai 3, iranga 2 | iš dalies |
 | Prancūziški balkonai | – | kitos srities kataloge: grindys 37 | iš dalies |
 | Langinės | `kat:fable-iranga/langin` | fable-iranga 30 | yra |
 | Žaliuzės | `kat:fable-iranga/zaliuz` | fable-iranga 54, dekoras 6 | yra |
@@ -419,7 +419,7 @@ Kiekviena pozicija ieškoma pagal žodžio šaknį: **yra** – tos srities kata
 | Vidaus varstomos | `kat:durys/vidaus` | durys 233, fable-iranga 48 | yra |
 | Stumdomos durys | `kat:durys/stumdom` | durys 39 | yra |
 | Paslėptos durys | `kat:durys/paslept,slapt` | durys 26 | yra |
-| Sulankstomos durys | – | kitos srities kataloge: baldai 3 | iš dalies |
+| Sulankstomos durys | – | kitos srities kataloge: baldai 3, iranga 2 | iš dalies |
 | Stiklinės durys | `kat:durys/stiklin` | durys 26 | yra |
 | Šarvuotos durys | `kat:fable-durys/sarvuot,sarvo` | fable-durys 30 | yra |
 | Garažo vartai segmentiniai | `kat:fable-iranga/segmentin,garazo vart` | fable-iranga 42, durys 8 | yra |
@@ -625,7 +625,7 @@ Kiekviena pozicija ieškoma pagal žodžio šaknį: **yra** – tos srities kata
 | Žalias stogas | `kat:fable-stogai/zalias stog,apzeldint` | fable-stogai 30, stogai 1 | yra |
 | Plokščias stogas su terasa | `kat:stogai/plokscias,eksploatuojam` | stogai 22 | yra |
 | Lietaus sistema | – | programos duomenyse (ne kataloge) | iš dalies |
-| Kaminai | – | kitos srities kataloge: fable-iranga 9 | iš dalies |
+| Kaminai | – | kitos srities kataloge: fable-iranga 9, iranga 3 | iš dalies |
 | Stogo langai | – | programos duomenyse (ne kataloge) | iš dalies |
 
 ### Išorė – kita
@@ -643,11 +643,11 @@ Kiekviena pozicija ieškoma pagal žodžio šaknį: **yra** – tos srities kata
 
 | Pozicija | Katalogo id | Rasta | Būsena |
 |---|---|---|---|
-| Tvora segmentinė | – | programos duomenyse (ne kataloge) | iš dalies |
-| Tvora medinė | `kat:aplinka/tvora.*medin,medin.*tvor` | aplinka 12 | yra |
+| Tvora segmentinė | – | kataloge tik aplinka 1 | iš dalies |
+| Tvora medinė | `kat:aplinka/tvora.*medin,medin.*tvor` | aplinka 13 | yra |
 | Tvora mūro | – | – | nėra |
 | Tvora – gabionai | – | kataloge tik fable-iranga 3, aplinka 1 | iš dalies |
-| Gyvatvorė | – | programos duomenyse (ne kataloge) | iš dalies |
+| Gyvatvorė | – | kataloge tik aplinka 1 | iš dalies |
 | Vartai stumdomi | – | kataloge tik aplinka 3 | iš dalies |
 | Vartai automatiniai | `kat:fable-iranga/automatin` | fable-iranga 15 | yra |
 | Takai – trinkelės | `kat:fable-lauko-dangos/trinkel` | fable-lauko-dangos 30, aplinka 4 | yra |
@@ -715,20 +715,20 @@ Kiekviena pozicija ieškoma pagal žodžio šaknį: **yra** – tos srities kata
 
 <!-- KITU-SRICIU-SKYRIAI: žemiau – kitų sričių ranka pildomi skyriai; tools/fable-gen.js jų nekeičia -->
 
-## Architektūra (P + IŠORĖ, 2026-12-21 14:00 UTC – pradinė būklė; atnaujinama po kiekvieno suliejimo)
+## Architektūra (P + IŠORĖ, pradinė būklė 14:00 UTC; P eilutės atnaujintos 14:45 UTC po arch1 + arch2 suliejimo)
 
 Kiekvienam bruožui reikia: kuriama plane, matosi 3D, įeina į kainą (kainyno kodai → KAINOS), testas. Būsena: **yra** / **iš dalies** / **nėra**.
 
 | Bruožas | Sritis | Būsena | Kas yra / ko trūksta |
 |---|---|---|---|
-| Antresolė | P | iš dalies | duomenyse (`model.js`, šablonuose) yra, pilnos plano priemonės su turėklu ir laiptais – nėra (P darbininkas arch1) |
-| Dvigubo aukščio erdvė | P | iš dalies | tuštuma virš patalpos (`voidCeilOf`, erdvės tipas), reikia aiškios parinkties, turėklo ir kainos (arch1) |
-| Pusės aukšto lygiai (split-level) | P | nėra | (arch1) |
-| Vidinis kiemas (atriumas) | P | iš dalies | atriumo šablonai ir vedlio forma; trūksta patalpos tipo be stogo su stiklinimu ir nuvedimu (arch1) |
-| Liftas | P (+ FABLE daiktas) | iš dalies | FABLE `namu-liftas` daiktas; trūksta šachtos per aukštus, angų perdangose (arch2) |
-| Arkos | P | nėra | anga be durų su arka – (arch2) |
-| Įstrižos sienos | P | iš dalies | braižomos; stogas – automatiškai plokščias (L1); (arch2) |
-| Apvalios sienos | P | nėra | apvalus kambarys / pusapvalis erkeris plane (arch2) |
+| Antresolė | P | yra | patalpos skydelis → „Antresolė“ (pusė, gylis), turėklas, „Pridėti laiptus į antresolę“; `tests/p-arch-dvigubas.js` |
+| Dvigubo aukščio erdvė | P | yra | patalpos skydelis „Įprastos lubos / Dvigubas aukštis“, turėklas LAI-05, perdanga be tuštumos; `tests/p-arch-dvigubas.js` |
+| Pusės aukšto lygiai (split-level) | P | yra (baldai 3D – → I) | „Grindų lygis, cm“ ±150, pakopos prie durų, plane „+0,60 m“, sąmata (prielaida); `tests/p-arch-lygiai.js` |
+| Vidinis kiemas (atriumas) | P | yra | lauko zona „Atriumas (vidinis kiemas)“ su uždarumo patikra, „Įstiklinti sienas į atriumą“, lietaus trapas STD-23; `tests/p-arch-atriumas.js` |
+| Liftas | P (+ FABLE daiktas) | yra | „Per visus aukštus“: šachta, angos perdangose, kaina; `tests/p-arch-liftas.js` |
+| Arkos | P | yra | anga be durų ir langas su arka; fasaduose / pjūviuose dar stačiakampės; `tests/p-arch-arka.js` |
+| Įstrižos sienos | P | yra | formos „Nusklembtas kampas“, „Aštuonkampis“, laisvas daugiakampis; `tests/p-arch-formos.js` |
+| Apvalios sienos | P | yra (laisvos kreivės – nėra) | „Apvalus kambarys“, „Pusapvalis erkeris“; `tests/p-arch-formos.js` |
 | Kolonos | P | yra | `p.supports` kolonos ir sijos (konstrukcija, 3D, kaina) |
 | Erkeriai | IŠORĖ | iš dalies | stogo dalis (`c-roof.js`), šablonuose |
 | Stogo langai su iškyša (frontonėliai) | IŠORĖ | iš dalies | brėžiniuose / apdailoje (`dormer`) |
@@ -741,3 +741,23 @@ Kiekvienam bruožui reikia: kuriama plane, matosi 3D, įeina į kainą (kainyno 
 | Mansarda su skirtingais nuolydžiais | IŠORĖ | iš dalies | mansardinis (laužtinis) stogas; skirtingi nuolydžiai – tikrinti |
 | Žiemos sodas | IŠORĖ | iš dalies | šablonuose; patalpos tipas – tikrinti |
 | Kampiniai ir panoraminiai langai | IŠORĖ | yra | `N.WIN_STYLES` corner, hst, tall |
+<!-- ARCHITEKTURA-P: rašo P (planas / konstrukcija); fable-gen.js šį bloką turi palikti (prašymas FABLE) -->
+## Architektūra – planas ir konstrukcija (P)
+
+Kiekvienam: kuriama plane → matosi 3D → įeina į sąmatą → testas. Kainos – esami kodai × daugiklis („prielaida – tikslinama“), kol K neįkainos (prašymai – P ataskaitoje).
+
+| Bruožas | Kaip sukurti plane | 3D | Sąmata | Testas | Būsena |
+|---|---|---|---|---|---|
+| Arka (anga be durų su lenktu viršumi) | „Durys“ → „Arka (be durų)“; pažymėtai angai be durų – „Arka (lenktas viršus)“, pakilimas cm (`o.arch`) | siena virš lanko (užpildas, angokraštis lanku) | „Arkos lanko įrengimas“ LUB-01 × 2 už lanko m (prielaida) | `tests/p-arch-arka.js` | yra |
+| Arkinis langas | pažymėtam langui – „Arkinis viršus“ | lanko užpildas virš lango (rėmas lieka stačiakampis už mūro) | lango kodas × 0,35 ploto priedas (prielaida) | `tests/p-arch-arka.js` | iš dalies (lenkto rėmo 3D nėra) |
+| Apvalus kambarys | „Kambarys“ → „Forma: Apvalus kambarys“ (ištempti stačiakampį; 16–48 kraštinių, plotas = π r²) | sienos atkarpomis, plokščias stogas formai | sienos, grindys, apdaila, atskiras plokščias stogas | `tests/p-arch-formos.js` | yra |
+| Pusapvalis erkeris (plane) | „Forma: Pusapvalis erkeris“ – plokščia pusė link namo | kaip apvalus; pagrindinis šlaitinis stogas lieka | kaip patalpa + plokščias stogas | `tests/p-arch-formos.js` | yra (erkerio langai / stogelis – IŠORĖ) |
+| Įstrižos sienos | „Forma“ (laisvas daugiakampis), „Nusklembtas kampas“, „Aštuonkampis“; viršūnių tempimas | yra | plotai iš `core/areas.js` | `tests/p-arch-formos.js` (l-istriza) | yra (visas namas su įstrižomis – plokščias stogas) |
+| Lenkta siena (laisva kreivė, ne kambario forma) | – | – | – | – | nėra |
+| Namų liftas per kelis aukštus | FABLE „Namų liftas“ → skydelyje „Per visus aukštus“ (`it.liftTo`) | kabina + stiklinė šachta kiekviename aukšte, angos perdangose | liftas 1 kartą (NAM-LIF-01) + šachtos sienos SIE-06, angų sąramos SIE-07, duobė PAM-04 (prielaida) | `tests/p-arch-liftas.js` | yra |
+| Antresolė | patalpos skydelis → „Antresolė“: pusė ir gylis (stačiakampėje patalpoje); „Pridėti laiptus į antresolę“ | grindys, perdanga, turėklas su tarpu ties laiptais; užlipama | plotas – naudingasis, turėklas | `tests/p-arch-dvigubas.js` | yra |
+| Dvigubo aukščio erdvė | patalpos skydelis „Įprastos lubos / Dvigubas aukštis“ (prideda viršutinį aukštą, jei jo nėra) | be perdangos ir lubų, turėklas, siena prie kitų patalpų | perdanga ir lubos be tuštumos, turėklas LAI-05 | `tests/p-arch-dvigubas.js` | yra |
+| Pusės aukšto lygiai (split-level) | patalpos skydelis „Grindų lygis, cm“ (+150 / −150); pakopos prie durų | podiumas / žemesnės grindys, pakopos, tolygus ėjimas; baldai dar aukšto lygyje (→ I) | lygio konstrukcija ir pakopos (prielaida) | `tests/p-arch-lygiai.js` | yra (baldai – iš dalies) |
+| Vidinis kiemas (atriumas) | lauko zona „Atriumas (vidinis kiemas)“ (uždarumo patikra), „Įstiklinti sienas į atriumą“ | kiemas be stogo, panoraminiai langai | lietaus trapas STD-23 (prielaida) | `tests/p-arch-atriumas.js` | yra |
+| Kolonos | „Kolona“ įrankis (konstrukcinė plieninė, KOL-01/02) | yra | yra | V2-E5 | iš dalies (dekoratyvinių / mūrinių kolonų nėra) |
+<!-- /ARCHITEKTURA-P -->

@@ -131,7 +131,6 @@
       B(g, wood, -hw, 0, -hd, hw, h, hd); B(g, mat(lighten(c, 0.12), { roughness: 0.6 }), -hw - 0.02, h - 0.06, -hd - 0.02, hw + 0.02, h, hd + 0.02);
       B(g, water, -hw + 0.12, h - 0.1, -hd + 0.12, hw - 0.12, h - 0.06, hd - 0.12);
       B(g, mat('#2b2d30', { roughness: 0.6 }, 'med'), -0.3, 0.1, hd - 0.02, 0.3, 0.6, hd + 0.03); B(g, mat(c, { roughness: 0.65 }, 'med'), -0.4, 0, hd, 0.4, 0.3, hd + 0.4);
-      for (let i = 0; i < 3; i++) B(g, mat(c2, { roughness: 0.4, metalness: 0.5 }), -hw - 0.005, 0.2 + i * 0.3, -hd - 0.005, hw + 0.005, 0.23 + i * 0.3, hd + 0.005).visible = false;
       B(g, mat('#f6f0de', { glow: '#ffd7a0' }, 'high'), -0.3, h - 0.16, -0.3, 0.3, h - 0.15, 0.3);
     } else { // ofuro: aukštas siauras apvalus
       const r = Math.min(w, d) / 2 * 0.78, H = h * 1.05;
@@ -203,7 +202,7 @@
       B(g, mat('#2f2f33', { roughness: 0.95 }, 'high'), tx - 1.6, 0.003, -1.3, tx + 3.4, 0.013, 1.3);
     } else if (st === 2) { // smėlio dėžė + supamieji žirgeliai + sūpuoklė
       B(g, mat('#d8c28a', { roughness: 1 }), -hw + 0.2, 0.02, -0.9, -hw + 2.2, 0.18, 0.9); for (const [x0, z0, x1, z1] of [[-hw + 0.2, -0.92, -hw + 2.2, -0.9], [-hw + 0.2, 0.9, -hw + 2.2, 0.92]]) B(g, wood, x0, 0, z0, x1, 0.22, z1); for (const x of [-hw + 0.18, -hw + 2.2]) B(g, wood, x, 0, -0.92, x + 0.02, 0.22, 0.92);
-      for (let i = 0; i < 2; i++) { const px = 0.2 + i * 0.8; B(g, mat('#2b2d30', { roughness: 0.6 }), px - 0.01, 0, -0.3, px + 0.01, 0.35, -0.3).visible = true; const ho = B(g, acc, -0.3, 0.38, -0.08, 0.3, 0.7, 0.08); ho.position.set(px, 0, -0.3 + 0.3); B(g, mat('#cfcfcf', { metalness: 0.9, roughness: 0.3 }), px - 0.15, 0.05, -0.15, px + 0.15, 0.08, 0.5); }
+      for (let i = 0; i < 2; i++) { const px = 0.2 + i * 0.8; B(g, mat('#2b2d30', { roughness: 0.6 }), px - 0.01, 0, -0.31, px + 0.01, 0.35, -0.29); const ho = B(g, acc, -0.3, 0.38, -0.08, 0.3, 0.7, 0.08); ho.position.set(px, 0, -0.3 + 0.3); B(g, mat('#cfcfcf', { metalness: 0.9, roughness: 0.3 }), px - 0.15, 0.05, -0.15, px + 0.15, 0.08, 0.5); }
       const sx0 = hw - 1.2; for (const sz of [-1, 1]) for (const dx of [-0.4, 0.4]) { const l = B(g, wood, -0.05, 0, -0.05, 0.05, h * 0.85, 0.05); l.position.set(sx0 + dx * 1.2, h * 0.425, sz * 0.8); l.rotation.z = -dx * 0.5; }
       B(g, wood, sx0 - 1.0, h * 0.85 - 0.05, -0.85, sx0 + 1.0, h * 0.85 + 0.05, 0.85); for (const dz of [-0.35, 0.35]) { B(g, mat('#2b2d30'), sx0 - 0.005, 0.75, dz - 0.005, sx0 + 0.005, h * 0.85, dz + 0.005); B(g, acc, sx0 - 0.2, 0.6, dz - 0.1, sx0 + 0.2, 0.65, dz + 0.1); }
       CY(g, mat(c2, { roughness: 0.5 }, 'high'), -hw + 1.2, 0.18, 0, 0.09, 0.14, 12, 0.07);

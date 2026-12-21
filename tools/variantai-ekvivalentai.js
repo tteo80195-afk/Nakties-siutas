@@ -92,6 +92,12 @@ function susiek(r, cands, N) {
       const a = cat ? K((c) => c.taikymas.objektas === 'daiktas' && lau(c).cat === cat) : [];
       return a.length ? best(a, r, 0) : null;
     }
+    case 'iranga': {
+      const M = [[/krosnel/, 'Malkinė krosnelė'], [/biotanol|bioetanol/, 'Biožidinys'], [/zidinys \(malkin/, 'Malkinis židinys'], [/zidinys \(elektr/, 'Elektrinis židinys'], [/zidinys \(dujin/, 'Dujinis židinys'], [/infrarau|sauna \//, 'Infraraudonųjų spindulių sauna'], [/dzakuzi|spa/, 'Sūkurinė vonia (džakuzi)'], [/garu gener|hamam/, 'Garinė pirtis (hamamas)'], [/pirtis \(lauko/, 'Suomiška sauna'], [/kino|garso/, 'Namų kino salė'], [/biliard|zaidim/, 'Biliardo stalas'], [/vyno/, 'Vyno kambarys / vyno spinta'], [/sporto/, 'Namų sporto salė']];
+      const hit = M.find(([re]) => re.test(tp)), ft = hit && norm(hit[1]);
+      const a = ft ? K((c) => c.taikymas.objektas === 'daiktas' && norm(c.tipas || '') === ft) : [];
+      return a.length ? best(a, r, 0.4) : null;
+    }
     case 'virtuves-priedai': {
       const ids = /saldytuv/.test(tp) ? (/dvid|side|dviej/.test(T) ? ['KAT-VIR-047'] : ['fridge', 'KAT-VIR-043', 'KAT-VIR-045']) : /orkait/.test(tp) ? (/mikrobang|kompakt/.test(T) ? ['KAT-VIR-054'] : ['KAT-VIR-052']) : /indaplov/.test(tp) ? (/45/.test(T) ? ['KAT-VIR-040'] : ['KAT-VIR-039']) : /kaitlent/.test(tp) ? (/80/.test(T) ? ['KAT-VIR-050'] : ['KAT-VIR-049']) : null;
       return ids ? best(K((c) => c.taikymas.objektas === 'daiktas' && ids.includes(lau(c).cat)), r, 0.3) : null;

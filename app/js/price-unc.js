@@ -118,5 +118,22 @@
       ...S.missing.map((l) => missingText(l) + ' – ' + t('į sumą įtraukta 0 €, kainą būtina nurodyti.')),
     ].forEach((s) => { doc.splitTextToSize(lt('• ' + s), W - 2 * M).forEach((ln) => { doc.text(ln, M, y); y += 4; }); });
   }
-  N.PriceUnc = { status, verified, summary, costHTML, pdfPage, missingText };
+  /* ---------- 2026-12-21 (SĄŽININGUMAS): kiekviena prielaida rodoma kaip PRELIMINARI su intervalu nuo–iki ----------
+     isPrelim(l) – eilutė / kodas yra preliminarus įvertinimas (būsena 'est': kaina be katalogo patikros ar su šaltiniu „prielaida“); intervalas – juosta N.PRICE_UNC.bands.est.
+     badge(l, v) – ženklelis „preliminari · nuo X iki Y“; prelimHtml(est) – sąrašas sąmatos apačioje: visos preliminarios eilutės su intervalu ir % sumos. */
+  const isPrelim = (l) => status(typeof l === 'string' ? { id: l, src: (N.PRICES[l] || {}).src === 'est' ? 'est' : 'sheet' } : l) === 'est';
+  const rangeOf = (v, st) => { const b = band(st || 'est'); return { lo: v * (1 + b.lo), hi: v * (1 + b.hi) }; };
+  function badge(l, v) {
+    if (!isPrelim(l)) return '';
+    const r = rangeOf(v != null ? v : l.t || 0, 'est'), M = N.fmtMoney || N.fmtT;
+    return `<span class="prl" title="${esc(t('Preliminari kaina – prielaida, tikslinama. Intervalas nuo {a} iki {b}.', { a: M(r.lo), b: M(r.hi) }))}">${esc(t('preliminari'))} · ${esc(M(r.lo))}–${esc(M(r.hi))}</span>`;
+  }
+  function prelimHtml(est) {
+    const g = new Map(); let sum = 0, tot = 0;
+    est.lines.forEach((l) => { tot += l.t || 0; if (!isPrelim(l) || !(l.t > 0)) return; const r = g.get(l.id) || { id: l.id, name: l.name, qty: 0, unit: l.unit, t: 0 }; r.qty += l.qty; r.t += l.t; g.set(l.id, r); sum += l.t; });
+    if (!g.size) return '';
+    const rows = [...g.values()].sort((a, b) => b.t - a.t), R = rangeOf(sum, 'est'), M = N.fmtMoney || N.fmtT, pc = tot ? sum / tot * 100 : 0;
+    return `<div class="note prlbox" data-prl="1"><p><b>${esc(t('Preliminarios kainos: {p} % sumos ({n} eil.)', { p: N.fmtN ? N.fmtN(pc, 1) : Math.round(pc * 10) / 10, n: rows.length }))}</b> · ${esc(M(sum))} (${esc(t('intervalas nuo {a} iki {b}', { a: M(R.lo), b: M(R.hi) }))})</p><p class="mu">${esc(t('Šios kainos – prielaidos pagal analogus ar nepatikrintas lenteles, o ne rangovo pasiūlymas; intervalas −15…+30 %. Patikslinkite su rangovu.'))}</p><details class="simd"><summary>${esc(t('Kurios eilutės preliminarios'))}</summary><table class="ovt"><tbody>${rows.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(t(r.name))}</td><td style="text-align:right">${esc(N.fmtN ? N.fmtN(r.qty, 2) : r.qty)} ${esc(r.unit || '')}</td><td style="text-align:right">${esc(M(r.t))}</td><td>${badge({ id: r.id, src: 'est' }, r.t)}</td></tr>`).join('')}</tbody></table></details></div>`;
+  }
+  N.PriceUnc = { status, verified, summary, costHTML, pdfPage, missingText, isPrelim, rangeOf, badge, prelimHtml };
 })();
