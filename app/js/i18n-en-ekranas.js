@@ -1,5 +1,5 @@
 /* EN vertimai – sritis EKRANAS (išdėstymas ir sąsaja; js/ekranas-ui.js). Failą keičia tik srities savininkas.
-   Įrašai: "Lietuviškas tekstas": "English text". Kraunamas po i18n-en.js (i18n.js I18N_AREAS – prašymas P), papildo N.I18N.en. */
+   Įrašai: "Lietuviškas tekstas": "English text". Kraunamas iš index.html EKRANAS eilutės (ir, jei P įrašys, per i18n.js I18N_AREAS); papildo N.I18N.en, esamų vertimų neperrašo. */
 (function () {
   const N = (window.N = window.N || {});
   N.I18N = N.I18N || {};
@@ -65,5 +65,8 @@
     "Nuotrauka išsaugota šiame įrenginyje ({n}).": "Photo saved on this device ({n}).",
     "Nuotraukos išsaugoti nepavyko.": "Could not save the photo.",
   };
-  N.I18N.en = Object.assign(N.I18N.en || {}, d);
+  if (N.LANG === 'lt') return; // lietuviškai žodyno nereikia (kraunamas ir iš index.html EKRANAS eilutės, kol nėra I18N_AREAS)
+  // kitų sričių / P vertimai turi pirmenybę – papildoma tik tai, ko dar nėra
+  N.I18N.en = N.I18N.en || {};
+  Object.keys(d).forEach((k) => { if (!(k in N.I18N.en)) N.I18N.en[k] = d[k]; });
 })();
