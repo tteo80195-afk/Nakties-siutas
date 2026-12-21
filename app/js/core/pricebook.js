@@ -194,7 +194,7 @@
             break;
         }
       });
-      return out;
+      return out.concat(IA.extraLines ? IA.extraLines(p) : []); // X: tipai ir priedai, kurių čia nėra (kolonada, arka, šviestuvai, EV, lizdai, langinės, žaliuzės, stogo priedai, mansarda) – N.IsoreArch.extraLines
     },
     /** Stogo langai: price → ARCH-11 (stoglangis) / ARCH-02 (kukulė) pagal kainos lygį; mult – plotas / 78×118 (kupolui ×1,3) arba Išorės formos daugiklis. */
     windows(p) {
