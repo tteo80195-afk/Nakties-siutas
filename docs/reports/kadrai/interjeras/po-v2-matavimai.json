@@ -1,0 +1,28 @@
+{
+ "high-svetaine": {
+  "ms": 5.2,
+  "calls": 581,
+  "tris": 678449,
+  "contrast": 10
+ },
+ "high-sofa": {
+  "ms": 3.4,
+  "calls": 424,
+  "tris": 624687,
+  "contrast": 3.22
+ },
+ "high-stalas": {
+  "ms": 2.8,
+  "calls": 408,
+  "tris": 623527,
+  "contrast": 2.18
+ },
+ "high-vakaras": {
+  "ms": 4.1,
+  "calls": 582,
+  "tris": 682521,
+  "contrast": 6.07,
+  "lamps": 10,
+  "sh": 2
+ }
+}
