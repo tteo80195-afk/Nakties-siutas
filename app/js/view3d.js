@@ -2381,7 +2381,7 @@ vec3 NamasAgX( vec3 color ) {
       if (!N.getLevel(p, li - 1)) continue; // aptvarai – tik aukštuose, po kuriais yra žemesnis aukštas (laiptų angos; antresolės kraštai – tik li ≥ 1)
       const geom = ctx.ap3Geom && ctx.ap3Geom[li] ? ctx.ap3Geom[li] : ((ctx.ap3Geom = ctx.ap3Geom || {})[li] = N.levelGeom(p, li));
       // durų angos: prie sienos esanti anga nėra siena – ten aptvaras reikalingas (figūra / žmogus įeina tiesiai į laiptų angą)
-      const doorsAt = (geom.openings || []).filter((at) => at.o && at.o.kind === 'door' && at.wall && at.wall.a && at.wall.b).map((at) => { const w = at.wall, L = G.dist(w.a, w.b) || 1; return { c: [w.a[0] + ((w.b[0] - w.a[0]) / L) * at.along, w.a[1] + ((w.b[1] - w.a[1]) / L) * at.along], hw: (at.o.w || 90) / 2 + 6 }; });
+      const doorsAt = (geom.openings || []).filter((at) => at.o && at.o.kind === 'door' && !at.o.balcony && at.wall && at.wall.a && at.wall.b).map((at) => { const w = at.wall, L = G.dist(w.a, w.b) || 1; return { c: [w.a[0] + ((w.b[0] - w.a[0]) / L) * at.along, w.a[1] + ((w.b[1] - w.a[1]) / L) * at.along], hw: (at.o.w || 90) / 2 + 6 }; });
       const nearWall = (q, tol) => geom.walls.some((w) => w.kind !== 'fence' && w.a && w.b && ap3DistSeg(q, w.a, w.b) <= (w.t || 12) / 2 + (tol == null ? 8 : tol)) && !doorsAt.some((d) => G.dist(q, d.c) < d.hw);
       const rooms = (p.rooms || []).filter((r) => (r.level || 0) === li && r.pts && r.pts.length >= 3 && !(N.isOutdoor && N.isOutdoor(r)));
       const y0 = M(zOf(p, li)) + 0.012, g = new T.Group();
@@ -25880,6 +25880,74 @@ function isoMetal(color, o) {
         this.box(-10, w + 10, 0, d + 10, -3, 0.5, K.matOf('out-deck'), this.meta);
       }
       /* ---------- Stoginė ---------- */
+      /* ---------- Kolonada (fasado ar prieangio kolonos): kolonos + sija / karnizas / frontonas ---------- */
+      colonnade() {
+        const { a, pr } = this, w = a.w, d = a.d, H = a.h || 290, n = pr.n || 3, kind = pr.col, rc = pr.rc || '#f1f0ea';
+        const cm = kind === 'brick' ? K.matOf('fac-brick-red') : kind === 'steel' ? K.plain(rc, { metalness: 0.55, roughness: 0.4 }) : kind === 'timber' ? K.plain(rc, { roughness: 0.75 }) : K.plain(rc, { roughness: 0.85 });
+        const bm = pr.beam === 'steel' ? cm : pr.beam === 'timber' ? cm : K.plain(rc, { roughness: 0.85 });
+        const hc = kind === 'pilaster' ? d / 2 : d - 18, r = kind === 'steel' ? 4.5 : kind === 'doric' ? 17 : 15, half = kind === 'steel' ? 4.5 : kind === 'timber' ? 8 : kind === 'brick' ? 21 : kind === 'pilaster' ? 14 : 17;
+        const round = kind === 'round' || kind === 'doric', beamH = 28, yTop = H - beamH;
+        const xs = []; for (let i = 0; i < n; i++) { const xc = n === 1 ? w / 2 : 30 + ((w - 60) * i) / (n - 1); if (pr.twin) xs.push(xc - 20, xc + 20); else xs.push(xc); }
+        for (const xc of xs) {
+          const y0 = 0;
+          if (kind === 'pilaster') { this.box(xc - half, xc + half, 0, d, 10, yTop - 6, cm); this.box(xc - half - 3, xc + half + 3, 0, d + 3, 0, 10, cm); this.box(xc - half - 3, xc + half + 3, 0, d + 3, yTop - 6, yTop, cm); continue; }
+          this.box(xc - r * 1.35, xc + r * 1.35, hc - r * 1.35, hc + r * 1.35, y0, y0 + 12, cm); // pjedestalas
+          if (round) {
+            K.pipeTube(this.b, this.meta, cm, this.V(xc, hc, y0 + 12), this.V(xc, hc, yTop - 10), K.M(kind === 'doric' ? r : r * 0.95));
+            if (kind === 'doric') for (let k = 0; k < 6; k++) { const an = (k / 6) * Math.PI * 2; this.box(xc + Math.cos(an) * r * 0.98 - 1, xc + Math.cos(an) * r * 0.98 + 1, hc + Math.sin(an) * r * 0.98 - 1, hc + Math.sin(an) * r * 0.98 + 1, y0 + 20, yTop - 20, K.plain(new T.Color(rc).multiplyScalar(0.86).getStyle(), { roughness: 0.9 }), this.mD); }
+          } else this.box(xc - half, xc + half, hc - half, hc + half, y0 + 12, yTop - 10, cm);
+          const c = (round ? r : half) * 1.4;
+          this.box(xc - c, xc + c, hc - c, hc + c, yTop - 10, yTop, cm); // kapitelis
+        }
+        // sija / architravas
+        this.box(-6, w + 6, 0, d + 2, yTop, H, bm);
+        if (pr.beam === 'cornice' || pr.beam === 'pediment') this.box(-14, w + 14, 0, d + 10, H, H + 8, bm);
+        if (pr.beam === 'pediment') {
+          const rise = Math.min(80, w * 0.16), mid = w / 2, covM = this.coverM;
+          this.slab([this.V(-15.5, 1, H + 8), this.V(-15.5, d + 11.5, H + 8), this.V(mid, d + 11.5, H + 8 + rise), this.V(mid, 1, H + 8 + rise)], 6, covM, this.under, this.fascia);
+          this.slab([this.V(w + 15.5, d + 11.5, H + 8), this.V(w + 15.5, 1, H + 8), this.V(mid, 1, H + 8 + rise), this.V(mid, d + 11.5, H + 8 + rise)], 6, covM, this.under, this.fascia);
+          this.poly(bm, [this.V(-12, d + 10.6, H + 8.5), this.V(w + 12, d + 10.6, H + 8.5), this.V(mid, d + 10.6, H + 8 + rise - 4)]);
+        } else if (pr.beam === 'plain' || pr.beam === 'steel' || pr.beam === 'timber') this.box(-8, w + 8, 0, d + 6, H, H + 5, this.dark);
+        // grindys po kolonada
+        const g0 = Math.min(this.ground(0, d + 8), this.ground(w, d + 8), this.ground(w / 2, d + 8)) - this.z0 - 2; // podiumas iki žemės
+        this.box(-8, w + 8, 0, d + 8, g0, -1, K.matOf('raw-concrete'), this.meta); this.box(-8, w + 8, 0, d + 8, -1, 0.5, K.matOf('out-deck-grey'), this.meta);
+      }
+      /* ---------- Arka / arkada: stulpai, lanko tarpai, sąramos ---------- */
+      arcade() {
+        const { a, pr } = this, w = a.w, d = a.d, H = a.h || 290, n = pr.n || 1, shape = pr.shape || 'round';
+        const pm = pr.pier === 'brick' ? K.matOf('fac-brick-red') : pr.pier === 'timber' ? K.plain('#8a6a46', { roughness: 0.75 }) : pr.pier === 'stone' ? K.plain('#cfc9bd', { roughness: 0.9 }) : this.facM;
+        const pw = pr.niche ? 18 : Math.max(26, Math.min(48, w / (n * 3.2))), ow = (w - pw * (n + 1)) / n, topY = H - 30, ys = Math.min(topY - ow * (shape === 'pointed' ? 0.62 : shape === 'segment' ? 0.28 : 0.5) - 6, H * 0.64);
+        const rise = Math.max(8, topY - ys - 8), hf = d, hb = pr.niche ? d - 14 : 0.6; // 0,6 cm nuo sienos – užpakalinės plokštumos nesutampa su siena / pagrindu
+        const curve = (x0, x1) => { // kampo taškai (s, y) iš kairės į dešinę
+          const pts = [], N0 = 10, cx = (x0 + x1) / 2, rw = (x1 - x0) / 2;
+          for (let i = 0; i <= N0; i++) {
+            const t = i / N0, x = x0 + (x1 - x0) * t;
+            let y;
+            if (shape === 'pointed') { const k = Math.abs(t - 0.5) * 2; y = ys + rise * (1 - Math.pow(k, 1.6)); }
+            else if (shape === 'segment') { y = ys + Math.min(rise, ow * 0.28) * (1 - Math.pow((x - cx) / rw, 2)); }
+            else { const k = (x - cx) / rw; y = ys + Math.min(rise, rw) * Math.sqrt(Math.max(0, 1 - k * k)); }
+            pts.push([x, y]);
+          }
+          return pts;
+        };
+        for (let i = 0; i <= n; i++) { const x = i * (ow + pw); this.box(x, x + pw, hb, hf, 0, ys, pm); }
+        for (let i = 0; i < n; i++) {
+          const x0 = pw + i * (ow + pw), x1 = x0 + ow, cv = curve(x0, x1), qs = [];
+          for (let k = 0; k < cv.length - 1; k++) {
+            const [sa, ya] = cv[k], [sb, yb] = cv[k + 1], ym = (ya + yb) / 2, sm = (sa + sb) / 2;
+            // priekinis arkos „petys“ (tarp lanko ir sąramos)
+            this.poly(pm, [this.V(sa, hf, ya), this.V(sb, hf, yb), this.V(sb, hf, topY), this.V(sa, hf, topY)], new T.Vector3(this.n[0], 0, this.n[1]));
+            // lanko vidus (soffit) – normalė link angos centro
+            const toC = new T.Vector3(this.u[0] * ((x0 + x1) / 2 - sm), ys - ym, this.u[1] * ((x0 + x1) / 2 - sm));
+            this.poly(pm, [this.V(sa, hf, ya), this.V(sb, hf, yb), this.V(sb, hb, yb), this.V(sa, hb, ya)], toC);
+          }
+        }
+        // sąrama / karnizas ir stogas
+        this.box(-4, w + 4, hb, hf + 4, topY, H, pm);
+        if (pr.roof) this.box(-10, w + 10, 0, hf + 12, H, H + 8, this.dark);
+        else this.box(-6, w + 6, hb, hf + 8, H, H + 5, this.facM);
+        if (!pr.niche) { const g0 = Math.min(this.ground(0, hf + 9), this.ground(w, hf + 9), this.ground(w / 2, hf + 9)) - this.z0 - 2; this.box(-6, w + 6, 0.3, hf + 9, g0, -1, K.matOf('raw-concrete'), this.meta); this.box(-6, w + 6, 0.3, hf + 9, -1, 0.5, K.matOf('out-deck-grey'), this.meta); }
+      }
       carport() {
         const { a, pr } = this, w = a.w, d = a.d, H = a.h || 250, fm = pr.frame === 'wood' ? this.wood : K.plain(pr.frame === 'alu' ? '#9aa0a6' : '#2f3338', { metalness: pr.frame === 'wood' ? 0 : 0.55, roughness: 0.45 });
         const cap = pr.cap || 1, bayW = w / cap;

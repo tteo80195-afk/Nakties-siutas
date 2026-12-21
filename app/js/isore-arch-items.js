@@ -4,7 +4,7 @@
 (function () {
   const N = (window.N = window.N || {});
   if (!N.ITEMS || !N.IsoreArch) return;
-  const A = N.IsoreArch, TYPES = ['bay', 'balcony', 'juliet', 'porch'], CODE = { bay: 'ARCH-01 €/m²', balcony: 'ARCH-03 €/m²', juliet: 'ARCH-04 €/m', porch: 'ARCH-12 €/vnt' };
+  const A = N.IsoreArch, TYPES = ['bay', 'balcony', 'juliet', 'porch', 'colonnade', 'arcade'], CODE = { bay: 'ARCH-01 €/m²', balcony: 'ARCH-03 €/m²', juliet: 'ARCH-04 €/m', porch: 'ARCH-12 €/vnt', colonnade: 'ARCH-08 €/kolona', arcade: 'ARCH-09 €/arka' };
   N.FURN_EXT = N.FURN_EXT || {};
   N.FURN_EXT.archMarker = function () { /* geometriją piešia parts3d/isore-arch.js */ };
   const en = (N.I18N && N.I18N.en) || null;
@@ -23,4 +23,12 @@
   });
   if (Array.isArray(N.ITEM_GROUPS) && !N.ITEM_GROUPS.includes('Architektūra')) { const i = N.ITEM_GROUPS.indexOf('Aplinka'); N.ITEM_GROUPS.splice(i < 0 ? N.ITEM_GROUPS.length : i, 0, 'Architektūra'); }
   if (en) en['Architektūra'] = 'Architecture';
+  // plano daikto padėjimas (N.App.commit) – balkonui / prancūziškam balkonui automatiškai atsiranda durys iš kambario (N.IsoreArch.syncDoors)
+  window.addEventListener('load', () => {
+    const App = N.App;
+    if (!App || App._isoreDoors || typeof App.commit !== 'function') return;
+    const c0 = App.commit;
+    App.commit = function () { try { if (this.p) A.syncDoors(this.p); } catch (e) { console.warn('balkono durys', e); } return c0.apply(this, arguments); };
+    App._isoreDoors = true;
+  });
 })();

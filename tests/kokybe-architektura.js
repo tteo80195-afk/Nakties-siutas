@@ -40,13 +40,23 @@ const F = [
       const tl = tools.concat(btns).filter((x) => re.test(x) && !/Tikras projektas|m² ·|PDF|IFC|BIM|panorama ir virtuali/i.test(x)).slice(0, 2);
       const o = { name, hits: hits.slice(0, 3).map((h) => h.kind + ': ' + h.n), tools: tl.map((x) => x.trim().slice(0, 40)) };
       // kūrimas: kambario tipas – kambarys šalia namo; daiktas – svetainėje
-      const room = hits.find((h) => h.kind === 'kambario tipas'), item = name === 'kolonos / arkos' ? null : hits.find((h) => h.kind === 'daiktas');
+      const room = hits.find((h) => h.kind === 'kambario tipas'), item = hits.find((h) => h.kind === 'daiktas' && (name !== 'kolonos / arkos' || (N.ITEMS[h.k] && N.ITEMS[h.k].arch))); // kolonoms / arkoms – tik fasado priestatai (N.ITEMS.arch: kolonada, arka, prieangis su kolonomis)
       const rw = !room && !item ? hits.find((h) => h.kind === 'stogo langas') : null; // stoglangiai / frontonėliai – plano įrankis „Stoglangis“ (N.Isore.windows.add)
       if (rw) {
         const p = N.App.p, pr0 = N.Shell.price().total, r = N.Isore.windows.add(p, rw.k), id = r && r.win && r.win.id;
         N.App.commit(); await new Promise((r2) => setTimeout(r2, 2500));
         const kept = !!id && (N.App.p.roof.windows || []).some((w) => w.id === id);
         let in3d = false; N.App.v3.root.traverse((m) => { const pk = m.userData && m.userData.pick; if (pk && pk.id === id) in3d = true; });
+        o.made = { kept, in3d, price: N.Shell.price().total !== pr0, eur: Math.round(N.Shell.price().total - pr0) };
+        N.App.undo && N.App.undo(); await new Promise((r2) => setTimeout(r2, 500));
+      }
+      const mans = name === 'mansardos nuolydžiai' && !room && !item && !rw ? hits.find((h) => h.kind === 'stogas' && /mansard/i.test(h.k)) : null; // laužtas stogas: nuolydžių variantas + langas (frontonėlis) jame
+      if (mans) {
+        const p = N.App.p, pr0 = N.Shell.price().total, v = N.Isore.roofs.mansardVariants[0], r = N.Isore.roofs.setMansard(p, v.id);
+        const w = N.Isore.windows.add(N.App.p, 'dormer-gable');
+        N.App.commit(); await new Promise((r2) => setTimeout(r2, 2500));
+        const q = N.App.p, kept = !!(r && r.ok) && q.roof.type === 'mansard' && !!(q.roof.mansard && q.roof.mansard.variant) && !!(w && w.ok);
+        let in3d = false; N.App.v3.root.traverse((m) => { const pk = m.userData && m.userData.pick; if (pk && pk.kind === 'roof') in3d = true; });
         o.made = { kept, in3d, price: N.Shell.price().total !== pr0, eur: Math.round(N.Shell.price().total - pr0) };
         N.App.undo && N.App.undo(); await new Promise((r2) => setTimeout(r2, 500));
       }
