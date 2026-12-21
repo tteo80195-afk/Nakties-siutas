@@ -74,8 +74,8 @@
         // trys kainos lygiai: vidutinis – įprastas id (suderinamumas), pigus „-eco“, premium „-prem“; 3D medžiagos pagal p.tier (parts3d/d-furn.js)
         const id = 'ik-' + tid + '-' + st[0] + (tk === 'mid' ? '' : '-' + tk);
         if (F[id]) return;
-        const pal = PAL[t.palKey || PAL_OF[t.model]] || PAL.wood;
         const p = Object.assign({}, st[2], { tier: tk });
+        const pal = PAL[p.palKey || t.palKey || PAL_OF[t.model]] || PAL.wood; // stiliaus palKey (pvz. medinis laikrodis metalinių laikrodžių šeimoje)
         const nam = 'nam' in p ? p.nam : t.nam; // KAINOS pozicija NAM-xxx-nn su -E / -O / -P (ekonomiška / optimali / premium) – tada kainos lygis imamas iš kainyno, ne iš daugiklio
         const def = {
           id, name: t.lt + ', ' + st[1] + (tk === 'mid' ? '' : ' (' + tl + ')'), grp: t.grp, sub: t.sub, w: (p.dims || t.dims)[0], d: (p.dims || t.dims)[1], h: (p.dims || t.dims)[2], model: t.model, sym: p.sym || t.sym, price: nam ? nam + '-' + { eco: 'E', mid: 'O', prem: 'P' }[tk] : t.ref,

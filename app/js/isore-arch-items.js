@@ -1,0 +1,26 @@
+/* ISORE (X): architektūros bruožai kaip plano daiktai – katalogo grupė „Architektūra“ (erkeris, balkonas su turėklu, prancūziškas balkonas, prieangio stogelis).
+   Kiekvienas variantas (N.IsoreArch.TYPES[tipas].variants) – atskiras katalogo daiktas, dedamas plane kaip baldas; N.IsoreArch.list(p) jį prisitraukia prie artimiausios
+   išorinės sienos, 3D piešia parts3d/isore-arch.js (pick.id = daikto id), kaina – ARCH-01 / 03 / 04 / 12 (KAINOS). Pats daiktas d-furn.js nieko nepiešia (archMarker). */
+(function () {
+  const N = (window.N = window.N || {});
+  if (!N.ITEMS || !N.IsoreArch) return;
+  const A = N.IsoreArch, TYPES = ['bay', 'balcony', 'juliet', 'porch'];
+  N.FURN_EXT = N.FURN_EXT || {};
+  N.FURN_EXT.archMarker = function () { /* geometriją piešia parts3d/isore-arch.js */ };
+  const en = (N.I18N && N.I18N.en) || null;
+  TYPES.forEach((tp) => {
+    const T = A.TYPES[tp];
+    if (!T) return;
+    if (en) en[T.name] = T.en;
+    T.variants.forEach((v) => {
+      const id = 'arch-' + tp + '-' + v.id, name = T.name + ' – ' + v.name;
+      N.ITEMS[id] = {
+        id, name, grp: 'Architektūra', w: v.p.w != null ? v.p.w : T.w, d: v.p.d != null ? v.p.d : T.d, h: v.p.h != null ? v.p.h : T.h,
+        model: 'archMarker', sym: 'rect', outdoor: true, mult: 1, colors: null, sockets: 0, arch: { type: tp, variant: v.id }, kw: 'architektura priestatas ' + T.name.toLowerCase(),
+      };
+      if (en) en[name] = T.en + ' – ' + v.en;
+    });
+  });
+  if (Array.isArray(N.ITEM_GROUPS) && !N.ITEM_GROUPS.includes('Architektūra')) { const i = N.ITEM_GROUPS.indexOf('Aplinka'); N.ITEM_GROUPS.splice(i < 0 ? N.ITEM_GROUPS.length : i, 0, 'Architektūra'); }
+  if (en) en['Architektūra'] = 'Architecture';
+})();
