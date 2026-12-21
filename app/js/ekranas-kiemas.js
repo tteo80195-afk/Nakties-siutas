@@ -217,7 +217,7 @@
     if (!VV || !VV.draw || !V || !V.byId && !V.all) return;
     root.querySelectorAll('canvas[data-kv]').forEach((cv) => {
       const r = (KAT || []).find((x) => x.id === cv.dataset.kv);
-      if (r && r.vizualas && r.vizualas.gen === 'medziaga') return; // dangoms – raštas (SVG) informatyvesnis už vienspalvę PBR miniatiūrą
+      if (!r || ((r.vizualas || {}).parametrai || {}).kind !== 'pool') return; // Variantų miniatiūra – baseinams (vaizdas iš viršaus); kitiems – SVG (dangoms raštas, daiktams – kontūras)
       try { if (r && VV.draw(r, cv, 240)) { cv.hidden = false; const sv = cv.nextElementSibling; if (sv) sv.remove(); } } catch (e) { /* lieka SVG */ }
     });
   }
@@ -225,12 +225,15 @@
     const a = A(), p = a && a.p, r = (KAT || []).find((x) => x.id === id);
     if (!p || !r) return null;
     const L = Object.assign({}, r.taikymas.laukai);
+    const before = total(p);
     const res = change(p, L, {});
     if (!res) return null;
+    K.last = { name: r.pavadinimas, before, after: null };
     if (res.item) res.item.variant = { id: r.id, name: r.pavadinimas, eur: r.kaina.eur, unit: r.kaina.vienetas, prelim: !verified(r) };
     if (res.obj) res.obj.variant = { id: r.id, name: r.pavadinimas, prelim: !verified(r) };
     a.commit();
     if (res.item && a.select) a.select({ kind: 'item', id: res.item.id });
+    K.last.after = total(a.p);
     a.toast(t('Pridėta: {n}. Perkelti – plane arba 3D (dukart spustelėjus).', { n: r.pavadinimas }));
     PC.clear(); setTimeout(render, 60);
     return res;
@@ -250,6 +253,7 @@
     dlg.addEventListener('click', (e) => {
       const tb = e.target.closest('[data-ktab]');
       if (tb) { if (K.mode === 'epoxy') K.ep = tb.dataset.ktab; else K.cur = tb.dataset.ktab; render(); return; }
+      if (e.target.closest('[data-kview]')) { K.close(); const A0 = A(); if (A0 && A0.setStep && document.body.dataset.zone !== 'site') A0.setStep('site'); if (A0 && A0.v3 && A0.v3.fitView) A0.v3.fitView(); return; }
       const kc = e.target.closest('[data-kcat]');
       if (kc) { K.katAdd(kc.dataset.kcat); return; }
       const kf = e.target.closest('[data-kf]');
@@ -275,6 +279,9 @@
     const grid = d.querySelector('.ek-kgrid'), tabs = d.querySelector('.ek-ktabs'), note = d.querySelector('.ek-knote');
     const pr = N.Shell && N.Shell.price ? N.Shell.price().total : null;
     d.querySelector('#ekKPrice').textContent = pr != null ? t('Namo kaina: {v}', { v: money(pr) }) : '';
+    { let bn = d.querySelector('.ek-kdone'); const L = K.last;
+      if (!bn) { bn = document.createElement('div'); bn.className = 'ek-kdone'; bn.setAttribute('role', 'status'); d.querySelector('.ek-khead').after(bn); }
+      if (L && L.after != null) { const dd = L.before != null ? L.after - L.before : null; bn.hidden = false; bn.innerHTML = `<span>✓ ${esc(t('Pridėta: {n}', { n: L.name }))}</span><b>${esc(t('Namo kaina: {v}', { v: money(L.after) }))}${dd != null && Math.abs(dd) >= 1 ? ` <em>(${dd > 0 ? '+' : '−'}${esc(money(Math.abs(dd)))})</em>` : ''}</b><button type="button" class="btn sm pri" data-kview="1">${esc(t('Žiūrėti 3D'))}</button>`; } else bn.hidden = true; }
     if (K.mode === 'epoxy') {
       d.querySelector('#ekKTitle').textContent = t('Epoksidinės grindys');
       const rooms = (p.rooms || []).filter((r) => !(N.isOutdoor && N.isOutdoor(r)) && r.pts && r.pts.length > 2);
@@ -306,6 +313,7 @@
   }
   K.open = function (tab) {
     if (!A() || !A().p) return;
+    K.last = null;
     katLoad();
     K.mode = 'yard'; if (tab) K.cur = tab;
     const d = shell(); render(); d.hidden = false; d.style.display = '';
@@ -313,6 +321,7 @@
   };
   K.epoxy = function (roomId) {
     if (!A() || !A().p) return;
+    K.last = null;
     K.mode = 'epoxy'; K.ep = K.ep || 'dribsniai';
     const s = A().sel;
     K.rooms = roomId ? [roomId] : s && s.kind === 'room' ? [s.id] : (K.rooms || []);
@@ -325,9 +334,11 @@
     if (!p) return null;
     const o = (K.mode === 'epoxy' ? epoxyOpts() : TABS().flatMap((x) => x.opts)).find((x) => x.id === id);
     if (!o || o.how === 'none') return null;
+    const before = total(p);
     const r = change(p, o, K.mode === 'epoxy' ? { rooms: K.rooms } : mode === 'restyle' ? { restyle: true } : {});
     if (!r) return null;
     a.commit();
+    K.last = { name: t(o.name), before, after: total(a.p) };
     if (r.item && a.select) a.select({ kind: 'item', id: r.item.id });
     a.toast(K.mode === 'epoxy' ? t('Epoksidinės grindys: {n} – {k} patalp.', { n: t(o.name), k: r.n }) : mode === 'restyle' ? t('Danga „{n}“ pritaikyta ({k})', { n: t(o.name), k: r.n }) : t('Pridėta: {n}. Perkelti – plane arba 3D (dukart spustelėjus).', { n: t(o.name) }));
     PC.clear();
@@ -394,7 +405,7 @@
   function entries() {
     const pb = $('#pb'), z = document.body.dataset.zone || '', a = A();
     if (!pb || !a || !a.p || document.body.dataset.drawer) return;
-    const want = z === 'site' ? 'yard' : z === 'in' ? 'epoxy' : '';
+    const want = z === 'site' || z === 'plan' ? 'yard' : z === 'in' ? 'epoxy' : ''; // pirmas naudotojas: kiemas pasiekiamas ir iš Plano
     const cur = pb.querySelector(':scope > .ek-kent');
     if (cur && cur.dataset.k === want) return;
     if (cur) cur.remove();
@@ -429,13 +440,32 @@
     });
   }
   K.wrapWide = wrapWide;
+  /** Telefone – plaukiojantis „＋ Kiemas“ virš 3D (Plane / Aplinkoje, kol kieme nieko nepridėta per „Kiemas“). */
+  function fab() {
+    const a = A(), z = document.body.dataset.zone || '';
+    let b = $('#ekKfab');
+    const phone = window.matchMedia && matchMedia('(max-width:700px)').matches;
+    const show = !!(phone && a && a.p && !document.body.dataset.ms && !document.body.dataset.drawer && (z === 'plan' || z === 'site') && !a.walking && $('#start') && $('#start').hidden && !((a.p.site && a.p.site.objects) || []).some((o) => o && o.by === 'kiemas'));
+    if (!b && show) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'ekKfab'; b.className = 'ek-kfab';
+      b.innerHTML = `<span class="ek-kic">${PV.pool()}</span><span>${esc(t('Kiemas ir baseinas'))}</span>`;
+      b.addEventListener('click', () => K.open('pools'));
+      document.body.appendChild(b);
+    }
+    if (b) { // virš apatinės užuominos (jei ji rodoma) ir apatinės juostos – nedengia nei pranešimų viršuje, nei užuominos
+      b.hidden = !show;
+      if (show) { const mb = $('#mbar'), M = mb ? mb.getBoundingClientRect().top : innerHeight; let y = M; document.querySelectorAll('#bottom #hint, #bottom').forEach((h) => { const r = h.getBoundingClientRect(); if (r.height > 4 && r.top < y && getComputedStyle(h).visibility !== 'hidden') y = r.top; }); b.style.top = ''; b.style.bottom = Math.round(innerHeight - y + 10) + 'px'; }
+    }
+  }
+  K.fab = fab;
   function init() {
     registerEpoxy(); if (!K._epReg) setTimeout(registerEpoxy, 500);
     const pb = $('#pb');
     if (!pb) return;
     let q = false;
     new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; entries(); wrapCharts(); }); }).observe(pb, { childList: true, subtree: true });
-    new MutationObserver(entries).observe(document.body, { attributes: true, attributeFilter: ['data-zone', 'data-drawer'] });
+    new MutationObserver(() => { entries(); fab(); }).observe(document.body, { attributes: true, attributeFilter: ['data-zone', 'data-drawer', 'data-ms'] });
+    setInterval(fab, 1000);
     entries();
     const f = $('#dlgf');
     if (f) { let q2 = false; new MutationObserver(() => { if (q2) return; q2 = true; requestAnimationFrame(() => { q2 = false; wrapWide(); }); }).observe(f, { childList: true, subtree: true }); }

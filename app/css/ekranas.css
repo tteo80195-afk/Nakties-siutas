@@ -279,3 +279,17 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
 .ek-epcmp th{font-size:11px;color:var(--mut);font-weight:600}
 .ek-epnote{font-size:11px;margin:0}
 .ek-epnow{margin:0;font-size:12px}
+/* Pirmo naudotojo kelias: pridėta – kaina iškart, telefone „＋ Kiemas“ virš 3D */
+.ek-kdone{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#2f7d4f 12%,var(--card));border:1px solid color-mix(in srgb,#2f7d4f 35%,transparent)}
+.ek-kdone[hidden]{display:none}
+.ek-kdone span{color:#1f6a3d;font-weight:600}
+.ek-kdone b{font-size:16px;font-variant-numeric:tabular-nums}
+.ek-kdone em{font-style:normal;color:#b4532a;font-size:14px}
+.ek-kdone .btn{margin-left:auto}
+.ek-kfab{display:none}
+@media(max-width:700px){
+  .ek-kfab{display:inline-flex;align-items:center;gap:8px;position:fixed;left:12px;bottom:90px;z-index:30;padding:6px 14px 6px 6px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .ek-kfab[hidden]{display:none}
+  .ek-kfab .ek-kic{width:44px;height:30px;border-radius:999px;overflow:hidden}
+  .ek-kfab .ek-kic svg{width:100%;height:100%;display:block}
+}
