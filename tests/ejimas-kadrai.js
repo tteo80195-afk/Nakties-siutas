@@ -1,5 +1,5 @@
-// ĖJIMAS 33: kadrai kritikui / Kokybei (docs/reports/ejimas33/): stovint (vientisas kūnas, aura), bėgimas (rankos, pasvirimas),
-// lipimas laiptais su ranka ant turėklo, ranka prie durų rankenos. Paleidimas: node tests/ejimas-kadrai.js („EJIMAS-KADRAI: OK n“).
+// ĖJIMAS 33: kadrai kritikui / Kokybei (docs/reports/ejimas33/), „pries-“ (e2-figura.js dalys) ir „po-“ (vientisa oda, e4-ejimas-oda.js):
+// stovint, iš arti, bėgimas (rankos, pasvirimas), sustojimas, lipimas laiptais su ranka ant turėklo. Paleidimas: node tests/ejimas-kadrai.js („EJIMAS-KADRAI: OK n“).
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'app'), OUT = path.join(__dirname, '..', 'docs', 'reports', 'ejimas33');
@@ -23,9 +23,10 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
       for (let i = 0; i < frames; i++) { v._walkStep(1 / 60); v._applyWalkCam(); v._doorsTick(1 / 60); const f = v._figPre(1 / 60); if (f) v.scene.remove(f); }
       const bd = v.figState().body, x = w.x / 100, z = w.y / 100, fx = Math.cos(bd), fz = Math.sin(bd);
       v.cam.position.set(x - fz * cam[0] - fx * cam[1], w.fy + cam[2], z + fx * cam[0] - fz * cam[1]); v.cam.lookAt(x + fx * 0.1, w.fy + 0.9, z + fz * 0.1); v.cam.updateMatrixWorld();
-      const f = v._fig; v.scene.add(f); v.renderer.render(v.scene, v.cam); v.scene.remove(f); v._hold = false;
+      const f = v._fig; v.scene.add(f); v.renderer.render(v.scene, v.cam); v.scene.remove(f); // ciklas sulaikytas iki nuotraukos
     }, [place, keys, frames, cam]);
     await pg.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: 80, clip: { x: 40, y: 120, width: 480, height: 420 } });
+    await pg.evaluate(() => { N.App.v3._hold = false; });
     n++;
   };
   const P = await pg.evaluate(() => {
@@ -36,10 +37,15 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   });
   await pg.evaluate((o) => N.App.setCamType('third', [o[0], o[1]]), P.out);
   await pg.waitForTimeout(6000); // pranešimai (toast) dingsta
-  await shot('1-stovint', P.out, [], 60, [1.0, -2.8, 1.0]);
-  await shot('2-begimas', P.out, ['KeyW', 'ShiftLeft'], 50, [3.0, 0, 1.0]);
-  await shot('3-sustojimas', null, [], 9, [3.0, 0, 1.0]);
-  await shot('4-laiptai-tureklas', P.st, ['KeyW'], 110, [0.4, 2.2, 1.0]);
+  for (const [mode, pre] of [['old', 'pries-'], [true, 'po-']]) {
+    await pg.evaluate((mode) => { const v = N.App.v3; N.Ejimas.skin = mode; if (v._fig) { v.scene.remove(v._fig); v._fig = null; } v._figS = null; }, mode);
+    await shot(pre + '1-stovint', P.out, [], 60, [1.0, -2.8, 1.0]);
+    await shot(pre + '2-arti', null, [], 2, [0.5, -1.5, 1.3]);
+    await shot(pre + '3-begimas', P.out, ['KeyW', 'ShiftLeft'], 50, [3.0, 0, 1.0]);
+    await shot(pre + '4-sustojimas', null, [], 9, [3.0, 0, 1.0]);
+    await shot(pre + '5-laiptai-tureklas', P.st, ['KeyW'], 110, [0.4, 2.2, 1.0]);
+  }
+  await pg.evaluate(() => { N.Ejimas.skin = true; });
   console.log('EJIMAS-KADRAI: OK ' + n + ' (' + OUT + ')');
   await b.close(); srv.close();
 })().catch((e) => { console.error(e); process.exit(1); });
