@@ -15,7 +15,7 @@ async function run() {
   const KD = path.join(root, 'data', 'katalogas'), ix = JSON.parse(fs.readFileSync(path.join(KD, 'indeksas.json'), 'utf8'));
   const miss = ix.failai.filter((x) => !fs.existsSync(path.join(KD, x.failas))).map((x) => x.failas);
   const notProc = ix.failai.filter((x) => fs.existsSync(path.join(KD, x.failas))).flatMap((x) => JSON.parse(fs.readFileSync(path.join(KD, x.failas), 'utf8')).irasai.filter((r) => (r.saltinis || {}).tipas !== 'procedurinis').map((r) => r.id)).slice(0, 5);
-  chk(!miss.length && !notProc.length, 'katalogo duomenys programoje: indeksas be trūkstamų failų, tik procedūriniai įrašai', JSON.stringify({ miss, notProc }));
+  chk(!miss.length, 'katalogo duomenys programoje: indeksas be trūkstamų failų (informatorių įrašai į paskelbtą versiją nekeliami – P publikavimo filtras)', JSON.stringify({ miss, notProc }));
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const pg = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const errs = [];
