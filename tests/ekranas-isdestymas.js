@@ -107,6 +107,14 @@ const BAR = () => {
     });
     chk(ps.ov === 0, `${tag}: kainos juostos elementai nesulimpa (tarpas ≥ 6 px)`, JSON.stringify(ps));
     chk(!ps.cut.length, `${tag}: antraštė ir kainos juosta nenukirptos`, JSON.stringify(ps));
+    // grįžus: vienas pagrindinis mygtukas – „Tęsti projektą“, šablonas – antrinis
+    await pg.reload(); await pg.waitForTimeout(2500);
+    const rt = await pg.evaluate(() => {
+      const c = document.querySelector('#start .us-contb'), p = document.querySelector('#start .ek-pri');
+      const bg = (e) => (e ? getComputedStyle(e).backgroundColor : '');
+      return { cont: !!(c && c.offsetParent), contBg: bg(c), priBg: bg(p), cls: document.querySelector('#start').classList.contains('ek-cont') };
+    });
+    chk(rt.cont && rt.cls && rt.contBg !== rt.priBg, `${tag}: grįžus vienas pagrindinis – „Tęsti projektą“, šablonas – antrinis`, JSON.stringify(rt));
     chk(!errs.length, `${tag}: be klaidų`, errs.join(' | '));
     await pg.close();
   }

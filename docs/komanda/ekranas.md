@@ -1,7 +1,7 @@
 # EKRANAS – išdėstymas ir sąsaja (šaka `darbas/ekranas`)
 **Būsena:** pradžia – namo 3D vaizdas fone (`img/ekranas-pradzia.jpg`, programos atvaizdas), vienas pagrindinis „Pradėti nuo šablono“ (grįžus – „Tęsti projektą“), kiti keliai – nuorodos; 2D langelis ≤ ¼ 3D ploto, Išorėje / Viduje / Statyboje suskleistas (vartotojui išskleidus – lieka), namas kadruojamas laisvoje dalyje (be 2D ir stalčiaus); 3D juosta – kamera, „Be stogo“, „Visas namas“, „Vaizdai“, „Daugiau ▾“ (6 įrankiai, rodyklės), 2D; Dokumentai – rezultato santrauka (vaizdas, plotas, kaina intervalu, trukmė, stogas, fasadas, sienos, sklypas), failai po „Atsisiųsti“; kainos juostos skirtukas; antraštė – „Kur esu“ nenukerpamas (U4).
 **Failai:** `app/css/ekranas.css`, `app/js/ekranas-ui.js` (P failų nekeičia – papildo `N.Shell.clamp/frame3d/toggleInset`, `N.App.panelDocs`), `app/js/i18n-en-ekranas.js`, `tests/ekranas-isdestymas.js` (95/95), `tests/ekranas-kadrai.js`; kadrai `docs/reports/kadrai/ekranas/` (pries-/po-).
-**Testai:** ekranas-isdestymas 95/95, p-ekranai 72/72, p-ui-pradzia 34/34, p-kamera 32/32, tab-fokusas 18/18, p-fps 9/9, kokybe-telefonas 7/7 (BAIGTA 12); tyčia krenta (→ P): p-kritikas2 58, p-ui-puslapis 2, t27 #v3photo; p-kritikas4 (5) krenta ir naktis-cedreo.
+**Testai:** ekranas-isdestymas 98/98, p-ekranai 72/72, p-ui-pradzia 34/34, p-kamera 32/32, tab-fokusas 18/18, p-fps 9/9, kokybe-telefonas 7/7 (BAIGTA 12); tyčia krenta (→ P): p-kritikas2 58, p-ui-puslapis 2, t27 #v3photo; p-kritikas4 (5) krenta ir naktis-cedreo.
 **Prašymai:**
 → P: `app/index.html` – po `js/p-ekranai.js` 3 eilutės (komentaras, `css/ekranas.css`, `js/ekranas-ui.js`) – jau sulieta 33f88b4.
 → P: testai `p-kritikas2` 58, `p-ui-puslapis` (zonų 2D, 600×440 > ¼), `t27-foto-eiga` 21 – pakeitimai p.md.
