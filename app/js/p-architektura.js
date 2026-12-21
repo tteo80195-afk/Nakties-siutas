@@ -174,6 +174,13 @@
     },
   });
 
+  // ėjimas: šachta – kliūtis kiekviename aptarnaujamame aukšte (e-view.js N.WALK_OBST)
+  N.WALK_OBST = N.WALK_OBST || [];
+  N.WALK_OBST.push((p, li) => ({ boxes: Lift.list(p).filter((it) => li >= (it.level || 0) && li <= +it.liftTo).map((it) => {
+    const dm = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180;
+    return { c: [it.x, it.y], u: [Math.cos(a), Math.sin(a)], hw: dm.w / 2 + 8, hd: dm.d / 2 + 8, id: it.id };
+  }) }));
+
   /* ---------------- Skydelis (pažymėta anga / liftas) ---------------- */
   function panels() {
     if (!N.ItemPanel || panels.done) return; panels.done = true;

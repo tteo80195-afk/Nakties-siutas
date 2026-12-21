@@ -289,6 +289,34 @@
       N.Core.piles.last3d = PL.length;
     }
   }
+  /** P: lifto šachta (N.Lift, p-architektura.js) – kiekviename aptarnaujamame aukšte stiklinė šachta su plieniniais statramsčiais
+   *  nuo grindų iki perdangos viršaus (viršutiniame – iki lubų); kabina – FABLE daiktas apatinėje stotelėje. */
+  function buildLiftShafts(ctx, li) {
+    const { p, root } = ctx;
+    if (!N.Lift) return;
+    const L = LVL(p, li), z0 = zOf(p, li);
+    N.Lift.list(p).forEach((it) => {
+      if (li < (it.level || 0) || li > +it.liftTo) return;
+      const top = li < +it.liftTo ? L.height + (L.slab || 0) : L.height - 1;
+      const dm = N.itemDims(it), w = M(dm.w + 16), d = M(dm.d + 16), h = M(top), e = 0.05;
+      const grp = new T.Group(), met = plain('#5b6066', { roughness: 0.4, metalness: 0.8 }), gl = MATS.glass();
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => bxLocal(grp, met, a * w / 2 - e / 2, 0, b * d / 2 - e / 2, a * w / 2 + e / 2, h, b * d / 2 + e / 2));
+      if (li > (it.level || 0)) {
+        bxLocal(grp, gl, -w / 2 + e, 0.02, -d / 2 - 0.004, w / 2 - e, h - 0.02, -d / 2 + 0.004);
+        bxLocal(grp, gl, -w / 2 - 0.004, 0.02, -d / 2 + e, -w / 2 + 0.004, h - 0.02, d / 2 - e);
+        bxLocal(grp, gl, w / 2 - 0.004, 0.02, -d / 2 + e, w / 2 + 0.004, h - 0.02, d / 2 - e);
+        bxLocal(grp, gl, -w / 2 + e, 0.02, d / 2 - 0.004, w / 2 - e, h - 0.02, d / 2 + 0.004); // durų pusė – stiklinės stumdomos durys
+        bxLocal(grp, met, -0.012, 0.02, d / 2 - 0.01, 0.012, M(215), d / 2 + 0.012);
+        bxLocal(grp, met, -w / 2 + e, M(215), d / 2 - 0.01, w / 2 - e, M(220), d / 2 + 0.012);
+        bxLocal(grp, plain('#1c1d1f', { roughness: 0.5 }), w / 2 + 0.01, M(100), d / 2 - 0.1, w / 2 + 0.03, M(115), d / 2 - 0.02); // iškvietimo mygtukas
+      }
+      grp.position.set(M(it.x), M(z0), M(it.y));
+      grp.rotation.y = -((it.rot || 0) * Math.PI) / 180;
+      grp.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material.transparent; m.receiveShadow = true; m.userData.disposable = true; } });
+      Object.assign(grp.userData, { stage: 'shell:' + li, level: li, part: 'liftshaft', pick: { kind: 'item', id: it.id } });
+      root.add(grp);
+    });
+  }
   /** P: arkos užpildas – kiekvienam lanko segmentui priekinė / galinė trapecija (apdaila arba fasadas) ir apatinė angokraščio juosta. */
   function archFill(A) {
     const { batch, meta, w, u, n, t, z0, op, reveal } = A, o = op.o, sill = o.sill || 0, top = op.y1;
@@ -452,8 +480,9 @@
     // laiptų anga – N.stairHoleOutline (L laiptams L kontūras, model.js). Visa patalpoje – kaip anksčiau (pagal laiptų centrą);
     // anga ant kelių patalpų ribos – kiekvienai patalpai jos dalis (N.stairHoleParts ∩ patalpa), kad skylė neišeitų už kontūro
     const holeOf = (it) => ({ c: G.centroid(itemFoot(it)), h: N.stairHoleOutline ? N.stairHoleOutline(it) : itemFoot(it), parts: N.stairHoleParts ? N.stairHoleParts(it) : [itemFoot(it)] });
-    const below = stairsItems(p, li - 1).map(holeOf);
-    const here = stairsItems(p, li).map(holeOf);
+    const liftHole = (h) => ({ c: G.centroid(h), h, parts: [h] }); // P: lifto šachta per kelis aukštus (p-architektura.js N.Lift)
+    const below = stairsItems(p, li - 1).map(holeOf).concat(N.Lift ? N.Lift.holes(p, li).map(liftHole) : []);
+    const here = stairsItems(p, li).map(holeOf).concat(N.Lift ? N.Lift.holes(p, li + 1).map(liftHole) : []);
     const prev = LVL(p, li - 1);
     const holesIn = (r, list) => {
       const res = [];

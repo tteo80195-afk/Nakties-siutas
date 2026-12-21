@@ -284,6 +284,11 @@
       const dm = N.itemDims(it);
       out += `<g class="void" transform="translate(${it.x} ${it.y}) rotate(${it.rot || 0})"><rect x="${-dm.w / 2}" y="${-dm.d / 2}" width="${dm.w}" height="${dm.d}"/><line x1="${-dm.w / 2}" y1="${-dm.d / 2}" x2="${dm.w / 2}" y2="${dm.d / 2}"/></g>`;
     });
+    // P: lifto šachta iš apatinio aukšto (N.Lift, p-architektura.js) – kontūras su įstrižainėmis ir užrašu
+    if (N.Lift) N.Lift.list(p).filter((it) => li > (it.level || 0) && li <= +it.liftTo).forEach((it) => {
+      const q = N.Lift.foot(it), c = G.centroid(q);
+      out += `<g class="void liftshaft" data-lift="${it.id}"><polygon points="${P(q)}"/><line x1="${q[0][0]}" y1="${q[0][1]}" x2="${q[2][0]}" y2="${q[2][1]}"/><line x1="${q[1][0]}" y1="${q[1][1]}" x2="${q[3][0]}" y2="${q[3][1]}"/><text class="lb" x="${c[0]}" y="${c[1]}" style="font-size:${fs(11)}px;text-anchor:middle">${N.t ? N.t('Liftas') : 'Liftas'}</text></g>`;
+    });
     // etiketės
     if (o.labels !== false) {
       rooms.forEach((r) => {
