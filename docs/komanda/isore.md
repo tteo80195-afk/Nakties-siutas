@@ -76,3 +76,4 @@ Vertimai (EN): `app/js/i18n-en-isore.js`.
 - ← prašymų patikra (2026-12-20): DNG-01 16 €/m² – K įdėjo (prices.js); P: `index.html` žymos ir b-build.js eilutė – yra; recOfMat – nebereikia. **Dar atviri → K:** latakų (STD-09 22+10), palangių (LAN-08 18+10), sniego užtvarų (STD-25) kainos 2–4× virš PVC/aliuminio rinkos; kaminų, turėklų, terasos dangos, balkono / verandos / stogelio kainos – prielaida (sudėta iš esamų kodų); garažo vartų „nuo“ kainos – nėra patikrintos 2500×2125 kainos.
 - → P: galima sulieti `darbas/isore` (2026-12-20 23:20 UTC): etaloniniai stogai (žalia terasa ir kt.), `tests/isore-stogai-vaizdai.js` + 29 PNG `docs/reports/isore-stogai-*.png`, `isore-fasadas-siena` (side:out), EN. `test:isore` 13/13 žali, auksiniai 29/29.
 - ← P (2026-12-21, ratas 2): `darbas/isore` sulieta (etaloniniai stogai, žalias stogas su terasa, fasado dalis sienos skydelyje).
+- ← P (2026-12-21 04:33, galutinis ratas): `darbas/isore` (stogas virš viso kontūro) sulieta.

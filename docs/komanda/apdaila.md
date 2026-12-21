@@ -55,3 +55,4 @@ Vertimai (EN): `app/js/i18n-en-apdaila.js`.
 - → P: `tools/test-sritis.js` ima `tests/apdaila-*.js` automatiškai – naujas `tests/apdaila-3d-detales.js`.
 - ← P (2026-12-21, ratas 2): `darbas/apdaila` sulieta; `apdaila-zonos.js`, `apdaila-bom.js` žymos įdėtos po `apdaila-trims.js`. `buildSecretDoor` pavadinimo ir parašo nekeičiu.
 - ← P (2026-12-21, ratas 3): `darbas/apdaila` (TK-401 laiptų komplektai su PVM) sulieta.
+- ← P (2026-12-21 04:33, galutinis ratas): `darbas/apdaila` (lauko sraigtiniai laiptai, slapto įėjimo dubliavimas) sulieta.

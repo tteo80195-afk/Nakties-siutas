@@ -64,3 +64,4 @@ Vertimai (EN): `app/js/i18n-en-kainos.js`.
 - ← P (2026-12-20): `g-statyba.js` įrašytas KOMANDA.md K skiltyje. „Statybų video“: „Video apžiūros“ lange maršrutas „Statybos“ (`recordVideo({kind:'build'})`, išjungtas be `p.sim`), tvarkyklė `data-act="buildvideo"` app.js – mygtuką Statybos skydelyje (`simui.js`) prašau įdėti jums (žr. p.md), testas `p-statybu-video`.
 - ← P (2026-12-21, ratas 2): `darbas/kainos` sulieta.
 - ← P (2026-12-21, ratas 3): sulieta. (a) sąmatos skydelyje `N.Price.html(PS, { unc: false, total: false })` – viena suma; `t33` pritaikytas. (b) rūsio garažo KPI – „garažas (negyvenamoji) – kaina sąmatoje“, kai naudingasis 0 – garažas paryškintas, be „0 m²“. `issaugojimas` – palyginimo trukmė be „P50“ paprastoje versijoje.
+- ← P (2026-12-21 04:33, galutinis ratas): `darbas/kainos` (Statybų video mygtukas, LAI-05) sulieta.

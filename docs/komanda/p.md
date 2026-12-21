@@ -12,14 +12,17 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 - **E5 Šablonai**: 322 šablonai – 29 seni, 153 tikri projektai (Opus informatorius, `sablonai-01…07.csv`, importas automatizuotas), 140 generuotų; kiekvienam dažnam deriniui (aukštai × rūsiai × miegamieji) ≥ 5 skirtingi stogu, fasadu ir forma (9 stogų rūšys, 4 fasadų grupės, 6 formos); filtras 1–3 aukštai × 0–2 rūsiai × miegamieji; 3D miniatiūros (6 lapai); kaina kortelėse; „Palikti / Nuimti baldus“; vedlys „Greitas namas“ (forma + dydis + aukštai; 1080 derinių – 0 normų klaidų; tikras mažas plotas). Testai `p-sablonai` 49/49, `p-vedlys-deriniai`.
 - **E13 Etalonas**: 10 namų atkurta (`data/etalonai-10`, `docs/reports/etalonai-10.md`), vidurkis 96,1 %, tikslą pasiekė 10/10 (paprasti ≥ 95 %, retesni ≥ 90 %). Nauji P tipai „Tuštuma (antresolė)“, „Pastogė (neįrengta)“, patalpos lubų aukštis. Trūkumai – X / A prašymai žemiau.
 - **Kritikas 3 ir 4 (P dalis)**: pradžia nedingsta, meniu „Naujas namas“; tuščias rūsys – „Viduje · Rūsys −2 · tuščias aukštas“; rūsio 3D vaizdas be stogo; pirmu asmeniu – į kambario vidų (ir garaže); „Vidinė siena (tarp X ir Y)“, „Suglausti kambarius“; slaptas įėjimas pažymėtas; aukštų sąrašas be laužymo; įrankių grupės; „Kuriama…“; figūrėlės ūgio mygtukas; „Žaidimo tereriai“; 2D langelis nedengia namo; ramus pradžios ekranas.
+- **Paskutinė valanda**: L laiptų anga perdangoje / 3D (L forma), vidinė nuovaža tarp aukštų („Vidinė (tarp aukštų)“), vasarnamis 40,6 m² su mansarda (tikrų projektų 154/154), vedlys mažiems daugiaaukščiams, „Suglausti kambarius“; sulieta: Išorė (stogas virš viso kontūro), Apdaila (lauko sraigtiniai laiptai į stogo terasą, slapto įėjimo dubliavimas), Kainos (Statybų video mygtukas, antresolės turėklas LAI-05).
 - **Kita**: commit sparta (~60 ms vietoj 100–365 ms), plants-extra, Statybų video maršrutas, stogo / fasado pick (X pusei), kainos „+X €“ juostelėje, schema `r.tileZones`/`r.ceilP`, numatytoji šiaurė, D3-B dvigubo atėmimo klaida, testai pritaikyti savininko sprendimams (rinka +10 %, šiaurė, augalinis gruntas). Artefaktas: versijos 3c2e (ratas 1), b5a1 (ratai 2–3), galutinė – žemiau Būsenoje.
 
 ## Kas liko iki „baigta“
 
-- **X**: stogas virš viso pastato kontūro, kai viršutinis aukštas mažesnis (P apėjo tipu „Pastogė“); keli vienšlaičiai skirtingomis kryptimis; žalias stogas + terasa viename; balkonas 1 aukšte virš šlaito; `c-roof.js` tinkleliams `userData.pick` (stogo / fasado pažymėjimas 3D – P pusė paruošta).
-- **A**: sraigtiniai laiptai lauke į stogo terasą; `ap3Secret` dubliavimas su `b4-slaptas.js` (patikrinti).
-- **K**: „Statybų video“ mygtukas Statybos skydelyje (`data-act="buildvideo"`, tvarkyklė P jau yra); antresolės turėklo kainos kodas (dabar LAI-04).
-- **P (maži)**: vidinė nuovaža tarp aukštų (57273HA); L laiptų anga – stačiakampis; 1 tikras projektas (40,6 m² vasarnamis su mansarda) netelpa į generatorių; vedlys daugiaaukščiui labai mažam plotui duoda mažiausią galimą su paaiškinimu.
+- **X**: kiti „Kas liko“ punktai – pagal `isore.md` (sulieta: stogas virš viso kontūro – apatinio aukšto priestato stogas); 3D stogo / fasado pažymėjimui `c-roof.js` tinkleliams `userData.pick` (P pusė paruošta).
+- **P**:
+  - L laiptų anga: perdangoje / 3D / pjūviuose – L forma (padaryta); plotuose ir sąmatoje dar stačiakampis – pataisa paruošta (`scratchpad/laiptu-anga-plotai.patch` pagal ataskaitą), bet nuleistų Trypolio etaloną 99,3 → 98,5 % (kambarių padėtis etalone – prielaida), todėl netaikyta: sprendžia savininkas.
+  - Vidinė nuovaža tarp aukštų – padaryta (tiesi, NUO-01, perdangos anga); 57273HA etalone nenaudojama: mažame 1 a. garaže 18,5 m rampos anga eina po svetaine (95,6 → 92 %) – reikia didesnio garažo etalone; nėra turėklų / bortelių, tik tiesi.
+  - Labai mažiems namams (vasarnamis, vedlio 2–3 aukštai 50–70 m²) – kompaktiškas išdėstymas su sraigtiniais laiptais; lieka įspėjimai (sraigtiniai laiptai, mansardos evakuacija).
+  - 3D įrankių juosta 1280 px pločio ekrane lūžta į dvi eilutes (kosmetika).
 - **Bendra**: pilnoje patikroje keli sunkūs testai (etalonai, invariantai, bc-perziura, golden) apkrautoje mašinoje kartais krenta dėl laiko – atskirai žali.
 
 ## Būsena
