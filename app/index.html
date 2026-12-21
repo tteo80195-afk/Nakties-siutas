@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/drawings.css">
+<link rel="stylesheet" href="css/p-ekranai.css">
 </head>
 <body>
 <header id="hdr">
@@ -127,6 +128,16 @@
     <div id="pb" class="pb"></div>
   </aside>
 </main>
+
+<!-- P (D1): telefone (≤ 700 px) – apatinė juosta ir ištraukiamų lapų galvutė (js/p-ekranai.js, css/p-ekranai.css) -->
+<div id="mshead" class="mshead" hidden><span class="msgrip" aria-hidden="true"></span><b id="mstitle"></b><button type="button" id="msclose" class="msx" title="Uždaryti" aria-label="Uždaryti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<nav id="mbar" class="mbar" aria-label="Skydeliai">
+  <button type="button" data-ms="plan" aria-pressed="false" title="2D aukšto planas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 12h7M11 4v10M15 12v8"/></svg><span>2D planas</span></button>
+  <button type="button" data-ms="tools" aria-pressed="false" title="Piešimo ir dėjimo įrankiai"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6L9 21H3v-6z"/><path d="M12 6l6 6"/></svg><span>Įrankiai</span></button>
+  <button type="button" data-ms="floors" aria-pressed="false" title="Aukštai ir rūsys"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Aukštai</span></button>
+  <button type="button" data-ms="info" aria-pressed="false" title="Pasirinkto daikto ar aukšto informacija"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Informacija</span></button>
+  <button type="button" id="mbCost" title="Namo kaina – atidaryti sąmatą"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6.5A7 7 0 1017 17.5M4 10h9M4 14h9"/></svg><span id="mbPrice">Kaina</span></button>
+</nav>
 
 <div id="toast" role="status"></div>
 
@@ -296,5 +307,7 @@
 <script src="js/nuovaza.js"></script>
 <!-- E3 ui-kelios (kelių daiktų pažymėjimas: Shift / rėmelis; judinimo rankenėlės) -->
 <script src="js/ui-kelios.js"></script>
+<!-- P: ekranų išdėstymas (telefonas – apatinė juosta ir lapai; skydelių slinkimas į pradžią) -->
+<script src="js/p-ekranai.js"></script>
 </body>
 </html>
