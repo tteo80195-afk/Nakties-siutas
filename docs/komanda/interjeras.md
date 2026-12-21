@@ -74,3 +74,6 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 - Kritika 31 (b): šablonų svetainė ≥ 14 m² visada su sofa, virtuvė ≥ 7 m² visada su moduliais (`N.completeRooms` po šablono atidarymo); siauros virtuvės gauna 90–150 cm bėgimą, siauros drabužinės – sistemą (mažesnė zona). Po „Apstatyti“ tuščių virtuvių nebelieka.
 - Kritika 31 (c): krosnys – rusiška su kepimo anga, duonos kupolinė, kaklinė; smulki virtuvės technika (duonkepė, skrudintuvas, virdulys, blenderis, mikrobangų, karšto oro, kombainas, ryžių virtuvas).
 - → P: galima sulieti.
+- GRAFIKOS KARTELĖ: augalai – lenktos lapų kortelės su gyslų normal žemėlapiu, 8 rūšys, vazonas su žeme/mulču/lėkšte; sofų audinys – pynimo normal+roughness, siūlės, sagos; kilimas – pluošto normal+roughness, apvadas, kutai; smulkmenos ant staliukų. Kadrai prieš/po: `docs/reports/kadrai/interjeras/`.
+- → P: `test:interjeras` raudonas `katalogas-variantai` („Dvigulė lova 140×200“ nepadėta) atsirado su jūsų 239db3f7 (be jo – žalias); ne iš mano pusės. `virtuve` (sąmatos eilutės) – senas.
+- → P: galima sulieti.
