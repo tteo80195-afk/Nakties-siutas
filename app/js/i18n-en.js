@@ -4395,6 +4395,9 @@
   "U formos laiptai su pasukamomis pakopomis": "U-shaped stairs with winders",
   "Per siauros pasukamos pakopos": "Winder treads too narrow",
   "Platinkite laiptus arba rinkitės L ar U formos laiptus su aikštele.": "Make the stairs wider or choose L- or U-shaped stairs with a landing.",
+  "Laiptai į {l} – aukštas sukurtas: nukopijuotas {f} kontūras, virš laiptų – anga. Padalinkite jį į kambarius.": "Stairs to {l} – the floor was created: the {f} outline was copied, with an opening above the stairs. Divide it into rooms.",
+  "Rodyti {l}": "Show {l}",
+  "Laiptai į {l} – aukštas bus sukurtas.": "Stairs to {l} – the floor will be created.",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

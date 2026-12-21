@@ -106,6 +106,7 @@
     catGroup: null, catQuery: '', roomType: 'auto', zoneType: 'terrace', doorType: 'auto', winPreset: 1, wallT: 12,
 
     init() {
+      if (N.ITEMS) Object.keys(N.ITEMS).forEach((k) => { if (N.ITEMS[k] && !N.ITEMS[k].id) N.ITEMS[k].id = k; }); // aruodas 3–5: N.ITEMS[k] be id (pvz. stairs-spiral-roof) – kortelė „data-cat=undefined“, paieška krisdavo
       this.plan = new N.Plan2D($('#svg'), this);
       this.hist = new N.History();
       try {
@@ -410,7 +411,7 @@
         this.plan.draft = null;
         this.toolUi = t;
         this.renderDock(); this.renderOpts(); this.renderPanel(); this.plan.render();
-        this.setHint(HINTS[t] || '', false); // A17: užuomina pagal pasirinktą įrankį (ne ankstesnio)
+        this.setHint((HINTS[t] || '') + (t === 'stairs' ? this.stairUpHint() : ''), false); // A17: užuomina pagal pasirinktą įrankį (ne ankstesnio)
         return;
       }
       this.catMode = null;
@@ -620,7 +621,11 @@
       const g = N.levelGeom(this.p, from);
       g.loops.forEach((loop, i) => {
         if (i > 0 && G.area(loop) * G.area(g.loops[0]) < 0) return;
-        this.p.rooms.push({ id: N.uid('r'), level: to, type: to < 0 ? 'storage' : 'room', name: to < 0 ? 'Rūsys' : 'Patalpa', pts: G.ccw(loop).map((v) => [v[0], v[1]]) });
+        // aruodas 3–5: kontūras > 150 m² (kambario riba, N.Apsaugos.enforce) – padalinamas į lygias dalis, o ne sumažinamas (kitaip 2 aukštas siauresnis už 1)
+        const pts = G.ccw(loop).map((v) => [v[0], v[1]]), A = G.absArea(pts), L = N.Apsaugos && N.Apsaugos.LIM, n = L && N.Apsaugos.splitN ? Math.ceil(A / (L.roomMax * 0.98)) : 1;
+        let parts = [pts];
+        if (n > 1) { const q = N.Apsaugos.splitN(pts, n).map((x) => G.ccw(x)); if (q.length === n && q.every((x) => G.absArea(x) <= L.roomMax)) parts = q; }
+        parts.forEach((q) => this.p.rooms.push({ id: N.uid('r'), level: to, type: to < 0 ? 'storage' : 'room', name: this.uniqueName(to < 0 ? 'Rūsys' : 'Patalpa', to), pts: q }));
       });
     },
     deleteLevel(idx) {
@@ -679,12 +684,16 @@
       if (A >= 18 && !has('living')) return 'living';
       return 'room';
     },
-    uniqueName(base, level) {
-      const names = this.p.rooms.filter((r) => r.level === level).map((r) => r.name);
-      if (!names.includes(base)) return base;
+    /** Aruodas 3–5: naujo kambario pavadinimas – be numerio, jei projekte (visuose aukštuose) tokio dar nėra; numeris (nuo 2) – tik kai
+        toks pavadinimas jau yra. self – pervadinamas kambarys (jo paties pavadinimas nesiskaito: ne „Svetainė 2“ be „Svetainės“).
+        Kopijuojant „Svetainė 2“ – „Svetainė 3“, ne „Svetainė 2 2“. level – suderinamumui, nebenaudojamas. */
+    uniqueName(base, level, self) {
+      const names = new Set(this.p.rooms.filter((r) => r && r !== self).map((r) => r.name));
+      if (!names.has(base)) return base;
+      const b0 = names.has(base.replace(/ \d+$/, '')) ? base.replace(/ \d+$/, '') : base;
       let i = 2;
-      while (names.includes(base + ' ' + i)) i++;
-      return base + ' ' + i;
+      while (names.has(b0 + ' ' + i)) i++;
+      return b0 + ' ' + i;
     },
     addWall(a, b, kind) {
       if (this.locked) return this.lockedToast();
@@ -741,15 +750,37 @@
       if (c.colors) o.color = c.colors[0][0];
       if (it.size) { o.size = it.size; o.w = it.w; o.d = it.d; if (it.h) o.h = it.h; } // katalogo variantas (dydis, spalva)
       if (it.color) o.color = it.color;
+      const upLv = this.stairNewLevel(o); // aruodas 3–5: laiptai vieno aukšto name – aukštas virš jų sukuriamas (kontūras nukopijuojamas), anga atsiranda
+      if (upLv != null) { this.p.levels.push({ idx: upLv, height: 270, slab: 30 }); N.sortLevels(this.p); this.copyOutline(o.level, upLv); }
       if (c.stairs && c.stairs !== 'spiral' && N.stairFit) o.d = it.d || N.stairFit(o, this.p).d; // ilgis pagal aukštį (stairs.js, 2h + b)
       if (N.CatUI) N.CatUI.onAdd(o, c);
       this.p.items.push(o);
       this.commit();
       if (single) { this.setTool('select'); this.select({ kind: 'item', id: o.id }); }
+      if (upLv != null && this.p.levels.some((l) => l.idx === upLv)) {
+        const nm = N.levelName(upLv), acc = nm.replace(/aukštas$/, 'aukštą'), gen = N.levelName(o.level).toLowerCase().replace(/aukštas$/, 'aukšto');
+        this.toast(N.t('Laiptai į {l} – aukštas sukurtas: nukopijuotas {f} kontūras, virš laiptų – anga. Padalinkite jį į kambarius.', { l: acc, f: gen }), N.t('Rodyti {l}', { l: acc }), () => this.setLevel(upLv));
+      }
+    },
+    /** Aruodas 3–5: vidaus laiptai dedami aukšte, virš kurio aukšto dar nėra (ir stogas ne terasa) – grąžina kuriamo aukšto indeksą, kitaip null.
+        Tik kai laiptai name (kambaryje) – pievoje jie vis tiek nepadedami (N.Apsaugos). */
+    stairNewLevel(o) {
+      const c = N.ITEMS[o.cat] || {}, p = this.p, li = o.level || 0;
+      if (!c.stairs || c.toRoof || c.outdoor || li < 0 || li + 1 > N.LEVEL_RANGE.max) return null;
+      if (p.levels.some((l) => l.idx === li + 1) || (N.hasRoofTerrace && N.hasRoofTerrace(p))) return null;
+      if (!p.rooms.some((r) => r.level === li && !N.isOutdoor(r) && Array.isArray(r.pts) && r.pts.length >= 3 && G.inPoly([o.x, o.y], r.pts))) return null;
+      return li + 1;
+    },
+    /** Aruodas 3–5: užuomina dedant laiptus aukšte, virš kurio aukšto nėra. */
+    stairUpHint() {
+      const li = this.level;
+      if (li < 0 || li + 1 > N.LEVEL_RANGE.max || this.p.levels.some((l) => l.idx === li + 1) || (N.hasRoofTerrace && N.hasRoofTerrace(this.p))) return '';
+      return ' ' + N.t('Laiptai į {l} – aukštas bus sukurtas.', { l: N.levelName(li + 1).replace(/aukštas$/, 'aukštą') });
     },
     startPlace(cat) {
       this.setTool('place', { cat, rot: 0 });
-      this.setHint(HINTS.place, false);
+      const c = N.ITEMS[cat] || {};
+      this.setHint(HINTS.place + (c.stairs && !c.toRoof && !c.outdoor ? this.stairUpHint() : ''), false);
     },
 
     /* ---------- Žymėjimas ---------- */
@@ -1295,7 +1326,8 @@
       const groups = mode === 'stairs' ? ['Laiptai'] : mode === 'outdoor' ? ['Aplinka'] : N.ITEM_GROUPS.filter((g) => g !== 'Aplinka' && g !== 'Laiptai');
       const g = groups.includes(this.catGroup) ? this.catGroup : groups[0];
       const q = (this.catQuery || '').toLowerCase();
-      const items = Object.values(N.ITEMS).filter((it) => (q ? it.name.toLowerCase().includes(q) && (mode !== 'furniture' || !it.outdoor) : it.grp === g));
+      let items = Object.values(N.ITEMS).filter((it) => (q ? it.name.toLowerCase().includes(q) && (mode !== 'furniture' || !it.outdoor) : it.grp === g));
+      if (mode === 'stairs' && N.stairsOffer) items = N.stairsOffer(items, this.p); // aruodas 3–5: vidaus laiptai pirmi
       let h = `<div><h2>${mode === 'stairs' ? 'Laiptai' : mode === 'outdoor' ? 'Aplinka' : 'Baldai ir įranga'}</h2>`;
       if (mode === 'furniture') h += `<label class="f"><input id="f-cq" type="text" placeholder="Ieškoti, pvz., lova" value="${esc(this.catQuery || '')}"></label>`;
       if (groups.length > 1 && !q) h += `<div class="chips">${groups.map((x) => `<button class="chip${x === g ? ' on' : ''}" data-cg="${x}">${x}</button>`).join('')}</div>`;
@@ -2434,7 +2466,7 @@
         if (d.settype) {
           // kritika 31 N8: pakeitus nubraižyto kambario tipą, kitas naujas kambarys vis tiek spėjamas pagal dydį (ne „Virtuvė 3“)
           const T = N.ROOM_TYPES[d.settype], old = N.ROOM_TYPES[o.type] || {};
-          if (!o.name || o.name === old.name || o.name.startsWith(old.name + ' ')) o.name = this.uniqueName(T.name, o.level);
+          if (d.settype !== o.type && (!o.name || o.name === old.name || o.name.startsWith(old.name + ' '))) o.name = this.uniqueName(T.name, o.level, o); // aruodas 3–5: tas pats tipas – pavadinimas nekeičiamas
           o.type = d.settype;
           if (o.floor === old.floor) delete o.floor;
           if (T.wet && !o.tile) o.tile = { mat: 'tile-white-big', h: 'full' };
