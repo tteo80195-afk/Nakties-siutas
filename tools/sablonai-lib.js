@@ -109,6 +109,124 @@ function calibrateOne(d) {
   return d;
 }
 
+/** K3: naršyklėje – sukalibruoto aprašo pataisos d.fix, kad šablonas atsidarytų be normų ir konstrukcijų įspėjimų
+ *  (N.Norms.check: klaida ir įspėjimas). Pataisos apskaičiuojamos čia ir įrašomos į aprašą (build() jas tik pritaiko):
+ *  1) didelės angos laikančiose sienose → ≤ 2,4 m (N.TplPlus.capOpenings); 2) energinė klasė A++ (kaip generatoriaus energize:
+ *  N.Norms.improveCands, pirmenybė stogo, grindų, sienų šiltinimui ir langams) – skirtumai ex/ut/frame; 3) gegnių tarpatramis –
+ *  mažesnis gegnių žingsnis (roof.rafterStep 60); 4) perdangų tarpatramis ir 2 aukšto sienos be atramos – N.Core.Structure.auto
+ *  (laikanti siena, sija, sija su kolona) – bear (naujos laikančios sienos atkarpomis) ir sup (p.supports). Grąžina likusius įspėjimus. */
+function polishOne(d) {
+  const warn = (p) => N.Norms.check(p).filter((x) => x.severity !== 'patarimas');
+  const fix = {};
+  delete d.fix;
+  let p = N.TplPlus.build(d);
+  if (N.Core.Structure.bigOpenings(p).length) { fix.open = 240; d.fix = fix; p = N.TplPlus.build(d); }
+  // energinė klasė (generatoriaus energize tvarka)
+  const PREF = ['roof', 'floor', 'wall', 'win', 'recup', 'pv', 'found', 'struct', 'heat', 'geo'];
+  const ex0 = JSON.stringify(p.exterior || {}), ut0 = Object.assign({}, p.utilities || {});
+  let frame = null;
+  for (let i = 0; i < 5; i++) {
+    const e0 = N.Norms.energy(p);
+    if (!e0 || e0.passA) break;
+    const tries = N.Norms.improveCands(p).map(([key, name, fn]) => { const c = N.clone(p); fn(c); c._rev = (c._rev || 0) + 1; const e = N.Norms.energy(c); return { key, fn, pass: e.passA, gain: e0.C1 - e.C1, pref: PREF.indexOf(key) < 0 ? 99 : PREF.indexOf(key) }; });
+    const ok = tries.filter((t) => t.pass).sort((a, b) => a.pref - b.pref)[0];
+    const pick = ok || tries.sort((a, b) => b.gain - a.gain)[0];
+    if (!pick || pick.gain <= 0) break;
+    pick.fn(p); p._rev = (p._rev || 0) + 1;
+    if (pick.key === 'win') frame = 'pvcA';
+  }
+  if (JSON.stringify(p.exterior || {}) !== ex0) { const a = JSON.parse(ex0), ex = {}; Object.keys(p.exterior).forEach((k) => { if (JSON.stringify(p.exterior[k]) !== JSON.stringify(a[k])) ex[k] = p.exterior[k]; }); fix.ex = ex; }
+  const ut = {}; Object.keys(p.utilities || {}).forEach((k) => { if (JSON.stringify(p.utilities[k]) !== JSON.stringify(ut0[k])) ut[k] = p.utilities[k]; });
+  if (Object.keys(ut).length) fix.ut = ut;
+  if (frame) fix.frame = frame;
+  // gegnių tarpatramis: mažesnis žingsnis
+  if (warn(p).some((x) => x.code === 'str-rafter')) {
+    for (const r of [{ rafterStep: 60 }, { purlins: 1 }, { purlins: 1, rafterStep: 60 }, { purlins: 2 }]) {
+      const c = N.clone(p); Object.assign(c.roof, r); c._rev = (c._rev || 0) + 1;
+      if (!warn(c).some((x) => x.code === 'str-rafter')) { fix.roof = r; break; }
+    }
+  }
+  d.fix = fix; p = N.TplPlus.build(d);
+  // langai: evakuacinis langas, šviesa, stoglangiai (N.Norms pataisos) – įrašomi kaip angų pakeitimai pagal vietą
+  const snap = new Map(p.openings.map((o) => [o.id, JSON.parse(JSON.stringify(o))]));
+  const app = { p, commit() { p._rev = (p._rev || 0) + 1; }, renderAll() {}, render() {}, renderPanel() {}, toast() {}, setLevel() {} };
+  const tried = new Set();
+  for (let i = 0; i < 16; i++) {
+    const f = warn(p).find((x) => ['escape', 'light'].includes(x.code) && x.fx && !tried.has(x.code + x.roomId + JSON.stringify(x.fx)));
+    if (!f) break;
+    tried.add(f.code + f.roomId + JSON.stringify(f.fx));
+    try { N.Norms.applyFix(app, f); } catch (e) { /* nepavyko – kitas radinys */ }
+    p._rev = (p._rev || 0) + 1;
+  }
+  const ops = [];
+  const ids = new Set(p.openings.map((o) => o.id));
+  snap.forEach((o0, id) => { if (!ids.has(id)) ops.push(['del', o0.level, o0.x, o0.y]); });
+  p.openings.forEach((o) => {
+    const o0 = snap.get(o.id);
+    if (!o0) { const c = JSON.parse(JSON.stringify(o)); delete c.id; ops.push(['add', c]); return; }
+    const ch = {};
+    Object.keys(o).forEach((k) => { if (JSON.stringify(o[k]) !== JSON.stringify(o0[k])) ch[k] = o[k]; });
+    Object.keys(o0).forEach((k) => { if (!(k in o)) ch[k] = null; });
+    if (Object.keys(ch).length) ops.push(['set', o0.level, o0.x, o0.y, ch]);
+  });
+  if (ops.length) { fix.ops = ops; d.fix = fix; p = N.TplPlus.build(d); }
+  // perdangų tarpatramis, 2 aukšto sienos be atramos
+  if (warn(p).some((x) => /^str-(span|offset)$/.test(x.code))) {
+    const lv = p.levels.map((l) => l.idx);
+    const bearSet = () => { const o = new Set(); lv.forEach((li) => N.levelGeom(p, li).walls.forEach((w) => { if (!w.ext && w.kind !== 'fence' && N.isBearingWall(w)) o.add(li + ':' + w.a.join(',') + ':' + w.b.join(',')); })); return o; };
+    const b0 = bearSet();
+    N.Core.Structure.auto(p, 12);
+    const bear = [];
+    lv.forEach((li) => N.levelGeom(p, li).walls.forEach((w) => { if (!w.ext && w.kind !== 'fence' && N.isBearingWall(w) && !b0.has(li + ':' + w.a.join(',') + ':' + w.b.join(','))) bear.push([li, w.a[0], w.a[1], w.b[0], w.b[1]]); }));
+    if (bear.length) fix.bear = bear;
+    if ((p.supports || []).length) fix.sup = p.supports;
+  }
+  if (!Object.keys(fix).length) delete d.fix; else d.fix = fix;
+  p = N.TplPlus.build(d);
+  if (!fix.open && warn(p).some((x) => x.code === 'str-bigopen')) { fix.open = 240; d.fix = fix; p = N.TplPlus.build(d); }
+  return { d, left: warn(p).map((x) => x.code + ': ' + x.title) };
+}
+
+/** K3: naršyklėje – patalpų, kurios siauresnės ar mažesnės už normą (norms width / area), tipai ir jų ašinis plotis. */
+function roomNeeds(d) {
+  const p = N.TplPlus.build(d), out = {};
+  N.Norms.check(p).filter((x) => (x.code === 'width' || x.code === 'area') && x.roomId).forEach((x) => {
+    const r = p.rooms.find((q) => q.id === x.roomId);
+    if (!r) return;
+    // sekli juosta (kompaktiško namo Hb ~2,3 m): siaura kryptis – y ir < 3 m → juostų gylis (depth), kitaip – tipo plotis
+    const xs = r.pts.map((v) => v[0]), ys = r.pts.map((v) => v[1]);
+    const wx = Math.max(...xs) - Math.min(...xs), wy = Math.max(...ys) - Math.min(...ys);
+    const k = r.type !== 'living' && wy < wx - 5 && wy < 300 ? 'depth' : r.type;
+    out[k] = (out[k] || 0) + 1;
+  });
+  return out;
+}
+/** Kalibravimas + K3 pataisos: jei liko per siaurų ar per mažų patalpų – didinamas tų tipų mažiausias plotis (d.mw) ir
+ *  kalibruojama iš naujo (mastelis k, kad plotas liktų artimas tikslui); tada polishOne (angos, energija, konstrukcijos, langai). */
+async function fitOne(pg, d0) {
+  const BASE = { living: 370, bedroom: 300, kids: 300, office: 300, bath: 200, wc: 120, hall: 160, corridor: 120, kitchen: 220, depth: 300 };
+  let d = JSON.parse(JSON.stringify(d0)), mw = Object.assign({}, d0.mw || {}), r = null;
+  let prev = null;
+  for (let pass = 0; pass < 6; pass++) {
+    const x = JSON.parse(JSON.stringify(d0)); if (Object.keys(mw).length) x.mw = Object.assign({}, mw);
+    let need;
+    try {
+      r = await pg.evaluate(`(${calibrateOne.toString()})(${JSON.stringify(x)})`);
+      need = await pg.evaluate(`(${roomNeeds.toString()})(${JSON.stringify(r)})`);
+    } catch (e) { // per platus kambarys nebetelpa išdėstyme – lieka ankstesnis
+      if (!prev) throw e;
+      r = prev; break;
+    }
+    if (!Object.keys(need).length || (r.meta && r.meta.bad && prev)) { if (r.meta && r.meta.bad && prev) r = prev; break; }
+    prev = r;
+    Object.keys(need).forEach((t) => { mw[t] = mw[t] ? mw[t] + 20 : BASE[t] || 300; });
+  }
+  const q = await pg.evaluate(`(${polishOne.toString()})(${JSON.stringify(r)})`);
+  d = q.d;
+  if (q.left.length && !d.meta.bad) d.meta.warn = q.left.join(' | ');
+  return d;
+}
+
 async function calibrate(descs, log = console.log) {
   const { b, pg, srv, errs } = await openApp();
   const out = [];
@@ -116,9 +234,11 @@ async function calibrate(descs, log = console.log) {
   for (let i = 0; i < descs.length; i++) {
     const d = descs[i];
     let r;
-    try { r = await pg.evaluate(`(${calibrateOne.toString()})(${JSON.stringify(d)})`); } catch (e) { r = Object.assign({}, d, { meta: { bad: 'išimtis: ' + e.message.slice(0, 200) } }); }
+    try { r = await fitOne(pg, d); } catch (e) { r = Object.assign({}, d, { meta: { bad: 'išimtis: ' + e.message.slice(0, 200) } }); }
     out.push(r);
     if (r.meta.bad) log('  ✗ ' + d.id + ': ' + r.meta.bad);
+    else if (r.meta.warn) log('  ! ' + d.id + ': ' + r.meta.warn);
+    delete r.meta.warn; // tik žurnalui (likę įspėjimai – tests/p-sablonai-be-ispejimu.js)
     if ((i + 1) % 20 === 0) log(`  … ${i + 1}/${descs.length} (${Math.round((Date.now() - t0) / 1000)} s)`);
   }
   if (errs.length) log('PAGEERROR: ' + errs.slice(0, 5).join(' | '));
@@ -132,4 +252,4 @@ function writeData(file, varName, descs, header) {
   fs.writeFileSync(path.join(ROOT, file), txt);
 }
 
-module.exports = { ROOT, server, openApp, calibrate, calibrateOne, writeData };
+module.exports = { ROOT, server, openApp, calibrate, calibrateOne, polishOne, fitOne, roomNeeds, writeData };

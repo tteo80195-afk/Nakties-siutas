@@ -1,0 +1,72 @@
+// K3 (kritikas: „Paruoštas šablonas jau turi konstrukcinių problemų“): kiekvienas šablonas – 29 baziniai (N.TEMPLATES) ir visi
+// papildomi (N.TPL_INF + N.TPL_GEN, N.TplPlus.all()) – atidaromas taip, kaip vartotojo (N.App.newFromTemplate(id)), ir tikrinama:
+//  1) atidarant nėra klaidų (pageerror, console.error) – klaidos priskiriamos šablonui, kurį tuo metu atidarinėjome;
+//  2) N.Norms.check(N.App.p) neturi nė vieno „klaida“ ar „įspėjimas“ lygio radinio (normos, konstrukcijos: str-span tarpatramis,
+//     str-offset siena be atramos, str-bigopen didelė anga, str-rafter gegnės, str-lintel sąrama ir kt.; patarimai – leidžiami).
+//     Radęs – KRENTA ir išvardina šabloną + radinio kodą ir tekstą.
+// Baziniai šablonai, kurių pataisymas keičia auksinius (tests/golden.js), surašyti WAIT – „laukia P sprendimo“: jų radiniai
+// spausdinami, bet nekrenta; jei toks šablonas jau švarus – pranešama, kad jį reikia išbraukti iš WAIT. Naujas bazinis
+// šablonas su radiniais, kurio nėra WAIT, – krenta.
+// Pataisos saugomos šablonų aprašuose (d.fix, d.mw – tools/sablonai-lib.js polishOne / fitOne, pergeneruojama
+// node tools/sablonai-import.js --no-git --no-fetch ir node tools/sablonai-gen.js), ne taikomos atidarant.
+// Paleidimas: node tests/p-sablonai-be-ispejimu.js [--only=id1,id2]   (paskutinė eilutė „ŠABLONAI BE ĮSPĖJIMŲ: OK n/n“)
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..', 'app');
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : p.endsWith('.jpg') ? 'image/jpeg' : p.endsWith('.json') ? 'application/json' : 'text/html' }); s.end(d); }); }).listen(0);
+const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
+// Laukia P sprendimo (keičia auksinius; sąrašas ir sąmatos pokyčiai – ataskaitoje / docs/golden-changes.md sprendžia P)
+const WAIT = ['jaukus-80', 'seimos-100', 'su-garazu-120', 'erdvus-120', 'l-150', 'su-garazu-180', 'atriumas-170', 'barn-90', 'barn-15', 'mansarda-130',
+  'klasika-mansarda', 'kubas-160', 'dviaukstis-terasa', 'su-rusiu', 'miesto-3', 'dvibutis', 'vila-220', 'keturslaitis-140', 'drugelis-110', 'vienslaitis-100',
+  'zalias-130', 'skandinaviskas-120', 'dviaukstis-180', 'kompaktiskas-110', 'sodyba-pirtis', 'su-kabinetu-garazu', 'mini-barn-60', 'pusantro-160'];
+let okN = 0, failN = 0;
+const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? 'OK   ' : 'KLAIDA ') + name + (extra ? ' – ' + String(extra).slice(0, 1500) : '')); };
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const pg = await b.newPage({ viewport: { width: 1300, height: 850 }, deviceScaleFactor: 1 });
+  let cur = '(įkėlimas)';
+  const errs = [];
+  pg.on('pageerror', (e) => errs.push(cur + ': PAGEERR ' + e.message));
+  pg.on('console', (m) => { if (m.type() === 'error' && !/GPU stall|GL Driver|WebGL|404|Failed to load resource/i.test(m.text())) errs.push(cur + ': ' + m.text()); });
+  await pg.goto('http://localhost:' + srv.address().port + '/');
+  await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('nk-mission-off', '1'); localStorage.setItem('nk-mission', JSON.stringify({ on: false, i: 0, done: [], skipped: [] })); });
+  await pg.reload();
+  await pg.waitForFunction(() => window.N && N.App && N.TplPlus && N.TEMPLATES && N.Norms, null, { timeout: 90000 });
+  await pg.waitForTimeout(800);
+  const all = await pg.evaluate(() => ({ base: N.TEMPLATES.map((t) => t.id), plus: N.TplPlus.all().map((t) => t.id) }));
+  const ids = all.base.concat(all.plus).filter((id) => !ONLY.length || ONLY.includes(id));
+  console.log(`Šablonų: ${all.base.length} baziniai + ${all.plus.length} papildomi = ${all.base.length + all.plus.length}`);
+  if (!ONLY.length) chk(all.base.length >= 29 && all.plus.length >= 290, `Visi šablonai rasti (${all.base.length + all.plus.length})`);
+
+  const bad = [], wait = [], clean = [], nerr = [];
+  const t0 = Date.now();
+  for (const id of ids) {
+    cur = id;
+    const e0 = errs.length;
+    let r;
+    try {
+      r = await pg.evaluate((id) => {
+        N.App.newFromTemplate(id);
+        const p = N.App.p;
+        if (!p || p.template !== id) return { err: 'šablonas neatsidarė' };
+        return { f: N.Norms.check(p).filter((x) => x.severity === 'klaida' || x.severity === 'įspėjimas').map((x) => `[${x.severity} ${x.code}] ${x.title}: ${String(x.text || '').slice(0, 160)}`) };
+      }, id);
+    } catch (e) { r = { err: e.message.slice(0, 300) }; }
+    await pg.waitForTimeout(30);
+    if (errs.length > e0 || r.err) nerr.push(id + ': ' + (r.err || '') + errs.slice(e0).join(' | '));
+    const isBase = all.base.includes(id);
+    if (!r.f || !r.f.length) { if (isBase && WAIT.includes(id)) clean.push(id); continue; }
+    const line = id + ' (' + r.f.length + '): ' + r.f.join(' ‖ ');
+    if (isBase && WAIT.includes(id)) wait.push(line); else bad.push(line);
+  }
+  cur = '(pabaiga)';
+  console.log(`Atidaryta ${ids.length} šablonų per ${Math.round((Date.now() - t0) / 1000)} s`);
+  wait.forEach((l) => console.log('LAUKIA P SPRENDIMO ' + l.slice(0, 600)));
+  if (clean.length) console.log('PASTABA: šie WAIT šablonai jau be įspėjimų – išbraukite iš WAIT: ' + clean.join(', '));
+  bad.forEach((l) => console.log('  ĮSPĖJIMAI ' + l.slice(0, 1200)));
+  chk(!nerr.length, 'Atidarant šablonus nėra klaidų (pageerror, console.error)', nerr.slice(0, 10).join(' || '));
+  chk(!bad.length, `Šablonai be normų ir konstrukcijų klaidų ir įspėjimų: ${ids.length - bad.length - wait.length}/${ids.length - wait.length}` + (wait.length ? ` (laukia P sprendimo: ${wait.length})` : ''), bad.map((l) => l.split(' (')[0]).join(', '));
+  console.log(`ŠABLONAI BE ĮSPĖJIMŲ: ${failN ? 'KLAIDA' : 'OK'} ${okN}/${okN + failN}`);
+  await b.close(); srv.close();
+  process.exit(failN ? 1 : 0);
+})();
