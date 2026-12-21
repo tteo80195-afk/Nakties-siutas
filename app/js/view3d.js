@@ -5017,8 +5017,9 @@ vec3 NamasAgX( vec3 color ) {
       bx(g, m, -0.35, 0, d / 2 + 0.15, 0.35, 0.48, d / 2 + 0.5);
     },
     rug: (g, w, d, h, c) => {
-      bx(g, MATS.fabric(darkOf(c)), -w / 2, 0.003, -d / 2, w / 2, 0.012, d / 2);
-      bx(g, MATS.fabric(c), -w / 2 + 0.08, 0.004, -d / 2 + 0.08, w / 2 - 0.08, 0.014, d / 2 - 0.08);
+      // Kilimas stovi ant grindų apdailos (buildItems pakelia +1,3 cm); storis 1–1,5 cm, viršutinių plokštumų aukščiai skiriasi ≥2 mm
+      rb(g, MATS.fabric(darkOf(c)), -w / 2, 0, -d / 2, w / 2, 0.011, d / 2, 0.003);
+      rb(g, MATS.fabric(c), -w / 2 + 0.08, 0.002, -d / 2 + 0.08, w / 2 - 0.08, 0.014, d / 2 - 0.08, 0.003);
     },
     plant: (g, w, d, h, c) => {
       const pr = Math.min(w, d) * 0.35;
@@ -5303,19 +5304,19 @@ vec3 NamasAgX( vec3 color ) {
       const dr = cy(g, plain('#2a3540', { roughness: 0.05, metalness: 0.3 }), 0, 0, 0, 0.16, 0.01, 0.16, 30);
       dr.rotation.x = Math.PI / 2; dr.position.set(0, h * 0.45, d / 2 + 0.005);
     },
-    mirror: (g, w, d, h, c) => {
-      const y0 = 1.1;
+    mirror: (g, w, d, h, c, def) => {
+      const y0 = def && def.z != null ? 0 : 1.1; // jau pakeltas daiktas (def.z) – be papildomo pakėlimo (prieškambario veidrodis buvo iki 3 m)
       bx(g, MATS.glow('#fff8e8'), -w / 2 - 0.01, y0 - 0.01, -d / 2, w / 2 + 0.01, y0 + h + 0.01, -d / 2 + 0.01);
       bx(g, MATS.mirror(), -w / 2, y0, -d / 2 + 0.01, w / 2, y0 + h, -d / 2 + 0.025);
     },
     art: (g, w, d, h, c) => {
       bx(g, MATS.black(), -w / 2, 0, -d / 2, w / 2, h, d / 2);
-      bx(g, plain('#f4f2ee', { roughness: 0.8 }), -w / 2 + 0.02, 0.02, d / 2 - 0.004, w / 2 - 0.02, h - 0.02, d / 2 + 0.001);
+      bx(g, plain('#f4f2ee', { roughness: 0.8 }), -w / 2 + 0.02, 0.02, d / 2 - 0.004, w / 2 - 0.02, h - 0.02, d / 2 + 0.002);
       const R = rng(hashStr('art' + w + h + c));
       const iw = w - 0.12, ih = h - 0.12;
       for (let i = 0; i < 4; i++) {
         const x0 = -iw / 2 + R() * iw * 0.5, y0 = 0.06 + R() * ih * 0.5;
-        bx(g, plain(i % 2 ? c : darkOf(c), { roughness: 0.85 }), x0, y0, d / 2 + 0.001, Math.min(iw / 2, x0 + iw * (0.25 + R() * 0.4)), Math.min(0.06 + ih, y0 + ih * (0.25 + R() * 0.4)), d / 2 + 0.003 + i * 0.0005);
+        bx(g, plain(i % 2 ? c : darkOf(c), { roughness: 0.85 }), x0, y0, d / 2 + 0.002, Math.min(iw / 2, x0 + iw * (0.25 + R() * 0.4)), Math.min(0.06 + ih, y0 + ih * (0.25 + R() * 0.4)), d / 2 + 0.0045 + i * 0.002);
       }
     },
     artSet: (g, w, d, h, c) => {
@@ -6281,16 +6282,19 @@ vec3 NamasAgX( vec3 color ) {
       const col = it.color || (def.colors && def.colors[0][0]) || '#cccccc';
       let base = z0;
       let rise = 0;
+      const flatRug = def.model === 'rug' || def.model === 'ikRug'; // grindų danga: pakeliama virš grindų apdailos (z0+1,2 cm), kad nesutaptų plokštumos
       if (def.stairs) {
         const up = N.getLevel(p, li + 1);
         rise = M(up ? zOf(p, li + 1) - z0 : L.height + L.slab);
       } else if (def.ceiling) base = z0 + L.height - dims.h;
       else if (it.z != null) base = z0 + it.z;
       else if (def.z != null) base = z0 + def.z;
+      else if (flatRug && !def.outdoor) base = z0 + 1.3; // cm
       else if (def.outdoor) {
         const inRoom = p.rooms.find((r) => r.level === li && G.inPoly([it.x, it.y], r.pts));
         if (li === 0 && (!inRoom || N.isOutdoor(inRoom))) base = inRoom && inRoom.type === 'terrace' ? terraceTopCm(p, inRoom) : groundCm(p, it.x, it.y);
       }
+      if (def.stairs) base -= 0.1; // 1 mm žemiau: viršutinė pakopa nesutampa su viršutinio aukšto grindų apdailos plokštuma
       const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed|birch|pine|boulder/.test(def.model) ? it.id : '', it.top || '', it.fx || '', it.pillows || '', def.um && N.UserModels && N.UserModels.parsed.has(def.um) ? 'um' : ''].join('|');
       let parts = ITEM_CACHE.get(key);
       if (!parts) {
@@ -6304,7 +6308,7 @@ vec3 NamasAgX( vec3 color ) {
       }
       const grp = new T.Group();
       const stage = def.stairs ? 'interior' : def.outdoor ? 'landscape' : 'furniture';
-      const cast = !def.z && it.cat !== 'rug';
+      const cast = !def.z && !flatRug;
       grp.position.set(M(it.x), M(base), M(it.y));
       grp.rotation.y = -((it.rot || 0) * Math.PI) / 180;
       Object.assign(grp.userData, { stage, level: li, part: 'item', ceilingItem: !!def.ceiling, pick: { kind: 'item', id: it.id } });

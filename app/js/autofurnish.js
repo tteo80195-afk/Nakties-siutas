@@ -817,7 +817,7 @@
     return c;
   }
   function wallNear(R, cats, e, s, opts) {
-    for (const cat of cats) for (const ds of [0, 15, -15, 30, -30, 50, -50]) { const c = wallTry(R, cat, e, s + ds, opts); if (c) return R.commit(c); }
+    for (const cat of cats) for (const ds of (opts && opts.ds) || [0, 15, -15, 30, -30, 50, -50]) { const c = wallTry(R, cat, e, s + ds, opts); if (c) return R.commit(c); }
     return null;
   }
   /** Siena, į kurią atremtas daiktas (nugara), ir padėtis ant jos. */
@@ -1119,7 +1119,12 @@
     if (dk) { const dm = N.itemDims(dk.o), rx = rightOf(dk.o.rot), fw = fwdOf(dk.o.rot); put('lamp-table', dk.o.x + rx[0] * (dm.w / 2 - 22) - fw[0] * (dm.d / 2 - 22), dk.o.y + rx[1] * (dm.w / 2 - 22) - fw[1] * (dm.d / 2 - 22), dk.o.rot, dm.h); }
     // 3) sieniniai: prie praustuvo ir prieškambario veidrodžio
     const sink = R.placed.find((F) => F.cat === 'sink') || R.placed.find((F) => F.cat === 'hall-mirror');
-    if (sink) { const bw = backWall(R, sink.o); if (bw) wallNear(R, WALL_L.filter((k) => DEF(k) && Object.keys(DEF(k)).length).slice(0, 2), bw.e, bw.s, {}); }
+    if (sink) {
+      const bw = backWall(R, sink.o);
+      // prieškambario veidrodis – šviestuvas šalia, ne ant jo (3D plokštumos nesutampa)
+      const hw = sink.cat === 'hall-mirror' ? N.itemDims(sink.o).w / 2 + 22 : 0;
+      if (bw) wallNear(R, WALL_L.filter((k) => DEF(k) && Object.keys(DEF(k)).length).slice(0, 2), bw.e, bw.s, hw ? { ds: [hw, -hw, hw + 25, -hw - 25, hw + 60, -hw - 60] } : {});
+    }
     // 4) lubų šviestuvai
     if (opt.skipCeil) return;
     let n;
