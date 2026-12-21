@@ -968,7 +968,7 @@
       const gar = rooms.filter(isGar).reduce((s, r) => s + rArea(r), 0);
       const gross = LA.gross; // T32: statybinis plotas
       const est = this.est();
-      let h = `<div><h2>${esc(N.levelName(this.level))}</h2><div class="kpi"><div class="hi"><b>${f1(net)} m²</b><span>naudingasis plotas</span></div>${gar > 0.05 ? `<div><b>${f1(gar)} m²</b><span>garažas (negyvenamoji)</span></div>` : ''}<div><b>${rooms.length}</b><span>patalpos</span></div></div>`;
+      let h = `<div><h2>${esc(N.levelName(this.level))}</h2><div class="kpi">${net < 0.05 && gar > 0.05 ? '' : `<div class="hi"><b>${f1(net)} m²</b><span>naudingasis plotas</span></div>`}${gar > 0.05 ? `<div${net < 0.05 ? ' class="hi"' : ''} title="Garažas įskaičiuotas į namo kainą ir sąmatą, bet ne į naudingąjį plotą"><b>${f1(gar)} m²</b><span>garažas (negyvenamoji) – kaina sąmatoje</span></div>` : ''}<div><b>${rooms.length}</b><span>patalpos</span></div></div>`;
       h += `<div class="g2"><label class="f">Lubų aukštis, cm<input id="f-lh" type="number" min="200" max="450" step="5" value="${L.height}"></label><label class="f">Perdangos storis, cm<input id="f-ls" type="number" min="15" max="60" step="5" value="${L.slab}"></label></div>`;
       if (N.Attic) h += N.Attic.ui.levelBlock(this, L); // pastogė: pusaukštė sienelė, nuožulnios lubos
       if (N.Span && N.Span.ceilPanelHTML) h += N.Span.ceilPanelHTML(this, this.level); // T77: lubų tipas (g/b plokštė | medinės sijos)
@@ -1213,7 +1213,7 @@
       const days = e.stages.reduce((s, x) => s + x.days, 0);
       // T33 / V2-E1: viena suma – sąmata su priedais pagal statybų grafiką (etapas extras); tarpinė suma – tik paaiškinimas (core/price-summary.js)
       const PS = N.Price ? N.Price.summary(p) : null;
-      let h = `<div><h2>Namo kaina</h2><div class="big"><b>${N.fmtMoney(PS ? PS.total : e.total)}</b></div>${PS ? N.Price.html(PS, { unc: false }) : ''}<p class="mu">Kainos su PVM, eurais. ${N.fmtMoney(e.total / Math.max(1, e.net))} už naudingojo ploto m²${e.garage > 0.05 ? ` (garažas ${f1(e.garage)} m² – į plotą neįskaičiuotas, jo kaina – sąmatoje)` : ''}.</p></div>`;
+      let h = `<div><h2>Namo kaina</h2><div class="big"><b>${N.fmtMoney(PS ? PS.total : e.total)}</b></div>${PS ? N.Price.html(PS, { unc: false, total: false }) : ''}<p class="mu">Kainos su PVM, eurais. ${N.fmtMoney(e.total / Math.max(1, e.net))} už naudingojo ploto m²${e.garage > 0.05 ? ` (garažas ${f1(e.garage)} m² – į plotą neįskaičiuotas, jo kaina – sąmatoje)` : ''}.</p></div>`;
       h += `<div class="kpi"><div class="hi"><b>${f1(e.net)} m²</b><span>naudingasis plotas</span></div><div title="Statybinis plotas (pagal išorinį sienų kontūrą) ${f1(e.gross)} m²"><b>${f1(N.Core.areas(p).bend)} m²</b><span>bendrasis plotas</span></div><div><b>${N.fmtT(e.totalM)}</b><span>medžiagos</span></div><div><b>${N.fmtT(e.totalD)}</b><span>darbai</span></div>${(N.durationKPI && N.durationKPI(this)) || `<div><b>${days} d. d.</b><span>statybos trukmė</span></div>`}<div><b>${Math.round(e.hours).toLocaleString(N.LOCALE)} val.</b><span>darbo valandų</span></div></div>`;
       if (N.PriceUnc) h += `<div class="builder-only">${N.PriceUnc.costHTML(this, e)}</div>`; // GRK-06: patikrintų kainų dalis, intervalas, rezervas; E1.3: tik versijoje „Statybininkams“ (paprastoje – viena kaina)
       if (e.estShare > 0.02) h += `<div class="note">${Math.round(e.estShare * 100)} % sumos – preliminarios kainos. Kainų katalogas pildomas ir sąmata atsinaujins.</div>`;
