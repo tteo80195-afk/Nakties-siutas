@@ -27,9 +27,9 @@ Testai nieko netaiso: kiekviena eilutė nurodo sritį (`docs/KOMANDA.md` 2 sk.),
 | **Kolonos per baldus** (tarpatramio pataisos) | **32 / 193** kolonų kerta baldus (valgomojo stalai `dining6`, automobiliai garaže, fotelis); **12 / 193** durų angose; 118 stovi laisvai kambario viduryje (kadre „po“ – du tamsūs stulpai prie valgomojo stalo) | **P** | `app/js/tarpatramis.js` (kolonos vieta – vengti baldų ir angų) |
 | **Fuzz – durni dizainai (500 atvejų, sėkla 33)** | lūžimų **0**, NaN **0**; priimta **241 / 500 (48 %)**, be paaiškinimo **152 / 500 (30 %)**, įkainota **241 / 500** | **P** (priėmimas, pranešimai), **K** (kaina) | `app/js/core/apsaugos.js`, `ui-slaptas.js`, `nuovaza.js`; kaina – `core/price-summary.js` / juostelė |
 | Fuzz pagal atvejį (blogi / visi) | kambarys ant kambario 48/48, 45 m holas 21/21, rūsys be laiptų 32/32, laiptai į niekur 27/27, slaptas rūsys 37/37, nuovaža be vartų 40/40, sofa per sieną 20/20, susikertantis (atmestas tyliai) 40/40, lubos 40 cm / 15 m (atmesta tyliai) 23/23, 42/42, 5 m durys 16/31; **žali**: 220 m² 0/32, kambarys ore 0/37, langas ant lango 0/42, už sklypo 0/28 | P, K | ten pat |
-| Kliūtys – kiaurai baldų | laukia (daee8c9: **0 / 388**) | – | – |
-| Kliūtys – į laiptų angą iš šono | laukia (daee8c9: **7 / 7 = 100 %**, įkrentama 1,4–2,9 m) | **P** | `parts3d/e-view.js` (turėklai – ne kliūtis) |
-| Kliūtys – pro tvorą | laukia (daee8c9: **45 / 45 = 100 %**) | **P** (L – tvoros duomenys) | `parts3d/e-view.js` `walkData` |
+| Kliūtys – kiaurai baldų (V4) | **0 / 2931** bandymų (54 šablonai) – ištaisyta | – | – |
+| Kliūtys – į laiptų angą iš šono | **68 / 85 (80 %)**, įkrentama 1,4–2,9 m | **P** | `parts3d/e-view.js` (turėklai – ne kliūtis) |
+| Kliūtys – pro tvorą | **486 / 486 (100 %)** | **P** (L – tvoros duomenys) | `parts3d/e-view.js` `walkData` |
 | Vaikščiojimas – kiaurai sienas šalia durų (V1) | **1 / 190 (0,5 %)** – `inf-ma-0r-1m-02` (ab04: visuose šablonuose) | P | `parts3d/e-view.js` |
 | Vaikščiojimas – trečiu asmeniu veikėjas nematomas (V2) | **80 / 784 kadrų (10,2 %)** – prieškambariai, holai, sandėliukai, drabužinės | P | `parts3d/e-view.js` `_thirdFree` |
 | Vaikščiojimas – „spustelėk ir eik“ (V3) | **11 / 52 (21,2 %)** – stringa prie baldų (maršrutas neaplenkia V4 kliūčių), pvz. `dviaukstis-180` virtuvė → kabinetas liko 5,2 m |
