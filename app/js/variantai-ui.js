@@ -111,8 +111,8 @@
       q.onchange = () => { S.f.q = q.value.trim() || null; S.rodyti = PAGE; renderAll(); };
       let qt = 0; // filtruoja rašant (be Enter): perpiešiamos tik kortelės ir skaičius, paieškos laukas neperkuriamas
       q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { S.f.q = q.value.trim() || null; S.rodyti = PAGE; renderGrid(); const v = host.querySelector('.vk-viso'); if (v) v.textContent = V.facets(S.kat, S.f).viso; }, 120); };
-      const sena = el('input'); sena.type = 'checkbox'; sena.checked = !!S.f.slepkSenas; sena.id = 'vk-sena'; sena.onchange = () => { S.f.slepkSenas = sena.checked; renderAll(); };
-      const slabel = el('label', '', ''); slabel.setAttribute('for', 'vk-sena'); slabel.append(sena, document.createTextNode(' Slėpti pasenusias kainas'));
+      const sena = el('input'); sena.type = 'checkbox'; sena.checked = !!S.f.rodykSenas; sena.id = 'vk-sena'; sena.onchange = () => { S.f.rodykSenas = sena.checked; renderAll(); };
+      const slabel = el('label', '', ''); slabel.setAttribute('for', 'vk-sena'); slabel.append(sena, document.createTextNode(' Rodyti ir pasenusias kainas (> 90 d.)'));
       const nera = el('input'); nera.type = 'checkbox'; nera.checked = !!S.f.slepkBeKainos; nera.id = 'vk-nera'; nera.onchange = () => { S.f.slepkBeKainos = nera.checked; renderAll(); };
       const nlabel = el('label', '', ''); nlabel.setAttribute('for', 'vk-nera'); nlabel.append(nera, document.createTextNode(' Slėpti be kainos'));
       const clr = el('button', 'vk-valyti', 'Išvalyti filtrus'); clr.type = 'button'; clr.onclick = () => { S.f = { stiliai: [], unikalus: true, rikiuok: 'ivairove', taikomas: !!opts.taikomas, objektai: opts.objektai || null, tipas: opts.tipas || null, cats: opts.cats || null }; Object.assign(S.f, base()); S.rodyti = PAGE; renderAll(); };
@@ -154,6 +154,7 @@
         ['Kaina', priceTxt(r)], r.kategorija === 'laiptai' ? ['Kaina sąmatoje', 'namo sąmatoje laiptai skaičiuojami pagal faktinę geometriją (anga, aikštelės, perdanga), todėl pokytis gali būti didesnis nei kortelės kaina'] : null, r.kainosLygis ? ['Kainos lygis', V.LYGIAI[r.kainosLygis]] : null, (r.stiliai || []).length ? ['Stiliai', r.stiliai.map((s) => V.STILIAI[s] || s).join(', ')] : null,
         r.saltinis.tipas === 'procedurinis' ? ['Tipinis variantas', 'tipinis pasirinkimas pagal programos modelį ir kainyną, ne konkretus gaminys'] : null,
         r.saltinis.tipas === 'informatorius' ? ['Tikras gaminys', 'taip – ' + (r.saltinis.parduotuve || 'parduotuvė') + (r.saltinis.data ? ', kaina patikrinta ' + r.saltinis.data : '')] : ['Šaltinis', 'projekto kainynas'],
+        r.saltinis.tipas === 'informatorius' && V.arSena(r) ? ['Patikrinta', 'pasenę – kaina senesnė nei 90 d., nerodoma kaip tikras gaminys'] : null,
         r.saltinis.tipas === 'informatorius' && r.vizualas && r.vizualas.ekvivalentas ? ['3D ir modelio kaina', 'artimiausias programos modelio variantas (tipas, matmenys, spalva); parduotuvės kaina rodoma aukščiau'] : null,
         r.taikymas && (r.taikymas.netaikoma || []).length ? ['Pastaba', 'Programos modelyje šiuo metu netaikoma: ' + r.taikymas.netaikoma.join(', ')] : null,
         r.saltinis.nuoroda ? ['Nuoroda', `<a href="${esc(r.saltinis.nuoroda)}" target="_blank" rel="noopener">Atidaryti pas pardavėją</a>`] : null].filter(Boolean);

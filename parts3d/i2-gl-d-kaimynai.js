@@ -287,7 +287,7 @@
     const T0 = (() => { const S = c.S, ts = [[S.x - 19800, S.y - 19800], [S.x + S.w + 19800, S.y - 19800], [S.x + S.w + 19800, S.y + S.d + 19800], [S.x - 19800, S.y + S.d + 19800]].map((q) => (q[0] - F.o[0]) * F.u[0] + (q[1] - F.o[1]) * F.u[1]); return [Math.min(...ts), Math.max(...ts)]; })();
     const lamps = [];
     for (let t = T0[0] + 600; t < T0[1] - 600; t += 3600) { const q = c.at(t, 218); if (Math.abs(t - (c.tmin + c.tmax) / 2) < 25000) lamps.push(q); }
-    const pole = new Acc(), lens = new Acc(), pools = new Acc();
+    const pole = new Acc(), lens = new Acc(), pools = new Acc(); c.view._glStreetLamps = [];
     lamps.forEach((q) => {
       const g = G(q), x = M(q[0]), z = M(q[1]), K = 6, ax = -F.n[0], az = -F.n[1]; // gembė – į gatvę
       for (let i = 0; i < K; i++) {
@@ -306,6 +306,7 @@
       const hc = [M(q[0]) + ax * 1.75, M(q[1]) + az * 1.75];
       obox(pole, [hc[0] * 100, hc[1] * 100], [ax, az], [-az, ax], -35, 35, -16, 16, g + 6.98, g + 7.1, 'nNuUt');
       obox(lens, [hc[0] * 100, hc[1] * 100], [ax, az], [-az, ax], -30, 30, -12, 12, g + 6.96, g + 6.98, 'b');
+      (c.view._glStreetLamps = c.view._glStreetLamps || []).push([hc[0], g + 6.95, hc[1]]);
       const gp = G([hc[0] * 100, hc[1] * 100]) + 0.06, RP = 5.5; // naktinė šviesos dėmė ant gatvės
       pools.quad([hc[0] - RP, gp, hc[1] - RP, 0, 0], [hc[0] + RP, gp, hc[1] - RP, 1, 0], [hc[0] + RP, gp, hc[1] + RP, 1, 1], [hc[0] - RP, gp, hc[1] + RP, 0, 1], UP);
     });

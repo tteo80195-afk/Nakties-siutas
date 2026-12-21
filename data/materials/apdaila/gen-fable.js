@@ -35,7 +35,11 @@ const NEW_TYPES = [
   NEW('sienos-stiklo-blokeliai', 'Sienos', 'Stiklas', 'Stiklo blokeliai', 120, 'kasetes', 0.1, 0, 1, V3([['Skaidrus', 'Clear', '#dcebee', '#bcd3d8'], ['Šviesiai mėlynas', 'Light blue', '#bcd9ea', '#9bc2da'], ['Žalias', 'Green', '#b5d8c4', '#8fbfa3'], ['Gintaro', 'Amber', '#e0c58a', '#c9a45e'], ['Pieno', 'Milky', '#eef0ee', '#d7dcd9'], ['Pilkas', 'Grey', '#b8c0c4', '#98a3a8'], ['Rožinis', 'Pink', '#ecc9d0', '#d9a7b2'], ['Violetinis', 'Violet', '#c9b8de', '#a794c4'], ['Dūminis', 'Smoked', '#7d868b', '#5b6469'], ['Turkio', 'Turquoise', '#a7dcd9', '#7fc4c0']])),
   NEW('sienos-fototapetai', 'Sienos', 'Fototapetai', 'Fototapetai (procedūriniai paveikslai)', 35, 'mural', 0.8, 0, 0, V3([['Kalnai', 'Mountains', '#8aa2b8', null, 'kalnai'], ['Saulėlydis jūroje', 'Sunset at sea', '#e0627a', null, 'saulelydis'], ['Pušynas', 'Pine forest', '#3f6e57', null, 'miskas'], ['Tropiniai lapai', 'Tropical leaves', '#1e7a4c', null, 'tropikai'], ['Miesto siluetas', 'City skyline', '#46506e', null, 'miestas'], ['Žvaigždėtas dangus', 'Starry sky', '#1f2b5a', null, 'zvaigzdes'], ['Akvarelė', 'Watercolour', '#e8c9b8', null, 'akvarele'], ['Geometrija', 'Geometric', '#d96b4a', null, 'geometrija'], ['Gėlių pieva', 'Flower meadow', '#7fb35a', null, 'pieva'], ['Marmurinis raštas', 'Marble pattern', '#b8b4ad', null, 'marmuras'], ['Jūros bangos', 'Sea waves', '#6aa3bf', null, 'bangos']])),
 ];
-const ents = SRC.irasai.filter((e) => GROUP[e.kategorija]).concat(NEW_TYPES);
+// FABLE jau perėmė dalį mano pasiūlytų tipų (tie patys id) – paliekamas mano 3D raštas (parketas / eglutė), kaina – iš FABLE šaltinio
+const SRC_BY = new Map(SRC.irasai.map((e) => [e.id, e]));
+NEW_TYPES.forEach((n) => { const o = SRC_BY.get(n.id); if (o && o.kainos) n.kainos = { vidutinis: o.kainos.vidutinis }; });
+const NEW_IDS = new Set(NEW_TYPES.map((n) => n.id));
+const ents = SRC.irasai.filter((e) => GROUP[e.kategorija] && !NEW_IDS.has(e.id)).concat(NEW_TYPES);
 (async () => {
   const srv = http.createServer((q, s) => { let p = path.join(APP, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); s.end(); return; } const x = path.extname(p); s.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript' }[x] || 'application/octet-stream' }); s.end(d); }); }).listen(0);
   const b = await chromium.launch(); const pg = await b.newPage();

@@ -156,7 +156,31 @@
   const G = () => N.G;
   const e2 = (p) => ((p.settings && p.settings.extWall) || 40) / 2;
   const tops = (p) => N.topLevel ? N.topLevel(p) : 0;
-  const list = (p) => ((p.exterior && p.exterior.arch) || []).slice();
+  const list0 = (p) => ((p.exterior && p.exterior.arch) || []).slice();
+  /** Plano daiktai iš katalogo grupės „Architektūra“ (N.ITEMS[cat].arch = { type, variant }) – tas pats priestato įrašas, bet vieta paimama iš daikto:
+      prisitraukia prie artimiausios išorinės to aukšto sienos (x, y, rot atnaujinami, kad plane atrodytų prie sienos); nutempus – prisitraukia iš naujo. */
+  function itemRecs(p) {
+    const out = [];
+    (p.items || []).forEach((it) => {
+      const def = it && N.ITEMS && N.ITEMS[it.cat], A = def && def.arch;
+      if (!A || !TYPES[A.type] || !N.levelGeom) return;
+      const T = TYPES[A.type], v = variantOf(A.type, it.variant || A.variant), dm = N.itemDims ? N.itemDims(it) : { w: def.w, d: def.d };
+      const level = it.level || 0;
+      let sn = it.sn;
+      if (!sn || Math.abs(sn[0] - it.x) > 0.5 || Math.abs(sn[1] - it.y) > 0.5 || sn[2] !== dm.w || sn[3] !== dm.d || sn[4] !== level || sn[5] !== p._rev) {
+        const pl = placeAt(p, A.type, v, [it.x, it.y], level, dm.w);
+        if (!pl) return;
+        const cx = Math.round(pl.a[0] + pl.u[0] * pl.w / 2 + pl.n[0] * dm.d / 2), cy = Math.round(pl.a[1] + pl.u[1] * pl.w / 2 + pl.n[1] * dm.d / 2);
+        it.x = cx; it.y = cy; it.rot = Math.round(Math.atan2(pl.u[1], pl.u[0]) * 180 / Math.PI * 10) / 10;
+        sn = it.sn = [cx, cy, dm.w, dm.d, level, p._rev]; it.snPl = pl;
+      }
+      const pl = it.snPl;
+      if (!pl) return;
+      out.push(Object.assign({ id: 'it-' + it.id, itemId: it.id, type: A.type, variant: v.id, d: dm.d, h: dm.h || def.h || T.h }, pl, { w: dm.w, level }));
+    });
+    return out;
+  }
+  const list = (p) => list0(p).concat(itemRecs(p));
   const variantOf = (type, id) => { const T = TYPES[type]; return T ? (T.variants.find((v) => v.id === id) || T.variants[0]) : null; };
   const dim = (type, v, k) => (v.p[k] != null ? v.p[k] : TYPES[type][k]);
   const F = () => C.facade;
@@ -186,6 +210,22 @@
     if (c.n[0] * (-u[1]) + c.n[1] * u[0] < 0) { u = [-u[0], -u[1]]; A = [c.q.b[0] + u[0] * s, c.q.b[1] + u[1] * s]; }
     return { level, a: [Math.round(A[0] + c.n[0] * tt / 2), Math.round(A[1] + c.n[1] * tt / 2)], u, n: c.n, w, y: 0 };
   }
+  /** Vieta pagal tašką plane: artimiausia išorinė to aukšto siena (centruota ties tašku, neišeinant už sienos galų). */
+  function placeAt(p, type, v, pt, level, w) {
+    const g = N.levelGeom(p, level), Gm = G();
+    let best = null;
+    g.walls.filter((q) => q.ext).forEach((q) => {
+      const L = Gm.dist(q.a, q.b) || 1, u0 = [(q.b[0] - q.a[0]) / L, (q.b[1] - q.a[1]) / L];
+      const s = (pt[0] - q.a[0]) * u0[0] + (pt[1] - q.a[1]) * u0[1], sc = Math.max(0, Math.min(L, s));
+      const d = Math.hypot(q.a[0] + u0[0] * sc - pt[0], q.a[1] + u0[1] * sc - pt[1]);
+      if (!best || d < best.d) best = { q, L, u0, d, s };
+    });
+    if (!best) return null;
+    const { q, L, u0 } = best, n0 = F().outward(p, level, q), tt = q.t || e2(p) * 2;
+    let u = u0, s0 = Math.max(0, Math.min(L - w, best.s - w / 2)), A = [q.a[0] + u[0] * s0, q.a[1] + u[1] * s0];
+    if (n0[0] * (-u[1]) + n0[1] * u[0] < 0) { u = [-u[0], -u[1]]; s0 = Math.max(0, Math.min(L - w, (L - best.s) - w / 2)); A = [q.b[0] + u[0] * s0, q.b[1] + u[1] * s0]; }
+    return { level, a: [Math.round(A[0] + n0[0] * tt / 2), Math.round(A[1] + n0[1] * tt / 2)], u, n: n0, w, y: type === 'bay' ? 0 : 0 };
+  }
   /** Kampas: pastato pirmo aukšto daugiakampio kampas (corner: 'SE' | 'SW' | 'NE' | 'NW') */
   function placeCorner(p, v, spec) {
     const polys = N.levelPolys(p, 0);
@@ -200,7 +240,7 @@
   }
 
   const ARCH = {
-    types: TYPES, TYPES, list, variantOf,
+    types: TYPES, TYPES, list, list0, variantOf,
     variants: (type) => (TYPES[type] ? TYPES[type].variants.slice() : []),
     add(p, spec) {
       spec = spec || {};
@@ -234,6 +274,12 @@
         };
         const Pm = (a.w + 2 * a.d) / 100, Hm = Math.min(H, 2.6);
         const glazA = (a.type === 'bay' ? Pm * Hm * (pr.glass === 'full' ? 0.85 : 0.55) * (pr.floors === 2 ? 2 : 1) : a.type === 'conservatory' ? Pm * Math.min(H, 2.2) * 0.7 + A * (pr.roof === 'flat' ? 0.9 : 1.15) : a.type === 'cornerwin' ? ((a.w / 100) * ((a.h || T.h) / 100)) * (a.corner ? 2 : 1) : 0);
+        // KAINOS `ARCH-nn-E|O|P` (Architektūros elementai): vienas kodas už visą elementą; lygis – p.exterior.tier (numatyta O); nėra kodo – komponentų būdas žemiau
+        const tier = /^[EOP]$/.test((p.exterior || {}).tier) ? p.exterior.tier : 'O';
+        const AC = { bay: ['ARCH-01', A * (pr.floors === 2 ? 2 : 1), 'm²', 'išsikišusi dalis', `${nf(A)} m² plano${pr.floors === 2 ? ' × 2 aukštai' : ''}`], balcony: ['ARCH-03', A, 'm²', 'balkonas su turėklu', `${nf(A)} m²`], juliet: ['ARCH-04', a.w / 100, 'm', 'turėklas', `${nf(a.w / 100)} m`],
+          porch: ['ARCH-12', 1, 'vnt', 'prieangis su stogeliu', `${nf(A)} m² (bazinis 2,6 × 1,6 m)`, Math.max(0.5, Math.min(3, A / 4.2))], pergola: ['ARCH-13', A, 'm²', 'pergolė', `${nf(A)} m²`], carport: ['ARCH-14', A, 'm²', 'stoginė', `${nf(A)} m²`],
+          conservatory: ['ARCH-18', A, 'm²', 'žiemos sodas', `${nf(A)} m²`], cornerwin: ['ARCH-10', glazA, 'm²', 'kampinis / panoraminis langas', `${nf(glazA)} m² stiklinimo`] }[a.type];
+        if (AC && has(AC[0] + '-' + tier)) { push(AC[0] + '-' + tier, AC[1], AC[2], AC[3], AC[4], AC[5]); return; }
         switch (a.type) {
           case 'balcony':
             push('STO-06', A, 'm²', 'plokštė', `${nf(a.w / 100)} × ${nf(a.d / 100)} m`);

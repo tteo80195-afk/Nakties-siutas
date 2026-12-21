@@ -38,7 +38,7 @@
       constructor(ctx, a, v, spec) {
         this.ctx = ctx; this.a = a; this.v = v; this.pr = v.p; this.spec = spec; this.p = ctx.p; this.b = ctx.batch;
         this.z0 = K.zOf(this.p, a.level);
-        this.meta = { stage: 'roof', level: a.level, part: a.level < N.topLevel(this.p) ? 'exproof' : 'roof', baseY: 0, zone: 'arch:' + a.type };
+        this.meta = { stage: 'roof', level: a.level, part: a.level < N.topLevel(this.p) ? 'exproof' : 'roof', baseY: 0, zone: 'arch:' + a.type, pick: a.itemId ? { kind: 'item', id: a.itemId } : { kind: 'arch', id: a.id } };
         this.mD = K.lodMeta(this.meta, 1, 'arch:' + a.type + ':d');
         this.u = a.u; this.n = a.n; this.A = a.a;
         const ex = this.p.exterior || {};

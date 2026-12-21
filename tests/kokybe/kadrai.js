@@ -28,7 +28,7 @@ const SHOT = async () => {
   if (v.mode === 'walk') v._applyWalkCam();
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const fig = v._figPre ? v._figPre() : null;
-  try { r.render(v.scene, v.cam); c.getContext('2d').drawImage(r.domElement, 0, 0); } finally { if (fig) v.scene.remove(fig); r.setPixelRatio(pr); r.setSize(old.x, old.y, false); v.cam.aspect = asp; v.cam.updateProjectionMatrix(); }
+  try { (v._renderMain ? v._renderMain() : v.renderer.render(v.scene, v.cam)); /* tikras kadro kelias su apdorojimu (SSAO, bloom, ACES, FXAA – e3-grafika.js _post) */ c.getContext('2d').drawImage(r.domElement, 0, 0); } finally { if (fig) v.scene.remove(fig); r.setPixelRatio(pr); r.setSize(old.x, old.y, false); v.cam.aspect = asp; v.cam.updateProjectionMatrix(); }
   return c.toDataURL('image/jpeg', 0.85);
 };
 // Fiksuotos kameros (dviaukstis-180; plano cm, aukščiai m): vienodos visoms versijoms
@@ -48,6 +48,7 @@ const CAM = {
   const pg = A.pg;
   await pg.evaluate(() => { if (N.Shell && N.Shell.setSwap && N.Shell.swapped && !N.Shell.swapped()) N.Shell.setSwap(true); });
   await L.openTpl(pg, 'dviaukstis-180');
+  await pg.evaluate((q) => { const v = N.App.v3; if (v.setQuality) v.setQuality(q); }, 'high'); // fiksuotas grafikos lygis (ne „auto“ – programiniame GPU nukristų į „low“)
   await pg.waitForFunction(() => !N.App.v3._compiling, null, { timeout: 30000 }).catch(() => {});
   const settle = async () => { await pg.waitForFunction(() => !N.App.v3._tw && !N.App.v3._busy, null, { timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(900); };
   const save = async (n) => { if (VAK) { await pg.evaluate(() => N.App.v3.setDaylight({ hour: 20, month: 12 })); await pg.waitForTimeout(900); } await pg.evaluate(() => { const v = N.App.v3; if (v.mode === 'walk') v._applyWalkCam(); }); const img = await pg.evaluate(SHOT); fs.writeFileSync(path.join(DIR, n + '.jpg'), Buffer.from(img.split(',')[1], 'base64')); console.log('  ' + n); };

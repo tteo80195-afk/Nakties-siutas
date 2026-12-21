@@ -85,12 +85,12 @@
     const sC = b.hemiS.clone().lerp(CEIL_DIM.clone().multiplyScalar(0.75 + 0.25 * day), k * 0.8);
     this.hemi.color.copy(sC); this.hemi.groundColor.copy(gC);
     if (!this._moon) this.sun.intensity = b.sunI * (1 + (q.sun - 1) * k * day);
-    const expK = 1 + (q.exp - 1) * k * (0.35 + 0.65 * day);
+    const expK = (1 + (q.exp - 1) * k * (0.35 + 0.65 * day)) * (1 - 0.22 * k * (1 - day)); // naktį viduje šviečia lempos – P nakties ekspozicijos pakėlimas viduje švelninamas
     this.renderer.toneMappingExposure = b.exp * expK;
     const sky = (this.envRT && this.scene.environment === this.envRT.texture) || (this._gvNeu && this.scene.environment === this._gvNeu.texture);
     if (g.sky !== sky) g.envStale = true; // lubų daugiklis priklauso nuo aplinkos rūšies
     g.sky = sky;
-    const envK = 1 + ((sky ? q.env : q.probe) - 1) * k * (0.5 + 0.5 * day) * rk;
+    const envK = 1 + ((sky ? q.env : q.probe) - 1) * k * (sky ? 0.5 + 0.5 * day : 1) * rk; // kambario zondas jau su lempomis / saule – mažinamas visada
     if (Math.abs((this._gvEnvK || 1) - envK) > 1e-3 || g.envStale) { g.envStale = false; this._gvEnvScale(envK); }
     // langai iš vidaus dieną – šviesūs (akinimas): stiklas šiek tiek šviečia, ACES / bloom jį išplečia kaip persišvietusį vaizdą lauke
     const glare = k * day * clamp((b.sunI || 0) / 2.8, 0, 1) * (q.glare || 0);
@@ -341,7 +341,10 @@
     const rm = this._gvRoom(), k0 = this._envKey;
     this._gvProbeRoom = rm;
     // be strigimo: įėjus / pakeitus valandą zondas daromas po kelių kadrų (ne tame pačiame kadre kaip šešėliai ir dangaus PMREM)
-    if (g.probeHold > 0 || this._lampBusy) { if (g.probeHold > 0) g.probeHold--; const b0 = this._probeBusy; this._probeBusy = true; try { return pe.apply(this, arguments); } finally { this._probeBusy = b0; } }
+    const nowT = performance.now();
+    if (!this._lampBusy) g.lbT = 0; else if (!g.lbT) g.lbT = nowT;
+    const lampWait = this._lampBusy && nowT - g.lbT < 1200; // naktį – kol lempos įsižiebia (≤ 1,2 s; P _lampBusy gali likti true ilgai)
+    if (g.probeHold > 0 || lampWait) { if (g.probeHold > 0) g.probeHold--; const b0 = this._probeBusy; this._probeBusy = true; try { return pe.apply(this, arguments); } finally { this._probeBusy = b0; } }
     this._envKey = (k0 || '') + '#' + (rm ? rm.id || this.p.rooms.indexOf(rm) : '');
     try { return pe.apply(this, arguments); } finally { this._envKey = k0; }
   }; }
@@ -696,4 +699,35 @@
     this.dirty = true;
   };
   { const rm0 = P._renderMain; P._renderMain = function () { try { const g = this._gv; DET.nkDetOn.value = g && g.k > 0.5 && this.gfxLevel !== 'low' && !this._gvNoDet ? 1 : 0; /* _gvNoDet – palyginimo kadrams */ this._gvBounceUpdate(); } catch (e) { /* tik kosmetika */ } return rm0.apply(this, arguments); }; }
+
+  /* ---------- Vakaro šviesos kambariuose: nakties lempelės ir LED po virtuvės spintelėmis ----------
+   * P šviestuvų sąrašas (_collectLamps) atpažįsta lubinius, pakabinamus, toršerus ir lauko šviestuvus. Papildomai (ta pati P šviesų
+   * kaupykla – artimiausi kamerai gauna tikras šviesas ir šešėlius, stiprumas pagal nakties dalį):
+   *  – naktinio staliuko lempelė (I modelyje `nightstand` – lampSmall) ir stalo / naktinės lempos – šilta, silpna (~180 lm);
+   *  – LED juosta po viršutinėmis virtuvės spintelėmis (`kit-upper`, švytinti juostelė jau I modelyje) – šviesa į stalviršį. */
+  const NIGHT_LAMP = /^(nightstand|bedside|lamp-table|table-lamp|desk-lamp|lamp-desk|lamp-bed)/;
+  { const cl = P._collectLamps; if (typeof cl === 'function') P._collectLamps = function () {
+    const r = cl.apply(this, arguments);
+    try {
+      const p = this.p, out = this.lamps || [];
+      if (p && p.items) {
+        let add = 0;
+        for (const it of p.items) {
+          const def = N.ITEMS && N.ITEMS[it.cat];
+          if (!def) continue;
+          const z0 = M(N.levelZ(p, it.level));
+          if (NIGHT_LAMP.test(it.cat)) {
+            const h = M(it.h || def.h || 55);
+            out.push({ x: M(it.x), y: z0 + h + 0.2, z: M(it.y), level: it.level, kind: 'floor', power: 1.1, color: '#ffc27a', gv: 'naktine' }); add++;
+          } else if (it.cat === 'kit-upper') {
+            const zb = M(it.z != null ? it.z : def.z != null ? def.z : 145);
+            const w = M(it.w || def.w || 180);
+            out.push({ x: M(it.x), y: z0 + zb - 0.03, z: M(it.y), level: it.level, kind: 'floor', power: N.clamp(0.8 + w * 0.7, 1, 3), color: '#ffe9cc', gv: 'led' }); add++;
+          }
+        }
+        if (add) { this.lamps = out; if (this.lampLights && this.lampLights.length) this._assignLamps(); }
+      }
+    } catch (e) { console.warn('GRAFIKA-V šviestuvai', e); }
+    return r;
+  }; }
 })();

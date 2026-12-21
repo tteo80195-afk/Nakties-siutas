@@ -202,6 +202,25 @@
         }
        },
        "description": "Procedūriniams variantams: kaina = Σ kainyno (m + d) × koef; eur – importo momento nuotrauka"
+      },
+      "intervalas": {
+       "type": "object",
+       "required": [
+        "nuo",
+        "iki"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "nuo": {
+         "type": "number",
+         "minimum": 0
+        },
+        "iki": {
+         "type": "number",
+         "minimum": 0
+        }
+       },
+       "description": "Kainos intervalas (informatorių šablonas: kaina_nuo – kaina_iki); eur = vidurkis"
       }
      }
     },
@@ -257,6 +276,15 @@
       },
       "patikrinta": {
        "type": "boolean"
+      },
+      "patikrintaBusena": {
+       "type": "string",
+       "enum": [
+        "taip",
+        "ne",
+        "pasene"
+       ],
+       "description": "patikrinta: taip / ne / pasenę (data senesnė nei 90 d. – nerodoma kaip tikras gaminys)"
       }
      }
     },
@@ -384,7 +412,8 @@
         "vonia",
         "tvora",
         "daiktas",
-        "turekliai"
+        "turekliai",
+        "kiemas"
        ]
       },
       "laukai": {

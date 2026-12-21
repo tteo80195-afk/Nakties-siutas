@@ -41,7 +41,7 @@ const PROBE = () => {
     if (out.leaves) {
       // artimiausia varčia: atsistojama prie jos vidinėje pusėje, E
       const s1 = at(tA, -60); put(s1[0], s1[1]); tick(2);
-      out.toggled = v.doorToggle(); tick(60);
+      v._ejCand = null; out.toggled = v.doorToggle(); tick(60);
       out.open = [...(v._openDoors || [])];
       out.gateOpenPass = probeGap(tA);
       // takas pro vartus iki durų: iš lauko prie vartų per vartus ir pagal automatinį taką
@@ -92,7 +92,7 @@ srv.listen(0, async () => {
     const across = (px, py, dy) => { put([px, py - 80 * dy]); walk([px, py + 120 * dy], 80); return (w.y - py) * dy > 0; }; // true = perėjo
     const out = { fence: across(x + 150, y, 1), wall: across(x + 400, y + 200, 1), hedge: across(x + 400, y + 400, 1) };
     out.gap = across(x + 400, y, 1); // varteliai uždaryti
-    put([x + 400, y - 70]); for (let i = 0; i < 2; i++) v._doorsTick(0.05); out.toggled = v.doorToggle(); for (let i = 0; i < 60; i++) v._doorsTick(0.05); out.opened = [...(v._openDoors || [])].filter((k) => /^gate-/.test(k) && !/^gate-[AB]$/.test(k)).length;
+    put([x + 400, y - 70]); for (let i = 0; i < 2; i++) v._doorsTick(0.05); v._ejCand = null; out.toggled = v.doorToggle(); for (let i = 0; i < 60; i++) v._doorsTick(0.05); out.opened = [...(v._openDoors || [])].filter((k) => /^gate-/.test(k) && !/^gate-[AB]$/.test(k)).length;
     out.gapOpen = across(x + 400, y, 1);
     return out;
   });

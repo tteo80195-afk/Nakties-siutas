@@ -1,17 +1,16 @@
 # Vartai (KOKYBĖ) – greitas BAIGTA
 
-naktis-cedreo **a80f4761** (bazė šakoje a80f476) · 2026-12-21 15:47 UTC · 9 min · imtis: greita
+naktis-cedreo **02410a5d** (bazė šakoje 02410a5) · 2026-12-21 16:37 UTC · 11 min · imtis: greita
 
 **PARAUDO (buvo žalia) – → P: NESKELBTI:**
-- 3 V2 figūra ekrane: (3) trečiu asmeniu veikėjas ekrane: nematomas 5/312 kadrų (1.6 %), 2 šablonuose
-- g auksiniai vaizdai – PABLOGĖJO (naujas kritimas): jaukus-80-virsus: skiriasi 2.92 % taškų (≤ 4 %), vidutiniškai 20.88 (≤ 6) · dviaukstis-180-virsus: skiriasi 49.75 % taškų (≤ 4 %), vidutiniškai 59.84 (≤ 6)
+- 3 V2 figūra ekrane: (3) trečiu asmeniu veikėjas ekrane: nematomas 3/312 kadrų (1.0 %), 1 šablonuose
 
 | BAIGTA | Kriterijus | Būsena | Kas krenta |
 |---|---|---|---|
 | 1 | V1 kiaurai sienas | ✅ |  |
 | 2 | N1 slaptos durys | ✅ |  |
 | 2a | N2 pro slaptas duris | ✅ |  |
-| 3 | V2 figūra ekrane | ❌ | (3) trečiu asmeniu veikėjas ekrane: nematomas 5/312 kadrų (1.6 %), 2 šablonuose |
+| 3 | V2 figūra ekrane | ❌ | (3) trečiu asmeniu veikėjas ekrane: nematomas 3/312 kadrų (1.0 %), 1 šablonuose |
 | 4 | V3 spustelėk ir eik / durys | ✅ |  |
 | 5 | kiaurai baldų / laiptų / tvorų | ✅ |  |
 | 5a | pasiekiamumas | ✅ |  |
@@ -20,7 +19,7 @@ naktis-cedreo **a80f4761** (bazė šakoje a80f476) · 2026-12-21 15:47 UTC · 9 
 | 7a | Greitas namas | ✅ |  |
 | 8 | siena už sklypo | ✅ |  |
 | 9 | laiptai | ❌ | (4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (5/6 taškų) |
-| 10 | z-fighting | ❌ | (g) z-fighting: sutampančios plokštumos 4 iš 4 šablonų (70670 trikampių) |
+| 10 | z-fighting | ❌ | (g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (71044 trikampių) |
 | 10a | kolonos ant baldų / durų | ❌ | (1) kolonos nestovi ant baldų / per stalą: 10 iš 136 · (2) kolonos ne durų angoje: 14 iš 136 |
 | 10b | kolonos laiptuose | ✅ |  |
 | 12 | telefonas | ✅ |  |
@@ -35,16 +34,18 @@ naktis-cedreo **a80f4761** (bazė šakoje a80f476) · 2026-12-21 15:47 UTC · 9 
 | 23b | katalogo langas – be Fable CSS | ✅ |  |
 | 24 | šablonai rodomi visi, derinių ≥ 5 | ❌ | (1) rodoma 311 iš 323, paslėpta 12 · (2) derinių su < 5 šablonų: 19 iš 36 |
 | 25 | architektūra: yra / kuriama / 3D / kaina | ❌ | architektūros bruožų programoje yra 15 iš 20 · kuriama plane + matosi 3D + įeina į kainą: 11 iš 20 |
-| 26 | variantai: visos kategorijos ≥ 10 skirtingų | ❌ | (C) kategorijų su ≥ 10 tikrų skirtingų: 19 iš 21 |
-| 28 | garažo grindys ir vartai žemės lygyje | ❌ | garažo grindys žemės lygyje (±5 cm): blogai 12 / 12 · garažo vartai iki žemės (±5 cm): blogai 12 / 12 |
+| 26 | variantai: visos kategorijos ≥ 10 skirtingų | ✅ |  |
+| 28 | garažo grindys ir vartai žemės lygyje | ✅ |  |
 | A | Aruodas: fasado plotas ≤ perimetras × aukštis | ✅ |  |
 | B | Aruodas: priestato stogas ≤ kraigas | ✅ |  |
 | D | Aruodas: vonios plotas nedeformuoja kaimyno | ✅ |  |
 | E | Aruodas: ištrynus kambarį nelieka baldų | ✅ |  |
-| H | Aruodas: arkinis langas, vitrinos > 4 m | ❌ | (V) arkinis langas yra langų tipuose · (V) vitrinos > 4 m pločio (didžiausias langų tipo plotis 0 cm) |
+| H | Aruodas: arkinis langas, vitrinos > 4 m | ✅ |  |
+| 31 | lauko baseinas | ❌ | (P1) baseinas su gyliu (0.02 m ≥ 0,9) · (P2) begalybės kraštas su lataku – skydelyje (begalybės nėra, latakas nėra) · (P3) aikštelė / kraštas aplink baseiną (copingCount 0) |
+| 32 | epoksidinės grindys | ❌ | (E1) epoksido atspindžiai „Aukštoje“: {"name":"","rough":1,"clearcoat":0,"env":true,"type":"MeshStandardMaterial"} |
 | SV | statybininkas: Paprasta ↔ Statybininkams | ✅ |  |
 | S1-7 | statybininko bruožai 1–7 | ❌ | S1 konstrukcijų sluoksniai ir U vertės, 3D pjūvis: iš dalies · S6 STR normos su formulėmis: iš dalies · S7 dokumentai su konstrukcijų ir inžinerijos lapais: iš dalies |
-| k31 | kritika 31: 0 m², ant kito, aukšto trynimas, trikampis | ❌ | (T) trikampis namas: stogas dengia visą kontūrą (6/9 stogo tipų) |
-| g | auksiniai vaizdai | ❌ | jaukus-80-virsus: skiriasi 2.92 % taškų (≤ 4 %), vidutiniškai 20.88 (≤ 6) · jaukus-80-pietryciai: skiriasi 2.77 % taškų (≤ 4 %), vidutiniškai 14.25 (≤ 6) · jaukus-80-siaures-vakarai: skiriasi 2.75 % taškų (≤ 4 %), vidutiniškai 14.86 (≤ 6) · jaukus-80-pirmu: skiriasi 4.16 % taškų (≤ 4 %), vidutiniška |
+| k31 | kritika 31: 0 m², ant kito, aukšto trynimas, trikampis | ✅ |  |
+| g | auksiniai vaizdai | ❌ | dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje); po pataisos: --write ir išimti iš KNOWN_BAD · dviaukstis-180-treciu: vaizdo dydis pasikeitė (480×279 ≠ 480×270) · klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis  |
 
-Testai: pasiekiamumas OK (67 s), sablonai KRENTA (82 s), kliutys OK (31 s), vaikscioti KRENTA (144 s), sprintas KRENTA (122 s), fuzz OK (191 s), kritika31 KRENTA (36 s), ribos OK (110 s), kolonos KRENTA (224 s), telefonas OK (32 s), variantai KRENTA (124 s), sablonu-galerija KRENTA (5 s), katalogas-dialogas OK (60 s), namas-matomas OK (81 s), statybininkas KRENTA (26 s), architektura KRENTA (58 s), garazas KRENTA (50 s), aruodas KRENTA (58 s), golden KRENTA (50 s).
+Testai: pasiekiamumas OK (65 s), sablonai KRENTA (77 s), kliutys OK (29 s), vaikscioti KRENTA (152 s), fuzz OK (182 s), sprintas KRENTA (183 s), kritika31 OK (41 s), kolonos KRENTA (210 s), ribos OK (117 s), telefonas OK (42 s), namas-matomas OK (94 s), variantai OK (132 s), sablonu-galerija KRENTA (4 s), katalogas-dialogas OK (68 s), statybininkas KRENTA (29 s), architektura KRENTA (62 s), garazas OK (57 s), aruodas OK (63 s), baseinas-epoksidas KRENTA (42 s), golden KRENTA (107 s).
