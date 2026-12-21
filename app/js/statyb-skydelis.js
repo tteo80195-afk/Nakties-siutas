@@ -1,0 +1,250 @@
+/* STATYB: statybininko versijos langas „Konstrukcijos ir energinė klasė“ (docs/komanda/statybininkas.md).
+   Sluoksnių redaktorius (medžiaga, storis mm, λ) sienai, stogui, grindims ant grunto, perdangai ir pamatams su tipiniais sprendimais ir U verte
+   (N.Statyb – statyb-konstrukcijos.js) ir preliminarus energinės klasės įvertinimas su sąrašu „ko trūksta“ (statyb-energija.js).
+   Matoma TIK statybininko versijoje (klasė builder-only; paprastoje – body.v-simple paslepia). Kiekvienas pakeitimas iškart įrašomas į tą patį projektą
+   (A.commit – veikia „Atšaukti“), kaina ir grafikas perskaičiuojami bendra tvarka (KAINOS).
+   Įėjimai: meniu „Konstrukcijos: sluoksniai, U vertės, energinė klasė“; skiltyje „Išorė → Konstrukcija“ mygtukas „Sluoksniai ir U vertės“.
+   API: N.Statyb.open(app, skirtukas), N.Statyb.html(p, skirtukas). */
+(function () {
+  const N = (window.N = window.N || {});
+  const S = (N.Statyb = N.Statyb || {});
+  if (!S.calc) return;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', ','));
+  const num = (s) => { const v = parseFloat(String(s).replace(',', '.').replace(/[^\d.\-]/g, '')); return isFinite(v) ? v : NaN; };
+  const eur = (v) => (N.fmtMoney ? N.fmtMoney(v) : Math.round(v) + ' €');
+  const TABS = S.ORDER.concat(['energy']);
+  const TAB_NAME = { wall: 'Siena', roof: 'Stogas', floor: 'Grindys ant grunto', slab: 'Perdanga', found: 'Pamatai', energy: 'Energinė klasė' };
+  const GROUPS = [['mas', 'Mūras'], ['con', 'Betonas'], ['ins', 'Šiltinimas'], ['wood', 'Mediena'], ['board', 'Plokštės'], ['fin', 'Apdaila ir dangos'], ['mem', 'Plėvelės ir izoliacijos'], ['air', 'Oro tarpai'], ['vent', 'Oro tarpai'], ['gr', 'Pagrindas']];
+  const CODE_NAME = (c) => (N.STRUCTURES && N.STRUCTURES[c]) || (N.FOUNDATIONS && N.FOUNDATIONS[c]) || (N.SLABS && N.SLABS[c]) || c;
+
+  function css() {
+    if (document.getElementById('statyb-css')) return;
+    const st = document.createElement('style');
+    st.id = 'statyb-css';
+    st.textContent = `#dlg:has(.statyb){width:min(1040px,96vw);max-width:96vw;box-sizing:border-box}
+.statyb .st-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.statyb .st-tabs button{white-space:nowrap}
+.statyb .st-wrap{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start}
+.statyb .st-sec{width:150px;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.statyb table{width:100%;border-collapse:collapse;font-size:13px}
+.statyb th{font-weight:600;text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.statyb td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.statyb td.n,.statyb th.n{text-align:right;font-variant-numeric:tabular-nums}
+.statyb tr.off td{opacity:.55}
+.statyb select,.statyb input[type=text]{font:inherit;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--card);color:var(--ink)}
+.statyb td select{max-width:240px;width:100%}
+.statyb td input{width:64px;text-align:right}
+.statyb .st-sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.25);vertical-align:-1px;margin-right:6px}
+.statyb .st-ib{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;width:26px;height:26px;cursor:pointer;padding:0}
+.statyb .st-ib:disabled{opacity:.35;cursor:default}
+.statyb .st-u{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.statyb .st-u b.big{font-size:22px}
+.statyb .ok{color:#1b8a3a;font-weight:600}.statyb .no{color:#c62828;font-weight:600}
+.statyb .st-cls{display:inline-block;min-width:64px;text-align:center;font:700 26px var(--font-head,inherit);color:#fff;border-radius:10px;padding:6px 12px}
+.statyb .st-pre{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:12.5px}
+.statyb ul{margin:6px 0 10px 18px;padding:0}.statyb li{margin:3px 0}
+.statyb h3{font:600 15px var(--font-head,inherit);margin:14px 0 4px}
+@media (max-width:720px){.statyb .st-wrap{grid-template-columns:1fr}.statyb .st-sec{width:110px}.statyb td select{max-width:150px}}`;
+    document.head.appendChild(st);
+  }
+
+  /** Pjūvio eskizas: sluoksniai masteliu (plėvelės – linija). Siena / pamatai – vertikalios juostos (kairėje vidus), kiti – horizontalios (viršuje vidus; stogui – viršuje išorė). */
+  function sectionSvg(rows, kind) {
+    const W = 150, H = 190, pad = 14, vert = kind === 'wall' || kind === 'found';
+    const vis = rows.filter((r) => r.t > 0 || r.kind === 'mem');
+    const tot = vis.reduce((s, r) => s + (r.kind === 'mem' ? 0 : r.t), 0) || 1;
+    const span = (vert ? W : H) - pad * 2, k = span / tot;
+    let list = vis.slice();
+    if (kind === 'roof') list = list.reverse(); // stogas: viršuje – danga
+    let pos = pad, g = '';
+    list.forEach((r) => {
+      const d = r.kind === 'mem' ? 0 : Math.max(1.5, r.t * k), dash = r.kind === 'air' || r.kind === 'vent' ? ' stroke-dasharray="3 2"' : '';
+      if (r.kind === 'mem') g += vert ? `<line x1="${pos}" y1="22" x2="${pos}" y2="${H - 22}" stroke="${r.col}" stroke-width="2"/>` : `<line x1="12" y1="${pos}" x2="${W - 12}" y2="${pos}" stroke="${r.col}" stroke-width="2"/>`;
+      else g += vert ? `<rect x="${pos}" y="22" width="${d}" height="${H - 44}" fill="${r.col}" stroke="#55595f" stroke-width=".6"${dash}><title>${esc(r.name)} ${fn(r.t, 0)} mm</title></rect>` : `<rect x="12" y="${pos}" width="${W - 24}" height="${d}" fill="${r.col}" stroke="#55595f" stroke-width=".6"${dash}><title>${esc(r.name)} ${fn(r.t, 0)} mm</title></rect>`;
+      pos += d;
+    });
+    const a = kind === 'roof' ? 'išorė' : 'vidus', b = kind === 'roof' ? 'vidus' : kind === 'floor' ? 'gruntas' : kind === 'slab' ? 'apatinis aukštas' : 'išorė';
+    const lab = vert ? `<text x="${pad}" y="14" font-size="10" fill="currentColor">${a}</text><text x="${W - pad}" y="14" font-size="10" text-anchor="end" fill="currentColor">${b}</text>` : `<text x="${W / 2}" y="10" font-size="10" text-anchor="middle" fill="currentColor">${a}</text><text x="${W / 2}" y="${H - 3}" font-size="10" text-anchor="middle" fill="currentColor">${b}</text>`;
+    return `<svg class="st-sec" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pjūvio eskizas: ${vis.length} sluoksniai, ${fn(tot, 0)} mm">${g}${lab}</svg>`;
+  }
+  function matSelect(cur, i) {
+    const seen = new Set();
+    let h = `<select data-st="m" data-i="${i}" aria-label="Medžiaga">`;
+    GROUPS.forEach(([k, name]) => {
+      if (seen.has(name)) return;
+      seen.add(name);
+      const ks = GROUPS.filter((g) => g[1] === name).map((g) => g[0]);
+      const ms = Object.entries(S.MATS).filter(([, m]) => ks.includes(m.kind));
+      if (ms.length) h += `<optgroup label="${esc(name)}">${ms.map(([id, m]) => `<option value="${id}"${id === cur ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</optgroup>`;
+    });
+    return h + '</select>';
+  }
+
+  function kindHtml(p, kind) {
+    const K = S.KINDS[kind], g = S.get(p, kind), c = S.calc(g.layers, kind), P = S.presetOf(kind, g.preset);
+    const ex = p.exterior || {};
+    let h = `<label class="f">Tipinis sprendimas<select data-st="preset">${S.PRESETS[kind].map((x) => `<option value="${x.id}"${x.id === g.preset ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>`;
+    if (P && P.near && P.set) { const code = Object.values(P.set)[0]; h += `<p class="mu st-near">Šiam sprendimui atskiro įkainio dar nėra – kaina skaičiuojama pagal artimiausią („${esc(CODE_NAME(code))}“), prielaida – tikslinama.</p>`; }
+    h += `<div class="st-wrap">${sectionSvg(c.rows, kind)}<div><table class="st-tbl"><thead><tr><th>Sluoksnis (iš ${kind === 'floor' || kind === 'slab' ? 'viršaus žemyn' : kind === 'roof' ? 'vidaus aukštyn' : 'vidaus į išorę'})</th><th class="n">Storis, mm</th><th class="n">λ, W/(m·K)</th><th class="n">R, m²·K/W</th><th></th></tr></thead><tbody>`;
+    c.rows.forEach((r, i) => {
+      const noLam = ['mem', 'air', 'vent', 'gr'].includes(r.kind), l = g.layers[i] || {};
+      h += `<tr class="${r.counted || r.kind === 'mem' ? '' : 'off'}" data-row="${i}"><td><i class="st-sw" style="background:${r.col}"></i>${matSelect(r.m, i)}${r.main ? ' <span class="mu" title="Šio sluoksnio storis – tas pats, kurį rodo skiltis „Išorė → Šiltinimas“ ir sąmata">pagrindinis šiltinimas</span>' : ''}${r.frac ? `<br><label class="mu">karkaso (medienos) dalis, % <input type="text" inputmode="decimal" data-st="frac" data-i="${i}" value="${fn(r.frac * 100, 0)}" style="width:48px"></label>` : ''}</td>
+        <td class="n">${r.kind === 'mem' ? '—' : `<input type="text" inputmode="decimal" data-st="t" data-i="${i}" value="${fn(r.t, r.t % 1 ? 1 : 0)}" aria-label="Storis, mm">`}</td>
+        <td class="n">${noLam ? '—' : `<input type="text" inputmode="decimal" data-st="lam" data-i="${i}" value="${fn(r.lam, 3)}" aria-label="λ, W/(m·K)"${l.lam ? ' title="Sava λ (pagal gamintojo deklaraciją)" style="font-weight:600"' : ''}>`}</td>
+        <td class="n">${r.kind === 'mem' ? '—' : r.counted ? fn(r.R, 3) : '<span title="Už vėdinamo oro tarpo arba grunte – į U neįskaičiuojama">neįsk.</span>'}</td>
+        <td style="white-space:nowrap"><button type="button" class="st-ib" data-st="up" data-i="${i}" title="Perkelti arčiau vidaus" aria-label="Perkelti arčiau vidaus"${i === 0 ? ' disabled' : ''}>↑</button> <button type="button" class="st-ib" data-st="down" data-i="${i}" title="Perkelti arčiau išorės" aria-label="Perkelti arčiau išorės"${i === c.rows.length - 1 ? ' disabled' : ''}>↓</button> <button type="button" class="st-ib" data-st="del" data-i="${i}" title="Pašalinti sluoksnį" aria-label="Pašalinti sluoksnį"${c.rows.length <= 1 ? ' disabled' : ''}>×</button></td></tr>`;
+    });
+    h += `</tbody><tfoot><tr><td>Paviršių varžos Rsi + Rse${c.vent ? ' (vėdinamas tarpas: Rse = Rsi)' : ''}</td><td></td><td></td><td class="n">${fn(c.Rsi + c.Rse, 2)}</td><td></td></tr>
+      <tr><td><b>Iš viso</b></td><td class="n"><b>${fn(c.t, 0)}</b></td><td></td><td class="n"><b>${fn(c.R, 3)}</b></td><td></td></tr></tfoot></table>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-st="add">Pridėti sluoksnį</button><button type="button" class="btn sm" data-st="reset"${g.custom ? '' : ' disabled'}>Grąžinti numatytuosius</button></div></div></div>`;
+    // U ir palyginimas
+    const A = N.STR_ENERGY || (N.Norms && N.Norms.STR_ENERGY), ref = K.env && A && A.U ? A.U[kind] : null;
+    let e = null;
+    try { e = K.env && N.Norms ? N.Norms.energy(p) : null; } catch (x) { e = null; }
+    const uE = e ? { wall: e.uWall, roof: Math.max(e.uRoof || 0, e.uRoofLow || 0), floor: e.uFloor }[kind] : null;
+    h += `<div class="st-u"><span style="white-space:nowrap">U = <b class="big" id="st-uval">${fn(c.U, 3)}</b> W/(m²·K)</span><span>storis ${fn(c.t / 10, 1)} cm</span>`;
+    if (ref != null && kind !== 'floor') h += `<span>atskaitinė U(A++) ≤ ${fn(ref, 2)}: <span class="${c.U <= ref + 1e-9 ? 'ok' : 'no'}">${c.U <= ref + 1e-9 ? 'tenkina' : 'netenkina'}</span></span>`;
+    if (uE != null && kind === 'floor') h += `<span>su grunto įtaka (energinės klasės skaičiavime): ${fn(uE * (e.fF || 1), 3)}; atskaitinė U(A++) ≤ ${fn(ref * (e.fF || 1), 3)}: <span class="${e.uOk.floor ? 'ok' : 'no'}">${e.uOk.floor ? 'tenkina' : 'netenkina'}</span></span>`;
+    h += `</div><p class="mu">${g.custom ? 'Sluoksniai pakeisti rankomis.' : 'Numatytieji sluoksniai pagal projekto sprendimus (kokybės lygį).'} U skaičiuojama pagal STR 2.01.02:2016 (LST EN ISO 6946): U = 1 / (Rsi + Σ d/λ + Rse). λ – tipinės projektinės vertės; tikslinkite pagal gaminio deklaraciją.${K.note ? ' ' + esc(K.note) : ''}${kind === 'wall' && ex.upper ? ' Viršutinių aukštų fasadas gali skirtis – energijos skaičiavime vertinamas pagal fasado dalis.' : ''}</p>`;
+    return h;
+  }
+
+  function energyHtml(p) {
+    const E = S.energy ? S.energy(p) : null;
+    if (!E) return '<p class="mu">Energijos skaičiavimas šiam projektui negalimas (nėra šildomų patalpų).</p>';
+    const mark = (ok) => (ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>');
+    const lim = (r, k) => (r.need[k] == null ? '<span class="mu">netaikoma</span>' : `${r.unit} ${fn(r.need[k], r.id === 'henv' ? 0 : r.id === 'n50' ? 1 : 2)} ${mark(r.ok[k])}`);
+    let h = `<div class="row" style="align-items:center;gap:14px"><span class="st-cls" id="st-cls" style="background:${esc(E.color || '#555')}">${esc(E.cls)}</span><div><b>Preliminari energinio naudingumo klasė</b><br><span class="mu">Šildymas: ${esc(E.heat || '—')} · rekuperacija: ${E.recup ? 'yra' : 'nėra'}</span></div></div>
+      <div class="st-pre"><b>Preliminarus įvertinimas – ne sertifikatas.</b> ${esc(E.noteShort)}</div>
+      <table><thead><tr><th>Reikalavimas</th><th class="n">Dabar</th><th class="n">A+</th><th class="n">A++</th></tr></thead><tbody>${E.rows.map((r) => `<tr data-er="${r.id}"><td>${esc(r.name)}</td><td class="n">${esc(r.txt)}</td><td class="n">${lim(r, 'A+')}</td><td class="n">${lim(r, 'A++')}</td></tr>`).join('')}</tbody></table>
+      <h3>Atitvarų U vertės</h3><table><thead><tr><th>Atitvara</th><th class="n">Plotas, m²</th><th class="n">U, W/(m²·K)</th><th class="n">Atskaitinė U(A++)</th><th class="n">Nuostolių dalis</th><th></th></tr></thead><tbody>${E.u.map((x) => `<tr><td>${esc(x.name)}</td><td class="n">${fn(x.a, 1)}</td><td class="n">${fn(x.U, 3)}</td><td class="n">≤ ${fn(x.ref, 2)} ${mark(x.ok)}</td><td class="n">${x.share == null ? '—' : fn(x.share * 100, 0) + ' %'}</td><td>${x.kind ? `<button type="button" class="btn sm" data-st="tab" data-tab="${x.kind}">Sluoksniai</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
+    S.ENERGY_TARGETS.forEach((k) => {
+      const m = E.missing[k];
+      h += `<h3>Ko trūksta iki ${k}</h3>` + (m.length ? `<ul data-miss="${k}">${m.map((x) => `<li>${esc(x.txt)}<br><span class="mu">Ką daryti: ${esc(x.fix)}.</span></li>`).join('')}</ul>` : `<p class="ok" data-miss="${k}">Visi ${k} reikalavimai tenkinami.</p>`);
+    });
+    h += `<h3>Sandarumas</h3><label class="f">Projektinis arba išmatuotas n50, 1/h <span class="mu">(tuščia – programos prielaida: su rekuperacija 0,6, be jos 1,0)</span><input type="text" inputmode="decimal" data-st="n50" value="${E.n50Set ? fn(E.n50, 2) : ''}" placeholder="${fn(E.n50, 1)}" style="max-width:120px"></label>`;
+    if (E.improve.length) h += `<h3>Galimi patobulinimai</h3><ul>${E.improve.map((x) => `<li>${esc(x.name)} – ${x.cost >= 0 ? '+' : '−'}${eur(Math.abs(x.cost))}${x.to !== x.from ? `, klasė ${esc(x.from)} → ${esc(x.to)}` : ''}${x.dYear ? `, sutaupoma ~${eur(x.dYear)} per metus` : ''}</li>`).join('')}</ul><p class="mu">Patobulinimai taikomi skiltyje „Išorė“ (šiltinimas, šildymas, saulės elektrinė).</p>`;
+    return h;
+  }
+
+  function html(p, tab) {
+    tab = TABS.includes(tab) ? tab : 'wall';
+    return `<div class="statyb" data-tab="${tab}"><h2>Konstrukcijos ir energinė klasė</h2>
+      <p class="mu">Statybininko versija: tas pats projektas ir ta pati kaina kaip paprastoje versijoje – čia matomi ir keičiami konstrukcijų sluoksniai.</p>
+      <div class="st-tabs seg" role="tablist">${TABS.map((k) => `<button type="button" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-st="tab" data-tab="${k}">${esc(TAB_NAME[k])}</button>`).join('')}</div>
+      <div class="st-body">${tab === 'energy' ? energyHtml(p) : kindHtml(p, tab)}</div>
+      <div class="row" style="margin-top:14px;justify-content:flex-end">${N.View3D && N.View3D.prototype.statybSet ? '<button type="button" class="btn" data-st="cut3d">Rodyti 3D pjūvį su sluoksniais</button>' : ''}<button class="btn pri" value="ok">Uždaryti</button></div></div>`;
+  }
+
+  let cur = { app: null, tab: 'wall' };
+  let painting = false;
+  /** Perpiešia langą. Atidedama: keičiant lauką (change kyla ir iš blur) turinio negalima keisti to paties įvykio metu. */
+  function repaint() {
+    if (painting) return;
+    painting = true;
+    setTimeout(() => {
+      painting = false;
+      const f = document.getElementById('dlgf');
+      if (!f || !f.querySelector('.statyb') || !cur.app) return;
+      const d = f.closest('dialog'), sc = d.scrollTop, a = document.activeElement, key = a && f.contains(a) && a.dataset.st ? `[data-st="${a.dataset.st}"]` + (a.dataset.i != null ? `[data-i="${a.dataset.i}"]` : '') + (a.dataset.tab ? `[data-tab="${a.dataset.tab}"]` : '') : null;
+      f.innerHTML = html(cur.app.p, cur.tab);
+      d.scrollTop = sc;
+      const n = key && f.querySelector(key);
+      if (n && n.tagName !== 'INPUT') n.focus();
+    }, 0);
+  }
+  function changed(msg) {
+    const A = cur.app;
+    if (A.commit) A.commit();
+    repaint();
+    if (msg && A.toast) A.toast(msg);
+  }
+  function act(el, ev) {
+    const A = cur.app, p = A && A.p, a = el.dataset.st, kind = cur.tab;
+    if (!p) return;
+    if (a === 'tab') { cur.tab = el.dataset.tab; repaint(); return; }
+    if (a === 'cut3d') { const d = document.getElementById('dlg'); if (d && d.open) d.close('ok'); if (A.v3 && A.v3.statybSet) A.v3.statybSet({ cut: true, kind: S.KINDS[kind] ? kind : null }); return; }
+    if (a === 'n50') { if (ev !== 'change') return; S.setN50(p, el.value); changed(); return; }
+    if (!S.KINDS[kind]) return;
+    if (a === 'preset') {
+      if (ev !== 'change') return;
+      const r = S.applyPreset(p, kind, el.value);
+      if (!r.ok) { repaint(); if (A.toast) A.toast('Šis sprendimas netinka: ' + r.why + '.'); return; }
+      changed();
+      return;
+    }
+    if (a === 'reset') { S.reset(p, kind); changed('Grąžinti numatytieji sluoksniai.'); return; }
+    const g = S.get(p, kind), ls = g.layers.map((l) => Object.assign({}, l)), i = +el.dataset.i;
+    if (a === 'add') {
+      const at = Math.max(0, ls.findIndex((l) => l.main));
+      ls.splice(at + 1, 0, { m: 'vata', t: 50 });
+    } else if (a === 'del') { if (ls.length > 1) ls.splice(i, 1); } else if (a === 'up' || a === 'down') {
+      const j = a === 'up' ? i - 1 : i + 1;
+      if (j < 0 || j >= ls.length) return;
+      const x = ls[i]; ls[i] = ls[j]; ls[j] = x;
+    } else if (ev === 'change' && ls[i]) {
+      if (a === 'm') { const was = ls[i]; ls[i] = { m: el.value, t: was.t || 50 }; if (was.main) ls[i].main = true; if (was.frac) { ls[i].frac = was.frac; ls[i].m2 = was.m2; } if ((S.MATS[el.value] || {}).kind === 'mem') ls[i].t = 0; }
+      if (a === 't') { const v = num(el.value); if (!(v >= 0)) { repaint(); return; } ls[i].t = Math.min(2000, v); }
+      if (a === 'lam') { const v = num(el.value); if (!(v > 0)) { repaint(); return; } ls[i].lam = v; }
+      if (a === 'frac') { const v = num(el.value); if (!(v >= 0)) { repaint(); return; } if (v > 0) ls[i].frac = Math.min(90, v) / 100; else { delete ls[i].frac; delete ls[i].m2; } }
+    } else return;
+    S.set(p, kind, ls, g.preset);
+    changed();
+  }
+
+  S.html = html;
+  S.open = function (app, tab) {
+    app = app || N.App;
+    if (!app || !app.p || !app.dialog) return;
+    css();
+    cur = { app, tab: TABS.includes(tab) ? tab : cur.tab || 'wall' };
+    app.dialog(html(app.p, cur.tab));
+  };
+
+  /* ---------- Įėjimai (tik statybininko versijoje – builder-only) ---------- */
+  function wire() {
+    css();
+    const f = document.getElementById('dlgf');
+    if (f && !f._statyb) {
+      f._statyb = true;
+      f.addEventListener('click', (e) => { const b = e.target.closest('.statyb button[data-st]'); if (b) { e.preventDefault(); act(b, 'click'); } });
+      f.addEventListener('change', (e) => { const b = e.target.closest('.statyb [data-st]'); if (b && b.tagName !== 'BUTTON') act(b, 'change'); });
+      f.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest('.statyb input')) { e.preventDefault(); e.target.blur(); } }); // Enter neuždaro lango – tik įrašo lauką
+    }
+    const menu = document.getElementById('menu');
+    if (menu && !menu.querySelector('[data-m="statyb"]')) {
+      const b = document.createElement('button');
+      b.dataset.m = 'statyb'; b.className = 'builder-only';
+      b.title = 'Sienų, stogo, grindų, perdangų ir pamatų sluoksniai (medžiaga, storis, λ), U vertės ir preliminari energinė klasė';
+      b.textContent = 'Konstrukcijos: sluoksniai, U vertės, energinė klasė';
+      const after = menu.querySelector('[data-m="pro"]');
+      if (after && after.nextSibling) menu.insertBefore(b, after.nextSibling); else menu.appendChild(b);
+      b.addEventListener('click', () => S.open(N.App));
+    }
+    if (!document._statybClick) {
+      document._statybClick = true;
+      document.addEventListener('click', (e) => { const b = e.target.closest('[data-statyb]'); if (b) { e.preventDefault(); S.open(N.App, b.dataset.statyb); } });
+    }
+    // skiltis „Išorė → Konstrukcija“: mygtukas po pasirinkimais (skydelį piešia app.js – čia tik papildoma po nupiešimo)
+    const A = N.App;
+    if (A && A.renderPanel && !A._statybWrap) {
+      A._statybWrap = true;
+      const rp = A.renderPanel;
+      A.renderPanel = function () { const r = rp.apply(this, arguments); try { panelHook(); } catch (e) { /* skydelio papildymas neprivalomas */ } return r; };
+      panelHook();
+    }
+  }
+  function panelHook() {
+    const sel = document.querySelector('#panel #f-struct');
+    if (!sel) return;
+    const box = sel.closest('label').parentNode;
+    if (box.querySelector('[data-statyb]')) return;
+    const d = document.createElement('div');
+    d.className = 'row builder-only';
+    d.innerHTML = '<button type="button" class="btn" data-statyb="wall" title="Sluoksniai (medžiaga, storis, λ), tipiniai sprendimai ir U vertės">Sluoksniai ir U vertės</button><button type="button" class="btn" data-statyb="energy" title="Preliminari energinė klasė ir ko trūksta iki A+ / A++">Energinė klasė: ko trūksta</button>';
+    box.appendChild(d);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
+  window.addEventListener('load', wire);
+})();
