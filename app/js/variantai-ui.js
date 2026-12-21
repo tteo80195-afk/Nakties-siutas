@@ -23,7 +23,7 @@
 .vk-kort canvas{width:100%;aspect-ratio:1;border-radius:var(--r-sm,6px);background:var(--soft2,#f5f6f8)}
 .vk-kort b{font-weight:600;font-size:var(--fs-sm,12.5px);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .vk-kaina{font-size:var(--fs-sm,12.5px);color:var(--ink2,#424955)}
-.vk-zen{justify-self:start;font-size:var(--fs-xs,11px);font-weight:600;background:var(--good,#0f9d58);color:#fff;border-radius:var(--r-pill,999px);padding:1px 8px}.vk-lyg{font-size:var(--fs-xs,11px);color:var(--mut,#5d6573)}
+.vk-zen{justify-self:start;font-size:var(--fs-xs,11px);font-weight:600;background:var(--good,#0f9d58);color:#fff;border-radius:var(--r-pill,999px);padding:1px 8px}.vk-tip{justify-self:start;font-size:var(--fs-xs,11px);background:var(--neutral-bg,#eef0f3);color:var(--ink2,#424955);border-radius:var(--r-pill,999px);padding:1px 8px}.vk-lyg{font-size:var(--fs-xs,11px);color:var(--mut,#5d6573)}
 .vk-det{border:1px solid var(--line,#e4e6eb);background:var(--card,#fff);border-radius:var(--r-lg,16px);padding:var(--sp-4,16px);display:grid;grid-template-columns:minmax(220px,380px) 1fr;gap:var(--sp-4,16px)}
 .vk-det[hidden]{display:none}
 .vk-vaizdas{aspect-ratio:1;border-radius:var(--r-md,10px);background:var(--soft2,#f5f6f8);overflow:hidden;position:relative}
@@ -130,6 +130,7 @@
         const real = r.saltinis.tipas === 'informatorius';
         b.append(c, el('b', '', esc(r.pavadinimas)), el('span', 'vk-kaina', esc(priceTxt(r))), el('span', 'vk-lyg', (r.kainosLygis ? esc(V.LYGIAI[r.kainosLygis]) : '') + (real && r.saltinis.parduotuve ? ' · ' + esc(r.saltinis.parduotuve) : '')));
         if (real) b.insertBefore(el('span', 'vk-zen', 'Tikras gaminys'), c.nextSibling);
+        else if (r.saltinis.tipas === 'procedurinis') b.insertBefore(el('span', 'vk-tip', 'Tipinis variantas'), c.nextSibling);
         b.onclick = () => openDet(r.id);
         sar.appendChild(b); if (!io || i < PAGE) paint(c); else io.observe(c);
       });
@@ -149,6 +150,7 @@
         (v.spalvos || []).length ? ['Spalva', v.spalvos.join(', ')] : null, (v.medziagos || []).length ? ['Medžiaga', v.medziagos.join(', ')] : null,
         ...Object.keys(p).filter((k) => !/^(lizdai|medziaga)$/.test(k)).map((k) => [k[0].toUpperCase() + k.slice(1), p[k]]),
         ['Kaina', priceTxt(r)], r.kainosLygis ? ['Kainos lygis', V.LYGIAI[r.kainosLygis]] : null, (r.stiliai || []).length ? ['Stiliai', r.stiliai.map((s) => V.STILIAI[s] || s).join(', ')] : null,
+        r.saltinis.tipas === 'procedurinis' ? ['Tipinis variantas', 'tipinis pasirinkimas pagal programos modelį ir kainyną, ne konkretus gaminys'] : null,
         r.saltinis.tipas === 'informatorius' ? ['Tikras gaminys', 'taip – ' + (r.saltinis.parduotuve || 'parduotuvė') + (r.saltinis.data ? ', kaina patikrinta ' + r.saltinis.data : '')] : ['Šaltinis', 'projekto kainynas'],
         r.saltinis.tipas === 'informatorius' && r.vizualas && r.vizualas.ekvivalentas ? ['3D ir modelio kaina', 'artimiausias programos modelio variantas (tipas, matmenys, spalva); parduotuvės kaina rodoma aukščiau'] : null,
         r.taikymas && (r.taikymas.netaikoma || []).length ? ['Pastaba', 'Programos modelyje šiuo metu netaikoma: ' + r.taikymas.netaikoma.join(', ')] : null,
