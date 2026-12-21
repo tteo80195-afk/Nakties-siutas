@@ -20,7 +20,26 @@
   const typeOf = (k) => 'secret-' + (k === 'hatch' ? 'wall' : k);
   const room = (p, id) => p.rooms.find((r) => r.id === id) || null;
   /** Kambario durys (angos jo sienose). */
-  const doorsOf = (p, r) => N.levelGeom(p, r.level).openings.filter((x) => x.o.kind === 'door' && x.wall && (x.wall.rooms || []).includes(r.id));
+  /** N1: sienos atkarpa [lo, hi] (cm nuo a), kurią liečia kambario q kraštinės (ištisinė siena gali eiti pro kelis kambarius). */
+  const spanOf = (w, q) => {
+    const L = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], tol = (w.t || 12) / 2 + 3;
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < q.pts.length; i++) {
+      const A = q.pts[i], B = q.pts[(i + 1) % q.pts.length];
+      const off = (P) => Math.abs((P[0] - w.a[0]) * u[1] - (P[1] - w.a[1]) * u[0]), at = (P) => (P[0] - w.a[0]) * u[0] + (P[1] - w.a[1]) * u[1];
+      if (off(A) > tol || off(B) > tol) continue;
+      lo = Math.min(lo, at(A), at(B)); hi = Math.max(hi, at(A), at(B));
+    }
+    return [Math.max(0, lo), Math.min(L, hi)];
+  };
+  /** Kambario q kaimynas ištisinės sienos w vietoje „along“ (vidaus kambarys kitoje pusėje) arba null. */
+  const sideRoom = (p, w, q, along) => {
+    const ids = (w.rooms || []).filter((id) => id !== q.id);
+    for (const id of ids) { const o = room(p, id); if (!o || N.isOutdoor(o)) continue; const sp = spanOf(w, o); if (along >= sp[0] - 1 && along <= sp[1] + 1) return o; }
+    return null;
+  };
+  // N1: kambario durys – tik tos, kurios yra JO sienos atkarpoje (ne bet kur ištisinėje sienoje, kurią jis liečia)
+  const doorsOf = (p, r) => N.levelGeom(p, r.level).openings.filter((x) => { if (x.o.kind !== 'door' || !x.wall || !(x.wall.rooms || []).includes(r.id)) return false; const sp = spanOf(x.wall, r); return x.along >= sp[0] - 1 && x.along <= sp[1] + 1; });
   const indoor = (p, id) => { const q = room(p, id); return q && !N.isOutdoor(q); };
   /** Vidinis taškas liukui: centras arba artimas viršūnei taškas kambario viduje. */
   function inner(r) {
@@ -43,16 +62,16 @@
     if (kind === 'hatch') {
       const c = inner(r);
       r.hatch = r.hatch && G.inPoly([r.hatch.x, r.hatch.y], r.pts) ? r.hatch : { x: Math.round(c[0]), y: Math.round(c[1]), w: 80, d: 80 };
-      const rm = ds.filter((x) => free(x) && (x.wall.rooms || []).length === 2 && x.wall.rooms.every((id) => indoor(p, id)));
+      const rm = ds.filter((x) => free(x) && !!sideRoom(p, x.wall, r, x.along));
       if (rm.length) { const ids = new Set(rm.map((x) => x.o.id)); p.openings = p.openings.filter((o) => !ids.has(o.id)); msgs.push(t('pašalintos vidaus durys: {n} – įėjimas per grindų liuką', { n: rm.length })); }
       if (!p.levels.some((l) => l.idx === r.level + 1)) msgs.push(t('virš kambario nėra aukšto – liukas bus lubose'));
       return { ok: true, msgs };
     }
     delete r.hatch;
     const ty = typeOf(kind), dt = DT[ty];
-    const other = (x) => room(p, x.wall.rooms.find((id) => id !== r.id));
+    const other = (x) => sideRoom(p, x.wall, r, x.along); // N1: kaimynas šios durų vietos atkarpoje
     const owned = ds.filter(mine);
-    const inn = owned.length ? owned : ds.filter((x) => free(x) && (x.wall.rooms || []).length === 2 && !(other(x) || {}).secret); // durys į kitą slaptą kambarį – lieka jo
+    const inn = owned.length ? owned : ds.filter((x) => free(x) && !!other(x) && !other(x).secret); // durys į kitą slaptą kambarį – lieka jo
     if (inn.length) {
       inn.forEach((x) => { x.o.type = ty; x.o.secretOf = r.id; x.o.w = Math.min(Math.max(x.o.w, 70), 120); x.o.h = dt.h; });
       return { ok: true, msgs, door: inn[0].o.id };
@@ -60,27 +79,21 @@
     // durų nėra – nauja sienoje prie kito vidaus kambario (pirmiausia ne slapto, tada slapto), tik paskui – išorinėje; vieta be kitų angų
     const g = N.levelGeom(p, r.level);
     const own = g.walls.filter((w) => (w.rooms || []).includes(r.id) && w.kind !== 'fence' && G.dist(w.a, w.b) >= 90);
-    const inR = (w) => w.rooms.length === 2 && w.rooms.every((id) => indoor(p, id));
+    // N1: siena „vidinė“, jei JOS ATKARPOJE prie slapto kambario kitoje pusėje yra vidaus kambarys (ištisinė siena gali liesti 3+ kambarius)
+    const inR = (w) => { const sp = spanOf(w, r); return !!sideRoom(p, w, r, (sp[0] + sp[1]) / 2) || (w.rooms || []).filter((id) => id !== r.id).some((id) => indoor(p, id) && (() => { const o2 = spanOf(w, room(p, id)); return Math.min(sp[1], o2[1]) - Math.max(sp[0], o2[0]) > 60; })()); };
     const rank = (w) => (inR(w) ? (w.rooms.every((id) => id === r.id || !room(p, id).secret) ? 0 : 1) : 2);
     const W0 = Math.min(dt.w, 90);
     /** Laisva vieta sienoje (cm nuo a) plotiui ow – arčiausiai vidurio, ne ant kitų angų (±10 cm). */
-    /** N1: sienos atkarpa [lo, hi] (cm nuo a), kurią liečia kambario q kraštinės (ištisinė siena gali eiti pro kelis kambarius). */
-    const span = (w, q) => {
-      const L = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], tol = (w.t || 12) / 2 + 3;
-      let lo = Infinity, hi = -Infinity;
-      for (let i = 0; i < q.pts.length; i++) {
-        const A = q.pts[i], B = q.pts[(i + 1) % q.pts.length];
-        const off = (P) => Math.abs((P[0] - w.a[0]) * u[1] - (P[1] - w.a[1]) * u[0]), at = (P) => (P[0] - w.a[0]) * u[0] + (P[1] - w.a[1]) * u[1];
-        if (off(A) > tol || off(B) > tol) continue;
-        lo = Math.min(lo, at(A), at(B)); hi = Math.max(hi, at(A), at(B));
-      }
-      return [Math.max(0, lo), Math.min(L, hi)];
-    };
+    const span = spanOf;
     const spot = (w, ow) => {
       const L = G.dist(w.a, w.b), busy = g.openings.filter((x) => x.wall === w).map((x) => [x.along - x.o.w / 2 - 10, x.along + x.o.w / 2 + 10]);
       // N1: vieta – tik ten, kur siena liečia IR slaptą kambarį, IR kitą (vidaus) kambarį; išorinėje – kur liečia slaptą
       let [lo, hi] = span(w, r);
-      if (inR(w)) { const q = room(p, w.rooms.find((id) => id !== r.id)); if (q) { const o2 = span(w, q); lo = Math.max(lo, o2[0]); hi = Math.min(hi, o2[1]); } }
+      if (inR(w)) { // atkarpa, kur liečia ir slaptą, ir bent vieną kitą vidaus kambarį (imamas ilgiausias bendras ruožas)
+        let bl = null;
+        for (const id of (w.rooms || []).filter((x) => x !== r.id)) { const q = room(p, id); if (!q || N.isOutdoor(q)) continue; const o2 = span(w, q), a2 = Math.max(lo, o2[0]), b2 = Math.min(hi, o2[1]); if (b2 - a2 > (bl ? bl[1] - bl[0] : 0)) bl = [a2, b2]; }
+        if (bl) { lo = bl[0]; hi = bl[1]; }
+      }
       if (!(hi - lo >= ow + 30)) return null;
       for (let d = 0; d <= L / 2; d += 10) for (const s of [(lo + hi) / 2 - d, (lo + hi) / 2 + d]) {
         if (s - ow / 2 < lo + 15 || s + ow / 2 > hi - 15) continue;
