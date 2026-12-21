@@ -1,0 +1,280 @@
+/* Namo konfigūratorius – „VISKAS NAMUOSE / Architektūra“ (P): plano ir konstrukcijos bruožai patalpos skydelyje.
+   Įkeliamas po p-erdves.js (naudoja tuštumą 'void', N.voidRails, N.VOID_OPEN).
+
+   1) Dvigubas aukštis (r – apatinio aukšto patalpa): viršutiniame aukšte virš r sukuriama tuštuma { type: 'void', dblOf: r.id }.
+      Viršutinio aukšto patalpos, užeinančios ant r, apkarpomos (stačiakampės / stačiakampių sudėties – tiksliai, ląstelių metodu);
+      jų baldai ir vidaus angos tuštumos viduje pašalinami. Viršutinio aukšto nėra – pridedamas (kontūras nukopijuojamas kaip neįrengta pastogė).
+      Kas toliau vyksta – p-erdves.js / b5-erdves.js: perdangos virš r nėra (D.slabs, sąmata), lubų nėra (3D dvigubas aukštis, lubų apdaila
+      sąmatoje be tuštumos dalies), tuštumos kraštas prie atvirų patalpų – turėklas (LAI-05), prie kitų – siena.
+      Išjungus – tuštuma vėl tampa patalpa (perdanga grįžta).
+   2) Antresolė (galerija dvigubo aukščio patalpoje): tuštuma padalinama – prie pasirinktos sienos (viršuje / apačioje / kairėje / dešinėje plane)
+      juosta nurodyto gylio tampa patalpa { type: 'mezz', mezzOf: r.id } su grindimis ir perdanga, likusi dalis – tuštuma; atviras antresolės
+      kraštas – turėklas (N.VOID_OPEN.mezz). Laiptai į antresolę – tiesūs laiptai { mezzOf: r.id } tuštumos dalyje, viršus – ties antresolės kraštu
+      (turėkle ties laiptų viršumi paliekamas tarpas). Plotas – naudingasis (antresolė yra grindys).
+   Laukai (schema.js nested): rooms[].dblOf, rooms[].mezzOf, rooms[].mezzSide, items[].mezzOf. Visa – pasirinktinai (šablonai nekeičiami). */
+(function () {
+  const N = (window.N = window.N || {});
+  if (!N.ROOM_TYPES) return;
+  const G = N.G;
+  N.ROOM_TYPES.mezz = { name: 'Antresolė (galerija)', c: '#f6ecd6', floor: 'fl-oak-natural', wall: 'paint-white', hint: 'Antresolė: dalinis aukštas dvigubo aukščio patalpoje, atviras kraštas – su turėklu' };
+  if (N.ROOM_ORDER && !N.ROOM_ORDER.includes('mezz')) { const i = N.ROOM_ORDER.indexOf('void'); if (i >= 0) N.ROOM_ORDER.splice(i, 0, 'mezz'); else N.ROOM_ORDER.push('mezz'); }
+  if (N.VOID_OPEN) N.VOID_OPEN.mezz = 1;
+
+  const SIDES = { n: 'viršuje', s: 'apačioje', w: 'kairėje', e: 'dešinėje' };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const t = (s, o) => (N.t ? N.t(s, o) : s);
+
+  /* ---------- Stačiakampių daugiakampių atimtis (ląstelių metodu) ---------- */
+  const ortho = (P) => P.length >= 4 && P.every((a, i) => { const b = P[(i + 1) % P.length]; return Math.abs(a[0] - b[0]) < 0.01 || Math.abs(a[1] - b[1]) < 0.01; });
+  const uniq = (a) => [...new Set(a.map((v) => Math.round(v * 100) / 100))].sort((x, y) => x - y);
+  /** A \ B (abu stačiakampiai daugiakampiai) → { loops: [[pts]], area (cm²) } arba null, jei lieka skylė (B A viduje). */
+  function orthoDiff(A, B) {
+    const xs = uniq(A.map((v) => v[0]).concat(B.map((v) => v[0]))), ys = uniq(A.map((v) => v[1]).concat(B.map((v) => v[1])));
+    const E = new Map(), K = (a, b) => a[0] + ',' + a[1] + '>' + b[0] + ',' + b[1];
+    let area = 0;
+    for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) {
+      const c = [(xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2];
+      if (!G.inPoly(c, A) || G.inPoly(c, B)) continue;
+      area += (xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j]);
+      const q = [[xs[i], ys[j]], [xs[i + 1], ys[j]], [xs[i + 1], ys[j + 1]], [xs[i], ys[j + 1]]];
+      for (let k = 0; k < 4; k++) {
+        const a = q[k], b = q[(k + 1) % 4], rk = K(b, a);
+        if (E.has(rk)) E.delete(rk); else E.set(K(a, b), [a, b]);
+      }
+    }
+    const from = new Map();
+    E.forEach((e) => { const k = e[0][0] + ',' + e[0][1]; (from.get(k) || from.set(k, []).get(k)).push(e); });
+    const loops = [];
+    const used = new Set();
+    E.forEach((e0) => {
+      if (used.has(e0)) return;
+      const loop = []; let e = e0, guard = 0;
+      while (e && !used.has(e) && guard++ < 10000) {
+        used.add(e); loop.push(e[0]);
+        const nx = (from.get(e[1][0] + ',' + e[1][1]) || []).filter((q) => !used.has(q));
+        e = nx[0];
+      }
+      // tiesėje esančios tarpinės viršūnės pašalinamos
+      const s = loop.filter((v, i) => { const a = loop[(i + loop.length - 1) % loop.length], b = loop[(i + 1) % loop.length]; return !((a[0] === v[0] && v[0] === b[0]) || (a[1] === v[1] && v[1] === b[1])); });
+      if (s.length >= 4) loops.push(s);
+    });
+    if (!loops.length) return { loops: [], area: 0 };
+    const sgn = Math.sign(G.area([[xs[0], ys[0]], [xs[1], ys[0]], [xs[1], ys[1]], [xs[0], ys[1]]]));
+    if (loops.some((l) => Math.sign(G.area(l)) !== sgn)) return null; // skylė
+    return { loops, area };
+  }
+  /** Ar daugiakampiai persidengia (ne tik liečiasi). */
+  function overlaps(A, B) {
+    const a = G.bbox(A), b = G.bbox(B);
+    if (a.x1 <= b.x0 + 1 || b.x1 <= a.x0 + 1 || a.y1 <= b.y0 + 1 || b.y1 <= a.y0 + 1) return false;
+    if (ortho(A) && ortho(B)) { const d = orthoDiff(A, B); return !d || d.area < G.absArea(A) - 50; }
+    const ins = (P, Q) => P.some((v) => G.inPoly(v, Q) && !Q.some((w, k) => G.proj(w, Q[(k + 1) % Q.length], v).d < 1));
+    return ins(A, B) || ins(B, A) || G.inPoly(G.centroid(A), B) || G.inPoly(G.centroid(B), A);
+  }
+  const same = (A, B) => A.length === B.length && A.every((v) => B.some((w) => Math.abs(v[0] - w[0]) < 1 && Math.abs(v[1] - w[1]) < 1));
+  const inset = (P, d) => { const c = G.centroid(P); return (q) => { const dx = c[0] - q[0], dy = c[1] - q[1], L = Math.hypot(dx, dy) || 1; return [q[0] + (dx / L) * d, q[1] + (dy / L) * d]; }; };
+  const rectOf = (r) => (r.pts.length === 4 && ortho(r.pts) ? G.bbox(r.pts) : null);
+  const orient = (pts, like) => (Math.sign(G.area(pts)) === Math.sign(G.area(like)) ? pts : pts.slice().reverse());
+
+  /* ---------- Būsena ---------- */
+  const A = (N.Arch = N.Arch || {});
+  A.orthoDiff = orthoDiff;
+  /** Tuštuma virš r (sukurta „Dvigubas aukštis“ arba nubraižyta ranka ir dengianti r). */
+  A.dblVoid = (p, r) => p.rooms.find((q) => q.level === r.level + 1 && N.isVoid(q) && q.dblOf === r.id) || null;
+  A.isDbl = (p, r) => !!A.dblVoid(p, r) || (N.voidOver && N.voidOver(p, r) >= G.absArea(r.pts) / 1e4 * 0.98);
+  A.mezzOf = (p, r) => p.rooms.find((q) => q.level === r.level + 1 && q.type === 'mezz' && q.mezzOf === r.id) || null;
+  A.mezzStair = (p, r) => (p.items || []).find((it) => it.mezzOf === r.id && (it.level || 0) === r.level) || null;
+
+  /** Dvigubas aukštis įjungiamas / išjungiamas. Grąžina { ok } arba { err } (tekstas vartotojui). */
+  A.setDbl = (app, r, on) => {
+    const p = app.p, up = r.level + 1;
+    if (!on) {
+      p.rooms.forEach((q) => {
+        if (q.level !== up) return;
+        if (q.dblOf === r.id && N.isVoid(q)) { q.type = 'room'; q.name = 'Patalpa'; delete q.dblOf; }
+        if (q.mezzOf === r.id) { delete q.mezzOf; delete q.mezzSide; }
+      });
+      p.items = (p.items || []).filter((it) => it.mezzOf !== r.id);
+      // antresolė lieka patalpa (tipas „Antresolė“), buvusi tuštuma – patalpa su perdanga
+      return { ok: true };
+    }
+    if (A.dblVoid(p, r)) return { ok: true };
+    if (N.isOutdoor(r) || (N.isSpace && N.isSpace(r))) return { err: t('Dvigubas aukštis – tik vidaus patalpai.') };
+    if (r.level < 0) return { err: t('Rūsio patalpai dvigubo aukščio nedarome – virš jos pirmas aukštas.') };
+    let added = false;
+    if (!N.getLevel(p, up)) {
+      if (up > N.LEVEL_RANGE.max) return { err: t('Daugiau aukštų pridėti negalima.') };
+      p.levels.push({ idx: up, height: 270, slab: 30 });
+      N.sortLevels(p);
+      const g = N.levelGeom(p, r.level);
+      g.loops.forEach((loop, i) => {
+        if (i > 0 && G.area(loop) * G.area(g.loops[0]) < 0) return;
+        p.rooms.push({ id: N.uid('r'), level: up, type: 'attic', name: 'Pastogė', pts: G.ccw(loop).map((v) => [v[0], v[1]]) });
+      });
+      added = true;
+    }
+    // viršutinio aukšto patalpos virš r – apkarpomos (pirmiau patikrinama, ar visas pavyks)
+    const ups = p.rooms.filter((q) => q.level === up && !N.isOutdoor(q) && q.pts.length >= 3 && overlaps(q.pts, r.pts));
+    const plan = [];
+    for (const q of ups) {
+      if (same(q.pts, r.pts)) { plan.push({ q, del: true }); continue; }
+      if (!ortho(q.pts) || !ortho(r.pts)) return { err: t('Virš patalpos esančios „{n}“ automatiškai apkarpyti nepavyko (ne stačiakampė). Nubraižykite tuštumą viršutiniame aukšte ranka.', { n: q.name || '' }) };
+      const d = orthoDiff(q.pts, r.pts);
+      if (!d) return { err: t('Patalpa „{n}“ viršuje apgaubia šią patalpą iš visų pusių – tuštuma liktų jos viduje. Pirmiau padalinkite ją arba nubraižykite tuštumą ranka.', { n: q.name || '' }) };
+      plan.push({ q, loops: d.loops });
+    }
+    const delIds = new Set();
+    plan.forEach(({ q, del, loops }) => {
+      if (del || !loops.length) { delIds.add(q.id); return; }
+      q.pts = orient(loops[0], q.pts);
+      loops.slice(1).forEach((l) => p.rooms.push(Object.assign(N.clone(q), { id: N.uid('r'), pts: orient(l, q.pts) })));
+    });
+    if (delIds.size) p.rooms = p.rooms.filter((q) => !delIds.has(q.id));
+    // baldai ir vidaus angos tuštumos viduje (išorės sienų angos lieka – jos kontūre)
+    const inn = inset(r.pts, 8), core = r.pts.map(inn);
+    const inside = (x, y) => G.inPoly([x, y], core);
+    p.items = (p.items || []).filter((it) => !((it.level || 0) === up && inside(it.x, it.y)));
+    p.openings = (p.openings || []).filter((o) => !(o.level === up && inside(o.x, o.y)));
+    p.rooms.push({ id: N.uid('r'), level: up, type: 'void', name: 'Dvigubas aukštis', pts: r.pts.map((v) => [v[0], v[1]]), dblOf: r.id });
+    return { ok: true, added };
+  };
+
+  /** Antresolė: side n|s|w|e (plane – viršuje, apačioje, kairėje, dešinėje), depth cm. r – stačiakampė, su dvigubu aukščiu. */
+  A.setMezz = (app, r, side, depth) => {
+    const p = app.p, b = rectOf(r);
+    if (!b) return { err: t('Antresolė kol kas – tik stačiakampėje patalpoje.') };
+    if (!A.dblVoid(p, r)) { const res = A.setDbl(app, r, true); if (res.err) return res; }
+    A.clearMezz(p, r);
+    const v = A.dblVoid(p, r);
+    side = SIDES[side] ? side : 'n';
+    const span = side === 'n' || side === 's' ? b.h : b.w;
+    const dep = Math.round(N.clamp(+depth || Math.round(span / 3 / 10) * 10, 120, span - 100));
+    if (span < 220) return { err: t('Patalpa per maža antresolei (reikia ≥ 2,2 m).') };
+    const R = (x0, y0, x1, y1) => orient([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], r.pts);
+    let m, rest;
+    if (side === 'n') { m = R(b.x0, b.y0, b.x1, b.y0 + dep); rest = R(b.x0, b.y0 + dep, b.x1, b.y1); }
+    else if (side === 's') { m = R(b.x0, b.y1 - dep, b.x1, b.y1); rest = R(b.x0, b.y0, b.x1, b.y1 - dep); }
+    else if (side === 'w') { m = R(b.x0, b.y0, b.x0 + dep, b.y1); rest = R(b.x0 + dep, b.y0, b.x1, b.y1); }
+    else { m = R(b.x1 - dep, b.y0, b.x1, b.y1); rest = R(b.x0, b.y0, b.x1 - dep, b.y1); }
+    v.pts = rest;
+    p.rooms.push({ id: N.uid('r'), level: r.level + 1, type: 'mezz', name: 'Antresolė', pts: m, mezzOf: r.id, mezzSide: side });
+    return { ok: true, depth: dep, side };
+  };
+  /** Antresolė pašalinama (vėl visa tuštuma). */
+  A.clearMezz = (p, r) => {
+    const m = A.mezzOf(p, r), v = A.dblVoid(p, r);
+    if (!m) return;
+    p.rooms = p.rooms.filter((q) => q !== m);
+    if (v) v.pts = r.pts.map((q) => [q[0], q[1]]);
+    p.items = (p.items || []).filter((it) => it.mezzOf !== r.id);
+  };
+  /** Tiesūs laiptai į antresolę: tuštumos dalyje, prie sienos, viršus – ties antresolės kraštu. */
+  A.addMezzStair = (app, r) => {
+    const p = app.p, m = A.mezzOf(p, r), b = rectOf(r), def = N.ITEMS && N.ITEMS['stairs-straight'];
+    if (!m || !b || !def) return { err: t('Pirmiau pridėkite antresolę.') };
+    p.items = (p.items || []).filter((it) => it.mezzOf !== r.id);
+    const mb = G.bbox(m.pts), w = def.w;
+    const it = { id: N.uid('i'), cat: 'stairs-straight', level: r.level, w, d: def.d, x: 0, y: 0, rot: 0, mezzOf: r.id };
+    it.d = (N.stairFit ? N.stairFit(it, p).d : def.d) || def.d;
+    const s = m.mezzSide;
+    // atstumas nuo šoninės sienos (kairė plane; antresolei kairėje / dešinėje – viršutinė): pusė sienos storio + 3 cm
+    const sa = s === 'n' || s === 's' ? [b.x0, b.y0] : [b.x0, b.y0], sb = s === 'n' || s === 's' ? [b.x0, b.y1] : [b.x1, b.y0];
+    const g = 3 + N.levelGeom(p, r.level).walls.filter((wl) => wl.kind !== 'fence' && G.proj(sa, sb, wl.a).d < 2 && G.proj(sa, sb, wl.b).d < 2).reduce((mx, wl) => Math.max(mx, (wl.t || 20) / 2), 10);
+    let free;
+    if (s === 'n') { free = b.y1 - mb.y1; Object.assign(it, { rot: 0, x: b.x0 + g + w / 2, y: mb.y1 + it.d / 2 }); }
+    else if (s === 's') { free = mb.y0 - b.y0; Object.assign(it, { rot: 180, x: b.x0 + g + w / 2, y: mb.y0 - it.d / 2 }); }
+    else if (s === 'w') { free = b.x1 - mb.x1; Object.assign(it, { rot: 270, x: mb.x1 + it.d / 2, y: b.y0 + g + w / 2 }); }
+    else { free = mb.x0 - b.x0; Object.assign(it, { rot: 90, x: mb.x0 - it.d / 2, y: b.y0 + g + w / 2 }); }
+    if (free < it.d + 60) return { err: t('Laiptai ({d} m) netelpa po antresole – sumažinkite antresolės gylį arba rinkitės sraigtinius laiptus.', { d: N.fmtN ? N.fmtN(it.d / 100, 2) : it.d / 100 }) };
+    it.x = Math.round(it.x); it.y = Math.round(it.y);
+    p.items.push(it);
+    return { ok: true, item: it };
+  };
+  /** Laiptų į antresolę viršaus atkarpa (turėkle paliekamas tarpas). */
+  A.stairGaps = (p, li) => (p.items || []).filter((it) => it.mezzOf && (it.level || 0) === li - 1 && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs).map((it) => {
+    const a = ((it.rot || 0) * Math.PI) / 180, w = N.itemDims ? N.itemDims(it).w : it.w, d = N.itemDims ? N.itemDims(it).d : it.d;
+    const L = G.rot([-w / 2, -d / 2], a), R2 = G.rot([w / 2, -d / 2], a);
+    return { a: [it.x + L[0], it.y + L[1]], b: [it.x + R2[0], it.y + R2[1]] };
+  });
+
+  // turėklai: atkarpa ties laiptų į antresolę viršumi išpjaunama (tik laiptams su mezzOf – kiti projektai nekinta)
+  if (N.voidRails && !N.voidRails._arch) {
+    const base = N.voidRails;
+    N.voidRails = (p, li) => {
+      const rs = base(p, li), gaps = A.stairGaps(p, li);
+      if (!gaps.length) return rs;
+      const out = [];
+      rs.forEach((q) => {
+        let parts = [[0, 1]];
+        const L = G.dist(q.a, q.b);
+        gaps.forEach((gp) => {
+          if (G.proj(q.a, q.b, gp.a).d > 3 || G.proj(q.a, q.b, gp.b).d > 3) return;
+          let t0 = G.proj(q.a, q.b, gp.a).tc, t1 = G.proj(q.a, q.b, gp.b).tc;
+          if (t0 > t1) [t0, t1] = [t1, t0];
+          parts = parts.flatMap(([u0, u1]) => (t1 <= u0 || t0 >= u1 ? [[u0, u1]] : [[u0, t0], [t1, u1]].filter(([x, y]) => (y - x) * L > 5)));
+        });
+        parts.forEach(([u0, u1]) => out.push(Object.assign({}, q, { a: [q.a[0] + (q.b[0] - q.a[0]) * u0, q.a[1] + (q.b[1] - q.a[1]) * u0], b: [q.a[0] + (q.b[0] - q.a[0]) * u1, q.a[1] + (q.b[1] - q.a[1]) * u1] })));
+      });
+      return out;
+    };
+    N.voidRails._arch = true;
+    N.voidRailLen = (p) => p.levels.reduce((s, l) => s + N.voidRails(p, l.idx).reduce((m, q) => m + G.dist(q.a, q.b) / 100, 0), 0);
+  }
+
+  /* ---------- Skydelis (app.js panelRoom) ---------- */
+  A.roomPanelHTML = (app, r) => {
+    const p = app.p;
+    if (N.isOutdoor(r)) return '';
+    if (N.isVoid(r) && r.dblOf) {
+      const lo = p.rooms.find((q) => q.id === r.dblOf);
+      return `<div data-arch="info"><h2>Dvigubas aukštis</h2><p class="mu">Atvira erdvė virš „${esc(lo ? lo.name : '')}“: perdangos ir lubų nėra, kraštas prie atvirų patalpų – su turėklu.</p>${lo && !app.locked ? `<div class="row"><button class="btn sm" data-arch="goroom" data-room="${esc(lo.id)}">Rodyti apatinę patalpą</button></div>` : ''}</div>`;
+    }
+    if (r.type === 'mezz') return `<div data-arch="info"><h2>Antresolė</h2><p class="mu">Galerija dvigubo aukščio patalpoje: grindys ir perdanga yra, atviras kraštas – su turėklu (1 m). Laiptai – apatinėje patalpoje.</p></div>`;
+    if ((N.isSpace && N.isSpace(r)) || r.level < 0) return '';
+    const on = A.isDbl(p, r), up = N.getLevel(p, r.level + 1), own = !!A.dblVoid(p, r), mz = A.mezzOf(p, r), st = A.mezzStair(p, r), rect = !!rectOf(r);
+    let h = `<div data-arch="room"><h2>Erdvė virš patalpos</h2>`;
+    h += `<div class="seg"><button class="${on ? '' : 'on'}" data-arch="dbl0"${app.locked ? ' disabled' : ''}>Įprastos lubos</button><button class="${on ? 'on' : ''}" data-arch="dbl1"${app.locked ? ' disabled' : ''} title="Viršutiniame aukšte virš patalpos – tuštuma: be perdangos ir lubų, su turėklu">Dvigubas aukštis</button></div>`;
+    if (!on) h += `<p class="mu" style="margin:6px 0 0">${up ? t('Virš patalpos – {l}: įjungus, perdanga virš patalpos pašalinama, viršutinės patalpos apkarpomos.', { l: N.levelName(r.level + 1).toLowerCase() }) : t('Viršutinio aukšto nėra – įjungus bus pridėtas aukštas (kontūras – neįrengta pastogė).')}</p>`;
+    else if (!own) h += `<p class="mu" style="margin:6px 0 0">Tuštuma viršutiniame aukšte nubraižyta ranka.</p>`;
+    if (on && own) {
+      if (!rect) h += `<p class="mu" style="margin:6px 0 0">Antresolė – tik stačiakampėje patalpoje.</p>`;
+      else {
+        const b = G.bbox(r.pts), side = mz ? mz.mezzSide : 'n', mb = mz && G.bbox(mz.pts), dep = mb ? Math.round(side === 'n' || side === 's' ? mb.h : mb.w) : Math.round((b.h / 3) / 10) * 10;
+        h += `<h3 style="margin:10px 0 4px">Antresolė</h3><div class="chips">${Object.entries(SIDES).map(([k, v]) => `<button class="chip${mz && side === k ? ' on' : ''}" data-arch="mezz" data-side="${k}">${v}</button>`).join('')}</div>`;
+        h += `<div class="g2"><label class="f">Gylis, cm<input id="f-mezzd" type="number" min="120" step="10" value="${dep}"></label>${mz ? `<div class="kpi"><div><b>${N.fmtN ? N.fmtN(G.absArea(mz.pts) / 1e4, 1) : (G.absArea(mz.pts) / 1e4).toFixed(1)} m²</b><span>antresolės plotas</span></div></div>` : ''}</div>`;
+        if (mz) h += `<div class="row"><button class="btn sm" data-arch="stair">${st ? 'Laiptai į antresolę ✓ (perdėti)' : 'Pridėti laiptus į antresolę'}</button><button class="btn sm" data-arch="mezz0">Be antresolės</button></div>`;
+      }
+    }
+    return h + '</div>';
+  };
+  const done = (app, res, msg) => {
+    if (res && res.err) { app.toast(res.err); return true; }
+    app.commit();
+    if (msg) app.toast(msg);
+    return true;
+  };
+  A.click = (app, b) => {
+    const a = b.dataset && b.dataset.arch;
+    if (!a || a === 'info' || a === 'room') return false;
+    const r = app.selObj && app.selObj();
+    if (a === 'goroom') { const q = app.p.rooms.find((x) => x.id === b.dataset.room); if (q) { app.setLevel(q.level); app.select({ kind: 'room', id: q.id }); } return true; }
+    if (!r || app.locked) return true;
+    if (a === 'dbl1') { const res = A.setDbl(app, r, true); return done(app, res, res.added ? t('Pridėtas {l} – virš patalpos tuštuma (dvigubas aukštis).', { l: N.levelName(r.level + 1).toLowerCase() }) : ''); }
+    if (a === 'dbl0') return done(app, A.setDbl(app, r, false));
+    if (a === 'mezz') { const inp = document.getElementById('f-mezzd'); return done(app, A.setMezz(app, r, b.dataset.side, inp ? +inp.value : 0)); }
+    if (a === 'mezz0') { A.clearMezz(app.p, r); return done(app, { ok: true }); }
+    if (a === 'stair') return done(app, A.addMezzStair(app, r));
+    return false;
+  };
+  /** Laukelio pakeitimas (app.js input): antresolės gylis. */
+  A.input = (app, el) => {
+    if (el.id !== 'f-mezzd') return false;
+    const r = app.selObj && app.selObj();
+    const m = r && A.mezzOf(app.p, r);
+    if (!m) return true;
+    const hadStair = !!A.mezzStair(app.p, r);
+    const res = A.setMezz(app, r, m.mezzSide, +el.value);
+    if (!res.err && hadStair) { const s = A.addMezzStair(app, r); if (s.err) app.toast(s.err); }
+    return done(app, res);
+  };
+})();
