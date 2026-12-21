@@ -293,3 +293,6 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
   .ek-kfab .ek-kic{width:44px;height:30px;border-radius:999px;overflow:hidden}
   .ek-kfab .ek-kic svg{width:100%;height:100%;display:block}
 }
+
+/* ---------- 12) Stalčiaus atsiradimo animacija (translateX 24px) nebeišlenda už ekrano – be trumpalaikės horizontalios slinkties ---------- */
+#main{overflow-x:clip}
