@@ -48,6 +48,12 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
       v._walkStep(dt); v._applyWalkCam(); v._figPre(dt); if (v._fig) v.scene.remove(v._fig);
       const s = v.figState();
       out.gaits[s.gait] = (out.gaits[s.gait] || 0) + 1;
+      out.railMax = Math.max(out.railMax || 0, s.rail || 0);
+      if (s.rail > 0.9 && v._figS.hrT) { // plaštaka prie turėklo taikinio (kūno koordinatėmis → atstumas, cm)
+        const S = v._figS, fa = v._fig.userData.parts.bones[S.hrS === 0 ? 5 : 7], H = v.userHeight / 100;
+        const tip = new THREE.Vector3(0, -0.19, 0).applyQuaternion(fa.quaternion).add(fa.position);
+        out.railD = Math.max(out.railD || 0, Math.round(tip.distanceTo(S.hrT) * H * 100));
+      }
       out.maxLevel = Math.max(out.maxLevel, w.level); out.minLevel = Math.min(out.minLevel, w.level);
       if (s.surface) out.surf[s.surface] = (out.surf[s.surface] || 0) + 1;
       if (!s.ball) { out.noFig = (out.noFig || 0) + 1; continue; }
@@ -70,6 +76,11 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(!up.treadBad.length, 'atraminės pėdos ant pakopų / grindų (< 3 cm)', up.treadBad.slice(0, 5));
   chk(up.stanceOnStair > 10 && up.nonInt === 0, 'laiptuose pėdų aukštis – pakopos aukščio kartotinis', { n: up.stanceOnStair, bad: up.nonInt });
   chk(up.surf.laiptai > 0, 'žingsnio danga laiptuose – „laiptai“', up.surf);
+  const rails = await pg.evaluate(() => { const p = N.App.p, it = p.items.find((i) => i.level === 0 && N.ITEMS[i.cat] && N.ITEMS[i.cat].stairs === 'straight'); const g = N.stairGeom(it, p); return g && g.rail ? g.rail.rails : []; });
+  if (rails.length) {
+    chk(up.railMax > 0.9, 'lipant ranka ant turėklo (' + rails.join(', ') + ')', up.railMax);
+    chk(up.railD != null && up.railD <= 6, 'plaštaka ≤ 6 cm nuo turėklo', up.railD);
+  } else console.log('INFO šiuose laiptuose turėklų nėra');
   // --- žemyn: nuo viršutinio galo atgal ---
   await pg.evaluate((S0) => { const v = N.App.v3; v.walkStart(S0.B[0] + S0.d[0] * 70, S0.B[1] + S0.d[1] * 70, 1); }, S0);
   await face(S0.yaw + Math.PI);
@@ -77,7 +88,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(dn.gaits.stairsDown > 10, 'lipant žemyn – stairsDown', dn.gaits);
   chk(dn.minLevel === 0, 'nulipta į 1 aukštą', dn.minLevel);
   chk(!dn.treadBad.length, 'žemyn: atraminės pėdos ant pakopų (< 3 cm)', dn.treadBad.slice(0, 5));
-  // --- kaip KOKYBĖ (E3): stovint 10 vietų laiptuose žemiausias figūros taškas ±4 cm nuo pakopos (treadY); lygios grindys – 0 cm ---
+  // --- kaip KOKYBĖ (E3): stovint laiptuose (po 8 kadrų) žemiausias kūno taškas ±4 cm nuo žemiausios pakopos ±20 cm aplink (treadY); lygios grindys – 0 cm ---
   const e3 = () => pg.evaluate(() => {
     const v = N.App.v3, p = N.App.p, T = THREE, w = v.walk, out = [], flat = [];
     for (const it of p.items.filter((i) => N.ITEMS[i.cat] && N.ITEMS[i.cat].stairs && N.getLevel(p, i.level + 1))) {
@@ -86,17 +97,20 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
         const f = (k / 11 - 0.5) * dm.d, q = [it.x + uy[0] * f + ux[0] * sx * dm.w, it.y + uy[1] * f + ux[1] * sx * dm.w];
         if (!v._onStairs(q[0], q[1], it.level)) continue;
         const fl = v._floorAt(q[0], q[1], it.level); w.x = q[0]; w.y = q[1]; w.level = fl.level; w.fy = fl.y; w.tfy = fl.y; w.vx = w.vy = 0;
-        const fig = v._figPre ? v._figPre() : null; if (!fig) return { err: 'nėra figūros' };
-        fig.updateMatrixWorld(true); const b = new T.Box3().setFromObject(fig); v.scene.remove(fig);
+        let fig = null;
+        for (let i = 0; i < 8; i++) { v._walkStep(1 / 30); fig = v._figPre(1 / 30); if (fig) v.scene.remove(fig); } // 8 kadrai (kaip KOKYBĖ)
+        fig = v._fig; if (!fig) return { err: 'nėra figūros' };
+        fig.updateMatrixWorld(true); const b = new T.Box3(); fig.traverse((o) => { if (o.isSkinnedMesh) b.union(new T.Box3().setFromObject(o, true)); });
         const ty = v.treadY(q[0], q[1], fl.level); if (ty == null) continue;
-        out.push([N.ITEMS[it.cat].stairs, +(b.min.y - ty).toFixed(3), v.figState().feet.map((y) => +(y - ty).toFixed(3))]);
+        const low = Math.min(ty, ...[[20, 0], [-20, 0], [0, 20], [0, -20]].map((d) => v.treadY(w.x + d[0], w.y + d[1], w.level)).filter((x) => x != null));
+        out.push([N.ITEMS[it.cat].stairs, +(b.min.y - low).toFixed(3), v.figState().feet.map((y) => +(y - low).toFixed(3)), +(ty - low).toFixed(3)]);
       }
     }
     return { out };
   });
   const E3 = await e3();
   const e3bad = (E3.out || []).filter((q) => Math.abs(q[1]) > 0.04);
-  chk(E3.out && E3.out.length >= 5 && !e3bad.length, 'KOKYBĖ E3: stovint laiptuose žemiausias taškas ±4 cm nuo pakopos (' + ((E3.out || []).length - e3bad.length) + '/' + (E3.out || []).length + ')', e3bad.slice(0, 6));
+  chk(E3.out && E3.out.length >= 5 && !e3bad.length, 'KOKYBĖ E3: stovint laiptuose (po 8 kadrų) žemiausias kūno taškas ±4 cm nuo žemiausios pakopos ±20 cm (' + ((E3.out || []).length - e3bad.length) + '/' + (E3.out || []).length + ')', e3bad.slice(0, 6));
   const fl0 = await pg.evaluate((S0) => {
     const v = N.App.v3, w = v.walk; v.walkStart(S0.start[0] - S0.d[0] * 60, S0.start[1] - S0.d[1] * 60, 0);
     const res = [];

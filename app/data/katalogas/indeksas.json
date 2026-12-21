@@ -1,90 +1,118 @@
 {
  "versija": 1,
- "pastaba": "Programos kopija: tik procedūriniai variantai (tools/katalogas-sync.js)",
+ "pastaba": "Programos katalogas: procedūriniai variantai + tikri produktai su 3D atitikmeniu (tools/variantai-gen.js)",
  "failai": [
   {
    "failas": "aplinka-variantai.json",
    "kategorija": "aplinka",
    "tipas": "variantai",
-   "irasai": 56
+   "irasai": 56,
+   "rodoma": 54
   },
   {
    "failas": "baldai-variantai.json",
    "kategorija": "baldai",
    "tipas": "variantai",
-   "irasai": 253
+   "irasai": 562,
+   "rodoma": 508
+  },
+  {
+   "failas": "dekoras-variantai.json",
+   "kategorija": "dekoras",
+   "tipas": "variantai",
+   "irasai": 101,
+   "rodoma": 76
   },
   {
    "failas": "durys-variantai.json",
    "kategorija": "durys",
    "tipas": "variantai",
-   "irasai": 359
+   "irasai": 398,
+   "rodoma": 313
   },
   {
    "failas": "fasadai-variantai.json",
    "kategorija": "fasadai",
    "tipas": "variantai",
-   "irasai": 57
+   "irasai": 57,
+   "rodoma": 57
   },
   {
    "failas": "grindys-variantai.json",
    "kategorija": "grindys",
    "tipas": "variantai",
-   "irasai": 1024
+   "irasai": 1293,
+   "rodoma": 1272
   },
   {
    "failas": "laiptai-variantai.json",
    "kategorija": "laiptai",
    "tipas": "variantai",
-   "irasai": 68
+   "irasai": 77,
+   "rodoma": 74
   },
   {
    "failas": "langai-variantai.json",
    "kategorija": "langai",
    "tipas": "variantai",
-   "irasai": 213
+   "irasai": 217,
+   "rodoma": 90
   },
   {
    "failas": "lubos-variantai.json",
    "kategorija": "lubos",
    "tipas": "variantai",
-   "irasai": 112
+   "irasai": 182,
+   "rodoma": 172
   },
   {
    "failas": "sienos-variantai.json",
    "kategorija": "sienos",
    "tipas": "variantai",
-   "irasai": 416
+   "irasai": 520,
+   "rodoma": 512
   },
   {
    "failas": "stogai-variantai.json",
    "kategorija": "stogai",
    "tipas": "variantai",
-   "irasai": 245
+   "irasai": 245,
+   "rodoma": 245
   },
   {
    "failas": "sviestuvai-variantai.json",
    "kategorija": "sviestuvai",
    "tipas": "variantai",
-   "irasai": 18
+   "irasai": 569,
+   "rodoma": 520
   },
   {
    "failas": "turekliai-variantai.json",
    "kategorija": "turekliai",
    "tipas": "variantai",
-   "irasai": 36
+   "irasai": 39,
+   "rodoma": 39
   },
   {
    "failas": "virtuves-variantai.json",
    "kategorija": "virtuves",
    "tipas": "variantai",
-   "irasai": 263
+   "irasai": 283,
+   "rodoma": 283
+  },
+  {
+   "failas": "virtuves-priedai-variantai.json",
+   "kategorija": "virtuves-priedai",
+   "tipas": "variantai",
+   "irasai": 100,
+   "rodoma": 98
   },
   {
    "failas": "vonios-variantai.json",
    "kategorija": "vonios",
    "tipas": "variantai",
-   "irasai": 95
+   "irasai": 185,
+   "rodoma": 177
   }
  ]
 }

@@ -34,6 +34,7 @@
     plant: [['#e9e6df', 'Balta keramika'], ['#8c8f94', 'Pilka keramika'], ['#b0623f', 'Terakota'], ['#2b2b2c', 'Juoda keramika']],
     ceramic: [['#f4f3ef', 'Balta'], ['#e8e2d4', 'Dramblio kaulo'], ['#2b2b2c', 'Juoda matinė'], ['#c9c4b8', 'Smėlio']],
     applw: [['#f2f2ef', 'Balta'], ['#d9dadb', 'Nerūdijantis plienas'], ['#2b2b2c', 'Juoda'], ['#9a9ca0', 'Grafitas']],
+    pool: [['#6fb7cf', 'Žydra plytelė'], ['#2d6f8f', 'Tamsiai mėlyna'], ['#e7e3d8', 'Smėlio mozaika'], ['#4a4d50', 'Antracito']],
     fire: [['#2b2b2c', 'Juoda'], ['#f2f2ef', 'Balta'], ['#9a9ca0', 'Betono'], ['#8c6a4a', 'Plytų']],
     appl: [['#d9dadb', 'Nerūdijantis plienas'], ['#f2f2ef', 'Balta'], ['#2b2b2c', 'Juoda'], ['#9a9ca0', 'Grafitas']],
     towel: [['#e8eaec', 'Chromas'], ['#2b2b2c', 'Juoda'], ['#f2f2ef', 'Balta'], ['#d9b26a', 'Žalvaris']],
@@ -74,12 +75,14 @@
         if (F[id]) return;
         const pal = PAL[t.palKey || PAL_OF[t.model]] || PAL.wood;
         const p = Object.assign({}, st[2], { tier: tk });
+        const nam = p.nam || t.nam; // KAINOS pozicija NAM-xxx-nn su -E / -O / -P (ekonomiška / optimali / premium) – tada kainos lygis imamas iš kainyno, ne iš daugiklio
         const def = {
-          id, name: t.lt + ', ' + st[1] + (tk === 'mid' ? '' : ' (' + tl + ')'), grp: t.grp, sub: t.sub, w: (p.dims || t.dims)[0], d: (p.dims || t.dims)[1], h: (p.dims || t.dims)[2], model: t.model, sym: p.sym || t.sym, price: t.ref,
-          mult: r1((t.mult || 1) * (st[3] || 1) * tm * 100) / 100, sockets: t.sockets || 0, colors: pal, kw: catKw(t, st) + ' ' + tl, pop: 0,
+          id, name: t.lt + ', ' + st[1] + (tk === 'mid' ? '' : ' (' + tl + ')'), grp: t.grp, sub: t.sub, w: (p.dims || t.dims)[0], d: (p.dims || t.dims)[1], h: (p.dims || t.dims)[2], model: t.model, sym: p.sym || t.sym, price: nam ? nam + '-' + { eco: 'E', mid: 'O', prem: 'P' }[tk] : t.ref,
+          mult: nam ? r1((st[3] || 1) * 100) / 100 : r1((t.mult || 1) * (st[3] || 1) * tm * 100) / 100, sockets: t.sockets || 0, colors: pal, kw: catKw(t, st) + ' ' + tl, pop: 0,
           ik: { type: tid, style: st[0], tier: tk, p, generic: true },
         };
         ['wall', 'ceiling', 'outdoor', 'z', 'perM', 'light', 'seats'].forEach((k) => { if (t[k] !== undefined) def[k] = t[k]; });
+        ['wall', 'ceiling', 'z'].forEach((k) => { if (k in p) { if (p[k] === undefined) delete def[k]; else def[k] = p[k]; } }); // stiliaus nuostatos (pvz. kondicionierius: sieninis / grindinis / lubinis)
         if (t.lamp) def.lamp = Object.assign({}, t.lamp, st[2] && st[2].K ? { K: st[2].K } : {});
         F[id] = Object.assign({ id, mult: 1, colors: null, sockets: 0 }, def);
         IK.ORDER_ALL.push(id);

@@ -26,7 +26,7 @@ chk(inst('TER-01') + pil < inst('APL-06'), 'pušies terasa (TER-01 + poliai) pig
 chk(R && R.rows.length >= 15, 'pataisų lentelė: ' + (R && R.rows.length) + ' eilučių');
 const noSrc = R.rows.filter((r) => !(r.source && r.source.length > 20));
 chk(!noSrc.length, 'kiekviena pataisa turi šaltinį (' + noSrc.map((r) => r.id).join(',') + ')');
-chk(R.rows.every((r) => P[r.id] && P[r.id].date === R.date && P[r.id].source === r.source), 'N.PRICES saugo šaltinį ir datą');
+chk(R.rows.every((r) => P[r.id] && P[r.id].date === (r.date || R.date) && P[r.id].source === r.source), 'N.PRICES saugo šaltinį ir datą');
 chk(R.rows.filter((r) => r.est).every((r) => P[r.id].src === 'est' && !P[r.id].checked), 'prielaidos – src „est“, nepatikrinta');
 // 4) APLINKA / IŠORĖ prašymai: atskiri žemės darbų kodai, trinkelių ir priedų kainos
 const tot = (id) => (P[id] ? P[id].m + P[id].d : 0);
@@ -34,5 +34,10 @@ chk(['APL-ZEM-02', 'APL-ZEM-03', 'APL-LYG-01', 'APL-COK-01', 'DNG-02B', 'TVR-01B
 chk(Math.abs(tot('APL-ZEM-02') + tot('APL-ZEM-03') - tot('APL-ZEM-01')) < 0.5, 'kasimas + išvežimas = APL-ZEM-01 (' + (tot('APL-ZEM-02') + tot('APL-ZEM-03')) + ' €/m³)');
 chk(P['DNG-01'].m === 16 && tot('DNG-01') + tot('DNG-02') === 56, 'trinkelės: medžiaga 16, įrengta su pagrindu 56 €/m²');
 chk(tot('TVR-01') < tot('TVR-01B') && tot('TVR-01B') < tot('TVR-01C'), 'tvoros: 3D < 2D < 2DS');
+// 4) VISKAS NAMUOSE (2026-12-21): kiekviena eilutė – 3 lygiai E < O < P, šaltinis, data, vienetas, medžiaga + darbas su PVM
+{ const codes = [...new Set(Object.keys(P).filter((k) => /^(NAM|ARCH)-.+-[EOP]$/.test(k)).map((k) => k.replace(/-[EOP]$/, '')))];
+  const t3 = (c) => ['E', 'O', 'P'].map((l) => P[c + '-' + l]);
+  const okAll = codes.every((c) => { const r = t3(c); return r.every((x) => x && x.src === 'est' && x.u && x.date === '2026-12-21' && x.source && x.source.length > 40 && x.m > 0 && x.d >= 0) && tot(c + '-E') < tot(c + '-O') && tot(c + '-O') < tot(c + '-P'); });
+  chk(codes.length >= 25 && okAll, 'VISKAS NAMUOSE: ' + codes.length + ' eilučių × 3 lygiai (E < O < P), su šaltiniu, data 2026-12-21, vienetu'); }
 console.log(bad ? `KAINŲ ŠALTINIAI: KLAIDA ${bad}` : `KAINŲ ŠALTINIAI: OK ${ok}/${ok + bad}`);
 process.exit(bad ? 1 : 0);

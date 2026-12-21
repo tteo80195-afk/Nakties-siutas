@@ -92,6 +92,15 @@
     }
     h += `<label class="f"><span><input type="checkbox" id="f-sitewater" ${app.siteWater ? 'checked' : ''}> Rodyti vandens nubėgimą ir balas</span></label>`;
     if (N.SiteLayers) h += N.SiteLayers.html(app);
+    if (N.SkDaiktai) { // „Viskas namuose“: sklypo daiktai (FABLE sąrašas) – automatinis išdėstymas laisvoje vietoje
+      const sk = app.skSel || { cat: N.SkDaiktai.TYPES[0].cat, v: 0 }, def = N.ITEMS[sk.cat] || {}, cols = def.colors || [];
+      h += `<div class="site-sk"><h3>Sklypo daiktai</h3><label class="f">Daiktas<select id="f-sktype">${N.SkDaiktai.TYPES.map((t) => `<option value="${t.cat}" ${t.cat === sk.cat ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+        <label class="f">Variantas<select id="f-skvar">${cols.map((c, i) => `<option value="${i}" ${i === sk.v ? 'selected' : ''}>${esc(c[1])}</option>`).join('')}</select></label>
+        <label class="f">Kainos lygis<select id="f-sktier">${['Ekonominis', 'Optimalus', 'Premium'].map((n, i) => `<option value="${i}" ${(app.skTier == null ? 1 : app.skTier) === i ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <div class="row"><button class="btn sm" data-skadd="1">Pridėti sklype</button></div><p class="mu" style="font-size:12px">Daiktas dedamas laisvoje vietoje; vėliau perkelkite ar pasukite plane. Tas pats daiktas – katalogo grupėje „Aplinka“.</p>
+        <label class="f">Terasos lentos<select id="f-skdeck">${[1, 2, 3, 4, 5, 6].map((i) => { const m = N.MAT['out-deck-fb' + i]; return m ? `<option value="out-deck-fb${i}" ${app.skDeck === 'out-deck-fb' + i ? 'selected' : ''}>${esc(m.short)}</option>` : ''; }).join('')}</select></label>
+        <div class="row"><button class="btn sm" data-skdeck="1">Taikyti visoms terasoms</button></div></div>`;
+    }
     if (app.siteWater) {
       const R = waterOf(p);
       h += R.findings.length ? `<ul class="site-wf">${R.findings.slice(0, 6).map((f, i) => `<li><b>${esc(f.text)}</b><br><span class="mu">Galima: ${esc(f.fixes.join(', '))}</span> <button class="btn sm" data-sitefix="${i}">Pataisyti: lietaus talpa</button></li>`).join('')}</ul>` : `<p class="mu">Balų ir srauto į pamatą nerasta.</p>`;
@@ -547,6 +556,9 @@
       if (e.target.id === 'f-sitepw0') { this.siteDraw = Object.assign({}, DRAW_DEF, this.siteDraw || {}, { pathW: Math.max(40, Math.min(400, Math.round(+e.target.value) || 100)) }); return; }
       if (/^f-pf-/.test(e.target.id || '')) { const k = e.target.id.slice(5); this.plantF = Object.assign({}, this.plantF || {}, { [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }); if (!live || e.target.type === 'checkbox') this.renderPanel(); return; }
       if (e.target.id === 'f-sitesp' || e.target.id === 'f-sitemat') { const cur = Object.assign({}, DRAW_DEF, this.siteDraw || {}); this.siteDraw = Object.assign(cur, e.target.id === 'f-sitemat' ? { mat: matFromValue(e.target.value) || cur.mat } : cur.kind === 'hedge' ? { hedgeSpecies: e.target.value } : { species: e.target.value }); this.renderPanel(); return; }
+      if (e.target.id === 'f-skdeck') { this.skDeck = e.target.value; return; }
+      if (e.target.id === 'f-sktier') { this.skTier = +e.target.value; return; }
+      if ((e.target.id === 'f-sktype' || e.target.id === 'f-skvar') && N.SkDaiktai) { const cur = this.skSel || { cat: N.SkDaiktai.TYPES[0].cat, v: 0 }; this.skSel = e.target.id === 'f-sktype' ? { cat: e.target.value, v: 0 } : { cat: cur.cat, v: +e.target.value || 0 }; if (e.target.id === 'f-sktype') this.renderPanel(); return; }
       if (e.target.dataset && e.target.dataset.layer && N.SiteLayers) { N.SiteLayers.set(this, e.target.dataset.layer, e.target.checked); this.renderPanel(); if (this.plan) this.plan.render(); return; }
       if (e.target.id !== 'f-sitewater') return orig.call(this, e, live);
       this.siteWater = e.target.checked; this.renderPanel(); this.plan.render();
@@ -554,6 +566,8 @@
     wrap(A, 'panelClick', function (orig, e) {
       const b = e.target.closest && e.target.closest('button');
       const d = b ? b.dataset : {};
+      if (b && d.skdeck) { const sel = document.querySelector('#f-skdeck'), id = (sel && sel.value) || this.skDeck || 'out-deck-fb1'; let n = 0; this.p.rooms.forEach((r) => { if (N.isOutdoor(r) && (r.type === 'terrace' || /^out-deck/.test(r.floor || ''))) { r.floor = id; n++; } }); if (!n) return this.toast('Plane nėra terasos zonos – pirmiausia nubraižykite terasą.'); this.commit(); return; }
+      if (b && d.skadd && N.SkDaiktai) { const sk = this.skSel || { cat: N.SkDaiktai.TYPES[0].cat, v: 0 }, r = N.SkDaiktai.add(this, sk.cat + ['-e', '', '-p'][this.skTier == null ? 1 : this.skTier], sk.v); if (r.err) this.toast(r.err); return; }
       if (b && d.sitedel) { deleteSel(this); return; }
       if (b && d.sitekind) {
         const k = d.sitekind;

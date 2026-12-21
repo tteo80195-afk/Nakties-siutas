@@ -39,7 +39,7 @@ const REACH = (o) => {
         if (tx < X0 || tx > X1 || ty < Y0 || ty > Y1) continue;
         const c = v._collide(tx, ty, l);
         if (Math.hypot(c[0] - x, c[1] - y) < 3) continue;
-        const f = v._floorAt(c[0], c[1], l);
+        const f = v._floorAt(c[0], c[1], l, fy); // ref = dabartinis aukštis, kaip _walkTry
         if (f.y - fy >= 0.6) continue;
         const k = key(c[0], c[1], f.level);
         if (seen.has(k)) continue;

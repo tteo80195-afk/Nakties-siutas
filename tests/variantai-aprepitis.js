@@ -27,7 +27,7 @@ KAT.forEach((k) => {
   });
 });
 /* generatorius = failai (struktūra); kainų nuokrypis – tik pranešimas */
-const G = require('../tools/variantai-gen.js').sukurk();
+const G = require('../tools/variantai-gen.js').sukurk({ procedurinis: true });
 let kainuNuokrypis = 0;
 Object.keys(G).forEach((k) => {
   const nauji = JSON.parse(G[k]).irasai, seni = rd(k + '-variantai.json');
@@ -35,6 +35,8 @@ Object.keys(G).forEach((k) => {
   ok(nauji.length === seni.length && nauji.every((r, i) => strip(r) === strip(seni[i])), k + '-variantai.json pasenęs – node tools/variantai-gen.js');
   nauji.forEach((r, i) => { if (seni[i] && r.kaina.eur !== seni[i].kaina.eur) kainuNuokrypis++; });
 });
+const ap = require('../tools/variantai-gen.js').rasykProgramai(true);
+ok(ap.length === 0, 'app/data/katalogas pasenęs (' + ap.join(', ') + ') – node tools/variantai-gen.js');
 if (kainuNuokrypis) console.log('PRANEŠIMAS: ' + kainuNuokrypis + ' variantų kaina ≠ dabartinis kainynas – paleisti node tools/variantai-gen.js');
 eilutes.forEach((e) => console.log(e));
 console.log(bad ? 'VARIANTAI aprėptis: ' + bad + ' klaidų' : 'VARIANTAI aprėptis: OK (14/14 kategorijų: ≥ 3 lygiai, ≥ 10 vizualių variantų)');

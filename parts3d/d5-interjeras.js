@@ -372,6 +372,8 @@
       const stone = plain(c, { roughness: 0.85 }), glass = plain('#101214', { roughness: 0.05, metalness: 0.3 }), zb = -d / 2;
       if (kind === 'stove') { rb(g, blk, -w / 2, 0.25, zb, w / 2, 0.85, d / 2, 0.02); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cy(g, blk, sx * (w / 2 - 0.05), 0, sz * (d / 2 - 0.05), 0.02, 0.25, 0.015, 8); rb(g, glass, -w * 0.3, 0.38, d / 2 - 0.005, w * 0.3, 0.72, d / 2 + 0.012, 0.01); bx(g, fire, -w * 0.22, 0.4, d / 2 - 0.02, w * 0.22, 0.46, d / 2); cy(g, blk, 0, 0.85, 0, 0.075, h - 0.85, 0.075, 16); return; }
       if (kind === 'bio') { cy(g, blk, 0, 0, 0, w / 2, 0.04, w / 2, 24); const tb = new T.Mesh(cylGeo(w * 0.22, w * 0.22, h * 0.8, 20, true), glass); tb.position.y = 0.04 + h * 0.4; g.add(tb); cy(g, fire, 0, 0.1, 0, w * 0.1, 0.06, w * 0.1, 14); cy(g, blk, 0, h * 0.84, 0, w * 0.25, 0.02, w * 0.25, 24); return; }
+      if (kind === 'gas') { const gl2 = MATS.glass(); rb(g, plain(c === '#2b2b2c' ? '#3a3d41' : c, { roughness: 0.6 }), -w / 2, 0.0, zb, w / 2, h * 0.85, d / 2 - 0.02, 0.01); rb(g, gl2, -w / 2 + 0.1, 0.3, d / 2 - 0.002, w / 2 - 0.1, 0.8, d / 2 + 0.006, 0.004); for (let i = 0; i < 7; i++) bx(g, fire, -w / 2 + 0.16 + i * ((w - 0.32) / 7), 0.34, d / 2 - 0.024, -w / 2 + 0.2 + i * ((w - 0.32) / 7), 0.34 + 0.1 + (i % 3) * 0.04, d / 2 - 0.004); bx(g, plain('#4a4b4e', { roughness: 0.9 }), -w / 2 + 0.1, 0.3, zb + 0.05, w / 2 - 0.1, 0.34, d / 2 - 0.05); bx(g, plain('#2b2b2c', { roughness: 0.4 }), -w / 2 - 0.02, h * 0.85, zb - 0.02, w / 2 + 0.02, h * 0.88, d / 2 + 0.02); return; }
+      if (kind === 'electric') { const gl2 = MATS.glass(); rb(g, blk, -w / 2, 0, zb, w / 2, h, d / 2 - 0.02, 0.01); rb(g, gl2, -w / 2 + 0.04, 0.05, d / 2 - 0.004, w / 2 - 0.04, h - 0.05, d / 2 + 0.004, 0.004); const f = plain('#ff7a1a', { roughness: 0.6, emissive: '#ff5a10', emissiveIntensity: 1.1 }); for (let i = 0; i < 9; i++) bx(g, f, -w / 2 + 0.08 + i * ((w - 0.16) / 9), 0.09, d / 2 - 0.024, -w / 2 + 0.12 + i * ((w - 0.16) / 9), 0.09 + 0.08 + (i % 3) * 0.05, d / 2 - 0.004); return; }
       if (kind === 'linear') { rb(g, blk, -w / 2, 0.55, zb, w / 2, 0.55 + 0.45, d / 2, 0.01); rb(g, glass, -w / 2 + 0.05, 0.62, d / 2 - 0.004, w / 2 - 0.05, 0.92, d / 2 + 0.006, 0.006); bx(g, fire, -w / 2 + 0.1, 0.64, d / 2 - 0.03, w / 2 - 0.1, 0.7, d / 2 - 0.006); return; }
       if (kind === 'brick') { const br = plain(ikMix('#8c4a32', c, 0.2), { roughness: 0.9 }); rb(g, br, -w / 2, 0, zb, w / 2, h - 0.12, d / 2, 0.01); for (let r = 1; r < 12; r++) bx(g, plain('#cfc8bb'), -w / 2, r * 0.095, d / 2 - 0.003, w / 2, r * 0.095 + 0.006, d / 2 + 0.002); bx(g, plain('#1a1210'), -w * 0.28, 0.1, d / 2 - 0.006, w * 0.28, 0.62, d / 2 + 0.002); bx(g, fire, -w * 0.2, 0.12, d / 2 - 0.03, w * 0.2, 0.2, d / 2 - 0.006); bx(g, MATS.wood('#5a4330'), -w / 2 - 0.03, h - 0.12, zb - 0.02, w / 2 + 0.03, h, d / 2 + 0.04); return; }
       // 'mantle': klasikinė apdaila su angos
@@ -418,6 +420,12 @@
         bx(g, cer, -w / 2 + t, 0, -d / 2 + t, w / 2 - t, 0.12, d / 2 - t);
         bx(g, cer, -w / 2 + t, 0.12, -d / 2 + t, -w / 2 + t + 0.28, 0.34, d / 2 - t); // suoliukas
         cy(g, MATS.chrome(), w / 2 - 0.2, h, -d / 2 + 0.05, 0.016, 0.28, 0.012, 10);
+        return;
+      }
+      if (kind === 'whirl') { // sūkurinė vonia: tuščiaviduris korpusas + vandens purkštukai ir valdymo skydelis
+        FURN.bathtub(g, w, d, h, c);
+        for (let i = 0; i < 4; i++) { const jx = -w / 2 + 0.35 + i * ((w - 0.7) / 3); cy(g, MATS.chrome(), jx, h * 0.5, d / 2 + 0.003, 0.022, 0.008, 0.022, 12).rotation.x = Math.PI / 2; }
+        bx(g, plain('#1d1e20', { roughness: 0.3 }), w / 2 - 0.38, h - 0.01, -d / 2 + 0.03, w / 2 - 0.18, h + 0.012, -d / 2 + 0.1); bx(g, MATS.glow('#7fd0ff'), w / 2 - 0.33, h + 0.012, -d / 2 + 0.05, w / 2 - 0.23, h + 0.015, -d / 2 + 0.08);
         return;
       }
       // 'panel': stačiakampė su medine šonine apdaila

@@ -1149,7 +1149,15 @@
       try {
         if (this.plan.moveSegment(d, edge[0], edge[1], ax === 'w' ? delta : 0, ax === 'h' ? delta : 0, { altKey: true }) === false) return 'stuck';
         const bad = info && N.Apsaugos.shapeBad(p, r.level, info, true);
-        return bad ? bad.why : 'ok';
+        if (bad) return bad.why;
+        // lauko zona (terasa), kurios kraštas sutampa su keičiama siena, užlįstų ant namo – commit tai atšauktų (siteui.js), todėl stabdoma čia
+        const TR = N.Terrain;
+        if (TR && TR.zoneConflicts && TR.zoneOverlap) {
+          const was = new Map(d.orig.map((q) => [q.id, q.pts]));
+          const z = TR.zoneConflicts(p).find((c) => { const o = was.get(c.id), q = p.rooms.find((x) => x.id === c.id); return !o || !q || JSON.stringify(o) !== JSON.stringify(q.pts) ? c.area > 0.05 + (o ? TR.zoneOverlap({ rooms: d.orig }, o) : 0) : false; });
+          if (z) return 'zone';
+        }
+        return 'ok';
       } finally {
         p.rooms.forEach((q, i) => { if (d.orig[i]) q.pts = d.orig[i].pts; });
         p.openings.forEach((q, i) => { const o = d.origO[i]; if (o) { q.x = o.x; q.y = o.y; } });
@@ -1223,7 +1231,7 @@
     panelWindow(o) {
       const st = N.WIN_STYLES[o.style] || N.WIN_STYLES.single;
       const fr = N.WIN_FRAMES[o.frame] || N.WIN_FRAMES.pvc;
-      const price = N.unitPrice(st.price || fr.price).t * (o.w * o.h) / 1e4 + N.unitPrice('LAN-06').t * (o.w * o.h) / 1e4;
+      const price = N.Core && N.Core.openingCost ? N.Core.openingCost(o) : N.unitPrice(st.price || fr.price).t * (o.w * o.h) / 1e4 + N.unitPrice('LAN-06').t * (o.w * o.h) / 1e4; // viena kaina visur (= apdailos skydelis, sąmata)
       const sizes = new Set(this.p.openings.filter((q) => q.kind === 'window').map((q) => q.w + '×' + q.h));
       let h = `<div><h2>Langas</h2><h3>${o.w} × ${o.h} cm</h3><p class="mu">${esc(fr.name)}, ${esc(st.name.toLowerCase())} · ${N.fmtT(price)} su montavimu</p></div>`;
       h += `<div><h2>Tipas</h2><div class="chips">${Object.entries(N.WIN_STYLES).map(([k, v]) => `<button class="chip${o.style === k ? ' on' : ''}" data-wstyle="${k}">${v.name}</button>`).join('')}</div></div>`;
@@ -1239,7 +1247,7 @@
     panelDoor(o) {
       const dt = N.DOOR_TYPES[o.type] || N.DOOR_TYPES['int-flat'];
       const hd = N.HANDLES[o.handle] || N.HANDLES.lever;
-      const price = dt.price ? N.unitPrice(dt.price, dt.mult || 1).t + hd.add : 0;
+      const price = N.Core && N.Core.openingCost ? N.Core.openingCost(o) : dt.price ? N.unitPrice(dt.price, dt.mult || 1).t + hd.add : 0; // viena kaina visur
       const group = Object.entries(N.DOOR_TYPES).filter(([k, v]) => !!v.ext === !!dt.ext || k === 'opening');
       let h = `<div><h2>${dt.ext ? 'Lauko durys' : 'Vidaus durys'}</h2><h3>${esc(dt.name.replace(/^(Vidaus|Lauko) durys – /, ''))}</h3><p class="mu">${o.w} × ${o.h} cm · ${price ? N.fmtT(price) : 'be kainos'}</p></div>`;
       h += `<div><h2>Modelis</h2><div class="chips">${group.map(([k, v]) => `<button class="chip${o.type === k ? ' on' : ''}" data-dtype="${k}">${esc(v.name.replace(/^(Vidaus|Lauko) durys – /, ''))}</button>`).join('')}</div>
@@ -1407,7 +1415,7 @@
         return `<div><h2>Statybų simuliacija</h2><h3>Pastatykite savo namą</h3><p class="mu">Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo išlaidos rodomos eurais; viršijus biudžetą – įspėjama, statybos nestabdomos.</p></div>
           ${big}
           <div class="row"><button class="btn w" data-act="buildvideo" aria-label="Statybų video: kamera apskrieja namą, statybos eina nuo pirmos iki paskutinės dienos">🎬 Statybų video</button></div>
-          <div class="kpi"><div class="hi"><b>${N.fmtT(pl.stages.reduce((a, s) => a + s.cost, 0))}</b><span>visa kaina</span></div><div><b>${pl.total} d. d.</b><span>${N.fmtMonths((end - start) / 864e5 / 30.44)} mėn. kalendoriuje</span></div><div><b>${N.fmtMoney(this.wallet.balance)}</b><span>jūsų tereriai</span></div><div><b>${e.stages.length}</b><span>etapai</span></div></div>
+          <div class="kpi"><div class="hi"><b>${N.fmtT(pl.stages.reduce((a, s) => a + s.cost, 0))}</b><span>visa kaina</span></div><div><b>${pl.total} d. d.</b><span>${N.fmtMonths((end - start) / 864e5 / 30.44)} mėn. kalendoriuje</span></div><div><b>${N.fmtMoney(this.wallet.balance)}</b><span>biudžeto likutis</span></div><div><b>${e.stages.length}</b><span>etapai</span></div></div>
           <div class="f"><span>Statybų pradžia</span><div class="chips">${chips}</div></div>
           <p class="mu">Pradžia ${fmt(start)} → pabaiga apie ${fmt(end)}.</p>
           ${wint.length ? `<div class="warn">Žiema: ${wint.map((s) => esc(s.name.toLowerCase())).join(', ')} – lėčiau (×1,4)${wint.some((s) => s.extra) ? `, šildymas ir priedai betonui +${N.fmtT(wint.reduce((a, s) => a + s.extra, 0))}` : ''}. Pradėkite kovą–gegužę, kad dėžė būtų uždaryta iki šalnų.</div>` : ''}
@@ -1646,8 +1654,8 @@
       if (this._terPop) { this._terPop.remove(); this._terPop = null; }
       if (!on) return;
       const T = (s) => (N.t ? N.t(s) : s), b = $('#wallet'), d = document.createElement('div');
-      d.id = 'terPop'; d.className = 'card hpop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', T('Tereriai'));
-      d.innerHTML = `<p><b>${esc(T('Tereriai'))}</b> – ${esc(T('statybų žaidimo pinigai: jais apmokate statybų simuliaciją; tikroji kaina – eurais juostelėje.'))}</p><div class="row"><button type="button" class="btn sm pri" data-terok="1">${esc(T('Supratau'))}</button><button type="button" class="btn sm" data-termore="1">${esc(T('Piniginė'))}</button></div>`;
+      d.id = 'terPop'; d.className = 'card hpop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', T('Biudžetas'));
+      d.innerHTML = `<p><b>${esc(T('Biudžetas'))}</b> – ${esc(T('simuliacijos išlaidos eurais; tikroji kaina – juostelėje „Kaina“.'))}</p><div class="row"><button type="button" class="btn sm pri" data-terok="1">${esc(T('Supratau'))}</button><button type="button" class="btn sm" data-termore="1">${esc(T('Piniginė'))}</button></div>`;
       document.body.appendChild(d);
       const r = b.getBoundingClientRect();
       d.style.top = Math.round(r.bottom + 8) + 'px';
@@ -1657,9 +1665,9 @@
       const ok = d.querySelector('[data-terok]'); if (ok) ok.focus();
     },
     walletDialog() {
-      this.dialog(`<h2>Tereriai</h2><p>Jūsų piniginėje: <b>${N.fmtTer(this.wallet.balance)}</b>. Išleista statyboms: ${N.fmtTer(this.wallet.spent || 0)}.</p>
-        <p class="mu">Tereriai – statybų žaidimo pinigai: jais apmokate statybų simuliaciją (1 T atitinka 1 €); tikroji kaina – eurais juostelėje. Sąmata, kainos ir dokumentai rodomi eurais. 1 000 000 tererių kainuos 10 €.</p>
-        <div class="note">Tererių pirkimas veiks, kai konfigūratorius persikels į savo svetainę. Kol kas kiekvienas pradeda su 1 000 000 T.</div>
+      this.dialog(`<h2>Biudžetas</h2><p>Likutis: <b>${N.fmtTer(this.wallet.balance)}</b>. Išleista simuliacijoje: ${N.fmtTer(this.wallet.spent || 0)}.</p>
+        <p class="mu">Simuliacijos išlaidos rodomos eurais; tikroji kaina – juostelėje „Kaina“.</p>
+        
         <div class="row"><button class="btn pri" value="ok" disabled>Pirkti 1 000 000 T už 10 €</button><button class="btn" value="ok">Uždaryti</button></div>`);
     },
 

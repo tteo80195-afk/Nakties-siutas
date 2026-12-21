@@ -5,39 +5,39 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 141 281 € (**+17,57 %**; šablonų pokytis +8,76 % … +22,40 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 6,5 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 146 428 € (**+17,65 %**; šablonų pokytis +8,42 % … +30,26 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 6,5 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 305 440 | +18,62 % | 5,7 % |
+| atriumas-170 | 257 501 | 304 480 | +18,24 % | 5,7 % |
 | barn-15 | 248 894 | 279 174 | +12,17 % | 5,4 % |
 | barn-90 | 195 642 | 221 701 | +13,32 % | 5,0 % |
 | cabin-40 | 122 224 | 141 319 | +15,62 % | 5,0 % |
-| drugelis-110 | 206 824 | 242 805 | +17,40 % | 4,9 % |
-| dviaukstis-180 | 292 600 | 352 145 | +20,35 % | 9,3 % |
-| dviaukstis-terasa | 249 009 | 290 248 | +16,56 % | 5,2 % |
-| dvibutis | 327 747 | 386 947 | +18,06 % | 7,8 % |
-| erdvus-120 | 218 822 | 255 417 | +16,72 % | 6,5 % |
-| jaukus-80 | 158 862 | 186 043 | +17,11 % | 5,5 % |
-| keturslaitis-140 | 241 578 | 290 211 | +20,13 % | 6,3 % |
-| klasika-mansarda | 248 898 | 273 951 | +10,07 % | 5,6 % |
+| drugelis-110 | 206 824 | 241 989 | +17,00 % | 4,9 % |
+| dviaukstis-180 | 292 600 | 351 908 | +20,27 % | 9,3 % |
+| dviaukstis-terasa | 249 009 | 289 295 | +16,18 % | 5,2 % |
+| dvibutis | 327 747 | 386 426 | +17,90 % | 7,9 % |
+| erdvus-120 | 218 822 | 254 591 | +16,35 % | 6,6 % |
+| jaukus-80 | 158 862 | 185 261 | +16,62 % | 5,5 % |
+| keturslaitis-140 | 241 578 | 289 391 | +19,79 % | 6,3 % |
+| klasika-mansarda | 248 898 | 273 954 | +10,07 % | 5,6 % |
 | kompaktiskas-110 | 187 515 | 218 592 | +16,57 % | 7,6 % |
-| kubas-160 | 279 994 | 324 282 | +15,82 % | 6,6 % |
-| l-150 | 245 908 | 293 699 | +19,43 % | 6,7 % |
-| mansarda-130 | 243 807 | 265 158 | +8,76 % | 5,7 % |
+| kubas-160 | 279 994 | 324 206 | +15,79 % | 6,6 % |
+| l-150 | 245 908 | 291 837 | +18,68 % | 6,8 % |
+| mansarda-130 | 243 807 | 264 340 | +8,42 % | 5,7 % |
 | miesto-3 | 252 416 | 291 204 | +15,37 % | 4,5 % |
 | mini-barn-60 | 151 209 | 183 595 | +21,42 % | 4,6 % |
-| pusantro-160 | 276 411 | 308 251 | +11,52 % | 6,9 % |
-| seimos-100 | 180 689 | 216 308 | +19,71 % | 5,9 % |
-| skandinaviskas-120 | 225 792 | 269 825 | +19,50 % | 6,0 % |
-| sodyba-pirtis | 214 193 | 257 219 | +20,09 % | 5,7 % |
-| su-garazu-120 | 193 824 | 232 246 | +19,82 % | 6,6 % |
+| pusantro-160 | 276 411 | 306 686 | +10,95 % | 6,9 % |
+| seimos-100 | 180 689 | 214 369 | +18,64 % | 5,9 % |
+| skandinaviskas-120 | 225 792 | 269 029 | +19,15 % | 6,0 % |
+| sodyba-pirtis | 214 193 | 255 655 | +19,36 % | 5,7 % |
+| su-garazu-120 | 193 824 | 230 712 | +19,03 % | 6,6 % |
 | su-garazu-180 | 306 709 | 374 673 | +22,16 % | 11,9 % |
-| su-kabinetu-garazu | 328 477 | 402 019 | +22,39 % | 10,9 % |
-| su-rusiu | 305 044 | 351 892 | +15,36 % | 6,7 % |
-| vienslaitis-100 | 185 833 | 222 813 | +19,90 % | 5,6 % |
-| vila-220 | 388 237 | 475 190 | +22,40 % | 11,4 % |
-| zalias-130 | 189 753 | 228 915 | +20,64 % | 4,5 % |
+| su-kabinetu-garazu | 328 477 | 427 864 | +30,26 % | 10,3 % |
+| su-rusiu | 305 044 | 350 644 | +14,95 % | 6,8 % |
+| vienslaitis-100 | 185 833 | 221 027 | +18,94 % | 5,6 % |
+| vila-220 | 388 237 | 474 419 | +22,20 % | 11,4 % |
+| zalias-130 | 189 753 | 228 089 | +20,20 % | 4,6 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -120,6 +120,10 @@ sienų paviršių (TK-101). Sąmata – auksinio vaizdo suma prieš → po.
 Kolonų vietos (2026-12-21, vėliau): sijos atkarpos – pagal profilių laiptus (pirmiausia HEB 200 su kolonomis prie sienų / pertvarų, kitaip –
 didesnis profilis); kolonos niekada laisvame gyvenamojo kambario plote. Sąmata: su-garazu-180 379 086 → 374 867 € (−1,11 %),
 vila-220 478 743 → 474 481 € (−0,89 %), dviaukstis-180 354 781 → 352 122 € (−0,75 %); kiti šablonai nesikeičia.
+
+Laiptai neužstoja durų (2026-12-21, Kokybė / kritikas – nepasiekiami kambariai): su-kabinetu-garazu namas platesnis W 1580 → 1800 cm (laiptai
+koridoriuje telpa šalia svečių kambario ir darbo kambario durų; tests/p-laiptai-durys.js) – sąmata 402 189 → 429 264 € (+6,73 %).
+Mansardų baldų pataisos po pergeneravimo: mansarda-130 +2,54 €, klasika-mansarda +2,55 €, vila-220 −10,17 € (ELE-40 kiekis ±1–4).
 
 ## Naujos sąnaudų grupės (Architekto A1)
 
@@ -740,3 +744,26 @@ Kainų pokalbis patikrino 5 prielaidas su LT rinkos šaltiniais. Parametrai: `sc
 | 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | su-kabinetu-garazu | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 403 072 € | 403 072 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
 | 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | mini-barn-60 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 183 595 € | 183 595 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
 | 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | pusantro-160 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 310 831 € | 310 831 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | P (K3 šablonai, sprintas): laiptai nekerta sienų – holas pailgintas / laiptai perstatyti (N.TplPlus.stairWallHit) | su-kabinetu-garazu | geometrija: fasadas, perdangos, stogas, apdaila didesni | 402 019 → 429 039 € (+6,72 %) |
+| 2026-12-21 | I (sprintas): baldų perkėlimai (durų zonos) – kištukinių lizdų skaičius | mansarda-130, klasika-mansarda, vila-220 | mep ELE-40 ±1–4 vnt. | < 0,01 % |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | jaukus-80 | furniture BAL-xx, mep ELE (5 eilutės) | 186 043 € | 185 261 € (-0,42 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | seimos-100 | furniture BAL-xx, mep ELE (13 eilutės) | 216 308 € | 214 369 € (-0,90 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | su-garazu-120 | furniture BAL-xx, mep ELE (10 eilutės) | 232 246 € | 230 712 € (-0,66 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | erdvus-120 | furniture BAL-xx, mep ELE (5 eilutės) | 255 417 € | 254 591 € (-0,32 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | l-150 | furniture BAL-xx, mep ELE (10 eilutės) | 293 699 € | 291 836 € (-0,63 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | atriumas-170 | furniture BAL-xx, mep ELE (8 eilutės) | 305 440 € | 304 480 € (-0,31 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | mansarda-130 | furniture BAL-xx, mep ELE (6 eilutės) | 265 160 € | 264 340 € (-0,31 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | kubas-160 | furniture BAL-xx, mep ELE (4 eilutės) | 324 282 € | 324 206 € (-0,02 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | dviaukstis-terasa | furniture BAL-xx, mep ELE (5 eilutės) | 290 248 € | 289 295 € (-0,33 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | su-rusiu | furniture BAL-xx, mep ELE (14 eilutės) | 351 892 € | 350 644 € (-0,35 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | dvibutis | furniture BAL-xx, mep ELE (7 eilutės) | 386 947 € | 386 426 € (-0,13 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | vila-220 | furniture BAL-xx, mep ELE (9 eilutės) | 475 179 € | 474 419 € (-0,16 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | keturslaitis-140 | furniture BAL-xx, mep ELE (5 eilutės) | 290 211 € | 289 391 € (-0,28 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | drugelis-110 | furniture BAL-xx, mep ELE (5 eilutės) | 242 805 € | 241 989 € (-0,34 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | vienslaitis-100 | furniture BAL-xx, mep ELE (11 eilutės) | 222 813 € | 221 027 € (-0,80 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | zalias-130 | furniture BAL-xx, mep ELE (5 eilutės) | 228 915 € | 228 089 € (-0,36 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | skandinaviskas-120 | furniture BAL-xx, mep ELE (10 eilutės) | 269 825 € | 269 029 € (-0,29 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | dviaukstis-180 | furniture BAL-xx, mep ELE (7 eilutės) | 352 145 € | 351 908 € (-0,07 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | sodyba-pirtis | furniture BAL-xx, mep ELE (7 eilutės) | 257 219 € | 255 655 € (-0,61 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | su-kabinetu-garazu | furniture BAL-xx, mep ELE (11 eilutės) | 429 039 € | 427 864 € (-0,27 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
+| 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | pusantro-160 | furniture BAL-xx, mep ELE (9 eilutės) | 308 251 € | 306 686 € (-0,51 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |

@@ -31,7 +31,7 @@ const MINE = /^(roof|facade|found|shell|slab)\b/; // fasadas, stogas, cokolis, s
   const others = {}, firstEx = {};
   for (const t of list) {
     const r = await pg.evaluate(async (t) => {
-      N.App.newFromTemplate(t); await new Promise((r) => setTimeout(r, 1200)); N.App.p._rev++; N.App.v3.rebuild(); await new Promise((r) => setTimeout(r, 1200));
+      N.App.newFromTemplate(t); await new Promise((r) => setTimeout(r, 1200)); N.App.p.exterior = N.App.p.exterior || {}; N.App.p.exterior.cornice = { style: 'classic' }; N.App.p.exterior.snowGuards = true; N.App.p.exterior.solar = { variant: 'juodi-sidabro-remas' }; N.App.p.exterior.mailbox = true; for (const k of ['heatpump', 'ac', 'camera', 'siren']) N.Core.facade.equip.add(N.App.p, { kind: k, side: 'S' }); N.App.p._rev++; // + karnizas, sniego užtvaros, saulės elektrinė, įrenginiai N.App.v3.rebuild(); await new Promise((r) => setTimeout(r, 1200));
       return window.__isoreZF();
     }, t);
     const mine = r.groups.filter((g) => g.cm2 >= 50 && g.k.split(' ⟷ ').every((x) => x !== '/' && !/^ground\b/.test(x)) && g.k.split(' ⟷ ').some((x) => MINE.test(x))); // < 50 cm² – kampų sandūros, nematomos

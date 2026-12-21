@@ -85,6 +85,7 @@
  "kategorijos": {
   "langu-priedai": {
    "irasai": 98,
+   "tikri": 7,
    "sena": 0,
    "neraKainos": 29,
    "nepatikrinta": 9,
@@ -96,6 +97,7 @@
   },
   "laiptai": {
    "irasai": 9,
+   "tikri": 9,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -107,6 +109,7 @@
   },
   "laiptu-priedai": {
    "irasai": 21,
+   "tikri": 1,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -118,6 +121,7 @@
   },
   "turekliai": {
    "irasai": 15,
+   "tikri": 3,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -129,6 +133,7 @@
   },
   "baldai": {
    "irasai": 387,
+   "tikri": 319,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -140,6 +145,7 @@
   },
   "vonios": {
    "irasai": 195,
+   "tikri": 90,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -151,6 +157,7 @@
   },
   "virtuves-priedai": {
    "irasai": 99,
+   "tikri": 99,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -162,6 +169,7 @@
   },
   "dekoras": {
    "irasai": 86,
+   "tikri": 69,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -173,6 +181,7 @@
   },
   "durys": {
    "irasai": 59,
+   "tikri": 39,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -184,6 +193,7 @@
   },
   "grindys": {
    "irasai": 352,
+   "tikri": 202,
    "sena": 0,
    "neraKainos": 31,
    "nepatikrinta": 12,
@@ -195,6 +205,7 @@
   },
   "langai": {
    "irasai": 77,
+   "tikri": 4,
    "sena": 0,
    "neraKainos": 38,
    "nepatikrinta": 28,
@@ -206,6 +217,7 @@
   },
   "lubos": {
    "irasai": 66,
+   "tikri": 34,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 15,
@@ -217,6 +229,7 @@
   },
   "medziagos": {
    "irasai": 70,
+   "tikri": 0,
    "sena": 1,
    "neraKainos": 1,
    "nepatikrinta": 61,
@@ -228,6 +241,7 @@
   },
   "stogai": {
    "irasai": 13,
+   "tikri": 0,
    "sena": 0,
    "neraKainos": 1,
    "nepatikrinta": 13,
@@ -239,6 +253,7 @@
   },
   "aplinka": {
    "irasai": 37,
+   "tikri": 0,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 37,
@@ -250,6 +265,7 @@
   },
   "vonios-priedai": {
    "irasai": 47,
+   "tikri": 37,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -261,6 +277,7 @@
   },
   "sienos": {
    "irasai": 133,
+   "tikri": 44,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -272,6 +289,7 @@
   },
   "sviestuvai": {
    "irasai": 704,
+   "tikri": 627,
    "sena": 0,
    "neraKainos": 71,
    "nepatikrinta": 0,
@@ -283,6 +301,7 @@
   },
   "virtuves": {
    "irasai": 53,
+   "tikri": 20,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,

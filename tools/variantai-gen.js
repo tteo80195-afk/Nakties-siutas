@@ -193,16 +193,18 @@ const sp = (hex) => hex;
 (function daiktai() {
   const I = N.ITEMS, dm = (i) => `${Math.round(i.w * 10)}×${Math.round(i.d * 10)}×${Math.round((i.h || 0) * 10) || Math.round(i.d * 10)}`;
   const STY = [['scandi', 'minimal'], ['classic', 'neoclassic'], ['industrial', 'loft'], ['japandi', 'warm'], ['country', 'farmhouse']];
-  const add = (kat, key, maxCol, tipas) => {
-    const i = I[key]; if (!i || i.hidden || !i.price || !PB.get(i.price) || /^KAT-/.test(key)) return;
+  const add = (kat, key, maxCol, tipas, kat_ok) => {
+    const i = I[key]; if (!i || i.hidden || !i.price || !PB.get(i.price) || (/^KAT-/.test(key) && !kat_ok)) return;
     const cols = (i.colors && i.colors.length ? i.colors : [[null, '']]).slice(0, maxCol);
     cols.forEach(([hex, cn], ci) => {
       const rec = mk(kat, tipas || i.grp, cn ? `${i.name}, ${cn.toLowerCase()}` : i.name, { cat: key, spalva: cn || null }, { spalva: hex, parametrai: { cat: key, w: i.w, d: i.d, h: i.h } }, [[i.price, i.mult || 1]], STY[(key.length + ci) % STY.length], 'Kaina pagal programos katalogą (' + i.price + (i.perM ? ', €/m' : '') + ')', { objektas: 'daiktas', laukai: Object.assign({ cat: key }, hex ? { color: hex } : {}) });
       rec.matmenys = { raw: dm(i), mm: [Math.round(i.w * 10), Math.round(i.d * 10)] };
     });
   };
-  ['Svetainė', 'Valgomasis', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys'].forEach((g) => Object.keys(I).filter((k) => I[k].grp === g).forEach((k) => add('baldai', k, 4)));
-  ['ceiling-light', 'pendant', 'spotlight', 'wall-light', 'track-light', 'chandelier', 'lamp-floor'].forEach((k) => add('sviestuvai', k, 3, 'Šviestuvas'));
+  ['Svetainė', 'Valgomasis', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys'].forEach((g) => Object.keys(I).filter((k) => I[k].grp === g && !/^lamp-/.test(k)).forEach((k) => add('baldai', k, 4)));
+  ['ceiling-light', 'pendant', 'spotlight', 'wall-light', 'track-light', 'chandelier', 'lamp-floor', 'lamp-table'].forEach((k) => add('sviestuvai', k, 3, 'Šviestuvas'));
+  ['rug', 'rug-runner', 'curtain', 'mirror-floor', 'plant-small', 'art', 'art-wide', 'art-set', 'shelf-deco'].forEach((k) => add('dekoras', k, 4, 'Dekoras'));
+  ['fridge', 'fridge-side', 'wine-cooler', 'KAT-VIR-043', 'KAT-VIR-045', 'KAT-VIR-047', 'KAT-VIR-039', 'KAT-VIR-040', 'KAT-VIR-049', 'KAT-VIR-050', 'KAT-VIR-052', 'KAT-VIR-054'].forEach((k) => add('virtuves-priedai', k, 2, 'Virtuvės technika', true));
   ['toilet', 'toilet-floor', 'bidet', 'sink', 'sink2', 'shower', 'shower-walkin', 'bathtub', 'bath-free', 'bath-corner'].forEach((k) => add('vonios', k, 3, 'Vonios įranga'));
 })();
 
@@ -238,10 +240,37 @@ function lygiai(recs) {
     a.forEach((r) => (r.kainosLygis = f(r.kaina.eur)));
   });
 }
-function sukurk() {
+/* Tikri produktai (data/katalogas/<kat>.json, `tikras: true`) + artimiausias procedūrinis atitikmuo (3D ir modelio kainos kodai).
+   Be atitikmens – produktas programoje nerodomas (pasilieka data/katalogas/<kat>.json). */
+function tikri() {
+  const E = require('./variantai-ekvivalentai.js'), out = [], stat = {};
+  const pool = visi.filter((r) => r.taikymas);
+  L.KATEGORIJOS.forEach((k) => {
+    const f = path.join(OUT, k + '.json'); if (!fs.existsSync(f)) return;
+    JSON.parse(fs.readFileSync(f, 'utf8')).irasai.filter((r) => r.tikras).forEach((r) => {
+      const c = E.susiek(r, pool, N);
+      const st = (stat[k] = stat[k] || { tikri: 0, rodomi: 0 }); st.tikri++;
+      if (!c) return;
+      st.rodomi++;
+      const q = JSON.parse(JSON.stringify(r));
+      /* tik faktai: be laisvo teksto iš pardavėjų aprašų (kita), trumpos spalvos / medžiagos reikšmės */
+      delete q.variantai.kita; q.variantai.spalvos = (q.variantai.spalvos || []).filter((x) => x.length <= 40); q.variantai.medziagos = (q.variantai.medziagos || []).filter((x) => x.length <= 40);
+      q.kaina.pastaba = q.kaina.pastaba && q.kaina.pastaba.length > 90 ? q.kaina.pastaba.slice(0, 90).replace(/[;,(]?[^;,()]*$/, '') : q.kaina.pastaba;
+      q.taikymas = JSON.parse(JSON.stringify(c.taikymas));
+      q.vizualas = Object.assign({}, q.vizualas, { gen: c.vizualas.gen, parametrai: c.vizualas.parametrai, paviršius: c.vizualas.paviršius, medziaga: c.vizualas.medziaga, ekvivalentas: c.id });
+      q.kaina.sudetis = JSON.parse(JSON.stringify(c.kaina.sudetis));
+      q.kaina.pastaba = (q.kaina.pastaba ? q.kaina.pastaba + '. ' : '') + 'Programoje kaina skaičiuojama pagal artimiausią modelio variantą (' + c.kaina.sudetis.map((x) => x.kodas).join(' + ') + ')';
+      q.stiliai = c.stiliai || [];
+      out.push(q);
+    });
+  });
+  return { recs: out, stat };
+}
+/** opts.procedurinis – tik procedūriniai (data/katalogas/<kat>-variantai.json); kitaip programai: + tikri produktai su atitikmeniu */
+function sukurk(opts) {
   lygiai(visi);
   const kat = {};
-  visi.forEach((r) => (kat[r.kategorija] = kat[r.kategorija] || []).push(r));
+  visi.concat(opts && opts.procedurinis ? [] : tikri().recs).forEach((r) => (kat[r.kategorija] = kat[r.kategorija] || []).push(r));
   const out = {};
   Object.keys(kat).sort().forEach((k) => {
     const ids = new Set(); const a = kat[k].filter((r) => (ids.has(r.id) ? false : (ids.add(r.id), true))).sort((x, y) => (x.id < y.id ? -1 : 1));
@@ -249,9 +278,25 @@ function sukurk() {
   });
   return out;
 }
-module.exports = { sukurk, visi };
+/** Programos duomenys app/data/katalogas/<kat>-variantai.json (procedūriniai + tikri produktai su atitikmeniu) ir indeksas.json
+    (kitų sričių failų – fable-* – neliečia). check=true: nieko nerašo, grąžina pasenusių failų sąrašą. */
+function rasykProgramai(check) {
+  const D = path.join(R, 'app/data/katalogas'), out = sukurk(), pasenes = [];
+  fs.mkdirSync(D, { recursive: true });
+  const put = (f, txt) => { const p = path.join(D, f); if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== txt) { pasenes.push(f); if (!check) fs.writeFileSync(p, txt); } };
+  Object.keys(out).forEach((k) => put(k + '-variantai.json', out[k]));
+  const ip = path.join(D, 'indeksas.json'), old = fs.existsSync(ip) ? JSON.parse(fs.readFileSync(ip, 'utf8')) : { versija: 1, failai: [] };
+  /* rodoma = kiek kortelių mato vartotojas dialoge (unikalūs vaizdai) – mygtuko skaičius turi jam sutapti */
+  const V = require('../app/js/variantai-katalogas.js');
+  const mano = Object.keys(out).sort().map((k) => { const d = JSON.parse(out[k]); V.init({ [k + '-variantai.json']: d }); return { failas: k + '-variantai.json', kategorija: k, tipas: 'variantai', irasai: d.irasai.length, rodoma: V.filter(k, { unikalus: true }).length }; });
+  const mf = new Set(mano.map((x) => x.failas));
+  const idx = Object.assign({}, old, { versija: 1, pastaba: 'Programos katalogas: procedūriniai variantai + tikri produktai su 3D atitikmeniu (tools/variantai-gen.js)', failai: mano.concat((old.failai || []).filter((x) => !mf.has(x.failas) && fs.existsSync(path.join(D, x.failas)))) });
+  put('indeksas.json', JSON.stringify(idx, null, 1) + '\n');
+  return pasenes;
+}
+module.exports = { sukurk, visi, tikri, rasykProgramai };
 if (require.main === module) {
-  const out = sukurk();
+  const out = sukurk({ procedurinis: true });
   const schema = JSON.parse(fs.readFileSync(path.join(OUT, 'schema.json'), 'utf8'));
   let klaidos = 0, pasenes = 0;
   Object.keys(out).forEach((k) => {
@@ -260,7 +305,8 @@ if (require.main === module) {
     const f = path.join(OUT, k + '-variantai.json');
     if (process.argv.includes('--check')) { if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== out[k]) { pasenes++; console.error('pasenęs: ' + path.relative(R, f)); } } else fs.writeFileSync(f, out[k]);
   });
-  if (!process.argv.includes('--check')) L.rasykIndeksa(OUT);
+  if (!process.argv.includes('--check')) { L.rasykIndeksa(OUT); rasykProgramai(false); } else { const ps = rasykProgramai(true); if (ps.length) { pasenes += ps.length; console.error('pasenę app/data/katalogas: ' + ps.join(', ')); } }
+  const T = tikri().stat; console.log('Tikri produktai programoje: ' + Object.keys(T).map((k) => k + ' ' + T[k].rodomi + '/' + T[k].tikri).join(', '));
   console.log('Variantai: ' + Object.keys(out).map((k) => k + ' ' + JSON.parse(out[k]).irasai.length).join(', ') + '; schemos klaidų ' + klaidos);
   process.exit(klaidos || pasenes ? 1 : 0);
 }

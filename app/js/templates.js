@@ -9,6 +9,7 @@
   const G = N.G;
 
   let P = null, TH = null, dirty = true;
+  let SPIRAL_D = 0; // K3: sraigtinių laiptų skersmuo (o.spiralD, cm) – didesnis skersmuo, ilgesnė pakopa (gylis ≥ 25 cm)
 
   /* ---------- Tema (apdaila) ---------- */
   const THEME0 = {
@@ -603,7 +604,7 @@
   }
   function stairsAt(lowerLevel, upperCor, cat = 'stairs-straight', where = 'end', gap = 5, rooms = null) {
     const F = frame(upperCor, 's', 'start');
-    const d = N.ITEMS[cat];
+    let d = N.ITEMS[cat];
     let it;
     if (cat === 'stairs-straight') {
       // ilgis pagal aukštį (stairs.js): patogūs – 2h + b ≈ 62, h ≈ 17,5 (N.stairFit), jei koridoriuje netelpa – trumpiausi tinkami
@@ -661,6 +662,8 @@
       return iv;
     } else {
       // sraigtiniai, kurių pakopos per aukštos (2h + b, h ≤ 18,5, b ≥ 25 – stairs.js), keičiami tiesiais, jei jie koridoriuje telpa šalia durų
+      const sd0 = cat === 'stairs-spiral' && SPIRAL_D ? SPIRAL_D : 0;
+      if (sd0) d = Object.assign({}, d, { w: sd0, d: sd0 });
       const sg = N.stairGeom ? N.stairGeom({ cat, level: lowerLevel, x: 0, y: 0, w: d.w, d: d.d }, P) : null;
       if (sg && !sg.ok && cat === 'stairs-spiral' && N.stairMinLen) {
         const sd = N.ITEMS['stairs-straight'], c = Math.max(sd.d, N.stairMinLen({ cat: 'stairs-straight', level: lowerLevel }, P));
@@ -670,7 +673,7 @@
       const u0 = where === 'end' ? F.CW - d.w / 2 - 5 : d.w / 2 + 5;
       // sraigtiniai – koridoriaus gale, kur už jų nėra durų
       const u = rooms ? [u0, F.CW - u0].find((uu) => { const a = F.pt(uu - d.w / 2, 0)[0], b2 = F.pt(uu + d.w / 2, 0)[0], sx = [Math.min(a, b2), Math.max(a, b2)]; return rooms.all.every((r) => { if (r._spec && (r._spec.noDoor || r._spec.via)) return true; const { x, w } = r._rect, dw = N.DOOR_TYPES[(r._spec && r._spec.door) || TH.intDoor].w; return [[x + 22, x + 22 + dw], [x + w - 22 - dw, x + w - 22]].some((iv) => iv[1] < sx[0] - 10 || iv[0] > sx[1] + 10); }); }) : u0;
-      it = put(F, cat, 'f', 0, { u: u != null ? u : u0, v: d.d / 2 + 2, rot: 0, level: lowerLevel });
+      it = put(F, cat, 'f', 0, Object.assign({ u: u != null ? u : u0, v: d.d / 2 + 2, rot: 0, level: lowerLevel }, sd0 ? { w: sd0, d: sd0 } : {}));
     }
     const pts = G.itemPts(it, d.w, d.d);
     const bb = G.bbox(pts);
@@ -685,6 +688,7 @@
    */
   function house(o) {
     start(o.id, o.name, o.theme);
+    SPIRAL_D = +o.spiralD || 0;
     const W = o.W, D = o.D, Lw = o.Lw || 0;
     const two = !!o.upper;
     const Cw = o.Cw || (two || o.basement ? 240 : 150);
@@ -1403,7 +1407,7 @@
 
   def('su-kabinetu-garazu', 'Dviaukštis su dvivietčiu garažu', 'Dviejų aukštų namas su dvivietčiu garažu, kabinetu ir keturiais miegamaisiais.', ['dviaukštis', 'su garažu', 'didelis'], () =>
     house({
-      id: 'su-kabinetu-garazu', name: 'Dviaukštis su dvivietčiu garažu', W: 1580, // K3: svečių kambarys ≥ 2,6 m
+      id: 'su-kabinetu-garazu', name: 'Dviaukštis su dvivietčiu garažu', W: 1800, // K3: svečių kambarys ≥ 2,6 m
       D: 1040, Lw: 660, Ht: 420, Cw: 240,
       top: [['office', 'Kabinetas', 340], ['bath', 'Vonia', 280, { win: 'Vonios' }], ['bedroom', 'Svečių kambarys', '*']],
       bottom: [['hall', 'Prieškambaris', 300, { ext: { type: 'ext-alu-side' } }], ['laundry', 'Skalbykla', 200], ['tech', 'Techninė patalpa', '*']],

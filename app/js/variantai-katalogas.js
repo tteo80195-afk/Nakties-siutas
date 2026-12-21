@@ -11,6 +11,9 @@
   V.LYGIAI = { 1: 'Ekonomiškai', 2: 'Optimaliai', 3: 'Premium' };
   V.STILIAI = { boho: 'Boho', classic: 'Klasikinis', coastal: 'Pajūrio', country: 'Kaimiškas', dark: 'Tamsus šiuolaikinis', eco: 'Ekologiškas', farmhouse: 'Sodybos', industrial: 'Industrinis', japandi: 'Japandi', loft: 'Loftas', mediterranean: 'Vidurio jūros', minimal: 'Minimalistinis', neoclassic: 'Neoklasikinis', scandi: 'Skandinaviškas', warm: 'Šiltas' };
   V.KATEGORIJOS = { langai: 'Langai', durys: 'Durys', stogai: 'Stogai', fasadai: 'Fasadai', grindys: 'Grindys', sienos: 'Sienos', lubos: 'Lubos', laiptai: 'Laiptai', turekliai: 'Turėklai', virtuves: 'Virtuvės', vonios: 'Vonios', sviestuvai: 'Šviestuvai', baldai: 'Baldai', aplinka: 'Aplinka', dekoras: 'Dekoras', medziagos: 'Statybinės medžiagos', 'langu-priedai': 'Langų priedai (palangės, stiklo paketai, profiliai)', 'laiptu-priedai': 'Laiptų priedai (pakopų lentos)', 'vonios-priedai': 'Vonios priedai (maišytuvai)', 'virtuves-priedai': 'Virtuvės priedai (maišytuvai, technika)' };
+  /** Naujos kategorijos pavadinimas (FABLE ir kt.): N.Variantai.registruok('santechnika', 'Santechnika'). */
+  V.registruok = (kat, pav) => { V.KATEGORIJOS[kat] = pav; };
+  V.pavadinimas = (kat) => V.KATEGORIJOS[kat] || kat;
   const STALE_DAYS = 90;
   let DOCS = {}; // kategorija → { produktai: [], variantai: [] }
   let ALL = [];
@@ -22,7 +25,7 @@
   V.init = (failai) => {
     DOCS = {};
     Object.keys(failai).forEach((f) => {
-      if (['indeksas.json', 'schema.json', 'import-ataskaita.json'].includes(f)) return;
+      if (['indeksas.json', 'fable-indeksas.json', 'schema.json', 'import-ataskaita.json'].includes(f)) return;
       const d = failai[f];
       if (!d || !Array.isArray(d.irasai)) return;
       const o = (DOCS[d.kategorija] = DOCS[d.kategorija] || { produktai: [], variantai: [] });
@@ -43,6 +46,8 @@
   V.load = async (base, only) => {
     base = base || '../data/katalogas/';
     const idx = await (await fetch(base + 'indeksas.json')).json();
+    /* papildomi indeksai (FABLE: fable-indeksas.json) – tik jei pagrindiniame indekse išvardinti `papildomi: ['fable-indeksas.json']` (be 404 triukšmo) */
+    for (const nm of idx.papildomi || []) { try { const r = await fetch(base + nm); if (r.ok) { const fx = await r.json(); idx.failai = idx.failai.concat((fx.failai || []).map((x) => Object.assign({}, x, { tipas: 'produktai' }))); } } catch (e) { /* nėra */ } }
     const files = idx.failai.filter((x) => !only || only.includes(x.kategorija));
     const docs = {};
     await Promise.all(files.map(async (x) => { docs[x.failas] = await (await fetch(base + x.failas)).json(); }));
@@ -83,6 +88,8 @@
     }
     if (f.saltinis && r.saltinis.tipas !== f.saltinis) return false;
     if (f.taikomas && !r.taikymas) return false;
+    if (f.durysExt != null && r.taikymas && r.taikymas.objektas === 'durys') { const d = (N.DOOR_TYPES || {})[r.taikymas.laukai.type]; if (d && !!d.ext !== f.durysExt) return false; }
+    if (f.cats && f.cats.length && !(r.taikymas && f.cats.includes(r.taikymas.laukai.cat))) return false;
     if (f.objektai && f.objektai.length && !(r.taikymas && f.objektai.includes(r.taikymas.objektas))) return false;
     if (f.tikPatikrinta && !r.saltinis.patikrinta) return false;
     if (f.slepkSenas && V.arSena(r, f.now)) return false;
@@ -108,7 +115,18 @@
       if (y == null) return -1;
       return x - y || (a.id < b.id ? -1 : 1);
     });
-    return f.unikalus ? dedup(rez) : rez;
+    const r2 = f.unikalus ? dedup(rez) : rez;
+    if (f.rikiuok !== 'ivairove') return r2;
+    /* „įvairovė“: pakaitomis po vieną iš kiekvienos kainos grupės (kainyno kodų derinys; be kodų – kainos lygis), pakaitomis pigiausia / brangiausia grupė –
+       gretimos kortelės skiriasi ir vaizdu, ir modelio kaina (pasirinkus kitą kortelę kaina keičiasi) */
+    const key = (r) => ((r.kaina && r.kaina.sudetis) || []).map((x) => x.kodas + '×' + x.koef).join('+') || 'L' + (r.kainosLygis || 0);
+    const gm = {};
+    r2.forEach((r) => { const k = key(r); (gm[k] = gm[k] || { k, arr: [], max: 0 }).arr.push(r); gm[k].max = Math.max(gm[k].max, V.kaina(r) || 0); });
+    const asc = Object.values(gm).sort((x, y) => x.max - y.max || (x.k < y.k ? -1 : 1)), alt = [];
+    for (let i = 0, j = asc.length - 1; i <= j; i++, j--) { alt.push(asc[i]); if (j > i) alt.push(asc[j]); } // pigiausia, brangiausia, antra pigiausia, antra brangiausia …
+    const g = alt.map((x) => x.arr), out = [];
+    for (let i = 0; g.some((x) => i < x.length); i++) g.forEach((x) => { if (i < x.length) out.push(x[i]); });
+    return out;
   };
   /** Aspektai filtrų juostai: kiek rezultatų kiekvienam lygiui / stiliui / tipui (kiti filtrai taikomi), kainų intervalas. */
   V.facets = (kat, f) => {

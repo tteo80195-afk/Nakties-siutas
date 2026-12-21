@@ -118,8 +118,10 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   }, oid);
   chk(sl.sel && sl.n >= 30 && sl.nOut >= 10 && sl.lines === 2 && sl.tot > 5, 'palangės: pasirinkimas skydelyje, vidaus + išorės eilutės su kaina', JSON.stringify(sl));
   const st = await pg.evaluate(() => {
+    N.App.newFromTemplate('dviaukstis-180'); // laiptai – tik dviaukščiame (P: laiptai jungia aukštus)
     const A = N.App, ST = N.Apdaila.stairs, D = N.APDAILA;
-    A.p.items.push({ id: 'ap-stairs', level: 0, cat: 'stairs-straight', x: 300, y: 300, rot: 0 });
+    const big = A.p.rooms.filter((r) => (r.level || 0) === 0 && !N.isOutdoor(r)).sort((a, b) => N.G.absArea(b.pts) - N.G.absArea(a.pts))[0], cc = N.G.centroid(big.pts);
+    A.p.items.push({ id: 'ap-stairs', level: 0, cat: 'stairs-straight', x: Math.round(cc[0]), y: Math.round(cc[1]), rot: 0 });
     const it = A.p.items[A.p.items.length - 1], tr = ST.list('pakopa')[0], rl = ST.list('tureklas')[0];
     it.finish = { tread: tr.id, rail: rl.id }; A.commit();
     const L0 = ST.lines(A.p).filter((l) => l.item === 'ap-stairs');
