@@ -9394,7 +9394,7 @@ vec3 NamasAgX( vec3 color ) {
       for (const sp of p.supports || []) {
         if (sp.kind !== 'column' || sp.level !== li) continue;
         const cx = sp.x != null ? sp.x : sp.a && sp.a[0], cy = sp.y != null ? sp.y : sp.a && sp.a[1];
-        if (isFinite(cx) && isFinite(cy)) boxes.push({ c: [cx, cy], u: [1, 0], hw: 9, hd: 9, id: sp.id });
+        if (isFinite(cx) && isFinite(cy)) boxes.push({ c: [cx, cy], u: [1, 0], hw: 9, hd: 9, id: sp.id, top: 9999 });
       }
       for (const it of p.items) {
         if (it.level !== li || !N.ITEMS[it.cat] || N.ITEMS[it.cat].stairs !== 'straight') continue;
@@ -10476,10 +10476,10 @@ vec3 NamasAgX( vec3 color ) {
         // pritraukiama iškart (sienos nepereina), atsitraukiama pamažu (~0,4 s)
         if (ok < t3.cur) t3.cur = ok;
         else { t3.cur += (ok - t3.cur) * (1 - Math.exp(-dt * 4)); if (ok - t3.cur > 0.01) busy = true; }
-        // N4 / sprintas A: labai ankšta – SKLANDUS perėjimas į pirmo asmens vaizdą (t3.fpk 0…1, su histereze), atsiradus vietai – atgal
+        // N4 / sprintas A: labai ankšta – SKLANDUS perėjimas į „virš peties iš viršaus“ vaizdą (t3.fpk 0…1, su histereze), atsiradus vietai – atgal
         t3.fpk = t3.fpk || 0;
-        const fpWant = ok < 0.55 ? 1 : ok > 0.8 ? 0 : t3.fpk > 0.5 ? 1 : 0;
-        t3.fpk += (fpWant - t3.fpk) * (1 - Math.exp(-dt * 7));
+        const fpWant = N.clamp((0.95 - ok) / 0.4, 0, 1); // tolygiai: kuo ankščiau, tuo aukščiau virš galvos
+        t3.fpk += (fpWant - t3.fpk) * (1 - Math.exp(-dt * (fpWant > t3.fpk ? 16 : 5))); // kylama greitai (kad veikėjas neišnyktų), grįžtama lėčiau
         if (Math.abs(fpWant - t3.fpk) < 0.004) t3.fpk = fpWant; else busy = true;
         t3.fp = t3.fpk > 0.5;
         // per petį: kamera ir taikinys pastumti į šoną (w.shoulder: 1 – dešinė, −1 – kairė; Q – sukeisti), ne per sieną
@@ -10496,15 +10496,18 @@ vec3 NamasAgX( vec3 color ) {
         if (ci) c.position.y = N.clamp(c.position.y, M(N.levelZ(this.p, w.level)) + 0.25, ceilC - 0.3);
         else if (w.level === 0) c.position.y = Math.max(c.position.y, GY(this.p, c.position.x * 100, c.position.z * 100) + 0.3);
         // labai arti (figūrėlė prie sienos) – žiūrima pro figūrėlę į priekį (ji tada permatoma, e2-figura.js)
-        const near = N.clamp(1 - t3.cur / 0.6, 0, 1);
+        const near = N.clamp(1 - t3.cur / 0.6, 0, 1) * (1 - N.clamp(t3.fpk * 2, 0, 1));
         // pritraukta kamera (durys, siauras holas) – žiūrima žemiau (į krūtinę), kad kadre liktų visas veikėjas, ne tik galva
         let tgt = piv.clone().addScaledVector(shV, 0.6); tgt.y -= 0.5 * N.clamp(1 - t3.cur / 1.8, 0, 1);
         if (near > 0) tgt = tgt.add(new T.Vector3(Math.cos(w.yaw), -0.25, Math.sin(w.yaw)).multiplyScalar(near * 1.5 + 0.01));
-        if (t3.fpk > 0) { // pirmo asmens akys ir žvilgsnis – maišoma pagal fpk
-          const eye = new T.Vector3(M(w.x), Math.min(w.fy + H * 0.93, ceil - 0.12), M(w.y)), cp = Math.cos(w.pitch);
-          const look = eye.clone().add(new T.Vector3(Math.cos(w.yaw) * cp, Math.sin(w.pitch), Math.sin(w.yaw) * cp));
+        if (t3.fpk > 0) { // ankštai (BAIGTA 3: veikėjas visada matomas) – kamera sklandžiai pakyla virš galvos ir šiek tiek už nugaros, žiūri žemyn į veikėją
+          const fx = Math.cos(w.yaw), fz = Math.sin(w.yaw);
+          let bk = 0.25; if (!this._clearPath([w.x, w.y], [w.x - fx * 40, w.y - fz * 40], w.level, 12)) bk = 0.05;
+          const top = Math.min(w.fy + H + 0.55, (Number.isFinite(ceil) ? ceil : w.fy + H + 0.8) - 0.12);
+          const over = new T.Vector3(M(w.x) - fx * bk, top, M(w.y) - fz * bk);
+          const look = new T.Vector3(M(w.x) + fx * 0.6, w.fy + 0.55, M(w.y) + fz * 0.6);
           const k = t3.fpk * t3.fpk * (3 - 2 * t3.fpk);
-          c.position.lerp(eye, k); tgt.lerp(look, k);
+          c.position.lerp(over, k); tgt.lerp(look, k);
         }
         c.lookAt(tgt);
         // bėgant – platesnis matymo kampas (greičio pojūtis), sklandžiai
@@ -12938,7 +12941,7 @@ vec3 NamasAgX( vec3 color ) {
     const f = this._fig, w = this.walk, H = N.clamp(this.userHeight || 175, 100, 230) / 100;
     if (f.userData.color !== this.figColor) this._figApplyColor();
     // trečiu asmeniu kamera prie pat figūrėlės (nugara į sieną) – figūrėlė permatoma, kad neuždengtų vaizdo
-    const fade = this.mode === 'walk' && this.third ? N.clamp((this.third.cur - 0.2) / 0.5, 0, 1) * (1 - N.clamp(((this.third.fpk || 0) - 0.3) / 0.4, 0, 1)) : 1; // sklandus perėjimas į 1 asmenį (fpk)
+    const fade = this.mode === 'walk' && this.third ? Math.max(N.clamp((this.third.cur - 0.2) / 0.5, 0, 1), N.clamp(((this.third.fpk || 0) - 0.2) / 0.4, 0, 1)) : 1; // ankštai kamera virš galvos – figūra lieka matoma (fpk)
     if (fade <= 0.02) { this._figOn = false; return null; }
     const pr = f.userData.parts;
     // užstota siena ar daiktu (e-view.js _figOcc) – aura matoma per sienas (rentgeno siluetas), kūnas – kaip įprasta
