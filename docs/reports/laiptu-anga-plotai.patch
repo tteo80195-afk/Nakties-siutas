@@ -1,0 +1,29 @@
+diff --git a/app/js/core/areas.js b/app/js/core/areas.js
+index 6a792e3..eccdc04 100644
+--- a/app/js/core/areas.js
++++ b/app/js/core/areas.js
+@@ -88,8 +88,9 @@
+     let hole = 0;
+     (p.items || []).forEach((it) => {
+       if ((it.level || 0) !== r.level - 1 || !(N.ITEMS[it.cat] || {}).stairs) return;
+-      const dm = N.itemDims(it), c = clipPoly(poly, G.itemPts(it, dm.w, dm.d));
+-      if (c.length >= 3) hole += G.absArea(c);
++      // L laiptai – anga iš dviejų stačiakampių (N.stairHoleParts, model.js), ne visas laiptų stačiakampis
++      const parts = N.stairHoleParts ? N.stairHoleParts(it) : ((dm) => [G.itemPts(it, dm.w, dm.d)])(N.itemDims(it));
++      parts.forEach((q) => { const c = clipPoly(poly, q); if (c.length >= 3) hole += G.absArea(c); });
+     });
+     return hole;
+   }
+diff --git a/app/js/core/takeoff.js b/app/js/core/takeoff.js
+index 3c00cbf..b25ea68 100644
+--- a/app/js/core/takeoff.js
++++ b/app/js/core/takeoff.js
+@@ -646,7 +646,7 @@
+       const cm = N.MAT[r.ceil || 'ceil-gk-white'];
+       // TK-254 (TIKSLUMAS): laiptų anga perdangoje – viršutinio kambario GRINDYSE (jau atimta iš grindų / naudingojo ploto), ne jo lubose;
+       // lubose ji yra tame kambaryje, kuriame stovi laiptai (jei virš jo yra aukštas)
+-      const holeIn = (lv) => (p.items || []).filter((it) => (it.level || 0) === lv && (N.ITEMS[it.cat] || {}).stairs && G.inPoly([it.x, it.y], r.pts)).reduce((s, it) => { const dm = N.itemDims(it); return s + (dm.w * dm.d) / 1e4; }, 0);
++      const holeIn = (lv) => (p.items || []).filter((it) => (it.level || 0) === lv && (N.ITEMS[it.cat] || {}).stairs && G.inPoly([it.x, it.y], r.pts)).reduce((s, it) => { const dm = N.itemDims(it); return s + (N.stairHoleParts ? N.stairHoleParts(it).reduce((t, q) => t + G.absArea(q), 0) : dm.w * dm.d) / 1e4; }, 0); // L laiptai – L anga
+       const holeF = holeIn(r.level - 1), holeC = N.levelPolys(p, r.level + 1).length ? holeIn(r.level) : 0;
+       const ceil0 = area + holeF;
+       const ceilA = Math.max(0, (AS && AS.floor > 0 ? ceil0 * (AS.ceil / AS.floor) : ceil0) - holeC - vO);

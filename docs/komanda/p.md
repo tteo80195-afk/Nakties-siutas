@@ -19,7 +19,7 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 
 - **X**: kiti „Kas liko“ punktai – pagal `isore.md` (sulieta: stogas virš viso kontūro – apatinio aukšto priestato stogas); 3D stogo / fasado pažymėjimui `c-roof.js` tinkleliams `userData.pick` (P pusė paruošta).
 - **P**:
-  - L laiptų anga: perdangoje / 3D / pjūviuose – L forma (padaryta); plotuose ir sąmatoje dar stačiakampis – pataisa paruošta (`scratchpad/laiptu-anga-plotai.patch` pagal ataskaitą), bet nuleistų Trypolio etaloną 99,3 → 98,5 % (kambarių padėtis etalone – prielaida), todėl netaikyta: sprendžia savininkas.
+  - L laiptų anga: perdangoje / 3D / pjūviuose – L forma (padaryta); plotuose ir sąmatoje dar stačiakampis – pataisa paruošta (`docs/reports/laiptu-anga-plotai.patch`, `git apply`, tada `node tests/p-etalonai-10.js --write`), bet nuleistų Trypolio etaloną 99,3 → 98,5 % (kambarių padėtis etalone – prielaida), todėl netaikyta: sprendžia savininkas.
   - Vidinė nuovaža tarp aukštų – padaryta (tiesi, NUO-01, perdangos anga); 57273HA etalone nenaudojama: mažame 1 a. garaže 18,5 m rampos anga eina po svetaine (95,6 → 92 %) – reikia didesnio garažo etalone; nėra turėklų / bortelių, tik tiesi.
   - Labai mažiems namams (vasarnamis, vedlio 2–3 aukštai 50–70 m²) – kompaktiškas išdėstymas su sraigtiniais laiptais; lieka įspėjimai (sraigtiniai laiptai, mansardos evakuacija).
   - 3D įrankių juosta 1280 px pločio ekrane lūžta į dvi eilutes (kosmetika).
