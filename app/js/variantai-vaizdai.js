@@ -305,7 +305,7 @@
       ['map', 'normalMap', 'roughnessMap', 'bumpMap'].forEach((k) => { if (mm[k] && mm[k] !== mat[k]) mm[k].dispose(); }); mm.dispose();
       /* PBR tekstūros generuojamos / kraunamos palaipsniui (4×4 pakaitalas → pilna procedūrinė ar jpg) – kol nėra pilnos, miniatiūra perpiešiama */
       const im = mat.map && mat.map.image, tiny = im && ((im.width || 0) < 32 || im.complete === false);
-      if (tiny && (canvas._vkRetry || 0) < 90) { canvas._vkRetry = (canvas._vkRetry || 0) + 1; setTimeout(() => { try { VV.matThumb(rec, canvas, size); } catch (e) { /* */ } }, 500); }
+      if (tiny && (canvas._vkRetry || 0) < 90) { canvas._vkRetry = (canvas._vkRetry || 0) + 1; setTimeout(() => { try { VV.draw(rec, canvas, size); } catch (e) { /* */ } }, 500); }
       return true;
     } catch (e) { return false; }
   };
@@ -313,7 +313,13 @@
   VV.KATEGORIJOS = ['laiptai', 'virtuves', 'vonios', 'stogai', 'virtuves-priedai', 'langai', 'durys'];
   /** Nupiešia procedūrinio varianto miniatiūrą; true – nupiešta. */
   VV.draw = (rec, canvas, size) => {
-    if (rec && VV.matId(rec) && VV.matThumb(rec, canvas, size || canvas.width || 160)) return true;
+    if (rec && VV.matId(rec) && VV.matThumb(rec, canvas, size || canvas.width || 160)) {
+      if (rec.saltinis && rec.saltinis.tipas === 'informatorius') { // tikras gaminys: ta pati 3D medžiaga + gamintojo / dydžio juostelė (faktai), kad skirtingi gaminiai nesusilietų
+        const S = size || canvas.width || 160, x = canvas.getContext('2d'), t1 = String(rec.gamintojas || '').slice(0, 14), t2 = rec.matmenys && rec.matmenys.raw ? String(rec.matmenys.raw).slice(0, 16) : '';
+        x.fillStyle = 'rgba(255,255,255,.80)'; x.fillRect(0, S * 0.8, S, S * 0.2); x.fillStyle = '#222'; x.textAlign = 'center'; x.font = 'bold ' + Math.round(S / 12) + 'px sans-serif'; x.fillText(t1, S / 2, S * 0.89); x.font = Math.round(S / 14) + 'px sans-serif'; x.fillText(t2, S / 2, S * 0.97);
+      }
+      return true;
+    }
     if (!rec || !rec.saltinis || !VV.KATEGORIJOS.includes(rec.kategorija) || (rec.saltinis.tipas !== 'procedurinis' && !(rec.saltinis.tipas === 'informatorius' && /^virtuves/.test(rec.kategorija)))) return false;
     const pp = (rec.vizualas && rec.vizualas.parametrai) || {};
     if (rec.kategorija === 'vonios' && !pp.wc) return false;      // pavieniai daiktai – N.KatGfx
