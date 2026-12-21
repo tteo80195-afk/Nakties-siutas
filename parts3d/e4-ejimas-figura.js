@@ -369,6 +369,23 @@
       _qy.setFromAxisAngle(_Y, clamp(ya, -0.6, 0.6)); hb.quaternion.premultiply(_qy);
       _q.setFromAxisAngle(_Z, -0.2 * k); hb.quaternion.multiply(_q);
     }
+    // --- ranka ant turėklo (laiptuose; jei durų rankena nesiekiama) ---
+    const rt = S.reach < 0.05 ? this._ejRailTarget(S, H) : null;
+    let rw = 0;
+    if (rt) {
+      const cb = Math.cos(S.body), sb = Math.sin(S.body), dx = rt[0] / 100 - M(w.x), dz = rt[1] / 100 - M(w.y);
+      const lz = (-dx * sb + dz * cb) / H, i = lz < 0 ? 0 : 1;
+      S.hrS = i; S.hrT = S.hrT || new T.Vector3();
+      S.hrT.set((dx * cb + dz * sb) / H, (rt[2] - w.fy) / H, lz);
+      // pasiekiama: nuo peties ≤ rankos ilgio
+      const sh = bones[B_UA[i]].position, reachL = UARM + FARM + HAND;
+      rw = _v.subVectors(S.hrT, sh).length() < reachL * 1.02 ? 1 : 0;
+      if (S.hrSide != null && S.hrSide !== i && S.hrail > 0.05) rw = 0; // ranka keičiama tik nuleidus kitą
+    }
+    S.hrail = S.hrail || 0;
+    S.hrail = rw > S.hrail ? Math.min(rw, S.hrail + dt / 0.25) : Math.max(rw, S.hrail - dt / 0.3);
+    if (S.hrail > 0.05 || rw) S.hrSide = S.hrS; else if (S.hrail <= 0.001) S.hrSide = null;
+    if (S.hrail > 0.001 && S.hrT) armIK(bones, S.hrS, S.hrT, S.hrail * S.hrail * (3 - 2 * S.hrail));
     // --- galva: apsisukant veda posūkį, laiptais žemyn – žiūri į pakopas ---
     const hb = bones[B_HEAD];
     const lead = g === 'turn' ? clamp(S.turn * 0.12, -0.35, 0.35) : 0;
@@ -382,6 +399,48 @@
       const br = Math.sin((Math.PI * 2 * S.time) / 3.8) * 0.004;
       for (let i = 0; i < 2; i++) { if (S.reach > 0.01 && S.rS === i) continue; bones[B_UA[i]].position.y += br; bones[B_FA[i]].position.y += br; }
     }
+  };
+
+  /* ---------- Turėklas ---------- */
+  // Laiptų daiktas po figūra (e2 aprašo centras = daikto x, y) ir jo turėklai (N.stairGeom(...).rail: rails, h). Tiesūs: 'left' / 'right'
+  // – x = ∓(w/2 − 4 cm) daikto koordinatėmis (kaip d-furn.js buildStairs); sraigtiniai: 'outer' – spindulys min(w, d)/2 − 4 cm.
+  // Grąžina [x, y (cm plane), aukštis (m)] – turėklo viršus figūros eigos vietoje (truputį priekyje) arba null.
+  const RAILC = new WeakMap();
+  P._ejRailTarget = function (S, H) {
+    const d = S.stair, w = this.walk, p = this.p;
+    if (!d || !p || !N.stairGeom) return null;
+    let it = null;
+    for (let li = w.level; li >= w.level - 1 && !it; li--) { const wl = this.wd && this.wd.get(li); if (wl) it = wl.stairs.find((q) => q.x === d.cx && q.y === d.cy) || null; }
+    if (!it) return null;
+    let rc = RAILC.get(it);
+    if (!rc || rc.rev !== p._rev) {
+      let g = null; try { g = N.stairGeom(it, p); } catch (e) { g = null; }
+      const def = N.ITEMS[it.cat], dm = N.itemDims(it);
+      rc = { rev: p._rev, rails: (g && g.rail && g.rail.rails) || [], h: g && g.rail && g.rail.h ? g.rail.h / 100 : 0.9, kind: def && def.stairs, w: dm.w, d: dm.d };
+      RAILC.set(it, rc);
+    }
+    if (!rc.rails.length) return null;
+    const a = ((it.rot || 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const fx = Math.cos(S.body) * 12, fy = Math.sin(S.body) * 12; // 12 cm priekyje
+    let x, y;
+    if (rc.kind === 'straight') {
+      // figūros vieta daikto koordinatėmis; turėklas – arčiau esantis iš turimų šonų
+      const lx0 = (w.x + fx - it.x) * ca + (w.y + fy - it.y) * sa, ly0 = -(w.x + fx - it.x) * sa + (w.y + fy - it.y) * ca;
+      const sides = [];
+      if (rc.rails.includes('left')) sides.push(-1);
+      if (rc.rails.includes('right')) sides.push(1);
+      if (!sides.length) return null;
+      const sx = sides.reduce((b2, s2) => (Math.abs(s2 * (rc.w / 2 - 4) - lx0) < Math.abs(b2 * (rc.w / 2 - 4) - lx0) ? s2 : b2), sides[0]);
+      const lx = sx * (rc.w / 2 - 4);
+      x = it.x + lx * ca - ly0 * sa; y = it.y + lx * sa + ly0 * ca;
+    } else if (rc.kind === 'spiral' && rc.rails.includes('outer')) {
+      const R = Math.min(rc.w, rc.d) / 2 - 4, vx = w.x + fx - it.x, vy = w.y + fy - it.y, L = Math.hypot(vx, vy) || 1;
+      x = it.x + (vx / L) * R; y = it.y + (vy / L) * R;
+    } else return null;
+    // aukštis: pakopų linija (nuožulni) toje vietoje + turėklo aukštis
+    const z = this._floorAt(x, y, w.level, w.fy);
+    if (!z || !Number.isFinite(z.y) || Math.abs(z.y - w.fy) > 0.6) return null;
+    return [x, y, z.y + rc.h + 0.02];
   };
 
   /* ---------- Paslėpta figūra (kamera prie pat jos, trečiu asmeniu) – eisena tęsiama ---------- */
@@ -421,6 +480,7 @@
     o.gait = S && S.gait ? S.gait : 'idle';
     o.gaitName = (E.NAMES && E.NAMES[o.gait]) || o.gait;
     o.reach = S && S.reach ? Math.round(S.reach * 1000) / 1000 : 0;
+    o.rail = S && S.hrail ? Math.round(S.hrail * 1000) / 1000 : 0;
     o.surface = (S && S.surface) || null;
     o.steps = (S && S.steps) || 0;
     o.quality = this._ejQ();
