@@ -3060,10 +3060,11 @@ vec3 NamasAgX( vec3 color ) {
       // E13b (b5-erdves.js): tuštuma – be grindų ir perdangos (lieka tik lubos aukščiau); neįrengta pastogė – tik perdanga, be apdailos ir lubų
       const isV = N.isVoid && N.isVoid(r), isA = N.isAttic && N.isAttic(r);
       if (isV) { buildVoidCeil(ctx, li, r, L, z0, pick); continue; }
+      const fo = N.Arch && N.Arch.floorOff ? N.Arch.floorOff(p, r) : 0; // pusės aukšto lygiai (p-architektura.js): grindys +/− fo cm
       // apdaila
       if (!isA) {
         // (a) z-fighting: kilimai ir kiti daiktai guli tame pačiame aukštyje (+12 mm) – grindų apdaila pastumiama gilyn keliais gylio žingsniais
-        const fin = new T.Mesh(flatGeo(r.pts, M(z0) + 0.012, hb), floorMat(floorMatId(r)));
+        const fin = new T.Mesh(flatGeo(r.pts, M(z0 + fo) + 0.012, hb), floorMat(floorMatId(r)));
         fin.receiveShadow = true;
         Object.assign(fin.userData, { stage: 'interior', level: li, part: 'floor', pick, disposable: true });
         root.add(fin); ctx.pick.set(r.id, fin);
@@ -3073,6 +3074,7 @@ vec3 NamasAgX( vec3 color ) {
       if (li === 0) { y0 = -0.3; y1 = 0.0; st = 'found'; }
       else if (li < 0) { y0 = M(z0) - 0.25; y1 = M(z0); st = 'found'; }
       else { y0 = M(z0 - (prev.slab || 30)); y1 = M(z0); st = 'slab:' + li; }
+      if (fo < 0) { y0 += M(fo); y1 += M(fo); } // nuleistos grindys – pagrindas žemiau (podiumas / sienų juosta – b6-architektura.js)
       const sl = new T.Mesh(slabGeo(r.pts, y0, y1, li > 0 ? hb : rh), matOf('raw-slab'));
       sl.receiveShadow = true; sl.castShadow = li > 0;
       Object.assign(sl.userData, { stage: st, level: li, part: 'slab', pick, disposable: true });
@@ -3091,6 +3093,7 @@ vec3 NamasAgX( vec3 color ) {
       Object.assign(ce.userData, { stage: 'interior', level: li, part: 'ceil', disposable: true });
       root.add(ce);
     }
+    if (N.Arch && N.Arch.hasSplit && N.Arch.hasSplit(p)) safe(() => buildSplit(ctx, li), 'pusės aukšto lygiai ' + li); // b6-architektura.js
   }
 
   /* ---------- Lauko zonos ---------- */
@@ -3747,6 +3750,43 @@ vec3 NamasAgX( vec3 color ) {
         add(new T.BoxGeometry(M(L), 0.9, 0.012), glass, y0 + 0.05 + 0.45);
         add(new T.BoxGeometry(M(L), 0.05, 0.05), steel, y0 + 0.975);
       });
+    });
+  }
+  /* ================= VISKAS NAMUOSE / Architektūra (P): pusės aukšto lygiai 3D (app/js/p-architektura.js) =================
+     Kviečiama iš buildFloors (b-build.js), kai projekte yra patalpų su r.floorOff. Pakeltai patalpai – podiumas (konstrukcija po grindimis,
+     aukšto grindys → patalpos grindys), nuleistai – sienų juosta žemyn (kad tarp grindų ir sienų nebūtų plyšio). Durys tarp skirtingų lygių –
+     pakopos žemesnėje patalpoje (N.Arch.flights) ir slenkstis sienos storyje aukštesnio lygio aukštyje. */
+  function buildSplit(ctx, li) {
+    const { p, root } = ctx, A = N.Arch, z0 = zOf(p, li);
+    const tag = (m, part, pick) => { m.castShadow = true; m.receiveShadow = true; Object.assign(m.userData, { stage: 'interior', level: li, part, pick, disposable: true }); root.add(m); return m; };
+    const box = (c, u, w, h, d, y0, mat, pick) => {
+      const m = new T.Mesh(new T.BoxGeometry(M(w), M(h), M(d)), mat);
+      m.position.set(M(c[0]), M(z0 + y0 + h / 2), M(c[1]));
+      m.rotation.y = Math.atan2(-u[1], u[0]);
+      return tag(m, 'steps', pick);
+    };
+    p.rooms.filter((r) => r.level === li && r.pts.length >= 3).forEach((r) => {
+      const fo = A.floorOff(p, r);
+      if (!fo) return;
+      const pick = { kind: 'room', id: r.id };
+      if (fo > 0) tag(new T.Mesh(slabGeo(r.pts, M(z0), M(z0 + fo)), matOf('raw-slab')), 'podium', pick);
+      else {
+        const T0 = N.ROOM_TYPES[r.type] || {}, wm = matOf(r.wall || T0.wall || 'paint-white');
+        r.pts.forEach((a, i) => {
+          const b = r.pts[(i + 1) % r.pts.length], L = G.dist(a, b);
+          if (L < 2) return;
+          box([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], [(b[0] - a[0]) / L, (b[1] - a[1]) / L], L + 20, -fo, 20, fo, wm, pick).userData.part = 'splitband';
+        });
+      }
+    });
+    A.flights(p, li).forEach((f) => {
+      const hr = f.hiRoom || f.loRoom, mat = matOf(hr ? floorMatId(hr) : 'fl-oak-natural'), pick = f.loRoom ? { kind: 'room', id: f.loRoom.id } : null;
+      const at = (ac) => [f.c[0] + f.n[0] * ac, f.c[1] + f.n[1] * ac];
+      box(at(0), f.u, f.w, f.hi - f.lo, f.t, f.lo, mat, pick); // slenkstis sienos storyje
+      for (let k = 0; k < f.steps; k++) {
+        const top = f.hi - k * f.rise;
+        box(at(f.t / 2 + (k + 0.5) * f.tread), f.u, f.w, top - f.lo, f.tread, f.lo, mat, pick);
+      }
     });
   }
 
@@ -10572,6 +10612,7 @@ vec3 NamasAgX( vec3 color ) {
           return { y: GY(p, x, y), level };
         }
       }
+      if (N.Arch && N.Arch.floorAtCm) { const fo = N.Arch.floorAtCm(p, level, x, y); if (fo) return { y: z + M(fo), level }; } // pusės aukšto lygiai ir pakopos (p-architektura.js)
       return { y: z, level };
     }
     _collide(x, y, level) {

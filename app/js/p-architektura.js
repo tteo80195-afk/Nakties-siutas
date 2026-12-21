@@ -221,6 +221,92 @@
     N.voidRailLen = (p) => p.levels.reduce((s, l) => s + N.voidRails(p, l.idx).reduce((m, q) => m + G.dist(q.a, q.b) / 100, 0), 0);
   }
 
+  /* ---------- 3) Pusės aukšto lygiai (split-level): r.floorOff, cm ----------
+     Patalpos grindys pakeltos (+) arba nuleistos (− tik pirmame aukšte / rūsyje) aukšto atžvilgiu; lubos lieka aukšto aukštyje
+     (N.roomCeilH – mažesnis aukštis, normos tikrina). Durys tarp skirtingo lygio patalpų → pakopos žemesnėje patalpoje prie durų
+     (n = ⌈Δ / 18 cm⌉, pakopos gylis 30 cm, plotis – durų angos). 3D – b-build.js / parts3d/b6-architektura.js, ėjimas – e-view.js _floorAt,
+     planas – užrašas ir pakopų brūkšniai (plan2d.js), sąmata – žemiau (pakopos ir pakelto lygio grindų konstrukcija; prielaida – tikslinama). */
+  A.STEP = { rise: 18, tread: 30 };
+  A.floorOff = (p, r) => {
+    const v = Math.round(+(r && r.floorOff) || 0);
+    if (!v || N.isOutdoor(r) || (N.isSpace && N.isSpace(r))) return 0;
+    const L = (N.getLevel && N.getLevel(p, r.level)) || { height: 270 };
+    return N.clamp(v, r.level > 0 ? 0 : -150, Math.min(150, L.height - 200));
+  };
+  A.hasSplit = (p) => p.rooms.some((r) => r.floorOff && A.floorOff(p, r));
+  A.roomAt = (p, li, x, y) => p.rooms.find((r) => r.level === li && !N.isOutdoor(r) && !(N.isSpace && N.isSpace(r)) && r.pts.length >= 3 && G.inPoly([x, y], r.pts)) || null;
+  const FL = new WeakMap();
+  /** Pakopų maršai aukšte li: [{ o (durų id), c, u (išilgai sienos), n (į žemesnę patalpą), t (sienos storis), w, steps, rise, tread, len, lo, hi (cm), loRoom, hiRoom }]. */
+  A.flights = (p, li) => {
+    if (!A.hasSplit(p)) return [];
+    const key = (p._rev || 0) + '|' + li + '|' + p.rooms.length + '|' + p.openings.length;
+    let m = FL.get(p); if (!m || m.k !== (p._rev || 0)) { m = new Map(); m.k = p._rev || 0; FL.set(p, m); }
+    if (m.has(key)) return m.get(key);
+    const walls = N.levelGeom(p, li).walls, out = [];
+    (p.openings || []).forEach((o) => {
+      if (o.level !== li || o.kind !== 'door') return;
+      const wl = walls.filter((w) => G.dist(w.a, w.b) > 1).map((w) => ({ w, d: G.proj(w.a, w.b, [o.x, o.y]).d })).sort((a, b) => a.d - b.d)[0];
+      if (!wl || wl.d > 5) return;
+      const w = wl.w, L = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], nr = [-u[1], u[0]], t = w.t || 20;
+      const side = (sg) => A.roomAt(p, li, o.x + nr[0] * sg * (t / 2 + 15), o.y + nr[1] * sg * (t / 2 + 15));
+      const ra = side(1), rb = side(-1);
+      const oa = ra ? A.floorOff(p, ra) : 0, ob = rb ? A.floorOff(p, rb) : 0;
+      if (Math.abs(oa - ob) < 5 || (!ra && !rb)) return;
+      const sg = oa < ob ? 1 : -1, lo = Math.min(oa, ob), hi = Math.max(oa, ob), n = Math.max(1, Math.ceil((hi - lo) / A.STEP.rise));
+      out.push({ o: o.id, c: [o.x, o.y], u, n: [nr[0] * sg, nr[1] * sg], t, w: o.w, steps: n, rise: (hi - lo) / n, tread: A.STEP.tread, len: n * A.STEP.tread, lo, hi, loRoom: (sg > 0 ? ra : rb) || null, hiRoom: (sg > 0 ? rb : ra) || null });
+    });
+    m.set(key, out);
+    return out;
+  };
+  /** Maršo kontūras plane (žemesnėje patalpoje nuo sienos paviršiaus). */
+  A.flightPts = (f) => {
+    const P = (al, ac) => [f.c[0] + f.u[0] * al + f.n[0] * ac, f.c[1] + f.u[1] * al + f.n[1] * ac];
+    return [P(-f.w / 2, f.t / 2), P(f.w / 2, f.t / 2), P(f.w / 2, f.t / 2 + f.len), P(-f.w / 2, f.t / 2 + f.len)];
+  };
+  /** Grindų paviršiaus aukštis (cm, aukšto atžvilgiu) taške: patalpos lygis, pakopose – tolygiai (ėjimui). */
+  A.floorAtCm = (p, li, x, y) => {
+    if (!A.hasSplit(p)) return 0;
+    for (const f of A.flights(p, li)) {
+      const dx = x - f.c[0], dy = y - f.c[1], al = dx * f.u[0] + dy * f.u[1], ac = dx * f.n[0] + dy * f.n[1];
+      if (Math.abs(al) > f.w / 2 || ac < -f.t / 2 || ac > f.t / 2 + f.len) continue;
+      const k = N.clamp((ac + f.t / 2) / (f.len + f.t), 0, 1);
+      return f.hi - (f.hi - f.lo) * k;
+    }
+    const r = A.roomAt(p, li, x, y);
+    return r ? A.floorOff(p, r) : 0;
+  };
+  A.offAt = (p, li, x, y) => { if (!A.hasSplit(p)) return 0; const r = A.roomAt(p, li, x, y); return r ? A.floorOff(p, r) : 0; };
+  // lubų aukštis pakeltoje patalpoje – mažesnis (normų patikra, sienų plotas)
+  if (N.roomCeilH && !N.roomCeilH._arch) {
+    const base = N.roomCeilH;
+    N.roomCeilH = (p, r) => { const h = base(p, r), o = A.floorOff(p, r); return o > 0 ? h - o : h; };
+    N.roomCeilH._arch = true;
+  }
+  // sąmata: pakopos (LAI-02 dalis) ir pakelto / nuleisto lygio grindų konstrukcija (GRI-01 × storis ÷ 10 cm) – prielaida, tikslinama
+  if (N.Core && N.Core.takeoff && N.Core.takeoff.ext) N.Core.takeoff.ext((p, X, add) => {
+    if (!A.hasSplit(p)) return;
+    p.rooms.forEach((r) => {
+      const o = A.floorOff(p, r);
+      if (!o) return;
+      const a = G.absArea(r.pts) / 1e4;
+      add('interior', 'GRI-01', +a.toFixed(1), { mult: +(Math.abs(o) / 10).toFixed(2), level: r.level,
+        name: (o > 0 ? 'Pakelto lygio grindų konstrukcija +' : 'Nuleisto lygio grindys (kasimas, pagrindas) −') + N.fmtN(Math.abs(o) / 100, 2) + ' m – ' + (r.name || ''),
+        b: X.B('patalpos plotas ' + N.fmtN(a, 1) + ' m² × lygio skirtumas ' + Math.abs(o) + ' cm ÷ 10 cm (grindų pagrindo kaina 10 cm sluoksniui – prielaida, tikslinama)', [{ k: 'room', id: r.id }]) });
+    });
+    p.levels.forEach((l) => A.flights(p, l.idx).forEach((f) => {
+      add('interior', 'LAI-02', 1, { mult: +((f.steps / 16) * Math.max(1, f.w / 100)).toFixed(3), level: l.idx,
+        name: 'Pakopos tarp lygių: ' + f.steps + ' × ' + N.fmtN(f.rise, 1) + ' cm, plotis ' + N.fmtN(f.w / 100, 2) + ' m',
+        b: X.B(f.steps + ' pakopos ÷ 16 (pilni laiptai) × plotis ' + N.fmtN(f.w / 100, 2) + ' m (gelžbetoninių laiptų dalis – prielaida, tikslinama)', [{ k: 'seg', li: l.idx, a: A.flightPts(f)[0], b: A.flightPts(f)[1], t: 5 }]) });
+    }));
+  });
+
+  // ėjimas: „Dvigubo aukščio“ tuštumos turėklas – kliūtis (į tuštumą nenueinama); tik šios funkcijos tuštumoms (kiti projektai nekinta)
+  (N.WALK_OBST = N.WALK_OBST || []).push((p, li) => {
+    const own = new Set(p.rooms.filter((q) => q.level === li && N.isVoid(q) && q.dblOf).map((q) => q.id));
+    if (!own.size || !N.voidRails) return null;
+    return { segs: N.voidRails(p, li).filter((q) => (q.rooms || []).some((id) => own.has(id))).map((q) => ({ a: q.a, b: q.b, r: 4 })) };
+  });
+
   /* ---------- Skydelis (app.js panelRoom) ---------- */
   A.roomPanelHTML = (app, r) => {
     const p = app.p;
@@ -230,7 +316,10 @@
       return `<div data-arch="info"><h2>Dvigubas aukštis</h2><p class="mu">Atvira erdvė virš „${esc(lo ? lo.name : '')}“: perdangos ir lubų nėra, kraštas prie atvirų patalpų – su turėklu.</p>${lo && !app.locked ? `<div class="row"><button class="btn sm" data-arch="goroom" data-room="${esc(lo.id)}">Rodyti apatinę patalpą</button></div>` : ''}</div>`;
     }
     if (r.type === 'mezz') return `<div data-arch="info"><h2>Antresolė</h2><p class="mu">Galerija dvigubo aukščio patalpoje: grindys ir perdanga yra, atviras kraštas – su turėklu (1 m). Laiptai – apatinėje patalpoje.</p></div>`;
-    if ((N.isSpace && N.isSpace(r)) || r.level < 0) return '';
+    if (N.isSpace && N.isSpace(r)) return '';
+    const fo = A.floorOff(p, r), fl = A.flights(p, r.level).filter((f) => (f.loRoom && f.loRoom.id === r.id) || (f.hiRoom && f.hiRoom.id === r.id));
+    const lvl = `<div data-arch="split"><h2>Grindų lygis</h2><label class="f" title="Pusės aukšto lygiai (split-level): patalpos grindys aukščiau (+) ar žemiau (−) aukšto grindų; prie durų į kito lygio patalpą – pakopos">Grindų lygis, cm (+ aukščiau, − žemiau)<input id="f-flooroff" type="number" step="5" min="${r.level > 0 ? 0 : -150}" max="150" value="${fo || ''}" placeholder="0 (kaip aukšto)"${app.locked ? ' disabled' : ''}></label>${fo ? `<p class="mu" style="margin:6px 0 0">Lubų aukštis ${N.fmtN((N.roomCeilH(p, r)) / 100, 2)} m. ${fl.length ? fl.map((f) => f.steps + ' pakop. prie durų').join(', ') : 'Durų į kito lygio patalpą nėra – pakopos neatsiras.'}</p>` : ''}</div>`;
+    if (r.level < 0) return lvl;
     const on = A.isDbl(p, r), up = N.getLevel(p, r.level + 1), own = !!A.dblVoid(p, r), mz = A.mezzOf(p, r), st = A.mezzStair(p, r), rect = !!rectOf(r);
     let h = `<div data-arch="room"><h2>Erdvė virš patalpos</h2>`;
     h += `<div class="seg"><button class="${on ? '' : 'on'}" data-arch="dbl0"${app.locked ? ' disabled' : ''}>Įprastos lubos</button><button class="${on ? 'on' : ''}" data-arch="dbl1"${app.locked ? ' disabled' : ''} title="Viršutiniame aukšte virš patalpos – tuštuma: be perdangos ir lubų, su turėklu">Dvigubas aukštis</button></div>`;
@@ -245,7 +334,7 @@
         if (mz) h += `<div class="row"><button class="btn sm" data-arch="stair">${st ? 'Laiptai į antresolę ✓ (perdėti)' : 'Pridėti laiptus į antresolę'}</button><button class="btn sm" data-arch="mezz0">Be antresolės</button></div>`;
       }
     }
-    return h + '</div>';
+    return h + '</div>' + lvl;
   };
   const done = (app, res, msg) => {
     if (res && res.err) { app.toast(res.err); return true; }
@@ -268,6 +357,13 @@
   };
   /** Laukelio pakeitimas (app.js input): antresolės gylis. */
   A.input = (app, el) => {
+    if (el.id === 'f-flooroff') {
+      const r = app.selObj && app.selObj();
+      if (!r) return true;
+      const v = Math.round(+el.value || 0);
+      if (!v) delete r.floorOff; else { r.floorOff = v; const c = A.floorOff(app.p, r); if (c !== v) { app.toast(t('Grindų lygis apribotas iki {v} cm (aukštyje turi likti ≥ 2,0 m, žemyn – tik pirmame aukšte ar rūsyje).', { v: c })); if (c) r.floorOff = c; else delete r.floorOff; } }
+      return done(app, { ok: true });
+    }
     if (el.id !== 'f-mezzd') return false;
     const r = app.selObj && app.selObj();
     const m = r && A.mezzOf(app.p, r);

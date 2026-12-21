@@ -2495,7 +2495,7 @@
         if (m == null || m <= 0 || !isFinite(m)) { this.fieldNote = { room: o.id, id, msg: N.t('Įveskite skaičių metrais, pvz. 4,5.') }; this.renderPanel(); return; }
         return this.fitRoomSize(o, ax, m, id); // K1, P2, P3: sustabdoma ties riba, priežastis – prie lauko
       }
-      if (id === 'f-mezzd' && N.Arch && N.Arch.input) { if (!this.locked) N.Arch.input(this, el); return; } // antresolės gylis (p-architektura.js)
+      if ((id === 'f-mezzd' || id === 'f-flooroff') && N.Arch && N.Arch.input) { if (!this.locked) N.Arch.input(this, el); return; } // antresolės gylis (p-architektura.js)
       if (id === 'f-ceilh' && o && this.sel.kind === 'room') { // E13b: patalpos lubų aukštis (≤ aukšto); tuščia – kaip aukšto
         const H = (N.getLevel(p, o.level) || {}).height || 280, c = Math.round(+el.value);
         if (!el.value || !(c > 0) || c >= H) { if (c > H) this.toast(N.t('Lubos negali būti aukščiau už aukštą ({h} cm). Aukštesnėms luboms viršutiniame aukšte virš patalpos nubraižykite „Tuštumą (antresolę)“.', { h: H })); delete o.ceilH; }
