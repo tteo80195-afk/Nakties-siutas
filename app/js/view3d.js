@@ -15729,7 +15729,7 @@ vec3 NamasAgX( vec3 color ) {
     for (let r = 0; r < rings.length - 1; r++) for (let k = 0; k < NA; k++) { const a = r * (NA + 1) + k, b = a + 1, d = a + NA + 1, e = d + 1; idxB.push(a, b, d, b, e, d); }
     const gb = new T.BufferGeometry();
     gb.setAttribute('position', new T.BufferAttribute(new Float32Array(posB), 3)); gb.setAttribute('normal', new T.BufferAttribute(new Float32Array(norB), 3)); gb.setAttribute('uv', new T.BufferAttribute(new Float32Array(uvB), 2)); gb.setIndex(idxB); gb.computeBoundingSphere();
-    const mb = tm({ tex: 'grass', color: '#6c8c4e', id: 'env-far-grass' }, false, '#6c8c4e');
+    const mb = grassMat();
     const meshB = new T.Mesh(gb, mb); meshB.receiveShadow = false; Object.assign(meshB.userData, { disposable: true, stage: 'ground', part: 'env-horizon' });
     c.view.root.add(meshB); c.R.push(meshB);
     // b) kalvų žiedas (vertex colors, rūkas)
@@ -15806,6 +15806,96 @@ vec3 NamasAgX( vec3 color ) {
     c.forest = tr.length;
   }
 
+
+  /* ---------- 6. žolė: viena medžiaga sklypui ir aplinkai (ramesnė, makro variacija, sausesnė prie takų / tvorų) ---------- */
+  const GU = { tWear: { value: null }, uWear: { value: new T.Vector4(0, 0, 0, 0) } };
+  let _gt = null, _gm = null;
+  /** 512 px besiklojanti pilkos detalės tekstūra (vidurkis ≈ 0,85): dėmės + stiebeliai; spalvą duoda medžiaga ir šešėlis. */
+  function grassTex() {
+    if (_gt) return _gt;
+    const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const g = cv.getContext('2d'), r = rng(20261221);
+    g.fillStyle = '#d9d9d9'; g.fillRect(0, 0, S, S);
+    const wrap = (x, y, rad, fn) => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { if (x + dx + rad < 0 || x + dx - rad > S || y + dy + rad < 0 || y + dy - rad > S) continue; fn(x + dx, y + dy); } };
+    for (let i = 0; i < 220; i++) { const x = r() * S, y = r() * S, rad = 14 + r() * 46, v = r() < 0.5 ? 255 : 120, a = 0.05 + r() * 0.07; wrap(x, y, rad, (cx, cy) => { const gr = g.createRadialGradient(cx, cy, 0, cx, cy, rad); gr.addColorStop(0, `rgba(${v},${v},${v},${a})`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = gr; g.fillRect(cx - rad, cy - rad, rad * 2, rad * 2); }); }
+    g.lineCap = 'round';
+    for (let i = 0; i < 6500; i++) {
+      const x = r() * S, y = r() * S, len = 3 + r() * 8, an = -Math.PI / 2 + (r() - 0.5) * 1.1, v = Math.round(140 + r() * 115);
+      g.strokeStyle = `rgba(${v},${v},${v},${0.35 + r() * 0.3})`; g.lineWidth = 0.8 + r() * 1.1;
+      wrap(x, y, 12, (cx, cy) => { g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(an) * len, cy + Math.sin(an) * len); g.stroke(); });
+    }
+    const t = new T.CanvasTexture(cv);
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter;
+    return (_gt = t);
+  }
+  const GLSL_NOISE = `
+    float gH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float gN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(gH(i), gH(i + vec2(1.0, 0.0)), f.x), mix(gH(i + vec2(0.0, 1.0)), gH(i + vec2(1.0, 1.0)), f.x), f.y); }
+    float gF(vec2 p){ return gN(p) * 0.5 + gN(p * 2.1 + 7.3) * 0.3 + gN(p * 4.3 - 2.9) * 0.2; }`;
+  function grassMat() {
+    if (_gm) return _gm;
+    const m = new T.MeshStandardMaterial({ color: new T.Color('#7e8e63'), map: grassTex(), roughness: 0.97, metalness: 0 });
+    m.userData.cached = true; m.userData.grass = true;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.tWear = GU.tWear; sh.uniforms.uWear = GU.uWear;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n varying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n varying vec3 vWp;\n uniform sampler2D tWear; uniform vec4 uWear;\n' + GLSL_NOISE)
+        .replace('#include <map_fragment>', `
+        #ifdef USE_MAP
+          vec2 wp = vWp.xz; float dc = distance(vWp, cameraPosition);
+          float sel = smoothstep(0.3, 0.7, gF(wp * 0.09));
+          vec3 tA = texture2D(map, wp / 2.3).rgb, tB = texture2D(map, mat2(0.8, -0.6, 0.6, 0.8) * wp / 3.1 + 0.37).rgb;
+          vec3 tx = mix(tA, tB, sel);
+          vec3 fine = texture2D(map, wp * 2.7 + 0.13).rgb;
+          tx *= mix(vec3(1.0), fine / 0.7, (1.0 - smoothstep(3.0, 22.0, dc)) * 0.5);
+          tx = mix(vec3(0.7), tx, 0.12 + 0.88 * (1.0 - smoothstep(35.0, 140.0, dc)));
+          float m1 = gF(wp * 0.028), m2 = gF(wp * 0.11 + 4.1), m3 = gF(wp * 0.45 + 9.0);
+          float dry = smoothstep(0.42, 0.72, m1 * 0.65 + m2 * 0.35);
+          vec3 tint = mix(vec3(0.93, 1.0, 0.9), vec3(1.15, 1.06, 0.8), dry * 0.6);
+          vec3 gc = tx * tint * (0.88 + 0.22 * m2 + 0.08 * (m3 - 0.5));
+          float wr = texture2D(tWear, (wp - uWear.xy) * uWear.zw).r;
+          gc = mix(gc, gc * vec3(1.2, 1.1, 0.9) + 0.012, clamp(wr, 0.0, 1.0) * 0.6);
+          diffuseColor.rgb *= gc / 0.7;
+        #endif`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        #ifdef USE_MAP
+          { float hh = texture2D(map, vWp.xz * 2.7 + 0.13).g; vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float dhx = dFdx(hh), dhy = dFdy(hh);
+            vec3 R1 = cross(dpy, normal), R2 = cross(normal, dpx); float det = dot(dpx, R1);
+            vec3 grad = sign(det) * (dhx * R1 + dhy * R2); float nf = 1.0 - smoothstep(4.0, 24.0, distance(vWp, cameraPosition));
+            normal = normalize(abs(det) * normal - 0.35 * nf * grad); }
+        #endif`);
+    };
+    m.customProgramCacheKey = () => 'lGrass1';
+    return (_gm = m);
+  }
+  /** Sausumo / nusidėvėjimo kaukė (256 px): šviesiau prie tvoros, namo cokolio, takų, dangų ir gatvės. Koordinatės – metrai (uWear = x0, z0, 1/w, 1/d). */
+  function wearMask(view, keep) {
+    const p = view.p, S = N.Terrain.siteOf(p), pad = 1500, x0 = S.x - pad, y0 = S.y - pad, W = S.w + 2 * pad, H = S.d + 2 * pad, SZ = 256;
+    const cv = document.createElement('canvas'); cv.width = cv.height = SZ;
+    const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, SZ, SZ); g.globalCompositeOperation = 'lighter';
+    const px = (q) => [(q[0] - x0) / W * SZ, (q[1] - y0) / H * SZ], sc = SZ / W;
+    const stroke = (pts, closed, w, a) => { if (!pts || pts.length < 2) return; g.beginPath(); pts.forEach((q, i) => { const c = px(q); i ? g.lineTo(c[0], c[1]) : g.moveTo(c[0], c[1]); }); if (closed) g.closePath(); g.lineWidth = Math.max(1, w * sc); g.strokeStyle = `rgba(255,255,255,${a})`; g.lineJoin = 'round'; g.stroke(); };
+    const soft = (pts, closed, w) => { stroke(pts, closed, w * 1.8, 0.14); stroke(pts, closed, w * 1.1, 0.2); stroke(pts, closed, w * 0.55, 0.32); };
+    try { soft(N.sitePolygon(p), true, 130); } catch (e) { /* be tvoros */ }
+    try { (N.levelPolys ? N.levelPolys(p, 0) : []).forEach((q) => soft(q, true, 150)); } catch (e) { /* be namo */ }
+    (p.rooms || []).forEach((r) => { if (N.isOutdoor && N.isOutdoor(r) && r.type !== 'lawn' && r.pts && r.pts.length >= 3) soft(r.pts, true, 120); });
+    const D = N.Core && N.Core.site ? N.Core.site.derive(p) : null;
+    ((D && D.objs) || []).forEach((o) => { if (!o.geom || !o.geom.pts) return; if (['paving', 'deck', 'pool', 'pond', 'bed', 'wall'].includes(o.kind) && o.geom.pts.length >= 3) soft(o.geom.pts, true, 110); else if (o.kind === 'path' || o.kind === 'ramp') soft(o.geom.pts, false, ((o.cfg || {}).w || 120) + 60); });
+    (keep || []).forEach((k) => { if (k.pts && k.pts.length >= 3 && k.pad !== 0) soft(k.pts, true, 110); });
+    const tx = new T.CanvasTexture(cv); tx.colorSpace = T.NoColorSpace; tx.flipY = false; tx.wrapS = tx.wrapT = T.ClampToEdgeWrapping; tx.minFilter = T.LinearFilter; tx.magFilter = T.LinearFilter; tx.generateMipmaps = false;
+    if (GU.tWear.value && GU.tWear.value.dispose) GU.tWear.value.dispose();
+    GU.tWear.value = tx; GU.uWear.value.set(M(x0), M(y0), 1 / M(W), 1 / M(H));
+  }
+  /** Žemės tinklai (c-roof.js: sklypas, išorė, iškasa) ir pagrindo žiedas gauna tą pačią žolės medžiagą – sklypo ir aplinkos spalva sutampa. */
+  function applyGrass(view, keep, extra) {
+    const p = view.p;
+    if (!p || (p.site && p.site.grass3d === false)) return 0;
+    wearMask(view, keep);
+    const gm = grassMat(), cx = view.ctx || {}; let n = 0;
+    [cx.terrain, cx.terrainPlot, cx.terrainCut].concat(extra || []).forEach((m) => { if (m && m.isMesh) { m.material = gm; n++; } });
+    return n;
+  }
+
   /* ---------- derinimas ---------- */
   /** c-roof.js gatvė ir kaimynai (kai nustatyta p.site.street / p.site.neighbors) – pašalinami, nes aplinka piešiama čia. */
   function dropLegacy(view) {
@@ -15816,10 +15906,12 @@ vec3 NamasAgX( vec3 color ) {
   function buildEnv(view) {
     const t0 = performance.now(), p = view.p;
     view.env = null;
-    if (!p || !p.site || p.site.env === false || !N.Terrain || !N.Terrain.streetFrame) return 0;
-    const c = ctxOf(view); if (!c) return 0;
+    if (!p || !p.site || !N.Terrain || !N.Terrain.streetFrame) return 0;
+    if (p.site.env === false) { applyGrass(view, []); return 0; }
+    const c = ctxOf(view); if (!c) { applyGrass(view, []); return 0; }
     dropLegacy(view);
     [buildStreet, buildGate, buildPaths, buildNeighbours, buildHorizon, buildForest].forEach((f) => { try { f(c); } catch (e) { console.error('3D aplinka (G2): ' + f.name, e); } });
+    view.grassMeshes = applyGrass(view, c.keep);
     view.env = { keep: c.keep, meshes: c.R.length, lamps: c.lamps || 0, paths: c.paths || 0, neighbours: c.neighbours || 0, forest: c.forest || 0, forestLod: c.forestLod || [0, 0], hills: !!c.hills, side: c.F.side, gateOk: c.F.gateOk, ms: performance.now() - t0 };
     return c.R.length;
   }
@@ -16279,7 +16371,7 @@ vec3 NamasAgX( vec3 color ) {
       const sg = sgs.slice().sort((a, b) => Math.hypot((b[0][0] + b[1][0]) / 2 - hcx, (b[0][1] + b[1][1]) / 2 - hcy) - Math.hypot((a[0][0] + a[1][0]) / 2 - hcx, (a[0][1] + a[1][1]) / 2 - hcy))[Math.min(sgs.length - 1, Math.floor(sgs.length * 0.15))], q = [(sg[0][0] + sg[1][0]) / 2, (sg[0][1] + sg[1][1]) / 2]; // užrašai toliau nuo namo
       const cv = document.createElement('canvas'); cv.width = 128; cv.height = 48;
       const cx = cv.getContext('2d'); cx.fillStyle = 'rgba(255,255,255,0.85)'; cx.fillRect(0, 0, 128, 48); cx.fillStyle = '#222'; cx.font = 'bold 30px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(N.Terrain.fmtZ(l), 64, 26);
-      const tx = new T.CanvasTexture(cv), sp = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: true, transparent: true }));
+      const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; const sp = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: true, transparent: true }));
       sp.scale.set(1.3, 0.49, 1); sp.position.set(M(q[0]), M(ground(p, q[0], q[1])) + 0.3, M(q[1])); sp.renderOrder = 5; sp.userData.label = true; if (view.ctx && view.ctx.ownMats) view.ctx.ownMats.push({ dispose() { tx.dispose(); sp.material.dispose(); } });
       Object.assign(sp.userData, { stage: 'ground', part: 'contours' });
       view.root.add(sp); labels++;
@@ -16306,7 +16398,7 @@ vec3 NamasAgX( vec3 color ) {
   }
   /** Žolės kuokštas: 5 susiaurėjantys lapeliai, spalva nuo tamsios šaknies iki šviesios viršūnės. */
   function tuftGeo() {
-    const pos = [], col = [], dark = new T.Color('#3e5f2a'), light = new T.Color('#9bc06a');
+    const pos = [], col = [], dark = new T.Color('#4a6139'), light = new T.Color('#8ea66a');
     const blade = (ang, lean, h) => {
       const ca = Math.cos(ang), sa = Math.sin(ang), w = 0.016;
       const P = (u, y, k) => [ca * u + sa * lean * k, y, sa * u - ca * lean * k];

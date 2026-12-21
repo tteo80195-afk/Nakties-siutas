@@ -80,6 +80,15 @@ srv.listen(0, async () => {
   });
   ok(Z.length === 2 && Math.abs(Z[0].top - Z[1].top) >= 0.0015 && Z.every((q) => q.po), 'Z-kovos: dvi persidengiančios dangos – aukščiai skiriasi ≥ 1,5 mm ir yra polygonOffset (' + JSON.stringify(Z) + ')');
 
+  // žolė: sklypo ir aplinkos tinklai – ta pati medžiaga (spalva sutampa), tekstūra ≤ 512 px, kaukė nustatyta
+  const Gz = await pg.evaluate(async () => {
+    const A = N.App; A.newFromTemplate('seimos-100'); await new Promise((r) => setTimeout(r, 300));
+    const c = A.v3.ctx, ms = [c.terrain, c.terrainPlot].filter(Boolean), src = (m) => (m.material.userData.vcSrc || m.material);
+    const g = src(ms[0]);
+    return { n: ms.length, same: ms.every((m) => src(m) === g), grass: !!g.userData.grass, tex: g.map && g.map.image && g.map.image.width, mip: g.map && g.map.generateMipmaps, aniso: g.map && g.map.anisotropy, far: A.v3.root.children.some((o) => o.userData.part === 'env-horizon' && src(o) === g) };
+  });
+  ok(Gz.n >= 2 && Gz.same && Gz.grass && Gz.tex <= 512 && Gz.mip && Gz.aniso >= 8 && Gz.far, 'žolė: viena medžiaga sklypui, išorei ir pagrindo žiedui; tekstūra ' + Gz.tex + ' px, mipmaps, anizotropija ' + Gz.aniso);
+
   console.log(fails.length ? '\n' + fails.length + ' KLAIDŲ' : '\nVISI OK');
   await b.close(); srv.close(); process.exit(fails.length ? 1 : 0);
 });
