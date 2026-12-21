@@ -3593,14 +3593,25 @@ vec3 NamasAgX( vec3 color ) {
       return m;
     };
     let nb = 0, nc = 0;
+    const placed = [];
+    /** Mažiausias atstumas tarp dviejų atkarpų plane (cm); 0 – kertasi. */
+    const segGap = (a, b, c, d) => {
+      const o = (p1, p2, p3) => (p2[0] - p1[0]) * (p3[1] - p1[1]) - (p2[1] - p1[1]) * (p3[0] - p1[0]);
+      if (o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0) return 0;
+      return Math.min(G.proj(a, b, c).d, G.proj(a, b, d).d, G.proj(c, d, a).d, G.proj(c, d, b).d);
+    };
     S.allBeams(p).forEach((b) => {
       if (!lv.has(b.level)) return;
       const R = S.beamRow(b), L = G.dist(b.a, b.b);
       if (L < 1) return;
       const u = [(b.b[0] - b.a[0]) / L, (b.b[1] - b.a[1]) / L], h = M((R.hMm || 200) / 10), w = M((R.bMm || 200) / 10);
       // Kokybė 10: sijos viršus 4 mm perdangoje (ne ties lubų plokštuma – kitaip z-fighting); matoma dalis po lubomis ta pati
-      const y1 = M(top(b.level)) + 0.004;
-      add(new T.BoxGeometry(M(L), h + 0.008, w), R.mat === 'glulam' ? wood : steel, M((b.a[0] + b.b[0]) / 2), y1 - (h + 0.008) / 2, M((b.a[1] + b.b[1]) / 2), Math.atan2(-u[1], u[0]),
+      // FABLE-A (BAIGTA 10, shell/beam ↔ shell/beam): susikertančių sijų viršūs buvo toje pačioje plokštumoje – kiekviena sija, kertanti
+      // anksčiau pastatytą to paties aukšto siją, įleidžiama į perdangą 4 mm giliau (apačia ir matoma dalis nesikeičia)
+      const wc = (R.bMm || 200) / 10, rank = placed.filter((q) => q.level === b.level && segGap(q.a, q.b, b.a, b.b) < (q.w + wc) / 2 + 1).length;
+      placed.push({ level: b.level, a: b.a, b: b.b, w: wc });
+      const ex = 0.008 + rank * 0.004, y1 = M(top(b.level)) + 0.004 + rank * 0.004;
+      add(new T.BoxGeometry(M(L), h + ex, w), R.mat === 'glulam' ? wood : steel, M((b.a[0] + b.b[0]) / 2), y1 - (h + ex) / 2, M((b.a[1] + b.b[1]) / 2), Math.atan2(-u[1], u[0]),
         { stage: 'shell', level: b.level, part: 'beam', pick: { kind: 'support', id: b.id } });
       nb++;
     });
@@ -4928,8 +4939,9 @@ vec3 NamasAgX( vec3 color ) {
       const meta = { stage: 'facade', level: c.li, part: 'facade', baseY: 0, zone: 'cornerboard' }, tb = 3.2, wd = 14, ee = ((p.settings && p.settings.extWall) || 40) / 2;
       // dvi lentos: viena ant pirmos sienos (išilgai u1, į išorę n1), kita ant antros; kampe persidengia
       const sh = (v) => [c.a[0] + v[0] * 0, c.a[1] + v[1] * 0];
-      b.obox(meta, [c.a[0] - c.n1[0] * (ee > 0 ? 0 : 0), c.a[1]], c.u1, c.n1, -2.6, wd, -1, 2.6, M(c.y0), M(c.y1), { pn: white, nn: white, end0: white, end1: white, top: white, bot: white });
-      b.obox(meta, c.a, c.u2, c.n2, -2.6, wd, -1, 2.6, M(c.y0), M(c.y1), { pn: white, nn: white, end0: white, end1: white, top: white, bot: white });
+      // FABLE-A (BAIGTA 10, shell/wall ↔ facade/facade): lentų viršus – 4 ir 6 mm virš sienos viršaus (buvo toje pačioje plokštumoje)
+      b.obox(meta, [c.a[0] - c.n1[0] * (ee > 0 ? 0 : 0), c.a[1]], c.u1, c.n1, -2.6, wd, -1, 2.6, M(c.y0), M(c.y1) + 0.004, { pn: white, nn: white, end0: white, end1: white, top: white, bot: white });
+      b.obox(meta, c.a, c.u2, c.n2, -2.6, wd, -1, 2.6, M(c.y0), M(c.y1) + 0.006, { pn: white, nn: white, end0: white, end1: white, top: white, bot: white });
     }
   }
   /* ---------- Dekoratyvinis karnizas (S1): p.exterior.cornice – pakopinis profilis po stogo karnizu aplink viršutinio aukšto sienas (N.Core.facade.corniceOf) ---------- */
@@ -23471,8 +23483,11 @@ vec3 NamasAgX( vec3 color ) {
       });
       const mq = c.at(F.tg - 290, -40), mg = G(mq);
       obox(post, mq, F.u, F.n, -3, 3, -3, 3, mg, mg + 1.0, 'nNuU'); obox(box, mq, F.u, F.n, -20, 20, -16, 16, mg + 1.0, mg + 1.38);
-      [0, 1].forEach((k) => { const bq = c.at(F.tg + 300 + k * 75, -60), bg = G(bq); obox(bin, bq, F.u, F.n, -30, 30, -35, 35, bg, bg + 1.05, 'nNuUt'); });
-      add(mesh(post.geo(), A.mPole, 'gl-street')); add(mesh(plate.geo(), A.mSign, 'gl-street')); add(mesh(box.geo(), A.mMail, 'gl-street')); add(mesh(bin.geo(), A.mBin, 'gl-street'));
+      // FABLE-A (BAIGTA 10, z-fighting ground/det-bin ↔ ground/gl-street): sklypo detalės (i-sklypas.js) prie vartų jau stato du
+      // konteinerius toje pačioje vietoje – gatvės konteineriai tada nededami (dvi dėžės viena kitoje, sutampančios sienelės)
+      const siteBins = !!(c.view && c.view.detail && c.view.detail.bins > 0);
+      if (!siteBins) [0, 1].forEach((k) => { const bq = c.at(F.tg + 300 + k * 75, -60), bg = G(bq); obox(bin, bq, F.u, F.n, -30, 30, -35, 35, bg, bg + 1.05, 'nNuUt'); });
+      add(mesh(post.geo(), A.mPole, 'gl-street')); add(mesh(plate.geo(), A.mSign, 'gl-street')); add(mesh(box.geo(), A.mMail, 'gl-street')); if (!siteBins) add(mesh(bin.geo(), A.mBin, 'gl-street'));
     }
   }
   function mesh(g, mat, part) {
