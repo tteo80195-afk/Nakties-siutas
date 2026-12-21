@@ -19818,6 +19818,98 @@ vec3 NamasAgX( vec3 color ) {
   N.GL.frame = (view, now) => { for (const f of N.GL.hooks) { try { f(view, now); } catch (e) { console.error('GRAFIKA-L kadras', e); } } };
   N.GL.sky = { upgrade, fog };
 })();
+/* ================= GRAFIKA-L 5: kontaktinis AO (GRAFIKA LAUKAS) =================
+ * Atskiras failas (savas IIFE). Minkšti tamsūs „decal“ ant žemės objektų pagrinde – kontaktinis užtamsinimas, kurio SSAO nepagauna
+ * (ir „Žema“, kur SSAO išjungtas): juosta aplink namo 1 a. kontūrą (≈ 0,8 m, tamsiausia prie sienos), juostos aplink kaimynų namus,
+ * dėmės po medžiais / krūmais ir po automobiliais (naudoja i2-gl-b / i2-gl-d per N.GL.ao). Vienas tinklas kiekvienai rūšiai, be šešėlių
+ * žemėlapio, depthWrite=false, polygonOffset. Stiprumas pagal lygį: Žema 0,5, Vidutinė 0,42, Aukšta 0,36 (ten dar veikia SSAO).
+ * Išjungti: N.GL_AO_OFF = true. */
+(function () {
+  const N = window.N, T = window.THREE;
+  if (!N || !T || !N.View3D) return;
+  const P = N.View3D.prototype, _rebuild = P.rebuild, M = (cm) => cm / 100;
+  const ground = (p, x, y) => { try { const g = N.Terrain.ground(p, x, y); return isFinite(g) ? g : -45; } catch (e) { return -45; } };
+  const TX = {};
+  function tex(kind) {
+    if (TX[kind]) return TX[kind];
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d');
+    let gr;
+    if (kind === 'radial') { gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
+    else if (kind === 'box') { for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const dx = Math.max(0, Math.abs(x - 31.5) - 18) / 14, dy = Math.max(0, Math.abs(y - 31.5) - 10) / 22, d = Math.min(1, Math.hypot(dx, dy)); g.fillStyle = `rgba(0,0,0,${(1 - d) * (1 - d)})`; g.fillRect(x, y, 1, 1); } }
+    else { gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.35, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
+    const t = new T.CanvasTexture(cv); t.wrapS = T.ClampToEdgeWrapping; t.wrapT = T.ClampToEdgeWrapping;
+    return (TX[kind] = t);
+  }
+  const MAT = {}, STR = { low: 0.6, med: 0.52, high: 0.45 };
+  function mat(kind) {
+    if (MAT[kind]) return MAT[kind];
+    const m = new T.MeshBasicMaterial({ color: '#0d1208', map: tex(kind), transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, fog: true });
+    m.userData.cached = true; m.userData.glAo = true;
+    return (MAT[kind] = m);
+  }
+  function level(view) { const o = N.GL_AO_OFF ? 0 : STR[view.gfxLevel] != null ? STR[view.gfxLevel] : 0.42; Object.values(MAT).forEach((m) => { m.opacity = o * (m.userData.k || 1); m.visible = o > 0; }); }
+  /** Tikras paviršiaus aukštis (m): spindulys žemyn nuo reljefo + 0,8 m į žemės tinklus (reljefas, sklypo paruošimas, dangos); kitaip N.Terrain.ground. */
+  const RC = new T.Raycaster(), DN = new T.Vector3(0, -1, 0), O = new T.Vector3();
+  let SURF = null;
+  function surfY(p, x, y) {
+    const g = ground(p, x, y) / 100;
+    if (!SURF || !SURF.length) return g;
+    O.set(x / 100, g + 0.7, y / 100); RC.set(O, DN); RC.far = 1.5;
+    const h = RC.intersectObjects(SURF, false).find((q) => !q.face || q.face.normal.y > 0.3 || q.object.isInstancedMesh); // ne sienų šonai
+    return h ? Math.max(g, h.point.y) : g;
+  }
+  /** Juostos aplink daugiakampius (plano cm): kiekvienai kraštinei – keturkampis nuo sienos (v = 0) į išorę w cm. */
+  function strips(p, polys, w, lift) {
+    const pos = [], uv = [], idx = [];
+    polys.forEach((pts) => {
+      if (!pts || pts.length < 3) return;
+      let A = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; A += a[0] * b[1] - b[0] * a[1]; }
+      const sg = A > 0 ? 1 : -1;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 5) continue;
+        const nx = (dy / L) * sg, ny = (-dx / L) * sg, ex = (dx / L) * w * 0.5, ey = (dy / L) * w * 0.5; // išorinė normalė; galai šiek tiek ištęsti (kampai)
+        const q = [[a[0] - ex, a[1] - ey], [b[0] + ex, b[1] + ey], [b[0] + ex + nx * w, b[1] + ey + ny * w], [a[0] - ex + nx * w, a[1] - ey + ny * w]];
+        const o = pos.length / 3;
+        q.forEach((c, k) => { pos.push(M(c[0]), surfY(p, c[0], c[1]) + lift / 100, M(c[1])); uv.push(k === 1 || k === 2 ? 1 : 0, k >= 2 ? 0 : 1); });
+        idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+      }
+    });
+    if (!idx.length) return null;
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    g.computeBoundingSphere();
+    return g;
+  }
+  /** Instancijų dėmės (medžiai, automobiliai): list – { x, y, z (m), r (m) arba sx, sz, rot }. */
+  function spots(kind, list) {
+    if (!list.length) return null;
+    const g = new T.PlaneGeometry(2, 2); g.rotateX(-Math.PI / 2);
+    const im = new T.InstancedMesh(g, mat(kind), list.length), m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), sc = new T.Vector3(), ps = new T.Vector3();
+    list.forEach((t, i) => { q.setFromAxisAngle(up, t.rot || 0); sc.set(t.sx || t.r, 1, t.sz || t.r); ps.set(t.x, t.y + 0.03, t.z); m4.compose(ps, q, sc); im.setMatrixAt(i, m4); });
+    im.instanceMatrix.needsUpdate = true; im.castShadow = false; im.receiveShadow = false; im.frustumCulled = false; im.renderOrder = 1;
+    Object.assign(im.userData, { stage: 'ground', part: 'gl-ao', glL: 1, noPick: true }); im.raycast = () => {};
+    return im;
+  }
+  function stripMesh(p, polys, w, lift, view) {
+    if (view) { SURF = []; view.root.updateMatrixWorld(true); view.root.traverse((o) => { const u = o.userData || {}; if ((o.isMesh || o.isInstancedMesh) && o.visible && !u.glL && u.part !== 'contours' && u.part !== 'tufts' && u.stage !== 'items' && u.part !== 'item' && o.geometry && o.geometry.attributes.position) SURF.push(o); }); }
+    const g = strips(p, polys, w, lift); SURF = null; if (!g) return null;
+    const m = new T.Mesh(g, mat('linear')); m.castShadow = m.receiveShadow = false; m.renderOrder = 1; m.raycast = () => {};
+    Object.assign(m.userData, { disposable: true, stage: 'ground', part: 'gl-ao', glL: 1, noPick: true });
+    return m;
+  }
+  function build(view) {
+    if (view._glAo) { view.root.remove(view._glAo); view._glAo.geometry.dispose(); view._glAo = null; }
+    const p = view.p; if (N.GL_AO_OFF || !p || !p.levels || !N.levelPolys || !N.Terrain) return;
+    const polys = []; p.levels.forEach((l) => { if (l.idx === 0) N.levelPolys(p, 0).forEach((q) => polys.push(q)); });
+    const m = stripMesh(p, polys, 90, 2, view); if (m) { view.root.add(m); view._glAo = m; }
+    level(view);
+  }
+  P.rebuild = function (...a) { const r = _rebuild.apply(this, a); try { this._glAo = null; build(this); } catch (e) { console.error('GRAFIKA-L AO', e); } return r; };
+  const al0 = P._applyLevel;
+  if (al0) P._applyLevel = function () { const r = al0.apply(this, arguments); try { level(this); } catch (e) { console.error('GRAFIKA-L AO', e); } return r; };
+  N.GL = N.GL || { hooks: [] };
+  N.GL.ao = { build, spots, stripMesh, level, mat };
+})();
 /* ================= GRAFIKA-L 2: medžiai su lapais ir krūmai (GRAFIKA LAUKAS) =================
  * Atskiras failas (savas IIFE). Po kiekvieno N.View3D.rebuild i-env.js miško juostos („env-forest“, briaunuoti kūgiai / ikosaedrai)
  * pakeičiami tikroviškesniais medžiais toje pačioje vietoje (padėtis, posūkis, mastelis, spalva – iš jų instanceMatrix / instanceColor):
@@ -20134,6 +20226,8 @@ vec3 NamasAgX( vec3 color ) {
       Object.assign(im.userData, { sharedGeo: true, stage: 'ground', part: 'gl-gardens', glL: 1, species: sp });
       out.push(im);
     });
+    // kontaktinis AO po medžiais / krūmais
+    if (N.GL.ao) { const sm = N.GL.ao.spots('radial', list.filter((t) => t.k !== 'gyvatvore').map((t) => ({ x: t.x, y: t.y, z: t.z, r: (t.k === 'krumas' || t.k === 2 ? 0.9 : 2.0) * t.s }))); if (sm) out.push(sm); }
     return out;
   }
   /** Šešėlio gylio medžiaga su alpha-test (lapų kortelių šešėliai – lapų forma, ne kvadratai). */
@@ -20191,6 +20285,7 @@ vec3 NamasAgX( vec3 color ) {
     Object.keys(groups.near).forEach((sp) => { mk(groups.near[sp], spGeo(sp, n), spMat(sp, wind), 'gl-forest-near', true); const last = view._glTrees[view._glTrees.length - 1]; if (last) last.userData.species = sp; });
     Object.keys(groups.far).forEach((ik) => mk(groups.far[ik], impGeo(+ik), foliageMat('imp' + ik, impTex(+ik), false), 'gl-forest-far', true));
     mk(groups.b, spGeo('krumas', n), spMat('krumas', wind), 'gl-bushes', true);
+    if (N.GL.ao) { const near = Object.values(groups.near).flat(); const sm = N.GL.ao.spots('radial', near.map((t) => ({ x: t.p.x, y: t.p.y + 0.1, z: t.p.z, r: 2.2 * t.s.x })).concat(groups.b.map((t) => ({ x: t.p.x, y: t.p.y, z: t.p.z, r: 0.9 * t.s.x })))); if (sm) { view.root.add(sm); view._glTrees.push(sm); } }
     if (N.GL.season) N.GL.season(view);
     const cnt = (o) => Object.values(o).reduce((a2, l) => a2 + l.length, 0);
     view._glForest = { near: cnt(groups.near), far: cnt(groups.far), bushes: groups.b.length, cards: n, species: Object.keys(groups.near).concat(Object.keys(groups.far).map((k2) => 'imp' + k2)) };
@@ -20525,6 +20620,8 @@ vec3 NamasAgX( vec3 color ) {
     const hs = (k) => { const v = Math.sin(h.tc * 0.0173 + h.dc * 0.0291 + k * 7.31) * 43758.5453; return v - Math.floor(v); };
     const mod = hs(1) < 0.28, wa = A.wallOf(hs(2) < 0.22 ? 'brick' + (hs(3) < 0.5 ? 0 : 1) : hs(2) < 0.36 ? (mod ? 'woodD' : 'wood') : h.wi);
     const fr = mod ? A.frameD : h.wi % 2 ? A.frameW : A.frameD;
+    // kontaktinio AO kontūras (su garažu)
+    if (c.aoPolys) { const gw2 = h.gar && h.floors === 1 ? 380 : 0, sL = -W / 2 - (h.face < 0 ? gw2 : 0), sR = W / 2 + (h.face > 0 ? gw2 : 0); c.aoPolys.push([at(sL, -Dd / 2), at(sR, -Dd / 2), at(sR, Dd / 2), at(sL, Dd / 2)]); }
     // cokolis + sienos
     obox(A.plinth, C0, u, n, -W / 2 - 3, W / 2 + 3, -Dd / 2 - 3, Dd / 2 + 3, y0, y0 + 0.65, 'nNuU');
     obox(wa, C0, u, n, -W / 2, W / 2, -Dd / 2, Dd / 2, y0 + 0.65, y1, 'nNuU');
@@ -20804,6 +20901,7 @@ vec3 NamasAgX( vec3 color ) {
         Object.assign(im.userData, { sharedGeo: true, stage: 'ground', part: 'gl-cars' });
         add(im);
       });
+      if (N.GL.ao) { const sm = N.GL.ao.spots('box', cars.map((cr) => ({ x: M(cr.q[0]), y: G(cr.q), z: M(cr.q[1]), sx: 2.75, sz: 1.25, rot: cr.yaw }))); if (sm) add(sm); }
     }
     // kelio ženklai, pašto dėžutė, konteineriai prie vartų
     if (F.gateOk) {
@@ -20833,7 +20931,7 @@ vec3 NamasAgX( vec3 color ) {
     const p = view.p;
     if (N.GL_KAIMYNAI_OFF || !p || !p.site || p.site.env === false || !N.Terrain || !N.Terrain.streetFrame) return;
     const c = ctxOf(p); if (!c) return;
-    c.view = view; c.driveCars = []; c.driveKeep = [];
+    c.view = view; c.driveCars = []; c.driveKeep = []; c.aoPolys = [];
     const lv = view.gfxLevel || 'med', R = view._glNb;
     const lr = rng(Math.round((c.S.w + 3) * (c.S.d + 7)));
     const A = {
@@ -20907,6 +21005,7 @@ vec3 NamasAgX( vec3 color ) {
         const fm = mesh(fence.geo(), A.mFence, 'gl-gardens'); if (fm) { view.root.add(fm); R.push(fm); }
       }
       old.forEach((o) => { view.root.remove(o); o.geometry && o.geometry.dispose(); });
+      if (N.GL.ao && c.aoPolys.length) { const am = N.GL.ao.stripMesh(p, c.aoPolys, 100, 2, view); if (am) { view.root.add(am); R.push(am); } }
       const put = (acc, mat) => { const m = mesh(acc.geo(), mat, 'env-neighbors'); if (m) { view.root.add(m); R.push(m); } };
       A.wall.forEach((a, i) => put(a, tm({ tex: 'plaster', color: WALLS[i], id: 'env-wall' + i }, WALLS[i])));
       const FX = { brick0: ['brick', '#9b5a44'], brick1: ['brick', '#b38a6a'], wood: ['wood', '#8a6a4a'], woodD: ['wood', '#4e4a45'] };

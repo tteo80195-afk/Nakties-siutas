@@ -314,6 +314,8 @@
       Object.assign(im.userData, { sharedGeo: true, stage: 'ground', part: 'gl-gardens', glL: 1, species: sp });
       out.push(im);
     });
+    // kontaktinis AO po medžiais / krūmais
+    if (N.GL.ao) { const sm = N.GL.ao.spots('radial', list.filter((t) => t.k !== 'gyvatvore').map((t) => ({ x: t.x, y: t.y, z: t.z, r: (t.k === 'krumas' || t.k === 2 ? 0.9 : 2.0) * t.s }))); if (sm) out.push(sm); }
     return out;
   }
   /** Šešėlio gylio medžiaga su alpha-test (lapų kortelių šešėliai – lapų forma, ne kvadratai). */
@@ -371,6 +373,7 @@
     Object.keys(groups.near).forEach((sp) => { mk(groups.near[sp], spGeo(sp, n), spMat(sp, wind), 'gl-forest-near', true); const last = view._glTrees[view._glTrees.length - 1]; if (last) last.userData.species = sp; });
     Object.keys(groups.far).forEach((ik) => mk(groups.far[ik], impGeo(+ik), foliageMat('imp' + ik, impTex(+ik), false), 'gl-forest-far', true));
     mk(groups.b, spGeo('krumas', n), spMat('krumas', wind), 'gl-bushes', true);
+    if (N.GL.ao) { const near = Object.values(groups.near).flat(); const sm = N.GL.ao.spots('radial', near.map((t) => ({ x: t.p.x, y: t.p.y + 0.1, z: t.p.z, r: 2.2 * t.s.x })).concat(groups.b.map((t) => ({ x: t.p.x, y: t.p.y, z: t.p.z, r: 0.9 * t.s.x })))); if (sm) { view.root.add(sm); view._glTrees.push(sm); } }
     if (N.GL.season) N.GL.season(view);
     const cnt = (o) => Object.values(o).reduce((a2, l) => a2 + l.length, 0);
     view._glForest = { near: cnt(groups.near), far: cnt(groups.far), bushes: groups.b.length, cards: n, species: Object.keys(groups.near).concat(Object.keys(groups.far).map((k2) => 'imp' + k2)) };
