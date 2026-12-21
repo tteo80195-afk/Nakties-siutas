@@ -1854,8 +1854,11 @@
       const ft = this.tplTag || 'visi';
       const wz = (this.wiz = this.wiz || { bed: 0, floors: 'any', budget: 0, roof: 'any', garage: false });
       const wizOn = wz.bed || wz.floors !== 'any' || wz.budget || wz.roof !== 'any' || wz.garage;
+      // FABLE-A (krovimas): pirmą kartą rodant pradžios vaizdą („home“) šablonų kortelės nekuriamos (29 bazinių šablonų t.build() –
+      // ~0,3 s, lėtame kompiuteryje > 1 s iki pirmo vaizdo); jos sukuriamos iškart po pirmo nupiešto kadro (žr. funkcijos pabaigą)
+      const light = this.startView === 'home' && !this._tplReady && !wizOn;
       // šablonų duomenys atitikimui: plotas, kaina, stogas, garažas
-      (N.TEMPLATES || []).forEach((t) => {
+      if (!light) (N.TEMPLATES || []).forEach((t) => {
         try {
           if (!t._p) t._p = N.normalize(t.build());
           if (!t._s) {
@@ -1870,9 +1873,9 @@
           if (t._s.total == null && wz.budget) t._s.total = TP ? TP.computePrice(t, 'keep') : N.estimate(t._p).total;
         } catch (e) { console.warn(t.id, e); }
       });
-      if (TP) PLUS.forEach((t) => TP.statsOf(t));
+      if (TP && !light) PLUS.forEach((t) => TP.statsOf(t));
       // filtras „su garažu“ – pagal patalpas (ne tik žymą), kad nepraleistų šablonų su garažu sparne
-      let tpls = (N.TEMPLATES || []).concat(PLUS).filter((t) => ft === 'visi' || (ft === 'su garažu' ? !!(t._s && t._s.garage) : (t.tags || []).includes(ft)));
+      let tpls = light ? [] : (N.TEMPLATES || []).concat(PLUS).filter((t) => ft === 'visi' || (ft === 'su garažu' ? !!(t._s && t._s.garage) : (t.tags || []).includes(ft)));
       const fit = (t) => {
         const s = t._s; if (!s) return -99;
         let sc = 0;
@@ -1932,6 +1935,16 @@
         <div class="row"><button class="btn acc" data-act="newblank">Tuščias projektas</button><button class="btn ghost" data-act="newtrace">Perpiešti savo plano nuotrauką</button>${this.p ? '<button class="btn ghost" data-act="closestart">Grįžti į projektą</button>' : ''}</div></div></div>
         <div class="sb"><div class="in">${projects.length ? `<h2>Mano projektai</h2><div class="tg">${pcards}</div>` : ''}
         ${this.startTplHTML(tags, ft, wz, wizOn, gcards, tcards, tplAll)}</div></div>`;
+      if (light) { // kortelės – po pirmo kadro (requestAnimationFrame fone neveikia – atsarginis laikmatis)
+        if (!this._tplSoon) {
+          const full = () => { if (this._tplReady) return; this._tplReady = true; this.renderStart(); };
+          this._tplSoon = true;
+          if (window.requestAnimationFrame) requestAnimationFrame(() => setTimeout(full, 0));
+          setTimeout(full, 1200);
+        }
+        return;
+      }
+      this._tplReady = true;
       this.tplPricesSoon();
     },
     /** Šablonų pasirinkimo dalis (antraštė, „Padėsime išsirinkti“, filtrai, kortelės) – bendra senajam ir E1.3 pradžios ekranui. */
