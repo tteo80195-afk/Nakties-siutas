@@ -189,6 +189,8 @@ function dublikatoRaktas(rec) { return [rec.kategorija, rec.tipas, rec.gamintoja
 
 /* „Tikras gaminys“: kai yra gamintojas, modelis, matmenys, kaina €, šaltinio nuoroda ir data (≤ 90 d.), įrašas praėjo validaciją, nėra dublikatas ir kaina
    nėra išskirtis savo grupėje (kategorija | tipas | vienetas; kaina ≥ 1/8 ir ≤ 8 × grupės mediana). Kitu atveju – `tikras: false` + įspėjimai (neatrodomas programoje). */
+/* kategorijos, kuriose matmenys neapsprendžia 3D atitikmens (šviestuvai, buitinė technika, maišytuvai) – „nera-matmenu“ netrukdo būti tikru gaminiu (koordinatoriaus sprendimas, galima atšaukti čia) */
+const MATMENYS_NEBUTINI = ['sviestuvai', 'virtuves-priedai', 'vonios-priedai'];
 function pazymekTikrus(recs) {
   const g = {};
   recs.forEach((r) => { if (r.kaina.eur > 0 && r.kaina.tipas === 'rinka') (g[r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas] = g[r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas] || []).push(r.kaina.eur); });
@@ -197,7 +199,7 @@ function pazymekTikrus(recs) {
     const bad = [];
     if (!r.gamintojas) bad.push('nera-gamintojo');
     if (!(r.serija || (r.pavadinimas && r.pavadinimas.length >= 8))) bad.push('nera-modelio');
-    ['nera-matmenu', 'nera-kainos', 'nera-nuorodos', 'nera-datos', 'data-neaiski', 'kaina-sena', 'nepatikrinta', 'dublikatas-pasalintas'].forEach((w) => { if (r.ispejimai.includes(w)) bad.push(w); });
+    [MATMENYS_NEBUTINI.includes(r.kategorija) ? null : 'nera-matmenu', 'nera-kainos', 'nera-nuorodos', 'nera-datos', 'data-neaiski', 'kaina-sena', 'nepatikrinta'].forEach((w) => { if (w && r.ispejimai.includes(w)) bad.push(w); });
     const m = med[r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas];
     if (r.kaina.eur > 0 && m && (r.kaina.eur > 8 * m || r.kaina.eur < m / 8)) bad.push('neprasta-kaina');
     bad.filter((w) => !r.ispejimai.includes(w)).forEach((w) => r.ispejimai.push(w));
@@ -292,4 +294,4 @@ function serializuok(doc) {
   return galva + ',"irasai":[\n' + irasai.map((r) => JSON.stringify(r)).join(',\n') + '\n]}\n';
 }
 
-module.exports = { pazymekTikrus, lygiuFunkcija, serializuok, rasykIndeksa, STALE_DAYS, KATEGORIJOS, PREFIKSAS, GEN, formatas, parseCsv, csvObjects, parseNum, parseDate, parseDims, parseUnit, spalvaHex, norm, maisa, eilute, importuok, priskirkLygius, arSena, daysBetween, host };
+module.exports = { MATMENYS_NEBUTINI, pazymekTikrus, lygiuFunkcija, serializuok, rasykIndeksa, STALE_DAYS, KATEGORIJOS, PREFIKSAS, GEN, formatas, parseCsv, csvObjects, parseNum, parseDate, parseDims, parseUnit, spalvaHex, norm, maisa, eilute, importuok, priskirkLygius, arSena, daysBetween, host };
