@@ -13,6 +13,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   await pg.goto(`http://localhost:${srv.address().port}/`);
   await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('nk-mission', JSON.stringify({ on: false, i: 0, done: [], skipped: [] })); });
   await pg.reload(); await pg.waitForTimeout(1200);
+  if (process.env.FS) await pg.evaluate((v) => { N.View3D.thumbFs = v; }, process.env.FS);
   const n = await pg.evaluate(async ({ pref, cols, px, ci, max, sub }) => {
     let ids = Object.keys(N.ITEMS).filter((k) => pref.split(',').some((p) => k.startsWith(p)) && (!sub || (N.ITEMS[k].ik || {}).type === sub));
     if (max && ids.length > max) { const st = ids.length / max; ids = Array.from({ length: max }, (_, i) => ids[Math.floor(i * st)]); }

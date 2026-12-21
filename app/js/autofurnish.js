@@ -956,6 +956,13 @@
   /** Antriniai vonios įrenginiai: skalbyklė vonioje ir vonia, jei yra ir dušas – tankioje patalpoje išimami paskutiniai. */
   const fcSecond = (p, it, r) => it.cat === 'washer' || (it.cat === 'bathtub' && N.roomItems(p, r).some((q) => q.cat === 'shower'));
   const fcRemovable = (it, r, p) => (p && /^(bath|wc)$/.test(r.type) && fcSecond(p, it, r)) || !FC_KEY.test(it.cat) && !(it.cat.startsWith('wardrobe') && /bed/.test(r.type)) && !(/^desk/.test(it.cat) && r.type === 'office');
+  /** Ar daiktas telpa po stogo nuolydžiu (pastogės aukšte): visų kampų lubų aukštis ≥ daikto viršus + 2 cm. */
+  function roofOk(p, it) {
+    const att = N.Attic && N.Attic.info ? N.Attic.info(p) : null;
+    if (!att || att.li !== it.level || !N.Attic.ceilAt) return true;
+    const dm = N.itemDims(it), top = (it.z != null ? it.z : (DEF(it.cat) || {}).z || 0) + dm.h;
+    return G.itemPts(it, dm.w, dm.d).every((q) => N.Attic.ceilAt(p, q[0], q[1]) >= top + 2);
+  }
   function fcFix(p, li, roomIds, opt = {}) {
     const FC = N.FurnCheck;
     if (!FC || !FC.compute) return { moved: 0, removed: [] };
@@ -1011,7 +1018,7 @@
           for (const [ui, u] of ax.entries()) {
             if (ui === 1 && Math.abs(k) > 30) continue; // nuo sienos atitraukiama nedaug
             it.x = x0 + u[0] * k; it.y = y0 + u[1] * k;
-            if (!inside(it, r)) continue;
+            if (!inside(it, r) || !roofOk(p, it)) continue;
             const ni = FC.compute(p, li);
             if (ni.length < n0 && hard(ni) <= h0) { iss = ni; done = true; out.moved++; break; }
           }
@@ -1098,6 +1105,7 @@
       if (!cat) return null;
       const { o, dm } = R.make(cat, x, y, rot || 0, null);
       if (z != null) o.z = z;
+      if (R.attic && !roofOk(R.p, Object.assign({}, o, { level: R.r.level }))) return null; // stalinis šviestuvas po nuožulnia pastogės lubų dalimi netelpa
       R.placed.push({ id: o.id, cat, poly: G.itemPts(o, dm.w, dm.d), v: vRange(cat, dm.h, o.z), o });
       return o;
     };

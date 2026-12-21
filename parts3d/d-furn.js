@@ -14,6 +14,8 @@
   }
   // Mažos detalės lygis (LOD): statant „paprastą“ modelio variantą (toli nuo kameros) – be nuožulnų, rečiau suskaidyti apvalumai
   let LOW = false;
+  let TIER = null;
+  let KFS = null; // virtuvės fasado stilius (it.fs): shaker | handleless | groove // kainos lygis statomam daiktui: 'eco' | 'mid' | 'prem' | null
   /** Dėžė su nuožulniomis (apvaliomis) briaunomis: paviršiaus tinklelis su sustojimais briaunos juostoje, viršūnės projektuojamos
       ant „vidinės dėžės + r spindulio“; normalės analitinės (švelnus atspindys briaunoje). m – segmentų skaičius ketvirtyje (1 arba 2). */
   function rboxGeo(w, h, d, r, m) {
@@ -50,8 +52,8 @@
   /** Automatinė nuožula bx() dėžėms: ≥2 cm storio, ≥8 cm ilgio; spindulys ~3,5 mm (ne daugiau kaip 22 % mažiausio matmens). */
   const bevGeo = (w, h, d) => {
     const mn = Math.min(w, h, d), mx = Math.max(w, h, d);
-    if (LOW || mn < 0.02 || mx < 0.08) return null;
-    return rboxGeo(w, h, d, Math.min(0.0035, mn * 0.22), 1);
+    if (LOW || mn < 0.02 || mx < 0.08 || TIER === 'eco') return null; // pigūs gaminiai – aštrios briaunos
+    return TIER === 'prem' ? rboxGeo(w, h, d, Math.min(0.009, mn * 0.3), 2) : rboxGeo(w, h, d, Math.min(0.0035, mn * 0.22), 1); // premium – minkštos, apvalios briaunos
   };
   function boxGeo(w, h, d) {
     const k = 'b|' + w.toFixed(3) + '|' + h.toFixed(3) + '|' + d.toFixed(3);
@@ -1505,6 +1507,36 @@
     return out;
   }
 
+  // —— kainos lygiai (pigus / vidutinis / premium): medžiagų pakeitimas statant daiktą su ik.p.tier ——
+  const tierOf = (def) => (def && def.ik && def.ik.p && def.ik.p.tier) || (def && def.ik && def.ik.real && N.IK && N.IK.realTier ? N.IK.realTier(def) : null) || null;
+  const lighten = (c, k) => '#' + hexToRgb(c).map((v) => Math.round(v + (255 - v) * k).toString(16).padStart(2, '0')).join('');
+  (() => {
+    const o = { fabric: MATS.fabric, wood: MATS.wood, metal: MATS.metal };
+    // audinys: pigus – lygus sintetinis, premium – aksomas (sheen)
+    MATS.fabric = (c) => TIER === 'prem' ? cached('t-vel|' + c, () => new T.MeshPhysicalMaterial({ color: c, roughness: 0.92, sheen: 1, sheenRoughness: 0.45, sheenColor: new T.Color(lighten(c, 0.5)) }))
+      : TIER === 'eco' ? cached('t-efab|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 1 })) : o.fabric(c);
+    // mediena: pigus – dažytas MDF be rašto, premium – masyvas su lako sluoksniu
+    MATS.wood = (c) => TIER === 'prem' ? cached('t-wd|' + c, () => new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.4, clearcoat: 0.45, clearcoatRoughness: 0.28, map: getTexture({ tex: 'woodfine', color: c, id: 'woodfine' + c }) }))
+      : TIER === 'eco' ? cached('t-ewd|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.62 })) : o.wood(c);
+    // metalas: pigus – dažytas, premium – šlifuotas / poliruotas
+    const neutral = (c) => { const [r, g, b] = hexToRgb(c); return Math.max(r, g, b) - Math.min(r, g, b) < 28 && lum(c) > 0.35 && lum(c) < 0.85; };
+    MATS.metal = (c) => TIER === 'prem' ? cached('t-met|' + c, () => new T.MeshStandardMaterial({ color: neutral(c) ? '#bd9a52' : c, roughness: 0.2, metalness: 1 })) // pilkos furnitūros vietoje – žalvaris
+      : TIER === 'eco' ? cached('t-emet|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0.25 })) : o.metal(c);
+  })();
+  // vienspalvės medžiagos pagal kainos lygį: premium – blizgesnės (glazūra, lakas), pigus – matinės, plastikinės (kai TIER nenustatytas – nieko nekeičia)
+  {
+    const plain0 = plain;
+    plain = (c, o = {}) => {
+      if (!TIER || TIER === 'mid' || o.transparent) return plain0(c, o);
+      const r = o.roughness != null ? o.roughness : 0.7, m = o.metalness != null ? o.metalness : 0;
+      return TIER === 'prem' ? plain0(c, Object.assign({}, o, { roughness: Math.max(0.06, r * 0.6) })) : plain0(c, Object.assign({}, o, { roughness: Math.min(1, r * 0.5 + 0.5), metalness: m * 0.4 }));
+    };
+  }
+  /** Vieno baldo modelio statymas su kainos lygio medžiagomis. */
+  function runModel(def, g, w, d, h, col, d2, it) {
+    const prev = TIER, pk = KFS; TIER = tierOf(def); KFS = (it !== undefined ? it : d2) && (it !== undefined ? it : d2).fs || null;
+    try { (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(g, w, d, h, col, def, it === undefined ? d2 : it); } finally { TIER = prev; KFS = pk; }
+  }
   const ITEM_CACHE = new Map();
   /** Daikto geometrija (sulieta pagal medžiagą). low=true – „paprastas“ variantas toliems daiktams (LOD): be nuožulnų, rečiau suskaidyti apvalumai. */
   function buildParts(def, it, w, d, h, col, rise, low) {
@@ -1512,7 +1544,7 @@
     LOW = !!low;
     try {
       if (def.stairs) buildStairs(tmp, it, def, w, d, rise, col);
-      else (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(tmp, w, d, h, col, def, it);
+      else runModel(def, tmp, w, d, h, col, def, it);
     } catch (e) { console.error('Baldas', it.cat, e); }
     finally { LOW = false; }
     return mergeByMaterial(tmp);
@@ -1574,7 +1606,7 @@
         if (li === 0 && (!inRoom || N.isOutdoor(inRoom))) base = inRoom && inRoom.type === 'terrace' ? terraceTopCm(p, inRoom) : groundCm(p, it.x, it.y);
       }
       if (def.stairs) base -= 0.1; // 1 mm žemiau: viršutinė pakopa nesutampa su viršutinio aukšto grindų apdailos plokštuma
-      const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed|birch|pine|boulder/.test(def.model) ? it.id : '', it.top || '', it.fx || '', it.pillows || '', def.um && N.UserModels && N.UserModels.parsed.has(def.um) ? 'um' : ''].join('|');
+      const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed|birch|pine|boulder/.test(def.model) ? it.id : '', it.top || '', it.fx || '', it.pillows || '', it.fs || '', def.um && N.UserModels && N.UserModels.parsed.has(def.um) ? 'um' : ''].join('|');
       let parts = ITEM_CACHE.get(key);
       if (!parts) {
         parts = buildParts(def, it, w, d, h, col, rise, false);
@@ -1764,11 +1796,11 @@
     const dims = N.itemDims(it);
     const w = M(dims.w), d = M(dims.d), h = M(dims.h);
     const col = it.color || (def.colors && def.colors[0][0]) || '#cccccc';
-    const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, '0.000', '', it.top || '', it.fx || '', it.pillows || '', ''].join('|');
+    const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, '0.000', '', it.top || '', it.fx || '', it.pillows || '', it.fs || '', ''].join('|');
     let parts = ITEM_CACHE.get(key);
     if (!parts) {
       const tmp = new T.Group();
-      try { (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(tmp, w, d, h, col, def, it); } catch (e) { console.error('Baldas', it.cat, e); }
+      try { runModel(def, tmp, w, d, h, col, def, it); } catch (e) { console.error('Baldas', it.cat, e); }
       parts = mergeByMaterial(tmp);
       ITEM_CACHE.set(key, parts);
     }
@@ -1802,7 +1834,7 @@
       thumbR.setSize(px, px, false);
       const w = M(def.w || 50), d = M(def.d || 50), h = M(def.h || 50);
       const g = new T.Group();
-      (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(g, w, d, h, col, def, { cat, color: col });
+      runModel(def, g, w, d, h, col, def, { cat, color: col, fs: N.View3D && N.View3D.thumbFs });
       thumbS.add(g);
       const bb = new T.Box3().setFromObject(g);
       const ctr = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3());
@@ -1831,7 +1863,7 @@
       thumbR.setSize(px, Math.round(px * 0.7), false);
       thumbC.aspect = 1 / 0.7; thumbC.updateProjectionMatrix();
       const g = new T.Group();
-      (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(g, M(dm.w), M(dm.d), M(dm.h), col, def, it);
+      runModel(def, g, M(dm.w), M(dm.d), M(dm.h), col, def, it);
       thumbS.add(g);
       const bb = new T.Box3().setFromObject(g);
       const ctr = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3());
@@ -1888,7 +1920,7 @@
         const col = it.color || (def.colors && def.colors[0][0]) || '#cccccc';
         const dm = N.itemDims(it);
         const g = new T.Group();
-        (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(g, M(dm.w), M(dm.d), M(dm.h), col, def, it);
+        runModel(def, g, M(dm.w), M(dm.d), M(dm.h), col, def, it);
         VW.S.add(g); VW.G = g;
         VW.R.setSize(px, Math.round(px * 0.7), false);
         if (VW.R.domElement.parentNode !== host) host.appendChild(VW.R.domElement);

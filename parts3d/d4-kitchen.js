@@ -23,7 +23,19 @@
         const ya = y, yb = y + H * fr; y = yb;
         for (let i = 0; i < cols; i++) {
           const xa = x0 + (W * i) / cols, xb = xa + W / cols;
+          const fsn = KFS;
+          if (fsn === 'shaker') { // rėmelinis: plona vidinė plokštė + 4 rėmo juostos
+            const fw = Math.min(0.07, (xb - xa) * 0.18, (yb - ya) * 0.18);
+            rb(g, m, xa + 0.002, ya + 0.002, zf, xb - 0.002, yb - 0.002, zf + 0.012, 0.003);
+            bx(g, m, xa + 0.002, ya + 0.002, zf + 0.012, xb - 0.002, ya + 0.002 + fw, zf + 0.022); bx(g, m, xa + 0.002, yb - 0.002 - fw, zf + 0.012, xb - 0.002, yb - 0.002, zf + 0.022);
+            bx(g, m, xa + 0.002, ya + 0.002 + fw, zf + 0.012, xa + 0.002 + fw, yb - 0.002 - fw, zf + 0.022); bx(g, m, xb - 0.002 - fw, ya + 0.002 + fw, zf + 0.012, xb - 0.002, yb - 0.002 - fw, zf + 0.022);
+            const kx = cols > 1 ? (i % 2 ? xa + 0.06 : xb - 0.06) : xb - 0.06;
+            cy(g, hm, kx, (rows.length > 1 ? yb - 0.1 : yb - 0.14), zf + 0.022, 0.014, 0.025, 0.011, 12).rotation.x = Math.PI / 2;
+            continue;
+          }
           rb(g, m, xa + 0.002, ya + 0.002, zf, xb - 0.002, yb - 0.002, zf + 0.018, 0.004);
+          if (fsn === 'handleless') { bx(g, gm, xa + 0.002, yb - 0.028, zf + 0.0185, xb - 0.002, yb - 0.012, zf + 0.0195); continue; } // J profilio griovelis viršuje
+          if (fsn === 'groove') { const nG = Math.max(2, Math.round((xb - xa) / 0.07)); for (let q = 1; q < nG; q++) { const gx = xa + ((xb - xa) * q) / nG; bx(g, gm, gx - 0.0015, ya + 0.01, zf + 0.0185, gx + 0.0015, yb - 0.01, zf + 0.0195); } }
           if (rows.length > 1 || handleTop) bx(g, hm, (xa + xb) / 2 - Math.min(0.08, (xb - xa) * 0.3), yb - 0.05, zf + 0.018, (xa + xb) / 2 + Math.min(0.08, (xb - xa) * 0.3), yb - 0.04, zf + 0.04);
           else { const hx = cols > 1 ? (i % 2 ? xa + 0.04 : xb - 0.04) : xb - 0.04; bx(g, hm, hx - 0.006, yb - 0.2, zf + 0.018, hx + 0.006, yb - 0.06, zf + 0.04); }
         }
