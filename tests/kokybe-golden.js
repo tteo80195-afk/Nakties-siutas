@@ -1,0 +1,81 @@
+/* KOKYBĖ 6: auksiniai 3D vaizdai pagrindiniais kampais – kad grafika netyčia nepablogėtų (dingę šešėliai, juodos medžiagos,
+   išnykęs stogas, apversta kamera ir pan.).
+   Šablonai: jaukus-80, dviaukstis-180, klasika-mansarda. Kampai: „virsus“ (iš viršaus, visas namas), „pietryciai“ ir
+   „siaures-vakarai“ (3/4 iš lauko), „pirmu“ (pirmu asmeniu didžiausiame kambaryje), „treciu“ (trečiu asmeniu ten pat).
+   Laikas fiksuotas (2026-06-21 12:00), vaizdas mažinamas iki 480 px pločio ir lyginamas naršyklėje (canvas):
+   krenta, jei skiriasi > 4 % taškų (kanalo skirtumas > 48) arba vidutinis skirtumas > 6.
+   Tyčinis pakeitimas: node tests/kokybe-golden.js --write (perrašo tests/kokybe/golden/*.jpg; JPEG 0,85) + įrašas docs/reports/kokybe.md.
+   Nesutapus – skirtumo vaizdas $OUT/kokybe-golden-<vardas>-diff.png. */
+const L = require('./kokybe/lib.js');
+const fs = require('fs'), path = require('path');
+const R = L.checker('kokybe-golden');
+const WRITE = process.argv.includes('--write');
+const DIR = path.join(__dirname, 'kokybe', 'golden');
+const OUT = process.env.OUT || path.join(require('os').tmpdir(), 'namas-test-out');
+const TPLS = ['jaukus-80', 'dviaukstis-180', 'klasika-mansarda'];
+const LIM = { frac: 0.04, mean: 6 };
+
+const SHOT = async () => {
+  const v = N.App.v3; v.dirty = true;
+  for (let i = 0; i < 4; i++) await new Promise((r) => requestAnimationFrame(r));
+  const src = v.renderer.domElement, W = 480, H = Math.round((src.height / src.width) * W);
+  const c0 = document.createElement('canvas'); c0.width = W; c0.height = H;
+  const fig = v._figPre ? v._figPre() : null; // veikėjas – kaip įprastame kadre (e2-figura.js)
+  try { v.renderer.render(v.scene, v.cam); c0.getContext('2d').drawImage(src, 0, 0, W, H); } finally { if (fig) v.scene.remove(fig); } // tas pats kadras, iš kurio skaitoma
+  return c0.toDataURL('image/jpeg', 0.85);
+};
+const DIFF = async ({ a, b }) => {
+  const load = (u) => new Promise((r, j) => { const im = new Image(); im.onload = () => r(im); im.onerror = j; im.src = u; });
+  const [A, B] = await Promise.all([load(a), load(b)]);
+  if (A.width !== B.width || A.height !== B.height) return { size: `${A.width}×${A.height} ≠ ${B.width}×${B.height}` };
+  const cv = document.createElement('canvas'); cv.width = A.width; cv.height = A.height; const x = cv.getContext('2d');
+  x.drawImage(A, 0, 0); const da = x.getImageData(0, 0, cv.width, cv.height).data;
+  x.drawImage(B, 0, 0); const db = x.getImageData(0, 0, cv.width, cv.height);
+  let bad = 0, sum = 0; const n = da.length / 4, dd = db.data;
+  for (let i = 0; i < da.length; i += 4) {
+    const d = Math.max(Math.abs(da[i] - dd[i]), Math.abs(da[i + 1] - dd[i + 1]), Math.abs(da[i + 2] - dd[i + 2]));
+    sum += d; if (d > 48) { bad++; dd[i] = 255; dd[i + 1] = 0; dd[i + 2] = 255; } else { dd[i] = dd[i + 1] = dd[i + 2] = (da[i] + da[i + 1] + da[i + 2]) / 9 + 160; }
+  }
+  x.putImageData(db, 0, 0);
+  return { frac: bad / n, mean: sum / n, img: cv.toDataURL('image/png') };
+};
+
+(async () => {
+  const t0 = Date.now();
+  fs.mkdirSync(DIR, { recursive: true }); fs.mkdirSync(OUT, { recursive: true });
+  const A = await L.open({ viewport: { width: 1280, height: 800 }, fixedTime: '2026-06-21T12:00:00+03:00' });
+  const pg = A.pg;
+  await pg.evaluate(() => { if (N.Shell && N.Shell.setSwap && N.Shell.swapped && !N.Shell.swapped()) N.Shell.setSwap(true); }); // 3D – didysis langas
+  let wrote = 0;
+  for (const id of TPLS) {
+    await L.openTpl(pg, id);
+    await pg.waitForFunction(() => !N.App.v3._compiling, null, { timeout: 30000 }).catch(() => {});
+    const views = {
+      virsus: () => { N.App.setCamType('top'); const v = N.App.v3; v.fitView(); v.orbit.theta = 0.62; v.orbit.phi = 0.35; v._applyOrbit(); },
+      pietryciai: () => { N.App.setCamType('top'); const v = N.App.v3; v.fitView(); v.orbit.theta = 0.7; v.orbit.phi = 1.15; v._applyOrbit(); },
+      'siaures-vakarai': () => { N.App.setCamType('top'); const v = N.App.v3; v.fitView(); v.orbit.theta = 0.7 + Math.PI; v.orbit.phi = 1.15; v._applyOrbit(); },
+      pirmu: () => { const p = N.App.p, r = p.rooms.filter((x) => x.level === 0 && !N.isOutdoor(x)).sort((a, b) => N.G.absArea(b.pts) - N.G.absArea(a.pts))[0], c = N.G.centroid(r.pts); N.App.setCamType('first', c); const w = N.App.v3.walk; w.yaw = 0.3; w.pitch = -0.08; },
+      treciu: () => { const p = N.App.p, r = p.rooms.filter((x) => x.level === 0 && !N.isOutdoor(x)).sort((a, b) => N.G.absArea(b.pts) - N.G.absArea(a.pts))[0], c = N.G.centroid(r.pts); N.App.setCamType('third', c); const w = N.App.v3.walk; w.yaw = 0.3; w.pitch = -0.05; },
+    };
+    for (const [vn, fn] of Object.entries(views)) {
+      await pg.evaluate(`(${fn.toString()})()`);
+      await pg.waitForFunction(() => !N.App.v3._tw, null, { timeout: 15000 }).catch(() => {});
+      await pg.waitForTimeout(700);
+      await pg.evaluate(() => { const v = N.App.v3; if (v.mode === 'walk') v._applyWalkCam(); });
+      const img = await pg.evaluate(SHOT);
+      const name = `${id}-${vn}`, f = path.join(DIR, name + '.jpg');
+      if (WRITE || !fs.existsSync(f)) { fs.writeFileSync(f, Buffer.from(img.split(',')[1], 'base64')); wrote++; if (!WRITE) R.chk(false, `${name}: auksinio vaizdo nebuvo – įrašytas, patikrinkite akimis`, 'KOKYBE'); continue; }
+      const gold = 'data:image/jpeg;base64,' + fs.readFileSync(f).toString('base64');
+      const d = await pg.evaluate(DIFF, { a: gold, b: img });
+      if (d.size) { R.chk(false, `${name}: vaizdo dydis pasikeitė (${d.size})`, 'P'); continue; }
+      const ok = d.frac <= LIM.frac && d.mean <= LIM.mean;
+      if (!ok) { fs.writeFileSync(path.join(OUT, `kokybe-golden-${name}-diff.png`), Buffer.from(d.img.split(',')[1], 'base64')); fs.writeFileSync(path.join(OUT, `kokybe-golden-${name}-dabar.jpg`), Buffer.from(img.split(',')[1], 'base64')); }
+      R.chk(ok, `${name}: skiriasi ${(d.frac * 100).toFixed(2)} % taškų (≤ ${LIM.frac * 100} %), vidutiniškai ${d.mean.toFixed(2)} (≤ ${LIM.mean})`, 'P');
+    }
+  }
+  R.chk(!A.log.err.length, `0 konsolės klaidų (yra ${A.log.err.length})`, 'P', A.log.err.slice(0, 3).join(' | '));
+  if (WRITE) console.log(`įrašyta ${wrote} auksinių vaizdų į tests/kokybe/golden/`);
+  console.log(`${Math.round((Date.now() - t0) / 1000)} s`);
+  R.summary();
+  await A.close();
+})().catch((e) => { console.log('KOKYBE-GOLDEN: KRENTA – testas lūžo: ' + e.message); process.exit(1); });
