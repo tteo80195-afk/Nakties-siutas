@@ -172,7 +172,7 @@
           { float sc = smoothstep(0.22, 0.45, ln(vW * 0.55) * 0.55 + ln(vW * 2.4) * 0.3 + 0.25 + ln(vW * 9.0) * 0.15); tx = mix(tx, vec3(0.9, 0.93, 0.97) * (0.92 + 0.08 * ln(vW * 13.0)), uSnow * sc); vSnowE = uSnow * sc; } // sniegas su pralopymais // lyjant – tamsesnė, sodresnė                                                // tamsesnė, sodresnė prie ribos / tvorų
           tx = mix(vec3(dot(tx, vec3(0.3, 0.59, 0.11))), tx, 0.78) * vec3(0.8, 0.8, 0.74); // prislopinta, natūralesnė žalia
           diffuseColor.rgb *= tx * uTint;
-          diffuseColor.a *= vM;`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.21, 0.24, 0.29) * vSnowE * (1.0 - 0.85 * uNightL);');
+          diffuseColor.a *= vM;`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.32, 0.34, 0.38) * vSnowE * (1.0 - 0.85 * uNightL);');
     };
     m.customProgramCacheKey = () => 'gl-lawn';
     m.userData.cached = true;

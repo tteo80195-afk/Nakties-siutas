@@ -1,71 +1,99 @@
 {
  "saulelydis-orbita": {
   "calls": 280,
-  "tris": 236675
+  "tris": 236627
  },
  "saulelydis-takas": {
   "calls": 129,
-  "tris": 191645
+  "tris": 191597
  },
  "errors": [],
  "debesuota-orbita": {
   "calls": 280,
-  "tris": 236447
+  "tris": 236627
  },
  "debesuota-takas": {
-  "calls": 130,
+  "calls": 129,
   "tris": 191597
  },
  "saulelydis-i-saule": {
   "calls": 79,
-  "tris": 176237
+  "tris": 176189
  },
  "debesuota-i-saule": {
-  "calls": 85,
-  "tris": 189743
+  "calls": 84,
+  "tris": 188483
  },
  "giedra-orbita": {
-  "calls": 281,
+  "calls": 280,
   "tris": 236627
  },
  "giedra-takas": {
-  "calls": 130,
+  "calls": 129,
   "tris": 191597
  },
  "giedra-i-saule": {
-  "calls": 85,
-  "tris": 189023
+  "calls": 84,
+  "tris": 188483
  },
  "lietus-orbita": {
   "calls": 284,
-  "tris": 239839
+  "tris": 239791
  },
  "lietus-takas": {
   "calls": 134,
-  "tris": 194829
+  "tris": 194781
  },
  "lietus-i-saule": {
-  "calls": 89,
-  "tris": 193135
+  "calls": 88,
+  "tris": 191647
  },
  "lietus-vidus": {
-  "calls": 490,
-  "tris": 444997
+  "calls": 486,
+  "tris": 445285
  },
  "ziema-orbita": {
-  "calls": 273,
-  "tris": 140575
+  "calls": 276,
+  "tris": 164631
  },
  "ziema-takas": {
-  "calls": 123,
-  "tris": 95725
+  "calls": 125,
+  "tris": 114245
  },
  "ziema-i-saule": {
-  "calls": 78,
-  "tris": 93871
+  "calls": 80,
+  "tris": 112947
  },
  "ziema-vidus": {
+  "calls": 477,
+  "tris": 361841
+ },
+ "giedra-vidus": {
+  "calls": 481,
+  "tris": 442053
+ },
+ "saulelydis-vidus": {
+  "calls": 481,
+  "tris": 441945
+ },
+ "debesuota-vidus": {
+  "calls": 481,
+  "tris": 442037
+ },
+ "ziema-vakaras-orbita": {
+  "calls": 282,
+  "tris": 164781
+ },
+ "ziema-vakaras-takas": {
+  "calls": 131,
+  "tris": 114379
+ },
+ "ziema-vakaras-i-saule": {
+  "calls": 85,
+  "tris": 101987
+ },
+ "ziema-vakaras-vidus": {
   "calls": 475,
-  "tris": 342837
+  "tris": 355181
  }
 }

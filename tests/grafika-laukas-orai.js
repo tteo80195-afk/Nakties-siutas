@@ -12,6 +12,7 @@ const STATES = [
   ['debesuota', { sky: 'debesuota', snow: false }, { hour: 14, month: 7 }],
   ['lietus', { sky: 'lietus', snow: false }, { hour: 14, month: 9 }],
   ['ziema', { sky: 'debesuota', snow: true }, { hour: 13, month: 12 }],
+  ['ziema-vakaras', { sky: 'giedra', snow: true }, { hour: 16.4, month: 12 }],
 ];
 const CAMS = [['orbita', { t: [9, 1.5, 5.3], th: 0.7, ph: 1.2, r: 26 }], ['takas', { eye: 'takas' }], ['i-saule', { sun: true }], ['vidus', { walk: true }]];
 (async () => {

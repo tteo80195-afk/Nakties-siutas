@@ -116,12 +116,14 @@
   const SNM = {};
   function snowMat(kind) {
     if (SNM[kind]) return SNM[kind];
-    const m = new T.MeshLambertMaterial({ color: '#f2f6fb', emissive: new T.Color('#7d8796'), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }); // emisija – sniegas šviesus ir apsiniaukus
+    const m = new T.MeshLambertMaterial({ color: '#ffffff', emissive: new T.Color('#8f99a8'), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }); // emisija – sniegas šviesus ir apsiniaukus
     m.onBeforeCompile = (sh) => {
       sh.vertexShader = 'varying vec3 vSw; varying float vSn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSw = (modelMatrix * vec4(transformed, 1.0)).xyz; vSn = normalize(mat3(modelMatrix) * objectNormal).y;');
       sh.fragmentShader = 'varying vec3 vSw; varying float vSn;\n float sh2(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }\n float sn2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(sh2(i), sh2(i + vec2(1, 0)), f.x), mix(sh2(i + vec2(0, 1)), sh2(i + vec2(1, 1)), f.x), f.y); }\n'
         + sh.fragmentShader.replace('#include <opaque_fragment>', kind === 'roof'
-          ? 'float cv = smoothstep(0.28, 0.5, vSn) * (0.82 + 0.18 * sn2(vSw.xz * 3.0)); diffuseColor.a = cv; gl_FragColor = vec4(outgoingLight, cv);'
+          ? 'float thin = smoothstep(0.64, 0.86, sn2(vSw.xz * 0.9) * 0.7 + sn2(vSw.xz * 3.1) * 0.3); float row = step(0.2, fract(vSw.y * 4.4)); float cv = smoothstep(0.28, 0.5, vSn) * mix(1.0, 0.3 + 0.7 * row, thin * 0.85); gl_FragColor = vec4(outgoingLight * (0.93 + 0.1 * sn2(vSw.xz * 7.0)), cv);'
+          : kind === 'path' ? 'float cv = smoothstep(0.55, 0.75, sn2(vSw.xz * 0.9) * 0.6 + sn2(vSw.xz * 4.0) * 0.4) * 0.75 * smoothstep(0.5, 0.8, vSn); gl_FragColor = vec4(outgoingLight, cv);'
+          : kind === 'hard' ? 'float cv = (0.82 + 0.18 * sn2(vSw.xz * 2.3)) * smoothstep(0.55, 0.8, vSn); gl_FragColor = vec4(outgoingLight * (0.95 + 0.07 * sn2(vSw.xz * 9.0)), cv);'
           : 'float cv = smoothstep(0.2, 0.42, sn2(vSw.xz * 0.35) * 0.55 + sn2(vSw.xz * 1.6) * 0.3 + sn2(vSw.xz * 6.0) * 0.15 + 0.22) * smoothstep(0.5, 0.8, vSn); gl_FragColor = vec4(outgoingLight, cv * 0.97);');
     };
     m.customProgramCacheKey = () => 'gl-snow-' + kind;
@@ -134,13 +136,23 @@
       const u = top.userData || {};
       const isRoof = kind === 'roof' && (u.part === 'roof' || u.part === 'exproof' || u.glRoof);
       const isGround = kind === 'ground' && (u.part === 'terrain' || u.part === 'env-horizon');
-      if (!isRoof && !isGround) return;
-      top.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry && o.geometry.attributes.position && o.visible !== false) src.push(o); });
+      const isPath = kind === 'path' && u.part === 'env-path';
+      // kietos dangos ir sklypo daiktai: terasa, laiptai, trinkelės, tvorų / sienelių viršūs, šaligatviai (ne vanduo, ne stiklas)
+      const isHard = kind === 'hard' && !u.glL && !u.glRoof && ['ground', 'landscape', 'prep', 'found'].includes(u.stage) && !['terrain', 'env-horizon', 'env-path', 'tufts', 'contours', 'prep', 'pad'].includes(u.part) && !/^det-lamp/.test(u.part || '');
+      if (!isRoof && !isGround && !isPath && !isHard) return;
+      top.traverse((o) => {
+        if (!(o.isMesh && o.geometry && o.geometry.attributes.position && o.visible !== false)) return;
+        const mt = Array.isArray(o.material) ? o.material[0] : o.material;
+        if (mt && ((mt.userData && mt.userData.skWater) || mt.transparent)) return;
+        if (o.isInstancedMesh && (o.count < 1 || o.count > 60)) return;
+        src.push(o);
+      });
     });
     const pos = [], nor = [], a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), e1 = new T.Vector3(), e2 = new T.Vector3(), n = new T.Vector3();
     const minY = kind === 'roof' ? 0.25 : 0.5, lift = kind === 'roof' ? 0.03 : 0.012;
-    src.forEach((o) => {
-      const g = o.geometry, P0 = g.attributes.position, I = g.index, cnt = I ? I.count : P0.count, M = o.matrixWorld;
+    const eaves = [];
+    const tri = (o, M) => {
+      const g = o.geometry, P0 = g.attributes.position, I = g.index, cnt = I ? I.count : P0.count;
       for (let i = 0; i + 2 < cnt; i += 3) {
         const ia = I ? I.getX(i) : i, ib = I ? I.getX(i + 1) : i + 1, ic = I ? I.getX(i + 2) : i + 2;
         a.fromBufferAttribute(P0, ia).applyMatrix4(M); b.fromBufferAttribute(P0, ib).applyMatrix4(M); c.fromBufferAttribute(P0, ic).applyMatrix4(M);
@@ -148,13 +160,61 @@
         if (n.y < 0) n.negate();
         if (n.y < minY) continue;
         [a, b, c].forEach((v) => { pos.push(v.x + n.x * lift, v.y + n.y * lift, v.z + n.z * lift); nor.push(n.x, n.y, n.z); });
+        if (kind === 'roof') eaves.push([a.clone(), b.clone(), c.clone()]);
       }
+    };
+    src.forEach((o) => {
+      if (o.isInstancedMesh) { const im = new T.Matrix4(), M = new T.Matrix4(); for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, im); M.multiplyMatrices(o.matrixWorld, im); tri(o, M); } }
+      else tri(o, o.matrixWorld);
     });
+    // stogų kraštai (karnizas – sniego volas, varvekliai): kraštinės, priklausančios tik vienam trikampiui, beveik horizontalios, žemiau trikampio centro
+    if (kind === 'roof' && eaves.length) {
+      const key = (v) => Math.round(v.x * 50) + ',' + Math.round(v.y * 50) + ',' + Math.round(v.z * 50), ek = (p1, p2) => { const k1 = key(p1), k2 = key(p2); return k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1; };
+      const cntE = new Map(); eaves.forEach((t) => [[0, 1], [1, 2], [2, 0]].forEach(([i, j]) => { const k = ek(t[i], t[j]); cntE.set(k, (cntE.get(k) || 0) + 1); }));
+      const ed = [];
+      eaves.forEach((t) => {
+        const cy = (t[0].y + t[1].y + t[2].y) / 3, cx = (t[0].x + t[1].x + t[2].x) / 3, cz = (t[0].z + t[1].z + t[2].z) / 3;
+        [[0, 1], [1, 2], [2, 0]].forEach(([i, j]) => {
+          const p1 = t[i], p2 = t[j]; if (cntE.get(ek(p1, p2)) !== 1) return;
+          const L = Math.hypot(p2.x - p1.x, p2.z - p1.z); if (L < 0.3 || Math.abs(p2.y - p1.y) > 0.04 * L + 0.02) return;
+          const my = (p1.y + p2.y) / 2; if (my > cy - 0.05) return;
+          let ox = (p1.x + p2.x) / 2 - cx, oz = (p1.z + p2.z) / 2 - cz; const ol = Math.hypot(ox, oz) || 1; ox /= ol; oz /= ol;
+          ed.push([p1, p2, ox, oz]);
+          // sniego volas: viršus + išorinis šonas (apvalinta)
+          const q = (A, B, Cc, D, nx, ny, nz) => { [A, B, Cc, A, Cc, D].forEach((v) => { pos.push(v[0], v[1], v[2]); nor.push(nx, ny, nz); }); };
+          const P = (v, out, up) => [v.x + ox * out, v.y + up, v.z + oz * out];
+          q(P(p1, -0.12, 0.07), P(p2, -0.12, 0.07), P(p2, 0.04, 0.08), P(p1, 0.04, 0.08), ox * 0.3, 0.95, oz * 0.3);
+          q(P(p1, 0.04, 0.08), P(p2, 0.04, 0.08), P(p2, 0.07, 0.0), P(p1, 0.07, 0.0), ox * 0.8, 0.6, oz * 0.8);
+        });
+      });
+      bakeSnow.eaves = ed;
+    }
     if (!pos.length) return null;
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.computeBoundingSphere();
     const m = new T.Mesh(g, snowMat(kind)); m.receiveShadow = kind === 'roof'; m.castShadow = false; m.renderOrder = 2; m.raycast = () => {};
     Object.assign(m.userData, { stage: 'ground', part: 'gl-snow', glL: 1, noPick: true });
     return m;
+  }
+  /** Varvekliai po stogų kraštais (vienas InstancedMesh; Vid. / Aukšta). */
+  let ICE = null;
+  function icicles(view, eaves) {
+    if (!eaves || !eaves.length || view.gfxLevel === 'low') return null;
+    const pts = [], r = (() => { let a = 17; return () => (a = (a * 16807) % 2147483647) / 2147483647; })();
+    eaves.forEach(([p1, p2, ox, oz]) => {
+      const L = Math.hypot(p2.x - p1.x, p2.z - p1.z);
+      for (let d = 0.15 + r() * 0.3; d < L - 0.1 && pts.length < 900; d += 0.18 + r() * 0.55) {
+        const f = d / L, len = r() < 0.15 ? 0.25 + r() * 0.3 : 0.05 + r() * 0.16;
+        pts.push([p1.x + (p2.x - p1.x) * f + ox * 0.05, p1.y + (p2.y - p1.y) * f - 0.02, p1.z + (p2.z - p1.z) * f + oz * 0.05, len, 0.6 + r() * 0.8]);
+      }
+    });
+    if (!pts.length) return null;
+    const g = new T.ConeGeometry(0.022, 1, 6, 1, true); g.rotateX(Math.PI); g.translate(0, -0.5, 0);
+    ICE = ICE || Object.assign(new T.MeshStandardMaterial({ color: '#e4f1fb', roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.82, envMapIntensity: 1.8, emissive: new T.Color('#3a4450') }), { userData: { cached: true } });
+    const im = new T.InstancedMesh(g, ICE, pts.length), m4 = new T.Matrix4();
+    pts.forEach(([x, y, z, len, w], i) => { m4.makeScale(w, len, w); m4.setPosition(x, y, z); im.setMatrixAt(i, m4); });
+    im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.castShadow = false; im.raycast = () => {};
+    Object.assign(im.userData, { stage: 'ground', part: 'gl-snow', glL: 1, noPick: true });
+    return im;
   }
   function clearWx(view) { (view._glWxM || []).forEach((o) => { view.root.remove(o); o.geometry.dispose(); if (o.material && !o.material.userData.cached) o.material.dispose(); }); view._glWxM = []; }
   function buildWx(view) {
@@ -170,7 +230,7 @@
     if (N.GL.dangos && N.GL.dangos.U && N.GL.dangos.U.uWet.value !== wet) { N.GL.dangos.U.uWet.value = wet; try { N.GL.dangos.build(view); } catch (e) { /* */ } }
     // žiema: stogai ir žemė (iškepti), veja balta su pralopymais, tanki žolė paslepiama, medžiai – žiema + sniegas ant viršutinių kortelių
     view._glSnow = snow;
-    if (snow) { add(bakeSnow(view, 'roof')); add(bakeSnow(view, 'ground')); }
+    if (snow) { bakeSnow.eaves = null; add(bakeSnow(view, 'roof')); add(icicles(view, bakeSnow.eaves)); add(bakeSnow(view, 'ground')); add(bakeSnow(view, 'hard')); add(bakeSnow(view, 'path')); }
     if (N.GL.grass && N.GL.grass.UNI) N.GL.grass.UNI.uSnow.value = snow ? 1 : 0;
     if (N.GL.trees && N.GL.trees.SUN) N.GL.trees.SUN.uSnow.value = snow ? 1 : 0;
     if (snow && N.GL.trees && N.GL.trees.season) N.GL.trees.season('winter'); else if (view._glWasSnow && N.GL.season) N.GL.season(view);
@@ -183,7 +243,7 @@
   N.GL.hooks = N.GL.hooks || [];
   N.GL.hooks.push((view, now) => {
     PU.uT.value = now / 1000; WU.uT.value = now / 1000; PU.uCam.value.copy(view.cam.position);
-    const nt = view.ls ? view.ls.night : 0; Object.values(SNM).forEach((m) => m.emissive.setRGB(0.21, 0.24, 0.29).multiplyScalar(1 - 0.85 * nt));
+    const nt = view.ls ? view.ls.night : 0; Object.values(SNM).forEach((m) => m.emissive.setRGB(0.34, 0.36, 0.4).multiplyScalar(1 - 0.85 * nt));
     // lašai ant langų – tik žiūrint iš vidaus; lauke – paslepiami
     const c = view.cam.position, inside = !!view.p && N.levelPolys && (view.p.levels || []).some((l) => (N.levelPolys(view.p, l.idx) || []).some((pts) => N.G.inPoly([c.x * 100, c.z * 100], pts)));
     (view._glWxM || []).forEach((o) => { if (o.userData.part === 'gl-win-wx') o.visible = inside; else if (o.userData.part === 'gl-precip') o.visible = !inside; }); // viduje – tik lašai ant langų
