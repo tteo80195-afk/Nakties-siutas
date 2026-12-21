@@ -181,3 +181,31 @@ Ta pati schema ir generatorius. Kur viešų LT kainų nerasta (minkštos sienų 
 | `NAM-GAR-01` | Segmentiniai garažo vartai (su automatika) | vnt | 900 | 1 400 | 2 700 |
 | `NAM-LIF-01` | Namų liftas (be šachtos statybos) | vnt | 18 000 | 27 000 | 65 000 |
 | `NAM-ROB-01` | Robotas vejapjovė su stotele | vnt | 750 | 1 050 | 2 150 |
+
+### 3 dalis (2026-12-21): ARCHITEKTŪROS elementai `ARCH-*` (20 × 3 = 60 kodų)
+
+Kodas `ARCH-<nn>-<E|O|P>`; m = medžiaga, d = darbas, su PVM (+ rinka +10 % sąmatoje). „Priedas“ = kaina už papildomą plotą / ilgį virš įprastos sienos / stogo / perdangos (ne visas pastatas). Viešų LT kainų architektūriniams elementams (erkeris, dormeris, arka, split-level, apvali siena) beveik nėra – kur nėra, šaltinis „–“ / prielaida, tikslinama; stoglangis, stogo terasa, balkono turėklai, žiemos sodas, stoginė, pergolė, liftas – su šaltiniais.
+
+| Kodas (+ -E / -O / -P) | Pavadinimas | Vnt. | Ekonomiškai (m+d) | Optimaliai | Premium |
+|---|---|---|---:|---:|---:|
+| `ARCH-01` | Erkeris (išsikišusi dalis: pamatas, sienos, stogas, langai, apdaila) | m² | 1 600 | 2 200 | 3 200 |
+| `ARCH-02` | Stogo langas su iškyša (dormeris) | vnt | 3 500 | 5 500 | 9 000 |
+| `ARCH-03` | Balkonas (konsolinis / ant atramų) | m² | 450 | 700 | 1 100 |
+| `ARCH-04` | Prancūziškas balkonas / turėklas (už m ilgio) | m | 150 | 290 | 800 |
+| `ARCH-05` | Stogo terasa (eksploatuojamas plokščias stogas) | m² | 90 | 130 | 180 |
+| `ARCH-06` | Antresolė (tarpinė grindų plokštė) | m² | 180 | 320 | 580 |
+| `ARCH-07` | Dvigubo aukščio erdvė (priedas už grindų m²) | m² | 250 | 500 | 900 |
+| `ARCH-08` | Kolona (dekoratyvinė arba laikanti) | vnt | 250 | 600 | 1 600 |
+| `ARCH-09` | Arka (angoje) | vnt | 250 | 600 | 1 800 |
+| `ARCH-10` | Kampinis / panoraminis langas (aliuminis) | m² | 330 | 470 | 700 |
+| `ARCH-11` | Stoglangis (78×118, su montavimo paketu) | vnt | 731 | 922 | 1 352 |
+| `ARCH-12` | Prieangis su stogeliu (įėjimo zona) | vnt | 450 | 3 500 | 9 000 |
+| `ARCH-13` | Pergolė (aliuminė, prie namo) | m² | 165 | 320 | 420 |
+| `ARCH-14` | Stoginė (automobiliui / carport) | m² | 80 | 130 | 230 |
+| `ARCH-15` | Mansardos nuolydžiai / lūžtinis stogas (priedas už grindų m²) | m² | 60 | 110 | 180 |
+| `ARCH-16` | Split-level (pusaukščiai, priedas už grindų m²) | m² | 90 | 150 | 260 |
+| `ARCH-17` | Atriumas (vidinis kiemelis su stikliniu stogu) | m² | 1 100 | 1 600 | 2 600 |
+| `ARCH-18` | Žiemos sodas (stiklinis priestatas) | m² | 700 | 950 | 1 200 |
+| `ARCH-19` | Namų liftas (kaip NAM-LIF-01) | vnt | 18 000 | 27 000 | 65 000 |
+| `ARCH-20` | Apvali / įstriža siena (priedas už sienos m²) | m² | 40 | 70 | 130 |
+
