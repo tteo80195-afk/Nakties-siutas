@@ -1507,14 +1507,14 @@
   /** Blizgūs FABLE paviršiai (epoksidas, lakuotas betonas, teracas, įtempiamos lubos): MeshPhysicalMaterial su skaidriu laku (clearcoat) – aplinkos atspindžiai
       (scene.environment / atspindžių zondas); metalizuotos – perlamutrinis atspalvis, kintantis pagal žiūrėjimo kampą (iridescence). */
   /** Planarinio atspindžio bendri uniformai (parts3d/apdaila-3d4.js piešia atspindžio tekstūrą): epoksidinės grindys atspindi langus, šviestuvus, baldus. */
-  const AP_REFL = (N.apRefl = N.apRefl || { tex: { value: null }, mat: { value: new T.Matrix4() }, on: { value: 0 }, y: { value: 0 }, str: { value: 1 } });
+  const AP_REFL = (N.apRefl = N.apRefl || { tex: { value: null }, dbg: { value: 0 }, dep: { value: null }, e10: { value: 0 }, e14: { value: 0 }, mat: { value: new T.Matrix4() }, on: { value: 0 }, y: { value: 0 }, str: { value: 1 } });
   function apMirrorShader(ph) {
     const repU = { value: 1 }; ph.userData.apRepU = repU;
     ph.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, { apRT: AP_REFL.tex, apRM: AP_REFL.mat, apOn: AP_REFL.on, apY: AP_REFL.y, apStr: AP_REFL.str, apRep: repU });
+      Object.assign(sh.uniforms, { apRT: AP_REFL.tex, apRM: AP_REFL.mat, apOn: AP_REFL.on, apY: AP_REFL.y, apStr: AP_REFL.str, apRep: repU, apRD: AP_REFL.dep, apE10: AP_REFL.e10, apE14: AP_REFL.e14, apDbg: AP_REFL.dbg });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vApR; varying vec3 vApW; uniform mat4 apRM;')
         .replace('#include <project_vertex>', '#include <project_vertex>\n vec4 apWp = modelMatrix * vec4(transformed, 1.0); vApW = apWp.xyz; vApR = apRM * apWp;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vApR; varying vec3 vApW; uniform sampler2D apRT; uniform float apOn; uniform float apY; uniform float apStr; uniform float apRep;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vApR; varying vec3 vApW; uniform sampler2D apRT; uniform float apOn; uniform float apY; uniform float apStr; uniform float apRep; uniform sampler2D apRD; uniform float apE10; uniform float apE14; uniform float apDbg;')
         // gylis: spalvos sluoksnis „po“ skaidriu laku (1,6 cm) – paralaksas pagal žiūrėjimo kryptį (metalizuotam)
         .replace('#include <map_fragment>', ph.userData.apDepth ? `#ifdef USE_MAP
           vec3 apV = normalize(cameraPosition - vApW);
@@ -1526,11 +1526,17 @@
         #define APK ${(ph.userData.apK || 1).toFixed(2)}
         if (apOn > 0.5 && abs(vApW.y - apY) < 0.06) {
           float apNV = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
-          vec2 apUV = vApR.xy / vApR.w + normal.xy * 0.035 * (1.0 - 0.5 * apNV);
-          vec3 apRC = texture2D(apRT, apUV).rgb;
+          vec2 apUV = vApR.xy / vApR.w + normal.xy * 0.03 * (1.0 - 0.5 * apNV);
+          float apDc = length(vViewPosition);                                 // atstumas nuo akies iki grindų taško, m
+          float apHit = apDc;
+          float apLod = clamp(1.3 + apDc * 0.32 + roughnessFactor * 10.0, 0.0, 6.0); // toliau – labiau suliejas (epoksidas ne veidrodis); lygus, be staigių ribų
+          vec3 apRC = textureLod(apRT, apUV, apLod).rgb;
           float apF = 0.36 + 0.64 * pow(1.0 - apNV, 3.0);
-          float apK = clamp(apF * apStr * APK * (1.0 - roughnessFactor * 2.5), 0.0, 0.92);
+          float apFade = exp(-apDc * 0.11);                                  // silpnėjimas su atstumu                                 // silpnėjimas su atstumu
+          vec2 apE = smoothstep(vec2(0.0), vec2(0.07), apUV) * smoothstep(vec2(0.0), vec2(0.07), 1.0 - apUV); // be staigios ribos
+          float apK = clamp(apF * apStr * APK * apFade * apE.x * apE.y * (1.0 - roughnessFactor * 2.5), 0.0, 0.92);
           outgoingLight = mix(outgoingLight, apRC, apK);
+          if (apDbg > 0.5) outgoingLight = vec3(clamp(apHit * 0.2, 0.0, 1.0), apLod / 6.0, apK);
         }
         #include <opaque_fragment>`);
     };
@@ -2757,7 +2763,11 @@ vec3 NamasAgX( vec3 color ) {
       for (const m of list) { const bb = m.userData.apBB, top = bb.max.y; if (top <= cwp.y - 0.05 && top > y && visibleDeep(m) && fr.intersectsBox(bb)) y = top; }
       if (y < -1e8) { R.on.value = 0; return; }
       const r = v.renderer, size = r.getDrawingBufferSize(new T.Vector2()), k = 0.45, W = Math.max(64, Math.round(size.x * k)), H = Math.max(64, Math.round(size.y * k));
-      if (!rt || rt.width !== W || rt.height !== H) { if (rt) rt.dispose(); rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: true, samples: 4 }); rt.texture.generateMipmaps = false; rt.texture.minFilter = T.LinearFilter; }
+      if (!rt || rt.width !== W || rt.height !== H) {
+        if (rt) { rt.dispose(); if (rt.depthTexture) rt.depthTexture.dispose(); }
+        const dt = new T.DepthTexture(W, H); dt.type = T.UnsignedIntType; dt.minFilter = dt.magFilter = T.NearestFilter;
+        rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: true, depthTexture: dt, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter });
+      }
       // taupymas: stovint (kamera nepasikeitė) atspindys nebeperpiešiamas (tik kas 1,5 s – judantys objektai); judant – kas antrą kadrą (atspindys vėluoja 1 kadrą)
       const me = v.cam.matrixWorld.elements; let same = !!v._apLast; if (same) for (let i = 0; i < 16; i++) if (Math.abs(me[i] - v._apLast[i]) > 1e-5) { same = false; break; }
       v._apF = (v._apF || 0) + 1;
@@ -2770,20 +2780,26 @@ vec3 NamasAgX( vec3 color ) {
       look.set(0, 0, -1).applyMatrix4(rot).add(cwp);
       tgt.subVectors(rwp, look); tgt.reflect(nrm).negate().add(rwp);
       vcam.position.copy(view); vcam.up.set(0, 1, 0).applyMatrix4(rot).reflect(nrm); vcam.lookAt(tgt);
-      vcam.far = v.cam.far; vcam.near = v.cam.near; vcam.updateMatrixWorld(); vcam.projectionMatrix.copy(v.cam.projectionMatrix);
+      // platesnis matymo laukas (×1,25) – atspindys nenutrūksta ties kadro riba; tekstūros matrica skaičiuojama pagal tą pačią projekciją
+      vcam.aspect = v.cam.aspect; vcam.fov = Math.min(120, v.cam.fov * 1.25); vcam.far = v.cam.far; vcam.near = v.cam.near; vcam.updateProjectionMatrix(); vcam.updateMatrixWorld();
       R.mat.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(vcam.projectionMatrix).multiply(vcam.matrixWorldInverse);
       plane.setFromNormalAndCoplanarPoint(nrm, rwp); plane.applyMatrix4(vcam.matrixWorldInverse);
       clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
       const e = vcam.projectionMatrix.elements;
       qv.x = (Math.sign(clip.x) + e[8]) / e[0]; qv.y = (Math.sign(clip.y) + e[9]) / e[5]; qv.z = -1; qv.w = (1 + e[10]) / e[14];
       clip.multiplyScalar(2 / clip.dot(qv));
-      e[2] = clip.x; e[6] = clip.y; e[10] = clip.z + 1 - 0.003; e[14] = clip.w;
+      if (!window.__apNoObl) { e[2] = clip.x; e[6] = clip.y; e[10] = clip.z + 1 - 0.003; e[14] = clip.w; }
+      R.e10.value = e[10]; R.e14.value = e[14]; R.dep.value = rt.depthTexture;
       // piešiame: glossy grindys paslėptos (kad nematytų savęs), šešėlių žemėlapiai nebeperskaičiuojami
       const hid = []; for (const m of list) if (m.visible) { m.visible = false; hid.push(m); }
+      if (window.__apHideCeilItems) v.root.traverse((m) => { if (m.userData && m.userData.ceilingItem && m.visible) { m.visible = false; hid.push(m); } });
+      const dbl = [];
+      const fg = v._fig, fgv = fg && fg.visible; if (fg && v.camType !== 'third') fg.visible = false; // pirmu asmeniu figūra (kamera jos viduje) atspindyje būtų tamsi dėmė po kamera
       const prev = r.getRenderTarget(), sa = r.shadowMap.autoUpdate, sn = r.shadowMap.needsUpdate;
       r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false;
-      try { r.setRenderTarget(rt); r.clear(); r.render(v.scene, vcam); } finally { r.setRenderTarget(prev); r.shadowMap.autoUpdate = sa; r.shadowMap.needsUpdate = sn; for (const m of hid) m.visible = true; }
-      R.tex.value = rt.texture; R.y.value = y; R.on.value = 1;
+      const cc0 = r.getClearColor(new T.Color()), ca0 = r.getClearAlpha(); r.setClearColor('#8b9095', 1); // tuštuma (tarp lubų) – neutrali, ne juoda
+      try { r.setRenderTarget(rt); r.clear(); r.render(v.scene, vcam); } finally { r.setClearColor(cc0, ca0); if (fg) fg.visible = fgv; for (const [m, sd] of dbl) m.material.side = sd; r.setRenderTarget(prev); r.shadowMap.autoUpdate = sa; r.shadowMap.needsUpdate = sn; for (const m of hid) m.visible = true; }
+      R.tex.value = rt.texture; R.y.value = y; R.on.value = 1; R.rt = rt; R.vcam = vcam;
     }
     window.addEventListener('load', () => {
       const P = N.View3D && N.View3D.prototype;
