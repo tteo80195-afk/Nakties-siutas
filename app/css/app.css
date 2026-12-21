@@ -804,3 +804,8 @@ body.p-norooms #v3 .v3bar>:not(#v3fit):not(#v3big),body.p-norooms #v3pop{display
 .busy-box{display:flex;align-items:center;gap:10px;padding:14px 20px;border-radius:12px;background:var(--card,#fff);box-shadow:0 8px 30px rgba(0,0,0,.15);font-weight:600}
 .busy-spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line,#ddd);border-top-color:var(--accent,#3b6);animation:busyspin .8s linear infinite}
 @keyframes busyspin{to{transform:rotate(360deg)}}
+#v3fig.vtx{width:auto;padding:0 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+#v3fig[hidden]{display:none}
+/* kritikas 3: antraštė telpa 1600 px pločio ekrane – „Viduje · 1 aukštas“ nenukerpamas */
+@media(max-width:1700px){.saved{display:none}#mbtn .tx{display:none}}
+@media(max-width:1700px) and (min-width:1501px){.where{min-width:170px}}
