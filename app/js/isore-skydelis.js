@@ -261,6 +261,8 @@
       h += `<h3>${esc(t('Dekoratyvinis karnizas'))}</h3><div class="chips">` + CM.map(([id, n]) => `<button class="chip${id === ccur ? ' on' : ''}" data-act="cornice" data-id="${esc(id)}">${esc(t(n))}</button>`).join('') + '</div>';
       const cc = linesCost(N.Core.facade.corniceLines(p));
       if (cc) h += `<p class="mu">${esc(t('Karnizo kaina'))}: ~${eur(cc)} (${esc(t('prielaida – tikslinama'))})</p>`;
+      const mb = !!(p.exterior || {}).mailbox;
+      h += `<h3>${esc(t('Pašto dėžutė prie durų'))}</h3><div class="chips"><button class="chip${mb ? '' : ' on'}" data-act="mailbox" data-id="0">${esc(t('Nėra'))}</button><button class="chip${mb ? ' on' : ''}" data-act="mailbox" data-id="1">${esc(t('Ant sienos'))}</button></div>`;
       const sg = !!(p.exterior || {}).snowGuards;
       h += `<h3>${esc(t('Sniego užtvaros'))}</h3><div class="chips"><button class="chip${sg ? '' : ' on'}" data-act="snow" data-id="0">${esc(t('Be užtvarų'))}</button><button class="chip${sg ? ' on' : ''}" data-act="snow" data-id="1">${esc(t('Virš įėjimų'))}</button></div>`;
     }
@@ -271,6 +273,8 @@
     if (tb) { p.exterior = p.exterior || {}; if (tb.dataset.id) p.exterior.winTrim = { style: 'frame', w: 12, mat: tb.dataset.id }; else delete p.exterior.winTrim; p._rev = (p._rev || 0) + 1; return done(''); }
     const cb = e.target.closest('[data-act="cornice"]');
     if (cb) { p.exterior = p.exterior || {}; if (cb.dataset.id) p.exterior.cornice = { style: cb.dataset.id }; else delete p.exterior.cornice; p._rev = (p._rev || 0) + 1; return done(''); }
+    const mx = e.target.closest('[data-act="mailbox"]');
+    if (mx) { p.exterior = p.exterior || {}; if (mx.dataset.id === '1') p.exterior.mailbox = true; else delete p.exterior.mailbox; p._rev = (p._rev || 0) + 1; return done(''); }
     const sb = e.target.closest('[data-act="snow"]');
     if (sb) { p.exterior = p.exterior || {}; if (sb.dataset.id === '1') p.exterior.snowGuards = true; else delete p.exterior.snowGuards; p._rev = (p._rev || 0) + 1; return done(''); }
     const b = e.target.closest('[data-act="fac-apply"]');

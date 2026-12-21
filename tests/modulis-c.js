@@ -113,7 +113,7 @@ const ONLY3D = (process.env.MC_3D || '').split(',').filter(Boolean);
         v.root.traverse((o) => {
           if (!o.isMesh || !o.geometry || !o.visible) return;
           const u = o.userData || {};
-          if (!u.zone || u.zone === 'main' || /^roof:|^trim$/.test(u.zone)) return; // roof:<id> – stogo pažymėjimo žyma (pick), trim – LOD apvadai, ne fasado zonos
+          if (!u.zone || u.zone === 'main' || /^roof:|^(trim|barge|snow|cornice|mailbox)$/.test(u.zone)) return; // roof:<id> – stogo pažymėjimo žyma (pick), trim – LOD apvadai, ne fasado zonos
           const pos = o.geometry.attributes.position;
           const B = (b3[u.zone] = b3[u.zone] || box());
           // fasadų brėžinys rodo išorinius paviršius: 3D taškai patalpų viduje (sienos vidinė pusė, galai) neskaičiuojami

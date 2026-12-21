@@ -397,6 +397,7 @@
       }
       try { buildGutters(ctx); } catch (e) { console.error('3D: latakai', e); }
       try { buildChimneys(ctx); } catch (e) { console.error('3D: kaminai', e); }
+      try { buildMailbox(ctx); } catch (e) { console.error('3D: pašto dėžutė', e); }
       try { buildCornice(ctx); } catch (e) { console.error('3D: karnizas', e); }
       try { buildSnowGuards(ctx); } catch (e) { console.error('3D: sniego užtvaros', e); }
       try { buildAttach(ctx); } catch (e) { console.error('3D: priestatai', e); }
@@ -725,6 +726,25 @@
         }
       }
     }
+  }
+  /* ---------- Pašto dėžutė prie įėjimo (S1): p.exterior.mailbox = true – plieninė dėžutė ant sienos šalia lauko durų (be kainos – kaip katalogo „Pašto dėžutė“) ---------- */
+  function buildMailbox(ctx) {
+    const p = ctx.p;
+    if (!(p.exterior && p.exterior.mailbox)) return;
+    const g0 = N.levelGeom(p, 0), at = g0.openings.find((a) => a.wall && a.wall.ext && a.o.kind === 'door' && N.DOOR_TYPES && N.DOOR_TYPES[a.o.cat || a.o.type] && N.DOOR_TYPES[a.o.cat || a.o.type].ext);
+    if (!at) return;
+    const w = at.wall, Lw = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], polys = N.levelPolys(p, 0);
+    let nn = [-u[1], u[0]];
+    const c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along], t = w.t || 40;
+    if (polys.some((pg) => G.inPoly([c[0] + nn[0] * (t / 2 + 20), c[1] + nn[1] * (t / 2 + 20)], pg))) nn = [-nn[0], -nn[1]];
+    const free = (s) => s - 25 > 0 && s + 25 < Lw && !g0.openings.some((q) => q !== at && q.wall === w && Math.abs(q.along - s) < q.o.w / 2 + 40);
+    const sR = at.along + at.o.w / 2 + 38, sL = at.along - at.o.w / 2 - 38;
+    const s = free(sR) ? sR : free(sL) ? sL : null;
+    if (s == null) return;
+    const A = [w.a[0] + u[0] * s + nn[0] * (t / 2 - 1), w.a[1] + u[1] * s + nn[1] * (t / 2 - 1)], z0 = zOf(p, 0);
+    const m = plain('#2f3338', { metalness: 0.5, roughness: 0.4 }), sl = plain('#0d0e10', { roughness: 0.9 }), meta = { stage: 'facade', level: 0, part: 'facade', baseY: 0, zone: 'mailbox' };
+    ctx.batch.obox(meta, A, u, nn, -17, 17, 0, 12, M(z0 + 108), M(z0 + 138), { pn: m, end0: m, end1: m, top: m, bot: m });
+    ctx.batch.obox(meta, A, u, nn, -11, 11, 11.9, 12.3, M(z0 + 128), M(z0 + 130), { pn: sl });   // laiškų anga
   }
   /* ---------- Sniego užtvaros (S2): p.exterior.snowGuards – juosta virš įėjimo / garažo vartų ant karnizo (N.Core.facade.snowGuards: eave linija, ilgis) ---------- */
   function buildSnowGuards(ctx) {
