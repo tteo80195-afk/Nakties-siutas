@@ -30,10 +30,10 @@ Testai nieko netaiso: kiekviena eilutė nurodo sritį (`docs/KOMANDA.md` 2 sk.),
 | Kliūtys – kiaurai baldų (V4) | **0 / 2931** bandymų (54 šablonai) – ištaisyta | – | – |
 | Kliūtys – į laiptų angą iš šono | **68 / 85 (80 %)**, įkrentama 1,4–2,9 m | **P** | `parts3d/e-view.js` (turėklai – ne kliūtis) |
 | Kliūtys – pro tvorą | **486 / 486 (100 %)** | **P** (L – tvoros duomenys) | `parts3d/e-view.js` `walkData` |
-| Vaikščiojimas – kiaurai sienas šalia durų (V1) | **1 / 190 (0,5 %)** – `inf-ma-0r-1m-02` (ab04: visuose šablonuose) | P | `parts3d/e-view.js` |
-| Vaikščiojimas – trečiu asmeniu veikėjas nematomas (V2) | **80 / 784 kadrų (10,2 %)** – prieškambariai, holai, sandėliukai, drabužinės | P | `parts3d/e-view.js` `_thirdFree` |
-| Vaikščiojimas – „spustelėk ir eik“ (V3) | **11 / 52 (21,2 %)** – stringa prie baldų (maršrutas neaplenkia V4 kliūčių), pvz. `dviaukstis-180` virtuvė → kabinetas liko 5,2 m |
-| Vaikščiojimas – pro duris praeinama | **4 / 180 (2,2 %)** nepraeita – 80 cm durys, sustojama ~60 cm prieš (tikėtina baldas prie durų) | P | `parts3d/e-view.js` `_route` |
+| Vaikščiojimas – kiaurai sienas šalia durų (V1) | **25 / 2908 (0,9 %)**, 20 / 108 šablonų (ab04: visuose šablonuose) | P | `parts3d/e-view.js` |
+| Vaikščiojimas – trečiu asmeniu veikėjas nematomas (V2) | **1374 / 12144 kadrų (11,3 %)**, 108 / 108 šablonų – prieškambariai, koridoriai, WC, sandėliukai | P | `parts3d/e-view.js` `_thirdFree` |
+| Vaikščiojimas – „spustelėk ir eik“ (V3) | **295 / 798 (37 %)**, 67 / 108 šablonų – stringa prie baldų (maršrutas neaplenkia V4 kliūčių), pvz. `dviaukstis-180` virtuvė → kabinetas liko 5,2 m |
+| Vaikščiojimas – pro duris praeinama | **280 / 2897 (9,7 %)** nepraeita, 67 / 108 šablonų – 80 cm durys, sustojama ~60 cm prieš (baldas prie durų arba durys prie sienos galo) | P | `parts3d/e-view.js` `_route` |
 | Laiptai – U formos (miesto-3) | **įstringama aikštelėje 1,81 m – neužlipama** (daee8c9: užlipama, nenulipama); tiesūs, L, sraigtiniai, į rūsį – OK | **P** | `parts3d/e-view.js` `_floorAt` / `stairProgress` |
 | Ribos – laukas „Plotis“ 45 / 60 m, „Ilgis“ 200 m, X −50 m (K1) | **už sklypo** 4 šablonuose; tempimas pele – **0** (ištaisyta); atmestas laukas – su paaiškinimu | **P** | `core/apsaugos.js` / skydelio laukai |
 | Ribos – atstumai iki ribų (K2) | **ištaisyta** (neigiamas tik išstumtos pusės) | – | – |
