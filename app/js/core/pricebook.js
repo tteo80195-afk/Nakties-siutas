@@ -27,7 +27,9 @@
   };
   /** Trūkstama kaina: eilutė su kiekiu ir 0 €, src 'missing' – sąmata niekada tyliai neišmeta elemento. */
   const missing = (code, name) => ({ code: code || 'BE-KODO', m: 0, d: 0, h: 0, u: '', name: name || code || 'Be kainos kodo', src: 'missing', from: 'MISSING', checked: false });
-  C.PriceBook = { get, unit, missing, market: MARKET };
+  // kodas su kainos lygio priesaga (E | O | P pagal p.ui.quality), jei toks kodas yra kainyne; kitaip – atsarginis kodas (K, 2026-12-21)
+  const lvCode = (p, code, fb) => { const c = code + '-' + lvOf(p); return get(c) ? c : (fb || code); };
+  C.PriceBook = { get, unit, missing, market: MARKET, lvCode };
 
   /* ---------- 2026-12-21 (savininkas): lauko elementai įkainojami komponentais ir pagal kokybės lygį ----------
      N.Core.KItems.lines(p, it) → null (daiktas nepaprastas – kaip buvo) | sąmatos eilutės: baseinas (sk-baseinas: korpusas pagal m² vandens paviršiaus + gylio priedas + begalybės kraštas +

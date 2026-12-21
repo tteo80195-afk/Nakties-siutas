@@ -33,7 +33,7 @@ async function run() {
   chk(!v1b.furniture && v1b.shell > 0, 'po projekto pakeitimo (perstatymo) režimas išlieka', v1b);
   await pg.evaluate(() => N.App.v3.statybSet({ only: false })); await pg.waitForTimeout(200);
   const v2 = await vis();
-  chk(v2.furniture >= v0.furniture && v2.interior === v0.interior, 'išjungus – viskas vėl matoma (baldų skaičius gali tik didėti – jie įkeliami palaipsniui)', { v0, v2 });
+  chk(v2.furniture > 0 && v2.interior === v0.interior && v2.roof === v0.roof && v2.shell === v0.shell, 'išjungus – viskas vėl matoma (baldų ir aplinkos objektų skaičius priklauso nuo palaipsnio įkėlimo ir LOD – lyginamos namo dalys)', { v0, v2 });
 
   // pjūvis su sluoksniais
   const c1 = await pg.evaluate(() => {

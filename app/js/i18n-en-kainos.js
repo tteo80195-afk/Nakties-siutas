@@ -620,6 +620,9 @@
     "plokščio stogo plokštė virš floor #": "flat-roof slab above floor #",
     "Mansardos stogas": "Mansard roof",
     "laužtas": "broken-pitch",
+    "su inverteriu": "with inverter",
+    "konstrukcija ir montavimu": "mounting structure and installation",
+    "Saulės elektrinė: parama – tik informacija, sąmatos suma jos nemažina. APVA ankstesniuose kvietimuose gyventojams kompensavo ≈ 255 €/kW (iki 10 kW, 2025 m.), elektrinėms su kaupikliu – iki ≈ 5 000 €; 2026 m. gyventojams nauji kvietimai neskelbiami, naujos priemonės planuojamos 2027 m. – sąlygas tikrinkite apva.lrv.lt ir Energetikos ministerijoje.": "Solar PV: support is information only and does not reduce the estimate total. In earlier calls APVA compensated residents ≈ €255/kW (up to 10 kW, 2025) and up to ≈ €5,000 for systems with a battery; no new calls for residents are announced for 2026, new schemes are planned for 2027 – check the terms at apva.lrv.lt and with the Ministry of Energy.",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();
