@@ -2451,7 +2451,7 @@ vec3 NamasAgX( vec3 color ) {
             const P = (s, y) => new T.Vector3(M(w.a[0] + u[0] * s + n[0] * hh), M(z0 + y), M(w.a[1] + u[1] * s + n[1] * hh));
             // fasado gabalai šiek tiek užeina vienas ant kito – kitaip T formos sandūrose prasišviečia balta mūro plona linija
             const g = m2.part === 'facade' ? 0.6 : 0;
-            batch.poly(m2, mat, [P(pc.s0 - g, yy0 - g), P(pc.s1 + g, yy0 - g), P(pc.s1 + g, yy1 + g), P(pc.s0 - g, yy1 + g)], new T.Vector3(n[0] * sg, 0, n[1] * sg));
+            batch.poly(m2, mat, [P(pc.s0 - g, yy0), P(pc.s1 + g, yy0), P(pc.s1 + g, yy1), P(pc.s0 - g, yy1)], new T.Vector3(n[0] * sg, 0, n[1] * sg)); // G4 (X): užlaida tik horizontaliai – aukštų sandūroje koplanarūs sluoksniai nemirga
           };
           // Modulis C: fasado zona; pirmame aukšte cokolis gali užeiti ant sienos (plinthH > 45 cm)
           const facQ = (qf, y0, y1, sa, sb) => {
@@ -3616,6 +3616,71 @@ vec3 NamasAgX( vec3 color ) {
   }
 
   /* ================= Stogas ================= */
+  /* ---------- Sluoksniai ant paviršių (G4): polygonOffset, kad apdaila / juostos / frontonai nemirgėtų (z-fighting) iš jokio atstumo ---------- */
+  /** Stačiakampio daugiakampio (cm) kraštai 0,3 cm į vidų – plokštės šonai nesutampa su sienos plokštuma (G4). */
+  function shrinkRect(pts, d) {
+    d = d == null ? 0.3 : d;
+    let cx = 0, cy = 0; pts.forEach((q) => { cx += q[0]; cy += q[1]; }); cx /= pts.length; cy /= pts.length;
+    return pts.map((q) => [q[0] - Math.sign(q[0] - cx) * d, q[1] - Math.sign(q[1] - cy) * d].concat(q.slice(2)));
+  }
+  /* ---------- Fasado akmens apdaila (G1): fac-stone / fac-stone-light be rašto neturėjo PBR – netaisyklingi akmenų ruožai su siūlėmis ----------
+     a-pbr.js generatorių lentelė (PBR_GEN) papildoma čia: 'stoneCladding' – eilės skirtingo aukščio, kiekvienoje 3–6 akmenys, užapvalinti
+     kraštai, duobėtas paviršius, kiekvienas akmuo kitokio atspalvio; tekstūra 512 px, ~1,6 m. */
+  if (typeof PBR_GEN !== 'undefined' && !PBR_GEN.stoneCladding) {
+    PBR_GEN.stoneCladding = function (spec) {
+      const seed = spec.seed, R = 9, hs0 = [], rows = [];
+      let acc = 0;
+      for (let i = 0; i < R; i++) { const h = 0.5 + 1.0 * ph2(i, 1, seed); hs0.push(h); acc += h; }
+      let y0 = 0;
+      for (let i = 0; i < R; i++) {
+        const h = hs0[i] / acc, n = 3 + Math.floor(ph2(i, 2, seed) * 4), cuts = [], w = [];
+        let ws = 0; for (let k = 0; k < n; k++) { const q = 0.6 + 0.8 * ph2(i * 17 + k, 3, seed); w.push(q); ws += q; }
+        const off = ph2(i, 4, seed); let c = off; for (let k = 0; k < n; k++) { cuts.push(c); c += w[k] / ws; }
+        rows.push({ y0, h, cuts, w: w.map((q) => q / ws), n });
+        y0 += h;
+      }
+      return (u0, v0, o, S) => {
+        // siūlės banguojančios: koordinatės šiek tiek iškreipiamos žemo dažnio triukšmu (besiūlis – dažnis sveikas)
+        const u = u0 + (pf(u0, v0, 5, 5, 2, seed + 21) - 0.5) * 0.018, v = ((v0 + (pf(u0, v0, 4, 4, 2, seed + 23) - 0.5) * 0.014) % 1 + 1) % 1;
+        let ri = 0; while (ri < R - 1 && v >= rows[ri].y0 + rows[ri].h) ri++;
+        const row = rows[ri], lv = (v - row.y0) / row.h;
+        let uu = u - row.cuts[0]; uu -= Math.floor(uu);
+        let k = 0, acc2 = 0; while (k < row.n - 1 && uu >= acc2 + row.w[k]) { acc2 += row.w[k]; k++; }
+        const lu = (uu - acc2) / row.w[k];
+        const dpx = Math.min(lu * row.w[k] * S, (1 - lu) * row.w[k] * S, lv * row.h * S, (1 - lv) * row.h * S);
+        const body = sstep(1.5, 3.5, dpx), sid = ph2(ri * 31 + k, 5, seed), sid2 = ph2(ri * 13 + k, 6, seed);
+        const pit = pf(u0, v0, 40, 40, 3, seed + 7), cl = pf(u0, v0, 6, 6, 2, seed + 9);
+        o.m = (1 + (sid - 0.5) * 0.3 + (cl - 0.5) * 0.12) * (0.55 + 0.45 * body) * (0.9 + 0.1 * sstep(1.5, 12, dpx));
+        o.hs = (sid2 - 0.5) * 1.1;
+        o.h = body * (0.55 + 0.45 * sstep(1.5, 9, dpx)) + body * ((pit - 0.5) * 0.7 + (sid - 0.5) * 0.25);
+        o.k = 1 - body;
+        o.r = (1 - body) * 0.06 + (pit - 0.5) * 0.12;
+      };
+    };
+    const specBase = pbrSpec;
+    pbrSpec = function (mat) {
+      const sp = specBase(mat);
+      if (!sp && mat && mat.tex === 'stone' && /^fac-/.test(mat.id || '')) return { gen: 'stoneCladding', world: 1.6, S: 512, depth: 9, rough: 0.88 };
+      return sp;
+    };
+  }
+  /** LOD žyma (G5, isore-lod.js): smulkios detalės (dangos eilės, siūlės, juostos, apvadai) paslepiamos toli. Meta kopija kešuojama. */
+  const LOD_META = new WeakMap();
+  function lodMeta(meta, k, zone) {
+    let m = LOD_META.get(meta);
+    if (!m) { m = {}; LOD_META.set(meta, m); }
+    const key = k + (zone || '');
+    return m[key] || (m[key] = Object.assign({}, meta, { lod: k }, zone ? { zone } : {}));
+  }
+  const OVL_CACHE = new Map();
+  /** Medžiagos kopija su polygonOffset (f = 1…4: kuo didesnis, tuo labiau „ant viršaus“); tos pačios tekstūros. */
+  function ovl(m, f) {
+    f = f || 2;
+    const k = m.uuid + '|' + f;
+    let c = OVL_CACHE.get(k);
+    if (!c) { c = m.clone(); c.polygonOffset = true; c.polygonOffsetFactor = -f; c.polygonOffsetUnits = -2 * f; c.userData = Object.assign({}, m.userData, { cached: true, ovl: f }); OVL_CACHE.set(k, c); }
+    return c;
+  }
   function roofSlab(batch, meta, pts, thick, topM, botM, edgeM) {
     // pts – viršutinis daugiakampis (Vector3); apačia – vertikaliai žemiau per thick
     const bot = pts.map((q) => new T.Vector3(q.x, q.y - thick, q.z));
@@ -3710,7 +3775,7 @@ vec3 NamasAgX( vec3 color ) {
   /** Užregistruoja dangos medžiagą, kad roofSlab ant jos nubrėžtų eiles / falcus. */
   function regCover(coverM, cover) {
     const kind = coverKind(cover), pat = kind && COVER_PAT[kind];
-    if (pat && !COURSE_OF.has(coverM)) COURSE_OF.set(coverM, { pat, mat: plain(shadeHex(cover.color, pat[3]), { roughness: 0.8 }) });
+    if (pat && !COURSE_OF.has(coverM)) COURSE_OF.set(coverM, { pat, mat: ovl(plain(shadeHex(cover.color, pat[3]), { roughness: 0.8 }), 1) });
   }
   /** Eilės ant šlaito (pts – Vector3 m, n – aukštyn nukreipta normalė); ties angomis (holes – [u,v] daugiakampiai su B.at) linijos nutraukiamos. */
   function coursesV(batch, meta, pts, n, C, holeBoxes) {
@@ -3735,8 +3800,8 @@ vec3 NamasAgX( vec3 color ) {
       for (const [t0, t1] of pieces) {
         const A = [seg[0][0] + (seg[1][0] - seg[0][0]) * t0, seg[0][1] + (seg[1][1] - seg[0][1]) * t0], B = [seg[0][0] + (seg[1][0] - seg[0][0]) * t1, seg[0][1] + (seg[1][1] - seg[0][1]) * t1];
         if (Math.hypot(B[0] - A[0], B[1] - A[1]) < 0.08) continue;
-        if (mode === 'c') { const o = [d[0] * w * n.y, d[1] * w * n.y]; batch.poly(meta, C.mat, [V(A[0], A[1]), V(B[0], B[1]), V(B[0] + o[0], B[1] + o[1]), V(A[0] + o[0], A[1] + o[1])], n); }
-        else { const hx = (-d[1] * w) / 2, hy = (d[0] * w) / 2; batch.poly(meta, C.mat, [V(A[0] - hx, A[1] - hy), V(B[0] - hx, B[1] - hy), V(B[0] + hx, B[1] + hy), V(A[0] + hx, A[1] + hy)], n); }
+        if (mode === 'c') { const o = [d[0] * w * n.y, d[1] * w * n.y]; batch.poly(lodMeta(meta, 1), C.mat, [V(A[0], A[1]), V(B[0], B[1]), V(B[0] + o[0], B[1] + o[1]), V(A[0] + o[0], A[1] + o[1])], n); }
+        else { const hx = (-d[1] * w) / 2, hy = (d[0] * w) / 2; batch.poly(lodMeta(meta, 1), C.mat, [V(A[0] - hx, A[1] - hy), V(B[0] - hx, B[1] - hy), V(B[0] + hx, B[1] + hy), V(A[0] + hx, A[1] + hy)], n); }
       }
     }
   }
@@ -3751,9 +3816,10 @@ vec3 NamasAgX( vec3 color ) {
     const fascia = plain((p.exterior || {}).fasciaColor || '#3a3d41', { roughness: 0.6 });
     const metal = plain('#5b5f66', { metalness: 0.5, roughness: 0.4 });
     const V3 = (q) => new T.Vector3(M(q[0]), M(q[2]), M(q[1]));
+    const metalO = ovl(metal, 2);
     const strip = (L, z0, z1) => {
       const o = L.o, A = [L.a[0] + o[0] * 1.5, L.a[1] + o[1] * 1.5], B = [L.b[0] + o[0] * 1.5, L.b[1] + o[1] * 1.5];
-      batch.poly(meta, metal, [[A[0], A[1], L.a[2] + z0], [B[0], B[1], L.b[2] + z0], [B[0], B[1], L.b[2] + z1], [A[0], A[1], L.a[2] + z1]].map(V3), new T.Vector3(o[0], 0, o[1]));
+      batch.poly(lodMeta(meta, 1), metalO, [[A[0], A[1], L.a[2] + z0], [B[0], B[1], L.b[2] + z0], [B[0], B[1], L.b[2] + z1], [A[0], A[1], L.a[2] + z1]].map(V3), new T.Vector3(o[0], 0, o[1]));
     };
     if (r.pitched) {
       let cover = N.MAT[r.cover] || N.MAT['roof-concrete-graphite'];
@@ -3763,8 +3829,9 @@ vec3 NamasAgX( vec3 color ) {
       // Modulis C: frontono zona (N.Core.facade.gableMat – akcentas ant frontonų; tas pats brėžiniuose ir sąmatoje)
       const gz = N.Core && N.Core.facade ? N.Core.facade.gableMat(p, r.level) : null;
       const gM = gz ? matOf(gz.mat) : facM, gMeta = Object.assign({}, meta, { zone: 'gable', pick: { kind: 'facadeZone', key: 'gable', role: 'gable', level: meta.level } });
-      for (const w of r.walls) batch.poly(gMeta, gM, w.pts.map(V3), new T.Vector3(w.o[0], 0, w.o[1]));
-      const capM = plain(shadeHex(cover.color, 0.8), { roughness: 0.7 }); // kraigo / kampų dangtelių spalva – kaip dangos
+      const gMo = ovl(gM, 3); // G4: frontonas 0,8 cm į išorę + polygonOffset – nemirga su siena / apdaila
+      for (const w of r.walls) batch.poly(gMeta, gMo, w.pts.map((q) => V3([q[0] + w.o[0] * 0.8, q[1] + w.o[1] * 0.8, q[2]])), new T.Vector3(w.o[0], 0, w.o[1]));
+      const capM = ovl(plain(shadeHex(cover.color, 0.8), { roughness: 0.7 }), 2); // kraigo / kampų dangtelių spalva – kaip dangos
       const hipSet = new Set(r.lines.hip);
       for (const L0 of r.lines.ridge.concat(r.lines.hip)) {
         let L = L0;
@@ -3782,17 +3849,17 @@ vec3 NamasAgX( vec3 color ) {
         const n = [(-d[1] / l) * 12, (d[0] / l) * 12];
         // kraigo / kampo čerpė: dvi nuožulnios juostos (stogelis) + skersinės siūlės kas ~40 cm
         const ctr = (q, k) => [q[0], q[1], q[2] + k];
-        roofSlab(batch, meta, [[L.a[0] + n[0], L.a[1] + n[1], L.a[2] + 1], [L.b[0] + n[0], L.b[1] + n[1], L.b[2] + 1], ctr(L.b, 6), ctr(L.a, 6)].map(V3), 0.04, capM, capM, capM);
-        roofSlab(batch, meta, [ctr(L.a, 6), ctr(L.b, 6), [L.b[0] - n[0], L.b[1] - n[1], L.b[2] + 1], [L.a[0] - n[0], L.a[1] - n[1], L.a[2] + 1]].map(V3), 0.04, capM, capM, capM);
-        const nj = Math.min(60, Math.floor(l / 40)), jm = plain(shadeHex(cover.color, 0.55), { roughness: 0.8 });
+        roofSlab(batch, lodMeta(meta, 1), [[L.a[0] + n[0], L.a[1] + n[1], L.a[2] + 1], [L.b[0] + n[0], L.b[1] + n[1], L.b[2] + 1], ctr(L.b, 6), ctr(L.a, 6)].map(V3), 0.04, capM, capM, capM);
+        roofSlab(batch, lodMeta(meta, 1), [ctr(L.a, 6), ctr(L.b, 6), [L.b[0] - n[0], L.b[1] - n[1], L.b[2] + 1], [L.a[0] - n[0], L.a[1] - n[1], L.a[2] + 1]].map(V3), 0.04, capM, capM, capM);
+        const nj = Math.min(60, Math.floor(l / 40)), jm = ovl(plain(shadeHex(cover.color, 0.55), { roughness: 0.8 }), 3);
         for (let j = 1; j <= nj; j++) {
           const t = j / (nj + 1), cx = L.a[0] + d[0] * t, cy = L.a[1] + d[1] * t, cz = L.a[2] + (L.b[2] - L.a[2]) * t, ux = d[0] / l, uy = d[1] / l;
-          batch.poly(meta, jm, [[cx + n[0] - ux, cy + n[1] - uy, cz + 1.6], [cx + n[0] + ux, cy + n[1] + uy, cz + 1.6], [cx + ux, cy + uy, cz + 6.6], [cx - ux, cy - uy, cz + 6.6]].map(V3), new T.Vector3(n[0], 0.5, n[1]));
-          batch.poly(meta, jm, [[cx - n[0] - ux, cy - n[1] - uy, cz + 1.6], [cx - n[0] + ux, cy - n[1] + uy, cz + 1.6], [cx + ux, cy + uy, cz + 6.6], [cx - ux, cy - uy, cz + 6.6]].map(V3), new T.Vector3(-n[0], 0.5, -n[1]));
+          batch.poly(lodMeta(meta, 1), jm, [[cx + n[0] - ux, cy + n[1] - uy, cz + 1.6], [cx + n[0] + ux, cy + n[1] + uy, cz + 1.6], [cx + ux, cy + uy, cz + 6.6], [cx - ux, cy - uy, cz + 6.6]].map(V3), new T.Vector3(n[0], 0.5, n[1]));
+          batch.poly(lodMeta(meta, 1), jm, [[cx - n[0] - ux, cy - n[1] - uy, cz + 1.6], [cx - n[0] + ux, cy - n[1] + uy, cz + 1.6], [cx + ux, cy + uy, cz + 6.6], [cx - ux, cy - uy, cz + 6.6]].map(V3), new T.Vector3(-n[0], 0.5, -n[1]));
         }
       }
       // slėniai: plokščias cinko apvadas (slėnio latakas) – 2 × 14 cm
-      const valM = plain('#9ba1a7', { metalness: 0.6, roughness: 0.4 });
+      const valM = ovl(plain('#9ba1a7', { metalness: 0.6, roughness: 0.4 }), 2);
       for (const L of r.lines.valley || []) {
         const d = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l = Math.hypot(d[0], d[1]);
         if (l < 8) continue;
@@ -3804,10 +3871,10 @@ vec3 NamasAgX( vec3 color ) {
     }
     if (!r.flat) return;
     const topM = matOf(r.finish === 'terrace' ? 'out-deck-grey' : r.finish === 'green' ? 'roof-green' : 'roof-bitumen');
-    for (const s of r.slabs) roofSlab(batch, meta, s.pts.map((q) => V3([q[0], q[1], s.z])), M(s.thick), topM, matOf('raw-slab'), facM);
+    for (const s of r.slabs) roofSlab(batch, meta, shrinkRect(s.pts).map((q) => V3([q[0], q[1], s.z])), M(s.thick), topM, matOf('raw-slab'), facM);
     for (const s of r.parapets) {
       const u = [(s.b[0] - s.a[0]) / s.L, (s.b[1] - s.a[1]) / s.L], nn = [-u[1], u[0]], e2 = s.t / 2;
-      batch.obox(meta, s.a, u, nn, -e2, s.L + e2, -e2, e2, M(s.z0), M(s.z1), { pn: facM, nn: facM, end0: facM, end1: facM });
+      batch.obox(meta, s.a, u, nn, -e2 + 0.6, s.L + e2 - 0.6, -e2 + 0.3, e2 - 0.3, M(s.z0), M(s.z1), { pn: facM, nn: facM, end0: facM, end1: facM }); // G4: 0,3 cm į vidų – nesutampa su sienos plokštuma
       // parapeto skarda
       batch.obox(meta, s.a, u, nn, -e2 - 3, s.L + e2 + 3, -e2 - 4, e2 + 4, M(s.z1), M(s.z1 + 4), { pn: metal, nn: metal, end0: metal, end1: metal, top: metal, bot: metal });
     }
@@ -3860,7 +3927,7 @@ vec3 NamasAgX( vec3 color ) {
     const faces = [];
     Object.keys(recs).forEach((id) => recs[id].faces.forEach((f) => faces.push({ id, xy: f.pts.map((q) => [q[0], q[1]]), pl: f.pl })));
     const inRoof = (id, x, y) => faces.some((f) => f.id === id && G.inPoly([x, y], f.xy));
-    const metal = plain((p.exterior || {}).fasciaColor || '#3d4146', { metalness: 0.55, roughness: 0.38 });
+    const metal = ovl(plain((p.exterior || {}).fasciaColor || '#3d4146', { metalness: 0.55, roughness: 0.38 }), 2); // G4: latakas prie karnizo juostos – polygonOffset
     const V3 = (x, y, z) => new T.Vector3(M(x), M(z), M(y));
     const segs = [];
     const R = GUT.R, NA = 8;
@@ -4111,7 +4178,7 @@ vec3 NamasAgX( vec3 color ) {
       const o = x.o;
       if (o.kind !== 'window') continue;
       const z0 = zOf(p, x.li), A = [x.c[0] + x.n[0] * x.t / 2, x.c[1] + x.n[1] * x.t / 2], hw = o.w / 2, y0 = z0 + (o.sill || 0), y1 = y0 + o.h;
-      const meta = { stage: 'facade', level: x.li, part: 'facade', baseY: M(z0) };
+      const meta = lodMeta({ stage: 'facade', level: x.li, part: 'facade', baseY: M(z0) }, 2, 'trim');
       const bx = (s0, s1, ya, yb) => b.obox(meta, A, x.u, x.n, s0, s1, 0, proj, M(ya), M(yb), { pn: m, nn: m, end0: m, end1: m, top: m, bot: m });
       bx(-hw - tw, hw + tw, y1, y1 + tw);                 // viršus
       bx(-hw - tw, -hw, y0 - ((o.sill || 0) > 5 ? 0 : tw), y1);   // kairė
@@ -4176,7 +4243,7 @@ vec3 NamasAgX( vec3 color ) {
             const gh = inn * (ext / 2 - 6);
             ctx.glassPanels.push({ a, u, nn, s0: -ext / 2 + 5, s1: Lw + ext / 2 - 5, h: gh, y0: slabTop + 0.15, y1: slabTop + 1.1, level: top, part: 'roof', stage: 'roof' });
           } else {
-            batch.obox(meta, a, u, nn, -ext / 2, Lw + ext / 2, -ext / 2, ext / 2, yb, slabTop + 0.45, { pn: facM, nn: facM, top: plain('#5b5f66', { metalness: 0.5, roughness: 0.4 }), end0: facM, end1: facM });
+            batch.obox(meta, a, u, nn, -ext / 2 + 0.6, Lw + ext / 2 - 0.6, -ext / 2 + 0.3, ext / 2 - 0.3, yb, slabTop + 0.45, { pn: facM, nn: facM, top: plain('#5b5f66', { metalness: 0.5, roughness: 0.4 }), end0: facM, end1: facM });
           }
         }
       }
@@ -4349,16 +4416,16 @@ vec3 NamasAgX( vec3 color ) {
       const topM = matOf(ground ? 'out-paving' : terr ? 'out-deck' : 'roof-bitumen');
       for (const X of E.rects) {
         const ytop = yb + (terr && !ground ? 0.06 : 0.02);
-        roofSlab(batch, meta, X.pts.map((q) => new T.Vector3(M(q[0]), ytop, M(q[1]))), M(E.slab) + (ytop - yb), topM, matOf('raw-slab'), facM);
+        roofSlab(batch, meta, shrinkRect(X.pts).map((q) => new T.Vector3(M(q[0]), ytop, M(q[1]))), M(E.slab) + (ytop - yb), topM, matOf('raw-slab'), facM);
         if (ground) continue;
         // parapetai / turėklai ties išorinėmis kraštinėmis
         for (const ed of X.edges) {
           const { a, u, nn } = ed, Lw = ed.L;
           if (terr) {
-            batch.obox(meta, a, u, nn, -ext / 2, Lw + ext / 2, -ext / 2, ext / 2, yb, ytop + 0.12, { pn: facM, nn: facM, top: plain('#5b5f66', { metalness: 0.5, roughness: 0.4 }), end0: facM, end1: facM });
+            batch.obox(meta, a, u, nn, -ext / 2 + 0.6, Lw + ext / 2 - 0.6, -ext / 2 + 0.3, ext / 2 - 0.3, yb, ytop + 0.12, { pn: facM, nn: facM, top: plain('#5b5f66', { metalness: 0.5, roughness: 0.4 }), end0: facM, end1: facM });
             ctx.glassPanels.push({ a, u, nn, s0: -ext / 2 + 5, s1: Lw + ext / 2 - 5, h: 0, y0: ytop + 0.12, y1: ytop + 1.1, level: L, part: 'exproof', stage: 'roof' });
           } else {
-            batch.obox(meta, a, u, nn, -ext / 2, Lw + ext / 2, -ext / 2, ext / 2, yb, ytop + 0.35, { pn: facM, nn: facM, top: plain('#5b5f66', { metalness: 0.5, roughness: 0.4 }), end0: facM, end1: facM });
+            batch.obox(meta, a, u, nn, -ext / 2 + 0.6, Lw + ext / 2 - 0.6, -ext / 2 + 0.3, ext / 2 - 0.3, yb, ytop + 0.35, { pn: facM, nn: facM, top: plain('#5b5f66', { metalness: 0.5, roughness: 0.4 }), end0: facM, end1: facM });
           }
         }
       }
@@ -13571,7 +13638,7 @@ vec3 NamasAgX( vec3 color ) {
         const mid = at((x0 + x1) / 2), rail = new T.Mesh(new T.BoxGeometry(M(L), 0.04, 0.04), rm);
         rail.rotation.order = 'YXZ'; rail.rotation.y = ang; rail.rotation.z = -pitch;
         rail.position.set(M(mid[0]), M((y0 + y1) / 2 + hh), M(mid[1]));
-        const post = (d, z) => { const q = at(d), pm = new T.Mesh(new T.BoxGeometry(0.04, M(hh), 0.04), rm); pm.position.set(M(q[0]), M(z + hh / 2), M(q[1])); pm.castShadow = true; pm.userData.disposable = true; g.add(pm); };
+        const post = (d, z) => { const q = at(d), ph = y0 + hh + ((y1 - y0) * (d - x0)) / (x1 - x0) - z - 2, pm = new T.Mesh(new T.BoxGeometry(0.04, M(ph), 0.04), rm); pm.position.set(M(q[0]), M(z + ph / 2), M(q[1])); /* X/G3: stulpelis baigiasi ties porankiu (rankena pasvirusi, stulpelis – iki jos linijos) */ pm.castShadow = true; pm.userData.disposable = true; g.add(pm); };
         rail.castShadow = true; rail.userData.disposable = true; g.add(rail);
         post(x0, y0); post(x1, y1); for (let k = 1; k < S.steps - 1; k += 2) post(x0 + (k - 0.5) * S.tread, -k * S.riser);
       });
@@ -13603,3 +13670,52 @@ vec3 NamasAgX( vec3 color ) {
   };
   N.Site3D = { GEN, build: buildSiteObjects, setTime, airGap: buildAirGap, detail: buildGroundDetail };
 })();
+  /* ================= X / Išorė (G5): LOD – toli supaprastintas fasadas / stogas =================
+     c-roof.js smulkias detales (stogo dangos eilės ir siūlės, kraigo kepurių juostos, apskardos, langų apvadai) pažymi userData.lod = 1 | 2.
+     Prieš kiekvieną perpiešiamą kadrą (View3D._tick) detalė, kurios artimiausia dalis toliau nei riba, išjungiama kameros sluoksnyje 0
+     (o.layers) – ne o.visible, todėl nesikerta su P statybos etapais / pjūviu; išjungta detalė nepiešiama ir šešėlių perėjime.
+     Ribos (m, nuo kameros iki artimiausios detalės dalies): 1 – 55, 2 – 90, 3 (smulkios langų dalys) – 40. Išjungti: N.View3D.isoreLod.enabled = false. */
+  (function isoreLod() {
+    const N = window.N, T = window.THREE;
+    if (!N || !T || !N.View3D || N.View3D.prototype._isoreLodOn) return;
+    const LOD = N.View3D.isoreLod = { enabled: true, limit: { 1: 55, 2: 90, 3: 40 }, hidden: 0, total: 0 };
+    const C = new T.Vector3();
+    function inOpening(o) { for (let q = o.parent; q; q = q.parent) { if (q.userData && q.userData.part === 'opening') return true; } return false; }
+    /** Surenka LOD detales: c-roof.js žymėtos (userData.lod) + smulkios langų / durų dalys (rankenėlės, vyriai – spindulys < 7 cm; riba 3). */
+    function collect(v) {
+      const a = [];
+      v.root.traverse((o) => {
+        if (!o.isMesh || !o.geometry || !o.userData) return;
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        if (o.userData.lod) a.push(o);
+        else if (o.geometry.boundingSphere.radius < 0.07 && inOpening(o)) { o.userData.lod = 3; a.push(o); }
+      });
+      return a;
+    }
+    function apply(v) {
+      const now = performance.now();
+      if (!v._isoreLodList || v._isoreLodN !== v.root.children.length || now - (v._isoreLodT || 0) > 2500) { v._isoreLodList = collect(v); v._isoreLodN = v.root.children.length; v._isoreLodT = now; }
+      const cp = v.cam.position, lim = LOD.limit, off = LOD.enabled === false || v.mode === 'walk';
+      let hid = 0;
+      for (const o of v._isoreLodList) {
+        let hide = false;
+        if (!off) {
+          const bs = o.geometry.boundingSphere;
+          C.copy(bs.center).applyMatrix4(o.matrixWorld);
+          hide = cp.distanceTo(C) - bs.radius > (lim[o.userData.lod] || 60);
+        }
+        if (hide) hid++;
+        if (hide === !!o.userData._lodOff) continue;
+        o.userData._lodOff = hide;
+        if (hide) o.layers.disable(0); else o.layers.enable(0);
+      }
+      LOD.hidden = hid; LOD.total = v._isoreLodList.length;
+    }
+    const tick = N.View3D.prototype._tick;
+    N.View3D.prototype._tick = function () {
+      if (this.dirty && !this._busy && this.root && this.cam) { try { apply(this); } catch (e) { /* LOD neprivalomas */ } }
+      return tick.apply(this, arguments);
+    };
+    N.View3D.prototype._isoreLodOn = true;
+    LOD.apply = apply;
+  })();
