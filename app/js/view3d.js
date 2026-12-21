@@ -7265,7 +7265,7 @@ vec3 NamasAgX( vec3 color ) {
     }
     const fin = (m, ids, k) => {
       if (!m) return;
-      m.count = k; m.visible = k > 0;
+      m.count = k; m.visible = k > 0 && m.userData.viewVis !== false; // P: rodinio slėpimas („Be stogo“ aukštesni aukštai) nepanaikinamas LOD perrašymu
       m.userData.instIds = ids; m.userData.pick = { kind: 'item', id: ids[0] };
       m.instanceMatrix.needsUpdate = true;
       m.computeBoundingSphere();
@@ -10347,7 +10347,8 @@ vec3 NamasAgX( vec3 color ) {
           else if (ud.pick && (ud.pick.kind === 'item' || ud.pick.kind === 'opening')) vis = (hashStr(String(ud.pick.id == null ? o.uuid : ud.pick.id)) % 1000) / 1000 < prog; // be id (pvz. statybų figūros) – pagal objektą
           else if (ud.part === 'slab' || ud.part === 'floor' || ud.part === 'finish' || ud.part === 'facade') vis = prog > 0.15;
         }
-        o.visible = vis;
+        o.visible = vis; ud.viewVis = vis; // baldų LOD (d-furn lodWrite) šito nepanaikina
+        if (vis && o.isInstancedMesh && o.count === 0) o.visible = false;
       }
       // reljefas permatomas, kai žiūrima į rūsį
       const ctx = this.ctx;
