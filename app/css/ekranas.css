@@ -97,7 +97,7 @@
 #pb .ek-kpi .ek-k-pr{grid-column:1/-1;order:-1;background:var(--blue);color:#fff}
 #pb .ek-kpi .ek-k-pr span,#pb .ek-kpi .ek-k-pr small{color:color-mix(in srgb,#fff 80%,transparent)}
 #pb .ek-kpi .ek-k-pr b{font-size:22px}
-#pb .ek-picks{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+#pb .ek-picks{margin:0;display:grid;grid-template-columns:1fr;gap:0}
 #pb .ek-picks>div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);min-width:0}
 #pb .ek-picks dt{color:var(--mut);font-size:13px}
 #pb .ek-picks dd{margin:0;font-weight:600;font-size:13px;text-align:right;overflow-wrap:anywhere}
@@ -119,3 +119,7 @@
 #pstrip{gap:18px}
 #pstrip .ps-i+.ps-i{padding-left:16px;border-left:1px solid var(--line)}
 #pstrip .ps-i>b{overflow:hidden;text-overflow:ellipsis}
+/* antraštė: „Kur esu · aukštas · kambarys“ nenukerpamas (U4) – vietą atiduoda prekės ženklo tekstas ir versijos jungiklio paraštės */
+@media (min-width:1251px){#hdr .where{flex:none;min-width:auto}#hdr .whereb{max-width:none}#hdr .whereb .crumb{flex:none;max-width:none}}
+@media (max-width:2000px){#hdr .brand .bt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (min-width:1251px) and (max-width:1700px){#hdr .us-ver button{padding:0 9px}#hdr .hr{gap:2px}}

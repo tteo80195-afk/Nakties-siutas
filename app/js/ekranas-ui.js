@@ -88,12 +88,14 @@
         }
         let rects = [{ x0, y0, x1, y1 }];
         const C = $('#cv').getBoundingClientRect();
+        const drawer = x1 < W;
         if (Sh.ins && !Sh.ins.off && C.width > 0 && C.height > 0) {
           const iw = C.right - R.left + 8, ih = R.bottom - C.top + 8;
           rects = [{ x0: Math.max(x0, iw), y0, x1, y1 }, { x0, y0, x1, y1: Math.min(y1, H - ih) }];
         }
         const sc = (r) => { const w = r.x1 - r.x0, h = r.y1 - r.y0; return w > 80 && h > 80 ? Math.min(w / 1.5, h) : 0; }; // namas ~1,5 : 1
         const r = rects.reduce((a, b) => (sc(b) > sc(a) ? b : a));
+        if (!drawer && (!Sh.ins || Sh.ins.off)) { v.setFrame(null); return null; } // niekas neuždengia – vaizdas per visą 3D (kaip anksčiau)
         if (sc(r) > 0) f = { dx: (r.x0 + r.x1) / 2 - W / 2, dy: (r.y0 + r.y1) / 2 - H / 2, w: (r.x1 - r.x0) * 0.86, h: (r.y1 - r.y0) * 0.86 }; // paraštė aplink namą
       }
     }
@@ -195,27 +197,18 @@
     const rooms = (p.rooms || []).filter((r) => !(N.isOutdoor && N.isOutdoor(r)));
     const lv = (p.levels || []).filter((l) => (p.rooms || []).some((r) => r.level === l.idx && !(N.isOutdoor && N.isOutdoor(r))));
     const up = lv.filter((l) => l.idx >= 0).length, dn = lv.filter((l) => l.idx < 0).length;
-    const beds = rooms.filter((r) => /bed|miegam/i.test(String(r.type || '') + ' ' + String(r.name || ''))).length;
+    const beds = rooms.filter((r) => /^(bedroom|kids|guest)$|miegam/i.test(String(r.type || '')) || /miegam/i.test(String(r.name || ''))).length;
     const picks = [];
     picks.push([t('Aukštai'), up + (dn ? ' + ' + t('rūsys') + (dn > 1 ? ' ×' + dn : '') : '')]);
     picks.push([t('Patalpos'), rooms.length + (beds ? ' · ' + t('miegamieji') + ' ' + beds : '')]);
-    const nm = (o) => (o && (o.name || o.label || o.title)) || '';
-    try {
-      const rf = p.roof || {};
-      const rn = (N.ROOF_TYPES && N.ROOF_TYPES[rf.type] && nm(N.ROOF_TYPES[rf.type])) || (N.RoofUI && N.RoofUI.name ? N.RoofUI.name(rf.type) : '') || rf.type;
-      if (rn) picks.push([t('Stogas'), String(rn)]);
-    } catch (e) { /* nėra */ }
-    try {
-      const fc = D && D.facade ? D.facade : null;
-      const fn = fc && (fc.name || (fc.main && fc.main.name) || fc.label);
-      if (fn) picks.push([t('Fasadas'), String(fn)]);
-    } catch (e) { /* nėra */ }
-    try {
-      const w = p.wallType || (p.struct && p.struct.wall) || (p.structure && p.structure.wall) || null;
-      const wn = w && ((N.WALL_TYPES && N.WALL_TYPES[w] && nm(N.WALL_TYPES[w])) || (typeof w === 'string' ? w : nm(w)));
-      if (wn) picks.push([t('Sienos'), String(wn)]);
-    } catch (e) { /* nėra */ }
-    if (p.site && (p.site.w || p.site.area)) { const sa = p.site.area || (p.site.w && p.site.h ? (p.site.w * p.site.h) / 1e4 : 0); if (sa > 1) picks.push([t('Sklypas'), Math.round(sa) + ' m²']); }
+    const M = N.MAT || {}, ex = p.exterior || {}, rf = p.roof || {};
+    const mn = (id) => (id && M[id] && M[id].name) || '';
+    const rt = N.ROOF_TYPES && N.ROOF_TYPES[rf.type] ? N.ROOF_TYPES[rf.type].name : '';
+    if (rt) picks.push([t('Stogas'), t(rt) + (mn(rf.cover) ? ' · ' + t(mn(rf.cover)) : '')]);
+    if (mn(ex.facade)) picks.push([t('Fasadas'), t(mn(ex.facade)) + (mn(ex.accent) ? ' + ' + t(mn(ex.accent)).toLowerCase() : '')]);
+    const wl = N.STRUCTURES ? N.STRUCTURES[ex.structure || 'SIE-01'] : '';
+    if (wl) picks.push([t('Sienos'), t(wl)]);
+    if (p.site && p.site.w > 0 && p.site.d > 0) { const sa = (p.site.w * p.site.d) / 1e4; picks.push([t('Sklypas'), (N.fmtN ? N.fmtN(sa / 100, 1) : (sa / 100).toFixed(1)) + ' ' + t('a') + ' (' + Math.round(sa) + ' m²)']); }
     return { area, total, lo, hi, months, m90, picks, name: p.name || t('Mano namas') };
   };
   function shotOf(A) {
@@ -256,10 +249,10 @@
     A._ekDocs = true;
     const docs0 = A.panelDocs;
     A.panelDocs = function () {
-      const base = docs0.apply(this, arguments);
-      let sum = '';
+      let base = docs0.apply(this, arguments), sum = '';
       try { sum = summaryHTML(this); } catch (e) { console.warn('EKRANAS santrauka', e); sum = ''; }
       if (!sum) return base;
+      base = base.replace(/<div class="doc-top"[^>]*>[\s\S]*?<\/div>/, ''); // veiksmai – santraukoje (vienas pirkinių sąrašo mygtukas, D11)
       setTimeout(() => {
         const el = document.querySelector('#pb [data-ekimg]');
         if (!el) return;
