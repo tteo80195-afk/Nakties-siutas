@@ -245,6 +245,16 @@
         const w = S / 5, h = S / 10;
         const joint = shade(col, -0.35);
         fill(joint); ctx.fillRect(0, 0, S, S);
+        if (mat.pat === 'herring') { // FABLE-B (Aruodo 10): trinkelių raštas „eglutė“ (90°, trinkelė 2 : 1, tinklelis 8 × 8 – tekstūra kartojasi be siūlės)
+          const c = S / 8;
+          for (let j = -2; j < 10; j++) for (let i = -2; i < 10; i++) {
+            const k = (((i - j) % 4) + 4) % 4;
+            if (k === 0) { fill(shade(col, (r() - 0.5) * 0.18)); ctx.fillRect(i * c + 2, j * c + 2, 2 * c - 4, c - 4); }
+            else if (k === 3) { fill(shade(col, (r() - 0.5) * 0.18)); ctx.fillRect(i * c + 2, j * c + 2, c - 4, 2 * c - 4); }
+          }
+          noise(2500, 0.07, 2);
+          break;
+        }
         for (let j = 0; j < 10; j++) {
           const off = (j % 2) * w / 2;
           for (let i = -1; i <= 5; i++) {
@@ -326,7 +336,7 @@
   }
 
   function getTexture(mat) {
-    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + '|' + (mat.group === 'wall' ? mat.id : '');
+    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + '|' + (mat.group === 'wall' ? mat.id : '') + (mat.tex === 'paving' && mat.pat ? '|' + mat.pat : ''); // FABLE-B: trinkelių raštas
     if (TEX_CACHE.has(key)) return TEX_CACHE.get(key);
     const pb = typeof pbrSet === 'function' && !(mat.group === 'wall' && mat.tex === 'panel' && !matHook('scanOf', mat)) ? pbrSet(mat) : null; // a-pbr.js; tapetai – tik su skenuotu rinkiniu (E7)
     if (pb) { TEX_CACHE.set(key, pb.map); return pb.map; }
@@ -879,6 +889,21 @@
     paving(spec) {
       const { seed } = spec;
       const w = 1 / 5, h = 1 / 10;
+      if (spec.herring) return (u, v, o, S) => { // FABLE-B (Aruodo 10): „eglutė“ – tas pats 8 × 8 tinklelis kaip a-core.js drawTex
+        const x = u * 8, y = v * 8, i = Math.floor(x), j = Math.floor(y), k = (((i - j) % 4) + 4) % 4, c = S / 8;
+        let bx, by, lx, ly, L, W;
+        if (k < 2) { bx = i - k; by = j; lx = x - bx; ly = y - by; L = 2; W = 1; }
+        else { bx = i; by = k === 2 ? j - 1 : j; lx = x - bx; ly = y - by; L = 1; W = 2; }
+        const dpx = Math.min(lx, L - lx, ly, W - ly) * c;
+        const body = sstep(1.5, 3, dpx), bev = sstep(1.5, 6, dpx);
+        const pid = ph2(((bx % 8) + 8) % 8, ((by % 8) + 8) % 8, seed);
+        const sp = pn(u * 200, v * 200, 200, 200, seed + 2);
+        o.m = (1 + (pid - 0.5) * 0.18 + (sp - 0.5) * 0.14) * (0.45 + 0.55 * body);
+        o.hs = (pid - 0.5) * 0.5;
+        o.h = bev + body * (sp - 0.5) * 0.2;
+        o.k = 0;
+        o.r = (1 - body) * 0.1;
+      };
       return (u, v, o, S) => {
         const row = Math.floor(v / h), lv = v / h - row;
         const cu = u / w + (row % 2) * 0.5, col = Math.floor(cu), lu = cu - col;
@@ -998,7 +1023,7 @@
       case 'rooftile': return { gen: 'rooftile', world: 1.2, S: 512, depth: 14, rough: 0.62 };
       case 'seam': { const P = matHook('patternOf', mat); return { gen: 'seam', world: P && P.type === 'seam' && P.w ? (2 * P.w) / 1000 : 1.0, S: 512, depth: 9, rough: 0.38 }; } // 2 falcai tekstūroje
       case 'grass': return { gen: 'grass', world: 3.0, S: 512, depth: 3, rough: 0.96 };
-      case 'paving': return { gen: 'paving', world: 1.0, S: 512, depth: 5, rough: 0.86 };
+      case 'paving': return { gen: 'paving', world: 1.0, S: 512, depth: 5, rough: 0.86, herring: mat.pat === 'herring' };
       case 'gravel': return { gen: 'gravel', world: procWorld(mat, 1.0), S: 512, depth: 9, rough: 0.95 };
       default: return null;
     }
