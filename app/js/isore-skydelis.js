@@ -338,6 +338,24 @@
       if (cc) h += `<p class="mu">${esc(t('Karnizo kaina'))}: ~${eur(cc)} (${esc(t('prielaida – tikslinama'))})</p>`;
       const mb = !!(p.exterior || {}).mailbox;
       h += `<h3>${esc(t('Pašto dėžutė prie durų'))}</h3><div class="chips"><button class="chip${mb ? '' : ' on'}" data-act="mailbox" data-id="0">${esc(t('Nėra'))}</button><button class="chip${mb ? ' on' : ''}" data-act="mailbox" data-id="1">${esc(t('Ant sienos'))}</button></div>`;
+      // Langinės ir lauko žaluzės (N.IsoreArch): stilius, režimas, spalva; kaina – NAM-LAN-01 / NAM-ZAL-01
+      { const AR = N.IsoreArch, ex = p.exterior || {}, CL = [['#f1f0ea', 'Balta'], ['#3a3d41', 'Grafito'], ['#4f6b4a', 'Žalia'], ['#8a6a46', 'Medis'], ['#1f3b5c', 'Mėlyna']];
+        const grp = (key, title, STY, cfg) => {
+          const chip = (act, id, on, lab) => `<button class="chip${on ? ' on' : ''}" data-act="${act}" data-id="${esc(id)}">${esc(t(lab))}</button>`;
+          let g = `<h3>${esc(t(title))}</h3><div class="chips">` + chip(key + '-style', '', !cfg, 'Nėra') + Object.keys(STY).map((k) => chip(key + '-style', k, cfg && cfg.style === k, STY[k][0])).join('') + '</div>';
+          if (cfg) {
+            g += '<div class="chips">' + Object.keys(AR.SH_MODES).map((k) => chip(key + '-mode', k, (cfg.mode || 'all') === k, AR.SH_MODES[k][0])).join('') + '</div>';
+            g += '<div class="chips">' + CL.map(([c, n]) => chip(key + '-col', c, (cfg.color || (key === 'shut' ? '#f1f0ea' : '#3a3d41')) === c, n)).join('') + '</div>';
+            if (key === 'shut') g += '<div class="chips">' + chip('shut-closed', '0', !cfg.closed, 'Atidarytos') + chip('shut-closed', '1', !!cfg.closed, 'Uždarytos') + '</div>';
+            else g += '<div class="chips">' + [['0.2', 'Nuleista 20 %'], ['0.5', 'Nuleista 50 %'], ['1', 'Nuleista 100 %']].map(([d, n]) => chip('bl-drop', d, String(cfg.drop != null ? cfg.drop : 0.35) === d, n)).join('') + '</div>';
+            const c = linesCost((AR.lines(p) || []).filter((l) => /NAM-(LAN|ZAL)-01/.test(l.code) && (key === 'shut' ? /LAN/ : /ZAL/).test(l.code)));
+            if (c) g += `<p class="mu">${esc(t('Kaina'))}: ~${eur(c)} (${esc(t('prielaida – tikslinama'))})</p>`;
+          }
+          return g;
+        };
+        h += grp('shut', 'Langinės', AR.SHUTTER_STYLES, ex.shutters) + grp('bl', 'Lauko žaluzės / roletai', AR.BLIND_STYLES, ex.blinds); }
+      { const hn = (p.exterior || {}).houseNumber || {}, HS = [['plate', 'Emaliuota lentelė'], ['modern', 'Juoda moderni'], ['steel', 'Nerūdijantis plienas'], ['wood', 'Mediena']];
+        h += `<h3>${esc(t('Namo numeris'))}</h3><label class="f">${esc(t('Numeris'))}<input type="text" maxlength="6" data-act="hnum" value="${esc(hn.text || '')}" placeholder="12A"></label><div class="chips">` + HS.map(([id, n]) => `<button class="chip${(hn.style || 'plate') === id ? ' on' : ''}" data-act="hnum-style" data-id="${id}">${esc(t(n))}</button>`).join('') + '</div>'; }
       const sg = !!(p.exterior || {}).snowGuards;
       h += `<h3>${esc(t('Sniego užtvaros'))}</h3><div class="chips"><button class="chip${sg ? '' : ' on'}" data-act="snow" data-id="0">${esc(t('Be užtvarų'))}</button><button class="chip${sg ? ' on' : ''}" data-act="snow" data-id="1">${esc(t('Virš įėjimų'))}</button></div>`;
     }
@@ -350,6 +368,15 @@
     if (cb) { p.exterior = p.exterior || {}; if (cb.dataset.id) p.exterior.cornice = { style: cb.dataset.id }; else delete p.exterior.cornice; p._rev = (p._rev || 0) + 1; return done(''); }
     const mx = e.target.closest('[data-act="mailbox"]');
     if (mx) { p.exterior = p.exterior || {}; if (mx.dataset.id === '1') p.exterior.mailbox = true; else delete p.exterior.mailbox; p._rev = (p._rev || 0) + 1; return done(''); }
+    { const sx = e.target.closest('[data-act^="shut-"],[data-act^="bl-"]');
+      if (sx) {
+        const act = sx.dataset.act, key = act.startsWith('shut-') ? 'shutters' : 'blinds', what = act.replace(/^(shut|bl)-/, ''), id = sx.dataset.id;
+        p.exterior = p.exterior || {};
+        if (what === 'style') { if (!id) delete p.exterior[key]; else p.exterior[key] = Object.assign({ mode: 'all' }, p.exterior[key] || {}, { style: id }); }
+        else if (p.exterior[key]) { const c = p.exterior[key]; if (what === 'mode') c.mode = id; else if (what === 'col') c.color = id; else if (what === 'closed') c.closed = id === '1'; else if (what === 'drop') c.drop = +id; }
+        p._rev = (p._rev || 0) + 1; return done('');
+      } }
+    { const hx = e.target.closest('[data-act="hnum-style"]'); if (hx) { p.exterior = p.exterior || {}; p.exterior.houseNumber = Object.assign({ text: '' }, p.exterior.houseNumber, { style: hx.dataset.id }); p._rev = (p._rev || 0) + 1; return done(''); } }
     const sb = e.target.closest('[data-act="snow"]');
     if (sb) { p.exterior = p.exterior || {}; if (sb.dataset.id === '1') p.exterior.snowGuards = true; else delete p.exterior.snowGuards; p._rev = (p._rev || 0) + 1; return done(''); }
     const b = e.target.closest('[data-act="fac-apply"]');
@@ -364,6 +391,7 @@
     else if (a === 'facade-row') { ST.fac.row = el.value; ST.fac.col = 0; }
     else if (a === 'facade-col') ST.fac.col = +el.value;
     else if (a === 'scope') ST.fac.scope = el.value;
+    else if (a === 'hnum') { const p = N.App && N.App.p; if (!p) return false; p.exterior = p.exterior || {}; const v = String(el.value || '').trim().slice(0, 6); if (v) p.exterior.houseNumber = Object.assign({ style: 'plate' }, p.exterior.houseNumber, { text: v }); else delete p.exterior.houseNumber; p._rev = (p._rev || 0) + 1; if (N.App.commit) N.App.commit(); return true; }
     else return false;
     N.ItemPanel.refresh();
     return true;

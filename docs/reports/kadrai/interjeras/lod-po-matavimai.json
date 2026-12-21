@@ -1,0 +1,28 @@
+{
+ "high-kiemas": {
+  "ms": 2.6,
+  "calls": 440,
+  "tris": 528963,
+  "contrast": 2.26
+ },
+ "high-kiemas-siaure": {
+  "ms": 2.1,
+  "calls": 446,
+  "tris": 533803,
+  "contrast": 1.71
+ },
+ "high-svetaine": {
+  "ms": 3.8,
+  "calls": 563,
+  "tris": 691287,
+  "contrast": 10.97
+ },
+ "high-vakaras": {
+  "ms": 4.2,
+  "calls": 416,
+  "tris": 627079,
+  "contrast": 1.89,
+  "lamps": 10,
+  "sh": 2
+ }
+}

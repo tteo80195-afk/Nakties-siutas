@@ -34,7 +34,7 @@ ok(Object.keys(st.stiliai).length >= 5, 'stogai: stilių aspektų ' + Object.key
 const sk = V.filter('stogai', { stiliai: ['scandi'] });
 ok(sk.length === st.stiliai.scandi && sk.every((r) => r.stiliai.includes('scandi')), 'stogai: scandi filtras = aspektas');
 const sk2 = V.facets('stogai', { stiliai: ['scandi'], lygis: 1 });
-ok(sk2.stiliai.scandi === V.filter('stogai', { lygis: 1 }).filter((r) => r.stiliai.includes('scandi')).length, 'aspektas: stilius nefiltruojamas savo filtru');
+ok(sk2.stiliai.scandi === V.filter('stogai', { lygis: 1 }).filter((r) => (r.stiliai || []).includes('scandi')).length, 'aspektas: stilius nefiltruojamas savo filtru');
 ok(sk2.viso === V.filter('stogai', { stiliai: ['scandi'], lygis: 1 }).length, 'aspektų viso = filtro rezultatas');
 /* paieška (be diakritikų) */
 ok(V.filter('virtuves', { q: 'shaker ąžuolas' }).length === V.filter('virtuves', { q: 'SHAKER azuolas' }).length && V.filter('virtuves', { q: 'shaker' }).length > 0, 'paieška be diakritikų');

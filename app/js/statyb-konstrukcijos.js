@@ -346,7 +346,7 @@
     out.push({ id: 'wp', ok: wp, name: 'Hidroizoliacija', text: wp ? 'Sluoksniuose yra hidroizoliacija (arba vandeniui nelaidus betonas).' : 'Sluoksniuose nėra hidroizoliacijos – grunte esanti siena be jos drėks.', fix: 'Pridėkite teptinę / ruloninę hidroizoliaciją išorinėje sienos pusėje arba rinkitės vandeniui nelaidų betoną.' });
     out.push({ id: 'ins', ok: !!main && ['xps'].includes(main.m), name: 'Šiltinimas grunte', text: main ? (main.m === 'xps' ? `XPS ${main.t} mm – drėgmei atsparus šiltinimas.` : `${(MATS[main.m] || {}).name || main.m} grunte įmirksta ir praranda savybes.`) : 'Šiltinimo sluoksnio nėra.', fix: 'Grunte naudokite XPS (ekstruzinį polistireną) arba tam skirtą perimetrinį EPS.' });
     out.push({ id: 'drain', ok: drainM && drainF, name: 'Drenažas prie sienos', text: drainM && drainF ? 'Yra drenažinė membrana ir drenuojantis užpilas.' : 'Trūksta ' + [drainM ? '' : 'drenažinės membranos', drainF ? '' : 'drenuojančio užpilo'].filter(Boolean).join(' ir ') + '.', fix: 'Apsaugokite hidroizoliaciją drenažine membrana ir užpilkite drenuojančiu gruntu (skalda, žvyru).' });
-    out.push({ id: 'ring', ok: null, name: 'Žiedinis drenažas', text: Sl.onSlope ? `Namas šlaite (aukščių skirtumas po namu ~${(Sl.dz / 100).toFixed(1).replace('.', ',')} m): paviršinis ir gruntinis vanduo teka link aukštutinės sienos – žiedinis drenažas pamatų pado lygyje su išleidimu į žemesnę vietą ar šulinį laikytinas būtinu.` : 'Žiedinis drenažas pamatų pado lygyje reikalingas, kai gruntas mažai laidus (molis, priemolis) arba gruntinis vanduo aukštai.', fix: 'Reikia geologinių tyrimų ir projektuotojo sprendimo (drenažo gylis, nuolydis ≥ 0,5 %, išleidimo vieta).' });
+    out.push({ id: 'ring', ok: null, name: 'Žiedinis drenažas', text: Sl.onSlope ? `Namas šlaite (aukščių skirtumas po namu ~${(Sl.dz / 100).toFixed(1).replace('.', N.Statyb.dc)} m): paviršinis ir gruntinis vanduo teka link aukštutinės sienos – žiedinis drenažas pamatų pado lygyje su išleidimu į žemesnę vietą ar šulinį laikytinas būtinu.` : 'Žiedinis drenažas pamatų pado lygyje reikalingas, kai gruntas mažai laidus (molis, priemolis) arba gruntinis vanduo aukštai.', fix: 'Reikia geologinių tyrimų ir projektuotojo sprendimo (drenažo gylis, nuolydis ≥ 0,5 %, išleidimo vieta).' });
     return out;
   }
   const isBuilder = (p) => (N.UIStart ? N.UIStart.version(p) === 'builder' : !!(p && p.ui && p.ui.version === 'builder'));
@@ -356,5 +356,11 @@
   const tab = (o) => { const i = TABS.findIndex((x) => x.id === o.id); if (i >= 0) TABS[i] = o; else TABS.push(o); };
   /** Papildomi blokai konstrukcijos skirtuke (pvz. stogo konstrukcija): S.kindExtra[rūšis] = { html(p), act(el, app, ev) → true | 'paint' }; mygtukai su data-kx. */
   const kindExtra = (N.Statyb && N.Statyb.kindExtra) || {};
-  N.Statyb = Object.assign(N.Statyb || {}, { _tabs: TABS, tab, kindExtra, KINDS, ORDER, MATS, PRESETS, airR, calc, defaults, get, set, applyPreset, reset, dR, uAdj, summary, isBuilder, presetOf, sigOf, insul, kindsOf, slope, baseChecks });
+  /* EN: žodynas ir vertimo variklis – js/i18n-en-statyb.js; kraunamas tik kai kalba EN (lietuviškai – nieko papildomai).
+     tr(tekstas) ir trDom(elementas) lietuviškai nieko nekeičia; dc – dešimtainis skirtukas rodomiems skaičiams. */
+  const i18n = () => (N.LANG === 'en' && N.I18N && N.I18N.statyb) || null;
+  const tr = (s) => { const t = i18n(); return t ? t.tr(s) : s; };
+  const trDom = (el) => { const t = i18n(); if (t && el) t.trDom(el); return el; };
+  if (typeof document !== 'undefined' && N.LANG === 'en' && !(N.I18N && N.I18N.statyb) && document.readyState === 'loading' && document.write) document.write('<script src="js/i18n-en-statyb.js"><\/script>');
+  N.Statyb = Object.assign(N.Statyb || {}, { tr, trDom, dc: N.LANG === 'en' ? '.' : ',', _tabs: TABS, tab, kindExtra, KINDS, ORDER, MATS, PRESETS, airR, calc, defaults, get, set, applyPreset, reset, dR, uAdj, summary, isBuilder, presetOf, sigOf, insul, kindsOf, slope, baseChecks });
 })();

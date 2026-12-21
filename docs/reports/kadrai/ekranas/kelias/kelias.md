@@ -7,8 +7,8 @@ Tikras naujas naudotojas, tuščia naršyklės atmintis. Laikas – programinis 
 - 1. „Pradėti nuo šablono“
 - 2. namo kortelė (atidaromas namas su kaina juostoje)
 - 3. „Kiemas“ (skydelio viršuje)
-- 4. „Pridėti“ – baseinas 8 × 4 m
-- Rezultatas: ✓ Pridėta: Įprastas baseinas 8 × 4 m (kompozitinis) Namo kaina: 168 767 € (+23 037 €) Žiūrėti 3D
+- 4. „Pridėti“ – stačiakampis baseinas (Aplinkos sk-baseinas)
+- Rezultatas: ✓ Pridėta: Stačiakampis baseinas, žydras Namo kaina: 158 843 € (+13 113 €) Žiūrėti 3D
 - Laikas: 13 s; paspaudimų iki kainos su baseinu: **4** (anksčiau: 6)
 
 ## 390×844
@@ -16,6 +16,6 @@ Tikras naujas naudotojas, tuščia naršyklės atmintis. Laikas – programinis 
 - 1. „Pradėti nuo šablono“
 - 2. namo kortelė (atidaromas namas su kaina juostoje)
 - 3. „Kiemas ir baseinas“ (mygtukas virš 3D)
-- 4. „Pridėti“ – baseinas 8 × 4 m
-- Rezultatas: ✓ Pridėta: Įprastas baseinas 8 × 4 m (kompozitinis) Namo kaina: 168 767 € (+23 037 €) Žiūrėti 3D
-- Laikas: 13 s; paspaudimų iki kainos su baseinu: **4** (anksčiau: 6–7)
+- 4. „Pridėti“ – stačiakampis baseinas (Aplinkos sk-baseinas)
+- Rezultatas: ✓ Pridėta: Stačiakampis baseinas, žydras Namo kaina: 158 843 € (+13 113 €) Žiūrėti 3D
+- Laikas: 14 s; paspaudimų iki kainos su baseinu: **4** (anksčiau: 6–7)

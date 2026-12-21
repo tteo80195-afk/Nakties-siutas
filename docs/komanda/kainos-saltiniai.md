@@ -343,3 +343,14 @@ Visos kainos – preliminarios (`est`), su šaltiniu / prielaida, 3 lygiai. Base
 
 Oficiali Statistikos departamento valandinė statybos darbuotojų bruto lentelė nerasta paieškoje (2026-12-21) – tikslinama (osp.stat.gov.lt, NACE F). Valandos Gantt grafike ir sąmatoje – tos pačios (sąmatos eilučių h; testas: 2 343 ≈ 2 338 val.).
 
+
+## 8 dalis – sodo daiktai ir fasadai (2026-12-21)
+
+| Kodas | Pavadinimas | Vnt. | E / O / P (medžiaga + darbas, € su PVM) | Šaltinis (data) |
+|---|---|---|---|---|
+| NAM-JAP-01 | Japoniškas sodas su bonsai | m² | 110 / 270 / 900 | skelbiu.lt bonsai / niwaki 110–2 000 €; paslaugos.lt akmens takas 40 €/m², alpinariumas nuo 50 €/vnt. (2026-12-21); prielaida |
+| NAM-GEL-01 | Gėlynas (daugiametės) | m² | 40 / 75 / 140 | paslaugos.lt gėlyno įrengimas nuo 15–20 €/m², sodinimas 2,50 €/vnt., mulčias 6 €/m² (2026-12-21) |
+| NAM-ZOL-01 | Dekoratyvinių žolių kompozicija | m² | 32 / 60 / 115 | paslaugos.lt (2026-12-21); sodinukų kaina – prielaida |
+| FAS-01 / FAS-12 / FAS-03 / FAS-04 | Fasadų sistemos | m² | 74 / 89 / 83 / 68 (be ×1,1) | architektura.csv (EPS, tinkai, klinkeris, Cedral), paslaugos.lt darbo kainos (2026-12-21); su FAS-05 klinkeris 134 €/m² |
+
+Likusių sk-* daiktų kodai (fontanas, tvenkinys, sporto aikštelės, ūkiniai) – 1–7 dalys (NAM-FON-01, NAM-TVE-01, NAM-SPA-02…04, NAM-UKI-01…03 ir kt.).
