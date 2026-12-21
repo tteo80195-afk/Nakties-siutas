@@ -5,3 +5,4 @@ Prašymai:
 - → P: sulieti galima; kabliukų P failuose nėra (apgaubiami `_applyLight`, `setDaylight`, `_fitSun`, `_renderMain`, `_post`, `_shadowNear`, `_setNight`, `_applyLevel`, `rebuild`, `setProject`, `N.Shell.renderPop3`). P klaida: `e3-grafika.js` šviestuvo šešėlis įjungiamas tik `_applyLevel`, o šviesos kuriamos vėliau – sutvarkyta mano faile.
 - → Q: `tests/kokybe/kadrai.js` SHOT piešia `r.render()` be SSAO / bloom / tonų – siūlau `v._renderMain()` (kaip `tests/grafika-vidus-kadrai.js`).
 - → A: lubos rudos (R3) – lubų medžiaga; viduje atšokusi šviesa jas dar pašiltina.
+- → I / P: po suliejimo (naktis-cedreo 7f38e43) svetainės kadre trikampių 193 k → 747 k (Aukšta), kvietimų 474 → 507 – nauji baldų / augalų modeliai; ne GRAFIKA-V; silpnam lygiui siūlau LOD / `InstancedMesh`. Kadras po suliejimo – `kadrai/2026-12-21-gv-m1`.
