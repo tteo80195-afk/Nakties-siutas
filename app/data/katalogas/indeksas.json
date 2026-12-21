@@ -9,6 +9,12 @@
    "irasai": 56
   },
   {
+   "failas": "baldai-variantai.json",
+   "kategorija": "baldai",
+   "tipas": "variantai",
+   "irasai": 253
+  },
+  {
    "failas": "durys-variantai.json",
    "kategorija": "durys",
    "tipas": "variantai",
@@ -57,6 +63,12 @@
    "irasai": 245
   },
   {
+   "failas": "sviestuvai-variantai.json",
+   "kategorija": "sviestuvai",
+   "tipas": "variantai",
+   "irasai": 18
+  },
+  {
    "failas": "turekliai-variantai.json",
    "kategorija": "turekliai",
    "tipas": "variantai",
@@ -72,7 +84,7 @@
    "failas": "vonios-variantai.json",
    "kategorija": "vonios",
    "tipas": "variantai",
-   "irasai": 80
+   "irasai": 95
   }
  ]
 }
