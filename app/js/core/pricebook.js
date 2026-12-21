@@ -103,6 +103,30 @@
   /** Variantų katalogui (Variantai): kiemo dangų ir epoksido tipų kainų kodai – kiekvienam variantui rodyti `N.Core.KItems.range(kodas)` („nuo lo iki hi €/vnt., tikėtina mid“, preliminari). */
   KItems.MAP2 = MAP2;
   KItems.CODES = { kiemas: { trinkelės: 'KIE-01', keramika: 'KIE-02', 'terasinė lenta': 'KIE-03', žvyras: 'KIE-04' }, epoksidas: { 'vienspalvis / grafitas': 'EPO-01', dribsniai: 'EPO-02', metalizuotas: 'EPO-03' }, 'lauko daiktai': { gultas: 'LAU-GUL-01', skėtis: 'LAU-SKE-01', šviestuvas: 'LAU-LSV-01', pavėsinė: 'LAU-PAV-01' } };
+  /* ---------- Sąmatos eilučių pavadinimų vertimas (K, 2026-12-21) ----------
+     Pavadinimai sudaromi iš dalių („Dažai – smėlio – Koridorius“, „Gipso kartono lubos, baltos – Vonia“): N.tLine skaido ties „ – “, „: “, „, “, „; “, „(“, „)“, „ → “, „ + “,
+     verčia kiekvieną dalį žodyne N.I18N.<kalba> (tiksliai arba su „#“ vietoj skaičių, arba su pakeista pirmos raidės didžiąja / mažąja) ir sujungia atgal. Be vertimo dalis lieka lietuviška. */
+  const TL_RE = /( – |: |, |; |\(|\)| → | \+ )/, TL_NUM = /\d+(?:[.,]\d+)?/g, tlCache = {};
+  const tlFlip = (x) => { const c = x[0]; return (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase()) + x.slice(1); };
+  const tlCase = (src, out) => { if (!out || !/[A-Za-zĄ-ž]/.test(src[0]) || (out.length > 1 && out[1] === out[1].toUpperCase() && /[A-Z]/.test(out[1]))) return out; const up = src[0] === src[0].toUpperCase(); return (up ? out[0].toUpperCase() : out[0].toLowerCase()) + out.slice(1); };
+  const tlPart = (D, p) => {
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(p), core = m[2];
+    if (!core || !/[A-Za-zĄ-ž]/.test(core)) return p;
+    const nums = core.match(TL_NUM) || [], key = core.replace(TL_NUM, '#');
+    let out = D[core] || D[key], viaFlip = false;
+    if (!out) { out = D[tlFlip(core)] || D[tlFlip(key)]; viaFlip = !!out; }
+    if (!out) return p;
+    if (viaFlip) out = tlCase(core, out);
+    let i = 0; if (nums.length && out.indexOf('#') >= 0) out = out.replace(/#/g, () => (i < nums.length ? nums[i++] : '#'));
+    return m[1] + out + m[3];
+  };
+  N.tLine = (s) => {
+    if (!s || N.LANG === 'lt' || typeof s !== 'string') return s;
+    const D = (N.I18N && N.I18N[N.LANG]) || null; if (!D) return s;
+    const ck = N.LANG + '|' + s; if (tlCache[ck] != null && tlCache[ck][0] === D) return tlCache[ck][1];
+    let out = D[s]; if (!out) out = s.split(TL_RE).map((p, i) => (i % 2 ? p : tlPart(D, p))).join('');
+    tlCache[ck] = [D, out]; return out;
+  };
   C.KItems = KItems;
   /* ---------- Architektūros bruožai (Išorė: N.IsoreArch, stogo langai) – kainos iš ARCH-* kodų (3 lygiai, preliminari) ----------
      K, 2026-12-21. N.IsoreArch.lines(p) pakeičiamas šia versija (apgaubiama C.archWrap(p) iš estimate.js): pagrindinė dalis – ARCH-* kodas
