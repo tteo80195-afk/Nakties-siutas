@@ -151,7 +151,7 @@
       const rows = [['Kategorija', V.pavadinimas(r.kategorija) + (r.tipas ? ' · ' + r.tipas : '')], r.gamintojas ? ['Gamintojas', r.gamintojas] : null, r.matmenys ? ['Matmenys', r.matmenys.raw + ' mm'] : null,
         (v.spalvos || []).length ? ['Spalva', v.spalvos.join(', ')] : null, (v.medziagos || []).length ? ['Medžiaga', v.medziagos.join(', ')] : null,
         ...Object.keys(p).filter((k) => !/^(lizdai|medziaga)$/.test(k)).map((k) => [k[0].toUpperCase() + k.slice(1), p[k]]),
-        ['Kaina', priceTxt(r)], r.kainosLygis ? ['Kainos lygis', V.LYGIAI[r.kainosLygis]] : null, (r.stiliai || []).length ? ['Stiliai', r.stiliai.map((s) => V.STILIAI[s] || s).join(', ')] : null,
+        ['Kaina', priceTxt(r)], r.kategorija === 'laiptai' ? ['Kaina sąmatoje', 'namo sąmatoje laiptai skaičiuojami pagal faktinę geometriją (anga, aikštelės, perdanga), todėl pokytis gali būti didesnis nei kortelės kaina'] : null, r.kainosLygis ? ['Kainos lygis', V.LYGIAI[r.kainosLygis]] : null, (r.stiliai || []).length ? ['Stiliai', r.stiliai.map((s) => V.STILIAI[s] || s).join(', ')] : null,
         r.saltinis.tipas === 'procedurinis' ? ['Tipinis variantas', 'tipinis pasirinkimas pagal programos modelį ir kainyną, ne konkretus gaminys'] : null,
         r.saltinis.tipas === 'informatorius' ? ['Tikras gaminys', 'taip – ' + (r.saltinis.parduotuve || 'parduotuvė') + (r.saltinis.data ? ', kaina patikrinta ' + r.saltinis.data : '')] : ['Šaltinis', 'projekto kainynas'],
         r.saltinis.tipas === 'informatorius' && r.vizualas && r.vizualas.ekvivalentas ? ['3D ir modelio kaina', 'artimiausias programos modelio variantas (tipas, matmenys, spalva); parduotuvės kaina rodoma aukščiau'] : null,

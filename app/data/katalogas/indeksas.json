@@ -28,28 +28,28 @@
    "kategorija": "durys",
    "tipas": "variantai",
    "irasai": 416,
-   "rodoma": 331
+   "rodoma": 361
   },
   {
    "failas": "fasadai-variantai.json",
    "kategorija": "fasadai",
    "tipas": "variantai",
    "irasai": 71,
-   "rodoma": 71
+   "rodoma": 212
   },
   {
    "failas": "grindys-variantai.json",
    "kategorija": "grindys",
    "tipas": "variantai",
    "irasai": 1428,
-   "rodoma": 1407
+   "rodoma": 1824
   },
   {
    "failas": "iranga-variantai.json",
    "kategorija": "iranga",
    "tipas": "variantai",
    "irasai": 35,
-   "rodoma": 28
+   "rodoma": 2191
   },
   {
    "failas": "laiptai-variantai.json",
@@ -70,21 +70,21 @@
    "kategorija": "lubos",
    "tipas": "variantai",
    "irasai": 226,
-   "rodoma": 216
+   "rodoma": 360
   },
   {
    "failas": "sienos-variantai.json",
    "kategorija": "sienos",
    "tipas": "variantai",
    "irasai": 641,
-   "rodoma": 633
+   "rodoma": 996
   },
   {
    "failas": "stogai-variantai.json",
    "kategorija": "stogai",
    "tipas": "variantai",
    "irasai": 245,
-   "rodoma": 245
+   "rodoma": 293
   },
   {
    "failas": "sviestuvai-variantai.json",
