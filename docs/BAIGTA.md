@@ -2,25 +2,26 @@
 
 **Produktas galutinis, kai visi žalia.**
 
-Pildo KOKYBĖ (Q) po kiekvieno P suliejimo, tik iš to paleidimo rezultatų (testai `tests/kokybe-*.js`, ataskaita `docs/reports/kokybe.md`). Būsena: ✅ žalia · ❌ raudona · ⏳ laukia (testas dar vyksta) · ➖ nepatikrinta.
+Pildo KOKYBĖ (Q) po kiekvieno P suliejimo, tik iš to paleidimo rezultatų (testai `tests/kokybe-*.js`, ataskaita `docs/reports/kokybe.md`). Būsena: ✅ žalia · ❌ raudona · ⚠️ mano testas žalias, bet kritikas mato klaidų · ⏳ laukia (testas dar vyksta) · ➖ nepatikrinta.
 
 | # | Kriterijus | Riba | Dabar | Būsena | Commit | Data | Testas |
 |---|---|---|---|---|---|---|---|
 | 1 | Kiaurai sienas su durimis (V1) | 0 % | laukia (vaikščiojimo eilė vyksta) | ⏳ | 2276bd5 | 2026-12-21 | `kokybe-vaikscioti` (1) |
-| 2 | Slaptos durys teisingoje vietoje (N1) | 100 % | laukia; kritikas mato 12 % klaidų (564 / 4683) | ⏳ | 2276bd5 | 2026-12-21 | `kokybe-kritika31` (N1) |
-| 2a | Pro atidarytas slaptas duris įeinama | 100 % | laukia; kritikas: 66 / 118 | ⏳ | 2276bd5 | 2026-12-21 | `kokybe-kritika31` (N2 – ruošiamas) |
+| 2 | Slaptos durys teisingoje vietoje (N1) | 100 % | 50 / 50 bandymų teisingai (3–15 m² kambariai su vidaus kaimynu, 6 šablonai); pasiekiamumo teste 8 / 8; kritikas mato 12 % klaidų (564 / 4683) – platesnė imtis, mano testas jų dar neatkartoja | ⚠️ | 2276bd5 | 2026-12-21 | `kokybe-kritika31` (N1), `kokybe-pasiekiamumas` (2) |
+| 2a | Pro atidarytas slaptas duris įeinama (N2) | 100 % | atidarius įeinama 7 / 8; bet uždarius slaptą kambarį pasiekti galima kitu keliu 6 / 8 (slaptas kambarys turi ir įprastas duris) – greita imtis 8 šablonų; kritikas: 66 / 118 | ❌ | 2276bd5 | 2026-12-21 | `kokybe-pasiekiamumas` (2) |
 | 3 | Trečiu asmeniu veikėjas nematomas (V2 / N4) | 0 % padėčių | laukia; kritikas: uždengta 13 % kadrų ankštose vietose | ⏳ | 2276bd5 | 2026-12-21 | `kokybe-vaikscioti` (3) |
 | 4 | „Spustelėk ir eik“ nesėkmės (V3) | 0 | laukia | ⏳ | 2276bd5 | 2026-12-21 | `kokybe-vaikscioti` (5) |
 | 5 | Kiaurai baldų / laiptų šonų / tvorų | 0 % | baldai 0 / 388; į laiptų angą iš šono 7 / 7 (100 %); pro tvorą 45 / 45 (100 %) – matuota daee8c9, 2276bd5 laukia | ❌ | daee8c9 | 2026-12-21 | `kokybe-kliutys` |
-| 5a | Kiekvienas kambarys pasiekiamas pėsčiomis nuo įėjimo (su baldais) | 0 nepasiekiamų | testas ruošiamas; kritikas: 296 / 4048 kambarių, 139 / 323 šablonų (be baldų – 19) | ⏳ | 2276bd5 | 2026-12-21 | `kokybe-pasiekiamumas` |
+| 5a | Kiekvienas kambarys pasiekiamas pėsčiomis nuo įėjimo (su baldais) | 0 nepasiekiamų | greita imtis 8 šablonų: 18 / 97 kambarių (18,6 %), 6 / 8 šablonų; dėl baldų 3 (I), dėl plano 15 (P – pvz. 120 cm anga į virtuvę `inf-ma-0r-2m-01` nepraeinama); visi 323 – laukia; kritikas: 296 / 4048 | ❌ | 2276bd5 | 2026-12-21 | `kokybe-pasiekiamumas` |
 | 6 | Visi 323 šablonai: konsolės klaidos / įspėjimai / baldai per stogą | 0 / 0 / 0 | klaidų 0; įspėjimų 188 (`QuotaExceededError` 3D miniatiūros) + three.js „deprecated“; baldai per stogą 58 / 323 šablonų; normų įspėjimai 10 / 323 | ❌ | 2276bd5 | 2026-12-21 | `kokybe-sablonai` (VISI) |
+| 7a | Greitas namas be normų įspėjimų (P1) | 0 | 30 / 30 derinių su įspėjimais (`width` ×53, `str-span` ×39, `area` ×27) | ❌ | 2276bd5 | 2026-12-21 | `kokybe-ribos` (C) |
 | 7 | Durni dizainai (fuzz ≥ 500): atmesti su paaiškinimu, 0 € įkainota | 100 % / 0 | 500 atvejų: priimta ir įkainota 241 (48 %), be paaiškinimo 152 (30 %), lūžimų 0 | ❌ | 2276bd5 | 2026-12-21 | `kokybe-fuzz 33 500` |
-| 8 | Siena už sklypo | 0 | šablonuose 0 / 323; laukas „Plotis“ 45 m ir tempimas – už sklypo (1b05361), 2276bd5 laukia | ❌ | 1b05361 | 2026-12-21 | `kokybe-ribos`, `kokybe-sablonai` (c) |
+| 8 | Siena už sklypo | 0 | šablonuose 0 / 323; tempimas pele – 0 (ištaisyta); laukas „Plotis“ 45 / 60 m, „Ilgis“ 200 m, X −50 m – **už sklypo** (4 šablonai); K2 atstumai – ištaisyta | ❌ | 2276bd5 | 2026-12-21 | `kokybe-ribos`, `kokybe-sablonai` (c) |
 | 9 | Visi laiptų tipai: matomi iš viršaus ir 0 įstrigimų | 0 | U laiptais nenulipama (daee8c9); 2276bd5 laukia; matomumas iš viršaus – tik kadru (`docs/reports/kadrai/`) | ⏳ | 2276bd5 | 2026-12-21 | `kokybe-vaikscioti` (4) |
 | 10 | Z-fighting detektorius | 0 plokštumų | 108 / 108 tikrintų šablonų (angų rėmai ↔ sienos angos plokštumos) | ❌ | 2276bd5 | 2026-12-21 | `kokybe-sablonai` (g) |
 | 10a | Kolonos nestovi ant baldų / durų angose | 0 | per baldus 32 / 193 kolonų, durų angose 12 / 193 | ❌ | 2276bd5 | 2026-12-21 | `kokybe-kolonos` |
 | 11 | FPS ≥ 60 vidutiniame, ≥ 30 silpname (tikras GPU) | ≥ 60 / ≥ 30 | nepatikrinta – konteineryje tik programinis GPU (SwiftShader 2–7 FPS); CPU dalis ir draw calls – ataskaitoje | ➖ | – | – | `kokybe-nasumas` |
-| 12 | Telefonas 390 px: skydeliai nedengia 3D | ≥ 60 % 3D matoma | OK 7 / 7 (telefonas ir planšetė 1024 px) – matuota daee8c9 | ✅ | daee8c9 | 2026-12-21 | `kokybe-telefonas` |
+| 12 | Telefonas 390 px: skydeliai nedengia 3D | ≥ 60 % 3D matoma | OK 7 / 7 (telefonas ir planšetė 1024 px) | ✅ | 2276bd5 | 2026-12-21 | `kokybe-telefonas` |
 | 13 | Etalonai 10 / 10 išlieka ≥ 95 % / ≥ 90 % | 10 / 10 | laukia (`tests/p-etalonai-10.js`) | ⏳ | 2276bd5 | 2026-12-21 | P testas |
 | 14 | Grafika: vidaus šešėliai / figūra su rankomis ir kojomis / ėjimo ir lipimo animacija / žolė ne vienspalvė | taip ×4 | šešėliai viduje – silpni (po stalu matyti); figūra su rankomis ir kojomis – **taip**; animacija – nepatikrinta kadru; žolė – **ne** (vienspalvė su kuokštais) | ❌ | 2276bd5 | 2026-12-21 | `docs/reports/kadrai/2026-12-21-2276bd5-po/` |
 | 15 | Namas su slaptu kambariu nuo nulio iš pirmo karto; kelionės žingsniai ≥ 8 / 10 | taip / ≥ 8 | (pildo kritikas) | | | | koordinatorius |
