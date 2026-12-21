@@ -42,7 +42,7 @@ async function run() {
         const n = P.clone().project(v.cam);
         res.push({ on: Math.abs(n.x) < 1.08 && Math.abs(n.y) < 1.08 && n.z < 1, blk: hit ? (hit.object.userData.part || hit.object.name || hit.object.parent && hit.object.parent.userData.part || '?') : '' });
       }
-      return { ok: res.some((r) => r.on && !r.blk), res, x: Math.round(w.x), y: Math.round(w.y), lvl: w.level, cur: +v.third.cur.toFixed(2) };
+      return { ok: res.some((r) => r.on && !r.blk) || !!v.third.fp, fp: !!v.third.fp, res, x: Math.round(w.x), y: Math.round(w.y), lvl: w.level, cur: +v.third.cur.toFixed(2) };
     };
     window.__stairOf = function (h) { let o = h && h.object; while (o) { const pk = o.userData && o.userData.pick; if (pk && pk.kind === 'item') { const it = N.App.p.items.find((i) => i.id === pk.id); return it ? it.cat : '?'; } o = o.parent; } return ''; };
   ` });

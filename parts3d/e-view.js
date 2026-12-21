@@ -1062,6 +1062,16 @@
         // pritraukiama iškart (sienos nepereina), atsitraukiama pamažu (~0,4 s)
         if (ok < t3.cur) t3.cur = ok;
         else { t3.cur += (ok - t3.cur) * (1 - Math.exp(-dt * 4)); if (ok - t3.cur > 0.01) busy = true; }
+        // N4: labai ankšta (WC, 3 × 3 m slaptas kambarys) – laikinai pirmo asmens vaizdas (figūra paslepiama), atsiradus vietai – atgal
+        t3.fp = ok < 0.55;
+        if (t3.fp) {
+          t3.cur = 0;
+          const eye = Math.min(w.fy + H * 0.93, ceil - 0.12), cp = Math.cos(w.pitch);
+          c.position.set(M(w.x), eye, M(w.y));
+          c.lookAt(c.position.x + Math.cos(w.yaw) * cp, eye + Math.sin(w.pitch), c.position.z + Math.sin(w.yaw) * cp);
+          this.headLamp.position.copy(c.position);
+          return busy;
+        }
         c.position.copy(piv).addScaledVector(dir, t3.cur);
         // vertikaliai: name – tarp grindų ir lubų, lauke – virš žemės
         const ci = flat && this._insideAt(c.position.x * 100, c.position.z * 100, w.level);
@@ -1269,7 +1279,7 @@
       const e = k * k * (3 - 2 * k);
       c.fov = tw.fov + (tw.fov1 - tw.fov) * e;
       c.updateProjectionMatrix();
-      if (k >= 1) { this._tw = null; return; }
+      if (k >= 1) { this._tw = null; this.dirty = true; return; } // N3: paskutinis perėjimo kadras nupiešiamas (lėtame kompiuteryje nelieka tarpinio vaizdo)
       const q = c.quaternion.clone();
       c.position.lerpVectors(tw.p, c.position.clone(), e);
       c.quaternion.slerpQuaternions(tw.q, q, e);

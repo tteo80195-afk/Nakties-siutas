@@ -281,6 +281,7 @@
     if (!this.p || !w || !w.placed) return false;
     if (this.mode === 'walk') return this.camType === 'third';
     if (this.cutaway && w.level > this.focus) return false;
+    if (this.stage) return false; // N10: statybų peržiūroje (namas dar nebaigtas) figūrėlė nerodoma
     return this.figShow !== false;
   };
 
