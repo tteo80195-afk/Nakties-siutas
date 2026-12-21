@@ -269,6 +269,7 @@
       bx(g, MATS.black(), -0.03, h, -0.03, 0.03, h + 0.1, 0.0);
       bx(g, MATS.black(), -tw / 2, h + 0.08, -0.04, tw / 2, h + 0.08 + th, -0.01);
       bx(g, MATS.screen(), -tw / 2 + 0.01, h + 0.09, -0.01, tw / 2 - 0.01, h + 0.07 + th, -0.005);
+      if (w > tw + 0.4) topDecor(g, 'dresser', -w / 2 + 0.02, -tw / 2 - 0.02, -d / 2, d / 2, h, 'tv' + w);
     },
     shelf: (g, w, d, h, c) => {
       const m = MATS.wood(c);
@@ -1351,6 +1352,21 @@
       bx(g, MATS.screen(), hx - 0.3, 0.9, z0 + 0.06, hx + 0.3, 0.905, z0 + 0.56);
       for (const [ox, oz, r] of [[-0.15, 0.17, 0.1], [0.15, 0.17, 0.08], [-0.15, 0.42, 0.08], [0.15, 0.42, 0.1]]) cy(g, plain('#3a3c40', { roughness: 0.3 }), hx + ox, 0.905, z0 + oz, r, 0.001, null, 24);
       if (upper) { bx(g, MATS.metal('#c7cacc'), hx - 0.3, 1.55, z0, hx + 0.3, 1.65, z0 + 0.5); }
+    }
+    // smulkmenos ant stalviršio laisvoje dalyje: pjaustymo lenta, virdulys, žolelių vazonėlis
+    if (!bare && w > 1.0 && clutterK() > 0) {
+      const taken = [];
+      if (fx !== 'hob') taken.push([sx - 0.32, sx + 0.32]);
+      if ((w > 1.2 || fx === 'hob') && fx !== 'sink') { const hx2 = fx === 'hob' ? 0 : -w / 2 + 0.6; taken.push([hx2 - 0.35, hx2 + 0.35]); }
+      let best = null, cur = -w / 2 + 0.05;
+      for (const [a0, a1] of taken.slice().sort((p1, p2) => p1[0] - p2[0]).concat([[w / 2 - 0.05, w / 2]])) { if (a0 - cur > (best ? best[1] - best[0] : 0)) best = [cur, a0]; cur = Math.max(cur, a1); }
+      if (best && best[1] - best[0] >= 0.4) {
+        const cx = (best[0] + best[1]) / 2, R = rng(hashStr('kt' + w)), zc = z0 + 0.3;
+        bx(g, MATS.wood('#c9a27a'), cx - 0.2, 0.9, zc - 0.12, cx + 0.2, 0.92, zc + 0.12);
+        cy(g, MATS.metal('#c7cacc'), cx + 0.3 > best[1] ? cx - 0.28 : cx + 0.28, 0.9, z0 + 0.15, 0.07, 0.2, 0.09, 16);
+        cy(g, plain('#e9e6df', { roughness: 0.5 }), cx + (R() > 0.5 ? 0.12 : -0.12), 0.92, zc, 0.035, 0.07, 0.04, 12);
+        for (let i = 0; i < 3; i++) sp(g, MATS.leaf('#4f7f35'), cx + (R() > 0.5 ? 0.12 : -0.12) + (R() - 0.5) * 0.03, 1.0 + R() * 0.03, zc + (R() - 0.5) * 0.03, 0.035, 1, 0.9, 1, 0);
+      }
     }
     if (upper && h > 1.6) {
       bx(g, plain('#ecebe7', { roughness: 0.3 }), -w / 2, 0.9, z0, w / 2, 1.45, z0 + 0.01);
