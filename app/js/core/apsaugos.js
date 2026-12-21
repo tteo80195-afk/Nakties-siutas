@@ -419,6 +419,7 @@
     try { freshOf(p).forEach((r) => sizeNew(p, r)); } catch (e) { console.warn('naujo kambario dydis', e); }
     try { enforceSite(p); } catch (e) { console.warn('sklypo riba', e); siteStops = []; }
     try { enforceRooms(app); } catch (e) { console.warn('kambariai', e); roomMsgs = []; }
+    try { enforceGone(p); } catch (e) { console.warn('ištrinto kambario daiktai', e); }
     if (enforced.length || JSON.stringify(p.rooms.map((r) => r && r.pts)) !== r0) p._rev = (p._rev || 0) + 1; // geometrija pakeista po _rev++ – atmintinės iš naujo
     try { enforceOpenings(p); } catch (e) { console.warn('angos', e); openStops = []; }
     try { enforceStairs(p); } catch (e) { console.warn('laiptai', e); stairMsgs = []; }
@@ -459,10 +460,10 @@
     (p.items || []).forEach((o) => { if (o && o.id != null && num(o.x) && num(o.y)) I.set(o.id, [o.x, o.y]); });
     const RM = new Map();
     (p.ramps || []).forEach((r) => { if (r && r.id != null) RM.set(r.id, JSON.stringify(r)); });
-    const T = new Map(), LV = new Map();
-    p.rooms.forEach((r) => { if (r && r.id != null) T.set(r.id, r.type); });
+    const T = new Map(), LV = new Map(), RL = new Map();
+    p.rooms.forEach((r) => { if (r && r.id != null) { T.set(r.id, r.type); RL.set(r.id, { level: r.level || 0, name: rName(r) }); } });
     (p.levels || []).forEach((l) => { if (l && num(l.idx)) LV.set(l.idx, l.slab); });
-    snap = { id: p.id, R, O, I, RM, T, LV, OH: p.roof && typeof p.roof === 'object' ? p.roof.overhang : undefined, F: null, OV: null };
+    snap = { id: p.id, R, O, I, RM, T, LV, RL, OH: p.roof && typeof p.roof === 'object' ? p.roof.overhang : undefined, F: null, OV: null };
     try { if (!heavy(p)) { snap.F = floatIds(p); snap.OV = overIds(p); } } catch (e) { console.warn('atrama', e); }
   }
   const samePts = (a, b) => a && b && a.length === b.length && a.every((v, i) => v[0] === b[i][0] && v[1] === b[i][1]);
@@ -745,6 +746,28 @@
   /** Kokybė 7 (fuzz „sofa per sieną“): naujas ar perkeltas baldas, kurio centras kambaryje, bet pėdsakas kerta jo sieną – pastumiamas
       į kambario vidų (artimiausia vieta iki 2,5 m); netelpa – perkeltas grąžinamas, naujas nepadedamas. Visada su paaiškinimu.
       Laiptai, lauko daiktai (centras ne vidaus kambaryje) ir nepakeisti baldai nekeičiami. */
+  /** Aruodo testas (kritikas 31, 7): ištrynus kambarį jo baldai ir šviestuvai ištrinami kartu (anksčiau likdavo kaboti lauke ir kainoje).
+      Tik daiktai, kurie stovėjo ištrintame kambaryje ir po trynimo nebėra jokiame to aukšto kambaryje; laiptai ir lauko daiktai lieka.
+      Atšaukus (Ctrl+Z) grįžta ir kambarys, ir daiktai – vienas istorijos žingsnis. */
+  function enforceGone(p) {
+    if (!snap || snap.id !== p.id || !snap.RL || !Array.isArray(p.items) || !p.items.length) return 0;
+    const ids = new Set(p.rooms.map((r) => r && r.id)), gone = [];
+    snap.R.forEach((pts, id) => { const t = snap.T.get(id), m = snap.RL.get(id); if (!ids.has(id) && m && pts.length >= 3 && !(N.ROOM_TYPES && N.ROOM_TYPES[t] && N.ROOM_TYPES[t].outdoor)) gone.push({ pts, level: m.level, name: m.name }); });
+    if (!gone.length) return 0;
+    const kill = new Set(), names = new Set();
+    p.items.forEach((it) => {
+      if (!it || !num(it.x) || !num(it.y) || !snap.I.has(it.id)) return;
+      const def = N.ITEMS && N.ITEMS[it.cat]; if (def && (def.stairs || def.outdoor)) return;
+      const li = it.level || 0, q = [it.x, it.y], g = gone.find((x) => x.level === li && inAny(q, [x.pts], 15));
+      if (!g) return;
+      if (p.rooms.some((r) => okRoom(r) && (r.level || 0) === li && !isOut(r) && G().inPoly(q, r.pts))) return; // kambarys padalintas / pakeistas kitu – daiktas lieka
+      kill.add(it); names.add(g.name);
+    });
+    if (!kill.size) return 0;
+    p.items = p.items.filter((x) => !kill.has(x));
+    roomMsgs.push({ text: tr('Kartu su kambariu „{n}“ ištrinti jo baldai ir šviestuvai ({k} vnt.).', { n: [...names].slice(0, 3).join('“, „'), k: kill.size }) });
+    return kill.size;
+  }
   function enforceItems(p) {
     if (!snap || snap.id !== p.id || !Array.isArray(p.items) || !N.ITEMS || !G().itemPts || !N.itemDims) return;
     const I = snap.I, kill = new Set();

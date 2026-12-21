@@ -4251,6 +4251,7 @@
   "Patalpa neatitinka normos (pvz. per maža ar per siaura po sienos tempimo). Žemiau – kas negerai ir kaip pataisyti: mygtukas „Pataisyti“ (jei yra) arba patraukite sieną atgal (Ctrl+Z – atšaukti).": "The room does not meet a norm (e.g. too small or too narrow after dragging a wall). Below – what is wrong and how to fix it: the “Fix” button (if shown) or drag the wall back (Ctrl+Z – undo).",
   // kritika 31 „Nuo nulio ir durni dizainai“ (L2–L10, A6, N6–N9)
   "Lauko zona per maža – {a} m², todėl nesukurta.": "Outdoor zone too small – {a} m², so it was not created.",
+  "Kartu su kambariu „{n}“ ištrinti jo baldai ir šviestuvai ({k} vnt.).": "The furniture and lights of “{n}” were deleted together with the room ({k} pcs).",
   "Kambarys per mažas – {a} m², todėl nesukurtas. Mažiausias kambarys – {m} m².": "Room too small – {a} m², so it was not created. The smallest room is {m} m².",
   "Lauko zona per maža – {a} m². Mažiausia – {m} m².": "Outdoor zone too small – {a} m². The smallest is {m} m².",
   "„{n}“ sutrumpintas iki {c} m – ilgesnio koridoriaus ar holo statyti negalima.": "“{n}” shortened to {c} m – a longer corridor or hall is not allowed.",
