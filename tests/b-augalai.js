@@ -68,7 +68,8 @@ srv.listen(0, async () => {
       sy, tplH, planR, linScale, linDrawnH: N.ITEMS['AUG-T02'].h,
       landPlants: Object.keys(land.info.plants || {}), noteF: notes.filter((t) => /^Želdiniai:/.test(t)).length,
       F: F.map((f) => f.code + ':' + (f.item === near.id ? 'near' : f.id === edge.id ? 'edge' : f.id === birch.id ? 'birch' : f.item === lin.id ? 'lin' : '?')),
-      t02: ln('AUG-T02').map((l) => [l.qty, Math.round(l.t)]), s07: ln('AUG-S07').map((l) => [l.qty, Math.round(l.t), l.name]), t03: ln('AUG-T03').map((l) => [l.qty, Math.round(l.t)]),
+      t02: ln('AUG-T02').map((l) => [l.qty, +l.t.toFixed(2)]), s07: ln('AUG-S07').map((l) => [l.qty, +l.t.toFixed(2), l.name]), t03: ln('AUG-T03').map((l) => [l.qty, +l.t.toFixed(2)]),
+      mk: N.Core.PriceBook.market.price, // savininko sprendimas 2026-12-20: rinka +10 % – kainų lapo kaina × market.price
       card, hedgeQ: S.derive(p).objs.find((o) => o.id === hedge.id).q,
     };
   }).catch((e) => ({ err: e.message + ' ' + e.stack }));
@@ -81,9 +82,9 @@ srv.listen(0, async () => {
     ok(r.linScale != null && Math.abs(r.linScale - r.want.l10[0] / r.linDrawnH) < 0.01, `katalogo liepa 3D – mastelis ${r.linScale && r.linScale.toFixed(3)} = ${r.want.l10[0]} / ${r.linDrawnH} (10 m. ÷ nubraižytas 20 m. dydis)`);
     ok(r.landPlants.some((k) => /Karpotasis beržas \(sodinant ~1,1 m/.test(k)) && r.noteF >= 1, `sklypo sutvarkymo planas: augalų sąrašas su sodinimo ir brandos dydžiu (${r.landPlants.slice(0, 2).join('; ')}), įspėjimų pastabose ${r.noteF}`);
     ok(r.F.includes('crown-house:near') && r.F.includes('roots:near') && r.F.includes('crown-boundary:edge') && !r.F.some((x) => /birch/.test(x)), `įspėjimai (klevas 2 m nuo namo, šermukšnis 1,5 m nuo ribos; beržas toli – be įspėjimų): ${r.F.join(', ')}`);
-    ok(r.t02.length === 1 && r.t02.every(([q, t]) => q === 1 && t === 60) && r.t03.length === 1 && r.t03[0][1] === 25, `sąmata: liepa AUG-T02 ${r.t02.map((x) => x.join(' vnt. ')).join(' + ')} € (40 + 20), beržas AUG-T03 ${r.t03.map((x) => x.join(' vnt. ')).join('')} € (4,5 + 20)`);
-    ok(r.s07.length === 1 && r.s07[0][0] === 20 && r.s07[0][1] === 180 && r.hedgeQ.plants === 20, `gyvatvorė iš tujų „Smaragd“ 10 m: ${r.s07.map((x) => `${x[0]} vnt. (${x[2]}) ${x[1]} €`).join('')} – tankis iš „gyvatvorei 50–70 cm“`);
-    ok(Math.abs(r.card - 60) < 0.01, `katalogo kortelė AUG-T02 ${r.card} € = sąmatos eilutė`);
+    ok(r.t02.length === 1 && r.t02.every(([q, t]) => q === 1 && Math.abs(t - 60 * r.mk) < 0.01) && r.t03.length === 1 && Math.abs(r.t03[0][1] - 24.5 * r.mk) < 0.01, `sąmata: liepa AUG-T02 ${r.t02.map((x) => x.join(' vnt. ')).join(' + ')} € ((40 + 20) × ${r.mk} rinka), beržas AUG-T03 ${r.t03.map((x) => x.join(' vnt. ')).join('')} € ((4,5 + 20) × ${r.mk})`);
+    ok(r.s07.length === 1 && r.s07[0][0] === 20 && Math.abs(r.s07[0][1] - 180 * r.mk) < 0.01 && r.hedgeQ.plants === 20, `gyvatvorė iš tujų „Smaragd“ 10 m: ${r.s07.map((x) => `${x[0]} vnt. (${x[2]}) ${x[1]} €`).join('')} – tankis iš „gyvatvorei 50–70 cm“`);
+    ok(Math.abs(r.card - 60 * r.mk) < 0.01, `katalogo kortelė AUG-T02 ${r.card} € = sąmatos eilutė (60 × ${r.mk} rinka)`);
   }
   // saulės analizė pagal metus (3 × 3 liepos kas 5 m, taškas po vidurine)
   const sun = await pg.evaluate(() => {
@@ -92,7 +93,8 @@ srv.listen(0, async () => {
     const p = A.p; p.items = p.items.filter((i) => !N.ITEMS[i.cat].outdoor);
     const sb = N.G.bbox(N.sitePolygon(p)), c0 = [sb.x0 + 700, sb.y1 - 700];
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) S.add(p, { kind: 'plant', geom: { t: 'point', pts: [[c0[0] + i * 500, c0[1] + j * 500]] }, cfg: { species: 'AUG-T02' } });
-    const at = (res) => { const c = Math.floor((c0[0] - res.x0) / res.cell), r = Math.floor((c0[1] - res.y0) / res.cell); return res.hours[r * res.cols + c]; };
+    // savininko sprendimas 2026-12-20: numatytoji šiaurė (šiam šablonui 180) – 4 ląstelių aplink medžio tašką vidurkis, nepriklausantis nuo krypties (žr. b-sodas.js)
+    const at = (res) => { let s = 0; for (const dx of [-1, 1]) for (const dy of [-1, 1]) { const c = Math.floor((c0[0] + (dx * res.cell) / 2 - res.x0) / res.cell), r = Math.floor((c0[1] + (dy * res.cell) / 2 - res.y0) / res.cell); s += res.hours[r * res.cols + c]; } return s / 4; };
     const h = (y) => { p.site.time = { year: y }; p._rev++; return at(N.SunHours.compute(p, 172, { cell: 50 })); };
     return { h0: h(0), h20: h(20) };
   });
