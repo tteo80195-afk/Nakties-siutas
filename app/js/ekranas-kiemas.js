@@ -337,6 +337,59 @@
   K.spot = spot;
   K.change = change; // Variantams (variantai-taikymas.js: objektas „kiemas“, laukai how / cat / mat / cfg / size)
 
+  /* ---------- Epoksidas kambario skydelyje (N.ItemPanel, kinds room) ----------
+     Grupės: su dribsniais / vienspalvis (grafitas ir kt.) / metalizuotas + spalva (FABLE N.MAT, lygis – K jungiklis);
+     kaina m² – Kainų N.Core.KItems.range(EPO-0x) (preliminari, intervalu), kitaip PriceBook.unit; palyginimas su laminatu ir parketu (tos pačios patalpos plotui). */
+  const EPG = [['dribsniai', 'Su dribsniais', 'EPO-02'], ['vienspalvis', 'Grafitas / vienspalvis', 'EPO-01'], ['metalizuotas', 'Metalizuotas', 'EPO-03']];
+  let epg = 'dribsniai';
+  const unitOf = (m) => { const PB = N.Core && N.Core.PriceBook; if (!m || !PB || !PB.unit) return null; const u = PB.unit(m.price, m.mult || 1); return u && u.t > 0 ? u.t : null; };
+  function floorRef(re) { // pirma programos grindų medžiaga pagal pavadinimą (laminatas / parketas) – palyginimui
+    const M = N.MAT || {};
+    const id = Object.keys(M).find((k) => M[k] && M[k].group === 'floor' && re.test(M[k].name || '') && unitOf(M[k]));
+    return id ? { id, name: M[id].name, eur: unitOf(M[id]) } : null;
+  }
+  function epoxyPanel(s, p) {
+    const r = (p.rooms || []).find((q) => q.id === s.id);
+    if (!r || (N.isOutdoor && N.isOutdoor(r))) return '';
+    const L = tier(), G = EPG.find((x) => x[0] === epg) || EPG[0];
+    const mats = []; for (let i = 1; i <= 10; i++) { const id = 'fable-grindys-epoksidas-' + G[0] + '-' + i + '-' + L; if (mat(id)) mats.push(id); }
+    if (!mats.length) return '';
+    let area = 0; try { const D = N.Core.derive(p); area = D.rooms && D.rooms[r.id] ? D.rooms[r.id].area : 0; } catch (e) { area = 0; }
+    const KI = N.Core && N.Core.KItems, rg = KI && KI.range ? KI.range(G[2]) : null;
+    const one = unitOf(mat(mats[0]));
+    const lo = rg ? rg.lo : one ? one * 0.85 : null, hi = rg ? rg.hi : one ? one * 1.3 : null, prel = rg ? rg.prelim !== false : true;
+    const lam = floorRef(/laminat/i), par = floorRef(/parket|ąžuol/i), cur = mat(r.floor);
+    const curE = unitOf(cur);
+    const row = (n, a, b, tag) => `<tr><td>${esc(n)}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`;
+    const rng = (a, b) => (a != null ? esc(t('{a}–{b}', { a: Math.round(a), b: Math.round(b) })) : '—');
+    const isEp = /epoksidas/.test(r.floor || '');
+    return `<div class="ek-ep"><div class="ek-epg" role="group" aria-label="${esc(t('Epoksido tipas'))}">${EPG.map(([k, n]) => `<button type="button" class="chip sm${k === epg ? ' on' : ''}" data-epg="${k}" aria-pressed="${k === epg}">${esc(t(n))}</button>`).join('')}</div>` +
+      `<div class="ek-eps">${mats.map((id) => { const m = mat(id), on = r.floor === id; return `<button type="button" class="ek-epsw${on ? ' on' : ''}" data-epm="${esc(id)}" aria-pressed="${on}" title="${esc(m.name)}" aria-label="${esc(m.name)}"><span>${PV.epoxy(m.color, G[0])}</span></button>`; }).join('')}</div>` +
+      `<p class="ek-epnow mu">${isEp && cur ? esc(t('Dabar: {n}', { n: cur.name.replace(/ \((ekonominė|optimali|premium)\)$/, '') })) : esc(t('Spustelėkite spalvą – šio kambario grindys taps epoksidinės.'))}</p>` +
+      `<table class="ek-epcmp"><thead><tr><th>${esc(t('Danga'))}</th><th class="n">€/m²</th><th class="n">${esc(t('Šiam kambariui ({a} m²)', { a: N.fmtN ? N.fmtN(area, 1) : area.toFixed(1) }))}</th></tr></thead><tbody>` +
+      row(t('Epoksidas – {n}', { n: t(G[1]).toLowerCase() }) + (prel ? ' *' : ''), rng(lo, hi), lo != null ? rng(lo * area, hi * area) + ' €' : '—') +
+      (lam ? row(t('Laminatas'), String(Math.round(lam.eur)), Math.round(lam.eur * area) + ' €') : '') +
+      (par ? row(t('Parketas'), String(Math.round(par.eur)), Math.round(par.eur * area) + ' €') : '') +
+      (cur && curE && !isEp ? row(t('Dabar: {n}', { n: cur.name }), String(Math.round(curE)), Math.round(curE * area) + ' €') : '') +
+      `</tbody></table>${prel ? `<p class="mu ek-epnote">* ${esc(t('preliminari kaina – prielaida, tikslinama (Kainų lygių intervalas)'))}</p>` : ''}` +
+      `<button type="button" class="btn sm" data-epall="1">${esc(t('Daugiau: 3D raštai ir kelios patalpos'))}</button></div>`;
+  }
+  function epoxyClick(e, s, p) {
+    const g = e.target.closest('[data-epg]');
+    if (g) { epg = g.dataset.epg; A().renderPanel(); return true; }
+    const m = e.target.closest('[data-epm]');
+    if (m) { const r = p.rooms.find((q) => q.id === s.id); if (!r) return true; r.floor = m.dataset.epm; A().commit(); A().toast(t('Grindys: {n}', { n: mat(m.dataset.epm).name })); return true; }
+    if (e.target.closest('[data-epall]')) { K.epoxy(s.id); return true; }
+    return false;
+  }
+  function registerEpoxy() {
+    if (!N.ItemPanel || !N.ItemPanel.register || K._epReg) return !!K._epReg;
+    K._epReg = true;
+    N.ItemPanel.register('ekranas-epoksidas', { kinds: ['room'], order: 29, title: t('Epoksidinės grindys'), render: epoxyPanel, onClick: epoxyClick });
+    return true;
+  }
+  K.epoxyPanel = epoxyPanel;
+
   /* ---------- įėjimai skydeliuose ---------- */
   function entries() {
     const pb = $('#pb'), z = document.body.dataset.zone || '', a = A();
@@ -377,6 +430,7 @@
   }
   K.wrapWide = wrapWide;
   function init() {
+    registerEpoxy(); if (!K._epReg) setTimeout(registerEpoxy, 500);
     const pb = $('#pb');
     if (!pb) return;
     let q = false;

@@ -266,3 +266,16 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
 .ek-kr{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3}
 .ek-kpre{font-style:normal;font-weight:600;font-size:10.5px;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,#b7791f 16%,transparent);color:#8a5a12;white-space:nowrap}
 .ek-kmore{margin-top:10px;width:100%}
+/* Epoksidas kambario skydelyje */
+.ek-ep{display:flex;flex-direction:column;gap:8px}
+.ek-epg{display:flex;flex-wrap:wrap;gap:6px}
+.ek-eps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ek-epsw{padding:0;border:2px solid transparent;border-radius:9px;background:none;aspect-ratio:3/2;overflow:hidden}
+.ek-epsw span,.ek-epsw svg{display:block;width:100%;height:100%}
+.ek-epsw.on{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 25%,transparent)}
+.ek-epcmp{width:100%;border-collapse:collapse;font-size:12.5px}
+.ek-epcmp th,.ek-epcmp td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}
+.ek-epcmp .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ek-epcmp th{font-size:11px;color:var(--mut);font-weight:600}
+.ek-epnote{font-size:11px;margin:0}
+.ek-epnow{margin:0;font-size:12px}
