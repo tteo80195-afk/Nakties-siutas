@@ -24,14 +24,22 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.evaluate((id) => N.App.newFromTemplate(id), tpl);
   await pg.waitForFunction(() => N.App.v3 && N.App.v3.ctx && N.App.v3.wd, null, { timeout: 30000 });
   await pg.waitForTimeout(600);
-  // didžiausias kambarys 0 aukšte – figūra jo centre (be kliūčių aplink)
-  await pg.evaluate(() => {
-    const p = N.App.p, r = p.rooms.filter((r) => (r.level || 0) === 0 && !N.isOutdoor(r)).sort((a, b) => N.G.absArea(b.pts) - N.G.absArea(a.pts))[0];
-    const c = N.G.centroid(r.pts);
-    N.App.setCamType('third', c);
-  }).catch(async () => {
-    await pg.evaluate(() => N.App.setCamType('third'));
+  // laisva vieta 0 aukšte: į priekį ≥ 3,4 m, atgal ≥ 1,2 m, į šonus ≥ 1,1 m (be sienų ir baldų) – figūra pradeda ten, žiūri į priekį
+  await pg.evaluate(() => N.App.setCamType('third'));
+  await pg.waitForFunction(() => N.App.v3.mode === 'walk' && N.App.v3.walk.placed, null, { timeout: 20000 });
+  const free = await pg.evaluate(() => {
+    const v = N.App.v3, G = N.G;
+    const cl = (x, y, a, d) => v._clearPath([x, y], [x + Math.cos(a) * d, y + Math.sin(a) * d], 0, 32);
+    const ok = (x, y, a) => cl(x, y, a, 340) && cl(x, y, a + Math.PI, 120) && cl(x, y, a + Math.PI / 2, 110) && cl(x, y, a - Math.PI / 2, 110) && v._insideAt(x, y, 0);
+    for (const r of N.App.p.rooms.filter((q) => (q.level || 0) === 0 && !N.isOutdoor(q)).sort((a, b) => G.absArea(b.pts) - G.absArea(a.pts))) {
+      const b = G.bbox(r.pts);
+      for (let x = b.x0 + 40; x < b.x1; x += 20) for (let y = b.y0 + 40; y < b.y1; y += 20) if (G.inPoly([x, y], r.pts)) for (let k = 0; k < 8; k++) if (ok(x, y, (k * Math.PI) / 4)) return [x, y, (k * Math.PI) / 4];
+    }
+    return null;
   });
+  chk(!!free, 'rasta laisva vieta (3,4 m į priekį)', free);
+  await pg.evaluate((f) => N.App.setCamType('third', [f[0], f[1]]), free);
+  const Y0 = free[2];
   await pg.waitForFunction(() => N.App.v3.mode === 'walk' && N.App.v3.walk.placed, null, { timeout: 20000 });
   await pg.waitForTimeout(500);
   /** Simuliacija: klavišai keys (Set), sek s, žingsnis 1/60; grąžina būsenų seką ir greičius. */
@@ -55,8 +63,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     return out;
   }, [keys, sec, opt || null]);
   const settle = () => sim([], 1.2);
-  const home = await pg.evaluate(() => [N.App.v3.walk.x, N.App.v3.walk.y]);
-  const reset = () => pg.evaluate((h) => { const v = N.App.v3, w = v.walk; w.x = h[0]; w.y = h[1]; w.path = null; w.yaw = w.body = 0; w.vx = w.vy = 0; if (v._ej) { v._ej.slow = false; v._ej.jog = false; } }, home);
+  const home = await pg.evaluate((y0) => [N.App.v3.walk.x, N.App.v3.walk.y, y0], Y0);
+  const reset = () => pg.evaluate((h) => { const v = N.App.v3, w = v.walk; w.x = h[0]; w.y = h[1]; w.path = null; w.yaw = w.body = h[2]; w.vx = w.vy = 0; if (v._ej) { v._ej.slow = false; v._ej.jog = false; } }, home);
   // 1) stovint – idle
   await reset(); let r = await settle();
   chk(r[r.length - 1].g === 'idle', 'stovint – idle (kvėpavimas)', r[r.length - 1]);
@@ -106,7 +114,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const movedInTurn = tr.length ? Math.hypot(tr[tr.length - 1].x - x0, tr[tr.length - 1].y - y0) : 99;
   chk(movedInTurn < 3, 'kol sukasi – vietoje (< 3 cm)', movedInTurn.toFixed(1));
   const last = r[r.length - 1];
-  chk(Math.abs(Math.atan2(Math.sin(last.body - Math.PI), Math.cos(last.body - Math.PI))) < 0.3, 'po apsisukimo kūnas atgal (π)', last.body);
+  chk(Math.abs(Math.atan2(Math.sin(last.body - Y0 - Math.PI), Math.cos(last.body - Y0 - Math.PI))) < 0.3, 'po apsisukimo kūnas atgal (π)', last.body);
   await settle();
   // 7) pultelis
   await reset();
@@ -120,7 +128,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(r[r.length - 1].wg === 'run' && r[r.length - 1].spd > 380, 'pultelis: A – bėgimas', r[r.length - 1]);
   await settle(); await reset();
   r = await sim([], 0.5, { pad: { axes: [0, 0, 1, 0], buttons: [] } });
-  chk(r[r.length - 1].yaw > 0.8 && r[r.length - 1].spd === 0, 'pultelis: dešinė lazdelė suka žvilgsnį, nejuda', r[r.length - 1]);
+  chk(r[r.length - 1].yaw - Y0 > 0.8 && r[r.length - 1].spd === 0, 'pultelis: dešinė lazdelė suka žvilgsnį, nejuda', r[r.length - 1]);
   await settle();
   // 8) kokybė
   const q = await pg.evaluate(() => {

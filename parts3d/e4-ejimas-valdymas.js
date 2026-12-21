@@ -124,6 +124,13 @@
     return _gt;
   };
 
+  // prijungus pultelį – trumpa užuomina (N.App.toast, jei yra)
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('gamepadconnected', () => {
+      try { if (N.App && N.App.toast) N.App.toast('Pultelis prijungtas: kairė lazdelė – eiti, dešinė – dairytis, A – bėgti, X – durys, B – lėtai.'); } catch (e) { /* be užuominos */ }
+    });
+  }
+
   const _dispose = P.dispose;
   if (_dispose) P.dispose = function () {
     if (this._ej && this._ej.h) { window.removeEventListener('keydown', this._ej.h.kd); window.removeEventListener('keyup', this._ej.h.ku); }
