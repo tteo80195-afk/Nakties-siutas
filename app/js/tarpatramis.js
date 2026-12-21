@@ -159,11 +159,32 @@
     const alt = (v) => { const c = N.clone(p), Lc = N.getLevel(c, li); if (v === 'timber') Lc.ceil = 'timber'; else delete Lc.ceil; c._rev = (c._rev || 0) + 1; return N.estimate(c).total - t0; };
     return { cur, opts: [{ v: 'rc', label: t('G/b plokštė (numatyta)'), d: cur === 'rc' ? 0 : alt('rc') }, { v: 'timber', label: t('Medinės sijos su šiltinimu'), d: cur === 'timber' ? 0 : alt('timber') }] };
   }
+  /** Sparta: kainos pokytis (sąmata projekto kopijoje) skaičiuojamas ne per commit, o fone ~600 ms po paskutinio keitimo; kol
+   *  skaičiuojama – pasirinkimai be kainos, paskui skydelis perpiešiamas. Jau suskaičiuota (ta pati _rev, kainos, kalba) – iškart. */
+  let ceilT = null;
   function ceilPanelHTML(app, li) {
-    const O = ceilOptions(app.p, li);
-    if (!O) return '';
+    const p = app.p, ck = ceilCache.get(p), key = (p._rev || 0) + '|' + li + '|' + (N.PRICES_REV || 0) + '|' + (N.LANG || '');
+    let O = ck && ck.key === key ? ck.v : null, wait = false;
+    if (!O) {
+      const L = N.getLevel(p, li), sl = L && CS.slabsD(p).find((d) => d.li === li && d.kind === 'top');
+      if (!sl) return '';
+      const cur = L.ceil === 'timber' ? 'timber' : 'rc';
+      O = { cur, opts: [{ v: 'rc', label: t('G/b plokštė (numatyta)'), d: 0 }, { v: 'timber', label: t('Medinės sijos su šiltinimu'), d: 0 }] };
+      wait = true;
+      clearTimeout(ceilT);
+      ceilT = setTimeout(() => {
+        const go = () => {
+          if (app.p !== p || !document.querySelector('#pb #f-ceiltype[data-wait]')) return; // skydelis ar projektas jau kitas
+          const k2 = (p._rev || 0) + '|' + li + '|' + (N.PRICES_REV || 0) + '|' + (N.LANG || '');
+          if (k2 !== key) return; // projektas pasikeitė – naujas skydelis pats suplanuos
+          ceilOptions(p, li);
+          app.renderPanel();
+        };
+        if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 1500 }); else go();
+      }, 600);
+    }
     const m = (d) => (Math.abs(d) < 0.5 ? '' : ' (' + (d > 0 ? '+' : '−') + (N.fmtE ? N.fmtE(Math.round(Math.abs(d))) : Math.round(Math.abs(d)) + ' €') + ')');
-    return `<label class="f">${esc(t('Lubų tipas (perdanga po stogu)'))}<select id="f-ceiltype">${O.opts.map((o) => `<option value="${o.v}"${o.v === O.cur ? ' selected' : ''}>${esc(o.label + m(o.d))}</option>`).join('')}</select></label>${O.cur === 'timber' ? `<p class="mu">${esc(t('Medinės sijos C24 kas 60 cm su mineraline vata; tarpatramis tikrinamas pagal medinių sijų lentelę (kaina – prielaida, tikslinama).'))}</p>` : ''}`;
+    return `<label class="f">${esc(t('Lubų tipas (perdanga po stogu)'))}<select id="f-ceiltype"${wait ? ' data-wait="1"' : ''}>${O.opts.map((o) => `<option value="${o.v}"${o.v === O.cur ? ' selected' : ''}>${esc(o.label + m(o.d))}</option>`).join('')}</select></label>${O.cur === 'timber' ? `<p class="mu">${esc(t('Medinės sijos C24 kas 60 cm su mineraline vata; tarpatramis tikrinamas pagal medinių sijų lentelę (kaina – prielaida, tikslinama).'))}</p>` : ''}`;
   }
   function setCeil(app, v) {
     const L = N.getLevel(app.p, app.level);

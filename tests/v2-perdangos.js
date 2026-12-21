@@ -224,6 +224,8 @@ const PROGS2 = [
     return { id: tp.id, top: D.length, rc: D.every((d) => d.code === 'PER-01'), ceil: p.levels.some((l) => l.ceil), per3: e.lines.some((l) => l.id === 'PER-03') }; }));
   chk(T77a.every((x) => x.rc && !x.ceil && !x.per3) && T77a.filter((x) => x.top).length >= 20, `T77: numatytai viršutinio aukšto lubos – g/b plokštė (PER-01) visuose ${T77a.filter((x) => x.top).length} šablonuose su lubų perdanga; medinių (PER-03) nėra`, T77a.filter((x) => !x.rc || x.ceil || x.per3).map((x) => x.id).join(', '));
   await pg.evaluate(async () => { const A = N.App; A.setProject(N.normalize(N.TEMPLATES.find((t) => t.id === 'seimos-100').build()), true); if (A.showStart) A.showStart(false); A.setStep('plan'); A.select(null); await new Promise((r) => setTimeout(r, 600)); });
+  // kainos pokytis prie pasirinkimų skaičiuojamas fone (~600 ms po keitimo, tarpatramis.js) – palaukiama, kol jis parodomas
+  await pg.waitForFunction(() => { const s = document.getElementById('f-ceiltype'); return !s || !s.hasAttribute('data-wait'); }, null, { timeout: 8000 }).catch(() => {});
   const T77 = await pg.evaluate(async () => {
     const A = N.App, S = N.Core.Structure, sel = document.getElementById('f-ceiltype');
     if (!sel) return { none: true };
