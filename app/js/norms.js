@@ -2699,4 +2699,6 @@
     levelArea: CA.levelArea, check, checklist, stateCounts, STATES: STATE, siteKnown, reportCSV, reportHTML, roomHeights, energy, classify: (m) => { const r = classify(m); return { cls: r.cls[0], failA: r.failA }; }, insulAuto, STR_ENERGY: STR_A, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
   // U lentelės šilumos nuostoliams pagal patalpas (engineering.js, EN 12831) – tos pačios reikšmės kaip energiniame naudingume
   N.Norms.U = { win: U_WIN, winOf: U_WIN_OF, door: U_DOOR, floorF: FLOOR_F, psiFound: PSI_FOUND, bridge: DT_BRIDGE, vo: STR_A.vo, fanW: STR_A.fanModel, eta: 0.8, nInf: (recup) => (recup ? STR_A.n50Model.recup : STR_A.n50Model.natural) / 20, str: STR_A, hdd: HDD, seasonH: SEASON_H, qInt: 2.5, aT: 4 };
+  /** Sparta: šildymo ir pamatų palyginimai skaičiuojami fone (extBlock „Skaičiuojama…“); testams ir eksportui – suskaičiuoti iškart. */
+  N.Norms.primeExt = (p) => { C.heatings(p); C.foundations(p); };
 })();

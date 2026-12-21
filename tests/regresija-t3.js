@@ -84,6 +84,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     // 3. kortelė ir lentelės tekstai
     const panel = N.Norms.ui.panel({ p: t.q });
     chk(!/A\+\+ ≤ 0,25/.test(panel) && /C1 &lt; 0,30|C1 < 0,30/.test(panel) && /C2 ≤ 0,70/.test(panel), 'kortelėje „A++: C1 < 0,30, C2 ≤ 0,70“, be „A++ ≤ 0,25“');
+    if (N.Norms.primeExt) N.Norms.primeExt(t.q); // sparta: palyginimai skaičiuojami fone – testui iškart
     const ext = N.Norms.ui.extBlock({ p: t.q });
     chk(/daugiau nei 50 %/.test(ext) && !/A\+\+ reikia ≥ 50/.test(ext), 'šildymo lentelėje „A++ reikia daugiau nei 50 %“');
 

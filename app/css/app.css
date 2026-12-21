@@ -811,3 +811,7 @@ body.p-norooms #v3 .v3bar>:not(#v3fit):not(#v3big),body.p-norooms #v3pop{display
 /* kritikas 3: antraštė telpa 1600 px pločio ekrane – „Viduje · 1 aukštas“ nenukerpamas */
 @media(max-width:1700px){.saved{display:none}#mbtn .tx{display:none}.pname{max-width:230px}}
 @media(max-width:1700px) and (min-width:1501px){.where{min-width:170px}}
+/* kritikas 3 (6): netelpanti įrankių juosta – matoma plona slinkties juosta (ne „nukirpta“), grupės suskleidžiamos rankiniu būdu */
+.lcol{scrollbar-width:thin!important;scrollbar-color:var(--line) transparent}
+.lcol::-webkit-scrollbar{width:6px}.lcol::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+@media (max-height:1100px){#dock button{min-height:46px;gap:2px}}

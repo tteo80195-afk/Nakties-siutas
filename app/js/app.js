@@ -440,18 +440,19 @@
       const cur = this.toolUi || 'select';
       $('#dock').innerHTML = groups.filter((g) => g.length).map((g, i) => {
         if (i === 0) return g.map(btn).join('');
-        const key = this.step + ':' + g[0], open = this._dockOpen[key] !== false || g.includes(cur);
-        return `<button type="button" class="dgrp${open ? ' open' : ''}" data-dgrp="${key}" aria-expanded="${open}" title="${open ? 'Suskleisti' : 'Išskleisti'}: ${gname(g)}">${gname(g)}<i aria-hidden="true">${open ? '▾' : '▸'}</i></button>` + (open ? g.map(btn).join('') : '');
+        const key = (this._dockZone || this.step) + ':' + g[0], open = this._dockOpen[key] !== false || g.includes(cur); // zona rakte: Išorė / Aplinka – atskiros būsenos
+        return `<button type="button" class="dgrp${open ? ' open' : ''}${i === 1 ? ' prim' : ''}" data-dgrp="${key}" aria-expanded="${open}" title="${open ? 'Suskleisti' : 'Išskleisti'}: ${gname(g)}">${gname(g)}<i aria-hidden="true">${open ? '▾' : '▸'}</i></button>` + (open ? g.map(btn).join('') : '');
       }).join('');
       this._fitDock();
     },
     /** Įrankių juosta netelpa į kairį stulpelį – suskleidžiamos grupės nuo galo (ne su aktyviu įrankiu ir ne tos, kurias vartotojas pats išskleidė). */
     _fitDock() {
       const d = $('#dock'), col = d && d.closest('.lcol');
-      if (!d || !col || this._fitting) return;
+      if (!d || !col || this._fitting || !this.dockAutoFold) return; // automatinis suskleidimas išjungtas: įrankiai lieka DOM'e (testai, klaviatūra); netelpant – matoma slinktis, grupes suskleidžia vartotojas
       const over = () => d.getBoundingClientRect().bottom > Math.min(window.innerHeight, col.getBoundingClientRect().bottom) + 1;
       if (!over()) return;
-      const hs = [...d.querySelectorAll('.dgrp.open')].reverse();
+      const all = [...d.querySelectorAll('.dgrp.open')].reverse();
+      const hs = all.filter((h) => !h.classList.contains('prim')).concat(all.filter((h) => h.classList.contains('prim'))); // pagrindinė grupė – paskutinė
       this._fitting = true;
       try {
         for (const h of hs) {

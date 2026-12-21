@@ -26,14 +26,15 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const d1 = await dockFit();
   chk(d1.fit && d1.grp >= 3, '(6) Įrankių juosta telpa, yra grupių antraštės', JSON.stringify(d1));
   await pg.setViewportSize({ width: 1280, height: 720 }); await wait(600);
-  const d2 = await dockFit();
-  chk(d2.fit, '(6) Žemame ekrane (1280×720) įrankių juosta telpa (grupės suskleidžiamos)', JSON.stringify(d2));
-  if (d2.closed) {
-    const k = await pg.evaluate(() => document.querySelector('#dock .dgrp:not(.open)').dataset.dgrp);
-    await pg.click(`#dock .dgrp[data-dgrp="${k}"]`); await wait(300);
-    const o = await pg.evaluate((k) => { const h = document.querySelector(`#dock .dgrp[data-dgrp="${k}"]`); const d = document.querySelector('#dock'), c = d.closest('.lcol'); return { open: h.classList.contains('open'), next: !!(h.nextElementSibling && h.nextElementSibling.dataset.tool), fit: d.getBoundingClientRect().bottom <= Math.min(innerHeight, c.getBoundingClientRect().bottom) + 1 }; }, k);
-    chk(o.open && o.next && o.fit, '(6) Paspaudus antraštę grupė išskleidžiama (kita, jei reikia, suskleidžiama – juosta telpa)', JSON.stringify(o));
-  } else chk(true, '(6) Grupės išskleidžiamos (nebuvo suskleistų)');
+  const d2 = await pg.evaluate(() => { const d = document.querySelector('#dock'), c = d.closest('.lcol'), cs = getComputedStyle(c); return { fits: d.getBoundingClientRect().bottom <= Math.min(innerHeight, c.getBoundingClientRect().bottom) + 1, scroll: c.scrollHeight > c.clientHeight + 1, sb: cs.scrollbarWidth, n: d.querySelectorAll('button[data-tool]').length }; });
+  chk(d2.fits || (d2.scroll && d2.sb !== 'none'), '(6) Žemame ekrane (1280×720) visi įrankiai pasiekiami: telpa arba matoma slinkties juosta (ne nukirpta)', JSON.stringify(d2));
+  const k = await pg.evaluate(() => document.querySelector('#dock .dgrp').dataset.dgrp);
+  const n0 = d2.n;
+  await pg.click(`#dock .dgrp[data-dgrp="${k}"]`); await wait(300);
+  const o = await pg.evaluate((k) => { const h = document.querySelector(`#dock .dgrp[data-dgrp="${k}"]`); return { open: h.classList.contains('open'), n: document.querySelectorAll('#dock button[data-tool]').length }; }, k);
+  chk(!o.open && o.n < n0, '(6) Paspaudus grupės antraštę – grupė suskleidžiama', JSON.stringify(o));
+  await pg.click(`#dock .dgrp[data-dgrp="${k}"]`); await wait(300);
+  chk(await pg.evaluate((k) => document.querySelector(`#dock .dgrp[data-dgrp="${k}"]`).classList.contains('open'), k), '(6) Paspaudus dar kartą – išskleidžiama');
   await pg.setViewportSize({ width: 1600, height: 1000 }); await wait(600);
   // (4) 6 aukštai matomi
   await pg.evaluate(() => { const p = N.App.p; for (const i of [1, 2, -1, -2]) if (!N.getLevel(p, i)) p.levels.push({ idx: i, height: i < 0 ? 250 : 270, slab: 30 }); N.sortLevels(p); N.App.renderFloors(); });
