@@ -4237,12 +4237,12 @@ const ISO_GLSL = `
 `;
 /** Parametrai pagal paviršiaus rūšį: m – makro dėmių amplitudė, s – lietaus dryžių, g – purslų zonos tamsinimas, sc – dėmių mastelis. */
 const ISO_WEATHER = {
-  plaster: { m: 0.06, s: 0.08, g: 0.75, sc: 1.0 },
-  brick: { m: 0.10, s: 0.07, g: 0.55, sc: 0.8 },
-  stone: { m: 0.07, s: 0.05, g: 0.45, sc: 0.8 },
-  sidingH: { m: 0.11, s: 0.14, g: 0.5, sc: 1.2, board: 'y' },
-  sidingV: { m: 0.11, s: 0.14, g: 0.5, sc: 1.2, board: 'x' },
-  panel: { m: 0.04, s: 0.05, g: 0.3, sc: 1.0 },
+  plaster: { m: 0.06, s: 0.04, g: 0.75, sc: 1.0 },
+  brick: { m: 0.10, s: 0.035, g: 0.55, sc: 0.8 },
+  stone: { m: 0.07, s: 0.03, g: 0.45, sc: 0.8 },
+  sidingH: { m: 0.11, s: 0.07, g: 0.5, sc: 1.2, board: 'y' },
+  sidingV: { m: 0.11, s: 0.07, g: 0.5, sc: 1.2, board: 'x' },
+  panel: { m: 0.04, s: 0.03, g: 0.3, sc: 1.0 },
   rooftile: { m: 0.075, s: 0.05, g: 0, sc: 1.3, roof: 1 },
   seam: { m: 0.03, s: 0.05, g: 0, sc: 1.6, roof: 1 },
 };
@@ -5389,13 +5389,43 @@ function isoMetal(color, o) {
      o.gpanel: 'ribbed' (numatytoji, M rievės) | 'flat' | 'cassette' | 'lribbed'; o.gwin: 0 | 1 (stiklo juosta antroje nuo viršaus plokštėje) */
   function isoGarageDoor(grp, o, D, col, zc) {
     const w = D.w, h = D.h, z = zc;
-    const gm = o.gwood ? MATS.wood(col) : plain(col, { roughness: 0.55, metalness: 0.15 }), gd = plain(new T.Color(col).multiplyScalar(0.55).getStyle(), { roughness: 0.6 }); // o.gwood – medžio imitacija (FABLE: Auksinis ąžuolas, Riešutas)
+    const gm = o.gwood || o.type === 'garage-wood' || o.type === 'garage-swing' && o.gwood ? MATS.wood(o.type === 'garage-wood' && !o.gwood ? '#a9783f' : col) : plain(col, { roughness: 0.55, metalness: 0.15 }), gd = plain(new T.Color(col).multiplyScalar(0.55).getStyle(), { roughness: 0.6 }); // o.gwood – medžio imitacija (FABLE: Auksinis ąžuolas, Riešutas)
     const dark = plain('#26282b', { roughness: 0.6 }), seal = plain('#111214', { roughness: 0.95 });
     const bx = (mat, x0, y0, z0, x1, y1, z1) => { const m = new T.Mesh(new T.BoxGeometry(Math.max(1e-3, x1 - x0), Math.max(1e-3, y1 - y0), Math.max(1e-3, z1 - z0)), mat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); grp.add(m); return m; };
-    const style = o.gpanel || 'ribbed', n = Math.max(3, Math.round((h - 0.1) / 0.5)), hp = (h - 0.12) / n, y00 = 0.02, tk = 0.042;
+    const ty = o.type || 'garage', gwinN = ty === 'garage-win' ? 2 : o.gwin;
+    if (ty === 'garage-roller') { // ritininiai vartai: horizontalios aliuminio lamelės, ritinio dėžė virš angos, šoniniai kreiptuvai
+      const nl = Math.max(8, Math.round(h / 0.058)), sl = h / nl;
+      for (let i = 0; i < nl; i++) { bx(gm, -w / 2 + 0.03, i * sl, z - 0.012, w / 2 - 0.03, (i + 1) * sl - 0.004, z + 0.012); if (i % 7 === 3) bx(MATS.glass(), -w / 2 + 0.2, i * sl + 0.012, z + 0.011, -w / 2 + 0.22, (i + 1) * sl - 0.012, z + 0.013); }
+      bx(gd, -w / 2 - 0.06, 0, z - 0.06, -w / 2 + 0.03, h + 0.26, z + 0.06); bx(gd, w / 2 - 0.03, 0, z - 0.06, w / 2 + 0.06, h + 0.26, z + 0.06);
+      bx(gd, -w / 2 - 0.06, h, z - 0.2, w / 2 + 0.06, h + 0.27, z + 0.08);                   // ritinio dėžė
+      bx(seal, -w / 2 + 0.03, 0, z - 0.02, w / 2 - 0.03, 0.03, z + 0.02);
+      bx(MATS.chrome(), -0.05, 0.2, z + 0.013, 0.05, 0.215, z + 0.026);
+      return true;
+    }
+    if (ty === 'garage-swing') { // dvivėriai varstomi: dvi lentų (arba plokščių) varčios, vyriai, kvadratinės rankenos
+      const fw = 0.07, lw = (w - 0.06) / 2, nb = Math.max(4, Math.round(lw / 0.12)), bw = (lw - 2 * fw) / nb;
+      for (let k = 0; k < 2; k++) {
+        const x0 = -w / 2 + 0.03 + k * lw, x1 = x0 + lw;
+        bx(gd, x0, 0.02, z - 0.03, x1, 0.02 + fw, z + 0.03); bx(gd, x0, h - fw, z - 0.03, x1, h, z + 0.03); bx(gd, x0, 0.02, z - 0.03, x0 + fw, h, z + 0.03); bx(gd, x1 - fw, 0.02, z - 0.03, x1, h, z + 0.03);
+        for (let i = 0; i < nb; i++) bx(gm, x0 + fw + i * bw + 0.004, 0.02 + fw, z - 0.012, x0 + fw + (i + 1) * bw - 0.004, h - fw, z + 0.016);
+        bx(gd, x0 + fw, 0.02 + fw + (h - 2 * fw) * 0.45, z + 0.014, x1 - fw, 0.02 + fw + (h - 2 * fw) * 0.45 + 0.05, z + 0.024); // skersinė
+        for (const yy of [0.35, h - 0.35]) bx(MATS.metal('#2b2d30'), k ? x1 - 0.02 : x0 - 0.0, yy, z + 0.03, k ? x1 + 0.0 : x0 + 0.02, yy + 0.12, z + 0.045); // vyriai
+      }
+      bx(dark, -w / 2 - 0.04, 0, z - 0.05, -w / 2 + 0.03, h + 0.06, z + 0.05); bx(dark, w / 2 - 0.03, 0, z - 0.05, w / 2 + 0.04, h + 0.06, z + 0.05); bx(dark, -w / 2 - 0.04, h, z - 0.05, w / 2 + 0.04, h + 0.06, z + 0.05);
+      bx(MATS.chrome(), -0.1, 0.95, z + 0.03, -0.07, 1.15, z + 0.045); bx(MATS.chrome(), 0.07, 0.95, z + 0.03, 0.1, 1.15, z + 0.045);
+      return true;
+    }
+    const style = o.gpanel || (ty === 'garage-wood' ? 'lribbed' : 'ribbed'), n = Math.max(3, Math.round((h - 0.1) / 0.5)), hp = (h - 0.12) / n, y00 = 0.02, tk = 0.042;
     for (let i = 0; i < n; i++) {
       const y0 = y00 + hp * i, y1 = y00 + hp * (i + 1) - 0.008;
-      if (o.gwin && i === n - 2) {
+      if (gwinN === 2 && i === n - 1) { // langeliai: viršutinėje plokštėje – atskiri stikliniai langeliai su rėmeliais
+        bx(gm, -w / 2 + 0.03, y0, z - tk / 2, w / 2 - 0.03, y0 + 0.07, z + tk / 2); bx(gm, -w / 2 + 0.03, y1 - 0.07, z - tk / 2, w / 2 - 0.03, y1, z + tk / 2);
+        const nw = Math.max(3, Math.round(w / 0.55)), gw = (w - 0.06) / nw;
+        for (let k = 0; k <= nw; k++) bx(gm, -w / 2 + 0.03 + k * gw - 0.035, y0 + 0.07, z - tk / 2, -w / 2 + 0.03 + k * gw + 0.035, y1 - 0.07, z + tk / 2);
+        for (let k = 0; k < nw; k++) { const gl = bx(MATS.glass(), -w / 2 + 0.03 + k * gw + 0.035, y0 + 0.07, z - 0.006, -w / 2 + 0.03 + (k + 1) * gw - 0.035, y1 - 0.07, z + 0.006); gl.castShadow = false; }
+        continue;
+      }
+      if (o.gwin === 1 && i === n - 2) {
         // stiklo juosta: rėmas + 4 stiklai
         bx(gm, -w / 2 + 0.03, y0, z - tk / 2, w / 2 - 0.03, y0 + 0.05, z + tk / 2);
         bx(gm, -w / 2 + 0.03, y1 - 0.05, z - tk / 2, w / 2 - 0.03, y1, z + tk / 2);

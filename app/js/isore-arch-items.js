@@ -31,4 +31,16 @@
     App.commit = function () { try { if (this.p) A.syncDoors(this.p); } catch (e) { console.warn('balkono durys', e); } return c0.apply(this, arguments); };
     App._isoreDoors = true;
   });
+
+  /* ---------- Garažo vartų tipai (durų įrankis: „Durys“ → garažo vartai): kaina per N.DOOR_TYPES.price (core/openings.js) ---------- */
+  if (N.DOOR_TYPES) {
+    const GT = {
+      'garage-win': { name: 'Garažo vartai segmentiniai su langeliais', en: 'Sectional garage door with windows', price: 'DUR-08', mult: 1.12, w: 250, h: 210 },
+      'garage-wood': { name: 'Garažo vartai segmentiniai, medžio imitacija', en: 'Sectional garage door, wood effect', price: 'DUR-08', mult: 1.3, w: 250, h: 210 },
+      'garage-roller': { name: 'Garažo vartai ritininiai (aliuminio lamelės)', en: 'Roller garage door (aluminium slats)', price: 'DUR-08', mult: 0.95, w: 250, h: 210 }, // prielaida – tikslinama: atskiro KAINOS kodo nėra (→ K)
+      'garage-swing': { name: 'Garažo vartai dvivėriai varstomi, su automatika', en: 'Double swing garage door with opener', price: 'NAM-GAR-02-O', mult: 1, w: 250, h: 210 },
+    };
+    Object.entries(GT).forEach(([k, d]) => { if (!N.DOOR_TYPES[k]) N.DOOR_TYPES[k] = { name: d.name, ext: true, price: d.price, mult: d.mult, w: d.w, h: d.h, style: 'garage' }; if (en) en[d.name] = d.en; });
+  }
 })();
+
