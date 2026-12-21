@@ -68,3 +68,5 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 - Nauji tipai su 3D ir 3 kainų lygiais: orkaitė, kaitlentė, gartraukis, indaplovė, kavos aparatas, virtuvės plautuvė, maišytuvas, lietaus dušas, išmanus klozetas, radiatorius (po 6–8 stiliai, NAM-* kodai iš KAINOS).
 - Testai: interjeras 20/22 – dvi raudonos NE mano ir buvo jau prieš tai (katalogas-variantai: sk-robotas be kainos šaltinio; virtuve: sąmatos eilutės) → KAINOS / FABLE / P.
 - → P: galima sulieti.
+- 3 partija: užuolaidos (10 rūšių) ir žaliuzės (9) su 3D; nauji tipai su 3D ir 3 kainų lygiais: muzikos instrumentai (8), biblioteka (6, NAM-BIB-01), katilinė/šildymas (8, NAM-SIL-01), žaidimų stalai (8, NAM-POK/ZAI), skalbimo zona (7, NAM-SKA-01), sandėliavimas (7, NAM-SAN-02), seifai/gesintuvas (5), oro priežiūra (6). Kainos be NAM kodo – iš artimiausio kodo × koeficientas (prielaida – tikslinama).
+- → P: galima sulieti.
