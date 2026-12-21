@@ -14,7 +14,7 @@
     "test:aplinka": "node tools/test-sritis.js aplinka",
     "test:kainos": "node tools/test-sritis.js kainos",
     "test:variantai": "node tools/test-sritis.js variantai",
-    "test:kokybe": "node tools/test-sritis.js kokybe"
+    "test:kokybe": "node tests/kokybe/run.js"
   },
   "keywords": [],
   "author": "",
