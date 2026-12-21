@@ -1,0 +1,80 @@
+{
+ "high-svetaine": {
+  "ms": 5,
+  "calls": 474,
+  "tris": 192994,
+  "contrast": 7.02
+ },
+ "high-vonia": {
+  "ms": 5,
+  "calls": 275,
+  "tris": 139580,
+  "contrast": 1.68
+ },
+ "high-laiptai": {
+  "ms": 6,
+  "calls": 461,
+  "tris": 206298,
+  "contrast": 2.29
+ },
+ "high-vakaras": {
+  "ms": 5,
+  "calls": 474,
+  "tris": 196218,
+  "contrast": 5.91,
+  "lamps": 10,
+  "sh": 2
+ },
+ "med-svetaine": {
+  "ms": 4,
+  "calls": 474,
+  "tris": 192994,
+  "contrast": 7.27
+ },
+ "med-vonia": {
+  "ms": 5,
+  "calls": 280,
+  "tris": 141562,
+  "contrast": 1.77
+ },
+ "med-laiptai": {
+  "ms": 4,
+  "calls": 461,
+  "tris": 206298,
+  "contrast": 2.25
+ },
+ "med-vakaras": {
+  "ms": 4,
+  "calls": 474,
+  "tris": 196218,
+  "contrast": 3.27,
+  "lamps": 10,
+  "sh": 1
+ },
+ "low-svetaine": {
+  "ms": 3,
+  "calls": 476,
+  "tris": 170546,
+  "contrast": 5.55
+ },
+ "low-vonia": {
+  "ms": 4,
+  "calls": 280,
+  "tris": 141562,
+  "contrast": 1.65
+ },
+ "low-laiptai": {
+  "ms": 3,
+  "calls": 461,
+  "tris": 206714,
+  "contrast": 1.95
+ },
+ "low-vakaras": {
+  "ms": 4,
+  "calls": 474,
+  "tris": 196458,
+  "contrast": 5.24,
+  "lamps": 10,
+  "sh": 0
+ }
+}

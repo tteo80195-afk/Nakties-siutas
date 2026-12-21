@@ -14061,11 +14061,11 @@ vec3 NamasAgX( vec3 color ) {
 
   // vidaus parametrai pagal kokybės lygį (Žemoje nėra SSAO – aplinkos šviesa kiek stipresnė, kad kampai nebūtų juodi)
   const IN = {
-    // env – dangaus IBL daugiklis; probe – kai aplinka jau vidaus zondas (P, Vidutinė / Aukšta): jis pats tamsesnis, todėl beveik nemažinamas
+    // env – dangaus IBL daugiklis; probe – kai aplinka jau kambario zondas (jis užfiksuotas jau patamsintame kambaryje, todėl beveik nemažinamas)
     // ACES (Vidutinė / Aukšta, apdorojimo pase) šviesias dėmes suspaudžia švelniai – saulę galima kelti nepersišviečiant
-    low: { env: 0.32, probe: 1, hemi: 0.4, sun: 3.1, exp: 1.05, bounce: 0.7, nb: 1.6 },
-    med: { env: 0.38, probe: 0.4, hemi: 0.38, sun: 2.8, exp: 1.25, bounce: 0.8, nb: 1.4 },
-    high: { env: 0.38, probe: 0.38, hemi: 0.36, sun: 2.9, exp: 1.25, bounce: 0.85, nb: 1.2 },
+    low: { env: 0.34, probe: 1, hemi: 0.5, sun: 3.1, exp: 1.12, bounce: 0.7, nb: 1.6 },
+    med: { env: 0.38, probe: 0.8, hemi: 0.38, sun: 2.8, exp: 1.25, bounce: 0.8, nb: 1.4 },
+    high: { env: 0.38, probe: 0.62, hemi: 0.36, sun: 2.9, exp: 1.25, bounce: 0.85, nb: 1.2 },
   };
   N.GV_INTERIOR = IN;
   const BOUNCE = new T.Color('#f0cfa4'); // šilta atšvaitų spalva (medinės grindys, saulė)
@@ -14295,6 +14295,7 @@ vec3 NamasAgX( vec3 color ) {
   /* ---------- Valanda „saulė pro langus“ (kaip P walkSunHour, bet dėmės ryškumas svarbiau) ----------
    * Balas = Σ lango plotas × saulės kryptis į langą × sin(aukštis) (grindų apšvieta) × gylio daugiklis; saulė 18–50°, pirmenybė ~32°.
    * P walkSunHour rinkdavosi ~7 val. (saulė 15°) – dėmė ilga, bet blanki (apšvieta ∝ sin 15° = 0,26). */
+  const wsh0 = P.walkSunHour;
   P._gvSunHour = function () {
     const p = this.p, w = this.walk;
     if (!p || !w || !w.placed) return null;
@@ -14323,8 +14324,56 @@ vec3 NamasAgX( vec3 color ) {
       sc *= Math.sin((sv.alt * Math.PI) / 180) * (1 - Math.abs(sv.alt - 32) / 45);
       if (sc > 0 && (!best || sc > best.s)) best = { s: sc, h };
     }
-    return best ? best.h : (this.walkSunHour ? this.walkSunHour() : null);
+    return best ? best.h : wsh0 ? wsh0.call(this) : null;
   };
+  // P setMode('walk') parenka valandą per walkSunHour – naudojama ši (ryškesnė dėmė)
+  P.walkSunHour = function () { return this._gvSunHour(); };
+
+  /* ---------- Atspindžiai viduje: kambario zondas (plytelės, stiklas, chromas atspindi kambarį, ne dangų) ----------
+   * P zondas (e3-grafika.js) – vienas aukštui, namo centre, Vidutinė / Aukšta. Aukštoje: zondas kambario centre (perkuriamas įėjus
+   * į kitą kambarį – 6 × 128 px piešimai, vienąkart). Žemoje zondo nėra (silpnam kompiuteriui – be trūkčiojimo įeinant). */
+  P._gvRoom = function () {
+    const p = this.p, w = this.walk;
+    if (!p || !w || !w.placed) return null;
+    return p.rooms.find((q) => q.level === w.level && !N.isOutdoor(q) && q.pts && q.pts.length >= 3 && N.G.inPoly([w.x, w.y], q.pts)) || null;
+  };
+  { const pe = P._probeEnv; if (typeof pe === 'function') P._probeEnv = function () {
+    const g = this._gv, Q = N.GFX_LEVELS, q = Q && Q[this.gfxLevel];
+    this._gvProbeRoom = null;
+    if (!(g && g.k > 0.5 && q && this.gfxLevel === 'high')) return pe.apply(this, arguments);
+    const rm = this._gvRoom(), k0 = this._envKey;
+    this._gvProbeRoom = rm;
+    this._envKey = (k0 || '') + '#' + (rm ? rm.id || this.p.rooms.indexOf(rm) : '');
+    try { return pe.apply(this, arguments); } finally { this._envKey = k0; }
+  }; }
+  { const pm = P._probeMake; if (typeof pm === 'function') P._probeMake = function () {
+    const rm = this._gvProbeRoom;
+    if (!rm) return pm.apply(this, arguments);
+    const b = N.G.bbox(rm.pts);
+    if (!b || !isFinite(b.x0)) return pm.apply(this, arguments);
+    // kambario centroidas (L formos kambariams – artimiausias vidaus taškas nuo stačiakampio centro)
+    let cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+    if (!N.G.inPoly([cx, cy], rm.pts)) { cx = this.walk.x; cy = this.walk.y; }
+    this._bbox = () => ({ x0: cx, x1: cx, y0: cy, y1: cy, w: 0, h: 0 });
+    try { return pm.apply(this, arguments); } finally { delete this._bbox; }
+  }; }
+
+  /* ---------- SSAO tik aplinkos šviesai (apytiksliai) ----------
+   * P sudėjimo pasas (e3-grafika.js COMP_FS) AO daugina visą spalvą – saulės dėmė kampe irgi patamsėja. Čia (vieną kartą, sukūrus
+   * pasus) AO silpninamas šviesiose vietose (tiesioginė šviesa): kampai ir tarpai po baldais tamsūs, dėmė lieka ryški. */
+  { const pi = P._postInit; if (typeof pi === 'function') P._postInit = function () {
+    const pp = pi.apply(this, arguments);
+    const m = pp && pp.compP && pp.compP.m;
+    if (m && !m.userData.gvAo) {
+      m.userData.gvAo = true;
+      const a = 'if (aoK > 0.0) { float a = texture2D(tAo, vUv).r; c *= mix(1.0, a, aoK); }';
+      if (m.fragmentShader.includes(a)) {
+        m.fragmentShader = m.fragmentShader.replace(a, 'if (aoK > 0.0) { float a = texture2D(tAo, vUv).r; float lu = dot(c, vec3(0.2126, 0.7152, 0.0722)) * toneMappingExposure; c *= mix(1.0, a, aoK * (1.0 - 0.75 * smoothstep(0.9, 3.0, lu))); }');
+        m.needsUpdate = true;
+      }
+    }
+    return pp;
+  }; }
 })();
 
 /* ================= ĖJIMAS 33: figūros eisenos būsenos, ranka prie durų rankenos, kokybės lygiai, žingsnių įvykiai =================
