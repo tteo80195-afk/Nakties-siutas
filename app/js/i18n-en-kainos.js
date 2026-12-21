@@ -205,6 +205,9 @@
     "Granulių katilas": "Pellet boiler",
     "Dujinis kondensacinis katilas": "Condensing gas boiler",
     "Elektrinis katilas": "Electric boiler",
+    "Rinka LT, €/val.": "LT market, €/h",
+    "Valandos: sąmata {a} val. = grafikas {b} val.": "Hours: estimate {a} h = schedule {b} h",
+    "Rinkos tarifai – preliminarūs intervalai (kaina užsakovui su PVM); ✓ – įkainis intervale, ↑ / ↓ – virš / žemiau. Šaltiniai – užvedus pelę ant intervalo.": "Market rates – preliminary ranges (client price incl. VAT); ✓ – rate within the range, ↑ / ↓ – above / below. Sources – hover over the range.",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

@@ -30,7 +30,7 @@ const SHOT = async () => { // visada 960 × 540 → 480 × 270: nepriklauso nuo 
   r.setPixelRatio(1); r.setSize(960, 540, false); v.cam.aspect = 960 / 540; v.cam.updateProjectionMatrix(); if (v.mode === 'walk') v._applyWalkCam();
   const c0 = document.createElement('canvas'); c0.width = 480; c0.height = 270;
   const fig = v._figPre ? v._figPre() : null;
-  try { r.render(v.scene, v.cam); c0.getContext('2d').drawImage(r.domElement, 0, 0, 480, 270); } finally { if (fig) v.scene.remove(fig); r.setPixelRatio(pr); r.setSize(old.x, old.y, false); v.cam.aspect = asp; v.cam.updateProjectionMatrix(); }
+  try { (v._renderMain ? v._renderMain() : v.renderer.render(v.scene, v.cam)); /* tikras kadro kelias su apdorojimu (SSAO, bloom, ACES, FXAA – e3-grafika.js _post) */ c0.getContext('2d').drawImage(r.domElement, 0, 0, 480, 270); } finally { if (fig) v.scene.remove(fig); r.setPixelRatio(pr); r.setSize(old.x, old.y, false); v.cam.aspect = asp; v.cam.updateProjectionMatrix(); }
   return c0.toDataURL('image/jpeg', 0.85);
 };
 const DIFF = async ({ a, b }) => {
@@ -58,6 +58,7 @@ const DIFF = async ({ a, b }) => {
   let wrote = 0;
   for (const id of TPLS) {
     await L.openTpl(pg, id);
+    await pg.evaluate(() => { const v = N.App.v3; if (v.setQuality) v.setQuality('med'); });
     await pg.waitForFunction(() => !N.App.v3._compiling, null, { timeout: 30000 }).catch(() => {});
     const views = {
       virsus: () => { N.App.setCamType('top'); const v = N.App.v3; v.fitView(); v.orbit.theta = 0.62; v.orbit.phi = 0.35; v._applyOrbit(); },

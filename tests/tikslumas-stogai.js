@@ -159,8 +159,8 @@ srv.listen(0, async () => {
   const r63 = await pg.evaluate(() => {
     const out = {};
     const grad = (f) => Math.atan(Math.hypot(f.pl.a, f.pl.b)) * 180 / Math.PI; // tikrasis plokštumos nuolydis iš geometrijos
-    // atskiras vienšlaitis 45° virš garažo (pagrindinis – dvišlaitis 35°)
-    const p = __mk([[[0, 0], [1000, 0], [1000, 1000], [0, 1000]], [[1000, 0], [1600, 0], [1600, 600], [1000, 600]]], { type: 'gable', pitch: 35, overhang: 50, cover: 'roof-seam-graphite' }, { roofs: [{ id: 'rfS', rooms: ['k1'], type: 'shed', pitch: 45, overhang: 30 }] });
+    // atskiras vienšlaitis 45° virš garažo (pagrindinis – dvišlaitis 45°: priestato kraigas turi likti ≥ 25 cm žemiau pagrindinio – kritikas 31, RoofGeo ridgeAdjusted)
+    const p = __mk([[[0, 0], [1000, 0], [1000, 1000], [0, 1000]], [[1000, 0], [1600, 0], [1600, 600], [1000, 600]]], { type: 'gable', pitch: 45, overhang: 50, cover: 'roof-seam-graphite' }, { roofs: [{ id: 'rfS', rooms: ['k1'], type: 'shed', pitch: 45, overhang: 30 }] });
     const part = N.RoofGeo.model(p).roofs.find((r) => r.id === 'rfS');
     out.partEff = N.RoofGeo.effPitch(p.roofs[0], true);
     out.partGeo = part.faces.map(grad);
