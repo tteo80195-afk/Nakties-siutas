@@ -208,12 +208,15 @@
   }
 
   S.html = html;
+  S.repaint = repaint;
   S.open = function (app, tab) {
     app = app || N.App;
     if (!app || !app.p || !app.dialog) return;
     css();
     cur.app = app;
     cur.tab = TABS.includes(tab) ? tab : TABS.includes(cur.tab) ? cur.tab : 'wall';
+    const dl = document.getElementById('dlg');
+    if (dl && dl.open && dl.querySelector('.statyb')) { repaint(); return; } // jau atidarytas – tik perpiešiamas (kitas skirtukas ar pasikeitęs projektas)
     app.dialog(html(app.p, cur.tab));
   };
 
