@@ -4,7 +4,7 @@
 (function () {
   const N = (window.N = window.N || {});
   if (!N.ITEMS || !N.IsoreArch) return;
-  const A = N.IsoreArch, TYPES = ['bay', 'balcony', 'juliet', 'porch'];
+  const A = N.IsoreArch, TYPES = ['bay', 'balcony', 'juliet', 'porch'], CODE = { bay: 'ARCH-01 €/m²', balcony: 'ARCH-03 €/m²', juliet: 'ARCH-04 €/m', porch: 'ARCH-12 €/vnt' };
   N.FURN_EXT = N.FURN_EXT || {};
   N.FURN_EXT.archMarker = function () { /* geometriją piešia parts3d/isore-arch.js */ };
   const en = (N.I18N && N.I18N.en) || null;
@@ -16,7 +16,7 @@
       const id = 'arch-' + tp + '-' + v.id, name = T.name + ' – ' + v.name;
       N.ITEMS[id] = {
         id, name, grp: 'Architektūra', w: v.p.w != null ? v.p.w : T.w, d: v.p.d != null ? v.p.d : T.d, h: v.p.h != null ? v.p.h : T.h,
-        model: 'archMarker', sym: 'rect', outdoor: true, mult: 1, colors: null, sockets: 0, arch: { type: tp, variant: v.id }, kw: 'architektura priestatas ' + T.name.toLowerCase(),
+        model: 'archMarker', sym: 'rect', outdoor: true, mult: 1, colors: null, sockets: 0, arch: { type: tp, variant: v.id }, noPrice: 'kaina skaičiuojama sąmatoje kaip priestatas pagal matmenis (' + CODE[tp] + ', KAINOS)', kw: 'architektura priestatas ' + T.name.toLowerCase(),
       };
       if (en) en[name] = T.en + ' – ' + v.en;
     });

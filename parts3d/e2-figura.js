@@ -375,8 +375,15 @@
         const ahead = f.dur > 0 ? (loco ? (1 - sf) * stepLen * 0.5 : 0) : Math.max(0, 1 - f.t) * sf * 2 * stepLen + (1 - sf) * stepLen;
         const h = footHome(S, X, Z, side, H, ahead, mdx, mdz), tx = h.x, tz = h.z;
         if (Math.hypot(tx - f.rx, tz - f.rz) > 0.01) {
-          const s = snapFoot(this, w.level, tx, tz, cb, sb, H);
-          f.rx = tx; f.rz = tz; f.tx = s.x; f.tz = s.z; f.ty = s.y;
+          let s = snapFoot(this, w.level, tx, tz, cb, sb, H), sx = s.x, sz = s.z, sy = s.y;
+          // laiptų posūkyje (U su pasukamomis pakopomis, ĖJIMAS) taikinys „ahead“ kryptimi iššokdavo už laiptų galo (už sienos – apatinio
+          // aukšto grindys, 1,4 m žemiau): pėda nepasiekiama, IK ištiesta – pėda ore. Taikinys traukiamas atgal, kol aukštis pasiekiamas.
+          if (Math.abs(sy - w.fy) > 0.45 * H) for (let k = 1; k <= 6; k++) {
+            const h2 = footHome(S, X, Z, side, H, ahead * (1 - k / 7), mdx, mdz);
+            s = snapFoot(this, w.level, h2.x, h2.z, cb, sb, H);
+            if (Math.abs(s.y - w.fy) <= 0.45 * H) { sx = s.x; sz = s.z; sy = s.y; break; }
+          }
+          f.rx = tx; f.rz = tz; f.tx = sx; f.tz = sz; f.ty = sy;
         }
         f.tyaw = S.body;
         if (f.t > 0.65) f.lock = true;

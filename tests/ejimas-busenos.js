@@ -173,6 +173,40 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   });
   chk(tight.length && tight.every((q) => q.on), 'ankštai trečiu asmeniu figūra nupiešta (nepaslepiama)', tight.filter((q) => !q.on).slice(0, 4));
   await reset(); await settle();
+  // 6g) ramybės animacijos (> 10 s): pasitempia, rankos ant klubų, žiūri į laikrodį; kadrai prašomi ir po 15 s (ne sustingimas)
+  await reset();
+  const fid = await pg.evaluate(() => {
+    const v = N.App.v3, w = v.walk, dt = 1 / 15; v._hold = true; N.Ejimas.quality = 'med'; w.keys.clear();
+    const seen = {}; let handUp = 0, busy18 = null;
+    for (let i = 0; i < Math.round(32 / dt); i++) {
+      v._walkStep(dt); const f = v._figPre(dt); if (f) v.scene.remove(f);
+      const s = v.figState(); if (s.fidget) seen[s.fidget] = (seen[s.fidget] || 0) + 1;
+      if (s.fidget === 'stretch') { const bn = v._fig.userData.parts.bones, q = new THREE.Vector3(0, -0.19, 0).applyQuaternion(bn[5].quaternion).add(bn[5].position); handUp = Math.max(handUp, q.y); }
+      if (i === Math.round(18 / dt)) { v._ejFidT = 0; busy18 = v._figBusy(); }
+    }
+    N.Ejimas.quality = null; v._hold = false; v.dirty = true;
+    return { seen, handUp: +handUp.toFixed(2), busy18 };
+  });
+  chk(fid.seen.stretch > 0 && fid.seen.hips > 0 && fid.seen.watch > 0, 'ramybėje (> 10 s) – pasitempia, rankos ant klubų, žiūri į laikrodį', fid);
+  chk(fid.handUp > 0.95, 'pasitempiant rankos virš galvos', fid.handUp);
+  chk(fid.busy18 === true, 'po 15 s figūra nesustingsta (kadrai prašomi)', fid.busy18);
+  // 6h) bėgimas: kvėpavimas kas antrą žingsnį, žingsnių garsai, sustojus – alsuoja
+  await reset();
+  const br = await pg.evaluate(() => {
+    const v = N.App.v3, w = v.walk, dt = 1 / 30, E2 = N.EjimasGarsai; v._hold = true; N.Ejimas.quality = 'med';
+    E2.played.length = 0; w.keys.clear(); w.keys.add('KeyW'); w.keys.add('ShiftLeft');
+    for (let i = 0; i < 75; i++) { v._walkStep(dt); const f = v._figPre(dt); if (f) v.scene.remove(f); }
+    const run = E2.played.map((q) => q[0]); E2.played.length = 0; const tired = v.figState().tired;
+    w.keys.clear();
+    for (let i = 0; i < 120; i++) { v._walkStep(dt); const f = v._figPre(dt); if (f) v.scene.remove(f); }
+    const after = E2.played.map((q) => q[0]);
+    N.Ejimas.quality = null; v._hold = false; v.dirty = true;
+    return { run, after, tired };
+  });
+  const nb = br.run.filter((q) => /^breath/.test(q)).length, ns = br.run.filter((q) => /^step/.test(q)).length;
+  chk(ns >= 4 && nb >= 2 && nb <= ns, 'bėgant – žingsnių garsai ir kvėpavimas (kas antrą žingsnį)', { steps: ns, breath: nb });
+  chk(br.after.filter((q) => /^breath/.test(q)).length >= 2, 'sustojus po bėgimo – alsuoja', { after: br.after.slice(0, 8), tired: br.tired });
+  await reset(); await settle();
   // 7) pultelis
   await reset();
   r = await sim([], 0.8, { pad: { axes: [0, -0.35, 0, 0], buttons: [] } });
