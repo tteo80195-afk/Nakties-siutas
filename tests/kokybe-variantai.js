@@ -87,6 +87,21 @@ const KAT = { langai: 'langas', durys: 'durys', laiptai: 'laiptai', grindys: 'gr
     console.log(`(B) ${KAT[k]}: ${r.imgs} skirtingų vaizdų iš ${r.n}, pavadinimų ${r.names}`);
     R.chk(r.imgs >= 10, `(B) katalogas „${KAT[k]}“: skirtingų vaizdų ${r.imgs} iš ${r.n} (≥ 10), skirtingų pavadinimų ${r.names}`, 'V', r);
   }
+  // (C) visos katalogo kategorijos: kiek turi ≥ 10 skirtingų vaizdų pirmose 48 kortelėse
+  await pg.goto(`http://localhost:${srv.address().port}/app/variantai-katalogas.html`, { timeout: 60000 });
+  await pg.waitForFunction(() => window.N && N.Variantai && N.Variantai.kategorijos, null, { timeout: 20000 }).catch(() => {});
+  const allK = await pg.evaluate(() => Object.keys(N.Variantai.KATEGORIJOS || {}).filter((k) => k !== 'medziagos'));
+  const per = [];
+  for (const k of allK) {
+    await pg.goto(`http://localhost:${srv.address().port}/app/variantai-katalogas.html?kategorija=${k}`, { timeout: 60000 });
+    await pg.waitForFunction(() => document.querySelectorAll('.vk-kort').length > 0, null, { timeout: 15000 }).catch(() => {});
+    await pg.waitForTimeout(1800);
+    const n = await pg.evaluate(() => { const h = (c) => { try { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let x = 0; for (let i = 0; i < d.length; i += 97) x = (x * 31 + d[i]) >>> 0; return x; } catch (e) { return 0; } }; return new Set([...document.querySelectorAll('.vk-kort')].slice(0, 48).map((k) => k.querySelector('canvas')).filter(Boolean).map(h)).size; });
+    per.push([k, n]);
+  }
+  const good = per.filter((x) => x[1] >= 10);
+  console.log(`(C) kategorijų su ≥ 10 skirtingų vaizdų: ${good.length} iš ${per.length} – ${per.map((x) => x[0] + ' ' + x[1]).join(', ')}`);
+  R.chk(good.length === per.length, `(C) kategorijų su ≥ 10 tikrų skirtingų: ${good.length} iš ${per.length}`, 'V', per.filter((x) => x[1] < 10).map((x) => x[0] + ' ' + x[1]).join(', '));
   R.chk(!errs.length, `(B) katalogo puslapis be klaidų`, 'V', errs.slice(0, 2).join(' | '));
   await b.close(); srv.close();
   console.log(`${Math.round((Date.now() - t0) / 1000)} s`);
