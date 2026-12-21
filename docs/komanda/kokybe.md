@@ -1,7 +1,7 @@
 # KOKYBĖ (Q) – elgsenos testai (`darbas/kokybe`; ataskaita `docs/reports/kokybe.md`, kriterijai `docs/BAIGTA.md`, kadrai `docs/reports/kadrai/`)
 
 **Būsena (2026-12-21, bazė naktis-cedreo 2276bd5):** 10 testų `tests/kokybe-*.js` (+ `tests/kokybe/run.js` greitai, `tests/kokybe/kadrai.js` kadrai); programos kodo nekeičiu.
-- → P: fuzz 500: 241 priimta (48 %), 152 be pranešimo (30 %) (kambarys ant kambario, rūsys be laiptų, laiptai į niekur, slaptas rūsys, nuovaža be vartų, langas ant lango, 5 m durys); kybantis 2 a. priimtas; 0 m² ištrinamas tyliai; K1 laukas / tempimas už sklypo; K2 `norms.js siteReg` „−9 m“ visoms pusėms.
+- → P: fuzz 500: 241 priimta (48 %), 152 be pranešimo (30 %) (kambarys ant kambario, rūsys be laiptų, laiptai į niekur, slaptas rūsys, nuovaža be vartų, sofa per sieną, 5 m durys; ištaisyta: ore, langas ant lango, už sklypo); kybantis 2 a. priimtas; 0 m² ištrinamas tyliai; K1 laukas / tempimas už sklypo; K2 `norms.js siteReg` „−9 m“ visoms pusėms.
 - → K: neįmanomam namui kaina skaičiuojama (fuzz 241/500 įkainota, kybantis 2 a. 241 668 €) – rodyti „Kaina – pataisius klaidas“.
 - → P: U laiptais (`miesto-3`) užlipama, bet nenulipama; į laiptų angą iš šono įkrentama 7/7; pro tvorą išeinama 45/45 (`e-view.js` kliūtys); „spustelėk ir eik“ krenta į laiptų angą (V3).
 - → P: geometrijų nutekėjimas +~64 kas šablonų ratą (3D `dispose`); z-fighting – langų / durų angų rėmai ↔ sienos angos plokštumos visuose šablonuose (`b-build.js` ~554; → A, jei palangė `apdaila-3d.js`).
