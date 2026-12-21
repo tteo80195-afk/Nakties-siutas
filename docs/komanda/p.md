@@ -139,3 +139,6 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 - ← P: Apdailos, Išorės ir Interjero prašymai dėl daikto skydelio (dukart paspaudus) – atsakyta Būsenoje „Daikto skydelio API (E1)“ (`N.ItemPanel`, `ui-item.js`); Apdailos schemos laukai `r.skirting`, `r.cornice`, `o.sillMat`, laiptų `finish` – `core/schema.js`.
 - ← L: cokolis (pasiūlymas B) – `core/takeoff.js` terrain(): kai `p.site.prep === 'B'`, eilutė PAM-08 × `prepOptions(p)` B `q.plinth` m² (etapas „found“, su pagrindimu; testas `tests/p-cokolis.js`). `renderEmpty()` – Aplinkos skirtukuose užrašo nėra.
 - → L: K pridėjo `APL-COK-01` („Cokolio / atraminė juosta, 25 cm (aukštesnis cokolis)“). Jei cokoliui tinka jis – pakeiskite kodą `terrain.js` prepOptions B eilutėje, P sąmatoje pakeis tą patį (kad pasiūlymo kaina = sąmata).
+
+## → P: EKRANAS (darbas/ekranas, 2026-12-21)
+- `app/index.html`: po `<script src="js/p-ekranai.js">` pridėtos 3 eilutės (komentaras EKRANAS, `css/ekranas.css`, `js/ekranas-ui.js`). Kitų P failų (app.js, ui-shell.js) nekeičiau – EKRANAS papildo `N.Shell.clamp` (≤ ¼), `N.Shell.frame3d` (laisva dalis be stalčiaus), `N.Shell.toggleInset`, `N.App.panelDocs` (santrauka). Būsena – `docs/komanda/ekranas.md`.
