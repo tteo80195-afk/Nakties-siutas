@@ -978,7 +978,7 @@
     return { x: c[0], y: c[1], n: nrm, w: wd, rise: Math.round(rise * 10) / 10, steps, riser: Math.round(riser * 10) / 10, tread: ST_TREAD, landing: ST_LAND, depth, vol: Math.round(vol * 100) / 100, door: at.o.id, t: (w.t || 30) / 2 };
   }
   /** Pagrindinių lauko durų išorinė normalė (plano vienetinis vektorius) arba null – numatytajai šiaurei (defaultNorth). */
-  function entranceNormal(p) {
+  function entranceNormal(p, want) {
     if (!p || !p.openings || !p.levels) return null;
     let g0; try { g0 = N.levelGeom(p, 0); } catch (e) { return null; }
     if (!g0 || !g0.openings) return null;
@@ -993,7 +993,7 @@
     const probe = (n) => [c[0] + n[0] * ((w.t || 30) / 2 + 40), c[1] + n[1] * ((w.t || 30) / 2 + 40)];
     if (inside(probe(nrm)) && !inside(probe([-nrm[0], -nrm[1]]))) nrm = [-nrm[0], -nrm[1]];
     else if (inside(probe(nrm))) return null;
-    return nrm;
+    return want === 'info' ? { n: nrm, c, door: [at.o.x, at.o.y], wall: w } : nrm;
   }
   /** Numatytoji šiaurės kryptis (° pagal laikrodžio rodyklę nuo plano viršaus): įėjimas iš šiaurės (savininko sprendimas 2026-12-20) – pagrindinių durų pusė
       (arba sklypo gatvės pusė p.site.street) žiūri į šiaurę, sodo pusė – į pietus. Įėjimas apačioje (plano +y) → 180°, viršuje → 0°, dešinėje → 90°, kairėje → 270°. */
@@ -1006,11 +1006,47 @@
     if (Math.abs(n[0]) > Math.abs(n[1])) return n[0] > 0 ? 90 : 270;
     return n[1] > 0 ? 180 : 0;
   }
+  /** G2: gatvės kraštinė (3D aplinka, parts3d/i-env.js): {side, o, u, n, L, gate, tg, guessed}. o – kraštinės pradžia, u – kryptis, n – vienetinė normalė į išorę,
+      gate – vartų taškas ant kraštinės (tg – atstumas nuo o). Pusė: p.site.street (N/E/S/W), kitaip – kraštinė arčiausiai vartų (įvažiavimas / lauko durys,
+      core/site.js gatePoint – ta pati kaip tvoros tarpas c-roof.js), kitaip apačia. Daugiakampiam sklypui – kraštinė, geriausiai atsukta į pusę. */
+  function streetFrame(p) {
+    if (!p || !N.sitePolygon) return null;
+    let poly; try { poly = N.sitePolygon(p); } catch (e) { return null; }
+    if (!poly || poly.length < 3) return null;
+    const c = poly.reduce((m, q) => [m[0] + q[0] / poly.length, m[1] + q[1] / poly.length], [0, 0]);
+    const VEC = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] };
+    const sd = p.site && p.site.street, want = sd && VEC[sd] ? VEC[sd] : null;
+    let gp = null; try { gp = N.Core && N.Core.site && N.Core.site.gatePoint ? N.Core.site.gatePoint(p) : null; } catch (e) { gp = null; }
+    let best = null;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], q = poly[(i + 1) % poly.length], L = Math.hypot(q[0] - a[0], q[1] - a[1]);
+      if (L < 100) continue;
+      const u = [(q[0] - a[0]) / L, (q[1] - a[1]) / L];
+      let n = [-u[1], u[0]];
+      if (((a[0] + q[0]) / 2 - c[0]) * n[0] + ((a[1] + q[1]) / 2 - c[1]) * n[1] < 0) n = [-n[0], -n[1]];
+      let sc;
+      if (want) sc = n[0] * want[0] + n[1] * want[1] + L / 1e6;
+      else if (gp) sc = -G.proj(a, q, gp).d;
+      else sc = n[0] * 0 + n[1] * 1 + L / 1e6; // apačia
+      if (!best || sc > best.sc) best = { sc, a, u, n, L };
+    }
+    if (!best) return null;
+    const dom = Math.abs(best.n[0]) > Math.abs(best.n[1]) ? (best.n[0] > 0 ? 'E' : 'W') : (best.n[1] > 0 ? 'S' : 'N');
+    const g = gp || [best.a[0] + best.u[0] * best.L / 2, best.a[1] + best.u[1] * best.L / 2];
+    const tg = N.clamp(((g[0] - best.a[0]) * best.u[0] + (g[1] - best.a[1]) * best.u[1]), 0, best.L);
+    // vartų tarpas tvoroje (c-roof.js) yra kraštinėje, arčiausiai vartų taško; jei gatvė nurodyta kita pusė – vartai gatvės kraštinėje neįrengti (gateOk=false)
+    let near = null;
+    for (let i = 0; i < poly.length; i++) { const a = poly[i], q = poly[(i + 1) % poly.length]; if (Math.hypot(q[0] - a[0], q[1] - a[1]) < 1) continue; const d = G.proj(a, q, g).d; if (!near || d < near.d) near = { d, a }; }
+    const gateOk = !!near && near.a === best.a;
+    return { side: want ? sd : dom, o: best.a, u: best.u, n: best.n, L: best.L, tg, gate: [best.a[0] + best.u[0] * tg, best.a[1] + best.u[1] * tg], guessed: !want, gateOk };
+  }
   /** Turėklai: p.site.stairs.rail 'on' | 'off' | 'auto' (numatyta – kai kritimas > 50 cm). */
   const entranceStairsR = (p) => { const S = entranceStairs(p); if (!S) return S; const m = ((p.site && p.site.stairs) || {}).rail; S.rail = m === 'on' ? true : m === 'off' ? false : S.rise > 50; return S; };
   N.Terrain.entranceStairs = entranceStairsR;
   N.Terrain.zoneOverlap = zoneOverlap;
   N.Terrain.entranceNormal = entranceNormal;
+  N.Terrain.entranceInfo = (p) => entranceNormal(p, 'info');
+  N.Terrain.streetFrame = streetFrame;
   N.Terrain.defaultNorth = defaultNorth;
   N.Terrain.zoneConflicts = zoneConflicts;
   N.Terrain.ZONE_OVERLAP_OK = OVERLAP_OK;

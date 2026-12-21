@@ -203,7 +203,10 @@
     "Matininko ribos ženklinimas ir sklypo plano tikslumas – matininko atsakomybė.": "Boundary marking and plot plan accuracy are the surveyor's responsibility.",
     "Nuovaža į garažą": "Garage ramp",
     "Žalias stogas": "Green roof",
-    "Stogas (dalis žalia)": "Roof (partly green)"
+    "Stogas (dalis žalia)": "Roof (partly green)",
+    "Sluoksniai": "Layers",
+    "Reljefo aukščių ir izolinijų užrašai": "Relief height and contour labels",
+    "Inžineriniai tinklai (vanduo, elektra, nuotekos)": "Utility networks (water, electricity, sewer)"
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();
