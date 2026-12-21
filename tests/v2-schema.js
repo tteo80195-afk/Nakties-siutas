@@ -307,11 +307,15 @@ function dataChecks() {
     const p = N.normalize(N.TEMPLATES.find((x) => x.id === 'seimos-100').build());
     delete p.site.north; Object.assign(p.site, { w: 3000, d: 2400, confirmed: false }); delete p.site.poly; delete p.site.points; p.site.reg = {};
     A.setProject(p); A.showStart(false);
+    // savininko sprendimas 2026-12-20: projektui su namu be šiaurės setProject įrašo numatytąją (įėjimas iš šiaurės; šablonams 180°) ir northAuto;
+    // mygtukams patikrinti šiaurė vėl ištrinama (kaip vartotojui išvalius lauką)
+    const auto = { north: A.p.site.north, northAuto: A.p.site.northAuto };
+    delete A.p.site.north; delete A.p.site.northAuto; A.p._rev++; if (N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(A.p);
     const openN = () => { if (A.step !== 'cost') A.setStep('cost'); A.normsOpen = true; A.renderPanel(); }; // normų skydelis – „Sąmata“ žingsnyje
     openN();
     const btns = [...document.querySelectorAll('#pb [data-ngo]')].map((b) => b.dataset.ngo + ':' + b.textContent);
     const click = async (k) => { const b = document.querySelector('#pb [data-ngo="' + k + '"]'); if (!b) return null; b.click(); await wait(250); return document.activeElement && document.activeElement.id; };
-    const r = { btns };
+    const r = { btns, auto };
     r.north = await click('north'); r.step = A.step;
     openN(); r.site = await click('site');
     openN(); await click('north0'); r.northVal = A.p.site.north;
@@ -321,6 +325,7 @@ function dataChecks() {
     return r;
   });
   chk(UI.btns.filter((b) => /^north:/.test(b)).length === 1 && UI.btns.filter((b) => /^site:/.test(b)).length === 1 && UI.north === 'f-north' && UI.step === 'ext' && UI.site === 'f-sw', `normų skydelis: ${UI.btns.join(', ')}; „Nurodyti šiaurę“ → „Išorė ir aplinka“, laukas ${UI.north}; „Patvirtinti sklypą“ → laukas ${UI.site}`);
+  chk(UI.auto.north === 180 && UI.auto.northAuto === true, `numatytoji šiaurė: šablonas be šiaurės → setProject įrašo north ${UI.auto.north}° (įėjimas iš šiaurės), northAuto ${UI.auto.northAuto}`);
   chk(UI.northVal === 0 && UI.conf === true && UI.left === 0, `„Šiaurė – plano viršus“ → north ${UI.northVal}°, „Numatytasis tinka“ → confirmed ${UI.conf}; mygtukų neliko`);
 
   /* ---------- 6. Kiekiai su core/walls.js ir be jo ---------- */

@@ -61,10 +61,11 @@ const proj = (id) => JSON.parse(fs.readFileSync(path.join(PDIR, id + '.json'), '
     const P0 = Object.assign({}, N.PRICES['PAM-04']);
     const tot = (id) => { const q = load(id), E = N.estimate(q); return { t: E.lines.filter((l) => l.stage !== 'extras').reduce((s, l) => s + l.t, 0), v: sum(E, (l) => l.stage === 'found' && l.id === 'PAM-04') }; }; // sąmata be grafiko priedų
     const a1 = tot('kompaktiskas-110'), r1 = tot('su-rusiu');
-    N.PRICES['PAM-04'] = Object.assign({}, P0, { m: 0, d: 50 }); N.PRICES_REV = (N.PRICES_REV || 0) + 1;
+    // savininko sprendimas 2026-12-20: rinka +10 % taikoma lapo / įvertinimo kainoms, bet ne statybininko saviems įkainiams (src 'own', pricebook.js)
+    N.PRICES['PAM-04'] = Object.assign({}, P0, { m: 0, d: 50, src: 'own' }); N.PRICES_REV = (N.PRICES_REV || 0) + 1;
     const a2 = tot('kompaktiskas-110'), r2 = tot('su-rusiu');
     N.PRICES['PAM-04'] = P0; N.PRICES_REV++;
-    res.own = { dNo: a2.t - a1.t, dBas: r2.t - r1.t, vBas: r1.v, p0: P0.m + P0.d };
+    res.own = { dNo: a2.t - a1.t, dBas: r2.t - r1.t, vBas: r1.v, p0: P0.m + P0.d, mk: N.Core.PriceBook.market.price };
     res.noEst = SD.filter((s) => !(s.estStages || []).length).map((s) => s.id + ':' + s.paymentShare);
     return res;
   }, proj('sklypas'));
@@ -72,9 +73,10 @@ const proj = (id) => JSON.parse(fs.readFileSync(path.join(PDIR, id + '.json'), '
   // B8
   chk(r.pamOutside.length === 0, 'B8: PAM-04 (rūsio iškasa) naudojamas tik etape „pamatai ir rūsys“ visuose 29 šablonuose', r.pamOutside.slice(0, 5));
   chk(r.trench.every((x) => x.pam === 0 && x.zem > 0), 'B8: lauko tinklų tranšėjų kasimas – APL-ZEM-01 (mep), ne PAM-04', r.trench.slice(0, 3));
-  chk(near(r.sk.zem, 64.53, 0.33) && r.sk.pam === 0, 'B8: sklypas – žemės darbai šlaite APL-ZEM-01 = 14,74 + 49,80 = 64,53 m³, PAM-04 = 0', r.sk);
+  // savininko sprendimas 2026-12-20 (D3-B): po namu augalinį sluoksnį 0,25 m jau nuima PAR-04 → − 10,4 × 8,4 × 0,25 = 21,84 m³ (tests/etalonai/sklypas.js)
+  chk(near(r.sk.zem, 42.69, 0.33) && r.sk.pam === 0, 'B8: sklypas – žemės darbai šlaite APL-ZEM-01 = 14,74 + 49,80 − 21,84 (D3-B) = 42,69 m³, PAM-04 = 0', r.sk);
   chk(near(r.own.dNo, 0, 0.005), 'B8: savas rūsio iškasos įkainis PAM-04 50 €/m³ – namo be rūsio (kompaktiskas-110) suma nekinta (Δ = 0 €; anksčiau keitėsi tranšėjų kaina)', r.own);
-  chk(near(r.own.dBas, r.own.vBas * (50 - r.own.p0), 0.05), 'B8: namui su rūsiu (su-rusiu) sąmata be priedų Δ = rūsio iškasa 366,1 m³ × (50 − 24) € = 9 518,6 €', r.own);
+  chk(near(r.own.dBas, r.own.vBas * (50 - r.own.p0 * r.own.mk), 0.05), `B8: namui su rūsiu (su-rusiu) sąmata be priedų Δ = rūsio iškasa 366,1 m³ × (50 savas − 24 × ${r.own.mk} rinka) € = ${(r.own.vBas * (50 - r.own.p0 * r.own.mk)).toFixed(1)} €`, r.own);
   // D1
   chk(JSON.stringify(r.noEst) === JSON.stringify(['K07:0.5', 'K12:0.5', 'M13:1']), 'D1: grafiko etapai be sąmatos etapų – tik K07, K12, M13 (sandarumo bandymai, sertifikatas, deklaracija – sąmatoje tokių eilučių nėra)', r.noEst);
   const badNie = [];

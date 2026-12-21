@@ -66,8 +66,10 @@ const trans = (2 * ((15 * 900 + 0.8 * 9000) / 0.06)) / 1e6;
 const cut = padCut + trans;
 // po namu (juostiniai pamatai): žemė virš grindų pagrindo −45 cm turi būti nukasta (programa PAM-02 atveju lygina iki −45)
 const houseCut0 = (1040 * (81 * 840 - 0.03 * (820 * 820 - 20 * 20))) / 1e6;
-// D3 (savininko sprendimas 2026-12-20, variantas B): augalinį gruntą po namu jau nuima PAR-04 → iškasa po namu − pėdsakas 80 m² × 0,25 m
-const houseCut = houseCut0 - 80 * 0.25;
+// D3 (savininko sprendimas 2026-12-20, variantas B): augalinį gruntą po namu jau nuima PAR-04 → iškasa po namu − sluoksnis 0,25 m
+// tame pačiame plote, kuriame skaičiuota houseCut0 (išorinis kontūras 10,4 × 8,4 m = 87,36 m²; gylis visur ≥ 31,8 cm > 25 cm, todėl visas sluoksnis).
+// Iki 2026-12-21 čia buvo 80 m² (ašių plotas) – neatitiko houseCut0 ploto.
+const houseCut = houseCut0 - 10.4 * 8.4 * 0.25;
 // atraminės sienelės: šiaurinis kraštas 12,8 m (dz 59,4), rytų ir vakarų kraštai nuo y = −140 iki y = 350 (4,9 m)
 const wallL = 12.8 + 2 * 4.9;
 const wallA = 12.8 * ((dz(-140) + 30) / 100) + (2 * (intDz(-140, 350) + 30 * 490)) / 1e4;
@@ -169,7 +171,7 @@ module.exports = {
     { k: 'c-land', label: 'Sąmata: aplinka', v: landCost, unit: '€', get: stage('landscape'), f: 'tvora 105 × 20,5 + vartai 2090 + varteliai 200 + terasa 21 × 67 + poliai 20 × 10 + trinkelės 53 × (27 + 25) + bortai 43 × 15 + iškasa 77,39 × 24 + medis 80 + mulčias + veja × 3,5 + betoninis baseinas 25 000 (TK-264; iki 2026-12-14 rankinis klaidingai ėmė kompozitinio 20 000)' },
     // žemės darbai
     { k: 'cut', label: 'Iškasa šlaite (aikštelė be namo pėdsako)', v: cut, unit: 'm³', get: 'N.Terrain.earthworks(p).cut', f: '1280·∫₋₁₄₀⁸⁵⁰ dz − 1040·∫₋₂₀⁸²⁰ dz + šlaiteliai 2 × 0,345' },
-    { k: 'cut-l', label: 'Iškasa sąmatoje (APL-ZEM-01, paruošiamieji; B8 – PAM-04 tik rūsiui)', v: cut + houseCut, unit: 'm³', get: `E.lines.filter(l=>l.stage==='prep'&&l.id==='APL-ZEM-01').reduce((s,l)=>s+l.qty,0)`, f: 'aikštelė 14,74 + po namu iki −45 cm 49,80' },
+    { k: 'cut-l', label: 'Iškasa sąmatoje (APL-ZEM-01, paruošiamieji; B8 – PAM-04 tik rūsiui)', v: cut + houseCut, unit: 'm³', get: `E.lines.filter(l=>l.stage==='prep'&&l.id==='APL-ZEM-01').reduce((s,l)=>s+l.qty,0)`, f: 'aikštelė 14,74 + po namu iki −45 cm 49,80 − augalinis sluoksnis 87,36 × 0,25 (D3-B)' },
     { k: 'fill', label: 'Užpylimas', v: 0, abs: 0.05, unit: 'm³', get: 'N.Terrain.earthworks(p).fill', f: 'aikštelė tik žeminama' },
     { k: 'rw-L', label: 'Atraminių sienelių ilgis', v: wallL, unit: 'm', get: 'N.Terrain.wallSummary(p).L', f: '12,8 + 2 × 4,9 (kol dz > 30 cm)' },
     { k: 'rw-A', label: 'Atraminių sienelių plotas (su 0,3 m pagrindu)', v: wallA, unit: 'm²', get: ln('PAM-08'), f: '12,8 × 0,894 + 2 × ∫₋₁₄₀³⁵⁰ (dz + 30) dy' },
@@ -192,7 +194,7 @@ module.exports = {
     { k: 'SAP-02', label: 'Sienų dažymas', v: paintSum, unit: 'm²', get: ln('SAP-02'), f: 'Σ (grynasis perimetras × 2,8 − angos), be vonios' },
     { k: 'SAP-01', label: 'Sienų tinkavimas (T71)', v: plasterSum, unit: 'm²', get: ln('SAP-01'), f: '0,5 × išorinių mūrinių sienų vidinis paviršius be angų' },
     { k: 'SAP-04', label: 'Vonios sienų plytelės', v: tileBat, unit: 'm²', get: ln('SAP-04'), f: '10,24 × 2,8 − langas 0,36 − 3 durys' },
-    { k: 'c-prep', label: 'Sąmata: paruošiamieji (su žemės darbais šlaite)', v: prepCost, unit: '€', get: stage('prep'), f: 'PAR-01…05 + APL-ZEM-01 (14,74 + 49,80) × 24 (B8: kodas pakeistas iš PAM-04, kaina ta pati 24 €/m³)' },
+    { k: 'c-prep', label: 'Sąmata: paruošiamieji (su žemės darbais šlaite)', v: prepCost, unit: '€', get: stage('prep'), f: 'PAR-01…05 + APL-ZEM-01 (14,74 + 49,80 − 21,84 D3-B) × 24 (B8: kodas pakeistas iš PAM-04, kaina ta pati 24 €/m³)' },
     { k: 'c-found', label: 'Sąmata: pamatai ir atraminės sienelės', v: foundCost, unit: '€', get: stage('found'), f: 'PAM-01 36 × 168 (gilinti nereikia) + PAM-08 18,8 × 130' },
     { k: 'c-shell', label: 'Sąmata: sienos ir perdangos', v: shellCost, unit: '€', get: stage('shell'), f: 'SIE-01 su frontonais × 55 + SIE-05 × 40 + SIE-07 × 54 + lubų perdanga 80 × 75' },
     { k: 'c-roof', label: 'Sąmata: stogas', v: roofCost, unit: '€', get: stage('roof'), f: 'STO-01 × 0,75 + SIL-04 × 2 + STD-01 + latakai + kraigas + vėjalentės + STD-23 4 + STK' },

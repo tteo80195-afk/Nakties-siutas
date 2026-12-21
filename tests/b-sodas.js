@@ -60,7 +60,10 @@ srv.listen(0, async () => {
     A.newFromTemplate('kompaktiskas-110');
     const p = A.p; p.items = p.items.filter((i) => !N.ITEMS[i.cat].outdoor); // be šablono medžių – matuojamas tik grupės poveikis
     const sb = N.G.bbox(N.sitePolygon(p)), c0 = [sb.x0 + 700, sb.y1 - 700];
-    const at = (res, pt) => { const c = Math.floor((pt[0] - res.x0) / res.cell), r = Math.floor((pt[1] - res.y0) / res.cell); return res.hours[r * res.cols + c]; };
+    // savininko sprendimas 2026-12-20: numatytoji šiaurė – įėjimas iš šiaurės (šiam šablonui north 180, ne 0). Medis stovi tinklelio
+    // kampe, todėl vienos ląstelės reikšmė priklauso nuo krypties (0° – ląstelė „už“ kamieno, 180° – „prieš“: 4,3 h ↔ 6,7 h);
+    // imamas 4 ląstelių aplink tašką vidurkis – nepriklauso nuo šiaurės (0° ir 180° duoda tą patį).
+    const at = (res, pt) => { let s = 0; for (const dx of [-1, 1]) for (const dy of [-1, 1]) { const c = Math.floor((pt[0] + (dx * res.cell) / 2 - res.x0) / res.cell), r = Math.floor((pt[1] + (dy * res.cell) / 2 - res.y0) / res.cell); s += res.hours[r * res.cols + c]; } return s / 4; };
     const one = S.add(p, { kind: 'plant', geom: { t: 'point', pts: [c0] }, cfg: { species: 'liepa', cat: 'tree' } });
     const h1 = (y) => { p.site.time = { year: y }; p._rev++; return at(N.SunHours.compute(p, 172, { cell: 50 }), c0); };
     const single = [h1(0), h1(20)];
