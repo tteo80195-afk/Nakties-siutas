@@ -23,7 +23,7 @@
     // env – dangaus IBL daugiklis; probe – kai aplinka jau kambario zondas (jis užfiksuotas jau patamsintame kambaryje, todėl beveik nemažinamas)
     // ACES (Vidutinė / Aukšta, apdorojimo pase) šviesias dėmes suspaudžia švelniai – saulę galima kelti nepersišviečiant
     low: { env: 0.34, probe: 1, hemi: 0.5, sun: 3.1, exp: 1.12, bounce: 0.7, nb: 1.6 },
-    med: { env: 0.38, probe: 0.65, hemi: 0.38, sun: 2.8, exp: 1.25, bounce: 0.8, nb: 1.4 },
+    med: { env: 0.38, probe: 0.8, hemi: 0.38, sun: 2.8, exp: 1.25, bounce: 0.8, nb: 1.4 },
     high: { env: 0.38, probe: 0.62, hemi: 0.36, sun: 2.9, exp: 1.25, bounce: 0.85, nb: 1.2 },
   };
   N.GV_INTERIOR = IN;
