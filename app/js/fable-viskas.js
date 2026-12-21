@@ -53,8 +53,10 @@
     const kok = kokybe(); let n = 0;
     [{}, { overlay: true }, { side: T.BackSide }].forEach((o) => {
       let m; try { m = N._matOf(id, o); } catch (e) { return; }
-      if (!m || m.userData.fable === kok) return;
-      m.map = tex3(m0.fable, T); m.normalMap = null; m.roughnessMap = null; m.bumpMap = null;
+      if (!m) return;
+      const t = tex3(m0.fable, T);
+      if (m.map === t && !m.normalMap && !m.roughnessMap && m.userData.fable === kok) return; // tikrinama tikra būsena: view3d foniniai PBR darbai medžiagos tekstūras gali pakeisti vėliau
+      m.map = t; m.normalMap = null; m.roughnessMap = null; m.bumpMap = null;
       m.roughness = siurkstumas(m0.fable); m.metalness = m0.fable.m || 0; if (m.color) m.color.set('#ffffff');
       m.userData.fable = kok; m.needsUpdate = true; n++;
     });
@@ -81,7 +83,7 @@
      dublikato nerodome (hidden), bet per „Įranga ir poilsis → Pridėti iš katalogo“ jie pasiekiami su 3 kainos lygiais ir KAINOS kodais. */
   const KITUR = new Set(['sauna-suomiska', 'sauna-infraraudonuju', 'pirtis-garine', 'spa-sukurine-vonia', 'baseinas-vidaus', 'zidinys-malkinis', 'zidinys-dujinis', 'zidinys-bio', 'zidinys-elektrinis', 'krosnele-malkine', 'namu-kinas', 'sporto-sale', 'biliardo-stalas', 'vyno-kambarys',
     'kondicionierius', 'dulkiu-siurblys-centrinis', 'vandens-filtras', 'ismanieji-namai', 'baseinas-lauko', 'pergola', 'lauko-virtuve', 'ev-ikrovimo-stotele', 'kubilas-lauko', 'lauzaviete', 'siltnamis', 'zaidimu-aikstele', 'robotas-vejapjove', 'garazo-vartai', 'saules-elektrine', 'silumos-siurblys', 'apsauga-kameros']);
-  const AUKSTIS = { 'ev-ikrovimo-stotele': 110, kondicionierius: 220, 'ismanieji-namai': 130, 'apsauga-kameros': 240, 'energijos-kaupiklis': 20, rekuperatorius: 110, 'dulkiu-siurblys-centrinis': 60, 'zidinys-bio': 60, 'zidinys-elektrinis': 50 };
+  const AUKSTIS = { 'ev-ikrovimo-stotele': 110, kondicionierius: 220, 'ismanieji-namai': 130, 'apsauga-kameros': 240, 'energijos-kaupiklis': 20, rekuperatorius: 110, 'dulkiu-siurblys-centrinis': 60, 'zidinys-bio': 60, 'zidinys-elektrinis': 50, domofonas: 130, gesintuvas: 30, smiginis: 143, 'padangu-laikiklis': 110 };
   D.daiktai.forEach((e) => [1, 2, 3].forEach((l) => {
     const cat = catOf(e, l), c2 = {}; e.v.forEach((v) => { c2[v[1].toLowerCase()] = v[2] ? v[2].toLowerCase() : null; });
     N.ITEMS[cat] = Object.assign({ id: cat, mult: e.koef[l - 1], colors: e.v.map((v) => [v[1].toLowerCase(), v[0]]), sockets: 0, name: e.pav + (l === 2 ? '' : ' (' + LYG[l] + ')'), grp: e.grp, w: e.w, d: e.d, h: e.h,

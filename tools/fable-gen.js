@@ -60,6 +60,7 @@ const DKT = {
   rekuperatorius: ['Techninė', 'INZ-70', { wall: true }], kondicionierius: ['Techninė', 'INZ-32', { wall: true }], 'ismanieji-namai': ['Elektra', 'ELE-21', { wall: true }], 'apsauga-kameros': ['Elektra', 'ELE-21', { wall: true }],
   'stalo-tenisas': ['Sportas', 'BAL-39'], 'stalo-futbolas': ['Sportas', 'BAL-39'], 'namu-baras': ['Svetainė', 'BAL-34', { wall: true }], akvariumas: ['Svetainė', 'BAL-34', { wall: true }], seifas: ['Kabinetas', 'BAL-34', { wall: true }],
   generatorius: ['Techninė', 'INZ-34'], 'dirbtuviu-stalas': ['Garažas', 'BAL-34', { wall: true }], 'lauko-dusas': ['Aplinka', 'APL-48', { outdoor: true }], malkine: ['Aplinka', 'APL-44', { outdoor: true }], fontanas: ['Aplinka', 'APL-48', { outdoor: true }],
+  domofonas: ['Elektra', 'ELE-21', { wall: true }], gesintuvas: ['Techninė', 'ELE-21', { wall: true }], smiginis: ['Svetainė', 'BAL-34', { wall: true }], 'oro-drekintuvas': ['Techninė', 'BAL-34'], 'padangu-laikiklis': ['Garažas', 'BAL-34', { wall: true }], 'vejo-jegaine': ['Aplinka', 'INZ-34', { outdoor: true }], 'zaidimu-automatas': ['Svetainė', 'BAL-34', { wall: true }],
   'dulkiu-siurblys-centrinis': ['Techninė', 'INZ-24', { wall: true }], 'vandens-filtras': ['Techninė', 'INZ-24'], 'garazo-vartai': ['Garažas', 'APL-02', { wall: true }], 'namu-liftas': ['Techninė', 'BAL-30'], 'robotas-vejapjove': ['Aplinka', 'BAL-39', { outdoor: true }],
 };
 const KOMPL = { 'saules-elektrine': [5, 'Saulės elektrinė 5 kW (12 modulių, antžeminė konstrukcija)'] }; // €/kW → komplekto kaina
@@ -132,12 +133,12 @@ const KITI = [
 /* dar niekur nėra: [kategorija, tipas, pavadinimas, kam siūloma] */
 const NERA = [
   ['Langai ir durys', 'Apsauga nuo saulės', 'Roletai, žaliuzės, lauko žaliuzės, markizės', 'APDAILA / IŠORĖ'], ['Langai ir durys', 'Stoglangiai', 'Stoglangiai ir šviesos tuneliai', 'IŠORĖ'], ['Langai ir durys', 'Užuolaidos', 'Užuolaidos ir karnizai', 'INTERJERAS'],
-  ['Inžinerija', 'Vanduo', 'Vandens gręžinys, nuotekų valymo įrenginys (3D)', 'APLINKA'], ['Inžinerija', 'Vanduo', 'Lietaus vandens surinkimas ir laistymo sistema', 'APLINKA'], ['Inžinerija', 'Energija', 'Vėjo jėgainė', 'FABLE'], ['Inžinerija', 'Energija', 'Saulės elektrinė ant stogo (moduliai pagal stogo plokštumą)', 'IŠORĖ'],
-  ['Inžinerija', 'Automatika', 'Vartų automatika, domofonas, išmaniosios spynos', 'FABLE'], ['Inžinerija', 'Šildymas', 'Šildomos lauko dangos, sniego tirpdymas', 'APLINKA'], ['Inžinerija', 'Klimatas', 'Oro drėkintuvas, sausintuvas, centrinis kondicionavimas', 'FABLE'],
-  ['Pramogos', 'Žaidimų kambarys', 'Smiginis, žaidimų automatai, boulingo takelis', 'FABLE'], ['Pramogos', 'Muzika', 'Muzikos kambarys, garso izoliacija, įrašų studija', 'INTERJERAS'], ['Pramogos', 'Biblioteka', 'Biblioteka su kopėčiomis', 'INTERJERAS'],
+  ['Inžinerija', 'Vanduo', 'Vandens gręžinys, nuotekų valymo įrenginys (3D)', 'APLINKA'], ['Inžinerija', 'Vanduo', 'Lietaus vandens surinkimas ir laistymo sistema', 'APLINKA'], ['Inžinerija', 'Energija', 'Saulės elektrinė ant stogo (moduliai pagal stogo plokštumą)', 'IŠORĖ'],
+  ['Inžinerija', 'Automatika', 'Išmaniosios spynos, garažo vartų pavara, laistymo automatika', 'FABLE'], ['Inžinerija', 'Šildymas', 'Šildomos lauko dangos, sniego tirpdymas', 'APLINKA'], ['Inžinerija', 'Klimatas', 'Sausintuvas, centrinis kondicionavimas', 'FABLE'],
+  ['Pramogos', 'Žaidimų kambarys', 'Boulingo takelis, pokerio stalas', 'FABLE'], ['Pramogos', 'Muzika', 'Muzikos kambarys, garso izoliacija, įrašų studija', 'INTERJERAS'], ['Pramogos', 'Biblioteka', 'Biblioteka su kopėčiomis', 'INTERJERAS'],
   ['Lauko erdvės', 'Sportas', 'Krepšinio aikštelė, teniso kortas, lauko treniruokliai', 'APLINKA'], ['Lauko erdvės', 'Vanduo', 'Maudymosi tvenkinys, upelis, kriokliai', 'APLINKA'], ['Lauko erdvės', 'Ūkis', 'Sodo sandėliukas, kompostinė, daržo lysvės', 'APLINKA'], ['Lauko erdvės', 'Gyvūnai', 'Voljeras, vištidė, bičių aviliai', 'APLINKA'],
-  ['Saugumas', 'Priešgaisrinė', 'Gesintuvai, sprinkleriai, dūmų šalinimas', 'FABLE'], ['Saugumas', 'Saugykla', 'Saugus kambarys, slėptuvė', 'FABLE'],
-  ['Pagalbinės patalpos', 'Skalbykla', 'Skalbykla su džiovykle, lyginimo vieta', 'INTERJERAS'], ['Pagalbinės patalpos', 'Garažas', 'Padangų laikikliai, automobilio keltuvas, dviračių laikikliai', 'FABLE'], ['Pagalbinės patalpos', 'Sandėlis', 'Sandėliuko lentynos, rūsys, šaltasis sandėlis', 'INTERJERAS'],
+  ['Saugumas', 'Priešgaisrinė', 'Sprinkleriai, dūmų šalinimas', 'FABLE'], ['Saugumas', 'Saugykla', 'Saugus kambarys, slėptuvė', 'FABLE'],
+  ['Pagalbinės patalpos', 'Skalbykla', 'Skalbykla su džiovykle, lyginimo vieta', 'INTERJERAS'], ['Pagalbinės patalpos', 'Garažas', 'Automobilio keltuvas, dviračių laikikliai', 'FABLE'], ['Pagalbinės patalpos', 'Sandėlis', 'Sandėliuko lentynos, rūsys, šaltasis sandėlis', 'INTERJERAS'],
   ['Prieinamumas', 'Judėjimas', 'Pandusas, laiptų keltuvas, turėklai vonioje', 'P'],
 ];
 const yra = src.irasai.length;

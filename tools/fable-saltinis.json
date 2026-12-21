@@ -4072,6 +4072,350 @@
    ],
    "busena_pries": "nėra",
    "esama": ""
+  },
+  {
+   "id": "domofonas",
+   "kategorija": "Inžinerija",
+   "tipas": "Automatika",
+   "pavadinimas": "Vaizdo domofonas ir vartų valdymas",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 300,
+    "vidutinis": 800,
+    "premium": 2000,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "domofonas",
+    "matmenys_m": [
+     0.2,
+     0.05,
+     0.3
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Balta",
+     "spalva": "#F2F2EF"
+    },
+    {
+     "pavadinimas": "Juoda",
+     "spalva": "#1C1D1F"
+    },
+    {
+     "pavadinimas": "Antracitas",
+     "spalva": "#3A3D41"
+    },
+    {
+     "pavadinimas": "Sidabrinė",
+     "spalva": "#B9BDC2"
+    },
+    {
+     "pavadinimas": "Grafitas",
+     "spalva": "#55595E"
+    },
+    {
+     "pavadinimas": "Smėlio",
+     "spalva": "#CDBFA6"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "gesintuvas",
+   "kategorija": "Saugumas",
+   "tipas": "Priešgaisrinė",
+   "pavadinimas": "Gesintuvas",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 40,
+    "vidutinis": 90,
+    "premium": 250,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "gesintuvas",
+    "matmenys_m": [
+     0.3,
+     0.2,
+     0.6
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Raudonas",
+     "spalva": "#C4261D"
+    },
+    {
+     "pavadinimas": "Chromuotas",
+     "spalva": "#C9CED6"
+    },
+    {
+     "pavadinimas": "Baltas",
+     "spalva": "#F2F2EF"
+    },
+    {
+     "pavadinimas": "Juodas",
+     "spalva": "#1C1D1F"
+    },
+    {
+     "pavadinimas": "Geltonas",
+     "spalva": "#E2B93B"
+    },
+    {
+     "pavadinimas": "Vario",
+     "spalva": "#B0713F"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "smiginis",
+   "kategorija": "Pramogos",
+   "tipas": "Žaidimų kambarys",
+   "pavadinimas": "Smiginio lenta su spintele",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 40,
+    "vidutinis": 150,
+    "premium": 500,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "smiginis",
+    "matmenys_m": [
+     0.6,
+     0.08,
+     0.6
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Juoda",
+     "spalva": "#1C1D1F"
+    },
+    {
+     "pavadinimas": "Ąžuolas",
+     "spalva": "#B98F5C"
+    },
+    {
+     "pavadinimas": "Riešutas",
+     "spalva": "#6B452B"
+    },
+    {
+     "pavadinimas": "Balta",
+     "spalva": "#F2F2EF"
+    },
+    {
+     "pavadinimas": "Raudona",
+     "spalva": "#8E2B26"
+    },
+    {
+     "pavadinimas": "Žalia",
+     "spalva": "#2F4D3D"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "oro-drekintuvas",
+   "kategorija": "Inžinerija",
+   "tipas": "Klimatas",
+   "pavadinimas": "Oro drėkintuvas / valytuvas",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 80,
+    "vidutinis": 250,
+    "premium": 700,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "oro-drekintuvas",
+    "matmenys_m": [
+     0.3,
+     0.3,
+     0.7
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Balta",
+     "spalva": "#F2F2EF"
+    },
+    {
+     "pavadinimas": "Juoda",
+     "spalva": "#1C1D1F"
+    },
+    {
+     "pavadinimas": "Antracitas",
+     "spalva": "#3A3D41"
+    },
+    {
+     "pavadinimas": "Sidabrinė",
+     "spalva": "#B9BDC2"
+    },
+    {
+     "pavadinimas": "Grafitas",
+     "spalva": "#55595E"
+    },
+    {
+     "pavadinimas": "Smėlio",
+     "spalva": "#CDBFA6"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "padangu-laikiklis",
+   "kategorija": "Pagalbinės patalpos",
+   "tipas": "Garažas",
+   "pavadinimas": "Sieninis padangų laikiklis",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 60,
+    "vidutinis": 150,
+    "premium": 400,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "padangu-laikiklis",
+    "matmenys_m": [
+     1.3,
+     0.45,
+     0.9
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Antracitas",
+     "spalva": "#3A3D41"
+    },
+    {
+     "pavadinimas": "Juodas",
+     "spalva": "#1C1D1F"
+    },
+    {
+     "pavadinimas": "Pilkas",
+     "spalva": "#8B8E92"
+    },
+    {
+     "pavadinimas": "Raudonas",
+     "spalva": "#B8322C"
+    },
+    {
+     "pavadinimas": "Mėlynas",
+     "spalva": "#2F5D8A"
+    },
+    {
+     "pavadinimas": "Cinkuotas",
+     "spalva": "#B9BDC2"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "vejo-jegaine",
+   "kategorija": "Inžinerija",
+   "tipas": "Energija",
+   "pavadinimas": "Mažoji vėjo jėgainė",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 1500,
+    "vidutinis": 4000,
+    "premium": 9000,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "vejo-jegaine",
+    "matmenys_m": [
+     2.4,
+     2.4,
+     8.0
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Balta",
+     "spalva": "#F2F2EF"
+    },
+    {
+     "pavadinimas": "Pilka",
+     "spalva": "#8B8E92"
+    },
+    {
+     "pavadinimas": "Antracitas",
+     "spalva": "#3A3D41"
+    },
+    {
+     "pavadinimas": "Juoda",
+     "spalva": "#1C1D1F"
+    },
+    {
+     "pavadinimas": "Žalia",
+     "spalva": "#2F5B41"
+    },
+    {
+     "pavadinimas": "Sidabrinė",
+     "spalva": "#B9BDC2"
+    }
+   ],
+   "pastaba": "Ekonominė – 1 kW, vidutinė – 3 kW, premium – 5 kW su keitikliu",
+   "busena_pries": "nėra",
+   "esama": ""
+  },
+  {
+   "id": "zaidimu-automatas",
+   "kategorija": "Pramogos",
+   "tipas": "Žaidimų kambarys",
+   "pavadinimas": "Žaidimų automatas (arkada)",
+   "vienetas": "vnt",
+   "kainos": {
+    "ekonominis": 600,
+    "vidutinis": 1500,
+    "premium": 3500,
+    "preliminari": true
+   },
+   "modelis": {
+    "forma": "zaidimu-automatas",
+    "matmenys_m": [
+     0.7,
+     0.8,
+     1.8
+    ]
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Juodas",
+     "spalva": "#1C1D1F"
+    },
+    {
+     "pavadinimas": "Raudonas",
+     "spalva": "#B8322C"
+    },
+    {
+     "pavadinimas": "Mėlynas",
+     "spalva": "#2F5D8A"
+    },
+    {
+     "pavadinimas": "Geltonas",
+     "spalva": "#E2B93B"
+    },
+    {
+     "pavadinimas": "Baltas",
+     "spalva": "#F2F2EF"
+    },
+    {
+     "pavadinimas": "Violetinis",
+     "spalva": "#5B2A86"
+    }
+   ],
+   "busena_pries": "nėra",
+   "esama": ""
   }
  ]
 }

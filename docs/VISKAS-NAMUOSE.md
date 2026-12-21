@@ -161,6 +161,48 @@ Sritys pasiima savo „nėra“ ir „iš dalies“ eilutes; naujas eilutes prid
 | Ūkis | Malkinė | `malkine` | Maumedis, Termo mediena, Antracito metalas, Juoda, Pilka, Corten plienas | 250 / 600 / 1500 €/vnt. | APL-44 × daugiklis | – | yra |
 | Vanduo | Sodo fontanas | `fontanas` | Šviesus akmuo, Pilkas granitas, Smiltainis, Tamsus bazaltas, Terakota, Corten plienas | 300 / 1200 / 4000 €/vnt. | APL-48 × daugiklis | – | yra |
 
+## Inžinerija
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Kainyno kodas | Taip pat programoje (kitos sritys, iki FABLE) | Būsena |
+|---|---|---|---|---|---|---|---|
+| Automatika | Vaizdo domofonas ir vartų valdymas | `domofonas` | Balta, Juoda, Antracitas, Sidabrinė, Grafitas, Smėlio | 300 / 800 / 2000 €/vnt. | ELE-21 × daugiklis | – | yra |
+
+## Saugumas
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Kainyno kodas | Taip pat programoje (kitos sritys, iki FABLE) | Būsena |
+|---|---|---|---|---|---|---|---|
+| Priešgaisrinė | Gesintuvas | `gesintuvas` | Raudonas, Chromuotas, Baltas, Juodas, Geltonas, Vario | 40 / 90 / 250 €/vnt. | ELE-21 × daugiklis | – | yra |
+
+## Pramogos
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Kainyno kodas | Taip pat programoje (kitos sritys, iki FABLE) | Būsena |
+|---|---|---|---|---|---|---|---|
+| Žaidimų kambarys | Smiginio lenta su spintele | `smiginis` | Juoda, Ąžuolas, Riešutas, Balta, Raudona, Žalia | 40 / 150 / 500 €/vnt. | BAL-34 × daugiklis | – | yra |
+
+## Inžinerija
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Kainyno kodas | Taip pat programoje (kitos sritys, iki FABLE) | Būsena |
+|---|---|---|---|---|---|---|---|
+| Klimatas | Oro drėkintuvas / valytuvas | `oro-drekintuvas` | Balta, Juoda, Antracitas, Sidabrinė, Grafitas, Smėlio | 80 / 250 / 700 €/vnt. | BAL-34 × daugiklis | – | yra |
+
+## Pagalbinės patalpos
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Kainyno kodas | Taip pat programoje (kitos sritys, iki FABLE) | Būsena |
+|---|---|---|---|---|---|---|---|
+| Garažas | Sieninis padangų laikiklis | `padangu-laikiklis` | Antracitas, Juodas, Pilkas, Raudonas, Mėlynas, Cinkuotas | 60 / 150 / 400 €/vnt. | BAL-34 × daugiklis | – | yra |
+
+## Inžinerija
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Kainyno kodas | Taip pat programoje (kitos sritys, iki FABLE) | Būsena |
+|---|---|---|---|---|---|---|---|
+| Energija | Mažoji vėjo jėgainė | `vejo-jegaine` | Balta, Pilka, Antracitas, Juoda, Žalia, Sidabrinė | 1500 / 4000 / 9000 €/vnt. | INZ-34 × daugiklis | – | yra |
+
+## Pramogos
+
+| Tipas | Pavadinimas | Katalogo id | Variantai | Kaina (ekon. / vid. / prem.), preliminari | Kainyno kodas | Taip pat programoje (kitos sritys, iki FABLE) | Būsena |
+|---|---|---|---|---|---|---|---|
+| Žaidimų kambarys | Žaidimų automatas (arkada) | `zaidimu-automatas` | Juodas, Raudonas, Mėlynas, Geltonas, Baltas, Violetinis | 600 / 1500 / 3500 €/vnt. | BAL-34 × daugiklis | – | yra |
+
 ## Kitų sričių katalogai (buvo programoje iki FABLE)
 
 | Kategorija | Tipas | Pavadinimas | Katalogo id | Variantų | Būsena |
@@ -194,21 +236,20 @@ Sritys pasiima savo „nėra“ ir „iš dalies“ eilutes; naujas eilutes prid
 | Langai ir durys | Užuolaidos | Užuolaidos ir karnizai | INTERJERAS | nėra |
 | Inžinerija | Vanduo | Vandens gręžinys, nuotekų valymo įrenginys (3D) | APLINKA | nėra |
 | Inžinerija | Vanduo | Lietaus vandens surinkimas ir laistymo sistema | APLINKA | nėra |
-| Inžinerija | Energija | Vėjo jėgainė | FABLE | nėra |
 | Inžinerija | Energija | Saulės elektrinė ant stogo (moduliai pagal stogo plokštumą) | IŠORĖ | nėra |
-| Inžinerija | Automatika | Vartų automatika, domofonas, išmaniosios spynos | FABLE | nėra |
+| Inžinerija | Automatika | Išmaniosios spynos, garažo vartų pavara, laistymo automatika | FABLE | nėra |
 | Inžinerija | Šildymas | Šildomos lauko dangos, sniego tirpdymas | APLINKA | nėra |
-| Inžinerija | Klimatas | Oro drėkintuvas, sausintuvas, centrinis kondicionavimas | FABLE | nėra |
-| Pramogos | Žaidimų kambarys | Smiginis, žaidimų automatai, boulingo takelis | FABLE | nėra |
+| Inžinerija | Klimatas | Sausintuvas, centrinis kondicionavimas | FABLE | nėra |
+| Pramogos | Žaidimų kambarys | Boulingo takelis, pokerio stalas | FABLE | nėra |
 | Pramogos | Muzika | Muzikos kambarys, garso izoliacija, įrašų studija | INTERJERAS | nėra |
 | Pramogos | Biblioteka | Biblioteka su kopėčiomis | INTERJERAS | nėra |
 | Lauko erdvės | Sportas | Krepšinio aikštelė, teniso kortas, lauko treniruokliai | APLINKA | nėra |
 | Lauko erdvės | Vanduo | Maudymosi tvenkinys, upelis, kriokliai | APLINKA | nėra |
 | Lauko erdvės | Ūkis | Sodo sandėliukas, kompostinė, daržo lysvės | APLINKA | nėra |
 | Lauko erdvės | Gyvūnai | Voljeras, vištidė, bičių aviliai | APLINKA | nėra |
-| Saugumas | Priešgaisrinė | Gesintuvai, sprinkleriai, dūmų šalinimas | FABLE | nėra |
+| Saugumas | Priešgaisrinė | Sprinkleriai, dūmų šalinimas | FABLE | nėra |
 | Saugumas | Saugykla | Saugus kambarys, slėptuvė | FABLE | nėra |
 | Pagalbinės patalpos | Skalbykla | Skalbykla su džiovykle, lyginimo vieta | INTERJERAS | nėra |
-| Pagalbinės patalpos | Garažas | Padangų laikikliai, automobilio keltuvas, dviračių laikikliai | FABLE | nėra |
+| Pagalbinės patalpos | Garažas | Automobilio keltuvas, dviračių laikikliai | FABLE | nėra |
 | Pagalbinės patalpos | Sandėlis | Sandėliuko lentynos, rūsys, šaltasis sandėlis | INTERJERAS | nėra |
 | Prieinamumas | Judėjimas | Pandusas, laiptų keltuvas, turėklai vonioje | P | nėra |
