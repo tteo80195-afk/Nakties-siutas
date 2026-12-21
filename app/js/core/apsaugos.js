@@ -152,6 +152,32 @@
     return g || (p.openings || []).some((o) => o && o.level === r.level && num(o.x) && edgeDist([o.x, o.y], r.pts) < 25);
   };
 
+  /** Kitos to paties aukšto vidaus patalpos. */
+  const sameLevel = (p, r) => p.rooms.filter((q) => q !== r && q.level === r.level && !isOut(q) && q.pts && q.pts.length >= 3);
+  /** Mažiausias atstumas tarp dviejų daugiakampių (cm) ir artimiausių taškų pora [iš A, iš B]. */
+  function nearest(A, B) {
+    let best = { d: Infinity, a: null, b: null };
+    const scan = (P, Q, flip) => P.forEach((v) => { for (let i = 0; i < Q.length; i++) { const pr = G().proj(Q[i], Q[(i + 1) % Q.length], v); if (pr.d < best.d) best = flip ? { d: pr.d, a: pr.q || pr.p, b: v } : { d: pr.d, a: v, b: pr.q || pr.p }; } });
+    scan(A, B, false); scan(B, A, true);
+    return best;
+  }
+  /** Patalpa neliečia nė vienos kitos to paties aukšto patalpos (> 60 cm), o aukšte yra kitų patalpų. Rūsiai ir viršutiniai aukštai – taip pat. */
+  function detached(p, r) {
+    const others = sameLevel(p, r);
+    if (!others.length) return false;
+    const A = G().absArea(r.pts), big = others.reduce((m, q) => Math.max(m, G().absArea(q.pts)), 0);
+    if (others.length === 1 && A > big) return false; // dviejų patalpų aukšte – žymima mažesnė
+    return others.every((q) => nearest(r.pts, q.pts).d > 60);
+  }
+  /** Pritraukti patalpą prie artimiausios to paties aukšto (ar apatinio aukšto) patalpos – poslinkis, kad kraštai susiliestų. */
+  function attach(p, r, targets) {
+    let best = null;
+    targets.forEach((q) => { const n = nearest(r.pts, q); if (n.a && n.b && (!best || n.d < best.d)) best = n; });
+    if (!best || !isFinite(best.d)) return false;
+    const dx = best.b[0] - best.a[0], dy = best.b[1] - best.a[1];
+    r.pts = shift(r.pts, dx, dy);
+    return true;
+  }
   function check(p) {
     const out = [];
     if (!p || !Array.isArray(p.rooms)) return out;
@@ -166,6 +192,8 @@
         if (sp) { /* tuštuma (antresolė) ir neįrengta pastogė gali būti bet kokio dydžio */ }
         else if (A > max + 1) out.push(Object.assign({ code: 'big', lim: max, msg: tr('„{n}“ labai didelis – {a} m². Didžiausias kambarys – {m} m² (garažas – {g} m²).', { n: nm, a: fmt(A / 1e4, 0), m: LIM.roomMax / 1e4, g: LIM.garageMax / 1e4 }) }, base));
         else if (A < LIM.roomMin - 1) out.push(Object.assign({ code: 'small', lim: LIM.roomMin, msg: tr('„{n}“ labai mažas – {a} m². Mažiausias kambarys – {m} m².', { n: nm, a: fmt(A / 1e4, 1), m: LIM.roomMin / 1e4 }) }, base));
+        // kritikas 4 (3): kambarys atskirtas nuo namo (to paties aukšto) – įspėjimas, „Pataisyti“ pritraukia prie namo
+        if (detached(p, r)) out.push(Object.assign({ code: 'apart', msg: tr('„{n}“ atskirtas nuo namo – nesiliečia su kitais kambariais.', { n: nm }) }, base));
         if (r.level > 0 && lvIds.has(r.level - 1)) {
           const sup = supportOf(p, r.level);
           const bad = !sup.length || samples(r.pts).some((q) => !inAny(q, sup, LIM.cantilever));
@@ -277,11 +305,16 @@
       r.pts = cleanPts(pts);
       return r.pts.length >= 3;
     }
+    if (iss.code === 'apart') return attach(p, r, sameLevel(p, r).map((q) => q.pts));
     if (iss.code === 'float') {
       const sup = supportOf(p, r.level);
       if (!sup.length) return false;
-      const np = fitInto(r.pts, sup, LIM.cantilever - 5);
-      if (!np) return false;
+      let np = fitInto(r.pts, sup, LIM.cantilever - 5);
+      if (!np) { // toli nuo namo – pirma pritraukiama prie apatinio aukšto, tada įtalpinama (kritikas 4 (3))
+        const keep = r.pts;
+        if (attach(p, r, sup)) np = fitInto(r.pts, sup, LIM.cantilever - 5);
+        if (!np) { r.pts = keep; return false; }
+      }
       r.pts = np;
       return true;
     }
@@ -296,6 +329,63 @@
     return false;
   }
 
+  /* ---------- 3a. Griežta 150 m² riba (savininko sprendimas po kritiko 4 (2)) ----------
+     Naujas ar padidintas kambarys > 150 m² (garažas > 250 m²) prieš įrašant į istoriją sumažinamas iki ribos (mastelis apie centrą);
+     pranešime – „Padalinti“: grąžinama pradinė forma, padalinta į tiek dalių, kad kiekviena ≤ ribos. Jau buvę per dideli (senas projektas) – tik įspėjimas. */
+  let enforced = [];
+  /** Daugiakampio dalis pusplokštumėje: ašis 0 (x) / 1 (y), pusė −1 (≤ t) / +1 (≥ t) – Sutherland–Hodgman. */
+  function clipHalf(pts, ax, t, side) {
+    const out = [], inside = (v) => side < 0 ? v[ax] <= t : v[ax] >= t;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length], ia = inside(a), ib = inside(b);
+      if (ia) out.push(a);
+      if (ia !== ib) { const k = (t - a[ax]) / (b[ax] - a[ax]); out.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); }
+    }
+    return out;
+  }
+  /** Padalinti į n dalių vienodais plotais ilgesnės kraštinės kryptimi. */
+  function splitN(pts, n) {
+    const bb = G().bbox(pts), ax = bb.w >= bb.h ? 0 : 1, lo = ax ? bb.y0 : bb.x0, hi = ax ? bb.y1 : bb.x1, A = G().absArea(pts);
+    const cuts = [];
+    for (let i = 1; i < n; i++) {
+      let a = lo, b = hi;
+      for (let k = 0; k < 40; k++) { const m = (a + b) / 2, part = clipHalf(pts, ax, m, -1); if ((part.length >= 3 ? G().absArea(part) : 0) < (A * i) / n) a = m; else b = m; }
+      cuts.push(Math.round((a + b) / 2));
+    }
+    const parts = [];
+    let rest = pts;
+    cuts.forEach((c) => { parts.push(clipHalf(rest, ax, c, -1)); rest = clipHalf(rest, ax, c, 1); });
+    parts.push(rest);
+    return parts.map((q) => cleanPts(q.map((v) => [Math.round(v[0]), Math.round(v[1])]))).filter((q) => q.length >= 3);
+  }
+  function enforce(app) {
+    enforced = [];
+    const p = app && app.p;
+    if (!p || !Array.isArray(p.rooms)) return enforced;
+    p.rooms.forEach((r) => {
+      if (!r || isOut(r) || !Array.isArray(r.pts) || r.pts.length < 3) return;
+      if (N.ROOM_TYPES && N.ROOM_TYPES[r.type] && N.ROOM_TYPES[r.type].space) return; // tuštuma / pastogė – be ribos
+      const max = isGarage(r) ? LIM.garageMax : LIM.roomMax, A = G().absArea(r.pts);
+      if (A <= max + 1) return;
+      if (prev && prevId === p.id && prev.has('room:' + r.id + ':big')) return; // jau buvo per didelis – tik įspėjimas
+      const orig = r.pts.map((v) => [v[0], v[1]]);
+      r.pts = scaleAbout(r.pts, Math.sqrt((max * 0.995) / A), G().centroid(r.pts));
+      enforced.push({ id: r.id, name: rName(r), a: A, max, orig });
+    });
+    return enforced;
+  }
+  /** „Padalinti“: kambario pradinė forma padalinama į ⌈plotas / riba⌉ dalių (pirmoji – tas pats kambarys, kitos – nauji to paties tipo). */
+  function splitEnforced(p, e) {
+    const r = (p.rooms || []).find((x) => x.id === e.id);
+    if (!r) return false;
+    const n = Math.max(2, Math.ceil(e.a / (e.max * 0.98)));
+    const parts = splitN(e.orig, n);
+    if (parts.length < 2 || parts.some((q) => G().absArea(q) > e.max + 1)) return false;
+    r.pts = parts[0];
+    parts.slice(1).forEach((q, i) => p.rooms.push(Object.assign(JSON.parse(JSON.stringify(r)), { id: N.uid ? N.uid('r') : r.id + '-' + (i + 2), pts: q, name: rName(r) + ' ' + (i + 2) })));
+    return true;
+  }
+
   /* ---------- 4. Po commit – švelnus pranešimas ---------- */
   let prev = null, prevId = null;
   function afterCommit(app) {
@@ -304,8 +394,19 @@
     try { list = check(app.p); } catch (e) { console.warn(e); return []; }
     const keys = new Set(list.map((i) => i.key));
     let fresh = prev && prevId === app.p.id ? list.filter((i) => !prev.has(i.key)) : [];
-    fresh = groupHouse(app.p, fresh);
+    fresh = groupHouse(app.p, fresh).sort((a, b) => (a.code === 'apart') - (b.code === 'apart')); // „atskirtas“ – po svarbesnių (sklypas, dydis, ore)
     prev = keys; prevId = app.p.id;
+    if (enforced.length && app.toast) { // griežta riba: jau sumažinta – pranešimas ir „Padalinti“
+      const e = enforced[0], n = Math.max(2, Math.ceil(e.a / (e.max * 0.98)));
+      const list = enforced.slice();
+      enforced = [];
+      app.toast(tr('„{n}“ buvo {a} m² – sumažintas iki {m} m² (didžiausias kambarys; garažas – iki {g} m²).', { n: e.name, a: fmt(e.a / 1e4, 0), m: e.max / 1e4, g: LIM.garageMax / 1e4 }), n === 2 ? tr('Padalinti į du') : tr('Padalinti į {k}', { k: n }), () => {
+        let k = 0;
+        list.forEach((x) => { try { if (splitEnforced(app.p, x)) k++; } catch (er) { console.warn(er); } });
+        if (k) app.commit(); else app.toast(tr('Padalinti nepavyko – nubraižykite kelis kambarius.'));
+      });
+      return fresh;
+    }
     if (fresh.length && app.toast) {
       const more = fresh.length > 1 ? ' ' + tr('(ir dar {k})', { k: fresh.length - 1 }) : '';
       app.toast(fresh[0].msg + more, tr('Pataisyti'), () => {
@@ -328,5 +429,5 @@
   /** Po įkėlimo / atšaukimo – esamos problemos tampa „žinomos“ (nerodomos iš naujo). */
   function remember(p) { try { prev = new Set(check(p).map((i) => i.key)); prevId = p && p.id; } catch (e) { prev = null; } }
 
-  N.Apsaugos = { LIM, sanitize, check, fix, afterCommit, remember, selfCross, fixLabel };
+  N.Apsaugos = { LIM, sanitize, check, fix, afterCommit, remember, selfCross, fixLabel, enforce, splitN, detached, attach };
 })();
