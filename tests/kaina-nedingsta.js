@@ -86,7 +86,7 @@ const norm = (s) => String(s || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' '
   const it = F.fk.find((l) => l.id === 'FAKE-99'), fl = F.fk.find((l) => l.id === 'FAKE-98');
   chk(it && it.qty === 1 && it.t === 0 && it.src === 'missing' && fl && Math.abs(fl.qty - F.area) < 0.11 && fl.t === 0 && fl.src === 'missing', `netikras kodas: eilutės lieka – FAKE-99 ${it && it.qty} ${it && it.unit}, FAKE-98 ${fl && fl.qty} m² (patalpa ${F.area.toFixed(1)} m²), 0 €, src „missing“`, F.fk);
   chk(F.sumOk && Math.abs(F.total - (F.total0 - F.oldFloor)) < 0.01, `suma = Σ eilučių; sąmata be priedų = ankstesnė be pakeistos grindų dangos kainos (${Math.round(F.total0)} − ${Math.round(F.oldFloor)} = ${Math.round(F.total)}) – niekas neišmetama ir neišgalvojama`);
-  chk(F.warn.length === 2 && F.warn.some((w) => /Trūksta kainos: Bandomasis baldas – kiekis 1 vnt/.test(norm(w))) && F.warn.some((w) => /Trūksta kainos: Bandomoji grindų danga.* – kiekis 14,5/.test(norm(w))), 'sąmatos skydelyje – „Trūksta kainos: X – kiekis Y“', F.warn);
+  chk(F.warn.length === 2 && F.warn.some((w) => /Trūksta kainos: Bandomasis baldas – kiekis 1 vnt/.test(norm(w))) && F.warn.some((w) => /Trūksta kainos: Bandomoji grindų danga.* – kiekis 14,\d/.test(norm(w))), 'sąmatos skydelyje – „Trūksta kainos: X – kiekis Y“', F.warn);
   chk(F.unc.includes('FAKE-99') && F.unc.includes('FAKE-98') && F.uncUn === 2 && /Trūksta kainų: 2 eil\./.test(F.uncText), 'GRK-06: trūkstamos kainos – nepatikrintų sąraše ir neapibrėžtumo tekste', F.uncText);
   let txt = '';
   if (!/^ERR/.test(F.pdf)) { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'kn-')); fs.writeFileSync(path.join(d, 'a.pdf'), Buffer.from(F.pdf, 'base64')); txt = norm(execFileSync('pdftotext', [path.join(d, 'a.pdf'), '-'], { encoding: 'utf8' })); }

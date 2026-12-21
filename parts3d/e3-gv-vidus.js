@@ -62,7 +62,9 @@
     // bazinės P reikšmės (įrašomos po kiekvieno P perskaičiavimo)
     const b = g.base;
     if (!b) return;
-    this.hemi.intensity = b.hemiI * (1 + (q.hemi - 1) * k);
+    // rk – kambario langingumas (0,6–1): kambarys be langų (rūsys, WC, sandėliukas) netamsinamas tiek, kiek šviesus su langais
+    const rk = g.rk == null ? 1 : g.rk;
+    this.hemi.intensity = b.hemiI * (1 + (q.hemi - 1) * k * rk);
     // atšokusi šviesa: lubos ir apatinės pusės gauna šiltą atšvaitą proporcingai saulei; viršutinės – blankesnę kambario šviesą
     const sunK = clamp(b.sunI / 2.8, 0, 1) * day;
     const gC = b.hemiG.clone().lerp(BOUNCE.clone().multiplyScalar(0.55 + 0.9 * sunK * q.bounce), k);
@@ -73,7 +75,7 @@
     this.renderer.toneMappingExposure = b.exp * expK;
     const sky = this.envRT && this.scene.environment === this.envRT.texture;
     g.sky = sky;
-    const envK = 1 + ((sky ? q.env : q.probe) - 1) * k * (0.5 + 0.5 * day);
+    const envK = 1 + ((sky ? q.env : q.probe) - 1) * k * (0.5 + 0.5 * day) * rk;
     if (Math.abs((this._gvEnvK || 1) - envK) > 1e-3 || g.envStale) { g.envStale = false; this._gvEnvScale(envK); }
     this.dirty = true;
   };
@@ -140,6 +142,11 @@
         if (h != null && Math.abs(h - this.daylight.hour) > 0.2) { this._dl0 = Object.assign({}, this.daylight); this.setDaylight({ hour: h }); }
       }
     } else g.hourDone = false;
+    // kambario langingumas – perskaičiuojamas tik pasikeitus kambariui
+    if (inside) {
+      const rm = this._gvRoom();
+      if (rm !== g.room) { g.room = rm; const nk = this._gvRoomK(rm); if (nk !== g.rk) { g.rk = nk; this._gvApply(); } }
+    }
     const tgt = inside ? 1 : 0;
     if (g.k !== tgt) {
       const was = g.k > 0.5;
@@ -333,4 +340,21 @@
     }
     return pp;
   }; }
+
+  /** Langų (stiklo) plotas / grindų plotas → 0,6–1 (≥ 1/8 grindų ploto, kaip normose – 1). */
+  P._gvRoomK = function (rm) {
+    if (!rm || !this.p) return 1;
+    try {
+      const G = N.G, g = N.levelGeom(this.p, rm.level);
+      let wa = 0;
+      for (const at of g.openings) {
+        if (!at.wall || !at.wall.ext || (at.o.kind !== 'window' && !/glass|alu|slid|terr/.test(String(at.o.type || at.o.style || '')))) continue;
+        const wl = at.wall, L = G.dist(wl.a, wl.b), u = [(wl.b[0] - wl.a[0]) / L, (wl.b[1] - wl.a[1]) / L], c = [wl.a[0] + u[0] * at.along, wl.a[1] + u[1] * at.along], n = [-u[1], u[0]];
+        if (G.inPoly([c[0] + n[0] * 40, c[1] + n[1] * 40], rm.pts) || G.inPoly([c[0] - n[0] * 40, c[1] - n[1] * 40], rm.pts)) wa += (at.o.w || 100) * (at.o.h || 120);
+      }
+      let A = 0; const P2 = rm.pts; for (let i = 0; i < P2.length; i++) { const a = P2[i], b = P2[(i + 1) % P2.length]; A += a[0] * b[1] - b[0] * a[1]; }
+      A = Math.abs(A) / 2;
+      return A > 0 ? clamp((wa / A) * 8, 0.6, 1) : 1;
+    } catch (e) { return 1; }
+  };
 })();

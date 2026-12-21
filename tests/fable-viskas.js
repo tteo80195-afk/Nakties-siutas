@@ -14,9 +14,9 @@ const md = fs.readFileSync(path.join(R, 'docs/VISKAS-NAMUOSE.md'), 'utf8');
 const eil = md.split('\n').filter((l) => /^\|/.test(l) && !/^\|\s*-/.test(l) && !/\|\s*Būsena\s*\|\s*$/.test(l)).map((l) => { const c = l.split('|').slice(1, -1).map((x) => x.trim()); return { c, busena: c[c.length - 1], id: (l.match(/`([^`]+)`/) || [])[1] || null }; });
 const kiek = { yra: 0, 'iš dalies': 0, 'nėra': 0 };
 eil.forEach((e) => { ok(e.busena in kiek, 'eilutės būsena yra / iš dalies / nėra', e.c); kiek[e.busena] = (kiek[e.busena] || 0) + 1; });
-const FB = {}; ['grindys', 'sienos', 'lubos', 'iranga'].forEach((k) => { FB[k] = J(path.join(KAT, 'fable-' + k + '-variantai.json')); });
+const FB = {}; ['grindys', 'sienos', 'lubos', 'iranga'].forEach((k) => { FB[k] = J(path.join(KAT, 'fable-' + k + '.json')); });
 const fbVisi = [].concat(...Object.values(FB).map((d) => d.irasai));
-const saltinis = J(path.join(KAT, 'fable-saltinis.json'));
+const saltinis = J(path.join(R, 'tools/fable-saltinis.json'));
 const sandbox = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(APP, 'js/fable-data.js'), 'utf8'), sandbox);
 const FD = sandbox.window.N.FableData, FT = require(path.join(APP, 'js/fable-tekstura.js')), modSrc = fs.readFileSync(path.join(APP, 'js/fable-modeliai.js'), 'utf8');
 const katCache = {};
@@ -45,12 +45,15 @@ eil.filter((e) => e.busena === 'yra').forEach((e) => {
   if (dk) ok(new RegExp("B(\\['" + e.id + "'\\]|\\." + e.id + ") = ").test(modSrc) && rs.every((r) => r.taikymas.objektas === 'daiktas' && r.kaina.vienetas === 'vnt'), e.id + ': 3D modelis (fable-modeliai.js), kaina €/vnt.');
 });
 ok(fbYra === saltinis.irasai.length, 'visos šaltinio eilutės yra sąraše (' + fbYra + ' / ' + saltinis.irasai.length + ')');
-ok(new Set(fbVisi.map((r) => r.id)).size === fbVisi.length, 'FABLE katalogo id nesikartoja');
+ok(new Set(fbVisi.map((r) => r.id)).size === fbVisi.length && fbVisi.every((r) => /^PF-[A-Z]{3,4}-[0-9a-f]{8}$/.test(r.id) && r.saltinis.tipas === 'fable'), 'FABLE katalogo id nesikartoja, PF-… formatas (docs/KATALOGAS-FORMATAS.md)');
+const ix = J(path.join(KAT, 'fable-indeksas.json'));
+ok(ix.failai.length === 4 && ix.failai.every((f) => FB[f.kategorija] && FB[f.kategorija].irasai.length === f.irasai), 'fable-indeksas.json atitinka failus', ix.failai);
+try { const VV = require(path.join(R, 'tools/variantai-validate.js')), rr = VV.patikra(Object.keys(FB).map((k) => path.join(KAT, 'fable-' + k + '.json')), new Date().toISOString().slice(0, 10)); ok(rr.klaidos.length === 0, 'tools/variantai-validate.js: FABLE failai be klaidų', rr.klaidos.slice(0, 3)); } catch (e) { console.log('  (variantai-validate nerastas – praleista)'); }
 /* schema (data/katalogas/schema.json), jei yra tikrintuvas */
 try {
   const lite = require(path.join(R, 'tools/json-schema-lite.js')), schema = J(path.join(R, 'data/katalogas/schema.json'));
-  const validate = lite.validate || lite.check || (typeof lite === 'function' ? lite : null);
-  if (validate) Object.keys(FB).forEach((k) => { const er = validate(FB[k], schema) || []; const list = Array.isArray(er) ? er : er.errors || []; ok(!list.length, 'fable-' + k + '-variantai.json atitinka katalogo schemą', list.slice(0, 3)); });
+  const validate = lite.validate;
+  if (validate) Object.keys(FB).forEach((k) => { const er = validate(schema, FB[k]) || []; const list = Array.isArray(er) ? er : er.errors || []; ok(!list.length, 'fable-' + k + '.json atitinka katalogo schemą', list.slice(0, 3)); });
 } catch (e) { console.log('  (schemos tikrintuvas nerastas – praleista: ' + e.message.slice(0, 60) + ')'); }
 /* tekstūros: 3 kokybės lygiai, deterministinės, netuščios */
 Object.keys(FT.RASTAI).forEach((r) => Object.keys(FT.KOKYBE).forEach((q) => {
@@ -80,11 +83,13 @@ else (async () => {
     const kabliukas = await pg.evaluate(() => !!(window.N && N.Fable));
     if (!kabliukas) { console.log('  (index.html dar be FABLE eilutės – skriptai įkeliami teste; žr. docs/komanda/fable.md „→ P“)'); for (const f of ['fable-data', 'fable-tekstura', 'fable-modeliai', 'fable-viskas']) await pg.addScriptTag({ url: '/js/' + f + '.js' }); }
     await pg.evaluate(() => N.App.newFromTemplate('dviaukstis-180')); await pg.waitForTimeout(2000);
-    const reg = await pg.evaluate(() => ({ mats: N.Fable.medziagos().filter((k) => N.MAT[k] && N.MAT[k].fable).length, matomos: Object.keys(N.MAT).filter((k) => N.MAT[k].fable).length, items: Object.keys(N.ITEMS).filter((k) => N.ITEMS[k].fable).length, rodomi: Object.values(N.ITEMS).filter((d) => d.fable && !d.hidden).length, beKodo: Object.values(N.ITEMS).filter((d) => d.fable && !N.PRICES[d.price]).length + N.Fable.medziagos().filter((k) => !N.PRICES[N.MAT[k].price]).length, aprep: N.Core.materials.coverage().missing.length }));
+    const reg = await pg.evaluate(() => { const mano = N.Fable.medziagos(), cats = [].concat(...N.FableData.daiktai.map((e) => [1, 2, 3].map((l) => N.Fable.catOf(e, l)))), vis = new Set(Object.keys(N.MAT)), tr = new Set(N.Core.materials.coverage().missing);
+      return { mats: mano.filter((k) => N.MAT[k] && N.MAT[k].fable && N.MAT[k].fable.rastas).length, matomos: mano.filter((k) => vis.has(k)).length, aprep: mano.filter((k) => tr.has(k)).length, items: cats.filter((c) => N.ITEMS[c] && N.ITEMS[c].fable).length, rodomi: cats.filter((c) => N.ITEMS[c] && !N.ITEMS[c].hidden).length, paleteje: N.Fable.paleteje().length,
+        beKodo: cats.filter((c) => !N.PRICES[N.ITEMS[c].price]).length + mano.filter((k) => !N.PRICES[N.MAT[k].price]).length, kKodai: cats.filter((c) => /^NAM-/.test(N.ITEMS[c].price)).length + mano.filter((k) => /^NAM-/.test(N.MAT[k].price)).length }; });
     ok(reg.mats === fbVisi.filter((r) => r.taikymas.objektas === 'medziaga').length, 'visos katalogo medžiagos užregistruotos N.MAT', reg);
     ok(reg.matomos === 0 && reg.aprep === 0, 'FABLE medžiagos nekeičia medžiagų parinkiklių ir N.Core.materials aprėpties', reg);
-    ok(reg.items === FD.daiktai.length * 3 && reg.rodomi === FD.daiktai.length && reg.beKodo === 0, 'daiktai užregistruoti N.ITEMS (3 kainos lygiai, paletėje – po vieną), visi su kainyno kodu', reg);
-
+    ok(reg.items === FD.daiktai.length * 3 && reg.rodomi === reg.paleteje && reg.beKodo === 0, 'daiktai užregistruoti N.ITEMS (3 kainos lygiai; paletėje – po vieną ir tik tie, kurių neturi kitos sritys), visi su kainyno kodu', reg);
+    console.log('  Programoje: ' + reg.mats + ' medžiagos, ' + reg.items + ' daiktų įrašai (paletėje ' + reg.rodomi + '), su KAINOS kodais NAM-… ' + reg.kKodai);
     const snap = () => pg.evaluate(() => {
       const A = N.App, p = A.p; N.Core.derive.invalidate && N.Core.derive.invalidate(p);
       let v = 0, fb = {}, sig = 2166136261; A.v3.root.traverse((x) => { if (!x.isMesh) return; const g = x.geometry; v += g && g.attributes.position ? g.attributes.position.count : 0; if (g && !g.boundingSphere) g.computeBoundingSphere(); const m0 = [].concat(x.material || [])[0] || {}; sig = Math.imul(sig ^ ((g && g.attributes.position ? g.attributes.position.count : 0) + Math.round(((g && g.boundingSphere && g.boundingSphere.radius) || 0) * 1000) + (m0.color ? m0.color.getHex() : 0)), 16777619); [].concat(x.material || []).forEach((m) => { const k = m && m.map && m.map.userData && m.map.userData.fable; if (k) fb[k.split('|')[0]] = (fb[k.split('|')[0]] || 0) + 1; }); });
