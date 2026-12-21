@@ -97,7 +97,7 @@ async function editAndTime(pg, name, cloud) {
   chk(burst.writes === 1 && burst.name === 'Svetainė B5', `6 pakeitimai per 0,9 s – vienas įrašas (${burst.writes}), išsaugota paskutinė būsena`);
   // perkrovus – atkuriamas tas pats projektas
   const before = await pg.evaluate(() => ({ id: N.App.p.id, rooms: N.App.p.rooms.length, name: N.App.p.rooms[0].name }));
-  await pg.reload(); await pg.waitForFunction(() => N.App.p && document.getElementById('start').hidden, null, { timeout: 90000 });
+  await pg.reload(); await pg.waitForFunction(() => N.App.p && !document.getElementById('start').hidden && document.querySelector('#start .us-contb'), null, { timeout: 90000 }); await pg.click('#start .us-contb'); await pg.waitForFunction(() => document.getElementById('start').hidden); // kritikas 4 (1): pradžia lieka – „Tęsti projektą …“
   const after = await pg.evaluate(() => ({ id: N.App.p.id, rooms: N.App.p.rooms.length, name: N.App.p.rooms[0].name, saved: document.getElementById('saved').textContent }));
   chk(after.id === before.id && after.rooms === before.rooms && after.name === 'Svetainė B5', `perkrovus atkurta: ${after.rooms} patalpos, „${after.name}“, ${after.saved}`);
 
@@ -137,7 +137,7 @@ async function editAndTime(pg, name, cloud) {
 
   // konfliktas: antra kortelė su tuo pačiu projektu
   const pg2 = await open(ctx, port);
-  await pg2.waitForFunction(() => N.App.p && document.getElementById('start').hidden, null, { timeout: 90000 });
+  await pg2.waitForFunction(() => N.App.p && document.querySelector('#start .us-contb'), null, { timeout: 90000 }); await pg2.click('#start .us-contb'); await pg2.waitForFunction(() => document.getElementById('start').hidden); // kritikas 4 (1)
   await pg.waitForTimeout(500);
   await editAndTime(pg, 'Pirmos kortelės pakeitimas', false);
   const e2 = await pg2.evaluate(async () => {
@@ -175,7 +175,7 @@ async function editAndTime(pg, name, cloud) {
   chk(dbKeys.some((k) => /^data\/users\/u-test\/p/.test(k)) && dbKeys.some((k) => /^data\/users\/u-test\/v\//.test(k)), `db įrašai: projektas ir versijos (${dbKeys.length} raktai)`);
   // perkrovus be naršyklės kopijos – projektas iš paskyros
   await pg.evaluate(() => { Object.keys(localStorage).filter((k) => k.startsWith('nk-') && k !== 'nk-last').forEach((k) => localStorage.removeItem(k)); });
-  await pg.reload(); await pg.waitForFunction(() => N.App.p && document.getElementById('start').hidden, null, { timeout: 90000 });
+  await pg.reload(); await pg.waitForFunction(() => N.App.p && !document.getElementById('start').hidden && document.querySelector('#start .us-contb'), null, { timeout: 90000 }); await pg.click('#start .us-contb'); await pg.waitForFunction(() => document.getElementById('start').hidden); // kritikas 4 (1): pradžia lieka – „Tęsti projektą …“
   const cr = await pg.evaluate(async () => ({ name: N.App.p.rooms[0].name, saved: document.getElementById('saved').textContent, vers: (await N.Store.listVersions(N.App.p.id)).map((v) => v.label) }));
   chk(cr.name === 'Debesis A' && /paskyroje/i.test(cr.saved) && cr.vers.includes('Debesies versija'), `perkrovus (naršyklės kopija ištrinta) – atkurta iš paskyros: „${cr.name}“, versijos ${cr.vers.length}`);
   // kitas įrenginys pakeitė projektą paskyroje → šio įrenginio išsaugojimas perspėja ir išsaugo kito variantą

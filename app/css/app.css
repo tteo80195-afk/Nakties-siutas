@@ -815,3 +815,22 @@ body.p-norooms #v3 .v3bar>:not(#v3fit):not(#v3big),body.p-norooms #v3pop{display
 .lcol{scrollbar-width:thin!important;scrollbar-color:var(--line) transparent}
 .lcol::-webkit-scrollbar{width:6px}.lcol::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 @media (max-height:1100px){#dock button{min-height:46px;gap:2px}}
+/* Kritikas 4 (5): ⚠ ženklo paaiškinimas patalpos skydelyje, sienos tarpo pastaba */
+.nroom .nwarnwhy{margin:6px 0 8px;padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.4;background:var(--warn-bg);border:1px solid color-mix(in srgb,#e08a00 40%,transparent)}
+.nroom .nwarnwhy.e{background:var(--bad-bg);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.nroom .nwarnwhy b{display:block;margin-bottom:2px}
+.nroom.nflash{animation:nflash 1.2s ease-out}
+@keyframes nflash{0%{box-shadow:0 0 0 3px color-mix(in srgb,#e08a00 70%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+.nlive .nlbg{cursor:pointer}
+#panel .wgap{font-size:13px}
+/* Kritikas 4 (9): aukštų sąrašas – pavadinimas ir plotas vienoje eilutėje visuose pločiuose (netelpa – trumpinys, app.js fitFloors) */
+.flr{min-width:0;overflow:hidden;gap:4px}
+.flr .fn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit}
+.flr span{flex:none;font-size:11px;letter-spacing:-.01em}
+/* Kritikas 4 (9): aukštų daugiausia 5 (N.LEVEL_RANGE −2…+2) – sąrašas tiksliai jiems (fiksuotas aukštis, T19); žemame ekrane 1280×720
+   atlaisvinta vietos įrankių grupei (kritikas 3 (6): išskleista grupė telpa) */
+#flist{height:188px!important}
+@media (max-height:800px){#flist{height:168px!important}}
+/* Kritikas 4 (7): slapto kambario žymos sąsajoje */
+#panel .rtag{margin:6px 0 0;padding:4px 8px;border-radius:6px;background:color-mix(in srgb,#6b4fa0 10%,transparent);color:#4b3577;font-size:13px;font-weight:600}
+#panel .slp-how{margin:4px 0 8px;font-size:13px;line-height:1.4}

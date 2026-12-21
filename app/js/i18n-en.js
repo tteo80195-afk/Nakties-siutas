@@ -4158,6 +4158,22 @@
   "šaltinis": "source",
   "Antresolės turėklas": "Mezzanine railing",
   "Skaičiuojamas šildymo ir pamatų palyginimas…": "Calculating the heating and foundation comparison…",
+  "Tęsti projektą „{n}“": "Continue project “{n}”",
+  "Paskutinis atidarytas projektas – išsaugotas. Arba pradėkite naują namą:": "Your last project is saved. Or start a new house:",
+  "Naujas namas": "New house",
+  "slaptas kambarys": "secret room",
+  "slaptas įėjimas": "secret entrance",
+  "Iš šio kambario – slaptas įėjimas į {n}.": "From this room – a secret entrance to {n}.",
+  "Įėjimas – už knygų lentynos kambaryje {e}: lentyna atsidaro kaip durys.": "Entrance – behind a bookcase in {e}: the bookcase opens like a door.",
+  "Įėjimas – sienos plokštė kambaryje {e}: durys be staktos ir rankenos, apdailintos kaip siena.": "Entrance – a wall panel in {e}: a door without frame or handle, finished like the wall.",
+  "Įėjimas – didelis veidrodis kambaryje {e}: veidrodis atsidaro kaip durys.": "Entrance – a large mirror in {e}: the mirror opens like a door.",
+  "Įėjimas – grindų liukas iš viršaus ({e}), žemyn – sulankstomos kopėčios.": "Entrance – a floor hatch from above ({e}), folding ladder down.",
+  "aukštu aukščiau": "the floor above",
+  "šalia": "next door",
+  "Spustelėkite – paaiškinimas ir „Pataisyti“ skydelyje.": "Click for an explanation and “Fix” in the panel.",
+  "Raudonas ženklas plane – klaida": "Red mark on the plan – error",
+  "Oranžinis ženklas plane – įspėjimas": "Orange mark on the plan – warning",
+  "Patalpa neatitinka normos (pvz. per maža ar per siaura po sienos tempimo). Žemiau – kas negerai ir kaip pataisyti: mygtukas „Pataisyti“ (jei yra) arba patraukite sieną atgal (Ctrl+Z – atšaukti).": "The room does not meet a norm (e.g. too small or too narrow after dragging a wall). Below – what is wrong and how to fix it: the “Fix” button (if shown) or drag the wall back (Ctrl+Z – undo).",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

@@ -74,6 +74,10 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.evaluate(() => N.App.setStep('cost')); await pg.waitForTimeout(600);
   await pg.screenshot({ path: path.join(REP, 'e1-3-antraste.png'), clip: { x: 0, y: 0, width: 1440, height: 60 } });
   await pg.reload(); await pg.waitForTimeout(2500);
+  // kritikas 4 (1): perkrovus pradžia lieka (paskutinis projektas paruoštas po ja) – „Tęsti projektą …“
+  s = await st();
+  chk(s.start && s.view === 'home' && s.id === id1 && await vis('#start .us-contb'), 'po perkrovimo pradžia lieka, matomas „Tęsti projektą …“', JSON.stringify(s));
+  await pg.click('#start .us-contb'); await pg.waitForTimeout(600);
   s = await st();
   chk(!s.start && s.id === id1 && s.ver === 'builder' && s.pro && s.hdr === 'simple:false,builder:true', 'po perkrovimo atidarytas tas pats projektas, versija „Statybininkams“ išliko', JSON.stringify(s));
   const saved = await pg.evaluate(async (id) => { const p = await N.Store.load(id); return p && p.ui && p.ui.version; }, id1);

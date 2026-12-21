@@ -109,3 +109,6 @@ body.v-simple .price1 .pr-r,body.v-simple .price1 .pr-u{display:none}
 #start .us-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:640px){#start .us-choices{grid-template-columns:1fr}}
 #start .us-choices>[data-act=genwish].us-card{font-weight:400;font-size:var(--fs-md,14px);line-height:1.45}
+/* Kritikas 4 (1): „Tęsti projektą …“ – paskutinis projektas atkuriamas po pradžia, pradžia lieka, kol vartotojas pasirenka */
+#start .us-cont{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2,8px) var(--sp-3,12px);margin:0 0 var(--sp-3,12px)}
+#start .us-cont .us-contb{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

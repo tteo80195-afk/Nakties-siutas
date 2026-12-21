@@ -259,6 +259,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(r0.v3.w > r0.cv.w && r1.cv.w > r1.v3.w && r1.cv.w >= r0.v3.w - 2 && Math.abs(r1.v3.w - r0.cv.w) < 4 && r1.ls === '1' && r1.pr === 'true', '„Apkeisti 2D ir 3D“: 2D – didelis vaizdas, 3D – langelyje (būsena išsaugota)', JSON.stringify({ r0, r1 }));
   await shot('apkeista-2d-3d');
   await pg.reload(); await wait(1500);
+  await pg.click('#start .us-contb'); await wait(800); // kritikas 4 (1): perkrovus pradžia lieka – „Tęsti projektą …“
   const r2 = await pg.evaluate(() => document.getElementById('main').classList.contains('swap'));
   chk(r2, 'perkrovus puslapį – apkeitimas išlieka');
   await pg.click('#inSwap'); await settle(600);
