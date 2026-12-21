@@ -2867,7 +2867,7 @@ vec3 NamasAgX( vec3 color ) {
           }
         }
       }
-      // P: arkos – sienos dalis tarp lanko ir angos viršaus (p-architektura.js)
+      // P: arkos – sienos dalis tarp lanko ir angos viršaus (p-architektura-formos.js)
       for (const op of ops) if (op.arch) archFill({ batch, meta, w, u, n, t, z0, op, raw, reveal, sides: [[1, rPos], [-1, rNeg]], matFor: (room) => (room ? finMat(wallMatFor(room, w)) : w.ext && !basement ? facM : raw) });
       // cokolis (iki žemės – šlaite žemoje pusėje matosi aukštesnis)
       if (li === 0 && w.ext) {
@@ -2902,7 +2902,7 @@ vec3 NamasAgX( vec3 color ) {
       N.Core.piles.last3d = PL.length;
     }
   }
-  /** P: lifto šachta (N.Lift, p-architektura.js) – kiekviename aptarnaujamame aukšte stiklinė šachta su plieniniais statramsčiais
+  /** P: lifto šachta (N.Lift, p-architektura-formos.js) – kiekviename aptarnaujamame aukšte stiklinė šachta su plieniniais statramsčiais
    *  nuo grindų iki perdangos viršaus (viršutiniame – iki lubų); kabina – FABLE daiktas apatinėje stotelėje. */
   function buildLiftShafts(ctx, li) {
     const { p, root } = ctx;
@@ -3092,7 +3092,7 @@ vec3 NamasAgX( vec3 color ) {
     // laiptų anga – N.stairHoleOutline (L laiptams L kontūras, model.js). Visa patalpoje – kaip anksčiau (pagal laiptų centrą);
     // anga ant kelių patalpų ribos – kiekvienai patalpai jos dalis (N.stairHoleParts ∩ patalpa), kad skylė neišeitų už kontūro
     const holeOf = (it) => ({ c: G.centroid(itemFoot(it)), h: N.stairHoleOutline ? N.stairHoleOutline(it) : itemFoot(it), parts: N.stairHoleParts ? N.stairHoleParts(it) : [itemFoot(it)] });
-    const liftHole = (h) => ({ c: G.centroid(h), h, parts: [h] }); // P: lifto šachta per kelis aukštus (p-architektura.js N.Lift)
+    const liftHole = (h) => ({ c: G.centroid(h), h, parts: [h] }); // P: lifto šachta per kelis aukštus (p-architektura-formos.js N.Lift)
     const below = stairsItems(p, li - 1).map(holeOf).concat(N.Lift ? N.Lift.holes(p, li).map(liftHole) : []);
     const here = stairsItems(p, li).map(holeOf).concat(N.Lift ? N.Lift.holes(p, li + 1).map(liftHole) : []);
     const prev = LVL(p, li - 1);
@@ -9829,7 +9829,7 @@ vec3 NamasAgX( vec3 color ) {
       safe(() => buildWalls(ctx, li), 'sienos ' + li);
       safe(() => buildFloors(ctx, li), 'grindys ' + li);
       safe(() => buildOpenings(ctx, li), 'angos ' + li);
-      safe(() => buildLiftShafts(ctx, li), 'lifto šachta ' + li); // P: liftas per kelis aukštus (b-build.js, p-architektura.js)
+      safe(() => buildLiftShafts(ctx, li), 'lifto šachta ' + li); // P: liftas per kelis aukštus (b-build.js, p-architektura-formos.js)
     }
     safe(() => buildSupports(ctx), 'sijos ir kolonos'); // V2-E5 (b2-struct.js)
     safe(() => buildOutdoor(ctx), 'lauko zonos');

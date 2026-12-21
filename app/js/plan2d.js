@@ -247,7 +247,7 @@
         const d = doorGeom(x);
         if (dt.style === 'opening') {
           s += `<line class="ol oa" x1="${a[0] + n[0] * h}" y1="${a[1] + n[1] * h}" x2="${b[0] + n[0] * h}" y2="${b[1] + n[1] * h}"/><line class="ol oa" x1="${a[0] - n[0] * h}" y1="${a[1] - n[1] * h}" x2="${b[0] - n[0] * h}" y2="${b[1] - n[1] * h}"/>`;
-          if (N.Arch && N.Arch.on(x.o)) s += N.Arch.planSvg(a, b, n, ow); // P: arka – brūkšninis lankas (p-architektura.js)
+          if (N.Arch && N.Arch.on(x.o)) s += N.Arch.planSvg(a, b, n, ow); // P: arka – brūkšninis lankas (p-architektura-formos.js)
         } else if (dt.style === 'sliding' || dt.style === 'garage') {
           const q = dt.style === 'garage' ? 0 : t / 2 + 4;
           s += `<line class="ol lf${dt.style === 'garage' ? ' oa' : ''}" x1="${a[0] + d.sv[0] * q - u[0] * (dt.style === 'garage' ? 0 : ow * 0.3)}" y1="${a[1] + d.sv[1] * q - u[1] * (dt.style === 'garage' ? 0 : ow * 0.3)}" x2="${b[0] + d.sv[0] * q - u[0] * (dt.style === 'garage' ? 0 : ow * 0.3)}" y2="${b[1] + d.sv[1] * q - u[1] * (dt.style === 'garage' ? 0 : ow * 0.3)}"/>`;
@@ -284,7 +284,7 @@
       const dm = N.itemDims(it);
       out += `<g class="void" transform="translate(${it.x} ${it.y}) rotate(${it.rot || 0})"><rect x="${-dm.w / 2}" y="${-dm.d / 2}" width="${dm.w}" height="${dm.d}"/><line x1="${-dm.w / 2}" y1="${-dm.d / 2}" x2="${dm.w / 2}" y2="${dm.d / 2}"/></g>`;
     });
-    // P: lifto šachta iš apatinio aukšto (N.Lift, p-architektura.js) – kontūras su įstrižainėmis ir užrašu
+    // P: lifto šachta iš apatinio aukšto (N.Lift, p-architektura-formos.js) – kontūras su įstrižainėmis ir užrašu
     if (N.Lift) N.Lift.list(p).filter((it) => li > (it.level || 0) && li <= +it.liftTo).forEach((it) => {
       const q = N.Lift.foot(it), c = G.centroid(q);
       out += `<g class="void liftshaft" data-lift="${it.id}"><polygon points="${P(q)}"/><line x1="${q[0][0]}" y1="${q[0][1]}" x2="${q[2][0]}" y2="${q[2][1]}"/><line x1="${q[1][0]}" y1="${q[1][1]}" x2="${q[3][0]}" y2="${q[3][1]}"/><text class="lb" x="${c[0]}" y="${c[1]}" style="font-size:${fs(11)}px;text-anchor:middle">${N.t ? N.t('Liftas') : 'Liftas'}</text></g>`;
@@ -1089,7 +1089,7 @@
       if (d.type === 'pan') { if (d.click) this.app.select(null); else this.viewOnly(); return; }
       if (d.type === 'rect') {
         const x0 = Math.min(d.a[0], d.b[0]), y0 = Math.min(d.a[1], d.b[1]), x1 = Math.max(d.a[0], d.b[0]), y1 = Math.max(d.a[1], d.b[1]);
-        const shp = this.tool === 'room' && this.toolOpt.shape && N.ArchShapes ? this.toolOpt.shape : null; // P: formos (p-architektura.js)
+        const shp = this.tool === 'room' && this.toolOpt.shape && N.ArchShapes ? this.toolOpt.shape : null; // P: formos (p-architektura-formos.js)
         if (x1 - x0 >= 50 && y1 - y0 >= 50) this.app.addRoom(shp ? N.ArchShapes.pts(shp, x0, y0, x1, y1, this.p, this.li) : G.rectPts(x0, y0, x1 - x0, y1 - y0), this.tool === 'zone');
         else if (this.toolOpt.preset) {
           const [pw, ph] = this.toolOpt.preset;

@@ -93,7 +93,7 @@
     });
     // vidinės nuovažos (nuovaza.js, inside) anga perdangoje – kaip laiptų anga
     if (N.Nuovaza && N.Nuovaza.holes) N.Nuovaza.holes(p, r.level - 1).forEach((h) => { const c = clipPoly(poly, h); if (c.length >= 3) hole += G.absArea(c); });
-    // P: lifto šachta iš žemesnio aukšto (N.Lift, p-architektura.js) – anga perdangoje, ne grindų plotas
+    // P: lifto šachta iš žemesnio aukšto (N.Lift, p-architektura-formos.js) – anga perdangoje, ne grindų plotas
     if (N.Lift && N.Lift.holes) N.Lift.holes(p, r.level).forEach((h) => { const c = clipPoly(poly, h); if (c.length >= 3) hole += G.absArea(c); });
     return hole;
   }

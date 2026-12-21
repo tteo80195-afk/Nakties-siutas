@@ -428,7 +428,7 @@
       this.setHint(HINTS[t] || '', t === 'select');
     },
     doorOpt() {
-      if (this.doorType === 'arka') return { w: this.doorW || 100, h: 230 }; // P: arka (p-architektura.js)
+      if (this.doorType === 'arka') return { w: this.doorW || 100, h: 230 }; // P: arka (p-architektura-formos.js)
       const t = this.doorType === 'auto' ? 'int-flat' : this.doorType;
       const dt = N.DOOR_TYPES[t];
       return { w: this.doorW || dt.w, h: dt.h };
@@ -507,7 +507,7 @@
         h += `<div><h2>Kokia patalpa</h2><div class="types"><button class="ty${this.roomType === 'auto' ? ' on' : ''}" data-rt="auto" title="Tipas ir pavadinimas parenkami pagal patalpos dydį ir formą"><i style="background:linear-gradient(135deg,#ffe6b5,#c9e4ff)"></i>Pagal dydį</button>` + ['living', 'kitchen', 'bedroom', 'bath', 'wc', 'hall', 'corridor', 'office', 'kids', 'wardrobe', 'tech', 'garage', 'room']
           .map((k) => `<button class="ty${this.roomType === k ? ' on' : ''}" data-rt="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${N.ROOM_TYPES[k].name}</button>`).join('') + '</div></div>';
       }
-      if (t === 'room' && N.ArchShapes) { // P: formos – apvalus kambarys, pusapvalis erkeris, aštuonkampis, nusklembtas kampas (p-architektura.js)
+      if (t === 'room' && N.ArchShapes) { // P: formos – apvalus kambarys, pusapvalis erkeris, aštuonkampis, nusklembtas kampas (p-architektura-formos.js)
         const cur = this.plan.toolOpt.shape || 'rect';
         h += `<div><h2>Forma</h2><div class="chips">` + Object.entries(N.ArchShapes.SHAPES).map(([k, v]) => `<button class="chip${cur === k ? ' on' : ''}" data-rsh="${k}">${esc(N.t ? N.t(v) : v)}</button>`).join('') + `</div><p class="mu">${esc(N.t ? N.t('Ištempkite stačiakampį – forma įbrėžiama į jį. Erkerio plokščia pusė – link namo.') : 'Ištempkite stačiakampį – forma įbrėžiama į jį. Erkerio plokščia pusė – link namo.')}</p></div>`;
       }
@@ -651,7 +651,7 @@
       const level = outdoor ? 0 : this.level;
       const r = { id: N.uid('r'), level, type, name: this.uniqueName(T.name, level), pts: pts.map((v) => [Math.round(v[0]), Math.round(v[1])]) };
       if (T.wet) r.tile = { mat: 'tile-white-big', h: type === 'wc' ? 120 : 'full' };
-      if (pts.shape) r.shape = pts.shape; // P: forma (apvalus kambarys, erkeris… – p-architektura.js; stogui – N.Apsaugos enforceRoof)
+      if (pts.shape) r.shape = pts.shape; // P: forma (apvalus kambarys, erkeris… – p-architektura-formos.js; stogui – N.Apsaugos enforceRoof)
       this.p.rooms.push(r);
       this.commit();
       this.select({ kind: 'room', id: r.id });
@@ -712,7 +712,7 @@
         if (!wall.ext) this.toast('Langas įdėtas į vidinę sieną. Paprastai langai būna išorinėse sienose.');
       } else {
         let t = this.doorType;
-        const arka = t === 'arka'; // P: arka – anga be durų su lenktu viršumi (o.arch, p-architektura.js)
+        const arka = t === 'arka'; // P: arka – anga be durų su lenktu viršumi (o.arch, p-architektura-formos.js)
         if (arka) t = 'opening';
         if (t === 'auto') t = wall.ext ? 'ext-classic' : 'int-flat';
         const dt = N.DOOR_TYPES[t];

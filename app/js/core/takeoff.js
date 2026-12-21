@@ -213,7 +213,7 @@
     { const lo = []; ground.forEach((i) => geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext && !BIGO.has(x.o.id)) lo.push({ k: 'opening', id: x.o.id }); }));
       ground.forEach((i) => geo[i].openings.forEach((x) => { if (x.wall && !x.wall.ext && bldg(x.wall) && N.isBearingWall(x.wall) && !BIGO.has(x.o.id)) lo.push({ k: 'opening', id: x.o.id }); }));
       add('shell', 'SIE-07', +(lintels + lintI).toFixed(1), { b: B(`Σ (angos plotis + 0,5 m atramoms): ${lo.length - nLintI} išorinės angos ${nf(lintels, 1)} m${nLintI ? ` + ${nLintI} angos laikančiose vidinėse sienose ${nf(lintI, 1)} m` : ''}${BIGO.size ? `; ${BIGO.size} ${BIGO.size === 1 ? 'anga' : 'angos'} > 2,4 m laikančiose sienose – plieninės sijos (SIJ-01)` : ''}`, lo) }); }
-    // P (Architektūra): namų lifto šachta per kelis aukštus (N.Lift, p-architektura.js) – liftas vieną kartą (daikto eilutė), šachta čia
+    // P (Architektūra): namų lifto šachta per kelis aukštus (N.Lift, p-architektura-formos.js) – liftas vieną kartą (daikto eilutė), šachta čia
     if (N.Lift && N.Lift.lines) N.Lift.lines(p).forEach((l) => add(l.stage, l.id, l.qty, { name: l.name, level: l.level, b: B(l.basis, l.el) }));
     return out;
   }
