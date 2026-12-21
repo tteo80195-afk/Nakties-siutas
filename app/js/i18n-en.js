@@ -337,6 +337,7 @@
   "Didinti 3D vaizdą (3)": "",
   "Dydis": "",
   "Didžiausias lango dydis 4 × 4 m.": "",
+  "Didžiausias lango dydis {w} × {h} m.": "Maximum window size {w} × {h} m.",
   "Diena": "",
   "dienas. Pasivaikščiokite po savo namą!": "",
   "Difuzinė plėvelė": "",
