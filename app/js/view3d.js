@@ -9318,6 +9318,9 @@ vec3 NamasAgX( vec3 color ) {
     _walkTry(nx, ny) {
       const w = this.walk;
       [nx, ny] = this._collide(nx, ny, w.level);
+      // V1: joks stūmimas (pvz. iš baldo prie sienos) negali perkelti per sienos ašį
+      const wd = this.wd && this.wd.get(w.level);
+      if (wd && wd.segs.some((sg) => segDist([w.x, w.y], [nx, ny], sg.a, sg.b) < 0.5)) return false;
       const fl = this._floorAt(nx, ny, w.level);
       if (fl.y - w.fy >= 0.6) return false;
       if (w.path && fl.level !== w.level) return false; // V3: maršrutu į kitą aukštą neužlipama netyčia
@@ -10034,7 +10037,7 @@ vec3 NamasAgX( vec3 color ) {
       if (this._busy) return;
       if (this.mode === 'walk') {
         // V9: judėjimas pastoviais žingsniais (≤ 50 ms) – ir lėtuose kadruose (iki 0,5 s) nueinama tiek pat, kiek realiu laiku
-        const rdt = Math.min(0.5, (now - (this._tW || now)) / 1000 || dt);
+        const rdt = Math.min(1, (now - (this._tW || now)) / 1000 || dt);
         this._tW = now;
         this._dt = Math.min(0.1, rdt);
         let mv = false;

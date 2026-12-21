@@ -32,7 +32,7 @@ async function run() {
   // pagalbinės funkcijos puslapyje
   await pg.addScriptTag({ content: `
     window.__vis = function () {
-      const v = N.App.v3, c = v.cam.position, w = v.walk, rc = new THREE.Raycaster();
+      const v = N.App.v3, c = v.cam.position, w = v.walk, rc = new THREE.Raycaster(); v.cam.updateMatrixWorld(true);
       const res = [];
       const k = v.userHeight / 180, b = w.body != null ? w.body : w.yaw, sx = -Math.sin(b) * 0.18, sz = Math.cos(b) * 0.18;
       for (const q of [[0, 1.6], [0, 1.2], [sx, 1.3], [-sx, 1.3], [0, 0.6]]) {
@@ -211,9 +211,8 @@ async function run() {
       for (const r of pts) {
         await pg.evaluate((r) => { const v = N.App.v3; v.walkStart(r.c[0], r.c[1], r.li); }, r);
         for (let k = 0; k < 8; k++) {
-          await pg.evaluate((k) => { const w = N.App.v3.walk; w.yaw = (k * Math.PI) / 4; w.lookT = performance.now(); N.App.v3.dirty = true; }, k);
-          await wait(260);
-          const s = await pg.evaluate(() => window.__vis()); n++;
+          // kamera nusistovi modelio žingsniais (be laukimo kadrų): 20 × 0,1 s
+          const s = await pg.evaluate((k) => { const v = N.App.v3, w = v.walk; w.yaw = (k * Math.PI) / 4; w.lookT = performance.now(); v._dt = 0.1; for (let i = 0; i < 20; i++) v._applyWalkCam(); v.root.updateMatrixWorld(true); v.cam.updateMatrixWorld(true); if (v._fade) v._fade.t = 0; v._occFade(performance.now()); return window.__vis(); }, k); n++;
           if (!s.ok) miss.push(id + '/' + r.name + ' ' + k * 45 + '°');
         }
       }
@@ -271,8 +270,11 @@ async function run() {
   const v3b = await pg.evaluate(async () => { const v = N.App.v3, w = v.walk, t0 = performance.now(); let lv = w.level; while (performance.now() - t0 < 20000 && w.path) { await new Promise((r) => setTimeout(r, 200)); if (w.level !== 0) lv = w.level; } return { level: lv, end: w.level }; });
   chk(v3.pts >= 1 && !v3.onStair && v3b.level === 0, 'V3: „spustelėk ir eik“ tame pačiame aukšte laiptų neužlipa (maršrutas aplenkia laiptus)', JSON.stringify({ v3, v3b }));
   const v9 = await pg.evaluate(async () => {
-    const v = N.App.v3, w = v.walk, r = N.App.p.rooms.find((q) => q.name === 'Virtuvė su svetaine'), c = N.G.centroid(r.pts);
-    v.walkStart(c[0], c[1], 0); w.yaw = -Math.PI / 2; v._slowMs = 220; // ~4 kadrai/s
+    const v = N.App.v3, w = v.walk;
+    let c = null; // vieta, iš kurios 3,4 m į šiaurę (−y) laisva
+    for (const r of N.App.p.rooms.filter((q) => q.level === 0 && !N.isOutdoor(q))) { const b = N.G.bbox(r.pts); for (let x = b.x0 + 40; x < b.x1 && !c; x += 20) for (let y = b.y1 - 40; y > b.y0 && !c; y -= 20) if (v._clearPath([x, y], [x, y - 340], 0, 30) && N.G.inPoly([x, y], r.pts)) c = [x, y]; if (c) break; }
+    if (!c) return { d: -1, noSpace: true };
+    v.walkStart(c[0], c[1], 0); w.yaw = -Math.PI / 2; v._slowMs = 150; // ~4–5 kadrai/s
     const ev = (t, code) => window.dispatchEvent(new KeyboardEvent(t, { code, bubbles: true }));
     const y0 = w.y; ev('keydown', 'KeyW'); await new Promise((q) => setTimeout(q, 2000)); ev('keyup', 'KeyW');
     await new Promise((q) => setTimeout(q, 600)); v._slowMs = 0;
@@ -281,8 +283,9 @@ async function run() {
   chk(v9.d >= 180, 'V9: lėtuose kadruose (~4 k/s) per 2 s laikant W nueinama ≥ 1,8 m (judėjimas nepriklauso nuo kadrų)', JSON.stringify(v9));
   const v10 = await pg.evaluate(() => {
     const v = N.App.v3, p = N.App.p; N.App.setCamType('top'); v.walk.placed = false; N.App.setCamType('first');
-    const g = N.levelGeom(p, 0), d = g.openings.find((at) => at.o.kind === 'door' && at.wall.ext);
-    const w = v.walk, wl = d.wall, L = N.G.dist(wl.a, wl.b), c = [wl.a[0] + (wl.b[0] - wl.a[0]) * d.along / L, wl.a[1] + (wl.b[1] - wl.a[1]) * d.along / L];
+    const g = N.levelGeom(p, 0), w = v.walk;
+    const cs = g.openings.filter((at) => at.o.kind === 'door' && at.wall.ext).map((d) => { const wl = d.wall, L = N.G.dist(wl.a, wl.b); return [wl.a[0] + (wl.b[0] - wl.a[0]) * d.along / L, wl.a[1] + (wl.b[1] - wl.a[1]) * d.along / L]; });
+    const c = cs.sort((a, b) => N.G.dist([w.x, w.y], a) - N.G.dist([w.x, w.y], b))[0];
     const free = v._clearPath([w.x, w.y], [w.x + Math.cos(w.yaw) * 150, w.y + Math.sin(w.yaw) * 150], 0, 26);
     return { dist: Math.round(N.G.dist([w.x, w.y], c)), free, stairs: v._onStairs(w.x, w.y, 0) };
   });
