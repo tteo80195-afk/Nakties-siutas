@@ -307,9 +307,62 @@
     return { segs: N.voidRails(p, li).filter((q) => (q.rooms || []).some((id) => own.has(id))).map((q) => ({ a: q.a, b: q.b, r: 4 })) };
   });
 
+  /* ---------- 4) Atriumas (vidinis kiemas, atviras į dangų, namo pėdsako viduje) ----------
+     Lauko zona { type: 'atrium' } pirmame aukšte, iš visų pusių apsupta patalpų: aukšto kontūre – skylė (N.levelGeom loops), sienos aplink –
+     išorinės (fasadas, šiltinimas), stogas virš jos nestatomas (RoofGeo – pėdsakas su skyle). Čia: tipas, patikra „uždaras / neuždaras“,
+     stiklinimas (panoraminiai langai sienose į atriumą), sąmatoje – lietaus vandens trapas su smėlio gaudykle (STD-23, 1 vnt. / 25 m² – prielaida). */
+  N.ROOM_TYPES.atrium = { name: 'Atriumas (vidinis kiemas)', c: '#dcebd5', floor: 'out-paving', outdoor: true, atrium: true, hint: 'Vidinis kiemas namo viduje, atviras į dangų' };
+  if (N.OUT_ORDER && !N.OUT_ORDER.includes('atrium')) N.OUT_ORDER.push('atrium');
+  /** { enclosed, hole (kontūro skylė), area m², walls: [{ w, a, b }] – sienų atkarpos į atriumą }. */
+  A.atriumInfo = (p, r) => {
+    const g = N.levelGeom(p, r.level), c = G.centroid(r.pts), s0 = g.loops.length ? Math.sign(G.area(g.loops[0])) : 1;
+    const hole = g.loops.find((l) => Math.sign(G.area(l)) !== s0 && G.inPoly(c, l)) || null;
+    const walls = [];
+    r.pts.forEach((a, i) => {
+      const b = r.pts[(i + 1) % r.pts.length];
+      g.walls.forEach((w) => {
+        if (!w.ext || G.proj(a, b, w.a).d > 2 || G.proj(a, b, w.b).d > 2) return;
+        const t0 = N.clamp(G.proj(a, b, w.a).tc, 0, 1), t1 = N.clamp(G.proj(a, b, w.b).tc, 0, 1), L = Math.abs(t1 - t0) * G.dist(a, b);
+        if (L < 30) return;
+        const P = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        walls.push({ w, a: P(Math.min(t0, t1)), b: P(Math.max(t0, t1)), L });
+      });
+    });
+    return { enclosed: !!hole && r.level === 0, hole, area: G.absArea(r.pts) / 1e4, walls };
+  };
+  /** Stiklinimas: kiekvienoje sienos atkarpoje į atriumą, kurioje dar nėra angų, – panoraminis langas (šlapiose patalpose – nedidelis aukštai). */
+  A.glazeAtrium = (app, r) => {
+    const p = app.p, I = A.atriumInfo(p, r);
+    if (!I.walls.length) return { err: t('Aplink atriumą nėra išorės sienų – pirmiau apstatykite jį patalpomis.') };
+    let n = 0;
+    I.walls.forEach((q) => {
+      const has = (p.openings || []).some((o) => o.level === r.level && G.proj(q.a, q.b, [o.x, o.y]).d < 3 && G.proj(q.a, q.b, [o.x, o.y]).tc > 0 && G.proj(q.a, q.b, [o.x, o.y]).tc < 1);
+      if (has || q.L < 120) return;
+      const m = [(q.a[0] + q.b[0]) / 2, (q.a[1] + q.b[1]) / 2], L = G.dist(q.a, q.b), u = [(q.b[0] - q.a[0]) / L, (q.b[1] - q.a[1]) / L], nr = [-u[1], u[0]];
+      const room = A.roomAt(p, r.level, m[0] + nr[0] * 40, m[1] + nr[1] * 40) || A.roomAt(p, r.level, m[0] - nr[0] * 40, m[1] - nr[1] * 40);
+      const wet = room && (N.ROOM_TYPES[room.type] || {}).wet;
+      const w = wet ? 90 : Math.max(60, Math.min(N.WIN_MAX ? N.WIN_MAX.w : 400, Math.round((L - 80) / 10) * 10, 300));
+      p.openings.push(wet ? { id: N.uid('o'), level: r.level, kind: 'window', x: Math.round(m[0]), y: Math.round(m[1]), w, h: 60, sill: 150, style: 'single', frame: 'pvc', atriumOf: r.id }
+        : { id: N.uid('o'), level: r.level, kind: 'window', x: Math.round(m[0]), y: Math.round(m[1]), w, h: 220, sill: 0, style: 'corner', frame: 'alu', atriumOf: r.id });
+      n++;
+    });
+    return n ? { ok: true, n } : { err: t('Visose sienose į atriumą jau yra angų (arba jos per trumpos).') };
+  };
+  if (N.Core && N.Core.takeoff && N.Core.takeoff.ext) N.Core.takeoff.ext((p, X, add) => {
+    p.rooms.filter((r) => r.type === 'atrium' && r.pts.length >= 3).forEach((r) => {
+      const a = G.absArea(r.pts) / 1e4, n = Math.max(1, Math.ceil(a / 25));
+      add('mep', 'STD-23', n, { level: r.level, name: 'Atriumo lietaus vandens trapas su smėlio gaudykle ir prijungimu – ' + (r.name || 'atriumas'),
+        b: X.B('atriumo plotas ' + N.fmtN(a, 1) + ' m² → ' + n + ' vnt. (1 trapas / 25 m² – prielaida, tikslinama)', [{ k: 'room', id: r.id }]) });
+    });
+  });
+
   /* ---------- Skydelis (app.js panelRoom) ---------- */
   A.roomPanelHTML = (app, r) => {
     const p = app.p;
+    if (r.type === 'atrium') {
+      const I = A.atriumInfo(p, r), gl = (p.openings || []).filter((o) => o.atriumOf === r.id).length;
+      return `<div data-arch="atrium"><h2>Atriumas</h2>${I.enclosed ? `<p class="mu">Uždaras vidinis kiemas: ${N.fmtN(I.area, 1)} m², sienos į atriumą ${I.walls.length} (išorinės, su fasadu), stogo virš jo nėra; sąmatoje – lietaus vandens trapas.</p>` : `<div class="warn">${t('Atriumas turi būti iš visų pusių apsuptas namo patalpomis (pirmame aukšte). Dabar tai kiemas prie namo.')}</div>`}${!app.locked && I.walls.length ? `<div class="row"><button class="btn sm" data-arch="atrglaze">Įstiklinti sienas į atriumą</button></div>` : ''}${gl ? `<p class="mu">Langų į atriumą: ${gl}.</p>` : ''}</div>`;
+    }
     if (N.isOutdoor(r)) return '';
     if (N.isVoid(r) && r.dblOf) {
       const lo = p.rooms.find((q) => q.id === r.dblOf);
@@ -353,6 +406,7 @@
     if (a === 'mezz') { const inp = document.getElementById('f-mezzd'); return done(app, A.setMezz(app, r, b.dataset.side, inp ? +inp.value : 0)); }
     if (a === 'mezz0') { A.clearMezz(app.p, r); return done(app, { ok: true }); }
     if (a === 'stair') return done(app, A.addMezzStair(app, r));
+    if (a === 'atrglaze') { const res = A.glazeAtrium(app, r); return done(app, res, res.n ? t('Pridėta langų į atriumą: {n}.', { n: res.n }) : ''); }
     return false;
   };
   /** Laukelio pakeitimas (app.js input): antresolės gylis. */

@@ -1196,7 +1196,7 @@
         <div class="types">${order.map((k) => `<button class="ty${r.type === k ? ' on' : ''}" data-settype="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${k === 'hall' ? 'Prieškambaris / holas' : N.ROOM_TYPES[k].name}</button>`).join('')}</div></div>`; // P5: šablonų „Holas“ – tas pats tipas
       if (N.Norms && !out) h += N.Norms.ui.roomInfo(this, r); // šviesa, langų kryptys, aukštis po šlaitu
       if (N.Span && N.Span.roomPanelHTML && !out) h += N.Span.roomPanelHTML(this, r); // V2-E5: perdangos plokščių kryptis
-      if (N.Arch && N.Arch.roomPanelHTML && !out) h += N.Arch.roomPanelHTML(this, r); // VISKAS NAMUOSE / Architektūra: dvigubas aukštis, antresolė (p-architektura.js)
+      if (N.Arch && N.Arch.roomPanelHTML) h += N.Arch.roomPanelHTML(this, r); // VISKAS NAMUOSE / Architektūra: dvigubas aukštis, antresolė (p-architektura.js)
       h += this.finishBlock(r, this.step !== 'finish');
       if (N.CatUI && N.CatUI.furnishBlock) h += N.CatUI.furnishBlock(this, r);
       if (!out && !this.locked) h += `<div class="row"><button class="btn sm" data-act="splitv" title="Padalinti vertikalia siena per vidurį">Padalinti ⫼</button><button class="btn sm" data-act="splith" title="Padalinti horizontalia siena per vidurį">Padalinti ☰</button></div>`;
