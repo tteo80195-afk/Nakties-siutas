@@ -3,6 +3,7 @@
    poliruotas betonas, teracas, klinkeris, lubos. Šablonas dviaukstis-180, svetainė; viso apdorojimo grandinė (_renderMain), aukšta kokybė.
    Naudojimas: node tests/apdaila-kadrai.js [žyma=po] [bylos,…]   (APP_ROOT=<kita programos kopija> – kadrams „prieš“)
      → docs/reports/kadrai/apdaila/<žyma>/<byla>-<diena|vakaras|stambus>.jpg ir matavimai.json (kadro laikas ms). */
+if (/^test/.test(process.env.npm_lifecycle_event || '') && !process.argv[2]) { console.log('APDAILA-KADRAI: OK (kadrų generatorius, testų rinkinyje praleistas – paleiskite ranka)'); process.exit(0); }
 const L = require('./kokybe/lib.js');
 const fs = require('fs'), path = require('path');
 const tag = process.argv[2] || 'po';
@@ -19,6 +20,18 @@ const CASES = {
   'teracas': { floor: 'fb-grindys-teracas-1' },
   'klinkeris-rudas': { floor: 'fb-grindys-klinkerio-plyteles-2' },
   'lubos-baltos': { floor: null },
+  // senosios (ne FABLE) blizgios grindys – ta pati atspindžių sistema (a-pbr.js floorGloss)
+  'sen-epoksidas-pilkas': { floor: 'fl-epoxy-grey' },
+  'sen-parketas-azuolas': { floor: 'fl-oak-natural' },
+  'sen-parketas-riesutmedis': { floor: 'fl-walnut' },
+  'sen-mikrocementas': { floor: 'fl-micro-light' },
+  'sen-plyteles-sviesios': { floor: 'fl-tile-light' },
+  'sen-plyteles-tamsios': { floor: 'fl-tile-dark' },
+  'sen-marmuras': { floor: 'fl-tile-marble' },
+  // vonia (1 aukštas, plytelės sienose + grindyse) – derinama su GRAFIKA-V
+  'vonia-plyteles-baltos': { room: 'bath', floor: 'fl-tile-grey', tile: 'tile-white-big' },
+  'vonia-plyteles-tamsios': { room: 'bath', floor: 'fl-tile-dark', tile: 'tile-black' },
+  'vonia-marmuras': { room: 'bath', floor: 'fl-tile-marble', tile: 'tile-marble' },
 };
 const SHOT = async ([W, H]) => {
   const v = N.App.v3, r = v.renderer; v.dirty = true;
@@ -49,8 +62,16 @@ const CAM = {
   const meas = {};
   for (const [name, cs] of Object.entries(CASES)) {
     if (ONLY && !ONLY.includes(name)) continue;
-    const has = await pg.evaluate((id) => !id || !!N.MAT[id], cs.floor);
+    const has = await pg.evaluate((ids) => ids.every((id) => !id || !!N.MAT[id]), [cs.floor, cs.tile]);
     if (!has) { console.log('  praleista (nėra medžiagos programoje):', name); continue; }
+    if (cs.room === 'bath') {
+      await pg.evaluate((c) => { const p = N.App.p, v = N.App.v3, r = p.rooms.find((q) => q.type === 'bath' && q.level === 1); r.floor = c.floor; r.tile = { mat: c.tile, h: 150 }; p._rev = (p._rev || 0) + 1; v.setProject(p); v.rebuild(); v.setDaylight({ hour: 12 }); }, cs);
+      for (const [k, o] of [['diena', { type: 'first', li: 1, x: 700, y: 390, yaw: Math.atan2(-260, 180), pitch: -0.12 }], ['stambus', { type: 'first', li: 1, x: 760, y: 300, yaw: Math.atan2(-240, -120), pitch: -0.45 }]]) {
+        await pg.evaluate(`(${WALK.toString()})(${JSON.stringify(o)})`); await settle();
+        const s = await pg.evaluate(SHOT, [1600, 900]); fs.writeFileSync(path.join(DIR, `${name}-${k}.jpg`), Buffer.from(s.img.split(',')[1], 'base64')); meas[`${name}-${k}`] = s.ms; console.log('  ', name, k, s.ms + ' ms');
+      }
+      continue;
+    }
     await pg.evaluate((id) => { const p = N.App.p, v = N.App.v3, r = p.rooms.find((q) => q.level === 0 && !N.isOutdoor(q) && N.G.inPoly([300, 800], q.pts)); if (r && id) r.floor = id; p._rev = (p._rev || 0) + 1; v.setProject(p); v.rebuild(); v.setDaylight({ hour: 12 }); }, cs.floor);
     CAM.stambus = await pg.evaluate(() => { // laisviausia grindų vieta svetainėje + kamera 1,3 m nuo jos žiūri žemyn
       const p = N.App.p, G = N.G, r = p.rooms.find((q) => q.level === 0 && !N.isOutdoor(q) && G.inPoly([300, 800], q.pts)), bb = G.bbox(r.pts);
@@ -87,7 +108,7 @@ const CAM = {
       if (process.env.DUMPRT) { const u = await pg.evaluate(() => { const rt = N.apRefl.rt, r = N.App.v3.renderer, W = rt.width, H = rt.height, b = new Uint16Array(W * H * 4); r.readRenderTargetPixels(rt, 0, 0, W, H, b); const h2f = (h) => { const s = (h & 0x8000) ? -1 : 1, e = (h >> 10) & 31, m = h & 1023; return e === 0 ? s * Math.pow(2, -14) * (m / 1024) : s * Math.pow(2, e - 15) * (1 + m / 1024); }; const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const a = ((H - 1 - j) * W + i) * 4, o = (j * W + i) * 4; for (let q = 0; q < 3; q++) im.data[o + q] = Math.min(255, Math.pow(Math.max(0, h2f(b[a + q])), 1 / 2.2) * 255); im.data[o + 3] = 255; } x.putImageData(im, 0, 0); return c.toDataURL('image/png'); }); fs.writeFileSync(path.join(DIR, `${name}-${k}-RT.png`), Buffer.from(u.split(',')[1], 'base64')); }
       fs.writeFileSync(path.join(DIR, `${name}-${k}.jpg`), Buffer.from(s.img.split(',')[1], 'base64')); meas[`${name}-${k}`] = s.ms; console.log('  ', name, k, s.ms + ' ms');
     }
-    if (name.startsWith('epoksidas')) { // FPS judant: 16 kadrų su besisukančia kamera (vidutinis kadro laikas, ms; programinis GL – tik santykiui)
+    if (name.startsWith('epoksidas') || name === 'sen-epoksidas-pilkas') { // FPS judant: 16 kadrų su besisukančia kamera (vidutinis kadro laikas, ms; programinis GL – tik santykiui)
       await pg.evaluate(`(${WALK.toString()})(${JSON.stringify(CAM.diena)})`); await settle();
       const ms = await pg.evaluate(async () => { const v = N.App.v3, r = v.renderer, w = v.walk; let t = 0; for (let i = 0; i < 16; i++) { w.yaw += 0.012; v._applyWalkCam(); v.dirty = true; const t0 = performance.now(); v._renderMain(); r.getContext().finish(); t += performance.now() - t0; } return t / 16; });
       meas[`${name}-judant`] = +ms.toFixed(1); console.log('  ', name, 'judant', ms.toFixed(1) + ' ms');

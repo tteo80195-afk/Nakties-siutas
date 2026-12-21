@@ -1,0 +1,99 @@
+{
+ "giedra-orbita": {
+  "calls": 141,
+  "tris": 116746
+ },
+ "giedra-takas": {
+  "calls": 74,
+  "tris": 105474
+ },
+ "giedra-i-saule": {
+  "calls": 51,
+  "tris": 109722
+ },
+ "giedra-vidus": {
+  "calls": 436,
+  "tris": 361766
+ },
+ "saulelydis-orbita": {
+  "calls": 141,
+  "tris": 116746
+ },
+ "saulelydis-takas": {
+  "calls": 74,
+  "tris": 105474
+ },
+ "saulelydis-i-saule": {
+  "calls": 48,
+  "tris": 98536
+ },
+ "saulelydis-vidus": {
+  "calls": 436,
+  "tris": 361674
+ },
+ "debesuota-orbita": {
+  "calls": 141,
+  "tris": 116746
+ },
+ "debesuota-takas": {
+  "calls": 74,
+  "tris": 105474
+ },
+ "debesuota-i-saule": {
+  "calls": 51,
+  "tris": 109722
+ },
+ "debesuota-vidus": {
+  "calls": 436,
+  "tris": 361766
+ },
+ "lietus-orbita": {
+  "calls": 141,
+  "tris": 116746
+ },
+ "lietus-takas": {
+  "calls": 74,
+  "tris": 105474
+ },
+ "lietus-i-saule": {
+  "calls": 51,
+  "tris": 109722
+ },
+ "lietus-vidus": {
+  "calls": 439,
+  "tris": 364930
+ },
+ "ziema-orbita": {
+  "calls": 140,
+  "tris": 96688
+ },
+ "ziema-takas": {
+  "calls": 73,
+  "tris": 85427
+ },
+ "ziema-i-saule": {
+  "calls": 49,
+  "tris": 89599
+ },
+ "ziema-vidus": {
+  "calls": 434,
+  "tris": 342099
+ },
+ "ziema-vakaras-orbita": {
+  "calls": 140,
+  "tris": 96679
+ },
+ "ziema-vakaras-takas": {
+  "calls": 79,
+  "tris": 85561
+ },
+ "ziema-vakaras-i-saule": {
+  "calls": 49,
+  "tris": 78763
+ },
+ "ziema-vakaras-vidus": {
+  "calls": 433,
+  "tris": 337743
+ },
+ "errors": []
+}

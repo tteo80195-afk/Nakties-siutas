@@ -501,7 +501,7 @@
         if (fit && fit.fits && !fit.fits[w.id]) return; // 3D nerado vietos stoge
         (cnt[w.preset] = cnt[w.preset] || 0), cnt[w.preset]++;
       });
-      Object.entries(cnt).forEach(([k, n]) => { const pr = N.ROOF_WIN[k]; add('roof', pr.price, n, { mult: pr.mult || 1, name: pr.name }); });
+      Object.entries(cnt).forEach(([k, n]) => { const pr = N.ROOF_WIN[k]; add('roof', pr.price, n, { mult: pr.mult || 1, name: pr.name, b: X.B(`${n} vnt. stogo lango „${pr.name}“, įstatyta 3D stoge (N.getRoofPlanes)`, [{ k: 'roof' }]) }); }); // K: pagrindimas (kiekiu-pagrindimas)
     }
     // Kaminai (X / Išorė, p.roof.chimneys; kaina į sąmatą – K, 2026-12-20): moduliniam / plieniniam – ilgis nuo pirmo aukšto grindų iki kamino viršaus
     // (N.RoofGeo.chimneyTop, ne mažiau kaip 2 m), ventiliaciniam kaminėliui – vnt. Kainos KAM-01…03 (prices.js, gaminių duomenys data/isore/stogo-priedai.json).

@@ -68,6 +68,11 @@ const PANEL = () => {
       ['stogas', () => { N.App._outTab = 'roof'; N.App.setStep('out'); }], ['fasadas', () => { N.App._outTab = 'fac'; N.App.setStep('out'); }], ['inzinerija', () => { N.App._outTab = 'eng'; N.App.setStep('out'); }],
       ['sklypas', () => { N.App._siteTab = 'site'; N.App.setStep('site'); }], ['reljefas', () => { N.App._siteTab = 'relief'; N.App.setStep('site'); }],
       ['samata', () => N.App.setStep('cost')], ['statyba', () => N.App.setStep('build')], ['dokumentai', () => N.App.setStep('docs')]];
+    if (!phone) { // stalčiaus atsiradimo animacija neturi sukelti horizontalios slinkties nė vienam kadrui (anksčiau – atsitiktinis kritimas ties Sąmata)
+      await pg.evaluate(() => N.App.setStep('plan')); await pg.waitForTimeout(500);
+      const ov = await pg.evaluate(() => new Promise((res) => { const out = []; const t0 = performance.now(); const f = () => { const sw = document.documentElement.scrollWidth; if (sw > innerWidth + 1) out.push(Math.round(performance.now() - t0) + 'ms:' + sw); if (performance.now() - t0 < 2500) requestAnimationFrame(f); else res(out); }; requestAnimationFrame(f); N.App.setStep('cost'); }));
+      chk(!ov.length, `${tag}: atsirandant Sąmatos stalčiui – jokios horizontalios slinkties`, ov.slice(0, 4).join(', '));
+    }
     for (const [k, fn] of STATES) {
       await pg.evaluate(fn); await pg.waitForTimeout(k === 'samata' || k === 'dokumentai' ? 1800 : 900);
       if (phone) { await pg.evaluate(() => N.Screens.sheet('info')); await pg.waitForTimeout(300); }

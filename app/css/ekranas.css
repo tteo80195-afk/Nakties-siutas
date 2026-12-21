@@ -293,3 +293,21 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
   .ek-kfab .ek-kic{width:44px;height:30px;border-radius:999px;overflow:hidden}
   .ek-kfab .ek-kic svg{width:100%;height:100%;display:block}
 }
+
+/* ---------- 12) Stalčiaus atsiradimo animacija (translateX 24px) nebeišlenda už ekrano – be trumpalaikės horizontalios slinkties ---------- */
+#main{overflow-x:clip}
+/* telefone – „Atšaukti / Pakartoti“ meniu viršuje (antraštėje „Pakartoti“ nėra) */
+#menu .ek-mob{display:none}
+@media(max-width:700px){#menu button.ek-mob{display:block}#menu hr.ek-mob{display:block}#menu button.ek-mob:disabled{opacity:.45}}
+/* Architektūra (js/ekranas-arch.js) – tas pats langas kaip Kiemas */
+.ek-asel{display:flex;flex-direction:column;gap:2px;font-size:11.5px}
+.ek-asel select{width:100%;min-width:0;font-size:12.5px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.ek-aside{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ek-aside .chip{min-width:28px;padding:2px 8px}
+.ek-aside .mu{font-size:11.5px;margin-left:2px}
+.ek-alist{display:flex;flex-direction:column;gap:6px}
+.ek-ali{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--line);border-radius:10px}
+.ek-ali .ek-kic{flex:none;width:54px;height:36px;border-radius:6px;overflow:hidden}
+.ek-ali .ek-kic svg{width:100%;height:100%;display:block}
+.ek-ali>span:nth-child(2){flex:1 1 160px;min-width:0;display:flex;flex-direction:column}
+.ek-ali small{font-size:11.5px}

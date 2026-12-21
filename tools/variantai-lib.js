@@ -74,12 +74,15 @@ function parseUnit(s) {
 function host(url) { const m = String(url || '').match(/^https?:\/\/(?:www\.)?([^/]+)/i); return m ? m[1].toLowerCase() : null; }
 
 /* LT spalvų žodžiai → HEX (tik vizualizacijai; ne šaltinio duomuo) */
-const SPALVOS = [['balta', '#f2f1ed'], ['baltas', '#f2f1ed'], ['juoda', '#232323'], ['juodas', '#232323'], ['antracit', '#3a3d41'], ['pilka', '#8d8f91'], ['pilkas', '#8d8f91'], ['sidabr', '#bfc1c4'], ['grafit', '#46484b'], ['smėl', '#d9c9a3'], ['smel', '#d9c9a3'], ['kreminė', '#eadfc4'], ['kreminis', '#eadfc4'], ['smiltin', '#cbb88e'], ['bež', '#d7c7a8'], ['šviesiai ruda', '#a88561'], ['šviesus ąžuol', '#c9a679'], ['ąžuol', '#b08a5a'], ['uosis', '#c8aa80'], ['uosio', '#c8aa80'], ['riešut', '#6d4a31'], ['tamsiai ruda', '#4b3324'], ['ruda', '#7a5636'], ['ruda', '#7a5636'], ['rudas', '#7a5636'], ['pušis', '#d6b273'], ['pušies', '#d6b273'], ['bukas', '#cfa171'], ['buko', '#cfa171'], ['klevas', '#e0c9a0'], ['klevo', '#e0c9a0'], ['vyšni', '#8a4a35'], ['raud', '#a73a2f'], ['žalia', '#4f7a4a'], ['žalias', '#4f7a4a'], ['mėlyn', '#3f5f8a'], ['geltona', '#e0c040'], ['auksin', '#c8a24a'], ['nerūd', '#b7b9bb'], ['chrom', '#c9cacc'], ['bronz', '#8a6a3a'], ['varin', '#b0673e']];
+const SPALVOS = [['balta', '#f2f1ed'], ['baltas', '#f2f1ed'], ['juoda', '#232323'], ['juodas', '#232323'], ['antracit', '#3a3d41'], ['pilka', '#8d8f91'], ['pilkas', '#8d8f91'], ['sidabr', '#bfc1c4'], ['grafit', '#46484b'], ['smėl', '#d9c9a3'], ['smel', '#d9c9a3'], ['kreminė', '#eadfc4'], ['kreminis', '#eadfc4'], ['smiltin', '#cbb88e'], ['bež', '#d7c7a8'], ['šviesiai ruda', '#a88561'], ['šviesus ąžuol', '#c9a679'], ['ąžuol', '#b08a5a'], ['uosis', '#c8aa80'], ['uosio', '#c8aa80'], ['riešut', '#6d4a31'], ['tamsiai ruda', '#4b3324'], ['ruda', '#7a5636'], ['ruda', '#7a5636'], ['rudas', '#7a5636'], ['pušis', '#d6b273'], ['pušies', '#d6b273'], ['bukas', '#cfa171'], ['buko', '#cfa171'], ['klevas', '#e0c9a0'], ['klevo', '#e0c9a0'], ['vyšni', '#8a4a35'], ['raud', '#a73a2f'], ['žalia', '#4f7a4a'], ['žalias', '#4f7a4a'], ['mėlyn', '#3f5f8a'], ['geltona', '#e0c040'], ['auksin', '#c8a24a'], ['nerūd', '#b7b9bb'], ['chrom', '#c9cacc'], ['bronz', '#8a6a3a'], ['varin', '#b0673e'], ['bordo', '#6e2e2a'], ['čili', '#a73a2f'], ['chili', '#a73a2f'], ['rožin', '#d3a29a'], ['rozin', '#d3a29a'], ['oranž', '#d9822b']];
+/* angliški spalvų žodžiai (gaminių pavadinimuose, pvz. „Timbela H-GREY“) – tik kaip atskiri žodžiai */
+const SPALVOS_EN = [['grey', '#8d8f91'], ['gray', '#8d8f91'], ['green', '#4f7a4a'], ['brown', '#7a5636'], ['black', '#232323'], ['white', '#f2f1ed'], ['red', '#a73a2f'], ['blue', '#3f5f8a']];
 function spalvaHex(...tekstai) {
   const t = tekstai.join(' ').toLowerCase();
   const hex = t.match(/#[0-9a-f]{6}\b/i);
   if (hex) return hex[0].toLowerCase();
   for (const [k, h] of SPALVOS) if (t.indexOf(k) >= 0) return h;
+  for (const [k, h] of SPALVOS_EN) if (new RegExp('(^|[^a-z])' + k + '($|[^a-z])').test(t)) return h;
   return null;
 }
 
@@ -99,23 +102,30 @@ function formatas(cols) {
 
 /* ---------- eilutė → kategorija ---------- */
 /* Priedai (palangės, pakopų lentos, maišytuvai, buitinė technika) – ne pats gaminys: atskiros „-priedai“ kategorijos, kad langų / laiptų / vonių / virtuvių sąraše matytųsi gaminiai */
-const PRIEDAI = { langai: /palang|antgal|stiklo paketas|profilis|tunelio priedas/, laiptai: /pakop/, vonios: /maisytuv|potinkin/, virtuves: /maisytuv|technika/ };
+const PRIEDAI = { langai: /palang|antgal|stiklo paketas|profilis|tunelio priedas/, laiptai: /pakop|pastog|kopec|sulankst/, vonios: /maisytuv|potinkin/, virtuves: /maisytuv|technika/ };
 function klasifikuok(fmt, r) {
   const k = klasifikuok0(fmt, r);
   if (k && PRIEDAI[k.kategorija] && PRIEDAI[k.kategorija].test(norm(k.tipas))) k.kategorija = { langai: 'langu', laiptai: 'laiptu', vonios: 'vonios', virtuves: 'virtuves' }[k.kategorija] + '-priedai';
   return k;
 }
-const P_KATEGORIJOS = ['stogai', 'fasadai', 'laiptai', 'turekliai'];
+const P_KATEGORIJOS = ['stogai', 'fasadai', 'laiptai', 'turekliai', 'kiemas'];
+/* kiemo gaminiai (baseinai, kubilai, pergolės, šiltnamiai, gultai, vejapjovės…) iš A formato lentelių: pagal kategorijos žodžius, nepriklausomai nuo srities pavadinimo */
+const KIEMO_ZODZIAI = /basein|baseyn|kubil|\bspa\b|lauko pirtis|pergol|siltnam|vejapjov|robotas vejai|gult|lauko dus|kepsin|terasines lentos|terasine lenta|trinkel|lauko virtuv|sodo baldai|lauko baldai|batutas|lauko apsvietimas|vejos|laistym/;
 function klasifikuok0(fmt, r) {
   if (fmt === 'P') { const k = norm(r['kategorija']); return P_KATEGORIJOS.includes(k) ? { kategorija: k, tipas: r['tipas'] } : null; }
   if (fmt === 'S') return { kategorija: 'sviestuvai', tipas: r['tipas'] };
   if (fmt === 'B') return { kategorija: /^inzinerija/.test(norm(r['kategorija'])) ? 'inzinerija' : 'aplinka', tipas: r['tipas'] || r['kategorija'] };
   if (fmt === 'M') return /stogo danga/.test(norm(r['grupe'])) ? { kategorija: 'stogai', tipas: r['grupe'] } : { kategorija: 'medziagos', tipas: r['grupe'] };
   const sr = norm(r['sritis']), k = norm(r['kategorija']);
+  if (sr === 'kiemas' || ((sr === 'aplinka' || sr === 'sodas' || sr === 'lauko irenginiai') && KIEMO_ZODZIAI.test(k))) return { kategorija: 'kiemas', tipas: r['kategorija'] };
   if (sr === 'garazo vartai') return { kategorija: 'durys', tipas: r['kategorija'] };
   if (sr === 'architektura') {
     if (/turekl/.test(k)) return { kategorija: 'turekliai', tipas: r['kategorija'] };
     if (/stogine|pergol|zieman|veranda|stiklinta pavesine|sodas/.test(k)) return { kategorija: 'aplinka', tipas: r['kategorija'] };
+    if (/^stogo danga|plokscio stogo danga/.test(k)) return { kategorija: 'stogai', tipas: r['kategorija'] };
+    if (/^fasado siltin/.test(k)) return { kategorija: 'medziagos', tipas: r['kategorija'] };   // šilumos izoliacija – ne matomas fasado variantas
+    if (/^fasado/.test(k)) return { kategorija: 'fasadai', tipas: r['kategorija'] };
+    if (/^laiptai/.test(k)) return { kategorija: 'laiptai', tipas: r['kategorija'] };
     return { kategorija: 'langai', tipas: r['kategorija'] };   // stogo langai, liukai, šviesos tuneliai, panoraminiai langai ir stiklinimas
   }
   if (sr === 'iranga') return { kategorija: 'iranga', tipas: r['kategorija'] };
@@ -207,7 +217,7 @@ function dublikatoRaktas(rec) { return [rec.kategorija, rec.tipas, rec.gamintoja
 /* „Tikras gaminys“: kai yra gamintojas, modelis, matmenys, kaina €, šaltinio nuoroda ir data (≤ 90 d.), įrašas praėjo validaciją, nėra dublikatas ir kaina
    nėra išskirtis savo grupėje (kategorija | tipas | vienetas; kaina ≥ 1/8 ir ≤ 8 × grupės mediana). Kitu atveju – `tikras: false` + įspėjimai (neatrodomas programoje). */
 /* kategorijos, kuriose matmenys neapsprendžia 3D atitikmens (šviestuvai, buitinė technika, maišytuvai) – „nera-matmenu“ netrukdo būti tikru gaminiu (koordinatoriaus sprendimas, galima atšaukti čia) */
-const MATMENYS_NEBUTINI = ['sviestuvai', 'virtuves-priedai', 'vonios-priedai'];
+const MATMENYS_NEBUTINI = ['sviestuvai', 'virtuves-priedai', 'vonios-priedai', 'stogai'];   // stogai: dangos 3D atitikmuo (tipas + spalva) nuo čerpės matmenų nepriklauso; kainos vienetai (m² / vnt. / pak.) rodomi kaip šaltinyje
 function pazymekTikrus(recs) {
   const g = {};
   recs.forEach((r) => { if (r.kaina.eur > 0 && r.kaina.tipas === 'rinka') (g[r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas] = g[r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas] || []).push(r.kaina.eur); });
