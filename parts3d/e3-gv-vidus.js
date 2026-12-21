@@ -423,7 +423,7 @@
           vec3 nkWorld(vec2 uv, float d){ vec4 p = nkInvVP * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return p.xyz / p.w; }`)
           .replace(l0, `vec3 c = texture2D(tColor, vUv).rgb; float nkD = texture2D(nkDepth, vUv).x; vec3 nkP = nkWorld(vUv, min(nkD, 0.99999));
             if (nkMB > 0.0) { vec4 nkPc = nkPrevVP * vec4(nkP, 1.0); vec2 nkVel = (vUv - (nkPc.xy / nkPc.w * 0.5 + 0.5)) * nkMB; float nkL = length(nkVel);
-              if (nkL > 0.0008) { nkVel *= min(1.0, 0.025 / nkL); vec3 nkA = c; for (int i = 1; i < 6; i++) nkA += texture2D(tColor, vUv - nkVel * float(i) / 5.0).rgb; c = nkA / 6.0; } }`)
+              if (nkL > 0.0008) { nkVel *= min(1.0, 0.012 / nkL); vec3 nkA = c; for (int i = 1; i < 6; i++) nkA += texture2D(tColor, vUv - nkVel * float(i) / 5.0).rgb; c = nkA / 6.0; } }`)
           .replace(l1, l1 + `
             if (nkFog.w > 0.0) { vec3 nkR = nkP - nkCam; float nkDist = length(nkR); if (nkD >= 0.99999) { nkR = normalize(nkR) * 400.0; nkDist = 400.0; }
               float nkY0 = nkCam.y - nkFog.y, nkY1 = nkCam.y + nkR.y - nkFog.y, nkK = nkFog.z, nkDy = nkY1 - nkY0;
@@ -1018,7 +1018,7 @@
   /* ---------- Rūkas paklonėse ir judesio suliejimas (Aukšta) ----------
    * Rūkas: lauke, kai saulė žema rytą (iki ~15°) ar vakare / auksinę valandą ir prieblandoje – tankus prie žemės (aukščio eksponentė,
    * ~1,5 m), horizonto spalvos; rūke stipresnis bloom – aureolės aplink šviestuvus. Išjungti: N.GV.fog = false.
-   * Judesio suliejimas: tik pirmu asmeniu bėgant (> 2,5 m/s), labai lengvas (≤ 2,5 % ekrano), kameros judesio reprojekcija.
+   * Judesio suliejimas: tik pirmu asmeniu bėgant (> 2,5 m/s), labai lengvas (≤ 1,2 % ekrano), kameros judesio reprojekcija.
    * Išjungti: N.GV.motionBlur = false. */
   const FX = { nkDepth: { value: null }, nkInvVP: { value: new T.Matrix4() }, nkPrevVP: { value: new T.Matrix4() }, nkMB: { value: 0 }, nkFog: { value: new T.Vector4(0, 0, 1, 0) }, nkFogCol: { value: new T.Vector3() }, nkCam: { value: new T.Vector3() } };
   N.GV = Object.assign(N.GV || {}, { fx: FX });
@@ -1032,7 +1032,7 @@
     FX.nkCam.value.copy(cam.position);
     // judesio suliejimas
     const w = this.walk, sp = w ? Math.hypot(w.vx || 0, w.vy || 0) : 0;
-    FX.nkMB.value = hi && this.mode === 'walk' && this.camType === 'first' && !(N.GV && N.GV.motionBlur === false) ? N.clamp((sp - 250) / 200, 0, 1) * 0.6 : 0;
+    FX.nkMB.value = hi && this.mode === 'walk' && this.camType === 'first' && !(N.GV && N.GV.motionBlur === false) ? N.clamp((sp - 250) / 200, 0, 1) * 0.35 : 0;
     // rūkas
     const g = this._gv, ls = this.ls, out = !(g && g.k > 0.5) && this.mode !== 'walk' || (g && g.k < 0.5 && this.mode === 'walk');
     let f = 0;
