@@ -192,6 +192,7 @@
     files.push({ name: '05 Prielaidos.md', data: assumptions(p, PL), desc: t('prielaidų sąrašas: kas paimta iš numatytųjų reikšmių ar įvertinta') });
     files.push({ name: '06 Duomenų kilmė.csv', data: csv(provenance(p)), desc: t('kilmės ataskaita: kas įvesta naudotojo, kas iš šablono ar numatyta') });
     if (N.Norms && N.Norms.reportCSV) files.push({ name: '07 Normų patikra.csv', data: N.Norms.reportCSV(p), desc: t('normų patikrų rezultatai (supaprastinta patikra, ne ekspertizė)') });
+    if (N.Statyb && N.Statyb.zipFiles) N.Statyb.zipFiles(p).forEach((f) => files.push(f)); // STATYB kabliukas: sluoksnių lentelė, inžinerijos kiekiai ir schemos (statyb-dokumentai.js)
     files.forEach((f) => { f.size = typeof f.data === 'string' ? new TextEncoder().encode(f.data).length : f.data.length; });
     const rd = readme(p, files, PL);
     files.unshift({ name: '00 README – kontrolinis sąrašas.md', data: rd, desc: 'README', size: rd.length });
