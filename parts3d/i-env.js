@@ -234,7 +234,14 @@
     const { p } = c, FN = fenceOf(p);
     if (!FN) return;
     const GE = gateEdge(p, c.poly); if (!GE) return;
-    if (N.IsoreGate && N.IsoreGate.build && N.IsoreGate.build(c, GE, FN)) return; // X: stumdomi vartai (parts3d/isore-tvoros.js)
+    if (N.IsoreGate && N.IsoreGate.build && N.IsoreGate.build(c, GE, FN)) { // X: stumdomi vartai (parts3d/isore-tvoros.js) – kolizijai / E atidarymui (APLINKA) pridedamas „vartų taškas“
+      const pt = (t) => [GE.a[0] + GE.u[0] * t, GE.a[1] + GE.u[1] * t], mid = pt((GE.g0 + GE.g1) / 2), sl = c.R[c.R.length - 1];
+      c.leaves = [{ id: 'gate-S', a: pt(GE.g0), b: pt(GE.g1) }];
+      const dg = new T.Group(); dg.position.set(M(mid[0]), M(ground(p, mid[0], mid[1])) + 0.8, M(mid[1])); const hit = new T.Mesh(new T.BoxGeometry(0.1, 0.1, 0.1), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hit.raycast = () => {}; dg.add(hit);
+      dg.userData.doorPivot = { base: 0, dir: 0, secret: 'gate-S' }; Object.assign(dg.userData, { disposable: true, stage: 'ground', part: 'env-gate', level: 0, gateLeaf: 'gate-S', slideOf: sl && sl.userData && sl.userData.gateType === 'sliding' ? sl : null });
+      c.view.root.add(dg); c.R.push(dg); c.view._skGateS = dg;
+      return;
+    }
     const L1 = GE.gc - 3 - GE.g0, L2 = GE.g1 - (GE.gc + 3);
     c.leaves = [];
     if (L1 > 40) { const l = leaf(c, GE, GE.g0, 1, L1, 'gate-A', FN); if (l) c.leaves.push(l); }
@@ -679,4 +686,7 @@
   };
   /** Kitiems sluoksniams (i-sklypas.js): bendri įrankiai. */
   N.Env3D = { grassQ: (lv) => { GU.uQ.value = lv >= 1 ? 1 : 0; }, build: buildEnv, kit: { Acc, obox, plain, tm, MT, ground, blockedTest, gateEdge, mergeGeos, rng, fenceOf } };
+  /** Stumdomų vartų (ISORE) E atidarymas: atidarius (view._openDoors 'gate-S') užpildo skydas nepiešiamas. */
+  N.GL = N.GL || { hooks: [] }; N.GL.hooks = N.GL.hooks || [];
+  N.GL.hooks.push((view) => { const dg = view._skGateS; if (!dg || !dg.userData.slideOf) return; const open = !!(view._openDoors && view._openDoors.has('gate-S')); dg.userData.slideOf.traverse((o) => { if (o.isMesh && o.material && o.material.alphaTest > 0 && o.visible === open) { o.visible = !open; view.dirty = true; } }); });
 })();

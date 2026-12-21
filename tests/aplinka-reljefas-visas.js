@@ -47,8 +47,8 @@ srv.listen(0, async () => {
     add('hedge', [[x0 + 300, ya], [x0 + 450, yb]], { h: 160 });
     add('fence', [[x0 + 600, ya], [x0 + 750, yb]], { family: 'fence-panel', h: 150, step: 250, gates: [] });
     A.commit(); A.v3.rebuild(); await new Promise((r) => setTimeout(r, 300));
-    const dev = (grp) => { let n = 0, worst = 0, lo = 1e9, hi = -1e9; grp.traverse((m) => { if (!m.isMesh || !m.userData.followsGround) return; const a = m.geometry.getAttribute('position'); n += a.count; for (let i = 0; i < a.count; i++) { const g = T.ground(p, a.getX(i) * 100, a.getZ(i) * 100) / 100, d = a.getY(i) - g; if (d < lo) lo = d; if (d > hi) hi = d; } }); return { n, lo, hi }; };
-    const meshes = []; A.v3.root.traverse((m) => { if (m.isMesh && m.userData.followsGround) meshes.push(m); });
+    const dev = (grp) => { let n = 0, worst = 0, lo = 1e9, hi = -1e9; grp.traverse((m) => { if (!m.isMesh || !m.userData.followsGround || m.userData.part === 'env-gate' || (m.parent && m.parent.userData && m.parent.userData.part === 'env-gate')) return; const a = m.geometry.getAttribute('position'); n += a.count; for (let i = 0; i < a.count; i++) { const g = T.ground(p, a.getX(i) * 100, a.getZ(i) * 100) / 100, d = a.getY(i) - g; if (d < lo) lo = d; if (d > hi) hi = d; } }); return { n, lo, hi }; };
+    const meshes = []; A.v3.root.traverse((m) => { if (m.isMesh && m.userData.followsGround && m.userData.part !== 'env-gate' && !(m.parent && m.parent.userData && m.parent.userData.part === 'env-gate')) meshes.push(m); });
     out.meshes = meshes.length;
     const all = dev(A.v3.root);
     out.all = all; out.dz = Math.abs(T.ground(p, x0, ya) - T.ground(p, x0 + 150, yb)) / 100;
@@ -60,7 +60,7 @@ srv.listen(0, async () => {
   // viršus lygiagretus žemei: dviejų tolimų taškų aukščio skirtumas ≈ žemės skirtumas
   const r3 = await pg.evaluate(() => {
     const A = N.App, p = A.p, T = N.Terrain, res = [];
-    A.v3.root.traverse((m) => { if (!m.isMesh || !m.userData.followsGround) return; const a = m.geometry.getAttribute('position'); let top = []; for (let i = 0; i < a.count; i++) { const g = T.ground(p, a.getX(i) * 100, a.getZ(i) * 100) / 100, d = a.getY(i) - g; if (d > 0.5) top.push([a.getX(i), a.getY(i) - g]); } if (!top.length) return; const dd = top.map((t) => t[1]); res.push(Math.max(...dd) - Math.min(...dd)); });
+    A.v3.root.traverse((m) => { if (!m.isMesh || !m.userData.followsGround || m.userData.part === 'env-gate' || (m.parent && m.parent.userData && m.parent.userData.part === 'env-gate')) return; const a = m.geometry.getAttribute('position'); let top = []; for (let i = 0; i < a.count; i++) { const g = T.ground(p, a.getX(i) * 100, a.getZ(i) * 100) / 100, d = a.getY(i) - g; if (d > 0.5) top.push([a.getX(i), a.getY(i) - g]); } if (!top.length) return; const dd = top.map((t) => t[1]); res.push(Math.max(...dd) - Math.min(...dd)); });
     return res;
   });
   ok(r3.length >= 2 && r3.every((v) => v < 0.12), 'tvoros / gyvatvorės viršus lygiagretus žemei (aukščio nuokrypis < 12 cm): ' + r3.map((v) => v.toFixed(2)).join(', '));
