@@ -65,6 +65,10 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 
 ## Būsena
 
+- **Artefakto versija 1797858974-cb50** (2026-12-21 13:16 UTC, commit ed8a9c2): katalogo blokatorius pataisytas (sluoksnis užsidaro: ✕ / Esc / pasirinkus; testas tikrina tikrą paspaudimą), kamera (52f1bed perjungimo logika), laiptai (sraigtiniai, sukrauti U, į rūsį – `tests/p-laiptai-tipai.js` 7/7, įskaitant g-15-0-1-2 sraigtinius), visos šakos sulietos 13:00. Po jos: U (miesto-3) Kokybės teste žalias (_floorAt kaip 8958100 + figūra perstatoma pakeitus projektą), L1 – įstrižų sienų namui automatiškai plokščias stogas su paaiškinimu.
+- → Q: `kokybe-vaikscioti` (4) sraigtiniams naudokite **g-15-0-1-2** (K3: inf-ma-0r-1m-02 paslėptas – testas tada lipa per miesto-3 sukrautus laiptus, kur sraigtiniu paverčiamas tik vienas iš dviejų).
+- → ĖJIMAS: `tests/p-figura.js` 24/25 – „sustojus abi pėdos pristatytos“ (po eisenos pakeitimų pėda lieka ore 40 kadrų); U6 trumpas paspaudimas – 2 cm.
+
 - **Artefakto versija 1797854940-f5af** (2026-12-21 12:09 UTC, commit 1738faa): sulietos VISOS šakos (ĖJIMAS, EKRANAS, GRAFIKA VIDUS, GRAFIKA LAUKAS, interjeras, apdaila, išorė, aplinka, kainos, variantai, kokybė) + K3 šablonai (kolonos prie sienų, P1 vedlys); P: kamera per petį (Q – petys), sklandus 1 asmuo ankštai, bėgant platesnis FOV, kamera nelenda į aukštus baldus, E – durys, į kurias žiūrima; katalogo taikymas (`rec.taikymas`). BAIGTA žalios: 12 telefonas 7/7, 13 etalonai 40/40. Krenta: p-ejimas U6 (trumpas paspaudimas 2 cm – ĖJIMAS eisenos įsibėgėjimas, → ĖJIMAS), p-sablonai 48/49 (dažni deriniai ≥ 5 skirtingi – K3 daro), p-laiptai-durys (K3 daro). Nepaskelbta: `js/variantai-data/*.js` (5 MB, informatorių produktai su parduotuvių duomenimis – laukia koordinatoriaus peržiūros; programa jų nekrauna).
 - → ĖJIMAS: `tests/p-ejimas.js` U6 – trumpas klavišo paspaudimas turi duoti žingsnį ≥ 12 cm; su `_walkGait` (lėtas start) dabar 2 cm. Prašau: trumpam paspaudimui (`w.tap`) – minimalus žingsnis.
 

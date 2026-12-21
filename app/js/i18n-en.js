@@ -4311,6 +4311,7 @@
   "kambariai būtų per dideli ar per tamsūs": "the rooms would be too large or too dark",
   "Prašytas namas ({a} m², {n} miegam.) be pastabų netelpa – {w}, todėl sukūrėme {a2} m² su {n2} miegam. Dydį ir kambarius galėsite keisti plane.": "The requested house ({a} m², {n} bedr.) does not fit without warnings – {w}, so we created {a2} m² with {n2} bedr. You can change the size and rooms in the plan.",
   "toliau siena užlįstų ant lauko zonos (terasos, trinkelių), o lauko zona negali dengti namo": "further the wall would run onto an outdoor zone (terrace, paving), and an outdoor zone cannot cover the house",
+  "Namas su įstrižomis sienomis – šlaitinis stogas dengtų tik dalį namo, todėl parinktas plokščias stogas visam kontūrui.": "The house has slanted walls – a pitched roof would cover only part of it, so a flat roof over the whole outline was chosen.",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

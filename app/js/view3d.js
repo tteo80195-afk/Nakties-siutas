@@ -10539,9 +10539,7 @@ vec3 NamasAgX( vec3 color ) {
       // apatinio – imamas tas, kurio pakopa arčiausiai dabartinio aukščio (ref = w.fy), ne pirmas pasitaikęs (anksčiau nulipti nepavykdavo)
       // ref nenurodytas (paieškos, testai, padėjimas) – kaip anksčiau: pirmiausia šio aukšto laiptai (regresija: sraigtiniai / U „įstrigdavo“ 1,94 m,
       // nes buvo imamas pasenęs figūros aukštis); judant (_walkStep / _walkTry) perduodamas ref = w.fy
-      // ref nenurodytas (paieškos platyn, testai): tęstinumas – artimiausias ankstesniam šio aukšto atsakymui (paieška klausia kaimyninių taškų iš eilės),
-      // kitaip – šalia figūros jos aukštis; sukrautuose laiptuose taip pasirenkamas tas pats paviršius, ne pirmas pasitaikęs
-      if (ref == null) { const lf = this._lastFl; if (lf && lf.level === level && Math.hypot(lf.px - x, lf.py - y) < 40) ref = lf.y; else if (this.walk && this.walk.level === level && Math.hypot(this.walk.x - x, this.walk.y - y) < 320) ref = this.walk.fy; }
+      if (ref == null) ref = this.walk && this.walk.level === level ? this.walk.fy : z; // kaip 8958100 (Kokybė: U ir sraigtiniai žali); pasenusį aukštį pašalina setProject (figūra perstatoma)
       let best = null;
       const take = (c) => { if (!best || (ref != null && Math.abs(c.y - ref) < Math.abs(best.y - ref))) best = c; };
       if (wd) for (const it of wd.stairs) {
@@ -10558,7 +10556,7 @@ vec3 NamasAgX( vec3 color ) {
         const z1 = M(N.levelZ(p, level - 1)), rise = z - z1;
         take(t < 0.75 ? { y: z1 + t * rise, level: level - 1 } : { y: z1 + t * rise, level });
       }
-      if (best) { this._lastFl = { px: x, py: y, level, y: best.y }; return best; }
+      if (best) return best;
       if (level === 0 && wd) {
         const inside = wd.loops.some((lp) => G.inPoly([x, y], lp)) || wd.rooms.some((r) => G.inPoly([x, y], r.pts));
         if (!inside) {
