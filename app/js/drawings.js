@@ -1410,7 +1410,7 @@
         const parallel = Math.abs(runAlongY ? pr.hx[1] : pr.hx[0]) > 0.7;
         const kindS = N.ITEMS[it.cat].stairs;
         // laiptų pjūvis per pirmą L / U maršą: atskiras L–L arba esamas pjūvis, kuris jau eina išilgai to maršo (DR.stairSection → existing)
-        const flight = (kindS === 'L' || kindS === 'U') && (sec.stairs === it.id || (!sec.stairs && sec.name && ((st0) => st0 && st0.stairs === it.id && st0.existing === sec.name)(DR.stairSection(p))));
+        const flight = (kindS === 'L' || kindS === 'U' || kindS === 'Lw' || kindS === 'Uw') && (sec.stairs === it.id || (!sec.stairs && sec.name && ((st0) => st0 && st0.stairs === it.id && st0.existing === sec.name)(DR.stairSection(p))));
         if (!flight && (!parallel || kindS !== 'straight')) {
           out.rect(h0, z0, h1, z1, 'hid', { L });
           out.ln([h0, z0], [h1, z1], 'hid', { L });
@@ -1631,7 +1631,7 @@
     if (!it) return null;
     const kind = N.ITEMS[it.cat].stairs, dm = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180;
     const ux = [Math.cos(a), Math.sin(a)], uy = [-Math.sin(a), Math.cos(a)];
-    const fw = Math.min(110, dm.w / 2), off = kind === 'L' || kind === 'U' ? -dm.w / 2 + fw / 2 : 0;
+    const fw = Math.min(110, dm.w / 2), off = kind === 'L' || kind === 'U' || kind === 'Lw' || kind === 'Uw' ? -dm.w / 2 + fw / 2 : 0; // Lw / Uw – su pasukamomis pakopomis
     const c = [it.x + ux[0] * off, it.y + ux[1] * off], R = 3000;
     // jei esamas pjūvis (A–A / B–B / naudotojo) jau eina išilgai šių laiptų – laiptų duomenys žymimi jame, atskiro L–L nėra
     const ex = DR.sectionsFor(p).find((sc) => { const fr = secFrame(sc); return Math.abs(fr.hx[0] * uy[0] + fr.hx[1] * uy[1]) > 0.95 && Math.abs(fr.d(c[0], c[1]) - fr.d0) < Math.min(fw, dm.w) / 2; });

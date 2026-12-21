@@ -386,6 +386,9 @@
   it('stairs-straight', { name: 'Tiesūs laiptai', grp: 'Laiptai', w: 100, d: 360, h: 0, model: 'stairs', sym: 'stairs', price: 'LAI-01', stairs: 'straight', colors: [['#c9a27a', 'Ąžuolas'], ['#f2f2ef', 'Balti'], ['#3b3f45', 'Grafito'], ['#8f8c88', 'Betonas']] });
   it('stairs-l', { name: 'L formos laiptai', grp: 'Laiptai', w: 220, d: 260, h: 0, model: 'stairsL', sym: 'stairsL', price: 'LAI-01', mult: 1.2, stairs: 'L', colors: [['#c9a27a', 'Ąžuolas'], ['#f2f2ef', 'Balti'], ['#3b3f45', 'Grafito']] });
   it('stairs-u', { name: 'U formos laiptai', grp: 'Laiptai', w: 220, d: 280, h: 0, model: 'stairsU', sym: 'stairsU', price: 'LAI-01', mult: 1.35, stairs: 'U', colors: [['#c9a27a', 'Ąžuolas'], ['#8f8c88', 'Betonas'], ['#f2f2ef', 'Balti']] });
+  // kompaktiški: posūkis iš pasukamų (kintamo pločio) pakopų, be aikštelės
+  it('stairs-l-winder', { name: 'L formos laiptai su pasukamomis pakopomis', grp: 'Laiptai', w: 200, d: 300, h: 0, model: 'stairsLw', sym: 'stairsLw', price: 'LAI-01', mult: 1.3, stairs: 'Lw', colors: [['#c9a27a', 'Ąžuolas'], ['#f2f2ef', 'Balti'], ['#3b3f45', 'Grafito']] });
+  it('stairs-u-winder', { name: 'U formos laiptai su pasukamomis pakopomis', grp: 'Laiptai', w: 200, d: 230, h: 0, model: 'stairsUw', sym: 'stairsUw', price: 'LAI-01', mult: 1.45, stairs: 'Uw', colors: [['#c9a27a', 'Ąžuolas'], ['#8f8c88', 'Betonas'], ['#f2f2ef', 'Balti']] });
   it('stairs-spiral', { name: 'Sraigtiniai laiptai', grp: 'Laiptai', w: 170, d: 170, h: 0, model: 'stairsSpiral', sym: 'stairsSpiral', price: 'LAI-03', stairs: 'spiral', colors: [['#3b3f45', 'Grafito'], ['#f2f2ef', 'Balti'], ['#c9a27a', 'Ąžuolas']] });
 
   // Elektra (rankiniu būdu dedamos papildomos)

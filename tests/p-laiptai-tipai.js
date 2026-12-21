@@ -1,6 +1,9 @@
 // P (regresija 2026-12-21, sraigtiniai „įstrigdavo“ 1,94 m): kiekvieno tipo laiptais (tiesūs, L, U, sraigtiniai) – paieška platyn
 // per tikrą ėjimo kodą (_collide, _floorAt su ref = dabartinis aukštis – kaip _walkTry) nuo laiptų apačios iki kito aukšto grindų ir atgal.
 // Šablonai: dviaukstis-180 (tiesūs, sraigtiniai), miesto-3 (sukrauti U ir sraigtiniai per 3 aukštus), su-rusiu (į rūsį). L – Kokybės kokybe-vaikscioti (4).
+// Pasukamos pakopos (2026-12-21): L ir U su pasukamomis pakopomis (stairs-l-winder, stairs-u-winder) – dviaukstis-180 laiptai pakeičiami,
+// ilgis pagal aukštį (N.stairFit), vieta – N.stairPlace; tikrinama: išdėstymas (siauriausias galas ≥ 10 cm), anga viršutinėje perdangoje
+// (3D: spindulys žemyn per pakopas nekerta perdangos), tuščias L kampas – ne laiptai, 3D pakopų aukščiai = ėjimo aukščiai, užlipama ir nulipama.
 // Paleidimas: node tests/p-laiptai-tipai.js   (paskutinė eilutė „LAIPTAI-TIPAI: OK n/n“)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -49,6 +52,50 @@ async function run() {
     await pg.evaluate(() => N.App.setCamType('third')); await pg.waitForTimeout(400);
     const r = await pg.evaluate(PAGE);
     chk(!r.err && r.up.ok && r.dn.ok, `${tpl} ${r.cat || cat}: užlipama aukštyn ir nulipama žemyn`, JSON.stringify(r));
+  }
+  // pasukamos pakopos: L ir U
+  for (const cat of ['stairs-l-winder', 'stairs-u-winder']) {
+    await pg.evaluate(() => N.App.setCamType('orbit')).catch(() => {});
+    await pg.evaluate((id) => N.App.newFromTemplate(id), 'dviaukstis-180');
+    await pg.waitForFunction(() => N.App.v3 && N.App.v3.ctx && N.App.v3.wd && N.App.v3.wd.get(0) && !N.App.v3._busy, null, { timeout: 60000 }).catch(() => {});
+    const pl = await pg.evaluate((cat) => {
+      const p = N.App.p, it = p.items.find((i) => N.ITEMS[i.cat] && N.ITEMS[i.cat].stairs && N.getLevel(p, i.level + 1));
+      const d0 = N.itemDims(it).d;
+      it.cat = cat; it.w = N.ITEMS[cat].w; it.d = N.stairFit(it, p).d;
+      const r = N.stairPlace(p, it.level, it, [it.x, it.y], it.rot);
+      Object.assign(it, { x: r.x, y: r.y, rot: r.rot, d: r.d });
+      N.App.commit();
+      const g = N.stairGeom(it, p);
+      return { d0, d: it.d, w: it.w, clash: N.stairClash(p, it).bad, g: { n: g.n, h: g.h, b: g.b, ok: g.ok, winder: g.winder } };
+    }, cat);
+    chk(pl.clash === 0 && pl.g.ok && pl.g.winder && pl.g.winder.ok && pl.g.winder.narrow >= 10 && pl.d < pl.d0, `${cat}: telpa (be susikirtimų), normos tenkinamos, siauriausias galas ≥ 10 cm, trumpesni už tiesius`, JSON.stringify(pl));
+    await pg.waitForTimeout(1500); await pg.waitForFunction(() => !N.App.v3._busy, null, { timeout: 60000 }).catch(() => {});
+    const geo = await pg.evaluate(() => {
+      const p = N.App.p, v = N.App.v3, G = N.G, T = window.THREE, it = p.items.find((i) => N.ITEMS[i.cat] && N.ITEMS[i.cat].stairs), li = it.level;
+      const Wl = N.stairWinderOf(it, p), a = ((it.rot || 0) * Math.PI) / 180, W = (q) => { const r = G.rot(q, a); return [r[0] + it.x, r[1] + it.y]; };
+      const z0 = N.levelZ(p, li) / 100, z1 = N.levelZ(p, li + 1) / 100, n = Wl.n, rise = z1 - z0;
+      // anga: spindulys žemyn per kiekvienos pakopos vidurį nekerta viršutinės perdangos / grindų
+      const slabs = []; v.ctx.root.traverse((o) => { if (o.isMesh && o.userData && o.userData.level === li + 1 && (o.userData.part === 'slab' || o.userData.part === 'floor')) slabs.push(o); });
+      const rc = new T.Raycaster(); let holeBad = 0, tested = 0, hBad = [];
+      Wl.treads.forEach((P, j) => {
+        const c = G.centroid(P), q = W(c);
+        if (j < n - 2) { rc.set(new T.Vector3(q[0] / 100, z1 + 1, q[1] / 100), new T.Vector3(0, -1, 0)); rc.far = 1.2; tested++; if (rc.intersectObjects(slabs, false).length) holeBad++; }
+        // ėjimo aukštis pakopoje = 3D pakopos viršus ((j + 1)·h)
+        const y = v.treadY(q[0], q[1], li), want = z0 + ((j + 1) * rise) / n;
+        if (Math.abs(y - want) > 0.005) hBad.push([j, +y.toFixed(3), +want.toFixed(3)]);
+      });
+      // L: tuščias kampas (už vidinio kampo) – ne laiptai
+      let notch = null;
+      if (Wl.kind === 'Lw') { const c = Wl.inner[1], q = W([c[0] + 30, c[1] + 30]); notch = v._onStairs(q[0], q[1], li); }
+      // 3D pakopų tinkleliai: tiek, kiek pakopų
+      let meshes = 0; v.ctx.root.traverse((o) => { if (o.isMesh && o.userData && o.userData.pick && o.userData.pick.id === it.id) meshes++; });
+      return { tested, holeBad, hBad: hBad.slice(0, 4), notch, n, slabs: slabs.length, meshes };
+    });
+    chk(geo.slabs > 0 && geo.tested > 5 && geo.holeBad === 0, `${cat}: anga viršutinėje perdangoje atitinka pėdsaką`, JSON.stringify(geo));
+    chk(!geo.hBad.length && geo.notch !== true, `${cat}: ėjimo aukštis = pakopos aukštis kiekvienoje pakopoje${geo.notch === false ? ', tuščias L kampas – ne laiptai' : ''}`, JSON.stringify(geo));
+    await pg.evaluate(() => N.App.setCamType('third')); await pg.waitForTimeout(400);
+    const r = await pg.evaluate(PAGE);
+    chk(!r.err && r.up.ok && r.dn.ok, `dviaukstis-180 ${cat}: užlipama aukštyn (0→1) ir nulipama žemyn (1→0)`, JSON.stringify(r));
   }
   chk(!errs.length, '0 klaidų', errs.slice(0, 3).join(' | '));
   console.log('LAIPTAI-TIPAI: ' + (failN ? 'KLAIDA' : 'OK') + ' ' + okN + '/' + (okN + failN));
