@@ -64,6 +64,18 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   // naktis: šviestuvai ir langai šviečia
   const night = await pg.evaluate(async () => { const v = N.App.v3; v.setDaylight({ hour: 23.5 }); v.dirty = true; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const r = { lens: v._glLens.emissiveIntensity, lit: v._glLit.emissiveIntensity }; v.setDaylight({ hour: 13 }); return r; });
   chk(night.lens > 0.5 && night.lit > 0.3, 'naktį šviestuvų gaubtai ir dalis kaimynų langų šviečia', JSON.stringify(night));
+  // sezonas: ruduo – žolė gelsva, žiemą tankios žolės ir lapuočių lapų nėra
+  const sez = await pg.evaluate(async () => {
+    const A = N.App, v = A.v3, p = A.p; p.site.time = Object.assign({}, p.site.time || {}, { season: 'autumn' }); N.Site3D.setTime(v);
+    const raf = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    v.dirty = true; await raf(); const aut = { grass: v._glGrass.visible, tint: v._glGrass.material.color && 1 };
+    p.site.time.season = 'winter'; N.Site3D.setTime(v); v.dirty = true; await raf();
+    const leaf = v.root.children.find((o) => o.userData.glL === 'gl-forest-near' && Array.isArray(o.material) && o.material[1].map && o.material[1].map.image.width === 256 && o.material[1].map.image.height === 256);
+    const win = { grass: v._glGrass.visible, leaves: leaf ? leaf.material[1].visible : null };
+    p.site.time.season = 'summer'; N.Site3D.setTime(v); v.dirty = true; await raf();
+    return { aut, win, sum: { grass: v._glGrass.visible, leaves: leaf ? leaf.material[1].visible : null } };
+  });
+  chk(sez.aut.grass && !sez.win.grass && sez.win.leaves === false && sez.sum.grass && sez.sum.leaves === true, 'sezonas: žiemą tankios žolės ir lapuočių lapų nėra, vasarą – yra', JSON.stringify(sez));
   // išjungimas: p.site.env = false – kaimynų ir gatvės detalių nėra, klaidų nėra
   const off = await pg.evaluate(async () => { const A = N.App; A.p.site.env = false; A.commit(); await new Promise((r) => setTimeout(r, 400)); const n = A.v3.root.children.filter((o) => o.userData.part === 'gl-cars' || (o.userData.part === 'env-neighbors')).length; A.p.site.env = true; A.commit(); await new Promise((r) => setTimeout(r, 400)); return n; });
   chk(off === 0, 'p.site.env=false: kaimynų ir automobilių nėra');
