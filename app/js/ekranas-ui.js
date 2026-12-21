@@ -120,7 +120,7 @@
     const tx = (el.querySelector('span') || {}).textContent || '';
     let s = tx.trim() || el.getAttribute('aria-label') || el.title || el.textContent.trim();
     s = String(s).split(/\s[(–-]\s?|:\s|\.\s/)[0].trim();
-    return s.length > 34 ? s.slice(0, 32) + '…' : s;
+    return s.length > 48 ? s.slice(0, 46) + '…' : s;
   };
   function syncBar() {
     const bar = $('#v3 .v3bar');
@@ -132,7 +132,7 @@
       more.setAttribute('aria-haspopup', 'true'); more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-controls', 'ekMorePop');
       more.title = t('Daugiau 3D įrankių: dažyti, inžinerija, saulė, nuotraukos, video, 360°, vaizdai');
       more.innerHTML = `<span>${esc(t('Daugiau'))}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
-      more.addEventListener('click', (e) => { e.stopPropagation(); setMore(!E._moreOn); });
+      more.addEventListener('click', (e) => { e.stopPropagation(); setMore(!E._moreOn, e.detail === 0); }); // klaviatūra – fokusas į pirmą punktą
     }
     const big = $('#v3big');
     if (big && big.parentNode === bar) { if (more.nextElementSibling !== big) bar.insertBefore(more, big); } else if (more.parentNode !== bar) bar.appendChild(more);
@@ -146,7 +146,7 @@
     const simple = document.body.classList.contains('v-simple');
     return [...bar.querySelectorAll(':scope > .ek-hid')].filter((el) => !el.hidden && !el.disabled && !(simple && el.classList.contains('builder-only')) && (el.matches('button,[role=button]') || el.querySelector('button')));
   }
-  function setMore(on) {
+  function setMore(on, kb) {
     E._moreOn = !!on;
     const more = $('#ekMore');
     if (more) more.setAttribute('aria-expanded', String(!!on));
@@ -174,7 +174,7 @@
     pop.style.left = Math.max(8, Math.min(M.left - V.left, V.width - 268)) + 'px';
     pop.style.top = M.bottom - V.top + 6 + 'px';
     pop.hidden = false;
-    const f = pop.querySelector('.ek-mi'); if (f) f.focus({ preventScroll: true });
+    const f = kb && pop.querySelector('.ek-mi'); if (f) f.focus({ preventScroll: true });
   }
 
   /* ---------- 4) Rezultato santrauka (Dokumentai) ---------- */
@@ -286,7 +286,16 @@
     };
     hook();
     document.addEventListener('click', (e) => { if (E._moreOn && !e.target.closest('#ekMorePop,#ekMore')) setMore(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && E._moreOn) { setMore(false); const m = $('#ekMore'); if (m) m.focus(); } });
+    document.addEventListener('keydown', (e) => {
+      if (!E._moreOn) return;
+      if (e.key === 'Escape') { setMore(false); const m = $('#ekMore'); if (m) m.focus(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { // rodyklės – po meniu punktus
+        const it = [...document.querySelectorAll('#ekMorePop .ek-mi')]; if (!it.length) return;
+        e.preventDefault();
+        const i = it.indexOf(document.activeElement), n = e.key === 'ArrowDown' ? (i + 1) % it.length : (i <= 0 ? it.length - 1 : i - 1);
+        it[n].focus();
+      }
+    });
     window.addEventListener('resize', () => { if (E._moreOn) setMore(false); });
     // N.Shell / N.App gali būti paruošti vėliau
     let n = 0;
