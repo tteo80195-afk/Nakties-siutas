@@ -16143,6 +16143,71 @@ function isoMetal(color, o) {
     this.lamps = sel;
     try { return as0.apply(this, arguments); } finally { this.lamps = all; }
   }; }
+
+  /* ---------- Vidus iš lauko: pro langus nematomi baldai nepiešiami ----------
+   * Kamera lauke (orbita / iš viršaus be „Be stogo“, ne „Viduje“): vidaus daiktai, esantys toliau nei 3,5 m nuo savo kambario
+   * išorinio lango / stiklinių durų, kuris atsuktas į kamerą (ar kambaryje be langų), šiame kadre nepiešiami (kaip P LOD – po kadro grąžinama).
+   * Kambariai prie langų lieka; vidaus šviestuvų šviesas lauke P jau išjungia, langai vakare švyti (P _nightMats). Nuotraukos, video,
+   * PDF vaizdai piešiami savais keliais – visa detalė. */
+  const OUT_KEEP = 350; // cm nuo lango
+  P._gvOutList = function () {
+    const ctx = this.ctx, p = this.p;
+    if (this._gvOut && this._gvOut.ctx === ctx) return this._gvOut;
+    const G = N.G, list = [], W = [];
+    try {
+      const wins = new Map(); // aukštas → [lango indeksas W]
+      for (const L of p.levels || []) {
+        let geo; try { geo = N.levelGeom(p, L.idx); } catch (e) { continue; }
+        const arr = [];
+        for (const at of geo.openings) {
+          if (!at.wall || !at.wall.ext) continue;
+          const glassy = at.o.kind === 'window' || /glass|alu|slid|terr|stikl/.test(String(at.o.type || at.o.style || ''));
+          if (!glassy) continue;
+          const wl = at.wall, Lw = G.dist(wl.a, wl.b), u = [(wl.b[0] - wl.a[0]) / Lw, (wl.b[1] - wl.a[1]) / Lw], c = [wl.a[0] + u[0] * at.along, wl.a[1] + u[1] * at.along];
+          let n = [-u[1], u[0]];
+          const rooms = p.rooms.filter((q) => q.level === L.idx && !N.isOutdoor(q) && q.pts);
+          let rm = rooms.find((q) => G.inPoly([c[0] - n[0] * 40, c[1] - n[1] * 40], q.pts));
+          if (!rm) { rm = rooms.find((q) => G.inPoly([c[0] + n[0] * 40, c[1] + n[1] * 40], q.pts)); n = [-n[0], -n[1]]; } // n – į lauką
+          W.push({ c, n, rm, half: (at.o.w || 100) / 2, y: M(N.levelZ(p, L.idx)) + 1.2 });
+          arr.push(W.length - 1);
+        }
+        wins.set(L.idx, arr);
+      }
+      const byId = new Map(p.items.map((it) => [it.id, it]));
+      // null – visada matomas (lauke / ne kambaryje); [] – niekada (toli nuo langų); [i…] – matomas, jei bent vienas langas i atsuktas į kamerą
+      const near = (it) => {
+        if (!it) return null;
+        const rm = p.rooms.find((q) => q.level === it.level && q.pts && G.inPoly([it.x, it.y], q.pts));
+        if (!rm || N.isOutdoor(rm)) return null;
+        const def = N.ITEMS && N.ITEMS[it.cat];
+        if (def && def.outdoor) return null;
+        return (wins.get(it.level) || []).filter((i) => W[i].rm === rm && G.dist(W[i].c, [it.x, it.y]) < OUT_KEEP + W[i].half);
+      };
+      for (const o of this.root.children) {
+        const ud = o.userData || {}, pk = ud.pick;
+        if (!(pk && pk.kind === 'item') && ud.part !== 'item') continue;
+        let ws;
+        if (o.isInstancedMesh || (ud.instIds && ud.instIds.length)) {
+          if (!ud.instIds) continue;
+          const all = ud.instIds.map((id) => near(byId.get(id)));
+          if (all.some((x) => x === null)) continue;
+          ws = [...new Set([].concat(...all))];
+        } else if (pk && pk.id) { ws = near(byId.get(pk.id)); if (ws === null) continue; } else continue;
+        list.push({ o, ws });
+      }
+    } catch (e) { console.warn('GRAFIKA-V vidus iš lauko', e); }
+    this._gvOut = { ctx, list, W };
+    return this._gvOut;
+  };
+  { const rm1 = P._renderMain; P._renderMain = function () {
+    const out = this.p && this.mode !== 'walk' && !this.cutaway && !(this.orbit && this.orbit.look) && !this._noOutCull;
+    if (!out) return rm1.apply(this, arguments);
+    const hid = [], ol = this._gvOutList(), cp = this.cam.position;
+    // langai, atsukti į kamerą (iš kitų pusių pro langus nieko nematyti)
+    const face = ol.W.map((w) => (cp.x - M(w.c[0])) * w.n[0] + (cp.z - M(w.c[1])) * w.n[1] > 0.2);
+    for (const e of ol.list) if (e.o.visible && !e.ws.some((i) => face[i])) { e.o.visible = false; hid.push(e.o); }
+    try { return rm1.apply(this, arguments); } finally { for (const o of hid) o.visible = true; }
+  }; }
 })();
 
 /* ================= ĖJIMAS 33: figūros eisenos būsenos, ranka prie durų rankenos, kokybės lygiai, žingsnių įvykiai =================
