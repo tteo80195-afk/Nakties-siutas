@@ -359,3 +359,4 @@ Likusių sk-* daiktų kodai (fontanas, tvenkinys, sporto aikštelės, ūkiniai) 
 | FAS-NUM-01 | Namo numerio lentelė | vnt | 25 / 80 / 240 | skelbiu.lt (2026-12-21); premium – prielaida |
 | FAS-PAS-01 | Pašto dėžutė | vnt | 24 / 75 / 280 | finonamai.lt, skelbiu.lt (2026-12-21); premium – prielaida |
 | NAM-GAR-03 | Ritininiai garažo vartai | vnt | 950 / 1 450 / 2 900 | Hormann 2500×2100 597 €, Kronway 779 €, automatika 135–150 € (skelbiu.lt, kainos.lt, 2026-12-21); prielaida |
+| NAM-SAE-02 | Saulės elektrinė ant stogo (už kWp, su inverteriu ir montavimu) | kW | 605 / 680 / 913 (su rinka ×1,1: 550 / 620 / 830 be) | ENA 2026 II ketv. 591 €/kW (moduliai 212 €/kW), LEA 5 860 € / 10 kW (2026-12-21) |
