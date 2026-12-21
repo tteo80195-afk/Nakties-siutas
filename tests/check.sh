@@ -153,6 +153,12 @@ echo "--- L laiptų anga (P)"; timeout 1200 node $R/tests/p-laiptu-anga.js 2>&1 
 echo "--- Sparta: commit trukmė (P)"; timeout 1200 node $R/tests/p-sparta-commit.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- E12 chaosas 300 veiksmų (P)"; timeout 1200 node $R/tests/p-chaosas.js 12 300 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- E5 vedlio deriniai, greitai (P)"; timeout 1200 node $R/tests/p-vedlys-deriniai.js --greitai 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Ėjimas ir kamera J1–J8, V1–V10 (P)"; timeout 2400 node $R/tests/p-ejimas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Veikėjas J8 (figūra, eisena, pėdos) (P)"; timeout 1200 node $R/tests/p-figura.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Grafikos lygiai ir FPS (P)"; timeout 1200 node $R/tests/p-fps.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- K1/K2/P2/P3 sklypo ribos (P)"; timeout 1200 node $R/tests/p-ribos.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- P1 Greitas namas (P)"; timeout 1200 node $R/tests/p-greitas-namas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- A11/A12 Namas pagal norus (P)"; timeout 600 node $R/tests/p-pagal-norus.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- auksiniai vaizdai (V2-E0)"; timeout 900 node "$R/tests/golden.js" --check 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 # V2: auksiniai vaizdai negali keistis be įrašo docs/golden-changes.md
 if [ -n "$(cd "$R" && git diff --name-only HEAD -- tests/golden 2>/dev/null)" ] && [ -z "$(cd "$R" && git diff --name-only HEAD -- docs/golden-changes.md 2>/dev/null)" ]; then echo "KRITO: tests/golden pakeisti be įrašo docs/golden-changes.md"; bad=1; fi
