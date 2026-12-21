@@ -667,7 +667,7 @@
     const p = v.p, en = entries(v), start = en[0] || null, rooms = [];
     const skip = (r) => r.void || r.attic || r.secret || /void|attic|shaft/.test(r.type || '');
     const noFurn = (fn) => { const saved = new Map(); for (const [li, d] of v.wd) { saved.set(li, d.boxes); d.boxes = []; } try { return fn(); } finally { for (const [li, b] of saved) v.wd.get(li).boxes = b; } };
-    let skipped = 0;
+    let skipped = 0, flood = null;
     for (const r of p.rooms) {
       if (N.isOutdoor(r) || !r.pts || r.pts.length < 3) continue;
       if (skip(r)) { skipped++; continue; }
@@ -692,10 +692,78 @@
         NO_STAIRS = true;
         try { if (noFurn(() => tryAll(q || qBare).res).wp) row.why = 'kelią užstoja laiptai (per laiptų plotą – pasiekiama)'; } finally { NO_STAIRS = false; }
       }
+      try { diagnose(v, row, r, q || qBare, tryAll, noFurn, () => flood || (flood = floodOf(v, en))); } catch (e) { row.cause = row.cause || 'kita'; }
       rooms.push(row);
     }
     const life = E.lifeCheck(v);
     return { entry: start ? { door: start.id, garage: start.gate, at: start.q.map(Math.round) } : null, entries: en.length, rooms, skipped, life: life.routes, targets: life.targets };
   };
   E._planLeg = planLeg;
+  const segD = (q, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, t = clamp(((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2, 0, 1); return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); };
+  /** Platyn (15 cm, 8 kryptys) 0 aukšte nuo įėjimų per _collide – kaip žmogus (be laiptų ploto); ar ieškiklis nerado to, kas pasiekiama. */
+  function floodOf(v, en) {
+    const S = 15, seen = new Map(), Q = [];
+    const rs = v.p.rooms.filter((r) => (r.level || 0) === 0 && r.pts && r.pts.length >= 3), bb = N.G.bbox(rs.flatMap((r) => r.pts));
+    const key = (i, j) => i * 100003 + j;
+    for (const e of en) { const i = Math.round(e.q[0] / S), j = Math.round(e.q[1] / S); if (!seen.has(key(i, j))) { seen.set(key(i, j), 1); Q.push([i, j]); } }
+    const D = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    for (let k = 0; k < Q.length && k < 300000; k++) {
+      const [i, j] = Q[k];
+      for (const d of D) {
+        const a = i + d[0], b = j + d[1], x = a * S, y = b * S;
+        if (x < bb.x0 - 200 || x > bb.x1 + 200 || y < bb.y0 - 200 || y > bb.y1 + 200 || seen.has(key(a, b))) continue;
+        seen.set(key(a, b), 0);
+        const c = v._collide(x, y, 0);
+        if (Math.hypot(c[0] - x, c[1] - y) > 0.5 || v._onStairs(x, y, 0)) continue;
+        if (!v._clearPath([i * S, j * S], [x, y], 0, 4)) continue; // ne per sieną (plona siena tarp langelių)
+        seen.set(key(a, b), 1); Q.push([a, b]);
+      }
+    }
+    return (q) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (seen.get(key(Math.round(q[0] / S) + a, Math.round(q[1] / S) + b)) === 1) return true; return false; };
+  }
+  /** Nepasiekiamo kambario priežastis (Kokybei): cause – 'baldas užstoja' | 'laiptai' | 'laiptų pabaiga' | 'nėra durų' | 'durys per siauros' |
+   *  'ieškiklis' (platyn pasiekiama – maršruto klaida) | 'planas'; owner – 'Interjeras' | 'P' | 'ĖJIMAS'; item – užstojantis baldas. */
+  function diagnose(v, row, r, pt, tryAll, noFurn, getFlood) {
+    const p = v.p, li = row.level;
+    if (row.blame === 'baldai') {
+      row.cause = 'baldas užstoja'; row.owner = 'Interjeras';
+      const cand = [];
+      for (const [l, wd] of v.wd) for (const b of wd.boxes || []) cand.push({ wd, b, d: Math.hypot(b.c[0] - pt[0], b.c[1] - pt[1]) + (l === li ? 0 : 400) });
+      cand.sort((a, b) => a.d - b.d);
+      for (const c of cand.slice(0, 16)) {
+        const keep = c.wd.boxes; c.wd.boxes = keep.filter((x) => x !== c.b);
+        let ok = false;
+        try { ok = !!tryAll(pt).res.wp; } finally { c.wd.boxes = keep; }
+        if (ok) { const it = p.items.find((x) => x.id === c.b.id); row.item = it ? { id: it.id, cat: it.cat, name: (N.ITEMS[it.cat] || {}).name || it.cat, at: [Math.round(it.x), Math.round(it.y)] } : { id: c.b.id }; break; }
+      }
+      if (!row.item) row.why += ' (keli baldai)';
+      return;
+    }
+    if (/laiptai/.test(row.why)) { row.cause = 'laiptai'; row.owner = 'P'; return; }
+    if (/nepasiekiami laiptai|nėra laiptų/.test(row.why)) { row.cause = 'laiptų pabaiga'; row.owner = 'P'; return; }
+    // durys: angos ant kambario kontūro
+    let g = null;
+    try { g = N.levelGeom(p, li); } catch (e) { g = null; }
+    const doors = [];
+    if (g) for (const at of g.openings) {
+      if (!at.wall || at.o.kind !== 'door') continue;
+      const w = at.wall, L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, c = [w.a[0] + ((w.b[0] - w.a[0]) / L) * at.along, w.a[1] + ((w.b[1] - w.a[1]) / L) * at.along];
+      let dmin = 1e9;
+      for (let i = 0; i < r.pts.length; i++) dmin = Math.min(dmin, segD(c, r.pts[i], r.pts[(i + 1) % r.pts.length]));
+      if (dmin < w.t / 2 + 12) doors.push(at.o);
+    }
+    const open = p.rooms.some((o) => o !== r && (o.level || 0) === li && !N.isOutdoor(o) && o.pts && sharesOpenEdge(r, o));
+    if (!doors.length && !open) { row.cause = 'nėra durų'; row.owner = 'P'; return; }
+    if (doors.length && Math.max(...doors.map((o) => o.w || 0)) < 70) { row.cause = 'durys per siauros'; row.owner = 'P'; row.why += ' (' + Math.max(...doors.map((o) => o.w || 0)) + ' cm)'; return; }
+    if (li === 0 && getFlood()(pt)) { row.cause = 'ieškiklis'; row.owner = 'ĖJIMAS'; row.why += ' (platyn pasiekiama)'; return; }
+    row.cause = 'planas'; row.owner = 'P';
+  }
+  /** Ar kambariai turi bendrą kraštą be sienos (atvira jungtis – „be durų“, bet praeinama). */
+  function sharesOpenEdge(a, b) {
+    for (let i = 0; i < a.pts.length; i++) {
+      const p0 = a.pts[i], p1 = a.pts[(i + 1) % a.pts.length], m = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2];
+      for (let j = 0; j < b.pts.length; j++) if (segD(m, b.pts[j], b.pts[(j + 1) % b.pts.length]) < 2) return !!a.open || !!b.open;
+    }
+    return false;
+  }
 })();
