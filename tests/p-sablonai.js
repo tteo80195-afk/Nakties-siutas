@@ -1,6 +1,6 @@
 // E5 (P, KELIONE 3): šablonai. Tikrinama:
 //  1) informatorių importas (app/js/p-sablonai-inf.js, tools/sablonai-import.js): kiekvienas tinkamas CSV namas sukuriamas be
-//     pageerror, naudingasis plotas ±15 % nuo CSV, miegamųjų, aukštų ir rūsių skaičius sutampa, normų klaidų 0, kambariai ≤ 150 m²
+//     pageerror, naudingasis plotas ±15 % nuo CSV (K3: ±20 %, kai meta.tol = 0,2 – kitaip kambariai mažesni už normą), miegamųjų, aukštų ir rūsių skaičius sutampa, normų klaidų 0, kambariai ≤ 150 m²
 //     (garažas ≤ 250 m²) ir ≥ 2 m²; importuotos visos visų CSV failų eilutės ir visos tinka (ir mažas ma-0r-2m-02);
 //  2) deriniai (aukštai {1, 1+mansarda, 2} × rūsiai {0, 1} × miegamieji {2–5}) – kiekvienam ≥ 5 šablonai, poromis skirtingi
 //     (K4: pora „vienoda“, jei sutampa stogo rūšis, fasado medžiagos grupė ir plano forma), retesniems (3 aukštai, 2 rūsiai,
@@ -45,7 +45,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
         const m = N.TplPlus.metaOfProject(p);
         const ne = N.Norms.check(p).filter((x) => x.severity === 'klaida');
         const big = p.rooms.filter((x) => !N.isOutdoor(x)).map((x) => [x.type, N.G.area(x.pts) / 1e4]).filter(([t, a]) => (t === 'garage' ? a > 250 : a > 150) || a < 2);
-        Object.assign(r, { csvArea: d.area, area: m.area, bed: m.bed, csvBed: d.bed, fl: m.fl, csvFl: d.fl, bas: m.bas, csvBas: d.bas, norms: ne.map((x) => x.code), big });
+        Object.assign(r, { tol: (d.meta && d.meta.tol) || 0.15, csvArea: d.area, area: m.area, bed: m.bed, csvBed: d.bed, fl: m.fl, csvFl: d.fl, bas: m.bas, csvBas: d.bas, norms: ne.map((x) => x.code), big });
       } catch (e) { r.err = e.message; }
       out.rows.push(r);
     });
@@ -59,10 +59,11 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const first = await pg.evaluate(() => (N.TPL_INF || []).filter((d) => /sablonai-0[12]\.csv/.test((d.src || {}).csv)).map((d) => (d.meta && d.meta.bad ? d.id : '')));
   chk(first.length === 52 && !first.filter(Boolean).length, `Pirmieji informatorių namai (sablonai-01/02): ${first.length - first.filter(Boolean).length}/52`, first.filter(Boolean).join(', '));
   chk(inf.bad.length <= 2, `Tinka ${inf.n - inf.bad.length}/${inf.n}; netinkantys su priežastimi: ${inf.bad.length ? inf.bad.join(' | ') : 'nėra'}`);
-  chk(inf.rows.some((r) => r.id === 'inf-ma-0r-2m-02' && !r.err && Math.abs(r.area - r.csvArea) / r.csvArea <= 0.15), 'Mažas realus namas ma-0r-2m-02 (54 m², 1 aukštas + mansarda) importuotas', JSON.stringify(inf.rows.find((r) => r.id === 'inf-ma-0r-2m-02')));
+  chk(inf.rows.some((r) => r.id === 'inf-ma-0r-2m-02' && !r.err && Math.abs(r.area - r.csvArea) / r.csvArea <= r.tol), 'Mažas realus namas ma-0r-2m-02 (54 m², 1 aukštas + mansarda) importuotas', JSON.stringify(inf.rows.find((r) => r.id === 'inf-ma-0r-2m-02')));
   const rowsBad = (f) => inf.rows.filter(f).map((r) => r.id + (r.err ? ' ' + r.err : ''));
   chk(!rowsBad((r) => r.err).length, `Visi ${inf.rows.length} importuoti šablonai sukuriami be išimčių`, rowsBad((r) => r.err).join(' | '));
-  chk(!rowsBad((r) => !r.err && Math.abs(r.area - r.csvArea) / r.csvArea > 0.15).length, 'Plotas ±15 % nuo CSV', inf.rows.filter((r) => Math.abs(r.area - r.csvArea) / r.csvArea > 0.15).map((r) => `${r.id} ${r.area}/${r.csvArea}`).join(' | '));
+  // K3 (P sprendimas 2026-12-21): mažiausiems realiems namams, kurių kambariai pagal CSV mažesni už normą, leidžiama ±20 % (meta.tol = 0,2)
+  chk(!rowsBad((r) => !r.err && Math.abs(r.area - r.csvArea) / r.csvArea > r.tol).length, `Plotas ±15 % nuo CSV (±20 % – ${inf.rows.filter((r) => r.tol > 0.15).length} mažiausiems, kad kambariai atitiktų normas)`, inf.rows.filter((r) => Math.abs(r.area - r.csvArea) / r.csvArea > r.tol).map((r) => `${r.id} ${r.area}/${r.csvArea}`).join(' | '));
   chk(!rowsBad((r) => !r.err && (r.bed !== r.csvBed || r.fl !== r.csvFl || r.bas !== r.csvBas)).length, 'Miegamieji, aukštai ir rūsiai sutampa su CSV', rowsBad((r) => r.bed !== r.csvBed || r.fl !== r.csvFl || r.bas !== r.csvBas).join(' | '));
   chk(!rowsBad((r) => !r.err && r.norms.length).length, 'Normų klaidų 0', inf.rows.filter((r) => r.norms && r.norms.length).map((r) => r.id + ' ' + r.norms.join(',')).join(' | '));
   chk(!rowsBad((r) => !r.err && r.big.length).length, 'Kambariai ≤ 150 m² (garažas ≤ 250) ir ≥ 2 m²', inf.rows.filter((r) => r.big && r.big.length).map((r) => r.id + JSON.stringify(r.big)).join(' | '));

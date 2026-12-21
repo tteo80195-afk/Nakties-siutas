@@ -248,7 +248,8 @@ function polishOne(d) {
     c._rev = (c._rev || 0) + 1;
   }
   if (!Object.keys(fix).length) delete d.fix; else d.fix = fix;
-  return { d, left: warn(p).map((x) => x.code + ': ' + x.title).concat(N.TplPlus.roofClash(c).map((x) => 'roof-item: ' + x.it.cat + ' ' + Math.round(x.top) + ' > ' + Math.round(x.ceil))) };
+  // likę – kaip atidarius (newFromTemplate: po N.furnCheckFix ir baldų pataisų)
+  return { d, left: warn(c).map((x) => x.code + ': ' + x.title).concat(N.TplPlus.roofClash(c).map((x) => 'roof-item: ' + x.it.cat + ' ' + Math.round(x.top) + ' > ' + Math.round(x.ceil))) };
 }
 
 /** K3: naršyklėje – patalpų, kurios siauresnės ar mažesnės už normą (norms width / area), tipai ir jų ašinis plotis. */
@@ -267,12 +268,13 @@ function roomNeeds(d) {
 }
 /** Kalibravimas + K3 pataisos: jei liko per siaurų ar per mažų patalpų – didinamas tų tipų mažiausias plotis (d.mw) ir
  *  kalibruojama iš naujo (mastelis k, kad plotas liktų artimas tikslui); tada polishOne (angos, energija, konstrukcijos, langai). */
-async function fitOne(pg, d0) {
+async function fitOnce(pg, d0) {
   const BASE = { living: 370, bedroom: 300, kids: 300, office: 300, bath: 200, wc: 120, hall: 160, corridor: 120, kitchen: 220, depth: 300 };
-  let d = JSON.parse(JSON.stringify(d0)), mw = Object.assign({}, d0.mw || {}), r = null;
+  let mw = Object.assign({}, d0.mw || {}), r = null;
   let prev = null;
-  for (let pass = 0; pass < 6; pass++) {
+  for (let pass = 0; pass < 8; pass++) {
     const x = JSON.parse(JSON.stringify(d0)); if (Object.keys(mw).length) x.mw = Object.assign({}, mw);
+    ['compact', 's', 'k', 'tiny', 'knee', 'meta', 'fix'].forEach((k) => delete x[k]); // kalibravimo rezultatai – ne įvestis (kitaip compact lieka p, bet ištrinamas iš aprašo)
     let need;
     try {
       r = await pg.evaluate(`(${calibrateOne.toString()})(${JSON.stringify(x)})`);
@@ -286,8 +288,41 @@ async function fitOne(pg, d0) {
     Object.keys(need).forEach((t) => { mw[t] = mw[t] ? mw[t] + 20 : BASE[t] || 300; });
   }
   const q = await pg.evaluate(`(${polishOne.toString()})(${JSON.stringify(r)})`);
-  d = q.d;
-  if (q.left.length && !d.meta.bad) d.meta.warn = q.left.join(' | ');
+  return { d: q.d, left: q.left };
+}
+/** Kalibravimas + pataisos; jei lieka įspėjimų – kiti to paties aprašo variantai (rūsio variantas, veidrodinis, žemesnis 1 aukštas
+ *  sraigtiniams laiptams; mažiausiems realiems namams – ploto nuokrypis iki ±20 % nuo CSV, meta.tol). B3: daliai daugiaaukščių –
+ *  U formos laiptai (d.stairs), jei su jais šablonas lieka be įspėjimų (bent ~20 % laiptų – ne tiesūs). */
+async function fitOne(pg, d0) {
+  if (d0.src && d0.tol == null) d0 = Object.assign({}, d0, { tol: 0.15 }); // realus namas – plotas ±15 % nuo CSV (ir atsarginiai variantai)
+  const ok = (x) => x && !x.d.meta.bad && !x.left.length;
+  let best = await fitOnce(pg, d0);
+  if (!ok(best)) {
+    const alts = [];
+    if (best.left.some((l) => /^stairspiral/.test(l))) alts.push({ h0: 270 }, { h0: 260 }, { stairs: 'stairs-straight' });
+    if (d0.tol && best.left.some((l) => /^(area|width)/.test(l))) alts.push({ tol: 0.2 }, { tol: 0.2, cw: 200 }, { tol: 0.2, cw: 200, mirror: !d0.mirror });
+    if (d0.bas) alts.push({ v: ((d0.v || 0) + 1) % 3 }, { v: ((d0.v || 0) + 2) % 3 });
+    alts.push({ mirror: !d0.mirror });
+    if (d0.tol) alts.push({ tol: 0.2, mirror: !d0.mirror });
+    for (const a of alts) {
+      let x;
+      try { x = await fitOnce(pg, Object.assign(JSON.parse(JSON.stringify(d0)), a)); } catch (e) { continue; }
+      if (x.d.meta.bad) continue;
+      if (!best || best.d.meta.bad || x.left.length < best.left.length) best = x;
+      if (ok(best)) break;
+    }
+  }
+  // B3: U formos laiptai daliai daugiaaukščių (kas antram – pagal id), jei be įspėjimų
+  const hash = [...d0.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  if (ok(best) && d0.fl !== '1' && !best.d.tiny && hash % 2 === 0 && !d0.stairs) {
+    try {
+      const x = await fitOnce(pg, Object.assign(JSON.parse(JSON.stringify(best.d)), { stairs: 'stairs-u', meta: undefined, fix: undefined }));
+      if (ok(x) && x.d.meta.bed === best.d.meta.bed && x.d.meta.fl === best.d.meta.fl) best = x;
+    } catch (e) { /* lieka tiesūs */ }
+  }
+  const d = best.d;
+  if (d.tol === 0.2) d.meta.tol = 0.2;
+  if (best.left.length && !d.meta.bad) d.meta.warn = best.left.join(' | ');
   return d;
 }
 
