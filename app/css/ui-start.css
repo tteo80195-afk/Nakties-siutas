@@ -112,3 +112,5 @@ body.v-simple .price1 .pr-r,body.v-simple .price1 .pr-u{display:none}
 /* Kritikas 4 (1): „Tęsti projektą …“ – paskutinis projektas atkuriamas po pradžia, pradžia lieka, kol vartotojas pasirenka */
 #start .us-cont{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2,8px) var(--sp-3,12px);margin:0 0 var(--sp-3,12px)}
 #start .us-cont .us-contb{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc .tv:has(.th3.sp){overflow:hidden}
+.tc .tv .th3.sp{display:block;width:100%;aspect-ratio:16/10;border-radius:8px;background-repeat:no-repeat;background-color:var(--soft2)}

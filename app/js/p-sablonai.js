@@ -474,8 +474,16 @@
     </div>`;
   }
   /** Ar yra iš anksto sugeneruota 3D miniatiūra (app/img/sablonai/<id>.jpg; sąrašas – N.TPL_THUMBS, tools/sablonu-miniatiuros.js). */
-  const hasThumb = (id) => !!(N.TPL_THUMBS && N.TPL_THUMBS[id]);
-  const thumbImg = (id) => `<img class="th3" loading="lazy" decoding="async" src="img/sablonai/${esc(id)}.jpg?v=${esc(N.TPL_THUMBS[id])}" alt="">`;
+  const hasThumb = (id) => !!((N.TPL_THUMBS && N.TPL_THUMBS[id]) || (N.TPL_SPRITE && N.TPL_SPRITE[id]));
+  /** Miniatiūra: iš lapo (sprite, tools/sablonu-sprite.py – artefakte ≤ 512 failų), kitaip – atskiras JPG. */
+  const thumbImg = (id) => {
+    const sp = N.TPL_SPRITE && N.TPL_SPRITE[id];
+    if (sp) {
+      const C = N.TPL_SPRITE_C || 8, [sh, c, r, rows] = sp;
+      return `<span class="th3 sp" role="img" aria-label="" data-sheet="${sh}" style="background-image:url(img/sablonai/lapas-${sh}.jpg?v=${esc(N.TPL_SPRITE_V || '')});background-size:${C * 100}% ${rows * 100}%;background-position:${C > 1 ? (c / (C - 1)) * 100 : 0}% ${rows > 1 ? (r / (rows - 1)) * 100 : 0}%"></span>`;
+    }
+    return `<img class="th3" loading="lazy" decoding="async" src="img/sablonai/${esc(id)}.jpg?v=${esc(N.TPL_THUMBS[id])}" alt="">`;
+  };
   /** Atsarginis eskizas (be namo kūrimo): plano formos kontūras. */
   function sketch(d) {
     const P = {

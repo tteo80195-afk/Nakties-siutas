@@ -186,10 +186,13 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(!thIdx.length, 'Miniatiūrų sąrašas (N.TPL_THUMBS) pilnas – kortelės rodo 3D, ne eskizą', thIdx.slice(0, 10).join(', '));
   await pg.evaluate(() => N.App.showStart(true, 'templates')); await pg.waitForTimeout(1200);
   const imgOk = await pg.evaluate(async () => {
-    const im = [...document.querySelectorAll('#start [data-tpl] img.th3')].slice(0, 6);
+    // miniatiūros – lapai (sprite, span.th3.sp) arba atskiri JPG (img.th3)
+    const im = [...document.querySelectorAll('#start [data-tpl] .th3')].slice(0, 6);
     im.forEach((x) => x.scrollIntoView());
     await new Promise((r) => setTimeout(r, 1500));
-    return { n: im.length, ok: im.filter((x) => x.complete && x.naturalWidth >= 300).length };
+    const okOne = (x) => x.tagName === 'IMG' ? Promise.resolve(x.complete && x.naturalWidth >= 300) : new Promise((res) => { const u = (getComputedStyle(x).backgroundImage.match(/url\("?([^")]+)"?\)/) || [])[1]; if (!u) return res(false); const i = new Image(); i.onload = () => res(i.naturalWidth >= 300 * (N.TPL_SPRITE_C || 8) && x.getBoundingClientRect().height > 60); i.onerror = () => res(false); i.src = u; });
+    const r = await Promise.all(im.map(okOne));
+    return { n: im.length, ok: r.filter(Boolean).length };
   });
   chk(imgOk.n === 6 && imgOk.ok === 6, `Kortelių 3D miniatiūros įkeliamos (${imgOk.ok}/${imgOk.n})`);
 
