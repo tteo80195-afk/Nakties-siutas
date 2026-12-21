@@ -81,9 +81,10 @@ const DIFF = async ({ a, b }) => {
       const gold = 'data:image/jpeg;base64,' + fs.readFileSync(f).toString('base64');
       const d = await pg.evaluate(DIFF, { a: gold, b: img });
       if (d.size) { R.chk(false, `${name}: vaizdo dydis pasikeitė (${d.size})`, 'P'); continue; }
-      const ok = d.frac <= LIM.frac && d.mean <= LIM.mean;
+      const lim = vn === 'treciu' ? { frac: 0.06, mean: 9 } : LIM; // trečiu asmeniu – figūros kvėpavimo animacija
+      const ok = d.frac <= lim.frac && d.mean <= lim.mean;
       if (!ok) { fs.writeFileSync(path.join(OUT, `kokybe-golden-${name}-diff.png`), Buffer.from(d.img.split(',')[1], 'base64')); fs.writeFileSync(path.join(OUT, `kokybe-golden-${name}-dabar.jpg`), Buffer.from(img.split(',')[1], 'base64')); }
-      R.chk(ok, `${name}: skiriasi ${(d.frac * 100).toFixed(2)} % taškų (≤ ${LIM.frac * 100} %), vidutiniškai ${d.mean.toFixed(2)} (≤ ${LIM.mean})`, 'P');
+      R.chk(ok, `${name}: skiriasi ${(d.frac * 100).toFixed(2)} % taškų (≤ ${lim.frac * 100} %), vidutiniškai ${d.mean.toFixed(2)} (≤ ${lim.mean})`, 'P');
     }
   }
   R.chk(!A.log.err.length, `0 konsolės klaidų (yra ${A.log.err.length})`, 'P', A.log.err.slice(0, 3).join(' | '));
