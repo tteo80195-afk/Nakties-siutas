@@ -186,7 +186,14 @@
   V.piesk = (r, canvas, size) => {
     size = size || canvas.width || 160;
     if (N.VariantaiVaizdai && N.VariantaiVaizdai.draw(r, canvas, size)) return canvas;
-    const K = N.KatGfx; K.drawThumb(K.normalize(V.toKatRow(r)), size, canvas); return canvas;
+    const K = N.KatGfx; K.drawThumb(K.normalize(V.toKatRow(r)), size, canvas);
+    if (r.saltinis && r.saltinis.tipas === 'informatorius' && /^(turekliai|tvoros)$/.test(r.kategorija)) { // tikri gaminiai dalijasi keliais 3D atitikmenimis – juostelė su faktais (gamintojas, dydis, kaina) juos atskiria
+      const x = canvas.getContext('2d'), kn = r.kaina && r.kaina.eur != null ? Math.round(r.kaina.eur) + ' €' : '';
+      x.fillStyle = 'rgba(255,255,255,.82)'; x.fillRect(0, size * 0.78, size, size * 0.22); x.fillStyle = '#222'; x.textAlign = 'center';
+      x.font = 'bold ' + Math.round(size / 12) + 'px sans-serif'; x.fillText(String(r.gamintojas || '').slice(0, 14), size / 2, size * 0.87);
+      x.font = Math.round(size / 14) + 'px sans-serif'; x.fillText([r.matmenys && r.matmenys.raw ? String(r.matmenys.raw).slice(0, 12) : '', kn].filter(Boolean).join(' · '), size / 2, size * 0.96);
+    }
+    return canvas;
   };
   /** Programos modelio laukai, kuriuos šis variantas nustato (langas: frame/style/color; durys: type/color; stogas: type/cover; laiptai: cat/color; medžiaga: mat; virtuvė: shape/front/top; vonia: items; tvora: fence/color) arba null. */
   V.taikymas = (r) => r.taikymas || null;
