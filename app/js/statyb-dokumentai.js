@@ -41,6 +41,20 @@
     rows.push([]);
     rows.push(['Patalpa', 'Aukštas', 'Šildymo kontūrai', 'Kontūrų vamzdis, m', 'Tiekimo taškai', 'Ištraukimo taškai', 'Vandens taškai', 'Rozetės', 'Jungikliai', 'Šviestuvai']);
     M.rooms.forEach((r) => rows.push([r.name, N.levelName ? N.levelName(r.level) : r.level, r.loops, fn(r.loopLen, 0), r.sup, r.ext, r.fix, r.sockets, r.switches, r.lights]));
+    if (M.heatRooms && M.heatRooms.length) {
+      rows.push([]);
+      rows.push(['Šildymo galia pagal patalpas', 'Aukštas', 't vidaus, °C', 'Plotas, m²', 'ΦT, W', 'ΦV, W', 'Φ, W', 'W/m²', 'Grindinio šildymo poreikis, W/m²', 'Galimybė, W/m²', 'Trūksta, W']);
+      M.heatRooms.forEach((r) => rows.push([r.name, N.levelName ? N.levelName(r.level) : r.level, fn(r.ti, 0), fn(r.A, 1), fn(r.PhiT, 0), fn(r.PhiV, 0), fn(r.Phi, 0), fn(r.wm2, 0), r.qNeed != null ? fn(r.qNeed, 0) : '', r.qCap != null ? fn(r.qCap, 0) : '', fn(r.short, 0)]));
+      rows.push(['IŠ VISO', '', `lauke ${fn(M.heatTot.te, 0)} °C`, '', fn(M.heatTot.PhiT, 0), fn(M.heatTot.PhiV, 0), fn(M.heatTot.PhiT + M.heatTot.PhiV, 0), '', `šaltinis ${fn(M.heatTot.size, 0)} kW`]);
+    }
+    if (M.ventRooms && M.ventRooms.length) {
+      rows.push([]);
+      rows.push(['Oro kiekiai pagal patalpas, m³/h', 'Aukštas', 'Plotas, m²', 'Žmonės', 'Taisyklė', 'Norma: tiekti', 'Norma: šalinti', 'Projekte: tiekti', 'Projekte: šalinti']);
+      M.ventRooms.forEach((r) => rows.push([r.name, N.levelName ? N.levelName(r.level) : r.level, fn(r.A, 1), r.pers || '', r.rule || '', r.reqS || '', r.reqE || '', r.desS || '', r.desE || '']));
+      rows.push(['IŠ VISO', '', '', '', `įrenginys ${fn(M.ventTot.unit, 0)} m³/h`, fn(M.ventTot.reqS, 0), fn(M.ventTot.reqE, 0), fn(M.ventTot.S, 0), fn(M.ventTot.E, 0)]);
+    }
+    if (M.pipes && M.pipes.length) { rows.push([]); rows.push(['Vamzdynai ir ortakiai', 'Skersmuo, mm', 'Ilgis, m']); M.pipes.forEach((x) => rows.push([x.sys, x.d, fn(x.m, 1)])); }
+    if (M.board && M.board.list.length) { rows.push([]); rows.push(['Grupė skyde', 'Nr.', 'Patalpos', 'Taškų', 'Įrengta, kW', 'Skaičiuojamoji, kW', 'Automatas', 'Fazė', 'Kabelis', 'Ilgis, m']); M.board.list.forEach((g) => rows.push([g.name, g.n, g.rooms || '', g.pts, fn(g.load, 2), fn(g.dem, 2), g.brk || '', g.phase || '', g.cab || '', fn(g.len, 0)])); }
     rows.push([]);
     rows.push(['Projektavimo pasiūlymas, ne darbo projektas – tikslius skersmenis, galias ir trasas nustato inžinerinių dalių projektuotojai.']);
     return csv(rows);
