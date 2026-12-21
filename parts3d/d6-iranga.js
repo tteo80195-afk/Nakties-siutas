@@ -303,5 +303,9 @@
       else if (kind === 'skirting') { rb(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.003); for (let i = 1; i < 14; i++) bx(g, plain('#1d1e20'), -w / 2 + (w * i) / 14, h * 0.3, d / 2 - 0.002, -w / 2 + (w * i) / 14 + 0.004, h * 0.8, d / 2); }
       else { rb(g, plain(c, { roughness: 0.6 }), -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.004); for (let i = 1; i < 5; i++) bx(g, plain('#1d1e20'), -w / 2 + 0.02, (h * i) / 5, d / 2 - 0.001, w / 2 - 0.02, (h * i) / 5 + 0.002, d / 2); }
       if (kind === 'panel' || kind === 'column' || kind === 'vertical') for (const sx of [-1, 1]) cy(g, pipe, sx * (w / 2 - 0.04), 0, -d / 2 + 0.02, 0.012, 0.06, 0.012, 8);
+      if (kind === 'panel' && TIER !== 'eco') { // priekinės plokštės vagelės ir termostatinis vožtuvas
+        const dk = plain(ikDark(c, 0.8), { roughness: 0.5 }); for (let i = 1; i < Math.round(w / 0.06); i++) bx(g, dk, -w / 2 + i * 0.06 - 0.0015, 0.08, -d / 2 + 0.0905, -w / 2 + i * 0.06 + 0.0015, h - 0.1, -d / 2 + 0.0915);
+        cy(g, pipe, w / 2 - 0.05, 0.0, -d / 2 + 0.03, 0.014, 0.05, 0.014, 10); cy(g, plain('#f2f2ef', { roughness: 0.4 }), w / 2 - 0.05, 0.05, -d / 2 + 0.03, 0.022, 0.05, 0.022, 14); const th = cy(g, plain('#f2f2ef', { roughness: 0.4 }), w / 2 - 0.09, 0.075, -d / 2 + 0.03, 0.018, 0.04, 0.018, 12); th.rotation.z = Math.PI / 2;
+      }
     },
   });
