@@ -566,8 +566,18 @@
           if (v === 'copy') return this.busy('Kuriamas ' + N.levelName(idx).toLowerCase() + '…', () => { this.copyOutline(from, idx); this.setLevel(idx); this.commit(); }); // kritikas 3 (3)
           this.setLevel(idx);
           this.commit();
+          this.offerStairs(idx);
         });
-      } else { this.setLevel(idx); this.commit(); }
+      } else { this.setLevel(idx); this.commit(); this.offerStairs(idx); }
+    },
+    /** Kritikas A6: tuščias naujas aukštas / rūsys – iškart pasiūlomi laiptai (viršutiniam – apatiniame aukšte), rūsiui – kaip juos įdėti. */
+    offerStairs(idx) {
+      const p = this.p, lower = idx > 0 ? idx - 1 : idx;
+      if ((p.items || []).some((it) => (N.ITEMS[it.cat] || {}).stairs && (it.level || 0) === lower)) return;
+      if (N.Apsaugos && N.Apsaugos.stairIssues(p).length) return; // jau parodyta po commit
+      const name = N.levelName(idx);
+      if (idx > 0 && N.autoStair && N.autoStair(p, lower)) return this.toast(N.t('{l} nepasiekiamas – nėra laiptų.', { l: name }), N.t('Pridėti laiptus'), () => { const q = N.autoStair(this.p, lower); if (q) { this.p.items.push(q); this.commit(); } });
+      this.toast(N.t('{l} nepasiekiamas – nėra laiptų.', { l: name }) + ' ' + N.t('Nubraižykite holą ar koridorių ({l}) ir įdėkite laiptus: „Baldai“ → „Laiptai“.', { l: N.levelName(lower).toLowerCase() }));
     },
     /** Kritikas 3 (3): ilgas veiksmas (aukšto kopijavimas, šablonas) – „Kuriama…“ uždanga, kol perpiešiamas 2D ir 3D (ne pilkas ekranas). */
     busy(label, fn) {
@@ -679,6 +689,7 @@
       }
       this.p.openings.push(o);
       this.commit();
+      if (!this.p.openings.includes(o)) return; // A3: ant kitos angos ir vietos sienoje nėra – nepadėta (pranešimas – N.Apsaugos)
       this.select({ kind: 'opening', id: o.id });
       this.checkWindows();
     },

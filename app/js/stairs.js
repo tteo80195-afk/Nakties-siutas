@@ -221,6 +221,26 @@
     MEMO = { k: mk, p, v: res };
     return Object.assign({}, res);
   };
+  /** Kritikas A6: tinkami laiptai iš aukšto li į li + 1 – patalpoje (holas, koridorius, svetainė…), be susikirtimų su sienomis ir baldais,
+      po viršutinio aukšto patalpa (jei ji jau nubraižyta). Grąžina naują daiktą (dar neįdėtą) arba null. */
+  N.autoStair = (p, li) => {
+    const PREF = ['hall', 'corridor', 'living', 'room', 'dining', 'storage', 'tech', 'office'];
+    const rank = (r) => { const i = PREF.indexOf(r.type); return (i < 0 ? 50 : i) * 1e7 - G.absArea(r.pts); };
+    const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts && r.pts.length >= 3 && !(N.ROOM_TYPES[r.type] || {}).space && G.absArea(r.pts) > 6e4).sort((a, b) => rank(a) - rank(b));
+    const up = p.rooms.filter((r) => r.level === li + 1 && !N.isOutdoor(r) && r.pts && r.pts.length >= 3).map((r) => r.pts);
+    const def = N.ITEMS['stairs-straight'];
+    if (!def) return null;
+    for (const r of rooms) {
+      const it = { cat: 'stairs-straight', level: li, w: def.w, d: def.d };
+      const pl = N.stairPlace(p, li, it, G.centroid(r.pts), 0);
+      if (!pl || pl.clash) continue;
+      const cand = { id: N.uid ? N.uid('i') : 'st' + Date.now(), cat: 'stairs-straight', level: li, x: pl.x, y: pl.y, rot: pl.rot, w: def.w, d: pl.d };
+      const near = (q, P) => P.some((A, k) => G.proj(A, P[(k + 1) % P.length], q).d < 3);
+      if (up.length && !G.itemPts(cand, cand.w, cand.d).every((q) => up.some((P) => G.inPoly(q, P) || near(q, P)))) continue;
+      return cand;
+    }
+    return null;
+  };
   /** Ar laiptų pėdsakas kerta sienas / išeina iš patalpos (patikrai ir testams). */
   N.stairClash = (p, it) => {
     const li = it.level || 0, dm = N.itemDims(it);

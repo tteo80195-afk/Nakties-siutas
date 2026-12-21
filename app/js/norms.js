@@ -392,9 +392,10 @@
     for (let k = 0; k < levels.length - 1; k++) {
       const a = levels[k], b = levels[k + 1];
       if (b !== a + 1) continue;
-      if (!stairs.some((s) => s.level === a)) add('klaida', 'stairs', 'Nėra laiptų: ' + N.levelName(a) + ' → ' + N.levelName(b),
+      // kritikas A6: aiškiai – aukštas nepasiekiamas; „Pridėti laiptus“ (N.autoStair) įdeda tinkamus laiptus
+      if (!stairs.some((s) => s.level === a)) add('klaida', 'stairs', 'Aukštas nepasiekiamas – nėra laiptų: ' + N.levelName(a) + ' → ' + N.levelName(b),
         'Tarp aukštų turi būti laiptai. Laiptai dedami apatiniame aukšte ir veda į viršutinį.',
-        `Atidarykite ${N.levelName(a).toLowerCase()}, „Baldai“ → „Laiptai“ ir padėkite laiptus koridoriuje.`, a);
+        `Spauskite „Pridėti laiptus“ arba atidarykite ${N.levelName(a).toLowerCase()}, „Baldai“ → „Laiptai“ ir padėkite laiptus koridoriuje.`, a, null, { fx: { k: 'addstair', li: a } });
     }
     stairs.forEach((s) => {
       const c = N.ITEMS[s.cat];
@@ -1789,6 +1790,7 @@
     if (x.k === 'addwin') { const o = winPlan(p, x.room); return o ? `Pridėti langą ${o.w}×${o.h}` : null; }
     if (x.k === 'kitchen') return kitchenPlan(p) ? 'Svetainę paversti virtuve su svetaine' : null;
     if (x.k === 'delwall') return (p.walls || []).some((w) => w.id === x.id) ? 'Ištrinti pertvarą' : null;
+    if (x.k === 'addstair') return N.autoStair && N.autoStair(p, x.li) ? 'Pridėti laiptus' : null;
     return null;
   }
   /** Pritaiko pataisymą: vienas app.commit() – vienas atšaukimo žingsnis. */
@@ -1821,6 +1823,7 @@
     else if (x.k === 'stairw' || x.k === 'steep' || x.k === 'stairfit') { const s = p.items.find((it) => it.id === x.id); if (!s) return false; if (x.k === 'stairw') s.w = x.w; else s.d = x.d; }
     else if (x.k === 'firedoor') opById(p, x.id).type = 'int-fire';
     else if (x.k === 'delwall') p.walls = p.walls.filter((w) => w.id !== x.id); // T40
+    else if (x.k === 'addstair') { const it = N.autoStair && N.autoStair(p, x.li); if (!it) return false; p.items.push(it); } // A6
     else if (x.k === 'regpitch') {
       const cl = (v) => Math.round(N.clamp(+v || 0, x.lo, x.hi) * 10) / 10;
       const rt = N.ROOF_TYPES[p.roof.type] || {};

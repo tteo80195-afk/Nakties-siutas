@@ -6,7 +6,11 @@
 //  K2: išstūmus tik rytinį šoną – neigiamas tik rytinis atstumas (kiti trys – kaip buvo);
 //  P2: „Plotis, m“ = 60 dideliame sklype – riba pagal 150 m² / kraštinių santykį, tekstas sako tikrą ribą; roomSizeErr – „150 m²“;
 //  P3: po apkirpimo „Ilgis, m“ = 20 – paaiškinimas prie lauko matomas ir po 8 s, uždaromas ✕;
-//  P5: tipas „hall“ rodomas kaip „Prieškambaris / holas“; 0 klaidų konsolėje.
+//  P5: tipas „hall“ rodomas kaip „Prieškambaris / holas“;
+//  A1: braižant nuo nulio kambarys ant esamų – plotas nešoka, pranešimas tik apie naująjį, „Pataisyti“ judina tik jį;
+//  A3: langas ant lango – perstumiamas į laisvą vietą, o kai vietos nėra – nepadedamas (su paaiškinimu);
+//  A6: pridėtas aukštas be laiptų – „… nepasiekiamas – nėra laiptų“ ir „Pridėti laiptus“ (laiptai be susikirtimų);
+//  A7: laiptai vieno aukšto name – „Laiptai veda į niekur“ ir „Pridėti aukštą“; 0 klaidų konsolėje.
 // Paleidimas: node tests/p-ribos.js   (paskutinė eilutė „RIBOS: OK n/n“)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -111,6 +115,61 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(p2.hw <= 2000 && /iki 20 m ilgio/.test(p2.n2), 'P2: holas 45 × 2,4 m neleidžiamas – ilgis iki 20 m, paaiškinta', JSON.stringify(p2));
   chk(/150 m²/.test(p2.err) && !/1 000 m²/.test(p2.err), 'P2: nerealaus dydžio pranešimas sako 150 m² (ne 1 000 m²)', p2.err);
   chk(/holas/i.test(p2.ty), 'P5: tipas „hall“ – „Prieškambaris / holas“', p2.ty);
+
+  // A1: braižant nuo nulio – 6-as kambarys ant esamų: plotas nešoka, „Pataisyti“ judina tik naująjį
+  const a1 = await pg.evaluate(() => {
+    N.App.setProject(N.newProject(), true); N.App.showStart(false); N.App.setLevel(0);
+    const add = (x, y, w, h, t) => { N.App.roomType = t; N.App.addRoom(N.G.rectPts(x, y, w, h)); N.App.roomType = 'auto'; return N.App.p.rooms[N.App.p.rooms.length - 1].id; };
+    add(0, 0, 500, 400, 'living'); add(500, 0, 300, 400, 'kitchen'); add(0, 400, 400, 350, 'bedroom'); add(400, 400, 400, 350, 'bedroom'); add(800, 0, 300, 750, 'bath');
+    const naud = () => +N.Core.areas(N.App.p).naud.toFixed(1), n0 = naud(), old = JSON.stringify(N.App.p.rooms.map((r) => r.pts));
+    const id6 = add(200, 200, 500, 400, 'office');
+    const n1 = naud(), iss = N.Apsaugos.check(N.App.p).filter((i) => i.code === 'overlap').map((i) => i.id), t = document.querySelector('#toast').textContent;
+    const b = document.querySelector('#toast button'); if (b) b.click();
+    const same = JSON.stringify(N.App.p.rooms.slice(0, 5).map((r) => r.pts)) === old, left = N.Apsaugos.check(N.App.p).filter((i) => i.code === 'overlap').length;
+    return { n0, n1, iss, id6, t, same, left, n2: naud() };
+  });
+  chk(Math.abs(a1.n1 - a1.n0) < 0.2, 'A1: kambarys ant esamų – persidengianti dalis neįskaičiuojama į plotą', JSON.stringify(a1));
+  chk(a1.iss.length === 1 && a1.iss[0] === a1.id6 && /negali persidengti/.test(a1.t), 'A1: pranešimas tik apie naująjį kambarį', JSON.stringify(a1));
+  chk(a1.same && !a1.left && a1.n2 > a1.n0, 'A1: „Pataisyti“ perstūmė tik naująjį, senieji nejudėjo', JSON.stringify(a1));
+
+  // A3: langas ant lango – perstumiamas, kai vietos nėra – nepadedamas
+  const a3 = await pg.evaluate(() => {
+    N.App.setProject(N.newProject(), true); N.App.showStart(false); N.App.setLevel(0);
+    N.App.roomType = 'living'; N.App.addRoom(N.G.rectPts(0, 0, 500, 400)); N.App.roomType = 'auto';
+    const w = N.levelGeom(N.App.p, 0).walls.find((q) => q.ext && Math.abs(q.a[1] - q.b[1]) < 1 && q.a[1] < 10);
+    const put = (x) => { N.App.addOpening('window', [x, w.a[1]], w); return { n: N.App.p.openings.length, t: document.querySelector('#toast').textContent }; };
+    const r = [put(250), put(260), put(250), put(250)];
+    const g = N.levelGeom(N.App.p, 0).openings.filter((x) => x.wall && x.wall.a[1] < 10).map((x) => [x.along, x.o.w]).sort((a, b) => a[0] - b[0]);
+    const clash = g.some((x, i) => i && x[0] - g[i - 1][0] < (x[1] + g[i - 1][1]) / 2);
+    return { r, g, clash };
+  });
+  chk(/perstumtas/.test(a3.r[1].t) && !a3.clash, 'A3: langas ant lango – perstumtas į laisvą vietą, angos nepersidengia', JSON.stringify(a3));
+  chk(a3.r[3].n === a3.r[2].n && /nepadėtas/.test(a3.r[3].t), 'A3: vietos sienoje nėra – langas nepadėtas, paaiškinta', JSON.stringify(a3.r));
+
+  // A6: aukštas be laiptų – iškart „Pridėti laiptus“; A7: laiptai į niekur – „Pridėti aukštą“
+  await pg.evaluate(() => {
+    N.App.setProject(N.newProject(), true); N.App.showStart(false); N.App.setLevel(0);
+    const add = (x, y, w, h, t) => { N.App.roomType = t; N.App.addRoom(N.G.rectPts(x, y, w, h)); N.App.roomType = 'auto'; };
+    add(0, 0, 600, 500, 'living'); add(600, 0, 300, 500, 'hall'); add(0, 500, 900, 400, 'bedroom');
+    document.querySelector('#toast').classList.remove('on');
+    N.App.addLevel(true);
+  });
+  await wait(300);
+  await pg.click('#dlg button[value="copy"]');
+  await pg.waitForFunction(() => N.App.p.rooms.some((r) => r.level === 1) && /nepasiekiamas/.test(document.querySelector('#toast').textContent), null, { timeout: 15000 }).catch(() => {});
+  const a6 = await pg.evaluate(() => ({ dbg: [N.App.p.levels.map((l) => l.idx).join(","), N.App.p.rooms.map((r) => r.level + r.type).join(","), document.querySelector("#dlg").open, document.querySelector("#busy") && !document.querySelector("#busy").hidden], t: document.querySelector('#toast').textContent, btn: (document.querySelector('#toast button') || {}).textContent, n: N.Norms.check(N.App.p).filter((x) => x.code === 'stairs').map((x) => x.title) }));
+  chk(/nepasiekiamas – nėra laiptų/.test(a6.t) && a6.btn === 'Pridėti laiptus' && a6.n.some((x) => /Aukštas nepasiekiamas/.test(x)), 'A6: pridėtas aukštas be laiptų – įspėjimas ir „Pridėti laiptus“', JSON.stringify(a6));
+  await pg.evaluate(() => document.querySelector('#toast button').click()); await wait(300);
+  const a6b = await pg.evaluate(() => ({ st: N.App.p.items.filter((i) => (N.ITEMS[i.cat] || {}).stairs).map((i) => ({ li: i.level, bad: N.stairClash(N.App.p, i).bad })), n: N.Norms.check(N.App.p).filter((x) => x.code === 'stairs').length }));
+  chk(a6b.st.length === 1 && a6b.st[0].li === 0 && !a6b.st[0].bad && !a6b.n, 'A6: „Pridėti laiptus“ – laiptai 1 aukšte be susikirtimų, aukštas pasiekiamas', JSON.stringify(a6b));
+  await pg.evaluate(() => {
+    N.App.setProject(N.newProject(), true); N.App.showStart(false); N.App.setLevel(0);
+    N.App.roomType = 'living'; N.App.addRoom(N.G.rectPts(0, 0, 700, 500)); N.App.roomType = 'auto';
+    N.App.p.items.push({ id: 'stx', level: 0, cat: 'stairs-straight', x: 300, y: 250, rot: 0, w: 100, d: 300 }); N.App.commit();
+  });
+  const a7 = await pg.evaluate(() => ({ t: document.querySelector('#toast').textContent, btn: (document.querySelector('#toast button') || {}).textContent }));
+  chk(/Laiptai veda į niekur/.test(a7.t) && /Pridėti aukštą/.test(a7.btn), 'A7: vieno aukšto name laiptai į niekur – įspėjimas su „Pridėti aukštą“', JSON.stringify(a7));
+  await pg.evaluate(() => { const d = document.querySelector('#dlg'); if (d.open) d.close(); });
 
   chk(!errs.length, '0 klaidų konsolėje', errs.slice(0, 5).join(' | '));
   console.log(`RIBOS: ${failN ? 'KLAIDA' : 'OK'} ${okN}/${okN + failN}`);

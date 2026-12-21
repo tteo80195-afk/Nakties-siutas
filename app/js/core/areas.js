@@ -95,6 +95,22 @@
     if (N.Nuovaza && N.Nuovaza.holes) N.Nuovaza.holes(p, r.level - 1).forEach((h) => { const c = clipPoly(poly, h); if (c.length >= 3) hole += G.absArea(c); });
     return hole;
   }
+  /** Kritikas A1: persidengimas su ankstesnėmis (mažesnio indekso) to paties aukšto patalpomis, cm² – kol „Pataisyti“ neperstūmė
+      naujesnio kambario, persidengianti dalis į plotą ir kiekius neįskaičiuojama. Tik > 1 m² (kaip N.Apsaugos overlap), iškilios senosios. */
+  function overCut(p, r, poly) {
+    if (isSp(r) || !poly || poly.length < 3) return 0;
+    const i0 = p.rooms.indexOf(r), bb = G.bbox(poly);
+    let s = 0;
+    for (let i = 0; i < i0; i++) {
+      const q = p.rooms[i];
+      if (!q || q.level !== r.level || N.isOutdoor(q) || isSp(q) || !q.pts || q.pts.length < 3) continue;
+      const qb = G.bbox(q.pts);
+      if (qb.x0 >= bb.x1 || qb.x1 <= bb.x0 || qb.y0 >= bb.y1 || qb.y1 <= bb.y0 || !isConvex(q.pts)) continue;
+      const c = clipPoly(poly, q.pts);
+      if (c.length >= 3) s += G.absArea(c);
+    }
+    return s > 1e4 ? s : 0;
+  }
   /** Kambario plotas grynasis (atėmus pusę sienų storio), m² – senas apytikslis būdas (kampai atimami du kartus); tik atsarginis kelias netArea viduje (išsigimęs kontūras). */
   function roomNetAreaRaw(p, r) {
     const g = N.levelGeom(p, r.level);
@@ -107,7 +123,7 @@
       if (len < 0.5) continue;
       edgeParts(g, S, r, i, A, B, len).forEach((q) => { a -= ((q.s1 - q.s0) * q.t) / 2; });
     }
-    a -= stairHole(p, r, r.pts);
+    a -= stairHole(p, r, r.pts) + overCut(p, r, r.pts);
     return Math.max(0, a) / 1e4;
   }
 
@@ -120,7 +136,7 @@
   function levelGross(p, li) {
     const g = N.levelGeom(p, li);
     const d = (p.settings.extWall || 40) / 2;
-    const all = indoor(p, li).reduce((s, r) => s + G.absArea(r.pts), 0);
+    const all = indoor(p, li).reduce((s, r) => s + G.absArea(r.pts) - overCut(p, r, r.pts), 0); // A1: persidengimas – vieną kartą
     let a = all;
     g.loops.forEach((L, k) => {
       const hole = g.loops.some((M, j) => j !== k && G.absArea(M) > G.absArea(L) && G.inPoly(G.centroid(L), M));
@@ -178,7 +194,7 @@
     const q = netPolygon(p, r);
     if (!q) return roomNetAreaRaw(p, r); // ten laiptų anga jau atimta
     // laiptų anga perdangoje (laiptai iš žemesnio aukšto) į patalpos plotą neįskaičiuojama (SCN-04); T65 – tik dalis grynajame kontūre
-    return Math.max(0, G.absArea(q) - stairHole(p, r, q)) / 1e4;
+    return Math.max(0, G.absArea(q) - stairHole(p, r, q) - overCut(p, r, q)) / 1e4; // A1: persidengianti su senesniu dalis neįskaičiuojama
   }
 
   /* Lubų aukščio tinklelis mansardoje (kas 20 cm) ir „kvadratėlių“ (marching squares) metodas:
@@ -303,7 +319,7 @@
   function computeAreas(p) {
     const levels = allLevels(p).map((li) => {
       const L = lvl(p, li);
-      const o = { li, name: N.levelName(li), gross: levelGross(p, li), axis: indoor(p, li).filter((r) => !isV(r)).reduce((s, r) => s + G.absArea(r.pts), 0) / 1e4, gyv: 0, pag: 0, neg: 0, excluded: 0, rooms: [] };
+      const o = { li, name: N.levelName(li), gross: levelGross(p, li), axis: indoor(p, li).filter((r) => !isV(r)).reduce((s, r) => s + G.absArea(r.pts) - overCut(p, r, r.pts), 0) / 1e4, gyv: 0, pag: 0, neg: 0, excluded: 0, rooms: [] };
       indoor(p, li).forEach((r) => {
         if (isV(r)) return; // tuštuma: grindų nėra – ne plotas (axis irgi be jos – perdanga ten nestatoma)
         const a = netArea(p, r);

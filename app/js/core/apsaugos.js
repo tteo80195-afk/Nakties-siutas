@@ -169,6 +169,13 @@
     }
     return null;
   }
+  /** Kritikas A1: kurį iš dviejų persidengiančių kambarių judinti – ką tik pakeistą / pridėtą (recent), kitaip naujesnį (didesnis indeksas).
+      Senieji kambariai niekada nestumdomi dėl naujo. */
+  let recent = null;
+  function mover(p, a, b) {
+    if (recent && recent.id === p.id) { const ra = recent.ids.has(a.id), rb = recent.ids.has(b.id); if (ra !== rb) return ra ? a : b; }
+    return p.rooms.indexOf(a) > p.rooms.indexOf(b) ? a : b;
+  }
   /** Kitos to paties aukšto vidaus patalpos. */
   const sameLevel = (p, r) => p.rooms.filter((q) => q !== r && q.level === r.level && !isOut(q) && q.pts && q.pts.length >= 3);
   /** Mažiausias atstumas tarp dviejų daugiakampių (cm) ir artimiausių taškų pora [iš A, iš B]. */
@@ -211,7 +218,7 @@
         else if (A < LIM.roomMin - 1) out.push(Object.assign({ code: 'small', lim: LIM.roomMin, msg: tr('„{n}“ labai mažas – {a} m². Mažiausias kambarys – {m} m².', { n: nm, a: fmt(A / 1e4, 1), m: LIM.roomMin / 1e4 }) }, base));
         // kritikas b5a1 (1): kambarys uždėtas ant kito to paties aukšto kambario – persidengti negali; „Pataisyti“ perstumia šalia
         const ov = overlapWith(p, r);
-        if (ov) out.push(Object.assign({ code: 'overlap', msg: tr('„{n}“ uždėtas ant „{m}“ – kambariai negali persidengti. „Pataisyti“ perstums jį šalia.', { n: nm, m: rName(ov) }) }, base));
+        if (ov && mover(p, r, ov) === r) out.push(Object.assign({ code: 'overlap', msg: tr('„{n}“ uždėtas ant „{m}“ – kambariai negali persidengti. „Pataisyti“ perstums jį šalia.', { n: nm, m: rName(ov) }) }, base));
         // kritikas 4 (3): kambarys atskirtas nuo namo (to paties aukšto) – įspėjimas, „Pataisyti“ pritraukia prie namo
         if (detached(p, r)) out.push(Object.assign({ code: 'apart', msg: tr('„{n}“ atskirtas nuo namo – nesiliečia su kitais kambariais.', { n: nm }) }, base));
         if (r.level > 0 && lvIds.has(r.level - 1)) {
@@ -400,7 +407,12 @@
       r.pts = scaleAbout(r.pts, Math.sqrt((max * 0.995) / A), G().centroid(r.pts));
       enforced.push({ id: r.id, name: rName(r), a: A, max, orig });
     });
+    const r0 = JSON.stringify(p.rooms.map((r) => r && r.pts));
     try { enforceSite(p); } catch (e) { console.warn('sklypo riba', e); siteStops = []; }
+    if (enforced.length || JSON.stringify(p.rooms.map((r) => r && r.pts)) !== r0) p._rev = (p._rev || 0) + 1; // geometrija pakeista po _rev++ – atmintinės iš naujo
+    try { enforceOpenings(p); } catch (e) { console.warn('angos', e); openStops = []; }
+    if (snap && snap.id === p.id) recent = { id: p.id, ids: new Set(p.rooms.filter((r) => r && Array.isArray(r.pts) && !samePts(snap.R.get(r.id), r.pts)).map((r) => r.id)) };
+    else recent = null;
     takeSnap(p);
     return enforced;
   }
@@ -461,6 +473,41 @@
     });
     return siteStops;
   }
+  /* ---------- 3b2. Angos neužlipa viena ant kitos (kritikas A3) ----------
+     Nauja ar perkelta anga (langas, durys), uždėta ant kitos tos pačios sienos angos, perstumiama į artimiausią laisvą vietą toje sienoje;
+     jei vietos nėra – nepadedama (pašalinama) su paaiškinimu. Kartu pajudėjusios (perkeltas visas kambarys) ir senos – neliečiamos. */
+  let openStops = [];
+  function enforceOpenings(p) {
+    openStops = [];
+    if (!snap || snap.id !== p.id || !Array.isArray(p.openings) || !N.levelGeom) return 0;
+    const O = snap.O, moved = (o) => { const a = O.get(o.id); return !a ? [Infinity, Infinity] : [o.x - a[0], o.y - a[1]]; };
+    const ch = p.openings.filter((o) => o && num(o.x) && num(o.y) && (!O.has(o.id) || O.get(o.id)[0] !== o.x || O.get(o.id)[1] !== o.y));
+    if (!ch.length) return 0;
+    let n = 0;
+    const kill = new Set();
+    ch.forEach((o) => {
+      const g = N.levelGeom(p, o.level), x = (g.openings || []).find((q) => q.o === o);
+      if (!x || !x.wall) return;
+      const mo = moved(o), gap = 5;
+      const others = g.openings.filter((y) => y.o !== o && y.wall === x.wall && !kill.has(y.o) && !(isFinite(mo[0]) && (() => { const m = moved(y.o); return Math.abs(m[0] - mo[0]) < 1 && Math.abs(m[1] - mo[1]) < 1; })()));
+      const hw = (o.w || 90) / 2, clash = (t) => others.some((y) => Math.abs(t - y.along) < hw + (y.o.w || 90) / 2 + gap);
+      if (!clash(x.along)) return;
+      const L = x.L, lo = Math.min(hw, L / 2), hi = Math.max(lo, L - hw);
+      let best = null;
+      for (let d = 0; d <= L; d += 5) for (const t of [x.along + d, x.along - d]) if (t >= lo && t <= hi && !clash(t) && best == null) best = t;
+      const dr = o.kind === 'door';
+      if (best == null) { kill.add(o); openStops.push(dr ? tr('Durys nepadėtos: šioje sienoje vietos nėra – ten jau yra kita anga.') : tr('Langas nepadėtas: šioje sienoje vietos nėra – ten jau yra kita anga.')); n++; return; }
+      const fr = N.openingFrame ? N.openingFrame(Object.assign({}, x, { along: best })) : null;
+      if (!fr) return;
+      o.x = Math.round(fr.c[0]); o.y = Math.round(fr.c[1]);
+      const dd = { d: fmt(Math.abs(best - x.along) / 100, 2) };
+      openStops.push(dr ? tr('Durys perstumtos {d} m – ant kitos angos dėti negalima.', dd) : tr('Langas perstumtas {d} m – ant kitos angos dėti negalima.', dd));
+      n++;
+      p._rev = (p._rev || 0) + 1; // levelGeom atmintinė – iš naujo
+    });
+    if (kill.size) { p.openings = p.openings.filter((o) => !kill.has(o)); p._rev = (p._rev || 0) + 1; }
+    return n;
+  }
   /* ---------- 3c. Dydžio ribos keičiant (kritikas P2, K1) – laukeliai ir tempimas ---------- */
   const longType = (r) => r.type === 'corridor' || r.type === 'hall';
   const noShape = (r) => isOut(r) || !!(N.ROOM_TYPES && N.ROOM_TYPES[r.type] && N.ROOM_TYPES[r.type].space);
@@ -520,6 +567,13 @@
     if (!app || !app.p) return [];
     let list;
     try { list = check(app.p); } catch (e) { console.warn(e); return []; }
+    let sNew = [];
+    try {
+      // tik kai šiame žingsnyje pasikeitė aukštai ar laiptai (pridėtas aukštas / rūsys, įdėti ar ištrinti laiptai) – ne braižant kambarius
+      const si = stairIssues(app.p), sk = new Set(si.map((x) => x.key)), sig = stairSig(app.p);
+      if (stairKnown && stairKnown.id === app.p.id && stairKnown.sig !== sig) sNew = si.filter((x) => !stairKnown.keys.has(x.key));
+      stairKnown = { id: app.p.id, keys: sk, sig };
+    } catch (e) { console.warn('laiptai', e); }
     const keys = new Set(list.map((i) => i.key));
     let fresh = prev && prevId === app.p.id ? list.filter((i) => !prev.has(i.key)) : [];
     fresh = groupHouse(app.p, fresh).sort((a, b) => (a.code === 'apart') - (b.code === 'apart')); // „atskirtas“ – po svarbesnių (sklypas, dydis, ore)
@@ -537,6 +591,7 @@
     }
     const st = siteStops;
     siteStops = [];
+    if (openStops.length && app.toast) { const m = openStops[0]; openStops = []; if (!fresh.length && !st.length) { app.toast(m, tr('Gerai'), () => {}); return fresh; } }
     const stopMsg = st.length ? (st[0].how === 'move' ? tr('„{n}“ perkeltas į sklypą – toliau sklypo riba.', { n: st[0].name }) : tr('„{n}“ sustabdytas ties sklypo riba – už sklypo statyti negalima.', { n: st[0].name })) + ' ' : '';
     if (stopMsg && !fresh.length && app.toast) { app.toast(stopMsg.trim(), tr('Gerai'), () => {}); return fresh; }
     if (fresh.length && app.toast) {
@@ -547,8 +602,34 @@
         if (n) app.commit();
         else app.toast(tr('Automatiškai pataisyti nepavyko – pakeiskite formą ar padėtį ranka.'));
       });
-    }
+    } else if (sNew.length && app.toast) stairToast(app, sNew[0]);
     return fresh;
+  }
+  /* ---------- 4b. Laiptai (kritikas A6, A7) ----------
+     Aukštas su patalpomis, į kurį nėra laiptų – „… nepasiekiamas – nėra laiptų“ ir „Pridėti laiptus“ (N.autoStair);
+     laiptai viršutiniame aukšte, virš kurio nieko nėra (ir stogas ne terasa) – „Laiptai veda į niekur“ ir „Pridėti aukštą“.
+     Rodoma vieną kartą (kai atsiranda); normų skiltyje klaida „Aukštas nepasiekiamas“ lieka, kol laiptų nėra. */
+  let stairKnown = null;
+  function stairIssues(p) {
+    const out = [];
+    if (!p || !Array.isArray(p.levels) || !Array.isArray(p.rooms)) return out;
+    const lv = p.levels.map((l) => l.idx), has = (li) => p.rooms.some((r) => r && r.level === li && !isOut(r) && Array.isArray(r.pts) && r.pts.length >= 3);
+    const stairs = (p.items || []).filter((it) => it && N.ITEMS && (N.ITEMS[it.cat] || {}).stairs);
+    lv.forEach((a) => { if (lv.includes(a + 1) && has(a) && has(a + 1) && !stairs.some((s) => (s.level || 0) === a)) out.push({ key: 'nostair:' + a, kind: 'nostair', a }); });
+    const rt = (N.ROOF_TYPES && p.roof && N.ROOF_TYPES[p.roof.type]) || {}, terr = rt.terrace || (p.roof && p.roof.exposed === 'terrace');
+    if (!terr) stairs.forEach((s) => { const li = s.level || 0; if (!lv.includes(li + 1)) out.push({ key: 'nowhere:' + s.id, kind: 'nowhere', id: s.id, a: li }); });
+    return out;
+  }
+  const stairSig = (p) => (p.levels || []).map((l) => l.idx).join(',') + '|' + (p.items || []).filter((it) => it && N.ITEMS && (N.ITEMS[it.cat] || {}).stairs).map((it) => it.id + '@' + (it.level || 0)).join(',');
+  function stairToast(app, s) {
+    const p = app.p, ln = (li) => (N.levelName ? N.levelName(li) : String(li));
+    if (s.kind === 'nostair') {
+      const un = s.a >= 0 ? s.a + 1 : s.a, it = N.autoStair ? N.autoStair(p, s.a) : null;
+      const msg = tr('{l} nepasiekiamas – nėra laiptų.', { l: ln(un) });
+      if (it) return app.toast(msg, tr('Pridėti laiptus'), () => { const q = N.autoStair(app.p, s.a); if (!q) return; app.p.items.push(q); app.commit(); });
+      return app.toast(msg + ' ' + tr('Nubraižykite holą ar koridorių ({l}) ir įdėkite laiptus: „Baldai“ → „Laiptai“.', { l: ln(s.a).toLowerCase() }));
+    }
+    return app.toast(tr('Laiptai veda į niekur – virš „{l}“ nėra aukšto.', { l: ln(s.a) }), tr('Pridėti aukštą'), () => { if (app.addLevel) app.addLevel(true); });
   }
   /** Daug namo patalpų už sklypo (pvz. sumažinus sklypą) – viena problema „namas“, taisoma vienu poslinkiu, ne kiekviena patalpa atskirai. */
   function groupHouse(p, list) {
@@ -559,7 +640,7 @@
     return [{ kind: 'house', id: 'house', code: 'site', key: 'house', msg: tr('Namas išeina už sklypo ribų.') }].concat(list.filter((i) => !ids.has(i.key)));
   }
   /** Po įkėlimo / atšaukimo – esamos problemos tampa „žinomos“ (nerodomos iš naujo). */
-  function remember(p) { try { prev = new Set(check(p).map((i) => i.key)); prevId = p && p.id; } catch (e) { prev = null; } takeSnap(p); }
+  function remember(p) { try { prev = new Set(check(p).map((i) => i.key)); prevId = p && p.id; } catch (e) { prev = null; } takeSnap(p); try { stairKnown = { id: p && p.id, keys: new Set(stairIssues(p).map((x) => x.key)), sig: stairSig(p) }; } catch (e) { stairKnown = null; } }
 
-  N.Apsaugos = { LIM, sanitize, check, fix, afterCommit, remember, selfCross, fixLabel, enforce, splitN, detached, attach, inSite, sideRange, whyText, shapeInfo, shapeBad, sitePoly };
+  N.Apsaugos = { stairIssues, stairToast, LIM, sanitize, check, fix, afterCommit, remember, selfCross, fixLabel, enforce, splitN, detached, attach, inSite, sideRange, whyText, shapeInfo, shapeBad, sitePoly };
 })();
