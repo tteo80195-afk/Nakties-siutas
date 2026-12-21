@@ -4289,6 +4289,10 @@
   "kitos kambario durys ({n}) taip pat tapo slaptomis – kitaip į jį būtų įeinama paprastomis durimis": "the room's other doors ({n}) also became secret – otherwise it could be entered through an ordinary door",
   "Palikti paprastas": "Keep ordinary",
   "Kitos durys paliktos paprastos – į kambarį galima įeiti ir ne pro slaptą įėjimą.": "The other doors were kept ordinary – the room can also be entered without the secret entrance.",
+  "„{n}“ pastumtas į kambario „{r}“ vidų – baldas negali kirsti sienos.": "“{n}” was moved inside “{r}” – furniture cannot cross a wall.",
+  "„{n}“ grąžintas – ten jis kirstų sieną, o kambaryje „{r}“ jam vietos nėra.": "“{n}” was put back – there it would cross a wall, and there is no room for it in “{r}”.",
+  "„{n}“ nepadėtas – jis kirstų sieną, o kambaryje „{r}“ jam vietos nėra.": "“{n}” was not placed – it would cross a wall, and there is no room for it in “{r}”.",
+  "{l} pasiekiamas tik laiptais – laiptai pridėti automatiškai (galite juos perkelti).": "{l} can only be reached by stairs – stairs were added automatically (you can move them).",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

@@ -420,6 +420,8 @@
     try { enforceOpenings(p); } catch (e) { console.warn('angos', e); openStops = []; }
     try { enforceStairs(p); } catch (e) { console.warn('laiptai', e); stairMsgs = []; }
     try { enforceRamps(p); } catch (e) { console.warn('nuovaža', e); }
+    try { enforceItems(p); } catch (e) { console.warn('baldai', e); }
+    try { enforceAccess(p); } catch (e) { console.warn('pasiekiamumas', e); }
     if (snap && snap.id === p.id) recent = { id: p.id, ids: new Set(p.rooms.filter((r) => r && Array.isArray(r.pts) && !samePts(snap.R.get(r.id), r.pts)).map((r) => r.id)) };
     else recent = null;
     takeSnap(p);
@@ -730,6 +732,46 @@
     });
     if (kill.size) { p.items = p.items.filter((x) => !kill.has(x)); p._rev = (p._rev || 0) + 1; }
     return stairMsgs;
+  }
+  /** Kokybė 7 (fuzz „sofa per sieną“): naujas ar perkeltas baldas, kurio centras kambaryje, bet pėdsakas kerta jo sieną – pastumiamas
+      į kambario vidų (artimiausia vieta iki 2,5 m); netelpa – perkeltas grąžinamas, naujas nepadedamas. Visada su paaiškinimu.
+      Laiptai, lauko daiktai (centras ne vidaus kambaryje) ir nepakeisti baldai nekeičiami. */
+  function enforceItems(p) {
+    if (!snap || snap.id !== p.id || !Array.isArray(p.items) || !N.ITEMS || !G().itemPts || !N.itemDims) return;
+    const I = snap.I, kill = new Set();
+    p.items.forEach((it) => {
+      if (!it || !num(it.x) || !num(it.y)) return;
+      const def = N.ITEMS[it.cat]; if (!def || def.stairs) return;
+      const a = I.get(it.id), moved = a && (a[0] !== it.x || a[1] !== it.y);
+      if (a && !moved) return;
+      const li = it.level || 0, r = p.rooms.find((q) => okRoom(q) && q.level === li && !isOut(q) && G().inPoly([it.x, it.y], q.pts));
+      if (!r) return;
+      const dm = N.itemDims(it), w = Math.max(1, dm.w - 6), d = Math.max(1, dm.d - 6); // 3 cm užlaida – prie sienos priglaustas baldas tinka
+      const fits = (x, y) => G().itemPts(Object.assign({}, it, { x, y }), w, d).every((q) => G().inPoly(q, r.pts));
+      if (fits(it.x, it.y)) return;
+      const nm = def.name || tr('Baldas');
+      let best = null;
+      for (let dist = 5; dist <= 250 && !best; dist += 5) for (let k = 0; k < 24; k++) { const ang = (k / 24) * Math.PI * 2, x = Math.round(it.x + Math.cos(ang) * dist), y = Math.round(it.y + Math.sin(ang) * dist); if (fits(x, y)) { best = [x, y]; break; } }
+      if (best) { it.x = best[0]; it.y = best[1]; stairMsgs.push({ text: tr('„{n}“ pastumtas į kambario „{r}“ vidų – baldas negali kirsti sienos.', { n: nm, r: rName(r) }) }); }
+      else if (moved) { it.x = a[0]; it.y = a[1]; stairMsgs.push({ text: tr('„{n}“ grąžintas – ten jis kirstų sieną, o kambaryje „{r}“ jam vietos nėra.', { n: nm, r: rName(r) }) }); }
+      else { kill.add(it); stairMsgs.push({ text: tr('„{n}“ nepadėtas – jis kirstų sieną, o kambaryje „{r}“ jam vietos nėra.', { n: nm, r: rName(r) }) }); }
+    });
+    if (kill.size) p.items = p.items.filter((x) => !kill.has(x));
+  }
+  /** Kokybė 7 (fuzz „rūsys be laiptų“): atsiradus kambariui rūsyje, į kurį nėra laiptų (stairIssues 'nostair'), laiptai pridedami
+      automatiškai (N.autoStair – kaip mygtukas „Pridėti laiptus“). Vietos nėra, antžeminis aukštas ar tuščias aukštas – A6 įspėjimas. */
+  function enforceAccess(p) {
+    if (!snap || snap.id !== p.id || !N.autoStair) return;
+    const fresh = p.rooms.filter((r) => okRoom(r) && !isOut(r) && !snap.R.has(r.id));
+    if (!fresh.length) return;
+    for (const iss of stairIssues(p)) {
+      if (iss.kind !== 'nostair' || iss.a >= 0 || !fresh.some((r) => r.level === iss.a)) continue; // tik rūsys (antžeminiai aukštai – A6 įspėjimas su „Pridėti laiptus“)
+      const lvName = (li) => (N.levelName ? N.levelName(li) : String(li));
+      const up = iss.a >= 0 ? iss.a + 1 : iss.a; // nepasiekiamas aukštas: virš 0 – viršutinis, rūsys – apatinis
+      const it = N.autoStair(p, iss.a);
+      if (it) { p.items.push(it); p._rev = (p._rev || 0) + 1; stairMsgs.push({ text: tr('{l} pasiekiamas tik laiptais – laiptai pridėti automatiškai (galite juos perkelti).', { l: lvName(up) }) }); }
+      // vietos nėra – lieka A6 įspėjimas sąmatoje ir normose
+    }
   }
   /** Kritika 31 L7: nauja lauko nuovaža – tik prie namo ir sklype (N.Nuovaza.placeErr); pakeista taip, kad išeitų – grąžinama. */
   function enforceRamps(p) {
