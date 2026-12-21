@@ -80,6 +80,9 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const dl = await pg.evaluate(() => N.App.v3.getDaylight());
   chk(dl.night < 0.5 && dl.hour >= 9 && dl.hour <= 17, '(9) Naujas projektas – diena (ne paveldėta naktis)', JSON.stringify({ hour: dl.hour, night: dl.night }));
   chk(await pg.evaluate(() => /Žaidimo tereriai/.test(document.querySelector("#wallet").textContent) && /žaidimo pinigai/.test(document.querySelector("#wallet").title)), 'Tererių paaiškinimas prie piniginės');
+  // L (savininko sprendimas): numatytoji šiaurė – šablonui įrašoma p.site.north (įėjimas iš šiaurės) ir northAuto
+  await pg.evaluate(() => N.App.newFromTemplate('seimos-100')); await wait(800);
+  chk(await pg.evaluate(() => { const s = N.App.p.site; return typeof s.north === 'number' && s.northAuto === true && s.north === N.Core.site.defaultNorth(N.App.p); }), 'Šablonui numatytoji šiaurė (p.site.north = defaultNorth, northAuto)');
   chk(errs.length === 0, '0 klaidų konsolėje', errs.slice(0, 3).join(' | '));
   console.log(failN ? `KRITIKAS 3: ${failN} KLAIDOS` : `KRITIKAS 3: OK ${okN}/${okN}`);
   await b.close(); srv.close(); process.exit(failN ? 1 : 0);
