@@ -277,7 +277,23 @@ function sukurk(opts) {
   });
   return out;
 }
-module.exports = { sukurk, visi, tikri };
+/** Programos duomenys app/data/katalogas/<kat>-variantai.json (procedūriniai + tikri produktai su atitikmeniu) ir indeksas.json
+    (kitų sričių failų – fable-* – neliečia). check=true: nieko nerašo, grąžina pasenusių failų sąrašą. */
+function rasykProgramai(check) {
+  const D = path.join(R, 'app/data/katalogas'), out = sukurk(), pasenes = [];
+  fs.mkdirSync(D, { recursive: true });
+  const put = (f, txt) => { const p = path.join(D, f); if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== txt) { pasenes.push(f); if (!check) fs.writeFileSync(p, txt); } };
+  Object.keys(out).forEach((k) => put(k + '-variantai.json', out[k]));
+  const ip = path.join(D, 'indeksas.json'), old = fs.existsSync(ip) ? JSON.parse(fs.readFileSync(ip, 'utf8')) : { versija: 1, failai: [] };
+  /* rodoma = kiek kortelių mato vartotojas dialoge (unikalūs vaizdai) – mygtuko skaičius turi jam sutapti */
+  const V = require('../app/js/variantai-katalogas.js');
+  const mano = Object.keys(out).sort().map((k) => { const d = JSON.parse(out[k]); V.init({ [k + '-variantai.json']: d }); return { failas: k + '-variantai.json', kategorija: k, tipas: 'variantai', irasai: d.irasai.length, rodoma: V.filter(k, { unikalus: true }).length }; });
+  const mf = new Set(mano.map((x) => x.failas));
+  const idx = Object.assign({}, old, { versija: 1, pastaba: 'Programos katalogas: procedūriniai variantai + tikri produktai su 3D atitikmeniu (tools/variantai-gen.js)', failai: mano.concat((old.failai || []).filter((x) => !mf.has(x.failas) && fs.existsSync(path.join(D, x.failas)))) });
+  put('indeksas.json', JSON.stringify(idx, null, 1) + '\n');
+  return pasenes;
+}
+module.exports = { sukurk, visi, tikri, rasykProgramai };
 if (require.main === module) {
   const out = sukurk({ procedurinis: true });
   const schema = JSON.parse(fs.readFileSync(path.join(OUT, 'schema.json'), 'utf8'));
@@ -288,7 +304,7 @@ if (require.main === module) {
     const f = path.join(OUT, k + '-variantai.json');
     if (process.argv.includes('--check')) { if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== out[k]) { pasenes++; console.error('pasenęs: ' + path.relative(R, f)); } } else fs.writeFileSync(f, out[k]);
   });
-  if (!process.argv.includes('--check')) L.rasykIndeksa(OUT);
+  if (!process.argv.includes('--check')) { L.rasykIndeksa(OUT); rasykProgramai(false); } else { const ps = rasykProgramai(true); if (ps.length) { pasenes += ps.length; console.error('pasenę app/data/katalogas: ' + ps.join(', ')); } }
   const T = tikri().stat; console.log('Tikri produktai programoje: ' + Object.keys(T).map((k) => k + ' ' + T[k].rodomi + '/' + T[k].tikri).join(', '));
   console.log('Variantai: ' + Object.keys(out).map((k) => k + ' ' + JSON.parse(out[k]).irasai.length).join(', ') + '; schemos klaidų ' + klaidos);
   process.exit(klaidos || pasenes ? 1 : 0);

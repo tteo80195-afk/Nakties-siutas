@@ -36,7 +36,7 @@ module.exports = { patikra };
 if (require.main === module) {
   const dir = path.join(R, 'app/data/katalogas');
   let failai = process.argv.slice(2);
-  if (!failai.length) failai = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^fable-.*\.json$/.test(f) && f !== 'fable-indeksas.json').map((f) => path.join(dir, f)) : [];
+  if (!failai.length) failai = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^fable-.*\.json$/.test(f) && !['fable-indeksas.json', 'fable-saltinis.json'].includes(f)).map((f) => path.join(dir, f)) : [];
   const r = patikra(failai, new Date().toISOString().slice(0, 10));
   r.klaidos.forEach((k) => console.log('KLAIDA: ' + k));
   console.log(r.klaidos.length ? 'Patikra: ' + r.klaidos.length + ' klaidų (' + failai.length + ' failų)' : 'Patikra OK: ' + failai.length + ' failų, ' + r.irasai + ' įrašų');

@@ -65,7 +65,7 @@
     host.innerHTML = '';
     host.classList.add('vk');
     /* pažymėtos durys: rodomi tik tos pačios grupės (lauko / vidaus) variantai – kitos grupės tipas modelyje netaikomas */
-    const base = () => { const A = N.App, s = A && A.sel, o = s && s.kind === 'opening' && A.p && A.p.openings.find((q) => q.id === s.id), d = o && N.DOOR_TYPES && N.DOOR_TYPES[o.type]; return d && o.kind === 'door' ? { durysExt: !!d.ext } : {}; };
+    const base = () => ({}); // (durų grupė netaikoma kaip filtras: kortelių skaičius = mygtuke nurodytam; kitos grupės tipą taikymas parenka pats)
     const S = { kat: opts.kategorija || 'langai', f: { stiliai: [], unikalus: true, rikiuok: 'ivairove', taikomas: !!opts.taikomas, objektai: opts.objektai || null, tipas: opts.tipas || null, cats: opts.cats || null }, rodyti: PAGE, sel: null, raw: null }; Object.assign(S.f, base());
     const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
     const tabs = el('div', 'vk-tabs'), filt = el('div', 'vk-filtrai'), sar = el('div', 'vk-grid'), daugiau = el('button', 'vk-daugiau', 'Rodyti daugiau'), det = el('div', 'vk-det');

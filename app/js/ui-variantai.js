@@ -75,6 +75,7 @@
     const VT = N.VariantaiTaikymas, VC = { app: A, sel: A.sel, nocommit: true };
     if (TK && VT && /^(virtuve|vonia|daiktas|laiptai|turekliai|tvora)$/.test(TK.objektas) && VT.tinka(rec, VC).ok && VT.taikyk(rec, VC).ok) { if (o && !o.pts) o.variant = V; else if (o) o.variant = V; return V; }
     if (TK && TK.objektas === 'langas' && tg.how === 'window') { if (N.WIN_FRAMES[LK.frame]) o.frame = LK.frame; if (N.WIN_STYLES[LK.style]) o.style = LK.style; if (LK.color) o.color = LK.color; o.variant = V; return V; }
+    if (TK && VT && TK.objektas === 'durys' && tg.how === 'door' && VT.tinka(rec, VC).ok && VT.taikyk(rec, VC).ok) { o.variant = V; return V; }
     if (TK && TK.objektas === 'durys' && tg.how === 'door') { const d = N.DOOR_TYPES[LK.type]; if (d && !!d.ext === !!(N.DOOR_TYPES[o.type] || {}).ext) o.type = LK.type; if (LK.color) o.color = LK.color; o.variant = V; return V; }
     if (TK && TK.objektas === 'stogas' && tg.how === 'roof' && p.roof) { if (N.ROOF_TYPES[LK.type]) p.roof.type = LK.type; if (N.MAT[LK.cover]) p.roof.cover = LK.cover; p.roof.variant = V; return V; }
     if (TK && TK.objektas === 'medziaga' && LK.mat && N.MAT[LK.mat] && /^(floor|wall|ceil|roof|facade)$/.test(tg.how)) {
@@ -156,7 +157,7 @@
   /* ---------- skydelio dalis ---------- */
   let counts = null;
   const cnt = (k) => (counts && counts[k] != null ? ' (' + counts[k] + ')' : '');
-  fetch(BASE + 'indeksas.json').then((r) => r.json()).then((ix) => { counts = {}; (ix.failai || []).forEach((f) => { counts[f.kategorija] = (counts[f.kategorija] || 0) + (f.irasai || 0); }); }).catch(() => { counts = null; });
+  fetch(BASE + 'indeksas.json').then((r) => r.json()).then((ix) => { counts = {}; (ix.failai || []).forEach((f) => { counts[f.kategorija] = (counts[f.kategorija] || 0) + (f.rodoma != null ? f.rodoma : f.irasai || 0); }); }).catch(() => { counts = null; });
   if (N.ItemPanel) {
     N.ItemPanel.register('p-variantai', {
       kinds: ['opening', 'item', 'room', 'roof', 'wall'], order: 12, title: t('Katalogas'),
