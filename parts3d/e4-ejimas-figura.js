@@ -1,0 +1,301 @@
+
+/* ================= ĖJIMAS 33: figūros eisenos būsenos, ranka prie durų rankenos, kokybės lygiai, žingsnių įvykiai =================
+ * Atskiras failas (savas IIFE), apgaubia e2-figura.js P._figAnim (pagrindinė eisena, skeletas, pėdų IK lieka ten) ir prideda:
+ *  - eisenos būsenų mašiną S.gait: idle (kvėpavimas) · slow · walk · jog · run · turn (apsisukimas vietoje) · start / stop
+ *    (įsibėgėjimas / sustojimas su inercija) · stairsUp / stairsDown (lipimas – pėdos ant pakopų, e2-figura.js snapFoot + IK);
+ *    perėjimų žurnalas (paskutiniai 40) – testams ir derinimui;
+ *  - ranką prie durų rankenos: kai durys pradeda atsidaryti / užsidaryti (priėjus arba E) ir rankena ≤ 1,4 m priekyje –
+ *    artimesnė ranka dviejų kaulų IK siekia rankenos (susiliejimas 0,2 s į, 0,35 s atgal), galva pasisuka į ją;
+ *  - sluoksnius: apsisukant galva veda posūkį, lipant žemyn galva nulenkta į pakopas, aukštyn – šiek tiek;
+ *  - kokybės lygius (pagal e3-grafika.js gfxLevel): Žema – tik kojų IK (pėdos ant pakopų lieka – pigu, o kiaurai pakopų matytųsi),
+ *    be rankos IK ir galvos sluoksnių, be gylio paruošimo piešimo (2 piešimo kvietimai vietoj 3); Vidutinė – visa IK, ranka, galva;
+ *    Aukšta – dar kvėpavimo smulkmenos (pečiai);
+ *  - žingsnio įvykį: pėdai nusileidus kviečiama N.EjimasGarsai.step(dangą, stiprumą) (e4-ejimas-garsai.js).
+ * Viskas be naujų objektų per kadrą. */
+(function () {
+  const N = (window.N = window.N || {});
+  const T = window.THREE;
+  if (!T || !N.View3D) return;
+  const P = N.View3D.prototype;
+  const E = (N.Ejimas = N.Ejimas || {});
+  const M = (v) => v / 100;
+  // proporcijos – kaip e2-figura.js (ūgio dalimis)
+  const UARM = 0.175, FARM = 0.15, HAND = 0.04, B_HEAD = 3, B_UA = [4, 6], B_FA = [5, 7];
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const _DOWN = new T.Vector3(0, -1, 0), _t = new T.Vector3(), _u = new T.Vector3(), _pole = new T.Vector3(), _el = new T.Vector3(), _v = new T.Vector3();
+  const _q = new T.Quaternion(), _q2 = new T.Quaternion(), _qy = new T.Quaternion(), _Y = new T.Vector3(0, 1, 0), _Z = new T.Vector3(0, 0, 1);
+  const _box = new T.Box3(), _c = new T.Vector3();
+
+  /** Kokybės lygis figūrai: 'low' | 'med' | 'high' (e3-grafika.js gfxLevel; N.Ejimas.quality – priverstinis, testams). */
+  P._ejQ = function () { const q = E.quality || this.gfxLevel || 'med'; return q === 'low' || q === 'high' ? q : 'med'; };
+
+  /* ---------- Durų rankena ---------- */
+  /** Rankenos taškas (pasaulio m) durims d iš e-view.js ctx._doors: vyrių ašis d.p, varčia – d.o (apskaičiuojama uždarytai). */
+  function handleOf(d) {
+    if (d._ejH) return d._ejH;
+    if (d.cur > 0.05) return null; // atidarytų nebematuojama – palaukiama, kol užsidarys
+    _box.setFromObject(d.o);
+    if (_box.isEmpty()) return null;
+    _box.getCenter(_c);
+    const hx = d.p.x + (_c.x - d.p.x) * 1.8, hz = d.p.z + (_c.z - d.p.z) * 1.8;
+    d._ejH = { x: hx, z: hz, y0: _box.min.y };
+    return d._ejH;
+  }
+  /** Artimiausios judančios durų rankenos taikinys (cm plane + aukštis m) arba null. */
+  P._ejDoorTarget = function (S) {
+    const ctx = this.ctx, w = this.walk;
+    if (!ctx || !ctx._doors || !ctx._doors.length) return null;
+    let best = null, bd = 1e9;
+    const cb = Math.cos(S.body), sb = Math.sin(S.body);
+    for (let i = 0; i < ctx._doors.length; i++) {
+      const d = ctx._doors[i];
+      const prev = d._ejPrev == null ? d.cur : d._ejPrev;
+      const mov = Math.abs(d.cur - prev) > 1e-4;
+      d._ejPrev = d.cur;
+      if (mov) d._ejMov = 0.45; else if (d._ejMov > 0) d._ejMov -= this._dt || 1 / 60;
+      if (!(d._ejMov > 0) && !(d.cur > 0.002 && d.cur < 0.5)) continue;
+      if (Math.abs(d.p.y - w.fy) > 1.5) continue;
+      const h = handleOf(d);
+      if (!h) continue;
+      const dx = h.x * 100 - w.x, dy = h.z * 100 - w.y, dist = Math.hypot(dx, dy);
+      if (dist > 140 || dist < 15) continue;
+      if ((dx * cb + dy * sb) / dist < 0.15) continue; // tik priekyje
+      if (dist < bd) { bd = dist; best = d; }
+    }
+    if (!best) return null;
+    const h = best._ejH;
+    return { x: h.x * 100, y: h.z * 100, h: 1.0, dist: bd, door: best };
+  };
+
+  /** Dviejų kaulų rankos IK į tašką tl (kūno koordinatės, ūgio dalimis), sumaišoma su esama poza svoriu k. */
+  function armIK(bones, i, tl, k) {
+    const ua = bones[B_UA[i]], fa = bones[B_FA[i]], side = i === 0 ? -1 : 1;
+    const sh = ua.position, F2 = FARM + HAND;
+    _u.subVectors(tl, sh);
+    let L = _u.length();
+    if (L < 1e-5) return;
+    _u.divideScalar(L);
+    L = clamp(L, 0.3 * (UARM + F2), (UARM + F2) * 0.985);
+    const xk = (UARM * UARM - F2 * F2 + L * L) / (2 * L), hk = Math.sqrt(Math.max(0, UARM * UARM - xk * xk));
+    _pole.set(-0.35, -1, side * 0.55); // alkūnė žemyn, atgal ir į šoną
+    _pole.addScaledVector(_u, -_pole.dot(_u));
+    if (_pole.lengthSq() < 1e-8) _pole.set(0, -1, 0); else _pole.normalize();
+    _el.copy(sh).addScaledVector(_u, xk).addScaledVector(_pole, hk);
+    _t.copy(sh).addScaledVector(_u, L);
+    _q.setFromUnitVectors(_DOWN, _v.subVectors(_el, sh).normalize());
+    ua.quaternion.slerp(_q, k);
+    _v.copy(_DOWN).applyQuaternion(ua.quaternion);
+    fa.position.copy(sh).addScaledVector(_v, UARM);
+    _q2.setFromUnitVectors(_DOWN, _v.subVectors(_t, _el).normalize());
+    fa.quaternion.slerp(_q2, k);
+  }
+
+  /* ---------- Būsenų mašina + sluoksniai ---------- */
+  const _fa = P._figAnim;
+  if (_fa) P._figAnim = function (dt) {
+    const S0 = this._figS, w = this.walk;
+    // perkelta (teleportas, „Ištrauk mane“, testai) – pėdos statomos iš naujo ant pakopų / grindų, ne paliekamos senoje vietoje
+    if (S0 && S0.init) {
+      const mv = Math.hypot(w.x - S0.x, w.y - S0.y), v = Math.hypot(w.vx || 0, w.vy || 0);
+      if (mv > Math.max(15, (v + 60) * Math.max(dt, 1 / 60) * 2.5) || w.level !== S0.level) S0.init = false;
+    }
+    const sw0 = S0 && S0.init ? S0.feet[0].sw : false, sw1 = S0 && S0.init ? S0.feet[1].sw : false;
+    const fresh = !S0 || !S0.init;
+    // pastatyta laiptuose – kūnas atsuka į laiptų kryptį (aukštyn ar žemyn, kas arčiau): pėdos tada vienoje pakopoje, ne skersai per dvi
+    if (fresh && this._figStair && this.treadY && this._figStair(w.x, w.y, w.level)) {
+      let best = null, bh = 0.05;
+      const h0 = this.treadY(w.x, w.y, w.level);
+      for (let k = 0; k < 16; k++) {
+        const a = (k * Math.PI) / 8, h = this.treadY(w.x + Math.cos(a) * 35, w.y + Math.sin(a) * 35, w.level) - h0;
+        if (h > bh) { bh = h; best = a; }
+      }
+      if (best != null) {
+        const b0 = w.body != null ? w.body : w.yaw, d = Math.cos(best - b0) >= 0 ? best : best + Math.PI;
+        w.body = Math.atan2(Math.sin(d), Math.cos(d));
+      }
+    }
+    // „spustelėk ir eik“ (maršrutas) – e-view.js w.vx nenaudoja (0), figūra slysdavo be žingsnių: greitis – iš poslinkio
+    let vx0 = null, vy0 = null;
+    if (S0 && S0.init && dt > 0 && Math.hypot(w.vx || 0, w.vy || 0) < 1) {
+      const ddx = w.x - S0.x, ddy = w.y - S0.y;
+      if (Math.hypot(ddx, ddy) > 0.3) { vx0 = w.vx; vy0 = w.vy; w.vx = ddx / dt; w.vy = ddy / dt; }
+    }
+    let r;
+    try { r = _fa.call(this, dt); } finally { if (vx0 !== null || vy0 !== null) { w.vx = vx0; w.vy = vy0; } }
+    const S = this._figS;
+    if (!S || !S.init) return r;
+    // ką tik pastatyta laiptuose – abi pėdos ant tos pakopos, kuri po kūno centru (ne ant žemesnės, jei centras prie pakopos krašto)
+    if (fresh && S.stair && this.treadY && this._ejPlant(S)) r = _fa.call(this, 0) || r;
+    try { this._ejGround(S); this._ejPost(S, dt, [sw0, sw1]); } catch (e) { if (!this._ejErr) { this._ejErr = true; console.warn('ėjimo sluoksniai', e); } }
+    return r || S.reach > 0.01;
+  };
+
+  /** Žemė po figūra: šaknis (w.fy) laiptuose – nuožulni (kamerai), o pėdos – ant pakopų. Žiedas po kojomis – ant pakopos po centru
+   *  (treadY), ribų dėžė (SkinnedMesh.boundingBox) – nuo žemiausios pėdos, kad niekas nebūtų „po pakopa“. */
+  P._ejGround = function (S) {
+    const w = this.walk, pr = this._fig.userData.parts, H = N.clamp(this.userHeight || 175, 100, 230) / 100;
+    const ty = this.treadY ? this.treadY(w.x, w.y, w.level) : w.fy;
+    const lo = Math.min(S.out[0], S.out[1]);
+    let gy = ty;
+    // žiedas – ne žemiau už žemiausią pėdą ir ne aukščiau už aukščiausią (pakopos krašte)
+    gy = Math.max(Math.min(gy, Math.max(S.out[0], S.out[1])), lo);
+    pr.marks.position.y = gy - w.fy + 0.02;
+    const by = (Math.min(lo, gy) - w.fy) / H;
+    pr.body.children.forEach((o) => { if (o.isSkinnedMesh && o.boundingBox) o.boundingBox.min.y = by; });
+    S.ground = gy;
+  };
+
+  /** Pėdos perstatomos išilgai kūno krypties (±30 cm), kad visa pėda (kulnas–pagalvėlė) būtų ant pakopos po centru. */
+  P._ejPlant = function (S) {
+    const w = this.walk, H = N.clamp(this.userHeight || 175, 100, 230) / 100, ty = this.treadY(w.x, w.y, w.level);
+    const dx = Math.cos(S.body), dz = Math.sin(S.body), a = -0.06 * H, b = 0.035 * H;
+    const tr = (x, z) => this._figTread(x * 100, z * 100, w.level);
+    let moved = false;
+    for (let i = 0; i < 2; i++) {
+      const f = S.feet[i];
+      if (f.sw || Math.abs(f.y - ty) < 0.02) continue;
+      for (let k = 1; k <= 10; k++) {
+        let hit = false;
+        for (let sg = 1; sg >= -1; sg -= 2) for (let ax = 0; ax < 2 && !hit; ax++) {
+          const o = sg * k * 0.03, ox = ax ? -dz : dx, oz = ax ? dx : dz;
+          if (ax && k > 5) continue; // į šoną – ne toliau 15 cm
+          const x = f.x + ox * o, z = f.z + oz * o;
+          if (Math.abs(tr(x, z) - ty) < 0.02 && Math.abs(tr(x + dx * a, z + dz * a) - ty) < 0.02 && Math.abs(tr(x + dx * b, z + dz * b) - ty) < 0.02) { f.x = x; f.z = z; f.y = ty; hit = moved = true; break; }
+        }
+        if (hit) break;
+      }
+    }
+    return moved;
+  };
+
+  P._ejPost = function (S, dt, sw) {
+    const w = this.walk, q = this._ejQ(), ej = this._ej || {}, bones = this._fig.userData.parts.bones;
+    const H = N.clamp(this.userHeight || 175, 100, 230) / 100;
+    if (S.reach == null) { S.reach = 0; S.gait = 'idle'; S.log = []; S.vy = 0; S.fy0 = w.fy; S.surface = null; S.lead = 0; S.gaitT = 0; }
+    // --- vertikalus greitis (laiptai aukštyn / žemyn) ---
+    const vy = dt > 0 ? (w.fy - S.fy0) / dt : 0;
+    S.fy0 = w.fy;
+    S.vy += (vy - S.vy) * Math.min(1, dt * 8);
+    // --- eisenos būsena ---
+    const inN = w.inN || 0, input = inN !== S.inN0 || !!(w.path && w.path.length) || !!ej.pivot;
+    S.inN0 = inN;
+    const spd = S.spd;
+    const tgt = w.gait && E.GAIT && E.GAIT[w.gait] ? E.GAIT[w.gait].v : 150;
+    let g;
+    if (ej.pivot || (spd < 25 && Math.abs(S.turn) > 1.4)) g = 'turn';
+    else if (spd < 12 && !S.loco) g = 'idle';
+    else if (S.stair && S.vy > 0.04) g = 'stairsUp';
+    else if (S.stair && S.vy < -0.04) g = 'stairsDown';
+    else if (!input && spd > 12) g = 'stop';
+    else if (input && spd < tgt * 0.85 && (S.gait === 'idle' || S.gait === 'start' || S.gait === 'turn' || S.gait === 'stop')) g = 'start';
+    else g = E.gaitOf ? E.gaitOf(spd) : spd < 205 ? 'walk' : 'run';
+    if (g !== S.gait) { S.log.push([g, Math.round(S.time * 1000) / 1000]); if (S.log.length > 40) S.log.shift(); S.gait = g; S.gaitT = 0; } else S.gaitT += dt;
+    // --- žingsnių įvykiai (pėda nusileido) ---
+    for (let i = 0; i < 2; i++) {
+      if (sw[i] && !S.feet[i].sw) {
+        const f = S.feet[i];
+        const sf = N.EjimasGarsai ? N.EjimasGarsai.surface(this, f.x * 100, f.z * 100, w.level, !!S.stair) : null;
+        S.surface = sf;
+        S.steps = (S.steps || 0) + 1;
+        if (N.EjimasGarsai && sf && !this._ejHidden) N.EjimasGarsai.step(sf, clamp(0.25 + spd / 420, 0.2, 1.25), i ? 0.25 : -0.25);
+      }
+    }
+    // --- gylio paruošimas (Žema – be jo) ---
+    const pr = this._fig.userData.parts;
+    const dp = q !== 'low';
+    this._fig.traverse((o) => { if (o.material === pr.mDepth && o.visible !== dp) o.visible = dp; });
+    if (q === 'low') { S.reach = 0; return; }
+    // --- ranka prie rankenos ---
+    const dtg = this._ejDoorTarget(S);
+    let want = 0;
+    if (dtg) {
+      const cb = Math.cos(S.body), sb = Math.sin(S.body), X = M(w.x), Z = M(w.y);
+      const dx = M(dtg.x) - X, dz = M(dtg.y) - Z;
+      const lx = (dx * cb + dz * sb) / H, lz = (-dx * sb + dz * cb) / H, ly = clamp((dtg.h) / H, 0.35, 0.7);
+      const i = lz < 0 ? 0 : 1;
+      // nepasiekiama (> 1,4 rankos ilgio nuo peties) – ranka tik kyla link jos
+      S.rS = i; S.rT = S.rT || new T.Vector3();
+      S.rT.set(lx, ly, lz);
+      want = dtg.dist < 110 ? 1 : 0.6;
+      S.rDoor = dtg.door;
+    }
+    const rate = want > S.reach ? dt / 0.2 : dt / 0.35;
+    S.reach = want > S.reach ? Math.min(want, S.reach + rate) : Math.max(want, S.reach - rate);
+    if (S.reach > 0.001 && S.rT) {
+      const k = S.reach * S.reach * (3 - 2 * S.reach);
+      armIK(bones, S.rS, S.rT, k);
+      // galva – į rankeną
+      const hb = bones[B_HEAD];
+      const ya = Math.atan2(-S.rT.z, S.rT.x) * 0.5 * k;
+      _qy.setFromAxisAngle(_Y, clamp(ya, -0.6, 0.6)); hb.quaternion.premultiply(_qy);
+      _q.setFromAxisAngle(_Z, -0.2 * k); hb.quaternion.multiply(_q);
+    }
+    // --- galva: apsisukant veda posūkį, laiptais žemyn – žiūri į pakopas ---
+    const hb = bones[B_HEAD];
+    const lead = g === 'turn' ? clamp(S.turn * 0.12, -0.35, 0.35) : 0;
+    S.lead += (lead - S.lead) * Math.min(1, dt * 10);
+    if (Math.abs(S.lead) > 0.002) { _qy.setFromAxisAngle(_Y, -S.lead); hb.quaternion.premultiply(_qy); }
+    const pitch = g === 'stairsDown' ? -0.3 : g === 'stairsUp' ? -0.12 : 0;
+    S.hp = (S.hp || 0) + (pitch - (S.hp || 0)) * Math.min(1, dt * 5);
+    if (Math.abs(S.hp) > 0.002) { _q.setFromAxisAngle(_Z, S.hp); hb.quaternion.multiply(_q); }
+    // Aukšta: smulkus kvėpavimo pečių kilimas stovint
+    if (q === 'high' && g === 'idle') {
+      const br = Math.sin((Math.PI * 2 * S.time) / 3.8) * 0.004;
+      for (let i = 0; i < 2; i++) { if (S.reach > 0.01 && S.rS === i) continue; bones[B_UA[i]].position.y += br; bones[B_FA[i]].position.y += br; }
+    }
+  };
+
+  /* ---------- Paslėpta figūra (kamera prie pat jos, trečiu asmeniu) – eisena tęsiama ---------- */
+  // e2-figura.js _figPre nepiešia figūros, kai kamera prispausta prie sienos; skeletas ir būsenos vis tiek atnaujinami, kad
+  // vėl pasirodžius pėdos būtų vietoje, o būsena / žingsniai nesustotų (žingsnių garsai tada – pagal atstumą, e4-ejimas-garsai.js).
+  const _fp = P._figPre;
+  if (_fp) P._figPre = function (dtSim) {
+    const f = _fp.call(this, dtSim);
+    if (!f && this._fig && this.mode === 'walk' && this.camType === 'third' && this.walk && this.walk.placed && this.p) {
+      const now = performance.now();
+      const dt = dtSim > 0 ? Math.min(0.1, dtSim) : this._figT ? Math.min(0.1, Math.max(0, (now - this._figT) / 1000)) : 1 / 60;
+      this._figT = now;
+      this._ejHidden = true; this._figOn = true;
+      try { this._figAnim(dt); } catch (e) { /* kaip e2-figura.js – vienas įspėjimas */ }
+      this._ejHidden = false; this._figOn = false;
+    }
+    return f;
+  };
+
+  // kadras nepiešiamas (dar kompiliuojamos medžiagos, nieko nepasikeitė) – figūros eisena vis tiek atnaujinama kiekvieną tiką
+  const _tick = P._tick;
+  if (_tick) P._tick = function () {
+    const t0 = this._figT;
+    const r = _tick.apply(this, arguments);
+    if (this.mode === 'walk' && this.camType === 'third' && this.walk && this.walk.placed && this.p && this._figT === t0 && this._figPre && !this._busy) {
+      try { const f = this._figPre(); if (f) this.scene.remove(f); } catch (e) { /* nepiešta – nesvarbu */ }
+    }
+    return r;
+  };
+
+  /* ---------- Testams ir sąsajai ---------- */
+  const _fs = P.figState;
+  if (_fs) P.figState = function () {
+    const o = _fs.call(this), S = this._figS;
+    o.gait = S && S.gait ? S.gait : 'idle';
+    o.gaitName = (E.NAMES && E.NAMES[o.gait]) || o.gait;
+    o.reach = S && S.reach ? Math.round(S.reach * 1000) / 1000 : 0;
+    o.surface = (S && S.surface) || null;
+    o.steps = (S && S.steps) || 0;
+    o.quality = this._ejQ();
+    o.log = S && S.log ? S.log.slice() : [];
+    o.vy = S && S.vy ? Math.round(S.vy * 1000) / 1000 : 0;
+    o.wgait = this.walk.gait || 'walk';
+    if (S && S.reach > 0.01 && this._fig) {
+      // plaštakos galas (pasaulio m) – testams: ar ranka pasiekė rankeną
+      const fa = this._fig.userData.parts.bones[B_FA[S.rS]];
+      _v.copy(_DOWN).applyQuaternion(fa.quaternion).multiplyScalar(FARM + HAND).add(fa.position);
+      this._fig.userData.parts.body.updateMatrixWorld(true);
+      _v.applyMatrix4(this._fig.userData.parts.body.matrixWorld);
+      o.hand = [Math.round(_v.x * 100), Math.round(_v.z * 100), Math.round(_v.y * 100) / 100];
+      const h = S.rDoor && S.rDoor._ejH;
+      if (h) o.handle = [Math.round(h.x * 100), Math.round(h.z * 100), Math.round((this.walk.fy + 1.0) * 100) / 100];
+    }
+    return o;
+  };
+})();

@@ -192,6 +192,7 @@
     const cold = st.filter((s) => s.cold > 0);
     let h = `<div><h2>${t('Statybų simuliacija')}</h2><h3>${t('Pastatykite savo namą')}</h3><p class="mu">${t('Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Išlaidos kaupiasi etapais; biudžeto likutį matote viršuje.')}</p></div>
       ${A.simBuildBtn()}
+      ${bqRow()}
       <div class="row"><button class="btn w" data-act="buildvideo" aria-label="${esc(t('Statybų video: kamera apskrieja namą, statybos eina nuo pirmos iki paskutinės dienos'))}">🎬 ${esc(t('Statybų video'))}</button></div>
       <p class="mu simprev">${t('Kairėje – pastatytas namas (peržiūra). Paspaudus „Statyti“ namas bus statomas nuo sklypo paruošimo iki apdailos.')}</p>
       <div class="kpi"><div class="hi"><b>${Eu(PS ? PS.total : plan.cost)}</b><span>${t('statybos kaina')}</span></div><div class="kpi-dur"><b>${N.durText(F)}</b><span>${bld ? t('statybos trukmė (P50), P90 – {b} mėn.', { b: N.fmtMonths(F.m90) }) : t('statybos trukmė')}</span></div>${budKpi(app)}<div><b>${st.length}</b><span>${t('etapai')}</span></div></div>
@@ -355,6 +356,7 @@
     if (sim.status !== 'done') {
       h += `<div class="row"><button class="btn ${sim.status === 'running' ? '' : 'acc'}" data-act="simtoggle">${sim.status === 'running' ? t('Pauzė') : t('Tęsti')}</button>${[1, 5, 20].map((s) => `<button class="btn sm${sim.speed === s ? ' pri' : ''}" data-simspeed="${s}">×${s}</button>`).join('')}</div>`;
       h += `<div class="row"><button class="btn sm" data-act="buildvideo">🎬 ${esc(t('Statybų video'))}</button></div>`;
+      h += bqRow();
     } else {
       h += `<div class="note">${N.tp(Math.ceil(sim.day), ['Statybos baigtos per {d} darbo dieną. Pasivaikščiokite po savo namą!', 'Statybos baigtos per {d} darbo dienas. Pasivaikščiokite po savo namą!', 'Statybos baigtos per {d} darbo dienų. Pasivaikščiokite po savo namą!'], { d: Math.ceil(sim.day) })}</div><div class="row"><button class="btn acc" data-act="walk">${t('Vaikščioti po namą')}</button><button class="btn" data-act="buildvideo">🎬 ${esc(t('Statybų video'))}</button></div>`;
     }
@@ -551,6 +553,9 @@
   /* ---------- S2: Biudžeto režimas (savininkas 2026-12-21: vietoj žaidimo „tererių“ – biudžetas eurais) ----------
      Vartotojas įrašo biudžetą (€); viršutinėje juostoje – likutis arba viršijimas. Likutis = biudžetas − max(namo kaina pagal sąmatą, statybose išleista).
      Laukas p. wallet.budget (N.Store.wallet); be biudžeto – „nenustatytas“. Statybų niekas nestabdo. */
+  /* G4: animacijos kokybė (3 lygiai) – 0 maža (mažiau dalelių ir dirbančiųjų, be švytėjimo), 1 vidutinė, 2 aukšta; saugoma naršyklėje */
+  const bqRow = () => { const q = A.v3 && A.v3._bQuality ? A.v3._bQuality() : 2; return `<div class="row bq"><span class="mu">${esc(t('Animacijos kokybė'))}</span>${[[0, 'Maža'], [1, 'Vidutinė'], [2, 'Aukšta']].map(([k, l]) => `<button class="btn sm${q === k ? ' pri' : ''}" data-bq="${k}">${esc(t(l))}</button>`).join('')}</div>`; };
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-bq]'); if (!b || !A.v3 || !A.v3.setBuildQuality) return; A.v3.setBuildQuality(+b.dataset.bq); document.querySelectorAll('[data-bq]').forEach((x) => x.classList.toggle('pri', x === b)); });
   const budKpi = (app) => { const B = app.budgetState(); return B.budget == null ? `<div><b>${t('nenustatytas')}</b><span>${t('biudžetas (viršuje – nustatyti)')}</span></div>` : `<div><b${B.left < 0 ? ' style="color:#c92a2a"' : ''}>${Eu(Math.abs(B.left))}</b><span>${B.left < 0 ? t('biudžeto viršijimas') : t('biudžeto likutis')}</span></div>`; };
   A.budgetState = function () {
     const w = this.wallet || {}, budget = w.budget > 0 ? +w.budget : null;

@@ -83,6 +83,7 @@
     }
     if (f.saltinis && r.saltinis.tipas !== f.saltinis) return false;
     if (f.taikomas && !r.taikymas) return false;
+    if (f.objektai && f.objektai.length && !(r.taikymas && f.objektai.includes(r.taikymas.objektas))) return false;
     if (f.tikPatikrinta && !r.saltinis.patikrinta) return false;
     if (f.slepkSenas && V.arSena(r, f.now)) return false;
     if (f.slepkBeKainos && V.kaina(r) == null) return false;

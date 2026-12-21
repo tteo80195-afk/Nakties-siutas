@@ -133,7 +133,7 @@
       const recSet = new Set(recent());
       const title = mode === 'stairs' ? 'Laiptai' : mode === 'outdoor' ? 'Aplinka' : 'Baldai ir įranga';
       const allSetH = new Set(all.map((it) => it.id));
-      let h = `<div><h2>${title}</h2><label class="f"><input id="f-cq" type="text" placeholder="${mode === 'outdoor' ? 'Ieškoti, pvz., kubilas' : 'Ieškoti, pvz., lova, spinta'}" value="${esc(app.catQuery || '')}"></label>`;
+      let h = `<div><h2>${title}</h2><label class="f"><input id="f-cq" type="text" placeholder="${mode === 'outdoor' ? 'Ieškoti, pvz., kubilas' : mode === 'stairs' ? 'Ieškoti, pvz., tiesūs laiptai' : 'Ieškoti, pvz., lova, spinta'}" value="${esc(app.catQuery || '')}"></label>`;
       if (groups.length > 1 && !q) h += `<div class="chips">${groups.map((x) => `<button class="chip${x === g ? ' on' : ''}" data-cg="${x}">${x === '__pop' ? '★ Dažniausi' : x}</button>`).join('')}</div>`;
       if (mode !== 'stairs') {
         h += `<div class="cu-flt"><select data-cuf="price" aria-label="Kaina">${PRICE_F.map(([v, t]) => `<option value="${v}" ${pf === v ? 'selected' : ''}>${t}</option>`).join('')}</select><select data-cuf="width" aria-label="Plotis">${WIDTH_F.map(([v, t]) => `<option value="${v}" ${wf === v ? 'selected' : ''}>${t}</option>`).join('')}</select>${N.KAT ? `<select data-cuf="src" aria-label="Šaltinis">${[['', 'Visi baldai'], ['kat', 'Kainų katalogas (LT kainos)'], ['own', 'Be kainų katalogo']].map(([v, t]) => `<option value="${v}" ${sf === v ? 'selected' : ''}>${t}</option>`).join('')}</select>` : ''}`;
