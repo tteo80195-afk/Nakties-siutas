@@ -3,11 +3,15 @@
      'wall' (ir 'hatch' sienoje) – plokštė su tokia pat apdaila kaip kambario siena ir plonu šešėliniu tarpu.
      Viešoji pusė – ne slapto kambario pusė (D.rp / D.rn – kambariai +z / −z pusėje, b-build.js buildOpenings).
      Grindų liukas (r.hatch): dangtis aukšto virš kambario grindyse (ta pati grindų danga), lubose – liuko rėmas, kambaryje – kopėčios. */
-  function buildSecretDoor(grp, o, D, p, dt) {
+  function buildSecretDoor(grp0, o, D, p, dt) {
     const kind = dt.secret;
     if (!kind) return false;
     const w = D.w, h = D.h, t = D.t;
+    // N2: maskuotė – ant vyrių (ties −x kraštu), kad ėjimo režime atsidarytų (E arba „Atidaryti“) – e-view.js _doorsTick
+    const pv = new T.Group(), grp = new T.Group();
+    pv.position.set(-w / 2, 0, 0); grp.position.set(w / 2, 0, 0); pv.add(grp); grp0.add(pv);
     const ss = D.rp && D.rp.secret ? 1 : D.rn && D.rn.secret ? -1 : 1, ps = -ss; // slapta / viešoji pusė (+z = plano n)
+    pv.userData.doorPivot = { base: 0, dir: ps, secret: o.id };
     const pub = ps > 0 ? D.rp : D.rn, sec = ps > 0 ? D.rn : D.rp;
     const pubM = pub ? matOf(wallMatId(pub)) : matOf('paint-white'), secM = sec ? matOf(wallMatId(sec)) : plain('#e8e6e0');
     const zb = (a, b) => [Math.min(a, b), Math.max(a, b)];

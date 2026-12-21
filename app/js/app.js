@@ -112,6 +112,7 @@
         this.v3 = new N.View3D($('#v3c'), {
           onPick: (sel) => this.pick3d(sel),
           onWalk: (x, y, level, yaw) => this.onWalk(x, y, level, yaw),
+          onNear: (k) => { const h = $('#v3hint'); if (!h || !this.walking) return; if (k === 'secret') { h.textContent = N.t('E (arba spustelėkite) – atidaryti slaptas duris'); h.hidden = false; } else if (h.textContent === N.t('E (arba spustelėkite) – atidaryti slaptas duris')) h.hidden = true; }, // N2
           onFreed: (auto) => this.toast(auto ? N.t('Įstrigote – perkėlėme į artimiausią laisvą vietą') : N.t('Perkelta į artimiausią laisvą vietą')), // J3
           // E2: kameros tipas pakeistas pačiame 3D (Esc, išsaugotas vaizdas) – sąsaja seka
           onCamType: (t) => { if (t === 'top') { if (this.walking) this.stopWalk(); } else if (!this.walking) this._walkUI(); if (N.Shell && N.Shell.renderCam) N.Shell.renderCam(); },

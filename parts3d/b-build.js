@@ -554,10 +554,20 @@
       } catch (e) { console.error('Anga', e); }
       // sujungiame pagal medžiagą – mažiau piešimo kvietimų
       try {
+        // V8 / N2: durų varčios (doorPivot) sujungiamos atskirai ir lieka ant vyrių – ėjimo režime jos atsidaro (e-view.js _doorsTick)
+        const pivots = grp.children.filter((c) => c.userData && c.userData.doorPivot);
+        pivots.forEach((pv) => grp.remove(pv));
         const parts = mergeByMaterial(grp);
         grp.traverse((m) => { if (m.isMesh && !m.userData.shared) m.geometry.dispose(); });
         grp.clear();
         for (const pt of parts) grp.add(new T.Mesh(pt.geo, pt.mat));
+        for (const pv of pivots) {
+          const pp = mergeByMaterial(pv);
+          pv.traverse((m) => { if (m.isMesh && !m.userData.shared) m.geometry.dispose(); });
+          pv.clear();
+          for (const pt of pp) pv.add(new T.Mesh(pt.geo, pt.mat));
+          grp.add(pv);
+        }
       } catch (e) { console.error('Angos sujungimas', e); }
       grp.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material.transparent; m.receiveShadow = true; m.userData.disposable = !m.userData.shared; } });
       Object.assign(grp.userData, { stage: 'openings', level: li, part: 'opening', pick: { kind: 'opening', id: o.id } });

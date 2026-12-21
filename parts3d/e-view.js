@@ -97,6 +97,8 @@
         const push = (s0, s1) => { if (s1 - s0 > 1) segs.push({ a: [w.a[0] + u[0] * s0, w.a[1] + u[1] * s0], b: [w.a[0] + u[0] * s1, w.a[1] + u[1] * s1], r: w.t / 2 }); };
         for (const gp of gaps) { push(s, gp[0]); s = Math.max(s, gp[1]); }
         push(s, Lw);
+        // N2: slaptos durys (lentyna, plokštė, veidrodis) – uždarytos nepraleidžia; atidarius (E) atkarpa išjungiama (_collide: this._openDoors)
+        for (const at of dz) { const dt = N.DOOR_TYPES && (N.DOOR_TYPES[at.o.cat] || N.DOOR_TYPES[at.o.type]); if (!dt || !dt.secret) continue; const s0 = at.along - at.o.w / 2, s1 = at.along + at.o.w / 2; segs.push({ a: [w.a[0] + u[0] * s0, w.a[1] + u[1] * s0], b: [w.a[0] + u[0] * s1, w.a[1] + u[1] * s1], r: w.t / 2, door: at.o.id }); }
       }
       // V4: baldai – kliūtys (stačiakampiai pagal daikto matmenis ir posūkį): ne kilimai, ne laiptai, ne lubiniai / aukštai pakabinti, ne lauko
       const boxes = [];
@@ -760,6 +762,7 @@
       for (let k = 0; k < 3; k++) {
         for (const b of wd.boxes || []) { const q = boxPush(b, x, y, 20); if (q) { x = q[0]; y = q[1]; } }
         for (const s of wd.segs) {
+          if (s.door && this._openDoors && this._openDoors.has(s.door)) continue;
           const pr = G.proj(s.a, s.b, [x, y]);
           const lim = s.r + R;
           if (pr.d < lim) {
@@ -920,7 +923,7 @@
       [nx, ny] = this._collide(nx, ny, w.level);
       // V1: joks stūmimas (pvz. iš baldo prie sienos) negali perkelti per sienos ašį
       const wd = this.wd && this.wd.get(w.level);
-      if (wd && wd.segs.some((sg) => segDist([w.x, w.y], [nx, ny], sg.a, sg.b) < 0.5)) return false;
+      if (wd && wd.segs.some((sg) => !(sg.door && this._openDoors && this._openDoors.has(sg.door)) && segDist([w.x, w.y], [nx, ny], sg.a, sg.b) < 0.5)) return false;
       const fl = this._floorAt(nx, ny, w.level);
       if (fl.y - w.fy >= 0.6) return false;
       if (w.path && fl.level !== w.level) return false; // V3: maršrutu į kitą aukštą neužlipama netyčia
@@ -950,6 +953,7 @@
       const x0 = Math.min(a[0], b[0]) - 80, x1 = Math.max(a[0], b[0]) + 80, y0 = Math.min(a[1], b[1]) - 80, y1 = Math.max(a[1], b[1]) + 80;
       for (const s of wd.segs) {
         if (Math.max(s.a[0], s.b[0]) < x0 || Math.min(s.a[0], s.b[0]) > x1 || Math.max(s.a[1], s.b[1]) < y0 || Math.min(s.a[1], s.b[1]) > y1) continue;
+        if (s.door && this._openDoors && this._openDoors.has(s.door)) continue;
         if (segDist(a, b, s.a, s.b) < s.r + R) return false;
       }
       if (!this._noBox) for (const bx of wd.boxes || []) if (boxHit(bx, a, b, Math.min(R, 20) - 2)) return false;
@@ -1008,6 +1012,11 @@
     _walkClick(e) {
       const h = this._ray(e, true);
       if (!h) return;
+      // N2: spustelėta slaptų durų maskuotė (lentyna ir pan.) arti – atidaroma / uždaroma
+      for (let o = h.object; o && o !== this.root; o = o.parent) {
+        const pv = o.userData && o.userData.doorPivot;
+        if (pv && pv.secret && this.ctx && this.ctx._doors && h.distance < 3) { const d = this.ctx._doors.find((q) => q.o === o); if (d) { d.force = d.cur > 0.5 ? 0 : 1; this.dirty = true; return; } }
+      }
       const p = h.point.clone();
       let up = 1;
       if (h.face) { const nn = h.face.normal.clone().transformDirection(h.object.matrixWorld); up = nn.y; }
@@ -1102,19 +1111,27 @@
       if (!ctx) return;
       if (!ctx._doors) {
         ctx._doors = [];
+        this.root.traverse((o) => {
+          // A (apdaila-3d2.js): sukama knygų lentyna – userData.secretLeaf, vaikas pv sukasi apie vyrių ašį (pv.userData.sign)
+          if (o.userData.secretLeaf && o.children[0] && !o.children[0].userData.doorPivot) { const pv = o.children[0]; pv.userData.doorPivot = { base: pv.rotation.y, dir: pv.userData.sign || 1, secret: o.userData.secretLeaf.id }; }
+        });
         this.root.traverse((o) => { if (o.userData.doorPivot) { o.updateMatrixWorld(true); const p = new T.Vector3(); o.getWorldPosition(p); ctx._doors.push({ o, p, cur: 0, force: null }); } });
       }
       const walk = this.mode === 'walk' && this.walk.placed, w = this.walk;
-      let moved = false;
+      let moved = false, nearSec = null;
       for (const d of ctx._doors) {
         const near = walk && Math.abs(d.p.y - w.fy) < 1.5 && Math.hypot(d.p.x * 100 - w.x, d.p.z * 100 - w.y) < 130;
-        const want = !walk ? 0 : d.force != null ? d.force : near ? 1 : 0;
+        const sec = d.o.userData.doorPivot.secret;
+        if (sec && near && d.cur < 0.5 && d.force !== 1) nearSec = sec;
+        const want = !walk ? 0 : d.force != null ? d.force : near && !sec ? 1 : 0; // slaptos – tik E / „Atidaryti“
+        if (sec) { this._openDoors = this._openDoors || new Set(); if (d.cur > 0.6) this._openDoors.add(sec); else this._openDoors.delete(sec); }
         if (Math.abs(want - d.cur) < 1e-3) continue;
         d.cur += Math.sign(want - d.cur) * Math.min(Math.abs(want - d.cur), dt * 2.2);
         const e = d.cur * d.cur * (3 - 2 * d.cur), pv = d.o.userData.doorPivot;
         d.o.rotation.y = pv.base + pv.dir * e * 1.45 * (1 - Math.min(1, Math.abs(pv.base) / 1.45));
         moved = true;
       }
+      if (nearSec !== (this._nearSec || null)) { this._nearSec = nearSec; if (this.opts.onNear) { try { this.opts.onNear(nearSec ? 'secret' : null); } catch (e) { console.error(e); } } } // N2: „E – atidaryti“
       if (moved) this.dirty = true;
       else if (this._doorsMoved) this._shDirty = true; // judėjimas baigtas – šešėliai perpiešiami vieną kartą
       this._doorsMoved = moved;
