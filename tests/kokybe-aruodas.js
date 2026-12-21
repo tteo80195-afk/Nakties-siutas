@@ -74,8 +74,14 @@ const R = L.checker('kokybe-aruodas');
   R.chk(nD > 0 && !dBad.length, `(D) pakeitus vonios plotį gretimi kambariai nesideformuoja: blogai ${dBad.length} / ${nD}`, 'FABLE-B', dBad.join(' | '));
   R.chk(nE > 0 && !eBad.length, `(E) ištrynus kambarį baldai ir šviestuvai pašalinami: blogai ${eBad.length} / ${nE}`, 'FABLE-B', eBad.join(' | '));
   // V – arkinis langas, vitrinos > 4 m
-  const vv = await pg.evaluate(() => { const W = N.WIN_TYPES || N.WIN_STYLES || {}, t = JSON.stringify(W).toLowerCase(); const maxW = Math.max(0, ...Object.values(W).map((x) => (x && (x.maxW || x.wMax || x.w)) || 0), (N.WIN_MAX && N.WIN_MAX.w) || 0); // N.WIN_MAX – programos lango pločio riba return { arch: /ark|arch/.test(t + JSON.stringify(Object.keys(W))), maxW }; });
-  R.chk(vv.arch, `(V) arkinis langas yra langų tipuose`, 'VARIANTAI', vv);
+  const vv = await pg.evaluate(async () => {
+    const W = N.WIN_TYPES || N.WIN_STYLES || {}, maxW = Math.max(0, ...Object.values(W).map((x) => (x && (x.maxW || x.wMax || x.w)) || 0), (N.WIN_MAX && N.WIN_MAX.w) || 0);
+    // arkinis langas – o.arch (N.Arch, p-architektura-formos.js): įjungiama, tikrinama, ar priimta ir ar keičiasi kaina
+    const p = N.App.p, o = p.openings.find((x) => x.kind === 'window'); let arch = false, eur = 0;
+    if (o && N.Arch && N.Arch.on) { const pr0 = N.Shell.price().total; o.arch = true; N.App.commit(); await new Promise((r) => setTimeout(r, 1200)); const o2 = N.App.p.openings.find((x) => x.id === o.id); arch = !!(o2 && N.Arch.on(o2)); eur = Math.round(N.Shell.price().total - pr0); }
+    return { arch, eur, maxW };
+  });
+  R.chk(vv.arch, `(V) arkinis langas: įjungiamas (o.arch), kaina ${vv.eur > 0 ? '+' : ''}${vv.eur} €`, 'VARIANTAI', vv);
   R.chk(vv.maxW > 400, `(V) vitrinos > 4 m pločio (didžiausias langų tipo plotis ${vv.maxW} cm)`, 'VARIANTAI', vv);
   console.log(`A: ${ab.nA} mansardinių, B: ${ab.nB} su keliais stogais, D: ${nD}, E: ${nE}; ${Math.round((Date.now() - t0) / 1000)} s`);
   R.summary();
