@@ -121,10 +121,48 @@
     m.userData.cached = true;
     return (MAT[k] = m);
   }
-  const barkMat = (col) => {
-    const key = 'bark' + (col || '');
+  /** Žievės tekstūra ir normal žemėlapis (iš aukščio, Sobel): 'oak' – išilginiai plyšiai, 'birch' – balta su juodais brūkšniais, 'pine' – rusvos plokštelės. */
+  const BT = {};
+  function barkTex(kind) {
+    if (BT[kind]) return BT[kind];
+    const W = 128, H = 256, hc = document.createElement('canvas'); hc.width = W; hc.height = H; const g = hc.getContext('2d'), r = rng(kind.length * 17 + 3);
+    const cc = document.createElement('canvas'); cc.width = W; cc.height = H; const c = cc.getContext('2d');
+    g.fillStyle = '#808080'; g.fillRect(0, 0, W, H);
+    if (kind === 'birch') {
+      c.fillStyle = '#ebe8e1'; c.fillRect(0, 0, W, H);
+      for (let i = 0; i < 70; i++) { const x = r() * W, y = r() * H, w = 6 + r() * 26, h = 1.5 + r() * 3.5; c.fillStyle = `rgba(30,28,26,${0.6 + r() * 0.4})`; c.fillRect(x, y, w, h); c.fillRect(x - W, y, w, h); g.fillStyle = '#404040'; g.fillRect(x, y, w, h); g.fillRect(x - W, y, w, h); }
+      for (let i = 0; i < 400; i++) { c.fillStyle = `rgba(180,170,150,${r() * 0.3})`; c.fillRect(r() * W, r() * H, 1 + r() * 3, 1); }
+    } else if (kind === 'pine') {
+      c.fillStyle = '#9a5a3a'; c.fillRect(0, 0, W, H);
+      for (let i = 0; i < 160; i++) { const x = r() * W, y = r() * H, w = 10 + r() * 18, h = 14 + r() * 26, l = 0.75 + r() * 0.5; c.fillStyle = `rgb(${Math.round(170 * l)},${Math.round(98 * l)},${Math.round(62 * l)})`; c.fillRect(x, y, w, h); c.fillRect(x - W, y, w, h); const gv = Math.round(150 + r() * 60); g.fillStyle = `rgb(${gv},${gv},${gv})`; g.fillRect(x + 1, y + 1, w - 2, h - 2); g.fillRect(x + 1 - W, y + 1, w - 2, h - 2); }
+      c.strokeStyle = 'rgba(50,30,20,0.7)'; for (let i = 0; i < 60; i++) { const x = r() * W; c.lineWidth = 1 + r() * 2; c.beginPath(); c.moveTo(x, r() * H); c.lineTo(x + (r() - 0.5) * 6, r() * H); c.stroke(); }
+    } else {
+      c.fillStyle = '#6b5a4a'; c.fillRect(0, 0, W, H);
+      for (let i = 0; i < 90; i++) { // išilginiai plyšiai
+        let x = r() * W; const w = 2 + r() * 4, l = 0.6 + r() * 0.5; c.strokeStyle = `rgb(${Math.round(60 * l)},${Math.round(50 * l)},${Math.round(40 * l)})`; c.lineWidth = w; g.strokeStyle = '#303030'; g.lineWidth = w;
+        let y = r() * H; const L = 40 + r() * 140; c.beginPath(); g.beginPath(); c.moveTo(x, y); g.moveTo(x, y);
+        for (let k = 0; k < 8; k++) { x += (r() - 0.5) * 8; y += L / 8; c.lineTo(x, y); g.lineTo(x, y); } c.stroke(); g.stroke();
+      }
+      for (let i = 0; i < 600; i++) { c.fillStyle = `rgba(${150 + r() * 60},${130 + r() * 50},${100 + r() * 40},${r() * 0.25})`; c.fillRect(r() * W, r() * H, 2 + r() * 4, 2 + r() * 6); }
+    }
+    // normal žemėlapis iš aukščio
+    const hd = g.getImageData(0, 0, W, H).data, nc = document.createElement('canvas'); nc.width = W; nc.height = H; const nx = nc.getContext('2d'), nd = nx.createImageData(W, H);
+    const Hh = (x, y) => hd[(((y + H) % H) * W + ((x + W) % W)) * 4] / 255;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const dx = (Hh(x + 1, y) - Hh(x - 1, y)) * 2.5, dy = (Hh(x, y + 1) - Hh(x, y - 1)) * 2.5, l = Math.hypot(dx, dy, 1), k = (y * W + x) * 4;
+      nd.data[k] = (-dx / l * 0.5 + 0.5) * 255; nd.data[k + 1] = (dy / l * 0.5 + 0.5) * 255; nd.data[k + 2] = (1 / l * 0.5 + 0.5) * 255; nd.data[k + 3] = 255;
+    }
+    nx.putImageData(nd, 0, 0);
+    const map = new T.CanvasTexture(cc), nrm = new T.CanvasTexture(nc);
+    [map, nrm].forEach((t) => { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(kind === 'pine' ? 2 : 1, 0.45); t.anisotropy = 4; });
+    map.colorSpace = T.SRGBColorSpace;
+    return (BT[kind] = { map, nrm });
+  }
+  const barkMat = (col, sp) => {
+    const kind = sp === 'berzas' ? 'birch' : sp === 'pusis' ? 'pine' : 'oak', key = 'bark' + kind;
     if (MAT[key]) return MAT[key];
-    const m = new T.MeshStandardMaterial({ color: col || '#5f5144', roughness: 0.95, vertexColors: true });
+    const bt = barkTex(kind);
+    const m = new T.MeshStandardMaterial({ color: '#ffffff', map: bt.map, normalMap: bt.nrm, normalScale: new T.Vector2(1.2, 1.2), roughness: 0.92, vertexColors: true });
     // žievei instancijos (lapų) spalva netaikoma
     m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#if defined( USE_COLOR )\n vColor = vec3( 1.0 ); vColor *= color.xyz;\n#endif'); };
     m.customProgramCacheKey = () => 'gl-bark';
@@ -277,7 +315,7 @@
     const g = g0.clone(); g.clearGroups(); g.addGroup(0, cut, 0); g.addGroup(cut, ib.length - cut, 1);
     return (GEO[k] = g);
   }
-  function spMat(sp, wind) { const S = SP[sp], f = foliageMat(S.leaf, S.tex(), wind); return S.noBark ? f : [barkMat(S.bark), f]; }
+  function spMat(sp, wind) { const S = SP[sp], f = foliageMat(S.leaf, S.tex(), wind); return S.noBark ? f : [barkMat(S.bark, sp), f]; }
   function impGeo(kind) {
     const k = 'i' + kind; if (GEO[k]) return GEO[k];
     const G = new Geo(), H = [10.6, 8.0, 9.2, 11.0][kind], W = [2.4, 3.2, 2.0, 2.6][kind];
