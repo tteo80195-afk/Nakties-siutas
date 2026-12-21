@@ -30,6 +30,24 @@
       const V = (q, zcm) => new T.Vector3(M(q[0]), M(zcm), M(q[1]));
       const meta = { stage: 'found', level: r.fromLevel, part: 'ramp' };
       const b = new Batch();
+      if (r.inside) { // vidinė nuovaža: nuožulni plokštė su šonais iki apatinių grindų (be sienučių, kaukės ir vartų)
+        const sl = matOf('raw-slab'), cc = matOf('raw-concrete');
+        for (let i = 0; i < pts.length - 1; i++) {
+          const j = i + 1, nL = new T.Vector3(L1[i][0] - R1[i][0], 0, L1[i][1] - R1[i][1]).normalize();
+          b.poly(meta, sl, [V(L1[i], zs[i]), V(R1[i], zs[i]), V(R1[j], zs[j]), V(L1[j], zs[j])], UP);
+          b.poly(meta, cc, [V(L1[i], pr.zBot), V(L1[j], pr.zBot), V(L1[j], zs[j]), V(L1[i], zs[i])], nL);
+          b.poly(meta, cc, [V(R1[i], pr.zBot), V(R1[j], pr.zBot), V(R1[j], zs[j]), V(R1[i], zs[i])], nL.clone().negate());
+        }
+        const e = pts.length - 1, tE = new T.Vector3(pts[e][0] - pts[e - 1][0], 0, pts[e][1] - pts[e - 1][1]).normalize();
+        b.poly(meta, cc, [V(L1[e], pr.zBot), V(R1[e], pr.zBot), V(R1[e], zs[e]), V(L1[e], zs[e])], tE);
+        const grp = new T.Group();
+        b.build(grp);
+        grp.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+        Object.assign(grp.userData, meta, { pick: { kind: 'ramp', id: r.id, level: r.toLevel }, ramp: r.id });
+        root.add(grp); ctx.pick.set(r.id, grp);
+        n++;
+        continue;
+      }
       const conc = matOf('raw-concrete'), slab = matOf('raw-slab'), metal = plain('#3d4146', { roughness: 0.4, metalness: 0.6 });
       const H3 = (a, c) => { const d = [c[0] - a[0], c[1] - a[1]], L = Math.hypot(d[0], d[1]) || 1; return new T.Vector3(d[0] / L, 0, d[1] / L); };
       for (let i = 0; i < pts.length - 1; i++) {

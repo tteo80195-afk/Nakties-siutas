@@ -420,7 +420,8 @@
     const prev = LVL(p, li - 1);
     const holesIn = (r, list) => list.filter((h) => G.inPoly(G.centroid(h), r.pts));
     for (const r of rooms) {
-      const hb = holesIn(r, below);
+      const rh = N.Nuovaza && N.Nuovaza.holesIn ? N.Nuovaza.holesIn(p, li - 1, r.pts) : []; // vidinės nuovažos anga
+      const hb = holesIn(r, below).concat(rh);
       const pick = { kind: 'room', id: r.id };
       // E13b (b5-erdves.js): tuštuma – be grindų ir perdangos (lieka tik lubos aukščiau); neįrengta pastogė – tik perdanga, be apdailos ir lubų
       const isV = N.isVoid && N.isVoid(r), isA = N.isAttic && N.isAttic(r);
@@ -437,7 +438,7 @@
       if (li === 0) { y0 = -0.3; y1 = 0.0; st = 'found'; }
       else if (li < 0) { y0 = M(z0) - 0.25; y1 = M(z0); st = 'found'; }
       else { y0 = M(z0 - (prev.slab || 30)); y1 = M(z0); st = 'slab:' + li; }
-      const sl = new T.Mesh(slabGeo(r.pts, y0, y1, li > 0 ? hb : []), matOf('raw-slab'));
+      const sl = new T.Mesh(slabGeo(r.pts, y0, y1, li > 0 ? hb : rh), matOf('raw-slab'));
       sl.receiveShadow = true; sl.castShadow = li > 0;
       Object.assign(sl.userData, { stage: st, level: li, part: 'slab', pick, disposable: true });
       root.add(sl);

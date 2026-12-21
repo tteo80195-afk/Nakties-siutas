@@ -32,7 +32,7 @@
       wallProps: { type: 'object', def: {}, since: 2, note: 'raktas w:<A>|<B|ext>:<n> arba m:<sienos id> → { asm?, set?: { sluoksnis: mm }, bearing?: true }' },
       supports: { type: 'array', since: 2, note: '{ id, kind: beam|column, level, a, b | x, y, product, slab } (S1)' },
       bearing: { type: 'array', note: 'T34: laikančiomis pažymėtos linijos { level, a, b } (S1)' },
-      ramps: { type: 'array', since: 2, note: 'E3.4: nuovažos { id, type: straight|turn90|curved|zigzag, fromLevel (−2|−1), toLevel (−1|0), pts [[x,y]] ašis nuo apačios (namo) į viršų, width cm; x, y, dir, len, len2, side, rad, ang, legs – parametrai (app/js/nuovaza.js) }; neprivalomas' },
+      ramps: { type: 'array', since: 2, note: 'E3.4: nuovažos { id, type: straight|turn90|curved|zigzag, fromLevel (−2|−1), toLevel (−1|0), pts [[x,y]] ašis nuo apačios (namo) į viršų, width cm; x, y, dir, len, len2, side, rad, ang, legs – parametrai; inside: true – vidinė nuovaža tarp aukštų (fromLevel L−1 → toLevel L, perdangoje anga) (app/js/nuovaza.js) }; neprivalomas' },
       views: { type: 'array', note: 'E2: išsaugoti kameros vaizdai [{ name, type: top | third | first, pos: [x, y, h], target: [x, y, h], level? }] – plano cm, h – aukštis cm; neprivalomas (nėra – nėra vaizdų); sąmatos nekeičia' },
       ui: { type: 'object', def: { version: 'simple' }, note: 'E1.3: sąsajos versija { version: simple | builder } (ui-start.js; builder = statybininko režimas N.Pro); sąmatos nekeičia' },
     },
