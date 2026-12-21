@@ -231,6 +231,8 @@ async function run() {
           const w = at.wall, len = N.G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / len, (w.b[1] - w.a[1]) / len], n = [-u[1], u[0]];
           for (const off of [at.o.w / 2 + 40, at.o.w / 2 + 90, -(at.o.w / 2 + 40), -(at.o.w / 2 + 90)]) {
             const s = at.along + off; if (s < 30 || s > len - 30) continue;
+            // taškas kitų tos pačios sienos durų angoje (durys arti viena kitos) – ten praeiti galima, tai ne siena
+            if (g.openings.some((q) => q !== at && q.wall === w && q.o.kind === 'door' && Math.abs(q.along - s) < q.o.w / 2 + 30)) continue;
             const c = [w.a[0] + u[0] * s, w.a[1] + u[1] * s];
             const A = [c[0] + n[0] * 45, c[1] + n[1] * 45], B = [c[0] - n[0] * 45, c[1] - n[1] * 45];
             const wk = v.walk; wk.level = li; wk.x = A[0]; wk.y = A[1]; wk.path = null; wk.fy = N.levelZ(p, li) / 100;

@@ -124,6 +124,24 @@
         const P = (lx, ly) => [it.x + lx * ux - ly * uy, it.y + lx * uy + ly * ux];
         for (const sx of [-1, 1]) segs.push({ a: P((sx * dd.w) / 2, -dd.d / 2 + 30), b: P((sx * dd.w) / 2, dd.d / 2 - 30), r: 2, stairSide: true });
       }
+      // Kokybė: į laiptų angą viršutiniame aukšte iš šono neįkrentama – angos kraštinės (išskyrus tą, prie kurios laiptai baigiasi) yra sienos
+      for (const it of p.items) {
+        if (it.level !== li - 1 || !N.ITEMS[it.cat] || !N.ITEMS[it.cat].stairs) continue;
+        const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a);
+        const P = (lx, ly) => [it.x + lx * ux - ly * uy, it.y + lx * uy + ly * ux];
+        const cs = [P(-dd.w / 2, -dd.d / 2), P(dd.w / 2, -dd.d / 2), P(dd.w / 2, dd.d / 2), P(-dd.w / 2, dd.d / 2)];
+        const sp = N.stairWorldPath ? N.stairWorldPath(it) : null, top = sp && sp[sp.length - 1];
+        for (let k = 0; k < 4; k++) {
+          const A = cs[k], B = cs[(k + 1) % 4];
+          if (top && G.proj(A, B, top).d < Math.min(dd.w, dd.d) * 0.45) continue; // išėjimo kraštinė
+          segs.push({ a: A, b: B, r: 2, stairSide: true });
+        }
+      }
+      // Kokybė: pro sklypo tvorą neišeinama (1 aukštas / žemė)
+      if (li === 0 && p.site && p.site.w > 0 && p.site.d > 0) {
+        const S = p.site, c4 = [[S.x, S.y], [S.x + S.w, S.y], [S.x + S.w, S.y + S.d], [S.x, S.y + S.d]];
+        for (let k = 0; k < 4; k++) segs.push({ a: c4[k], b: c4[(k + 1) % 4], r: 5, fence: true });
+      }
       // V3: laiptai (šio aukšto ir kylantys iš apačios) – „spustelėk ir eik“ maršrutui kliūtis (į kitą aukštą – tik paspaudus kitą aukštą)
       const sboxes = p.items.filter((it) => (it.level === li || it.level === li - 1) && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs).map((it) => { const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180; return { c: [it.x, it.y], u: [Math.cos(a), Math.sin(a)], hw: dd.w / 2, hd: dd.d / 2, id: it.id }; });
       W.set(li, { segs, doors, heads, boxes, sboxes, loops: g.loops, rooms: g.rooms, stairs: p.items.filter((it) => it.level === li && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs) });
@@ -660,7 +678,7 @@
         if (ent) { x = ent.x; y = ent.y; yaw = ent.yaw; rooms.length = 0; }
         let best = null;
         for (const r of rooms) { const a = Math.abs(G.area(r.pts)); if (!best || a > best.a) best = { r, a }; }
-        if (best) {
+        if (ent) { /* V10: jau parinkta prie lauko durų */ } else if (best) {
           let c = G.centroid(best.r.pts);
           if (!G.inPoly(c, best.r.pts)) { const b = G.bbox(best.r.pts); c = [b.x0 + 60, b.y0 + 60]; }
           // pasitraukiame nuo baldų centro į tuščią vietą
@@ -819,6 +837,7 @@
       if (w.vx == null) { w.vx = 0; w.vy = 0; w.spd = 0; }
       if (w.body == null) w.body = w.yaw;
       const lv0 = w.level, x0 = w.x, y0 = w.y;
+      let intent = null; // norima kryptis (klavišai) – kūnas sukasi į ją, ne į nuslydimą palei sieną (kitaip kūnas → kamera → kryptis „nuplaukia“)
       if (f || s) {
         w.path = null; // klavišai nutraukia „spustelėk ir eik“
         const run = w.keys.has('ShiftLeft') || w.keys.has('ShiftRight');
@@ -828,7 +847,7 @@
         // pagreitis: ~0,2 s iki ėjimo greičio, ~0,35 s iki bėgimo; staigus apsisukimas – greičiau (stabdymas + pagreitis)
         const acc = (run ? 1100 : 800) * dt, dvx = tx - w.vx, dvy = ty - w.vy, dl = Math.hypot(dvx, dvy);
         if (dl <= acc) { w.vx = tx; w.vy = ty; } else { w.vx += (dvx / dl) * acc; w.vy += (dvy / dl) * acc; }
-        w.lastIn = performance.now();
+        w.lastIn = performance.now(); intent = Math.atan2(ty, tx);
       } else if (w.spd > 0.5) {
         const dec = 700 * dt, v = Math.hypot(w.vx, w.vy), k = v > dec ? (v - dec) / v : 0; // ~0,2 s sustojimas (nebe „įkalta“)
         w.vx *= k; w.vy *= k;
@@ -844,7 +863,7 @@
       // kūno kryptis: trečiu asmeniu – į judėjimo kryptį (sklandžiai), pirmu – kaip žvilgsnis
       if (third) {
         if (w.spd > 15) {
-          const mv = Math.atan2(w.y - y0, w.x - x0);
+          const mv = intent != null ? intent : Math.atan2(w.y - y0, w.x - x0);
           let da = mv - w.body; da = Math.atan2(Math.sin(da), Math.cos(da));
           w.body += da * (1 - Math.exp(-dt * (w.spd > 250 ? 7 : 10)));
           moved = true;
@@ -853,7 +872,12 @@
       const tf = w.tfy != null ? w.tfy : this._floorAt(w.x, w.y, w.level).y;
       if (Math.abs(tf - w.fy) > 0.001) { w.fy += (tf - w.fy) * Math.min(1, dt * 12); moved = true; }
       else w.fy = tf;
-      if (w.level > lv0) this._stairTop(); // J5: užlipus – žvilgsnis į laisvą pusę, ne į sieną
+      if (w.level > lv0) { this._stairTop(); w.topChk = 3; } // J5: užlipus – žvilgsnis į laisvą pusę, ne į sieną
+      else if (w.topChk && !w.turn) { // J5: dar kartą – nulipus nuo paskutinės pakopos (iš tikros vietos), jei priekyje vis tiek siena
+        w.topChk -= dt;
+        if (w.topChk <= 0 || w.level !== lv0) w.topChk = 0;
+        else if (!this._onStairs(w.x, w.y, w.level - 1)) { w.topChk = 0; this._stairTop(true); }
+      }
       if (w.turn) { // J5: švelnus pasukimas (≈ 0,6 s); pajudinus pelę – nutraukiamas
         let da = w.turn.to - w.yaw; da = Math.atan2(Math.sin(da), Math.cos(da));
         w.turn.left -= dt; // modelio laiku – ir lėtuose kadruose pasisuka iki galo
@@ -871,21 +895,30 @@
       return moved;
     }
     /** J5: laiptų viršuje – jei priekyje < 1,2 m laisvos vietos, žvilgsnis sklandžiai pasukamas į laisviausią kryptį (arčiausiai dabartinės). */
-    _stairTop() {
+    _stairTop(here) {
       const w = this.walk, R = 26;
       // vertinama nuo laiptų viršutinio galo (ne nuo vietos, kur pasikeitė aukštas – ji dar laiptuose)
       let o = [w.x, w.y];
       const wl = this.wd && this.wd.get(w.level - 1);
       const st = wl && wl.stairs.find((it) => stairProgress(it, [w.x, w.y]) != null);
       const sp = st && N.stairWorldPath ? N.stairWorldPath(st) : null;
-      if (sp && sp.length >= 2) o = sp[sp.length - 1];
+      if (sp && sp.length >= 2) {
+        // ~0,5 m už paskutinės pakopos (aikštelėje), kad šoninės angos kraštinės netrukdytų vertinti krypčių
+        const e = sp[sp.length - 1], q = sp[sp.length - 2], L = Math.hypot(e[0] - q[0], e[1] - q[1]) || 1, o2 = [e[0] + ((e[0] - q[0]) / L) * 50, e[1] + ((e[1] - q[1]) / L) * 50];
+        o = this._clearPath(e, o2, w.level, 20) ? o2 : e;
+      }
+      if (here) o = [w.x, w.y];
       const free = (a, d) => this._clearPath(o, [o[0] + Math.cos(a) * d, o[1] + Math.sin(a) * d], w.level, R);
       const reach = (a) => { let d = 0; while (d < 320 && free(a, d + 20)) d += 20; return d; };
       if (reach(w.yaw) >= 200) return;
       // laisviausia kryptis (iki 3,2 m), mažesnis posūkis – geriau
       let best = null;
+      // atgal laiptais žemyn nesukama (anga – ne laisva vieta)
+      const back = sp && sp.length >= 2 ? Math.atan2(sp[sp.length - 2][1] - o[1], sp[sp.length - 2][0] - o[0]) : null;
       for (let i = -8; i < 8; i++) {
-        const a = w.yaw + i * (Math.PI / 8), r = reach(a), sc = r - 25 * Math.abs(i);
+        const a = w.yaw + i * (Math.PI / 8);
+        if (back != null && Math.cos(a - back) > 0.4) continue;
+        const r = reach(a), sc = r - 25 * Math.abs(i);
         if (r >= 120 && (!best || sc > best.sc)) best = { a, sc };
       }
       if (best) w.turn = { to: best.a, left: 0.9 };
