@@ -24152,7 +24152,7 @@ function isoMetal(color, o) {
   const LV = { low: 0, med: 1, high: 2 };
   const FS = `
     uniform vec3 top; uniform vec3 hor; uniform vec3 gnd; uniform vec3 sunDir; uniform vec3 sunCol;
-    uniform float sunDisc; uniform float glow; uniform float clouds; uniform float night; uniform float uT; uniform float uQ;
+    uniform float sunDisc; uniform float glow; uniform float clouds; uniform float night; uniform float uT; uniform float uQ; uniform float uOvc;
     varying vec3 vP;
     float h21(vec2 p){ p = fract(p * vec2(233.34, 851.73)); p += dot(p, p + 23.45); return fract(p.x * p.y); }
     float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -24170,7 +24170,8 @@ function isoMetal(color, o) {
       c += hor * 0.10 * exp(-hp * 16.0) * (1.0 - night);
       if (h < 0.0) c = mix(hor, gnd, smoothstep(0.0, 0.3, -h));
       // Mie aureolė
-      c += sunCol * glow * (0.07 * pow(sd, 3.0) + 0.22 * pow(sd, 14.0) + 0.55 * pow(sd, 160.0));
+      c += sunCol * glow * (0.07 * pow(sd, 3.0) + 0.22 * pow(sd, 14.0) + 0.55 * pow(sd, 160.0)) * (1.0 - 0.85 * uOvc);
+      c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))) * vec3(0.93, 0.96, 1.0), uOvc * 0.75) * (1.0 - 0.22 * uOvc); // apsiniaukę – pilkas, tamsesnis
       float cov = 0.0;
       if (h > 0.0 && clouds > 0.0) {
         vec2 wind = vec2(uT * 0.0045, uT * 0.0018);
@@ -24189,7 +24190,7 @@ function isoMetal(color, o) {
         float n = fbm(qw, oc);
         // kraštų erozija smulkiu triukšmu (Vid. / Aukšta) – „kamuoliniai“ kraštai vietoj suliejimų
         if (uQ > 0.5) { float er = fbm(qw * 3.7 + vec2(wind.y * 3.0, 1.3), 3.0); n -= (1.0 - smoothstep(0.45, 0.75, n)) * (er - 0.45) * 0.22; }
-        float thr = 0.58 - 0.24 * clouds;
+        float thr = 0.58 - 0.24 * clouds - 0.3 * uOvc;
         cov = smoothstep(thr, thr + 0.07, n) * smoothstep(0.0, 0.09, h);
         if (cov > 0.002) {
           vec2 st = normalize(sunDir.xz + vec2(1e-4)) * 0.16 * (1.0 - 0.6 * sunDir.y);
@@ -24199,13 +24200,14 @@ function isoMetal(color, o) {
           float lit = clamp(0.6 - occ * 9.0, 0.0, 1.0);
           float thick = smoothstep(thr, thr + 0.3, n);
           vec3 shadowC = mix(hor * 0.8, vec3(0.5, 0.56, 0.68), 0.6) * (0.98 - 0.3 * thick);
-          vec3 litC = vec3(1.07, 1.05, 1.02);
+          vec3 litC = mix(vec3(1.07, 1.05, 1.02), vec3(0.78, 0.8, 0.84), uOvc);
           vec3 cc = mix(shadowC, litC, lit);
           cc *= mix(vec3(1.0), sunCol, 0.25 + 0.4 * glow * 0.4);
           cc += sunCol * glow * pow(sd, 9.0) * (1.0 - thick) * 0.8; // sidabrinis kraštas
           cc = mix(cc, mix(top, hor, 0.5) * 0.55 + sunCol * glow * 0.6 * pow(sd, 6.0), night * 0.92); // naktį – tamsūs, mėnulio pusėje šviesesni kraštai
           float hz = smoothstep(0.0, 0.22, h);
           cc = mix(mix(hor, cc, 0.45), cc, hz); // prie horizonto – miglotesni
+          cc = mix(cc, vec3(dot(cc, vec3(0.3, 0.59, 0.11))) * vec3(0.86, 0.88, 0.92), uOvc * 0.6); // apsiniaukę – tolygesni pilki debesys
           c = mix(c, cc, cov * 0.96);
         }
       }
@@ -24215,7 +24217,7 @@ function isoMetal(color, o) {
         float st = step(0.985, sr) * smoothstep(0.42, 0.05, length(fract(sq) - 0.5)) * (0.4 + 0.6 * h21(si + 7.0)) * (0.75 + 0.25 * sin(uT * 2.0 + sr * 60.0));
         c += vec3(0.85, 0.9, 1.0) * st * smoothstep(0.3, 0.9, night) * smoothstep(0.0, 0.15, h) * (1.0 - cov) * 1.4;
       }
-      if (sunDisc > 0.0) c = mix(c, sunCol * sunDisc, smoothstep(0.99975, 0.99987, sdr) * (1.0 - cov));
+      if (sunDisc > 0.0) c = mix(c, sunCol * sunDisc, smoothstep(0.99975, 0.99987, sdr) * (1.0 - cov) * (1.0 - uOvc));
       c += (h21(gl_FragCoord.xy + fract(uT)) - 0.5) / 255.0;
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
@@ -24226,7 +24228,7 @@ function isoMetal(color, o) {
     if (N.GL_DANGUS_OFF || !view.sky || !view.sky.material || !view.sky.material.uniforms) return false;
     const m = view.sky.material, u = m.uniforms;
     if (m.userData.glL === 1) return true;
-    u.uT = { value: 0 }; u.uQ = { value: LV[view.gfxLevel] != null ? LV[view.gfxLevel] : 1 };
+    u.uT = { value: 0 }; u.uOvc = { value: 0 }; u.uQ = { value: LV[view.gfxLevel] != null ? LV[view.gfxLevel] : 1 };
     m.fragmentShader = FS; m.userData.glL = 1; m.needsUpdate = true;
     return true;
   }
@@ -24476,14 +24478,14 @@ function isoMetal(color, o) {
   /* ---------- medžiagos (talpykloje; vėjas – onBeforeCompile) ---------- */
   const MAT = {};
   // lapų peršvietimas prieš saulę (atmosferos „translucency“): uSunDir / uSunCol atnaujinami kas kadrą
-  const SUN = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(1, 1, 1) } };
+  const SUN = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(1, 1, 1) }, uSnow: { value: 0 } };
   function foliageMat(key, map, wind) {
     const k = key + (wind ? 'w' : '');
     if (MAT[k]) return MAT[k];
     const m = new T.MeshStandardMaterial({ map, alphaTest: 0.42, side: T.DoubleSide, roughness: 0.85, metalness: 0, vertexColors: true });
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uT = U.uT; sh.uniforms.uSunDir = SUN.uSunDir; sh.uniforms.uSunCol = SUN.uSunCol;
-      sh.vertexShader = 'uniform float uT;\nattribute float aw;\nvarying vec3 vWpT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      sh.uniforms.uT = U.uT; sh.uniforms.uSunDir = SUN.uSunDir; sh.uniforms.uSunCol = SUN.uSunCol; sh.uniforms.uSnow = SUN.uSnow;
+      sh.vertexShader = 'uniform float uT;\nattribute float aw;\nvarying vec3 vWpT;\nvarying float vUpN;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
           ${wind ? `#ifdef USE_INSTANCING
           { float ph = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.23; float wy = max(0.0, position.y - 1.6) * aw * 0.5;
             transformed.x += (sin(uT * 1.3 + ph + position.y * 0.4) * 0.6 + sin(uT * 3.1 + ph * 2.0 + position.z) * 0.25) * 0.05 * wy;
@@ -24493,10 +24495,17 @@ function isoMetal(color, o) {
             #ifdef USE_INSTANCING
             wq = instanceMatrix * wq;
             #endif
-            vWpT = (modelMatrix * wq).xyz; }`);
-      sh.fragmentShader = 'uniform vec3 uSunDir; uniform vec3 uSunCol; varying vec3 vWpT;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
+            vWpT = (modelMatrix * wq).xyz;
+            vec4 nq = vec4(normal, 0.0);
+            #ifdef USE_INSTANCING
+            nq = instanceMatrix * nq;
+            #endif
+            vUpN = normalize((modelMatrix * nq).xyz).y; }`);
+      sh.fragmentShader = 'uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSnow; varying vec3 vWpT; varying float vUpN;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
           { vec3 vd = normalize(vWpT - cameraPosition); float tr = pow(max(0.0, dot(vd, uSunDir)), 5.0);
-            outgoingLight += diffuseColor.rgb * uSunCol * (0.08 + 0.55 * tr); }
+            outgoingLight += diffuseColor.rgb * uSunCol * (0.08 + 0.55 * tr);
+            float sn = uSnow * smoothstep(0.15, 0.6, vUpN) * (0.75 + 0.25 * fract(sin(dot(floor(vWpT.xz * 7.0), vec2(12.9, 78.2))) * 43758.5));
+            outgoingLight = mix(outgoingLight, vec3(0.86, 0.89, 0.93) * (0.55 + 0.45 * max(0.0, vUpN)) * (totalDiffuse.r + totalDiffuse.g + totalDiffuse.b + 0.6) / 2.2, sn * 0.9); }
           #include <opaque_fragment>`);
     };
     m.customProgramCacheKey = () => 'gl-foliage' + (wind ? '-wind' : '');
@@ -24723,7 +24732,8 @@ function isoMetal(color, o) {
   /** Kitiems GRAFIKA-L failams (kaimynų sodai): list – { x, y, z (m), rot, s, k: 1 lapuotis / 0 eglė / 2 krūmas, c: T.Color }; grąžina InstancedMesh'us (nepridėtus). */
   function plant(view, list) {
     const lv = LVQ[view.gfxLevel] || LVQ.med, out = [], n = lv.cards, m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), sc = new T.Vector3(), ps = new T.Vector3();
-    const by = {}; list.forEach((t) => { const sp = SP[t.k] ? t.k : SP_NUM[t.k]; if (sp) (by[sp] = by[sp] || []).push(t); });
+    const LOWMAP = { berzas: 'azuolas', obelis: 'azuolas', pusis: 'egle' }; // Žema: mažiau rūšių – mažiau piešimo kvietimų
+    const by = {}; list.forEach((t) => { let sp = SP[t.k] ? t.k : SP_NUM[t.k]; if (sp && view.gfxLevel === 'low' && LOWMAP[sp]) sp = LOWMAP[sp]; if (sp) (by[sp] = by[sp] || []).push(t); });
     Object.keys(by).forEach((sp) => {
       const L = by[sp], S = SP[sp];
       const im = new T.InstancedMesh(spGeo(sp, n), spMat(sp, lv.wind), L.length);
@@ -24797,7 +24807,8 @@ function isoMetal(color, o) {
     const groups = { near: {}, mid: {}, far: {}, b: [] }, r = rng(data.length * 13 + 5);
     data.forEach((t) => {
       const dd = Math.hypot(t.p.x - cx, t.p.z - cz), near = dd < lv.near, mid = !near && dd < lv.near * (lv.mid || 1); // vidutinis LOD išjungtas (kvietimų biudžetas), paliekamas parametras
-      if (near) (groups.near[t.sp] = groups.near[t.sp] || []).push(t); else if (mid) (groups.mid[t.sp] = groups.mid[t.sp] || []).push(t); else (groups.far[t.sp] = groups.far[t.sp] || []).push(t);
+      const fsp = view.gfxLevel === 'low' ? ({ berzas: 'azuolas', obelis: 'azuolas', pusis: 'egle' }[t.sp] || t.sp) : t.sp; // Žema: 2 impostorių rūšys
+      if (near) (groups.near[t.sp] = groups.near[t.sp] || []).push(t); else if (mid) (groups.mid[t.sp] = groups.mid[t.sp] || []).push(t); else (groups.far[fsp] = groups.far[fsp] || []).push(t);
       if (near && r() < lv.bush) for (let j = 0, nb = 1 + Math.floor(r() * 2); j < nb; j++) {
         const a = r() * 6.28, d = 2.5 + r() * 3.5;
         groups.b.push({ p: new T.Vector3(t.p.x + Math.cos(a) * d, t.p.y + 0.02, t.p.z + Math.sin(a) * d), q: new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), r() * 6.28), s: new T.Vector3(1, 1, 1).multiplyScalar(0.7 + r() * 0.9), c: new T.Color('#6c8f45').offsetHSL((r() - 0.5) * 0.06, 0, (r() - 0.5) * 0.1), k: 2 });
@@ -24829,8 +24840,98 @@ function isoMetal(color, o) {
     const cnt = (o) => Object.values(o).reduce((a2, l) => a2 + l.length, 0);
     view._glForest = { near: cnt(groups.near), mid: cnt(groups.mid), far: cnt(groups.far), bushes: groups.b.length, cards: n, species: Object.keys(groups.near).concat(Object.keys(groups.mid).map((k2) => 'mid-' + k2), Object.keys(groups.far).map((k2) => 'imp-' + k2)) };
   }
+  /* ---------- sklypo krūmai (katalogo 'bush' – briaunoti rutuliai) → lapų kortelių krūmai ----------
+     Originalai (I / d-furn) lieka scenoje pasirinkimui (spindulys visible netikrina), bet nepiešiami; dydis – iš jų ribinės dėžės. */
+  function replaceBushes(view) {
+    (view._glBushes || []).forEach((o) => { view.root.remove(o); if (o.geometry && !o.userData.sharedGeo) o.geometry.dispose(); });
+    (view._glBushSrc || []).forEach((o) => { delete o.userData.glBushRep; o.visible = o.userData.viewVis !== false; });
+    view._glBushes = []; view._glBushSrc = [];
+    const p = view.p; if (N.GL_MEDZIAI_OFF || !p || !p.items) return;
+    const ids = new Set(p.items.filter((i) => i.cat === 'bush' || i.cat === 'plant' || /krum|krūm|shrub/i.test(i.model || '')).map((i) => String(i.id)));
+    const per = new Map(); view.root.updateMatrixWorld(true);
+    view.root.children.forEach((o) => {
+      const u = o.userData || {}; if (!o.isMesh || !(u.instIds || []).length) return;
+      const mine = u.instIds.map(String).filter((id) => ids.has(id)); if (!mine.length || mine.length !== u.instIds.length) return;
+      const mc = o.material && o.material.color, green = mc && mc.g > mc.r * 1.15 && mc.g > mc.b * 1.15;
+      if (!(o.material && ((o.material.userData && o.material.userData.leaf) || green))) return; // tik lapija (vazonas, kamienas lieka)
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const gb = o.geometry.boundingBox, im = new T.Matrix4();
+      u.instIds.map(String).forEach((id, k) => {
+        if (!per.has(id)) per.set(id, { box: new T.Box3(), src: [], col: null });
+        const e = per.get(id);
+        if (o.isInstancedMesh) { o.getMatrixAt(k, im); im.premultiply(o.matrixWorld); } else im.copy(o.matrixWorld);
+        e.box.union(gb.clone().applyMatrix4(im)); // tik šios kopijos dėžė
+        if (!e.src.includes(o)) e.src.push(o);
+        if (!e.col && o.material && o.material.color) e.col = o.material.color.clone();
+      });
+    });
+    // Aplinkos vazonai prie durų (i-sklypas.js „det-pot“): žalia lapija – kiekvienas tinklas atskirai
+    view.root.children.forEach((o, k) => {
+      const u = o.userData || {}, mc = o.material && !Array.isArray(o.material) && o.material.color;
+      if (!o.isMesh || u.part !== 'det-pot' || !mc || !(mc.g > mc.r * 1.15 && mc.g > mc.b * 1.15)) return;
+      const id = 'det-pot:' + k, e = { box: new T.Box3().setFromObject(o), src: [o], col: mc.clone() };
+      per.set(id, e);
+    });
+    const list = [], lv = view.gfxLevel;
+    per.forEach((e) => {
+      if (e.box.isEmpty()) return;
+      const sz = e.box.getSize(new T.Vector3()), c = e.box.getCenter(new T.Vector3());
+      const r = Math.max(0.2, Math.max(sz.x, sz.z) / 2), sc = r / 0.95, sy = Math.max(0.3, sz.y / 1.1) / sc;
+      list.push({ x: c.x, y: e.box.min.y, z: c.z, rot: (c.x * 7.1 + c.z * 3.3) % 6.28, s: sc, sy, k: 'krumas', c: (e.col || new T.Color('#5f8a3f')).clone().multiplyScalar(1.15) });
+      e.src.forEach((o) => { o.userData.glBushRep = true; o.visible = false; view._glBushSrc.push(o); });
+    });
+    if (!list.length) return;
+    plant(view, list).forEach((m) => {
+      if (m.isInstancedMesh && m.userData.species === 'krumas') { const m4 = new T.Matrix4(), q = new T.Quaternion(), ps = new T.Vector3(), sc2 = new T.Vector3(); list.forEach((t, i) => { m.getMatrixAt(i, m4); m4.decompose(ps, q, sc2); sc2.y *= t.sy; m4.compose(ps, q, sc2); m.setMatrixAt(i, m4); }); m.instanceMatrix.needsUpdate = true; }
+      Object.assign(m.userData, { part: 'gl-bush', stage: 'landscape' }); view.root.add(m); view._glBushes.push(m);
+    });
+    view._glBushInfo = { bushes: list.length, lv };
+  }
+  /* ---------- horizontas: miško siena (2 žiedai, viena geometrija, 1 piešimo kvietimas) – tarp miško juostos ir Aplinkos kalvų ---------- */
+  let HT = null;
+  function treelineTex() {
+    if (HT) return HT;
+    const W = 1024, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), r = rng(101);
+    const draw = (x, base, h, conif, sh) => {
+      const col = (k) => `rgb(${Math.round(sh * 0.42 * k)},${Math.round(sh * 0.62 * k)},${Math.round(sh * 0.45 * k)})`;
+      if (conif) { for (let t = 0; t < 7; t++) { const f = t / 7, y = base - h * (0.12 + f * 0.86), w = h * 0.2 * (1 - f * 0.8); g.fillStyle = col(0.85 + f * 0.35); g.beginPath(); g.moveTo(x, y - h * 0.16); g.lineTo(x + w, y + h * 0.05); g.lineTo(x - w, y + h * 0.05); g.closePath(); g.fill(); } }
+      else { for (let t = 0; t < 9; t++) { const a = r() * 6.283, rr = Math.sqrt(r()) * h * 0.26; g.fillStyle = col(0.85 + 0.35 * (1 - (Math.sin(a) * rr / (h * 0.26) + 1) / 2)); g.beginPath(); g.arc(x + Math.cos(a) * rr, base - h * 0.58 + Math.sin(a) * rr * 0.8, h * (0.12 + r() * 0.1), 0, 6.283); g.fill(); } }
+    };
+    for (let pass = 0; pass < 3; pass++) for (let i = 0; i < 140; i++) {
+      const x = r() * W, h = H * (0.45 + r() * 0.5) * (pass === 2 ? 0.85 : 1), conif = r() < 0.55, sh = 150 + r() * 70 - pass * 18;
+      [x, x - W, x + W].forEach((xx) => draw(xx, H, h, conif, sh));
+    }
+    g.fillStyle = 'rgb(46,62,44)'; g.fillRect(0, H - 14, W, 14); // pagrindas – be tarpų
+    HT = new T.CanvasTexture(cv); HT.colorSpace = T.SRGBColorSpace; HT.wrapS = T.RepeatWrapping; HT.anisotropy = 4;
+    return HT;
+  }
+  let HM = null;
+  function buildHorizon(view) {
+    if (view._glHor) { view.root.remove(view._glHor); view._glHor.geometry.dispose(); view._glHor = null; }
+    const p = view.p; if (N.GL_MEDZIAI_OFF || !p || !N.Terrain || !N.Terrain.siteOf) return;
+    const S = N.Terrain.siteOf(p), cx = S.x + S.w / 2, cy = S.y + S.d / 2, half = Math.max(S.w, S.d) / 2;
+    const pos = [], uv = [], nor = [], idx = [], SEG = 144;
+    [[half + 22000, 17, 0], [half + 25500, 24, 0.37]].forEach(([R, Hm, uo]) => {
+      const o = pos.length / 3, rep = Math.round((2 * Math.PI * R / 100) / 34);
+      for (let k = 0; k <= SEG; k++) {
+        const a = (k / SEG) * Math.PI * 2, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R, gy = ((N.Terrain.ground(p, x, y) || 0) / 100) - 0.4;
+        const u = (k / SEG) * rep + uo;
+        pos.push(x / 100, gy, y / 100, x / 100, gy + Hm, y / 100); uv.push(u, 0, u, 1);
+        nor.push(-Math.cos(a), 0.25, -Math.sin(a), -Math.cos(a), 0.25, -Math.sin(a));
+      }
+      for (let k = 0; k < SEG; k++) { const b = o + k * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+    });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setIndex(idx); g.computeBoundingSphere();
+    HM = HM || Object.assign(new T.MeshLambertMaterial({ map: treelineTex(), alphaTest: 0.5, side: T.DoubleSide }), { userData: { cached: true } });
+    const m = new T.Mesh(g, HM); m.castShadow = m.receiveShadow = false; m.raycast = () => {}; m.frustumCulled = false;
+    Object.assign(m.userData, { stage: 'ground', part: 'gl-horizon', glL: 1, noPick: true });
+    view.root.add(m); view._glHor = m;
+  }
   P.rebuild = function (...a) {
     const r = _rebuild.apply(this, a);
+    this._glHor = null; try { buildHorizon(this); } catch (e) { console.error('GRAFIKA-L horizontas', e); }
+    this._glBushes = []; this._glBushSrc = [];
+    try { replaceBushes(this); } catch (e) { console.error('GRAFIKA-L krūmai', e); }
     this._glTreeData = null;
     try { build(this); } catch (e) { console.error('GRAFIKA-L medžiai', e); }
     return r;
@@ -24838,13 +24939,14 @@ function isoMetal(color, o) {
   const al0 = P._applyLevel;
   if (al0) P._applyLevel = function (lv) {
     const prev = this.gfxLevel, r = al0.apply(this, arguments);
-    try { if (prev && prev !== lv && this.root && this._glTreeData) build(this); } catch (e) { console.error('GRAFIKA-L medžiai', e); }
+    try { if (prev && prev !== lv && this.root && this._glTreeData) build(this); if (prev && prev !== lv && this.root) replaceBushes(this); } catch (e) { console.error('GRAFIKA-L medžiai', e); }
     return r;
   };
   N.GL = N.GL || { hooks: [] };
   N.GL.hooks = N.GL.hooks || [];
   N.GL.hooks.push((view, now) => {
     U.uT.value = now / 1000;
+    if (view._glBushSrc && view._glBushSrc.length) { const vis = view._glBushSrc.some((o) => o.userData.viewVis !== false); view._glBushSrc.forEach((o) => { o.visible = false; }); (view._glBushes || []).forEach((m) => { m.visible = vis; }); }
     if (view.sunDir) SUN.uSunDir.value.copy(view.sunDir);
     if (view.sun) SUN.uSunCol.value.copy(view.sun.color).multiplyScalar(Math.min(1.2, (view.sun.intensity || 0) / 2.4));
   });
@@ -24860,7 +24962,8 @@ function isoMetal(color, o) {
       if ((k.startsWith('imp1') || k.startsWith('imp2')) && s === 'winter') m.color.set('#9a8c7c');
     });
   }
-  N.GL.trees = { build, plant, LVQ, season, SP };
+  if (N.Site3D && N.Site3D.setTime) { const st0 = N.Site3D.setTime; N.Site3D.setTime = function (view) { const r = st0.apply(this, arguments); try { if (view) replaceBushes(view); } catch (e) { console.error('GRAFIKA-L krūmai', e); } return r; }; }
+  N.GL.trees = { build, plant, LVQ, season, SP, replaceBushes, SUN };
 })();
 /* ================= GRAFIKA-L 3: tanki žolė prie kameros (GRAFIKA LAUKAS) =================
  * Atskiras failas (savas IIFE). Žolės stiebeliai piešiami tik aplink kamerą: vienas tinklas (InstancedBufferGeometry, 1 piešimo kvietimas),
@@ -24953,7 +25056,7 @@ function isoMetal(color, o) {
     g.boundingSphere = new T.Sphere(new T.Vector3(), 1e6);
     return g;
   }
-  const UNI = { uTint: { value: new T.Color(1, 1, 1) }, uCam: { value: new T.Vector3() }, uCell: { value: 0.35 }, uR: { value: 16 }, uT: { value: 0 }, uWind: { value: 1 }, uMap: { value: null }, uRect: { value: new T.Vector4() }, uMapN: { value: new T.Vector2(1, 1) } };
+  const UNI = { uNightL: { value: 0 }, uWet: { value: 0 }, uSnow: { value: 0 }, uTint: { value: new T.Color(1, 1, 1) }, uCam: { value: new T.Vector3() }, uCell: { value: 0.35 }, uR: { value: 16 }, uT: { value: 0 }, uWind: { value: 1 }, uMap: { value: null }, uRect: { value: new T.Vector4() }, uMapN: { value: new T.Vector2(1, 1) } };
   let MAT = null;
   function grassMat() {
     if (MAT) return MAT;
@@ -25022,9 +25125,9 @@ function isoMetal(color, o) {
     if (LM) return LM;
     const m = new T.MeshStandardMaterial({ map: lawnTex(), transparent: true, depthWrite: false, roughness: 0.95, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uTint = UNI.uTint;
+      sh.uniforms.uTint = UNI.uTint; sh.uniforms.uWet = UNI.uWet; sh.uniforms.uSnow = UNI.uSnow; sh.uniforms.uNightL = UNI.uNightL;
       sh.vertexShader = 'attribute float aM; attribute float aE; attribute float aIn; varying float vM; varying float vE; varying float vIn; varying vec2 vW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vM = aM; vE = aE; vIn = aIn; vW = position.xz;');
-      sh.fragmentShader = 'uniform vec3 uTint; varying float vM; varying float vE; varying float vIn; varying vec2 vW;\n float lh(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }\n float ln(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(lh(i), lh(i + vec2(1, 0)), f.x), mix(lh(i + vec2(0, 1)), lh(i + vec2(1, 1)), f.x), f.y); }\n'
+      sh.fragmentShader = 'uniform vec3 uTint; uniform float uWet; uniform float uSnow; uniform float uNightL; float vSnowE = 0.0; varying float vM; varying float vE; varying float vIn; varying vec2 vW;\n float lh(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }\n float ln(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(lh(i), lh(i + vec2(1, 0)), f.x), mix(lh(i + vec2(0, 1)), lh(i + vec2(1, 1)), f.x), f.y); }\n'
         + sh.fragmentShader.replace('#include <map_fragment>', `
           vec3 t1 = texture2D(map, vW / 1.7).rgb, t2 = texture2D(map, mat2(0.8, -0.6, 0.6, 0.8) * vW / 2.3 + 0.31).rgb;
           float pm = ln(vW * 0.09) * 0.6 + ln(vW * 0.31) * 0.4;
@@ -25032,10 +25135,11 @@ function isoMetal(color, o) {
           tx *= mix(vec3(1.1, 1.04, 0.82), vec3(0.9, 1.0, 0.92), pm);            // sausesnės / sodresnės dėmės
           float st = vIn * 0.07 * sign(sin(dot(vW, vec2(0.6, 0.8)) * 2.6));       // pjovimo juostos (sklype)
           tx *= 1.0 + st;
-          tx *= mix(1.0, 0.78, vE);                                                // tamsesnė, sodresnė prie ribos / tvorų
+          tx *= mix(1.0, 0.78, vE) * (1.0 - 0.22 * uWet);
+          { float sc = smoothstep(0.22, 0.45, ln(vW * 0.55) * 0.55 + ln(vW * 2.4) * 0.3 + 0.25 + ln(vW * 9.0) * 0.15); tx = mix(tx, vec3(0.9, 0.93, 0.97) * (0.92 + 0.08 * ln(vW * 13.0)), uSnow * sc); vSnowE = uSnow * sc; } // sniegas su pralopymais // lyjant – tamsesnė, sodresnė                                                // tamsesnė, sodresnė prie ribos / tvorų
           tx = mix(vec3(dot(tx, vec3(0.3, 0.59, 0.11))), tx, 0.78) * vec3(0.8, 0.8, 0.74); // prislopinta, natūralesnė žalia
           diffuseColor.rgb *= tx * uTint;
-          diffuseColor.a *= vM;`);
+          diffuseColor.a *= vM;`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.32, 0.34, 0.38) * vSnowE * (1.0 - 0.85 * uNightL);');
     };
     m.customProgramCacheKey = () => 'gl-lawn';
     m.userData.cached = true;
@@ -25121,11 +25225,11 @@ function isoMetal(color, o) {
   N.GL.hooks = N.GL.hooks || [];
   N.GL.hooks.push((view, now) => {
     const g = view._glGrass; if (!g) return;
-    const c = view.cam.position; UNI.uCam.value.copy(c); UNI.uT.value = now / 1000;
+    const c = view.cam.position; UNI.uCam.value.copy(c); UNI.uT.value = now / 1000; UNI.uNightL.value = view.ls ? view.ls.night : 0;
     // orbitoje iš viršaus žolės centras slenka link taikinio (namo), kad tanki žolė būtų matomoje vietoje, ne po kamera
     if (view.mode !== 'walk' && view.orbit) { const t = view.orbit.target, k = Math.min(0.75, Math.max(0, (c.y - t.y - 1.5) / 12)); UNI.uCam.value.x += (t.x - c.x) * k; UNI.uCam.value.z += (t.z - c.z) * k; }
     // aukštai virš žemės (orbita iš toli) – nepiešiama
-    g.visible = !view._glPT && !view._glWinter && c.y < 30 && (view.cam.position.distanceTo(view.orbit && view.mode !== 'walk' ? view.orbit.target : c) < 60 || view.mode === 'walk');
+    g.visible = !view._glPT && !view._glWinter && !view._glSnow && c.y < 30 && (view.cam.position.distanceTo(view.orbit && view.mode !== 'walk' ? view.orbit.target : c) < 60 || view.mode === 'walk');
   });
   // kelių spindulių sekimas (renderPathTraced) mato tik tikrą geometriją – šešėliuoklėje išdėstyta žolė tada paslepiama
   const pt0 = P.renderPathTraced;
@@ -25143,7 +25247,7 @@ function isoMetal(color, o) {
   }
   if (N.Site3D && N.Site3D.setTime) { const st0 = N.Site3D.setTime; N.Site3D.setTime = function (view) { const r = st0.apply(this, arguments); try { season(view); } catch (e) { console.error('GRAFIKA-L sezonas', e); } return r; }; }
   N.GL.season = season;
-  N.GL.grass = { build, LVQ, season, trimTufts };
+  N.GL.grass = { build, LVQ, season, trimTufts, UNI };
 })();
 /* ================= GRAFIKA-L 4: kaimynų namai ir gatvės detalės (GRAFIKA LAUKAS) =================
  * Atskiras failas (savas IIFE). Po kiekvieno N.View3D.rebuild i-env.js kaimynų tūriai („env-neighbors“ – dėžės su plokščiais langais)
@@ -25178,17 +25282,19 @@ function isoMetal(color, o) {
   const tm = (m, fb) => { try { return N._matOf ? N._matOf(m, { overlay: false }) : plain(fb); } catch (e) { return plain(fb); } };
 
   /* ---------- kaupiklis ---------- */
-  function Acc() { this.pos = []; this.nor = []; this.uv = []; this.idx = []; }
+  function Acc(colored) { this.pos = []; this.nor = []; this.uv = []; this.idx = []; this.col = colored ? [] : null; this.cur = [1, 1, 1]; }
+  /** Atspalvinta nuoroda į bendrą (spalvotą) kaupiklį – kelios „medžiagos“ vienu tinklu ir vienu piešimo kvietimu (našumo biudžetas). */
+  const tint = (base, hex) => { const c = new T.Color(hex), cc = [c.r, c.g, c.b]; return { quad: (...a) => { base.cur = cc; base.quad(...a); }, tri: (...a) => { base.cur = cc; base.tri(...a); } }; };
   Acc.prototype.quad = function (a, b, c, d, n) {
     const o = this.pos.length / 3;
-    [a, b, c, d].forEach((v) => { this.pos.push(v[0], v[1], v[2]); this.uv.push(v[3] || 0, v[4] || 0); this.nor.push(n[0], n[1], n[2]); });
+    [a, b, c, d].forEach((v) => { this.pos.push(v[0], v[1], v[2]); this.uv.push(v[3] || 0, v[4] || 0); this.nor.push(n[0], n[1], n[2]); if (this.col) this.col.push(this.cur[0], this.cur[1], this.cur[2]); });
     const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
     if (cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] >= 0) this.idx.push(o, o + 1, o + 2, o, o + 2, o + 3); else this.idx.push(o, o + 2, o + 1, o, o + 3, o + 2);
   };
   Acc.prototype.tri = function (a, b, c, n) {
     const o = this.pos.length / 3;
-    [a, b, c].forEach((v) => { this.pos.push(v[0], v[1], v[2]); this.uv.push(v[3] || 0, v[4] || 0); this.nor.push(n[0], n[1], n[2]); });
+    [a, b, c].forEach((v) => { this.pos.push(v[0], v[1], v[2]); this.uv.push(v[3] || 0, v[4] || 0); this.nor.push(n[0], n[1], n[2]); if (this.col) this.col.push(this.cur[0], this.cur[1], this.cur[2]); });
     const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
     if (cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] >= 0) this.idx.push(o, o + 1, o + 2); else this.idx.push(o, o + 2, o + 1);
@@ -25199,6 +25305,7 @@ function isoMetal(color, o) {
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(this.pos), 3));
     g.setAttribute('normal', new T.BufferAttribute(new Float32Array(this.nor), 3));
     g.setAttribute('uv', new T.BufferAttribute(new Float32Array(this.uv), 2));
+    if (this.col) g.setAttribute('color', new T.BufferAttribute(new Float32Array(this.col), 3));
     g.setIndex(this.pos.length / 3 > 65000 ? new T.Uint32BufferAttribute(this.idx, 1) : new T.Uint16BufferAttribute(this.idx, 1));
     g.computeBoundingSphere();
     return g;
@@ -25252,7 +25359,9 @@ function isoMetal(color, o) {
     const at = (s, od) => [C0[0] + u[0] * s + n[0] * od, C0[1] + u[1] * s + n[1] * od];
     // įvairovė (deterministiškai pagal vietą): fasadas, modernus plokščiastogis, saulės moduliai, balkonas, įvažiavimas
     const hs = (k) => { const v = Math.sin(h.tc * 0.0173 + h.dc * 0.0291 + k * 7.31) * 43758.5453; return v - Math.floor(v); };
-    const mod = hs(1) < 0.28, wa = A.wallOf(hs(2) < 0.22 ? 'brick' + (hs(3) < 0.5 ? 0 : 1) : hs(2) < 0.36 ? (mod ? 'woodD' : 'wood') : h.wi);
+    const mod = hs(1) < 0.28, mans = !mod && !h.hip && h.floors === 1 && hs(12) < 0.5; // stiliai: klasikinis / modernus / mansardinis su stoglangiais
+    const PW = ['#e8dfcf', '#d3d9db', '#e8d9a8', '#f5f3ee', '#c9d3c4', '#d7b8a0', '#e3cfc9', '#b9a48e', '#dfe4e8', '#efe3c4'];
+    const wa = hs(2) < 0.22 ? A.wallOf('brick' + (hs(3) < 0.5 ? 0 : 1)) : hs(2) < 0.36 ? A.wallOf(mod ? 'woodD' : 'wood') : A.wallTint(PW[Math.floor(hs(11) * PW.length)]);
     const fr = mod ? A.frameD : h.wi % 2 ? A.frameW : A.frameD;
     // kontaktinio AO kontūras (su garažu)
     if (c.aoPolys) { const gw2 = h.gar && h.floors === 1 ? 380 : 0, sL = -W / 2 - (h.face < 0 ? gw2 : 0), sR = W / 2 + (h.face > 0 ? gw2 : 0); c.aoPolys.push([at(sL, -Dd / 2), at(sR, -Dd / 2), at(sR, Dd / 2), at(sL, Dd / 2)]); }
@@ -25260,7 +25369,9 @@ function isoMetal(color, o) {
     obox(A.plinth, C0, u, n, -W / 2 - 3, W / 2 + 3, -Dd / 2 - 3, Dd / 2 + 3, y0, y0 + 0.65, 'nNuU');
     obox(wa, C0, u, n, -W / 2, W / 2, -Dd / 2, Dd / 2, y0 + 0.65, y1, 'nNuU');
     // stogas
-    const ra = A.roof[h.ri], ov = 45, th = 0.2, slope = 0.62, hh = Math.tan(slope) * (Dd / 2 + ov) / 100, ye = y1 - Math.tan(slope) * ov / 100, yr = ye + hh;
+    const RT = ['#7a3f31', '#5b4a42', '#8b3a2b', '#3c3f44', '#6e4b3a', '#9a4a32'], RS = ['#4a4d52', '#2f3a33', '#5a2e2a', '#6b6e72', '#273038'];
+    const ra = mod ? A.roof[1] : hs(14) < 0.4 ? A.roofTint('seam', RS[Math.floor(hs(15) * RS.length)]) : A.roofTint('tile', RT[Math.floor(hs(15) * RT.length)]);
+    const ov = 45, th = 0.2, slope = mans ? 0.86 : h.hip ? 0.55 : 0.6 + (hs(13) - 0.5) * 0.16, hh = Math.tan(slope) * (Dd / 2 + ov) / 100, ye = y1 - Math.tan(slope) * ov / 100, yr = ye + hh;
     const Pq = (s, od, y) => { const q = at(s, od); return [M(q[0]), y, M(q[1]), s / 100, od / 100]; };
     const nUp = (sg) => { const k = Math.cos(slope), s = Math.sin(slope); return [n[0] * sg * s, k, n[1] * sg * s]; };
     const Wx = W / 2 + ov, Dx = Dd / 2 + ov;
@@ -25281,7 +25392,7 @@ function isoMetal(color, o) {
         wa.tri(Pq(sg * W / 2, -Dd / 2, y1), Pq(sg * W / 2, Dd / 2, y1), Pq(sg * W / 2, 0, yr - th), [u[0] * sg, 0, u[1] * sg]);
         [-1, 1].forEach((sd) => A.fascia.quad(Pq(sg * Wx, sd * Dx, ye - th), Pq(sg * Wx, 0, yr - th), Pq(sg * Wx, 0, yr + 0.02), Pq(sg * Wx, sd * Dx, ye + 0.02), [u[0] * sg, 0, u[1] * sg]));
       });
-      obox(A.roof[h.ri], C0, u, n, -Wx - 2, Wx + 2, -12, 12, yr - 0.02, yr + 0.08);
+      obox(ra, C0, u, n, -Wx - 2, Wx + 2, -12, 12, yr - 0.02, yr + 0.08);
     } else {
       const rl = Math.max(0, W / 2 - Dd / 2);
       [-1, 1].forEach((sg) => {
@@ -25291,7 +25402,7 @@ function isoMetal(color, o) {
         A.fascia.quad(Pq(sg * Wx, -Dx, ye - th), Pq(sg * Wx, Dx, ye - th), Pq(sg * Wx, Dx, ye), Pq(sg * Wx, -Dx, ye), [u[0] * sg, 0, u[1] * sg]);
       });
       obox(A.fascia, C0, u, n, -Wx, Wx, -Dx, Dx, ye - th, ye - th + 0.01, 'b');
-      if (rl > 0) obox(A.roof[h.ri], C0, u, n, -rl, rl, -10, 10, yr - 0.02, yr + 0.07);
+      if (rl > 0) obox(ra, C0, u, n, -rl, rl, -10, 10, yr - 0.02, yr + 0.07);
     }
     // latakai ir lietvamzdžiai
     if (det && !mod) [-1, 1].forEach((sg) => {
@@ -25333,8 +25444,24 @@ function isoMetal(color, o) {
         win(0, sc, y0 + 1.5 + fl * 2.6, fl === 0 && !front && k === nw - 1 ? 200 : 120, fl === 0 && !front && k === nw - 1 ? 1.75 : 1.3, sd, false);
       }
     });
+    // mansardinis: 2–3 stoglangiai priekiniame šlaite (sienelė su langu, mažas dvišlaitis stogelis)
+    if (mans && det) {
+      const sg = h.face, nd = W > 1150 ? 3 : 2, yAt = (od) => ye + (yr - ye) * (1 - Math.abs(od) / Dx);
+      for (let k = 0; k < nd; k++) {
+        const sc = -W / 2 + (W * (k + 0.5)) / nd, f0 = sg * (Dd / 2 - 25), f1 = sg * (Dd / 2 - 175), yb = yAt(f0), yt = yb + 1.25, hw2 = 70;
+        const base = at(0, 0);
+        obox(wa, base, u, n, sc - hw2, sc + hw2, Math.min(f0, f1), Math.max(f0, f1), yb - 0.3, yt, sg > 0 ? 'nuU' : 'NuU');
+        const Pd = (s2, od, y) => { const q = at(s2, od); return [M(q[0]), y, M(q[1]), s2 / 100, od / 100]; };
+        [-1, 1].forEach((e) => ra.quad(Pd(sc + e * (hw2 + 12), f0 + sg * 12, yt), Pd(sc + e * (hw2 + 12), f1, yt), Pd(sc, f1, yt + 0.55), Pd(sc, f0 + sg * 12, yt + 0.55), [u[0] * e * 0.6, 0.8, u[1] * e * 0.6]));
+        wa.tri(Pd(sc - hw2, f0, yt), Pd(sc + hw2, f0, yt), Pd(sc, f0, yt + 0.5), [n[0] * sg, 0, n[1] * sg]);
+        const fb = at(0, f0), NN2 = [n[0] * sg, n[1] * sg];
+        obox(A.lit() ? A.glassLit : A.glass, fb, u, NN2, sc - 45, sc + 45, 0, 1.2, yb + 0.15, yt - 0.15, 'n');
+        obox(A.frameW, fb, u, NN2, sc - 52, sc + 52, -1, 5, yb + 0.08, yb + 0.15, 'nt'); obox(A.frameW, fb, u, NN2, sc - 52, sc + 52, -1, 5, yt - 0.15, yt - 0.08, 'nb');
+        [-1, 1].forEach((e) => obox(A.frameW, fb, u, NN2, sc + e * 48.5 - 3.5, sc + e * 48.5 + 3.5, -1, 5, yb + 0.15, yt - 0.15, 'nuU'));
+      }
+    }
     // galai: po langą aukšte
-    [-1, 1].forEach((sd) => { for (let fl = 0; fl < h.floors; fl++) win(0, (sd * 37) % 150, y0 + 1.5 + fl * 2.6, 90, 1.2, sd, true); if (!h.hip && !mod && h.floors === 1) win(0, 0, y1 + 0.35, 70, 0.8, sd, true); });
+    [-1, 1].forEach((sd) => { for (let fl = 0; fl < h.floors; fl++) win(0, (sd * 37) % 150, y0 + 1.5 + fl * 2.6, 90, 1.2, sd, true); if (!h.hip && !mod && h.floors === 1) win(0, 0, y1 + (mans ? 0.55 : 0.35), mans ? 100 : 70, mans ? 1.1 : 0.8, sd, true); });
     // balkonas (2 aukštų dvišlaitis, ~50 %): plokštė, stiklo turėklas, porankis
     if (det && h.floors === 2 && !h.hip && hs(6) < 0.5) {
       const bs = W * 0.18, bb = at(0, h.face * Dd / 2), BN = [n[0] * h.face, n[1] * h.face], yb = y0 + 3.15;
@@ -25365,7 +25492,7 @@ function isoMetal(color, o) {
         for (let o = 0; o < len - 1; o += st) { const o1 = Math.min(len, o + st), qm = at(gs, h.face * (gd / 2 + (o + o1) / 2)), gy = M(ground(p, qm[0], qm[1])) + 0.05; obox(A.drive, gb, u, GN, gs - 150, gs + 150, o, o1, gy - 0.05, gy, 'tnNuU'); }
         const g0 = at(gs - 160, h.face * gd / 2), g1 = at(gs + 160, h.face * gd / 2), g2 = at(gs + 160, h.face * (gd / 2 + len)), g3 = at(gs - 160, h.face * (gd / 2 + len));
         c.driveKeep.push({ pts: [g0, g1, g2, g3], pad: 10 });
-        if (hs(7) < 0.55) { const q = at(gs, h.face * (gd / 2 + 320)); c.driveCars.push({ q, yaw: Math.atan2(-GN[1], GN[0]) }); }
+        if (hs(7) < 0.85) { const q = at(gs, h.face * (gd / 2 + 320)); c.driveCars.push({ q, yaw: Math.atan2(-GN[1], GN[0]) }); }
       }
     }
     // pašto dėžutė prie sklypo ribos
@@ -25526,6 +25653,7 @@ function isoMetal(color, o) {
     if (cars.length) {
       CAR = CAR || carGeo();
       const parts = [['body', A.mCar], ['glass', A.mCarGlass], ['tyre', A.mTyre], ['lamp', A.mCarLamp], ['trim', A.mTyre], ['rim', plain('#c3c7cb', { roughness: 0.3, metalness: 0.85 })], ['tail', plain('#9a1414', { emissive: new T.Color('#ff2010'), emissiveIntensity: 0.25, roughness: 0.3 })]];
+      if (lv === 'low') parts.splice(3); // Žema: kėbulas, stiklai, padangos
       const VS = [[1, 1, 1], [0.88, 1.03, 0.97], [1.04, 1.2, 1.06]]; // sedanas, kompaktinis, visureigis
       const m4 = new T.Matrix4(), qq = new T.Quaternion(), sc = new T.Vector3(1, 1, 1), ps = new T.Vector3(), up = new T.Vector3(0, 1, 0), col = new T.Color();
       parts.forEach(([k, mat]) => {
@@ -25536,7 +25664,7 @@ function isoMetal(color, o) {
         Object.assign(im.userData, { sharedGeo: true, stage: 'ground', part: 'gl-cars' });
         add(im);
       });
-      if (N.GL.ao) { const sm = N.GL.ao.spots('box', cars.map((cr) => ({ x: M(cr.q[0]), y: G(cr.q), z: M(cr.q[1]), sx: 2.75, sz: 1.25, rot: cr.yaw }))); if (sm) add(sm); }
+      if (N.GL.ao && lv !== 'low') { const sm = N.GL.ao.spots('box', cars.map((cr) => ({ x: M(cr.q[0]), y: G(cr.q), z: M(cr.q[1]), sx: 2.75, sz: 1.25, rot: cr.yaw }))); if (sm) add(sm); }
     }
     // kelio ženklai, pašto dėžutė, konteineriai prie vartų
     if (F.gateOk) {
@@ -25572,11 +25700,14 @@ function isoMetal(color, o) {
     c.view = view; c.driveCars = []; c.driveKeep = []; c.aoPolys = [];
     const lv = view.gfxLevel || 'med', R = view._glNb;
     const lr = rng(Math.round((c.S.w + 3) * (c.S.d + 7)));
+    const WALLAcc = new Acc(true), PLAINAcc = new Acc(true), RTAcc = new Acc(true), RSAcc = new Acc(true);
     const A = {
       lit: () => lr() < 0.38,
-      wall: WALLS.map(() => new Acc()), wallX: {}, coping: new Acc(), solar: new Acc(), drive: new Acc(), mail: new Acc(),
-      wallOf: (k) => (typeof k === 'number' ? A.wall[k] : (A.wallX[k] = A.wallX[k] || new Acc())), roof: ROOFS.map(() => new Acc()), plinth: new Acc(), glass: new Acc(), frameW: new Acc(), frameD: new Acc(),
-      sill: new Acc(), glassLit: new Acc(), door: new Acc(), gdoor: new Acc(), fascia: new Acc(), metal: new Acc(), brick: new Acc(), step: new Acc(),
+      wallAll: WALLAcc, plainAll: PLAINAcc, roofTile: RTAcc, roofSeam: RSAcc,
+      wall: WALLS.map((h) => tint(WALLAcc, h)), wallX: {}, coping: tint(PLAINAcc, '#d9d7d2'), solar: new Acc(), drive: new Acc(), mail: tint(PLAINAcc, '#2f5d3a'),
+      wallTint: (hex) => tint(WALLAcc, hex), roofTint: (k, hex) => tint(k === 'seam' ? RSAcc : RTAcc, hex),
+      wallOf: (k) => (typeof k === 'number' ? A.wall[k] : (A.wallX[k] = A.wallX[k] || new Acc())), roof: ROOFS.map(([h, t]) => tint(t === 'seam' ? RSAcc : RTAcc, h)), plinth: tint(PLAINAcc, '#5b5d60'), glass: new Acc(), frameW: tint(PLAINAcc, '#f1f1ee'), frameD: tint(PLAINAcc, '#353a3f'),
+      sill: tint(PLAINAcc, '#c9c6c0'), glassLit: new Acc(), door: tint(PLAINAcc, '#6a4630'), gdoor: tint(PLAINAcc, '#c8c8c4'), fascia: tint(PLAINAcc, '#e4e0d8'), metal: tint(PLAINAcc, '#8b8f93'), brick: new Acc(), step: tint(PLAINAcc, '#a9a6a0'),
       mPole: plain('#3d4246', { roughness: 0.45, metalness: 0.7 }), mLens: plain('#fff6dc', { emissive: new T.Color('#ffe2a8'), emissiveIntensity: 0, roughness: 0.3 }),
       mCar: plain('#ffffff', { roughness: 0.25, metalness: 0.55 }), mCarGlass: plain('#141b22', { roughness: 0.05, metalness: 0.8 }), mTyre: plain('#1b1b1c', { roughness: 0.9 }), mCarLamp: plain('#f2f2ea', { emissive: new T.Color('#fff0d0'), emissiveIntensity: 0.2 }),
       mSign: (() => { const k = 'sign'; if (!PM.has(k)) { const m = new T.MeshStandardMaterial({ map: signTex(), roughness: 0.4, side: T.DoubleSide }); m.userData.cached = true; PM.set(k, m); } return PM.get(k); })(),
@@ -25645,17 +25776,18 @@ function isoMetal(color, o) {
       old.forEach((o) => { view.root.remove(o); o.geometry && o.geometry.dispose(); });
       if (N.GL.ao && c.aoPolys.length) { const am = N.GL.ao.stripMesh(p, c.aoPolys, 100, 2, view); if (am) { view.root.add(am); R.push(am); } }
       const put = (acc, mat) => { const m = mesh(acc.geo(), mat, 'env-neighbors'); if (m) { view.root.add(m); R.push(m); } };
-      A.wall.forEach((a, i) => put(a, tm({ tex: 'plaster', color: WALLS[i], id: 'env-wall' + i }, WALLS[i])));
+      const vc = (m, o) => { const k = 'vc-' + m.uuid; if (!PM.has(k)) { const c2 = m.clone(); c2.vertexColors = true; c2.color = new T.Color(1, 1, 1); Object.assign(c2, o || {}); c2.userData = Object.assign({}, m.userData, { cached: true }); PM.set(k, c2); } return PM.get(k); };
+      put(A.wallAll, vc(tm({ tex: 'plaster', color: '#ffffff', id: 'gl-wall-w' }, '#ffffff')));
+      const putR = (acc, mat) => { const m = mesh(acc.geo(), mat, 'env-neighbors'); if (m) { m.userData.glRoof = 1; view.root.add(m); R.push(m); } };
+      putR(A.roofTile, vc(tm({ tex: 'rooftile', color: '#ffffff', id: 'gl-roof-tile-w' }, '#ffffff')));
+      putR(A.roofSeam, vc(tm({ tex: 'seam', color: '#ffffff', id: 'gl-roof-seam-w' }, '#ffffff')));
+      put(A.plainAll, (() => { const k = 'plainAll'; if (!PM.has(k)) { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.12 }); m.userData.cached = true; PM.set(k, m); } return PM.get(k); })());
       const FX = { brick0: ['brick', '#9b5a44'], brick1: ['brick', '#b38a6a'], wood: ['wood', '#8a6a4a'], woodD: ['wood', '#4e4a45'] };
       Object.keys(A.wallX).forEach((k) => put(A.wallX[k], tm({ tex: FX[k][0], color: FX[k][1], id: 'gl-fac-' + k }, FX[k][1])));
-      put(A.coping, plain('#d9d7d2', { roughness: 0.7 })); put(A.solar, plain('#1b2540', { roughness: 0.15, metalness: 0.6, off: [-2, -4] }));
-      put(A.drive, tm({ tex: 'paving', color: '#a39e95', id: 'gl-drive' }, '#a39e95')); put(A.mail, A.mMail);
-      A.roof.forEach((a, i) => put(a, tm({ tex: ROOFS[i][1], color: ROOFS[i][0], id: 'env-roof' + i }, ROOFS[i][0])));
-      put(A.plinth, plain('#5b5d60', { roughness: 0.9 })); put(A.glass, plain('#2f4352', { roughness: 0.03, metalness: 0.9, envMapIntensity: 1.6, off: [-2, -4] })); put(A.glassLit, A.mLit);
-      put(A.frameW, plain('#f1f1ee', { roughness: 0.45 })); put(A.frameD, plain('#353a3f', { roughness: 0.45 })); put(A.sill, plain('#c9c6c0', { roughness: 0.5, metalness: 0.2 }));
-      put(A.door, plain('#6a4630', { roughness: 0.6, off: [-2, -4] })); put(A.gdoor, plain('#c8c8c4', { roughness: 0.5, metalness: 0.3, off: [-2, -4] }));
-      put(A.fascia, plain('#e4e0d8', { roughness: 0.7 })); put(A.metal, plain('#8b8f93', { roughness: 0.4, metalness: 0.6 }));
-      put(A.brick, tm({ tex: 'brick', color: '#8a5a48', id: 'env-brick' }, '#8a5a48')); put(A.step, plain('#a9a6a0', { roughness: 0.85 }));
+      put(A.solar, plain('#1b2540', { roughness: 0.15, metalness: 0.6, off: [-2, -4] }));
+      put(A.drive, tm({ tex: 'paving', color: '#a39e95', id: 'gl-drive' }, '#a39e95')); 
+      put(A.glass, plain('#2f4352', { roughness: 0.03, metalness: 0.9, envMapIntensity: 1.6, off: [-2, -4] })); put(A.glassLit, A.mLit);
+      put(A.brick, tm({ tex: 'brick', color: '#8a5a48', id: 'env-brick' }, '#8a5a48'));
     }
     const SR = [];
     try { street(c, A, lv, SR); } catch (e) { console.error('GRAFIKA-L gatvė', e); }
@@ -25863,7 +25995,7 @@ function isoMetal(color, o) {
     if (WG) { WG.opacity = 0.55 * k; WG.visible = k > 0.01; } if (WP) { WP.opacity = 0.6 * k; WP.visible = k > 0.01; }
     (view._glSv || []).forEach((o) => { if (o.isPointLight) o.intensity = 3.2 * k; });
   });
-  N.GL.lamps = { build };
+  N.GL.lamps = { build, windows };
 })();
 /* ================= GRAFIKA-L 7: kietų dangų perdanga – siūlių AO, nešvarumai (GRAFIKA LAUKAS) =================
  * Atskiras failas (savas IIFE). Trinkelių / takų / terasų medžiagos – bendros (A / GRAFIKA VIDUS PBR, normal + roughness), jų nekeičiame.
@@ -25877,16 +26009,16 @@ function isoMetal(color, o) {
   const N = window.N, T = window.THREE;
   if (!N || !T || !N.View3D) return;
   const P = N.View3D.prototype, _rebuild = P.rebuild;
-  const PARTS = new Set(['siteobj', 'zone', 'env-path', 'env-gate']);
-  const MATS = new Map(), U = { uSeam: { value: 1 } };
+  const PARTS = new Set(['siteobj', 'zone', 'env-path', 'env-gate']), WETP = new Set(['env-street']); // gatvė – tik lyjant
+  const MATS = new Map(), U = { uSeam: { value: 1 }, uWet: { value: 0 }, uT: { value: 0 }, uSkyH: { value: new T.Color(0.8, 0.85, 0.9) }, uSkyT: { value: new T.Color(0.4, 0.55, 0.8) } };
   function overlayMat(src) {
     const key = src.uuid;
     if (MATS.has(key)) return MATS.get(key);
     const m = new T.MeshBasicMaterial({ color: 0x000000, map: src.map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3, fog: true });
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uSeam = U.uSeam;
+      Object.assign(sh.uniforms, U);
       sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      sh.fragmentShader = 'uniform float uSeam; varying vec3 vWp;\n float dh(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }\n float dn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dh(i), dh(i + vec2(1, 0)), f.x), mix(dh(i + vec2(0, 1)), dh(i + vec2(1, 1)), f.x), f.y); }\n'
+      sh.fragmentShader = 'uniform float uSeam; uniform float uWet; uniform float uT; uniform vec3 uSkyH; uniform vec3 uSkyT; varying vec3 vWp;\n float dh(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }\n float dn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dh(i), dh(i + vec2(1, 0)), f.x), mix(dh(i + vec2(0, 1)), dh(i + vec2(1, 1)), f.x), f.y); }\n'
         + sh.fragmentShader.replace('#include <map_fragment>', `
           float a = 0.1;
           #ifdef USE_MAP
@@ -25896,7 +26028,17 @@ function isoMetal(color, o) {
           #endif
           float gn = dn(vWp.xz * 0.9) * 0.6 + dn(vWp.xz * 3.7) * 0.4;
           a += smoothstep(0.55, 0.9, gn) * 0.16;                                     // nešvarumų dėmės
-          diffuseColor = vec4(0.06, 0.055, 0.045, clamp(a, 0.0, 0.7));`);
+          // lietus: šlapia (tamsiau) + balos su dangaus atspindžiu ir ratilais
+          vec3 col = vec3(0.06, 0.055, 0.045);
+          if (uWet > 0.0) {
+            a += uWet * 0.22;
+            float pm = smoothstep(0.62, 0.7, dn(vWp.xz * 0.35 + 3.1) * 0.7 + dn(vWp.xz * 1.3) * 0.3) * uWet;
+            vec3 V = normalize(vWp - cameraPosition); float fr = 0.35 + 0.65 * pow(1.0 - abs(V.y), 3.0);
+            float rip = 0.5 + 0.5 * sin(length(fract(vWp.xz * 1.7 + floor(uT * 1.3) * 0.37) - 0.5) * 40.0 - uT * 9.0);
+            vec3 sky = mix(uSkyH, uSkyT, clamp(-V.y * 1.5, 0.0, 1.0)) * (0.85 + 0.15 * rip);
+            col = mix(col, sky, pm); a = mix(a, 0.8 * fr, pm);
+          }
+          diffuseColor = vec4(col, clamp(a, 0.0, 0.85));`);
     };
     m.customProgramCacheKey = () => 'gl-dangos';
     m.userData.cached = true;
@@ -25909,7 +26051,7 @@ function isoMetal(color, o) {
     if (N.GL_DANGOS_OFF || !view.p) return;
     U.uSeam.value = view.gfxLevel === 'low' ? 0 : 1;
     const src = [];
-    view.root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.userData && PARTS.has(o.userData.part) && !o.userData.glL && o.visible) { const m = Array.isArray(o.material) ? null : o.material; if (m && m.map && m.isMeshStandardMaterial && o.geometry && o.geometry.attributes.uv) src.push(o); } });
+    view.root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.userData && (PARTS.has(o.userData.part) || (U.uWet.value > 0 && WETP.has(o.userData.part))) && !o.userData.glL && o.visible) { const m = Array.isArray(o.material) ? null : o.material; if (m && m.map && m.isMeshStandardMaterial && o.geometry && o.geometry.attributes.uv) src.push(o); } });
     src.forEach((o) => {
       const ov = new T.Mesh(o.geometry, overlayMat(o.material));
       ov.matrixAutoUpdate = false; o.updateMatrixWorld(true); ov.matrix.copy(o.matrixWorld); // root – be transformacijos
@@ -25930,7 +26072,499 @@ function isoMetal(color, o) {
   const al0 = P._applyLevel;
   if (al0) P._applyLevel = function () { const r = al0.apply(this, arguments); try { U.uSeam.value = this.gfxLevel === 'low' ? 0 : 1; } catch (e) { /* */ } return r; };
   N.GL = N.GL || { hooks: [] };
-  N.GL.dangos = { build };
+  N.GL.hooks = N.GL.hooks || [];
+  N.GL.hooks.push((view, now) => { U.uT.value = now / 1000; const su = view.sky && view.sky.material && view.sky.material.uniforms; if (su && su.hor) { U.uSkyH.value.copy(su.hor.value); U.uSkyT.value.copy(su.top.value); } });
+  N.GL.dangos = { build, U };
+})();
+/* ================= GRAFIKA-L 8: našumo biudžetas lauke (GRAFIKA LAUKAS) =================
+ * Atskiras failas (savas IIFE), kitų failų logika nekeičiama – tik kameros sluoksniai (o.layers, kaip i-sklypas.js) ir šviesų matomumas.
+ *  1) Kamera už namo kontūro (orbita lauke, vaikščiojimas kieme): nepiešiami
+ *     – vidaus baldai / daiktai (stage 'furniture' / 'interior' item), kurie nėra prie kamerai atsuktų išorinių langų (≤ 1,6 m nuo lango),
+ *       – pro sienas jų vis tiek nematyti, o pro langus matomi artimiausi;
+ *     – angos (langai / durys) fasaduose, nusuktuose nuo kameros (jas užstoja pats namas).
+ *     Perskaičiuojama tik pasikeitus kamerai > 0,3 m / 3°; grąžinama įėjus į namą, nuotraukoms (renderPathTraced) ir N.GL_NASUMAS_OFF.
+ *  2) „Žema“: šešėlių žemėlapis išjungtas, taškinės / prožektorių šviesos nepiešiamos (savininko reikalavimas ≥ 30 FPS silpname kompiuteryje);
+ *     „Vidutinė“ / „Aukšta“ – kaip buvo. */
+(function () {
+  const N = window.N, T = window.THREE;
+  if (!N || !T || !N.View3D) return;
+  const P = N.View3D.prototype;
+  const HID = 30;
+  const hide = (o, on) => { if (on) { if (!o.userData.glCull) { o.userData.glCull = o.layers.mask; o.layers.set(HID); } } else if (o.userData.glCull != null) { o.layers.mask = o.userData.glCull; delete o.userData.glCull; } };
+  function restoreAll(view) { (view._glCulled || []).forEach((o) => hide(o, false)); view._glCulled = []; }
+  /** Išoriniai langai su fasado normale (plano cm), kešuojama iki rebuild. */
+  function extWindows(view) {
+    if (view._glExtWin) return view._glExtWin;
+    const p = view.p, out = [];
+    if (p && p.openings && N.levelPolys) {
+      const polys = {}; (p.levels || []).forEach((l) => { polys[l.idx] = N.levelPolys(p, l.idx) || []; });
+      p.openings.forEach((o) => {
+        let best = null;
+        (polys[o.level] || []).forEach((pts) => {
+          let A = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; A += a[0] * b[1] - b[0] * a[1]; }
+          const sg = A > 0 ? 1 : -1;
+          for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], pr = N.G.proj(a, b, [o.x, o.y]); if (!best || pr.d < best.d) { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; best = { d: pr.d, n: [dy / L * sg, -dx / L * sg] }; } }
+        });
+        if (best) out.push({ id: o.id, x: o.x, y: o.y, lvl: o.level, ext: best.d <= 45, n: best.n, win: o.kind === 'window' || /glass|slide/.test(o.type || '') });
+      });
+    }
+    return (view._glExtWin = out);
+  }
+  function camOutside(view) {
+    const p = view.p, c = view.cam.position, x = c.x * 100, y = c.z * 100;
+    if (!p || !N.levelPolys) return false;
+    if (view.mode === 'walk' && view.walk && view.walk.inside) return false;
+    return !(p.levels || []).some((l) => (N.levelPolys(p, l.idx) || []).some((pts) => N.G.inPoly([x, y], pts)));
+  }
+  function cull(view) {
+    const c = view.cam.position, dir = view.cam.getWorldDirection(new T.Vector3());
+    const key = [c.x, c.y, c.z].map((v) => Math.round(v / 0.3)).join() + '|' + [dir.x, dir.z].map((v) => Math.round(v * 20)).join() + '|' + (view._glCullRev || 0);
+    if (key === view._glCullKey) return;
+    view._glCullKey = key;
+    restoreAll(view);
+    if (N.GL_NASUMAS_OFF || view._glPT || !view.p || !camOutside(view)) return;
+    const W = extWindows(view), cx = c.x * 100, cz = c.z * 100;
+    const facing = (w) => w.n[0] * (cx - w.x) + w.n[1] * (cz - w.y) > 0;
+    const seen = W.filter((w) => w.ext && w.win && facing(w) && Math.hypot(w.x - cx, w.y - cz) < 1800); // toliau pro langą baldų nesimato
+    const byId = new Map(W.map((w) => [w.id, w]));
+    const hid = view._glCulled, low = view.gfxLevel === 'low';
+    view.root.children.forEach((o) => {
+      const u = o.userData || {};
+      // Žema: lauke – jokio vidaus (daiktų, grindų / lubų / apdailos) ir dangų perdangų; langai vakare vis tiek švyti
+      if (low && ((u.part === 'item' && (u.stage === 'furniture' || u.stage === 'interior')) || (u.stage === 'interior' && /^(floor|ceil|finish|trim|guard)$/.test(u.part || '')) || u.part === 'gl-dangos' || u.part === 'lampHalo' || u.part === 'contactShadow')) { hide(o, true); hid.push(o); return; }
+      if (u.part === 'opening' && u.pick && u.pick.id) { const w = byId.get(u.pick.id); if (w && w.ext && !facing(w)) { hide(o, true); hid.push(o); } return; }
+      if (u.part === 'item' && (u.stage === 'furniture' || u.stage === 'interior')) {
+        // kopijų / objekto centrai (plano cm), kešuojama iki rebuild
+        if (!u.glPts || u.glPtsRev !== view._glCullRev) {
+          const pts = [];
+          if (o.isInstancedMesh) { const m = new T.Matrix4(), v = new T.Vector3(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m).applyMatrix4(o.matrixWorld); pts.push([v.x * 100, v.z * 100]); } }
+          else { const b = new T.Box3().setFromObject(o); if (!b.isEmpty()) { const v = b.getCenter(new T.Vector3()); pts.push([v.x * 100, v.z * 100]); } }
+          u.glPts = pts; u.glPtsRev = view._glCullRev;
+        }
+        const lvl = u.level != null ? u.level : null;
+        if (!u.glPts.some(([x, y]) => seen.some((w) => (lvl == null || w.lvl === lvl) && Math.hypot(w.x - x, w.y - y) < 180))) { hide(o, true); hid.push(o); }
+      }
+      if (u.part === 'lampHalo') { hide(o, true); hid.push(o); }
+    });
+  }
+  /* ---------- 3) sklypo daiktų suliejimas pagal medžiagą (Aplinkos / I InstancedMesh su 1–4 kopijomis) ----------
+     Originalai lieka scenoje (pasirenkami pele – three.js spindulys visible netikrina), bet nepiešiami (visible = false kas kadrą);
+     suliejimas – vienas tinklas kiekvienai medžiagai (+ atributų rinkiniui). Matomumas – pagal originalų ud.viewVis (P _updateVisibility).
+     Saugikliai: pasikeitusi originalo matrica / instanceMatrix versija → originalas grąžinamas, persuliejama po 1 s; pažymėtas daiktas,
+     vanduo (skWater), lapai (sezonai), instanceColor, masyvinės medžiagos – nesuliejami. */
+  function srcOK(o, u) {
+    if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || Array.isArray(o.material) || !o.material) return false;
+    if (!(u.stage === 'landscape' || u.stage === 'openings' || (u.part && /^det-/.test(u.part)))) return false;
+    if (o.isInstancedMesh && (o.count < 1 || o.count > 4 || o.instanceColor)) return false;
+    const m = o.material.userData || {};
+    if (o.userData.glBushRep) return false;
+    if (m.skWater || o.material.transparent || o.isSkinnedMesh || o.morphTargetInfluences) return false; // lapai – leidžiama (sezonas keičia tą pačią medžiagą, augimas – persuliejama)
+    return true;
+  }
+  /** Vidutinė tekstūros spalva (tiesinė), kešuojama – Žemos „plokščiam“ suliejimui. */
+  const AVG = new Map();
+  function avgTex(t) {
+    if (!t) return null; if (AVG.has(t.uuid)) return AVG.get(t.uuid);
+    let c = null;
+    try { const im = t.image; if (im && (im.width || im.videoWidth)) { const cv = document.createElement('canvas'); cv.width = cv.height = 8; const g = cv.getContext('2d'); g.drawImage(im, 0, 0, 8, 8); const d = g.getImageData(0, 0, 8, 8).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; c = new T.Color().setRGB(r / n / 255, gg / n / 255, b / n / 255, T.SRGBColorSpace); } } catch (e) { c = null; }
+    AVG.set(t.uuid, c); return c;
+  }
+  let FLAT = null, FLAT2 = null;
+  const flatMat = () => FLAT || (FLAT = Object.assign(new T.MeshLambertMaterial({ vertexColors: true }), { userData: { cached: true } }));
+  /** Medžiagos parašas: vienodų parametrų kopijos (skirtingi objektai) suliejamos su viena atstove. */
+  function matSig(m) {
+    const t = (x) => (x ? x.uuid : '-'), c = (x) => (x && x.getHexString ? x.getHexString() : '-'), f = (x) => (x == null ? '-' : Math.round(x * 100));
+    return [m.type, c(m.color), c(m.emissive), f(m.emissiveIntensity), f(m.roughness), f(m.metalness), t(m.map), t(m.normalMap), t(m.roughnessMap), t(m.aoMap), t(m.emissiveMap), t(m.alphaMap), m.side, m.vertexColors ? 1 : 0, m.alphaTest, m.polygonOffset ? m.polygonOffsetFactor + '/' + m.polygonOffsetUnits : '', m.customProgramCacheKey ? m.customProgramCacheKey() : '', m.userData && m.userData.glTier || ''].join('|');
+  }
+  const attrKey = (g) => Object.keys(g.attributes).filter((k) => ['position', 'normal', 'uv', 'color'].includes(k)).sort().join(',') + (g.index ? '|i' : '');
+  function selId() { try { const s = N.App && (N.App.sel || N.App.selected); return s ? String(s.id || (s.item && s.item.id) || '') : ''; } catch (e) { return ''; } }
+  function idsOf(o) { const u = o.userData || {}; return (u.instIds || []).map(String).concat(u.pick && u.pick.id != null ? [String(u.pick.id)] : []); }
+  function unmerge(view) {
+    (view._glMerged || []).forEach((m) => { view.root.remove(m); m.geometry.dispose(); });
+    (view._glMSrc || []).forEach((o) => { o.visible = o.userData.viewVis !== false && !(o.isInstancedMesh && o.count === 0); delete o.userData.glMerged; });
+    view._glMerged = []; view._glMSrc = [];
+  }
+  function merge(view) {
+    unmerge(view);
+    if (N.GL_NASUMAS_OFF || N.GL_MERGE_OFF || !view.p) return;
+    const sel = selId(), groups = new Map(), m4 = new T.Matrix4(), nm = new T.Matrix3();
+    view.root.updateMatrixWorld(true);
+    const put = (o, top) => {
+      if (!srcOK(o, top.userData || {})) return;
+      if (sel && (idsOf(o).includes(sel) || idsOf(top).includes(sel))) return;
+      const low = view.gfxLevel === 'low', ga = o.geometry.attributes, alpha = o.material.alphaTest > 0 || !!o.material.alphaMap;
+      // Žema: neskaidrūs – „plokščiai“ (viršūnių spalvos, viena Lambert medžiaga); alfa (tvoros virbai, lapų kortelės) – savo medžiaga
+      const k = low && ga.normal && !alpha ? 'flat|' + (o.geometry.index ? 'i' : 'n') + (o.material.side === T.DoubleSide ? 'd' : '') : matSig(o.material) + '|' + attrKey(o.geometry);
+      if (!groups.has(k)) { const L = []; if (k.startsWith('flat|')) L.flat = true; groups.set(k, L); }
+      o.userData.glTop = top; groups.get(k).push(o);
+    };
+    view.root.children.forEach((c) => {
+      if (c.isMesh) put(c, c);
+      else if (c.userData && (c.userData.part === 'opening' || c.userData.stage === 'landscape')) c.traverse((d) => { if (d !== c && d.isMesh && !d.isInstancedMesh) put(d, c); });
+    });
+    groups.forEach((list) => {
+      if (list.length < 2) return; // vienas – nėra ką sulieti
+      const flat = view.gfxLevel === 'low' && list.flat === true;
+      const keys = flat ? ['position', 'normal', 'color'] : attrKey(list[0].geometry).split('|')[0].split(','), idx = list[0].geometry.index != null;
+      const sizeOf = (k) => (k === 'uv' ? 2 : 3);
+      const parts = []; let nv = 0, ni = 0;
+      list.forEach((o) => { const g = o.geometry, n = o.isInstancedMesh ? o.count : 1; for (let i = 0; i < n; i++) { parts.push([o, i]); nv += g.attributes.position.count; ni += idx ? g.index.count : 0; } });
+      if (nv > 400000) return;
+      const A = {}; keys.forEach((k) => { A[k] = new Float32Array(nv * sizeOf(k)); });
+      const I = idx ? new Uint32Array(ni) : null; let vo = 0, io = 0;
+      const v3 = new T.Vector3();
+      parts.forEach(([o, i]) => {
+        const g = o.geometry, n = g.attributes.position.count;
+        m4.copy(o.matrixWorld); if (o.isInstancedMesh) { const im = new T.Matrix4(); o.getMatrixAt(i, im); m4.multiply(im); }
+        nm.getNormalMatrix(m4);
+        // Žema: medžiagos spalva × vidutinė tekstūros spalva × (viršūnių spalva) → viršūnių spalva
+        let fc = null;
+        if (flat) { const mt = o.material; fc = (mt.color ? mt.color.clone() : new T.Color(1, 1, 1)); const av = avgTex(mt.map); if (av) fc.multiply(av); if (mt.emissive && mt.emissiveIntensity) fc.add(mt.emissive.clone().multiplyScalar(Math.min(1, mt.emissiveIntensity) * 0.5)); }
+        keys.forEach((k) => {
+          const a = g.attributes[k], s2 = sizeOf(k), dst = A[k];
+          if (flat && k === 'color') { const vc = g.attributes.color && o.material.vertexColors ? g.attributes.color : null; for (let j = 0; j < n; j++) { dst[(vo + j) * 3] = fc.r * (vc ? vc.getX(j) : 1); dst[(vo + j) * 3 + 1] = fc.g * (vc ? vc.getY(j) : 1); dst[(vo + j) * 3 + 2] = fc.b * (vc ? vc.getZ(j) : 1); } return; }
+          for (let j = 0; j < n; j++) {
+            if (k === 'position') { v3.fromBufferAttribute(a, j).applyMatrix4(m4); dst[(vo + j) * 3] = v3.x; dst[(vo + j) * 3 + 1] = v3.y; dst[(vo + j) * 3 + 2] = v3.z; }
+            else if (k === 'normal') { v3.fromBufferAttribute(a, j).applyMatrix3(nm).normalize(); dst[(vo + j) * 3] = v3.x; dst[(vo + j) * 3 + 1] = v3.y; dst[(vo + j) * 3 + 2] = v3.z; }
+            else for (let c = 0; c < s2; c++) dst[(vo + j) * s2 + c] = a.getComponent(j, c);
+          }
+        });
+        if (idx) { const ix = g.index; for (let j = 0; j < ix.count; j++) I[io + j] = ix.getX(j) + vo; io += ix.count; }
+        vo += n;
+      });
+      const mg = new T.BufferGeometry(); keys.forEach((k) => mg.setAttribute(k, new T.BufferAttribute(A[k], sizeOf(k)))); if (I) mg.setIndex(new T.BufferAttribute(I, 1));
+      mg.computeBoundingSphere();
+      const flat2 = () => FLAT2 || (FLAT2 = Object.assign(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { userData: { cached: true } }));
+      const mm = new T.Mesh(mg, flat ? (list[0].material.side === T.DoubleSide ? flat2() : flatMat()) : list[0].material);
+      mm.castShadow = list.some((o) => o.castShadow); mm.receiveShadow = list.some((o) => o.receiveShadow); mm.matrixAutoUpdate = false; mm.raycast = () => {};
+      Object.assign(mm.userData, { stage: (list[0].userData.glTop || list[0]).userData.stage || 'landscape', part: 'gl-merged', glL: 1, noPick: true, src: list.length });
+      view.root.add(mm); view._glMerged.push(mm);
+      list.forEach((o) => { o.userData.glMerged = mm; o.userData.glVer = o.isInstancedMesh ? o.instanceMatrix.version : 0; o.userData.glMat = o.matrixWorld.clone(); o.visible = false; view._glMSrc.push(o); });
+      mm.userData.srcList = list;
+    });
+    view._glMergeInfo = { merged: view._glMerged.length, sources: view._glMSrc.length };
+  }
+  /** Kas kadrą: originalai nepiešiami, suliejimo matomumas pagal jų viewVis; pakitusios matricos ar pažymėjimas – persuliejama. */
+  function mergeTick(view, now) {
+    if (!view._glMerged) return;
+    let dirty = false;
+    const sel = selId(); if (sel !== view._glSel) { view._glSel = sel; dirty = true; }
+    view._glMerged.forEach((mm) => {
+      const L = mm.userData.srcList || [];
+      mm.visible = L.some((o) => { const t = o.userData.glTop; return t && t !== o ? t.visible : o.userData.viewVis !== false; });
+      L.forEach((o) => {
+        if ((o.isInstancedMesh && o.instanceMatrix.version !== o.userData.glVer) || (o.parent && !o.matrixWorld.equals(o.userData.glMat))) dirty = true;
+        o.visible = false;
+      });
+    });
+    if (dirty) { unmerge(view); view._glMergeAt = now + 1000; }
+    if (view._glMergeAt && now > view._glMergeAt) { view._glMergeAt = 0; merge(view); }
+  }
+  const al0 = P._applyLevel;
+  if (al0) P._applyLevel = function () { const r = al0.apply(this, arguments); try { if (this._glMerged) { unmerge(this); this._glMergeAt = performance.now() + 300; } this._glCullKey = null; } catch (e) { /* */ } return r; };
+  /** Žema: be šešėlių žemėlapio ir be taškinių / prožektorių šviesų. */
+  function lowLights(view) {
+    const low = view.gfxLevel === 'low' && !N.GL_NASUMAS_OFF, r = view.renderer;
+    if (r && r.shadowMap.enabled === low) { r.shadowMap.enabled = !low; if (view._recompile) view._recompile(); }
+    view.scene.traverse((o) => { if (o.isPointLight || o.isSpotLight) { if (low) { if (o.visible) { o.visible = false; o.userData.glLowHid = true; } } else if (o.userData.glLowHid) { o.visible = true; delete o.userData.glLowHid; } } });
+  }
+  const _rebuild = P.rebuild;
+  P.rebuild = function (...a) {
+    this._glCulled = []; this._glExtWin = null; this._glCullKey = null; this._glCullRev = (this._glCullRev || 0) + 1; this._glMerged = []; this._glMSrc = [];
+    const r = _rebuild.apply(this, a);
+    try { this._glMergeAt = performance.now() + 300; } catch (e) { /* */ } // suliejama po rebuild (kai kiti sluoksniai baigė)
+    return r;
+  };
+  if (N.Site3D && N.Site3D.setTime) { const st0 = N.Site3D.setTime; N.Site3D.setTime = function (view) { try { unmerge(view); } catch (e) { /* */ } const r = st0.apply(this, arguments); if (view) view._glMergeAt = performance.now() + 500; return r; }; }
+  const pt0 = P.renderPathTraced;
+  if (pt0) P.renderPathTraced = async function () { restoreAll(this); unmerge(this); this._glCullKey = null; this._glPT = true; try { return await pt0.apply(this, arguments); } finally { this._glPT = false; this._glMergeAt = performance.now() + 500; } };
+  N.GL = N.GL || { hooks: [] };
+  N.GL.hooks = N.GL.hooks || [];
+  N.GL.hooks.push((view, now) => { if (!view._glCulled) view._glCulled = []; try { lowLights(view); cull(view); mergeTick(view, now); } catch (e) { console.error('GRAFIKA-L našumas', e); } });
+  N.GL.nasumas = { cull, restoreAll, lowLights, merge, unmerge };
+})();
+/* ================= GRAFIKA-L 9: orai ir paros laikas (GRAFIKA LAUKAS) =================
+ * Atskiras failas (savas IIFE). API (pasirinkimas sąsajoje – → EKRANAS):
+ *   N.GL.weather.set({ sky: 'giedra' | 'debesuota' | 'lietus', snow: true | false })  – išsaugoma localStorage 'nk-gl-orai'
+ *   N.GL.weather.sunset()  – saulėlydis šiam mėnesiui (saulė ~4° virš horizonto: oranžinis horizontas, ilgi šešėliai)
+ *   N.GL.weather.get(), N.GL.weather.OPTIONS – pavadinimai sąsajai.
+ * Apsiniaukę / lietus: pilkas dangus su ištisiniais debesimis (dangaus šeiderio uOvc), saulė silpnesnė (minkšti, beveik nematomi šešėliai),
+ * daugiau išsklaidytos šviesos, tirštesnė pilka migla. Lietus ir sniegas – žr. žemiau (dalelės, šlapi paviršiai, sniegas).
+ * Žema: tik apšvietimas ir dangus (be dalelių ir perdangų). Taikoma po P / GRAFIKA VIDUS setDaylight ir _applyLight. */
+(function () {
+  const N = window.N, T = window.THREE;
+  if (!N || !T || !N.View3D) return;
+  const P = N.View3D.prototype;
+  const KEY = 'nk-gl-orai';
+  const load = () => { try { return Object.assign({ sky: 'giedra', snow: false }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { sky: 'giedra', snow: false }; } };
+  const OVC = { giedra: 0, debesuota: 0.85, lietus: 1 };
+  const GREY = new T.Color('#c3c8cf');
+  function wx(view) { return view._glWx || (view._glWx = load()); }
+  /** Po setDaylight: saulė, dangus, migla. */
+  function applySky(view) {
+    const w = wx(view), o = N.GL_ORAI_OFF ? 0 : OVC[w.sky] || 0;
+    const u = view.sky && view.sky.material && view.sky.material.uniforms;
+    if (u && u.uOvc) { u.uOvc.value = o; if (u.clouds) u.clouds.value = Math.max(u.clouds.value, 0.35 + 0.6 * o); }
+    if (view.sun && o > 0) view.sun.intensity *= 1 - 0.8 * o;
+    const f = view.scene && view.scene.fog;
+    if (f && o > 0) { f.color.lerp(GREY.clone().multiplyScalar(view.ls ? 1 - 0.85 * view.ls.night : 1), 0.6 * o); if (f.isFogExp2) f.density *= 1 + 1.6 * o; else { f.near *= 1 - 0.4 * o; f.far *= 1 - 0.45 * o; } if (view.scene.background && view.scene.background.isColor) view.scene.background.copy(f.color); }
+    view.dirty = true;
+  }
+  /** Po _applyLight: išsklaidyta šviesa (hemisfera) stipresnė ir pilkesnė. */
+  function applyAmb(view) {
+    const w = wx(view), o = N.GL_ORAI_OFF ? 0 : OVC[w.sky] || 0;
+    if (view.hemi && o > 0) { view.hemi.intensity *= 1 + 0.75 * o; view.hemi.color.lerp(GREY, 0.5 * o); view.hemi.groundColor.lerp(new T.Color('#6e6a62'), 0.3 * o); }
+  }
+  const sd0 = P.setDaylight;
+  P.setDaylight = function () { const r = sd0.apply(this, arguments); try { applySky(this); } catch (e) { console.error('GRAFIKA-L orai', e); } return r; };
+  const al0 = P._applyLight;
+  if (al0) P._applyLight = function () { const r = al0.apply(this, arguments); try { applyAmb(this); } catch (e) { console.error('GRAFIKA-L orai', e); } return r; };
+  const lv0 = P._applyLevel;
+  if (lv0) P._applyLevel = function () { const r = lv0.apply(this, arguments); try { const f = this.scene && this.scene.fog, o = OVC[wx(this).sky] || 0; if (f && f.isFogExp2 && o > 0) f.density *= 1 + 1.6 * o; } catch (e) { /* */ } return r; };
+  function view() { return N.App && N.App.v3; }
+  function set(o) {
+    const v = view(); if (!v) return null;
+    const w = Object.assign(wx(v), o || {});
+    try { localStorage.setItem(KEY, JSON.stringify({ sky: w.sky, snow: !!w.snow })); } catch (e) { /* */ }
+    v.setDaylight(Object.assign({}, v.daylight || {}));
+    (N.GL.weatherHooks || []).forEach((f) => { try { f(v, w); } catch (e) { console.error('GRAFIKA-L orai', e); } });
+    v.dirty = true;
+    return w;
+  }
+  /** Saulėlydis: valanda, kai saulė ~4° virš horizonto (vakare) šį mėnesį. */
+  function sunset() {
+    const v = view(); if (!v || !N.solarPos) return null;
+    const d = v.daylight || {}, m = d.month || 6;
+    let best = 20, bd = 1e9;
+    for (let h = 14; h <= 23.5; h += 0.05) { const a = N.solarPos(h, m).alt; if (Math.abs(a - 4) < bd && a > 0) { bd = Math.abs(a - 4); best = h; } }
+    v.setDaylight({ hour: best, month: m });
+    return best;
+  }
+  /* ---------- krituliai: lietaus brūkšniai / snaigės aplink kamerą (1 piešimo kvietimas, judėjimas šeideryje), Žema – nėra ---------- */
+  const PU = { uT: { value: 0 }, uCam: { value: new T.Vector3() }, uBox: { value: new T.Vector3(34, 16, 34) }, uSnowP: { value: 0 }, uCol: { value: new T.Color(0.75, 0.8, 0.86) }, uOp: { value: 0.35 } };
+  function precipMesh(n) {
+    const pos = new Float32Array(n * 2 * 3), seed = new Float32Array(n * 2 * 3), end = new Float32Array(n * 2);
+    for (let i = 0; i < n; i++) { const a = Math.random(), b = Math.random(), c = Math.random(); for (let k = 0; k < 2; k++) { seed.set([a, b, c], (i * 2 + k) * 3); end[i * 2 + k] = k; } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('aSeed', new T.BufferAttribute(seed, 3)); g.setAttribute('aEnd', new T.BufferAttribute(end, 1));
+    g.boundingSphere = new T.Sphere(new T.Vector3(), 1e6);
+    const m = new T.ShaderMaterial({
+      uniforms: PU, transparent: true, depthWrite: false,
+      vertexShader: `uniform float uT; uniform vec3 uCam; uniform vec3 uBox; uniform float uSnowP; attribute vec3 aSeed; attribute float aEnd; varying float vA;
+        void main(){
+          float sp = mix(9.0, 1.1, uSnowP), H = uBox.y;
+          vec3 p; p.x = uCam.x + (fract(aSeed.x - uCam.x / uBox.x) - 0.5) * uBox.x; p.z = uCam.z + (fract(aSeed.z - uCam.z / uBox.z) - 0.5) * uBox.z;
+          p.y = uCam.y - 4.0 + H - fract(aSeed.y + uT * sp / H) * H;
+          p.x += uSnowP * sin(uT * 0.8 + aSeed.z * 30.0) * 0.4 + (1.0 - uSnowP) * 0.12 * (p.y - uCam.y) * 0.1;
+          p.z += uSnowP * cos(uT * 0.6 + aSeed.x * 30.0) * 0.4;
+          p.y -= aEnd * mix(0.55, 0.035, uSnowP); p.x += aEnd * mix(0.05, 0.03, uSnowP);
+          vA = 1.0 - smoothstep(6.0, 17.0, length(p.xz - uCam.xz));
+          gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+        }`,
+      fragmentShader: 'uniform vec3 uCol; uniform float uOp; varying float vA; void main(){ gl_FragColor = vec4(uCol, uOp * vA); }',
+    });
+    const L = new T.LineSegments(g, m); L.frustumCulled = false; L.raycast = () => {}; L.renderOrder = 6;
+    Object.assign(L.userData, { stage: 'ground', part: 'gl-precip', glL: 1, noPick: true });
+    return L;
+  }
+  /* ---------- langai iš vidaus: lašai (lietus) / šerkšnas (žiema) ---------- */
+  let WT = {};
+  function winTex(kind) {
+    if (WT[kind]) return WT[kind];
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+    if (kind === 'rain') {
+      for (let i = 0; i < 260; i++) { const x = Math.random() * 256, y = Math.random() * 256, r = 1.2 + Math.random() * 3.2; const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.6, 'rgba(200,215,230,0.35)'); gr.addColorStop(1, 'rgba(40,50,60,0.5)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
+      g.strokeStyle = 'rgba(210,225,240,0.35)'; for (let i = 0; i < 18; i++) { const x = Math.random() * 256; g.lineWidth = 1 + Math.random() * 1.5; g.beginPath(); g.moveTo(x, Math.random() * 120); let y = 0, xx = x; for (let k = 0; k < 12; k++) { xx += (Math.random() - 0.5) * 4; y += 12; g.lineTo(xx, y + 60); } g.stroke(); }
+    } else {
+      for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const e = Math.min(x, y, 255 - x, 255 - y) / 128, n = Math.random(); const a = Math.max(0, (1 - e * 2.2)) * (0.55 + 0.45 * n) + (n > 0.985 ? 0.4 : 0); if (a > 0.01) { g.fillStyle = `rgba(235,242,250,${Math.min(0.9, a)})`; g.fillRect(x, y, 1, 1); } }
+      g.strokeStyle = 'rgba(245,250,255,0.55)'; for (let i = 0; i < 40; i++) { const cx = Math.random() < 0.5 ? Math.random() * 40 : 216 + Math.random() * 40, cy = Math.random() * 256; for (let k = 0; k < 6; k++) { const a = k * 1.047 + Math.random() * 0.3, L = 6 + Math.random() * 16; g.lineWidth = 0.8; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * L, cy + Math.sin(a) * L); g.stroke(); } }
+    }
+    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping;
+    return (WT[kind] = t);
+  }
+  const WU = { uT: { value: 0 } };
+  function winMesh(view, kind) {
+    const W = N.GL.lamps && N.GL.lamps.windows ? N.GL.lamps.windows(view) : []; if (!W.length) return null;
+    const pos = [], uv = [], idx = [], M = (c) => c / 100;
+    W.forEach((w) => {
+      const off = -3, cx = w.x + w.n[0] * off, cy = w.y + w.n[1] * off, y0 = w.fy + M(w.sill), y1 = y0 + M(w.h), hw = w.w / 2 - 4, o = pos.length / 3, s2 = w.w / 120;
+      [[-hw, y0, 0, 0], [hw, y0, s2, 0], [hw, y1, s2, w.h / 120], [-hw, y1, 0, w.h / 120]].forEach(([d, yy, uu, vv]) => { pos.push(M(cx + w.u[0] * d), yy, M(cy + w.u[1] * d)); uv.push(uu + (w.x % 7) * 0.13, vv); });
+      idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+    });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeBoundingSphere();
+    const m = new T.MeshBasicMaterial({ map: winTex(kind), transparent: true, depthWrite: false, side: T.DoubleSide, opacity: kind === 'rain' ? 0.75 : 0.85 });
+    if (kind === 'rain') { m.onBeforeCompile = (sh) => { sh.uniforms.uT = WU.uT; sh.fragmentShader = 'uniform float uT;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\n vec4 sampledDiffuseColor = texture2D(map, vMapUv + vec2(0.0, uT * 0.04)) * 0.6 + texture2D(map, vMapUv * 1.7 + vec2(0.31, uT * 0.11)) * 0.5; diffuseColor *= sampledDiffuseColor;\n#endif'); }; m.customProgramCacheKey = () => 'gl-win-rain'; }
+    const mesh = new T.Mesh(g, m); mesh.renderOrder = 7; mesh.raycast = () => {};
+    Object.assign(mesh.userData, { stage: 'ground', part: 'gl-win-wx', glL: 1, noPick: true });
+    return mesh;
+  }
+  /* ---------- sniegas: stogai (P namas + kaimynai) ir žemė už vejos – du iš anksto sujungti tinklai (2 kvietimai visuose lygiuose) ---------- */
+  const SNM = {};
+  function snowMat(kind) {
+    if (SNM[kind]) return SNM[kind];
+    const m = new T.MeshLambertMaterial({ color: '#ffffff', emissive: new T.Color('#8f99a8'), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }); // emisija – sniegas šviesus ir apsiniaukus
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = 'varying vec3 vSw; varying float vSn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSw = (modelMatrix * vec4(transformed, 1.0)).xyz; vSn = normalize(mat3(modelMatrix) * objectNormal).y;');
+      sh.fragmentShader = 'varying vec3 vSw; varying float vSn;\n float sh2(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }\n float sn2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(sh2(i), sh2(i + vec2(1, 0)), f.x), mix(sh2(i + vec2(0, 1)), sh2(i + vec2(1, 1)), f.x), f.y); }\n'
+        + sh.fragmentShader.replace('#include <opaque_fragment>', kind === 'roof'
+          ? 'float thin = smoothstep(0.64, 0.86, sn2(vSw.xz * 0.9) * 0.7 + sn2(vSw.xz * 3.1) * 0.3); float row = step(0.2, fract(vSw.y * 4.4)); float cv = smoothstep(0.28, 0.5, vSn) * mix(1.0, 0.3 + 0.7 * row, thin * 0.85); gl_FragColor = vec4(outgoingLight * (0.93 + 0.1 * sn2(vSw.xz * 7.0)), cv);'
+          : kind === 'path' ? 'float fl0 = step(0.985, vSn); float cv = mix(0.97, smoothstep(0.55, 0.75, sn2(vSw.xz * 0.9) * 0.6 + sn2(vSw.xz * 4.0) * 0.4) * 0.75, fl0) * smoothstep(0.5, 0.7, vSn); gl_FragColor = vec4(outgoingLight, cv);'
+          : kind === 'hard' ? 'float cv = (0.82 + 0.18 * sn2(vSw.xz * 2.3)) * smoothstep(0.55, 0.8, vSn); gl_FragColor = vec4(outgoingLight * (0.95 + 0.07 * sn2(vSw.xz * 9.0)), cv);'
+          : 'float cv = smoothstep(0.2, 0.42, sn2(vSw.xz * 0.35) * 0.55 + sn2(vSw.xz * 1.6) * 0.3 + sn2(vSw.xz * 6.0) * 0.15 + 0.22) * smoothstep(0.5, 0.8, vSn); gl_FragColor = vec4(outgoingLight, cv * 0.97);');
+    };
+    m.customProgramCacheKey = () => 'gl-snow-' + kind;
+    m.userData.cached = true;
+    return (SNM[kind] = m);
+  }
+  function bakeSnow(view, kind) {
+    const src = []; view.root.updateMatrixWorld(true);
+    view.root.children.forEach((top) => {
+      const u = top.userData || {};
+      const isRoof = kind === 'roof' && (u.part === 'roof' || u.part === 'exproof' || u.glRoof);
+      const isGround = kind === 'ground' && (u.part === 'terrain' || u.part === 'env-horizon');
+      const isPath = kind === 'path' && u.part === 'env-path';
+      // kietos dangos ir sklypo daiktai: terasa, laiptai, trinkelės, tvorų / sienelių viršūs, šaligatviai (ne vanduo, ne stiklas)
+      const isHard = kind === 'hard' && !u.glL && !u.glRoof && ['ground', 'landscape', 'prep', 'found'].includes(u.stage) && !['terrain', 'env-horizon', 'env-path', 'tufts', 'contours', 'prep', 'pad'].includes(u.part) && !/^det-lamp/.test(u.part || '');
+      if (!isRoof && !isGround && !isPath && !isHard) return;
+      top.traverse((o) => {
+        if (!(o.isMesh && o.geometry && o.geometry.attributes.position && o.visible !== false)) return;
+        const mt = Array.isArray(o.material) ? o.material[0] : o.material;
+        if (mt && ((mt.userData && mt.userData.skWater) || mt.transparent)) return;
+        if (o.isInstancedMesh && (o.count < 1 || o.count > 60)) return;
+        src.push(o);
+      });
+    });
+    const pos = [], nor = [], a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), e1 = new T.Vector3(), e2 = new T.Vector3(), n = new T.Vector3();
+    const minY = kind === 'roof' ? 0.25 : 0.5, lift = kind === 'roof' ? 0.03 : 0.012;
+    const eaves = [];
+    const tri = (o, M) => {
+      const g = o.geometry, P0 = g.attributes.position, I = g.index, cnt = I ? I.count : P0.count;
+      for (let i = 0; i + 2 < cnt; i += 3) {
+        const ia = I ? I.getX(i) : i, ib = I ? I.getX(i + 1) : i + 1, ic = I ? I.getX(i + 2) : i + 2;
+        a.fromBufferAttribute(P0, ia).applyMatrix4(M); b.fromBufferAttribute(P0, ib).applyMatrix4(M); c.fromBufferAttribute(P0, ic).applyMatrix4(M);
+        n.crossVectors(e1.subVectors(b, a), e2.subVectors(c, a)); const L = n.length(); if (L < 1e-8) continue; n.divideScalar(L);
+        if (n.y < 0) n.negate();
+        if (n.y < minY) continue;
+        [a, b, c].forEach((v) => { pos.push(v.x + n.x * lift, v.y + n.y * lift, v.z + n.z * lift); nor.push(n.x, n.y, n.z); });
+        if (kind === 'roof' || kind === 'path') eaves.push([a.clone(), b.clone(), c.clone()]);
+      }
+    };
+    src.forEach((o) => {
+      if (o.isInstancedMesh) { const im = new T.Matrix4(), M = new T.Matrix4(); for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, im); M.multiplyMatrices(o.matrixWorld, im); tri(o, M); } }
+      else tri(o, o.matrixWorld);
+    });
+    // stogų kraštai (karnizas – sniego volas, varvekliai): kraštinės, priklausančios tik vienam trikampiui, beveik horizontalios, žemiau trikampio centro
+    if (kind === 'roof' && eaves.length) {
+      const key = (v) => Math.round(v.x * 50) + ',' + Math.round(v.y * 50) + ',' + Math.round(v.z * 50), ek = (p1, p2) => { const k1 = key(p1), k2 = key(p2); return k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1; };
+      const cntE = new Map(); eaves.forEach((t) => [[0, 1], [1, 2], [2, 0]].forEach(([i, j]) => { const k = ek(t[i], t[j]); cntE.set(k, (cntE.get(k) || 0) + 1); }));
+      const ed = [];
+      eaves.forEach((t) => {
+        const cy = (t[0].y + t[1].y + t[2].y) / 3, cx = (t[0].x + t[1].x + t[2].x) / 3, cz = (t[0].z + t[1].z + t[2].z) / 3;
+        [[0, 1], [1, 2], [2, 0]].forEach(([i, j]) => {
+          const p1 = t[i], p2 = t[j]; if (cntE.get(ek(p1, p2)) !== 1) return;
+          const L = Math.hypot(p2.x - p1.x, p2.z - p1.z); if (L < 0.3 || Math.abs(p2.y - p1.y) > 0.04 * L + 0.02) return;
+          const my = (p1.y + p2.y) / 2; if (my > cy - 0.05) return;
+          let ox = (p1.x + p2.x) / 2 - cx, oz = (p1.z + p2.z) / 2 - cz; const ol = Math.hypot(ox, oz) || 1; ox /= ol; oz /= ol;
+          ed.push([p1, p2, ox, oz]);
+          // sniego volas: viršus + išorinis šonas (apvalinta)
+          const q = (A, B, Cc, D, nx, ny, nz) => { [A, B, Cc, A, Cc, D].forEach((v) => { pos.push(v[0], v[1], v[2]); nor.push(nx, ny, nz); }); };
+          const P = (v, out, up) => [v.x + ox * out, v.y + up, v.z + oz * out];
+          q(P(p1, -0.12, 0.07), P(p2, -0.12, 0.07), P(p2, 0.04, 0.08), P(p1, 0.04, 0.08), ox * 0.3, 0.95, oz * 0.3);
+          q(P(p1, 0.04, 0.08), P(p2, 0.04, 0.08), P(p2, 0.07, 0.0), P(p1, 0.07, 0.0), ox * 0.8, 0.6, oz * 0.8);
+        });
+      });
+      bakeSnow.eaves = ed;
+    }
+    // nuvalytas takas: pusnys palei šonus (išorinės tako kraštinės → apvalintas sniego volas ~25 cm aukščio, ~45 cm pločio)
+    if (kind === 'path' && eaves.length) {
+      const key = (v) => Math.round(v.x * 50) + ',' + Math.round(v.z * 50), ek = (p1, p2) => { const k1 = key(p1), k2 = key(p2); return k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1; };
+      const cntE = new Map(); eaves.forEach((t) => [[0, 1], [1, 2], [2, 0]].forEach(([i, j]) => { const k = ek(t[i], t[j]); cntE.set(k, (cntE.get(k) || 0) + 1); }));
+      const rr = (() => { let a = 29; return () => (a = (a * 16807) % 2147483647) / 2147483647; })();
+      const sgn = (px, pz, a1, b1) => (px - b1.x) * (a1.z - b1.z) - (a1.x - b1.x) * (pz - b1.z);
+      const inPath = (px, pz) => eaves.some((t) => { const d1 = sgn(px, pz, t[0], t[1]), d2 = sgn(px, pz, t[1], t[2]), d3 = sgn(px, pz, t[2], t[0]); return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)); });
+      eaves.forEach((t) => {
+        const cx = (t[0].x + t[1].x + t[2].x) / 3, cz = (t[0].z + t[1].z + t[2].z) / 3;
+        [[0, 1], [1, 2], [2, 0]].forEach(([i, j]) => {
+          const p1 = t[i], p2 = t[j]; if (cntE.get(ek(p1, p2)) !== 1) return;
+          const L = Math.hypot(p2.x - p1.x, p2.z - p1.z); if (L < 0.2) return;
+          // išorinė normalė statmenai kraštinei (į priešingą pusę nuo trikampio centro)
+          let ox = -(p2.z - p1.z) / L, oz = (p2.x - p1.x) / L; const mx = (p1.x + p2.x) / 2, mz = (p1.z + p2.z) / 2; if ((mx - cx) * ox + (mz - cz) * oz < 0) { ox = -ox; oz = -oz; }
+          if (inPath(mx + ox * 0.08, mz + oz * 0.08)) return; // tarpinė atkarpų siūlė – ne kraštas
+          const h1 = 0.18 + rr() * 0.12, h2 = 0.18 + rr() * 0.12;
+          const P = (v, out, up) => [v.x + ox * out, v.y + up, v.z + oz * out];
+          const q = (A, B, C, D, nx, ny, nz) => { [A, B, C, A, C, D].forEach((v) => { pos.push(v[0], v[1], v[2]); nor.push(nx, ny, nz); }); };
+          q(P(p1, 0.0, 0.03), P(p2, 0.0, 0.03), P(p2, 0.12, h2), P(p1, 0.12, h1), -ox * 0.7, 0.7, -oz * 0.7); // vidinis šlaitas
+          q(P(p1, 0.12, h1), P(p2, 0.12, h2), P(p2, 0.3, h2 * 0.85), P(p1, 0.3, h1 * 0.85), ox * 0.25, 1, oz * 0.25); // viršus (šiek tiek pasviręs – pilnas sniegas)
+          q(P(p1, 0.3, h1 * 0.85), P(p2, 0.3, h2 * 0.85), P(p2, 0.48, 0.0), P(p1, 0.48, 0.0), ox * 0.6, 0.8, oz * 0.6); // išorinis šlaitas
+        });
+      });
+    }
+    if (!pos.length) return null;
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.computeBoundingSphere();
+    const m = new T.Mesh(g, snowMat(kind)); m.receiveShadow = kind === 'roof'; m.castShadow = false; m.renderOrder = 2; m.raycast = () => {};
+    Object.assign(m.userData, { stage: 'ground', part: 'gl-snow', glL: 1, noPick: true });
+    return m;
+  }
+  /** Varvekliai po stogų kraštais (vienas InstancedMesh; Vid. / Aukšta). */
+  let ICE = null;
+  function icicles(view, eaves) {
+    if (!eaves || !eaves.length || view.gfxLevel === 'low') return null;
+    const pts = [], r = (() => { let a = 17; return () => (a = (a * 16807) % 2147483647) / 2147483647; })();
+    eaves.forEach(([p1, p2, ox, oz]) => {
+      const L = Math.hypot(p2.x - p1.x, p2.z - p1.z);
+      for (let d = 0.15 + r() * 0.3; d < L - 0.1 && pts.length < 900; d += 0.18 + r() * 0.55) {
+        const f = d / L, len = r() < 0.15 ? 0.25 + r() * 0.3 : 0.05 + r() * 0.16;
+        pts.push([p1.x + (p2.x - p1.x) * f + ox * 0.05, p1.y + (p2.y - p1.y) * f - 0.02, p1.z + (p2.z - p1.z) * f + oz * 0.05, len, 0.6 + r() * 0.8]);
+      }
+    });
+    if (!pts.length) return null;
+    const g = new T.ConeGeometry(0.022, 1, 6, 1, true); g.rotateX(Math.PI); g.translate(0, -0.5, 0);
+    ICE = ICE || Object.assign(new T.MeshStandardMaterial({ color: '#e4f1fb', roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.82, envMapIntensity: 1.8, emissive: new T.Color('#3a4450') }), { userData: { cached: true } });
+    const im = new T.InstancedMesh(g, ICE, pts.length), m4 = new T.Matrix4();
+    pts.forEach(([x, y, z, len, w], i) => { m4.makeScale(w, len, w); m4.setPosition(x, y, z); im.setMatrixAt(i, m4); });
+    im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.castShadow = false; im.raycast = () => {};
+    Object.assign(im.userData, { stage: 'ground', part: 'gl-snow', glL: 1, noPick: true });
+    return im;
+  }
+  function clearWx(view) { (view._glWxM || []).forEach((o) => { view.root.remove(o); o.geometry.dispose(); if (o.material && !o.material.userData.cached) o.material.dispose(); }); view._glWxM = []; }
+  function buildWx(view) {
+    clearWx(view);
+    const w = wx(view), low = view.gfxLevel === 'low', rain = w.sky === 'lietus' && !N.GL_ORAI_OFF, snow = !!w.snow && !N.GL_ORAI_OFF;
+    const add = (o) => { if (o) { view.root.add(o); view._glWxM.push(o); } };
+    if (!low && (rain || snow)) add(precipMesh(view.gfxLevel === 'high' ? 5000 : 2500));
+    PU.uSnowP.value = snow && !rain ? 1 : 0; PU.uOp.value = snow && !rain ? 0.9 : 0.5; PU.uCol.value.set(snow && !rain ? '#ffffff' : '#b9c3cf');
+    if (!low && rain) add(winMesh(view, 'rain')); else if (!low && snow) add(winMesh(view, 'frost'));
+    // šlapumas: veja, dangos (balos), gatvė
+    const wet = rain ? 1 : 0;
+    if (N.GL.grass && N.GL.grass.UNI) N.GL.grass.UNI.uWet.value = wet;
+    if (N.GL.dangos && N.GL.dangos.U && N.GL.dangos.U.uWet.value !== wet) { N.GL.dangos.U.uWet.value = wet; try { N.GL.dangos.build(view); } catch (e) { /* */ } }
+    // žiema: stogai ir žemė (iškepti), veja balta su pralopymais, tanki žolė paslepiama, medžiai – žiema + sniegas ant viršutinių kortelių
+    view._glSnow = snow;
+    view.root.children.forEach((o) => { if (o.userData && o.userData.part === 'tufts') { if (snow) { if (o.userData.glSnowL == null) { o.userData.glSnowL = o.layers.mask; o.layers.set(30); } } else if (o.userData.glSnowL != null) { o.layers.mask = o.userData.glSnowL; delete o.userData.glSnowL; } } }); // kuokštai po sniegu
+    if (snow) { bakeSnow.eaves = null; add(bakeSnow(view, 'roof')); add(icicles(view, bakeSnow.eaves)); add(bakeSnow(view, 'ground')); add(bakeSnow(view, 'hard')); add(bakeSnow(view, 'path')); }
+    if (N.GL.grass && N.GL.grass.UNI) N.GL.grass.UNI.uSnow.value = snow ? 1 : 0;
+    if (N.GL.trees && N.GL.trees.SUN) N.GL.trees.SUN.uSnow.value = snow ? 1 : 0;
+    if (snow && N.GL.trees && N.GL.trees.season) N.GL.trees.season('winter'); else if (view._glWasSnow && N.GL.season) N.GL.season(view);
+    view._glWasSnow = snow;
+    view._glWxInfo = { rain, snow, meshes: view._glWxM.length };
+  }
+  { const rb0 = P.rebuild; P.rebuild = function (...a) { const r = rb0.apply(this, a); try { this._glWxM = []; buildWx(this); } catch (e) { console.error('GRAFIKA-L krituliai', e); } return r; }; }
+  { const lv1 = P._applyLevel; if (lv1) P._applyLevel = function () { const r = lv1.apply(this, arguments); try { if (this.root) buildWx(this); } catch (e) { /* */ } return r; }; }
+  N.GL = N.GL || { hooks: [] };
+  N.GL.hooks = N.GL.hooks || [];
+  N.GL.hooks.push((view, now) => {
+    PU.uT.value = now / 1000; WU.uT.value = now / 1000; PU.uCam.value.copy(view.cam.position);
+    const nt = view.ls ? view.ls.night : 0; Object.values(SNM).forEach((m) => m.emissive.setRGB(0.34, 0.36, 0.4).multiplyScalar(1 - 0.85 * nt));
+    // lašai ant langų – tik žiūrint iš vidaus; lauke – paslepiami
+    const c = view.cam.position, inside = !!view.p && N.levelPolys && (view.p.levels || []).some((l) => (N.levelPolys(view.p, l.idx) || []).some((pts) => N.G.inPoly([c.x * 100, c.z * 100], pts)));
+    (view._glWxM || []).forEach((o) => { if (o.userData.part === 'gl-win-wx') o.visible = inside; else if (o.userData.part === 'gl-precip') o.visible = !inside; }); // viduje – tik lašai ant langų
+  });
+  N.GL.weatherHooks = N.GL.weatherHooks || [];
+  N.GL.weatherHooks.push((v) => buildWx(v));
+  N.GL.weather = {
+    set, sunset, get: () => { const v = view(); return v ? Object.assign({}, wx(v)) : load(); },
+    OPTIONS: { sky: [['giedra', 'Giedra'], ['debesuota', 'Apsiniaukę'], ['lietus', 'Lietus']], snow: 'Sniegas (žiema)', sunset: 'Saulėlydis' },
+    ovc: (v) => OVC[wx(v).sky] || 0, wx,
+  };
 })();
   /* ================= X / Išorė: architektūriniai priestatai 3D (core/isore-arch.js) =================
      Balkonas, prancūziškas balkonas, erkeris, prieangis, pergolė, stoginė, žiemos sodas, kampinis / panoraminis langas – procedūriškai pagal varianto parametrus.

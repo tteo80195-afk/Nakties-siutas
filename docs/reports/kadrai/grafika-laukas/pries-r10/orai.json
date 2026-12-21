@@ -1,0 +1,35 @@
+{
+ "giedra-orbita": {
+  "calls": 280,
+  "tris": 236447
+ },
+ "giedra-takas": {
+  "calls": 130,
+  "tris": 191597
+ },
+ "giedra-i-saule": {
+  "calls": 85,
+  "tris": 189743
+ },
+ "giedra-vidus": {
+  "calls": 482,
+  "tris": 442273
+ },
+ "errors": [],
+ "ziema-orbita": {
+  "calls": 276,
+  "tris": 164371
+ },
+ "ziema-takas": {
+  "calls": 126,
+  "tris": 114321
+ },
+ "ziema-i-saule": {
+  "calls": 80,
+  "tris": 112843
+ },
+ "ziema-vidus": {
+  "calls": 477,
+  "tris": 366345
+ }
+}
