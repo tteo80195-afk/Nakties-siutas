@@ -423,9 +423,18 @@
     }
     _clearRoot() {
       const ownMats = this.ctx ? this.ctx.ownMats : [];
+      // Kokybė (2026-12-21): nutekėjimas – kas šablonų ratą +64 geometrijos ir tekstūros. Dabar atlaisvinamos VISOS scenos geometrijos
+      // (talpyklose laikomos bus vėl įkeltos, kai prireiks – three.js tai daro pats), nekešuotos medžiagos ir jų drobės tekstūros (užrašai).
+      const seenG = new Set(), seenM = new Set();
       this.root.traverse((o) => {
-        if (o.userData.disposable && o.geometry) o.geometry.dispose();
-        if ((o.isLine || o.isLineSegments) && o.material && !o.material.userData.cached) o.material.dispose();
+        if (o.geometry && !seenG.has(o.geometry)) { seenG.add(o.geometry); o.geometry.dispose(); }
+        const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+        for (const m of ms) {
+          if (!m || seenM.has(m) || (m.userData && m.userData.cached)) continue;
+          seenM.add(m);
+          if (m.map && m.map.isCanvasTexture) m.map.dispose();
+          if (o.isLine || o.isLineSegments || o.isSprite || o.isPoints) m.dispose();
+        }
       });
       ownMats.forEach((m) => m.dispose());
       if (this._fade) this._fade.on.clear();
