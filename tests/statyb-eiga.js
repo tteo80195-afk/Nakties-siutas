@@ -55,7 +55,8 @@ async function run() {
   chk(!/now|done/.test(Ly.r0) && /stogo-danga:(now|done)/.test(Ly.r1) && /gk:later/.test(Ly.r1) && /gb:done/.test(Ly.f1) && /xps:done/.test(Ly.f1) && /tinkas-fas:later/.test(Ly.f1) && /kiaurym:done/.test(Ly.s1) && /grindu-danga:later/.test(Ly.s1) && Ly.order, 'stogas, pamatai ir perdanga: danga – stogo etape, gipso kartonas – vidaus apdailoje, grindų danga – po perdangos; fazių eilė logiška', [Ly.r1, Ly.s1]);
 
   /* ---------- 3) langas 3D vaizde ---------- */
-  const vis0 = await pg.evaluate(() => N.App.v3.root.children.filter((o) => o.visible).length);
+  const visOf = () => pg.evaluate(() => { const o = {}; N.App.v3.root.children.forEach((c) => { const k = String(c.userData.stage || '').replace(/:.*/, ''); if (['found', 'shell', 'roof', 'facade', 'interior'].includes(k)) o[k] = (o[k] || 0) + (c.visible ? 1 : 0); }); return JSON.stringify(o); });
+  const vis0 = await visOf(), cam0 = await pg.evaluate(() => JSON.stringify(N.App.v3.viewState().pos));
   const O = await pg.evaluate(async () => { const S = N.Statyb, v = N.App.v3, P = S.progress(N.App.p); const r = S.eiga.open(N.App); await new Promise((q) => setTimeout(q, 600)); const el = document.querySelector('#v3 .v3eiga'), st = S.eiga.state();
     return { r, el: !!el, cls: el ? el.className : '', max: el ? +el.querySelector('[data-ve="day"]').max : 0, total: P.total, segs: el ? el.querySelectorAll('.ve-g [data-ve="stage"]').length : 0, chips: el ? el.querySelectorAll('.ve-steps .chip').length : 0, day: st.day, t0: P.stages[0].t0, anim: !!v.bAnim, cut: v.statybState().cut,
       play: el ? el.querySelector('[data-ve="play"]').textContent : '', bar: el ? el.querySelector('.ve-bar').getBoundingClientRect().width : 0 }; });
@@ -103,8 +104,11 @@ async function run() {
 
   /* ---------- 6) uždarymas, projektas nekinta, versijos ---------- */
   const C = await pg.evaluate(async () => { const S = N.Statyb, v = N.App.v3; S.eiga.close(); await new Promise((r) => setTimeout(r, 600)); const g = v.scene.getObjectByName('statyb-pjuvis');
-    return { el: !!document.querySelector('.v3eiga'), anim: !!v.bAnim, cut: v.statybState().cut, vis: v.root.children.filter((o) => o.visible).length, sec: !!(g && g.visible), open: S.eiga.state().open, est: N.estimate(N.App.p, { extras: false }).total, statyb: 'statyb' in N.App.p, after: !!(v._statyb && v._statyb.after) }; });
-  chk(!C.el && !C.anim && !C.cut && !C.sec && !C.open && !C.after && C.vis === vis0, `uždarius: skydelio nėra, animacija ir pjūvis išjungti, namas matomas visas kaip prieš tai (${C.vis} objektai)`, [C, vis0]);
+    return { el: !!document.querySelector('.v3eiga'), anim: !!v.bAnim, cut: v.statybState().cut, stage: v.stage == null, sec: !!(g && g.visible), open: S.eiga.state().open, est: N.estimate(N.App.p, { extras: false }).total, statyb: 'statyb' in N.App.p, after: !!(v._statyb && v._statyb.after) }; });
+  await pg.waitForTimeout(1200);
+  const vis1 = await visOf(), cam1 = await pg.evaluate(() => JSON.stringify(N.App.v3.viewState().pos));
+  chk(!C.el && !C.anim && !C.cut && !C.sec && !C.open && !C.after && C.stage && vis1 === vis0, `uždarius: skydelio nėra, animacija ir pjūvis išjungti, namas matomas visas kaip prieš tai (${vis1})`, [C, vis0, vis1]);
+  chk(cam1 === cam0, 'uždarius kamera grąžinama į vaizdą, buvusį prieš atidarant', [cam0, cam1]);
   chk((await snap()) === p0 && C.est === est0, 'projektas ir sąmata nepakito (eiga tik rodo – jokio projekto lauko nerašo)');
   const B = await pg.evaluate(async () => { const S = N.Statyb; S.open(N.App, 'crew'); await new Promise((r) => setTimeout(r, 500)); const bt = document.querySelector('.statyb [data-sx="eiga"]'); const has = !!bt; if (bt) bt.click(); await new Promise((r) => setTimeout(r, 700)); const o1 = S.eiga.state().open, dlg = document.getElementById('dlg').open;
     const had = 'sim' in N.App.p, sim0 = N.App.p.sim; N.App.p.sim = { status: 'running', model: 2, stages: [] }; await new Promise((r) => setTimeout(r, 500)); const o2 = S.eiga.state().open, r2 = S.eiga.open(N.App); if (had) N.App.p.sim = sim0; else delete N.App.p.sim;

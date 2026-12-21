@@ -411,7 +411,7 @@
     el.className = 'v3eiga builder-only'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Statybos eiga');
     el.innerHTML = '<div class="ve-card"></div><div class="ve-bar"></div>';
     host.appendChild(el);
-    E = { app, p: app.p, P, el, day: 0, playing: false, speed: 5, rate: 5, last: performance.now(), sig: null, prev: v.statybState ? v.statybState() : null };
+    E = { app, p: app.p, P, el, day: 0, playing: false, speed: 5, rate: 5, last: performance.now(), sig: null, prev: v.statybState ? v.statybState() : null, view: v.viewState && v.mode !== 'walk' ? v.viewState() : null }; // kameros vaizdas grąžinamas uždarius (animacija namą perkadruoja)
     el.querySelector('.ve-bar').innerHTML = barHtml(); S.trDom(el.querySelector('.ve-bar'));
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-ve]'); if (!b || !E) return;
@@ -440,6 +440,7 @@
       if (v.setBuildAnim) v.setBuildAnim(null);
       if (X.app.applyStage) { try { X.app.applyStage(); } catch (e) { if (N.reportError) N.reportError('statyb.eiga.close', e); } } else if (v.setStage) v.setStage(null);
       if (v.statybSet && X.prev) v.statybSet({ cut: !!X.prev.cut, only: !!X.prev.only, kind: X.prev.kind });
+      if (X.view && v.goView && v.mode !== 'walk') { try { v.goView(X.view); } catch (e) { /* kameros grąžinimas neprivalomas */ } }
       v.dirty = true;
     }
   }
