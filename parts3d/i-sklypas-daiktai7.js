@@ -129,8 +129,8 @@
     if (!list.length) return; const R = rng(seed), pos = [], uv = [], nor = [], idx = [], upr = kind === 3, m = P.cardMat(P.petalTex(kind), col, tier, 'pt' + kind);
     list.forEach((q) => {
       const o = pos.length / 3, ph = R() * Math.PI * 2, tl = upr ? 0 : 0.35 + R() * 0.55, v = [[-1, 0], [1, 0], [1, 1], [-1, 1]];
-      for (let k = 0; k < (upr ? 2 : 1); k++) { const ro = pos.length / 3; for (const [a, b] of v) { let x = a * q[3] / 2, y = 0, z = -b * q[3] / 2 + q[3] / 2 * 0; if (upr) { y = b * q[3]; z = 0; x = a * q[3] * 0.25; } // vertikali kortelė
-          const ca = Math.cos(ph + k * Math.PI / 2), sa = Math.sin(ph + k * Math.PI / 2), tc = Math.cos(tl), ts = Math.sin(tl); let yy = y * tc - z * ts, zz = y * ts + z * tc; const xx = x * ca - zz * sa, zz2 = x * sa + zz * ca; pos.push(q[0] + xx, q[1] + yy, q[2] + zz2); uv.push((a + 1) / 2, upr ? b : (b + 1) / 2 * 0.5 + (1 - b) / 2 * 0.5); nor.push(0, 1, 0); }
+      for (let k = 0; k < (upr ? 2 : 1); k++) { const ro = pos.length / 3; for (const [a, b] of v) { let x = a * q[3] / 2, y = 0, z = -b * q[3] / 2 + q[3] / 2 * 0; if (upr) { y = b * q[3]; z = 0; x = a * q[3] * 0.17; } // vertikali kortelė
+          const ca = Math.cos(ph + k * Math.PI / 2), sa = Math.sin(ph + k * Math.PI / 2), tc = Math.cos(tl), ts = Math.sin(tl); let yy = y * tc - z * ts, zz = y * ts + z * tc; const xx = x * ca - zz * sa, zz2 = x * sa + zz * ca; pos.push(q[0] + xx, q[1] + yy, q[2] + zz2); uv.push((a + 1) / 2, upr ? b : (b + 1) / 2); nor.push(0, 1, 0); }
         idx.push(ro, ro + 1, ro + 2, ro, ro + 2, ro + 3); }
     });
     const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setIndex(idx);
@@ -147,7 +147,7 @@
       const fol = P.foliageMat('#4d7a35'), fol2 = P.foliageMat('#5f8c3a'), area = [];
       for (let x = -hw + 0.25; x < hw - 0.2; x += 0.22) for (let z = -hd + 0.25; z < hd - 0.2; z += 0.22) area.push([x + (R() - 0.5) * 0.12, z + (R() - 0.5) * 0.12]);
       const L = [], L2 = [], stems = [];
-      if (form === 0) { area.forEach((q, i) => { const front = (q[1] + hd) / d; P.cardCloud(g, q[0], 0.2, q[1], 0.15, 0.1, 0.15, 12, 0.14, fol, i); const hh = 0.25 + (1 - front) * 0.4 + R() * 0.1; (i % 2 ? L : L2).push([q[0], 0.14 + hh, q[1], 0.17 + R() * 0.05]); stems.push([q[0], hh, q[1], 0.12, R() * 6]); }); stemsAt(g, stems, '#4d7a35'); heads(g, L, 0, c, null, 5); heads(g, L2, 0, c2, null, 6); }
+      if (form === 0) { area.forEach((q, i) => { const front = (q[1] + hd) / d; P.cardCloud(g, q[0], 0.2, q[1], 0.13, 0.07, 0.13, 10, 0.12, fol, i); const hh = 0.42 + (1 - front) * 0.3 + R() * 0.1; (i % 2 ? L : L2).push([q[0], 0.14 + hh, q[1], 0.2 + R() * 0.05]); stems.push([q[0], hh, q[1], 0.12, R() * 6]); }); stemsAt(g, stems, '#4d7a35'); heads(g, L, 0, c, null, 5); heads(g, L2, 0, c2, null, 6); }
       else if (form === 1) { for (let i = 0; i < 5; i++) { const x = lerp(-hw + 0.45, hw - 0.45, i / 4), z = (i % 2 ? 0.18 : -0.12) * d; P.cardCloud(g, x, 0.5, z, 0.32, 0.34, 0.32, 46, 0.16, P.foliageMat('#3f6a2f'), 10 + i); P.cardCloud(g, x, 0.5, z, 0.34, 0.34, 0.34, 30, 0.16, P.cardMat(P.foliageTex(), '#5f8c3a', 'med', 'rf'), 20 + i); const hs = []; for (let k = 0; k < 9; k++) { const a = R() * 6.28, rr = 0.2 + R() * 0.12; hs.push([x + Math.cos(a) * rr, 0.42 + R() * 0.4, z + Math.sin(a) * rr, 0.14 + R() * 0.04]); } heads(g, hs, 2, i % 2 ? c : c2, null, 30 + i); }
         area.filter((q, i) => i % 3 === 0).forEach((q, i) => P.cardCloud(g, q[0], 0.18, q[1], 0.12, 0.06, 0.12, 8, 0.1, fol2, 70 + i)); }
       else if (form === 2) { for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { const x = lerp(-hw + 0.35, hw - 0.35, i / 5) + (j ? 0.2 : 0), z = (j ? 0.22 : -0.2) * d; P.cardCloud(g, x, 0.3, z, 0.26, 0.17, 0.26, 24, 0.14, P.foliageMat('#7a8f6a'), 40 + i * 2 + j); const hs = [], ss = []; for (let k = 0; k < 14; k++) { const a = R() * 6.28, rr = Math.sqrt(R()) * 0.22, hh = 0.38 + R() * 0.15; hs.push([x + Math.cos(a) * rr, 0.14 + hh, z + Math.sin(a) * rr, 0.34 + R() * 0.08]); ss.push([x + Math.cos(a) * rr, hh, z + Math.sin(a) * rr, 0, 0.03, a]); } stemsAt(g, ss, '#6f8a58'); heads(g, hs, 3, c, null, 50 + i); heads(g, hs.filter((q, k) => k % 2), 3, c2 === '#e6dcf6' ? '#c9b8ee' : lighten(c, 0.25), 'med', 60 + i); }
@@ -167,7 +167,7 @@
     forms: ['Pakopinis fontanas', 'Modernus monolitas', 'Sieninis fontanas', 'Purkštukų baseinėlis'], pal: [['šviesus akmuo', '#cdc6b5'], ['tamsus akmuo', '#5a5f61'], ['corten plienas', '#8a4b2a']],
     model(g, w, d, h, c, c2, form) {
       const r = Math.min(w, d) / 2, R = rng(form * 7 + 2), stn = /8a4b2a/i.test(c) ? mat(c, { roughness: 0.55, metalness: 0.75 }) : P.stone(c, 'fo'), stn2 = /8a4b2a/i.test(c) ? mat(lighten(c, -0.2), { roughness: 0.6, metalness: 0.7 }) : P.stone(lighten(c, -0.12), 'fo2');
-      const wm = SK.waterMat ? SK.waterMat('#62b8cf', 'med') : mat('#62b8cf', { roughness: 0.05, transparent: true, opacity: 0.85 }), jm = new T.MeshStandardMaterial({ color: '#e9f6fb', roughness: 0.05, transparent: true, opacity: 0.6, emissive: '#7fd8ff', emissiveIntensity: 0.0 });
+      const wm = SK.waterMat ? SK.waterMat('#62b8cf', 'med') : mat('#62b8cf', { roughness: 0.05, transparent: true, opacity: 0.85 }), jm = new T.MeshStandardMaterial({ color: '#e9f6fb', roughness: 0.05, transparent: true, opacity: 0.8, emissive: '#7fd8ff', emissiveIntensity: 0.0 });
       const lathe = (m, pts, seg, y) => { const me = new T.Mesh(new T.LatheGeometry(pts.map((q) => new T.Vector2(q[0], q[1])), seg || 40), m); me.position.y = y || 0; me.castShadow = me.receiveShadow = true; g.add(me); me.material.side = T.DoubleSide; return me; };
       const glow = mat('#e8f6ff', { glow: '#7fd8ff', roughness: 0.4 }, 'high');
       if (form === 0) { // pakopinis
@@ -179,8 +179,8 @@
         jet(g, 0, 0, 1.2, 0.5, 0.0, 0, jm); const col = new T.Mesh(new T.CylinderGeometry(0.014, 0.01, 0.4, 8), jm); col.position.set(0, 1.4, 0); g.add(col);
         for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; CY(g, glow, Math.cos(a) * r * 0.8, 0.36, Math.sin(a) * r * 0.8, 0.03, 0.01, 10); }
       } else if (form === 1) { // monolitas: kubas su vandens plėvele
-        const s = r * 0.56; B(g, stn2, -r, 0, -r, r, 0.3, r); B(g, stn, -s / 2, 0.3, -s / 2, s / 2, 1.3, s / 2);
-        PLANE(g, wm, r * 2 - 0.2, r * 2 - 0.2, 0.26, 0, 0); for (const [dx, dz, ry] of [[0, 1, 0], [0, -1, 0], [1, 0, 1], [-1, 0, 1]]) { const sh = new T.Mesh(new T.PlaneGeometry(s * 0.95, 1.0), jm); sh.position.set(dx * (s / 2 + 0.006), 0.8, dz * (s / 2 + 0.006)); sh.rotation.y = ry ? Math.PI / 2 : 0; if (dz < 0 || dx < 0) sh.rotation.y += Math.PI; g.add(sh); }
+        const s = r * 0.56, wt0 = 0.14; B(g, stn2, -r, 0, -r, r, 0.1, r); B(g, stn2, -r, 0.1, -r, r, 0.32, -r + wt0); B(g, stn2, -r, 0.1, r - wt0, r, 0.32, r); B(g, stn2, -r, 0.1, -r + wt0, -r + wt0, 0.32, r - wt0); B(g, stn2, r - wt0, 0.1, -r + wt0, r, 0.32, r - wt0); B(g, stn, -s / 2, 0.1, -s / 2, s / 2, 1.3, s / 2);
+        PLANE(g, wm, r * 2 - 2 * wt0, r * 2 - 2 * wt0, 0.27, 0, 0); for (const [dx, dz, ry] of [[0, 1, 0], [0, -1, 0], [1, 0, 1], [-1, 0, 1]]) { const sh = new T.Mesh(new T.PlaneGeometry(s * 0.95, 1.0), jm); sh.position.set(dx * (s / 2 + 0.006), 0.8, dz * (s / 2 + 0.006)); sh.rotation.y = ry ? Math.PI / 2 : 0; if (dz < 0 || dx < 0) sh.rotation.y += Math.PI; g.add(sh); }
         B(g, glow, -s / 2 + 0.06, 0.28, -s / 2 - 0.02, s / 2 - 0.06, 0.31, -s / 2 + 0.02); for (let i = 0; i < 4; i++) { const sx = i % 2 ? 1 : -1, sz = i < 2 ? 1 : -1; CY(g, glow, sx * r * 0.8, 0.25, sz * r * 0.8, 0.04, 0.012, 12); }
       } else if (form === 2) { // sieninis
         const hw = w / 2, hd = d / 2; B(g, stn2, -hw, 0, -hd, hw, 1.4, -hd + 0.2); B(g, stn, -hw - 0.04, 1.4, -hd - 0.04, hw + 0.04, 1.48, -hd + 0.24);

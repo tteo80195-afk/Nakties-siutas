@@ -136,8 +136,7 @@
     CY(g, m, 0, 0, 0, r, h, 28, r * 0.92);
     CY(g, mat('#141414', { roughness: 0.95 }), 0, h - 0.06, 0, r * 0.88, 0.05, 24);
     for (let i = 0; i < 4; i++) { const o = B(g, mat('#4a3626', { roughness: 0.9 }), -0.2, 0, -0.04, 0.2, 0.08, 0.04); o.position.set(0, h + 0.0, 0); o.rotation.y = i * 0.8; }
-    SPH(g, mat('#ff8a2c', { glow: '#ff7a1a', roughness: 0.8 }), 0, h + 0.09, 0, 0.13, 1, 1.5, 1);
-    SPH(g, mat('#ffd24a', { glow: '#ffc040', roughness: 0.8 }, 'med'), 0, h + 0.14, 0, 0.07, 1, 1.7, 1);
+    if (N.SkDaiktai && N.SkDaiktai.plant) N.SkDaiktai.plant.flame(g, 0, h - 0.02, 0, 1.4); else { SPH(g, mat('#ff8a2c', { glow: '#ff7a1a', roughness: 0.8 }), 0, h + 0.09, 0, 0.13, 1, 1.5, 1); SPH(g, mat('#ffd24a', { glow: '#ffc040', roughness: 0.8 }, 'med'), 0, h + 0.14, 0, 0.07, 1, 1.7, 1); }
     // high: pakraščio akmenys + trys suoliukai
     for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; SPH(g, mat('#7b7a74', { roughness: 0.95 }, 'high'), Math.cos(a) * (r + 0.18), 0.1, Math.sin(a) * (r + 0.18), 0.17, 1, 0.6, 1); }
   };

@@ -21303,8 +21303,7 @@ vec3 NamasAgX( vec3 color ) {
     CY(g, m, 0, 0, 0, r, h, 28, r * 0.92);
     CY(g, mat('#141414', { roughness: 0.95 }), 0, h - 0.06, 0, r * 0.88, 0.05, 24);
     for (let i = 0; i < 4; i++) { const o = B(g, mat('#4a3626', { roughness: 0.9 }), -0.2, 0, -0.04, 0.2, 0.08, 0.04); o.position.set(0, h + 0.0, 0); o.rotation.y = i * 0.8; }
-    SPH(g, mat('#ff8a2c', { glow: '#ff7a1a', roughness: 0.8 }), 0, h + 0.09, 0, 0.13, 1, 1.5, 1);
-    SPH(g, mat('#ffd24a', { glow: '#ffc040', roughness: 0.8 }, 'med'), 0, h + 0.14, 0, 0.07, 1, 1.7, 1);
+    if (N.SkDaiktai && N.SkDaiktai.plant) N.SkDaiktai.plant.flame(g, 0, h - 0.02, 0, 1.4); else { SPH(g, mat('#ff8a2c', { glow: '#ff7a1a', roughness: 0.8 }), 0, h + 0.09, 0, 0.13, 1, 1.5, 1); SPH(g, mat('#ffd24a', { glow: '#ffc040', roughness: 0.8 }, 'med'), 0, h + 0.14, 0, 0.07, 1, 1.7, 1); }
     // high: pakraščio akmenys + trys suoliukai
     for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; SPH(g, mat('#7b7a74', { roughness: 0.95 }, 'high'), Math.cos(a) * (r + 0.18), 0.1, Math.sin(a) * (r + 0.18), 0.17, 1, 0.6, 1); }
   };
@@ -21618,12 +21617,12 @@ vec3 NamasAgX( vec3 color ) {
       const m = mat(c, { roughness: /8b4c2b/i.test(c) ? 0.85 : 0.5, metalness: 0.5 });
       SPH(g, m, 0, 0.55, 0, 0.42, 1, 1.1, 1); CY(g, m, 0, 0.9, 0, 0.12, 0.8, 16, 0.09); B(g, mat('#141414', {}), -0.17, 0.4, 0.34, 0.17, 0.6, 0.4);
       for (const sx of [-1, 1]) B(g, m, sx * 0.22 - 0.03, 0, -0.03, sx * 0.22 + 0.03, 0.2, 0.03).rotation.z = sx * 0.3;
-      SPH(g, mat('#ff8a2c', { glow: '#ff7a1a' }), 0, 0.5, 0.32, 0.1, 1, 1.4, 0.5);
+      if (N.SkDaiktai.plant) N.SkDaiktai.plant.flame(g, 0, 0.36, 0.32, 0.55); else SPH(g, mat('#ff8a2c', { glow: '#ff7a1a' }), 0, 0.5, 0.32, 0.1, 1, 1.4, 0.5);
       CY(g, mat('#4a3626', { roughness: 0.9 }, 'med'), 0.5, 0, 0.4, 0.08, 0.3, 8);
     } else { // žiedas su suoliukais
       const r = Math.min(w, d) / 2 * 0.55, m = mat(c, { roughness: 0.9 });
       LATHE(g, m, [[r - 0.12, 0], [r - 0.12, 0.38], [r + 0.1, 0.38], [r + 0.1, 0]], 28); CY(g, mat('#141414', {}), 0, 0.33, 0, r - 0.13, 0.04, 22);
-      SPH(g, mat('#ff8a2c', { glow: '#ff7a1a' }), 0, 0.5, 0, 0.14, 1, 1.5, 1); SPH(g, mat('#ffd24a', { glow: '#ffc040' }, 'med'), 0, 0.56, 0, 0.07, 1, 1.7, 1);
+      if (N.SkDaiktai.plant) N.SkDaiktai.plant.flame(g, 0, 0.36, 0, 1.0); else { SPH(g, mat('#ff8a2c', { glow: '#ff7a1a' }), 0, 0.5, 0, 0.14, 1, 1.5, 1); SPH(g, mat('#ffd24a', { glow: '#ffc040' }, 'med'), 0, 0.56, 0, 0.07, 1, 1.7, 1); }
       for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.7, bx = Math.cos(a) * (r + 0.85), bz = Math.sin(a) * (r + 0.85); const bn = B(g, mat('#a77a50', { roughness: 0.8 }, 'med'), -0.55, 0.4, -0.15, 0.55, 0.45, 0.15); bn.position.set(bx, 0.425, bz); bn.rotation.y = -a + Math.PI / 2; for (const sx of [-1, 1]) { const lg = B(g, mat(c, { roughness: 0.9 }, 'med'), -0.05, 0, -0.12, 0.05, 0.4, 0.12); lg.position.set(bx + Math.cos(a + Math.PI / 2) * sx * 0.4, 0.2, bz + Math.sin(a + Math.PI / 2) * sx * 0.4); lg.rotation.y = -a + Math.PI / 2; } }
     }
   };
@@ -22318,8 +22317,8 @@ vec3 NamasAgX( vec3 color ) {
   P.flame = (g, x, y, z, s, col) => {
     const m = cached('fl|' + (col || ''), () => {
       const mm = new T.ShaderMaterial({ uniforms: { uT: SK.uT || { value: 0 } },
-        vertexShader: 'varying vec2 vUv; uniform float uT; void main(){ vUv = uv; vec3 p = position; float h = uv.y; p.x += sin(uT*7.0 + p.y*9.0 + p.z*5.0)*0.1*h*h; p.z += cos(uT*6.0 + p.y*8.0 + p.x*4.0)*0.1*h*h; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
-        fragmentShader: 'varying vec2 vUv; uniform float uT; float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); } float nn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); } void main(){ float v = vUv.y, u = abs(vUv.x - 0.5) * 2.0; float n = nn(vec2(vUv.x*3.0, v*4.0 - uT*3.2)) * 0.6 + nn(vec2(vUv.x*7.0 + 3.0, v*9.0 - uT*5.5)) * 0.4; float wd = (1.0 - v) * (0.75 + 0.55*n) * 1.05; float m = smoothstep(wd, wd*0.45, u) * smoothstep(1.0, 0.55, v + (n-0.5)*0.3); vec3 c = mix(vec3(1.0,0.93,0.55), mix(vec3(1.0,0.5,0.1), vec3(0.75,0.12,0.03), smoothstep(0.35,1.0,v)), smoothstep(0.0,0.45,v)); gl_FragColor = vec4(c * (1.2 - v*0.3), m * 0.92); }',
+        vertexShader: '#include <common>\nvarying vec2 vUv; uniform float uT; void main(){ vUv = uv; vec3 transformed = position; float h = uv.y; transformed.x += sin(uT*7.0 + position.y*9.0 + position.z*5.0)*0.1*h*h; transformed.z += cos(uT*6.0 + position.y*8.0 + position.x*4.0)*0.1*h*h;\n#include <project_vertex>\n}',
+        fragmentShader: 'varying vec2 vUv; uniform float uT; float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); } float nn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); } void main(){ float v = vUv.y, u = abs(vUv.x - 0.5) * 2.0; float n = nn(vec2(vUv.x*3.0, v*4.0 - uT*3.2)) * 0.6 + nn(vec2(vUv.x*7.0 + 3.0, v*9.0 - uT*5.5)) * 0.4; float wd = (1.0 - v) * (0.75 + 0.55*n) * 1.05; float m = (1.0 - smoothstep(wd*0.45, wd, u)) * (1.0 - smoothstep(0.55, 1.0, v + (n-0.5)*0.3)); vec3 c = mix(vec3(1.0,0.93,0.55), mix(vec3(1.0,0.5,0.1), vec3(0.75,0.12,0.03), smoothstep(0.35,1.0,v)), smoothstep(0.0,0.45,v)); gl_FragColor = vec4(c * (1.2 - v*0.3), m * 0.92); }',
         transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
       mm.userData.cached = true; mm.userData.skWater = true; return mm;
     });
@@ -22491,8 +22490,8 @@ vec3 NamasAgX( vec3 color ) {
     if (!list.length) return; const R = rng(seed), pos = [], uv = [], nor = [], idx = [], upr = kind === 3, m = P.cardMat(P.petalTex(kind), col, tier, 'pt' + kind);
     list.forEach((q) => {
       const o = pos.length / 3, ph = R() * Math.PI * 2, tl = upr ? 0 : 0.35 + R() * 0.55, v = [[-1, 0], [1, 0], [1, 1], [-1, 1]];
-      for (let k = 0; k < (upr ? 2 : 1); k++) { const ro = pos.length / 3; for (const [a, b] of v) { let x = a * q[3] / 2, y = 0, z = -b * q[3] / 2 + q[3] / 2 * 0; if (upr) { y = b * q[3]; z = 0; x = a * q[3] * 0.25; } // vertikali kortelė
-          const ca = Math.cos(ph + k * Math.PI / 2), sa = Math.sin(ph + k * Math.PI / 2), tc = Math.cos(tl), ts = Math.sin(tl); let yy = y * tc - z * ts, zz = y * ts + z * tc; const xx = x * ca - zz * sa, zz2 = x * sa + zz * ca; pos.push(q[0] + xx, q[1] + yy, q[2] + zz2); uv.push((a + 1) / 2, upr ? b : (b + 1) / 2 * 0.5 + (1 - b) / 2 * 0.5); nor.push(0, 1, 0); }
+      for (let k = 0; k < (upr ? 2 : 1); k++) { const ro = pos.length / 3; for (const [a, b] of v) { let x = a * q[3] / 2, y = 0, z = -b * q[3] / 2 + q[3] / 2 * 0; if (upr) { y = b * q[3]; z = 0; x = a * q[3] * 0.17; } // vertikali kortelė
+          const ca = Math.cos(ph + k * Math.PI / 2), sa = Math.sin(ph + k * Math.PI / 2), tc = Math.cos(tl), ts = Math.sin(tl); let yy = y * tc - z * ts, zz = y * ts + z * tc; const xx = x * ca - zz * sa, zz2 = x * sa + zz * ca; pos.push(q[0] + xx, q[1] + yy, q[2] + zz2); uv.push((a + 1) / 2, upr ? b : (b + 1) / 2); nor.push(0, 1, 0); }
         idx.push(ro, ro + 1, ro + 2, ro, ro + 2, ro + 3); }
     });
     const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setIndex(idx);
@@ -22529,7 +22528,7 @@ vec3 NamasAgX( vec3 color ) {
     forms: ['Pakopinis fontanas', 'Modernus monolitas', 'Sieninis fontanas', 'Purkštukų baseinėlis'], pal: [['šviesus akmuo', '#cdc6b5'], ['tamsus akmuo', '#5a5f61'], ['corten plienas', '#8a4b2a']],
     model(g, w, d, h, c, c2, form) {
       const r = Math.min(w, d) / 2, R = rng(form * 7 + 2), stn = /8a4b2a/i.test(c) ? mat(c, { roughness: 0.55, metalness: 0.75 }) : P.stone(c, 'fo'), stn2 = /8a4b2a/i.test(c) ? mat(lighten(c, -0.2), { roughness: 0.6, metalness: 0.7 }) : P.stone(lighten(c, -0.12), 'fo2');
-      const wm = SK.waterMat ? SK.waterMat('#62b8cf', 'med') : mat('#62b8cf', { roughness: 0.05, transparent: true, opacity: 0.85 }), jm = new T.MeshStandardMaterial({ color: '#e9f6fb', roughness: 0.05, transparent: true, opacity: 0.6, emissive: '#7fd8ff', emissiveIntensity: 0.0 });
+      const wm = SK.waterMat ? SK.waterMat('#62b8cf', 'med') : mat('#62b8cf', { roughness: 0.05, transparent: true, opacity: 0.85 }), jm = new T.MeshStandardMaterial({ color: '#e9f6fb', roughness: 0.05, transparent: true, opacity: 0.8, emissive: '#7fd8ff', emissiveIntensity: 0.0 });
       const lathe = (m, pts, seg, y) => { const me = new T.Mesh(new T.LatheGeometry(pts.map((q) => new T.Vector2(q[0], q[1])), seg || 40), m); me.position.y = y || 0; me.castShadow = me.receiveShadow = true; g.add(me); me.material.side = T.DoubleSide; return me; };
       const glow = mat('#e8f6ff', { glow: '#7fd8ff', roughness: 0.4 }, 'high');
       if (form === 0) { // pakopinis
@@ -22541,8 +22540,8 @@ vec3 NamasAgX( vec3 color ) {
         jet(g, 0, 0, 1.2, 0.5, 0.0, 0, jm); const col = new T.Mesh(new T.CylinderGeometry(0.014, 0.01, 0.4, 8), jm); col.position.set(0, 1.4, 0); g.add(col);
         for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; CY(g, glow, Math.cos(a) * r * 0.8, 0.36, Math.sin(a) * r * 0.8, 0.03, 0.01, 10); }
       } else if (form === 1) { // monolitas: kubas su vandens plėvele
-        const s = r * 0.56; B(g, stn2, -r, 0, -r, r, 0.3, r); B(g, stn, -s / 2, 0.3, -s / 2, s / 2, 1.3, s / 2);
-        PLANE(g, wm, r * 2 - 0.2, r * 2 - 0.2, 0.26, 0, 0); for (const [dx, dz, ry] of [[0, 1, 0], [0, -1, 0], [1, 0, 1], [-1, 0, 1]]) { const sh = new T.Mesh(new T.PlaneGeometry(s * 0.95, 1.0), jm); sh.position.set(dx * (s / 2 + 0.006), 0.8, dz * (s / 2 + 0.006)); sh.rotation.y = ry ? Math.PI / 2 : 0; if (dz < 0 || dx < 0) sh.rotation.y += Math.PI; g.add(sh); }
+        const s = r * 0.56, wt0 = 0.14; B(g, stn2, -r, 0, -r, r, 0.1, r); B(g, stn2, -r, 0.1, -r, r, 0.32, -r + wt0); B(g, stn2, -r, 0.1, r - wt0, r, 0.32, r); B(g, stn2, -r, 0.1, -r + wt0, -r + wt0, 0.32, r - wt0); B(g, stn2, r - wt0, 0.1, -r + wt0, r, 0.32, r - wt0); B(g, stn, -s / 2, 0.1, -s / 2, s / 2, 1.3, s / 2);
+        PLANE(g, wm, r * 2 - 2 * wt0, r * 2 - 2 * wt0, 0.27, 0, 0); for (const [dx, dz, ry] of [[0, 1, 0], [0, -1, 0], [1, 0, 1], [-1, 0, 1]]) { const sh = new T.Mesh(new T.PlaneGeometry(s * 0.95, 1.0), jm); sh.position.set(dx * (s / 2 + 0.006), 0.8, dz * (s / 2 + 0.006)); sh.rotation.y = ry ? Math.PI / 2 : 0; if (dz < 0 || dx < 0) sh.rotation.y += Math.PI; g.add(sh); }
         B(g, glow, -s / 2 + 0.06, 0.28, -s / 2 - 0.02, s / 2 - 0.06, 0.31, -s / 2 + 0.02); for (let i = 0; i < 4; i++) { const sx = i % 2 ? 1 : -1, sz = i < 2 ? 1 : -1; CY(g, glow, sx * r * 0.8, 0.25, sz * r * 0.8, 0.04, 0.012, 12); }
       } else if (form === 2) { // sieninis
         const hw = w / 2, hd = d / 2; B(g, stn2, -hw, 0, -hd, hw, 1.4, -hd + 0.2); B(g, stn, -hw - 0.04, 1.4, -hd - 0.04, hw + 0.04, 1.48, -hd + 0.24);
