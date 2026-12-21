@@ -21,8 +21,16 @@
   T.kinds = KINDS;
   T.list = (kind) => (D.trims || []).filter((x) => x.kind === kind);
 
+  /** Numatytoji grindjuostė (kai kambaryje nepasirinkta): balta MDF 80 mm (D11, 2,99 €/m pagal gaminio įrašą ir šaltinį).
+      Visuose vidaus kambariuose grindjuostė yra (3D ir sąmatoje); „Be grindjuostės“ (r.skirting = 'none') ją išjungia. */
+  const DEFAULT_SKIRTING = 'tr-mdf-grindjuoste-d11-balta-15x80x2400-d11';
+  T.defaultSkirting = () => (prod(DEFAULT_SKIRTING) ? DEFAULT_SKIRTING : null);
   T.of = (r, kind) => {
-    const v = r && r[kind];
+    let v = r && r[kind];
+    if (v === undefined || v === null || v === '') {
+      if (kind !== 'skirting' || !r || !r.pts || r.pts.length < 3 || (N.isOutdoor && N.isOutdoor(r)) || (N.isVoid && N.isVoid(r)) || !T.defaultSkirting()) return null;
+      v = T.defaultSkirting();
+    }
     if (!v || v === 'none') return null;
     const id = typeof v === 'string' ? v : v.id;
     const pr = prod(id);

@@ -53,4 +53,18 @@
     if (!m || !m.tpl || m.tpl.kind === 'flat') return null;
     return Object.assign({}, m.tpl, (r.ceilP && typeof r.ceilP === 'object') ? r.ceilP : {});
   };
+  /* G3 kontrastas: šviesios lubos turi būti šviesesnės už sienas (numatytieji dažai #f7f7f4) – gaminių / šablonų lubų spalva patamsinta
+     tik kai ji beveik balta (L > 0,8): maišoma link baltos (90 %), atspalvis išlieka. Spalvotos / medinės lubos nekeičiamos. */
+  const hex2 = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const brighten = () => {
+    Object.keys(N.MAT || {}).forEach((id) => {
+      const m = N.MAT[id];
+      if (!m || m.group !== 'ceil' || m.tex !== 'plaster' || m.apBright || !/^#[0-9a-f]{6}$/i.test(m.color || '')) return;
+      const c = hex2(m.color), lum = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+      m.apBright = true;
+      if (lum <= 0.8) return;
+      m.color = '#' + c.map((v) => Math.round(v + (255 - v) * 0.9).toString(16).padStart(2, '0')).join('');
+    });
+  };
+  brighten();
 })();
