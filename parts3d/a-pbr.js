@@ -597,7 +597,16 @@
     const par = r.extensions && r.extensions.has && r.extensions.has('KHR_parallel_shader_compile'); // has() – be įspėjimo konsolėje
     if (par && r.compileAsync) {
       pbrProgress(v, 0);
-      r.compileAsync(v.scene, v.cam).then(finish, finish);
+      // A19: savas compileAsync – three r158 versija kas 10 ms kviečia currentProgram.isReady(), o perstačius sceną (braižant)
+      // medžiaga jau išmesta → TypeError „reading 'isReady'“ kartojasi. Čia: išmestos / pasenusios medžiagos praleidžiamos, nutraukus – sustojama.
+      let mats;
+      try { mats = r.compile(v.scene, v.cam); } catch (e) { finish(); return; }
+      const poll = () => {
+        if (v._pbrTok !== tok) return;
+        if (mats && mats.forEach) mats.forEach((m) => { const pr = props.get(m), cp = pr && pr.currentProgram; if (!cp || typeof cp.isReady !== 'function' || cp.isReady()) mats.delete(m); });
+        if (!mats || !mats.size) finish(); else setTimeout(poll, 10);
+      };
+      setTimeout(poll, 10);
       setTimeout(finish, 15000);
       return;
     }

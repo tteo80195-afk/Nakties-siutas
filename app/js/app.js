@@ -109,6 +109,7 @@
         this.v3 = new N.View3D($('#v3c'), {
           onPick: (sel) => this.pick3d(sel),
           onWalk: (x, y, level, yaw) => this.onWalk(x, y, level, yaw),
+          onFreed: (auto) => this.toast(auto ? N.t('Įstrigote – perkėlėme į artimiausią laisvą vietą') : N.t('Perkelta į artimiausią laisvą vietą')), // J3
           // E2: kameros tipas pakeistas pačiame 3D (Esc, išsaugotas vaizdas) – sąsaja seka
           onCamType: (t) => { if (t === 'top') { if (this.walking) this.stopWalk(); } else if (!this.walking) this._walkUI(); if (N.Shell && N.Shell.renderCam) N.Shell.renderCam(); },
         });
@@ -1491,6 +1492,7 @@
       const selR = !w && this.sel && this.sel.kind === 'room' ? this.p.rooms.find((r) => r.id === this.sel.id && r.level === this.level && !N.isOutdoor(r)) : null;
       const resume = !w && !this.walking && !selR;
       this.walking = true;
+      if (this.sel) this.select(null); // J7: ėjimo režime žymėjimas (mėlynos grindys, matmenys) nuimamas
       $('#main').classList.add('walk', 'big');
       this.v3.setUserHeight(N.clamp(this.p.settings.userHeight || 180, 100, 230));
       if (this.p.settings.figColor && this.v3.setFigColor) this.v3.setFigColor(this.p.settings.figColor);
@@ -1513,6 +1515,17 @@
       hint.hidden = false;
       setTimeout(() => (hint.hidden = true), 6000);
       setTimeout(() => { this.v3.resize(); this.plan.fit(); }, 60);
+    },
+    /** J6: vaikštant paspaudus mini planą – figūrėlė nueina ten (tame pačiame aukšte, jei pasiekiama), kitaip – persikelia. */
+    walkToPlan(pt, li) {
+      const v = this.v3;
+      if (!v || !v.walk || !pt) return;
+      const w = v.walk;
+      if (li == null) li = w.level;
+      const same = li === w.level;
+      const path = same ? v.walkTo(pt[0], pt[1]) : null;
+      const reach = path && path.length && N.G.dist(path[path.length - 1], pt) < 60 && (path.length > 1 || v._clearPath([w.x, w.y], pt, li, 24));
+      if (!reach) v.walkStart(pt[0], pt[1], li);
     },
     stopWalk() {
       this.walking = false;

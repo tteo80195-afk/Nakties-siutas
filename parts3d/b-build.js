@@ -290,6 +290,14 @@
     if (!m) { m = base.clone(); m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -4; m.userData.cached = true; FIN_CACHE.set(base, m); }
     return m;
   }
+  const FLOOR_CACHE = new Map();
+  /** Grindų apdailos medžiaga su polygonOffset +4 (tik pastoviu dydžiu): ant jos gulintys daiktai (kilimai, slenksčiai) nemirga. */
+  function floorMat(id) {
+    const base = matOf(id);
+    let m = FLOOR_CACHE.get(base);
+    if (!m) { m = base.clone(); m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = 4; m.userData.cached = true; FLOOR_CACHE.set(base, m); }
+    return m;
+  }
   function r_tile(r) { return r.tile === null ? null : r.tile || defaultTile(r); }
 
   /* ---------- Pastogė: sienos ir lubos po stogo nuožulna (N.Attic) ---------- */
@@ -439,7 +447,8 @@
       if (isV) { buildVoidCeil(ctx, li, r, L, z0, pick); continue; }
       // apdaila
       if (!isA) {
-        const fin = new T.Mesh(flatGeo(r.pts, M(z0) + 0.012, hb), matOf(floorMatId(r)));
+        // (a) z-fighting: kilimai ir kiti daiktai guli tame pačiame aukštyje (+12 mm) – grindų apdaila pastumiama gilyn keliais gylio žingsniais
+        const fin = new T.Mesh(flatGeo(r.pts, M(z0) + 0.012, hb), floorMat(floorMatId(r)));
         fin.receiveShadow = true;
         Object.assign(fin.userData, { stage: 'interior', level: li, part: 'floor', pick, disposable: true });
         root.add(fin); ctx.pick.set(r.id, fin);

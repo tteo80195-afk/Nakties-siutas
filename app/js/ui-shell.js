@@ -29,6 +29,7 @@
     init(app) {
       if (this.app) return;
       this.app = app;
+      setTimeout(() => this.fpsMeter(), 0);
       let st = null;
       try { st = JSON.parse(ls.get(LS) || 'null'); } catch (e) { st = null; }
       const r = this.area();
@@ -143,6 +144,8 @@
       document.querySelectorAll('#v3cam [data-cam]').forEach((b) => { const on = b.dataset.cam === ct && !ins; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
       // kritikas 3: figūrėlės ūgis lengvai randamas – trečiu / pirmu asmeniu matomas mygtukas „Ūgis 1,80 m“ (atidaro figūrėlės langelį)
       { const fb = $('#v3fig'); if (fb && this.app && this.app.p) { const hM = N.clamp(((this.app.p.settings || {}).userHeight || 180) / 100, 1, 2.3); fb.hidden = ct === 'top' && !this.app.walking; fb.textContent = t('Ūgis {h} m', { h: hM.toFixed(2).replace('.', ',') }); } }
+      { const fr = $('#v3free'); if (fr) fr.hidden = !(this.app && this.app.walking); } // J3: „Ištrauk mane“ – tik vaikštant
+      this.renderInTitle();
       if (this.popOpen) this.renderPop3();
     },
     setPop3(on) {
@@ -166,6 +169,9 @@
         <label class="f">${esc(t('Ūgis, m'))}<input id="v3h" type="number" min="1" max="2.3" step="0.05" value="${hM.toFixed(2)}" aria-label="${esc(t('Figūrėlės ūgis, m (1,0–2,3)'))}"></label>
         <div class="wseg" role="radiogroup" aria-label="${esc(t('Figūrėlės spalva'))}">${Object.keys(fc).map((k) => `<button type="button" role="radio" data-figc="${k}" class="${k === col ? 'on' : ''}" aria-checked="${k === col}">${esc(t(fc[k].name))}</button>`).join('')}</div>
         <p class="mu">${esc(eyeTx)}</p>
+        <h3>${esc(t('Grafika'))}</h3>
+        <label class="f">${esc(t('Kokybė'))}<select id="v3q" aria-label="${esc(t('Grafikos kokybė'))}">${[['auto', 'Automatinė'], ['low', 'Žema'], ['med', 'Vidutinė'], ['high', 'Aukšta']].map(([k, n]) => `<option value="${k}"${(A.v3 && A.v3.gfxPref || 'auto') === k ? ' selected' : ''}>${esc(t(n))}${k === 'auto' && A.v3 && A.v3.gfxLevel ? ' – ' + esc(t(N.GFX_LEVELS[A.v3.gfxLevel].name)) : ''}</option>`).join('')}</select></label>
+        <label class="chk"><input type="checkbox" id="v3fps"${N.LS && N.LS.get('nk-fps') ? ' checked' : ''}> ${esc(t('Rodyti kadrų dažnį (FPS)'))}</label>
         <h3>${esc(t('Išsaugoti vaizdai'))}</h3>
         <button type="button" id="v3save" class="btn sm">${esc(t('Išsaugoti vaizdą'))}</button>
         ${views.length ? `<ul>${views.map((v, i) => `<li><button type="button" class="btn sm vgo" data-vgo="${i}" title="${esc(t('Grįžti į šį vaizdą'))}">${esc(v.name || t('Vaizdas {n}', { n: i + 1 }))} · ${esc(t(tn[v.type] || tn.top))}</button><button type="button" class="btn sm" data-vdel="${i}" aria-label="${esc(t('Ištrinti vaizdą „{n}“', { n: v.name || i + 1 }))}" title="${esc(t('Ištrinti vaizdą'))}">×</button></li>`).join('')}</ul>` : `<p class="mu">${esc(t('Dar nėra. Pasirinkite kampą ir spauskite „Išsaugoti vaizdą“ – vėliau grįšite vienu paspaudimu.'))}</p>`}`;
@@ -400,10 +406,28 @@
       v.setFrame(f);
       return f;
     },
+    /** Kadrų dažnio rodiklis 3D kampe (įjungiamas „Vaizdai“ → „Rodyti kadrų dažnį“): FPS, kokybės lygis. */
+    fpsMeter() {
+      const on = N.LS && N.LS.get('nk-fps');
+      let el = document.getElementById('fpsm');
+      if (!on) { if (el) el.remove(); clearInterval(this._fpsI); this._fpsI = null; return; }
+      if (!el) { el = document.createElement('div'); el.id = 'fpsm'; el.className = 'fpsm'; el.setAttribute('aria-live', 'off'); const v = document.getElementById('v3'); (v || document.body).appendChild(el); }
+      if (this._fpsI) return;
+      this._fpsI = setInterval(() => { const v = this.app && this.app.v3; if (!v || !v.getQuality) return; const q = v.getQuality(); el.textContent = (q.fps ? q.fps + ' FPS · ' : '– FPS · ') + t(q.name || ''); }, 500);
+    },
+    /** J4: 2D langelio antraštė vaikštant – „2D planas · 2 aukštas“ (minižemėlapis rodo figūrėlės aukštą). */
+    renderInTitle() {
+      const el = $('#inTitle'), A = this.app;
+      if (!el || !A || !A.p) return;
+      const W = A.walking && A.plan && A.plan.walker;
+      const L = W ? N.getLevel(A.p, W.level) : null;
+      const txt = t('2D planas') + (L ? ' · ' + (N.levelName ? N.levelName(W.level) : t('{n} aukštas', { n: W.level + 1 })) : '');
+      if (el.textContent !== txt) el.textContent = txt;
+    },
     /** Vaikštant – „Lauke / Viduje · aukštas · kambarys“ pagal figūrėlės vietą (ne dažniau nei kas 150 ms). */
     onWalk() {
       if (this._wt) return;
-      this._wt = setTimeout(() => { this._wt = null; this.renderWhere(); }, 150);
+      this._wt = setTimeout(() => { this._wt = null; this.renderWhere(); this.renderInTitle(); }, 150);
     },
 
     /* ---------- „Lauke / Viduje“ ---------- */
@@ -584,6 +608,7 @@
       { const sw = $('#inSwap'); if (sw) sw.addEventListener('click', (e) => { e.stopPropagation(); this.toggleSwap(); }); }
       const cam = $('#v3cam');
       if (cam) cam.addEventListener('click', (e) => { const b = e.target.closest('[data-cam]'); if (b && A.p) A.setCamType(b.dataset.cam); });
+      { const fr = $('#v3free'); if (fr) fr.addEventListener('click', () => { const v = this.app && this.app.v3; if (v && v.walkFree) v.walkFree(false); }); }
       { const fb = $('#v3fig'); if (fb) fb.addEventListener('click', (e) => { e.stopPropagation(); this.setPop3(true); setTimeout(() => { const h = $('#v3h'); if (h) { h.focus(); h.select && h.select(); } }, 0); }); }
       const vv = $('#v3views'), pop = $('#v3pop');
       if (vv && pop) {
@@ -598,6 +623,11 @@
           else if (b.dataset.vdel != null) this.delView(+b.dataset.vdel);
         });
         pop.addEventListener('input', (e) => { if (e.target.id === 'v3h') { const v = parseFloat(String(e.target.value).replace(',', '.')); if (v >= 1 && v <= 2.3) this.setFigHeight(v, false); } });
+        pop.addEventListener('change', (e) => {
+          const A = this.app;
+          if (e.target.id === 'v3q' && A && A.v3 && A.v3.setQuality) { A.v3.setQuality(e.target.value); this.renderPop3(); return; }
+          if (e.target.id === 'v3fps') { if (N.LS) N.LS.set('nk-fps', e.target.checked ? 1 : null); this.fpsMeter(); return; }
+        });
         pop.addEventListener('change', (e) => { if (e.target.id === 'v3h') { const v = parseFloat(String(e.target.value).replace(',', '.')); const cm = this.setFigHeight(isFinite(v) ? v : 1.8); e.target.value = (cm / 100).toFixed(2); this.renderPop3(); } });
         document.addEventListener('click', (e) => { if (this.popOpen && !e.target.closest('#v3pop,#v3views,#v3fig')) this.setPop3(false); });
       }

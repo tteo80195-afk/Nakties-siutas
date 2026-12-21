@@ -834,3 +834,5 @@ body.p-norooms #v3 .v3bar>:not(#v3fit):not(#v3big),body.p-norooms #v3pop{display
 /* Kritikas 4 (7): slapto kambario žymos sąsajoje */
 #panel .rtag{margin:6px 0 0;padding:4px 8px;border-radius:6px;background:color-mix(in srgb,#6b4fa0 10%,transparent);color:#4b3577;font-size:13px;font-weight:600}
 #panel .slp-how{margin:4px 0 8px;font-size:13px;line-height:1.4}
+/* 2 dalis: kadrų dažnio rodiklis (Vaizdai → Rodyti kadrų dažnį) */
+.fpsm{position:absolute;right:10px;bottom:10px;z-index:6;padding:3px 8px;border-radius:6px;background:rgba(20,24,30,.72);color:#fff;font:600 12px/1.4 system-ui,sans-serif;pointer-events:none;font-variant-numeric:tabular-nums}

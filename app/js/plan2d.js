@@ -591,6 +591,13 @@
         po jo – vartai: įrankiu „Žymėti“ daiktas tempiamas tik judinimo režime (dukart paspaudus), kitaip – stumdomas vaizdas. */
     gateDown(e) {
       const A = this.app;
+      // J6: ėjimo režime paspaudimas mini plane – nueiti / persikelti (ne žymėti, matmenų nerodyti); tempiant – plano slinkimas
+      if (A.walking && e.button === 0 && !this.spaceDown && A.walkToPlan) {
+        try { this.svg.setPointerCapture(e.pointerId); } catch (_) { /* neprivaloma */ }
+        this._walkDown = { x: e.clientX, y: e.clientY, w: this.toWorld(e) };
+        this.drag = { type: 'pan', sx: e.clientX, sy: e.clientY, vx: this.view.x, vy: this.view.y, click: false, gated: true, walkTap: true };
+        return;
+      }
       if (this.tool !== 'select' || e.button !== 0 || this.spaceDown || A.locked || A.engPlace) return this.down(e);
       MM.sync(); // pažymėjimas pasikeitė kitur (sąrašas, Esc) – ankstesnis aktyvus daiktas nebeaktyvus
       this.down(e);
@@ -1035,6 +1042,12 @@
       this.drag = null;
       this.guides = [];
       if (!d) return;
+      if (d.type === 'pan' && d.walkTap) { // J6: neištempus (< 6 px) – eiti į paspaustą tašką šio plano aukšte
+        const wd = this._walkDown; this._walkDown = null;
+        if (wd && e && Math.hypot(e.clientX - wd.x, e.clientY - wd.y) < 6) this.app.walkToPlan(wd.w, this.li);
+        else this.viewOnly();
+        return;
+      }
       if (d.type === 'pan') { if (d.click) this.app.select(null); else this.viewOnly(); return; }
       if (d.type === 'rect') {
         const x0 = Math.min(d.a[0], d.b[0]), y0 = Math.min(d.a[1], d.b[1]), x1 = Math.max(d.a[0], d.b[0]), y1 = Math.max(d.a[1], d.b[1]);
