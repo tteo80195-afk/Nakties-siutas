@@ -64,20 +64,20 @@ const PA = Object.assign({}, PR, mkt({
   'STD-20': [18, 14], 'STD-21': [13, 9], 'STD-22': [8, 8],
 }));
 /** Eilučių filtras (JS išraiška naršyklėje su l) aritmetiškai tikrinamoms eilutėms: inžinerija, šviestuvai (ELE), turėklai (LAI-04) + extra. */
-const arithF = (extra) => `(l.stage === 'mep' || (l.stage !== 'extras' && /^ELE-|^LAI-04$/.test(l.id))${extra ? ' || ' + extra : ''})`;
+const arithF = (extra) => `((l.tag !== 'extras' && (l.stage === 'mep' || /^ELE-|^LAI-04$/.test(l.id)))${extra ? ' || ' + extra : ''})`;
 /** get: Σ (kiekis × (m + d) × daugiklis − eilutės suma) per filtrą (turi būti 0; trūkstama kaina → NaN → klaida). */
 const arithGet = (flt) => `(() => { const P = ${JSON.stringify(PA)}; return E.lines.filter((l) => ${flt}).reduce((s, l) => s + (P[l.id] ? l.qty * (P[l.id][0] + P[l.id][1]) * (l.mult == null ? 1 : l.mult) - l.t : NaN), 0); })()`;
 const sumT = (flt) => `E.lines.filter((l) => ${flt}).reduce((s, l) => s + l.t, 0)`;
 /** Pilnos sąmatos patikros: tarpinė suma be aritmetinių eilučių; E.total be grafiko priedų BRA (brangimas) ir SIL (laikinas šildymas) –
  *  jų kiekiai (dienos) iš statybų grafiko simuliacijos, todėl tikrinami tik aritmetiškai (Σ = E.total − E.base.total). */
 function sumChecks(hand, flt, known) {
-  const xF = "(l.stage === 'extras' && /^GRF-(BRA|SIL|ZIE|KIT|GEO)$/.test(l.id))";
+  const xF = "(l.tag === 'extras' && /^GRF-(MIT|SIL|ZIE|KIT|GEO)$/.test(l.id))";
   return [
     { k: 'sum-ar', label: 'Aritmetinė patikra: inžinerija, šviestuvai, turėklai – kiekis × kaina = eilutė', v: 0, abs: 0.05, unit: '€', get: arithGet(flt), f: 'aritmetinė patikra (kiekiai NEperskaičiuoti nepriklausomai): Σ (kiekis × (m + d) × daugiklis − eilutės suma)' },
-    { k: 'sum-stages', label: 'Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma', v: 0, abs: 0.05, unit: '€', get: "E.stages.filter((s) => s.key !== 'extras').reduce((s, x) => s + x.cost, 0) - E.base.total", f: 'aritmetinė patikra' },
+    { k: 'sum-stages', label: 'Aritmetinė patikra: Σ etapų = sąmatos suma', v: 0, abs: 0.05, unit: '€', get: "E.stages.reduce((s, x) => s + x.cost, 0) - E.total", f: 'aritmetinė patikra' },
     { k: 'sum-base', label: 'Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių)', v: hand, unit: '€', get: `E.base.total - ${sumT(flt)}`, known, f: 'Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių' },
-    { k: 'sum-total', label: 'Sąmatos suma E.total (be grafiko priedų SIL/ZIE ir aritmetinių eilučių)', v: hand, unit: '€', get: `E.total - ${sumT(flt)} - ${sumT(xF)}`, known, f: 'rankinė tarpinė suma (2026-12-21: sandarumo bandymas PAR-07 ir baigiamieji dokumentai PAR-08 – tikros eilutės, ne % nuo sumos); programos pusėje atimtos aritmetinės eilutės ir grafiko priedai SIL/ZIE/GEO' },
-    { k: 'sum-x', label: 'Aritmetinė patikra: E.total = E.base.total + priedų eilutės', v: 0, abs: 0.05, unit: '€', get: "E.total - E.base.total - E.lines.filter((l) => l.stage === 'extras').reduce((s, l) => s + l.t, 0)", f: 'aritmetinė patikra' },
+    { k: 'sum-total', label: 'Sąmatos suma E.total (be grafiko priedų MIT/SIL/ZIE ir aritmetinių eilučių)', v: hand, unit: '€', get: `E.total - ${sumT(flt)} - ${sumT(xF)}`, known, f: 'rankinė tarpinė suma (2026-12-21: sandarumo bandymas PAR-07 ir baigiamieji dokumentai PAR-08 – tikros eilutės, ne % nuo sumos); programos pusėje atimtos aritmetinės eilutės ir grafiko priedai SIL/ZIE/GEO' },
+    { k: 'sum-x', label: 'Aritmetinė patikra: E.total = E.base.total + priedų eilutės', v: 0, abs: 0.05, unit: '€', get: "E.total - E.base.total - E.lines.filter((l) => l.tag === 'extras').reduce((s, l) => s + l.t, 0)", f: 'aritmetinė patikra' },
   ];
 }
 /** Numatytasis sklypas (programos normalize: 30 × 24 m, segmentinė tvora su 4 m vartais) arba projekto sklypas be tvoros:

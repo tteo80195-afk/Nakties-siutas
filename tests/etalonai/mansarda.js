@@ -186,7 +186,7 @@ const schedCost = winAll * (230 + 54) * RB.MARKET + RB.cost([['LAN-07', sills], 
 const ln = (id, lv) => `E.lines.filter(l=>l.id==='${id}'${lv != null ? `&&l.level===${lv}` : ''}).reduce((s,l)=>s+l.qty,0)`;
 const lnRoom = (id, rid) => `E.lines.filter(l=>l.id==='${id}'&&l.b&&l.b.el.some(e=>e.id==='${rid}')).reduce((s,l)=>s+l.qty,0)`;
 const room = (li, id, k) => `A.levels.find(l=>l.li===${li}).rooms.find(r=>r.id==='${id}').${k}`;
-const stage = (k) => `E.stages.find(s=>s.key==='${k}').cost`;
+const stage = (k) => `E.lines.filter((l) => l.stage === '${k}' && l.tag !== 'extras').reduce((s, l) => s + l.t, 0)`;
 
 module.exports = {
   id: 'mansarda', order: 4, title: '4. Namas su mansarda (pastogės sienelė 120 cm, dvišlaitis 45°)',
@@ -250,7 +250,7 @@ module.exports = {
     { k: 'c-prep', label: 'Sąmata: paruošiamieji', v: prepCost, unit: '€', get: stage('prep'), f: 'PAR-01…05 (PAR-04 = round(80 × 1,6))' },
     { k: 'c-found', label: 'Sąmata: pamatai', v: foundCost, unit: '€', get: stage('found'), f: '36 × 168 × (1 + 20/130)' },
     { k: 'c-fac', label: 'Sąmata: fasadas', v: facadeCost, unit: '€', get: stage('facade'), f: 'FAS-01 (1 a. + pastogė) + SIL-01 (20 → 25 cm) + cokolis + išorinės palangės Σ (plotis + 0,1)' },
-    { k: 'c-int', label: 'Sąmata: vidaus apdaila be elektros ir turėklų', v: interiorCost, unit: '€', get: "E.lines.filter(l=>l.stage==='interior'&&!/^ELE|^LAI-04/.test(l.id)).reduce((s,l)=>s+l.t,0)", f: 'grindys, dažymas, plytelės, hidroizoliacija, tinkas, lubos (pastogėje su nuožulnomis), grindjuostės, SIL-05, palangės, durys + rankenos, laiptai' },
+    { k: 'c-int', label: 'Sąmata: vidaus apdaila be elektros ir turėklų', v: interiorCost, unit: '€', get: "E.lines.filter(l=>l.stage==='interior'&&l.tag!=='extras'&&!/^ELE|^LAI-04/.test(l.id)).reduce((s,l)=>s+l.t,0)", f: 'grindys, dažymas, plytelės, hidroizoliacija, tinkas, lubos (pastogėje su nuožulnomis), grindjuostės, SIL-05, palangės, durys + rankenos, laiptai' },
     { k: 'SAP-02', label: 'Sienų dažymas (visos patalpos)', v: paintSum, unit: 'm²', get: ln('SAP-02'), f: '1 a. per × 2,8 − angos; pastogėje sienos iki nuožulnių lubų (∫ min(250, 120 + s) ds)' },
     { k: 'SAP-04', label: 'Sienų plytelės (abi vonios)', v: tileSum, unit: 'm²', get: ln('SAP-04'), f: '11,24 × 2,8 − 2,04 + vonia 2 28,63' },
     { k: 'VON-06', label: 'Hidroizoliacija (abi vonios)', v: hydroW, unit: 'm²', get: ln('VON-06'), f: 'grindys + perimetras × 0,3' },

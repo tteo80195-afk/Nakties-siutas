@@ -67,7 +67,7 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
       const share = { takeoff: tkSum, openings: 0, items: 0, site: 0, extras: 0, other: 0 }, other = [];
       e.lines.forEach((l, i) => {
         if (used.has(i)) return;
-        if (l.stage === 'extras') { share.extras += l.t; return; }
+        if (l.tag === 'extras') { share.extras += l.t; return; }
         const k = k6(l.stage, l.id, l.qty);
         const src = ['openings', 'items', 'site'].find((s) => { const j = cand[s].indexOf(k); if (j >= 0) { cand[s].splice(j, 1); return true; } return false; });
         if (src) share[src] += l.t; else { share.other += l.t; other.push(l.stage + ':' + l.id); }

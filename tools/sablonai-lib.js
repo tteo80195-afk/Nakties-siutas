@@ -116,6 +116,10 @@ function calibrateOne(d) {
  *  mažesnis gegnių žingsnis (roof.rafterStep 60); 4) perdangų tarpatramis ir 2 aukšto sienos be atramos – N.Core.Structure.auto
  *  (laikanti siena, sija, sija su kolona) – bear (naujos laikančios sienos atkarpomis) ir sup (p.supports). Grąžina likusius įspėjimus. */
 function polishOne(d) {
+  // šablonų atramos: kolonos tik ties sienomis / pertvaromis (be atsarginio tolygaus išdėstymo kambario viduryje)
+  N.Core.Structure.strictCols.on = true;
+  try { return polishOne0(d); } finally { N.Core.Structure.strictCols.on = false; }
+  function polishOne0(d) {
   // d.base – bazinis šablonas (N.TEMPLATES, pataisos N.TPL_BASE_FIX[id]); kitaip – papildomo šablono aprašas (N.TplPlus.build)
   const B = (d) => {
     if (!d.base) return N.TplPlus.build(d);
@@ -177,6 +181,62 @@ function polishOne(d) {
     if (!o) break;
     p.openings.push(o); p._rev = (p._rev || 0) + 1;
   }
+  // Kokybė: laiptai užtveria duris – durys patraukiamos toje pačioje sienoje (tarp tų pačių patalpų), kad prieš jas abiejose pusėse
+  // būtų laisva ≥ 90 × 90 cm nuo laiptų (N.TplPlus.doorBlock); įrašoma kaip angų pakeitimas pagal vietą (fix.ops)
+  for (let pass = 0; pass < 6; pass++) {
+    const B0 = N.TplPlus.doorBlock(p);
+    if (!B0.length) break;
+    let moved = false;
+    for (const bk of B0) {
+      const x = bk.x, w = x.wall, o = x.o, L = N.G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], nrm = [-u[1], u[0]], t = (w.t || 12) / 2;
+      const parts = p.items.filter((it) => (N.ITEMS[it.cat] || {}).stairs && (it.level === bk.li || it.level === bk.li - 1)).flatMap((it) => N.stairHoleParts(it, 0));
+      const others = N.levelGeom(p, bk.li).openings.filter((y) => y.wall === w && y.o !== o);
+      const side0 = N.TplPlus.doorSides(p, bk.li, x);
+      const at = (s2) => [w.a[0] + u[0] * s2, w.a[1] + u[1] * s2];
+      let best = null;
+      for (let k = 10; k <= 400 && !best; k += 10) for (const sg of [1, -1]) {
+        const s2 = x.along + sg * k;
+        if (s2 - o.w / 2 < 15 || s2 + o.w / 2 > L - 15) continue;
+        if (others.some((y) => Math.abs(y.along - s2) < (y.o.w + o.w) / 2 + 10)) continue;
+        const c = at(s2);
+        const side = N.TplPlus.doorSides(p, bk.li, x, s2); // tos pačios patalpos abiejose pusėse
+        if (side[0] !== side0[0] || side[1] !== side0[1]) continue;
+        const Z = N.TplPlus.doorZones(Object.assign({}, x, { along: s2 }));
+        if (Z.some((zz) => parts.some((pp) => N.TplPlus._hit(zz, pp)))) continue;
+        best = c; break;
+      }
+      if (best) { o.x = Math.round(best[0] * 10) / 10; o.y = Math.round(best[1] * 10) / 10; p._rev = (p._rev || 0) + 1; moved = true; break; }
+    }
+    if (!moved) break;
+  }
+  // durų patraukti nepavyko – laiptai patraukiami išilgai (ar apsukami) tame pačiame kambaryje, kad nė vienų durų neužstotų ir
+  // neatsirastų naujų įspėjimų; įrašoma fix.stairs (pagal vietą, taikoma prieš baldų patikrą)
+  {
+    const stOps = [];
+    const blk = () => N.TplPlus.doorBlock(p);
+    const nw = () => warn(p).length;
+    for (let pass = 0; pass < 4; pass++) {
+      const B1 = blk();
+      if (!B1.length) break;
+      const it = B1[0].it, x0 = it.x, y0 = it.y, r0 = it.rot || 0, n0 = B1.length, w0 = nw();
+      const room = p.rooms.find((r) => r.level === it.level && !N.isOutdoor(r) && N.G.inPoly([x0, y0], r.pts));
+      const a = (r0 * Math.PI) / 180, ax = [-Math.sin(a), Math.cos(a)]; // laiptų ilgio kryptis (itemPts: d – y ašis)
+      let best = null;
+      const tryAt = (dx, dy, rot) => {
+        Object.assign(it, { x: Math.round(x0 + dx), y: Math.round(y0 + dy), rot }); p._rev = (p._rev || 0) + 1;
+        const dm = N.itemDims(it);
+        if (room && !N.G.itemPts(it, dm.w, dm.d).every((q) => N.G.inPoly(q, room.pts))) return false;
+        const n1 = blk().filter((q) => q.it === it).length;
+        return n1 === 0 && blk().length < n0 && nw() <= w0;
+      };
+      for (let k = 10; k <= 400 && !best; k += 10) for (const sg of [1, -1]) for (const rot of [r0, (r0 + 180) % 360]) {
+        if (tryAt(ax[0] * sg * k, ax[1] * sg * k, rot)) { best = { x: it.x, y: it.y, rot }; break; }
+      }
+      if (!best) { Object.assign(it, { x: x0, y: y0, rot: r0 }); p._rev = (p._rev || 0) + 1; break; }
+      stOps.push([it.level, x0, y0, it.cat, best]);
+    }
+    if (stOps.length) fix.stairs = stOps;
+  }
   // mansardos miegamasis be evakuacinio lango (stoglangio apačia per aukštai – aukšta pusaukštė sienelė): stoglangis → frontonėlis
   // (kukulė, palangė ~0,9 m; N.ROOF_WIN dormer-gable)
   const rw0 = JSON.stringify((p.roof || {}).windows || null);
@@ -226,13 +286,21 @@ function polishOne(d) {
     const box = (o) => { const dm = N.itemDims(o), P = N.G.itemPts(o, dm.w, dm.d); const xs = P.map((q) => q[0]), ys = P.map((q) => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
     const ovl = (a, b) => a[0] < b[2] - 1 && a[2] > b[0] + 1 && a[1] < b[3] - 1 && a[3] > b[1] + 1;
     const SOFT = /rug|carpet|light|lamp|plant|towel/i;
-    N.TplPlus.roofClash(c).forEach(({ it }) => {
+    // Kokybė: baldai apeina kolonas (p.supports kind 'column', SHS 100 mm) – kertantys patraukiami, kitaip pašalinami
+    const colBox = (k) => { const h = ((N.Core.Structure.colRow(k, c) || {}).bMm || 100) / 20 + 2; return [k.x - h, k.y - h, k.x + h, k.y + h]; }; // tikras profilis (pagal apkrovą) + 2 cm
+    const COLS = (c.supports || []).filter((k) => k.kind === 'column');
+    const hitCol = (o) => COLS.some((k) => k.level === o.level && ovl(box(o), colBox(k)));
+    const AI = N.Attic && N.Attic.info ? N.Attic.info(c) : null;
+    const list = N.TplPlus.roofClash(c).map((x) => x.it);
+    c.items.forEach((it) => { if (!list.includes(it) && !SOFT.test(it.cat) && !(N.ITEMS[it.cat] || {}).ceiling && !(N.ITEMS[it.cat] || {}).stairs && !/curtain|blind|smoke|socket|switch|chandelier|pendant/i.test(it.cat) && hitCol(it)) list.push(it); });
+    list.forEach((it) => {
       const x0 = it.x, y0 = it.y, room = c.rooms.find((r) => r.level === it.level && !N.isOutdoor(r) && N.G.inPoly([x0, y0], r.pts));
       const dm = N.itemDims(it), D = N.ITEMS[it.cat] || {}, z = it.z != null ? it.z : D.z || 0;
       const fits = () => {
         const P = N.G.itemPts(it, dm.w, dm.d);
         if (room && !P.every((q) => N.G.inPoly(q, room.pts))) return false;
-        if (P.concat([[it.x, it.y]]).some((q) => N.Attic.ceilAt(c, q[0], q[1]) < z + (it.h || dm.h) - 1)) return false;
+        if (AI && it.level === AI.li && P.concat([[it.x, it.y]]).some((q) => N.Attic.ceilAt(c, q[0], q[1]) < z + (it.h || dm.h) - 1)) return false;
+        if (hitCol(it)) return false;
         const b = box(it);
         return !c.items.some((o) => o !== it && o.level === it.level && !SOFT.test(o.cat) && !(N.ITEMS[o.cat] || {}).ceiling && ovl(b, box(o)));
       };
@@ -240,16 +308,20 @@ function polishOne(d) {
       for (let k = 10; k <= 300 && !best; k += 10) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { it.x = x0 + dx * k; it.y = y0 + dy * k; if (fits()) { best = [it.x, it.y]; break; } }
       it.x = x0; it.y = y0;
       if (best) { itemOps.push(['iset', it.level, x0, y0, it.cat, { x: best[0], y: best[1] }]); Object.assign(it, { x: best[0], y: best[1] }); return; }
-      const ceil = Math.min(...N.G.itemPts(it, dm.w, dm.d).concat([[x0, y0]]).map((q) => N.Attic.ceilAt(c, q[0], q[1])));
-      if (/wardrobe|shelf|cabinet|dresser|kids-set/i.test(it.cat) && ceil - z - 5 >= 60) { const h = Math.floor((ceil - z - 5) / 5) * 5; itemOps.push(['iset', it.level, x0, y0, it.cat, { h }]); it.h = h; return; }
+      const ceil = AI && it.level === AI.li ? Math.min(...N.G.itemPts(it, dm.w, dm.d).concat([[x0, y0]]).map((q) => N.Attic.ceilAt(c, q[0], q[1]))) : -1;
+      if (!hitCol(it) && /wardrobe|shelf|cabinet|dresser|kids-set/i.test(it.cat) && ceil - z - 5 >= 60) { const h = Math.floor((ceil - z - 5) / 5) * 5; itemOps.push(['iset', it.level, x0, y0, it.cat, { h }]); it.h = h; return; }
       itemOps.push(['idel', it.level, x0, y0, it.cat]); c.items.splice(c.items.indexOf(it), 1);
     });
     if (itemOps.length) fix.items = itemOps;
     c._rev = (c._rev || 0) + 1;
   }
   if (!Object.keys(fix).length) delete d.fix; else d.fix = fix;
+  // filtro duomenys – iš galutinio projekto (laikančios sienos mūrinės, storesnės – plotas šiek tiek keičiasi)
+  if (!d.base && d.meta) { const m = N.TplPlus.metaOfProject(B(d)); ['fl', 'bas', 'bed', 'area', 'garage'].forEach((k) => { if (k in m) d.meta[k] = m[k]; }); }
   // likę – kaip atidarius (newFromTemplate: po N.furnCheckFix ir baldų pataisų)
-  return { d, left: warn(c).map((x) => x.code + ': ' + x.title).concat(N.TplPlus.roofClash(c).map((x) => 'roof-item: ' + x.it.cat + ' ' + Math.round(x.top) + ' > ' + Math.round(x.ceil))) };
+  const aps = N.Apsaugos && N.Apsaugos.check ? N.Apsaugos.check(c).map((x) => 'apsauga: ' + (x.code || '') + ' ' + String(x.msg || x.text || x.title || '').slice(0, 80)) : [];
+  return { d, left: warn(c).map((x) => x.code + ': ' + x.title).concat(aps).concat(N.TplPlus.roofClash(c).map((x) => 'roof-item: ' + x.it.cat + ' ' + Math.round(x.top) + ' > ' + Math.round(x.ceil))) };
+  }
 }
 
 /** K3: naršyklėje – patalpų, kurios siauresnės ar mažesnės už normą (norms width / area), tipai ir jų ašinis plotis. */
