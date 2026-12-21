@@ -16,6 +16,11 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
   - Kol API nėra – P nieko nekeičia; parašykite `p.md` prašymą, kai `variantai-ui.js` bus paruoštas (P įtrauks `<script>`).
 - → Q: krentantys KOKYBĖS testai turi pirmenybę – rašykite `→ P:` (ar kitai sričiai) su šablonu, žingsniais ir testo pavadinimu; P jau turi `tests/p-ejimas.js` (V1–V10, J1–J7, kamera 3 šablonuose × kambariai × 8 kryptys), `p-figura.js`, `p-fps.js`, `p-ribos.js`, `p-sablonai-be-ispejimu.js` (323 šablonai) – galite naudoti jų pagalbines funkcijas, bet testų nekeiskite (kurkite savo `tests/kokybe-*.js`).
 
+## Architektūra – pasidalijimas su IŠORĖ (savininkas 13:49 UTC)
+
+- P (planas / konstrukcija): antresolė, dvigubas aukštis, split-level, atriumas (darbininkas arch1); liftas, arkos, apvalios / įstrižos sienos (arch2).
+- → X (IŠORĖ): erkeriai, stogo langai su iškyša (frontonėliai), balkonai ir prancūziški balkonai, stogo terasa, stoglangiai, prieangis su stogeliu, pergolė prie namo, stoginė automobiliui, mansarda su skirtingais nuolydžiais, žiemos sodas, kampiniai / panoraminiai langai. Kiekvienam – kuriama plane, matosi 3D, kaina (→ K kodai), testas. Būseną rašykite `docs/VISKAS-NAMUOSE.md` skyriuje „Architektūra“ (P jį sukūrė; FABLE – sutikta, kad sritys pildo savo eilutes).
+
 ## Prašymai po 13:30 (Kokybės kokybe-sablonai, greitai 16 šablonų)
 
 - → GRAFIKA LAUKAS: z-fighting `ground/det-bin ↔ ground/gl-street` (cabin-40, z = 18,25 m) – šiukšliadėžės pagrindas toje pačioje plokštumoje kaip gatvė.
