@@ -115,10 +115,13 @@
     if (u && u.uT) { const dt = Math.min(0.1, Math.max(0, (now - (this._glSkyT || now)) / 1000)); u.uT.value += dt; }
     this._glSkyT = now;
     if (N.GL && N.GL.frame) N.GL.frame(this, now);
-    return rm0.apply(this, arguments);
+    try { return rm0.apply(this, arguments); } finally { if (N.GL && N.GL.post) N.GL.post(this); }
   };
   // bendras kas-kadro kabliukas kitiems GRAFIKA-L failams (žolė, vėjas): N.GL.hooks.push((view, now) => …)
   N.GL = N.GL || { hooks: [] };
+  // N.GL.after – po realaus laiko kadro (pvz. žolė paslepiama, kad jos nematytų nuotraukų / kelių spindulių sekimo keliai)
+  N.GL.after = N.GL.after || [];
+  N.GL.post = (view) => { for (const f of N.GL.after) { try { f(view); } catch (e) { console.error('GRAFIKA-L po kadro', e); } } };
   N.GL.frame = (view, now) => { for (const f of N.GL.hooks) { try { f(view, now); } catch (e) { console.error('GRAFIKA-L kadras', e); } } };
   N.GL.sky = { upgrade, fog };
 })();

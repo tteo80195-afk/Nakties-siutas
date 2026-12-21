@@ -16779,10 +16779,13 @@ vec3 NamasAgX( vec3 color ) {
     if (u && u.uT) { const dt = Math.min(0.1, Math.max(0, (now - (this._glSkyT || now)) / 1000)); u.uT.value += dt; }
     this._glSkyT = now;
     if (N.GL && N.GL.frame) N.GL.frame(this, now);
-    return rm0.apply(this, arguments);
+    try { return rm0.apply(this, arguments); } finally { if (N.GL && N.GL.post) N.GL.post(this); }
   };
   // bendras kas-kadro kabliukas kitiems GRAFIKA-L failams (žolė, vėjas): N.GL.hooks.push((view, now) => …)
   N.GL = N.GL || { hooks: [] };
+  // N.GL.after – po realaus laiko kadro (pvz. žolė paslepiama, kad jos nematytų nuotraukų / kelių spindulių sekimo keliai)
+  N.GL.after = N.GL.after || [];
+  N.GL.post = (view) => { for (const f of N.GL.after) { try { f(view); } catch (e) { console.error('GRAFIKA-L po kadro', e); } } };
   N.GL.frame = (view, now) => { for (const f of N.GL.hooks) { try { f(view, now); } catch (e) { console.error('GRAFIKA-L kadras', e); } } };
   N.GL.sky = { upgrade, fog };
 })();
@@ -17205,8 +17208,14 @@ vec3 NamasAgX( vec3 color ) {
     const g = view._glGrass; if (!g) return;
     const c = view.cam.position; UNI.uCam.value.copy(c); UNI.uT.value = now / 1000;
     // aukštai virš žemės (orbita iš toli) – nepiešiama
-    g.visible = c.y < 30 && (view.cam.position.distanceTo(view.orbit && view.mode !== 'walk' ? view.orbit.target : c) < 60 || view.mode === 'walk');
+    g.visible = !view._glPT && c.y < 30 && (view.cam.position.distanceTo(view.orbit && view.mode !== 'walk' ? view.orbit.target : c) < 60 || view.mode === 'walk');
   });
+  // kelių spindulių sekimas (renderPathTraced) mato tik tikrą geometriją – šešėliuoklėje išdėstyta žolė tada paslepiama
+  const pt0 = P.renderPathTraced;
+  if (pt0) P.renderPathTraced = async function () {
+    this._glPT = true; if (this._glGrass) this._glGrass.visible = false;
+    try { return await pt0.apply(this, arguments); } finally { this._glPT = false; }
+  };
   N.GL.grass = { build, LVQ };
 })();
 /* ================= GRAFIKA-L 4: kaimynų namai ir gatvės detalės (GRAFIKA LAUKAS) =================
