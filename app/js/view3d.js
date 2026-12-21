@@ -2,6 +2,7 @@
    Plano x → three x, plano y → three z, aukštis → three y. Three vienetai – metrai. */
 (function () {
   const N = (window.N = window.N || {});
+  N.WALK_OBST = N.WALK_OBST || []; // ėjimo kliūtys iš kitų sričių (e-view.js walkData)
   const T = window.THREE;
   if (!T) { console.warn('THREE nerastas'); return; }
   const G = N.G;
@@ -9295,6 +9296,11 @@ vec3 NamasAgX( vec3 color ) {
       if (li === 0 && p.site && p.site.w > 0 && p.site.d > 0) {
         const S = p.site, c4 = [[S.x, S.y], [S.x + S.w, S.y], [S.x + S.w, S.y + S.d], [S.x, S.y + S.d]];
         for (let k = 0; k < 4; k++) segs.push({ a: c4[k], b: c4[(k + 1) % 4], r: 5, fence: true });
+      }
+      // Kitų sričių kliūtys (Aplinka – tvoros, vartai; Vidus – turėklai): N.WALK_OBST.push((p, li) => ({ segs: [{ a:[x,y], b:[x,y], r }], boxes: [{ c, u, hw, hd }] }))
+      //   segs – plonos kliūtys (r – pusė storio, cm); boxes – stačiakampės (centras, kryptis u, pusės pločio / gylio). Klaida vienoje – kitos veikia.
+      for (const fn of N.WALK_OBST || []) {
+        try { const o = fn(p, li) || {}; (o.segs || []).forEach((q) => q && q.a && q.b && segs.push({ a: q.a, b: q.b, r: q.r || 3, obst: true })); (o.boxes || []).forEach((q) => q && q.c && boxes.push({ c: q.c, u: q.u || [1, 0], hw: q.hw || 10, hd: q.hd || 10, id: q.id || null })); } catch (e) { console.warn('WALK_OBST', e); }
       }
       // V3: laiptai (šio aukšto ir kylantys iš apačios) – „spustelėk ir eik“ maršrutui kliūtis (į kitą aukštą – tik paspaudus kitą aukštą)
       const sboxes = p.items.filter((it) => (it.level === li || it.level === li - 1) && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs).map((it) => { const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180; return { c: [it.x, it.y], u: [Math.cos(a), Math.sin(a)], hw: dd.w / 2, hd: dd.d / 2, id: it.id }; });

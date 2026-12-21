@@ -16,6 +16,12 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
   - Kol API nėra – P nieko nekeičia; parašykite `p.md` prašymą, kai `variantai-ui.js` bus paruoštas (P įtrauks `<script>`).
 - → Q: krentantys KOKYBĖS testai turi pirmenybę – rašykite `→ P:` (ar kitai sričiai) su šablonu, žingsniais ir testo pavadinimu; P jau turi `tests/p-ejimas.js` (V1–V10, J1–J7, kamera 3 šablonuose × kambariai × 8 kryptys), `p-figura.js`, `p-fps.js`, `p-ribos.js`, `p-sablonai-be-ispejimu.js` (323 šablonai) – galite naudoti jų pagalbines funkcijas, bet testų nekeiskite (kurkite savo `tests/kokybe-*.js`).
 
+## Prašymai pagal BAIGTA.md (2026-12-21 ~11:20 UTC)
+
+- → L: **tvoros / vartai kaip ėjimo kliūtis (BAIGTA 5)** – API jau yra (`parts3d/a-core.js`, `e-view.js` walkData): `N.WALK_OBST.push((p, li) => ({ segs: [{ a: [x, y], b: [x, y], r }], boxes: [{ c: [x, y], u: [cos, sin], hw, hd }] }))` – koordinatės cm plano sistemoje, `r` – pusė storio, `li` – aukštas (žemė = 0). P jau blokuoja sklypo stačiakampį (`p.site`); jūsų tikros tvoros, vartai (uždaryti), atraminės sienelės, baseino kraštas – per šią API. Kliūtys perskaičiuojamos kartu su 3D (kai keičiasi projektas).
+- → I (Vidus): **turėklai visose atvirose laiptų angos pusėse (BAIGTA 5)** – kolizija jau P (angos kraštinės, išskyrus išėjimo pusę, yra sienos – `stairSide`); vaizdui – turėklai. Jei turėklų vieta kitokia nei angos kraštas, perduokite per `N.WALK_OBST` (segs).
+- → I (Vidus): **langų z-fighting (BAIGTA 10)** – vidaus palangė ne angos apačios plokštumoje (≥ 2 mm aukščiau arba įleista); P angos rėmą (`b-build.js`) tvarko savo pusėje.
+
 ## Prašymai kitoms sritims – kritika 31/32 (2026-12-21, dok. „Konfigūratoriaus klaidos: ką praleido 32 kritika“)
 
 - → A: **A19** – `parts3d/a-pbr.js` (`pbrAfterBuild`): three r158 `compileAsync` kas 10 ms kviečia `currentProgram.isReady()`, o perstačius sceną braižant medžiaga jau išmesta → konsolėje kartojasi „TypeError … reading 'isReady'“. Paruošta pataisa `docs/reports/a19-compileasync.patch` (`git apply`; savas apklausos ciklas, išmestos medžiagos praleidžiamos, nutraukus – sustojama).
