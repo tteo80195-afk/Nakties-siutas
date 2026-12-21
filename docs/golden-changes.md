@@ -5,12 +5,12 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 304 170 € (**+19,93 %**; šablonų pokytis +11,94 % … +25,29 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 8,1 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 304 575 € (**+19,93 %**; šablonų pokytis +11,94 % … +25,29 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 8,1 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
 | atriumas-170 | 257 501 | 312 092 | +21,20 % | 7,5 % |
-| barn-15 | 248 894 | 286 124 | +14,96 % | 7,0 % |
+| barn-15 | 248 894 | 286 340 | +15,04 % | 7,0 % |
 | barn-90 | 195 642 | 225 167 | +15,09 % | 6,5 % |
 | cabin-40 | 122 224 | 142 906 | +16,92 % | 6,0 % |
 | drugelis-110 | 206 824 | 247 929 | +19,87 % | 6,5 % |
@@ -27,7 +27,7 @@ Visų 29 šablonų sumų suma: 6 924 411 → 8 304 170 € (**+19,93 %**; šablo
 | mansarda-130 | 243 807 | 272 930 | +11,94 % | 7,3 % |
 | miesto-3 | 252 416 | 296 628 | +17,52 % | 6,2 % |
 | mini-barn-60 | 151 209 | 186 183 | +23,13 % | 5,9 % |
-| pusantro-160 | 276 411 | 316 457 | +14,49 % | 8,6 % |
+| pusantro-160 | 276 411 | 316 647 | +14,56 % | 8,5 % |
 | seimos-100 | 180 689 | 219 930 | +21,72 % | 7,3 % |
 | skandinaviskas-120 | 225 792 | 275 227 | +21,89 % | 7,6 % |
 | sodyba-pirtis | 214 193 | 262 099 | +22,37 % | 7,3 % |
@@ -48,7 +48,7 @@ P sprendimas (kritikas: „paruoštas šablonas jau turi konstrukcinių problem�
 klaidų ir įspėjimų (tests/p-sablonai-be-ispejimu.js). Pataisos apskaičiuotos tools/sablonai-baziniai.js ir saugomos
 app/js/p-sablonai-baziniai.js (N.TPL_BASE_FIX, taikoma templates.js build()): plieninės sąramos (o.lintel, HEB pagal apkrovą – sąmatoje SIJ-01
 kaip ir anksčiau), vidinės sienos laikančios / sijos / kolonos (perdangos tarpatramis ≤ 7,2 m, 2 aukšto sienos ant atramų), gulekšnis
-(vienšlaitis), langai (šviesa, evakuacinis), mansardos baldai ne aukštesni už lubas. Geometrija ranka – 9 šablonai (stulpelis „pataisos“).
+(vienšlaitis), langai (šviesa, evakuacinis), mansardos baldai ne aukštesni už lubas (patraukti, žemesni arba pašalinti – po N.furnCheckFix). Geometrija ranka – 9 šablonai (stulpelis „pataisos“).
 Sąmata – auksinio vaizdo suma prieš → po.
 
 | Šablonas | Pataisos | Sąmata prieš → po |
@@ -61,7 +61,7 @@ Sąmata – auksinio vaizdo suma prieš → po.
 | su-garazu-180 | plieninės sąramos didelėms angoms; 1 sijos, 5 kolonos; 1 langų pakeitimai | 367 708 → 379 883 € (+3,31 %) |
 | atriumas-170 | plieninės sąramos didelėms angoms; 3 sienos laikančios | 304 804 → 312 092 € (+2,39 %) |
 | barn-90 | plieninės sąramos didelėms angoms | 225 167 → 225 167 € (+0,00 %) |
-| barn-15 | plieninės sąramos didelėms angoms; 2 sienos laikančios; 5 mansardos baldai patraukti / žemesni / pašalinti | 282 282 → 286 124 € (+1,36 %) |
+| barn-15 | plieninės sąramos didelėms angoms; 2 sienos laikančios; 5 mansardos baldai patraukti / žemesni / pašalinti | 282 282 → 286 340 € (+1,44 %) |
 | mansarda-130 | plieninės sąramos didelėms angoms; 1 sienos laikančios; 6 mansardos baldai patraukti / žemesni / pašalinti | 270 658 → 272 930 € (+0,84 %) |
 | klasika-mansarda | plieninės sąramos didelėms angoms; 1 sienos laikančios; 7 mansardos baldai patraukti / žemesni / pašalinti | 280 952 → 283 373 € (+0,86 %) |
 | kubas-160 | plieninės sąramos didelėms angoms; 1 sienos laikančios; 1 sijos, 0 kolonos | 321 272 → 330 853 € (+2,98 %) |
@@ -80,7 +80,7 @@ Sąmata – auksinio vaizdo suma prieš → po.
 | sodyba-pirtis | plieninės sąramos didelėms angoms; 2 sienos laikančios | 256 694 → 262 099 € (+2,11 %) |
 | su-kabinetu-garazu | geometrija: W 1560→1580, kabinetas 360→340 (svečių k. ≥ 2,6 m); plieninės sąramos didelėms angoms; 3 sienos laikančios; 2 sijos, 0 kolonos | 388 553 → 411 540 € (+5,92 %) |
 | mini-barn-60 | geometrija: D 700→760 (2-asis miegamasis ≥ 2,6 m) | 178 767 → 186 183 € (+4,15 %) |
-| pusantro-160 | plieninės sąramos didelėms angoms; 3 sienos laikančios; 10 mansardos baldai patraukti / žemesni / pašalinti | 312 270 → 316 457 € (+1,34 %) |
+| pusantro-160 | plieninės sąramos didelėms angoms; 3 sienos laikančios; 10 mansardos baldai patraukti / žemesni / pašalinti | 312 270 → 316 647 € (+1,40 %) |
 
 ## Naujos sąnaudų grupės (Architekto A1)
 

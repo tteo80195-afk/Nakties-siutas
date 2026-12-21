@@ -291,13 +291,26 @@
     if (f.ut) p.utilities = Object.assign({}, p.utilities, f.ut);
     if (f.frame) p.openings.forEach((o) => { if (o.kind === 'window' && o.frame !== 'woodal') o.frame = f.frame; });
     if (f.roof) p.roof = Object.assign({}, p.roof, f.roof);
-    // baldai pagal vietą [aukštas, x, y, kategorija] (mansardoje – patraukti į aukštesnę vietą arba pašalinti; roofClash)
-    (f.items || []).forEach((q) => {
+    return applyRoofWin(p, f);
+  }
+  /** Šablono pataisos (N.TPL_BASE_FIX bazinio arba aprašo d.fix). */
+  const fixOf = (id) => (N.TPL_BASE_FIX || {})[id] || ((find(id) || { d: {} }).d.fix) || null;
+  /** Kritikas 31 B2: mansardos baldų pataisos f.items – pagal vietą [aukštas, x, y, kategorija] po N.furnCheckFix (newFromTemplate,
+      computePrice): patraukti į aukštesnę vietą, žemesnis arba pašalinti (apskaičiuota tools/sablonai-lib.js, roofClash). */
+  function afterFurn(p, id) {
+    const f = fixOf(id);
+    if (!f || !f.items) return p;
+    f.items.forEach((q) => {
       const it = p.items.find((o) => o.level === q[1] && o.cat === q[4] && Math.abs(o.x - q[2]) < 1 && Math.abs(o.y - q[3]) < 1);
       if (!it) return;
       if (q[0] === 'idel') p.items.splice(p.items.indexOf(it), 1);
       else if (q[0] === 'iset') Object.assign(it, q[5]);
     });
+    p._rev = (p._rev || 0) + 1;
+    return p;
+  }
+  /** Stoglangiai, angos, laikančios sienos, sijos ir kolonos (applyFix2 tęsinys). */
+  function applyRoofWin(p, f) {
     if (f.rwin) p.roof.windows = JSON.parse(JSON.stringify(f.rwin)); // stoglangiai ir frontonėliai (evakuacinis langas mansardoje)
     // angų pataisos (evakuacinis langas, šviesa) – pagal vietą [aukštas, x, y] (angų id kas kartą nauji)
     (f.ops || []).forEach((q) => {
@@ -632,7 +645,7 @@
   function computePrice(t, furn) {
     const p = N.normalize(t.build());
     if (furn === 'off') stripFurniture(p);
-    else if (N.furnCheckFix) N.furnCheckFix(p, { any: true });
+    else if (N.furnCheckFix) { N.furnCheckFix(p, { any: true }); afterFurn(p, t.id); }
     if (N.MatPicker) N.MatPicker.ensure(p);
     return Math.round(N.Core.derive(p).cost.total);
   }
@@ -715,6 +728,6 @@
     return `<button class="tc${wizOn && t._fit < -5 ? ' dim' : ''}${t.d.src ? ' real' : ''}" data-tpl="${esc(t.id)}"><div class="tv">${badge}${thumb}</div><div class="tb"><b>${esc(t.name)}</b>${priceSpan(t.id, furn)}${src}<p>${esc(st)}${t.desc ? '<br>' + esc(t.desc) : ''}</p><div class="tags">${(t.tags || []).slice(0, 4).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></button>`;
   }
 
-  N.TplPlus = { applyFix, capOpenings, roofClash, fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME };
+  N.TplPlus = { applyFix, afterFurn, fixOf, capOpenings, roofClash, fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME };
   Object.defineProperty(N, 'TEMPLATES_PLUS', { get: all, configurable: true });
 })();

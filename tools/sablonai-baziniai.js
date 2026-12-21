@@ -17,7 +17,7 @@ const L = require('./sablonai-lib');
     if (r.d.fix) FIX[id] = r.d.fix;
     const cost = await pg.evaluate(({ id, fix }) => {
       const t = N.TEMPLATES.find((x) => x.id === id), f0 = N.TPL_BASE_FIX;
-      const tot = (f) => { N.TPL_BASE_FIX = Object.assign({}, f0 || {}); if (f) N.TPL_BASE_FIX[id] = f; else delete N.TPL_BASE_FIX[id]; const p = N.normalize(t.build()); if (N.furnCheckFix) N.furnCheckFix(p, { any: true }); p._rev = (p._rev || 0) + 1; return N.Core.derive(p).cost.total; };
+      const tot = (f) => { N.TPL_BASE_FIX = Object.assign({}, f0 || {}); if (f) N.TPL_BASE_FIX[id] = f; else delete N.TPL_BASE_FIX[id]; const p = N.normalize(t.build()); if (N.furnCheckFix) { N.furnCheckFix(p, { any: true }); if (f && f.items) { const g = N.TPL_BASE_FIX[id]; N.TplPlus.afterFurn(p, id); void g; } } p._rev = (p._rev || 0) + 1; return N.Core.derive(p).cost.total; };
       try { return [tot(null), tot(fix)]; } finally { N.TPL_BASE_FIX = f0; }
     }, { id, fix: r.d.fix || null });
     const f = r.d.fix || {}, what = [];

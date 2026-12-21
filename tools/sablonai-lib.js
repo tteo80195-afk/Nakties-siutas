@@ -123,7 +123,7 @@ function polishOne(d) {
     N.TPL_BASE_FIX = Object.assign({}, f0 || {}); if (d.fix) N.TPL_BASE_FIX[d.base] = d.fix; else delete N.TPL_BASE_FIX[d.base];
     try { return N.normalize(t.build()); } finally { N.TPL_BASE_FIX = f0; }
   };
-  const warn = (p) => N.Norms.check(p).filter((x) => x.severity !== 'patarimas').concat(N.TplPlus.roofClash(p).map((c) => ({ code: 'roof-item', title: c.it.cat + ' ' + Math.round(c.top) + ' cm > lubos ' + Math.round(c.ceil) + ' cm' })));
+  const warn = (p) => N.Norms.check(p).filter((x) => x.severity !== 'patarimas');
   const fix = {};
   delete d.fix;
   let p = B(d);
@@ -177,33 +177,6 @@ function polishOne(d) {
     if (!o) break;
     p.openings.push(o); p._rev = (p._rev || 0) + 1;
   }
-  // kritikas 31 B2: mansardos baldai virš nuožulnių lubų – patraukti į aukštesnę vietą (tame pačiame kambaryje, neužlipant ant kitų
-  // daiktų), kitaip – žemesnis (spinta, lentyna – pakraigės baldas ≥ 60 cm), kitaip – pašalinti. Įrašoma fix.items pagal vietą.
-  const itemOps = [];
-  {
-    const box = (o) => { const dm = N.itemDims(o), P = N.G.itemPts(o, dm.w, dm.d); const xs = P.map((q) => q[0]), ys = P.map((q) => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
-    const ovl = (a, b) => a[0] < b[2] - 1 && a[2] > b[0] + 1 && a[1] < b[3] - 1 && a[3] > b[1] + 1;
-    const SOFT = /rug|carpet|light|lamp|plant|towel/i;
-    N.TplPlus.roofClash(p).forEach(({ it }) => {
-      const x0 = it.x, y0 = it.y, room = p.rooms.find((r) => r.level === it.level && !N.isOutdoor(r) && N.G.inPoly([x0, y0], r.pts));
-      const dm = N.itemDims(it), D = N.ITEMS[it.cat] || {}, z = it.z != null ? it.z : D.z || 0;
-      const fits = () => {
-        const P = N.G.itemPts(it, dm.w, dm.d);
-        if (room && !P.every((q) => N.G.inPoly(q, room.pts))) return false;
-        if (P.concat([[it.x, it.y]]).some((q) => N.Attic.ceilAt(p, q[0], q[1]) < z + (it.h || dm.h) - 1)) return false;
-        const b = box(it);
-        return !p.items.some((o) => o !== it && o.level === it.level && !SOFT.test(o.cat) && !(N.ITEMS[o.cat] || {}).ceiling && ovl(b, box(o)));
-      };
-      let best = null;
-      for (let k = 10; k <= 300 && !best; k += 10) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { it.x = x0 + dx * k; it.y = y0 + dy * k; if (fits()) { best = [it.x, it.y]; break; } }
-      it.x = x0; it.y = y0;
-      if (best) { itemOps.push(['iset', it.level, x0, y0, it.cat, { x: best[0], y: best[1] }]); Object.assign(it, { x: best[0], y: best[1] }); return; }
-      const ceil = Math.min(...N.G.itemPts(it, dm.w, dm.d).concat([[x0, y0]]).map((q) => N.Attic.ceilAt(p, q[0], q[1])));
-      if (/wardrobe|shelf|cabinet|dresser|kids-set/i.test(it.cat) && ceil - z - 5 >= 60) { const h = Math.floor((ceil - z - 5) / 5) * 5; itemOps.push(['iset', it.level, x0, y0, it.cat, { h }]); it.h = h; return; }
-      itemOps.push(['idel', it.level, x0, y0, it.cat]); p.items.splice(p.items.indexOf(it), 1);
-    });
-    if (itemOps.length) { fix.items = itemOps; p._rev = (p._rev || 0) + 1; }
-  }
   // mansardos miegamasis be evakuacinio lango (stoglangio apačia per aukštai – aukšta pusaukštė sienelė): stoglangis → frontonėlis
   // (kukulė, palangė ~0,9 m; N.ROOF_WIN dormer-gable)
   const rw0 = JSON.stringify((p.roof || {}).windows || null);
@@ -228,7 +201,7 @@ function polishOne(d) {
     Object.keys(o0).forEach((k) => { if (!(k in o)) ch[k] = null; });
     if (Object.keys(ch).length) ops.push(['set', o0.level, o0.x, o0.y, ch]);
   });
-  if (ops.length || fix.rwin || fix.items) { if (ops.length) fix.ops = ops; d.fix = fix; p = B(d); energize(); d.fix = fix; p = B(d); } // frontonėliai ir langai keičia šilumos nuostolius
+  if (ops.length || fix.rwin) { if (ops.length) fix.ops = ops; d.fix = fix; p = B(d); energize(); d.fix = fix; p = B(d); } // frontonėliai ir langai keičia šilumos nuostolius
   // perdangų tarpatramis, 2 aukšto sienos be atramos
   if (warn(p).some((x) => /^str-(span|offset)$/.test(x.code))) {
     const lv = p.levels.map((l) => l.idx);
@@ -243,7 +216,39 @@ function polishOne(d) {
   if (!Object.keys(fix).length) delete d.fix; else d.fix = fix;
   p = B(d);
   if (!fix.open && warn(p).some((x) => x.code === 'str-bigopen')) { fix.open = 240; d.fix = fix; p = B(d); }
-  return { d, left: warn(p).map((x) => x.code + ': ' + x.title) };
+  // kritikas 31 B2: mansardos baldai virš nuožulnių lubų – patraukti į aukštesnę vietą (tame pačiame kambaryje, neužlipant ant kitų
+  // daiktų), kitaip – žemesnis (spinta, lentyna – pakraigės baldas ≥ 60 cm), kitaip – pašalinti. Įrašoma fix.items pagal vietą.
+  const itemOps = [];
+  const c = N.clone(p); // baldai – po N.furnCheckFix (kaip newFromTemplate), pataisos taikomos po jo (N.TplPlus.afterFurn)
+  if (N.furnCheckFix) N.furnCheckFix(c, { any: true });
+  c._rev = (c._rev || 0) + 1;
+  {
+    const box = (o) => { const dm = N.itemDims(o), P = N.G.itemPts(o, dm.w, dm.d); const xs = P.map((q) => q[0]), ys = P.map((q) => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+    const ovl = (a, b) => a[0] < b[2] - 1 && a[2] > b[0] + 1 && a[1] < b[3] - 1 && a[3] > b[1] + 1;
+    const SOFT = /rug|carpet|light|lamp|plant|towel/i;
+    N.TplPlus.roofClash(c).forEach(({ it }) => {
+      const x0 = it.x, y0 = it.y, room = c.rooms.find((r) => r.level === it.level && !N.isOutdoor(r) && N.G.inPoly([x0, y0], r.pts));
+      const dm = N.itemDims(it), D = N.ITEMS[it.cat] || {}, z = it.z != null ? it.z : D.z || 0;
+      const fits = () => {
+        const P = N.G.itemPts(it, dm.w, dm.d);
+        if (room && !P.every((q) => N.G.inPoly(q, room.pts))) return false;
+        if (P.concat([[it.x, it.y]]).some((q) => N.Attic.ceilAt(c, q[0], q[1]) < z + (it.h || dm.h) - 1)) return false;
+        const b = box(it);
+        return !c.items.some((o) => o !== it && o.level === it.level && !SOFT.test(o.cat) && !(N.ITEMS[o.cat] || {}).ceiling && ovl(b, box(o)));
+      };
+      let best = null;
+      for (let k = 10; k <= 300 && !best; k += 10) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { it.x = x0 + dx * k; it.y = y0 + dy * k; if (fits()) { best = [it.x, it.y]; break; } }
+      it.x = x0; it.y = y0;
+      if (best) { itemOps.push(['iset', it.level, x0, y0, it.cat, { x: best[0], y: best[1] }]); Object.assign(it, { x: best[0], y: best[1] }); return; }
+      const ceil = Math.min(...N.G.itemPts(it, dm.w, dm.d).concat([[x0, y0]]).map((q) => N.Attic.ceilAt(c, q[0], q[1])));
+      if (/wardrobe|shelf|cabinet|dresser|kids-set/i.test(it.cat) && ceil - z - 5 >= 60) { const h = Math.floor((ceil - z - 5) / 5) * 5; itemOps.push(['iset', it.level, x0, y0, it.cat, { h }]); it.h = h; return; }
+      itemOps.push(['idel', it.level, x0, y0, it.cat]); c.items.splice(c.items.indexOf(it), 1);
+    });
+    if (itemOps.length) fix.items = itemOps;
+    c._rev = (c._rev || 0) + 1;
+  }
+  if (!Object.keys(fix).length) delete d.fix; else d.fix = fix;
+  return { d, left: warn(p).map((x) => x.code + ': ' + x.title).concat(N.TplPlus.roofClash(c).map((x) => 'roof-item: ' + x.it.cat + ' ' + Math.round(x.top) + ' > ' + Math.round(x.ceil))) };
 }
 
 /** K3: naršyklėje – patalpų, kurios siauresnės ar mažesnės už normą (norms width / area), tipai ir jų ašinis plotis. */
