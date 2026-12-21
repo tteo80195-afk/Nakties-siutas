@@ -112,6 +112,18 @@
         const a = ((it.rot || 0) * Math.PI) / 180;
         boxes.push({ c: [it.x, it.y], u: [Math.cos(a), Math.sin(a)], hw: dd.w / 2, hd: dd.d / 2, id: it.id });
       }
+      // Kokybė 5: kolonos (p.supports) – kliūtys; tiesių laiptų šonai (turėklai / sienelės) – sienos atkarpos (lipama tik nuo galo)
+      for (const sp of p.supports || []) {
+        if (sp.kind !== 'column' || sp.level !== li) continue;
+        const cx = sp.x != null ? sp.x : sp.a && sp.a[0], cy = sp.y != null ? sp.y : sp.a && sp.a[1];
+        if (isFinite(cx) && isFinite(cy)) boxes.push({ c: [cx, cy], u: [1, 0], hw: 9, hd: 9, id: sp.id });
+      }
+      for (const it of p.items) {
+        if (it.level !== li || !N.ITEMS[it.cat] || N.ITEMS[it.cat].stairs !== 'straight') continue;
+        const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a);
+        const P = (lx, ly) => [it.x + lx * ux - ly * uy, it.y + lx * uy + ly * ux];
+        for (const sx of [-1, 1]) segs.push({ a: P((sx * dd.w) / 2, -dd.d / 2 + 30), b: P((sx * dd.w) / 2, dd.d / 2 - 30), r: 2, stairSide: true });
+      }
       // V3: laiptai (šio aukšto ir kylantys iš apačios) – „spustelėk ir eik“ maršrutui kliūtis (į kitą aukštą – tik paspaudus kitą aukštą)
       const sboxes = p.items.filter((it) => (it.level === li || it.level === li - 1) && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs).map((it) => { const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180; return { c: [it.x, it.y], u: [Math.cos(a), Math.sin(a)], hw: dd.w / 2, hd: dd.d / 2, id: it.id }; });
       W.set(li, { segs, doors, heads, boxes, sboxes, loops: g.loops, rooms: g.rooms, stairs: p.items.filter((it) => it.level === li && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs) });
@@ -714,7 +726,8 @@
     }
     /** Pėdos atramos aukštis (m) taške: kaip _floorAt, bet laiptuose – pakopos paviršius (laiptuotas, ne nuožulnus). Figūros pėdoms (J8). */
     treadY(x, y, level) {
-      const p = this.p;
+      const p = this.p, ref = this.walk ? this.walk.fy : 0;
+      let best = null;
       for (const li of [level, level - 1]) {
         const wd = this.wd && this.wd.get(li);
         if (!wd || !N.getLevel(p, li)) continue;
@@ -725,35 +738,38 @@
           const rise = up ? M(N.levelZ(p, li + 1)) - z : M(N.getLevel(p, li).height + N.getLevel(p, li).slab);
           const g = N.stairGeom ? N.stairGeom(it, p) : null;
           const n = g && g.n ? g.n : Math.max(3, Math.round(rise / 0.175));
-          return z + (t <= 0 ? 0 : Math.min(n, Math.floor(t * n) + 1)) * (rise / n); // 3D pakopa i – atkarpoje [i/n, (i+1)/n], aukštyje (i+1)·h
+          const yy = z + (t <= 0 ? 0 : Math.min(n, Math.floor(t * n) + 1)) * (rise / n); // 3D pakopa i – atkarpoje [i/n, (i+1)/n], aukštyje (i+1)·h
+          if (best == null || Math.abs(yy - ref) < Math.abs(best - ref)) best = yy; // sukrauti laiptai – arčiausia dabartiniam aukščiui
         }
       }
+      if (best != null) return best;
       return this._floorAt(x, y, level).y;
     }
     /** Grindų aukštis (m) ir galimas aukšto pasikeitimas taške. */
-    _floorAt(x, y, level) {
+    _floorAt(x, y, level, ref) {
       const p = this.p;
       const z = M(N.levelZ(p, level));
       const wd = this.wd && this.wd.get(level);
-      // laiptai aukštyn iš šio aukšto
+      // Kokybė (miesto-3): sukrautuose laiptuose (U virš U) tame pačiame plane yra ir laiptai aukštyn iš šio aukšto, ir laiptai žemyn iš
+      // apatinio – imamas tas, kurio pakopa arčiausiai dabartinio aukščio (ref = w.fy), ne pirmas pasitaikęs (anksčiau nulipti nepavykdavo)
+      if (ref == null) ref = this.walk && this.walk.level === level ? this.walk.fy : z;
+      let best = null;
+      const take = (c) => { if (!best || Math.abs(c.y - ref) < Math.abs(best.y - ref)) best = c; };
       if (wd) for (const it of wd.stairs) {
         const t = stairProgress(it, [x, y]);
         if (t == null) continue;
         const up = N.getLevel(p, level + 1);
         const rise = up ? M(N.levelZ(p, level + 1)) - z : M(N.getLevel(p, level).height + N.getLevel(p, level).slab);
-        if (t > 0.85 && up) return { y: z + t * rise, level: level + 1 };
-        return { y: z + t * rise, level };
+        take(t > 0.85 && up ? { y: z + t * rise, level: level + 1 } : { y: z + t * rise, level });
       }
-      // laiptai žemyn (esame viršutiniame aukšte virš angos)
       const wl = this.wd && this.wd.get(level - 1);
       if (wl) for (const it of wl.stairs) {
         const t = stairProgress(it, [x, y]);
         if (t == null) continue;
-        const z1 = M(N.levelZ(p, level - 1));
-        const rise = z - z1;
-        if (t < 0.75) return { y: z1 + t * rise, level: level - 1 };
-        return { y: z1 + t * rise, level };
+        const z1 = M(N.levelZ(p, level - 1)), rise = z - z1;
+        take(t < 0.75 ? { y: z1 + t * rise, level: level - 1 } : { y: z1 + t * rise, level });
       }
+      if (best) return best;
       if (level === 0 && wd) {
         const inside = wd.loops.some((lp) => G.inPoly([x, y], lp)) || wd.rooms.some((r) => G.inPoly([x, y], r.pts));
         if (!inside) {
