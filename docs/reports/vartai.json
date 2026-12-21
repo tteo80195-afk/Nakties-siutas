@@ -1,7 +1,7 @@
 {
- "head": "ed8a9c2d",
- "base": "ed8a9c2",
- "at": "2026-12-21T13:26:16.444Z",
+ "head": "bf61efe3",
+ "base": "bf61efe",
+ "at": "2026-12-21T13:35:40.512Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -14,9 +14,11 @@
    "keys": []
   },
   "3": {
-   "s": "žalia",
-   "why": "",
-   "keys": []
+   "s": "raudona",
+   "why": "(3) trečiu asmeniu veikėjas ekrane: nematomas 3/312 kadrų (1.0 %), 1 šablonuose",
+   "keys": [
+    "(#) trečiu asmeniu veikėjas ekrane: nematomas #/# kadrų (# #)# # šablonuose"
+   ]
   },
   "4": {
    "s": "žalia",
@@ -38,7 +40,7 @@
   },
   "7": {
    "s": "raudona",
-   "why": "(ii) absurdas atmestas: priimta 11 iš 60 · (iii) su paaiškinimu: be pranešimo 9 iš 60 · (iv) neįmanomam namui kaina neskaičiuojama: įkainota 9 iš 60",
+   "why": "(ii) absurdas atmestas: priimta 11 iš 60 · (iii) su paaiškinimu: be pranešimo 6 iš 60 · (iv) neįmanomam namui kaina neskaičiuojama: įkainota 9 iš 60",
    "keys": [
     "(ii) absurdas atmestas: priimta # iš #",
     "(iii) su paaiškinimu: be pranešimo # iš #",
@@ -52,10 +54,9 @@
   },
   "9": {
    "s": "raudona",
-   "why": "(4) stairs-u (miesto-3, 0→1): užlipama aukštyn · (4) stairs-u (miesto-3, 1→0): nulipama žemyn · (4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (5/6 taškų)",
+   "why": "(4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (5/6 taškų) · (4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (5/6 taškų)",
    "keys": [
-    "(#) stairs-u (miesto-# #→#): užlipama aukštyn",
-    "(#) stairs-u (miesto-# #→#): nulipama žemyn",
+    "(#) stairs-straight: lipant trečiu asmeniu veikėjas matomas (#/# taškų)",
     "(#) stairs-spiral (inf-ma-#r-#m-# #→#): užlipama aukštyn",
     "(#) stairs-spiral (inf-ma-#r-#m-# #→#): nulipama žemyn",
     "(#) stairs-straight: lipant trečiu asmeniu veikėjas matomas (#/# taškų)"
@@ -169,14 +170,10 @@
   },
   "g": {
    "s": "raudona",
-   "why": "jaukus-80-pirmu: skiriasi 0.00 % taškų (≤ 4 %), vidutiniškai 10.31 (≤ 6) · jaukus-80-treciu: skiriasi 7.64 % taškų (≤ 6 %), vidutiniškai 19.24 (≤ 9) · dviaukstis-180-pirmu: skiriasi 0.00 % taškų (≤ 4 %), vidutiniškai 10.07 (≤ 6) · dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas sto",
+   "why": "dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje); po pataisos: --write ir išimti iš KNOWN_BAD · dviaukstis-180-treciu: vaizdo dydis pasikeitė (480×279 ≠ 480×270) · klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis ",
    "keys": [
-    "jaukus-#-pirmu: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
-    "jaukus-#-treciu: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
-    "dviaukstis-#-pirmu: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "dviaukstis-#-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kė",
     "dviaukstis-#-treciu: vaizdo dydis pasikeitė (#×# ≠ #×#)",
-    "klasika-mansarda-virsus: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsake",
     "klasika-mansarda-pirmu: vaizdo dydis pasikeitė (#×# ≠ #×#)",
     "klasika-mansarda-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsak",
