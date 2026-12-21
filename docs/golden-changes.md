@@ -5,42 +5,82 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 097 473 € (**+16,94 %**; šablonų pokytis +11,01 % … +20,30 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,5 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 304 170 € (**+19,93 %**; šablonų pokytis +11,94 % … +25,29 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 8,1 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 304 804 | +18,37 % | 7,4 % |
-| barn-15 | 248 894 | 282 282 | +13,41 % | 7,0 % |
+| atriumas-170 | 257 501 | 312 092 | +21,20 % | 7,5 % |
+| barn-15 | 248 894 | 286 124 | +14,96 % | 7,0 % |
 | barn-90 | 195 642 | 225 167 | +15,09 % | 6,5 % |
 | cabin-40 | 122 224 | 142 906 | +16,92 % | 6,0 % |
-| drugelis-110 | 206 824 | 237 851 | +15,00 % | 6,2 % |
-| dviaukstis-180 | 292 600 | 345 215 | +17,98 % | 9,0 % |
-| dviaukstis-terasa | 249 009 | 288 497 | +15,86 % | 6,7 % |
-| dvibutis | 327 747 | 386 388 | +17,89 % | 9,6 % |
-| erdvus-120 | 218 822 | 254 724 | +16,41 % | 8,0 % |
-| jaukus-80 | 158 862 | 184 913 | +16,40 % | 6,8 % |
-| keturslaitis-140 | 241 578 | 290 620 | +20,30 % | 8,0 % |
-| klasika-mansarda | 248 898 | 280 952 | +12,88 % | 7,1 % |
-| kompaktiskas-110 | 187 515 | 214 643 | +14,47 % | 6,8 % |
-| kubas-160 | 279 994 | 321 272 | +14,74 % | 6,4 % |
-| l-150 | 245 908 | 293 905 | +19,52 % | 8,4 % |
-| mansarda-130 | 243 807 | 270 658 | +11,01 % | 7,3 % |
-| miesto-3 | 252 416 | 294 158 | +16,54 % | 6,2 % |
-| mini-barn-60 | 151 209 | 178 767 | +18,23 % | 5,9 % |
-| pusantro-160 | 276 411 | 312 270 | +12,97 % | 8,5 % |
-| seimos-100 | 180 689 | 212 132 | +17,40 % | 7,2 % |
-| skandinaviskas-120 | 225 792 | 270 390 | +19,75 % | 7,6 % |
-| sodyba-pirtis | 214 193 | 256 694 | +19,84 % | 7,2 % |
-| su-garazu-120 | 193 824 | 228 654 | +17,97 % | 8,0 % |
-| su-garazu-180 | 306 709 | 367 708 | +19,89 % | 10,2 % |
-| su-kabinetu-garazu | 328 477 | 388 553 | +18,29 % | 9,8 % |
-| su-rusiu | 305 044 | 358 134 | +17,40 % | 8,5 % |
-| vienslaitis-100 | 185 833 | 218 879 | +17,78 % | 6,9 % |
-| vila-220 | 388 237 | 458 427 | +18,08 % | 8,6 % |
-| zalias-130 | 189 753 | 227 910 | +20,11 % | 6,1 % |
+| drugelis-110 | 206 824 | 247 929 | +19,87 % | 6,5 % |
+| dviaukstis-180 | 292 600 | 358 820 | +22,63 % | 10,9 % |
+| dviaukstis-terasa | 249 009 | 298 339 | +19,81 % | 6,9 % |
+| dvibutis | 327 747 | 396 310 | +20,92 % | 9,7 % |
+| erdvus-120 | 218 822 | 260 264 | +18,94 % | 8,1 % |
+| jaukus-80 | 158 862 | 189 000 | +18,97 % | 6,8 % |
+| keturslaitis-140 | 241 578 | 296 133 | +22,58 % | 7,9 % |
+| klasika-mansarda | 248 898 | 283 373 | +13,85 % | 7,1 % |
+| kompaktiskas-110 | 187 515 | 222 173 | +18,48 % | 9,0 % |
+| kubas-160 | 279 994 | 330 853 | +18,16 % | 8,4 % |
+| l-150 | 245 908 | 299 699 | +21,87 % | 8,4 % |
+| mansarda-130 | 243 807 | 272 930 | +11,94 % | 7,3 % |
+| miesto-3 | 252 416 | 296 628 | +17,52 % | 6,2 % |
+| mini-barn-60 | 151 209 | 186 183 | +23,13 % | 5,9 % |
+| pusantro-160 | 276 411 | 316 457 | +14,49 % | 8,6 % |
+| seimos-100 | 180 689 | 219 930 | +21,72 % | 7,3 % |
+| skandinaviskas-120 | 225 792 | 275 227 | +21,89 % | 7,6 % |
+| sodyba-pirtis | 214 193 | 262 099 | +22,37 % | 7,3 % |
+| su-garazu-120 | 193 824 | 236 405 | +21,97 % | 8,1 % |
+| su-garazu-180 | 306 709 | 379 883 | +23,86 % | 13,1 % |
+| su-kabinetu-garazu | 328 477 | 411 540 | +25,29 % | 12,7 % |
+| su-rusiu | 305 044 | 359 499 | +17,85 % | 8,6 % |
+| vienslaitis-100 | 185 833 | 226 865 | +22,08 % | 7,0 % |
+| vila-220 | 388 237 | 478 165 | +23,16 % | 12,1 % |
+| zalias-130 | 189 753 | 233 176 | +22,88 % | 6,1 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
+
+## K3: baziniai šablonai be konstrukcinių įspėjimų (2026-12-21)
+
+P sprendimas (kritikas: „paruoštas šablonas jau turi konstrukcinių problemų“): visi 29 baziniai šablonai atsidaro be normų ir konstrukcijų
+klaidų ir įspėjimų (tests/p-sablonai-be-ispejimu.js). Pataisos apskaičiuotos tools/sablonai-baziniai.js ir saugomos
+app/js/p-sablonai-baziniai.js (N.TPL_BASE_FIX, taikoma templates.js build()): plieninės sąramos (o.lintel, HEB pagal apkrovą – sąmatoje SIJ-01
+kaip ir anksčiau), vidinės sienos laikančios / sijos / kolonos (perdangos tarpatramis ≤ 7,2 m, 2 aukšto sienos ant atramų), gulekšnis
+(vienšlaitis), langai (šviesa, evakuacinis), mansardos baldai ne aukštesni už lubas. Geometrija ranka – 9 šablonai (stulpelis „pataisos“).
+Sąmata – auksinio vaizdo suma prieš → po.
+
+| Šablonas | Pataisos | Sąmata prieš → po |
+|---|---|---:|
+| jaukus-80 | plieninės sąramos didelėms angoms; 2 sienos laikančios | 184 913 → 189 000 € (+2,21 %) |
+| seimos-100 | geometrija: W 1500→1540, vaikų k. 270→290 cm; plieninės sąramos didelėms angoms; 2 sienos laikančios | 212 132 → 219 930 € (+3,68 %) |
+| su-garazu-120 | geometrija: W 1420→1460, vaikų k. 270→290 cm; plieninės sąramos didelėms angoms; 2 sienos laikančios | 228 654 → 236 405 € (+3,39 %) |
+| erdvus-120 | plieninės sąramos didelėms angoms; 2 sienos laikančios | 254 724 → 260 264 € (+2,17 %) |
+| l-150 | plieninės sąramos didelėms angoms; 2 sienos laikančios | 293 905 → 299 699 € (+1,97 %) |
+| su-garazu-180 | plieninės sąramos didelėms angoms; 1 sijos, 5 kolonos; 1 langų pakeitimai | 367 708 → 379 883 € (+3,31 %) |
+| atriumas-170 | plieninės sąramos didelėms angoms; 3 sienos laikančios | 304 804 → 312 092 € (+2,39 %) |
+| barn-90 | plieninės sąramos didelėms angoms | 225 167 → 225 167 € (+0,00 %) |
+| barn-15 | plieninės sąramos didelėms angoms; 2 sienos laikančios; 5 mansardos baldai patraukti / žemesni / pašalinti | 282 282 → 286 124 € (+1,36 %) |
+| mansarda-130 | plieninės sąramos didelėms angoms; 1 sienos laikančios; 6 mansardos baldai patraukti / žemesni / pašalinti | 270 658 → 272 930 € (+0,84 %) |
+| klasika-mansarda | plieninės sąramos didelėms angoms; 1 sienos laikančios; 7 mansardos baldai patraukti / žemesni / pašalinti | 280 952 → 283 373 € (+0,86 %) |
+| kubas-160 | plieninės sąramos didelėms angoms; 1 sienos laikančios; 1 sijos, 0 kolonos | 321 272 → 330 853 € (+2,98 %) |
+| dviaukstis-terasa | geometrija: W 1460→1480 (kabinetas ≥ 2,6 m); plieninės sąramos didelėms angoms; 3 sienos laikančios | 288 497 → 298 339 € (+3,41 %) |
+| su-rusiu | plieninės sąramos didelėms angoms; 3 sienos laikančios | 358 134 → 359 499 € (+0,38 %) |
+| miesto-3 | geometrija: sklypo paraštės [700,300,900,300]→[900,500,1100,500] (intensyvumas ≤ 0,4); 1 langų pakeitimai | 294 158 → 296 628 € (+0,84 %) |
+| dvibutis | geometrija: D 1000→1020, Ht 440→400, prieškambaris 280→240, WC 160→150 (svetainė ≥ 3,3 m, ≥ 16 m²); 2 sienos laikančios | 386 388 → 396 310 € (+2,57 %) |
+| vila-220 | plieninės sąramos didelėms angoms; 1 sienos laikančios; 2 sijos, 11 kolonos | 458 427 → 478 165 € (+4,31 %) |
+| keturslaitis-140 | plieninės sąramos didelėms angoms; 2 sienos laikančios | 290 620 → 296 133 € (+1,90 %) |
+| drugelis-110 | geometrija: W 1600→1640, techninė 200→180 (kabinetas ≥ 2,6 m, ≥ 9 m²); plieninės sąramos didelėms angoms; 2 sienos laikančios | 237 851 → 247 929 € (+4,24 %) |
+| vienslaitis-100 | geometrija: W 1500→1540, vaikų k. 280→290 cm; plieninės sąramos didelėms angoms; stogas {"purlins":1}; 2 sienos laikančios | 218 879 → 226 865 € (+3,65 %) |
+| zalias-130 | plieninės sąramos didelėms angoms; 2 sienos laikančios; 1 langų pakeitimai | 227 910 → 233 176 € (+2,31 %) |
+| skandinaviskas-120 | plieninės sąramos didelėms angoms; 2 sienos laikančios | 270 390 → 275 227 € (+1,79 %) |
+| dviaukstis-180 | plieninės sąramos didelėms angoms; 3 sienos laikančios; 1 sijos, 6 kolonos; 1 langų pakeitimai | 345 215 → 358 820 € (+3,94 %) |
+| kompaktiskas-110 | plieninės sąramos didelėms angoms; 1 sienos laikančios; 1 sijos, 0 kolonos | 214 643 → 222 173 € (+3,51 %) |
+| sodyba-pirtis | plieninės sąramos didelėms angoms; 2 sienos laikančios | 256 694 → 262 099 € (+2,11 %) |
+| su-kabinetu-garazu | geometrija: W 1560→1580, kabinetas 360→340 (svečių k. ≥ 2,6 m); plieninės sąramos didelėms angoms; 3 sienos laikančios; 2 sijos, 0 kolonos | 388 553 → 411 540 € (+5,92 %) |
+| mini-barn-60 | geometrija: D 700→760 (2-asis miegamasis ≥ 2,6 m) | 178 767 → 186 183 € (+4,15 %) |
+| pusantro-160 | plieninės sąramos didelėms angoms; 3 sienos laikančios; 10 mansardos baldai patraukti / žemesni / pašalinti | 312 270 → 316 457 € (+1,34 %) |
 
 ## Naujos sąnaudų grupės (Architekto A1)
 

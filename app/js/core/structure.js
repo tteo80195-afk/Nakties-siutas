@@ -489,7 +489,9 @@
       const ld = { g: own + LL.g, q: LL.q }, Lc = x.o.w + (BO.bearingCm || 25);
       const heb = pickSteel(Lc, ld, SECS().filter((s) => /^HEB/.test(s.id))), ipe = pickSteel(Lc, ld, SECS().filter((s) => /^IPE/.test(s.id)));
       const n = steelNeed(Lc, ld, heb);
-      out.push({ li, o: x.o, wall: w, pt, L: Lc, len: (x.o.w + 2 * (BO.bearingCm || 25)) / 100, ld, need: n, heb, ipe,
+      // K3: suprojektuota plieninė sąrama (o.lintel – profilio id, pvz. HEB160): jei profilis atlaiko apkrovą – anga su tinkama sąrama (be radinio)
+      const lsec = x.o.lintel ? secOf(x.o.lintel) : null, lintOk = !!lsec && steelFits(Lc, ld, lsec);
+      out.push({ li, o: x.o, wall: w, pt, L: Lc, own: lsec, lintOk, len: (x.o.w + 2 * (BO.bearingCm || 25)) / 100, ld, need: n, heb, ipe,
         f: [t('mūras virš angos {k} kN/m² × {h} m', { k: N.fmtN(wallKN(w), 2), h: f2(hOver) })].concat(LL.f) });
     }));
     bomemo.set(p, { rev: p._rev || 0, v: out });
@@ -498,7 +500,7 @@
   const secName = (P) => (P ? P.id.replace(/^(HEB|IPE)/, '$1 ') : '–');
   function bigOpenFindings(p) {
     const S = STL();
-    return bigOpenings(p).map((q) => ({
+    return bigOpenings(p).filter((q) => !q.lintOk).map((q) => ({
       severity: 'įspėjimas', code: 'str-bigopen', str: true, big: true, level: q.li, roomId: null,
       title: t('Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)'),
       text: t('{kind} {w} cm {wall} sienoje: anga > {m} m, tipinės g/b sąramos (SIE-07) nepakanka. Apkrova (prielaida – tikslina konstruktorius): {f} → gk = {gk}, qk = {qk} kN/m; L = {L} m, M_Ed = qd·L²/8 = {M} kNm, Wreq = {W} cm³ ({st}), Ireq (L/{dl}) = {I} cm⁴ → siūloma {heb}{ipe}.', {
@@ -513,7 +515,7 @@
   /** TK-605: sąmatos eilutės – SIJ-01 kiekvienai didelei angai (core/takeoff.js jas išskiria iš SIE-07). */
   function lintelLines(p, add, B) {
     bigOpenings(p).forEach((q) => {
-      const P = q.heb || SECS().filter((s) => /^HEB/.test(s.id)).pop();
+      const P = (q.lintOk && q.own) || q.heb || SECS().filter((s) => /^HEB/.test(s.id)).pop();
       if (!P) return;
       add('shell', 'SIJ-01', +q.len.toFixed(2), { mult: +(P.kgm / 61.3).toFixed(3), level: q.li, sub: 'shell:' + q.li, name: t('Plieninė sija virš angos {w} cm {s} – {lv}', { w: q.o.w, s: secName(P), lv: N.levelName(q.li) }),
         b: B(t('anga {w} m > {m} m laikančioje sienoje – plieninė sija vietoj SIE-07: ilgis {w} + 2 × {a} m atramos = {L} m; {s} {kg} kg/m (M_Ed ≈ {M} kNm, {st}; prielaida – tikslina konstruktorius)', { w: f2(q.o.w / 100), m: f1(((RU().bigOpening || {}).minCm || 240) / 100), a: f2(((RU().bigOpening || {}).bearingCm || 25) / 100), L: f2(q.len), s: secName(P), kg: f1(P.kgm), M: f1(q.need.M), st: STL().grade }), [{ k: 'opening', id: q.o.id }, { k: 'seg', li: q.li, a: q.wall.a, b: q.wall.b, t: q.wall.t }]) }); // angos ir sienos žymė – ne angos kainos eilutė (angų žiniaraštis)

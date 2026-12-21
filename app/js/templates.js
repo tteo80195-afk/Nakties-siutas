@@ -1039,7 +1039,10 @@
 
   /* ---------- Šablonų sąrašas ---------- */
   const T = [];
-  const def = (id, name, desc, tags, build) => T.push({ id, name, desc, tags, build });
+  // K3: šablono pataisos (konstrukcijos, sąramos, energija, langai) – iš anksto apskaičiuotos ir saugomos app/js/p-sablonai-baziniai.js
+  // (N.TPL_BASE_FIX[id], tools/sablonai-baziniai.js); pritaikomos tuo pačiu N.TplPlus.applyFix kaip papildomiems šablonams
+  const withFix = (id, build) => () => { const f = (N.TPL_BASE_FIX || {})[id]; const p = build(); return f && N.TplPlus ? N.TplPlus.applyFix(N.normalize(p), f) : p; };
+  const def = (id, name, desc, tags, build) => T.push({ id, name, desc, tags, build: withFix(id, build) });
 
   def('cabin-40', 'Namelis', 'Kompaktiškas namelis vienam ar dviem: atvira virtuvė su svetaine, miegamasis ir vonia.', ['vienaaukštis', 'kompaktiškas'], () =>
     house({
@@ -1067,8 +1070,9 @@
 
   def('seimos-100', 'Šeimos namas', 'Trijų miegamųjų vieno aukšto namas su atskira vonia ir WC.', ['vienaaukštis'], () =>
     house({
-      id: 'seimos-100', name: 'Šeimos namas', W: 1500, D: 960, Lw: 580, Ht: 420, Cw: 150,
-      top: [['bedroom', 'Tėvų miegamasis', 380], ['kids', 'Vaikų kambarys', 270], ['kids', 'Vaikų kambarys', '*']],
+      id: 'seimos-100', name: 'Šeimos namas', W: 1540, // K3: vaikų kambariai ≥ 2,6 m grynojo pločio
+      D: 960, Lw: 580, Ht: 420, Cw: 150,
+      top: [['bedroom', 'Tėvų miegamasis', 380], ['kids', 'Vaikų kambarys', 290], ['kids', 'Vaikų kambarys', '*']],
       bottom: [['hall', 'Prieškambaris', 250, { ext: {} }], ['wc', 'WC', 140], ['bath', 'Vonia', 280], ['tech', 'Techninė patalpa', '*']],
       theme: { day: 'fl-oak-natural', night: 'fl-lam-oak', kids: 'paint-sky', bed: 'paint-sand', fabric: '#3e4a5c', wood: '#c9a27a', kitchen: '#3b3f45', tile: 'tile-grey-big', frameColor: '#2f3338', frame: 'pvcA' },
       roof: { type: 'gable', pitch: 30, overhang: 60, cover: 'roof-concrete-brown' },
@@ -1079,8 +1083,9 @@
   // Dažniausias LT užsakymas: ~120 m² vieno aukšto namas su prijungtu vienviečiu garažu po atskiru žemesniu stogu (p.roofs – „Atskiri stogai“)
   def('su-garazu-120', 'Vienaaukštis su garažu', 'Trijų miegamųjų ~120 m² vieno aukšto namas su prijungtu garažu po atskiru žemesniu stogu.', ['vienaaukštis', 'su garažu', 'populiarus'], () =>
     house({
-      id: 'su-garazu-120', name: 'Vienaaukštis su garažu', W: 1420, D: 960, Lw: 580, Ht: 420, Cw: 150,
-      top: [['bedroom', 'Tėvų miegamasis', 300], ['kids', 'Vaikų kambarys', 270], ['kids', 'Vaikų kambarys', '*']],
+      id: 'su-garazu-120', name: 'Vienaaukštis su garažu', W: 1460, // K3: vaikų kambariai ≥ 2,6 m
+      D: 960, Lw: 580, Ht: 420, Cw: 150,
+      top: [['bedroom', 'Tėvų miegamasis', 300], ['kids', 'Vaikų kambarys', 290], ['kids', 'Vaikų kambarys', '*']],
       bottom: [['hall', 'Prieškambaris', 250, { ext: {} }], ['wc', 'WC', 140], ['bath', 'Vonia', 280], ['tech', 'Techninė patalpa', '*']],
       garage: { w: 400, d: 640, cars: 1 },
       theme: { day: 'fl-oak-natural', night: 'fl-lam-oak', kids: 'paint-mint', bed: 'paint-sand', fabric: '#6b6f75', wood: '#c9a27a', kitchen: '#f2f2ef', tile: 'tile-grey-big', frameColor: '#2f3338' },
@@ -1210,7 +1215,8 @@
 
   def('dviaukstis-terasa', 'Dviaukštis su terasa 2 aukšte', 'Antras aukštas mažesnis – virš svetainės įrengta didelė terasa.', ['dviaukštis', 'terasa ant stogo'], () =>
     house({
-      id: 'dviaukstis-terasa', name: 'Dviaukštis su terasa 2 aukšte', W: 1460, D: 1000, Lw: 600, Ht: 400, Cw: 240,
+      id: 'dviaukstis-terasa', name: 'Dviaukštis su terasa 2 aukšte', W: 1480, // K3: kabinetas ≥ 2,6 m
+      D: 1000, Lw: 600, Ht: 400, Cw: 240,
       // svečių vonia – per svečių kambarį: holo šiaurinėje sienoje laiptai, durys lieka tik jų galuose
       top: [['bedroom', 'Svečių kambarys', 380], ['bath', 'Vonia', 200, { win: 'Vonios', via: 'prev' }], ['office', 'Kabinetas', '*']],
       bottom: [['hall', 'Prieškambaris', 280, { ext: {} }], ['wc', 'WC', 150], ['tech', 'Techninė patalpa', '*']],
@@ -1250,15 +1256,16 @@
       theme: { day: 'fl-herring-dark', night: 'fl-oak-smoked', bed: 'paint-navy', kids: 'paint-blush', fabric: '#b0623f', wood: '#6e4a32', kitchen: '#1f3a5f', tile: 'tile-black', wet: 'fl-tile-terrazzo', frameColor: '#111214', frame: 'alu', extDoorColor: '#111214', intDoor: 'int-hidden' },
       roof: { type: 'flat', pitch: 2, overhang: 0, cover: 'roof-gravel' },
       exterior: { facade: 'fac-brick-brown', upper: 'fac-brick-brown', plinth: '#2b2b2b' },
-      margins: [700, 300, 900, 300], garden: 'min', fence: 'fence-hedge',
+      margins: [900, 500, 1100, 500], garden: 'min', fence: 'fence-hedge', // K3: užstatymo intensyvumas ≤ bendrosios normos
     })
   );
 
   def('dvibutis', 'Sublokuotas namas', 'Du veidrodiniai dviejų aukštų butai su bendra siena ir atskirais įėjimais.', ['dviaukštis', 'didelis'], () => {
     const p = house({
-      id: 'dvibutis', name: 'Sublokuotas namas', W: 900, D: 1000, Lw: 0, Ht: 440, Cw: 240,
+      id: 'dvibutis', name: 'Sublokuotas namas', W: 900, D: 1020, // K3: svetainė ≥ 3,3 m ir ≥ 16 m² (gilesnė apatinė juosta, siauresnis prieškambaris ir WC)
+      Lw: 0, Ht: 400, Cw: 240,
       top: [['kitchen', 'Virtuvė su valgomuoju', '*', { win: 'Iki grindų', wins: 2, furn: 'kitchen', end: 'start' }]],
-      bottom: [['hall', 'Prieškambaris', 280, { ext: {} }], ['wc', 'WC', 160], ['living', 'Svetainė', '*', { win: 'Platus', furn: 'living' }]],
+      bottom: [['hall', 'Prieškambaris', 240, { ext: {} }], ['wc', 'WC', 150], ['living', 'Svetainė', '*', { win: 'Platus', furn: 'living' }]],
       upper: { height: 270, top: [['bedroom', 'Miegamasis', 400], ['wardrobe', 'Drabužinė', 220, { via: 'prev', win: false }], ['bath', 'Vonia', '*']], bottom: [['kids', 'Vaikų kambarys', 440], ['kids', 'Vaikų kambarys', '*']] },
       theme: { day: 'fl-lam-light', night: 'fl-lam-light', bed: 'paint-sky', kids: 'paint-sage', fabric: '#d8d0c4', wood: '#e4d6c2', kitchen: '#f2f2ef', tile: 'tile-white-big', frameColor: '#2f3338' },
       roof: { type: 'gable', pitch: 30, overhang: 50, cover: 'roof-concrete-graphite' },
@@ -1305,9 +1312,10 @@
 
   def('drugelis-110', 'Drugelio stogas', 'Modernus vieno aukšto namas su V formos stogu ir didelėmis stiklo sienomis.', ['vienaaukštis'], () =>
     house({
-      id: 'drugelis-110', name: 'Drugelio stogas', W: 1600, D: 940, Lw: 620, Ht: 410, Cw: 150,
+      id: 'drugelis-110', name: 'Drugelio stogas', W: 1640, // K3: kabinetas ≥ 2,6 m ir ≥ 9 m²
+      D: 940, Lw: 620, Ht: 410, Cw: 150,
       top: [['bedroom', 'Miegamasis', 400], ['kids', 'Vaikų kambarys', '*']],
-      bottom: [['hall', 'Prieškambaris', 260, { ext: { type: 'ext-glass' } }], ['bath', 'Vonia', 280], ['tech', 'Techninė patalpa', 200], ['office', 'Kabinetas', '*']],
+      bottom: [['hall', 'Prieškambaris', 260, { ext: { type: 'ext-glass' } }], ['bath', 'Vonia', 280], ['tech', 'Techninė patalpa', 180], ['office', 'Kabinetas', '*']],
       theme: { day: 'fl-vinyl-oak', night: 'fl-vinyl-oak', bed: 'paint-sky', kids: 'paint-mint', fabric: '#6f7d5c', wood: '#c9a27a', kitchen: '#5f6f5a', tile: 'tile-green', frameColor: '#3d5244', frame: 'woodal', extDoorColor: '#3d5244', bigWin: 'Panoraminis' },
       roof: { type: 'butterfly', pitch: 12, overhang: 60, cover: 'roof-seam-zinc' },
       exterior: { facade: 'fac-fc-white', accent: 'fac-wood-natural', plinth: '#3b3f45' },
@@ -1316,8 +1324,9 @@
 
   def('vienslaitis-100', 'Vienšlaitis', 'Paprastas vienšlaičio stogo namas su fibrocemento fasadu ir aukštais langais.', ['vienaaukštis'], () =>
     house({
-      id: 'vienslaitis-100', name: 'Vienšlaitis', W: 1500, D: 940, Lw: 580, Ht: 410, Cw: 150,
-      top: [['bedroom', 'Miegamasis', 380], ['kids', 'Vaikų kambarys', 280], ['kids', 'Vaikų kambarys', '*']],
+      id: 'vienslaitis-100', name: 'Vienšlaitis', W: 1540, // K3: vaikų kambariai ≥ 2,6 m
+      D: 940, Lw: 580, Ht: 410, Cw: 150,
+      top: [['bedroom', 'Miegamasis', 380], ['kids', 'Vaikų kambarys', 290], ['kids', 'Vaikų kambarys', '*']],
       bottom: [['hall', 'Prieškambaris', 250, { ext: {} }], ['bath', 'Vonia', 280, { fo: { washer: true } }], ['tech', 'Techninė patalpa', '*']],
       theme: { day: 'fl-vinyl-grey', night: 'fl-vinyl-grey', bed: 'paint-light-grey', kids: 'paint-sky', fabric: '#3e4a5c', wood: '#f2f2ef', kitchen: '#f2f2ef', tile: 'tile-grey-big', wet: 'fl-tile-grey', frameColor: '#2f3338', bedWin: 'Iki grindų', frame: 'pvcA' },
       roof: { type: 'shed', pitch: 12, overhang: 60, cover: 'roof-profile-graphite' },
@@ -1394,8 +1403,9 @@
 
   def('su-kabinetu-garazu', 'Dviaukštis su dvivietčiu garažu', 'Dviejų aukštų namas su dvivietčiu garažu, kabinetu ir keturiais miegamaisiais.', ['dviaukštis', 'su garažu', 'didelis'], () =>
     house({
-      id: 'su-kabinetu-garazu', name: 'Dviaukštis su dvivietčiu garažu', W: 1560, D: 1040, Lw: 660, Ht: 420, Cw: 240,
-      top: [['office', 'Kabinetas', 360], ['bath', 'Vonia', 280, { win: 'Vonios' }], ['bedroom', 'Svečių kambarys', '*']],
+      id: 'su-kabinetu-garazu', name: 'Dviaukštis su dvivietčiu garažu', W: 1580, // K3: svečių kambarys ≥ 2,6 m
+      D: 1040, Lw: 660, Ht: 420, Cw: 240,
+      top: [['office', 'Kabinetas', 340], ['bath', 'Vonia', 280, { win: 'Vonios' }], ['bedroom', 'Svečių kambarys', '*']],
       bottom: [['hall', 'Prieškambaris', 300, { ext: { type: 'ext-alu-side' } }], ['laundry', 'Skalbykla', 200], ['tech', 'Techninė patalpa', '*']],
       garage: { w: 620, d: 640, cars: 2 },
       upper: { height: 280, top: [['bedroom', 'Miegamasis', 460], ['wardrobe', 'Drabužinė', 200, { via: 'prev', win: false }], ['bath', 'Vonia', 280, { via: 'prev' }], ['kids', 'Vaikų kambarys', 360], ['office', 'Darbo kambarys', '*']], bottom: [['kids', 'Vaikų kambarys', 440], ['kids', 'Vaikų kambarys', 420], ['bath', 'Vonia', 300], ['storage', 'Sandėliukas', '*', { win: false }]] },
@@ -1407,7 +1417,8 @@
 
   def('mini-barn-60', 'Mini barnhouse', 'Mažas barnhouse vasarnamis su dviem miegamaisiais.', ['vienaaukštis', 'barnhouse', 'kompaktiškas'], () =>
     house({
-      id: 'mini-barn-60', name: 'Mini barnhouse', W: 1260, D: 700, Lw: 500, Ht: 330, Cw: 130,
+      id: 'mini-barn-60', name: 'Mini barnhouse', W: 1260, D: 760, // K3: antrasis miegamasis ≥ 2,6 m
+      Lw: 500, Ht: 330, Cw: 130,
       top: [['bedroom', 'Miegamasis', 380], ['bath', 'Vonia', '*']],
       bottom: [['hall', 'Prieškambaris', 230, { ext: { type: 'ext-glass' } }], ['kids', 'Miegamasis', '*']],
       dayFurn: { noIsland: true, kitchenLen: 240 }, hstW: 240,

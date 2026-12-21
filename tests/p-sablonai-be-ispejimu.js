@@ -3,7 +3,9 @@
 //  1) atidarant nėra klaidų (pageerror, console.error) – klaidos priskiriamos šablonui, kurį tuo metu atidarinėjome;
 //  2) N.Norms.check(N.App.p) neturi nė vieno „klaida“ ar „įspėjimas“ lygio radinio (normos, konstrukcijos: str-span tarpatramis,
 //     str-offset siena be atramos, str-bigopen didelė anga, str-rafter gegnės, str-lintel sąrama ir kt.; patarimai – leidžiami).
-//     Radęs – KRENTA ir išvardina šabloną + radinio kodą ir tekstą.
+//     Radęs – KRENTA ir išvardina šabloną + radinio kodą ir tekstą;
+//  3) (kritikas 31 B2) mansardoje nė vienas baldas neaukštesnis už nuožulnias lubas toje vietoje (N.TplPlus.roofClash: viršus
+//     z + aukštis lyginamas su N.Attic.ceilAt daikto pagrindo kampuose) – „baldai neišlenda per stogą“.
 // Baziniai šablonai, kurių pataisymas keičia auksinius (tests/golden.js), surašyti WAIT – „laukia P sprendimo“: jų radiniai
 // spausdinami, bet nekrenta; jei toks šablonas jau švarus – pranešama, kad jį reikia išbraukti iš WAIT. Naujas bazinis
 // šablonas su radiniais, kurio nėra WAIT, – krenta.
@@ -15,10 +17,8 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'app');
 const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : p.endsWith('.jpg') ? 'image/jpeg' : p.endsWith('.json') ? 'application/json' : 'text/html' }); s.end(d); }); }).listen(0);
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
-// Laukia P sprendimo (keičia auksinius; sąrašas ir sąmatos pokyčiai – ataskaitoje / docs/golden-changes.md sprendžia P)
-const WAIT = ['jaukus-80', 'seimos-100', 'su-garazu-120', 'erdvus-120', 'l-150', 'su-garazu-180', 'atriumas-170', 'barn-90', 'barn-15', 'mansarda-130',
-  'klasika-mansarda', 'kubas-160', 'dviaukstis-terasa', 'su-rusiu', 'miesto-3', 'dvibutis', 'vila-220', 'keturslaitis-140', 'drugelis-110', 'vienslaitis-100',
-  'zalias-130', 'skandinaviskas-120', 'dviaukstis-180', 'kompaktiskas-110', 'sodyba-pirtis', 'su-kabinetu-garazu', 'mini-barn-60', 'pusantro-160'];
+// Laukia P sprendimo – baziniai, kurių radiniai dar spausdinami be kritimo (tuščias – visi tikrinami griežtai)
+const WAIT = []; // P sprendimas (2026-12-21): baziniai pataisyti (app/js/p-sablonai-baziniai.js, docs/golden-changes.md „K3“)
 let okN = 0, failN = 0;
 const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? 'OK   ' : 'KLAIDA ') + name + (extra ? ' – ' + String(extra).slice(0, 1500) : '')); };
 (async () => {
@@ -49,7 +49,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
         N.App.newFromTemplate(id);
         const p = N.App.p;
         if (!p || p.template !== id) return { err: 'šablonas neatsidarė' };
-        return { f: N.Norms.check(p).filter((x) => x.severity === 'klaida' || x.severity === 'įspėjimas').map((x) => `[${x.severity} ${x.code}] ${x.title}: ${String(x.text || '').slice(0, 160)}`) };
+        const roof = N.TplPlus.roofClash(p).map((c) => `[baldas per stogą] ${c.it.cat}: viršus ${Math.round(c.top)} cm, lubos toje vietoje ${Math.round(c.ceil)} cm`);
+        return { f: N.Norms.check(p).filter((x) => x.severity === 'klaida' || x.severity === 'įspėjimas').map((x) => `[${x.severity} ${x.code}] ${x.title}: ${String(x.text || '').slice(0, 160)}`).concat(roof) };
       }, id);
     } catch (e) { r = { err: e.message.slice(0, 300) }; }
     await pg.waitForTimeout(30);
