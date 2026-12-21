@@ -1359,7 +1359,7 @@
       if (N.PriceUnc) h += `<div class="builder-only">${N.PriceUnc.costHTML(this, e)}</div>`; // GRK-06: patikrintų kainų dalis, intervalas, rezervas; E1.3: tik versijoje „Statybininkams“ (paprastoje – viena kaina)
       { // kritika 31 A6: nepasiekiamas aukštas – kaina lieka, bet sąmatoje aiški eilutė ir „Pridėti laiptus“
         const un = N.Apsaugos && N.Apsaugos.stairIssues ? N.Apsaugos.stairIssues(p).filter((x) => x.kind === 'nostair') : [];
-        un.forEach((x) => { const lv = x.a >= 0 ? x.a + 1 : x.a; h += `<div class="note warn" data-unreach="${lv}">${esc(N.t('{l}: nepasiekiamas aukštas – trūksta laiptų. Jo kaina įskaičiuota, bet be laiptų juo naudotis negalima.', { l: N.levelName(lv) }))}${N.autoStair && N.autoStair(p, x.a) ? ` <button class="btn sm" data-act="addstair" data-li="${x.a}">${esc(N.t('Pridėti laiptus'))}</button>` : ''}</div>`; });
+        un.forEach((x) => { const lv = x.a >= 0 ? x.a + 1 : x.a; h += `<div class="note warn" data-unreach="${lv}">${esc(N.t('{l}: nepasiekiamas aukštas – trūksta laiptų. Jo kaina įskaičiuota, bet be laiptų juo naudotis negalima.', { l: N.levelName(lv) }))}${N.autoStair ? ` <button class="btn sm" data-act="addstair" data-li="${x.a}">${esc(N.t('Pridėti laiptus'))}</button>` : ''}</div>`; });
       }
       if (e.estShare > 0.02) h += `<div class="note">${Math.round(e.estShare * 100)} % sumos – preliminarios kainos. Kainų katalogas pildomas ir sąmata atsinaujins.</div>`;
       if (N.Pro) h += N.Pro.costBlock(this, e);
@@ -2341,7 +2341,7 @@
       }
       if (a === 'copyoutline') { const from = this.level > 0 ? this.level - 1 : this.level + 1; return this.busy('Kuriama…', () => { this.copyOutline(from, this.level); this.commit(); this.renderEmpty && this.renderEmpty(); }); this.commit(); this.plan.fit(); return; }
       if (a === 'dellevel') return this.deleteLevel(this.level);
-      if (a === 'addstair') { const it = N.autoStair && N.autoStair(this.p, +b.dataset.li); if (it) { this.p.items.push(it); this.commit(); } return; } // kritika 31 A6
+      if (a === 'addstair') { const it = N.autoStair && N.autoStair(this.p, +b.dataset.li); if (it) { this.p.items.push(it); this.commit(); } else this.toast(N.t('Laiptams automatiškai vietos nerasta – padidinkite holą ar koridorių arba įdėkite laiptus patys: „Baldai“ → „Laiptai“.')); return; } // kritika 31 A6
     },
     panelClick(e) {
       const b = e.target.closest('button'); if (!b) return;

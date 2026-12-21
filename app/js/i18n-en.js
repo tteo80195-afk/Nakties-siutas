@@ -4293,6 +4293,8 @@
   "„{n}“ grąžintas – ten jis kirstų sieną, o kambaryje „{r}“ jam vietos nėra.": "“{n}” was put back – there it would cross a wall, and there is no room for it in “{r}”.",
   "„{n}“ nepadėtas – jis kirstų sieną, o kambaryje „{r}“ jam vietos nėra.": "“{n}” was not placed – it would cross a wall, and there is no room for it in “{r}”.",
   "{l} pasiekiamas tik laiptais – laiptai pridėti automatiškai (galite juos perkelti).": "{l} can only be reached by stairs – stairs were added automatically (you can move them).",
+  "„{n}“ nepadėtas – rūsys statomas tik po namu (po aukščiau esančiomis patalpomis).": "“{n}” was not placed – a basement can only be built under the house (under the rooms above).",
+  "Laiptams automatiškai vietos nerasta – padidinkite holą ar koridorių arba įdėkite laiptus patys: „Baldai“ → „Laiptai“.": "No place for stairs was found automatically – enlarge the hall or corridor, or add stairs yourself: “Furniture” → “Stairs”.",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;
