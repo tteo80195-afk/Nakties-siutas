@@ -415,7 +415,11 @@ async function fitOne(pg, d0) {
   let best = await fitOnce(pg, d0);
   if (!ok(best)) {
     const alts = [];
-    if (best.left.some((l) => /^stairspiral/.test(l))) alts.push({ h0: 270 }, { h0: 260 }, { stairs: 'stairs-straight' });
+    // sraigtiniai: didesnis skersmuo (pakopos gylis ≥ 25 cm), žemesnis 1 aukštas (pakopa ≤ 20 cm), platesnis holas (anga nekerta sienų)
+    const spir = [{ h0: 250, spiralD: 230, cw: 260 }, { h0: 250, spiralD: 240, cw: 280 }];
+    if (best.left.some((l) => /^(stairspiral|laiptai-siena)/.test(l))) alts.push(...spir, ...(d0.tol ? spir.map((a) => Object.assign({ tol: 0.3 }, a)) : []));
+    if (best.left.some((l) => /^stairspiral/.test(l))) alts.push({ h0: 250, spiralD: 210 }, { h0: 260, spiralD: 220 }, { h0: 250, spiralD: 220 }, { h0: 270 }, { h0: 260 }, { stairs: 'stairs-straight' });
+    if (best.left.some((l) => /^stairspiral/.test(l)) && d0.tol) alts.push({ h0: 250, spiralD: 210, tol: 0.3 }, { h0: 250, spiralD: 220, tol: 0.3 });
     // laiptai kerta sieną (tiesiems neužtenka koridoriaus ilgio): U / L / sraigtiniai arba ilgesnis koridorius
     if (best.left.some((l) => /^laiptai-siena/.test(l))) {
       alts.push({ stairs: 'stairs-u' }, { stairs: 'stairs-l' }, { wx: 100 }, { wx: 200 }, { wx: 300 }, { stairs: 'stairs-spiral', h0: 270 }, { stairs: 'stairs-u', wx: 150 });

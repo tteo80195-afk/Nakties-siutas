@@ -223,7 +223,8 @@
       if (!(d.roof && d.roof.cover)) o.roof.cover = o.roof.type === 'green' ? 'roof-pvc-grey' : ['flat', 'terrace'].includes(o.roof.type) ? X.flat : X.cover;
     }
     if (d.terrace === false) o.terrace = { d: 0 };
-    if (d.h0) o.h0 = d.h0; // K3: žemesnis 1 aukštas (sraigtinių laiptų pakopa ≤ 20 cm)
+    if (d.h0) o.h0 = d.h0;
+    if (d.spiralD) o.spiralD = d.spiralD; // sraigtinių laiptų skersmuo (pakopos gylis ≥ 25 cm) // K3: žemesnis 1 aukštas (sraigtinių laiptų pakopa ≤ 20 cm)
     if (d.stairs && o.upper) o.upper.stairs = d.stairs; // B3: laiptų tipas (U formos – visu koridoriaus pločiu)
     return o;
   }
