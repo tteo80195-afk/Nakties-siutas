@@ -41,7 +41,7 @@
       if (!v.root) return;
       const w = W.read(v), h = v.daylight ? +v.daylight.hour : 13;
       const day = Math.max(0, Math.sin((Math.PI * (h - 6)) / 14));
-      N.apWx.frost.value = w.frost; N.apWx.light.value = 0.25 + 0.75 * (isFinite(day) ? day : 0.5);
+      N.apWx.frost.value = w.frost; N.apWx.rain.value = w.wet; N.apWx.light.value = 0.25 + 0.75 * (isFinite(day) ? day : 0.5);
       const sig = w.wet.toFixed(2) + '|' + (v._apWxB || 0);
       if (v._apWxSig === sig) return;
       if (w.wet === 0 && !v._apWxSig && !SEEN.size) { v._apWxSig = sig; return; }

@@ -57,7 +57,7 @@
     css();
     const list = options(group, filter);
     const selR = attr === 'setwall' && N.App && N.App.sel && N.App.sel.kind === 'room' && N.App.p ? N.App.p.rooms.find((r) => r.id === N.App.sel.id) : null;
-    const extra = (attr === 'setwall' || attr === 'setceil' ? paintBlock(attr, cur) : '') + (FIELD[attr] ? bulkBar(attr) : '') + (selR ? sideList(selR) : '');
+    const extra = (attr === 'setwall' || attr === 'setceil' ? paintBlock(attr, cur) : '') + (attr === 'setfloor' || attr === 'settile' ? jointBlock(attr, cur) + wetNote(attr) : '') + (FIELD[attr] ? bulkBar(attr) : '') + (selR ? sideList(selR) : '');
     return `<div class="sw mp" data-mp-group="${esc(group)}">${list.map((m) => {
       const I = info(m);
       const price = I.price != null ? money(I.price) + '/' + I.unit : '';
@@ -66,7 +66,7 @@
         S.pack && S.pack.m2 ? t('Pakuotė: {m} m²', { m: dec(S.pack.m2) }) + (S.pack.unit === 'l' ? ' (' + dec(S.pack.qty) + ' l)' : '') : '', t('Šaltinis: {s}, {d}', { s: S.source, d: S.date }) + (S.assumption ? ' – ' + t('prielaida – tikslinama') : '')].filter(Boolean) : [];
       const tip = [t(m.name), m.src ? t('Šaltinis: {s} ({c}), {d}; gaminys {p} €/m² (be įrengimo; prielaida – tikslinama)', { s: m.src.shop, c: m.src.country, d: m.src.date, p: String(m.src.eur).replace('.', ',') }) : '', I.size, I.code ? `${price} (${I.code}${I.mult && I.mult !== 1 ? ' × ' + String(I.mult).replace('.', ',') : ''})` : '', ...shopTip, I.lic ? t('Licencija: {l}', { l: I.rec && I.rec.source ? I.rec.source.license + ' – ' + I.rec.source.name : I.lic }) : ''].filter(Boolean).join('\n');
       const shopLine = S ? `<small class="mp-i mp-src">${esc(S.source.split('/')[0] + (S.pack && S.pack.m2 ? ' · ' + t('pak. {m} m²', { m: dec(S.pack.m2) }) : ''))}</small>` : '';
-      return `<button class="swb mp-b${cur === m.id ? ' on' : ''}" data-${attr}="${esc(m.id)}"${extraAttr ? extraAttr(m) : ''} title="${esc(tip)}" data-mp-id="${esc(I.rec ? I.rec.id : '')}"><canvas data-sw="${esc(m.id)}" width="80" height="44"></canvas>${esc(m.short)}` +
+      return `<button class="swb mp-b${String(cur).replace(/\^[0-9a-f]{6}$/, '') === m.id ? ' on' : ''}" data-${attr}="${esc(m.id)}"${extraAttr ? extraAttr(m) : ''} title="${esc(tip)}" data-mp-id="${esc(I.rec ? I.rec.id : '')}"><canvas data-sw="${esc(m.id)}" width="80" height="44"></canvas>${esc(m.short)}` +
         `<em style="font-style:normal;color:var(--mut)">${esc(price)}</em>${S ? (N.UI ? N.UI.badge('shop', null, 'mp-shop') : `<span class="mp-shop">${esc(t('parduotuvė'))}</span>`) : ''}${N.UI && I.price == null ? N.UI.badge('noprice') : ''}${I.size || I.lic ? `<small class="mp-i">${esc([I.size, I.lic].filter(Boolean).join(' · '))}</small>` : ''}${shopLine}</button>`;
     }).join('')}</div>${extra}`;
   }
@@ -100,6 +100,13 @@
   function ensureId(id) {
     if (!id || !N.MAT) return null;
     if (N.MAT[id]) return id;
+    const jm = /^(.+)\^([0-9a-f]{6})$/.exec(id); // siūlių spalva: „<id>^rrggbb“
+    if (jm) {
+      const bid = ensureId(jm[1]), b = bid && N.MAT[bid];
+      if (!b) return null;
+      N.MAT[id] = Object.assign({}, b, { id, joint: '#' + jm[2], name: b.name + ' – ' + t('siūlės') + ' #' + jm[2].toUpperCase(), dyn: true, jointOf: jm[1] });
+      return id;
+    }
     const C = M(), base = C && C.tintBase(id), b = base && N.MAT[base], hex = String(id).split('~')[1];
     if (!b || !/^[0-9a-f]{6}$/.test(hex || '')) return null;
     const c = C.paintByHex('#' + hex), nm = c ? c.name : '#' + hex.toUpperCase();
@@ -110,7 +117,7 @@
   function ensure(p) {
     if (!p || !p.rooms) return 0;
     let n = 0;
-    for (const r of p.rooms) for (const v of [r.floor, r.wall, r.ceil, r.accent, r.tile && r.tile.mat].concat(r.sideMat ? Object.values(r.sideMat) : [])) if (v && /~[0-9a-f]{6}$/.test(v) && !N.MAT[v] && ensureId(v)) n++;
+    for (const r of p.rooms) for (const v of [r.floor, r.wall, r.ceil, r.accent, r.tile && r.tile.mat].concat(r.sideMat ? Object.values(r.sideMat) : [])) if (v && /[~^][0-9a-f]{6}$/.test(v) && !N.MAT[v] && ensureId(v)) n++;
     return n;
   }
   // atspalviai nerodomi kaip atskiri katalogo variantai (N.matsOf – visiems sąrašams), tik kaip pasirinkta reikšmė
@@ -121,6 +128,24 @@
   const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter((h) => /^#[0-9a-f]{6}$/.test(h)).slice(0, 8); } catch (e) { return []; } };
   const pushRecent = (hex) => { try { localStorage.setItem(RECENT_KEY, JSON.stringify([hex].concat(recent().filter((h) => h !== hex)).slice(0, 8))); } catch (e) { /* localStorage gali būti išjungtas – neseniai naudotos spalvos tik šioje sesijoje */ } };
   /** Dažų spalvos pasirinkimas lizdui (sienos / lubos): paletė, savas HEX, naudotos neseniai. Medžiaga ir kaina nesikeičia. */
+  /** Siūlių (glaisto) spalva plytelėms: id „<plytelė>^rrggbb“ – ta pati plytelė ir kaina, kita siūlių spalva (3D – a-pbr.js, skenuotas rinkinys išjungiamas). */
+  const GROUTS = [['#f2f1ec', 'Balta'], ['#d9d7d0', 'Šviesiai pilka'], ['#a9a8a3', 'Pilka'], ['#6d6e70', 'Tamsiai pilka'], ['#2d2e30', 'Antracitas'], ['#c8b79c', 'Smėlio'], ['#8a6a4f', 'Ruda'], ['#1b1b1c', 'Juoda']];
+  const isTileMat = (m) => m && (m.tex === 'tile' || m.tex === 'marble' || (m.group === 'tile' && m.tex === 'brick')) && !m.fable;
+  function jointBlock(attr, cur) {
+    const m = N.MAT[cur];
+    if (!isTileMat(m)) return '';
+    const curHex = (m.joint || '').toLowerCase();
+    const dot = (hex, title) => `<button class="col mp-pc${curHex === hex ? ' on' : ''}" style="background:${hex}" title="${esc(title)}" data-mpjoint="${attr}|${hex}"></button>`;
+    return `<div class="mp-paint" data-mp-joint="${attr}"><p class="mu" style="margin-top:10px">${esc(t('Siūlių spalva (plytelė ir kaina nesikeičia):'))}</p><div class="cols mp-pal">${GROUTS.map(([h, n]) => dot(h, t(n))).join('')}<button class="btn s" data-mpjoint="${attr}|auto" title="${esc(t('Pagal plytelę'))}">${esc(t('Pagal plytelę'))}</button></div></div>`;
+  }
+  const jointId = (id, hex) => { const b = String(id).replace(/\^[0-9a-f]{6}$/, ''); return hex ? b + '^' + hex.replace('#', '').toLowerCase() : b; };
+  /** Šlapios patalpos pastaba: hidroizoliacija įskaičiuota atskira sąmatos eilute (core/takeoff.js VON-06: grindų plotas + 30 cm sienų apačioje). */
+  function wetNote(attr) {
+    const A = N.App, r = A && A.sel && A.sel.kind === 'room' && A.p && A.p.rooms.find((x) => x.id === A.sel.id);
+    if (!r || !(attr === 'setfloor' || attr === 'settile') || !((N.ROOM_TYPES[r.type] || {}).wet)) return '';
+    let u = null; try { u = N.Core.PriceBook.unit('VON-06', 1); } catch (e) { /* be kainos */ }
+    return `<p class="mu mp-note">${esc(t('Šlapia patalpa: hidroizoliacija (grindys ir 30 cm sienų apačioje) įskaičiuota atskira sąmatos eilute') + (u && u.t != null ? ' – ' + money(u.t) + '/m²' : '') + ' (' + t('prielaida – tikslinama') + ').')}</p>`;
+  }
   function paintBlock(attr, cur) {
     const C = M();
     if (!C || !C.paints().length) return '';
@@ -252,7 +277,7 @@
   }
   /** Spustelėjimai (savi data-mp* atributai; app.js jų neliečia). Kiekvienas pakeitimas – vienas N.App.commit() = vienas atšaukimo žingsnis. */
   function onClick(e) {
-    const A = N.App, b = e.target && e.target.closest && e.target.closest('[data-mppaint],[data-mphex],[data-mpbulk],[data-mpbulkok],[data-mpbulkno]');
+    const A = N.App, b = e.target && e.target.closest && e.target.closest('[data-mppaint],[data-mphex],[data-mpbulk],[data-mpbulkok],[data-mpbulkno],[data-mpjoint]');
     if (!A || !b || !A.p) return;
     const sel = A.sel, r0 = sel && sel.kind === 'room' && A.p.rooms.find((r) => r.id === sel.id);
     const d = b.dataset;
@@ -271,6 +296,14 @@
       const [attr, scope] = d.mpbulk.split('|'), f = FIELD[attr], id = curOf(r0, f);
       pending = Object.assign({ attr, scope, id, room: r0.id }, preview(A.p, r0, f, scope, id));
       return A.renderPanel();
+    }
+    if (d.mpjoint) { // siūlių spalva
+      const [jattr, jhex] = d.mpjoint.split('|'), jf = FIELD[jattr];
+      if (!jf) return;
+      const jid = jointId(curOf(r0, jf), jhex === 'auto' ? '' : jhex);
+      if (!ensureId(jid)) return;
+      setOf(r0, jf, jid); pending = null;
+      return A.commit();
     }
     let attr = null, hex = null;
     if (d.mppaint) [attr, hex] = d.mppaint.split('|');
@@ -373,5 +406,5 @@
   }
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', onSideClick, true);
 
-  N.MatPicker = { SLOTS, options, info, sizeLabel, html, details, open, paintBlock, bulkBar, ensure, ensureId, preview, scopeRooms, recent, sideBlock, sideList, roomSides, setSide, get pending() { return pending; } };
+  N.MatPicker = { SLOTS, options, info, sizeLabel, html, details, open, paintBlock, jointBlock, jointId, GROUTS, bulkBar, ensure, ensureId, preview, scopeRooms, recent, sideBlock, sideList, roomSides, setSide, get pending() { return pending; } };
 })();
