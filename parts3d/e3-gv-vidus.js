@@ -901,23 +901,40 @@
    * Kiekvienam kambario langui, į kurį šviečia saulė, – permatomas adityvus tūris (lango stačiakampis ištemptas palei saulės kryptį
    * iki grindų). Šviesumas: silpsta tolstant nuo lango ir link kraštų (žiūrėjimo kampas), dulkės – 3D triukšmas (lėtai juda).
    * Stipriausia rytą ir auksinę valandą (žema saulė), vidurdienį – silpnai. Keli piešimo kvietimai, šešėlių nemeta. N.GV.shafts = false – išjungti. */
+  // tūris – vienetinis kubas [0,1]³, modelio matrica: a – lango plotis, b – aukštis, t – saulės kryptis (affininė)
   const SHAFT_VS = `
-    varying vec3 vW; varying vec3 vN; varying float vT;
-    attribute float aT;
-    void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vT = aT; gl_Position = projectionMatrix * viewMatrix * w; }`;
+    varying vec3 vW;
+    void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
   const SHAFT_FS = `
-    uniform vec3 uCol; uniform float uK; uniform float uTime;
-    varying vec3 vW; varying vec3 vN; varying float vT;
+    uniform vec3 uCol; uniform float uK; uniform float uTime; uniform mat4 uInv; uniform float uLen; uniform float uFlip;
+    varying vec3 vW;
     float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
     float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
       return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
                  mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
     void main(){
-      vec3 V = normalize(cameraPosition - vW);
-      float edge = pow(abs(dot(normalize(vN), V)), 1.5);              // tūrio kraštai – švelnūs
-      float along = pow(1.0 - clamp(vT, 0.0, 1.0), 1.6);               // silpsta tolstant nuo lango
-      float dust = 0.55 + 0.45 * n3(vW * 9.0 + vec3(0.0, uTime * 0.05, uTime * 0.03)) + 0.35 * pow(n3(vW * 31.0 + uTime * 0.08), 6.0);
-      float a = uK * edge * along * dust;
+      vec3 o = (uInv * vec4(cameraPosition, 1.0)).xyz, e = (uInv * vec4(vW, 1.0)).xyz, d = e - o;
+      bool inside = all(greaterThan(o, vec3(0.0))) && all(lessThan(o, vec3(1.0)));
+      float s0, s1;
+      vec3 id = 1.0 / (d + sign(d) * 1e-6 + vec3(1e-7));
+      vec3 ta = (vec3(0.0) - o) * id, tb = (vec3(1.0) - o) * id;
+      float tin = max(max(min(ta.x, tb.x), min(ta.y, tb.y)), min(ta.z, tb.z)), tout = min(min(max(ta.x, tb.x), max(ta.y, tb.y)), max(ta.z, tb.z));
+      bool ff = gl_FrontFacing; // three.js pats apverčia sieneles, kai matricos determinantas neigiamas
+      if (ff) { if (inside) discard; s0 = 1.0; s1 = tout; } // įėjimas – šis taškas, išėjimas – slab
+      else { if (!inside) discard; s0 = 0.0; s1 = 1.0; }                // kamera tūrio viduje – nuo kameros iki šio taško
+      if (s1 <= s0) discard;
+      float seg = (s1 - s0) * length(vW - cameraPosition) / max(1e-4, 1.0) ;
+      float sum = 0.0;
+      for (int k = 0; k < 8; k++) {
+        float s = s0 + (s1 - s0) * (float(k) + 0.5) / 8.0;
+        vec3 q = o + d * s;
+        float soft = smoothstep(0.0, 0.18, q.x) * smoothstep(1.0, 0.82, q.x) * smoothstep(0.0, 0.18, q.y) * smoothstep(1.0, 0.82, q.y);
+        float along = pow(1.0 - clamp(q.z, 0.0, 1.0), 1.6) * smoothstep(0.0, 0.04, q.z);
+        vec3 wp = cameraPosition + (vW - cameraPosition) * s;
+        float dust = 0.6 + 0.4 * n3(wp * 9.0 + vec3(0.0, uTime * 0.05, uTime * 0.03)) + 0.4 * pow(n3(wp * 31.0 + uTime * 0.08), 6.0);
+        sum += soft * along * dust;
+      }
+      float a = uK * sum / 8.0 * min(seg, 6.0);
       gl_FragColor = vec4(uCol * a, 1.0);
     }`;
   P._gvShaftsUpdate = function () {
@@ -929,17 +946,17 @@
     // perstatyti
     let G0 = grp;
     if (!G0) {
-      const u = { uCol: { value: new T.Color() }, uK: { value: 0 }, uTime: { value: 0 } };
+      const u = { uCol: { value: new T.Color() }, uK: { value: 0 }, uTime: { value: 0 }, uInv: { value: new T.Matrix4() }, uLen: { value: 1 }, uFlip: { value: 0 } };
       const m = new T.ShaderMaterial({ vertexShader: SHAFT_VS, fragmentShader: SHAFT_FS, uniforms: u, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
       m.toneMapped = true;
       G0 = this._gvSh = new T.Group(); G0.name = 'gv-spinduliai'; G0.userData.u = u; G0.userData.m = m;
       this.scene.add(G0);
     }
-    G0.children.slice().forEach((c) => { G0.remove(c); c.geometry.dispose(); });
+    G0.children.slice().forEach((c) => { G0.remove(c); if (c.material !== G0.userData.m) c.material.dispose(); });
     G0.userData.key = key;
     const u = G0.userData.u, d = this.sunDir, sd = new T.Vector3(-d.x, -d.y, -d.z); // spindulio kryptis (į kambarį, žemyn)
     const alt = this.sunPos ? this.sunPos.alt : 30;
-    u.uK.value = 0.08 * N.clamp(1.25 - alt / 45, 0.3, 1.1) * N.clamp(this.sun.intensity / 4, 0.4, 1.5);
+    u.uK.value = 0.25 * N.clamp(1.25 - alt / 45, 0.3, 1.1) * N.clamp(this.sun.intensity / 4, 0.4, 1.5);
     u.uCol.value.copy(this.sun.color);
     if (!rm) { G0.visible = false; return; }
     try {
@@ -958,18 +975,15 @@
         const y0 = z0 + sill, y1 = z0 + sill + hh;
         const L = Math.min(9, (y1 - z0) / Math.max(0.05, -sd.y) );
         const tx = ux, tz = uy;
-        const q = [[cx - tx * w / 2, y0, cz - tz * w / 2], [cx + tx * w / 2, y0, cz + tz * w / 2], [cx + tx * w / 2, y1, cz + tz * w / 2], [cx - tx * w / 2, y1, cz - tz * w / 2]];
-        const f = q.map((v) => [v[0] + sd.x * L, v[1] + sd.y * L, v[2] + sd.z * L]);
-        // šonai: (q0,q1,f1,f0), (q1,q2,f2,f1), (q2,q3,f3,f2), (q3,q0,f0,f3); tolimas galas be dangtelio
-        const pos = [], tt = [];
-        const quad = (a, b, cc, dd, ta, tb, tc, td) => { pos.push(...a, ...b, ...cc, ...a, ...cc, ...dd); tt.push(ta, tb, tc, ta, tc, td); };
-        for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(q[i], q[j], f[j], f[i], 0, 0, 1, 1); }
-        const bg = new T.BufferGeometry();
-        bg.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-        bg.setAttribute('aT', new T.Float32BufferAttribute(tt, 1));
-        bg.computeVertexNormals();
-        const mesh = new T.Mesh(bg, G0.userData.m);
-        mesh.renderOrder = 5; mesh.frustumCulled = true; mesh.castShadow = false; mesh.receiveShadow = false;
+        // affininė matrica: vienetinis kubas → lango plotis (e1), aukštis (aukštyn), saulės spindulys (sd · L)
+        const o0 = new T.Vector3(cx - tx * w / 2, y0, cz - tz * w / 2);
+        const Mloc = new T.Matrix4().makeBasis(new T.Vector3(tx * w, 0, tz * w), new T.Vector3(0, hh, 0), sd.clone().multiplyScalar(L)).setPosition(o0);
+        if (!this._gvShGeo) { this._gvShGeo = new T.BoxGeometry(1, 1, 1); this._gvShGeo.translate(0.5, 0.5, 0.5); }
+        const mat = G0.userData.m.clone();
+        mat.uniforms = { uCol: u.uCol, uK: u.uK, uTime: u.uTime, uLen: { value: L }, uInv: { value: Mloc.clone().invert() }, uFlip: { value: 0 } };
+        const mesh = new T.Mesh(this._gvShGeo, mat);
+        mesh.matrixAutoUpdate = false; mesh.matrix.copy(Mloc); mesh.matrixWorldNeedsUpdate = true;
+        mesh.renderOrder = 5; mesh.castShadow = false; mesh.receiveShadow = false; mesh.frustumCulled = false;
         mesh.userData.gvShaft = true;
         G0.add(mesh);
       }
