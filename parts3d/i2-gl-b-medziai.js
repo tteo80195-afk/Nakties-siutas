@@ -103,14 +103,14 @@
   /* ---------- medžiagos (talpykloje; vėjas – onBeforeCompile) ---------- */
   const MAT = {};
   // lapų peršvietimas prieš saulę (atmosferos „translucency“): uSunDir / uSunCol atnaujinami kas kadrą
-  const SUN = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(1, 1, 1) } };
+  const SUN = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(1, 1, 1) }, uSnow: { value: 0 } };
   function foliageMat(key, map, wind) {
     const k = key + (wind ? 'w' : '');
     if (MAT[k]) return MAT[k];
     const m = new T.MeshStandardMaterial({ map, alphaTest: 0.42, side: T.DoubleSide, roughness: 0.85, metalness: 0, vertexColors: true });
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uT = U.uT; sh.uniforms.uSunDir = SUN.uSunDir; sh.uniforms.uSunCol = SUN.uSunCol;
-      sh.vertexShader = 'uniform float uT;\nattribute float aw;\nvarying vec3 vWpT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      sh.uniforms.uT = U.uT; sh.uniforms.uSunDir = SUN.uSunDir; sh.uniforms.uSunCol = SUN.uSunCol; sh.uniforms.uSnow = SUN.uSnow;
+      sh.vertexShader = 'uniform float uT;\nattribute float aw;\nvarying vec3 vWpT;\nvarying float vUpN;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
           ${wind ? `#ifdef USE_INSTANCING
           { float ph = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.23; float wy = max(0.0, position.y - 1.6) * aw * 0.5;
             transformed.x += (sin(uT * 1.3 + ph + position.y * 0.4) * 0.6 + sin(uT * 3.1 + ph * 2.0 + position.z) * 0.25) * 0.05 * wy;
@@ -120,10 +120,17 @@
             #ifdef USE_INSTANCING
             wq = instanceMatrix * wq;
             #endif
-            vWpT = (modelMatrix * wq).xyz; }`);
-      sh.fragmentShader = 'uniform vec3 uSunDir; uniform vec3 uSunCol; varying vec3 vWpT;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
+            vWpT = (modelMatrix * wq).xyz;
+            vec4 nq = vec4(normal, 0.0);
+            #ifdef USE_INSTANCING
+            nq = instanceMatrix * nq;
+            #endif
+            vUpN = normalize((modelMatrix * nq).xyz).y; }`);
+      sh.fragmentShader = 'uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSnow; varying vec3 vWpT; varying float vUpN;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
           { vec3 vd = normalize(vWpT - cameraPosition); float tr = pow(max(0.0, dot(vd, uSunDir)), 5.0);
-            outgoingLight += diffuseColor.rgb * uSunCol * (0.08 + 0.55 * tr); }
+            outgoingLight += diffuseColor.rgb * uSunCol * (0.08 + 0.55 * tr);
+            float sn = uSnow * smoothstep(0.15, 0.6, vUpN) * (0.75 + 0.25 * fract(sin(dot(floor(vWpT.xz * 7.0), vec2(12.9, 78.2))) * 43758.5));
+            outgoingLight = mix(outgoingLight, vec3(0.86, 0.89, 0.93) * (0.55 + 0.45 * max(0.0, vUpN)) * (totalDiffuse.r + totalDiffuse.g + totalDiffuse.b + 0.6) / 2.2, sn * 0.9); }
           #include <opaque_fragment>`);
     };
     m.customProgramCacheKey = () => 'gl-foliage' + (wind ? '-wind' : '');
@@ -540,5 +547,5 @@
     });
   }
   if (N.Site3D && N.Site3D.setTime) { const st0 = N.Site3D.setTime; N.Site3D.setTime = function (view) { const r = st0.apply(this, arguments); try { if (view) replaceBushes(view); } catch (e) { console.error('GRAFIKA-L krūmai', e); } return r; }; }
-  N.GL.trees = { build, plant, LVQ, season, SP, replaceBushes };
+  N.GL.trees = { build, plant, LVQ, season, SP, replaceBushes, SUN };
 })();

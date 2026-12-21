@@ -51,5 +51,21 @@
  "lietus-vidus": {
   "calls": 490,
   "tris": 444997
+ },
+ "ziema-orbita": {
+  "calls": 273,
+  "tris": 140575
+ },
+ "ziema-takas": {
+  "calls": 123,
+  "tris": 95725
+ },
+ "ziema-i-saule": {
+  "calls": 78,
+  "tris": 93871
+ },
+ "ziema-vidus": {
+  "calls": 475,
+  "tris": 342837
  }
 }
