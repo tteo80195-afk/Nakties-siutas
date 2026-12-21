@@ -201,6 +201,22 @@
         o.r = (1 - body) * 0.65;
       };
     },
+    hexTiles(spec) {
+      // šešiakampės plytelės (APDAILA): Wmm – tarp lygiagrečių kraštinių; kartojimo langelis 2 plytelės × 2 eilės (viršūnėmis į viršų); siūlė – skiedinys
+      const { Wmm, groutMM, seed } = spec, s = Wmm / Math.sqrt(3), U = 2 * Wmm, V = 3 * s, a = Wmm / 2, mod = (x, m) => ((x % m) + m) % m, R3 = Math.sqrt(3);
+      return (u, v, o, S) => {
+        const x = u * U, y = v * V, pxmm = U / S;
+        const qf = ((R3 / 3) * x - y / 3) / s, rf = ((2 / 3) * y) / s, sf = -qf - rf;
+        let q = Math.round(qf), r = Math.round(rf); const sr = Math.round(sf), dq = Math.abs(q - qf), dr = Math.abs(r - rf), ds = Math.abs(sr - sf);
+        if (dq > dr && dq > ds) q = -r - sr; else if (dr > ds) r = -q - sr;
+        const px = x - s * R3 * (q + r / 2), py = y - s * 1.5 * r;
+        const d = a - Math.max(Math.abs(px), Math.abs(px * 0.5 + py * (R3 / 2)), Math.abs(px * 0.5 - py * (R3 / 2)));
+        const ra = mod(r, 2), tid = ph2(ra, mod(q + (r - ra) / 2, 2), seed);
+        const g = groutMM / 2, body = sstep(g, g + Math.max(0.8, pxmm * 1.2), d), bev = sstep(g, g + 1.5 + pxmm, d);
+        o.m = 1 + (tid - 0.5) * (spec.tvar || 0.06) + (pn(u * 96, v * 96, 96, 96, seed + 2) - 0.5) * 0.03;
+        o.hs = 0; o.k = 1 - body; o.h = bev * (0.85 + 0.15 * pn(u * 40, v * 40, 40, 40, seed + 5)) - (1 - body) * 0.3; o.r = (1 - body) * 0.65 + (tid - 0.5) * 0.04;
+      };
+    },
     tileHerring(spec) {
       // plytelių eglutė (APDAILA): stačiakampės plytelės L × W (L = spec.L·W), geometrija kaip herring (tinklelio vektoriai (1,1) ir (L,−L)), siūlė – skiedinys
       const L = spec.L || 3, P = 2 * L, seed = spec.seed, W = spec.Wmm, groutMM = spec.groutMM;
@@ -502,6 +518,11 @@
     } else if (sp.gen === 'bricks' && P.joint != null) sp.mortarPx = (cl(+P.joint, 2, 25) / (sp.world * 1000)) * sp.S;
     return sp;
   }
+  const isHexMat = (mat) => (mat.tex === 'tile' || mat.tex === 'marble') && (mat.lay === 'hex' || /šešiakamp|hexag|\bhex\b|-hex/i.test(String(mat.name || '') + ' ' + String(mat.id || '')));
+  // šešiakampių plytelių skenuoto (kvadratinių plytelių) rinkinio nėra – naudojama procedūrinė šešiakampė tekstūra
+  if (typeof matHook === 'function') { const mh0 = matHook; matHook = function (name, m) { if (name === 'scanOf' && m && isHexMat(m)) return null; return mh0.apply(this, arguments); }; }
+  /** Papildomi tekstūros talpyklos raktai (a-core.js getTexture): parametrai, šešiakampis raštas – kad medžiagos su ta pačia spalva / dydžiu nesidalytų tekstūra. */
+  function pbrKeyExtra(mat) { return (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (isHexMat(mat) ? '|hex' : ''); }
   function pbrSpec(mat) {
     const sp = pbrSpec0(mat);
     if (sp && sp.S > pbrCap()) { const f = sp.S / pbrCap(); sp.S = pbrCap(); if (sp.gapPx) sp.gapPx /= f; if (sp.mortarPx) sp.mortarPx /= f; }
@@ -540,6 +561,10 @@
         if (lay === 'diag') { // įstrižai: kvadratinė plytelė (min kraštinė), periodas 2·s·√2
           const sc = Math.min(td[0], td[1]), P = (sc * 2 * Math.SQRT2) / 100;
           return { gen: 'tiles', world: P, worldV: P, S: 512, depth: 1.6, rough: 0.2, n: 1, groutMM: grout, tileMM: [sc * 10, sc * 10], marble: mb, layout: 'diag' };
+        }
+        if (isHexMat(mat)) { // šešiakampės: plotis tarp kraštinių = pusė nurodyto dydžio (min. 8, maks. 25 cm)
+          const Wc = Math.max(8, Math.min(25, Math.min(td[0], td[1]) / (td[0] >= 30 ? 2 : 1))) * 10;
+          return { gen: 'hexTiles', world: (2 * Wc) / 1000, worldV: (3 * Wc) / Math.sqrt(3) / 1000, S: 512, depth: 1.6, rough: 0.2, Wmm: Wc, groutMM: grout, tvar: mat.tvar };
         }
         const gg = g.slice();
         if (lay === 'offset' && gg[1] % 2) gg[1] *= 2;
@@ -811,7 +836,7 @@
     el.textContent = tr + ' ' + Math.round(x * 100) + ' %';
   }
   function pbrField(mat, sp) {
-    const key = mat.tex + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + ((mat.group === 'wall' || mat.group === 'ceil') && mat.tex === 'plaster' && !mat.pat && !matHook('scanOf', mat) ? '|sm' : '') + (mat.lay ? '|' + mat.lay : '') + (mat.param ? '|p' + JSON.stringify(mat.param) : '');
+    const key = mat.tex + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + ((mat.group === 'wall' || mat.group === 'ceil') && mat.tex === 'plaster' && !mat.pat && !matHook('scanOf', mat) ? '|sm' : '') + (mat.lay ? '|' + mat.lay : '') + (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (sp.gen === 'hexTiles' ? '|hex' : '');
     if (PBR_FIELDS.has(key)) return PBR_FIELDS.get(key);
     const S = sp.S, n = S * S;
     const spec = Object.assign({ seed: hashStr('pbr' + key) % 100000 }, sp);
@@ -900,7 +925,7 @@
     if (mat.tex === 'fable') return pbrFable(mat);
     const sp = pbrSpec(mat);
     if (!sp) return null;
-    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + ((mat.group === 'wall' || mat.group === 'ceil') && mat.tex === 'plaster' && !mat.pat && !matHook('scanOf', mat) ? '|sm' : '') + (mat.lay ? '|' + mat.lay : '') + (mat.param ? '|p' + JSON.stringify(mat.param) : '');
+    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + ((mat.group === 'wall' || mat.group === 'ceil') && mat.tex === 'plaster' && !mat.pat && !matHook('scanOf', mat) ? '|sm' : '') + (mat.lay ? '|' + mat.lay : '') + (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (sp.gen === 'hexTiles' ? '|hex' : '');
     if (PBR_SETS.has(key)) return PBR_SETS.get(key);
     const f = pbrField(mat, sp);
     const map = new T.CanvasTexture(pbrPlaceholder(mat.color || '#999999'));
@@ -958,10 +983,39 @@
     (SC[id] || SC.akvarele)();
     return c;
   }
-  const FAB_DEPTH = { mural: 0.05, lygus: 0.6, metalikas: 0.7, dribsniai: 0.3, teracas: 0.25, betonas: 0.6, mikrocementas: 0.35, kamstis: 0.8, guma: 0.5, tinkas: 0.5, kilimas: 0.9, lentos: 0.6, lentjuostes: 1.0, plytos: 2.0, kasetes: 3.0 }; // mm
+  const FAB_DEPTH = { 'akmens-lukstas': 5, mural: 0.05, lygus: 0.6, metalikas: 0.7, dribsniai: 0.3, teracas: 0.25, betonas: 0.6, mikrocementas: 0.35, kamstis: 0.8, guma: 0.5, tinkas: 0.5, kilimas: 0.9, lentos: 0.6, lentjuostes: 1.0, plytos: 2.0, kasetes: 3.0 }; // mm
+  /** Akmens lukštas (ledgestone): eilės skirtingo aukščio akmenų, tankios tamsios siūlės, kiekvienas akmuo savo tono, nelygus paviršius (reljefas iš šviesumo). Besiūlė S × S, 1,2 × 1,2 m. */
+  function fabStone(S, c1, c2, seed) {
+    const c = makeCanvas(S), x = c.getContext('2d', PBR_2D), R = rng(seed * 733 + 11), [r1, g1, b1] = hexToRgb(c1), [r2, g2, b2] = hexToRgb(c2 || shade(c1, -0.25));
+    x.fillStyle = shade(c1, -0.55); x.fillRect(0, 0, S, S);
+    const rows = 13 + Math.floor(R() * 3); let hs = []; let tot = 0; for (let i = 0; i < rows; i++) { const h = 0.7 + R() * 0.7; hs.push(h); tot += h; }
+    let y = 0;
+    for (let i = 0; i < rows; i++) {
+      const h = (hs[i] / tot) * S, y0 = Math.round(y), y1 = Math.round(y + h); y += h;
+      const n = 4 + Math.floor(R() * 4); const ls = []; let lt = 0; for (let k = 0; k < n; k++) { const l = 0.55 + R() * 0.9; ls.push(l); lt += l; }
+      let xx = R() * S;
+      for (let k = 0; k < n; k++) {
+        const w = (ls[k] / lt) * S, xa = xx, xb = xx + w; xx = xb;
+        const t = R(), sh = 0.82 + R() * 0.36, cr = (r1 + (r2 - r1) * t) * sh, cg = (g1 + (g2 - g1) * t) * sh, cb = (b1 + (b2 - b1) * t) * sh;
+        for (const dx of [-S, 0, S]) {
+          const X0 = xa + dx + 1.6, X1 = xb + dx - 1.6, Y0 = y0 + 1.6, Y1 = y1 - 1.6;
+          if (X1 < 0 || X0 > S) continue;
+          const gr = x.createLinearGradient(0, Y0, 0, Y1); gr.addColorStop(0, `rgb(${Math.min(255, cr * 1.12)},${Math.min(255, cg * 1.12)},${Math.min(255, cb * 1.12)})`); gr.addColorStop(0.5, `rgb(${cr},${cg},${cb})`); gr.addColorStop(1, `rgb(${cr * 0.8},${cg * 0.8},${cb * 0.8})`);
+          x.fillStyle = gr; x.beginPath(); const rd = 3 + R() * 3; x.roundRect ? x.roundRect(X0, Y0, X1 - X0, Y1 - Y0, rd) : x.rect(X0, Y0, X1 - X0, Y1 - Y0); x.fill();
+        }
+      }
+    }
+    // paviršiaus grūdėtumas / dėmės
+    const id = x.getImageData(0, 0, S, S), d = id.data;
+    for (let i = 0; i < S * S; i++) { const xx2 = i % S, yy = (i / S) | 0, nn = (ph2(xx2, yy, seed) - 0.5) * 9 + (pn(xx2 / S * 40, yy / S * 40, 40, 40, seed + 4) - 0.5) * 34; d[i * 4] += nn; d[i * 4 + 1] += nn; d[i * 4 + 2] += nn; }
+    x.putImageData(id, 0, 0);
+    c.kartojimas_m = 1.2; c.kartojimas_v = 1.2;
+    return c;
+  }
   function pbrFable(mat) {
     const fb = mat.fable;
     if (!fb) return null;
+    const rr = fb.r === 'akmens-lukstas' || mat.fam === 'fb-sienos-lankstus-akmuo' ? 'akmens-lukstas' : fb.r;
     const cap = pbrCap(), S0 = fb.r === 'metalikas' && cap >= 512 ? 1024 : Math.min(512, cap), key = 'fable|' + (mat.id || fb.r + mat.color) + '|' + S0;
     if (PBR_SETS.has(key)) return PBR_SETS.get(key);
     const mk = (css, srgb) => { const t = new T.CanvasTexture(pbrPlaceholder(css)); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.anisotropy = 8; return t; };
@@ -977,6 +1031,7 @@
           const FT = window.FableTekstura;
           if (!FT && fb.r !== 'mural') { if (++tries < 400) return false; job.done = true; return true; } // raštų biblioteka neįkelta – lieka vienspalvė
           if (fb.r === 'mural') { job.c = fabMural(fb.m, S0, fb.seed || 1); job.c.kartojimas_m = 3.0; job.c.kartojimas_v = 2.6; }
+          else if (fb.r === 'akmens-lukstas' || mat.fam === 'fb-sienos-lankstus-akmuo') job.c = fabStone(S0, mat.color || '#777777', fb.c2, fb.seed || 1);
           else job.c = FT.drobe(fb.r, { spalva: mat.color, spalva2: fb.c2 || undefined }, S0, fb.seed || 1);
           if (fb.r === 'dribsniai') { // mažiau kontrastingi dribsniai (iš toli nemirga): 45 % link pagrindo spalvos
             const cx = job.c.getContext('2d', PBR_2D), id = cx.getImageData(0, 0, job.c.width, job.c.height), d = id.data, b0 = hexToRgb(mat.color || '#888888');
@@ -988,7 +1043,7 @@
         const c = job.c, S = c.width, kart = c.kartojimas_m || 1;
         const px = c.getContext('2d', PBR_2D).getImageData(0, 0, S, S).data;
         const h = new Float32Array(S * S);
-        const gloss = (fb.la || 0) >= 0.5, fine = ['betonas', 'mikrocementas', 'teracas', 'tinkas'].includes(fb.r), sd = fb.seed || 1;
+        const gloss = (fb.la || 0) >= 0.5, fine = ['betonas', 'mikrocementas', 'teracas', 'tinkas'].includes(rr), sd = fb.seed || 1;
         for (let i = 0; i < S * S; i++) {
           let v = (0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]) / 255;
           const xx = i % S, yy = (i / S) | 0;
@@ -996,7 +1051,7 @@
           if (fine) v += (ph2(xx, yy, sd) - 0.5) * 0.1 + (pn(xx / S * 96, yy / S * 96, 96, 96, sd + 3) - 0.5) * 0.12; // smulkus grūdėtumas – stambiam planui
           h[i] = v;
         }
-        const kk = (FAB_DEPTH[fb.r] || 0.4) / ((kart * 1000) / S) / 2 * 3; // jautrumas: šviesumo skirtumas 0–1 → iškilumas
+        const kk = (FAB_DEPTH[rr] || 0.4) / ((kart * 1000) / S) / 2 * 3; // jautrumas: šviesumo skirtumas 0–1 → iškilumas
         const nc = makeCanvas(S), nctx = nc.getContext('2d', PBR_2D), nimg = nctx.createImageData(S, S), nd = nimg.data;
         const rc = makeCanvas(S), rctx = rc.getContext('2d', PBR_2D), rimg = rctx.createImageData(S, S), rd = rimg.data;
         const base = Math.min(1, Math.max(0.03, (fb.ro == null ? 0.7 : fb.ro) * (1 - 0.35 * (fb.la || 0))));
@@ -1011,7 +1066,7 @@
           }
         }
         nctx.putImageData(nimg, 0, 0); rctx.putImageData(rimg, 0, 0);
-        const kv = c.kartojimas_v || kart, kr = fb.r === 'dribsniai' ? 0.28 : fb.r === 'metalikas' ? 0.7 : fb.r === 'betonas' || fb.r === 'mikrocementas' ? 0.7 : 1; // dribsniai – smulkesni (mažas mastelis)
+        const kv = c.kartojimas_v || kart, kr = rr === 'dribsniai' ? 0.28 : rr === 'metalikas' ? 0.7 : rr === 'betonas' || rr === 'mikrocementas' ? 0.7 : 1; // dribsniai – smulkesni (mažas mastelis)
         for (const t of [set.map, set.normalMap, set.roughnessMap]) t.repeat.set(1 / (kart * kr), 1 / (kv * kr));
         job.done = true;
         pbrSwap(set.map, c); pbrSwap(set.normalMap, nc); pbrSwap(set.roughnessMap, rc);
