@@ -127,6 +127,46 @@
       return [r[0] + it.x, r[1] + it.y];
     });
   };
+  /** Laiptų anga perdangoje (laiptai iš šio aukšto į aukštesnį), pasaulio koord.: iškilių stačiakampių sąrašas.
+   *  L laiptai (N.ITEMS[].stairs === 'L') – du stačiakampiai pagal plan2d stairsSym / stairs.js geometriją (fw = min(110, w/2)):
+   *  1) pirmasis maršas su aikštele per visą gylį, 2) antrasis maršas gale; tiesūs, U ir sraigtiniai – visas stačiakampis.
+   *  pad – užlaida į visas puses, cm (perdangos patikrai). Dalys nepersidengia (kai pad = 0), todėl jų plotai sumuojami. */
+  N.stairHoleParts = (it, pad) => {
+    const dm = N.itemDims(it), w = dm.w, d = dm.d, e = (pad || 0) / 2;
+    const kind = ((N.ITEMS || {})[it.cat] || {}).stairs;
+    const a = ((it.rot || 0) * Math.PI) / 180;
+    const W = (x0, y0, x1, y1) => [[x0 - e, y0 - e], [x1 + e, y0 - e], [x1 + e, y1 + e], [x0 - e, y1 + e]].map((q) => { const r = G.rot(q, a); return [r[0] + it.x, r[1] + it.y]; });
+    if (kind === 'L') {
+      const fw = Math.min(110, w / 2);
+      if (fw < w - 0.5) return [W(-w / 2, -d / 2, -w / 2 + fw, d / 2), W(-w / 2 + fw, -d / 2, w / 2, -d / 2 + fw)];
+    }
+    return [W(-w / 2, -d / 2, w / 2, d / 2)];
+  };
+  /** Ta pati anga vienu daugiakampiu (L laiptams – 6 kampų L kontūras, kitiems – stačiakampis); 3D skylėms ir pjūviams. */
+  N.stairHoleOutline = (it) => {
+    const dm = N.itemDims(it), w = dm.w, d = dm.d;
+    const kind = ((N.ITEMS || {})[it.cat] || {}).stairs, fw = Math.min(110, w / 2);
+    if (kind !== 'L' || fw >= w - 0.5) return G.itemPts(it, w, d);
+    const a = ((it.rot || 0) * Math.PI) / 180;
+    return [[-w / 2, d / 2], [-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, -d / 2 + fw], [-w / 2 + fw, -d / 2 + fw], [-w / 2 + fw, d / 2]]
+      .map((q) => { const r = G.rot(q, a); return [r[0] + it.x, r[1] + it.y]; });
+  };
+  /** Daugiakampio subj ir IŠKILO daugiakampio clip sankirta (Sutherland–Hodgman; kaip core/areas.js clipPoly). */
+  G.clipConvex = (subj, clip) => {
+    const s0 = G.area(clip) > 0 ? 1 : -1;
+    let out = subj;
+    for (let i = 0; i < clip.length && out.length; i++) {
+      const A = clip[i], B = clip[(i + 1) % clip.length];
+      const side = (q) => s0 * ((B[0] - A[0]) * (q[1] - A[1]) - (B[1] - A[1]) * (q[0] - A[0]));
+      const inp = out; out = [];
+      for (let k = 0; k < inp.length; k++) {
+        const P = inp[k], Q = inp[(k + 1) % inp.length], sp = side(P), sq = side(Q);
+        if (sp >= 0) out.push(P);
+        if ((sp >= 0) !== (sq >= 0)) { const t = sp / (sp - sq); out.push([P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t]); }
+      }
+    }
+    return out;
+  };
   G.ccw = (pts) => (G.area(pts) < 0 ? pts.slice().reverse() : pts.slice());
 
   /* ---------- Kambarių tipai (bazė; pilnas sąrašas catalog.js) ---------- */

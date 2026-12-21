@@ -415,10 +415,21 @@
     const L = LVL(p, li);
     const z0 = zOf(p, li);
     const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
-    const below = stairsItems(p, li - 1).map(itemFoot);
-    const here = stairsItems(p, li).map(itemFoot);
+    // laiptų anga – N.stairHoleOutline (L laiptams L kontūras, model.js). Visa patalpoje – kaip anksčiau (pagal laiptų centrą);
+    // anga ant kelių patalpų ribos – kiekvienai patalpai jos dalis (N.stairHoleParts ∩ patalpa), kad skylė neišeitų už kontūro
+    const holeOf = (it) => ({ c: G.centroid(itemFoot(it)), h: N.stairHoleOutline ? N.stairHoleOutline(it) : itemFoot(it), parts: N.stairHoleParts ? N.stairHoleParts(it) : [itemFoot(it)] });
+    const below = stairsItems(p, li - 1).map(holeOf);
+    const here = stairsItems(p, li).map(holeOf);
     const prev = LVL(p, li - 1);
-    const holesIn = (r, list) => list.filter((h) => G.inPoly(G.centroid(h), r.pts));
+    const holesIn = (r, list) => {
+      const res = [];
+      list.forEach((o) => {
+        if (o.h.every((q) => G.inPoly(q, r.pts))) { if (G.inPoly(o.c, r.pts)) res.push(o.h); return; }
+        if (!G.clipConvex) { if (G.inPoly(o.c, r.pts)) res.push(o.h); return; }
+        o.parts.forEach((q) => { const c = G.clipConvex(r.pts, q); if (c.length >= 3 && G.absArea(c) > 25) res.push(c); });
+      });
+      return res;
+    };
     for (const r of rooms) {
       const hb = holesIn(r, below);
       const pick = { kind: 'room', id: r.id };
