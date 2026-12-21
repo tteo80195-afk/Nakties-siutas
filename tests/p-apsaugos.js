@@ -33,6 +33,18 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     return { n: ids.length, bad };
   });
   chk(tp.n >= 29 && !tp.bad.length, `Visi ${tp.n} šablonai be apsaugų pranešimų ir saugiklio pakeitimų`, tp.bad.join(' | '));
+  // E5: papildomi (informatorių ir generuoti) šablonai – projektas kuriamas be UI, tikrinamos tos pačios ribos
+  const tp2 = await pg.evaluate(() => {
+    const bad = [], L = N.TplPlus ? N.TplPlus.all() : [];
+    L.forEach((t) => {
+      try {
+        const p = N.normalize(t.build()), iss = N.Apsaugos.check(p), n = N.Apsaugos.sanitize(N.clone(p));
+        if (iss.length || n) bad.push(t.id + ': ' + iss.map((i) => i.code + ' ' + i.msg).join('; ') + (n ? ' sanitize=' + n : ''));
+      } catch (e) { bad.push(t.id + ' KLAIDA ' + e.message); }
+    });
+    return { n: L.length, bad };
+  });
+  chk(!tp2.bad.length, `Papildomi ${tp2.n} šablonai be apsaugų pranešimų`, tp2.bad.length + ': ' + tp2.bad.slice(0, 8).join(' | '));
 
   // tuščias projektas, didelis sklypas (60 × 60 m), pradžia (0,0)
   await pg.evaluate(() => { N.App.setProject(N.newProject(), true); N.App.showStart(false); Object.assign(N.App.p.site, { x: -1000, y: -1000, w: 6000, d: 6000 }); delete N.App.p.site.poly; N.App.setLevel(0); N.App.commit(); });
@@ -126,6 +138,16 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(t.on && /sklypo/.test(t.txt), 'Daiktas už sklypo – pranešimas', t.txt);
   await fixClick(); await wait(150);
   chk(await pg.evaluate(() => !N.Apsaugos.check(N.App.p).some((i) => i.id === 'itx') && N.App.p.items.some((i) => i.id === 'itx')), 'Daiktas perkeltas į sklypą');
+
+  // 7b. sumažinus / perkėlus sklypą namas atsiduria už jo – „Pataisyti“ perkelia visą namą vienu poslinkiu (formos ir plotai nepakinta)
+  await hide(); await wait(250);
+  const h0 = await pg.evaluate(() => { const p = N.App.p; Object.assign(p.site, { x: 3000, y: 3000, w: 6000, d: 6000 }); N.App.commit(); return p.rooms.map((r) => Math.round(N.G.absArea(r.pts))).join(','); });
+  await wait(150);
+  t = await toast();
+  chk(t.on && /Namas išeina/.test(t.txt), 'Namas už sklypo – vienas pranešimas apie visą namą', t.txt);
+  await fixClick(); await wait(150);
+  const h1 = await pg.evaluate(() => ({ a: N.App.p.rooms.map((r) => Math.round(N.G.absArea(r.pts))).join(','), iss: N.Apsaugos.check(N.App.p).filter((i) => i.code === 'site').length }));
+  chk(h1.a === h0 && !h1.iss, 'Namas perkeltas į sklypą, plotai nepakito', JSON.stringify(h1));
 
   // 8. susikertantis kambarys
   await hide(); await wait(250);
