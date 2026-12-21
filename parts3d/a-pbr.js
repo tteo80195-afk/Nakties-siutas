@@ -816,6 +816,7 @@
   /** Grąžina {map, normalMap, roughnessMap} arba null (tada naudojama paprasta tekstūra). Tekstūros iš karto – su pakaitalu, žr. pbrField. */
   function pbrSet(mat) {
     if (N.View3D && N.View3D.noPBR) return null;
+    if (mat.tex === 'fable') return pbrFable(mat);
     const sp = pbrSpec(mat);
     if (!sp) return null;
     const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + ((mat.group === 'wall' || mat.group === 'ceil') && mat.tex === 'plaster' && !mat.pat && !matHook('scanOf', mat) ? '|sm' : '') + (mat.lay ? '|' + mat.lay : '');
@@ -846,6 +847,53 @@
         ctx.putImageData(img, 0, 0);
         job.done = true;
         pbrSwap(map, c);
+        return true;
+      },
+    };
+    if (pbrLazy()) pbrQueue(job); else job.step(Infinity);
+    return set;
+  }
+  /** FABLE „Viskas namuose“ paviršiai (mat.tex === 'fable', mat.fable = {r: raštas, c2, ro: šiurkštumas, me: metališkumas, la: lako blizgesys, seed}):
+      spalvos tekstūra – FableTekstura.drobe (app/js/fable-tekstura.js, ≤ 512 px pagal kokybės lygį), normalės ir šiurkštumas – iš jos šviesumo (iškilumas pagal raštą). */
+  const FAB_DEPTH = { lygus: 0.05, metalikas: 0.08, dribsniai: 0.3, teracas: 0.25, betonas: 0.6, mikrocementas: 0.35, kamstis: 0.8, guma: 0.5, tinkas: 0.5, kilimas: 0.9, lentos: 0.6, lentjuostes: 2.0, plytos: 3.0, kasetes: 5.0 }; // mm
+  function pbrFable(mat) {
+    const fb = mat.fable;
+    if (!fb) return null;
+    const S0 = Math.min(512, pbrCap()), key = 'fable|' + (mat.id || fb.r + mat.color) + '|' + S0;
+    if (PBR_SETS.has(key)) return PBR_SETS.get(key);
+    const mk = (css, srgb) => { const t = new T.CanvasTexture(pbrPlaceholder(css)); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.anisotropy = 8; return t; };
+    const r0 = Math.round(Math.min(1, Math.max(0.03, fb.ro == null ? 0.7 : fb.ro)) * 255);
+    const set = { map: mk(mat.color || '#999999', true), normalMap: mk('rgb(128,128,255)', false), roughnessMap: mk(`rgb(${r0},${r0},${r0})`, false), mat, smooth: true };
+    PBR_SETS.set(key, set);
+    let tries = 0;
+    const job = {
+      done: false,
+      step() {
+        if (job.done) return true;
+        const FT = window.FableTekstura;
+        if (!FT) { if (++tries < 400) return false; job.done = true; return true; } // raštų biblioteka neįkelta – lieka vienspalvė
+        const c = FT.drobe(fb.r, { spalva: mat.color, spalva2: fb.c2 || undefined }, S0, fb.seed || 1), S = c.width, kart = c.kartojimas_m || 1;
+        const px = c.getContext('2d', PBR_2D).getImageData(0, 0, S, S).data;
+        const h = new Float32Array(S * S);
+        for (let i = 0; i < S * S; i++) h[i] = (0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]) / 255;
+        const kk = (FAB_DEPTH[fb.r] || 0.4) / ((kart * 1000) / S) / 2 * 6; // jautrumas: šviesumo skirtumas 0–1 → iškilumas
+        const nc = makeCanvas(S), nctx = nc.getContext('2d', PBR_2D), nimg = nctx.createImageData(S, S), nd = nimg.data;
+        const rc = makeCanvas(S), rctx = rc.getContext('2d', PBR_2D), rimg = rctx.createImageData(S, S), rd = rimg.data;
+        const base = Math.min(1, Math.max(0.03, (fb.ro == null ? 0.7 : fb.ro) * (1 - 0.35 * (fb.la || 0))));
+        for (let y = 0; y < S; y++) {
+          const yu = ((y - 1 + S) % S) * S, yd = ((y + 1) % S) * S, yr = y * S;
+          for (let x = 0; x < S; x++) {
+            const xl = (x - 1 + S) % S, xr = (x + 1) % S, i = yr + x;
+            const dx = (h[yr + xr] - h[yr + xl]) * kk, dy = (h[yd + x] - h[yu + x]) * kk, inv = 1 / Math.sqrt(dx * dx + dy * dy + 1), j = i * 4;
+            nd[j] = (-dx * inv * 0.5 + 0.5) * 255; nd[j + 1] = (dy * inv * 0.5 + 0.5) * 255; nd[j + 2] = (inv * 0.5 + 0.5) * 255; nd[j + 3] = 255;
+            const r = Math.min(1, Math.max(0.03, base + (0.5 - h[i]) * 0.14)) * 255; // tamsesnės įdubos / siūlės šiurkštesnės
+            rd[j] = rd[j + 1] = rd[j + 2] = r; rd[j + 3] = 255;
+          }
+        }
+        nctx.putImageData(nimg, 0, 0); rctx.putImageData(rimg, 0, 0);
+        for (const t of [set.map, set.normalMap, set.roughnessMap]) t.repeat.set(1 / kart, 1 / kart);
+        job.done = true;
+        pbrSwap(set.map, c); pbrSwap(set.normalMap, nc); pbrSwap(set.roughnessMap, rc);
         return true;
       },
     };
@@ -887,6 +935,15 @@
     mat.customProgramCacheKey = () => 'fresnelGlass';
   }
   N.pbrSet = pbrSet;
+  // FABLE paviršių metališkumas ir blizgių dangų aplinkos atspindys (a-core.js matOf nežino mat.fable)
+  if (typeof matOf === 'function') {
+    const matOf0 = matOf;
+    matOf = function (m) {
+      const mat = matOf0.apply(this, arguments), mm = typeof m === 'string' ? N.MAT[m] : m;
+      if (mm && mm.fable && mat && !mat.userData.apFab) { mat.userData.apFab = true; mat.metalness = mm.fable.me || 0; if ((mm.fable.la || 0) > 0.7) mat.envMapIntensity = 1.4; }
+      return mat;
+    };
+  }
   /* Kokybės lygiai (e3-grafika.js _applyLevel): Žema – procedūrinės tekstūros ≤ 256 px, Vidutinė / Aukšta – ≤ 512 px (mipmaps + anizotropija 8 visada).
      Lygis nustatomas prieš kuriant medžiagas (pradinis lygis parenkamas prieš pirmą sceną); jau sugeneruotos tekstūros nekeičiamos. */
   window.addEventListener('load', () => {
