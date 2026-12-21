@@ -41,7 +41,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     };
     window.__calls = function () { const v = N.App.v3, L = v._ejLife; if (!L) return null; let n = 0; L.grp.traverse((o) => { if (o.isMesh) n++; }); return { meshes: n, npcs: L.npcs.length, pet: !!L.pet }; };
     window.__shot = function (x, y, lv, look, up, dist) { const v = N.App.v3; v._hold = true; const z = N.levelZ(v.p, lv) / 100, a = look;
-      v.cam.position.set(x / 100 - Math.cos(a) * dist, z + up, y / 100 - Math.sin(a) * dist); v.cam.lookAt(x / 100, z + 0.8, y / 100); v.cam.updateMatrixWorld();
+      v.cam.position.set(x / 100 - Math.cos(a) * dist, z + up, y / 100 - Math.sin(a) * dist); v.cam.lookAt(x / 100, z + Math.min(0.8, up * 0.7), y / 100); v.cam.updateMatrixWorld();
       N.Ejimas.lifeAttach(v, true); const f = v._figPre(1 / 30); v.renderer.render(v.scene, v.cam); if (f) v.scene.remove(f); N.Ejimas.lifeAttach(v, false); };
   ` });
   const shot = async (n) => { await pg.screenshot({ path: path.join(OUT, n + '.jpg'), type: 'jpeg', quality: 80, clip: { x: 40, y: 120, width: 480, height: 420 } }); await pg.evaluate(() => { N.App.v3._hold = false; }); };
@@ -52,7 +52,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(!r.s.on && !r.s.npcs.length && !r.s.pet, 'numatytai išjungta – gyventojų ir augintinio nėra', r.s);
   const btn = await pg.evaluate(() => { const b = document.querySelector('.ej-gyventojai'); return b ? b.textContent : null; });
   chk(/Gyventojai: išj/.test(btn || ''), 'mygtukas „Gyventojai: išj.“ ėjimo režime', btn);
-  await pg.evaluate(() => N.Ejimas.lifeOn(true));
+  await pg.evaluate(() => { N.Ejimas.petKind = 'dog'; N.Ejimas.lifeOn(true); });
   const chk1 = await pg.evaluate(() => N.Ejimas.lifeCheck(N.App.v3));
   chk(chk1.targets.kitchen && chk1.targets.sofa && chk1.targets.bedA && chk1.targets.bedK, 'tikslai rasti: virtuvė, sofa, miegamasis, vaikų kambarys', chk1.targets);
   chk(chk1.routes.length >= 6 && chk1.routes.every((q) => q.ok), 'pasiekiamumas: visi maršrutai tarp tikslų (P ieškiklis)', chk1.routes.filter((q) => !q.ok));
@@ -72,11 +72,12 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   if (s1) { const n = s1.npcs.find((q) => q.act === 'sit' && q.st === 'hold'), bd = await pg.evaluate((id) => N.App.v3._ejLife.npcs.find((q) => q.id === id).body, n.id);
     await pg.evaluate((a) => window.__shot(a[0], a[1], a[2], a[3], 1.4, 2.4), [n.x, n.y, n.level, bd + Math.PI]); await shot('po-15-gyventojai-sofa'); }
   s1 = await pg.evaluate(() => N.Ejimas.lifeState(N.App.v3));
-  if (s1.pet) { const a = await pg.evaluate(() => N.App.v3._ejLife.pet.yaw); await pg.evaluate((q) => window.__shot(q[0], q[1], 0, q[2], 1.0, 2.2), [s1.pet.x, s1.pet.y, a + Math.PI * 0.75]); await shot('po-15-augintinis'); }
+  if (s1.pet) { const a = await pg.evaluate(() => N.App.v3._ejLife.pet.yaw); await pg.evaluate((q) => window.__shot(q[0], q[1], 0, q[2], 0.35, 1.5), [s1.pet.x, s1.pet.y, a + Math.PI * 0.6]); await shot('po-15-augintinis-' + s1.pet.kind); }
   // katė – kitas augintinis
   await pg.evaluate(() => { N.Ejimas.petKind = 'cat'; N.App.v3._ejLife = null; });
   r = await pg.evaluate(() => window.__run(20));
   chk(r.s.pet && r.s.pet.kind === 'cat' && r.s.pet.moved > 100 && r.petIn === 0, 'katė: klaidžioja kieme', r.s.pet);
+  if (r.s.pet) { const a = await pg.evaluate(() => N.App.v3._ejLife.pet.yaw); await pg.evaluate((q) => window.__shot(q[0], q[1], 0, q[2], 0.3, 1.1), [r.s.pet.x, r.s.pet.y, a + Math.PI * 0.6]); await shot('po-15-augintinis-cat'); }
   await pg.evaluate(() => { N.Ejimas.petKind = null; });
   // nepasiekiamas tikslas: išėmus vidaus duris – klaida (pasiekiamumo testas)
   await pg.evaluate(() => { const p = N.App.p; p.openings = p.openings.filter((o) => !(o.kind === 'door' && !(N.Arch && N.Arch.isGarageDoor(o)) && !((N.DOOR_TYPES[o.type] || {}).ext))); N.App.commit(); });
