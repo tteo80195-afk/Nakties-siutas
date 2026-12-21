@@ -9303,7 +9303,7 @@ vec3 NamasAgX( vec3 color ) {
         const dd = N.itemDims(it);
         if (dd.h < 25 || dd.w < 15 || dd.d < 15) continue;
         const a = ((it.rot || 0) * Math.PI) / 180;
-        boxes.push({ c: [it.x, it.y], u: [Math.cos(a), Math.sin(a)], hw: dd.w / 2, hd: dd.d / 2, id: it.id });
+        boxes.push({ c: [it.x, it.y], u: [Math.cos(a), Math.sin(a)], hw: dd.w / 2, hd: dd.d / 2, id: it.id, top: (it.z || dd.z || 0) + dd.h });
       }
       // Kokybė 5: kolonos (p.supports) – kliūtys; tiesių laiptų šonai (turėklai / sienelės) – sienos atkarpos (lipama tik nuo galo)
       for (const sp of p.supports || []) {
@@ -10560,10 +10560,13 @@ vec3 NamasAgX( vec3 color ) {
           const segs = wd.segs.filter((s) => !(Math.max(s.a[0], s.b[0]) < x0 || Math.min(s.a[0], s.b[0]) > x1 || Math.max(s.a[1], s.b[1]) < y0 || Math.min(s.a[1], s.b[1]) > y1));
           // žingsnis 5 cm < sienos storis + 2R – sienos „peršokti“ negalima
           const heads = (wd.heads || []).filter((s) => !(Math.max(s.a[0], s.b[0]) < x0 || Math.min(s.a[0], s.b[0]) > x1 || Math.max(s.a[1], s.b[1]) < y0 || Math.min(s.a[1], s.b[1]) > y1));
-          for (let i = 1; i <= steps && (segs.length || heads.length); i++) {
+          const fl = M(N.levelZ(this.p, level)), tall = (wd.boxes || []).filter((bx) => bx.top > 120 && !(Math.max(bx.c[0] + bx.hw + bx.hd, 0) < x0 || bx.c[0] - bx.hw - bx.hd > x1 || bx.c[1] + bx.hw + bx.hd < y0 || bx.c[1] - bx.hw - bx.hd > y1));
+          for (let i = 1; i <= steps && (segs.length || heads.length || tall.length); i++) {
             const t = (want * i) / steps, q = [hx + dir.x * t * 100, hz + dir.z * t * 100], qy = head.y + dir.y * t;
             // J2: pro duris – tik žemiau sąramos (su 0,25 m atsarga), aukščiau – siena virš durų
             if (segs.some((s) => G.proj(s.a, s.b, q).d < s.r + R) || heads.some((s) => qy > s.z - 0.25 && G.proj(s.a, s.b, q).d < s.r + R)) { best = (want * (i - 1)) / steps; break; }
+            // aukšti baldai (spintos, dušo kabina): kamera į juos nelenda (taškas balde žemiau jo viršaus)
+            if (tall.some((bx) => qy < fl + bx.top / 100 + 0.1 && boxHit(bx, q, q, 12))) { best = (want * (i - 1)) / steps; break; }
           }
         }
       }
