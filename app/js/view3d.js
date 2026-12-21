@@ -11131,7 +11131,7 @@ function isoMetal(color, o) {
         const push = (s0, s1) => { if (s1 - s0 > 1) segs.push({ a: [w.a[0] + u[0] * s0, w.a[1] + u[1] * s0], b: [w.a[0] + u[0] * s1, w.a[1] + u[1] * s1], r: w.t / 2 }); };
         // ĖJIMAS: storoje išorinėje sienoje (t 40) apvalus sienos galas (r = t/2) siaurino 90 cm duris iki 50 cm (< 2·28) – galas ties staktomis
         // patraukiamas iki min(r, 10) cm, kad praeitų ≥ 60 cm durys ir storose sienose (kampai lieka uždengti)
-        const jb = Math.min(w.t / 2, 10);
+        const jb = w.ext ? Math.min(w.t / 2, 10) : 0; // tik išorinėms (vidaus durų maršrutai „spustelėk ir eik“ – kaip anksčiau)
         let ag = false;
         for (const gp of gaps) { push(ag ? s + jb : s, gp[0] - jb); s = Math.max(s, gp[1]); ag = true; }
         push(ag ? s + jb : s, Lw);
