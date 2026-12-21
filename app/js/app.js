@@ -1842,6 +1842,8 @@
       $('#start').hidden = !on;
       if (!on) return;
       this.startView = where === 'templates' || where === 'projects' ? where : 'home';
+      // „Mano projektai“ iš paskyros atnaujinami tik atidarant pradžios ekraną ir ne dažniau kaip kas 60 s (kitų įrenginių pakeitimai)
+      if (N.Store && N.Store.mode === 'cloud' && N.Store.listAge && N.Store.listAge() > 60000 && N.Store.listAge() !== Infinity) N.Store.list(true).then(() => { if (!$('#start').hidden) this.renderStart(); }, () => {});
       $('#start').dataset.view = this.startView;
       $('#start').scrollTop = 0;
       const pr = this.renderStart();
@@ -1908,7 +1910,16 @@
         }).join('');
       }
       let projects = [];
-      try { projects = N.Store.ready ? await N.Store.list() : []; } catch (e) { N.reportError('app.projektuSarasas', e); }
+      // FABLE-A (krovimas paskelbtame artefakte): pradžios ekranas nelaukia paskyros saugyklos – piešiamas su paskutiniu žinomu projektų
+      // sąrašu (N.Store.peek), o paskyros sąrašas perskaitomas vieną kartą fone ir tada perpiešiama; žymos ir filtrai į saugyklą nesikreipia
+      try {
+        if (N.Store.ready) {
+          const known = N.Store.peek ? N.Store.peek() : null;
+          if (known) projects = known;
+          else if (N.Store.peek) { projects = N.Store.localList(); if (!this._plWait) { this._plWait = true; const again = () => { this._plWait = false; if (!$('#start').hidden) this.renderStart(); }; N.Store.list().then(again, () => { this._plWait = false; }); } }
+          else projects = await N.Store.list();
+        }
+      } catch (e) { N.reportError('app.projektuSarasas', e); }
       this._projects = projects;
       const pcards = projects.map((pr) => {
         let thumb = '';
