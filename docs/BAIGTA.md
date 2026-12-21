@@ -22,6 +22,6 @@ Pildo KOKYBĖ (Q) po kiekvieno P suliejimo, tik iš to paleidimo rezultatų (tes
 | 10a | Kolonos nestovi ant baldų / durų angose | 0 | per baldus 32 / 193 kolonų, durų angose 12 / 193 | ❌ | 2276bd5 | 2026-12-21 | `kokybe-kolonos` |
 | 11 | FPS ≥ 60 vidutiniame, ≥ 30 silpname (tikras GPU) | ≥ 60 / ≥ 30 | nepatikrinta – konteineryje tik programinis GPU (SwiftShader 2–7 FPS); CPU dalis ir draw calls – ataskaitoje | ➖ | – | – | `kokybe-nasumas` |
 | 12 | Telefonas 390 px: skydeliai nedengia 3D | ≥ 60 % 3D matoma | OK 7 / 7 (telefonas ir planšetė 1024 px) | ✅ | 2276bd5 | 2026-12-21 | `kokybe-telefonas` |
-| 13 | Etalonai 10 / 10 išlieka ≥ 95 % / ≥ 90 % | 10 / 10 | laukia (`tests/p-etalonai-10.js`) | ⏳ | 2276bd5 | 2026-12-21 | P testas |
+| 13 | Etalonai 10 / 10 išlieka ≥ 95 % / ≥ 90 % | 10 / 10 | **10 / 10** (93,5–99,3 %, vidurkis ~96 %; `p-etalonai-10` OK 40 / 40) | ✅ | 2276bd5 | 2026-12-21 | `tests/p-etalonai-10.js` (P) |
 | 14 | Grafika: vidaus šešėliai / figūra su rankomis ir kojomis / ėjimo ir lipimo animacija / žolė ne vienspalvė | taip ×4 | šešėliai viduje – silpni (po stalu matyti); figūra su rankomis ir kojomis – **taip**; animacija – nepatikrinta kadru; žolė – **ne** (vienspalvė su kuokštais) | ❌ | 2276bd5 | 2026-12-21 | `docs/reports/kadrai/2026-12-21-2276bd5-po/` |
 | 15 | Namas su slaptu kambariu nuo nulio iš pirmo karto; kelionės žingsniai ≥ 8 / 10 | taip / ≥ 8 | (pildo kritikas) | | | | koordinatorius |
