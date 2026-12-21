@@ -33,7 +33,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
       w.keys.clear(); v._hold = false; v.dirty = true;
       const s = v.figState(), H = v.userHeight / 100, bn = v._fig ? v._fig.userData.parts.bones : null;
       return { act: s.act, hint: s.hint, x: Math.round(w.x), y: Math.round(w.y), fy: w.fy, body: w.body,
-        pel: bn ? +(bn[0].position.y * H).toFixed(3) : null, ank: bn ? [+(bn[10].position.y * H).toFixed(3), +(bn[13].position.y * H).toFixed(3)] : null,
+        pel: bn ? +(bn[0].position.y * H).toFixed(3) : null, head: bn ? +(bn[3].position.y * H).toFixed(3) : null, ank: bn ? [+(bn[10].position.y * H).toFixed(3), +(bn[13].position.y * H).toFixed(3)] : null,
         hand: bn ? [5, 7].map((i) => { const q = new THREE.Vector3(0, -0.19, 0).applyQuaternion(bn[i].quaternion).add(bn[i].position); return +(w.fy + q.y * H).toFixed(3); }) : null };
     };
     /** Vieta prieš baldą: 85 cm nuo krašto, veidu į jį (laisva, kambario viduje). */
@@ -49,7 +49,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   ` });
   await open('dviaukstis-180');
   // --- sėdėjimas: sofa / fotelis / kėdė, tada lova ---
-  for (const [nm, re] of [['sofa / fotelis / kėdė', /sofa|armchair|chair/], ['lova', /bed/]]) {
+  for (const [nm, re] of [['sofa / fotelis / kėdė', /sofa|armchair|chair/], ['lova', /^bed/]]) {
     const r = await pg.evaluate((src) => {
       const re = new RegExp(src), v = N.App.v3, w = v.walk;
       for (const id of window.__seats(re)) {
@@ -57,7 +57,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
         if (!f) continue;
         v.walkStart(f[0], f[1], it.level || 0); w.yaw = w.body = f[2]; w.vx = w.vy = 0; v._ejAct = null;
         const s0 = window.__sim([], 0.4);
-        if (!/atsisėsti/.test(s0.hint)) continue;
+        if (!/atsisėsti|atsigulti/.test(s0.hint)) continue;
         const s1 = window.__sim([], 1.0, true);
         const H = (N.Ejimas && v.userHeight / 100) || 1.8;
         const s2 = window.__sim(['KeyW'], 1.4);
@@ -66,11 +66,15 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
       return { none: true };
     }, re.source);
     if (r.none) { chk(false, nm + ': rastas baldas su laisva vieta priešais'); continue; }
-    chk(/^E – atsisėsti/.test(r.hint), nm + ' (' + r.cat + '): užuomina', r.hint);
-    chk(r.sit.act && r.sit.act.kind === 'sit' && r.sit.act.phase === 'hold', nm + ': E – atsisėdama', r.sit.act);
-    chk(r.sit.pel > 0.38 && r.sit.pel < 0.66, nm + ': dubuo sėdynės aukštyje (0,38–0,66 m)', r.sit.pel);
-    chk(r.sit.ank && r.sit.ank.every((y) => y < 0.14), nm + ': kulkšnys prie grindų', r.sit.ank);
-    chk(/atsistoti/.test(r.sit.hint), nm + ': užuomina „E – atsistoti“', r.sit.hint);
+    const bed = nm === 'lova';
+    chk(bed ? /^E – atsigulti į lovą/.test(r.hint) : /^E – atsisėsti/.test(r.hint), nm + ' (' + r.cat + '): užuomina', r.hint);
+    chk(r.sit.act && r.sit.act.kind === 'sit' && r.sit.act.phase === 'hold', nm + (bed ? ': E – atsigulama' : ': E – atsisėdama'), r.sit.act);
+    if (bed) chk(r.sit.pel > 0.5 && r.sit.pel < 0.8 && r.sit.head > r.sit.pel + 0.04, 'lova: gulima ant čiužinio (dubuo 0,5–0,8 m, galva ant pagalvės)', { pel: r.sit.pel, head: r.sit.head });
+    else {
+      chk(r.sit.pel > 0.38 && r.sit.pel < 0.66, nm + ': dubuo sėdynės aukštyje (0,38–0,66 m)', r.sit.pel);
+      chk(r.sit.ank && r.sit.ank.every((y) => y < 0.14), nm + ': kulkšnys prie grindų', r.sit.ank);
+    }
+    chk(bed ? /atsikelti iš lovos/.test(r.sit.hint) : /atsistoti/.test(r.sit.hint), nm + ': užuomina „E – ' + (bed ? 'atsikelti iš lovos' : 'atsistoti') + '“', r.sit.hint);
     chk(!r.stand.act && r.dist > 30, nm + ': W – atsistojama ir einama', { act: r.stand.act, dist: r.dist });
   }
   // --- spintų / šaldytuvo durelės ---
@@ -126,6 +130,29 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(!L.none && /išjungti šviesą/.test(L.hint), 'šviestuvas: užuomina „E – išjungti šviesą“', L);
   chk(!L.none && L.off !== false && /įjungti šviesą/.test(L.hint2), 'šviestuvas: E – išjungiama (stiprumas 0), užuomina „įjungti“', L);
   chk(!L.none && L.on, 'šviestuvas: E – vėl įjungiama', L);
+  // --- jungiklis (pridedamas priešais figūrą): perjungia visas kambario lempas, įvykis „ej-sviesa“ GRAFIKAI-V ---
+  const SW = await pg.evaluate(() => {
+    const v = N.App.v3, w = v.walk, p = N.App.p, G = N.G;
+    let ev = 0; window.addEventListener('ej-sviesa', () => { ev++; });
+    for (const r of p.rooms.filter((q) => (q.level || 0) === 0 && !N.isOutdoor(q) && G.absArea(q.pts) > 9e4)) {
+      const ls = (v.lamps || []).filter((l) => l.level === 0 && l.kind !== 'out' && G.inPoly([l.x * 100, l.z * 100], r.pts));
+      if (!ls.length) continue;
+      const c = v._collide(...G.centroid(r.pts), 0); v.walkStart(c[0], c[1], 0); w.yaw = w.body = 0; v._ejAct = null;
+      p.items.push({ id: 'ej-jungiklis', cat: 'switch', x: c[0] + 60, y: c[1], level: 0, rot: 0 });
+      const s0 = window.__sim([], 0.4);
+      if (!/jungikliu/.test(s0.hint)) { p.items.pop(); continue; }
+      window.__sim([], 0.3, true); v._assignLamps();
+      const offAll = ls.every((l) => v._ejLampOff.has(N.Ejimas.lampKey(l))), tg = v.lampLights.filter((L2) => ls.includes(L2.userData.lamp)).map((L2) => L2.userData.tgt);
+      const s2 = window.__sim([], 0.4); window.__sim([], 0.3, true);
+      const onAll = ls.every((l) => N.Ejimas.lampOn(v, l));
+      p.items.pop();
+      return { room: r.type, n: ls.length, hint: s0.hint, offAll, tg, hint2: s2.hint, onAll, ev };
+    }
+    return { none: true };
+  });
+  chk(!SW.none && /^E – išjungti šviesą jungikliu/.test(SW.hint), 'jungiklis: užuomina „E – išjungti šviesą jungikliu“', SW);
+  chk(!SW.none && SW.offAll && SW.tg.every((t) => t === 0) && /įjungti šviesą jungikliu/.test(SW.hint2), 'jungiklis: E – visos kambario lempos išjungtos (tikra šviesa 0)', SW);
+  chk(!SW.none && SW.onAll && SW.ev >= 2, 'jungiklis: E – vėl įjungta; įvykis „ej-sviesa“ GRAFIKAI-V', SW);
   await pg.evaluate(() => { const v = N.App.v3; v._setNight(0); v._ejLampOff && v._ejLampOff.clear(); });
   // --- balkono turėklas ---
   // stogo terasa 2 aukšte šalia namo (lauko zona – vaikštoma); prijungti balkonai (p.exterior.attach) ėjimo duomenyse dar nevaikštomi (→ P)
