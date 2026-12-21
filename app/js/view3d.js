@@ -15668,7 +15668,7 @@ function isoMetal(color, o) {
     const sC = b.hemiS.clone().lerp(CEIL_DIM.clone().multiplyScalar(0.75 + 0.25 * day), k * 0.8);
     this.hemi.color.copy(sC); this.hemi.groundColor.copy(gC);
     if (!this._moon) this.sun.intensity = b.sunI * (1 + (q.sun - 1) * k * day);
-    const expK = (1 + (q.exp - 1) * k * (0.35 + 0.65 * day)) * (1 - 0.22 * k * (1 - day)); // naktį viduje šviečia lempos – P nakties ekspozicijos pakėlimas viduje švelninamas
+    const expK = (1 + (q.exp - 1) * k * (0.35 + 0.65 * day)) * (1 - 0.22 * k * (1 - day)) * (1 - 0.45 * (1 - rk) * k * day); // kambarys be langų dieną – tamsesnis (ne „balta dėžė“) // naktį viduje šviečia lempos – P nakties ekspozicijos pakėlimas viduje švelninamas
     this.renderer.toneMappingExposure = b.exp * expK;
     const sky = (this.envRT && this.scene.environment === this.envRT.texture) || (this._gvNeu && this.scene.environment === this._gvNeu.texture);
     if (g.sky !== sky) g.envStale = true; // lubų daugiklis priklauso nuo aplinkos rūšies
@@ -16312,6 +16312,114 @@ function isoMetal(color, o) {
       }
     } catch (e) { console.warn('GRAFIKA-V šviestuvai', e); }
     return r;
+  }; }
+
+  /* ---------- Šviesa nepereina pro sienas: šviestuvų atranka pagal kambarį ----------
+   * P skiria 10 tikrų šviesų artimiausiems kamerai šviestuvams – ir gretimų kambarių, ir lauko: jos be šešėlių šviečia kiaurai sienas.
+   * Ėjimo režime kambaryje: tikras šviesas gauna tik šio kambario šviestuvai (artimiausi 10, kiti – tik švytintys gaubtai,
+   * P _nightMats) ir kambarių, sujungtų durimis ar anga, šviestuvai 50 % galios (šviesa „pro duris“). Lauko – ne. */
+  P._gvDoorRooms = function (rm) {
+    const key = rm && (this.ctx || 0) + '|' + (rm.id || this.p.rooms.indexOf(rm));
+    if (!rm) return [];
+    if (this._gvDR && this._gvDR.key === key) return this._gvDR.list;
+    const G = N.G, out = [];
+    try {
+      const geo = N.levelGeom(this.p, rm.level);
+      const others = this.p.rooms.filter((q) => q !== rm && q.level === rm.level && !N.isOutdoor(q) && q.pts && q.pts.length >= 3);
+      for (const at of geo.openings) {
+        if (!at.wall || (at.o.kind !== 'door' && at.o.kind !== 'opening' && at.o.kind !== 'arch')) continue;
+        const wl = at.wall, Lw = G.dist(wl.a, wl.b), u = [(wl.b[0] - wl.a[0]) / Lw, (wl.b[1] - wl.a[1]) / Lw], c = [wl.a[0] + u[0] * at.along, wl.a[1] + u[1] * at.along], n = [-u[1], u[0]];
+        const pa = [c[0] + n[0] * 40, c[1] + n[1] * 40], pb = [c[0] - n[0] * 40, c[1] - n[1] * 40];
+        const inA = G.inPoly(pa, rm.pts), inB = G.inPoly(pb, rm.pts);
+        if (inA === inB) continue;
+        const q = others.find((r2) => G.inPoly(inA ? pb : pa, r2.pts));
+        if (q && !out.includes(q)) out.push(q);
+      }
+    } catch (e) { /* geometrija – ne šiam kadrui */ }
+    this._gvDR = { key, list: out };
+    return out;
+  };
+  { const as0 = P._assignLamps; if (typeof as0 === 'function') P._assignLamps = function () {
+    const rm = this.mode === 'walk' && this._gvInside && this._gvInside() ? this._gvRoom() : null;
+    const all = this.lamps;
+    if (!rm || !Array.isArray(all) || !all.length) return as0.apply(this, arguments);
+    const G = N.G, nb = this._gvDoorRooms(rm);
+    if (this._gvLampSrc !== all) { this._gvLampSrc = all; this._gvHalf = new Map(); }
+    const half = (l) => { let c = this._gvHalf.get(l); if (!c) { c = Object.assign({}, l, { power: l.power * 0.5 }); this._gvHalf.set(l, c); } return c; };
+    const sel = [];
+    for (const l of all) {
+      if (l.kind === 'out' || l.kind === 'wall' || l.level !== rm.level) continue;
+      const pt = [l.x * 100, l.z * 100];
+      if (G.inPoly(pt, rm.pts)) sel.push(l);
+      else if (nb.some((q) => G.inPoly(pt, q.pts))) sel.push(half(l));
+    }
+    this.lamps = sel;
+    try { return as0.apply(this, arguments); } finally { this.lamps = all; }
+  }; }
+
+  /* ---------- Vidus iš lauko: pro langus nematomi baldai nepiešiami ----------
+   * Kamera lauke (orbita / iš viršaus be „Be stogo“, ne „Viduje“): vidaus daiktai, esantys toliau nei 3,5 m nuo savo kambario
+   * išorinio lango / stiklinių durų, kuris atsuktas į kamerą (ar kambaryje be langų), šiame kadre nepiešiami (kaip P LOD – po kadro grąžinama).
+   * Kambariai prie langų lieka; vidaus šviestuvų šviesas lauke P jau išjungia, langai vakare švyti (P _nightMats). Nuotraukos, video,
+   * PDF vaizdai piešiami savais keliais – visa detalė. */
+  const OUT_KEEP = 350; // cm nuo lango
+  P._gvOutList = function () {
+    const ctx = this.ctx, p = this.p;
+    if (this._gvOut && this._gvOut.ctx === ctx) return this._gvOut;
+    const G = N.G, list = [], W = [];
+    try {
+      const wins = new Map(); // aukštas → [lango indeksas W]
+      for (const L of p.levels || []) {
+        let geo; try { geo = N.levelGeom(p, L.idx); } catch (e) { continue; }
+        const arr = [];
+        for (const at of geo.openings) {
+          if (!at.wall || !at.wall.ext) continue;
+          const glassy = at.o.kind === 'window' || /glass|alu|slid|terr|stikl/.test(String(at.o.type || at.o.style || ''));
+          if (!glassy) continue;
+          const wl = at.wall, Lw = G.dist(wl.a, wl.b), u = [(wl.b[0] - wl.a[0]) / Lw, (wl.b[1] - wl.a[1]) / Lw], c = [wl.a[0] + u[0] * at.along, wl.a[1] + u[1] * at.along];
+          let n = [-u[1], u[0]];
+          const rooms = p.rooms.filter((q) => q.level === L.idx && !N.isOutdoor(q) && q.pts);
+          let rm = rooms.find((q) => G.inPoly([c[0] - n[0] * 40, c[1] - n[1] * 40], q.pts));
+          if (!rm) { rm = rooms.find((q) => G.inPoly([c[0] + n[0] * 40, c[1] + n[1] * 40], q.pts)); n = [-n[0], -n[1]]; } // n – į lauką
+          W.push({ c, n, rm, half: (at.o.w || 100) / 2, y: M(N.levelZ(p, L.idx)) + 1.2 });
+          arr.push(W.length - 1);
+        }
+        wins.set(L.idx, arr);
+      }
+      const byId = new Map(p.items.map((it) => [it.id, it]));
+      // null – visada matomas (lauke / ne kambaryje); [] – niekada (toli nuo langų); [i…] – matomas, jei bent vienas langas i atsuktas į kamerą
+      const near = (it) => {
+        if (!it) return null;
+        const rm = p.rooms.find((q) => q.level === it.level && q.pts && G.inPoly([it.x, it.y], q.pts));
+        if (!rm || N.isOutdoor(rm)) return null;
+        const def = N.ITEMS && N.ITEMS[it.cat];
+        if (def && def.outdoor) return null;
+        return (wins.get(it.level) || []).filter((i) => W[i].rm === rm && G.dist(W[i].c, [it.x, it.y]) < OUT_KEEP + W[i].half);
+      };
+      for (const o of this.root.children) {
+        const ud = o.userData || {}, pk = ud.pick;
+        if (!(pk && pk.kind === 'item') && ud.part !== 'item') continue;
+        let ws;
+        if (o.isInstancedMesh || (ud.instIds && ud.instIds.length)) {
+          if (!ud.instIds) continue;
+          const all = ud.instIds.map((id) => near(byId.get(id)));
+          if (all.some((x) => x === null)) continue;
+          ws = [...new Set([].concat(...all))];
+        } else if (pk && pk.id) { ws = near(byId.get(pk.id)); if (ws === null) continue; } else continue;
+        list.push({ o, ws });
+      }
+    } catch (e) { console.warn('GRAFIKA-V vidus iš lauko', e); }
+    this._gvOut = { ctx, list, W };
+    return this._gvOut;
+  };
+  { const rm1 = P._renderMain; P._renderMain = function () {
+    const out = this.p && this.mode !== 'walk' && !this.cutaway && !(this.orbit && this.orbit.look) && !this._noOutCull;
+    if (!out) return rm1.apply(this, arguments);
+    const hid = [], ol = this._gvOutList(), cp = this.cam.position;
+    // langai, atsukti į kamerą (iš kitų pusių pro langus nieko nematyti)
+    const face = ol.W.map((w) => (cp.x - M(w.c[0])) * w.n[0] + (cp.z - M(w.c[1])) * w.n[1] > 0.2);
+    for (const e of ol.list) if (e.o.visible && !e.ws.some((i) => face[i])) { e.o.visible = false; hid.push(e.o); }
+    try { return rm1.apply(this, arguments); } finally { for (const o of hid) o.visible = true; }
   }; }
 })();
 
