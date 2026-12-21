@@ -148,3 +148,5 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 - `_walkStep`, `const acc = (run ? 1100 : 800) * dt` → `(gt ? gt.a : run ? 1100 : 800) * dt` – įsibėgėjimas 0,2–0,26 s kiekvienai eisenai.
 - `_walkStep`, `const dec = 700 * dt` → `(w.dec || 700) * dt` – sustojimas per 0,22 s ir bėgant (anksčiau iš 400 cm/s – 0,57 s).
 - Kiti mano failai tik apgaubia prototipą (`_figAnim`, `_figTread`, `figState`, `_doorsTick`, `_walkStep`, `_tick`, `dispose`) – `e2-figura.js`, `e3-grafika.js`, `app.js`, `index.html` nekeisti.
+## → P: EKRANAS (darbas/ekranas, 2026-12-21)
+- `app/index.html`: po `<script src="js/p-ekranai.js">` pridėtos 3 eilutės (komentaras EKRANAS, `css/ekranas.css`, `js/ekranas-ui.js`). Kitų P failų (app.js, ui-shell.js) nekeičiau – EKRANAS papildo `N.Shell.clamp` (≤ ¼), `N.Shell.frame3d` (laisva dalis be stalčiaus), `N.Shell.toggleInset`, `N.App.panelDocs` (santrauka). Būsena – `docs/komanda/ekranas.md`.
