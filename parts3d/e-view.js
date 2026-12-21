@@ -96,8 +96,12 @@
         for (const at of dz) { const s0 = at.along - at.o.w / 2, s1 = at.along + at.o.w / 2; heads.push({ a: [w.a[0] + u[0] * s0, w.a[1] + u[1] * s0], b: [w.a[0] + u[0] * s1, w.a[1] + u[1] * s1], r: w.t / 2, z: M(lz + (at.o.sill || 0) + (at.o.h || 210)) }); }
         let s = -0;
         const push = (s0, s1) => { if (s1 - s0 > 1) segs.push({ a: [w.a[0] + u[0] * s0, w.a[1] + u[1] * s0], b: [w.a[0] + u[0] * s1, w.a[1] + u[1] * s1], r: w.t / 2 }); };
-        for (const gp of gaps) { push(s, gp[0]); s = Math.max(s, gp[1]); }
-        push(s, Lw);
+        // ĖJIMAS: storoje išorinėje sienoje (t 40) apvalus sienos galas (r = t/2) siaurino 90 cm duris iki 50 cm (< 2·28) – galas ties staktomis
+        // patraukiamas iki min(r, 10) cm, kad praeitų ≥ 60 cm durys ir storose sienose (kampai lieka uždengti)
+        const jb = Math.min(w.t / 2, 10);
+        let ag = false;
+        for (const gp of gaps) { push(ag ? s + jb : s, gp[0] - jb); s = Math.max(s, gp[1]); ag = true; }
+        push(ag ? s + jb : s, Lw);
         // N2: slaptos durys (lentyna, plokštė, veidrodis) – uždarytos nepraleidžia; atidarius (E) atkarpa išjungiama (_collide: this._openDoors)
         for (const at of dz) { const dt = N.DOOR_TYPES && (N.DOOR_TYPES[at.o.cat] || N.DOOR_TYPES[at.o.type]); if (!dt || !dt.secret) continue; const s0 = at.along - at.o.w / 2, s1 = at.along + at.o.w / 2; segs.push({ a: [w.a[0] + u[0] * s0, w.a[1] + u[1] * s0], b: [w.a[0] + u[0] * s1, w.a[1] + u[1] * s1], r: w.t / 2, door: at.o.id }); }
       }
@@ -1203,8 +1207,24 @@
         { let dq = w.yaw - t3.yaw; dq -= Math.round(dq / (2 * Math.PI)) * 2 * Math.PI;
           yawDir = Math.abs(dq) > 0.03 ? Math.sign(dq) : 0;
           // einant maršrutu (spustelėk ir eik) – ≤ 6 rad/s ir ≤ 18 cm lanko per kadrą; valdant pačiam (pelė, klavišai) – iki 14 rad/s
-          const mx = w.path ? Math.min(6 * dt, 0.18 / Math.max(t3.cur || 0, 0.5)) : 14 * dt;
-          t3.yaw = w.yaw - dq + N.clamp(dq * (1 - Math.exp(-dt * 20)), -mx, mx); if (Math.abs(dq) > 0.002) busy = true; }
+          // P (ĖJIMAS, pasukami U): ir valdant pačiam – ≤ 35 cm lanko per kadrą (toli atitolusi kamera, 3,2 m, posūkis 90° / 180°
+          // laiptų posūkyje ar perkėlus veikėją: 14 rad/s × 1/30 s = 1,5 m per kadrą); arti (≤ 1 m) – kaip anksčiau
+          const mx = w.path ? Math.min(6 * dt, 0.18 / Math.max(t3.cur || 0, 0.5)) : Math.min(14 * dt, 0.35 / Math.max(t3.cur || 0, 0.5));
+          t3.yaw = w.yaw - dq + N.clamp(dq * (1 - Math.exp(-dt * 20)), -mx, mx); if (Math.abs(dq) > 0.002) busy = true;
+          // P (ĖJIMAS, pasukami U): sukantis į sieną (laiptinė) kamera pirma pritraukiama, paskui sukama – posūkis mažinamas, jei naujoje
+          // kryptyje laisva < dabartinis atstumas − 0,3 m (kitaip vienu kadru: lankas + „jau sienoje“ pritraukimas 0,6–0,7 m)
+          if (yawDir && (t3.cur || 0) > 0.6) {
+            const y0 = w.yaw - dq, e = N.clamp(el0 + ((t3.off && t3.off.de) || 0), -0.15, 1.35), dyo = (t3.off && t3.off.dy) || 0;
+            let step = t3.yaw - y0;
+            for (let k = 0; k < 4 && Math.abs(step) > 0.005; k++) {
+              const a = y0 + step + dyo, c0 = y0 + step, sh0 = t3.sh || 0, dv = new T.Vector3(-Math.cos(a) * Math.cos(e), Math.sin(e), -Math.sin(a) * Math.cos(e));
+              let fr = this._thirdFree(piv, dv, t3.cur, w.level);
+              if (Math.abs(sh0) > 0.01 && fr >= t3.cur - 0.3) fr = Math.min(fr, this._thirdFree(piv.clone().add(new T.Vector3(-Math.sin(c0) * sh0, 0, Math.cos(c0) * sh0)), dv, t3.cur, w.level)); // ir nuo peties taško
+              if (fr >= t3.cur - 0.3) break;
+              if (k === 3) { step = 0; t3.pull = true; } else step *= 0.5; // ir 1/8 posūkio – į sieną: šį kadrą tik pritraukiama
+            }
+            t3.yaw = y0 + step;
+          } }
         const cy = t3.yaw;
         const mk = (dy, de) => { const e = N.clamp(el0 + de, -0.15, 1.35), a = cy + dy; return new T.Vector3(-Math.cos(a) * Math.cos(e), Math.sin(e), -Math.sin(a) * Math.cos(e)); };
         // (d) kaip GTA: jei už nugaros ankšta (< 1,2 m), kamera „nuslysta“ į šoną ar aukščiau, kur laisviau (sklandžiai, t3.off)
@@ -1248,7 +1268,8 @@
             }
           } }
         // pritraukiama ≤ 10 m/s ir ≤ 24 cm per kadrą, atgal ≤ 2 m/s ir ≤ 12 cm per kadrą (ribos – per kadrą, ne tik per sekundę)
-        if (okF < t3.cur) { t3.cur = Math.max(okF, t3.cur - Math.min(10 * dt, 0.24)); if (t3.cur > ok + 0.05) t3.cur = ok; busy = true; }
+        if (t3.pull) { okF = Math.min(okF, t3.cur - Math.min(10 * dt, 0.24)); t3.pull = false; }
+        if (okF < t3.cur) { t3.cur = Math.max(okF, t3.cur - Math.min(10 * dt, 0.24)); if (t3.cur > ok + 0.05) t3.cur = Math.max(ok, t3.cur - 0.42); busy = true; } // P: „jau sienoje“ – ≤ 0,42 + 0,24 m per kadrą (ne iškart 0,6–0,8 m: galva prie sienos laiptų viršuje)
         else { t3.cur = Math.min(okF, t3.cur + Math.min(2 * dt, 0.12)); if (okF - t3.cur > 0.01) busy = true; } // atgal lėtai (~2 m/s)
         // ankštai – vaizdas iš viršaus (t3.fpk, 52f1bed logika: tolygiai pagal laisvą atstumą – be 1↔3 perjunginėjimo)
         t3.fpk = t3.fpk || 0;
