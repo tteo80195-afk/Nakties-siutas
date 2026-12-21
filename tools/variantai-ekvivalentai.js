@@ -70,6 +70,7 @@ function susiek(r, cands, N) {
     case 'sviestuvai': {
       const cat = { lubinis: 'ceiling-light', pakabinamas: 'pendant', sieninis: 'wall-light', torseras: 'lamp-floor', ileidziamas: 'spotlight' }[tp];
       if (cat) return best(K((c) => c.taikymas.objektas === 'daiktas' && lau(c).cat === cat), r, 0);
+      if (tp === 'stalinis') return best(K((c) => c.taikymas.objektas === 'daiktas' && lau(c).cat === 'lamp-table'), r, 0);
       if (/lauko/.test(T) && /sienin/.test(T)) return best(K((c) => c.taikymas.objektas === 'daiktas' && lau(c).cat === 'wall-light'), r, 0);
       return null;
     }
@@ -89,6 +90,10 @@ function susiek(r, cands, N) {
       else if (/kabykla/.test(tp)) cat = 'coat-rack';
       const a = cat ? K((c) => c.taikymas.objektas === 'daiktas' && lau(c).cat === cat) : [];
       return a.length ? best(a, r, 0) : null;
+    }
+    case 'dekoras': {
+      const cat = /kilim/.test(tp) ? 'rug' : /uzuolaid|roletas|zaliuz/.test(tp) ? 'curtain' : null;
+      return cat ? best(K((c) => c.taikymas.objektas === 'daiktas' && lau(c).cat === cat && c.kategorija === 'dekoras'), r, 0) : null;
     }
     default: return null;
   }

@@ -46,8 +46,8 @@
   V.load = async (base, only) => {
     base = base || '../data/katalogas/';
     const idx = await (await fetch(base + 'indeksas.json')).json();
-    /* nebūtinas papildomas indeksas: FABLE failai app/data/katalogas/fable-*.json (fable-indeksas.json – tas pats formatas) */
-    try { const r = await fetch(base + 'fable-indeksas.json'); if (r.ok) { const fx = await r.json(); idx.failai = idx.failai.concat((fx.failai || []).map((x) => Object.assign({}, x, { tipas: 'produktai' }))); } } catch (e) { /* nėra */ }
+    /* papildomi indeksai (FABLE: fable-indeksas.json) – tik jei pagrindiniame indekse išvardinti `papildomi: ['fable-indeksas.json']` (be 404 triukšmo) */
+    for (const nm of idx.papildomi || []) { try { const r = await fetch(base + nm); if (r.ok) { const fx = await r.json(); idx.failai = idx.failai.concat((fx.failai || []).map((x) => Object.assign({}, x, { tipas: 'produktai' }))); } } catch (e) { /* nėra */ } }
     const files = idx.failai.filter((x) => !only || only.includes(x.kategorija));
     const docs = {};
     await Promise.all(files.map(async (x) => { docs[x.failas] = await (await fetch(base + x.failas)).json(); }));

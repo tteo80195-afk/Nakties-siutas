@@ -201,8 +201,9 @@ const sp = (hex) => hex;
       rec.matmenys = { raw: dm(i), mm: [Math.round(i.w * 10), Math.round(i.d * 10)] };
     });
   };
-  ['Svetainė', 'Valgomasis', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys'].forEach((g) => Object.keys(I).filter((k) => I[k].grp === g).forEach((k) => add('baldai', k, 4)));
-  ['ceiling-light', 'pendant', 'spotlight', 'wall-light', 'track-light', 'chandelier', 'lamp-floor'].forEach((k) => add('sviestuvai', k, 3, 'Šviestuvas'));
+  ['Svetainė', 'Valgomasis', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys'].forEach((g) => Object.keys(I).filter((k) => I[k].grp === g && !/^lamp-/.test(k)).forEach((k) => add('baldai', k, 4)));
+  ['ceiling-light', 'pendant', 'spotlight', 'wall-light', 'track-light', 'chandelier', 'lamp-floor', 'lamp-table'].forEach((k) => add('sviestuvai', k, 3, 'Šviestuvas'));
+  ['rug', 'rug-runner', 'curtain', 'mirror-floor', 'plant-small', 'art', 'art-wide', 'art-set', 'shelf-deco'].forEach((k) => add('dekoras', k, 4, 'Dekoras'));
   ['toilet', 'toilet-floor', 'bidet', 'sink', 'sink2', 'shower', 'shower-walkin', 'bathtub', 'bath-free', 'bath-corner'].forEach((k) => add('vonios', k, 3, 'Vonios įranga'));
 })();
 
@@ -246,7 +247,7 @@ function tikri() {
   L.KATEGORIJOS.forEach((k) => {
     const f = path.join(OUT, k + '.json'); if (!fs.existsSync(f)) return;
     JSON.parse(fs.readFileSync(f, 'utf8')).irasai.filter((r) => r.tikras).forEach((r) => {
-      const c = E.susiek(r, pool.filter((x) => x.kategorija === k || (k === 'sviestuvai' && x.kategorija === 'sviestuvai')), N);
+      const c = E.susiek(r, pool, N);
       const st = (stat[k] = stat[k] || { tikri: 0, rodomi: 0 }); st.tikri++;
       if (!c) return;
       st.rodomi++;
