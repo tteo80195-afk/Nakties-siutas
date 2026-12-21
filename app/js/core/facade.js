@@ -492,7 +492,7 @@
   /** Stogo sąmatos priedas (core/takeoff.js roof): lietvamzdžių išvadai pagal R-GUT-DOWNPIPE. */
   function roofLines(p) {
     const g = gutters(p);
-    const ex = attach.lines(p).concat(trimLines(p));
+    const ex = attach.lines(p).concat(trimLines(p), corniceLines(p));
     // karnizų apdaila (pakalės): p.exterior.soffit = N.MAT id (mediena / dažyta) – plotas = karnizų ilgis × iškyša (prielaida – tikslinama)
     const sf = (p.exterior || {}).soffit;
     if (sf && g.eave > 0.5) {
@@ -550,7 +550,7 @@
           return pr.t > 0 && pr.t < 1 && off > t / 2 - 5 && off < t / 2 + 150 && Math.min(L.a[2], L.b[2]) > top;
         });
         const len = (o.w + 200) / 100;
-        res.list.push({ door: o.id, kind: dt.style === 'garage' ? 'garage' : 'door', name: (dt.style === 'garage' ? t_('Garažo vartai') : t_('Lauko durys')) + ' ' + o.w + '×' + o.h, eave: !!hit, guard: !!hit && res.on, len });
+        res.list.push({ door: o.id, kind: dt.style === 'garage' ? 'garage' : 'door', name: (dt.style === 'garage' ? t_('Garažo vartai') : t_('Lauko durys')) + ' ' + o.w + '×' + o.h, eave: !!hit, guard: !!hit && res.on, len, c: [Math.round(c[0]), Math.round(c[1])], line: hit ? { a: hit.a, b: hit.b } : null }); // line / c – 3D sniego užtvaroms (c-roof.js)
         if (hit && res.on) res.len += len;
       });
       return res;
@@ -937,6 +937,31 @@
     return [{ stage: 'facade', code: m.price, qty: +area.toFixed(2), unit: 'm²', basis: b, el: b.el, name, mult: m.mult, opts: { b, name, mult: m.mult } }];
   }
 
+  /** Dekoratyvinis karnizas (S2/S1): p.exterior.cornice = { style: 'simple' | 'classic', mat?: N.MAT id (numatyta fac-paint-white) } – juosta po stogo karnizu aplink viršutinio aukšto sienas.
+      Kaina – plotas (perimetras × (aukštis + išsikišimas)) × medžiagos kaina (prielaida – tikslinama). */
+  const CORN = { simple: { h: 14, proj: 6 }, classic: { h: 24, proj: 11 } };
+  function corniceOf(p) {
+    const c = (p.exterior || {}).cornice;
+    if (!c || !CORN[c.style]) return null;
+    const m = (N.MAT || {})[c.mat || 'fac-paint-white'];
+    return Object.assign({ mat: c.mat || 'fac-paint-white', m }, CORN[c.style], { style: c.style });
+  }
+  function cornicePerim(p) {
+    const top = N.topLevel(p);
+    let len = 0;
+    N.levelGeom(p, top).loops.forEach((L) => { for (let i = 0; i < L.length; i++) { const a = L[i], b = L[(i + 1) % L.length]; len += N.G.dist(a, b); } });
+    return len;
+  }
+  function corniceLines(p) {
+    const c = corniceOf(p);
+    if (!c || !c.m || !c.m.price) return [];
+    const len = cornicePerim(p) / 100, area = len * (c.h + c.proj) / 100;
+    if (area < 0.05) return [];
+    const b = { f: `dekoratyvinis karnizas (${c.style === 'classic' ? 'klasikinis' : 'paprastas'}): perimetras ${len.toFixed(1)} m × ${c.h + c.proj} cm (prielaida – tikslinama)`, el: [{ k: 'facade' }] };
+    const name = t('Dekoratyvinis karnizas');
+    return [{ stage: 'facade', code: c.m.price, qty: +area.toFixed(2), unit: 'm²', basis: b, el: b.el, name, mult: c.m.mult, opts: { b, name, mult: c.m.mult } }];
+  }
+
   /* ---------- Priestatai (X / Išorė): balkonas, veranda, stogelis virš įėjimo, carport, pavėsinė – p.exterior.attach[] ----------
      { id, kind, level, a:[x,y] (kairysis kampas prie sienos išorinio paviršiaus), u:[ux,uy] (išilgai sienos), n:[nx,ny] (į išorę),
        w, d (cm), rail?: 'glass'|'steel'|'wood'|'cable', h? (cm, stogo viršus virš grindų), free?: true (be sienos) }.
@@ -1080,7 +1105,7 @@
   C.facade = {
     PL_VIS, PL_BASE, PL_MAX, SILL_ADD, PIPE_MAX, COMPLEX, ACCENT_ON, ROLE_NAME, COVER_MAX,
     cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, outward, zones, gableList, entrance, placement, isClinker, isWood,
-    attach, extOpenings, trimLines, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
+    attach, extOpenings, trimLines, corniceOf, corniceLines, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
     palette, applyPalette, paletteDelta, windowsU, massWindows, check, uLevel, uShares,
     variantGroups, variants, applyVariant, styleOptions,
     RULES, rules, factsOf, comboPairs, comboFix, clashOf, snowGuards, hstFacts, winStyleOk, hstNeed,

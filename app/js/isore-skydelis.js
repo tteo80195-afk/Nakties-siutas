@@ -256,12 +256,23 @@
       h += `<h3>${esc(t('Langų apvadai'))}</h3><div class="chips">` + TM.map(([id, n]) => `<button class="chip${id === cur ? ' on' : ''}" data-act="trim" data-id="${esc(id)}">${esc(t(n))}</button>`).join('') + '</div>';
       const c = linesCost(N.Core.facade.trimLines(p));
       if (c) h += `<p class="mu">${esc(t('Apvadų kaina'))}: ~${eur(c)} (${esc(t('prielaida – tikslinama'))})</p>`;
+      const cs = (p.exterior || {}).cornice, ccur = cs && cs.style ? cs.style : '';
+      const CM = [['', 'Be karnizo'], ['simple', 'Paprastas karnizas'], ['classic', 'Klasikinis karnizas']];
+      h += `<h3>${esc(t('Dekoratyvinis karnizas'))}</h3><div class="chips">` + CM.map(([id, n]) => `<button class="chip${id === ccur ? ' on' : ''}" data-act="cornice" data-id="${esc(id)}">${esc(t(n))}</button>`).join('') + '</div>';
+      const cc = linesCost(N.Core.facade.corniceLines(p));
+      if (cc) h += `<p class="mu">${esc(t('Karnizo kaina'))}: ~${eur(cc)} (${esc(t('prielaida – tikslinama'))})</p>`;
+      const sg = !!(p.exterior || {}).snowGuards;
+      h += `<h3>${esc(t('Sniego užtvaros'))}</h3><div class="chips"><button class="chip${sg ? '' : ' on'}" data-act="snow" data-id="0">${esc(t('Be užtvarų'))}</button><button class="chip${sg ? ' on' : ''}" data-act="snow" data-id="1">${esc(t('Virš įėjimų'))}</button></div>`;
     }
     return h;
   }
   function onFacClick(e, sel, p) {
     const tb = e.target.closest('[data-act="trim"]');
     if (tb) { p.exterior = p.exterior || {}; if (tb.dataset.id) p.exterior.winTrim = { style: 'frame', w: 12, mat: tb.dataset.id }; else delete p.exterior.winTrim; p._rev = (p._rev || 0) + 1; return done(''); }
+    const cb = e.target.closest('[data-act="cornice"]');
+    if (cb) { p.exterior = p.exterior || {}; if (cb.dataset.id) p.exterior.cornice = { style: cb.dataset.id }; else delete p.exterior.cornice; p._rev = (p._rev || 0) + 1; return done(''); }
+    const sb = e.target.closest('[data-act="snow"]');
+    if (sb) { p.exterior = p.exterior || {}; if (sb.dataset.id === '1') p.exterior.snowGuards = true; else delete p.exterior.snowGuards; p._rev = (p._rev || 0) + 1; return done(''); }
     const b = e.target.closest('[data-act="fac-apply"]');
     if (!b) return false;
     const ref = I.products.ensure(ST.fac.row, ST.fac.col), zone = ST.fac.scope === 'wall' && sel.key ? 'wall:' + sel.key : zoneOf(sel);

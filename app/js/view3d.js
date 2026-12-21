@@ -4061,6 +4061,8 @@ vec3 NamasAgX( vec3 color ) {
       }
       try { buildGutters(ctx); } catch (e) { console.error('3D: latakai', e); }
       try { buildChimneys(ctx); } catch (e) { console.error('3D: kaminai', e); }
+      try { buildCornice(ctx); } catch (e) { console.error('3D: karnizas', e); }
+      try { buildSnowGuards(ctx); } catch (e) { console.error('3D: sniego užtvaros', e); }
       try { buildAttach(ctx); } catch (e) { console.error('3D: priestatai', e); }
       try { buildTrims(ctx); } catch (e) { console.error('3D: apvadai', e); }
       for (const ce of ctx.ceils || []) if (ce.dirty) { ce.mesh.geometry.dispose(); ce.mesh.geometry = ce.geo ? ce.geo(ce.holes) : flatGeo(ce.room.pts, ce.y, ce.holes); ce.dirty = false; }
@@ -4182,6 +4184,21 @@ vec3 NamasAgX( vec3 color ) {
         if (l < 8) continue;
         const n = [(-d[1] / l) * 14, (d[0] / l) * 14];
         roofSlab(batch, meta, [[L.a[0] + n[0], L.a[1] + n[1], L.a[2] + 1], [L.b[0] + n[0], L.b[1] + n[1], L.b[2] + 1], [L.b[0] - n[0], L.b[1] - n[1], L.b[2] + 1], [L.a[0] - n[0], L.a[1] - n[1], L.a[2] + 1]].map(V3), 0.03, valM, valM, valM);
+      }
+      // vėjalentės (S2): lenta ant frontono šlaito kraštų – išsikiša 2,5 cm į išorę ir 1,5 cm virš dangos, nusileidžia žemiau plokštės
+      const bargeM = plain((p.exterior || {}).fasciaColor || '#3a3d41', { roughness: 0.55 });
+      const inFaces = (x, y) => r.faces.some((f) => f.P2 && G.inPoly([x, y], f.P2));
+      for (const L of r.lines.rake || []) {
+        const dx = L.b[0] - L.a[0], dy = L.b[1] - L.a[1], l = Math.hypot(dx, dy);
+        if (l < 20) continue;
+        let nx = -dy / l, ny = dx / l;
+        const mx = (L.a[0] + L.b[0]) / 2, my = (L.a[1] + L.b[1]) / 2;
+        if (inFaces(mx + nx * 8, my + ny * 8) && !inFaces(mx - nx * 8, my - ny * 8)) { nx = -nx; ny = -ny; } else if (inFaces(mx + nx * 8, my + ny * 8)) continue;
+        const P = (q, k, z) => V3([q[0] + nx * k, q[1] + ny * k, q[2] + z]), top = 1.5, bot = -23, th = 2.5;
+        const bm = lodMeta(meta, 2, 'barge');
+        batch.poly(bm, bargeM, [P(L.a, th, top), P(L.b, th, top), P(L.b, th, bot), P(L.a, th, bot)], new T.Vector3(nx, 0, ny));
+        batch.poly(bm, bargeM, [P(L.a, 0, top), P(L.b, 0, top), P(L.b, th, top), P(L.a, th, top)], new T.Vector3(0, 1, 0));
+        batch.poly(bm, bargeM, [P(L.a, 0, bot), P(L.a, th, bot), P(L.b, th, bot), P(L.b, 0, bot)], new T.Vector3(0, -1, 0));
       }
       for (const L of r.lines.flash) strip(L, -2, 16);
       return;
@@ -4348,6 +4365,60 @@ vec3 NamasAgX( vec3 color ) {
     }
   }
   const recMeta = (rec, top) => ({ stage: rec.level < 0 ? 'found' : 'roof', level: rec.level, part: rec.level < top ? 'exproof' : 'roof', baseY: M(rec.yb) });
+  /* ---------- Dekoratyvinis karnizas (S1): p.exterior.cornice – pakopinis profilis po stogo karnizu aplink viršutinio aukšto sienas (N.Core.facade.corniceOf) ---------- */
+  function buildCornice(ctx) {
+    const p = ctx.p, F = N.Core && N.Core.facade;
+    const C = F && F.corniceOf ? F.corniceOf(p) : null;
+    if (!C || !C.m) return;
+    const top = N.topLevel(p), Lt = LVL(p, top), yb = M(roofBaseCm(p, top, Lt)), e2 = ((p.settings && p.settings.extWall) || 40) / 2;
+    const m = matOf(C.mat), meta = { stage: 'facade', level: top, part: 'facade', baseY: 0, zone: 'cornice' }, b = ctx.batch;
+    const polys = N.levelPolys(p, top), inside = (q) => polys.some((pg) => G.inPoly(q, pg));
+    // profilis: [išsikišimas cm, nuo aukščio dalis, iki aukščio dalis] (apačia → viršus)
+    const prof = C.style === 'classic' ? [[0.45, 0, 0.3], [0.8, 0.3, 0.6], [1, 0.6, 1]] : [[1, 0, 1]];
+    for (const loop of N.levelGeom(p, top).loops) {
+      const n = loop.length;
+      for (let i = 0; i < n; i++) {
+        const a = loop[i], c = loop[(i + 1) % n], Lw = G.dist(a, c);
+        if (Lw < 5) continue;
+        const u = [(c[0] - a[0]) / Lw, (c[1] - a[1]) / Lw];
+        let nn = [-u[1], u[0]];
+        if (inside([a[0] + u[0] * Lw / 2 + nn[0] * (e2 + 8), a[1] + u[1] * Lw / 2 + nn[1] * (e2 + 8)])) nn = [-nn[0], -nn[1]];
+        for (const [pj, f0, f1] of prof) {
+          const y0 = yb - C.h / 100 * (1 - f0), y1 = yb - C.h / 100 * (1 - f1) - (f1 === 1 ? 0.002 : 0);
+          b.obox(meta, a, u, nn, -e2 + 0.6, Lw + e2 - 0.6, e2 - 1, e2 + C.proj * pj, y0, y1, { pn: m, end0: m, end1: m, top: m, bot: m });
+        }
+      }
+    }
+  }
+  /* ---------- Sniego užtvaros (S2): p.exterior.snowGuards – juosta virš įėjimo / garažo vartų ant karnizo (N.Core.facade.snowGuards: eave linija, ilgis) ---------- */
+  function buildSnowGuards(ctx) {
+    const p = ctx.p, F = N.Core && N.Core.facade;
+    if (!F || !F.snowGuards || !N.RoofGeo || !N.RoofGeo.surfaceAt) return;
+    const sgd = F.snowGuards(p);
+    if (!sgd || !sgd.on) return;
+    const b = ctx.batch, mR = N.RoofGeo.model(p), top = N.topLevel(p);
+    const m = plain('#2f3338', { metalness: 0.5, roughness: 0.45 });
+    for (const g of sgd.list) {
+      if (!g.guard || !g.line) continue;
+      const a = g.line.a, e = g.line.b, dx = e[0] - a[0], dy = e[1] - a[1], L = Math.hypot(dx, dy);
+      if (L < 30) continue;
+      const u = [dx / L, dy / L];
+      let n = [-u[1], u[0]];
+      // į stogo pusę (žemyn nuo karnizo aukštyn šlaitu): kryptis, kurioje paviršius aukštėja
+      const zAt = (s, h) => N.RoofGeo.surfaceAt(mR, a[0] + u[0] * s + n[0] * h, a[1] + u[1] * s + n[1] * h);
+      const sc = (g.c[0] - a[0]) * u[0] + (g.c[1] - a[1]) * u[1];
+      const z1 = zAt(sc, 35), z2 = zAt(sc, -35);
+      if (z1 == null && z2 == null) continue;
+      if ((z2 != null ? z2 : -1e9) > (z1 != null ? z1 : -1e9)) n = [-n[0], -n[1]];
+      const h = 35, s0 = Math.max(0, sc - g.len * 50), s1 = Math.min(L, sc + g.len * 50);
+      const zr = zAt((s0 + s1) / 2, h);
+      if (zr == null || s1 - s0 < 40) continue;
+      const A = [a[0] + n[0] * h, a[1] + n[1] * h], mt = { stage: 'roof', level: top, part: 'roof', baseY: 0, lod: 1, zone: 'snow' };
+      const M5 = { pn: m, nn: m, end0: m, end1: m, top: m, bot: m };
+      b.obox(mt, A, u, n, s0, s1, -1.1, 1.1, M(zr + 6.5), M(zr + 8.7), M5);                     // vamzdis
+      for (let s = s0 + 5; s <= s1 - 4; s += Math.max(30, Math.min(60, (s1 - s0) / 3))) b.obox(mt, A, u, n, s - 1.5, s + 1.5, -1.5, 1.5, M(zr), M(zr + 8.7), M5); // laikikliai
+    }
+  }
   /* ---------- Kaminai: p.roof.chimneys = [{id, x, y, w, d, kind: 'brick'|'steel'|'vent', mat?, top?}] (cm; viršaus aukštis – N.RoofGeo.chimneyTop) ---------- */
   function buildChimneys(ctx) {
     const p = ctx.p, list = (p.roof && p.roof.chimneys) || [];
