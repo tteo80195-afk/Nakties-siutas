@@ -94,7 +94,7 @@
     if (f.cats && f.cats.length && !(r.taikymas && f.cats.includes(r.taikymas.laukai.cat))) return false;
     if (f.objektai && f.objektai.length && !(r.taikymas && f.objektai.includes(r.taikymas.objektas))) return false;
     if (f.tikPatikrinta && !r.saltinis.patikrinta) return false;
-    if (f.slepkSenas && V.arSena(r, f.now)) return false;
+    if (!f.rodykSenas && V.arSena(r, f.now)) return false;   // „patikrinta: pasenę“ (> 90 d. nuo šiandien) – tikras gaminys nerodomas, nors importo metu buvo šviežias; f.rodykSenas – tik peržiūrai
     if (f.slepkBeKainos && V.kaina(r) == null) return false;
     if (f.q) { const t = norm([r.pavadinimas, r.gamintojas, r.tipas, r.serija].join(' ')); if (!norm(f.q).split(/\s+/).every((w) => t.includes(w))) return false; }
     return true;
@@ -106,7 +106,7 @@
     return [r.kategorija, z.gen, z.spalva, ((r.variantai.spalvos || [])[0] || ''), norm(r.tipas), norm(r.pavadinimas).replace(/[0-9][0-9.,×x*\- ]*(mm|cm|m|w|l|kw|lm|k)?\b/g, '').replace(/\s+/g, ' ').trim()].join('|');
   };
   const dedup = (a) => { const seen = new Set(); return a.filter((r) => { const k = V.vizPar(r); if (seen.has(k)) return false; seen.add(k); return true; }); };
-  /** Filtravimas: f = { lygis: 1|[1,2], stiliai: ['scandi'], min, max (€), tipas, q, saltinis: 'procedurinis'|'informatorius', tikPatikrinta, slepkSenas, slepkBeKainos, now }.
+  /** Filtravimas: f = { lygis: 1|[1,2], stiliai: ['scandi'], min, max (€), tipas, q, saltinis: 'procedurinis'|'informatorius', tikPatikrinta, rodykSenas, slepkBeKainos, now }.
       Rikiuojama pagal kainą (be kainos – gale), tada pagal id (stabili tvarka). */
   V.filter = (kat, f) => {
     f = f || {};
