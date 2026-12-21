@@ -141,6 +141,11 @@
       if (this.viewOnly && N.RFI && p && p.id !== this._viewId) N.RFI.leaveView(this);
       this.p = N.normalize(p);
       if (N.MatPicker) N.MatPicker.ensure(this.p); // E7: dažų atspalviai (<medžiaga>~rrggbb) → N.MAT
+      // L (aplinka.md 125, savininko sprendimas 2026-12-20): numatytoji šiaurė – įėjimas iš šiaurės. Atidarant projektą su namu be p.site.north
+      // (šablonas, senas projektas) įrašoma N.Core.site.defaultNorth(p) ir northAuto. Ne normalize – atšaukimo būsenos turi likti tokios, kokios įrašytos.
+      if (this.p.site && this.p.site.north == null && this.p.rooms.some((r) => !N.isOutdoor(r)) && N.Core.site && N.Core.site.defaultNorth) {
+        try { const n = N.Core.site.defaultNorth(this.p); if (typeof n === 'number' && isFinite(n)) { this.p.site.north = n; this.p.site.northAuto = true; } } catch (e) { console.warn('numatytoji šiaurė', e); }
+      }
       this.loadBg();
       const lv = N.groundLevels(this.p);
       this.level = lv.length ? lv[0] : 0;

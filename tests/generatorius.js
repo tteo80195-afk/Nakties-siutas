@@ -48,6 +48,8 @@ const BASE = `(() => { const p = N.newProject('Sklypas'); p.site = Object.assign
   for (let i = 0; i < PROGS.length; i++) {
     const r = await pg.evaluate(({ pr, BASE, img }) => {
       const base = eval(BASE);
+      // savininko sprendimas 2026-12-20: rinka +10 % (K, N.Core.PriceBook.market) – programų biudžetai nustatyti iki jo, todėl × rinkos koef.
+      if (pr.budget) pr = Object.assign({}, pr, { budget: Math.round(pr.budget * ((N.Core.PriceBook.market || {}).price || 1)) });
       const t0 = performance.now();
       const vs = N.Gen.variants(pr, base);
       const ms = performance.now() - t0;

@@ -448,11 +448,6 @@
     // turi likti tiksliai tokia, kokia įrašyta istorijoje (SCN-10); įkeliant iš saugyklos storage.js migruoja visada.
     if (N.Core && N.Core.migrate && out.schema !== (N.Core.SCHEMA || 2)) N.Core.migrate(out);
     if (N.Apsaugos) N.Apsaugos.sanitize(out); // E12: sugadinti duomenys (NaN, < 3 taškai, dubliai) neįsileidžiami
-    // L (aplinka.md 125, savininko sprendimas 2026-12-20): numatytoji šiaurė – įėjimas iš šiaurės. Projektui su namu be p.site.north
-    // (šablonas, senas projektas) įrašoma N.Core.site.defaultNorth(p) ir northAuto (insoliacija nebe „Nepatikrinta“). Kadastro importas nustato 0° pats.
-    if (out.site && out.site.north == null && out.rooms.some((r) => r && !(N.isOutdoor && N.isOutdoor(r))) && N.Core && N.Core.site && N.Core.site.defaultNorth) {
-      try { const n = N.Core.site.defaultNorth(out); if (typeof n === 'number' && isFinite(n)) { out.site.north = n; out.site.northAuto = true; } } catch (e) { /* be durų / reljefo – šiaurė lieka nenurodyta */ }
-    }
     return out;
   };
 

@@ -104,6 +104,7 @@ for (const r of recs) if (r.legacyId && N.MAT[r.legacyId]) {
 
 /* ---------- 4. kainos ---------- */
 const PB = N.Core.PriceBook;
+const MK = (PB.market && PB.market.price) || 1; // rinka +10 % (savininko sprendimas 2026-12-20, K core/pricebook.js)
 for (const r of recs) if (r.build.price) chk(!!PB.get(r.build.price.code), r.id + ': kodas ' + r.build.price.code + ' yra kainyne');
 for (const r of recs) if (r.build.includes) for (const x of r.build.includes) chk(!!PB.get(x.code), r.id + ': includes ' + x.code + ' yra kainyne');
 let tableOk = 0;
@@ -120,8 +121,9 @@ for (const [id, slots, set, code, eur] of TABLE) {
     if (got != null) tableOk++;
   } else {
     chk(r.build.price && r.build.price.code === code, id + ': kodas ' + code, r.build.price);
-    chk(Math.abs(u - eur) < 0.005, `${id}: kainų lentelė ${code} (m + d) = ${eur} €/m² (dokumentas)`, u);
-    chk(got != null && Math.abs(got - eur) < 0.005 && Math.abs(got - u) < 1e-9, `${id}: pricePerM2 = PriceBook = ${eur}`, got);
+    const mk = (PB.market && PB.market.price) || 1; // savininko sprendimas 2026-12-20: rinka +10 % (K, core/pricebook.js PriceBook.market) – dokumento kaina × rinkos koef.
+    chk(Math.abs(u - eur * mk) < 0.005, `${id}: kainų lentelė ${code} (m + d) = ${eur} €/m² (dokumentas) × rinka ${mk}`, u);
+    chk(got != null && Math.abs(got - eur * mk) < 0.005 && Math.abs(got - u) < 1e-9, `${id}: pricePerM2 = PriceBook = ${eur} × ${mk}`, got);
     if (Math.abs(got - eur) < 0.005 && Math.abs(u - eur) < 0.005) tableOk++;
   }
   chk(JSON.stringify(r.slots) === JSON.stringify(slots.split(',')), id + ': lizdai ' + slots, r.slots);
@@ -221,7 +223,7 @@ for (const z of M.facade.zones()) chk(M.facade.options(z).length > 0, 'fasado zo
 const fz = M.facade.palette('scandi');
 chk(fz && fz.main && fz.main.mat && fz.plinth && fz.plinth.color && fz.roof && fz.roof.legacyId === N.STYLES.scandi.roofPitched, 'facade.palette(scandi): zonos, cokolio spalva, stogas', fz && { main: fz.main.mat, roof: fz.roof.legacyId });
 const ff = M.facade.finish('MAT-LARCH-GREY');
-chk(ff && ff.price.code === 'FAS-09' && ff.price.perM2 === 54 && ff.ventilated && ff.pbr.pattern.w === 120, 'facade.finish(MAT-LARCH-GREY): kodas, €/m², ventiliuojamas, raštas', ff && ff.price);
+chk(ff && ff.price.code === 'FAS-09' && Math.abs(ff.price.perM2 - 54 * MK) < 1e-6 && ff.ventilated && ff.pbr.pattern.w === 120, 'facade.finish(MAT-LARCH-GREY): kodas, €/m², ventiliuojamas, raštas', ff && ff.price);
 for (const s of ['front', 'carcass', 'top', 'fabric', 'frame.in', 'frame.out']) chk(M.product.options(s).length > 0, 'produkto lizdas ' + s + ': yra medžiagų');
 const pd = M.product.defaults('PAL-scandi');
 chk(pd && pd.front.color === N.STYLES.scandi.kitchen && pd.top.legacyId === N.STYLES.scandi.worktop, 'product.defaults(PAL-scandi): fasadų spalva ir stalviršis = stilius', pd && { front: pd.front.color, top: pd.top.legacyId });
@@ -243,7 +245,7 @@ for (const o of APD) {
   chk(r.pbr.set === want[3] && (!r.pbr.set || (r.source.license === 'CC0' && r.source.url === MD.sets[r.pbr.set].url)), `MAT-APD-${code}: PBR rinkinys ${want[3] || 'procedūrinis (dažai)'} (CC0)`, r.pbr.set);
   chk(r.slots.includes(o.cat === 'Grindys' ? 'floor' : 'wall.in'), `MAT-APD-${code}: lizdas`, r.slots);
   const pb = PB.get(r.build.price.code);
-  chk(pb && pb.m === o.price && r.shop.price === o.price && Math.abs(M.pricePerM2(r.id) - (pb.m + pb.d)) < 1e-9, `MAT-APD-${code}: €/m² iš lentelės ${o.price} (medžiaga) + darbas = PriceBook`, [pb && pb.m, pb && pb.d, o.price]);
+  chk(pb && Math.abs(pb.m - o.price * MK) < 1e-6 && r.shop.price === o.price && Math.abs(M.pricePerM2(r.id) - (pb.m + pb.d)) < 1e-9, `MAT-APD-${code}: €/m² iš lentelės ${o.price} (medžiaga) + darbas = PriceBook`, [pb && pb.m, pb && pb.d, o.price]);
   const pk = /pakuotė ([\d,]+) m²/.exec(o.note);
   if (pk) chk(r.shop.pack && r.shop.pack.m2 === parseFloat(pk[1].replace(',', '.')), `MAT-APD-${code}: pakuotė ${pk[1]} m²`, r.shop.pack);
   chk(r.shop.source === o.src && r.shop.date === o.date && !/TODO/.test(JSON.stringify(r.shop)), `MAT-APD-${code}: šaltinis ir data iš lentelės, be TODO žymų`, r.shop);
