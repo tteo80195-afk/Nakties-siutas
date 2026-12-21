@@ -16,7 +16,7 @@
   let cur = { app: null, tab: 'wall' };
   const BASE_NAME = { wall: 'Siena', roof: 'Stogas', floor: 'Grindys ant grunto', slab: 'Perdanga', found: 'Pamatai', energy: 'Energinė klasė' };
   const extra = (id) => (S._tabs || []).find((x) => x.id === id) || null; // kitų statyb-*.js failų skirtukai (S.tab)
-  const tabIds = () => S.ORDER.filter((k) => !S.KINDS[k].when || S.KINDS[k].when(cur.app && cur.app.p)).concat(['energy'], (S._tabs || []).map((x) => x.id));
+  const tabIds = () => (cur.app && cur.app.p ? S.kindsOf(cur.app.p) : S.ORDER.filter((k) => !S.KINDS[k].when)).concat(['energy'], (S._tabs || []).map((x) => x.id));
   const tabName = (k) => BASE_NAME[k] || (S.KINDS[k] && S.KINDS[k].tab) || (extra(k) || {}).name || k;
   const TABS = { includes: (k) => tabIds().includes(k) };
   const GROUPS = [['mas', 'Mūras'], ['con', 'Betonas'], ['ins', 'Šiltinimas'], ['wood', 'Mediena'], ['board', 'Plokštės'], ['fin', 'Apdaila ir dangos'], ['mem', 'Plėvelės ir izoliacijos'], ['air', 'Oro tarpai'], ['vent', 'Oro tarpai'], ['gr', 'Pagrindas']];
@@ -61,7 +61,7 @@
 
   /** Pjūvio eskizas: sluoksniai masteliu (plėvelės – linija). Siena / pamatai – vertikalios juostos (kairėje vidus), kiti – horizontalios (viršuje vidus; stogui – viršuje išorė). */
   function sectionSvg(rows, kind) {
-    const W = 150, H = 190, pad = 14, vert = kind === 'wall' || kind === 'found';
+    const W = 150, H = 190, pad = 14, vert = kind === 'wall' || kind === 'found' || kind === 'base';
     const vis = rows.filter((r) => r.t > 0 || r.kind === 'mem');
     const tot = vis.reduce((s, r) => s + (r.kind === 'mem' ? 0 : r.t), 0) || 1;
     const span = (vert ? W : H) - pad * 2, k = span / tot;
@@ -74,7 +74,7 @@
       else g += vert ? `<rect x="${pos}" y="22" width="${d}" height="${H - 44}" fill="${r.col}" stroke="#55595f" stroke-width=".6"${dash}><title>${esc(r.name)} ${fn(r.t, 0)} mm</title></rect>` : `<rect x="12" y="${pos}" width="${W - 24}" height="${d}" fill="${r.col}" stroke="#55595f" stroke-width=".6"${dash}><title>${esc(r.name)} ${fn(r.t, 0)} mm</title></rect>`;
       pos += d;
     });
-    const a = kind === 'roof' ? 'išorė' : 'vidus', b = kind === 'roof' ? 'vidus' : kind === 'floor' ? 'gruntas' : kind === 'slab' ? 'apatinis aukštas' : 'išorė';
+    const a = kind === 'roof' ? 'išorė' : 'vidus', b = kind === 'roof' ? 'vidus' : kind === 'floor' || kind === 'base' ? 'gruntas' : kind === 'slab' ? 'apatinis aukštas' : 'išorė';
     const lab = vert ? `<text x="${pad}" y="14" font-size="10" fill="currentColor">${a}</text><text x="${W - pad}" y="14" font-size="10" text-anchor="end" fill="currentColor">${b}</text>` : `<text x="${W / 2}" y="10" font-size="10" text-anchor="middle" fill="currentColor">${a}</text><text x="${W / 2}" y="${H - 3}" font-size="10" text-anchor="middle" fill="currentColor">${b}</text>`;
     return `<svg class="st-sec" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pjūvio eskizas: ${vis.length} sluoksniai, ${fn(tot, 0)} mm">${g}${lab}</svg>`;
   }
@@ -117,6 +117,12 @@
     if (ref != null && kind !== 'floor') h += `<span>atskaitinė U(A++) ≤ ${fn(ref, 2)}: <span class="${c.U <= ref + 1e-9 ? 'ok' : 'no'}">${c.U <= ref + 1e-9 ? 'tenkina' : 'netenkina'}</span></span>`;
     if (uE != null && kind === 'floor') h += `<span>su grunto įtaka (energinės klasės skaičiavime): ${fn(uE * (e.fF || 1), 3)}; atskaitinė U(A++) ≤ ${fn(ref * (e.fF || 1), 3)}: <span class="${e.uOk.floor ? 'ok' : 'no'}">${e.uOk.floor ? 'tenkina' : 'netenkina'}</span></span>`;
     h += `</div><p class="mu">${g.custom ? 'Sluoksniai pakeisti rankomis. Sąmata skaičiuojama pagal konstrukcijos įkainį ir pagrindinio šiltinimo storį – kitų sluoksnių medžiagos ar storio pakeitimas kainos nekeičia (prielaida – tikslinama).' : 'Numatytieji sluoksniai pagal projekto sprendimus (kokybės lygį).'} U skaičiuojama pagal STR 2.01.02:2016 (LST EN ISO 6946): U = 1 / (Rsi + Σ d/λ + Rse). λ – tipinės projektinės vertės; tikslinkite pagal gaminio deklaraciją.${K.note ? ' ' + esc(K.note) : ''}${kind === 'wall' && ex.upper ? ' Viršutinių aukštų fasadas gali skirtis – energijos skaičiavime vertinamas pagal fasado dalis.' : ''}</p>`;
+    if (kind === 'base' && S.baseChecks) {
+      const Sl = S.slope(p), C = S.baseChecks(p);
+      h += `<h3>Namas šlaite: hidroizoliacija ir drenažas</h3><p class="mu">${Sl.basement ? 'Projekte yra požeminis aukštas. ' : ''}${Sl.onSlope ? `Natūralaus grunto aukščių skirtumas po namu ~${fn(Sl.dz / 100, 1)} m${Sl.buried != null ? `; aukštutinėje pusėje gruntas ~${fn(Sl.buried, 1)} m virš žemiausio aukšto grindų` : ''}.` : 'Sklypas po namu beveik lygus.'}</p>
+        <table data-base><thead><tr><th>Patikra</th><th>Būsena</th><th>Ką daryti</th></tr></thead><tbody>${C.map((c) => `<tr data-bc="${c.id}"><td><b>${esc(c.name)}</b><br><span class="mu">${esc(c.text)}</span></td><td>${c.ok === true ? '<span class="st-flag ok">yra</span>' : c.ok === false ? '<span class="st-flag bad">trūksta</span>' : '<span class="st-flag">sprendžia projektuotojas</span>'}</td><td class="mu">${c.ok === true ? '' : esc(c.fix)}</td></tr>`).join('')}</tbody></table>
+        <p class="mu">Kontrolinis sąrašas, ne geologinė išvada. Rūsio sienos, hidroizoliacija ir iškasa sąmatoje – eilutės PAM-04…PAM-07; drenažo atskiros eilutės sąmatoje kol kas nėra (prielaida – tikslinama).</p>`;
+    }
     return h;
   }
 
