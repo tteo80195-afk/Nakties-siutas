@@ -77,3 +77,4 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 - GRAFIKOS KARTELĖ: augalai – lenktos lapų kortelės su gyslų normal žemėlapiu, 8 rūšys, vazonas su žeme/mulču/lėkšte; sofų audinys – pynimo normal+roughness, siūlės, sagos; kilimas – pluošto normal+roughness, apvadas, kutai; smulkmenos ant staliukų. Kadrai prieš/po: `docs/reports/kadrai/interjeras/`.
 - → P: `test:interjeras` raudonas `katalogas-variantai` („Dvigulė lova 140×200“ nepadėta) atsirado su jūsų 239db3f7 (be jo – žalias); ne iš mano pusės. `virtuve` (sąmatos eilutės) – senas.
 - → P: galima sulieti.
+- Sodybos baldai: nauja šeima „Sodybos ir kaimo baldai“ (8 stiliai × 3 kainų lygiai su 3D: skrynia, suolas su atkalte, indaujė, lopšys, verpimo ratelis, supamoji kėdė, kaimo stalas su suolais, sieninė indų lentyna). → P: galima sulieti.
