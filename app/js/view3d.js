@@ -11501,8 +11501,8 @@ function isoMetal(color, o) {
         let ag = false;
         for (const gp of gaps) { push(ag ? s + jb : s, gp[0] - jb); s = Math.max(s, gp[1]); ag = true; }
         push(ag ? s + jb : s, Lw);
-        // N2: slaptos durys (lentyna, plokštė, veidrodis) – uždarytos nepraleidžia; atidarius (E) atkarpa išjungiama (_collide: this._openDoors)
-        for (const at of dz) { const dt = N.DOOR_TYPES && (N.DOOR_TYPES[at.o.cat] || N.DOOR_TYPES[at.o.type]); if (!dt || !dt.secret) continue; const s0 = at.along - at.o.w / 2, s1 = at.along + at.o.w / 2; segs.push({ a: [w.a[0] + u[0] * s0, w.a[1] + u[1] * s0], b: [w.a[0] + u[0] * s1, w.a[1] + u[1] * s1], r: w.t / 2, door: at.o.id }); }
+        // N2: slaptos durys (lentyna, plokštė, veidrodis) ir garažo vartai (ĖJIMAS) – uždaryti nepraleidžia; atidarius (E) atkarpa išjungiama (_collide: this._openDoors)
+        for (const at of dz) { const dt = N.DOOR_TYPES && (N.DOOR_TYPES[at.o.cat] || N.DOOR_TYPES[at.o.type]); if (!dt || !(dt.secret || dt.style === 'garage')) continue; const s0 = at.along - at.o.w / 2, s1 = at.along + at.o.w / 2; segs.push({ a: [w.a[0] + u[0] * s0, w.a[1] + u[1] * s0], b: [w.a[0] + u[0] * s1, w.a[1] + u[1] * s1], r: w.t / 2, door: at.o.id }); }
       }
       // V4: baldai – kliūtys (stačiakampiai pagal daikto matmenis ir posūkį): ne kilimai, ne laiptai, ne lubiniai / aukštai pakabinti, ne lauko
       const boxes = [];
