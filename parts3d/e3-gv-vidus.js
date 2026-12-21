@@ -22,12 +22,12 @@
   const IN = {
     // env – dangaus IBL daugiklis; probe – kai aplinka jau kambario zondas (jis užfiksuotas jau patamsintame kambaryje, todėl beveik nemažinamas)
     // ACES (Vidutinė / Aukšta, apdorojimo pase) šviesias dėmes suspaudžia švelniai – saulę galima kelti nepersišviečiant
-    low: { env: 0.34, probe: 1, hemi: 0.5, sun: 3.1, exp: 1.12, bounce: 0.7, nb: 1.6 },
-    med: { env: 0.38, probe: 0.8, hemi: 0.38, sun: 2.8, exp: 1.25, bounce: 0.8, nb: 1.4 },
-    high: { env: 0.38, probe: 0.62, hemi: 0.36, sun: 2.9, exp: 1.25, bounce: 0.85, nb: 1.2 },
+    low: { env: 0.34, probe: 1, hemi: 0.5, sun: 3.1, exp: 1.12, bounce: 0.7, nb: 0.7, glare: 0.35, aoR: 1 },
+    med: { env: 0.38, probe: 0.7, hemi: 0.38, sun: 2.8, exp: 1.12, bounce: 0.8, nb: 0.8, glare: 0.45, aoR: 1.4 },
+    high: { env: 0.38, probe: 0.62, hemi: 0.36, sun: 2.9, exp: 1.08, bounce: 0.85, nb: 0.8, glare: 0.5, aoR: 1.7 },
   };
   N.GV_INTERIOR = IN;
-  const BOUNCE = new T.Color('#f0cfa4'); // šilta atšvaitų spalva (medinės grindys, saulė)
+  const BOUNCE = new T.Color('#e4ded6'); // beveik neutrali: hemisferos „žemė“ dažo lubas – šilta spalva jas rudino (kritikas 4c9a) // šilta atšvaitų spalva (medinės grindys, saulė)
   const CEIL_DIM = new T.Color('#d6d3cc'); // be melsvo atspalvio (kritika R3: šiltas, neutralus vidus)
 
   P._gvInside = function () {
@@ -37,21 +37,31 @@
   };
   /** Medžiagų aplinkos šviesos daugiklis (vienkartinis perėjimas per sceną; bazinė reikšmė įsimenama, kitų pakeitimai gerbiami). */
   P._gvEnvScale = function (k) {
-    const seen = new Set();
+    const seen = new Set(), glass = new Set();
     this.scene.traverse((o) => {
       if (!o.material) return;
       const ms = Array.isArray(o.material) ? o.material : [o.material];
+      const ceil = o.userData && o.userData.part === 'ceil';
       for (const m of ms) {
+        if (ceil && m && m.userData && !m.userData.gvCeil) m.userData.gvCeil = true;
+        if (m && m.transparent && m.customProgramCacheKey && m.emissive && m.customProgramCacheKey() === 'fresnelGlass') glass.add(m);
         if (!m || seen.has(m) || m.envMapIntensity === undefined) continue;
         seen.add(m);
         const u = m.userData || (m.userData = {});
         if (u.gvE == null || Math.abs(m.envMapIntensity - u.gvEs) > 1e-6) u.gvE = m.envMapIntensity; // kas nors pakeitė – nauja bazė
-        const v = u.gvE * k;
+        // lubos: viduje dieną – neutrali kambario aplinka (zonde ir dangaus apačioje matyti grindys / žemė – lubos rudėtų)
+        if (m.userData.gvCeil) {
+          const ls = this.ls, neu = k < 1 && (!ls || ls.night < 0.3) ? this._gvNeutralEnv() : null;
+          if (neu) { if (!('gvEnv0' in u)) u.gvEnv0 = m.envMap; if (m.envMap !== neu.texture) m.envMap = neu.texture; }
+          else if ('gvEnv0' in u) { m.envMap = u.gvEnv0; delete u.gvEnv0; }
+        }
+        const v = u.gvE * k * (m.userData.gvCeil && k < 1 ? (this.gfxLevel === 'low' ? 1.2 : 0.9) : 1); // lubos (žiūri žemyn): neutralios aplinkos daugiau – atšvaitas nuo grindų, lubos šviesios
         if (m.envMapIntensity !== v) m.envMapIntensity = v;
         u.gvEs = v;
       }
     });
     this._gvEnvK = k;
+    this._gvGlass = glass;
   };
   /** Vidaus režimo taikymas pagal this._gv.k (0 – lauke, 1 – viduje). Kviečiamas po P _applyLight / setDaylight. */
   P._gvApply = function () {
@@ -67,16 +77,26 @@
     this.hemi.intensity = b.hemiI * (1 + (q.hemi - 1) * k * rk);
     // atšokusi šviesa: lubos ir apatinės pusės gauna šiltą atšvaitą proporcingai saulei; viršutinės – blankesnę kambario šviesą
     const sunK = clamp(b.sunI / 2.8, 0, 1) * day;
-    const gC = b.hemiG.clone().lerp(BOUNCE.clone().multiplyScalar(0.55 + 0.9 * sunK * q.bounce), k);
+    // atšokusi šviesa – kambario grindų spalvos atspalvis (≤ 30 %, kad lubos neparuduotų), stiprumas pagal saulę
+    const bc = g.floorC ? BOUNCE.clone().lerp(g.floorC, 0.3) : BOUNCE;
+    const gC = b.hemiG.clone().lerp(bc.clone().multiplyScalar(0.55 + 0.9 * sunK * q.bounce), k);
     const sC = b.hemiS.clone().lerp(CEIL_DIM.clone().multiplyScalar(0.75 + 0.25 * day), k * 0.8);
     this.hemi.color.copy(sC); this.hemi.groundColor.copy(gC);
     if (!this._moon) this.sun.intensity = b.sunI * (1 + (q.sun - 1) * k * day);
     const expK = 1 + (q.exp - 1) * k * (0.35 + 0.65 * day);
     this.renderer.toneMappingExposure = b.exp * expK;
-    const sky = this.envRT && this.scene.environment === this.envRT.texture;
+    const sky = (this.envRT && this.scene.environment === this.envRT.texture) || (this._gvNeu && this.scene.environment === this._gvNeu.texture);
+    if (g.sky !== sky) g.envStale = true; // lubų daugiklis priklauso nuo aplinkos rūšies
     g.sky = sky;
     const envK = 1 + ((sky ? q.env : q.probe) - 1) * k * (0.5 + 0.5 * day) * rk;
     if (Math.abs((this._gvEnvK || 1) - envK) > 1e-3 || g.envStale) { g.envStale = false; this._gvEnvScale(envK); }
+    // langai iš vidaus dieną – šviesūs (akinimas): stiklas šiek tiek šviečia, ACES / bloom jį išplečia kaip persišvietusį vaizdą lauke
+    const glare = k * day * clamp((b.sunI || 0) / 2.8, 0, 1) * (q.glare || 0);
+    (this._gvGlass || []).forEach((m) => {
+      if (m.userData.gvEm0 === undefined) m.userData.gvEm0 = { c: m.emissive.getHex(), i: m.emissiveIntensity };
+      if (glare > 0.01) { m.emissive.set('#fff6ea'); m.emissiveIntensity = glare; }
+      else { m.emissive.setHex(m.userData.gvEm0.c); m.emissiveIntensity = m.userData.gvEm0.i; }
+    });
     this.dirty = true;
   };
   // all – po setDaylight (saulė, spalvos); kitaip – tik tai, ką keičia P _applyLight (hemisferos stiprumas, ekspozicija)
@@ -117,7 +137,7 @@
     sc.updateProjectionMatrix();
     // bias pagal tekselio dydį: aštrus kraštas be „šešėlių spuogų“ (normalBias ~1,6 tekselio)
     const tx = (2 * R) / sun.shadow.mapSize.x;
-    sun.shadow.normalBias = Math.min(0.03, tx * IN.low.nb); sun.shadow.bias = -0.0002;
+    sun.shadow.normalBias = Math.min(0.03, tx * IN.low.nb); sun.shadow.bias = -0.0006;
     g.fitIn = true;
     sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
     sun.shadow.needsUpdate = true;
@@ -145,18 +165,23 @@
     // kambario langingumas – perskaičiuojamas tik pasikeitus kambariui
     if (inside) {
       const rm = this._gvRoom();
-      if (rm !== g.room) { g.room = rm; const nk = this._gvRoomK(rm); if (nk !== g.rk) { g.rk = nk; this._gvApply(); } }
+      if (rm !== g.room) {
+        g.room = rm;
+        const fm = rm && N.MAT && N.MAT[rm.floor];
+        try { g.floorC = fm && fm.color ? new T.Color(fm.color) : null; } catch (e) { g.floorC = null; }
+        g.rk = this._gvRoomK(rm); this._gvApply();
+      }
     }
     const tgt = inside ? 1 : 0;
     if (g.k !== tgt) {
       const was = g.k > 0.5;
       g.k = dt > 0 ? (Math.abs(tgt - g.k) < 0.02 ? tgt : g.k + (tgt - g.k) * Math.min(1, dt / 0.15)) : tgt;
       this._gvApply();
-      if ((g.k > 0.5) !== was) this._fitSun();
+      if ((g.k > 0.5) !== was) { this._gvShadowSide(g.k > 0.5); this._fitSun(); this._shC = null; }
       this.dirty = true;
     }
     // naujai įkeltos medžiagos (baldai, PBR tekstūros) – kas 1 s
-    const sky = this.envRT && this.scene.environment === this.envRT.texture;
+    const sky = (this.envRT && this.scene.environment === this.envRT.texture) || (this._gvNeu && this.scene.environment === this._gvNeu.texture);
     if (g.k > 0 && (now - (g.envT || 0) > 1000 || sky !== g.sky)) { g.envT = now; g.envStale = true; this._gvApply(); }
   };
   // perstačius sceną – medžiagos naujos
@@ -172,11 +197,11 @@
     return this.setDaylight({ hour: h });
   };
 
-  /* ---------- Vakaras: šviestuvų šešėliai (Vidutinė – artimiausias, Aukšta – 2 artimiausi; Žema – be) ----------
+  /* ---------- Vakaras: šviestuvų šešėliai (Žema – artimiausias 256 px, Vidutinė – artimiausias 512, Aukšta – 2 artimiausi 512) ----------
    * P (e3-grafika.js) šešėlį įjungia tik keičiant lygį, o šviestuvų šviesos sukuriamos vėliau (_setNight) – todėl naktį šešėlių nebūdavo.
    * Įjungiama iškart sukūrus šviesas (tas pats šeiderių perkompiliavimas, kaip naujoms šviesoms), žemėlapis 512, perpiešiamas tik
    * pasikeitus šviestuvui ar scenai. */
-  const LAMP_SH = { low: 0, med: 1, high: 2 };
+  const LAMP_SH = { low: 1, med: 1, high: 2 }; const LAMP_MAP = { low: 256, med: 512, high: 512 };
   P._gvLampShadows = function () {
     const n = LAMP_SH[this.gfxLevel] || 0, Ls = this.lampLights || [];
     let ch = false;
@@ -184,7 +209,7 @@
       const on = i < n;
       if (L.castShadow === on) return;
       L.castShadow = on; ch = true;
-      if (on) { L.shadow.mapSize.set(512, 512); L.shadow.bias = -0.002; L.shadow.normalBias = 0.02; L.shadow.camera.near = 0.45; /* šviestuvo gaubtas šešėlio nemeta */ L.shadow.autoUpdate = false; L.shadow.needsUpdate = true; }
+      if (on) { const ms = LAMP_MAP[this.gfxLevel] || 512; L.shadow.mapSize.set(ms, ms); if (L.shadow.map) { L.shadow.map.dispose(); L.shadow.map = null; } L.shadow.bias = -0.002; L.shadow.normalBias = 0.02; L.shadow.camera.near = 0.45; /* šviestuvo gaubtas šešėlio nemeta */ L.shadow.autoUpdate = false; L.shadow.needsUpdate = true; }
     });
     if (ch && this._recompile) this._recompile();
     return ch;
@@ -234,7 +259,7 @@
     try { return sn0.apply(this, arguments); } finally {
       q.near = s0.near; q.nearMap = s0.nearMap;
       const L = this.sunNear;
-      if (L && L.castShadow) { const tx = (2 * o.near) / L.shadow.mapSize.x, nb = tx * (IN[this.gfxLevel] || IN.med).nb; if (Math.abs(L.shadow.normalBias - nb) > 1e-5) { L.shadow.normalBias = nb; L.shadow.bias = -0.0002; L.shadow.needsUpdate = true; } }
+      if (L && L.castShadow) { const tx = (2 * o.near) / L.shadow.mapSize.x, nb = tx * (IN[this.gfxLevel] || IN.med).nb; if (Math.abs(L.shadow.normalBias - nb) > 1e-5) { L.shadow.normalBias = nb; L.shadow.bias = -0.0005; L.shadow.needsUpdate = true; } }
     }
   }; }
 
@@ -244,6 +269,7 @@
    * perskaičiuojama pagal a-tone.js bazes (Neutral 1,3 → ACES 1,0; viduje ÷1,0), scenos medžiagos neperkompiliuojamos. */
   { const po = P._post; if (typeof po === 'function') P._post = function () {
     const g = this._gv, tn = this.getTone ? this.getTone() : null, q = arguments[0];
+    { const pp = this._pp, u = pp && pp.aoP && pp.aoP.u && pp.aoP.u.nkRadK; if (u) u.value = g && g.k > 0.5 ? ((IN[this.gfxLevel] || IN.med).aoR || 1) : 1; }
     // SSAO kampuose viduje stipresnis (aplinkos šviesa silpnesnė, todėl kampų tamsinimas turi būti aiškesnis)
     if (g && g.k > 0.5 && q && q.ao > 0) { const ao0 = q.ao; q.ao = Math.min(0.95, ao0 + 0.2); try { return this._gvPostTone(po, arguments, tn); } finally { q.ao = ao0; } }
     return this._gvPostTone(po, arguments, tn);
@@ -329,6 +355,16 @@
    * pasus) AO silpninamas šviesiose vietose (tiesioginė šviesa): kampai ir tarpai po baldais tamsūs, dėmė lieka ryški. */
   { const pi = P._postInit; if (typeof pi === 'function') P._postInit = function () {
     const pp = pi.apply(this, arguments);
+    // SSAO spindulio daugiklis (viduje kampams – platesnis, švelnesnis tamsinimas)
+    const am = pp && pp.aoP && pp.aoP.m;
+    if (am && !am.userData.gvR) {
+      am.userData.gvR = true;
+      if (am.fragmentShader.includes('vec3 S = Pb + dir * radius * s;')) {
+        am.uniforms.nkRadK = pp.aoP.u.nkRadK = { value: 1 };
+        am.fragmentShader = am.fragmentShader.replace('uniform float radius;', 'uniform float radius; uniform float nkRadK;').replace('vec3 S = Pb + dir * radius * s;', 'vec3 S = Pb + dir * radius * nkRadK * s;').replace('float range = smoothstep(0.0, 1.0, radius / max(1e-4, abs(Pp.z - sz)));', 'float range = smoothstep(0.0, 1.0, radius * nkRadK / max(1e-4, abs(Pp.z - sz)));');
+        am.needsUpdate = true;
+      }
+    }
     const m = pp && pp.compP && pp.compP.m;
     if (m && !m.userData.gvAo) {
       m.userData.gvAo = true;
@@ -357,4 +393,97 @@
       return A > 0 ? clamp((wa / A) * 8, 0.6, 1) : 1;
     } catch (e) { return 1; }
   };
+
+  /* ---------- Šviesos plyšiai (kritikas 4c9a) ----------
+   * three.js šešėlių žemėlapį pagal nutylėjimą piešia galinėmis sienelėmis (shadowSide = BackSide). Viduje sienos vidaus paviršius,
+   * angų šlaitai ir sandūros tada turi tą patį gylį kaip šešėlio žemėlapis – ties kampais ir virš langų prasisunkia baltos šviesos
+   * linijos. Vidaus režime nepermatomi šešėlį metantys paviršiai piešiami abiem pusėmis (DoubleSide) – artimiausias saulei
+   * paviršius uždengia viską už jo. Tai tik šešėlių paso būsena (šeideriai neperkompiliuojami); išėjus – grąžinama. */
+  P._gvShadowSide = function (on) {
+    const seen = new Set();
+    this.scene.traverse((o) => {
+      if (!o.isMesh || !o.castShadow || !o.material) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (!m || seen.has(m) || m.transparent) continue;
+        seen.add(m);
+        const u = m.userData || (m.userData = {});
+        if (on) { if (!u.gvSS) { u.gvSS = { v: m.shadowSide }; m.shadowSide = T.DoubleSide; } }
+        else if (u.gvSS) { m.shadowSide = u.gvSS.v; delete u.gvSS; }
+      }
+    });
+    if (this.sun) this.sun.shadow.needsUpdate = true;
+    if (this.sunNear) this.sunNear.shadow.needsUpdate = true;
+    (this.lampLights || []).forEach((L) => { if (L.castShadow) L.shadow.needsUpdate = true; });
+  };
+  // perstačius sceną viduje – naujoms medžiagoms irgi
+  { const rb = P.rebuild; if (typeof rb === 'function') P.rebuild = function () { const r = rb.apply(this, arguments); if (this._gv && this._gv.k > 0.5) this._gvShadowSide(true); return r; }; }
+
+  /* ---------- Baltos lubos (kritikas 4c9a) ----------
+   * Lubos žiūri žemyn, todėl aplinkos šviesą (IBL) ima iš apatinės dangaus pusės – ji ruda (žemė, #8f8676), ir lubos atrodo rudos.
+   * Viduje dieną, kai aplinka – dangus (Žema / Vidutinė be zondo), naudojama neutrali „kambario“ aplinka: šviesios sienos ir lubos,
+   * šiek tiek šiltesnės grindys. Sukuriama vieną kartą (PMREM, kaip P dangaus aplinka). Naktį – dangaus (tamsi) aplinka. */
+  P._gvNeutralEnv = function () {
+    if (this._gvNeu !== undefined) return this._gvNeu;
+    try {
+      const es = new T.Scene();
+      const m = new T.ShaderMaterial({
+        side: T.BackSide, depthWrite: false,
+        vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'varying vec3 vP; void main(){ float y = vP.y; vec3 top = vec3(0.86, 0.85, 0.83), mid = vec3(0.80, 0.79, 0.77), flo = vec3(0.62, 0.56, 0.50); vec3 c = y > 0.0 ? mix(mid, top, smoothstep(0.0, 0.7, y)) : mix(mid, flo, smoothstep(0.0, 0.5, -y)); gl_FragColor = vec4(c, 1.0); }',
+      });
+      es.add(new T.Mesh(new T.SphereGeometry(50, 32, 16), m));
+      this._pm = this._pm || new T.PMREMGenerator(this.renderer);
+      this._gvNeu = this._pm.fromScene(es, 0.04);
+      m.dispose();
+    } catch (e) { console.warn('GRAFIKA-V aplinka', e); this._gvNeu = null; }
+    return this._gvNeu;
+  };
+  { const pe = P._probeEnv; if (typeof pe === 'function') P._probeEnv = function () {
+    const r = pe.apply(this, arguments);
+    const g = this._gv, ls = this.ls;
+    if (g && g.k > 0.5 && this.envRT && this.scene.environment === this.envRT.texture && (!ls || ls.night < 0.3)) {
+      const n = this._gvNeutralEnv();
+      if (n) this.scene.environment = n.texture;
+    } else if (this._gvNeu && this.scene.environment === this._gvNeu.texture && !(g && g.k > 0.5)) this.scene.environment = this.envRT ? this.envRT.texture : null;
+    return r;
+  }; }
+  { const d0 = P.dispose; P.dispose = function () { if (this._gvNeu) { this._gvNeu.dispose(); this._gvNeu = null; } return d0 ? d0.apply(this, arguments) : undefined; }; }
+
+  /* ---------- Matomas paros laiko slankiklis 3D vaizde (savininko prašymas) ----------
+   * Maža kortelė 3D vaizdo apačioje dešinėje: saulė / mėnulis, valanda, slankiklis 5:00–23:30. Telefone (≤ 700 px) nerodoma
+   * (ten – grafikos langelyje). Valanda sinchronizuojama su setDaylight (pvz. „saulė pro langus“ įėjus į kambarį). */
+  P._gvClockUI = function () {
+    if (this._gvClk !== undefined) return this._gvClk;
+    const host = document.getElementById('v3') || (this.renderer && this.renderer.domElement.parentElement);
+    if (!host || !this.setUserHour) return (this._gvClk = null);
+    const tt = (x) => (N.t ? N.t(x) : x);
+    const el = document.createElement('div');
+    el.id = 'v3clock';
+    el.className = 'gv-clock';
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', tt('Paros laikas'));
+    el.style.cssText = 'position:absolute;right:10px;bottom:10px;z-index:4;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.86);box-shadow:0 1px 4px rgba(0,0,0,.18);font:12px/1.2 system-ui,sans-serif;color:#222;pointer-events:auto';
+    el.innerHTML = `<span class="gv-ic" aria-hidden="true">☀</span><output class="gv-h" style="min-width:36px;font-variant-numeric:tabular-nums">14:00</output><input type="range" min="5" max="23.5" step="0.25" aria-label="${tt('Paros laikas (saulė, vakaras su šviestuvais)')}" title="${tt('Paros laikas: saulė pro langus, vakare – šviestuvai')}" style="width:120px">`;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    host.appendChild(el);
+    const inp = el.querySelector('input');
+    inp.addEventListener('input', () => { this.setUserHour(+inp.value); });
+    ['pointerdown', 'wheel', 'keydown', 'click'].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation()));
+    this._gvClk = el;
+    this._gvClockSync();
+    return el;
+  };
+  P._gvClockSync = function () {
+    const el = this._gvClk;
+    if (!el) return;
+    const d = this.daylight || { hour: 14 }, night = this.ls ? this.ls.night : 0;
+    el.hidden = (window.innerWidth || 1000) <= 700;
+    el.querySelector('.gv-h').textContent = fmtH(d.hour);
+    el.querySelector('.gv-ic').textContent = night > 0.5 ? '☾' : '☀';
+    const inp = el.querySelector('input');
+    if (document.activeElement !== inp) inp.value = d.hour;
+  };
+  { const sd = P.setDaylight; P.setDaylight = function () { const r = sd.apply(this, arguments); try { this._gvClockSync(); } catch (e) { /* UI dar nėra */ } return r; }; }
+  { const sp = P.setProject; if (typeof sp === 'function') P.setProject = function () { const r = sp.apply(this, arguments); try { this._gvClockUI(); this._gvClockSync(); } catch (e) { console.warn('GRAFIKA-V laikrodis', e); } return r; }; }
+  { const d0 = P.dispose; P.dispose = function () { if (this._gvClk) { this._gvClk.remove(); this._gvClk = undefined; } return d0 ? d0.apply(this, arguments) : undefined; }; }
 })();

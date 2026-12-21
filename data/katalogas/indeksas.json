@@ -5,13 +5,13 @@
    "failas": "aplinka-variantai.json",
    "kategorija": "aplinka",
    "tipas": "variantai",
-   "irasai": 56
+   "irasai": 60
   },
   {
    "failas": "aplinka.json",
    "kategorija": "aplinka",
    "tipas": "produktai",
-   "irasai": 37
+   "irasai": 253
   },
   {
    "failas": "baldai-variantai.json",
@@ -66,6 +66,18 @@
    "kategorija": "grindys",
    "tipas": "produktai",
    "irasai": 352
+  },
+  {
+   "failas": "inzinerija.json",
+   "kategorija": "inzinerija",
+   "tipas": "produktai",
+   "irasai": 173
+  },
+  {
+   "failas": "iranga.json",
+   "kategorija": "iranga",
+   "tipas": "produktai",
+   "irasai": 201
   },
   {
    "failas": "laiptai-variantai.json",
@@ -168,6 +180,12 @@
    "kategorija": "turekliai",
    "tipas": "produktai",
    "irasai": 15
+  },
+  {
+   "failas": "virtuves-priedai-variantai.json",
+   "kategorija": "virtuves-priedai",
+   "tipas": "variantai",
+   "irasai": 20
   },
   {
    "failas": "virtuves-priedai.json",

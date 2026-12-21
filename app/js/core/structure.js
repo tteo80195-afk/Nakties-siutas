@@ -623,7 +623,7 @@
   /** K3 (Kokybė: kolona per valgomojo stalą): kolonų vietos sijoje A–B – tik ten, kur sija kerta sieną ar pertvarą (arba ≤ 30 cm nuo jos)
    *  ir ne laisvame gyvenamojo kambario plote nė viename aukšte, kuriame kolona stovi (li ir žemesni iki pamato). Mažiausias kolonų
    *  skaičius, kad kiekviena sijos atkarpa ≤ maxSpan (godžiai – toliausia tinkama vieta). null – tinkamų vietų nėra. */
-  const LIVE = ['living', 'bedroom', 'kids', 'kitchen', 'dining', 'office'];
+  const LIVE = ['living', 'bedroom', 'kids', 'kitchen', 'dining', 'office', 'bath', 'wc', 'sauna']; // + šlapios patalpos (Interjeras: kolona vonioje per dušą)
   function colPlaces(p, li, A, B, clear, maxSpan) {
     const L = G.dist(A, B) || 1, u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], off = (L - clear) / 2, lv = lvls(p).filter((l) => l <= li);
     const nearWall = (l, xy) => N.levelGeom(p, l).walls.some((w) => w.kind !== 'fence' && G.proj(w.a, w.b, xy).d <= (w.t || 12) / 2 + 30);

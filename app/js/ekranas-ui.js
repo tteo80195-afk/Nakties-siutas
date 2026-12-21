@@ -199,6 +199,7 @@
     const up = lv.filter((l) => l.idx >= 0).length, dn = lv.filter((l) => l.idx < 0).length;
     const beds = rooms.filter((r) => /^(bedroom|kids|guest)$|miegam/i.test(String(r.type || '')) || /miegam/i.test(String(r.name || ''))).length;
     const picks = [];
+    if (N.Levels && N.Levels.mode && N.Levels.MODES) { const m = N.Levels.mode(p), ml = (N.Levels.MODES.find((x) => x[0] === m) || [])[1]; if (ml) picks.push([t('Kainos lygis'), t(ml)]); } // K: p.ui.quality
     picks.push([t('Aukštai'), up + (dn ? ' + ' + t('rūsys') + (dn > 1 ? ' ×' + dn : '') : '')]);
     picks.push([t('Patalpos'), rooms.length + (beds ? ' · ' + t('miegamieji') + ' ' + beds : '')]);
     const M = N.MAT || {}, ex = p.exterior || {}, rf = p.roof || {};
@@ -238,6 +239,7 @@
         <div class="ek-k-pr"><span>${esc(t('Kaina'))}</span><b>${esc(price)}</b>${S.lo != null ? `<small>${esc(t('tikėtinas intervalas su rizikomis'))}</small>` : ''}</div>
         <div><span>${esc(t('Statybos trukmė'))}</span><b>${esc(dur)}</b></div>
       </div>
+      ${N.Levels && N.Levels.switchHtml ? `<div class="ek-lv">${N.Levels.switchHtml(A.p)}</div>` : ''}
       <dl class="ek-picks">${S.picks.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       <div class="ek-act doc-top" data-doctop="1"><button class="btn pri" data-act="docsave">${esc(t('Išsaugoti'))}</button><button class="btn" data-act="docvers">${esc(t('Palyginti variantus'))}</button><button class="btn" data-act="xlsx" title="${esc(t('Excel: sąmata, kiekiai (pirkinių sąrašas), etapai'))}">${esc(t('Sąmata ir pirkinių sąrašas'))}</button></div>
     </section>`;
@@ -267,6 +269,127 @@
       return `${sum}<details class="ek-dl"><summary><b>${esc(t('Atsisiųsti'))}</b><span class="mu">${esc(t('PDF, brėžiniai, sąmata Excel, pirkinių sąrašas, 3D modeliai'))}</span></summary>${base}</details>`;
     };
   }
+
+  /* ---------- 5) Kokybės lygis (K: N.Levels, simui.js #lvsel) – matomas jungiklis po kainos juosta ----------
+     Logika – K: mygtukas nustato K <select id="lvsel"> reikšmę ir iššaukia jo „change“ (N.Levels.set, toast). Select'as perkeliamas
+     iš antraštės čia (antraštėje 1280 px jis išstumdavo „Atšaukti / Pagalba / Meniu“), lieka DOM'e (testai, AI agentai). */
+  function syncLv() {
+    const sel = $('#lvsel'), ps = $('#pstrip');
+    if (!sel || !ps || !N.Levels || !N.Levels.MODES) return;
+    let box = $('#ekLv');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ekLv'; box.className = 'eklv'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', t('Kokybės lygis'));
+      box.title = t('Kokybės lygis: Ekonomiškai / Optimaliai / Premium / Rinksiuosi pats – visi konstrukcijos mazgai perjungiami, kaina ir trukmė perskaičiuojamos');
+      box.innerHTML = `<span class="eklv-k">${esc(t('Lygis'))}</span><div class="eklv-b">${N.Levels.MODES.map(([k, l]) => `<button type="button" data-eklv="${k}" aria-pressed="false">${esc(t(l))}</button>`).join('')}</div>`;
+      box.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-eklv]'), sl = $('#lvsel');
+        if (!b || !sl) return;
+        sl.value = b.dataset.eklv;
+        sl.dispatchEvent(new Event('change', { bubbles: true }));
+        setTimeout(syncLv, 30);
+      });
+      ps.after(box);
+    }
+    if (sel.parentNode !== box) box.appendChild(sel);
+    const m = sel.value;
+    box.querySelectorAll('[data-eklv]').forEach((b) => { const on = b.dataset.eklv === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    const hide = !!(sel.hidden || ps.hidden);
+    if (box.hidden !== hide) { box.hidden = hide; placeUnderStrip(); }
+  }
+  E.syncLv = syncLv;
+
+  /* ---------- 7) Kritikas 31: apkeistas vaizdas (2D didelis, 3D langelyje) – 3D langelį galima suskleisti ir tempti;
+     planas kadruojamas taip, kad langelis nedengtų namo (N.Shell.planInsets). ---------- */
+  const swapOn = () => { const m = $('#main'); return !!(m && m.classList.contains('swap') && !m.classList.contains('walk')) && !phone(); };
+  function swapUI() {
+    const v3 = $('#v3');
+    if (!v3 || $('#ekSwFold')) return;
+    const f = document.createElement('button');
+    f.type = 'button'; f.id = 'ekSwFold'; f.className = 'ek-swf';
+    f.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>${esc(t('Suskleisti 3D'))}</span>`;
+    f.addEventListener('click', (e) => { e.stopPropagation(); setV3Min(!$('#main').classList.contains('ek-v3min')); });
+    v3.appendChild(f);
+    const rs = document.createElement('div');
+    rs.id = 'ekSwRs'; rs.className = 'ek-swrs'; rs.setAttribute('role', 'separator'); rs.tabIndex = 0;
+    rs.setAttribute('aria-label', t('Keisti 3D langelio dydį (tempkite arba rodyklės)')); rs.title = t('Tempkite, kad pakeistumėte 3D langelio dydį');
+    v3.appendChild(rs);
+    const Sh = () => N.Shell;
+    const done = () => { const S = Sh(), A = N.App; if (!S) return; S.apply(true); if (A && A.v3) A.v3.resize(); if (A && A.plan) A.plan.fit(); };
+    rs.addEventListener('pointerdown', (e) => {
+      const S = Sh(); if (!S || !S.ins) return;
+      e.preventDefault(); e.stopPropagation(); rs.setPointerCapture(e.pointerId); rs.classList.add('on');
+      const R = v3.getBoundingClientRect(), dx = R.right - e.clientX, dy = e.clientY - R.top;
+      const mv = (ev) => { S.ins.w = ev.clientX + dx - R.left; S.ins.h = R.bottom - (ev.clientY - dy); S.apply(false); const A = N.App; if (A && A.v3) A.v3.resize(); };
+      const up = () => { rs.classList.remove('on'); rs.removeEventListener('pointermove', mv); rs.removeEventListener('pointerup', up); rs.removeEventListener('pointercancel', up); done(); };
+      rs.addEventListener('pointermove', mv); rs.addEventListener('pointerup', up); rs.addEventListener('pointercancel', up);
+    });
+    rs.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: [40, 0], ArrowLeft: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key], S = Sh();
+      if (!d || !S || !S.ins) return;
+      e.preventDefault(); e.stopPropagation(); S.ins.w += d[0]; S.ins.h += d[1]; done();
+    });
+  }
+  function setV3Min(on) {
+    const m = $('#main'), f = $('#ekSwFold');
+    if (!m) return;
+    m.classList.toggle('ek-v3min', !!on);
+    if (f) { f.setAttribute('aria-expanded', String(!on)); f.title = on ? t('Išskleisti 3D langelį') : t('Suskleisti 3D langelį'); const sp = f.querySelector('span'); if (sp) sp.textContent = on ? t('3D vaizdas') : t('Suskleisti 3D'); f.querySelector('path').setAttribute('d', on ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'); }
+    try { if (N.LS) N.LS.set('nk-ek-v3min', on ? 1 : null); } catch (e) { /* privatus režimas */ }
+    const A = N.App;
+    setTimeout(() => { if (A && A.v3) A.v3.resize(); if (A && A.plan && A.p) A.plan.fit(); }, 30);
+  }
+  E.setV3Min = setV3Min;
+  function patchInsets() {
+    const Sh = N.Shell;
+    if (!Sh || Sh._ekIns || !Sh.planInsets) return;
+    Sh._ekIns = true;
+    const pi0 = Sh.planInsets;
+    Sh.planInsets = function () {
+      const r = pi0.apply(this, arguments);
+      if (!swapOn()) return r;
+      const cv = $('#cv'), v3 = $('#v3');
+      if (!cv || !v3) return r;
+      const C = cv.getBoundingClientRect(), V = v3.getBoundingClientRect();
+      if (!C.width || !V.width) return r;
+      const top = Math.max(r.t, 46), right = Math.max(r.r, 62);
+      const iw = V.right - C.left + 12, ih = C.bottom - V.top + 12; // 3D langelis – apačioje kairėje
+      const aR = (C.width - iw - right) * (C.height - top - 16), aA = (C.width - 16 - right) * (C.height - ih - top); // namas dešiniau arba virš langelio
+      return aR >= aA ? Object.assign({}, r, { l: Math.max(r.l, iw), t: top, r: right }) : Object.assign({}, r, { b: Math.max(r.b, ih), t: top, r: right });
+    };
+  }
+
+  /* ---------- 8) Kritikas 31: grįžus iš „Pirmu / Trečiu asmeniu“ – atkuriamas prieš tai atidarytas lapas (telefonas) ir 2D langelis ---------- */
+  function watchWalk() {
+    const m = $('#main');
+    if (!m) return;
+    let was = m.classList.contains('walk'), before = null;
+    new MutationObserver(() => {
+      const w = m.classList.contains('walk');
+      if (w === was) return;
+      was = w;
+      if (w) { before = { ms: document.body.dataset.ms || '', off: N.Shell && N.Shell.ins ? N.Shell.ins.off : null }; return; }
+      const b = before; before = null;
+      setTimeout(() => {
+        if (b && b.ms && phone() && N.Screens && !document.body.dataset.ms) N.Screens.sheet(b.ms);
+        const S = N.Shell, A = N.App;
+        if (b && S && S.ins && b.off === false && S.ins.off) S.setInset({ off: false }, false);
+        if (A && A.plan && A.p) { try { A.plan.fit(); } catch (e) { /* planas dar nepasiruošęs */ } }
+      }, 80);
+    }).observe(m, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  /* ---------- 9) Kritikas 31: įspėjimas kainos juostoje (#pwarn) – atskiroje eilutėje, kaina visada pilna; lygio juostelė ir skydelis – žemiau ---------- */
+  function placeUnderStrip() {
+    const ps = $('#pstrip'), m = $('#main');
+    if (!ps || !m || phone()) return;
+    const lv = $('#ekLv'), M = m.getBoundingClientRect(), P = ps.getBoundingClientRect();
+    if (!P.height) return;
+    let y = P.bottom - M.top + 6;
+    if (lv && !lv.hidden) { lv.style.top = Math.round(y) + 'px'; y += lv.getBoundingClientRect().height + 8; } else y += 2;
+    m.style.setProperty('--ek-pt', Math.round(y) + 'px');
+  }
+  E.placeUnderStrip = placeUnderStrip;
 
   /* ---------- paleidimas ---------- */
   function init() {
@@ -302,8 +425,13 @@
     });
     window.addEventListener('resize', () => { if (E._moreOn) setMore(false); });
     // N.Shell / N.App gali būti paruošti vėliau
+    swapUI(); patchInsets(); watchWalk();
+    try { if (N.LS && N.LS.get('nk-ek-v3min')) setV3Min(true); } catch (e) { /* */ }
+    { const ps = $('#pstrip'); if (ps && window.ResizeObserver) new ResizeObserver(() => placeUnderStrip()).observe(ps); }
+    setInterval(() => { syncLv(); placeUnderStrip(); }, 700); // K select'as kuriamas ir atnaujinamas per A.renderWallet – pigus sinchronizavimas
+    document.addEventListener('change', (e) => { if (e.target && e.target.id === 'lvsel') setTimeout(syncLv, 0); });
     let n = 0;
-    const iv = setInterval(() => { patchShell(); patchDocs(); if ((N.Shell && N.Shell._ek && N.App && N.App._ekDocs) || ++n > 50) clearInterval(iv); }, 100);
+    const iv = setInterval(() => { patchShell(); patchDocs(); patchInsets(); if ((N.Shell && N.Shell._ek && N.App && N.App._ekDocs) || ++n > 50) clearInterval(iv); }, 100);
   }
   patchShell();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

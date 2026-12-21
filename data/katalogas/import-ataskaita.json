@@ -7,6 +7,12 @@
    "praleista": 0,
    "stulpeliuNeatitikimas": 0
   },
+  "architektura.csv": {
+   "eilutes": 0,
+   "importuota": 0,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
   "baldai.csv": {
    "eilutes": 522,
    "importuota": 522,
@@ -31,6 +37,12 @@
    "praleista": 0,
    "stulpeliuNeatitikimas": 0
   },
+  "iranga.csv": {
+   "eilutes": 201,
+   "importuota": 201,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
   "langai.csv": {
    "eilutes": 106,
    "importuota": 106,
@@ -49,9 +61,81 @@
    "praleista": 0,
    "stulpeliuNeatitikimas": 0
   },
+  "produktai-aplinka-atramines.csv": {
+   "eilutes": 21,
+   "importuota": 21,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "produktai-aplinka-lauko-sviestuvai.csv": {
+   "eilutes": 41,
+   "importuota": 41,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "produktai-aplinka-terasos.csv": {
+   "eilutes": 30,
+   "importuota": 30,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
   "produktai-aplinka-trinkeles-bortai.csv": {
    "eilutes": 37,
    "importuota": 37,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "produktai-aplinka-tvoros.csv": {
+   "eilutes": 42,
+   "importuota": 42,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "produktai-aplinka-vartai.csv": {
+   "eilutes": 45,
+   "importuota": 45,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "produktai-aplinka-vejos-augalai.csv": {
+   "eilutes": 37,
+   "importuota": 37,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "produktai-inzinerija-grindinis-sildymas.csv": {
+   "eilutes": 22,
+   "importuota": 22,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "produktai-inzinerija-nuoteku-irenginiai.csv": {
+   "eilutes": 19,
+   "importuota": 19,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "produktai-inzinerija-rekuperatoriai.csv": {
+   "eilutes": 26,
+   "importuota": 26,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "produktai-inzinerija-saules-elektrines.csv": {
+   "eilutes": 32,
+   "importuota": 32,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "produktai-inzinerija-silumos-siurbliai.csv": {
+   "eilutes": 49,
+   "importuota": 49,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "produktai-inzinerija-suliniai.csv": {
+   "eilutes": 25,
+   "importuota": 25,
    "praleista": 0,
    "stulpeliuNeatitikimas": 0
   },
@@ -97,7 +181,7 @@
   },
   "laiptai": {
    "irasai": 9,
-   "tikri": 8,
+   "tikri": 9,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -133,7 +217,7 @@
   },
   "baldai": {
    "irasai": 387,
-   "tikri": 317,
+   "tikri": 319,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -157,7 +241,7 @@
   },
   "virtuves-priedai": {
    "irasai": 99,
-   "tikri": 0,
+   "tikri": 99,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -193,7 +277,7 @@
   },
   "grindys": {
    "irasai": 352,
-   "tikri": 196,
+   "tikri": 202,
    "sena": 0,
    "neraKainos": 31,
    "nepatikrinta": 12,
@@ -201,6 +285,18 @@
     106,
     113,
     98
+   ]
+  },
+  "iranga": {
+   "irasai": 201,
+   "tikri": 35,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 14,
+   "lygiai": [
+    59,
+    61,
+    81
    ]
   },
   "langai": {
@@ -252,20 +348,32 @@
    ]
   },
   "aplinka": {
-   "irasai": 37,
-   "tikri": 0,
+   "irasai": 253,
+   "tikri": 7,
    "sena": 0,
-   "neraKainos": 0,
-   "nepatikrinta": 37,
+   "neraKainos": 21,
+   "nepatikrinta": 246,
    "lygiai": [
-    11,
-    11,
-    11
+    78,
+    64,
+    79
+   ]
+  },
+  "inzinerija": {
+   "irasai": 173,
+   "tikri": 1,
+   "sena": 0,
+   "neraKainos": 2,
+   "nepatikrinta": 172,
+   "lygiai": [
+    55,
+    52,
+    58
    ]
   },
   "vonios-priedai": {
    "irasai": 47,
-   "tikri": 0,
+   "tikri": 37,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -289,7 +397,7 @@
   },
   "sviestuvai": {
    "irasai": 704,
-   "tikri": 208,
+   "tikri": 627,
    "sena": 0,
    "neraKainos": 71,
    "nepatikrinta": 0,

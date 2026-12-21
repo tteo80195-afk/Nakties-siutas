@@ -24,7 +24,11 @@
   const up = (s) => String(s || '').toUpperCase();
   const colsOf = (fb) => ((FABLE[fb] || {}).v || []).map((v) => [v[1].toLowerCase(), v[0]]);
   /** Antra spalva pagal pirmą (FABLE variantas). */
-  const col2 = (fb, c) => { const v = ((FABLE[fb] || {}).v || []).find((x) => up(x[1]) === up(c)); return (v && v[2]) || null; };
+  const col2 = (fb, c) => {
+    const t = TYPES.find((x) => x.fable === fb), SKD = N.SkDaiktai;
+    if (t && SKD && SKD.variantOf) { const v = SKD.variantOf(t.cat, c); if (v && v[2]) return v[2]; }
+    const v2 = ((FABLE[fb] || {}).v || []).find((x) => up(x[1]) === up(c)); return (v2 && v2[2]) || null;
+  };
   const fableOf = (cat) => (TYPES.find((t) => t.cat === cat) || {}).fable;
 
   /* ---------- medžiagos (talpykla; glTier – detalumo lygis) ---------- */
@@ -216,7 +220,8 @@
     });
     // terasinės lentos: N.MAT out-deck-* (FABLE grindys-terasine-lenta)
     const f = FABLE['grindys-terasine-lenta'];
-    if (f && N.MAT) f.v.forEach((v, i) => { const id = 'out-deck-fb' + (i + 1); if (!N.MAT[id]) N.MAT[id] = { id, group: 'out', name: 'Terasinė lenta – ' + v[0], short: v[0], tex: 'deck', color: v[1].toLowerCase(), price: 'APL-06', mult: /WPC/.test(v[0]) ? 1.25 : /Tik|Termo/.test(v[0]) ? 1.4 : 1, fable: 'grindys-terasine-lenta' }; });
+    const DECK_EXTRA = [['Termo pušis', '#8a5a34', 1.35], ['Termo uosis tamsus', '#5a3920', 1.45], ['Bambukas', '#c9a56a', 1.1], ['Garapa', '#9c6b3b', 1.5], ['Ipė', '#5b3c26', 1.8], ['WPC smėlio', '#c3ad8a', 1.25], ['WPC šviesiai pilka', '#a2a4a7', 1.25], ['WPC juoda', '#2a2b2d', 1.3], ['Akacija', '#b08a4e', 1.2], ['Senintas tikmedis', '#8f8374', 1.7]];
+    if (f && N.MAT) f.v.concat(DECK_EXTRA.map((e) => [e[0], e[1], null, e[2]])).forEach((v, i) => { const id = 'out-deck-fb' + (i + 1); if (!N.MAT[id]) Object.defineProperty(N.MAT, id, { enumerable: false, writable: true, configurable: true, value: { id, group: 'out', name: 'Terasinė lenta – ' + v[0], short: v[0], tex: 'deck', color: v[1].toLowerCase(), price: 'APL-06', mult: v[3] || (/WPC/.test(v[0]) ? 1.25 : /Tik|Termo/.test(v[0]) ? 1.4 : 1), fable: 'grindys-terasine-lenta' } }); });
     return true;
   }
   register();
@@ -253,7 +258,7 @@
     return best.q ? { x: best.q[0], y: best.q[1], rot: best.rot } : null;
   }
   function addNew(app, cat, variant) {
-    const t = TYPES.find((x) => x.cat === cat), def = N.ITEMS[cat];
+    const t = TYPES.find((x) => x.cat === cat.replace(/-[ep]$/, '')), def = N.ITEMS[cat];
     if (!t || !def) return { err: 'nežinomas tipas' };
     const s = spotFor(app.p, t, app.v3 && app.v3.env);
     if (!s) return { err: 'Sklype nėra laisvos vietos – sumažinkite kitus objektus arba pasirinkite mažesnį.' };
@@ -270,10 +275,10 @@
     let n = 0;
     (p.items || []).forEach((it) => {
       const def = N.ITEMS[it.cat]; if (!def || !def.outdoor || (it.level || 0) !== 0) return;
-      const dm = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, u = [Math.cos(a), Math.sin(a)];
-      if (def.model === 'sk-pergola' || def.model === 'pergola') {
+      const dm = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, u = [Math.cos(a), Math.sin(a)], mdl = (N.SkDaiktai && N.SkDaiktai.modelOf) ? N.SkDaiktai.modelOf(def) : def.model;
+      if (mdl === 'sk-pergola' || mdl === 'pergola') {
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const lx = sx * (dm.w / 2 - 7), ly = sz * (dm.d / 2 - 7); wd.boxes.push({ c: [it.x + lx * u[0] - ly * u[1], it.y + lx * u[1] + ly * u[0]], u, hw: 8, hd: 8, id: it.id + 'p' }); n++; }
-      } else if (BOXY[def.model] && dm.w >= 20) { wd.boxes.push({ c: [it.x, it.y], u, hw: dm.w / 2, hd: dm.d / 2, id: it.id }); n++; }
+      } else if ((BOXY[mdl] || (N.SkDaiktai.EXTRA_BOXY && N.SkDaiktai.EXTRA_BOXY[mdl])) && dm.w >= 20) { wd.boxes.push({ c: [it.x, it.y], u, hw: dm.w / 2, hd: dm.d / 2, id: it.id }); n++; }
     });
     wd.skBoxes = n;
     return n;
@@ -295,5 +300,5 @@
     const al = V._applyLevel; if (al) V._applyLevel = function () { const r = al.apply(this, arguments); try { applyTier(this); } catch (e) { console.error(e); } return r; };
     const rb = V.rebuild; V.rebuild = function () { const r = rb.apply(this, arguments); try { colliders(this); applyTier(this); this.dirty = true; } catch (e) { console.error('sklypo daiktai', e); } return r; };
   } }
-  N.SkDaiktai = { TYPES, FABLE, FX, add: addNew, spotFor, colliders, applyTier, register };
+  N.SkDaiktai = { TYPES, FABLE, FX, add: addNew, spotFor, colliders, applyTier, register, BOXY, kit: { mat, B, CY, SPH, lighten, up, GLOWS, WATER, col2 } };
 })();
