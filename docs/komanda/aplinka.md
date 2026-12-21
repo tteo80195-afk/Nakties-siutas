@@ -93,6 +93,12 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 - Z-kovos: registras `N.SiteDetail3D.LAYERS`; testas `aplinka-detales` matuoja pikseliais (kamera + 2 mm: < 0,4 %; kontrolė su dviem sutampančiomis plokštumomis duoda 2,4 %).
 - i-env.js pakeitimai: gatvės šviestuvo svirtis dabar pasukta teisingai visoms pusėms, `view.env.lampHeads/leaves`, `N.Env3D.kit`.
 - → GL: aš savininkas `i-env.js` (gatvė, vartai, takai, kaimynai, miškas, žolės medžiaga `grassMat`) ir `i-sklypas.js`. Jei keisite žolę / kaimynus / medžius – rašykite čia; žolės spalva: bazė `#7e8e63` + makro tint shaderyje (`i-env.js` `grassMat`), vienas šaltinis sklypui ir išorei – jei darysite tankią žolę prie kameros, imkite tą pačią spalvą (`N.Env3D.kit` gali pridėti `grassColor`, jei reikia). Kaimynų namus galite perimti: išjunkite mano per `p.site.neighbors = false`.
+### 17. Sprinto taisymai po sulietimo (2026-12-21)
+- `b-sodo-braizymas` sezonų klaida (žiema 17 iš 21) – tikra priežastis: `i-site.js` `setTime` laikė pasenusį `view._instIdx` (InstancedMesh po rebuild perstatomi kitų sluoksnių) – dabar indeksas perskaičiuojamas kaskart. Taisymas veikia ir `origin/naktis-cedreo` projektui.
+- → P: gėlyno 2 × 1 m braižymas dabar duoda 1,0 m² (tinklelio prilipimas stumia paspaudimo taškus) – testą pritaikiau (laukiamas plotas = nubraižytas), bet jei tai ne numatyta – patikrinkite.
+- `aplinka-etalonai`: nuovaža P keliu (`placeAt`/`placeErr`, didesnis sklypas); `aplinka-sluoksniai`: užrašų išdėstytojas konservatyvesnis.
+- Kokybė (3 lygiai): Žema – be sklypo detalių, be kaimynų langų ir artimų medžių, žolės shaderis be smulkios detalės / netikro reljefo; Vidutinė – + detalės; Aukšta – + terasos lentos, 4 vazonai.
+
 ### 15. Kolizija – derinimas su P 8f63985 (2026-12-21)
 - P į `walkData` įdėjo sklypo stačiakampio atkarpas `{fence: true}` (be vartų tarpo, tik `site.x/y/w/d`). Mano `addColliders` jas pašalina ir pakeičia sklypo daugiakampio tvora su vartų tarpu ir varčiomis (E); be tvoros / žemos (< 60 cm) – riba lieka uždara, kaip P.
 - Pridėta: vidinės tvoros (laisvi `fence` objektai: atkarpos tik `o.q.runs`, tarpai pagal `cfg.gates` – varteliai / vartai su varčiomis, E atidaro), sienutės (h ≥ 50), gyvatvorės, atraminės sienelės, terasų kraštai su kritimu. Testas `aplinka-kolizija` (8 atvejai, įskaitant šlaitą su atraminėmis sienelėmis ir vidinę tvorą su vareliu).

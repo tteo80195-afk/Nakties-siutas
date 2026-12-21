@@ -63,7 +63,7 @@ srv.listen(0, async () => {
   ok(Bn && Bn.moved > 20, 'šiukšlių konteineris – kliūtis ėjimo režime (išstumta ' + (Bn && Math.round(Bn.moved)) + ' cm)');
 
   // p.site.detail3d = false
-  const Off = await pg.evaluate(async () => { N.App.p.site.detail3d = false; N.App.commit(); await new Promise((r) => setTimeout(r, 400)); let n = 0; N.App.v3.root.children.forEach((o) => { if (o.userData && o.userData.gl) n++; }); delete N.App.p.site.detail3d; return n; });
+  const Off = await pg.evaluate(async () => { N.App.p.site.detail3d = false; N.App.commit(); await new Promise((r) => setTimeout(r, 400)); let n = 0; N.App.v3.root.children.forEach((o) => { if (o.userData && o.userData.gl && /^det-/.test(o.userData.part)) n++; }); delete N.App.p.site.detail3d; return n; });
   ok(Off === 0, 'p.site.detail3d=false: detalių nėra');
 
   // z-kovų registras: dviem sluoksniams, kurių aukštis skiriasi < 2 mm, polygonOffset turi skirtis

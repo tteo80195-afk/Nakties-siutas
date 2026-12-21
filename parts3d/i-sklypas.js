@@ -36,6 +36,7 @@
       if (on) o.layers.set(0); else o.layers.set(HIDDEN);
       o.traverse((c) => { if (c !== o) { if (on) c.layers.set(0); else c.layers.set(HIDDEN); } });
     });
+    if (N.Env3D && N.Env3D.grassQ) N.Env3D.grassQ(lv);
     view.dirty = true;
   }
 
@@ -248,7 +249,7 @@
 
   P.rebuild = function (...a) {
     const r = _rebuild.apply(this, a);
-    try { build(this); this.dirty = true; } catch (e) { console.error('3D sklypo detalės', e); }
+    try { build(this); applyLevel(this); this.dirty = true; } catch (e) { console.error('3D sklypo detalės', e); }
     return r;
   };
   // kokybės lygio pakeitimas – be perstatymo
