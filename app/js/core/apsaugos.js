@@ -163,6 +163,14 @@
   };
 
   /** Persidengimo plotas (cm², apytiksliai tinkleliu) su kita to paties aukšto vidaus patalpa; grąžina tą patalpą, jei > 1 m². */
+  /** Dviejų daugiakampių persidengimo plotas (cm², atrankos tinkleliu). */
+  function stackArea(A, B) {
+    const a = G().bbox(A), b = G().bbox(B), x0 = Math.max(a.x0, b.x0), x1 = Math.min(a.x1, b.x1), y0 = Math.max(a.y0, b.y0), y1 = Math.min(a.y1, b.y1);
+    if (x1 - x0 < 5 || y1 - y0 < 5) return 0;
+    const st = Math.max(5, Math.min(x1 - x0, y1 - y0) / 16); let n = 0;
+    for (let x = x0 + st / 2; x < x1; x += st) for (let y = y0 + st / 2; y < y1; y += st) if (G().inPoly([x, y], A) && G().inPoly([x, y], B)) n++;
+    return n * st * st;
+  }
   function overlapWith(p, r) {
     const bb = G().bbox(r.pts), A = G().absArea(r.pts);
     if (A < 2e4) return null;
@@ -245,6 +253,17 @@
         out.push({ kind: 'item', id: it.id, code: 'site', msg: tr('„{n}“ išeina už sklypo ribų.', { n: nm }) });
       }
     });
+    // Aruodo testas (kritikas 31, 10): dvi to paties tipo lauko zonos viena ant kitos (terasa ant terasos, trinkelės ant trinkelių) – įspėjimas
+    try {
+      const outs = p.rooms.filter((r) => r && Array.isArray(r.pts) && r.pts.length >= 3 && isOut(r));
+      outs.forEach((r, i) => {
+        for (let j = 0; j < i; j++) {
+          const q = outs[j]; if (q.type !== r.type) continue;
+          const a = stackArea(r.pts, q.pts);
+          if (a > 0.5e4) { out.push({ kind: 'room', id: r.id, code: 'stack', msg: tr('„{n}“ uždėta ant „{m}“ – {a} m² dengiasi ir būtų skaičiuojama du kartus. „Pataisyti“ perstums ją šalia.', { n: rName(r), m: rName(q), a: fmt(a / 1e4, 1) }) }); break; }
+        }
+      });
+    } catch (e) { console.warn('lauko zonų persidengimas', e); }
     // Aruodo testas (1): šlaite garažo vartai pakibę virš žemės ar įkasti – aiškus įspėjimas; „Pataisyti“ – garažo grindys pagal žemę prie vartų
     try {
       garageDoorGaps(p).forEach((x) => {
@@ -356,6 +375,18 @@
       return r.pts.length >= 3;
     }
     if (iss.code === 'apart') return attach(p, r, sameLevel(p, r).map((q) => q.pts));
+    if (iss.code === 'stack') { // lauko zona perstumiama šalia to paties tipo zonų (liečiasi kraštu): ne ant namo, sklype
+      const others = p.rooms.filter((q) => q !== r && q && Array.isArray(q.pts) && q.pts.length >= 3 && isOut(q) && q.type === r.type).map((q) => q.pts);
+      const house = p.rooms.filter((q) => q && Array.isArray(q.pts) && q.pts.length >= 3 && !isOut(q) && (q.level || 0) === 0).map((q) => q.pts), site = sitePoly(p), rb = G().bbox(r.pts);
+      const okAt = (dx, dy) => { const P = shift(r.pts, dx, dy); return !others.some((Q) => stackArea(P, Q) > 100) && !house.some((Q) => stackArea(P, Q) > 100) && (!site || P.every((q) => inAny(q, [site], LIM.siteTol))); };
+      const cand = [];
+      others.concat(house).forEach((Q) => { const qb = G().bbox(Q); cand.push([qb.x1 - rb.x0, 0], [qb.x0 - rb.x1, 0], [0, qb.y1 - rb.y0], [0, qb.y0 - rb.y1]); });
+      cand.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+      const sh = cand.find((c) => okAt(c[0], c[1]));
+      if (!sh) return false;
+      r.pts = shift(r.pts, Math.round(sh[0]), Math.round(sh[1]));
+      return true;
+    }
     if (iss.code === 'overlap') { // artimiausia vieta, kur kambarys nesidengia su kitais (liečiasi kraštu – bendra siena)
       const others = sameLevel(p, r).map((q) => q.pts), bb = G().bbox(r.pts);
       const inner = samples(r.pts, true).filter((q) => G().inPoly(q, r.pts) && edgeDist(q, r.pts) > 15);
