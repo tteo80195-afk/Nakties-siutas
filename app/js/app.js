@@ -1196,6 +1196,7 @@
         <div class="types">${order.map((k) => `<button class="ty${r.type === k ? ' on' : ''}" data-settype="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${k === 'hall' ? 'Prieškambaris / holas' : N.ROOM_TYPES[k].name}</button>`).join('')}</div></div>`; // P5: šablonų „Holas“ – tas pats tipas
       if (N.Norms && !out) h += N.Norms.ui.roomInfo(this, r); // šviesa, langų kryptys, aukštis po šlaitu
       if (N.Span && N.Span.roomPanelHTML && !out) h += N.Span.roomPanelHTML(this, r); // V2-E5: perdangos plokščių kryptis
+      if (N.Arch && N.Arch.roomPanelHTML) h += N.Arch.roomPanelHTML(this, r); // VISKAS NAMUOSE / Architektūra: dvigubas aukštis, antresolė (p-architektura.js)
       h += this.finishBlock(r, this.step !== 'finish');
       if (N.CatUI && N.CatUI.furnishBlock) h += N.CatUI.furnishBlock(this, r);
       if (!out && !this.locked) h += `<div class="row"><button class="btn sm" data-act="splitv" title="Padalinti vertikalia siena per vidurį">Padalinti ⫼</button><button class="btn sm" data-act="splith" title="Padalinti horizontalia siena per vidurį">Padalinti ☰</button></div>`;
@@ -2362,6 +2363,7 @@
       if (b.dataset.spanbear != null && N.Span && this.sel && this.sel.wall) return N.Span.toggleBear(this, this.sel.wall); // T34: laikanti siena / pertvara
       if (N.QBasis && N.QBasis.click(this, b)) return;
       if (N.Attic && N.Attic.ui.click(this, b)) return;
+      if (N.Arch && N.Arch.click && N.Arch.click(this, b)) return; // p-architektura.js
       if (N.FurnCheck && N.FurnCheck.click(this, b)) return;
       if (b.dataset.lks && N.Survey && N.Survey.coords) return N.Survey.coords(this);
       if (N.CatUI && N.CatUI.click(this, b)) return;
@@ -2493,6 +2495,7 @@
         if (m == null || m <= 0 || !isFinite(m)) { this.fieldNote = { room: o.id, id, msg: N.t('Įveskite skaičių metrais, pvz. 4,5.') }; this.renderPanel(); return; }
         return this.fitRoomSize(o, ax, m, id); // K1, P2, P3: sustabdoma ties riba, priežastis – prie lauko
       }
+      if ((id === 'f-mezzd' || id === 'f-flooroff') && N.Arch && N.Arch.input) { if (!this.locked) N.Arch.input(this, el); return; } // antresolės gylis (p-architektura.js)
       if (id === 'f-ceilh' && o && this.sel.kind === 'room') { // E13b: patalpos lubų aukštis (≤ aukšto); tuščia – kaip aukšto
         const H = (N.getLevel(p, o.level) || {}).height || 280, c = Math.round(+el.value);
         if (!el.value || !(c > 0) || c >= H) { if (c > H) this.toast(N.t('Lubos negali būti aukščiau už aukštą ({h} cm). Aukštesnėms luboms viršutiniame aukšte virš patalpos nubraižykite „Tuštumą (antresolę)“.', { h: H })); delete o.ceilH; }

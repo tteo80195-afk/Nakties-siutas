@@ -449,10 +449,11 @@
       // E13b (b5-erdves.js): tuštuma – be grindų ir perdangos (lieka tik lubos aukščiau); neįrengta pastogė – tik perdanga, be apdailos ir lubų
       const isV = N.isVoid && N.isVoid(r), isA = N.isAttic && N.isAttic(r);
       if (isV) { buildVoidCeil(ctx, li, r, L, z0, pick); continue; }
+      const fo = N.Arch && N.Arch.floorOff ? N.Arch.floorOff(p, r) : 0; // pusės aukšto lygiai (p-architektura.js): grindys +/− fo cm
       // apdaila
       if (!isA) {
         // (a) z-fighting: kilimai ir kiti daiktai guli tame pačiame aukštyje (+12 mm) – grindų apdaila pastumiama gilyn keliais gylio žingsniais
-        const fin = new T.Mesh(flatGeo(r.pts, M(z0) + 0.012, hb), floorMat(floorMatId(r)));
+        const fin = new T.Mesh(flatGeo(r.pts, M(z0 + fo) + 0.012, hb), floorMat(floorMatId(r)));
         fin.receiveShadow = true;
         Object.assign(fin.userData, { stage: 'interior', level: li, part: 'floor', pick, disposable: true });
         root.add(fin); ctx.pick.set(r.id, fin);
@@ -462,6 +463,7 @@
       if (li === 0) { y0 = -0.3; y1 = 0.0; st = 'found'; }
       else if (li < 0) { y0 = M(z0) - 0.25; y1 = M(z0); st = 'found'; }
       else { y0 = M(z0 - (prev.slab || 30)); y1 = M(z0); st = 'slab:' + li; }
+      if (fo < 0) { y0 += M(fo); y1 += M(fo); } // nuleistos grindys – pagrindas žemiau (podiumas / sienų juosta – b6-architektura.js)
       const sl = new T.Mesh(slabGeo(r.pts, y0, y1, li > 0 ? hb : rh), matOf('raw-slab'));
       sl.receiveShadow = true; sl.castShadow = li > 0;
       Object.assign(sl.userData, { stage: st, level: li, part: 'slab', pick, disposable: true });
@@ -480,6 +482,7 @@
       Object.assign(ce.userData, { stage: 'interior', level: li, part: 'ceil', disposable: true });
       root.add(ce);
     }
+    if (N.Arch && N.Arch.hasSplit && N.Arch.hasSplit(p)) safe(() => buildSplit(ctx, li), 'pusės aukšto lygiai ' + li); // b6-architektura.js
   }
 
   /* ---------- Lauko zonos ---------- */

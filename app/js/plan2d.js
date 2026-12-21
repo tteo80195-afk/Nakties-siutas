@@ -265,6 +265,13 @@
       }
       out += s + '</g>';
     });
+    // pusės aukšto lygiai: pakopos prie durų (p-architektura.js)
+    if (N.Arch && N.Arch.flights) N.Arch.flights(p, li).forEach((f) => {
+      const q = N.Arch.flightPts(f), P = (al, ac) => [f.c[0] + f.u[0] * al + f.n[0] * ac, f.c[1] + f.u[1] * al + f.n[1] * ac];
+      let g = `<polygon points="${q.map((v) => v.join(',')).join(' ')}" style="fill:#f4efe6;stroke:#6b6b6b;stroke-width:1;vector-effect:non-scaling-stroke"/>`;
+      for (let k = 1; k < f.steps; k++) { const A1 = P(-f.w / 2, f.t / 2 + k * f.tread), B1 = P(f.w / 2, f.t / 2 + k * f.tread); g += `<line x1="${A1[0]}" y1="${A1[1]}" x2="${B1[0]}" y2="${B1[1]}" style="stroke:#6b6b6b;stroke-width:1;vector-effect:non-scaling-stroke"/>`; }
+      out += `<g class="arch-steps" data-steps="${f.steps}">${g}</g>`;
+    });
     // daiktai
     const items = p.items.filter((it) => it.level === li);
     items.sort((a, b) => (N.ITEMS[a.cat] && N.ITEMS[a.cat].model === 'rug' ? -1 : 0) - (N.ITEMS[b.cat] && N.ITEMS[b.cat].model === 'rug' ? -1 : 0));
@@ -310,7 +317,7 @@
         const showArea = bb.h * s > k * (name2 ? 4.3 : 3);
         // P4 (I prašymas): etiketė – į laisvą nuo baldų vietą (N.labelSpot, autofurnish.js), kad nelįstų ant baldų ir laiptų
         if (N.labelSpot) { const twp = Math.max(tw(name, k), name2 ? tw(name2, k) : 0, 6 * 0.58 * k), thp = k * ((name2 ? 3.4 : 2.4) + (showArea ? 1.2 : 0)); const q = N.labelSpot(p, r, twp / s, thp / s); if (q) c = q; }
-        out += `<text class="lb" x="${c[0]}" y="${c[1] - (name2 ? fs(k * 0.6) : 0)}" style="font-size:${fs(k)}px"><tspan x="${c[0]}" font-weight="600">${esc(name)}</tspan>${name2 ? `<tspan x="${c[0]}" dy="${fs(k * 1.15)}" font-weight="600">${esc(name2)}</tspan>` : ''}${showArea ? `<tspan x="${c[0]}" dy="${fs(k * 1.25)}" class="mu2">${f1(area)} m²</tspan>` : ''}</text>`;
+        out += `<text class="lb" x="${c[0]}" y="${c[1] - (name2 ? fs(k * 0.6) : 0)}" style="font-size:${fs(k)}px"><tspan x="${c[0]}" font-weight="600">${esc(name)}</tspan>${name2 ? `<tspan x="${c[0]}" dy="${fs(k * 1.15)}" font-weight="600">${esc(name2)}</tspan>` : ''}${showArea ? `<tspan x="${c[0]}" dy="${fs(k * 1.25)}" class="mu2">${f1(area)} m²${N.Arch && r.floorOff && N.Arch.floorOff(p, r) ? ' · ' + (N.Arch.floorOff(p, r) > 0 ? '+' : '−') + (Math.abs(N.Arch.floorOff(p, r)) / 100).toFixed(2).replace('.', ',') + ' m' : ''}</tspan>` : ''}</text>`;
       });
     }
     return out;

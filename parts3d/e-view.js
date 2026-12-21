@@ -815,6 +815,7 @@
           return { y: GY(p, x, y), level };
         }
       }
+      if (N.Arch && N.Arch.floorAtCm) { const fo = N.Arch.floorAtCm(p, level, x, y); if (fo) return { y: z + M(fo), level }; } // pusės aukšto lygiai ir pakopos (p-architektura.js)
       return { y: z, level };
     }
     _collide(x, y, level) {
