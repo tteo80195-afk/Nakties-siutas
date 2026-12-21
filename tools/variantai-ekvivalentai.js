@@ -61,7 +61,7 @@ function susiek(r, cands, N) {
         const dd = (c) => { const sz = lau(c).size || [800, 400]; return Math.abs(sz[0] - (W || 800)) + Math.abs(sz[1] - (H || 400)); };
         return a.length ? a.reduce((b, c) => (!b || dd(c) < dd(b) ? c : b), null) : null;
       }
-      const T2 = /kubil|spa\b|dzakuz/.test(T) ? ['Lauko kubilas', 'Kubilas / SPA'] : /pirtis/.test(T) ? ['Lauko pirtis (namelis)'] : /pergol|pavesin|siltnam/.test(T) ? ['Pergola / pavėsinė'] : /gult/.test(T) ? ['Gultai'] : /dusas/.test(T) ? ['Lauko dušas'] : /kepsin|lauko virtuv/.test(T) ? ['Lauko virtuvė su kepsnine'] : /terasin/.test(T) ? ['Terasinės lentos'] : /trinkel/.test(T) ? ['Trinkelės ir dangos'] : /sviestuv|apsviet/.test(T) ? ['Lauko šviestuvai'] : null;
+      const T2 = /augalai ir veja/.test(T) ? null : /terasin|wpc|kietmedis|termo mediena/.test(T) ? ['Terasinės lentos'] : /trinkel|plytel|bordiur|bortai|klinker|grindinio plokste/.test(T) ? ['Trinkelės ir dangos'] : /kubil|spa\b|dzakuz/.test(T) ? ['Lauko kubilas', 'Kubilas / SPA'] : /pirtis/.test(T) ? ['Lauko pirtis (namelis)'] : /pergol|pavesin|siltnam|stogine terasai|zieman|veranda/.test(T) ? ['Pergola / pavėsinė'] : /gult/.test(T) ? ['Gultai'] : /dusas/.test(T) ? ['Lauko dušas'] : /kepsin|lauko virtuv/.test(T) ? ['Lauko virtuvė su kepsnine'] : /terasin/.test(T) ? ['Terasinės lentos'] : /trinkel/.test(T) ? ['Trinkelės ir dangos'] : /sviestuv|apsviet|prozektor|stulpelis|led juosta/.test(T) ? ['Lauko šviestuvai'] : null;
       if (!T2) return null;
       const a = [].concat(...T2.map(tipoCands));
       return a.length ? best(a, r, 0.5) : null;

@@ -124,6 +124,13 @@ function klasifikuok0(fmt, r) {
   if (fmt === 'S') return { kategorija: 'sviestuvai', tipas: r['tipas'] };
   if (fmt === 'B') {
     const inz = /^inzinerija/.test(norm(r['kategorija'])), tp = r['tipas'] || r['kategorija'];
+    if (!inz) {   // kiemo elementai (terasos, trinkelės / bortai, lauko šviestuvai, vejos ir augalai) – į `kiemas`; tvoros, vartai, atraminės sienos lieka `aplinka`
+      const kt = norm(r['kategorija']);
+      if (/terasos/.test(kt)) return { kategorija: 'kiemas', tipas: 'Terasinės lentos ir plytelės – ' + tp };
+      if (/trinkel|bortai|borteliai/.test(kt)) return { kategorija: 'kiemas', tipas: 'Trinkelės ir bortai – ' + tp };
+      if (/lauko sviestuv/.test(kt)) return { kategorija: 'kiemas', tipas: 'Lauko šviestuvai – ' + tp };
+      if (/vejos|augalai/.test(kt)) return { kategorija: 'kiemas', tipas: 'Augalai ir veja – ' + tp };
+    }
     return { kategorija: inz ? (/oras-vanduo|oras-oras|gruntas-vanduo|geoterm|sildymo|kolektor|termostat|katil|radiator|hibridin|kaupikl/.test(norm(tp + ' ' + r['kategorija'])) && !/rekuperat|nuotek|valymo|ziedas|septik|saules|dangtis|siurbline/.test(norm(tp)) ? 'sildymas' : 'inzinerija') : 'aplinka', tipas: tp };
   }
   if (fmt === 'M') return /stogo danga/.test(norm(r['grupe'])) ? { kategorija: 'stogai', tipas: r['grupe'] } : { kategorija: 'medziagos', tipas: r['grupe'] };
@@ -132,7 +139,7 @@ function klasifikuok0(fmt, r) {
   if (sr === 'garazo vartai') return { kategorija: 'durys', tipas: r['kategorija'] };
   if (sr === 'architektura') {
     if (/turekl/.test(k)) return { kategorija: 'turekliai', tipas: r['kategorija'] };
-    if (/stogine|pergol|zieman|veranda|stiklinta pavesine|sodas/.test(k)) return { kategorija: 'aplinka', tipas: r['kategorija'] };
+    if (/stogine|pergol|zieman|veranda|stiklinta pavesine|sodas/.test(k)) return { kategorija: 'kiemas', tipas: r['kategorija'] };
     if (/^stogo danga|plokscio stogo danga/.test(k)) return { kategorija: 'stogai', tipas: r['kategorija'] };
     if (/^fasado siltin/.test(k)) return { kategorija: 'medziagos', tipas: r['kategorija'] };   // šilumos izoliacija – ne matomas fasado variantas
     if (/^fasado/.test(k)) return { kategorija: 'fasadai', tipas: r['kategorija'] };

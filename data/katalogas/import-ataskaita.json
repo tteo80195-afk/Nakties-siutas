@@ -245,16 +245,16 @@
     91
    ]
   },
-  "aplinka": {
-   "irasai": 326,
-   "tikri": 57,
+  "kiemas": {
+   "irasai": 212,
+   "tikri": 53,
    "sena": 0,
-   "neraKainos": 24,
-   "nepatikrinta": 260,
+   "neraKainos": 23,
+   "nepatikrinta": 150,
    "lygiai": [
-    119,
-    79,
-    97
+    66,
+    52,
+    64
    ]
   },
   "stogai": {
@@ -387,6 +387,18 @@
     16,
     22,
     28
+   ]
+  },
+  "aplinka": {
+   "irasai": 114,
+   "tikri": 4,
+   "sena": 0,
+   "neraKainos": 1,
+   "nepatikrinta": 110,
+   "lygiai": [
+    26,
+    37,
+    41
    ]
   },
   "sildymas": {
