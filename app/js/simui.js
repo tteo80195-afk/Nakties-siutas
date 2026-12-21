@@ -641,7 +641,7 @@
         if (L.length) h += `<h4 style="margin:12px 0 2px">${t('Konstrukcijų sluoksniai')}</h4><table class="ovt"><thead><tr><th>${t('Elementas')}</th><th>${t('Sluoksnis')}</th><th style="text-align:right">${t('Storis, mm')}</th><th style="text-align:right">${t('Plotas, m²')}</th><th style="text-align:right">${t('Tūris, m³')}</th></tr></thead><tbody>${L.map((r) => `<tr><td>${esc(r.element || '')}</td><td>${esc(r.layer || '')}</td><td style="text-align:right">${r.thickness != null ? fN(r.thickness, 0) : ''}</td><td style="text-align:right">${r.area != null ? fN(r.area, 1) : ''}</td><td style="text-align:right">${r.volume != null ? fN(r.volume, 2) : ''}</td></tr>`).join('')}</tbody></table>`;
       } catch (x) { /* sluoksnių API klaida – žiniaraštis be jų */ }
     }
-    return h || `<p class="mu">${t('Sąmatos eilučių nėra')}</p>`;
+    return h ? `<p><button type="button" class="btn sm" data-bpcsv="mat">CSV</button></p>` + h : `<p class="mu">${t('Sąmatos eilučių nėra')}</p>`;
   };
   /** Darbo valandos ir brigados pagal statybos etapus (iš grafiko: valandos, brigada, trukmė). */
   B.labHtml = function (m) {
@@ -687,7 +687,7 @@
   };
   B.buyHtml = function (m) {
     const B2 = B.buy(m); let tot = 0;
-    return B2.map((x) => { tot += x.total; return `<h4 style="margin:10px 0 2px">${esc(t(x.stage))} <span class="mu">${t('užsakyti iki {o} (pristatymas ≈ {l} d.), darbai prasideda {s}', { o: dStr(x.order), l: x.lead, s: dStr(x.start) })}</span></h4><table class="ovt"><tbody>${x.rows.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(t(r.name))}</td><td style="text-align:right">${fN(r.qty, r.qty < 10 ? 2 : 1)} ${esc(r.unit)}</td><td style="text-align:right">${Eu(r.m)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3"><b>${t('Etapo pirkiniai')}</b></td><td style="text-align:right"><b>${Eu(x.total)}</b></td></tr></tfoot></table>`; }).join('') + `<p><b>${t('Pirkinių (medžiagų) suma')}: ${Eu(tot)}</b></p>`;
+    return `<p><button type="button" class="btn sm" data-bpcsv="buy">CSV</button></p>` + B2.map((x) => { tot += x.total; return `<h4 style="margin:10px 0 2px">${esc(t(x.stage))} <span class="mu">${t('užsakyti iki {o} (pristatymas ≈ {l} d.), darbai prasideda {s}', { o: dStr(x.order), l: x.lead, s: dStr(x.start) })}</span></h4><table class="ovt"><tbody>${x.rows.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(t(r.name))}</td><td style="text-align:right">${fN(r.qty, r.qty < 10 ? 2 : 1)} ${esc(r.unit)}</td><td style="text-align:right">${Eu(r.m)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3"><b>${t('Etapo pirkiniai')}</b></td><td style="text-align:right"><b>${Eu(x.total)}</b></td></tr></tfoot></table>`; }).join('') + `<p><b>${t('Pirkinių (medžiagų) suma')}: ${Eu(tot)}</b></p>`;
   };
   /** Savikaina vs kaina klientui: pagal sąmatos etapus; antkainis – N.Pro (Dokumentai → Statybininko įrankis). */
   B.costHtml = function (m) {
@@ -700,6 +700,18 @@
   B.html = function (app) {
     return `<div class="bpack builder-only" style="margin-top:14px"><h3>${t('Statybininko kiekiai ir darbai')}</h3><p class="mu">${t('Tik statybininko versijoje; skaičiai – iš tos pačios sąmatos ir grafiko, projektas nesikeičia.')}</p>${SECT.map(([k, l]) => `<details class="simd" data-bp="${k}"><summary>${esc(t(l))}</summary><div class="bpb" data-bpb="${k}"></div></details>`).join('')}</div>`;
   };
+  /** CSV (kabliataškis, UTF-8 su BOM): žiniaraštis arba pirkimų sąrašas – data-bpcsv="mat|buy". */
+  B.csv = function (app, kind) {
+    const m = B.model(app); m.p = app.p; const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', R = [];
+    if (kind === 'buy') { R.push(['Etapas', 'Užsakyti iki', 'Darbai prasideda', 'Kodas', 'Pavadinimas', 'Kiekis', 'Vnt.', 'Medžiagos, €']); B.buy(m).forEach((x) => x.rows.forEach((r) => R.push([t(x.stage), dStr(x.order), dStr(x.start), r.id, t(r.name), Math.round(r.qty * 100) / 100, r.unit, Math.round(r.m * 100) / 100]))); }
+    else { R.push(['Etapas', 'Kodas', 'Pavadinimas', 'Kiekis', 'Vnt.', 'Medžiaga, €', 'Darbas, €', 'Darbo val.']); B.materials(m.e).forEach((g) => g.rows.forEach((r) => R.push([g.name, r.id, t(r.name), Math.round(r.qty * 100) / 100, r.unit, Math.round(r.m * 100) / 100, Math.round(r.d * 100) / 100, Math.round(r.h * 10) / 10]))); }
+    return '\ufeff' + R.map((r) => r.map(q).join(';')).join('\r\n');
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-bpcsv]'); if (!b || !A.p) return;
+    const url = URL.createObjectURL(new Blob([B.csv(A, b.dataset.bpcsv)], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a');
+    a.href = url; a.download = (b.dataset.bpcsv === 'buy' ? 'pirkimai-pagal-etapus' : 'medziagu-ziniarastis') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
   document.addEventListener('toggle', (ev) => {
     const d = ev.target; if (!d || !d.matches || !d.matches('details[data-bp]') || !d.open) return;
     const box = d.querySelector('.bpb'); if (!box || box.dataset.done === String(A.p && A.p._rev)) return;

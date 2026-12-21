@@ -161,6 +161,7 @@
     "Grafikas (Ganto juosta su priklausomybėmis)": "Schedule (Gantt chart with dependencies)",
     "Pirkimų sąrašas pagal etapus ir datas": "Purchase list by stage and date",
     "Savikaina ir kaina klientui": "Cost and client price",
+    "CSV": "CSV",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();
