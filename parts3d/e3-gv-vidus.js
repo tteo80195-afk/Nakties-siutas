@@ -22,7 +22,7 @@
   const IN = {
     // env – dangaus IBL daugiklis; probe – kai aplinka jau kambario zondas (jis užfiksuotas jau patamsintame kambaryje, todėl beveik nemažinamas)
     // ACES (Vidutinė / Aukšta, apdorojimo pase) šviesias dėmes suspaudžia švelniai – saulę galima kelti nepersišviečiant
-    low: { env: 0.32, probe: 1, hemi: 0.5, sun: 3.1, exp: 1.12, bounce: 0.7, nb: 1.6 },
+    low: { env: 0.34, probe: 1, hemi: 0.5, sun: 3.1, exp: 1.12, bounce: 0.7, nb: 1.6 },
     med: { env: 0.38, probe: 0.65, hemi: 0.38, sun: 2.8, exp: 1.25, bounce: 0.8, nb: 1.4 },
     high: { env: 0.38, probe: 0.62, hemi: 0.36, sun: 2.9, exp: 1.25, bounce: 0.85, nb: 1.2 },
   };
@@ -289,8 +289,8 @@
   P.walkSunHour = function () { return this._gvSunHour(); };
 
   /* ---------- Atspindžiai viduje: kambario zondas (plytelės, stiklas, chromas atspindi kambarį, ne dangų) ----------
-   * P zondas (e3-grafika.js) – vienas aukštui, namo centre, tik Vidutinė / Aukšta. Čia: zondas kambario centre (perkuriamas įėjus
-   * į kitą kambarį – 6 × 128 px piešimai, vienąkart), ir Žemoje kokybėje (vienkartinė kaina, kadro kaina nekinta). */
+   * P zondas (e3-grafika.js) – vienas aukštui, namo centre, Vidutinė / Aukšta. Aukštoje: zondas kambario centre (perkuriamas įėjus
+   * į kitą kambarį – 6 × 128 px piešimai, vienąkart). Žemoje zondo nėra (silpnam kompiuteriui – be trūkčiojimo įeinant). */
   P._gvRoom = function () {
     const p = this.p, w = this.walk;
     if (!p || !w || !w.placed) return null;
@@ -298,12 +298,12 @@
   };
   { const pe = P._probeEnv; if (typeof pe === 'function') P._probeEnv = function () {
     const g = this._gv, Q = N.GFX_LEVELS, q = Q && Q[this.gfxLevel];
-    if (!(g && g.k > 0.5 && q)) return pe.apply(this, arguments);
-    const rm = this._gvRoom(), k0 = this._envKey, p0 = q.post;
+    this._gvProbeRoom = null;
+    if (!(g && g.k > 0.5 && q && this.gfxLevel === 'high')) return pe.apply(this, arguments);
+    const rm = this._gvRoom(), k0 = this._envKey;
     this._gvProbeRoom = rm;
     this._envKey = (k0 || '') + '#' + (rm ? rm.id || this.p.rooms.indexOf(rm) : '');
-    q.post = true; // Žemoje – tik zondo sąlygai
-    try { return pe.apply(this, arguments); } finally { q.post = p0; this._envKey = k0; }
+    try { return pe.apply(this, arguments); } finally { this._envKey = k0; }
   }; }
   { const pm = P._probeMake; if (typeof pm === 'function') P._probeMake = function () {
     const rm = this._gvProbeRoom;
@@ -315,5 +315,22 @@
     if (!N.G.inPoly([cx, cy], rm.pts)) { cx = this.walk.x; cy = this.walk.y; }
     this._bbox = () => ({ x0: cx, x1: cx, y0: cy, y1: cy, w: 0, h: 0 });
     try { return pm.apply(this, arguments); } finally { delete this._bbox; }
+  }; }
+
+  /* ---------- SSAO tik aplinkos šviesai (apytiksliai) ----------
+   * P sudėjimo pasas (e3-grafika.js COMP_FS) AO daugina visą spalvą – saulės dėmė kampe irgi patamsėja. Čia (vieną kartą, sukūrus
+   * pasus) AO silpninamas šviesiose vietose (tiesioginė šviesa): kampai ir tarpai po baldais tamsūs, dėmė lieka ryški. */
+  { const pi = P._postInit; if (typeof pi === 'function') P._postInit = function () {
+    const pp = pi.apply(this, arguments);
+    const m = pp && pp.compP && pp.compP.m;
+    if (m && !m.userData.gvAo) {
+      m.userData.gvAo = true;
+      const a = 'if (aoK > 0.0) { float a = texture2D(tAo, vUv).r; c *= mix(1.0, a, aoK); }';
+      if (m.fragmentShader.includes(a)) {
+        m.fragmentShader = m.fragmentShader.replace(a, 'if (aoK > 0.0) { float a = texture2D(tAo, vUv).r; float lu = dot(c, vec3(0.2126, 0.7152, 0.0722)) * toneMappingExposure; c *= mix(1.0, a, aoK * (1.0 - 0.75 * smoothstep(0.9, 3.0, lu))); }');
+        m.needsUpdate = true;
+      }
+    }
+    return pp;
   }; }
 })();
