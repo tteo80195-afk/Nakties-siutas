@@ -8,6 +8,7 @@
    Paleidimas: node tools/sablonai-import.js [--no-git] [--no-fetch]   (CSV pakeitus – paleisti iš naujo; patikra – node tests/p-sablonai.js) */
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const L = require('./sablonai-lib');
+const X = require('../app/js/p-sablonai-isore.js'); // K4: išorės paletės (fasadas, rėmai, stogo danga)
 const DIR = path.join(L.ROOT, 'data', 'informatoriai');
 const BRANCH = 'origin/duomenys/informatoriai';
 
@@ -48,6 +49,7 @@ function loadCSV() {
 
 const num = (s) => { const m = String(s || '').replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? +m[0] : NaN; };
 
+const UNSPEC = {}, USED = {}, EXT_N = {}; // K4: derinio skaitikliai (stogo tipas, paletės)
 /** CSV eilutė → šablono aprašas. */
 function toDesc(r, i) {
   const fl = /mansard/i.test(r.aukstai) ? '1.5' : String(Math.round(num(r.aukstai)) || 1);
@@ -63,7 +65,19 @@ function toDesc(r, i) {
   else if (/vienšlait/.test(st)) roof = { type: 'shed', pitch: Math.max(5, Math.min(20, pitch || 10)) };
   else if (/keturšlait/.test(st)) roof = { type: 'hip', pitch: Math.max(18, Math.min(45, pitch || 30)) };
   else if (/mansardin|laužt/.test(st)) roof = { type: 'mansard', pitch: Math.max(35, Math.min(60, pitch || 45)) };
+  else if (/pusvalm/.test(st)) roof = { type: 'gable', pitch: Math.max(25, Math.min(50, pitch || 38)), ends: 'half' };
   else roof = { type: 'gable', pitch: Math.max(18, Math.min(50, pitch || 35)) };
+  // K4: „šlaitinis (tipas nenurodytas)“ / „nenurodyta“ – CSV tipo nenurodo: derinyje pakaitomis dvišlaitis, keturšlaitis, pusvalminis
+  // (nuolydis – iš CSV); nurodytas tipas (dvišlaitis, keturšlaitis, plokščias…) taikomas toks, koks nurodytas
+  const key = fl + '|' + bas + '|' + bed;
+  if (roof.type === 'gable' && !roof.ends && !/dvišlait/.test(st) && (/šlaitinis|nenurodyt/.test(st) || !st)) {
+    const n = (UNSPEC[key] = (UNSPEC[key] || 0) + 1) - 1;
+    const alt = (fl === '1.5' ? ['gable', 'half'] : ['gable', 'hip', 'half'])[n % (fl === '1.5' ? 2 : 3)]; // mansardai keturšlaitis per daug sumažina pastogę
+    if (alt === 'hip') roof = { type: 'hip', pitch: Math.max(18, Math.min(45, roof.pitch)) };
+    else if (alt === 'half') roof = { type: 'gable', pitch: Math.max(25, roof.pitch), ends: 'half' };
+    if (alt !== 'gable') roof.guess = true; // tipas parinktas (CSV nenurodo) – netikus plotui ar normoms grąžinamas dvišlaitis
+  }
+  if (/keramin/.test(st)) roof.cover = 'roof-ceramic-red';
   if (fl === '1.5' && roof.type !== 'gable' && roof.type !== 'mansard' && roof.type !== 'hip') roof = { type: 'gable', pitch: 40 };
   const rooms = [r.kambariai_1_aukstas, r.kambariai_2_aukstas_ar_mansarda, r.kambariai_rusys].join(';');
   const feat = (r.ypatybes || '').toLowerCase();
@@ -73,16 +87,26 @@ function toDesc(r, i) {
   const bath = Math.max(1, Math.min(3, (rooms.match(/vonia|wc|dušas|sanmazg/gi) || []).length || (bed >= 3 ? 2 : 1)));
   const style = roof.type === 'flat' || roof.type === 'shed' ? 'modern' : roof.type === 'hip' ? 'classic' : ['scandi', 'classic', 'modern'][i % 3];
   const site = (r.saltinis || '').replace(/\s*\(.*\)$/, '');
+  // K4: fasadas – jei CSV aprašyme minima medžiaga (medinis, klinkeris…), tos grupės paletė; kitaip – derinyje dar nenaudotos grupės
+  const txt = [r.pavadinimas, r.ypatybes, r.kuo_skiriasi, r.stogas].join(' ').toLowerCase();
+  const pref = /medin|rąst|dailylent/.test(txt) ? 'medis' : /klinker|plyt/.test(txt) ? 'klinkeris' : /fibrocement/.test(txt) ? 'fibrocementas' : /tinkuot|tinkas/.test(txt) ? 'tinkas' : null;
+  const used = (USED[key] = USED[key] || { ids: [], fams: [] });
+  const ext = X.pick(X.roofKind(roof), i * 5, used.ids, used.fams.length >= 4 ? [] : used.fams, pref, EXT_N);
+  used.ids.push(ext); used.fams.push(X.EXT[ext].fam); EXT_N[ext] = (EXT_N[ext] || 0) + 1;
   return {
     id: 'inf-' + r.id.toLowerCase(), name: r.pavadinimas, desc: (r.kuo_skiriasi || '').replace(/\s+/g, ' ').slice(0, 220),
     src: { site, url: r.nuoroda, csv: r._file, row: r.id, dims: r.isoriniai_matmenys_m || '' },
-    fl, bas, bed, area, form, roof, style, garage, open: !separateKitchen, office, bath, v: i % 3, tol: 0.15,
+    fl, bas, bed, area, form, roof, ext, style, garage, open: !separateKitchen, office, bath, v: i % 3, tol: 0.15,
   };
 }
 
 /** Atsarginiai variantai, jei plotas ar normos netinka: paprastesnė programa, kita forma. */
 function fallbacks(d) {
   const f = [];
+  if (d.roof && d.roof.guess) { // K4: pirmiausia – CSV stogas be parinkto tipo (dvišlaitis)
+    const g = Object.assign({}, d, { roof: { type: 'gable', pitch: d.roof.pitch } });
+    return [g].concat(fallbacks(g)).slice(0, 4);
+  }
   f.push(Object.assign({}, d, { utility: false, office: false }));
   f.push(Object.assign({}, d, { utility: false, office: false, bath: 1, open: true }));
   if (d.form !== 'rect') f.push(Object.assign({}, d, { form: 'rect', utility: false, office: false }));
