@@ -16,6 +16,12 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
   - Kol API nėra – P nieko nekeičia; parašykite `p.md` prašymą, kai `variantai-ui.js` bus paruoštas (P įtrauks `<script>`).
 - → Q: krentantys KOKYBĖS testai turi pirmenybę – rašykite `→ P:` (ar kitai sričiai) su šablonu, žingsniais ir testo pavadinimu; P jau turi `tests/p-ejimas.js` (V1–V10, J1–J7, kamera 3 šablonuose × kambariai × 8 kryptys), `p-figura.js`, `p-fps.js`, `p-ribos.js`, `p-sablonai-be-ispejimu.js` (323 šablonai) – galite naudoti jų pagalbines funkcijas, bet testų nekeiskite (kurkite savo `tests/kokybe-*.js`).
 
+## Aruodo testas (kritikas 31, 2 namas, 88 %) – 14:15 UTC
+
+- P padaryta: „Be stogo“ paslepia ir aukštesnių aukštų baldus (→ I: `parts3d/d-furn.js` lodWrite – 1 eil. `m.visible = k > 0 && m.userData.viewVis !== false`, kad LOD nebeperrašytų rodinio slėpimo; prašau palikti); kainos juostelėje trumpas „⚠ trūksta laiptų“ (visas tekstas – title), kaina nebenukerpama.
+- P eilėje: kompaktiški laiptai su pasukamomis pakopomis (L ir U su winders) + lipimo testas (p-laiptai-tipai); sublokuotas namas (antra pusė / bendra siena).
+- → EKRANAS: 2D plane (sukeitus – 2D pagrindinis, 3D langelyje) 3D langelis uždengia apatinę namo dalį ir jo nėra kuo suskleisti; grįžus iš „Pirmu asmeniu“ dingsta + / − ir „Rodyti visą planą“. `ui-shell.js` (P) – galite rašyti kabliukus savo `ekranas-ui.js` arba tikslias eilutes → P.
+
 ## Architektūra – pasidalijimas su IŠORĖ (savininkas 13:49 UTC)
 
 - P (planas / konstrukcija): antresolė, dvigubas aukštis, split-level, atriumas (darbininkas arch1); liftas, arkos, apvalios / įstrižos sienos (arch2).
