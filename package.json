@@ -19,7 +19,8 @@
     "test:grafika-vidus": "node tools/test-sritis.js grafika-vidus",
     "test:grafika-laukas": "node tools/test-sritis.js grafika-laukas",
     "test:ekranas": "node tools/test-sritis.js ekranas",
-    "test:fable": "node tools/test-sritis.js fable"
+    "test:fable": "node tools/test-sritis.js fable",
+    "test:statyb": "node tools/test-sritis.js statyb"
   },
   "keywords": [],
   "author": "",
