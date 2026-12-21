@@ -383,7 +383,17 @@
     [...inc, ...exc].forEach((poly) => poly.forEach((v) => { xs.add(v[0]); ys.add(v[1]); }));
     const X = [...xs].sort((a, b) => a - b), Y = [...ys].sort((a, b) => a - b);
     if (X.length < 2 || Y.length < 2) return [];
-    // jei ne ortogonalu, pridedame tarpinių linijų
+    const base = coverCells(inc, exc, X, Y);
+    // Kokybė 7 (fuzz „trikampis be stogo“): įstrižų sienų planui langelių centrai gali visai nepataikyti į sritį (trikampis – 0 langelių,
+    // plokščias stogas be plokštės) – tada pridedama tarpinių linijų (≤ 40 ruožų kraštinei) ir imamas laiptuotas artinys.
+    // Ortogonaliems planams ir gerai padengtiems (≥ 90 %) – kaip anksčiau.
+    const skew = [...inc, ...exc].some((P) => P.some((a, k) => { const b = P[(k + 1) % P.length]; return Math.abs(b[0] - a[0]) > 0.5 && Math.abs(b[1] - a[1]) > 0.5; }));
+    if (!skew) return base;
+    const fill = (S) => { const o = new Set(S), lo = S[0], hi = S[S.length - 1], st = Math.max(10, (hi - lo) / 40); for (let v = lo + st; v < hi - 1; v += st) o.add(Math.round(v)); return [...o].sort((a, b) => a - b); };
+    const fine = coverCells(inc, exc, fill(X), fill(Y)), ar = (R) => R.reduce((s, r) => s + (r[2] - r[0]) * (r[3] - r[1]), 0);
+    return ar(base) >= 0.9 * ar(fine) ? base : fine;
+  };
+  function coverCells(inc, exc, X, Y) {
     const nx = X.length - 1, ny = Y.length - 1;
     const on = [];
     for (let j = 0; j < ny; j++) {
@@ -409,7 +419,7 @@
         rects.push([X[i], Y[j], X[i2 + 1], Y[j2 + 1]]);
       }
     return rects;
-  };
+  }
 
   /** Aukšto vidinių patalpų daugiakampiai. */
   N.levelPolys = (p, li) => p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3).map((r) => r.pts);

@@ -4313,6 +4313,17 @@
   "toliau siena užlįstų ant lauko zonos (terasos, trinkelių), o lauko zona negali dengti namo": "further the wall would run onto an outdoor zone (terrace, paving), and an outdoor zone cannot cover the house",
   "Namas su įstrižomis sienomis – šlaitinis stogas dengtų tik dalį namo, todėl parinktas plokščias stogas visam kontūrui.": "The house has slanted walls – a pitched roof would cover only part of it, so a flat roof over the whole outline was chosen.",
   "trūksta laiptų": "stairs missing",
+  "„{n}“ nesukurtas – garažas statomas tik 1 aukšte ar rūsyje (su nuovaža), aukščiau automobilis neįvažiuotų.": "“{n}” was not created – a garage can only be on the 1st floor or in the basement (with a ramp); a car cannot drive any higher.",
+  "Stogo karnizas {a} m negalimas – sumažintas iki {b} m (didžiausia iškyša be atramų – {c} m).": "A {a} m roof overhang is not possible – reduced to {b} m (the largest overhang without supports is {c} m).",
+  "Perdangos storis {a} cm negalimas (leidžiama {b}–{c} cm: plokštė, apšiltinimas, grindys) – nustatyta {d} cm.": "A {a} cm floor slab is not possible (allowed {b}–{c} cm: slab, insulation, flooring) – set to {d} cm.",
+  "„{n}“ negali būti garažas – garažas statomas tik 1 aukšte ar rūsyje (su nuovaža), aukščiau automobilis neįvažiuotų.": "“{n}” cannot be a garage – a garage can only be on the 1st floor or in the basement (with a ramp); a car cannot drive any higher.",
+  "Garažo vartai nepadėti – {l} automobilis neįvažiuotų (vartai – tik 1 aukšte ar rūsyje su nuovaža).": "Garage door not placed – a car cannot drive into {l} (garage doors only on the 1st floor or in a basement with a ramp).",
+  "Rūsio langas pakeltas – jis buvo po žeme (palangė dabar {a} m nuo rūsio grindų).": "Basement window raised – it was below ground (sill now {a} m above the basement floor).",
+  "Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis, rūsio išėjimo kiemas).": "Basement window not placed – it would be below ground (the basement ceiling is below ground level). A basement window is possible only where the wall is above ground (slope, walk-out yard).",
+  "Baldas „{n}“ nepadėtas – tai vidaus baldas, jis statomas tik name (kambaryje), ne lauke. Lauke – „Aplinka“ baldai.": "“{n}” not placed – it is indoor furniture and goes only inside the house (in a room), not outdoors. For outdoors use “Surroundings” items.",
+  "Baldas „{n}“ pastumtas į laisvą vietą – lovos viena ant kitos statyti negalima.": "“{n}” moved to a free spot – beds cannot be placed on top of each other.",
+  "Baldas „{n}“ nepadėtas – kambaryje „{r}“ daugiau lovų netelpa.": "“{n}” not placed – no more beds fit in “{r}”.",
+  "Baldas „{n}“ nepadėtas – toje vietoje jau stovi kita lova.": "“{n}” not placed – another bed is already there.",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;
