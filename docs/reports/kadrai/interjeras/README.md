@@ -10,3 +10,23 @@ Pakeista: audinio normal + roughness (pynė) sofose, kėdėse, pagalvėse; siūl
 Matavimai (programinis atvaizdavimas, ne tikras GPU): kvietimų skaičius tas pats (581 → 581 svetainėje), trikampiai 678 289 → 678 449, kadro laikas triukšmo ribose.
 Žinoma: terasos augalas (lauko „bush“ – aplinkos sritis) vis dar briauniuotas rutulys; kilimo pluoštas gerai matosi tik iš arti.
 Vakaro kadras `po-v2-vakaras-lempa.jpg`: grindinės lempos švytėjimas (halo ryškesnis, 0,95 naktį vaikščiojant).
+
+## 3 etapas – našumas: vidaus baldai iš lauko (piešimo kvietimai, aukšta kokybė, programinis atvaizdavimas)
+Matavimas: kamera 7 m už namo ribos (4 šonai) ir viduje; `v._gfxStats.calls` po dviejų `_renderMain`. Kadrai `lod-pries-*` / `lod-po-*`, `lod-*-matavimai.json`.
+
+| Šablonas / vieta | prieš | po | pokytis |
+|---|---|---|---|
+| dviaukstis-180, vakaras | 664 | 391 | −41 % |
+| dviaukstis-180, pietūs | 668 | 416 | −38 % |
+| dviaukstis-180, rytai | 693 | 412 | −41 % |
+| dviaukstis-180, šiaurė | 703 | 417 | −41 % |
+| dviaukstis-180, viduje | 236 | 173 | −27 % |
+| seimos-100, vakarai | 382 | 246 | −36 % |
+| seimos-100, pietūs | 395 | 258 | −35 % |
+| seimos-100, rytai | 405 | 252 | −38 % |
+| seimos-100, šiaurė | 410 | 258 | −37 % |
+| seimos-100, viduje | 196 | 144 | −27 % |
+| kiemo kadras `kiemas` (dviaukstis) | 748 | 440 | −41 % (kadro laikas 4,8 → 2,6 ms) |
+| kiemo kadras `kiemas-siaure` | 758 | 446 | −41 % (4,8 → 2,1 ms) |
+
+Kas pakeista (`parts3d/d-furn.js`): (1) toliau / iš lauko visos modelio dalys sujungiamos į VIENĄ tinklą su viršūnių spalvomis (1 kvietimas vietoj 4–8); (2) kai kamera už visų vidaus patalpų (be „Be stogo“ pjūvio) – nepiešiami daiktai, nuo kurių artimiausio lango (kuris žiūri į kamerą) toliau kaip 4,8 m (lubų – 6 m), smulkmenos (< 0,7 m) toliau kaip 8 m, viskas toliau kaip 30 m; (3) šviestuvų halo dieną nepiešiami. Viduje kokybė nekinta (LOD spindulys 16 m aukštoje kokybėje).

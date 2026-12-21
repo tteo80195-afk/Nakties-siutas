@@ -46,9 +46,13 @@
   P.glowTex = () => cached('glow', () => texOf(cvs(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); })));
 
   /* ---------- medžiagos ---------- */
-  P.foliageMat = (c, needle) => cached('fm|' + c + (needle ? 'n' : ''), () => { const m = new T.MeshStandardMaterial({ color: c, map: P.foliageTex(needle), alphaTest: 0.5, side: T.DoubleSide, roughness: 0.82 }); m.userData.cached = true; return m; });
-  P.cardMat = (tex, c, tier, tag) => cached('cm|' + tag + c + (tier || ''), () => { const m = new T.MeshStandardMaterial({ color: c, map: tex, alphaTest: 0.45, side: T.DoubleSide, roughness: 0.7 }); m.userData.cached = true; if (tier) m.userData.glTier = tier; return m; });
-  P.bladeMat = (c, tier) => cached('bm|' + c + (tier || ''), () => { const m = new T.MeshStandardMaterial({ color: c, map: P.bladeTex(), side: T.DoubleSide, roughness: 0.72 }); m.userData.cached = true; if (tier) m.userData.glTier = tier; return m; });
+  P.MATS = P.MATS || [];
+  const reg = (m, kind) => { m.userData.winterKind = kind; m.userData.baseHex = m.color.getHex(); P.MATS.push({ m, base: m.color.clone() }); return m; };
+  /** Žiema: augalų medžiagos išblunka (lapai → rudai pilki, žiedai → išdžiūvę), vasarą – grąžinamos. */
+  P.setWinter = (on) => { const lf = new T.Color('#8c7b58'), fl = new T.Color('#6b6156'); P.MATS.forEach(({ m, base }) => { m.color.copy(base); if (on) m.color.lerp(m.userData.winterKind === 'flower' ? fl : lf, m.userData.winterKind === 'flower' ? 0.8 : 0.72); m.needsUpdate = false; }); };
+  P.foliageMat = (c, needle) => cached('fm|' + c + (needle ? 'n' : ''), () => { const m = new T.MeshStandardMaterial({ color: c, map: P.foliageTex(needle), alphaTest: 0.5, side: T.DoubleSide, roughness: 0.82 }); m.userData.cached = true; return reg(m, 'leaf'); });
+  P.cardMat = (tex, c, tier, tag) => cached('cm|' + tag + c + (tier || ''), () => { const m = new T.MeshStandardMaterial({ color: c, map: tex, alphaTest: 0.45, side: T.DoubleSide, roughness: 0.7 }); m.userData.cached = true; if (tier) m.userData.glTier = tier; return reg(m, /^(pt|hang|lotus|plume)/.test(tag || '') ? 'flower' : 'leaf'); });
+  P.bladeMat = (c, tier) => cached('bm|' + c + (tier || ''), () => { const m = new T.MeshStandardMaterial({ color: c, map: P.bladeTex(), side: T.DoubleSide, roughness: 0.72 }); m.userData.cached = true; if (tier) m.userData.glTier = tier; return reg(m, 'leaf'); });
   P.gravelMat = (c, key, build) => cached('gv|' + c + key, () => {
     const S = build ? 1024 : 512, h = cvs(S, S, (g) => { g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); build && build(g, S); const R = rng(11); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},0.1)`; g.fillRect(R() * S, R() * S, 2 + R() * 2, 2 + R() * 2); } });
     const m = SK.maps ? SK.maps(h, build ? 1.5 : 1.8, 0.8, 0.15) : {}, col = cvs(S, S, (g) => { const R = rng(21); g.fillStyle = c; g.fillRect(0, 0, S, S); for (let i = 0; i < (build ? 20000 : 5000); i++) { g.fillStyle = `rgba(${R() > 0.5 ? 255 : 40},${R() > 0.5 ? 255 : 40},${R() > 0.5 ? 255 : 40},0.12)`; g.fillRect(R() * S, R() * S, 1.5 + R() * 2, 1.5 + R() * 2); } });

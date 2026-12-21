@@ -745,6 +745,8 @@ Kiekvienam bruožui reikia: kuriama plane, matosi 3D, įeina į kainą (kainyno 
 | Įstrižos sienos | P | yra | formos „Nusklembtas kampas“, „Aštuonkampis“, laisvas daugiakampis; `tests/p-arch-formos.js` |
 | Apvalios sienos | P | yra (laisvos kreivės – nėra) | „Apvalus kambarys“, „Pusapvalis erkeris“; `tests/p-arch-formos.js` |
 | Kolonos | P | yra | `p.supports` kolonos ir sijos (konstrukcija, 3D, kaina) |
+| Dekoratyvinės kolonos / kolonada (fasado, prieangio) | IŠORĖ | yra | grupė „Architektūra“: 12 kolonadų (apvalios, doriškos su frontonu, plieninės, medinės, dvigubos, pilastrai, klinkerio…), plano daiktas, 3D, ARCH-08 |
+| Arka / arkada prie fasado | IŠORĖ | yra | 12 variantų (apvali, segmentinė, gotikinė, klinkerio, akmens, su stogu…), plano daiktas, 3D, ARCH-09 |
 | Erkeriai | IŠORĖ | iš dalies | stogo dalis (`c-roof.js`), šablonuose |
 | Stogo langai su iškyša (frontonėliai) | IŠORĖ | iš dalies | brėžiniuose / apdailoje (`dormer`) |
 | Balkonai, prancūziški balkonai | IŠORĖ | iš dalies | `isore-skydelis.js` |
@@ -753,7 +755,7 @@ Kiekvienam bruožui reikia: kuriama plane, matosi 3D, įeina į kainą (kainyno 
 | Prieangis su stogeliu | IŠORĖ | iš dalies | stogelis (`isore-skydelis.js`) |
 | Pergolė prie namo | IŠORĖ (+ L) | iš dalies | aplinkos objektas; prie namo sienos – tikrinti |
 | Stoginė automobiliui | IŠORĖ (+ L) | iš dalies | plane (`plan2d.js` carport) |
-| Mansarda su skirtingais nuolydžiais | IŠORĖ | iš dalies | mansardinis (laužtinis) stogas; skirtingi nuolydžiai – tikrinti |
+| Mansarda su skirtingais nuolydžiais | IŠORĖ | yra | 12 variantų (apatinis 55–82°, viršutinis 8–40°, lūžio aukštis; `p.roof.mansard`), dormeriai / stoglangiai joje, kaina ARCH-15 (priedas už grindų m²), testas `kokybe-architektura` |
 | Žiemos sodas | IŠORĖ | iš dalies | šablonuose; patalpos tipas – tikrinti |
 | Kampiniai ir panoraminiai langai | IŠORĖ | yra | `N.WIN_STYLES` corner, hst, tall |
 <!-- ARCHITEKTURA-P: rašo P (planas / konstrukcija); fable-gen.js šį bloką turi palikti (prašymas FABLE) -->
