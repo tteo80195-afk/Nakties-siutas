@@ -73,7 +73,7 @@
     let k = 0; const back = () => { const v = a.v3; if (v && v._busy && k++ < 120) return requestAnimationFrame(back); camSet(cam); };
     requestAnimationFrame(back);
     sync(); if (dlg && !dlg.hidden) render();
-    a.toast(slot === 'now' ? t('Grąžinta darbinė būsena.') : t('Rodomas {s} variantas – kamera ta pati. „Atšaukti“ grąžina ankstesnį.', { s: slot }));
+    // be pranešimo: jis uždengtų A / B juostą (kitas perjungimas – vienu paspaudimu); aktyvus variantas matyti juostoje
     return true;
   };
   P.state = () => ({ viewing: viewing && A() && A().p && viewing.rev === A().p._rev ? viewing.slot : null, stash: !!stash, slots: SLOTS.filter((s) => !!find(A() && A().p, s)) });
@@ -235,8 +235,8 @@
     const show = !!p && st.slots.length > 0 && !start && !eiga;
     bar.hidden = !show;
     if (!show) return;
-    const now = st.stash ? `<button type="button" data-vb="now">${esc(t('Dabar'))}</button>` : !st.viewing ? `<button type="button" data-vb="now" class="on" disabled>${esc(t('Dabar'))}</button>` : '';
-    const html = now + st.slots.map((s) => `<button type="button" data-vb="${s}"${st.viewing === s ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'}>${s}</button>`).join('') + `<button type="button" data-vb="cmp" class="ek-vbc" title="${esc(t('Variantų palyginimas'))}">${esc(t('Palyginti'))}</button>`;
+    const now = st.stash ? `<button type="button" data-vb="now" title="${esc(t('Grąžinti darbinę būseną'))}">${esc(t('Dabar'))}</button>` : !st.viewing ? `<button type="button" data-vb="now" class="on" disabled>${esc(t('Dabar'))}</button>` : '';
+    const html = now + st.slots.map((s) => `<button type="button" data-vb="${s}" title="${esc(t('Rodomas {s} variantas – kamera ta pati. „Atšaukti“ grąžina ankstesnį.', { s }))}"${st.viewing === s ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'}>${s}</button>`).join('') + `<button type="button" data-vb="cmp" class="ek-vbc" title="${esc(t('Variantų palyginimas'))}">${esc(t('Palyginti'))}</button>`;
     if (bar.dataset.h !== html) { bar.innerHTML = html; bar.dataset.h = html; }
     place();
   }
