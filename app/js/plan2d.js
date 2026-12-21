@@ -399,13 +399,17 @@
     const bb = G.bbox(pts), A = G.absArea(pts), M = N.SIZE_MAX;
     if (bb.w <= M.side && bb.h <= M.side && A <= M.area) return null;
     const m = (v) => (N.fmtN ? N.fmtN(v / 100, 1) : (v / 100).toFixed(1));
-    const msg = 'Per didelis kambarys: {w} × {h} m. Didžiausias – {s} m kraštinė ir {a} m² plotas.';
-    const vars = { w: m(bb.w), h: m(bb.h), s: M.side / 100, a: N.fmtN ? N.fmtN(M.area / 1e4, 0) : M.area / 1e4 };
+    // kritikas P2: tekstas – tikroji riba (N.Apsaugos.LIM: kambarys iki 150 m², garažas iki 250 m²), ne techninis 1 000 m² saugiklis
+    const L = (N.Apsaugos && N.Apsaugos.LIM) || { roomMax: 150e4, garageMax: 250e4 };
+    const msg = 'Per didelis kambarys: {w} × {h} m. Didžiausias kambarys – {a} m² (garažas – {g} m²), kraštinė – iki {s} m.';
+    const vars = { w: m(bb.w), h: m(bb.h), s: M.side / 100, a: L.roomMax / 1e4, g: L.garageMax / 1e4 };
     return N.t ? N.t(msg, vars) : msg.replace(/\{(\w)\}/g, (x, k) => vars[k]);
   };
   // tempimo tipai, kurie vartuose (gateDown) nepaverčiami vaizdo stumdymu: daikto nejudina (vaizdas, piešimas, matavimas,
   // kelių daiktų rėmelis) arba judina tik per aiškią kelių daiktų rankenėlę (ui-kelios.js)
   const NOMOVE = new Set(['pan', 'rect', 'measure', 'box', 'multimove']);
+  // K1: tempimai, kurie keičia kambarių formą ar padėtį – sustoja ties sklypo riba (limitDrag)
+  const SITE_DRAG = new Set(['moveroom', 'vertex', 'edge', 'movewall']);
   const tr = (x, v) => (N.t ? N.t(x, v) : x);
 
   /* ---------- Redaktorius ---------- */
@@ -756,8 +760,9 @@
         this.drag = { type: 'moveopen', id: h.id, start: w };
       }
     }
-    move(e) {
-      const w = this.toWorld(e);
+    move(e) { return this.moveAt(e, this.toWorld(e)); }
+    /** Žymeklio judesys pasaulio taške w; inner – bandomasis žingsnis iš limitDrag (be ribos tikrinimo). Kiti moduliai apgaubia move(e), ne šį. */
+    moveAt(e, w, inner) {
       this.cursor = w;
       this.shift = e.shiftKey; this.alt = e.altKey; // braizymas: Shift – kampas kas 15°, Alt – be prisitraukimo
       if (this.typed) this.renderType();
@@ -774,6 +779,8 @@
         return;
       }
       const dx = w[0] - (d.start ? d.start[0] : 0), dy = w[1] - (d.start ? d.start[1] : 0);
+      const lim = !inner && SITE_DRAG.has(d.type) && d.start && N.Apsaugos && N.Apsaugos.shapeBad;
+      if (lim && !d.info) d.info = N.Apsaugos.shapeInfo(p, this.li); // tempimo pradžios būsena (dar nepajudinta)
       switch (d.type) {
         case 'pan':
           this.view.x = d.vx + e.clientX - d.sx; this.view.y = d.vy + e.clientY - d.sy;
@@ -904,7 +911,28 @@
           break;
         }
       }
+      if (lim) this.limitDrag(e, w, d);
       this.renderSoon();
+    }
+    /** K1 / P2: tempimas sustoja ties sklypo riba (ir kraštinių santykio / koridoriaus ilgio riba) – didžiausia leistina tempimo dalis
+        (dvejetainė paieška tarp pradžios ir žymeklio), plane – užrašas „Toliau – sklypo riba“. */
+    limitDrag(e, w, d) {
+      const A = N.Apsaugos, p = this.p;
+      const bad = A.shapeBad(p, this.li, d.info);
+      if (!bad) { d.stop = null; return; }
+      const s0 = d.start, at = (t) => [s0[0] + (w[0] - s0[0]) * t, s0[1] + (w[1] - s0[1]) * t];
+      const app = this.app, ch = app.changed;
+      app.changed = () => {};
+      let lo = 0;
+      try {
+        let hi = 1;
+        for (let k = 0; k < 12; k++) { const m = (lo + hi) / 2; this.moveAt(e, at(m), true); if (A.shapeBad(p, this.li, d.info)) hi = m; else lo = m; }
+        this.moveAt(e, at(lo), true);
+        if (A.shapeBad(p, this.li, d.info)) this.moveAt(e, at(0), true);
+      } finally { app.changed = ch; }
+      this.cursor = w;
+      d.stop = { why: bad.why, at: w.slice(), r: bad.r.id };
+      app.changed(true);
     }
     /** E3.2: sienos atkarpos A–B pastūmimas statmenai (tempiant sieną arba skaičiumi „Pastumti statmenai“).
         Keičiami tik kambariai, kurių kraštinė guli ant šios atkarpos (bendra siena – abu): vienas mažėja, kitas didėja.
@@ -1065,6 +1093,7 @@
       }
       if (d.type === 'movesup' && N.Span && N.Span.dragEnd(this.app, d)) { this.app.commit(); this.render(); return; } // V2-E5
       if (d.type === 'movewall' && d.mid2) { const L = G.dist(d.wall.a, d.wall.b) || 1; this.reselWall(d.mid2, [(d.wall.b[0] - d.wall.a[0]) / L, (d.wall.b[1] - d.wall.a[1]) / L]); }
+      if (d.stop && d.stop.why === 'site') { const rr = this.p.rooms.find((q) => q.id === d.stop.r); this.app.toast(tr('„{n}“ sustabdytas ties sklypo riba – už sklypo statyti negalima.', { n: rr ? N.roomLabel ? N.roomLabel(rr, this.p) : rr.name : '' })); }
       if (['moveroom', 'vertex', 'edge', 'movewall', 'moveitem', 'moveopen', 'owidth', 'rotate', 'iresize', 'movefw', 'fwall'].includes(d.type) || (d.type === 'moveeng' && d.moved)) {
         this.app.commit();
       }
@@ -1443,6 +1472,11 @@
         const big = 1e6;
         world += g[0] === 'v' ? `<line class="gd" x1="${g[1]}" y1="${-big}" x2="${g[1]}" y2="${big}"/>` : `<line class="gd" x1="${-big}" y1="${g[1]}" x2="${big}" y2="${g[1]}"/>`;
       });
+      if (this.drag && this.drag.stop) { // K1: tempimas sustabdytas – priežastis prie žymeklio
+        const st = this.drag.stop, A = N.Apsaugos, rr = p.rooms.find((q) => q.id === st.r);
+        const t = st.why === 'site' ? tr('Toliau – sklypo riba') : (A && A.whyText ? A.whyText(st.why, rr || {}) : '');
+        if (t) world += `<g class="sitestop" transform="translate(${st.at[0]} ${st.at[1]})"><text class="lb" x="${fs(14)}" y="${fs(-14)}" style="font-size:${fs(13)}px;font-weight:600;fill:#b42318;paint-order:stroke;stroke:#fff;stroke-width:${fs(4)}px;text-anchor:start">${esc(t)}</text></g>`;
+      }
       if (N.QBasis && this.app.step === 'cost') try { world += N.QBasis.planOverlay(p, this.li, s, this.app); } catch (e) { console.warn('Kiekių pagrindimo sluoksnis', e); } // GRK-13
       // GRK-16 pastabos ir klausimai (rfi.js): žymekliai prie elementų – virš užrašų ir matmenų
       if (N.RFI && N.RFI.planOverlay) try { world += N.RFI.planOverlay(p, this.li, s); } catch (e) { console.warn('RFI sluoksnis', e); }
