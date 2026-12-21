@@ -21,7 +21,7 @@
   const ok = (v) => num(v) && Math.abs(v) < BIG;
   const fmt = (v, d) => (N.fmtN ? N.fmtN(v, d) : String(Math.round(v * 10 ** d) / 10 ** d).replace('.', ','));
 
-  const LIM = { roomMin: 2e4, roomMax: 150e4, garageMax: 250e4, outMin: 0.25e4, cantilever: 150, siteTol: 1, ratio: 8, corLen: 2000, sideMin: 60, overhang: 150, slabMin: 15, slabMax: 60 };
+  const LIM = { roomMin: 2e4, roomMinSmall: 1e4, roomMax: 150e4, garageMax: 250e4, outMin: 0.25e4, cantilever: 150, siteTol: 1, ratio: 8, corLen: 2000, sideMin: 60, overhang: 150, slabMin: 15, slabMax: 60 };
   // kritikas P2: keičiant dydį (laukeliu, tempimu) kraštinių santykis ne didesnis kaip 8 : 1; koridorius / holas – be santykio ribos, bet ilgis iki 20 m
   // (šablonuose ilgiausias stačiakampis koridorius – 19 m). Jau esantys (šablonai, seni projektai) – neliečiami, riba taikoma tik didinant.
 
@@ -113,6 +113,9 @@
   /* ---------- 2. Ribos ---------- */
   const isOut = (r) => (N.isOutdoor ? N.isOutdoor(r) : false);
   const isGarage = (r) => !!(N.ROOM_TYPES && N.ROOM_TYPES[r.type] && N.ROOM_TYPES[r.type].garage);
+  /* Aruodo testas (kritikas 31, 4): techninė patalpa, sandėliukas, drabužinė, WC, skalbykla – nuo 1 m² (katilinės niša, sandėliukas po laiptais); kiti kambariai – nuo 2 m². */
+  const SMALL_TYPES = { tech: 1, storage: 1, wardrobe: 1, wc: 1, laundry: 1 };
+  const roomMinOf = (r) => (r && SMALL_TYPES[typeof r === 'string' ? r : r.type] ? LIM.roomMinSmall : LIM.roomMin);
   const rName = (r) => r.name || (N.ROOM_TYPES && N.ROOM_TYPES[r.type] ? N.ROOM_TYPES[r.type].name : tr('Kambarys'));
   const sitePoly = (p) => {
     if (!p.site) return null;
@@ -219,7 +222,7 @@
         const max = isGarage(r) ? LIM.garageMax : LIM.roomMax, sp = N.ROOM_TYPES && N.ROOM_TYPES[r.type] && N.ROOM_TYPES[r.type].space; // E13: tuštuma / pastogė – be ploto ribų
         if (sp) { /* tuštuma (antresolė) ir neįrengta pastogė gali būti bet kokio dydžio */ }
         else if (A > max + 1) out.push(Object.assign({ code: 'big', lim: max, msg: tr('„{n}“ labai didelis – {a} m². Didžiausias kambarys – {m} m² (garažas – {g} m²).', { n: nm, a: fmt(A / 1e4, 0), m: LIM.roomMax / 1e4, g: LIM.garageMax / 1e4 }) }, base));
-        else if (A < LIM.roomMin - 1) out.push(Object.assign({ code: 'small', lim: LIM.roomMin, msg: tr('„{n}“ labai mažas – {a} m². Mažiausias kambarys – {m} m².', { n: nm, a: fmt(A / 1e4, 1), m: LIM.roomMin / 1e4 }) }, base));
+        else if (A < roomMinOf(r) - 1) out.push(Object.assign({ code: 'small', lim: roomMinOf(r), msg: tr('„{n}“ labai mažas – {a} m². Mažiausias kambarys – {m} m².', { n: nm, a: fmt(A / 1e4, 1), m: roomMinOf(r) / 1e4 }) }, base));
         // kritikas b5a1 (1): kambarys uždėtas ant kito to paties aukšto kambario – persidengti negali; „Pataisyti“ perstumia šalia
         const ov = overlapWith(p, r);
         if (ov && mover(p, r, ov) === r) out.push(Object.assign({ code: 'overlap', msg: tr('„{n}“ uždėtas ant „{m}“ – kambariai negali persidengti. „Pataisyti“ perstums jį šalia.', { n: nm, m: rName(ov) }) }, base));
@@ -598,7 +601,7 @@
     const nm = rName(r), A = G().absArea(r.pts), drop = (msg) => { p.rooms = p.rooms.filter((x) => x !== r); roomMsgs.push({ text: msg }); };
     if (isGarage(r) && r.level >= 1) return drop(tr('„{n}“ nesukurtas – garažas statomas tik 1 aukšte ar rūsyje (su nuovaža), aukščiau automobilis neįvažiuotų.', { n: nm }));
     if (isOut(r)) { if (A < LIM.outMin - 1) drop(tr('Lauko zona per maža – {a} m², todėl nesukurta.', { a: fmt(A / 1e4, 2) })); return; }
-    if (!isSpace(r) && A < LIM.roomMin - 1) return drop(tr('Kambarys per mažas – {a} m², todėl nesukurtas. Mažiausias kambarys – {m} m².', { a: fmt(A / 1e4, 2), m: LIM.roomMin / 1e4 }));
+    if (!isSpace(r) && A < roomMinOf(r) - 1) return drop(tr('Kambarys per mažas – {a} m², todėl nesukurtas. Mažiausias kambarys – {m} m².', { a: fmt(A / 1e4, 2), m: roomMinOf(r) / 1e4 }));
     if (!isSpace(r)) {
       const bb = G().bbox(r.pts), c = G().centroid(r.pts);
       // koridorius / holas – iki 20 m; kiti – kraštinių santykis iki 8 : 1 (kaip keičiant dydį, 3c)
@@ -975,7 +978,7 @@
     if (why === 'side') return tr('didžiausia kraštinė – {s} m', { s: (N.SIZE_MAX ? N.SIZE_MAX.side : 5000) / 100 });
     if (why === 'min') return tr('mažiausia kraštinė – {s} m', { s: fmt(LIM.sideMin / 100, 1) });
     if (why === 'zone') return tr('toliau siena užlįstų ant lauko zonos (terasos, trinkelių), o lauko zona negali dengti namo');
-    if (why === 'stuck') return tr('gretimas kambarys taptų per mažas (< {m} m²)', { m: LIM.roomMin / 1e4 });
+    if (why === 'stuck') return tr('gretimas kambarys taptų per mažas (< {m} m²)', { m: roomMinOf(r) / 1e4 });
     return '';
   }
   /** Tempimo / dydžio keitimo pradžios būsena: kurie aukšto kambariai sklype, jų kraštinės. */
@@ -992,7 +995,7 @@
       if (!b || !Array.isArray(r.pts) || r.pts.length < 3) continue;
       if (b.inS && !inSite(p, r.pts, site)) return { why: 'site', r };
       if (noShape(r)) continue;
-      if (minA && b.A >= LIM.roomMin && G().absArea(r.pts) < LIM.roomMin) return { why: 'stuck', r }; // laukeliu gretimas nesuspaudžiamas iki < 2 m²
+      if (minA && b.A >= roomMinOf(r) && G().absArea(r.pts) < roomMinOf(r)) return { why: 'stuck', r }; // laukeliu gretimas nesuspaudžiamas iki < 2 m²
       const d = dims(r.pts);
       if (longType(r)) { if (d.L > LIM.corLen && d.L > b.L + 1) return { why: 'len', r }; }
       else if (d.L / d.S > LIM.ratio && d.L / d.S > b.L / b.S + 0.01) return { why: 'ratio', r };
@@ -1088,5 +1091,5 @@
   /** Po įkėlimo / atšaukimo – esamos problemos tampa „žinomos“ (nerodomos iš naujo). */
   function remember(p) { try { prev = new Set(check(p).map((i) => i.key)); prevId = p && p.id; } catch (e) { prev = null; } takeSnap(p); try { stairKnown = { id: p && p.id, keys: new Set(stairIssues(p).map((x) => x.key)), sig: stairSig(p) }; } catch (e) { stairKnown = null; } }
 
-  N.Apsaugos = { dependents, floats, stairLinks, stairIssues, stairToast, LIM, sanitize, check, fix, afterCommit, remember, selfCross, fixLabel, enforce, splitN, detached, attach, inSite, sideRange, whyText, shapeInfo, shapeBad, sitePoly };
+  N.Apsaugos = { dependents, floats, stairLinks, stairIssues, stairToast, LIM, roomMinOf, sanitize, check, fix, afterCommit, remember, selfCross, fixLabel, enforce, splitN, detached, attach, inSite, sideRange, whyText, shapeInfo, shapeBad, sitePoly };
 })();
