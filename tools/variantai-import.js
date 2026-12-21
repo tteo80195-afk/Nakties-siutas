@@ -16,10 +16,12 @@ function skaityk() {
   const git = arg('git'), src = arg('src', 'data/informatoriai');
   const out = {};
   if (git) {
-    L.PREKIU_FAILAI.forEach((f) => { const r = cp.spawnSync('git', ['show', git + ':data/informatoriai/' + f], { cwd: R, encoding: 'utf8', maxBuffer: 1 << 26 }); if (r.status === 0) out[f] = r.stdout; else console.error('! nėra ' + git + ':data/informatoriai/' + f); });
+    const ls = cp.spawnSync('git', ['ls-tree', '--name-only', git, 'data/informatoriai/'], { cwd: R, encoding: 'utf8' });
+    if (ls.status !== 0) { console.error('! nėra ' + git + ':data/informatoriai/'); return out; }
+    ls.stdout.split('\n').filter((f) => /\.csv$/i.test(f)).forEach((f) => { const r = cp.spawnSync('git', ['show', git + ':' + f], { cwd: R, encoding: 'utf8', maxBuffer: 1 << 26 }); if (r.status === 0) out[path.basename(f)] = r.stdout; });
   } else {
     const d = path.resolve(R, src);
-    L.PREKIU_FAILAI.forEach((f) => { const p = path.join(d, f); if (fs.existsSync(p)) out[f] = fs.readFileSync(p, 'utf8'); else console.error('! nėra ' + p); });
+    fs.readdirSync(d).filter((f) => /\.csv$/i.test(f)).forEach((f) => (out[f] = fs.readFileSync(path.join(d, f), 'utf8')));
   }
   return out;
 }
@@ -42,6 +44,7 @@ if (require.main === module) {
   if (!arg('check')) { fs.writeFileSync(path.join(outDir, 'import-ataskaita.json'), JSON.stringify(ataskaita, null, 1) + '\n'); L.rasykIndeksa(outDir); }
   const k = ataskaita.kategorijos;
   console.log('Importas ' + now + ': ' + Object.keys(k).map((x) => x + ' ' + k[x].irasai + (k[x].sena ? ' (senų ' + k[x].sena + ')' : '')).join(', '));
+  console.log('Ne prekių CSV (praleisti): ' + ((ataskaita.praleistiFailai || []).join(', ') || '–'));
   console.log('Dublikatų pašalinta ' + ataskaita.dublikatai + ', praleista ' + JSON.stringify(ataskaita.praleista) + ', schemos klaidų ' + klaidos);
   if (klaidos && arg('strict')) process.exit(1);
 }

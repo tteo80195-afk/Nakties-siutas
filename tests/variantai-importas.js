@@ -54,6 +54,17 @@ ok(R.kategorijos.langai.map((x) => x.id).join() === R2.kategorijos.langai.map((x
 ok(new Set(lang.map((x) => x.id)).size === lang.length, 'id unikalūs');
 ok(L.arSena(pagal('Sena kaina'), '2026-12-21') && !L.arSena(pagal('PVC langas 600×700'), '2026-12-21'), 'arSena (runtime)');
 
+/* 4b. formatai pagal antraštę, ne pagal failo vardą (informatoriai prideda naujų failų) */
+ok(L.formatas(H.split(';')) === 'A' && L.formatas('grupe,medziaga,specifikacija,vienetas,kaina_su_pvm,nuoroda'.split(',')) === 'M' && L.formatas('darbas,vienetas,kaina_su_pvm'.split(',')) === null && L.formatas('id;pavadinimas;saltinis'.split(';')) === null, 'formatas(): A / M / ne prekės');
+const B = 'kategorija,gamintojas,modelis,tipas,matmenys_galia,spalvos_variantai,kaina_su_pvm,lojalumo_kaina,vienetas,kaina_uz_m2_su_pvm,montavimas,segmentas,parduotuve,nuoroda,data,patikrinta,pastaba\n' +
+  'aplinka,Betono Mozaika,Prizma 5,grindinio trinkele,20x10x5 cm,pilka,0.24,0.19,EUR/vnt,12.00,"klojimas nuo 15 EUR/m2, vienas teikejas",pigus,Senukai,https://x.lt/a,2026-12-21,dalinai,pastaba\n' +
+  'aplinka,Betono Mozaika,Prizma 5,grindinio trinkele,20x10x5 cm,raudona,0.29,0.23,EUR/vnt,14.50,,pigus,Senukai,https://x.lt/b,2026-12-21,taip,';
+const RB = L.importuok({ 'nauja-lentele.csv': B, 'darbai.csv': 'sritis,darbas,vienetas\nx,y,z' }, { now: '2026-12-21' });
+ok(RB.kategorijos.aplinka && RB.kategorijos.aplinka.length === 2 && RB.ataskaita.dublikatai === 0, 'B formatas: dvi spalvos nelaikomos dublikatais');
+ok(RB.kategorijos.aplinka[0].kaina.vienetas === 'vnt.' && RB.kategorijos.aplinka.every((x) => x.kaina.eur > 0) && RB.ataskaita.praleistiFailai.includes('darbai.csv'), 'B formatas: vienetas, kaina; ne prekių failas praleistas');
+const san = L.importuok({ 'santechnika.csv': H + '\nSantechnika;Praustuvas;Praustuvas Creya 60;Creya;;600×450;balta;keramika;59,00;€/vnt.;https://e.lt/p;2026-12-21;taip\nVirtuvė;Virtuvinis maišytuvas;Maišytuvas X;Y;;;chromas;;39,00;€/vnt.;https://e.lt/q;2026-12-21;taip\nSienų apdaila;Sienų dažai;Dažai Z 2,5 l;Z;;;balta;;19,00;€/vnt.;https://e.lt/r;2026-12-21;taip\nLubos;Lubų dažai;Lubų dažai 5 l;Z;;;balta;;21,00;€/vnt.;https://e.lt/s;2026-12-21;taip' }, { now: '2026-12-21' });
+ok(['vonios', 'virtuves', 'sienos', 'lubos'].every((k) => san.kategorijos[k] && san.kategorijos[k].length === 1), 'kategorija pagal stulpelį „sritis“, ne failo vardą', Object.keys(san.kategorijos));
+
 /* 5. visi įrašai atitinka schemą */
 const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/katalogas/schema.json'), 'utf8'));
 const e = validate(schema, { versija: 1, kategorija: 'langai', irasai: lang });
