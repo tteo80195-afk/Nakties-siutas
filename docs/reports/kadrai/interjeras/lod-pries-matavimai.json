@@ -1,0 +1,22 @@
+{
+ "high-kiemas": {
+  "ms": 4.8,
+  "calls": 748,
+  "tris": 702073,
+  "contrast": 2.26
+ },
+ "high-kiemas-siaure": {
+  "ms": 4.8,
+  "calls": 758,
+  "tris": 744285,
+  "contrast": 1.71
+ },
+ "high-vakaras": {
+  "ms": 3.4,
+  "calls": 416,
+  "tris": 626469,
+  "contrast": 2.19,
+  "lamps": 10,
+  "sh": 2
+ }
+}
