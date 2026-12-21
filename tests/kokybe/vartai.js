@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, '..', '..'), T = path.join(ROOT, 'tests');
 const OUT = process.env.OUT || path.join(os.tmpdir(), 'namas-vartai');
 fs.mkdirSync(OUT, { recursive: true });
 const env = Object.assign({}, process.env, { OUT }, process.env.KOKYBE_VISI === '1' ? {} : { KOKYBE_GREITAI: '1' });
-const TESTS = [['kokybe-vaikscioti'], ['kokybe-sablonai'], ['kokybe-pasiekiamumas'], ['kokybe-fuzz', '33', process.env.KOKYBE_VISI === '1' ? '500' : '60'], ['kokybe-kliutys'], ['kokybe-sprintas'], ['kokybe-kolonos'], ['kokybe-ribos'], ['kokybe-kritika31'], ['kokybe-variantai'], ['kokybe-telefonas'], ['kokybe-namas-matomas'], ['kokybe-golden']];
+const TESTS = [['kokybe-vaikscioti'], ['kokybe-sablonai'], ['kokybe-pasiekiamumas'], ['kokybe-fuzz', '33', process.env.KOKYBE_VISI === '1' ? '500' : '60'], ['kokybe-kliutys'], ['kokybe-sprintas'], ['kokybe-kolonos'], ['kokybe-ribos'], ['kokybe-kritika31'], ['kokybe-variantai'], ['kokybe-telefonas'], ['kokybe-namas-matomas'], ['kokybe-katalogas-dialogas'], ['kokybe-golden']];
 // BAIGTA eilutė → [testas, kritimo pranešimo šablonas]
 const ROWS = [
   ['1', 'V1 kiaurai sienas', 'kokybe-vaikscioti', /^\(1\)/], ['2', 'N1 slaptos durys', 'kokybe-kritika31', /^\(N1\)/], ['2a', 'N2 pro slaptas duris', 'kokybe-pasiekiamumas', /^\(2\)/],
@@ -21,6 +21,8 @@ const ROWS = [
   ['16', 'variantai programoje', 'kokybe-variantai', /./], ['17', 'ėjimas: animacija, inercija, pėdos', 'kokybe-sprintas', /^\(E/], ['18', 'kamera', 'kokybe-sprintas', /^\(K/],
   ['19', 'E durys', 'kokybe-sprintas', /^\(D1/], ['20', 'garsas', 'kokybe-sprintas', /^\(S/], ['21', 'grafika vidus', 'kokybe-sprintas', /^\(G/],
   ['22', 'namas matomas 3D iš viršaus ir lauke', 'kokybe-namas-matomas', /./],
+  ['23', 'katalogo langas uždarius neblokuoja (kaip yra)', 'kokybe-katalogas-dialogas', /^\[kaip yra\]/],
+  ['23b', 'katalogo langas – be Fable CSS', 'kokybe-katalogas-dialogas', /^\[be Fable CSS\]/],
   ['k31', 'kritika 31: 0 m², ant kito, aukšto trynimas, trikampis', 'kokybe-kritika31', /^\((Z|A|T)\)/], ['g', 'auksiniai vaizdai', 'kokybe-golden', /./],
 ];
 const run = (a) => new Promise((res) => {
