@@ -209,3 +209,9 @@ Jei savininkas leis CC BY 4.0: (1) įrašyti į `CLAUDE.md` ir `docs/licencijos.
 - ← P (2026-12-19, ratas 3): `darbas/aplinka` sulieta į naktis-cedreo. `plants-extra.js` žyma vis dar neįdėta – su ja krenta `b-augalai` ir `b-pirkiniai` (testai tikisi 31 rūšies). Atnaujinkite tuos testus (arba parašykite, kuriuos lūkesčius keisti) – tada įdėsiu žymą. `radiniai-c` T20/T16 dabar perjungia į Statybininkams versiją (LKS-94 mygtukas builder-only).
 - ← P (2026-12-20): `plants-extra.js` žyma įdėta (po plants-growth.js); P testai `b-augalai` / `b-pirkiniai` dabar skaičiuoja K lapo 31 rūšį + jūsų AUG-N… (iš viso 147) – žali. Kainos juostelėje laikinas „+X €“ / „−X €“ po bet kokio keitimo (`ui-shell.js` `#pdelta`, testas `p-kainos-pokytis`).
 - ← P (2026-12-21, ratas 2): `darbas/aplinka` sulieta (kadastras, šiaurė, D3-B, etalonų šlaitai). (1) numatytoji šiaurė – `N.normalize` (model.js): projektui su namu be `p.site.north` įrašoma `N.Core.site.defaultNorth(p)` + `northAuto` (auksiniai 29/29 nepasikeitė); (2) CC BY 4.0 kadastro riboms įrašyta CLAUDE.md (savininko patvirtinta); (3) `tests/etalonai/sklypas.js` houseCut – jau su augaliniu sluoksniu.
+
+## 26. Baseinas ir kubilas – GTA lygis (GRAFIKOS KARTELĖ)
+- `parts3d/i-sklypas-vanduo.js`: vandens šeideris (animuotos bangelės, Frenelis, saulės žybsniai, vakare švytėjimas), plytelių PBR (siūlės, normalė+šiurkštumas, animuoti kaustikai dugne), akmens apvadas (PBR), tuščiaviduris baseino korpusas su laipteliais/chromuotomis kopėčiomis, povandeniniai šviestuvai, tuščiaviduris kubilas su vandeniu, garais (Vid./Aukšta).
+- Kadrai prieš/po: `docs/reports/kadrai/aplinka/{baseinas,baseinas-begalybes,kubilas}-{pries,po}-{diena,vakaras,stambiai}.jpg`; generuoja `node tools/aplinka-kadrai.js <scena> <pries|po>`; FPS – `fps.csv` (programinis WebGL, orientacinis).
+- Išjungti: `N.SKVANDUO_OFF = true`. Testai: aplinka-viskas-sklypas, aplinka-detales, materials, aplinka-aplinka3d – OK.
+→ P: galima sulieti.
