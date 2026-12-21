@@ -17,6 +17,14 @@
     'Apdaila': 'Finishes', 'Grindys': 'Floor', 'Sienos': 'Walls', 'Plytelės': 'Tiles', 'Lubos': 'Ceiling', 'Paieška': 'Search', 'Visi tipai': 'All types', 'Visos spalvos': 'All colours',
     'Visi gamintojai': 'All makers', 'Kaina nuo': 'Price from', 'iki': 'to', 'Pigiausi': 'Cheapest', 'Brangiausi': 'Most expensive', 'Pagal pavadinimą': 'By name',
     'Šis kambarys': 'This room', 'Visiems panašiems (to paties tipo)': 'All similar (same room type)', 'Šlapioms patalpoms': 'Wet rooms', 'Visiems kambariams': 'All rooms',
+    'Stoglangių angokraščių apdaila': 'Roof-window reveal and light-well finish', 'kaip sienos': 'same as walls', 'Stoglangių / frontonėlių: {n}': 'Roof windows / dormers: {n}',
+    'apdailos plotas {a} m² (prielaida – tikslinama)': 'finish area {a} m² (assumption – to be refined)',
+    'Karnizai': 'Cornices', 'Palangės': 'Window sills', 'Plytelių zonos': 'Tile zones', 'Stoglangių apdaila': 'Roof-window finish', 'Grindjuostės': 'Skirting boards',
+    'Kosourų, balustrų ir stulpų kainos – ES gamintojų / parduotuvių (LT šaltiniai neprieinami); prielaida – tikslinama': 'Stringer, baluster and post prices – EU makers / shops (LT sources unavailable); assumption – to be refined',
+    'Balustrai': 'Balusters', 'Stulpai': 'Posts', 'Kosouras (šoninė sija)': 'Stringer (side beam)', 'šaltinis': 'source',
+    'Gatavi sraigtiniai laiptai (kainų orientyrai)': 'Ready-made spiral staircases (price guides)', 'Gatavi moduliniai laiptai (kainų orientyrai)': 'Ready-made modular staircases (price guides)',
+    'Kainos iš ES parduotuvių (pagal šaltinį su PVM arba be); prielaida – tikslinama': 'Prices from EU shops (VAT as stated at the source); assumption – to be refined',
+    'Atidaryti knygų lentyną': 'Open the bookcase', 'Uždaryti knygų lentyną': 'Close the bookcase', 'Slaptų durų lentyna sukasi apie vyrį': 'The secret-door bookcase swings on its hinge',
     'Taikyti': 'Apply', 'Grindjuostė': 'Skirting board', 'Karnizas': 'Cornice', 'be': 'none', 'Rodoma {n} iš {m}': 'Showing {n} of {m}', 'Nieko nerasta – keiskite filtrus': 'Nothing found – change the filters',
     'Dydis': 'Size', 'Rėmas': 'Frame', 'Varstymas': 'Opening type', 'Durų gaminys': 'Door product', 'Kaina': 'Price', 'Taikyti visiems panašiems': 'Apply to all similar',
     'Langas': 'Window', 'Durys': 'Door', 'Plotis, cm': 'Width, cm', 'Aukštis, cm': 'Height, cm', 'Pokytis': 'Change', 'Pasirinkta: ': 'Selected: ', 'Gamintojas': 'Maker', 'Kambarių: {n}': 'Rooms: {n}', 'Langas / durys': 'Window / door', 'Plytelių zona': 'Tile zone', 'Apvadas': 'Border (listello)', 'Išvalyti zonas': 'Clear zones', 'Skirtuke „Plytelės“ pasirinkite plytelę': 'Pick a tile on the Tiles tab', 'Virtuvės prijuostė': 'Kitchen backsplash', 'Dušo zona': 'Shower area', 'Vonios sienos iki 120 cm': 'Bath walls up to 120 cm', 'Sienos iki lubų': 'Walls to ceiling', 'be apvado': 'no border', 'auksinis': 'gold', 'juodas': 'black', 'baltas': 'white', 'sidabrinis': 'silver', 'žalias': 'green', 'Vidaus palangė': 'Interior sill', 'Išorės palangė': 'Exterior sill', 'Laiptų apdaila': 'Stair finish', 'Pakopos': 'Treads', 'Pakopų danga / profiliai': 'Tread covering / profiles', 'Turėklas': 'Handrail', 'Pakopų: {n}': 'Steps: {n}',
@@ -85,11 +93,18 @@
         (tileCand ? `<div class="q">${esc(t('Pasirinkta: '))}${esc(t(N.MAT[tileCand].colName || N.MAT[tileCand].name))} · ${qz && qz.ok ? esc(t('Pokytis')) + ': <b>' + sgn(qz.delta) + '</b> (' + String(Math.round(qz.area * 10) / 10).replace('.', ',') + ' m²)' : esc(qz ? qz.reason : '')}</div>` : `<div class="mu">${esc(t('Skirtuke „Plytelės“ pasirinkite plytelę'))}</div>`) +
         `<button class="btn" data-ap-zone="apply"${tileCand && qz && qz.ok ? '' : ' disabled'}>${esc(t('Taikyti'))}</button> <button class="btn" data-ap-zone="clear"${(r.tileZones || []).length ? '' : ' disabled'}>${esc(t('Išvalyti zonas'))}</button>`;
     }
+    const RW = N.Apdaila.roofWin;
+    if (RW && RW.wins(p, r).length) {
+      const paints = Se.list('wall', { type: 'Dažai', sort: 'price', limit: 40 });
+      h += '<hr>' + `<label>${esc(t('Stoglangių angokraščių apdaila'))}<select data-ap-rw="1"><option value="">${esc(t('kaip sienos'))}</option>${paints.map((x) => `<option value="${esc(x.id)}"${RW.of(r) === x.id ? ' selected' : ''}>${esc(t(x.name))} · ${money(x.price)}/m²</option>`).join('')}</select></label>` +
+        `<div class="q">${esc(t('Stoglangių / frontonėlių: {n}', { n: RW.wins(p, r).length }))} · ${esc(t('apdailos plotas {a} m² (prielaida – tikslinama)', { a: String(RW.total(p, r)).replace('.', ',') }))}</div>`;
+    }
     return h + '</div>';
   }
 
   function onRoomInput(e, sel, p) {
     const el = e.target, k = el.dataset && el.dataset.ap;
+    if (el.dataset && el.dataset.apRw) { const r0 = p.rooms.find((x) => x.id === sel.id); if (r0) { if (el.value) r0.rwLining = el.value; else delete r0.rwLining; N.App.commit(); } return true; }
     if (el.dataset && el.dataset.apTrim) { S.trim[el.dataset.apTrim] = el.value; N.ItemPanel.refresh(); return true; }
     if (!k) return false;
     S[k] = el.value;
@@ -156,6 +171,8 @@
       const dry = N.clone(p), m = O.applyMany(dry, (x) => sameKind(x, o), cand);
       h += `<button class="btn" data-ap-oapply="one"${quote.ok ? '' : ' disabled'}>${esc(t('Taikyti'))}</button> <button class="btn" data-ap-oapply="many"${m.ok ? '' : ' disabled'}>${esc(t('Taikyti visiems panašiems'))}${m.ok ? ' (' + m.count + ', ' + sgn(m.delta) + ')' : ''}</button>`;
     }
+    const dt = N.DOOR_TYPES[o.type] || {};
+    if (o.kind === 'door' && dt.secret === 'bookcase') h += `<div class="q"><button class="btn" data-ap-oswing="1">${esc(t((o.open || 0) > 0 ? 'Uždaryti knygų lentyną' : 'Atidaryti knygų lentyną'))}</button> <span class="mu">${esc(t('Slaptų durų lentyna sukasi apie vyrį'))}</span></div>`;
     return h + '</div>';
   }
   function onOpeningInput(e, sel, p) {
@@ -180,6 +197,8 @@
     return true;
   }
   function onOpeningClick(e, sel, p) {
+    const sw = e.target.closest('[data-ap-oswing]');
+    if (sw) { const o0 = N.Apdaila.openings.get(p, sel.id); if (o0) { o0.open = (o0.open || 0) > 0 ? 0 : 80; N.App.commit(); } return true; }
     const b = e.target.closest('[data-ap-oapply]');
     if (!b || !WIN.cand) return false;
     const o = N.Apdaila.openings.get(p, sel.id), patch = WIN.cand.patch;
@@ -196,7 +215,13 @@
     const f = ST.of(it), n = ST.steps(p, it);
     const so = (slot, kind, lbl) => `<label>${esc(t(lbl))}<select data-ap-st="${slot}"><option value="">${esc(t('be'))}</option>${ST.list(kind).map((x) => `<option value="${esc(x.id)}"${x.id === f[slot] ? ' selected' : ''}>${esc(x.n.slice(0, 52))} – ${money(x.eur)}/${x.per}</option>`).join('')}</select></label>`;
     const tot = ST.lines(p).filter((l) => l.item === it.id).reduce((a, l) => a + l.total, 0);
-    return `<div class="apd">${so('tread', 'pakopa', 'Pakopos')}${so('riser', 'danga', 'Pakopų danga / profiliai')}${so('rail', 'tureklas', 'Turėklas')}<div class="q">${esc(t('Pakopų: {n}', { n: n }))} · ${esc(t('Kaina'))}: <b>${money(tot)}</b></div></div>`;
+    return `<div class="apd">${so('tread', 'pakopa', 'Pakopos')}${so('riser', 'danga', 'Pakopų danga / profiliai')}${so('rail', 'tureklas', 'Turėklas')}${so('baluster', 'balustras', 'Balustrai')}${so('post', 'stulpas', 'Stulpai')}${so('stringer', 'kosouras', 'Kosouras (šoninė sija)')}${f.baluster || f.stringer || f.post ? `<div class="mu">${esc(t('Kosourų, balustrų ir stulpų kainos – ES gamintojų / parduotuvių (LT šaltiniai neprieinami); prielaida – tikslinama'))}</div>` : ''}<div class="q">${esc(t('Pakopų: {n}', { n: n }))} · ${esc(t('Kaina'))}: <b>${money(tot)}</b></div>${kitsHtml(it)}</div>`;
+  }
+  /** Gatavų laiptų komplektų orientyrai (sraigtiniams – sraigtiniai, kitiems – moduliniai); tik informacija, į sąmatą nededama. */
+  function kitsHtml(it) {
+    const ST = N.Apdaila.stairs, spiral = ((N.ITEMS[it.cat] || {}).stairs) === 'spiral', ks = ST.kits(spiral ? 'sraigtiniai' : 'komplektas').slice().sort((a, b) => a.eur - b.eur).slice(0, 6);
+    if (!ks.length) return '';
+    return `<details class="q"><summary>${esc(t(spiral ? 'Gatavi sraigtiniai laiptai (kainų orientyrai)' : 'Gatavi moduliniai laiptai (kainų orientyrai)'))}</summary>${ks.map((k) => `<div>${esc(k.n)} – ${money(k.eur)} <a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(k.g || t('šaltinis'))}</a></div>`).join('')}<div class="mu">${esc(t('Kainos iš ES parduotuvių (pagal šaltinį su PVM arba be); prielaida – tikslinama'))}</div></details>`;
   }
   function onStairsInput(e, sel, p) {
     const slot = e.target.dataset && e.target.dataset.apSt;

@@ -8,6 +8,14 @@
   /** Spalva iš pavadinimo žodžių (prielaida – tikslinama): balta pagal nutylėjimą. */
   function ap3Col(name, def) {
     const s = String(name || '').toLowerCase();
+    if (/baltic brown/.test(s)) return '#6e4a38';
+    if (/nero|assoluto/.test(s)) return '#1e1f20';
+    if (/carrara|calacatta|marmur/.test(s)) return '#e9e7e2';
+    if (/travertin|kalkakmen/.test(s)) return '#d9cbb0';
+    if (/g603|granit|star galaxy/.test(s)) return '#8d8f91';
+    if (/8017|ruda skarda|ruda 1/.test(s)) return '#45322e';
+    if (/7016/.test(s)) return '#383e42';
+    if (/cinkuot/.test(s)) return '#b7babc';
     if (/juod|antracit|grafit/.test(s)) return '#2b2b2c';
     if (/pilk|sidabr|inox|nerūd|nerud|aliuminio/.test(s)) return '#a4a6a8';
     if (/riešut|riesut|tamsus|wenge|venge/.test(s)) return '#5b3d28';
@@ -137,9 +145,9 @@
       const yb = M(z0 + (o.sill || 0));
       const prod = (id) => SL.find((x) => x.id === id) || null;
       // vidaus palangė – į kambarį (sIn pusėje), išorės – priešingoje pusėje
-      if (sm.in) { const pr = prod(sm.in), d = pr && pr.d ? pr.d / 10 : 20, th = 3, col = ap3Mat(ap3Col((pr && pr.n) || sm.in, '#f3f3ef'), { roughness: 0.4 });
+      if (sm.in) { const pr = prod(sm.in), d = pr && pr.d ? pr.d / 10 : 20, th = 3, col = ap3Mat(ap3Col(pr ? pr.n + ' ' + (pr.col || '') + ' ' + (pr.mat || '') : sm.in, '#f3f3ef'), { roughness: 0.4 });
         const mm = new T.Mesh(new T.BoxGeometry(M(o.w + 8), M(th), M(d)), col); mm.position.set(0, M(th) / 2, M(sIn * (w.t / 2 + d / 2 - 5))); grp.add(mm); }
-      if (sm.out) { const pr = prod(sm.out), d = pr && pr.d ? pr.d / 10 : 10, th = 1.5, col = ap3Mat(ap3Col((pr && pr.n) || sm.out, '#8f9296'), { roughness: 0.35, metalness: 0.5 });
+      if (sm.out) { const pr = prod(sm.out), d = pr && pr.d ? pr.d / 10 : 10, th = 1.5, col = ap3Mat(ap3Col(pr ? pr.n + ' ' + (pr.col || '') + ' ' + (pr.mat || '') : sm.out, '#8f9296'), { roughness: 0.35, metalness: pr && /akmen|granit|marmur|kalkakmen|travert/i.test(pr.mat + pr.n) ? 0 : 0.5 });
         const mm = new T.Mesh(new T.BoxGeometry(M(o.w + 6), M(th), M(d)), col); mm.position.set(0, -M(th) / 2, M(-sIn * (w.t / 2 + d / 2 - 3))); grp.add(mm); }
       grp.position.set(M(c[0]), yb, M(c[1]));
       grp.rotation.y = Math.atan2(-u[1], u[0]);
@@ -150,40 +158,6 @@
   }
 
   /* ---------- slaptos durys: knygų lentyna, veidrodis ---------- */
-  function ap3Secret(ctx, li, z0) {
-    const p = ctx.p, g = N.levelGeom(p, li);
-    for (const at of g.openings) {
-      const o = at.o, w = at.wall, dt = N.DOOR_TYPES && N.DOOR_TYPES[o.type];
-      if (!w || o.kind !== 'door' || !dt || !dt.secret) continue;
-      const Lw = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = [-u[1], u[0]];
-      const c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along];
-      const off = w.t / 2 + 15, rp = roomAt(g.rooms, [c[0] + n[0] * off, c[1] + n[1] * off]), rn = roomAt(g.rooms, [c[0] - n[0] * off, c[1] - n[1] * off]);
-      // dekoras – didesnio kambario pusėje (slaptas kambarys paprastai mažesnis)
-      const ap = (r) => (r ? Math.abs(ap3Area(r.pts)) : 0);
-      const side = ap(rp) >= ap(rn) ? 1 : -1;
-      const grp = new T.Group(), W = M(o.w), Hh = M(o.h), dep = dt.secret === 'bookcase' ? 0.3 : 0.03, zf = side * (M(w.t) / 2 + dep / 2);
-      const body = ap3Mat('#6b4a2f', { roughness: 0.6 });
-      if (dt.secret === 'bookcase') {
-        const rnd = ap3Rand(ap3Hash(o.id));
-        const sh = Math.max(4, Math.round(Hh / 0.38)), pal = ['#8a2f2f', '#2f4a6b', '#3a5a40', '#c9a227', '#e8e0d0', '#5b3d28', '#4a3a6b'].map((x) => ap3Mat(x, { roughness: 0.8 }));
-        ap3Box(grp, body, -W / 2, 0, zf - dep / 2, W / 2, Hh, zf - dep / 2 + 0.015);
-        for (let i = 0; i <= sh; i++) ap3Box(grp, body, -W / 2, (Hh - 0.03) * i / sh, zf - dep / 2, W / 2, (Hh - 0.03) * i / sh + 0.03, zf + dep / 2);
-        ap3Box(grp, body, -W / 2, 0, zf - dep / 2, -W / 2 + 0.03, Hh, zf + dep / 2); ap3Box(grp, body, W / 2 - 0.03, 0, zf - dep / 2, W / 2, Hh, zf + dep / 2);
-        for (let i = 0; i < sh; i++) { let x = -W / 2 + 0.04; const yb = (Hh - 0.03) * i / sh + 0.03, hs = (Hh - 0.03) / sh - 0.04;
-          while (x < W / 2 - 0.07) { const bw = 0.02 + rnd() * 0.035, bh = hs * (0.6 + rnd() * 0.38); if (rnd() < 0.9) ap3Box(grp, pal[Math.floor(rnd() * pal.length)], x, yb, zf - dep / 2 + 0.03, x + bw, yb + bh, zf + dep / 2 - 0.03); x += bw + 0.002; } }
-      } else if (dt.secret === 'mirror') {
-        ap3Box(grp, ap3Mat('#2b2b2c', { roughness: 0.4 }), -W / 2, 0, zf - dep / 2, W / 2, Hh, zf + dep / 2);
-        ap3Box(grp, MATS.mirror(), -W / 2 + 0.03, 0.03, zf + dep / 2, W / 2 - 0.03, Hh - 0.03, zf + dep / 2 + 0.003);
-      } else continue;
-      grp.position.set(M(c[0]), M(z0), M(c[1]));
-      grp.rotation.y = Math.atan2(-u[1], u[0]);
-      grp.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.userData.disposable = true; } });
-      Object.assign(grp.userData, { stage: 'openings', level: li, part: 'secretdoor', disposable: true, pick: { kind: 'opening', id: o.id } });
-      try { const parts = mergeByMaterial(grp); grp.traverse((m) => { if (m.isMesh) m.geometry.dispose(); }); grp.clear(); for (const pt of parts) grp.add(new T.Mesh(pt.geo, pt.mat)); } catch (e) { console.error('Slaptos durys', e); }
-      ctx.root.add(grp);
-    }
-  }
-
   /* ---------- lubų šablonai ---------- */
   function ap3ClipAxis(poly, ax, lo, hi) {
     const clip = (pts, keep, v) => {
@@ -232,6 +206,7 @@
       const tpl = C.of(r);
       if (!tpl) continue;
       const bb0 = G.bbox(r.pts), hw = Math.max(...r.pts.map((_, i) => ap3Half(ctx, li, r, i))), bb = { x0: bb0.x0 + hw, y0: bb0.y0 + hw, w: bb0.w - 2 * hw, h: bb0.h - 2 * hw }, ent = ceils.find((e) => e.room === r && e.level === li);
+      if (ent && ent.yAt) continue; // mansarda: lubos eina stogo nuolydžiu – šablono dėžių / nišų nededame (lieka tik lubų medžiaga)
       const wh = ap3Mat('#efede8', { roughness: 0.9 }), wood = ap3Mat('#b98f5e', { roughness: 0.6 }), led = ap3Led();
       const cx = bb.x0 + bb.w / 2, cy = bb.y0 + bb.h / 2, long = bb.w >= bb.h;
       const inside = (x0, y0, x1, y1) => [[x0 + 1, y0 + 1], [x1 - 1, y0 + 1], [x1 - 1, y1 - 1], [x0 + 1, y1 - 1]].every((q) => G.inPoly(q, r.pts));
@@ -289,7 +264,7 @@
     ap3Zones(ctx, li, rooms, z0);
     ap3CeilTpl(ctx, li, rooms, z0, L.height);
     ap3Sills(ctx, li, z0);
-    ap3Secret(ctx, li, z0);
+    ap3Leaves(ctx, li, z0);
   }
 
   /* Prijungimas be P failo keitimo: buildOpenings apvyniojamas (function deklaracija – perrašoma nestriktiniame IIFE). Jei P pridės tiesioginį kvietimą

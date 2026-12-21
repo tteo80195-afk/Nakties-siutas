@@ -118,11 +118,13 @@
   /* ================= laiptų apdaila ================= */
   const ST = (A.stairs = {});
   ST.isStairs = (it) => !!(it && N.ITEMS && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs);
-  ST.of = (it) => { const v = it && it.finish; if (!v) return {}; return typeof v === 'string' ? { tread: v } : { tread: v.tread || null, riser: v.riser || null, rail: v.rail || null }; };
+  ST.of = (it) => { const v = it && it.finish; if (!v) return {}; return typeof v === 'string' ? { tread: v } : { tread: v.tread || null, riser: v.riser || null, rail: v.rail || null, baluster: v.baluster || null, post: v.post || null, stringer: v.stringer || null }; };
   ST.steps = (p, it) => { try { const g = N.stairGeom ? N.stairGeom(it, p) : null; return g && g.n ? g.n : Math.max(4, Math.round(((N.getLevel && (N.getLevel(p, it.level || 0) || {}).height) || 280) / 17)); } catch (e) { return 15; } };
   ST.railLen = (p, it) => Math.round((((N.itemDims && N.itemDims(it).d) || 300) / 100) * 1.1 * 100) / 100; // prielaida: vienas turėklas išilgai
   ST.product = (id) => (D.stairFinish || []).find((x) => x.id === id) || null;
   ST.list = (kind) => (D.stairFinish || []).filter((x) => x.kind === kind);
+  /** Gatavi laiptų komplektai (orientyras kainai): sraigtiniai / moduliniai – N.APDAILA.stairKits. */
+  ST.kits = (kind) => (D.stairKits || []).filter((x) => !kind || x.kind === kind);
   ST.lines = (p) => {
     const out = [];
     for (const it of p.items || []) {
@@ -131,12 +133,34 @@
       for (const [slot, id] of Object.entries(f)) {
         const pr = id && ST.product(id);
         if (!pr) continue;
-        const qty = pr.per === 'm' ? ST.railLen(p, it) : n;
+        const rl = ST.railLen(p, it), piece = ((/(\d+(?:[.,]\d+)?)\s*m\b/i.exec(pr.n) || [])[1] || '2').replace(',', '.');
+        // kiekiai: turėklas – m; balustrai – kas ≤ 12 cm; stulpai – kas ≤ 1,2 m + 1; kosouras – 2 vnt. (abu šonai); likusieji – pagal pakopų skaičių
+        const qty = slot === 'baluster' ? Math.ceil(rl / 0.12) : slot === 'post' ? Math.ceil(rl / 1.2) + 1 : slot === 'stringer' ? 2 : pr.per === 'm' ? rl : slot === 'rail' ? Math.max(1, Math.ceil(rl / (+piece || 2))) : n;
         out.push({ item: it.id, kind: 'stair-' + slot, id, name: pr.n, qty, unit: pr.per, price: pr.eur, total: Math.round(qty * pr.eur * 100) / 100, src: { url: pr.u, date: pr.dt, maker: pr.g } });
       }
     }
     return out;
   };
+  /* ================= stoglangių ir frontonėlių angokraščiai / šviesos šachtos apdaila =================
+     r.rwLining = N.MAT sienų medžiagos id (dažai); tuščia – kaip kambario sienos (3D paveldi, į sąmatą atskirai nededama).
+     Plotas – PRIELAIDA – tikslinama: stoglangis – perimetras × 0,35 m šachtos gylio; frontonėlis – ≈ 5,2 m² (šoninės, lubos, priekinė sienelė). */
+  const RW = (A.roofWin = {});
+  RW.wins = (p, r) => (N.roofWindows ? N.roofWindows(p) : []).filter((w) => w && w.x != null && r && r.pts && (r.level || 0) === N.topLevel(p) && !(N.isOutdoor && N.isOutdoor(r)) && N.G.inPoly([w.x, w.y], r.pts));
+  RW.area = (w) => { const d = (N.ROOF_WIN || {})[w.preset] || {}, kind = d.kind || w.kind || 'skylight'; if (kind === 'dormer') return 5.2; const W = (+w.w || d.w || 78) / 100, H = (+w.h || d.h || 118) / 100; return Math.round(2 * (W + H) * 0.35 * 100) / 100; };
+  RW.of = (r) => (r && r.rwLining) || null;
+  RW.total = (p, r) => Math.round(RW.wins(p, r).reduce((a, w) => a + RW.area(w), 0) * 100) / 100;
+  RW.lines = (p) => {
+    const out = [];
+    for (const r of p.rooms || []) {
+      const id = RW.of(r), m = id && N.MAT && N.MAT[id];
+      if (!m) continue;
+      const q = RW.total(p, r);
+      if (!(q > 0)) continue;
+      const u = N.Core && N.Core.PriceBook && N.Core.PriceBook.unit ? N.Core.PriceBook.unit(m.price, m.mult) : null, price = u && u.t ? Math.round(u.t * 100) / 100 : 0;
+      out.push({ room: r.id, kind: 'roofwin-lining', id, name: 'Stoglangių angokraščių apdaila: ' + m.name, qty: q, unit: 'm²', price, total: Math.round(q * price * 100) / 100, src: m.src || null });
+    }
+    return out;
+  };
   /** Visos šio modulio sąmatos eilutės (grindjuostės, karnizai, palangės, laiptų apdaila) – K gali sumuoti į sąmatą. */
-  A.finishLines = (p) => T.lines(p).concat(SL.lines(p), ST.lines(p), A.zones ? A.zones.lines(p) : []);
+  A.finishLines = (p) => T.lines(p).concat(SL.lines(p), ST.lines(p), A.zones ? A.zones.lines(p) : [], RW.lines(p));
 })();

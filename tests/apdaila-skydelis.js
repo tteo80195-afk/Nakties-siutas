@@ -122,10 +122,17 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     A.p.items.push({ id: 'ap-stairs', level: 0, cat: 'stairs-straight', x: 300, y: 300, rot: 0 });
     const it = A.p.items[A.p.items.length - 1], tr = ST.list('pakopa')[0], rl = ST.list('tureklas')[0];
     it.finish = { tread: tr.id, rail: rl.id }; A.commit();
-    const L = ST.lines(A.p).filter((l) => l.item === 'ap-stairs');
+    const L0 = ST.lines(A.p).filter((l) => l.item === 'ap-stairs');
+    it.finish = { tread: tr.id, rail: rl.id, baluster: ST.list('balustras')[0].id, post: ST.list('stulpas')[0].id }; A.commit();
+    const Lb = ST.lines(A.p).filter((l) => l.item === 'ap-stairs');
+    window.__bal = { n: Lb.length, bal: (Lb.find((l) => l.kind === 'stair-baluster') || {}).qty, post: (Lb.find((l) => l.kind === 'stair-post') || {}).qty, kits: ST.kits('sraigtiniai').length, sills: D.sills.length };
+    it.finish = { tread: tr.id, rail: rl.id }; A.commit();
+    const L = L0;
     return { n: ST.steps(A.p, it), lines: L.length, kinds: L.map((l) => l.kind).join(','), tot: L.reduce((a, l) => a + l.total, 0), ncol: D.paintColours.length, ral: D.paintColours.filter((c) => c.sys === 'RAL').length, ncs: D.paintColours.filter((c) => c.sys === 'NCS').length, trims: D.trims.length, stairs: D.stairFinish.length };
   });
   chk(st.n >= 4 && st.lines === 2 && st.tot > 0 && st.ral >= 60 && st.ncs >= 60 && st.trims >= 90 && st.stairs >= 30, 'laiptų apdaila: eilutės, RAL / NCS spalvos, grindjuostės duomenys', JSON.stringify(st));
+  const bl = await pg.evaluate(() => window.__bal);
+  chk(bl.n === 4 && bl.bal >= 10 && bl.post >= 2 && bl.kits >= 5 && bl.sills >= 100, 'balustrai / stulpai (kiekiai pagal turėklo ilgį), sraigtinių komplektų orientyrai, 100+ palangių', JSON.stringify(bl));
   const sk = await pg.evaluate(() => { N.App.select({ kind: 'item', id: 'ap-stairs' }); return new Promise((r) => setTimeout(() => r(!!document.querySelector('#pb [data-ip="apdaila-laiptai"] [data-ap-st="tread"]')), 600)); });
   chk(sk, 'laiptų skydelio dalis rodoma', '');
   // ---------- plytelių zonos, BOM ----------
@@ -148,6 +155,10 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(/Grindys/.test(zn.groups) && /Langai/.test(zn.groups) && /Durys/.test(zn.groups) && zn.nb > 5 && zn.sum > 1000, 'BOM: grindys, langai, durys, kiekiai ir sumos', zn.groups + ' n=' + zn.nb);
   const gl = await pg.evaluate(() => { const D = N.APDAILA; return { tiles: Object.values(N.MAT).filter((m) => m.group === 'tile').length, joint: typeof N.Apdaila.zones.borders[1].id, gloss: !!N.MAT['tile-white-metro'] }; });
   chk(gl.tiles > 50, 'plytelių sąrašas pakankamas zonoms', JSON.stringify(gl));
+  const swg = await pg.evaluate(() => { const p = N.App.p, d = p.openings.find((o) => o.kind === 'door' && !(N.DOOR_TYPES[o.type] || {}).ext); d.type = 'secret-bookcase'; d.open = 0; N.App.commit(); N.App.select({ kind: 'opening', id: d.id }); return new Promise((r) => setTimeout(() => { const b = document.querySelector('#pb [data-ap-oswing]'); const had = !!b; if (b) b.click(); setTimeout(() => r({ had, open: p.openings.find((o) => o.id === d.id).open }), 300); }, 700)); });
+  chk(swg.had && swg.open === 80, 'knygų lentynos durys: mygtukas atidaro lentyną (o.open = 80)', JSON.stringify(swg));
+  const rwp = await pg.evaluate(() => { N.App.newFromTemplate('mansarda-130'); const p = N.App.p, RW = N.Apdaila.roofWin, r = p.rooms.find((x) => RW.wins(p, x).length); if (!r) return { none: true }; N.App.select({ kind: 'room', id: r.id }); return new Promise((res) => setTimeout(() => { const sel = document.querySelector('#pb [data-ap-rw]'); const had = !!sel; if (sel) { const o = Array.from(sel.options).find((x) => x.value); sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); sel.dispatchEvent(new Event('input', { bubbles: true })); } setTimeout(() => res({ had, set: !!N.App.p.rooms.find((x) => x.id === r.id).rwLining, bom: N.Apdaila.bom(N.App.p).some((e) => e.group === 'Stoglangių apdaila') }), 400); }, 800)); });
+  chk(rwp.had && rwp.set && rwp.bom, 'stoglangių angokraščių apdailos pasirinkimas skydelyje ir BOM', JSON.stringify(rwp));
   chk(errs.length === 0, 'be klaidų konsolėje', errs.slice(0, 3).join(' | '));
   console.log('APDAILA SKYDELIS: ' + (failN ? 'KLAIDA ' : 'OK ') + okN + '/' + (okN + failN));
   await b.close(); srv.close(); process.exit(failN ? 1 : 0);
