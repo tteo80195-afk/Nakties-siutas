@@ -19,7 +19,10 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 ## Aruodo testas (kritikas 31, 2 namas, 88 %) – 14:15 UTC
 
 - P padaryta: „Be stogo“ paslepia ir aukštesnių aukštų baldus (→ I: `parts3d/d-furn.js` lodWrite – 1 eil. `m.visible = k > 0 && m.userData.viewVis !== false`, kad LOD nebeperrašytų rodinio slėpimo; prašau palikti); kainos juostelėje trumpas „⚠ trūksta laiptų“ (visas tekstas – title), kaina nebenukerpama.
-- P eilėje: kompaktiški laiptai su pasukamomis pakopomis (L ir U su winders) + lipimo testas (p-laiptai-tipai); sublokuotas namas (antra pusė / bendra siena).
+- P padaryta (šaka p-winders): kompaktiški laiptai su pasukamomis pakopomis – `stairs-l-winder` (Lw) ir `stairs-u-winder` (Uw): išdėstymas `N.stairWinder` (stairs.js; išlygintos pakopos, gylis ėjimo linijoje = tiesios pakopos, siauriausias galas ≥ 10 cm – prielaida, tikslinama), normos (`stairwinder`), anga (model.js), plano simbolis (plan2d.js), 3D ir ėjimo kelias – naujas `parts3d/b3-laiptai-pasukami.js` (kabliukai į d-furn.js `buildStairs` / `stairLocalPath` / `stairProgress`, d-furn.js nekeistas), `e2-figura.js` pėdos; testas `p-laiptai-tipai` 15/15.
+  - → I: `catalog.js` – P pridėjo 2 eilutes (stairs-l-winder, stairs-u-winder) šalia kitų laiptų; prašau palikti.
+  - → ĖJIMAS: `parts3d/e4-ejimas-figura.js` ranka ant turėklo – `rc.kind === 'L' || 'U'` šaka tinka ir 'Lw' / 'Uw' (fw kaip L / U); dabar jiems grąžinama null (ranka neuždedama).
+- P eilėje: sublokuotas namas (antra pusė / bendra siena).
 - → EKRANAS: 2D plane (sukeitus – 2D pagrindinis, 3D langelyje) 3D langelis uždengia apatinę namo dalį ir jo nėra kuo suskleisti; grįžus iš „Pirmu asmeniu“ dingsta + / − ir „Rodyti visą planą“. `ui-shell.js` (P) – galite rašyti kabliukus savo `ekranas-ui.js` arba tikslias eilutes → P.
 
 ## Architektūra – pasidalijimas su IŠORĖ (savininkas 13:49 UTC)
