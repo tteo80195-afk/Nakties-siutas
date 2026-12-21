@@ -1653,7 +1653,8 @@
             t._s = st;
           }
           // kaina (sąmata ~0,1–0,2 s šablonui) – tik kai reikia biudžeto filtrui; kitaip skaičiuojama fone po pradžios ekrano (tplPricesSoon)
-          if (t._s.total == null && wz.budget) t._s.total = N.estimate(t._p).total;
+          if (t._s.total == null && TP) t._s.total = TP.price(t.id, 'keep'); // iš anksto apskaičiuota (p-sablonai-kainos.js)
+          if (t._s.total == null && wz.budget) t._s.total = TP ? TP.computePrice(t, 'keep') : N.estimate(t._p).total;
         } catch (e) { console.warn(t.id, e); }
       });
       if (TP) PLUS.forEach((t) => TP.statsOf(t));
@@ -1699,7 +1700,7 @@
         return `<div class="tc"><button class="tc" style="border:0;border-radius:0" data-open="${pr.id}"><div class="tv">${thumb}</div><div class="tb"><b>${esc(pr.name || 'Be pavadinimo')}</b><p>Keista ${new Date(pr.updated).toLocaleDateString(N.LOCALE)}</p></div></button><button class="del" data-delp="${pr.id}">Ištrinti</button></div>`;
       }).join('');
       const tcards = tpls.map((t) => {
-        if (t.plus && TP) return TP.card(t, wizOn);
+        if (t.plus && TP) return TP.card(t, wizOn, this.tplFurn);
         let thumb = '', st = '';
         try {
           if (!t._p) t._p = N.normalize(t.build());
@@ -1708,7 +1709,7 @@
           const s = N.templateStats ? N.templateStats(t._p) : null;
           if (s) st = `${f1(s.area)} m² · ${s.floors} aukšt. · ${s.bedrooms} miegam.`;
         } catch (e) { console.warn(t.id, e); }
-        const price = t._s && t._s.total != null ? `<span class="tp">~${N.fmtT(Math.round(t._s.total / 1000) * 1000)}</span>` : '<span class="tp" data-tpp></span>';
+        const price = TP ? TP.priceSpan(t.id, this.tplFurn) : t._s && t._s.total != null ? `<span class="tp">~${N.fmtT(Math.round(t._s.total / 1000) * 1000)}</span>` : '<span class="tp" data-tpp></span>';
         const badge = wizOn ? (t._fit >= -1 ? '<span class="tf ok">Tinka</span>' : t._fit >= -5 ? '<span class="tf">Beveik tinka</span>' : '') : '';
         return `<button class="tc${wizOn && t._fit < -5 ? ' dim' : ''}" data-tpl="${t.id}"><div class="tv">${badge}${thumb}</div><div class="tb"><b>${esc(t.name)}</b>${price}<p>${esc(st)}${t.desc ? '<br>' + esc(t.desc) : ''}</p><div class="tags">${(t.tags || []).slice(0, 4).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></button>`;
       }).join('');
@@ -1737,6 +1738,7 @@
     },
     /** Šablonų kainos fone: po vieną šabloną per žingsnį, kad pradžios ekranas nebūtų užblokuotas (greitis-sablonas). */
     tplPricesSoon() {
+      if (N.TplPlus && N.TplPlus.pricesSoon) return N.TplPlus.pricesSoon(this); // E5: iš anksto apskaičiuotos + tingiai fone (requestIdleCallback)
       clearTimeout(this._tplPT);
       const next = () => {
         if ($('#start').hidden) return; // projektas atidarytas – baigsime kitą kartą parodžius pradžios ekraną
@@ -2058,7 +2060,7 @@
         if (b.dataset.tag) { this.tplTag = b.dataset.tag; return this.renderStart(); }
         if (b.dataset.tf) { // E5: šablonų filtras (aukštai, rūsiai, miegamieji) ir „Palikti / Nuimti baldus“
           const [k, v] = b.dataset.tf.split(':');
-          if (k === 'furn') { this.tplFurn = v; document.querySelectorAll('#start [data-tf^="furn:"]').forEach((x) => { const on = x.dataset.tf === b.dataset.tf; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); return; }
+          if (k === 'furn') { this.tplFurn = v; document.querySelectorAll('#start [data-tf^="furn:"]').forEach((x) => { const on = x.dataset.tf === b.dataset.tf; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); if (N.TplPlus && N.TplPlus.refreshPrices) { N.TplPlus.refreshPrices(v); this.tplPricesSoon(); } return; }
           this.tplF = Object.assign({ fl: 'any', bas: 'any', bed: 0 }, this.tplF, { [k]: k === 'bed' ? +v : k === 'bas' && v !== 'any' ? +v : v });
           const y = $('#start').scrollTop;
           return this.renderStart().then(() => { $('#start').scrollTop = y; });
