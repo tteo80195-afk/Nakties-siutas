@@ -11,7 +11,7 @@ const L = require('./variantai-lib.js');
 const { validate } = require('./json-schema-lite.js');
 const R = path.join(__dirname, '..'), OUT = path.join(R, 'data/katalogas');
 const gen = require('./materials-gen.js');
-const N = gen.loadApp(['core/rules.js', 'core/materials-data.js', 'core/materials.js']);
+const N = gen.loadApp(['core/rules.js', 'core/materials-data.js', 'core/materials.js', 'plants-growth.js', 'plants-extra.js', 'site-prices.js']);   // augalų lapas (Aplinka) → N.ITEMS AUG-… ir kainos
 const PB = N.Core.PriceBook, MD = N.Core.MATERIALS_DATA;
 
 /* ---------- pagalbinės ---------- */
@@ -270,6 +270,8 @@ function frameSpalvos() {
   });
 })();
 
+const plantRows = () => { const vm = require('vm'), ctx = {}; ctx.window = ctx; vm.createContext(ctx); ['plants-growth.js', 'plants-extra.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(R, 'app/js', f), 'utf8'), ctx)); return ctx.SHEET_PLANTS || []; };
+const window_plants = () => { const rows = Object.fromEntries(plantRows().map((r) => [r.id, r])); return Object.values(N.ITEMS).filter((i) => i.species && /^AUG-/.test(i.id) && rows[i.id]).map((i) => Object.assign({}, i, { latin: rows[i.id].latin, group: rows[i.id].group, size: rows[i.id].size, h0: rows[i.id].h0 })); };
 /* ---------- A13. KIEMAS: baseinai, kubilai, trinkelės, terasinės lentos, gultai, lauko šviestuvai ----------
    Elementų id – iš Aplinkos (core/site.js: p.site.objects { kind: pool | paving | deck, cfg }) ir FABLE (N.FableData: medžiagos fable-<id>-<variantas>-<lygis>, daiktai fable-<id>-<lygis>);
    kainos – kainyno kodai (NAM-… su K koeficientu; baseino – BAS-01 × tipas × plotas, prielaida – tikslinama: tikslią sąmatą skaičiuoja Aplinka pagal plotą, gylį ir įrangą).
@@ -304,8 +306,14 @@ function frameSpalvos() {
     if (!PB.get(kodas)) return;
     mk('kiemas', 'Lauko šviestuvai', `Lauko šviestuvas ${tn}, ${cn}`, { elementas: cat, tipas: tn, spalva: cn }, { gen: 'lights', spalva: hex, parametrai: { kind: 'outdoor-light', style: tn } }, [[kodas, 1]], ['minimal', 'industrial', 'country'], 'Programos kainyno kodas ' + kodas, { objektas: 'kiemas', laukai: { how: 'item', cat }, netaikoma: ['tipas ir spalva (3D rodo programos lauko šviestuvą)'] });
   }));
+  // augalai: kiekviena „Augalų augimo“ lapo rūšis (Aplinka: window.SHEET_PLANTS → N.ITEMS AUG-…, kaina – sodinukas + sodinimas, 3D pagal grupę); sodinimo aukštis ir augimas – Aplinkos modelis
+  (window_plants()).forEach((i) => {
+    if (!PB.get(i.price)) return;
+    const gr = i.group || 'Augalas';
+    mk('kiemas', 'Augalai ir veja – ' + gr, i.name + (i.size ? ' (' + i.size + ')' : ''), { elementas: i.id, rusis: i.latin || null }, { gen: 'garden', spalva: i.sym === 'tree' ? '#5f8a46' : i.sym === 'conifer' ? '#2f5a3a' : '#4f7a3a', parametrai: { kind: 'plant', model: i.model, w: i.w, h: i.h } }, [[i.price, 1]], ['country', 'classic', 'scandi'], 'Augalas iš Aplinkos lapo „Augalų augimas“ (' + (i.latin || '') + '); kaina – sodinukas + sodinimas (lapo šaltinis), 3D ir augimas – Aplinkos modelis', { objektas: 'kiemas', laukai: { how: 'item', cat: i.id } });
+  });
   // esami programos daiktai: kubilas, šaltas kubilas, pirtis-statinė, gultai, lauko šviestuvai
-  [['hot-tub', 'Kubilas / SPA'], ['cold-plunge', 'Kubilas / SPA'], ['barrel-sauna', 'Kubilas / SPA'], ['lounger', 'Gultai'], ['KAT-LAU-004', 'Gultai'], ['out-sofa', 'Gultai'], ['lamp-out', 'Lauko šviestuvai'], ['solar-lamp', 'Lauko šviestuvai']].forEach(([k, tp]) => {
+  [['hot-tub', 'Kubilas / SPA'], ['carport', 'Stoginė automobiliui'], ['cold-plunge', 'Kubilas / SPA'], ['barrel-sauna', 'Kubilas / SPA'], ['lounger', 'Gultai'], ['KAT-LAU-004', 'Gultai'], ['out-sofa', 'Gultai'], ['lamp-out', 'Lauko šviestuvai'], ['solar-lamp', 'Lauko šviestuvai']].forEach(([k, tp]) => {
     const i = N.ITEMS[k]; if (!i || !i.price || !PB.get(i.price)) return;
     (i.colors && i.colors.length ? i.colors : [[null, '']]).forEach(([hex, cn]) => mk('kiemas', tp, cn ? `${i.name}, ${cn.toLowerCase()}` : i.name, { elementas: k, spalva: cn || null }, { gen: 'garden', spalva: hex, parametrai: { kind: k, w: i.w, d: i.d } }, [[i.price, i.mult || 1]], ['country', 'scandi', 'minimal'], 'Programos katalogo daiktas (' + i.price + ')', { objektas: 'kiemas', laukai: Object.assign({ how: 'item', cat: k }, hex ? { color: hex } : {}) }));
   });

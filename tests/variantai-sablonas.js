@@ -21,6 +21,8 @@ const csv = [H,
   r('stogai', 'Skalūnas', 'Testinė', 'Jota', 'skalūnas', 'pilka', '400×250', '40', '55', 'm²', 'https://a.lt/9', '2026-07-01', 'taip', 'pasenęs'),
   r('kiemas', 'Baseinas kompozitinis', 'Testinė', 'Lambda', 'stiklo pluoštas', 'mėlyna', '8000×4000', '9000', '11000', 'kompl.', 'https://a.lt/11', '2026-12-12', 'taip', ''),
   r('kiemas', 'Lauko kubilas / SPA', 'Testinė', 'Mi', 'termomedis', 'ruda', '2000×2000', '3500', '4200', 'kompl.', 'https://a.lt/12', '2026-12-12', 'taip', ''),
+  r('kiemas', 'Augalai ir veja – vakarinė tuja, gyvatvorei', 'Testinė', 'Tuja Smaragd', 'augalas', 'žalia', '160-180 cm', '16', '16', 'vnt.', 'https://a.lt/13', '2026-12-12', 'taip', ''),
+  r('kiemas', 'Stoginė automobiliui', 'Testinė', 'Carport 3', 'aliuminis', 'antracito', '3000×5500', '1800', '2400', 'kompl.', 'https://a.lt/14', '2026-12-12', 'taip', ''),
   r('stogai', 'Plieninės čerpės', 'Testinė', 'Kapa', 'plienas', 'ruda', '1100×350', '11', '13', 'm²', 'https://a.lt/10', '2026-12-12', 'ne', 'nepatikrinta'),
 ].join('\n');
 const now = '2026-12-21';
@@ -29,7 +31,7 @@ ok(K.stogai && K.fasadai && K.laiptai, 'trys kategorijos įkeltos: ' + Object.ke
 const all = [].concat(K.stogai || [], K.fasadai || [], K.laiptai || []);
 ok(all.length === 10, 'importuota 10 eilučių (' + all.length + ')');
 const kie = K.kiemas || [];
-ok(kie.length === 2 && kie.every((x) => x.tikras), 'kiemas: 2 tikri įrašai (' + kie.length + ')');
+ok(kie.length === 4 && kie.every((x) => x.tikras), 'kiemas: 2 tikri įrašai (' + kie.length + ')');
 const sk = (kat, tikras) => (K[kat] || []).filter((x) => !tikras || x.tikras).length;
 ok(sk('stogai', true) === 2 && sk('fasadai', true) === 3 && sk('laiptai', true) === 3, 'tikrų: stogai 2, fasadai 3, laiptai 3 (' + [sk('stogai', true), sk('fasadai', true), sk('laiptai', true)] + ')');
 const sena = (K.stogai || []).find((x) => /Skal/.test(x.pavadinimas));
@@ -57,6 +59,10 @@ const l1 = Object.keys(eq).find((n) => /L formos/.test(n)), l2 = Object.keys(eq)
 ok(l1 && par(l1).type === 'L-landing' && l2 && par(l2).type === 'floating' && l3 && par(l3).type === 'spiral', 'laiptų tipai: L-landing / floating / spiral');
 const bas = kie.find((x) => /Baseinas/.test(x.pavadinimas)), kub = kie.find((x) => /kubilas/.test(x.pavadinimas));
 const cb = bas && E.susiek(bas, pool, N), ck = kub && E.susiek(kub, pool, N);
+const aug = kie.find((x) => /tuja/i.test(x.pavadinimas)), sto = kie.find((x) => /Carport/.test(x.pavadinimas));
+const ca = aug && E.susiek(aug, pool, N), cs = sto && E.susiek(sto, pool, N);
+ok(ca && /^AUG-S07$/.test(ca.taikymas.laukai.cat), 'tuja Smaragd → Aplinkos augalas AUG-S07 (Vakarinė tuja Smaragd): ' + JSON.stringify(ca && ca.taikymas.laukai));
+ok(cs && cs.taikymas.laukai.cat === 'carport', 'stoginė automobiliui → N.ITEMS carport: ' + JSON.stringify(cs && cs.taikymas.laukai));
 ok(cb && cb.taikymas.laukai.how === 'pool' && cb.taikymas.laukai.size.join('x') === '800x400' && cb.taikymas.laukai.cfg.type === 'composite', 'baseinas 8×4 m kompozitinis → artimiausias baseino variantas ' + JSON.stringify(cb && cb.taikymas.laukai));
 ok(ck && /kubil|tub/i.test(ck.tipas + JSON.stringify(ck.taikymas.laukai)), 'kubilas → kubilo variantas ' + (ck && ck.tipas));
 ok(fs.readFileSync(path.join(__dirname, '../docs/KATALOGAS-FORMATAS.md'), 'utf8').includes('Šablonas stogams, fasadams, laiptams'), 'šablonas aprašytas docs/KATALOGAS-FORMATAS.md');

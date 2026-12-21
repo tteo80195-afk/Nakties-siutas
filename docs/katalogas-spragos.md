@@ -25,7 +25,7 @@ Tikras = gamintojas + modelis + matmenys + kaina € + nuoroda + data ≤ 90 d. 
 | vonios-priedai | 47 | 37 | **0** ⚠ | nėra matmenų 10; nėra gamintojo 10 |
 | virtuves-priedai | 99 | 95 | **79** | nėra matmenų 4 |
 | iranga | 237 | 34 | **33** | nėra matmenų 197; nepatikrinta 14; nėra gamintojo 7; neįprasta kaina 3 |
-| kiemas | 212 | 53 | **37** | nepatikrinta 150; nėra kainos € 23; nėra matmenų 14; nėra gamintojo 5 |
+| kiemas | 212 | 53 | **52** | nepatikrinta 150; nėra kainos € 23; nėra matmenų 14; nėra gamintojo 5 |
 | sildymas | 85 | 1 | **0** ⚠ | nepatikrinta 84; nėra matmenų 5; nėra kainos € 3 |
 | tvoros | 0 | 0 | **0** ⚠ | informatorių duomenų nėra |
 
@@ -50,7 +50,7 @@ Skirtingas 3D rezultatas = skirtingi `taikymas.laukai` (medžiaga, forma, tipas,
 | fasadai | 250 | **246** | 38 | Fasado dailylentė – kompozitas / WPC / inžinerinė mediena (2); Fasado danga – fibrocementas (5); Fasado klinkerio plytelė / plyta (8) |
 | grindys | 1861 | **1659** | 202 | Epoksidinės (kvarcinis smėlis) (8); Epoksidinės (metalizuotas) (8); Hibridinė danga (3); Kamštinė danga (2); Laminatas (9); Plytelės grindų (6); Vinilas (4) |
 | iranga | 2196 | **2094** | 33 | Biliardo / žaidimų stalas (2); Džakuzi / SPA (pripučiamas) (2); Džakuzi / SPA (stacionarus) (2); Namų sporto salė (9); Sauna / infraraudonųjų spindulių kabina (2); Vaikų žaidimų aikštelė (9); Židinys (bioetanolio) (1); Židinys (elektrinis) (1) |
-| kiemas | 261 | **184** | 37 | Kubilas / SPA (5); Lauko šviestuvai (2); Pergolė (2); Stoginė terasai (aliuminio, polikarbonatas) (3); Terasinės lentos ir plytelės – impregnuota mediena (1); Žiemos sodas / veranda / stiklinta pavėsinė (1) |
+| kiemas | 432 | **340** | 52 | Augalai ir veja – Dekoratyvinis krūmas (6); Augalai ir veja – Dekoratyvinė žolė (8); Augalai ir veja – Dengiamasis augalas (7); Augalai ir veja – Gyvatvorės krūmas (1); Augalai ir veja – Lapuotis medis / gyvatvorė (1); Augalai ir veja – Spygliuotis (1); Augalai ir veja – Spygliuotis gyvatvorei (7); Augalai ir veja – Uogakrūmis (8); … (+9) |
 | laiptai | 101 | **13** | 33 | Laiptai – kiti Minka (tipas nepatikrintas; kaina24 kat. „sraigtiniai laiptai“) (1); Laiptai – moduliniai (4); Laiptai – sraigtiniai (1); Sraigtiniai laiptai (komplektas) (1) |
 | langai | 421 | **245** | 176 | Išlipimo stogo liukas / langas (1); PVC langas (2); PVC langas (fiksuotas) (1); PVC langas (paruoštas dydis, PL) (1); Panoraminis langas (fiksuotas, aliuminio) (1); Plokščio stogo langas (1); Stogo langas (šlaitiniam stogui) (1); Stumdomas panoraminis / kampinis stiklinimas (aliuminio) (1); … (+2) |
 | lauko-dangos | 126 | **126** | 0 | – |
@@ -83,8 +83,6 @@ Procedūriniai = tipiniai variantai su 3D; skirtingų 3D – skirtingi `taikymas
 
 | Kiemo tipas | Procedūrinių | Skirtingų 3D | Importuota | Tikrų | Rodoma programoje | „nepatikrinta“ |
 |---|---|---|---|---|---|---|
-| Augalai ir veja (bonsai, tujos, sėklos) | 0 | **0** ⚠ | 37 | 1 | 0 | 36 |
-| Stoginės automobiliui | 0 | **0** ⚠ | 20 | 15 | 0 | 0 |
 | Lauko šviestuvai | 22 | **2** ⚠ | 41 | 0 | 0 | 41 |
 | Gultai | 23 | **11** | 0 | 0 | 0 | 0 |
 | Baseinai | 24 | **16** | 0 | 0 | 0 | 0 |
@@ -92,9 +90,11 @@ Procedūriniai = tipiniai variantai su 3D; skirtingų 3D – skirtingi `taikymas
 | Lauko virtuvė su kepsnine | 18 | **18** | 0 | 0 | 0 | 0 |
 | Lauko pirtis | 18 | **18** | 0 | 0 | 0 | 0 |
 | Kubilai / SPA | 23 | **23** | 0 | 0 | 0 | 0 |
+| Stoginės automobiliui | 9 | **9** | 20 | 15 | 15 | 0 |
 | Trinkelės, plytelės, bortai | 30 | **30** | 37 | 0 | 0 | 37 |
 | Terasinės lentos | 30 | **30** | 30 | 2 | 2 | 28 |
 | Pergolės, stoginės, žiemos sodai | 18 | **18** | 47 | 35 | 35 | 8 |
+| Augalai ir veja (bonsai, tujos, sėklos) | 147 | **147** | 37 | 1 | 0 | 36 |
 
 ## Ko trūksta ir kur įrašyti
 
