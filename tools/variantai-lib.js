@@ -187,6 +187,24 @@ function eilute(failas, fmt, r, ctx) {
 
 function dublikatoRaktas(rec) { return [rec.kategorija, rec.tipas, rec.gamintojas, rec.pavadinimas, rec.matmenys && rec.matmenys.raw, (rec.variantai.spalvos || [])[0], rec.saltinis.parduotuve].map(norm).join('|'); }
 
+/* „Tikras gaminys“: kai yra gamintojas, modelis, matmenys, kaina €, šaltinio nuoroda ir data (≤ 90 d.), įrašas praėjo validaciją, nėra dublikatas ir kaina
+   nėra išskirtis savo grupėje (kategorija | tipas | vienetas; kaina ≥ 1/8 ir ≤ 8 × grupės mediana). Kitu atveju – `tikras: false` + įspėjimai (neatrodomas programoje). */
+function pazymekTikrus(recs) {
+  const g = {};
+  recs.forEach((r) => { if (r.kaina.eur > 0 && r.kaina.tipas === 'rinka') (g[r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas] = g[r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas] || []).push(r.kaina.eur); });
+  const med = {}; Object.keys(g).forEach((k) => { const a = g[k].sort((x, y) => x - y); med[k] = a[Math.floor(a.length / 2)]; });
+  recs.forEach((r) => {
+    const bad = [];
+    if (!r.gamintojas) bad.push('nera-gamintojo');
+    if (!(r.serija || (r.pavadinimas && r.pavadinimas.length >= 8))) bad.push('nera-modelio');
+    ['nera-matmenu', 'nera-kainos', 'nera-nuorodos', 'nera-datos', 'data-neaiski', 'kaina-sena', 'nepatikrinta', 'dublikatas-pasalintas'].forEach((w) => { if (r.ispejimai.includes(w)) bad.push(w); });
+    const m = med[r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas];
+    if (r.kaina.eur > 0 && m && (r.kaina.eur > 8 * m || r.kaina.eur < m / 8)) bad.push('neprasta-kaina');
+    bad.filter((w) => !r.ispejimai.includes(w)).forEach((w) => r.ispejimai.push(w));
+    r.tikras = bad.length === 0;
+  });
+}
+
 /* Tercilės su lygiomis kainomis: vienodos kainos visada tame pačiame lygyje (pagal serijos vidurio vietą rūšiuotame sąraše) */
 function lygiuFunkcija(vals) {
   const k = vals.slice().sort((a, b) => a - b), n = k.length, m = new Map();
@@ -243,11 +261,12 @@ function importuok(failai, opts) {
   const ids = {};
   likę.forEach((r) => { if (ids[r.id]) { r.id = 'PK-' + PREFIKSAS[r.kategorija] + '-' + maisa(r.id, r.saltinis.failas, String(r.saltinis.eilute)); r.ispejimai.push('dublikatas-pasalintas'); ataskaita.idKolizijos = (ataskaita.idKolizijos || 0) + 1; } ids[r.id] = 1; });
   priskirkLygius(likę);
+  pazymekTikrus(likę);
   const kat = {};
   likę.forEach((r) => { r.ispejimai = Array.from(new Set(r.ispejimai)); (kat[r.kategorija] = kat[r.kategorija] || []).push(r); });
   Object.keys(kat).forEach((k) => {
     kat[k].sort((a, b) => (a.id < b.id ? -1 : 1));
-    const c = { irasai: kat[k].length, sena: 0, neraKainos: 0, nepatikrinta: 0, lygiai: [0, 0, 0] };
+    const c = { irasai: kat[k].length, tikri: kat[k].filter((r) => r.tikras).length, sena: 0, neraKainos: 0, nepatikrinta: 0, lygiai: [0, 0, 0] };
     kat[k].forEach((r) => { if (r.ispejimai.includes('kaina-sena')) c.sena++; if (r.ispejimai.includes('nera-kainos')) c.neraKainos++; if (r.ispejimai.includes('nepatikrinta')) c.nepatikrinta++; if (r.kainosLygis) c.lygiai[r.kainosLygis - 1]++; });
     ataskaita.kategorijos[k] = c;
   });
@@ -273,4 +292,4 @@ function serializuok(doc) {
   return galva + ',"irasai":[\n' + irasai.map((r) => JSON.stringify(r)).join(',\n') + '\n]}\n';
 }
 
-module.exports = { lygiuFunkcija, serializuok, rasykIndeksa, STALE_DAYS, KATEGORIJOS, PREFIKSAS, GEN, formatas, parseCsv, csvObjects, parseNum, parseDate, parseDims, parseUnit, spalvaHex, norm, maisa, eilute, importuok, priskirkLygius, arSena, daysBetween, host };
+module.exports = { pazymekTikrus, lygiuFunkcija, serializuok, rasykIndeksa, STALE_DAYS, KATEGORIJOS, PREFIKSAS, GEN, formatas, parseCsv, csvObjects, parseNum, parseDate, parseDims, parseUnit, spalvaHex, norm, maisa, eilute, importuok, priskirkLygius, arSena, daysBetween, host };

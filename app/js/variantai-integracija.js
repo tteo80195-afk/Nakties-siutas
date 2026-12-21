@@ -32,7 +32,8 @@
     if (d.stairs) return [['laiptai', 'Visi laiptų variantai', null, { objektai: ['laiptai'] }], ['turekliai', 'Visi išorinių turėklų variantai', null, { objektai: ['turekliai'] }]];
     if (LIGHTS.includes(it.cat)) return [['sviestuvai', 'Visi šviestuvų variantai', null, { objektai: ['daiktas'] }]];
     if (BATH.includes(it.cat)) return [['vonios', 'Visi vonios įrangos variantai', null, { objektai: ['daiktas'] }]];
-    if (['Svetainė', 'Valgomasis', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys'].includes(d.grp) && !/^KAT-/.test(it.cat)) return [['baldai', 'Visi „' + d.grp.toLowerCase() + '“ baldų variantai', null, { objektai: ['daiktas'], tipas: d.grp }]];
+    if (['Svetainė', 'Valgomasis', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys'].includes(d.grp) && !/^KAT-/.test(it.cat)) return [['baldai', 'Visi „' + d.grp.toLowerCase() + '“ baldų variantai', null, { objektai: ['daiktas'], cats: Object.keys(N.ITEMS).filter((k) => N.ITEMS[k].grp === d.grp) }]];
+    if (d.grp === 'Dekoras' || it.cat === 'rug') return [['dekoras', 'Visi dekoro variantai', null, { objektai: ['daiktas'], cats: ['rug', 'rug-runner', 'curtain', 'mirror-floor', 'plant-small', 'art', 'art-wide', 'art-set', 'shelf-deco'] }]];
     return [];
   };
   I.mygtukai = [];

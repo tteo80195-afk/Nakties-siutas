@@ -7,11 +7,9 @@ const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..'), D = path.join(R, 'data/katalogas'), O = path.join(R, 'app/js/variantai-data');
 const SKIP = ['schema.json', 'indeksas.json', 'import-ataskaita.json'];
 function sukurk() {
+  const docs = require('./variantai-gen.js').sukurk(); // procedūriniai variantai + tikri produktai su atitikmeniu
   const kat = {};
-  fs.readdirSync(D).filter((f) => f.endsWith('.json') && !SKIP.includes(f)).sort().forEach((f) => {
-    const j = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
-    (kat[j.kategorija] = kat[j.kategorija] || { produktai: [], variantai: [] })[/-variantai\.json$/.test(f) ? 'variantai' : 'produktai'] = j.irasai;
-  });
+  Object.keys(docs).forEach((k) => { kat[k] = { produktai: [], variantai: JSON.parse(docs[k]).irasai }; });
   const out = {};
   Object.keys(kat).sort().forEach((k) => {
     out[k + '.js'] = '/* GENERUOTA: node tools/variantai-bundle.js (data/katalogas/' + k + '*.json) – neredaguoti */\n(window.N = window.N || {}).VariantaiData = Object.assign((window.N.VariantaiData || {}), { ' + JSON.stringify(k) + ': ' + JSON.stringify(kat[k]) + ' });\n';
@@ -24,7 +22,7 @@ if (require.main === module) {
   fs.mkdirSync(O, { recursive: true });
   let bad = 0;
   Object.keys(out).forEach((f) => { const p = path.join(O, f); if (check) { if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== out[f]) { bad++; console.error('pasenęs: app/js/variantai-data/' + f); } } else fs.writeFileSync(p, out[f]); });
-  if (check) fs.readdirSync(O).filter((f) => !out[f]).forEach((f) => { bad++; console.error('perteklinis: ' + f); });
+  fs.readdirSync(O).filter((f) => !out[f]).forEach((f) => { if (check) { bad++; console.error('perteklinis: ' + f); } else fs.unlinkSync(path.join(O, f)); });
   console.log((check ? 'tikrinta' : 'sugeneruota') + ': ' + Object.keys(out).length + ' failų, ' + (Object.values(out).reduce((a, b) => a + b.length, 0) / 1e6).toFixed(1) + ' MB' + (bad ? ', nesutampa ' + bad : ''));
   process.exit(bad ? 1 : 0);
 }

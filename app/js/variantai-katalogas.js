@@ -11,6 +11,9 @@
   V.LYGIAI = { 1: 'Ekonomiškai', 2: 'Optimaliai', 3: 'Premium' };
   V.STILIAI = { boho: 'Boho', classic: 'Klasikinis', coastal: 'Pajūrio', country: 'Kaimiškas', dark: 'Tamsus šiuolaikinis', eco: 'Ekologiškas', farmhouse: 'Sodybos', industrial: 'Industrinis', japandi: 'Japandi', loft: 'Loftas', mediterranean: 'Vidurio jūros', minimal: 'Minimalistinis', neoclassic: 'Neoklasikinis', scandi: 'Skandinaviškas', warm: 'Šiltas' };
   V.KATEGORIJOS = { langai: 'Langai', durys: 'Durys', stogai: 'Stogai', fasadai: 'Fasadai', grindys: 'Grindys', sienos: 'Sienos', lubos: 'Lubos', laiptai: 'Laiptai', turekliai: 'Turėklai', virtuves: 'Virtuvės', vonios: 'Vonios', sviestuvai: 'Šviestuvai', baldai: 'Baldai', aplinka: 'Aplinka', dekoras: 'Dekoras', medziagos: 'Statybinės medžiagos', 'langu-priedai': 'Langų priedai (palangės, stiklo paketai, profiliai)', 'laiptu-priedai': 'Laiptų priedai (pakopų lentos)', 'vonios-priedai': 'Vonios priedai (maišytuvai)', 'virtuves-priedai': 'Virtuvės priedai (maišytuvai, technika)' };
+  /** Naujos kategorijos pavadinimas (FABLE ir kt.): N.Variantai.registruok('santechnika', 'Santechnika'). */
+  V.registruok = (kat, pav) => { V.KATEGORIJOS[kat] = pav; };
+  V.pavadinimas = (kat) => V.KATEGORIJOS[kat] || kat;
   const STALE_DAYS = 90;
   let DOCS = {}; // kategorija → { produktai: [], variantai: [] }
   let ALL = [];
@@ -22,7 +25,7 @@
   V.init = (failai) => {
     DOCS = {};
     Object.keys(failai).forEach((f) => {
-      if (['indeksas.json', 'schema.json', 'import-ataskaita.json'].includes(f)) return;
+      if (['indeksas.json', 'fable-indeksas.json', 'schema.json', 'import-ataskaita.json'].includes(f)) return;
       const d = failai[f];
       if (!d || !Array.isArray(d.irasai)) return;
       const o = (DOCS[d.kategorija] = DOCS[d.kategorija] || { produktai: [], variantai: [] });
@@ -43,6 +46,8 @@
   V.load = async (base, only) => {
     base = base || '../data/katalogas/';
     const idx = await (await fetch(base + 'indeksas.json')).json();
+    /* papildomi indeksai (FABLE: fable-indeksas.json) – tik jei pagrindiniame indekse išvardinti `papildomi: ['fable-indeksas.json']` (be 404 triukšmo) */
+    for (const nm of idx.papildomi || []) { try { const r = await fetch(base + nm); if (r.ok) { const fx = await r.json(); idx.failai = idx.failai.concat((fx.failai || []).map((x) => Object.assign({}, x, { tipas: 'produktai' }))); } } catch (e) { /* nėra */ } }
     const files = idx.failai.filter((x) => !only || only.includes(x.kategorija));
     const docs = {};
     await Promise.all(files.map(async (x) => { docs[x.failas] = await (await fetch(base + x.failas)).json(); }));
@@ -83,6 +88,7 @@
     }
     if (f.saltinis && r.saltinis.tipas !== f.saltinis) return false;
     if (f.taikomas && !r.taikymas) return false;
+    if (f.cats && f.cats.length && !(r.taikymas && f.cats.includes(r.taikymas.laukai.cat))) return false;
     if (f.objektai && f.objektai.length && !(r.taikymas && f.objektai.includes(r.taikymas.objektas))) return false;
     if (f.tikPatikrinta && !r.saltinis.patikrinta) return false;
     if (f.slepkSenas && V.arSena(r, f.now)) return false;
