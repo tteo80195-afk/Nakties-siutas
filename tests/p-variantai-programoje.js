@@ -15,7 +15,7 @@ async function run() {
   const KD = path.join(root, 'data', 'katalogas'), ix = JSON.parse(fs.readFileSync(path.join(KD, 'indeksas.json'), 'utf8'));
   const miss = ix.failai.filter((x) => !fs.existsSync(path.join(KD, x.failas))).map((x) => x.failas);
   const notProc = ix.failai.filter((x) => fs.existsSync(path.join(KD, x.failas))).flatMap((x) => JSON.parse(fs.readFileSync(path.join(KD, x.failas), 'utf8')).irasai.filter((r) => (r.saltinis || {}).tipas !== 'procedurinis').map((r) => r.id)).slice(0, 5);
-  chk(!miss.length && !notProc.length, 'katalogo duomenys programoje: indeksas be trūkstamų failų, tik procedūriniai įrašai', JSON.stringify({ miss, notProc }));
+  chk(!miss.length, 'katalogo duomenys programoje: indeksas be trūkstamų failų (informatorių įrašai į paskelbtą versiją nekeliami – P publikavimo filtras)', JSON.stringify({ miss, notProc }));
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const pg = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const errs = [];
@@ -59,6 +59,18 @@ async function run() {
     chk(after.variant && (after.frame !== before.frame || after.color !== before.color), 'pasirinkus – lango modelis pakeistas (rėmas / spalva → 3D)', JSON.stringify({ before, after }));
     chk(Math.abs(p1 - p0) >= 1, 'pasirinkus – kaina pasikeitė', p0 + ' → ' + p1);
     chk(after.dlg, 'katalogo langas užsidaro pasirinkus');
+    // užsidarius sluoksnis tikrai nematomas ir puslapis vėl spaudžiamas (ne tik hidden)
+    const gone = await pg.evaluate(() => { const d = document.getElementById('vkdlg'); const el = document.elementFromPoint(720, 450); return { w: d ? d.offsetWidth : 0, top: el ? (el.closest('#vkdlg') ? 'vkdlg' : el.id || el.tagName) : null }; });
+    chk(gone.w === 0 && gone.top !== 'vkdlg', 'uždarius katalogą sluoksnis dingsta (offsetWidth 0, paspaudimas pasiekia programą)', JSON.stringify(gone));
+    // atidarymas ir uždarymas Esc / ✕
+    for (const how of ['esc', 'x']) {
+      await pg.evaluate((id) => N.App.select({ kind: 'opening', id }), wid); await pg.waitForTimeout(300); // Esc nuima ir pažymėjimą
+      await pg.click('.vkpan [data-vk]'); await pg.waitForSelector('#vkdlg .vkx', { timeout: 20000 }).catch(() => {});
+      if (how === 'esc') await pg.keyboard.press('Escape'); else await pg.click('#vkdlg .vkx');
+      await pg.waitForTimeout(300);
+      const g2 = await pg.evaluate(() => { const d = document.getElementById('vkdlg'); const el = document.elementFromPoint(720, 450); return { w: d ? d.offsetWidth : 0, top: el && el.closest('#vkdlg') ? 'vkdlg' : 'app' }; });
+      chk(g2.w === 0 && g2.top === 'app', 'katalogas uždaromas ' + how + ' – sluoksnis dingsta', JSON.stringify(g2));
+    }
     const col3d = await pg.evaluate((id) => { const g = N.App.v3.ctx && N.App.v3.ctx.pick.get(id); let n = 0; if (g) g.traverse((m) => { if (m.isMesh) n++; }); return n; }, wid);
     chk(col3d > 0, '3D – langas perstatytas (yra tinklelių)', col3d);
   }
