@@ -9,7 +9,12 @@
      {need, minSteps, h, hMin, mode, sides:[{id, name, open}], open:[id], rails:[id], guardOk, ok, len (m)} – need: laiptai turi
      ≥ minSteps pakopų (daugiau kaip 3); h: turėklo aukštis (it.rail.h, numatyta 90 cm, ≥ hMin); open: šonai, kurie nėra prie sienos
      (juose privalomas aptvaras su turėklu); rails: šonai su turėklu pagal it.rail.sides ('open' – atvirose pusėse, prie sienos tik jei
-     atvirų nėra; 'both' – visose; 'none' – be turėklų); guardOk: visi atviri šonai aptverti; ok = !need || (rails ≥ 1 && h ≥ hMin && guardOk). */
+     atvirų nėra; 'both' – visose; 'none' – be turėklų); guardOk: visi atviri šonai aptverti; ok = !need || (rails ≥ 1 && h ≥ hMin && guardOk).
+   Laiptai su pasukamomis pakopomis (kind 'Lw' – L, 'Uw' – U; posūkis be aikštelės): N.stairWinder(kind, w, d, n) → pakopų išdėstymas
+     (vietinės koord., cm): ėjimo linija (path, maršo viduryje), pakopų ribos {s, I (vidinis galas), O (išorinis)}, pakopų daugiakampiai,
+     siauriausias galas narrow. Ribos ėjimo linijoje – po vienodą žingsnį (pakopos gylis ėjimo linijoje = tiesios pakopos gylis); posūkyje
+     „išlygintos“ (balansuotos) pakopos: vidinis galas tolygiai paskirstomas vidiniame krašte ± k pakopų nuo kampo, kad siauriausias
+     galas būtų ≥ 10 cm (WIND.bInnerMin; DIN 18065 / EN ISO 14122-3 praktika – prielaida, tikslinama). stairGeom(...).winder = {n, narrow, ok}. */
 (function () {
   const N = window.N;
   const G = N.G;
@@ -24,6 +29,7 @@
     const E = (id, a, b, n) => ({ id, a, b, n });
     if (kind === 'L') { const fw = Math.min(110, w / 2); return [E('left', [-w / 2, d / 2], [-w / 2, -d / 2], [-1, 0]), E('back', [-w / 2, -d / 2], [w / 2, -d / 2], [0, -1]), E('inner', [-w / 2 + fw, d / 2], [-w / 2 + fw, -d / 2 + fw], [1, 0]), E('inner', [-w / 2 + fw, -d / 2 + fw], [w / 2, -d / 2 + fw], [0, 1])]; }
     if (kind === 'U') { const fw = (w - 10) / 2, ld = Math.min(100, d * 0.35); return [E('left', [-w / 2, d / 2], [-w / 2, -d / 2], [-1, 0]), E('right', [w / 2, d / 2], [w / 2, -d / 2], [1, 0]), E('back', [-w / 2, -d / 2], [w / 2, -d / 2], [0, -1]), E('inner', [-w / 2 + fw, d / 2], [-w / 2 + fw, -d / 2 + ld], [1, 0]), E('inner', [w / 2 - fw, d / 2], [w / 2 - fw, -d / 2 + ld], [-1, 0])]; }
+    if (kind === 'Lw' || kind === 'Uw') { const W0 = winderShape(kind, w, d), o = W0.outer, q = W0.inner, out = []; for (let i = 0; i + 1 < o.length; i++) { const A = o[i], B = o[i + 1], L = G.dist(A, B) || 1, nn = [(B[1] - A[1]) / L, -(B[0] - A[0]) / L]; out.push(E(i === 0 ? 'left' : i === o.length - 2 && kind === 'Uw' ? 'right' : 'back', A, B, nn)); } for (let i = 0; i + 1 < q.length; i++) { const A = q[i], B = q[i + 1], L = G.dist(A, B) || 1, nn = [-(B[1] - A[1]) / L, (B[0] - A[0]) / L]; if (L > 1) out.push(E('inner', A, B, nn)); } return out; }
     if (kind === 'spiral') { const R = Math.min(w, d) / 2, out = []; for (let i = 0; i < 12; i++) { const a0 = (i / 12) * Math.PI * 2, a1 = ((i + 1) / 12) * Math.PI * 2, am = (a0 + a1) / 2; out.push(E('outer', [Math.cos(a0) * R, Math.sin(a0) * R], [Math.cos(a1) * R, Math.sin(a1) * R], [Math.cos(am), Math.sin(am)])); } return out; }
     return [E('left', [-w / 2, d / 2], [-w / 2, -d / 2], [-1, 0]), E('right', [w / 2, d / 2], [w / 2, -d / 2], [1, 0])];
   }
@@ -55,6 +61,127 @@
   }
   const r1 = (v) => Math.round(v * 10) / 10;
 
+  /* ---------- Laiptai su pasukamomis pakopomis (Lw, Uw) ---------- */
+  const WIND = { bInnerMin: 10, kMin: 1, kMax: 4 };
+  N.STAIR_WINDER = WIND;
+  N.isWinder = (kind) => kind === 'Lw' || kind === 'Uw';
+  /** Forma (vietinės koord., cm; lipama −y kryptimi, kaip L / U): ėjimo linija, vidinis ir išorinis kraštai, posūkio zona ėjimo linijoje
+      [įėjimas į kampą, išėjimas], du – kiek vidinis kraštas trumpesnis už ėjimo liniją po posūkio. */
+  function winderShape(kind, w, d) {
+    if (kind === 'Lw') {
+      const fw = Math.min(110, w / 2), px = -w / 2 + fw, py = -d / 2 + fw;
+      return { kind, fw, gap: 0, path: [[-w / 2 + fw / 2, d / 2], [-w / 2 + fw / 2, -d / 2 + fw / 2], [w / 2, -d / 2 + fw / 2]], inner: [[px, d / 2], [px, py], [w / 2, py]], outer: [[-w / 2, d / 2], [-w / 2, -d / 2], [w / 2, -d / 2]], turn: [d - fw, d], du: fw };
+    }
+    const fw = (w - 10) / 2, gap = w - 2 * fw, py = -d / 2 + fw;
+    return { kind, fw, gap, path: [[-w / 2 + fw / 2, d / 2], [-w / 2 + fw / 2, -d / 2 + fw / 2], [w / 2 - fw / 2, -d / 2 + fw / 2], [w / 2 - fw / 2, d / 2]], inner: [[-gap / 2, d / 2], [-gap / 2, py], [gap / 2, py], [gap / 2, d / 2]], outer: [[-w / 2, d / 2], [-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2]], turn: [d - fw, d + fw + gap], du: 2 * fw };
+  }
+  const cumOf = (P) => { const c = [0]; for (let i = 1; i < P.length; i++) c.push(c[i - 1] + G.dist(P[i - 1], P[i])); return c; };
+  const atLen = (P, c, s) => { for (let i = 1; i < P.length; i++) if (s <= c[i] + 1e-9 || i === P.length - 1) { const L = c[i] - c[i - 1] || 1, f = Math.max(0, Math.min(1, (s - c[i - 1]) / L)); return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f]; } return P[P.length - 1].slice(); };
+  /** Spindulio iš q kryptimi v sankirta su laužte P: {pt, s (ilgis laužte)} arčiausiai q. */
+  function rayHit(q, v, P, c) {
+    let best = null;
+    for (let i = 1; i < P.length; i++) {
+      const A = P[i - 1], B = P[i], ex = B[0] - A[0], ey = B[1] - A[1], den = v[0] * ey - v[1] * ex;
+      if (Math.abs(den) < 1e-9) continue;
+      const t = ((A[0] - q[0]) * ey - (A[1] - q[1]) * ex) / den, u = ((A[0] - q[0]) * v[1] - (A[1] - q[1]) * v[0]) / den;
+      if (t < -1e-6 || u < -1e-6 || u > 1 + 1e-6) continue;
+      if (!best || t < best.t) best = { t, pt: [q[0] + v[0] * t, q[1] + v[1] * t], s: c[i - 1] + Math.max(0, Math.min(1, u)) * (c[i] - c[i - 1]) };
+    }
+    return best;
+  }
+  const WCACHE = new Map();
+  /** Pakopų išdėstymas: n pakopų ėjimo linijoje po go = tot / n (kaip 3D: pakopa i – atkarpoje [i/n, (i+1)/n], aukštyje (i+1)·h).
+      Grąžina {kind, fw, path, inner, outer, tot, go, bnd: [{s, I, O, u, o}], treads: [daugiakampis], narrow, wide, winders, k, ok}. */
+  N.stairWinder = (kind, w, d, n) => {
+    n = Math.max(3, Math.round(n || 16));
+    const key = kind + '|' + r1(w) + '|' + r1(d) + '|' + n;
+    if (WCACHE.has(key)) return WCACHE.get(key);
+    const S = winderShape(kind, w, d), pc = cumOf(S.path), ic = cumOf(S.inner), oc = cumOf(S.outer);
+    const tot = pc[pc.length - 1], go = tot / n, [sE, sX] = S.turn, iL = ic[ic.length - 1];
+    const lay = (k) => {
+      // vidinio galo padėtis u(s): tiesiose dalyse – statmenai ėjimo linijai; posūkio zonoje [sa, sb] – tolygiai (išlygintos pakopos)
+      const sa = Math.max(0, sE - k * go), sb = Math.min(tot, sX + k * go), ua = sa, ub = Math.min(iL, sb - S.du);
+      const um = (s) => (s <= sa ? s : s >= sb ? Math.min(iL, s - S.du) : ua + ((s - sa) / (sb - sa || 1)) * (ub - ua));
+      const bnd = [];
+      let ok = true;
+      for (let j = 0; j <= n; j++) {
+        const s = j * go, P = atLen(S.path, pc, s), u = um(s), I = atLen(S.inner, ic, u);
+        let v = [P[0] - I[0], P[1] - I[1]];
+        const L = Math.hypot(v[0], v[1]);
+        if (L < 1e-6) { ok = false; v = [-1, 0]; } else v = [v[0] / L, v[1] / L];
+        const h = rayHit(P, v, S.outer, oc);
+        if (!h) { ok = false; bnd.push({ s, I, O: P, u, o: j ? bnd[j - 1].o : 0 }); continue; }
+        bnd.push({ s, I, O: h.pt, u, o: h.s });
+      }
+      let narrow = Infinity, wide = 0, winders = 0;
+      for (let j = 0; j < n; j++) {
+        const a = bnd[j], b = bnd[j + 1], di = b.u - a.u, dO = b.o - a.o;
+        if (dO <= 0.5 || di <= 0) ok = false;
+        narrow = Math.min(narrow, di); wide = Math.max(wide, dO);
+        if (Math.abs(di - go) > 1 || Math.abs(dO - go) > 1) winders++;
+      }
+      return { bnd, narrow, wide, winders, ok, k, sa, sb };
+    };
+    let best = null;
+    for (let k = WIND.kMin; k <= WIND.kMax + 1e-9; k += 0.5) {
+      const r = lay(k);
+      if (!best || (r.ok && !best.ok) || (r.ok === best.ok && best.narrow < WIND.bInnerMin + 2 && r.narrow > best.narrow)) best = r;
+      if (best.ok && best.narrow >= WIND.bInnerMin + 2) break;
+    }
+    const treads = [];
+    for (let j = 0; j < n; j++) {
+      const a = best.bnd[j], b = best.bnd[j + 1], poly = [a.I];
+      for (let i = 1; i < S.inner.length - 1; i++) if (ic[i] > a.u + 0.01 && ic[i] < b.u - 0.01) poly.push(S.inner[i]);
+      poly.push(b.I, b.O);
+      for (let i = S.outer.length - 2; i >= 1; i--) if (oc[i] > a.o + 0.01 && oc[i] < b.o - 0.01) poly.push(S.outer[i]);
+      poly.push(a.O);
+      treads.push(poly);
+    }
+    const out = { kind, fw: S.fw, gap: S.gap, path: S.path, inner: S.inner, outer: S.outer, outline: S.outer.concat(S.inner.slice().reverse()), tot, go, n, bnd: best.bnd, treads,
+      narrow: best.narrow, wide: best.wide, winders: best.winders, k: best.k, ok: best.ok };
+    if (WCACHE.size > 200) WCACHE.clear();
+    WCACHE.set(key, out);
+    return out;
+  };
+  /** Pakopų skaičius laiptams (pigiai, be turėklų ir sienų – kaip N.stairGeom(...).n). */
+  N.stairN = (it, p) => {
+    p = p || (N.App && N.App.p);
+    const def = N.ITEMS[it.cat] || {}, dm = N.itemDims(it);
+    const H = p ? riseOf(p, it.level || 0) : 310, ru = runOf(def.stairs, dm.w, dm.d);
+    return (bestN(H, ru.run, ru.land) || { n: Math.max(3, Math.round(H / 17.5)) }).n;
+  };
+  /** Pasukamų laiptų išdėstymas daiktui (vietinės koord., cm) arba null. */
+  N.stairWinderOf = (it, p) => {
+    const def = N.ITEMS[it.cat] || {};
+    if (!N.isWinder(def.stairs)) return null;
+    const dm = N.itemDims(it);
+    return N.stairWinder(def.stairs, dm.w, dm.d, N.stairN(it, p));
+  };
+  /** Pažanga 0..1 pasukamais laiptais (pakopa, kurioje taškas: t ∈ (j/n, (j+1)/n)) arba null – ne laiptuose (pvz. tuščias L kampas). pt – pasaulio cm. */
+  N.stairWinderT = (it, pt, p) => {
+    const Wl = N.stairWinderOf(it, p);
+    if (!Wl) return null;
+    const a = ((it.rot || 0) * Math.PI) / 180, l = G.rot([pt[0] - it.x, pt[1] - it.y], -a), dm = N.itemDims(it);
+    if (Math.abs(l[0]) > dm.w / 2 + 5 || Math.abs(l[1]) > dm.d / 2 + 5) return null;
+    let j = Wl.treads.findIndex((P) => G.inPoly(l, P));
+    if (j < 0) {
+      // ≤ 5 cm už kontūro – artimiausia pakopa (įlipimas / išlipimas), kitaip – ne laiptai
+      const O = Wl.outline;
+      let dmin = Infinity;
+      for (let i = 0; i < O.length; i++) dmin = Math.min(dmin, G.proj(O[i], O[(i + 1) % O.length], l).d);
+      if (dmin > 5) return null;
+      let bd = Infinity;
+      Wl.treads.forEach((P, k) => { for (let i = 0; i < P.length; i++) { const dd = G.proj(P[i], P[(i + 1) % P.length], l).d; if (dd < bd) { bd = dd; j = k; } } });
+      if (j < 0) return null;
+    }
+    // padėtis pakopoje – pagal projekciją į ėjimo liniją (ribojama pakopos ribomis)
+    const pc = cumOf(Wl.path);
+    let bs = 0, bdd = Infinity;
+    for (let i = 1; i < Wl.path.length; i++) { const pr = G.proj(Wl.path[i - 1], Wl.path[i], l); if (pr.d < bdd) { bdd = pr.d; bs = pc[i - 1] + pr.tc * (pc[i] - pc[i - 1]); } }
+    const n = Wl.n;
+    return Math.max((j + 0.02) / n, Math.min((j + 0.98) / n, bs / Wl.tot));
+  };
+
   /** Aukštis, kurį laiptai įveikia: nuo šio aukšto grindų iki aukšto virš jo grindų. */
   function riseOf(p, li) {
     const L = N.getLevel(p, li) || { height: 280, slab: 30 };
@@ -66,6 +193,7 @@
     if (kind === 'L') { const fw = Math.min(110, w / 2); return { run: (d - fw) + (w - fw), land: 1, fw }; }
     if (kind === 'U') { const fw = (w - 10) / 2, ld = Math.min(100, d * 0.35); return { run: 2 * (d - ld), land: 1, fw }; }
     if (kind === 'spiral') { const R = Math.min(w, d) / 2; return { run: Math.PI * 2 * 0.85 * R * 0.6, land: 0, fw: R }; }
+    if (kind === 'Lw' || kind === 'Uw') { const S = winderShape(kind, w, d), c = cumOf(S.path); return { run: c[c.length - 1], land: 0, fw: S.fw }; }
     return { run: d, land: 0, fw: w };
   }
   /** Pakopų skaičius: tas, kuriam 2h + b arčiausiai 62 cm, o h – 15…18,5 cm. */
@@ -95,6 +223,12 @@
       ok: bn.rule >= RULE.min - 0.05 && bn.rule <= RULE.max + 0.05 && bn.h <= RULE.hMax + 0.05 && bn.b >= RULE.bMin - 0.05,
       fitD: fit.d, upper: !!N.getLevel(p, (it.level || 0) + 1),
     };
+    if (N.isWinder(kind)) {
+      // pasukamos pakopos: gylis ėjimo linijoje (maršo viduryje) = tiesios pakopos gylis; siauriausias galas ≥ 10 cm
+      const Wl = N.stairWinder(kind, dm.w, dm.d, bn.n);
+      g.winder = { n: Wl.winders, narrow: r1(Wl.narrow), wide: r1(Wl.wide), walk: r1(bn.b), bMin: WIND.bInnerMin, ok: Wl.ok && Wl.narrow >= WIND.bInnerMin - 0.05 };
+      g.ok = g.ok && g.winder.ok;
+    }
     try { g.rail = railInfo(p, it, kind, dm, g); } catch (e) { g.rail = null; }
     return g;
   };
@@ -119,6 +253,9 @@
     if (def.stairs === 'straight') return { d: Math.ceil(((n - 1) * b) / 5) * 5, w: dm.w, n, h: r1(h), b: r1(b) };
     if (def.stairs === 'L') { const fw = Math.min(110, dm.w / 2); const need = (n - 2) * b; return { d: Math.max(dm.d, Math.ceil((need - (dm.w - fw) + fw) / 5) * 5), w: dm.w, n, h: r1(h), b: r1(b) }; }
     if (def.stairs === 'U') { const need = (n - 2) * b; const d = Math.ceil((need / 2 / 0.65) / 5) * 5; return { d: Math.max(dm.d, d), w: dm.w, n, h: r1(h), b: r1(b) }; }
+    // pasukamos pakopos: be aikštelės – visos n − 1 pakopos ėjimo linijoje (L: d + w − fw; U: 2d + tarpas); ilgis gali ir sumažėti (kompaktiški)
+    if (def.stairs === 'Lw') { const fw = Math.min(110, dm.w / 2), need = (n - 1) * b; return { d: Math.max(fw + 60, Math.ceil((need - dm.w + fw) / 5) * 5), w: dm.w, n, h: r1(h), b: r1(b) }; }
+    if (def.stairs === 'Uw') { const fw = (dm.w - 10) / 2, need = (n - 1) * b; return { d: Math.max(fw + 60, Math.ceil((need - dm.w + 2 * fw) / 2 / 5) * 5), w: dm.w, n, h: r1(h), b: r1(b) }; }
     return { d: dm.d, w: dm.w, n, h: r1(h), b: r1(b) };
   };
 
@@ -270,7 +407,7 @@
   // eilutė pagal medžiagą: mediniai (LAI-01), gelžbetoniniai su apdaila (LAI-02), metaliniai su medinėmis pakopomis (LAI-03)
   const MAT_ROW = { '#c9a27a': 'LAI-01', '#f2f2ef': 'LAI-01', '#8f8c88': 'LAI-02', '#3b3f45': 'LAI-03' };
   // formos sudėtingumas: tiesūs < L (posūkio aikštelė) < U (du maršai + aikštelė); sraigtiniai – gamyklinis rinkinys
-  N.STAIR_SHAPE_MULT = { straight: 1, L: 1.2, U: 1.35, spiral: 1 };
+  N.STAIR_SHAPE_MULT = { straight: 1, L: 1.2, U: 1.35, spiral: 1, Lw: 1.3, Uw: 1.45 }; // pasukamos pakopos – kiekviena pakopa kitokios formos (brangesnė gamyba)
   N.stairPrice = (it) => {
     const c = N.ITEMS[it.cat] || {};
     const col = it.color || (c.colors && c.colors[0][0]);
@@ -284,6 +421,7 @@
     const okTxt = g.ok ? '<b style="color:var(--ok,#2b8a3e)">✓ patogu</b>' : '<b style="color:var(--bad,#c92a2a)">netinka</b>';
     let h = `<div><h2>Pakopos</h2><p class="mu" style="margin:0 0 4px"><b>${g.n} ${plural(g.n, 'pakopa', 'pakopos', 'pakopų')}</b> · aukštis h = ${fmt(g.h)} cm · gylis b = ${fmt(g.b)} cm</p>`;
     h += `<p class="mu" style="margin:0">2h + b = ${fmt(g.rule)} cm ${okTxt} (rekomenduojama 60–65 cm, h ≈ 17–18,5 cm, b ≥ 25 cm). Įveikiamas aukštis ${g.H} cm${g.upper ? ' – aukštas ir perdanga' : ' – virš šio aukšto aukšto dar nėra'}.</p>`;
+    if (g.winder) h += `<p class="mu" style="margin:4px 0 0">Pasukamos pakopos: ${g.winder.n} · gylis ėjimo linijoje ${fmt(g.winder.walk)} cm · siauriausias galas ${fmt(g.winder.narrow)} cm ${g.winder.narrow >= g.winder.bMin - 0.05 ? '<b style="color:var(--ok,#2b8a3e)">✓</b>' : `<b style="color:var(--bad,#c92a2a)">< ${g.winder.bMin} cm</b>`}, plačiausias ${fmt(g.winder.wide)} cm.</p>`;
     if (g.kind !== 'spiral' && (!g.ok || Math.abs(g.fitD - (g.kind === 'straight' ? g.L : g.fitD)) > 10)) h += `<div class="row" style="margin-top:6px"><button class="btn sm" data-act="stairfit">Pritaikyti ilgį pagal aukštį (${g.fitD} cm)</button></div>`;
     h += '</div>';
     const R = g.rail;
@@ -304,5 +442,14 @@
     if (g.rail) return g.rail.rails.length ? Math.max(1, g.rail.len) : 0; // kiekvienam šonui su turėklu
     const len = Math.hypot(g.L, g.H) / 100;
     return Math.max(1, Math.round(len * 10) / 10);
+  };
+  /** Aruodas 3–5: ar namas turi stogo terasą (plokščias stogas-terasa arba atviros žemesnių aukštų dalys – terasa). */
+  N.hasRoofTerrace = (p) => { const R = (p && p.roof) || {}; return !!((N.ROOF_TYPES && N.ROOF_TYPES[R.type] || {}).terrace || R.exposed === 'terrace' || (Array.isArray(p.roofs) && p.roofs.some((q) => q && q.finish === 'terrace'))); };
+  /** Aruodas 3–5: laiptų katalogo eilė – vidaus laiptai pirmi; lauko laiptai į stogo terasą (def.toRoof) – tik kai namas su stogo terasa
+      ir visada gale. get – iš sąrašo elemento gauna N.ITEMS aprašą (numatytasis – pats elementas). Stabilu (kita eilė nekeičiama). */
+  N.stairsOffer = (list, p, get) => {
+    get = get || ((x) => x);
+    const terr = N.hasRoofTerrace(p), rank = (x) => { const d = get(x) || {}; return d.toRoof || d.outdoor ? 1 : 0; };
+    return list.filter((x) => terr || !(get(x) || {}).toRoof).map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]);
   };
 })();

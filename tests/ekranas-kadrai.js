@@ -20,10 +20,12 @@ const only = process.argv[3] ? process.argv[3].split(',') : null;
     await pg.reload(); await pg.waitForTimeout(3500);
     await shot('pradzia');
     await pg.evaluate(() => { N.App.newFromTemplate('seimos-100'); });
-    await pg.waitForTimeout(9000); // programinis GPU: scena po šablono atsiranda per kelias sekundes
+    // scena pastatyta (Q: kokybe/lib.js) – ne fiksuotas laukimas
+    const scene = () => pg.waitForFunction(() => N.App.p && N.App.v3 && N.App.v3.ctx && !N.App.v3._busy && !N.App.v3._compiling, null, { timeout: 45000 }).catch(() => console.log('scena nepasiruošė per 45 s', W)).then(() => pg.waitForTimeout(1200));
+    await scene();
     await pg.evaluate(() => { N.App.setStep('plan'); }); await pg.waitForTimeout(2500);
     await shot('3d-planas');
-    await pg.evaluate(() => N.App.setStep('out')); await pg.waitForTimeout(1500);
+    await pg.evaluate(() => N.App.setStep('out')); await scene();
     await shot('3d-isore');
     if (W > 700 && (!only || only.includes('daugiau'))) { await pg.evaluate(() => document.querySelector('#ekMore').click()); await shot('daugiau'); await pg.evaluate(() => document.body.click()); }
     await pg.evaluate(() => N.App.setStep('cost')); await pg.waitForTimeout(2500);
