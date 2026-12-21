@@ -1,75 +1,75 @@
 {
  "low-orbita": {
-  "calls": 585,
-  "tris": 200280,
-  "ms": 250,
-  "objs": 771,
-  "geoms": 631,
-  "tex": 101
+  "calls": 593,
+  "tris": 216106,
+  "ms": 255,
+  "objs": 775,
+  "geoms": 636,
+  "tex": 105
  },
  "low-gatve": {
-  "calls": 54,
-  "tris": 39908,
-  "ms": 119,
-  "objs": 771,
-  "geoms": 647,
-  "tex": 101
+  "calls": 61,
+  "tris": 55710,
+  "ms": 125,
+  "objs": 775,
+  "geoms": 652,
+  "tex": 105
  },
  "low-sodas": {
-  "calls": 54,
-  "tris": 50954,
-  "ms": 133,
-  "objs": 771,
-  "geoms": 670,
-  "tex": 101
+  "calls": 61,
+  "tris": 66756,
+  "ms": 146,
+  "objs": 775,
+  "geoms": 675,
+  "tex": 105
  },
  "med-orbita": {
-  "calls": 630,
-  "tris": 306688,
-  "ms": 564,
-  "objs": 774,
-  "geoms": 693,
-  "tex": 116
+  "calls": 642,
+  "tris": 307616,
+  "ms": 537,
+  "objs": 780,
+  "geoms": 702,
+  "tex": 121
  },
  "med-gatve": {
-  "calls": 62,
-  "tris": 143161,
-  "ms": 336,
-  "objs": 774,
-  "geoms": 694,
-  "tex": 116
+  "calls": 73,
+  "tris": 144065,
+  "ms": 358,
+  "objs": 780,
+  "geoms": 703,
+  "tex": 121
  },
  "med-sodas": {
-  "calls": 61,
-  "tris": 154187,
-  "ms": 466,
-  "objs": 774,
-  "geoms": 694,
-  "tex": 116
+  "calls": 72,
+  "tris": 155091,
+  "ms": 375,
+  "objs": 780,
+  "geoms": 703,
+  "tex": 121
  },
  "high-orbita": {
-  "calls": 635,
-  "tris": 564041,
-  "ms": 1009,
-  "objs": 774,
-  "geoms": 701,
-  "tex": 107
+  "calls": 646,
+  "tris": 562205,
+  "ms": 558,
+  "objs": 780,
+  "geoms": 713,
+  "tex": 112
  },
  "high-gatve": {
-  "calls": 62,
-  "tris": 400343,
-  "ms": 551,
-  "objs": 774,
-  "geoms": 702,
-  "tex": 108
+  "calls": 73,
+  "tris": 398533,
+  "ms": 531,
+  "objs": 780,
+  "geoms": 714,
+  "tex": 113
  },
  "high-sodas": {
-  "calls": 61,
-  "tris": 411369,
-  "ms": 502,
-  "objs": 774,
-  "geoms": 702,
-  "tex": 108
+  "calls": 72,
+  "tris": 409559,
+  "ms": 591,
+  "objs": 780,
+  "geoms": 714,
+  "tex": 113
  },
  "errors": []
 }

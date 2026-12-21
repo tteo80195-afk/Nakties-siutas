@@ -42,7 +42,7 @@
       data[k] = z / 100; data[k + 1] = sl > 55 || b ? 0 : 1; data[k + 2] = 1; data[k + 3] = b ? 1 : 0;
     }
     // B – aukščio daugiklis (kritikas 4c9a): nupjauta veja 3–5 cm prie namo, takų, terasos, įvažiavimo (≤ 3 m), sklype ~6–9 cm,
-    // aukštesnė žolė tik prie sklypo ribos (≤ 1,5 m) ir už sklypo. Atstumas iki kliūties – dviejų praėjimų chamfer (langeliais).
+    // aukštesnė žolė tik palei sklypo ribą (≤ 1,5 m), kaimynų vejos irgi pjautos. Atstumas iki kliūties – dviejų praėjimų chamfer (langeliais).
     const INF = 1e9, dt = new Float32Array(nx * ny);
     for (let i = 0; i < nx * ny; i++) dt[i] = data[i * 4 + 3] ? 0 : INF;
     const rel = (i, j, di, dj, w) => { const a = j * nx + i, b2 = (j + dj) * nx + i + di; if (dt[b2] + w < dt[a]) dt[a] = dt[b2] + w; };
@@ -54,7 +54,7 @@
       let dEdge = 1e9; for (let e = 0; e < poly.length; e++) { const pr = G.proj(poly[e], poly[(e + 1) % poly.length], [x, y]); if (pr.d < dEdge) dEdge = pr.d; }
       const inside = G.inPoly([x, y], poly);
       const lawn = 0.16 + 0.1 * sm(300, 700, dObs); // 0,16 → 2,4–6 cm (stiebelis 15–37 cm × daugiklis); toliau – iki ~9 cm
-      data[k + 2] = inside ? lawn + (1 - lawn) * (1 - sm(40, 150, dEdge)) * sm(250, 450, dObs) : Math.max(lawn, sm(0, 250, dEdge) * sm(150, 500, dObs));
+      data[k + 2] = lawn + (1 - lawn) * (1 - sm(40, 150, dEdge)) * sm(250, 450, dObs); // aukštesnė – tik palei sklypo ribą (abiem pusėm), kitur – pjauta veja (ir kaimynų)
     }
     const tex = new T.DataTexture(data, nx, ny, T.RGBAFormat, T.FloatType);
     tex.minFilter = tex.magFilter = T.NearestFilter; tex.needsUpdate = true;
