@@ -46,6 +46,21 @@
     return t;
   }
   const siurkstumas = (f) => Math.max(0.05, Math.min(1, f.r * [1, 1.18, 1, 0.82][f.l]));
+  /* view3d sienų apdailai naudoja medžiagos KLONĄ (b-build.js finMat, talpykla pagal bazinę medžiagą). Jei klonas sukurtas anksčiau, nei
+     uždėjome tekstūrą (pvz. atidarius išsaugotą projektą), jis lieka su sena tekstūra. Sienų medžiagų tekstūros raktas turi medžiagos id,
+     todėl sena tekstūra vienareikšmiškai nurodo FABLE medžiagą – scenoje randame tokius klonus ir pataisome. */
+  const SENI = new Map(); let klonuTikr = 0;
+  function taisykKlonus() {
+    const a = A(), T = window.THREE; if (!SENI.size || !T || !a || !a.v3 || !a.v3.root) return 0;
+    let n = 0; const mat0 = new Set();
+    a.v3.root.traverse((x) => { if (!x.isMesh) return; [].concat(x.material || []).forEach((m) => {
+      if (!m || mat0.has(m)) return; mat0.add(m);
+      const f = m.map && SENI.get(m.map); if (!f) return;
+      m.map = tex3(f, T); m.normalMap = null; m.roughnessMap = null; m.bumpMap = null; m.roughness = siurkstumas(f); m.metalness = f.m || 0; if (m.color) m.color.set('#ffffff'); m.needsUpdate = true; n++;
+    }); });
+    if (n) { a.v3.dirty = true; if (a.v3.requestRender) a.v3.requestRender(); }
+    return n;
+  }
   /** Uždeda procedūrinę tekstūrą ant view3d medžiagų (grindų, sienų – su overlay, lubų – BackSide). Grąžina pakeistų skaičių. */
   function taikykMedziaga(id) {
     const T = window.THREE, m0 = N.MAT[id];
@@ -56,6 +71,7 @@
       if (!m) return;
       const t = tex3(m0.fable, T);
       if (m.map === t && !m.normalMap && !m.roughnessMap && m.userData.fable === kok) return; // tikrinama tikra būsena: view3d foniniai PBR darbai medžiagos tekstūras gali pakeisti vėliau
+      if (m.map && m.map !== t && m0.group === 'wall') SENI.set(m.map, m0.fable); // sienų apdailos klonams (b-build.js finMat) – žr. taisykKlonus
       m.map = t; m.normalMap = null; m.roughnessMap = null; m.bumpMap = null;
       m.roughness = siurkstumas(m0.fable); m.metalness = m0.fable.m || 0; if (m.color) m.color.set('#ffffff');
       m.userData.fable = kok; m.needsUpdate = true; n++;
@@ -67,15 +83,25 @@
   function naudojamos(p) { const s = new Set(); try { (JSON.stringify(p).match(/fable-[a-z0-9-]+-\d+-[123]/g) || []).forEach((id) => { if (N.MAT[id] && N.MAT[id].fable && N.MAT[id].fable.rastas) s.add(id); }); } catch (e) { /* */ } return [...s]; }
   /** Projekto medžiagų sąrašas perskaitomas pasikeitus projektui; tekstūra tikrinama kiekvieną kartą – view3d perstatydamas sceną
       medžiagų talpyklą gali išvalyti ir sukurti naujas (be mūsų tekstūros). Patikra pigi: keli Map paieškos kvietimai. */
-  function sinchronizuok(force) {
+  function sinchronizuok(force, priesStatyma) {
     const a = A(); if (!a || !a.p || !a.v3) return 0;
     const kok = kokybe();
-    if (force || a.p !== proj0 || a.p._rev !== rev0 || kok !== kok0) { proj0 = a.p; rev0 = a.p._rev; kok0 = kok; naud = naudojamos(a.p); }
+    if (force || a.p !== proj0 || a.p._rev !== rev0 || kok !== kok0) { proj0 = a.p; rev0 = a.p._rev; kok0 = kok; naud = naudojamos(a.p); klonuTikr = 12; }
     let n = 0; naud.forEach((id) => { n += taikykMedziaga(id); });
-    if (n) { a.v3.dirty = true; if (a.v3.requestRender) a.v3.requestRender(); }
+    if (n) klonuTikr = 12;
+    if (!priesStatyma && klonuTikr > 0) { klonuTikr--; taisykKlonus(); } // keli ciklai po pakeitimo – kol scena perstatoma
+    // Uždėta jau po scenos pastatymo: view3d kai kurias medžiagas klonuoja (sienos), todėl sceną reikia perstatyti, kad klonai gautų tekstūrą.
+    if (n && !priesStatyma) { if (a.v3.rebuild) a.v3.rebuild(); else { a.v3.dirty = true; if (a.v3.requestRender) a.v3.requestRender(); } }
     return n;
   }
-  setInterval(() => { try { sinchronizuok(false); } catch (e) { /* 3D dar neparuoštas */ } }, 300);
+  /** Prieš kiekvieną projekto pakeitimo įrašymą (A.commit → scenos perstatymas) tekstūros uždedamos iš anksto – tada statoma jau su jomis. */
+  function kabink() {
+    const a = A(); if (!a || a.__fableCommit || typeof a.commit !== 'function') return !!(a && a.__fableCommit);
+    a.__fableCommit = true; const c0 = a.commit;
+    a.commit = function () { try { sinchronizuok(true, true); } catch (e) { /* 3D dar neparuoštas */ } return c0.apply(this, arguments); };
+    return true;
+  }
+  setInterval(() => { try { kabink(); sinchronizuok(false); } catch (e) { /* 3D dar neparuoštas */ } }, 300);
 
   /* ---------- 2) daiktai → N.ITEMS ---------- */
   const catOf = (e, l) => 'fable-' + e.id + '-' + l;
