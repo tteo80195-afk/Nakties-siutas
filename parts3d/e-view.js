@@ -1711,7 +1711,7 @@
       if (this._pbrV !== PBR_V) { this._pbrV = PBR_V; this.dirty = true; } // a-pbr.js: baigta foninė tekstūra
       if (this._ftSync) this._ftPoll();
       if (this._lampBusy) this.dirty = true; // šviestuvų stiprumas dar keičiasi
-      if (!this.dirty || this._compiling || this._hold) return; // a-pbr.js: kol kompiliuojama – ankstesnis kadras; _hold – PDF vaizdų serija (tarpinių kadrų nereikia)
+      if (!this.dirty || this._compiling || this._hold) { this._idleT = (this._idleT || 0) + 1; return; } // _idleT – kadrai be piešimo (FPS matuoklei: pertrauka ≠ lėtas kadras); a-pbr.js: kol kompiliuojama – ankstesnis kadras; _hold – PDF vaizdų serija (tarpinių kadrų nereikia)
       this.dirty = false;
       if (this.lampLights.length && now - (this._lampT || 0) > 250) { this._lampT = now; this._assignLamps(); }
       if (this.lampLights.length && this._lampLerp(dt)) this._lampBusy = true; else this._lampBusy = false;

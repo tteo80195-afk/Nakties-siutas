@@ -438,9 +438,12 @@
     if (!g) return;
     const dt = now - (g.last || 0);
     g.last = now;
-    if (dt > 0 && dt < 120) { g.iv.push(dt); if (g.iv.length > 90) g.iv.shift(); }
-    else { g.iv.length = 0; return; } // pertrauka – vaizdas nebuvo piešiamas nepertraukiamai
-    if (g.iv.length < 45 || now - g.t < 2000) return;
+    const idle = this._idleT || 0; this._idleT = 0;
+    // pertrauka (tarp kadrų buvo „tuščių“ ciklų – vaizdas nesikeitė) ≠ lėtas kadras (piešiama nepertraukiamai, bet lėtai)
+    if (dt > 0 && dt < 2000 && idle <= 1) { g.iv.push(dt); if (g.iv.length > 90) g.iv.shift(); }
+    else { g.iv.length = 0; return; }
+    const span = g.iv.reduce((a, b) => a + b, 0);
+    if ((g.iv.length < 45 && !(g.iv.length >= 6 && span > 2500)) || now - g.t < 2000) return; // lėtame – pakanka ~2,5 s kadrų
     g.t = now;
     const s = g.iv.slice().sort((a, b) => a - b), med = s[s.length >> 1];
     g.fps = 1000 / med;

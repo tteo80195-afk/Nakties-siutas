@@ -10865,7 +10865,7 @@ vec3 NamasAgX( vec3 color ) {
       if (this._pbrV !== PBR_V) { this._pbrV = PBR_V; this.dirty = true; } // a-pbr.js: baigta foninė tekstūra
       if (this._ftSync) this._ftPoll();
       if (this._lampBusy) this.dirty = true; // šviestuvų stiprumas dar keičiasi
-      if (!this.dirty || this._compiling || this._hold) return; // a-pbr.js: kol kompiliuojama – ankstesnis kadras; _hold – PDF vaizdų serija (tarpinių kadrų nereikia)
+      if (!this.dirty || this._compiling || this._hold) { this._idleT = (this._idleT || 0) + 1; return; } // _idleT – kadrai be piešimo (FPS matuoklei: pertrauka ≠ lėtas kadras); a-pbr.js: kol kompiliuojama – ankstesnis kadras; _hold – PDF vaizdų serija (tarpinių kadrų nereikia)
       this.dirty = false;
       if (this.lampLights.length && now - (this._lampT || 0) > 250) { this._lampT = now; this._assignLamps(); }
       if (this.lampLights.length && this._lampLerp(dt)) this._lampBusy = true; else this._lampBusy = false;
@@ -13171,9 +13171,12 @@ vec3 NamasAgX( vec3 color ) {
     if (!g) return;
     const dt = now - (g.last || 0);
     g.last = now;
-    if (dt > 0 && dt < 120) { g.iv.push(dt); if (g.iv.length > 90) g.iv.shift(); }
-    else { g.iv.length = 0; return; } // pertrauka – vaizdas nebuvo piešiamas nepertraukiamai
-    if (g.iv.length < 45 || now - g.t < 2000) return;
+    const idle = this._idleT || 0; this._idleT = 0;
+    // pertrauka (tarp kadrų buvo „tuščių“ ciklų – vaizdas nesikeitė) ≠ lėtas kadras (piešiama nepertraukiamai, bet lėtai)
+    if (dt > 0 && dt < 2000 && idle <= 1) { g.iv.push(dt); if (g.iv.length > 90) g.iv.shift(); }
+    else { g.iv.length = 0; return; }
+    const span = g.iv.reduce((a, b) => a + b, 0);
+    if ((g.iv.length < 45 && !(g.iv.length >= 6 && span > 2500)) || now - g.t < 2000) return; // lėtame – pakanka ~2,5 s kadrų
     g.t = now;
     const s = g.iv.slice().sort((a, b) => a - b), med = s[s.length >> 1];
     g.fps = 1000 / med;
