@@ -100,9 +100,11 @@
       // riba – pagal tikrai praėjusį laiką (lėti kadrai, pvz. programinis GPU ~1 k/s, nėra teleportas)
       const mv = Math.hypot(w.x - S0.x, w.y - S0.y), v = Math.max(Math.hypot(w.vx || 0, w.vy || 0), 450 * (w.path && w.path.length ? 1 : 0));
       const el = Math.max(dt, 1 / 60, S0.ejT ? Math.min(2, (now - S0.ejT) / 1000) : 0);
-      if (mv > Math.max(15, (v + 60) * el * 2.5) || Math.abs(w.level - S0.level) > 1) S0.init = false;
+      const lim = v < 5 ? 15 : Math.max(15, (v + 60) * el * 2.5); // be greičio ir maršruto pasislinkus – perkelta
+      if (mv > lim || Math.abs(w.level - S0.level) > 1) S0.init = false;
     }
     const sw0 = S0 && S0.init ? S0.feet[0].sw : false, sw1 = S0 && S0.init ? S0.feet[1].sw : false;
+    if (S0 && S0.init && S0.ejHold) this._ejHoldPre(S0);
     const fresh = !S0 || !S0.init;
     // pastatyta laiptuose – kūnas atsuka į laiptų kryptį (aukštyn ar žemyn, kas arčiau): pėdos tada vienoje pakopoje, ne skersai per dvi
     if (fresh && this._figStair && this.treadY && this._figStair(w.x, w.y, w.level)) {
@@ -129,7 +131,7 @@
     if (S) S.ejT = now;
     if (!S || !S.init) return r;
     // ką tik pastatyta laiptuose – abi pėdos ant tos pakopos, kuri po kūno centru (ne ant žemesnės, jei centras prie pakopos krašto)
-    if (fresh && S.stair && this.treadY && this._ejPlant(S)) r = _fa.call(this, 0) || r;
+    if (fresh && S.stair && this.treadY) { this._ejPlant(S); if (this._ejHoldPre(S)) _fa.call(this, 0); } // poza – su pastatytomis pėdomis
     try { this._ejGround(S); this._ejPost(S, dt, [sw0, sw1]); } catch (e) { if (!this._ejErr) { this._ejErr = true; console.warn('ėjimo sluoksniai', e); } }
     return r || S.reach > 0.01;
   };
@@ -149,27 +151,50 @@
     S.ground = gy;
   };
 
-  /** Pėdos perstatomos išilgai kūno krypties (±30 cm), kad visa pėda (kulnas–pagalvėlė) būtų ant pakopos po centru. */
+  /** Stovėsena laiptuose (ką tik pastatyta): jei ±20 cm aplink centrą yra žemesnė pakopa – galinė pėda ant jos, kita – ant pakopos po
+   *  centru (kaip žmogus, stovintis ant laiptų); kitaip abi ant pakopos po centru. Visa pėda (kulnas–pagalvėlė) – vienoje pakopoje.
+   *  Pastatytos pėdos „laikomos“ (S.ejHold), kol figūra nepajuda – e2-figura.js ramybės žingsneliai jų nebeperstato. */
   P._ejPlant = function (S) {
-    const w = this.walk, H = N.clamp(this.userHeight || 175, 100, 230) / 100, ty = this.treadY(w.x, w.y, w.level);
+    const w = this.walk, H = N.clamp(this.userHeight || 175, 100, 230) / 100, tyC = this.treadY(w.x, w.y, w.level);
+    let tyL = tyC;
+    for (const d of [[20, 0], [-20, 0], [0, 20], [0, -20]]) { const t = this.treadY(w.x + d[0], w.y + d[1], w.level); if (t != null && t < tyL) tyL = t; }
     const dx = Math.cos(S.body), dz = Math.sin(S.body), a = -0.06 * H, b = 0.035 * H;
     const tr = (x, z) => this._figTread(x * 100, z * 100, w.level);
+    const fits = (x, z, ty) => Math.abs(tr(x, z) - ty) < 0.02 && Math.abs(tr(x + dx * a, z + dz * a) - ty) < 0.02 && Math.abs(tr(x + dx * b, z + dz * b) - ty) < 0.02;
+    // galinė pėda (mažesnė projekcija į kūno kryptį) – ant žemesnės pakopos
+    const X = w.x / 100, Z = w.y / 100, pr = S.feet.map((f) => (f.x - X) * dx + (f.z - Z) * dz);
+    const rear = pr[0] <= pr[1] ? 0 : 1;
+    const want = [tyC, tyC];
+    if (tyL < tyC - 0.02) want[rear] = tyL;
+    S.ejHold = [null, null];
     let moved = false;
     for (let i = 0; i < 2; i++) {
-      const f = S.feet[i];
-      if (f.sw || Math.abs(f.y - ty) < 0.02) continue;
-      for (let k = 1; k <= 10; k++) {
-        let hit = false;
-        for (let sg = 1; sg >= -1; sg -= 2) for (let ax = 0; ax < 2 && !hit; ax++) {
-          const o = sg * k * 0.03, ox = ax ? -dz : dx, oz = ax ? dx : dz;
-          if (ax && k > 5) continue; // į šoną – ne toliau 15 cm
-          const x = f.x + ox * o, z = f.z + oz * o;
-          if (Math.abs(tr(x, z) - ty) < 0.02 && Math.abs(tr(x + dx * a, z + dz * a) - ty) < 0.02 && Math.abs(tr(x + dx * b, z + dz * b) - ty) < 0.02) { f.x = x; f.z = z; f.y = ty; hit = moved = true; break; }
-        }
-        if (hit) break;
+      const f = S.feet[i], ty = want[i];
+      if (f.sw) continue;
+      if (Math.abs(f.y - ty) < 0.02 && fits(f.x, f.z, ty)) { S.ejHold[i] = [f.x, f.z, f.y]; continue; }
+      let hit = false;
+      for (let k = 1; k <= 12 && !hit; k++) for (let sg = 1; sg >= -1 && !hit; sg -= 2) for (let ax = 0; ax < 2 && !hit; ax++) {
+        if (ax && k > 5) continue; // į šoną – ne toliau 15 cm
+        const o = sg * k * 0.03, x = f.x + (ax ? -dz : dx) * o, z = f.z + (ax ? dx : dz) * o;
+        if (fits(x, z, ty)) { f.x = x; f.z = z; f.y = ty; hit = moved = true; S.ejHold[i] = [x, z, ty]; }
       }
     }
+    S.ejHoldAt = [w.x, w.y, w.level];
     return moved;
+  };
+  /** Laikomos pėdos (prieš e2-figura.js kadrą): jei figūra nepajudėjo – kiekviena laikoma pėda „nusileidžia“ savo vietoje (užbaigtas
+   *  žingsnis, f.lock – taikinys nekeičiamas), todėl e2 ramybės žingsneliai jos neperstato, o dubuo nuleidžiamas, kad ją pasiektų. */
+  P._ejHoldPre = function (S) {
+    const w = this.walk, h = S.ejHold, at = S.ejHoldAt;
+    if (!h) return false;
+    if (S.loco || !at || at[2] !== w.level || Math.hypot(w.x - at[0], w.y - at[1]) > 3 || Math.hypot(w.vx || 0, w.vy || 0) > 5) { S.ejHold = null; return false; }
+    for (let i = 0; i < 2; i++) {
+      const f = S.feet[i], q = h[i];
+      if (!q) continue;
+      f.sw = true; f.t = 1; f.dur = 1; f.lock = true;
+      f.fx = f.tx = f.x = q[0]; f.fz = f.tz = f.z = q[1]; f.fy = f.ty = f.y = q[2]; f.fyaw = f.tyaw = f.yaw = S.body;
+    }
+    return true;
   };
 
   P._ejPost = function (S, dt, sw) {
