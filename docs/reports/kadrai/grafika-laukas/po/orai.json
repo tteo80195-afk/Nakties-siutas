@@ -35,5 +35,21 @@
  "giedra-i-saule": {
   "calls": 85,
   "tris": 189023
+ },
+ "lietus-orbita": {
+  "calls": 284,
+  "tris": 239839
+ },
+ "lietus-takas": {
+  "calls": 134,
+  "tris": 194829
+ },
+ "lietus-i-saule": {
+  "calls": 89,
+  "tris": 193135
+ },
+ "lietus-vidus": {
+  "calls": 490,
+  "tris": 444997
  }
 }

@@ -13,7 +13,7 @@ const STATES = [
   ['lietus', { sky: 'lietus', snow: false }, { hour: 14, month: 9 }],
   ['ziema', { sky: 'debesuota', snow: true }, { hour: 13, month: 12 }],
 ];
-const CAMS = [['orbita', { t: [9, 1.5, 5.3], th: 0.7, ph: 1.2, r: 26 }], ['takas', { eye: 'takas' }], ['i-saule', { sun: true }]];
+const CAMS = [['orbita', { t: [9, 1.5, 5.3], th: 0.7, ph: 1.2, r: 26 }], ['takas', { eye: 'takas' }], ['i-saule', { sun: true }], ['vidus', { walk: true }]];
 (async () => {
   fs.mkdirSync(DIR, { recursive: true });
   const A = await L.open({ viewport: { width: 1600, height: 900 }, fixedTime: '2026-07-10T12:00:00+03:00' });
@@ -27,8 +27,10 @@ const CAMS = [['orbita', { t: [9, 1.5, 5.3], th: 0.7, ph: 1.2, r: 26 }], ['takas
         const v = N.App.v3, raf = () => new Promise((res) => requestAnimationFrame(res));
         if (N.GL.weather) N.GL.weather.set(w);
         if (day === 'sunset') { v.setDaylight({ hour: 14, month: 7 }); N.GL.weather && N.GL.weather.sunset(); } else v.setDaylight(day);
-        N.App.setCamType('top');
-        if (cam.eye) {
+        if (!cam.walk) N.App.setCamType('top');
+        if (cam.walk) { // svetainė pirmu asmeniu, žiūrint į langą (lašai / šerkšnas)
+          const A = N.App; A.setCamType('first', [80, 980]); const w = v.walk; w.x = 80; w.y = 980; w.level = 0; w.path = null; const f = v._floorAt(w.x, w.y, 0); w.fy = f.y; w.tfy = f.y; w.yaw = Math.atan2(507 - 980, 367 - 80); w.pitch = -0.05; v._applyWalkCam();
+        } else if (cam.eye) {
           const p = N.App.p, F = N.Terrain.streetFrame(p), ei = N.Terrain.entranceInfo(p), at = (t, d) => [F.o[0] + F.u[0] * t + F.n[0] * d, F.o[1] + F.u[1] * t + F.n[1] * d];
           const C = [ei.door[0] + ei.n[0] * 260 - F.u[0] * 160, ei.door[1] + ei.n[1] * 260 - F.u[1] * 160], T2 = at(F.tg, -150);
           const g = (N.Terrain.ground(p, C[0], C[1]) || 0) / 100 + 0.35, cy = g + 1.6, qy = cy - 0.6, rr = Math.hypot((T2[0] - C[0]) / 100, qy - cy, (T2[1] - C[1]) / 100);
@@ -38,7 +40,7 @@ const CAMS = [['orbita', { t: [9, 1.5, 5.3], th: 0.7, ph: 1.2, r: 26 }], ['takas
           const R0 = Math.min(S.w, S.d) / 200 - 2.5, ex = cx + d.x / L * R0, ez = cz + d.z / L * R0, tx = ex + d.x / L * 30, tz = ez + d.z / L * 30, g = (N.Terrain.ground(N.App.p, ex * 100, ez * 100) || 0) / 100 + 0.35;
           const rr = Math.hypot(tx - ex, 0.6, tz - ez); v.orbit.target.set(tx, g + 2.3, tz); v.orbit.radius = rr; v.orbit.phi = 1.52; v.orbit.theta = Math.atan2(ex - tx, ez - tz);
         } else { v.orbit.target.set(cam.t[0], cam.t[1], cam.t[2]); v.orbit.theta = cam.th; v.orbit.phi = cam.ph; v.orbit.radius = cam.r; }
-        v._applyOrbit();
+        if (!cam.walk) v._applyOrbit(); else v._applyWalkCam();
         for (let i = 0; i < 8; i++) { v.dirty = true; await raf(); }
         await new Promise((res) => setTimeout(res, 600)); for (let i = 0; i < 4; i++) { v.dirty = true; await raf(); }
         const R = v.renderer, W = 1600, H = 900, old = R.getSize(new THREE.Vector2()), pr = R.getPixelRatio();

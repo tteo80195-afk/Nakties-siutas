@@ -55,8 +55,89 @@
     v.setDaylight({ hour: best, month: m });
     return best;
   }
+  /* ---------- krituliai: lietaus brūkšniai / snaigės aplink kamerą (1 piešimo kvietimas, judėjimas šeideryje), Žema – nėra ---------- */
+  const PU = { uT: { value: 0 }, uCam: { value: new T.Vector3() }, uBox: { value: new T.Vector3(34, 16, 34) }, uSnowP: { value: 0 }, uCol: { value: new T.Color(0.75, 0.8, 0.86) }, uOp: { value: 0.35 } };
+  function precipMesh(n) {
+    const pos = new Float32Array(n * 2 * 3), seed = new Float32Array(n * 2 * 3), end = new Float32Array(n * 2);
+    for (let i = 0; i < n; i++) { const a = Math.random(), b = Math.random(), c = Math.random(); for (let k = 0; k < 2; k++) { seed.set([a, b, c], (i * 2 + k) * 3); end[i * 2 + k] = k; } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('aSeed', new T.BufferAttribute(seed, 3)); g.setAttribute('aEnd', new T.BufferAttribute(end, 1));
+    g.boundingSphere = new T.Sphere(new T.Vector3(), 1e6);
+    const m = new T.ShaderMaterial({
+      uniforms: PU, transparent: true, depthWrite: false,
+      vertexShader: `uniform float uT; uniform vec3 uCam; uniform vec3 uBox; uniform float uSnowP; attribute vec3 aSeed; attribute float aEnd; varying float vA;
+        void main(){
+          float sp = mix(9.0, 1.1, uSnowP), H = uBox.y;
+          vec3 p; p.x = uCam.x + (fract(aSeed.x - uCam.x / uBox.x) - 0.5) * uBox.x; p.z = uCam.z + (fract(aSeed.z - uCam.z / uBox.z) - 0.5) * uBox.z;
+          p.y = uCam.y - 4.0 + H - fract(aSeed.y + uT * sp / H) * H;
+          p.x += uSnowP * sin(uT * 0.8 + aSeed.z * 30.0) * 0.4 + (1.0 - uSnowP) * 0.12 * (p.y - uCam.y) * 0.1;
+          p.z += uSnowP * cos(uT * 0.6 + aSeed.x * 30.0) * 0.4;
+          p.y -= aEnd * mix(0.55, 0.035, uSnowP); p.x += aEnd * mix(0.05, 0.03, uSnowP);
+          vA = 1.0 - smoothstep(6.0, 17.0, length(p.xz - uCam.xz));
+          gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+        }`,
+      fragmentShader: 'uniform vec3 uCol; uniform float uOp; varying float vA; void main(){ gl_FragColor = vec4(uCol, uOp * vA); }',
+    });
+    const L = new T.LineSegments(g, m); L.frustumCulled = false; L.raycast = () => {}; L.renderOrder = 6;
+    Object.assign(L.userData, { stage: 'ground', part: 'gl-precip', glL: 1, noPick: true });
+    return L;
+  }
+  /* ---------- langai iš vidaus: lašai (lietus) / šerkšnas (žiema) ---------- */
+  let WT = {};
+  function winTex(kind) {
+    if (WT[kind]) return WT[kind];
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+    if (kind === 'rain') {
+      for (let i = 0; i < 260; i++) { const x = Math.random() * 256, y = Math.random() * 256, r = 1.2 + Math.random() * 3.2; const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.6, 'rgba(200,215,230,0.35)'); gr.addColorStop(1, 'rgba(40,50,60,0.5)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
+      g.strokeStyle = 'rgba(210,225,240,0.35)'; for (let i = 0; i < 18; i++) { const x = Math.random() * 256; g.lineWidth = 1 + Math.random() * 1.5; g.beginPath(); g.moveTo(x, Math.random() * 120); let y = 0, xx = x; for (let k = 0; k < 12; k++) { xx += (Math.random() - 0.5) * 4; y += 12; g.lineTo(xx, y + 60); } g.stroke(); }
+    } else {
+      for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const e = Math.min(x, y, 255 - x, 255 - y) / 128, n = Math.random(); const a = Math.max(0, (1 - e * 2.2)) * (0.55 + 0.45 * n) + (n > 0.985 ? 0.4 : 0); if (a > 0.01) { g.fillStyle = `rgba(235,242,250,${Math.min(0.9, a)})`; g.fillRect(x, y, 1, 1); } }
+      g.strokeStyle = 'rgba(245,250,255,0.55)'; for (let i = 0; i < 40; i++) { const cx = Math.random() < 0.5 ? Math.random() * 40 : 216 + Math.random() * 40, cy = Math.random() * 256; for (let k = 0; k < 6; k++) { const a = k * 1.047 + Math.random() * 0.3, L = 6 + Math.random() * 16; g.lineWidth = 0.8; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * L, cy + Math.sin(a) * L); g.stroke(); } }
+    }
+    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping;
+    return (WT[kind] = t);
+  }
+  const WU = { uT: { value: 0 } };
+  function winMesh(view, kind) {
+    const W = N.GL.lamps && N.GL.lamps.windows ? N.GL.lamps.windows(view) : []; if (!W.length) return null;
+    const pos = [], uv = [], idx = [], M = (c) => c / 100;
+    W.forEach((w) => {
+      const off = -3, cx = w.x + w.n[0] * off, cy = w.y + w.n[1] * off, y0 = w.fy + M(w.sill), y1 = y0 + M(w.h), hw = w.w / 2 - 4, o = pos.length / 3, s2 = w.w / 120;
+      [[-hw, y0, 0, 0], [hw, y0, s2, 0], [hw, y1, s2, w.h / 120], [-hw, y1, 0, w.h / 120]].forEach(([d, yy, uu, vv]) => { pos.push(M(cx + w.u[0] * d), yy, M(cy + w.u[1] * d)); uv.push(uu + (w.x % 7) * 0.13, vv); });
+      idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+    });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeBoundingSphere();
+    const m = new T.MeshBasicMaterial({ map: winTex(kind), transparent: true, depthWrite: false, side: T.DoubleSide, opacity: kind === 'rain' ? 0.75 : 0.85 });
+    if (kind === 'rain') { m.onBeforeCompile = (sh) => { sh.uniforms.uT = WU.uT; sh.fragmentShader = 'uniform float uT;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\n vec4 sampledDiffuseColor = texture2D(map, vMapUv + vec2(0.0, uT * 0.04)) * 0.6 + texture2D(map, vMapUv * 1.7 + vec2(0.31, uT * 0.11)) * 0.5; diffuseColor *= sampledDiffuseColor;\n#endif'); }; m.customProgramCacheKey = () => 'gl-win-rain'; }
+    const mesh = new T.Mesh(g, m); mesh.renderOrder = 7; mesh.raycast = () => {};
+    Object.assign(mesh.userData, { stage: 'ground', part: 'gl-win-wx', glL: 1, noPick: true });
+    return mesh;
+  }
+  function clearWx(view) { (view._glWxM || []).forEach((o) => { view.root.remove(o); o.geometry.dispose(); if (o.material && !o.material.userData.cached) o.material.dispose(); }); view._glWxM = []; }
+  function buildWx(view) {
+    clearWx(view);
+    const w = wx(view), low = view.gfxLevel === 'low', rain = w.sky === 'lietus' && !N.GL_ORAI_OFF, snow = !!w.snow && !N.GL_ORAI_OFF;
+    const add = (o) => { if (o) { view.root.add(o); view._glWxM.push(o); } };
+    if (!low && (rain || snow)) add(precipMesh(view.gfxLevel === 'high' ? 5000 : 2500));
+    PU.uSnowP.value = snow && !rain ? 1 : 0; PU.uOp.value = snow && !rain ? 0.9 : 0.5; PU.uCol.value.set(snow && !rain ? '#ffffff' : '#b9c3cf');
+    if (!low && rain) add(winMesh(view, 'rain')); else if (!low && snow) add(winMesh(view, 'frost'));
+    // šlapumas: veja, dangos (balos), gatvė
+    const wet = rain ? 1 : 0;
+    if (N.GL.grass && N.GL.grass.UNI) N.GL.grass.UNI.uWet.value = wet;
+    if (N.GL.dangos && N.GL.dangos.U && N.GL.dangos.U.uWet.value !== wet) { N.GL.dangos.U.uWet.value = wet; try { N.GL.dangos.build(view); } catch (e) { /* */ } }
+    view._glWxInfo = { rain, snow, meshes: view._glWxM.length };
+  }
+  { const rb0 = P.rebuild; P.rebuild = function (...a) { const r = rb0.apply(this, a); try { this._glWxM = []; buildWx(this); } catch (e) { console.error('GRAFIKA-L krituliai', e); } return r; }; }
+  { const lv1 = P._applyLevel; if (lv1) P._applyLevel = function () { const r = lv1.apply(this, arguments); try { if (this.root) buildWx(this); } catch (e) { /* */ } return r; }; }
   N.GL = N.GL || { hooks: [] };
+  N.GL.hooks = N.GL.hooks || [];
+  N.GL.hooks.push((view, now) => {
+    PU.uT.value = now / 1000; WU.uT.value = now / 1000; PU.uCam.value.copy(view.cam.position);
+    // lašai ant langų – tik žiūrint iš vidaus; lauke – paslepiami
+    const c = view.cam.position, inside = !!view.p && N.levelPolys && (view.p.levels || []).some((l) => (N.levelPolys(view.p, l.idx) || []).some((pts) => N.G.inPoly([c.x * 100, c.z * 100], pts)));
+    (view._glWxM || []).forEach((o) => { if (o.userData.part === 'gl-win-wx') o.visible = inside; else if (o.userData.part === 'gl-precip') o.visible = !inside; }); // viduje – tik lašai ant langų
+  });
   N.GL.weatherHooks = N.GL.weatherHooks || [];
+  N.GL.weatherHooks.push((v) => buildWx(v));
   N.GL.weather = {
     set, sunset, get: () => { const v = view(); return v ? Object.assign({}, wx(v)) : load(); },
     OPTIONS: { sky: [['giedra', 'Giedra'], ['debesuota', 'Apsiniaukę'], ['lietus', 'Lietus']], snow: 'Sniegas (žiema)', sunset: 'Saulėlydis' },
