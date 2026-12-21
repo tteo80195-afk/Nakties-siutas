@@ -215,6 +215,10 @@
   add('out', 'out-deck-grey', { name: 'Kompozitinė terasa – pilka', short: 'Kompozitas pilkas', tex: 'deck', color: '#7f7c78', price: 'APL-06', mult: 1.1 });
   add('out', 'out-paving', { name: 'Trinkelės – šviesios', short: 'Trinkelės šviesios', tex: 'paving', color: '#c9c5bd', price: 'APL-03', mult: 1 });
   add('out', 'out-paving-dark', { name: 'Trinkelės – tamsios', short: 'Trinkelės tamsios', tex: 'paving', color: '#6f6d69', price: 'APL-03', mult: 1 });
+  // FABLE-B (Aruodo testas, 10): trinkelių raštai – esamas raštas yra „pusė plytos“ (eilės perstumtos per pusę trinkelės); „eglutė“ – pat: 'herring' (kaina ta pati – klojimo priedas netikslintas)
+  add('out', 'out-paving-herring', { name: 'Trinkelės – šviesios, raštas „eglutė“', short: 'Trinkelės eglute šviesios', tex: 'paving', pat: 'herring', color: '#c9c5bd', price: 'APL-03', mult: 1 });
+  add('out', 'out-paving-herring-dark', { name: 'Trinkelės – tamsios, raštas „eglutė“', short: 'Trinkelės eglute tamsios', tex: 'paving', pat: 'herring', color: '#6f6d69', price: 'APL-03', mult: 1 });
+  add('out', 'out-paving-herring-red', { name: 'Trinkelės – rausvos, raštas „eglutė“', short: 'Trinkelės eglute rausvos', tex: 'paving', pat: 'herring', color: '#a8695a', price: 'APL-03', mult: 1 });
   add('out', 'out-slabs', { name: 'Didelės betono plokštės', short: 'Plokštės', tex: 'tile', color: '#b9b6af', price: 'APL-03', mult: 1.3, tile: 80 });
   add('out', 'out-gravel', { name: 'Žvyras', short: 'Žvyras', tex: 'gravel', color: '#cfc6b4', price: 'APL-04', mult: 1 });
   add('out', 'out-grass', { name: 'Veja', short: 'Veja', tex: 'grass', color: '#6fa04f', price: 'APL-05', mult: 1 });
@@ -261,7 +265,7 @@
     { name: 'Siauras', style: 'narrow', w: 40, h: 200, sill: 30 },
     { name: 'Vonios', style: 'single', w: 60, h: 90, sill: 140 },
   ];
-  N.WIN_MAX = { w: 400, h: 400 };
+  N.WIN_MAX = { w: 600, h: 400 };
 
   /* ---------- Durys ---------- */
   N.DOOR_TYPES = {

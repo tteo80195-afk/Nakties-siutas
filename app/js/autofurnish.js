@@ -753,7 +753,14 @@
       R.wall('shoe-bench', { zones: frontZone(60), score: (c) => -R.doorDist([c.o.x, c.o.y]) * 0.05, optional: true });
       R.wall('hall-mirror', { zones: frontZone(50), score: (c) => -c.e.items * 20, optional: true });
     },
-    corridor(R) { if (R.minSide >= 170) R.wall('shoe-cabinet', { zones: frontZone(90), score: cornerScore, optional: true }); },
+    corridor(R) {
+      // koridorius neturi likti tuščias: batų spintelė (siauresniame – su mažesne laisva zona), komoda ir veidrodis erdvesniame
+      let ok = false;
+      if (R.minSide >= 170) ok = !!R.wall('shoe-cabinet', { zones: frontZone(90), score: cornerScore, optional: true });
+      else if (R.minSide >= 125) ok = !!R.wall('shoe-cabinet', { zones: frontZone(65), score: cornerScore, optional: true });
+      if (R.area >= 8 && R.minSide >= 150) { R.wall('sideboard', { zones: frontZone(85), score: (c) => -c.e.items * 30 + cornerScore(c) * 0.1, optional: true }); R.wall('hall-mirror', { zones: frontZone(30), score: (c) => -c.e.items * 20, optional: true }); }
+      return ok;
+    },
     tech(R) {
       R.wall('heatpump-in', { zones: frontZone(70), score: cornerScore, optional: true });
       R.wall('recup', { zones: frontZone(70), score: cornerScore, optional: true });
@@ -1563,6 +1570,7 @@
         const orig = A.newFromTemplate;
         A.newFromTemplate = function (id, ...a) {
           const r = orig.call(this, id, ...a);
+          if (this.p) this._ikCnt = this.p.rooms.length;
           try { if (this.p && N.completeRooms) N.completeRooms(this.p); } catch (e) { console.error('Papildymas', e); }
           try { if (this.p && N.reachAll) N.reachAll(this.p, { any: true }); } catch (e) { console.error('Pasiekiamumas', e); }
           return r;
@@ -1573,10 +1581,13 @@
           const oc = A.commit;
           A.commit = function (...a) {
             try {
-              const p = this.p, key = p && (p.id || p.name || ''), ids = p ? new Set(p.rooms.map((r) => r.id)) : null;
-              if (p && (!this._ikRooms || this._ikKey !== key) && this.hist && this.hist.last) { try { this._ikRooms = new Set(JSON.parse(this.hist.last).rooms.map((r) => r.id)); this._ikKey = key; } catch (e) { /* be pradinės būsenos */ } }
-              if (p && this._ikRooms && this._ikKey === key && [...this._ikRooms].some((id) => !ids.has(id)) && N.dropOrphans) N.dropOrphans(p, { all: true });
-              if (p) { this._ikRooms = new Set(p.rooms.map((r) => r.id)); this._ikKey = key; }
+              const p = this.p, cnt = p ? p.rooms.length : 0;
+              // kambarių sumažėjo, o likusieji yra ankstesnės būsenos dalis (ne kitas projektas) – tai kambario trynimas
+              if (p && (this._ikCnt == null || cnt < this._ikCnt) && this.hist && this.hist.last && N.dropOrphans) {
+                const prev = new Set(JSON.parse(this.hist.last).rooms.map((r) => r.id)), cur = p.rooms.map((r) => r.id);
+                if (cur.every((id) => prev.has(id)) && [...prev].some((id) => !cur.includes(id))) N.dropOrphans(p, { all: true });
+              }
+              this._ikCnt = cnt;
             } catch (e) { console.error('Našlaičiai', e); }
             return oc.apply(this, a);
           };

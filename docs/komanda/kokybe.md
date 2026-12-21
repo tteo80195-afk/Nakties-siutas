@@ -22,3 +22,4 @@
 - → I: ed8a9c2 – veidrodžiai per sienas: `g-2-1-4-1` [772; 70], `g-3-0-3-1` [472; 150] (`kokybe-sablonai` (d)).
 - → P (1687c5b pilnas): garažo grindys +46 cm ir vartai +45 cm virš žemės – 12 / 12 tikrintų (`tests/kokybe-garazas.js`); šablonų rodoma 311 / 323 (12 paslėpta, tarp jų sraigtinių laiptų); architektūra – nėra: erkeriai, stogo langai, balkonai, stoglangiai, prieangis, split-level, apvalios / įstrižos sienos, laiptai su pasukamomis pakopomis (`tests/kokybe-architektura.js`); statybininkas S6 (formulės) ir S7 (inžinerijos lapai) – iš dalies.
 - → STATYBININKAS: S1 – U vertės elementams (sienos, perdangos, stogas, grindys ant grunto, pamatai) D duomenyse nerandamos, sluoksniai – tik sienų (`tests/kokybe-statybininkas.js`).
+- → P: **NESKELBTI a80f476** – paraudo 3: trečiu asmeniu figūra nematoma 5 / 312 (1,6 %; 239db3f – 0 / 312), 2 šablonuose (`tests/kokybe-vaikscioti.js` (3)). Kiti raudoni nepablogėjo; pagerėjo 7a, 21, E, 18 (persijungimai).
