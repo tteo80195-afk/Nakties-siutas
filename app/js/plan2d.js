@@ -1084,7 +1084,8 @@
       if (d.type === 'pan') { if (d.click) this.app.select(null); else this.viewOnly(); return; }
       if (d.type === 'rect') {
         const x0 = Math.min(d.a[0], d.b[0]), y0 = Math.min(d.a[1], d.b[1]), x1 = Math.max(d.a[0], d.b[0]), y1 = Math.max(d.a[1], d.b[1]);
-        if (x1 - x0 >= 50 && y1 - y0 >= 50) this.app.addRoom(G.rectPts(x0, y0, x1 - x0, y1 - y0), this.tool === 'zone');
+        const shp = this.tool === 'room' && this.toolOpt.shape && N.ArchShapes ? this.toolOpt.shape : null; // P: formos (p-architektura.js)
+        if (x1 - x0 >= 50 && y1 - y0 >= 50) this.app.addRoom(shp ? N.ArchShapes.pts(shp, x0, y0, x1, y1, this.p, this.li) : G.rectPts(x0, y0, x1 - x0, y1 - y0), this.tool === 'zone');
         else if (this.toolOpt.preset) {
           const [pw, ph] = this.toolOpt.preset;
           this.app.addRoom(G.rectPts(d.a[0], d.a[1], pw, ph), this.tool === 'zone');
@@ -1735,12 +1736,14 @@
       const lbl = (x, y, t) => `<g transform="translate(${x} ${y})"><rect class="tipb" x="${-34 / s}" y="${-11 / s}" width="${68 / s}" height="${20 / s}" rx="${10 / s}"/><text class="lb tipt" y="${4 / s}" style="font-size:${fs(12)}px">${t}</text></g>`;
       if (d && d.type === 'rect') {
         const x0 = Math.min(d.a[0], d.b[0]), y0 = Math.min(d.a[1], d.b[1]), w = Math.abs(d.b[0] - d.a[0]), h = Math.abs(d.b[1] - d.a[1]);
-        o += `<rect class="pv" x="${x0}" y="${y0}" width="${w}" height="${h}"/>`;
+        const shp = this.tool === 'room' && this.toolOpt.shape && N.ArchShapes ? this.toolOpt.shape : null; // P: formos peržiūra
+        if (shp && w >= 20 && h >= 20) o += `<polygon class="pv" points="${N.ArchShapes.pts(shp, x0, y0, x0 + w, y0 + h, p, this.li).map((q) => q.join(',')).join(' ')}"/>`;
+        else o += `<rect class="pv" x="${x0}" y="${y0}" width="${w}" height="${h}"/>`;
         // užrašai už stačiakampio ir nesidengia (T13): plotis – viršuje ne arčiau kampo nei 40 px, aukštis – kairėje,
         // plotas – viduje, o mažam stačiakampiui – po juo
         o += lbl(Math.max(x0 + w / 2, x0 + 40 / s), y0 - 18 / s, f1(w / 100) + ' m') + lbl(x0 - 40 / s, y0 + h / 2, f1(h / 100) + ' m');
         const small = w * s < 90 || h * s < 34;
-        o += lbl(small ? Math.max(x0 + w / 2, x0 + 40 / s) : x0 + w / 2, small ? y0 + h + 18 / s : y0 + h / 2, f1((w * h) / 1e4) + ' m²');
+        o += lbl(small ? Math.max(x0 + w / 2, x0 + 40 / s) : x0 + w / 2, small ? y0 + h + 18 / s : y0 + h / 2, f1((shp ? N.ArchShapes.exactArea(shp, w, h) : w * h) / 1e4) + ' m²');
       }
       const drawTool = ['poly', 'zonepoly', 'wall', 'room', 'zone', 'measure'].includes(this.tool);
       if (drawTool && !this.draft && !d) this.snap(this.cursor, { free: this.alt, draw: true }); // žymeklis prieš pirmą tašką

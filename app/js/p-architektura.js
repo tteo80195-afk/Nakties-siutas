@@ -89,6 +89,11 @@
     segN,
     /** Formos daugiakampis stačiakampyje x0..x1 × y0..y1 (cm). bay – plokščia pusė prie namo (artimiausia namo centrui), lankas į išorę. */
     pts(shape, x0, y0, x1, y1, p, li) {
+      const out = this._pts(shape, x0, y0, x1, y1, p, li);
+      if (shape && shape !== 'rect') out.shape = shape;
+      return out;
+    },
+    _pts(shape, x0, y0, x1, y1, p, li) {
       const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
       const R2 = (q) => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10];
       if (shape === 'round') {
