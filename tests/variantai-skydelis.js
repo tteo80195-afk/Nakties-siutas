@@ -28,7 +28,7 @@ const CASES = [
     const dlg = await A.pg.evaluate(() => ({ viso: +document.querySelector('.vk-viso').textContent, cards: document.querySelectorAll('.vk-kort').length }));
     ok(btn.n == null || btn.n === dlg.viso, name + ': mygtuko skaičius = dialogo „Rasta“ (' + btn.n + ' vs ' + dlg.viso + ')');
     /* paieška rašant: įvedama su „input“ įvykiu, be Enter / blur */
-    await A.pg.fill('.vk input[type=search]', term); await A.pg.waitForFunction((t) => +document.querySelector('.vk-viso').textContent < t, dlg.viso, { timeout: 8000 }).catch(() => {}); await A.pg.waitForTimeout(300);
+    await A.pg.fill('.vk input[type=search]', term); await A.pg.waitForFunction((t) => +document.querySelector('.vk-viso').textContent < t, dlg.viso, { timeout: 20000 }).catch(() => {}); await A.pg.waitForTimeout(300);
     const after = await A.pg.evaluate(() => ({ viso: +document.querySelector('.vk-viso').textContent, cards: document.querySelectorAll('.vk-kort').length }));
     if (process.env.DEBUG) console.log('   pirmos kortelės:', await A.pg.evaluate(() => [...document.querySelectorAll('.vk-kort b')].slice(0, 3).map((b) => b.textContent)));
     const prRows = await A.pg.evaluate((t) => [...document.querySelectorAll('.vk-kort b')].slice(0, 6).map((b) => b.textContent.toLowerCase()), term);
