@@ -42,5 +42,21 @@
     };
     Object.entries(GT).forEach(([k, d]) => { if (!N.DOOR_TYPES[k]) N.DOOR_TYPES[k] = { name: d.name, ext: true, price: d.price, mult: d.mult, w: d.w, h: d.h, style: 'garage' }; if (en) en[d.name] = d.en; });
   }
+
+  /* ---------- Tvorų šeimos (sklypo tvora, p.site.fence): žaliuzinė, tinklinė, mūrinė – kaina TVR-03 (m²), TVR-01 (m), NAM-TVO-01-O (m); 3D – parts3d/isore-tvoros.js ---------- */
+  if (N.FENCES) {
+    const FF = {
+      'fence-louver': { name: 'Žaliuzinė tvora (aliuminio lamelės)', en: 'Louvre fence (aluminium slats)', price: 'TVR-03', perM2: true, color: '#3a3d41', style: 'louver' },
+      'fence-mesh': { name: 'Tinklinė tvora (3D suvirintas tinklas)', en: 'Welded mesh fence', price: 'TVR-01', color: '#3b3f45', style: 'mesh' },
+      'fence-masonry': { name: 'Mūrinė tvora (klinkerio plytos, stulpai)', en: 'Masonry fence (brick, piers)', price: 'NAM-TVO-01-O', color: '#9a4a34', style: 'brick' },
+    };
+    const keep = N.FENCES.none ? { none: N.FENCES.none } : {};
+    const rest = Object.assign({}, N.FENCES); delete rest.none;
+    Object.keys(N.FENCES).forEach((k) => delete N.FENCES[k]);
+    Object.assign(N.FENCES, keep, rest);
+    Object.entries(FF).forEach(([k, d]) => { if (!N.FENCES[k]) N.FENCES[k] = { name: d.name, price: d.price, perM2: d.perM2, color: d.color, style: d.style }; if (en) en[d.name] = d.en; });
+    const hedge = N.FENCES['fence-hedge']; if (hedge) { delete N.FENCES['fence-hedge']; N.FENCES['fence-hedge'] = hedge; } // gyvatvorė – paskutinė
+    if (en) Object.assign(en, { 'Vartų tipas': 'Gate type', 'Stumdomi': 'Sliding', 'Varstomi (dviveriai)': 'Swing (double leaf)', 'Vartų automatika (pultai, fotoelementai)': 'Gate automation (remotes, photocells)' });
+  }
 })();
 

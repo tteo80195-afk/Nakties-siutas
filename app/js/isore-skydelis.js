@@ -462,7 +462,7 @@
   N.ItemPanel.register('isore-durys', { kinds: ['opening'], order: 25, title: 'Įėjimo durys', render: renderDoor, onClick: (e, s, p) => (e.target.type === 'number' ? false : onDoor(e, s, p)), onInput: (e, s, p) => (e.target.type === 'number' ? onDoor(e, s, p) : false) });
 
   /* ================= TVORA ================= */
-  const FAM = { 'fence-panel': 'fence-panel', 'fence-slat': 'fence-slat', 'fence-wood': 'fence-wood', 'fence-masonry': 'fence-panel' };
+  const FAM = { 'fence-panel': 'fence-panel', 'fence-slat': 'fence-slat', 'fence-wood': 'fence-wood', 'fence-masonry': 'fence-masonry' };
   const siteRec = (p, id) => ((p.site && p.site.objects) || []).find((o) => o.id === id && !o.ref) || null;
   function renderFence(sel, p) {
     const rec = siteRec(p, sel.id);
