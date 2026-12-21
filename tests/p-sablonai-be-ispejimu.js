@@ -8,7 +8,8 @@
 //  3) (kritikas 31 B2) mansardoje nė vienas baldas neaukštesnis už nuožulnias lubas toje vietoje (N.TplPlus.roofClash: viršus
 //     z + aukštis lyginamas su N.Attic.ceilAt daikto pagrindo kampuose) – „baldai neišlenda per stogą“;
 //  4) (Kokybė) kolona (p.supports kind 'column') nestovi gyvenamojo kambario (svetainė, miegamasis, vaikų, virtuvė, valgomasis,
-//     kabinetas) viduje toliau nei 30 cm nuo sienos ir nekerta baldo.
+//     kabinetas) viduje toliau nei 30 cm nuo sienos ir nekerta baldo;
+//  5) apsaugų pranešimų nėra (N.Apsaugos.check – pvz. „Garažas uždėtas ant Techninė patalpa“).
 // Baziniai šablonai, kurių pataisymas keičia auksinius (tests/golden.js), surašyti WAIT – „laukia P sprendimo“: jų radiniai
 // spausdinami, bet nekrenta; jei toks šablonas jau švarus – pranešama, kad jį reikia išbraukti iš WAIT. Naujas bazinis
 // šablonas su radiniais, kurio nėra WAIT, – krenta.
@@ -68,8 +69,10 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
           });
           return out;
         });
+        // apsaugos (N.Apsaugos.check): kambarys ant kambario (overlap), angos ir kt. – tos pačios, kaip tests/p-apsaugos.js
+        const aps = N.Apsaugos && N.Apsaugos.check ? N.Apsaugos.check(p).map((x) => `[apsauga ${x.code || ''}] ${String(x.msg || x.text || x.title || '').slice(0, 140)}`) : [];
         const roof = N.TplPlus.roofClash(p).map((c) => `[baldas per stogą] ${c.it.cat}: viršus ${Math.round(c.top)} cm, lubos toje vietoje ${Math.round(c.ceil)} cm`);
-        return { f: N.Norms.check(p).filter((x) => x.severity === 'klaida' || x.severity === 'įspėjimas').map((x) => `[${x.severity} ${x.code}] ${x.title}: ${String(x.text || '').slice(0, 160)}`).concat(roof, colBad) };
+        return { f: N.Norms.check(p).filter((x) => x.severity === 'klaida' || x.severity === 'įspėjimas').map((x) => `[${x.severity} ${x.code}] ${x.title}: ${String(x.text || '').slice(0, 160)}`).concat(roof, colBad, aps) };
       }, id);
     } catch (e) { r = { err: e.message.slice(0, 300) }; }
     await pg.waitForTimeout(30);

@@ -156,7 +156,8 @@
       if (MW.depth) { o.Ht = Math.max(o.Ht, MW.depth); o.Hb = Math.max(o.Hb, MW.depth); } // sekli juosta (kompaktiškas namas)
       // sparnas: jo plotis – sparno patalpų plotis (T formos „Holas į sparną“ – tokio pat pločio)
       const wm = o.wing ? o.wing.rooms.reduce((m, q) => (q[0] !== 'garage' && MW[q[0]] ? Math.max(m, MW[q[0]]) : m), 0) : 0;
-      if (o.wing && wm > o.wing.w) { o.wing.w = wm; bot.forEach((q) => { if (q[0] === 'corridor' && /sparn/i.test(q[1])) q[2] = wm; }); }
+      // tik T formoje (holas į sparną – to paties pločio); U / atriume platesnis sparnas užlipa ant garažo
+      if (o.wing && wm > o.wing.w && d.form === 'T') { o.wing.w = wm; bot.forEach((q) => { if (q[0] === 'corridor' && /sparn/i.test(q[1])) q[2] = wm; }); }
       [o.top, o.bottom].concat(o.upper ? [o.upper.top, o.upper.bottom] : []).forEach((l) => l.forEach((q) => { if (isNum(q[2]) && MW[q[0]] && !(q[3] && q[3].fixed)) q[2] = Math.max(q[2], MW[q[0]]); }));
       // sparno patalpos ilgis (išilgai sparno) – su atsarga: plotas didėja ilginant sparną, ne platinant (plotis riboja holą / durų sieną)
       if (o.wing) o.wing.rooms.forEach((q) => { if (isNum(q[2]) && MW[q[0]] && q[0] !== 'garage') q[2] = Math.max(q[2], MW[q[0]] + 60); });
@@ -531,6 +532,22 @@
         if (r2.A < r.A - 1) { d = d2; r = r2; form = f2; }
         if (r.A <= T * 1.1) break;
       }
+    }
+    // K3: per siauri / per maži kambariai – didinamas tų tipų mažiausias plotis (d.mw, kaip šablonų įrankyje tools/sablonai-lib.js fitOne)
+    const MWB = { living: 360, bedroom: 300, kids: 300, office: 300, bath: 200, wc: 120, hall: 160, corridor: 120, kitchen: 220, depth: 300 };
+    for (let i = 0; i < 6; i++) {
+      const need = {};
+      N.Norms.check(r.p).filter((x) => (x.code === 'area' || x.code === 'width') && x.roomId).forEach((x) => {
+        const q = r.p.rooms.find((z) => z.id === x.roomId);
+        if (!q) return;
+        const xs = q.pts.map((v) => v[0]), ys = q.pts.map((v) => v[1]), wx = Math.max(...xs) - Math.min(...xs), wy = Math.max(...ys) - Math.min(...ys);
+        need[q.type !== 'living' && wy < wx - 5 && wy < 300 ? 'depth' : q.type] = 1; // sekli juosta – juostų gylis
+      });
+      if (!Object.keys(need).length) break;
+      const mw0 = d.mw;
+      d.mw = Object.assign({}, d.mw);
+      Object.keys(need).forEach((t2) => { d.mw[t2] = d.mw[t2] ? d.mw[t2] + 20 : MWB[t2] || 300; });
+      try { r = wizardTry(d, T); } catch (e) { d.mw = mw0; r = wizardTry(d, T); break; } // per platus kambarys nebetelpa išdėstyme
     }
     let p = r.p;
     // normų klaidos: mansardoje – aukštesnė pusaukštė sienelė, kitaip nežymiai keičiamas mastelis (kaip generatorius)

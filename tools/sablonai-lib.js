@@ -263,7 +263,8 @@ function polishOne(d) {
   // filtro duomenys – iš galutinio projekto (laikančios sienos mūrinės, storesnės – plotas šiek tiek keičiasi)
   if (!d.base && d.meta) { const m = N.TplPlus.metaOfProject(B(d)); ['fl', 'bas', 'bed', 'area', 'garage'].forEach((k) => { if (k in m) d.meta[k] = m[k]; }); }
   // likę – kaip atidarius (newFromTemplate: po N.furnCheckFix ir baldų pataisų)
-  return { d, left: warn(c).map((x) => x.code + ': ' + x.title).concat(N.TplPlus.roofClash(c).map((x) => 'roof-item: ' + x.it.cat + ' ' + Math.round(x.top) + ' > ' + Math.round(x.ceil))) };
+  const aps = N.Apsaugos && N.Apsaugos.check ? N.Apsaugos.check(c).map((x) => 'apsauga: ' + (x.code || '') + ' ' + String(x.msg || x.text || x.title || '').slice(0, 80)) : [];
+  return { d, left: warn(c).map((x) => x.code + ': ' + x.title).concat(aps).concat(N.TplPlus.roofClash(c).map((x) => 'roof-item: ' + x.it.cat + ' ' + Math.round(x.top) + ' > ' + Math.round(x.ceil))) };
   }
 }
 
