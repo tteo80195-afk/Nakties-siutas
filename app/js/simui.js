@@ -191,6 +191,7 @@
     const waits = st.filter((s) => s.idle > 2);
     const cold = st.filter((s) => s.cold > 0);
     let h = `<div><h2>${t('Statybų simuliacija')}</h2><h3>${t('Pastatykite savo namą')}</h3><p class="mu">${t('Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Išlaidos kaupiasi etapais; biudžeto likutį matote viršuje.')}</p></div>
+      ${N.Levels && N.Levels.switchHtml ? N.Levels.switchHtml(app.p) : ''}
       ${A.simBuildBtn()}
       ${bqRow()}
       <div class="row"><button class="btn w" data-act="buildvideo" aria-label="${esc(t('Statybų video: kamera apskrieja namą, statybos eina nuo pirmos iki paskutinės dienos'))}">🎬 ${esc(t('Statybų video'))}</button></div>
@@ -556,6 +557,16 @@
   /* G4: animacijos kokybė (3 lygiai) – 0 maža (mažiau dalelių ir dirbančiųjų, be švytėjimo), 1 vidutinė, 2 aukšta; saugoma naršyklėje */
   const bqRow = () => { const q = A.v3 && A.v3._bQuality ? A.v3._bQuality() : 2; return `<div class="row bq"><span class="mu">${esc(t('Animacijos kokybė'))}</span>${[[0, 'Maža'], [1, 'Vidutinė'], [2, 'Aukšta']].map(([k, l]) => `<button class="btn sm${q === k ? ' pri' : ''}" data-bq="${k}">${esc(t(l))}</button>`).join('')}</div>`; };
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-bq]'); if (!b || !A.v3 || !A.v3.setBuildQuality) return; A.v3.setBuildQuality(+b.dataset.bq); document.querySelectorAll('[data-bq]').forEach((x) => x.classList.toggle('pri', x === b)); });
+  /* Kokybės lygio jungiklis (Ekonomiškai / Optimaliai / Premium / Rinksiuosi pats) – sąmatos skydelyje ir Statybos skydelyje; N.Levels.switchHtml (sprendimu-lygiai.js) */
+  if (N.Levels && N.Levels.switchHtml) {
+    const pc = A.panelCost;
+    if (pc) A.panelCost = function () { return N.Levels.switchHtml(this.p) + pc.apply(this, arguments); };
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('[data-lvq]'); if (!b || !A.p || !N.Levels) return;
+      const r = N.Levels.set(A, b.dataset.lvq);
+      if (r && A.toast) A.toast(r.mode === 'own' ? t('Pasirinkimai lieka jūsų') : t('Kokybės lygis: {l} – kaina ir trukmė perskaičiuotos', { l: t(N.Levels.LABEL[r.mode]) }) + (r.skipped.length ? ' · ' + t('kai kurie mazgai netinka ir nekeisti') : ''));
+    });
+  }
   const budKpi = (app) => { const B = app.budgetState(); return B.budget == null ? `<div><b>${t('nenustatytas')}</b><span>${t('biudžetas (viršuje – nustatyti)')}</span></div>` : `<div><b${B.left < 0 ? ' style="color:#c92a2a"' : ''}>${Eu(Math.abs(B.left))}</b><span>${B.left < 0 ? t('biudžeto viršijimas') : t('biudžeto likutis')}</span></div>`; };
   A.budgetState = function () {
     const w = this.wallet || {}, budget = w.budget > 0 ? +w.budget : null;
@@ -597,6 +608,22 @@
     });
   };
 
+  /* Kokybės lygis viršutinėje juostoje (visada matomas, taip pat pradžios santraukoje): <select id="lvsel"> prieš biudžetą; sinchronizuojamas su p.ui.quality per A.renderWallet */
+  const lvSelSync = () => {
+    const w = document.getElementById('wallet'); if (!w || !N.Levels) return;
+    let sel = document.getElementById('lvsel');
+    if (!sel) {
+      sel = document.createElement('select'); sel.id = 'lvsel'; sel.className = 'btn sm'; sel.setAttribute('aria-label', t('Kokybės lygis')); sel.title = t('Kokybės lygis: Ekonomiškai / Optimaliai / Premium / Rinksiuosi pats');
+      sel.style.cssText = 'max-width:120px;margin-right:4px;font-size:12px;padding:4px 6px';
+      sel.innerHTML = N.Levels.MODES.map(([k, l]) => `<option value="${k}">${esc(t(l))}</option>`).join('');
+      sel.addEventListener('change', () => { if (A.p) { const r = N.Levels.set(A, sel.value); if (r && A.toast) A.toast(r.mode === 'own' ? t('Pasirinkimai lieka jūsų') : t('Kokybės lygis: {l} – kaina ir trukmė perskaičiuotos', { l: t(N.Levels.LABEL[r.mode]) })); } });
+      w.parentNode.insertBefore(sel, w);
+    }
+    const m = A.p ? N.Levels.mode(A.p) : 'own'; if (sel.value !== m) sel.value = m;
+    sel.hidden = !A.p;
+  };
+  const rw0 = A.renderWallet;
+  A.renderWallet = function () { const r = rw0.apply(this, arguments); try { lvSelSync(); } catch (e) { /* be juostos */ } return r; };
   const css = `
 .prl{display:inline-block;font:600 10px/1.5 Inter,sans-serif;color:light-dark(#6b7280,#9aa0aa);background:light-dark(#eceef1,#262a31);border-radius:6px;padding:0 5px;vertical-align:1px;letter-spacing:.02em}
 .simmc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
