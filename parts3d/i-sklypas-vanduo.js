@@ -7,7 +7,7 @@
   const N = window.N = window.N || {}, T = window.THREE;
   if (!N || !T || !N.SkDaiktai || N.SKVANDUO_OFF) return;
   const SK = N.SkDaiktai, { mat, B, CY, lighten } = SK.kit;
-  const U = { uT: { value: 0 } }, WM = new Set(), TM = new Set();
+  const U = { uT: { value: 0 }, uDay: { value: 1 } }, WM = new Set(), TM = new Set();
 
   /* ---------- drobės ir žemėlapiai ---------- */
   const cvs = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; };
@@ -42,15 +42,16 @@
   /* ---------- vandens medžiaga ---------- */
   const NOISE = `float wH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float wN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(wH(i), wH(i + vec2(1.0, 0.0)), f.x), mix(wH(i + vec2(0.0, 1.0)), wH(i + vec2(1.0, 1.0)), f.x), f.y); }`;
-  function waterMat(c, tier) {
-    const key = 'w|' + c + '|' + (tier || '');
+  function waterMat(c, tier, depth) {
+    const key = 'w|' + c + '|' + (tier || '') + (depth ? '|d' : '');
     if (waterMat.c[key]) return waterMat.c[key];
     const m = new T.MeshStandardMaterial({ color: new T.Color(c), roughness: 0.03, metalness: 0.0, transparent: true, opacity: 0.86, envMapIntensity: 1.5 });
     m.emissive = new T.Color(c); m.emissiveIntensity = 0.0; m.userData.cached = true; m.userData.skWater = true; if (tier) m.userData.glTier = tier;
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uT = U.uT;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n varying vec3 vWw;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vWw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n varying vec3 vWw; uniform float uT;\n' + NOISE)
+      sh.uniforms.uDay = U.uDay;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n varying vec3 vWw; varying vec2 vUvD;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vWw = (modelMatrix * vec4(transformed, 1.0)).xyz; vUvD = uv;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n varying vec3 vWw; varying vec2 vUvD; uniform float uT; uniform float uDay;\n' + NOISE)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           { vec2 wp = vWw.xz; float t = uT;
             vec2 o1 = vec2(wN(wp * 2.3 + vec2(t * 0.35, t * 0.21)) - 0.5, wN(wp * 2.3 + vec2(-t * 0.27, t * 0.33) + 7.3) - 0.5);
@@ -59,39 +60,42 @@
             vec3 pw = vec3((o1.x + o2.x * 0.6 + o3.x) * 0.22, 0.0, (o1.y + o2.y * 0.6 + o3.y) * 0.22);
             normal = normalize(normal + mat3(viewMatrix) * pw); }
           float fr = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 3.0);
-          diffuseColor.a = mix(0.7, 0.97, fr);`)
+          ${depth ? 'float dF = clamp(vUvD.x, 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb * 1.15, diffuseColor.rgb * 0.26, dF); diffuseColor.a = mix(mix(0.3, 0.9, dF), 0.98, fr);' : 'diffuseColor.a = mix(0.7, 0.97, fr);'}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          { vec2 wp2 = vWw.xz; float sp = pow(max(0.0, sin(wp2.x * 37.0 + uT * 2.1 + wN(wp2 * 3.0) * 6.0) * sin(wp2.y * 41.0 - uT * 1.7 + wN(wp2 * 3.7) * 6.0)), 14.0); totalEmissiveRadiance += vec3(sp) * 0.09; }`);
+          { vec2 wp2 = vWw.xz; float sp = pow(max(0.0, sin(wp2.x * 37.0 + uT * 2.1 + wN(wp2 * 3.0) * 6.0) * sin(wp2.y * 41.0 - uT * 1.7 + wN(wp2 * 3.7) * 6.0)), 14.0); totalEmissiveRadiance += vec3(sp) * 0.09; }
+          ${depth ? 'totalEmissiveRadiance += vec3(0.42, 0.62, 0.9) * pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 3.0) * 0.28 * uDay;' : ''}`);
     };
-    m.customProgramCacheKey = () => 'skWater1';
+    m.customProgramCacheKey = () => 'skWater1' + (depth ? 'd' : '');
     waterMat.c[key] = m; WM.add(m);
     return m;
   }
   waterMat.c = {};
-  SK.waterMat = waterMat;
+  SK.waterMat = waterMat; SK.uT = U.uT;
 
   /* ---------- plytelių medžiaga su kaustikais ---------- */
-  function tileMat(tint, caustic) {
-    const key = 't|' + tint + '|' + (caustic ? 1 : 0);
+  function tileMat(tint, caustic, wl) {
+    const key = 't|' + tint + '|' + (caustic ? 1 : 0) + '|' + (wl == null ? '' : wl.toFixed(3));
     if (tileMat.c[key]) return tileMat.c[key];
     const tx = tileTex(), m = new T.MeshStandardMaterial({ color: new T.Color(tint), map: tx.map, normalMap: tx.normalMap, roughnessMap: tx.roughnessMap, roughness: 1, metalness: 0 });
     m.normalScale.set(0.7, 0.7); m.userData.cached = true;
-    if (caustic) {
+    if (caustic || wl != null) {
       m.onBeforeCompile = (sh) => {
         sh.uniforms.uT = U.uT;
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n varying vec3 vWc;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vWc = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n varying vec3 vWc; uniform float uT;\n' + NOISE + `
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n varying vec3 vWc; varying float vLy;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vWc = (modelMatrix * vec4(transformed, 1.0)).xyz; vLy = transformed.y;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n varying vec3 vWc; varying float vLy; uniform float uT;\n' + NOISE + `
           float caus(vec2 p, float t){ float a = wN(p * 1.7 + vec2(t * 0.25, t * 0.18)), b = wN(p * 1.7 * 1.9 - vec2(t * 0.3, -t * 0.22) + 5.0); float v = abs(a - b); return pow(1.0 - clamp(v * 3.2, 0.0, 1.0), 6.0); }`)
           .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-            { float cs = caus(vWc.xz * 1.6, uT) + 0.6 * caus(vWc.xz * 2.6 + 9.0, uT * 1.3); totalEmissiveRadiance += vec3(0.55, 0.85, 1.0) * cs * 0.32; }`);
+            ${caustic ? '{ float cs = caus(vWc.xz * 1.6, uT) + 0.6 * caus(vWc.xz * 2.6 + 9.0, uT * 1.3); totalEmissiveRadiance += vec3(0.55, 0.85, 1.0) * cs * 0.32 * ' + (wl != null ? 'smoothstep(0.02, -0.05, vLy - ' + wl.toFixed(3) + ')' : '1.0') + '; }' : ''}`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+            ${wl != null ? '{ float dy = vLy - ' + wl.toFixed(3) + '; float below = smoothstep(0.015, -0.015, dy); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.86, 1.0), below * 0.75); float ln = smoothstep(0.014, 0.0, abs(dy + 0.006)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.5, 0.5), ln * 0.6); }' : ''}`);
       };
-      m.customProgramCacheKey = () => 'skCaustic1';
+      m.customProgramCacheKey = () => 'skCaustic1' + (caustic ? 'c' : '') + (wl != null ? 'w' + wl.toFixed(3) : '');
     }
     tileMat.c[key] = m; TM.add(m);
     return m;
   }
   tileMat.c = {};
-  SK.tileMat = tileMat;
+  SK.tileMat = tileMat; SK.maps = maps;
 
   /** Akmens PBR iš a-core (stone). */
   SK.stoneMat = (c, id) => { try { return N._matOf ? N._matOf({ tex: 'stone', color: c, id: 'sk-st-' + (id || '') + c }) : mat(c, { roughness: 0.85 }); } catch (e) { return mat(c, { roughness: 0.85 }); } };
@@ -110,6 +114,7 @@
     geo.setAttribute('normal', new T.Float32BufferAttribute([...n, ...n, ...n, ...n], 3)); geo.setIndex([0, 1, 2, 0, 2, 3]);
     const me = new T.Mesh(geo, m); me.receiveShadow = true; g.add(me); return me;
   };
+  SK.quad = quad; SK.wallQ = wallQ; SK.cvs = cvs; SK.U = U;
   /** Tuščiaviduris baseino korpusas: išorinės sienos, plytelių dugnas ir vidinės sienos, kopėčios. Grąžina vidinius matmenis. */
   SK.poolBody = function (g, w, d, H, rw, c, clMat) {
     const hw = w / 2, hd = d / 2, ix = hw - rw, iz = hd - rw, y0 = 0.05, yt = H - 0.1, tint = lighten(c, 0.38), tm = tileMat(tint, true), tmW = tileMat(lighten(c, 0.3), false);
@@ -132,7 +137,7 @@
   // jei GL kabliukai nekviečiami (kitoks vaizdo kodas) – laiką stumia mūsų intervalas
   setInterval(() => { const v = N.App && N.App.v3; if (!v || !v.root) return; const tt = performance.now() / 1000; if (Math.abs(U.uT.value - tt) > 3) U.uT.value = tt; const hi = v.gfxLevel === 'high'; if (hi && v._skWater && v._skWater.length && !document.hidden) { const fr = v._skFrustum || (v._skFrustum = new T.Frustum()), mx = new T.Matrix4().multiplyMatrices(v.cam.projectionMatrix, v.cam.matrixWorldInverse); fr.setFromProjectionMatrix(mx); const sp = new T.Sphere(); if (v._skWater.some((o) => { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); sp.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); return fr.intersectsSphere(sp); })) { U.uT.value = tt; v.dirty = true; } } }, 66);
   // naktį vanduo šviečia (povandeniniai šviestuvai)
-  { const V = N.View3D && N.View3D.prototype; if (V) { const nm = V._nightMats; if (nm) V._nightMats = function () { const r = nm.apply(this, arguments); const n = this._night || 0; WM.forEach((m) => { m.emissiveIntensity = 0.02 + 0.55 * n; }); TM.forEach((m) => { m.emissiveIntensity = 0.0; }); return r; };
+  { const V = N.View3D && N.View3D.prototype; if (V) { const nm = V._nightMats; if (nm) V._nightMats = function () { const r = nm.apply(this, arguments); const n = this._night || 0; U.uDay.value = 1 - n; WM.forEach((m) => { m.emissiveIntensity = 0.02 + 0.55 * n; }); TM.forEach((m) => { m.emissiveIntensity = 0.0; }); if (SK.NIGHTM) SK.NIGHTM.forEach((m) => { m.opacity = (m.userData.skNight || 0.5) * n; }); return r; };
     const rb = V.rebuild; V.rebuild = function () { const r = rb.apply(this, arguments); try { const list = []; this.root.traverse((o) => { if (o.isMesh && o.material && o.material.userData && o.material.userData.skWater) list.push(o); }); this._skWater = list; buildSteam(this); } catch (e) { console.error('vandens sluoksnis', e); } return r; }; } }
 
   /* ---------- kubilas: tuščiaviduris, su vandeniu ir apšvietimu ---------- */

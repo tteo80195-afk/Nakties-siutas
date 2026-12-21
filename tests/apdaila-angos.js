@@ -46,7 +46,7 @@ chk(!O.quote(win, { frame: 'nera' }).ok, 'nežinomas rėmas atmestas');
 chk(!O.quote(win, { x: 5 }).ok, 'neleidžiamas laukas (x) atmestas');
 chk(!O.quote(win, { color: 'raudona' }).ok, 'blogas HEX atmestas');
 chk(!O.quote(door, { type: 'nera' }).ok && !O.quote(door, { frame: 'pvc' }).ok, 'durims: nežinomas tipas ir „frame“ atmesti');
-chk(O.quote(win, { w: 400 }).ok && !O.quote(win, { w: 401 }).ok, 'langas: riba 400 cm (N.WIN_MAX)');
+chk(O.quote(win, { w: 600 }).ok && !O.quote(win, { w: 601 }).ok, 'langas: riba 600 cm (N.WIN_MAX)');
 // 2. quote
 const q = O.quote(win, { frame: 'alu', w: 150 });
 const c0 = N.Core.openingCost(win), c1 = N.Core.openingCost(Object.assign({}, win, { frame: 'alu', w: 150 }));
@@ -75,7 +75,7 @@ for (const id of ['seimos-100', 'mansarda-130']) {
   chk(rev1 === rev0 + 1, id + ': masinis keitimas = viena _rev', rev0 + ' → ' + rev1);
   // vienas langas
   const w0 = ws[0], wb = Object.assign({}, w0);
-  const a = O.apply(p, w0.id, { w: Math.min(w0.w + 30, 400) });
+  const a = O.apply(p, w0.id, { w: Math.min(w0.w + 30, 600) });
   chk(a.ok === true || /netelpa/.test(a.reason || ''), id + ': apply w + 30 → ' + (a.ok ? 'ok, +' + a.delta + ' €' : a.reason));
   if (!a.ok) chk(w0.w === wb.w, id + ': atmetus anga nepasikeitė');
   const b = O.apply(p, 'nera-tokios', { w: 100 });

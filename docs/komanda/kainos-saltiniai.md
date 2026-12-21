@@ -294,3 +294,33 @@ Ta pati schema. Šaltinis „prielaida“ = viešų LT kainų nerasta (paieška 
 | `NAM-MAL-01` | Malkinė (pastoginė malkoms) | vnt | 260 | 620 | 1 450 | prielaida |
 | `NAM-FON-01` | Sodo fontanas | vnt | 330 | 1 200 | 4 000 | prielaida |
 
+### 6 dalis (2026-12-21): lauko elementai – baseinai komponentais, kiemo dangos, epoksidas, gultai / skėtis / šviestuvai / pavėsinė
+
+Visos kainos – preliminarios (`est`), su šaltiniu / prielaida, 3 lygiai. Baseinas (`sk-baseinas`) sąmatoje = `POOL-01` (korpusas, danga) × m² vandens paviršiaus + `POOL-10` gylio priedas (už 0,1 m virš 1,5 m) + `POOL-02` begalybės kraštas (jei pasirinkta „Begalybės kraštas“ spalva / `it.infinity`) + `POOL-11` filtravimas × m² + `POOL-12` šildymo siurblys + `POOL-13` uždanga × m² + kasimas `APL-ZEM-01` × (m² × (gylis + 0,3 m)). Kubilas (`sk-kubilas`, `hot-tub`): `POOL-03` × m² + `POOL-14/15/16`. Pergolė (`sk-pergola`): `NAM-PER-01` × m². Skėtis (`parasol`): `LAU-SKE-01`, sodo šviestuvas (`solar-lamp`): `LAU-LSV-01`. Lygis – bendras kokybės lygis (`N.Levels.mode`).
+
+| Kodas (+ -E / -O / -P) | Pavadinimas | Vnt. | Ekonomiškai | Optimaliai | Premium |
+|---|---|---|---:|---:|---:|
+| `POOL-01` | Baseinas lauko, įprastas: korpusas, hidroizoliacija, danga (už m² vandens paviršiaus, gylis 1,5 m) | m² | 250 | 420 | 700 |
+| `POOL-02` | Baseinas – begalybės kraštas (priedas už m² vandens paviršiaus: perpylimo kraštas, kompensacinė talpa, papildoma hidroizoliacija) | m² | 120 | 200 | 350 |
+| `POOL-03` | Kubilas / SPA baseinėlis – įrengtas (už m² vandens paviršiaus) | m² | 550 | 1 150 | 2 150 |
+| `POOL-10` | Baseino gylio priedas (už m² paviršiaus kiekvienam papildomam 0,1 m virš 1,5 m) | m² | 12 | 15 | 20 |
+| `POOL-11` | Baseino filtravimo sistema (už m² paviršiaus) | m² | 12 | 20 | 35 |
+| `POOL-12` | Baseino šildymo siurblys (komplektas baseinui iki ≈ 30–60 m³) | kompl. | 760 | 2 100 | 3 500 |
+| `POOL-13` | Baseino uždanga (už m² paviršiaus) | m² | 6 | 100 | 380 |
+| `POOL-14` | Kubilo filtras / cirkuliacija | kompl. | 160 | 310 | 690 |
+| `POOL-15` | Kubilo šildymas | kompl. | 450 | 1 100 | 2 100 |
+| `POOL-16` | Kubilo dangtis | vnt | 90 | 270 | 630 |
+| `KIE-01` | Kiemo danga – trinkelės su pagrindu (už m²) | m² | 45 | 56 | 95 |
+| `KIE-02` | Kiemo danga – keraminės (akmens masės) plytelės lauke 20 mm su pagrindu (už m²) | m² | 62 | 75 | 120 |
+| `KIE-03` | Kiemo danga – terasinė lenta su pagrindu (už m²) | m² | 79 | 110 | 175 |
+| `KIE-04` | Kiemo danga – žvyras su pagrindu (už m²) | m² | 16 | 23 | 34 |
+| `EPO-01` | Epoksidinės grindys – vienspalvės / grafito (už m² su gruntu ir lakiu) | m² | 30 | 42 | 58 |
+| `EPO-02` | Epoksidinės grindys – su dribsniais (už m² su gruntu ir lakiu) | m² | 40 | 58 | 80 |
+| `EPO-03` | Epoksidinės grindys – metalizuotos (už m² su gruntu ir lakiu) | m² | 65 | 95 | 135 |
+| `LAU-GUL-01` | Saulės gultas (lauko) | vnt | 65 | 180 | 500 |
+| `LAU-SKE-01` | Sodo skėtis (3 m) | vnt | 40 | 100 | 155 |
+| `LAU-LSV-01` | Sodo šviestuvas (stulpelis) | vnt | 30 | 135 | 265 |
+| `LAU-PAV-01` | Pavėsinė (sodo, medinė) | vnt | 1 300 | 2 390 | 6 500 |
+
+**Grindų palyginimas (€/m², medžiaga + darbas, su PVM, be rinkos +10 %):** laminatas `GRI-03` 20, parketlentė `GRI-05` 44, ąžuolinis parketas `GRI-06` 60; epoksidas (Optimaliai): grafito / vienspalvis `EPO-01` 42, dribsniai `EPO-02` 58, metalizuotas `EPO-03` 95 (ekonomiškai 30 / 40 / 65, premium 58 / 80 / 135). Epoksidas su gruntu ir lakiu prilygsta parketlentei (vienspalvis / dribsniai) arba ąžuoliniam parketui (metalizuotas).
+

@@ -826,7 +826,7 @@
     p.rooms.forEach((r) => {
       if (!okRoom(r) || isOut(r) || (r.level || 0) !== 0) return;
       const was = snap.T.get(r.id), fresh = !snap.R.has(r.id);
-      if (isGarage(r) && (fresh || (was && was !== r.type)) && r.floorOff == null) { r.floorOff = D; p._rev = (p._rev || 0) + 1; }
+      if (isGarage(r)) return; // garažo grindys žemės lygyje – pagal nutylėjimą (N.Arch.floorOff), įrašo nereikia
       else if (!isGarage(r) && was && was !== r.type && N.ROOM_TYPES[was] && N.ROOM_TYPES[was].garage && r.floorOff === D) { delete r.floorOff; p._rev = (p._rev || 0) + 1; }
     });
   }
@@ -834,7 +834,7 @@
   function garageDoorGaps(p) {
     const out = [];
     if (!N.Terrain || !N.Terrain.ground || !Array.isArray(p.openings) || !N.levelGeom) return out;
-    const ops = p.openings.filter((o) => o && o.kind === 'door' && o.type === 'garage' && (o.level || 0) === 0);
+    const ops = p.openings.filter((o) => o && (N.Arch && N.Arch.isGarageDoor ? N.Arch.isGarageDoor(o) : o.kind === 'door' && o.type === 'garage') && (o.level || 0) === 0);
     if (!ops.length) return out;
     const g = N.levelGeom(p, 0);
     (g.openings || []).forEach((at) => {

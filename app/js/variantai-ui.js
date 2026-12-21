@@ -74,7 +74,7 @@
 
     function renderTabs() {
       tabs.innerHTML = '';
-      (opts.kategorijos || V.kategorijos().filter((k) => V.KATEGORIJOS[k] && k !== 'medziagos')).forEach((k) => {
+      (opts.kategorijos || V.kategorijos().filter((k) => V.KATEGORIJOS[k] && k !== 'medziagos' && V.all(k).some((r) => r.taikymas)))  /* be 3D atitikmens (priedai, inžinerija) – nerodoma */.forEach((k) => {
         const b = el('button', '', esc(V.KATEGORIJOS[k] || k)); b.type = 'button'; b.setAttribute('aria-pressed', String(k === S.kat)); b.dataset.kat = k;
         b.onclick = () => { S.kat = k; S.f = { stiliai: [], unikalus: true, rikiuok: 'ivairove', taikomas: !!opts.taikomas, objektai: opts.objektai || null, tipas: opts.tipas || null, cats: opts.cats || null }; Object.assign(S.f, base()); S.rodyti = PAGE; closeDet(); renderAll(); };
         tabs.appendChild(b);
@@ -109,6 +109,8 @@
       so.onchange = () => { S.f.rikiuok = so.value; S.rodyti = PAGE; renderAll(); };
       const q = el('input'); q.type = 'search'; q.value = S.f.q || ''; q.placeholder = 'Pavadinimas, gamintojas…'; q.setAttribute('aria-label', 'Paieška');
       q.onchange = () => { S.f.q = q.value.trim() || null; S.rodyti = PAGE; renderAll(); };
+      let qt = 0; // filtruoja rašant (be Enter): perpiešiamos tik kortelės ir skaičius, paieškos laukas neperkuriamas
+      q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { S.f.q = q.value.trim() || null; S.rodyti = PAGE; renderGrid(); const v = host.querySelector('.vk-viso'); if (v) v.textContent = V.facets(S.kat, S.f).viso; }, 120); };
       const sena = el('input'); sena.type = 'checkbox'; sena.checked = !!S.f.slepkSenas; sena.id = 'vk-sena'; sena.onchange = () => { S.f.slepkSenas = sena.checked; renderAll(); };
       const slabel = el('label', '', ''); slabel.setAttribute('for', 'vk-sena'); slabel.append(sena, document.createTextNode(' Slėpti pasenusias kainas'));
       const nera = el('input'); nera.type = 'checkbox'; nera.checked = !!S.f.slepkBeKainos; nera.id = 'vk-nera'; nera.onchange = () => { S.f.slepkBeKainos = nera.checked; renderAll(); };
@@ -149,7 +151,7 @@
       const rows = [['Kategorija', V.pavadinimas(r.kategorija) + (r.tipas ? ' · ' + r.tipas : '')], r.gamintojas ? ['Gamintojas', r.gamintojas] : null, r.matmenys ? ['Matmenys', r.matmenys.raw + ' mm'] : null,
         (v.spalvos || []).length ? ['Spalva', v.spalvos.join(', ')] : null, (v.medziagos || []).length ? ['Medžiaga', v.medziagos.join(', ')] : null,
         ...Object.keys(p).filter((k) => !/^(lizdai|medziaga)$/.test(k)).map((k) => [k[0].toUpperCase() + k.slice(1), p[k]]),
-        ['Kaina', priceTxt(r)], r.kainosLygis ? ['Kainos lygis', V.LYGIAI[r.kainosLygis]] : null, (r.stiliai || []).length ? ['Stiliai', r.stiliai.map((s) => V.STILIAI[s] || s).join(', ')] : null,
+        ['Kaina', priceTxt(r)], r.kategorija === 'laiptai' ? ['Kaina sąmatoje', 'namo sąmatoje laiptai skaičiuojami pagal faktinę geometriją (anga, aikštelės, perdanga), todėl pokytis gali būti didesnis nei kortelės kaina'] : null, r.kainosLygis ? ['Kainos lygis', V.LYGIAI[r.kainosLygis]] : null, (r.stiliai || []).length ? ['Stiliai', r.stiliai.map((s) => V.STILIAI[s] || s).join(', ')] : null,
         r.saltinis.tipas === 'procedurinis' ? ['Tipinis variantas', 'tipinis pasirinkimas pagal programos modelį ir kainyną, ne konkretus gaminys'] : null,
         r.saltinis.tipas === 'informatorius' ? ['Tikras gaminys', 'taip – ' + (r.saltinis.parduotuve || 'parduotuvė') + (r.saltinis.data ? ', kaina patikrinta ' + r.saltinis.data : '')] : ['Šaltinis', 'projekto kainynas'],
         r.saltinis.tipas === 'informatorius' && r.vizualas && r.vizualas.ekvivalentas ? ['3D ir modelio kaina', 'artimiausias programos modelio variantas (tipas, matmenys, spalva); parduotuvės kaina rodoma aukščiau'] : null,
