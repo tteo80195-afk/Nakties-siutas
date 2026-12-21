@@ -19,6 +19,8 @@ const csv = [H,
   r('laiptai', 'Plaukiojantys laiptai', 'Testinė', 'Eta', 'metalinė', 'juoda', '900×2800', '1800', '2200', 'kompl.', 'https://a.lt/7', '2026-12-12', 'taip', ''),
   r('laiptai', 'Sraigtiniai laiptai', 'Testinė', 'Teta', 'metalinė', 'balta', '1200×2800', '1200', '1400', 'kompl.', 'https://a.lt/8', '2026-12-12', 'taip', ''),
   r('stogai', 'Skalūnas', 'Testinė', 'Jota', 'skalūnas', 'pilka', '400×250', '40', '55', 'm²', 'https://a.lt/9', '2026-07-01', 'taip', 'pasenęs'),
+  r('kiemas', 'Baseinas kompozitinis', 'Testinė', 'Lambda', 'stiklo pluoštas', 'mėlyna', '8000×4000', '9000', '11000', 'kompl.', 'https://a.lt/11', '2026-12-12', 'taip', ''),
+  r('kiemas', 'Lauko kubilas / SPA', 'Testinė', 'Mi', 'termomedis', 'ruda', '2000×2000', '3500', '4200', 'kompl.', 'https://a.lt/12', '2026-12-12', 'taip', ''),
   r('stogai', 'Plieninės čerpės', 'Testinė', 'Kapa', 'plienas', 'ruda', '1100×350', '11', '13', 'm²', 'https://a.lt/10', '2026-12-12', 'ne', 'nepatikrinta'),
 ].join('\n');
 const now = '2026-12-21';
@@ -26,6 +28,8 @@ const { kategorijos: K } = L.importuok({ 'sablonas.csv': csv }, { now });
 ok(K.stogai && K.fasadai && K.laiptai, 'trys kategorijos įkeltos: ' + Object.keys(K).join(','));
 const all = [].concat(K.stogai || [], K.fasadai || [], K.laiptai || []);
 ok(all.length === 10, 'importuota 10 eilučių (' + all.length + ')');
+const kie = K.kiemas || [];
+ok(kie.length === 2 && kie.every((x) => x.tikras), 'kiemas: 2 tikri įrašai (' + kie.length + ')');
 const sk = (kat, tikras) => (K[kat] || []).filter((x) => !tikras || x.tikras).length;
 ok(sk('stogai', true) === 2 && sk('fasadai', true) === 3 && sk('laiptai', true) === 3, 'tikrų: stogai 2, fasadai 3, laiptai 3 (' + [sk('stogai', true), sk('fasadai', true), sk('laiptai', true)] + ')');
 const sena = (K.stogai || []).find((x) => /Skal/.test(x.pavadinimas));
@@ -35,10 +39,10 @@ ok(nep && !nep.tikras && nep.saltinis.patikrintaBusena === 'ne', 'nepatikrintas 
 const b = (K.stogai || []).find((x) => /Betonin/.test(x.pavadinimas));
 ok(b && b.kaina.eur === 10.75 && b.kaina.intervalas && b.kaina.intervalas.nuo === 9.5 && b.kaina.intervalas.iki === 12 && b.kaina.vienetas === 'm²', 'kainos intervalas → vidurkis + intervalas ' + JSON.stringify(b && b.kaina));
 const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/katalogas/schema.json'), 'utf8'));
-['stogai', 'fasadai', 'laiptai'].forEach((k) => { const e = validate(schema, { versija: 1, kategorija: k, irasai: K[k] || [] }); ok(e.length === 0, 'schema ' + k + ': ' + e.slice(0, 2).join(' | ')); });
+['stogai', 'fasadai', 'laiptai', 'kiemas'].forEach((k) => { const e = validate(schema, { versija: 1, kategorija: k, irasai: K[k] || [] }); ok(e.length === 0, 'schema ' + k + ': ' + e.slice(0, 2).join(' | ')); });
 /* 3D atitikmuo: iš programai sugeneruoto katalogo (procedūriniai variantai) */
 const D = path.join(__dirname, '../app/data/katalogas');
-const pool = []; ['stogai', 'fasadai', 'laiptai'].forEach((k) => JSON.parse(fs.readFileSync(path.join(D, k + '-variantai.json'), 'utf8')).irasai.filter((x) => x.taikymas).forEach((x) => pool.push(x)));
+const pool = []; ['stogai', 'fasadai', 'laiptai', 'kiemas'].forEach((k) => JSON.parse(fs.readFileSync(path.join(D, k + '-variantai.json'), 'utf8')).irasai.filter((x) => x.taikymas).forEach((x) => pool.push(x)));
 const { loadApp } = require('../tools/materials-gen.js');
 const N = loadApp(['catalog.js']);
 const eq = {};
@@ -51,6 +55,10 @@ ok(f2 && eq[f2].vizualas['paviršius'] === 'siding', 'dailylentė → siding');
 ok(f3 && eq[f3].vizualas['paviršius'] === 'plaster', 'tinkas → plaster');
 const l1 = Object.keys(eq).find((n) => /L formos/.test(n)), l2 = Object.keys(eq).find((n) => /Plaukiojan/.test(n)), l3 = Object.keys(eq).find((n) => /Sraigt/.test(n));
 ok(l1 && par(l1).type === 'L-landing' && l2 && par(l2).type === 'floating' && l3 && par(l3).type === 'spiral', 'laiptų tipai: L-landing / floating / spiral');
+const bas = kie.find((x) => /Baseinas/.test(x.pavadinimas)), kub = kie.find((x) => /kubilas/.test(x.pavadinimas));
+const cb = bas && E.susiek(bas, pool, N), ck = kub && E.susiek(kub, pool, N);
+ok(cb && cb.taikymas.laukai.how === 'pool' && cb.taikymas.laukai.size.join('x') === '800x400' && cb.taikymas.laukai.cfg.type === 'composite', 'baseinas 8×4 m kompozitinis → artimiausias baseino variantas ' + JSON.stringify(cb && cb.taikymas.laukai));
+ok(ck && /kubil|tub/i.test(ck.tipas + JSON.stringify(ck.taikymas.laukai)), 'kubilas → kubilo variantas ' + (ck && ck.tipas));
 ok(fs.readFileSync(path.join(__dirname, '../docs/KATALOGAS-FORMATAS.md'), 'utf8').includes('Šablonas stogams, fasadams, laiptams'), 'šablonas aprašytas docs/KATALOGAS-FORMATAS.md');
 console.log(bad ? 'VARIANTAI šablonas: ' + bad + ' klaidų' : 'VARIANTAI šablonas: OK');
 process.exit(bad ? 1 : 0);
