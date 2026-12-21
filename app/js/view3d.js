@@ -18475,6 +18475,36 @@ vec3 NamasAgX( vec3 color ) {
     g.computeBoundingSphere(); return g;
   };
 
+  /** Kamienas + lapai – viena geometrija su dviem grupėmis (žievė / lapai). kind: 1 lapuotis, 0 eglė. */
+  function treeGeo(kind, n) {
+    const k = 't' + kind + n; if (GEO[k]) return GEO[k];
+    const leaves = kind ? decidGeo(n) : conifGeo(n), ib = leaves.index.array, pw = leaves.attributes.aw.array;
+    let cut = 0; for (let i = 0; i < ib.length; i += 6) { if (pw[ib[i]] > 0) break; cut = i + 6; }
+    const g = leaves.clone(); g.clearGroups(); g.addGroup(0, cut, 0); g.addGroup(cut, ib.length - cut, 1);
+    return (GEO[k] = g);
+  }
+  /** Kitiems GRAFIKA-L failams (kaimynų sodai): list – { x, y, z (m), rot, s, k: 1 lapuotis / 0 eglė / 2 krūmas, c: T.Color }; grąžina InstancedMesh'us (nepridėtus). */
+  function plant(view, list) {
+    const lv = LVQ[view.gfxLevel] || LVQ.med, out = [], n = lv.cards, m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), sc = new T.Vector3(), ps = new T.Vector3();
+    [[1, () => treeGeo(1, n), () => [barkMat(), foliageMat('leaf', leafTex(), lv.wind)]], [0, () => treeGeo(0, n), () => [barkMat(), foliageMat('needle', needleTex(), lv.wind)]], [2, () => bushGeo(Math.round(n * 0.9)), () => foliageMat('leaf', leafTex(), lv.wind)]].forEach(([k, gf, mf]) => {
+      const L = list.filter((t) => t.k === k); if (!L.length) return;
+      const im = new T.InstancedMesh(gf(), mf(), L.length);
+      L.forEach((t, i) => { q.setFromAxisAngle(up, t.rot || 0); sc.set(t.s, t.s, t.s); ps.set(t.x, t.y, t.z); m4.compose(ps, q, sc); im.setMatrixAt(i, m4); im.setColorAt(i, t.c); });
+      im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      im.castShadow = view.gfxLevel !== 'low' && k !== 2; im.receiveShadow = true; im.frustumCulled = false;
+      if (im.castShadow) im.customDepthMaterial = depthMat(k === 0 ? needleTex() : leafTex());
+      Object.assign(im.userData, { sharedGeo: true, stage: 'ground', part: 'gl-gardens', glL: 1 });
+      out.push(im);
+    });
+    return out;
+  }
+  /** Šešėlio gylio medžiaga su alpha-test (lapų kortelių šešėliai – lapų forma, ne kvadratai). */
+  function depthMat(map) {
+    const k = 'depth' + map.uuid; if (MAT[k]) return MAT[k];
+    const m = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: 0.42, side: T.DoubleSide });
+    m.userData.cached = true; return (MAT[k] = m);
+  }
+
   /* ---------- miško pakeitimas ---------- */
   function collect(view) {
     const out = [], old = view.root.children.filter((o) => o.isInstancedMesh && o.userData.part === 'env-forest' && !o.userData.glL);
@@ -18516,9 +18546,7 @@ vec3 NamasAgX( vec3 color ) {
       Object.assign(im.userData, { disposable: false, sharedGeo: shared, stage: 'ground', part: 'env-forest', glL: part });
       view.root.add(im); view._glTrees.push(im);
     };
-    const n = lv.cards, wind = lv.wind;
-    // kamienas + lapai – viena geometrija su dviem grupėmis (žievė / lapai)
-    const tg = (kind) => { const k = 't' + kind + n; if (GEO[k]) return GEO[k]; const leaves = kind ? decidGeo(n) : conifGeo(n); const ib = leaves.index.array; let cut = 0; const pw = leaves.attributes.aw.array; for (let i = 0; i < ib.length; i += 6) { if (pw[ib[i]] > 0) break; cut = i + 6; } const g = leaves.clone(); g.clearGroups(); g.addGroup(0, cut, 0); g.addGroup(cut, ib.length - cut, 1); return (GEO[k] = g); };
+    const n = lv.cards, wind = lv.wind, tg = (kind) => treeGeo(kind, n);
     mk(groups.n1, tg(1), [barkMat(), foliageMat('leaf', leafTex(), wind)], 'gl-forest-near', true);
     mk(groups.n0, tg(0), [barkMat(), foliageMat('needle', needleTex(), wind)], 'gl-forest-near', true);
     mk(groups.f1, impGeo(1), foliageMat('imp1', impTex(1), false), 'gl-forest-far', true);
@@ -18541,7 +18569,7 @@ vec3 NamasAgX( vec3 color ) {
   N.GL = N.GL || { hooks: [] };
   N.GL.hooks = N.GL.hooks || [];
   N.GL.hooks.push((view, now) => { U.uT.value = now / 1000; });
-  N.GL.trees = { build, LVQ };
+  N.GL.trees = { build, plant, LVQ };
 })();
 /* ================= GRAFIKA-L 3: tanki žolė prie kameros (GRAFIKA LAUKAS) =================
  * Atskiras failas (savas IIFE). Žolės stiebeliai piešiami tik aplink kamerą: vienas tinklas (InstancedBufferGeometry, 1 piešimo kvietimas),
@@ -18891,8 +18919,11 @@ vec3 NamasAgX( vec3 color ) {
   /* ---------- gatvės detalės ---------- */
   function carGeo() {
     // 4,4 × 1,8 m, ašis +x; dalys: kėbulas (instanceColor), stiklai, ratai, žibintai
-    const body = new Acc(), glass = new Acc(), tyre = new Acc(), lamp = new Acc(), o = [0, 0], ux = [1, 0], nz = [0, 1];
-    obox(body, o, ux, nz, -220, 220, -88, 88, 0.32, 0.82);
+    const body = new Acc(), glass = new Acc(), tyre = new Acc(), lamp = new Acc(), trim = new Acc(), rim = new Acc(), o = [0, 0], ux = [1, 0], nz = [0, 1];
+    obox(body, o, ux, nz, -215, 215, -88, 88, 0.42, 0.82);
+    obox(trim, o, ux, nz, -212, 212, -86, 86, 0.3, 0.42, 'nNuU'); // slenksčiai (tamsūs)
+    obox(trim, o, ux, nz, 214, 232, -86, 86, 0.3, 0.5, 'nNuUt'); obox(trim, o, ux, nz, -232, -214, -86, 86, 0.3, 0.5, 'nNuUt'); // buferiai
+    [-1, 1].forEach((s) => obox(trim, o, ux, nz, 52, 66, s > 0 ? 88 : -100, s > 0 ? 100 : -88, 0.9, 1.0)); // veidrodėliai
     obox(body, o, ux, nz, -225, -200, -85, 85, 0.36, 0.76, 'U'); obox(body, o, ux, nz, 200, 228, -85, 85, 0.36, 0.72, 'u');
     // salonas (nuožulnūs langai)
     const Pq = (x, z, y) => [x / 100, y, z / 100, 0, 0];
@@ -18910,10 +18941,12 @@ vec3 NamasAgX( vec3 color ) {
         const v = (a, zz) => [x / 100 + Math.cos(a) * R, 0.33 + Math.sin(a) * R, zz, 0, 0];
         tyre.quad(v(a0, (z - 12) / 100), v(a1, (z - 12) / 100), v(a1, (z + 12) / 100), v(a0, (z + 12) / 100), [Math.cos((a0 + a1) / 2), Math.sin((a0 + a1) / 2), 0]);
         [-1, 1].forEach((s) => tyre.tri([x / 100, 0.33, (z + s * 12) / 100, 0, 0], v(a0, (z + s * 12) / 100), v(a1, (z + s * 12) / 100), [0, 0, s]));
+        const so = z > 0 ? 1 : -1, zr = (z + so * 12.5) / 100, vr = (a) => [x / 100 + Math.cos(a) * 0.2, 0.33 + Math.sin(a) * 0.2, zr, 0, 0];
+        rim.tri([x / 100, 0.33, zr, 0, 0], vr(a0), vr(a1), [0, 0, so]);
       }
     });
     obox(lamp, o, ux, nz, 226, 229, -75, -45, 0.6, 0.7, 'u'); obox(lamp, o, ux, nz, 226, 229, 45, 75, 0.6, 0.7, 'u');
-    return { body: body.geo(), glass: glass.geo(), tyre: tyre.geo(), lamp: lamp.geo() };
+    return { body: body.geo(), glass: glass.geo(), tyre: tyre.geo(), lamp: lamp.geo(), trim: trim.geo(), rim: rim.geo() };
   }
   let CAR = null;
   const signTex = (() => { let t = null; return () => {
@@ -18965,7 +18998,7 @@ vec3 NamasAgX( vec3 color ) {
     }
     if (cars.length) {
       CAR = CAR || carGeo();
-      const parts = [['body', A.mCar], ['glass', A.mCarGlass], ['tyre', A.mTyre], ['lamp', A.mCarLamp]];
+      const parts = [['body', A.mCar], ['glass', A.mCarGlass], ['tyre', A.mTyre], ['lamp', A.mCarLamp], ['trim', A.mTyre], ['rim', plain('#c3c7cb', { roughness: 0.3, metalness: 0.85 })]];
       const m4 = new T.Matrix4(), qq = new T.Quaternion(), sc = new T.Vector3(1, 1, 1), ps = new T.Vector3(), up = new T.Vector3(0, 1, 0), col = new T.Color();
       parts.forEach(([k, mat]) => {
         const im = new T.InstancedMesh(CAR[k], mat, cars.length);
@@ -19022,6 +19055,20 @@ vec3 NamasAgX( vec3 color ) {
     if (had.nb) {
       const list = (view.env && view.env.houses) || houses(c);
       list.forEach((h) => { try { house(c, h, A, lv); } catch (e) { console.error('GRAFIKA-L namas', e); } });
+      // sodai: priekyje medis ir krūmai prie fasado, gale – medis / eglė (N.GL.trees)
+      if (N.GL.trees && N.GL.trees.plant) {
+        const gr = rng(list.length * 31 + Math.round(c.tmin)), pl = [], F = c.F;
+        list.forEach((h) => {
+          const at = (s2, od) => { const q = c.at(h.tc + s2, h.dc + od); return [M(q[0]), M(ground(p, q[0], q[1])), M(q[1])]; };
+          const put = (s2, od, k, sc) => { const [x, y, z] = at(s2, od); pl.push({ x, y: y - 0.05, z, rot: gr() * 6.28, s: sc, k, c: new T.Color(k === 1 ? '#678f45' : k === 0 ? '#4b8a5c' : '#6f9448').offsetHSL((gr() - 0.5) * 0.05, 0, (gr() - 0.5) * 0.08) }); };
+          const fd = h.face * (h.d / 2 + 380);
+          put((gr() < 0.5 ? -1 : 1) * h.w * 0.32, fd, 1, 0.7 + gr() * 0.25);
+          const nb = lv === 'low' ? 2 : 4;
+          for (let i = 0; i < nb; i++) put(-h.w / 2 + 120 + (i + 0.5) * (h.w - 240) / nb + (gr() - 0.5) * 60, h.face * (h.d / 2 + 85), 2, 0.55 + gr() * 0.3);
+          put((gr() - 0.5) * h.w * 0.6, -h.face * (h.d / 2 + 450 + gr() * 200), gr() < 0.5 ? 0 : 1, 0.65 + gr() * 0.3);
+        });
+        N.GL.trees.plant(view, pl).forEach((m) => { view.root.add(m); R.push(m); });
+      }
       old.forEach((o) => { view.root.remove(o); o.geometry && o.geometry.dispose(); });
       const put = (acc, mat) => { const m = mesh(acc.geo(), mat, 'env-neighbors'); if (m) { view.root.add(m); R.push(m); } };
       A.wall.forEach((a, i) => put(a, tm({ tex: 'plaster', color: WALLS[i], id: 'env-wall' + i }, WALLS[i])));
