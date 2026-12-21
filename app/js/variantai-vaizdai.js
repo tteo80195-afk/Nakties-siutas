@@ -207,6 +207,22 @@
     ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.font = Math.round(S / 14) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(Math.round(wcm) + '×' + Math.round(hcm), S / 2, S * 0.07 + 2);
   }
 
+  /* ============================ BASEINAI (vaizdas iš viršaus) ============================ */
+  function baseinas(ctx, S, rec) {
+    const p = rec.vizualas.parametrai || {}, w = p.w || 800, h = p.h || 400, k = Math.min((S * 0.78) / w, (S * 0.5) / h), W = w * k, H = h * k, x0 = (S - W) / 2, y0 = S * 0.30, rim = rec.vizualas.spalva || '#e9e4da';
+    const conc = /concrete/.test(p.type) && !/karkas/i.test(rec.pavadinimas), frame = /karkas/i.test(rec.pavadinimas);
+    ctx.fillStyle = '#cfe0bf'; ctx.fillRect(0, 0, S, S);                                     // veja
+    ctx.fillStyle = '#d9d3c4'; ctx.fillRect(x0 - S * 0.07, y0 - S * 0.07, W + S * 0.14, H + S * 0.14); // terasa aplink
+    ctx.fillStyle = rim; ctx.fillRect(x0 - S * 0.02, y0 - S * 0.02, W + S * 0.04, H + S * 0.04);
+    const g = ctx.createLinearGradient(x0, y0, x0 + W, y0 + H); g.addColorStop(0, frame ? '#66a8c8' : conc ? '#4aa7d1' : '#5cc0dc'); g.addColorStop(1, frame ? '#3f7fa3' : conc ? '#2a7fae' : '#3a9fc2'); ctx.fillStyle = g; ctx.fillRect(x0, y0, W, H);
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.2; for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.moveTo(x0 + 4, y0 + (H * i) / 5); ctx.bezierCurveTo(x0 + W * 0.3, y0 + (H * i) / 5 - 4, x0 + W * 0.6, y0 + (H * i) / 5 + 4, x0 + W - 4, y0 + (H * i) / 5); ctx.stroke(); }
+    if (frame) { ctx.fillStyle = '#6f7479'; [[x0, y0], [x0 + W, y0], [x0, y0 + H], [x0 + W, y0 + H]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, S * 0.018, 0, 7); ctx.fill(); }); line(ctx, [x0 + W, y0 + H * 0.3], [x0 + W + S * 0.05, y0 + H * 0.3], '#9aa0a5', 3); }
+    else line(ctx, [x0 + W * 0.9, y0], [x0 + W * 0.9, y0 + H], 'rgba(255,255,255,.4)', 1); // pakopos
+    if (p.heat) { ctx.strokeStyle = '#e0643c'; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(S * 0.82 + i * 6, S * 0.88); ctx.bezierCurveTo(S * 0.82 + i * 6 - 4, S * 0.84, S * 0.82 + i * 6 + 4, S * 0.8, S * 0.82 + i * 6, S * 0.76); ctx.stroke(); } }
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.font = Math.round(S / 12) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText((w / 100) + ' × ' + (h / 100) + ' m', S / 2, S * 0.14);
+    ctx.font = Math.round(S / 15) + 'px sans-serif'; ctx.fillText(frame ? 'karkasinis' : conc ? 'betoninis' : 'kompozitinis', S / 2, S * 0.93);
+  }
+
   /* ============================ VONIOS ============================ */
   function vonios(ctx, S, rec) {
     const p = rec.vizualas.parametrai || {}, tap = rec.vizualas.spalva || '#c9cacc';
@@ -292,7 +308,7 @@
     GL = { S, r, sc, cam, plane };
     return GL;
   }
-  VV.matId = (rec) => { const t = rec.taikymas; return t && t.objektas === 'medziaga' && t.laukai && t.laukai.mat ? t.laukai.mat : null; };
+  VV.matId = (rec) => { const t = rec.taikymas; return t && (t.objektas === 'medziaga' || (t.objektas === 'kiemas' && /^(paving|deck)$/.test(t.laukai && t.laukai.how))) && t.laukai && t.laukai.mat ? t.laukai.mat : null; };
   VV.matThumb = (rec, canvas, size) => {
     const N_ = window.N, T = window.THREE, id = VV.matId(rec), m = id && N_.MAT && N_.MAT[id];
     if (!m || !T || !N_._matOf) return false;
@@ -310,7 +326,7 @@
     } catch (e) { return false; }
   };
 
-  VV.KATEGORIJOS = ['laiptai', 'virtuves', 'vonios', 'stogai', 'virtuves-priedai', 'langai', 'durys'];
+  VV.KATEGORIJOS = ['laiptai', 'virtuves', 'vonios', 'stogai', 'virtuves-priedai', 'langai', 'durys', 'kiemas'];
   /** Nupiešia procedūrinio varianto miniatiūrą; true – nupiešta. */
   VV.draw = (rec, canvas, size) => {
     if (rec && VV.matId(rec) && VV.matThumb(rec, canvas, size || canvas.width || 160)) {
@@ -324,14 +340,15 @@
     const pp = (rec.vizualas && rec.vizualas.parametrai) || {};
     if (rec.kategorija === 'vonios' && !pp.wc) return false;      // pavieniai daiktai – N.KatGfx
     if (rec.kategorija === 'laiptai' && !pp.type) return false;
+    if (rec.kategorija === 'kiemas' && pp.kind !== 'pool') return false;
     if ((rec.kategorija === 'langai' || rec.kategorija === 'durys') && !pp.arch) return false; // tik arkiniai – kiti per N.KatGfx
     const S = size || canvas.width || 160;
     canvas.width = S; canvas.height = S;
     const ctx = canvas.getContext('2d');
     ctx.save(); bg(ctx, S);
-    const fn = (rec.kategorija === 'langai' || rec.kategorija === 'durys') ? arkinis : rec.kategorija === 'virtuves-priedai' ? technika : rec.saltinis.tipas === 'informatorius' ? virtuvesTikras : { laiptai, virtuves, vonios, stogai }[rec.kategorija];
+    const fn = rec.kategorija === 'kiemas' ? baseinas : (rec.kategorija === 'langai' || rec.kategorija === 'durys') ? arkinis : rec.kategorija === 'virtuves-priedai' ? technika : rec.saltinis.tipas === 'informatorius' ? virtuvesTikras : { laiptai, virtuves, vonios, stogai }[rec.kategorija];
     try {
-      if ((rec.kategorija === 'stogai' && rec.saltinis.tipas !== 'informatorius') || rec.kategorija === 'langai' || rec.kategorija === 'durys') fn(ctx, S, rec);
+      if ((rec.kategorija === 'stogai' && rec.saltinis.tipas !== 'informatorius') || rec.kategorija === 'langai' || rec.kategorija === 'durys' || rec.kategorija === 'kiemas') fn(ctx, S, rec);
       else { // izometrinė scena: piešiama į permatomą drobę ir centruojama pagal turinio ribas
         const T = 2 * S, tmp = document.createElement('canvas'); tmp.width = T; tmp.height = T;
         const tc = tmp.getContext('2d'); fn(tc, T, rec);
