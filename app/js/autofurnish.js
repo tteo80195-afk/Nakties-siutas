@@ -155,9 +155,11 @@
       const dt = d.o.kind === 'door' ? N.DOOR_TYPES[d.o.type] || {} : {};
       const leaf = d.o.kind !== 'door' || d.o.type === 'opening' || /sliding|garage|hst|opening/.test(dt.style || '') ? 0 : /double/.test(dt.style || '') ? d.o.w / 2 : d.o.w;
       const depth = d.garage ? 120 : Math.max(Math.min(leaf, 120) + 10, 100);
-      zones.push({ kind: 'door', poly: zoneRect(d.e, d.s0 - 10, d.s1 + 10, depth), shallow: zoneRect(d.e, d.s0 - 10, d.s1 + 10, 35) });
+      zones.push({ kind: 'door', gate: !!d.garage, poly: zoneRect(d.e, d.s0 - 10, d.s1 + 10, depth), shallow: zoneRect(d.e, d.s0 - 10, d.s1 + 10, 35) });
     }
     for (const w of wins) zones.push({ kind: 'win', poly: zoneRect(w.e, w.s0 - 5, w.s1 + 5, 55), v: [w.o.sill || 0, (w.o.sill || 0) + w.o.h] });
+    // radiatoriai (Inžinerija: emit = 'rad') stovi po langais – po palange 25 cm zonoje baldų nededame (grindinis šildymas – be apribojimo)
+    if (p.utilities && p.utilities.emit === 'rad') for (const w of wins) if ((w.o.sill || 0) >= 40) zones.push({ kind: 'win', poly: zoneRect(w.e, w.s0 - 8, w.s1 + 8, 25), v: [8, Math.min(w.o.sill, 100)] });
     // kliūtys: esami daiktai (išskyrus perstatomus), laiptai ir jų angos
     const bb = G.bbox(pts);
     const near = (P) => P.some((q) => q[0] > bb.x0 - 50 && q[0] < bb.x0 + bb.w + 50 && q[1] > bb.y0 - 50 && q[1] < bb.y0 + bb.h + 50);
@@ -222,15 +224,16 @@
         }
         for (const Z of zones) {
           if (Z.owner && (allow.has(Z.owner) || Z.owner === opts.parent)) continue;
+          if (Z.kind === 'door' && Z.gate && opts.gateOk) continue; // automobilis stovi prie garažo vartų
           if (Z.kind === 'door' || Z.kind === 'stairs') { if (!rug && overlap(P, opts.doorShallow && Z.shallow ? Z.shallow : Z.poly)) return why(Z.kind); }
           else if (Z.kind === 'win') { if (!rug && !opts.winOk && vOver(v, Z.v) && overlap(P, Z.poly)) return why('win'); }
-          else if (!rug && !opts.useOk && v[0] < 100 && overlap(P, Z.poly)) return why('zone'); // sieniniai daiktai aukščiau 1 m ir užuolaidos naudojimo zonų netrukdo
+          else if (!rug && !opts.useOk && v[0] < (r.type === 'tech' || r.type === 'laundry' ? 170 : 100) && overlap(P, Z.poly)) return why('zone'); // sieniniai daiktai aukščiau 1 m ir užuolaidos naudojimo zonų netrukdo (techninėje / skalbykloje – tik virš 1,7 m: skydai ir kolektoriai neužstoja priėjimo)
         }
         const own = opts.zones ? opts.zones(o, w, d) : [];
         for (const z of own) {
           if (z.must !== false && !insidePoly(z.poly, inner)) return why('own-inside');
           for (const F of [...obst, ...R.placed]) if (!F.rug && !allow.has(F.id) && F.id !== opts.parent && overlap(z.poly, F.poly)) return why('own-item:' + F.cat);
-          for (const Z of zones) if ((Z.kind === 'door' || Z.kind === 'stairs') && z.door !== false && !(opts.doorShallow && Z.kind === 'door') && overlap(z.poly, Z.poly, 15)) return why('own-door');
+          for (const Z of zones) if ((Z.kind === 'door' || Z.kind === 'stairs') && z.door !== false && !(opts.doorShallow && Z.kind === 'door') && !(Z.gate && opts.gateOk) && overlap(z.poly, Z.poly, 15)) return why('own-door');
         }
         return { P, own, v, rug };
       },
@@ -768,12 +771,16 @@
       return ok;
     },
     tech(R) {
-      R.wall('heatpump-in', { zones: frontZone(70), score: cornerScore, optional: true });
-      R.wall('recup', { zones: frontZone(70), score: cornerScore, optional: true });
-      R.wall('water-heater', { zones: frontZone(60), score: cornerScore, optional: true });
-      R.wall('elec-panel', { zones: frontZone(70), score: (c) => -R.doorDist([c.o.x, c.o.y]) * 0.05, optional: true });
+      const svc = (cat, o) => { for (const dz of [70, 62]) { const x = R.wall(cat, Object.assign({ zones: frontZone(dz), optional: true }, o)); if (x) return x; } return null; }; // siaurose patalpose – 62 cm aptarnavimo zona
+      const hp = svc('heatpump-in', { score: cornerScore });
+      svc('elec-panel', { score: (c) => -R.doorDist([c.o.x, c.o.y]) * 0.05 }); // skydas – anksti, kad mažoje patalpoje tikrai tilptų
+      svc('recup', { score: cornerScore });
+      const wh = svc('water-heater', { score: cornerScore });
+      if (!hp && !wh) svc('boiler-gas', { score: cornerScore }); // labai maža patalpa – sieninis katilas (35 cm gylio)
       R.wall('tech-shelf', { zones: frontZone(60), score: (c) => -c.e.items * 20, optional: true });
       // vandens filtras, centrinis dulkių siurblys ir išmaniųjų namų valdiklių spinta – kiek telpa (techninėje patalpoje)
+      if (DEF('ik-waterin-inlet')) R.wall('ik-waterin-inlet', { zones: frontZone(60), score: (c) => -R.doorDist([c.o.x, c.o.y]) * 0.04, optional: true }); // vandens įvadas su skaitikliu ir filtru
+      if (R.area >= 4 && DEF('ik-heat-manifold') && !(R.p.utilities && R.p.utilities.emit === 'rad')) R.wall('ik-heat-manifold', { zones: frontZone(60), score: (c) => -c.e.items * 20, optional: true }); // grindinio šildymo kolektoriai
       if (R.area >= 5) {
         if (DEF('ik-filter-tank')) R.wall('ik-filter-tank', { zones: frontZone(60), score: cornerScore, optional: true });
         if (R.area >= 8 && DEF('ik-vacuum-unit')) R.wall('ik-vacuum-unit', { zones: frontZone(60), score: cornerScore, optional: true });
@@ -781,8 +788,11 @@
       }
     },
     laundry(R) {
-      R.wall('washer', { zones: frontZone(70), score: cornerScore, optional: true });
-      R.wall('dryer', { zones: frontZone(70), score: cornerScore, optional: true });
+      const svc = (cat, o) => { for (const dz of [70, 62]) { const x = R.wall(cat, Object.assign({ zones: frontZone(dz), optional: true }, o)); if (x) return x; } return null; };
+      // mažoje skalbykloje – džiovyklė ant skalbyklės (kolona), kitaip dvi mašinos šalia
+      const tower = R.area < 4.5 && DEF('ik-laundry-tower') && svc('ik-laundry-tower', { score: cornerScore });
+      if (!tower) { svc('washer', { score: cornerScore });
+      svc('dryer', { score: cornerScore }); }
       R.wall('laundry-sink', { zones: frontZone(60), score: (c) => -c.e.items * 10, optional: true });
       R.wall('tech-shelf', { zones: frontZone(60), score: (c) => -c.e.items * 20, optional: true });
     },
@@ -800,11 +810,15 @@
         const n = d.o.w >= 450 ? 2 : 1;
         for (let i = 0; i < n; i++) {
           const off = n === 2 ? (i ? 1 : -1) * d.o.w / 4 : 0;
-          for (const k of ['suv', 'sedan', 'city']) {
-            const cd = dimsOf('car', k);
-            const q = add(add(d.c, d.e.u, off), d.e.n, 25 + cd.d / 2);
-            const c = R.try('car', q[0], q[1], rotFromBack([-d.e.n[0], -d.e.n[1]]), k, { zones: aroundZone(40), allow: new Set() });
-            if (c) { R.commit(c); cars++; break; }
+          let done = false;
+          for (const [dd, am] of [[25, 40], [25, 22], [60, 30], [110, 25]]) { // automobilis – prie vartų; jei nelenda, giliau į garažą (bet vis tiek link vartų)
+            for (const k of ['suv', 'sedan', 'city']) {
+              const cd = dimsOf('car', k);
+              const q = add(add(d.c, d.e.u, off), d.e.n, dd + cd.d / 2);
+              const c = R.try('car', q[0], q[1], rotFromBack([-d.e.n[0], -d.e.n[1]]), k, { zones: aroundZone(am), allow: new Set(), gateOk: true });
+              if (c) { R.commit(c); cars++; done = true; break; }
+            }
+            if (done) break;
           }
         }
       }
@@ -975,11 +989,11 @@
     // buities smulkmenos (interjero katalogas): laikrodis, skalbinių krepšys, šiukšliadėžė, žurnalų stovas, šaldiklis pagalbinėse patalpose
     const IKD = (id) => DEF(id) ? id : null, ok = (a) => a.filter(IKD);
     if (/^(living|dining|kitchen|office)$/.test(t) && R.area >= 9) freeWall(R, ok(['ik-clock-round', 'ik-clock-minimal']), {});
-    if ((t === 'bath' && R.area >= 5) || t === 'laundry') cornerPlant(R, ok(['ik-basket-hamper']));
+    if ((t === 'bath' && R.area >= 5) || (t === 'laundry' && R.area >= 6)) cornerPlant(R, ok(['ik-basket-hamper']));
     if (t === 'kitchen' && R.area >= 9) cornerPlant(R, ok(['ik-basket-bin']));
     if (t === 'bath' && R.area >= 6) cornerPlant(R, ok(['ik-bathacc-scale']));
     if (t === 'hall' && R.area >= 4) cornerPlant(R, ok(['ik-household-boottray']));
-    if (/^(laundry|tech|storage)$/.test(t) && R.area >= 4) cornerPlant(R, ok(['ik-household-mop', 'ik-household-broom']));
+    if (/^(laundry|tech|storage)$/.test(t) && R.area >= 6) cornerPlant(R, ok(['ik-household-mop', 'ik-household-broom']));
     if (t === 'laundry' && R.area >= 5) cornerPlant(R, ok(['ik-laundry-dryrack']));
     if (t === 'living' && R.area >= 22) cornerPlant(R, ok(['ik-basket-magazine']));
     if (/^(tech|storage|laundry|garage)$/.test(t) && R.area >= 6) cornerPlant(R, ok(['ik-freezer-chest']));
@@ -1206,7 +1220,7 @@
         const side = G.inPoly(pa, r.pts) ? pa : G.inPoly(pb, r.pts) ? pb : null;
         if (side) {
           const dt = N.DOOR_TYPES && (N.DOOR_TYPES[at.o.cat] || N.DOOR_TYPES[at.o.type]);
-          const sg = side === pa ? 1 : -1, D = Math.max(/^(bath|wc|storage|laundry|tech|wardrobe|sauna)/.test(r.type) ? 45 : 70, dt && dt.secret ? at.o.w + 10 : 0); // slaptos durys (sukama lentyna) – spindulys laisvas
+          const sg = side === pa ? 1 : -1, D = dt && dt.style === 'garage' ? 5 : Math.max(/^(bath|wc|storage|laundry|tech|wardrobe|sauna)/.test(r.type) ? 45 : 70, dt && dt.secret ? at.o.w + 10 : 0); // garažo vartų zona – nereikalinga (automobilis stovi prie vartų); // slaptos durys (sukama lentyna) – spindulys laisvas
           const q = (x, y) => [c[0] + u[0] * x + n[0] * sg * y, c[1] + u[1] * x + n[1] * sg * y];
           const hw = at.o.w / 2 + 3, t2 = (w.t || 10) / 2;
           doors.push({ c, p: side, w: at.o.w, zone: [q(-hw, 0), q(hw, 0), q(hw, t2 + D), q(-hw, t2 + D)] });
@@ -1360,6 +1374,30 @@
   /** n tolygiai išdėstytų lubų taškų: toliausiai nuo sienų ir vienas nuo kito, ne po žema pastoge. */
   /** Laiptų angos (perdangoje virš šio aukšto), su užlaida pad cm: daugiakampių sąrašas – ten lubų nėra, šviestuvas kabotų ore. */
   const stairHoles = (p, li, pad) => p.items.filter((it) => it.level === li && (DEF(it.cat) || {}).stairs).flatMap((it) => N.stairHoleParts ? N.stairHoleParts(it, pad) : [G.itemPts(it, N.itemDims(it).w + pad, N.itemDims(it).d + pad)]);
+  /**
+   * Techninė / skalbykla: aptarnavimo zona (≥ 60 cm prieš įrangą) turi būti laisva. Trukdantis antraeilis daiktas (lentyna, kolektorius, skalbinių krepšys, šluota…)
+   * šalinamas; jei trukdo kita pagrindinė įranga – šalinama mažiau svarbi (pagal EQ_PRIO). Grąžina pašalintų skaičių.
+   */
+  const SVC_EQ = /^(heatpump-in|recup|water-heater|buffer-tank|boiler-gas|water-filter|elec-panel|net-rack|washer|dryer|ik-(laundry-(set|tower|pedestal)|recup|heat|filter|vacuum))/;
+  const SVC_LOW = /^(tech-shelf|ik-household|ik-basket|ik-waterin|ik-heat-manifold|ik-smart|ik-bathacc|ik-store|ik-laundry-(dryrack|ironboard|drying|ironing))/;
+  const SVC_PRIO = ['heatpump-in', 'elec-panel', 'water-heater', 'washer', 'dryer', 'ik-laundry', 'recup', 'ik-heat', 'buffer-tank', 'water-filter', 'ik-filter', 'ik-vacuum', 'ik-recup'];
+  N.serviceFix = (p, r) => {
+    let removed = 0;
+    for (let pass = 0; pass < 4; pass++) {
+      const its = N.roomItems(p, r).filter((it) => it.auto && !(DEF(it.cat) || {}).ceiling); let changed = false;
+      for (const it of its.filter((q) => SVC_EQ.test(q.cat))) {
+        const dm = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, rot = (x, y) => [x * Math.cos(a) - y * Math.sin(a) + it.x, x * Math.sin(a) + y * Math.cos(a) + it.y];
+        const zone = [rot(-dm.w / 2 + 4, dm.d / 2 + 5), rot(dm.w / 2 - 4, dm.d / 2 + 5), rot(dm.w / 2 - 4, dm.d / 2 + 58), rot(-dm.w / 2 + 4, dm.d / 2 + 58)];
+        const blk = its.find((o) => o !== it && ((o.z != null ? o.z : (DEF(o.cat) || {}).z) || 0) < 120 && (DEF(o.cat) || {}).model !== 'rug' && (() => { const d2 = N.itemDims(o), P = G.itemPts(o, d2.w, d2.d); return P.some((q) => G.inPoly(q, zone)) || zone.some((q) => G.inPoly(q, P)); })());
+        if (!blk) continue;
+        const rank = (c) => { const k = SVC_PRIO.findIndex((x) => c.startsWith(x)); return k < 0 ? 99 : k; };
+        const victim = SVC_LOW.test(blk.cat) ? blk : SVC_LOW.test(it.cat) ? it : rank(blk.cat) >= rank(it.cat) ? blk : it;
+        p.items.splice(p.items.indexOf(victim), 1); removed++; changed = true; break;
+      }
+      if (!changed) break;
+    }
+    return removed;
+  };
   /** Lubų šviestuvai virš laiptų angos (kabo ore) perkeliami į artimiausią vietą kambaryje už angos arba šalinami. Grąžina pataisytų skaičių. */
   N.fixStairLights = (p) => {
     let n = 0;
@@ -1565,6 +1603,7 @@
       }
     }
     try { N.fixStairLights(p); } catch (e) { console.error('Laiptų šviestuvai', e); }
+    for (const r of p.rooms.filter((q) => q.type === 'tech' || q.type === 'laundry')) { try { N.serviceFix(p, r); } catch (e) { console.error('Aptarnavimo zona', e); } }
     delete res._done;
     return res;
   };

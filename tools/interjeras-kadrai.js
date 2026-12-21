@@ -10,6 +10,7 @@
 const L = require('../tests/kokybe/lib.js');
 const fs = require('fs'), path = require('path');
 const tag = process.argv[2] || 'po';
+const TPL = process.env.SABLONAS || 'dviaukstis-180';
 const OUT = process.argv[5] || path.join(L.ROOT, 'docs', 'reports', 'kadrai', 'interjeras');
 const LV = (process.argv[3] || 'low,med,high').split(',');
 const DIR = OUT;
@@ -50,8 +51,17 @@ const CAM = process.argv[4] ? Object.fromEntries(process.argv[4].split(',').map(
   const R = L.checker('grafika-vidus-kadrai');
   const A = await L.open({ viewport: { width: 1600, height: 900 }, fixedTime: '2026-06-21T12:00:00+03:00' });
   const pg = A.pg;
-  await L.openTpl(pg, 'dviaukstis-180');
+  await L.openTpl(pg, TPL);
   await pg.waitForFunction(() => !N.App.v3._compiling, null, { timeout: 30000 }).catch(() => {});
+  if (process.env.SCENA === 'tech') { // techninė patalpa ir skalbykla po apstatymo: kamera viduje, žvelgia į įrangą
+    const tc = await pg.evaluate((tpl) => { const p = N.App.p, out = {}; for (const r of p.rooms.filter((q) => q.type === 'tech' || q.type === 'laundry')) N.furnishRoom(p, r, { mode: 'replace', decor: true }); N.App.commit();
+      const pick = (t) => p.rooms.filter((q) => q.type === t).sort((a, b) => N.roomArea(b) - N.roomArea(a))[0];
+      for (const t of ['tech', 'laundry']) { const r = pick(t); if (!r) continue; const xs = r.pts.map((q) => q[0]), ys = r.pts.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), long = x1 - x0 >= y1 - y0;
+        const cx = long ? x0 + 40 : (x0 + x1) / 2, cy = long ? (y0 + y1) / 2 : y0 + 40, tx = long ? x1 : (x0 + x1) / 2, ty = long ? (y0 + y1) / 2 : y1; out[t] = { type: 'first', li: r.level, x: cx, y: cy, yaw: Math.atan2(ty - cy, tx - cx), pitch: -0.12 }; }
+      return out; }, TPL);
+    Object.assign(CAM0, { tech: tc.tech, laundry: tc.laundry }); if (CAM !== CAM0) { if (tc.tech) CAM.tech = tc.tech; if (tc.laundry) CAM.laundry = tc.laundry; }
+    await pg.waitForTimeout(1500);
+  }
   if (process.env.SCENA === 'nauji') { // nauji daiktai gyvame plane: laikrodis, pledas, žvakės, augintinio guolis, kačių draskyklė, žurnalų stovas, konsolė, kompiuteris
     await pg.evaluate(() => { const p = N.App.p, add = (cat, x, y, rot, z) => { const it = { id: N.uid('i'), level: 0, cat, x, y, rot: rot || 0 }; if (z != null) it.z = z; p.items.push(it); };
       add('ik-clock-round', 24, 700, 270, 160); add('ik-textile-throw', 470, 790, 90, 45); add('ik-candle-trio', 295, 830, 90, 45); add('ik-candle-lantern', 340, 880, 0, 45);
