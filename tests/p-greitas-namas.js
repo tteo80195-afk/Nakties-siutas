@@ -66,6 +66,20 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(!none.length, 'Kiekvienas netinkamas derinys turi bent vieną pasiūlymą', none.slice(0, 6).join(' | '));
   chk(stat.offer > 0 && stat.ok > 0, 'Tinklelyje yra ir iškart kuriamų, ir su pasiūlymu', JSON.stringify(stat));
 
+  // 1b. BAIGTA „Greitas namas be įspėjimų“ (kokybe-ribos C): vartotojo namas (N.TplPlus.wizard – prašytas arba pirmas tinkamas
+  // pasiūlymas su paaiškinimu) įprastiems deriniams – be JOKIŲ normų klaidų ir įspėjimų (ir konstrukcijų, energinės klasės, užstatymo)
+  const std = [];
+  for (const form of ['rect', 'L', 'T', 'U']) for (const [fl, bed, area] of [['1', 3, 110], ['1.5', 3, 140], ['2', 4, 180], ['1', 2, 40]]) std.push({ form, fl, bed, area, bas: 0 });
+  std.push({ form: 'rect', fl: '2', bed: 4, area: 160, bas: 1 }, { form: 'row', fl: '3', bed: 3, area: 180, bas: 0 }, { form: 'atrium', fl: '1.5', bed: 6, area: 180, bas: 2 });
+  const sw = await pg.evaluate((list) => list.map((o) => {
+    const r = N.TplPlus.wizard(o), p = N.normalize(N.clone(r.p));
+    const w = N.Norms.check(p).filter((x) => x.severity === 'klaida' || x.severity === 'įspėjimas').map((x) => x.code);
+    const dA = Math.abs(r.area - o.area) / o.area;
+    return { k: `${o.form}/${o.fl}/${o.bas}r/${o.bed}m/${o.area}`, w, area: r.area, noteOk: dA <= 0.15 || !!r.note };
+  }), std);
+  const swBad = sw.filter((x) => x.w.length || !x.noteOk);
+  chk(!swBad.length, `Vartotojo namas (${std.length} įprastų derinių): 0 normų klaidų ir įspėjimų, plotas ±15 % arba paaiškinimas`, swBad.map((x) => x.k + ' → ' + x.area + ' m² ' + x.w.join(',') + (x.noteOk ? '' : ' be paaiškinimo')).join(' | '));
+
   // 2. sąsaja: kritiko scenarijus
   await pg.evaluate(() => {
     N.App.showStart(true); N.UIStart.view('wizard');

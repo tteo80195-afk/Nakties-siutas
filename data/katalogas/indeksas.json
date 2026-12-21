@@ -14,10 +14,22 @@
    "irasai": 37
   },
   {
+   "failas": "baldai-variantai.json",
+   "kategorija": "baldai",
+   "tipas": "variantai",
+   "irasai": 246
+  },
+  {
    "failas": "baldai.json",
    "kategorija": "baldai",
    "tipas": "produktai",
    "irasai": 387
+  },
+  {
+   "failas": "dekoras-variantai.json",
+   "kategorija": "dekoras",
+   "tipas": "variantai",
+   "irasai": 32
   },
   {
    "failas": "dekoras.json",
@@ -47,7 +59,7 @@
    "failas": "grindys-variantai.json",
    "kategorija": "grindys",
    "tipas": "variantai",
-   "irasai": 1024
+   "irasai": 1091
   },
   {
    "failas": "grindys.json",
@@ -95,7 +107,7 @@
    "failas": "lubos-variantai.json",
    "kategorija": "lubos",
    "tipas": "variantai",
-   "irasai": 112
+   "irasai": 148
   },
   {
    "failas": "lubos.json",
@@ -113,7 +125,7 @@
    "failas": "sienos-variantai.json",
    "kategorija": "sienos",
    "tipas": "variantai",
-   "irasai": 416
+   "irasai": 476
   },
   {
    "failas": "sienos.json",
@@ -132,6 +144,12 @@
    "kategorija": "stogai",
    "tipas": "produktai",
    "irasai": 13
+  },
+  {
+   "failas": "sviestuvai-variantai.json",
+   "kategorija": "sviestuvai",
+   "tipas": "variantai",
+   "irasai": 21
   },
   {
    "failas": "sviestuvai.json",
@@ -179,7 +197,7 @@
    "failas": "vonios-variantai.json",
    "kategorija": "vonios",
    "tipas": "variantai",
-   "irasai": 80
+   "irasai": 95
   },
   {
    "failas": "vonios.json",

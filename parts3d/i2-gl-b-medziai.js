@@ -32,7 +32,7 @@
       for (let i = 0; i < 150; i++) {
         const a = r() * Math.PI * 2, rr = Math.pow(r(), 0.7) * cr, x = (cx + Math.cos(a) * rr) * w, y = (cy + Math.sin(a) * rr) * h;
         const L = 5 + r() * 6, top = 1 - (Math.sin(a) * rr / cr + 1) * 0.5, li = 0.55 + 0.35 * top + r() * 0.2 - (ci ? 0 : 0.12);
-        const gch = Math.round(110 + 135 * Math.min(1, li)), rch = Math.round(gch * (0.7 + r() * 0.14)), bch = Math.round(gch * (0.45 + r() * 0.1));
+        const gch = Math.round(105 + 130 * Math.min(1, li)), rch = Math.round(gch * (0.78 + r() * 0.14)), bch = Math.round(gch * (0.55 + r() * 0.1));
         g.fillStyle = `rgb(${rch},${gch},${bch})`;
         g.save(); g.translate(x, y); g.rotate(r() * Math.PI * 2); g.beginPath(); g.ellipse(0, 0, L, L * 0.5, 0, 0, Math.PI * 2); g.fill(); g.restore();
       }
@@ -200,9 +200,39 @@
     g.computeBoundingSphere(); return g;
   };
 
+  /** Kamienas + lapai – viena geometrija su dviem grupėmis (žievė / lapai). kind: 1 lapuotis, 0 eglė. */
+  function treeGeo(kind, n) {
+    const k = 't' + kind + n; if (GEO[k]) return GEO[k];
+    const leaves = kind ? decidGeo(n) : conifGeo(n), ib = leaves.index.array, pw = leaves.attributes.aw.array;
+    let cut = 0; for (let i = 0; i < ib.length; i += 6) { if (pw[ib[i]] > 0) break; cut = i + 6; }
+    const g = leaves.clone(); g.clearGroups(); g.addGroup(0, cut, 0); g.addGroup(cut, ib.length - cut, 1);
+    return (GEO[k] = g);
+  }
+  /** Kitiems GRAFIKA-L failams (kaimynų sodai): list – { x, y, z (m), rot, s, k: 1 lapuotis / 0 eglė / 2 krūmas, c: T.Color }; grąžina InstancedMesh'us (nepridėtus). */
+  function plant(view, list) {
+    const lv = LVQ[view.gfxLevel] || LVQ.med, out = [], n = lv.cards, m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), sc = new T.Vector3(), ps = new T.Vector3();
+    [[1, () => treeGeo(1, n), () => [barkMat(), foliageMat('leaf', leafTex(), lv.wind)]], [0, () => treeGeo(0, n), () => [barkMat(), foliageMat('needle', needleTex(), lv.wind)]], [2, () => bushGeo(Math.round(n * 0.9)), () => foliageMat('leaf', leafTex(), lv.wind)]].forEach(([k, gf, mf]) => {
+      const L = list.filter((t) => t.k === k); if (!L.length) return;
+      const im = new T.InstancedMesh(gf(), mf(), L.length);
+      L.forEach((t, i) => { q.setFromAxisAngle(up, t.rot || 0); sc.set(t.s, t.s, t.s); ps.set(t.x, t.y, t.z); m4.compose(ps, q, sc); im.setMatrixAt(i, m4); im.setColorAt(i, t.c); });
+      im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      im.castShadow = view.gfxLevel !== 'low' && k !== 2; im.receiveShadow = true; im.frustumCulled = false;
+      if (im.castShadow) im.customDepthMaterial = depthMat(k === 0 ? needleTex() : leafTex());
+      Object.assign(im.userData, { sharedGeo: true, stage: 'ground', part: 'gl-gardens', glL: 1 });
+      out.push(im);
+    });
+    return out;
+  }
+  /** Šešėlio gylio medžiaga su alpha-test (lapų kortelių šešėliai – lapų forma, ne kvadratai). */
+  function depthMat(map) {
+    const k = 'depth' + map.uuid; if (MAT[k]) return MAT[k];
+    const m = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: 0.42, side: T.DoubleSide });
+    m.userData.cached = true; return (MAT[k] = m);
+  }
+
   /* ---------- miško pakeitimas ---------- */
   function collect(view) {
-    const out = [], old = view.root.children.filter((o) => o.isInstancedMesh && o.userData.part === 'env-forest');
+    const out = [], old = view.root.children.filter((o) => o.isInstancedMesh && o.userData.part === 'env-forest' && !o.userData.glL);
     const m4 = new T.Matrix4(), ps = new T.Vector3(), q = new T.Quaternion(), sc = new T.Vector3(), col = new T.Color();
     old.forEach((im) => {
       if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
@@ -238,17 +268,16 @@
       list.forEach((t, i) => { m4.compose(t.p, t.q, t.s); im.setMatrixAt(i, m4); im.setColorAt(i, t.c); });
       im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.castShadow = false; im.receiveShadow = view.gfxLevel !== 'low'; im.frustumCulled = false;
-      Object.assign(im.userData, { disposable: false, sharedGeo: shared, stage: 'ground', part });
+      Object.assign(im.userData, { disposable: false, sharedGeo: shared, stage: 'ground', part: 'env-forest', glL: part });
       view.root.add(im); view._glTrees.push(im);
     };
-    const n = lv.cards, wind = lv.wind;
-    // kamienas + lapai – viena geometrija su dviem grupėmis (žievė / lapai)
-    const tg = (kind) => { const k = 't' + kind + n; if (GEO[k]) return GEO[k]; const leaves = kind ? decidGeo(n) : conifGeo(n); const ib = leaves.index.array; let cut = 0; const pw = leaves.attributes.aw.array; for (let i = 0; i < ib.length; i += 6) { if (pw[ib[i]] > 0) break; cut = i + 6; } const g = leaves.clone(); g.clearGroups(); g.addGroup(0, cut, 0); g.addGroup(cut, ib.length - cut, 1); return (GEO[k] = g); };
+    const n = lv.cards, wind = lv.wind, tg = (kind) => treeGeo(kind, n);
     mk(groups.n1, tg(1), [barkMat(), foliageMat('leaf', leafTex(), wind)], 'gl-forest-near', true);
     mk(groups.n0, tg(0), [barkMat(), foliageMat('needle', needleTex(), wind)], 'gl-forest-near', true);
     mk(groups.f1, impGeo(1), foliageMat('imp1', impTex(1), false), 'gl-forest-far', true);
     mk(groups.f0, impGeo(0), foliageMat('imp0', impTex(0), false), 'gl-forest-far', true);
     mk(groups.b, bushGeo(Math.round(n * 0.9)), foliageMat('leaf', leafTex(), wind), 'gl-bushes', true);
+    if (N.GL.season) N.GL.season(view);
     view._glForest = { near: groups.n0.length + groups.n1.length, far: groups.f0.length + groups.f1.length, bushes: groups.b.length, cards: n };
   }
   P.rebuild = function (...a) {
@@ -266,5 +295,17 @@
   N.GL = N.GL || { hooks: [] };
   N.GL.hooks = N.GL.hooks || [];
   N.GL.hooks.push((view, now) => { U.uT.value = now / 1000; });
-  N.GL.trees = { build, LVQ };
+  /** Sezonas (kaip i-site.js setTime: p.site.time.season): pavasaris – šviesesni, ruduo – gelsvi / rusvi lapai, žiemą lapuočiai be lapų (lieka kamienas ir šakos). */
+  const SEAS = { spring: '#e6ffd0', summer: '#ffffff', autumn: '#f0a248', winter: '#ffffff' };
+  function season(s) {
+    Object.keys(MAT).forEach((k) => {
+      const m = MAT[k]; if (!m || !m.color) return;
+      if (k.startsWith('leaf') || k.startsWith('imp1')) {
+        if (s === 'autumn') m.color.setRGB(3.6, 1.15, 0.25, T.LinearSRGBColorSpace); else m.color.set(SEAS[s] || "#ffffff"); // ruduo: žalia × (3,6; 1,15; 0,25) → oranžinė / gelsva
+        m.visible = !(s === 'winter' && k.startsWith('leaf'));
+      }
+      if (k.startsWith('imp1') && s === 'winter') m.color.set('#9a8c7c');
+    });
+  }
+  N.GL.trees = { build, plant, LVQ, season };
 })();

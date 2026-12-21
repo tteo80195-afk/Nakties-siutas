@@ -1,11 +1,11 @@
 /* EKRANAS – išdėstymas ir sąsaja (sritis EKRANAS; stiliai – css/ekranas.css). Kitų modulių failų nekeičia: tik papildo jų API.
    1) Pradžia: fone – namo 3D vaizdas (img/ekranas-pradzia.jpg, programos atvaizdas), vienas aiškus pirmas pasirinkimas
-      „Rinktis šabloną“, kiti keliai – ramios nuorodos („Arba: …“), versija – kompaktiškas jungiklis.
-   2) 2D langelis: ne daugiau kaip ¼ 3D ploto (N.Shell.clamp), kampe; 3D zonose (Vidus, Išorė) ir stalčiuose
-      (Sąmata, Statyba, Dokumentai) – suskleistas; vartotojui išskleidus toje zonoje – paliekamas.
+      „Pradėti nuo šablono“ (grįžus – „Tęsti projektą“), kiti keliai – ramios nuorodos („Arba: …“), versija – kompaktiškas jungiklis.
+   2) 2D langelis: ne daugiau kaip ¼ 3D ploto (N.Shell.clamp), kampe; 3D zonose (Vidus, Išorė) ir Statyboje
+      – suskleistas (Sąmata, Dokumentai jo nejudina); vartotojui išskleidus toje zonoje – paliekamas.
       Kamera kadruoja namą LAISVOJE 3D dalyje: be 2D langelio ir be atidaryto stalčiaus (N.Shell.frame3d).
-   3) 3D mygtukų juosta: kamera, „Be stogo“, „Visas namas“, 2D – matomi; kiti (Dažyti, Inžinerija, saulė, foto, video,
-      360°, vaizdai ir t. t.) – meniu „Daugiau“ (meniu punktas spaudžia originalų mygtuką – modulių logika nekeičiama).
+   3) 3D mygtukų juosta: kamera, „Be stogo“, „Visas namas“, „Vaizdai“, 2D – matomi; kiti (Dažyti, Inžinerija, saulė, foto, video,
+      360° ir t. t.) – meniu „Daugiau“ (meniu punktas spaudžia originalų mygtuką – modulių logika nekeičiama).
    4) Dokumentai → rezultato santrauka: namo vaizdas, plotas, kaina intervalu, trukmė, svarbiausi pasirinkimai;
       failai – po „Atsisiųsti“ (N.App.panelDocs papildomas).
    API: N.Ekranas.frame(), N.Ekranas.summary(p) → {area, total, lo, hi, months, picks[]}, N.Ekranas.MAX_INSET (0,25). */
@@ -17,8 +17,8 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const phone = () => (N.Screens && N.Screens.phone ? N.Screens.phone() : innerWidth <= 700);
   const MAX_INSET = 0.25;
-  const FOLD = { in: 1, out: 1, build: 1, cost: 1, docs: 1 }; // zonos, kuriose 2D langelis suskleidžiamas
-  const KEEP = new Set(['v3cam', 'v3free', 'v3fig', 'v3cut', 'v3fit', 'v3big', 'ekMore']); // 3D juostoje lieka matomi
+  const FOLD = { in: 1, out: 1, build: 1 }; // 3D zonos ir Statyba – 2D langelis suskleidžiamas (Sąmata / Dokumentai jo nejudina – stalčius šalia)
+  const KEEP = new Set(['v3cam', 'v3free', 'v3fig', 'v3cut', 'v3fit', 'v3views', 'v3big', 'ekMore']); // 3D juostoje lieka matomi
 
   const E = (N.Ekranas = { MAX_INSET, FOLD, frame: () => frame3d() });
 
@@ -27,12 +27,12 @@
     const s = $('#start');
     if (!s) return;
     s.classList.add('ek-start');
+    s.classList.toggle('ek-cont', !!s.querySelector('.us-home .us-cont')); // grįžus – pagrindinis „Tęsti projektą“, šablonas – antrinis
     const ch = s.querySelector('.us-home .us-choices');
     if (ch && !ch.querySelector('.ek-or')) {
       const first = ch.querySelector('[data-act="templates"]');
       if (first) {
         first.classList.add('ek-pri');
-        const b = first.querySelector('b'); if (b) b.textContent = t('Rinktis šabloną');
         const or = document.createElement('span'); or.className = 'ek-or'; or.textContent = t('Arba:');
         first.after(or);
       }
@@ -88,13 +88,15 @@
         }
         let rects = [{ x0, y0, x1, y1 }];
         const C = $('#cv').getBoundingClientRect();
+        const drawer = x1 < W;
         if (Sh.ins && !Sh.ins.off && C.width > 0 && C.height > 0) {
           const iw = C.right - R.left + 8, ih = R.bottom - C.top + 8;
           rects = [{ x0: Math.max(x0, iw), y0, x1, y1 }, { x0, y0, x1, y1: Math.min(y1, H - ih) }];
         }
         const sc = (r) => { const w = r.x1 - r.x0, h = r.y1 - r.y0; return w > 80 && h > 80 ? Math.min(w / 1.5, h) : 0; }; // namas ~1,5 : 1
         const r = rects.reduce((a, b) => (sc(b) > sc(a) ? b : a));
-        if (sc(r) > 0) f = { dx: (r.x0 + r.x1) / 2 - W / 2, dy: (r.y0 + r.y1) / 2 - H / 2, w: (r.x1 - r.x0) * 0.86, h: (r.y1 - r.y0) * 0.86 }; // paraštė aplink namą
+        if (!drawer && (!Sh.ins || Sh.ins.off)) { v.setFrame(null); return null; } // niekas neuždengia – vaizdas per visą 3D (kaip anksčiau)
+        if (sc(r) > 0) f = { dx: (r.x0 + r.x1) / 2 - W / 2, dy: (r.y0 + r.y1) / 2 - H / 2, w: (r.x1 - r.x0) * 0.78, h: (r.y1 - r.y0) * 0.78 }; // paraštė aplink namą
       }
     }
     v.setFrame(f);
@@ -117,7 +119,7 @@
     const tx = (el.querySelector('span') || {}).textContent || '';
     let s = tx.trim() || el.getAttribute('aria-label') || el.title || el.textContent.trim();
     s = String(s).split(/\s[(–-]\s?|:\s|\.\s/)[0].trim();
-    return s.length > 34 ? s.slice(0, 32) + '…' : s;
+    return s.length > 48 ? s.slice(0, 46) + '…' : s;
   };
   function syncBar() {
     const bar = $('#v3 .v3bar');
@@ -127,9 +129,9 @@
       more = document.createElement('button');
       more.type = 'button'; more.id = 'ekMore'; more.className = 'vb vtx ek-more';
       more.setAttribute('aria-haspopup', 'true'); more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-controls', 'ekMorePop');
-      more.title = t('Daugiau 3D įrankių: dažyti, inžinerija, saulė, nuotraukos, video, 360°, vaizdai');
+      more.title = t('Daugiau 3D įrankių: dažyti, inžinerija, saulė, nuotraukos, video, 360°');
       more.innerHTML = `<span>${esc(t('Daugiau'))}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
-      more.addEventListener('click', (e) => { e.stopPropagation(); setMore(!E._moreOn); });
+      more.addEventListener('click', (e) => { e.stopPropagation(); setMore(!E._moreOn, e.detail === 0); }); // klaviatūra – fokusas į pirmą punktą
     }
     const big = $('#v3big');
     if (big && big.parentNode === bar) { if (more.nextElementSibling !== big) bar.insertBefore(more, big); } else if (more.parentNode !== bar) bar.appendChild(more);
@@ -143,7 +145,7 @@
     const simple = document.body.classList.contains('v-simple');
     return [...bar.querySelectorAll(':scope > .ek-hid')].filter((el) => !el.hidden && !el.disabled && !(simple && el.classList.contains('builder-only')) && (el.matches('button,[role=button]') || el.querySelector('button')));
   }
-  function setMore(on) {
+  function setMore(on, kb) {
     E._moreOn = !!on;
     const more = $('#ekMore');
     if (more) more.setAttribute('aria-expanded', String(!!on));
@@ -171,7 +173,7 @@
     pop.style.left = Math.max(8, Math.min(M.left - V.left, V.width - 268)) + 'px';
     pop.style.top = M.bottom - V.top + 6 + 'px';
     pop.hidden = false;
-    const f = pop.querySelector('.ek-mi'); if (f) f.focus({ preventScroll: true });
+    const f = kb && pop.querySelector('.ek-mi'); if (f) f.focus({ preventScroll: true });
   }
 
   /* ---------- 4) Rezultato santrauka (Dokumentai) ---------- */
@@ -195,27 +197,18 @@
     const rooms = (p.rooms || []).filter((r) => !(N.isOutdoor && N.isOutdoor(r)));
     const lv = (p.levels || []).filter((l) => (p.rooms || []).some((r) => r.level === l.idx && !(N.isOutdoor && N.isOutdoor(r))));
     const up = lv.filter((l) => l.idx >= 0).length, dn = lv.filter((l) => l.idx < 0).length;
-    const beds = rooms.filter((r) => /bed|miegam/i.test(String(r.type || '') + ' ' + String(r.name || ''))).length;
+    const beds = rooms.filter((r) => /^(bedroom|kids|guest)$|miegam/i.test(String(r.type || '')) || /miegam/i.test(String(r.name || ''))).length;
     const picks = [];
     picks.push([t('Aukštai'), up + (dn ? ' + ' + t('rūsys') + (dn > 1 ? ' ×' + dn : '') : '')]);
     picks.push([t('Patalpos'), rooms.length + (beds ? ' · ' + t('miegamieji') + ' ' + beds : '')]);
-    const nm = (o) => (o && (o.name || o.label || o.title)) || '';
-    try {
-      const rf = p.roof || {};
-      const rn = (N.ROOF_TYPES && N.ROOF_TYPES[rf.type] && nm(N.ROOF_TYPES[rf.type])) || (N.RoofUI && N.RoofUI.name ? N.RoofUI.name(rf.type) : '') || rf.type;
-      if (rn) picks.push([t('Stogas'), String(rn)]);
-    } catch (e) { /* nėra */ }
-    try {
-      const fc = D && D.facade ? D.facade : null;
-      const fn = fc && (fc.name || (fc.main && fc.main.name) || fc.label);
-      if (fn) picks.push([t('Fasadas'), String(fn)]);
-    } catch (e) { /* nėra */ }
-    try {
-      const w = p.wallType || (p.struct && p.struct.wall) || (p.structure && p.structure.wall) || null;
-      const wn = w && ((N.WALL_TYPES && N.WALL_TYPES[w] && nm(N.WALL_TYPES[w])) || (typeof w === 'string' ? w : nm(w)));
-      if (wn) picks.push([t('Sienos'), String(wn)]);
-    } catch (e) { /* nėra */ }
-    if (p.site && (p.site.w || p.site.area)) { const sa = p.site.area || (p.site.w && p.site.h ? (p.site.w * p.site.h) / 1e4 : 0); if (sa > 1) picks.push([t('Sklypas'), Math.round(sa) + ' m²']); }
+    const M = N.MAT || {}, ex = p.exterior || {}, rf = p.roof || {};
+    const mn = (id) => (id && M[id] && M[id].name) || '';
+    const rt = N.ROOF_TYPES && N.ROOF_TYPES[rf.type] ? N.ROOF_TYPES[rf.type].name : '';
+    if (rt) picks.push([t('Stogas'), t(rt) + (mn(rf.cover) ? ' · ' + t(mn(rf.cover)) : '')]);
+    if (mn(ex.facade)) picks.push([t('Fasadas'), t(mn(ex.facade)) + (mn(ex.accent) ? ' + ' + t(mn(ex.accent)).toLowerCase() : '')]);
+    const wl = N.STRUCTURES ? N.STRUCTURES[ex.structure || 'SIE-01'] : '';
+    if (wl) picks.push([t('Sienos'), t(wl)]);
+    if (p.site && p.site.w > 0 && p.site.d > 0) { const sa = (p.site.w * p.site.d) / 1e4; picks.push([t('Sklypas'), (N.fmtN ? N.fmtN(sa / 100, 1) : (sa / 100).toFixed(1)) + ' ' + t('a') + ' (' + Math.round(sa) + ' m²)']); }
     return { area, total, lo, hi, months, m90, picks, name: p.name || t('Mano namas') };
   };
   function shotOf(A) {
@@ -246,7 +239,7 @@
         <div><span>${esc(t('Statybos trukmė'))}</span><b>${esc(dur)}</b></div>
       </div>
       <dl class="ek-picks">${S.picks.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-      <div class="ek-act"><button class="btn pri" data-act="docsave">${esc(t('Išsaugoti'))}</button><button class="btn" data-act="docvers">${esc(t('Palyginti variantus'))}</button><button class="btn" data-act="xlsx" title="${esc(t('Excel: sąmata, kiekiai (pirkinių sąrašas), etapai'))}">${esc(t('Sąmata ir pirkinių sąrašas'))}</button></div>
+      <div class="ek-act doc-top" data-doctop="1"><button class="btn pri" data-act="docsave">${esc(t('Išsaugoti'))}</button><button class="btn" data-act="docvers">${esc(t('Palyginti variantus'))}</button><button class="btn" data-act="xlsx" title="${esc(t('Excel: sąmata, kiekiai (pirkinių sąrašas), etapai'))}">${esc(t('Sąmata ir pirkinių sąrašas'))}</button></div>
     </section>`;
   }
   const fmtM = (m) => (N.fmtMonths ? N.fmtMonths(m) : (+m).toFixed(1).replace('.', ','));
@@ -254,13 +247,18 @@
     const A = N.App;
     if (!A || !A.panelDocs || A._ekDocs) return;
     A._ekDocs = true;
+    if (A.setStep) { // ta pati zona dar kartą (pvz. „Vidus“ būnant Viduje): P setStep išskleidžia, zona nesikeičia – sinchronizuojama čia
+      const step0 = A.setStep;
+      A.setStep = function () { const r = step0.apply(this, arguments); try { syncFold(); reframe(); } catch (e) { console.warn('EKRANAS setStep', e); } return r; };
+    }
     const docs0 = A.panelDocs;
     A.panelDocs = function () {
-      const base = docs0.apply(this, arguments);
-      let sum = '';
+      let base = docs0.apply(this, arguments), sum = '';
       try { sum = summaryHTML(this); } catch (e) { console.warn('EKRANAS santrauka', e); sum = ''; }
       if (!sum) return base;
+      base = base.replace(/<div class="doc-top"[^>]*>[\s\S]*?<\/div>/, ''); // veiksmai – santraukoje (vienas pirkinių sąrašo mygtukas, D11)
       setTimeout(() => {
+        document.querySelectorAll('#pb details.ek-dl button:not([aria-label])').forEach((b) => { const tx = b.textContent.replace(/\s+/g, ' ').trim(); if (tx) b.setAttribute('aria-label', tx); }); // suskleistame sąraše – pavadinimas ir be matomo teksto
         const el = document.querySelector('#pb [data-ekimg]');
         if (!el) return;
         const url = shotOf(this);
@@ -292,7 +290,16 @@
     };
     hook();
     document.addEventListener('click', (e) => { if (E._moreOn && !e.target.closest('#ekMorePop,#ekMore')) setMore(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && E._moreOn) { setMore(false); const m = $('#ekMore'); if (m) m.focus(); } });
+    document.addEventListener('keydown', (e) => {
+      if (!E._moreOn) return;
+      if (e.key === 'Escape') { setMore(false); const m = $('#ekMore'); if (m) m.focus(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { // rodyklės – po meniu punktus
+        const it = [...document.querySelectorAll('#ekMorePop .ek-mi')]; if (!it.length) return;
+        e.preventDefault();
+        const i = it.indexOf(document.activeElement), n = e.key === 'ArrowDown' ? (i + 1) % it.length : (i <= 0 ? it.length - 1 : i - 1);
+        it[n].focus();
+      }
+    });
     window.addEventListener('resize', () => { if (E._moreOn) setMore(false); });
     // N.Shell / N.App gali būti paruošti vėliau
     let n = 0;

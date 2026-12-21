@@ -51,6 +51,8 @@
         float wp = fbm(q * 0.45 + vec2(7.3, 2.9), 3.0);
         vec2 qw = q + vec2(3.1, 1.7) + 1.45 * wp;
         float n = fbm(qw, oc);
+        // kraštų erozija smulkiu triukšmu (Vid. / Aukšta) – „kamuoliniai“ kraštai vietoj suliejimų
+        if (uQ > 0.5) { float er = fbm(qw * 3.7 + vec2(wind.y * 3.0, 1.3), 3.0); n -= (1.0 - smoothstep(0.45, 0.75, n)) * (er - 0.45) * 0.22; }
         float thr = 0.58 - 0.24 * clouds;
         cov = smoothstep(thr, thr + 0.07, n) * smoothstep(0.0, 0.09, h);
         if (cov > 0.002) {
@@ -65,11 +67,17 @@
           vec3 cc = mix(shadowC, litC, lit);
           cc *= mix(vec3(1.0), sunCol, 0.25 + 0.4 * glow * 0.4);
           cc += sunCol * glow * pow(sd, 9.0) * (1.0 - thick) * 0.8; // sidabrinis kraštas
-          cc *= mix(1.0, 0.13, night);
+          cc = mix(cc, mix(top, hor, 0.5) * 0.55 + sunCol * glow * 0.6 * pow(sd, 6.0), night * 0.92); // naktį – tamsūs, mėnulio pusėje šviesesni kraštai
           float hz = smoothstep(0.0, 0.22, h);
           cc = mix(mix(hor, cc, 0.45), cc, hz); // prie horizonto – miglotesni
           c = mix(c, cc, cov * 0.96);
         }
+      }
+      // žvaigždės (naktį, ne už debesų)
+      if (night > 0.3 && h > 0.0) {
+        vec2 sq = d.xz / (h + 0.35) * 220.0; vec2 si = floor(sq); float sr = h21(si);
+        float st = step(0.985, sr) * smoothstep(0.42, 0.05, length(fract(sq) - 0.5)) * (0.4 + 0.6 * h21(si + 7.0)) * (0.75 + 0.25 * sin(uT * 2.0 + sr * 60.0));
+        c += vec3(0.85, 0.9, 1.0) * st * smoothstep(0.3, 0.9, night) * smoothstep(0.0, 0.15, h) * (1.0 - cov) * 1.4;
       }
       if (sunDisc > 0.0) c = mix(c, sunCol * sunDisc, smoothstep(0.99975, 0.99987, sdr) * (1.0 - cov));
       c += (h21(gl_FragCoord.xy + fract(uT)) - 0.5) / 255.0;
@@ -81,9 +89,9 @@
   function upgrade(view) {
     if (N.GL_DANGUS_OFF || !view.sky || !view.sky.material || !view.sky.material.uniforms) return false;
     const m = view.sky.material, u = m.uniforms;
-    if (m.userData.gl === 1) return true;
+    if (m.userData.glL === 1) return true;
     u.uT = { value: 0 }; u.uQ = { value: LV[view.gfxLevel] != null ? LV[view.gfxLevel] : 1 };
-    m.fragmentShader = FS; m.userData.gl = 1; m.needsUpdate = true;
+    m.fragmentShader = FS; m.userData.glL = 1; m.needsUpdate = true;
     return true;
   }
   /** Migla pagal lygį: Žema – tiesinė 90–520 m, Vidutinė / Aukšta – eksponentinė (tolis tolygiai į horizontą). */
@@ -115,10 +123,13 @@
     if (u && u.uT) { const dt = Math.min(0.1, Math.max(0, (now - (this._glSkyT || now)) / 1000)); u.uT.value += dt; }
     this._glSkyT = now;
     if (N.GL && N.GL.frame) N.GL.frame(this, now);
-    return rm0.apply(this, arguments);
+    try { return rm0.apply(this, arguments); } finally { if (N.GL && N.GL.post) N.GL.post(this); }
   };
   // bendras kas-kadro kabliukas kitiems GRAFIKA-L failams (žolė, vėjas): N.GL.hooks.push((view, now) => …)
   N.GL = N.GL || { hooks: [] };
+  // N.GL.after – po realaus laiko kadro (pvz. žolė paslepiama, kad jos nematytų nuotraukų / kelių spindulių sekimo keliai)
+  N.GL.after = N.GL.after || [];
+  N.GL.post = (view) => { for (const f of N.GL.after) { try { f(view); } catch (e) { console.error('GRAFIKA-L po kadro', e); } } };
   N.GL.frame = (view, now) => { for (const f of N.GL.hooks) { try { f(view, now); } catch (e) { console.error('GRAFIKA-L kadras', e); } } };
   N.GL.sky = { upgrade, fog };
 })();

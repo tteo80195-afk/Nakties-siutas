@@ -116,7 +116,7 @@
       for (const sp of p.supports || []) {
         if (sp.kind !== 'column' || sp.level !== li) continue;
         const cx = sp.x != null ? sp.x : sp.a && sp.a[0], cy = sp.y != null ? sp.y : sp.a && sp.a[1];
-        if (isFinite(cx) && isFinite(cy)) boxes.push({ c: [cx, cy], u: [1, 0], hw: 9, hd: 9, id: sp.id });
+        if (isFinite(cx) && isFinite(cy)) boxes.push({ c: [cx, cy], u: [1, 0], hw: 9, hd: 9, id: sp.id, top: 9999 });
       }
       for (const it of p.items) {
         if (it.level !== li || !N.ITEMS[it.cat] || N.ITEMS[it.cat].stairs !== 'straight') continue;
@@ -126,7 +126,9 @@
       }
       // Kokybė: į laiptų angą viršutiniame aukšte iš šono neįkrentama – angos kraštinės (išskyrus tą, prie kurios laiptai baigiasi) yra sienos
       for (const it of p.items) {
-        if (it.level !== li - 1 || !N.ITEMS[it.cat] || !N.ITEMS[it.cat].stairs) continue;
+        if (it.level !== li - 1 || !N.ITEMS[it.cat] || !N.ITEMS[it.cat].stairs || N.ITEMS[it.cat].stairs === 'spiral') continue; // sraigtiniai – išėjimas angos viduje (ne prie krašto): angos kraštai jų neužtveria (regresija 79b4e92)
+        // sukrauti laiptai (šio aukšto laiptai aukštyn stovi toje pačioje angoje) – kraštų nėra, kitaip užtveriama jų apačia (regresija miesto-3)
+        { const d0 = N.itemDims(it), bx = G.bbox(G.itemPts(it, d0.w, d0.d)); if (p.items.some((q) => q !== it && q.level === li && N.ITEMS[q.cat] && N.ITEMS[q.cat].stairs && (() => { const dq = N.itemDims(q), bq = G.bbox(G.itemPts(q, dq.w, dq.d)); return Math.min(bx.x1, bq.x1) - Math.max(bx.x0, bq.x0) > 20 && Math.min(bx.y1, bq.y1) - Math.max(bx.y0, bq.y0) > 20; })())) continue; }
         const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a);
         const P = (lx, ly) => [it.x + lx * ux - ly * uy, it.y + lx * uy + ly * ux];
         const cs = [P(-dd.w / 2, -dd.d / 2), P(dd.w / 2, -dd.d / 2), P(dd.w / 2, dd.d / 2), P(-dd.w / 2, dd.d / 2)];
@@ -134,13 +136,19 @@
         for (let k = 0; k < 4; k++) {
           const A = cs[k], B = cs[(k + 1) % 4];
           if (top && G.proj(A, B, top).d < Math.min(dd.w, dd.d) * 0.45) continue; // išėjimo kraštinė
-          segs.push({ a: A, b: B, r: 2, stairSide: true });
+          // paskutinės ~1,1 m prie viršaus – atvira (nulipama ir į šoną; laiptai prie sienos – kitaip išeiti negalima, regresija)
+          if (!top) { segs.push({ a: A, b: B, r: 2, stairSide: true }); continue; }
+          const L = G.dist(A, B), far = (t) => G.dist([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], top) > 110;
+          let run = null;
+          for (let i = 0; i <= 20; i++) { const t = i / 20, ok = far(t); if (ok && run == null) run = t; if ((!ok || i === 20) && run != null) { const t1 = ok ? t : (i - 1) / 20; if ((t1 - run) * L > 20) segs.push({ a: [A[0] + (B[0] - A[0]) * run, A[1] + (B[1] - A[1]) * run], b: [A[0] + (B[0] - A[0]) * t1, A[1] + (B[1] - A[1]) * t1], r: 2, stairSide: true }); run = null; } }
         }
       }
       // Kokybė: pro sklypo tvorą neišeinama (1 aukštas / žemė)
       if (li === 0 && p.site && p.site.w > 0 && p.site.d > 0) {
-        const S = p.site, c4 = [[S.x, S.y], [S.x + S.w, S.y], [S.x + S.w, S.y + S.d], [S.x, S.y + S.d]];
-        for (let k = 0; k < 4; k++) segs.push({ a: c4[k], b: c4[(k + 1) % 4], r: 5, fence: true });
+        const S = p.site;
+        let c4 = null; try { c4 = N.Apsaugos && N.Apsaugos.sitePoly ? N.Apsaugos.sitePoly(p) : null; } catch (e) { c4 = null; } // tikras sklypo kontūras (kadastras), kitaip – stačiakampis
+        if (!c4 || c4.length < 3) c4 = [[S.x, S.y], [S.x + S.w, S.y], [S.x + S.w, S.y + S.d], [S.x, S.y + S.d]];
+        for (let k = 0; k < c4.length; k++) segs.push({ a: c4[k], b: c4[(k + 1) % c4.length], r: 5, fence: true });
       }
       // Kitų sričių kliūtys (Aplinka – tvoros, vartai; Vidus – turėklai): N.WALK_OBST.push((p, li) => ({ segs: [{ a:[x,y], b:[x,y], r }], boxes: [{ c, u, hw, hd }] }))
       //   segs – plonos kliūtys (r – pusė storio, cm); boxes – stačiakampės (centras, kryptis u, pusės pločio / gylio). Klaida vienoje – kitos veikia.
@@ -444,6 +452,8 @@
       this.p = p;
       // E2: kitas projektas – figūrėlė iš ankstesnio nerodoma (atšaukimas – tas pats projektas, figūrėlė lieka)
       if (first && p && this._pid !== p.id && this.mode !== 'walk') { this.walk.placed = false; this.walk.path = null; }
+      // kitas projektas vaikštant – ankstesnio namo aukštis / vieta netinka (sukrautų laiptų paieška imdavo pasenusį aukštį): perstatoma po statybos
+      if (first && p && this._pid && this._pid !== p.id && this.mode === 'walk') { this.walk.path = null; this.walk.fy = 0; this.walk.level = 0; this._lastFl = null; this._replace = true; }
       this._pid = p ? p.id : null;
       if (p) {
         const d = p.daylight || {};
@@ -482,6 +492,7 @@
       this._clearRoot();
       try { this.ctx = buildScene(this.p, this.root); } catch (e) { console.error('3D rebuild', e); this.ctx = { pick: new Map(), ownMats: [] }; }
       try { this.wd = walkData(this.p); } catch (e) { console.error(e); this.wd = new Map(); }
+      if (this._replace && this.mode === 'walk') { this._replace = false; try { this.walkStart(); } catch (e) { console.warn('walkStart', e); } }
       if (ITEM_CACHE.size > 400) ITEM_CACHE.clear();
       this._fitSun();
       safe(() => this._collectLamps(), 'šviestuvai');
@@ -775,9 +786,11 @@
       const wd = this.wd && this.wd.get(level);
       // Kokybė (miesto-3): sukrautuose laiptuose (U virš U) tame pačiame plane yra ir laiptai aukštyn iš šio aukšto, ir laiptai žemyn iš
       // apatinio – imamas tas, kurio pakopa arčiausiai dabartinio aukščio (ref = w.fy), ne pirmas pasitaikęs (anksčiau nulipti nepavykdavo)
-      if (ref == null) ref = this.walk && this.walk.level === level ? this.walk.fy : z;
+      // ref nenurodytas (paieškos, testai, padėjimas) – kaip anksčiau: pirmiausia šio aukšto laiptai (regresija: sraigtiniai / U „įstrigdavo“ 1,94 m,
+      // nes buvo imamas pasenęs figūros aukštis); judant (_walkStep / _walkTry) perduodamas ref = w.fy
+      if (ref == null) ref = this.walk && this.walk.level === level ? this.walk.fy : z; // kaip 8958100 (Kokybė: U ir sraigtiniai žali); pasenusį aukštį pašalina setProject (figūra perstatoma)
       let best = null;
-      const take = (c) => { if (!best || Math.abs(c.y - ref) < Math.abs(best.y - ref)) best = c; };
+      const take = (c) => { if (!best || (ref != null && Math.abs(c.y - ref) < Math.abs(best.y - ref))) best = c; };
       if (wd) for (const it of wd.stairs) {
         const t = stairProgress(it, [x, y]);
         if (t == null) continue;
@@ -875,7 +888,7 @@
           moved = true;
         }
       } else w.body = w.yaw;
-      const tf = w.tfy != null ? w.tfy : this._floorAt(w.x, w.y, w.level).y;
+      const tf = w.tfy != null ? w.tfy : this._floorAt(w.x, w.y, w.level, w.fy).y;
       if (Math.abs(tf - w.fy) > 0.001) { w.fy += (tf - w.fy) * Math.min(1, dt * 12); moved = true; }
       else w.fy = tf;
       if (w.level > lv0) { this._stairTop(false, !!(f || s)); w.topChk = 3; } // einant (klavišai) – nesukama dar laiptuose (kitaip įeinama į angos kraštą) // J5: užlipus – žvilgsnis į laisvą pusę, ne į sieną
@@ -918,7 +931,7 @@
       if (here) o = [w.x, w.y]; else w.topO = o;
       const free = (a, d) => this._clearPath(o, [o[0] + Math.cos(a) * d, o[1] + Math.sin(a) * d], w.level, R);
       const reach = (a) => { let d = 0; while (d < 320 && free(a, d + 20)) d += 20; return d; };
-      if (dry || reach(w.yaw) >= 200) return;
+      if (dry || reach(w.yaw) >= (here ? 280 : 200)) return; // nulipus – priekyje turi likti ≥ 2,8 m (einama toliau)
       // laisviausia kryptis (iki 3,2 m), mažesnis posūkis – geriau
       let best = null;
       // atgal laiptais žemyn nesukama (anga – ne laisva vieta)
@@ -990,7 +1003,7 @@
       // V1: joks stūmimas (pvz. iš baldo prie sienos) negali perkelti per sienos ašį
       const wd = this.wd && this.wd.get(w.level);
       if (wd && wd.segs.some((sg) => !(sg.door && this._openDoors && this._openDoors.has(sg.door)) && segDist([w.x, w.y], [nx, ny], sg.a, sg.b) < 0.5)) return false;
-      const fl = this._floorAt(nx, ny, w.level);
+      const fl = this._floorAt(nx, ny, w.level, w.fy);
       if (fl.y - w.fy >= 0.6) return false;
       if (w.path && fl.level !== w.level) return false; // V3: maršrutu į kitą aukštą neužlipama netyčia
       const d = Math.hypot(nx - w.x, ny - w.y);
@@ -1195,15 +1208,17 @@
         if (Math.abs(best.dy - t3.off.dy) + Math.abs(best.de - t3.off.de) > 0.01) busy = true;
         const dir = mk(t3.off.dy, t3.off.de);
         const ok = this._thirdFree(piv, dir, want, w.level);
-        // pritraukiama iškart (sienos nepereina), atsitraukiama pamažu (~0,4 s)
-        if (ok < t3.cur) t3.cur = ok;
-        else { t3.cur += (ok - t3.cur) * (1 - Math.exp(-dt * 4)); if (ok - t3.cur > 0.01) busy = true; }
-        // N4 / sprintas A: labai ankšta – SKLANDUS perėjimas į pirmo asmens vaizdą (t3.fpk 0…1, su histereze), atsiradus vietai – atgal
+        // kritikas 31 (kamera): kampas pastebimas iš anksto (kryptys ±0,2 rad) – pritraukiama ne greičiau kaip 10 m/s, atgal – lėtai (~0,6 s);
+        // tik jei kamera jau būtų sienoje (daugiau nei 5 cm už laisvo atstumo) – iškart iki laisvo
+        const okA = Math.min(ok, this._thirdFree(piv, mk(t3.off.dy + 0.2, t3.off.de), want, w.level) + 0.15, this._thirdFree(piv, mk(t3.off.dy - 0.2, t3.off.de), want, w.level) + 0.15);
+        if (okA < t3.cur) { t3.cur = Math.max(okA, t3.cur - 10 * dt); if (t3.cur > ok + 0.05) t3.cur = ok; busy = true; }
+        else { t3.cur = Math.min(okA, t3.cur + 2 * dt); if (okA - t3.cur > 0.01) busy = true; } // atgal lėtai (~2 m/s)
+        // ankštai – vaizdas iš viršaus (t3.fpk, 52f1bed logika: tolygiai pagal laisvą atstumą – be 1↔3 perjunginėjimo)
         t3.fpk = t3.fpk || 0;
-        const fpWant = ok < 0.55 ? 1 : ok > 0.8 ? 0 : t3.fpk > 0.5 ? 1 : 0;
-        t3.fpk += (fpWant - t3.fpk) * (1 - Math.exp(-dt * 7));
+        const fpWant = N.clamp((0.95 - ok) / 0.4, 0, 1);
+        t3.fpk += (fpWant - t3.fpk) * (1 - Math.exp(-dt * (fpWant > t3.fpk ? 16 : 5)));
         if (Math.abs(fpWant - t3.fpk) < 0.004) t3.fpk = fpWant; else busy = true;
-        t3.fp = t3.fpk > 0.5;
+        t3.fp = t3.fp ? t3.fpk > 0.3 : t3.fpk > 0.6; // histerezė – be 1↔3 blaškymosi
         // per petį: kamera ir taikinys pastumti į šoną (w.shoulder: 1 – dešinė, −1 – kairė; Q – sukeisti), ne per sieną
         const sh = w.shoulder || 1, rgt = new T.Vector3(-Math.sin(w.yaw) * sh, 0, Math.cos(w.yaw) * sh);
         const shFree = this._thirdFree(piv, rgt, 0.45, w.level);
@@ -1211,22 +1226,27 @@
         const shWant = Math.max(0, Math.min(0.38, shFree - 0.08)) * N.clamp(t3.cur / 1.2, 0, 1) * sh;
         t3.sh += (shWant - t3.sh) * (1 - Math.exp(-dt * 6)); if (Math.abs(shWant - t3.sh) > 0.003) busy = true;
         const shV = new T.Vector3(-Math.sin(w.yaw), 0, Math.cos(w.yaw)).multiplyScalar(t3.sh);
-        c.position.copy(piv).addScaledVector(dir, t3.cur).add(shV);
+        // kamera nuo pastumto (per petį) taško: jei taip atsitrenktų į sieną – priartinama (kitaip ji atsidurtų už sienos)
+        const pivS = piv.clone().add(shV), okS = Math.abs(t3.sh) > 0.01 ? this._thirdFree(pivS, dir, t3.cur, w.level) : t3.cur;
+        c.position.copy(pivS).addScaledVector(dir, Math.min(t3.cur, okS));
         // vertikaliai: name – tarp grindų ir lubų, lauke – virš žemės
         const ci = flat && this._insideAt(c.position.x * 100, c.position.z * 100, w.level);
         const ceilC = M(N.levelZ(this.p, w.level) + L.height);
         if (ci) c.position.y = N.clamp(c.position.y, M(N.levelZ(this.p, w.level)) + 0.25, ceilC - 0.3);
         else if (w.level === 0) c.position.y = Math.max(c.position.y, GY(this.p, c.position.x * 100, c.position.z * 100) + 0.3);
         // labai arti (figūrėlė prie sienos) – žiūrima pro figūrėlę į priekį (ji tada permatoma, e2-figura.js)
-        const near = N.clamp(1 - t3.cur / 0.6, 0, 1);
+        const near = N.clamp(1 - t3.cur / 0.6, 0, 1) * (1 - N.clamp(t3.fpk * 2, 0, 1));
         // pritraukta kamera (durys, siauras holas) – žiūrima žemiau (į krūtinę), kad kadre liktų visas veikėjas, ne tik galva
         let tgt = piv.clone().addScaledVector(shV, 0.6); tgt.y -= 0.5 * N.clamp(1 - t3.cur / 1.8, 0, 1);
         if (near > 0) tgt = tgt.add(new T.Vector3(Math.cos(w.yaw), -0.25, Math.sin(w.yaw)).multiplyScalar(near * 1.5 + 0.01));
-        if (t3.fpk > 0) { // pirmo asmens akys ir žvilgsnis – maišoma pagal fpk
-          const eye = new T.Vector3(M(w.x), Math.min(w.fy + H * 0.93, ceil - 0.12), M(w.y)), cp = Math.cos(w.pitch);
-          const look = eye.clone().add(new T.Vector3(Math.cos(w.yaw) * cp, Math.sin(w.pitch), Math.sin(w.yaw) * cp));
+        if (t3.fpk > 0) { // ankštai (BAIGTA 3: veikėjas visada matomas) – kamera sklandžiai pakyla virš galvos ir šiek tiek už nugaros, žiūri žemyn į veikėją
+          const fx = Math.cos(w.yaw), fz = Math.sin(w.yaw);
+          let bk = 0.25; if (!this._clearPath([w.x, w.y], [w.x - fx * 40, w.y - fz * 40], w.level, 12)) bk = 0.05;
+          const top = Math.min(w.fy + H + 0.55, (Number.isFinite(ceil) ? ceil : w.fy + H + 0.8) - 0.12);
+          const over = new T.Vector3(M(w.x) - fx * bk, top, M(w.y) - fz * bk);
+          const look = new T.Vector3(M(w.x) + fx * 0.6, w.fy + 0.55, M(w.y) + fz * 0.6);
           const k = t3.fpk * t3.fpk * (3 - 2 * t3.fpk);
-          c.position.lerp(eye, k); tgt.lerp(look, k);
+          c.position.lerp(over, k); tgt.lerp(look, k);
         }
         c.lookAt(tgt);
         // bėgant – platesnis matymo kampas (greičio pojūtis), sklandžiai

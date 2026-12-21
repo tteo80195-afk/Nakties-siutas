@@ -68,8 +68,10 @@
 }
 @media (max-width:1499px){#main .v3bar #v3fit>.ek-l{display:none}}
 /* atidarytas stalčius – kameros mygtukai tik piktogramos, kad juosta tilptų vienoje eilutėje */
-@media (min-width:701px) and (max-width:1800px){
+@media (min-width:701px) and (max-width:1400px){
   body[data-drawer] #main #v3cam .vb>span{display:none}
+}
+@media (min-width:701px) and (max-width:1800px){
   body[data-drawer] #main .v3bar #v3cut>span,body[data-drawer] #main .v3bar #v3fit>.ek-l{display:none!important}
 }
 .ek-mpop{position:absolute;z-index:6;width:260px;max-height:calc(100% - 64px);overflow:auto;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 12px 32px var(--shadow)}
@@ -97,7 +99,7 @@
 #pb .ek-kpi .ek-k-pr{grid-column:1/-1;order:-1;background:var(--blue);color:#fff}
 #pb .ek-kpi .ek-k-pr span,#pb .ek-kpi .ek-k-pr small{color:color-mix(in srgb,#fff 80%,transparent)}
 #pb .ek-kpi .ek-k-pr b{font-size:22px}
-#pb .ek-picks{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+#pb .ek-picks{margin:0;display:grid;grid-template-columns:1fr;gap:0}
 #pb .ek-picks>div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);min-width:0}
 #pb .ek-picks dt{color:var(--mut);font-size:13px}
 #pb .ek-picks dd{margin:0;font-weight:600;font-size:13px;text-align:right;overflow-wrap:anywhere}
@@ -119,3 +121,19 @@
 #pstrip{gap:18px}
 #pstrip .ps-i+.ps-i{padding-left:16px;border-left:1px solid var(--line)}
 #pstrip .ps-i>b{overflow:hidden;text-overflow:ellipsis}
+/* antraštė: „Kur esu · aukštas · kambarys“ nenukerpamas (U4) – vietą atiduoda prekės ženklo tekstas ir versijos jungiklio paraštės */
+@media (min-width:1251px){#hdr .where{flex:none;min-width:auto}#hdr .whereb{max-width:none}#hdr .whereb .crumb{flex:none;max-width:none}}
+@media (max-width:2000px){#hdr .brand .bt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (min-width:1251px) and (max-width:1700px){#hdr .us-ver button{padding:0 9px}#hdr .hr{gap:2px}}
+/* grįžus: vienas pagrindinis – „Tęsti projektą“; „Rinktis šabloną“ – antrinis (rėmelis) */
+#start.ek-start .us-cont{flex-direction:column;align-items:flex-start;gap:8px;padding:0;background:none}
+#start.ek-start .us-cont .us-contb{min-height:56px;padding:0 24px;font-size:18px;font-weight:600;border-radius:var(--r-lg,16px);box-shadow:0 10px 28px color-mix(in srgb,var(--blue) 30%,transparent)}
+#start.ek-start .us-cont .mu{font-size:13px}
+#start.ek-start.ek-cont .us-choices>.us-card.ek-pri{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;padding:14px 20px}
+#start.ek-start.ek-cont .us-choices>.us-card.ek-pri svg{stroke:var(--blue);width:36px;height:36px}
+#start.ek-start.ek-cont .us-choices>.us-card.ek-pri b{font-size:18px}
+#start.ek-start.ek-cont .us-choices>.us-card.ek-pri span{color:var(--mut)}
+#start.ek-start.ek-cont .us-choices>.us-card.ek-pri::after{color:var(--blue)}
+#start.ek-start.ek-cont .us-choices>.us-card.ek-pri:hover{border-color:var(--blue)}
+/* pradžios ekrane užuominos ir parinktys po juo nerodomos */
+body:has(#start:not([hidden])) #bottom{visibility:hidden}

@@ -1,12 +1,12 @@
 {
- "total": 273951.05,
+ "total": 273953.59,
  "stages": {
   "facade": 17336.83,
   "found": 11157.48,
   "furniture": 16370.53,
   "interior": 62976.43,
   "landscape": 22257.6,
-  "mep": 40465.09,
+  "mep": 40467.63,
   "openings": 10247.11,
   "prep": 9086,
   "roof": 53143.33,
@@ -90,7 +90,7 @@
   "mep:ELE-06": 3,
   "mep:ELE-21": 1,
   "mep:ELE-23": 2,
-  "mep:ELE-40": 256,
+  "mep:ELE-40": 257,
   "mep:ELE-41": 399,
   "mep:ELE-42": 32,
   "mep:ELE-43": 10,

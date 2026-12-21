@@ -55,7 +55,9 @@ const N1 = () => {
       const pts = kind === '0 m²' ? [[big.pts[0][0], big.pts[0][1]], [big.pts[0][0] + 300, big.pts[0][1]], [big.pts[0][0] + 600, big.pts[0][1]]] : big.pts.map((q) => q.slice());
       const id = N.uid('r'); p.rooms.push({ id, level: 0, type: 'bedroom', name: 'Fuzz', pts });
       N.App.commit(); await new Promise((r) => setTimeout(r, 450));
-      const stays = N.App.p.rooms.some((r) => r.id === id);
+      const me = N.App.p.rooms.find((r) => r.id === id), bb0 = G.bbox(big.pts);
+      // liko ir vis dar persidengia (perstūmimas šalia su paaiškinimu = atmesta)
+      const stays = !!me && G.absArea(me.pts) > 1e3 && (() => { const b = G.bbox(me.pts); return Math.min(b.x1, bb0.x1) - Math.max(b.x0, bb0.x0) > 20 && Math.min(b.y1, bb0.y1) - Math.max(b.y0, bb0.y0) > 20; })();
       const res = { stays, msg: window._kokMsg.slice(0, 1), price: [Math.round(pr0), Math.round(N.Shell.price().total)] };
       if (stays) N.App.undo();
       return res;

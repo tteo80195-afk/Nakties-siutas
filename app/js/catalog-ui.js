@@ -133,7 +133,7 @@
       const recSet = new Set(recent());
       const title = mode === 'stairs' ? 'Laiptai' : mode === 'outdoor' ? 'Aplinka' : 'Baldai ir įranga';
       const allSetH = new Set(all.map((it) => it.id));
-      let h = `<div><h2>${title}</h2><label class="f"><input id="f-cq" type="text" placeholder="${mode === 'outdoor' ? 'Ieškoti, pvz., kubilas' : 'Ieškoti, pvz., lova, spinta'}" value="${esc(app.catQuery || '')}"></label>`;
+      let h = `<div><h2>${title}</h2><label class="f"><input id="f-cq" type="text" placeholder="${mode === 'outdoor' ? 'Ieškoti, pvz., kubilas' : mode === 'stairs' ? 'Ieškoti, pvz., tiesūs laiptai' : 'Ieškoti, pvz., lova, spinta'}" value="${esc(app.catQuery || '')}"></label>`;
       if (groups.length > 1 && !q) h += `<div class="chips">${groups.map((x) => `<button class="chip${x === g ? ' on' : ''}" data-cg="${x}">${x === '__pop' ? '★ Dažniausi' : x}</button>`).join('')}</div>`;
       if (mode !== 'stairs') {
         h += `<div class="cu-flt"><select data-cuf="price" aria-label="Kaina">${PRICE_F.map(([v, t]) => `<option value="${v}" ${pf === v ? 'selected' : ''}>${t}</option>`).join('')}</select><select data-cuf="width" aria-label="Plotis">${WIDTH_F.map(([v, t]) => `<option value="${v}" ${wf === v ? 'selected' : ''}>${t}</option>`).join('')}</select>${N.KAT ? `<select data-cuf="src" aria-label="Šaltinis">${[['', 'Visi baldai'], ['kat', 'Kainų katalogas (LT kainos)'], ['own', 'Be kainų katalogo']].map(([v, t]) => `<option value="${v}" ${sf === v ? 'selected' : ''}>${t}</option>`).join('')}</select>` : ''}`;
@@ -145,7 +145,7 @@
           + (SH.length ? `<select data-cuf="shop" aria-label="Parduotuvė">${opt([['', 'Visos parduotuvės']].concat(SH.map((x) => [x, x])), shf)}</select>` : '')
           + (() => {
             if (!N.catalogEntries) return '';
-            const E0 = N.catalogEntries(), X0 = indexOf(E0), inG = (e) => q || g === '__pop' || X0.m.get(e).grp === g, ok = (e) => allSetH.has(e.cat) && inG(e);
+            const E0 = N.catalogEntries(), X0 = indexOf(E0), inG = (e) => q || g === '__pop' || X0.m.get(e).grp === g, ok = (e) => allSetH.has(e.cat) && inG(e) && (!kf || (kf === 'real' ? e.real : !e.real)); // pasirinkimai tik tie, kurie turi įrašų pagal rūšies filtrą
             const uniq = (k) => { const c = new Map(); E0.forEach((e) => { if (!ok(e)) return; const v = X0.m.get(e)[k]; if (v) c.set(v, (c.get(v) || 0) + 1); }); return [...c.keys()].sort((a, b) => a.localeCompare(b, 'lt')); };
             const subs = q ? [] : uniq('sub'), mats = uniq('mat'), brands = uniq('brand');
             return (subs.length > 1 ? `<select data-cuf="sub" aria-label="Tipas">${opt([['', 'Visi tipai']].concat(subs.map((x) => [x, x])), subOk)}</select>` : '')

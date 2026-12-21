@@ -3,7 +3,7 @@
 // įsibėgėjimas iki ėjimo greičio per 0,15–0,3 s; paleidus – 'stop' ir sustojama per 0,15–0,3 s; C – lėtas ėjimas ('slow', ~75 cm/s);
 // dukart W – risnojimas ('jog', ~260); Shift – bėgimas ('run', ~420); S iš vietos trečiu asmeniu – 'turn' (apsisukimas vietoje ≤ 0,35 s,
 // kol pasisuka – nejuda); pultelis (N.Ejimas.padMock): kairė lazdelė mažai – 'slow', iki galo – 'jog', A – 'run', dešinė – suka žvilgsnį;
-// kokybė Žema – be gylio paruošimo, figState().quality; konsolėje klaidų nėra.
+// kokybė Žema – be gylio paruošimo, figState().quality; figūros animacijos CPU kaina kadrui; konsolėje klaidų nėra.
 // Paleidimas: node tests/ejimas-busenos.js  (paskutinė eilutė „EJIMAS-BUSENOS: OK n/n“)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -24,14 +24,22 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.evaluate((id) => N.App.newFromTemplate(id), tpl);
   await pg.waitForFunction(() => N.App.v3 && N.App.v3.ctx && N.App.v3.wd, null, { timeout: 30000 });
   await pg.waitForTimeout(600);
-  // didžiausias kambarys 0 aukšte – figūra jo centre (be kliūčių aplink)
-  await pg.evaluate(() => {
-    const p = N.App.p, r = p.rooms.filter((r) => (r.level || 0) === 0 && !N.isOutdoor(r)).sort((a, b) => N.G.absArea(b.pts) - N.G.absArea(a.pts))[0];
-    const c = N.G.centroid(r.pts);
-    N.App.setCamType('third', c);
-  }).catch(async () => {
-    await pg.evaluate(() => N.App.setCamType('third'));
+  // laisva vieta 0 aukšte: į priekį ≥ 3,4 m, atgal ≥ 1,2 m, į šonus ≥ 1,1 m (be sienų ir baldų) – figūra pradeda ten, žiūri į priekį
+  await pg.evaluate(() => N.App.setCamType('third'));
+  await pg.waitForFunction(() => N.App.v3.mode === 'walk' && N.App.v3.walk.placed, null, { timeout: 20000 });
+  const free = await pg.evaluate(() => {
+    const v = N.App.v3, G = N.G;
+    const cl = (x, y, a, d) => v._clearPath([x, y], [x + Math.cos(a) * d, y + Math.sin(a) * d], 0, 32);
+    const ok = (x, y, a) => cl(x, y, a, 340) && cl(x, y, a + Math.PI, 120) && cl(x, y, a + Math.PI / 2, 110) && cl(x, y, a - Math.PI / 2, 110) && v._insideAt(x, y, 0);
+    for (const r of N.App.p.rooms.filter((q) => (q.level || 0) === 0 && !N.isOutdoor(q)).sort((a, b) => G.absArea(b.pts) - G.absArea(a.pts))) {
+      const b = G.bbox(r.pts);
+      for (let x = b.x0 + 40; x < b.x1; x += 20) for (let y = b.y0 + 40; y < b.y1; y += 20) if (G.inPoly([x, y], r.pts)) for (let k = 0; k < 8; k++) if (ok(x, y, (k * Math.PI) / 4)) return [x, y, (k * Math.PI) / 4];
+    }
+    return null;
   });
+  chk(!!free, 'rasta laisva vieta (3,4 m į priekį)', free);
+  await pg.evaluate((f) => N.App.setCamType('third', [f[0], f[1]]), free);
+  const Y0 = free[2];
   await pg.waitForFunction(() => N.App.v3.mode === 'walk' && N.App.v3.walk.placed, null, { timeout: 20000 });
   await pg.waitForTimeout(500);
   /** Simuliacija: klavišai keys (Set), sek s, žingsnis 1/60; grąžina būsenų seką ir greičius. */
@@ -55,8 +63,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     return out;
   }, [keys, sec, opt || null]);
   const settle = () => sim([], 1.2);
-  const home = await pg.evaluate(() => [N.App.v3.walk.x, N.App.v3.walk.y]);
-  const reset = () => pg.evaluate((h) => { const v = N.App.v3, w = v.walk; w.x = h[0]; w.y = h[1]; w.path = null; w.yaw = w.body = 0; w.vx = w.vy = 0; if (v._ej) { v._ej.slow = false; v._ej.jog = false; } }, home);
+  const home = await pg.evaluate((y0) => [N.App.v3.walk.x, N.App.v3.walk.y, y0], Y0);
+  const reset = () => pg.evaluate((h) => { const v = N.App.v3, w = v.walk; w.x = h[0]; w.y = h[1]; w.path = null; w.yaw = w.body = h[2]; w.vx = w.vy = 0; if (v._ej) { v._ej.slow = false; v._ej.jog = false; } }, home);
   // 1) stovint – idle
   await reset(); let r = await settle();
   chk(r[r.length - 1].g === 'idle', 'stovint – idle (kvėpavimas)', r[r.length - 1]);
@@ -106,7 +114,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const movedInTurn = tr.length ? Math.hypot(tr[tr.length - 1].x - x0, tr[tr.length - 1].y - y0) : 99;
   chk(movedInTurn < 3, 'kol sukasi – vietoje (< 3 cm)', movedInTurn.toFixed(1));
   const last = r[r.length - 1];
-  chk(Math.abs(Math.atan2(Math.sin(last.body - Math.PI), Math.cos(last.body - Math.PI))) < 0.3, 'po apsisukimo kūnas atgal (π)', last.body);
+  chk(Math.abs(Math.atan2(Math.sin(last.body - Y0 - Math.PI), Math.cos(last.body - Y0 - Math.PI))) < 0.3, 'po apsisukimo kūnas atgal (π)', last.body);
   await settle();
   // 7) pultelis
   await reset();
@@ -120,7 +128,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(r[r.length - 1].wg === 'run' && r[r.length - 1].spd > 380, 'pultelis: A – bėgimas', r[r.length - 1]);
   await settle(); await reset();
   r = await sim([], 0.5, { pad: { axes: [0, 0, 1, 0], buttons: [] } });
-  chk(r[r.length - 1].yaw > 0.8 && r[r.length - 1].spd === 0, 'pultelis: dešinė lazdelė suka žvilgsnį, nejuda', r[r.length - 1]);
+  chk(r[r.length - 1].yaw - Y0 > 0.8 && r[r.length - 1].spd === 0, 'pultelis: dešinė lazdelė suka žvilgsnį, nejuda', r[r.length - 1]);
   await settle();
   // 8) kokybė
   const q = await pg.evaluate(() => {
@@ -130,6 +138,30 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     const b2 = v.figState().quality; N.Ejimas.quality = null; return { a, depthVis, d2, b: b2 };
   });
   chk(q.a === 'low' && q.depthVis === false && q.d2 === true, 'Žema – be gylio paruošimo; Vidutinė/Aukšta – su juo', q);
+  // 9) figūros animacijos kaina (CPU, ms kadrui) kiekvienam lygiui – einant
+  await reset();
+  const cost = await pg.evaluate(() => {
+    const v = N.App.v3, w = v.walk, out = {};
+    v._hold = true;
+    for (const q of ['low', 'med', 'high']) {
+      N.Ejimas.quality = q; w.keys.clear(); w.keys.add('KeyW');
+      let t = 0; const n = 240;
+      for (let i = 0; i < n; i++) { v._walkStep(1 / 60); if (i % 60 === 0) w.yaw += 1.5; const t0 = performance.now(); const f = v._figPre(1 / 60); t += performance.now() - t0; if (f) v.scene.remove(f); }
+      out[q] = +(t / n).toFixed(3);
+      w.keys.clear(); for (let i = 0; i < 60; i++) v._walkStep(1 / 60);
+    }
+    N.Ejimas.quality = null; v._hold = false; v.dirty = true;
+    return out;
+  });
+  chk(cost.low <= cost.high * 1.2 + 0.05 && cost.med < 1.5, 'figūros animacija pigi: < 1,5 ms kadrui (Vidutinė), Žema ≤ Aukšta', cost);
+  // 10) pirmu asmeniu (figūra nepiešiama) – žingsnių garsai pagal nueitą atstumą
+  await pg.evaluate(() => N.App.setCamType('first')); await pg.waitForTimeout(400);
+  await reset();
+  await pg.evaluate(() => { N.EjimasGarsai.played.length = 0; });
+  r = await sim(['KeyW'], 1.5);
+  const fp = await pg.evaluate(() => N.EjimasGarsai.played.map((q) => q[0]));
+  const nStep = fp.filter((q) => /^step:/.test(q)).length;
+  chk(nStep >= 2 && nStep <= 5, 'pirmu asmeniu: 1,5 s ėjimo – 2–5 žingsnių garsai', fp);
   chk(!errs.length, 'konsolėje klaidų nėra', errs.join(' | '));
   console.log('EJIMAS-BUSENOS: ' + (failN ? 'KLAIDA' : 'OK') + ' ' + okN + '/' + (okN + failN));
   await b.close(); srv.close();

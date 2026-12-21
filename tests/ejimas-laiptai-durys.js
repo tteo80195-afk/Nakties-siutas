@@ -77,6 +77,36 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(dn.gaits.stairsDown > 10, 'lipant žemyn – stairsDown', dn.gaits);
   chk(dn.minLevel === 0, 'nulipta į 1 aukštą', dn.minLevel);
   chk(!dn.treadBad.length, 'žemyn: atraminės pėdos ant pakopų (< 3 cm)', dn.treadBad.slice(0, 5));
+  // --- kaip KOKYBĖ (E3): stovint laiptuose (po 8 kadrų) žemiausias kūno taškas ±4 cm nuo žemiausios pakopos ±20 cm aplink (treadY); lygios grindys – 0 cm ---
+  const e3 = () => pg.evaluate(() => {
+    const v = N.App.v3, p = N.App.p, T = THREE, w = v.walk, out = [], flat = [];
+    for (const it of p.items.filter((i) => N.ITEMS[i.cat] && N.ITEMS[i.cat].stairs && N.getLevel(p, i.level + 1))) {
+      const dm = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, uy = [-Math.sin(a), Math.cos(a)], ux = [Math.cos(a), Math.sin(a)];
+      for (let k = 1; k <= 10; k++) for (const sx of [0, 0.2]) {
+        const f = (k / 11 - 0.5) * dm.d, q = [it.x + uy[0] * f + ux[0] * sx * dm.w, it.y + uy[1] * f + ux[1] * sx * dm.w];
+        if (!v._onStairs(q[0], q[1], it.level)) continue;
+        const fl = v._floorAt(q[0], q[1], it.level); w.x = q[0]; w.y = q[1]; w.level = fl.level; w.fy = fl.y; w.tfy = fl.y; w.vx = w.vy = 0;
+        let fig = null;
+        for (let i = 0; i < 8; i++) { v._walkStep(1 / 30); fig = v._figPre(1 / 30); if (fig) v.scene.remove(fig); } // 8 kadrai (kaip KOKYBĖ)
+        fig = v._fig; if (!fig) return { err: 'nėra figūros' };
+        fig.updateMatrixWorld(true); const b = new T.Box3(); fig.traverse((o) => { if (o.isSkinnedMesh) b.union(new T.Box3().setFromObject(o, true)); });
+        const ty = v.treadY(q[0], q[1], fl.level); if (ty == null) continue;
+        const low = Math.min(ty, ...[[20, 0], [-20, 0], [0, 20], [0, -20]].map((d) => v.treadY(w.x + d[0], w.y + d[1], w.level)).filter((x) => x != null));
+        out.push([N.ITEMS[it.cat].stairs, +(b.min.y - low).toFixed(3), v.figState().feet.map((y) => +(y - low).toFixed(3)), +(ty - low).toFixed(3)]);
+      }
+    }
+    return { out };
+  });
+  const E3 = await e3();
+  const e3bad = (E3.out || []).filter((q) => Math.abs(q[1]) > 0.04);
+  chk(E3.out && E3.out.length >= 5 && !e3bad.length, 'KOKYBĖ E3: stovint laiptuose (po 8 kadrų) žemiausias kūno taškas ±4 cm nuo žemiausios pakopos ±20 cm (' + ((E3.out || []).length - e3bad.length) + '/' + (E3.out || []).length + ')', e3bad.slice(0, 6));
+  const fl0 = await pg.evaluate((S0) => {
+    const v = N.App.v3, w = v.walk; v.walkStart(S0.start[0] - S0.d[0] * 60, S0.start[1] - S0.d[1] * 60, 0);
+    const res = [];
+    for (let k = 0; k < 30; k++) { const f = v._figPre(1 / 30); if (!f) continue; f.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(f); v.scene.remove(f); res.push(+(b.min.y - v._floorAt(w.x, w.y, w.level).y).toFixed(3)); }
+    const s = v.figState(); return { box: res[res.length - 1], feet: s.feet.map((y) => +(y - w.fy).toFixed(3)) };
+  }, S0);
+  chk(Math.abs(fl0.box) < 0.005 && fl0.feet.every((d) => Math.abs(d) < 0.005), 'lygios grindys: pėdos ir žemiausias taškas – 0 cm (be įsiskverbimo)', fl0);
   // --- durys: rankena ---
   const D = await pg.evaluate(() => {
     const v = N.App.v3, ds = (v.ctx && v.ctx._doors) || [];

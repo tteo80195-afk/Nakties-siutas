@@ -14,7 +14,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const BASE = 'data/katalogas/';
   const SCRIPTS = ['vendor/three.min.js', 'js/katgfx/core.js', 'js/katgfx/draw.js', 'js/katgfx/g3d-baldai.js', 'js/katgfx/g3d-dangos.js', 'js/katgfx/g3d-laiptai.js', 'js/katgfx/g3d-langai.js',
-    'js/katgfx/lights-art.js', 'js/katgfx/paint-templates.js', 'js/katgfx/tiles.js', 'js/variantai-katalogas.js', 'js/variantai-ui.js'];
+    'js/katgfx/lights-art.js', 'js/katgfx/paint-templates.js', 'js/katgfx/tiles.js', 'js/variantai-vaizdai.js', 'js/variantai-katalogas.js', 'js/variantai-ui.js', 'js/variantai-taikymas.js'];
   let loading = null;
   /** Katalogo skriptai – vienas po kito (eilė svarbi), jau įkelti praleidžiami. */
   function load() {
@@ -71,7 +71,11 @@
     const o = tg.obj;
     // VARIANTAI: įrašas su taikymu (rec.taikymas = { objektas, laukai }) – tiksliai tie modelio laukai
     const TK = rec.taikymas, LK = (TK && TK.laukai) || {};
+    /* VARIANTAI (variantai-taikymas.js): virtuvė (planuotojo perkūrimas), vonios įranga, laiptai, turėklai, tvora, daiktai – keičia 3D ir kainą, ne tik spalvą */
+    const VT = N.VariantaiTaikymas, VC = { app: A, sel: A.sel, nocommit: true };
+    if (TK && VT && /^(virtuve|vonia|daiktas|laiptai|turekliai|tvora)$/.test(TK.objektas) && VT.tinka(rec, VC).ok && VT.taikyk(rec, VC).ok) { if (o && !o.pts) o.variant = V; else if (o) o.variant = V; return V; }
     if (TK && TK.objektas === 'langas' && tg.how === 'window') { if (N.WIN_FRAMES[LK.frame]) o.frame = LK.frame; if (N.WIN_STYLES[LK.style]) o.style = LK.style; if (LK.color) o.color = LK.color; o.variant = V; return V; }
+    if (TK && VT && TK.objektas === 'durys' && tg.how === 'door' && VT.tinka(rec, VC).ok && VT.taikyk(rec, VC).ok) { o.variant = V; return V; }
     if (TK && TK.objektas === 'durys' && tg.how === 'door') { const d = N.DOOR_TYPES[LK.type]; if (d && !!d.ext === !!(N.DOOR_TYPES[o.type] || {}).ext) o.type = LK.type; if (LK.color) o.color = LK.color; o.variant = V; return V; }
     if (TK && TK.objektas === 'stogas' && tg.how === 'roof' && p.roof) { if (N.ROOF_TYPES[LK.type]) p.roof.type = LK.type; if (N.MAT[LK.cover]) p.roof.cover = LK.cover; p.roof.variant = V; return V; }
     if (TK && TK.objektas === 'medziaga' && LK.mat && N.MAT[LK.mat] && /^(floor|wall|ceil|roof|facade)$/.test(tg.how)) {
@@ -115,7 +119,7 @@
 
   /* ---------- langas ---------- */
   let dlg = null, ui = null;
-  function close() { if (ui && ui.destroy) try { ui.destroy(); } catch (e) { /* */ } ui = null; if (dlg) dlg.hidden = true; }
+  function close() { if (ui && ui.destroy) try { ui.destroy(); } catch (e) { /* */ } ui = null; if (dlg) { dlg.hidden = true; dlg.style.display = 'none'; } } // eilutinis display:flex nugalėdavo hidden – sluoksnis likdavo
   function open(tg) {
     if (!dlg) {
       dlg = document.createElement('div');
@@ -128,7 +132,7 @@
       dlg.addEventListener('mousedown', (e) => { if (e.target === dlg) close(); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dlg && !dlg.hidden) close(); });
     }
-    dlg.hidden = false;
+    dlg.hidden = false; dlg.style.display = 'flex';
     dlg.querySelector('.vkh').textContent = t('Katalogas') + ' – ' + tg.label;
     const host = dlg.querySelector('.vkhost');
     host.innerHTML = '<p class="mu">' + esc(t('Įkeliamas katalogas…')) + '</p>';
@@ -153,7 +157,7 @@
   /* ---------- skydelio dalis ---------- */
   let counts = null;
   const cnt = (k) => (counts && counts[k] != null ? ' (' + counts[k] + ')' : '');
-  fetch(BASE + 'indeksas.json').then((r) => r.json()).then((ix) => { counts = {}; (ix.failai || []).forEach((f) => { counts[f.kategorija] = (counts[f.kategorija] || 0) + (f.irasai || 0); }); }).catch(() => { counts = null; });
+  fetch(BASE + 'indeksas.json').then((r) => r.json()).then((ix) => { counts = {}; (ix.failai || []).forEach((f) => { counts[f.kategorija] = (counts[f.kategorija] || 0) + (f.rodoma != null ? f.rodoma : f.irasai || 0); }); }).catch(() => { counts = null; });
   if (N.ItemPanel) {
     N.ItemPanel.register('p-variantai', {
       kinds: ['opening', 'item', 'room', 'roof', 'wall'], order: 12, title: t('Katalogas'),

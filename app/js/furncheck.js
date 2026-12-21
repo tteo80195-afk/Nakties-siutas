@@ -123,6 +123,12 @@
       if (sc.kind !== 'column' || sc.level !== li || sc.x == null) continue;
       const hs = N.colHalf ? N.colHalf(sc) : 7, R = [[sc.x - hs, sc.y - hs], [sc.x + hs, sc.y - hs], [sc.x + hs, sc.y + hs], [sc.x - hs, sc.y + hs]];
       for (const o of L) if (!o.c.stairs && sat(o.P, R, TOL) && o.v[0] < 250) add(o, 'wall', `${name(o)} kerta kolonos vietą`);
+      for (const it of p.items || []) { // plokšti sieniniai daiktai (veidrodžiai, paveikslai) – irgi nelenda į koloną
+        if (it.level !== li || L.some((o) => o.it === it)) continue;
+        const c = DEF(it.cat); if (c.ceiling || c.outdoor || c.stairs || c.sym === 'rug' || /rug|runner|kilim/i.test(c.model || '') || isCurtain(c)) continue;
+        const dm = N.itemDims(it), P = G.itemPts(it, dm.w, dm.d);
+        if (zOf(it, c) < 250 && sat(P, R, TOL)) { const r0 = roomOf([it.x, it.y]); out.push({ id: it.id, room: r0 ? r0.id : null, kind: 'wall', msg: `${it.name || c.name || it.cat} kerta kolonos vietą` }); }
+      }
     }
     // 1c. pastogė: daiktas neturi lįsti pro stogo nuolydį (lubų aukštis kiekviename kampe ≥ daikto viršus)
     {

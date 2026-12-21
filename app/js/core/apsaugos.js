@@ -21,7 +21,7 @@
   const ok = (v) => num(v) && Math.abs(v) < BIG;
   const fmt = (v, d) => (N.fmtN ? N.fmtN(v, d) : String(Math.round(v * 10 ** d) / 10 ** d).replace('.', ','));
 
-  const LIM = { roomMin: 2e4, roomMax: 150e4, garageMax: 250e4, outMin: 0.25e4, cantilever: 150, siteTol: 5, ratio: 8, corLen: 2000, sideMin: 60 };
+  const LIM = { roomMin: 2e4, roomMax: 150e4, garageMax: 250e4, outMin: 0.25e4, cantilever: 150, siteTol: 1, ratio: 8, corLen: 2000, sideMin: 60 };
   // kritikas P2: keičiant dydį (laukeliu, tempimu) kraštinių santykis ne didesnis kaip 8 : 1; koridorius / holas – be santykio ribos, bet ilgis iki 20 m
   // (šablonuose ilgiausias stačiakampis koridorius – 19 m). Jau esantys (šablonai, seni projektai) – neliečiami, riba taikoma tik didinant.
 
@@ -421,6 +421,7 @@
     try { enforceStairs(p); } catch (e) { console.warn('laiptai', e); stairMsgs = []; }
     try { enforceRamps(p); } catch (e) { console.warn('nuovaža', e); }
     try { enforceItems(p); } catch (e) { console.warn('baldai', e); }
+    try { enforceRoof(p); } catch (e) { console.warn('stogas', e); }
     try { enforceAccess(p); } catch (e) { console.warn('pasiekiamumas', e); }
     if (snap && snap.id === p.id) recent = { id: p.id, ids: new Set(p.rooms.filter((r) => r && Array.isArray(r.pts) && !samePts(snap.R.get(r.id), r.pts)).map((r) => r.id)) };
     else recent = null;
@@ -742,8 +743,8 @@
     p.items.forEach((it) => {
       if (!it || !num(it.x) || !num(it.y)) return;
       const def = N.ITEMS[it.cat]; if (!def || def.stairs) return;
-      const a = I.get(it.id), moved = a && (a[0] !== it.x || a[1] !== it.y);
-      if (a && !moved) return;
+      const a = I.get(it.id), moved = false; // tik nauji baldai: perkeliamas (tempiant, įrašius X / Y) – vartotojo / AI valia, ne stumdoma (p-ui-pasirinkimas „X +50 cm“)
+      if (a) return;
       const li = it.level || 0, r = p.rooms.find((q) => okRoom(q) && q.level === li && !isOut(q) && G().inPoly([it.x, it.y], q.pts));
       if (!r) return;
       const dm = N.itemDims(it), w = Math.max(1, dm.w - 6), d = Math.max(1, dm.d - 6); // 3 cm užlaida – prie sienos priglaustas baldas tinka
@@ -757,6 +758,21 @@
       else { kill.add(it); stairMsgs.push({ text: tr('„{n}“ nepadėtas – jis kirstų sieną, o kambaryje „{r}“ jam vietos nėra.', { n: nm, r: rName(r) }) }); }
     });
     if (kill.size) p.items = p.items.filter((x) => !kill.has(x));
+  }
+  /** Kritika 31 L1 (kritinė): įstrižų sienų (ne 90°) namui šlaitinis stogas dengia tik dalį (trikampis – ~48 %), likusi dalis be stogo, o kaina
+      skaičiuojama – automatiškai parenkamas plokščias stogas visam kontūrui, su paaiškinimu (vartotojas gali keisti, kai stogo braižyklė išmoks). */
+  function enforceRoof(p) {
+    const RT = N.ROOF_TYPES || {}, rt = p.roof && RT[p.roof.type];
+    if (!rt || rt.flat || !Array.isArray(p.levels) || !p.levels.length) return;
+    if (!snap || snap.id !== p.id || !p.rooms.some((r) => okRoom(r) && (!snap.R.has(r.id) || !samePts(snap.R.get(r.id), r.pts)))) return; // tik vartotojui keičiant formą (šablonai nekeičiami)
+    const top = Math.max(...p.levels.map((l) => l.idx));
+    const polys = p.rooms.filter((r) => okRoom(r) && !isOut(r) && r.level === top).map((r) => r.pts);
+    const skew = polys.some((P) => P.some((a, k) => { const b = P[(k + 1) % P.length], dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]); return dx > 2 && dy > 2; }));
+    if (!skew) return;
+    p.roof.type = 'flat';
+    if (RT.flat && N.MAT && p.roof.cover && N.MAT[p.roof.cover] && !N.MAT[p.roof.cover].flat) { const fc = Object.keys(N.MAT).find((k) => N.MAT[k].group === 'roof' && N.MAT[k].flat); if (fc) p.roof.cover = fc; }
+    p._rev = (p._rev || 0) + 1;
+    stairMsgs.push({ text: tr('Namas su įstrižomis sienomis – šlaitinis stogas dengtų tik dalį namo, todėl parinktas plokščias stogas visam kontūrui.') });
   }
   /** Kokybė 7 (fuzz „rūsys be laiptų“): atsiradus kambariui rūsyje, į kurį nėra laiptų (stairIssues 'nostair'), laiptai pridedami
       automatiškai (N.autoStair – kaip mygtukas „Pridėti laiptus“). Vietos nėra, antžeminis aukštas ar tuščias aukštas – A6 įspėjimas. */
@@ -842,6 +858,7 @@
     if (why === 'len') return tr('koridorius ar holas – iki {c} m ilgio', { c: LIM.corLen / 100 });
     if (why === 'side') return tr('didžiausia kraštinė – {s} m', { s: (N.SIZE_MAX ? N.SIZE_MAX.side : 5000) / 100 });
     if (why === 'min') return tr('mažiausia kraštinė – {s} m', { s: fmt(LIM.sideMin / 100, 1) });
+    if (why === 'zone') return tr('toliau siena užlįstų ant lauko zonos (terasos, trinkelių), o lauko zona negali dengti namo');
     if (why === 'stuck') return tr('gretimas kambarys taptų per mažas (< {m} m²)', { m: LIM.roomMin / 1e4 });
     return '';
   }
