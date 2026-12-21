@@ -65,8 +65,8 @@ async function run() {
   await pg.evaluate(() => N.Statyb.open(N.App, 'wall')); await pg.waitForTimeout(400);
   const H = await pg.evaluate(() => ({ title: (document.querySelector('#dlgf h2') || {}).textContent, tabs: [...document.querySelectorAll('.statyb [role="tab"]')].map((x) => [x.dataset.tab, x.textContent.trim()]) }));
   const names = Object.fromEntries(H.tabs);
-  chk(H.tabs.length === 13 && names.qc === 'Quality control' && names.pay === 'Payments' && names.wall === 'Wall' && names.roof === 'Roof' && names.energy === 'Energy class' && names.mep === 'Services' && names.bear === 'Load-bearing elements' && names.norms === 'Building rules' && names.docs === 'Documents' && names.crew === 'Site crew' && !H.tabs.some((t) => LT.test(t[1])),
-    'langas: 13 skirtukų pavadinimai angliški', H);
+  chk(H.tabs.length === 14 && names.qc === 'Quality control' && names.pay === 'Payments' && names.sup === 'Supply' && names.wall === 'Wall' && names.roof === 'Roof' && names.energy === 'Energy class' && names.mep === 'Services' && names.bear === 'Load-bearing elements' && names.norms === 'Building rules' && names.docs === 'Documents' && names.crew === 'Site crew' && !H.tabs.some((t) => LT.test(t[1])),
+    'langas: 14 skirtukų pavadinimai angliški', H);
   let all = 0, left = 0; const frame = [], attrs = [], per = {}, texts = {};
   for (const [id] of H.tabs) { const r = await scan(pg, id); all += r.all; left += r.left.length; frame.push(...r.frame); attrs.push(...r.attrs); per[id] = r.left.length + '/' + r.all; texts[id] = r.text; if (r.left.length) per[id + '!'] = [...new Set(r.left)].slice(0, 4); }
   chk(!frame.length, 'langas: skirtukuose, antraštėse, lentelių galvose, mygtukuose, žymose ir sąrašuose lietuviškų raidžių nėra', frame.slice(0, 8));
