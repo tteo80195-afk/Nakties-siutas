@@ -15,10 +15,6 @@
   const KOK = { low: 'zema', medium: 'vidutine', high: 'auksta' };
   const kokybe = () => KOK[(N.View3D && N.View3D.quality) || 'high'] || 'auksta';
 
-  /* „Rinktis iš katalogo“ langas (ui-variantai.js, #vkdlg) po pasirinkimo nustato hidden, bet eilutinis display:flex jo nepaslepia –
-     langas likdavo ant viršaus. Laikinas pataisymas čia; tikrasis – P faile (docs/komanda/fable.md „→ P“). */
-  if (typeof document !== 'undefined' && !document.getElementById('fable-css')) { const st = document.createElement('style'); st.id = 'fable-css'; st.textContent = '#vkdlg[hidden]{display:none!important}'; document.head.appendChild(st); }
-
   /* ---------- 1) paviršiai → N.MAT ---------- */
   const matId = (e, vi, l) => 'fable-' + e.id + '-' + (vi + 1) + '-' + l;
   const MATS = [];
