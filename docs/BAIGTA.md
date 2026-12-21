@@ -2,7 +2,7 @@
 
 **Produktas galutinis, kai visi žalia.**
 
-**Galutinis pilnas paleidimas: naktis-cedreo 1687c5b (Suliejimas 13:47), 13:54–14:26 UTC** (`KOKYBE_VISI=1 node tests/kokybe/vartai.js`). Verdiktas 14:30: **naujai paraudusių žalių eilučių nėra** (vartų „PARAUDO 5, 16“ – susiejimo artefaktai: 5 – nauja pradžios vietos patikra, 16 – naujas (C) matas, ne regresijos). Bet **6 eilutės (2a, 5a, 6, 7, 7a, 8, 10) be pilno rezultato** – fuzz 500, visi šablonai, pasiekiamumas, ribos nutraukti ties 20 min riba; perleidžiama (riba 45 min), įrašysiu. Vėlesni P suliejimai (ce4df83…) – greiti vartai.
+**Galutinis pilnas paleidimas: naktis-cedreo 1687c5b (Suliejimas 13:47), 13:54–14:26 UTC** (`KOKYBE_VISI=1 node tests/kokybe/vartai.js`). Verdiktas 14:30: **naujai paraudusių žalių eilučių nėra** (vartų „PARAUDO 5, 16“ – susiejimo artefaktai: 5 – nauja pradžios vietos patikra, 16 – naujas (C) matas, ne regresijos). Bet **7 eilutės (2a, 5a, 6, 7, 7a, 8, 10) be pilno rezultato** – fuzz 500, visi šablonai, pasiekiamumas, ribos nutraukti ties 20 min riba; perleidžiama (riba 45 min), įrašysiu. Vėlesni P suliejimai (ce4df83…) – greiti vartai.
 
 Pildo KOKYBĖ (Q) po kiekvieno P suliejimo, tik iš to paleidimo rezultatų (testai `tests/kokybe-*.js`, ataskaita `docs/reports/kokybe.md`). Būsena: ✅ žalia · ❌ raudona · ⚠️ mano testas žalias, bet kritikas mato klaidų · ⏳ laukia (testas dar vyksta) · ➖ nepatikrinta.
 
