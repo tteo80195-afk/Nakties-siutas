@@ -227,7 +227,7 @@ function polishOne(d) {
         const dm = N.itemDims(it);
         if (room && !N.G.itemPts(it, dm.w, dm.d).every((q) => N.G.inPoly(q, room.pts))) return false;
         const n1 = blk().filter((q) => q.it === it).length;
-        return n1 === 0 && blk().length < n0 && nw() <= w0;
+        return n1 === 0 && blk().length < n0 && nw() <= w0 && !N.TplPlus.stairWallHit(p).some((q) => q.it === it);
       };
       for (let k = 10; k <= 400 && !best; k += 10) for (const sg of [1, -1]) for (const rot of [r0, (r0 + 180) % 360]) {
         if (tryAt(ax[0] * sg * k, ax[1] * sg * k, rot)) { best = { x: it.x, y: it.y, rot }; break; }
@@ -236,6 +236,49 @@ function polishOne(d) {
       stOps.push([it.level, x0, y0, it.cat, best]);
     }
     if (stOps.length) fix.stairs = stOps;
+  }
+  // vis dar užstota: durys perkeliamos į kitą tos patalpos sieną – į gretimą patalpą be laiptų (holas, koridorius, svetainė, skalbykla…),
+  // jei ten laisva ≥ 90 × 90 cm abiejose pusėse ir neatsiranda naujų įspėjimų (pasiekiamumas – normų „reach“); fix.ops (add / del)
+  for (let pass = 0; pass < 8; pass++) {
+    const B2 = N.TplPlus.doorBlock(p);
+    if (!B2.length) break;
+    let done = false;
+    for (const bk of B2) {
+      const x = bk.x, sides = N.TplPlus.doorSides(p, bk.li, x);
+      const stIn = (r) => r && p.items.some((it) => (N.ITEMS[it.cat] || {}).stairs && (it.level === bk.li || it.level === bk.li - 1) && N.G.inPoly([it.x, it.y], r.pts));
+      const A = sides.find((r) => r && !stIn(r));
+      if (!A) continue;
+      const w0 = warn(p).length;
+      const geo = N.levelGeom(p, bk.li);
+      const cands = [];
+      geo.walls.forEach((w) => {
+        if (w.kind === 'fence' || w.kind === 'rail' || w === x.wall) return; // ir siena į garažą (išorinė, bet abipus – patalpos)
+        const L = N.G.dist(w.a, w.b); if (L < 110) return;
+        for (let s2 = 55; s2 <= L - 55; s2 += 10) {
+          const fake = { wall: w, along: s2, o: { w: 80 } }, sd = N.TplPlus.doorSides(p, bk.li, fake);
+          if (!sd.includes(A)) continue;
+          const B = sd.find((r) => r && r !== A);
+          if (!B || stIn(B) || N.isOutdoor(B) || ['sauna'].includes(B.type)) continue;
+          const aux = ['bath', 'wc', 'wardrobe', 'storage', 'laundry', 'tech'].includes(A.type);
+          if (['bath', 'wc'].includes(B.type) || (['bedroom', 'kids'].includes(B.type) && !aux) || (B.type === 'garage' && !['laundry', 'tech', 'storage'].includes(A.type))) continue;
+          if (geo.openings.some((y) => y.wall === w && Math.abs(y.along - s2) < (y.o.w + 80) / 2 + 10)) continue;
+          cands.push({ w, s2, B });
+        }
+      });
+      const pref = (r) => (['hall', 'corridor'].includes(r.type) ? 0 : ['living', 'kitchen', 'dining'].includes(r.type) ? 1 : ['laundry', 'tech', 'storage', 'wardrobe'].includes(r.type) ? 2 : ['bedroom', 'kids', 'office'].includes(r.type) ? 3 : 4);
+      cands.sort((a, b) => pref(a.B) - pref(b.B));
+      for (const c of cands) {
+        const Lw = N.G.dist(c.w.a, c.w.b), u = [(c.w.b[0] - c.w.a[0]) / Lw, (c.w.b[1] - c.w.a[1]) / Lw];
+        const nd = Object.assign({}, x.o, { id: N.uid('o'), x: Math.round((c.w.a[0] + u[0] * c.s2) * 10) / 10, y: Math.round((c.w.a[1] + u[1] * c.s2) * 10) / 10, w: 80 }, c.B.type === 'garage' && N.DOOR_TYPES['int-fire'] ? { type: 'int-fire' } : {});
+        const i0 = p.openings.indexOf(x.o);
+        p.openings.splice(i0, 1, nd); p._rev = (p._rev || 0) + 1;
+        const still = N.TplPlus.doorBlock(p).some((q) => q.x.o === nd);
+        if (!still && warn(p).length <= w0 && N.TplPlus.doorBlock(p).length < B2.length) { done = true; break; }
+        p.openings.splice(i0, 1, x.o); p._rev = (p._rev || 0) + 1;
+      }
+      if (done) break;
+    }
+    if (!done) break;
   }
   // mansardos miegamasis be evakuacinio lango (stoglangio apačia per aukštai – aukšta pusaukštė sienelė): stoglangis → frontonėlis
   // (kukulė, palangė ~0,9 m; N.ROOF_WIN dormer-gable)
@@ -320,7 +363,8 @@ function polishOne(d) {
   if (!d.base && d.meta) { const m = N.TplPlus.metaOfProject(B(d)); ['fl', 'bas', 'bed', 'area', 'garage'].forEach((k) => { if (k in m) d.meta[k] = m[k]; }); }
   // likę – kaip atidarius (newFromTemplate: po N.furnCheckFix ir baldų pataisų)
   const aps = N.Apsaugos && N.Apsaugos.check ? N.Apsaugos.check(c).map((x) => 'apsauga: ' + (x.code || '') + ' ' + String(x.msg || x.text || x.title || '').slice(0, 80)) : [];
-  return { d, left: warn(c).map((x) => x.code + ': ' + x.title).concat(aps).concat(N.TplPlus.roofClash(c).map((x) => 'roof-item: ' + x.it.cat + ' ' + Math.round(x.top) + ' > ' + Math.round(x.ceil))) };
+  const swh = N.TplPlus.stairWallHit(c).map((x) => 'laiptai-siena: ' + x.why);
+  return { d, blocked: N.TplPlus.doorBlock(c).length, left: warn(c).map((x) => x.code + ': ' + x.title).concat(aps, swh).concat(N.TplPlus.roofClash(c).map((x) => 'roof-item: ' + x.it.cat + ' ' + Math.round(x.top) + ' > ' + Math.round(x.ceil))) };
   }
 }
 
@@ -360,7 +404,7 @@ async function fitOnce(pg, d0) {
     Object.keys(need).forEach((t) => { mw[t] = mw[t] ? mw[t] + 20 : BASE[t] || 300; });
   }
   const q = await pg.evaluate(`(${polishOne.toString()})(${JSON.stringify(r)})`);
-  return { d: q.d, left: q.left };
+  return { d: q.d, left: q.left, blocked: q.blocked || 0 };
 }
 /** Kalibravimas + pataisos; jei lieka įspėjimų – kiti to paties aprašo variantai (rūsio variantas, veidrodinis, žemesnis 1 aukštas
  *  sraigtiniams laiptams; mažiausiems realiems namams – ploto nuokrypis iki ±20 % nuo CSV, meta.tol). B3: daliai daugiaaukščių –
@@ -372,10 +416,17 @@ async function fitOne(pg, d0) {
   if (!ok(best)) {
     const alts = [];
     if (best.left.some((l) => /^stairspiral/.test(l))) alts.push({ h0: 270 }, { h0: 260 }, { stairs: 'stairs-straight' });
+    // laiptai kerta sieną (tiesiems neužtenka koridoriaus ilgio): U / L / sraigtiniai arba ilgesnis koridorius
+    if (best.left.some((l) => /^laiptai-siena/.test(l))) {
+      alts.push({ stairs: 'stairs-u' }, { stairs: 'stairs-l' }, { wx: 100 }, { wx: 200 }, { wx: 300 }, { stairs: 'stairs-spiral', h0: 270 }, { stairs: 'stairs-u', wx: 150 });
+      if (d0.tol) alts.push({ stairs: 'stairs-u', tol: 0.3 }, { wx: 100, tol: 0.3 }, { wx: 200, tol: 0.3 }, { stairs: 'stairs-spiral', h0: 270, tol: 0.3 }, { stairs: 'stairs-u', wx: 150, tol: 0.3 }, { stairs: 'stairs-spiral', h0: 260, tol: 0.3 });
+    }
     if (d0.tol && best.left.some((l) => /^(area|width)/.test(l))) alts.push({ tol: 0.2 }, { tol: 0.2, cw: 200 }, { tol: 0.2, cw: 200, mirror: !d0.mirror });
     if (d0.bas) alts.push({ v: ((d0.v || 0) + 1) % 3 }, { v: ((d0.v || 0) + 2) % 3 });
     alts.push({ mirror: !d0.mirror });
     if (d0.tol) alts.push({ tol: 0.2, mirror: !d0.mirror });
+    // paskutinė galimybė (P: paslėpti ≠ pataisyti) – mažiausiems realiems namams iki ±30 % nuo CSV (meta.tol = 0,3, ataskaitoje)
+    if (d0.tol && best.left.some((l) => /^(area|width)/.test(l))) alts.push({ tol: 0.3 }, { tol: 0.3, cw: 200 }, { tol: 0.3, mirror: !d0.mirror });
     for (const a of alts) {
       let x;
       try { x = await fitOnce(pg, Object.assign(JSON.parse(JSON.stringify(d0)), a)); } catch (e) { continue; }
@@ -384,16 +435,36 @@ async function fitOne(pg, d0) {
       if (ok(best)) break;
     }
   }
-  // B3: U formos laiptai daliai daugiaaukščių (kas antram – pagal id), jei be įspėjimų
+  // B3 + Kokybė (laiptai neužstoja durų): kiti laiptų tipai (U, L, sraigtiniai su žemesniu 1 aukštu) – imamas be įspėjimų ir su
+  // mažiausiai užstotų durų; esant lygybei daliai daugiaaukščių (kas antram – pagal id) – ne tiesūs (įvairovė)
   const hash = [...d0.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-  if (ok(best) && d0.fl !== '1' && !best.d.tiny && hash % 2 === 0 && !d0.stairs) {
-    try {
-      const x = await fitOnce(pg, Object.assign(JSON.parse(JSON.stringify(best.d)), { stairs: 'stairs-u', meta: undefined, fix: undefined }));
-      if (ok(x) && x.d.meta.bed === best.d.meta.bed && x.d.meta.fl === best.d.meta.fl) best = x;
-    } catch (e) { /* lieka tiesūs */ }
+  if (ok(best) && d0.fl !== '1' && !best.d.tiny && !d0.stairs) {
+    const cur = best.d.stairs || 'stairs-straight';
+    const order = hash % 4 === 1 ? [{ stairs: 'stairs-l' }, { stairs: 'stairs-u' }] : [{ stairs: 'stairs-u' }, { stairs: 'stairs-l' }]; // L laiptai – daliai šablonų pirmiausia
+    for (const a of order.concat([{ stairs: 'stairs-straight' }, { stairs: 'stairs-spiral', h0: 270 }])) {
+      if (a.stairs === cur || (!best.blocked && hash % 2 !== 0)) continue;
+      if (!best.blocked && a.stairs === 'stairs-straight') continue;
+      try {
+        const x = await fitOnce(pg, Object.assign(JSON.parse(JSON.stringify(best.d)), a, { meta: undefined, fix: undefined }));
+        if (!ok(x) || x.d.meta.bed !== best.d.meta.bed || x.d.meta.fl !== best.d.meta.fl) continue;
+        if (x.blocked < best.blocked || (x.blocked === best.blocked && (best.d.stairs || 'stairs-straight') === 'stairs-straight' && hash % 2 === 0)) best = x;
+        if (!best.blocked && (best.d.stairs || 'stairs-straight') !== 'stairs-straight') break;
+      } catch (e) { /* kitas tipas */ }
+    }
+  }
+  // laiptai vis dar užstoja duris – ilgesnis koridorius (namas platesnis, '*' patalpos – erdvesnės)
+  if (ok(best) && best.blocked) {
+    for (const wx of [100, 160, 220, 300]) {
+      try {
+        const x = await fitOnce(pg, Object.assign(JSON.parse(JSON.stringify(best.d)), { wx, meta: undefined, fix: undefined }));
+        if (!ok(x) || x.d.meta.bed !== best.d.meta.bed || x.d.meta.fl !== best.d.meta.fl) continue;
+        if (x.blocked < best.blocked) best = x;
+        if (!best.blocked) break;
+      } catch (e) { /* kitas */ }
+    }
   }
   const d = best.d;
-  if (d.tol === 0.2) d.meta.tol = 0.2;
+  if (d.tol === 0.2 || d.tol === 0.3) d.meta.tol = d.tol;
   if (best.left.length && !d.meta.bad) d.meta.warn = best.left.join(' | ');
   return d;
 }
