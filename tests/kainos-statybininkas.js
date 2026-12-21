@@ -1,0 +1,40 @@
+/* K: statybininko versija – kiekiai ir darbai (N.Builder, Statybos skydelyje, tik p.ui.version = 'builder'): medžiagų žiniaraštis pagal etapus, darbo valandos ir brigados,
+   Ganto grafikas su priklausomybėmis, pirkimų sąrašas pagal etapus ir datas, savikaina vs kaina klientui. Perjungus versiją projektas ir kaina tie patys. listen(0). */
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..', 'app');
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); s.end(); return; } s.writeHead(200, { 'content-type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.html') ? 'text/html' : p.endsWith('.css') ? 'text/css' : 'application/octet-stream' }); s.end(d); }); }).listen(0);
+let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  ✓ ' + m); } else { bad++; console.log('  ✗ KLAIDA: ' + m, x === undefined ? '' : JSON.stringify(x)); } };
+(async () => {
+  const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1440, height: 900 } }); const errs = [];
+  pg.on('pageerror', (e) => errs.push(e.message));
+  await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForFunction(() => window.N && N.App && N.TEMPLATES && N.Builder, null, { timeout: 60000 });
+  await pg.evaluate(() => { N.App.newFromTemplate('seimos-100'); N.App.p.ui = Object.assign({}, N.App.p.ui, { version: 'simple' }); });
+  await pg.waitForTimeout(800);
+  const snap = () => pg.evaluate(() => { const p = JSON.parse(JSON.stringify(N.App.p)); const ui = p.ui; delete p.ui; delete p._rev; return { json: JSON.stringify(p).length, total: Math.round(N.App.est().total), ver: ui && ui.version, sched: JSON.stringify(p.schedule) }; });
+  await pg.click('#steps li[data-step="build"]'); await pg.waitForTimeout(700);
+  const simple = await pg.evaluate(() => ({ pack: !!document.querySelector('#panel .bpack'), vis: [...document.querySelectorAll('#panel .bpack')].some((e) => e.offsetParent) }));
+  const s1 = await snap();
+  chk(!simple.vis, 'paprastoje versijoje statybininko kiekių bloko nėra (kaip buvo)', simple);
+  await pg.evaluate(() => { N.App.p.ui = Object.assign({}, N.App.p.ui, { version: 'builder' }); document.body.classList.remove('v-simple'); N.App.renderPanel(); }); await pg.waitForTimeout(600);
+  const s2 = await snap();
+  const have = await pg.evaluate(() => [...document.querySelectorAll('#panel details[data-bp]')].map((d) => d.dataset.bp));
+  chk(['mat', 'lab', 'gantt', 'buy', 'cost'].every((k) => have.includes(k)), 'statybininko versijoje matomos 5 skiltys', have);
+  chk(s1.total === s2.total && s1.json === s2.json && s1.sched === s2.sched, 'perjungus versiją projektas ir kaina tie patys', { s1, s2 });
+  const out = {};
+  for (const k of ['mat', 'lab', 'gantt', 'buy', 'cost']) {
+    await pg.evaluate((k) => { const d = document.querySelector(`#panel details[data-bp="${k}"]`); d.open = true; d.dispatchEvent(new Event('toggle')); }, k); await pg.waitForTimeout(500);
+    out[k] = await pg.evaluate((k) => { const b = document.querySelector(`#panel [data-bpb="${k}"]`); return { len: b.innerHTML.length, rows: b.querySelectorAll('tbody tr').length, svg: !!b.querySelector('svg'), bars: b.querySelectorAll('svg rect').length, paths: b.querySelectorAll('svg path[marker-end]').length, txt: b.textContent.replace(/\s+/g, ' ').slice(0, 160) }; }, k);
+  }
+  chk(out.mat.rows > 30 && /m²|m³/.test(out.mat.txt + '') , 'medžiagų žiniaraštis: eilučių ' + out.mat.rows, out.mat);
+  chk(out.lab.rows >= 10 && /Darbo val/.test(out.lab.txt), 'darbo valandos ir brigados: ' + out.lab.rows + ' etapų', out.lab);
+  chk(out.gantt.svg && out.gantt.bars >= 10 && out.gantt.paths >= 8, 'Ganto juosta: ' + out.gantt.bars + ' stačiakampių, ' + out.gantt.paths + ' priklausomybių rodyklių', out.gantt);
+  chk(out.buy.rows > 20, 'pirkimų sąrašas pagal etapus ir datas: ' + out.buy.rows + ' eilučių', out.buy);
+  const cost = await pg.evaluate(() => { const b = document.querySelector('#panel [data-bpb="cost"]'); const nums = [...b.querySelectorAll('tfoot td')].map((x) => +x.textContent.replace(/[^\d]/g, '')); return { nums, mk: N.Pro.s.markup, total: Math.round(N.App.est().total) }; });
+  chk(cost.nums.length >= 6 && Math.abs(cost.nums[3] - cost.total) <= 1 && cost.nums[4] > cost.nums[3] && Math.abs(cost.nums[4] - cost.nums[3] * (1 + cost.mk / 100)) <= 2, 'savikaina = sąmata, kaina klientui = savikaina × (1 + antkainis)', cost);
+  const s3 = await snap();
+  chk(s3.total === s1.total, 'atidarius skiltis kaina nepasikeitė', { s1, s3 });
+  chk(!errs.length, 'be puslapio klaidų', errs.slice(0, 3));
+  await b.close(); srv.close();
+  console.log(bad ? `STATYBININKAS: KLAIDA ${bad}` : `STATYBININKAS: OK ${ok}/${ok + bad}`); process.exit(bad ? 1 : 0);
+})();

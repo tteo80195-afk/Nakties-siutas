@@ -54,6 +54,28 @@ const PANEL = () => {
       chk(await pg.evaluate(() => { return ![...document.querySelectorAll('#vkdlg, .vk-dlg')].some((e) => e.isConnected && getComputedStyle(e).display !== 'none' && !e.hidden); }), `${tag} ${k}: Esc uždaro katalogo langą`);
       if (phone) await pg.evaluate(() => N.Screens && N.Screens.sheet(null));
     }
+    // visi skydeliai: Planas, Vidus (patalpa, FABLE daiktas), Išorė (stogas, fasadas, inžinerija), Aplinka (sklypas, reljefas), Sąmata, Statyba, Dokumentai
+    const SCAN = () => {
+      const pb = document.querySelector('#pb'), P = pb.getBoundingClientRect();
+      const vis = [...pb.querySelectorAll('*')].filter((e) => e.offsetParent && e.getClientRects().length);
+      const out = vis.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.right > P.right + 2 && getComputedStyle(e).position !== 'fixed'; }).map((e) => (e.className || e.tagName).toString().slice(0, 30)).slice(0, 4);
+      const cut = vis.filter((e) => e.matches('button, h2, h3, .btn') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== 'visible' && !e.closest('select')).map((e) => e.textContent.trim().slice(0, 30)).slice(0, 4);
+      const lv = document.querySelector('#ekLv'), L = lv && !lv.hidden && lv.offsetParent ? lv.getBoundingClientRect() : null, pan = document.querySelector('#panel').getBoundingClientRect();
+      const hdr = [...document.querySelectorAll('#hdr button, #hdr input')].filter((e) => e.offsetParent).filter((e) => e.getBoundingClientRect().right > innerWidth + 1).length;
+      return { out, cut, hscroll: pb.scrollWidth > pb.clientWidth + 1, doc: document.documentElement.scrollWidth > innerWidth + 1, lvOv: L && pan.width ? Math.max(0, L.bottom - pan.top) > 1 && L.left < pan.right && L.right > pan.left : false, hdr };
+    };
+    const STATES = [['planas', () => N.App.setStep('plan')], ['vidus', () => N.App.setStep('finish')],
+      ['stogas', () => { N.App._outTab = 'roof'; N.App.setStep('out'); }], ['fasadas', () => { N.App._outTab = 'fac'; N.App.setStep('out'); }], ['inzinerija', () => { N.App._outTab = 'eng'; N.App.setStep('out'); }],
+      ['sklypas', () => { N.App._siteTab = 'site'; N.App.setStep('site'); }], ['reljefas', () => { N.App._siteTab = 'relief'; N.App.setStep('site'); }],
+      ['samata', () => N.App.setStep('cost')], ['statyba', () => N.App.setStep('build')], ['dokumentai', () => N.App.setStep('docs')]];
+    for (const [k, fn] of STATES) {
+      await pg.evaluate(fn); await pg.waitForTimeout(k === 'samata' || k === 'dokumentai' ? 1800 : 900);
+      if (phone) { await pg.evaluate(() => N.Screens.sheet('info')); await pg.waitForTimeout(300); }
+      const r = await pg.evaluate(SCAN);
+      chk(!r.out.length && !r.cut.length && !r.hscroll && !r.doc && !r.lvOv && !r.hdr, `${tag} ${k}: skydelis telpa (be išlindimų, nukirpimų, persidengimų)`, JSON.stringify(r));
+      if (shots && ['vidus', 'inzinerija', 'reljefas'].includes(k)) await pg.screenshot({ path: path.join(outDir, `po-${W}x${H}-skydelis-${k}.png`) });
+      if (phone) await pg.evaluate(() => N.Screens.sheet(null));
+    }
     if (!phone) {
       const one = await pg.evaluate(() => { const t = [...document.querySelector('#v3 .v3bar').children].filter((e) => e.offsetParent && getComputedStyle(e).display !== 'none').map((e) => Math.round(e.getBoundingClientRect().top)); return Math.max(...t) - Math.min(...t) <= 2; });
       chk(one, `${tag}: su skydeliu 3D mygtukai vienoje eilutėje`);

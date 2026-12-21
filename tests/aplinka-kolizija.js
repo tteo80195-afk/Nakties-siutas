@@ -64,14 +64,14 @@ srv.listen(0, async () => {
   await pg.goto(`http://localhost:${srv.address().port}/`);
   await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('nk-mission', JSON.stringify({ on: false, i: 0, done: [], skipped: [] })); });
   await pg.reload(); await pg.waitForTimeout(1500);
-  const cases = [['seimos-100', null], ['su-garazu-120', null], ['dviaukstis-180', null], ['miesto-3', null], ['seimos-100', { dz: 300, dir: 180 }], ['kompaktiskas-110', { dz: 250, dir: 0 }], ['su-rusiu', { dz: 300, dir: 0, walkout: true }]];
+  const cases = [['seimos-100', null], ['su-garazu-120', null], ['dviaukstis-180', null], ['miesto-3', null], ['zalias-130', null], ['seimos-100', { dz: 300, dir: 180 }], ['kompaktiskas-110', { dz: 250, dir: 0 }], ['su-rusiu', { dz: 300, dir: 0, walkout: true }]];
   for (const [id, slope] of cases) {
     await pg.evaluate(async ([id, slope]) => { N.App.newFromTemplate(id); if (slope) { N.App.applySlope('slope', { dz: slope.dz, dir: slope.dir }); if (slope.walkout) N.App.p.site.walkout = true; N.App.commit(); } await new Promise((r) => setTimeout(r, 500)); }, [id, slope]);
     const r = await pg.evaluate(PROBE);
     const tag = id + (slope ? ' šlaitas' : '');
     ok(r.segs > 0 && r.tries >= 6, `${tag}: kliūčių atkarpų ${r.segs}, bandymų ${r.tries}`);
     ok(r.crossings === 0, `${tag}: 0 % perėjimų per tvorą (${r.crossings}/${r.tries}${r.bad.length ? ' – ' + r.bad.join(',') : ''})`);
-    if (r.style && r.style !== 'hedge') {
+    if (r.style) {
       ok(r.gateClosedPass && !r.gateClosedPass[0] && !r.gateClosedPass[1], `${tag}: uždaryti vartai nepraleidžia (${JSON.stringify(r.gateClosedPass)})`);
       ok(r.toggled && r.open.length >= 1 && r.gateOpenPass === true, `${tag}: E atidaro varčią (${JSON.stringify(r.open)}), pro atvirą tarpą praeinama`);
       ok(r.route && r.route.inside && r.route.dist < 80, `${tag}: takas pro vartus iki durų pasiekiamas (${JSON.stringify(r.route)})`);
