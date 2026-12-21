@@ -22,6 +22,7 @@ const GRK = [
   ['N.SEQUENCE_RULES', 'data/rules/sequence/lt-eiliskumas.json'],
   ['N.SELECTIONS_DATA', 'data/selections/lt-pasirinkimai.json'],
   ['N.ORDERS_DATA', 'data/orders/lt-uzsakymai.json'],
+  ['N.PAY_TERMS', 'data/orders/mokejimai.json'], // mokėjimų grafiko tipinė praktika (K, 2026-12-21)
 ];
 const out2 = path.join(root, 'app/js/grk-data.js');
 const js2 = `/* Sugeneruota iš ${GRK.map((g) => g[1]).join(', ')} (node tools/schedule-data.js) – rankomis neredaguoti. */

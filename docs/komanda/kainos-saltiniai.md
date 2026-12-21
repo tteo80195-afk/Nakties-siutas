@@ -354,3 +354,9 @@ Oficiali Statistikos departamento valandinė statybos darbuotojų bruto lentelė
 | FAS-01 / FAS-12 / FAS-03 / FAS-04 | Fasadų sistemos | m² | 74 / 89 / 83 / 68 (be ×1,1) | architektura.csv (EPS, tinkai, klinkeris, Cedral), paslaugos.lt darbo kainos (2026-12-21); su FAS-05 klinkeris 134 €/m² |
 
 Likusių sk-* daiktų kodai (fontanas, tvenkinys, sporto aikštelės, ūkiniai) – 1–7 dalys (NAM-FON-01, NAM-TVE-01, NAM-SPA-02…04, NAM-UKI-01…03 ir kt.).
+
+| LAU-FSV-01 | Fasado sieninis šviestuvas IP44 | vnt | 40 / 120 / 330 | varle.lt, kaina24.lt (2026-12-21); premium – prielaida |
+| FAS-NUM-01 | Namo numerio lentelė | vnt | 25 / 80 / 240 | skelbiu.lt (2026-12-21); premium – prielaida |
+| FAS-PAS-01 | Pašto dėžutė | vnt | 24 / 75 / 280 | finonamai.lt, skelbiu.lt (2026-12-21); premium – prielaida |
+| NAM-GAR-03 | Ritininiai garažo vartai | vnt | 950 / 1 450 / 2 900 | Hormann 2500×2100 597 €, Kronway 779 €, automatika 135–150 € (skelbiu.lt, kainos.lt, 2026-12-21); prielaida |
+| NAM-SAE-02 | Saulės elektrinė ant stogo (už kWp, su inverteriu ir montavimu) | kW | 605 / 680 / 913 (su rinka ×1,1: 550 / 620 / 830 be) | ENA 2026 II ketv. 591 €/kW (moduliai 212 €/kW), LEA 5 860 € / 10 kW (2026-12-21) |

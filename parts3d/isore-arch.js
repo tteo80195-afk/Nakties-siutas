@@ -62,8 +62,10 @@
       const p = ctx.p, A = N.IsoreArch, ex = p.exterior || {};
       if (!A || (!ex.shutters && !ex.blinds)) return;
       const b = ctx.batch, col = (c, d) => c || d;
+      const ids = (cfg, kind) => new Set(cfg && cfg.style ? A.extTargets(p, cfg, kind).map((x) => x.o.id) : []), shIds = ids(ex.shutters, 'shutter'), blIds = ids(ex.blinds, 'blind');
       const run = (kind, cfg) => {
-        const list = A.extTargets(p, cfg, kind);
+        let list = A.extTargets(p, cfg, kind);
+        if (kind === 'blind' && ex.shutters && ex.shutters.closed) list = list.filter((x) => !shIds.has(x.o.id)); // uždarytos langinės uždengia žaliuzę
         if (!list.length) return;
         const base = col(cfg.color, kind === 'shutter' ? '#f1f0ea' : '#3a3d41'), mt = K.plain(base, { roughness: kind === 'shutter' ? 0.62 : 0.5, metalness: kind === 'blind' ? 0.25 : 0 });
         const dk = K.plain(new T.Color(base).multiplyScalar(0.72).getStyle(), { roughness: 0.7 }), seal = K.plain('#1a1b1d', { roughness: 0.9 });
@@ -73,27 +75,29 @@
           const meta = { stage: 'facade', level: x.li, part: 'facade', baseY: 0, zone: kind }, mD = K.lodMeta(meta, 1, kind + ':d');
           const ob = (m2, s0, s1, h0, h1, ya, yb, mats) => b.obox(m2, Aa, u, n, s0, s1, h0, h1, K.M(z0 + ya), K.M(z0 + yb), { pn: mats, nn: mats, end0: mats, end1: mats, top: mats, bot: mats });
           if (kind === 'shutter') {
-            const lw = w / 2 + 2, ya = sill - 2, yb = sill + h + 2, closed = !!cfg.closed, h0 = closed ? 5 : 3.6, th = 3.4, st = cfg.style;
-            const leaves = closed ? [[-w / 2 - 2, 0 - 0.4], [0.4, w / 2 + 2]] : [[-w / 2 - lw - 2, -w / 2 - 2], [w / 2 + 2, w / 2 + lw + 2]];
+            const lw = w / 2 + 2, ya = sill - 2, yb = sill + h + 2, closed = !!cfg.closed, h0 = closed ? 5 : 3.6, th = 3.4, st = cfg.style, bo = !closed && blIds.has(o.id) ? 10 : 0; // bo – kai langas turi ir žaliuzę, atidarytos langinės atitraukiamos į šalis
+            const leaves = closed ? [[-w / 2 - 2, 0 - 0.4], [0.4, w / 2 + 2]] : [[-w / 2 - lw - 2 - bo, -w / 2 - 2 - bo], [w / 2 + 2 + bo, w / 2 + lw + 2 + bo]];
+            const nb = N.Core.facade.extOpenings(p).filter((q) => q !== x && q.li === x.li && q.wall === x.wall).map((q) => { const d = (q.c[0] - x.c[0]) * u[0] + (q.c[1] - x.c[1]) * u[1]; return [d - (q.o.w || 90) / 2 - 8, d + (q.o.w || 90) / 2 + 8]; });
             for (const [s0, s1] of leaves) {
-              ob(meta, s0, s1, h0, h0 + 1, ya, yb, dk);                                   // pagrindas (lod 0)
+              if (nb.some(([n0, n1]) => s0 < n1 && s1 > n0)) continue; // kaimyninė anga – langinės varčia čia netelpa
+              ob(meta, s0 + 0.5, s1 - 0.5, h0, h0 + 1, ya + 0.5, yb - 0.5, dk);                   // pagrindas (lod 0)
               const rail = 4.5, tail = (m2, a0, a1, y0, y1, mm) => ob(m2, a0, a1, h0 + 0.2, h0 + th, y0, y1, mm || mt);
-              tail(meta, s0, s0 + rail, ya, yb); tail(meta, s1 - rail, s1, ya, yb); tail(meta, s0, s1, ya, ya + 6); tail(meta, s0, s1, yb - 6, yb);
+              tail(meta, s0, s0 + rail, ya, yb); tail(meta, s1 - rail, s1, ya, yb); tail(meta, s0 + rail, s1 - rail, ya, ya + 6); tail(meta, s0 + rail, s1 - rail, yb - 6, yb);
               if (st === 'louvre') for (let y = ya + 8; y < yb - 10; y += 4.4) ob(mD, s0 + rail, s1 - rail, h0 + 0.5, h0 + th + 0.5, y, y + 3.2, mt);
-              else if (st === 'panel') { const m1 = (ya + yb) / 2, ib = 0.4; for (const [y0, y1] of [[ya + 9, m1 - 3], [m1 + 3, yb - 9]]) { ob(mD, s0 + rail + 1.5, s1 - rail - 1.5, h0 + th, h0 + th + 0.5, y0, y1, mt); ob(mD, s0 + rail + 3.5, s1 - rail - 3.5, h0 + th + 0.5, h0 + th + 0.9 + ib, y0 + 2, y1 - 2, dk); } tail(meta, s0, s1, m1 - 3, m1 + 3); }
-              else if (st === 'batten') { const nb = Math.max(2, Math.round((s1 - s0) / 11)), bw = (s1 - s0) / nb; for (let i = 0; i < nb; i++) ob(mD, s0 + i * bw + 0.5, s0 + (i + 1) * bw - 0.5, h0 + 0.5, h0 + th, ya, yb, mt); ob(mD, s0, s1, h0 + th, h0 + th + 0.8, ya + (yb - ya) * 0.14, ya + (yb - ya) * 0.14 + 9, dk); ob(mD, s0, s1, h0 + th, h0 + th + 0.8, yb - (yb - ya) * 0.14 - 9, yb - (yb - ya) * 0.14, dk); }
-              else { ob(meta, s0, s1, h0 + 0.2, h0 + 2, ya, yb, mt); for (let y = ya + 25; y < yb - 10; y += 22) ob(mD, s0 + 2, s1 - 2, h0 + 2, h0 + 2.3, y, y + 0.8, dk); }
-              for (const y of [ya + 14, yb - 22]) ob(mD, closed ? (s0 < 0 ? s0 : s1 - 1) : (s0 < 0 ? s1 - 1 : s0), closed ? (s0 < 0 ? s0 + 1 : s1) : (s0 < 0 ? s1 : s0 + 1), h0 - 0.8, h0 + 0.2, y, y + 8, seal); // vyriai
+              else if (st === 'panel') { const m1 = (ya + yb) / 2, ib = 0.4; for (const [y0, y1] of [[ya + 6, m1 - 3], [m1 + 3, yb - 6]]) { ob(mD, s0 + rail, s1 - rail, h0 + 1.2, h0 + th - 0.6, y0, y1, mt); ob(mD, s0 + rail + 3.5, s1 - rail - 3.5, h0 + th - 0.9, h0 + th + 0.4 + ib, y0 + 3, y1 - 3, dk); } tail(meta, s0 + rail, s1 - rail, m1 - 3, m1 + 3); }
+              else if (st === 'batten') { const nb = Math.max(2, Math.round((s1 - s0 - 2 * rail) / 10)), bw = (s1 - s0 - 2 * rail) / nb; for (let i = 0; i < nb; i++) ob(mD, s0 + rail + i * bw + 0.5, s0 + rail + (i + 1) * bw - 0.5, h0 + 0.5, h0 + th - 0.3, ya + 6, yb - 6, mt); ob(mD, s0 + 0.5, s1 - 0.5, h0 + th - 0.4, h0 + th + 0.8, ya + (yb - ya) * 0.14, ya + (yb - ya) * 0.14 + 9, dk); ob(mD, s0 + 0.5, s1 - 0.5, h0 + th - 0.4, h0 + th + 0.8, yb - (yb - ya) * 0.14 - 9, yb - (yb - ya) * 0.14, dk); }
+              else { ob(meta, s0 + rail, s1 - rail, h0 + 0.5, h0 + th - 0.6, ya + 6, yb - 6, mt); for (let y = ya + 25; y < yb - 10; y += 22) ob(mD, s0 + rail + 1, s1 - rail - 1, h0 + th - 0.7, h0 + th - 0.3, y, y + 0.8, dk); }
+              for (const y of [ya + 14, yb - 22]) ob(mD, closed ? (s0 < 0 ? s0 : s1 - 1) : (s0 < 0 ? s1 - 1 : s0), closed ? (s0 < 0 ? s0 + 1 : s1) : (s0 < 0 ? s1 : s0 + 1), h0 - 0.8, h0 - 0.1, y, y + 8, seal); // vyriai
             }
           } else {
             const st = cfg.style, drop = Math.max(0.1, Math.min(1, cfg.drop != null ? cfg.drop : 0.35)), top = sill + h + 3, bw = st === 'roller' ? 8 : st === 'raffstore' ? 11 : 9, cw = w / 2 + 5;
             ob(meta, -cw, cw, 3, 3 + bw + 2, top, top + bw + 3, mt);                        // kasetė
-            ob(mD, -cw - 0.5, cw + 0.5, 3, 3 + bw + 2.4, top + bw + 2.5, top + bw + 3.1, dk);
+            ob(mD, -cw - 0.5, cw + 0.5, 3.4, 3 + bw + 2.4, top + bw + 2.5, top + bw + 3.1, dk);
             for (const sg of [-1, 1]) ob(meta, sg < 0 ? -cw : cw - 3.5, sg < 0 ? -cw + 3.5 : cw, 3, 7, sill - 3, top, dk);   // kreiptuvai
             const cur = (h + 6) * drop, yb = top - cur;
             ob(meta, -cw + 3.5, cw - 3.5, 3.4, 5.2, yb, top, mt);                              // užuolaida (lod 0)
             ob(meta, -cw + 3.5, cw - 3.5, 3.1, 6.2, yb - 3, yb, dk);                           // apatinė juosta
-            if (st !== 'roller') for (let y = yb + 3; y < top - 2; y += (st === 'zip' ? 6 : 4.6)) ob(mD, -cw + 3.5, cw - 3.5, 5.2, st === 'raffstore' ? 6.2 : 5.5, y, y + 0.8, dk);
+            if (st !== 'roller') for (let y = yb + 3; y < top - 2; y += (st === 'zip' ? 6 : 4.6)) ob(mD, -cw + 3.9, cw - 3.9, 5.0, st === 'raffstore' ? 6.2 : 5.5, y, y + 0.8, dk);
           }
         }
       };
