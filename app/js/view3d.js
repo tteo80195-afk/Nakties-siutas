@@ -16524,6 +16524,17 @@ function isoMetal(color, o) {
         else if (N.EjimasGarsai && sf && !this._ejHidden) N.EjimasGarsai.step(sf, clamp(0.25 + spd / 420, 0.2, 1.25), i ? 0.25 : -0.25, N.EjimasGarsai.reverbAt ? N.EjimasGarsai.reverbAt(this, f.x * 100, f.z * 100, w.level) : 0);
       }
     }
+    // --- kvėpavimas: bėgant / risnojant – kas antrą žingsnį (įkvėpimas / iškvėpimas pakaitomis), sustojus po bėgimo – sunkiai alsuoja ---
+    const G2 = N.EjimasGarsai;
+    const runL = spd > 300 ? 1 : spd > 205 ? 0.55 : 0;
+    S.ejTired = clamp((S.ejTired || 0) + (runL ? dt * 0.3 * runL : -dt * 0.12), 0, 1); // ~3 s bėgimo – uždusęs, ~7 s – atsigauna
+    if (G2 && G2.breath && !this._ejHidden && !this._ejWater) {
+      if (runL && S.steps !== S.ejBrStep && S.steps % 2 === 0) { S.ejBrStep = S.steps; S.ejBrIn = !S.ejBrIn; G2.breath(0.12 + 0.25 * runL + 0.2 * S.ejTired, S.ejBrIn); }
+      else if (!runL && S.ejTired > 0.08) {
+        S.ejBrT = (S.ejBrT || 0) - dt;
+        if (S.ejBrT <= 0) { S.ejBrIn = !S.ejBrIn; S.ejBrT = S.ejBrIn ? 0.45 : 0.55 + (1 - S.ejTired) * 0.8; G2.breath(0.1 + 0.4 * S.ejTired, S.ejBrIn); }
+      }
+    }
     // --- gylio paruošimas (Žema – be jo) ---
     const pr = this._fig.userData.parts;
     const dp = q !== 'low';
@@ -16624,6 +16635,24 @@ function isoMetal(color, o) {
     const pitch = g === 'stairsDown' ? -0.3 : g === 'stairsUp' ? -0.12 : this._ej && this._ej.sneak ? 0.22 : 0;
     S.hp = (S.hp || 0) + (pitch - (S.hp || 0)) * Math.min(1, dt * 5);
     if (Math.abs(S.hp) > 0.002) { _q.setFromAxisAngle(_Z, S.hp); hb.quaternion.multiply(_q); }
+    // --- ramybės animacijos (kaip GTA): po ~10 s stovėjimo kas ~7 s – pasitempia (rankos virš galvos), rankos ant klubų, žvilgsnis į laikrodį ---
+    if (g === 'idle' && S.still > 10 && !this._ejAct) {
+      const cyc = 7, k0 = S.still - 10, n = Math.floor(k0 / cyc), tt = k0 - n * cyc, D = 2.8;
+      const kind = ['stretch', 'hips', 'watch'][n % 3];
+      const wgt = tt < D ? Math.min(1, tt / 0.5, (D - tt) / 0.6) : 0;
+      S.ejFid = wgt > 0 ? kind : null; S.ejFidW = wgt;
+      if (wgt > 0.001) {
+        const k = wgt * wgt * (3 - 2 * wgt);
+        for (let i = 0; i < 2; i++) {
+          const sd = i === 0 ? -1 : 1;
+          if (kind === 'stretch') armIK(bones, i, _t.set(0.03, 1.12, sd * 0.09), k);
+          else if (kind === 'hips') armIK(bones, i, _t.set(0.02, 0.56, sd * 0.155), k);
+          else if (i === 0) armIK(bones, 0, _t.set(0.2, 0.7, -0.02), k); // kairė ranka priešais krūtinę – žiūri į laikrodį
+        }
+        if (kind === 'stretch') { _q.setFromAxisAngle(_Z, 0.18 * k); bones[B_HEAD].quaternion.multiply(_q); }
+        if (kind === 'watch') { _q.setFromAxisAngle(_Z, -0.35 * k); bones[B_HEAD].quaternion.multiply(_q); _qy.setFromAxisAngle(_Y, 0.25 * k); bones[B_HEAD].quaternion.premultiply(_qy); }
+      }
+    } else { S.ejFid = null; S.ejFidW = 0; }
     // Aukšta: smulkus kvėpavimo pečių kilimas stovint
     if (q === 'high' && g === 'idle') {
       const br = Math.sin((Math.PI * 2 * S.time) / 3.8) * 0.004;
@@ -16687,6 +16716,18 @@ function isoMetal(color, o) {
     return [x, y, z.y + rc.h + 0.02];
   };
 
+  // ramybės animacijos – kadrai prašomi ir po 15 s (e2 _figBusy kvėpavimą tada sustabdo), ~15 k/s
+  const _fb = P._figBusy;
+  if (_fb) P._figBusy = function () {
+    const r = _fb.apply(this, arguments);
+    const S = this._figS;
+    if (r || !S || !this._figOn || this.mode !== 'walk' || !(S.still > 9.5)) return r;
+    const now = performance.now();
+    if (now - (this._ejFidT || 0) < 66) return false;
+    this._ejFidT = now;
+    return true;
+  };
+
   /* ---------- Paslėpta figūra (kamera prie pat jos, trečiu asmeniu) – eisena tęsiama ---------- */
   // e2-figura.js _figPre nepiešia figūros, kai kamera prispausta prie sienos; skeletas ir būsenos vis tiek atnaujinami, kad
   // vėl pasirodžius pėdos būtų vietoje, o būsena / žingsniai nesustotų (žingsnių garsai tada – pagal atstumą, e4-ejimas-garsai.js).
@@ -16746,6 +16787,8 @@ function isoMetal(color, o) {
     o.rail = S && S.hrail ? Math.round(S.hrail * 1000) / 1000 : 0;
     o.act = this._ejAct ? { kind: this._ejAct.kind, phase: this._ejAct.phase, k: Math.round(this._ejAct.k * 1000) / 1000 } : null;
     o.hint = this._ejHintTxt || '';
+    o.fidget = S && S.ejFid ? S.ejFid : null;
+    o.tired = S && S.ejTired ? Math.round(S.ejTired * 100) / 100 : 0;
     o.surface = (S && S.surface) || null;
     o.steps = (S && S.steps) || 0;
     o.quality = this._ejQ();
@@ -16851,7 +16894,7 @@ function isoMetal(color, o) {
   }
 
   /* ---------- Sintezė ---------- */
-  let ac = null, master = null, bufs = null, doorBufs = null, splashBufs = null, seed = 12345, wet = null, wetOut = null;
+  let ac = null, master = null, bufs = null, doorBufs = null, splashBufs = null, breathBufs = null, seed = 12345, wet = null, wetOut = null;
   const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
   /** Biquad juostinis / žemų / aukštų filtras (RBJ), taikomas masyvui vietoje. */
   function biquad(a, sr, type, f0, Q) {
@@ -16952,6 +16995,14 @@ function isoMetal(color, o) {
     }
     return norm(a, 0.6);
   }
+  /** Kvėpavimas: įkvėpimas (aukštesnis, trumpesnis) / iškvėpimas – triukšmas per juostinį filtrą su švelniu gaubtu. */
+  function synthBreath(sr, inhale) {
+    const dur = inhale ? 0.32 : 0.42, n = Math.round(dur * sr), a = new Float32Array(n);
+    for (let i = 0; i < n; i++) a[i] = rnd() * 2 - 1;
+    biquad(a, sr, 'bp', inhale ? 1500 : 900, 0.9); biquad(a, sr, 'lp', inhale ? 3500 : 2400, 0.7);
+    for (let i = 0; i < n; i++) { const t = i / dur / sr, env = Math.sin(Math.PI * Math.min(1, t)) ** (inhale ? 1.5 : 1.2); a[i] *= env; }
+    return norm(a, 0.4);
+  }
   function ensure() {
     if (ac) return ac.state !== 'closed';
     const C = window.AudioContext || window.webkitAudioContext;
@@ -16967,6 +17018,7 @@ function isoMetal(color, o) {
     } catch (e) { wet = null; }
     bufs = {};
     for (const s of SURF) { bufs[s] = []; for (let k = 0; k < 4; k++) { const d = synthStep(s, sr, k), b = ac.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); bufs[s].push(b); } }
+    breathBufs = [true, false].map((inh) => { const d = synthBreath(sr, inh), b = ac.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); return b; });
     splashBufs = [];
     for (let k = 0; k < 3; k++) { const d = synthSplash(sr, k), b = ac.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); splashBufs.push(b); }
     doorBufs = {};
@@ -17011,7 +17063,13 @@ function isoMetal(color, o) {
       if (!cfg.on || !gestured || !ensure() || !splashBufs) return false;
       return this._play(splashBufs[Math.floor(rnd() * splashBufs.length) % splashBufs.length], Math.max(0.05, Math.min(1, k || 0.5)), 0, 0.9 + rnd() * 0.2);
     },
-    synthSplash,
+    synthSplash, synthBreath,
+    /** Kvėpavimas bėgant / po bėgimo: k – stiprumas, inhale – įkvėpimas. */
+    breath(k, inhale) {
+      this._log(inhale ? 'breath:in' : 'breath:out');
+      if (!cfg.on || !gestured || !ensure() || !breathBufs) return false;
+      return this._play(breathBufs[inhale ? 0 : 1], Math.max(0.05, Math.min(0.8, k)), 0, 0.92 + rnd() * 0.16);
+    },
     /** Durys: open – atsidaro / užsidaro, k – garsumas pagal atstumą. */
     door(open, k, pan, rev) {
       this._log(open ? 'door:open' : 'door:close');
