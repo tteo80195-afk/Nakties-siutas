@@ -69,8 +69,8 @@
    "failas": "lubos-variantai.json",
    "kategorija": "lubos",
    "tipas": "variantai",
-   "irasai": 226,
-   "rodoma": 360
+   "irasai": 244,
+   "rodoma": 378
   },
   {
    "failas": "sienos-variantai.json",
@@ -97,8 +97,8 @@
    "failas": "turekliai-variantai.json",
    "kategorija": "turekliai",
    "tipas": "variantai",
-   "irasai": 48,
-   "rodoma": 48
+   "irasai": 52,
+   "rodoma": 52
   },
   {
    "failas": "virtuves-variantai.json",
