@@ -107,8 +107,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.evaluate(() => { const P = N.App.plan; N.App.setTool('room'); P.cursor = [2000, 0]; P.typed = '0,05×0,05'; P.applyTyped(); }); await wait(100);
   chk((await pg.evaluate(() => N.App.p.rooms.length)) === n4 && /per mažas/.test((await toast()).txt), 'L4: įrašius „0,05x0,05“ – kambario nėra, paaiškinta');
   await hide();
-  await pg.evaluate(() => { N.App.p.rooms.push({ id: 'tiny', level: 0, type: 'wc', name: 'WC', pts: N.G.rectPts(1200, 0, 100, 100) }); N.App.commit(); }); await wait(100);
-  chk(!(await pg.evaluate(() => N.App.p.rooms.some((r) => r.id === 'tiny'))) && /per mažas/.test((await toast()).txt), 'L4: 1 m² kambarys kitu keliu – pašalintas su paaiškinimu');
+  await pg.evaluate(() => { N.App.p.rooms.push({ id: 'tiny', level: 0, type: 'wc', name: 'WC', pts: N.G.rectPts(1200, 0, 90, 100) }); N.App.commit(); }); await wait(100); // 0,9 m² (FABLE-B: WC / sandėliukas / techninė – nuo 1 m²)
+  chk(!(await pg.evaluate(() => N.App.p.rooms.some((r) => r.id === 'tiny'))) && /per mažas/.test((await toast()).txt), 'L4: 0,9 m² kambarys kitu keliu – pašalintas su paaiškinimu');
 
   // ---------- L5 ----------
   await hide();
@@ -152,7 +152,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const a6 = await pg.evaluate(async () => {
     const A = N.App; A.select(null); A.setStep('cost'); await new Promise((r) => setTimeout(r, 600));
     const w = document.querySelector('#pstrip #pwarn'), n = document.querySelector('#pb [data-unreach]');
-    return { w: w && w.textContent, n: n && n.textContent, total: +document.querySelector('#pstrip').dataset.total };
+    return { w: w && (w.title || w.textContent), /* trumpas tekstas juostelėje, visas – title (Aruodo testas: kaina nebenukerpama) */ n: n && n.textContent, total: +document.querySelector('#pstrip').dataset.total };
   });
   chk(a6.w && /nepasiekiamas aukštas – trūksta laiptų/.test(a6.w) && a6.total > 0, 'A6: kainos juostelėje – „nepasiekiamas aukštas – trūksta laiptų“ (kaina lieka)', JSON.stringify(a6));
   chk(a6.n && /nepasiekiamas aukštas – trūksta laiptų/.test(a6.n), 'A6: sąmatoje – eilutė apie nepasiekiamą aukštą', JSON.stringify(a6));

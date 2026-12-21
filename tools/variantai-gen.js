@@ -37,9 +37,15 @@ function mk(kat, tipas, pav, par, viz, sud, stiliai, pastaba, taik) {
 }
 const sp = (hex) => hex;
 
+/* rėmų spalvos: N.FRAME_COLORS pavadinimai keitėsi (pvz. „RAL 9016 balta“) – standartiniai pavadinimai surandami pagal pabaigą / žodį */
+function frameSpalvos() {
+  const f = (re) => { const e = N.FRAME_COLORS.find(([, nm]) => re.test(nm.toLowerCase())); return e ? e[0] : null; };
+  return { Balta: f(/balta$/) || '#ffffff', Antracitas: f(/antracitas$/) || '#2f3338', Juoda: f(/juoda$/) || '#111214', Riešutas: f(/^riešutas$/) || '#6b4a33', 'Auksinis ąžuolas': f(/auksinis ąžuolas/) || '#a67b52', Sidabrinė: f(/sidabrinė$/) || '#8d9094', 'Tamsiai žalia': f(/žalia$/) || '#3d5244' };
+}
+
 /* ---------- A1. LANGAI: N.WIN_FRAMES × N.WIN_STYLES × spalva (kaip programos modelyje: o.frame, o.style, o.color) ---------- */
 (function langai() {
-  const FS = N.WIN_FRAMES, ST = N.WIN_STYLES, FC = Object.fromEntries(N.FRAME_COLORS.map(([h, n]) => [n, h]));
+  const FS = N.WIN_FRAMES, ST = N.WIN_STYLES, FC = frameSpalvos();
   /* įprasta gamintojų paletė kiekvienam rėmui (prielaida – tikslinama; kaina nuo spalvos nepriklauso) */
   const SP = { pvc: ['Balta'], pvcl: ['Antracitas', 'Juoda', 'Riešutas', 'Auksinis ąžuolas', 'Sidabrinė', 'Tamsiai žalia'], pvc2: ['Balta'], pvcA: ['Balta', 'Sidabrinė'], pvcAnt: ['Antracitas'], wood: ['Balta', 'Riešutas', 'Auksinis ąžuolas', 'Tamsiai žalia'], woodal: ['Antracitas', 'Juoda', 'Balta', 'Auksinis ąžuolas'], alu: ['Antracitas', 'Juoda', 'Balta', 'Sidabrinė', 'Tamsiai žalia'] };
   const STY = { pvc: ['minimal', 'scandi', 'country'], pvcl: ['country', 'farmhouse', 'dark', 'industrial'], pvc2: ['minimal', 'country'], pvcA: ['minimal', 'scandi', 'eco'], pvcAnt: ['minimal', 'dark', 'industrial', 'loft'], wood: ['country', 'farmhouse', 'classic', 'eco', 'scandi'], woodal: ['japandi', 'minimal', 'warm', 'classic'], alu: ['minimal', 'industrial', 'loft', 'dark'] };
@@ -56,6 +62,33 @@ const sp = (hex) => hex;
         mk('langai', 'Langas', `${fr.name}, ${st.name.toLowerCase()}, ${cn.toLowerCase()}`, { frame: fk, style: sk, spalva: cn }, { spalva: FC[cn], parametrai: { frame: fm, profileMM: { pvc: 70, pvcl: 70, pvc2: 70, pvcA: 82, pvcAnt: 82, wood: 78, woodal: 90, alu: 70 }[fk], sashes, transom: !!transom, opening, glass: fk === 'pvc2' ? 2 : 3, floor: !!st.floor } }, [[kodas, fr.mult || 1]], STY[fk], 'Dydis ir montavimas neįskaičiuoti; spalvų paletė – pagal įprastą gamintojų pasiūlą (prielaida – tikslinama)', { objektas: 'langas', laukai: { frame: fk, style: sk, color: FC[cn] } });
       });
     });
+  });
+})();
+
+/* ---------- A1b. ARKINIAI LANGAI IR VITRINOS (iki 6 m) ----------
+   Arkinė viršaus forma: programos 3D / sienos angoje dar nėra – kol modelyje nėra stiliaus „arch“ (N.WIN_STYLES.arch), taikoma artimiausia stačiakampė forma ir
+   variantas pažymėtas „netaikoma“; atsiradus stiliui „arch“ katalogas jį pasiims pats. Dydis (w, h) taikomas, jei telpa į N.WIN_MAX (dabar 400 cm; prašymas I – 600). */
+(function arkiniai() {
+  const FS = N.WIN_FRAMES, ST = N.WIN_STYLES, FC = frameSpalvos();
+  const archSt = Object.keys(ST).find((k) => /arch|arka/i.test(k)) || null;
+  const KF = { pvcA: 'pvc', wood: 'wood', woodal: 'woodalu', alu: 'alu', pvcl: 'pvc' };
+  [['pvcA', 'Balta'], ['wood', 'Balta'], ['wood', 'Riešutas'], ['wood', 'Auksinis ąžuolas'], ['woodal', 'Antracitas'], ['alu', 'Juoda'], ['pvcl', 'Riešutas'], ['alu', 'Antracitas']].forEach(([fk, cn]) => [[90, 140], [120, 180], [150, 220]].forEach(([w, h]) => {
+    const fr = FS[fk]; if (!fr) return;
+    mk('langai', 'Arkinis langas', `Arkinis langas ${w}×${h} cm, ${fr.name}, ${cn.toLowerCase()}`, { frame: fk, spalva: cn, arka: true, w, h }, { spalva: FC[cn], parametrai: { frame: KF[fk], arch: true, sashes: w >= 150 ? 2 : 1, profileMM: 78, glass: 3, opening: 'tilt-turn', w, h, color: FC[cn] } }, [[fr.price, fr.mult || 1]], ['classic', 'neoclassic', 'mediterranean', 'country'], 'Pusapvalis viršus; dydis ir montavimas neįskaičiuoti', { objektas: 'langas', laukai: { frame: fk, style: archSt || (w >= 150 ? 'double' : 'single'), color: FC[cn], w, h, sill: 90 }, netaikoma: archSt ? [] : ['arkinė viršaus forma (3D kol kas stačiakampė – laukia „arch“ stiliaus modelyje)'] });
+  }));
+  /* vitrinos 5–6 m: panoraminė / stumdomi dideli stiklo plotai (kaina €/m²; padalijimas – 3 / 4 dalys) */
+  [['alu', 'Juoda', 'corner', 500], ['alu', 'Antracitas', 'corner', 600], ['woodal', 'Antracitas', 'corner', 500], ['wood', 'Riešutas', 'corner', 500], ['alu', 'Juoda', 'band', 600], ['alu', 'Sidabrinė', 'corner', 600], ['pvcA', 'Balta', 'corner', 500], ['woodal', 'Juoda', 'corner', 600]].forEach(([fk, cn, sk, w]) => {
+    const fr = FS[fk]; if (!fr) return;
+    mk('langai', 'Vitrina', `Vitrina ${w / 100} m, ${fr.name}, ${cn.toLowerCase()}, ${ST[sk].name.toLowerCase()}`, { frame: fk, spalva: cn, style: sk, vitrina: true, w }, { spalva: FC[cn], parametrai: { frame: KF[fk], sashes: ST[sk].cols, transom: false, opening: 'fixed', glass: 3, profileMM: 70, w, h: 250, floor: true, color: FC[cn] } }, [[fr.price, fr.mult || 1]], ['minimal', 'japandi', 'dark', 'industrial'], 'Dydis iki ' + w / 100 + ' m: kaina pagal m²; montavimas neįskaičiuotas', { objektas: 'langas', laukai: { frame: fk, style: sk, color: FC[cn], w, h: 250, sill: 0 }, netaikoma: ['plotis > 400 cm taikomas tik kai programos riba (N.WIN_MAX) ≥ ' + w + ' cm'] });
+  });
+})();
+
+/* ---------- A1c. ARKINĖS DURYS ---------- */
+(function arkinesDurys() {
+  const DT = N.DOOR_TYPES, DC = N.DOOR_COLORS, archT = Object.keys(DT).find((k) => /arch|arka/i.test(k));
+  [['ext-classic', 'Lauko durys'], ['ext-glass', 'Lauko durys su stiklu'], ['int-panel', 'Vidaus durys']].forEach(([k, n]) => {
+    const d = DT[k]; if (!d || !d.price) return;
+    DC.slice(0, 6).forEach(([hex, cn]) => mk('durys', n[0] + n.slice(1), `Arkinės ${n.toLowerCase()}, ${cn.toLowerCase()}`, { tipas: k, spalva: cn, arka: true }, { spalva: hex, parametrai: { kind: d.ext ? 'exterior' : 'interior', material: d.style, glazing: /glass/.test(d.style) ? 1 : 0, color: hex, style: d.style, arch: true, w: d.w, h: d.h } }, [[d.price, d.mult || 1]], ['classic', 'neoclassic', 'mediterranean', 'country'], 'Pusapvalis viršus', { objektas: 'durys', laukai: { type: archT || k, color: hex }, netaikoma: archT ? [] : ['arkinė viršaus forma (3D kol kas stačiakampė – laukia arkinių durų tipo modelyje)'] }));
   });
 })();
 
@@ -185,6 +218,11 @@ const sp = (hex) => hex;
     const FK = { 'wood-horizontal': 'fence-wood', 'wood-vertical': 'fence-wood', 'steel-sheet': 'fence-panel', 'wire-mesh': 'fence-panel', 'steel-pickets': 'fence-slat', 'wood-concrete': 'fence-wood' }[k];
     mk('aplinka', 'Tvora', `Tvora ${n}, ${cn === 'natūrali / lazūra' ? (['steel-sheet', 'wire-mesh', 'steel-pickets'].includes(k) ? 'cinkuota' : 'natūrali') : cn}`, { elementas: 'tvora', tipas: n, spalva: cn }, { gen: 'garden', spalva: ch || hex, paviršius: k, parametrai: { kind: 'fence', style: k } }, [['APL-01', f]], st, f !== 1 ? 'Tipo koeficientas ' + f + ' – prielaida – tikslinama' : null, FK ? { objektas: 'tvora', laukai: { fence: FK }, netaikoma: ['tikslus tipas ir spalva (modelyje 4 tvorų rūšys su nustatyta spalva)'] } : null);
   }));
+  /* kiekviena programos modelio tvora (N.FENCES) – automatiškai: kai modelyje atsiras daugiau rūšių, jos pačios pateks į katalogą */
+  Object.keys(N.FENCES).filter((k) => k !== 'none' && N.FENCES[k].price && PB.get(N.FENCES[k].price)).forEach((k) => {
+    const f = N.FENCES[k];
+    mk('aplinka', 'Tvora', 'Tvora – ' + f.name.toLowerCase() + ' (modelio rūšis)', { elementas: 'tvora', modelis: k }, { gen: 'garden', spalva: f.color, paviršius: f.style || k, parametrai: { kind: 'fence', style: f.style || k } }, [[f.price, f.mult || 1]], ['minimal', 'country'], 'Programos modelio tvora ' + k, { objektas: 'tvora', laukai: { fence: k } });
+  });
   [['stumdomi su automatika, juodi', '#232323', 'sliding-black'], ['stumdomi su automatika, antracito', '#3a3d41', 'sliding-anthracite'], ['stumdomi su automatika, medinės apdailos', '#a8784a', 'sliding-wood'], ['dvivėriai su automatika, juodi', '#232323', 'swing-black'], ['dvivėriai su automatika, kalto metalo', '#2a2a2a', 'swing-wrought'], ['dvivėriai su automatika, medinės apdailos', '#8a6a46', 'swing-wood']].forEach(([n, hex, k]) => mk('aplinka', 'Vartai', 'Įvažiavimo vartai ' + n, { elementas: 'vartai', tipas: n }, { gen: 'garden', spalva: hex, paviršius: k, parametrai: { kind: 'gate', style: k } }, [['APL-02', 1]], ['minimal', 'dark', 'classic']));
   [['pavėsinė', 'APL-10', 'gazebo'], ['pergolė', 'APL-47', 'pergola']].forEach(([n, kodas, k]) => [['medinė natūrali', '#b08a5a'], ['medinė balta', '#f2f1ed'], ['medinė tamsi', '#4b3324'], ['aliuminio antracito', '#3a3d41']].forEach(([cn, hex]) => mk('aplinka', 'Lauko statinys', `${n[0].toUpperCase() + n.slice(1)}, ${cn}`, { elementas: n, spalva: cn }, { gen: 'garden', spalva: hex, paviršius: k, parametrai: { kind: k } }, [[kodas, 1]], ['scandi', 'country', 'coastal', 'minimal'])));
 })();
@@ -193,8 +231,8 @@ const sp = (hex) => hex;
 (function daiktai() {
   const I = N.ITEMS, dm = (i) => `${Math.round(i.w * 10)}×${Math.round(i.d * 10)}×${Math.round((i.h || 0) * 10) || Math.round(i.d * 10)}`;
   const STY = [['scandi', 'minimal'], ['classic', 'neoclassic'], ['industrial', 'loft'], ['japandi', 'warm'], ['country', 'farmhouse']];
-  const add = (kat, key, maxCol, tipas) => {
-    const i = I[key]; if (!i || i.hidden || !i.price || !PB.get(i.price) || /^KAT-/.test(key)) return;
+  const add = (kat, key, maxCol, tipas, kat_ok) => {
+    const i = I[key]; if (!i || i.hidden || !i.price || !PB.get(i.price) || (/^KAT-/.test(key) && !kat_ok)) return;
     const cols = (i.colors && i.colors.length ? i.colors : [[null, '']]).slice(0, maxCol);
     cols.forEach(([hex, cn], ci) => {
       const rec = mk(kat, tipas || i.grp, cn ? `${i.name}, ${cn.toLowerCase()}` : i.name, { cat: key, spalva: cn || null }, { spalva: hex, parametrai: { cat: key, w: i.w, d: i.d, h: i.h } }, [[i.price, i.mult || 1]], STY[(key.length + ci) % STY.length], 'Kaina pagal programos katalogą (' + i.price + (i.perM ? ', €/m' : '') + ')', { objektas: 'daiktas', laukai: Object.assign({ cat: key }, hex ? { color: hex } : {}) });
@@ -204,7 +242,17 @@ const sp = (hex) => hex;
   ['Svetainė', 'Valgomasis', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys'].forEach((g) => Object.keys(I).filter((k) => I[k].grp === g && !/^lamp-/.test(k)).forEach((k) => add('baldai', k, 4)));
   ['ceiling-light', 'pendant', 'spotlight', 'wall-light', 'track-light', 'chandelier', 'lamp-floor', 'lamp-table'].forEach((k) => add('sviestuvai', k, 3, 'Šviestuvas'));
   ['rug', 'rug-runner', 'curtain', 'mirror-floor', 'plant-small', 'art', 'art-wide', 'art-set', 'shelf-deco'].forEach((k) => add('dekoras', k, 4, 'Dekoras'));
+  ['fridge', 'fridge-side', 'wine-cooler', 'KAT-VIR-043', 'KAT-VIR-045', 'KAT-VIR-047', 'KAT-VIR-039', 'KAT-VIR-040', 'KAT-VIR-049', 'KAT-VIR-050', 'KAT-VIR-052', 'KAT-VIR-054'].forEach((k) => add('virtuves-priedai', k, 2, 'Virtuvės technika', true));
   ['toilet', 'toilet-floor', 'bidet', 'sink', 'sink2', 'shower', 'shower-walkin', 'bathtub', 'bath-free', 'bath-corner'].forEach((k) => add('vonios', k, 3, 'Vonios įranga'));
+})();
+
+/* ---------- A11. PAPILDOMI KLINKERIO / PLYTŲ ATSPALVIAI (N.MAT, tex 'brick'; data/katalogas/medziagos-papildomos.json) ---------- */
+(function klinkeris() {
+  const j = JSON.parse(fs.readFileSync(path.join(OUT, 'medziagos-papildomos.json'), 'utf8'));
+  j.medziagos.forEach((m) => {
+    if (!N.MAT[m.id]) Object.defineProperty(N.MAT, m.id, { enumerable: false, configurable: true, writable: true, value: Object.assign({}, m) });
+    mk('fasadai', 'Klinkeris', m.name, { medziaga: m.id, lizdai: ['facade'] }, { gen: 'medziaga', medziaga: m.id, spalva: m.color, pbr: null, paviršius: 'brick', apibr: m }, [[m.price, m.mult]], ['classic', 'country', 'neoclassic'], 'Tipinis klinkerio atspalvis; 3D – procedūrinės plytos šia spalva', { objektas: 'medziaga', laukai: { mat: m.id, lizdai: ['facade'] } });
+  });
 })();
 
 /* ---------- B. NUORODOS Į ESAMAS MEDŽIAGAS (data/materials) ---------- */
@@ -244,6 +292,8 @@ function lygiai(recs) {
 function tikri() {
   const E = require('./variantai-ekvivalentai.js'), out = [], stat = {};
   const pool = visi.filter((r) => r.taikymas);
+  /* FABLE įrašai (app/data/katalogas/fable-<kat>.json) – atitikmenų šaltinis kategorijoms, kurių procedūrinių variantų nėra (iranga) */
+  try { const fj = path.join(R, 'app/data/katalogas/fable-iranga.json'); if (fs.existsSync(fj)) JSON.parse(fs.readFileSync(fj, 'utf8')).irasai.filter((x) => x.taikymas).forEach((x) => pool.push(x)); } catch (e) { /* nėra */ }
   L.KATEGORIJOS.forEach((k) => {
     const f = path.join(OUT, k + '.json'); if (!fs.existsSync(f)) return;
     JSON.parse(fs.readFileSync(f, 'utf8')).irasai.filter((r) => r.tikras).forEach((r) => {

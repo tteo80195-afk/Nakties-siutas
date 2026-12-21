@@ -397,8 +397,10 @@
       }
       try { buildGutters(ctx); } catch (e) { console.error('3D: latakai', e); }
       try { buildChimneys(ctx); } catch (e) { console.error('3D: kaminai', e); }
+      for (const h of (N.IsoreKit && N.IsoreKit.hooks) || []) { try { h(ctx); } catch (e) { console.error('3D: architektūra', e); } }
       try { buildEquip(ctx); } catch (e) { console.error('3D: įrenginiai', e); }
       try { buildSolar(ctx); } catch (e) { console.error('3D: saulės elektrinė', e); }
+      try { buildGableWinAndBoards(ctx); } catch (e) { console.error('3D: frontono langelis / kampų lentos', e); }
       try { buildMailbox(ctx); } catch (e) { console.error('3D: pašto dėžutė', e); }
       try { buildCornice(ctx); } catch (e) { console.error('3D: karnizas', e); }
       try { buildSnowGuards(ctx); } catch (e) { console.error('3D: sniego užtvaros', e); }
@@ -558,11 +560,11 @@
     }
     if (r.deck) {
       // terasos aikštelė ant žalio / membraninio stogo: lentų danga + turėklai atvirose pusėse
-      const [dx0, dy0, dx1, dy1] = r.deck.rect, dz = r.deck.z, deckM = matOf('out-deck-grey');
+      const [dx0, dy0, dx1, dy1] = r.deck.rect, dz = r.deck.z, deckM = matOf(r.deck.mat && N.MAT[r.deck.mat] ? r.deck.mat : 'out-deck-grey');
       roofSlab(batch, meta, [[dx0, dy0], [dx1, dy0], [dx1, dy1], [dx0, dy1]].map((q) => V3([q[0], q[1], dz + 6])), M(6), deckM, matOf('raw-slab'), facM);
       for (const s of r.deck.rails) {
         const u = [(s.b[0] - s.a[0]) / s.L, (s.b[1] - s.a[1]) / s.L], nn = [-u[1], u[0]];
-        ctx.glassPanels.push({ a: s.a, u, nn, s0: 0, s1: s.L, h: 0, y0: M(dz + 10), y1: M(dz + 110), level: r.level, part: meta.part, stage: 'roof' });
+        ctx.glassPanels.push({ a: s.a, u, nn, s0: 0, s1: s.L, h: 0, y0: M(dz + 10), y1: M(dz + 110), level: r.level, part: meta.part, stage: 'roof', style: r.deck.rail === 'frameless' ? 'glass' : r.deck.rail && r.deck.rail !== 'glass' ? r.deck.rail : undefined, noRail: r.deck.rail === 'frameless' });
       }
     }
     for (const L of r.lines.flash) strip(L, 0, 18);
@@ -798,6 +800,44 @@
       }
     }
   }
+  /* ---------- Rinkinys architektūriniams priestatams (parts3d/isore-arch.js – atskiras failas, bendro scope neturi) ---------- */
+  N.IsoreKit = N.IsoreKit || { hooks: [] };
+  Object.assign(N.IsoreKit, { plain, matOf, MATS, zOf, roofSlab, pipeTube, ovl, lodMeta, M, G, T, regCover, roofBaseCm, LVL, makeCanvas, shade });
+  /* ---------- Frontono langelis palėpei + baltos kampų lentos (X, kritikas 31; N.Core.facade.gableWindows / cornerBoards) ---------- */
+  function buildGableWinAndBoards(ctx) {
+    const p = ctx.p, F = N.Core && N.Core.facade, b = ctx.batch;
+    if (!F) return;
+    const white = matOf('fac-paint-white'), fr = plain((p.exterior || {}).frame || '#2f3338', { roughness: 0.45 }), gm = (lv) => ({ stage: 'roof', level: lv, part: 'roof', baseY: 0, shadow: false });
+    for (const g of F.gableWindows ? F.gableWindows(p) : []) {
+      const top = N.topLevel(p), meta = lodMeta({ stage: 'roof', level: top, part: 'roof', baseY: 0, zone: 'gablewin' }, 2, 'gablewin'), S = g.size, h2 = S / 2;
+      const A = g.c, u = g.t, n = g.o, z = g.z, off = 1.6;
+      const box = (s0, s1, h0, h1, y0, y1, mat) => b.obox(meta, [A[0] + n[0] * off, A[1] + n[1] * off], u, n, s0, s1, h0, h1, M(y0), M(y1), { pn: mat, nn: mat, end0: mat, end1: mat, top: mat, bot: mat });
+      const t0 = 5;
+      if (g.round) {
+        const R = h2, N3 = new T.Vector3(n[0], 0, n[1]), P = (a, rr, hh) => new T.Vector3(M(A[0] + n[0] * (off + hh) + u[0] * Math.cos(a) * rr), M(z + Math.sin(a) * rr), M(A[1] + n[1] * (off + hh) + u[1] * Math.cos(a) * rr));
+        const ring = (rr, hh) => Array.from({ length: 20 }, (_, i) => P((i / 20) * Math.PI * 2, rr, hh));
+        b.poly(gm(top), MATS.glass(), ring(R - 4, 1.2), N3);
+        const o1 = ring(R, 2.4), o2 = ring(R - 4, 2.4);
+        for (let i = 0; i < 20; i++) { const j = (i + 1) % 20; b.poly(meta, white, [o1[i], o1[j], o2[j], o2[i]], N3); }
+        const o3 = ring(R, 0), o4 = ring(R, 2.4);
+        for (let i = 0; i < 20; i++) { const j = (i + 1) % 20; b.poly(meta, white, [o3[i], o3[j], o4[j], o4[i]], new T.Vector3(Math.cos(((i + 0.5) / 20) * Math.PI * 2) * u[0], 0, Math.cos(((i + 0.5) / 20) * Math.PI * 2) * u[1])); }
+        box(-0.8, 0.8, 1, 2.6, z - R + 5, z + R - 5, fr); box(-R + 5, R - 5, 1, 2.6, z - 0.8, z + 0.8, fr);
+      } else {
+        const w = new T.Vector3(n[0], 0, n[1]), Q = (a, hh, yy) => new T.Vector3(M(A[0] + n[0] * (off + hh) + u[0] * a), M(yy), M(A[1] + n[1] * (off + hh) + u[1] * a));
+        b.poly(gm(top), MATS.glass(), [Q(-h2 + t0, 1.2, z - h2 + t0), Q(h2 - t0, 1.2, z - h2 + t0), Q(h2 - t0, 1.2, z + h2 - t0), Q(-h2 + t0, 1.2, z + h2 - t0)], w);
+        box(-h2, h2, 0, 3, z + h2 - t0, z + h2, white); box(-h2, h2, 0, 3, z - h2, z - h2 + t0, white); box(-h2, -h2 + t0, 0, 3, z - h2, z + h2, white); box(h2 - t0, h2, 0, 3, z - h2, z + h2, white);
+        box(-0.8, 0.8, 1, 2.8, z - h2 + t0, z + h2 - t0, fr); box(-h2 + t0, h2 - t0, 1, 2.8, z - 0.8, z + 0.8, fr);
+        box(-h2 - 3, h2 + 3, 0, 5, z - h2 - 4, z - h2 - 1, white);       // palangė
+      }
+    }
+    for (const c of F.cornerBoards ? F.cornerBoards(p) : []) {
+      const meta = { stage: 'facade', level: c.li, part: 'facade', baseY: 0, zone: 'cornerboard' }, tb = 3.2, wd = 14, ee = ((p.settings && p.settings.extWall) || 40) / 2;
+      // dvi lentos: viena ant pirmos sienos (išilgai u1, į išorę n1), kita ant antros; kampe persidengia
+      const sh = (v) => [c.a[0] + v[0] * 0, c.a[1] + v[1] * 0];
+      b.obox(meta, [c.a[0] - c.n1[0] * (ee > 0 ? 0 : 0), c.a[1]], c.u1, c.n1, -2.6, wd, -1, 2.6, M(c.y0), M(c.y1), { pn: white, nn: white, end0: white, end1: white, top: white, bot: white });
+      b.obox(meta, c.a, c.u2, c.n2, -2.6, wd, -1, 2.6, M(c.y0), M(c.y1), { pn: white, nn: white, end0: white, end1: white, top: white, bot: white });
+    }
+  }
   /* ---------- Dekoratyvinis karnizas (S1): p.exterior.cornice – pakopinis profilis po stogo karnizu aplink viršutinio aukšto sienas (N.Core.facade.corniceOf) ---------- */
   function buildCornice(ctx) {
     const p = ctx.p, F = N.Core && N.Core.facade;
@@ -1023,7 +1063,7 @@
   }
   /* ---------- Langų apvadai (p.exterior.winTrim, core/facade.js extOpenings) ---------- */
   function buildTrims(ctx) {
-    const p = ctx.p, T0 = (p.exterior || {}).winTrim;
+    const p = ctx.p, T0 = N.Core && N.Core.facade && N.Core.facade.trimOf ? N.Core.facade.trimOf(p) : (p.exterior || {}).winTrim;
     if (!T0 || !T0.style || T0.style === 'none' || !(N.Core && N.Core.facade && N.Core.facade.extOpenings)) return;
     const tw = T0.w || 12, m = matOf(T0.mat || 'fac-paint-white'), b = ctx.batch, proj = 2.5;
     for (const x of N.Core.facade.extOpenings(p)) {
@@ -1149,6 +1189,7 @@
       if ((inn.x0 || inn.x1) && !(inn.y0 || inn.y1)) axis = 'x';
       else if ((inn.y0 || inn.y1) && !(inn.x0 || inn.x1)) axis = 'y';
       else axis = x1 - x0 >= y1 - y0 ? 'x' : 'y';
+      if (N.RoofGeo && N.RoofGeo.ridgeAxis) axis = N.RoofGeo.ridgeAxis((p.roof || {}).ridge, r, axis); // kraigo kryptis (kritikas 31)
       // vietinės koordinatės: al – išilgai kraigo, ac – skersai
       const A = axis === 'x' ? { al0: x0, al1: x1, ac0: y0, ac1: y1, e0: inn.x0, e1: inn.x1, s0: inn.y0, s1: inn.y1 } : { al0: y0, al1: y1, ac0: x0, ac1: x1, e0: inn.y0, e1: inn.y1, s0: inn.x0, s1: inn.x1 };
       const W0 = A.ac1 - A.ac0;
@@ -1222,8 +1263,8 @@
         if (!A.s0) batch.poly(meta, facM, [V(wr.al0, wr.ac0, ybOuter), V(wr.al1, wr.ac0, ybOuter), V(wr.al1, wr.ac0, yHiW - thick / cosP), V(wr.al0, wr.ac0, yHiW - thick / cosP)], null);
         if (!A.s1) batch.poly(meta, facM, [V(wr.al0, wr.ac1, ybOuter), V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP), V(wr.al0, wr.ac1, yHiW - thick / cosP)], null);
       } else if (type === 'mansard') {
-        const steep = Math.tan((72 * Math.PI) / 180);
-        const h1 = (N.Attic && N.Attic.info(p) && N.Attic.mansardH1(p, W)) || Math.min(1.7, M(W / 2) * steep * 0.6);
+        const MS = R.mansard || {}, steep = Math.tan((Math.max(55, Math.min(82, +MS.low || 72)) * Math.PI) / 180);
+        const h1 = +MS.h1 > 0 ? +MS.h1 : (N.Attic && N.Attic.info(p) && N.Attic.mansardH1(p, W)) || Math.min(1.7, M(W / 2) * steep * 0.6);
         const ins = (h1 / steep) * 100; // cm
         const lo = { al0: wr.al0 - (A.e0 ? 0 : 15), al1: wr.al1 + (A.e1 ? 0 : 15), ac0: wr.ac0 - (A.s0 ? 0 : 15), ac1: wr.ac1 + (A.s1 ? 0 : 15) };
         const hi = { al0: A.e0 ? lo.al0 : lo.al0 + ins + 15, al1: A.e1 ? lo.al1 : lo.al1 - ins - 15, ac0: A.s0 ? lo.ac0 : lo.ac0 + ins + 15, ac1: A.s1 ? lo.ac1 : lo.ac1 - ins - 15 };
@@ -1234,7 +1275,7 @@
         if (!A.e0) sl([V(lo.al0, lo.ac1, ylo), V(lo.al0, lo.ac0, ylo), V(hi.al0, hi.ac0, yhi), V(hi.al0, hi.ac1, yhi)]);
         if (!A.e1) sl([V(lo.al1, lo.ac0, ylo), V(lo.al1, lo.ac1, ylo), V(hi.al1, hi.ac1, yhi), V(hi.al1, hi.ac0, yhi)]);
         // viršutinis žemas keturšlaitis
-        const t2 = Math.tan((18 * Math.PI) / 180);
+        const t2 = Math.tan((Math.max(8, Math.min(40, +MS.up || 18)) * Math.PI) / 180);
         const Wh = hi.ac1 - hi.ac0, mh = (hi.ac0 + hi.ac1) / 2;
         const ov2 = 20;
         const u0 = hi.al0 - (A.e0 ? 0 : ov2), u1 = hi.al1 + (A.e1 ? 0 : ov2), v0 = hi.ac0 - ov2, v1 = hi.ac1 + ov2;
@@ -1318,8 +1359,9 @@
       if (!byKey.has(k)) byKey.set(k, { b: new Batch(), gp });
       const { b } = byKey.get(k);
       const meta = { stage: gp.stage, level: gp.level, part: gp.part, shadow: false };
-      const rs = (ctx.p.exterior || {}).railing;
-      if (rs && rs !== 'glass') { drawRailStyle(b, { stage: gp.stage, level: gp.level, part: gp.part }, gp, rs, (ctx.p.exterior || {}).railColor); continue; }
+      const rs = gp.style || (ctx.p.exterior || {}).railing;
+      if (rs && rs !== 'glass') { drawRailStyle(b, { stage: gp.stage, level: gp.level, part: gp.part }, gp, rs, gp.color || (ctx.p.exterior || {}).railColor); continue; }
+      if (gp.style === 'glass' && gp.noRail) { b.obox(meta, gp.a, gp.u, gp.nn, gp.s0, gp.s1, gp.h - 0.6, gp.h + 0.6, gp.y0, gp.y1, { pn: MATS.glass(), nn: MATS.glass() }); continue; }
       b.obox(meta, gp.a, gp.u, gp.nn, gp.s0, gp.s1, gp.h - 0.6, gp.h + 0.6, gp.y0, gp.y1, { pn: MATS.glass(), nn: MATS.glass() });
       const rail = MATS.metal('#5b5f66');
       const meta2 = { stage: gp.stage, level: gp.level, part: gp.part };

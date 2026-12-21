@@ -106,6 +106,7 @@
     const reveal = matOf('reveal');
 
     const touches = (w, end) => {
+      let best = 0;
       const u = [(w.b[0] - w.a[0]), (w.b[1] - w.a[1])];
       const lu = Math.hypot(u[0], u[1]) || 1;
       for (const o of walls) {
@@ -114,11 +115,12 @@
           if (G.dist(q, end) < 1.5) {
             const v = [o.b[0] - o.a[0], o.b[1] - o.a[1]];
             const lv = Math.hypot(v[0], v[1]) || 1;
-            if (Math.abs((u[0] * v[0] + u[1] * v[1]) / (lu * lv)) < 0.995) return true;
+            const c = Math.abs((u[0] * v[0] + u[1] * v[1]) / (lu * lv));
+            if (c < 0.995) best = Math.max(best, c < 0.7072 ? 1 : Math.tan(Math.acos(c) / 2)); // P (apvalios sienos): beveik tiesioje sandūroje – nuožambos ilgis (t/2)·tan(φ/2), ne t/2 (kitaip briaunos kyšo)
           }
         }
       }
-      return false;
+      return best;
     };
 
     // akcentinė siena (r.accent): ilgiausia kambario siena, pirmenybė be angų
@@ -142,7 +144,8 @@
       const FZ = N.Core && N.Core.facade;
       const fz = w.ext && FZ ? FZ.wallMat(p, li, w) : null;
       const facW = fz ? (fz.mat !== facadeId ? fz.mat : null) : w.ext && N.wallFacade ? N.wallFacade(p, li, w.a, w.b) : null; // atskirai nudažyta išorinė siena (3D dažymas)
-      const facM = facW ? matOf(facW, { overlay: true }) : facM0;
+      const partyW = w.ext && N.Party && N.Party.is(p, w); // FABLE-B (Aruodo 6): bendra siena su kaimynu – be fasado apdailos
+      const facM = partyW ? matOf('raw-block') : facW ? matOf(facW, { overlay: true }) : facM0;
       const zRole = fz ? fz.role : 'main';
       const fSpan = w.ext && FZ && li >= 0 ? FZ.faceSpan(p, li, w) : null;
       const PZ = FZ && li === 0 && w.ext ? FZ.plinthInfo(p, fz ? fz.mat : facadeId) : null;
@@ -158,7 +161,7 @@
       const off = t / 2 + 15;
       const rPos = roomAt(rooms, [mid[0] + n[0] * off, mid[1] + n[1] * off]);
       const rNeg = roomAt(rooms, [mid[0] - n[0] * off, mid[1] - n[1] * off]);
-      const e0 = touches(w, w.a) ? t / 2 : 0, e1 = touches(w, w.b) ? t / 2 : 0;
+      const e0 = (t / 2) * touches(w, w.a), e1 = (t / 2) * touches(w, w.b);
       const stage = basement ? 'found' : 'shell:' + li;
       const meta = { stage, level: li, part: 'wall', baseY: M(z0), pick: { kind: 'wallbatch', level: li } };
       const rawId = basement ? 'raw-concrete' : w.ext ? 'raw-block' : 'raw-gk';
@@ -167,7 +170,9 @@
       // angos
       const ops = (byWall.get(w) || []).map((at) => {
         const o = at.o;
-        return { s0: at.along - o.w / 2, s1: at.along + o.w / 2, y0: Math.max(0, o.sill || 0), y1: Math.min(hcm, (o.sill || 0) + o.h), o };
+        const op = { s0: at.along - o.w / 2, s1: at.along + o.w / 2, y0: Math.max(0, o.sill || 0), y1: Math.min(hcm, (o.sill || 0) + o.h), o };
+        if (N.Arch && N.Arch.on(o)) { op.arch = true; op.ys = Math.min(op.y1, (o.sill || 0) + N.Arch.spring(o)); op.at = at.along; } // P: arka – angokraštis iki lanko pradžios
+        return op;
       }).sort((a, b) => a.s0 - b.s0);
 
       const pieces = [];
@@ -199,7 +204,7 @@
         for (const [on, sAt, sg] of [[j0, pc.s0, 1], [j1, pc.s1, -1]]) {
           if (!on) continue;
           const op = ops.find((q) => Math.abs((sg > 0 ? q.s1 : q.s0) - sAt) < 0.6) || { y0: 0, y1: pc.y1 };
-          const ya = M(z0 + op.y0), yb = M(z0 + op.y1);
+          const ya = M(z0 + op.y0), yb = M(z0 + (op.ys != null ? op.ys : op.y1));
           const Q = (k, y) => new T.Vector3(M(w.a[0] + u[0] * sAt + n[0] * k), y, M(w.a[1] + u[1] * sAt + n[1] * k));
           const k0 = -t / 2 - 0.25, k1 = t / 2 + 0.25; // iki apdailos plokštumų – be plyšių kampuose
           batch.poly(meta, reveal, [Q(k0, ya), Q(k1, ya), Q(k1, yb), Q(k0, yb)], new T.Vector3(-u[0] * sg, 0, -u[1] * sg));
@@ -247,16 +252,18 @@
             facQ(quad, pc.y0, pc.y1);
           } else if (w.ext && basement) {
             // cokolinis aukštas: atidengta rūsio siena šlaite
-            const bm = p.site && p.site.walkout ? facM : plain(p.exterior.plinth || '#55595f', { roughness: 0.85 });
+            const bm = p.site && p.site.walkout ? facM : matOf({ id: 'plinth-' + (p.exterior.plinth || '#55595f'), tex: 'concrete', color: p.exterior.plinth || '#55595f' }); // X (grafikos kartelė): cokolis su PBR (normalės + šiurkštumas), ne vienspalvis
             quad(pc.y0, pc.y1 + (pc.y1 >= L.height - 1 ? (L.slab || 0) : 0), bm, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
           }
         }
       }
+      // P: arkos – sienos dalis tarp lanko ir angos viršaus (p-architektura-formos.js)
+      for (const op of ops) if (op.arch) archFill({ batch, meta, w, u, n, t, z0, op, raw, reveal, sides: [[1, rPos], [-1, rNeg]], matFor: (room) => (room ? finMat(wallMatFor(room, w)) : w.ext && !basement ? facM : raw) });
       // cokolis (iki žemės – šlaite žemoje pusėje matosi aukštesnis)
       if (li === 0 && w.ext) {
         const outSg = rPos ? -1 : 1;
         const pm = { stage: 'found', level: 0, part: 'plinth', baseY: 0, zone: 'plinth' };
-        const pl = plM || plain(p.exterior.plinth || '#55595f', { roughness: 0.85 }); // Modulis C: cokolio medžiaga (N.Core.facade.plinthInfo)
+        const pl = plM || matOf({ id: 'plinth-' + (p.exterior.plinth || '#55595f'), tex: 'concrete', color: p.exterior.plinth || '#55595f' }); // X (grafikos kartelė): cokolis su PBR (normalės + šiurkštumas), ne vienspalvis // Modulis C: cokolio medžiaga (N.Core.facade.plinthInfo)
         const hasBase = p.levels.some((l) => l.idx < 0 && N.levelPolys(p, l.idx).length);
         let gmin = TERRAIN_Y;
         const samples = [];
@@ -269,9 +276,18 @@
         const piles = !hasBase && p.exterior.foundation === 'PAM-03';
         const yBot = hasBase ? TERRAIN_Y - 0.05 : piles ? -0.3 : Math.min(TERRAIN_Y, gmin) - 0.05;
         const tp = hasBase ? t / 2 + 0.8 : t / 2; // Kokybė 10: su rūsiu cokolis 8 mm storesnis už rūsio sieną ir fasadą (kitaip plokštumos sutampa)
-        batch.obox(pm, w.a, u, n, -e0 + (e0 > 0 ? 0 : 0.5), Lw + e1 - (e1 > 0 ? 0 : 0.5), -tp, tp, yBot, -0.0, { // X/G4: galas 0,5 cm į vidų – T sandūroje nesutampa su gretimos sienos cokolio plokštuma
+        // FABLE-B (Aruodo 1): po nuleisto garažo vartais cokolis iškerpamas iki garažo grindų (N.Arch.garageDoorDrop)
+        const gcut = N.Arch && N.Arch.garageDoorDrop ? ops.map((op) => ({ s0: op.s0, s1: op.s1, d: N.Arch.garageDoorDrop(p, op.o, rPos, rNeg) })).filter((c) => c.d < 0) : [];
+        const pS0 = -e0 + (e0 > 0 ? 0 : 0.5), pS1 = Lw + e1 - (e1 > 0 ? 0 : 0.5);
+        const pbox = (a0, a1, yTop, f0, f1) => { if (a1 - a0 > 0.5) batch.obox(pm, w.a, u, n, a0, a1, -tp, tp, Math.min(yBot, yTop - 0.05), yTop, { pn: outSg > 0 ? pl : raw, nn: outSg < 0 ? pl : raw, end0: f0, end1: f1, bot: piles ? raw : null, top: yTop < -0.001 ? raw : undefined }); };
+        if (!gcut.length) batch.obox(pm, w.a, u, n, pS0, pS1, -tp, tp, yBot, -0.0, { // X/G4: galas 0,5 cm į vidų – T sandūroje nesutampa su gretimos sienos cokolio plokštuma
           pn: outSg > 0 ? pl : raw, nn: outSg < 0 ? pl : raw, end0: e0 > 0 ? null : pl, end1: e1 > 0 ? null : pl, bot: piles ? raw : null, // kampe galas kitame cokolyje
         });
+        else {
+          let sA = pS0, first = true;
+          gcut.forEach((c) => { pbox(sA, c.s0, -0.0, first ? (e0 > 0 ? null : pl) : pl, pl); pbox(c.s0, c.s1, M(c.d), null, null); sA = c.s1; first = false; });
+          pbox(sA, pS1, -0.0, pl, e1 > 0 ? null : pl);
+        }
         if (piles && !pileCtx) pileCtx = { pm }; // poliai – po ciklo, pagal N.Core.piles (S5)
       }
     }
@@ -283,6 +299,51 @@
         batch.obox(pileCtx.pm, [q.x, q.y], [1, 0], [0, 1], -13, 13, -13, 13, Math.min(gy, -0.3) - 0.3, -0.3, { pn: pr, nn: pr, end0: pr, end1: pr });
       });
       N.Core.piles.last3d = PL.length;
+    }
+  }
+  /** P: lifto šachta (N.Lift, p-architektura-formos.js) – kiekviename aptarnaujamame aukšte stiklinė šachta su plieniniais statramsčiais
+   *  nuo grindų iki perdangos viršaus (viršutiniame – iki lubų); kabina – FABLE daiktas apatinėje stotelėje. */
+  function buildLiftShafts(ctx, li) {
+    const { p, root } = ctx;
+    if (!N.Lift) return;
+    const L = LVL(p, li), z0 = zOf(p, li);
+    N.Lift.list(p).forEach((it) => {
+      if (li < (it.level || 0) || li > +it.liftTo) return;
+      const top = li < +it.liftTo ? L.height + (L.slab || 0) : L.height - 1;
+      const dm = N.itemDims(it), w = M(dm.w + 16), d = M(dm.d + 16), h = M(top), e = 0.05;
+      const grp = new T.Group(), met = plain('#5b6066', { roughness: 0.4, metalness: 0.8 }), gl = MATS.glass();
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => bxLocal(grp, met, a * w / 2 - e / 2, 0, b * d / 2 - e / 2, a * w / 2 + e / 2, h, b * d / 2 + e / 2));
+      if (li > (it.level || 0)) {
+        bxLocal(grp, gl, -w / 2 + e, 0.02, -d / 2 - 0.004, w / 2 - e, h - 0.02, -d / 2 + 0.004);
+        bxLocal(grp, gl, -w / 2 - 0.004, 0.02, -d / 2 + e, -w / 2 + 0.004, h - 0.02, d / 2 - e);
+        bxLocal(grp, gl, w / 2 - 0.004, 0.02, -d / 2 + e, w / 2 + 0.004, h - 0.02, d / 2 - e);
+        bxLocal(grp, gl, -w / 2 + e, 0.02, d / 2 - 0.004, w / 2 - e, h - 0.02, d / 2 + 0.004); // durų pusė – stiklinės stumdomos durys
+        bxLocal(grp, met, -0.012, 0.02, d / 2 - 0.01, 0.012, M(215), d / 2 + 0.012);
+        bxLocal(grp, met, -w / 2 + e, M(215), d / 2 - 0.01, w / 2 - e, M(220), d / 2 + 0.012);
+        bxLocal(grp, plain('#1c1d1f', { roughness: 0.5 }), w / 2 + 0.01, M(100), d / 2 - 0.1, w / 2 + 0.03, M(115), d / 2 - 0.02); // iškvietimo mygtukas
+      }
+      grp.position.set(M(it.x), M(z0), M(it.y));
+      grp.rotation.y = -((it.rot || 0) * Math.PI) / 180;
+      grp.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material.transparent; m.receiveShadow = true; m.userData.disposable = true; } });
+      Object.assign(grp.userData, { stage: 'shell:' + li, level: li, part: 'liftshaft', pick: { kind: 'item', id: it.id } });
+      root.add(grp);
+    });
+  }
+  /** P: arkos užpildas – kiekvienam lanko segmentui priekinė / galinė trapecija (apdaila arba fasadas) ir apatinė angokraščio juosta. */
+  function archFill(A) {
+    const { batch, meta, w, u, n, t, z0, op, reveal } = A, o = op.o, sill = o.sill || 0, top = op.y1;
+    const cv = N.Arch.curve(o, Math.max(10, Math.min(32, Math.round(N.Arch.len(o) / 12)))), cc = N.Arch.center(o);
+    const P = (s, k, y) => new T.Vector3(M(w.a[0] + u[0] * s + n[0] * k), M(z0 + y), M(w.a[1] + u[1] * s + n[1] * k));
+    for (let i = 0; i < cv.length - 1; i++) {
+      const sa = op.at + cv[i][0], sb = op.at + cv[i + 1][0], ya = Math.min(top, sill + cv[i][1]), yb = Math.min(top, sill + cv[i + 1][1]);
+      if (top - Math.min(ya, yb) > 0.05) for (const [sg, room] of A.sides) {
+        const k = sg * (t / 2 + 0.25);
+        batch.poly(meta, A.matFor(room), [P(sa, k, ya), P(sb, k, yb), P(sb, k, top), P(sa, k, top)], new T.Vector3(n[0] * sg, 0, n[1] * sg));
+      }
+      // angokraštis (lanko apačia) – normalė į lanko centrą
+      const sm = (sa + sb) / 2 - op.at, ym = (ya + yb) / 2 - sill, dx = cc[0] - sm, dy = cc[1] - ym, dl = Math.hypot(dx, dy) || 1;
+      const k0 = -t / 2 - 0.25, k1 = t / 2 + 0.25;
+      batch.poly(meta, reveal, [P(sa, k0, ya), P(sb, k0, yb), P(sb, k1, yb), P(sa, k1, ya)], new T.Vector3(u[0] * dx / dl, dy / dl, u[1] * dx / dl));
     }
   }
   const FIN_CACHE = new Map();
@@ -430,8 +491,9 @@
     // laiptų anga – N.stairHoleOutline (L laiptams L kontūras, model.js). Visa patalpoje – kaip anksčiau (pagal laiptų centrą);
     // anga ant kelių patalpų ribos – kiekvienai patalpai jos dalis (N.stairHoleParts ∩ patalpa), kad skylė neišeitų už kontūro
     const holeOf = (it) => ({ c: G.centroid(itemFoot(it)), h: N.stairHoleOutline ? N.stairHoleOutline(it) : itemFoot(it), parts: N.stairHoleParts ? N.stairHoleParts(it) : [itemFoot(it)] });
-    const below = stairsItems(p, li - 1).map(holeOf);
-    const here = stairsItems(p, li).map(holeOf);
+    const liftHole = (h) => ({ c: G.centroid(h), h, parts: [h] }); // P: lifto šachta per kelis aukštus (p-architektura-formos.js N.Lift)
+    const below = stairsItems(p, li - 1).map(holeOf).concat(N.Lift ? N.Lift.holes(p, li).map(liftHole) : []);
+    const here = stairsItems(p, li).map(holeOf).concat(N.Lift ? N.Lift.holes(p, li + 1).map(liftHole) : []);
     const prev = LVL(p, li - 1);
     const holesIn = (r, list) => {
       const res = [];
@@ -449,10 +511,11 @@
       // E13b (b5-erdves.js): tuštuma – be grindų ir perdangos (lieka tik lubos aukščiau); neįrengta pastogė – tik perdanga, be apdailos ir lubų
       const isV = N.isVoid && N.isVoid(r), isA = N.isAttic && N.isAttic(r);
       if (isV) { buildVoidCeil(ctx, li, r, L, z0, pick); continue; }
+      const fo = N.Arch && N.Arch.floorOff ? N.Arch.floorOff(p, r) : 0; // pusės aukšto lygiai (p-architektura.js): grindys +/− fo cm
       // apdaila
       if (!isA) {
         // (a) z-fighting: kilimai ir kiti daiktai guli tame pačiame aukštyje (+12 mm) – grindų apdaila pastumiama gilyn keliais gylio žingsniais
-        const fin = new T.Mesh(flatGeo(r.pts, M(z0) + 0.012, hb), floorMat(floorMatId(r)));
+        const fin = new T.Mesh(flatGeo(r.pts, M(z0 + fo) + 0.012, hb), floorMat(floorMatId(r)));
         fin.receiveShadow = true;
         Object.assign(fin.userData, { stage: 'interior', level: li, part: 'floor', pick, disposable: true });
         root.add(fin); ctx.pick.set(r.id, fin);
@@ -462,6 +525,7 @@
       if (li === 0) { y0 = -0.3; y1 = 0.0; st = 'found'; }
       else if (li < 0) { y0 = M(z0) - 0.25; y1 = M(z0); st = 'found'; }
       else { y0 = M(z0 - (prev.slab || 30)); y1 = M(z0); st = 'slab:' + li; }
+      if (fo < 0) { y0 += M(fo); y1 += M(fo); } // nuleistos grindys – pagrindas žemiau (podiumas / sienų juosta – b6-architektura.js)
       const sl = new T.Mesh(slabGeo(r.pts, y0, y1, li > 0 ? hb : rh), matOf('raw-slab'));
       sl.receiveShadow = true; sl.castShadow = li > 0;
       Object.assign(sl.userData, { stage: st, level: li, part: 'slab', pick, disposable: true });
@@ -480,12 +544,14 @@
       Object.assign(ce.userData, { stage: 'interior', level: li, part: 'ceil', disposable: true });
       root.add(ce);
     }
+    if (N.Arch && N.Arch.hasSplit && N.Arch.hasSplit(p)) safe(() => buildSplit(ctx, li), 'pusės aukšto lygiai ' + li); // b6-architektura.js
   }
 
   /* ---------- Lauko zonos ---------- */
   function buildOutdoor(ctx) {
     safe(() => buildVoidRails(ctx), 'antresolės turėklai'); // E13b (b5-erdves.js)
-    safe(() => buildRamps(ctx), 'nuovažos'); safe(() => buildSecretHatches(ctx), 'slapti liukai'); // E3.4 / E3.3 (b3-nuovaza.js, b4-slaptas.js)
+    safe(() => buildRamps(ctx), 'nuovažos'); safe(() => buildPartyNeighbors(ctx), 'sublokuoto namo kaimynas'); // FABLE-B (b7-fable-b-sublokuotas.js)
+    safe(() => buildSecretHatches(ctx), 'slapti liukai'); // E3.4 / E3.3 (b3-nuovaza.js, b4-slaptas.js)
     const { p, root } = ctx;
     for (const r of p.rooms) {
       if (!N.isOutdoor(r) || r.pts.length < 3) continue;
@@ -549,9 +615,10 @@
       const rn = roomAt(g.rooms, [c[0] - n[0] * off, c[1] - n[1] * off]);
       const extSide = !rp && rn ? 1 : !rn && rp ? -1 : 0;
       const grp = new T.Group();
-      grp.position.set(M(c[0]), M(z0 + (o.sill || 0)), M(c[1]));
+      const gdrop = li === 0 && N.Arch && N.Arch.garageDoorDrop ? N.Arch.garageDoorDrop(p, o, rp, rn) : 0; // FABLE-B (Aruodo 1): garažo vartai iki nuleistų garažo grindų
+      grp.position.set(M(c[0]), M(z0 + (o.sill || 0) + gdrop), M(c[1]));
       grp.rotation.y = Math.atan2(-u[1], u[0]);
-      const dims = { w: M(o.w), h: M(o.h), t: M(w.t), ext: extSide, rp, rn }; // rp / rn – kambariai +n / −n pusėje (E3.3 slaptos durys)
+      const dims = { w: M(o.w), h: M(o.h - gdrop), t: M(w.t), ext: extSide, rp, rn }; // rp / rn – kambariai +n / −n pusėje (E3.3 slaptos durys)
       try {
         if (o.kind === 'window') buildWindow(grp, o, dims, p);
         else buildDoor(grp, o, dims, p);
@@ -602,6 +669,17 @@
     };
     frame(-w / 2, 0, w / 2, ft); frame(-w / 2, h - ft, w / 2, h);
     frame(-w / 2, 0, -w / 2 + ft, h); frame(w / 2 - ft, 0, w / 2, h);
+    // P: arkinis langas – lenkta rėmo dalis išilgai lanko (stačiakampio kampai lieka mūre, užpildas – b-build.js archFill)
+    if (N.Arch && N.Arch.on(o)) {
+      const cv = N.Arch.curve(o, 16);
+      for (let i = 0; i < cv.length - 1; i++) {
+        const ax = cv[i][0] / 100, ay = cv[i][1] / 100, bxx = cv[i + 1][0] / 100, by = cv[i + 1][1] / 100, L = Math.hypot(bxx - ax, by - ay);
+        const m = bxLocal(grp, fm, -L / 2 - 0.004, -ft, z0, L / 2 + 0.004, 0, z1);
+        m.position.set((ax + bxx) / 2, (ay + by) / 2, (z0 + z1) / 2);
+        m.geometry.translate(0, -ft / 2, 0); // rėmas po lanku (į angos vidų)
+        m.rotation.z = Math.atan2(by - ay, bxx - ax);
+      }
+    }
     const cols = st.cols || 1, rows = st.rows || 1;
     const iw = w - 2 * ft, ih = h - 2 * ft;
     const rowH = rows === 2 ? [ih * 0.7, ih * 0.3] : [ih];

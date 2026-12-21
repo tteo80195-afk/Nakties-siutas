@@ -5,12 +5,12 @@
   {
    "failas": "fable-grindys.json",
    "kategorija": "grindys",
-   "irasai": 258
+   "irasai": 417
   },
   {
    "failas": "fable-sienos.json",
    "kategorija": "sienos",
-   "irasai": 273
+   "irasai": 363
   },
   {
    "failas": "fable-lubos.json",
@@ -18,9 +18,29 @@
    "irasai": 144
   },
   {
+   "failas": "fable-fasadai.json",
+   "kategorija": "fasadai",
+   "irasai": 141
+  },
+  {
+   "failas": "fable-stogai.json",
+   "kategorija": "stogai",
+   "irasai": 48
+  },
+  {
+   "failas": "fable-lauko-dangos.json",
+   "kategorija": "lauko-dangos",
+   "irasai": 126
+  },
+  {
+   "failas": "fable-durys.json",
+   "kategorija": "durys",
+   "irasai": 30
+  },
+  {
    "failas": "fable-iranga.json",
    "kategorija": "iranga",
-   "irasai": 918
+   "irasai": 2163
   }
  ]
 }

@@ -333,6 +333,10 @@
         "null"
        ],
        "description": "Tikram gaminiui: artimiausio procedūrinio varianto id (3D ir modelio kaina imami iš jo)"
+      },
+      "apibr": {
+       "type": "object",
+       "description": "Papildomos N.MAT medžiagos aprašas (id, name, group, tex, color, price, mult) – katalogas ją užregistruoja neišvardijamai, kad 3D, kaina ir miniatiūra veiktų"
       }
      }
     },

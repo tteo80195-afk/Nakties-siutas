@@ -1,0 +1,289 @@
+/* ARCHITEKTŪRINIAI BRUOŽAI (X / Išorė): priestatai ir tūriai prie sienos – balkonas, prancūziškas balkonas, erkeris, prieangis su stogeliu, pergolė, stoginė automobiliui,
+   žiemos sodas, kampinis / panoraminis langas. Kiekvienas tipas turi ≥ 10 variantų (parametrų rinkinių); 3D – parts3d/isore-arch.js (procedūrinis, 3 kokybės lygiai),
+   skydelis – isore-skydelis.js, kaina – sąmatos eilutės iš esamų KAINOS kodų (STO / STD / SIJ / LAN) × varianto daugiklis (prielaida – tikslinama).
+   Duomenys: p.exterior.arch = [{ id, type, variant, level, a:[x,y] (taškas ant sienos išorinio paviršiaus – kairysis kampas), u (išilgai sienos), n (į išorę), w, d (cm),
+   h?, y? (cm virš grindų), opening?, corner?, c2? (kampinis: antros sienos u2, n2) }].
+   API: N.IsoreArch.types / variants(type) / add(p, spec) / update / remove / list / lines(p) / summary(p). */
+(function () {
+  const N = (window.N = window.N || {});
+  const C = (N.Core = N.Core || {});
+  const t = (s) => (N.t ? N.t(s) : s);
+  /** variantas: [id, LT pavadinimas, EN pavadinimas, parametrai, kainos daugiklis] */
+  const V = (id, lt, en, p, mult) => ({ id, name: lt, en, p: p || {}, mult: mult || 1 });
+  const TYPES = {
+    balcony: {
+      name: 'Balkonas', en: 'Balcony', level: 'top', w: 300, d: 120, h: 250, anchor: 'door', codes: 'slab',
+      variants: [
+        V('klasikinis-stiklas', 'Klasikinis betoninis, stikliniai turėklai', 'Classic concrete, glass rails', { slab: 'concrete', rail: 'glass', sup: 'cantilever' }),
+        V('betonas-plienas', 'Betoninis, plieniniai turėklai', 'Concrete, steel rails', { slab: 'concrete', rail: 'steel', sup: 'cantilever', rc: '#2f3338' }),
+        V('medinis', 'Medinis su mediniais turėklais', 'Timber with timber rails', { slab: 'timber', rail: 'wood', sup: 'posts' }, 0.9),
+        V('trosai', 'Plieninis su trosiniais turėklais', 'Steel with cable rails', { slab: 'steel', rail: 'cable', sup: 'brackets', rc: '#aeb3b8' }, 1.1),
+        V('parapetas', 'Betoninis su pilnaviduriu parapetu', 'Concrete with solid parapet', { slab: 'concrete', rail: 'solid', sup: 'cantilever' }, 0.95),
+        V('stiklo-grindys', 'Su stiklo grindimis', 'With glass floor', { slab: 'glassfloor', rail: 'glass', sup: 'brackets', rc: '#2f3338' }, 1.6),
+        V('kronsteinai', 'Ant plieninių kronšteinų', 'On steel brackets', { slab: 'timber', rail: 'steel', sup: 'brackets', rc: '#3a3d41' }, 1.05),
+        V('siauras-ilgas', 'Siauras ilgas (5 m), bekraštis stiklas', 'Long narrow (5 m), frameless glass', { slab: 'concrete', rail: 'glass', sup: 'cantilever', frameless: 1, w: 500, d: 90 }, 1.1),
+        V('gilus-terasinis', 'Gilus terasinis (2 m) su mediena', 'Deep terrace-type (2 m), timber', { slab: 'timber', rail: 'wood', sup: 'posts', d: 200, w: 400 }, 1.2),
+        V('ant-stulpu', 'Ant plieninių stulpų, grafito spalvos', 'On steel posts, graphite', { slab: 'steel', rail: 'steel', sup: 'posts', rc: '#3a3d41' }, 1.1),
+        V('juodas-plienas', 'Juodo plieno su stiklu', 'Black steel with glass', { slab: 'concrete', rail: 'glass', sup: 'cantilever', rc: '#111214', handrail: 1 }, 1.05),
+        V('akmens-plokste', 'Akmens plokštė su stikliniu turėklu', 'Stone slab with glass rail', { slab: 'stone', rail: 'glass', sup: 'cantilever' }, 1.3),
+      ],
+    },
+    juliet: {
+      name: 'Prancūziškas balkonas', en: 'Juliet balcony', level: 'top', w: 160, d: 14, h: 105, anchor: 'door', codes: 'rail',
+      variants: [
+        V('stiklas-be-remo', 'Bekraštis stiklas', 'Frameless glass', { rail: 'glass', frameless: 1 }, 1.2),
+        V('stiklas-rankena', 'Stiklas su plieno rankena', 'Glass with steel handrail', { rail: 'glass', handrail: 1, rc: '#2f3338' }),
+        V('plieno-strypai', 'Plieno strypai (juodi)', 'Steel bars (black)', { rail: 'steel', rc: '#15171a' }),
+        V('plieno-baltas', 'Plieno strypai (balti)', 'Steel bars (white)', { rail: 'steel', rc: '#f1f0ea' }),
+        V('kaltinis', 'Kaltinis, grafito', 'Wrought, graphite', { rail: 'steel', rc: '#3a3d41', scroll: 1 }, 1.5),
+        V('trosai', 'Trosiniai', 'Cable', { rail: 'cable', rc: '#aeb3b8' }, 1.1),
+        V('mediena', 'Medinis', 'Timber', { rail: 'wood' }, 0.9),
+        V('platus-3m', 'Platus, 3 m, stiklas', 'Wide, 3 m, glass', { rail: 'glass', handrail: 1, rc: '#2f3338', w: 300 }, 1.4),
+        V('siauras-90', 'Siauras, 90 cm', 'Narrow, 90 cm', { rail: 'steel', rc: '#2f3338', w: 90 }, 0.8),
+        V('su-gelinde', 'Su gėlių dėže', 'With flower box', { rail: 'steel', rc: '#2f3338', planter: 1, d: 24 }, 1.2),
+        V('bronza', 'Bronzos spalvos', 'Bronze', { rail: 'steel', rc: '#7a5a3a' }, 1.15),
+        V('dvigubas', 'Dvigubas (dvi angos)', 'Double (two openings)', { rail: 'glass', handrail: 1, rc: '#3a3d41', w: 240 }, 1.3),
+      ],
+    },
+    bay: {
+      name: 'Erkeris', en: 'Bay window', level: 'ground', w: 240, d: 80, h: 250, anchor: 'window', codes: 'glazed',
+      variants: [
+        V('staciakampis', 'Stačiakampis plokščiu stogu', 'Rectangular, flat roof', { shape: 'box', roof: 'flat' }),
+        V('staciakampis-giliu', 'Stačiakampis gilus (1,2 m)', 'Rectangular deep (1.2 m)', { shape: 'box', roof: 'flat', d: 120, w: 300 }, 1.15),
+        V('trapecija-valminis', 'Trapecinis, valminis stogas', 'Splayed, hip roof', { shape: 'trap', roof: 'hip' }, 1.15),
+        V('trapecija-plokscias', 'Trapecinis, plokščias stogas', 'Splayed, flat roof', { shape: 'trap', roof: 'flat' }, 1.1),
+        V('apvalus', 'Pusapvalis, kūginis stogas', 'Semi-round, conical roof', { shape: 'round', roof: 'hip' }, 1.45),
+        V('apvalus-varis', 'Pusapvalis, vario spalvos kupolas', 'Semi-round, copper dome', { shape: 'round', roof: 'dome', rc: '#6f8f7a' }, 1.7),
+        V('vienslaitis', 'Su vienšlaičiu stogeliu', 'Mono-pitch roof', { shape: 'box', roof: 'shed' }, 1.05),
+        V('dvislaitis', 'Su dvišlaičiu stogeliu', 'Gable roof', { shape: 'box', roof: 'gable' }, 1.2),
+        V('dviaukstis', 'Dviejų aukštų', 'Two-storey', { shape: 'box', roof: 'flat', floors: 2, h: 520 }, 1.8),
+        V('stiklinis-pilnas', 'Pilnai stiklinis (plonos sijos)', 'Full glass (slim mullions)', { shape: 'box', roof: 'flat', glass: 'full' }, 1.35),
+        V('antro-aukso-kronsteinai', 'Antro aukšto (ant kronšteinų)', 'First floor (corbelled)', { shape: 'trap', roof: 'shed', corbel: 1, level: 1 }, 1.25),
+        V('kampinis-erkeris', 'Platus panoraminis (4 m)', 'Wide panoramic (4 m)', { shape: 'trap', roof: 'flat', w: 400, glass: 'full' }, 1.6),
+      ],
+    },
+    porch: {
+      name: 'Prieangis su stogeliu', en: 'Porch with canopy', level: 'ground', w: 260, d: 160, h: 260, anchor: 'entrance', codes: 'roof',
+      variants: [
+        V('vienslaitis-kronsteinai', 'Vienšlaitis ant kronšteinų', 'Mono-pitch on brackets', { roof: 'shed', sup: 'brackets' }),
+        V('dvislaitis-kolonos', 'Dvišlaitis su dviem kolonomis', 'Gable with two columns', { roof: 'gable', sup: 'columns' }, 1.25),
+        V('plokscias-plienas', 'Plokščias plieninis (grafito)', 'Flat steel (graphite)', { roof: 'flat', sup: 'brackets', rc: '#3a3d41' }, 0.95),
+        V('stiklinis', 'Stiklinis ant plieno atramų', 'Glass on steel supports', { roof: 'glass', sup: 'brackets', rc: '#2f3338' }, 1.35),
+        V('valminis-stulpai', 'Valminis su keturiais stulpais', 'Hip with four posts', { roof: 'hip', sup: 'posts4', d: 220 }, 1.4),
+        V('arka', 'Lenktas (arka)', 'Arched', { roof: 'arch', sup: 'columns' }, 1.5),
+        V('lentjuostes', 'Su lentjuosčių lubomis', 'With slatted soffit', { roof: 'flat', sup: 'columns', slat: 1, rc: '#8b6a45' }, 1.2),
+        V('muriniai-stulpai', 'Ant mūrinių stulpų', 'On brick piers', { roof: 'shed', sup: 'piers' }, 1.45),
+        V('platus-3m', 'Platus (3,6 m) vienšlaitis', 'Wide (3.6 m) mono-pitch', { roof: 'shed', sup: 'brackets', w: 360 }, 1.15),
+        V('gilus-2m', 'Gilus (2 m) su stulpais', 'Deep (2 m) with posts', { roof: 'shed', sup: 'posts4', d: 200 }, 1.3),
+        V('zalias', 'Žaliu stogu', 'Green roof', { roof: 'flat', sup: 'columns', green: 1 }, 1.5),
+        V('mediena-gegnes', 'Medinis su atviromis gegnėmis', 'Timber with exposed rafters', { roof: 'gable', sup: 'posts4', rc: '#8b6a45', wood: 1 }, 1.25),
+      ],
+    },
+    pergola: {
+      name: 'Pergolė prie namo', en: 'Attached pergola', level: 'ground', w: 400, d: 300, h: 260, anchor: 'wall', codes: 'frame',
+      variants: [
+        V('mediena-lentos', 'Medinė su skersinėmis lentomis', 'Timber with cross slats', { top: 'slats', frame: 'wood', posts: 2 }),
+        V('aliuminis-zaliuzes', 'Bioklimatinė aliuminio (žaliuzės)', 'Aluminium bioclimatic (louvres)', { top: 'louvres', frame: 'alu', posts: 2, rc: '#3a3d41' }, 2.4),
+        V('stiklinis-stogas', 'Plieninė su stikliniu stogu', 'Steel with glass roof', { top: 'glass', frame: 'steel', posts: 2, rc: '#2f3338' }, 1.8),
+        V('audinys', 'Su audinio uždanga', 'With fabric shade', { top: 'fabric', frame: 'alu', posts: 2, rc: '#e6dfd0' }, 1.3),
+        V('groteles', 'Su grotelėmis (vijokliams)', 'Lattice (for climbers)', { top: 'lattice', frame: 'wood', posts: 2 }, 1.1),
+        V('pilna-uzdanga', 'Su polikarbonato stogu', 'With polycarbonate roof', { top: 'glass', frame: 'alu', posts: 2, rc: '#9aa3a8', poly: 1 }, 1.2),
+        V('keturi-stulpai', 'Keturi stulpai, medinė', 'Four posts, timber', { top: 'slats', frame: 'wood', posts: 4, d: 360 }, 1.2),
+        V('siaura-2m', 'Siaura (2 m) palei sieną', 'Narrow (2 m) along the wall', { top: 'slats', frame: 'wood', posts: 2, d: 200, w: 500 }, 0.9),
+        V('juoda-plienas', 'Juodo plieno, lengva', 'Black steel, light', { top: 'slats', frame: 'steel', posts: 2, rc: '#15171a' }, 1.4),
+        V('kampine-6m', 'Didelė (6 × 4 m)', 'Large (6 × 4 m)', { top: 'louvres', frame: 'alu', posts: 4, w: 600, d: 400, rc: '#f1f0ea' }, 2.6),
+        V('su-sieneliu', 'Su šonine stikline siena', 'With a glass side wall', { top: 'slats', frame: 'steel', posts: 2, sideglass: 1, rc: '#2f3338' }, 1.7),
+        V('ruda-aliuminis', 'Aliuminio, rudos spalvos', 'Aluminium, brown', { top: 'slats', frame: 'alu', posts: 2, rc: '#5f3f28' }, 1.5),
+      ],
+    },
+    carport: {
+      name: 'Stoginė automobiliui', en: 'Carport', level: 'ground', w: 300, d: 550, h: 250, anchor: 'wall', codes: 'roof',
+      variants: [
+        V('plokscia-viena', 'Plokščias stogas, 1 automobilis', 'Flat roof, 1 car', { roof: 'flat', cap: 1, frame: 'steel' }),
+        V('plokscia-dvi', 'Plokščias stogas, 2 automobiliai', 'Flat roof, 2 cars', { roof: 'flat', cap: 2, frame: 'steel', w: 560 }, 1.8),
+        V('vienslaitis', 'Vienšlaitis prie sienos', 'Mono-pitch against the wall', { roof: 'shed', cap: 1, frame: 'steel' }, 1.1),
+        V('dvislaitis', 'Dvišlaitis medinis', 'Timber gable', { roof: 'gable', cap: 1, frame: 'wood' }, 1.3),
+        V('lenktas', 'Lenktas stogas', 'Arched roof', { roof: 'arch', cap: 1, frame: 'steel' }, 1.35),
+        V('zalias', 'Žaliu stogu', 'Green roof', { roof: 'flat', cap: 1, frame: 'steel', green: 1 }, 1.7),
+        V('saules-moduliai', 'Su saulės moduliais', 'With solar modules', { roof: 'shed', cap: 1, frame: 'steel', solar: 1 }, 1.9),
+        V('polikarbonatas', 'Su polikarbonato stogu', 'Polycarbonate roof', { roof: 'flat', cap: 1, frame: 'alu', poly: 1 }, 1.0),
+        V('su-sandeliu', 'Su sandėliuku gale', 'With storage at the back', { roof: 'flat', cap: 1, frame: 'wood', storage: 1 }, 1.6),
+        V('dvi-vietos-medis', 'Dvi vietos, mediena', 'Two bays, timber', { roof: 'gable', cap: 2, frame: 'wood', w: 560 }, 2.0),
+        V('uzdara-siena', 'Su šonine mediena siena', 'With a timber side wall', { roof: 'shed', cap: 1, frame: 'wood', sidewall: 1 }, 1.35),
+        V('platus-3-vietos', 'Trys vietos, plienas', 'Three bays, steel', { roof: 'flat', cap: 3, frame: 'steel', w: 810 }, 2.6),
+      ],
+    },
+    conservatory: {
+      name: 'Žiemos sodas', en: 'Conservatory', level: 'ground', w: 400, d: 300, h: 280, anchor: 'wall', codes: 'glazed',
+      variants: [
+        V('vienslaitis-aliuminis', 'Vienšlaitis aliuminio', 'Lean-to aluminium', { roof: 'lean', base: 'brick', frame: '#3a3d41' }),
+        V('dvislaitis-baltas', 'Dvišlaitis baltas', 'Gable white', { roof: 'gable', base: 'brick', frame: '#f1f0ea' }, 1.25),
+        V('valminis-victorian', 'Valminis (Viktorijos tipo)', 'Hip (Victorian)', { roof: 'hip', base: 'brick', frame: '#f1f0ea' }, 1.5),
+        V('daugiakampis', 'Daugiakampis (5 sienų)', 'Polygonal (5 facets)', { roof: 'polygon', base: 'brick', frame: '#3a3d41' }, 1.7),
+        V('plokscias-stiklo-dezute', 'Plokščias stiklinis „dėžutė“', 'Flat-roof glass box', { roof: 'flat', base: 'none', frame: '#15171a' }, 1.45),
+        V('lenktas', 'Lenktas stiklinis stogas', 'Curved glass roof', { roof: 'curved', base: 'none', frame: '#3a3d41' }, 1.9),
+        V('mediniu-remu', 'Medinių rėmų', 'Timber-framed', { roof: 'lean', base: 'brick', frame: '#8b6a45' }, 1.1),
+        V('su-muriniu-cokoliu', 'Su aukštu mūro cokoliu', 'With a tall brick dwarf wall', { roof: 'gable', base: 'brick', frame: '#3a3d41', baseH: 90 }, 1.2),
+        V('pilnas-stiklas', 'Pilnai stiklinis (iki žemės)', 'Full height glass', { roof: 'lean', base: 'none', frame: '#2f3338' }, 1.5),
+        V('didelis-5m', 'Didelis (5 × 4 m)', 'Large (5 × 4 m)', { roof: 'gable', base: 'brick', frame: '#3a3d41', w: 500, d: 400 }, 1.4),
+        V('mazas-3m', 'Mažas (3 × 2,5 m)', 'Small (3 × 2.5 m)', { roof: 'lean', base: 'brick', frame: '#3a3d41', w: 300, d: 250 }, 0.9),
+        V('dvigubas-stogas', 'Su dvigubu šlaitu ir kraigu', 'Double pitch with ridge lantern', { roof: 'gable', base: 'none', frame: '#f1f0ea', lantern: 1 }, 1.6),
+      ],
+    },
+    cornerwin: {
+      name: 'Kampinis / panoraminis langas', en: 'Corner / panoramic window', level: 'ground', w: 300, d: 14, h: 220, anchor: 'corner', codes: 'glazed',
+      variants: [
+        V('bekraste-jungtis', 'Kampinis, bekraštė jungtis', 'Corner, frameless joint', { frame: '#15171a', joint: 'frameless', w: 240 }, 1.5),
+        V('su-stulpeliu', 'Kampinis su stulpeliu', 'Corner with mullion', { frame: '#2f3338', joint: 'mullion', w: 240 }),
+        V('kampinis-zemas', 'Žemas kampinis (virš stalo)', 'Low corner (above desk)', { frame: '#2f3338', joint: 'frameless', w: 220, h: 120, y: 90 }, 1.0),
+        V('kampinis-grindu', 'Kampinis iki grindų', 'Floor-to-ceiling corner', { frame: '#15171a', joint: 'frameless', w: 260, h: 250, y: 0 }, 1.9),
+        V('panoramine-4m', 'Panoraminis fiksuotas 4 m', 'Panoramic fixed 4 m', { frame: '#15171a', joint: 'none', w: 400, h: 230, y: 0, single: 1 }, 2.2),
+        V('panoramine-6m', 'Panoraminis 6 m su plonais profiliais', 'Panoramic 6 m slim frames', { frame: '#15171a', joint: 'none', w: 600, h: 240, y: 0, single: 1 }, 3.3),
+        V('juosta-aukstai', 'Juostinis (horizontali juosta)', 'Ribbon (horizontal band)', { frame: '#3a3d41', joint: 'none', w: 500, h: 90, y: 130, single: 1 }, 1.4),
+        V('baltas-remas', 'Kampinis baltu rėmu', 'Corner, white frame', { frame: '#f1f0ea', joint: 'mullion', w: 240 }, 1.05),
+        V('mediena', 'Kampinis medinis', 'Corner, timber', { frame: '#8b6a45', joint: 'mullion', w: 240 }, 1.2),
+        V('trys-dalys', 'Panoraminis su trimis stumdomomis dalimis', 'Panoramic, three sliding panels', { frame: '#2f3338', joint: 'none', w: 450, h: 230, y: 0, single: 1, panels: 3 }, 2.6),
+        V('didelis-kampinis', 'Didelis kampinis (3,6 m)', 'Large corner (3.6 m)', { frame: '#15171a', joint: 'frameless', w: 360, h: 240, y: 0 }, 2.3),
+      ],
+    },
+  };
+  // EN vertimai dinaminiams pavadinimams (skydelis naudoja t())
+  const en = {};
+  Object.keys(TYPES).forEach((k) => { const T = TYPES[k]; en[T.name] = T.en; T.variants.forEach((v) => { en[v.name] = v.en; }); });
+  N.I18N = N.I18N || {};
+  N.I18N.en = Object.assign(N.I18N.en || {}, en);
+
+  const G = () => N.G;
+  const e2 = (p) => ((p.settings && p.settings.extWall) || 40) / 2;
+  const tops = (p) => N.topLevel ? N.topLevel(p) : 0;
+  const list = (p) => ((p.exterior && p.exterior.arch) || []).slice();
+  const variantOf = (type, id) => { const T = TYPES[type]; return T ? (T.variants.find((v) => v.id === id) || T.variants[0]) : null; };
+  const dim = (type, v, k) => (v.p[k] != null ? v.p[k] : TYPES[type][k]);
+  const F = () => C.facade;
+  const SIDEV = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
+
+  /** Sienos vieta: { a, u, n, w } pagal pusę ir aukštą; anchor – išorinė anga (durys / langas), kad priestatas būtų centruotas ties ja. */
+  function place(p, type, v, spec) {
+    const T = TYPES[type], Gm = G(), w = spec.w || dim(type, v, 'w');
+    const level = spec.level != null ? spec.level : v.p.level != null ? v.p.level : T.level === 'top' ? Math.max(0, tops(p)) : 0;
+    const g = N.levelGeom(p, level), D = SIDEV[spec.side] || SIDEV.S, out = {};
+    const ops = F().extOpenings ? F().extOpenings(p).filter((x) => x.li === level) : [];
+    const want = (x) => x.n[0] * D[0] + x.n[1] * D[1] > 0.7;
+    let anchor = null;
+    if (spec.opening) anchor = ops.find((x) => x.o.id === spec.opening);
+    else if (T.anchor === 'door' || T.anchor === 'entrance') anchor = ops.filter((x) => x.o.kind === 'door' && (T.anchor === 'entrance' ? !/garage/.test(x.o.type) : true) && (spec.side ? want(x) : true))[0];
+    else if (T.anchor === 'window') anchor = ops.filter((x) => x.o.kind === 'window' && (spec.side ? want(x) : true)).sort((a, b) => b.o.w - a.o.w)[0];
+    if (anchor && (!spec.side || want(anchor) || spec.opening)) {
+      const x = anchor, t0 = x.t || e2(p) * 2;
+      return { level, a: [Math.round(x.c[0] + x.n[0] * t0 / 2 - x.u[0] * w / 2), Math.round(x.c[1] + x.n[1] * t0 / 2 - x.u[1] * w / 2)], u: x.u, n: x.n, w, opening: x.o.id, y: x.o.kind === 'window' ? x.o.sill || 0 : 0 };
+    }
+    // be angos – ilgiausia išorinė siena toje pusėje, centre
+    const cand = g.walls.filter((q) => q.ext).map((q) => { const L = Gm.dist(q.a, q.b) || 1, n = F().outward(p, level, q); return { q, L, n, u: [(q.b[0] - q.a[0]) / L, (q.b[1] - q.a[1]) / L], dot: n[0] * D[0] + n[1] * D[1] }; }).filter((c) => c.dot > 0.7).sort((a, b) => b.L - a.L);
+    if (!cand.length) return null;
+    const c = cand[0], tt = c.q.t || e2(p) * 2, s = Math.max(0, Math.min(c.L - w, c.L / 2 - w / 2));
+    // u kryptis – kad w būtų „kairė → dešinė“ žiūrint iš lauko
+    let u = c.u, A = [c.q.a[0] + u[0] * s, c.q.a[1] + u[1] * s];
+    if (c.n[0] * (-u[1]) + c.n[1] * u[0] < 0) { u = [-u[0], -u[1]]; A = [c.q.b[0] + u[0] * s, c.q.b[1] + u[1] * s]; }
+    return { level, a: [Math.round(A[0] + c.n[0] * tt / 2), Math.round(A[1] + c.n[1] * tt / 2)], u, n: c.n, w, y: 0 };
+  }
+  /** Kampas: pastato pirmo aukšto daugiakampio kampas (corner: 'SE' | 'SW' | 'NE' | 'NW') */
+  function placeCorner(p, v, spec) {
+    const polys = N.levelPolys(p, 0);
+    if (!polys.length) return null;
+    const bb = G().bbox([].concat(...polys)), cn = spec.corner || 'SE', sx = /E/.test(cn) ? 1 : -1, sy = /S/.test(cn) ? 1 : -1, ee = e2(p), w = spec.w || dim('cornerwin', v, 'w');
+    const cx = sx > 0 ? bb.x1 : bb.x0, cy = sy > 0 ? bb.y1 : bb.y0;
+    if (v.p.single) { // panoraminis – viena siena: pusė pagal kampą
+      const q = place(p, 'cornerwin', v, Object.assign({}, spec, { side: spec.side || (sy > 0 ? 'S' : 'N') }));
+      return q;
+    }
+    return { level: 0, a: [cx + sx * ee, cy + sy * ee], u: [-sx, 0], n: [0, sy], u2: [0, -sy], n2: [sx, 0], w, corner: cn, y: v.p.y != null ? v.p.y : 90 };
+  }
+
+  const ARCH = {
+    types: TYPES, TYPES, list, variantOf,
+    variants: (type) => (TYPES[type] ? TYPES[type].variants.slice() : []),
+    add(p, spec) {
+      spec = spec || {};
+      const T = TYPES[spec.type];
+      if (!T) return { ok: false, why: 'nežinomas tipas ' + spec.type };
+      const v = variantOf(spec.type, spec.variant);
+      const pl = spec.type === 'cornerwin' ? placeCorner(p, v, spec) : place(p, spec.type, v, spec);
+      if (!pl) return { ok: false, why: 'toje pusėje nėra išorinės sienos' };
+      const rec = Object.assign({ id: N.uid ? N.uid('ar') : 'ar' + Math.random().toString(36).slice(2, 8), type: spec.type, variant: v.id, d: spec.d || dim(spec.type, v, 'd'), h: spec.h || dim(spec.type, v, 'h') }, pl);
+      if (spec.y != null) rec.y = spec.y; else if (v.p.y != null) rec.y = v.p.y;
+      p.exterior = p.exterior || {};
+      (p.exterior.arch = p.exterior.arch || []).push(rec);
+      p._rev = (p._rev || 0) + 1;
+      return { ok: true, rec };
+    },
+    update(p, id, patch) { const r = list(p).find((q) => q.id === id); const real = ((p.exterior || {}).arch || []).find((q) => q.id === id); if (!r || !real) return false; Object.assign(real, patch); p._rev = (p._rev || 0) + 1; return true; },
+    remove(p, id) { const e = p.exterior; if (!e || !e.arch) return false; const n = e.arch.length; e.arch = e.arch.filter((q) => q.id !== id); if (!e.arch.length) delete e.arch; p._rev = (p._rev || 0) + 1; return !e.arch || e.arch.length !== n; },
+    summary(p) { const by = {}; list(p).forEach((r) => { by[r.type] = (by[r.type] || 0) + 1; }); return { count: list(p).length, by }; },
+    /** Sąmatos eilutės: komponentai iš esamų KAINOS kodų (STO plokštė / turėklai / stogas, STD danga, SIJ konstrukcija, LAN stiklinimas) × variantų daugiklis. */
+    lines(p) {
+      const out = [], PB = C.PriceBook, has = (c) => !PB || !PB.get || !!PB.get(c), nf = (x, d) => (+x).toFixed(d == null ? 1 : d).replace('.', ',');
+      const cov = (N.MAT || {})[(p.roof || {}).cover] || null, covCode = cov && cov.price && has(cov.price) ? cov.price : 'STD-01', covMult = cov && cov.mult ? cov.mult : 1;
+      list(p).forEach((a) => {
+        const T = TYPES[a.type], v = variantOf(a.type, a.variant);
+        if (!T || !v) return;
+        const pr = v.p, A = (a.w * a.d) / 1e4, per = (a.w + 2 * a.d) / 100, H = (a.h || T.h) / 100, nm = t(T.name) + ' – ' + t(v.name);
+        const push = (code, qty, unit, what, f, mult) => {
+          if (!has(code) || !(qty > 0.001)) return;
+          const m = (mult || 1) * v.mult, b = { f: nm + ': ' + f + ' (prielaida – tikslinama)', el: [{ k: 'roof' }] };
+          out.push({ stage: 'roof', code, qty: +qty.toFixed(2), unit, basis: b, el: b.el, name: nm + ' – ' + t(what), mult: m !== 1 ? +m.toFixed(3) : undefined, opts: { b, name: nm + ' – ' + t(what), mult: m !== 1 ? +m.toFixed(3) : undefined } });
+        };
+        const Pm = (a.w + 2 * a.d) / 100, Hm = Math.min(H, 2.6);
+        const glazA = (a.type === 'bay' ? Pm * Hm * (pr.glass === 'full' ? 0.85 : 0.55) * (pr.floors === 2 ? 2 : 1) : a.type === 'conservatory' ? Pm * Math.min(H, 2.2) * 0.7 + A * (pr.roof === 'flat' ? 0.9 : 1.15) : a.type === 'cornerwin' ? ((a.w / 100) * ((a.h || T.h) / 100)) * (a.corner ? 2 : 1) : 0);
+        switch (a.type) {
+          case 'balcony':
+            push('STO-06', A, 'm²', 'plokštė', `${nf(a.w / 100)} × ${nf(a.d / 100)} m`);
+            push('STD-08', A, 'm²', 'grindų danga', `${nf(A)} m²`, pr.slab === 'stone' ? 1.6 : pr.slab === 'glassfloor' ? 2.5 : 1);
+            push('STO-07', per, 'm', 'turėklai', `${nf(per)} m`, pr.rail === 'solid' ? 0.7 : pr.rail === 'cable' ? 1.1 : 1);
+            if (pr.sup === 'posts' || pr.sup === 'brackets') push('SIJ-02', pr.sup === 'posts' ? 3 * (H * 0.9) + a.w / 100 : 2 * 1.2 + a.w / 100, 'm', 'atramos', pr.sup === 'posts' ? 'stulpai ir sija' : 'kronšteinai');
+            break;
+          case 'juliet':
+            push('STO-07', a.w / 100, 'm', 'turėklas', `${nf(a.w / 100)} m`, pr.rail === 'glass' ? 1.6 : 1);
+            if (pr.planter) push('SIJ-02', a.w / 100, 'm', 'gėlių dėžė', `${nf(a.w / 100)} m`);
+            break;
+          case 'bay':
+            push('LAN-14', glazA, 'm²', 'stiklinimas', `${nf(glazA)} m² (aliuminio vitrina)`);
+            push('STO-06', A * (pr.floors === 2 ? 2 : 1), 'm²', 'grindų plokštė', `${nf(A)} m²`);
+            push('STO-03', A * (pr.roof === 'flat' ? 1 : 1.25), 'm²', 'stogo konstrukcija', `${nf(A)} m²`);
+            push(covCode, A * 1.25, 'm²', 'stogo danga', `${nf(A)} m² × 1,25`, covMult);
+            break;
+          case 'porch':
+            push('STO-03', A * 1.15, 'm²', 'stogo konstrukcija', `${nf(A)} m² × 1,15`);
+            if (pr.roof === 'glass') push('STD-10', Math.max(1, Math.ceil(A / 0.92)), 'vnt', 'stiklinis stogelis', `${nf(A)} m² ÷ 0,92`); else push(covCode, A * 1.15, 'm²', 'stogo danga', `${nf(A)} m² × 1,15`, covMult);
+            push('SIJ-02', (pr.sup === 'columns' ? 2 : pr.sup === 'posts4' ? 4 : pr.sup === 'piers' ? 2 : 0) * H + a.w / 100 + (pr.sup === 'brackets' ? 2 * 1.2 : 0), 'm', 'atramos ir sija', `${pr.sup}`);
+            push('STO-06', A, 'm²', 'aikštelė', `${nf(A)} m²`);
+            break;
+          case 'pergola':
+            push('SIJ-02', (pr.posts || 2) * H + (2 * a.w + 2 * a.d) / 100 + (pr.top === 'slats' || pr.top === 'lattice' ? (a.w / 25) * a.d / 100 : pr.top === 'louvres' ? (a.w / 18) * a.d / 100 : 0), 'm', 'stulpai, sijos, lataka', 'stulpai, perimetro sijos, skersinės');
+            if (pr.top === 'glass') push('STD-10', Math.max(1, Math.ceil(A / 0.92)), 'vnt', 'stiklinė danga', `${nf(A)} m²`);
+            push('APL-06', A, 'm²', 'grindų danga', `${nf(A)} m²`, 0.6);
+            break;
+          case 'carport':
+            push('STO-04', A, 'm²', 'stogas', `${nf(A)} m²`, pr.roof === 'gable' || pr.roof === 'arch' ? 1.25 : 1);
+            push('SIJ-02', 4 * H + 2 * a.d / 100 + (pr.cap > 1 ? (pr.cap - 1) * 2 * H : 0), 'm', 'atramos ir sijos', `${pr.cap || 1} vietos`);
+            push('APL-03', A, 'm²', 'trinkelių danga', `${nf(A)} m²`, 0.8);
+            if (pr.storage) push('STO-06', 2.4 * 1.5, 'm²', 'sandėliukas', '2,4 × 1,5 m');
+            break;
+          case 'conservatory':
+            push('LAN-14', glazA, 'm²', 'stiklinimas', `${nf(glazA)} m² (sienos + stogas)`);
+            push('STO-06', A, 'm²', 'pamatų plokštė', `${nf(A)} m²`);
+            push('SIJ-02', (2 * a.w + 2 * a.d) / 100 + a.w / 60, 'm', 'karkasas', 'perimetras + gegnės');
+            push('STD-08', A, 'm²', 'grindys', `${nf(A)} m²`);
+            break;
+          case 'cornerwin':
+            push('LAN-14', glazA, 'm²', 'stiklinimas', `${nf(glazA)} m²`, 1);
+            break;
+        }
+      });
+      return out;
+    },
+  };
+  N.IsoreArch = ARCH;
+  // prijungimas prie sąmatos: core/facade.js sujungia per C.facade.archLines
+  C.facade = C.facade || {};
+  C.facade.arch = ARCH;
+})();

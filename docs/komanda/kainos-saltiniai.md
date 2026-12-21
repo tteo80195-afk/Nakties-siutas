@@ -181,3 +181,116 @@ Ta pati schema ir generatorius. Kur viešų LT kainų nerasta (minkštos sienų 
 | `NAM-GAR-01` | Segmentiniai garažo vartai (su automatika) | vnt | 900 | 1 400 | 2 700 |
 | `NAM-LIF-01` | Namų liftas (be šachtos statybos) | vnt | 18 000 | 27 000 | 65 000 |
 | `NAM-ROB-01` | Robotas vejapjovė su stotele | vnt | 750 | 1 050 | 2 150 |
+
+### 3 dalis (2026-12-21): ARCHITEKTŪROS elementai `ARCH-*` (20 × 3 = 60 kodų)
+
+Kodas `ARCH-<nn>-<E|O|P>`; m = medžiaga, d = darbas, su PVM (+ rinka +10 % sąmatoje). „Priedas“ = kaina už papildomą plotą / ilgį virš įprastos sienos / stogo / perdangos (ne visas pastatas). Viešų LT kainų architektūriniams elementams (erkeris, dormeris, arka, split-level, apvali siena) beveik nėra – kur nėra, šaltinis „–“ / prielaida, tikslinama; stoglangis, stogo terasa, balkono turėklai, žiemos sodas, stoginė, pergolė, liftas – su šaltiniais.
+
+| Kodas (+ -E / -O / -P) | Pavadinimas | Vnt. | Ekonomiškai (m+d) | Optimaliai | Premium |
+|---|---|---|---:|---:|---:|
+| `ARCH-01` | Erkeris (išsikišusi dalis: pamatas, sienos, stogas, langai, apdaila) | m² | 1 600 | 2 200 | 3 200 |
+| `ARCH-02` | Stogo langas su iškyša (dormeris) | vnt | 3 500 | 5 500 | 9 000 |
+| `ARCH-03` | Balkonas (konsolinis / ant atramų) | m² | 450 | 700 | 1 100 |
+| `ARCH-04` | Prancūziškas balkonas / turėklas (už m ilgio) | m | 150 | 290 | 800 |
+| `ARCH-05` | Stogo terasa (eksploatuojamas plokščias stogas) | m² | 90 | 130 | 180 |
+| `ARCH-06` | Antresolė (tarpinė grindų plokštė) | m² | 180 | 320 | 580 |
+| `ARCH-07` | Dvigubo aukščio erdvė (priedas už grindų m²) | m² | 250 | 500 | 900 |
+| `ARCH-08` | Kolona (dekoratyvinė arba laikanti) | vnt | 250 | 600 | 1 600 |
+| `ARCH-09` | Arka (angoje) | vnt | 250 | 600 | 1 800 |
+| `ARCH-10` | Kampinis / panoraminis langas (aliuminis) | m² | 330 | 470 | 700 |
+| `ARCH-11` | Stoglangis (78×118, su montavimo paketu) | vnt | 731 | 922 | 1 352 |
+| `ARCH-12` | Prieangis su stogeliu (įėjimo zona) | vnt | 450 | 3 500 | 9 000 |
+| `ARCH-13` | Pergolė (aliuminė, prie namo) | m² | 165 | 320 | 420 |
+| `ARCH-14` | Stoginė (automobiliui / carport) | m² | 80 | 130 | 230 |
+| `ARCH-15` | Mansardos nuolydžiai / lūžtinis stogas (priedas už grindų m²) | m² | 60 | 110 | 180 |
+| `ARCH-16` | Split-level (pusaukščiai, priedas už grindų m²) | m² | 90 | 150 | 260 |
+| `ARCH-17` | Atriumas (vidinis kiemelis su stikliniu stogu) | m² | 1 100 | 1 600 | 2 600 |
+| `ARCH-18` | Žiemos sodas (stiklinis priestatas) | m² | 700 | 950 | 1 200 |
+| `ARCH-19` | Namų liftas (kaip NAM-LIF-01) | vnt | 18 000 | 27 000 | 65 000 |
+| `ARCH-20` | Apvali / įstriža siena (priedas už sienos m²) | m² | 40 | 70 | 130 |
+
+### 4 dalis (2026-12-21): likusios FABLE pozicijos („be kainų“ ir „nėra“) – 78 × 3 = 234 kodai
+
+Ta pati schema. Šaltinis „prielaida“ = viešų LT kainų nerasta (paieška 2026-12-21), skaičiai pagal analogus; „viešas“ – su nuoroda `data/informatoriai/viskas-namuose.js` ir CSV.
+
+| Kodas (+ -E / -O / -P) | Pavadinimas | Vnt. | Ekonomiškai (m+d) | Optimaliai | Premium | Šaltinis |
+|---|---|---|---:|---:|---:|---|
+| `NAM-PAV-20` | Akmens kilimas (marmuro granulių danga) | m² | 45 | 70 | 105 | prielaida |
+| `NAM-PAV-21` | Liejamos poliuretaninės grindys | m² | 30 | 55 | 80 | viešas |
+| `NAM-PAV-22` | Bambuko grindys | m² | 45 | 61 | 75 | prielaida |
+| `NAM-PAV-23` | Veidrodinė siena | m² | 80 | 130 | 220 | prielaida |
+| `NAM-PAV-24` | Metalo plokštės sienoms (varis, žalvaris, plienas) | m² | 90 | 150 | 250 | prielaida |
+| `NAM-PAV-25` | Kamštinė sienų danga | m² | 35 | 55 | 90 | prielaida |
+| `NAM-PAV-26` | Dažyto stiklo plokštės (virtuvei, voniai) | m² | 90 | 140 | 200 | prielaida |
+| `NAM-PAV-27` | Medinės dailylentės sienoms | m² | 30 | 50 | 85 | prielaida |
+| `NAM-PAV-28` | Parketo mozaika | m² | 75 | 115 | 185 | prielaida |
+| `NAM-PAV-29` | Meniškas parketas (intarsija, raštai) | m² | 140 | 230 | 440 | prielaida |
+| `NAM-PAV-30` | Fototapetai | m² | 22 | 37 | 73 | prielaida |
+| `NAM-PAV-31` | Stiklo blokeliai (sienos / pertvaros) | m² | 170 | 230 | 340 | prielaida |
+| `NAM-LUB-07` | Žvaigždėtas dangus (šviesolaidžių lubos) | m² | 140 | 220 | 370 | prielaida |
+| `NAM-LUB-08` | Veidrodinės lubos | m² | 70 | 110 | 170 | prielaida |
+| `NAM-SVI-01` | Švieslangis (šviesos tunelis) | vnt | 470 | 650 | 1 000 | prielaida |
+| `NAM-LAN-01` | Langinės (medinės / aliuminio) | m² | 130 | 210 | 370 | prielaida |
+| `NAM-ZAL-01` | Išorinės žaliuzės / roletai (ZIP) | m² | 50 | 240 | 400 | prielaida |
+| `NAM-DUR-01` | Šarvuotos lauko durys | vnt | 760 | 1 100 | 1 700 | viešas |
+| `NAM-GAR-02` | Garažo vartai dvivėriai (varstomi, su automatika) | vnt | 1 600 | 2 300 | 4 100 | prielaida |
+| `NAM-SPY-01` | Išmanioji spyna | vnt | 200 | 325 | 550 | viešas |
+| `NAM-APS-02` | Laiptų pakopų apšvietimas (už pakopą) | pakopa | 14 | 28 | 50 | prielaida |
+| `NAM-VIR-01` | Įmontuojama dujinė kaitlentė | vnt | 250 | 440 | 1 050 | prielaida |
+| `NAM-VIR-02` | Įmontuojamas kavos aparatas | vnt | 800 | 1 550 | 3 050 | prielaida |
+| `NAM-DUS-01` | Lauko dušas | vnt | 200 | 420 | 1 200 | prielaida |
+| `NAM-DUS-02` | Lietaus galva (dušo) | vnt | 100 | 240 | 550 | prielaida |
+| `NAM-SIL-02` | Grindiniai konvektoriai (už m) | m | 260 | 420 | 660 | prielaida |
+| `NAM-KEL-01` | Automobilio keltuvas garaže | vnt | 1 900 | 4 100 | 8 500 | prielaida |
+| `NAM-FAS-01` | Žalias fasadas (vertikalus sodas) | m² | 180 | 310 | 570 | prielaida |
+| `NAM-MRK-01` | Markizė terasai (4×3 m) | vnt | 510 | 1 014 | 1 884 | viešas |
+| `NAM-TVO-01` | Mūro tvora (už m) | m | 130 | 200 | 370 | prielaida |
+| `NAM-TAK-01` | Takai – asfaltas | m² | 20 | 28 | 45 | prielaida |
+| `NAM-SPA-01` | Sporto aikštelė (daugiafunkcė) | m² | 55 | 85 | 140 | prielaida |
+| `NAM-ROL-01` | Roletai (vidaus) | m² | 44 | 65 | 135 | prielaida |
+| `NAM-UZU-01` | Užuolaidos su karnizu (už m karnizo) | m | 40 | 74 | 117 | viešas |
+| `NAM-GRE-01` | Vandens gręžinys su siurbliu (iki ≈ 30 m) | kompl. | 3 500 | 6 500 | 12 000 | viešas |
+| `NAM-NUO-01` | Nuotekų valymo įrenginys (individualus) | kompl. | 3 500 | 5 500 | 9 500 | prielaida |
+| `NAM-LIE-01` | Lietaus vandens surinkimas ir laistymo sistema | kompl. | 350 | 1 900 | 5 500 | viešas |
+| `NAM-SNI-01` | Šildomos lauko dangos (sniego tirpdymas) | m² | 100 | 150 | 230 | prielaida |
+| `NAM-DRE-01` | Oro drėkintuvas / valytuvas | vnt | 80 | 250 | 700 | prielaida |
+| `NAM-DRE-02` | Oro sausintuvas | vnt | 300 | 700 | 1 700 | prielaida |
+| `NAM-KON-02` | Centrinis (kanalinis) kondicionavimas | kompl. | 6 500 | 10 500 | 17 000 | prielaida |
+| `NAM-BOU-01` | Boulingo takelis namuose | vnt | 7 000 | 15 000 | 30 000 | prielaida |
+| `NAM-POK-01` | Pokerio stalas | vnt | 250 | 850 | 2 600 | prielaida |
+| `NAM-MUZ-01` | Muzikos kambarys (garso izoliacija, studija) | m² | 140 | 240 | 500 | prielaida |
+| `NAM-BIB-01` | Biblioteka su kopėčiomis (už m lentynų) | m | 250 | 500 | 1 150 | prielaida |
+| `NAM-SPA-02` | Krepšinio aikštelė | kompl. | 4 000 | 8 000 | 16 500 | prielaida |
+| `NAM-SPA-03` | Teniso kortas | kompl. | 18 000 | 31 000 | 54 000 | prielaida |
+| `NAM-SPA-04` | Lauko treniruokliai | kompl. | 1 800 | 4 000 | 8 900 | prielaida |
+| `NAM-TVE-01` | Maudymosi tvenkinys | m² | 120 | 200 | 350 | prielaida |
+| `NAM-SAN-01` | Sodo sandėliukas | vnt | 750 | 1 800 | 4 100 | prielaida |
+| `NAM-KOM-01` | Kompostinė | vnt | 50 | 180 | 530 | prielaida |
+| `NAM-LYS-01` | Daržo lysvės | m² | 25 | 50 | 120 | prielaida |
+| `NAM-VOL-01` | Voljeras | m² | 40 | 65 | 125 | prielaida |
+| `NAM-VIS-01` | Vištidė | vnt | 300 | 800 | 2 050 | prielaida |
+| `NAM-AVI-01` | Bičių aviliai (vnt) | vnt | 120 | 250 | 500 | prielaida |
+| `NAM-SPR-01` | Sprinkleriai (priešgaisriniai, už grindų m²) | m² | 65 | 95 | 150 | prielaida |
+| `NAM-DUM-01` | Dūmų šalinimas ir dūmų jutikliai | kompl. | 700 | 1 800 | 4 200 | prielaida |
+| `NAM-SEI-02` | Saugus kambarys / slėptuvė | vnt | 9 000 | 17 000 | 40 000 | prielaida |
+| `NAM-SKA-01` | Skalbykla su džiovykle ir lyginimo vieta | kompl. | 1 150 | 2 300 | 5 000 | prielaida |
+| `NAM-SAN-02` | Sandėlis / šaltasis sandėlis (lentynos) | m² | 100 | 170 | 320 | prielaida |
+| `NAM-PAN-01` | Pandusas (neįgaliesiems, už m) | m | 200 | 340 | 650 | prielaida |
+| `NAM-KEL-02` | Laiptų keltuvas | vnt | 4 300 | 7 200 | 13 000 | prielaida |
+| `NAM-TUR-01` | Turėklai vonioje (neįgaliesiems) | vnt | 70 | 130 | 260 | prielaida |
+| `NAM-BAR-01` | Namų baras | vnt | 1 200 | 3 500 | 9 000 | prielaida |
+| `NAM-AKV-01` | Akvariumas su spintele | vnt | 300 | 900 | 3 000 | prielaida |
+| `NAM-ZAI-02` | Stalo teniso stalas | vnt | 230 | 390 | 760 | viešas |
+| `NAM-ZAI-03` | Stalo futbolas | vnt | 200 | 600 | 1 800 | prielaida |
+| `NAM-ZAI-04` | Smiginio lenta su spintele | vnt | 40 | 150 | 500 | prielaida |
+| `NAM-ZAI-05` | Žaidimų automatas (arkada) | vnt | 600 | 1 500 | 3 500 | prielaida |
+| `NAM-SEI-01` | Seifas (baldinis / įmontuojamas, ugniai atsparus) | vnt | 210 | 800 | 2 000 | viešas |
+| `NAM-GES-01` | Gesintuvas (miltelinis / CO₂) | vnt | 40 | 90 | 250 | prielaida |
+| `NAM-GEN-01` | Elektros generatorius su ATS automatika | vnt | 1 250 | 2 200 | 4 100 | prielaida |
+| `NAM-DOM-01` | Vaizdo domofonas ir vartų valdymas | kompl. | 300 | 750 | 2 100 | viešas |
+| `NAM-VEJ-01` | Mažoji vėjo jėgainė (3 kW) | vnt | 4 000 | 6 000 | 8 500 | viešas |
+| `NAM-DIR-01` | Dirbtuvių stalas su įrankių siena | vnt | 300 | 800 | 2 200 | prielaida |
+| `NAM-PAD-01` | Sieninis padangų laikiklis | vnt | 60 | 150 | 400 | prielaida |
+| `NAM-MAL-01` | Malkinė (pastoginė malkoms) | vnt | 260 | 620 | 1 450 | prielaida |
+| `NAM-FON-01` | Sodo fontanas | vnt | 330 | 1 200 | 4 000 | prielaida |
+

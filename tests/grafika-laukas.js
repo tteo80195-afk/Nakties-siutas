@@ -74,7 +74,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     const raf = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     v.dirty = true; await raf(); const aut = { grass: v._glGrass.visible, tint: v._glGrass.material.color && 1 };
     p.site.time.season = 'winter'; N.Site3D.setTime(v); v.dirty = true; await raf();
-    const leaf = v.root.children.find((o) => o.userData.glL === 'gl-forest-near' && Array.isArray(o.material) && o.material[1].map && o.material[1].map.image.width === 256 && o.material[1].map.image.height === 256);
+    const leaf = v.root.children.find((o) => o.userData.glL === 'gl-forest-near' && o.userData.species === 'azuolas');
     const win = { grass: v._glGrass.visible, leaves: leaf ? leaf.material[1].visible : null };
     p.site.time.season = 'summer'; N.Site3D.setTime(v); v.dirty = true; await raf();
     return { aut, win, sum: { grass: v._glGrass.visible, leaves: leaf ? leaf.material[1].visible : null } };

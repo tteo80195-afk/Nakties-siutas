@@ -455,6 +455,9 @@
             fitOk ? `Pakeiskite laiptų ilgį į ~${sg.fitD} cm.` : 'Keiskite laiptų formą ar matmenis.', s.level, null,
             Object.assign({ val: `2h + b = ${n1(sg.rule)} cm`, lim: '60–65 cm' }, fx));
         }
+        // pasukamos pakopos (Lw, Uw; stairs.js N.stairWinder): siauriausias pakopos galas ≥ 10 cm (prielaida – tikslinama), gylis ėjimo linijoje – kaip tiesių
+        if (sg.winder && !sg.winder.ok) add('įspėjimas', 'stairwinder', 'Per siauros pasukamos pakopos', `${geo}; pasukamų pakopų siauriausias galas ${n1(sg.winder.narrow)} cm. Pasukamų pakopų siaurasis galas turėtų būti ne mažesnis kaip ${sg.winder.bMin} cm, kad pėda neslystų.`,
+          'Platinkite laiptus arba rinkitės L ar U formos laiptus su aikštele.', s.level, null, { val: `${n1(sg.winder.narrow)} cm`, lim: `≥ ${sg.winder.bMin} cm` });
         // turėklai: STR 2.02.12:2026 35.3 p. (laiptai ≥ 0,9 m aukščio – su turėklu), 71.1 p. (≥ 0,90 m); STR 2.02.09:2005 47.6 p.
         const RL = sg.rail;
         if (RL && RL.need && !RL.ok) {

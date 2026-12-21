@@ -64,7 +64,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   }, [keys, sec, opt || null]);
   const settle = () => sim([], 1.2);
   const home = await pg.evaluate((y0) => [N.App.v3.walk.x, N.App.v3.walk.y, y0], Y0);
-  const reset = () => pg.evaluate((h) => { const v = N.App.v3, w = v.walk; w.x = h[0]; w.y = h[1]; w.path = null; w.yaw = w.body = h[2]; w.vx = w.vy = 0; if (v._ej) { v._ej.slow = false; v._ej.jog = false; } }, home);
+  const reset = () => pg.evaluate((h) => { const v = N.App.v3, w = v.walk; if (w.level !== 0) v.walkStart(h[0], h[1], 0); w.x = h[0]; w.y = h[1]; w.level = 0; w.fy = v._floorAt(h[0], h[1], 0).y; w.path = null; w.yaw = w.body = h[2]; w.vx = w.vy = 0; if (v._ej) { v._ej.slow = false; v._ej.jog = false; } }, home);
   // 1) stovint – idle
   await reset(); let r = await settle();
   chk(r[r.length - 1].g === 'idle', 'stovint – idle (kvėpavimas)', r[r.length - 1]);
@@ -116,6 +116,63 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const last = r[r.length - 1];
   chk(Math.abs(Math.atan2(Math.sin(last.body - Y0 - Math.PI), Math.cos(last.body - Y0 - Math.PI))) < 0.3, 'po apsisukimo kūnas atgal (π)', last.body);
   await settle();
+  // 6b) apsisukimas: pėdos žengia, pėdos posūkis pasaulyje ≤ 15°/kadrą (kritikas 31)
+  await reset(); await settle();
+  const tw = await pg.evaluate(() => {
+    const v = N.App.v3, w = v.walk; v._hold = true; N.Ejimas.quality = 'med';
+    w.keys.clear(); w.keys.add('KeyS');
+    const prev = [null, null], q = new THREE.Quaternion(); let steps = 0, mx = 0, sw0 = [false, false];
+    for (let i = 0; i < 40; i++) {
+      v._walkStep(1 / 60); v._applyWalkCam(); const f = v._figPre(1 / 60); if (f) v.scene.remove(f);
+      const S = v._figS, bones = v._fig.userData.parts.bones; v._fig.updateMatrixWorld(true);
+      [10, 13].forEach((bi, k) => { bones[bi].getWorldQuaternion(q); if (prev[k] && i > 1) mx = Math.max(mx, prev[k].angleTo(q)); prev[k] = q.clone(); if (S.feet[k].sw && !sw0[k]) steps++; sw0[k] = S.feet[k].sw; });
+    }
+    w.keys.clear(); N.Ejimas.quality = null; v._hold = false; v.dirty = true;
+    return { steps, mx: +mx.toFixed(3) };
+  });
+  chk(tw.steps >= 1, 'apsisukant pėdos žengia žingsneliais', tw);
+  chk(tw.mx <= 0.262, 'apsisukant pėdos posūkis pasaulyje ≤ 15°/kadrą', tw);
+  await settle();
+  // 6c) sėlinimas (Ctrl paspausti ir atleisti): 70 cm/s, būsena sneak; D – žingsnis į šoną, kūnas lieka kameros kryptimi
+  await reset(); await settle();
+  await pg.evaluate(() => { window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ControlLeft', key: 'Control' })); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ControlLeft', key: 'Control' })); });
+  const sn = await pg.evaluate(() => !!(N.App.v3._ej && N.App.v3._ej.sneak));
+  chk(sn, 'Ctrl – sėlinimas įjungtas');
+  r = await sim(['KeyW'], 1.0);
+  chk(r[r.length - 1].g === 'sneak' && Math.abs(r[r.length - 1].spd - 70) < 6, 'sėlinimas ~70 cm/s, būsena sneak', r[r.length - 1]);
+  await settle(); await reset();
+  r = await sim(['KeyD'], 0.8);
+  { const L = r[r.length - 1], dx = L.x - home[0], dy = L.y - home[1], side = -dx * Math.sin(Y0) + dy * Math.cos(Y0);
+    chk(Math.abs(Math.atan2(Math.sin(L.body - Y0), Math.cos(L.body - Y0))) < 0.25 && side > 25, 'sėlinant D – žingsnis į šoną, kūnas nepasisuka', { body: L.body, Y0, side: Math.round(side) }); }
+  await settle();
+  await pg.evaluate(() => { const ej = N.App.v3._ej; ej.sneak = false; });
+  // 6d) pasvirimas į posūkį bėgant lanku
+  await reset();
+  const bk = await pg.evaluate(() => {
+    const v = N.App.v3, w = v.walk; v._hold = true; N.Ejimas.quality = 'med'; w.keys.clear(); w.keys.add('KeyW'); w.keys.add('ShiftLeft'); let mx = 0;
+    for (let i = 0; i < 50; i++) { w.yaw += 0.04; w.lookT = performance.now(); v._walkStep(1 / 60); const f = v._figPre(1 / 60); if (f) v.scene.remove(f); mx = Math.max(mx, Math.abs(v._figS.ejBank || 0)); }
+    w.keys.clear(); for (let i = 0; i < 40; i++) v._walkStep(1 / 60); N.Ejimas.quality = null; v._hold = false; return +mx.toFixed(3);
+  });
+  chk(bk > 0.03, 'bėgant lanku – liemuo pasvyra į posūkį', bk);
+  // 6e) stovint ilgiau – apsidairo (Vidutinė / Aukšta; Žemoje galvos sluoksnių nėra)
+  await reset(); await pg.evaluate(() => { N.Ejimas.quality = 'med'; });
+  r = await sim([], 6);
+  const lk = await pg.evaluate(() => { const S = N.App.v3._figS; return +(Math.abs(S.ejLook || 0)).toFixed(3); });
+  await pg.evaluate(() => { N.Ejimas.quality = null; });
+  chk(lk > 0.08, 'stovint > 3 s – apsidairo (galva pasisuka)', lk);
+  // 6f) ankštai (3 mažiausi kambariai) trečiu asmeniu figūra lieka matoma (permatoma pagal kameros atstumą), ne slepiama – be 1↔3 perjungimo
+  const tight = await pg.evaluate(() => {
+    const v = N.App.v3, w = v.walk, G = N.G, rs = N.App.p.rooms.filter((r) => !N.isOutdoor(r) && G.absArea(r.pts) / 1e4 > 1.5).sort((a, b) => G.absArea(a.pts) - G.absArea(b.pts)).slice(0, 3); // mažiausi kambariai
+    const out = [];
+    for (const r of rs.slice(0, 4)) {
+      const c = v._collide(...G.centroid(r.pts), r.level || 0); v.walkStart(c[0], c[1], r.level || 0); v._hold = true;
+      for (let k = 0; k < 4; k++) { w.yaw = (k * Math.PI) / 2; for (let i = 0; i < 20; i++) { v._walkStep(1 / 30); v._applyWalkCam(); const f = v._figPre(1 / 30); if (f) v.scene.remove(f); } out.push({ room: r.type, on: !!v._figOn, fpk: +((v.third && v.third.fpk) || 0).toFixed(2), near: v._ejNear }); }
+      v._hold = false;
+    }
+    return out;
+  });
+  chk(tight.length && tight.every((q) => q.on), 'ankštai trečiu asmeniu figūra nupiešta (nepaslepiama)', tight.filter((q) => !q.on).slice(0, 4));
+  await reset(); await settle();
   // 7) pultelis
   await reset();
   r = await sim([], 0.8, { pad: { axes: [0, -0.35, 0, 0], buttons: [] } });

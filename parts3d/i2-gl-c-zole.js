@@ -17,7 +17,7 @@
   /** Tos pačios taisyklės kaip i-site.js noGrassTest (namas, dangos, takai, nuovažos, i-env keep – gatvė, kaimynai). */
   function noGrass(p, view) {
     const D = N.Core && N.Core.site ? (() => { try { return N.Core.site.derive(p); } catch (e) { return null; } })() : null;
-    const polys = ((view.env && view.env.keep) || []).slice();
+    const polys = ((view.env && view.env.keep) || []).concat(view._glDriveKeep || []);
     p.levels.forEach((l) => { if (l.idx <= 0) N.levelPolys(p, l.idx).forEach((q) => polys.push({ pts: q, pad: 55 })); });
     p.rooms.forEach((r) => { if (N.isOutdoor && N.isOutdoor(r) && r.type !== 'lawn' && r.pts && r.pts.length >= 3) polys.push({ pts: r.pts, pad: 22 }); });
     ((D && D.objs) || []).forEach((o) => {
@@ -42,7 +42,7 @@
       data[k] = z / 100; data[k + 1] = sl > 55 || b ? 0 : 1; data[k + 2] = 1; data[k + 3] = b ? 1 : 0;
     }
     // B – aukščio daugiklis (kritikas 4c9a): nupjauta veja 3–5 cm prie namo, takų, terasos, įvažiavimo (≤ 3 m), sklype ~6–9 cm,
-    // aukštesnė žolė tik prie sklypo ribos (≤ 1,5 m) ir už sklypo. Atstumas iki kliūties – dviejų praėjimų chamfer (langeliais).
+    // aukštesnė žolė tik palei sklypo ribą (≤ 1,5 m), kaimynų vejos irgi pjautos. Atstumas iki kliūties – dviejų praėjimų chamfer (langeliais).
     const INF = 1e9, dt = new Float32Array(nx * ny);
     for (let i = 0; i < nx * ny; i++) dt[i] = data[i * 4 + 3] ? 0 : INF;
     const rel = (i, j, di, dj, w) => { const a = j * nx + i, b2 = (j + dj) * nx + i + di; if (dt[b2] + w < dt[a]) dt[a] = dt[b2] + w; };
@@ -54,7 +54,7 @@
       let dEdge = 1e9; for (let e = 0; e < poly.length; e++) { const pr = G.proj(poly[e], poly[(e + 1) % poly.length], [x, y]); if (pr.d < dEdge) dEdge = pr.d; }
       const inside = G.inPoly([x, y], poly);
       const lawn = 0.16 + 0.1 * sm(300, 700, dObs); // 0,16 → 2,4–6 cm (stiebelis 15–37 cm × daugiklis); toliau – iki ~9 cm
-      data[k + 2] = inside ? lawn + (1 - lawn) * (1 - sm(40, 150, dEdge)) * sm(250, 450, dObs) : Math.max(lawn, sm(0, 250, dEdge) * sm(150, 500, dObs));
+      data[k + 2] = lawn + (1 - lawn) * (1 - sm(40, 150, dEdge)) * sm(250, 450, dObs); // aukštesnė – tik palei sklypo ribą (abiem pusėm), kitur – pjauta veja (ir kaimynų)
     }
     const tex = new T.DataTexture(data, nx, ny, T.RGBAFormat, T.FloatType);
     tex.minFilter = tex.magFilter = T.NearestFilter; tex.needsUpdate = true;
@@ -117,6 +117,10 @@
           float an = h4 * 6.2831, ca = cos(an), sa = sin(an);
           float hb = clamp(mp.b, 0.1, 1.0);
           vec3 lp = position * vec3(0.4 + 0.6 * hb, s * hb, 0.4 + 0.6 * hb); // trumpa veja – stiebeliai nelinksta ant takų
+          // nupjauta veja: tikslus 3–5 cm aukštis (uv.y – stiebelio aukščio dalis), be didelio atsitiktinumo; pereina į aukštesnę toliau
+          float fade = min(1.0, s / 0.55);
+          float lawnY = uv.y * (0.03 + 0.02 * h3) * step(0.02, s) * fade;
+          lp.y = mix(lawnY, lp.y, smoothstep(0.2, 0.55, hb));
           lp.xz *= step(0.02, s);
           lp = vec3(ca * lp.x - sa * lp.z, lp.y, sa * lp.x + ca * lp.z);
           float bend = uv.y * uv.y * s * hb;
@@ -131,8 +135,75 @@
     m.userData.cached = true;
     return (MAT = m);
   }
+  /* ---------- vejos paviršius (koordinatorius: „tankus smulkus raštas, spalvos dėmės, tamsesnė prie tvorų“) ---------- */
+  let LT = null;
+  /** 512 px besikartojanti vejos tekstūra: tūkstančiai trumpų stiebelių (šviesūs / tamsūs / gelsvi), tarpai tamsesni. */
+  function lawnTex() {
+    if (LT) return LT;
+    const cv = document.createElement('canvas'), S = 512; cv.width = cv.height = S; const g = cv.getContext('2d');
+    g.fillStyle = 'rgb(74,104,46)'; g.fillRect(0, 0, S, S);
+    let a = 7; const r = () => (a = (a * 16807) % 2147483647) / 2147483647;
+    g.lineCap = 'round';
+    for (let i = 0; i < 26000; i++) {
+      const x = r() * S, y = r() * S, L = 3 + r() * 7, an = -1.57 + (r() - 0.5) * 1.4, t = r();
+      const gg = Math.round(90 + 105 * t), rr = Math.round(gg * (0.6 + r() * 0.22)), bb = Math.round(gg * (0.38 + r() * 0.12));
+      g.strokeStyle = `rgba(${rr},${gg},${bb},${0.55 + r() * 0.45})`; g.lineWidth = 0.8 + r() * 1.1;
+      for (const ox of [0, -S, S]) for (const oy of [0, -S, S]) { const X = x + ox, Y = y + oy; if (X < -10 || X > S + 10 || Y < -10 || Y > S + 10) continue; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + Math.cos(an) * L, Y + Math.sin(an) * L); g.stroke(); }
+    }
+    LT = new T.CanvasTexture(cv); LT.wrapS = LT.wrapT = T.RepeatWrapping; LT.colorSpace = T.SRGBColorSpace; LT.anisotropy = 8; LT.generateMipmaps = true;
+    return LT;
+  }
+  let LM = null;
+  function lawnMat() {
+    if (LM) return LM;
+    const m = new T.MeshStandardMaterial({ map: lawnTex(), transparent: true, depthWrite: false, roughness: 0.95, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uTint = UNI.uTint;
+      sh.vertexShader = 'attribute float aM; attribute float aE; attribute float aIn; varying float vM; varying float vE; varying float vIn; varying vec2 vW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vM = aM; vE = aE; vIn = aIn; vW = position.xz;');
+      sh.fragmentShader = 'uniform vec3 uTint; varying float vM; varying float vE; varying float vIn; varying vec2 vW;\n float lh(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }\n float ln(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(lh(i), lh(i + vec2(1, 0)), f.x), mix(lh(i + vec2(0, 1)), lh(i + vec2(1, 1)), f.x), f.y); }\n'
+        + sh.fragmentShader.replace('#include <map_fragment>', `
+          vec3 t1 = texture2D(map, vW / 1.7).rgb, t2 = texture2D(map, mat2(0.8, -0.6, 0.6, 0.8) * vW / 2.3 + 0.31).rgb;
+          float pm = ln(vW * 0.09) * 0.6 + ln(vW * 0.31) * 0.4;
+          vec3 tx = mix(t1, t2, smoothstep(0.3, 0.7, ln(vW * 0.05)));
+          tx *= mix(vec3(1.1, 1.04, 0.82), vec3(0.9, 1.0, 0.92), pm);            // sausesnės / sodresnės dėmės
+          float st = vIn * 0.07 * sign(sin(dot(vW, vec2(0.6, 0.8)) * 2.6));       // pjovimo juostos (sklype)
+          tx *= 1.0 + st;
+          tx *= mix(1.0, 0.78, vE);                                                // tamsesnė, sodresnė prie ribos / tvorų
+          tx = mix(vec3(dot(tx, vec3(0.3, 0.59, 0.11))), tx, 0.78) * vec3(0.8, 0.8, 0.74); // prislopinta, natūralesnė žalia
+          diffuseColor.rgb *= tx * uTint;
+          diffuseColor.a *= vM;`);
+    };
+    m.customProgramCacheKey = () => 'gl-lawn';
+    m.userData.cached = true;
+    return (LM = m);
+  }
+  /** Vejos paviršiaus tinklas žolės žemėlapio plote (žingsnis 1 m): alfa – kaukė (ne ant takų / dangų / namo), išblunka žemėlapio kraštuose. */
+  function lawnMesh(view, M) {
+    const p = view.p, d = M.tex.image.data, nx = M.size.x, ny = M.size.y, x0 = M.rect.x, z0 = M.rect.y, step = 1 / (M.rect.z * nx);
+    const k = Math.max(1, Math.round(1 / step)), cx = Math.ceil((nx - 1) / k) + 1, cz = Math.ceil((ny - 1) / k) + 1;
+    const pos = new Float32Array(cx * cz * 3), aM = new Float32Array(cx * cz), aE = new Float32Array(cx * cz), aIn = new Float32Array(cx * cz), idx = [];
+    const poly = N.sitePolygon(p);
+    for (let j = 0; j < cz; j++) for (let i = 0; i < cx; i++) {
+      const ii = Math.min(nx - 1, i * k), jj = Math.min(ny - 1, j * k), t = (jj * nx + ii) * 4, v = j * cx + i;
+      const x = x0 + ii * step, z = z0 + jj * step;
+      pos[v * 3] = x; pos[v * 3 + 1] = d[t] + 0.012; pos[v * 3 + 2] = z;
+      const edge = Math.min(ii, jj, nx - 1 - ii, ny - 1 - jj) * step;
+      aM[v] = d[t + 1] * Math.min(1, Math.pow(edge / 10, 1.5)) * 0.92;
+      aE[v] = Math.max(0, Math.min(1, (d[t + 2] - 0.35) / 0.6));
+      aIn[v] = G.inPoly([x * 100, z * 100], poly) ? 1 : 0;
+    }
+    for (let j = 0; j < cz - 1; j++) for (let i = 0; i < cx - 1; i++) { const a = j * cx + i, b = a + 1, c = a + cx, e = c + 1; idx.push(a, c, b, b, c, e); }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(cx * cz * 3).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    g.setAttribute('aM', new T.BufferAttribute(aM, 1)); g.setAttribute('aE', new T.BufferAttribute(aE, 1)); g.setAttribute('aIn', new T.BufferAttribute(aIn, 1));
+    g.setIndex(idx); g.computeBoundingSphere();
+    const m = new T.Mesh(g, lawnMat()); m.receiveShadow = true; m.castShadow = false; m.raycast = () => {}; m.renderOrder = 0;
+    Object.assign(m.userData, { disposable: true, stage: 'ground', part: 'gl-lawn', glL: 1, noPick: true });
+    return m;
+  }
   function build(view) {
     if (view._glGrass) { view.root.remove(view._glGrass); view._glGrass.geometry.dispose(); view._glGrass = null; }
+    if (view._glLawn && (!view._glGrassMap || N.GL_ZOLE_OFF)) { view.root.remove(view._glLawn); view._glLawn.geometry.dispose(); view._glLawn = null; }
     const p = view.p;
     if (N.GL_ZOLE_OFF || !p || !p.site || p.site.grass3d === false || !N.Terrain || !N.Terrain.siteOf) return;
     const lv = LVQ[view.gfxLevel] || LVQ.med;
@@ -145,6 +216,8 @@
     Object.assign(mesh.userData, { stage: 'ground', part: 'gl-grass', noPick: true });
     mesh.raycast = () => {};
     view.root.add(mesh); view._glGrass = mesh;
+    if (view._glLawn) { view.root.remove(view._glLawn); view._glLawn.geometry.dispose(); view._glLawn = null; }
+    try { const lm = lawnMesh(view, M); view.root.add(lm); view._glLawn = lm; } catch (e) { console.error('GRAFIKA-L veja', e); }
     view._glGrassInfo = { inst: mesh.geometry.instanceCount, blades: lv.blades, R: lv.R, tris: mesh.geometry.instanceCount * lv.blades * 5 };
   }
   P.rebuild = function (...a) {
@@ -171,8 +244,8 @@
   // kelių spindulių sekimas (renderPathTraced) mato tik tikrą geometriją – šešėliuoklėje išdėstyta žolė tada paslepiama
   const pt0 = P.renderPathTraced;
   if (pt0) P.renderPathTraced = async function () {
-    this._glPT = true; if (this._glGrass) this._glGrass.visible = false;
-    try { return await pt0.apply(this, arguments); } finally { this._glPT = false; }
+    this._glPT = true; if (this._glGrass) this._glGrass.visible = false; if (this._glLawn) this._glLawn.visible = false;
+    try { return await pt0.apply(this, arguments); } finally { this._glPT = false; if (this._glLawn) this._glLawn.visible = true; }
   };
   /** Sezonas (derinta su i-site.js TUFT_TINT): pavasaris – gaivesnė, ruduo – gelsva, žiemą tankios žolės nėra (kaip kuokštų). */
   const TINT = { spring: '#e8ffd0', summer: '#ffffff', autumn: '#e6b860', winter: '#f0f3f5' };

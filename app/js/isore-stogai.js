@@ -111,7 +111,7 @@
   function setDeck(p, rect, roofId) {
     const R = RG().roofObj(p, roofId || 'main');
     if (!R) return { ok: false, why: 'stogo nėra' };
-    if (!rect) delete R.deck; else R.deck = { x: +rect.x, y: +rect.y, w: +rect.w, h: +rect.h };
+    if (!rect) delete R.deck; else { const o = R.deck || {}; R.deck = { x: +rect.x, y: +rect.y, w: +rect.w, h: +rect.h }; ['mat', 'rail', 'variant'].forEach((k) => { const v = rect[k] != null ? rect[k] : o[k]; if (v != null) R.deck[k] = v; }); }
     if (p._rev != null) p._rev++;
     return { ok: true };
   }
@@ -300,6 +300,9 @@
   function registerDormerPresets() {
     if (!N.ROOF_WIN) return;
     if (!N.ROOF_WIN['dormer-box']) N.ROOF_WIN['dormer-box'] = { kind: 'dormer', style: 'box', name: 'Kukulė „bakselis“ (plokščias stogelis)', short: 'Bakselis', w: 220, price: 'STO-08', mult: 1.1, iso: true };
+    // ≥ 10 kukulių / frontonėlių variantų: forma (dvišlaitis, vienšlaitis, „bakselis“) × plotis
+    const FORMS = { gable: ['Frontonėlis su dvišlaičiu stogeliu', 'Dvišlaitis', 'STO-08', 1, [150, 260, 320]], shed: ['Frontonėlis su vienšlaičiu stogeliu', 'Vienšlaitis', 'STO-08', 1.15, [200, 340]], box: ['Kukulė „bakselis“ (plokščias stogelis)', 'Bakselis', 'STO-08', 1.1, [180, 300, 380]] };
+    Object.keys(FORMS).forEach((st) => FORMS[st][4].forEach((w) => { const id = 'dormer-' + st + '-' + w; if (!N.ROOF_WIN[id]) N.ROOF_WIN[id] = { kind: 'dormer', style: st, name: FORMS[st][0] + ' ' + (w / 100).toFixed(1).replace('.', ',') + ' m', short: FORMS[st][1] + ' ' + w, w, price: FORMS[st][2], mult: +(FORMS[st][3] * (0.75 + w / 800)).toFixed(2), iso: true }; }));
   }
   registerDormerPresets();
   /** Sąrašas: { id, preset, kind, name, x, y, w }. */
@@ -366,5 +369,75 @@
   I.windows = { list: windows, add: addWindow, remove: removeWindow, presets: () => Object.keys(N.ROOF_WIN || {}).filter((k) => /^(sky|dormer)-/.test(k)).map((k) => Object.assign({ preset: k }, N.ROOF_WIN[k])) };
 
   if (N.Core && N.Core.facade && N.Core.facade.attach) I.attach = N.Core.facade.attach; // priestatai (balkonas, veranda…) – core/facade.js
-  I.roofs = Object.assign(I.roofs || {}, { forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, lowerGroups, coverLower, removeLower, shedBands, splitSheds, removeSheds, placeDormers, removeIsoDormers });
+  /* ---------- Stogo terasos variantai (≥ 10): vieta, dydis, danga, turėklai ---------- */
+  const DECK_VARIANTS = [
+    ['pietryciai-wpc', 'Pietryčių kampas, pilkos WPC lentos, stiklo turėklai', 0.4, 'se', 'out-deck-grey', 'glass'],
+    ['pietvakariai-mediena', 'Pietvakarių kampas, mediena, plieno turėklai', 0.4, 'sw', 'out-deck', 'steel'],
+    ['dideli-80', 'Didelė terasa (80 % stogo), bekraštis stiklas', 0.8, 'c', 'out-deck-grey', 'frameless'],
+    ['siaurytai-plokstes', 'Šiaurės rytų kampas, betono plokštės, trosai', 0.3, 'ne', 'out-slabs', 'cable'],
+    ['pietu-juosta', 'Pietų juosta (50 %), mediena, mediniai turėklai', 0.5, 's', 'out-deck-larch', 'wood'],
+    ['maza-20', 'Maža aikštelė (20 %), stiklo turėklai', 0.2, 'se', 'out-deck-grey', 'glass'],
+    ['antracitas-60', 'Didelė (60 %), antracito WPC, plieno turėklai', 0.6, 'sw', 'out-deck-fb3', 'steel'],
+    ['vakaru-puse', 'Vakarų pusė (45 %), akmens plokštės, stiklas', 0.45, 'w', 'out-granite', 'glass'],
+    ['rytu-puse', 'Rytų pusė (45 %), termomediena, trosai', 0.45, 'e', 'out-deck-thermo', 'cable'],
+    ['siaurvakariai-grindinys', 'Šiaurės vakarų kampas, grindinys, plienas', 0.35, 'nw', 'out-paving', 'steel'],
+    ['centras-35', 'Centrinė aikštelė (35 %), ruda WPC, stiklas', 0.35, 'c', 'out-deck-fb5', 'glass'],
+    ['siaures-juosta', 'Šiaurės juosta (40 %), maumedis, bekraštis stiklas', 0.4, 'n', 'out-deck-larch', 'frameless'],
+  ].map(([id, name, share, corner, mat, rail]) => ({ id, name, share, corner, mat, rail }));
+  function deckRect(p, roofId, share, corner) {
+    const m = RG().model(p), r = m.roofs.find((q) => q.id === roofId);
+    if (!r || !r.flat || !r.slabs || !r.slabs.length) return null;
+    const sl = r.slabs.slice().sort((a, b) => (b.rect[2] - b.rect[0]) * (b.rect[3] - b.rect[1]) - (a.rect[2] - a.rect[0]) * (a.rect[3] - a.rect[1]))[0];
+    const [x0, y0, x1, y1] = sl.rect, W = x1 - x0, H = y1 - y0, c = corner || 'se', mg = 70;
+    const k = Math.sqrt(Math.max(0.1, Math.min(0.8, share))), sh = Math.max(0.1, Math.min(0.8, share));
+    if (c === 'c') { const w = Math.round(W * k), h = Math.round(H * k); return { x: Math.round(x0 + (W - w) / 2), y: Math.round(y0 + (H - h) / 2), w, h }; }
+    if (c === 's' || c === 'n') { const h = Math.round(H * sh), w = Math.round(W - 2 * mg); return { x: Math.round(x0 + mg), y: Math.round(c === 's' ? y1 - h : y0), w, h }; }
+    if (c === 'e' || c === 'w') { const w = Math.round(W * sh), h = Math.round(H - 2 * mg); return { x: Math.round(c === 'e' ? x1 - w : x0), y: Math.round(y0 + mg), w, h }; }
+    const w = Math.round(W * k), h = Math.round(H * k);
+    return { x: Math.round(c[1] === 'e' ? x1 - w : x0), y: Math.round(c[0] === 's' ? y1 - h : y0), w, h };
+  }
+  function setDeckVariant(p, variantId, roofId) {
+    const v = DECK_VARIANTS.find((q) => q.id === variantId);
+    if (!v) return { ok: false, why: 'nežinomas terasos variantas' };
+    const rect = deckRect(p, roofId || 'main', v.share, v.corner);
+    if (!rect) return { ok: false, why: 'terasą galima dėti tik ant plokščio stogo' };
+    const R = RG().roofObj(p, roofId || 'main');
+    if (!R) return { ok: false, why: 'stogo nėra' };
+    R.deck = Object.assign(rect, { mat: v.mat, rail: v.rail, variant: v.id });
+    if (p._rev != null) p._rev++;
+    return { ok: true, rect };
+  }
+  /* ---------- Mansardos variantai (≥ 10): apatinis / viršutinis nuolydis, lūžio aukštis ---------- */
+  const MANSARD_VARIANTS = [
+    ['klasikine', 'Klasikinė 72° / 18°', 72, 18, 0],
+    ['stati-78', 'Statesnė 78° / 15°', 78, 15, 1.9],
+    ['svelni-62', 'Švelnesnė 62° / 22°', 62, 22, 1.5],
+    ['zema-70', 'Žema (lūžis 1,2 m) 70° / 12°', 70, 12, 1.2],
+    ['aukšta-75', 'Aukšta 75° / 25°', 75, 25, 2.0],
+    ['beveik-plokscias', 'Beveik plokščias viršus 70° / 8°', 70, 8, 1.7],
+    ['prancuziska-80', 'Prancūziška 80° / 10°', 80, 10, 1.8],
+    ['gambrel-60', 'Gambrel tipo 60° / 30°', 60, 30, 1.6],
+    ['plati-65', 'Plati 65° / 20°, lūžis 1,3 m', 65, 20, 1.3],
+    ['stati-viršus-55', 'Plokščias lūžis 55° / 35°', 55, 35, 1.4],
+    ['kukli-68', 'Kukli 68° / 16°, lūžis 1,1 m', 68, 16, 1.1],
+    ['labai-stati-82', 'Labai stati 82° / 18°', 82, 18, 2.2],
+  ].map(([id, name, low, up, h1]) => ({ id: id.replace('š', 's'), name, low, up, h1 }));
+  /** Kraigo kryptis: 'auto' | 'along' | 'across' (kritikas 31) – pagrindiniam (id 'main') ar atskirai stogo daliai. */
+  function setRidge(p, dir, roofId) {
+    const R = RG().roofObj(p, roofId || 'main');
+    if (!R) return { ok: false, why: 'stogo nėra' };
+    if (dir === 'along' || dir === 'across') R.ridge = dir; else delete R.ridge;
+    if (p._rev != null) p._rev++;
+    return { ok: true };
+  }
+  function setMansard(p, variantId) {
+    const v = MANSARD_VARIANTS.find((q) => q.id === variantId);
+    if (!v) return { ok: false, why: 'nežinomas mansardos variantas' };
+    p.roof = p.roof || {};
+    p.roof.type = 'mansard';
+    p.roof.mansard = { low: v.low, up: v.up, variant: v.id }; if (v.h1) p.roof.mansard.h1 = v.h1;
+    if (p._rev != null) p._rev++;
+    return { ok: true };
+  }
+  I.roofs = Object.assign(I.roofs || {}, { deckVariants: DECK_VARIANTS, setDeckVariant, setRidge, mansardVariants: MANSARD_VARIANTS, setMansard, forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, lowerGroups, coverLower, removeLower, shedBands, splitSheds, removeSheds, placeDormers, removeIsoDormers });
 })();

@@ -10,7 +10,7 @@
 
   V.LYGIAI = { 1: 'Ekonomiškai', 2: 'Optimaliai', 3: 'Premium' };
   V.STILIAI = { boho: 'Boho', classic: 'Klasikinis', coastal: 'Pajūrio', country: 'Kaimiškas', dark: 'Tamsus šiuolaikinis', eco: 'Ekologiškas', farmhouse: 'Sodybos', industrial: 'Industrinis', japandi: 'Japandi', loft: 'Loftas', mediterranean: 'Vidurio jūros', minimal: 'Minimalistinis', neoclassic: 'Neoklasikinis', scandi: 'Skandinaviškas', warm: 'Šiltas' };
-  V.KATEGORIJOS = { langai: 'Langai', durys: 'Durys', stogai: 'Stogai', fasadai: 'Fasadai', grindys: 'Grindys', sienos: 'Sienos', lubos: 'Lubos', laiptai: 'Laiptai', turekliai: 'Turėklai', virtuves: 'Virtuvės', vonios: 'Vonios', sviestuvai: 'Šviestuvai', baldai: 'Baldai', aplinka: 'Aplinka', dekoras: 'Dekoras', medziagos: 'Statybinės medžiagos', 'langu-priedai': 'Langų priedai (palangės, stiklo paketai, profiliai)', 'laiptu-priedai': 'Laiptų priedai (pakopų lentos)', 'vonios-priedai': 'Vonios priedai (maišytuvai)', 'virtuves-priedai': 'Virtuvės priedai (maišytuvai, technika)' };
+  V.KATEGORIJOS = { langai: 'Langai', durys: 'Durys', stogai: 'Stogai', fasadai: 'Fasadai', grindys: 'Grindys', sienos: 'Sienos', lubos: 'Lubos', laiptai: 'Laiptai', turekliai: 'Turėklai', virtuves: 'Virtuvės', vonios: 'Vonios', sviestuvai: 'Šviestuvai', baldai: 'Baldai', aplinka: 'Aplinka', dekoras: 'Dekoras', medziagos: 'Statybinės medžiagos', 'langu-priedai': 'Langų priedai (palangės, stiklo paketai, profiliai)', 'laiptu-priedai': 'Laiptų priedai (pakopų lentos)', 'vonios-priedai': 'Vonios priedai (maišytuvai)', 'virtuves-priedai': 'Virtuvės technika ir maišytuvai', iranga: 'Namų įranga (pirtis, židiniai, SPA, kinas, sportas)', inzinerija: 'Inžinerija' };
   /** Naujos kategorijos pavadinimas (FABLE ir kt.): N.Variantai.registruok('santechnika', 'Santechnika'). */
   V.registruok = (kat, pav) => { V.KATEGORIJOS[kat] = pav; };
   V.pavadinimas = (kat) => V.KATEGORIJOS[kat] || kat;
@@ -18,14 +18,16 @@
   let DOCS = {}; // kategorija → { produktai: [], variantai: [] }
   let ALL = [];
 
-  const reindex = () => { ALL = []; Object.keys(DOCS).forEach((k) => ALL.push(...DOCS[k].produktai, ...DOCS[k].variantai)); V.byId = Object.fromEntries(ALL.map((r) => [r.id, r])); };
+  /* papildomos medžiagos (vizualas.apibr) → N.MAT neišvardijamai (kaip FABLE), kad 3D, kaina ir miniatiūra veiktų ir be variantai-medziagos.js */
+  const regMed = () => { if (!N.MAT) return; ALL.forEach((r) => { const m = r.vizualas && r.vizualas.apibr; if (m && !N.MAT[m.id]) Object.defineProperty(N.MAT, m.id, { enumerable: false, configurable: true, writable: true, value: Object.assign({}, m) }); }); };
+  const reindex = () => { ALL = []; Object.keys(DOCS).forEach((k) => ALL.push(...DOCS[k].produktai, ...DOCS[k].variantai)); V.byId = Object.fromEntries(ALL.map((r) => [r.id, r])); regMed(); };
   /** Prideda vienos kategorijos duomenis ({ produktai: [], variantai: [] }); kartotinis kvietimas pakeičia. */
   V.pridek = (kat, d) => { DOCS[kat] = { produktai: d.produktai || [], variantai: d.variantai || [] }; reindex(); };
   /** Sinchroninis įkėlimas: { 'langai.json': doc, 'langai-variantai.json': doc, … } (indeksas.json ir schema.json ignoruojami). */
   V.init = (failai) => {
     DOCS = {};
     Object.keys(failai).forEach((f) => {
-      if (['indeksas.json', 'fable-indeksas.json', 'schema.json', 'import-ataskaita.json'].includes(f)) return;
+      if (['indeksas.json', 'fable-indeksas.json', 'schema.json', 'import-ataskaita.json', 'medziagos-papildomos.json'].includes(f)) return;
       const d = failai[f];
       if (!d || !Array.isArray(d.irasai)) return;
       const o = (DOCS[d.kategorija] = DOCS[d.kategorija] || { produktai: [], variantai: [] });
@@ -170,6 +172,7 @@
     let dims = r.matmenys && r.matmenys.raw ? r.matmenys.raw : '';
     if (!dims) {
       dims = DIMS[r.kategorija] || '';
+      if (z.parametrai && z.parametrai.w && z.parametrai.h && /^(langai|durys)$/.test(r.kategorija)) dims = Math.round(z.parametrai.w * 10) + '×' + Math.round(z.parametrai.h * 10); // arkiniai / vitrinos – jų dydis
       if (r.kategorija === 'durys') dims = p.grupe === 'garažo' ? '2500×2125' : p.grupe === 'vidaus' ? '800×2050' : '900×2100';
     }
     let cat = KATCAT[r.kategorija] || 'decor';

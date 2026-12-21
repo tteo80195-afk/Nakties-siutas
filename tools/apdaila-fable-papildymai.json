@@ -1,0 +1,1320 @@
+{
+ "versija": 1,
+ "pastaba": "APDAILA pasiūlymas FABLE šaltiniui (tools/fable-saltinis.json): naujų tipų įrašai ir papildomi variantai esamiems tipams iki ≥ 10. Generuoja data/materials/apdaila/gen-fable.js; kainos – prielaida – tikslinama.",
+ "naujiTipai": [
+  {
+   "id": "grindys-epoksidas-3d",
+   "kategorija": "Grindys",
+   "tipas": "Epoksidinės",
+   "pavadinimas": "Epoksidinės grindys – 3D efektas",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 90,
+    "vidutinis": 120,
+    "premium": 180,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "metalikas",
+    "siurkstumas": 0.1,
+    "metalas": 0.25,
+    "lakas": 1
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Jūros bangos",
+     "spalva": "#1f5f8b",
+     "spalva2": "#e8f4f8"
+    },
+    {
+     "pavadinimas": "Juodas marmuras su auksu",
+     "spalva": "#161616",
+     "spalva2": "#c9a84a"
+    },
+    {
+     "pavadinimas": "Baltas marmuras",
+     "spalva": "#e9e9e6",
+     "spalva2": "#9a9a9a"
+    },
+    {
+     "pavadinimas": "Lava",
+     "spalva": "#2a2a2a",
+     "spalva2": "#d2501e"
+    },
+    {
+     "pavadinimas": "Aurora",
+     "spalva": "#1d6b5b",
+     "spalva2": "#a07ad6"
+    },
+    {
+     "pavadinimas": "Smėlio kopos",
+     "spalva": "#c9b38f",
+     "spalva2": "#f1e6d0"
+    },
+    {
+     "pavadinimas": "Ledas",
+     "spalva": "#bcd7e6",
+     "spalva2": "#ffffff"
+    },
+    {
+     "pavadinimas": "Raudonas žaibas",
+     "spalva": "#2b1a1a",
+     "spalva2": "#c92a2a"
+    },
+    {
+     "pavadinimas": "Auksinė banga",
+     "spalva": "#3a2f1c",
+     "spalva2": "#e3c068"
+    },
+    {
+     "pavadinimas": "Smaragdinė gelmė",
+     "spalva": "#0f4a3a",
+     "spalva2": "#5ed3a6"
+    }
+   ]
+  },
+  {
+   "id": "grindys-parketo-mozaika",
+   "kategorija": "Grindys",
+   "tipas": "Parketas",
+   "pavadinimas": "Parketo mozaika (kvadratai)",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 68,
+    "vidutinis": 90,
+    "premium": 135,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "lentos",
+    "siurkstumas": 0.5,
+    "metalas": 0,
+    "lakas": 0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Ąžuolas",
+     "spalva": "#c9a27a"
+    },
+    {
+     "pavadinimas": "Balintas ąžuolas",
+     "spalva": "#e2d3bf"
+    },
+    {
+     "pavadinimas": "Uosis",
+     "spalva": "#dcc39b"
+    },
+    {
+     "pavadinimas": "Riešutmedis",
+     "spalva": "#8b5e3c"
+    },
+    {
+     "pavadinimas": "Klevas",
+     "spalva": "#e5d1a8"
+    },
+    {
+     "pavadinimas": "Vyšnia",
+     "spalva": "#a4563a"
+    },
+    {
+     "pavadinimas": "Tikmedis",
+     "spalva": "#a47a52"
+    },
+    {
+     "pavadinimas": "Wenge",
+     "spalva": "#3b2b22"
+    },
+    {
+     "pavadinimas": "Pilkas ąžuolas",
+     "spalva": "#aaa398"
+    },
+    {
+     "pavadinimas": "Dūminis ąžuolas",
+     "spalva": "#8a6547"
+    }
+   ]
+  },
+  {
+   "id": "grindys-meniskas-parketas",
+   "kategorija": "Grindys",
+   "tipas": "Parketas",
+   "pavadinimas": "Meniškas parketas (prancūziška eglutė)",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 105,
+    "vidutinis": 140,
+    "premium": 210,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "lentos",
+    "siurkstumas": 0.5,
+    "metalas": 0,
+    "lakas": 0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Ąžuolas",
+     "spalva": "#c9a27a"
+    },
+    {
+     "pavadinimas": "Balintas ąžuolas",
+     "spalva": "#e2d3bf"
+    },
+    {
+     "pavadinimas": "Uosis",
+     "spalva": "#dcc39b"
+    },
+    {
+     "pavadinimas": "Riešutmedis",
+     "spalva": "#8b5e3c"
+    },
+    {
+     "pavadinimas": "Klevas",
+     "spalva": "#e5d1a8"
+    },
+    {
+     "pavadinimas": "Vyšnia",
+     "spalva": "#a4563a"
+    },
+    {
+     "pavadinimas": "Tikmedis",
+     "spalva": "#a47a52"
+    },
+    {
+     "pavadinimas": "Wenge",
+     "spalva": "#3b2b22"
+    },
+    {
+     "pavadinimas": "Pilkas ąžuolas",
+     "spalva": "#aaa398"
+    },
+    {
+     "pavadinimas": "Dūminis ąžuolas",
+     "spalva": "#8a6547"
+    }
+   ]
+  },
+  {
+   "id": "grindys-masyvo-lentos",
+   "kategorija": "Grindys",
+   "tipas": "Parketas",
+   "pavadinimas": "Masyvo lentos",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 56,
+    "vidutinis": 75,
+    "premium": 113,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "lentos",
+    "siurkstumas": 0.5,
+    "metalas": 0,
+    "lakas": 0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Ąžuolas",
+     "spalva": "#c9a27a"
+    },
+    {
+     "pavadinimas": "Balintas ąžuolas",
+     "spalva": "#e2d3bf"
+    },
+    {
+     "pavadinimas": "Uosis",
+     "spalva": "#dcc39b"
+    },
+    {
+     "pavadinimas": "Maumedis",
+     "spalva": "#cf9d62"
+    },
+    {
+     "pavadinimas": "Pušis",
+     "spalva": "#d8b57e"
+    },
+    {
+     "pavadinimas": "Bukas",
+     "spalva": "#d9b48a"
+    },
+    {
+     "pavadinimas": "Riešutmedis",
+     "spalva": "#7a5036"
+    },
+    {
+     "pavadinimas": "Termo ąžuolas",
+     "spalva": "#6e4a32"
+    },
+    {
+     "pavadinimas": "Pilkas ąžuolas",
+     "spalva": "#aaa398"
+    },
+    {
+     "pavadinimas": "Juodas ąžuolas",
+     "spalva": "#2e2a27"
+    }
+   ]
+  },
+  {
+   "id": "grindys-klinkerio-plyteles",
+   "kategorija": "Grindys",
+   "tipas": "Plytelės",
+   "pavadinimas": "Klinkerio plytelės",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 45,
+    "vidutinis": 60,
+    "premium": 90,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "plytos",
+    "siurkstumas": 0.8,
+    "metalas": 0,
+    "lakas": 0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Raudonas klinkeris",
+     "spalva": "#a4513a"
+    },
+    {
+     "pavadinimas": "Rudas klinkeris",
+     "spalva": "#6f5342"
+    },
+    {
+     "pavadinimas": "Rudai pilkas klinkeris",
+     "spalva": "#6e655c"
+    },
+    {
+     "pavadinimas": "Tamsiai rudas klinkeris",
+     "spalva": "#4d3b30"
+    },
+    {
+     "pavadinimas": "Šiltai pilkas klinkeris",
+     "spalva": "#7d746b"
+    },
+    {
+     "pavadinimas": "Smėlio klinkeris",
+     "spalva": "#c9b08a"
+    },
+    {
+     "pavadinimas": "Pilkas klinkeris",
+     "spalva": "#8f8c88"
+    },
+    {
+     "pavadinimas": "Antracito klinkeris",
+     "spalva": "#4b4d50"
+    },
+    {
+     "pavadinimas": "Terakota",
+     "spalva": "#b5573a"
+    },
+    {
+     "pavadinimas": "Margas klinkeris",
+     "spalva": "#8a6a55"
+    },
+    {
+     "pavadinimas": "Juodas klinkeris",
+     "spalva": "#2e2a27"
+    },
+    {
+     "pavadinimas": "Kreminis klinkeris",
+     "spalva": "#e0cfae"
+    }
+   ]
+  },
+  {
+   "id": "grindys-terasine-termomediena",
+   "kategorija": "Grindys",
+   "tipas": "Terasos danga",
+   "pavadinimas": "Terasinės lentos – termomediena",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 71,
+    "vidutinis": 95,
+    "premium": 143,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "lentos",
+    "siurkstumas": 0.75,
+    "metalas": 0,
+    "lakas": 0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Termo uosis",
+     "spalva": "#7a5636"
+    },
+    {
+     "pavadinimas": "Termo pušis",
+     "spalva": "#8a6240"
+    },
+    {
+     "pavadinimas": "Termo ąžuolas",
+     "spalva": "#6e4a32"
+    },
+    {
+     "pavadinimas": "Termo eglė",
+     "spalva": "#9a7248"
+    },
+    {
+     "pavadinimas": "Termo drebulė",
+     "spalva": "#a98a64"
+    },
+    {
+     "pavadinimas": "Termo klevas",
+     "spalva": "#b28a5c"
+    },
+    {
+     "pavadinimas": "Termo bukas",
+     "spalva": "#8c6444"
+    },
+    {
+     "pavadinimas": "Termo riešutmedis",
+     "spalva": "#5e3f2b"
+    },
+    {
+     "pavadinimas": "Šviesi termomediena",
+     "spalva": "#b99a6e"
+    },
+    {
+     "pavadinimas": "Tamsi termomediena",
+     "spalva": "#4c3425"
+    }
+   ]
+  },
+  {
+   "id": "sienos-travertino-tinkas",
+   "kategorija": "Sienos",
+   "tipas": "Dekoratyvinis tinkas",
+   "pavadinimas": "Travertino tinkas",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 53,
+    "vidutinis": 70,
+    "premium": 105,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "tinkas",
+    "siurkstumas": 0.6,
+    "metalas": 0,
+    "lakas": 0.1
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Šviesus travertinas",
+     "spalva": "#e4d9c4",
+     "spalva2": "#d2c4a8"
+    },
+    {
+     "pavadinimas": "Smėlio travertinas",
+     "spalva": "#d9c7a4",
+     "spalva2": "#c4ad84"
+    },
+    {
+     "pavadinimas": "Auksinis travertinas",
+     "spalva": "#d2b27a",
+     "spalva2": "#b98f55"
+    },
+    {
+     "pavadinimas": "Rusvas travertinas",
+     "spalva": "#c09a70",
+     "spalva2": "#a07a52"
+    },
+    {
+     "pavadinimas": "Pilkas travertinas",
+     "spalva": "#bdb6a8",
+     "spalva2": "#a39b8b"
+    },
+    {
+     "pavadinimas": "Kreminis travertinas",
+     "spalva": "#ece2cc",
+     "spalva2": "#dccfb2"
+    },
+    {
+     "pavadinimas": "Sidabrinis travertinas",
+     "spalva": "#cfcabd",
+     "spalva2": "#b8b2a2"
+    },
+    {
+     "pavadinimas": "Raudonas travertinas",
+     "spalva": "#c4906a",
+     "spalva2": "#a5704d"
+    },
+    {
+     "pavadinimas": "Baltas travertinas",
+     "spalva": "#f1ede3",
+     "spalva2": "#e0d9c8"
+    },
+    {
+     "pavadinimas": "Tamsus travertinas",
+     "spalva": "#8f7a60",
+     "spalva2": "#70604a"
+    }
+   ]
+  },
+  {
+   "id": "sienos-stiklo-blokeliai",
+   "kategorija": "Sienos",
+   "tipas": "Stiklas",
+   "pavadinimas": "Stiklo blokeliai",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 90,
+    "vidutinis": 120,
+    "premium": 180,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "kasetes",
+    "siurkstumas": 0.1,
+    "metalas": 0,
+    "lakas": 1
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Skaidrus",
+     "spalva": "#dcebee",
+     "spalva2": "#bcd3d8"
+    },
+    {
+     "pavadinimas": "Šviesiai mėlynas",
+     "spalva": "#bcd9ea",
+     "spalva2": "#9bc2da"
+    },
+    {
+     "pavadinimas": "Žalias",
+     "spalva": "#b5d8c4",
+     "spalva2": "#8fbfa3"
+    },
+    {
+     "pavadinimas": "Gintaro",
+     "spalva": "#e0c58a",
+     "spalva2": "#c9a45e"
+    },
+    {
+     "pavadinimas": "Pieno",
+     "spalva": "#eef0ee",
+     "spalva2": "#d7dcd9"
+    },
+    {
+     "pavadinimas": "Pilkas",
+     "spalva": "#b8c0c4",
+     "spalva2": "#98a3a8"
+    },
+    {
+     "pavadinimas": "Rožinis",
+     "spalva": "#ecc9d0",
+     "spalva2": "#d9a7b2"
+    },
+    {
+     "pavadinimas": "Violetinis",
+     "spalva": "#c9b8de",
+     "spalva2": "#a794c4"
+    },
+    {
+     "pavadinimas": "Dūminis",
+     "spalva": "#7d868b",
+     "spalva2": "#5b6469"
+    },
+    {
+     "pavadinimas": "Turkio",
+     "spalva": "#a7dcd9",
+     "spalva2": "#7fc4c0"
+    }
+   ]
+  },
+  {
+   "id": "sienos-fototapetai",
+   "kategorija": "Sienos",
+   "tipas": "Fototapetai",
+   "pavadinimas": "Fototapetai (procedūriniai paveikslai)",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 26,
+    "vidutinis": 35,
+    "premium": 53,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "lygus",
+    "siurkstumas": 0.8,
+    "metalas": 0,
+    "lakas": 0
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Kalnai",
+     "spalva": "#8aa2b8"
+    },
+    {
+     "pavadinimas": "Saulėlydis jūroje",
+     "spalva": "#e0627a"
+    },
+    {
+     "pavadinimas": "Pušynas",
+     "spalva": "#3f6e57"
+    },
+    {
+     "pavadinimas": "Tropiniai lapai",
+     "spalva": "#1e7a4c"
+    },
+    {
+     "pavadinimas": "Miesto siluetas",
+     "spalva": "#46506e"
+    },
+    {
+     "pavadinimas": "Žvaigždėtas dangus",
+     "spalva": "#1f2b5a"
+    },
+    {
+     "pavadinimas": "Akvarelė",
+     "spalva": "#e8c9b8"
+    },
+    {
+     "pavadinimas": "Geometrija",
+     "spalva": "#d96b4a"
+    },
+    {
+     "pavadinimas": "Gėlių pieva",
+     "spalva": "#7fb35a"
+    },
+    {
+     "pavadinimas": "Marmurinis raštas",
+     "spalva": "#b8b4ad"
+    },
+    {
+     "pavadinimas": "Jūros bangos",
+     "spalva": "#6aa3bf"
+    }
+   ]
+  }
+ ],
+ "papildomiVariantai": {
+  "grindys-epoksidas-vienspalvis": [
+   {
+    "pavadinimas": "Šviesiai pilka (šviesesnis tonas)",
+    "spalva": "#d5d7d5"
+   },
+   {
+    "pavadinimas": "Balta (tamsesnis tonas)",
+    "spalva": "#aaaaa6"
+   },
+   {
+    "pavadinimas": "Mėlyna (šiltas tonas)",
+    "spalva": "#385d79"
+   }
+  ],
+  "grindys-epoksidas-metalizuotas": [
+   {
+    "pavadinimas": "Perlo sidabras (šviesesnis tonas)",
+    "spalva": "#b9bdc1",
+    "spalva2": "#eff1f3"
+   },
+   {
+    "pavadinimas": "Varis (tamsesnis tonas)",
+    "spalva": "#4f2e1e",
+    "spalva2": "#9c7349"
+   },
+   {
+    "pavadinimas": "Auksas ir juoda (šiltas tonas)",
+    "spalva": "#231a15",
+    "spalva2": "#dda242"
+   },
+   {
+    "pavadinimas": "Perlo sidabras (šaltas tonas)",
+    "spalva": "#8ea0bc",
+    "spalva2": "#d2e6ff"
+   }
+  ],
+  "grindys-epoksidas-dribsniai": [
+   {
+    "pavadinimas": "Pilka, juodi ir balti dribsniai (šviesesnis tonas)",
+    "spalva": "#aeb1b3",
+    "spalva2": "#5d5e5f"
+   },
+   {
+    "pavadinimas": "Mėlyna, balti dribsniai (tamsesnis tonas)",
+    "spalva": "#2d4a68",
+    "spalva2": "#adadaa"
+   },
+   {
+    "pavadinimas": "Balta, pilki dribsniai (šiltas tonas)",
+    "spalva": "#fce6c6",
+    "spalva2": "#8b8076"
+   },
+   {
+    "pavadinimas": "Pilka, juodi ir balti dribsniai (šaltas tonas)",
+    "spalva": "#808fa7",
+    "spalva2": "#1b1e29"
+   }
+  ],
+  "grindys-mikrocementas": [
+   {
+    "pavadinimas": "Šviesiai pilka (šviesesnis tonas)",
+    "spalva": "#d1cfcc"
+   },
+   {
+    "pavadinimas": "Grafitas (tamsesnis tonas)",
+    "spalva": "#3d3e41"
+   },
+   {
+    "pavadinimas": "Taupe (šiltas tonas)",
+    "spalva": "#ad8f72"
+   },
+   {
+    "pavadinimas": "Šviesiai pilka (šaltas tonas)",
+    "spalva": "#acb9cc"
+   }
+  ],
+  "grindys-poliruotas-betonas": [
+   {
+    "pavadinimas": "Natūralus pilkas (šviesesnis tonas)",
+    "spalva": "#c1c1be"
+   },
+   {
+    "pavadinimas": "Tamsus grafitas (tamsesnis tonas)",
+    "spalva": "#3e3f42"
+   },
+   {
+    "pavadinimas": "Su atvertu užpildu (šiltas tonas)",
+    "spalva": "#ac9a83",
+    "spalva2": "#584b3f"
+   },
+   {
+    "pavadinimas": "Natūralus pilkas (šaltas tonas)",
+    "spalva": "#98a6b7"
+   }
+  ],
+  "grindys-teracas": [
+   {
+    "pavadinimas": "Balta su pilkais (šviesesnis tonas)",
+    "spalva": "#efede8",
+    "spalva2": "#a2a3a5"
+   },
+   {
+    "pavadinimas": "Pilka su baltais (tamsesnis tonas)",
+    "spalva": "#67686b",
+    "spalva2": "#aeaca8"
+   },
+   {
+    "pavadinimas": "Rožinė su žaliais (šiltas tonas)",
+    "spalva": "#fac9a9",
+    "spalva2": "#597a57"
+   },
+   {
+    "pavadinimas": "Balta su pilkais (šaltas tonas)",
+    "spalva": "#d2e1f6",
+    "spalva2": "#717c91"
+   }
+  ],
+  "grindys-kamstis": [
+   {
+    "pavadinimas": "Natūralus (šviesesnis tonas)",
+    "spalva": "#d5b68f"
+   },
+   {
+    "pavadinimas": "Tamsus (tamsesnis tonas)",
+    "spalva": "#593e24"
+   },
+   {
+    "pavadinimas": "Pilkas (šiltas tonas)",
+    "spalva": "#ab9278"
+   },
+   {
+    "pavadinimas": "Natūralus (šaltas tonas)",
+    "spalva": "#b09770"
+   }
+  ],
+  "grindys-gumine-danga": [
+   {
+    "pavadinimas": "Juoda (šviesesnis tonas)",
+    "spalva": "#5c5d5e",
+    "spalva2": "#5c5d5e"
+   },
+   {
+    "pavadinimas": "Juoda su mėlynais taškais (tamsesnis tonas)",
+    "spalva": "#151617",
+    "spalva2": "#2a5b8d"
+   },
+   {
+    "pavadinimas": "Pilka (šiltas tonas)",
+    "spalva": "#786f66",
+    "spalva2": "#ddccb7"
+   },
+   {
+    "pavadinimas": "Juoda (šaltas tonas)",
+    "spalva": "#1a1d28",
+    "spalva2": "#1a1d28"
+   }
+  ],
+  "grindys-linoleumas": [
+   {
+    "pavadinimas": "Pilkas marmurinis (šviesesnis tonas)",
+    "spalva": "#babcbd",
+    "spalva2": "#cdcfcf"
+   },
+   {
+    "pavadinimas": "Mėlynas (tamsesnis tonas)",
+    "spalva": "#365066",
+    "spalva2": "#4a6278"
+   },
+   {
+    "pavadinimas": "Terakota (šiltas tonas)",
+    "spalva": "#c26941",
+    "spalva2": "#d88257"
+   },
+   {
+    "pavadinimas": "Pilkas marmurinis (šaltas tonas)",
+    "spalva": "#8f9fb5",
+    "spalva2": "#a7b8d0"
+   }
+  ],
+  "grindys-kilimine-danga": [
+   {
+    "pavadinimas": "Šviesiai pilka (šviesesnis tonas)",
+    "spalva": "#cdcdca"
+   },
+   {
+    "pavadinimas": "Grafitas (tamsesnis tonas)",
+    "spalva": "#35373a"
+   },
+   {
+    "pavadinimas": "Tamsiai žalia (šiltas tonas)",
+    "spalva": "#384d36"
+   },
+   {
+    "pavadinimas": "Šviesiai pilka (šaltas tonas)",
+    "spalva": "#a7b5ca"
+   }
+  ],
+  "grindys-terasine-lenta": [
+   {
+    "pavadinimas": "Maumedis (šviesesnis tonas)",
+    "spalva": "#cda682"
+   },
+   {
+    "pavadinimas": "WPC pilka (tamsesnis tonas)",
+    "spalva": "#595a5c"
+   },
+   {
+    "pavadinimas": "WPC antracitas (šiltas tonas)",
+    "spalva": "#443c37"
+   },
+   {
+    "pavadinimas": "Maumedis (šaltas tonas)",
+    "spalva": "#a7815e"
+   }
+  ],
+  "grindys-akmens-kilimas": [
+   {
+    "pavadinimas": "Smėlio (šviesesnis tonas)",
+    "spalva": "#dbcdb0"
+   },
+   {
+    "pavadinimas": "Baltas marmuras (tamsesnis tonas)",
+    "spalva": "#a6a39e"
+   },
+   {
+    "pavadinimas": "Terakota (šiltas tonas)",
+    "spalva": "#c26941"
+   },
+   {
+    "pavadinimas": "Smėlio (šaltas tonas)",
+    "spalva": "#b9b5a2"
+   }
+  ],
+  "grindys-poliuretanas": [
+   {
+    "pavadinimas": "Šviesiai pilka (šviesesnis tonas)",
+    "spalva": "#d8dada"
+   },
+   {
+    "pavadinimas": "Šalavijo žalia (tamsesnis tonas)",
+    "spalva": "#788273"
+   },
+   {
+    "pavadinimas": "Pudros rožinė (šiltas tonas)",
+    "spalva": "#f2bfa2"
+   }
+  ],
+  "grindys-bambukas": [
+   {
+    "pavadinimas": "Natūralus (šviesesnis tonas)",
+    "spalva": "#e4d0a6"
+   },
+   {
+    "pavadinimas": "Tigrinis (tamsesnis tonas)",
+    "spalva": "#75512b"
+   },
+   {
+    "pavadinimas": "Espresso (šiltas tonas)",
+    "spalva": "#55331f"
+   },
+   {
+    "pavadinimas": "Natūralus (šaltas tonas)",
+    "spalva": "#c3ba92"
+   }
+  ],
+  "sienos-dekoratyvinis-tinkas": [
+   {
+    "pavadinimas": "Dramblio kaulo (šviesesnis tonas)",
+    "spalva": "#eee8dc",
+    "spalva2": "#f6f1e9"
+   },
+   {
+    "pavadinimas": "Terakota (tamsesnis tonas)",
+    "spalva": "#855139",
+    "spalva2": "#93654e"
+   },
+   {
+    "pavadinimas": "Mėlynai pilka (šiltas tonas)",
+    "spalva": "#7d8382",
+    "spalva2": "#9b9d97"
+   },
+   {
+    "pavadinimas": "Dramblio kaulo (šaltas tonas)",
+    "spalva": "#d0dbe5",
+    "spalva2": "#dae7f7"
+   }
+  ],
+  "sienos-mikrocementas": [
+   {
+    "pavadinimas": "Šviesiai pilka (šviesesnis tonas)",
+    "spalva": "#d5d3cf"
+   },
+   {
+    "pavadinimas": "Grafitas (tamsesnis tonas)",
+    "spalva": "#414244"
+   },
+   {
+    "pavadinimas": "Taupe (šiltas tonas)",
+    "spalva": "#b29476"
+   },
+   {
+    "pavadinimas": "Šviesiai pilka (šaltas tonas)",
+    "spalva": "#b0bed1"
+   }
+  ],
+  "sienos-betono-imitacija": [
+   {
+    "pavadinimas": "Šviesus betonas (šviesesnis tonas)",
+    "spalva": "#d1d0cd"
+   },
+   {
+    "pavadinimas": "Tamsus (tamsesnis tonas)",
+    "spalva": "#4c4d4e"
+   },
+   {
+    "pavadinimas": "Su klojinio žymėmis (šiltas tonas)",
+    "spalva": "#ad9c86",
+    "spalva2": "#85776b"
+   },
+   {
+    "pavadinimas": "Šviesus betonas (šaltas tonas)",
+    "spalva": "#acbacd"
+   }
+  ],
+  "sienos-lentjuostes": [
+   {
+    "pavadinimas": "Ąžuolas (šviesesnis tonas)",
+    "spalva": "#d2b68f",
+    "spalva2": "#5b5b5b"
+   },
+   {
+    "pavadinimas": "Šviesus uosis (tamsesnis tonas)",
+    "spalva": "#9e9075",
+    "spalva2": "#1e1e1e"
+   },
+   {
+    "pavadinimas": "Pilkas ąžuolas (šiltas tonas)",
+    "spalva": "#9e876d",
+    "spalva2": "#231b18"
+   },
+   {
+    "pavadinimas": "Ąžuolas (šaltas tonas)",
+    "spalva": "#ae9771",
+    "spalva2": "#181a22"
+   }
+  ],
+  "sienos-plytu-apdaila": [
+   {
+    "pavadinimas": "Raudonos plytos (šviesesnis tonas)",
+    "spalva": "#b87d6e",
+    "spalva2": "#dcd7cf"
+   },
+   {
+    "pavadinimas": "Pilkos plytos (tamsesnis tonas)",
+    "spalva": "#606063",
+    "spalva2": "#8c8c8a"
+   },
+   {
+    "pavadinimas": "Juodos plytos (šiltas tonas)",
+    "spalva": "#362b25",
+    "spalva2": "#66584c"
+   },
+   {
+    "pavadinimas": "Raudonos plytos (šaltas tonas)",
+    "spalva": "#8c493e",
+    "spalva2": "#bac4d0"
+   }
+  ],
+  "sienos-3d-gipsas": [
+   {
+    "pavadinimas": "Balta (šviesesnis tonas)",
+    "spalva": "#f4f3f1",
+    "spalva2": "#e1e0dd"
+   },
+   {
+    "pavadinimas": "Smėlio (tamsesnis tonas)",
+    "spalva": "#9f9687",
+    "spalva2": "#8c8475"
+   },
+   {
+    "pavadinimas": "Tamsiai mėlyna (šiltas tonas)",
+    "spalva": "#374454",
+    "spalva2": "#2a3442"
+   },
+   {
+    "pavadinimas": "Balta (šaltas tonas)",
+    "spalva": "#d8eaff",
+    "spalva2": "#c0d0e6"
+   }
+  ],
+  "sienos-lankstus-akmuo": [
+   {
+    "pavadinimas": "Pilkas skalūnas (šviesesnis tonas)",
+    "spalva": "#8b8f92",
+    "spalva2": "#75787b"
+   },
+   {
+    "pavadinimas": "Smiltainis (tamsesnis tonas)",
+    "spalva": "#948266",
+    "spalva2": "#816f52"
+   },
+   {
+    "pavadinimas": "Baltas kvarcitas (šiltas tonas)",
+    "spalva": "#f4dcbb",
+    "spalva2": "#d0bb9e"
+   },
+   {
+    "pavadinimas": "Pilkas skalūnas (šaltas tonas)",
+    "spalva": "#556174",
+    "spalva2": "#394252"
+   }
+  ],
+  "sienos-minkstos-plokstes": [
+   {
+    "pavadinimas": "Pilkas aksomas (šviesesnis tonas)",
+    "spalva": "#abadb0",
+    "spalva2": "#8c8d90"
+   },
+   {
+    "pavadinimas": "Tamsiai mėlynas aksomas (tamsesnis tonas)",
+    "spalva": "#1c2941",
+    "spalva2": "#111a2a"
+   },
+   {
+    "pavadinimas": "Konjako oda (šiltas tonas)",
+    "spalva": "#ab5b2d",
+    "spalva2": "#7c3f1e"
+   },
+   {
+    "pavadinimas": "Pilkas aksomas (šaltas tonas)",
+    "spalva": "#7d8aa2",
+    "spalva2": "#565f72"
+   }
+  ],
+  "sienos-samanos": [
+   {
+    "pavadinimas": "Miško žalia (šviesesnis tonas)",
+    "spalva": "#809f71"
+   },
+   {
+    "pavadinimas": "Tamsiai žalia (tamsesnis tonas)",
+    "spalva": "#223b23"
+   },
+   {
+    "pavadinimas": "Rudeninė (šiltas tonas)",
+    "spalva": "#bb8033"
+   },
+   {
+    "pavadinimas": "Miško žalia (šaltas tonas)",
+    "spalva": "#477844"
+   }
+  ],
+  "sienos-specialus-dazai": [
+   {
+    "pavadinimas": "Kreidinė juoda (šviesesnis tonas)",
+    "spalva": "#616163"
+   },
+   {
+    "pavadinimas": "Magnetinė pilka (tamsesnis tonas)",
+    "spalva": "#4f5154"
+   },
+   {
+    "pavadinimas": "Vaikų kambario geltona (šiltas tonas)",
+    "spalva": "#ffc84d"
+   },
+   {
+    "pavadinimas": "Kreidinė juoda (šaltas tonas)",
+    "spalva": "#20232e"
+   }
+  ],
+  "sienos-veidrodis": [
+   {
+    "pavadinimas": "Sidabrinis (šviesesnis tonas)",
+    "spalva": "#e6ebed",
+    "spalva2": "#cbd2d5"
+   },
+   {
+    "pavadinimas": "Grafitinis (tamsesnis tonas)",
+    "spalva": "#4e5155",
+    "spalva2": "#36393c"
+   },
+   {
+    "pavadinimas": "Rožinio aukso (šiltas tonas)",
+    "spalva": "#f2b590",
+    "spalva2": "#cc8f6f"
+   },
+   {
+    "pavadinimas": "Sidabrinis (šaltas tonas)",
+    "spalva": "#c6defd",
+    "spalva2": "#a5bcda"
+   }
+  ],
+  "sienos-metalo-plokstes": [
+   {
+    "pavadinimas": "Varis (šviesesnis tonas)",
+    "spalva": "#ab7d69",
+    "spalva2": "#ddab88"
+   },
+   {
+    "pavadinimas": "Nerūdijantis plienas (tamsesnis tonas)",
+    "spalva": "#66696d",
+    "spalva2": "#999c9f"
+   },
+   {
+    "pavadinimas": "Juodas plienas (šiltas tonas)",
+    "spalva": "#27201e",
+    "spalva2": "#615851"
+   },
+   {
+    "pavadinimas": "Varis (šaltas tonas)",
+    "spalva": "#7c4a37",
+    "spalva2": "#bb8766"
+   }
+  ],
+  "sienos-kamstis": [
+   {
+    "pavadinimas": "Natūralus (šviesesnis tonas)",
+    "spalva": "#d5b68f"
+   },
+   {
+    "pavadinimas": "Tamsus (tamsesnis tonas)",
+    "spalva": "#593e24"
+   },
+   {
+    "pavadinimas": "Pilkas (šiltas tonas)",
+    "spalva": "#ab9278"
+   },
+   {
+    "pavadinimas": "Natūralus (šaltas tonas)",
+    "spalva": "#b09770"
+   }
+  ],
+  "sienos-stiklo-plokstes": [
+   {
+    "pavadinimas": "Balta (šviesesnis tonas)",
+    "spalva": "#f6f7f6"
+   },
+   {
+    "pavadinimas": "Smaragdinė (tamsesnis tonas)",
+    "spalva": "#164d3f"
+   },
+   {
+    "pavadinimas": "Pilka (šiltas tonas)",
+    "spalva": "#9e9486"
+   }
+  ],
+  "sienos-dailylentes": [
+   {
+    "pavadinimas": "Pušis (šviesesnis tonas)",
+    "spalva": "#e7d0ac"
+   },
+   {
+    "pavadinimas": "Ąžuolas (tamsesnis tonas)",
+    "spalva": "#856742"
+   },
+   {
+    "pavadinimas": "Termo mediena (šiltas tonas)",
+    "spalva": "#7c4521"
+   },
+   {
+    "pavadinimas": "Pušis (šaltas tonas)",
+    "spalva": "#c7ba9c"
+   }
+  ],
+  "lubos-itempiamos": [
+   {
+    "pavadinimas": "Matinė balta (šviesesnis tonas)",
+    "spalva": "#f7f7f5"
+   },
+   {
+    "pavadinimas": "Blizgi balta (tamsesnis tonas)",
+    "spalva": "#b4b4b3"
+   },
+   {
+    "pavadinimas": "Matinė pilka (šiltas tonas)",
+    "spalva": "#ccbba6"
+   },
+   {
+    "pavadinimas": "Matinė balta (šaltas tonas)",
+    "spalva": "#dcefff"
+   }
+  ],
+  "lubos-lentjuostes": [
+   {
+    "pavadinimas": "Ąžuolas (šviesesnis tonas)",
+    "spalva": "#d2b68f",
+    "spalva2": "#5b5b5b"
+   },
+   {
+    "pavadinimas": "Šviesus uosis (tamsesnis tonas)",
+    "spalva": "#9e9075",
+    "spalva2": "#1e1e1e"
+   },
+   {
+    "pavadinimas": "Kedras (šiltas tonas)",
+    "spalva": "#c86935",
+    "spalva2": "#231b18"
+   },
+   {
+    "pavadinimas": "Ąžuolas (šaltas tonas)",
+    "spalva": "#ae9771",
+    "spalva2": "#181a22"
+   }
+  ],
+  "lubos-akustines": [
+   {
+    "pavadinimas": "Balta (šviesesnis tonas)",
+    "spalva": "#f3f3f1"
+   },
+   {
+    "pavadinimas": "Grafitas (tamsesnis tonas)",
+    "spalva": "#36373a"
+   },
+   {
+    "pavadinimas": "Smėlio (šiltas tonas)",
+    "spalva": "#eecda1"
+   },
+   {
+    "pavadinimas": "Balta (šaltas tonas)",
+    "spalva": "#d7eaff"
+   }
+  ],
+  "lubos-kasetines": [
+   {
+    "pavadinimas": "Balta (šviesesnis tonas)",
+    "spalva": "#f5f4f1",
+    "spalva2": "#dfdedb"
+   },
+   {
+    "pavadinimas": "Ąžuolas (tamsesnis tonas)",
+    "spalva": "#856742",
+    "spalva2": "#594228"
+   },
+   {
+    "pavadinimas": "Pilka (šiltas tonas)",
+    "spalva": "#c7b6a2",
+    "spalva2": "#a29484"
+   },
+   {
+    "pavadinimas": "Balta (šaltas tonas)",
+    "spalva": "#d9ebff",
+    "spalva2": "#bdcde2"
+   }
+  ],
+  "lubos-atviras-betonas": [
+   {
+    "pavadinimas": "Natūralus (šviesesnis tonas)",
+    "spalva": "#bfbfbc"
+   },
+   {
+    "pavadinimas": "Tamsus (tamsesnis tonas)",
+    "spalva": "#4e4e50"
+   },
+   {
+    "pavadinimas": "Su klojinio žymėmis (šiltas tonas)",
+    "spalva": "#ad9c86",
+    "spalva2": "#85776b"
+   },
+   {
+    "pavadinimas": "Natūralus (šaltas tonas)",
+    "spalva": "#95a3b4"
+   }
+  ],
+  "lubos-dekoratyvines-sijos": [
+   {
+    "pavadinimas": "Ąžuolas (šviesesnis tonas)",
+    "spalva": "#cdae8a"
+   },
+   {
+    "pavadinimas": "Riešutas (tamsesnis tonas)",
+    "spalva": "#442d1d"
+   },
+   {
+    "pavadinimas": "Juoda (šiltas tonas)",
+    "spalva": "#2f231d"
+   },
+   {
+    "pavadinimas": "Ąžuolas (šaltas tonas)",
+    "spalva": "#a78c68"
+   }
+  ],
+  "lubos-zvaigzdetas-dangus": [
+   {
+    "pavadinimas": "Juodas, baltos žvaigždės (šviesesnis tonas)",
+    "spalva": "#515254",
+    "spalva2": "#ffffff"
+   },
+   {
+    "pavadinimas": "Violetinis (tamsesnis tonas)",
+    "spalva": "#150d23",
+    "spalva2": "#aea6b8"
+   },
+   {
+    "pavadinimas": "Paukščių takas (šiltas tonas)",
+    "spalva": "#131420",
+    "spalva2": "#b0d0e0"
+   },
+   {
+    "pavadinimas": "Juodas, baltos žvaigždės (šaltas tonas)",
+    "spalva": "#0d0f18",
+    "spalva2": "#e6faff"
+   }
+  ],
+  "lubos-veidrodines": [
+   {
+    "pavadinimas": "Sidabrinės (šviesesnis tonas)",
+    "spalva": "#e6ebed"
+   },
+   {
+    "pavadinimas": "Grafitinės (tamsesnis tonas)",
+    "spalva": "#4e5155"
+   },
+   {
+    "pavadinimas": "Auksinės (šiltas tonas)",
+    "spalva": "#dda84f"
+   },
+   {
+    "pavadinimas": "Sidabrinės (šaltas tonas)",
+    "spalva": "#c6defd"
+   }
+  ]
+ }
+}

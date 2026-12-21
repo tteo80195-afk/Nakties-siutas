@@ -157,11 +157,18 @@ echo "--- Ėjimas ir kamera J1–J8, V1–V10 (P)"; timeout 2400 node $R/tests/p
 echo "--- Veikėjas J8 (figūra, eisena, pėdos) (P)"; timeout 1200 node $R/tests/p-figura.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Grafikos lygiai ir FPS (P)"; timeout 1200 node $R/tests/p-fps.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- K1/K2/P2/P3 sklypo ribos (P)"; timeout 1200 node $R/tests/p-ribos.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Aruodo 3–5 namai: laiptai be 2 aukšto, laiptų eilė, pavadinimai (P)"; timeout 900 node $R/tests/p-aruodas-c.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- P1 Greitas namas (P)"; timeout 1200 node $R/tests/p-greitas-namas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- A11/A12 Namas pagal norus (P)"; timeout 600 node $R/tests/p-pagal-norus.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- N2 slaptos durys ėjimo režime (P)"; timeout 600 node $R/tests/p-slaptos-durys.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- VARIANTAI katalogas programoje (P)"; timeout 600 node $R/tests/p-variantai-programoje.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Laiptų tipai aukštyn / žemyn (P)"; timeout 900 node $R/tests/p-laiptai-tipai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Architektūra: dvigubas aukštis ir antresolė (P)"; timeout 600 node $R/tests/p-arch-dvigubas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Architektūra: pusės aukšto lygiai (P)"; timeout 600 node $R/tests/p-arch-lygiai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Architektūra: atriumas (P)"; timeout 600 node $R/tests/p-arch-atriumas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Architektūra: arkos (P)"; timeout 600 node $R/tests/p-arch-arka.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Architektūra: apvalios / įstrižos sienos (P)"; timeout 600 node $R/tests/p-arch-formos.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Architektūra: liftas per aukštus (P)"; timeout 600 node $R/tests/p-arch-liftas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- auksiniai vaizdai (V2-E0)"; timeout 900 node "$R/tests/golden.js" --check 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 # V2: auksiniai vaizdai negali keistis be įrašo docs/golden-changes.md
 if [ -n "$(cd "$R" && git diff --name-only HEAD -- tests/golden 2>/dev/null)" ] && [ -z "$(cd "$R" && git diff --name-only HEAD -- docs/golden-changes.md 2>/dev/null)" ]; then echo "KRITO: tests/golden pakeisti be įrašo docs/golden-changes.md"; bad=1; fi
