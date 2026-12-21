@@ -169,10 +169,11 @@
       const gm = mergeGeos(geos);
       const im = new T.InstancedMesh(gm, plain('#4c5157', { roughness: 0.5, metalness: 0.6 }), lamps.length);
       const m4 = new T.Matrix4(), qq = new T.Quaternion(), up = new T.Vector3(0, 1, 0), sc = new T.Vector3(1, 1, 1), ps = new T.Vector3();
-      lamps.forEach(([q, g], i) => { qq.setFromAxisAngle(up, Math.atan2(-F.n[1], -F.n[0])); /* svirtis į +x → į sklypą */ ps.set(M(q[0]), M(g), M(q[1])); m4.compose(ps, qq, sc); im.setMatrixAt(i, m4); });
+      lamps.forEach(([q, g], i) => { qq.setFromAxisAngle(up, Math.atan2(-F.n[1], F.n[0])); /* svirtis (+x) – virš važiuojamosios dalies, išilgai n */ ps.set(M(q[0]), M(g), M(q[1])); m4.compose(ps, qq, sc); im.setMatrixAt(i, m4); });
       im.instanceMatrix.needsUpdate = true; im.castShadow = false; im.receiveShadow = false;
       Object.assign(im.userData, { disposable: true, stage: 'ground', part: 'env-lamps' });
       c.view.root.add(im); c.R.push(im); c.lamps = lamps.length;
+      c.lampHeads = lamps.map(([q, g]) => ({ x: M(q[0] + F.n[0] * 135), y: M(g) + 6.1, z: M(q[1] + F.n[1] * 135) }));
     }
     // žolės šoninė juosta po šaligatviu: pastumiama (fiksuota) – c-roof.js žemė po šaligatviu jau yra
     c.keep.push({ pts: [c.at(T0, -2), c.at(T1, -2), c.at(T1, 2000), c.at(T0, 2000)], pad: 0 });
@@ -659,7 +660,7 @@
     [buildStreet, buildGate, buildPaths, buildNeighbours, buildHorizon, buildForest].forEach((f) => { try { f(c); } catch (e) { console.error('3D aplinka (G2): ' + f.name, e); } });
     view.grassMeshes = applyGrass(view, c.keep);
     const nSeg = addColliders(view, c);
-    view.env = { keep: c.keep, route: c.route || null, colliders: nSeg, gates: (c.leaves || []).length, meshes: c.R.length, lamps: c.lamps || 0, paths: c.paths || 0, neighbours: c.neighbours || 0, forest: c.forest || 0, forestLod: c.forestLod || [0, 0], hills: !!c.hills, side: c.F.side, gateOk: c.F.gateOk, ms: performance.now() - t0 };
+    view.env = { keep: c.keep, route: c.route || null, lampHeads: c.lampHeads || [], leaves: c.leaves || [], colliders: nSeg, gates: (c.leaves || []).length, meshes: c.R.length, lamps: c.lamps || 0, paths: c.paths || 0, neighbours: c.neighbours || 0, forest: c.forest || 0, forestLod: c.forestLod || [0, 0], hills: !!c.hills, side: c.F.side, gateOk: c.F.gateOk, ms: performance.now() - t0 };
     return c.R.length;
   }
   P.rebuild = function (...a) {
@@ -667,5 +668,6 @@
     try { buildEnv(this); this.dirty = true; } catch (e) { console.error('3D aplinka (G2)', e); }
     return r;
   };
-  N.Env3D = { build: buildEnv };
+  /** Kitiems sluoksniams (i-sklypas.js): bendri įrankiai. */
+  N.Env3D = { build: buildEnv, kit: { Acc, obox, plain, tm, MT, ground, blockedTest, gateEdge, mergeGeos, rng, fenceOf } };
 })();
