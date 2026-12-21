@@ -18,7 +18,7 @@
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const adiff = (a, b) => { let d = a - b; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; return d; };
   const HIP_W = 0.082, THIGH = 0.245, SHIN = 0.247, ABD_Y = 0.075, CHEST_Y = 0.085, SH_Y = 0.116, SH_W = 0.14, NECK_Y = 0.148;
-  const SEAT = [[/sofa/i, 0.43, 'ant sofos'], [/armchair|fotel/i, 0.42, 'į fotelį'], [/bed|lov/i, 0.48, 'ant lovos krašto'], [/chair|kėd|stool|taburet/i, 0.46, 'ant kėdės'], [/bench|suol/i, 0.45, 'ant suolo']];
+  const SEAT = [[/hotTub|kubil/i, 0.5, 'į kubilą', 'in'], [/lounger|gult/i, 0.38, 'ant gulto', 'lie'], [/sofa/i, 0.43, 'ant sofos'], [/armchair|fotel/i, 0.42, 'į fotelį'], [/bed|lov/i, 0.48, 'ant lovos krašto'], [/chair|kėd|stool|taburet/i, 0.46, 'ant kėdės'], [/bench|suol/i, 0.45, 'ant suolo']];
 
   /** Daikto su durelėmis aprašas: name (kilmininkas), doors(w, h) → [{ x0, x1, y0, y1, hinge: -1 kairė | 1 dešinė }] (m, daikto koordinatėmis). */
   function frontOf(it) {
@@ -36,7 +36,7 @@
     if (!def) return null;
     const key = (def.model || '') + ' ' + it.cat + ' ' + (def.name || '');
     if (/dining|stal|table/i.test(def.model || '')) return null;
-    for (const [re, h, txt] of SEAT) if (re.test(key)) return { h, txt };
+    for (const [re, h, txt, mode] of SEAT) if (re.test(key)) return { h, txt, mode: mode || '' };
     return null;
   }
 
@@ -61,10 +61,21 @@
       const ex = Math.abs(lx) / hw, ey = Math.abs(ly) / hd;
       let nx, ny, off, sx = clamp(lx, -hw + 30, hw - 30), sy = clamp(ly, -hd + 30, hd - 30);
       if (ey >= ex) { nx = 0; ny = Math.sign(ly) || 1; off = Math.max(10, hd - 24); sy = ny * off; } else { nx = Math.sign(lx) || 1; ny = 0; off = Math.max(10, hw - 24); sx = nx * off; }
-      const px = it.x + sx * ca - sy * sa, py = it.y + sx * sa + sy * ca, ox = nx * ca - ny * sa, oy = nx * sa + ny * ca;
-      const d = Math.hypot(px - w.x, py - w.y);
+      const ox = nx * ca - ny * sa, oy = nx * sa + ny * ca;
+      if (st.mode === 'lie') {
+        // gultas: gulama išilgai (vietinė y); galva – tolimesniame gale, kojos – arčiau figūros; dubuo šiek tiek už centro
+        const fe = Math.sign(ly) || 1, lyc = -fe * 0.08 * dd.d, px = it.x - lyc * sa, py = it.y + lyc * ca, d = Math.hypot(it.x - w.x, it.y - w.y) - Math.min(hw, hd);
+        if (d > 130) continue;
+        take({ kind: 'sit', lie: true, d, x: px, y: py, body: Math.atan2(fe * ca, -fe * sa), h: st.h, text: 'atsigulti ' + st.txt, it });
+        continue;
+      }
+      if (st.mode === 'in') { // kubilas: sėdima viduje prie artimiausios sienelės, veidu į centrą
+        const k2 = (ey >= ex ? hd : hw) - 32; sx = nx * Math.max(5, k2); sy = ny * Math.max(5, k2);
+      }
+      const px = it.x + sx * ca - sy * sa, py = it.y + sx * sa + sy * ca;
+      const d = Math.hypot(px - w.x, py - w.y) - (st.mode === 'in' ? 40 : 0);
       if (d > 130) continue;
-      take({ kind: 'sit', d, x: px, y: py, body: Math.atan2(oy, ox), h: st.h, text: 'atsisėsti ' + st.txt, it });
+      take({ kind: 'sit', tub: st.mode === 'in', d, x: px, y: py, body: st.mode === 'in' ? Math.atan2(-oy, -ox) : Math.atan2(oy, ox), h: st.h, text: (st.mode === 'in' ? 'įlipti ' : 'atsisėsti ') + st.txt, it });
     }
     // balkono / terasos turėklas (2 aukštas ir aukščiau): lauko zonos kraštas ≤ 75 cm, žiūrima į jį, ne prie sienos
     if (w.level >= 1) {
@@ -149,7 +160,7 @@
   /** Dabartinė sąveika (užuominai ir E): sėdint / atsirėmus – „atsistoti“. */
   P._ejCurrent = function () {
     const a = this._ejAct;
-    if (a) return { kind: 'stand', text: a.kind === 'sit' ? 'atsistoti' : 'atsitraukti nuo turėklo' };
+    if (a) return { kind: 'stand', text: a.kind === 'sit' ? (a.lie ? 'atsikelti' : a.tub ? 'išlipti iš kubilo' : 'atsistoti') : 'atsitraukti nuo turėklo' };
     const c = this._ejCand;
     if (!c) return null;
     if (c.kind !== 'lamp' && this._ejDoorDist() < c.d) return null; // durys arčiau – E jas atidaro (P)
@@ -183,7 +194,8 @@
       return true;
     }
     // atsisėsti / atsiremti
-    this._ejAct = { kind: c.kind, phase: 'in', t: 0, k: 0, x0: w.x, y0: w.y, b0: w.body != null ? w.body : w.yaw, x1: c.x, y1: c.y, b1: c.body, h: c.h || 0.45, rail: c.rail || null, it: c.it || null };
+    if (c.tub && N.EjimasGarsai && N.EjimasGarsai.splash) N.EjimasGarsai.splash(0.5);
+    this._ejAct = { kind: c.kind, lie: !!c.lie, tub: !!c.tub, phase: 'in', t: 0, k: 0, x0: w.x, y0: w.y, b0: w.body != null ? w.body : w.yaw, x1: c.x, y1: c.y, b1: c.body, h: c.h || 0.45, rail: c.rail || null, it: c.it || null };
     w.vx = w.vy = 0; w.path = null;
     this._ejCand = null; this.dirty = true;
     return true;
@@ -216,7 +228,9 @@
       else if (a.phase === 'out') {
         const u = clamp(a.t / D, 0, 1), e = u * u * (3 - 2 * u);
         // atsistojus – žingsnis į priekį (nuo baldo / turėklo), kad nebūtų balde
-        const bx = a.kind === 'sit' ? a.x1 + Math.cos(a.b1) * 30 : a.x1 - Math.cos(a.b1) * 15, by = a.kind === 'sit' ? a.y1 + Math.sin(a.b1) * 30 : a.y1 - Math.sin(a.b1) * 15;
+        const out = a.tub ? -80 : a.lie ? 0 : 30; // kubilas – išlipama atgal per sienelę, gultas – atsikeliama į šoną (žemiau)
+        let bx = a.kind === 'sit' ? a.x1 + Math.cos(a.b1) * out : a.x1 - Math.cos(a.b1) * 15, by = a.kind === 'sit' ? a.y1 + Math.sin(a.b1) * out : a.y1 - Math.sin(a.b1) * 15;
+        if (a.lie) { bx = a.x0; by = a.y0; }
         w.x = a.x1 + (bx - a.x1) * e; w.y = a.y1 + (by - a.y1) * e; a.k = 1 - e;
         if (u >= 1) { this._ejAct = null; }
       }
@@ -325,11 +339,35 @@
       setB(i === 0 ? 10 : 13, ax, ay, z, null);
     }
   }
+  /** Gulėjimo poza ant gulto (aukštis s): liemuo atlošu atgal ir aukštyn (30°), kojos į priekį, pėdos pirštais aukštyn, rankos prie šonų. */
+  function liePose(s) {
+    const pel = [0, s + 0.035, 0], be = (30 * Math.PI) / 180;
+    const t = new T.Vector3(-Math.cos(be), Math.sin(be), 0); // liemens kryptis (galva – atgal ir aukštyn)
+    const qT = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), t);
+    setB(0, pel[0], pel[1], 0, qT);
+    const abd = new T.Vector3(...pel).addScaledVector(t, ABD_Y), ch = abd.clone().addScaledVector(t, CHEST_Y), hd = ch.clone().addScaledVector(t, NECK_Y);
+    setB(1, abd.x, abd.y, 0, qT); setB(2, ch.x, ch.y, 0, qT); setB(3, hd.x, hd.y, 0, qT);
+    const arm = t.clone().negate().add(new T.Vector3(0, -0.25, 0)).normalize(), qA = new T.Quaternion().setFromUnitVectors(_DOWN, arm);
+    for (let i = 0; i < 2; i++) {
+      const sd = i === 0 ? -1 : 1;
+      const sh = ch.clone().add(new T.Vector3(0, SH_Y, sd * (SH_W + 0.01)).applyQuaternion(qT));
+      setB(i === 0 ? 4 : 6, sh.x, sh.y, sh.z, qA);
+      const el = sh.clone().addScaledVector(arm, 0.175); setB(i === 0 ? 5 : 7, el.x, el.y, el.z, qA);
+      const hip = [pel[0], pel[1], sd * HIP_W], kd = new T.Vector3(Math.cos(0.12), Math.sin(0.12), 0), sdv = new T.Vector3(Math.cos(0.12), -Math.sin(0.12), 0);
+      const kn = new T.Vector3(...hip).addScaledVector(kd, THIGH), an = kn.clone().addScaledVector(sdv, SHIN);
+      setB(i === 0 ? 8 : 11, hip[0], hip[1], hip[2], new T.Quaternion().setFromUnitVectors(_DOWN, kd));
+      setB(i === 0 ? 9 : 12, kn.x, kn.y, kn.z, new T.Quaternion().setFromUnitVectors(_DOWN, sdv));
+      setB(i === 0 ? 10 : 13, an.x, an.y, an.z, new T.Quaternion().setFromAxisAngle(_Z, Math.PI / 2 - 0.2));
+    }
+  }
   P._ejActPose = function (S, bones, H, dt, armIK) {
     const a = this._ejAct;
     if (!a || a.k <= 0.001) return;
     const k = a.k * a.k * (3 - 2 * a.k);
-    if (a.kind === 'sit') {
+    if (a.kind === 'sit' && a.lie) {
+      liePose(clamp(a.h / H, 0.12, 0.4));
+      for (let i = 0; i < 14; i++) { bones[i].position.lerp(SP[i].p, k); bones[i].quaternion.slerp(SP[i].q, k); }
+    } else if (a.kind === 'sit') {
       sitPose(clamp(a.h / H, 0.15, 0.45));
       for (let i = 0; i < 14; i++) { bones[i].position.lerp(SP[i].p, k); bones[i].quaternion.slerp(SP[i].q, k); }
       // rankos ant kelių

@@ -15783,7 +15783,8 @@ vec3 NamasAgX( vec3 color ) {
         const sf = N.EjimasGarsai ? N.EjimasGarsai.surface(this, f.x * 100, f.z * 100, w.level, !!S.stair) : null;
         S.surface = sf;
         S.steps = (S.steps || 0) + 1;
-        if (N.EjimasGarsai && sf && !this._ejHidden) N.EjimasGarsai.step(sf, clamp(0.25 + spd / 420, 0.2, 1.25), i ? 0.25 : -0.25, N.EjimasGarsai.reverbAt ? N.EjimasGarsai.reverbAt(this, f.x * 100, f.z * 100, w.level) : 0);
+        if (this._ejWater) { if (N.EjimasGarsai && N.EjimasGarsai.splash && !this._ejHidden && this._ejWmode !== 'swim') N.EjimasGarsai.splash(0.12); } // brendant – pliūkštelėjimai, ne žingsniai
+        else if (N.EjimasGarsai && sf && !this._ejHidden) N.EjimasGarsai.step(sf, clamp(0.25 + spd / 420, 0.2, 1.25), i ? 0.25 : -0.25, N.EjimasGarsai.reverbAt ? N.EjimasGarsai.reverbAt(this, f.x * 100, f.z * 100, w.level) : 0);
       }
     }
     // --- gylio paruošimas (Žema – be jo) ---
@@ -16112,7 +16113,7 @@ vec3 NamasAgX( vec3 color ) {
   }
 
   /* ---------- Sintezė ---------- */
-  let ac = null, master = null, bufs = null, doorBufs = null, seed = 12345, wet = null, wetOut = null;
+  let ac = null, master = null, bufs = null, doorBufs = null, splashBufs = null, seed = 12345, wet = null, wetOut = null;
   const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
   /** Biquad juostinis / žemų / aukštų filtras (RBJ), taikomas masyvui vietoje. */
   function biquad(a, sr, type, f0, Q) {
@@ -16198,6 +16199,21 @@ vec3 NamasAgX( vec3 color ) {
     }
     return norm(a, open ? 0.5 : 0.75);
   }
+  /** Pliūkštelėjimas (vanduo): triukšmo pliūpsnis su krentančiu žemų dažnių filtru + keli burbuliukai (sinusai su kylančiu tonu). */
+  function synthSplash(sr, k) {
+    const dur = 0.55, n = Math.round(dur * sr), a = new Float32Array(n);
+    let lp = 0, lp2 = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr, x = rnd() * 2 - 1, f = 0.05 + 0.45 * Math.exp(-t / 0.08);
+      lp += (x - lp) * f; lp2 += (lp - lp2) * 0.5;
+      a[i] = (x - lp2) * 0.35 * Math.exp(-t / 0.06) + lp * 0.9 * Math.exp(-t / 0.16) * (1 - Math.exp(-t / 0.004));
+    }
+    for (let bI = 0; bI < 5; bI++) {
+      const t0 = 0.05 + rnd() * 0.3, f0 = 500 + rnd() * 700 + k * 40, L = Math.round(0.05 * sr), i0 = Math.round(t0 * sr);
+      for (let i = 0; i < L && i0 + i < n; i++) { const t = i / sr; a[i0 + i] += 0.15 * Math.sin(2 * Math.PI * (f0 + 2500 * t) * t) * Math.exp(-t / 0.015); }
+    }
+    return norm(a, 0.6);
+  }
   function ensure() {
     if (ac) return ac.state !== 'closed';
     const C = window.AudioContext || window.webkitAudioContext;
@@ -16213,6 +16229,8 @@ vec3 NamasAgX( vec3 color ) {
     } catch (e) { wet = null; }
     bufs = {};
     for (const s of SURF) { bufs[s] = []; for (let k = 0; k < 4; k++) { const d = synthStep(s, sr, k), b = ac.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); bufs[s].push(b); } }
+    splashBufs = [];
+    for (let k = 0; k < 3; k++) { const d = synthSplash(sr, k), b = ac.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); splashBufs.push(b); }
     doorBufs = {};
     for (const o of [true, false]) { const d = synthDoor(o, sr), b = ac.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); doorBufs[o ? 'open' : 'close'] = b; }
     return true;
@@ -16249,6 +16267,13 @@ vec3 NamasAgX( vec3 color ) {
     },
     /** Aido stiprumas 0…0,6 taške (cm): garažas – stiprus; didelis kambarys be baldų – vidutinis; baldai slopina; lauke – 0. */
     reverbAt(v, x, y, level) { return reverbAt(v, x, y, level); },
+    /** Pliūkštelėjimas (įlipant į vandenį, irkluojant, brendant): k – stiprumas 0,1–1. */
+    splash(k) {
+      this._log('splash');
+      if (!cfg.on || !gestured || !ensure() || !splashBufs) return false;
+      return this._play(splashBufs[Math.floor(rnd() * splashBufs.length) % splashBufs.length], Math.max(0.05, Math.min(1, k || 0.5)), 0, 0.9 + rnd() * 0.2);
+    },
+    synthSplash,
     /** Durys: open – atsidaro / užsidaro, k – garsumas pagal atstumą. */
     door(open, k, pan, rev) {
       this._log(open ? 'door:open' : 'door:close');
@@ -16526,7 +16551,7 @@ vec3 NamasAgX( vec3 color ) {
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const adiff = (a, b) => { let d = a - b; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; return d; };
   const HIP_W = 0.082, THIGH = 0.245, SHIN = 0.247, ABD_Y = 0.075, CHEST_Y = 0.085, SH_Y = 0.116, SH_W = 0.14, NECK_Y = 0.148;
-  const SEAT = [[/sofa/i, 0.43, 'ant sofos'], [/armchair|fotel/i, 0.42, 'į fotelį'], [/bed|lov/i, 0.48, 'ant lovos krašto'], [/chair|kėd|stool|taburet/i, 0.46, 'ant kėdės'], [/bench|suol/i, 0.45, 'ant suolo']];
+  const SEAT = [[/hotTub|kubil/i, 0.5, 'į kubilą', 'in'], [/lounger|gult/i, 0.38, 'ant gulto', 'lie'], [/sofa/i, 0.43, 'ant sofos'], [/armchair|fotel/i, 0.42, 'į fotelį'], [/bed|lov/i, 0.48, 'ant lovos krašto'], [/chair|kėd|stool|taburet/i, 0.46, 'ant kėdės'], [/bench|suol/i, 0.45, 'ant suolo']];
 
   /** Daikto su durelėmis aprašas: name (kilmininkas), doors(w, h) → [{ x0, x1, y0, y1, hinge: -1 kairė | 1 dešinė }] (m, daikto koordinatėmis). */
   function frontOf(it) {
@@ -16544,7 +16569,7 @@ vec3 NamasAgX( vec3 color ) {
     if (!def) return null;
     const key = (def.model || '') + ' ' + it.cat + ' ' + (def.name || '');
     if (/dining|stal|table/i.test(def.model || '')) return null;
-    for (const [re, h, txt] of SEAT) if (re.test(key)) return { h, txt };
+    for (const [re, h, txt, mode] of SEAT) if (re.test(key)) return { h, txt, mode: mode || '' };
     return null;
   }
 
@@ -16569,10 +16594,21 @@ vec3 NamasAgX( vec3 color ) {
       const ex = Math.abs(lx) / hw, ey = Math.abs(ly) / hd;
       let nx, ny, off, sx = clamp(lx, -hw + 30, hw - 30), sy = clamp(ly, -hd + 30, hd - 30);
       if (ey >= ex) { nx = 0; ny = Math.sign(ly) || 1; off = Math.max(10, hd - 24); sy = ny * off; } else { nx = Math.sign(lx) || 1; ny = 0; off = Math.max(10, hw - 24); sx = nx * off; }
-      const px = it.x + sx * ca - sy * sa, py = it.y + sx * sa + sy * ca, ox = nx * ca - ny * sa, oy = nx * sa + ny * ca;
-      const d = Math.hypot(px - w.x, py - w.y);
+      const ox = nx * ca - ny * sa, oy = nx * sa + ny * ca;
+      if (st.mode === 'lie') {
+        // gultas: gulama išilgai (vietinė y); galva – tolimesniame gale, kojos – arčiau figūros; dubuo šiek tiek už centro
+        const fe = Math.sign(ly) || 1, lyc = -fe * 0.08 * dd.d, px = it.x - lyc * sa, py = it.y + lyc * ca, d = Math.hypot(it.x - w.x, it.y - w.y) - Math.min(hw, hd);
+        if (d > 130) continue;
+        take({ kind: 'sit', lie: true, d, x: px, y: py, body: Math.atan2(fe * ca, -fe * sa), h: st.h, text: 'atsigulti ' + st.txt, it });
+        continue;
+      }
+      if (st.mode === 'in') { // kubilas: sėdima viduje prie artimiausios sienelės, veidu į centrą
+        const k2 = (ey >= ex ? hd : hw) - 32; sx = nx * Math.max(5, k2); sy = ny * Math.max(5, k2);
+      }
+      const px = it.x + sx * ca - sy * sa, py = it.y + sx * sa + sy * ca;
+      const d = Math.hypot(px - w.x, py - w.y) - (st.mode === 'in' ? 40 : 0);
       if (d > 130) continue;
-      take({ kind: 'sit', d, x: px, y: py, body: Math.atan2(oy, ox), h: st.h, text: 'atsisėsti ' + st.txt, it });
+      take({ kind: 'sit', tub: st.mode === 'in', d, x: px, y: py, body: st.mode === 'in' ? Math.atan2(-oy, -ox) : Math.atan2(oy, ox), h: st.h, text: (st.mode === 'in' ? 'įlipti ' : 'atsisėsti ') + st.txt, it });
     }
     // balkono / terasos turėklas (2 aukštas ir aukščiau): lauko zonos kraštas ≤ 75 cm, žiūrima į jį, ne prie sienos
     if (w.level >= 1) {
@@ -16657,7 +16693,7 @@ vec3 NamasAgX( vec3 color ) {
   /** Dabartinė sąveika (užuominai ir E): sėdint / atsirėmus – „atsistoti“. */
   P._ejCurrent = function () {
     const a = this._ejAct;
-    if (a) return { kind: 'stand', text: a.kind === 'sit' ? 'atsistoti' : 'atsitraukti nuo turėklo' };
+    if (a) return { kind: 'stand', text: a.kind === 'sit' ? (a.lie ? 'atsikelti' : a.tub ? 'išlipti iš kubilo' : 'atsistoti') : 'atsitraukti nuo turėklo' };
     const c = this._ejCand;
     if (!c) return null;
     if (c.kind !== 'lamp' && this._ejDoorDist() < c.d) return null; // durys arčiau – E jas atidaro (P)
@@ -16691,7 +16727,8 @@ vec3 NamasAgX( vec3 color ) {
       return true;
     }
     // atsisėsti / atsiremti
-    this._ejAct = { kind: c.kind, phase: 'in', t: 0, k: 0, x0: w.x, y0: w.y, b0: w.body != null ? w.body : w.yaw, x1: c.x, y1: c.y, b1: c.body, h: c.h || 0.45, rail: c.rail || null, it: c.it || null };
+    if (c.tub && N.EjimasGarsai && N.EjimasGarsai.splash) N.EjimasGarsai.splash(0.5);
+    this._ejAct = { kind: c.kind, lie: !!c.lie, tub: !!c.tub, phase: 'in', t: 0, k: 0, x0: w.x, y0: w.y, b0: w.body != null ? w.body : w.yaw, x1: c.x, y1: c.y, b1: c.body, h: c.h || 0.45, rail: c.rail || null, it: c.it || null };
     w.vx = w.vy = 0; w.path = null;
     this._ejCand = null; this.dirty = true;
     return true;
@@ -16724,7 +16761,9 @@ vec3 NamasAgX( vec3 color ) {
       else if (a.phase === 'out') {
         const u = clamp(a.t / D, 0, 1), e = u * u * (3 - 2 * u);
         // atsistojus – žingsnis į priekį (nuo baldo / turėklo), kad nebūtų balde
-        const bx = a.kind === 'sit' ? a.x1 + Math.cos(a.b1) * 30 : a.x1 - Math.cos(a.b1) * 15, by = a.kind === 'sit' ? a.y1 + Math.sin(a.b1) * 30 : a.y1 - Math.sin(a.b1) * 15;
+        const out = a.tub ? -80 : a.lie ? 0 : 30; // kubilas – išlipama atgal per sienelę, gultas – atsikeliama į šoną (žemiau)
+        let bx = a.kind === 'sit' ? a.x1 + Math.cos(a.b1) * out : a.x1 - Math.cos(a.b1) * 15, by = a.kind === 'sit' ? a.y1 + Math.sin(a.b1) * out : a.y1 - Math.sin(a.b1) * 15;
+        if (a.lie) { bx = a.x0; by = a.y0; }
         w.x = a.x1 + (bx - a.x1) * e; w.y = a.y1 + (by - a.y1) * e; a.k = 1 - e;
         if (u >= 1) { this._ejAct = null; }
       }
@@ -16833,11 +16872,35 @@ vec3 NamasAgX( vec3 color ) {
       setB(i === 0 ? 10 : 13, ax, ay, z, null);
     }
   }
+  /** Gulėjimo poza ant gulto (aukštis s): liemuo atlošu atgal ir aukštyn (30°), kojos į priekį, pėdos pirštais aukštyn, rankos prie šonų. */
+  function liePose(s) {
+    const pel = [0, s + 0.035, 0], be = (30 * Math.PI) / 180;
+    const t = new T.Vector3(-Math.cos(be), Math.sin(be), 0); // liemens kryptis (galva – atgal ir aukštyn)
+    const qT = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), t);
+    setB(0, pel[0], pel[1], 0, qT);
+    const abd = new T.Vector3(...pel).addScaledVector(t, ABD_Y), ch = abd.clone().addScaledVector(t, CHEST_Y), hd = ch.clone().addScaledVector(t, NECK_Y);
+    setB(1, abd.x, abd.y, 0, qT); setB(2, ch.x, ch.y, 0, qT); setB(3, hd.x, hd.y, 0, qT);
+    const arm = t.clone().negate().add(new T.Vector3(0, -0.25, 0)).normalize(), qA = new T.Quaternion().setFromUnitVectors(_DOWN, arm);
+    for (let i = 0; i < 2; i++) {
+      const sd = i === 0 ? -1 : 1;
+      const sh = ch.clone().add(new T.Vector3(0, SH_Y, sd * (SH_W + 0.01)).applyQuaternion(qT));
+      setB(i === 0 ? 4 : 6, sh.x, sh.y, sh.z, qA);
+      const el = sh.clone().addScaledVector(arm, 0.175); setB(i === 0 ? 5 : 7, el.x, el.y, el.z, qA);
+      const hip = [pel[0], pel[1], sd * HIP_W], kd = new T.Vector3(Math.cos(0.12), Math.sin(0.12), 0), sdv = new T.Vector3(Math.cos(0.12), -Math.sin(0.12), 0);
+      const kn = new T.Vector3(...hip).addScaledVector(kd, THIGH), an = kn.clone().addScaledVector(sdv, SHIN);
+      setB(i === 0 ? 8 : 11, hip[0], hip[1], hip[2], new T.Quaternion().setFromUnitVectors(_DOWN, kd));
+      setB(i === 0 ? 9 : 12, kn.x, kn.y, kn.z, new T.Quaternion().setFromUnitVectors(_DOWN, sdv));
+      setB(i === 0 ? 10 : 13, an.x, an.y, an.z, new T.Quaternion().setFromAxisAngle(_Z, Math.PI / 2 - 0.2));
+    }
+  }
   P._ejActPose = function (S, bones, H, dt, armIK) {
     const a = this._ejAct;
     if (!a || a.k <= 0.001) return;
     const k = a.k * a.k * (3 - 2 * a.k);
-    if (a.kind === 'sit') {
+    if (a.kind === 'sit' && a.lie) {
+      liePose(clamp(a.h / H, 0.12, 0.4));
+      for (let i = 0; i < 14; i++) { bones[i].position.lerp(SP[i].p, k); bones[i].quaternion.slerp(SP[i].q, k); }
+    } else if (a.kind === 'sit') {
       sitPose(clamp(a.h / H, 0.15, 0.45));
       for (let i = 0; i < 14; i++) { bones[i].position.lerp(SP[i].p, k); bones[i].quaternion.slerp(SP[i].q, k); }
       // rankos ant kelių
@@ -17033,6 +17096,178 @@ vec3 NamasAgX( vec3 color ) {
     if (this._ej && this._ej.h) { window.removeEventListener('keydown', this._ej.h.kd); window.removeEventListener('keyup', this._ej.h.ku); }
     return _dispose.apply(this, arguments);
   };
+})();
+
+/* ================= ĖJIMAS 33: baseinas – figūra vandeniu neina kaip grindimis =================
+ * Baseinai: lauko zonos `type: 'pool'` (b-build.js) ir sklypo objektai `pool` / `pond` (p.site.objs, i-site.js).
+ *  - kraštas – ėjimo kliūtis (P API N.WALK_OBST): einant link baseino figūra sustoja prie krašto (iš vidaus – neišeina);
+ *  - prie krašto (≤ 75 cm, veidu į vandenį) – užuomina „E – įlipti į baseiną“, E: per 0,7 s įlipama (pliūkštelėjimas);
+ *  - vandenyje: prie krašto (< 80 cm) – brenda (iki juosmens, lėtai), toliau – plaukia: kūnas gulsčias ant vandens, rankos kraulu,
+ *    kojos plasnoja, kiekvienas mostas – tylus pliūkštelėjimas; greitis 80 cm/s (Shift – 140);
+ *  - prie krašto iš vidaus – „E – išlipti iš baseino“. Būsena: figState().water ('wade' | 'swim' | null). */
+(function () {
+  const N = (window.N = window.N || {});
+  const T = window.THREE;
+  if (!T || !N.View3D) return;
+  const P = N.View3D.prototype;
+  const E = (N.Ejimas = N.Ejimas || {});
+  const M = (v) => v / 100;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const UARM = 0.175, THIGH = 0.245, SHIN = 0.247, B_UA = [4, 6], B_FA = [5, 7], B_TH = [8, 11], B_SH = [9, 12], B_FT = [10, 13], B_HEAD = 3;
+
+  function inPoly(x, y, pts) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1] || 1e-9) + a[0]) c = !c; } return c; }
+  /** Baseinų daugiakampiai aukšte li (cm plane). */
+  function pools(p, li) {
+    const out = [];
+    if (!p) return out;
+    for (const r of p.rooms || []) if (r.type === 'pool' && (r.level || 0) === li && r.pts && r.pts.length >= 3) out.push({ pts: r.pts, id: 'r:' + r.id });
+    if (li === 0) for (const o of (p.site && (p.site.objs || p.site.objects)) || []) if ((o.kind === 'pool' || o.kind === 'pond') && o.geom && o.geom.pts && o.geom.pts.length >= 3) out.push({ pts: o.geom.pts, id: 's:' + (o.id || out.length) });
+    return out;
+  }
+  E.pools = pools;
+  /** Artimiausias kraštas: { d, qx, qy, nx, ny (išorinė normalė nuo taško į kraštą) }. */
+  function edgeNear(pts, x, y) {
+    let b = null;
+    for (let i = 0; i < pts.length; i++) {
+      const A = pts[i], B = pts[(i + 1) % pts.length], vx = B[0] - A[0], vy = B[1] - A[1], L2 = vx * vx + vy * vy || 1;
+      const t = clamp(((x - A[0]) * vx + (y - A[1]) * vy) / L2, 0, 1), qx = A[0] + vx * t, qy = A[1] + vy * t, d = Math.hypot(qx - x, qy - y);
+      if (!b || d < b.d) b = { d, qx, qy, nx: (qx - x) / (d || 1), ny: (qy - y) / (d || 1) };
+    }
+    return b;
+  }
+
+  // kraštas – ėjimo kliūtis (e-view.js walkData)
+  N.WALK_OBST = N.WALK_OBST || [];
+  N.WALK_OBST.push((p, li) => {
+    const segs = [];
+    for (const pl of pools(p, li)) for (let i = 0; i < pl.pts.length; i++) segs.push({ a: pl.pts[i], b: pl.pts[(i + 1) % pl.pts.length], r: 4 });
+    return { segs };
+  });
+
+  /* ---------- Sąveika (e4-ejimas-saveikos.js _ejFind / _ejDo) ---------- */
+  P._ejWaterFind = function () {
+    const w = this.walk, fx = Math.cos(w.body != null ? w.body : w.yaw), fy = Math.sin(w.body != null ? w.body : w.yaw);
+    if (this._ejWT) return null;
+    for (const pl of pools(this.p, w.level)) {
+      const inside = inPoly(w.x, w.y, pl.pts), e = edgeNear(pl.pts, w.x, w.y);
+      if (!e || e.d > 75) continue;
+      if (!inside) {
+        // iš lauko: žiūrima į kraštą (link vandens)
+        if (e.nx * fx + e.ny * fy < 0.3) continue;
+        return { kind: 'water', d: e.d + 15, enter: true, pool: pl, x1: e.qx + e.nx * 55, y1: e.qy + e.ny * 55, text: 'įlipti į baseiną' };
+      }
+      if (e.nx * fx + e.ny * fy < 0.3) continue; // iš vidaus – žiūrima į kraštą
+      return { kind: 'water', d: e.d + 15, enter: false, pool: pl, x1: e.qx + e.nx * 55, y1: e.qy + e.ny * 55, text: 'išlipti iš baseino' };
+    }
+    return null;
+  };
+  P._ejWaterDo = function (c) {
+    const w = this.walk;
+    this._ejWT = { t: 0, x0: w.x, y0: w.y, x1: c.x1, y1: c.y1, enter: c.enter, pool: c.pool };
+    w.vx = w.vy = 0; w.path = null;
+    if (N.EjimasGarsai && N.EjimasGarsai.splash) N.EjimasGarsai.splash(c.enter ? 0.9 : 0.5);
+    this.dirty = true;
+    return true;
+  };
+  // perėjimo metu nejudama
+  const _ai = P._ejActIn;
+  if (_ai) P._ejActIn = function (dt, f, s) { if (this._ejWT) return [0, 0]; return _ai.call(this, dt, f, s); };
+  const _ws = P._walkStep;
+  if (_ws) P._walkStep = function (dt) {
+    const r = _ws.call(this, dt);
+    const T2 = this._ejWT, w = this.walk;
+    if (T2 && this.mode === 'walk') {
+      T2.t += dt;
+      const u = clamp(T2.t / 0.7, 0, 1), e = u * u * (3 - 2 * u);
+      w.x = T2.x0 + (T2.x1 - T2.x0) * e; w.y = T2.y0 + (T2.y1 - T2.y0) * e;
+      w.body = Math.atan2(T2.y1 - T2.y0, T2.x1 - T2.x0); w.vx = w.vy = 0;
+      if (u >= 1) { this._ejWater = T2.enter ? T2.pool : null; this._ejWT = null; }
+      this.dirty = true;
+      return true;
+    }
+    // vandenyje: jei kažkaip atsidurta už baseino ribų (perkelta) – būsena nuimama
+    if (this._ejWater && !inPoly(w.x, w.y, this._ejWater.pts)) this._ejWater = null;
+    return r || !!this._ejWater;
+  };
+  // vandenyje – lėčiau
+  const _wg = P._walkGait;
+  if (_wg) P._walkGait = function (run, L) {
+    const g = _wg.call(this, run, L);
+    if (this._ejWater) { g.v = run ? 140 : 80; g.a = g.v / 0.45; this.walk.dec = g.v / 0.6; this.walk.gait = 'swim'; }
+    return g;
+  };
+  // sąveikų kandidatai ir E – iš e4-ejimas-saveikos.js
+  const _ff = P._ejFind;
+  if (_ff) P._ejFind = function () {
+    const a = _ff.call(this), b = this.mode === 'walk' && this.walk && this.walk.placed ? this._ejWaterFind() : null;
+    if (this._ejWater && !this._ejWT) return b && !b.enter ? b : null; // vandenyje – tik išlipti
+    return b && (!a || b.d < a.d) ? b : a;
+  };
+  const _do = P._ejDo;
+  if (_do) P._ejDo = function () {
+    const c = this._ejCurrent && this._ejCurrent();
+    if (c && c.kind === 'water') { this._ejCand = null; return this._ejWaterDo(c); }
+    return _do.call(this);
+  };
+
+  /* ---------- Figūra vandenyje ---------- */
+  const _q = new T.Quaternion(), _v = new T.Vector3(), _DOWN = new T.Vector3(0, -1, 0), _Z = new T.Vector3(0, 0, 1), _X1 = new T.Vector3(1, 0, 0), _NY = new T.Vector3(0, -1, 0);
+  const _fp = P._figPre;
+  if (_fp) P._figPre = function (dtSim) {
+    const f = _fp.call(this, dtSim);
+    const fig = f || this._fig;
+    if (!fig) return f;
+    const pr = fig.userData.parts, w = this.walk, wat = this._ejWater;
+    const H = N.clamp(this.userHeight || 175, 100, 230) / 100;
+    const now = performance.now(), dt = dtSim > 0 ? dtSim : Math.min(0.1, Math.max(0, (now - (this._ejWtT || now)) / 1000));
+    this._ejWtT = now;
+    // brendimas (prie krašto) ↔ plaukimas: sklandus perėjimas sw 0…1
+    let wantSw = 0, inW = 0;
+    if (wat) { const e = edgeNear(wat.pts, w.x, w.y); wantSw = e && e.d < 80 ? 0 : 1; inW = 1; }
+    else if (this._ejWT) inW = this._ejWT.enter ? clamp(this._ejWT.t / 0.7, 0, 1) : 1 - clamp(this._ejWT.t / 0.7, 0, 1);
+    this._ejSw = (this._ejSw || 0) + (wantSw - (this._ejSw || 0)) * Math.min(1, dt * 3);
+    this._ejIn = inW;
+    const sw = this._ejSw * (wat ? 1 : 0);
+    if (inW < 0.001 && sw < 0.001) { if (pr.ejWet) { pr.body.rotation.z = 0; pr.body.position.set(0, 0, 0); pr.ejWet = false; fig.updateMatrixWorld(true); } this._ejWmode = null; return f; }
+    pr.ejWet = true;
+    this._ejWmode = wat ? (sw > 0.5 ? 'swim' : 'wade') : null;
+    // brendant – iki juosmens (figūra nuleidžiama), plaukiant – gulsčiai ant vandens
+    const sink = 0.55 * H * inW * (1 - sw);
+    pr.body.rotation.z = -1.38 * sw;
+    pr.body.position.set(-0.48 * H * sw, -sink - 0.1 * H * sw, 0);
+    if (sw > 0.02) {
+      // kraulas: rankos sukasi (≈ 1,4 s mostas), kojos plasnoja; poza pagal e2 dubenį / pečius
+      const bones = pr.bones, t = (this._ejSwT = (this._ejSwT || 0) + dt * (0.6 + Math.min(1, Math.hypot(w.vx || 0, w.vy || 0) / 80)));
+      for (let i = 0; i < 2; i++) {
+        const sd = i === 0 ? -1 : 1, th = (2 * Math.PI * t) / 1.4 + i * Math.PI;
+        const ua = bones[B_UA[i]], fa = bones[B_FA[i]];
+        _v.set(Math.sin(th), Math.cos(th), sd * 0.14).normalize();
+        _q.setFromUnitVectors(_DOWN, _v); ua.quaternion.slerp(_q, sw);
+        _v.copy(_DOWN).applyQuaternion(ua.quaternion);
+        fa.position.copy(ua.position).addScaledVector(_v, UARM);
+        _v.set(Math.sin(th + 0.35), Math.cos(th + 0.35), sd * 0.1).normalize();
+        _q.setFromUnitVectors(_DOWN, _v); fa.quaternion.slerp(_q, sw);
+        const ph = 2 * Math.PI * t * 2.4 + i * Math.PI, hip = bones[B_TH[i]].position;
+        const td = new T.Vector3(Math.sin(ph) * 0.2, -1, sd * 0.05).normalize(), sdv = new T.Vector3(Math.sin(ph - 0.6) * 0.28, -1, sd * 0.05).normalize();
+        _q.setFromUnitVectors(_DOWN, td); bones[B_TH[i]].quaternion.slerp(_q, sw);
+        const kn = hip.clone().addScaledVector(td, THIGH);
+        bones[B_SH[i]].position.lerp(kn, sw);
+        _q.setFromUnitVectors(_DOWN, sdv); bones[B_SH[i]].quaternion.slerp(_q, sw);
+        bones[B_FT[i]].position.lerp(kn.clone().addScaledVector(sdv, SHIN), sw);
+        _q.setFromUnitVectors(_X1, _NY); bones[B_FT[i]].quaternion.slerp(_q, sw); // pėdos ištiestos
+      }
+      // galva – pakelta (žiūri į priekį, ne į dugną)
+      _q.setFromAxisAngle(_Z, 0.85 * sw); bones[B_HEAD].quaternion.multiply(_q);
+      // mostas – tylus pliūkštelėjimas (kai ranka įeina į vandenį)
+      const st = Math.floor((t / 1.4) * 2);
+      if (st !== this._ejStroke) { if (this._ejStroke != null && N.EjimasGarsai && N.EjimasGarsai.splash && Math.hypot(w.vx || 0, w.vy || 0) > 20) N.EjimasGarsai.splash(0.18); this._ejStroke = st; }
+    }
+    fig.updateMatrixWorld(true);
+    return f;
+  };
+  const _fs = P.figState;
+  if (_fs) P.figState = function () { const o = _fs.call(this); o.water = this._ejWater ? this._ejWmode || 'wade' : null; return o; };
+  E.edgeNear = edgeNear;
 })();
 
 /* ================= 3D redagavimas: baldų vilkimas, katalogo įmetimas, dažymas, paryškinimas =================
