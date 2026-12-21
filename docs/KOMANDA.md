@@ -42,6 +42,8 @@ Taip pat – kol nepaskirta kitaip – brėžiniai, PDF, eksportas, normos, inž
 - **GRAFIKA LAUKAS (šaka `darbas/grafika-laukas`):** dangus su debesimis, medžiai su lapais, tanki žolė, kaimynų namai – `parts3d/grafika-laukas-*.js`, testai `tests/grafika-laukas-*.js`. Aplinkos (`i-site.js` ir kt.) failai lieka L.
 - **EKRANAS (šaka `darbas/ekranas`):** pradžios ekranas, 2D langelis ≤ ¼, mygtukai vienoje eilutėje, santrauka – `app/js/ekranas-*.js`, `app/css/ekranas-*.css`, testai `tests/ekranas-*.js`. `ui-shell.js`, `app.js`, `index.html` lieka P.
 
+- **FABLE (šaka `darbas/fable`, sesija „Fablius code“, savininko sukurta):** reikalavimas „VISKAS NAMUOSE“ (viskas, kas būna namuose, turi būti produkte: epoksidinės grindys, mikrocementas, sauna, židiniai, namų kinas, sporto salė, baseinas, lauko virtuvė, EV stotelė, saulės elektrinė…) – bendras sąrašas `docs/VISKAS-NAMUOSE.md`, tik nauji failai `app/data/katalogas/fable-*.json`, `app/js/fable-*.js`, `tests/fable-*.js`; būsena `docs/komanda/fable.md`; commit `[FABLE] …`. Sritys pasiima savo „nėra“ eilutes; kabliukus skydeliuose naujoms kategorijoms jungia P.
+
 Nepaminėtas failas priklauso **P**. Naujus failus savininkas kuria savo srityje ir pavadinimą pradeda srities žodžiu (pvz. `apdaila-parketas.js`, `data/materials/parketas-*.json`).
 
 ## 3. Bendri failai – kaip keisti be konfliktų
@@ -55,7 +57,7 @@ Nepaminėtas failas priklauso **P**. Naujus failus savininkas kuria savo srityje
 ## 4. Šakos ir suliejimas
 
 - Darbinė pagrindinė šaka: `naktis-cedreo`. Į `main` niekas nepushina.
-- Kiekviena sesija dirba savo šakoje: `darbas/p`, `darbas/interjeras`, `darbas/apdaila`, `darbas/isore`, `darbas/aplinka`, `darbas/kainos`, `darbas/variantai`, `darbas/kokybe`, `darbas/ejimas`, `darbas/grafika-vidus`, `darbas/grafika-laukas`, `darbas/ekranas`.
+- Kiekviena sesija dirba savo šakoje: `darbas/p`, `darbas/interjeras`, `darbas/apdaila`, `darbas/isore`, `darbas/aplinka`, `darbas/kainos`, `darbas/variantai`, `darbas/kokybe`, `darbas/ejimas`, `darbas/grafika-vidus`, `darbas/grafika-laukas`, `darbas/ekranas`, `darbas/fable`.
 - Prieš darbo pradžią ir kas ~2 val. – `git pull --rebase origin naktis-cedreo` į savo šaką.
 - Sulieja **tik P**: patikrina, ar pakeisti tik savininko failai, paleidžia pilną patikrą, tada sulieja į `naktis-cedreo`.
 - Commit pranešimas: `[SRITIS] trumpai ką` (pvz. `[APDAILA] parketas: 12 tipų × 6 spalvos`).
