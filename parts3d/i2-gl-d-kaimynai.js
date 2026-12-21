@@ -120,7 +120,7 @@
         A.wall[h.wi].tri(Pq(sg * W / 2, -Dd / 2, y1), Pq(sg * W / 2, Dd / 2, y1), Pq(sg * W / 2, 0, yr - th), [u[0] * sg, 0, u[1] * sg]);
         [-1, 1].forEach((sd) => A.fascia.quad(Pq(sg * Wx, sd * Dx, ye - th), Pq(sg * Wx, 0, yr - th), Pq(sg * Wx, 0, yr + 0.02), Pq(sg * Wx, sd * Dx, ye + 0.02), [u[0] * sg, 0, u[1] * sg]));
       });
-      obox(A.ridge[h.ri], C0, u, n, -Wx - 2, Wx + 2, -12, 12, yr - 0.02, yr + 0.08);
+      obox(A.roof[h.ri], C0, u, n, -Wx - 2, Wx + 2, -12, 12, yr - 0.02, yr + 0.08);
     } else {
       const rl = Math.max(0, W / 2 - Dd / 2);
       [-1, 1].forEach((sg) => {
@@ -130,7 +130,7 @@
         A.fascia.quad(Pq(sg * Wx, -Dx, ye - th), Pq(sg * Wx, Dx, ye - th), Pq(sg * Wx, Dx, ye), Pq(sg * Wx, -Dx, ye), [u[0] * sg, 0, u[1] * sg]);
       });
       obox(A.fascia, C0, u, n, -Wx, Wx, -Dx, Dx, ye - th, ye - th + 0.01, 'b');
-      if (rl > 0) obox(A.ridge[h.ri], C0, u, n, -rl, rl, -10, 10, yr - 0.02, yr + 0.07);
+      if (rl > 0) obox(A.roof[h.ri], C0, u, n, -rl, rl, -10, 10, yr - 0.02, yr + 0.07);
     }
     // latakai ir lietvamzdžiai
     if (det) [-1, 1].forEach((sg) => {
@@ -246,9 +246,9 @@
       obox(pole, [hc[0] * 100, hc[1] * 100], [ax, az], [-az, ax], -35, 35, -16, 16, g + 6.98, g + 7.1, 'nNuUt');
       obox(lens, [hc[0] * 100, hc[1] * 100], [ax, az], [-az, ax], -30, 30, -12, 12, g + 6.96, g + 6.98, 'b');
     });
-    const old = c.view.root.children.filter((o) => o.userData && o.userData.part === 'env-lamps');
+    const old = c.view.root.children.filter((o) => o.userData && o.userData.part === 'env-lamps' && !o.userData.gl);
     const had = c.view._glNbHad; if (old.length) had.lamps = true;
-    if (lamps.length && had.lamps) { old.forEach((o) => { c.view.root.remove(o); o.geometry && o.geometry.dispose(); }); add(mesh(pole.geo(), A.mPole, 'gl-lamps')); add(mesh(lens.geo(), A.mLens, 'gl-lamps')); }
+    if (lamps.length && had.lamps) { old.forEach((o) => { c.view.root.remove(o); o.geometry && o.geometry.dispose(); }); add(mesh(pole.geo(), A.mPole, 'env-lamps')); add(mesh(lens.geo(), A.mLens, 'env-lamps')); }
     // automobiliai: pastatyti prie priešingo šaligatvio ir šalia vartų (ne vartuose)
     const cars = [], rnd = rng(Math.round(c.S.w * 3 + c.S.d * 5));
     const COLS = ['#9aa3ad', '#1d2430', '#7d1d22', '#e9ecef', '#3b4f63', '#4a4a4a', '#2e5a3e'];
@@ -290,7 +290,7 @@
   function mesh(g, mat, part) {
     if (!g) return null;
     const m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true;
-    Object.assign(m.userData, { disposable: true, stage: 'ground', part });
+    Object.assign(m.userData, { disposable: true, stage: 'ground', part, gl: 1 });
     return m;
   }
 
@@ -303,23 +303,22 @@
     c.view = view;
     const lv = view.gfxLevel || 'med', R = view._glNb;
     const A = {
-      wall: WALLS.map(() => new Acc()), roof: ROOFS.map(() => new Acc()), ridge: ROOFS.map(() => new Acc()), plinth: new Acc(), glass: new Acc(), frameW: new Acc(), frameD: new Acc(),
+      wall: WALLS.map(() => new Acc()), roof: ROOFS.map(() => new Acc()), plinth: new Acc(), glass: new Acc(), frameW: new Acc(), frameD: new Acc(),
       sill: new Acc(), door: new Acc(), gdoor: new Acc(), fascia: new Acc(), metal: new Acc(), brick: new Acc(), step: new Acc(),
       mPole: plain('#3d4246', { roughness: 0.45, metalness: 0.7 }), mLens: plain('#fff6dc', { emissive: new T.Color('#ffe2a8'), emissiveIntensity: 0, roughness: 0.3 }),
       mCar: plain('#ffffff', { roughness: 0.25, metalness: 0.55 }), mCarGlass: plain('#141b22', { roughness: 0.05, metalness: 0.8 }), mTyre: plain('#1b1b1c', { roughness: 0.9 }), mCarLamp: plain('#f2f2ea', { emissive: new T.Color('#fff0d0'), emissiveIntensity: 0.2 }),
       mSign: (() => { const k = 'sign'; if (!PM.has(k)) { const m = new T.MeshStandardMaterial({ map: signTex(), roughness: 0.4, side: T.DoubleSide }); m.userData.cached = true; PM.set(k, m); } return PM.get(k); })(),
       mMail: plain('#2f5d3a', { roughness: 0.5, metalness: 0.4 }), mBin: plain('#3e4a3f', { roughness: 0.7 }),
     };
-    const old = view.root.children.filter((o) => o.userData && o.userData.part === 'env-neighbors');
+    const old = view.root.children.filter((o) => o.userData && o.userData.part === 'env-neighbors' && !o.userData.gl);
     const had = view._glNbHad || (view._glNbHad = {}); if (old.length) had.nb = true;
     if (had.nb) {
       const list = (view.env && view.env.houses) || houses(c);
       list.forEach((h) => { try { house(c, h, A, lv); } catch (e) { console.error('GRAFIKA-L namas', e); } });
       old.forEach((o) => { view.root.remove(o); o.geometry && o.geometry.dispose(); });
-      const put = (acc, mat) => { const m = mesh(acc.geo(), mat, 'gl-neighbors'); if (m) { view.root.add(m); R.push(m); } };
+      const put = (acc, mat) => { const m = mesh(acc.geo(), mat, 'env-neighbors'); if (m) { view.root.add(m); R.push(m); } };
       A.wall.forEach((a, i) => put(a, tm({ tex: 'plaster', color: WALLS[i], id: 'env-wall' + i }, WALLS[i])));
       A.roof.forEach((a, i) => put(a, tm({ tex: ROOFS[i][1], color: ROOFS[i][0], id: 'env-roof' + i }, ROOFS[i][0])));
-      A.ridge.forEach((a, i) => put(a, plain(new T.Color(ROOFS[i][0]).multiplyScalar(0.8).getStyle(), { roughness: 0.7 })));
       put(A.plinth, plain('#5b5d60', { roughness: 0.9 })); put(A.glass, plain('#1d2a33', { roughness: 0.04, metalness: 0.85, off: [-2, -4] }));
       put(A.frameW, plain('#f1f1ee', { roughness: 0.45 })); put(A.frameD, plain('#353a3f', { roughness: 0.45 })); put(A.sill, plain('#c9c6c0', { roughness: 0.5, metalness: 0.2 }));
       put(A.door, plain('#6a4630', { roughness: 0.6, off: [-2, -4] })); put(A.gdoor, plain('#c8c8c4', { roughness: 0.5, metalness: 0.3, off: [-2, -4] }));

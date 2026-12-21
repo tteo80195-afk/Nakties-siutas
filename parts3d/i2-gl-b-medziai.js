@@ -202,7 +202,7 @@
 
   /* ---------- miško pakeitimas ---------- */
   function collect(view) {
-    const out = [], old = view.root.children.filter((o) => o.isInstancedMesh && o.userData.part === 'env-forest');
+    const out = [], old = view.root.children.filter((o) => o.isInstancedMesh && o.userData.part === 'env-forest' && !o.userData.gl);
     const m4 = new T.Matrix4(), ps = new T.Vector3(), q = new T.Quaternion(), sc = new T.Vector3(), col = new T.Color();
     old.forEach((im) => {
       if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
@@ -238,7 +238,7 @@
       list.forEach((t, i) => { m4.compose(t.p, t.q, t.s); im.setMatrixAt(i, m4); im.setColorAt(i, t.c); });
       im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.castShadow = false; im.receiveShadow = view.gfxLevel !== 'low'; im.frustumCulled = false;
-      Object.assign(im.userData, { disposable: false, sharedGeo: shared, stage: 'ground', part });
+      Object.assign(im.userData, { disposable: false, sharedGeo: shared, stage: 'ground', part: 'env-forest', gl: part });
       view.root.add(im); view._glTrees.push(im);
     };
     const n = lv.cards, wind = lv.wind;
