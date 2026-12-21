@@ -32,5 +32,8 @@ failai.forEach((f) => {
 const idx = JSON.parse(fs.readFileSync(path.join(D, 'indeksas.json'), 'utf8'));
 ok(idx.failai.length === failai.length && idx.failai.every((x) => failai.includes(x.failas)), 'indeksas nesutampa su failais');
 idx.failai.forEach((x) => { const j = JSON.parse(fs.readFileSync(path.join(D, x.failas), 'utf8')); ok(j.irasai.length === x.irasai, 'indeksas: ' + x.failas + ' įrašų skaičius'); });
+/* programos duomenų paketai (app/js/variantai-data/*.js) = data/katalogas */
+const sp = require('child_process').spawnSync(process.execPath, [path.join(__dirname, '../tools/variantai-bundle.js'), '--check'], { encoding: 'utf8' });
+ok(sp.status === 0, 'app/js/variantai-data pasenęs – node tools/variantai-bundle.js', (sp.stderr || '').split('\n').slice(0, 3).join(' | '));
 console.log(bad ? 'VARIANTAI katalogas: ' + bad + ' klaidų' : 'VARIANTAI katalogas: OK (' + viso + ' įrašų, ' + failai.length + ' failų)');
 process.exit(bad ? 1 : 0);

@@ -1,0 +1,75 @@
+/* VARIANTAI: pasirinkto varianto pritaikymas programos objektui. Variantas (N.Variantai) turi `taikymas` = { objektas, laukai }; čia tie laukai
+   įrašomi į projekto modelį TAIP PAT, kaip tai daro programos skydeliai (app.js, apdaila-angos.js, kitchen.js, stairs.js) – todėl 3D ir kaina
+   atsinaujina iš modelio (N.unitPrice / openingCost / kitchen plan), o ne iš šio failo. Kaina čia neskaičiuojama.
+   N.VariantaiTaikymas.taikyk(rec, ctx?) → { ok, reason?, msg } ; ctx.app (numatyta N.App), ctx.sel (numatyta app.sel), ctx.slot (medžiagoms).
+   Tinkamumas: N.VariantaiTaikymas.tinka(rec, ctx) → { ok, reason } (pvz. „pasirinkite langą“). */
+(function () {
+  const N = (window.N = window.N || {});
+  const T = (N.VariantaiTaikymas = N.VariantaiTaikymas || {});
+  const app = (c) => (c && c.app) || N.App;
+  const selOf = (c) => (c && c.sel) || (app(c) && app(c).sel) || null;
+  const room = (a, s) => (s && s.kind === 'room' ? a.p.rooms.find((r) => r.id === s.id) : null);
+  const NEED = { langas: 'Pirmiausia pasirinkite langą plane arba 3D vaizde.', durys: 'Pirmiausia pasirinkite duris plane arba 3D vaizde.', laiptai: 'Pirmiausia pasirinkite laiptus.', virtuve: 'Pirmiausia pasirinkite virtuvės patalpą.', vonia: 'Pirmiausia pasirinkite vonios patalpą.' };
+  const SLOT = { grindys: 'floor', sienos: 'wall', lubos: 'ceil', fasadai: 'facade', stogai: 'cover' };
+
+  T.tinka = (rec, ctx) => {
+    const tk = rec && rec.taikymas, a = app(ctx);
+    if (!tk) return { ok: false, reason: 'Šis gaminys programos modelyje neturi 3D varianto – naudojamas tik informacijai.' };
+    if (!a || !a.p) return { ok: false, reason: 'Nėra atidaryto projekto.' };
+    const s = selOf(ctx), o = tk.objektas;
+    if (o === 'langas') { const x = s && s.kind === 'opening' && a.p.openings.find((q) => q.id === s.id); if (!x || x.kind !== 'window') return { ok: false, reason: NEED.langas }; }
+    if (o === 'durys') { const x = s && s.kind === 'opening' && a.p.openings.find((q) => q.id === s.id); if (!x || x.kind !== 'door') return { ok: false, reason: NEED.durys }; }
+    if (o === 'laiptai') { const x = s && s.kind === 'item' && a.p.items.find((q) => q.id === s.id); if (!x || !(N.ITEMS[x.cat] || {}).stairs) return { ok: false, reason: NEED.laiptai }; }
+    if (o === 'virtuve' && !room(a, s)) return { ok: false, reason: NEED.virtuve };
+    if (o === 'medziaga') {
+      const slot = (ctx && ctx.slot) || SLOT[rec.kategorija];
+      if ((slot === 'floor' || slot === 'wall' || slot === 'ceil') && !room(a, s)) return { ok: false, reason: 'Pirmiausia pasirinkite patalpą.' };
+    }
+    return { ok: true };
+  };
+
+  T.taikyk = (rec, ctx) => {
+    const t = T.tinka(rec, ctx);
+    if (!t.ok) return t;
+    const a = app(ctx), p = a.p, s = selOf(ctx), L = rec.taikymas.laukai, o = rec.taikymas.objektas;
+    const done = (msg) => { a.commit(); return { ok: true, msg }; };
+    if (o === 'langas' || o === 'durys') {
+      const x = p.openings.find((q) => q.id === s.id), patch = o === 'langas' ? { frame: L.frame, style: L.style, color: L.color } : { type: L.type, color: L.color };
+      if (o === 'langas') { const st = N.WIN_STYLES[L.style]; if (st && st.floor) { patch.sill = 0; if (x.h < 200) patch.h = 230; } }
+      const O = N.Apdaila && N.Apdaila.openings;
+      if (O && O.apply) { const r = O.apply(p, x.id, patch); if (!r.ok) return { ok: false, reason: r.reason }; } else Object.assign(x, patch);
+      return done(rec.pavadinimas);
+    }
+    if (o === 'stogas') {
+      const R = p.roof, prev = R.type, rt = N.ROOF_TYPES[L.type];
+      R.type = L.type; R.cover = L.cover;
+      if (L.type === 'barn' && R.pitch < 40) R.pitch = 45;
+      if (rt.pitched && N.RoofGeo && N.RoofGeo.fitPitch) R.pitch = N.RoofGeo.fitPitch(R, prev);
+      return done(rec.pavadinimas);
+    }
+    if (o === 'laiptai') {
+      const it = p.items.find((q) => q.id === s.id);
+      it.cat = L.cat; it.color = L.color;
+      return done(rec.pavadinimas);
+    }
+    if (o === 'medziaga') {
+      const slot = (ctx && ctx.slot) || SLOT[rec.kategorija];
+      if (slot === 'facade') p.exterior.facade = L.mat;
+      else if (slot === 'cover') p.roof.cover = L.mat;
+      else { const r = room(a, s); r[slot] = L.mat; }
+      return done(rec.pavadinimas);
+    }
+    if (o === 'virtuve') {
+      const r = room(a, s), K = N.Kitchen;
+      if (!K || !K.plan) return { ok: false, reason: 'Virtuvės planuotojas neįkeltas.' };
+      let res = K.plan(p, r, { shape: L.shape, front: L.front, top: L.top }), auto = false;
+      if (!res.items) { res = K.plan(p, r, { auto: true, front: L.front, top: L.top }); auto = true; } // išdėstymas netinka patalpai – planuotojas parenka artimiausią
+      if (!res.items) return { ok: false, reason: res.err || 'Nepavyko suplanuoti virtuvės.' };
+      K.apply(p, r, res);
+      a.commit();
+      const nm = (K.SHAPES.find((x) => x[0] === res.shape) || [])[1];
+      return { ok: true, msg: rec.pavadinimas + (auto ? ' (patalpoje išdėstymas „' + (K.SHAPES.find((x) => x[0] === L.shape) || [])[1] + '“ netinka – parinkta: ' + nm + ')' : '') };
+    }
+    return { ok: false, reason: 'Šio tipo objektui (' + o + ') pritaikymas dar neparuoštas.' };
+  };
+})();
