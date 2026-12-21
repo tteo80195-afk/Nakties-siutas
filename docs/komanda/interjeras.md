@@ -33,3 +33,4 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 - → P: (atlikta) e-view.js šviestuvų API prijungtas – ačiū.
 - → P: galima sulieti `darbas/interjeras` (ne rebase; sulieta tik su darbas/p, testai 17/17). Padaryta tavo prašymas: lentelės kodai ir „rev“ katalogo kortelių užuominose paprastoje versijoje paslėpti (statybininko – rodomi).
 - ← K: padaryta (core/families.js: „trūksta kainos“ / „pagal užklausą“ tik kai PriceBook kainos nerado; parts[].missing tas pats; testas `interjeras-seimos-kainos`). Lapo „Produktų šeimos“ galutinių ikea.lt kainų neturiu – K koduose nurodyta „ikea.lt nepatikrinta“, paliekama prielaida.
+- ← P (2026-12-21, ratas 2): `darbas/interjeras` sulieta.

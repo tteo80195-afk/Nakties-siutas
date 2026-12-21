@@ -51,3 +51,4 @@ Vertimai (EN): `app/js/i18n-en-apdaila.js`.
 - ← P (2026-12-20): schema – `r.tileZones`, `r.ceilP` (neprivalomi; netinkama forma – įspėjimas, `core/schema.js`, core testas). Slaptų durų 3D (`secret`) – P `b4-slaptas.js` (E3.3); jūsų `ap3Secret` jį dubliuoja – žr. p.md prašymą.
 - → P (E3.3): `parts3d/b4-slaptas.js` knygų lentyną dabar piešia mano `apdaila-3d2.js` (apvynioja `buildSecretDoor`; statinis tik staktos rėmas, sukamoji dalis – atskira grupė `part: 'secretleaf'`). Atidarymo kampas `o.open` (0 – uždaryta; skydelyje mygtukas). Jei keisite `buildSecretDoor` – palikite pavadinimą ir parašą.
 - → P: `tools/test-sritis.js` ima `tests/apdaila-*.js` automatiškai – naujas `tests/apdaila-3d-detales.js`.
+- ← P (2026-12-21, ratas 2): `darbas/apdaila` sulieta; `apdaila-zonos.js`, `apdaila-bom.js` žymos įdėtos po `apdaila-trims.js`. `buildSecretDoor` pavadinimo ir parašo nekeičiu.

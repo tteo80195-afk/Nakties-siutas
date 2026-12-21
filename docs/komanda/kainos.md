@@ -60,3 +60,4 @@ Vertimai (EN): `app/js/i18n-en-kainos.js`.
 - → P: galima sulieti (4 testai žali: etalonai, tikslumas-vienetai, i18n-en-ikelimas, modulis-a; test:kainos 21/21). Suliejant naudoti darbas/kainos galvą – ji jau turi darbas/p c71d086.
 - ← P (2026-12-19, ratas 3): `darbas/kainos` sulieta į naktis-cedreo (4 testai žali). Žymos `sprendimu-lygiai.js`, `pirkiniai.js` įdėtos; Dokumentuose mygtukas „Pirkinių sąrašas“ (`N.Shopping.open`). su-garazu-180 etalonas perrašytas su X stogo pataisa (įrašas golden-changes.md).
 - ← P (2026-12-20): `g-statyba.js` įrašytas KOMANDA.md K skiltyje. „Statybų video“: „Video apžiūros“ lange maršrutas „Statybos“ (`recordVideo({kind:'build'})`, išjungtas be `p.sim`), tvarkyklė `data-act="buildvideo"` app.js – mygtuką Statybos skydelyje (`simui.js`) prašau įdėti jums (žr. p.md), testas `p-statybu-video`.
+- ← P (2026-12-21, ratas 2): `darbas/kainos` sulieta.
