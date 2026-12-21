@@ -2935,8 +2935,7 @@ vec3 NamasAgX( vec3 color ) {
     const P = (s, k, y) => new T.Vector3(M(w.a[0] + u[0] * s + n[0] * k), M(z0 + y), M(w.a[1] + u[1] * s + n[1] * k));
     for (let i = 0; i < cv.length - 1; i++) {
       const sa = op.at + cv[i][0], sb = op.at + cv[i + 1][0], ya = Math.min(top, sill + cv[i][1]), yb = Math.min(top, sill + cv[i + 1][1]);
-      if (top - Math.min(ya, yb) < 0.05) continue;
-      for (const [sg, room] of A.sides) {
+      if (top - Math.min(ya, yb) > 0.05) for (const [sg, room] of A.sides) {
         const k = sg * (t / 2 + 0.25);
         batch.poly(meta, A.matFor(room), [P(sa, k, ya), P(sb, k, yb), P(sb, k, top), P(sa, k, top)], new T.Vector3(n[0] * sg, 0, n[1] * sg));
       }
@@ -3264,6 +3263,17 @@ vec3 NamasAgX( vec3 color ) {
     };
     frame(-w / 2, 0, w / 2, ft); frame(-w / 2, h - ft, w / 2, h);
     frame(-w / 2, 0, -w / 2 + ft, h); frame(w / 2 - ft, 0, w / 2, h);
+    // P: arkinis langas – lenkta rėmo dalis išilgai lanko (stačiakampio kampai lieka mūre, užpildas – b-build.js archFill)
+    if (N.Arch && N.Arch.on(o)) {
+      const cv = N.Arch.curve(o, 16);
+      for (let i = 0; i < cv.length - 1; i++) {
+        const ax = cv[i][0] / 100, ay = cv[i][1] / 100, bxx = cv[i + 1][0] / 100, by = cv[i + 1][1] / 100, L = Math.hypot(bxx - ax, by - ay);
+        const m = bxLocal(grp, fm, -L / 2 - 0.004, -ft, z0, L / 2 + 0.004, 0, z1);
+        m.position.set((ax + bxx) / 2, (ay + by) / 2, (z0 + z1) / 2);
+        m.geometry.translate(0, -ft / 2, 0); // rėmas po lanku (į angos vidų)
+        m.rotation.z = Math.atan2(by - ay, bxx - ax);
+      }
+    }
     const cols = st.cols || 1, rows = st.rows || 1;
     const iw = w - 2 * ft, ih = h - 2 * ft;
     const rowH = rows === 2 ? [ih * 0.7, ih * 0.3] : [ih];
