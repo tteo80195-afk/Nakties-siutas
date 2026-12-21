@@ -116,7 +116,7 @@ function pageLib() {
   // Leidžiami priklausomi agregatai: etapo „extras“ eilutės (GRF-*) – skaičiuojamos iš bazės ir grafiko (N.Core.extrasLines)
   // (tik keičiant daikto matmenis) – ir inžinerinio plano eilutės be b.el (etapas „mep“: kabeliai, vamzdžiai, ortakiai), nes N.Eng planas taškus ir trasas
   // išdėsto pagal baldų padėtį ir matmenis
-  const AGG0 = (l) => l.stage === 'extras';
+  const AGG0 = (l) => l.tag === 'extras';
   const AGGM = (l) => l.stage === 'mep' && !(l.b && l.b.el && l.b.el.length);
   INV.locality = (p0, E0, kind, mutate, opts = {}) => {
     const agg = new Set();
@@ -350,8 +350,8 @@ function pageLib() {
     const near = (a, b, tol) => isFinite(a) && isFinite(b) && Math.abs(a - b) <= tol + 1e-9;
     const E = N.estimate(p);
     const Ar = N.Core.areas(p);
-    const XL = E.lines.filter((l) => l.stage === 'extras');
-    const base = E.base && E.base.total != null ? E.base.total : E.subtotal;
+    const XL = E.lines.filter((l) => l.tag === 'extras');
+    const base = E.total; // 2026-12-21: priedai jau etapuose, tarpinės sumos nebėra
     const info = { total: r2(E.total), base: r2(base), naud: r2(Ar.naud), lines: E.lines.length, levels: N.groundLevels(p).length };
 
     if (want('I-KAINA')) {
@@ -360,8 +360,8 @@ function pageLib() {
       put('I-KAINA', 'kaina.balansas', near(sL, E.total, 0.01) && near(sS, E.total, 0.01) && near(sM + sD, E.total, 0.01), `Σ eilučių ${f2(sL)}, Σ etapų ${f2(sS)}, Σ m + Σ d ${f2(sM + sD)}, total ${f2(E.total)}`);
       const badL = E.lines.filter((l) => !isFinite(l.t) || !near(l.m + l.d, l.t, 1e-6));
       put('I-KAINA', 'kaina.eilutes', !badL.length, 'eilutės, kur m + d ≠ t: ' + badL.slice(0, 5).map((l) => l.id).join(', '));
-      const sNon = E.lines.filter((l) => l.stage !== 'extras').reduce((a, l) => a + l.t, 0), sX = XL.reduce((a, l) => a + l.t, 0);
-      const sB = E.stages.filter((s) => s.key !== 'extras').reduce((a, s) => a + s.cost, 0);
+      const sNon = E.lines.reduce((a, l) => a + l.t, 0), sX = 0;
+      const sB = E.stages.reduce((a, s) => a + s.cost, 0);
       put('I-KAINA', 'kaina.baze', near(base, sNon, 0.01) && near(sB, base, 0.01) && near(E.total, base + sX, 0.01), `bazė ${f2(base)}, Σ ne-extras eilučių ${f2(sNon)}, Σ ne-extras etapų ${f2(sB)}; total ${f2(E.total)} ≠ bazė + Σ extras ${f2(base + sX)}`);
       const bad = XL.filter((l) => !norm(l.name) || !(l.qty > 0) || !isFinite(l.unitPrice) || !near(l.qty * l.unitPrice, l.t, 0.01) || !(l.b && norm(l.b.f)) || (l.sub === 'other' && Math.abs(l.t) > 1));
       put('I-KAINA', 'kaina.priedai', !bad.length, 'priedų eilutės be pavadinimo, kiekio × vieneto kainos ar pagrindimo: ' + bad.map((l) => `${l.id} „${l.name}“ ${f2(l.t)} €`).join('; '));
@@ -421,7 +421,7 @@ function pageLib() {
       let E2; try { E2 = N.estimate(clone(p)); } finally { PB.get = og; }
       const lost = [...asked].filter(([, ok]) => !ok).map(([id]) => id).filter((id) => !E2.lines.some((l) => l.id === id && l.src === 'missing'));
       put('I-BEKAINOS', 'bekainos.add', !lost.length, 'kodai be kainos, eilutė tyliai dingo: ' + lost.join(', '));
-      const ids = new Set(E.lines.filter((l) => l.stage !== 'extras').map((l) => l.id));
+      const ids = new Set(E.lines.filter((l) => l.tag !== 'extras').map((l) => l.id));
       p.items.forEach((it) => { const c = N.ITEMS[it.cat]; if (c && c.price) ids.add(c.price); });
       p.rooms.forEach((r) => ['floor', 'wall', 'ceil'].forEach((k) => { const m = N.MAT[r[k]]; if (m && m.price) ids.add(m.price); }));
       const miss = [...ids].filter((id) => !og.call(PB, id));

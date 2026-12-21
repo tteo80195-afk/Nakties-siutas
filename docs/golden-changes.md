@@ -5,38 +5,38 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 156 785 € (**+17,80 %**; šablonų pokytis +10,05 % … +22,71 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 6,5 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 143 404 € (**+17,60 %**; šablonų pokytis +8,83 % … +22,66 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 6,5 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 306 256 | +18,93 % | 5,8 % |
-| barn-15 | 248 894 | 281 316 | +13,03 % | 5,4 % |
+| atriumas-170 | 257 501 | 306 071 | +18,86 % | 5,7 % |
+| barn-15 | 248 894 | 279 612 | +12,34 % | 5,4 % |
 | barn-90 | 195 642 | 221 701 | +13,32 % | 5,0 % |
 | cabin-40 | 122 224 | 141 319 | +15,62 % | 5,0 % |
-| drugelis-110 | 206 824 | 243 924 | +17,94 % | 4,9 % |
-| dviaukstis-180 | 292 600 | 351 883 | +20,26 % | 9,1 % |
-| dviaukstis-terasa | 249 009 | 292 891 | +17,62 % | 5,2 % |
-| dvibutis | 327 747 | 388 344 | +18,49 % | 7,9 % |
+| drugelis-110 | 206 824 | 243 180 | +17,58 % | 4,9 % |
+| dviaukstis-180 | 292 600 | 351 906 | +20,27 % | 9,1 % |
+| dviaukstis-terasa | 249 009 | 291 194 | +16,94 % | 5,2 % |
+| dvibutis | 327 747 | 388 332 | +18,49 % | 7,9 % |
 | erdvus-120 | 218 822 | 255 877 | +16,93 % | 6,5 % |
 | jaukus-80 | 158 862 | 186 348 | +17,30 % | 5,4 % |
 | keturslaitis-140 | 241 578 | 291 062 | +20,48 % | 6,3 % |
-| klasika-mansarda | 248 898 | 278 476 | +11,88 % | 5,5 % |
-| kompaktiskas-110 | 187 515 | 218 698 | +16,63 % | 7,6 % |
-| kubas-160 | 279 994 | 324 488 | +15,89 % | 6,6 % |
+| klasika-mansarda | 248 898 | 274 168 | +10,15 % | 5,6 % |
+| kompaktiskas-110 | 187 515 | 218 733 | +16,65 % | 7,6 % |
+| kubas-160 | 279 994 | 324 503 | +15,90 % | 6,6 % |
 | l-150 | 245 908 | 294 304 | +19,68 % | 6,8 % |
-| mansarda-130 | 243 807 | 268 301 | +10,05 % | 5,7 % |
+| mansarda-130 | 243 807 | 265 327 | +8,83 % | 5,7 % |
 | miesto-3 | 252 416 | 291 204 | +15,37 % | 4,5 % |
 | mini-barn-60 | 151 209 | 183 595 | +21,42 % | 4,6 % |
-| pusantro-160 | 276 411 | 310 831 | +12,45 % | 6,8 % |
+| pusantro-160 | 276 411 | 308 626 | +11,65 % | 6,9 % |
 | seimos-100 | 180 689 | 216 673 | +19,92 % | 5,9 % |
 | skandinaviskas-120 | 225 792 | 270 545 | +19,82 % | 6,0 % |
 | sodyba-pirtis | 214 193 | 257 659 | +20,29 % | 5,7 % |
-| su-garazu-120 | 193 824 | 232 612 | +20,01 % | 6,6 % |
-| su-garazu-180 | 306 709 | 372 415 | +21,42 % | 11,3 % |
-| su-kabinetu-garazu | 328 477 | 403 072 | +22,71 % | 10,9 % |
+| su-garazu-120 | 193 824 | 232 635 | +20,02 % | 6,6 % |
+| su-garazu-180 | 306 709 | 372 229 | +21,36 % | 11,3 % |
+| su-kabinetu-garazu | 328 477 | 402 902 | +22,66 % | 10,9 % |
 | su-rusiu | 305 044 | 352 545 | +15,57 % | 6,7 % |
 | vienslaitis-100 | 185 833 | 223 308 | +20,17 % | 5,6 % |
-| vila-220 | 388 237 | 467 756 | +20,48 % | 10,1 % |
+| vila-220 | 388 237 | 468 465 | +20,66 % | 10,1 % |
 | zalias-130 | 189 753 | 229 381 | +20,88 % | 4,6 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
@@ -672,3 +672,32 @@ Kainų pokalbis patikrino 5 prielaidas su LT rinkos šaltiniais. Parametrai: `sc
 | 2026-12-21 | I: durų zonos ir takas ≥ 60 cm (N.reachFix: baldai perkeliami / mažesnė lova / šalinami), dušo aukštis pagal daiktą – baldų ir elektros eilutės | dviaukstis-180 | furniture BAL-xx, mep ELE (4 eilutės) | 351 883 € | 351 906 € (0,01 %) | Baldai nebeužstoja durų angos, zonos ir tako (kokybe.md „baldas užstoja“); keičiasi baldų kiekiai / vietos, todėl ir sąmatos eilutės |
 | 2026-12-21 | I: durų zonos ir takas ≥ 60 cm (N.reachFix: baldai perkeliami / mažesnė lova / šalinami), dušo aukštis pagal daiktą – baldų ir elektros eilutės | kompaktiskas-110 | furniture BAL-xx, mep ELE (5 eilutės) | 218 698 € | 218 733 € (0,02 %) | Baldai nebeužstoja durų angos, zonos ir tako (kokybe.md „baldas užstoja“); keičiasi baldų kiekiai / vietos, todėl ir sąmatos eilutės |
 | 2026-12-21 | I: durų zonos ir takas ≥ 60 cm (N.reachFix: baldai perkeliami / mažesnė lova / šalinami), dušo aukštis pagal daiktą – baldų ir elektros eilutės | su-kabinetu-garazu | furniture BAL-xx, mep ELE (6 eilutės) | 403 126 € | 402 902 € (-0,06 %) | Baldai nebeužstoja durų angos, zonos ir tako (kokybe.md „baldas užstoja“); keičiasi baldų kiekiai / vietos, todėl ir sąmatos eilutės |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | cabin-40 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 141 319 € | 141 319 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | jaukus-80 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 186 348 € | 186 348 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | seimos-100 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 216 673 € | 216 673 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | su-garazu-120 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 232 612 € | 232 612 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | erdvus-120 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 255 877 € | 255 877 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | l-150 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 294 304 € | 294 304 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | su-garazu-180 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 372 415 € | 372 415 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | atriumas-170 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 306 256 € | 306 256 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | barn-90 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 221 701 € | 221 701 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | barn-15 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 281 316 € | 281 316 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | mansarda-130 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 268 301 € | 268 301 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | klasika-mansarda | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 278 476 € | 278 476 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | kubas-160 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 324 488 € | 324 488 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | dviaukstis-terasa | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 292 891 € | 292 891 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | su-rusiu | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 352 545 € | 352 545 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | miesto-3 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 291 204 € | 291 204 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | dvibutis | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 388 344 € | 388 344 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | vila-220 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 467 756 € | 467 756 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | keturslaitis-140 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 291 062 € | 291 062 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | drugelis-110 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 243 924 € | 243 924 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | vienslaitis-100 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 223 308 € | 223 308 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | zalias-130 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 229 381 € | 229 381 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | skandinaviskas-120 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 270 545 € | 270 545 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | dviaukstis-180 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 351 883 € | 351 883 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | kompaktiskas-110 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 218 698 € | 218 698 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | sodyba-pirtis | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 257 659 € | 257 659 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | su-kabinetu-garazu | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 403 072 € | 403 072 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | mini-barn-60 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 183 595 € | 183 595 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |
+| 2026-12-21 | K: grafiko priedai (šildymas, priemonės, žiemos) – į atitinkamų etapų eilutes | pusantro-160 | etapai: extras išnyksta, priedai etapuose (interior / mep / prep …) | 310 831 € | 310 831 € (0,00 %) | Kritika S1: jokių atskirų „priedų“ eilučių – grafiko priedai (GRF-SIL, GRF-ZIE, GRF-MIT) rašomi į savo sąmatos etapą (tag extras tik atpažinimui); suma nesikeičia, keičiasi tik etapų sudėtis |

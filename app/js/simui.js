@@ -40,6 +40,8 @@
     if (!o.mit || typeof o.mit !== 'object') o.mit = {};
     if (o.screedCm === undefined) o.screedCm = null;
     if (o.order === undefined) o.order = null;
+    // 2026-12-21 (kritika 3): pradžia nepasirinkta – „Dabar“ = šiandiena (vietinė data), ne grafiko duomenų data; sąmata ir grafikas skaito tą pačią p.schedule.start
+    if (!o.start) o.start = iso(new Date());
     return o;
   };
   /** Didelis „▶ Statyti“ mygtukas (P gali įdėti ir kitur: A.simBuildBtn() – tas pats data-act="simstart"). */
@@ -188,7 +190,7 @@
     const st = plan.stages;
     const waits = st.filter((s) => s.idle > 2);
     const cold = st.filter((s) => s.cold > 0);
-    let h = `<div><h2>${t('Statybų simuliacija')}</h2><h3>${t('Pastatykite savo namą')}</h3><p class="mu">${t('Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo pradžioje sumokama tereriais.')}</p></div>
+    let h = `<div><h2>${t('Statybų simuliacija')}</h2><h3>${t('Pastatykite savo namą')}</h3><p class="mu">${t('Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Išlaidos kaupiasi etapais; biudžeto likutį matote viršuje.')}</p></div>
       ${A.simBuildBtn()}
       <div class="row"><button class="btn w" data-act="buildvideo" aria-label="${esc(t('Statybų video: kamera apskrieja namą, statybos eina nuo pirmos iki paskutinės dienos'))}">🎬 ${esc(t('Statybų video'))}</button></div>
       <p class="mu simprev">${t('Kairėje – pastatytas namas (peržiūra). Paspaudus „Statyti“ namas bus statomas nuo sklypo paruošimo iki apdailos.')}</p>
@@ -199,7 +201,7 @@
         <div><span>P50</span><b class="mc-p50">${fmtM(mc.p50.date)}</b><em>${Eu(PS ? PS.p50 : mc.p50.cost)}</em></div>
         <div><span>P90</span><b class="mc-p90">${fmtM(mc.p90.date)}</b><em>${Eu(PS ? PS.p90 : mc.p90.cost)}</em></div>
         <p>${t('Tikimybinė prognozė: {n} scenarijų su atsitiktinėmis trukmėmis (PERT), oru (±3 °C) ir rizikomis R1–R12. P50 – pusė scenarijų baigiasi anksčiau, P90 – 9 iš 10.', { n: mc.n })} <span class="mu">${t('Skaičiuota {ms} ms.', { ms: Math.round(mc.ms) })}</span></p>
-      </div>` : ''}${PS && bld ? N.Price.html(PS, { title: t('Kaina: bazinė + priedai') }) : ''}
+      </div>` : ''}${PS && bld ? N.Price.html(PS, { title: t('Kaina') }) : ''}
       <p class="mu">${esc(sysName)} · ${N.fmtN(ctx.area, 0)} m² · ${t('trukmės × {k} pagal plotą', { k: N.fmtN(ctx.scale, 2) })} ${PRL(t('Trukmės dauginamos iš (plotas / 130)^0,8.'))}. ${t('Konstrukciją keisite skiltyje „Išorė“ (išorinės sienos).')}</p>`;
     if (waits.length) h += `<div class="warn">${t('Šalta šlapiesiems darbams (dienos vidurkis < +5 °C): laukia')} ${waits.map((s) => `${esc(t(s.name))} (${s.idle} ${t('d.')})`).join(', ')}. ${t('Įjunkite žiemos priemones arba pradėkite pavasarį.')}</div>`;
     if (cold.length) h += `<div class="note">${t('Žiemos priemonės:')} ${cold.map((s) => esc(t(s.name))).join(', ')} – +${Eu(plan.winterCost)}, ${t('šaltomis dienomis darbai trunka 20 % ilgiau.')}</div>`;
