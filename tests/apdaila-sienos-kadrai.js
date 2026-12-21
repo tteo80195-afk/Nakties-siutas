@@ -52,7 +52,7 @@ const WALK = (o) => { const A = N.App, v = A.v3; if (A.setLevel) A.setLevel(o.li
     const cams = await pg.evaluate((cs) => {
       const p = N.App.p, G = N.G, v = N.App.v3, r = p.rooms.find((q) => q.level === 0 && !N.isOutdoor(q) && G.inPoly([300, 800], q.pts));
       if (cs.color) { const o = Object.assign({}, N.MAT[cs.tile]); o.id = cs.tile + '-c'; o.color = cs.color; N.MAT[o.id] = o; cs.tile = o.id; }
-      if (cs.wall) { r.wall = cs.wall; r.tile = null; } else { r.tile = { mat: cs.tile, h: 120 }; }
+      window.__apW0 = window.__apW0 || r.wall; if (cs.wall) { r.wall = cs.wall; r.tile = null; } else { r.wall = window.__apW0 = window.__apW0 || r.wall; r.tile = { mat: cs.tile, h: 120 }; }
       p._rev = (p._rev || 0) + 1; v.setProject(p); v.rebuild(); v.setDaylight({ hour: 12 });
       // ilgiausia sienos atkarpa be angų: kamera ~2 m nuo vidurio, žiūri į sieną
       const bb = G.bbox(r.pts), cx = (bb.x0 + bb.x1) / 2, cy = (bb.y0 + bb.y1) / 2;
