@@ -1,0 +1,42 @@
+{
+ "high-vonia": {
+  "ms": 4,
+  "calls": 308,
+  "tris": 583499,
+  "contrast": 1.24
+ },
+ "high-svetaine": {
+  "ms": 8,
+  "calls": 493,
+  "tris": 661139,
+  "contrast": 3.7
+ },
+ "high-vakaras": {
+  "ms": 7,
+  "calls": 493,
+  "tris": 661139,
+  "contrast": 3.31,
+  "lamps": 10,
+  "sh": 2
+ },
+ "med-vonia": {
+  "ms": 2,
+  "calls": 308,
+  "tris": 327981,
+  "contrast": 1.21
+ },
+ "med-svetaine": {
+  "ms": 4,
+  "calls": 493,
+  "tris": 405997,
+  "contrast": 3.18
+ },
+ "med-vakaras": {
+  "ms": 6,
+  "calls": 493,
+  "tris": 405997,
+  "contrast": 2.89,
+  "lamps": 10,
+  "sh": 1
+ }
+}

@@ -23,8 +23,8 @@
     // env – dangaus IBL daugiklis; probe – kai aplinka jau kambario zondas (jis užfiksuotas jau patamsintame kambaryje, todėl beveik nemažinamas)
     // ACES (Vidutinė / Aukšta, apdorojimo pase) šviesias dėmes suspaudžia švelniai – saulę galima kelti nepersišviečiant
     low: { env: 0.34, probe: 1, hemi: 0.5, sun: 3.1, exp: 1.12, bounce: 0.7, nb: 0.7, glare: 0.35, aoR: 1 },
-    med: { env: 0.38, probe: 0.7, hemi: 0.38, sun: 2.8, exp: 1.12, bounce: 0.8, nb: 0.8, glare: 0.45, aoR: 1.4 },
-    high: { env: 0.38, probe: 0.62, hemi: 0.36, sun: 2.9, exp: 1.08, bounce: 0.85, nb: 0.8, glare: 0.5, aoR: 1.7 },
+    med: { env: 0.38, probe: 0.5, hemi: 0.38, sun: 2.8, exp: 1.12, bounce: 0.8, nb: 0.8, glare: 0.45, aoR: 1.4 },
+    high: { env: 0.38, probe: 0.45, hemi: 0.36, sun: 2.9, exp: 1.08, bounce: 0.85, nb: 0.8, glare: 0.5, aoR: 1.7 },
   };
   N.GV_INTERIOR = IN;
   const BOUNCE = new T.Color('#e4ded6'); // beveik neutrali: hemisferos „žemė“ dažo lubas – šilta spalva jas rudino (kritikas 4c9a) // šilta atšvaitų spalva (medinės grindys, saulė)
@@ -45,6 +45,7 @@
       for (const m of ms) {
         if (ceil && m && m.userData && !m.userData.gvCeil) m.userData.gvCeil = true;
         if (m && m.transparent && m.customProgramCacheKey && m.emissive && m.customProgramCacheKey() === 'fresnelGlass') glass.add(m);
+        if (m && !m.userData.gvBox && this._gvGlossy(o, m)) gvBoxPatch(m);
         if (!m || seen.has(m) || m.envMapIntensity === undefined) continue;
         seen.add(m);
         const u = m.userData || (m.userData = {});
@@ -332,7 +333,7 @@
   { const pe = P._probeEnv; if (typeof pe === 'function') P._probeEnv = function () {
     const g = this._gv, Q = N.GFX_LEVELS, q = Q && Q[this.gfxLevel];
     this._gvProbeRoom = null;
-    if (!(g && g.k > 0.5 && q && this.gfxLevel === 'high')) return pe.apply(this, arguments);
+    if (!(g && g.k > 0.5 && q && (this.gfxLevel === 'high' || this.gfxLevel === 'med'))) return pe.apply(this, arguments);
     const rm = this._gvRoom(), k0 = this._envKey;
     this._gvProbeRoom = rm;
     this._envKey = (k0 || '') + '#' + (rm ? rm.id || this.p.rooms.indexOf(rm) : '');
@@ -347,7 +348,10 @@
     let cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
     if (!N.G.inPoly([cx, cy], rm.pts)) { cx = this.walk.x; cy = this.walk.y; }
     this._bbox = () => ({ x0: cx, x1: cx, y0: cy, y1: cy, w: 0, h: 0 });
-    try { return pm.apply(this, arguments); } finally { delete this._bbox; }
+    let t;
+    try { t = pm.apply(this, arguments); } finally { delete this._bbox; }
+    if (t) t.userData = Object.assign(t.userData || {}, { gvRoom: rm, gvPos: new T.Vector3(M(cx), M(N.levelZ(this.p, rm.level)) + 1.5, M(cy)) });
+    return t;
   }; }
 
   /* ---------- SSAO tik aplinkos šviesai (apytiksliai) ----------
@@ -486,4 +490,67 @@
   { const sd = P.setDaylight; P.setDaylight = function () { const r = sd.apply(this, arguments); try { this._gvClockSync(); } catch (e) { /* UI dar nėra */ } return r; }; }
   { const sp = P.setProject; if (typeof sp === 'function') P.setProject = function () { const r = sp.apply(this, arguments); try { this._gvClockUI(); this._gvClockSync(); } catch (e) { console.warn('GRAFIKA-V laikrodis', e); } return r; }; }
   { const d0 = P.dispose; P.dispose = function () { if (this._gvClk) { this._gvClk.remove(); this._gvClk = undefined; } return d0 ? d0.apply(this, arguments) : undefined; }; }
+
+  /* ---------- Atspindžių sistema: kambario zondas su dėžės projekcija (blizgios / epoksidinės grindys, plytelės, stiklas, chromas) ----------
+   * Vidutinė / Aukšta: zondas (kubinė kamera 128 px → PMREM) kambario centre, 1,5 m virš grindų, perkuriamas įėjus į kitą kambarį.
+   * Blizgioms medžiagoms atspindžio kryptis pataisoma pagal kambario dėžę (parallax-corrected cubemap): atspindys „prisega“ prie
+   * tikrų sienų, langų ir baldų, o ne plaukioja begalybėje. Žemoje – neutrali kambario aplinka (be zondo, be dėžės).
+   * API (→ A / I): medžiaga su `material.userData.atspindys = true` (arba `N.GV.atspindys(material)`) – įtraukiama; automatiškai –
+   * stiklas, grindys iš plytelių / marmuro / akmens / epoksido (N.MAT[r.floor]), daiktai su roughness ≤ 0,15. Medžiagos blizgumą
+   * (roughness / roughnessMap) nustato medžiagos savininkas – sistema tik duoda teisingą atspindį. Vienkartinis perkompiliavimas
+   * užregistruotai medžiagai; kadro kaina – keli ALU veiksmai atspindžio skaičiavime. */
+  const BOX = { nkBoxMin: { value: new T.Vector3() }, nkBoxMax: { value: new T.Vector3() }, nkProbe: { value: new T.Vector3() }, nkBoxOn: { value: 0 } };
+  const BOX_LINE = 'reflectVec = inverseTransformDirection( reflectVec, viewMatrix );';
+  const BOX_GLSL = BOX_LINE + `
+			if ( nkBoxOn > 0.5 ) {
+				vec3 nkW = cameraPosition + ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz;
+				vec3 nkR = reflectVec + vec3( 1e-5 );
+				vec3 nkF = max( ( nkBoxMax - nkW ) / nkR, ( nkBoxMin - nkW ) / nkR );
+				float nkT = min( min( nkF.x, nkF.y ), nkF.z );
+				if ( nkT > 0.0 ) reflectVec = normalize( nkW + reflectVec * nkT - nkProbe );
+			}`;
+  function gvBoxPatch(m) {
+    m.userData.gvBox = true;
+    const chunk = T.ShaderChunk.envmap_physical_pars_fragment;
+    if (!chunk || !chunk.includes(BOX_LINE)) return;
+    const ob0 = m.onBeforeCompile, ck0 = m.customProgramCacheKey;
+    m.onBeforeCompile = function (sh, r) {
+      if (ob0) ob0.call(this, sh, r);
+      Object.assign(sh.uniforms, BOX);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_physical_pars_fragment>',
+        'uniform vec3 nkBoxMin; uniform vec3 nkBoxMax; uniform vec3 nkProbe; uniform float nkBoxOn;\n' + chunk.replace(BOX_LINE, BOX_GLSL));
+    };
+    m.customProgramCacheKey = function () { return (ck0 ? ck0.call(this) : '') + '|gvBox'; };
+    m.needsUpdate = true;
+  }
+  const GLOSS_TEX = { tile: 1, marble: 1, stone: 1 };
+  P._gvGlossy = function (o, m) {
+    if (!m.isMeshStandardMaterial) return false;
+    const u = m.userData || {};
+    if (u.atspindys) return true;
+    if (m.customProgramCacheKey && m.customProgramCacheKey() === 'fresnelGlass') return true;
+    const ud = o.userData || {}, part = ud.part || (o.parent && o.parent.userData && o.parent.userData.part) || '';
+    if (/^(env-|gl-|det-|terrain|tufts|siteobj|roof|exproof|facade)/.test(part)) return false;
+    if (part === 'floor' && ud.pick && this.p) {
+      const r = this.p.rooms.find((q) => q.id === ud.pick.id), fm = r && N.MAT && N.MAT[r.floor];
+      return !!(fm && (GLOSS_TEX[fm.tex] || /epox|epoks|poliruot|blizg|gloss/i.test(fm.id + ' ' + (fm.name || ''))));
+    }
+    return part === 'item' && m.roughness <= 0.15 && !m.roughnessMap;
+  };
+  N.GV = Object.assign(N.GV || {}, { atspindys: (m) => { if (m) { m.userData.atspindys = true; if (!m.userData.gvBox) gvBoxPatch(m); } return m; } });
+  // dėžė ir zondo vieta – kai aplinka yra šio kambario zondas
+  { const pe = P._probeEnv; if (typeof pe === 'function') P._probeEnv = function () {
+    const r = pe.apply(this, arguments);
+    const env = this.scene.environment, ud = env && this._probes ? [...this._probes.values()].find((t) => t.texture === env) : null;
+    const rm = ud && ud.userData && ud.userData.gvRoom;
+    if (rm && this.p && this._gv && this._gv.k > 0.5) {
+      if (BOX.nkBoxOn.value !== 1 || this._gvBoxRoom !== rm) {
+        const b = N.G.bbox(rm.pts), z0 = M(N.levelZ(this.p, rm.level));
+        let h = 2.8; try { const z1 = N.levelZ(this.p, rm.level + 1); if (isFinite(z1) && z1 > N.levelZ(this.p, rm.level)) h = Math.min(4, M(z1) - z0 - 0.25); } catch (e) { /* aukšto nėra */ }
+        BOX.nkBoxMin.value.set(M(b.x0), z0, M(b.y0)); BOX.nkBoxMax.value.set(M(b.x1), z0 + h, M(b.y1));
+        BOX.nkProbe.value.copy(ud.userData.gvPos); BOX.nkBoxOn.value = 1; this._gvBoxRoom = rm;
+      }
+    } else if (BOX.nkBoxOn.value) { BOX.nkBoxOn.value = 0; this._gvBoxRoom = null; }
+    return r;
+  }; }
 })();
