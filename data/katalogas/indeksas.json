@@ -23,7 +23,7 @@
    "failas": "baldai.json",
    "kategorija": "baldai",
    "tipas": "produktai",
-   "irasai": 387
+   "irasai": 365
   },
   {
    "failas": "dekoras-variantai.json",
@@ -83,7 +83,7 @@
    "failas": "iranga.json",
    "kategorija": "iranga",
    "tipas": "produktai",
-   "irasai": 238
+   "irasai": 237
   },
   {
    "failas": "kiemas-variantai.json",
@@ -179,7 +179,7 @@
    "failas": "stogai.json",
    "kategorija": "stogai",
    "tipas": "produktai",
-   "irasai": 88
+   "irasai": 87
   },
   {
    "failas": "sviestuvai-variantai.json",
@@ -203,7 +203,7 @@
    "failas": "turekliai.json",
    "kategorija": "turekliai",
    "tipas": "produktai",
-   "irasai": 40
+   "irasai": 38
   },
   {
    "failas": "virtuves-priedai-variantai.json",

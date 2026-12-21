@@ -31,3 +31,10 @@ Tas pats formatas **P** (importas atpažįsta pagal antraštę; pagrindiniai stu
 | sildymas.csv | `sildymas` | Šilumos siurblys (oras–vanduo / gruntas–vanduo / oras–oras) · Katilas (dujinis / granulių / elektrinis) · Radiatorius · Grindinis šildymas (vamzdis / kolektorius / pavara) · Termostatas / valdiklis · Kaupiklis / boileris | `galia_kw`, `silumos_saltinis`, `energijos_klase`, `sezoninis_cop`, `triuksmas_db`, `sildomas_plotas_m2`, `kuras`, `montavimas` | INZ-02 (oras–vanduo), INZ-31 (geoterminis), INZ-32 (oras–oras), INZ-22 (dujinis katilas), INZ-33 (granulių), INZ-34 (elektrinis), INZ-21 (radiatorius), INZ-77 (grindinio šildymo kolektorius), INZ-78 (termostatas) | šilumos siurblys / katilas / kaupiklis → vidinis blokas (`heatpump-in`); radiatoriai, grindinis šildymas, termostatai kol kas 3D atitikmens neturi – įrašai lieka kataloge, programoje nerodomi |
 
 Taisyklės kaip visiems: gamintojas, modelis, kaina (nuo–iki €, su PVM), nuoroda `https://`, data ≤ 90 d., `patikrinta = taip` tik jei kaina ir parametrai patikrinti pardavėjo puslapyje; jokių nuotraukų ir aprašų kopijų – tik faktai.
+
+## Duomenų kokybės taisyklės (importas) ir patikra
+- **Dublikatas:** tas pats gamintojas + pavadinimas (be kodų skliaustuose) + matmenys + spalva – net skirtingose parduotuvėse; paliekamas naujausios datos (lygiai – pigesnis).
+- **Įtartina kaina:** daugiau nei 3× arba mažiau nei ⅓ kategorijos | tipo | vieneto medianos (grupėse ≥ 8 įrašų) → įspėjimas `kaina-itartina`, įrašas nebe „tikras gaminys“. Patvirtinus pas pardavėją – pastabose „kaina patvirtinta“ (formatas P, stulpelis `pastaba`) ir nauja data.
+- **Šviežumas:** data > 90 d. arba nuoroda be datos → `saltinis.patikrintaBusena = "pasene"`; programa tokius slepia.
+- **Matmenys:** privalomi tikram gaminiui, išskyrus `MATMENYS_NEBUTINI` (šviestuvai, virtuvės / vonios priedai, stogai).
+- Ataskaita: `node tools/variantai-kokybe.js` → `docs/katalogo-kokybe.md`; testas: `node tests/variantai-svarus.js` (taisyklės su sintetiniais CSV + tikro katalogo švarumas).

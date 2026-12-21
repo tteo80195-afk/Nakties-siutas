@@ -203,7 +203,7 @@ function eilute(failas, fmt, r, ctx) {
     if (d.neaiski) ispejimai.push('data-neaiski');
     if (daysBetween(d.data, ctx.now) > STALE_DAYS) ispejimai.push('kaina-sena');
   }
-  const sena = !!(d.data && daysBetween(d.data, ctx.now) > STALE_DAYS);
+  const sena = !!(d.data ? daysBetween(d.data, ctx.now) > STALE_DAYS : f.nuoroda);   // senesnė nei 90 d. arba nuoroda be datos – „patikrinta: pasenę“ (negalima patikrinti šviežumo)
   const pat = /^taip$/i.test(f.pat || '') && !sena;   // pasenęs įrašas nebelaikomas patikrintu (patikrinta: pasenę)
   if (!pat) ispejimai.push('nepatikrinta');
   if (!f.nuoroda) ispejimai.push('nera-nuorodos');
@@ -236,14 +236,14 @@ const MATMENYS_NEBUTINI = ['sviestuvai', 'virtuves-priedai', 'vonios-priedai', '
 function pazymekTikrus(recs) {
   const g = {};
   recs.forEach((r) => { if (r.kaina.eur > 0 && r.kaina.tipas === 'rinka') (g[r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas] = g[r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas] || []).push(r.kaina.eur); });
-  const med = {}; Object.keys(g).forEach((k) => { const a = g[k].sort((x, y) => x - y); med[k] = a[Math.floor(a.length / 2)]; });
+  const med = {}, cnt = {}; Object.keys(g).forEach((k) => { const a = g[k].sort((x, y) => x - y); med[k] = a[Math.floor(a.length / 2)]; cnt[k] = a.length; });
   recs.forEach((r) => {
     const bad = [];
     if (!r.gamintojas) bad.push('nera-gamintojo');
     if (!(r.serija || (r.pavadinimas && r.pavadinimas.length >= 8))) bad.push('nera-modelio');
     [MATMENYS_NEBUTINI.includes(r.kategorija) ? null : 'nera-matmenu', 'nera-kainos', 'nera-nuorodos', 'nera-datos', 'data-neaiski', 'kaina-sena', 'nepatikrinta'].forEach((w) => { if (w && r.ispejimai.includes(w)) bad.push(w); });
-    const m = med[r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas];
-    if (r.kaina.eur > 0 && m && (r.kaina.eur > 8 * m || r.kaina.eur < m / 8)) bad.push('neprasta-kaina');
+    const gk = r.kategorija + '|' + norm(r.tipas) + '|' + r.kaina.vienetas, m = med[gk], patv = (r.variantai.kita || []).some((x) => /kaina patvirtinta/i.test(x));   // informatorius gali patvirtinti: „kaina patvirtinta“ pastabose
+    if (r.kaina.eur > 0 && m && (cnt[gk] || 0) >= 8 && !patv && (r.kaina.eur > 3 * m || r.kaina.eur < m / 3)) { bad.push('kaina-itartina'); if (r.kaina.eur > 8 * m || r.kaina.eur < m / 8) bad.push('neprasta-kaina'); }
     bad.filter((w) => !r.ispejimai.includes(w)).forEach((w) => r.ispejimai.push(w));
     r.tikras = bad.length === 0;
   });
@@ -299,6 +299,14 @@ function importuok(failai, opts) {
     const senas = naujesnis === r ? a : r;
     naujesnis.ispejimai.push('dublikatas-pasalintas');
     pagal[k] = naujesnis; senas._pasalintas = true;
+  });
+  /* tas pats gaminys skirtingose parduotuvėse (gamintojas + pavadinimas be kodų + matmenys + spalva): paliekamas naujausios datos (lygiai – pigesnis), kiti – dublikatas */
+  const pagal2 = {};
+  visi.filter((r) => !r._pasalintas && r.gamintojas).forEach((r) => {
+    const k = [r.kategorija, norm(r.gamintojas), norm(r.pavadinimas).replace(/\([^)]*\)/g, '').replace(/[^a-z0-9]/g, ''), r.matmenys && r.matmenys.raw, (r.variantai.spalvos || [])[0]].map((x) => norm(x || '')).join('|'), a = pagal2[k];
+    if (!a) { pagal2[k] = r; return; }
+    const nauj = (r.saltinis.data || '') !== (a.saltinis.data || '') ? ((r.saltinis.data || '') > (a.saltinis.data || '') ? r : a) : ((r.kaina.eur || 9e9) < (a.kaina.eur || 9e9) ? r : a);
+    const sen = nauj === r ? a : r; sen._pasalintas = true; nauj.ispejimai.push('dublikatas-pasalintas'); ataskaita.dublikatai++; ataskaita.dublikataiPaGaminiui = (ataskaita.dublikataiPaGaminiui || 0) + 1; pagal2[k] = nauj;
   });
   const likę = visi.filter((r) => !r._pasalintas);
   /* tas pats id (maiša) – išskiriama papildomu numeriu nereikia: id turi parduotuvę ir matmenis; jei vis tiek sutampa – dublikatas */
