@@ -2,6 +2,8 @@
 
 **Produktas galutinis, kai visi žalia.**
 
+**Paskutiniai greiti vartai: naktis-cedreo 239db3f (15:16 UTC)** – žalios eilutės neparaudo (auksiniai vaizdai – peržiūrima); pagerėjo: 3 figūra ekrane ✅, 2a ✅, 5a (greita imtis) ✅, trikampis namas – stogas 6 / 9 tipų, architektūra 14 / 20 (kuriama 10 / 20), variantai 19 / 21 kategorijų, kolonos per baldus 10 / 136, persijungimai 1 ↔ 3 – 29,5 / min. Lentelė – `docs/reports/vartai.md`.
+
 **Galutinis pilnas paleidimas: naktis-cedreo 1687c5b (Suliejimas 13:47), 13:54–14:26 UTC** (`KOKYBE_VISI=1 node tests/kokybe/vartai.js`). Verdiktas 14:30: **naujai paraudusių žalių eilučių nėra** (vartų „PARAUDO 5, 16“ – susiejimo artefaktai: 5 – nauja pradžios vietos patikra, 16 – naujas (C) matas, ne regresijos). Perleista po 14:26 (riba 45 min): 2a, 5a, 6, 7a, 8, 10 – įrašyta; 7 (fuzz 500) – įrašyta. Pilnas paleidimas 1687c5b baigtas visoms eilutėms – fuzz 500, visi šablonai, pasiekiamumas, ribos nutraukti ties 20 min riba; perleidžiama (riba 45 min), įrašysiu. Vėlesni P suliejimai (ce4df83…) – greiti vartai.
 
 Pildo KOKYBĖ (Q) po kiekvieno P suliejimo, tik iš to paleidimo rezultatų (testai `tests/kokybe-*.js`, ataskaita `docs/reports/kokybe.md`). Būsena: ✅ žalia · ❌ raudona · ⚠️ mano testas žalias, bet kritikas mato klaidų · ⏳ laukia (testas dar vyksta) · ➖ nepatikrinta.
