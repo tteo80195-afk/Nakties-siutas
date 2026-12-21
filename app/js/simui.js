@@ -710,13 +710,33 @@
   };
   /* Darbo įkainių lentelė (€/val. pagal specialybę) – statybininkas gali keisti; saugoma N.Pro.s.rates (įmonės nustatymuose). Numatytasis = sąmatos įkainis (darbas € ÷ valandos). */
   const SPEC = [['found', 'Žemės ir betono darbai (betonuotojas)'], ['prep', 'Paruošiamieji, dokumentai'], ['shell', 'Mūrininkas / karkasininkas'], ['roof', 'Stogdengys'], ['openings', 'Langų ir durų montuotojas'], ['mep', 'Santechnikas / elektrikas'], ['facade', 'Fasadininkas'], ['interior', 'Apdailininkas (tinkuotojas, dažytojas)'], ['furniture', 'Baldų montuotojas'], ['landscape', 'Aplinkos darbininkas']];
+  /* Darbo valandos kainos LT (€/val., kaina užsakovui su PVM) pagal darbų rūšį – intervalai su šaltiniais; naudojami „Darbo įkainių lentelėje“ palyginimui su sąmatos įkainiu (darbas ÷ valandos).
+     Šaltiniai: paslaugos.lt (santechnikas į namus 15–30, vid. 22 €/val.; elektrikas nuo 10–15), dirba.lt / Sodra (statybininkų bruto atlyginimai: mūrininkai 1 600–2 200, tinkuotojai 1 500–2 100 €/mėn.),
+     bobcatnuoma.eu (mini ekskavatorius su operatoriumi 40–65, ratinis 60–90, vikšrinis 70–120 €/val.), paslaugos.lt apdailos darbai. Kur šaltinis – mėnesinis bruto atlyginimas: ÷ 168 val. × 2,0–2,6 (režija, pelnas, PVM 21 %) –
+     tai PRIELAIDA (preliminari), tikslinama su rangovu. */
+  const TARIFF = {
+    found: [19, 34, 'betonuotojas / žemės darbai (dirba.lt atlyginimai 1 600–2 200 € bruto ÷ 168 × 2,0–2,6; technika su operatoriumi 40–120 €/val. – bobcatnuoma.eu)', 'https://bobcatnuoma.eu/blog/kiek-kainuoja-zemes-darbai-lietuvoje-ekskavatoriaus-bobcat-ir-kitos-technikos-nuomos-kaina/'],
+    prep: [20, 45, 'projektuotojai, geodezininkai (prielaida)', ''],
+    shell: [19, 34, 'mūrininkas / karkasininkas (dirba.lt: mūrininkai 1 600–2 200 € bruto ÷ 168 × 2,0–2,6) – prielaida', 'https://www.dirba.lt/paieska/murininkams'],
+    roof: [20, 35, 'stogdengys (viešų valandinių kainų nerasta; analogas mūrininkui) – prielaida', ''],
+    openings: [20, 32, 'langų ir durų montuotojas (prielaida pagal montavimo paslaugas 125–295 € už langą)', 'https://paslaugos.lt/stoglangiu-montavimas'],
+    mep: [15, 30, 'santechnikas 15–30 €/val. (vid. 22), elektrikas 15–30 – paslaugos.lt', 'https://paslaugos.lt/santechnikas-i-namus/vilniuje'],
+    facade: [18, 32, 'tinkuotojas / fasadininkas (dirba.lt: tinkuotojai 1 500–2 100 € bruto ÷ 168 × 2,0–2,6)', 'https://www.dirba.lt/statybininkai'],
+    interior: [15, 28, 'apdailininkas, plytelių klojėjas (paslaugos.lt: nuo 17 € pirmą valandą, vid. apdailos darbai ≈ 11 € senas; statybos skelbimai 10–15 €/val. neto)', 'https://paslaugos.lt/'],
+    furniture: [15, 28, 'baldų montuotojas (prielaida)', ''],
+    landscape: [12, 25, 'bendri statybos darbininkai 10–15 €/val. (skelbimai) → kaina užsakovui; technika su operatoriumi 40–90 €/val.', 'https://bobcatnuoma.eu/'],
+  };
+  B.tariff = TARIFF;
   B.rates = function (e) {
     const R = (N.Pro && N.Pro.s && N.Pro.s.rates) || {};
     return SPEC.map(([k, name]) => { const ls = e.lines.filter((l) => l.stage === k), h = ls.reduce((a, l) => a + l.h, 0), d = ls.reduce((a, l) => a + l.d, 0), imp = h > 0 ? d / h : 0, own = +R[k] > 0 ? +R[k] : null; return { k, name, h, d, imp, own, mine: own != null ? own * h : d }; }).filter((r) => r.h > 0 || r.d > 0);
   };
   B.ratesHtml = function (m) {
     const rows = B.rates(m.e), td = rows.reduce((a, r) => a + r.d, 0), tm = rows.reduce((a, r) => a + r.mine, 0);
-    return `<table class="ovt"><thead><tr><th>${t('Specialybė / etapai')}</th><th style="text-align:right">${t('Darbo val.')}</th><th style="text-align:right">${t('Sąmatos €/val.')}</th><th style="text-align:right">${t('Jūsų €/val.')}</th><th style="text-align:right">${t('Darbas pagal sąmatą')}</th><th style="text-align:right">${t('Darbas pagal jūsų įkainį')}</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(t(r.name))}</td><td style="text-align:right">${fN(r.h, 0)}</td><td style="text-align:right">${fN(r.imp, 1)}</td><td style="text-align:right"><input type="number" min="0" step="0.5" data-bprate="${r.k}" value="${r.own != null ? r.own : ''}" placeholder="${fN(r.imp, 1)}" style="width:70px;text-align:right"></td><td style="text-align:right">${Eu(r.d)}</td><td style="text-align:right">${Eu(r.mine)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4"><b>${t('Iš viso')}</b></td><td style="text-align:right"><b>${Eu(td)}</b></td><td style="text-align:right"><b>${Eu(tm)}</b></td></tr></tfoot></table><p class="mu">${t('Palikus tuščią – naudojamas sąmatos įkainis (darbas ÷ valandos). Jūsų įkainiai keičia tik šią lentelę ir savikainą „Savikaina ir kaina klientui“ skiltyje – sąmata ir kaina vartotojui nesikeičia.')}</p>`;
+    const hE = m.e.lines.filter((l) => l.tag !== 'extras').reduce((a, l) => a + l.h, 0), hG = m.plan.stages.reduce((a, x) => a + (x.hrs || 0), 0);
+    const tf = (k) => B.tariff[k] || [0, 0, '', ''], tfCell = (r) => { const T0 = tf(r.k), v = r.own != null ? r.own : r.imp, st = v < T0[0] ? '↓' : v > T0[1] ? '↑' : '✓'; return `${T0[0]}–${T0[1]} ${st}`; };
+    const prl0 = t('Rinkos tarifai – preliminarūs intervalai (kaina užsakovui su PVM); ✓ – įkainis intervale, ↑ / ↓ – virš / žemiau. Šaltiniai – užvedus pelę ant intervalo.');
+    return `<table class="ovt"><thead><tr><th>${t('Specialybė / etapai')}</th><th style="text-align:right">${t('Darbo val.')}</th><th style="text-align:right">${t('Sąmatos €/val.')}</th><th style="text-align:right">${t('Rinka LT, €/val.')}</th><th style="text-align:right">${t('Jūsų €/val.')}</th><th style="text-align:right">${t('Darbas pagal sąmatą')}</th><th style="text-align:right">${t('Darbas pagal jūsų įkainį')}</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(t(r.name))}</td><td style="text-align:right">${fN(r.h, 0)}</td><td style="text-align:right">${fN(r.imp, 1)}</td><td style="text-align:right" title="${esc(tf(r.k)[2])}">${tfCell(r)}</td><td style="text-align:right"><input type="number" min="0" step="0.5" data-bprate="${r.k}" value="${r.own != null ? r.own : ''}" placeholder="${fN(r.imp, 1)}" style="width:70px;text-align:right"></td><td style="text-align:right">${Eu(r.d)}</td><td style="text-align:right">${Eu(r.mine)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="5"><b>${t('Iš viso')}</b></td><td style="text-align:right"><b>${Eu(td)}</b></td><td style="text-align:right"><b>${Eu(tm)}</b></td></tr></tfoot></table><p class="mu">${t('Valandos: sąmata {a} val. = grafikas {b} val.', { a: fN(hE, 0), b: fN(hG, 0) })}${Math.abs(hE - hG) <= Math.max(1, hE * 0.02) ? ' ✓' : ' ⚠'}. ${prl0}</p><p class="mu">${t('Palikus tuščią – naudojamas sąmatos įkainis (darbas ÷ valandos). Jūsų įkainiai keičia tik šią lentelę ir savikainą „Savikaina ir kaina klientui“ skiltyje – sąmata ir kaina vartotojui nesikeičia.')}</p>`;
   };
   document.addEventListener('change', (ev) => {
     const i = ev.target; if (!i || !i.matches || !i.matches('input[data-bprate]') || !N.Pro) return;
