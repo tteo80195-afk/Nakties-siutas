@@ -9414,7 +9414,11 @@ vec3 NamasAgX( vec3 color ) {
         for (let k = 0; k < 4; k++) {
           const A = cs[k], B = cs[(k + 1) % 4];
           if (top && G.proj(A, B, top).d < Math.min(dd.w, dd.d) * 0.45) continue; // išėjimo kraštinė
-          segs.push({ a: A, b: B, r: 2, stairSide: true });
+          // paskutinės ~1,1 m prie viršaus – atvira (nulipama ir į šoną; laiptai prie sienos – kitaip išeiti negalima, regresija)
+          if (!top) { segs.push({ a: A, b: B, r: 2, stairSide: true }); continue; }
+          const L = G.dist(A, B), far = (t) => G.dist([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], top) > 110;
+          let run = null;
+          for (let i = 0; i <= 20; i++) { const t = i / 20, ok = far(t); if (ok && run == null) run = t; if ((!ok || i === 20) && run != null) { const t1 = ok ? t : (i - 1) / 20; if ((t1 - run) * L > 20) segs.push({ a: [A[0] + (B[0] - A[0]) * run, A[1] + (B[1] - A[1]) * run], b: [A[0] + (B[0] - A[0]) * t1, A[1] + (B[1] - A[1]) * t1], r: 2, stairSide: true }); run = null; } }
         }
       }
       // Kokybė: pro sklypo tvorą neišeinama (1 aukštas / žemė)

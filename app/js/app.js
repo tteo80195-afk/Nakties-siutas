@@ -1407,7 +1407,7 @@
         return `<div><h2>Statybų simuliacija</h2><h3>Pastatykite savo namą</h3><p class="mu">Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo išlaidos rodomos eurais; viršijus biudžetą – įspėjama, statybos nestabdomos.</p></div>
           ${big}
           <div class="row"><button class="btn w" data-act="buildvideo" aria-label="Statybų video: kamera apskrieja namą, statybos eina nuo pirmos iki paskutinės dienos">🎬 Statybų video</button></div>
-          <div class="kpi"><div class="hi"><b>${N.fmtT(pl.stages.reduce((a, s) => a + s.cost, 0))}</b><span>visa kaina</span></div><div><b>${pl.total} d. d.</b><span>${N.fmtMonths((end - start) / 864e5 / 30.44)} mėn. kalendoriuje</span></div><div><b>${N.fmtMoney(this.wallet.balance)}</b><span>jūsų tereriai</span></div><div><b>${e.stages.length}</b><span>etapai</span></div></div>
+          <div class="kpi"><div class="hi"><b>${N.fmtT(pl.stages.reduce((a, s) => a + s.cost, 0))}</b><span>visa kaina</span></div><div><b>${pl.total} d. d.</b><span>${N.fmtMonths((end - start) / 864e5 / 30.44)} mėn. kalendoriuje</span></div><div><b>${N.fmtMoney(this.wallet.balance)}</b><span>biudžeto likutis</span></div><div><b>${e.stages.length}</b><span>etapai</span></div></div>
           <div class="f"><span>Statybų pradžia</span><div class="chips">${chips}</div></div>
           <p class="mu">Pradžia ${fmt(start)} → pabaiga apie ${fmt(end)}.</p>
           ${wint.length ? `<div class="warn">Žiema: ${wint.map((s) => esc(s.name.toLowerCase())).join(', ')} – lėčiau (×1,4)${wint.some((s) => s.extra) ? `, šildymas ir priedai betonui +${N.fmtT(wint.reduce((a, s) => a + s.extra, 0))}` : ''}. Pradėkite kovą–gegužę, kad dėžė būtų uždaryta iki šalnų.</div>` : ''}
@@ -1646,8 +1646,8 @@
       if (this._terPop) { this._terPop.remove(); this._terPop = null; }
       if (!on) return;
       const T = (s) => (N.t ? N.t(s) : s), b = $('#wallet'), d = document.createElement('div');
-      d.id = 'terPop'; d.className = 'card hpop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', T('Tereriai'));
-      d.innerHTML = `<p><b>${esc(T('Tereriai'))}</b> – ${esc(T('statybų žaidimo pinigai: jais apmokate statybų simuliaciją; tikroji kaina – eurais juostelėje.'))}</p><div class="row"><button type="button" class="btn sm pri" data-terok="1">${esc(T('Supratau'))}</button><button type="button" class="btn sm" data-termore="1">${esc(T('Piniginė'))}</button></div>`;
+      d.id = 'terPop'; d.className = 'card hpop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', T('Biudžetas'));
+      d.innerHTML = `<p><b>${esc(T('Biudžetas'))}</b> – ${esc(T('simuliacijos išlaidos eurais; tikroji kaina – juostelėje „Kaina“.'))}</p><div class="row"><button type="button" class="btn sm pri" data-terok="1">${esc(T('Supratau'))}</button><button type="button" class="btn sm" data-termore="1">${esc(T('Piniginė'))}</button></div>`;
       document.body.appendChild(d);
       const r = b.getBoundingClientRect();
       d.style.top = Math.round(r.bottom + 8) + 'px';
@@ -1657,9 +1657,9 @@
       const ok = d.querySelector('[data-terok]'); if (ok) ok.focus();
     },
     walletDialog() {
-      this.dialog(`<h2>Tereriai</h2><p>Jūsų piniginėje: <b>${N.fmtTer(this.wallet.balance)}</b>. Išleista statyboms: ${N.fmtTer(this.wallet.spent || 0)}.</p>
-        <p class="mu">Tereriai – statybų žaidimo pinigai: jais apmokate statybų simuliaciją (1 T atitinka 1 €); tikroji kaina – eurais juostelėje. Sąmata, kainos ir dokumentai rodomi eurais. 1 000 000 tererių kainuos 10 €.</p>
-        <div class="note">Tererių pirkimas veiks, kai konfigūratorius persikels į savo svetainę. Kol kas kiekvienas pradeda su 1 000 000 T.</div>
+      this.dialog(`<h2>Biudžetas</h2><p>Likutis: <b>${N.fmtTer(this.wallet.balance)}</b>. Išleista simuliacijoje: ${N.fmtTer(this.wallet.spent || 0)}.</p>
+        <p class="mu">Simuliacijos išlaidos rodomos eurais; tikroji kaina – juostelėje „Kaina“.</p>
+        
         <div class="row"><button class="btn pri" value="ok" disabled>Pirkti 1 000 000 T už 10 €</button><button class="btn" value="ok">Uždaryti</button></div>`);
     },
 
