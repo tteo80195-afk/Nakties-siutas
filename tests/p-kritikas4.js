@@ -42,6 +42,39 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await wait(3000);
   chk(await pg.evaluate(() => !document.querySelector('#start').hidden), '(1) Pradžia neužsidaro savaime (po 3 s)');
   await pg.click('#start .us-contb'); await wait(600);
+  // (5) bendra siena – „Vidinė siena (tarp „X“ ir „Y“)“; išorinė – „Išorinė siena (kambarys …)“
+  const wallAt = (k) => pg.evaluate((k) => { const A = N.App, g = N.levelGeom(A.p, 0), w = g.walls.find((w) => N.wallKey(w) === k); const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2]; const v = A.plan.view, r = A.plan.svg.getBoundingClientRect(); return { x: r.left + v.x + m[0] * v.s, y: r.top + v.y + m[1] * v.s }; }, k);
+  await pg.evaluate(() => { N.App.setLevel(0); N.App.setStep && N.App.setStep('plan'); }); await wait(400);
+  const keys = await pg.evaluate(() => { const g = N.levelGeom(N.App.p, 0), nm = (id) => N.App.p.rooms.find((r) => r.id === id).name; const i = g.walls.find((w) => w.derived && !w.ext && w.rooms.length === 2); const e = g.walls.find((w) => w.derived && w.ext); return { i: N.wallKey(i), in: i.rooms.map(nm), e: N.wallKey(e), en: e.rooms.map(nm) }; });
+  let P5 = await wallAt(keys.i);
+  await pg.mouse.click(P5.x, P5.y); await wait(500);
+  const h5 = () => pg.evaluate(() => { const h = document.querySelector('#panel h2[data-wtitle]'); return h ? h.textContent : ''; });
+  let t5 = await h5();
+  chk(t5 === `Vidinė siena (tarp „${keys.in[0]}“ ir „${keys.in[1]}“)`, '(5) Bendra siena: „Vidinė siena (tarp „X“ ir „Y“)“', t5);
+  await pg.evaluate((k) => { const g = N.levelGeom(N.App.p, 0), w = g.walls.find((w) => N.wallKey(w) === k); N.App.select({ kind: 'wall', key: k, wall: w }); }, keys.e); await wait(300);
+  t5 = await h5();
+  chk(/^Išorinė siena \(kambar(ys|iai) „/.test(t5) && t5.includes('„' + keys.en[0] + '“'), '(5) Išorinė siena: „Išorinė siena (kambarys / kambariai „X“ …)“', t5);
+  // du kambariai su 8 cm tarpu – atrodo kaip bendra siena, paaiškinama, kodėl tai dvi išorinės
+  const gk = await pg.evaluate(() => { const A = N.App, bb = N.houseBBox(A.p), x = bb.x1 + 600, y = bb.y0; A.p.rooms.push({ id: 'k4a', name: 'Dirbtuvės', type: 'storage', level: 0, pts: [[x, y], [x + 300, y], [x + 300, y + 300], [x, y + 300]] }, { id: 'k4b', name: 'Sandėlis', type: 'storage', level: 0, pts: [[x + 308, y], [x + 608, y], [x + 608, y + 300], [x + 308, y + 300]] }); A.commit(); const g = N.levelGeom(A.p, 0), w = g.walls.find((w) => w.derived && w.rooms.length === 1 && w.rooms[0] === 'k4a' && Math.abs(w.a[0] - (x + 300)) < 1 && Math.abs(w.b[0] - (x + 300)) < 1); A.select({ kind: 'wall', key: N.wallKey(w), wall: w }); return N.wallKey(w); });
+  await wait(300);
+  const gp = await pg.evaluate(() => ({ h: document.querySelector('#panel h2[data-wtitle]').textContent, n: (document.querySelector('#panel .wgap') || {}).textContent || '' }));
+  chk(gp.h === 'Išorinė siena (kambarys „Dirbtuvės“)' && /„Sandėlis“.*tarpas ~8 cm.*nesusiliečia/.test(gp.n), '(5) Tarpas tarp kambarių: paaiškinimas, kodėl tai ne bendra siena', JSON.stringify(gp));
+  await pg.evaluate(() => { const A = N.App; A.p.rooms = A.p.rooms.filter((r) => r.id !== 'k4a' && r.id !== 'k4b'); A.commit(); A.select(null); }); await wait(300);
+  // tempimas: siena per arti – oranžinis ⚠ su paaiškinimu
+  P5 = await wallAt(keys.i);
+  await pg.mouse.dblclick(P5.x, P5.y); await wait(500);
+  await pg.mouse.move(P5.x, P5.y); await pg.mouse.down(); await pg.mouse.move(P5.x - 120, P5.y, { steps: 6 }); await pg.mouse.up(); await wait(600);
+  const bd = await pg.evaluate(() => { const g = [...document.querySelectorAll('.nlive:not(.e) [data-nb]')][0]; return g ? { aria: g.getAttribute('aria-label'), title: (g.querySelector('title') || {}).textContent, id: g.closest('.nlive').dataset.id } : null; });
+  chk(bd && /^Įspėjimas: .+Spustelėkite – paaiškinimas ir „Pataisyti“/.test(bd.aria) && bd.title === bd.aria && !/\[\[/.test(bd.aria), '(5) Oranžinis ⚠ po tempimo – žmogui skaitomas paaiškinimas (title, aria-label)', JSON.stringify(bd));
+  if (bd) {
+    await pg.evaluate(() => N.App.select(null)); await wait(200);
+    const bp = await pg.evaluate((id) => { const g = document.querySelector(`.nlive[data-id="${id}"] [data-nb]`).getBoundingClientRect(); return { x: g.left + g.width / 2, y: g.top + g.height / 2 }; }, bd.id);
+    await pg.mouse.click(bp.x, bp.y); await wait(700);
+    const pn = await pg.evaluate(() => { const w = document.querySelector('#panel .nroom .nwarnwhy'); const r = w && w.getBoundingClientRect(), pr = document.querySelector('#panel').getBoundingClientRect(); return { sel: N.App.sel && N.App.sel.kind + ':' + N.App.sel.id, txt: w ? w.textContent : '', vis: !!r && r.height > 0 && r.top >= pr.top - 1 && r.bottom <= pr.bottom + 1, fix: !!document.querySelector('#panel .nroom .nfix') }; });
+    chk(pn.sel === 'room:' + bd.id && /Oranžinis ženklas plane – įspėjimas/.test(pn.txt) && /Pataisyti/.test(pn.txt) && pn.vis, '(5) Paspaudus ⚠ – patalpa pažymėta, skydelyje matomas paaiškinimas ir kaip pataisyti', JSON.stringify(pn));
+  }
+  await pg.keyboard.press('Control+z'); await wait(400);
+  await pg.evaluate(() => N.App.select(null));
   //@@REST@@
   chk(errs.length === 0, '0 klaidų konsolėje', errs.slice(0, 3).join(' | '));
   console.log(failN ? `KRITIKAS 4: ${failN} KLAIDOS` : `KRITIKAS 4: OK ${okN}/${okN}`);

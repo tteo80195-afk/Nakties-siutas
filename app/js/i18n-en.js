@@ -4161,6 +4161,10 @@
   "Tęsti projektą „{n}“": "Continue project “{n}”",
   "Paskutinis atidarytas projektas – išsaugotas. Arba pradėkite naują namą:": "Your last project is saved. Or start a new house:",
   "Naujas namas": "New house",
+  "Spustelėkite – paaiškinimas ir „Pataisyti“ skydelyje.": "Click for an explanation and “Fix” in the panel.",
+  "Raudonas ženklas plane – klaida": "Red mark on the plan – error",
+  "Oranžinis ženklas plane – įspėjimas": "Orange mark on the plan – warning",
+  "Patalpa neatitinka normos (pvz. per maža ar per siaura po sienos tempimo). Žemiau – kas negerai ir kaip pataisyti: mygtukas „Pataisyti“ (jei yra) arba patraukite sieną atgal (Ctrl+Z – atšaukti).": "The room does not meet a norm (e.g. too small or too narrow after dragging a wall). Below – what is wrong and how to fix it: the “Fix” button (if shown) or drag the wall back (Ctrl+Z – undo).",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

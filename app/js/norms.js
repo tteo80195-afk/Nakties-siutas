@@ -2205,8 +2205,10 @@
       const bx = Math.min(c[0], b.x0 + 26 / s + 6), by = Math.min(c[1], b.y0 + 26 / s + 6);
       const q = G.inPoly([bx, by], r.pts) ? [bx, by] : c;
       const err = list.some((f) => f.severity === 'klaida');
-      h += `<g class="nlive${err ? ' e' : ''}" data-k="r" data-id="${esc(id)}" data-ntip="${esc(tip)}" aria-label="${esc(tip)}"><polygon points="${pts}" class="nlo" style="stroke-width:${px(2.5)}"/>`;
-      h += `<g transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})"><circle r="${r0}" class="nlb"/><text class="nlbt" dy="${px(3.6)}" style="font-size:${px(11)}px">⚠</text>${list.length > 1 ? `<text class="nlbn" x="${px(8)}" y="${px(-6)}" style="font-size:${px(9)}px">${list.length}</text>` : ''}</g></g>`;
+      // kritikas 4 (5): ženklas paaiškintas – žmogui skaitomas aria-label ir <title> (ne JSON), paspaudus – skydelyje „Normos“ su „Pataisyti“
+      const say = (err ? tr('Klaida') : tr('Įspėjimas')) + ': ' + list.map((f) => f.title).join('; ') + '. ' + tr('Spustelėkite – paaiškinimas ir „Pataisyti“ skydelyje.');
+      h += `<g class="nlive${err ? ' e' : ''}" data-k="r" data-id="${esc(id)}" data-ntip="${esc(tip)}" aria-label="${esc(say)}"><polygon points="${pts}" class="nlo" style="stroke-width:${px(2.5)}"/>`;
+      h += `<g class="nlbg" data-nb="1" role="button" aria-label="${esc(say)}" transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})"><title>${esc(say)}</title><circle r="${r0}" class="nlb"/><text class="nlbt" dy="${px(3.6)}" style="font-size:${px(11)}px">⚠</text>${list.length > 1 ? `<text class="nlbn" x="${px(8)}" y="${px(-6)}" style="font-size:${px(9)}px">${list.length}</text>` : ''}</g></g>`;
     });
     return h;
   }
@@ -2230,6 +2232,12 @@
       tip.style.top = Math.min(H - r.height - 8, e.clientY + 14) + 'px';
     });
     document.addEventListener('pointerdown', hide, true);
+    // kritikas 4 (5): paspaudus ⚠ – patalpa pažymima (plan2d), skydelyje parodomas „Normos“ blokas su paaiškinimu ir „Pataisyti“
+    document.addEventListener('pointerdown', (e) => { // planas perpiešiamas paspaudus – „click“ gali nebeatkeliauti, todėl pointerdown (capture)
+      if (!(e.target && e.target.closest && e.target.closest('.nlive [data-nb]'))) return;
+      const go = (fl) => { const b = document.querySelector('#panel .nroom .nwarnwhy') || document.querySelector('#panel .nroom'); if (!b) return; b.scrollIntoView({ block: 'center' }); if (!fl) return; const r = b.closest('.nroom'); r.classList.remove('nflash'); void r.offsetWidth; r.classList.add('nflash'); };
+      setTimeout(() => go(true), 250); setTimeout(() => go(false), 800); // skydelis gali būti perpieštas dar kartą (baldų, virtuvės blokai)
+    }, true);
   }
 
   /* ---------- UI ---------- */
@@ -2410,6 +2418,9 @@
       if (rh.sloped) h += `<div class="nri"><span>Laisvas aukštis</span><b>${f1(rh.min / 100)}–${f1(rh.max / 100)} m</b><small>iš jų žemesnė nei 1,6 m – ${f1(a * rh.low)} m² (į plotą neįskaičiuojama)${classOf(r) === 'gyv' ? ` · ≥ 2,3 m – ${Math.round(rh.okLiving * 100)} % ploto` : ''}</small></div>`;
       const mine = C.check(p).filter((f) => f.roomId === r.id);
       app._nfr = mine;
+      // kritikas 4 (5): ką reiškia ⚠ ženklas plane (oranžinis – įspėjimas, raudonas – klaida) ir kaip pataisyti
+      const live = (liveIssues(p, r.level).get(r.id) || []).filter((f) => !softOf(f));
+      if (live.length) { const er = live.some((f) => f.severity === 'klaida'); h += `<p class="nwarnwhy ${er ? 'e' : 'w'}"><b>⚠ ${esc(er ? tr('Raudonas ženklas plane – klaida') : tr('Oranžinis ženklas plane – įspėjimas'))}</b> ${esc(tr('Patalpa neatitinka normos (pvz. per maža ar per siaura po sienos tempimo). Žemiau – kas negerai ir kaip pataisyti: mygtukas „Pataisyti“ (jei yra) arba patraukite sieną atgal (Ctrl+Z – atšaukti).'))}</p>`; }
       if (mine.length) h += `<div class="nlist">${mine.map((f, k) => `<div class="nf ${sevUI(f)[1]}"${softOf(f) ? ' data-nsoft="1"' : ''}><em>${esc(tr(sevUI(f)[0]))}</em><b>${esc(titleUI(f))}</b><small>${esc(f.fix)}</small></div>` + findingExtra(p, f, 'data-nfixr="' + k + '"')).join('')}</div>`;
       return h + '</div>';
     },

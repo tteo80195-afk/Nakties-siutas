@@ -992,13 +992,45 @@
       if (N.FurnCheck && this.p.items.some((it) => it.level === this.level)) h += N.FurnCheck.levelBlock(this);
       return h;
     },
+    /** Kritikas 4 (5): sienos antraštė – „Vidinė siena (tarp „X“ ir „Y“)“ arba „Išorinė siena (kambarys „X“)“. Jei išorinė siena beveik
+        liečiasi su kito kambario išorine siena (tarpas mažesnis už sienos storį) – paaiškinimas, kodėl tai ne bendra siena. */
+    wallTitle(w) {
+      const p = this.p, L = N.roomLabel || ((r) => r.name || 'kambarys');
+      const rooms = (w.rooms || []).map((id) => p.rooms.find((r) => r.id === id)).filter((r) => r && !N.isOutdoor(r));
+      const q = (r) => '„' + L(r) + '“';
+      const list = (rs) => rs.length <= 3 ? rs.slice(0, -1).map(q).join(', ') + (rs.length > 1 ? ' ir ' : '') + q(rs[rs.length - 1]) : rs.slice(0, 2).map(q).join(', ') + ' ir dar ' + (rs.length - 2);
+      if (!w.ext) return { title: rooms.length >= 2 ? `Vidinė siena (tarp ${list(rooms)})` : 'Vidinė siena' };
+      let title = 'Išorinė siena';
+      if (rooms.length === 1) title += ` (kambarys ${q(rooms[0])})`;
+      else if (rooms.length > 1) title += ` (kambariai ${list(rooms)})`;
+      // tarpas tarp dviejų kambarių: lygiagreti kito kambario išorinė siena arčiau nei 2 sienų storiai – atrodo kaip bendra, bet tai dvi išorinės
+      let note = '';
+      try {
+        const g = N.levelGeom(p, w.level != null ? w.level : this.level), Lw = G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
+        for (const o of g.walls) {
+          if (o === w || !o.ext || !o.derived || (o.rooms || []).some((id) => (w.rooms || []).includes(id))) continue;
+          const Lo = G.dist(o.a, o.b) || 1, uo = [(o.b[0] - o.a[0]) / Lo, (o.b[1] - o.a[1]) / Lo];
+          if (Math.abs(u[0] * uo[1] - u[1] * uo[0]) > 0.02) continue;
+          const d = Math.abs((o.a[0] - w.a[0]) * -u[1] + (o.a[1] - w.a[1]) * u[0]);
+          const t0 = (o.a[0] - w.a[0]) * u[0] + (o.a[1] - w.a[1]) * u[1], t1 = (o.b[0] - w.a[0]) * u[0] + (o.b[1] - w.a[1]) * u[1];
+          const ov = Math.min(Lw, Math.max(t0, t1)) - Math.max(0, Math.min(t0, t1));
+          if (d > 0.5 && d < (w.t + o.t) && ov > 30) {
+            const other = (o.rooms || []).map((id) => p.rooms.find((r) => r.id === id)).find((r) => r && !N.isOutdoor(r));
+            note = `Šalia – ${other ? 'kambario ' + q(other) : 'kito kambario'} siena, tarpas ~${Math.round(d)} cm: kambariai nesusiliečia, todėl tai dvi išorinės sienos. Patraukite kambario kraštą iki kaimyno – siena taps bendra (vidine).`;
+            break;
+          }
+        }
+      } catch (e) { /* paaiškinimas neprivalomas */ }
+      return { title, note };
+    },
     panelSel() {
       const s = this.sel, p = this.p, o = this.selObj();
       if (s.kind === 'eng' && N.Eng) return N.Eng.pointPanelHTML(this, s.id);
       if (s.kind === 'wall') {
         const w = s.wall;
         const L = G.dist(w.a, w.b);
-        return `<div><h2>${w.ext ? 'Išorinė siena' : 'Vidinė siena'}</h2><h3>${f1(L / 100)} m</h3><p class="mu">Storis ${w.t} cm. Siena susidaro iš kambarių kraštų: tempkite ją pele, kad pakeistumėte kambarių dydį.</p>
+        const WT = this.wallTitle(w);
+        return `<div><h2 data-wtitle="${w.ext ? 'ext' : 'int'}">${esc(WT.title)}</h2><h3>${f1(L / 100)} m</h3><p class="mu">Storis ${w.t} cm. Siena susidaro iš kambarių kraštų: tempkite ją pele, kad pakeistumėte kambarių dydį.</p>${WT.note ? `<p class="note wgap">${esc(WT.note)}</p>` : ''}
           <div class="row"><button class="btn" data-act="tool-door">Pridėti duris</button><button class="btn" data-act="tool-window">Pridėti langą</button></div>${N.Span && N.Span.wallPanelHTML ? N.Span.wallPanelHTML(this, w) : ''}${N.UIItem && N.UIItem.wallSides ? '' : N.MatPicker && N.MatPicker.sideBlock ? N.MatPicker.sideBlock(this, w) : ''}</div>
           <div class="note">Išorinių sienų storis ${p.settings.extWall} cm, vidinių ${p.settings.intWall} cm. Konstrukciją galima pasirinkti 3 žingsnyje.</div>`;
       }
