@@ -729,7 +729,21 @@
         const pitch = effPitch(R2, true); // T63: atskiram stogui – tos pačios tipo ribos (vienšlaitis ≤ 22°)
         const shedLow = t2 === 'shed' && DIR_K[R2.dir] != null ? DIR_K[R2.dir] : null;
         const ov = Math.max(0, R2.overhang != null ? +R2.overhang : 30);
-        Object.assign(rec, { pitched: true, basePitch: pitch, ov }, pitched(p, { id: rec.id, inc, exc: upper, abut: li < top ? upper : mainInc.concat(others), abutMode: li < top || !mainPitched ? 'wall' : 'extend', yb: rec.yb, type: t2, pitch, ov, edges: R2.edges, shedLow }));
+        const build = (pc) => pitched(p, { id: rec.id, inc, exc: upper, abut: li < top ? upper : mainInc.concat(others), abutMode: li < top || !mainPitched ? 'wall' : 'extend', yb: rec.yb, type: t2, pitch: pc, ov, edges: R2.edges, shedLow });
+        const zTop = (r0) => Math.max(rec.yb, ...(r0.faces || []).flatMap((f) => f.pts.map((q) => q[2])));
+        let res = build(pitch), pc = pitch;
+        // X (kritikas 31): dalies stogo kraigas – ne aukščiau pagrindinio (−25 cm; priestato šlaitas „neiškyla kaip sparnas“) ir pagal vartotojo „kraigas žemesnis“ (R2.ridgeDrop, cm)
+        const mainTopZ = li === top && mainPitched && main && main.faces && main.faces.length ? Math.max(...main.faces.flatMap((f) => f.pts.map((q) => q[2]))) : null, drop = Math.max(0, +R2.ridgeDrop || 0);
+        for (let it = 0; it < 3; it++) {
+          const z0 = zTop(res); let want = z0 - (it === 0 ? drop : 0);
+          if (mainTopZ != null) want = Math.min(want, mainTopZ - 25);
+          if (!(want < z0 - 1.5 && want > rec.yb + 20)) break;
+          pc = Math.max(5, Math.atan(Math.tan(pc * DEG) * (want - rec.yb) / (z0 - rec.yb)) / DEG);
+          res = build(pc);
+          if (pc <= 5) break;
+        }
+        Object.assign(rec, { pitched: true, basePitch: pitch, ov }, res);
+        if (pc < pitch - 0.05) rec.ridgeAdjusted = { from: pitch, to: +pc.toFixed(1), drop: drop || undefined };
         rec.approx = approxPlan(inc, li < top ? upper : mainInc.concat(others), e2 + ov, 0);
       }
       rec.area0 = inc.reduce((s2, pp) => s2 + G.absArea(pp), 0) / 1e4;
@@ -794,6 +808,24 @@
       }
       out.push(rec);
     }
+    return out;
+  }
+  /** Stogo dengimo kokybė pagal pastato kontūrą (viršutinio aukšto patalpos): { covered (dalis kontūro, kurią dengia šlaitai), overshoot (šlaitų plotas už kontūro + iškyšos / šlaitų plotas), skew (yra ne 90° sienų) }.
+      P (apsaugos.js enforceRoof) gali palikti šlaitinį stogą, kai covered ≥ 0,97 ir overshoot ≤ 0,12 (kritikas 31). Mėginiai kas 25 cm. */
+  function coverage(p) {
+    const top = N.topLevel(p), polys = N.levelPolys(p, top).filter((q) => q.length >= 3), out = { covered: 1, overshoot: 0, skew: false, samples: 0 };
+    if (!polys.length) return out;
+    const m = model(p), faces = []; m.roofs.forEach((r) => (r.faces || []).forEach((f) => { if (f.P2) faces.push(f.P2); })); (m.roofs || []).forEach((r) => (r.slabs || []).forEach((s) => faces.push(s.pts.map((q) => [q[0], q[1]]))));
+    out.skew = polys.some((P) => P.some((a, k) => { const b = P[(k + 1) % P.length], dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]); return dx > 2 && dy > 2; }));
+    const all = [].concat(...polys), bx0 = Math.min(...all.map((q) => q[0])) - 150, bx1 = Math.max(...all.map((q) => q[0])) + 150, by0 = Math.min(...all.map((q) => q[1])) - 150, by1 = Math.max(...all.map((q) => q[1])) + 150, ov = (+((p.roof || {}).overhang) || 0) + (p.settings.extWall || 40) / 2 + 5;
+    const near = (x, y) => polys.some((P) => G.inPoly([x, y], P) || P.some((a, k) => G.proj(a, P[(k + 1) % P.length], [x, y]).d <= ov));
+    let inN = 0, inCov = 0, covN = 0, covOut = 0;
+    for (let x = bx0 + 7; x < bx1; x += 25) for (let y = by0 + 7; y < by1; y += 25) {
+      const inside = polys.some((P) => G.inPoly([x, y], P)), covered = faces.some((P) => G.inPoly([x, y], P));
+      if (inside) { inN++; if (covered) inCov++; }
+      if (covered) { covN++; if (!near(x, y)) covOut++; }
+    }
+    out.samples = inN; out.covered = inN ? inCov / inN : 1; out.overshoot = covN ? covOut / covN : 0;
     return out;
   }
   const exposed = (p, li) => (model(p).exposed || []).filter((e) => li == null || e.level === li);
@@ -1236,7 +1268,7 @@
   N.RoofGeo = {
     MODEL_TYPES, PART_TYPES, FINISHES, EDGE_MODES, DIRS: SIDE_DIR, FALL_PCT, PARAPET_DEF,
     PITCH_RANGE, COVER_MIN, pitchRange, coverMin, effPitch, fitPitch, pitchWarn, pitchWarns,
-    surfaceAt, chimneyTop, model, parts, autoGarage, exposed, exposedRecs, covers, unionOutline, offsetLoop, approxPlan, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, legacyFaces, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
+    surfaceAt, chimneyTop, coverage, model, parts, autoGarage, exposed, exposedRecs, covers, unionOutline, offsetLoop, approxPlan, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, legacyFaces, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
     /** Brėžiniams (drawings.js roofFaces): įrašo stogų paviršius per pateiktas funkcijas. Grąžina true, jei pagrindinis stogas nubraižytas. */
     drawInto(p, h) {
       const m = model(p);

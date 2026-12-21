@@ -152,6 +152,12 @@
         h += `<p class="mu">${esc(sm.n + ' ' + t('modulių') + ' · ' + sm.kW + ' kW · ' + sm.area + ' m²')}${sm.n ? '' : ' – ' + esc(t('tinkamo šlaito nėra'))}</p>`;
       }
     }
+    /* tūrio dalies kraigo aukštis: kraigas žemesnis už įprastą (pvz. šoninis −0,6 m); taip pat kraigas niekada nebūna aukščiau pagrindinio (roofgeo) */
+    if (pitched && sel.id !== 'main') {
+      const RO3 = N.RoofGeo.roofObj(p, sel.id);
+      h += `<label class="f">${esc(t('Kraigas žemesnis už įprastą, cm'))}<input type="number" step="10" min="0" max="300" data-act="ridge-drop" value="${RO3 && RO3.ridgeDrop ? RO3.ridgeDrop : 0}"></label>`;
+      if (rec.rec && rec.rec.ridgeAdjusted) h += `<p class="mu">${esc(t('Nuolydis sumažintas iki') + ' ' + rec.rec.ridgeAdjusted.to + '° (' + t('kraigas ne aukščiau pagrindinio') + ')')}</p>`;
+    }
     /* terasos variantai (≥ 10) ant plokščio stogo */
     if (!pitched && ((N.ROOF_TYPES[rec.type] || {}).flat) && rec.type !== 'terrace' && I.roofs.setDeckVariant) {
       const RO2 = N.RoofGeo.roofObj(p, sel.id), cv = RO2 && RO2.deck && RO2.deck.variant;
@@ -288,6 +294,7 @@
     else if (a === 'att-lvl') ST.att.low = el.value === 'low';
     else if (a === 'att-w') ST.att.w = +el.value || null;
     else if (a === 'att-d') ST.att.d = +el.value || null;
+    else if (a === 'ridge-drop') { const RO = N.RoofGeo.roofObj(p, sel.id); if (RO) { const v = Math.max(0, Math.min(300, +el.value || 0)); if (v) RO.ridgeDrop = v; else delete RO.ridgeDrop; p._rev = (p._rev || 0) + 1; if (N.App && N.App.commit) N.App.commit(); } }
     else return false;
     N.ItemPanel.refresh();
     return true;

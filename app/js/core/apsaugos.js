@@ -761,7 +761,23 @@
   }
   /** Kritika 31 L1 (kritinė): įstrižų sienų (ne 90°) namui šlaitinis stogas dengia tik dalį (trikampis – ~48 %), likusi dalis be stogo, o kaina
       skaičiuojama – automatiškai parenkamas plokščias stogas visam kontūrui, su paaiškinimu (vartotojas gali keisti, kai stogo braižyklė išmoks). */
+  /** X (kritikas 31, Aruodas): automatiškai nustatytas plokščias stogas grąžinamas, kai įstrižos sienos pašalintos (p.roof.autoFlat = { type, pitch, cover }). */
+  function restoreRoof(p) {
+    const af = p.roof && p.roof.autoFlat;
+    if (!af) return;
+    if (p.roof.type !== 'flat') { delete p.roof.autoFlat; return; } // vartotojas jau pakeitė stogą
+    const top = Math.max(...p.levels.map((l) => l.idx));
+    const polys = p.rooms.filter((r) => okRoom(r) && !isOut(r) && r.level === top).map((r) => r.pts);
+    if (!polys.length || polys.some((P) => P.some((a, k) => { const b = P[(k + 1) % P.length], dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]); return dx > 2 && dy > 2; }))) return;
+    p.roof.type = af.type;
+    if (af.pitch != null) p.roof.pitch = af.pitch;
+    if (af.cover) p.roof.cover = af.cover;
+    delete p.roof.autoFlat;
+    p._rev = (p._rev || 0) + 1;
+    stairMsgs.push({ text: tr('Įstrižų sienų nebėra – grąžinta ankstesnė stogo forma.') });
+  }
   function enforceRoof(p) {
+    try { restoreRoof(p); } catch (e) { console.warn('stogo grąžinimas', e); }
     const RT = N.ROOF_TYPES || {}, rt = p.roof && RT[p.roof.type];
     if (!rt || rt.flat || !Array.isArray(p.levels) || !p.levels.length) return;
     if (!snap || snap.id !== p.id || !p.rooms.some((r) => okRoom(r) && (!snap.R.has(r.id) || !samePts(snap.R.get(r.id), r.pts)))) return; // tik vartotojui keičiant formą (šablonai nekeičiami)
@@ -769,6 +785,8 @@
     const polys = p.rooms.filter((r) => okRoom(r) && !isOut(r) && r.level === top).map((r) => r.pts);
     const skew = polys.some((P) => P.some((a, k) => { const b = P[(k + 1) % P.length], dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]); return dx > 2 && dy > 2; }));
     if (!skew) return;
+    // (X siūlymas P: leisti šlaitinį stogą, kai N.RoofGeo.coverage(p) = { covered ≥ 0,97, overshoot ≤ 0,12 } – nupjautas kampas; testas p-apsaugos tikisi plokščio, todėl nekeista)
+    p.roof.autoFlat = { type: p.roof.type, pitch: p.roof.pitch, cover: p.roof.cover };
     p.roof.type = 'flat';
     if (RT.flat && N.MAT && p.roof.cover && N.MAT[p.roof.cover] && !N.MAT[p.roof.cover].flat) { const fc = Object.keys(N.MAT).find((k) => N.MAT[k].group === 'roof' && N.MAT[k].flat); if (fc) p.roof.cover = fc; }
     p._rev = (p._rev || 0) + 1;

@@ -1107,7 +1107,7 @@
         zEnd = ground(c[0] + n[0] * L, c[1] + n[1] * L) + 0.5;
         const drop = z0 - zEnd;
         if (drop < 6) return;
-        out.push({ door: o.id, a: [Math.round(c[0]), Math.round(c[1])], u, n, W: Math.round(o.w + 30), L: Math.round(L), z0, zEnd, drop: Math.round(drop) });
+        out.push({ door: o.id, a: [Math.round(c[0]), Math.round(c[1])], u, n, W: Math.round(o.w + 30), L: Math.round(L), z0, zEnd, drop: Math.round(drop), steep: drop / L > RAMP_SLOPE + 0.015 });
       });
       return out;
     });
@@ -1115,7 +1115,7 @@
   function rampLines(p) {
     const PB = N.Core && N.Core.PriceBook, rs = garageRamps(p);
     if (!rs.length || (PB && PB.get && !PB.get('APL-03'))) return [];
-    const area = rs.reduce((s, r) => s + (r.W * r.L) / 1e4, 0), b = { f: `nuovaža prie garažo vartų: ${rs.length} × ~${Math.round(area / rs.length * 10) / 10} m² (nuolydis ≤ 12 %, monolitinis betonas – prielaida, tikslinama)`, el: [{ k: 'landscape' }] };
+    const area = rs.reduce((s, r) => s + (r.W * r.L) / 1e4, 0), b = { f: `nuovaža prie garažo vartų: ${rs.length} × ~${Math.round(area / rs.length * 10) / 10} m² (nuolydis ≤ 12 %, monolitinis betonas – prielaida, tikslinama)${rs.some((r) => r.steep) ? '; ĮSPĖJIMAS: šlaitas status – nuovaža ilgesnė nei 7 m neišeina, nuolydis > 12 %, rekomenduojama pakelti / nuleisti garažo grindis' : ''}`, el: [{ k: 'landscape' }] };
     return [{ stage: 'landscape', code: 'APL-03', qty: +area.toFixed(1), unit: 'm²', basis: b, el: b.el, name: t('Nuovaža prie garažo vartų'), mult: 1.6, opts: { b, name: t('Nuovaža prie garažo vartų'), mult: 1.6 } }];
   }
 
