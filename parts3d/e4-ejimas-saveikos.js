@@ -182,6 +182,8 @@
       w.vx = w.vy = 0;
       this.dirty = true;
     } else {
+      // sėlinant (Ctrl) trečiu asmeniu kūnas žiūri kameros kryptimi – einama į šoną ir atbulomis (ne apsisukant)
+      if (this._ej && this._ej.sneak && this.camType === 'third') w.body = w.yaw;
       this._ejFT = (this._ejFT || 0) - dt;
       if (this._ejFT <= 0) { this._ejFT = 0.15; this._ejCand = this._ejFind(); }
     }

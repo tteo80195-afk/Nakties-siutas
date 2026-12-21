@@ -133,6 +133,33 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(tw.steps >= 1, 'apsisukant pėdos žengia žingsneliais', tw);
   chk(tw.mx <= 0.262, 'apsisukant pėdos posūkis pasaulyje ≤ 15°/kadrą', tw);
   await settle();
+  // 6c) sėlinimas (Ctrl paspausti ir atleisti): 70 cm/s, būsena sneak; D – žingsnis į šoną, kūnas lieka kameros kryptimi
+  await reset(); await settle();
+  await pg.evaluate(() => { window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ControlLeft', key: 'Control' })); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ControlLeft', key: 'Control' })); });
+  const sn = await pg.evaluate(() => !!(N.App.v3._ej && N.App.v3._ej.sneak));
+  chk(sn, 'Ctrl – sėlinimas įjungtas');
+  r = await sim(['KeyW'], 1.0);
+  chk(r[r.length - 1].g === 'sneak' && Math.abs(r[r.length - 1].spd - 70) < 6, 'sėlinimas ~70 cm/s, būsena sneak', r[r.length - 1]);
+  await settle(); await reset();
+  r = await sim(['KeyD'], 0.8);
+  { const L = r[r.length - 1], dx = L.x - home[0], dy = L.y - home[1], side = -dx * Math.sin(Y0) + dy * Math.cos(Y0);
+    chk(Math.abs(Math.atan2(Math.sin(L.body - Y0), Math.cos(L.body - Y0))) < 0.25 && side > 25, 'sėlinant D – žingsnis į šoną, kūnas nepasisuka', { body: L.body, Y0, side: Math.round(side) }); }
+  await settle();
+  await pg.evaluate(() => { const ej = N.App.v3._ej; ej.sneak = false; });
+  // 6d) pasvirimas į posūkį bėgant lanku
+  await reset();
+  const bk = await pg.evaluate(() => {
+    const v = N.App.v3, w = v.walk; v._hold = true; N.Ejimas.quality = 'med'; w.keys.clear(); w.keys.add('KeyW'); w.keys.add('ShiftLeft'); let mx = 0;
+    for (let i = 0; i < 50; i++) { w.yaw += 0.04; w.lookT = performance.now(); v._walkStep(1 / 60); const f = v._figPre(1 / 60); if (f) v.scene.remove(f); mx = Math.max(mx, Math.abs(v._figS.ejBank || 0)); }
+    w.keys.clear(); for (let i = 0; i < 40; i++) v._walkStep(1 / 60); N.Ejimas.quality = null; v._hold = false; return +mx.toFixed(3);
+  });
+  chk(bk > 0.03, 'bėgant lanku – liemuo pasvyra į posūkį', bk);
+  // 6e) stovint ilgiau – apsidairo (Vidutinė / Aukšta; Žemoje galvos sluoksnių nėra)
+  await reset(); await pg.evaluate(() => { N.Ejimas.quality = 'med'; });
+  r = await sim([], 6);
+  const lk = await pg.evaluate(() => { const S = N.App.v3._figS; return +(Math.abs(S.ejLook || 0)).toFixed(3); });
+  await pg.evaluate(() => { N.Ejimas.quality = null; });
+  chk(lk > 0.08, 'stovint > 3 s – apsidairo (galva pasisuka)', lk);
   // 7) pultelis
   await reset();
   r = await sim([], 0.8, { pad: { axes: [0, -0.35, 0, 0], buttons: [] } });

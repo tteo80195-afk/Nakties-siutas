@@ -14543,7 +14543,7 @@ vec3 NamasAgX( vec3 color ) {
   const FOOT_MAX = 0.15; // pėdos posūkio riba vienam kadrui pasaulio koordinatėmis (rad, ~8,6°; kritiko riba – 15°)
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const _DOWN = new T.Vector3(0, -1, 0), _t = new T.Vector3(), _u = new T.Vector3(), _pole = new T.Vector3(), _el = new T.Vector3(), _v = new T.Vector3();
-  const _q = new T.Quaternion(), _q2 = new T.Quaternion(), _qy = new T.Quaternion(), _Y = new T.Vector3(0, 1, 0), _Z = new T.Vector3(0, 0, 1);
+  const _q = new T.Quaternion(), _q2 = new T.Quaternion(), _qy = new T.Quaternion(), _Y = new T.Vector3(0, 1, 0), _Z = new T.Vector3(0, 0, 1), _X = new T.Vector3(1, 0, 0);
   const _box = new T.Box3(), _c = new T.Vector3();
 
   /** Kokybės lygis figūrai: 'low' | 'med' | 'high' (e3-grafika.js gfxLevel; N.Ejimas.quality – priverstinis, testams). */
@@ -14866,7 +14866,7 @@ vec3 NamasAgX( vec3 color ) {
     else if (S.stair && S.ejVy < -0.04) g = 'stairsDown';
     else if (!input && spd > 12) g = 'stop';
     else if (input && spd < tgt * 0.85 && (S.gait === 'idle' || S.gait === 'start' || S.gait === 'turn' || S.gait === 'stop')) g = 'start';
-    else g = E.gaitOf ? E.gaitOf(spd) : spd < 205 ? 'walk' : 'run';
+    else g = w.gait === 'sneak' && spd < 110 ? 'sneak' : E.gaitOf ? E.gaitOf(spd) : spd < 205 ? 'walk' : 'run';
     if (g !== S.gait) { S.log.push([g, Math.round(S.time * 1000) / 1000]); if (S.log.length > 40) S.log.shift(); S.gait = g; S.gaitT = 0; } else S.gaitT += dt;
     // --- žingsnių įvykiai (pėda nusileido) ---
     for (let i = 0; i < 2; i++) {
@@ -14905,11 +14905,16 @@ vec3 NamasAgX( vec3 color ) {
     S.ejSp0 = sp; S.ejAcc = (S.ejAcc || 0) + (a0 - (S.ejAcc || 0)) * Math.min(1, dt * 15);
     const ac = S.ejAcc;
     const lw = 0.22 * clamp((sp - 200) / 180, 0, 1) + 0.07 * clamp(ac / 1500, 0, 1) - 0.13 * clamp(-ac / 1000, 0, 1) * clamp(sp / 100, 0, 1)
-      + (g === 'stairsUp' ? 0.09 : g === 'stairsDown' ? -0.04 : 0); // lipant aukštyn – į priekį, žemyn – kiek atsilošia
+      + (g === 'stairsUp' ? 0.09 : g === 'stairsDown' ? -0.04 : 0) // lipant aukštyn – į priekį, žemyn – kiek atsilošia
+      + (this._ej && this._ej.sneak ? 0.32 : 0); // sėlinant – palinkęs
     S.ejLean = (S.ejLean || 0) + (lw - (S.ejLean || 0)) * Math.min(1, dt * 8);
-    if (Math.abs(S.ejLean) > 0.003) {
+    // pasvirimas į posūkį (bėgant / einant lanku): apie išilginę ašį, kaip e2 dubens leanR
+    const bank = clamp(((S.turn || 0) * sp) / 100 * 0.05, -0.16, 0.16);
+    S.ejBank = (S.ejBank || 0) + (bank - (S.ejBank || 0)) * Math.min(1, dt * 6);
+    if (Math.abs(S.ejLean) > 0.003 || Math.abs(S.ejBank) > 0.003) {
       const piv = bones[1].position;
       _q.setFromAxisAngle(_Z, -S.ejLean);
+      if (Math.abs(S.ejBank) > 0.003) { _q2.setFromAxisAngle(_X, S.ejBank); _q.premultiply(_q2); }
       for (const bi of [2, 3, 4, 5, 6, 7]) {
         const bn = bones[bi];
         bn.position.sub(piv).applyQuaternion(_q).add(piv);
@@ -14966,7 +14971,11 @@ vec3 NamasAgX( vec3 color ) {
     const lead = g === 'turn' ? clamp(S.turn * 0.12, -0.35, 0.35) : 0;
     S.lead += (lead - S.lead) * Math.min(1, dt * 10);
     if (Math.abs(S.lead) > 0.002) { _qy.setFromAxisAngle(_Y, -S.lead); hb.quaternion.premultiply(_qy); }
-    const pitch = g === 'stairsDown' ? -0.3 : g === 'stairsUp' ? -0.12 : 0;
+    // stovint ilgiau (> 3 s) – lėtai apsidairo (kaip žaidimuose), sėlinant – galva pakelta (kompensuoja palinkimą)
+    const look = g === 'idle' && S.still > 3 ? 0.45 * Math.sin((Math.PI * 2 * (S.still - 3)) / 9) * clamp((S.still - 3) / 1.5, 0, 1) : 0;
+    S.ejLook = (S.ejLook || 0) + (look - (S.ejLook || 0)) * Math.min(1, dt * 3);
+    if (Math.abs(S.ejLook) > 0.002) { _qy.setFromAxisAngle(_Y, S.ejLook); hb.quaternion.premultiply(_qy); }
+    const pitch = g === 'stairsDown' ? -0.3 : g === 'stairsUp' ? -0.12 : this._ej && this._ej.sneak ? 0.22 : 0;
     S.hp = (S.hp || 0) + (pitch - (S.hp || 0)) * Math.min(1, dt * 5);
     if (Math.abs(S.hp) > 0.002) { _q.setFromAxisAngle(_Z, S.hp); hb.quaternion.multiply(_q); }
     // Aukšta: smulkus kvėpavimo pečių kilimas stovint
@@ -15696,6 +15705,8 @@ vec3 NamasAgX( vec3 color ) {
       w.vx = w.vy = 0;
       this.dirty = true;
     } else {
+      // sėlinant (Ctrl) trečiu asmeniu kūnas žiūri kameros kryptimi – einama į šoną ir atbulomis (ne apsisukant)
+      if (this._ej && this._ej.sneak && this.camType === 'third') w.body = w.yaw;
       this._ejFT = (this._ejFT || 0) - dt;
       if (this._ejFT <= 0) { this._ejFT = 0.15; this._ejCand = this._ejFind(); }
     }
@@ -15803,7 +15814,8 @@ vec3 NamasAgX( vec3 color ) {
  *    (trečiu asmeniu stovint ir norint eiti > 100° nuo kūno krypties – pirma pasisukama ≤ 0,3 s, tik tada einama);
  *  - this._walkGait(run, L) → { v, a }: greitis (cm/s) ir pagreitis (cm/s²) pagal eiseną; w.dec – stabdymas paleidus.
  * Eisenos (cm/s): lėtas ėjimas 75, ėjimas 150, risnojimas 260, bėgimas 420. Įsibėgėjama ir sustojama per ~0,22–0,26 s.
- * Klaviatūra: WASD (P), Shift – bėgimas, dukart W (laikant) – risnojimas, C – lėto ėjimo jungiklis, M – garsas.
+ * Klaviatūra: WASD (P), Shift – bėgimas, dukart W (laikant) – risnojimas, C – lėto ėjimo jungiklis, Ctrl (paspausti ir atleisti) –
+ * sėlinimas (70 cm/s, kūnas žiūri kameros kryptimi – žingsniai į šoną ir atbulomis), M – garsas.
  * Pultelis (Gamepad API, standartinis išdėstymas): kairė lazdelė – eiti (mažai – lėtai, vidutiniškai – ėjimas, iki galo –
  * risnojimas), dešinė lazdelė – dairytis, A / L3 / RT – bėgti, X / Y – durys (kaip E), B – lėto ėjimo jungiklis.
  * N.Ejimas – bendra vieta (greičiai, eisenos pavadinimas pagal greitį), naudoja e4-ejimas-figura.js ir testai. */
@@ -15815,12 +15827,12 @@ vec3 NamasAgX( vec3 color ) {
   const E = (N.Ejimas = N.Ejimas || {});
 
   /** Eisenos: greitis v (cm/s), įsibėgėjimo laikas ta (s) iki to greičio iš vietos. */
-  const GAIT = { slow: { v: 75, ta: 0.2 }, walk: { v: 150, ta: 0.22 }, jog: { v: 260, ta: 0.24 }, run: { v: 420, ta: 0.26 } };
+  const GAIT = { sneak: { v: 70, ta: 0.25 }, slow: { v: 75, ta: 0.2 }, walk: { v: 150, ta: 0.22 }, jog: { v: 260, ta: 0.24 }, run: { v: 420, ta: 0.26 } };
   E.GAIT = GAIT;
   E.STOP_T = 0.22; // sustojimo trukmė (s) iš bet kokio greičio
   /** Eisenos pavadinimas pagal greitį (cm/s) – figūros animacijai ir testams. */
   E.gaitOf = function (spd) { return spd < 110 ? 'slow' : spd < 205 ? 'walk' : spd < 335 ? 'jog' : 'run'; };
-  E.NAMES = { idle: 'Stovi', slow: 'Lėtas ėjimas', walk: 'Ėjimas', jog: 'Risnojimas', run: 'Bėgimas', turn: 'Apsisukimas', start: 'Pradeda eiti', stop: 'Sustoja', stairsUp: 'Lipa aukštyn', stairsDown: 'Lipa žemyn' };
+  E.NAMES = { sneak: 'Sėlinimas', idle: 'Stovi', slow: 'Lėtas ėjimas', walk: 'Ėjimas', jog: 'Risnojimas', run: 'Bėgimas', turn: 'Apsisukimas', start: 'Pradeda eiti', stop: 'Sustoja', stairsUp: 'Lipa aukštyn', stairsDown: 'Lipa žemyn' };
 
   const DZ = 0.18; // lazdelės negyvoji zona
   const HELD = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown'];
@@ -15851,12 +15863,19 @@ vec3 NamasAgX( vec3 color ) {
         if (this.mode !== 'walk') return;
         const tg = e.target && e.target.tagName;
         if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+        // Ctrl paspaudus ir atleidus (be kito klavišo) – sėlinimas įj. / išj. (Ctrl nelaikomas: Ctrl+W uždarytų naršyklės kortelę)
+        if (e.code === 'ControlLeft' || e.code === 'ControlRight') { if (!e.repeat) ej.ctrlT = performance.now(); }
+        else ej.ctrlT = 0;
         if (e.code === 'KeyW' && !e.repeat) { const now = performance.now(); if (now - ej.wT < 320) ej.jog = true; ej.wT = now; }
         else if (e.code === 'KeyC' && !e.repeat && !e.ctrlKey && !e.metaKey) { ej.slow = !ej.slow; ej.jog = false; }
         else if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && N.EjimasGarsai) N.EjimasGarsai.toggle();
         if (N.EjimasGarsai) N.EjimasGarsai.wake();
       },
-      ku: (e) => { if (e.code === 'KeyW') ej.jog = false; },
+      ku: (e) => {
+        if (e.code === 'KeyW') ej.jog = false;
+        if ((e.code === 'ControlLeft' || e.code === 'ControlRight') && ej.ctrlT && performance.now() - ej.ctrlT < 450 && this.mode === 'walk') { ej.sneak = !ej.sneak; ej.slow = false; ej.jog = false; }
+        if (e.code === 'ControlLeft' || e.code === 'ControlRight') ej.ctrlT = 0;
+      },
     };
     window.addEventListener('keydown', ej.h.kd);
     window.addEventListener('keyup', ej.h.ku);
@@ -15892,7 +15911,7 @@ vec3 NamasAgX( vec3 color ) {
     ej.pivot = false;
     // trumpas paspaudimas (klavišas jau atleistas, U6) – be apsisukimo, iškart žingsnis
     const held = ej.padMag > 0 || HELD.some((k) => w.keys.has(k));
-    if ((f || s) && held && this.camType === 'third' && (w.spd || 0) < 30) {
+    if ((f || s) && held && !ej.sneak && this.camType === 'third' && (w.spd || 0) < 30) {
       const fx = Math.cos(w.yaw), fy = Math.sin(w.yaw);
       const want = Math.atan2(fy * f + fx * s, fx * f - fy * s);
       const body = w.body != null ? w.body : w.yaw, da = adiff(want, body);
@@ -15913,9 +15932,9 @@ vec3 NamasAgX( vec3 color ) {
   P._walkGait = function (run, L) {
     const ej = this._ejInit(), w = this.walk;
     let g;
-    if (run || ej.padRun) g = 'run';
+    if (run || ej.padRun) { g = 'run'; ej.sneak = false; }
     else if (ej.padMag > 0) g = ej.padMag < 0.45 ? 'slow' : ej.padMag < 0.88 ? (ej.slow ? 'slow' : 'walk') : ej.slow ? 'walk' : 'jog';
-    else g = ej.slow ? 'slow' : ej.jog ? 'jog' : 'walk';
+    else g = ej.sneak ? 'sneak' : ej.slow ? 'slow' : ej.jog ? 'jog' : 'walk';
     const G = GAIT[g];
     _gt.g = g; _gt.v = G.v; _gt.a = G.v / G.ta;
     w.dec = Math.max(300, Math.max(G.v, Math.hypot(w.vx || 0, w.vy || 0)) / E.STOP_T);
