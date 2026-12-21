@@ -54,3 +54,17 @@ Kaip: kamera lauke – nepiešiami vidaus daiktai toli nuo kamerai atsuktų lang
 | Žiemos vakaras | [282 / 165k](po/orai-ziema-vakaras-orbita.jpg) · Ž [140 / 97k](po/orai-ziema-vakaras-orbita-low.jpg) | [131 / 114k](po/orai-ziema-vakaras-takas.jpg) · Ž [79 / 86k](po/orai-ziema-vakaras-takas-low.jpg) | [85 / 102k](po/orai-ziema-vakaras-i-saule.jpg) · Ž [49 / 79k](po/orai-ziema-vakaras-i-saule-low.jpg) | [475 / 355k](po/orai-ziema-vakaras-vidus.jpg) |
 
 Žema: be lietaus / snaigių dalelių, be lašų / šerkšno languose ir varveklių; dangus, apšvietimas, šlapumas ir sniegas (stogai, žemė, dangos – iškepti tinklai) – yra. Giedra = ankstesnė būsena (palyginimui „prieš“).
+
+## Ratas po 6833 (horizontas, kaimynų stiliai, pusnys): prieš = 6833c970, po = šis ratas; Vidutinė, draw calls / trikampiai
+| Kadras | Prieš | Po |
+|---|---|---|
+| Giedra – 3/4 | [280 / 236k](pries-r10/orai-giedra-orbita.jpg) | [281 / 238k](po/orai-giedra-orbita.jpg) |
+| Giedra – Sodo takas | [130 / 192k](pries-r10/orai-giedra-takas.jpg) | [130 / 193k](po/orai-giedra-takas.jpg) |
+| Giedra – Į saulę / horizontas | [85 / 190k](pries-r10/orai-giedra-i-saule.jpg) | [85 / 191k](po/orai-giedra-i-saule.jpg) |
+| Giedra – Vidus | [482 / 442k](pries-r10/orai-giedra-vidus.jpg) | [482 / 440k](po/orai-giedra-vidus.jpg) |
+| Žiema – 3/4 | [276 / 164k](pries-r10/orai-ziema-orbita.jpg) | [276 / 162k](po/orai-ziema-orbita.jpg) |
+| Žiema – Sodo takas | [126 / 114k](pries-r10/orai-ziema-takas.jpg) | [125 / 111k](po/orai-ziema-takas.jpg) |
+| Žiema – Į saulę / horizontas | [80 / 113k](pries-r10/orai-ziema-i-saule.jpg) | [79 / 110k](po/orai-ziema-i-saule.jpg) |
+| Žiema – Vidus | [477 / 366k](pries-r10/orai-ziema-vidus.jpg) | [477 / 358k](po/orai-ziema-vidus.jpg) |
+
+Kaimynų stiliai (klasikinis / modernus / mansardinis, spalvos per viršūnių spalvas): [kaimynai-stiliai-vid.jpg](po/kaimynai-stiliai-vid.jpg). Horizontas – miško siena (1 kvietimas); pusnys palei nuvalytą taką ir be kuokštų sniege; varvekliai po stogų kraštais (latakų linija).

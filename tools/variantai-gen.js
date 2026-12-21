@@ -256,6 +256,7 @@ function frameSpalvos() {
   ['ceiling-light', 'pendant', 'spotlight', 'wall-light', 'track-light', 'chandelier', 'lamp-floor', 'lamp-table'].forEach((k) => add('sviestuvai', k, 3, 'Šviestuvas'));
   ['rug', 'rug-runner', 'curtain', 'mirror-floor', 'plant-small', 'art', 'art-wide', 'art-set', 'shelf-deco'].forEach((k) => add('dekoras', k, 4, 'Dekoras'));
   ['fridge', 'fridge-side', 'wine-cooler', 'KAT-VIR-043', 'KAT-VIR-045', 'KAT-VIR-047', 'KAT-VIR-039', 'KAT-VIR-040', 'KAT-VIR-049', 'KAT-VIR-050', 'KAT-VIR-052', 'KAT-VIR-054'].forEach((k) => add('virtuves-priedai', k, 2, 'Virtuvės technika', true));
+  ['heatpump-in'].forEach((k) => add('sildymas', k, 3, 'Šilumos siurblys / katilas (vidinis blokas)'));
   ['toilet', 'toilet-floor', 'bidet', 'sink', 'sink2', 'shower', 'shower-walkin', 'bathtub', 'bath-free', 'bath-corner'].forEach((k) => add('vonios', k, 3, 'Vonios įranga'));
 })();
 

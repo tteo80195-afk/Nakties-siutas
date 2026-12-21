@@ -31,6 +31,7 @@
 .statyb .st-tabs button{white-space:nowrap;flex:1 1 auto}
 .statyb .st-act{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
 .statyb .st-flag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:600;background:#fff3cd;color:#7a5200;border:1px solid #e6c976;white-space:nowrap}
+.statyb tr.qc-done td:first-child span{color:var(--mut)}.statyb [data-qc-t] td{vertical-align:top}
 .statyb .st-flag.ok{background:#e6f4ea;color:#1b6b33;border-color:#a9d6b5}
 .statyb .st-flag.bad{background:#fde8e6;color:#a3221a;border-color:#eab0aa}
 .statyb details{margin:6px 0}.statyb summary{cursor:pointer}
