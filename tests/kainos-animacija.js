@@ -139,6 +139,22 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
   chk(g4.every((x) => x.stages >= 12 && !x.still.length && !x.err), 'G4: kiekviename etape (3 momentai) kas nors juda – technika / aura figūros su įrankiais', g4.map((x) => ({ id: x.id, stages: x.stages, still: x.still, err: x.err })));
   chk(g4[0].seen.dust > 0 && g4[0].seen.spark > 0 && g4[0].seen.splash > 0 && g4[0].seen.puff > 0, 'G4: dalelės – dulkės, žiežirbos, betono purslai ir plytų dulkelės atsiranda', g4[0].seen);
   chk(['mason', 'hammer', 'carry', 'weld', 'paint', 'plaster', 'screed'].every((r) => g4[0].roles.includes(r)), 'G4: aura figūros dirba skirtingus darbus (mūrininkas, plaktukas, nešimas, suvirinimas, dažymas, tinkavimas, lyginamasis)', g4[0].roles);
+  // G4: 3 animacijos kokybės lygiai – mažesnė kokybė = mažiau dalelių ir dirbančiųjų; mygtukai Statybos skydelyje; kranas kelia santvarą (stogo etape)
+  const q3 = await pg.evaluate(() => {
+    const A = N.App, v = A.v3, plan = N.Schedule.animPlan(A.p.sim); A.p.sim.status = 'paused';
+    const roof = plan.find((s) => /roof/.test(s.kind || (s.anim && s.anim.kind) || '')) || plan[4];
+    const out = {};
+    [0, 1, 2].forEach((q) => {
+      v.setBuildQuality(q);
+      const day = (roof.t0 + roof.t1) / 2; A.p.sim.day = day; A.applyStage(); v._bStep(true);
+      let now = performance.now(); for (let k = 0; k < 80; k++) { now += 50; v._bMove(day, now); }
+      let live = 0; Object.keys(v._bFxS).forEach((k) => { const S = v._bFxS[k]; for (let j = 0; j < S.n; j++) if (S.ag[j] < 1) live++; });
+      out[q] = { workers: (v._bItems || []).filter((it) => it.role).length, live, aura: (v._bItems || []).some((it) => it.role && it.m.children[0].children.length > 5) };
+    });
+    v.setBuildQuality(2);
+    return { out, btn: !!document.querySelector('[data-bq]') };
+  });
+  chk(q3.out[0].workers <= 2 && q3.out[1].workers <= 4 && q3.out[0].workers <= q3.out[2].workers && q3.out[0].live <= q3.out[2].live, 'G4: 3 kokybės lygiai – maža kokybė turi mažiau dirbančiųjų ir dalelių', q3.out);
   // 10 etaloninių namų (P, data/etalonai-10): animacija per visą laiką be klaidų, namas telpa į kadrą (tikslus kadravimas _bFit: gabaritinės dėžės kampai matomoje dalyje)
   const E10 = path.join(__dirname, '..', 'data', 'etalonai-10');
   const e10 = fs.existsSync(E10) ? fs.readdirSync(E10).filter((f) => /^\d\d-.*\.json$/.test(f) && !/saltiniai|fiksuota/.test(f)) : [];

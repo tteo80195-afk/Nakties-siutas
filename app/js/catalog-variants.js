@@ -128,7 +128,11 @@
      tos pačios eilutės kaip sąmatoje ir virtuvės planuotojuje (tests/viena-kaina.js). */
   N.catalogQuote = (cat, opt) => {
     const it = Object.assign({ id: '§quote', level: 0, x: 0, y: 0, rot: 0 }, opt || {}, { cat });
-    return N.Core.itemQuote((N.App && N.App.p) || null, it);
+    const q = N.Core.itemQuote((N.App && N.App.p) || null, it);
+    // laiptai kataloge: kaina apskaičiuojama pagal aukštį projekte – be projekto rodoma kainyno komplekto kaina (A18)
+    const d = F[cat];
+    if (!(q > 0) && d && d.stairs && d.price && N.unitPrice) { const u = N.unitPrice(d.price, d.mult); return u && u.t ? u.t : q; }
+    return q;
   };
 
   /** Įrašo pavadinimas: jei daikto pavadinime yra matmenys (pvz., „Dvigulė lova 160×200“) – jie pakeičiami dydžio pavadinimu. */

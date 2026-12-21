@@ -4,10 +4,10 @@ Matuota programiniame WebGL (SwiftShader, be vaizdo plokštės) – skaičiai ro
 
 | Lygis | FPS einant | Piešimo kvietimai | Trikampiai |
 |---|---|---|---|
-| Žema | 3.3 | 287 | 97248 |
-| Vidutinė | 1.6 | 330 | 135248 |
-| Aukšta | 1.8 | 330 | 135248 |
+| Žema | 3 | 290 | 99160 |
+| Vidutinė | 1.4 | 330 | 135180 |
+| Aukšta | 1.6 | 330 | 135180 |
 
-Automatinis mažinimas (dirbtinai lėtas kadras 30 ms): high → med → low per 7.2 s.
+Automatinis mažinimas (dirbtinai lėtas kadras 30 ms): high → med → low per 8.2 s.
 
-LOD iš toli: Žema nepiešia 30 iš 229 daiktų.
+LOD iš toli: Žema nepiešia 30 iš 230 daiktų.

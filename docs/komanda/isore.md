@@ -20,6 +20,7 @@ Vertimai (EN): `app/js/i18n-en-isore.js`.
 
 ## Būsena
 
+- **2026-12-21 SPRINTAS (14:30 galutinis):** sulieta `naktis-cedreo`. **S3 z-fighting 0:** cokolio galai T sandūrose 0,5 cm į vidų (`b-build.js` 1 eilutė, → P); `isore-sluoksniai` dabar tikrina ir cokolį / sienas / perdangas – 0 porų visuose 29 šablonuose (liko ne mano: `env-neighbors` – GRAFIKA LAUKAS; A grindjuostė `/ ⟷ shell` ×16, 7 cm juostelė garažo vartų angoje – → A).
 - **2026-12-21 (grafikos darbas, 1 dalis: G3, G4, G5 + G2 patikra):** 
   - **G4 Z-fighting:** detektorius `tools/isore-zfight.js` + testas `tests/isore-sluoksniai.js` (29 šablonų, 3D scenoje ieško koplanarių persidengiančių matomų trikampių su skirtingomis medžiagomis; poligono poslinkis laikomas išspręsta). Prieš: 70–470 porų šablone; dabar – 0 X pusėje. Taisyta: frontonas 0,8 cm į išorę + polygonOffset; kraigo kepurės, siūlės, apskardos, slėniai, latakai, dangos eilės – polygonOffset (`ovl()`); parapetai ir plokščių šonai 0,3 cm į vidų; fasado gabalų užlaida tik horizontaliai (`b-build.js` 1 eilutė – žr. → P).
   - **G3 turėklai:** `tests/isore-turekliai.js` (46 ✓): balkono turėklai visiems stiliams (stiklas/plienas/mediena/trosai) – rankena lygi, stulpeliai neišlenda, galuose atrama, prie sienos turėklo nėra. Rasta ir ištaisyta: įėjimo laiptų turėklo stulpeliai buvo ~8 cm trumpesni už rankeną (kybojo) – `i-site.js` 1 eilutė (→ L).
