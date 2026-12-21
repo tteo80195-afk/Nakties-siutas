@@ -1895,7 +1895,7 @@
     const lk = key + '|lo';
     let lo = ITEM_CACHE.get(lk);
     if (!lo) {
-      const low = buildParts(def, it, w, d, h, col, rise, true), mg = hi.length > 1 ? mergeFar(low) : null;
+      const low = buildParts(def, it, w, d, h, col, rise, true), mg = hi.length > 1 && !def.noFarMerge ? mergeFar(low) : null; // def.noFarMerge (APLINKA): dideli sklypo „herojai“ (baseinas, tvenkinys…) toli nesujungiami į plokščią tinklą
       if (mg) lo = [mg]; // vienas tinklas; likusios dalys toli nepiešiamos (žr. lodWrite: dropFar)
       else if (low.length !== hi.length) lo = hi;
       else lo = low.map((q, i) => (q.geo.attributes.position.count >= hi[i].geo.attributes.position.count ? hi[i] : q));

@@ -83,8 +83,10 @@
   /* ================= 8) VAIKŲ AIKŠTELĖ (smėlio dėžė, čiuožykla, namelis, sūpuoklės) ================= */
   function playground(g, w, d, h, c, c2, form) {
     const R = rng(17), hw = w / 2, hd = d / 2, wm = wood('#b98452', 'pg'), wm2 = wood('#8a5b3a', 'pg2'), col = mat(c, { roughness: 0.45 }), col2 = mat(lighten(c, -0.25), { roughness: 0.5 }), post = 0.09;
-    // bokštas (kairėje), platforma 1,2 m
     const tx = -hw + 0.8, tz = -hd + 0.8, th = 1.2, tw = 1.2;
+    const tower = form !== 2, slide = form === 0 || form === 1, sandbox = form !== 3, swing = form === 0 || form === 2;
+    if (tower) {
+    // bokštas (kairėje), platforma 1,2 m
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) rb(g, wm, post, 2.2, post, tx + sx * tw / 2, 0, tz + sz * tw / 2, 0, 0, 0.012);
     for (let i = 0; i < 7; i++) rb(g, wm2, tw - 0.02, 0.025, 0.15, tx, th - 0.025, tz - tw / 2 + 0.1 + i * 0.16, 0, 0, 0.006); // grindys
     for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) rb(g, wm, 0.025, 0.09, tw, tx + sx * tw / 2, th + 0.1 + i * 0.1, tz, 0, 0, 0.006);
@@ -93,24 +95,50 @@
     for (const s of [-1, 1]) { const r = rb(g, col, tw + 0.3, 0.03, 0.78, tx, 2.2, tz + s * 0.32, 0, 0, 0.012); r.rotation.x = s * 0.52; r.position.y = 2.17; } rb(g, col2, tw + 0.32, 0.05, 0.08, tx, 2.34, tz, 0, 0, 0.02);
     // kopėčios ir laipiojimo tinklas
     for (let i = 0; i < 5; i++) { const rg = add(g, new T.CylinderGeometry(0.014, 0.014, 0.5, 8), wm2, true); rg.rotation.z = Math.PI / 2; rg.position.set(tx, 0.2 + i * 0.22, tz + tw / 2 + 0.18 - i * 0.02); } for (const s of [-1, 1]) { const ra = CY(g, wm, tx + s * 0.28, 0, tz + tw / 2 + 0.2, 0.025, 1.3, 6); ra.rotation.x = -0.12; }
+    }
+    if (tower && slide) {
     // čiuožykla: lenktas kelias + šoniniai bortai
     const sp = [new T.Vector3(tx + tw / 2, th + 0.05, tz), new T.Vector3(tx + tw / 2 + 0.5, th - 0.05, tz), new T.Vector3(tx + tw / 2 + 1.2, th - 0.65, tz), new T.Vector3(tx + tw / 2 + 2.0, 0.1, tz)], cv = new T.CatmullRomCurve3(sp), nn = 24, pos = [], idx = [], uvs = [], nor = [];
     for (let i = 0; i <= nn; i++) { const p = cv.getPointAt(i / nn); for (const dz of [-0.26, 0.26]) { pos.push(p.x, p.y, p.z + dz); uvs.push(dz > 0 ? 1 : 0, i / nn); nor.push(0, 1, 0); } if (i < nn) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
     const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); sg.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2)); sg.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); sg.setIndex(idx); sg.computeVertexNormals(); const sl = add(g, sg, mat('#d7dde0', { roughness: 0.2, metalness: 0.3, side: T.DoubleSide }), true);
     for (const dz of [-0.27, 0.27]) { const pts = sp.map((q) => new T.Vector3(q.x, q.y + 0.06, q.z + dz)); add(g, new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, 0.03, 6, false), col, true); }
+    }
+    if (sandbox) {
     // smėlio dėžė
     const sx0 = hw - 1.0, sz0 = -hd + 0.9, sb = 1.6; for (const [x, z, ww, dd] of [[sx0, sz0 - sb / 2, sb, 0.08], [sx0, sz0 + sb / 2, sb, 0.08], [sx0 - sb / 2, sz0, 0.08, sb], [sx0 + sb / 2, sz0, 0.08, sb]]) rb(g, wm, ww, 0.26, dd, x, 0, z, 0, 0, 0.012);
     const snd = P.noiseMat('#d9c692', 'sand', { seed: 41, blobs: 5, k: 1.6, r0: 0.95, rk: 0.05 }); const sd = new T.Mesh(new T.PlaneGeometry(sb - 0.1, sb - 0.1), snd); sd.rotation.x = -Math.PI / 2; sd.position.set(sx0, 0.2, sz0); sd.receiveShadow = true; g.add(sd); for (let i = 0; i < 6; i++) P.rock(g, snd, sx0 + (R(i) - 0.5) * 1.0, 0.18, sz0 + (R(i + 9) - 0.5) * 1.0, 0.08 + R(i + 3) * 0.1, 1100 + i, 0.5, 0);
     const bucket = add(g, new T.CylinderGeometry(0.08, 0.06, 0.12, 12), mat('#e4552a', { roughness: 0.5 }, 'med'), true); bucket.position.set(sx0 + 0.3, 0.27, sz0 + 0.2); const spd = B(g, mat('#2f6fb4', { roughness: 0.5 }, 'med'), sx0 - 0.4, 0.2, sz0 - 0.2, sx0 - 0.15, 0.215, sz0 - 0.1); spd.rotation.y = 0.5;
+    }
+    if (swing) {
     // sūpuoklės (dešinėje, priekyje)
     const bx = hw - 1.2, bz = hd - 0.7, sw = 1.9, bh = 2.1; for (const s of [-1, 1]) for (const z of [-1, 1]) { const lg = CY(g, wm, bx + s * (sw / 2 - 0.05), 0, bz + z * 0.5, 0.045, bh, 8); lg.rotation.z = s * 0.1; lg.rotation.x = -z * 0.1; lg.position.x += s * 0.0; }
     const bm = add(g, new T.CylinderGeometry(0.05, 0.05, sw + 0.3, 10), wm2, true); bm.rotation.z = Math.PI / 2; bm.position.set(bx, bh - 0.04, bz);
     for (let i = 0; i < 2; i++) { const x = bx - 0.45 + i * 0.9; for (const s of [-1, 1]) add(g, new T.CylinderGeometry(0.006, 0.006, bh - 0.55, 5), steelM(), false).position.set(x + s * 0.2, bh - 0.04 - (bh - 0.55) / 2, bz); rb(g, mat(i ? '#2f6fb4' : '#e4552a', { roughness: 0.6 }), 0.46, 0.04, 0.2, x, 0.44, bz, 0, 0, 0.015); }
+    }
+    if (tower && (form === 1 || form === 3)) { // laipiojimo siena su spalvotais griebtuvais (ant bokšto šono) ir kopėtėlėmis
+      const wp = rb(g, wood('#c9a070', 'cw'), 0.04, 1.25, 1.1, tx - tw / 2 - 0.2, 0, tz, 0, 0, 0.01); wp.rotation.z = 0.16; wp.position.y = 0.0; for (let i = 0; i < 18; i++) { const hold = add(g, new T.SphereGeometry(0.035, 8, 6), mat(['#e4552a', '#2f6fb4', '#e8c42a', '#3fa35a', '#c44a8a'][i % 5], { roughness: 0.5 }, 'med'), false); hold.position.set(tx - tw / 2 - 0.2 - 0.1 - (0.0), 0.15 + (i % 6) * 0.19, tz - 0.45 + ((i * 5) % 7) * 0.15); hold.scale.set(1.4, 1, 1); }
+      const rp = mat('#c9a35a', { roughness: 0.9 }); for (const dz of [-0.45, 0.45]) { const ro = add(g, new T.CylinderGeometry(0.014, 0.014, th + 0.9, 6), rp, false); ro.position.set(tx - tw / 2 - 0.05, (th + 0.9) / 2 - 0.0, tz + dz); }
+    }
+    if (form === 3) { // lynų tinklas + pusiausvyros rąstas
+      const rp = mat('#c9a35a', { roughness: 0.9 }); for (let i = 0; i < 6; i++) { const a = add(g, new T.CylinderGeometry(0.012, 0.012, 1.2, 6), rp, false); a.position.set(tx + tw / 2 + 0.2 + i * 0.0, 0.6, tz - 0.55 + i * 0.22); a.rotation.z = -0.35; a.position.x = tx + tw / 2 + 0.55; } for (let j = 0; j < 5; j++) { const b2 = add(g, new T.CylinderGeometry(0.012, 0.012, 1.2, 6), rp, false); b2.rotation.x = Math.PI / 2; b2.position.set(tx + tw / 2 + 0.55 - j * 0.07, 0.2 + j * 0.22, tz); b2.rotation.z = 0; }
+      for (let i = 0; i < 4; i++) { const lg = add(g, new T.CylinderGeometry(0.1, 0.1, 2.2, 12), wood('#8a6a46', 'bal'), true); lg.rotation.z = Math.PI / 2; lg.position.set(hw - 1.4, 0.12 + i * 0.0, hd - 0.7 - i * 0.4); }
+    }
+    if (form === 2) { // žaidimų namelis
+      const hx = -hw + 1.0, hz = -hd + 1.0, W = 1.5, Dp = 1.2, Hh = 1.2, pm = wood('#b98452', 'ph'), pm2 = wood('#8a5b3a', 'ph2');
+      for (let i = 0; i < 10; i++) { const x = hx - W / 2 + (W * (i + 0.5)) / 10; B(g, pm2, x - 0.075, 0.05, hz + Dp / 2 - 0.01, x + 0.075, Hh, hz + Dp / 2 + 0.02); B(g, pm2, x - 0.075, 0.05, hz - Dp / 2 - 0.02, x + 0.075, Hh, hz - Dp / 2 + 0.01); }
+      for (let i = 0; i < 8; i++) { const z = hz - Dp / 2 + (Dp * (i + 0.5)) / 8; B(g, pm2, hx - W / 2 - 0.02, 0.05, z - 0.075, hx - W / 2 + 0.01, Hh, z + 0.075); B(g, pm2, hx + W / 2 - 0.01, 0.05, z - 0.075, hx + W / 2 + 0.02, Hh, z + 0.075); }
+      for (const s of [-1, 1]) { const r = rb(g, mat(c, { roughness: 0.5 }), W + 0.3, 0.035, 0.85, hx, Hh + 0.22, hz + s * 0.33, 0, 0, 0.012); r.rotation.x = s * 0.55; } rb(g, mat(lighten(c, -0.25), { roughness: 0.5 }), W + 0.32, 0.05, 0.08, hx, Hh + 0.5, hz, 0, 0, 0.02);
+      B(g, wood('#7a5636', 'phd'), hx - 0.2, 0.05, hz + Dp / 2 + 0.01, hx + 0.2, 0.95, hz + Dp / 2 + 0.04); add(g, new T.BoxGeometry(0.34, 0.3, 0.01), Y.glass(), false).position.set(hx + W / 2 + 0.025, 0.7, hz); rb(g, wood('#7a5636', 'phb'), 0.14, 0.1, 0.5, hx + W / 2 + 0.1, 0.5, hz, 0, 0, 0.01);
+      P.cardCloud(g, hx + W / 2 + 0.1, 0.62, hz, 0.1, 0.07, 0.25, 10, 0.1, P.foliageMat('#4d7f36'), 1210); const bn = rb(g, wood('#8a5b3a', 'phbn'), 0.9, 0.05, 0.35, hx, 0.4, hz + Dp / 2 + 0.55, 0, 0, 0.01);
+    }
+    if (form === 0 || form === 1 || form === 3) {
     // augalai ir kamuolys
     P.cardCloud(g, -hw + 0.1, 0.3, hd - 0.3, 0.35, 0.3, 0.35, 40, 0.18, P.foliageMat('#4f8a3a'), 1200); SPH(g, mat('#e8c42a', { roughness: 0.5 }, 'med'), 0.6, 0.12, hd - 0.4, 0.12, 1, 1, 1);
+    }
   }
   const steelM = () => mat('#8a8f94', { roughness: 0.35, metalness: 0.9 });
-  Y.override('sk-aikstele', { 0: (g, w, d, h, c, c2) => playground(g, w, d, h, c, c2, 0) });
+  Y.override('sk-aikstele', { 0: (g, w, d, h, c, c2) => playground(g, w, d, h, c, c2, 0), 1: (g, w, d, h, c, c2) => playground(g, w, d, h, c, c2, 1), 2: (g, w, d, h, c, c2) => playground(g, w, d, h, c, c2, 2), 3: (g, w, d, h, c, c2) => playground(g, w, d, h, c, c2, 3) });
+  Y.shed = shed; Y.pond = pond; Y.playground = playground;
 
   /* ================= 9) ROBOTINĖ VEJAPJOVĖ su stotele ================= */
   function robot(g, w, d, h, c, c2) {
