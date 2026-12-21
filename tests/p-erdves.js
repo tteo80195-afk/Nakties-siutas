@@ -48,7 +48,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     const g1 = N.levelGeom(p, 1);
     const wallOn = (x, y0, y1) => g1.walls.some((w) => Math.abs(w.a[0] - x) < 1 && Math.abs(w.b[0] - x) < 1 && Math.min(w.a[1], w.b[1]) <= y0 + 1 && Math.max(w.a[1], w.b[1]) >= y1 - 1);
     const mid = D.slabs.filter((s) => s.kind === 'mid' && s.li === 0).reduce((s, d) => s + d.area, 0);
-    const est = N.estimate(p), rail = est.lines.filter((l) => l.id === 'LAI-04' && /Antresol/.test(l.name)).reduce((s, l) => s + l.qty, 0);
+    const est = N.estimate(p), rail = est.lines.filter((l) => l.id === 'LAI-05' && /Antresol/.test(l.name)).reduce((s, l) => s + l.qty, 0);
     const lvCeil = est.lines.filter((l) => /Svetainė/.test(l.name) && /lubos|Lubos|ceil|GK/i.test(l.name)).length;
     const nf = N.Norms.check(p).filter((f) => f.roomId === 'vd');
     // stogas dengia svetainę (pėdsakas su tuštuma)
@@ -67,7 +67,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(r1.gross1 < 40 && r1.gross1 > 32, '2 a. statybinis plotas be tuštumos', r1.gross1);
   chk(Math.abs(r1.mid - 32) < 0.1, 'Perdanga tarp 1 ir 2 a. – tik po koridoriumi ir miegamuoju (be tuštumos)', r1.mid);
   chk(r1.rails.length === 1 && Math.abs(r1.rails[0] - 250) < 1 && !r1.wallCr && r1.wallB2, 'Tuštuma ↔ koridorius – be sienos, turėklas 2,5 m; tuštuma ↔ miegamasis – siena', JSON.stringify(r1));
-  chk(Math.abs(r1.rail - 2.5) < 0.05, 'Sąmatoje – antresolės turėklas 2,5 m (LAI-04)', r1.rail);
+  chk(Math.abs(r1.rail - 2.5) < 0.05, 'Sąmatoje – antresolės turėklas 2,5 m (LAI-05)', r1.rail);
   chk(r1.lvCeil === 0, 'Sąmatoje svetainės lubų apdailos nėra (virš jos tuštuma)', r1.lvCeil);
   chk(!r1.nf.filter((c) => c !== 'voidbelow').length && !r1.nf.includes('voidbelow'), 'Normos tuštumai netaikomos (nėra radinių)', r1.nf.join(','));
   chk(r1.roofLv && r1.estOk, 'Stogas dengia svetainę po tuštuma; sąmata skaičiuojasi');

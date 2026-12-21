@@ -30,8 +30,11 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
   await pg.click('#steps li[data-step="build"]');
   await pg.waitForTimeout(1000);
   chk(await pg.evaluate(() => !!(N.View3D && N.View3D.prototype.setBuildAnim && N.Schedule.animPlan)), 'View3D.setBuildAnim ir Schedule.animPlan yra');
+  // „Statybų video“ mygtukas Statybos skydelyje (P tvarkyklė data-act="buildvideo"): yra prieš paleidžiant ir statant
+  chk(await pg.isVisible('#pb [data-act="buildvideo"]'), 'Statybos skydelyje – mygtukas „Statybų video“ (prieš paleidžiant)');
   await pg.click('[data-act="simstart"]');
   await pg.waitForTimeout(800);
+  chk(await pg.isVisible('#pb [data-act="buildvideo"]'), 'mygtukas „Statybų video“ ir statant');
   // sustabdome ir šokame į pasirinktas dienas (greitis 0 – kadras nekinta)
   const seek = (day) => pg.evaluate((d) => { const A = N.App; A.p.sim.status = 'paused'; A.p.sim.day = d; A.applyStage(); A.v3._bStep(true); A.v3.dirty = true; }, day);
   const info = () => pg.evaluate(() => {

@@ -6,6 +6,8 @@
   N.I18N = N.I18N || {};
   const d = {
     "Statyti": "Start construction",
+    "Statybų video": "Construction video",
+    "Statybų video: kamera apskrieja namą, statybos eina nuo pirmos iki paskutinės dienos": "Construction video: the camera circles the house while construction runs from the first to the last day",
     "Kainos su PVM, eurais; visos kainos – rinka +10 %.": "Prices incl. VAT, in euros; all prices – market +10 %.",
     "Nepatikrintos kainos: {lo}…+{hi} % nuo sumos": "Unverified prices: {lo}…+{hi} % of the total",
     "Patikrintos kainos: {p} % sumos. Intervalas {a} – {b} – {c}.": "Verified prices: {p} % of the total. Range {a} – {b} – {c}.",
