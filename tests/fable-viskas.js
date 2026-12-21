@@ -11,7 +11,16 @@ const J = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 
 /* ---------- A. sąrašas ir katalogas (be naršyklės) ---------- */
 const md = fs.readFileSync(path.join(R, 'docs/VISKAS-NAMUOSE.md'), 'utf8');
-const eil = md.split('\n').filter((l) => /^\|/.test(l) && !/^\|\s*-/.test(l) && !/\|\s*Būsena\s*\|\s*$/.test(l)).map((l) => { const c = l.split('|').slice(1, -1).map((x) => x.trim()); return { c, busena: c[c.length - 1], id: (l.match(/`([^`]+)`/) || [])[1] || null }; });
+/* Lentelės skaitomos pagal antraštę: būsena – stulpelis „Būsena“ (kitų sričių skyriuose jis gali būti ne paskutinis);
+   katalogo patikra taikoma tik lentelėms su stulpeliu „Katalogo id“ (FABLE generuojamos). Lentelės be „Būsena“ praleidžiamos. */
+const eil = []; { let hdr = null;
+  md.split('\n').forEach((l) => {
+    if (!/^\|/.test(l)) { hdr = null; return; }
+    const c = l.split('|').slice(1, -1).map((x) => x.trim());
+    if (!hdr) { hdr = { b: c.indexOf('Būsena'), id: c.indexOf('Katalogo id') }; return; }
+    if (/^-+$/.test(c[0].replace(/[: ]/g, '')) || hdr.b < 0) return;
+    eil.push({ c, busena: c[hdr.b], id: hdr.id >= 0 ? ((c[hdr.id].match(/`([^`]+)`/) || [])[1] || null) : null, kat: hdr.id >= 0 });
+  }); }
 const kiek = { yra: 0, 'iš dalies': 0, 'nėra': 0 };
 eil.forEach((e) => { ok(e.busena in kiek, 'eilutės būsena yra / iš dalies / nėra', e.c); kiek[e.busena] = (kiek[e.busena] || 0) + 1; });
 const FB = {}; ['grindys', 'sienos', 'lubos', 'iranga'].forEach((k) => { FB[k] = J(path.join(KAT, 'fable-' + k + '.json')); });
@@ -21,7 +30,7 @@ const sandbox = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(APP
 const FD = sandbox.window.N.FableData, FT = require(path.join(APP, 'js/fable-tekstura.js')), modSrc = fs.readFileSync(path.join(APP, 'js/fable-modeliai.js'), 'utf8');
 const katCache = {};
 let fbYra = 0;
-eil.filter((e) => e.busena === 'yra').forEach((e) => {
+eil.filter((e) => e.busena === 'yra' && e.kat).forEach((e) => {
   if (!ok(!!e.id, '„yra“ eilutė turi katalogo id', e.c)) return;
   if (/^kat:/.test(e.id)) { // kitų sričių katalogas: kat:<failas>/<žodžiai per kablelį>
     const nrm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
