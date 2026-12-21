@@ -89,3 +89,4 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 - Ne mano (palieku): lauko ir aplinkos eilutės (APLINKA), apdaila/grindys/sienos/lubos (APDAILA), fasadai/stogai/langai (IŠORĖ), vartai/sprinkleriai/dviračių laikikliai (FABLE), laiptų keltuvas (P).
 - Testai: `test:interjeras` raudoni ne mano: `katalogas-variantai` (P/Variantai), `virtuve` (→ Kainos, `dvibutis`), `baldu-kainos` (→ Kainos: `heatpump-in` INZ-02 programoje 6000+2500, lentelėje 3800+1000; atėjo su naktis-cedreo).
 - → P: galima sulieti.
+- Dėžučių išvaizda: spintų / komodų / TV spintelių / bufetų fasadai gavo frezuotus rėmelius, tamsų foną tarp durelių (siūlės), viršaus plokštę su iškyša, aukštoms spintoms karnizą; naujas „hairpin“ stalų kojų tipas (anksčiau stalai be kojų). Naujų stilių: batų spintelė +6, kabykla +5, prieškambario spinta +5, naktinė +6, komoda +6, TV +6, bufetas +6, šoninis staliukas +5, konsolė +5, darbo stalas +5 – kiekvienas su 3D ir trimis lygiais.

@@ -9567,6 +9567,10 @@ function isoMetal(color, o) {
       const ins = 0.07;
       if (legs === '4' || legs === 'metal4') { for (const sx of [-1, 1]) for (const sz of [-1, 1]) { if (legs === 'metal4') bx(g, legM, sx * (w / 2 - ins) - 0.014, 0, sz * (d / 2 - ins) - 0.014, sx * (w / 2 - ins) + 0.014, yT, sz * (d / 2 - ins) + 0.014); else cy(g, legM, sx * (w / 2 - ins), 0, sz * (d / 2 - ins), 0.028, yT, 0.019, 12); } }
       else if (legs === '3') { const R = Math.min(w, d) / 2 - ins * 0.8; for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + Math.PI / 6; ikRod(g, legM, [Math.cos(a) * R * 1.15, 0, Math.sin(a) * R * 1.15], [Math.cos(a) * R * 0.5, yT, Math.sin(a) * R * 0.5], 0.017, 10); } }
+      else if (legs === 'hairpin') { // plonos išklaipytos metalinės kojos (vaikščiojimo „plaukų segtuko“ tipas)
+        const pts = shape === 'round' || shape === 'oval' ? [0, 1, 2].map((i) => { const A = (i / 3) * Math.PI * 2 + Math.PI / 6, R = Math.min(w, d) / 2 - ins * 0.8; return [Math.cos(A) * R, Math.sin(A) * R]; }) : [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => [sx * (w / 2 - ins), sz * (d / 2 - ins)]);
+        for (const [x, z] of pts) { ikRod(g, legM, [x * 1.12, 0, z * 1.12], [x * 0.9, yT, z * 0.9], 0.0075, 6); ikRod(g, legM, [x * 1.12 + (x > 0 ? 0.02 : -0.02), 0, z * 1.12], [x * 0.9 + (x > 0 ? 0.02 : -0.02), yT, z * 0.9], 0.0075, 6); }
+      }
       else if (legs === 'pedestal') { const R = Math.min(w, d) / 2; cy(g, legM, 0, 0, 0, R * 0.42, 0.03, R * 0.42, 40); cy(g, legM, 0, 0.03, 0, R * 0.12, yT - 0.03, R * 0.12, 24); }
       else if (legs === 'trestle') { for (const sx of [-1, 1]) { const x = sx * (w / 2 - 0.12); bx(g, legM, x - 0.025, 0, -d / 2 * 0.55, x + 0.025, yT, d / 2 * 0.55); bx(g, legM, x - 0.025, 0, -d / 2 * 0.6, x + 0.025, 0.04, d / 2 * 0.6); } bx(g, legM, -w / 2 + 0.12, yT - 0.1, -0.02, w / 2 - 0.12, yT - 0.06, 0.02); }
       else if (legs === 'panel') { bx(g, wood, -w / 2 + 0.03, 0, -d / 2 + 0.04, -w / 2 + 0.05, yT, d / 2 - 0.04); if (!drawers) bx(g, wood, w / 2 - 0.05, 0, -d / 2 + 0.04, w / 2 - 0.03, yT, d / 2 - 0.04); }
@@ -9659,6 +9663,8 @@ function isoMetal(color, o) {
         return;
       }
       rb(g, body, x0, yb, zb, x1, top, zf - 0.02, 0.008); // korpusas
+      const rich = TIER !== 'eco' && QL() !== 'low';
+      if (rich && !vanity) bx(g, dark, x0 + 0.004, yb + 0.004, zf - 0.0205, x1 - 0.004, top - 0.004, zf - 0.0185); // tamsus fonas – siūlės tarp durelių ir stalčių
       if (vanity) { // stalviršis, praustuvas ir maišytuvas
         rb(g, plain('#ecebe7', { roughness: 0.15 }), x0 - 0.01, top - 0.03, zb - 0.01, x1 + 0.01, top + 0.01, zf + 0.012, 0.006);
         const nb = Math.max(1, basin || 1), bw = Math.min(0.5, (w - 0.1) / nb - 0.06);
@@ -9684,10 +9690,14 @@ function isoMetal(color, o) {
           if (doorK === 'glass') { bx(g, wood, fa, ya, z0, fa + 0.03, yb2, z0 + 0.02); bx(g, wood, fb - 0.03, ya, z0, fb, yb2, z0 + 0.02); bx(g, wood, fa, ya, z0, fb, ya + 0.03, z0 + 0.02); bx(g, wood, fa, yb2 - 0.03, z0, fb, yb2, z0 + 0.02); bx(g, dm, fa + 0.03, ya + 0.03, z0 + 0.008, fb - 0.03, yb2 - 0.03, z0 + 0.012); }
           else if (doorK === 'slat') { rb(g, dark, fa, ya, z0, fb, yb2, z0 + 0.012, 0.003); const n = Math.max(4, Math.round((fb - fa) / 0.04)); for (let k = 0; k < n; k++) bx(g, wood, fa + k * ((fb - fa) / n) + 0.004, ya + 0.01, z0 + 0.012, fa + (k + 1) * ((fb - fa) / n) - 0.004, yb2 - 0.01, z0 + 0.03); }
           else if (doorK === 'frame') { rb(g, wood, fa, ya, z0, fb, yb2, z0 + 0.02, 0.004); bx(g, ikBody(ikDark(c, 0.88), { roughness: 0.7 }), fa + 0.05, ya + 0.05, z0 + 0.02, fb - 0.05, yb2 - 0.05, z0 + 0.0215); }
-          else rb(g, dm, fa, ya, z0, fb, yb2, z0 + 0.02, 0.004);
+          else { rb(g, dm, fa, ya, z0, fb, yb2, z0 + 0.02, 0.004); if (rich && doorK === 'flat' && fb - fa > 0.22 && yb2 - ya > 0.3) { const gv = plain(ikDark(c, 0.7), { roughness: 0.8 }), e = 0.035, tz = z0 + 0.0202; bx(g, gv, fa + e, ya + e, z0 + 0.0195, fb - e, ya + e + 0.002, tz); bx(g, gv, fa + e, yb2 - e - 0.002, z0 + 0.0195, fb - e, yb2 - e, tz); bx(g, gv, fa + e, ya + e, z0 + 0.0195, fa + e + 0.002, yb2 - e, tz); bx(g, gv, fb - e - 0.002, ya + e, z0 + 0.0195, fb - e, yb2 - e, tz); } }
           if (!sl) ikHandle(g, handleKind, i % 2 ? fa + 0.04 : fb - 0.04, tall ? (ya + yb2) / 2 : yb2 - 0.1, z0 + 0.02, tall);
           else bx(g, plain('#2a2b2e', { metalness: 0.7 }), (i % 2 ? fa + 0.03 : fb - 0.03) - 0.004, (ya + yb2) / 2 - 0.12, z0 + 0.02, (i % 2 ? fa + 0.03 : fb - 0.03) + 0.004, (ya + yb2) / 2 + 0.12, z0 + 0.026);
         }
+      }
+      if (rich && !vanity) { // viršaus plokštė su iškyša, aukštoms spintoms – karnizas ir apatinė juostelė
+        if (tall || h > 1.5) { bx(g, wood, x0 - 0.015, top - 0.01, zb - 0.01, x1 + 0.015, top + 0.04, zf + 0.012); bx(g, wood, x0 - 0.008, top - 0.045, zb - 0.005, x1 + 0.008, top - 0.01, zf + 0.006); }
+        else bx(g, wood, x0 - 0.012, top - 0.004, zb - 0.006, x1 + 0.012, top + 0.02, zf + 0.012);
       }
     },
     ikShelf: (g, w, d, h, c, def) => {
