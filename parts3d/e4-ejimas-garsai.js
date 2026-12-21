@@ -199,7 +199,7 @@
     if (this._ejBtn && this._ejBtn.parentElement === host) return this._ejBtn;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'ej-garsas';
-    b.style.cssText = 'position:absolute;left:12px;bottom:12px;z-index:6;font:12px/1.2 system-ui,sans-serif;padding:5px 9px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(20,22,28,.55);color:#fff;cursor:pointer;display:none';
+    b.style.cssText = 'position:absolute;left:12px;bottom:46px;z-index:6;font:12px/1.2 system-ui,sans-serif;padding:5px 9px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(20,22,28,.55);color:#fff;cursor:pointer;display:none';
     b.addEventListener('click', (e) => { e.stopPropagation(); G.wake(); G.toggle(); });
     b.addEventListener('pointerdown', (e) => e.stopPropagation());
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
@@ -211,8 +211,22 @@
   };
   const _ws = P._walkStep;
   if (_ws) P._walkStep = function (dt) {
+    const w = this.walk, x0 = w.x, y0 = w.y;
     const r = _ws.call(this, dt);
     if (!this._ejBtnOn) { this._ejBtnOn = true; const b = this._ejSndBtn(); if (b) b.style.display = ''; }
+    // pirmu asmeniu figūra nepiešiama (jos žingsnių įvykių nėra) – žingsniai pagal nueitą atstumą
+    if (!this._figOn && this.mode === 'walk') {
+      const d = Math.hypot(w.x - x0, w.y - y0), spd = dt > 0 ? d / dt : 0;
+      if (spd > 20) {
+        const stride = Math.max(45, Math.min(110, 40 + 0.16 * spd)); // cm vienam žingsniui
+        w.ejDist = (w.ejDist || 0) + d;
+        if (w.ejDist >= stride) {
+          w.ejDist -= stride; w.ejSide = !w.ejSide;
+          const st = this._figStair ? !!this._figStair(w.x, w.y, w.level) : false;
+          G.step(surface(this, w.x, w.y, w.level, st), Math.max(0.2, Math.min(1.25, 0.25 + spd / 420)), w.ejSide ? 0.15 : -0.15);
+        }
+      } else w.ejDist = Math.min(w.ejDist || 0, 20);
+    }
     return r;
   };
   // išėjus iš ėjimo režimo – mygtukas paslepiamas (tikrinama retai, iš įprasto kadro)

@@ -3,4 +3,5 @@
 **Failai:** `app/css/ekranas.css`, `app/js/ekranas-ui.js` (P failų nekeičia – papildo `N.Shell.clamp/frame3d/toggleInset`, `N.App.panelDocs`), `tests/ekranas-isdestymas.js` (95/95), `tests/ekranas-kadrai.js`; kadrai `docs/reports/kadrai/ekranas/` (pries-/po-).
 **Prašymai:**
 → P: `app/index.html` – po `js/p-ekranai.js` 3 eilutės (komentaras, `css/ekranas.css`, `js/ekranas-ui.js`); kitų P failų nekeičiau.
+→ P: `tests/p-kritikas2.js` 58 eil. – įrankiai „Daugiau“ meniu (`.ek-hid`) laikyti matomais (žr. p.md). p-ekranai 72/72 (U4 sutvarkyta).
 → P: testą `tests/ekranas-isdestymas.js` įtraukti į `tests/sritys.json` (sritis „ekranas“).

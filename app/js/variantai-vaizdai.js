@@ -217,6 +217,9 @@
   /** Nupiešia procedūrinio varianto miniatiūrą; true – nupiešta. */
   VV.draw = (rec, canvas, size) => {
     if (!rec || !rec.saltinis || rec.saltinis.tipas !== 'procedurinis' || !VV.KATEGORIJOS.includes(rec.kategorija)) return false;
+    const pp = (rec.vizualas && rec.vizualas.parametrai) || {};
+    if (rec.kategorija === 'vonios' && !pp.wc) return false;      // pavieniai daiktai – N.KatGfx
+    if (rec.kategorija === 'laiptai' && !pp.type) return false;
     const S = size || canvas.width || 160;
     canvas.width = S; canvas.height = S;
     const ctx = canvas.getContext('2d');
