@@ -3915,6 +3915,7 @@
   "1 + mansardos": "1 + attic",
   "2 aukštų": "two-storey",
   "3 aukštų": "three-storey",
+  "Prieškambaris / holas": "Entrance hall / hall",
   "Pasirinkite:": "Choose:",
   "Judinimo režimas: tempkite pele, rodyklėmis arba įveskite skaičius. Esc – baigti.": "Move mode: drag with the mouse, use the arrow keys or type numbers. Esc – finish.",
   "Vienu paspaudimu niekas nejuda. Kad tempdami pajudintumėte, spustelėkite daiktą dukart. Skaičius galima keisti visada.": "A single click never moves anything. To move by dragging, double-click the object. Numbers can be changed at any time.",
