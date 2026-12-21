@@ -441,7 +441,7 @@ function pageLib() {
       put('I-BALANSAS', 'balansas.eilutes', !badL.length, 'eilutės, kur m + d ≠ t: ' + badL.slice(0, 5).map((l) => l.id).join(', '));
       // rodomos suapvalintos sumos: skydelio etapai ir rodoma statybos kaina
       { const bars = [...ui.querySelectorAll('button.bar[data-ost] em')].map((e) => money(e.textContent));
-        const pt = ui.querySelector('.price1 .pr-t b'); const tot = pt ? money(pt.textContent) : NaN;
+        const pt = ui.querySelector('.price1 .pr-t b') || ui.querySelector('.big b'); /* K (kritikas 4 a): „Iš viso“ eilutės nebėra – suma didžiuoju skaičiumi */ const tot = pt ? money(pt.textContent) : NaN;
         const d = bars.reduce((a, v) => a + v, 0) - tot;
         put('I-BALANSAS', 'balansas.ui', Math.abs(d) <= bars.length * 0.5 + 1e-9, `skydelyje Σ rodomų etapų − rodoma „Iš viso (statybos kaina)“ = ${f2(d)} € (leistina ±${bars.length * 0.5})`);
       }
