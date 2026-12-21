@@ -49,7 +49,6 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     await pg.screenshot({ path: path.join(REP, 'figura-' + n + '.png') });
     await pg.evaluate(() => { const v = N.App.v3; v._hold = false; v.dirty = true; });
   };
-  const shot = async (n) => { await ready(); await pg.evaluate(() => { N.App.v3.dirty = true; }); await wait(400); await pg.screenshot({ path: path.join(REP, 'figura-' + n + '.png') }); };
   // laiptų pradžia: 1,3 m prieš pirmą pakopą, veidu į laiptus
   const S0 = await pg.evaluate(() => {
     const p = N.App.p, it = p.items.find((i) => i.level === 0 && N.ITEMS[i.cat] && N.ITEMS[i.cat].stairs === 'straight');
@@ -71,7 +70,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const fs0 = await pg.evaluate(() => { const v = N.App.v3, s = v.figState(); return { s, tr: s.ball.map((q) => v._figTread(q[0], q[1], v.walk.level)), ty: s.ball.map((q) => v.treadY ? v.treadY(q[0], q[1], v.walk.level) : null), fy: v.walk.fy }; });
   chk(fs0.s.anim === 'idle' && fs0.s.stance[0] && fs0.s.stance[1], 'stovint: anim = idle, abi pėdos atrama', JSON.stringify(fs0.s));
   chk(fs0.s.feet.every((y, i) => Math.abs(y - fs0.tr[i]) < 0.03 && (fs0.ty[i] == null || Math.abs(y - fs0.ty[i]) < 0.03)), 'stovint: pėdos ant grindų (|pėda − paviršius| < 3 cm, ir pagal treadY)', JSON.stringify(fs0));
-  await shot('stovint');
+  await sideShot('stovint', 0.9, -1.9, 1.35);
   // ---------- 3. Tikras kadrų ciklas: idle → walk (lauke, šalia namo – atvira vieta) ----------
   await pg.evaluate(() => {
     const A = N.App, v = A.v3, w = v.walk, s = A.p.site, hb = N.houseBBox(A.p);
