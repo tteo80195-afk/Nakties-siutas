@@ -9902,8 +9902,10 @@ vec3 NamasAgX( vec3 color ) {
       }
       // Kokybė: pro sklypo tvorą neišeinama (1 aukštas / žemė)
       if (li === 0 && p.site && p.site.w > 0 && p.site.d > 0) {
-        const S = p.site, c4 = [[S.x, S.y], [S.x + S.w, S.y], [S.x + S.w, S.y + S.d], [S.x, S.y + S.d]];
-        for (let k = 0; k < 4; k++) segs.push({ a: c4[k], b: c4[(k + 1) % 4], r: 5, fence: true });
+        const S = p.site;
+        let c4 = null; try { c4 = N.Apsaugos && N.Apsaugos.sitePoly ? N.Apsaugos.sitePoly(p) : null; } catch (e) { c4 = null; } // tikras sklypo kontūras (kadastras), kitaip – stačiakampis
+        if (!c4 || c4.length < 3) c4 = [[S.x, S.y], [S.x + S.w, S.y], [S.x + S.w, S.y + S.d], [S.x, S.y + S.d]];
+        for (let k = 0; k < c4.length; k++) segs.push({ a: c4[k], b: c4[(k + 1) % c4.length], r: 5, fence: true });
       }
       // Kitų sričių kliūtys (Aplinka – tvoros, vartai; Vidus – turėklai): N.WALK_OBST.push((p, li) => ({ segs: [{ a:[x,y], b:[x,y], r }], boxes: [{ c, u, hw, hd }] }))
       //   segs – plonos kliūtys (r – pusė storio, cm); boxes – stačiakampės (centras, kryptis u, pusės pločio / gylio). Klaida vienoje – kitos veikia.
