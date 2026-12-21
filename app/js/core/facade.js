@@ -493,7 +493,7 @@
   /** Stogo sąmatos priedas (core/takeoff.js roof): lietvamzdžių išvadai pagal R-GUT-DOWNPIPE. */
   function roofLines(p) {
     const g = gutters(p);
-    const ex = attach.lines(p).concat(trimLines(p), corniceLines(p), fableLines(p), rampLines(p), N.IsoreArch ? N.IsoreArch.lines(p) : []);
+    const ex = attach.lines(p).concat(trimLines(p), corniceLines(p), fableLines(p), rampLines(p), gableWinLines(p), cornerBoardLines(p), N.IsoreArch ? N.IsoreArch.lines(p) : []);
     // karnizų apdaila (pakalės): p.exterior.soffit = N.MAT id (mediena / dažyta) – plotas = karnizų ilgis × iškyša (prielaida – tikslinama)
     const sf = (p.exterior || {}).soffit;
     if (sf && g.eave > 0.5) {
@@ -926,7 +926,7 @@
   }
   /** Langų apvadai: p.exterior.winTrim = { style: 'frame', w (cm, numatyta 12), mat: N.MAT id (numatyta fac-paint-white) }. Kaina – m² × medžiagos kaina. */
   function trimLines(p) {
-    const T0 = (p.exterior || {}).winTrim;
+    const T0 = trimOf(p);
     if (!T0 || !T0.style || T0.style === 'none') return [];
     const tw = T0.w || 12, mid = T0.mat || 'fac-paint-white', m = (N.MAT || {})[mid];
     if (!m || !m.price) return [];
@@ -1111,7 +1111,7 @@
         zEnd = ground(c[0] + n[0] * L, c[1] + n[1] * L) + 0.5;
         const drop = z0 - zEnd;
         if (drop < 6) return;
-        out.push({ door: o.id, a: [Math.round(c[0]), Math.round(c[1])], u, n, W: Math.round(o.w + 30), L: Math.round(L), z0, zEnd, drop: Math.round(drop) });
+        out.push({ door: o.id, a: [Math.round(c[0]), Math.round(c[1])], u, n, W: Math.round(o.w + 30), L: Math.round(L), z0, zEnd, drop: Math.round(drop), steep: drop / L > RAMP_SLOPE + 0.015 });
       });
       return out;
     });
@@ -1119,8 +1119,80 @@
   function rampLines(p) {
     const PB = N.Core && N.Core.PriceBook, rs = garageRamps(p);
     if (!rs.length || (PB && PB.get && !PB.get('APL-03'))) return [];
-    const area = rs.reduce((s, r) => s + (r.W * r.L) / 1e4, 0), b = { f: `nuovaža prie garažo vartų: ${rs.length} × ~${Math.round(area / rs.length * 10) / 10} m² (nuolydis ≤ 12 %, monolitinis betonas – prielaida, tikslinama)`, el: [{ k: 'landscape' }] };
+    const area = rs.reduce((s, r) => s + (r.W * r.L) / 1e4, 0), b = { f: `nuovaža prie garažo vartų: ${rs.length} × ~${Math.round(area / rs.length * 10) / 10} m² (nuolydis ≤ 12 %, monolitinis betonas – prielaida, tikslinama)${rs.some((r) => r.steep) ? '; ĮSPĖJIMAS: šlaitas status – nuovaža ilgesnė nei 7 m neišeina, nuolydis > 12 %, rekomenduojama pakelti / nuleisti garažo grindis' : ''}`, el: [{ k: 'landscape' }] };
     return [{ stage: 'landscape', code: 'APL-03', qty: +area.toFixed(1), unit: 'm²', basis: b, el: b.el, name: t('Nuovaža prie garažo vartų'), mult: 1.6, opts: { b, name: t('Nuovaža prie garažo vartų'), mult: 1.6 } }];
+  }
+
+  /* ---------- Frontono langelis palėpei, baltos kampų lentos ir apvadai mediniam namui (X, kritikas 31) ----------
+     p.exterior.gableWin = 'square' (numatyta dvišlaičiams / barnhouse) | 'round' | 'none'; p.exterior.cornerBoards = false – išjungti (numatyta mediniam fasadui);
+     langų apvadai mediniam namui – balti (numatyta), jei p.exterior.winTrim nenustatytas. */
+  function trimOf(p) {
+    const ex = p.exterior || {};
+    if (ex.winTrim) return ex.winTrim;
+    if (ex.winTrim === undefined && (isWood(ex.facade) || (ex.upper && isWood(ex.upper)))) return { style: 'frame', w: 10, mat: 'fac-paint-white', auto: true };
+    return null;
+  }
+  function gableWindows(p) {
+    return cached(p, 'gableWin', () => {
+      const ex = p.exterior || {}, mode = ex.gableWin || 'square', out = [];
+      if (mode === 'none' || !N.RoofGeo) return out;
+      N.RoofGeo.model(p).roofs.forEach((r) => {
+        if (!r.pitched || !(r.type === 'gable' || r.type === 'barn' || r.type === 'hip')) return;
+        (r.walls || []).forEach((w) => {
+          if (r.type === 'hip' && !(w.pts && w.pts.length >= 3)) return;
+          const pts = w.pts; if (!pts || pts.length < 3) return;
+          const o = w.o, t = [-o[1], o[0]], zs = pts.map((q) => q[2]), z0 = Math.min(...zs), z1 = Math.max(...zs), ss = pts.map((q) => q[0] * t[0] + q[1] * t[1]);
+          const wd = Math.max(...ss) - Math.min(...ss), ht = z1 - z0;
+          if (wd < 220 || ht < 110) return;
+          const sc = (Math.max(...ss) + Math.min(...ss)) / 2, ap = pts.reduce((a, q) => (q[2] > a[2] ? q : a), pts[0]), ac = ap[0] * t[0] + ap[1] * t[1];
+          const s = Math.abs(ac - sc) < wd * 0.3 ? ac : sc, zc = z0 + ht * 0.52, cx = (pts[0][0] - (pts[0][0] * t[0] + pts[0][1] * t[1]) * t[0]) , _ = cx;
+          const base = pts[0], pb = base[0] * o[0] + base[1] * o[1]; // vieta plokštumoje: taškas = t·s + o·pb
+          out.push({ roof: r.id, c: [t[0] * s + o[0] * pb, t[1] * s + o[1] * pb], z: Math.round(zc), o, t, round: mode === 'round', size: ht > 190 && wd > 400 ? 70 : 55 });
+        });
+      });
+      return out;
+    });
+  }
+  function gableWinLines(p) {
+    const g = gableWindows(p), PB = N.Core && N.Core.PriceBook;
+    if (!g.length || (PB && PB.get && !PB.get('LAN-10'))) return [];
+    const area = g.reduce((s2, q) => s2 + (q.round ? Math.PI * (q.size / 200) ** 2 : (q.size / 100) ** 2), 0), b = { f: `frontono langeliai palėpei: ${g.length} vnt. (~${qR(g[0].size)} cm, prielaida – tikslinama)`, el: [{ k: 'roof' }] };
+    return [{ stage: 'roof', code: 'LAN-10', qty: +area.toFixed(2), unit: 'm²', basis: b, el: b.el, name: t('Frontono langeliai palėpei'), mult: 1.4, opts: { b, name: t('Frontono langeliai palėpei'), mult: 1.4 } }];
+  }
+  const qR = (v) => Math.round(v);
+  /** Baltos kampų lentos (mediniam fasadui): [{ li, a:[x,y] (išorinis kampas), n1, n2, y0, y1 }] */
+  function cornerBoards(p) {
+    return cached(p, 'cornerBoards', () => {
+      const ex = p.exterior || {}, out = [];
+      if (ex.cornerBoards === false || !(isWood(ex.facade) || (ex.upper && isWood(ex.upper)))) return out;
+      const G = N.G, ee = ((p.settings && p.settings.extWall) || 40) / 2;
+      (p.levels || []).forEach((L) => {
+        if (L.idx < 0 || !N.levelGeom) return;
+        const mat = L.idx >= 1 && ex.upper ? ex.upper : ex.facade;
+        if (!isWood(mat)) return;
+        const polys = N.levelPolys(p, L.idx), z0 = N.levelZ(p, L.idx);
+        N.levelGeom(p, L.idx).loops.forEach((loop) => {
+          const n = loop.length;
+          for (let i = 0; i < n; i++) {
+            const a = loop[(i - 1 + n) % n], v = loop[i], b = loop[(i + 1) % n], d1 = G.dist(a, v) || 1, d2 = G.dist(v, b) || 1;
+            const u1 = [(v[0] - a[0]) / d1, (v[1] - a[1]) / d1], u2 = [(b[0] - v[0]) / d2, (b[1] - v[1]) / d2];
+            if (Math.abs(u1[0] * u2[0] + u1[1] * u2[1]) > 0.2) continue; // tik ~90°
+            const out1 = [-u1[1], u1[0]], out2 = [-u2[1], u2[0]];
+            const o1 = polys.some((q) => G.inPoly([(a[0] + v[0]) / 2 + out1[0] * (ee + 8), (a[1] + v[1]) / 2 + out1[1] * (ee + 8)], q)) ? [-out1[0], -out1[1]] : out1, o2 = polys.some((q) => G.inPoly([(v[0] + b[0]) / 2 + out2[0] * (ee + 8), (v[1] + b[1]) / 2 + out2[1] * (ee + 8)], q)) ? [-out2[0], -out2[1]] : out2;
+            const diag = [v[0] + (o1[0] + o2[0]) * (ee + 6), v[1] + (o1[1] + o2[1]) * (ee + 6)];
+            if (polys.some((q) => G.inPoly(diag, q))) continue; // įgaubtas kampas
+            out.push({ li: L.idx, a: [v[0] + (o1[0] + o2[0]) * ee, v[1] + (o1[1] + o2[1]) * ee], n1: o1, n2: o2, u1: [-u1[0], -u1[1]], u2, y0: z0, y1: z0 + L.height + (L.slab || 0) });
+          }
+        });
+      });
+      return out;
+    });
+  }
+  function cornerBoardLines(p) {
+    const cb = cornerBoards(p), m = (N.MAT || {})['fac-paint-white'], PB = N.Core && N.Core.PriceBook;
+    if (!cb.length || !m || !m.price || (PB && PB.get && !PB.get(m.price))) return [];
+    const area = cb.reduce((s2, q) => s2 + 2 * 0.14 * (q.y1 - q.y0) / 100, 0), b = { f: `kampų lentos: ${cb.length} kampų × 2 × 14 cm (prielaida – tikslinama)`, el: [{ k: 'facade' }] };
+    return [{ stage: 'facade', code: m.price, qty: +area.toFixed(2), unit: 'm²', basis: b, el: b.el, name: t('Baltos kampų lentos'), mult: m.mult, opts: { b, name: t('Baltos kampų lentos'), mult: m.mult } }];
   }
 
   /* ---------- Priestatai (X / Išorė): balkonas, veranda, stogelis virš įėjimo, carport, pavėsinė – p.exterior.attach[] ----------
@@ -1266,7 +1338,7 @@
   C.facade = {
     PL_VIS, PL_BASE, PL_MAX, SILL_ADD, PIPE_MAX, COMPLEX, ACCENT_ON, ROLE_NAME, COVER_MAX,
     cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, outward, zones, gableList, entrance, placement, isClinker, isWood,
-    attach, extOpenings, trimLines, corniceOf, corniceLines, solarModel, equip, fableLines, garageRamps, rampLines, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
+    attach, extOpenings, trimLines, corniceOf, corniceLines, solarModel, equip, fableLines, garageRamps, rampLines, trimOf, gableWindows, cornerBoards, gableWinLines, cornerBoardLines, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
     palette, applyPalette, paletteDelta, windowsU, massWindows, check, uLevel, uShares,
     variantGroups, variants, applyVariant, styleOptions,
     RULES, rules, factsOf, comboPairs, comboFix, clashOf, snowGuards, hstFacts, winStyleOk, hstNeed,
