@@ -417,7 +417,7 @@
      apvalinta iki 0,5 m³; mulčias – 50 l maišais (5 cm sluoksnis); tvora – 2,5 m segmentai ir stulpai (kiekis – iš stulpų skaičiavimo); terasos lentos ir
      sijos +10 %; vejos sėklos – 30 g/m²; gyvatvorė AUG-03 – 2 sodinukai/m (lapo „Aplinka“ parametrai). „Trūksta kainos“ – kai lape eilutės nėra (est) arba kaina 0. */
   const SHOP_CAT = [
-    [/^(AUG-[TSKV]\d|AUG-0[1-4]|APL-07|APL-08|APL-SOD)/, 'Augalai ir sodinukai'], [/^AUG-0[56]/, 'Veja'], [/^(DNG-0[1-4]|APL-PGR|APL-ZEM)/, 'Dangos ir pagrindas'],
+    [/^(AUG-[TSKV]\d|AUG-0[1-4]|APL-07|APL-08|APL-SOD)/, 'Augalai ir sodinukai'], [/^AUG-0[56]/, 'Veja'], [/^(DNG-0[1-4]|APL-PGR|APL-ZEM|APL-0[34])/, 'Dangos ir pagrindas'],
     [/^(DNG-05|DNG-06)/, 'Bortai ir dekoratyvinė skalda'], [/^(TVR|APL-01|APL-02)/, 'Tvoros ir vartai'], [/^(TER|APL-06|APL-TER)/, 'Terasos'],
     [/^(PAR-06|APL-MUL|APL-GLN|APL-AUG)/, 'Gruntas, mulčias, gėlynai'], [/^(BAS|APL-11|APL-BAS)/, 'Baseinai ir tvenkiniai'], [/^(LAP|ELE-41|APL-09)/, 'Lauko apšvietimas'],
     [/^(PAM-08|APL-SNT)/, 'Atraminės sienutės'], [/./, 'Lauko baldai ir kita'],
@@ -452,6 +452,8 @@
       if (!by.has(k)) by.set(k, Object.assign({}, l, { qty: 0, names: new Set() }));
       const a = by.get(k); a.qty = r2(a.qty + l.qty); a.names.add(l.name);
     });
+    // kiti sąmatos „Aplinka“ etapo eilučių šaltiniai (pvz. nuovaža prie garažo vartų – fasado takeoff) – taip pat perkami
+    try { ((N.estimate && N.estimate(p).lines) || []).filter((l) => l.stage === 'landscape' && l.origin === 'takeoff' && l.id).forEach((l) => { const k = l.id + '|' + (l.mult || 1); if (!by.has(k)) by.set(k, { code: l.id, name: l.name, unit: l.unit, mult: l.mult, qty: 0, names: new Set() }); const a = by.get(k); a.qty = r2(a.qty + l.qty); a.names.add(l.name); }); } catch (e) { /* be papildomų eilučių */ }
     // tvoros stulpai – kiekis iš stulpų skaičiavimo (TVR-01 kainoje, bet perkami atskirai)
     const posts = D.objs.filter((o) => o.kind === 'fence').reduce((t, o) => t + ((o.q && o.q.posts) || 0), 0);
     const rows = [];

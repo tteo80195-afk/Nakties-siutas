@@ -15336,12 +15336,12 @@ function isoMetal(color, o) {
     const sC = b.hemiS.clone().lerp(CEIL_DIM.clone().multiplyScalar(0.75 + 0.25 * day), k * 0.8);
     this.hemi.color.copy(sC); this.hemi.groundColor.copy(gC);
     if (!this._moon) this.sun.intensity = b.sunI * (1 + (q.sun - 1) * k * day);
-    const expK = 1 + (q.exp - 1) * k * (0.35 + 0.65 * day);
+    const expK = (1 + (q.exp - 1) * k * (0.35 + 0.65 * day)) * (1 - 0.22 * k * (1 - day)); // naktį viduje šviečia lempos – P nakties ekspozicijos pakėlimas viduje švelninamas
     this.renderer.toneMappingExposure = b.exp * expK;
     const sky = (this.envRT && this.scene.environment === this.envRT.texture) || (this._gvNeu && this.scene.environment === this._gvNeu.texture);
     if (g.sky !== sky) g.envStale = true; // lubų daugiklis priklauso nuo aplinkos rūšies
     g.sky = sky;
-    const envK = 1 + ((sky ? q.env : q.probe) - 1) * k * (0.5 + 0.5 * day) * rk;
+    const envK = 1 + ((sky ? q.env : q.probe) - 1) * k * (sky ? 0.5 + 0.5 * day : 1) * rk; // kambario zondas jau su lempomis / saule – mažinamas visada
     if (Math.abs((this._gvEnvK || 1) - envK) > 1e-3 || g.envStale) { g.envStale = false; this._gvEnvScale(envK); }
     // langai iš vidaus dieną – šviesūs (akinimas): stiklas šiek tiek šviečia, ACES / bloom jį išplečia kaip persišvietusį vaizdą lauke
     const glare = k * day * clamp((b.sunI || 0) / 2.8, 0, 1) * (q.glare || 0);
@@ -15592,7 +15592,10 @@ function isoMetal(color, o) {
     const rm = this._gvRoom(), k0 = this._envKey;
     this._gvProbeRoom = rm;
     // be strigimo: įėjus / pakeitus valandą zondas daromas po kelių kadrų (ne tame pačiame kadre kaip šešėliai ir dangaus PMREM)
-    if (g.probeHold > 0 || this._lampBusy) { if (g.probeHold > 0) g.probeHold--; const b0 = this._probeBusy; this._probeBusy = true; try { return pe.apply(this, arguments); } finally { this._probeBusy = b0; } }
+    const nowT = performance.now();
+    if (!this._lampBusy) g.lbT = 0; else if (!g.lbT) g.lbT = nowT;
+    const lampWait = this._lampBusy && nowT - g.lbT < 1200; // naktį – kol lempos įsižiebia (≤ 1,2 s; P _lampBusy gali likti true ilgai)
+    if (g.probeHold > 0 || lampWait) { if (g.probeHold > 0) g.probeHold--; const b0 = this._probeBusy; this._probeBusy = true; try { return pe.apply(this, arguments); } finally { this._probeBusy = b0; } }
     this._envKey = (k0 || '') + '#' + (rm ? rm.id || this.p.rooms.indexOf(rm) : '');
     try { return pe.apply(this, arguments); } finally { this._envKey = k0; }
   }; }
@@ -15947,6 +15950,37 @@ function isoMetal(color, o) {
     this.dirty = true;
   };
   { const rm0 = P._renderMain; P._renderMain = function () { try { const g = this._gv; DET.nkDetOn.value = g && g.k > 0.5 && this.gfxLevel !== 'low' && !this._gvNoDet ? 1 : 0; /* _gvNoDet – palyginimo kadrams */ this._gvBounceUpdate(); } catch (e) { /* tik kosmetika */ } return rm0.apply(this, arguments); }; }
+
+  /* ---------- Vakaro šviesos kambariuose: nakties lempelės ir LED po virtuvės spintelėmis ----------
+   * P šviestuvų sąrašas (_collectLamps) atpažįsta lubinius, pakabinamus, toršerus ir lauko šviestuvus. Papildomai (ta pati P šviesų
+   * kaupykla – artimiausi kamerai gauna tikras šviesas ir šešėlius, stiprumas pagal nakties dalį):
+   *  – naktinio staliuko lempelė (I modelyje `nightstand` – lampSmall) ir stalo / naktinės lempos – šilta, silpna (~180 lm);
+   *  – LED juosta po viršutinėmis virtuvės spintelėmis (`kit-upper`, švytinti juostelė jau I modelyje) – šviesa į stalviršį. */
+  const NIGHT_LAMP = /^(nightstand|bedside|lamp-table|table-lamp|desk-lamp|lamp-desk|lamp-bed)/;
+  { const cl = P._collectLamps; if (typeof cl === 'function') P._collectLamps = function () {
+    const r = cl.apply(this, arguments);
+    try {
+      const p = this.p, out = this.lamps || [];
+      if (p && p.items) {
+        let add = 0;
+        for (const it of p.items) {
+          const def = N.ITEMS && N.ITEMS[it.cat];
+          if (!def) continue;
+          const z0 = M(N.levelZ(p, it.level));
+          if (NIGHT_LAMP.test(it.cat)) {
+            const h = M(it.h || def.h || 55);
+            out.push({ x: M(it.x), y: z0 + h + 0.2, z: M(it.y), level: it.level, kind: 'floor', power: 1.1, color: '#ffc27a', gv: 'naktine' }); add++;
+          } else if (it.cat === 'kit-upper') {
+            const zb = M(it.z != null ? it.z : def.z != null ? def.z : 145);
+            const w = M(it.w || def.w || 180);
+            out.push({ x: M(it.x), y: z0 + zb - 0.03, z: M(it.y), level: it.level, kind: 'floor', power: N.clamp(0.8 + w * 0.7, 1, 3), color: '#ffe9cc', gv: 'led' }); add++;
+          }
+        }
+        if (add) { this.lamps = out; if (this.lampLights && this.lampLights.length) this._assignLamps(); }
+      }
+    } catch (e) { console.warn('GRAFIKA-V šviestuvai', e); }
+    return r;
+  }; }
 })();
 
 /* ================= ĖJIMAS 33: figūros eisenos būsenos, ranka prie durų rankenos, kokybės lygiai, žingsnių įvykiai =================
@@ -16211,6 +16245,8 @@ function isoMetal(color, o) {
       const ddx = w.x - S0.x, ddy = w.y - S0.y;
       if (Math.hypot(ddx, ddy) > 0.3) { vx0 = w.vx; vy0 = w.vy; w.vx = ddx / dt; w.vy = ddy / dt; }
     }
+    // figūra buvo paslėpta (kamera prie jos), bet eisena tęsta (žr. _figPre žemiau) – e2 neatstato iš naujo (!_figOn), tęsia
+    if (S0 && S0.init && this._ejHidAnim && !this._figOn) this._figOn = true;
     let r;
     try { r = _fa.call(this, dt); } finally { if (vx0 !== null || vy0 !== null) { w.vx = vx0; w.vy = vy0; } }
     const S = this._figS;
@@ -16312,7 +16348,8 @@ function isoMetal(color, o) {
         const sf = N.EjimasGarsai ? N.EjimasGarsai.surface(this, f.x * 100, f.z * 100, w.level, !!S.stair) : null;
         S.surface = sf;
         S.steps = (S.steps || 0) + 1;
-        if (this._ejWater) { if (N.EjimasGarsai && N.EjimasGarsai.splash && !this._ejHidden && this._ejWmode !== 'swim') N.EjimasGarsai.splash(0.12); } // brendant – pliūkštelėjimai, ne žingsniai
+        if ((this._ejAct && this._ejAct.tub) || this._ejWT) { /* įlipant į kubilą / baseiną – ne žingsniai (pliūkštelėjimas jau groja) */ }
+        else if (this._ejWater) { if (N.EjimasGarsai && N.EjimasGarsai.splash && !this._ejHidden && this._ejWmode !== 'swim') N.EjimasGarsai.splash(0.12); } // brendant – pliūkštelėjimai, ne žingsniai
         else if (N.EjimasGarsai && sf && !this._ejHidden) N.EjimasGarsai.step(sf, clamp(0.25 + spd / 420, 0.2, 1.25), i ? 0.25 : -0.25, N.EjimasGarsai.reverbAt ? N.EjimasGarsai.reverbAt(this, f.x * 100, f.z * 100, w.level) : 0);
       }
     }
@@ -16458,7 +16495,7 @@ function isoMetal(color, o) {
     } else if (rc.kind === 'spiral' && rc.rails.includes('outer')) {
       const R = Math.min(rc.w, rc.d) / 2 - 4, vx = w.x + fx - it.x, vy = w.y + fy - it.y, L = Math.hypot(vx, vy) || 1;
       x = it.x + (vx / L) * R; y = it.y + (vy / L) * R;
-    } else if (rc.kind === 'L' || rc.kind === 'U') {
+    } else if (rc.kind === 'L' || rc.kind === 'U' || rc.kind === 'Lw' || rc.kind === 'Uw') {
       // kaip d-furn.js buildStairs: L ir U turėklo stovai – vidinėje (atviroje) pusėje, ėjimo linija ± (pakopos plotis / 2 − 4 cm)
       const pa = rc.path || (rc.path = N.stairWorldPath ? N.stairWorldPath(it) : null);
       if (!pa || pa.length < 2) return null;
@@ -16470,7 +16507,7 @@ function isoMetal(color, o) {
         const t = clamp(((qx - ax) * bx + (qy - ay) * by) / L2, 0, 1), px = ax + bx * t, py = ay + by * t, dd = Math.hypot(qx - px, qy - py);
         if (!best || dd < best.dd) { const L = Math.sqrt(L2); best = { dd, px, py, dx: bx / L, dy: by / L }; }
       }
-      const side = rc.kind === 'U' ? -1 : 1, fw = rc.kind === 'U' ? (rc.w - 10) / 2 : Math.min(110, rc.w / 2), off = fw / 2 - 4;
+      const U = rc.kind[0] === 'U', side = U ? -1 : 1, fw = U ? (rc.w - 10) / 2 : Math.min(110, rc.w / 2), off = fw / 2 - 4; // pasukamos (Lw / Uw) – kaip L / U
       x = best.px - best.dy * side * off; y = best.py + best.dx * side * off;
     } else return null;
     // aukštis: pakopų linija (nuožulni) toje vietoje + turėklo aukštis
@@ -16508,11 +16545,12 @@ function isoMetal(color, o) {
       this._figT = now;
       this._ejHidden = true; this._figOn = true;
       try { this._figAnim(dt); } catch (e) { /* kaip e2-figura.js – vienas įspėjimas */ }
-      this._ejHidden = false; this._figOn = false;
+      this._ejHidden = false; this._figOn = false; this._ejHidAnim = true;
       // grupės vieta ir posūkis – kaip e2 _figPre (kad pasirodžius ir matuojant nebūtų šuolio)
       const S = this._figS, fg = this._fig, w = this.walk, H = N.clamp(this.userHeight || 175, 100, 230) / 100;
       if (S && S.init) { fg.position.set(M(w.x), w.fy, M(w.y)); fg.rotation.y = -S.body; fg.userData.parts.body.scale.setScalar(H); }
     }
+    if (f) this._ejHidAnim = false;
     return f;
   };
 
@@ -17630,7 +17668,8 @@ function isoMetal(color, o) {
 /* ================= ĖJIMAS 33: baseinas – figūra vandeniu neina kaip grindimis =================
  * Baseinai: lauko zonos `type: 'pool'` (b-build.js) ir sklypo objektai `pool` / `pond` (p.site.objs, i-site.js).
  *  - kraštas – ėjimo kliūtis (P API N.WALK_OBST): einant link baseino figūra sustoja prie krašto (iš vidaus – neišeina);
- *  - prie krašto (≤ 75 cm, veidu į vandenį) – užuomina „E – įlipti į baseiną“, E: per 0,7 s įlipama (pliūkštelėjimas);
+ *  - prie krašto (≤ 75 cm, veidu į vandenį) – užuomina „E – įlipti į baseiną“, E: per 0,7 s įlipama (pliūkštelėjimas); jei baseinas turi
+ *    laiptus (`stairs: { a, b, d }` – laukiama iš APLINKOS) – įlipama / išlipama tik jais, palaipsniui nusileidžiant;
  *  - vandenyje: prie krašto (< 80 cm) – brenda (iki juosmens, lėtai), toliau – plaukia: kūnas gulsčias ant vandens, rankos kraulu,
  *    kojos plasnoja, kiekvienas mostas – tylus pliūkštelėjimas; greitis 80 cm/s (Shift – 140);
  *  - prie krašto iš vidaus – „E – išlipti iš baseino“. Būsena: figState().water ('wade' | 'swim' | null). */
@@ -17649,8 +17688,11 @@ function isoMetal(color, o) {
   function pools(p, li) {
     const out = [];
     if (!p) return out;
-    for (const r of p.rooms || []) if (r.type === 'pool' && (r.level || 0) === li && r.pts && r.pts.length >= 3) out.push({ pts: r.pts, id: 'r:' + r.id });
-    if (li === 0) for (const o of (p.site && (p.site.objs || p.site.objects)) || []) if ((o.kind === 'pool' || o.kind === 'pond') && o.geom && o.geom.pts && o.geom.pts.length >= 3) out.push({ pts: o.geom.pts, id: 's:' + (o.id || out.length) });
+    // baseino laiptai (→ APLINKA: formatas) – zonos `stairs` arba sklypo objekto `cfg.stairs`: { a: [x, y], b: [x, y] – viršutinė
+    // pakopa ant krašto (cm), d – laiptų ilgis į baseiną (cm, numatyta 120) }; kai yra – įlipama / išlipama tik jais, nusileidžiant palaipsniui
+    const st = (q) => (q && q.a && q.b ? { a: q.a, b: q.b, d: q.d || 120 } : null);
+    for (const r of p.rooms || []) if (r.type === 'pool' && (r.level || 0) === li && r.pts && r.pts.length >= 3) out.push({ pts: r.pts, id: 'r:' + r.id, stairs: st(r.stairs) });
+    if (li === 0) for (const o of (p.site && (p.site.objs || p.site.objects)) || []) if ((o.kind === 'pool' || o.kind === 'pond') && o.geom && o.geom.pts && o.geom.pts.length >= 3) out.push({ pts: o.geom.pts, id: 's:' + (o.id || out.length), stairs: st(o.cfg && o.cfg.stairs) });
     return out;
   }
   E.pools = pools;
@@ -17678,7 +17720,16 @@ function isoMetal(color, o) {
     const w = this.walk, fx = Math.cos(w.body != null ? w.body : w.yaw), fy = Math.sin(w.body != null ? w.body : w.yaw);
     if (this._ejWT) return null;
     for (const pl of pools(this.p, w.level)) {
-      const inside = inPoly(w.x, w.y, pl.pts), e = edgeNear(pl.pts, w.x, w.y);
+      const inside = inPoly(w.x, w.y, pl.pts);
+      if (pl.stairs) { // su laiptais – tik prie jų
+        const S = pl.stairs, mx = (S.a[0] + S.b[0]) / 2, my = (S.a[1] + S.b[1]) / 2, c = N.G ? N.G.centroid(pl.pts) : [mx, my];
+        let nx = c[0] - mx, ny = c[1] - my; const L = Math.hypot(nx, ny) || 1; nx /= L; ny /= L; // į baseiną
+        const ex = edgeNear([S.a, S.b], w.x, w.y);
+        if (!inside && ex && ex.d < 80 && nx * fx + ny * fy > 0.3) return { kind: 'water', d: ex.d + 15, enter: true, pool: pl, x1: mx + nx * (S.d + 20), y1: my + ny * (S.d + 20), T: 0.7 + S.d / 200, text: 'įlipti į baseiną laiptais' };
+        if (inside && Math.hypot(w.x - mx, w.y - my) < S.d + 70 && -(nx * fx + ny * fy) > 0.3) return { kind: 'water', d: 30, enter: false, pool: pl, x1: mx - nx * 45, y1: my - ny * 45, T: 0.7 + S.d / 200, text: 'išlipti laiptais' };
+        continue;
+      }
+      const e = edgeNear(pl.pts, w.x, w.y);
       if (!e || e.d > 75) continue;
       if (!inside) {
         // iš lauko: žiūrima į kraštą (link vandens)
@@ -17692,7 +17743,7 @@ function isoMetal(color, o) {
   };
   P._ejWaterDo = function (c) {
     const w = this.walk;
-    this._ejWT = { t: 0, x0: w.x, y0: w.y, x1: c.x1, y1: c.y1, enter: c.enter, pool: c.pool };
+    this._ejWT = { t: 0, x0: w.x, y0: w.y, x1: c.x1, y1: c.y1, enter: c.enter, pool: c.pool, T: c.T || 0.7 };
     w.vx = w.vy = 0; w.path = null;
     if (N.EjimasGarsai && N.EjimasGarsai.splash) N.EjimasGarsai.splash(c.enter ? 0.9 : 0.5);
     this.dirty = true;
@@ -17707,7 +17758,7 @@ function isoMetal(color, o) {
     const T2 = this._ejWT, w = this.walk;
     if (T2 && this.mode === 'walk') {
       T2.t += dt;
-      const u = clamp(T2.t / 0.7, 0, 1), e = u * u * (3 - 2 * u);
+      const u = clamp(T2.t / T2.T, 0, 1), e = u * u * (3 - 2 * u);
       w.x = T2.x0 + (T2.x1 - T2.x0) * e; w.y = T2.y0 + (T2.y1 - T2.y0) * e;
       w.body = Math.atan2(T2.y1 - T2.y0, T2.x1 - T2.x0); w.vx = w.vy = 0;
       if (u >= 1) { this._ejWater = T2.enter ? T2.pool : null; this._ejWT = null; }
@@ -17753,7 +17804,7 @@ function isoMetal(color, o) {
     // brendimas (prie krašto) ↔ plaukimas: sklandus perėjimas sw 0…1
     let wantSw = 0, inW = 0;
     if (wat) { const e = edgeNear(wat.pts, w.x, w.y); wantSw = e && e.d < 80 ? 0 : 1; inW = 1; }
-    else if (this._ejWT) inW = this._ejWT.enter ? clamp(this._ejWT.t / 0.7, 0, 1) : 1 - clamp(this._ejWT.t / 0.7, 0, 1);
+    else if (this._ejWT) inW = this._ejWT.enter ? clamp(this._ejWT.t / this._ejWT.T, 0, 1) : 1 - clamp(this._ejWT.t / this._ejWT.T, 0, 1);
     this._ejSw = (this._ejSw || 0) + (wantSw - (this._ejSw || 0)) * Math.min(1, dt * 3);
     this._ejIn = inW;
     const sw = this._ejSw * (wat ? 1 : 0);
@@ -18641,7 +18692,7 @@ function isoMetal(color, o) {
   P._statybBuild = function () {
     const S = state(this), p = this.p, St = N.Statyb;
     if (S.grp) { S.grp.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); S.grp.clear(); }
-    S.info = null;
+    S.info = null; S.rafters = null;
     if (!S.cut || !p || !St) { if (S.grp) S.grp.visible = false; return; }
     if (!S.grp) { S.grp = new T.Group(); S.grp.name = 'statyb-pjuvis'; this.scene.add(S.grp); }
     S.grp.visible = true;
@@ -18651,7 +18702,7 @@ function isoMetal(color, o) {
     S.U0 = U0;
     const E = 0.012; // pjūvio „plokštelės“ pusstoris m
     const to3 = (v, h) => (ax === 'x' ? new T.Vector3(M(U0), h, M(v)) : new T.Vector3(M(v), h, M(U0)));
-    const count = { wall: 0, floor: 0, slab: 0, roof: 0, found: 0, base: 0, iwall: 0 };
+    const count = { wall: 0, floor: 0, slab: 0, roof: 0, found: 0, base: 0, iwall: 0, rafter: 0 };
     /** Stačiakampis pjūvio plokštumoje: v ∈ [v1, v2] cm, aukštis ∈ [h1, h2] m. */
     const rect = (v1, v2, h1, h2, col, kind, name) => {
       if (!(Math.abs(v2 - v1) > 0.05) || !(h2 - h1 > 0.0005)) return;
@@ -18666,7 +18717,7 @@ function isoMetal(color, o) {
       S.grp.add(e);
       count[kind]++;
     };
-    const stack = (kind) => St.get(p, kind).layers.filter((l) => +l.t > 0).map((l) => { const m = St.MATS[l.m] || {}; return { t: +l.t / 10, col: m.col || '#999999', name: m.name || l.m, kind: m.kind }; }); // t – cm
+    const stack = (kind) => St.get(p, kind).layers.filter((l) => +l.t > 0).map((l) => { const m = St.MATS[l.m] || {}; return { t: +l.t / 10, col: m.col || '#999999', name: m.name || l.m, kind: m.kind, main: !!l.main }; }); // t – cm
     const levels = (p.levels || []).map((l) => (l.idx != null ? l.idx : l.level)).filter((x) => x != null).sort((a, c) => a - c);
     const LV = (li) => (p.levels || []).find((l) => (l.idx != null ? l.idx : l.level) === li) || { height: 280, slab: 30 };
     const zOf = (li) => N.levelZ(p, li);
@@ -18760,7 +18811,54 @@ function isoMetal(color, o) {
         });
       }
     }
-    S.info = { axis: ax, U0, count, meshes: S.grp.children.length };
+    // 4) gegnės (N.RoofGeo.structure – tikros gegnių vietos): kertančios pjūvį – skerspjūvis b × h, einanti išilgai pjūvio (artimiausia) – juosta palei šlaitą.
+    //    Gegnės viršus – po sluoksniais, esančiais virš pagrindinio šiltinimo (danga, vėdinamas tarpas, plėvelė).
+    if (top != null && !this.cutaway && roofG.preset !== 'salta-pastoge' && N.RoofGeo && N.RoofGeo.structure) {
+      let RS = null;
+      try { RS = N.RoofGeo.structure(p); } catch (e) { RS = null; }
+      const R0 = RS && (RS.roofs || [])[0];
+      if (R0 && R0.sec && RS.total.n) {
+        const b = R0.sec.b / 10, hh = R0.sec.h / 10, stp = RS.step, mi = roofL.findIndex((l) => l.main), off = M(roofL.slice(0, mi < 0 ? 0 : mi).reduce((s2, l) => s2 + l.t, 0));
+        const wood = (() => { if (!MATS.has('raf')) { const m = new T.MeshBasicMaterial({ color: '#b8834a', side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); m.userData.cached = true; MATS.set('raf', m); } return MATS.get('raf'); })();
+        const u = ax === 'x' ? 0 : 1, v = 1 - u, u0 = M(U0), q3 = (vv, h) => (ax === 'x' ? [u0, h, M(vv)] : [M(vv), h, u0]);
+        const quad = (pos, A, B) => { pos.push(...q3(A[0], A[1]), ...q3(B[0], B[1]), ...q3(B[0], B[2]), ...q3(A[0], A[1]), ...q3(B[0], B[2]), ...q3(A[0], A[2])); };
+        const pos = []; let nCross = 0, nAlong = 0, best = null;
+        (RS.roofs || []).forEach((r) => (r.faces || []).forEach((f) => (f.rafters || []).forEach((g2) => {
+          const a = g2.a, c = g2.b;
+          if ((a[u] - U0) * (c[u] - U0) < 0) { // gegnė kerta pjūvį – skerspjūvis
+            const t = (U0 - a[u]) / (c[u] - a[u]), vc = a[v] + (c[v] - a[v]) * t, hs = hitAt(vc);
+            if (hs == null) return;
+            const kz = 1 / Math.max(0.35, Math.cos(((f.pitch || 0) * Math.PI) / 180)), topY = hs - off * kz;
+            quad(pos, [vc - b / 2, topY, topY - M(hh) * kz], [vc + b / 2, topY, topY - M(hh) * kz]); nCross++;
+          } else if (Math.abs(a[u] - c[u]) < 1 && Math.abs(a[u] - U0) <= stp / 2 + 1) { // gegnė eina išilgai pjūvio – imama artimiausia kiekvienam šlaitui
+            const d = Math.abs(a[u] - U0), key = f.uid;
+            best = best || {}; if (!best[key] || d < best[key].d) best[key] = { d, a, c };
+          }
+        })));
+        Object.values(best || {}).forEach((g2) => {
+          const v1 = Math.min(g2.a[v], g2.c[v]), v2 = Math.max(g2.a[v], g2.c[v]), st2 = 12.5;
+          let prev = null;
+          for (let vv = v1; vv <= v2 + 1e-6; vv += st2) {
+            const w2 = Math.min(vv, v2), hs = hitAt(w2);
+            if (hs == null) { prev = null; continue; }
+            const cur = [w2, hs];
+            if (prev) { const sl = (cur[1] - prev[1]) / M(cur[0] - prev[0]), kz = Math.min(3, Math.sqrt(1 + sl * sl)); quad(pos, [prev[0], prev[1] - off * kz, prev[1] - off * kz - M(hh) * kz], [cur[0], cur[1] - off * kz, cur[1] - off * kz - M(hh) * kz]); }
+            prev = cur;
+          }
+          nAlong++;
+        });
+        if (pos.length) {
+          const g3 = new T.BufferGeometry();
+          g3.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+          const m = new T.Mesh(g3, wood);
+          m.userData.statyb = { kind: 'rafter', name: 'Gegnės ' + R0.sec.name, cross: nCross, along: nAlong }; m.renderOrder = 7;
+          S.grp.add(m);
+          count.rafter = nCross + nAlong;
+          S.rafters = { sec: R0.sec.name, step: stp, cross: nCross, along: nAlong };
+        }
+      }
+    }
+    S.info = { axis: ax, U0, count, meshes: S.grp.children.length, rafters: S.rafters || null };
     this.dirty = true;
   };
 
@@ -18845,7 +18943,7 @@ function isoMetal(color, o) {
       const g = St.get(this.p, S.kind), c = St.calc(g.layers, S.kind);
       h += `<div class="v3st-r">${kinds.map((k) => `<button type="button" class="chip${k === S.kind ? ' on' : ''}" data-sp="kind" data-v="${k}" aria-pressed="${k === S.kind}">${esc({ wall: 'Siena', roof: 'Stogas', floor: 'Grindys', slab: 'Perdanga', found: 'Pamatai', base: 'Rūsio siena' }[k])}</button>`).join('')}</div>
         <ol class="v3st-l">${c.rows.filter((r) => r.t > 0).map((r) => `<li><i style="background:${r.col}"></i><span>${esc(r.name)}</span><b>${fn(r.t, r.t % 1 ? 1 : 0)} mm</b></li>`).join('')}</ol>
-        <div class="v3st-u">U = <b>${fn(c.U, 3)}</b> W/(m²·K) · ${fn(c.t / 10, 1)} cm <button type="button" class="lnk" data-sp="edit">Keisti sluoksnius</button></div>`;
+        ${S.kind === 'roof' && S.rafters ? `<div class="v3st-m" data-sp-raf><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#b8834a;border:1px solid rgba(0,0,0,.3);vertical-align:-1px"></i> Gegnės ${esc(S.rafters.sec)} mm kas ${S.rafters.step} cm (pjūvyje: ${S.rafters.cross} skerspjūviai, ${S.rafters.along} išilgai)</div>` : ''}<div class="v3st-u">U = <b>${fn(c.U, 3)}</b> W/(m²·K) · ${fn(c.t / 10, 1)} cm <button type="button" class="lnk" data-sp="edit">Keisti sluoksnius</button></div>`;
     }
     pop.innerHTML = h;
   };
@@ -21635,8 +21733,7 @@ function isoMetal(color, o) {
     CY(g, m, 0, 0, 0, r, h, 28, r * 0.92);
     CY(g, mat('#141414', { roughness: 0.95 }), 0, h - 0.06, 0, r * 0.88, 0.05, 24);
     for (let i = 0; i < 4; i++) { const o = B(g, mat('#4a3626', { roughness: 0.9 }), -0.2, 0, -0.04, 0.2, 0.08, 0.04); o.position.set(0, h + 0.0, 0); o.rotation.y = i * 0.8; }
-    SPH(g, mat('#ff8a2c', { glow: '#ff7a1a', roughness: 0.8 }), 0, h + 0.09, 0, 0.13, 1, 1.5, 1);
-    SPH(g, mat('#ffd24a', { glow: '#ffc040', roughness: 0.8 }, 'med'), 0, h + 0.14, 0, 0.07, 1, 1.7, 1);
+    if (N.SkDaiktai && N.SkDaiktai.plant) N.SkDaiktai.plant.flame(g, 0, h - 0.02, 0, 1.4); else { SPH(g, mat('#ff8a2c', { glow: '#ff7a1a', roughness: 0.8 }), 0, h + 0.09, 0, 0.13, 1, 1.5, 1); SPH(g, mat('#ffd24a', { glow: '#ffc040', roughness: 0.8 }, 'med'), 0, h + 0.14, 0, 0.07, 1, 1.7, 1); }
     // high: pakraščio akmenys + trys suoliukai
     for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; SPH(g, mat('#7b7a74', { roughness: 0.95 }, 'high'), Math.cos(a) * (r + 0.18), 0.1, Math.sin(a) * (r + 0.18), 0.17, 1, 0.6, 1); }
   };
@@ -21751,11 +21848,13 @@ function isoMetal(color, o) {
   function addNew(app, cat, variant) {
     const t = TYPES.find((x) => x.cat === cat.replace(/-[ep]$/, '')), def = N.ITEMS[cat];
     if (!t || !def) return { err: 'nežinomas tipas' };
-    const s = spotFor(app.p, t, app.v3 && app.v3.env);
+    let s = null, sc = 1;
+    for (sc of [1, 0.85, 0.75, 0.66]) { s = spotFor(app.p, sc === 1 ? t : Object.assign({}, t, { w: Math.round(t.w * sc), d: Math.round(t.d * sc) }), app.v3 && app.v3.env); if (s) break; } // mažame sklype – mažesnis numatytasis dydis
     if (!s) return { err: 'Sklype nėra laisvos vietos – sumažinkite kitus objektus arba pasirinkite mažesnį.' };
-    const col = def.colors && def.colors[variant | 0] ? def.colors[variant | 0][0] : undefined;
-    app.addItem({ cat, x: s.x, y: s.y, rot: s.rot, color: col }, true);
-    return { ok: true, x: s.x, y: s.y };
+    const col = def.colors && def.colors[variant | 0] ? def.colors[variant | 0][0] : undefined, o = { cat, x: s.x, y: s.y, rot: s.rot, color: col };
+    app.addItem(o, true);
+    if (sc < 1) { const it2 = app.p.items[app.p.items.length - 1]; if (it2 && it2.cat === cat) { it2.w = Math.round(t.w * sc); it2.d = Math.round(t.d * sc); o.w = it2.w; o.d = it2.d; app.commit(); } }
+    return { ok: true, x: s.x, y: s.y, w: o.w, d: o.d, scale: sc };
   }
 
   /* ---------- kolizija: lauko daiktai (kliūtys figūrai) ---------- */
@@ -21948,12 +22047,12 @@ function isoMetal(color, o) {
       const m = mat(c, { roughness: /8b4c2b/i.test(c) ? 0.85 : 0.5, metalness: 0.5 });
       SPH(g, m, 0, 0.55, 0, 0.42, 1, 1.1, 1); CY(g, m, 0, 0.9, 0, 0.12, 0.8, 16, 0.09); B(g, mat('#141414', {}), -0.17, 0.4, 0.34, 0.17, 0.6, 0.4);
       for (const sx of [-1, 1]) B(g, m, sx * 0.22 - 0.03, 0, -0.03, sx * 0.22 + 0.03, 0.2, 0.03).rotation.z = sx * 0.3;
-      SPH(g, mat('#ff8a2c', { glow: '#ff7a1a' }), 0, 0.5, 0.32, 0.1, 1, 1.4, 0.5);
+      if (N.SkDaiktai.plant) N.SkDaiktai.plant.flame(g, 0, 0.36, 0.32, 0.55); else SPH(g, mat('#ff8a2c', { glow: '#ff7a1a' }), 0, 0.5, 0.32, 0.1, 1, 1.4, 0.5);
       CY(g, mat('#4a3626', { roughness: 0.9 }, 'med'), 0.5, 0, 0.4, 0.08, 0.3, 8);
     } else { // žiedas su suoliukais
       const r = Math.min(w, d) / 2 * 0.55, m = mat(c, { roughness: 0.9 });
       LATHE(g, m, [[r - 0.12, 0], [r - 0.12, 0.38], [r + 0.1, 0.38], [r + 0.1, 0]], 28); CY(g, mat('#141414', {}), 0, 0.33, 0, r - 0.13, 0.04, 22);
-      SPH(g, mat('#ff8a2c', { glow: '#ff7a1a' }), 0, 0.5, 0, 0.14, 1, 1.5, 1); SPH(g, mat('#ffd24a', { glow: '#ffc040' }, 'med'), 0, 0.56, 0, 0.07, 1, 1.7, 1);
+      if (N.SkDaiktai.plant) N.SkDaiktai.plant.flame(g, 0, 0.36, 0, 1.0); else { SPH(g, mat('#ff8a2c', { glow: '#ff7a1a' }), 0, 0.5, 0, 0.14, 1, 1.5, 1); SPH(g, mat('#ffd24a', { glow: '#ffc040' }, 'med'), 0, 0.56, 0, 0.07, 1, 1.7, 1); }
       for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.7, bx = Math.cos(a) * (r + 0.85), bz = Math.sin(a) * (r + 0.85); const bn = B(g, mat('#a77a50', { roughness: 0.8 }, 'med'), -0.55, 0.4, -0.15, 0.55, 0.45, 0.15); bn.position.set(bx, 0.425, bz); bn.rotation.y = -a + Math.PI / 2; for (const sx of [-1, 1]) { const lg = B(g, mat(c, { roughness: 0.9 }, 'med'), -0.05, 0, -0.12, 0.05, 0.4, 0.12); lg.position.set(bx + Math.cos(a + Math.PI / 2) * sx * 0.4, 0.2, bz + Math.sin(a + Math.PI / 2) * sx * 0.4); lg.rotation.y = -a + Math.PI / 2; } }
     }
   };
@@ -22565,8 +22664,8 @@ function isoMetal(color, o) {
   P.cardMat = (tex, c, tier, tag) => cached('cm|' + tag + c + (tier || ''), () => { const m = new T.MeshStandardMaterial({ color: c, map: tex, alphaTest: 0.45, side: T.DoubleSide, roughness: 0.7 }); m.userData.cached = true; if (tier) m.userData.glTier = tier; return m; });
   P.bladeMat = (c, tier) => cached('bm|' + c + (tier || ''), () => { const m = new T.MeshStandardMaterial({ color: c, map: P.bladeTex(), side: T.DoubleSide, roughness: 0.72 }); m.userData.cached = true; if (tier) m.userData.glTier = tier; return m; });
   P.gravelMat = (c, key, build) => cached('gv|' + c + key, () => {
-    const S = 512, h = cvs(S, S, (g) => { g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); build && build(g, S); const R = rng(11); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},0.1)`; g.fillRect(R() * S, R() * S, 2 + R() * 2, 2 + R() * 2); } });
-    const m = SK.maps ? SK.maps(h, 1.8, 0.8, 0.15) : {}, col = cvs(S, S, (g) => { const R = rng(21); g.fillStyle = c; g.fillRect(0, 0, S, S); for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${R() > 0.5 ? 255 : 40},${R() > 0.5 ? 255 : 40},${R() > 0.5 ? 255 : 40},0.12)`; g.fillRect(R() * S, R() * S, 1.5 + R() * 2, 1.5 + R() * 2); } });
+    const S = build ? 1024 : 512, h = cvs(S, S, (g) => { g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); build && build(g, S); const R = rng(11); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},0.1)`; g.fillRect(R() * S, R() * S, 2 + R() * 2, 2 + R() * 2); } });
+    const m = SK.maps ? SK.maps(h, build ? 1.5 : 1.8, 0.8, 0.15) : {}, col = cvs(S, S, (g) => { const R = rng(21); g.fillStyle = c; g.fillRect(0, 0, S, S); for (let i = 0; i < (build ? 20000 : 5000); i++) { g.fillStyle = `rgba(${R() > 0.5 ? 255 : 40},${R() > 0.5 ? 255 : 40},${R() > 0.5 ? 255 : 40},0.12)`; g.fillRect(R() * S, R() * S, 1.5 + R() * 2, 1.5 + R() * 2); } });
     const ct = texOf(col); ct.wrapS = ct.wrapT = T.ClampToEdgeWrapping; if (m.normalMap) m.normalMap.wrapS = m.normalMap.wrapT = T.ClampToEdgeWrapping; if (m.roughnessMap) m.roughnessMap.wrapS = m.roughnessMap.wrapT = T.ClampToEdgeWrapping;
     const mm = new T.MeshStandardMaterial({ color: '#c9c9c9', map: ct, normalMap: m.normalMap, roughnessMap: m.roughnessMap, roughness: 1, metalness: 0 }); mm.userData.cached = true; return mm;
   });
@@ -22581,7 +22680,7 @@ function isoMetal(color, o) {
     const m = new T.MeshStandardMaterial({ color: c, map: texOf(col), normalMap: mp.normalMap, roughnessMap: mp.roughnessMap, roughness: 1, metalness: 0 }); m.userData.cached = true; return m;
   });
   P.stone = (c, id) => P.noiseMat(c, 'stone' + (id || ''), { seed: 7, blobs: 3, k: 3.4 });
-  P.moss = () => P.noiseMat('#3f5c24', 'moss', { seed: 19, blobs: 5, k: 2.2, r0: 0.95, rk: 0.05 });
+  P.moss = () => P.noiseMat('#33491f', 'moss', { seed: 19, blobs: 5, k: 2.2, r0: 0.95, rk: 0.05 });
   P.wood = (c, id) => (SK.woodMat ? SK.woodMat(c, id) : mat(c, { roughness: 0.7 }));
 
   /* ---------- geometrija ---------- */
@@ -22627,7 +22726,7 @@ function isoMetal(color, o) {
   };
   /** Akmuo su sklandžia (analitine) normale: sferos paviršius × triukšmas, suplotas. Grąžina meshą. */
   P.rock = (g, m, x, y, z, r, seed, flat, ry) => {
-    const R = rng(seed || 1), ph1 = R() * 6, ph2 = R() * 6, ph3 = R() * 6, k1 = 2 + R() * 2, k2 = 3 + R() * 3, sx = 0.85 + R() * 0.5, sz = 0.85 + R() * 0.5, fl = flat == null ? 0.62 : flat;
+    const R = rng(seed || 1), ph1 = R() * 6, ph2 = R() * 6, ph3 = R() * 6, k1 = 2 + R() * 2, k2 = 3 + R() * 3, sx = 0.85 + R() * 0.5, sz = 0.85 + R() * 0.5, fl = flat == null ? 0.62 : (flat <= 0.3 ? flat : 0.75 + flat * 0.5);
     const F = (d) => 1 + 0.2 * Math.sin(d.x * k1 * 2 + ph1) * Math.cos(d.z * k1 * 2 + ph2) + 0.1 * Math.sin(d.y * k2 * 3 + d.x * 4 + ph3) + 0.05 * Math.sin((d.x + d.z) * 9 + ph1);
     const P3 = (d) => { const f = F(d); return new T.Vector3(d.x * f * sx, Math.max(d.y, -0.15) * f * fl, d.z * f * sz); };
     const geo = new T.SphereGeometry(r, 28, 20), pa = geo.attributes.position, na = geo.attributes.normal, ua = geo.attributes.uv, d = new T.Vector3(), t1 = new T.Vector3(), t2 = new T.Vector3();
@@ -22637,7 +22736,9 @@ function isoMetal(color, o) {
       const p0 = P3(d), pa1 = P3(d.clone().addScaledVector(t1, e).normalize()), pb = P3(d.clone().addScaledVector(t2, e).normalize()); const nrm = pa1.sub(p0).cross(pb.sub(p0)).normalize(); if (nrm.dot(d) < 0) nrm.negate();
       pa.setXYZ(i, p0.x * r, p0.y * r, p0.z * r); na.setXYZ(i, nrm.x, nrm.y, nrm.z); ua.setXY(i, ua.getX(i) * 1.4, ua.getY(i) * 1.4);
     }
-    const me = addGeo(g, geo, m, true); me.position.set(x, y + r * 0.1 * fl, z); if (ry) me.rotation.y = ry; return me;
+    const me = addGeo(g, geo, m, true); me.position.set(x, y + r * 0.1 * fl, z); if (ry) me.rotation.y = ry;
+    if (flat != null && flat > 0.3 && r >= 0.08 && m !== P.moss()) P.rock(g, P.moss(), x, y - 0.004, z, r * 1.07, (seed || 1) + 91, 0.22, ry); // samanų „sijonas“ apačioje
+    return me;
   };
   /** Šviesos dėmė ant žemės (naktį), registruojama N.SkDaiktai.NIGHTM (opacity ← naktis). */
   P.poolLight = (g, x, z, r, y, color, k) => {
@@ -22648,8 +22749,8 @@ function isoMetal(color, o) {
   P.flame = (g, x, y, z, s, col) => {
     const m = cached('fl|' + (col || ''), () => {
       const mm = new T.ShaderMaterial({ uniforms: { uT: SK.uT || { value: 0 } },
-        vertexShader: 'varying vec2 vUv; uniform float uT; void main(){ vUv = uv; vec3 p = position; float h = uv.y; p.x += sin(uT*7.0 + p.y*9.0 + p.z*5.0)*0.1*h*h; p.z += cos(uT*6.0 + p.y*8.0 + p.x*4.0)*0.1*h*h; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
-        fragmentShader: 'varying vec2 vUv; uniform float uT; float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); } float nn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); } void main(){ float v = vUv.y, u = abs(vUv.x - 0.5) * 2.0; float n = nn(vec2(vUv.x*3.0, v*4.0 - uT*3.2)) * 0.6 + nn(vec2(vUv.x*7.0 + 3.0, v*9.0 - uT*5.5)) * 0.4; float wd = (1.0 - v) * (0.75 + 0.55*n) * 1.05; float m = smoothstep(wd, wd*0.45, u) * smoothstep(1.0, 0.55, v + (n-0.5)*0.3); vec3 c = mix(vec3(1.0,0.93,0.55), mix(vec3(1.0,0.5,0.1), vec3(0.75,0.12,0.03), smoothstep(0.35,1.0,v)), smoothstep(0.0,0.45,v)); gl_FragColor = vec4(c * (1.2 - v*0.3), m * 0.92); }',
+        vertexShader: '#include <common>\nvarying vec2 vUv; uniform float uT; void main(){ vUv = uv; vec3 transformed = position; float h = uv.y; transformed.x += sin(uT*7.0 + position.y*9.0 + position.z*5.0)*0.1*h*h; transformed.z += cos(uT*6.0 + position.y*8.0 + position.x*4.0)*0.1*h*h;\n#include <project_vertex>\n}',
+        fragmentShader: 'varying vec2 vUv; uniform float uT; float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); } float nn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); } void main(){ float v = vUv.y, u = abs(vUv.x - 0.5) * 2.0; float n = nn(vec2(vUv.x*3.0, v*4.0 - uT*3.2)) * 0.6 + nn(vec2(vUv.x*7.0 + 3.0, v*9.0 - uT*5.5)) * 0.4; float wd = (1.0 - v) * (0.75 + 0.55*n) * 1.05; float m = (1.0 - smoothstep(wd*0.45, wd, u)) * (1.0 - smoothstep(0.55, 1.0, v + (n-0.5)*0.3)); vec3 c = mix(vec3(1.0,0.93,0.55), mix(vec3(1.0,0.5,0.1), vec3(0.75,0.12,0.03), smoothstep(0.35,1.0,v)), smoothstep(0.0,0.45,v)); gl_FragColor = vec4(c * (1.2 - v*0.3), m * 0.92); }',
         transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
       mm.userData.cached = true; mm.userData.skWater = true; return mm;
     });
@@ -22686,7 +22787,8 @@ function isoMetal(color, o) {
     P.taperTube(g, [[x - lean * 0.5, base + h * 0.55, z], [x - 0.12 * s, base + h * 0.7, z + 0.04 * s], [x - 0.2 * s, base + h * 0.78, z + 0.02 * s]], 0.014 * s, 0.006 * s, wd, 7);
     const fm = P.foliageMat(col || '#3f7a3a', kind === 0 || kind === 2), pads = kind === 0 ? [[0.0, 1.0, 0, 0.16], [-0.2, 0.8, 0.02, 0.12], [0.18, 0.74, -0.03, 0.11]] : kind === 2 ? [[0, 0.95, 0, 0.14], [-0.16, 0.8, 0.05, 0.12], [0.15, 0.7, -0.04, 0.1], [0.02, 0.6, 0.1, 0.08]] : [[0.02, 1.02, 0, 0.18], [-0.17, 0.82, 0.03, 0.12]];
     pads.forEach((q, i) => P.cardCloud(g, x + lean + q[0] * s, base + h * q[1] + 0.04 * s, z + q[2] * s, q[3] * s * 1.25, q[3] * s * 0.55, q[3] * s * 1.15, 26, 0.09 * s, fm, (seed || 3) * 7 + i));
-    const mo = new T.Mesh(new T.CircleGeometry(0.13 * s, 16), P.moss()); mo.rotation.x = -Math.PI / 2; mo.position.set(x, base + 0.002, z); g.add(mo);
+    const mo = new T.Mesh(new T.SphereGeometry(0.15 * s, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), P.moss()); mo.scale.set(1, 0.28, 1); mo.position.set(x, base - 0.004, z); mo.receiveShadow = true; g.add(mo);
+    for (let i = 0; i < 7; i++) { const a = R() * 6.28, rr = (0.06 + R() * 0.07) * s; P.rock(g, P.stone('#b9b4a8', 'peb'), x + Math.cos(a) * rr, base + 0.004, z + Math.sin(a) * rr, 0.012 * s * (0.7 + R()), 700 + i, 0.55, a); }
   };
   P.tex = { cached, cvs, texOf };
 })();
@@ -22705,10 +22807,11 @@ function isoMetal(color, o) {
   const edgeStones = (g, m, x0, z0, x1, z1, n, seed, r0) => { const R = rng(seed); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; P.rock(g, m, lerp(x0, x1, t) + (R() - 0.5) * 0.05, 0, lerp(z0, z1, t) + (R() - 0.5) * 0.05, (r0 || 0.1) * (0.8 + R() * 0.5), seed * 31 + i, 0.55, R() * 6); } };
   /** Ratilai žvyre (aukščio žemėlapis): koncentriniai apie akmenis, kitur lygiagrečios linijos. */
   const rake = (rocks, w, d) => (g, S) => {
-    g.lineCap = 'round'; const ex = S / w, ez = S / d;
-    for (let y = 6; y < S; y += 15) { g.strokeStyle = '#b4b4b4'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, y); g.lineTo(S, y); g.stroke(); g.strokeStyle = '#5a5a5a'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y + 7); g.lineTo(S, y + 7); g.stroke(); }
-    for (const [rx, rz, rr] of rocks) { const cx = (rx + w / 2) * ex, cy = (0.5 + rz / d) * S; g.fillStyle = '#808080'; g.beginPath(); g.ellipse(cx, cy, (rr + 0.12) * ex, (rr + 0.12) * ez, 0, 0, 7); g.fill();
-      for (let k = 0; k < 5; k++) { const rr2 = rr + 0.2 + k * 0.1; g.strokeStyle = '#b4b4b4'; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, rr2 * ex, rr2 * ez, 0, 0, 7); g.stroke(); g.strokeStyle = '#5a5a5a'; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, cy, (rr2 + 0.05) * ex, (rr2 + 0.05) * ez, 0, 0, 7); g.stroke(); } }
+    g.lineCap = 'round'; const ex = S / w, ez = S / d, st = 0.05, ridge = '#b4b4b4', groove = '#747474';
+    const wave = (y, col, lw) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); for (let x = 0; x <= S; x += 8) { const yy = y + Math.sin(x / ex * 6 + y * 0.013) * 0.007 * ez; if (x) g.lineTo(x, yy); else g.moveTo(x, yy); } g.stroke(); };
+    for (let y = 0.02 * ez; y < S; y += st * ez) { wave(y, ridge, 2); wave(y + 0.022 * ez, groove, 2); }
+    for (const [rx, rz, rr] of rocks) { const cx = (rx + w / 2) * ex, cy = (0.5 + rz / d) * S; g.fillStyle = '#808080'; g.beginPath(); g.ellipse(cx, cy, (rr + 0.14) * ex, (rr + 0.14) * ez, 0, 0, 7); g.fill();
+      for (let k = 0; k < 8; k++) { const r2 = rr + 0.18 + k * st; g.strokeStyle = ridge; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, cy, r2 * ex, r2 * ez, 0, 0, 7); g.stroke(); g.strokeStyle = groove; g.beginPath(); g.ellipse(cx, cy, (r2 + 0.022) * ex, (r2 + 0.022) * ez, 0, 0, 7); g.stroke(); } }
   };
   const gravel = (g, c, w, d, y, key, rocks, x, z) => { const m = P.gravelMat(c, key, rocks ? rake(rocks, w, d) : null); return PLANE(g, m, w, d, y, x, z); };
   const moss = () => P.moss();
@@ -22742,7 +22845,7 @@ function isoMetal(color, o) {
       if (form === 0) { // sausas sodas
         const rocks = [[-hw * 0.35, hd * 0.1, 0.3], [-hw * 0.12, -hd * 0.12, 0.2], [-hw * 0.2, hd * 0.32, 0.15], [hw * 0.38, -hd * 0.25, 0.26], [hw * 0.55, -hd * 0.05, 0.16]];
         gravel(g, c, w - 0.2, d - 0.2, 0.012, key, rocks);
-        rocks.forEach((q, i) => { P.rock(g, i % 2 ? st2 : st, q[0], 0, q[1], q[2], 20 + i, 0.8 + R() * 0.3, R() * 6); P.rock(g, moss(), q[0] + 0.02, q[2] * 0.62, q[1], q[2] * 0.7, 50 + i, 0.28, 0); });
+        rocks.forEach((q, i) => { P.rock(g, i % 2 ? st2 : st, q[0], 0, q[1], q[2], 20 + i, 0.8 + R() * 0.3, R() * 6); });
         edgeStones(g, st2, -hw + 0.1, -hd + 0.1, hw - 0.1, -hd + 0.1, 11, 3, 0.1); edgeStones(g, st2, -hw + 0.1, hd - 0.1, hw - 0.1, hd - 0.1, 11, 4, 0.1); edgeStones(g, st2, -hw + 0.1, -hd + 0.1, -hw + 0.1, hd - 0.1, 8, 5, 0.1); edgeStones(g, st2, hw - 0.1, -hd + 0.1, hw - 0.1, hd - 0.1, 8, 6, 0.1);
         niwaki(g, hw * 0.62, hd * 0.45, 0.9, 0, lighten(c2, -0.1), 31); lant(hw * 0.78, -hd * 0.62, 1.2);
         for (let i = 0; i < 6; i++) P.cardCloud(g, -hw + 0.3 + R() * 0.5, 0.1, -hd + 0.3 + i * 0.3, 0.16, 0.09, 0.16, 12, 0.09, P.foliageMat(lighten(c2, 0.12)), 70 + i);
@@ -22766,14 +22869,14 @@ function isoMetal(color, o) {
         const bn = Math.round(w / 0.1) - 2; for (let i = 0; i < bn; i++) { const x = -hw + 0.1 + i * 0.1, hh = 1.35 + (R() - 0.5) * 0.04; CY(g, bam, x, 0, -hd + 0.12, 0.034, hh, 10); for (let k = 1; k < 4; k++) CY(g, P.wood('#8f7f4a', 'bamn'), x, k * 0.33, -hd + 0.12, 0.037, 0.018, 10); }
         for (const yy of [0.35, 0.95]) CY(g, P.wood('#6e5a38', 'bam2'), 0, yy, -hd + 0.16, 0.025, w - 0.2, 8).rotation.z = Math.PI / 2;
         lant(-hw * 0.7, -hd * 0.45, 1.5); niwaki(g, hw * 0.7, hd * 0.5, 0.8, 1, c2, 55);
-        P.bonsai(g, -hw * 0.05, 0.4, hd * 0.55, 1.2, 0, lighten(c2, -0.1), '#6b4a3a', 5); B(g, P.wood('#7a5a3a', 'stand'), -hw * 0.05 - 0.2, 0, hd * 0.55 - 0.2, -hw * 0.05 + 0.2, 0.4, hd * 0.55 + 0.2);
+        P.bonsai(g, -hw * 0.05, 0.4, hd * 0.55, 0.9, 0, lighten(c2, -0.1), '#6b4a3a', 5); B(g, P.wood('#7a5a3a', 'stand'), -hw * 0.05 - 0.2, 0, hd * 0.55 - 0.2, -hw * 0.05 + 0.2, 0.4, hd * 0.55 + 0.2);
       } else { // bonsai ekspozicija
-        gravel(g, c, w - 0.2, d - 0.2, 0.01, key, [[0, hd * 0.6, 0.1]]);
+        const rk3 = [[-hw * 0.55, hd * 0.55, 0.2], [hw * 0.1, hd * 0.62, 0.15], [hw * 0.55, hd * 0.45, 0.12]]; gravel(g, c, w - 0.2, d - 0.2, 0.01, key, rk3); rk3.forEach((q, i) => P.rock(g, i % 2 ? st : st2, q[0], 0, q[1], q[2], 160 + i, 1.0, R() * 6));
         const tw = Math.min(w - 0.6, 2.6), tz = -0.1, wd = P.wood('#7a5636', 'bt');
         B(g, wd, -tw / 2, 0.55, tz - 0.35, tw / 2, 0.6, tz + 0.35); for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(g, wd, sx * (tw / 2 - 0.08) - 0.04, 0, tz + sz * 0.28 - 0.04, sx * (tw / 2 - 0.08) + 0.04, 0.55, tz + sz * 0.28 + 0.04);
         B(g, st, -tw / 2 + 0.02, 0.6, tz - 0.31, tw / 2 - 0.02, 0.63, tz + 0.31); // akmens plokštė
         const kinds = [[0, lighten(c2, -0.12), '#3a4a63'], [1, c2, '#7a3a2a'], [2, lighten(c2, -0.2), '#4a4f54'], [1, lighten(c2, 0.1), '#2f3a2f']];
-        kinds.slice(0, tw > 2 ? 4 : 3).forEach((q, i, a) => P.bonsai(g, lerp(-tw / 2 + 0.4, tw / 2 - 0.4, i / (a.length - 1)), 0.63, tz, 1.6, q[0], q[1], q[2], 10 + i));
+        kinds.slice(0, tw > 2 ? 4 : 3).forEach((q, i, a) => P.bonsai(g, lerp(-tw / 2 + 0.4, tw / 2 - 0.4, i / (a.length - 1)), 0.63, tz, 0.95, q[0], q[1], q[2], 10 + i));
         for (let i = 0; i < 5; i++) P.rock(g, st2, lerp(-tw / 2, tw / 2, R()), 0, tz + 0.5 + R() * 0.3, 0.09 + R() * 0.05, 140 + i, 0.5, R() * 6);
         lant(hw * 0.75, hd * 0.55, 1.0); niwaki(g, -hw * 0.75, hd * 0.55, 0.7, 0, lighten(c2, -0.1), 61);
       }
@@ -22817,12 +22920,13 @@ function isoMetal(color, o) {
 
   /* ================= 3) Gėlynai ================= */
   /** Gėlių galvutės (alpha kortelės): list [x,y,z,s,tilt]; kind – petalTex tipas; vertikalios (levanda) – kryžminės. */
+  const soft = (c) => { const o = new T.Color(c), h = {}; o.getHSL(h); o.setHSL(h.h, h.s * 0.62, Math.min(0.86, h.l * 0.95 + 0.1)); return '#' + o.getHexString(); };
   const heads = (g, list, kind, col, tier, seed) => {
-    if (!list.length) return; const R = rng(seed), pos = [], uv = [], nor = [], idx = [], upr = kind === 3, m = P.cardMat(P.petalTex(kind), col, tier, 'pt' + kind);
+    if (!list.length) return; const R = rng(seed), pos = [], uv = [], nor = [], idx = [], upr = kind === 3, m = P.cardMat(P.petalTex(kind), soft(col), tier, 'pt' + kind);
     list.forEach((q) => {
       const o = pos.length / 3, ph = R() * Math.PI * 2, tl = upr ? 0 : 0.35 + R() * 0.55, v = [[-1, 0], [1, 0], [1, 1], [-1, 1]];
-      for (let k = 0; k < (upr ? 2 : 1); k++) { const ro = pos.length / 3; for (const [a, b] of v) { let x = a * q[3] / 2, y = 0, z = -b * q[3] / 2 + q[3] / 2 * 0; if (upr) { y = b * q[3]; z = 0; x = a * q[3] * 0.25; } // vertikali kortelė
-          const ca = Math.cos(ph + k * Math.PI / 2), sa = Math.sin(ph + k * Math.PI / 2), tc = Math.cos(tl), ts = Math.sin(tl); let yy = y * tc - z * ts, zz = y * ts + z * tc; const xx = x * ca - zz * sa, zz2 = x * sa + zz * ca; pos.push(q[0] + xx, q[1] + yy, q[2] + zz2); uv.push((a + 1) / 2, upr ? b : (b + 1) / 2 * 0.5 + (1 - b) / 2 * 0.5); nor.push(0, 1, 0); }
+      for (let k = 0; k < (upr ? 2 : 1); k++) { const ro = pos.length / 3; for (const [a, b] of v) { let x = a * q[3] / 2, y = 0, z = -b * q[3] / 2 + q[3] / 2 * 0; if (upr) { y = b * q[3]; z = 0; x = a * q[3] * 0.17; } // vertikali kortelė
+          const ca = Math.cos(ph + k * Math.PI / 2), sa = Math.sin(ph + k * Math.PI / 2), tc = Math.cos(tl), ts = Math.sin(tl); let yy = y * tc - z * ts, zz = y * ts + z * tc; const xx = x * ca - zz * sa, zz2 = x * sa + zz * ca; pos.push(q[0] + xx, q[1] + yy, q[2] + zz2); uv.push((a + 1) / 2, upr ? b : (b + 1) / 2); nor.push(0, 1, 0); }
         idx.push(ro, ro + 1, ro + 2, ro, ro + 2, ro + 3); }
     });
     const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setIndex(idx);
@@ -22839,12 +22943,15 @@ function isoMetal(color, o) {
       const fol = P.foliageMat('#4d7a35'), fol2 = P.foliageMat('#5f8c3a'), area = [];
       for (let x = -hw + 0.25; x < hw - 0.2; x += 0.22) for (let z = -hd + 0.25; z < hd - 0.2; z += 0.22) area.push([x + (R() - 0.5) * 0.12, z + (R() - 0.5) * 0.12]);
       const L = [], L2 = [], stems = [];
-      if (form === 0) { area.forEach((q, i) => { const front = (q[1] + hd) / d; P.cardCloud(g, q[0], 0.2, q[1], 0.15, 0.1, 0.15, 12, 0.14, fol, i); const hh = 0.25 + (1 - front) * 0.4 + R() * 0.1; (i % 2 ? L : L2).push([q[0], 0.14 + hh, q[1], 0.17 + R() * 0.05]); stems.push([q[0], hh, q[1], 0.12, R() * 6]); }); stemsAt(g, stems, '#4d7a35'); heads(g, L, 0, c, null, 5); heads(g, L2, 0, c2, null, 6); }
+      if (form === 0) { area.forEach((q, i) => { const front = (q[1] + hd) / d; P.cardCloud(g, q[0], 0.2, q[1], 0.13, 0.07, 0.13, 10, 0.12, fol, i); const hh = 0.42 + (1 - front) * 0.3 + R() * 0.1; (i % 2 ? L : L2).push([q[0], 0.14 + hh, q[1], 0.2 + R() * 0.05]); stems.push([q[0], hh, q[1], 0, 0.08, R() * 6]); }); stemsAt(g, stems, '#4d7a35'); heads(g, L, 0, c, null, 5); heads(g, L2, 0, c2, null, 6); }
       else if (form === 1) { for (let i = 0; i < 5; i++) { const x = lerp(-hw + 0.45, hw - 0.45, i / 4), z = (i % 2 ? 0.18 : -0.12) * d; P.cardCloud(g, x, 0.5, z, 0.32, 0.34, 0.32, 46, 0.16, P.foliageMat('#3f6a2f'), 10 + i); P.cardCloud(g, x, 0.5, z, 0.34, 0.34, 0.34, 30, 0.16, P.cardMat(P.foliageTex(), '#5f8c3a', 'med', 'rf'), 20 + i); const hs = []; for (let k = 0; k < 9; k++) { const a = R() * 6.28, rr = 0.2 + R() * 0.12; hs.push([x + Math.cos(a) * rr, 0.42 + R() * 0.4, z + Math.sin(a) * rr, 0.14 + R() * 0.04]); } heads(g, hs, 2, i % 2 ? c : c2, null, 30 + i); }
         area.filter((q, i) => i % 3 === 0).forEach((q, i) => P.cardCloud(g, q[0], 0.18, q[1], 0.12, 0.06, 0.12, 8, 0.1, fol2, 70 + i)); }
-      else if (form === 2) { for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { const x = lerp(-hw + 0.35, hw - 0.35, i / 5) + (j ? 0.2 : 0), z = (j ? 0.22 : -0.2) * d; P.cardCloud(g, x, 0.3, z, 0.26, 0.17, 0.26, 24, 0.14, P.foliageMat('#7a8f6a'), 40 + i * 2 + j); const hs = [], ss = []; for (let k = 0; k < 14; k++) { const a = R() * 6.28, rr = Math.sqrt(R()) * 0.22, hh = 0.38 + R() * 0.15; hs.push([x + Math.cos(a) * rr, 0.14 + hh, z + Math.sin(a) * rr, 0.34 + R() * 0.08]); ss.push([x + Math.cos(a) * rr, hh, z + Math.sin(a) * rr, 0, 0.03, a]); } stemsAt(g, ss, '#6f8a58'); heads(g, hs, 3, c, null, 50 + i); heads(g, hs.filter((q, k) => k % 2), 3, c2 === '#e6dcf6' ? '#c9b8ee' : lighten(c, 0.25), 'med', 60 + i); }
+      else if (form === 2) { const pi = Math.max(0, SK.VAR['sk-gelynas'].findIndex((v) => v[1] === c)) % 3, vio = ['#8a74c9', '#6f86d6', '#a283cc'][pi], vio2 = ['#a897dc', '#93a6e4', '#c0a6dc'][pi], grey = P.foliageMat('#8da38c'), grey2 = P.cardMat(P.foliageTex(), '#a3b5a0', 'med', 'lv');
+        for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { const x = lerp(-hw + 0.35, hw - 0.35, i / 5) + (j ? 0.2 : 0), z = (j ? 0.22 : -0.2) * d; P.cardCloud(g, x, 0.27, z, 0.3, 0.16, 0.3, 46, 0.15, grey, 40 + i * 2 + j); P.cardCloud(g, x, 0.28, z, 0.32, 0.17, 0.32, 24, 0.15, grey2, 140 + i * 2 + j);
+          const hs = [], hs2 = [], ss = []; for (let k = 0; k < 22; k++) { const a = R() * 6.28, rr = Math.sqrt(R()) * 0.27, hh = 0.3 + R() * 0.18; (k % 2 ? hs : hs2).push([x + Math.cos(a) * rr, 0.14 + hh, z + Math.sin(a) * rr, 0.24 + R() * 0.08]); ss.push([x + Math.cos(a) * rr, hh, z + Math.sin(a) * rr, 0, 0.05, a]); }
+          stemsAt(g, ss, '#7f9a72'); heads(g, hs, 3, vio, null, 50 + i); heads(g, hs2, 3, vio2, 'med', 60 + i); }
         if (w > 2) { B(g, P.wood('#8a5b3a', 'bnc'), -0.3, 0.45, hd + 0.2, 0.3, 0.48, hd + 0.45); } }
-      else { area.forEach((q, i) => { const kind = [0, 3, 4][i % 3], hh = 0.3 + R() * 0.35; P.cardCloud(g, q[0], 0.2, q[1], 0.14, 0.1, 0.14, 8, 0.12, fol, 90 + i); stems.push([q[0], hh, q[1], 0.1, R() * 6]); (kind === 0 ? L : kind === 4 ? L2 : []).push([q[0], 0.14 + hh, q[1], 0.15 + R() * 0.05]); if (kind === 3) { stems.pop(); stems.push([q[0], hh, q[1], 0.1, R() * 6]); } });
+      else { area.forEach((q, i) => { const kind = [0, 3, 4][i % 3], hh = 0.3 + R() * 0.35; P.cardCloud(g, q[0], 0.2, q[1], 0.14, 0.1, 0.14, 8, 0.12, fol, 90 + i); stems.push([q[0], hh, q[1], 0, 0.08, R() * 6]); (kind === 0 ? L : kind === 4 ? L2 : []).push([q[0], 0.14 + hh, q[1], 0.15 + R() * 0.05]); if (kind === 3) { stems.pop(); stems.push([q[0], hh, q[1], 0, 0.08, R() * 6]); } });
         stemsAt(g, stems, '#5f8c3a'); heads(g, L, 0, c, null, 80); heads(g, L2, 4, c2, null, 81); const sp = area.filter((q, i) => i % 3 === 1).map((q) => [q[0], 0.14 + 0.5, q[1], 0.36]); heads(g, sp, 3, lighten(c, 0.2), null, 82);
         const bl = []; for (let i = 0; i < 90; i++) bl.push({ x: (R() - 0.5) * (w - 0.3), z: (R() - 0.5) * (d - 0.3), h: 0.4 + R() * 0.5, w: 0.02, lean: R() * 0.5, dir: R() * 6.28, bend: R() * 0.8 }); P.blades(g, bl, P.bladeMat('#8fa24a'), 5); }
       // aukštesnė kokybė: papildomi žiedai
@@ -22859,7 +22966,7 @@ function isoMetal(color, o) {
     forms: ['Pakopinis fontanas', 'Modernus monolitas', 'Sieninis fontanas', 'Purkštukų baseinėlis'], pal: [['šviesus akmuo', '#cdc6b5'], ['tamsus akmuo', '#5a5f61'], ['corten plienas', '#8a4b2a']],
     model(g, w, d, h, c, c2, form) {
       const r = Math.min(w, d) / 2, R = rng(form * 7 + 2), stn = /8a4b2a/i.test(c) ? mat(c, { roughness: 0.55, metalness: 0.75 }) : P.stone(c, 'fo'), stn2 = /8a4b2a/i.test(c) ? mat(lighten(c, -0.2), { roughness: 0.6, metalness: 0.7 }) : P.stone(lighten(c, -0.12), 'fo2');
-      const wm = SK.waterMat ? SK.waterMat('#62b8cf', 'med') : mat('#62b8cf', { roughness: 0.05, transparent: true, opacity: 0.85 }), jm = new T.MeshStandardMaterial({ color: '#e9f6fb', roughness: 0.05, transparent: true, opacity: 0.6, emissive: '#7fd8ff', emissiveIntensity: 0.0 });
+      const wm = SK.waterMat ? SK.waterMat('#62b8cf', 'med') : mat('#62b8cf', { roughness: 0.05, transparent: true, opacity: 0.85 }), jm = new T.MeshStandardMaterial({ color: '#e9f6fb', roughness: 0.05, transparent: true, opacity: 0.8, emissive: '#7fd8ff', emissiveIntensity: 0.0 });
       const lathe = (m, pts, seg, y) => { const me = new T.Mesh(new T.LatheGeometry(pts.map((q) => new T.Vector2(q[0], q[1])), seg || 40), m); me.position.y = y || 0; me.castShadow = me.receiveShadow = true; g.add(me); me.material.side = T.DoubleSide; return me; };
       const glow = mat('#e8f6ff', { glow: '#7fd8ff', roughness: 0.4 }, 'high');
       if (form === 0) { // pakopinis
@@ -22871,8 +22978,8 @@ function isoMetal(color, o) {
         jet(g, 0, 0, 1.2, 0.5, 0.0, 0, jm); const col = new T.Mesh(new T.CylinderGeometry(0.014, 0.01, 0.4, 8), jm); col.position.set(0, 1.4, 0); g.add(col);
         for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; CY(g, glow, Math.cos(a) * r * 0.8, 0.36, Math.sin(a) * r * 0.8, 0.03, 0.01, 10); }
       } else if (form === 1) { // monolitas: kubas su vandens plėvele
-        const s = r * 0.56; B(g, stn2, -r, 0, -r, r, 0.3, r); B(g, stn, -s / 2, 0.3, -s / 2, s / 2, 1.3, s / 2);
-        PLANE(g, wm, r * 2 - 0.2, r * 2 - 0.2, 0.26, 0, 0); for (const [dx, dz, ry] of [[0, 1, 0], [0, -1, 0], [1, 0, 1], [-1, 0, 1]]) { const sh = new T.Mesh(new T.PlaneGeometry(s * 0.95, 1.0), jm); sh.position.set(dx * (s / 2 + 0.006), 0.8, dz * (s / 2 + 0.006)); sh.rotation.y = ry ? Math.PI / 2 : 0; if (dz < 0 || dx < 0) sh.rotation.y += Math.PI; g.add(sh); }
+        const s = r * 0.56, wt0 = 0.14; B(g, stn2, -r, 0, -r, r, 0.1, r); B(g, stn2, -r, 0.1, -r, r, 0.32, -r + wt0); B(g, stn2, -r, 0.1, r - wt0, r, 0.32, r); B(g, stn2, -r, 0.1, -r + wt0, -r + wt0, 0.32, r - wt0); B(g, stn2, r - wt0, 0.1, -r + wt0, r, 0.32, r - wt0); B(g, stn, -s / 2, 0.1, -s / 2, s / 2, 1.3, s / 2);
+        PLANE(g, wm, r * 2 - 2 * wt0, r * 2 - 2 * wt0, 0.27, 0, 0); for (const [dx, dz, ry] of [[0, 1, 0], [0, -1, 0], [1, 0, 1], [-1, 0, 1]]) { const sh = new T.Mesh(new T.PlaneGeometry(s * 0.95, 1.0), jm); sh.position.set(dx * (s / 2 + 0.006), 0.8, dz * (s / 2 + 0.006)); sh.rotation.y = ry ? Math.PI / 2 : 0; if (dz < 0 || dx < 0) sh.rotation.y += Math.PI; g.add(sh); }
         B(g, glow, -s / 2 + 0.06, 0.28, -s / 2 - 0.02, s / 2 - 0.06, 0.31, -s / 2 + 0.02); for (let i = 0; i < 4; i++) { const sx = i % 2 ? 1 : -1, sz = i < 2 ? 1 : -1; CY(g, glow, sx * r * 0.8, 0.25, sz * r * 0.8, 0.04, 0.012, 12); }
       } else if (form === 2) { // sieninis
         const hw = w / 2, hd = d / 2; B(g, stn2, -hw, 0, -hd, hw, 1.4, -hd + 0.2); B(g, stn, -hw - 0.04, 1.4, -hd - 0.04, hw + 0.04, 1.48, -hd + 0.24);
@@ -22955,7 +23062,7 @@ function isoMetal(color, o) {
   function waterMat(c, tier, depth) {
     const key = 'w|' + c + '|' + (tier || '') + (depth ? '|d' : '');
     if (waterMat.c[key]) return waterMat.c[key];
-    const m = new T.MeshStandardMaterial({ color: new T.Color(c), roughness: 0.03, metalness: 0.0, transparent: true, opacity: 0.86, envMapIntensity: 1.5 });
+    const m = new T.MeshStandardMaterial({ color: new T.Color(c), roughness: 0.03, metalness: 0.0, transparent: true, opacity: 0.86, envMapIntensity: depth ? 0.12 : 1.5 });
     m.emissive = new T.Color(c); m.emissiveIntensity = 0.0; m.userData.cached = true; m.userData.skWater = true; if (tier) m.userData.glTier = tier;
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uT = U.uT;
@@ -22973,7 +23080,7 @@ function isoMetal(color, o) {
           ${depth ? 'float dF = clamp(vUvD.x, 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb * 1.15, diffuseColor.rgb * 0.26, dF); diffuseColor.a = mix(mix(0.3, 0.9, dF), 0.98, fr);' : 'diffuseColor.a = mix(0.7, 0.97, fr);'}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           { vec2 wp2 = vWw.xz; float sp = pow(max(0.0, sin(wp2.x * 37.0 + uT * 2.1 + wN(wp2 * 3.0) * 6.0) * sin(wp2.y * 41.0 - uT * 1.7 + wN(wp2 * 3.7) * 6.0)), 14.0); totalEmissiveRadiance += vec3(sp) * 0.09; }
-          ${depth ? 'totalEmissiveRadiance += vec3(0.42, 0.62, 0.9) * pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 3.0) * 0.28 * uDay;' : ''}`);
+          ${depth ? 'totalEmissiveRadiance += vec3(0.42, 0.62, 0.9) * pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 5.0) * 0.5 * uDay;' : ''}`);
     };
     m.customProgramCacheKey = () => 'skWater1' + (depth ? 'd' : '');
     waterMat.c[key] = m; WM.add(m);
@@ -23056,7 +23163,7 @@ function isoMetal(color, o) {
   const lathe = (g, m, pts, seg) => { const o = mk(new T.LatheGeometry(pts.map((q) => new T.Vector2(q[0], q[1])), seg), m, true); g.add(o); return o; };
   function hotTub(g, w, d, h, c) {
     const v = SK.variantOf ? SK.variantOf('sk-kubilas', c) : [], st = v[3] || 0, c2 = v[2] || '#2b2b2b', wood = SK.woodMat(c, 'kub'), inner = SK.woodMat(lighten(c, 0.18), 'kubi'), metal = mat(c2, { roughness: 0.4, metalness: 0.7 });
-    const wm = waterMat('#58bfe0', 'med'), seg = 48, tub = st === 2, rimM = mat(lighten(c, 0.14), { roughness: 0.5 });
+    const wm = waterMat('#3f9fc2', 'med'), seg = 48, tub = st === 2, rimM = mat(lighten(c, 0.14), { roughness: 0.5 });
     if (st === 1) { // kvadratinis: dėžė su įgilinimu
       const hw = w / 2, hd = d / 2, t = 0.11, H = h, y0 = 0.12;
       B(g, wood, -hw, 0, -hd, hw, H, -hd + t); B(g, wood, -hw, 0, hd - t, hw, H, hd); B(g, wood, -hw, 0, -hd + t, -hw + t, H, hd - t); B(g, wood, hw - t, 0, -hd + t, hw, H, hd - t); B(g, inner, -hw + t, 0, -hd + t, hw - t, y0, hd - t);
@@ -23086,21 +23193,22 @@ function isoMetal(color, o) {
 
   /* ---------- kubilo garai ---------- */
   let _puff = null;
-  const puff = () => _puff || (_puff = (() => { const t = new T.CanvasTexture(cvs(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); })); t.colorSpace = T.SRGBColorSpace; return t; })());
+  const puff = () => _puff || (_puff = (() => { const t = new T.CanvasTexture(cvs(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.32)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); })); t.colorSpace = T.SRGBColorSpace; return t; })());
   function buildSteam(view) {
     const p = view.p; if (!p) return; (view._skSteam || []).forEach((s) => { view.root.remove(s); if (s.material) s.material.dispose(); }); view._skSteam = [];
     (p.items || []).forEach((it) => {
       const def = N.ITEMS[it.cat]; if (!def || (SK.modelOf ? SK.modelOf(def) : def.model) !== 'sk-kubilas' || (it.level || 0) !== 0) return;
       const dm = N.itemDims(it), gy = N.Terrain.ground(p, it.x, it.y) / 100;
-      for (let k = 0; k < 5; k++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: puff(), transparent: true, opacity: 0.0, depthWrite: false, color: 0xffffff })); sp.userData = { stage: 'ground', part: 'steam', disposable: true, gl: 'med', k, x: it.x / 100, z: it.y / 100, y0: gy + dm.h / 100, r: dm.w / 200 }; sp.scale.set(0.9, 0.9, 1); sp.position.set(sp.userData.x, sp.userData.y0 + 0.2, sp.userData.z); view.root.add(sp); view._skSteam.push(sp); }
+      for (let k = 0; k < 12; k++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: puff(), transparent: true, opacity: 0.0, depthWrite: false, color: 0xffffff })); sp.userData = { stage: 'ground', part: 'steam', disposable: true, gl: 'med', k, x: it.x / 100, z: it.y / 100, y0: gy + dm.h / 100, r: dm.w / 200 }; sp.scale.set(0.9, 0.9, 1); sp.position.set(sp.userData.x, sp.userData.y0 + 0.2, sp.userData.z); view.root.add(sp); view._skSteam.push(sp); }
     });
     if (view.gfxLevel) SK.applyTier && SK.applyTier(view);
   }
-  N.GL.hooks.push((view, now) => {
-    const S = view._skSteam; if (!S || !S.length) return; const t = now / 1000, cold = 0.35 + 0.65 * (1 - (view._night || 0) * 0.3);
-    S.forEach((sp) => { const u = sp.userData, ph = ((t * 0.18 + u.k / 5) % 1); sp.position.set(u.x + Math.sin(t * 0.6 + u.k * 2) * u.r * 0.4, u.y0 + 0.15 + ph * 1.3, u.z + Math.cos(t * 0.5 + u.k * 3) * u.r * 0.4); const s = 0.6 + ph * 1.1; sp.scale.set(s, s, 1); sp.material.opacity = Math.sin(ph * Math.PI) * 0.34 * cold; });
-  });
-  setInterval(() => { const v = N.App && N.App.v3; if (v && v._skSteam && v._skSteam.length && v.gfxLevel === 'high' && !document.hidden) v.dirty = true; }, 100);
+  const steamStep = (view, now) => {
+    const S = view._skSteam; if (!S || !S.length) return; const t = now / 1000, cold = 0.55 + 0.45 * (1 - (view._night || 0) * 0.2);
+    S.forEach((sp) => { const u = sp.userData, ph = ((t * 0.14 + u.k / 12) % 1); sp.position.set(u.x + Math.sin(t * 0.6 + u.k * 2) * u.r * 0.4, u.y0 + 0.15 + ph * 1.5, u.z + Math.cos(t * 0.5 + u.k * 3) * u.r * 0.4); const s = 1.0 + ph * 1.6; sp.scale.set(s, s * 1.15, 1); sp.material.opacity = Math.sin(Math.min(1, ph * 1.15) * Math.PI) * 0.95 * cold; });
+  };
+  N.GL.hooks.push(steamStep);
+  setInterval(() => { const v = N.App && N.App.v3; if (v && v._skSteam && v._skSteam.length && !document.hidden) { steamStep(v, performance.now()); if (v.gfxLevel === 'high') v.dirty = true; } }, 100);
 })();
 /* ================= LAUKO BASEINAS – „GTA lygio“ 2 dalis (agentas L, grafikos kartelė) =================
  * Keturios formos (SK.variantOf stilius): 0 stačiakampis, 1 apvalus, 2 begalybės kraštas (perpildymas + surinkimo latakas), 3 natūralus (akmenys, laisva forma).
@@ -23214,7 +23322,8 @@ function isoMetal(color, o) {
 
   /* ---------- pagrindinis modelis ---------- */
   function pool(g, w, d, h, c, def, it) {
-    const v = SK.variantOf ? SK.variantOf('sk-baseinas', c) : [], st = v[3] || 0, vi = SK.VAR && SK.VAR['sk-baseinas'] ? SK.VAR['sk-baseinas'].indexOf(v) : 0, apT = Math.max(0, vi) % 3;
+    const v = SK.variantOf ? SK.variantOf('sk-baseinas', c) : [], st = v[3] || 0, vi = SK.VAR && SK.VAR['sk-baseinas'] ? SK.VAR['sk-baseinas'].indexOf(v) : 0; let apT = Math.max(0, vi) % 3;
+    const apI = it && it.apron != null ? SK.APRONS.findIndex((a) => a.id === it.apron) : -1; if (apI >= 0) apT = apI;
     const hw = w / 2, hd = d / 2, A = Math.max(0.5, Math.min(1.0, 0.14 * Math.min(w, d))), cw = 0.3, H = Math.max(h, 0.45), ys = H - 0.07, y0 = 0.05, yt = H - 0.06;
     const tone = ['#a39d92', '#ece6da', '#a07c55'][apT], apM = apronMat(apT, tone), clad = claddM(), cope = stoneM('#d9d5cb', 'cp'), copeD = stoneM('#bdb8ac', 'cp2');
     const wm = SK.waterMat(lighten(c, -0.05), 'med', true), tFloor = SK.tileMat(lighten(c, 0.38), true, ys), tWall = SK.tileMat(lighten(c, 0.3), false, ys);
@@ -23320,6 +23429,10 @@ function isoMetal(color, o) {
     if (P) { if (!inf) planterHedge(g, hw * 0.45, hw - 0.25, -hd + 0.28, yA, 0.55); for (const sx of [-1, 1]) { const px = sx * (hw - 0.4), pz = side > 0 ? hd - 0.4 : -hd + 0.4; const top = P.pot(g, px, yA, pz, 0.28, 0.5, ['#4a4f54', '#cfc7b8', '#7a5a40'][apT]); P.cardCloud(g, px, yA + top + 0.3, pz, 0.34, 0.4, 0.34, 40, 0.18, P.foliageMat('#6b8f45'), 600 + sx); } }
   }
 
+  /** Aikštelės dangos pasirinkimas (ID → UI, K → kainos): SK.setApron(app, itemId, 'pave'|'ceramic'|'deck') nustato item.apron ir item.fx (3D perstatomas; nenurodžius – pagal variantą). Kaina: NAM-BAS-APR-* (€/m²), plotas ≈ w·d − baseino vanduo. */
+  SK.APRONS = [{ id: 'pave', name: 'Trinkelės', price: 'NAM-BAS-APR-T' }, { id: 'ceramic', name: 'Keramikos plytelės 60×60', price: 'NAM-BAS-APR-K' }, { id: 'deck', name: 'Terasinė lenta', price: 'NAM-BAS-APR-L' }];
+  SK.apronOf = (it) => { const v = SK.variantOf ? SK.variantOf('sk-baseinas', it.color) : null, vi = v && SK.VAR ? Math.max(0, SK.VAR['sk-baseinas'].indexOf(v)) : 0; return it.apron || SK.APRONS[vi % 3].id; };
+  SK.setApron = (app, itemId, id) => { const it = app.p.items.find((i) => i.id === itemId); if (!it || !SK.APRONS.some((a) => a.id === id)) return false; it.apron = id; it.fx = id; app.commit(); return true; };
   N.FURN_EXT['sk-baseinas'] = SK.FX['sk-baseinas'] = pool;
   SK.pool = pool;
 })();
@@ -24895,7 +25008,7 @@ function isoMetal(color, o) {
     const T0 = (() => { const S = c.S, ts = [[S.x - 19800, S.y - 19800], [S.x + S.w + 19800, S.y - 19800], [S.x + S.w + 19800, S.y + S.d + 19800], [S.x - 19800, S.y + S.d + 19800]].map((q) => (q[0] - F.o[0]) * F.u[0] + (q[1] - F.o[1]) * F.u[1]); return [Math.min(...ts), Math.max(...ts)]; })();
     const lamps = [];
     for (let t = T0[0] + 600; t < T0[1] - 600; t += 3600) { const q = c.at(t, 218); if (Math.abs(t - (c.tmin + c.tmax) / 2) < 25000) lamps.push(q); }
-    const pole = new Acc(), lens = new Acc(), pools = new Acc();
+    const pole = new Acc(), lens = new Acc(), pools = new Acc(); c.view._glStreetLamps = [];
     lamps.forEach((q) => {
       const g = G(q), x = M(q[0]), z = M(q[1]), K = 6, ax = -F.n[0], az = -F.n[1]; // gembė – į gatvę
       for (let i = 0; i < K; i++) {
@@ -24914,6 +25027,7 @@ function isoMetal(color, o) {
       const hc = [M(q[0]) + ax * 1.75, M(q[1]) + az * 1.75];
       obox(pole, [hc[0] * 100, hc[1] * 100], [ax, az], [-az, ax], -35, 35, -16, 16, g + 6.98, g + 7.1, 'nNuUt');
       obox(lens, [hc[0] * 100, hc[1] * 100], [ax, az], [-az, ax], -30, 30, -12, 12, g + 6.96, g + 6.98, 'b');
+      (c.view._glStreetLamps = c.view._glStreetLamps || []).push([hc[0], g + 6.95, hc[1]]);
       const gp = G([hc[0] * 100, hc[1] * 100]) + 0.06, RP = 5.5; // naktinė šviesos dėmė ant gatvės
       pools.quad([hc[0] - RP, gp, hc[1] - RP, 0, 0], [hc[0] + RP, gp, hc[1] - RP, 1, 0], [hc[0] + RP, gp, hc[1] + RP, 1, 1], [hc[0] - RP, gp, hc[1] + RP, 0, 1], UP);
     });
@@ -25176,14 +25290,16 @@ function isoMetal(color, o) {
     return out;
   }
   function clear(view) {
-    (view._glSv || []).forEach((o) => { view.root.remove(o); if (o.geometry) o.geometry.dispose(); });
+    (view._glSv || []).forEach((o) => { view.root.remove(o); if (o.geometry && !o.userData.sharedGeo) o.geometry.dispose(); });
     view._glSv = [];
   }
   function build(view) {
     clear(view);
     if (N.GL_SVIESOS_OFF || !view.p) return;
     try { buildWindows(view); } catch (e) { console.error('GRAFIKA-L langų šviesa', e); }
-    const L = lampsOf(view); if (!L.length) return;
+    const L = lampsOf(view);
+    try { buildWater(view, L, windows(view).filter((w) => w.lit)); } catch (e) { console.error('GRAFIKA-L vandens atspindžiai', e); }
+    if (!L.length) return;
     // dėmės
     const g = new T.PlaneGeometry(2, 2); g.rotateX(-Math.PI / 2);
     const im = new T.InstancedMesh(g, poolMat(), L.length), m4 = new T.Matrix4(), R = 2.6;
@@ -25265,6 +25381,50 @@ function isoMetal(color, o) {
     mk(gp, gu, gi, WG, 'gl-window-glow'); mk(pp, pu, pi, WP, 'gl-window-light');
     view._glWin = { windows: W.length, pools: pi.length / 6 };
   }
+  /* ---------- baseino vanduo vakare: šviestuvų ir langų atspindžiai (perdanga ant Aplinkos vandens, jų failai nekeičiami) ---------- */
+  const NL = 16, WU = { uL: { value: Array.from({ length: NL }, () => new T.Vector4()) }, uLc: { value: Array.from({ length: NL }, () => new T.Color()) }, uN: { value: 0 }, uT: { value: 0 }, uNight: { value: 0 } };
+  let WM = null;
+  function reflMat() {
+    if (WM) return WM;
+    const m = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: T.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, fog: false });
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, WU);
+      sh.vertexShader = 'varying vec3 vWr;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWr = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = `uniform vec4 uL[${NL}]; uniform vec3 uLc[${NL}]; uniform int uN; uniform float uT; uniform float uNight; varying vec3 vWr;
+        float rh(vec2 q){ return sin(q.x * 5.3 + uT * 1.6) * 0.45 + sin(q.y * 6.7 - uT * 1.25) * 0.4 + sin((q.x + q.y) * 11.0 + uT * 2.3) * 0.15; }\n` + sh.fragmentShader.replace('#include <map_fragment>', `
+          vec2 q = vWr.xz; float e = 0.04, amp = 0.07;
+          vec3 Nn = normalize(vec3(-(rh(q + vec2(e, 0.0)) - rh(q - vec2(e, 0.0))) / (2.0 * e) * amp, 1.0, -(rh(q + vec2(0.0, e)) - rh(q - vec2(0.0, e))) / (2.0 * e) * amp));
+          vec3 V = normalize(vWr - cameraPosition), R = reflect(V, Nn);
+          float F = 0.25 + 0.75 * pow(1.0 - abs(V.y), 4.0);
+          vec3 col = vec3(0.0);
+          for (int i = 0; i < ${NL}; i++) { if (i >= uN) break; vec3 d = uL[i].xyz - vWr; d = normalize(d); float s = max(dot(R, d), 0.0); col += uLc[i] * uL[i].w * (pow(s, 380.0) * 5.0 + pow(s, 40.0) * 0.8); }
+          diffuseColor = vec4(col * F * uNight, 1.0);`);
+    };
+    m.customProgramCacheKey = () => 'gl-water-refl';
+    m.userData.cached = true;
+    return (WM = m);
+  }
+  function buildWater(view, lamps, wins) {
+    const water = []; view.root.updateMatrixWorld(true);
+    view.root.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.userData && o.material.userData.skWater && o.visible) water.push(o); });
+    if (!water.length) return;
+    // šviesos: sodo šviestuvai, gatvės šviestuvai, šviečiantys langai (centras + 2 kraštai – „plotas“) – artimiausi vandeniui
+    const c0 = new T.Vector3(); water[0].getWorldPosition(c0);
+    const src = [];
+    lamps.forEach((l) => src.push([l.x, l.y + l.h * 0.92, l.z, 1.6, 0xffd49a]));
+    (view._glStreetLamps || []).forEach((l) => src.push([l[0], l[1], l[2], 2.2, 0xffcf8a]));
+    wins.forEach((w) => { const M = (cm) => cm / 100, cx = w.x + w.n[0] * 24, cy = w.y + w.n[1] * 24, ym = w.fy + M(w.sill + w.h / 2); (w.w > 140 ? [-0.38, -0.19, 0, 0.19, 0.38] : [-0.25, 0, 0.25]).forEach((f) => src.push([M(cx + w.u[0] * w.w * f), ym, M(cy + w.u[1] * w.w * f), 2.0, 0xffc27a])); });
+    src.sort((a, b) => Math.hypot(a[0] - c0.x, a[2] - c0.z) - Math.hypot(b[0] - c0.x, b[2] - c0.z));
+    const n = Math.min(NL, src.length); WU.uN.value = n;
+    for (let i = 0; i < n; i++) { WU.uL.value[i].set(src[i][0], src[i][1], src[i][2], src[i][3]); WU.uLc.value[i].set(src[i][4]); }
+    water.forEach((w) => {
+      const ov = new T.Mesh(w.geometry, reflMat()); ov.matrixAutoUpdate = false; ov.matrix.copy(w.matrixWorld); ov.renderOrder = 5; ov.castShadow = ov.receiveShadow = false; ov.raycast = () => {};
+      Object.assign(ov.userData, { stage: 'ground', part: 'gl-water-refl', glL: 1, noPick: true, sharedGeo: true });
+      view.root.add(ov); view._glSv.push(ov);
+    });
+    view._glWater = { meshes: water.length, lights: n };
+    N.GL.waterLights = { pos: WU.uL.value, col: WU.uLc.value, n }; // → APLINKA: gali naudoti savo vandens šeideryje (pasaulio m, w – stiprumas)
+  }
   P.rebuild = function (...a) { const r = _rebuild.apply(this, a); try { this._glSv = []; build(this); } catch (e) { console.error('GRAFIKA-L sodo šviesos', e); } return r; };
   const al0 = P._applyLevel;
   if (al0) P._applyLevel = function (lv) { const prev = this.gfxLevel, r = al0.apply(this, arguments); try { if (prev && prev !== lv && this.root && this.p) build(this); } catch (e) { console.error('GRAFIKA-L sodo šviesos', e); } return r; };
@@ -25273,6 +25433,7 @@ function isoMetal(color, o) {
   N.GL.hooks.push((view) => {
     const nt = view.ls ? view.ls.night : 0, k = Math.max(0, (nt - 0.25) / 0.75);
     if (PM) { PM.opacity = 0.75 * k; PM.visible = k > 0.01; }
+    WU.uT.value = performance.now() / 1000; WU.uNight.value = k; if (WM) WM.visible = k > 0.01;
     if (WG) { WG.opacity = 0.55 * k; WG.visible = k > 0.01; } if (WP) { WP.opacity = 0.6 * k; WP.visible = k > 0.01; }
     (view._glSv || []).forEach((o) => { if (o.isPointLight) o.intensity = 3.2 * k; });
   });

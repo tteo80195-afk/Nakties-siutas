@@ -31,7 +31,8 @@ async function run() {
   await pg.evaluate(() => N.UIStart.setVersion('builder', true)); await pg.waitForTimeout(500);
   // 2) CSV
   const C = await pg.evaluate(() => { const a = N.Statyb.layersCSV(N.App.p).split('\r\n').filter(Boolean), m = N.Statyb.mepCSV(N.App.p).split('\r\n').filter(Boolean); const S = N.Statyb.summary(N.App.p); return { bom: N.Statyb.layersCSV(N.App.p).charCodeAt(0) === 0xfeff, rows: a.length, layers: S.reduce((s, k) => s + k.rows.length, 0), kinds: S.length, tot: a.filter((r) => /IŠ VISO/.test(r)).length, uWall: a.find((r) => /Išorinė siena.*IŠ VISO/.test(r)), u: S[0].U.toFixed(3).replace('.', ','), mep: m.length, mepSys: ['Šildymas', 'Vėdinimas', 'Vandentiekis ir nuotekos', 'Elektra'].every((t) => m.some((r) => r.indexOf('"' + t + '"') === 0)), rooms: m.some((r) => /"Patalpa";"Aukštas"/.test(r)) }; });
-  chk(C.bom && C.rows === 1 + C.layers + C.kinds + 1 && C.tot === C.kinds && C.uWall.includes('U = ' + C.u), `sluoksnių CSV: ${C.layers} sluoksniai, ${C.kinds} konstrukcijos su U (sienos U = ${C.u})`, C);
+  chk(C.bom && C.rows >= 1 + C.layers + C.kinds + 1 && C.tot === C.kinds && C.uWall.includes('U = ' + C.u), // + stogo konstrukcijos eilutės (statyb-stogas.js)
+    `sluoksnių CSV: ${C.layers} sluoksniai, ${C.kinds} konstrukcijos su U (sienos U = ${C.u})`, C);
   chk(C.mep > 30 && C.mepSys && C.rooms, `inžinerijos kiekių CSV: ${C.mep} eilutės – 4 sistemos ir suvestinė pagal patalpas`);
   // 3) DXF
   const D = await pg.evaluate(() => { const s = N.Statyb.dxf(N.App.p), L = s.split('\r\n'); const ent = {}; let inEnt = false, layers = new Set(), tbl = []; for (let i = 0; i + 1 < L.length; i += 2) { const c = L[i].trim(), v = L[i + 1]; if (c === '2' && v === 'ENTITIES') inEnt = true; if (c === '0' && inEnt && v !== 'ENDSEC' && v !== 'EOF') ent[v] = (ent[v] || 0) + 1; if (c === '8' && inEnt) layers.add(v); if (c === '2' && !inEnt && /^(INZ_|KONSTR_|SIENOS|PATALPOS|TEKSTAS)/.test(v)) tbl.push(v); }

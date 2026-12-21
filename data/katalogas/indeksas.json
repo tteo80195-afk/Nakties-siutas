@@ -5,7 +5,7 @@
    "failas": "aplinka-variantai.json",
    "kategorija": "aplinka",
    "tipas": "variantai",
-   "irasai": 60
+   "irasai": 63
   },
   {
    "failas": "aplinka.json",
@@ -59,7 +59,7 @@
    "failas": "grindys-variantai.json",
    "kategorija": "grindys",
    "tipas": "variantai",
-   "irasai": 1226
+   "irasai": 1242
   },
   {
    "failas": "grindys.json",
@@ -78,6 +78,12 @@
    "kategorija": "iranga",
    "tipas": "produktai",
    "irasai": 238
+  },
+  {
+   "failas": "kiemas-variantai.json",
+   "kategorija": "kiemas",
+   "tipas": "variantai",
+   "irasai": 224
   },
   {
    "failas": "laiptai-variantai.json",
