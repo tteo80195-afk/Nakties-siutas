@@ -163,6 +163,7 @@ echo "--- A11/A12 Namas pagal norus (P)"; timeout 600 node $R/tests/p-pagal-noru
 echo "--- N2 slaptos durys ėjimo režime (P)"; timeout 600 node $R/tests/p-slaptos-durys.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- VARIANTAI katalogas programoje (P)"; timeout 600 node $R/tests/p-variantai-programoje.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Laiptų tipai aukštyn / žemyn (P)"; timeout 900 node $R/tests/p-laiptai-tipai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Inžinerija: šildymas po šiltinimo pakeitimo, taško šalinimas (P, STATYB c/d)"; timeout 600 node $R/tests/p-inzinerija-atnaujinimas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Architektūra: dvigubas aukštis ir antresolė (P)"; timeout 600 node $R/tests/p-arch-dvigubas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Architektūra: pusės aukšto lygiai (P)"; timeout 600 node $R/tests/p-arch-lygiai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Architektūra: atriumas (P)"; timeout 600 node $R/tests/p-arch-atriumas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }

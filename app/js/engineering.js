@@ -2308,7 +2308,7 @@
     const heat = genHeat(C);
     const elec = genElec(C, { src, unit, keep, vent: vent.items });
     return {
-      v: 1, sig: Eng.sig(p0), auto: true, edited: !!(keep && ((keep.user || []).length || keep.mods)), mods: (keep && keep.mods) || undefined,
+      v: 1, sig: Eng.sig(p0), usig: Eng.usig(p0), auto: true, edited: !!(keep && ((keep.user || []).length || keep.mods)), mods: (keep && keep.mods) || undefined,
       elec: elec.pts, circuits: elec.circuits, plumb: plumb.items, vent: vent.items, heat: heat.items,
       sum: { elec: { panelRoom: elec.panelRoom, luxCat: elec.luxCat }, plumb: plumb.sum, vent: vent.sum, heat: heat.sum },
       notes: {
@@ -2332,10 +2332,29 @@
     ['x', 'y', 'ang', 'room', 'floor', 'wall', 'z', 'n', 'ip', 't', 'q', 'lm'].forEach((k) => { if (q[k] !== undefined) o[k] = q[k]; });
     m.set[q.key0] = o;
   }
+  /** Atitvarų (šiltinimo, konstrukcijos, statybininko sluoksnių) parašas: U vertės, kurias naudoja genHeat (STATYB d). Atskirai nuo Eng.sig,
+      kad pakeitus šiltinimą rankiniai inžinerijos taškai nepasentų – perskaičiuojamas tik šildymas. */
+  const uCache = new WeakMap();
+  Eng.usig = (p) => {
+    const c = uCache.get(p);
+    if (c && c.rev === (p._rev || 0)) return c.s;
+    let E = null; try { E = N.Norms && N.Norms.energy ? N.Norms.energy(p) : null; } catch (e) { E = null; }
+    const r3 = (v) => (v == null || !isFinite(+v) ? null : Math.round(+v * 1000) / 1000);
+    const s = E ? hash(JSON.stringify([r3(E.uWall), r3(E.uRoof), r3(E.uRoofLow), r3(E.uFloor), r3(E.fF), (p.exterior || {}).foundation || null, p.roof && p.roof.type])) : '';
+    uCache.set(p, { rev: p._rev || 0, s });
+    return s;
+  };
+  /** Išsaugotame modelyje šildymas perskaičiuojamas, jei pasikeitė atitvarų U (kiti taškai ir rankiniai pakeitimai lieka). */
+  const freshHeat = (p) => {
+    const u = Eng.usig(p);
+    if (!p.eng || p.eng.usig === u) return p.eng;
+    try { const h2 = genHeat(context(canon(p))); p.eng.heat = h2.items; p.eng.sum = p.eng.sum || {}; p.eng.sum.heat = h2.sum; p.eng.notes = p.eng.notes || {}; p.eng.notes.heat = h2.notes; p.eng.usig = u; } catch (e) { console.warn('Šildymo perskaičiavimas nepavyko', e); }
+    return p.eng;
+  };
   const tCache = new WeakMap();
   function transient(p) {
     const c = tCache.get(p);
-    const s = Eng.sig(p);
+    const s = Eng.sig(p) + '|' + Eng.usig(p);
     if (c && c.sig === s) return c.d;
     let d = null;
     try { d = Eng.generate(p); } catch (e) { console.warn('Inžinerijos generavimas nepavyko', e); }
@@ -2344,9 +2363,9 @@
     return d;
   }
   /** Ką rodyti plane: išsaugotą (net jei pasenusi) arba automatinį pasiūlymą. */
-  Eng.view = (p) => (p.eng && p.eng.v ? p.eng : transient(p));
+  Eng.view = (p) => (p.eng && p.eng.v ? freshHeat(p) : transient(p));
   /** Ką skaičiuoti sąmatoje: išsaugotą, jei atitinka planą, kitaip – naujai sugeneruotą. */
-  Eng.forEstimate = (p) => (p.eng && p.eng.v && p.eng.sig === Eng.sig(p) ? p.eng : transient(p));
+  Eng.forEstimate = (p) => (p.eng && p.eng.v && p.eng.sig === Eng.sig(p) ? freshHeat(p) : transient(p));
   Eng.stale = (p) => !!(p.eng && p.eng.v && p.eng.sig !== Eng.sig(p));
 
   /* ================= KIEKIAI SĄMATAI ================= */
@@ -2500,7 +2519,7 @@
     (p.eng.circuits || []).forEach((c) => (c.pts = c.pts.filter((x) => x !== id)));
     p.eng.circuits = (p.eng.circuits || []).filter((c) => c.pts.length || (c.extra && c.extra.length));
     const vs = p.eng.sum && p.eng.sum.vent;
-    if (vs && vs.recup) vs.diffusers = (p.eng.vent || []).filter((q) => q.t === 'sup' || q.t === 'ext').length;
+    if (vs && vs.recup) vs.diffusers = (p.eng.vent || []).filter((q) => q.k === 'pt' && (q.t === 'sup' || q.t === 'ext')).length; // STATYB c: tik taškai (ne ortakių atkarpos), kaip generate
     const ps = p.eng.sum && p.eng.sum.plumb;
     if (ps) ps.fixtures = (p.eng.plumb || []).filter((q) => q.t === 'fix' && q.ft !== 'tap').reduce((s, f) => s + (f.n || 1), 0);
     p.eng.edited = true;
@@ -4848,7 +4867,7 @@
         p.eng.heat = h2.items; p.eng.sum.heat = h2.sum; p.eng.notes.heat = h2.notes;
         p.eng.sig = null;
         p._rev = (p._rev || 0) + 1;
-        p.eng.sig = Eng.sig(p);
+        p.eng.sig = Eng.sig(p); p.eng.usig = Eng.usig(p);
       }
       app.engLayers = app.engLayers || Eng.layersDefault();
       app.engLayers.heat = true;
