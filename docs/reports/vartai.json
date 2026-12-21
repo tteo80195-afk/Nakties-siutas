@@ -1,7 +1,7 @@
 {
- "head": "52f1bede",
- "base": "52f1bed",
- "at": "2026-12-21T12:37:08.046Z",
+ "head": "7f38e43a",
+ "base": "7f38e43",
+ "at": "2026-12-21T12:45:55.470Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -13,7 +13,7 @@
   },
   "3": {
    "s": "raudona",
-   "why": "(3) trečiu asmeniu veikėjas ekrane: nematomas 5/312 kadrų (1.6 %), 1 šablonuose"
+   "why": "(3) trečiu asmeniu veikėjas ekrane: nematomas 35/312 kadrų (11.2 %), 2 šablonuose"
   },
   "4": {
    "s": "žalia",
@@ -37,7 +37,7 @@
   },
   "9": {
    "s": "raudona",
-   "why": "(4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (5/6 taškų)"
+   "why": "(4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (2/6 taškų) · (4) stairs-u (miesto-3, 0→1): užlipama aukštyn · (4) stairs-u (miesto-3, 1→0): nulipama žemyn · (4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs"
   },
   "10": {
    "s": "raudona",
@@ -57,7 +57,7 @@
   },
   "18": {
    "s": "raudona",
-   "why": "(K3) kameros šuolių > 50 cm per kadrą: 76 / 2733 · (K3) kamera sienos viduje: 21 / 2733 kadrų"
+   "why": "(K3) kameros šuolių > 50 cm per kadrą: 53 / 2733 · (K3) 1 ↔ 3 asmens persijungimų 62 / min (≤ 4)"
   },
   "19": {
    "s": "raudona",
@@ -101,7 +101,7 @@
   },
   "g": {
    "s": "raudona",
-   "why": "jaukus-80-pietryciai: skiriasi 5.47 % taškų (≤ 4 %), vidutiniškai 7.49 (≤ 6) · jaukus-80-pirmu: skiriasi 29.62 % taškų (≤ 4 %), vidutiniškai 60.64 (≤ 6) · jaukus-80-treciu: skiriasi 35.55 % taškų (≤ 6 %), vidutiniškai 59.78 (≤ 9) · dviaukstis-180-pirmu: skiriasi 1.41 % taškų (≤ 4 %), vidutiniškai 32"
+   "why": "jaukus-80-treciu: skiriasi 7.55 % taškų (≤ 6 %), vidutiniškai 13.40 (≤ 9) · dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje); po pataisos: --write ir išimti iš KNOWN_BAD · dviaukstis-180-treciu: vaizdo dydis pasi"
   }
  }
 }
