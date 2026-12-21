@@ -575,9 +575,13 @@
   function addColliders(view, c) {
     const p = view.p, wd = view.wd && view.wd.get(0);
     if (!wd || !p) return 0;
-    const segs = [], add = (a, b, r, tag, door) => { if (G.dist(a, b) > 1) segs.push(Object.assign({ a, b, r, col: tag }, door ? { door } : {})); };
+    const segs = [], add = (a, b, r, tag, door) => { if (G.dist(a, b) > 1) segs.push(Object.assign({ a, b, r, col: tag }, tag === 'fence' ? { fence: true } : {}, door ? { door } : {})); };
     let poly = null; try { poly = N.sitePolygon(p); } catch (e) { poly = null; }
     const FN = fenceOf(p), s = p.site || {}, D = N.Core && N.Core.site ? N.Core.site.derive(p) : null;
+    // P (e-view.js walkData) sklypo ribai deda stačiakampio atkarpas {fence: true} be vartų – jas pakeičia šios (daugiakampis, vartų tarpas, varčios)
+    wd.segs = wd.segs.filter((q) => !q.fence);
+    // a0) be tvoros (arba žema < 60 cm): riba – uždara (kaip P: iš sklypo neišeinama)
+    if ((!FN || (s.fenceH != null && s.fenceH < 60)) && poly && poly.length >= 3) for (let i = 0; i < poly.length; i++) add(poly[i], poly[(i + 1) % poly.length], 5, 'fence');
     // a) tvora palei sklypo ribą; vartų tarpas (c-roof.js) – vartų varčios arba (gyvatvorė / be varčių) atviras tarpas
     if (FN && poly && poly.length >= 3 && (s.fenceH == null || s.fenceH >= 60)) {
       const GE = gateEdge(p, poly), rr = FN.style === 'hedge' ? 30 : 4;
@@ -588,6 +592,28 @@
       }
       ((c && c.leaves) || []).forEach((l) => add(l.a, l.b, 4, 'gate', l.id));
     }
+    // a2) vidinės tvoros (laisvi objektai ref ≠ 'fence'): atkarpos tik ten, kur tvora yra (o.q.runs); tarpai (vartai / varteliai, cfg.gates) – varčios, atidaromos E
+    const SITE = N.Core && N.Core.site;
+    ((D && D.objs) || []).forEach((o) => {
+      if (o.kind !== 'fence' || o.ref === 'fence' || !o.geom || !o.geom.pts || o.geom.pts.length < 2 || (o.cfg && o.cfg.h != null && o.cfg.h < 60) || !SITE || !SITE.pointAt) return;
+      const pts = o.geom.pts, closed = !!o.geom.closed, FO = (N.FENCES || {})[(o.cfg || {}).family] || {}, rr = FO.style === 'hedge' ? 30 : 4;
+      let Lt = 0; for (let i = 0; i < pts.length - (closed ? 0 : 1); i++) Lt += G.dist(pts[i], pts[(i + 1) % pts.length]);
+      const runs = (o.q && o.q.runs && o.q.runs.length) ? o.q.runs : [[0, Lt]];
+      const sub = (s0, s1) => { const k = Math.max(1, Math.ceil((s1 - s0) / 100)); let prev = SITE.pointAt(pts, closed, s0); for (let j = 1; j <= k; j++) { const q = SITE.pointAt(pts, closed, Math.min(Lt, s0 + (s1 - s0) * j / k) % (Lt + 1e-6)); add(prev, q, rr, 'fence-in'); prev = q; } };
+      runs.forEach(([s0, s1]) => { if (s1 - s0 > 2) sub(Math.max(0, s0), Math.min(Lt, s1)); });
+      // tarpai tarp ruožų: varčios
+      if (c && FO.style && FO.style !== 'hedge') {
+        const gaps = []; let cur = 0; runs.slice().sort((a, b) => a[0] - b[0]).forEach(([s0, s1]) => { if (s0 - cur > 40) gaps.push([cur, s0]); cur = Math.max(cur, s1); }); if (!closed && Lt - cur > 40) gaps.push([cur, Lt]);
+        gaps.slice(0, 6).forEach(([g0, g1], gi) => {
+          const A = SITE.pointAt(pts, closed, g0), B = SITE.pointAt(pts, closed, g1 % (Lt + 1e-6)), L = G.dist(A, B); if (L < 40) return;
+          const u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], GEi = { a: A, u, n: [-u[1], u[0]] }, id = 'gate-' + String(o.id).slice(-6) + '-' + gi;
+          if (L > 260) { const m = L / 2; [leaf(c, GEi, 0, 1, m - 3, id + 'a', FO), leaf(c, GEi, L, -1, m - 3, id + 'b', FO)].forEach((l) => l && add(l.a, l.b, 4, 'gate', l.id)); }
+          else { const l = leaf(c, GEi, 0, 1, L - 4, id, FO); if (l) add(l.a, l.b, 4, 'gate', l.id); }
+        });
+      }
+    });
+    // a3) sienutės (kind 'wall', h ≥ 50 cm)
+    ((D && D.objs) || []).forEach((o) => { if (o.kind !== 'wall' || !o.geom || !o.geom.pts || o.geom.pts.length < 2 || (o.cfg && o.cfg.h != null && o.cfg.h < 50)) return; const P2 = o.geom.pts, cl = !!o.geom.closed; for (let i = 0; i < P2.length - (cl ? 0 : 1); i++) add(P2[i], P2[(i + 1) % P2.length], 12, 'wall'); });
     // b) gyvatvorės (v1 daiktai ir laisvi objektai)
     ((D && D.objs) || []).forEach((o) => { if (o.kind !== 'hedge' || !o.geom || !o.geom.pts || o.geom.pts.length < 2) return; for (let i = 0; i < o.geom.pts.length - 1; i++) add(o.geom.pts[i], o.geom.pts[i + 1], 30, 'hedge'); });
     // c) atraminės sienelės (kritimas ≥ 50 cm)

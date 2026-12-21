@@ -87,6 +87,11 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 - Testas `tests/aplinka-kolizija.js`: 6 atvejai (4 šablonai + 2 šlaitai) – 0 % perėjimų per tvorą (visos pusės ir gatvė; be kliūčių – 100 %), vartai uždaryti nepraleidžia, E atidaro, takas nuo vartų iki durų (automatinis `view.env.route`) pasiekiamas.
 - P API nereikėjo: naudoju `view.wd` po `rebuild`. Švariau būtų `N.View3D.walkExtras` kabliukas `walkData` viduje – ne būtina. `kokybe-kliutys` (3) dabar žalias; (2) laiptų angos šonai – P.
 
+### 15. Kolizija – derinimas su P 8f63985 (2026-12-21)
+- P į `walkData` įdėjo sklypo stačiakampio atkarpas `{fence: true}` (be vartų tarpo, tik `site.x/y/w/d`). Mano `addColliders` jas pašalina ir pakeičia sklypo daugiakampio tvora su vartų tarpu ir varčiomis (E); be tvoros / žemos (< 60 cm) – riba lieka uždara, kaip P.
+- Pridėta: vidinės tvoros (laisvi `fence` objektai: atkarpos tik `o.q.runs`, tarpai pagal `cfg.gates` – varteliai / vartai su varčiomis, E atidaro), sienutės (h ≥ 50), gyvatvorės, atraminės sienelės, terasų kraštai su kritimu. Testas `aplinka-kolizija` (8 atvejai, įskaitant šlaitą su atraminėmis sienelėmis ir vidinę tvorą su vareliu).
+- → P: jei dar kartą keisite `walkData` tvoros dalį – palikite `fence: true` žymą ar kabliuką; mano atkarpos turi `col`, tvoros – ir `fence: true`.
+
 ### 13. Žolė – ramesnė ir gyvesnė (2026-12-21, grafikos ratas)
 - `parts3d/i-env.js` (mano): viena žolės medžiaga (`grassMat`) sklypo, išorės ir pagrindo žiedo tinklams (`ctx.terrain/terrainPlot/terrainCut` pakeičiama po rebuild) – sklypas nebe ryškesnis stačiakampis. Prislopinta žalia; shaderis pagal pasaulio koordinates: makro variacija (3 mastelių triukšmas, sausesni geltoni lopai), dviejų pasukimų tekstūros maišymas + toli išlyginama (be pasikartojimo), iš arti smulki detalė ir netikras reljefas, šviesiau / sausiau prie tvoros, namo, takų, dangų ir gatvės (256 px kaukė iš plano). Tekstūra 512 px, mipmaps, anizotropija 8, procedūrinė. Išjungti: `p.site.grass3d = false`.
 - Žolės kuokštai (i-site) pritildyti. Sezono atspalvis (vcMat) veikia kaip anksčiau.
