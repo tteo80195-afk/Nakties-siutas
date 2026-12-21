@@ -83,8 +83,8 @@
     } else if (kind === 2 || kind === 3) {
       // 2 – beržas (balta žievė, siauras vainikas), 3 – pušis (aukštas kamienas, vainikas viršuje)
       g.fillStyle = kind === 2 ? 'rgb(235,232,225)' : 'rgb(170,105,70)'; g.fillRect(w / 2 - 3, h * (kind === 2 ? 0.35 : 0.3), 6, h * 0.7);
-      for (let i = 0; i < 80; i++) {
-        const a = r() * 6.283, rr = Math.pow(r(), 0.5), x = w / 2 + Math.cos(a) * rr * w * (kind === 2 ? 0.3 : 0.42), y = h * (kind === 2 ? 0.3 : 0.2) + Math.sin(a) * rr * h * (kind === 2 ? 0.24 : 0.13);
+      for (let i = 0; i < 130; i++) {
+        const a = r() * 6.283, rr = Math.pow(r(), 0.5), x = w / 2 + Math.cos(a) * rr * w * (kind === 2 ? 0.34 : 0.46), y = h * (kind === 2 ? 0.3 : 0.24) + Math.sin(a) * rr * h * (kind === 2 ? 0.26 : 0.19);
         const gg = Math.round(200 * Math.max(0.4, Math.min(1.1, 0.75 + (x < w / 2 ? 0.1 : -0.1) + r() * 0.2 - (y / h))));
         g.fillStyle = kind === 2 ? `rgb(${Math.round(gg * 0.78)},${gg},${Math.round(gg * 0.52)})` : `rgb(${Math.round(gg * 0.5)},${Math.round(gg * 0.85)},${Math.round(gg * 0.55)})`;
         g.beginPath(); g.arc(x, y, 5 + r() * 7, 0, 6.283); g.fill();

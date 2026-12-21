@@ -20,14 +20,15 @@
     const t = new T.CanvasTexture(cv); t.wrapS = T.ClampToEdgeWrapping; t.wrapT = T.ClampToEdgeWrapping;
     return (TX[kind] = t);
   }
-  const MAT = {}, STR = { low: 0.6, med: 0.52, high: 0.45 };
+  const MAT = {}, STR = { low: 0.72, med: 0.66, high: 0.6 };
   function mat(kind) {
     if (MAT[kind]) return MAT[kind];
     const m = new T.MeshBasicMaterial({ color: '#0d1208', map: tex(kind), transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, fog: true });
-    m.userData.cached = true; m.userData.glAo = true;
+    m.userData.cached = true; m.userData.glAo = true; m.userData.k = kind === 'radial' ? 1.25 : 1; m.opacity = LASTO * m.userData.k;
     return (MAT[kind] = m);
   }
-  function level(view) { const o = N.GL_AO_OFF ? 0 : STR[view.gfxLevel] != null ? STR[view.gfxLevel] : 0.42; Object.values(MAT).forEach((m) => { m.opacity = o * (m.userData.k || 1); m.visible = o > 0; }); }
+  let LASTO = 0.66;
+  function level(view) { const o = (LASTO = N.GL_AO_OFF ? 0 : STR[view.gfxLevel] != null ? STR[view.gfxLevel] : 0.66); Object.values(MAT).forEach((m) => { m.opacity = o * (m.userData.k || 1); m.visible = o > 0; }); }
   /** Tikras paviršiaus aukštis (m): spindulys žemyn nuo reljefo + 0,8 m į žemės tinklus (reljefas, sklypo paruošimas, dangos); kitaip N.Terrain.ground. */
   const RC = new T.Raycaster(), DN = new T.Vector3(0, -1, 0), O = new T.Vector3();
   let SURF = null;
