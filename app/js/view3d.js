@@ -9229,6 +9229,24 @@ vec3 NamasAgX( vec3 color ) {
       w.lastEmit = now;
       if (this.opts.onWalk) { try { this.opts.onWalk(w.x, w.y, w.level, w.yaw); } catch (e) { console.error(e); } }
     }
+    /** Pėdos atramos aukštis (m) taške: kaip _floorAt, bet laiptuose – pakopos paviršius (laiptuotas, ne nuožulnus). Figūros pėdoms (J8). */
+    treadY(x, y, level) {
+      const p = this.p;
+      for (const li of [level, level - 1]) {
+        const wd = this.wd && this.wd.get(li);
+        if (!wd || !N.getLevel(p, li)) continue;
+        for (const it of wd.stairs) {
+          const t = stairProgress(it, [x, y]);
+          if (t == null) continue;
+          const z = M(N.levelZ(p, li)), up = N.getLevel(p, li + 1);
+          const rise = up ? M(N.levelZ(p, li + 1)) - z : M(N.getLevel(p, li).height + N.getLevel(p, li).slab);
+          const g = N.stairGeom ? N.stairGeom(it, p) : null;
+          const n = g && g.n ? g.n : Math.max(3, Math.round(rise / 0.175));
+          return z + Math.min(n, Math.floor(t * n + 0.5)) * (rise / n);
+        }
+      }
+      return this._floorAt(x, y, level).y;
+    }
     /** Grindų aukštis (m) ir galimas aukšto pasikeitimas taške. */
     _floorAt(x, y, level) {
       const p = this.p;

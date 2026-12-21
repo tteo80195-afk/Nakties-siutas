@@ -443,7 +443,7 @@
     }
     return best == null ? 0 : best;
   };
-  N.groundLevels = (p) => p.levels.map((l) => l.idx).filter((i) => i >= 0 && N.levelPolys(p, i).length).sort((a, b) => a - b);
+  N.groundLevels = (p) => !p || !p.levels ? [] : p.levels.map((l) => l.idx).filter((i) => i >= 0 && N.levelPolys(p, i).length).sort((a, b) => a - b);
 
   /** Namo kontūro bbox visuose aukštuose. */
   N.houseBBox = (p) => {
