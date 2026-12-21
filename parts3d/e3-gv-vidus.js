@@ -196,6 +196,8 @@
   P.setUserHour = function (h) {
     const g = this._gv || (this._gv = { k: 0, t: 0 });
     g.userHour = true; this._dl0 = null;
+    // projekto paros laikas (P setProject jį taiko po kiekvieno pakeitimo – kitaip vartotojo valanda dingtų)
+    if (this.p) { if (!this.p.daylight || typeof this.p.daylight !== 'object') this.p.daylight = {}; this.p.daylight.hour = N.clamp(+h, 0, 24); }
     return this.setDaylight({ hour: h });
   };
 
@@ -322,7 +324,7 @@
     return best ? best.h : wsh0 ? wsh0.call(this) : null;
   };
   // P setMode('walk') parenka valandą per walkSunHour – naudojama ši (ryškesnė dėmė)
-  P.walkSunHour = function () { return this._gvSunHour(); };
+  P.walkSunHour = function () { return this._gv && this._gv.userHour ? null : this._gvSunHour(); }; // vartotojo valanda (slankiklis) – neperrašoma
 
   /* ---------- Atspindžiai viduje: kambario zondas (plytelės, stiklas, chromas atspindi kambarį, ne dangų) ----------
    * P zondas (e3-grafika.js) – vienas aukštui, namo centre, Vidutinė / Aukšta. Aukštoje: zondas kambario centre (perkuriamas įėjus
