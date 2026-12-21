@@ -61,7 +61,12 @@
       }
       if (o === 'langas') { const st = N.WIN_STYLES[L.style]; if (st && st.floor) { patch.sill = 0; if (x.h < 200) patch.h = 230; } }
       const O = N.Apdaila && N.Apdaila.openings;
-      if (O && O.apply) { const r = O.apply(p, x.id, patch); if (!r.ok) return { ok: false, reason: r.reason }; } else Object.assign(x, patch);
+      if (o === 'langas' && L.w) { Object.assign(patch, { w: L.w, h: L.h, sill: L.sill != null ? L.sill : x.sill }); } // vitrinos / arkiniai langai – su savo dydžiu, jei telpa į ribas ir sieną
+      if (O && O.apply) {
+        let r = O.apply(p, x.id, patch);
+        if (!r.ok && patch.w != null) { delete patch.w; delete patch.h; delete patch.sill; r = O.apply(p, x.id, patch); if (r.ok) return done(rec.pavadinimas + ' (dydis nepakeistas – netelpa į ribas ar sieną)'); }
+        if (!r.ok) return { ok: false, reason: r.reason };
+      } else Object.assign(x, patch);
       return done(rec.pavadinimas);
     }
     if (o === 'stogas') {
