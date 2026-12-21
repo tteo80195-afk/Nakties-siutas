@@ -1,0 +1,39 @@
+{
+ "saulelydis-orbita": {
+  "calls": 280,
+  "tris": 236675
+ },
+ "saulelydis-takas": {
+  "calls": 129,
+  "tris": 191645
+ },
+ "errors": [],
+ "debesuota-orbita": {
+  "calls": 280,
+  "tris": 236447
+ },
+ "debesuota-takas": {
+  "calls": 130,
+  "tris": 191597
+ },
+ "saulelydis-i-saule": {
+  "calls": 79,
+  "tris": 176237
+ },
+ "debesuota-i-saule": {
+  "calls": 85,
+  "tris": 189743
+ },
+ "giedra-orbita": {
+  "calls": 281,
+  "tris": 236627
+ },
+ "giedra-takas": {
+  "calls": 130,
+  "tris": 191597
+ },
+ "giedra-i-saule": {
+  "calls": 85,
+  "tris": 189023
+ }
+}

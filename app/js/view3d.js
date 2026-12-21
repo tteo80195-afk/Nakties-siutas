@@ -23852,7 +23852,7 @@ function isoMetal(color, o) {
   const LV = { low: 0, med: 1, high: 2 };
   const FS = `
     uniform vec3 top; uniform vec3 hor; uniform vec3 gnd; uniform vec3 sunDir; uniform vec3 sunCol;
-    uniform float sunDisc; uniform float glow; uniform float clouds; uniform float night; uniform float uT; uniform float uQ;
+    uniform float sunDisc; uniform float glow; uniform float clouds; uniform float night; uniform float uT; uniform float uQ; uniform float uOvc;
     varying vec3 vP;
     float h21(vec2 p){ p = fract(p * vec2(233.34, 851.73)); p += dot(p, p + 23.45); return fract(p.x * p.y); }
     float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -23870,7 +23870,8 @@ function isoMetal(color, o) {
       c += hor * 0.10 * exp(-hp * 16.0) * (1.0 - night);
       if (h < 0.0) c = mix(hor, gnd, smoothstep(0.0, 0.3, -h));
       // Mie aureolė
-      c += sunCol * glow * (0.07 * pow(sd, 3.0) + 0.22 * pow(sd, 14.0) + 0.55 * pow(sd, 160.0));
+      c += sunCol * glow * (0.07 * pow(sd, 3.0) + 0.22 * pow(sd, 14.0) + 0.55 * pow(sd, 160.0)) * (1.0 - 0.85 * uOvc);
+      c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))) * vec3(0.93, 0.96, 1.0), uOvc * 0.75) * (1.0 - 0.22 * uOvc); // apsiniaukę – pilkas, tamsesnis
       float cov = 0.0;
       if (h > 0.0 && clouds > 0.0) {
         vec2 wind = vec2(uT * 0.0045, uT * 0.0018);
@@ -23889,7 +23890,7 @@ function isoMetal(color, o) {
         float n = fbm(qw, oc);
         // kraštų erozija smulkiu triukšmu (Vid. / Aukšta) – „kamuoliniai“ kraštai vietoj suliejimų
         if (uQ > 0.5) { float er = fbm(qw * 3.7 + vec2(wind.y * 3.0, 1.3), 3.0); n -= (1.0 - smoothstep(0.45, 0.75, n)) * (er - 0.45) * 0.22; }
-        float thr = 0.58 - 0.24 * clouds;
+        float thr = 0.58 - 0.24 * clouds - 0.3 * uOvc;
         cov = smoothstep(thr, thr + 0.07, n) * smoothstep(0.0, 0.09, h);
         if (cov > 0.002) {
           vec2 st = normalize(sunDir.xz + vec2(1e-4)) * 0.16 * (1.0 - 0.6 * sunDir.y);
@@ -23899,13 +23900,14 @@ function isoMetal(color, o) {
           float lit = clamp(0.6 - occ * 9.0, 0.0, 1.0);
           float thick = smoothstep(thr, thr + 0.3, n);
           vec3 shadowC = mix(hor * 0.8, vec3(0.5, 0.56, 0.68), 0.6) * (0.98 - 0.3 * thick);
-          vec3 litC = vec3(1.07, 1.05, 1.02);
+          vec3 litC = mix(vec3(1.07, 1.05, 1.02), vec3(0.78, 0.8, 0.84), uOvc);
           vec3 cc = mix(shadowC, litC, lit);
           cc *= mix(vec3(1.0), sunCol, 0.25 + 0.4 * glow * 0.4);
           cc += sunCol * glow * pow(sd, 9.0) * (1.0 - thick) * 0.8; // sidabrinis kraštas
           cc = mix(cc, mix(top, hor, 0.5) * 0.55 + sunCol * glow * 0.6 * pow(sd, 6.0), night * 0.92); // naktį – tamsūs, mėnulio pusėje šviesesni kraštai
           float hz = smoothstep(0.0, 0.22, h);
           cc = mix(mix(hor, cc, 0.45), cc, hz); // prie horizonto – miglotesni
+          cc = mix(cc, vec3(dot(cc, vec3(0.3, 0.59, 0.11))) * vec3(0.86, 0.88, 0.92), uOvc * 0.6); // apsiniaukę – tolygesni pilki debesys
           c = mix(c, cc, cov * 0.96);
         }
       }
@@ -23915,7 +23917,7 @@ function isoMetal(color, o) {
         float st = step(0.985, sr) * smoothstep(0.42, 0.05, length(fract(sq) - 0.5)) * (0.4 + 0.6 * h21(si + 7.0)) * (0.75 + 0.25 * sin(uT * 2.0 + sr * 60.0));
         c += vec3(0.85, 0.9, 1.0) * st * smoothstep(0.3, 0.9, night) * smoothstep(0.0, 0.15, h) * (1.0 - cov) * 1.4;
       }
-      if (sunDisc > 0.0) c = mix(c, sunCol * sunDisc, smoothstep(0.99975, 0.99987, sdr) * (1.0 - cov));
+      if (sunDisc > 0.0) c = mix(c, sunCol * sunDisc, smoothstep(0.99975, 0.99987, sdr) * (1.0 - cov) * (1.0 - uOvc));
       c += (h21(gl_FragCoord.xy + fract(uT)) - 0.5) / 255.0;
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
@@ -23926,7 +23928,7 @@ function isoMetal(color, o) {
     if (N.GL_DANGUS_OFF || !view.sky || !view.sky.material || !view.sky.material.uniforms) return false;
     const m = view.sky.material, u = m.uniforms;
     if (m.userData.glL === 1) return true;
-    u.uT = { value: 0 }; u.uQ = { value: LV[view.gfxLevel] != null ? LV[view.gfxLevel] : 1 };
+    u.uT = { value: 0 }; u.uOvc = { value: 0 }; u.uQ = { value: LV[view.gfxLevel] != null ? LV[view.gfxLevel] : 1 };
     m.fragmentShader = FS; m.userData.glL = 1; m.needsUpdate = true;
     return true;
   }
@@ -25897,6 +25899,71 @@ function isoMetal(color, o) {
   N.GL.hooks = N.GL.hooks || [];
   N.GL.hooks.push((view, now) => { if (!view._glCulled) view._glCulled = []; try { lowLights(view); cull(view); mergeTick(view, now); } catch (e) { console.error('GRAFIKA-L našumas', e); } });
   N.GL.nasumas = { cull, restoreAll, lowLights, merge, unmerge };
+})();
+/* ================= GRAFIKA-L 9: orai ir paros laikas (GRAFIKA LAUKAS) =================
+ * Atskiras failas (savas IIFE). API (pasirinkimas sąsajoje – → EKRANAS):
+ *   N.GL.weather.set({ sky: 'giedra' | 'debesuota' | 'lietus', snow: true | false })  – išsaugoma localStorage 'nk-gl-orai'
+ *   N.GL.weather.sunset()  – saulėlydis šiam mėnesiui (saulė ~4° virš horizonto: oranžinis horizontas, ilgi šešėliai)
+ *   N.GL.weather.get(), N.GL.weather.OPTIONS – pavadinimai sąsajai.
+ * Apsiniaukę / lietus: pilkas dangus su ištisiniais debesimis (dangaus šeiderio uOvc), saulė silpnesnė (minkšti, beveik nematomi šešėliai),
+ * daugiau išsklaidytos šviesos, tirštesnė pilka migla. Lietus ir sniegas – žr. žemiau (dalelės, šlapi paviršiai, sniegas).
+ * Žema: tik apšvietimas ir dangus (be dalelių ir perdangų). Taikoma po P / GRAFIKA VIDUS setDaylight ir _applyLight. */
+(function () {
+  const N = window.N, T = window.THREE;
+  if (!N || !T || !N.View3D) return;
+  const P = N.View3D.prototype;
+  const KEY = 'nk-gl-orai';
+  const load = () => { try { return Object.assign({ sky: 'giedra', snow: false }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { sky: 'giedra', snow: false }; } };
+  const OVC = { giedra: 0, debesuota: 0.85, lietus: 1 };
+  const GREY = new T.Color('#c3c8cf');
+  function wx(view) { return view._glWx || (view._glWx = load()); }
+  /** Po setDaylight: saulė, dangus, migla. */
+  function applySky(view) {
+    const w = wx(view), o = N.GL_ORAI_OFF ? 0 : OVC[w.sky] || 0;
+    const u = view.sky && view.sky.material && view.sky.material.uniforms;
+    if (u && u.uOvc) { u.uOvc.value = o; if (u.clouds) u.clouds.value = Math.max(u.clouds.value, 0.35 + 0.6 * o); }
+    if (view.sun && o > 0) view.sun.intensity *= 1 - 0.8 * o;
+    const f = view.scene && view.scene.fog;
+    if (f && o > 0) { f.color.lerp(GREY.clone().multiplyScalar(view.ls ? 1 - 0.85 * view.ls.night : 1), 0.6 * o); if (f.isFogExp2) f.density *= 1 + 1.6 * o; else { f.near *= 1 - 0.4 * o; f.far *= 1 - 0.45 * o; } if (view.scene.background && view.scene.background.isColor) view.scene.background.copy(f.color); }
+    view.dirty = true;
+  }
+  /** Po _applyLight: išsklaidyta šviesa (hemisfera) stipresnė ir pilkesnė. */
+  function applyAmb(view) {
+    const w = wx(view), o = N.GL_ORAI_OFF ? 0 : OVC[w.sky] || 0;
+    if (view.hemi && o > 0) { view.hemi.intensity *= 1 + 0.75 * o; view.hemi.color.lerp(GREY, 0.5 * o); view.hemi.groundColor.lerp(new T.Color('#6e6a62'), 0.3 * o); }
+  }
+  const sd0 = P.setDaylight;
+  P.setDaylight = function () { const r = sd0.apply(this, arguments); try { applySky(this); } catch (e) { console.error('GRAFIKA-L orai', e); } return r; };
+  const al0 = P._applyLight;
+  if (al0) P._applyLight = function () { const r = al0.apply(this, arguments); try { applyAmb(this); } catch (e) { console.error('GRAFIKA-L orai', e); } return r; };
+  const lv0 = P._applyLevel;
+  if (lv0) P._applyLevel = function () { const r = lv0.apply(this, arguments); try { const f = this.scene && this.scene.fog, o = OVC[wx(this).sky] || 0; if (f && f.isFogExp2 && o > 0) f.density *= 1 + 1.6 * o; } catch (e) { /* */ } return r; };
+  function view() { return N.App && N.App.v3; }
+  function set(o) {
+    const v = view(); if (!v) return null;
+    const w = Object.assign(wx(v), o || {});
+    try { localStorage.setItem(KEY, JSON.stringify({ sky: w.sky, snow: !!w.snow })); } catch (e) { /* */ }
+    v.setDaylight(Object.assign({}, v.daylight || {}));
+    (N.GL.weatherHooks || []).forEach((f) => { try { f(v, w); } catch (e) { console.error('GRAFIKA-L orai', e); } });
+    v.dirty = true;
+    return w;
+  }
+  /** Saulėlydis: valanda, kai saulė ~4° virš horizonto (vakare) šį mėnesį. */
+  function sunset() {
+    const v = view(); if (!v || !N.solarPos) return null;
+    const d = v.daylight || {}, m = d.month || 6;
+    let best = 20, bd = 1e9;
+    for (let h = 14; h <= 23.5; h += 0.05) { const a = N.solarPos(h, m).alt; if (Math.abs(a - 4) < bd && a > 0) { bd = Math.abs(a - 4); best = h; } }
+    v.setDaylight({ hour: best, month: m });
+    return best;
+  }
+  N.GL = N.GL || { hooks: [] };
+  N.GL.weatherHooks = N.GL.weatherHooks || [];
+  N.GL.weather = {
+    set, sunset, get: () => { const v = view(); return v ? Object.assign({}, wx(v)) : load(); },
+    OPTIONS: { sky: [['giedra', 'Giedra'], ['debesuota', 'Apsiniaukę'], ['lietus', 'Lietus']], snow: 'Sniegas (žiema)', sunset: 'Saulėlydis' },
+    ovc: (v) => OVC[wx(v).sky] || 0, wx,
+  };
 })();
   /* ================= X / Išorė: architektūriniai priestatai 3D (core/isore-arch.js) =================
      Balkonas, prancūziškas balkonas, erkeris, prieangis, pergolė, stoginė, žiemos sodas, kampinis / panoraminis langas – procedūriškai pagal varianto parametrus.
