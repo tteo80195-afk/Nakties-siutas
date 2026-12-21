@@ -5,7 +5,7 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 154 688 € (**+17,77 %**; šablonų pokytis +9,95 % … +22,44 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 6,5 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 181 757 € (**+18,16 %**; šablonų pokytis +9,95 % … +30,68 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 6,5 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
@@ -20,11 +20,11 @@ Visų 29 šablonų sumų suma: 6 924 411 → 8 154 688 € (**+17,77 %**; šablo
 | erdvus-120 | 218 822 | 255 417 | +16,72 % | 6,5 % |
 | jaukus-80 | 158 862 | 186 043 | +17,11 % | 5,5 % |
 | keturslaitis-140 | 241 578 | 290 211 | +20,13 % | 6,3 % |
-| klasika-mansarda | 248 898 | 278 258 | +11,80 % | 5,5 % |
+| klasika-mansarda | 248 898 | 278 261 | +11,80 % | 5,5 % |
 | kompaktiskas-110 | 187 515 | 218 557 | +16,55 % | 7,6 % |
 | kubas-160 | 279 994 | 324 267 | +15,81 % | 6,6 % |
 | l-150 | 245 908 | 293 699 | +19,43 % | 6,7 % |
-| mansarda-130 | 243 807 | 268 065 | +9,95 % | 5,6 % |
+| mansarda-130 | 243 807 | 268 067 | +9,95 % | 5,6 % |
 | miesto-3 | 252 416 | 291 204 | +15,37 % | 4,5 % |
 | mini-barn-60 | 151 209 | 183 595 | +21,42 % | 4,6 % |
 | pusantro-160 | 276 411 | 310 453 | +12,32 % | 6,8 % |
@@ -33,10 +33,10 @@ Visų 29 šablonų sumų suma: 6 924 411 → 8 154 688 € (**+17,77 %**; šablo
 | sodyba-pirtis | 214 193 | 257 219 | +20,09 % | 5,7 % |
 | su-garazu-120 | 193 824 | 232 223 | +19,81 % | 6,6 % |
 | su-garazu-180 | 306 709 | 374 867 | +22,22 % | 11,9 % |
-| su-kabinetu-garazu | 328 477 | 402 189 | +22,44 % | 10,9 % |
+| su-kabinetu-garazu | 328 477 | 429 264 | +30,68 % | 10,2 % |
 | su-rusiu | 305 044 | 351 892 | +15,36 % | 6,7 % |
 | vienslaitis-100 | 185 833 | 222 813 | +19,90 % | 5,6 % |
-| vila-220 | 388 237 | 474 481 | +22,21 % | 11,4 % |
+| vila-220 | 388 237 | 474 471 | +22,21 % | 11,4 % |
 | zalias-130 | 189 753 | 228 915 | +20,64 % | 4,5 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
@@ -120,6 +120,10 @@ sienų paviršių (TK-101). Sąmata – auksinio vaizdo suma prieš → po.
 Kolonų vietos (2026-12-21, vėliau): sijos atkarpos – pagal profilių laiptus (pirmiausia HEB 200 su kolonomis prie sienų / pertvarų, kitaip –
 didesnis profilis); kolonos niekada laisvame gyvenamojo kambario plote. Sąmata: su-garazu-180 379 086 → 374 867 € (−1,11 %),
 vila-220 478 743 → 474 481 € (−0,89 %), dviaukstis-180 354 781 → 352 122 € (−0,75 %); kiti šablonai nesikeičia.
+
+Laiptai neužstoja durų (2026-12-21, Kokybė / kritikas – nepasiekiami kambariai): su-kabinetu-garazu namas platesnis W 1580 → 1800 cm (laiptai
+koridoriuje telpa šalia svečių kambario ir darbo kambario durų; tests/p-laiptai-durys.js) – sąmata 402 189 → 429 264 € (+6,73 %).
+Mansardų baldų pataisos po pergeneravimo: mansarda-130 +2,54 €, klasika-mansarda +2,55 €, vila-220 −10,17 € (ELE-40 kiekis ±1–4).
 
 ## Naujos sąnaudų grupės (Architekto A1)
 
