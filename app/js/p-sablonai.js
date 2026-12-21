@@ -168,6 +168,7 @@
     let def = Math.max(starDeficit(top, width(), smin(top)), starDeficit(bot, width(), smin(bot)));
     if (o.upper) def = Math.max(def, starDeficit(o.upper.top, o.W - (o.upper.x0 || 0), smin(o.upper.top)), starDeficit(o.upper.bottom, o.W - (o.upper.x0 || 0), smin(o.upper.bottom)));
     if (def > 0) o.W += Math.ceil(def / 10) * 10;
+    if (d.wx) o.W += d.wx; // Kokybė: ilgesnis koridorius / holas – laiptai telpa šalia durų (tools/sablonai-lib.js fitOne)
     if (d.form === 'T' && o.wing) {
       let x = o.Lw;
       const fixed = sumFixed(bot), nstar = bot.filter((q2) => q2[2] === '*').length;
@@ -298,8 +299,9 @@
   };
   function doorZones(x) {
     const w = x.wall, L = N.G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], n = [-u[1], u[0]];
-    const c = [w.a[0] + u[0] * x.along, w.a[1] + u[1] * x.along], hw = Math.max(90, x.o.w) / 2, t = (w.t || 12) / 2;
-    return [1, -1].map((sg) => { const q = (a, b) => [c[0] + u[0] * a + n[0] * sg * b, c[1] + u[1] * a + n[1] * sg * b]; return [q(-hw, t), q(hw, t), q(hw, t + 90), q(-hw, t + 90)]; });
+    // ≥ 90 × 90 cm ir durų varčios mostas (plotis × plotis): gylis – max(90, plotis)
+    const c = [w.a[0] + u[0] * x.along, w.a[1] + u[1] * x.along], hw = Math.max(90, x.o.w) / 2, t = (w.t || 12) / 2, dp = Math.max(90, x.o.w);
+    return [1, -1].map((sg) => { const q = (a, b) => [c[0] + u[0] * a + n[0] * sg * b, c[1] + u[1] * a + n[1] * sg * b]; return [q(-hw, t), q(hw, t), q(hw, t + dp), q(-hw, t + dp)]; });
   }
   /** Durų abiejų pusių patalpos (taškai ± (pusė sienos + 20 cm) nuo durų centro); along – kita vieta toje pačioje sienoje. */
   function doorSides(p, li, x, along) {

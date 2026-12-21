@@ -628,7 +628,9 @@
     const L = G.dist(A, B) || 1, u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], off = (L - clear) / 2, lv = lvls(p).filter((l) => l <= li);
     const nearWall = (l, xy) => N.levelGeom(p, l).walls.some((w) => w.kind !== 'fence' && G.proj(w.a, w.b, xy).d <= (w.t || 12) / 2 + 30);
     const freeLive = (l, xy) => p.rooms.some((r) => r.level === l && LIVE.includes(r.type) && r.pts && r.pts.length >= 3 && G.inPoly(xy, r.pts)) && !nearWall(l, xy);
-    const okAt = (xy) => lv.every((l) => !N.levelPolys(p, l).some((pp) => G.inPoly(xy, pp)) || !freeLive(l, xy));
+    // ne ant laiptų pėdsako ir ne laiptų angoje (Kokybė: kolonos laiptuose) – su 15 cm atsarga
+    const onStairs = (l, xy) => p.items.some((it) => (N.ITEMS[it.cat] || {}).stairs && (it.level === l || it.level === l - 1) && N.stairHoleParts(it, 30).some((pp) => G.inPoly(xy, pp)));
+    const okAt = (xy) => lv.every((l) => !N.levelPolys(p, l).some((pp) => G.inPoly(xy, pp)) || (!freeLive(l, xy) && !onStairs(l, xy)));
     // kandidatai – sijos sankirtos su šio aukšto sienomis (ir kas 10 cm, jei taškas tinka – pvz. ne gyvenamosios patalpos)
     const cand = [];
     for (let s = off + 30; s <= off + clear - 30; s += 10) { const xy = [Math.round(A[0] + u[0] * s), Math.round(A[1] + u[1] * s)]; if (okAt(xy)) cand.push({ s, xy }); }

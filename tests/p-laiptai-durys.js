@@ -1,6 +1,6 @@
 // Kokybė / K3 (regresija po 79b4e92 – laiptų šonai tapo kliūtimi): „laiptai neužstoja durų“. Visi šablonai (29 baziniai + rodomi
 // papildomi, N.TplPlus.all()) atidaromi kaip vartotojo (N.App.newFromTemplate). Kiekvienoms durims (vidaus ir lauko, vidaus pusė) iš abiejų
-// pusių – laisvas ≥ 90 × 90 cm plotas (durų pločio, jei jos platesnės), kuris nesikerta su laiptų pėdsaku (N.stairHoleParts) tame
+// pusių – laisvas ≥ 90 × 90 cm plotas ir varčios mostas (plotis × plotis), kuris nesikerta su laiptų pėdsaku (N.stairHoleParts) tame
 // aukšte ir su laiptų anga iš žemesnio aukšto (N.TplPlus.doorBlock). Radęs – krenta ir išvardina šabloną, aukštą, duris ir laiptus.
 // Paleidimas: node tests/p-laiptai-durys.js [--only=id1,id2]   (paskutinė eilutė „LAIPTAI IR DURYS: OK n/n“)
 const { chromium } = require('playwright');
