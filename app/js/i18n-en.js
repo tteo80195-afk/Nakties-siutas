@@ -4305,6 +4305,9 @@
   "Pasirinkta: {n}": "Selected: {n}",
   "Katalogo įkelti nepavyko. Patikrinkite ryšį ir pabandykite dar kartą.": "The catalogue could not be loaded. Check the connection and try again.",
   "Stogo danga": "Roof covering",
+  "kambariai būtų per maži ar per siauri": "the rooms would be too small or too narrow",
+  "kambariai būtų per dideli ar per tamsūs": "the rooms would be too large or too dark",
+  "Prašytas namas ({a} m², {n} miegam.) be pastabų netelpa – {w}, todėl sukūrėme {a2} m² su {n2} miegam. Dydį ir kambarius galėsite keisti plane.": "The requested house ({a} m², {n} bedr.) does not fit without warnings – {w}, so we created {a2} m² with {n2} bedr. You can change the size and rooms in the plan.",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;
