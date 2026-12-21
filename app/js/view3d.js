@@ -9924,7 +9924,7 @@ vec3 NamasAgX( vec3 color ) {
             if (this.opts.onExitWalk) this.opts.onExitWalk();
             return;
           }
-          if (/^Key[WASD]$/.test(e.code) && this.mouseLook !== false && document.pointerLockElement !== el && el.requestPointerLock && !this._plAsked) {
+          if (/^Key[WASD]$/.test(e.code) && e.isTrusted && !navigator.webdriver && this.mouseLook !== false && document.pointerLockElement !== el && el.requestPointerLock && !this._plAsked) { // automatiniuose testuose (webdriver) pelė neužrakinama
             this._plAsked = true; // vieną kartą per ėjimą (Esc atlaisvinus – vėl prašoma tik paspaudus kamerą)
             try { const r = el.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (_) { /* nepalaikoma – dairomasi tempiant */ }
           }
@@ -12106,6 +12106,7 @@ vec3 NamasAgX( vec3 color ) {
       r.shadowMap.type = st;
       this._recompile();
     }
+    if (this.setHighQuality && (lv === 'high') !== !!this.hq) this.setHighQuality(lv === 'high'); // R2: nuotraukinės (skenuotos) medžiagos – tik „Aukšta“
     if (prev !== lv && this.opts && this.opts.onQuality) { try { this.opts.onQuality(lv); } catch (e) { console.error(e); } }
     this.resize();
     this.dirty = true;

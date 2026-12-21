@@ -74,7 +74,7 @@
         <div class="seg" id="dlquick"><button type="button" data-q="morning">Rytas</button><button type="button" data-q="noon">Diena</button><button type="button" data-q="sunset">Saulėlydis</button><button type="button" data-q="night">Naktis</button></div>
         <div class="nr"><span>Šiaurė</span><input type="range" id="dlnorth" min="0" max="355" step="5" aria-label="Šiaurės kryptis plane"><span class="nar" id="dlnar">Š</span></div>
         <p class="inf" id="dlinfo"></p>
-        <label class="hq"><input type="checkbox" id="dlhq"> Aukšta 3D kokybė – nuotraukinės medžiagos (lėtesnis vaizdas)</label>`;
+        <label class="hq"><input type="checkbox" id="dlhq"> Aukšta grafikos kokybė (tas pats – „Vaizdai“ → „Grafika“)</label>`;
       $('#v3').appendChild(pop);
       this.bSun.onclick = (e) => { e.stopPropagation(); this.togglePop(); };
       document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== this.bSun && !this.bSun.contains(e.target)) this.togglePop(false); });
@@ -86,8 +86,9 @@
       $('#dlseason', pop).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; this.apply({ month: +b.dataset.m }); this.persist(); };
       $('#dlquick', pop).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; this.apply({ hour: this.quickHour(b.dataset.q) }); this.persist(); };
       const hq = $('#dlhq', pop);
-      hq.checked = lsGet(LS_HQ) === '1';
-      hq.onchange = () => { lsSet(LS_HQ, hq.checked ? '1' : '0'); const v = this.v3(); if (v && v.setHighQuality) v.setHighQuality(hq.checked); };
+      // R2: vienas kokybės pasirinkimas – „Aukšta“ (e3-grafika.js); nuotraukinės medžiagos įjungiamos kartu su juo
+      { const v0 = this.v3(); hq.checked = !!(v0 && v0.gfxLevel === 'high') || lsGet(LS_HQ) === '1'; }
+      hq.onchange = () => { lsSet(LS_HQ, hq.checked ? '1' : '0'); const v = this.v3(); if (v && v.setQuality) v.setQuality(hq.checked ? 'high' : 'auto'); else if (v && v.setHighQuality) v.setHighQuality(hq.checked); };
       // išsaugoti nustatymai: tonai, EV ir aukšta kokybė (šiame kompiuteryje)
       this.applySaved();
       this.bCam.onclick = () => this.photoDialog();

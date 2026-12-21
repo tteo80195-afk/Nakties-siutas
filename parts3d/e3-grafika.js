@@ -207,6 +207,7 @@
       r.shadowMap.type = st;
       this._recompile();
     }
+    if (this.setHighQuality && (lv === 'high') !== !!this.hq) this.setHighQuality(lv === 'high'); // R2: nuotraukinės (skenuotos) medžiagos – tik „Aukšta“
     if (prev !== lv && this.opts && this.opts.onQuality) { try { this.opts.onQuality(lv); } catch (e) { console.error(e); } }
     this.resize();
     this.dirty = true;

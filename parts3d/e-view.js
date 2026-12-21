@@ -1524,7 +1524,7 @@
             if (this.opts.onExitWalk) this.opts.onExitWalk();
             return;
           }
-          if (/^Key[WASD]$/.test(e.code) && this.mouseLook !== false && document.pointerLockElement !== el && el.requestPointerLock && !this._plAsked) {
+          if (/^Key[WASD]$/.test(e.code) && e.isTrusted && !navigator.webdriver && this.mouseLook !== false && document.pointerLockElement !== el && el.requestPointerLock && !this._plAsked) { // automatiniuose testuose (webdriver) pelė neužrakinama
             this._plAsked = true; // vieną kartą per ėjimą (Esc atlaisvinus – vėl prašoma tik paspaudus kamerą)
             try { const r = el.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (_) { /* nepalaikoma – dairomasi tempiant */ }
           }
