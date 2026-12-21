@@ -44,8 +44,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     for (let i = 0; i < Math.round(sec / dt); i++) {
       if (opt && opt.release && i === Math.round(opt.release / dt)) w.keys.clear();
       if (opt && opt.pad) N.Ejimas.padMock = i < Math.round((opt.padT || sec) / dt) ? opt.pad : null;
-      const sp = performance.now; // _walkStep naudoja performance.now (lastIn) – realus laikas lieka
-      v._walkStep(dt);
+      v._walkStep(dt); v._applyWalkCam();
       v._figPre(dt); if (v._fig) v.scene.remove(v._fig);
       const s = v.figState();
       out.push({ t: (i + 1) * dt, g: s.gait, spd: Math.round(Math.hypot(w.vx || 0, w.vy || 0)), x: w.x, y: w.y, body: w.body, yaw: w.yaw, wg: w.gait });

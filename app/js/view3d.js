@@ -13420,9 +13420,9 @@ vec3 NamasAgX( vec3 color ) {
  *  - ranką prie durų rankenos: kai durys pradeda atsidaryti / užsidaryti (priėjus arba E) ir rankena ≤ 1,4 m priekyje –
  *    artimesnė ranka dviejų kaulų IK siekia rankenos (susiliejimas 0,2 s į, 0,35 s atgal), galva pasisuka į ją;
  *  - sluoksnius: apsisukant galva veda posūkį, lipant žemyn galva nulenkta į pakopas, aukštyn – šiek tiek;
- *  - kokybės lygius (pagal e3-grafika.js gfxLevel): Žema – be pėdų IK ant pakopų (pėdos pagal grindų / laiptų nuolydį), be rankos
- *    IK ir galvos sluoksnių, be gylio paruošimo piešimo (2 piešimo kvietimai); Vidutinė – visa IK, ranka, galva; Aukšta – dar ir
- *    kvėpavimo / žvilgsnio smulkmenos (akys į durų rankeną nuo 2 m);
+ *  - kokybės lygius (pagal e3-grafika.js gfxLevel): Žema – tik kojų IK (pėdos ant pakopų lieka – pigu, o kiaurai pakopų matytųsi),
+ *    be rankos IK ir galvos sluoksnių, be gylio paruošimo piešimo (2 piešimo kvietimai vietoj 3); Vidutinė – visa IK, ranka, galva;
+ *    Aukšta – dar kvėpavimo smulkmenos (pečiai);
  *  - žingsnio įvykį: pėdai nusileidus kviečiama N.EjimasGarsai.step(dangą, stiprumą) (e4-ejimas-garsai.js).
  * Viskas be naujų objektų per kadrą. */
 (function () {
@@ -13441,13 +13441,6 @@ vec3 NamasAgX( vec3 color ) {
 
   /** Kokybės lygis figūrai: 'low' | 'med' | 'high' (e3-grafika.js gfxLevel; N.Ejimas.quality – priverstinis, testams). */
   P._ejQ = function () { const q = E.quality || this.gfxLevel || 'med'; return q === 'low' || q === 'high' ? q : 'med'; };
-
-  /* ---------- Žema: be pėdų IK ant pakopų ---------- */
-  const _tread = P._figTread;
-  if (_tread) P._figTread = function (x, y, level) {
-    if (this._ejQ() === 'low') return this._floorAt(x, y, level).y;
-    return _tread.call(this, x, y, level);
-  };
 
   /* ---------- Durų rankena ---------- */
   /** Rankenos taškas (pasaulio m) durims d iš e-view.js ctx._doors: vyrių ašis d.p, varčia – d.o (apskaičiuojama uždarytai). */
