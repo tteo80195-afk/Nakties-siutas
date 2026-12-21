@@ -450,6 +450,8 @@
       this.p = p;
       // E2: kitas projektas – figūrėlė iš ankstesnio nerodoma (atšaukimas – tas pats projektas, figūrėlė lieka)
       if (first && p && this._pid !== p.id && this.mode !== 'walk') { this.walk.placed = false; this.walk.path = null; }
+      // kitas projektas vaikštant – ankstesnio namo aukštis / vieta netinka (sukrautų laiptų paieška imdavo pasenusį aukštį): perstatoma po statybos
+      if (first && p && this._pid && this._pid !== p.id && this.mode === 'walk') { this.walk.path = null; this.walk.fy = 0; this.walk.level = 0; this._lastFl = null; this._replace = true; }
       this._pid = p ? p.id : null;
       if (p) {
         const d = p.daylight || {};
@@ -488,6 +490,7 @@
       this._clearRoot();
       try { this.ctx = buildScene(this.p, this.root); } catch (e) { console.error('3D rebuild', e); this.ctx = { pick: new Map(), ownMats: [] }; }
       try { this.wd = walkData(this.p); } catch (e) { console.error(e); this.wd = new Map(); }
+      if (this._replace && this.mode === 'walk') { this._replace = false; try { this.walkStart(); } catch (e) { console.warn('walkStart', e); } }
       if (ITEM_CACHE.size > 400) ITEM_CACHE.clear();
       this._fitSun();
       safe(() => this._collectLamps(), 'šviestuvai');
@@ -783,7 +786,9 @@
       // apatinio – imamas tas, kurio pakopa arčiausiai dabartinio aukščio (ref = w.fy), ne pirmas pasitaikęs (anksčiau nulipti nepavykdavo)
       // ref nenurodytas (paieškos, testai, padėjimas) – kaip anksčiau: pirmiausia šio aukšto laiptai (regresija: sraigtiniai / U „įstrigdavo“ 1,94 m,
       // nes buvo imamas pasenęs figūros aukštis); judant (_walkStep / _walkTry) perduodamas ref = w.fy
-      if (ref == null && this.walk && this.walk.level === level && Math.hypot(this.walk.x - x, this.walk.y - y) < 320) ref = this.walk.fy; // šalia figūros – jos aukštis (sukrauti laiptai)
+      // ref nenurodytas (paieškos platyn, testai): tęstinumas – artimiausias ankstesniam šio aukšto atsakymui (paieška klausia kaimyninių taškų iš eilės),
+      // kitaip – šalia figūros jos aukštis; sukrautuose laiptuose taip pasirenkamas tas pats paviršius, ne pirmas pasitaikęs
+      if (ref == null) { const lf = this._lastFl; if (lf && lf.level === level && Math.hypot(lf.px - x, lf.py - y) < 40) ref = lf.y; else if (this.walk && this.walk.level === level && Math.hypot(this.walk.x - x, this.walk.y - y) < 320) ref = this.walk.fy; }
       let best = null;
       const take = (c) => { if (!best || (ref != null && Math.abs(c.y - ref) < Math.abs(best.y - ref))) best = c; };
       if (wd) for (const it of wd.stairs) {
@@ -800,7 +805,7 @@
         const z1 = M(N.levelZ(p, level - 1)), rise = z - z1;
         take(t < 0.75 ? { y: z1 + t * rise, level: level - 1 } : { y: z1 + t * rise, level });
       }
-      if (best) return best;
+      if (best) { this._lastFl = { px: x, py: y, level, y: best.y }; return best; }
       if (level === 0 && wd) {
         const inside = wd.loops.some((lp) => G.inPoly([x, y], lp)) || wd.rooms.some((r) => G.inPoly([x, y], r.pts));
         if (!inside) {

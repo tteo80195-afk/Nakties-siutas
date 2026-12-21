@@ -42,7 +42,7 @@ async function run() {
   await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('nk-mission-off', '1'); localStorage.setItem('nk-mission', JSON.stringify({ on: false, i: 0, done: [], skipped: [] })); });
   await pg.reload(); await pg.waitForTimeout(1500);
-  for (const [tpl, cat] of [['dviaukstis-180', 'stairs-straight'], ['dviaukstis-180', 'stairs-spiral'], ['su-rusiu', null], ['miesto-3', null], ['miesto-3', 'stairs-spiral']]) {
+  for (const [tpl, cat] of [['dviaukstis-180', 'stairs-straight'], ['dviaukstis-180', 'stairs-spiral'], ['su-rusiu', null], ['miesto-3', null], ['miesto-3', 'stairs-spiral'], ['g-15-0-1-2', null]]) {
     await pg.evaluate((id) => N.App.newFromTemplate(id), tpl);
     await pg.waitForFunction(() => N.App.v3 && N.App.v3.ctx && N.App.v3.wd && N.App.v3.wd.get(0) && !N.App.v3._busy, null, { timeout: 60000 }).catch(() => {});
     if (cat) { await pg.evaluate((cat) => { const p = N.App.p; p.items.filter((i) => N.ITEMS[i.cat] && N.ITEMS[i.cat].stairs).forEach((i) => { i.cat = cat; }); N.App.commit(); }, cat); await pg.waitForTimeout(1500); await pg.waitForFunction(() => !N.App.v3._busy, null, { timeout: 60000 }).catch(() => {}); }
