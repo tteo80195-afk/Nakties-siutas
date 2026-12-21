@@ -17019,7 +17019,7 @@ function isoMetal(color, o) {
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const adiff = (a, b) => { let d = a - b; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; return d; };
   const HIP_W = 0.082, THIGH = 0.245, SHIN = 0.247, ABD_Y = 0.075, CHEST_Y = 0.085, SH_Y = 0.116, SH_W = 0.14, NECK_Y = 0.148;
-  const SEAT = [[/hotTub|kubil/i, 0.5, 'į kubilą', 'in'], [/lounger|gult/i, 0.38, 'ant gulto', 'lie'], [/sofa/i, 0.43, 'ant sofos'], [/armchair|fotel/i, 0.42, 'į fotelį'], [/bed|lov/i, 0.48, 'ant lovos krašto'], [/chair|kėd|stool|taburet/i, 0.46, 'ant kėdės'], [/bench|suol/i, 0.45, 'ant suolo']];
+  const SEAT = [[/hotTub|kubil/i, 0.5, 'į kubilą', 'in'], [/lounger|gult/i, 0.38, 'ant gulto', 'lie'], [/sofa/i, 0.43, 'ant sofos'], [/armchair|fotel/i, 0.42, 'į fotelį'], [/bed|lov/i, 0.6, 'į lovą', 'bed'], [/chair|kėd|stool|taburet/i, 0.46, 'ant kėdės'], [/bench|suol/i, 0.45, 'ant suolo']];
 
   /** Daikto su durelėmis aprašas: name (kilmininkas), doors(w, h) → [{ x0, x1, y0, y1, hinge: -1 kairė | 1 dešinė }] (m, daikto koordinatėmis). */
   function frontOf(it) {
@@ -17049,6 +17049,7 @@ function isoMetal(color, o) {
     const fx = Math.cos(w.body != null ? w.body : w.yaw), fy = Math.sin(w.body != null ? w.body : w.yaw);
     let best = null;
     const take = (c) => { if (!best || c.d < best.d) best = c; };
+    const room = p.rooms.find((r) => (r.level || 0) === w.level && !N.isOutdoor(r) && r.pts && inPoly(w.x, w.y, r.pts));
     // sėdimi baldai: sėdėjimo vieta – baldo pusėje, į kurią stovima (artimiausia pusė), 22 cm nuo krašto į vidų
     for (const it of p.items) {
       if ((it.level || 0) !== w.level) continue;
@@ -17063,6 +17064,14 @@ function isoMetal(color, o) {
       let nx, ny, off, sx = clamp(lx, -hw + 30, hw - 30), sy = clamp(ly, -hd + 30, hd - 30);
       if (ey >= ex) { nx = 0; ny = Math.sign(ly) || 1; off = Math.max(10, hd - 24); sy = ny * off; } else { nx = Math.sign(lx) || 1; ny = 0; off = Math.max(10, hw - 24); sx = nx * off; }
       const ox = nx * ca - ny * sa, oy = nx * sa + ny * ca;
+      if (st.mode === 'bed') {
+        // lova: gulima ant nugaros, galva prie galvūgalio (vietinė −y, kaip d-furn.js bed), arčiau esančioje lovos pusėje (dvigulė)
+        const side = dd.w > 120 ? (Math.sign(lx) || 1) * dd.w * 0.24 : 0, lyp = -hd + 105;
+        const px = it.x + side * ca - lyp * sa, py = it.y + side * sa + lyp * ca, d = Math.max(0, Math.hypot(px - w.x, py - w.y) - Math.min(hw, hd) - 30);
+        if (d > 130 || ly < -hd - 20) continue; // iš galvūgalio pusės – ne
+        take({ kind: 'sit', lie: true, bed: true, d, x: px, y: py, body: Math.atan2(ca, -sa), h: st.h, text: 'atsigulti ' + st.txt, it });
+        continue;
+      }
       if (st.mode === 'lie') {
         // gultas: gulama išilgai (vietinė y); galva – tolimesniame gale, kojos – arčiau figūros; dubuo šiek tiek už centro
         const fe = Math.sign(ly) || 1, lyc = -fe * 0.08 * dd.d, px = it.x - lyc * sa, py = it.y + lyc * ca, d = Math.hypot(it.x - w.x, it.y - w.y) - Math.min(hw, hd);
@@ -17124,13 +17133,24 @@ function isoMetal(color, o) {
       const key = it.id + ':' + di, open = this._ejFronts && this._ejFronts.find((f) => f.key === key && f.want > 0);
       take({ kind: 'front', d: ly - dd.d / 2 + 10, it, door: doors[di], di, key, fr, text: (open ? 'uždaryti ' : 'atidaryti ') + fr.name });
     }
+    // šviesos jungiklis (catalog.js 'switch', ant sienos ~110 cm): ≤ 1 m, žiūrima į jį – perjungia visus to kambario šviestuvus
+    for (const it of p.items) {
+      if (it.cat !== 'switch' || (it.level || 0) !== w.level) continue;
+      const d = Math.hypot(it.x - w.x, it.y - w.y);
+      if (d > 100 || ((it.x - w.x) * fx + (it.y - w.y) * fy) / (d || 1) < 0.2) continue;
+      const rm = room || p.rooms.find((r) => (r.level || 0) === w.level && !N.isOutdoor(r) && r.pts && inPoly(it.x, it.y, r.pts));
+      const ls = (this.lamps || []).filter((l) => l.level === w.level && l.kind !== 'out' && rm && inPoly(l.x * 100, l.z * 100, rm.pts));
+      if (!ls.length) continue;
+      const anyOn = ls.some((l) => !(this._ejLampOff && this._ejLampOff.has(lampKey(l))));
+      take({ kind: 'lamp', sw: it, lamps: ls, lamp: ls[0], on: anyOn, d: d - 30, text: (anyOn ? 'išjungti' : 'įjungti') + ' šviesą jungikliu' });
+    }
     // šviestuvas tame pačiame kambaryje (arba ≤ 2,5 m)
-    const room = p.rooms.find((r) => (r.level || 0) === w.level && !N.isOutdoor(r) && r.pts && inPoly(w.x, w.y, r.pts));
+    const room2 = p.rooms.find((r) => (r.level || 0) === w.level && !N.isOutdoor(r) && r.pts && inPoly(w.x, w.y, r.pts));
     let lb = null;
     for (const l of this.lamps || []) {
       if (l.level !== w.level || l.kind === 'out') continue;
       const d = Math.hypot(l.x * 100 - w.x, l.z * 100 - w.y);
-      const inRoom = room && inPoly(l.x * 100, l.z * 100, room.pts);
+      const inRoom = room2 && inPoly(l.x * 100, l.z * 100, room2.pts);
       if (!inRoom && d > 250) continue;
       if (!lb || d < lb.d) lb = { l, d };
     }
@@ -17161,7 +17181,7 @@ function isoMetal(color, o) {
   /** Dabartinė sąveika (užuominai ir E): sėdint / atsirėmus – „atsistoti“. */
   P._ejCurrent = function () {
     const a = this._ejAct;
-    if (a) return { kind: 'stand', text: a.kind === 'sit' ? (a.lie ? 'atsikelti' : a.tub ? 'išlipti iš kubilo' : 'atsistoti') : 'atsitraukti nuo turėklo' };
+    if (a) return { kind: 'stand', text: a.kind === 'sit' ? (a.bed ? 'atsikelti iš lovos' : a.lie ? 'atsikelti' : a.tub ? 'išlipti iš kubilo' : 'atsistoti') : 'atsitraukti nuo turėklo' };
     const c = this._ejCand;
     if (!c) return null;
     if (c.kind !== 'lamp' && this._ejDoorDist() < c.d) return null; // durys arčiau – E jas atidaro (P)
@@ -17187,8 +17207,11 @@ function isoMetal(color, o) {
       return true;
     }
     if (c.kind === 'lamp') {
-      const s = this._ejLampOff || (this._ejLampOff = new Set()), k = lampKey(c.lamp);
-      if (s.has(k)) s.delete(k); else s.add(k);
+      const s = this._ejLampOff || (this._ejLampOff = new Set());
+      if (c.lamps) { for (const l of c.lamps) { if (c.on) s.add(lampKey(l)); else s.delete(lampKey(l)); } } // jungiklis – visas kambarys
+      else { const k = lampKey(c.lamp); if (s.has(k)) s.delete(k); else s.add(k); }
+      if (c.sw) this._ejReach = { x: c.sw.x, y: c.sw.y, h: M(c.sw.z != null ? c.sw.z : 110), until: performance.now() + 700 };
+      try { window.dispatchEvent(new CustomEvent('ej-sviesa', { detail: { off: Array.from(s) } })); } catch (e) { /* senos naršyklės */ }
       if (this._assignLamps && this.lampLights && this.lampLights.length) this._assignLamps();
       this._ejCand = null; this.dirty = true;
       if (N.EjimasGarsai && N.EjimasGarsai.click) N.EjimasGarsai.click();
@@ -17196,7 +17219,7 @@ function isoMetal(color, o) {
     }
     // atsisėsti / atsiremti
     if (c.tub && N.EjimasGarsai && N.EjimasGarsai.splash) N.EjimasGarsai.splash(0.5);
-    this._ejAct = { kind: c.kind, lie: !!c.lie, tub: !!c.tub, phase: 'in', t: 0, k: 0, x0: w.x, y0: w.y, b0: w.body != null ? w.body : w.yaw, x1: c.x, y1: c.y, b1: c.body, h: c.h || 0.45, rail: c.rail || null, it: c.it || null };
+    this._ejAct = { kind: c.kind, lie: !!c.lie, bed: !!c.bed, tub: !!c.tub, phase: 'in', t: 0, k: 0, x0: w.x, y0: w.y, b0: w.body != null ? w.body : w.yaw, x1: c.x, y1: c.y, b1: c.body, h: c.h || 0.45, rail: c.rail || null, it: c.it || null };
     w.vx = w.vy = 0; w.path = null;
     this._ejCand = null; this.dirty = true;
     return true;
@@ -17341,8 +17364,8 @@ function isoMetal(color, o) {
     }
   }
   /** Gulėjimo poza ant gulto (aukštis s): liemuo atlošu atgal ir aukštyn (30°), kojos į priekį, pėdos pirštais aukštyn, rankos prie šonų. */
-  function liePose(s) {
-    const pel = [0, s + 0.035, 0], be = (30 * Math.PI) / 180;
+  function liePose(s, be) {
+    const pel = [0, s + 0.035, 0];
     const t = new T.Vector3(-Math.cos(be), Math.sin(be), 0); // liemens kryptis (galva – atgal ir aukštyn)
     const qT = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), t);
     setB(0, pel[0], pel[1], 0, qT);
@@ -17366,7 +17389,7 @@ function isoMetal(color, o) {
     if (!a || a.k <= 0.001) return;
     const k = a.k * a.k * (3 - 2 * a.k);
     if (a.kind === 'sit' && a.lie) {
-      liePose(clamp(a.h / H, 0.12, 0.4));
+      liePose(clamp(a.h / H, 0.12, 0.4), a.bed ? 0.17 : (30 * Math.PI) / 180); // lovoje – ant pagalvės (~10°), gulte – atlošas 30°
       for (let i = 0; i < 14; i++) { bones[i].position.lerp(SP[i].p, k); bones[i].quaternion.slerp(SP[i].q, k); }
     } else if (a.kind === 'sit') {
       sitPose(clamp(a.h / H, 0.15, 0.45));
@@ -17406,6 +17429,9 @@ function isoMetal(color, o) {
     h.style.display = txt ? '' : 'none';
   };
   E.hint = (v) => (v && v._ejHintTxt) || '';
+  /** GRAFIKA-V ir kt.: ar šviestuvas (this.lamps elementas) įjungtas naudotojo (E / jungiklis). Raktas – aukštas:x:z (cm). */
+  E.lampOn = (v, l) => !(v && v._ejLampOff && v._ejLampOff.has(lampKey(l)));
+  E.lampKey = lampKey;
   const _tick = P._tick;
   if (_tick) P._tick = function () {
     if (this.mode !== 'walk' && (this._ejHintTxt || this._ejAct)) { this._ejAct = null; this._ejHintTxt = ''; if (this._ejHintEl) this._ejHintEl.style.display = 'none'; }
