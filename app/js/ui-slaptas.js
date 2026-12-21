@@ -38,6 +38,7 @@
     if (!KINDS[kind]) kind = 'bookcase';
     const msgs = [];
     p._rev = (p._rev || 0) + 1; // levelGeom – su ankstesniais pakeitimais (kelios apply prieš commit)
+    const was = { secret: r.secret, secretKind: r.secretKind, hatch: r.hatch };
     r.secret = true; r.secretKind = kind;
     const ds = doorsOf(p, r), mine = (x) => x.o.secretOf === r.id, free = (x) => !x.o.secretOf || mine(x); // secretOf – kurio slapto kambario įėjimas
     if (kind === 'hatch') {
@@ -61,6 +62,11 @@
     const g = N.levelGeom(p, r.level);
     const own = g.walls.filter((w) => (w.rooms || []).includes(r.id) && w.kind !== 'fence' && G.dist(w.a, w.b) >= 90);
     const inR = (w) => w.rooms.length === 2 && w.rooms.every((id) => indoor(p, id));
+    // kritika 31 L10: slaptas kambarys be jokio kaimyno (vienintelis, atskirtas, visas rūsys) – įėjimas būtų tik iš lauko: neleidžiama
+    if (!g.walls.some((w) => (w.rooms || []).includes(r.id) && inR(w))) {
+      Object.keys(was).forEach((k) => { if (was[k] === undefined) delete r[k]; else r[k] = was[k]; });
+      return { ok: false, msgs: [t('Slaptam kambariui reikia bent vieno paprasto kambario šalia – per jį bus slaptas įėjimas. „{n}“ su kitais kambariais bendros sienos neturi.', { n: r.name || '' })] };
+    }
     const rank = (w) => (inR(w) ? (w.rooms.every((id) => id === r.id || !room(p, id).secret) ? 0 : 1) : 2);
     const W0 = Math.min(dt.w, 90);
     /** Laisva vieta sienoje (cm nuo a) plotiui ow – arčiausiai vidurio, ne ant kitų angų (±10 cm). */
@@ -210,7 +216,8 @@
       const off = wt / 2 + 15, rp = p.rooms.find((r) => r.level === li && G.inPoly([c[0] + n[0] * off, c[1] + n[1] * off], r.pts));
       const sg = rp && rp.secret ? -1 : 1; // viešoji pusė
       const P2 = (s0, h0) => [c[0] + u[0] * s0 + n[0] * h0 * sg, c[1] + u[1] * s0 + n[1] * h0 * sg];
-      let g = `<g class="slp-door" data-id="${esc(x.o.id)}" data-secret="${dt.secret}" style="pointer-events:none"><title>${esc(t(dt.name || ''))}</title>`;
+      // kritika 31 N9: ženklas (lentyna, veidrodis) – tų durų dalis: spustelėjus pažymimos durys (data-k="o"), ne kambarys po ženklu
+      let g = `<g class="slp-door" data-k="o" data-id="${esc(x.o.id)}" data-secret="${dt.secret}" style="cursor:pointer"><title>${esc(t(dt.name || ''))}</title>`;
       if (dt.secret === 'bookcase') {
         g += `<polygon points="${P([P2(-ow / 2, wt / 2), P2(ow / 2, wt / 2), P2(ow / 2, wt / 2 + 32), P2(-ow / 2, wt / 2 + 32)])}" fill="#b08d63" stroke="#5b4026" stroke-width="${px(1.2)}"/>`;
         for (let k = -ow / 2 + 8; k < ow / 2 - 4; k += 8) { const a = P2(k, wt / 2 + 4), b = P2(k, wt / 2 + 28); g += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#5b4026" stroke-width="${px(0.8)}"/>`; }

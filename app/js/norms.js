@@ -423,7 +423,8 @@
     for (let k = 0; k < levels.length - 1; k++) {
       const a = levels[k], b = levels[k + 1];
       if (b !== a + 1) continue;
-      if (!stairs.some((s) => s.level === a)) add('klaida', 'stairs', (b > 0 ? N.levelName(b) : N.levelName(a)) + ' nepasiekiamas – nėra laiptų',
+      // kritika 31 L3: laiptai pievoje ar į niekur – ne jungtis (N.stairLinks: stovi name ir viršuje patenkama į patalpą)
+      if (!stairs.some((s) => s.level === a && (!N.stairLinks || N.stairLinks(p, s)))) add('klaida', 'stairs', (b > 0 ? N.levelName(b) : N.levelName(a)) + ' nepasiekiamas – nėra laiptų',
         'Tarp aukštų turi būti laiptai. Laiptai dedami apatiniame aukšte ir veda į viršutinį.',
         `Spauskite „Pridėti laiptus“ arba atidarykite ${N.levelName(a).toLowerCase()}, „Baldai“ → „Laiptai“ ir padėkite laiptus koridoriuje.`, a, null, { fx: { k: 'addstair', li: a } });
     }

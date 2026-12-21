@@ -98,7 +98,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.evaluate(() => { N.App.p.rooms.push({ id: 'tiny', level: 0, type: 'storage', name: 'Mažylis', pts: [[3000, 0], [3100, 0], [3100, 100], [3000, 100]] }); N.App.commit(); });
   await wait(150);
   t = await toast();
-  chk(t.on && /labai mažas/.test(t.txt), '1 m² kambarys – pranešimas', t.txt);
+  chk(t.on && /labai mažas|per mažas/.test(t.txt), '1 m² kambarys – pranešimas', t.txt); // kritika 31 L4: naujas < 2 m² nesukuriamas iškart (su paaiškinimu)
   await fixClick(); await wait(150);
   chk(await pg.evaluate(() => !N.App.p.rooms.some((r) => r.id === 'tiny')), 'Tuščias mažas kambarys ištrintas');
 
@@ -115,7 +115,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await hide();
   id = await add(R(1500, 1500, 400, 400), 'bedroom'); await wait(150);
   t = await toast();
-  chk(t.on && /kabo ore/.test(t.txt), 'Antro aukšto kambarys ne virš pirmo – pranešimas', t.txt);
+  chk(t.on && /kabo ore|kabėtų ore/.test(t.txt), 'Antro aukšto kambarys ne virš pirmo – pranešimas', t.txt); // kritika 31 L2: naujas – iškart perkeliamas virš apatinio
   await fixClick(); await wait(200);
   let left = await pg.evaluate((id) => N.Apsaugos.check(N.App.p).filter((i) => i.id === id).map((i) => i.code), id);
   chk(!left.length, '„Pataisyti“ perkelia virš pirmo aukšto', left.join(','));
@@ -141,7 +141,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await hide();
   id = await add(R(100, 100, 300, 300), 'bedroom'); await wait(150);
   t = await toast();
-  chk(t.on && /negali persidengti/.test(t.txt) && t.btn === 'Pataisyti', 'Kambarys ant kito kambario – pranešimas su „Pataisyti“', t.txt);
+  chk(t.on && /negali persidengti/.test(t.txt) && (t.btn === 'Pataisyti' || /perstumtas šalia/.test(t.txt)), 'Kambarys ant kito kambario – pranešimas su „Pataisyti“ (naujas – perstumiamas iškart)', t.txt); // kritika 31 L6
   await fixClick(); await wait(150);
   const ovx = await pg.evaluate((id) => N.Apsaugos.check(N.App.p).filter((i) => i.id === id).map((i) => i.code), id);
   chk(!ovx.includes('overlap'), '„Pataisyti“ perstumia kambarį šalia – nebesidengia', ovx.join(','));
