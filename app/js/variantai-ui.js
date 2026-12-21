@@ -74,7 +74,7 @@
 
     function renderTabs() {
       tabs.innerHTML = '';
-      (opts.kategorijos || V.kategorijos().filter((k) => V.KATEGORIJOS[k] && k !== 'medziagos')).forEach((k) => {
+      (opts.kategorijos || V.kategorijos().filter((k) => V.KATEGORIJOS[k] && k !== 'medziagos' && V.all(k).some((r) => r.taikymas)))  /* be 3D atitikmens (priedai, inžinerija) – nerodoma */.forEach((k) => {
         const b = el('button', '', esc(V.KATEGORIJOS[k] || k)); b.type = 'button'; b.setAttribute('aria-pressed', String(k === S.kat)); b.dataset.kat = k;
         b.onclick = () => { S.kat = k; S.f = { stiliai: [], unikalus: true, rikiuok: 'ivairove', taikomas: !!opts.taikomas, objektai: opts.objektai || null, tipas: opts.tipas || null, cats: opts.cats || null }; Object.assign(S.f, base()); S.rodyti = PAGE; closeDet(); renderAll(); };
         tabs.appendChild(b);
