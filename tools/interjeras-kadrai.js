@@ -40,6 +40,7 @@ const CAM0 = {
   'kiemas-siaure': { type: 'first', li: 0, x: 900, y: -600, yaw: Math.PI / 2, pitch: -0.05 },
   svetaine: { type: 'first', li: 0, x: 80, y: 980, yaw: Math.atan2(507 - 980, 367 - 80), pitch: -0.1 },
   sofa: { type: 'first', li: 0, x: 300, y: 700, yaw: Math.atan2(841 - 700, 470 - 300), pitch: -0.3 },
+  nauji: { type: 'first', li: 0, x: 330, y: 700, yaw: Math.atan2(850 - 700, 40 - 330), pitch: -0.3 },
   stalas: { type: 'first', li: 0, x: 190, y: 770, yaw: Math.atan2(841 - 770, 295 - 190), pitch: -0.5 },
 };
 const CAM = process.argv[4] ? Object.fromEntries(process.argv[4].split(',').map((k) => [k, CAM0[k]])) : CAM0;
@@ -51,6 +52,13 @@ const CAM = process.argv[4] ? Object.fromEntries(process.argv[4].split(',').map(
   const pg = A.pg;
   await L.openTpl(pg, 'dviaukstis-180');
   await pg.waitForFunction(() => !N.App.v3._compiling, null, { timeout: 30000 }).catch(() => {});
+  if (process.env.SCENA === 'nauji') { // nauji daiktai gyvame plane: laikrodis, pledas, žvakės, augintinio guolis, kačių draskyklė, žurnalų stovas, konsolė, kompiuteris
+    await pg.evaluate(() => { const p = N.App.p, add = (cat, x, y, rot, z) => { const it = { id: N.uid('i'), level: 0, cat, x, y, rot: rot || 0 }; if (z != null) it.z = z; p.items.push(it); };
+      add('ik-clock-round', 24, 700, 270, 160); add('ik-textile-throw', 470, 790, 90, 45); add('ik-candle-trio', 295, 830, 90, 45); add('ik-candle-lantern', 340, 880, 0, 45);
+      add('ik-pet-bed', 210, 960, 0); add('ik-pet-cattree', 40, 990, 0); add('ik-basket-magazine', 350, 940, 0); add('ik-devices-console', 43, 880, 270, 48); add('ik-clock-cuckoo', 32, 780, 270, 150);
+      N.App.commit(); });
+    await pg.waitForTimeout(1500);
+  }
   const settle = async () => { await pg.waitForFunction(() => !N.App.v3._tw && !N.App.v3._busy, null, { timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(700); };
   const meas = {};
   for (const lv of LV) {

@@ -45,6 +45,7 @@ if (require.main === module) {
   const k = ataskaita.kategorijos;
   console.log('Importas ' + now + ': ' + Object.keys(k).map((x) => x + ' ' + k[x].irasai + (k[x].sena ? ' (senų ' + k[x].sena + ')' : '')).join(', '));
   console.log('Ne prekių CSV (praleisti): ' + ((ataskaita.praleistiFailai || []).join(', ') || '–'));
+  if (ataskaita.nezinomiTipai) console.log('! Nežinomi šablono tipai (įrašyti, bet patikrinkite žodyną docs/KATALOGAS-FORMATAS.md): ' + ataskaita.nezinomiTipai.join(' | '));
   console.log('Dublikatų pašalinta ' + ataskaita.dublikatai + ', praleista ' + JSON.stringify(ataskaita.praleista) + ', schemos klaidų ' + klaidos);
   if (klaidos && arg('strict')) process.exit(1);
 }

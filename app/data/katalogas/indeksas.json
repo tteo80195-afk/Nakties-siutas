@@ -13,15 +13,15 @@
    "failas": "baldai-variantai.json",
    "kategorija": "baldai",
    "tipas": "variantai",
-   "irasai": 562,
-   "rodoma": 508
+   "irasai": 515,
+   "rodoma": 484
   },
   {
    "failas": "dekoras-variantai.json",
    "kategorija": "dekoras",
    "tipas": "variantai",
-   "irasai": 101,
-   "rodoma": 76
+   "irasai": 94,
+   "rodoma": 71
   },
   {
    "failas": "durys-variantai.json",
@@ -34,8 +34,8 @@
    "failas": "fasadai-variantai.json",
    "kategorija": "fasadai",
    "tipas": "variantai",
-   "irasai": 111,
-   "rodoma": 245
+   "irasai": 109,
+   "rodoma": 244
   },
   {
    "failas": "grindys-variantai.json",
@@ -48,8 +48,8 @@
    "failas": "iranga-variantai.json",
    "kategorija": "iranga",
    "tipas": "variantai",
-   "irasai": 35,
-   "rodoma": 2191
+   "irasai": 33,
+   "rodoma": 2189
   },
   {
    "failas": "kiemas-variantai.json",
@@ -69,8 +69,8 @@
    "failas": "langai-variantai.json",
    "kategorija": "langai",
    "tipas": "variantai",
-   "irasai": 423,
-   "rodoma": 293
+   "irasai": 421,
+   "rodoma": 292
   },
   {
    "failas": "lubos-variantai.json",
@@ -87,46 +87,53 @@
    "rodoma": 996
   },
   {
+   "failas": "sildymas-variantai.json",
+   "kategorija": "sildymas",
+   "tipas": "variantai",
+   "irasai": 1,
+   "rodoma": 1
+  },
+  {
    "failas": "stogai-variantai.json",
    "kategorija": "stogai",
    "tipas": "variantai",
-   "irasai": 295,
-   "rodoma": 343
+   "irasai": 294,
+   "rodoma": 342
   },
   {
    "failas": "sviestuvai-variantai.json",
    "kategorija": "sviestuvai",
    "tipas": "variantai",
-   "irasai": 569,
-   "rodoma": 520
+   "irasai": 459,
+   "rodoma": 424
   },
   {
    "failas": "turekliai-variantai.json",
    "kategorija": "turekliai",
    "tipas": "variantai",
-   "irasai": 52,
-   "rodoma": 52
+   "irasai": 49,
+   "rodoma": 49
   },
   {
    "failas": "virtuves-variantai.json",
    "kategorija": "virtuves",
    "tipas": "variantai",
-   "irasai": 283,
-   "rodoma": 283
+   "irasai": 279,
+   "rodoma": 279
   },
   {
    "failas": "virtuves-priedai-variantai.json",
    "kategorija": "virtuves-priedai",
    "tipas": "variantai",
-   "irasai": 100,
-   "rodoma": 98
+   "irasai": 99,
+   "rodoma": 97
   },
   {
    "failas": "vonios-variantai.json",
    "kategorija": "vonios",
    "tipas": "variantai",
-   "irasai": 185,
-   "rodoma": 177
+   "irasai": 183,
+   "rodoma": 176
   }
  ]
 }

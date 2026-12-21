@@ -18,11 +18,11 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  âœ
     ['eco', 'opt', 'prem'].forEach((lv) => {
       p.ui = Object.assign({}, p.ui, { quality: lv }); const S = { eco: 'E', opt: 'O', prem: 'P' }[lv];
       const b0 = tot(), it = add({ cat: 'sk-baseinas', w: 800, d: 400 }), b1 = tot();
-      const apw = 0.14 * 4, ix = 4 - apw - 0.3, iz = 2 - apw - 0.3, Aq = 4 * ix * iz, apron = 32 - (8 - 2 * apw) * (4 - 2 * apw), vol = Aq * 1.8, exp = Aq * (unit('POOL-01-' + S) + unit('POOL-11-' + S) + unit('POOL-13-' + S)) + unit('POOL-12-' + S) + unit('APL-ZEM-01') * vol + apron * unit('KIE-01-' + S) + 2 * unit('LAU-GUL-01-' + S) + unit('LAU-SKE-01-' + S);
+      const apw = 0.14 * 4, ix = 4 - apw - 0.3, iz = 2 - apw - 0.3, Aq = 4 * ix * iz, apron = 32 - (8 - 2 * apw) * (4 - 2 * apw), vol = Aq * 1.65, exp = Aq * (unit('POOL-01-' + S) + unit('POOL-11-' + S) + unit('POOL-13-' + S)) + unit('POOL-12-' + S) + unit('APL-ZEM-01') * vol + apron * unit('KIE-01-' + S) + 2 * unit('LAU-GUL-01-' + S) + unit('LAU-SKE-01-' + S);
       const inf = add({ cat: 'sk-baseinas', w: 800, d: 400, color: '#4db5dc' }); inf.id = 'inf'; const b2 = tot(); del(inf);
-      const dp = add({ cat: 'sk-baseinas', w: 800, d: 400, depth: 2.1 }); const b3 = tot(); del(dp); del(it); const b4 = tot();
+      const dp = add({ cat: 'sk-baseinas', w: 800, d: 400, depth: 210 }); const b3 = tot(); del(dp); del(it); const b4 = tot();
       const kb = add({ cat: 'sk-kubilas', w: 200, d: 200 }), b5 = tot(); del(kb); const pg_ = add({ cat: 'sk-pergola', w: 400, d: 300 }), b6 = tot(); del(pg_);
-      out.lv[lv] = { pool: b1 - b0, exp, infDelta: b2 - b1, infExp: Aq * unit('POOL-02-' + S) + apron * (unit('KIE-03-' + S) - unit('KIE-01-' + S)), back: b4 - b0, kub: b5 - b0, perg: b6 - b0, pergExp: 12 * unit('NAM-PER-01-' + S), kubExp: 4 * unit('POOL-03-' + S) + unit('POOL-14-' + S) + unit('POOL-15-' + S) + unit('POOL-16-' + S), deep: b3 - (b0), deepExp: 2 * (b1 - b0) + Aq * 6 * unit('POOL-10-' + S) + unit('APL-ZEM-01') * Aq * 0.6 };
+      out.lv[lv] = { pool: b1 - b0, exp, infDelta: b2 - b1, infExp: Aq * unit('POOL-02-' + S) + apron * (unit('KIE-03-' + S) - unit('KIE-01-' + S)), back: b4 - b0, kub: b5 - b0, perg: b6 - b0, pergExp: 12 * unit('NAM-PER-01-' + S), kubExp: 4 * unit('POOL-03-' + S) + unit('POOL-14-' + S) + unit('POOL-15-' + S) + unit('POOL-16-' + S), deep: b3 - (b0), deepExp: 2 * (b1 - b0) + Aq * 4.8 * unit('POOL-10-' + S) + unit('APL-ZEM-01') * Aq * 0.75 };
     });
     N.ITEMS['t-gultas'] = { id: 't-gultas', name: 'Gultas', grp: 'Aplinka', w: 70, d: 200, h: 35, outdoor: true, mult: 1, price: 'LAU-GUL-01' };
     p.ui = Object.assign({}, p.ui, { quality: 'opt' }); const g0 = tot(), gi = add({ cat: 't-gultas' }), g1 = tot(); out.gul = [g1 - g0, unit('LAU-GUL-01-O')]; del(gi); out.gulBack = tot() - g0;

@@ -184,7 +184,7 @@
     if (!N.estimate) return null;
     let est, sim = null, start = null;
     try { est = N.estimate(p); } catch (e) { return null; }
-    try { start = N.Core.Price.startOf(p); sim = N.Schedule.simulate(p, est, start, { events: false }); } catch (e) { sim = null; }
+    try { start = N.Core.Price.startOf(p); sim = N.Schedule.simulate(p, est, start, Object.assign({ events: false }, N.Core.Price.argsOf ? N.Core.Price.argsOf(p) : {})); } catch (e) { sim = null; }
     const date = (wd) => { try { return dstr(N.Schedule.wdDate(sim.startDate, Math.round(wd))); } catch (e) { return ''; } };
     const steps = sim ? (sim.stages || []).map((s) => ({ key: s.key, name: s.name, start: date(s.start), end: date(s.end), days: s.work, hours: s.hrs, crew: s.crew, stages: s.est || [] })) : [];
     const stages = (est.stages || []).map((s) => ({ key: s.key, name: s.name, crew: s.crew, hours: s.hours, days: s.days, rows: (s.lines || []).filter((l) => l.h > 0.05).map((l) => ({ code: l.id, name: l.name, qty: l.qty, unit: l.unit, h: l.h })) })).filter((s) => s.rows.length);

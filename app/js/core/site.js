@@ -158,7 +158,7 @@
     const F = (N.FENCES || {})[s.fence];
     if (F && F.price !== undefined && s.fence !== 'none' && N.sitePolygon) {
       const pts = N.sitePolygon(p);
-      out.push({ ref: 'fence', kind: 'fence', geom: { t: 'line', pts, closed: true }, cfg: { family: s.fence, h: s.fenceH || 150, product: s.fenceProduct, gateProduct: s.fenceGateProduct, gates: [{ at: along(pts, true, gatePoint(p)), w: 400, kind: F.style === 'hedge' ? 'gap' : 'gate' }] } });
+      out.push({ ref: 'fence', kind: 'fence', geom: { t: 'line', pts, closed: true }, cfg: { family: s.fence, h: s.fenceH || 150, product: s.fenceProduct, gateProduct: s.fenceGateProduct, gates: [{ at: along(pts, true, gatePoint(p)), w: 400, kind: F.style === 'hedge' ? 'gap' : 'gate' }], gateType: s.fenceGate, auto: s.fenceAuto === false ? false : undefined } }); // X: gateType 'sliding' (numatyta) | 'swing'; auto – vartų automatika
     }
     (p.rooms || []).filter((r) => N.isOutdoor && N.isOutdoor(r) && r.pts && r.pts.length >= 3).forEach((r) => {
       const [kind, cfg] = zoneKind(r);
@@ -793,7 +793,13 @@
           L(F.price, qq, F.perM2 ? 'm²' : 'm', nm, bs, { mult, el: o.ref === 'fence' ? [{ k: 'site' }] : el });
         }
         const gEl = { el: o.ref === 'fence' ? [{ k: 'site' }] : el };
-        if (F.style !== 'hedge' && q.gates) {
+        if (F.style !== 'hedge' && q.gates && cfg.gateType === 'swing' && PRICE('APL-02')) { // X: varstomi (dviveriai) vartai – APL-02 (su automatika); be automatikos – TVR-04 × 0,8 + pamatas
+          q.gateType = 'swing';
+          if (cfg.auto !== false) L('APL-02', q.gates, 'vnt', 'Varstomi (dviveriai) vartai su automatika', q.gates + ' vnt.', gEl);
+          else if (PRICE('TVR-04')) { L('TVR-04', q.gates, 'vnt', 'Varstomi (dviveriai) vartai be automatikos', q.gates + ' vnt. (TVR-04 × 0,8 – prielaida)', Object.assign({ mult: 0.8 }, gEl)); L('TVR-05', q.gates, 'vnt', 'Vartų stulpų pamatai', q.gates + ' vnt.', gEl); }
+          else L('APL-02', q.gates, 'vnt', 'Varstomi vartai', q.gates + ' vnt.', gEl);
+        } else if (F.style !== 'hedge' && q.gates) {
+          q.gateType = 'sliding';
           if (PRICE('TVR-04')) {
             const gr = fenceRow(cfg.gateProduct), gm = gr ? gateMat(gr) : null, g4 = PRICE('TVR-04'), gt = (g4.m || 0) + (g4.d || 0);
             if (gm != null && gt > 0) { q.gateProduct = gr.id; L('TVR-04', q.gates, 'vnt', 'Vartai: ' + gr.name, `${q.gates} vnt. × ${nf(gm)} € (gaminio kaina; įrengimas – pagal bazinį kodą, prielaida)`, Object.assign({ mult: (gm * MKT) / gt }, gEl)); }
