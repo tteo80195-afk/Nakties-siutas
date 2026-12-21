@@ -569,9 +569,9 @@
         try { un = N.Apsaugos && N.Apsaugos.stairIssues ? N.Apsaugos.stairIssues(p).filter((x) => x.kind === 'nostair') : []; } catch (e) { un = []; }
         let w = el.querySelector('#pwarn');
         if (un.length) {
-          if (!w) { w = document.createElement('span'); w.id = 'pwarn'; w.className = 'pwarn'; w.style.cssText = 'display:block;font-size:11px;font-weight:600;color:#b42318;line-height:1.2;white-space:nowrap'; el.appendChild(w); }
+          if (!w) { w = document.createElement('span'); w.id = 'pwarn'; w.className = 'pwarn'; w.style.cssText = 'display:block;font-size:11px;font-weight:600;color:#b42318;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%'; el.appendChild(w); } // Aruodo testas: ilgas tekstas nebeišstumia kainos
           const ln = (a) => N.levelName ? N.levelName(a >= 0 ? a + 1 : a) : String(a);
-          w.textContent = t('{l}: nepasiekiamas aukštas – trūksta laiptų', { l: un.map((x) => ln(x.a)).join(', ') });
+          w.textContent = '⚠ ' + t('trūksta laiptų'); w.title = t('{l}: nepasiekiamas aukštas – trūksta laiptų', { l: un.map((x) => ln(x.a)).join(', ') });
           el.dataset.unreach = String(un.length);
         } else { if (w) w.remove(); delete el.dataset.unreach; }
       }

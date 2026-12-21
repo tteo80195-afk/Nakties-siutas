@@ -1231,7 +1231,7 @@
     panelWindow(o) {
       const st = N.WIN_STYLES[o.style] || N.WIN_STYLES.single;
       const fr = N.WIN_FRAMES[o.frame] || N.WIN_FRAMES.pvc;
-      const price = N.unitPrice(st.price || fr.price).t * (o.w * o.h) / 1e4 + N.unitPrice('LAN-06').t * (o.w * o.h) / 1e4;
+      const price = N.Core && N.Core.openingCost ? N.Core.openingCost(o) : N.unitPrice(st.price || fr.price).t * (o.w * o.h) / 1e4 + N.unitPrice('LAN-06').t * (o.w * o.h) / 1e4; // viena kaina visur (= apdailos skydelis, sąmata)
       const sizes = new Set(this.p.openings.filter((q) => q.kind === 'window').map((q) => q.w + '×' + q.h));
       let h = `<div><h2>Langas</h2><h3>${o.w} × ${o.h} cm</h3><p class="mu">${esc(fr.name)}, ${esc(st.name.toLowerCase())} · ${N.fmtT(price)} su montavimu</p></div>`;
       h += `<div><h2>Tipas</h2><div class="chips">${Object.entries(N.WIN_STYLES).map(([k, v]) => `<button class="chip${o.style === k ? ' on' : ''}" data-wstyle="${k}">${v.name}</button>`).join('')}</div></div>`;
@@ -1247,7 +1247,7 @@
     panelDoor(o) {
       const dt = N.DOOR_TYPES[o.type] || N.DOOR_TYPES['int-flat'];
       const hd = N.HANDLES[o.handle] || N.HANDLES.lever;
-      const price = dt.price ? N.unitPrice(dt.price, dt.mult || 1).t + hd.add : 0;
+      const price = N.Core && N.Core.openingCost ? N.Core.openingCost(o) : dt.price ? N.unitPrice(dt.price, dt.mult || 1).t + hd.add : 0; // viena kaina visur
       const group = Object.entries(N.DOOR_TYPES).filter(([k, v]) => !!v.ext === !!dt.ext || k === 'opening');
       let h = `<div><h2>${dt.ext ? 'Lauko durys' : 'Vidaus durys'}</h2><h3>${esc(dt.name.replace(/^(Vidaus|Lauko) durys – /, ''))}</h3><p class="mu">${o.w} × ${o.h} cm · ${price ? N.fmtT(price) : 'be kainos'}</p></div>`;
       h += `<div><h2>Modelis</h2><div class="chips">${group.map(([k, v]) => `<button class="chip${o.type === k ? ' on' : ''}" data-dtype="${k}">${esc(v.name.replace(/^(Vidaus|Lauko) durys – /, ''))}</button>`).join('')}</div>
