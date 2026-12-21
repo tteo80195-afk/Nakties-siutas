@@ -137,7 +137,7 @@
       for (let i = 0; i < 2; i++) { const cue = new T.Mesh(cylGeo(0.006, 0.0125, 1.45, 8), MATS.wood('#c9a27a')); cue.rotation.z = Math.PI / 2; cue.position.set(0, ph + 0.5 + i * 0.03, -d / 2 - 0.0 + (i ? 0.3 : 0.2)); cue.visible = true; if (kind !== 'snooker') g.add(cue); }
     },
     ikWine: (g, w, d, h, c, def) => {
-      const kind = ikP(def, 'kind', 'cabinet'), body = plain(lum(c) > 0.7 ? '#e9e6df' : '#2b2b2c', { roughness: 0.3 }), glass = cached('winegl', () => new T.MeshStandardMaterial({ color: '#16191c', roughness: 0.08, metalness: 0.3, transparent: true, opacity: 0.55, depthWrite: false }));
+      const kind = ikP(def, 'kind', 'cabinet'), body = plain(lum(c) > 0.7 ? '#e9e6df' : '#2b2b2c', { roughness: 0.3 }), glass = cached('winegl', () => new T.MeshStandardMaterial({ color: '#2a2f33', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.28, depthWrite: false }));
       const bot = plain('#1f3a2a', { roughness: 0.2 }), bot2 = plain('#4a1f2a', { roughness: 0.2 }), wd = MATS.wood(lum(c) < 0.6 ? c : '#8b6a4a');
       if (kind === 'wall') { // vyno kambario siena: atviros lentynos su buteliais + stiklinė siena
         bx(g, wd, -w / 2, 0, -d / 2, w / 2, 0.05, d / 2); bx(g, wd, -w / 2, h - 0.06, -d / 2, w / 2, h, d / 2); bx(g, wd, -w / 2, 0, -d / 2, w / 2, h, -d / 2 + 0.02);
@@ -147,11 +147,12 @@
         if (clutterK() > 0) for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) if ((i * 7 + j * 3) % 5 !== 0) d6Bottle(g, (i + j) % 2 ? bot : bot2, -w / 2 + (w * (i + 0.5)) / cols, 0.05 + ((h - 0.11) * (j + 0.5)) / rows - 0.06, 0, 'z');
         const gl = bx(g, glass, -w / 2 + 0.02, 0.06, d / 2 - 0.01, w / 2 - 0.02, h - 0.07, d / 2); gl.castShadow = false; return;
       }
-      rb(g, body, -w / 2, kind === 'under' ? 0.06 : 0.04, -d / 2, w / 2, h, d / 2 - 0.03, 0.015);
+      { const yb = kind === 'under' ? 0.06 : 0.04, t = 0.03, zf = d / 2 - 0.03; bx(g, body, -w / 2, yb, -d / 2, w / 2, h, -d / 2 + t); bx(g, body, -w / 2, yb, -d / 2, -w / 2 + t, h, zf); bx(g, body, w / 2 - t, yb, -d / 2, w / 2, h, zf); bx(g, body, -w / 2, h - t, -d / 2, w / 2, h, zf); bx(g, body, -w / 2, yb, -d / 2, w / 2, yb + t, zf); bx(g, plain('#4a3a2a', { roughness: 0.7 }), -w / 2 + t, yb + t, -d / 2 + t, w / 2 - t, h - t, -d / 2 + t + 0.004); } // tuščiaviduris korpusas – matosi lentynos ir buteliai
       bx(g, plain('#1d1d1f'), -w / 2 + 0.02, 0, -d / 2 + 0.03, w / 2 - 0.02, 0.05, d / 2 - 0.08);
       const z1 = d / 2, nd = kind === 'dual' ? 2 : 1, dh = (h - 0.1) / nd;
+      bx(g, MATS.glow('#ffd9a0'), -w / 2 + 0.05, h - 0.06, -d / 2 + 0.04, w / 2 - 0.05, h - 0.05, z1 - 0.06).castShadow = false; // LED juosta viduje
       for (let i = 0; i < nd; i++) {
-        const y0 = 0.06 + i * dh; rb(g, body, -w / 2 + 0.01, y0, z1 - 0.045, w / 2 - 0.01, y0 + dh - 0.01, z1, 0.012);
+        const y0 = 0.06 + i * dh, fx = 0.045; { const x0 = -w / 2 + 0.01, x1 = w / 2 - 0.01, y1 = y0 + dh - 0.01; bx(g, body, x0, y0, z1 - 0.045, x0 + fx, y1, z1); bx(g, body, x1 - fx, y0, z1 - 0.045, x1, y1, z1); bx(g, body, x0, y0, z1 - 0.045, x1, y0 + 0.04, z1); bx(g, body, x0, y1 - 0.04, z1 - 0.045, x1, y1, z1); }
         const gl = bx(g, glass, -w / 2 + 0.05, y0 + 0.04, z1 - 0.01, w / 2 - 0.05, y0 + dh - 0.05, z1 + 0.004); gl.castShadow = false;
         bx(g, MATS.metal('#c8cbcf'), w / 2 - 0.06, y0 + 0.1, z1, w / 2 - 0.045, y0 + dh * 0.7, z1 + 0.03);
         const ns = kind === 'under' ? 3 : 5; for (let s = 1; s <= ns; s++) { const yy = y0 + 0.04 + ((dh - 0.1) * s) / (ns + 0.5); bx(g, wd, -w / 2 + 0.05, yy, -d / 2 + 0.05, w / 2 - 0.05, yy + 0.012, z1 - 0.06); if (clutterK() > 0) for (let b = 0; b < Math.floor((w - 0.12) / 0.085); b++) d6Bottle(g, (b + s) % 3 ? bot : bot2, -w / 2 + 0.08 + b * 0.085, yy + 0.047, -0.0, 'z'); }

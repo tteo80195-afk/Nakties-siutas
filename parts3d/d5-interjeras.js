@@ -404,10 +404,14 @@
     // —— buitinė technika ——
     ikFridge: (g, w, d, h, c, def) => {
       const kind = ikP(def, 'kind', 'single'), inox = lum(c) > 0.55 && lum(c) < 0.9 && c !== '#f2f2ef';
-      const m = plain(c, { roughness: inox ? 0.3 : 0.22, metalness: inox ? 0.75 : 0.12 }), gm = plain('#1d1d1f'), hm = MATS.metal('#c8cbcf'), zf = d / 2;
+      const m = inox && TIER !== 'eco' ? cached('fridge-inox|' + QL() + c, () => withMaps(new T.MeshStandardMaterial({ color: c, roughness: 0.3, metalness: 0.75 }), grainMaps(true), 0.12)) : plain(c, { roughness: inox ? 0.3 : 0.22, metalness: inox ? 0.75 : 0.12 }), gm = plain('#1d1d1f'), hm = MATS.metal('#c8cbcf'), zf = d / 2;
       rb(g, m, -w / 2, 0.02, -d / 2, w / 2, h, zf - 0.03, 0.02);
       bx(g, gm, -w / 2 + 0.02, 0, -d / 2 + 0.03, w / 2 - 0.02, 0.03, zf - 0.08); // cokolis / ventiliacija
-      const door = (x0, x1, y0, y1) => { rb(g, m, x0 + 0.002, y0 + 0.002, zf - 0.04, x1 - 0.002, y1 - 0.002, zf, 0.012); };
+      const door = (x0, x1, y0, y1) => {
+        rb(g, m, x0 + 0.002, y0 + 0.002, zf - 0.04, x1 - 0.002, y1 - 0.002, zf, 0.012);
+        if (TIER !== 'eco' && QL() !== 'low') { const e = 0.0012, z = zf + 0.0003; bx(g, gm, x0 + 0.012, y0 + 0.012, z, x1 - 0.012, y0 + 0.012 + e, z + 0.0012); bx(g, gm, x0 + 0.012, y1 - 0.012 - e, z, x1 - 0.012, y1 - 0.012, z + 0.0012); bx(g, gm, x0 + 0.012, y0 + 0.012, z, x0 + 0.012 + e, y1 - 0.012, z + 0.0012); bx(g, gm, x1 - 0.012 - e, y0 + 0.012, z, x1 - 0.012, y1 - 0.012, z + 0.0012); // durų kontūras
+          for (const yy of [y0 + 0.1, y1 - 0.1]) if (y1 - y0 > 0.5 && (x1 - x0) > 0.4) { const hg = new T.Mesh(cylGeo(0.006, 0.006, 0.05, 6), hm); hg.position.set(x0 + 0.004, yy, zf - 0.02); g.add(hg); } } // vyriai
+      };
       const barV = (x, y0, y1) => bx(g, hm, x - 0.008, y0, zf, x + 0.008, y1, zf + 0.03);
       if (kind === 'mini') { door(-w / 2, w / 2, 0.03, h * 0.72); door(-w / 2, w / 2, h * 0.72, h); bx(g, hm, -w / 2 + 0.05, h * 0.72 - 0.12, zf, -w / 2 + 0.065, h * 0.72 - 0.02, zf + 0.025); bx(g, hm, -w / 2 + 0.05, h * 0.72 + 0.02, zf, -w / 2 + 0.065, h * 0.72 + 0.1, zf + 0.025); return; }
       if (kind === 'single') { door(-w / 2, w / 2, 0.03, h); barV(w / 2 - 0.05, h * 0.45, h * 0.8); return; }
