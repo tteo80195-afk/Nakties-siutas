@@ -207,6 +207,12 @@
         const c = DEF(o.cat);
         const v = vRange(o.cat, h, o.z);
         if (ceilAt && P.some((q) => ceilAt(q[0], q[1]) < v[1] + 2)) return why('roof');
+        if (ceilAt && /^(bed|wardrobe|desk)/.test(o.cat) && !/knee/.test(o.cat)) { // pastogė: galvos / stovėjimo / sėdėjimo zona turi turėti pakankamą aukštį
+          const a = ((o.rot || 0) * Math.PI) / 180, at = (x, y) => { const r = G.rot([x, y], a); return ceilAt(r[0] + o.x, r[1] + o.y); };
+          if (/^bed/.test(o.cat)) { for (const sx of [-0.4, 0, 0.4]) for (const yy of [-d / 2 + 8, -d / 2 + 55]) if (at(sx * w, yy) < 160) return why('head'); } // galvūgalis – sėdint lovoje galva nesiremia į šlaitą
+          else if (/^wardrobe/.test(o.cat)) { for (const sx of [-0.4, 0, 0.4]) if (at(sx * w, d / 2 + 30) < 165) return why('head'); } // prie spintos reikia stovėti
+          else for (const sx of [-0.3, 0.3]) if (at(sx * w, d / 2 + 30) < 140) return why('head'); // prie stalo – kėdės vieta
+        }
         const rug = c.model === 'rug';
         const allow = opts.allow || new Set();
         for (const F of [...obst, ...R.placed]) {
@@ -703,7 +709,7 @@
         }
       }
       const wd = R.wall('wardrobe', { sizes: areaSizes(a, [[16, ['300', '250', '200', '150', '100']], [11, ['250', '200', '150', '100']], [0, ['200', '150', '100']]]), zones: frontZone(75), score: (c) => cornerScore(c) * 0.5 - R.edgeWins(c.e) * 30 + c.dm.w * 0.2, optional: a < 8 });
-      if (!wd && R.attic) kneeWardrobe(R);
+      if (!wd && R.attic && !kneeWardrobe(R)) R.wall('dresser', { zones: frontZone(55), score: (c) => -c.e.items * 30 + cornerScore(c) * 0.2, optional: true }); // pastogėje be spintos – bent komoda drabužiams
       if (a >= 14) R.wall('dresser', { zones: frontZone(60), score: (c) => -c.e.items * 30, optional: true });
     },
     kids(R) {
@@ -826,13 +832,20 @@
   };
   /** Pastogėje, kur aukšta spinta netelpa, – žema spinta po nuožulnia lubų dalimi. */
   function kneeWardrobe(R) {
-    const c = R.wallCands('wardrobe-knee', { sizes: ['240', '160', '100'], zones: frontZone(70), score: (c) => c.dm.w * 0.3 - R.edgeWins(c.e) * 30 + cornerScore(c) * 0.2, optional: true })[0];
+    let c = null;
+    for (const fz of [70, 50]) { c = R.wallCands('wardrobe-knee', { sizes: ['240', '160', '100'], zones: frontZone(fz), score: (c2) => c2.dm.w * 0.3 - R.edgeWins(c2.e) * 30 + cornerScore(c2) * 0.2, optional: true })[0]; if (c) break; }
     if (!c) return null;
     R.missing = R.missing.filter((m) => m !== 'wardrobe');
     return R.commit(c);
   }
+  /** Pastogėje – darbo stalas arti stogo lango (šviesa): bonusas pagal atstumą iki artimiausio stoglangio kambaryje. */
+  function roofWinBonus(R, pt) {
+    if (!R.attic || !N.roofWindows) return 0;
+    let best = 999; for (const w of N.roofWindows(R.p)) { if (w.x == null || !G.inPoly([w.x, w.y], R.r.pts)) continue; best = Math.min(best, G.dist([w.x, w.y], pt)); }
+    return best < 320 ? Math.max(0, 80 - best * 0.25) : 0;
+  }
   function deskSet(R, sizes) {
-    const desk = R.wall('desk', { sizes, zones: frontZone(95), score: (c) => (R.edgeWins(c.e) ? 40 : 0) + (R.winUnder(c.e, c.s) ? 30 : 0) - R.edgeDoors(c.e) * 30 + cornerScore(c) * 0.1, optional: true });
+    const desk = R.wall('desk', { sizes, zones: frontZone(95), score: (c) => (R.edgeWins(c.e) ? 40 : 0) + (R.winUnder(c.e, c.s) ? 30 : 0) + roofWinBonus(R, [c.o.x, c.o.y]) - R.edgeDoors(c.e) * 30 + cornerScore(c) * 0.1, optional: true });
     if (desk) {
       const dm = N.itemDims(desk);
       const q = add([desk.x, desk.y], fwdOf(desk.rot), dm.d / 2 + 22);
