@@ -238,10 +238,34 @@ function lygiai(recs) {
     a.forEach((r) => (r.kainosLygis = f(r.kaina.eur)));
   });
 }
-function sukurk() {
+/* Tikri produktai (data/katalogas/<kat>.json, `tikras: true`) + artimiausias procedūrinis atitikmuo (3D ir modelio kainos kodai).
+   Be atitikmens – produktas programoje nerodomas (pasilieka data/katalogas/<kat>.json). */
+function tikri() {
+  const E = require('./variantai-ekvivalentai.js'), out = [], stat = {};
+  const pool = visi.filter((r) => r.taikymas);
+  L.KATEGORIJOS.forEach((k) => {
+    const f = path.join(OUT, k + '.json'); if (!fs.existsSync(f)) return;
+    JSON.parse(fs.readFileSync(f, 'utf8')).irasai.filter((r) => r.tikras).forEach((r) => {
+      const c = E.susiek(r, pool.filter((x) => x.kategorija === k || (k === 'sviestuvai' && x.kategorija === 'sviestuvai')), N);
+      const st = (stat[k] = stat[k] || { tikri: 0, rodomi: 0 }); st.tikri++;
+      if (!c) return;
+      st.rodomi++;
+      const q = JSON.parse(JSON.stringify(r));
+      q.taikymas = JSON.parse(JSON.stringify(c.taikymas));
+      q.vizualas = Object.assign({}, q.vizualas, { gen: c.vizualas.gen, parametrai: c.vizualas.parametrai, paviršius: c.vizualas.paviršius, medziaga: c.vizualas.medziaga, ekvivalentas: c.id });
+      q.kaina.sudetis = JSON.parse(JSON.stringify(c.kaina.sudetis));
+      q.kaina.pastaba = (q.kaina.pastaba ? q.kaina.pastaba + '. ' : '') + 'Programoje kaina skaičiuojama pagal artimiausią modelio variantą (' + c.kaina.sudetis.map((x) => x.kodas).join(' + ') + ')';
+      q.stiliai = c.stiliai || [];
+      out.push(q);
+    });
+  });
+  return { recs: out, stat };
+}
+/** opts.procedurinis – tik procedūriniai (data/katalogas/<kat>-variantai.json); kitaip programai: + tikri produktai su atitikmeniu */
+function sukurk(opts) {
   lygiai(visi);
   const kat = {};
-  visi.forEach((r) => (kat[r.kategorija] = kat[r.kategorija] || []).push(r));
+  visi.concat(opts && opts.procedurinis ? [] : tikri().recs).forEach((r) => (kat[r.kategorija] = kat[r.kategorija] || []).push(r));
   const out = {};
   Object.keys(kat).sort().forEach((k) => {
     const ids = new Set(); const a = kat[k].filter((r) => (ids.has(r.id) ? false : (ids.add(r.id), true))).sort((x, y) => (x.id < y.id ? -1 : 1));
@@ -249,9 +273,9 @@ function sukurk() {
   });
   return out;
 }
-module.exports = { sukurk, visi };
+module.exports = { sukurk, visi, tikri };
 if (require.main === module) {
-  const out = sukurk();
+  const out = sukurk({ procedurinis: true });
   const schema = JSON.parse(fs.readFileSync(path.join(OUT, 'schema.json'), 'utf8'));
   let klaidos = 0, pasenes = 0;
   Object.keys(out).forEach((k) => {
@@ -261,6 +285,7 @@ if (require.main === module) {
     if (process.argv.includes('--check')) { if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== out[k]) { pasenes++; console.error('pasenęs: ' + path.relative(R, f)); } } else fs.writeFileSync(f, out[k]);
   });
   if (!process.argv.includes('--check')) L.rasykIndeksa(OUT);
+  const T = tikri().stat; console.log('Tikri produktai programoje: ' + Object.keys(T).map((k) => k + ' ' + T[k].rodomi + '/' + T[k].tikri).join(', '));
   console.log('Variantai: ' + Object.keys(out).map((k) => k + ' ' + JSON.parse(out[k]).irasai.length).join(', ') + '; schemos klaidų ' + klaidos);
   process.exit(klaidos || pasenes ? 1 : 0);
 }

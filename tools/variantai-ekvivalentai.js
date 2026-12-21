@@ -1,0 +1,96 @@
+/* VARIANTAI: tikrų (informatorių) produktų 3D atitikmuo – artimiausias procedūrinis variantas pagal tipą, matmenis, spalvą ir kainą.
+   susiek(produktas, kandidatai, N) → { cand, taikymas, ... } arba null (jei kategorijoje nėra tinkamo atitikmens – produktas programoje nerodomas).
+   Atitikmuo nekopijuoja parduotuvės nuotraukų ar aprašų: nustatomi tik programos modelio laukai (taikymas), 3D parametrai ir modelio kainos kodai. */
+'use strict';
+const L = require('./variantai-lib.js');
+const norm = L.norm;
+const hex3 = (h) => { h = String(h || '').replace('#', ''); const n = parseInt(h, 16); return h.length === 6 && !isNaN(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : null; };
+const cd = (a, b) => { const x = hex3(a), y = hex3(b); return x && y ? Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) / 441 : 0.5; };
+const pd = (r, c) => (r.kaina.eur > 0 && c.kaina.eur > 0 ? Math.min(3, Math.abs(Math.log(r.kaina.eur / c.kaina.eur))) / 3 : 0);
+const best = (list, r, wp) => { let b = null, bs = 9e9; list.forEach((c) => { const s = cd(r.vizualas && r.vizualas.spalva, c.vizualas.spalva) + pd(r, c) * (wp == null ? 0.25 : wp); if (s < bs) { bs = s; b = c; } }); return b; };
+const dims = (r) => (r.matmenys && r.matmenys.mm) || [];
+const txt = (r) => norm([r.tipas, r.pavadinimas, (r.variantai.medziagos || []).join(' '), (r.variantai.spalvos || []).join(' ')].join(' '));
+const lau = (c) => (c.taikymas && c.taikymas.laukai) || {};
+
+function susiek(r, cands, N) {
+  const T = txt(r), tp = norm(r.tipas), d = dims(r);
+  const K = (f) => cands.filter(f);
+  const MAT = (c) => N.MAT[lau(c).mat] || {};
+  switch (r.kategorija) {
+    case 'langai': {
+      let fr = /alium/.test(T) ? 'alu' : /medin|mediena|ąžuol|pusi/.test(T) ? 'wood' : 'pvc', st;
+      if (/stoglang/.test(tp)) { fr = 'wood'; st = 'single'; }
+      else if (/fiksuot/.test(T)) st = 'fixed';
+      else { const w = d[0] || 900, h = d[1] || 1200; st = Math.max(w, h) >= 2000 && Math.min(w, h) >= 900 && h >= 2000 ? 'tall' : w < 1100 ? 'single' : w < 1800 ? 'double' : 'triple'; }
+      const col = r.vizualas && r.vizualas.spalva, light = col ? cd(col, '#f3f3f0') < 0.12 : true;
+      if (fr === 'pvc' && !light) fr = 'pvcl';
+      const a = K((c) => c.taikymas.objektas === 'langas' && lau(c).frame === fr && lau(c).style === st);
+      return best(a.length ? a : K((c) => c.taikymas.objektas === 'langas' && lau(c).frame === fr), r);
+    }
+    case 'durys': {
+      const ext = /lauko|isorin/.test(tp) || (/nenurodyta/.test(tp) && /lauko|isorin/.test(T));
+      const a = K((c) => c.taikymas.objektas === 'durys' && !!(N.DOOR_TYPES[lau(c).type] || {}).ext === ext && !/garage/.test(lau(c).type) && lau(c).type !== 'opening');
+      // artimiausias pagal kainą, tada spalvą (skirtingos kainos grupės – skirtingi durų tipai)
+      return best(a, r, 1.2);
+    }
+    case 'laiptai': return best(K((c) => c.taikymas.objektas === 'laiptai' && (c.vizualas.parametrai || {}).type === 'spiral'), r, 0.1);
+    case 'turekliai': {
+      const k = /medin|mediena|ąžuol|uosis|pušis|bukas/.test(T) ? 'wood' : 'steel';
+      return best(K((c) => c.taikymas.objektas === 'turekliai' && lau(c).railing === k), r, 0);
+    }
+    case 'grindys': {
+      const tile = /plytel/.test(tp);
+      return best(K((c) => c.taikymas.objektas === 'medziaga' && MAT(c).group === 'floor' && (/tile|mosaic/.test(MAT(c).tex || '') === tile)), r, 0.15);
+    }
+    case 'sienos': {
+      const re = /plytel/.test(tp) ? /plytel|tile|zellige|metro|mozaik/i : /tapet/.test(tp) ? /tapet/i : /dazai/.test(tp) ? /da[žz]ai/i : /tink/.test(tp) ? /tink/i : null;
+      const a = K((c) => c.taikymas.objektas === 'medziaga' && ['wall', 'tile'].includes(MAT(c).group) && (!re || re.test(c.pavadinimas) || (re.test('tile') && MAT(c).group === 'tile')));
+      return best(a, r, 0.1);
+    }
+    case 'lubos': {
+      const a = K((c) => c.taikymas.objektas === 'medziaga' && MAT(c).group === 'ceil');
+      const paint = a.filter((c) => /da[žz]ai|gk|gipso|plok/i.test(c.pavadinimas));
+      return best(/da[žz]ai/.test(tp) || /gipso/.test(tp) ? (paint.length ? paint : a) : a, r, 0.1);
+    }
+    case 'stogai': {
+      const id = /betonin/.test(T) ? /concrete/ : /keramin|molio/.test(T) ? /ceramic/ : /bitumin/.test(T) ? /shingle/ : /plieni|metalin/.test(T) ? /steeltile/ : /falc/.test(T) ? /seam/ : /skard|profil/.test(T) ? /profile/ : /skal/.test(T) ? /slate/ : null;
+      const a = K((c) => c.taikymas.objektas === 'stogas' && lau(c).type === 'gable' && (!id || id.test(lau(c).cover)));
+      return best(a, r, 0);
+    }
+    case 'virtuves': {
+      const top = /stalvir/.test(tp);
+      const a = K((c) => c.taikymas.objektas === 'virtuve' && lau(c).shape === 'line' && (!top ? true : true));
+      if (top) { const wt = (c) => (N.MAT[lau(c).top] || {}).color; return a.reduce((b, c) => (!b || cd(r.vizualas && r.vizualas.spalva, wt(c)) < cd(r.vizualas && r.vizualas.spalva, wt(b)) ? c : b), null); }
+      return best(a, r, 0);
+    }
+    case 'vonios': {
+      const cat = /klozet/.test(tp) ? (/pastatom/.test(T) ? 'toilet-floor' : 'toilet') : /praustuv/.test(tp) && !/maisytuv/.test(tp) ? (/dvigub/.test(T) ? 'sink2' : 'sink') : /vonios baldai/.test(tp) ? 'sink' : /^vonia/.test(tp) ? (/laisvai|free/.test(T) ? 'bath-free' : /kampin/.test(T) ? 'bath-corner' : 'bathtub') : /duso/.test(tp) ? 'shower-walkin' : null;
+      return cat ? best(K((c) => c.taikymas.objektas === 'daiktas' && lau(c).cat === cat), r, 0) : null;
+    }
+    case 'sviestuvai': {
+      const cat = { lubinis: 'ceiling-light', pakabinamas: 'pendant', sieninis: 'wall-light', torseras: 'lamp-floor', ileidziamas: 'spotlight' }[tp];
+      if (cat) return best(K((c) => c.taikymas.objektas === 'daiktas' && lau(c).cat === cat), r, 0);
+      if (/lauko/.test(T) && /sienin/.test(T)) return best(K((c) => c.taikymas.objektas === 'daiktas' && lau(c).cat === 'wall-light'), r, 0);
+      return null;
+    }
+    case 'baldai': {
+      const w = Math.max(d[0] || 0, d[1] || 0);
+      let cat = null;
+      if (/sofa/.test(tp)) cat = 'sofa3';
+      else if (/lovos|lova/.test(tp)) cat = w && w <= 1000 ? 'bed90' : w >= 1850 ? 'bed180' : 'bed160';
+      else if (/^stalas/.test(tp)) cat = /kavos|žurnalin/.test(T) ? 'coffee' : 'dining6';
+      else if (/^keda/.test(tp)) cat = 'chair';
+      else if (/drabuziu spinta/.test(tp)) cat = 'wardrobe';
+      else if (/kilimas/.test(tp)) cat = 'rug';
+      else if (/prieskambario suolas/.test(tp)) cat = 'shoe-bench';
+      else if (/prieskambario spinta|prieskambario komplektas/.test(tp)) cat = 'hall-wardrobe';
+      else if (/batu lentyna|prieskambario lentyna/.test(tp)) cat = 'shoe-cabinet';
+      else if (/komoda/.test(tp)) cat = 'dresser';
+      else if (/kabykla/.test(tp)) cat = 'coat-rack';
+      const a = cat ? K((c) => c.taikymas.objektas === 'daiktas' && lau(c).cat === cat) : [];
+      return a.length ? best(a, r, 0) : null;
+    }
+    default: return null;
+  }
+}
+module.exports = { susiek };
