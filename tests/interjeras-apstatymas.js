@@ -83,6 +83,23 @@ const srv = http.createServer((q, s) => {
     ok(E.every((e) => e.toilet && e.bed && e.kitchen), 'etaloniniuose namuose yra unitazas, lova ir virtuvės baldai');
     ok(E.every((e) => !e.emptyLiving.length), 'etaloninių namų gyvenamosios patalpos ≥ 9 m² neliko tuščios' + (E.some((e) => e.emptyLiving.length) ? ': ' + E.map((e) => e.emptyLiving.join(',')).join(';') : ''));
   }
+  { // automatiškai sudėti daiktai pastogės aukšte telpa po stogo nuolydžiu (neišlenda per stogą)
+    const roof = await pg.evaluate(() => {
+      const G = N.G, bad = []; let n = 0;
+      for (const t of N.TEMPLATES) {
+        N.App.newFromTemplate(t.id); N.furnishHouse(N.App.p, { userItems: 'replace', decor: true });
+        const p = N.App.p, inf = N.Attic && N.Attic.info ? N.Attic.info(p) : null; if (!inf) continue;
+        for (const it of p.items.filter((i) => i.auto && i.level === inf.li)) {
+          const d = N.ITEMS[it.cat]; if (!d || d.ceiling || d.stairs || d.model === 'rug' || d.model === 'ikRug') continue;
+          n++; const dm = N.itemDims(it), top = (it.z != null ? it.z : d.z || 0) + dm.h;
+          const ce = G.itemPts(it, dm.w, dm.d).map((q) => N.Attic.ceilAt(p, q[0], q[1]));
+          if (Math.min(...ce) < top - 1) bad.push(t.id + ':' + it.cat + ' ' + Math.round(top) + '>' + Math.round(Math.min(...ce)));
+        }
+      }
+      return { n, bad };
+    });
+    ok(roof.bad.length === 0, `pastogės baldai ir lempos telpa po stogu (${roof.n} daiktų)` + (roof.bad.length ? ': ' + roof.bad.slice(0, 4).join('; ') : ''));
+  }
   ok(!errs.length, 'konsolės klaidų: ' + errs.length + (errs.length ? ' ' + errs[0] : ''));
   await b.close(); srv.close();
   if (fails.length) { console.log('KRITO: ' + fails.length); process.exit(1); }
