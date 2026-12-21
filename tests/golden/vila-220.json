@@ -1,7 +1,7 @@
 {
- "total": 478742.58,
+ "total": 474480.79,
  "stages": {
-  "extras": 16354.71,
+  "extras": 16333.51,
   "facade": 34398.36,
   "found": 16312.61,
   "furniture": 31820.03,
@@ -11,7 +11,7 @@
   "openings": 35287.74,
   "prep": 9572.75,
   "roof": 34300.86,
-  "shell": 98005.81
+  "shell": 93765.21
  },
  "lines": {
   "extras:GRF-MIT": 1,

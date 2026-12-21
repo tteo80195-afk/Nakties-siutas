@@ -5,7 +5,7 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 165 828 € (**+17,93 %**; šablonų pokytis +9,95 % … +23,60 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 6,6 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 154 688 € (**+17,77 %**; šablonų pokytis +9,95 % … +22,44 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 6,5 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
@@ -14,7 +14,7 @@ Visų 29 šablonų sumų suma: 6 924 411 → 8 165 828 € (**+17,93 %**; šablo
 | barn-90 | 195 642 | 221 701 | +13,32 % | 5,0 % |
 | cabin-40 | 122 224 | 141 319 | +15,62 % | 5,0 % |
 | drugelis-110 | 206 824 | 243 640 | +17,80 % | 4,9 % |
-| dviaukstis-180 | 292 600 | 354 781 | +21,25 % | 10,0 % |
+| dviaukstis-180 | 292 600 | 352 122 | +20,34 % | 9,3 % |
 | dviaukstis-terasa | 249 009 | 291 878 | +17,22 % | 5,1 % |
 | dvibutis | 327 747 | 386 959 | +18,07 % | 7,8 % |
 | erdvus-120 | 218 822 | 255 417 | +16,72 % | 6,5 % |
@@ -32,11 +32,11 @@ Visų 29 šablonų sumų suma: 6 924 411 → 8 165 828 € (**+17,93 %**; šablo
 | skandinaviskas-120 | 225 792 | 269 825 | +19,50 % | 6,0 % |
 | sodyba-pirtis | 214 193 | 257 219 | +20,09 % | 5,7 % |
 | su-garazu-120 | 193 824 | 232 223 | +19,81 % | 6,6 % |
-| su-garazu-180 | 306 709 | 379 086 | +23,60 % | 12,9 % |
+| su-garazu-180 | 306 709 | 374 867 | +22,22 % | 11,9 % |
 | su-kabinetu-garazu | 328 477 | 402 189 | +22,44 % | 10,9 % |
 | su-rusiu | 305 044 | 351 892 | +15,36 % | 6,7 % |
 | vienslaitis-100 | 185 833 | 222 813 | +19,90 % | 5,6 % |
-| vila-220 | 388 237 | 478 743 | +23,31 % | 12,2 % |
+| vila-220 | 388 237 | 474 481 | +22,21 % | 11,4 % |
 | zalias-130 | 189 753 | 228 915 | +20,64 % | 4,5 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
@@ -116,6 +116,10 @@ sienų paviršių (TK-101). Sąmata – auksinio vaizdo suma prieš → po.
 | sodyba-pirtis | 257 659 → 257 219 € (-0,17 %) |
 | su-kabinetu-garazu | 403 072 → 402 189 € (-0,22 %) |
 | pusantro-160 | 310 831 → 310 453 € (-0,12 %) |
+
+Kolonų vietos (2026-12-21, vėliau): sijos atkarpos – pagal profilių laiptus (pirmiausia HEB 200 su kolonomis prie sienų / pertvarų, kitaip –
+didesnis profilis); kolonos niekada laisvame gyvenamojo kambario plote. Sąmata: su-garazu-180 379 086 → 374 867 € (−1,11 %),
+vila-220 478 743 → 474 481 € (−0,89 %), dviaukstis-180 354 781 → 352 122 € (−0,75 %); kiti šablonai nesikeičia.
 
 ## Naujos sąnaudų grupės (Architekto A1)
 
