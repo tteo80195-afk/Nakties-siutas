@@ -17528,7 +17528,7 @@ vec3 NamasAgX( vec3 color ) {
     obox(acc, [0, 0], u, GE.n, 0, len, -2.5, 2.5, y0 + (y1 - y0) * 0.45, y0 + (y1 - y0) * 0.45 + 0.05);
     const n = Math.max(3, Math.round(len / 14));
     for (let k = 0; k <= n; k++) { const sc = 8 + ((len - 16) * k) / n; obox(acc, [0, 0], u, GE.n, sc - 2.5, sc + 2.5, -2, 2, y0 + 0.06, y1 - 0.06); }
-    const m = acc.mesh(plain(FN.color || '#4a4d52', { roughness: 0.45, metalness: 0.5 }), { part: 'env-gate' });
+    const m = acc.mesh(plain(FN.style === 'hedge' ? '#5a4a38' : (FN.color || '#4a4d52'), FN.style === 'hedge' ? { roughness: 0.8 } : { roughness: 0.45, metalness: 0.5 }), { part: 'env-gate' });
     if (!m) return null;
     m.castShadow = true; m.receiveShadow = true; m.userData.disposable = false; delete m.userData.stage;
     const g = new T.Group(); g.position.set(M(q[0]), M(gy), M(q[1])); g.add(m);
@@ -17543,7 +17543,7 @@ vec3 NamasAgX( vec3 color ) {
   }
   function buildGate(c) {
     const { p } = c, FN = fenceOf(p);
-    if (!FN || FN.style === 'hedge') return;
+    if (!FN) return;
     const GE = gateEdge(p, c.poly); if (!GE) return;
     const L1 = GE.gc - 3 - GE.g0, L2 = GE.g1 - (GE.gc + 3);
     c.leaves = [];
@@ -17900,7 +17900,7 @@ vec3 NamasAgX( vec3 color ) {
       for (let i = 0; i < poly.length; i++) {
         const a = poly[i], b = poly[(i + 1) % poly.length], L = G.dist(a, b); if (L < 5) continue;
         const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], pt = (t) => [a[0] + u[0] * t, a[1] + u[1] * t];
-        if (GE && GE.i === i) { if (GE.g0 > 1) add(a, pt(GE.g0), rr, 'fence'); if (GE.g1 < L - 1) add(pt(GE.g1), b, rr, 'fence'); } else add(a, b, rr, 'fence');
+        if (GE && GE.i === i) { if (GE.g0 > 1) add(a, pt(GE.g0), rr, 'fence'); if (GE.g1 < L - 1) add(pt(GE.g1), b, rr, 'fence'); if (!(c && c.leaves && c.leaves.length)) add(pt(GE.g0), pt(GE.g1), 4, 'fence'); /* be varčių (aplinkos sluoksnis išjungtas) tarpas uždaras */ } else add(a, b, rr, 'fence');
       }
       ((c && c.leaves) || []).forEach((l) => add(l.a, l.b, 4, 'gate', l.id));
     }
