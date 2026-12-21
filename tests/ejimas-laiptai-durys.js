@@ -48,6 +48,12 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
       v._walkStep(dt); v._applyWalkCam(); v._figPre(dt); if (v._fig) v.scene.remove(v._fig);
       const s = v.figState();
       out.gaits[s.gait] = (out.gaits[s.gait] || 0) + 1;
+      out.railMax = Math.max(out.railMax || 0, s.rail || 0);
+      if (s.rail > 0.9 && v._figS.hrT) { // plaštaka prie turėklo taikinio (kūno koordinatėmis → atstumas, cm)
+        const S = v._figS, fa = v._fig.userData.parts.bones[S.hrS === 0 ? 5 : 7], H = v.userHeight / 100;
+        const tip = new THREE.Vector3(0, -0.19, 0).applyQuaternion(fa.quaternion).add(fa.position);
+        out.railD = Math.max(out.railD || 0, Math.round(tip.distanceTo(S.hrT) * H * 100));
+      }
       out.maxLevel = Math.max(out.maxLevel, w.level); out.minLevel = Math.min(out.minLevel, w.level);
       if (s.surface) out.surf[s.surface] = (out.surf[s.surface] || 0) + 1;
       if (!s.ball) { out.noFig = (out.noFig || 0) + 1; continue; }
@@ -70,6 +76,11 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(!up.treadBad.length, 'atraminės pėdos ant pakopų / grindų (< 3 cm)', up.treadBad.slice(0, 5));
   chk(up.stanceOnStair > 10 && up.nonInt === 0, 'laiptuose pėdų aukštis – pakopos aukščio kartotinis', { n: up.stanceOnStair, bad: up.nonInt });
   chk(up.surf.laiptai > 0, 'žingsnio danga laiptuose – „laiptai“', up.surf);
+  const rails = await pg.evaluate(() => { const p = N.App.p, it = p.items.find((i) => i.level === 0 && N.ITEMS[i.cat] && N.ITEMS[i.cat].stairs === 'straight'); const g = N.stairGeom(it, p); return g && g.rail ? g.rail.rails : []; });
+  if (rails.length) {
+    chk(up.railMax > 0.9, 'lipant ranka ant turėklo (' + rails.join(', ') + ')', up.railMax);
+    chk(up.railD != null && up.railD <= 6, 'plaštaka ≤ 6 cm nuo turėklo', up.railD);
+  } else console.log('INFO šiuose laiptuose turėklų nėra');
   // --- žemyn: nuo viršutinio galo atgal ---
   await pg.evaluate((S0) => { const v = N.App.v3; v.walkStart(S0.B[0] + S0.d[0] * 70, S0.B[1] + S0.d[1] * 70, 1); }, S0);
   await face(S0.yaw + Math.PI);

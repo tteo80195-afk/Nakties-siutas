@@ -116,6 +116,23 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const last = r[r.length - 1];
   chk(Math.abs(Math.atan2(Math.sin(last.body - Y0 - Math.PI), Math.cos(last.body - Y0 - Math.PI))) < 0.3, 'po apsisukimo kūnas atgal (π)', last.body);
   await settle();
+  // 6b) apsisukimas: pėdos žengia, pėdos posūkis pasaulyje ≤ 15°/kadrą (kritikas 31)
+  await reset(); await settle();
+  const tw = await pg.evaluate(() => {
+    const v = N.App.v3, w = v.walk; v._hold = true; N.Ejimas.quality = 'med';
+    w.keys.clear(); w.keys.add('KeyS');
+    const prev = [null, null], q = new THREE.Quaternion(); let steps = 0, mx = 0, sw0 = [false, false];
+    for (let i = 0; i < 40; i++) {
+      v._walkStep(1 / 60); v._applyWalkCam(); const f = v._figPre(1 / 60); if (f) v.scene.remove(f);
+      const S = v._figS, bones = v._fig.userData.parts.bones; v._fig.updateMatrixWorld(true);
+      [10, 13].forEach((bi, k) => { bones[bi].getWorldQuaternion(q); if (prev[k] && i > 1) mx = Math.max(mx, prev[k].angleTo(q)); prev[k] = q.clone(); if (S.feet[k].sw && !sw0[k]) steps++; sw0[k] = S.feet[k].sw; });
+    }
+    w.keys.clear(); N.Ejimas.quality = null; v._hold = false; v.dirty = true;
+    return { steps, mx: +mx.toFixed(3) };
+  });
+  chk(tw.steps >= 1, 'apsisukant pėdos žengia žingsneliais', tw);
+  chk(tw.mx <= 0.262, 'apsisukant pėdos posūkis pasaulyje ≤ 15°/kadrą', tw);
+  await settle();
   // 7) pultelis
   await reset();
   r = await sim([], 0.8, { pad: { axes: [0, -0.35, 0, 0], buttons: [] } });
