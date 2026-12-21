@@ -247,6 +247,10 @@
     const A = N.App;
     if (!A || !A.panelDocs || A._ekDocs) return;
     A._ekDocs = true;
+    if (A.setStep) { // ta pati zona dar kartą (pvz. „Vidus“ būnant Viduje): P setStep išskleidžia, zona nesikeičia – sinchronizuojama čia
+      const step0 = A.setStep;
+      A.setStep = function () { const r = step0.apply(this, arguments); try { syncFold(); reframe(); } catch (e) { console.warn('EKRANAS setStep', e); } return r; };
+    }
     const docs0 = A.panelDocs;
     A.panelDocs = function () {
       let base = docs0.apply(this, arguments), sum = '';
