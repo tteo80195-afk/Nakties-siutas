@@ -581,7 +581,7 @@
         const mid = at((x0 + x1) / 2), rail = new T.Mesh(new T.BoxGeometry(M(L), 0.04, 0.04), rm);
         rail.rotation.order = 'YXZ'; rail.rotation.y = ang; rail.rotation.z = -pitch;
         rail.position.set(M(mid[0]), M((y0 + y1) / 2 + hh), M(mid[1]));
-        const post = (d, z) => { const q = at(d), pm = new T.Mesh(new T.BoxGeometry(0.04, M(hh), 0.04), rm); pm.position.set(M(q[0]), M(z + hh / 2), M(q[1])); pm.castShadow = true; pm.userData.disposable = true; g.add(pm); };
+        const post = (d, z) => { const q = at(d), ph = y0 + hh + ((y1 - y0) * (d - x0)) / (x1 - x0) - z - 2, pm = new T.Mesh(new T.BoxGeometry(0.04, M(ph), 0.04), rm); pm.position.set(M(q[0]), M(z + ph / 2), M(q[1])); /* X/G3: stulpelis baigiasi ties porankiu (rankena pasvirusi, stulpelis – iki jos linijos) */ pm.castShadow = true; pm.userData.disposable = true; g.add(pm); };
         rail.castShadow = true; rail.userData.disposable = true; g.add(rail);
         post(x0, y0); post(x1, y1); for (let k = 1; k < S.steps - 1; k += 2) post(x0 + (k - 0.5) * S.tread, -k * S.riser);
       });
