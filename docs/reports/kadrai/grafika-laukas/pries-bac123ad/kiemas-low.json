@@ -1,0 +1,45 @@
+{
+ "gelynas-diena": {
+  "calls": 105,
+  "tris": 86386,
+  "ms": 2040,
+  "culled": 0
+ },
+ "gelynas-vakaras": {
+  "calls": 111,
+  "tris": 86502,
+  "ms": 4031,
+  "culled": 0
+ },
+ "japonu-bonsai-diena": {
+  "calls": 127,
+  "tris": 139026,
+  "ms": 766,
+  "culled": 0
+ },
+ "japonu-bonsai-vakaras": {
+  "calls": 133,
+  "tris": 139142,
+  "ms": 1139,
+  "culled": 0
+ },
+ "baseinas-diena": {
+  "calls": 135,
+  "tris": 86350,
+  "ms": 984,
+  "culled": 0
+ },
+ "baseinas-vakaras": {
+  "calls": 141,
+  "tris": 86466,
+  "ms": 1369,
+  "culled": 0
+ },
+ "baseinas-vakaras-namas": {
+  "calls": 430,
+  "tris": 179840,
+  "ms": 1852,
+  "culled": 0
+ },
+ "errors": []
+}

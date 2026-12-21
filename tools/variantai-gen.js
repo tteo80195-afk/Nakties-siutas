@@ -342,6 +342,28 @@ function lygiai(recs) {
     a.forEach((r) => (r.kainosLygis = f(r.kaina.eur)));
   });
 }
+/* Tikro gaminio 3D medžiaga iš FAKTŲ (spalva, plytos / plokštės / lentos matmenys, tinko grūdelis): kopija artimiausio atitikmens medžiagos + gaminio parametrai,
+   kad produktai atrodytų atpažįstamai (ne vienodai balti). Kaina – ta pati (atitikmens kainyno kodas × koef.). Nėra fakto – paliekama atitikmens vertė (spalva „tipinė“). */
+function gaminioMedziaga(q, c) {
+  const lc = q.taikymas && q.taikymas.laukai || {};
+  const baseId = q.kategorija === 'stogai' ? lc.cover : lc.mat, base = baseId && N.MAT[baseId];
+  if (!base || !['fasadai', 'stogai'].includes(q.kategorija)) return null;
+  const raw = (q.matmenys && q.matmenys.raw) || '', nums = (raw.replace(/(\d),(\d)/g, '$1.$2').match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  const m = Object.assign({}, base, { id: 'vp-' + q.id.toLowerCase().replace(/^pk-/, ''), name: q.pavadinimas, short: q.pavadinimas.slice(0, 40), group: base.group });
+  const fakt = [];
+  if (q.vizualas.spalva && /^#[0-9a-f]{6}$/i.test(q.vizualas.spalva) && !/balta bazė|bazė/i.test((q.variantai.spalvos || []).join(' '))) { m.color = q.vizualas.spalva; fakt.push('spalva'); }
+  const vk = {};
+  if (q.kategorija === 'fasadai') {
+    if (base.tex === 'brick') { const L = Math.max(nums[0] || 0, nums[1] || 0); if (L >= 100 && L <= 400) { m.tile = Math.round(L / 10); fakt.push('plytos ilgis ' + L + ' mm'); } }
+    else if (base.tex === 'plaster') { const g = /mm/.test(raw) ? nums.filter((x) => x > 0 && x < 8) : []; if (g.length) { vk.grain = g[Math.min(1, g.length - 1)]; fakt.push('grūdelis ' + vk.grain + ' mm'); } }
+    else if (base.tex === 'panel' && nums.length >= 2 && nums[0] >= 150 && nums[1] >= 150) { vk.pat = { type: 'panels', w: Math.max(nums[0], nums[1]), h: Math.min(nums[0], nums[1]), joint: 3 }; fakt.push('plokštės ' + nums[0] + '×' + nums[1] + ' mm'); }
+    else if (/^siding/.test(base.tex) && nums.length >= 2) { const w = nums.length >= 3 ? nums[1] : nums[0]; if (w >= 40 && w <= 400) { vk.board = w; fakt.push('lentos plotis ' + w + ' mm'); } }
+  }
+  if (Object.keys(vk).length) m.vk = vk;
+  if (!fakt.length) return null;     // nėra fakto, kuriuo gaminys skirtųsi nuo atitikmens
+  m.fakt = fakt;
+  return m;
+}
 /* Tikri produktai (data/katalogas/<kat>.json, `tikras: true`) + artimiausias procedūrinis atitikmuo (3D ir modelio kainos kodai).
    Be atitikmens – produktas programoje nerodomas (pasilieka data/katalogas/<kat>.json). */
 function tikri() {
@@ -365,6 +387,12 @@ function tikri() {
       q.kaina.sudetis = JSON.parse(JSON.stringify(c.kaina.sudetis));
       q.kaina.pastaba = (q.kaina.pastaba ? q.kaina.pastaba + '. ' : '') + 'Programoje kaina skaičiuojama pagal artimiausią modelio variantą (' + c.kaina.sudetis.map((x) => x.kodas).join(' + ') + ')';
       q.stiliai = c.stiliai || [];
+      const gm = gaminioMedziaga(q, c);
+      if (gm) {   // 3D medžiaga iš gaminio faktų
+        if (q.kategorija === 'stogai') q.taikymas.laukai.cover = gm.id; else q.taikymas.laukai.mat = gm.id;
+        q.vizualas.medziaga = gm.id; q.vizualas.apibr = gm; q.vizualas.spalva = gm.color || q.vizualas.spalva;
+        q.kaina.pastaba += '; 3D: ' + gm.fakt.join(', ') + ' (iš gaminio duomenų)';
+      }
       out.push(q);
     });
   });

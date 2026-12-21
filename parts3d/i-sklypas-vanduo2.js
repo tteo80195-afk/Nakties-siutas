@@ -13,7 +13,7 @@
 
   /** Visas grupės medžiagas perkelia į kokybės lygį (kopijos su glTier) – Žemoje kokybėje lieka tik baseino korpusas (kvietimų biudžetas, → GRAFIKA-L). */
   const tierCache = new Map();
-  const toTier = (grp, tier) => grp.traverse((o) => { if (!o.isMesh || !o.material || (o.material.userData && o.material.userData.glTier)) return; const k = o.material.uuid + tier; let m = tierCache.get(k); if (!m) { m = o.material.clone(); m.userData = Object.assign({}, o.material.userData, { glTier: tier, cached: true }); tierCache.set(k, m); } o.material = m; });
+  const toTier = (grp, tier) => grp.traverse((o) => { if (!o.isMesh || !o.material || (o.material.userData && o.material.userData.glTier)) return; const k = o.material.uuid + tier; let m = tierCache.get(k); if (!m) { m = o.material.clone(); m.userData = Object.assign({}, o.material.userData, { glTier: tier, cached: true }); if (m.userData.winterKind && P.MATS) P.MATS.push({ m, base: new T.Color(m.userData.baseHex) }); tierCache.set(k, m); } o.material = m; });
   /* ---------- medžiagos ---------- */
   const stoneM = (c, id) => (P ? P.stone(c, 'pc' + id) : mat(c, { roughness: 0.85 }));
   const darkM = () => mat('#2a2c2e', { roughness: 0.85 });
@@ -41,6 +41,7 @@
       const e = new T.ExtrudeGeometry(sh, { depth: Math.max(0.005, h - 0.03), bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2, curveSegments: 5 }); e.rotateX(-Math.PI / 2); e.translate(0, 0.015, 0); return e; });
     const me = add(g, geo, m, true); me.position.set(x, y, z); me.rotation.set(0, ry || 0, rz || 0); return me;
   }
+  SK.rbox = (...a) => rbox(...a);
   function lounger(g, x, y, z, ry, s, frameC, cushC, tier) {
     const gr = new T.Group(); gr.position.set(x, y, z); gr.rotation.y = ry; gr.scale.setScalar(s); g.add(gr);
     const fm = mat(frameC, { roughness: 0.4, metalness: 0.7 }), cm = cached('cu|' + cushC, () => { const m = new T.MeshStandardMaterial({ color: cushC, roughness: 0.95 }); m.userData.cached = true; return m; });

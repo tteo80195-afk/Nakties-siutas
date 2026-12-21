@@ -175,5 +175,5 @@
     if (WG) { WG.opacity = 0.55 * k; WG.visible = k > 0.01; } if (WP) { WP.opacity = 0.6 * k; WP.visible = k > 0.01; }
     (view._glSv || []).forEach((o) => { if (o.isPointLight) o.intensity = 3.2 * k; });
   });
-  N.GL.lamps = { build };
+  N.GL.lamps = { build, windows };
 })();

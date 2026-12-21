@@ -40,9 +40,9 @@ const rep = ['# Pirmo naudotojo kelias (EKRANAS)', '', 'Tikras naujas naudotojas
     await pg.waitForFunction(() => N.App && N.App.p && document.querySelector('#start').hidden, null, { timeout: 60000 });
     const price0 = phone ? await pg.evaluate(() => document.querySelector('#mbPrice').textContent) : await pg.evaluate(() => document.querySelector('#psum').textContent);
     await click(phone ? '#ekKfab' : '#pb [data-kopen="pools"]', phone ? '„Kiemas ir baseinas“ (mygtukas virš 3D)' : '„Kiemas“ (skydelio viršuje)');
-    await click('#ekKiemas [data-kadd="pool-comp"]', '„Pridėti“ – baseinas 8 × 4 m');
+    await click('#ekKiemas [data-kadd="pool-comp"]', '„Pridėti“ – stačiakampis baseinas (Aplinkos sk-baseinas)');
     const res = await pg.evaluate(() => {
-      const bn = document.querySelector('#ekKiemas .ek-kdone'), pool = (N.App.p.site.objects || []).some((o) => o.by === 'kiemas' && o.kind === 'pool');
+      const bn = document.querySelector('#ekKiemas .ek-kdone'), pool = N.App.p.items.some((o) => /^sk-baseinas/.test(o.cat));
       return { banner: bn && !bn.hidden ? bn.innerText.replace(/\s+/g, ' ') : '', pool, sum: document.querySelector('#psum').textContent, total: N.Shell.price().total };
     });
     const ms = Date.now() - t0;

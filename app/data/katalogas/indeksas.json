@@ -34,8 +34,8 @@
    "failas": "fasadai-variantai.json",
    "kategorija": "fasadai",
    "tipas": "variantai",
-   "irasai": 71,
-   "rodoma": 212
+   "irasai": 111,
+   "rodoma": 245
   },
   {
    "failas": "grindys-variantai.json",
@@ -62,8 +62,8 @@
    "failas": "laiptai-variantai.json",
    "kategorija": "laiptai",
    "tipas": "variantai",
-   "irasai": 77,
-   "rodoma": 74
+   "irasai": 101,
+   "rodoma": 95
   },
   {
    "failas": "langai-variantai.json",
@@ -90,8 +90,8 @@
    "failas": "stogai-variantai.json",
    "kategorija": "stogai",
    "tipas": "variantai",
-   "irasai": 245,
-   "rodoma": 293
+   "irasai": 295,
+   "rodoma": 343
   },
   {
    "failas": "sviestuvai-variantai.json",

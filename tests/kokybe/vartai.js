@@ -54,17 +54,23 @@ const pool = async (list, n) => { const q = list.slice(), out = []; await Promis
   const J = {}; for (const a of TESTS) { try { J[a[0]] = JSON.parse(fs.readFileSync(path.join(OUT, a[0] + '.json'), 'utf8')); } catch (e) { J[a[0]] = null; } }
   const prevF = path.join(ROOT, 'docs', 'reports', 'vartai.json');
   let prev = {}; try { prev = JSON.parse(fs.readFileSync(prevF, 'utf8')).rows || {}; } catch (e) { /* pirmas kartas */ }
-  const rows = {}, red = [];
+  /* P 17:50: kritimas kartojamas prieš „PARAUDO“ – paraudusios / pablogėjusios eilutės testas paleidžiamas dar kartą vienas (be lygiagrečios apkrovos); lieka tik pasikartojęs */
+  const calc = () => { const rows = {}, red = [], bad = new Set();
   for (const [id, name, t, re] of ROWS) {
     const j = J[t];
     if (!j) { rows[id] = { s: 'lūžo', why: (res.find((r) => r.t === t) || {}).last || 'nėra rezultato' }; continue; }
     const f = j.fail.filter((x) => re.test(x.msg));
     const keys = f.map((x) => x.msg.replace(/[0-9.,%]+/g, '#').slice(0, 90));
     rows[id] = f.length ? { s: 'raudona', why: f.map((x) => x.msg).join(' · ').slice(0, 300), keys } : { s: 'žalia', why: '', keys: [] };
-    if (rows[id].s !== 'žalia' && prev[id] && prev[id].s === 'žalia') red.push(`${id} ${name}: ${rows[id].why || rows[id].s}`);
-    else if (prev[id] && prev[id].keys && rows[id].s === 'raudona') { const nw = f.filter((x, i) => !prev[id].keys.includes(keys[i])); if (nw.length) red.push(`${id} ${name} – PABLOGĖJO (naujas kritimas): ${nw.map((x) => x.msg).join(' · ').slice(0, 250)}`); }
+    if (rows[id].s !== 'žalia' && prev[id] && prev[id].s === 'žalia') bad.add(t), red.push(`${id} ${name}: ${rows[id].why || rows[id].s}`);
+    else if (prev[id] && prev[id].keys && rows[id].s === 'raudona') { const nw = f.filter((x, i) => !prev[id].keys.includes(keys[i])); if (nw.length) bad.add(t), red.push(`${id} ${name} – PABLOGĖJO (naujas kritimas): ${nw.map((x) => x.msg).join(' · ').slice(0, 250)}`); }
   }
+  return { rows, red, bad }; };
+  let { rows, red, bad } = calc();
+  const again = [];
+  if (bad.size) { for (const t of bad) { const a = TESTS.find((x) => x[0] === t); if (!a) continue; again.push(t); try { fs.unlinkSync(path.join(OUT, t + '.json')); } catch (e) { /* nebuvo */ } const r2 = await run(a); const i = res.findIndex((r) => r.t === t); if (i >= 0) res[i] = Object.assign(r2, { t: t + ' (pakartota)' }); try { J[t] = JSON.parse(fs.readFileSync(path.join(OUT, t + '.json'), 'utf8')); } catch (e) { J[t] = null; } } ({ rows, red } = calc()); }
   const md = [`# Vartai (KOKYBĖ) – greitas BAIGTA`, ``, `naktis-cedreo **${head}** (bazė šakoje ${base}) · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · ${Math.round((Date.now() - t0) / 60000)} min · imtis: ${env.KOKYBE_GREITAI ? 'greita' : 'pilna'}`, ``,
+    (again.length ? `Pakartota viena (kritimas lygiagrečiai): ${again.join(', ')}.\n` : ''),
     red.length ? `**PARAUDO (buvo žalia) – → P: NESKELBTI:**\n${red.map((x) => '- ' + x).join('\n')}\n` : `Naujai paraudusių eilučių nėra.\n`,
     `| BAIGTA | Kriterijus | Būsena | Kas krenta |`, `|---|---|---|---|`,
     ...ROWS.map(([id, name]) => `| ${id} | ${name} | ${rows[id].s === 'žalia' ? '✅' : rows[id].s === 'lūžo' ? '💥 lūžo' : '❌'} | ${String(rows[id].why).replace(/\|/g, '/')} |`), ``,

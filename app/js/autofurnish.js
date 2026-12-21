@@ -964,6 +964,8 @@
     if (/^(living|dining|kitchen|office)$/.test(t) && R.area >= 9) freeWall(R, ok(['ik-clock-round', 'ik-clock-minimal']), {});
     if ((t === 'bath' && R.area >= 5) || t === 'laundry') cornerPlant(R, ok(['ik-basket-hamper']));
     if (t === 'kitchen' && R.area >= 9) cornerPlant(R, ok(['ik-basket-bin']));
+    if (t === 'bath' && R.area >= 6) cornerPlant(R, ok(['ik-bathacc-scale']));
+    if (t === 'laundry' && R.area >= 5) cornerPlant(R, ok(['ik-laundry-dryrack']));
     if (t === 'living' && R.area >= 22) cornerPlant(R, ok(['ik-basket-magazine']));
     if (/^(tech|storage|laundry|garage)$/.test(t) && R.area >= 6) cornerPlant(R, ok(['ik-freezer-chest']));
   }

@@ -16,7 +16,7 @@
   const LV = { low: 0, med: 1, high: 2 };
   const FS = `
     uniform vec3 top; uniform vec3 hor; uniform vec3 gnd; uniform vec3 sunDir; uniform vec3 sunCol;
-    uniform float sunDisc; uniform float glow; uniform float clouds; uniform float night; uniform float uT; uniform float uQ;
+    uniform float sunDisc; uniform float glow; uniform float clouds; uniform float night; uniform float uT; uniform float uQ; uniform float uOvc;
     varying vec3 vP;
     float h21(vec2 p){ p = fract(p * vec2(233.34, 851.73)); p += dot(p, p + 23.45); return fract(p.x * p.y); }
     float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -34,7 +34,8 @@
       c += hor * 0.10 * exp(-hp * 16.0) * (1.0 - night);
       if (h < 0.0) c = mix(hor, gnd, smoothstep(0.0, 0.3, -h));
       // Mie aureolė
-      c += sunCol * glow * (0.07 * pow(sd, 3.0) + 0.22 * pow(sd, 14.0) + 0.55 * pow(sd, 160.0));
+      c += sunCol * glow * (0.07 * pow(sd, 3.0) + 0.22 * pow(sd, 14.0) + 0.55 * pow(sd, 160.0)) * (1.0 - 0.85 * uOvc);
+      c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))) * vec3(0.93, 0.96, 1.0), uOvc * 0.75) * (1.0 - 0.22 * uOvc); // apsiniaukę – pilkas, tamsesnis
       float cov = 0.0;
       if (h > 0.0 && clouds > 0.0) {
         vec2 wind = vec2(uT * 0.0045, uT * 0.0018);
@@ -53,7 +54,7 @@
         float n = fbm(qw, oc);
         // kraštų erozija smulkiu triukšmu (Vid. / Aukšta) – „kamuoliniai“ kraštai vietoj suliejimų
         if (uQ > 0.5) { float er = fbm(qw * 3.7 + vec2(wind.y * 3.0, 1.3), 3.0); n -= (1.0 - smoothstep(0.45, 0.75, n)) * (er - 0.45) * 0.22; }
-        float thr = 0.58 - 0.24 * clouds;
+        float thr = 0.58 - 0.24 * clouds - 0.3 * uOvc;
         cov = smoothstep(thr, thr + 0.07, n) * smoothstep(0.0, 0.09, h);
         if (cov > 0.002) {
           vec2 st = normalize(sunDir.xz + vec2(1e-4)) * 0.16 * (1.0 - 0.6 * sunDir.y);
@@ -63,13 +64,14 @@
           float lit = clamp(0.6 - occ * 9.0, 0.0, 1.0);
           float thick = smoothstep(thr, thr + 0.3, n);
           vec3 shadowC = mix(hor * 0.8, vec3(0.5, 0.56, 0.68), 0.6) * (0.98 - 0.3 * thick);
-          vec3 litC = vec3(1.07, 1.05, 1.02);
+          vec3 litC = mix(vec3(1.07, 1.05, 1.02), vec3(0.78, 0.8, 0.84), uOvc);
           vec3 cc = mix(shadowC, litC, lit);
           cc *= mix(vec3(1.0), sunCol, 0.25 + 0.4 * glow * 0.4);
           cc += sunCol * glow * pow(sd, 9.0) * (1.0 - thick) * 0.8; // sidabrinis kraštas
           cc = mix(cc, mix(top, hor, 0.5) * 0.55 + sunCol * glow * 0.6 * pow(sd, 6.0), night * 0.92); // naktį – tamsūs, mėnulio pusėje šviesesni kraštai
           float hz = smoothstep(0.0, 0.22, h);
           cc = mix(mix(hor, cc, 0.45), cc, hz); // prie horizonto – miglotesni
+          cc = mix(cc, vec3(dot(cc, vec3(0.3, 0.59, 0.11))) * vec3(0.86, 0.88, 0.92), uOvc * 0.6); // apsiniaukę – tolygesni pilki debesys
           c = mix(c, cc, cov * 0.96);
         }
       }
@@ -79,7 +81,7 @@
         float st = step(0.985, sr) * smoothstep(0.42, 0.05, length(fract(sq) - 0.5)) * (0.4 + 0.6 * h21(si + 7.0)) * (0.75 + 0.25 * sin(uT * 2.0 + sr * 60.0));
         c += vec3(0.85, 0.9, 1.0) * st * smoothstep(0.3, 0.9, night) * smoothstep(0.0, 0.15, h) * (1.0 - cov) * 1.4;
       }
-      if (sunDisc > 0.0) c = mix(c, sunCol * sunDisc, smoothstep(0.99975, 0.99987, sdr) * (1.0 - cov));
+      if (sunDisc > 0.0) c = mix(c, sunCol * sunDisc, smoothstep(0.99975, 0.99987, sdr) * (1.0 - cov) * (1.0 - uOvc));
       c += (h21(gl_FragCoord.xy + fract(uT)) - 0.5) / 255.0;
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
@@ -90,7 +92,7 @@
     if (N.GL_DANGUS_OFF || !view.sky || !view.sky.material || !view.sky.material.uniforms) return false;
     const m = view.sky.material, u = m.uniforms;
     if (m.userData.glL === 1) return true;
-    u.uT = { value: 0 }; u.uQ = { value: LV[view.gfxLevel] != null ? LV[view.gfxLevel] : 1 };
+    u.uT = { value: 0 }; u.uOvc = { value: 0 }; u.uQ = { value: LV[view.gfxLevel] != null ? LV[view.gfxLevel] : 1 };
     m.fragmentShader = FS; m.userData.glL = 1; m.needsUpdate = true;
     return true;
   }

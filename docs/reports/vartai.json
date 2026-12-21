@@ -1,7 +1,7 @@
 {
- "head": "23f96d1d",
- "base": "23f96d1",
- "at": "2026-12-21T17:52:48.691Z",
+ "head": "c25ccc45",
+ "base": "d5ffaa8",
+ "at": "2026-12-21T18:48:25.310Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -19,9 +19,11 @@
    "keys": []
   },
   "4": {
-   "s": "žalia",
-   "why": "",
-   "keys": []
+   "s": "raudona",
+   "why": "(5) „spustelėk ir eik“ į gretimą kambarį: nepavyko 1/20 (5.0 %), 1 šablonuose",
+   "keys": [
+    "(#) „spustelėk ir eik“ į gretimą kambarį: nepavyko #/# (# #)# # šablonuose"
+   ]
   },
   "5": {
    "s": "žalia",
@@ -79,14 +81,14 @@
   },
   "18": {
    "s": "raudona",
-   "why": "(K3) kameros šuolių > 50 cm per kadrą: 2 / 3661",
+   "why": "(K3) kameros šuolių > 50 cm per kadrą: 1 / 3631",
    "keys": [
     "(K#) kameros šuolių > # cm per kadrą: # / #"
    ]
   },
   "19": {
    "s": "raudona",
-   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 24/26",
+   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 0/26",
    "keys": [
     "(D#) E atidaro tas duris# į kurias žiūrima: #/#"
    ]
@@ -121,9 +123,8 @@
   },
   "25": {
    "s": "raudona",
-   "why": "architektūros bruožų programoje yra 19 iš 20 · kuriama plane + matosi 3D + įeina į kainą: 17 iš 20",
+   "why": "kuriama plane + matosi 3D + įeina į kainą: 18 iš 20",
    "keys": [
-    "architektūros bruožų programoje yra # iš #",
     "kuriama plane + matosi #D + įeina į kainą: # iš #"
    ]
   },
@@ -145,11 +146,9 @@
    ]
   },
   "32": {
-   "s": "raudona",
-   "why": "(E1) fl-epoxy-grey („Epoksidinės grindys – pilkos“): atspindžiai „high“ lygyje – šiurkštumas 1, clearcoat 0, zondas true",
-   "keys": [
-    "(E#) fl-epoxy-grey („Epoksidinės grindys – pilkos“): atspindžiai „high“ lygyje – šiurkštum"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "2a": {
    "s": "žalia",
@@ -230,14 +229,13 @@
   },
   "g": {
    "s": "raudona",
-   "why": "dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje); po pataisos: --write ir išimti iš KNOWN_BAD · dviaukstis-180-treciu: vaizdo dydis pasikeitė (480×279 ≠ 480×270) · klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis ",
+   "why": "dviaukstis-180-virsus: skiriasi 42.36 % taškų (≤ 4 %), vidutiniškai 49.82 (≤ 6) · dviaukstis-180-pietryciai: skiriasi 5.35 % taškų (≤ 4 %), vidutiniškai 5.53 (≤ 6) · dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduj",
    "keys": [
+    "dviaukstis-#-virsus: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
+    "dviaukstis-#-pietryciai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "dviaukstis-#-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kė",
-    "dviaukstis-#-treciu: vaizdo dydis pasikeitė (#×# ≠ #×#)",
     "klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsake",
-    "klasika-mansarda-pirmu: vaizdo dydis pasikeitė (#×# ≠ #×#)",
-    "klasika-mansarda-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsak",
-    "klasika-mansarda-treciu: vaizdo dydis pasikeitė (#×# ≠ #×#)"
+    "klasika-mansarda-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsak"
    ]
   }
  }
