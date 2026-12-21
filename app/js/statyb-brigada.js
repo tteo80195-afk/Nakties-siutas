@@ -67,11 +67,65 @@
     lens.slice().sort((a, b) => b - a).forEach((L) => { let b = bins.find((q) => q.left >= L - 1e-9); if (!b) { b = { left: stock, pieces: [] }; bins.push(b); } b.pieces.push(L); b.left = Math.round((b.left - L) * 1e6) / 1e6; });
     return bins;
   }
+  /** MEDINĖS PERDANGŲ SIJOS (PER-02): išdėstymas pagal perdangų taisyklę – prielaida. Kiekvienam laukui tarp atramų (N.Core.Structure.spanAt: laikančios
+      sienos ir sijos) sijos klojamos trumpesne kryptimi kas „step“ cm; skerspjūvis 50 × h, h – mažiausias lentelės (N.STRUCT_RULES.slab.rows, PER-02)
+      aukštis, kurio tarpatramis ≥ lauko tarpatramio, bet ne mažesnis už projekto perdangos konstrukcinį storį; ilgis = tarpatramis + 2 × atrama.
+      → { bays: [{ li, kind, span (m), other (m), n, len (m), b, h, need (mm) | null, over, src }], step, bearing, src } */
+  function joists(p) {
+    const CS = N.Core && N.Core.Structure, RU = N.STRUCT_RULES || {}, out = { bays: [], step: 40, bearing: 15, b: 50, src: '' };
+    if (!CS || !CS.spanAt || !CS.slabsD) return out;
+    let slabs = [];
+    try { slabs = CS.slabsD(p).filter((s) => s.code === 'PER-02'); } catch (e) { slabs = []; }
+    const rows = ((RU.slab || {}).rows || []).filter((r) => r.type === 'PER-02').sort((a, c) => a.tMm - c.tMm);
+    out.src = String((rows[0] || {}).src || '').replace(/TODO-patikrinti:?\s*/g, 'prielaida – tikslinama: ');
+    const m = /kas (\d+) cm/.exec((rows[0] || {}).name || ''); if (m) out.step = +m[1];
+    slabs.forEach((sl) => {
+      const polys = (p.rooms || []).filter((r) => r.level === sl.li && !(N.isOutdoor && N.isOutdoor(r)) && r.pts && r.pts.length >= 3).map((r) => r.pts);
+      if (!polys.length) return;
+      const xs = [], ys = []; polys.forEach((q) => q.forEach((v) => { xs.push(v[0]); ys.push(v[1]); }));
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), bays = new Map(), G = N.G;
+      for (let x = x0 + 50; x < x1; x += 100) for (let y = y0 + 50; y < y1; y += 100) {
+        if (!polys.some((q) => G.inPoly([x, y], q))) continue;
+        let g = null;
+        try { g = CS.spanAt(p, sl.li, [x, y]); } catch (e) { g = null; }
+        if (!g || !isFinite(g.span) || !(g.span > 30)) continue;
+        const key = g.axis + '|' + ((g.lo && g.lo.s && g.lo.s.id) || '') + '|' + ((g.hi && g.hi.s && g.hi.s.id) || '') + '|' + Math.round(g.span / 10);
+        const c = g.axis === 0 ? y : x, bq = bays.get(key) || { axis: g.axis, span: g.span, lo: c, hi: c, other: 0 };
+        bq.span = Math.max(bq.span, g.span); bq.lo = Math.min(bq.lo, c); bq.hi = Math.max(bq.hi, c); if (isFinite(g.other)) bq.other = Math.max(bq.other, g.other); bays.set(key, bq);
+      }
+      [...bays.values()].forEach((bq) => {
+        // lauko ilgis statmenai sijoms: laisvas atstumas tarp atramų (spanAt „other“), jei žinomas; kitaip – pagal bandymo taškus
+        const other = Math.min(bq.other > 0 ? bq.other : Infinity, bq.hi - bq.lo + 100), need = rows.find((r) => bq.span <= r.maxSpanCm + 0.5) || null, top = rows[rows.length - 1];
+        const h = need ? need.tMm : top ? top.tMm : sl.tMm;
+        out.bays.push({ li: sl.li, kind: sl.kind, span: bq.span / 100, other: other / 100, n: Math.floor(other / out.step + 1e-6) + 1, len: (bq.span + 2 * out.bearing) / 100, b: out.b, h, need: need ? need.tMm : null, over: !need, thin: sl.tMm < h - 0.5, max: top ? top.maxSpanCm / 100 : null, projT: sl.tMm });
+      });
+    });
+    out.bays.sort((a, c) => a.li - c.li || c.span - a.span);
+    out.n = out.bays.reduce((x, q) => x + q.n, 0);
+    out.m3 = out.bays.reduce((x, q) => x + (q.n * q.len * q.b * q.h) / 1e6, 0);
+    return out;
+  }
+  /** ILGOS GEGNĖS (pjovimo ilgis > ruošinio): alternatyvos su kainos skirtumu pagal KAINŲ įkainius (N.Core.PriceBook: STK-01 stogo mediena C24, SIJ-02 klijuota
+      mediena GL24h). Programa nesirenka – „pasirinkite su konstruktoriumi“. → { n, len, sec, vol, stock, alts: [{ id, name, delta (€ | null), detail }] } | null */
+  function longRafters(p) {
+    const C = cutList(p), L = C.timber.filter((g) => g.long && /egnė/.test(g.what));
+    if (!L.length) return null;
+    const PB = N.Core && N.Core.PriceBook, get = (c) => { try { return PB && PB.get ? PB.get(c) : null; } catch (e) { return null; } };
+    const stk = get('STK-01'), gl = get('SIJ-02'), vol = L.reduce((s, g) => { const [b, h] = g.sec.split('×').map((x) => +x); return s + (g.n * g.len * b * h) / 1e6; }, 0), n = L.reduce((s, g) => s + g.n, 0);
+    const lap = 1.0, volLap = L.reduce((s, g) => { const [b, h] = g.sec.split('×').map((x) => +x); return s + (g.n * lap * b * h) / 1e6; }, 0);
+    const glM3 = gl ? gl.m / 0.0504 : null; // SIJ-02 – už 1 m GL24h 140×360 (0,0504 m³/m), medžiagų dalis
+    return { n, lenMax: Math.max(...L.map((g) => g.len)), secs: [...new Set(L.map((g) => g.sec))], vol, stock: C.stock, lap,
+      alts: [
+        { id: 'special', name: 'Vientisa pjautinė mediena C24, specialaus ilgio', delta: 0, detail: `${n} vnt. ilgesnių nei ${fn(C.stock, 1)} m – užsakoma pagal ilgį; sąmatoje jau įskaičiuota tuo pačiu įkainiu${stk ? ` (${fn(stk.m + stk.d, 0)} €/m³)` : ''}, bet ilgos medienos kaina ir tiekimo terminas gali skirtis (prielaida – tikslinama)` },
+        { id: 'splice', name: `Standartinio ilgio (≤ ${fn(C.stock, 1)} m) dalys, sujungtos virš atramos`, delta: stk ? volLap * (stk.m + stk.d) : null, detail: `kiekviena gegnė iš dviejų dalių su ~${fn(lap, 1)} m užlaida virš gulekšnio ar laikančios sienos: papildomai ${fn(volLap, 2)} m³ medienos; reikalinga tarpinė atrama – gulekšnio ir statramsčių kaina į skirtumą neįskaičiuota (įkainio nėra)` },
+        { id: 'glulam', name: 'Klijuota mediena GL24h (arba LVL), to paties skerspjūvio', delta: stk && glM3 ? vol * (glM3 - stk.m) : null, detail: `${fn(vol, 2)} m³: klijuotos medienos medžiaga ~${glM3 ? fn(glM3, 0) : '—'} €/m³ vietoje ${stk ? fn(stk.m, 0) : '—'} €/m³ (darbas tas pats); LVL įkainio programoje nėra – orientuotis į klijuotos medienos kainą (prielaida – tikslinama)` },
+      ], advice: 'Pasirinkite su konstruktoriumi: nuo sprendimo priklauso gegnių skerspjūvis, mazgai ir atramos.' };
+  }
   function cutList(p) {
     const C = cutOf(p), out = { stock: C.stock, allow: C.allow, stocks: STOCKS, timber: [], steel: [], notes: [] };
     let st = null;
     try { st = N.RoofGeo && N.RoofGeo.structure ? N.RoofGeo.structure(p) : null; } catch (e) { st = null; }
-    const add = (what, sec, lenM, angle, n) => { const L = Math.ceil((lenM * 100 + C.allow) - 1e-6) / 100; let g = out.timber.find((q) => q.what === what && q.sec === sec && Math.abs(q.len - L) < 1e-9 && q.angle === angle); if (!g) { g = { what, sec, len: L, net: Math.round(lenM * 1000) / 1000, angle, n: 0 }; out.timber.push(g); } g.n += n || 1; };
+    const add = (what, sec, lenM, angle, n) => { const L = Math.ceil((lenM * 100 + C.allow) - 1e-6) / 100; let g = out.timber.find((q) => q.what === what && q.sec === sec && Math.abs(q.len - L) < 1e-9 && q.angle === angle); if (!g) { g = { what, sec, len: L, net: Math.round(lenM * 1000) / 1000, angle, n: 0 }; out.timber.push(g); } g.n += n || 1; return g; };
     if (st) (st.roofs || []).forEach((r) => {
       (r.faces || []).forEach((f) => (f.rafters || []).forEach((q) => add('Gegnė', r.sec.name, q.len / 100, Math.round(f.pitch), 1)));
       const len3 = (sg) => Math.hypot(sg.a[0] - sg.b[0], sg.a[1] - sg.b[1], (sg.a[2] || 0) - (sg.b[2] || 0)) / 100; // briaunų ir slėnių atkarpos – 3D taškai cm
@@ -81,8 +135,13 @@
     sup.filter((x) => x.kind === 'beam').forEach((x) => { const row = CS && CS.beamRow ? CS.beamRow(x) || {} : {}, L = Math.hypot(x.a[0] - x.b[0], x.a[1] - x.b[1]) / 100; if (row.mat === 'glulam' || /^GL/.test(x.product || '')) add('Klijuotos medienos sija ' + (x.product || ''), (row.bMm || '') + '×' + (row.hMm || ''), L, null, 1); else out.steel.push({ what: row.name || 'Plieninė sija ' + x.product, product: x.product, len: Math.round(L * 100) / 100, n: 1, note: `atrama kiekviename gale ≥ ${bear} cm` }); });
     sup.filter((x) => x.kind === 'column').forEach((x) => { const row = CS && CS.colRow ? CS.colRow(x) || {} : {}, lv = (N.getLevel && N.getLevel(p, x.level)) || { height: 280 }; const g = out.steel.find((q) => q.product === x.product && q.col); if (g) g.n++; else out.steel.push({ what: row.name || 'Kolona ' + x.product, product: x.product, len: Math.round(lv.height) / 100, n: 1, col: true, note: 'ilgis = aukšto aukštis; tikslinti pagal sijos apačią' }); });
     try { (CS && CS.bigOpenings ? CS.bigOpenings(p) : []).forEach((q) => { const pr = (q.own || q.heb || {}).id; if (pr) out.steel.push({ what: 'Plieninė sąrama ' + pr, product: pr, len: Math.round(q.L) / 100, n: 1, note: `angos plotis ${fn(q.o.w / 100, 2)} m` }); }); } catch (e) { /* sąramų nėra */ }
+    // medinės perdangų sijos (PER-02) – išdėstymas pagal perdangų taisyklę (prielaida)
+    const J = joists(p);
+    out.joists = J;
+    J.bays.forEach((q) => { const lv = N.levelName ? N.levelName(q.li).toLowerCase() : q.li + ' a.'; const g = add('Perdangos sija (virš ' + lv + ')', q.b + '×' + q.h, q.len, null, q.n); g.joist = true; g.over = g.over || q.over; g.thin = g.thin || q.thin; g.span = q.span; });
     out.timber.sort((a, b) => a.what.localeCompare(b.what, 'lt') || a.sec.localeCompare(b.sec) || b.len - a.len);
     out.timber.forEach((g, i) => { g.pos = i + 1; g.long = g.len > C.stock + 1e-9; });
+    out.timber.filter((g) => !g.joist).forEach((g) => { g.joist = false; });
     // ruošiniai pagal skerspjūvį
     out.stockList = [];
     [...new Set(out.timber.map((g) => g.sec))].forEach((sec) => {
@@ -93,7 +152,7 @@
     });
     out.sum = { pieces: out.timber.reduce((s, g) => s + g.n, 0), m: out.timber.reduce((s, g) => s + g.n * g.len, 0), net: out.timber.reduce((s, g) => s + g.n * g.net, 0), stockPieces: out.stockList.reduce((s, x) => s + x.n, 0), m3: out.stockList.reduce((s, x) => s + x.m3, 0), special: out.timber.filter((g) => g.long).reduce((s, g) => s + g.n, 0) };
     if (!out.timber.length) out.notes.push('Medinių gegnių ir sijų projekte nėra (plokščias stogas arba gelžbetoninės konstrukcijos).');
-    if ((p.exterior || {}).slabType === 'PER-02') out.notes.push('Medinės perdangos sijos (C24 kas 40 cm) į pjovimo sąrašą neįtrauktos – jų išdėstymą nustato konstruktorius.');
+    if (J.bays.length) out.notes.push(`Perdangos sijos C24 kas ${J.step} cm – išdėstymas pagal perdangų taisyklę (prielaida): skerspjūvis ${J.b} × h pagal lauko tarpatramį, ilgis = tarpatramis + 2 × ${J.bearing} cm atrama; šaltinis: ${J.src.replace(/^prielaida – tikslinama: /, '')}. Reikia konstruktoriaus skaičiavimo.` + (J.bays.some((q) => q.over) ? ` Yra laukų, kurių tarpatramis viršija lentelės ribą ${fn(J.bays[0].max, 1)} m – ten reikia tarpinės atramos (žr. „Laikantys elementai“).` : ''));
     return out;
   }
   function setCut(p, o) {
@@ -106,10 +165,13 @@
   }
   function cutCSV(p) {
     const C = cutList(p), rows = [['Poz.', 'Detalė', 'Skerspjūvis, mm', 'Pjovimo ilgis, m', 'Ilgis be užlaidos, m', 'Kiekis, vnt', 'Galų pjovimo kampas, °', 'Pastaba']];
-    C.timber.forEach((g) => rows.push([g.pos, g.what, g.sec, fn(g.len, 2), fn(g.net, 3), g.n, g.angle != null ? g.angle : '', g.long ? `ilgesnė už ${fn(C.stock, 1)} m ruošinį – specialus ilgis arba sudūrimas (sprendžia konstruktorius)` : '']));
+    C.timber.forEach((g) => rows.push([g.pos, g.what, g.sec, fn(g.len, 2), fn(g.net, 3), g.n, g.angle != null ? g.angle : '', g.over ? 'tarpatramis viršija lentelės ribą – reikia tarpinės atramos (konstruktorius)' : g.long ? `ilgesnė už ${fn(C.stock, 1)} m ruošinį – specialus ilgis arba sudūrimas (sprendžia konstruktorius)` : g.joist ? `tarpatramis ${fn(g.span, 2)} m; išdėstymas – prielaida${g.thin ? '; aukštesnė už projekto perdangos konstrukcinį storį' : ''}` : '']));
     rows.push([]);
     rows.push(['Ruošiniai', 'Skerspjūvis, mm', 'Ruošinio ilgis, m', 'Ruošinių, vnt', 'Iš viso, m', 'Tūris, m³', 'Atraižos, %', 'Specialaus ilgio']);
     C.stockList.forEach((x) => rows.push(['Ruošiniai', x.sec, fn(x.stock, 1), x.n, fn(x.m, 1), fn(x.m3, 2), fn(x.waste * 100, 0), x.special.map((q) => `${q.n} × ${fn(q.len, 2)} m`).join(', ')]));
+    const LR = longRafters(p);
+    // dokumentuose brigadai kainų nėra – alternatyvos be kainos skirtumo (jis rodomas statybininko lange)
+    if (LR) { rows.push([]); rows.push(['Ilgos gegnės', `Alternatyvos (${LR.n} vnt. ilgesnės už ${fn(LR.stock, 1)} m ruošinį)`]); LR.alts.forEach((x) => rows.push(['Ilgos gegnės', x.name])); rows.push(['Ilgos gegnės', LR.advice]); }
     if (C.steel.length) { rows.push([]); rows.push(['Plienas', 'Elementas', 'Profilis', 'Ilgis, m', '', 'Kiekis, vnt', '', 'Pastaba']); C.steel.forEach((x) => rows.push(['Plienas', x.what, x.product, fn(x.len, 2), '', x.n, '', x.note || ''])); }
     rows.push([]);
     rows.push([`Pjovimo ilgis = ilgis pagal stogo modelį + ${fn(C.allow, 0)} cm užlaida galams. Ruošiniai – standartinio ${fn(C.stock, 1)} m ilgio (prielaida). Preliminaru – matmenis ir mazgus tikslina konstruktorius; prieš pjaunant pamatuoti vietoje.`]);
@@ -159,10 +221,13 @@
     {
       const t = 'Pjovimo sąrašas: gegnės ir sijos', sub = `Pjovimo ilgis = ilgis pagal modelį + ${fn(C.allow, 0)} cm užlaida; ruošiniai ${fn(C.stock, 1)} m. Preliminaru – matmenis tikslina konstruktorius, prieš pjaunant pamatuoti vietoje.`;
       head(t, sub, [['Poz.', 0], ['Detalė', 14], ['Skerspjūvis, mm', 92], ['Pjovimo ilgis, m', 128], ['Vnt.', 162], ['Galų kampas', 180], ['Pastaba', 206]]);
-      C.timber.forEach((g) => row(t, sub, [String(g.pos), g.what, g.sec, fn(g.len, 2), String(g.n), g.angle != null ? g.angle + '°' : '', g.long ? 'specialus ilgis' : '']));
+      C.timber.forEach((g) => row(t, sub, [String(g.pos), g.what, g.sec, fn(g.len, 2), String(g.n), g.angle != null ? g.angle + '°' : '', g.over ? 'per didelis tarpatramis' : g.long ? 'specialus ilgis' : g.joist ? 'išdėstymas - prielaida' : '']));
       if (!C.timber.length) row(t, sub, ['', C.notes[0] || 'Medinių detalių nėra.']);
       y += 3; row(t, sub, ['', 'Ruošiniai užsakymui'], true);
       C.stockList.forEach((x) => row(t, sub, ['', `${x.sec} mm: ` + [x.n ? `${x.n} vnt. po ${fn(x.stock, 1)} m (${fn(x.m3, 2)} m³), atraižos ${fn(x.waste * 100, 0)} %` : '', x.special.length ? 'specialaus ilgio – ' + x.special.map((q) => `${q.n} vnt. po ${fn(q.len, 2)} m`).join(', ') : ''].filter(Boolean).join('; ')]));
+      const LR = longRafters(p);
+      if (LR) { y += 3; row(t, sub, ['', `Ilgos gegnės (${LR.n} vnt. > ${fn(LR.stock, 1)} m) - alternatyvos; pasirinkite su konstruktoriumi`], true); LR.alts.forEach((x) => row(t, sub, ['', '- ' + x.name])); }
+      C.notes.forEach((nt) => { doc.splitTextToSize(lt(nt), 265).slice(0, 3).forEach((ln2) => row(t, sub, ['', ln2])); });
       if (C.steel.length) { y += 3; row(t, sub, ['', 'Plieno elementai'], true); C.steel.forEach((x) => row(t, sub, ['', x.what, x.product, fn(x.len, 2), String(x.n), '', x.note || ''])); }
     }
     // 3) darbų žiniaraštis
@@ -201,8 +266,14 @@
     crewPdf.last = { pages: total, sections: n };
     return doc.output('blob');
   }
-  Object.assign(S, { orderList, setReserve, orderCSV, cutList, setCut, cutCSV, pack1d, workSheet, workCSV, crewPdfPages, crewPdf });
+  Object.assign(S, { orderList, setReserve, orderCSV, cutList, setCut, cutCSV, pack1d, joists, longRafters, workSheet, workCSV, crewPdfPages, crewPdf });
 
+  const eurS = (v) => (v == null ? '<span title="Įkainio programoje nėra – prielaida – tikslinama">neįkainota</span>' : (v >= 0 ? '+' : '−') + (N.fmtMoney ? N.fmtMoney(Math.abs(v)) : Math.round(Math.abs(v)) + ' €'));
+  /** Ilgų gegnių alternatyvų lentelė (skirtukai „Brigadai“ ir „Stogas“). */
+  function longHtml(LR) {
+    return `<h3 data-long>Ilgos gegnės: ${LR.n} vnt. ilgesnės už ${fn(LR.stock, 1)} m ruošinį (iki ${fn(LR.lenMax, 2)} m)</h3><table data-long-alts><thead><tr><th>Alternatyva</th><th class="n">Kainos skirtumas</th><th>Paaiškinimas</th></tr></thead><tbody>${LR.alts.map((x) => `<tr data-alt="${x.id}"><td>${esc(x.name)}</td><td class="n">${x.delta === 0 ? '0 €' : eurS(x.delta)}</td><td class="mu">${esc(x.detail)}</td></tr>`).join('')}</tbody></table><p><span class="st-flag">pasirinkite su konstruktoriumi</span> <span class="mu">${esc(LR.advice)} Kainos skirtumai – pagal sąmatos įkainius (stogo mediena C24, klijuota mediena GL24h), orientaciniai.</span></p>`;
+  }
+  S.longHtml = longHtml;
   /* ---------- skirtukas „Brigadai“ ---------- */
   if (S.tab) S.tab({ id: 'crew', name: 'Brigadai', html(p) {
     const O = orderList(p), C = cutList(p), Wk = workSheet(p);
@@ -215,9 +286,11 @@
         <table><thead><tr><th>Medžiaga</th><th class="n">Pagal normas</th><th class="n">Atsarga</th><th class="n">Užsakyti</th><th>Pakuotės</th></tr></thead><tbody>${g.rows.map((r) => `<tr><td>${esc(r.name)}</td><td class="n">${fn(r.need, r.need >= 100 ? 0 : 2)} ${esc(r.unit)}</td><td class="n">${r.noRes ? '<span class="mu" title="Užsakoma tiksliu kiekiu">—</span>' : fn(r.pct, r.pct % 1 ? 1 : 0) + ' %'}</td><td class="n"><b>${fn(r.order, r.order % 1 ? 1 : 0)} ${esc(r.unit)}</b></td><td class="mu">${esc(r.pack)}</td></tr>`).join('')}</tbody></table></details>`; });
     }
     h += `<h3>2. Pjovimo sąrašas: gegnės ir sijos</h3><div class="g2" style="max-width:520px"><label class="f">Ruošinio ilgis, m<select data-sx="stock">${C.stocks.map((x) => `<option value="${x}"${x === C.stock ? ' selected' : ''}>${fn(x, 1)}</option>`).join('')}</select></label><label class="f">Užlaida galams, cm<input type="text" inputmode="decimal" data-sx="allow" value="${fn(C.allow, 0)}"></label></div>`;
-    if (C.timber.length) h += `<table data-cut><thead><tr><th>Poz.</th><th>Detalė</th><th>Skerspjūvis, mm</th><th class="n">Pjovimo ilgis, m</th><th class="n">Vnt.</th><th class="n">Galų kampas</th><th>Pastaba</th></tr></thead><tbody>${C.timber.map((g) => `<tr><td>${g.pos}</td><td>${esc(g.what)}</td><td>${esc(g.sec)}</td><td class="n">${fn(g.len, 2)}</td><td class="n">${g.n}</td><td class="n">${g.angle != null ? g.angle + '°' : '—'}</td><td>${g.long ? '<span class="st-flag bad">specialus ilgis – sprendžia konstruktorius</span>' : ''}</td></tr>`).join('')}</tbody>
+    if (C.timber.length) h += `<table data-cut><thead><tr><th>Poz.</th><th>Detalė</th><th>Skerspjūvis, mm</th><th class="n">Pjovimo ilgis, m</th><th class="n">Vnt.</th><th class="n">Galų kampas</th><th>Pastaba</th></tr></thead><tbody>${C.timber.map((g) => `<tr><td>${g.pos}</td><td>${esc(g.what)}</td><td>${esc(g.sec)}</td><td class="n">${fn(g.len, 2)}</td><td class="n">${g.n}</td><td class="n">${g.angle != null ? g.angle + '°' : '—'}</td><td>${g.over ? '<span class="st-flag bad">tarpatramis per didelis – reikia tarpinės atramos</span>' : g.long ? '<span class="st-flag bad">specialus ilgis – žr. alternatyvas</span>' : g.joist ? `<span class="mu">tarpatramis ${fn(g.span, 2)} m${g.thin ? '; aukštesnė už projekto perdangos storį' : ''}</span> <span class="st-flag">prielaida</span>` : ''}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td></td><td><b>Iš viso</b></td><td></td><td class="n">${fn(C.sum.m, 1)}</td><td class="n">${C.sum.pieces}</td><td></td><td></td></tr></tfoot></table>
       <table data-stock><thead><tr><th>Ruošiniai užsakymui</th><th class="n">Vnt.</th><th class="n">Iš viso, m</th><th class="n">Tūris, m³</th><th class="n">Atraižos</th><th>Specialaus ilgio</th></tr></thead><tbody>${C.stockList.map((x) => `<tr><td>${esc(x.sec)} mm po ${fn(x.stock, 1)} m</td><td class="n">${x.n}</td><td class="n">${fn(x.m, 1)}</td><td class="n">${fn(x.m3, 2)}</td><td class="n">${fn(x.waste * 100, 0)} %</td><td class="mu">${x.special.map((q) => `${q.n} × ${fn(q.len, 2)} m`).join(', ')}</td></tr>`).join('')}</tbody></table>`;
+    const LR = longRafters(p);
+    if (LR) h += longHtml(LR);
     if (C.steel.length) h += `<table data-steel><thead><tr><th>Plieno elementas</th><th>Profilis</th><th class="n">Ilgis, m</th><th class="n">Vnt.</th><th>Pastaba</th></tr></thead><tbody>${C.steel.map((x) => `<tr><td>${esc(x.what)}</td><td>${esc(x.product || '')}</td><td class="n">${fn(x.len, 2)}</td><td class="n">${x.n}</td><td class="mu">${esc(x.note || '')}</td></tr>`).join('')}</tbody></table>`;
     h += `<p class="mu">${C.notes.map(esc).join(' ')} Pjovimo ilgis = ilgis pagal stogo modelį + užlaida; ruošinių skaičius – detales dedant nuo ilgiausios. Preliminaru – reikia konstruktoriaus skaičiavimo.</p>`;
     if (Wk) {
