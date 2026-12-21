@@ -18,11 +18,11 @@
   function noGrass(p, view) {
     const D = N.Core && N.Core.site ? (() => { try { return N.Core.site.derive(p); } catch (e) { return null; } })() : null;
     const polys = ((view.env && view.env.keep) || []).slice();
-    p.levels.forEach((l) => { if (l.idx <= 0) N.levelPolys(p, l.idx).forEach((q) => polys.push({ pts: q, pad: 45 })); });
-    p.rooms.forEach((r) => { if (N.isOutdoor && N.isOutdoor(r) && r.type !== 'lawn' && r.pts && r.pts.length >= 3) polys.push({ pts: r.pts, pad: 12 }); });
+    p.levels.forEach((l) => { if (l.idx <= 0) N.levelPolys(p, l.idx).forEach((q) => polys.push({ pts: q, pad: 55 })); });
+    p.rooms.forEach((r) => { if (N.isOutdoor && N.isOutdoor(r) && r.type !== 'lawn' && r.pts && r.pts.length >= 3) polys.push({ pts: r.pts, pad: 22 }); });
     ((D && D.objs) || []).forEach((o) => {
-      if (['paving', 'deck', 'pool', 'pond', 'bed', 'wall'].includes(o.kind) && o.geom && o.geom.pts && o.geom.pts.length >= 3) polys.push({ pts: o.geom.pts, pad: 8 });
-      else if ((o.kind === 'path' || o.kind === 'ramp') && o.geom && o.geom.pts && o.geom.pts.length >= 2) { try { polys.push({ pts: N.Core.site.stripPoly(o.geom.pts, ((o.cfg && o.cfg.w) || (o.kind === 'ramp' ? 300 : 100)) + 8), pad: 4 }); } catch (e) { /* */ } }
+      if (['paving', 'deck', 'pool', 'pond', 'bed', 'wall'].includes(o.kind) && o.geom && o.geom.pts && o.geom.pts.length >= 3) polys.push({ pts: o.geom.pts, pad: 18 });
+      else if ((o.kind === 'path' || o.kind === 'ramp') && o.geom && o.geom.pts && o.geom.pts.length >= 2) { try { polys.push({ pts: N.Core.site.stripPoly(o.geom.pts, ((o.cfg && o.cfg.w) || (o.kind === 'ramp' ? 300 : 100)) + 8), pad: 16 }); } catch (e) { /* */ } }
     });
     (p.ramps || []).forEach((r) => { try { const NV = N.Nuovaza, ax = r.pts && r.pts.length >= 2 ? r.pts : NV.path(r), h = (r.width || 300) / 2 + 30; polys.push({ pts: NV.offset(ax, h).concat(NV.offset(ax, -h).reverse()), pad: 30 }); } catch (e) { /* */ } });
     const boxes = polys.filter((q) => q.pts && q.pts.length >= 3).map((q) => ({ b: G.bbox(q.pts), q }));
@@ -38,7 +38,23 @@
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const x = x0 + i * step, y = y0 + j * step, z = ground(p, x, y), k = (j * nx + i) * 4;
       const sl = Math.abs(ground(p, x + 40, y) - z) + Math.abs(ground(p, x, y + 40) - z);
-      data[k] = z / 100; data[k + 1] = sl > 55 || bad(x, y) ? 0 : 1; data[k + 2] = 0; data[k + 3] = 1;
+      const b = bad(x, y);
+      data[k] = z / 100; data[k + 1] = sl > 55 || b ? 0 : 1; data[k + 2] = 1; data[k + 3] = b ? 1 : 0;
+    }
+    // B – aukščio daugiklis (kritikas 4c9a): nupjauta veja 3–5 cm prie namo, takų, terasos, įvažiavimo (≤ 3 m), sklype ~6–9 cm,
+    // aukštesnė žolė tik prie sklypo ribos (≤ 1,5 m) ir už sklypo. Atstumas iki kliūties – dviejų praėjimų chamfer (langeliais).
+    const INF = 1e9, dt = new Float32Array(nx * ny);
+    for (let i = 0; i < nx * ny; i++) dt[i] = data[i * 4 + 3] ? 0 : INF;
+    const rel = (i, j, di, dj, w) => { const a = j * nx + i, b2 = (j + dj) * nx + i + di; if (dt[b2] + w < dt[a]) dt[a] = dt[b2] + w; };
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (i > 0) rel(i, j, -1, 0, 1); if (j > 0) { rel(i, j, 0, -1, 1); if (i > 0) rel(i, j, -1, -1, 1.414); if (i < nx - 1) rel(i, j, 1, -1, 1.414); } }
+    for (let j = ny - 1; j >= 0; j--) for (let i = nx - 1; i >= 0; i--) { if (i < nx - 1) rel(i, j, 1, 0, 1); if (j < ny - 1) { rel(i, j, 0, 1, 1); if (i < nx - 1) rel(i, j, 1, 1, 1.414); if (i > 0) rel(i, j, -1, 1, 1.414); } }
+    const poly = N.sitePolygon(p), sm = (a, b2, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b2 - a))); return t * t * (3 - 2 * t); };
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = x0 + i * step, y = y0 + j * step, k = (j * nx + i) * 4, dObs = dt[j * nx + i] * step; // cm
+      let dEdge = 1e9; for (let e = 0; e < poly.length; e++) { const pr = G.proj(poly[e], poly[(e + 1) % poly.length], [x, y]); if (pr.d < dEdge) dEdge = pr.d; }
+      const inside = G.inPoly([x, y], poly);
+      const lawn = 0.16 + 0.1 * sm(300, 700, dObs); // 0,16 → 2,4–6 cm (stiebelis 15–37 cm × daugiklis); toliau – iki ~9 cm
+      data[k + 2] = inside ? lawn + (1 - lawn) * (1 - sm(40, 150, dEdge)) * sm(250, 450, dObs) : Math.max(lawn, sm(0, 250, dEdge) * sm(150, 500, dObs));
     }
     const tex = new T.DataTexture(data, nx, ny, T.RGBAFormat, T.FloatType);
     tex.minFilter = tex.magFilter = T.NearestFilter; tex.needsUpdate = true;
@@ -97,12 +113,13 @@
           float dist = length(wp - uCam.xz);
           vec4 mp = gm(wp);
           float gpat = gn(wp * 0.11) * 0.7 + gn(wp * 0.37) * 0.3;
-          float s = (1.0 - smoothstep(uR * 0.35, uR, dist)) * smoothstep(0.75, 0.98, mp.g) * (0.55 + 0.75 * h3) * (0.7 + 0.6 * gpat);
+          float s = (1.0 - smoothstep(uR * 0.35, uR, dist)) * smoothstep(0.985, 1.0, mp.g) * (0.55 + 0.75 * h3) * (0.7 + 0.6 * gpat);
           float an = h4 * 6.2831, ca = cos(an), sa = sin(an);
-          vec3 lp = position * vec3(1.0, s, 1.0);
+          float hb = clamp(mp.b, 0.1, 1.0);
+          vec3 lp = position * vec3(0.4 + 0.6 * hb, s * hb, 0.4 + 0.6 * hb); // trumpa veja – stiebeliai nelinksta ant takų
           lp.xz *= step(0.02, s);
           lp = vec3(ca * lp.x - sa * lp.z, lp.y, sa * lp.x + ca * lp.z);
-          float bend = uv.y * uv.y * s;
+          float bend = uv.y * uv.y * s * hb;
           lp.x += uWind * (sin(uT * 1.7 + wp.x * 0.31 + wp.y * 0.17) * 0.6 + sin(uT * 3.3 + wp.x * 1.3) * 0.25) * 0.14 * bend;
           lp.z += uWind * (cos(uT * 1.3 + wp.y * 0.27) * 0.4) * 0.1 * bend;
           vec3 transformed = vec3(wp.x, mp.r - 0.01, wp.y) + lp;
