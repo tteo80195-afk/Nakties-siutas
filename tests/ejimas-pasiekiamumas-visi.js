@@ -12,6 +12,8 @@ if (process.argv[2] === '--sujungti') {
   const n = +process.argv[3] || 2, res = [];
   for (let i = 0; i < n; i++) res.push(...JSON.parse(fs.readFileSync(shard(i), 'utf8')));
   res.sort((a, b) => a.idx - b.idx);
+  // senesni įrašai be priežasties (ankstyvas išėjimas) – priežastis pagal aprašą
+  for (const q of res) for (const r of q.rooms || []) if (!r.ok && !r.cause) { r.cause = /lauko durų/.test(r.why) ? 'nėra lauko durų' : 'planas'; r.owner = 'P'; }
   const ok = res.filter((q) => !q.error), rooms = ok.flatMap((q) => q.rooms.map((r) => ({ ...r, tpl: q.id })));
   const bad = rooms.filter((r) => !r.ok), tplBad = ok.filter((q) => q.rooms.some((r) => !r.ok) || q.life.some((r) => !r.ok));
   const by = {}, own = {};
@@ -22,14 +24,14 @@ if (process.argv[2] === '--sujungti') {
     '- **baldas užstoja** – be to vieno baldo pasiekiama (→ Interjeras, autofurnish); „keli baldai“ – tik be visų;',
     '- **laiptai** – kelią (koridorių, duris) užstoja laiptų plotas; **laiptų pabaiga** – nepasiekiama laiptų apačia ar viršus (→ P);',
     '- **nėra durų**, **durys per siauros** (< 70 cm), **planas** – ir be baldų nėra kelio (→ P);',
-    '- **ieškiklis** – platyn (15 cm, `_collide`) pasiekiama, o maršrutu – ne (→ ĖJIMAS / P ieškiklis).', '',
+    '- **ieškiklis** – platyn (15 cm, `_collide`) pasiekiama, o maršrutu – ne (→ ĖJIMAS / P ieškiklis); **nėra lauko durų** – šablone nėra įėjimo (→ P).', 'Laiptai: dažniausiai durys į laiptų angą (2 a. – anga su turėklu prieš duris) arba U laiptai užima visą koridorių; „kelią užstoja laiptai“ – per laiptų plotą būtų pasiekiama.', '',
     `Šablonų: ${ok.length} (klaidų atidarant: ${res.length - ok.length}); kambarių: ${rooms.length - bad.length}/${rooms.length} pasiekiami; šablonų su nepasiekiamais: ${tplBad.length}; gyventojų rato maršrutų: ${lifeN - lifeB}/${lifeN}.`, '',
     'Priežastys: ' + (Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ') || '–') + '. Kam: ' + (Object.entries(own).map(([k, v]) => `${k} ${v}`).join(', ') || '–') + '.', '',
     '| Šablonas | Nepasiekiami kambariai | Priežastis | Kam |', '|---|---|---|---|'];
   for (const q of res) {
     if (q.error) { md.push(`| ${q.id} | – | atidaryti nepavyko: ${q.error} | ? |`); continue; }
-    for (const r of q.rooms.filter((x) => !x.ok)) md.push(`| ${q.id} | ${r.name} (${r.level + 1} a.) | ${r.cause || 'kita'}${r.item ? ': ' + r.item.name + ' (' + r.item.cat + ' @ ' + r.item.at.join(', ') + ')' : ''} – ${r.why} | ${r.owner || '?'} |`);
-    for (const r of q.life.filter((x) => !x.ok)) md.push(`| ${q.id} | gyventojų ratas: ${r.who} ${r.from} → ${r.to} | ${r.why} | ĖJIMAS |`);
+    for (const r of q.rooms.filter((x) => !x.ok)) md.push(`| ${q.id} | ${r.name} (${r.level + 1} a.) | ${r.cause || 'kita'}${r.item ? ': ' + r.item.name + ' (' + (r.item.cat || r.item.id) + (r.item.at ? ' @ ' + r.item.at.join(', ') : '') + ')' : ''} – ${r.why} | ${r.owner || '?'} |`);
+    for (const r of q.life.filter((x) => !x.ok)) md.push(`| ${q.id} | gyventojų ratas: ${r.who} ${r.from} → ${r.to} | ${r.why} | ${q.rooms.some((x) => !x.ok) ? 'žr. kambarius' : 'ĖJIMAS'} |`);
   }
   md.push('', `Visi kiti šablonai (${ok.length - tplBad.length}) – visi kambariai ir gyventojų ratas pasiekiami.`);
   fs.writeFileSync(MD, md.join('\n') + '\n');

@@ -18222,7 +18222,15 @@ function isoMetal(color, o) {
       const path = N.stairWorldPath(it);
       if (!path || path.length < 2) continue;
       const n = path.length, u0 = dir(path[0], path[1]), u1 = dir(path[n - 2], path[n - 1]);
-      const bot = [path[0][0] - u0[0] * 45, path[0][1] - u0[1] * 45], top = [path[n - 1][0] + u1[0] * 45, path[n - 1][1] + u1[1] * 45];
+      // išlipimo / įlipimo vieta: tiesiai už laiptų, o jei ten siena (laiptai iki sienos) – į šoną nuo kraštinės pakopos
+      const dd = N.itemDims(it), hw = Math.min(dd.w, dd.d) / 2;
+      const spot = (end, u, sg, li) => {
+        const c = [[end[0] + sg * u[0] * 45, end[1] + sg * u[1] * 45]];
+        for (const back of [30, 60]) for (const sd of [1, -1]) c.push([end[0] - sg * u[0] * back - u[1] * sd * (hw + 40), end[1] - sg * u[1] * back + u[0] * sd * (hw + 40)]);
+        c.push([end[0] + sg * u[0] * 70, end[1] + sg * u[1] * 70]);
+        return c.find((q) => freeAt(v, q, li)) || c[0];
+      };
+      const bot = spot(path[0], u0, -1, lo), top = spot(path[n - 1], u1, 1, lo + 1);
       (best = best || []).push({ it, lo, hi: lo + 1, path, bot, top });
     }
     return best; // visi laiptai (dvibutis – kiekvienas butas savo)
@@ -18813,11 +18821,11 @@ function isoMetal(color, o) {
       if (skip(r)) { skipped++; continue; }
       const nm = r.name || (N.ROOM_TYPES[r.type] || {}).name || r.type, li = r.level || 0, area = Math.abs(r.pts.reduce((a, q, i) => { const b = r.pts[(i + 1) % r.pts.length]; return a + q[0] * b[1] - b[0] * q[1]; }, 0)) / 2e4;
       const row = { id: r.id, name: nm, type: r.type, level: li, area: +area.toFixed(1), ok: false, why: '', m: 0, blame: '' };
-      if (!start) { row.why = 'nėra lauko durų'; rooms.push(row); continue; }
+      if (!start) { row.why = 'nėra lauko durų (įėjimo)'; row.cause = 'nėra lauko durų'; row.owner = 'P'; rooms.push(row); continue; }
       const inStart = inPoly(start.q[0], start.q[1], r.pts) && li === 0;
       let q = roomPoint(v, r), qBare = null;
       if (!q) qBare = noFurn(() => roomPoint(v, r));
-      if (!q && !qBare) { row.why = 'kambaryje nėra vietos stovėti (≥ 56 cm)'; row.blame = 'planas'; rooms.push(row); continue; }
+      if (!q && !qBare) { row.why = 'kambaryje nėra vietos stovėti (≥ 56 cm)'; row.blame = 'planas'; row.cause = 'planas'; row.owner = 'P'; rooms.push(row); continue; }
       if (inStart) { row.ok = true; rooms.push(row); continue; }
       // nuo bet kurio įėjimo (dvibutis – kiekvienas butas pro savo duris)
       const tryAll = (pt) => { let last = null; for (const e of en) { const res = planLeg(v, e.q, 0, { level: li, stand: pt, name: nm }); if (res.wp) return { res, e }; last = res; } return { res: last || { err: 'nėra įėjimo' } }; };
@@ -18828,9 +18836,9 @@ function isoMetal(color, o) {
       } else row.why = 'kambarys užstatytas baldais';
       const bare = noFurn(() => tryAll(q || qBare).res);
       row.blame = bare.wp ? 'baldai' : 'planas';
-      if (!bare.wp && li === 0) { // be laiptų ploto – pasiekiama? (laiptai užstoja koridorių / duris)
+      if (!bare.wp) { // be laiptų ploto – pasiekiama? (laiptai užstoja koridorių / duris)
         NO_STAIRS = true;
-        try { if (noFurn(() => tryAll(q || qBare).res).wp) row.why = 'kelią užstoja laiptai (per laiptų plotą – pasiekiama)'; } finally { NO_STAIRS = false; }
+        try { if (noFurn(() => tryAll(q || qBare).res).wp) row.why = li > 0 ? 'durys / kelias virš laiptų angos (per laiptų plotą – pasiekiama)' : 'kelią užstoja laiptai (per laiptų plotą – pasiekiama)'; } finally { NO_STAIRS = false; }
       }
       try { diagnose(v, row, r, q || qBare, tryAll, noFurn, () => flood || (flood = floodOf(v, en))); } catch (e) { row.cause = row.cause || 'kita'; }
       rooms.push(row);
@@ -18839,6 +18847,7 @@ function isoMetal(color, o) {
     return { entry: start ? { door: start.id, garage: start.gate, at: start.q.map(Math.round) } : null, entries: en.length, rooms, skipped, life: life.routes, targets: life.targets };
   };
   E._planLeg = planLeg;
+  E._noStairs = (b) => { NO_STAIRS = !!b; };
   const segD = (q, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, t = clamp(((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2, 0, 1); return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); };
   /** Platyn (15 cm, 8 kryptys) 0 aukšte nuo įėjimų per _collide – kaip žmogus (be laiptų ploto); ar ieškiklis nerado to, kas pasiekiama. */
   function floodOf(v, en) {
@@ -18891,6 +18900,13 @@ function isoMetal(color, o) {
       let dmin = 1e9;
       for (let i = 0; i < r.pts.length; i++) dmin = Math.min(dmin, segD(c, r.pts[i], r.pts[(i + 1) % r.pts.length]));
       if (dmin < w.t / 2 + 12) doors.push(at.o);
+    }
+    // durys į laiptų angą (prie durų – laiptų plotas, kitame aukšte – anga su turėklu)
+    const sb = (v.wd.get(li) && v.wd.get(li).sboxes) || [];
+    const inSb = (q) => sb.some((b) => { const dx = q[0] - b.c[0], dy = q[1] - b.c[1], a = dx * b.u[0] + dy * b.u[1], c = -dx * b.u[1] + dy * b.u[0]; return Math.abs(a) < b.hw + 25 && Math.abs(c) < b.hd + 25; });
+    if (doors.length && doors.every((o) => { const at = g.openings.find((x) => x.o === o), w = at.wall, L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along];
+      return [1, -1].some((sg) => inSb([c[0] - u[1] * sg * (w.t / 2 + 20), c[1] + u[0] * sg * (w.t / 2 + 20)])); })) {
+      row.cause = 'laiptai'; row.owner = 'P'; row.why = li > 0 ? 'durys į laiptų angą' : 'durys į laiptų plotą'; return;
     }
     const open = p.rooms.some((o) => o !== r && (o.level || 0) === li && !N.isOutdoor(o) && o.pts && sharesOpenEdge(r, o));
     if (!doors.length && !open) { row.cause = 'nėra durų'; row.owner = 'P'; return; }
