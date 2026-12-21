@@ -4305,6 +4305,8 @@
   "Pasirinkta: {n}": "Selected: {n}",
   "Katalogo įkelti nepavyko. Patikrinkite ryšį ir pabandykite dar kartą.": "The catalogue could not be loaded. Check the connection and try again.",
   "Stogo danga": "Roof covering",
+  "simuliacijos išlaidos eurais; tikroji kaina – juostelėje „Kaina“.": "simulation costs in euros; the real price is in the “Price” bar.",
+  "biudžeto likutis": "budget left",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;
