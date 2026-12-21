@@ -1,0 +1,368 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "namas/data/katalogas/schema.json",
+ "title": "Produktų ir variantų katalogas (VARIANTAI)",
+ "description": "Failas data/katalogas/<kategorija>.json (importuota iš informatorių CSV, tools/variantai-import.js) arba <kategorija>-variantai.json (procedūriniai variantai, tools/variantai-gen.js). Vienas įrašas = vienas produktas arba vienas vizualus variantas. Kaina – tik iš šaltinio arba aiškiai pažymėta 'prielaida – tikslinama' (docs/KOMANDA.md 7 sk.). Parduotuvių nuotraukos ir aprašymai nekopijuojami: saugomas pavadinimas, matmenys, spalva, kaina, nuoroda, data.",
+ "type": "object",
+ "required": [
+  "versija",
+  "kategorija",
+  "irasai"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "versija": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "kategorija": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]+$"
+  },
+  "sugeneruota": {
+   "type": "string",
+   "description": "Importo data (YYYY-MM-DD); 90 d. senumo riba skaičiuojama nuo jos"
+  },
+  "irasai": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/irasas"
+   }
+  }
+ },
+ "$defs": {
+  "irasas": {
+   "type": "object",
+   "required": [
+    "id",
+    "kategorija",
+    "pavadinimas",
+    "kainosLygis",
+    "kaina",
+    "saltinis",
+    "vizualas"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^(PK|PV)-[A-Z]{3,4}-[0-9a-f]{8}$",
+     "description": "PK = parduotuvės produktas, PV = procedūrinis variantas; 8 hex = stabili maiša (kategorija + gamintojas + modelis + matmenys + šaltinis)"
+    },
+    "kategorija": {
+     "type": "string",
+     "enum": [
+      "langai",
+      "durys",
+      "stogai",
+      "fasadai",
+      "grindys",
+      "sienos",
+      "lubos",
+      "laiptai",
+      "turekliai",
+      "virtuves",
+      "vonios",
+      "sviestuvai",
+      "baldai",
+      "aplinka",
+      "dekoras",
+      "medziagos"
+     ]
+    },
+    "tipas": {
+     "type": "string",
+     "description": "Produkto tipas kategorijos viduje (pvz. „PVC langas“, „Parketlentė“)"
+    },
+    "gamintojas": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "serija": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "pavadinimas": {
+     "type": "string",
+     "minLength": 2
+    },
+    "matmenys": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "mm": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "minItems": 1,
+       "maxItems": 3,
+       "description": "Skaičiai kaip šaltinyje (tvarka ta pati kaip „raw“; ašys nurodomos tik jei šaltinis jas nurodo)"
+      },
+      "raw": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "raw"
+     ]
+    },
+    "variantai": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "spalvos": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "medziagos": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "kita": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "Kiti šaltinio parametrai (varstymas, klasė, kodas ir pan.)"
+      },
+      "parametrai": {
+       "type": "object",
+       "description": "Procedūrinio varianto ašys (profilis, padalijimas, atidarymas ir pan.)"
+      }
+     }
+    },
+    "kainosLygis": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 1,
+     "maximum": 3,
+     "description": "1 = ekonomiškas, 2 = vidutinis, 3 = premium (tercilės tos pačios kategorijos ir mato vieneto viduje; null – per mažai duomenų arba nėra kainos)"
+    },
+    "kaina": {
+     "type": "object",
+     "required": [
+      "tipas"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "eur": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0
+      },
+      "vienetas": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "tipas": {
+       "type": "string",
+       "enum": [
+        "rinka",
+        "prielaida",
+        "nera"
+       ],
+       "description": "rinka = parduotuvės kaina su PVM; prielaida = „prielaida – tikslinama“; nera = kainos šaltinyje nėra"
+      },
+      "pastaba": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "koef": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "description": "Bendras daugiklis (jei sudetis nenaudojama)"
+      },
+      "sudetis": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "object",
+        "required": [
+         "kodas",
+         "koef"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "kodas": {
+          "type": "string",
+          "description": "Kainyno (N.PRICES / core/pricebook.js, savininkas K) kodas"
+         },
+         "koef": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         }
+        }
+       },
+       "description": "Procedūriniams variantams: kaina = Σ kainyno (m + d) × koef; eur – importo momento nuotrauka"
+      }
+     }
+    },
+    "saltinis": {
+     "type": "object",
+     "required": [
+      "tipas"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "tipas": {
+       "type": "string",
+       "enum": [
+        "informatorius",
+        "procedurinis"
+       ]
+      },
+      "nuoroda": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "failas": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "eilute": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 2
+      },
+      "parduotuve": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "data": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "dataNeaiski": {
+       "type": "boolean"
+      },
+      "patikrinta": {
+       "type": "boolean"
+      }
+     }
+    },
+    "ispejimai": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "kaina-sena",
+       "nera-kainos",
+       "nera-datos",
+       "data-neaiski",
+       "nepatikrinta",
+       "nera-nuorodos",
+       "nera-matmenu",
+       "dublikatas-pasalintas",
+       "lygis-neapskaiciuotas",
+       "kaina-prielaida"
+      ]
+     }
+    },
+    "vizualas": {
+     "type": "object",
+     "required": [
+      "gen"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "gen": {
+       "type": "string",
+       "description": "KatGfx generatoriaus raktas (windows, doors, floor, roofing, stairs, railings, lights, furniture, …) arba „medziaga“ (procedūrinis paviršius)"
+      },
+      "paviršius": {
+       "type": "string",
+       "description": "Procedūrinio paviršiaus / rašto raktas (be nuotraukų)"
+      },
+      "spalva": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "pbr": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "CC0 PBR rinkinio vardas app/assets/pbr/ (jei yra), kitaip null – paviršius procedūrinis"
+      },
+      "modelis": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Kelias į CC0 / savo glTF, jei yra; paprastai null"
+      },
+      "parametrai": {
+       "type": "object"
+      },
+      "medziaga": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Esamos medžiagos id (data/materials, MAT-…), kai variantas tik nuoroda į jau turimą medžiagą"
+      }
+     }
+    },
+    "stiliai": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "boho",
+       "classic",
+       "coastal",
+       "country",
+       "dark",
+       "eco",
+       "farmhouse",
+       "industrial",
+       "japandi",
+       "loft",
+       "mediterranean",
+       "minimal",
+       "neoclassic",
+       "scandi",
+       "warm"
+      ]
+     },
+     "description": "Stiliai pagal data/palettes/PAL-*.json (filtras „pagal stilių“)"
+    }
+   }
+  }
+ }
+}

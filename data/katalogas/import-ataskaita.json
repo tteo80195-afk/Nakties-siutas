@@ -1,0 +1,273 @@
+{
+ "data": "2026-12-21",
+ "failai": {
+  "apdaila-papildymas.csv": {
+   "eilutes": 115,
+   "importuota": 115,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "baldai.csv": {
+   "eilutes": 186,
+   "importuota": 186,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "dekoras.csv": {
+   "eilutes": 86,
+   "importuota": 86,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "durys.csv": {
+   "eilutes": 59,
+   "importuota": 59,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "grindys.csv": {
+   "eilutes": 306,
+   "importuota": 306,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "langai.csv": {
+   "eilutes": 106,
+   "importuota": 106,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "lubos.csv": {
+   "eilutes": 66,
+   "importuota": 66,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "medziagos.csv": {
+   "eilutes": 83,
+   "importuota": 83,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "produktai-aplinka-trinkeles-bortai.csv": {
+   "eilutes": 37,
+   "importuota": 37,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "santechnika.csv": {
+   "eilutes": 189,
+   "importuota": 189,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "sienu-apdaila.csv": {
+   "eilutes": 134,
+   "importuota": 134,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "sviestuvai.csv": {
+   "eilutes": 651,
+   "importuota": 651,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "virtuve.csv": {
+   "eilutes": 73,
+   "importuota": 73,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  }
+ },
+ "praleista": {},
+ "dublikatai": 6,
+ "kategorijos": {
+  "langai": {
+   "irasai": 175,
+   "sena": 0,
+   "neraKainos": 67,
+   "nepatikrinta": 37,
+   "lygiai": [
+    36,
+    41,
+    31
+   ]
+  },
+  "laiptai": {
+   "irasai": 30,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    10,
+    9,
+    10
+   ]
+  },
+  "turekliai": {
+   "irasai": 15,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    5,
+    5,
+    5
+   ]
+  },
+  "baldai": {
+   "irasai": 53,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    23,
+    16,
+    14
+   ]
+  },
+  "vonios": {
+   "irasai": 242,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    87,
+    76,
+    79
+   ]
+  },
+  "virtuves": {
+   "irasai": 152,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    58,
+    45,
+    49
+   ]
+  },
+  "dekoras": {
+   "irasai": 86,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    29,
+    31,
+    26
+   ]
+  },
+  "durys": {
+   "irasai": 59,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    17,
+    25,
+    17
+   ]
+  },
+  "grindys": {
+   "irasai": 306,
+   "sena": 0,
+   "neraKainos": 31,
+   "nepatikrinta": 12,
+   "lygiai": [
+    91,
+    95,
+    85
+   ]
+  },
+  "lubos": {
+   "irasai": 66,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 15,
+   "lygiai": [
+    16,
+    22,
+    28
+   ]
+  },
+  "medziagos": {
+   "irasai": 70,
+   "sena": 1,
+   "neraKainos": 1,
+   "nepatikrinta": 61,
+   "lygiai": [
+    18,
+    17,
+    24
+   ]
+  },
+  "stogai": {
+   "irasai": 13,
+   "sena": 0,
+   "neraKainos": 1,
+   "nepatikrinta": 13,
+   "lygiai": [
+    0,
+    0,
+    0
+   ]
+  },
+  "aplinka": {
+   "irasai": 37,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 37,
+   "lygiai": [
+    11,
+    11,
+    11
+   ]
+  },
+  "sienos": {
+   "irasai": 133,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    45,
+    42,
+    46
+   ]
+  },
+  "sviestuvai": {
+   "irasai": 648,
+   "sena": 0,
+   "neraKainos": 71,
+   "nepatikrinta": 0,
+   "lygiai": [
+    192,
+    193,
+    192
+   ]
+  }
+ },
+ "praleistiFailai": [
+  "darbai.csv",
+  "eksploatacija.csv",
+  "etalonai.csv",
+  "lygiai.csv",
+  "nasumas.csv",
+  "papildomos-islaidos.csv",
+  "pataisos_ir_spragos.csv",
+  "patikra-m2.csv",
+  "patikra-sonnet33.csv",
+  "sablonai-01.csv",
+  "sablonai-02.csv",
+  "sablonai-03.csv",
+  "sablonai-04.csv",
+  "sablonai-05.csv",
+  "sablonai-06.csv",
+  "sablonai-07.csv",
+  "skelbimai.csv"
+ ],
+ "idKolizijos": 6,
+ "schemosKlaidos": 0
+}

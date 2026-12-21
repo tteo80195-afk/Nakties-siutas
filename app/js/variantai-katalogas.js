@@ -1,0 +1,148 @@
+/* VARIANTAI: produktų ir variantų katalogas (data/katalogas/*.json) – įkėlimas, filtrai (kaina / lygis / stilius / tipas / paieška),
+   aspektai (kiek rezultatų kiekvienam filtrui), kainos tekstas ir adapteris į N.KatGfx (3D / 2D peržiūra).
+   Duomenų schema – data/katalogas/schema.json. Veikia naršyklėje (N.Variantai) ir Node (module.exports) – be DOM.
+   Kainų ir plotų pats neskaičiuoja: rodo, kas įrašyta kataloge (procedūrinių variantų kaina – kainyno kodai, žr. tools/variantai-gen.js).
+   Vartotojui matomi tekstai – be kūrėjų žymų („prielaida – tikslinama“). */
+(function () {
+  const root = typeof window !== 'undefined' ? window : {};
+  const N = (root.N = root.N || {});
+  const V = (N.Variantai = N.Variantai || {});
+
+  V.LYGIAI = { 1: 'Ekonomiškai', 2: 'Optimaliai', 3: 'Premium' };
+  V.STILIAI = { boho: 'Boho', classic: 'Klasikinis', coastal: 'Pajūrio', country: 'Kaimiškas', dark: 'Tamsus šiuolaikinis', eco: 'Ekologiškas', farmhouse: 'Sodybos', industrial: 'Industrinis', japandi: 'Japandi', loft: 'Loftas', mediterranean: 'Vidurio jūros', minimal: 'Minimalistinis', neoclassic: 'Neoklasikinis', scandi: 'Skandinaviškas', warm: 'Šiltas' };
+  V.KATEGORIJOS = { langai: 'Langai', durys: 'Durys', stogai: 'Stogai', fasadai: 'Fasadai', grindys: 'Grindys', sienos: 'Sienos', lubos: 'Lubos', laiptai: 'Laiptai', turekliai: 'Turėklai', virtuves: 'Virtuvės', vonios: 'Vonios', sviestuvai: 'Šviestuvai', baldai: 'Baldai', aplinka: 'Aplinka', dekoras: 'Dekoras', medziagos: 'Statybinės medžiagos' };
+  const STALE_DAYS = 90;
+  let DOCS = {}; // kategorija → { produktai: [], variantai: [] }
+  let ALL = [];
+
+  /** Sinchroninis įkėlimas: { 'langai.json': doc, 'langai-variantai.json': doc, … } (indeksas.json ir schema.json ignoruojami). */
+  V.init = (failai) => {
+    DOCS = {};
+    Object.keys(failai).forEach((f) => {
+      if (['indeksas.json', 'schema.json', 'import-ataskaita.json'].includes(f)) return;
+      const d = failai[f];
+      if (!d || !Array.isArray(d.irasai)) return;
+      const o = (DOCS[d.kategorija] = DOCS[d.kategorija] || { produktai: [], variantai: [] });
+      (/-variantai\.json$/.test(f) ? o.variantai : o.produktai).push(...d.irasai);
+    });
+    ALL = [];
+    Object.keys(DOCS).forEach((k) => ALL.push(...DOCS[k].produktai, ...DOCS[k].variantai));
+    V.byId = Object.fromEntries(ALL.map((r) => [r.id, r]));
+    return V.count();
+  };
+  /** Asinchroninis įkėlimas per fetch: base – katalogo URL su „/“ gale (pvz. '../data/katalogas/'). */
+  V.load = async (base, only) => {
+    base = base || '../data/katalogas/';
+    const idx = await (await fetch(base + 'indeksas.json')).json();
+    const files = idx.failai.filter((x) => !only || only.includes(x.kategorija));
+    const docs = {};
+    await Promise.all(files.map(async (x) => { docs[x.failas] = await (await fetch(base + x.failas)).json(); }));
+    return V.init(docs);
+  };
+  V.count = () => ({ viso: ALL.length, kategorijos: Object.keys(DOCS).length });
+  V.kategorijos = () => Object.keys(DOCS).sort();
+  V.all = (kat) => (kat ? (DOCS[kat] ? DOCS[kat].produktai.concat(DOCS[kat].variantai) : []) : ALL.slice());
+
+  const dienos = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+  /** Ar kaina sena (> 90 d.) arba be datos. Procedūrinių variantų kaina – iš kainyno, datos neturi: nelaikoma sena. */
+  V.arSena = (r, now) => {
+    if (r.saltinis.tipas !== 'informatorius') return false;
+    const d = r.saltinis.data;
+    return !d || dienos(d, now || new Date().toISOString().slice(0, 10)) > STALE_DAYS;
+  };
+  V.kaina = (r) => (r.kaina && r.kaina.eur != null ? r.kaina.eur : null);
+  /** „85,00 € / vnt.“, „prielaida – tikslinama“ pridedama, kur kaina nepatikrinta; be kainos – „kaina nenurodyta“. */
+  V.kainaTekstas = (r, now) => {
+    const e = V.kaina(r);
+    if (e == null) return 'kaina nenurodyta';
+    let t = e.toFixed(2).replace('.', ',') + ' €' + (r.kaina.vienetas ? ' / ' + String(r.kaina.vienetas).replace(/\.$/, '') : '');
+    if (r.kaina.tipas === 'prielaida') t += ' (prielaida – tikslinama)';
+    else if (V.arSena(r, now)) t += ' (kaina gali būti pasenusi)';
+    return t;
+  };
+
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const arr = (x) => (x == null ? null : Array.isArray(x) ? x : [x]);
+  const tinka = (r, f, be) => {
+    if (be !== 'lygis' && f.lygis && !arr(f.lygis).includes(r.kainosLygis)) return false;
+    if (be !== 'stiliai' && f.stiliai && f.stiliai.length && !f.stiliai.some((s) => (r.stiliai || []).includes(s))) return false;
+    if (be !== 'tipas' && f.tipas && r.tipas !== f.tipas) return false;
+    if (be !== 'kaina') {
+      const e = V.kaina(r);
+      if (f.min != null && (e == null || e < f.min)) return false;
+      if (f.max != null && (e == null || e > f.max)) return false;
+    }
+    if (f.saltinis && r.saltinis.tipas !== f.saltinis) return false;
+    if (f.tikPatikrinta && !r.saltinis.patikrinta) return false;
+    if (f.slepkSenas && V.arSena(r, f.now)) return false;
+    if (f.slepkBeKainos && V.kaina(r) == null) return false;
+    if (f.q) { const t = norm([r.pavadinimas, r.gamintojas, r.tipas, r.serija].join(' ')); if (!norm(f.q).split(/\s+/).every((w) => t.includes(w))) return false; }
+    return true;
+  };
+  /** Filtravimas: f = { lygis: 1|[1,2], stiliai: ['scandi'], min, max (€), tipas, q, saltinis: 'procedurinis'|'informatorius', tikPatikrinta, slepkSenas, slepkBeKainos, now }.
+      Rikiuojama pagal kainą (be kainos – gale), tada pagal id (stabili tvarka). */
+  V.filter = (kat, f) => {
+    f = f || {};
+    return V.all(kat).filter((r) => tinka(r, f)).sort((a, b) => {
+      const x = V.kaina(a), y = V.kaina(b);
+      if (x == null && y == null) return a.id < b.id ? -1 : 1;
+      if (x == null) return 1;
+      if (y == null) return -1;
+      return x - y || (a.id < b.id ? -1 : 1);
+    });
+  };
+  /** Aspektai filtrų juostai: kiek rezultatų kiekvienam lygiui / stiliui / tipui (kiti filtrai taikomi), kainų intervalas. */
+  V.facets = (kat, f) => {
+    f = f || {};
+    const out = { lygiai: { 1: 0, 2: 0, 3: 0 }, stiliai: {}, tipai: {}, kaina: { min: null, max: null }, viso: 0 };
+    V.all(kat).forEach((r) => {
+      if (tinka(r, f, 'lygis') && r.kainosLygis) out.lygiai[r.kainosLygis]++;
+      if (tinka(r, f, 'stiliai')) (r.stiliai || []).forEach((s) => (out.stiliai[s] = (out.stiliai[s] || 0) + 1));
+      if (tinka(r, f, 'tipas') && r.tipas) out.tipai[r.tipas] = (out.tipai[r.tipas] || 0) + 1;
+      if (tinka(r, f, 'kaina')) { const e = V.kaina(r); if (e != null) { out.kaina.min = out.kaina.min == null ? e : Math.min(out.kaina.min, e); out.kaina.max = out.kaina.max == null ? e : Math.max(out.kaina.max, e); } }
+      if (tinka(r, f)) out.viso++;
+    });
+    return out;
+  };
+
+  /* ---------- Adapteris į N.KatGfx (K.normalize(V.toKatRow(r)) → K.thumb / K.gen3d) ---------- */
+  const KATCAT = { langai: 'windows', durys: 'doors', stogai: 'roofing', laiptai: 'stairs', turekliai: 'railings', sviestuvai: 'lights', baldai: 'furniture', virtuves: 'paint', vonios: 'sanitary', dekoras: 'textile', grindys: 'floor', aplinka: 'garden', sienos: 'paint', fasadai: 'paint', lubos: 'paint', medziagos: 'paint' };
+  const DIMS = { langai: '1200×1400', durys: '900×2100', laiptai: '900×2800', turekliai: '2000×1000' };
+  /* Procedūrinio varianto pavadinimas „KatGfx kalba“: generatorių parametrai skaitomi iš teksto (g3d-langai / g3d-laiptai / g3d-dangos),
+     todėl iš struktūrinių parametrų sudaromas kanoninis pavadinimas. Vartotojui rodomas r.pavadinimas, ne šis. */
+  const FRAME = { pvc: 'PVC langas', wood: 'Medinis langas', alu: 'Aliuminio langas', woodalu: 'Medžio–aliuminio langas' };
+  const OPEN = { fixed: 'fiksuotas', turn: 'varstomas', 'tilt-turn': 'atverčiamas-varstomas', 'varstomas-atlenkiamas': 'atverčiamas-varstomas', varstomas: 'varstomas', fiksuotas: 'fiksuotas', 'lift-slide': 'HST pakeliamas-stumdomas' };
+  const STAIR = { straight: 'Tiesūs', 'L-landing': 'L formos su aikštele', 'L-winder': 'L formos su pasukamosiomis pakopomis (laiptelėmis)', U: 'U formos', spiral: 'Sraigtiniai', floating: 'Tiesūs konsoliniai' };
+  const STSTR = { wood: 'mediniai', concrete: 'betoniniai gelžbetoniniai', 'steel-wood': 'metaliniai su medinėmis pakopomis' };
+  const RAIL = { 'glass-frame': 'stiklo turėklai', 'glass-frameless': 'stiklo turėklai be rėmo', 'vertical-rods': 'vertikalūs strypai', 'horizontal-rods': 'horizontalūs strypai', cables: 'horizontalūs lynai', 'wood-balusters': 'mediniai balustrai', wrought: 'vertikalūs kalto metalo strypai', perforated: 'vertikalūs strypai (perforuotas lakštas)' };
+  const COVER = { 'concrete-tile': 'betoninės čerpės', 'clay-tile': 'keraminės čerpės', 'standing-seam': 'klotinė skarda (stačiosios siūlės)', trapezoid: 'profiliuota skarda moduliai', shingle: 'bituminės čerpelės', 'steel-tile': 'plieninės čerpės moduliai' };
+  V.kanonVardas = (r) => {
+    if (!r.saltinis || r.saltinis.tipas !== 'procedurinis') return r.pavadinimas;
+    const p = (r.vizualas && r.vizualas.parametrai) || {};
+    if (r.kategorija === 'langai' && p.frame) {
+      return [FRAME[p.frame] || 'PVC langas', p.glass + ' stiklų paketas', 'profilis ' + p.profileMM + ' mm', p.sashes + ' varčių', OPEN[p.opening] || 'varstomas'].concat(p.transom || p.grid ? ['su skersiniu'] : []).join(', ');
+    }
+    if (r.kategorija === 'laiptai' && p.type) return STAIR[p.type] + ' laiptai, ' + STSTR[p.structure] + ', pakopos ' + (p.tread || '');
+    if (r.kategorija === 'turekliai' && p.kind) return 'Turėklai, ' + RAIL[p.kind];
+    if (r.kategorija === 'stogai' && p.covering && COVER[p.covering]) return COVER[p.covering][0].toUpperCase() + COVER[p.covering].slice(1);
+    return r.pavadinimas;
+  };
+  V.toKatRow = (r) => {
+    const v = r.variantai || {}, p = (v.parametrai) || {}, z = r.vizualas || {};
+    let dims = r.matmenys && r.matmenys.raw ? r.matmenys.raw : '';
+    if (!dims) {
+      dims = DIMS[r.kategorija] || '';
+      if (r.kategorija === 'durys') dims = p.grupe === 'garažo' ? '2500×2125' : p.grupe === 'vidaus' ? '800×2050' : '900×2100';
+    }
+    let cat = KATCAT[r.kategorija] || 'decor';
+    if (z.paviršius && /tile|brick/.test(z.paviršius) && r.kategorija !== 'stogai') cat = r.kategorija === 'grindys' || r.kategorija === 'aplinka' ? 'tiles' : cat;
+    return {
+      id: r.id, cat, sub: r.tipas || '', name: V.kanonVardas(r), maker: r.gamintojas || '', shop: r.saltinis.parduotuve || '', price: r.kaina && r.kaina.eur != null ? r.kaina.eur : '',
+      unit: (r.kaina && r.kaina.vienetas) || 'vnt.', dims, color: z.spalva || ((v.spalvos || [])[0]) || '', material: (v.medziagos || [])[0] || (r.kategorija === 'turekliai' ? '' : p.medziaga || p.danga) || '', url: r.saltinis.nuoroda || '', date: r.saltinis.data || '',
+    };
+  };
+  /** Miniatiūra (K.thumb); reikalauja įkeltų N.KatGfx generatorių. */
+  V.preview = (r, size) => { const K = N.KatGfx; return K.thumb(K.normalize(V.toKatRow(r)), size || 128); };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = V;
+})();
