@@ -368,7 +368,7 @@
       view.root.add(im); view._glTrees.push(im);
     };
     const n = lv.cards, wind = lv.wind;
-    Object.keys(groups.near).forEach((sp) => mk(groups.near[sp], spGeo(sp, n), spMat(sp, wind), 'gl-forest-near', true));
+    Object.keys(groups.near).forEach((sp) => { mk(groups.near[sp], spGeo(sp, n), spMat(sp, wind), 'gl-forest-near', true); const last = view._glTrees[view._glTrees.length - 1]; if (last) last.userData.species = sp; });
     Object.keys(groups.far).forEach((ik) => mk(groups.far[ik], impGeo(+ik), foliageMat('imp' + ik, impTex(+ik), false), 'gl-forest-far', true));
     mk(groups.b, spGeo('krumas', n), spMat('krumas', wind), 'gl-bushes', true);
     if (N.GL.season) N.GL.season(view);
