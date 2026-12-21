@@ -32,6 +32,14 @@ const SCENES = {
   aikstele: { setup: ADD('sk-aikstele', 0), item: 'sk-aikstele', cam: [[0.7, 1.0, 11], [0.7, 1.05, 10], [0.3, 1.22, 5]] },
   robotas: { setup: ADD('sk-robotas', 0), item: 'sk-robotas', cam: [[0.7, 1.0, 7], [0.7, 1.05, 6], [0.3, 1.25, 3]] },
   laistymas: { setup: ADD('sk-laistymas', 0), item: 'sk-laistymas', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.25, 4]] },
+  'virtuve-sala': { setup: ADD('sk-virtuve', 8), item: 'sk-virtuve', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.22, 4]] },
+  'virtuve-krosnis': { setup: ADD('sk-virtuve', 10), item: 'sk-virtuve', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.22, 4]] },
+  'pergola-bio': { setup: ADD('sk-pergola', 6), item: 'sk-pergola', cam: [[0.7, 1.0, 11], [0.7, 1.05, 10], [0.3, 1.22, 5]] },
+  'pergola-stiklas': { setup: ADD('sk-pergola', 8), item: 'sk-pergola', cam: [[0.7, 1.0, 11], [0.7, 1.05, 10], [0.3, 1.22, 5]] },
+  'lysves-aukstos': { setup: ADD('sk-lysves', 6), item: 'sk-lysves', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.22, 4]] },
+  'lysves-trys': { setup: ADD('sk-lysves', 9), item: 'sk-lysves', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.22, 4]] },
+  'sandeliukas-plokscias': { setup: ADD('sk-sandeliukas', 3), item: 'sk-sandeliukas', cam: [[0.7, 1.0, 9], [0.7, 1.05, 8], [0.3, 1.22, 4]] },
+  'tvenkinys-terasa': { setup: ADD('sk-tvenkinys', 4), item: 'sk-tvenkinys', cam: [[0.7, 1.0, 11], [0.7, 1.05, 10], [0.3, 1.22, 4.5]] },
   lauzaviete: { setup: ADD('sk-lauzaviete', 0), item: 'sk-lauzaviete', cam: [[0.7, 1.0, 8], [0.7, 1.05, 7], [0.3, 1.25, 3]] },
   sviestuvai: { empty: true, setup: ADD('sk-sodo-sviestuvai', 0), item: 'sk-sodo-sviestuvai', cam: [[0.7, 1.0, 10], [0.7, 1.05, 9], [0.3, 1.25, 4]] }
 };
