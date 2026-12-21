@@ -73,7 +73,12 @@
       if ((dx * cb + dy * sb) / dist < 0.15) continue; // tik priekyje
       if (dist < bd) { bd = dist; best = d; }
     }
-    if (!best) return null;
+    if (!best) {
+      // spintos / šaldytuvo durelės (e4-ejimas-saveikos.js): trumpai siekiama rankenos
+      const r = this._ejReach;
+      if (r && performance.now() < r.until) { const dx = r.x - w.x, dy = r.y - w.y, dist = Math.hypot(dx, dy); if (dist < 140 && dist > 10 && (dx * cb + dy * sb) / dist > 0.1) return { x: r.x, y: r.y, h: r.h, dist, door: null }; }
+      return null;
+    }
     const h = best._ejH;
     return { x: h.x * 100, y: h.z * 100, h: 1.0, dist: bd, door: best };
   };
@@ -594,7 +599,7 @@
       this._fig.userData.parts.body.updateMatrixWorld(true);
       _v.applyMatrix4(this._fig.userData.parts.body.matrixWorld);
       o.hand = [Math.round(_v.x * 100), Math.round(_v.z * 100), Math.round(_v.y * 100) / 100];
-      const h = S.rDoor && S.rDoor._ejH;
+      const h = S.rDoor ? S.rDoor._ejH : null;
       if (h) o.handle = [Math.round(h.x * 100), Math.round(h.z * 100), Math.round((this.walk.fy + 1.0) * 100) / 100];
     }
     return o;

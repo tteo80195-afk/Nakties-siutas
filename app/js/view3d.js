@@ -15494,7 +15494,12 @@ vec3 NamasAgX( vec3 color ) {
       if ((dx * cb + dy * sb) / dist < 0.15) continue; // tik priekyje
       if (dist < bd) { bd = dist; best = d; }
     }
-    if (!best) return null;
+    if (!best) {
+      // spintos / šaldytuvo durelės (e4-ejimas-saveikos.js): trumpai siekiama rankenos
+      const r = this._ejReach;
+      if (r && performance.now() < r.until) { const dx = r.x - w.x, dy = r.y - w.y, dist = Math.hypot(dx, dy); if (dist < 140 && dist > 10 && (dx * cb + dy * sb) / dist > 0.1) return { x: r.x, y: r.y, h: r.h, dist, door: null }; }
+      return null;
+    }
     const h = best._ejH;
     return { x: h.x * 100, y: h.z * 100, h: 1.0, dist: bd, door: best };
   };
@@ -16015,7 +16020,7 @@ vec3 NamasAgX( vec3 color ) {
       this._fig.userData.parts.body.updateMatrixWorld(true);
       _v.applyMatrix4(this._fig.userData.parts.body.matrixWorld);
       o.hand = [Math.round(_v.x * 100), Math.round(_v.z * 100), Math.round(_v.y * 100) / 100];
-      const h = S.rDoor && S.rDoor._ejH;
+      const h = S.rDoor ? S.rDoor._ejH : null;
       if (h) o.handle = [Math.round(h.x * 100), Math.round(h.z * 100), Math.round((this.walk.fy + 1.0) * 100) / 100];
     }
     return o;
@@ -16509,7 +16514,8 @@ vec3 NamasAgX( vec3 color ) {
  *  - atsiremti į balkono / terasos turėklą (lauko zonos kraštas antrame ir aukštesniame aukšte): liemuo pasvyra, abi rankos ant turėklo;
  *  - įjungti / išjungti šviestuvą kambaryje (naktį – tikra šviesa užgęsta; dieną būsena išsaugoma ir taikoma sutemus);
  *  - užuomina ekrane „E – …“ (tik vaikštant). Būsena: figState().act, N.Ejimas.hint(v).
- * Spintų ir šaldytuvo durelės (sujungti virtuvės tinkleliai) – dar ne. */
+ *  - spintų, virtuvės spintelių ir šaldytuvo durelės: sujungtame baldo tinklelyje varčios atskirai nesisuka, todėl atidarant ant fasado
+ *    uždedama varčia ant vyrių (sukasi 0,5 s) ir vidaus anga su lentynomis (šaldytuve – šviesi); uždarius – pašalinama; ranka siekia rankenos. */
 (function () {
   const N = (window.N = window.N || {});
   const T = window.THREE;
@@ -16522,6 +16528,16 @@ vec3 NamasAgX( vec3 color ) {
   const HIP_W = 0.082, THIGH = 0.245, SHIN = 0.247, ABD_Y = 0.075, CHEST_Y = 0.085, SH_Y = 0.116, SH_W = 0.14, NECK_Y = 0.148;
   const SEAT = [[/sofa/i, 0.43, 'ant sofos'], [/armchair|fotel/i, 0.42, 'į fotelį'], [/bed|lov/i, 0.48, 'ant lovos krašto'], [/chair|kėd|stool|taburet/i, 0.46, 'ant kėdės'], [/bench|suol/i, 0.45, 'ant suolo']];
 
+  /** Daikto su durelėmis aprašas: name (kilmininkas), doors(w, h) → [{ x0, x1, y0, y1, hinge: -1 kairė | 1 dešinė }] (m, daikto koordinatėmis). */
+  function frontOf(it) {
+    const def = N.ITEMS[it.cat], m = (def && def.model) || '';
+    if (m === 'fridge') return { name: 'šaldytuvą', fridge: true, doors: (w, h) => [{ x0: -w / 2 + 0.004, x1: w / 2 - 0.004, y0: h * 0.607, y1: h - 0.01, hinge: -1 }, { x0: -w / 2 + 0.004, x1: w / 2 - 0.004, y0: 0.02, y1: h * 0.6, hinge: -1 }] };
+    if (m === 'wardrobe') return { name: 'spintą', doors: (w, h) => { const n = Math.max(2, Math.round(w / 0.5)), dw = (w - 0.04) / n; return Array.from({ length: n }, (_, i) => ({ x0: -w / 2 + 0.02 + i * dw, x1: -w / 2 + 0.02 + (i + 1) * dw, y0: 0.03, y1: h - 0.02, hinge: i % 2 ? 1 : -1 })); } };
+    if (m === 'kitchen' || m === 'kitchenLow') return { name: 'spintelę', doors: (w, h) => { const n = Math.max(1, Math.round(w / 0.6)), dw = w / n; return Array.from({ length: n }, (_, i) => ({ x0: -w / 2 + i * dw + 0.003, x1: -w / 2 + (i + 1) * dw - 0.003, y0: 0.1, y1: 0.86, hinge: i % 2 ? 1 : -1 })); } };
+    if (m === 'kitchenUpper') return { name: 'viršutinę spintelę', doors: (w, h) => { const n = Math.max(1, Math.round(w / 0.6)), dw = w / n; return Array.from({ length: n }, (_, i) => ({ x0: -w / 2 + i * dw + 0.003, x1: -w / 2 + (i + 1) * dw - 0.003, y0: 0.02, y1: h - 0.02, hinge: i % 2 ? 1 : -1 })); } };
+    if (m === 'kitchenTall') return { name: /technik/i.test((def && def.name) || '') ? 'spintą su šaldytuvu' : 'spintą', fridge: /technik/i.test((def && def.name) || ''), doors: (w, h) => { const n = Math.max(1, Math.round(w / 0.6)), dw = w / n; return Array.from({ length: n }, (_, i) => ({ x0: -w / 2 + i * dw + 0.003, x1: -w / 2 + (i + 1) * dw - 0.003, y0: 0.1, y1: h - 0.02, hinge: i % 2 ? 1 : -1 })); } };
+    return null;
+  }
   function inPoly(x, y, pts) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1] || 1e-9) + a[0]) c = !c; } return c; }
   function seatOf(it) {
     const def = N.ITEMS[it.cat];
@@ -16588,6 +16604,22 @@ vec3 NamasAgX( vec3 color ) {
         take({ kind: 'lean', d: d + 20, x: qx - nx * 38, y: qy - ny * 38, body: Math.atan2(ny, nx), rail: [qx, qy], text: 'atsiremti į turėklą' });
       }
     }
+    // spintų, virtuvės spintelių, šaldytuvo durelės (fasadas – daikto vietinė +y pusė plane, kaip d-furn.js +z)
+    for (const it of p.items) {
+      if ((it.level || 0) !== w.level) continue;
+      const fr = frontOf(it);
+      if (!fr) continue;
+      const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+      const rx = w.x - it.x, ry = w.y - it.y, lx = rx * ca + ry * sa, ly = -rx * sa + ry * ca;
+      if (ly < dd.d / 2 || ly > dd.d / 2 + 130 || Math.abs(lx) > dd.w / 2 + 20) continue;
+      const nx = -sa, ny = ca; // fasado normalė plane
+      if (-(nx * fx + ny * fy) < 0.3) continue; // žiūrima į fasadą
+      const doors = fr.doors(dd.w / 100, dd.h / 100);
+      let di = 0, bd = 1e9;
+      doors.forEach((q, i) => { const c = ((q.x0 + q.x1) / 2) * 100, dl = Math.abs(c - lx); if (dl < bd) { bd = dl; di = i; } });
+      const key = it.id + ':' + di, open = this._ejFronts && this._ejFronts.find((f) => f.key === key && f.want > 0);
+      take({ kind: 'front', d: ly - dd.d / 2 + 10, it, door: doors[di], di, key, fr, text: (open ? 'uždaryti ' : 'atidaryti ') + fr.name });
+    }
     // šviestuvas tame pačiame kambaryje (arba ≤ 2,5 m)
     const room = p.rooms.find((r) => (r.level || 0) === w.level && !N.isOutdoor(r) && r.pts && inPoly(w.x, w.y, r.pts));
     let lb = null;
@@ -16636,6 +16668,20 @@ vec3 NamasAgX( vec3 color ) {
     const w = this.walk, a = this._ejAct, c = this._ejCurrent();
     if (!c) return false;
     if (c.kind === 'stand') { if (a.phase !== 'out') { a.phase = 'out'; a.t = 0; } return true; }
+    if (c.kind === 'front') {
+      const L = this._ejFronts || (this._ejFronts = []);
+      let f = L.find((q) => q.key === c.key);
+      if (!f) { f = this._ejFrontMake(c); if (!f) return false; L.push(f); }
+      f.want = f.want > 0 ? 0 : 1;
+      // ranka siekia rankenos (figūros sluoksnis: _ejDoorTarget), garsas
+      const a = ((c.it.rot || 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a), dd = N.itemDims(c.it);
+      const hx = (c.door.hinge < 0 ? c.door.x1 - 0.05 : c.door.x0 + 0.05) * 100, hy = dd.d / 2 + 2;
+      const hy2 = Math.min(1.6, M(c.it.z || dd.z || 0) + (c.door.y0 + c.door.y1) / 2 + (c.fr.fridge ? 0.15 : 0));
+      this._ejReach = { x: c.it.x + hx * ca - hy * sa, y: c.it.y + hx * sa + hy * ca, h: hy2, until: performance.now() + 700 };
+      if (N.EjimasGarsai) N.EjimasGarsai.door(f.want > 0, 0.35, 0);
+      this._ejCand = null; this.dirty = true;
+      return true;
+    }
     if (c.kind === 'lamp') {
       const s = this._ejLampOff || (this._ejLampOff = new Set()), k = lampKey(c.lamp);
       if (s.has(k)) s.delete(k); else s.add(k);
@@ -16690,6 +16736,7 @@ vec3 NamasAgX( vec3 color ) {
       this._ejFT = (this._ejFT || 0) - dt;
       if (this._ejFT <= 0) { this._ejFT = 0.15; this._ejCand = this._ejFind(); }
     }
+    if (this._ejFronts && this._ejFronts.length) this._ejFrontsTick(dt);
     this._ejHint();
   };
   // sėdint baldas yra kliūtis – automatinis „ištraukimas“ neveikia
@@ -16708,6 +16755,55 @@ vec3 NamasAgX( vec3 color ) {
     const off = this._ejLampOff;
     if (off && off.size && this.lampLights) for (const L of this.lampLights) { const l = L.userData.lamp; if (l && off.has(lampKey(l))) L.userData.tgt = 0; }
     return r;
+  };
+
+  /* ---------- Durelės (persidengimas virš sujungto baldo fasado) ---------- */
+  P._ejFrontMake = function (c) {
+    const it = c.it, def = N.ITEMS[it.cat], dd = N.itemDims(it), q = c.door;
+    const col = it.color || (def.colors && def.colors[0] && def.colors[0][0]) || '#e8e6e2';
+    const g = new T.Group(), a = ((it.rot || 0) * Math.PI) / 180;
+    g.position.set(M(it.x), this._floorAt(it.x, it.y, it.level || 0).y + M(it.z || dd.z || 0), M(it.y));
+    g.rotation.y = -a;
+    const zf = dd.d / 200, dw = q.x1 - q.x0, dh = q.y1 - q.y0;
+    // vidus: tamsi anga (šaldytuve – šviesi, su lentynomis), uždengia uždarą fasadą
+    const inM = new T.MeshStandardMaterial({ color: c.fr.fridge ? '#e9eef2' : '#24221f', roughness: 0.9, emissive: c.fr.fridge ? '#cfe3ff' : '#000000', emissiveIntensity: c.fr.fridge ? 0.35 : 0 });
+    const cav = new T.Mesh(new T.BoxGeometry(dw - 0.012, dh - 0.012, 0.004), inM);
+    cav.position.set((q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, zf + 0.004);
+    g.add(cav);
+    const shM = new T.MeshStandardMaterial({ color: c.fr.fridge ? '#cfd8de' : '#55504a', roughness: 0.8 });
+    const ns = Math.max(1, Math.floor(dh / 0.35));
+    for (let i = 1; i <= ns; i++) { const sh = new T.Mesh(new T.BoxGeometry(dw - 0.03, 0.012, 0.01), shM); sh.position.set((q.x0 + q.x1) / 2, q.y0 + (i * dh) / (ns + 1), zf + 0.008); g.add(sh); }
+    // varčia ant vyrių
+    const lfM = new T.MeshStandardMaterial({ color: col, roughness: 0.45, metalness: c.fr.fridge ? 0.3 : 0 });
+    const piv = new T.Group();
+    piv.position.set(q.hinge < 0 ? q.x0 : q.x1, q.y0, zf + 0.012);
+    const leaf = new T.Mesh(new T.BoxGeometry(dw, dh, 0.022), lfM);
+    leaf.position.set((q.hinge < 0 ? 1 : -1) * dw / 2, dh / 2, -0.011);
+    piv.add(leaf);
+    const hd = new T.Mesh(new T.BoxGeometry(0.014, Math.min(0.3, dh * 0.4), 0.03), new T.MeshStandardMaterial({ color: '#9aa0a6', metalness: 0.8, roughness: 0.3 }));
+    hd.position.set((q.hinge < 0 ? 1 : -1) * (dw - 0.04), dh * (c.fr.fridge && q.y0 > 0.5 ? 0.25 : 0.55), 0.012);
+    piv.add(hd);
+    g.add(piv);
+    g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; o.userData.ejFront = true; } });
+    g.visible = false;
+    this.scene.add(g);
+    return { key: c.key, g, piv, sign: q.hinge < 0 ? -1 : 1, cur: 0, want: 0, max: c.fr.fridge ? 1.75 : 1.6 };
+  };
+  P._ejFrontsTick = function (dt) {
+    const L = this._ejFronts;
+    for (let i = L.length - 1; i >= 0; i--) {
+      const f = L[i];
+      if (Math.abs(f.want - f.cur) > 1e-3) {
+        f.cur += Math.sign(f.want - f.cur) * Math.min(Math.abs(f.want - f.cur), dt / 0.5);
+        const e = f.cur * f.cur * (3 - 2 * f.cur);
+        f.piv.rotation.y = f.sign * e * f.max;
+        f.g.visible = f.cur > 0.001;
+        this.dirty = true;
+      } else if (f.want === 0 && f.cur <= 0.001) {
+        this.scene.remove(f.g); f.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+        L.splice(i, 1);
+      }
+    }
   };
 
   /* ---------- Poza (iš e4-ejimas-figura.js _ejPost) ---------- */
@@ -16782,6 +16878,8 @@ vec3 NamasAgX( vec3 color ) {
   const _tick = P._tick;
   if (_tick) P._tick = function () {
     if (this.mode !== 'walk' && (this._ejHintTxt || this._ejAct)) { this._ejAct = null; this._ejHintTxt = ''; if (this._ejHintEl) this._ejHintEl.style.display = 'none'; }
+    if (this._ejFronts && this._ejFronts.length && (this.mode !== 'walk' || this._ejFrontsP !== this.p)) { for (const f of this._ejFronts) { f.want = 0; f.cur = 0; } this._ejFrontsTick(0); }
+    this._ejFrontsP = this.p;
     return _tick.apply(this, arguments);
   };
   const _dispose = P.dispose;
