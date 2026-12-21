@@ -67,11 +67,15 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const small = await pg.evaluate(() => [
     N.TplPlus.wizard({ form: 'rect', fl: '1', bas: 0, bed: 1, area: 36 }), N.TplPlus.wizard({ form: 'U', fl: '1', bas: 0, bed: 2, area: 60 }),
     N.TplPlus.wizard({ form: 'rect', fl: '1', bas: 0, bed: 1, area: 22 }), N.TplPlus.wizard({ form: 'rect', fl: '1.5', bas: 0, bed: 2, area: 62 }),
-  ].map((r) => ({ a: r.area, note: r.note, form: r.form, min: r.minArea, err: r.errors.length, studio: r.p.wizard.compact })));
+    N.TplPlus.wizard({ form: 'rect', fl: '2', bas: 0, bed: 1, area: 50 }), N.TplPlus.wizard({ form: 'rect', fl: '3', bas: 0, bed: 1, area: 70 }),
+  ].map((r) => ({ a: r.area, note: r.note, form: r.form, min: r.minArea, err: r.errors.length, studio: r.p.wizard.compact, tiny: r.p.wizard.tiny, rb: r.roomBad, fl: r.meta.fl })));
   chk(Math.abs(small[0].a / 36 - 1) <= 0.1 && !small[0].err && small[0].studio, `Mažas vieno aukšto 1 miegamojo 36 m² → ${small[0].a} m² (kompaktiškas)`, JSON.stringify(small[0]));
   chk(small[1].a <= 66 && /artimiausios formos/.test(small[1].note) && ['L', 'rect'].includes(small[1].form), `U formos 60 m² → ${small[1].a} m², ${small[1].form} su paaiškinimu (ne ~92 m²)`, JSON.stringify(small[1]));
   chk(small[2].min > 22 && small[2].min < 40 && /Mažiausias/.test(small[2].note), `22 m² → pranešimas apie mažiausią (${small[2].min} m²)`, JSON.stringify(small[2]));
   chk(Math.abs(small[3].a / 62 - 1) <= 0.1 && !small[3].err, `1 aukštas + mansarda, 2 miegam., 62 m² → ${small[3].a} m²`, JSON.stringify(small[3]));
+  // labai mažas daugiaaukštis (d.tiny): mažesni aukštų pėdsakai, sraigtiniai laiptai, be normų klaidų ir su paaiškinimu
+  [[4, '2', 50], [5, '3', 70]].forEach(([i, fl, a]) => chk(Math.abs(small[i].a / a - 1) <= 0.1 && !small[i].err && !small[i].rb && small[i].tiny && small[i].fl === fl && /sraigtiniais/.test(small[i].note),
+    `Labai mažas ${fl} aukštų 1 miegam. ${a} m² → ${small[i].a} m² (kompaktiškas, be normų klaidų)`, JSON.stringify(small[i])));
 
   const pe = errs.filter((e) => /PAGEERR/.test(e));
   chk(!pe.length, 'Be pageerror', pe.slice(0, 3).join(' | '));
