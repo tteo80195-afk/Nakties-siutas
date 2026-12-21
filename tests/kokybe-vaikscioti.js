@@ -183,7 +183,7 @@ const VIS = () => {
           for (let k = 0; k < 16; k++) {
             const a = (k / 16) * Math.PI * 2, nx = s.x + Math.cos(a) * 8, ny = s.y + Math.sin(a) * 8;
             if (nx < reg.x0 || nx > reg.x1 || ny < reg.y0 || ny > reg.y1) continue;
-            const c = v._collide(nx, ny, s.l), f = v._floorAt(c[0], c[1], s.l);
+            const c = v._collide(nx, ny, s.l), f = v._floorAt(c[0], c[1], s.l, s.fy); // ref = dabartinis aukštis, kaip _walkTry
             if (f.y - s.fy >= 0.6 || Math.hypot(c[0] - s.x, c[1] - s.y) < 2) continue;
             const t = { x: c[0], y: c[1], l: f.level, fy: f.y }, kk = key(t);
             if (prev.has(kk)) continue;
