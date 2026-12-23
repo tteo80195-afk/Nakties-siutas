@@ -154,6 +154,22 @@
     }
   };
   /** Šablonas (flat, slope, hill, bowl, terraces – su dz ir kryptimi; senieji street, yard, slope10, slope20 – be jų). */
+  /** Šablono pavadinime „… ant šlaito …“ – reljefas pagal pavadinimą (kritika S15): šlaitas leidžiasi į garažo vartų pusę („garažas viršuje“ – atvirkščiai), kitaip – į pietus. Garažo jungtis su įvažiavimu (S10). */
+  wrap(A, 'newFromTemplate', function (orig, id, opt) {
+    const r = orig.call(this, id, opt), p = this.p;
+    try {
+      const t = (N.TEMPLATES || []).find((x) => x.id === id) || (N.TplPlus && N.TplPlus.find(id));
+      if (p && t && /ant šlaito|šlaito (namas|vila)/i.test(t.name || '') && (!site(p).slope || site(p).slope === 'flat')) {
+        let deg = 180; const gd = N.Core.site.garageDoors(p)[0];
+        if (gd) { deg = (Math.atan2(gd.n[0], -gd.n[1]) * 180) / Math.PI; if (/viršuje/i.test(t.name + ' ' + (t.desc || ''))) deg += 180; }
+        deg = ((Math.round(deg / 45) * 45) % 360 + 360) % 360;
+        this.applySlope('slope', { dz: 150, dir: deg });
+        p._rev = (p._rev || 0) + 1;
+      }
+      if (p && N.Core.site.garageLinkApply(p)) this.commit && this.commit();
+    } catch (e) { console.error('šablono reljefas / garažo jungtis', e); }
+    return r;
+  });
   A.applySlope = function (key, opts) {
     const p = this.p, s = site(p), D = N.RELIEF[key];
     s.slope = key; delete s.grid;

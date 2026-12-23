@@ -244,6 +244,24 @@
         }
     return n;
   }
+  /** Laiptų angos kraštas (perdangos storis) – dažyta GK / tinkas, ne plikas betonas (kritika S11): vertikali juosta angos viduje, 4 mm nuo betono. */
+  function ap3HoleLiner(g, foot, yBot, yTop) {
+    if (!foot || foot.length < 3 || !(yTop > yBot)) return 0;
+    const c = G.centroid(foot), mat = ap3LinerMat();
+    for (let i = 0; i < foot.length; i++) {
+      const a = foot[i], b = foot[(i + 1) % foot.length], L = G.dist(a, b); if (L < 5) continue;
+      let nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L; if ((c[0] - a[0]) * nx + (c[1] - a[1]) * ny < 0) { nx = -nx; ny = -ny; }
+      const P = (q, y) => [M(q[0] + nx * 0.4), y, M(q[1] + ny * 0.4)], v = [P(a, yBot), P(b, yBot), P(b, yTop), P(a, yTop)], geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.Float32BufferAttribute(v.flat(), 3));
+      geo.setAttribute('uv', new T.Float32BufferAttribute([0, 0, M(L), 0, M(L), yTop - yBot, 0, yTop - yBot], 2));
+      geo.setAttribute('normal', new T.Float32BufferAttribute([nx, 0, ny, nx, 0, ny, nx, 0, ny, nx, 0, ny], 3));
+      geo.setIndex([0, 1, 2, 0, 2, 3]);
+      g.add(new T.Mesh(geo, mat));
+    }
+    return 1;
+  }
+  let LINER_MAT = null;
+  const ap3LinerMat = () => LINER_MAT || (LINER_MAT = new T.MeshStandardMaterial({ color: '#efede7', roughness: 0.88, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   function ap3Guards(ctx) {
     const p = ctx.p, out = { holes: 0, edges: 0 };
     const top = N.topLevel ? N.topLevel(p) : 0;
@@ -264,6 +282,7 @@
         if (!inR(G.centroid(foot)) && !foot.some((a, i) => { const b = foot[(i + 1) % foot.length], L = G.dist(a, b) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; return inR([m[0] + n[0] * 30, m[1] + n[1] * 30]) || inR([m[0] - n[0] * 30, m[1] - n[1] * 30]); })) continue; // anga aukšte – centre arba šalia yra kambarys
         const skip = -1; // išėjimo pusė atpažįstama pagal kritimą (drop ≤ 0,3 m prie viršutinės pakopos) – U laiptų pradžios pusė išlieka aptverta
         n += ap3HoleEdges(g, st, foot, skip, drop, nearWall, y0);
+        { const lb = N.getLevel(p, li - 1); if (lb) n += ap3HoleLiner(g, foot, M(zOf(p, li) - (lb.slab || 30)), M(zOf(p, li))); }
         out.holes++;
       }
       // 1b) vidinių nuovažų angos (N.Nuovaza.holeOf): aptvaras kraštuose, kur iki nuovažos paviršiaus > 0,5 m

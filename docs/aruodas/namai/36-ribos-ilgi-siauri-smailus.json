@@ -787,7 +787,24 @@
  },
  "erkeriai": [],
  "balkonai": [],
- "neimanoma": [],
+ "neimanoma": [
+  {
+   "kas": "room Spinta-sandėliukas: kambarys nesukurtas: Kambarys per mažas – 1,65 m², todėl nesukurtas. Mažiausias kambarys – 2 m².Gerai",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "room Ilgas koridorius: „Koridorius“ sutrumpintas iki 20 m – ilgesnio koridoriaus ar holo statyti negalima. (nuokrypis 400 cm)",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "room Kambarys ant kolonų: „Miegamasis 2“ sustabdytas – viršutinio aukšto kambarys negali likti be atramos (iškišti leidžiama iki 1,5 m). „Miegamasis 2“ kabo ore – iše",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "room Rūsys po kiemu: kambarys nesukurtas: „Techninė patalpa“ nepadėtas – rūsys statomas tik po namu (po aukščiau esančiomis patalpomis).Gerai",
+   "paspaudimu": 1
+  }
+ ],
  "neimanoma_kita": [],
  "count": {
   "levels": 3,

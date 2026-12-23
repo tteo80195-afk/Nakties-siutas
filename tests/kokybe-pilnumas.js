@@ -130,6 +130,10 @@ const QUICK = ['jaukus-80', 'dviaukstis-180', 'klasika-mansarda', 'seimos-100', 
       n.all++;
       const nm = m.name || k, okTex = /^(tile|marble|metro|mosaic)$/.test(m.tex) || (m.tex === 'wood' && /medžio imitac/i.test(nm)) || (m.tex === 'brick' && /klinker/i.test(nm)) || m.tex === 'fable';
       if (!okTex) out.push(`${k} „${nm}“ – piešinys „${m.tex}“ (ne plytelės)`);
+      /* siūlė ir plytelės dydis – iš tikro 3D rašto (N._pbrSpec: groutMM, tileMM), kritikas 2 „plytelių siūlė“ */
+      let sp = null; try { sp = N._pbrSpec ? N._pbrSpec(m) : null; } catch (e) { sp = null; }
+      if (okTex && sp && sp.groutMM != null && (sp.groutMM < 1.5 - 1e-6 || sp.groutMM > 3 + 1e-6)) out.push(`${k} „${nm}“ – siūlė ${sp.groutMM} mm (leidžiama 1,5–3 mm)`);
+      if (okTex && sp && sp.tileMM && !/mozaik|mosaic/i.test(nm)) { const sz2 = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(nm); if (sz2) { const u2 = /\d\s*mm\b/i.test(nm) ? 0.1 : 1, nmx = Math.max(+sz2[1].replace(',', '.'), +sz2[2].replace(',', '.')) * u2, tmx = Math.max(sp.tileMM[0], sp.tileMM[1]) / 10; if (Math.abs(tmx - nmx) > nmx * 0.05) out.push(`${k} „${nm}“ – 3D plytelė ${Math.round(sp.tileMM[0] / 10)}×${Math.round(sp.tileMM[1] / 10)} cm ≠ pavadinime`); } continue; }
       const sz = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(nm);
       if (sz && m.tile && !/mozaik|mosaic/i.test(nm)) { const u = /\d\s*mm\b/i.test(nm) ? 0.1 : 1, a = +sz[1].replace(',', '.') * u, b = +sz[2].replace(',', '.') * u, mn = Math.min(a, b), mx = Math.max(a, b); if (Math.abs(m.tile - mx) > mx * 0.05 && Math.abs(m.tile - mn) > mn * 0.05) out.push(`${k} „${nm}“ – tekstūros plytelė ${m.tile} cm, pavadinime ${mn}×${mx} cm`); } /* tile – trumpesnė arba ilgesnė kraštinė */
     }
@@ -142,7 +146,7 @@ const QUICK = ['jaukus-80', 'dviaukstis-180', 'klasika-mansarda', 'seimos-100', 
   R.chk(!agg.F3.length, `(F3) plytelės realaus mastelio (tekstūra ≥ plytelės, ≤ 2,5 m): netinka ${agg.F3.length} iš ${agg.n.tiles}`, 'A', show('F3'));
   R.chk(!agg.F4.length, `(F4) durys su staktomis: be jų ${agg.F4.length} iš ${agg.n.doors}`, 'A', show('F4'));
   R.chk(!agg.F5.length, `(F5) kiekvienoje patalpoje šviestuvas ir jungiklis: trūksta ${agg.F5.length} iš ${agg.n.light}`, 'P', show('F5'));
-  R.chk(!agg.F7.length, `(F7) plytelių medžiagos su plytelių piešiniu ir teisingu dydžiu: netinka ${agg.F7.length} iš ${agg.n.tileMat}`, 'APDAILA', show('F7'));
+  R.chk(!agg.F7.length, `(F7) plytelių medžiagos: plytelių piešinys, dydis 3D kaip pavadinime ±5 %, siūlė 1,5–3 mm: netinka ${agg.F7.length} iš ${agg.n.tileMat}`, 'APDAILA', show('F7'));
   R.chk(!agg.F8.length, `(F8) įkainoti matomi gaminiai (PV, difuzoriai, rozetės, jungikliai, alsuokliai) matosi 3D: nematomi ${agg.F8.length} iš ${agg.n.vis}`, 'P', show('F8'));
   R.chk(!agg.F6.length, `(F6) sąmatoje nėra nulinių matomų elementų: ${agg.F6.length} eilučių su kiekiu, bet 0 € (iš ${agg.n.lines})`, 'K', show('F6'));
   if (agg.info.length) console.log(`informacija – techninės patalpos be grindų dangos (sąmoningai): ${agg.info.length} (${agg.info.slice(0, 3).join(' | ')})`);

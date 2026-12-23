@@ -822,7 +822,14 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
- "neimanoma_kita": [],
+ "neimanoma_kita": [
+  {
+   "kas": "floor-level Verandėlė: 2 aukštas nepasiekiamas – nėra laiptų.Pridėti laiptus"
+  },
+  {
+   "kas": "ceil-height Verandėlė: lauko „Lubų aukštis“ nėra"
+  }
+ ],
  "count": {
   "levels": 2,
   "rooms": 9,

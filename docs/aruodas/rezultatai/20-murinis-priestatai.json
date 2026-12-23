@@ -747,21 +747,32 @@
    "id": "L-1",
    "status": "ok",
    "want": "220/30",
-   "got": "220/30"
+   "got": "220/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L0",
    "status": "ok",
    "want": "270/30",
-   "got": "270/30"
+   "got": "270/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "250/30",
-   "got": "250/30"
+   "got": "250/30",
+   "devCm": 0
+  },
+  {
+   "kind": "extra-opening",
+   "id": "oszl299n",
+   "status": "netikslu",
+   "want": "specifikacijoje nėra",
+   "got": "neprašyta anga 1 a.: door 160×230 @450,0 (auto: balcony)",
+   "why": "programa pridėjo pati (name yra balkonas – galbūt balkono durys)"
   }
  ],
  "errors": [
@@ -841,20 +852,20 @@
   "apsaugos": []
  },
  "idMap": {
-  "r4": "rgftkdm3",
-  "r5": "rar7ihgn",
-  "r6": "r60ea393",
-  "r7": "redg42sv",
-  "r8": "rbdwwd92",
-  "r9": "r1xtwgc8",
-  "r10": "rg2990x8",
-  "r11": "rn0r6fyt",
-  "r12": "rz56ty6m",
-  "r1": "r62xetmz",
-  "r2": "rg3tco59",
-  "r3": "rr0h9oay"
+  "r4": "rwdqibz6",
+  "r5": "rjfd79cr",
+  "r6": "roap1v7w",
+  "r7": "rf6k951c",
+  "r8": "rzrs8ot7",
+  "r9": "rvxji8xu",
+  "r10": "r6kv6l2m",
+  "r11": "riyempuu",
+  "r12": "rfozj94r",
+  "r1": "rl80rvls",
+  "r2": "rf7rorzb",
+  "r3": "r4t7xagf"
  },
- "sec": 291,
- "app": "148d25ae",
- "at": "2026-12-23T21:11Z"
+ "sec": 336,
+ "app": "baa43be8",
+ "at": "2026-12-23T21:57Z"
 }

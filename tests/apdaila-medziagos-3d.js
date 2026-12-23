@@ -26,8 +26,9 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const t1 = await trims();
   chk(t1.n >= 1 && t1.meshes >= 1, 'grindjuostė yra visuose vidaus kambariuose net nepasirinkus (numatytoji)', JSON.stringify(t1));
   chk(t1.maxY - t1.minY > 0.06 && t1.maxY - t1.minY < 0.2 && t1.minY > -0.05 && t1.uvMax > 1.5, 'grindjuostė – 6–20 cm aukščio juosta ant grindų (80 mm), UV metrais', JSON.stringify(t1));
-  const ln = await pg.evaluate(() => { const L = N.Apdaila.trims.lines(N.App.p), rooms = N.App.p.rooms.filter((r) => !N.isOutdoor(r)).length; return { lines: L.length, rooms, id: L[0] && L[0].id, tot: L.reduce((s, l) => s + l.total, 0) }; });
-  chk(ln.lines === ln.rooms && ln.id === 'tr-mdf-grindjuoste-d11-balta-15x80x2400-d11' && ln.tot > 0, 'numatytoji grindjuostė skaičiuojama sąmatoje (viena eilutė kambariui)', JSON.stringify(ln));
+  const ln = await pg.evaluate(() => { const L = N.Apdaila.trims.lines(N.App.p), rooms = N.App.p.rooms.filter((r) => !N.isOutdoor(r) && N.Apdaila.trims.of(r, 'skirting')).length; // šlapiose patalpose su plytelėmis grindjuostės nėra
+    return { lines: L.length, rooms, id: L[0] && L[0].id, tot: L.reduce((s, l) => s + l.total, 0) }; });
+  chk(ln.lines === ln.rooms && ln.id === 'tr-mdf-grindjuoste-d11-balta-15x80x2400-d11' && ln.tot > 0, 'numatytoji grindjuostė skaičiuojama sąmatoje (viena eilutė kambariui, išskyrus šlapias patalpas su plytelėmis)', JSON.stringify(ln));
   // 2) „be“ išjungia
   await scene("p.rooms.forEach((r) => { r.skirting = 'none'; delete r.cornice; });");
   await pg.waitForTimeout(3000);

@@ -2,7 +2,7 @@
  "id": "16-miesto-3a",
  "name": "Trijų aukštų miesto namas tarp kaimynų: 5,4 × 12 m, stogo terasa, iškištas erkeris 2–3 a.",
  "type": "vidurinis blokuotas 3 aukštų",
- "clicks": 135,
+ "clicks": 137,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -134,11 +134,13 @@
   "128. Aukštas 2",
   "129. Pažymėti bendrą sieną",
   "130. Zona: Išorė",
-  "131. Architektūra (erkeris, balkonas…)",
-  "132. bay: pusė N",
-  "133. bay: Pridėti",
-  "134. Esc (uždaryti langą „Architektūra“ – pridėjus jis lieka atidarytas)",
-  "135. Zona: Planas"
+  "131. Zona: Planas (atnaujinti vaizdą)",
+  "132. Zona: Išorė",
+  "133. Architektūra (erkeris, balkonas…)",
+  "134. bay: pusė N",
+  "135. bay: Pridėti",
+  "136. Esc (uždaryti langą „Architektūra“ – pridėjus jis lieka atidarytas)",
+  "137. Zona: Planas"
  ],
  "items": [
   {
@@ -605,20 +607,20 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rnp9hpbv",
-  "r2": "r18yuxk2",
-  "r3": "rz8c5sir",
-  "r4": "r7qywmn6",
-  "r5": "r0sxy531",
-  "r6": "rhkifiay",
-  "r7": "rsk8d5yb",
-  "r8": "rt7rke2x",
-  "r9": "rkgmkvsq",
-  "r10": "riehb0fr",
-  "r11": "r5hlvhdp",
-  "r12": "rmrz8d26"
+  "r1": "rnrp7adr",
+  "r2": "r76ihlpd",
+  "r3": "rmp5wj4i",
+  "r4": "r7d3zcro",
+  "r5": "rhp3sr3q",
+  "r6": "ro7w9xb6",
+  "r7": "rakmvc2f",
+  "r8": "rxbj4k52",
+  "r9": "r76hlcc5",
+  "r10": "rev2ev6d",
+  "r11": "remcia92",
+  "r12": "rjyjp0in"
  },
- "sec": 188,
- "app": "0dfb638b",
- "at": "2026-12-23T21:01Z"
+ "sec": 285,
+ "app": "baa43be8",
+ "at": "2026-12-23T21:52Z"
 }

@@ -1352,7 +1352,11 @@
     ],
     "workers": 3,
     "kind": "plaster"
-   }
+   },
+   "estLines": [
+    "SAP-10",
+    "SAP-11"
+   ]
   },
   {
    "id": "M09",
@@ -1540,7 +1544,20 @@
     "machines": [],
     "workers": 4,
     "kind": "interior"
-   }
+   },
+   "estLines": [
+    "SAP-12",
+    "VON-07",
+    "NAM-GRB-01-E",
+    "NAM-GRB-01-O",
+    "NAM-GRB-01-P",
+    "NAM-LGA-01-E",
+    "NAM-LGA-01-O",
+    "NAM-LGA-01-P",
+    "NAM-PRI-01-E",
+    "NAM-PRI-01-O",
+    "NAM-PRI-01-P"
+   ]
   },
   {
    "id": "M12",
@@ -1627,7 +1644,9 @@
     "prep"
    ],
    "estLines": [
-    "PAR-08"
+    "PAR-08",
+    "PAR-10",
+    "PAR-11"
    ],
    "estLinesOnly": true,
    "view3d": [],
