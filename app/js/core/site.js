@@ -975,21 +975,25 @@
     return { o: left, r: right, m: inw, W, at: (s, t) => [left[0] + right[0] * s * 100 + inw[0] * t * 100, left[1] + right[1] * s * 100 + inw[1] * t * 100], inv: (q) => [((q[0] - left[0]) * right[0] + (q[1] - left[1]) * right[1]) / 100, ((q[0] - left[0]) * inw[0] + (q[1] - left[1]) * inw[1]) / 100] };
   }
   function doorPoint(p) {
-    try {
-      const ground = N.groundLevels ? N.groundLevels(p) : [0], g0 = N.levelGeom(p, ground.length ? ground[0] : 0);
-      const ed = g0.openings.find((at) => at.wall && at.o.kind === 'door' && N.DOOR_TYPES[at.o.cat] && N.DOOR_TYPES[at.o.cat].ext);
-      if (ed) return [ed.o.x, ed.o.y];
+    try { // lauko durys (pirmas aukštas): artimiausios gatvei imamos vėliau (doorInFrame); čia – pirmos rastos
+      const ext = (p.openings || []).filter((o) => o.kind === 'door' && (o.level || 0) === 0 && N.DOOR_TYPES && N.DOOR_TYPES[o.type || o.cat] && N.DOOR_TYPES[o.type || o.cat].ext && isFinite(o.x) && isFinite(o.y));
+      if (ext.length) return [ext[0].x, ext[0].y, 'door', ext];
     } catch (e) { /* be namo */ }
-    try { const bb = N.houseBBox ? N.houseBBox(p) : null; if (bb) return [(bb.x0 + bb.x1) / 2, (bb.y0 + bb.y1) / 2, 'bbox']; } catch (e) { /* be namo */ }
+    try { // namo kontūras – tik vidaus patalpos (be terasų, aikštelių)
+      const pts = []; (p.rooms || []).filter((r) => (r.level || 0) === 0 && !(N.isOutdoor && N.isOutdoor(r)) && r.pts && r.pts.length >= 3).forEach((r) => r.pts.forEach((v) => pts.push(v)));
+      if (pts.length) { const x0 = Math.min(...pts.map((v) => v[0])), x1 = Math.max(...pts.map((v) => v[0])), y0 = Math.min(...pts.map((v) => v[1])), y1 = Math.max(...pts.map((v) => v[1])); return [(x0 + x1) / 2, (y0 + y1) / 2, 'bbox', [x0, y0, x1, y1]]; }
+    } catch (e) { /* be namo */ }
     return null;
   }
   const rectPts = (F, s0, t0, s1, t1) => [F.at(s0, t0), F.at(s1, t0), F.at(s1, t1), F.at(s0, t1)].map((v) => [Math.round(v[0]), Math.round(v[1])]);
   /** Durų taškas tako rėmelyje (s,t); jei durų nėra – namo kontūro vidurys gatvės pusėje. */
-  function doorInFrame(p, F) {
+  function doorInFrame(p, F, from) {
     const d = doorPoint(p); if (!d) return null;
-    if (d[2] !== 'bbox') return F.inv(d);
-    const bb = N.houseBBox(p), c = F.inv([d[0], d[1]]), ex = Math.abs(F.r[0]) * (bb.x1 - bb.x0) / 2 + Math.abs(F.r[1]) * (bb.y1 - bb.y0) / 2, ey = Math.abs(F.m[0]) * (bb.x1 - bb.x0) / 2 + Math.abs(F.m[1]) * (bb.y1 - bb.y0) / 2;
-    void ex; return [c[0], c[1] - ey / 100];
+    if (d[2] === 'door') { // iš kelių lauko durų – arčiausia šiam taškui (s), kitaip gatvei
+      const cand = d[3].map((o) => F.inv([o.x, o.y])); cand.sort((a, b) => (from ? Math.abs(a[0] - from[0]) - Math.abs(b[0] - from[0]) : a[1] - b[1])); return cand[0];
+    }
+    const bb = d[3], q = [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]].map((v) => F.inv(v)), tmin = Math.min(...q.map((v) => v[1])), c = F.inv([d[0], d[1]]);
+    return [c[0], tmin]; // namo fasadas gatvės pusėje
   }
   function yardClear(p) {
     p.rooms = (p.rooms || []).filter((r) => !r.yard);
@@ -1028,11 +1032,11 @@
       rep.parking = { spots: n, spotW: +(w / n).toFixed(2), d };
     }
     // takai
-    const pt = (v) => (v === 'gate' ? F.inv(F.at(num((spec.gate || {}).at, 3), 0)) : v === 'wicket' ? F.inv(F.at(num((spec.wicket || {}).at, 1), 0)) : v === 'door' ? doorInFrame(p, F) : Array.isArray(v) ? [num(v[0], 0), num(v[1], 0)] : null);
+    const pt = (v, from) => (v === 'gate' ? F.inv(F.at(num((spec.gate || {}).at, 3), 0)) : v === 'wicket' ? F.inv(F.at(num((spec.wicket || {}).at, 1), 0)) : v === 'door' ? doorInFrame(p, F, from) : Array.isArray(v) ? [num(v[0], 0), num(v[1], 0)] : null);
     (spec.paths || []).forEach((pa, i) => {
-      const A = pt(pa.from || 'gate'), Bp = pt(pa.to || 'door'); if (!A || !Bp) { rep.warn.push('Tako „' + (pa.name || i + 1) + '“ galų nėra (įveskite koordinates arba pridėkite duris)'); return; }
+      const A = pt(pa.from || 'gate'), Bp = pt(pa.to || 'door', A); if (!A || !Bp) { rep.warn.push('Tako „' + (pa.name || i + 1) + '“ galų nėra (įveskite koordinates arba pridėkite duris)'); return; }
       let route = [A].concat((pa.via || []).map((v) => [num(v[0], 0), num(v[1], 0)]));
-      if (!(pa.via && pa.via.length)) { const dt = Bp[1] - A[1]; if (Math.abs(Bp[0] - A[0]) > 0.3 && Math.abs(dt) > 0.5) route.push([A[0], Math.max(A[1] + 0.6, Bp[1] - Math.min(1.2, Math.abs(dt) * 0.5))]); }
+      if (!(pa.via && pa.via.length)) { const dt = Bp[1] - A[1]; if (Math.abs(Bp[0] - A[0]) > 0.3 && Math.abs(dt) > 0.5) { const tm = Math.max(A[1] + 0.6, Bp[1] - Math.min(1.2, Math.abs(dt) * 0.5)); route.push([A[0], tm]); route.push([Bp[0], tm]); } }
       route.push([Bp[0], Bp[1] - (Bp[1] > A[1] ? 0.0 : 0)]);
       const w = num(pa.w, 1.2), name = pa.name || 'Takas';
       for (let k = 0; k < route.length - 1; k++) {
