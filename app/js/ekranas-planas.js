@@ -7,6 +7,7 @@
    3) Aukšto skydelyje: „Kopijuoti aukštą aukštyn“ (kambariai, pertvaros, durys, langai), „Veidrodis“ (apversti aukštą),
       „Dvibutis / sublokuotas“ (veidrodinė kopija prie dešinės sienos – visiems aukštams; ant bendros sienos angų nekopijuoja).
    4) Braižant sieną grandine (P: „4,5“ Enter, „4,5<37“): Tab – pereiti prie kampo (= „<“).
+   5) Ctrl+Z / Ctrl+Y skydelio lauke po patvirtinimo (Enter) – projekto atšaukimas / pakartojimas (renkant tekstą – kaip naršyklėje).
    Visi pakeitimai – vienu N.App.commit() (vienas „Atšaukti“ žingsnis).
    API: N.EkPlanas.split(roomId, 'v'|'h', atstumasCm), openingPos(oid) → { a, b, L, wall }, setOpeningPos(oid, 'a'|'b', cm),
         copyLevel(from) → naujo aukšto idx, mirror(level?), twin(), wallLen(sel, cm). */
@@ -307,6 +308,20 @@
     const sec = host && host.parentElement && host.parentElement !== pb ? host.parentElement : host;
     if (sec && sec.parentElement) sec.after(el); else pb.appendChild(el);
   }
+
+  /* =================== Ctrl+Z / Ctrl+Y skydelio lauke =================== */
+  // Įvedus reikšmę (Enter) žymeklis lieka lauke, o naršyklė Ctrl+Z ten atšaukia tik teksto rinkimą – namas nepasikeisdavo.
+  // Jei lauke nebėra nepatvirtinto teksto (paskutinis „change“ po „input“), Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z – projekto atšaukimas / pakartojimas.
+  document.addEventListener('input', (e) => { if (isField(e.target)) e.target._ekDirty = true; }, true);
+  document.addEventListener('change', (e) => { if (isField(e.target)) e.target._ekDirty = false; }, true);
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = e.key.toLowerCase(); if (k !== 'z' && k !== 'y') return;
+    const el = e.target, a = A();
+    if (!a || !isField(el) || !el.closest || !el.closest('#pb') || el._ekDirty) return;
+    e.preventDefault(); e.stopPropagation();
+    if (k === 'y' || e.shiftKey) { if (a.redo) a.redo(); } else if (a.undo) a.undo();
+  }, true);
 
   /* =================== Tab braižant grandine =================== */
   document.addEventListener('keydown', (e) => {

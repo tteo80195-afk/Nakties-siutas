@@ -2,7 +2,8 @@
 //  N.Clicks (paspaudimai / įvedimai / atšaukimai, lap); braižant grandine Tab = kampas („3“ Tab „90“ Enter), grandinė tęsiasi;
 //  angos padėtis nuo kambario kampo (cm, Enter) – tiksli; kambario dalijimas viena linija (abu plotai, atšaukti);
 //  sienos ilgis (stačiakampis kambarys); aukšto kopija (kambariai, pertvaros, angos tose pačiose vietose); veidrodis (du kartus = originalas);
-//  dvibutis (tikslios vietos; netelpa – atšaukiama, ne perstumiama); kiekviena operacija – vienas „Atšaukti“ žingsnis, Atšaukti / Pakartoti.
+//  dvibutis (tikslios vietos; netelpa – atšaukiama, ne perstumiama); kiekviena operacija – vienas „Atšaukti“ žingsnis, Atšaukti / Pakartoti;
+//  Ctrl+Z / Ctrl+Y skydelio lauke po Enter – projekto atšaukimas (renkant – teksto).
 // Paleidimas: node tests/ekranas-planas.js [kadrai]   (paskutinė eilutė „EKRANAS PLANAS: OK n/n“)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -167,6 +168,23 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   if (shots) { await pg.waitForTimeout(500); await pg.screenshot({ path: path.join(outDir, 'po-1440x900-dvibutis.png') }); }
   await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(300);
   chk(await pg.evaluate(() => N.App.p.rooms.filter((r) => !N.isOutdoor(r)).length < 12), 'vienas „Atšaukti“ – antra pusė pašalinta');
+
+  /* ---- 9) Ctrl+Z / Ctrl+Y skydelio lauke ---- */
+  await fresh();
+  await pg.evaluate(() => { const o = N.App.p.openings.find((x) => x.kind === 'window' && (x.level || 0) === 0); window._oid = o.id; N.App.select({ kind: 'opening', id: o.id }); }); await pg.waitForTimeout(300);
+  const h0 = await pg.evaluate(() => N.App.p.openings.find((x) => x.id === window._oid).h);
+  await pg.fill('#f-oh', String(h0 - 10)); await pg.press('#f-oh', 'Enter'); await pg.waitForTimeout(300);
+  const inF = await pg.evaluate(() => document.activeElement && document.activeElement.id);
+  await pg.keyboard.press('Control+z'); await pg.waitForTimeout(300);
+  chk(inF === 'f-oh' && await pg.evaluate((h0) => N.App.p.openings.find((x) => x.id === window._oid).h === h0, h0), 'įvedus Enter, žymeklis lauke – Ctrl+Z atšaukia namo pakeitimą (ne tik tekstą)', inF);
+  await pg.keyboard.press('Control+y'); await pg.waitForTimeout(300);
+  chk(await pg.evaluate((h0) => N.App.p.openings.find((x) => x.id === window._oid).h === h0 - 10, h0), 'Ctrl+Y – pakartoja');
+  await pg.evaluate(() => N.App.select({ kind: 'opening', id: window._oid })); await pg.waitForTimeout(300);
+  await pg.click('#f-oh'); await pg.keyboard.press('End'); await pg.keyboard.type('5');
+  const hT = await pg.evaluate(() => N.App.p.openings.find((x) => x.id === window._oid).h);
+  await pg.keyboard.press('Control+z'); await pg.waitForTimeout(200);
+  chk(hT === h0 - 10 && await pg.evaluate((v) => N.App.p.openings.find((x) => x.id === window._oid).h === v, hT), 'renkant tekstą Ctrl+Z – tik teksto atšaukimas (namas nekeičiamas)');
+  await pg.keyboard.press('Escape');
 
   chk(!errs.length, 'be klaidų', errs.join(' | '));
   await b.close(); srv.close();
