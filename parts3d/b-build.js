@@ -236,7 +236,7 @@
             pc.s0 = s0; pc.s1 = s1;
           };
           if (room) {
-            const top = Math.min(pc.y1, L.height);
+            const top = Math.min(pc.y1, (room && N.voidOver && N.voidOver(p, room) > 0) ? pc.y1 : L.height); // APDAILA (kritika S21): kambaryje su tuštuma (dvigubas aukštis) apdaila ir per perdangos storį
             const m2 = { stage: 'interior', level: li, part: 'finish', baseY: M(z0), shadow: false };
             // ilga siena gali ribotis su keliais kambariais – apdaila dalijama pagal kambarį kiekvienoje atkarpoje
             for (const sgm of finishSegs(rooms, w, u, n, sg, t, pc.s0, pc.s1, room)) {
@@ -245,7 +245,7 @@
               if (!rm) { if (w.ext && !basement) facQ(quad, pc.y0, pc.y1, sgm.s0, sgm.s1); continue; }
               const tile = r_tile(rm), topR = holeRoom.has(rm) ? pc.y1 : top;
               if (tile) {
-                const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
+                const th = tileTopH(tile, L.height);
                 qd(pc.y0, Math.min(top, th), finMat(tile.mat));
                 qd(Math.max(pc.y0, th), topR, finMat(wallMatFor(rm, w)));
               } else qd(pc.y0, topR, finMat(wallMatFor(rm, w)));
@@ -372,6 +372,16 @@
     if (!m) { m = base.clone(); m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = 4; m.userData.cached = true; FLOOR_CACHE.set(base, m); }
     return m;
   }
+  /** Plytelių viršaus aukštis (cm): sveikas plytelių eilių skaičius (kritika S13) – siūlės nekyšo virš ribos, paskutinė eilė nepjaunama. */
+  function tileTopH(tile, Hfull) {
+    if (!tile || tile.h === 'full') return Hfull;
+    const th = Math.min(Hfull, +tile.h || 120), m = N.MAT[tile.mat];
+    let td = m && tileDims(m);
+    if (!td && m) { const nm = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(m.name || ''); if (nm) td = [parseFloat(nm[1].replace(',', '.')), parseFloat(nm[2].replace(',', '.'))]; }
+    const row = td ? td[1] : 0;
+    if (!(row >= 5 && row <= 130)) return th;
+    return Math.min(Hfull, Math.max(row, Math.round(th / row) * row));
+  }
   function r_tile(r) { return r.tile === null ? null : r.tile || defaultTile(r); }
 
   /* ---------- Pastogė: sienos ir lubos po stogo nuožulna (N.Attic) ---------- */
@@ -446,7 +456,7 @@
             const pr = AT.wallProfile(p, w.a, w.b, hh, Math.min(pc.y1, L.height), sgm.s0, sgm.s1, w.ext ? 'under' : 'ceil'); // KRITIKAS K6: išorinės (žemos) sienos apdaila iki stogo apačios – nuožulnios lubos ją dengia, plikų blokelių juostos nebelieka
             const tile = r_tile(rm);
             if (tile) {
-              const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
+              const th = typeof tileTopH === 'function' ? tileTopH(tile, L.height) : tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
               band(pr, pc.y0, th, finMat(tile.mat), m2);
               band(pr, Math.max(pc.y0, th), L.height, finMat(wallMatFor(rm, w)), m2);
             } else band(pr, pc.y0, L.height, finMat(wallMatFor(rm, w)), m2);
