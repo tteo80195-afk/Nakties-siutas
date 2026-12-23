@@ -773,7 +773,7 @@
     if (!snap || snap.id !== p.id || !Array.isArray(p.items) || !N.ITEMS) return stairMsgs;
     const I = snap.I, kill = new Set();
     const rt = (N.ROOF_TYPES && p.roof && N.ROOF_TYPES[p.roof.type]) || {}, terr = rt.terrace || (p.roof && p.roof.exposed === 'terrace');
-    const inRoom = (it, x, y) => p.rooms.some((r) => okRoom(r) && r.level === (it.level || 0) && !isOut(r) && G().inPoly([x, y], r.pts));
+    const inRoom = (it, x, y) => p.rooms.some((r) => okRoom(r) && r.level === (it.level || 0) && !isOut(r) && (G().inPoly([x, y], r.pts) || edgeDist([x, y], r.pts) <= 30)); // Aruodas: centras ant sienos tarp kambarių (pusaukščio laiptai pro angą) – name
     p.items.forEach((it) => {
       if (!it || !num(it.x) || !num(it.y) || !(N.ITEMS[it.cat] || {}).stairs) return;
       const a = I.get(it.id), moved = a && (a[0] !== it.x || a[1] !== it.y);
