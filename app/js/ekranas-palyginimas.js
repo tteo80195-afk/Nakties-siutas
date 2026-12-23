@@ -94,7 +94,7 @@
     const area = g(() => D.areas.bendr), en = g(() => D.energy);
     // trukmė – visiems stulpeliams tas pats kelias (projekto kopija): N.buildForecast(A.p) eina per A.simForecast ir tam pačiam namui gali skirtis ~0,3 mėn. (→ P)
     const fq = slot === 'now' ? g(() => N.normalize(Object.assign(snap(p), keepOf(p)))) : q;
-    const fc = g(() => (N.buildForecast && fq ? N.buildForecast(fq, N.estimate(fq)) : null));
+    const fc = g(() => (N.buildForecast && fq ? N.buildForecast(fq, N.Core.derive(fq).cost) : null)); // tas pats sąmatos objektas kaip A.est() (Sąmata, Statyba, juosta) – KRITIKA S34
     const pk = g(() => (Pro() && Pro().pkg ? Pro().pkg(q) : null)) || {};
     const m = { total, area, eur: total && area ? total / area : null, cls: en ? en.cls : null, heat: en ? en.costYear : null, months: fc ? fc.m50 : null, wall: pk.wall, roof: pk.roof, heatSys: pk.heat, win: pk.win, at: v ? v.at : null };
     MC.set(obj, { key, m });

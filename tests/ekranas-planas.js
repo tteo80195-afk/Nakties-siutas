@@ -316,8 +316,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     await pg.click('#pb .ek-crec [data-ekcrec="0"]'); await pg.waitForTimeout(300);
     const a3 = await pg.evaluate(() => ({ cu: N.EkPlanas.custom('window'), c: N.Clicks.get().total, st: (N.WIN_PRESETS[N.App.winPreset] || {}).style }));
     chk(a3.cu.w === 140 && a3.cu.h === 160 && a3.cu.sill === 85 && a3.c === 1 && a3.st === RC.st0, 'grįžti prie to paties tipo ir 140×160/85 – 1 paspaudimas', JSON.stringify(a3));
-    const ps = await pg.evaluate(() => [N.EkPlanas.parseSize('90', false), N.EkPlanas.parseSize('90*210', false), N.EkPlanas.parseSize(' 240 × 150 / 0 ', true), N.EkPlanas.parseSize('abc', true)]);
-    chk(JSON.stringify(ps) === JSON.stringify([{ w: 90, h: null, sill: null }, { w: 90, h: 210, sill: null }, { w: 240, h: 150, sill: 0 }, null]), 'formatai: „90“, „90*210“, „240 × 150 / 0“; netinkamas – atmetamas', JSON.stringify(ps));
+    const ps = await pg.evaluate(() => [N.EkPlanas.parseSize('90', false), N.EkPlanas.parseSize('90*210', false), N.EkPlanas.parseSize(' 240 × 150 / 0 ', true), N.EkPlanas.parseSize('abc', true), N.EkPlanas.parseSize('240×60/300', true)]);
+    chk(JSON.stringify(ps) === JSON.stringify([{ w: 90, h: null, sill: null }, { w: 90, h: 210, sill: null }, { w: 240, h: 150, sill: 0 }, null, { w: 240, h: 60, sill: 300 }]), 'formatai: „90“, „90*210“, „240 × 150 / 0“, viršlangis „240×60/300“; netinkamas – atmetamas', JSON.stringify(ps));
     if (shots) await pg.screenshot({ path: path.join(outDir, 'po-1440x900-savas-dydis.png'), clip: { x: 1060, y: 150, width: 380, height: 420 } });
     await pg.evaluate(() => { N.EkPlanas.custom('window', null); N.App.setTool('select'); });
   }
@@ -393,7 +393,9 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     await pg.evaluate(() => N.App.setTool('room')); await pg.waitForTimeout(300);
     chk(await pg.evaluate(() => document.querySelectorAll('#pb .ek-snap [data-eksnap]').length === 3), 'kambario įrankyje – „Pritraukimas: Įprastas / Tik kampai / Išjungtas“');
     await pg.fill('#pb .ek-snap #f-lh', '265'); await pg.press('#pb .ek-snap #f-lh', 'Enter'); await pg.waitForTimeout(300);
-    chk(await pg.evaluate(() => N.getLevel(N.App.p, N.App.level).height === 265 && N.App.plan.tool === 'room'), 'kambario įrankyje – „Šio aukšto lubų aukštis“ (be Esc į aukšto skydelį), įrankis lieka');
+    await pg.fill('#pb .ek-snap #f-ls', '25'); await pg.press('#pb .ek-snap #f-ls', 'Enter'); await pg.waitForTimeout(300);
+    chk(await pg.evaluate(() => { const L = N.getLevel(N.App.p, N.App.level); return L.height === 265 && L.slab === 25 && N.App.plan.tool === 'room'; }), 'kambario įrankyje – „Šio aukšto lubų aukštis“ ir „Perdangos storis“ (be Esc į aukšto skydelį), įrankis lieka');
+    await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(200);
     await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(200);
     await pg.click('#pb .ek-snap [data-eksnap="off"]'); await pg.waitForTimeout(200);
     chk(await pg.evaluate(() => localStorage.getItem('nk-ek-snap') === 'off' && !!document.querySelector('#pb .ek-snap [data-eksnap="off"].on')), '„Išjungtas“ pasirinktas ir įsimintas');
