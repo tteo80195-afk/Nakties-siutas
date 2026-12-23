@@ -163,6 +163,52 @@
     if (gn === 'Rhododendron') { const R = rng(seed + 5), list = []; for (let i = 0; i < 26; i++) { const u = R(), ph = R() * 6.28, rr = Math.sqrt(1 - u * u) * rad; list.push([Math.cos(ph) * rr, h * (0.45 + u * 0.5), Math.sin(ph) * rr, Math.max(0.16, h * 0.14), 0]); } G.heads(g, list, 4, '#d46aa8', null, seed + 6); }
   };
 
+  /* ================= Lapuočiai medžiai (pagal gentį: ąžuolas, klevas, liepa, beržas, bukas, ginkmedis, kaštonas, magnolija, šermukšnis …) ================= */
+  const TB = { Quercus: { cr: '#4a7a34', shape: 'wide', lobes: 7, base: 0.4, tr: '#5a4a3a', th: 1.5 }, Acer: { cr: '#4f8a38', shape: 'dome', lobes: 6, base: 0.42, tr: '#6a5a4a', th: 1.0 },
+    Tilia: { cr: '#4f8a3c', shape: 'oval', lobes: 6, base: 0.34, tr: '#5a4a3a', th: 1.0 }, Betula: { cr: '#86b552', shape: 'oval', lobes: 5, base: 0.4, tr: '#eeeae0', th: 0.55, birch: true },
+    Fagus: { cr: '#3f7a34', shape: 'wide', lobes: 7, base: 0.34, tr: '#8a8378', th: 1.2 }, Ginkgo: { cr: '#9bc24a', shape: 'cone', lobes: 5, base: 0.3, tr: '#6a5a48', th: 0.8 },
+    Aesculus: { cr: '#3f7a30', shape: 'dome', lobes: 7, base: 0.34, tr: '#5a4a3a', th: 1.2, flower: [3, '#f4eee8', 0.32] }, Magnolia: { cr: '#5a8a3e', shape: 'oval', lobes: 4, base: 0.2, tr: '#7a6a5a', th: 0.6, flower: [0, '#f8f4f2', 0.2] },
+    Sorbus: { cr: '#5a8a3e', shape: 'oval', lobes: 5, base: 0.38, tr: '#6a5a4a', th: 0.8, fruit: ['#d8402a', 0.035] }, Liriodendron: { cr: '#5a9a3a', shape: 'column', lobes: 5, base: 0.3, tr: '#6a5a48', th: 1.0 },
+    Prunus: { cr: '#4f8a3c', shape: 'oval', lobes: 5, base: 0.36, tr: '#4a3a30', th: 0.8, flower: [3, '#f6f0f0', 0.22] }, Cercidiphyllum: { cr: '#7aa646', shape: 'dome', lobes: 5, base: 0.3, tr: '#6a5a4a', th: 0.8 },
+    Morus: { cr: '#6a9a40', shape: 'dome', lobes: 5, base: 0.38, tr: '#6a5a48', th: 0.9 }, Ulmus: { cr: '#4f8038', shape: 'wide', lobes: 6, base: 0.4, tr: '#5a4a3a', th: 1.0 } };
+  const broadTree = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), gn = genusOf(r), sp = Object.assign({}, TB[gn] || TB.Acer), seed = hashStr(it.id || 'bt'), R = rng(seed);
+    if (/palmatum/.test(r.latin || '')) Object.assign(sp, { cr: '#8f2f2c', shape: 'tiers', lobes: 5, base: 0.28 });
+    const trh = h * sp.base * (sp.birch ? 1.25 : 1.1), tr = cl(0.03 + h * 0.011 * sp.th, 0.04, 0.35), rx = Math.max(0.7, w * 0.5), crH = h - trh * 0.8, cy = trh + crH * 0.46;
+    const bk = mat(sp.tr, { roughness: sp.birch ? 0.7 : 0.95 });
+    P.taperTube(g, [[0, 0, 0], [0.02 * h * (R() - 0.5), trh * 0.5, 0.02 * h * (R() - 0.5)], [0, trh, 0]], tr, tr * 0.6, bk, 9, 8);
+    if (sp.birch) for (let i = 0; i < 9; i++) { const a = R() * 6.28, ry = R() * trh * 0.9; const mk = new T.Mesh(new T.BoxGeometry(tr * 0.9, 0.025, 0.02), mat('#2a2a28', { roughness: 0.8 })); mk.position.set(Math.cos(a) * tr * 0.7, ry, Math.sin(a) * tr * 0.7); mk.rotation.y = -a; g.add(mk); }
+    const nb = sp.lobes, big = sp.shape === 'wide' ? 0.62 : sp.shape === 'column' ? 0.4 : 0.5;
+    for (let i = 0; i < nb; i++) {
+      const a = (i / nb) * Math.PI * 2 + R() * 0.5, lr = sp.shape === 'column' ? rx * 0.25 : rx * (0.45 + R() * 0.15), lcy = sp.shape === 'tiers' ? trh + (i / nb) * crH * 0.7 : cy + (R() - 0.5) * crH * 0.3 + (sp.shape === 'cone' ? (0.4 - i / nb) * crH * 0.3 : 0);
+      P.taperTube(g, [[0, trh * 0.9, 0], [Math.cos(a) * lr * 0.4, trh + crH * 0.2, Math.sin(a) * lr * 0.4], [Math.cos(a) * lr * 0.8, lcy - crH * 0.1, Math.sin(a) * lr * 0.8]], tr * 0.45, tr * 0.15, bk, 6, 8);
+      crown(g, Math.cos(a) * lr, lcy, Math.sin(a) * lr, rx * big, crH * (sp.shape === 'tiers' ? 0.16 : sp.shape === 'column' ? 0.26 : 0.27), rx * big, sp.birch ? 55 : 70, Math.max(0.22, rx * 0.2), sp.cr, seed + i * 7, false);
+    }
+    crown(g, 0, cy + crH * 0.14, 0, rx * big * 0.95, crH * 0.2, rx * big * 0.95, 55, Math.max(0.22, rx * 0.2), sp.cr, seed + 99, false);
+    if (sp.flower) { const list = [], n = Math.round(cl(rx * 14, 10, 40)); for (let i = 0; i < n; i++) { const u = R(), ph = R() * 6.28, rr = Math.sqrt(1 - u * u) * rx * 0.85; list.push([Math.cos(ph) * rr, cy + (R() - 0.2) * crH * 0.4 + crH * 0.15, Math.sin(ph) * rr, sp.flower[2], 0]); } G.heads(g, list, sp.flower[0], sp.flower[1], null, seed + 5); }
+    if (sp.fruit) { const fm = mat(sp.fruit[0], { roughness: 0.4 }); for (let i = 0; i < 24; i++) { const a = R() * 6.28, rr = rx * (0.4 + R() * 0.5); SPH(g, fm, Math.cos(a) * rr, cy - R() * crH * 0.15, Math.sin(a) * rr, sp.fruit[1]).castShadow = false; } }
+  };
+  /* ================= Spygliuočiai medžiai: eglė / kėnis – pakopinis kūgis; pušis – plika liemens dalis ir plokščia laja ================= */
+  const coniferTree = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), gn = genusOf(r), seed = hashStr(it.id || 'ct'), R = rng(seed), rx = Math.max(0.6, w * 0.5), blue = /pungens/.test(r.latin || ''), col = blue ? '#4f7f8a' : gn === 'Abies' ? '#2f6a44' : gn === 'Pinus' ? '#3f6a3a' : '#2c6038';
+    const tr = cl(0.03 + h * 0.01, 0.04, 0.3), bk = mat('#5a4636', { roughness: 0.95 });
+    if (gn === 'Pinus') {
+      const th = h * 0.55; P.taperTube(g, [[0, 0, 0], [0.02 * h, th * 0.5, 0], [-0.01 * h, th, 0.01 * h]], tr, tr * 0.6, mat('#7a5a40', { roughness: 0.9 }), 9, 8);
+      for (let i = 0; i < 4; i++) { const a = i * 1.7 + R(), cyy = th + (i / 4) * h * 0.4; core(g, '#2f5a30', rx * 0.28, h * 0.035, cyy); crown(g, Math.cos(a) * rx * 0.3, cyy, Math.sin(a) * rx * 0.3, rx * 0.7 * (1 - i * 0.12), h * 0.055, rx * 0.7 * (1 - i * 0.12), 55, Math.max(0.2, rx * 0.16), col, seed + i * 3, true); }
+      return;
+    }
+    cyl(g, bk, 0, 0, 0, tr, h * 0.12, 8);
+    const tiersN = Math.min(12, Math.max(6, Math.round(h * 1.4)));
+    for (let i = 0; i < tiersN; i++) { const f = i / (tiersN - 1), ry = h * (0.1 + f * 0.86), rr = rx * (1 - f * 0.93) * (1 + R() * 0.08);
+      core(g, '#25502c', rr * 0.55, h * 0.018, ry - h * 0.005);
+      P.cardCloud(g, 0, ry, 0, rr, h * 0.045, rr, Math.round(30 + 30 * (1 - f)), Math.max(0.18, rr * 0.28), P.foliageMat(col, true), seed + i * 5); }
+    P.cardCloud(g, 0, h * 0.97, 0, rx * 0.06, h * 0.04, rx * 0.06, 12, 0.16, P.foliageMat(col, true), seed + 77);
+  };
+  const columnShrub = (g, w, d, h, c, def, it) => { // tujos / kukmedžiai gyvatvorei – kolona
+    const r = recOf(it), seed = hashStr(it.id || 'cs'), rx = Math.max(0.25, Math.min(w, d) * 0.5), col = /Taxus/.test(r.latin || '') ? '#264f2c' : '#2f6a38';
+    core(g, '#24502c', rx * 0.7, h * 0.46, h * 0.46); P.cardCloud(g, 0, h * 0.5, 0, rx, h * 0.48, rx, 150, Math.max(0.12, rx * 0.35), P.foliageMat(col, true), seed); P.cardCloud(g, 0, h * 0.55, 0, rx * 1.02, h * 0.42, rx * 1.02, 70, Math.max(0.12, rx * 0.3), P.cardMat(P.foliageTex(true), lighten(col, 0.18), 'med', 'col'), seed + 3);
+  };
+
   /* ================= Uogakrūmiai ================= */
   const BER = { Vaccinium: ['#3a4f8a', 0.012], Ribes: ['#b21f2c', 0.012], Aronia: ['#2c1f3a', 0.011], Rubus: ['#a82a3c', 0.014], Lonicera: ['#3a4a8a', 0.012] };
   const berry = (g, w, d, h, c, def, it) => {
@@ -212,14 +258,17 @@
   const nPine = (g, w, d, h, c, def, it) => { const s = cl(h / 1.7, 0.5, 6), seed = hashStr(it.id || 'jp') % 97 + 3; G.niwaki(g, 0, 0, s, 0, '#355c34', seed); };
 
   /* ================= registracija ================= */
-  const FX = { 'bush-perennial': perennial, 'bush-grass': grass, 'bush-hydrangea': hydrangea, 'bush-climber': climber, 'tree-fruit': fruitTree, 'bush-flowering': flowering, 'bush-berry': berry, 'bush-ground': ground, 'bush-juniper': juniper, 'bush-evergreen': evergreen, 'tree-japan-pine': nPine };
+  const FX = { 'bush-perennial': perennial, 'bush-grass': grass, 'bush-hydrangea': hydrangea, 'bush-climber': climber, 'tree-fruit': fruitTree, 'bush-flowering': flowering, 'bush-berry': berry, 'bush-ground': ground, 'bush-juniper': juniper, 'bush-evergreen': evergreen, 'tree-broad': broadTree, 'tree-conifer': coniferTree, 'bush-column': columnShrub, 'tree-japan-pine': nPine };
   N.FURN_EXT = N.FURN_EXT || {};
   Object.keys(FX).forEach((k) => { N.FURN_EXT[k] = (g, w, d, h, col, def, it) => FX[k](g, w, d, h, col, def, it || {}); });
 
-  const SYMM = { 'bush-perennial': 'plant', 'bush-grass': 'plant', 'bush-hydrangea': 'bush', 'bush-climber': 'plant', 'tree-fruit': 'tree', 'bush-flowering': 'bush', 'bush-berry': 'bush', 'bush-ground': 'plant', 'bush-juniper': 'bush', 'bush-evergreen': 'bush', 'tree-japan-pine': 'tree' };
+  const SYMM = { 'bush-perennial': 'plant', 'bush-grass': 'plant', 'bush-hydrangea': 'bush', 'bush-climber': 'plant', 'tree-fruit': 'tree', 'bush-flowering': 'bush', 'bush-berry': 'bush', 'bush-ground': 'plant', 'bush-juniper': 'bush', 'bush-evergreen': 'bush', 'tree-broad': 'tree', 'tree-conifer': 'conifer', 'bush-column': 'conifer', 'tree-japan-pine': 'tree' };
   const formOf = (r) => {
     const grp = r.group || '', lat = r.latin || '';
     if (/Pinus (thunbergii|parviflora)/.test(lat)) return 'tree-japan-pine';
+    if (/^Lapuotis medis$/i.test(grp)) return 'tree-broad';
+    if (/^Spygliuotis medis/i.test(grp)) return 'tree-conifer';
+    if (/^Spygliuotis gyvatvorei/i.test(grp)) return 'bush-column';
     if (/Hydrangea (paniculata|arborescens|macrophylla)/.test(lat)) return 'bush-hydrangea';
     if (/Hydrangea petiolaris/.test(lat) || /^Vijoklis/i.test(grp)) return 'bush-climber';
     if (/^Dekoratyvinė žolė/i.test(grp)) return 'bush-grass';

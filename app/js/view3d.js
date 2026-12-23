@@ -26871,6 +26871,52 @@ void main() {
     if (gn === 'Rhododendron') { const R = rng(seed + 5), list = []; for (let i = 0; i < 26; i++) { const u = R(), ph = R() * 6.28, rr = Math.sqrt(1 - u * u) * rad; list.push([Math.cos(ph) * rr, h * (0.45 + u * 0.5), Math.sin(ph) * rr, Math.max(0.16, h * 0.14), 0]); } G.heads(g, list, 4, '#d46aa8', null, seed + 6); }
   };
 
+  /* ================= Lapuočiai medžiai (pagal gentį: ąžuolas, klevas, liepa, beržas, bukas, ginkmedis, kaštonas, magnolija, šermukšnis …) ================= */
+  const TB = { Quercus: { cr: '#4a7a34', shape: 'wide', lobes: 7, base: 0.4, tr: '#5a4a3a', th: 1.5 }, Acer: { cr: '#4f8a38', shape: 'dome', lobes: 6, base: 0.42, tr: '#6a5a4a', th: 1.0 },
+    Tilia: { cr: '#4f8a3c', shape: 'oval', lobes: 6, base: 0.34, tr: '#5a4a3a', th: 1.0 }, Betula: { cr: '#86b552', shape: 'oval', lobes: 5, base: 0.4, tr: '#eeeae0', th: 0.55, birch: true },
+    Fagus: { cr: '#3f7a34', shape: 'wide', lobes: 7, base: 0.34, tr: '#8a8378', th: 1.2 }, Ginkgo: { cr: '#9bc24a', shape: 'cone', lobes: 5, base: 0.3, tr: '#6a5a48', th: 0.8 },
+    Aesculus: { cr: '#3f7a30', shape: 'dome', lobes: 7, base: 0.34, tr: '#5a4a3a', th: 1.2, flower: [3, '#f4eee8', 0.32] }, Magnolia: { cr: '#5a8a3e', shape: 'oval', lobes: 4, base: 0.2, tr: '#7a6a5a', th: 0.6, flower: [0, '#f8f4f2', 0.2] },
+    Sorbus: { cr: '#5a8a3e', shape: 'oval', lobes: 5, base: 0.38, tr: '#6a5a4a', th: 0.8, fruit: ['#d8402a', 0.035] }, Liriodendron: { cr: '#5a9a3a', shape: 'column', lobes: 5, base: 0.3, tr: '#6a5a48', th: 1.0 },
+    Prunus: { cr: '#4f8a3c', shape: 'oval', lobes: 5, base: 0.36, tr: '#4a3a30', th: 0.8, flower: [3, '#f6f0f0', 0.22] }, Cercidiphyllum: { cr: '#7aa646', shape: 'dome', lobes: 5, base: 0.3, tr: '#6a5a4a', th: 0.8 },
+    Morus: { cr: '#6a9a40', shape: 'dome', lobes: 5, base: 0.38, tr: '#6a5a48', th: 0.9 }, Ulmus: { cr: '#4f8038', shape: 'wide', lobes: 6, base: 0.4, tr: '#5a4a3a', th: 1.0 } };
+  const broadTree = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), gn = genusOf(r), sp = Object.assign({}, TB[gn] || TB.Acer), seed = hashStr(it.id || 'bt'), R = rng(seed);
+    if (/palmatum/.test(r.latin || '')) Object.assign(sp, { cr: '#8f2f2c', shape: 'tiers', lobes: 5, base: 0.28 });
+    const trh = h * sp.base * (sp.birch ? 1.25 : 1.1), tr = cl(0.03 + h * 0.011 * sp.th, 0.04, 0.35), rx = Math.max(0.7, w * 0.5), crH = h - trh * 0.8, cy = trh + crH * 0.46;
+    const bk = mat(sp.tr, { roughness: sp.birch ? 0.7 : 0.95 });
+    P.taperTube(g, [[0, 0, 0], [0.02 * h * (R() - 0.5), trh * 0.5, 0.02 * h * (R() - 0.5)], [0, trh, 0]], tr, tr * 0.6, bk, 9, 8);
+    if (sp.birch) for (let i = 0; i < 9; i++) { const a = R() * 6.28, ry = R() * trh * 0.9; const mk = new T.Mesh(new T.BoxGeometry(tr * 0.9, 0.025, 0.02), mat('#2a2a28', { roughness: 0.8 })); mk.position.set(Math.cos(a) * tr * 0.7, ry, Math.sin(a) * tr * 0.7); mk.rotation.y = -a; g.add(mk); }
+    const nb = sp.lobes, big = sp.shape === 'wide' ? 0.62 : sp.shape === 'column' ? 0.4 : 0.5;
+    for (let i = 0; i < nb; i++) {
+      const a = (i / nb) * Math.PI * 2 + R() * 0.5, lr = sp.shape === 'column' ? rx * 0.25 : rx * (0.45 + R() * 0.15), lcy = sp.shape === 'tiers' ? trh + (i / nb) * crH * 0.7 : cy + (R() - 0.5) * crH * 0.3 + (sp.shape === 'cone' ? (0.4 - i / nb) * crH * 0.3 : 0);
+      P.taperTube(g, [[0, trh * 0.9, 0], [Math.cos(a) * lr * 0.4, trh + crH * 0.2, Math.sin(a) * lr * 0.4], [Math.cos(a) * lr * 0.8, lcy - crH * 0.1, Math.sin(a) * lr * 0.8]], tr * 0.45, tr * 0.15, bk, 6, 8);
+      crown(g, Math.cos(a) * lr, lcy, Math.sin(a) * lr, rx * big, crH * (sp.shape === 'tiers' ? 0.16 : sp.shape === 'column' ? 0.26 : 0.27), rx * big, sp.birch ? 55 : 70, Math.max(0.22, rx * 0.2), sp.cr, seed + i * 7, false);
+    }
+    crown(g, 0, cy + crH * 0.14, 0, rx * big * 0.95, crH * 0.2, rx * big * 0.95, 55, Math.max(0.22, rx * 0.2), sp.cr, seed + 99, false);
+    if (sp.flower) { const list = [], n = Math.round(cl(rx * 14, 10, 40)); for (let i = 0; i < n; i++) { const u = R(), ph = R() * 6.28, rr = Math.sqrt(1 - u * u) * rx * 0.85; list.push([Math.cos(ph) * rr, cy + (R() - 0.2) * crH * 0.4 + crH * 0.15, Math.sin(ph) * rr, sp.flower[2], 0]); } G.heads(g, list, sp.flower[0], sp.flower[1], null, seed + 5); }
+    if (sp.fruit) { const fm = mat(sp.fruit[0], { roughness: 0.4 }); for (let i = 0; i < 24; i++) { const a = R() * 6.28, rr = rx * (0.4 + R() * 0.5); SPH(g, fm, Math.cos(a) * rr, cy - R() * crH * 0.15, Math.sin(a) * rr, sp.fruit[1]).castShadow = false; } }
+  };
+  /* ================= Spygliuočiai medžiai: eglė / kėnis – pakopinis kūgis; pušis – plika liemens dalis ir plokščia laja ================= */
+  const coniferTree = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), gn = genusOf(r), seed = hashStr(it.id || 'ct'), R = rng(seed), rx = Math.max(0.6, w * 0.5), blue = /pungens/.test(r.latin || ''), col = blue ? '#4f7f8a' : gn === 'Abies' ? '#2f6a44' : gn === 'Pinus' ? '#3f6a3a' : '#2c6038';
+    const tr = cl(0.03 + h * 0.01, 0.04, 0.3), bk = mat('#5a4636', { roughness: 0.95 });
+    if (gn === 'Pinus') {
+      const th = h * 0.55; P.taperTube(g, [[0, 0, 0], [0.02 * h, th * 0.5, 0], [-0.01 * h, th, 0.01 * h]], tr, tr * 0.6, mat('#7a5a40', { roughness: 0.9 }), 9, 8);
+      for (let i = 0; i < 4; i++) { const a = i * 1.7 + R(), cyy = th + (i / 4) * h * 0.4; core(g, '#2f5a30', rx * 0.28, h * 0.035, cyy); crown(g, Math.cos(a) * rx * 0.3, cyy, Math.sin(a) * rx * 0.3, rx * 0.7 * (1 - i * 0.12), h * 0.055, rx * 0.7 * (1 - i * 0.12), 55, Math.max(0.2, rx * 0.16), col, seed + i * 3, true); }
+      return;
+    }
+    cyl(g, bk, 0, 0, 0, tr, h * 0.12, 8);
+    const tiersN = Math.min(12, Math.max(6, Math.round(h * 1.4)));
+    for (let i = 0; i < tiersN; i++) { const f = i / (tiersN - 1), ry = h * (0.1 + f * 0.86), rr = rx * (1 - f * 0.93) * (1 + R() * 0.08);
+      core(g, '#25502c', rr * 0.55, h * 0.018, ry - h * 0.005);
+      P.cardCloud(g, 0, ry, 0, rr, h * 0.045, rr, Math.round(30 + 30 * (1 - f)), Math.max(0.18, rr * 0.28), P.foliageMat(col, true), seed + i * 5); }
+    P.cardCloud(g, 0, h * 0.97, 0, rx * 0.06, h * 0.04, rx * 0.06, 12, 0.16, P.foliageMat(col, true), seed + 77);
+  };
+  const columnShrub = (g, w, d, h, c, def, it) => { // tujos / kukmedžiai gyvatvorei – kolona
+    const r = recOf(it), seed = hashStr(it.id || 'cs'), rx = Math.max(0.25, Math.min(w, d) * 0.5), col = /Taxus/.test(r.latin || '') ? '#264f2c' : '#2f6a38';
+    core(g, '#24502c', rx * 0.7, h * 0.46, h * 0.46); P.cardCloud(g, 0, h * 0.5, 0, rx, h * 0.48, rx, 150, Math.max(0.12, rx * 0.35), P.foliageMat(col, true), seed); P.cardCloud(g, 0, h * 0.55, 0, rx * 1.02, h * 0.42, rx * 1.02, 70, Math.max(0.12, rx * 0.3), P.cardMat(P.foliageTex(true), lighten(col, 0.18), 'med', 'col'), seed + 3);
+  };
+
   /* ================= Uogakrūmiai ================= */
   const BER = { Vaccinium: ['#3a4f8a', 0.012], Ribes: ['#b21f2c', 0.012], Aronia: ['#2c1f3a', 0.011], Rubus: ['#a82a3c', 0.014], Lonicera: ['#3a4a8a', 0.012] };
   const berry = (g, w, d, h, c, def, it) => {
@@ -26920,14 +26966,17 @@ void main() {
   const nPine = (g, w, d, h, c, def, it) => { const s = cl(h / 1.7, 0.5, 6), seed = hashStr(it.id || 'jp') % 97 + 3; G.niwaki(g, 0, 0, s, 0, '#355c34', seed); };
 
   /* ================= registracija ================= */
-  const FX = { 'bush-perennial': perennial, 'bush-grass': grass, 'bush-hydrangea': hydrangea, 'bush-climber': climber, 'tree-fruit': fruitTree, 'bush-flowering': flowering, 'bush-berry': berry, 'bush-ground': ground, 'bush-juniper': juniper, 'bush-evergreen': evergreen, 'tree-japan-pine': nPine };
+  const FX = { 'bush-perennial': perennial, 'bush-grass': grass, 'bush-hydrangea': hydrangea, 'bush-climber': climber, 'tree-fruit': fruitTree, 'bush-flowering': flowering, 'bush-berry': berry, 'bush-ground': ground, 'bush-juniper': juniper, 'bush-evergreen': evergreen, 'tree-broad': broadTree, 'tree-conifer': coniferTree, 'bush-column': columnShrub, 'tree-japan-pine': nPine };
   N.FURN_EXT = N.FURN_EXT || {};
   Object.keys(FX).forEach((k) => { N.FURN_EXT[k] = (g, w, d, h, col, def, it) => FX[k](g, w, d, h, col, def, it || {}); });
 
-  const SYMM = { 'bush-perennial': 'plant', 'bush-grass': 'plant', 'bush-hydrangea': 'bush', 'bush-climber': 'plant', 'tree-fruit': 'tree', 'bush-flowering': 'bush', 'bush-berry': 'bush', 'bush-ground': 'plant', 'bush-juniper': 'bush', 'bush-evergreen': 'bush', 'tree-japan-pine': 'tree' };
+  const SYMM = { 'bush-perennial': 'plant', 'bush-grass': 'plant', 'bush-hydrangea': 'bush', 'bush-climber': 'plant', 'tree-fruit': 'tree', 'bush-flowering': 'bush', 'bush-berry': 'bush', 'bush-ground': 'plant', 'bush-juniper': 'bush', 'bush-evergreen': 'bush', 'tree-broad': 'tree', 'tree-conifer': 'conifer', 'bush-column': 'conifer', 'tree-japan-pine': 'tree' };
   const formOf = (r) => {
     const grp = r.group || '', lat = r.latin || '';
     if (/Pinus (thunbergii|parviflora)/.test(lat)) return 'tree-japan-pine';
+    if (/^Lapuotis medis$/i.test(grp)) return 'tree-broad';
+    if (/^Spygliuotis medis/i.test(grp)) return 'tree-conifer';
+    if (/^Spygliuotis gyvatvorei/i.test(grp)) return 'bush-column';
     if (/Hydrangea (paniculata|arborescens|macrophylla)/.test(lat)) return 'bush-hydrangea';
     if (/Hydrangea petiolaris/.test(lat) || /^Vijoklis/i.test(grp)) return 'bush-climber';
     if (/^Dekoratyvinė žolė/i.test(grp)) return 'bush-grass';
@@ -27005,6 +27054,7 @@ void main() {
     if (!p || !k || !S || !view.env || (p.site && p.site.detail3d === false)) return;
     const c = S.detCfg(p), ground = (x, y) => k.ground(p, x, y), D = S.derive(p), env = view.env;
     const poly = N.sitePolygon(p), houses = N.levelPolys ? N.levelPolys(p, 0) : [];
+    if (!houses.length) return; // be namo – detalių nėra (sąmatoje taip pat tik kai namas pastatytas)
     const wd = view.wd && view.wd.get(0), boxes = [];
     const concM = () => std('#b3b0a8', { roughness: 0.9 }), concD = () => std('#8c8982', { roughness: 0.9 });
     const ALL = new T.Group();
@@ -27116,6 +27166,19 @@ void main() {
       }
     } catch (e) { console.error('vartų įranga', e); }
 
+    /* 4a) LATAKAS PRIEŠ GARAŽO VARTUS (kritika S10) */
+    try {
+      if (c.rainGround) {
+        const g = new T.Group();
+        S.garageDoors(p).forEach((d) => {
+          const q = [d.c[0] + d.n[0] * 28, d.c[1] + d.n[1] * 28], gy = ground(q[0], q[1]), cg = new T.Group(); cg.position.set(M(q[0]), M(gy) + 0.02, M(q[1])); cg.rotation.y = -Math.atan2(d.u[1], d.u[0]);
+          const Lc = d.W - 10; box(cg, std('#3a3d42', { roughness: 0.4, metalness: 0.8 }), 0, 0, 0, M(Lc), 0.03, 0.2); for (let i = 0; i < Math.floor(Lc / 8); i++) box(cg, dark(), -M(Lc) / 2 + 0.08 + i * 0.08, 0.017, 0, 0.012, 0.004, 0.16);
+          g.add(cg); view.detail2.garageChannel = (view.detail2.garageChannel || 0) + 1;
+        });
+        if (g.children.length) ALL.add(g);
+      }
+    } catch (e) { console.error('garažo latakas', e); }
+
     /* 4b) VARTELIAI (p.site.wicket): rėmas su stulpeliais, varčia, rankena, spyna, pašto angos pusėje – piešiama prieš tvorą (anga perimetro tvoroje – X / c-roof) */
     try {
       const wk = p.site && p.site.wicket;
@@ -27173,8 +27236,10 @@ void main() {
         // šuliniai: grupuojami po 4 lietvamzdžius
         const pits = Math.max(0, Math.ceil(sums.length / 4));
         for (let i = 0; i < pits && i < 6; i++) {
-          const pt0 = sums[Math.min(sums.length - 1, Math.floor(i * sums.length / pits))], cx = pt0[0], cy = pt0[1];
-          if (!poly || !G.inPoly([cx, cy], poly) || houses.some((pg) => G.inPoly([cx, cy], pg))) continue;
+          const pt0 = sums[Math.min(sums.length - 1, Math.floor(i * sums.length / pits))], zn = (p.rooms || []).filter((r) => N.isOutdoor(r) && r.type !== 'lawn' && (r.level || 0) === 0 && r.pts && r.pts.length >= 3);
+          let cx = pt0[0], cy = pt0[1], found = false;
+          for (const [ox, oy] of [[0, 0], [250, 0], [-250, 0], [0, 250], [0, -250], [500, 0], [-500, 0], [0, 500], [0, -500], [400, 400], [-400, -400], [400, -400], [-400, 400]]) { const qx = pt0[0] + ox, qy = pt0[1] + oy; if (poly && G.inPoly([qx, qy], poly) && !houses.some((pg) => G.inPoly([qx, qy], pg)) && !zn.some((r) => G.inPoly([qx, qy], r.pts)) && !(poly.some((_, ii) => G.proj(poly[ii], poly[(ii + 1) % poly.length], [qx, qy]).d < 120))) { cx = qx; cy = qy; found = true; break; } }
+          if (!found) continue;
           const gy = ground(cx, cy);
           cyl(grp, concM(), M(cx), M(gy) + 0.0, M(cy), 0.34, 0.05, 18); cyl(grp, std('#3a3d42', { roughness: 0.5, metalness: 0.7 }), M(cx), M(gy) + 0.05, M(cy), 0.28, 0.02, 18);
           view.detail2.pits++;
@@ -27238,12 +27303,12 @@ void main() {
           const onTerr = (p.rooms || []).some((r) => N.isOutdoor(r) && (r.level || 0) === 0 && r.type !== 'lawn' && r.pts && r.pts.length >= 3 && G.inPoly(q, r.pts));
           if ((p.rooms || []).some((r) => N.isOutdoor(r) && r.type === 'driveway' && r.pts && G.inPoly(q, r.pts))) return;
           const gy = onTerr ? 1.2 : ground(q[0], q[1]), g = new T.Group(); g.position.set(M(q[0]), M(gy), M(q[1]));
-          const r0 = i % 2 ? 0.2 : 0.22, hp = SKP.pot(g, 0, 0, 0, r0, 0.42, i % 2 ? '#4a4f54' : '#a4583a', 'rl' + i);
-          if (i % 2) { SKP.cardCloud(g, 0, hp + 0.42, 0, 0.2, 0.42, 0.2, 90, 0.17, SKP.foliageMat('#3f7a46', true), 700 + i); }
-          else { GA.clump(g, 0, 0, hp + 0.36, 0.3, 60, '#8aa088', 710 + i, null, true); GA.heads(g, Array.from({ length: 12 }, (_, j) => [Math.cos(j * 2.1) * 0.1, hp + 0.3, Math.sin(j * 2.1) * 0.1, 0.34, 0]), 3, '#7a62c0', null, 720 + i); }
-          (i < 2 ? ALL : ALLH).add(g); view.detail2.pots = (view.detail2.pots || 0) + 1;
+          const r0 = i % 2 ? 0.2 : 0.23, ph = 0.42, pc = i % 2 ? '#4a4f54' : '#a4583a', pm = std(pc, { roughness: 0.5 }), sm = std('#3b2f24', { roughness: 1 });
+          const lat = new T.Mesh(new T.LatheGeometry([[r0 * 0.62, 0], [r0 * 0.7, 0.01], [r0 * 0.9, ph * 0.12], [r0, ph * 0.9], [r0 * 1.04, ph * 0.96], [r0, ph], [r0 * 0.88, ph], [r0 * 0.86, ph * 0.86], [r0 * 0.6, ph * 0.8]].map((q2) => new T.Vector2(q2[0], q2[1])), 18), pm); g.add(lat);
+          const soil = new T.Mesh(new T.CircleGeometry(r0 * 0.88, 14), sm); soil.rotation.x = -Math.PI / 2; soil.position.y = ph * 0.84; g.add(soil);
+          SKP.cardCloud(g, 0, ph * 0.84 + (i % 2 ? 0.42 : 0.34), 0, i % 2 ? 0.2 : 0.17, i % 2 ? 0.42 : 0.34, i % 2 ? 0.2 : 0.17, 80, 0.17, SKP.foliageMat(i % 2 ? '#3f7a46' : '#35703c', true), 700 + i);
+          ALL.add(g); view.detail2.pots = (view.detail2.pots || 0) + 1;
         });
-        if (ALLH.children.length) bake(ALLH, view, 'high', 'det-pots', true);
       }
     } catch (e) { console.error('vazonai', e); }
     try { bake(ALL, view, 'med', 'det-real', true); } catch (e) { console.error('sklypo realumo sujungimas', e); }
