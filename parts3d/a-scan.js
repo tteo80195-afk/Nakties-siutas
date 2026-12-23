@@ -102,7 +102,9 @@
         const x0 = (i * td[0] * 10 + groutMM / 2) * ppx, x1 = ((i + 1) * td[0] * 10 - groutMM / 2) * ppx;
         const y0 = (j * td[1] * 10 + groutMM / 2) * ppy, y1 = ((j + 1) * td[1] * 10 - groutMM / 2) * ppy;
         const [cx, cy] = cells[k];
-        x.drawImage(im, cx * S.pitch + S.inset, cy * S.pitch + S.inset, S.size, S.size, x0, y0, x1 - x0, y1 - y0);
+        // kritika: stačiakampė plytelė (30×60, 60×120) – skenuoto langelio išpjova to paties santykio (ne ištempta kvadrato forma)
+        const rt = td[0] / td[1], sw = rt >= 1 ? S.size : S.size * rt, sh = rt >= 1 ? S.size / rt : S.size;
+        x.drawImage(im, cx * S.pitch + S.inset, cy * S.pitch + S.inset, sw, sh, x0, y0, x1 - x0, y1 - y0);
         if (bevel) {
           // nuožulnūs plytelių kraštai (~1,5 mm) normalių žemėlapyje; drobės viršus = tekstūros +v
           const bx = Math.max(1, 1.5 * ppx), by = Math.max(1, 1.5 * ppy);

@@ -1043,7 +1043,11 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
- "neimanoma_kita": [],
+ "neimanoma_kita": [
+  {
+   "kas": "window o18: page.waitForTimeout: Target page, context or browser has been closed"
+  }
+ ],
  "count": {
   "levels": 2,
   "rooms": 15,

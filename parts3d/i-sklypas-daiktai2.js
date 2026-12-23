@@ -112,7 +112,7 @@
   ST['sk-ev'] = (g, w, d, h, c, v) => {
     const st = v[3], body = mat(c, { roughness: 0.4, metalness: 0.2 }), dark = mat('#17191c', { roughness: 0.2, metalness: 0.5 });
     if (st === 1) { // sieninė dėžutė ant lentos
-      B(g, mat('#6b4a2b', { roughness: 0.85 }), -0.2, 0.2, -0.04, 0.2, 1.2, 0.0); B(g, body, -0.14, 0.5, 0, 0.14, 0.95, 0.12); B(g, dark, -0.1, 0.72, 0.118, 0.1, 0.9, 0.124);
+      B(g, mat('#6b4a2b', { roughness: 0.85 }), -0.2, 0, -0.04, 0.2, 1.2, 0.0); B(g, body, -0.14, 0.5, 0, 0.14, 0.95, 0.12); B(g, dark, -0.1, 0.72, 0.118, 0.1, 0.9, 0.124);
       CY(g, mat('#e8e8e8', { glow: '#5dff8a' }), 0, 0.93, 0.125, 0.012, 0.005, 10).rotation.x = Math.PI / 2; CY(g, mat('#1a1b1d', { roughness: 0.6 }, 'med'), 0.17, 0.4, 0.04, 0.014, 0.35, 8);
     } else if (st === 2) { // dviguba kolonėlė
       B(g, mat('#555a60', { roughness: 0.8 }), -0.4, 0, -0.2, 0.4, 0.04, 0.2); B(g, body, -0.3, 0.04, -0.08, 0.3, 1.25, 0.08); B(g, dark, -0.26, 0.85, 0.078, -0.04, 1.15, 0.084); B(g, dark, 0.04, 0.85, 0.078, 0.26, 1.15, 0.084);

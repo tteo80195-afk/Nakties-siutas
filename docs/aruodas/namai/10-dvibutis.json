@@ -55,10 +55,12 @@
    "type": "hall",
    "name": "Prieškambaris A",
    "pts": [
-    [450, 200],
-    [800, 200],
+    [600, 0],
+    [800, 0],
     [800, 500],
-    [450, 500]
+    [450, 500],
+    [450, 200],
+    [600, 200]
    ]
   },
   {
@@ -76,18 +78,6 @@
   {
    "id": "r5",
    "level": 0,
-   "type": "tech",
-   "name": "Katilinė A",
-   "pts": [
-    [600, 0],
-    [800, 0],
-    [800, 200],
-    [600, 200]
-   ]
-  },
-  {
-   "id": "r6",
-   "level": 0,
    "type": "garage",
    "name": "Garažas A",
    "pts": [
@@ -99,7 +89,7 @@
    "floorZ": -43
   },
   {
-   "id": "r7",
+   "id": "r6",
    "level": 1,
    "type": "bedroom",
    "name": "Miegamasis 1 A",
@@ -111,7 +101,7 @@
    ]
   },
   {
-   "id": "r8",
+   "id": "r7",
    "level": 1,
    "type": "bedroom",
    "name": "Miegamasis 2 A",
@@ -123,7 +113,7 @@
    ]
   },
   {
-   "id": "r9",
+   "id": "r8",
    "level": 1,
    "type": "kids",
    "name": "Vaikų A",
@@ -135,7 +125,7 @@
    ]
   },
   {
-   "id": "r10",
+   "id": "r9",
    "level": 1,
    "type": "corridor",
    "name": "Koridorius A",
@@ -147,7 +137,7 @@
    ]
   },
   {
-   "id": "r11",
+   "id": "r10",
    "level": 1,
    "type": "bath",
    "name": "Vonia A",
@@ -159,7 +149,7 @@
    ]
   },
   {
-   "id": "r12",
+   "id": "r11",
    "level": 1,
    "type": "wardrobe",
    "name": "Drabužinė A",
@@ -171,7 +161,7 @@
    ]
   },
   {
-   "id": "r13",
+   "id": "r12",
    "level": 0,
    "type": "living",
    "name": "Svetainė B",
@@ -183,7 +173,7 @@
    ]
   },
   {
-   "id": "r14",
+   "id": "r13",
    "level": 0,
    "type": "kitchen",
    "name": "Virtuvė B",
@@ -195,19 +185,21 @@
    ]
   },
   {
-   "id": "r15",
+   "id": "r14",
    "level": 0,
    "type": "hall",
    "name": "Prieškambaris B",
    "pts": [
-    [800, 200],
-    [1150, 200],
+    [1000, 0],
+    [800, 0],
+    [800, 500],
     [1150, 500],
-    [800, 500]
+    [1150, 200],
+    [1000, 200]
    ]
   },
   {
-   "id": "r16",
+   "id": "r15",
    "level": 0,
    "type": "wc",
    "name": "WC B",
@@ -219,19 +211,7 @@
    ]
   },
   {
-   "id": "r17",
-   "level": 0,
-   "type": "tech",
-   "name": "Katilinė B",
-   "pts": [
-    [800, 0],
-    [1000, 0],
-    [1000, 200],
-    [800, 200]
-   ]
-  },
-  {
-   "id": "r18",
+   "id": "r16",
    "level": 0,
    "type": "garage",
    "name": "Garažas B",
@@ -244,7 +224,7 @@
    "floorZ": -43
   },
   {
-   "id": "r19",
+   "id": "r17",
    "level": 1,
    "type": "bedroom",
    "name": "Miegamasis 1 B",
@@ -256,7 +236,7 @@
    ]
   },
   {
-   "id": "r20",
+   "id": "r18",
    "level": 1,
    "type": "bedroom",
    "name": "Miegamasis 2 B",
@@ -268,7 +248,7 @@
    ]
   },
   {
-   "id": "r21",
+   "id": "r19",
    "level": 1,
    "type": "kids",
    "name": "Vaikų B",
@@ -280,7 +260,7 @@
    ]
   },
   {
-   "id": "r22",
+   "id": "r20",
    "level": 1,
    "type": "corridor",
    "name": "Koridorius B",
@@ -292,7 +272,7 @@
    ]
   },
   {
-   "id": "r23",
+   "id": "r21",
    "level": 1,
    "type": "bath",
    "name": "Vonia B",
@@ -304,7 +284,7 @@
    ]
   },
   {
-   "id": "r24",
+   "id": "r22",
    "level": 1,
    "type": "wardrobe",
    "name": "Drabužinė B",
@@ -390,22 +370,23 @@
    "sill": 0,
    "wall": [
     [450, 200],
-    [800, 200]
+    [600, 200]
    ]
   },
   {
    "id": "o7",
    "level": 0,
    "kind": "door",
-   "type": "int-flat",
+   "type": "ext-classic",
    "x": 700,
-   "y": 200,
-   "w": 70,
+   "y": 0,
+   "w": 100,
    "h": 210,
    "sill": 0,
+   "note": "buto lauko durys",
    "wall": [
-    [450, 200],
-    [800, 200]
+    [600, 0],
+    [800, 0]
    ]
   },
   {
@@ -615,8 +596,8 @@
    "sill": 0,
    "note": "į garažą",
    "wall": [
-    [1150, 200],
-    [1150, 500]
+    [1150, 500],
+    [1150, 200]
    ]
   },
   {
@@ -675,23 +656,24 @@
    "h": 210,
    "sill": 0,
    "wall": [
-    [800, 200],
-    [1150, 200]
+    [1150, 200],
+    [1000, 200]
    ]
   },
   {
    "id": "o30",
    "level": 0,
    "kind": "door",
-   "type": "int-flat",
+   "type": "ext-classic",
    "x": 900,
-   "y": 200,
-   "w": 70,
+   "y": 0,
+   "w": 100,
    "h": 210,
    "sill": 0,
+   "note": "buto lauko durys",
    "wall": [
-    [800, 200],
-    [1150, 200]
+    [1000, 0],
+    [800, 0]
    ]
   },
   {
@@ -923,8 +905,8 @@
    "id": "f1",
    "kind": "porch",
    "level": 0,
-   "x": 625,
-   "y": -150,
+   "x": 700,
+   "y": 0,
    "w": 200,
    "d": 150,
    "columns": 2,
@@ -934,8 +916,8 @@
    "id": "f2",
    "kind": "porch",
    "level": 0,
-   "x": 975,
-   "y": -150,
+   "x": 900,
+   "y": 0,
    "w": 200,
    "d": 150,
    "columns": 2,
@@ -1010,10 +992,12 @@
    "tipas": "hall",
    "pavadinimas": "Prieškambaris A",
    "kontur": [
-    [450, 200],
-    [800, 200],
+    [600, 0],
+    [800, 0],
     [800, 500],
-    [450, 500]
+    [450, 500],
+    [450, 200],
+    [600, 200]
    ]
   },
   {
@@ -1025,17 +1009,6 @@
     [600, 0],
     [600, 200],
     [450, 200]
-   ]
-  },
-  {
-   "lygis": 0,
-   "tipas": "tech",
-   "pavadinimas": "Katilinė A",
-   "kontur": [
-    [600, 0],
-    [800, 0],
-    [800, 200],
-    [600, 200]
    ]
   },
   {
@@ -1142,10 +1115,12 @@
    "tipas": "hall",
    "pavadinimas": "Prieškambaris B",
    "kontur": [
-    [800, 200],
-    [1150, 200],
+    [1000, 0],
+    [800, 0],
+    [800, 500],
     [1150, 500],
-    [800, 500]
+    [1150, 200],
+    [1000, 200]
    ]
   },
   {
@@ -1157,17 +1132,6 @@
     [1150, 0],
     [1150, 200],
     [1000, 200]
-   ]
-  },
-  {
-   "lygis": 0,
-   "tipas": "tech",
-   "pavadinimas": "Katilinė B",
-   "kontur": [
-    [800, 0],
-    [1000, 0],
-    [1000, 200],
-    [800, 200]
    ]
   },
   {
@@ -1293,8 +1257,8 @@
    "lygis": 0,
    "rusis": "door",
    "x": 700,
-   "y": 200,
-   "plotis": 70,
+   "y": 0,
+   "plotis": 100,
    "aukstis": 210
   },
   {
@@ -1445,8 +1409,8 @@
    "lygis": 0,
    "rusis": "door",
    "x": 900,
-   "y": 200,
-   "plotis": 70,
+   "y": 0,
+   "plotis": 100,
    "aukstis": 210
   },
   {
@@ -1580,7 +1544,7 @@
  "neimanoma_kita": [],
  "count": {
   "levels": 2,
-  "rooms": 24,
+  "rooms": 22,
   "openings": 38,
   "stairs": 2,
   "roofParts": 1,

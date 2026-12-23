@@ -246,8 +246,9 @@
   function summaryHTML(A) {
     const S = E.summary(A.p);
     if (!S || !(S.total > 0)) return '';
+    // KRITIKA S35: apatinė riba – žemyn, viršutinė – aukštyn (iki 1 000 €), kad tikroji sąmata visada būtų intervale (buvo 402 567 € → „403 000–410 000“)
     const price = S.lo != null && S.hi > S.lo * 1.005
-      ? `${money(roundK(S.lo))} – ${money(roundK(S.hi))}`
+      ? `${money(Math.floor(S.lo / 1000) * 1000)} – ${money(Math.ceil(S.hi / 1000) * 1000)}`
       : money(S.total);
     const dur = S.months ? (S.m90 && S.m90 > S.months + 0.2 ? t('{a}–{b} mėn.', { a: fmtM(S.months), b: fmtM(S.m90) }) : '≈ ' + fmtM(S.months) + ' ' + t('mėn.')) : '–';
     const f1 = (v) => (N.fmtN ? N.fmtN(v, 1) : (+v).toFixed(1));
@@ -452,7 +453,20 @@
   }
 
   /* ---------- paleidimas ---------- */
+  /* KRITIKA S34: dvi statybos trukmės viename ekrane (juosta 18,0 mėn., Sąmata / Statyba 17,6). P N.buildForecast turi du kelius:
+     gyvas projektas → A.simForecast (Sąmata, Statyba), projekto kopija → atskiras skaičiavimas (juosta ir santrauka, kai p.schedule dar nėra).
+     Juostos reikšmė likdavo sena: atidarius Sąmatą A.simForecast sukuria p.schedule be _rev pokyčio. Gyvo projekto paviršinė kopija
+     (tie patys kambarių masyvai) skaičiuojama tuo pačiu keliu kaip gyvas projektas – vienas šaltinis visur. */
+  function wrapForecast() {
+    if (!N.buildForecast || N.buildForecast._ek) return !!(N.buildForecast && N.buildForecast._ek);
+    const orig = N.buildForecast;
+    const f = function (p, est) { const a = N.App; if (a && a.p && p && p !== a.p && p.id === a.p.id && p.rooms === a.p.rooms) return orig(a.p); return orig(p, est); };
+    f._ek = true; f._orig = orig;
+    N.buildForecast = f;
+    return true;
+  }
   function init() {
+    if (!wrapForecast()) setTimeout(wrapForecast, 500);
     patchShell();
     patchDocs();
     decorateStart();

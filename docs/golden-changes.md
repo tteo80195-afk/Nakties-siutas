@@ -5,7 +5,7 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 758 933 € (**+26,49 %**; šablonų pokytis +20,01 % … +41,94 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,2 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 758 976 € (**+26,49 %**; šablonų pokytis +20,01 % … +41,94 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,2 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
@@ -14,8 +14,8 @@ Visų 29 šablonų sumų suma: 6 924 411 → 8 758 933 € (**+26,49 %**; šablo
 | barn-90 | 195 642 | 235 643 | +20,45 % | 14,4 % |
 | cabin-40 | 122 224 | 152 458 | +24,74 % | 17,4 % |
 | drugelis-110 | 206 824 | 252 930 | +22,29 % | 16,7 % |
-| dviaukstis-180 | 292 600 | 382 053 | +30,57 % | 25,1 % |
-| dviaukstis-terasa | 249 009 | 310 199 | +24,57 % | 18,2 % |
+| dviaukstis-180 | 292 600 | 382 055 | +30,57 % | 25,1 % |
+| dviaukstis-terasa | 249 009 | 310 228 | +24,59 % | 18,2 % |
 | dvibutis | 327 747 | 408 983 | +24,79 % | 18,5 % |
 | erdvus-120 | 218 822 | 272 524 | +24,54 % | 20,9 % |
 | jaukus-80 | 158 862 | 200 865 | +26,44 % | 22,1 % |
@@ -29,10 +29,10 @@ Visų 29 šablonų sumų suma: 6 924 411 → 8 758 933 € (**+26,49 %**; šablo
 | mini-barn-60 | 151 209 | 196 215 | +29,76 % | 15,6 % |
 | pusantro-160 | 276 411 | 338 738 | +22,55 % | 25,5 % |
 | seimos-100 | 180 689 | 231 050 | +27,87 % | 21,1 % |
-| skandinaviskas-120 | 225 792 | 286 665 | +26,96 % | 14,9 % |
+| skandinaviskas-120 | 225 792 | 286 662 | +26,96 % | 14,9 % |
 | sodyba-pirtis | 214 193 | 270 419 | +26,25 % | 14,7 % |
 | su-garazu-120 | 193 824 | 253 877 | +30,98 % | 22,2 % |
-| su-garazu-180 | 306 709 | 409 639 | +33,56 % | 25,7 % |
+| su-garazu-180 | 306 709 | 409 653 | +33,56 % | 25,7 % |
 | su-kabinetu-garazu | 328 477 | 466 232 | +41,94 % | 24,6 % |
 | su-rusiu | 305 044 | 372 715 | +22,18 % | 20,1 % |
 | vienslaitis-100 | 185 833 | 229 803 | +23,66 % | 21,4 % |
