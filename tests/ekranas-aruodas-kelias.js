@@ -105,7 +105,7 @@ async function copyHouse(b, spec) {
           await click('dialog[open] button[value="no"]', 'Dialogas: Pradėti tuščią', { wait: 500 });
         }
         if ((await st(() => N.App.level)) !== li) await click(`[data-lv="${li}"]`, `Aukštas ${li}`, { wait: 500 });
-        await key('Escape', 'Esc (nieko nepažymėta – aukšto skydelis)');
+        if (!(await vis('#f-lh'))) await key('Escape', 'Esc (nieko nepažymėta – aukšto skydelis)'); // EKRANAS: lubų laukas matomas ir braižant / be pažymėjimo – Esc nereikia
         const cur = await st((li) => { const l = N.getLevel(N.App.p, li); return l ? { h: l.height, s: l.slab } : null; }, li);
         if (!cur) throw new Error('aukštas nesukurtas');
         if (cur.h !== L.height) await fill('#f-lh', L.height, 'Lubų aukštis, cm');
