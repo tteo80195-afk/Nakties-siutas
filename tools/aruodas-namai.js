@@ -535,7 +535,9 @@ for (const h of houses) {
   h.erkeriai = h.features.filter((f) => f.kind === 'bay').map((f) => ({ lygis: f.level, tipas: 'bay', x: f.x, y: f.y, plotis: f.w, gylis: f.depth }));
   h.balkonai = h.features.filter((f) => f.kind === 'balcony' || f.kind === 'french-balcony').map((f) => ({ lygis: f.level, tipas: f.kind === 'balcony' ? 'balcony' : 'juliet', x: f.x, y: f.y, plotis: f.w, gylis: f.depth || 0 }));
   // neįmanoma – iš kopijavimo per sąsają rezultatų (tools/aruodas-kopija.js → aruodas-ataskaita.js), jei jie jau yra
-  h.neimanoma = (NEIM[h.id] || []);
+  // matuokliui (100 klaidų už paspaudimą) – tik NEĮMANOMI KAMBARIAI (savininko taisyklė); kiti neįmanomi elementai – atskirai, be baudos
+  h.neimanoma = (NEIM[h.id] || []).filter((x) => x.kambarys).map((x) => ({ kas: x.kas, paspaudimu: x.paspaudimu }));
+  h.neimanoma_kita = (NEIM[h.id] || []).filter((x) => !x.kambarys).map((x) => ({ kas: x.kas }));
   h.count = { levels: h.levels.length, rooms: h.rooms.length, openings: h.openings.length, stairs: h.stairs.length, roofParts: 1 + (h.roofs || []).length, features: h.features.length };
   fs.writeFileSync(path.join(OUT, h.id + '.json'), JSON.stringify(h, null, 1).replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]/g, '[$1, $2]') + '\n');
 }

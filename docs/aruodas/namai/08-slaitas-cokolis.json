@@ -970,22 +970,13 @@
    "gylis": 150
   }
  ],
- "neimanoma": [
+ "neimanoma": [],
+ "neimanoma_kita": [
   {
-   "kas": "window o21: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš ",
-   "paspaudimu": 1
+   "kas": "window o22: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš "
   },
   {
-   "kas": "window o22: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš ",
-   "paspaudimu": 1
-  },
-  {
-   "kas": "window o23: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš ",
-   "paspaudimu": 1
-  },
-  {
-   "kas": "walkout-basement f1: reljefas prie namo išlyginamas iki aikštelės: žemė prie sienos nepakyla aukščiau ~−15 cm nuo 1 a. grindų, programa pati nukasa ir stato atra",
-   "paspaudimu": 1
+   "kas": "window o23: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš "
   }
  ],
  "count": {

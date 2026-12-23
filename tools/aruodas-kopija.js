@@ -235,7 +235,7 @@ async function copyHouse(b, spec) {
             }
           }
           const d = dev(me), tb = typeBad(me);
-          item('opening', o.id, d <= TOL && !tb ? 'ok' : 'netikslu', { kind: o.kind, at: [o.x, o.y], devCm: Math.round(d), want: `${o.kind === 'door' ? o.type : o.style} ${o.w}×${o.h}/${o.sill || 0}`, got: `${me.type || me.style} ${me.w}×${me.h}/${me.sill || 0}`, typeOk: !tb, note: [o.note, d > TOL && placeMsg ? 'programa: ' + placeMsg : ''].filter(Boolean).join('; ') || undefined, gotAt: d > TOL ? [Math.round(me.x - O[0]), Math.round(me.y - O[1])] : undefined });
+          item('opening', o.id, d <= TOL && !tb ? 'ok' : 'netikslu', { kind: o.kind, at: [o.x, o.y], devCm: Math.round(d), want: `${o.kind === 'door' ? o.type : o.style} ${o.w}×${o.h}/${o.sill || 0}`, got: `${me.type || me.style} ${me.w}×${me.h}/${me.sill || 0}`, typeOk: !tb, note: [o.note, d > TOL && placeMsg && /[Ll]ang|[Dd]ur|ang[aoų]|perstum|sustabdyt|siena/.test(placeMsg) ? 'programa: ' + placeMsg : ''].filter(Boolean).join('; ') || undefined, gotAt: d > TOL ? [Math.round(me.x - O[0]), Math.round(me.y - O[1])] : undefined });
         } catch (e) { item('opening', o.id, 'neimanoma', { kind: o.kind, at: [o.x, o.y], why: e.message.slice(0, 160) }); await pg.keyboard.press('Escape'); }
       }
     }
@@ -270,10 +270,22 @@ async function copyHouse(b, spec) {
           if (selOk && Math.abs(me.d - s.d) > TOL && (await vis('#f-id'))) await fill('#f-id', s.d, 'Laiptų ilgis, cm');
           me = (await st((id) => { const it = N.App.p.items.find((i) => i.id === id); if (!it) return null; const d = N.itemDims(it); return { id: it.id, cat: it.cat, x: it.x, y: it.y, rot: it.rot || 0, w: d.w, d: d.d, level: it.level }; }, me.id)) || me;
         }
+        // pusaukščio laiptai (split-level): laukai „aukštis“ / „pradžia“ laiptų skydelyje (P 0c7b6b71: it.rise, it.z0)
+        if (s.fromZ != null) {
+          if ((await st(() => (N.App.sel || {}).id)) !== me.id) await clickAt([me.x, me.y], 'Pažymėti laiptus');
+          const lvZ = await st((li) => N.levelZ(N.App.p, li), s.level), rise = Math.abs(s.toZ - s.fromZ), z0 = Math.min(s.fromZ, s.toZ) - lvZ;
+          if ((await st(() => (N.App.sel || {}).id)) === me.id && (await vis('[data-pz="rise"]'))) {
+            await fill('[data-pz="rise"]', rise, 'Laiptų aukštis (pakilimas), cm');
+            if (await vis('[data-pz="z0"]')) await fill('[data-pz="z0"]', z0, 'Laiptų pradžia nuo aukšto grindų, cm');
+            const g = await st((id) => { const it = N.App.p.items.find((i) => i.id === id); return it ? { rise: it.rise, z0: it.z0 || 0 } : null; }, me.id);
+            item('stairs-rise', s.id, g && Math.abs((g.rise || 0) - rise) <= TOL && Math.abs(g.z0 - z0) <= TOL ? 'ok' : 'netikslu', { want: `pakilimas ${rise}, pradžia ${z0}`, got: g ? `pakilimas ${g.rise}, pradžia ${g.z0}` : '', note: (await toast()) || undefined });
+            me = (await st((id) => { const it = N.App.p.items.find((i) => i.id === id); if (!it) return null; const d = N.itemDims(it); return { id: it.id, cat: it.cat, x: it.x, y: it.y, rot: it.rot || 0, w: d.w, d: d.d, level: it.level }; }, me.id)) || me;
+          } else item('stairs-rise', s.id, 'neimanoma', { want: `pakilimas ${rise} cm (pusaukštis)`, why: 'laiptų skydelyje nėra pakilimo aukščio lauko arba laiptų nepavyko pažymėti' });
+        }
         // vietos laukais X / Y netaisome: įvedus tik X laiptai trumpam atsiduria negalimoje vietoje ir programa juos grąžina
         const q = W([s.x, s.y]), dpos = Math.hypot(me.x - q[0], me.y - q[1]), dsz = Math.max(Math.abs(me.w - s.w), Math.abs(me.d - s.d)), rotOk = (((me.rot - s.rot) % 360) + 360) % 360 === 0;
         const rise = s.fromZ != null ? ` (pakilimas ${s.toZ - s.fromZ} cm)` : '';
-        item('stairs', s.id, dpos <= TOL && dsz <= TOL && rotOk && me.cat === s.cat ? 'ok' : 'netikslu', { cat: s.cat, got: `${me.cat} ${me.w}×${me.d} rot ${me.rot}`, want: `${s.w}×${s.d} rot ${s.rot}${rise}`, devCm: Math.round(Math.max(dpos, dsz)), rotOk, note: (await toast()) || undefined });
+        item('stairs', s.id, dpos <= TOL && dsz <= TOL && rotOk && me.cat === s.cat ? 'ok' : 'netikslu', { cat: s.cat, got: `${me.cat} ${me.w}×${me.d} rot ${me.rot}`, want: `${s.w}×${s.d} rot ${s.rot}${rise}`, devCm: Math.round(Math.max(dpos, dsz)), rotOk, note: ((t) => (/[Ll]aipt/.test(t) ? t : undefined))(await toast()) });
       } catch (e) { item('stairs', s.id, 'neimanoma', { cat: s.cat, why: e.message.slice(0, 160) }); await pg.keyboard.press('Escape'); }
     }
 

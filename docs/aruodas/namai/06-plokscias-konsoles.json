@@ -1043,6 +1043,14 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
+ "neimanoma_kita": [
+  {
+   "kas": "roof-part part1: ne visi dalies kambariai sukurti"
+  },
+  {
+   "kas": "cantilever f1: apsaugos leidžia iškišti viršutinį aukštą iki 1,5 m (N.Apsaugos.LIM.cantilever); 2,5 m konsolė perkeliama / atmetama"
+  }
+ ],
  "count": {
   "levels": 2,
   "rooms": 15,

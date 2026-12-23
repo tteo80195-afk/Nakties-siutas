@@ -38,7 +38,7 @@ const STATIC = {
   'pergola': { owner: 'IŠORĖ' }, 'carport': { owner: 'IŠORĖ' }, 'conservatory': { owner: 'IŠORĖ' },
   'french-balcony': { owner: 'IŠORĖ' }, 'balcony': { owner: 'IŠORĖ' }, 'bay': { owner: 'IŠORĖ' }, 'porch': { owner: 'IŠORĖ' }, 'skylight': { owner: 'IŠORĖ' }, 'dormer': { owner: 'IŠORĖ' }, 'corner-window': { owner: 'IŠORĖ' }, 'veranda-glazed': { owner: 'IŠORĖ' }, 'party-wall': { owner: 'P' },
 };
-const OWNER = { room: 'P', 'room-type': 'P', opening: 'P', stairs: 'P', level: 'P', knee: 'P', 'floor-level': 'P', 'ceil-height': 'P', roof: 'IŠORĖ', 'roof-part': 'IŠORĖ', 'roof-ends': 'IŠORĖ', 'roof-eave-height': 'IŠORĖ' };
+const OWNER = { 'stairs-rise': 'P', terrain: 'P', room: 'P', 'room-type': 'P', opening: 'P', stairs: 'P', level: 'P', knee: 'P', 'floor-level': 'P', 'ceil-height': 'P', roof: 'IŠORĖ', 'roof-part': 'IŠORĖ', 'roof-ends': 'IŠORĖ', 'roof-eave-height': 'IŠORĖ' };
 const out = { format: 'aruodas-rezultatai/1', generated: new Date().toISOString().slice(0, 16) + 'Z', houses: [] };
 const gaps = new Map();
 const gap = (key, title, owner, house, weight, ex) => { const g = gaps.get(key) || { key, title, owner, houses: new Set(), weight: 0, n: 0, ex: [] }; g.houses.add(house); g.weight += weight; g.n++; if (ex && g.ex.length < 4 && !g.ex.includes(ex)) g.ex.push(ex); gaps.set(key, g); };

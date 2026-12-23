@@ -1020,10 +1020,10 @@
  },
  "erkeriai": [],
  "balkonai": [],
- "neimanoma": [
+ "neimanoma": [],
+ "neimanoma_kita": [
   {
-   "kas": "roof-part part1: dialoge nėra patalpos (programa leidžia tik patalpas, virš kurių nėra kito aukšto)",
-   "paspaudimu": 1
+   "kas": "roof-part part1: dialoge nėra patalpos (programa leidžia tik patalpas, virš kurių nėra kito aukšto)"
   }
  ],
  "count": {
