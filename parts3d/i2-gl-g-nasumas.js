@@ -116,7 +116,9 @@
       if (sel && (idsOf(o).includes(sel) || idsOf(top).includes(sel))) return;
       const low = view.gfxLevel === 'low', ga = o.geometry.attributes, alpha = o.material.alphaTest > 0 || !!o.material.alphaMap;
       // Žema: neskaidrūs – „plokščiai“ (viršūnių spalvos, viena Lambert medžiaga); alfa (tvoros virbai, lapų kortelės) – savo medžiaga
-      const k = low && ga.normal && !alpha ? 'flat|' + (o.geometry.index ? 'i' : 'n') + (o.material.side === T.DoubleSide ? 'd' : '') : matSig(o.material) + '|' + attrKey(o.geometry);
+      // tekstūruotos plokščios dangos (įvažiavimas, takai – „zone“): lieka su tekstūra (plokščia spalva atrodė kaip rudas lopas)
+      let pave = false; if (low && o.material.map) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox, sx = (bb.max.x - bb.min.x) * o.matrixWorld.getMaxScaleOnAxis(), sz = (bb.max.z - bb.min.z) * o.matrixWorld.getMaxScaleOnAxis(), sy = (bb.max.y - bb.min.y) * o.matrixWorld.getMaxScaleOnAxis(); pave = (top.userData || {}).part === 'zone' || (Math.max(sx, sz) >= 2 && sy < 0.4); }
+      const k = low && ga.normal && !alpha && !pave ? 'flat|' + (o.geometry.index ? 'i' : 'n') + (o.material.side === T.DoubleSide ? 'd' : '') : matSig(o.material) + '|' + attrKey(o.geometry);
       if (!groups.has(k)) { const L = []; if (k.startsWith('flat|')) L.flat = true; groups.set(k, L); }
       o.userData.glTop = top; groups.get(k).push(o);
     };

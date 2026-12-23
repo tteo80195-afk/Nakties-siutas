@@ -1,0 +1,21 @@
+{
+ "id": "pvz-01",
+ "pavadinimas": "Pavyzdys: vienaukštis 12 × 9 m, dvišlaitis",
+ "saltinis": "KOKYBĖ pavyzdys formatui (ne Aruodo namas)",
+ "aukstai": [{ "lygis": 0, "lubos": 270 }],
+ "kambariai": [
+  { "lygis": 0, "tipas": "living", "pavadinimas": "Svetainė", "kontur": [[0, 0], [700, 0], [700, 500], [0, 500]] },
+  { "lygis": 0, "tipas": "kitchen", "pavadinimas": "Virtuvė", "kontur": [[700, 0], [1200, 0], [1200, 500], [700, 500]] },
+  { "lygis": 0, "tipas": "hall", "pavadinimas": "Prieškambaris", "kontur": [[0, 500], [400, 500], [400, 900], [0, 900]] },
+  { "lygis": 0, "tipas": "bath", "pavadinimas": "Vonia", "kontur": [[400, 500], [700, 500], [700, 900], [400, 900]] },
+  { "lygis": 0, "tipas": "bedroom", "pavadinimas": "Miegamasis", "kontur": [[700, 500], [1200, 500], [1200, 900], [700, 900]] }
+ ],
+ "angos": [
+  { "lygis": 0, "rusis": "window", "x": 350, "y": 0, "plotis": 240, "aukstis": 150 },
+  { "lygis": 0, "rusis": "window", "x": 950, "y": 0, "plotis": 120, "aukstis": 150 },
+  { "lygis": 0, "rusis": "window", "x": 1200, "y": 700, "plotis": 150, "aukstis": 150 },
+  { "lygis": 0, "rusis": "door", "x": 200, "y": 900, "plotis": 100, "aukstis": 210 },
+  { "lygis": 0, "rusis": "door", "x": 400, "y": 700, "plotis": 90 }
+ ],
+ "stogas": { "tipas": "gable", "nuolydis": 35 }
+}

@@ -1,0 +1,246 @@
+{
+ "head": "a85816b3",
+ "at": "2026-12-23T17:50:12.663Z",
+ "pct": 92,
+ "good": 69,
+ "bad": 6,
+ "imp": 0,
+ "namai": [
+  {
+   "id": "pvz-01",
+   "pavadinimas": "Pavyzdys: vienaukštis 12 × 9 m, dvišlaitis",
+   "saltinis": "KOKYBĖ pavyzdys formatui (ne Aruodo namas)",
+   "steps": [
+    {
+     "name": "Naujas tuščias projektas",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "why": ""
+    },
+    {
+     "name": "1 a.: lubų aukštis 270 cm",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "aukštis 270 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Svetainė“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "why": "kampų nuokrypis 0 cm, plotas 35.00 / 35.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Virtuvė“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "kampų nuokrypis 0 cm, plotas 25.00 / 25.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Prieškambaris“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Vonia“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Miegamasis“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
+    },
+    {
+     "name": "1 a.: langas 240×150 ties (350; 0)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150"
+    },
+    {
+     "name": "1 a.: langas 120×150 ties (950; 0)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "vieta ±0 cm, plotis 120/120, aukštis 150/150"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (1200; 700)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (200; 900)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 90× ties (400; 700)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210"
+    },
+    {
+     "name": "Stogas: gable, 35°",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "tipas gable, nuolydis 35° / 35°"
+    }
+   ],
+   "good": 26,
+   "bad": 0,
+   "imp": 0,
+   "clicks": 26,
+   "pct": 100,
+   "err": []
+  },
+  {
+   "id": "pvz-02",
+   "pavadinimas": "Pavyzdys: dviaukštis, L formos kambarys, keturšlaitis",
+   "saltinis": "KOKYBĖ pavyzdys formatui (ne Aruodo namas)",
+   "steps": [
+    {
+     "name": "Naujas tuščias projektas",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "why": ""
+    },
+    {
+     "name": "1 a.: lubų aukštis 280 cm",
+     "n": 0,
+     "ok": true,
+     "imp": false,
+     "why": "aukštis 280 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Svetainė“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "why": "kampų nuokrypis 0 cm, plotas 35.00 / 35.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Virtuvė“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Holas“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "kampų nuokrypis 0 cm, plotas 55.00 / 55.00 m²"
+    },
+    {
+     "name": "1 a.: laiptai stairs-straight",
+     "n": 6,
+     "ok": false,
+     "imp": false,
+     "why": "nuokrypis 175 cm (padėta 500; 925, pasukta 90°)"
+    },
+    {
+     "name": "1 a.: langas 300×200 ties (350; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "why": "vieta ±0 cm, plotis 300/300, aukštis 200/200"
+    },
+    {
+     "name": "1 a.: durys 100× ties (1100; 750)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210"
+    },
+    {
+     "name": "2 a.: ištrinti programos sukurtą kontūrą (1 kamb.)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "why": "liko 0"
+    },
+    {
+     "name": "2 a.: lubų aukštis 260 cm",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "why": "aukštis 260 cm"
+    },
+    {
+     "name": "2 a.: kambarys „Miegamasis (L)“ (6 kampų)",
+     "n": 9,
+     "ok": true,
+     "imp": false,
+     "why": "kampų nuokrypis 0 cm, plotas 45.00 / 45.00 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Miegamasis 2“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Vonia“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "kampų nuokrypis 0 cm, plotas 27.50 / 27.50 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Holas“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "kampų nuokrypis 0 cm, plotas 15.00 / 15.00 m²"
+    },
+    {
+     "name": "2 a.: langas 150×150 ties (300; 0)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150"
+    },
+    {
+     "name": "2 a.: langas 150×150 ties (850; 0)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150"
+    },
+    {
+     "name": "Stogas: hip, 30°",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "why": "tipas hip, nuolydis 30° / 30°"
+    }
+   ],
+   "good": 43,
+   "bad": 6,
+   "imp": 0,
+   "clicks": 49,
+   "pct": 87.75510204081633,
+   "err": []
+  }
+ ]
+}
