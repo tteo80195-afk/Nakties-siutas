@@ -16987,7 +16987,13 @@ void main() {
       const env0 = this.scene.environment, prevT = r.getRenderTarget(), fig = this._fig, fv = fig && fig.visible;
       this.scene.environment = this.envRT ? this.envRT.texture : null;
       if (fig) fig.visible = false; // figūrėlė zonde neatsispindi
-      try { cc.update(r, this.scene); } finally { if (fig) fig.visible = fv; this.scene.environment = env0; r.setRenderTarget(prevT); }
+      // S44 (kritika 2320): zondas pro langus (ir žaliuzių tarpus) matydavo veją / mišką – dušo stiklas, veidrodis viduje atspindėdavo lauką.
+      // Fiksuojant kambario zondą lauko objektai paslepiami, fonas – neutrali dienos šviesa (langas atspindyje – šviesus, be vaizdo); zondas ir pigesnis.
+      const outH = [], bg0 = this.scene.background, ls = this.ls, day = ls ? 1 - ls.night : 1;
+      this.scene.traverse((o) => { if (o === this.scene || !o.visible) return; const u = o.userData || {};
+        if (u.glL || /^(ground|site|env|outdoor|garden)/.test(u.stage || '') || /^(env-|gl-|terrain|tufts|siteobj|sky|tree|neigh)/.test(u.part || '') || /^(gl|sky|dangus)/i.test(o.name || '')) { o.visible = false; outH.push(o); } });
+      this.scene.background = new T.Color('#c9cfd6').multiplyScalar(0.15 + 0.85 * day);
+      try { cc.update(r, this.scene); } finally { if (fig) fig.visible = fv; this.scene.environment = env0; r.setRenderTarget(prevT); outH.forEach((o) => { o.visible = true; }); this.scene.background = bg0; }
       this._pm = this._pm || new T.PMREMGenerator(r);
       const t = this._pm.fromCubemap(crt.texture);
       crt.dispose();
@@ -17584,16 +17590,17 @@ void main() {
       if (s1 <= s0) discard;
       float seg = (s1 - s0) * length(vW - cameraPosition) / max(1e-4, 1.0) ;
       float sum = 0.0;
-      for (int k = 0; k < 8; k++) {
-        float s = s0 + (s1 - s0) * (float(k) + 0.5) / 8.0;
+      // pigiau (FPS ≤ 3 %): 6 žingsniai, dulkių triukšmas – vieną kartą taškui (spindulio vidury), ne kiekviename žingsnyje
+      for (int k = 0; k < 6; k++) {
+        float s = s0 + (s1 - s0) * (float(k) + 0.5) / 6.0;
         vec3 q = o + d * s;
         float soft = smoothstep(0.0, 0.18, q.x) * smoothstep(1.0, 0.82, q.x) * smoothstep(0.0, 0.18, q.y) * smoothstep(1.0, 0.82, q.y);
         float along = pow(1.0 - clamp(q.z, 0.0, 1.0), 1.6) * smoothstep(0.0, 0.04, q.z);
-        vec3 wp = cameraPosition + (vW - cameraPosition) * s;
-        float dust = 0.6 + 0.4 * n3(wp * 9.0 + vec3(0.0, uTime * 0.05, uTime * 0.03)) + 0.4 * pow(n3(wp * 31.0 + uTime * 0.08), 6.0);
-        sum += soft * along * dust;
+        sum += soft * along;
       }
-      float a = uK * sum / 8.0 * min(seg, 6.0);
+      vec3 wpm = cameraPosition + (vW - cameraPosition) * (0.5 * (s0 + s1));
+      float dust = 0.6 + 0.4 * n3(wpm * 9.0 + vec3(0.0, uTime * 0.05, uTime * 0.03)) + 0.4 * pow(n3(wpm * 31.0 + uTime * 0.08), 6.0);
+      float a = uK * sum * dust / 6.0 * min(seg, 6.0);
       gl_FragColor = vec4(uCol * a, 1.0);
     }`;
   P._gvShaftsUpdate = function () {
