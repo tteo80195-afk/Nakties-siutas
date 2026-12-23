@@ -21,7 +21,7 @@
   const ok = (v) => num(v) && Math.abs(v) < BIG;
   const fmt = (v, d) => (N.fmtN ? N.fmtN(v, d) : String(Math.round(v * 10 ** d) / 10 ** d).replace('.', ','));
 
-  const LIM = { roomMin: 2e4, roomMinSmall: 1e4, roomMax: 150e4, garageMax: 250e4, outMin: 0.25e4, cantilever: 150, siteTol: 1, ratio: 8, corLen: 2000, sideMin: 60, overhang: 150, slabMin: 15, slabMax: 60 };
+  const LIM = { roomMin: 2e4, roomMinSmall: 1e4, roomMax: 150e4, garageMax: 250e4, outMin: 0.25e4, cantilever: 150, cantileverMax: 400, siteTol: 1, ratio: 8, corLen: 2000, sideMin: 60, overhang: 150, slabMin: 15, slabMax: 60 };
   // kritikas P2: keičiant dydį (laukeliu, tempimu) kraštinių santykis ne didesnis kaip 8 : 1; koridorius / holas – be santykio ribos, bet ilgis iki 20 m
   // (šablonuose ilgiausias stačiakampis koridorius – 19 m). Jau esantys (šablonai, seni projektai) – neliečiami, riba taikoma tik didinant.
 
@@ -603,7 +603,7 @@
   /** Viršutinio aukšto kambarys be atramos (išeina už apatinio aukšto patalpų daugiau kaip 1,5 m arba apačioje patalpų nėra). */
   function floats(p, r) {
     if (!okRoom(r) || isOut(r) || !(r.level > 0) || !lvExists(p, r.level - 1)) return false;
-    const sup = supportOf(p, r.level), T = LIM.cantilever;
+    const sup = supportOf(p, r.level), T = LIM.cantileverMax; // Aruodas (06): konsolė iki 4 m – automatiškai nestumiama (> 1,5 m – tik įspėjimas check())
     if (!sup.length) return true;
     const sb = sup.map((P) => { const b = G().bbox(P); return [b.x0 - T, b.y0 - T, b.x1 + T, b.y1 + T]; }); // greitis: tik daugiakampiai, kurių rėmas apima tašką
     return samples(r.pts).some((q) => !sup.some((P, i) => { const b = sb[i]; return q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && (G().inPoly(q, P) || edgeDist(q, P) <= T); }));
@@ -676,7 +676,7 @@
         if (bb.w > fb.w + 2 * LIM.cantilever || bb.h > fb.h + 2 * LIM.cantilever) return drop(tr('„{n}“ nesukurtas – didesnis už apatinį aukštą, o kambarys negali kabėti ore.', { n: nm }));
         const keep = r.pts;
         if (!sup.some((P) => nearest(r.pts, P).d < 50)) attach(p, r, sup); // toli nuo namo – pirma pritraukiama
-        const okFn = (q) => inAny(q, sup, LIM.cantilever - 5) && freeOf(others)(q) && inS(q);
+        const okFn = (q) => inAny(q, sup, LIM.cantilever - 5) && freeOf(others)(q) && inS(q); // toli (> 4 m) – perkeliama iki įprastos konsolės 1,5 m
         const sh = nearShift(r.pts, okFn, Math.max(fb.w, fb.h));
         if (!sh) { r.pts = keep; return drop(tr('„{n}“ nesukurtas – virš apatinio aukšto jam nėra vietos, o kambarys negali kabėti ore.', { n: nm })); }
         r.pts = shift(r.pts, sh[0], sh[1]);
@@ -773,7 +773,7 @@
     if (!snap || snap.id !== p.id || !Array.isArray(p.items) || !N.ITEMS) return stairMsgs;
     const I = snap.I, kill = new Set();
     const rt = (N.ROOF_TYPES && p.roof && N.ROOF_TYPES[p.roof.type]) || {}, terr = rt.terrace || (p.roof && p.roof.exposed === 'terrace');
-    const inRoom = (it, x, y) => p.rooms.some((r) => okRoom(r) && r.level === (it.level || 0) && !isOut(r) && G().inPoly([x, y], r.pts));
+    const inRoom = (it, x, y) => p.rooms.some((r) => okRoom(r) && r.level === (it.level || 0) && !isOut(r) && (G().inPoly([x, y], r.pts) || edgeDist([x, y], r.pts) <= 30)); // Aruodas: centras ant sienos tarp kambarių (pusaukščio laiptai pro angą) – name
     p.items.forEach((it) => {
       if (!it || !num(it.x) || !num(it.y) || !(N.ITEMS[it.cat] || {}).stairs) return;
       const a = I.get(it.id), moved = a && (a[0] !== it.x || a[1] !== it.y);
@@ -929,7 +929,9 @@
       if (o.kind !== 'window' || o.level >= 0 || !num(o.x) || !num(o.y) || !N.levelZ) return;
       const L = N.getLevel ? N.getLevel(p, o.level) : null, z0 = N.levelZ(p, o.level), h = num(o.h) ? o.h : 120, sill = num(o.sill) ? o.sill : 0;
       let g = -45;
-      try { if (N.Terrain && N.Terrain.ground) { const v = [[60, 0], [-60, 0], [0, 60], [0, -60]].map((d) => N.Terrain.ground(p, o.x + d[0], o.y + d[1])).filter(num); if (v.length) g = Math.min(...v); } } catch (e) { /* lygus sklypas */ }
+      try { if (N.Terrain && N.Terrain.ground) { const v = [[60, 0], [-60, 0], [0, 60], [0, -60]].map((d) => N.Terrain.ground(p, o.x + d[0], o.y + d[1])).filter(num); if (v.length) g = Math.min(...v); }
+        // Aruodas (08 šlaitas): natūralus reljefas toje vietoje (2 m nuo sienos) žemiau – langas leidžiamas (aikštelė / išėjimas bus pritaikyti)
+        if (N.Terrain && N.Terrain.natural) { const v = [[200, 0], [-200, 0], [0, 200], [0, -200]].map((d) => N.Terrain.natural(p, o.x + d[0], o.y + d[1])).filter(num); if (v.length) g = Math.min(g, ...v); } } catch (e) { /* lygus sklypas */ }
       const need = g + Math.max(30, h / 2); // virš žemės – bent 30 cm ar pusė lango
       if (z0 + sill + h >= need) return;
       const s2 = Math.ceil(need - z0 - h), top = L && num(L.height) ? L.height : 250;

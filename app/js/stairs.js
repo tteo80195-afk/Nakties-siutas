@@ -336,7 +336,7 @@
           }
           const sg = found['g-1'] <= found['g1'] ? -1 : 1;
           const g = found['g' + sg];
-          if (g <= 30) { x += ux[0] * sg * g; y += ux[1] * sg * g; } // Aruodas (±10 cm): prie sienos prilimpa tik arti (≤ 30 cm), kitaip – ten, kur spustelėta
+          if (g <= 10) { x += ux[0] * sg * g; y += ux[1] * sg * g; } // Aruodas (±10 cm): prie sienos prilimpa tik arti (≤ 10 cm), kitaip – ten, kur spustelėta
         }
         const bad = found.bad || 0;
         // laisvumas išilgai: kiek dar galima pastumti ilgio kryptimi (ilgesnė laisva kryptis – geriau)

@@ -4,9 +4,9 @@
   "callsSu": 260,
   "trisBe": 270394,
   "trisSu": 270394,
-  "msBe": 1875.3,
-  "msSu": 1816,
-  "proc": 1.4
+  "msBe": 1637,
+  "msSu": 1665,
+  "proc": 2.1
  },
  "errors": [],
  "kontaktai": {
@@ -14,8 +14,8 @@
   "callsSu": 203,
   "trisBe": 264906,
   "trisSu": 264916,
-  "msBe": 1594.8,
-  "msSu": 1656,
-  "proc": 3.8
+  "msBe": 1780.3,
+  "msSu": 1475,
+  "proc": -8.5
  }
 }

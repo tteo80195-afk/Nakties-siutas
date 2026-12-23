@@ -543,7 +543,7 @@
    "id": "s1",
    "level": -1,
    "cat": "stairs-straight",
-   "x": 950,
+   "x": 780,
    "y": 800,
    "rot": 90,
    "w": 100,
@@ -553,8 +553,8 @@
    "id": "s2",
    "level": 0,
    "cat": "stairs-u-winder",
-   "x": 110,
-   "y": 780,
+   "x": 125,
+   "y": 760,
    "rot": 0,
    "w": 200,
    "d": 230
@@ -995,15 +995,15 @@
   {
    "lygis": -1,
    "tipas": "stairs-straight",
-   "x": 950,
+   "x": 780,
    "y": 800,
    "rot": 90
   },
   {
    "lygis": 0,
    "tipas": "stairs-u-winder",
-   "x": 110,
-   "y": 780,
+   "x": 125,
+   "y": 760,
    "rot": 0
   }
  ],
@@ -1014,6 +1014,20 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
+ "neimanoma_kita": [
+  {
+   "kas": "window o25: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš "
+  },
+  {
+   "kas": "roof main: page.fill: Error: Malformed value Call log: \u001b[2m - waiting for locator('#f-pitch')\u001b[22m \u001b[2m - locator resolved to <input min=\"30\" max=\"60\" "
+  },
+  {
+   "kas": "dormer f5: stogo langas nepadėtas: Spustelėkite ant namo stogo – viršutinio aukšto ribose."
+  },
+  {
+   "kas": "dormer f6: stogo langas nepadėtas: Spustelėkite ant namo stogo – viršutinio aukšto ribose."
+  }
+ ],
  "count": {
   "levels": 3,
   "rooms": 14,

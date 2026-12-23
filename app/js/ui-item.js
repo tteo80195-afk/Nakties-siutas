@@ -40,7 +40,8 @@
     const o = app.selObj ? app.selObj() : null;
     const P = t('Padėtis X, cm'), Q = t('Padėtis Y, cm');
     if (s.kind === 'item' && o) {
-      return num('x', P, r0(o.x)) + num('y', Q, r0(o.y)) + num('rot', t('Pasukimas, °'), r0(o.rot || 0), { step: 15, min: 0, max: 359 });
+      return num('x', P, r0(o.x)) + num('y', Q, r0(o.y)) + num('rot', t('Pasukimas, °'), r0(o.rot || 0), { step: 15, min: 0, max: 359 })
+        + `<label class="f">${esc(t('Centras X; Y, cm (abu iš karto)'))}<input id="ui-xy" type="text" inputmode="decimal" value="${r0(o.x)}; ${r0(o.y)}" aria-label="${esc(t('Centras X; Y, cm (abu iš karto)'))}"></label>`; // Aruodas: vienu įvedimu
     }
     if (s.kind === 'room' && o) {
       const bb = G.bbox(o.pts);
@@ -125,6 +126,12 @@
   /** true – laukas apdorotas. */
   function input(app, el) {
     const id = el.id.slice(3), s = app.sel, p = app.p;
+    if (id === 'xy') { // Aruodas: „X; Y“ – abu iš karto (vienas commit, centras nejuda kitaip)
+      const o = app.selObj ? app.selObj() : null, m = String(el.value).split(/[;\s]+/).map((q) => parseFloat(q.replace(',', '.'))).filter((q) => isFinite(q));
+      if (!s || s.kind !== 'item' || !o || m.length < 2) { app.toast(t('Įveskite du skaičius: X; Y (cm).')); app.renderPanel(); return true; }
+      if (app.locked) { if (app.lockedToast) app.lockedToast(); return true; }
+      o.x = Math.round(m[0]); o.y = Math.round(m[1]); return app.commit(), true;
+    }
     const v = el.dataset.u === 'm' ? N.parseM(el.value) : parseFloat(String(el.value).replace(',', '.')); // metrų laukai → cm
     if (!s) return true;
     // E1 (kritikas 1): nerealios reikšmės atmetamos su pranešimu (ne užstrigimas)
