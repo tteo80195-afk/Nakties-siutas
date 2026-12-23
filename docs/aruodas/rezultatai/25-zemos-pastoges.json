@@ -718,21 +718,24 @@
    "id": "L0",
    "status": "ok",
    "want": "260/30",
-   "got": "260/30"
+   "got": "260/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "220/25",
-   "got": "220/25"
+   "got": "220/25",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L2",
    "status": "ok",
    "want": "210/20",
-   "got": "210/20"
+   "got": "210/20",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -755,6 +758,7 @@
   "knee": 50
  },
  "kneeErr": "pastogės jungiklio nėra (stogo tipas?)",
+ "exposed": [],
  "project": {
   "rooms": 15,
   "openings": 24,
@@ -799,23 +803,23 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rv8jpa9m",
-  "r2": "rm0b5kzd",
-  "r3": "rq19u3aj",
-  "r4": "ro7p1gnq",
-  "r5": "rpk5coir",
-  "r6": "r4637ouo",
-  "r7": "rb4tt3vn",
-  "r8": "rbrkclou",
-  "r9": "rb6nqeqn",
-  "r10": "rc7kjx5n",
-  "r11": "r7gjg4fc",
-  "r12": "rw68xu80",
-  "r13": "riab2stn",
-  "r14": "rmaoccrm",
-  "r15": "rcy77mo5"
+  "r1": "rivsnl0a",
+  "r2": "rxr329l3",
+  "r3": "rky46aj0",
+  "r4": "r0d1high",
+  "r5": "rkwmk0hx",
+  "r6": "rfsdx3yr",
+  "r7": "rjgp1ex0",
+  "r8": "ruvmq58j",
+  "r9": "r56y9ff9",
+  "r10": "rtbtcudd",
+  "r11": "rm3bd6d7",
+  "r12": "rkzsaump",
+  "r13": "r24e7s5d",
+  "r14": "rs4m1px3",
+  "r15": "rywik3ju"
  },
  "sec": 277,
- "app": "0dfb638b",
- "at": "2026-12-23T21:22Z"
+ "app": "baa43be8",
+ "at": "2026-12-23T22:10Z"
 }

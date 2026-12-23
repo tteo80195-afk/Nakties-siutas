@@ -850,9 +850,19 @@
    "status": "ok",
    "want": "260/30",
    "got": "260/30"
+  },
+  {
+   "kind": "extra-level",
+   "id": "L2",
+   "status": "netikslu",
+   "want": "specifikacijoje nėra",
+   "got": "neprašytas aukštas 2: kambarių 1, 136.0 m²",
+   "why": "programa pridėjo pati – kopija turi daugiau, nei originalas"
   }
  ],
- "errors": [],
+ "errors": [
+  "padėjus laiptus s3 (stairs-straight, aukštas 1) pasikeitė aukštai / kambarių skaičius: 0:6 1:8 → 0:6 1:8 2:1 („Laiptai kerta sieną ar kitą patalpą – palikti ten, kur spustelėjote. Jei tai ne pusaukščio laiptai pro angą, perkelkite “)"
+ ],
  "console": [],
  "offset": [
   -200,
@@ -902,22 +912,22 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rysiwwhy",
-  "r2": "rw3k0jj9",
-  "r3": "r6505x4v",
-  "r4": "r5h9h2q8",
-  "r5": "rhqikq0n",
-  "r6": "r8o82ywi",
-  "r7": "rixzwti0",
-  "r8": "rmua0jco",
-  "r9": "r1v5kb9r",
-  "r10": "r5irwejj",
-  "r11": "rxvl1d3o",
-  "r12": "rxamt33d",
-  "r13": "rpaiquk5",
-  "r14": "rbiuihv4"
+  "r1": "rjrus4ne",
+  "r2": "rkdkjqqd",
+  "r3": "rpvralrz",
+  "r4": "rmbm5bwx",
+  "r5": "rp2iojgh",
+  "r6": "r4wlkd0q",
+  "r7": "rfts597s",
+  "r8": "rh5km3uk",
+  "r9": "rbi0l7eu",
+  "r10": "ra27lu4w",
+  "r11": "r5bd8bx3",
+  "r12": "r8eooev9",
+  "r13": "rhjwbzlg",
+  "r14": "r38gmaoz"
  },
- "sec": 279,
- "app": "0dfb638b",
- "at": "2026-12-23T20:57Z"
+ "sec": 333,
+ "app": "baa43be8",
+ "at": "2026-12-23T21:39Z"
 }

@@ -491,7 +491,7 @@ house('20-murinis-priestatai', 'Senas mūrinis namas su vėlesniais priestatais:
   a.win(0, 250, 0, 150, 140, 80, 'double'); a.win(0, 700, 0, 120, 140, 80, 'double'); a.win(0, 0, 225, 150, 140, 80, 'double'); a.win(0, 0, 625, 120, 140, 80, 'double'); a.win(0, 900, 625, 0, 0, 0, 'none', { skip: true }); a.win(0, 750, 800, 120, 140, 80, 'double');
   a.win(0, 1200, 300, 60, 60, 150, 'single'); a.win(0, 500, 1050, 0, 0, 0, 'none', { skip: true }); a.win(0, 300, 925, 150, 120, 80, 'band'); a.win(0, 700, 925, 150, 120, 80, 'band');
   a.win(-1, 250, 0, 80, 40, 170, 'single', { note: 'pusrūsio langelis virš žemės' }); a.win(-1, 700, 0, 80, 40, 170, 'single'); a.win(-1, 0, 625, 80, 40, 170, 'single');
-  a.win(1, 0, 400, 80, 80, 60, 'single', { gable: true }); a.win(1, 900, 400, 80, 80, 60, 'single', { gable: true });
+  a.win(1, 0, 400, 80, 80, 60, 'single', { gable: true }); a.win(1, 900, 400, 80, 80, 60, 'single', { gable: true }); a.door(1, 450, 0, 160, 'ext-glass', { h: 230, note: 'durys į balkoną' });
   a.roof({ type: 'gable', pitch: 40, overhang: 40, ridge: 'x', ends: 'half-hip', cover: 'roof-slate-grey' });
   a.part({ rooms: ['Priestatas – vonia', 'Priestatas – sandėlis'], type: 'shed', pitch: 12, overhang: 30, note: 'priestato stogas po pagrindinio karnizu' }); a.part({ rooms: ['Veranda-priestatas'], type: 'shed', pitch: 15, overhang: 30 });
   a.feat('half-basement', { floorZ: -260, ceilH: 220, aboveGround: 90, note: 'žemė −100, pusrūsio grindys 160 cm žemiau žemės' }); a.feat('high-plinth', { h: 100 }); a.feat('outside-stairs', { to: 'Veranda-priestatas', risers: 0, note: 'veranda žemės lygyje, laiptai viduje' });
@@ -732,7 +732,7 @@ house('30-dvarelis-portikas', 'Dvaro tipo namas: simetriškas 18 × 10 m planas,
   a.win(0, 600, -75, 60, 200, 70, 'tall', { note: 'rizalito šoninis langas' }); a.win(0, 1200, -75, 60, 200, 70, 'tall'); a.win(0, 1400, 0, 110, 200, 70, 'tall'); a.win(0, 1600, 0, 110, 200, 70, 'tall'); a.win(0, 1800, 250, 110, 200, 70, 'tall');
   a.win(0, 1375, 1000, 110, 200, 70, 'tall'); a.win(0, 1800, 750, 60, 90, 140, 'single'); a.win(0, 0, 750, 110, 200, 70, 'tall'); a.win(0, 175, 1000, 110, 200, 70, 'tall'); a.win(0, 475, 1000, 60, 60, 150, 'single');
   a.win(0, 720, 1000, 60, 200, 30, 'tall'); a.win(0, 1080, 1000, 60, 200, 30, 'tall');
-  a.win(1, 750, 0, 110, 140, 80, 'double'); a.win(1, 1050, 0, 110, 140, 80, 'double'); a.win(1, 800, 1000, 180, 120, 100, 'arch', { gable: true, note: 'pusapvalis frontono langas' });
+  a.win(1, 750, 0, 110, 140, 80, 'double'); a.win(1, 1050, 0, 110, 140, 80, 'double'); a.door(1, 800, 1000, 160, 'ext-glass', { h: 230, note: 'durys į balkoną virš portiko' });
   a.roof({ type: 'hip', pitch: 30, overhang: 60, ridge: 'x' });
   a.part({ rooms: ['Mezonino kambarys', 'Mezonino kabinetas', 'Mezonino holas'], type: 'gable', pitch: 30, overhang: 40, ridge: 'y', note: 'mezonino stogas su frontonais' });
   a.feat('porch', { level: 0, wall: 'south', x: 900, y: 1000, w: 600, depth: 250, columns: 4, portico: true }); a.feat('balcony', { level: 1, wall: 'south', x: 900, y: 1000, w: 600, depth: 250, note: 'balkonas virš portiko' });
@@ -807,7 +807,7 @@ house('35-bokstas-7-lygiai', 'Vandens bokštas, perdarytas į namą: 2 rūsio ly
   a.door(0, 300, 600, 100, 'ext-classic');
   [0, 1, 2, 3].forEach((l) => { a.win(l, 300, 0, 120, 150, 85, 'double'); a.win(l, 0, 300, 120, 150, 85, 'double'); a.win(l, 600, 300, 120, 150, 85, 'double'); });
   a.win(4, 300, 0, 400, 300, 60, 'vitrina'); a.win(4, 0, 300, 400, 300, 60, 'vitrina'); a.win(4, 600, 300, 400, 300, 60, 'vitrina'); a.win(4, 300, 600, 400, 300, 60, 'vitrina');
-  a.roof({ type: 'pyramid', pitch: 30, overhang: 80 });
+  a.roof({ type: 'hip', pitch: 30, overhang: 80, note: 'kvadratinio plano keturšlaitis = piramidė' });
 });
 
 /* 36 – RIBOS: 24 m koridorius, 55 cm pločio spinta-kambarys, 9 × 1 m sandėlis, 10° smailus trikampis, 12 kampų kambarys, kambarys ant kolonų, rūsys po kiemu */

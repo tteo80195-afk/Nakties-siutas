@@ -836,7 +836,16 @@
  },
  "erkeriai": [],
  "balkonai": [],
- "neimanoma": [],
+ "neimanoma": [
+  {
+   "kas": "room WC: kambarys nesukurtas: Kambarys per mažas – 0,88 m², todėl nesukurtas. Mažiausias kambarys – 1 m².",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "room Podėlis: kambarys nesukurtas: Kambarys per mažas – 0,66 m², todėl nesukurtas. Mažiausias kambarys – 1 m².",
+   "paspaudimu": 1
+  }
+ ],
  "neimanoma_kita": [],
  "count": {
   "levels": 1,
