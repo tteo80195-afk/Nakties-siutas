@@ -29378,7 +29378,7 @@ function isoMetal(color, o) {
       put(A.wallAll, vc(tm({ tex: 'plaster', color: '#ffffff', id: 'gl-wall-w' }, '#ffffff')));
       const putR = (acc, mat) => { const m = mesh(acc.geo(), mat, 'env-neighbors'); if (m) { m.userData.glRoof = 1; view.root.add(m); R.push(m); } };
       putR(A.roofTile, vc(tm({ tex: 'rooftile', color: '#ffffff', id: 'gl-roof-tile-w' }, '#ffffff')));
-      putR(A.roofSeam, vc(tm({ tex: 'seam', color: '#ffffff', id: 'gl-roof-seam-w' }, '#ffffff')));
+      putR(A.roofSeam, vc(tm({ tex: 'seam', color: '#ffffff', id: 'gl-roof-seam-w' }, '#ffffff'), { roughness: 0.6, metalness: 0.55 })); // skarda – matomas dangaus atspindys (buvo šiurkštumas 1,0 – plokščia)
       put(A.plainAll, (() => { const k = 'plainAll'; if (!PM.has(k)) { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.12 }); m.userData.cached = true; PM.set(k, m); } return PM.get(k); })());
       const FX = { brick0: ['brick', '#9b5a44'], brick1: ['brick', '#b38a6a'], wood: ['wood', '#8a6a4a'], woodD: ['wood', '#4e4a45'] };
       Object.keys(A.wallX).forEach((k) => put(A.wallX[k], tm({ tex: FX[k][0], color: FX[k][1], id: 'gl-fac-' + k }, FX[k][1])));
@@ -29794,6 +29794,9 @@ function isoMetal(color, o) {
       if (!srcOK(o, top.userData || {})) return;
       if (sel && (idsOf(o).includes(sel) || idsOf(top).includes(sel))) return;
       const low = view.gfxLevel === 'low', ga = o.geometry.attributes, alpha = o.material.alphaTest > 0 || !!o.material.alphaMap;
+      // Kritika K10: katalogo daiktai (d-furn, part 'item') turi savo LOD (arti / toli – kiti tinklai ir matricos); suliejus kartais dingdavo dalis.
+      // Vidutinė / Aukšta – nesuliejami (kiemas vakare 223 → 218 kvietimų, biudžetas ≤ 250); Žema – suliejami (biudžetas ≤ 120)
+      if (!low && ((o.userData && o.userData.part === 'item') || (top.userData && top.userData.part === 'item'))) return;
       // Žema: neskaidrūs – „plokščiai“ (viršūnių spalvos, viena Lambert medžiaga); alfa (tvoros virbai, lapų kortelės) – savo medžiaga
       // tekstūruotos plokščios dangos (įvažiavimas, takai – „zone“): lieka su tekstūra (plokščia spalva atrodė kaip rudas lopas)
       let pave = false; if (low && o.material.map) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox, sx = (bb.max.x - bb.min.x) * o.matrixWorld.getMaxScaleOnAxis(), sz = (bb.max.z - bb.min.z) * o.matrixWorld.getMaxScaleOnAxis(), sy = (bb.max.y - bb.min.y) * o.matrixWorld.getMaxScaleOnAxis(); pave = (top.userData || {}).part === 'zone' || (Math.max(sx, sz) >= 2 && sy < 0.4); }
@@ -29863,6 +29866,24 @@ function isoMetal(color, o) {
     if (dirty) { unmerge(view); view._glMergeAt = now + 1000; }
     if (view._glMergeAt && now > view._glMergeAt) { view._glMergeAt = 0; merge(view); }
   }
+  /* Kritika K10 (2026-12-23): GV „vidus iš lauko“ (e3-gv-vidus.js _gvOutList) kartais įtraukdavo LAUKO daiktus (šilumos siurblys, kepsninė prie
+     fasado) – priartėjus korpusai dingdavo (liko kojelės / šešėlis). Lauko daiktai (def.outdoor arba ne vidaus patalpoje) iš sąrašo pašalinami. */
+  { const gol = P._gvOutList; if (typeof gol === 'function') P._gvOutList = function () {
+    const r = gol.apply(this, arguments);
+    try {
+      // GV sąrašą papildo vėliau (push į tą patį masyvą) – tikrinama kiekvieną kartą, kai pasikeitė ilgis; objekto sprendimas kešuojamas
+      const now = performance.now();
+      if (r && r.list && (r._glLen !== r.list.length || now - (r._glT || 0) > 2000)) {
+        r._glT = now;
+        const p = this.p, byId = new Map((p.items || []).map((i) => [String(i.id), i]));
+        const outdoor = (it) => { const d = N.ITEMS && N.ITEMS[it.cat]; if (d && d.outdoor) return true; return !p.rooms.some((q) => q.level === it.level && !N.isOutdoor(q) && q.pts && N.G.inPoly([it.x, it.y], q.pts)); };
+        const isOut = (o) => { const u = o.userData || {}; const ids = (u.instIds || []).concat(u.pick && u.pick.id != null ? [u.pick.id] : []).map(String); return ids.some((id) => { const it = byId.get(id); return it && outdoor(it); }); };
+        for (let i = r.list.length - 1; i >= 0; i--) if (r.list[i] && r.list[i].o && isOut(r.list[i].o)) r.list.splice(i, 1);
+        r._glLen = r.list.length;
+      }
+    } catch (e) { if (!this._glOutErr) { this._glOutErr = 1; console.warn('GRAFIKA-L K10', e); } }
+    return r;
+  }; }
   const al0 = P._applyLevel;
   if (al0) P._applyLevel = function () { const r = al0.apply(this, arguments); try { if (this._glMerged) { unmerge(this); this._glMergeAt = performance.now() + 300; } this._glCullKey = null; } catch (e) { /* */ } return r; };
   /** Žema: be šešėlių žemėlapio ir be taškinių / prožektorių šviesų. */
