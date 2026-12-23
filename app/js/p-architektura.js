@@ -232,7 +232,7 @@
     const v = r && r.floorOff == null && (r.level || 0) === 0 && (N.ROOM_TYPES[r.type] || {}).garage ? A.GARAGE_DROP : Math.round(+(r && r.floorOff) || 0);
     if (!v || N.isOutdoor(r) || (N.isSpace && N.isSpace(r))) return 0;
     const L = (N.getLevel && N.getLevel(p, r.level)) || { height: 270 };
-    return N.clamp(v, -200, Math.min(200, L.height - 200)); // Aruodas (01 split-level): ±2 m visuose aukštuose (buvo ±1,5 m, viršuje – tik aukštyn)
+    return N.clamp(v, -200, Math.min(200, L.height - 150)); // Aruodas (01, 20): ±2 m visuose aukštuose; aukštyn – kol lieka ≥ 1,5 m (žemiau 2,0 m – normų įspėjimas)
   };
   /* FABLE-B (Aruodo testas, 1): garažo grindys žemės lygyje – pirmo aukšto garažas nuleidžiamas A.GARAGE_DROP cm (cokolis 45 cm, grindys 5 cm virš žemės);
      vartai nuleidžiami iki garažo grindų (A.garageDoorDrop), cokolis po vartais iškerpamas (b-build.js), į namą – pakopos (A.flights). */
@@ -428,7 +428,7 @@
       if (!r) return true;
       const v = Math.round(+el.value || 0);
       const gar0 = (r.level || 0) === 0 && (N.ROOM_TYPES[r.type] || {}).garage; // FABLE-B: garažui 0 – įrašomas (namo grindų lygis), tuščia – žemės lygis pagal nutylėjimą
-      if (!v && !gar0) delete r.floorOff; else if (!v) r.floorOff = 0; else { r.floorOff = v; const c = A.floorOff(app.p, r); if (c !== v) { app.toast(t('Grindų lygis apribotas iki {v} cm (aukštyje turi likti ≥ 2,0 m, žemyn – tik pirmame aukšte ar rūsyje).', { v: c })); if (c) r.floorOff = c; else delete r.floorOff; } }
+      if (!v && !gar0) delete r.floorOff; else if (!v) r.floorOff = 0; else { r.floorOff = v; const c = A.floorOff(app.p, r); if (c !== v) { app.toast(t('Grindų lygis apribotas iki {v} cm (aukštyje turi likti ≥ 1,5 m, žemyn – iki 2 m).', { v: c })); if (c) r.floorOff = c; else delete r.floorOff; } }
       return done(app, { ok: true });
     }
     if (el.id !== 'f-mezzd') return false;
