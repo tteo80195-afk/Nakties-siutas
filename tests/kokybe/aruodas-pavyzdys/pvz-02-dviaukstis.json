@@ -1,0 +1,23 @@
+{
+ "id": "pvz-02",
+ "pavadinimas": "Pavyzdys: dviaukštis, L formos kambarys, keturšlaitis",
+ "saltinis": "KOKYBĖ pavyzdys formatui (ne Aruodo namas)",
+ "aukstai": [{ "lygis": 0, "lubos": 280 }, { "lygis": 1, "lubos": 260 }],
+ "kambariai": [
+  { "lygis": 0, "tipas": "living", "pavadinimas": "Svetainė", "kontur": [[0, 0], [700, 0], [700, 500], [0, 500]] },
+  { "lygis": 0, "tipas": "kitchen", "pavadinimas": "Virtuvė", "kontur": [[700, 0], [1100, 0], [1100, 500], [700, 500]] },
+  { "lygis": 0, "tipas": "hall", "pavadinimas": "Holas", "kontur": [[0, 500], [1100, 500], [1100, 1000], [0, 1000]] },
+  { "lygis": 1, "tipas": "bedroom", "pavadinimas": "Miegamasis (L)", "kontur": [[0, 0], [600, 0], [600, 400], [350, 400], [350, 1000], [0, 1000]] },
+  { "lygis": 1, "tipas": "bedroom", "pavadinimas": "Miegamasis 2", "kontur": [[600, 0], [1100, 0], [1100, 450], [600, 450]] },
+  { "lygis": 1, "tipas": "bath", "pavadinimas": "Vonia", "kontur": [[600, 450], [1100, 450], [1100, 1000], [600, 1000]] },
+  { "lygis": 1, "tipas": "hall", "pavadinimas": "Holas", "kontur": [[350, 400], [600, 400], [600, 1000], [350, 1000]] }
+ ],
+ "laiptai": [{ "lygis": 0, "tipas": "stairs-straight", "x": 500, "y": 750 }],
+ "angos": [
+  { "lygis": 0, "rusis": "window", "x": 350, "y": 0, "plotis": 300, "aukstis": 200 },
+  { "lygis": 0, "rusis": "door", "x": 1100, "y": 750, "plotis": 100 },
+  { "lygis": 1, "rusis": "window", "x": 300, "y": 0, "plotis": 150, "aukstis": 150 },
+  { "lygis": 1, "rusis": "window", "x": 850, "y": 0, "plotis": 150, "aukstis": 150 }
+ ],
+ "stogas": { "tipas": "hip", "nuolydis": 30 }
+}
