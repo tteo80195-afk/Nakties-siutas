@@ -58,7 +58,7 @@ const CAM = process.argv[4] ? Object.fromEntries(process.argv[4].split(',').map(
       const pick = (t) => p.rooms.filter((q) => q.type === t).sort((a, b) => N.roomArea(b) - N.roomArea(a))[0];
       for (const t of TY) { const r = pick(t); if (!r) continue; const xs = r.pts.map((q) => q[0]), ys = r.pts.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), long = x1 - x0 >= y1 - y0;
         const cx = long ? x0 + 40 : (x0 + x1) / 2, cy = long ? (y0 + y1) / 2 : y0 + 40, tx = long ? x1 : (x0 + x1) / 2, ty = long ? (y0 + y1) / 2 : y1; out[t] = { type: 'first', li: r.level, x: cx, y: cy, yaw: Math.atan2(ty - cy, tx - cx), pitch: -0.12 }; }
-      return out; }, { tpl: TPL, tys: process.env.SCENA === 'kambariai' ? ['bedroom', 'kitchen', 'living'] : ['tech', 'laundry'] });
+      return out; }, { tpl: TPL, tys: process.env.SCENA === 'kambariai' ? (process.env.TYS || 'bedroom,kitchen,living').split(',') : ['tech', 'laundry'] });
     for (const [k, v] of Object.entries(tc)) { CAM0[k] = v; if (CAM !== CAM0) CAM[k] = v; }
     await pg.waitForTimeout(1500);
   }

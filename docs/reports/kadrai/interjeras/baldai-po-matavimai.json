@@ -1,27 +1,27 @@
 {
+ "high-svetaine": {
+  "ms": 8.6,
+  "calls": 570,
+  "tris": 993786,
+  "contrast": 3.12
+ },
  "high-bedroom": {
-  "ms": 9.6,
-  "calls": 562,
-  "tris": 971732,
-  "contrast": 4.02
+  "ms": 7.8,
+  "calls": 565,
+  "tris": 985520,
+  "contrast": 3.47
  },
  "high-living": {
-  "ms": 6.4,
+  "ms": 6,
   "calls": 530,
-  "tris": 943702,
-  "contrast": 4.28
- },
- "high-svetaine": {
-  "ms": 9,
-  "calls": 577,
-  "tris": 985638,
-  "contrast": 2.88
+  "tris": 948522,
+  "contrast": 3.65
  },
  "high-vakaras": {
-  "ms": 7.7,
-  "calls": 420,
-  "tris": 871130,
-  "contrast": 2.56,
+  "ms": 6.5,
+  "calls": 421,
+  "tris": 871322,
+  "contrast": 2.68,
   "lamps": 10,
   "sh": 2
  }
