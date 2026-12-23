@@ -316,6 +316,12 @@
     const a = A(), p = a && a.p; if (!p) return;
     const from = a.level, idx = p.levels.map((l) => l.idx).find((i) => Math.abs(i - from) === 1 && !p.rooms.some((r) => r.level === i) && !(p.openings || []).some((o) => o.level === i));
     if (idx == null) return;
+    // įsimintas pasirinkimas – taikomas iš karto (dialogas užsidaro tame pačiame kadre)
+    const mem = localStorage.getItem(LVK);
+    if (mem && ['copy', 'no', 'ekfull'].includes(mem) && !d.dataset.ekAuto) {
+      d.dataset.ekAuto = '1';
+      requestAnimationFrame(() => { const btn = mem === 'ekfull' ? d.querySelector('button[value="ekfull"]') : d.querySelector(`button[value="${mem}"]`); if (btn) btn.click(); delete d.dataset.ekAuto; });
+    }
     const b = document.createElement('button');
     b.className = 'btn'; b.value = 'ekfull'; b.textContent = t('Kopijuoti visą aukštą (sienos, durys, langai)');
     b.addEventListener('click', () => {
@@ -325,7 +331,13 @@
       setTimeout(() => { if (a.toast) a.toast(t('{l}: nukopijuoti kambariai, pertvaros, durys ir langai{d}.', { l: N.levelName ? N.levelName(idx) : idx, d: R.doors2win ? t(' (lauko durys – langais)') : '' })); }, 50);
     }, true);
     cp.after(b);
+    const lb = document.createElement('label');
+    lb.className = 'ek-lvmem'; lb.innerHTML = `<input type="checkbox" data-eklvmem="1"> ${esc(t('Prisiminti pasirinkimą (kitą kartą neklausti)'))}`;
+    const row = b.parentElement; if (row) row.after(lb);
+    d.querySelectorAll('button[value]').forEach((x) => x.addEventListener('click', () => { const c = d.querySelector('[data-eklvmem]'); if (c && c.checked && ['copy', 'no', 'ekfull'].includes(x.value)) localStorage.setItem(LVK, x.value); }, true));
   }
+  const LVK = 'nk-ek-addlevel';
+  E.addLevelMemory = (v) => { if (v === null) localStorage.removeItem(LVK); else if (v) localStorage.setItem(LVK, v); return localStorage.getItem(LVK); };
   /** Taškų sąrašas – veidrodis per x = X (kryptis apverčiama, kad daugiakampis liktų teisingos orientacijos). */
   const mx = (pts, X) => pts.map((v) => [Math.round(2 * X - v[0]), v[1]]).reverse();
   function mirrorObj(k, o, X) {
@@ -515,6 +527,25 @@
   // P ruošinio / durų pločio pasirinkimas – savas dydis išjungiamas (žmogus aiškiai pasirinko kitą)
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#pb [data-wp]')) CU.window = null; if (e.target.closest && e.target.closest('#pb [data-dw]')) CU.door = null; }, true);
 
+  /* =================== įrankio parinktys lieka matomos (Aruodo kopijuotojas: 15 % – įrankio perjungimas, 6 % – kambario tipas) =================== */
+  // P: padėjus langą / duris ar nubraižius kambarį naujas objektas pažymimas ir skydelyje lieka tik jo laukai – kitam reikėdavo vėl spausti įrankį.
+  // Kol įrankis aktyvus, viršuje rodomos jo parinktys (ruošiniai, durų tipas ir plotis, kambario tipas kitam), žemiau – ką tik sukurto objekto laukai.
+  const TOOLSEL = { window: 'opening', door: 'opening', room: 'room', poly: 'room' };
+  function wrapPanel() {
+    const a = A(); if (!a || a._ekPanW || typeof a.panelSel !== 'function' || typeof a.panelTool !== 'function') return !!(a && a._ekPanW);
+    a._ekPanW = true;
+    const orig = a.panelSel;
+    a.panelSel = function () {
+      const h = orig.apply(this, arguments), tl = this.plan && this.plan.tool, s = this.sel;
+      if (!tl || !TOOLSEL[tl] || !s || s.kind !== TOOLSEL[tl] || this.step !== 'plan' && this.step !== 'finish' && this.step !== 'ext') return h;
+      let th = '';
+      try { th = this.panelTool(); } catch (e) { return h; }
+      const lab = tl === 'window' ? t('Kitam langui') : tl === 'door' ? t('Kitoms durims') : t('Kitam kambariui');
+      return `<details class="ek-tp" open><summary>${esc(lab)} <small>${esc(t('– įrankis aktyvus, Esc – baigti'))}</small></summary>${th}</details><div class="ek-tps">${esc(t('Ką tik sukurtas'))}</div>` + h;
+    };
+    return true;
+  }
+
   /* =================== aukšto skydelis =================== */
   function levelBlock() {
     const pb = $('#pb'), a = A();
@@ -524,7 +555,9 @@
     const el = document.createElement('div');
     el.className = 'ek-lv';
     el.innerHTML = `<h2>${esc(t('Greitai'))}</h2><div class="ek-lvb"><button type="button" class="btn" data-eklv="copy">${esc(t('Kopijuoti aukštą aukštyn'))}</button><button type="button" class="btn" data-eklv="mirror">${esc(t('Veidrodis ⇋'))}</button><button type="button" class="btn" data-eklv="twin">${esc(t('Dvibutis / sublokuotas'))}</button></div><p class="mu">${esc(t('Kopija – kambariai, pertvaros, durys ir langai (lauko durys – langais). Veidrodis apverčia visą namą; dvibutis – prideda veidrodinę antrą pusę prie dešinės sienos. Kiekvieną – vienas „Atšaukti“.'))}</p>`;
-    el.addEventListener('click', (e) => { const b = e.target.closest('[data-eklv]'); if (!b) return; const k = b.dataset.eklv; if (k === 'copy') E.copyLevel(); else if (k === 'mirror') E.mirror(); else E.twin(); });
+    const mem = localStorage.getItem(LVK);
+    if (mem) { const MN = { copy: t('Kopijuoti kontūrą'), no: t('Pradėti tuščią'), ekfull: t('Kopijuoti visą aukštą') }; el.insertAdjacentHTML('beforeend', `<p class="mu">${esc(t('„+ aukštas“ – įsiminta: {v}.', { v: MN[mem] || mem }))} <button type="button" class="btn sm" data-eklv="forget">${esc(t('Vėl klausti'))}</button></p>`); }
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-eklv]'); if (!b) return; const k = b.dataset.eklv; if (k === 'copy') E.copyLevel(); else if (k === 'mirror') E.mirror(); else if (k === 'forget') { localStorage.removeItem(LVK); el.remove(); levelBlock(); } else E.twin(); });
     const lh = pb.querySelector('#f-lh'), host = lh.closest('div.g2') || lh.closest('div');
     const sec = host && host.parentElement && host.parentElement !== pb ? host.parentElement : host;
     if (sec && sec.parentElement) sec.after(el); else pb.appendChild(el);
@@ -556,8 +589,9 @@
   }, true);
 
   function init() {
-    wrapUndo(); wrapAdd(); regParts(); regTool(); hudMenu(); hudSync();
+    wrapUndo(); wrapAdd(); wrapPanel(); regParts(); regTool(); hudMenu(); hudSync();
     if (!A() || !A()._ekAddW) setTimeout(wrapAdd, 500);
+    if (!A() || !A()._ekPanW) setTimeout(wrapPanel, 500);
     { const d = document.getElementById('dlg'); if (d) new MutationObserver(addLevelChoice).observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] }); }
     if (!E._reg) setTimeout(() => regParts(), 500);
     if (!E._tool) setTimeout(() => regTool(), 500);

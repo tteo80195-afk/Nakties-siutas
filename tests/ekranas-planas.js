@@ -293,6 +293,46 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
 
   }
 
+  /* ---- 9c) įrankio parinktys lieka matomos; „+ aukštas“ įsimena ---- */
+  {
+    await fresh();
+    await pg.click('#dock [data-tool="window"]'); await pg.waitForTimeout(300);
+    const spots = await pg.evaluate(() => { const g = N.levelGeom(N.App.p, 0), occ = N.App.p.openings.filter((o) => (o.level || 0) === 0).map((o) => [o.x, o.y]), out = []; g.walls.filter((w) => w.ext).forEach((w) => { const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); for (let d = 120; d < L - 120 && out.length < 2; d += 20) { const q = [Math.round(w.a[0] + (w.b[0] - w.a[0]) * d / L), Math.round(w.a[1] + (w.b[1] - w.a[1]) * d / L)]; if (occ.concat(out).every((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) > 260)) out.push(q); } }); return out; });
+    const S0 = await pg.evaluate(([x, y]) => { const pl = N.App.plan, r = pl.svg.getBoundingClientRect(); return [r.left + pl.view.x + x * pl.view.s, r.top + pl.view.y + y * pl.view.s]; }, spots[0]);
+    await pg.mouse.click(S0[0], S0[1]); await pg.waitForTimeout(500);
+    const T1 = await pg.evaluate(() => ({ tool: N.App.plan.tool, sel: (N.App.sel || {}).kind, tp: !!document.querySelector('#pb .ek-tp [data-wp]'), ow: !!document.querySelector('#pb #f-ow'), vis: (() => { const b = document.querySelector('#pb .ek-tp [data-wp="0"]'); return !!(b && b.offsetParent); })() }));
+    chk(T1.tool === 'window' && T1.sel === 'opening' && T1.tp && T1.vis && T1.ow, 'padėjus langą – lango ruošiniai matomi (kitam langui) ir naujo lango laukai', JSON.stringify(T1));
+    if (shots) await pg.screenshot({ path: path.join(outDir, 'po-1440x900-irankis-lieka.png') });
+    await pg.evaluate(() => N.Clicks.reset());
+    await pg.click('#pb .ek-tp [data-wp="0"]'); await pg.waitForTimeout(250);
+    const S1 = await pg.evaluate(([x, y]) => { const pl = N.App.plan, r = pl.svg.getBoundingClientRect(); return [r.left + pl.view.x + x * pl.view.s, r.top + pl.view.y + y * pl.view.s]; }, spots[1]);
+    await pg.mouse.click(S1[0], S1[1]); await pg.waitForTimeout(500);
+    const T2 = await pg.evaluate(() => { const o = N.App.p.openings[N.App.p.openings.length - 1], pr = N.WIN_PRESETS[0]; return { c: N.Clicks.get().clicks, w: o.w, h: o.h, pw: pr.w, ph: pr.h, tool: N.App.plan.tool }; });
+    chk(T2.c === 2 && T2.w === T2.pw && T2.h === T2.ph && T2.tool === 'window', 'kitas ruošinys + kitas langas – 2 paspaudimai (be įrankio perjungimo ir Esc)', JSON.stringify(T2));
+    // kambario įrankis: tipo mygtukai lieka po nubraižymo
+    await pg.evaluate(() => { N.App.setTool('room'); const P = N.App.plan; P.cursor = [200, 1500]; }); await pg.waitForTimeout(200);
+    await pg.keyboard.type('4x3'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(500);
+    const T3 = await pg.evaluate(() => ({ sel: (N.App.sel || {}).kind, tool: N.App.plan.tool, rt: !!document.querySelector('#pb .ek-tp [data-rt]'), st: !!document.querySelector('#pb [data-settype]') }));
+    chk(T3.sel === 'room' && T3.tool === 'room' && T3.rt && T3.st, 'nubraižius kambarį – kitam kambariui tipo mygtukai ir šio kambario tipas matomi', JSON.stringify(T3));
+    await pg.evaluate(() => N.App.setTool('select')); await pg.keyboard.press('Escape');
+    // „+ aukštas“ – prisiminti pasirinkimą
+    await fresh();
+    await pg.evaluate(() => localStorage.removeItem('nk-ek-addlevel'));
+    await pg.click('#addUp'); await pg.waitForTimeout(500);
+    chk(await pg.evaluate(() => !!document.querySelector('#dlg[open] [data-eklvmem]')), '„+ aukštas“ dialoge – „Prisiminti pasirinkimą“');
+    await pg.check('#dlg [data-eklvmem]'); await pg.click('#dlg button[value="copy"]'); await pg.waitForTimeout(900);
+    const m1 = await pg.evaluate(() => ({ mem: localStorage.getItem('nk-ek-addlevel'), lv: N.App.p.levels.length }));
+    await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(500);
+    await pg.evaluate(() => N.Clicks.reset());
+    await pg.click('#addUp'); await pg.waitForTimeout(1200);
+    const m2 = await pg.evaluate(() => ({ open: !!document.querySelector('#dlg[open]'), lv: N.App.p.levels.length, r1: N.App.p.rooms.filter((r) => r.level === 1).length, c: N.Clicks.get().clicks }));
+    chk(m1.mem === 'copy' && m1.lv === 2 && !m2.open && m2.lv === 2 && m2.r1 >= 1 && m2.c === 1, 'įsimintas „Kopijuoti kontūrą“ – kitas „+ aukštas“ be klausimo (1 paspaudimas)', JSON.stringify({ m1, m2 }));
+    await pg.evaluate(() => { N.App.undo(); N.App.select(null); }); await pg.waitForTimeout(500);
+    const fg = await pg.evaluate(() => !!document.querySelector('#pb [data-eklv="forget"]'));
+    if (fg) { await pg.click('#pb [data-eklv="forget"]'); await pg.waitForTimeout(300); }
+    chk(fg && await pg.evaluate(() => localStorage.getItem('nk-ek-addlevel') === null), 'aukšto skydelyje – „Vėl klausti“ (pamiršta)');
+  }
+
   /* ---- 10) Aruodo namas „10-dvibutis“ (FABLE-B specifikacija): pastatoma A pusė, „Dvibutis“ – B pusė turi sutapti su specifikacija ---- */
   {
     const src = [path.join(__dirname, '..', 'docs', 'aruodas', 'namai', '10-dvibutis.json'), path.join(__dirname, 'ekranas', 'aruodas-10-dvibutis.json')].find((f) => fs.existsSync(f));
