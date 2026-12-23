@@ -47,7 +47,7 @@ srv.listen(0, async () => {
   ok(A.low === 'N' && A.zb != null, `rūsio išėjimas žemoje pusėje (${A.low}), grindys ${A.zb}`);
   ok(A.expose > 150, `užpakalyje žemė ${Math.round(A.expose)} cm žemiau nei priekyje – apatinis aukštas atidengtas`);
   ok(!A.stairs || A.stairs.rise <= 15, 'priekyje (aukštoje pusėje) įėjimas be laiptų');
-  ok(A.doors >= 1, `apatiniame aukšte automatiškai pridėtos durys/langai (${A.doors})`);
+  ok(A.doors === 0, `rūsio išėjimas neprideda neprašytų angų (Aruodas 08, koordinatorius; ${A.doors})`); // buvo: automatiškai pridėtos durys / langai
   ok(A.cut > 5 && A.zem > 5, `žemės darbai skaičiuojami (iškasa ${A.cut.toFixed(0)} m³, sąmatoje ${A.zem.toFixed(0)} m³)`);
   ok(A.skirt > 0, `dalinio rūsio namas šlaite: pamato sienelė iki žemės ten, kur nėra rūsio (${A.skirt} atkarpų) – siena nekabo ore`);
   ok(A.walls > 3, `atraminės sienelės kritimui (${A.walls.toFixed(1)} m)`);

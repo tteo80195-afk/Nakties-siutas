@@ -270,7 +270,7 @@
     { name: 'Arkinis', style: 'arch', w: 100, h: 160, sill: 80 },
     { name: 'Vitrina', style: 'vitrina', w: 500, h: 250, sill: 0 },
   ];
-  N.WIN_MAX = { w: 600, h: 400 };
+  N.WIN_MAX = { w: 600, h: 600 };
   /** Didžiausias lango plotis (cm) pagal tipą: vitrina – iki 6 m (N.WIN_STYLES[style].maxW), kiti – N.WIN_MAX.w. */
   N.winMaxW = (o) => Math.max(N.WIN_MAX.w, (o && (N.WIN_STYLES[o.style] || {}).maxW) || 0);
 
