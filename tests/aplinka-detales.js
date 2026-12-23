@@ -22,7 +22,8 @@ srv.listen(0, async () => {
       N.App.newFromTemplate(id); await new Promise((r) => setTimeout(r, 250));
       const d = N.App.v3.detail; out.n++;
       if (!d) { out.noDetail.push(id); continue; }
-      for (const k of Object.keys(out.sums)) out.sums[k] += d[k] || 0;
+      const d2 = N.App.v3.detail2 || {}; // kiemo realumas (i-sklypas-realumas.js): nuogrinda vietoj cokolio žvyro, nauji konteineriai ir vazonai
+      for (const k of Object.keys(out.sums)) out.sums[k] += (d[k] || 0) + (k === 'gravel' ? d2.blind || 0 : k === 'bins' ? d2.bins || 0 : k === 'pots' ? d2.pots || 0 : 0);
     }
     return out;
   }, ids);

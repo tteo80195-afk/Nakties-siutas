@@ -512,6 +512,22 @@
   "rooms": 12,
   "openings": 17,
   "items": 1,
+  "levels": [
+   {
+    "idx": 0,
+    "height": 270,
+    "dz": 0,
+    "rooms": 6
+   },
+   {
+    "idx": 1,
+    "height": 270,
+    "dz": 0,
+    "rooms": 6
+   }
+  ],
+  "top": 1,
+  "oddRooms": [],
   "roofs": 0,
   "roof": {
    "type": "shed",
@@ -523,20 +539,20 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rwon21tu",
-  "r2": "rk9d1fsd",
-  "r3": "rt5q2zmt",
-  "r4": "remv3cgv",
-  "r5": "rx5lpe2s",
-  "r6": "rmxwav6m",
-  "r7": "r8re4rbk",
-  "r8": "roo8nui1",
-  "r9": "rh3lcl63",
-  "r10": "r0uf51ow",
-  "r11": "rodn6sc8",
-  "r12": "robt1cyv"
+  "r1": "rgv51cvh",
+  "r2": "rnar63i3",
+  "r3": "rcpk0ghh",
+  "r4": "r8ovo6km",
+  "r5": "rqa1arhd",
+  "r6": "rv0qma62",
+  "r7": "r64f384x",
+  "r8": "rhuq057l",
+  "r9": "r88qxy5f",
+  "r10": "r0cnpnrf",
+  "r11": "rs4xqrmb",
+  "r12": "r3fq5vwj"
  },
- "sec": 162,
- "app": "e7c12d5c",
- "at": "2026-12-23T20:15Z"
+ "sec": 176,
+ "app": "148d25ae",
+ "at": "2026-12-23T21:04Z"
 }

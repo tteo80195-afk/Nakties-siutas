@@ -134,3 +134,14 @@ Trukmės matavimas konteineryje (programinis GPU) – triukšmas ±9 % net tarp 
 | 3) Atstumo rūkas / oro perspektyva | Jau yra: šiltesnė eksponentinė migla (Vid. 0,0016, Aukšta 0,00145, Žema tiesinė 150–720 m) + GV aukščio migla apdorojimo pase; horizonte miško siena su atmosfera. Nekeista. |
 | 4) Spalvų korekcija | Jau yra vienas žingsnis (GV `COMP_FS` + `_gvGradeSet`: sodrumas, kontrastas, šešėlių / šviesų atspalviai, žaluma lauke, vinjetė; Vid. / Aukšta). Parametrų nekeičiau (rizika regresui – GV derinta su savininku). Žemoje apdorojimo paso nėra – jo nekūriau (būtų +1 viso ekrano pasas). |
 | 5) Vidaus AO kampuose (Žema, be SSAO) | **Nauja:** `i2-gl-j-pigus.js` `interiorAo` – minkštos juostos grindų ir lubų sandūroje su sienomis (pradžia nuo sienos paviršiaus – spindulys), vienas tinklas, piešiamas tik viduje (+1 kvietimas viduje, lauke 0); Vid. / Aukšta – GV SSAO, nieko nedaroma. Kadrai: Ž [be](po-pigus/pigus-vidaus-ao-be-low.jpg) · [su](po-pigus/pigus-vidaus-ao-su-low.jpg), A/B seka (su / be / su / be, ta pati sesija): [pigus-vidaus-ao-AB-low.jpg](po-pigus/pigus-vidaus-ao-AB-low.jpg). Kvietimai 365 → 366, trikampiai +224, trukmė −4,2 % (triukšmas). GV failų nekeista. |
+
+## 12-23 naktis (pratęsimas): kritika + pigūs lauko pagerinimai
+| Pakeitimas | Kadrai | Kvietimai | Trukmė (porų mediana, SwiftShader ±9 %) |
+|---|---|---|---|
+| Kritika (Kokybė BAIGTA 33): Žemoje dangų perdangų nebėra – lietus Žemoje 154 → 153 kvietimai (buvo +6); `kokybe-orai-eiga` 12/12 | – | −6 lyjant | – |
+| APDAILA: `N.GL.weather.type / intensity / rain / wet / snow` (skaitymui `apdaila-3d5.js`); APLINKA: sniegas → `N.SkDaiktai.WINTER_FLAGS` | – | 0 | – |
+| Eglės šakos tekstūra (šakelės „eglute“, spyglių kuokštai, šviesesni jauni ūgliai) | prieš [miško kraštas](po-medziai/medziai-miskas.jpg) · po [miško kraštas](po-egle/medziai-miskas.jpg) | 0 | – |
+| Tolimų laukų dėmės (pievos / sausi plotai, ~20–50 m mastelis, nuo 6–40 m) | [be](po-pigus/pigus-laukai-be.jpg) · [su](po-pigus/pigus-laukai-su.jpg) | 0 | −0,3 % |
+| Slenkantys debesų šešėliai laukuose (pagal debesuotumą; apsiniaukus / naktį – nėra) | [be](po-pigus/pigus-debesu-seseliai-be.jpg) · [su](po-pigus/pigus-debesu-seseliai-su.jpg) | 0 | −3,2 % |
+
+Fasadų medžiagos (IŠORĖ / APDAILA failai): purslų zona, lietaus dryžiai, dėmės – jau yra (`c-roof-weather.js`). Bandymas: tamsios skardos stogo šiurkštumas 1,0 → 0,55 (kairė – dabar, dešinė – su dangaus atspindžiu): [isore-skarda-r1-vs-r055.jpg](po-pigus/isore-skarda-r1-vs-r055.jpg) – nekeičiau (ne mano failai), prašymas → IŠORĖ statuse.

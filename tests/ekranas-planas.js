@@ -293,6 +293,31 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
 
   }
 
+  /* ---- 9b2) savas dydis vienu lauku „140×160/85“ ir neseniai naudoti dydžiai ---- */
+  {
+    await fresh();
+    await pg.click('#dock [data-tool="window"]'); await pg.waitForTimeout(300);
+    await pg.evaluate(() => N.Clicks.reset());
+    await pg.fill('#f-ekcsz', '140×160/85'); await pg.press('#f-ekcsz', 'Enter'); await pg.waitForTimeout(200);
+    const a1 = await pg.evaluate(() => ({ cu: N.EkPlanas.custom('window'), c: N.Clicks.get() }));
+    chk(JSON.stringify(a1.cu) === JSON.stringify({ w: 140, h: 160, sill: 85 }) && a1.c.inputs === 1, '„140×160/85“ Enter – plotis, aukštis ir palangė vienu įvedimu', JSON.stringify(a1));
+    { // panaudojamas – padedamas langas (tik panaudoti dydžiai patenka į „Neseniai“)
+      const q = await pg.evaluate(() => { const g = N.levelGeom(N.App.p, 0), occ = N.App.p.openings.filter((o) => (o.level || 0) === 0).map((o) => [o.x, o.y]); for (const w of g.walls.filter((x) => x.ext)) { const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); for (let d = 120; d < L - 120; d += 20) { const q = [Math.round(w.a[0] + (w.b[0] - w.a[0]) * d / L), Math.round(w.a[1] + (w.b[1] - w.a[1]) * d / L)]; if (occ.every((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) > 260)) return q; } } return null; });
+      const S = await pg.evaluate(([x, y]) => { const pl = N.App.plan, r = pl.svg.getBoundingClientRect(); return [r.left + pl.view.x + x * pl.view.s, r.top + pl.view.y + y * pl.view.s]; }, q);
+      await pg.mouse.click(S[0], S[1]); await pg.waitForTimeout(400);
+    }
+    await pg.fill('#f-ekcsz', '120x150/90'); await pg.press('#f-ekcsz', 'Enter'); await pg.waitForTimeout(200);
+    chk(await pg.evaluate(() => { const c = N.EkPlanas.custom('window'), r = [...document.querySelectorAll('#pb .ek-crec [data-ekcrec]')].map((b) => b.textContent); return c.w === 120 && c.h === 150 && c.sill === 90 && r.length === 1 && r[0] === '140×160/85'; }), 'kitas dydis „120x150/90“; „Neseniai:“ – tik panaudotas 140×160/85');
+    await pg.evaluate(() => N.Clicks.reset());
+    await pg.click('#pb .ek-crec [data-ekcrec="0"]'); await pg.waitForTimeout(200);
+    const a3 = await pg.evaluate(() => ({ cu: N.EkPlanas.custom('window'), c: N.Clicks.get().total }));
+    chk(a3.cu.w === 140 && a3.cu.h === 160 && a3.cu.sill === 85 && a3.c === 1, 'grįžti prie 140×160/85 – 1 paspaudimas', JSON.stringify(a3));
+    const ps = await pg.evaluate(() => [N.EkPlanas.parseSize('90', false), N.EkPlanas.parseSize('90*210', false), N.EkPlanas.parseSize(' 240 × 150 / 0 ', true), N.EkPlanas.parseSize('abc', true)]);
+    chk(JSON.stringify(ps) === JSON.stringify([{ w: 90, h: null, sill: null }, { w: 90, h: 210, sill: null }, { w: 240, h: 150, sill: 0 }, null]), 'formatai: „90“, „90*210“, „240 × 150 / 0“; netinkamas – atmetamas', JSON.stringify(ps));
+    if (shots) await pg.screenshot({ path: path.join(outDir, 'po-1440x900-savas-dydis.png'), clip: { x: 1060, y: 150, width: 380, height: 420 } });
+    await pg.evaluate(() => { N.EkPlanas.custom('window', null); N.App.setTool('select'); });
+  }
+
   /* ---- 9c) įrankio parinktys lieka matomos; „+ aukštas“ įsimena ---- */
   {
     await fresh();
@@ -358,10 +383,27 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     chk(SN.cMid[0] === 1080 && SN.cV[0] === 1300 && SN.off[0] === 1305 && SN.off[1] === 395, '„Tik kampai“ – be vidurio, kampas lieka; „Išjungtas“ – tik 5 cm apvalinimas', JSON.stringify(SN));
     await pg.evaluate(() => N.App.setTool('room')); await pg.waitForTimeout(300);
     chk(await pg.evaluate(() => document.querySelectorAll('#pb .ek-snap [data-eksnap]').length === 3), 'kambario įrankyje – „Pritraukimas: Įprastas / Tik kampai / Išjungtas“');
+    await pg.fill('#pb .ek-snap #f-lh', '265'); await pg.press('#pb .ek-snap #f-lh', 'Enter'); await pg.waitForTimeout(300);
+    chk(await pg.evaluate(() => N.getLevel(N.App.p, N.App.level).height === 265 && N.App.plan.tool === 'room'), 'kambario įrankyje – „Šio aukšto lubų aukštis“ (be Esc į aukšto skydelį), įrankis lieka');
+    await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(200);
     await pg.click('#pb .ek-snap [data-eksnap="off"]'); await pg.waitForTimeout(200);
     chk(await pg.evaluate(() => localStorage.getItem('nk-ek-snap') === 'off' && !!document.querySelector('#pb .ek-snap [data-eksnap="off"].on')), '„Išjungtas“ pasirinktas ir įsimintas');
     await pg.click('#pb .ek-snap [data-eksnap="normal"]'); await pg.waitForTimeout(200);
     await pg.evaluate(() => N.App.setTool('select'));
+  }
+
+  /* ---- 9e) skydelio „details“ lieka atverti po perpiešimo ---- */
+  {
+    await fresh();
+    const DT = await pg.evaluate(async () => {
+      const pb = document.querySelector('#pb'), mk = () => { const d = document.createElement('details'); d.className = 'ek-test-det'; d.innerHTML = '<summary>Tikslūs matmenys ir vieta</summary><label class="f">x<input></label>'; pb.appendChild(d); return d; };
+      const d1 = mk(); d1.open = true; await new Promise((r) => setTimeout(r, 50)); // naudotojas atvėrė
+      N.App.renderPanel(); const d2 = mk(); await new Promise((r) => setTimeout(r, 120)); // perpiešta – naujas, suskleistas
+      const o1 = d2.open; d2.open = false; await new Promise((r) => setTimeout(r, 50)); // naudotojas suskleidė
+      N.App.renderPanel(); const d3 = mk(); await new Promise((r) => setTimeout(r, 120));
+      const o2 = d3.open; d3.remove(); return { o1, o2 };
+    });
+    chk(DT.o1 === true && DT.o2 === false, 'atvertas skyrius („Tikslūs matmenys ir vieta“) perpiešus lieka atvertas; suskleistas – lieka suskleistas', JSON.stringify(DT));
   }
 
   /* ---- 10) Aruodo namas „10-dvibutis“ (FABLE-B specifikacija): pastatoma A pusė, „Dvibutis“ – B pusė turi sutapti su specifikacija ---- */

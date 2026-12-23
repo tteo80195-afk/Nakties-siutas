@@ -40,10 +40,21 @@
   };
   /* --- atspalvis (dažų spalvų paletė, savas HEX): „<N.MAT id>~rrggbb“ – ta pati medžiaga ir kaina, kita spalva --- */
   const TINT = /^(.+)~([0-9a-f]{6})$/;
+  const JOINT = /^(.+)\^([0-9a-f]{6})$/; // siūlių spalva: „<N.MAT id>^rrggbb“ – ta pati plytelė ir kaina, kita siūlių (glaisto) spalva
   const PAINTS = D.paints || [];
   const paintByHex = new Map(PAINTS.map((c) => [c.hex, c]));
   /** Atspalvio įrašas (kuriamas pagal poreikį, į all() nepatenka): bazės kopija su kita spalva. */
   function tinted(legacyId) {
+    const j = JOINT.exec(String(legacyId || ''));
+    if (j) {
+      if (byLegacy.has(legacyId)) return byLegacy.get(legacyId);
+      const b = byLegacy.get(j[1]) || tinted(j[1]);
+      if (!b) return null;
+      const r = Object.assign(JSON.parse(JSON.stringify(b)), { id: b.id + '^' + j[2], legacyId, jointColor: '#' + j[2], generated: true });
+      r.name = b.name + ' – siūlės #' + j[2].toUpperCase(); delete r.sample;
+      byLegacy.set(legacyId, r); byId.set(r.id, r);
+      return r;
+    }
     const m = TINT.exec(String(legacyId || ''));
     if (!m) return null;
     if (byLegacy.has(legacyId)) return byLegacy.get(legacyId);
@@ -57,7 +68,7 @@
     return r;
   }
   /** Atspalvio id N.MAT bazei (be ankstesnio atspalvio): tintId('paint-white', '#D8E2DC') → 'paint-white~d8e2dc'. */
-  const tintBase = (legacyId) => { const m = TINT.exec(String(legacyId || '')); return m ? m[1] : legacyId; };
+  const tintBase = (legacyId) => { const j = JOINT.exec(String(legacyId || '')); if (j) return tintBase(j[1]); const m = TINT.exec(String(legacyId || '')); return m ? m[1] : legacyId; };
   const tintId = (legacyId, hex) => { const h = String(hex || '').toLowerCase().replace(/^#/, ''); return /^[0-9a-f]{6}$/.test(h) ? tintBase(legacyId) + '~' + h : null; };
 
   /* ================= Paieška ================= */
@@ -80,7 +91,7 @@
   function coverage() {
     const ids = N.MAT ? Object.keys(N.MAT) : [];
     const missing = ids.filter((id) => !ofLegacy(id));
-    const extra = [...byLegacy.keys()].filter((id) => (!N.MAT || !N.MAT[id]) && !TINT.test(id));
+    const extra = [...byLegacy.keys()].filter((id) => (!N.MAT || !N.MAT[id]) && !TINT.test(id) && !JOINT.test(id));
     return { total: ids.length, matched: ids.length - missing.length, missing, extra };
   }
 

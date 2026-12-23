@@ -60,7 +60,8 @@
     dlg.addEventListener('change', (e) => { const s = e.target.closest('[data-avar]'); if (s) { pickOf(s.dataset.avar).variant = s.value; render(); } });
     dlg.addEventListener('click', (e) => {
       const sd = e.target.closest('[data-aside]'); if (sd) { const [ty, sv] = sd.dataset.aside.split(':'); pickOf(ty).side = sv; render(); return; }
-      const ad = e.target.closest('[data-aadd]'); if (ad) { const pk = pickOf(ad.dataset.aadd); E.add(ad.dataset.aadd, pk.variant, pk.side); return; }
+      // pridėjus langas užveriamas (Aruodo kopijuotojas: likęs atviras uždengdavo skydelį – reikėdavo Esc); kitam – „Architektūra“ dar kartą
+      const ad = e.target.closest('[data-aadd]'); if (ad) { const pk = pickOf(ad.dataset.aadd), r = E.add(ad.dataset.aadd, pk.variant, pk.side); if (r && r.ok) E.close(); return; }
       const rw = e.target.closest('[data-aroof]'); if (rw) { E.close(); const a = A(); if (a.setStep && document.body.dataset.zone !== 'out') a.setStep('out'); a.setTool('roofwin'); a.toast(t('Stoglangis: spustelėkite stogą 2D plane ten, kur jis turi būti.')); return; }
       const mv = e.target.closest('[data-amove]'); if (mv) { const [id, sv] = mv.dataset.amove.split(':'); E.move(id, sv); return; }
       const rm = e.target.closest('[data-arm]'); if (rm) { E.remove(rm.dataset.arm); }
