@@ -1,0 +1,260 @@
+// EKRANAS – plano įvedimas su kuo mažiau paspaudimų ir klaidų (Aruodo tikslas; js/ekranas-planas.js), 1440×900.
+//  N.Clicks (paspaudimai / įvedimai / atšaukimai, lap); braižant grandine Tab = kampas („3“ Tab „90“ Enter), grandinė tęsiasi;
+//  angos padėtis nuo kambario kampo (cm, Enter) – tiksli; kambario dalijimas viena linija (abu plotai, atšaukti);
+//  sienos ilgis (stačiakampis kambarys); aukšto kopija (kambariai, pertvaros, angos tose pačiose vietose); veidrodis (du kartus = originalas);
+//  dvibutis (tikslios vietos; netelpa – atšaukiama, ne perstumiama); kiekviena operacija – vienas „Atšaukti“ žingsnis, Atšaukti / Pakartoti;
+//  Ctrl+Z / Ctrl+Y skydelio lauke po Enter – projekto atšaukimas (renkant – teksto).
+// Paleidimas: node tests/ekranas-planas.js [kadrai]   (paskutinė eilutė „EKRANAS PLANAS: OK n/n“)
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..', 'app'), outDir = path.join(__dirname, '..', 'docs', 'reports', 'kadrai', 'ekranas', 'planas');
+const shots = process.argv[2] === 'kadrai';
+if (shots) fs.mkdirSync(outDir, { recursive: true });
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'text/html' }); s.end(d); }); }).listen(0);
+let okN = 0, failN = 0;
+const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? 'OK   ' : 'KLAIDA ') + name + (extra != null && !c ? ' – ' + String(extra).slice(0, 500) : '')); };
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const pg = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const errs = [];
+  pg.on('pageerror', (e) => errs.push('PAGEERR ' + e.message));
+  await pg.goto('http://localhost:' + srv.address().port + '/');
+  await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('nk-mission-off', '1'); localStorage.setItem('nk-mission', JSON.stringify({ on: false, i: 0, done: [], skipped: [] })); });
+  await pg.reload(); await pg.waitForTimeout(1500);
+  const fresh = async (tpl) => { await pg.evaluate((tpl) => { N.App.newFromTemplate(tpl); N.App.setStep('plan'); N.App.select(null); }, tpl || 'seimos-100'); await pg.waitForTimeout(1500); };
+  const snapP = () => pg.evaluate(() => JSON.stringify({ r: N.App.p.rooms, w: N.App.p.walls, o: N.App.p.openings, l: N.App.p.levels, i: N.App.p.items }));
+  await fresh();
+
+  /* ---- 1) N.Clicks ---- */
+  chk(await pg.evaluate(() => !!(N.Clicks && N.Clicks.get && N.Clicks.reset && N.Clicks.lap)), 'N.Clicks API: get / reset / lap / log');
+  await pg.evaluate(() => N.Clicks.reset());
+  await pg.click('#mbtn'); await pg.waitForTimeout(150); await pg.click('#mbtn'); await pg.waitForTimeout(150);
+  let c1 = await pg.evaluate(() => N.Clicks.get());
+  chk(c1.clicks === 2 && c1.inputs === 0 && c1.total === 2, `2 paspaudimai – clicks 2, total 2`, JSON.stringify(c1));
+  await pg.evaluate(() => { const o = N.App.p.openings.find((x) => x.kind === 'window' && (x.level || 0) === 0); N.App.select({ kind: 'opening', id: o.id }); }); await pg.waitForTimeout(300);
+  await pg.fill('#f-oh', '140'); await pg.press('#f-oh', 'Enter'); await pg.waitForTimeout(300);
+  c1 = await pg.evaluate(() => N.Clicks.get());
+  chk(c1.inputs === 1 && c1.total === 3, `laukas + Enter – inputs 1 (total 3)`, JSON.stringify(c1));
+  await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(200);
+  const lap = await pg.evaluate(() => N.Clicks.lap('pirmas'));
+  chk(lap.undos === 1 && lap.d.total === 3 && lap.name === 'pirmas', `atšaukimas skaičiuojamas (undos 1); lap – skirtumas`, JSON.stringify(lap));
+  chk(await pg.evaluate(() => N.Clicks.log.length >= 3 && N.Clicks.log.some((x) => x.k === 'input')), 'N.Clicks.log – įvykiai su tikslu');
+
+  // skaitiklio juostelė (meniu) – jos mygtukai neskaičiuojami
+  await pg.click('#mbtn'); await pg.waitForTimeout(200); await pg.click('#menu [data-ekm="clicks"]'); await pg.waitForTimeout(700);
+  const hud = await pg.evaluate(() => { const h = document.querySelector('#ekClicks'); return h && !h.hidden ? h.textContent : null; });
+  chk(hud && /paspaudimai/.test(hud), 'meniu „Paspaudimų skaitiklis“ – juostelė ekrane', hud);
+  if (shots) await pg.screenshot({ path: path.join(outDir, 'po-1440x900-skaitiklis.png'), clip: { x: 800, y: 840, width: 640, height: 60 } });
+  await pg.click('#ekClicks [data-ekcr]'); await pg.waitForTimeout(600);
+  chk(await pg.evaluate(() => N.Clicks.get().total === 0 && /^0/.test(document.querySelector('#ekClicks').textContent)), '„Iš naujo“ – 0 (paties skaitiklio paspaudimas neskaičiuojamas)');
+  await pg.click('#ekClicks [data-ekcx]'); await pg.waitForTimeout(300);
+  chk(await pg.evaluate(() => document.querySelector('#ekClicks').hidden && localStorage.getItem('nk-ek-clicks') === '0'), '× – juostelė paslėpta (įsimenama)');
+
+  /* ---- 2) braižymas grandine: Tab = kampas ---- */
+  await pg.evaluate(() => { N.App.select(null); document.activeElement && document.activeElement.blur && document.activeElement.blur(); N.App.setTool('wall'); const P = N.App.plan; P.draft = { pts: [[300, 800]] }; P.cursor = [600, 800]; P.typed = ''; });
+  await pg.evaluate(() => N.Clicks.reset());
+  const w0 = await pg.evaluate(() => N.App.p.walls.length);
+  await pg.keyboard.press('3'); await pg.keyboard.press('Tab'); await pg.keyboard.type('90'); 
+  const typed = await pg.evaluate(() => N.App.plan.typed);
+  await pg.keyboard.press('Enter'); await pg.waitForTimeout(300);
+  const W1 = await pg.evaluate(() => { const w = N.App.p.walls[N.App.p.walls.length - 1]; return { n: N.App.p.walls.length, a: w && w.a, b: w && w.b, draft: N.App.plan.draft && N.App.plan.draft.pts }; });
+  chk(typed === '3<90' && W1.n === w0 + 1 && W1.a[0] === 300 && W1.a[1] === 800 && W1.b[0] === 300 && W1.b[1] === 500, `„3“ Tab „90“ Enter – 3 m siena 90° kampu (be pelės)`, JSON.stringify({ typed, W1 }));
+  await pg.keyboard.press('2'); await pg.keyboard.press('Tab'); await pg.keyboard.type('0'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(300);
+  const W2 = await pg.evaluate(() => { const w = N.App.p.walls[N.App.p.walls.length - 1]; return { n: N.App.p.walls.length, a: w.a, b: w.b }; });
+  chk(W2.n === w0 + 2 && W2.a[0] === 300 && W2.a[1] === 500 && W2.b[0] === 500 && W2.b[1] === 500, `grandinė tęsiasi: „2“ Tab „0“ – nuo ankstesnio galo į dešinę`, JSON.stringify(W2));
+  const cw = await pg.evaluate(() => N.Clicks.get());
+  chk(cw.clicks === 0 && cw.inputs === 2, `dvi sienos – 0 paspaudimų, 2 įvedimai`, JSON.stringify(cw));
+  await pg.evaluate(() => { N.App.plan.draft = null; N.App.setTool('select'); });
+  await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(200);
+  chk(await pg.evaluate((w0) => N.App.p.walls.length === w0 + 1, w0), 'Atšaukti – viena siena vienu žingsniu');
+  await fresh();
+
+  /* ---- 3) angos padėtis nuo kambario kampo ---- */
+  const op = await pg.evaluate(() => {
+    const p = N.App.p, E = N.EkPlanas;
+    // langas su vietos abiem pusėm
+    const o = p.openings.filter((x) => x.kind === 'window' && (x.level || 0) === 0).map((x) => ({ x, P: E.openingPos(x.id) })).find((z) => z.P && z.P.a > 40 && z.P.b > 40);
+    N.App.select({ kind: 'opening', id: o.x.id });
+    return { id: o.x.id, a: o.P.a, b: o.P.b, L: o.P.L, w: o.x.w };
+  });
+  await pg.waitForTimeout(300);
+  chk(await pg.evaluate(() => !!document.querySelector('#f-ekoa') && !!document.querySelector('#f-ekob')), 'angos skydelyje – „Nuo kairio / dešinio kampo, cm“');
+  const before = await snapP();
+  const tgt = Math.max(5, Math.min(op.a + op.b - 5, 20));
+  await pg.fill('#f-ekoa', String(tgt)); await pg.press('#f-ekoa', 'Enter'); await pg.waitForTimeout(400);
+  const op2 = await pg.evaluate((id) => { const P = N.EkPlanas.openingPos(id); return { a: P.a, b: P.b, L: P.L }; }, op.id);
+  chk(op2.a === tgt && op2.a + op2.b + op.w === op.L, `įvesta ${tgt} cm nuo kampo – tiksliai (${op2.a} + ${op.w} + ${op2.b} = ${op.L} cm)`, JSON.stringify({ op, op2 }));
+  await pg.fill('#f-ekob', '33'); await pg.press('#f-ekob', 'Enter'); await pg.waitForTimeout(400);
+  const op3 = await pg.evaluate((id) => N.EkPlanas.openingPos(id).b, op.id);
+  chk(op3 === 33, `nuo kito kampo – 33 cm`, op3);
+  await pg.evaluate(() => { N.App.undo(); N.App.undo(); }); await pg.waitForTimeout(300);
+  chk((await snapP()) === before, 'du „Atšaukti“ – anga grįžta tiksliai');
+
+  /* ---- 4) kambario dalijimas ---- */
+  const big = await pg.evaluate(() => { const r = N.App.p.rooms.filter((x) => (x.level || 0) === 0 && !N.isOutdoor(x)).sort((a, b) => N.G.absArea(b.pts) - N.G.absArea(a.pts))[0]; N.App.select({ kind: 'room', id: r.id }); const bb = N.G.bbox(r.pts); return { id: r.id, A: N.G.absArea(r.pts), w: bb.w, h: bb.h, n: N.App.p.rooms.length }; });
+  await pg.waitForTimeout(300);
+  chk(await pg.evaluate(() => !!document.querySelector('#f-eksp') && document.querySelectorAll('[data-eksax]').length === 2), 'kambario skydelyje – „Padalyti kambarį“ (│ / —, atstumas)');
+  const before2 = await snapP();
+  await pg.fill('#f-eksp', '3,2'); await pg.press('#f-eksp', 'Enter'); await pg.waitForTimeout(500);
+  const sp = await pg.evaluate((big) => { const p = N.App.p, r = p.rooms.find((x) => x.id === big.id), other = p.rooms[p.rooms.length - 1]; return { n: p.rooms.length, w1: N.G.bbox(r.pts).w, A1: N.G.absArea(r.pts), A2: N.G.absArea(other.pts), name: other.name }; }, big);
+  chk(sp.n === big.n + 1 && sp.w1 === 320 && Math.abs(sp.A1 + sp.A2 - big.A) < 2, `„3,2“ Enter – du kambariai, pirmas 3,20 m pločio, plotų suma ta pati`, JSON.stringify({ big, sp }));
+  await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(300);
+  chk((await snapP()) === before2, 'vienas „Atšaukti“ – kambarys vėl vienas');
+  const bad = await pg.evaluate((id) => { const n = N.App.p.rooms.length, r = N.EkPlanas.split(id, 'v', 5000); return { r, same: N.App.p.rooms.length === n }; }, big.id);
+  chk(bad.r === false && bad.same, 'per didelis atstumas – nedalijama, pranešimas', JSON.stringify(bad));
+
+  // bet kokio kampo linija (API) ir įrankis „Padalyti“ – du paspaudimai plane
+  const diag = await pg.evaluate((id) => { const r = N.App.p.rooms.find((x) => x.id === id), bb = N.G.bbox(r.pts), A0 = N.G.absArea(r.pts), n = N.App.p.rooms.length; const nid = N.EkPlanas.splitLine([bb.x0 + 100, bb.y0 - 50], [bb.x1 - 100, bb.y1 + 50]); const r2 = N.App.p.rooms.find((x) => x.id === nid); const out = { ok: !!nid, n: N.App.p.rooms.length - n, sum: r2 ? N.G.absArea(r.pts) + N.G.absArea(r2.pts) - A0 : null, k: r2 ? r2.pts.length : 0 }; N.App.undo(); return out; }, big.id);
+  chk(diag.ok && diag.n === 1 && Math.abs(diag.sum) < 3 && diag.k >= 3, 'įstriža linija – du kambariai, plotų suma ta pati (bet koks kampas)', JSON.stringify(diag));
+  await pg.evaluate(() => { N.App.select(null); N.App.setTool('eksplit'); }); await pg.waitForTimeout(300);
+  chk(await pg.evaluate(() => N.App.plan.tool === 'eksplit' && !!document.querySelector('[data-tool="eksplit"]')), 'plano įrankių juostoje – „Padalyti“');
+  const scr = await pg.evaluate((id) => { const P = N.App.plan, r = N.App.p.rooms.find((x) => x.id === id), bb = N.G.bbox(r.pts), R = P.svg.getBoundingClientRect(); const S = (w) => [R.left + P.view.x + w[0] * P.view.s, R.top + P.view.y + w[1] * P.view.s]; const x = bb.x0 + Math.round(bb.w / 2); return { a: S([x, bb.y0 + 30]), b: S([x, bb.y1 - 30]), n: N.App.p.rooms.length, ok: R.width > 50 }; }, big.id);
+  await pg.evaluate(() => N.Clicks.reset());
+  await pg.mouse.click(scr.a[0], scr.a[1]); await pg.waitForTimeout(150); await pg.mouse.click(scr.b[0], scr.b[1]); await pg.waitForTimeout(500);
+  const tl = await pg.evaluate(() => ({ n: N.App.p.rooms.length, c: N.Clicks.get().clicks }));
+  chk(scr.ok && tl.n === scr.n + 1 && tl.c === 2, `„Padalyti“ – du paspaudimai plane: kambarys padalytas (${tl.c} paspaudimai)`, JSON.stringify({ scr, tl }));
+  if (shots) await pg.screenshot({ path: path.join(outDir, 'po-1440x900-padalyti.png') });
+  await pg.evaluate(() => { N.App.undo(); N.App.setTool('select'); }); await pg.waitForTimeout(300);
+
+  /* ---- 4b) vidaus matmenys (tarp sienų) ---- */
+  const inr = await pg.evaluate(() => {
+    const p = N.App.p, D = N.Core.derive(p);
+    return p.rooms.filter((r) => (r.level || 0) === 0 && !N.isOutdoor(r) && N.App.rectRoom(r)).map((r) => { const I = N.EkPlanas.innerSize(r.id); return { id: r.id, n: r.name, w: I.w, h: I.h, A: I.w * I.h / 1e4, D: D.rooms[r.id] ? D.rooms[r.id].area : null }; });
+  });
+  const bad2 = inr.filter((x) => x.D == null || Math.abs(x.A - x.D) > 0.05);
+  chk(inr.length >= 4 && !bad2.length, `vidaus matmenys × = P naudingasis plotas (${inr.length} kambariai, ±0,05 m²)`, JSON.stringify(bad2.length ? bad2 : inr.slice(0, 3)));
+  const r0 = inr.find((x) => x.w >= 250) || inr[0];
+  await pg.evaluate((id) => N.App.select({ kind: 'room', id }), r0.id); await pg.waitForTimeout(300);
+  chk(await pg.evaluate(() => !!document.querySelector('#f-ekiw') && !!document.querySelector('#f-ekih')), 'kambario skydelyje – „Plotis / Ilgis tarp sienų, m“');
+  const want = r0.w - 15;
+  await pg.fill('#f-ekiw', (want / 100).toFixed(2).replace('.', ',')); await pg.press('#f-ekiw', 'Enter'); await pg.waitForTimeout(500);
+  const in2 = await pg.evaluate((id) => N.EkPlanas.innerSize(id), r0.id);
+  chk(in2.w === want, `„${(want / 100).toFixed(2).replace('.', ',')}“ Enter – vidaus plotis tiksliai ${in2.w} cm (ašinis + pusės sienų)`, JSON.stringify({ r0, in2 }));
+  await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(300);
+  chk(await pg.evaluate((r0) => N.EkPlanas.innerSize(r0.id).w === r0.w, r0), 'Atšaukti – plotis grįžta');
+
+  /* ---- 5) sienos ilgis ---- */
+  const wl = await pg.evaluate(() => {
+    const p = N.App.p, g = N.levelGeom(p, 0), A = N.App;
+    const w = g.walls.find((x) => { const r = N.EkPlanas.wallRoom(p, x); return r && Math.hypot(x.b[0] - x.a[0], x.b[1] - x.a[1]) >= 250; });
+    if (!w) return null;
+    const r = N.EkPlanas.wallRoom(p, w), bb = N.G.bbox(r.pts), hz = Math.abs(w.b[0] - w.a[0]) >= Math.abs(w.b[1] - w.a[1]);
+    A.select({ kind: 'wall', key: N.wallKey(w), wall: w });
+    return { rid: r.id, w0: hz ? bb.w : bb.h, hz };
+  });
+  await pg.waitForTimeout(300);
+  if (wl) {
+    chk(await pg.evaluate(() => !!document.querySelector('#f-ekwl')), 'sienos skydelyje – „Ilgis (ašimi), m – keičia kambario dydį“');
+    const nv = (wl.w0 - 20) / 100;
+    await pg.fill('#f-ekwl', String(nv).replace('.', ',')); await pg.press('#f-ekwl', 'Enter'); await pg.waitForTimeout(500);
+    const w2 = await pg.evaluate((wl) => { const b = N.G.bbox(N.App.p.rooms.find((x) => x.id === wl.rid).pts); return wl.hz ? b.w : b.h; }, wl);
+    chk(w2 === wl.w0 - 20, `sienos ilgis ${String(nv).replace('.', ',')} m Enter – kambario kraštinė ${w2} cm`, JSON.stringify({ wl, w2 }));
+    await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(300);
+  } else chk(false, 'sienos ilgis – nerasta stačiakampio kambario siena');
+
+  // pertvara: ilgis ir kampas skaičiais
+  const fw = await pg.evaluate(() => { const p = N.App.p; p.walls.push({ id: 'wtest', level: 0, a: [300, 800], b: [500, 800], t: 10, kind: 'wall' }); N.App.commit(); const ok = p.walls.some((w) => w.id === 'wtest'); if (ok) N.App.select({ kind: 'fwall', id: 'wtest' }); return ok; });
+  await pg.waitForTimeout(300);
+  if (fw) {
+    await pg.fill('#ui-len', '1,5'); await pg.press('#ui-len', 'Enter'); await pg.waitForTimeout(300); // ilgis – P laukas
+    await pg.evaluate(() => N.App.select({ kind: 'fwall', id: 'wtest' })); await pg.waitForTimeout(200);
+    await pg.fill('#f-ekwa', '90'); await pg.press('#f-ekwa', 'Enter'); await pg.waitForTimeout(300);
+    const fw2 = await pg.evaluate(() => { const w = N.App.p.walls.find((x) => x.id === 'wtest'); return w ? [w.a, w.b] : null; });
+    chk(fw2 && fw2[0][0] === 300 && fw2[0][1] === 800 && fw2[1][0] === 300 && fw2[1][1] === 650, 'pertvara: ilgis „1,5“ (P) ir kampas „90“ Enter (EKRANAS) – tiksliai (300,800 → 300,650)', JSON.stringify(fw2));
+    await pg.evaluate(() => { N.App.undo(); N.App.undo(); N.App.undo(); }); await pg.waitForTimeout(300);
+  } else chk(false, 'pertvara nesukurta (testo paruošimas)');
+
+  /* ---- 6) aukšto kopija ---- */
+  await pg.evaluate(() => N.App.select(null)); await pg.waitForTimeout(400);
+  chk(await pg.evaluate(() => !!document.querySelector('#pb .ek-lv [data-eklv="copy"]') && !!document.querySelector('#pb [data-eklv="mirror"]') && !!document.querySelector('#pb [data-eklv="twin"]')), 'aukšto skydelyje – „Kopijuoti aukštą aukštyn“, „Veidrodis“, „Dvibutis“');
+  const before3 = await snapP();
+  await pg.evaluate(() => N.Clicks.reset());
+  await pg.click('#pb [data-eklv="copy"]'); await pg.waitForTimeout(800);
+  const cp = await pg.evaluate(() => {
+    const p = N.App.p, top = Math.max(...p.levels.map((l) => l.idx));
+    const key = (r) => JSON.stringify(r.pts) + r.type;
+    const lo = p.rooms.filter((r) => r.level === 0 && !N.isOutdoor(r)).map(key).sort(), hi = p.rooms.filter((r) => r.level === top).map(key).sort();
+    const ol = p.openings.filter((o) => (o.level || 0) === 0).map((o) => o.x + ',' + o.y).sort(), oh = p.openings.filter((o) => o.level === top).map((o) => o.x + ',' + o.y).sort();
+    return { top, lv: N.App.level, same: JSON.stringify(lo) === JSON.stringify(hi), n: hi.length, open: JSON.stringify(ol) === JSON.stringify(oh), no: oh.length, h: N.getLevel(p, top).height === N.getLevel(p, 0).height, kinds: [...new Set(p.openings.filter((o) => o.level === top).map((o) => o.kind))].join(',') };
+  });
+  chk(cp.top === 1 && cp.lv === 1 && cp.same && cp.n >= 5 && cp.h, `vienu paspaudimu – 2 aukštas: ${cp.n} kambariai tose pačiose vietose, tas pats lubų aukštis`, JSON.stringify(cp));
+  chk(cp.open && cp.no > 5, `angos tose pačiose vietose (${cp.no}; lauko durys – langai: ${cp.kinds})`, JSON.stringify(cp));
+  chk(await pg.evaluate(() => N.Clicks.get().clicks === 1), 'aukšto kopija – 1 paspaudimas');
+  if (shots) { await pg.screenshot({ path: path.join(outDir, 'po-1440x900-aukstas.png') }); }
+  await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(400);
+  chk((await snapP()) === before3, 'vienas „Atšaukti“ – kopija pašalinta, aukštai kaip buvo');
+  await pg.evaluate(() => N.App.redo()); await pg.waitForTimeout(300);
+  chk(await pg.evaluate(() => N.App.p.levels.length === 2), '„Pakartoti“ – kopija vėl yra');
+  await fresh();
+
+  // „+ aukštas“ dialoge – trečias pasirinkimas „Kopijuoti visą aukštą“
+  await fresh();
+  const before6 = await snapP();
+  await pg.click('#addUp'); await pg.waitForTimeout(500);
+  const hasCh = await pg.evaluate(() => !!document.querySelector('#dlg[open] button[value="ekfull"]') && !!document.querySelector('#dlg[open] button[value="copy"]'));
+  chk(hasCh, '„+ aukštas“ dialoge – „Kopijuoti visą aukštą (sienos, durys, langai)“ šalia „Kopijuoti kontūrą“');
+  if (hasCh) {
+    if (shots) await pg.screenshot({ path: path.join(outDir, 'po-1440x900-aukstas-dialogas.png') });
+    await pg.click('#dlg button[value="ekfull"]'); await pg.waitForTimeout(900);
+    const ad = await pg.evaluate(() => { const p = N.App.p, key = (r) => JSON.stringify(r.pts) + r.type, lo = p.rooms.filter((r) => r.level === 0 && !N.isOutdoor(r)).map(key).sort(), hi = p.rooms.filter((r) => r.level === 1).map(key).sort(); return { lv: N.App.level, same: JSON.stringify(lo) === JSON.stringify(hi), n: hi.length, o: p.openings.filter((o) => o.level === 1).length }; });
+    chk(ad.lv === 1 && ad.same && ad.n >= 5 && ad.o > 5, `„+ aukštas“ → „Kopijuoti visą aukštą“ – ${ad.n} kambariai, ${ad.o} angos`, JSON.stringify(ad));
+    await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(500);
+    chk((await snapP()) === before6, 'vienas „Atšaukti“ – aukštas ir kopija pašalinti kartu');
+  }
+
+  /* ---- 7) veidrodis ---- */
+  await pg.evaluate(() => N.App.select(null)); await pg.waitForTimeout(400);
+  const before4 = await snapP();
+  await pg.click('#pb [data-eklv="mirror"]'); await pg.waitForTimeout(500);
+  const mr = await pg.evaluate(() => { const p = N.App.p, rs = p.rooms.filter((r) => !N.isOutdoor(r)); let x0 = 1e9, x1 = -1e9; rs.forEach((r) => r.pts.forEach((v) => { x0 = Math.min(x0, v[0]); x1 = Math.max(x1, v[0]); })); return { x0, x1, ccw: rs.every((r) => N.G.area(r.pts) * N.G.area(rs[0].pts) > 0) }; });
+  chk(mr.ccw, 'veidrodis – kambariai apversti, daugiakampių kryptis teisinga', JSON.stringify(mr));
+  if (shots) await pg.screenshot({ path: path.join(outDir, 'po-1440x900-veidrodis.png') });
+  await pg.click('#pb [data-eklv="mirror"]'); await pg.waitForTimeout(500);
+  chk((await snapP()) === before4, 'veidrodis du kartus – tiksliai originalas');
+  await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(300);
+  chk((await snapP()) !== before4, '„Atšaukti“ – vienas žingsnis (apverstas)');
+  await fresh();
+
+  /* ---- 8) dvibutis ---- */
+  await pg.evaluate(() => N.App.select(null)); await pg.waitForTimeout(400);
+  const before5 = await snapP();
+  await pg.click('#pb [data-eklv="twin"]'); await pg.waitForTimeout(600);
+  chk((await snapP()) === before5, 'dvibutis netelpa sklype – projektas nepakeistas (ne perstumti kambariai)');
+  chk(await pg.evaluate(() => /netelpa sklype/.test((document.querySelector('#toast') || {}).textContent || '')), 'pranešimas: netelpa sklype, kiek reikia pločio');
+  await pg.evaluate(() => { N.App.p.site.w = 7000; N.App.commit(); N.App.select(null); }); await pg.waitForTimeout(500);
+  const tw = await pg.evaluate(() => {
+    const p = N.App.p, rs = p.rooms.filter((r) => !N.isOutdoor(r)), bb = (r) => N.G.bbox(r.pts);
+    const X = Math.max(...rs.map((r) => bb(r).x1)), exp = rs.map((r) => { const q = bb(r); return [2 * X - q.x1, q.y0, 2 * X - q.x0, q.y1].join(','); }).sort();
+    const ids = new Set(p.rooms.map((r) => r.id)), ok = N.EkPlanas.twin();
+    const got = N.App.p.rooms.filter((r) => !ids.has(r.id)).map((r) => { const q = bb(r); return [q.x0, q.y0, q.x1, q.y1].join(','); }).sort();
+    const shared = N.App.p.openings.filter((o) => !ids.has(o.id) && Math.abs(o.x - X) < 20).length;
+    return { ok, n: got.length, exact: JSON.stringify(got) === JSON.stringify(exp), shared };
+  });
+  chk(tw.ok && tw.n >= 5 && tw.exact && tw.shared === 0, `dvibutis – ${tw.n} kambariai tiksliai veidrodinėse vietose, ant bendros sienos angų nėra`, JSON.stringify(tw));
+  if (shots) { await pg.waitForTimeout(500); await pg.screenshot({ path: path.join(outDir, 'po-1440x900-dvibutis.png') }); }
+  await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(300);
+  chk(await pg.evaluate(() => N.App.p.rooms.filter((r) => !N.isOutdoor(r)).length < 12), 'vienas „Atšaukti“ – antra pusė pašalinta');
+
+  /* ---- 9) Ctrl+Z / Ctrl+Y skydelio lauke ---- */
+  await fresh();
+  await pg.evaluate(() => { const o = N.App.p.openings.find((x) => x.kind === 'window' && (x.level || 0) === 0); window._oid = o.id; N.App.select({ kind: 'opening', id: o.id }); }); await pg.waitForTimeout(300);
+  const h0 = await pg.evaluate(() => N.App.p.openings.find((x) => x.id === window._oid).h);
+  await pg.fill('#f-oh', String(h0 - 10)); await pg.press('#f-oh', 'Enter'); await pg.waitForTimeout(300);
+  const inF = await pg.evaluate(() => document.activeElement && document.activeElement.id);
+  await pg.keyboard.press('Control+z'); await pg.waitForTimeout(300);
+  chk(inF === 'f-oh' && await pg.evaluate((h0) => N.App.p.openings.find((x) => x.id === window._oid).h === h0, h0), 'įvedus Enter, žymeklis lauke – Ctrl+Z atšaukia namo pakeitimą (ne tik tekstą)', inF);
+  await pg.keyboard.press('Control+y'); await pg.waitForTimeout(300);
+  chk(await pg.evaluate((h0) => N.App.p.openings.find((x) => x.id === window._oid).h === h0 - 10, h0), 'Ctrl+Y – pakartoja');
+  await pg.evaluate(() => N.App.select({ kind: 'opening', id: window._oid })); await pg.waitForTimeout(300);
+  await pg.click('#f-oh'); await pg.keyboard.press('End'); await pg.keyboard.type('5');
+  const hT = await pg.evaluate(() => N.App.p.openings.find((x) => x.id === window._oid).h);
+  await pg.keyboard.press('Control+z'); await pg.waitForTimeout(200);
+  chk(hT === h0 - 10 && await pg.evaluate((v) => N.App.p.openings.find((x) => x.id === window._oid).h === v, hT), 'renkant tekstą Ctrl+Z – tik teksto atšaukimas (namas nekeičiamas)');
+  await pg.keyboard.press('Escape');
+
+  chk(!errs.length, 'be klaidų', errs.join(' | '));
+  await b.close(); srv.close();
+  console.log(`EKRANAS PLANAS: ${failN ? 'KLAIDA' : 'OK'} ${okN}/${okN + failN}`);
+  process.exit(failN ? 1 : 0);
+})();

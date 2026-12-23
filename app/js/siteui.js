@@ -413,10 +413,49 @@
     h += `<div class="row"><button class="btn" data-act="tool-epoint">Aukščio taškas</button></div></div>`;
     return h;
   }
+
+  /* ---------- KIEMAS SKAIČIAIS („Aruodo kopija“): tvora, vartai, takai, automobilių aikštelė – matmenys m nuo kairio sklypo kampo žiūrint iš gatvės ---------- */
+  const YD_DEF = { street: 'S', fence: { family: 'fence-panel', h: 1.5, step: 2.5 }, gate: { at: 4, w: 4 }, wicket: { at: 1.2, w: 1 }, parking: { at: 6.5, setback: 0.5, w: 5, d: 6, spots: 2 }, paths: [{ name: 'Takas nuo vartų', from: 'gate', to: 'door', w: 1.2 }], pathWicket: true };
+  function yardSpecFromForm(root) {
+    const g = (k) => { const el = root.querySelector('#yd-' + k); return el ? el.value : ''; }, n = (k) => (g(k) === '' ? null : +String(g(k)).replace(',', '.'));
+    const spec = { street: g('street') || 'S', fence: { family: g('fence') || 'fence-panel', h: n('fh'), step: n('fstep') }, paths: [] };
+    if (n('gat') != null) spec.gate = { at: n('gat'), w: n('gw') || 4 };
+    if (n('wat') != null && (n('ww') || 0) > 0) spec.wicket = { at: n('wat'), w: n('ww') };
+    if ((n('pw') || 0) > 0 && (n('pd') || 0) > 0) spec.parking = { at: n('pat') || 0, setback: n('pset') || 0, w: n('pw'), d: n('pd'), spots: n('pn') || undefined };
+    const pw = n('pathw') || 0;
+    if (pw > 0) { if (root.querySelector('#yd-pg') && root.querySelector('#yd-pg').checked) spec.paths.push({ name: 'Takas nuo vartų', from: 'gate', to: 'door', w: pw }); if (spec.wicket && root.querySelector('#yd-pwk') && root.querySelector('#yd-pwk').checked) spec.paths.push({ name: 'Takas nuo vartelių', from: 'wicket', to: 'door', w: pw }); }
+    return spec;
+  }
+  function yardPanel(app) {
+    const p = app.p, s = p.site || {}, S = N.Core.site, cur = (S.yardSpecOf && S.yardSpecOf(p)) || null, sp = Object.assign({}, YD_DEF, cur || {});
+    const F = S.streetFrame ? S.streetFrame(p, sp.street || s.street || 'S') : null, W = F ? (F.W / 100).toFixed(1) : '–';
+    const v = (x, d) => (x != null && isFinite(x) ? x : d), fen = sp.fence || YD_DEF.fence, gt = sp.gate || YD_DEF.gate, wk = sp.wicket || YD_DEF.wicket, pk = sp.parking || YD_DEF.parking;
+    const pth = (sp.paths && sp.paths[0]) || YD_DEF.paths[0];
+    const inp = (id, lab, val, st) => `<label class="f">${lab}<input type="number" step="${st || 0.1}" id="yd-${id}" value="${val == null ? '' : val}"></label>`;
+    const sides = [['S', 'Pietų'], ['N', 'Šiaurės'], ['E', 'Rytų'], ['W', 'Vakarų']];
+    return `<div class="yard-nums"><h2>Kiemas pagal matmenis</h2><p class="mu">Matmenys metrais nuo kairio sklypo kampo žiūrint iš gatvės. Gatvės riba: ${W} m. Taip galima atkartoti tikro sklypo kiemą.</p>
+      <label class="f">Gatvės pusė<select id="yd-street">${sides.map(([k, nm]) => `<option value="${k}" ${(sp.street || s.street || 'S') === k ? 'selected' : ''}>${nm}</option>`).join('')}</select></label>
+      <label class="f">Tvora<select id="yd-fence">${Object.entries(N.FENCES || {}).map(([k, o]) => `<option value="${k}" ${(fen.family || s.fence || 'fence-panel') === k ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></label>
+      <div class="row2">${inp('fh', 'Tvoros aukštis, m', v(fen.h, 1.5))}${inp('fstep', 'Stulpų žingsnis, m', v(fen.step, 2.5))}</div>
+      <div class="row2">${inp('gat', 'Vartų vieta, m', v(gt.at, 4))}${inp('gw', 'Vartų plotis, m', v(gt.w, 4))}</div>
+      <div class="row2">${inp('wat', 'Vartelių vieta, m', v(wk.at, 1.2))}${inp('ww', 'Vartelių plotis, m (0 – nėra)', cur && !cur.wicket ? 0 : v(wk.w, 1))}</div>
+      <div class="row2">${inp('pat', 'Aikštelė: vieta, m', v(pk.at, 6.5))}${inp('pset', 'Atitraukimas nuo gatvės, m', v(pk.setback, 0.5))}</div>
+      <div class="row2">${inp('pw', 'Aikštelės plotis, m (0 – nėra)', cur && !cur.parking ? 0 : v(pk.w, 5))}${inp('pd', 'Aikštelės gylis, m', v(pk.d, 6))}</div>
+      ${inp('pn', 'Automobilių vietų', v(pk.spots, 2), 1)}
+      ${inp('pathw', 'Tako plotis, m (0 – nėra)', cur && !(cur.paths || []).length ? 0 : v(pth.w, 1.2))}
+      <label class="f"><input type="checkbox" id="yd-pg" ${!cur || (cur.paths || []).some((q) => q.from === 'gate') ? 'checked' : ''}> Takas nuo vartų iki durų</label>
+      <label class="f"><input type="checkbox" id="yd-pwk" ${!cur || (cur.paths || []).some((q) => q.from === 'wicket') ? 'checked' : ''}> Takas nuo vartelių iki durų</label>
+      <div class="row"><button class="btn" data-ydapply="1">Pritaikyti kiemą</button><button class="btn ghost" data-ydclear="1">Išvalyti</button></div>
+      <label class="f">Matmenų JSON (kopijuoti / įklijuoti)<textarea id="yd-json" rows="4" style="width:100%;font:11px monospace">${cur ? esc(JSON.stringify(cur)) : ''}</textarea></label>
+      <div class="row"><button class="btn ghost" data-ydjson="1">Pritaikyti iš JSON</button></div>
+      <p class="mu" id="yd-msg">${cur ? 'Kiemas pritaikytas pagal matmenis.' : ''}</p></div>`;
+  }
+  N.YardNums = { panel: yardPanel, fromForm: yardSpecFromForm, DEF: YD_DEF };
+
   wrap(A, 'panelExt', function (orig) {
     const t = this.plan.tool;
     if (KINDS[t]) return toolPanel(this, t);
-    return orig.call(this) + sitePanel(this) + fenceProdPanel(this);
+    return orig.call(this) + sitePanel(this) + fenceProdPanel(this) + yardPanel(this);
   });
   /** Sklypo tvoros gaminys (išorės katalogas, X) – p.site.fenceProduct / fenceGateProduct; kaina – core/site.js (medžiaga + bazinis įrengimas). */
   function fenceProdPanel(app) {
@@ -438,12 +477,21 @@
   wrap(A, 'panelClick', function (orig, e) {
     const b = e.target.closest('button');
     const d = b ? b.dataset : {};
-    const mine = d.sslope != null || d.rdir != null || d.prep != null || d.gstep != null || d.gclear != null || d.sstreet != null || d.srw || d.rwpre || d.rwset || d.epdz;
+    const mine = d.ydapply != null || d.ydclear != null || d.ydjson != null || d.sslope != null || d.rdir != null || d.prep != null || d.gstep != null || d.gclear != null || d.sstreet != null || d.srw || d.rwpre || d.rwset || d.epdz;
     if (!mine) return orig.call(this, e);
     const p = this.p;
     if (d.srw) return this.select({ kind: 'roofwin', id: d.srw });
     if (d.rwpre) { this.rwPreset = d.rwpre; this.renderPanel(); this.plan.render(); return; }
     if (this.locked) return this.lockedToast();
+    if (d.ydapply != null || d.ydclear != null || d.ydjson != null) {
+      const root = (b && b.closest('.yard-nums')) || document, S = N.Core.site; let rep;
+      if (d.ydclear != null) { S.yardClear(p); delete site(p).yard; delete site(p).gate; delete site(p).gateW; delete site(p).wicket; p._rev = (p._rev || 0) + 1; this.toast('Kiemo matmenys išvalyti.'); return this.commit(); }
+      let spec;
+      if (d.ydjson != null) { try { spec = JSON.parse(root.querySelector('#yd-json').value); } catch (er) { this.toast('Netinkamas JSON.'); return; } } else spec = yardSpecFromForm(root);
+      rep = S.yardApply(p, spec);
+      this.toast(rep.ok ? 'Kiemas pritaikytas' + (rep.parking ? ': ' + rep.parking.spots + ' aut. vietos' : '') + (rep.paths ? ', takų ' + rep.paths : '') + (rep.warn.length ? '. ' + rep.warn.join('; ') : '.') : (rep.warn[0] || 'Nepavyko pritaikyti.'));
+      return this.commit();
+    }
     if (d.sslope != null) {
       this.applySlope(d.sslope); this.commit();
       const dl = reliefDelta(this.p), nm = (N.RELIEF[d.sslope] || {}).name || '';
@@ -493,7 +541,7 @@
     if (id === 'f-snb') { site(p).neighbors = el.checked; return this.commit(); }
     if (id === 'f-swo') {
       site(p).walkout = el.checked;
-      if (el.checked) { p._rev = (p._rev || 0) + 1; const n = addWalkoutOpenings(p); if (n) this.toast('Į rūsio sieną žemoje pusėje pridėtos lauko durys' + (n > 1 ? ' ir langas' : '') + ' – juos galite perkelti ar pakeisti.'); }
+      if (el.checked) { p._rev = (p._rev || 0) + 1; this.toast(N.t ? N.t('Rūsio išėjimas įjungtas – žemoje pusėje žemė iškasta iki rūsio grindų. Lauko duris ir langus į rūsio sieną pridėkite patys (Durys / Langas).') : 'Rūsio išėjimas įjungtas – žemoje pusėje žemė iškasta iki rūsio grindų. Lauko duris ir langus į rūsio sieną pridėkite patys (Durys / Langas).'); } // Aruodas (08): neprašytų angų automatiškai nebededame (N.addWalkoutOpenings – lieka programai)
       else { const n = removeWalkoutOpenings(p); if (n) { if (this.sel && this.sel.kind === 'opening' && !p.openings.some((o) => o.id === this.sel.id)) this.sel = null; this.toast(n > 1 ? 'Pašalintos automatiškai pridėtos rūsio durys ir langas.' : 'Pašalinta automatiškai pridėta rūsio anga.'); } }
       return this.commit();
     }

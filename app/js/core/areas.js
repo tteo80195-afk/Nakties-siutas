@@ -87,7 +87,7 @@
   function stairHole(p, r, poly) {
     let hole = 0;
     (p.items || []).forEach((it) => {
-      if ((it.level || 0) !== r.level - 1 || !(N.ITEMS[it.cat] || {}).stairs) return;
+      if ((it.level || 0) !== r.level - 1 || !(N.ITEMS[it.cat] || {}).stairs || (N.stairPartial && N.stairPartial(it))) return;
       const dm = N.itemDims(it), c = clipPoly(poly, G.itemPts(it, dm.w, dm.d));
       if (c.length >= 3) hole += G.absArea(c);
     });

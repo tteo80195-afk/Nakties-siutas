@@ -88,9 +88,10 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(v2 === -45 && r2.lvOff === undefined && r2.n === 1 && r2.steps === 3 && r2.lo === -45 && r2.lr === 'kt', 'Nuleista virtuvė −45 cm: 3 pakopos virtuvėje', JSON.stringify(r2));
   chk(r2.band === 4 && Math.abs(r2.wKt + 0.45) < 0.001 && r2.sum === 1, '3D sienų juosta žemyn, ėjimas −0,45 m, sąmatos eilutė', JSON.stringify(r2));
 
-  // 2 aukšte žemyn negalima
+  // Aruodas (01 split-level): 2 aukšte grindis galima nuleisti (iki −2 m)
   const v3 = await set('b2', -30);
-  chk(v3 === undefined, '2 aukšte grindų nuleisti negalima (apribojama iki 0)', v3);
+  chk(v3 === -30, '2 aukšte grindys nuleidžiamos (Aruodas: ±2 m visuose aukštuose)', v3);
+  await set('b2', '');
   // išjungus – sąmata kaip pradžioje
   await set('kt', '');
   const est1 = await pg.evaluate(() => ({ t: N.estimate(N.App.p).total, f: N.Arch.flights(N.App.p, 0).length }));

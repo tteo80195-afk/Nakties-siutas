@@ -53,13 +53,13 @@ const CAM = process.argv[4] ? Object.fromEntries(process.argv[4].split(',').map(
   const pg = A.pg;
   await L.openTpl(pg, TPL);
   await pg.waitForFunction(() => !N.App.v3._compiling, null, { timeout: 30000 }).catch(() => {});
-  if (process.env.SCENA === 'tech') { // techninė patalpa ir skalbykla po apstatymo: kamera viduje, žvelgia į įrangą
-    const tc = await pg.evaluate((tpl) => { const p = N.App.p, out = {}; for (const r of p.rooms.filter((q) => q.type === 'tech' || q.type === 'laundry')) N.furnishRoom(p, r, { mode: 'replace', decor: true }); N.App.commit();
+  if (process.env.SCENA === 'tech' || process.env.SCENA === 'kambariai') { // techninė patalpa ir skalbykla po apstatymo: kamera viduje, žvelgia į įrangą
+    const tc = await pg.evaluate(({ tpl, tys }) => { const p = N.App.p, out = {}; const TY = tys; for (const r of p.rooms.filter((q) => TY.includes(q.type))) N.furnishRoom(p, r, { mode: 'replace', decor: true }); N.App.commit();
       const pick = (t) => p.rooms.filter((q) => q.type === t).sort((a, b) => N.roomArea(b) - N.roomArea(a))[0];
-      for (const t of ['tech', 'laundry']) { const r = pick(t); if (!r) continue; const xs = r.pts.map((q) => q[0]), ys = r.pts.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), long = x1 - x0 >= y1 - y0;
+      for (const t of TY) { const r = pick(t); if (!r) continue; const xs = r.pts.map((q) => q[0]), ys = r.pts.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), long = x1 - x0 >= y1 - y0;
         const cx = long ? x0 + 40 : (x0 + x1) / 2, cy = long ? (y0 + y1) / 2 : y0 + 40, tx = long ? x1 : (x0 + x1) / 2, ty = long ? (y0 + y1) / 2 : y1; out[t] = { type: 'first', li: r.level, x: cx, y: cy, yaw: Math.atan2(ty - cy, tx - cx), pitch: -0.12 }; }
-      return out; }, TPL);
-    Object.assign(CAM0, { tech: tc.tech, laundry: tc.laundry }); if (CAM !== CAM0) { if (tc.tech) CAM.tech = tc.tech; if (tc.laundry) CAM.laundry = tc.laundry; }
+      return out; }, { tpl: TPL, tys: process.env.SCENA === 'kambariai' ? ['bedroom', 'kitchen', 'living'] : ['tech', 'laundry'] });
+    for (const [k, v] of Object.entries(tc)) { CAM0[k] = v; if (CAM !== CAM0) CAM[k] = v; }
     await pg.waitForTimeout(1500);
   }
   if (process.env.SCENA === 'nauji') { // nauji daiktai gyvame plane: laikrodis, pledas, žvakės, augintinio guolis, kačių draskyklė, žurnalų stovas, konsolė, kompiuteris
@@ -69,6 +69,7 @@ const CAM = process.argv[4] ? Object.fromEntries(process.argv[4].split(',').map(
       N.App.commit(); });
     await pg.waitForTimeout(1500);
   }
+  for (const k of Object.keys(CAM)) if (!CAM[k]) delete CAM[k]; // kambarių nėra šablone
   const settle = async () => { await pg.waitForFunction(() => !N.App.v3._tw && !N.App.v3._busy, null, { timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(700); };
   const meas = {};
   for (const lv of LV) {
