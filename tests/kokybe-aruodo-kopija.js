@@ -43,7 +43,7 @@ const norm = (j) => {
     id: j.id, pavadinimas: j.name, saltinis: j.type || '', sunku: j.hard || [], _fable: true,
     aukstai: (j.levels || []).map((l) => ({ lygis: l.idx, lubos: l.height, perdanga: l.slab })),
     kambariai: (j.rooms || []).map((r) => ({ lygis: r.level, tipas: r.type, pavadinimas: r.name, kontur: r.pts, floorZ: r.floorZ, ceilH: r.ceilH, outdoor: !!r.outdoor, void: !!r.void, dvigubas: !!r.doubleHeight })),
-    angos: (j.openings || []).map((o) => ({ lygis: o.level, rusis: o.kind, x: o.x, y: o.y, plotis: o.w, aukstis: o.h, palange: o.kind === 'window' ? o.sill : undefined, tipas: o.type || o.style })),
+    angos: (j.openings || []).map((o) => ({ lygis: o.level, rusis: o.kind, x: o.x, y: o.y, plotis: o.w, aukstis: o.h, palange: o.kind === 'window' ? o.sill : undefined, tipas: o.type || o.style, kampas: o.corner || null })),
     laiptai: (j.stairs || []).map((t) => ({ lygis: t.level, tipas: t.cat, x: t.x, y: t.y, rot: t.rot })),
     stogas: j.roof ? { tipas: j.roof.type, nuolydis: j.roof.type === 'flat' ? null : j.roof.pitch, karnizas: j.roof.overhang, kraigas: j.roof.ridge, plokscDalys: (j.roofs || []).some((r) => /flat|terrace|green/.test(r.type || '')) } : null,
     stogai: j.roofs || [], ypatybes: j.features || [],
@@ -305,7 +305,12 @@ async function build(pg, S) {
         if (!x) return { ok: false, why: 'anga nesukurta' + (((document.querySelector('#toast') || {}).textContent || '').trim() ? ' („' + document.querySelector('#toast').textContent.trim().replace(/Gerai$|Atšaukti$/, '').slice(0, 140) + '“)' : '') };
         const d = Math.hypot(x.x - o.x, x.y - o.y), dw = o.plotis ? Math.abs(x.w - o.plotis) : 0, dh = o.aukstis ? Math.abs(x.h - o.aukstis) : 0, ds = o.palange != null ? Math.abs((x.sill || 0) - o.palange) : 0;
         const tooBig = (o.plotis && N.WIN_MAX && kind === 'window' && o.plotis > N.WIN_MAX.w) || (o.aukstis && N.WIN_MAX && o.aukstis > N.WIN_MAX.h);
-        const okT = !(o.tipas && /^(garage|opening|arka)$/.test(o.tipas)) || x.type === o.tipas; return { oid: x.id, ok: d <= tol && dw <= tol && dh <= tol && ds <= tol && okT, imp: !!tooBig && (dw > tol || dh > tol), why: `vieta ±${Math.round(d)} cm, plotis ${x.w}${o.plotis ? '/' + o.plotis : ''}, aukštis ${x.h}${o.aukstis ? '/' + o.aukstis : ''}${o.palange != null ? `, palangė ${x.sill}/${o.palange}` : ''}${okT ? '' : `, tipas ${x.type} ≠ ${o.tipas}`}` };
+        const okT = !(o.tipas && /^(garage|opening|arka)$/.test(o.tipas)) || x.type === o.tipas;
+        /* kritikas 2: kampinis langas – prie specifikacijos kampo (±60 cm) turi būti kampinis stiklinimas: Išorės „cornerwin“ arba angos abiejose kampo sienose, liečiančios kampą */
+        let okK = true, whyK = '';
+        if (o.kampas) { const [cx, cy] = o.kampas, A = ((N.App.p.exterior || {}).arch || []).some((a) => a.type === 'cornerwin' && a.a && Math.hypot(a.a[0] - cx, a.a[1] - cy) <= 60 + (a.w || 0));
+          const touch = N.App.p.openings.filter((q) => (q.level || 0) === l && q.kind === 'window' && Math.hypot(q.x - cx, q.y - cy) <= (q.w || 0) / 2 + 30);
+          okK = A || touch.length >= 2; if (!okK) whyK = `, kampinio lango kampe (${cx}; ${cy}) nėra (${touch.length ? touch.length + ' anga prie kampo' : 'langas ne prie kampo'})`; } return { oid: x.id, ok: d <= tol && dw <= tol && dh <= tol && ds <= tol && okT && okK, imp: !!tooBig && (dw > tol || dh > tol), why: `vieta ±${Math.round(d)} cm, plotis ${x.w}${o.plotis ? '/' + o.plotis : ''}, aukštis ${x.h}${o.aukstis ? '/' + o.aukstis : ''}${o.palange != null ? `, palangė ${x.sill}/${o.palange}` : ''}${okT ? '' : `, tipas ${x.type} ≠ ${o.tipas}`}${whyK}` };
       }, [l, before, o, kind, TOL]));
     }
   }
