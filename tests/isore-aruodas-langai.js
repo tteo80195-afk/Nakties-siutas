@@ -34,6 +34,8 @@ const R = L.checker('isore-aruodas-langai');
     R.chk(o.grp && o.bw != null && Math.abs(o.bw - o.w) <= 12 && Math.abs(o.bh - o.h) <= 12, `langas ${o.w}×${o.h}: 3D ${o.bw}×${o.bh} cm (±10)`, 'X');
   }
   R.chk(Math.abs(geo.open - geo.want) < 0.02, `fasado angų plotas ${geo.open} m² = Σ langų ${geo.want} m²`, 'X');
+  const lim = await A.pg.evaluate(() => { const L = N.Apdaila.openings.limits({ kind: 'window', style: 'fixed' }); return { w: L.w, h: L.h, sill: L.sill }; });
+  R.chk(lim.h[1] >= 560 && lim.sill[1] >= 450, `lango ribos: aukštis iki ${lim.h[1]} cm (≥ 560, vitrina per 2 aukštus), palangė iki ${lim.sill[1]} cm (≥ 450)`, 'X');
   const e = A.log.err.filter((x) => !/favicon/.test(x));
   R.chk(!e.length, 'be konsolės klaidų' + (e.length ? ': ' + e[0].slice(0, 160) : ''), 'X');
   R.summary();

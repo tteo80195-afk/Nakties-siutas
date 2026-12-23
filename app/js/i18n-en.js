@@ -2687,6 +2687,7 @@
   "Siena vėl paprasta pertvara.": "The wall is a plain partition again.",
   "Bendra siena tarp butų (25 cm, be angų) – pašalinta angų: {n}.": "Party wall between units (25 cm, no openings) – openings removed: {n}.",
   "Sklypas paslinktas, kad „{n}“ tilptų į jį (kambarys liko ten, kur nubraižytas).": "The plot was shifted so that “{n}” fits in it (the room stays where you drew it).",
+  "Rūsio lango apačia žemiau žemės paviršiaus – prie jo reikės šviesduobės (prielaida – tikslinama).": "The bottom of the basement window is below ground level – it will need a light well (assumption – to be confirmed).",
   "Ilgis metrais (pvz. 4,5) arba ilgis ir kampas (4,5<37 – 37°): Enter – patvirtinti, Esc – atšaukti": "Length in metres (e.g. 4.5) or length and angle (4.5<37 – 37°): Enter – confirm, Esc – cancel",
   "Ilgis metrais (pvz. 4,5): Enter – patvirtinti, Esc – atšaukti": "Length in metres (e.g. 4.5): Enter – confirm, Esc – cancel",
   "Dydis metrais (pvz. 5x4 arba 4,5x3): Enter – patvirtinti, Esc – atšaukti": "Size in metres (e.g. 5x4 or 4.5x3): Enter – confirm, Esc – cancel",

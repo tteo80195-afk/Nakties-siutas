@@ -1,0 +1,479 @@
+{
+ "format": "aruodas-namas/1",
+ "id": "32-didziosios-erdves",
+ "name": "Loftas buvusiame ceche: viena 14 × 13 m (182 m²) erdvė, garažas 4 automobiliams 104 m², 18 m ilgio sandėlis, lubos 4 m",
+ "type": "labai dideli kambariai",
+ "hard": [
+  "vienas kambarys 182 m² (be vidinių sienų)",
+  "garažas 104 m² su dvejais 3 × 3 m vartais",
+  "sandėlis 18 × 3 m",
+  "lubos 400 cm",
+  "vitrinos 4 × 3 m"
+ ],
+ "units": "cm",
+ "tolerance": 10,
+ "levels": [
+  {
+   "idx": 0,
+   "height": 400,
+   "slab": 35
+  }
+ ],
+ "rooms": [
+  {
+   "id": "r1",
+   "level": 0,
+   "type": "living",
+   "name": "Loftas",
+   "pts": [
+    [0, 0],
+    [1400, 0],
+    [1400, 1300],
+    [0, 1300]
+   ]
+  },
+  {
+   "id": "r2",
+   "level": 0,
+   "type": "garage",
+   "name": "Garažas 4 automobiliams",
+   "pts": [
+    [1400, 0],
+    [2200, 0],
+    [2200, 1300],
+    [1400, 1300]
+   ]
+  },
+  {
+   "id": "r3",
+   "level": 0,
+   "type": "storage",
+   "name": "Sandėlis",
+   "pts": [
+    [0, 1300],
+    [1800, 1300],
+    [1800, 1600],
+    [0, 1600]
+   ]
+  },
+  {
+   "id": "r4",
+   "level": 0,
+   "type": "tech",
+   "name": "Katilinė",
+   "pts": [
+    [1800, 1300],
+    [2200, 1300],
+    [2200, 1600],
+    [1800, 1600]
+   ]
+  }
+ ],
+ "openings": [
+  {
+   "id": "o1",
+   "level": 0,
+   "kind": "door",
+   "type": "ext-glass",
+   "x": 700,
+   "y": 0,
+   "w": 180,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [0, 0],
+    [1400, 0]
+   ]
+  },
+  {
+   "id": "o2",
+   "level": 0,
+   "kind": "door",
+   "type": "garage",
+   "x": 1650,
+   "y": 0,
+   "w": 300,
+   "h": 300,
+   "sill": 0,
+   "wall": [
+    [1400, 0],
+    [2200, 0]
+   ]
+  },
+  {
+   "id": "o3",
+   "level": 0,
+   "kind": "door",
+   "type": "garage",
+   "x": 2000,
+   "y": 0,
+   "w": 300,
+   "h": 300,
+   "sill": 0,
+   "wall": [
+    [1400, 0],
+    [2200, 0]
+   ]
+  },
+  {
+   "id": "o4",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1400,
+   "y": 650,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1400, 0],
+    [1400, 1300]
+   ]
+  },
+  {
+   "id": "o5",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 700,
+   "y": 1300,
+   "w": 100,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1400, 1300],
+    [0, 1300]
+   ]
+  },
+  {
+   "id": "o6",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 2000,
+   "y": 1300,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [2200, 1300],
+    [1400, 1300]
+   ]
+  },
+  {
+   "id": "o7",
+   "level": 0,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 0,
+   "y": 325,
+   "w": 400,
+   "h": 300,
+   "sill": 0,
+   "wall": [
+    [0, 1300],
+    [0, 0]
+   ]
+  },
+  {
+   "id": "o8",
+   "level": 0,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 0,
+   "y": 975,
+   "w": 400,
+   "h": 300,
+   "sill": 0,
+   "wall": [
+    [0, 1300],
+    [0, 0]
+   ]
+  },
+  {
+   "id": "o9",
+   "level": 0,
+   "kind": "window",
+   "style": "hst",
+   "x": 300,
+   "y": 0,
+   "w": 300,
+   "h": 230,
+   "sill": 0,
+   "wall": [
+    [0, 0],
+    [1400, 0]
+   ]
+  },
+  {
+   "id": "o10",
+   "level": 0,
+   "kind": "window",
+   "style": "hst",
+   "x": 1100,
+   "y": 0,
+   "w": 300,
+   "h": 230,
+   "sill": 0,
+   "wall": [
+    [0, 0],
+    [1400, 0]
+   ]
+  },
+  {
+   "id": "o11",
+   "level": 0,
+   "kind": "window",
+   "style": "band",
+   "x": 500,
+   "y": 1600,
+   "w": 300,
+   "h": 60,
+   "sill": 200,
+   "wall": [
+    [1800, 1600],
+    [0, 1600]
+   ]
+  },
+  {
+   "id": "o12",
+   "level": 0,
+   "kind": "window",
+   "style": "band",
+   "x": 1300,
+   "y": 1600,
+   "w": 300,
+   "h": 60,
+   "sill": 200,
+   "wall": [
+    [1800, 1600],
+    [0, 1600]
+   ]
+  },
+  {
+   "id": "o13",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 2000,
+   "y": 1600,
+   "w": 60,
+   "h": 60,
+   "sill": 150,
+   "wall": [
+    [2200, 1600],
+    [1800, 1600]
+   ]
+  },
+  {
+   "id": "o14",
+   "level": 0,
+   "kind": "window",
+   "style": "band",
+   "x": 2200,
+   "y": 650,
+   "w": 300,
+   "h": 60,
+   "sill": 250,
+   "wall": [
+    [2200, 0],
+    [2200, 1300]
+   ]
+  }
+ ],
+ "stairs": [],
+ "roof": {
+  "type": "flat",
+  "overhang": 0,
+  "parapet": 45
+ },
+ "features": [],
+ "site": {
+  "w": 4200,
+  "d": 3600
+ },
+ "pavadinimas": "Loftas buvusiame ceche: viena 14 × 13 m (182 m²) erdvė, garažas 4 automobiliams 104 m², 18 m ilgio sandėlis, lubos 4 m",
+ "saltinis": "tipinis sunkus LT namas (tipas: labai dideli kambariai) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": 0,
+   "lubos": 400
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Loftas",
+   "kontur": [
+    [0, 0],
+    [1400, 0],
+    [1400, 1300],
+    [0, 1300]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "garage",
+   "pavadinimas": "Garažas 4 automobiliams",
+   "kontur": [
+    [1400, 0],
+    [2200, 0],
+    [2200, 1300],
+    [1400, 1300]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "storage",
+   "pavadinimas": "Sandėlis",
+   "kontur": [
+    [0, 1300],
+    [1800, 1300],
+    [1800, 1600],
+    [0, 1600]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "tech",
+   "pavadinimas": "Katilinė",
+   "kontur": [
+    [1800, 1300],
+    [2200, 1300],
+    [2200, 1600],
+    [1800, 1600]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 700,
+   "y": 0,
+   "plotis": 180,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1650,
+   "y": 0,
+   "plotis": 300,
+   "aukstis": 300
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 2000,
+   "y": 0,
+   "plotis": 300,
+   "aukstis": 300
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1400,
+   "y": 650,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 700,
+   "y": 1300,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 2000,
+   "y": 1300,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 325,
+   "plotis": 400,
+   "aukstis": 300
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 975,
+   "plotis": 400,
+   "aukstis": 300
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 300,
+   "y": 0,
+   "plotis": 300,
+   "aukstis": 230
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1100,
+   "y": 0,
+   "plotis": 300,
+   "aukstis": 230
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 500,
+   "y": 1600,
+   "plotis": 300,
+   "aukstis": 60
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1300,
+   "y": 1600,
+   "plotis": 300,
+   "aukstis": 60
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 2000,
+   "y": 1600,
+   "plotis": 60,
+   "aukstis": 60
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 2200,
+   "y": 650,
+   "plotis": 300,
+   "aukstis": 60
+  }
+ ],
+ "laiptai": [],
+ "stogas": {
+  "tipas": "flat"
+ },
+ "erkeriai": [],
+ "balkonai": [],
+ "neimanoma": [],
+ "neimanoma_kita": [],
+ "count": {
+  "levels": 1,
+  "rooms": 4,
+  "openings": 14,
+  "stairs": 0,
+  "roofParts": 1,
+  "features": 0
+ }
+}
