@@ -94,6 +94,19 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const bad = await pg.evaluate((id) => { const n = N.App.p.rooms.length, r = N.EkPlanas.split(id, 'v', 5000); return { r, same: N.App.p.rooms.length === n }; }, big.id);
   chk(bad.r === false && bad.same, 'per didelis atstumas – nedalijama, pranešimas', JSON.stringify(bad));
 
+  // bet kokio kampo linija (API) ir įrankis „Padalyti“ – du paspaudimai plane
+  const diag = await pg.evaluate((id) => { const r = N.App.p.rooms.find((x) => x.id === id), bb = N.G.bbox(r.pts), A0 = N.G.absArea(r.pts), n = N.App.p.rooms.length; const nid = N.EkPlanas.splitLine([bb.x0 + 100, bb.y0 - 50], [bb.x1 - 100, bb.y1 + 50]); const r2 = N.App.p.rooms.find((x) => x.id === nid); const out = { ok: !!nid, n: N.App.p.rooms.length - n, sum: r2 ? N.G.absArea(r.pts) + N.G.absArea(r2.pts) - A0 : null, k: r2 ? r2.pts.length : 0 }; N.App.undo(); return out; }, big.id);
+  chk(diag.ok && diag.n === 1 && Math.abs(diag.sum) < 3 && diag.k >= 3, 'įstriža linija – du kambariai, plotų suma ta pati (bet koks kampas)', JSON.stringify(diag));
+  await pg.evaluate(() => { N.App.select(null); N.App.setTool('eksplit'); }); await pg.waitForTimeout(300);
+  chk(await pg.evaluate(() => N.App.plan.tool === 'eksplit' && !!document.querySelector('[data-tool="eksplit"]')), 'plano įrankių juostoje – „Padalyti“');
+  const scr = await pg.evaluate((id) => { const P = N.App.plan, r = N.App.p.rooms.find((x) => x.id === id), bb = N.G.bbox(r.pts), R = P.svg.getBoundingClientRect(); const S = (w) => [R.left + P.view.x + w[0] * P.view.s, R.top + P.view.y + w[1] * P.view.s]; const x = bb.x0 + Math.round(bb.w / 2); return { a: S([x, bb.y0 + 30]), b: S([x, bb.y1 - 30]), n: N.App.p.rooms.length, ok: R.width > 50 }; }, big.id);
+  await pg.evaluate(() => N.Clicks.reset());
+  await pg.mouse.click(scr.a[0], scr.a[1]); await pg.waitForTimeout(150); await pg.mouse.click(scr.b[0], scr.b[1]); await pg.waitForTimeout(500);
+  const tl = await pg.evaluate(() => ({ n: N.App.p.rooms.length, c: N.Clicks.get().clicks }));
+  chk(scr.ok && tl.n === scr.n + 1 && tl.c === 2, `„Padalyti“ – du paspaudimai plane: kambarys padalytas (${tl.c} paspaudimai)`, JSON.stringify({ scr, tl }));
+  if (shots) await pg.screenshot({ path: path.join(outDir, 'po-1440x900-padalyti.png') });
+  await pg.evaluate(() => { N.App.undo(); N.App.setTool('select'); }); await pg.waitForTimeout(300);
+
   /* ---- 5) sienos ilgis ---- */
   const wl = await pg.evaluate(() => {
     const p = N.App.p, g = N.levelGeom(p, 0), A = N.App;

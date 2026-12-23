@@ -9,7 +9,7 @@
    4) Braižant sieną grandine (P: „4,5“ Enter, „4,5<37“): Tab – pereiti prie kampo (= „<“).
    5) Ctrl+Z / Ctrl+Y skydelio lauke po patvirtinimo (Enter) – projekto atšaukimas / pakartojimas (renkant tekstą – kaip naršyklėje).
    Visi pakeitimai – vienu N.App.commit() (vienas „Atšaukti“ žingsnis).
-   API: N.EkPlanas.split(roomId, 'v'|'h', atstumasCm), openingPos(oid) → { a, b, L, wall }, setOpeningPos(oid, 'a'|'b', cm),
+   API: N.EkPlanas.split(roomId, 'v'|'h', atstumasCm), splitLine(A, B, li?) (įrankis „Padalyti“ – du taškai, bet koks kampas), openingPos(oid) → { a, b, L, wall }, setOpeningPos(oid, 'a'|'b', cm),
         copyLevel(from) → naujo aukšto idx, mirror(level?), twin(), wallLen(sel, cm). */
 (function () {
   'use strict';
@@ -132,15 +132,32 @@
     return L.length >= 3 && R.length >= 3 ? [L, R] : null;
   }
   E.splitPoly = splitPoly;
-  /** Kambario dalijimas: ax 'v' – vertikali linija atstumu cm nuo kairio krašto (ašies), 'h' – horizontali nuo viršaus. */
-  E.split = function (rid, ax, cm) {
-    const a = A(), p = a && a.p, r = p && p.rooms.find((x) => x.id === rid); if (!r || !(cm > 0)) return false;
-    if (a.locked) { if (a.lockedToast) a.lockedToast(); return false; }
-    const g = G(), bb = g.bbox(r.pts), c = (ax === 'v' ? bb.x0 : bb.y0) + cm, span = ax === 'v' ? bb.w : bb.h;
-    if (cm >= span - 1) { a.toast(t('Atstumas {d} m – ne mažesnis už kambario {s} ({l} m).', { d: fm(cm), s: ax === 'v' ? t('plotį') : t('ilgį'), l: fm(span) })); return false; }
-    const parts = splitPoly(r.pts, ax, c);
-    if (!parts) { a.toast(t('Ši linija kerta kambarį daugiau nei dviejose vietose – padalykite kitur arba braižykite pertvarą.')); return false; }
-    const tp = r.type, min = N.Apsaugos && N.Apsaugos.roomMinOf ? N.Apsaugos.roomMinOf(tp) : 2e4;
+  /** Daugiakampio dalijimas bet kokio kampo tiese per A ir B (tik kai kerta kraštą lygiai dvi vietos). */
+  function splitByLine(pts, A0, B0) {
+    const L = dist(A0, B0); if (L < 1) return null;
+    const sv = (v) => ((B0[0] - A0[0]) * (v[1] - A0[1]) - (B0[1] - A0[1]) * (v[0] - A0[0])) / L, sd = (v) => { const d = sv(v); return d < -0.5 ? -1 : d > 0.5 ? 1 : 0; };
+    const S = pts.map(sd);
+    if (!S.some((x) => x < 0) || !S.some((x) => x > 0)) return null;
+    const nz = S.filter((x) => x !== 0); let ch = 0;
+    for (let i = 0; i < nz.length; i++) if (nz[i] !== nz[(i + 1) % nz.length]) ch++;
+    if (ch !== 2) return null;
+    const clip = (keep) => {
+      const out = [];
+      for (let i = 0; i < pts.length; i++) {
+        const P = pts[i], Q = pts[(i + 1) % pts.length], sp = sd(P), sq = sd(Q);
+        if (sp === keep || sp === 0) out.push([P[0], P[1]]);
+        if (sp !== 0 && sq !== 0 && sp !== sq) { const dp = sv(P), dq = sv(Q), f = dp / (dp - dq); out.push([Math.round(P[0] + (Q[0] - P[0]) * f), Math.round(P[1] + (Q[1] - P[1]) * f)]); }
+      }
+      const r = out.filter((v, i) => dist(v, out[(i + 1) % out.length]) > 0.5);
+      return r.filter((v, i) => { const a = r[(i - 1 + r.length) % r.length], b = r[(i + 1) % r.length]; return Math.abs((v[0] - a[0]) * (b[1] - v[1]) - (v[1] - a[1]) * (b[0] - v[0])) > 0.5; });
+    };
+    const Lp = clip(-1), Rp = clip(1);
+    return Lp.length >= 3 && Rp.length >= 3 ? [Lp, Rp] : null;
+  }
+  E.splitByLine = splitByLine;
+  /** Bendras dalijimas: kambarys rid dalinamas dviem daugiakampiais (P1 lieka kambariui, P2 – naujas). */
+  function applySplit(a, r, parts) {
+    const p = a.p, g = G(), tp = r.type, min = N.Apsaugos && N.Apsaugos.roomMinOf ? N.Apsaugos.roomMinOf(tp) : 2e4;
     const tiny = parts.find((q) => g.absArea(q) < Math.min(min, 1e4) - 1);
     if (tiny) { a.toast(t('Viena dalis būtų per maža ({s} m²).', { s: N.fmtN ? N.fmtN(g.absArea(tiny) / 1e4, 2) : (g.absArea(tiny) / 1e4).toFixed(2) })); return false; }
     const [P1, P2] = parts.map((q) => (g.ccw ? g.ccw(q) : q));
@@ -150,8 +167,31 @@
     p.rooms.push(nr);
     a.sel = { kind: 'room', id: r.id };
     a.commit();
-    a.toast(t('Kambarys padalytas: {a} ir {b}.', { a: r.name, b: nr.name }));
+    if (!a.p.rooms.some((q) => q.id === nr.id)) { a.toast(t('Padalyti nepavyko – pakeitimą atmetė plano apsaugos.')); return false; }
+    a.toast(t('Kambarys padalytas: {a} ir {b}. Tarp jų įdėkite duris (Durys) arba angą.', { a: r.name, b: nr.name }));
     return nr.id;
+  }
+  /** Kambario dalijimas: ax 'v' – vertikali linija atstumu cm nuo kairio krašto (ašies), 'h' – horizontali nuo viršaus. */
+  E.split = function (rid, ax, cm) {
+    const a = A(), p = a && a.p, r = p && p.rooms.find((x) => x.id === rid); if (!r || !(cm > 0)) return false;
+    if (a.locked) { if (a.lockedToast) a.lockedToast(); return false; }
+    const g = G(), bb = g.bbox(r.pts), c = (ax === 'v' ? bb.x0 : bb.y0) + cm, span = ax === 'v' ? bb.w : bb.h;
+    if (cm >= span - 1) { a.toast(t('Atstumas {d} m – ne mažesnis už kambario {s} ({l} m).', { d: fm(cm), s: ax === 'v' ? t('plotį') : t('ilgį'), l: fm(span) })); return false; }
+    const parts = splitPoly(r.pts, ax, c);
+    if (!parts) { a.toast(t('Ši linija kerta kambarį daugiau nei dviejose vietose – padalykite kitur arba braižykite pertvarą.')); return false; }
+    return applySplit(a, r, parts);
+  };
+  /** Dalijimas linija per du plano taškus (bet koks kampas): kambarys, kuriame linijos vidurys. */
+  E.splitLine = function (A0, B0, li) {
+    const a = A(), p = a && a.p; if (!p) return false;
+    if (a.locked) { if (a.lockedToast) a.lockedToast(); return false; }
+    li = li == null ? a.level : li;
+    const m = [(A0[0] + B0[0]) / 2, (A0[1] + B0[1]) / 2], g = G();
+    const r = p.rooms.find((q) => q.level === li && !(N.isOutdoor && N.isOutdoor(q)) && g.inPoly(m, q.pts));
+    if (!r) { a.toast(t('Linijos vidurys turi būti kambaryje.')); return false; }
+    const parts = splitByLine(r.pts, A0, B0);
+    if (!parts) { a.toast(t('Ši linija kerta kambarį daugiau nei dviejose vietose arba jo nekerta – braižykite per visą kambarį.')); return false; }
+    return applySplit(a, r, parts);
   };
 
   /** Stačiakampis kambarys, kurio visa kraštinė – ši siena (tada sienos ilgis = kambario plotis / ilgis). */
@@ -294,6 +334,31 @@
     return true;
   }
 
+  /* =================== plano įrankis „Padalyti“ (linija per du taškus) =================== */
+  let splitA = null;
+  function regTool() {
+    const X = N.PlanExt; if (!X || !X.tool || E._tool) return !!E._tool;
+    E._tool = true;
+    X.tool('eksplit', {
+      name: t('Padalyti'), ic: '<path d="M4 4h16v16H4z"/><path d="M12 2v20" stroke-dasharray="3 2"/>', after: 'wall',
+      panel() { return `<div><h2>${esc(t('Įrankis'))}</h2><h3>${esc(t('Padalyti kambarį linija'))}</h3><p class="mu">${esc(t('Spustelėkite du taškus per kambarį – jis taps dviem kambariais su pertvara. Shift – bet koks kampas. Esc – baigti. Tiksliai skaičiais: pažymėkite kambarį → „Padalyti kambarį“.'))}</p></div>`; },
+      down(plan, w, e) {
+        const q = plan.snap(w, splitA ? { ortho: !(e && e.shiftKey), angle: !!(e && e.shiftKey), from: splitA, draw: true } : { draw: true });
+        if (!splitA) { splitA = q; plan.renderSoon && plan.renderSoon(); return; }
+        const A0 = splitA; splitA = null;
+        if (dist(A0, q) < 10) return;
+        E.splitLine(A0, q, plan.li);
+      },
+      preview(plan, p, li, s) {
+        if (!splitA) return '';
+        const q = plan.snap(plan.cursor, { ortho: !plan.shift, angle: !!plan.shift, from: splitA, draw: true });
+        return `<line x1="${splitA[0]}" y1="${splitA[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#2f5fd0" stroke-width="${3 / s}" stroke-dasharray="${8 / s} ${5 / s}"/><circle cx="${splitA[0]}" cy="${splitA[1]}" r="${5 / s}" fill="#2f5fd0"/>`;
+      },
+    });
+    return true;
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && splitA) splitA = null; }, true);
+
   /* =================== aukšto skydelis =================== */
   function levelBlock() {
     const pb = $('#pb'), a = A();
@@ -335,8 +400,9 @@
   }, true);
 
   function init() {
-    wrapUndo(); regParts();
+    wrapUndo(); regParts(); regTool();
     if (!E._reg) setTimeout(() => regParts(), 500);
+    if (!E._tool) setTimeout(() => regTool(), 500);
     if (!A() || !A()._ekUndoW) setTimeout(wrapUndo, 500);
     const pb = $('#pb');
     if (pb) { let q = false; new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; levelBlock(); }); }).observe(pb, { childList: true }); }
