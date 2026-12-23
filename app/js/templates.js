@@ -13,7 +13,7 @@
 
   /* ---------- Tema (apdaila) ---------- */
   const THEME0 = {
-    day: 'fl-oak-natural', night: 'fl-oak-natural', wet: 'fl-tile-grey', tech: 'fl-concrete', hallFloor: null,
+    day: 'fl-oak-natural', night: 'fl-oak-natural', wet: 'fl-tile-grey', tech: 'fl-epoxy-grey', hallFloor: null,
     tile: 'tile-white-big', wall: 'paint-white', bed: 'paint-blue-mist', kids: 'paint-sage', office: 'paint-warm-white',
     ceil: 'ceil-gk-white', frame: 'pvc', frameColor: '#2f3338', door: '#f5f5f2', intDoor: 'int-flat', handle: 'minimal',
     extDoor: 'ext-classic', extDoorColor: '#2f3338', fabric: '#8c8f94', wood: '#c9a27a', kitchen: '#f2f2ef',
@@ -1242,7 +1242,7 @@
       top: [['bedroom', 'Miegamasis', 380], ['kids', 'Vaikų kambarys', 320], ['kids', 'Vaikų kambarys', '*']],
       bottom: [['hall', 'Prieškambaris', 260, { ext: {} }], ['bath', 'Vonia', 280], ['wc', 'WC', 150], ['laundry', 'Skalbykla', '*']],
       basement: { top: [['gym', 'Sporto salė', 440, { win: false }], ['sauna', 'Pirtis', 240, { win: false }], ['bath', 'Dušas', '*', { win: false, via: 'prev' }]], bottom: [['tech', 'Techninė patalpa', 300, { win: false }], ['storage', 'Sandėlis', 300, { win: false }], ['cinema', 'Kino kambarys', '*', { win: false }]] },
-      theme: { day: 'fl-oak-natural', night: 'fl-oak-natural', bed: 'paint-blue-mist', kids: 'paint-mint', fabric: '#3e4a5c', wood: '#c9a27a', kitchen: '#f2f2ef', tile: 'tile-blue', wet: 'fl-tile-grey', frameColor: '#2f3338', tech: 'fl-concrete' },
+      theme: { day: 'fl-oak-natural', night: 'fl-oak-natural', bed: 'paint-blue-mist', kids: 'paint-mint', fabric: '#3e4a5c', wood: '#c9a27a', kitchen: '#f2f2ef', tile: 'tile-blue', wet: 'fl-tile-grey', frameColor: '#2f3338', tech: 'fl-epoxy-grey' },
       roof: { type: 'gable', pitch: 35, overhang: 50, cover: 'roof-concrete-red' },
       exterior: { facade: 'fac-brick-red', plinth: '#55595f' },
     })

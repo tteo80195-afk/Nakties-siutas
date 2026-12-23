@@ -269,11 +269,88 @@
     ap3Flush(ctx, g, li, 'ceil');
   }
 
+  /* ---------- plytelių viršaus apvadas (dalinis aukštis) ir minkšti kampų šešėliai (AO) ---------- */
+  /** Anga, kertanti sienos kraštinę i: [s0, s1] (cm išilgai) – tik tos, kurios užima aukštį yTop (durys visada; langai, jei palangė ≤ yTop ≤ viršus). */
+  function ap3OpenCuts(p, li, a, u, L, yTop) {
+    const out = [];
+    for (const o of p.openings || []) {
+      if ((o.level || 0) !== li || o.x == null) continue;
+      const dx = o.x - a[0], dy = o.y - a[1], s = dx * u[0] + dy * u[1], d = Math.abs(dx * u[1] - dy * u[0]);
+      if (d > 16 || s < -o.w / 2 || s > L + o.w / 2) continue;
+      if (o.kind === 'window' && !((o.sill || 0) <= yTop + 2 && (o.sill || 0) + (o.h || 100) >= yTop - 2)) continue;
+      out.push([s - o.w / 2 - 0.5, s + o.w / 2 + 0.5]);
+    }
+    return out.sort((m, n) => m[0] - n[0]);
+  }
+  function ap3TileEdge(ctx, li, rooms, z0, H) {
+    const p = ctx.p, g = new T.Group();
+    for (const r of rooms) {
+      const T0 = N.ROOM_TYPES[r.type];
+      if (!T0 || !T0.wet || !r.tile || r.tile.h === 'full' || !(+r.tile.h > 20) || +r.tile.h > H - 12) continue;
+      const th = +r.tile.h, sgn = ap3Area(r.pts) >= 0 ? 1 : -1, col = ap3Mat('#d9dcdd', { roughness: 0.28, metalness: 0.55 });
+      for (let i = 0; i < r.pts.length; i++) {
+        const a = r.pts[i], b = r.pts[(i + 1) % r.pts.length], L = G.dist(a, b);
+        if (L < 12) continue;
+        const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nIn = [-u[1] * sgn, u[0] * sgn], hw = ap3Half(ctx, li, r, i);
+        let s = 0;
+        for (const [c0, c1] of ap3OpenCuts(p, li, a, u, L, th).concat([[L, L]])) { if (c0 > s) ap3Seg(g, col, a, u, nIn, s, Math.min(c0, L), hw, hw + 1.1, M(z0 + th), M(z0 + th) + 0.009); s = Math.max(s, c1); }
+      }
+    }
+    ap3Flush(ctx, g, li, 'tiletrim');
+  }
+  let AO_TEX = null;
+  // flipY: canvas viršus = uv.y 1; didžiausias nepermatomumas ties sandūra (t = 0), ≈ 16 %
+  function ap3AoTex() {
+    if (AO_TEX || typeof document === 'undefined') return AO_TEX;
+    const c = document.createElement('canvas'); c.width = 2; c.height = 64; const x = c.getContext('2d'), im = x.createImageData(2, 64);
+    for (let y = 0; y < 64; y++) { const t = 1 - y / 63, a = Math.pow(1 - t, 2.2) * 40; for (let k = 0; k < 2; k++) { const i = (y * 2 + k) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 0; im.data[i + 3] = a; } }
+    x.putImageData(im, 0, 0); AO_TEX = new T.CanvasTexture(c); AO_TEX.colorSpace = T.SRGBColorSpace; AO_TEX.wrapS = AO_TEX.wrapT = T.ClampToEdgeWrapping;
+    return AO_TEX;
+  }
+  /** Gradiento juosta sienoje: s0..s1 (cm išilgai), y0..y1 (m), t=0 ties sandūra (tamsiausia) → 1 (skaidru). dir: 'v' (vertikali, t kinta išilgai) / 'h' (horizontali, t kinta aukštyje). */
+  function ap3AoQuad(a, u, nIn, off, s0, s1, y0, y1, dir, flip) {
+    const P = (s, y) => [M(a[0] + u[0] * s + nIn[0] * off), y, M(a[1] + u[1] * s + nIn[1] * off)];
+    const v = [P(s0, y0), P(s1, y0), P(s1, y1), P(s0, y1)];
+    const uv = dir === 'h' ? [[0.5, flip ? 1 : 0], [0.5, flip ? 1 : 0], [0.5, flip ? 0 : 1], [0.5, flip ? 0 : 1]] : [[0.5, flip ? 1 : 0], [0.5, flip ? 0 : 1], [0.5, flip ? 0 : 1], [0.5, flip ? 1 : 0]];
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(v.flat(), 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv.flat(), 2));
+    g.setAttribute('normal', new T.Float32BufferAttribute([nIn[0], 0, nIn[1], nIn[0], 0, nIn[1], nIn[0], 0, nIn[1], nIn[0], 0, nIn[1]], 3));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    return g;
+  }
+  function ap3CornerAO(ctx, li, rooms, z0, H) {
+    const p = ctx.p, TR = N.Apdaila && N.Apdaila.trims, tex = ap3AoTex();
+    if (!tex || N.AP_AO_OFF) return;
+    const mat = (N._apMatCache = N._apMatCache || {}).apAo || (N._apMatCache.apAo = new T.MeshBasicMaterial({ map: tex, color: 0xffffff, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: T.DoubleSide, opacity: 1, toneMapped: false }));
+    const g = new T.Group(), y0 = M(z0), y1 = M(z0 + H);
+    for (const r of rooms) {
+      const sgn = ap3Area(r.pts) >= 0 ? 1 : -1, n = r.pts.length, gaps = TR && TR.doorGaps ? TR.doorGaps(p, r) : [];
+      for (let i = 0; i < n; i++) {
+        const a = r.pts[i], b = r.pts[(i + 1) % n], c = r.pts[(i + 2) % n], pv = r.pts[(i + n - 1) % n], L = G.dist(a, b);
+        if (L < 40) continue;
+        const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nIn = [-u[1] * sgn, u[0] * sgn], off = ap3Half(ctx, li, r, i) + 0.12, W = 16;
+        const cuts = gaps.filter((q) => q.edge === i).map((q) => { const s = (q.o.x - a[0]) * u[0] + (q.o.y - a[1]) * u[1]; return [s - q.w / 2, s + q.w / 2]; }).sort((m, k) => m[0] - k[0]);
+        // lubų sandūra (viršuje) ir grindų sandūra (apačioje, be durų)
+        g.add(new T.Mesh(ap3AoQuad(a, u, nIn, off, 0, L, y1, y1 - M(14), 'h', false), mat));
+        let s = 0; for (const [c0, c1] of cuts.concat([[L, L]])) { if (c0 > s + 2) g.add(new T.Mesh(ap3AoQuad(a, u, nIn, off, s, Math.min(c0, L), y0, y0 + M(9), 'h', false), mat)); s = Math.max(s, c1); }
+        // vidiniai kampai (išgaubti kambario viršūnės): vertikalios juostos abiejose sienose
+        const cr = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+        if (cr * sgn > 0) g.add(new T.Mesh(ap3AoQuad(a, u, nIn, off, L, L - W, y0, y1, 'v', false), mat));
+        const crp = (a[0] - pv[0]) * (b[1] - a[1]) - (a[1] - pv[1]) * (b[0] - a[0]);
+        if (crp * sgn > 0) g.add(new T.Mesh(ap3AoQuad(a, u, nIn, off, 0, W, y0, y1, 'v', false), mat));
+      }
+    }
+    ap3Flush(ctx, g, li, 'aoCorner');
+  }
+
   function buildApdaila(ctx, li) {
     const p = ctx.p, L = LVL(p, li), z0 = zOf(p, li), rooms = (p.rooms || []).filter((r) => (r.level || 0) === li && r.pts && r.pts.length >= 3 && !(N.isOutdoor && N.isOutdoor(r)));
     if (!rooms.length) return;
     ap3Trims(ctx, li, rooms, z0, L.height);
     ap3Zones(ctx, li, rooms, z0);
+    ap3TileEdge(ctx, li, rooms, z0, L.height);
+    ap3CornerAO(ctx, li, rooms, z0, L.height);
     ap3CeilTpl(ctx, li, rooms, z0, L.height);
     ap3Sills(ctx, li, z0);
     ap3Leaves(ctx, li, z0);

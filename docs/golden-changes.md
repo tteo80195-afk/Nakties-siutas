@@ -5,42 +5,49 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 550 701 € (**+23,49 %**; šablonų pokytis +17,13 % … +36,83 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 18,4 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 591 044 € (**+24,07 %**; šablonų pokytis +17,81 % … +38,52 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 18,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 319 643 | +24,13 % | 17,9 % |
-| barn-15 | 248 894 | 293 951 | +18,10 % | 15,6 % |
-| barn-90 | 195 642 | 231 416 | +18,29 % | 12,8 % |
-| cabin-40 | 122 224 | 149 983 | +22,71 % | 15,8 % |
-| drugelis-110 | 206 824 | 248 653 | +20,22 % | 15,1 % |
-| dviaukstis-180 | 292 600 | 370 046 | +26,47 % | 23,0 % |
-| dviaukstis-terasa | 249 009 | 302 284 | +21,39 % | 16,1 % |
-| dvibutis | 327 747 | 399 475 | +21,88 % | 16,5 % |
-| erdvus-120 | 218 822 | 268 260 | +22,59 % | 19,2 % |
-| jaukus-80 | 158 862 | 196 905 | +23,95 % | 20,5 % |
-| keturslaitis-140 | 241 578 | 303 833 | +25,77 % | 18,0 % |
-| klasika-mansarda | 248 898 | 291 523 | +17,13 % | 21,4 % |
-| kompaktiskas-110 | 187 515 | 229 228 | +22,25 % | 18,9 % |
-| kubas-160 | 279 994 | 331 789 | +18,50 % | 18,5 % |
-| l-150 | 245 908 | 306 638 | +24,70 % | 18,5 % |
-| mansarda-130 | 243 807 | 290 768 | +19,26 % | 23,2 % |
-| miesto-3 | 252 416 | 306 386 | +21,38 % | 21,6 % |
-| mini-barn-60 | 151 209 | 192 859 | +27,54 % | 13,8 % |
-| pusantro-160 | 276 411 | 327 306 | +18,41 % | 23,6 % |
-| seimos-100 | 180 689 | 226 423 | +25,31 % | 19,5 % |
-| skandinaviskas-120 | 225 792 | 280 824 | +24,37 % | 13,1 % |
+| atriumas-170 | 257 501 | 322 038 | +25,06 % | 17,8 % |
+| barn-15 | 248 894 | 295 826 | +18,86 % | 15,6 % |
+| barn-90 | 195 642 | 231 796 | +18,48 % | 12,8 % |
+| cabin-40 | 122 224 | 150 035 | +22,75 % | 15,8 % |
+| drugelis-110 | 206 824 | 249 241 | +20,51 % | 15,1 % |
+| dviaukstis-180 | 292 600 | 372 707 | +27,38 % | 22,9 % |
+| dviaukstis-terasa | 249 009 | 303 481 | +21,88 % | 16,1 % |
+| dvibutis | 327 747 | 400 040 | +22,06 % | 16,5 % |
+| erdvus-120 | 218 822 | 268 376 | +22,65 % | 19,2 % |
+| jaukus-80 | 158 862 | 197 518 | +24,33 % | 20,4 % |
+| keturslaitis-140 | 241 578 | 304 308 | +25,97 % | 18,0 % |
+| klasika-mansarda | 248 898 | 293 219 | +17,81 % | 21,3 % |
+| kompaktiskas-110 | 187 515 | 230 338 | +22,84 % | 18,8 % |
+| kubas-160 | 279 994 | 332 121 | +18,62 % | 18,5 % |
+| l-150 | 245 908 | 307 287 | +24,96 % | 18,5 % |
+| mansarda-130 | 243 807 | 292 803 | +20,10 % | 23,0 % |
+| miesto-3 | 252 416 | 307 369 | +21,77 % | 21,5 % |
+| mini-barn-60 | 151 209 | 192 938 | +27,60 % | 13,8 % |
+| pusantro-160 | 276 411 | 330 480 | +19,56 % | 23,4 % |
+| seimos-100 | 180 689 | 227 173 | +25,73 % | 19,4 % |
+| skandinaviskas-120 | 225 792 | 282 018 | +24,90 % | 13,1 % |
 | sodyba-pirtis | 214 193 | 265 744 | +24,07 % | 13,0 % |
-| su-garazu-120 | 193 824 | 246 254 | +27,05 % | 20,1 % |
-| su-garazu-180 | 306 709 | 398 970 | +30,08 % | 23,8 % |
-| su-kabinetu-garazu | 328 477 | 449 461 | +36,83 % | 22,6 % |
-| su-rusiu | 305 044 | 364 983 | +19,65 % | 18,5 % |
-| vienslaitis-100 | 185 833 | 225 269 | +21,22 % | 19,9 % |
-| vila-220 | 388 237 | 494 217 | +27,30 % | 20,3 % |
-| zalias-130 | 189 753 | 237 609 | +25,22 % | 13,0 % |
+| su-garazu-120 | 193 824 | 248 198 | +28,05 % | 20,0 % |
+| su-garazu-180 | 306 709 | 401 786 | +31,00 % | 23,7 % |
+| su-kabinetu-garazu | 328 477 | 454 995 | +38,52 % | 22,3 % |
+| su-rusiu | 305 044 | 366 691 | +20,21 % | 18,4 % |
+| vienslaitis-100 | 185 833 | 226 281 | +21,77 % | 19,8 % |
+| vila-220 | 388 237 | 498 032 | +28,28 % | 20,2 % |
+| zalias-130 | 189 753 | 238 203 | +25,53 % | 13,0 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
+
+## APDAILA: apdailos pilnumas (2026-12-23)
+
+Savininko nurodymas: jokių plikų grindų / sienų. (1) Techninių patalpų, sandėliukų ir garažų grindys – ne `fl-concrete` (be dangos), o epoksidas `fl-epoxy-grey`
+(GRI-17; `templates.js` THEME0.tech, `mat-picker.js` N.ROOM_TYPES / N.STYLES.tech) – nauja eilutė GRI-17 ir jų grindjuostė GRI-09. (2) Grindjuostė (3D ir GRI-09) visose sausose patalpose
+net su plytelių grindimis (holas, koridorius) – anksčiau sąmatoje jos nebuvo, nors 3D rodė; šlapiose patalpose su plytelėmis grindjuostės nėra (nei 3D, nei sąmatoje).
+(3) Sienų eilutė pavadinta „Glaistymas ir dažymas (2 sl.)“ (SAP-02 kaina ta pati – glaistas jau buvo kainoje). Poveikis šablonams ≈ +0,5…1 % (tests/golden).
 
 ## K3: baziniai šablonai be konstrukcinių įspėjimų (2026-12-21)
 
