@@ -2692,6 +2692,7 @@
   "„{n}“ stovi ant kolonų (iškištas daugiau nei {c} m) – paliktas, reikės kolonų ir sijų (konstruktoriaus sprendimas).": "“{n}” stands on columns (cantilevered more than {c} m) – kept; columns and beams will be needed (structural engineer’s decision).",
   "„{n}“ – rūsys ne po namu (po kiemu): virš jo bus žemė ar terasa, reikės hidroizoliacijos ir perdangos apkrovai (prielaida – tikslinama).": "“{n}” – a basement not under the house (under the yard): soil or a terrace will be above it; waterproofing and a slab for the load will be needed (assumption – to be confirmed).",
   "Per didelis kambarys: {w} × {h} m. Kraštinė – iki {s} m, plotas – iki {a} m² (virš {r} m² – tik įspėjimas).": "Room too large: {w} × {h} m. Side up to {s} m, area up to {a} m² (above {r} m² – a warning only).",
+  "„{n}“ – lubos {c} cm: aukštas pakeltas, kitų patalpų lubos liko {h} cm.": "“{n}” – ceiling {c} cm: the storey was raised, other rooms keep {h} cm ceilings.",
   "Ilgis metrais (pvz. 4,5) arba ilgis ir kampas (4,5<37 – 37°): Enter – patvirtinti, Esc – atšaukti": "Length in metres (e.g. 4.5) or length and angle (4.5<37 – 37°): Enter – confirm, Esc – cancel",
   "Ilgis metrais (pvz. 4,5): Enter – patvirtinti, Esc – atšaukti": "Length in metres (e.g. 4.5): Enter – confirm, Esc – cancel",
   "Dydis metrais (pvz. 5x4 arba 4,5x3): Enter – patvirtinti, Esc – atšaukti": "Size in metres (e.g. 5x4 or 4.5x3): Enter – confirm, Esc – cancel",
