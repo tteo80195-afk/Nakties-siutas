@@ -478,11 +478,11 @@ house('20-murinis-priestatai', 'Senas mūrinis namas su vėlesniais priestatais:
   ['pusrūsis: grindys −160, lubos 220, langeliai virš žemės', 'aukštas cokolis 100 cm – lauko laiptai su aikštele ir stogeliu', 'priestatas žemesnis: grindys −50, lubos 240, vienšlaitis stogas', 'antras priestatas (veranda) dar žemesnis – grindys −100', 'storos 50 cm sienos, balkonas ant gelžbetoninės plokštės', 'pusvalminis šiferio stogas su neįrengta pastoge'], (a) => {
   a.level(-1, 220, 30); a.level(0, 270, 30); a.level(1, 250, 30, { knee: 60, unfinished: true });
   a.set({ wallExt: 50, plinth: 100 });
-  a.room(-1, 'storage', 'Pusrūsis – sandėlis', [0, 0, 500, 450], { floorZ: -160 }); a.room(-1, 'tech', 'Pusrūsis – katilinė', [500, 0, 400, 450], { floorZ: -160 }); a.room(-1, 'storage', 'Daržovių rūsys', [0, 450, 900, 350], { floorZ: -160 });
-  a.room(0, 'living', 'Didysis kambarys', [0, 0, 500, 450], { floorZ: 100 }); a.room(0, 'bedroom', 'Miegamasis', [500, 0, 400, 450], { floorZ: 100 }); a.room(0, 'kitchen', 'Virtuvė', [0, 450, 400, 350], { floorZ: 100 });
-  a.room(0, 'hall', 'Koridorius', [400, 450, 200, 350], { floorZ: 100 }); a.room(0, 'bedroom', 'Kambarys', [600, 450, 300, 350], { floorZ: 100 });
-  a.room(0, 'bath', 'Priestatas – vonia', [900, 150, 300, 300], { floorZ: 50, ceilH: 240, annex: 1 }); a.room(0, 'storage', 'Priestatas – sandėlis', [900, 450, 300, 250], { floorZ: 50, ceilH: 240, annex: 1 });
-  a.room(0, 'room', 'Veranda-priestatas', [300, 800, 400, 250], { floorZ: 0, ceilH: 230, annex: 2, wallT: 25 });
+  a.room(-1, 'storage', 'Pusrūsis – sandėlis', [0, 0, 500, 450], { floorZ: -260 }); a.room(-1, 'tech', 'Pusrūsis – katilinė', [500, 0, 400, 450], { floorZ: -260 }); a.room(-1, 'storage', 'Daržovių rūsys', [0, 450, 900, 350], { floorZ: -260 });
+  a.room(0, 'living', 'Didysis kambarys', [0, 0, 500, 450]); a.room(0, 'bedroom', 'Miegamasis', [500, 0, 400, 450]); a.room(0, 'kitchen', 'Virtuvė', [0, 450, 400, 350]);
+  a.room(0, 'hall', 'Koridorius', [400, 450, 200, 350]); a.room(0, 'bedroom', 'Kambarys', [600, 450, 300, 350]);
+  a.room(0, 'bath', 'Priestatas – vonia', [900, 150, 300, 300], { floorZ: -50, ceilH: 240, annex: 1 }); a.room(0, 'storage', 'Priestatas – sandėlis', [900, 450, 300, 250], { floorZ: -50, ceilH: 240, annex: 1 });
+  a.room(0, 'room', 'Veranda-priestatas', [300, 800, 400, 250], { floorZ: -100, ceilH: 230, annex: 2, wallT: 25 });
   a.room(1, 'attic', 'Pastogė (neįrengta)', [0, 0, 900, 800], { unfinished: true });
   a.stairs(0, 'stairs-straight', 550, 640, 0, 80, 260, { steep: true, note: 'į pastogę' }); a.stairs(-1, 'stairs-straight', 450, 650, 0, 80, 250, { note: 'į pusrūsį po laiptais' });
   a.door(0, 500, 800, 90, 'ext-classic', { note: 'iš verandos į koridorių, 5 pakopos aukštyn (100 cm)' }); a.door(0, 500, 1050, 90, 'ext-classic', { note: 'verandos lauko durys' }); a.door(0, 250, 450, 80, 'int-panel', { skip: true }); a.door(0, 400, 600, 80, 'int-panel');
@@ -494,8 +494,8 @@ house('20-murinis-priestatai', 'Senas mūrinis namas su vėlesniais priestatais:
   a.win(1, 0, 400, 80, 80, 60, 'single', { gable: true }); a.win(1, 900, 400, 80, 80, 60, 'single', { gable: true });
   a.roof({ type: 'gable', pitch: 40, overhang: 40, ridge: 'x', ends: 'half-hip', cover: 'roof-slate-grey' });
   a.part({ rooms: ['Priestatas – vonia', 'Priestatas – sandėlis'], type: 'shed', pitch: 12, overhang: 30, note: 'priestato stogas po pagrindinio karnizu' }); a.part({ rooms: ['Veranda-priestatas'], type: 'shed', pitch: 15, overhang: 30 });
-  a.feat('half-basement', { floorZ: -160, ceilH: 220, aboveGround: 90 }); a.feat('high-plinth', { h: 100 }); a.feat('outside-stairs', { to: 'Veranda-priestatas', risers: 0, note: 'veranda žemės lygyje, laiptai viduje' });
-  a.feat('annex-levels', { annex1: 50, annex2: 0, main: 100, note: 'trys skirtingi 1 a. grindų lygiai' }); a.feat('thick-walls', { ext: 50 }); a.feat('half-hip', { ends: 2 }); a.feat('unfinished-attic', { level: 1 });
+  a.feat('half-basement', { floorZ: -260, ceilH: 220, aboveGround: 90, note: 'žemė −100, pusrūsio grindys 160 cm žemiau žemės' }); a.feat('high-plinth', { h: 100 }); a.feat('outside-stairs', { to: 'Veranda-priestatas', risers: 0, note: 'veranda žemės lygyje, laiptai viduje' });
+  a.feat('annex-levels', { annex1: -50, annex2: -100, main: 0, note: 'trys skirtingi 1 a. grindų lygiai (nuo pagrindinių grindų ±0,00; žemė −100)' }); a.feat('thick-walls', { ext: 50 }); a.feat('half-hip', { ends: 2 }); a.feat('unfinished-attic', { level: 1 });
   a.feat('balcony', { level: 1, wall: 'north', x: 450, y: 0, w: 250, depth: 100, slab: true });
 });
 

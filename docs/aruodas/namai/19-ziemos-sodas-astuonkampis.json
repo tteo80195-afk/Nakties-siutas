@@ -800,11 +800,7 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
- "neimanoma_kita": [
-  {
-   "kas": "roof-part part1: atskiro stogo tipo „pyramid“ nėra (yra: flat, shed, gable, hip, barn, mansard)"
-  }
- ],
+ "neimanoma_kita": [],
  "count": {
   "levels": 1,
   "rooms": 9,
