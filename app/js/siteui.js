@@ -250,7 +250,7 @@
     if (t === 'roofwin') {
       const anyOk = Object.values(N.ROOF_WIN).some((d) => N.roofWinAllowed(p, d.kind));
       if (!anyOk) h += `<div class="warn">Šiam stogui stogo langų parinkti negalima. Pakeiskite stogo tipą.</div>`;
-      else h += `<div><h2>Tipas</h2>${presetChips(p, app.curRwPreset(), 'rwpre')}<p class="mu">${isFlatRoof(p) ? 'Plokščiam stogui – kupoliniai stoglangiai.' : 'Stoglangiai – VELUX tipo dydžiai; frontonėlis – langas su savo stogeliu.'}</p></div>`;
+      else h += `<div><h2>Tipas</h2>${presetChips(p, app.curRwPreset(), 'rwpre')}${N.Isore && N.Isore.windows && N.Isore.windows.widthField ? N.Isore.windows.widthField(p, app.curRwPreset()) : ''}<p class="mu">${isFlatRoof(p) ? 'Plokščiam stogui – kupoliniai stoglangiai.' : 'Stoglangiai – VELUX tipo dydžiai; frontonėlis – langas su savo stogeliu.'}</p></div>`;
     } else h += presetBlock(app);
     h += `<div class="row"><button class="btn" data-act="tool-select">Baigti (Esc)</button></div>`;
     return h;

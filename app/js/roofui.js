@@ -351,6 +351,7 @@
   });
   wrap(A, 'panelInput', function (orig, e, live) {
     const el = e.target, id = el.id;
+    if (id === 'f-rww') { const I0 = N.Isore && N.Isore.windows, nid = I0 && I0.ensurePreset ? I0.ensurePreset(this.curRwPreset(), +el.value) : null; if (nid) { this.rwPreset = nid; this.renderPanel(); this.plan.render(); } return; }
     if (id === 'f-mlow' || id === 'f-mup' || id === 'f-mh1') { if (this.locked) return this.lockedToast(); const v0 = +el.value, MS = (this.p.roof.mansard = this.p.roof.mansard || {}); if (id === 'f-mlow') MS.low = Math.max(55, Math.min(82, v0 || 72)); else if (id === 'f-mup') MS.up = Math.max(8, Math.min(40, v0 || 18)); else { if (v0 > 0) MS.h1 = Math.min(400, v0); else delete MS.h1; } return live ? this.changedQuiet(true) : this.commit(); }
     if (id === 'f-rparap') { if (this.locked) return this.lockedToast(); const R0 = el.dataset.rt === 'main' ? this.p.roof : (this.p.roofs || []).find((r) => r.id === el.dataset.rt); if (R0) R0.parapet = Math.max(0, Math.min(120, +el.value || 0)); return live ? this.changedQuiet(true) : this.commit(); }
     if (id !== 'f-repitch' && id !== 'f-rppitch' && id !== 'f-rpov' && id !== 'f-rpdrop' && id !== 'f-rprake' && id !== 'f-rpraise') return orig.call(this, e, live);
