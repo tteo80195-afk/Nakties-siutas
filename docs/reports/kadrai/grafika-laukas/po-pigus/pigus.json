@@ -26,5 +26,14 @@
   "msBe": 1532.7,
   "msSu": 1528.3,
   "proc": -0.3
+ },
+ "debesu-seseliai": {
+  "callsBe": 79,
+  "callsSu": 79,
+  "trisBe": 145272,
+  "trisSu": 145272,
+  "msBe": 1724.3,
+  "msSu": 1603,
+  "proc": -3.2
  }
 }

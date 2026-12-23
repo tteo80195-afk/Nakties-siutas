@@ -12,6 +12,7 @@ const FEAT = [
   ['kontaktai', 'GL_KONTAKTAI_OFF', { t: [4, 0.6, 12.5], th: 0.9, ph: 1.0, r: 9 }, 12],
   ['nic', 'GL_NIEKO_OFF', { t: [6, 2.2, 9], th: 0.35, ph: 1.32, r: 14 }, 15], // triukšmo matas: vėliavėlė nieko nekeičia
   ['laukai', 'GL_LAUKAI_OFF', { t: [9, 0, -80], th: 0.25, ph: 1.5, r: 70 }, 14], // tolimi laukai prie horizonto
+  ['debesu-seseliai', 'GL_DEBESU_SESELIAI_OFF', { t: [9, 0, -80], th: 0.25, ph: 1.47, r: 70 }, 13],
   ['vidaus-ao', 'GL_VIDAUS_AO_OFF', { walk: [80, 980, -0.5] }, 14], // Žema: svetainė pirmu asmeniu
   ['namo-seselis', 'GL_NAMO_SESELIS_OFF', { t: [9, 1.5, 5.3], th: 0.7, ph: 1.2, r: 26 }, 9], // Žema (Vid. / Aukšta – tikri šešėliai)
 ];

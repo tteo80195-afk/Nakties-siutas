@@ -30767,11 +30767,17 @@ function isoMetal(color, o) {
   }
   N.GL.hooks.push((view) => { const m = view._glIao; if (!m) return; const on = view.mode === 'walk' || camInside(view); if (m.visible !== on) m.visible = on; });
 
-  /* ---------- 5) Tolimų laukų spalvų įvairovė (APLINKOS i-env „lGrass1“ žolei, N.GL_LAUKAI_OFF) ----------
+  /* ---------- 5) Tolimų laukų spalvų įvairovė ir slenkantys debesų šešėliai (APLINKOS i-env „lGrass1“ žolei; N.GL_LAUKAI_OFF, N.GL_DEBESU_SESELIAI_OFF) ----------
    * Toliau nei ~6–40 m laukai buvo vienodai šviesiai žali: pridedamos didelės (~20–50 m) dėmės – tamsesnės pievos, gelsvi nušienauti / sausi plotai.
    * Vienas papildomas tos pačios žolės tekstūros ėmimas labai mažu dažniu (pigu), 0 kvietimų. Sklypo veją (gl-lawn) dengia mano perdanga – nekeičiama. */
-  const FU = { value: 1 };
-  N.GL.hooks.push(() => { FU.value = N.GL_LAUKAI_OFF ? 0 : 1; });
+  const FU = { value: 1 }, CW = { value: new T.Vector2() }, CS = { value: 0 };
+  // debesų šešėliai laukuose: slenka su vėju; stiprumas – pagal debesuotumą ir dieną (apsiniaukus – išsklaidyta, šešėlių nėra)
+  N.GL.hooks.push((view, now) => {
+    FU.value = N.GL_LAUKAI_OFF ? 0 : 1;
+    const t = (now || 0) / 1000; CW.value.set(t * 0.05, t * 0.022);
+    const u = view.sky && view.sky.material && view.sky.material.uniforms, cl = u && u.clouds ? u.clouds.value : 0.35, nt = u && u.night ? u.night.value : 0, ov = u && u.uOvc ? u.uOvc.value : 0;
+    CS.value = N.GL_DEBESU_SESELIAI_OFF ? 0 : Math.min(1, cl * 2.6) * (1 - nt) * (1 - ov) * (view._moon ? 0 : 1);
+  });
   function fieldsPatch(view) {
     if (!view.root) return;
     const seen = new Set();
@@ -30784,13 +30790,15 @@ function isoMetal(color, o) {
         m.onBeforeCompile = function (sh, r) {
           if (ob) ob.call(this, sh, r);
           if (!sh.fragmentShader.includes('diffuseColor.rgb *= gc / 0.7;')) return;
-          sh.uniforms.uGlF = FU; sh.fragmentShader = 'uniform float uGlF;\nfloat glH(vec2 p){ p = fract(p * vec2(234.34, 435.345)); p += dot(p, p + 34.23); return fract(p.x * p.y); }\nfloat glVn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(glH(i), glH(i + vec2(1.0, 0.0)), f.x), mix(glH(i + vec2(0.0, 1.0)), glH(i + vec2(1.0, 1.0)), f.x), f.y); }\n' + sh.fragmentShader;
+          sh.uniforms.uGlF = FU; sh.uniforms.uGlCw = CW; sh.uniforms.uGlCs = CS; sh.fragmentShader = 'uniform float uGlF; uniform vec2 uGlCw; uniform float uGlCs;\nfloat glH(vec2 p){ p = fract(p * vec2(234.34, 435.345)); p += dot(p, p + 34.23); return fract(p.x * p.y); }\nfloat glVn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(glH(i), glH(i + vec2(1.0, 0.0)), f.x), mix(glH(i + vec2(0.0, 1.0)), glH(i + vec2(1.0, 1.0)), f.x), f.y); }\n' + sh.fragmentShader;
           sh.fragmentShader = sh.fragmentShader.replace('diffuseColor.rgb *= gc / 0.7;', `diffuseColor.rgb *= gc / 0.7;
           { float glF = smoothstep(6.0, 40.0, dc) * uGlF; if (glF > 0.0) {
               float glK = glVn(wp * 0.022) * 2.0 - 1.0, glS = smoothstep(0.55, 0.78, glVn(wp * 0.055 + 5.3) * 0.7 + glVn(wp * 0.16 + 1.7) * 0.3);
               vec3 glT = mix(vec3(0.8, 0.9, 0.78), vec3(1.1, 1.06, 0.86), glK * 0.5 + 0.5);
               glT = mix(glT, vec3(1.16, 1.07, 0.76), glS * 0.5);
-              diffuseColor.rgb *= mix(vec3(1.0), glT, glF * 0.8); } }`);
+              diffuseColor.rgb *= mix(vec3(1.0), glT, glF * 0.8); }
+            if (uGlCs > 0.01) { float glC = smoothstep(0.46, 0.7, glVn(wp * 0.011 + uGlCw) * 0.65 + glVn(wp * 0.033 + uGlCw * 1.7 + 3.0) * 0.35);
+              diffuseColor.rgb *= 1.0 - 0.3 * glC * uGlCs * smoothstep(12.0, 35.0, dc); } }`);
         };
         const ck = m.customProgramCacheKey; m.customProgramCacheKey = () => ck() + '+glF';
         m.needsUpdate = true;
