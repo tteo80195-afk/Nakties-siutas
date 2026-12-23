@@ -62,25 +62,25 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const area = (id) => pg.evaluate((id) => { const r = N.App.p.rooms.find((x) => x.id === id); return r ? N.G.absArea(r.pts) / 1e4 : null; }, id);
   const R = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 
-  // 2. per didelis kambarys – savininko sprendimas (kritikas 4 (2)): griežta riba – sukurti didesnio neleidžiama, iškart sumažinama iki 150 m²,
-  //    pranešime „Padalinti į du“ (pradinė forma padalinama į dalis ≤ 150 m²); vienas atšaukimo žingsnis
+  // 2. per didelis kambarys – savininko sprendimas 2026-12-23 (Aruodas 31–36, „įspėjimas vietoj draudimo“; anksčiau kritikas 4 (2) – griežta riba):
+  //    162 m² kambarys paliekamas toks, koks nubraižytas, įspėjimas su „Pataisyti“ (padalinti į dalis ≤ 150 m²); vienas atšaukimo žingsnis
   await hide();
   const nU0 = await pg.evaluate(() => N.App.hist.u.length);
   let id = await add(R(0, 0, 1300, 1250), 'living'); await wait(150);
   let t = await toast();
   const a0 = await area(id);
-  chk(a0 > 145 && a0 <= 150 && t.on && /sumažintas iki 150/.test(t.txt) && /Padalinti/.test(t.btn || ''), '162 m² kambarys – iškart sumažintas iki 150 m², pranešimas su „Padalinti“', JSON.stringify({ a0, t }));
-  chk(await pg.evaluate((n) => N.App.hist.u.length === n + 1, nU0), 'Sumažinimas – tame pačiame žingsnyje (vienas atšaukimas)');
+  chk(Math.abs(a0 - 162.5) < 0.5 && t.on && /labai didelis/.test(t.txt), '162 m² kambarys – paliekamas, įspėjimas „labai didelis“', JSON.stringify({ a0, t }));
+  chk(await pg.evaluate((n) => N.App.hist.u.length === n + 1, nU0), 'Sukūrimas – vienas atšaukimo žingsnis');
   const nU = await pg.evaluate(() => N.App.hist.u.length);
   await fixClick(); await wait(150);
   const sp = await pg.evaluate(() => N.App.p.rooms.filter((r) => r.level === 0 && r.type === 'living').map((r) => N.G.absArea(r.pts) / 1e4));
   chk(sp.length === 2 && sp.every((x) => x <= 150) && Math.abs(sp[0] + sp[1] - 162.5) < 0.5, '„Padalinti į du“ – du kambariai ≤ 150 m², kartu 162,5 m²', JSON.stringify(sp));
   chk(await pg.evaluate((n) => N.App.hist.u.length === n + 1, nU), 'Padalinimas – vienas atšaukimo žingsnis');
   await pg.evaluate(() => N.App.undo()); await wait(100);
-  chk(Math.abs((await area(id)) - a0) < 0.1, 'Atšaukus padalinimą – vėl vienas 150 m² kambarys', await area(id));
+  chk(Math.abs((await area(id)) - a0) < 0.1, 'Atšaukus padalinimą – vėl vienas 162 m² kambarys', await area(id));
   await pg.evaluate(() => { N.App.p.rooms = N.App.p.rooms.filter((r) => r.level !== 0 || r.type !== 'living'); N.App.commit(); });
 
-  // 3. garažas: 200 m² – be pranešimo, 260 m² – sumažinamas iki 250 m²
+  // 3. garažas: 200 m² – be pranešimo, 260 m² – paliekamas su įspėjimu (savininkas 2026-12-23)
   await hide();
   id = await add(R(0, 0, 2000, 1000), 'garage'); await wait(150);
   t = await toast();
@@ -89,16 +89,16 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await hide();
   id = await add(R(0, 0, 2000, 1300), 'garage'); await wait(150);
   t = await toast();
-  chk(t.on && /sumažintas iki 250/.test(t.txt) && (await area(id)) <= 250, 'Garažas 260 m² – iškart sumažintas iki 250 m², pranešimas', t.txt);
+  chk(t.on && /labai didelis/.test(t.txt) && Math.abs((await area(id)) - 260) < 0.5, 'Garažas 260 m² – paliekamas, įspėjimas', t.txt);
   await pg.evaluate((id) => { N.App.p.rooms = N.App.p.rooms.filter((r) => r.id !== id); N.App.commit(); }, id);
   await wait(1200); await hide(); // kitų modulių pranešimai (stogas) praeina
 
   // 4. per mažas kambarys – ištrinamas (tuščias)
   await hide();
-  await pg.evaluate(() => { N.App.p.rooms.push({ id: 'tiny', level: 0, type: 'storage', name: 'Mažylis', pts: [[3000, 0], [3090, 0], [3090, 100], [3000, 100]] }); N.App.commit(); }); // 0,9 m² (FABLE-B: sandėliukas leidžiamas nuo 1 m²)
+  await pg.evaluate(() => { N.App.p.rooms.push({ id: 'tiny', level: 0, type: 'storage', name: 'Mažylis', pts: [[3000, 0], [3040, 0], [3040, 50], [3000, 50]] }); N.App.commit(); }); // 0,2 m² (savininkas 2026-12-23: sandėliukas / WC nuo 0,25 m²; buvo 0,9 m² < 1 m²)
   await wait(150);
   t = await toast();
-  chk(t.on && /labai mažas|per mažas/.test(t.txt), '0,9 m² kambarys – pranešimas', t.txt); // kritika 31 L4: naujas < 2 m² nesukuriamas iškart (su paaiškinimu)
+  chk(t.on && /labai mažas|per mažas/.test(t.txt), '0,2 m² kambarys – pranešimas', t.txt); // kritika 31 L4: naujas < 2 m² nesukuriamas iškart (su paaiškinimu)
   await fixClick(); await wait(150);
   chk(await pg.evaluate(() => !N.App.p.rooms.some((r) => r.id === 'tiny')), 'Tuščias mažas kambarys ištrintas');
 

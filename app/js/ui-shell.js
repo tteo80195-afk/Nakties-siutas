@@ -538,7 +538,7 @@
       const p = A.p;
       if (!p) { el.hidden = true; return; }
       el.hidden = false;
-      const key = [p.id, p._rev || 0, N.PRICES_REV || 0, N.LANG || ''].join('|');
+      const C = N.Core || {}, key = [p.id, p._rev || 0, N.PRICES_REV || 0, N.LANG || '', (C.Price && C.Price.optsKey && C.Price.optsKey(p)) || ''].join('|'); // + priedų nustatymai (kaip N.Core.derive raktas) – juostelė nebelieka sena
       if (key === this._price.key) return;
       this._price.key = key;
       clearTimeout(this._pt);

@@ -1086,6 +1086,10 @@
   const outdoorBlock = (p) => (p.rooms || []).filter((r) => N.isOutdoor && N.isOutdoor(r) && (r.level || 0) === 0 && r.type !== 'lawn' && r.pts && r.pts.length >= 3);
   /** Nuogrinda: išorinių pirmo aukšto sienų ruožai (ne prie durų, terasų, takų, įvažiavimo). Grąžina [{ a, b, nn (į išorę), L, w }] – kiekvienas ≤ 60 cm. */
   function blindSegs(p, w0) {
+    const ck = p._rev + '|' + (w0 || 60) + '|' + (p.openings || []).length + '|' + (p.rooms || []).length; if (p._blindC && p._blindC.k === ck) return p._blindC.v;
+    const res = blindSegs0(p, w0); p._blindC = { k: ck, v: res }; return res;
+  }
+  function blindSegs0(p, w0) {
     const out = []; if (!p.levels || !N.levelGeom) return out;
     let g0, houses; try { g0 = N.levelGeom(p, 0); houses = N.levelPolys(p, 0); } catch (e) { return out; }
     if (!g0 || !houses || !houses.length) return out;
@@ -1128,6 +1132,37 @@
     if (bs == null) bs = Math.max(0.6, Math.min(W - 3.2, ps + 1.8));
     return { F, pillar: { s: ps, t: 0.3, at: F.at(ps, 0.3), u: F.r, n: F.m }, bins: { s0: bs, s1: bs + 2.6, t0: 0.5, t1: 1.5, at: F.at(bs + 1.3, 1.0) } };
   }
+
+  /* ---------- GARAŽO VARTAI ↔ ĮVAŽIAVIMAS (kritika S10): danga iki pat vartų, plotis = vartai + 0,5 m, vandens latakas prieš vartus ---------- */
+  function garageDoors(p) {
+    const out = [], g = G(); if (!N.levelGeom || !(p.levels || []).length) return out;
+    let g0; try { g0 = N.levelGeom(p, 0); } catch (e) { return out; }
+    const ee = ((p.settings && p.settings.extWall) || 40) / 2;
+    ((g0 && g0.openings) || []).forEach((at) => {
+      const o = at.o, dt = N.DOOR_TYPES && N.DOOR_TYPES[o.type]; if (!at.wall || o.kind !== 'door' || !dt || dt.style !== 'garage') return;
+      const w = at.wall, Lw = g.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], t0 = (w.t || ee * 2) / 2;
+      let n = [-u[1], u[0]]; const houses = N.levelPolys ? N.levelPolys(p, 0) : [], mp = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along];
+      if (houses.some((pg) => g.inPoly([mp[0] + n[0] * (t0 + 30), mp[1] + n[1] * (t0 + 30)], pg))) n = [-n[0], -n[1]];
+      out.push({ id: o.id, c: [mp[0] + n[0] * t0, mp[1] + n[1] * t0], u, n, W: (o.w || 250) + 50 });
+    });
+    return out;
+  }
+  /** Prideda zonas „Įvažiavimas prie garažo“ nuo vartų iki esamo įvažiavimo (jei tarp jų – pieva). Idempotentiška (zonos žymimos link:true). Grąžina pridėtų skaičių. */
+  function garageLinkApply(p) {
+    const g = G(); p.rooms = (p.rooms || []).filter((r) => !r.link); let n = 0;
+    const drv = (p.rooms || []).filter((r) => r.type === 'driveway' && (r.level || 0) === 0 && r.pts && r.pts.length >= 3 && !r.yard);
+    if (!drv.length) return 0;
+    const others = (p.rooms || []).filter((r) => N.isOutdoor && N.isOutdoor(r) && (r.level || 0) === 0 && r.type !== 'lawn' && r.pts && r.pts.length >= 3);
+    garageDoors(p).forEach((d) => {
+      let d0 = null; for (let s = 5; s <= 2500; s += 10) { const q = [d.c[0] + d.n[0] * s, d.c[1] + d.n[1] * s]; if (others.some((r) => g.inPoly(q, r.pts))) { d0 = s; break; } }
+      if (d0 == null || d0 < 30) return; // jau susijungia (arba užsiėmė kita zona) / nėra įvažiavimo kryptimi
+      const L = d0 + 40, a = [d.c[0] - d.u[0] * d.W / 2, d.c[1] - d.u[1] * d.W / 2], b = [d.c[0] + d.u[0] * d.W / 2, d.c[1] + d.u[1] * d.W / 2];
+      const pts = [a, b, [b[0] + d.n[0] * L, b[1] + d.n[1] * L], [a[0] + d.n[0] * L, a[1] + d.n[1] * L]].map((v) => [Math.round(v[0]), Math.round(v[1])]);
+      p.rooms.push({ id: N.uid('r'), level: 0, type: 'driveway', name: 'Įvažiavimas prie garažo', pts: g.area(pts) > 0 ? pts : pts.reverse(), floor: 'out-paving-dark', link: true }); n++;
+    });
+    if (n) p._rev = (p._rev || 0) + 1;
+    return n;
+  }
   /** Sąmatos eilutės „sklypo detalės“ (tos pačios, kas piešiama 3D); stats – 3D išmatuoti kiekiai (p._detailStats), jei yra. */
   function detailLines(p, X) {
     regDetPrices();
@@ -1163,6 +1198,7 @@
       const hp = (N.houseBBox && N.houseBBox(p)) || null;
       if (hc && hp) { const d = Math.hypot(hc[0] - (hp.x0 + hp.x1) / 2, hc[1] - (hp.y0 + hp.y1) / 2) / 100; add('DET-KAB-01', d + 6, 'm', 'Vartų automatikos kabelis', `atstumas iki namo ~${nf(d)} m + 6 m`); }
     }
+    if (c.rainGround && PRICE('DET-LIE-04')) garageDoors(p).forEach((d) => add('DET-LIE-04', d.W / 100 - 0.1, 'm', 'Latakas su grotelėmis prieš garažo vartus', `vartų plotis ${nf(d.W / 100 - 0.5)} m + 0,5 m`));
     if (c.rainGround && s.gate && PRICE('DET-LIE-04')) add('DET-LIE-04', (s.gateW || 440) / 100 - 0.04, 'm', 'Latakas su grotelėmis per vartų angą', `vartų plotis ${nf((s.gateW || 440) / 100)} m`);
     if (c.rainGround) {
       let pts = []; try { pts = (N.Core.facade && N.Core.facade.downpipes ? N.Core.facade.downpipes(p) : []); } catch (e) { pts = []; }
@@ -1189,5 +1225,5 @@
     return out;
   }
 
-  C.site = { DET_DEF, detCfg, blindSegs, frontDetails, detailLines, yardApply, yardClear, yardSpecOf, streetFrame, doorPoint, defaultNorth: (p) => (N.Terrain && N.Terrain.defaultNorth ? N.Terrain.defaultNorth(p) : 180), rainHarvest, rainConnect, rainDisconnect, GARLAND, fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
+  C.site = { garageDoors, garageLinkApply, DET_DEF, detCfg, blindSegs, frontDetails, detailLines, yardApply, yardClear, yardSpecOf, streetFrame, doorPoint, defaultNorth: (p) => (N.Terrain && N.Terrain.defaultNorth ? N.Terrain.defaultNorth(p) : 180), rainHarvest, rainConnect, rainDisconnect, GARLAND, fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
 })();

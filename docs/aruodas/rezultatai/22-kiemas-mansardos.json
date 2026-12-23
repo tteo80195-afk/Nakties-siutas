@@ -975,14 +975,16 @@
    "id": "L0",
    "status": "ok",
    "want": "280/30",
-   "got": "280/30"
+   "got": "280/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "260/30",
-   "got": "260/30"
+   "got": "260/30",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -1059,27 +1061,27 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rdoddhw9",
-  "r2": "r90ovv7g",
-  "r3": "r3ady0sm",
-  "r4": "roamijx8",
-  "r5": "r3boe1c7",
-  "r6": "r9nffczq",
-  "r7": "rrgh8ass",
-  "r8": "rvvdot2v",
-  "r9": "rnkqm3wd",
-  "r10": "rc38ytkn",
-  "r11": "r9ax75r1",
-  "r13": "r0bzt699",
-  "r14": "r8pter0j",
-  "r15": "rk10vedo",
-  "r16": "roa3hcgh",
-  "r17": "rvf2b8dl",
-  "r18": "rrf7bzt1",
-  "r19": "rnhh4pci",
-  "r12": "rerbm8gf"
+  "r1": "rzmwlrsp",
+  "r2": "rbn37qwg",
+  "r3": "rplb7she",
+  "r4": "rgljdzut",
+  "r5": "r01ku31c",
+  "r6": "rfh5e4d2",
+  "r7": "r7nuvy0o",
+  "r8": "rfcpfc8q",
+  "r9": "r5m8zz9e",
+  "r10": "r8cqq21w",
+  "r11": "rb3yohue",
+  "r13": "r0i9owxs",
+  "r14": "rcf69xgn",
+  "r15": "rbr7l8v2",
+  "r16": "rr1ndceh",
+  "r17": "rqy00cnm",
+  "r18": "r1gauk39",
+  "r19": "r2k7hd33",
+  "r12": "rz6yq2zs"
  },
- "sec": 359,
- "app": "0dfb638b",
- "at": "2026-12-23T21:21Z"
+ "sec": 533,
+ "app": "baa43be8",
+ "at": "2026-12-23T22:06Z"
 }

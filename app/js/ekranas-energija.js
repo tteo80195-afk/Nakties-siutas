@@ -29,7 +29,7 @@
     p = p || (A() && A().p);
     if (!p) return null;
     const U = p.utilities || {}, kW = +U.solar || 0;
-    let roof = null; try { roof = N.Core && N.Core.facade && N.Core.facade.solarModel ? N.Core.facade.solarModel(p) : null; } catch (e) { roof = null; }
+    let roof = null; try { roof = N.Core && N.Core.facade && N.Core.facade.solarModel ? N.Core.facade.solarModel(p) : null; if (roof && roof.implied) roof = null; } catch (e) { roof = null; }
     const q = clone(p); q.utilities = Object.assign({}, q.utilities, { solar: 0 }); if (q.exterior) delete q.exterior.solar; q._rev = (q._rev || 0) + 1;
     const now = en(p), base = en(q);
     const inv = kW > 0 || (roof && roof.on) ? (() => { const a = total(p), b = total(q); return a != null && b != null ? a - b : null; })() : 0;

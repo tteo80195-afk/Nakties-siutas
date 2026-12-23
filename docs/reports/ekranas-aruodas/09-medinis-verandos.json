@@ -1,0 +1,589 @@
+{
+ "id": "09-medinis-verandos",
+ "name": "Senas medinis namas: įstiklinta veranda priekyje, atvira veranda šone, pusvalminis stogas, palėpė",
+ "type": "senas medinis su verandomis",
+ "clicks": 122,
+ "log": [
+  "1. Pradžia: Tuščias lapas",
+  "2. Apkeisti 2D ir 3D (planas – didelis)",
+  "3. Esc (nieko nepažymėta – aukšto skydelis)",
+  "4. Lubų aukštis, cm = 250",
+  "5. Perdangos storis, cm = 25",
+  "6. Įrankis: room",
+  "7. Kambarys „Seklyčia“ tempiant",
+  "8. Kambarys „Virtuvė“ tempiant",
+  "9. Kambarys „Kamara“ tempiant",
+  "10. Tipas skydelyje: bedroom",
+  "11. Kambarys „Priemenė“ tempiant",
+  "12. Tipas skydelyje: hall",
+  "13. Kambarys „Miegamasis“ tempiant",
+  "14. Kambarys „Įstiklinta veranda“ tempiant",
+  "15. + aukštas (2 a.)",
+  "16. Dialogas: Prisiminti pasirinkimą (kitą kartą neklausti)",
+  "17. Dialogas: Pradėti tuščią",
+  "18. Esc (nieko nepažymėta – aukšto skydelis)",
+  "19. Lubų aukštis, cm = 230",
+  "20. Perdangos storis, cm = 25",
+  "21. Įrankis: room",
+  "22. Kambarys „Palėpė (neįrengta)“ tempiant",
+  "23. Tipas skydelyje: attic",
+  "24. Esc (baigti braižyti)",
+  "25. Aukštas 0",
+  "26. Pažymėti „Įstiklinta veranda“",
+  "27. Lubų aukštis patalpoje, cm = 230",
+  "28. Įrankis: window",
+  "29. Lango tipas (ruošinys): single",
+  "30. Savas dydis: 120×120/80 = 120×120/80",
+  "31. Langas o17 sienoje",
+  "32. Lango tipas skydelyje: band",
+  "33. Lango tipas (ruošinys): single",
+  "34. Savas dydis: 120×120/80 = 120×120/80",
+  "35. Langas o18 sienoje",
+  "36. Lango tipas skydelyje: band",
+  "37. Lango tipas (ruošinys): double",
+  "38. Savas dydis: 150×120/80 = 150×120/80",
+  "39. Langas o15 sienoje",
+  "40. Lango tipas skydelyje: band",
+  "41. Lango tipas (ruošinys): double",
+  "42. Savas dydis: 150×120/80 = 150×120/80",
+  "43. Langas o16 sienoje",
+  "44. Lango tipas skydelyje: band",
+  "45. Savas dydis: 100×120/85 = 100×120/85",
+  "46. Langas o10 sienoje",
+  "47. Langas o12 sienoje",
+  "48. Langas o13 sienoje",
+  "49. Atstumas nuo sienos pradžios, cm = 0",
+  "50. Savas dydis: 120×130/80 = 120×130/80",
+  "51. Langas o8 sienoje",
+  "52. Langas o9 sienoje",
+  "53. Lango tipas (ruošinys): single",
+  "54. Savas dydis: 60×90/110 = 60×90/110",
+  "55. Langas o14 sienoje",
+  "56. Įrankis: door",
+  "57. Durų tipas: ext-classic",
+  "58. Savas dydis: 80 = 80",
+  "59. Durys o7 sienoje",
+  "60. Savas dydis: 90 = 90",
+  "61. Durys o1 sienoje",
+  "62. Durys o2 sienoje",
+  "63. Durų tipas: int-panel",
+  "64. Savas dydis: 70 = 70",
+  "65. Durys o6 sienoje",
+  "66. Savas dydis: 80 = 80",
+  "67. Durys o3 sienoje",
+  "68. Durys o4 sienoje",
+  "69. Durys o5 sienoje",
+  "70. Aukštas 1",
+  "71. Įrankis: window",
+  "72. Savas dydis: 80×80/60 = 80×80/60",
+  "73. Langas o19 sienoje",
+  "74. Langas o20 sienoje",
+  "75. Esc",
+  "76. Esc (atžymėti – kad mažoji juosta neuždengtų kito spustelėjimo)",
+  "77. Aukštas 0",
+  "78. Įrankis: Laiptai",
+  "79. Laiptų tipas: stairs-straight",
+  "80. Padėti laiptus",
+  "81. Laiptų plotis, cm = 80",
+  "82. Laiptų ilgis, cm = 260",
+  "83. Esc",
+  "84. Aukštas 1",
+  "85. Esc (aukšto skydelis)",
+  "86. Pastogė: pusiau aukštas",
+  "87. Pastogės sienelė, cm = 40",
+  "88. Zona: Aplinka",
+  "89. Aukštas 0",
+  "90. Įrankis: Zona",
+  "91. Zona „Atvira veranda“ tempiant",
+  "92. Esc",
+  "93. Zona: Planas",
+  "94. Zona: Išorė",
+  "95. Skirtukas: Stogas",
+  "96. Nuolydis, ° = 42",
+  "97. Kraigo kryptis: across",
+  "98. Stogo galo kraštas plane",
+  "99. Kraštas: Pusvalmis",
+  "100. Stogo galo kraštas plane",
+  "101. Kraštas: Pusvalmis",
+  "102. Esc",
+  "103. Pridėti atskirą stogą",
+  "104. Pažymėti patalpą dialoge",
+  "105. Atskiro stogo tipas: shed",
+  "106. Sukurti atskirą stogą",
+  "107. Atskiro stogo nuolydis = 20",
+  "108. Atskiro stogo karnizas = 30",
+  "109. Esc (atžymėti stogą)",
+  "110. Pridėti atskirą stogą",
+  "111. Pažymėti patalpą dialoge",
+  "112. Atskiro stogo tipas: shed",
+  "113. Sukurti atskirą stogą",
+  "114. Atskiro stogo nuolydis = 15",
+  "115. Atskiro stogo karnizas = 30",
+  "116. Zona: Planas",
+  "117. Pažymėti išorinę sieną",
+  "118. Zona: Išorė",
+  "119. Architektūra (erkeris, balkonas…)",
+  "120. veranda-glazed: pusė S",
+  "121. veranda-glazed: Pridėti",
+  "122. Zona: Planas"
+ ],
+ "items": [
+  {
+   "kind": "room",
+   "id": "r1",
+   "status": "ok",
+   "name": "Seklyčia",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r2",
+   "status": "ok",
+   "name": "Virtuvė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r3",
+   "status": "ok",
+   "name": "Kamara",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r4",
+   "status": "ok",
+   "name": "Priemenė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r5",
+   "status": "ok",
+   "name": "Miegamasis",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r6",
+   "status": "ok",
+   "name": "Įstiklinta veranda",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r8",
+   "status": "ok",
+   "name": "Palėpė (neįrengta)",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "ceil-height",
+   "id": "r6",
+   "status": "ok",
+   "name": "Įstiklinta veranda",
+   "want": 230,
+   "got": 230,
+   "devCm": 0
+  },
+  {
+   "kind": "window",
+   "id": "o17",
+   "status": "ok",
+   "at": [
+    180,
+    950
+   ],
+   "devCm": 0,
+   "want": "band 120×120/80",
+   "got": "band 120×120/80",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o18",
+   "status": "ok",
+   "at": [
+    420,
+    950
+   ],
+   "devCm": 0,
+   "want": "band 120×120/80",
+   "got": "band 120×120/80",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o15",
+   "status": "ok",
+   "at": [
+    100,
+    850
+   ],
+   "devCm": 0,
+   "want": "band 150×120/80",
+   "got": "band 150×120/80",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o16",
+   "status": "ok",
+   "at": [
+    500,
+    850
+   ],
+   "devCm": 0,
+   "want": "band 150×120/80",
+   "got": "band 150×120/80",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o10",
+   "status": "ok",
+   "at": [
+    625,
+    0
+   ],
+   "devCm": 0,
+   "want": "double 100×120/85",
+   "got": "double 100×120/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o12",
+   "status": "ok",
+   "at": [
+    800,
+    625
+   ],
+   "devCm": 0,
+   "want": "double 100×120/85",
+   "got": "double 100×120/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o13",
+   "status": "ok",
+   "at": [
+    550,
+    750
+   ],
+   "devCm": 0,
+   "want": "double 100×120/85",
+   "got": "double 100×120/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o8",
+   "status": "ok",
+   "at": [
+    225,
+    0
+   ],
+   "devCm": 0,
+   "want": "double 120×130/80",
+   "got": "double 120×130/80",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o9",
+   "status": "ok",
+   "at": [
+    0,
+    250
+   ],
+   "devCm": 0,
+   "want": "double 120×130/80",
+   "got": "double 120×130/80",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o14",
+   "status": "ok",
+   "at": [
+    0,
+    625
+   ],
+   "devCm": 0,
+   "want": "single 60×90/110",
+   "got": "single 60×90/110",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o7",
+   "status": "ok",
+   "at": [
+    800,
+    200
+   ],
+   "devCm": 0,
+   "want": "ext-classic 80×210/0",
+   "got": "ext-classic 80×210/0",
+   "typeOk": true,
+   "note": "iš virtuvės į atvirą verandą"
+  },
+  {
+   "kind": "door",
+   "id": "o1",
+   "status": "ok",
+   "at": [
+    300,
+    950
+   ],
+   "devCm": 0,
+   "want": "ext-classic 90×210/0",
+   "got": "ext-classic 90×210/0",
+   "typeOk": true,
+   "note": "į verandą"
+  },
+  {
+   "kind": "door",
+   "id": "o2",
+   "status": "ok",
+   "at": [
+    200,
+    750
+   ],
+   "devCm": 0,
+   "want": "ext-classic 90×210/0",
+   "got": "ext-classic 90×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o6",
+   "status": "ok",
+   "at": [
+    625,
+    300
+   ],
+   "devCm": 0,
+   "want": "int-panel 70×210/0",
+   "got": "int-panel 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o3",
+   "status": "ok",
+   "at": [
+    150,
+    500
+   ],
+   "devCm": 0,
+   "want": "int-panel 80×210/0",
+   "got": "int-panel 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o4",
+   "status": "ok",
+   "at": [
+    300,
+    625
+   ],
+   "devCm": 0,
+   "want": "int-panel 80×210/0",
+   "got": "int-panel 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o5",
+   "status": "ok",
+   "at": [
+    450,
+    150
+   ],
+   "devCm": 0,
+   "want": "int-panel 80×210/0",
+   "got": "int-panel 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o19",
+   "status": "ok",
+   "at": [
+    0,
+    375
+   ],
+   "devCm": 0,
+   "want": "single 80×80/60",
+   "got": "single 80×80/60",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o20",
+   "status": "ok",
+   "at": [
+    800,
+    375
+   ],
+   "devCm": 0,
+   "want": "single 80×80/60",
+   "got": "single 80×80/60",
+   "typeOk": true
+  },
+  {
+   "kind": "stairs",
+   "id": "s1",
+   "status": "ok",
+   "cat": "stairs-straight",
+   "got": "stairs-straight 80×260 rot 90",
+   "want": "80×260 rot 90",
+   "devCm": 0,
+   "rotOk": true,
+   "note": "Laiptai kerta sieną ar kitą patalpą – palikti ten, kur spustelėjote. Jei tai ne pusaukščio laiptai pro angą, perkelkite juos į erdvesnę vietą arba rinkitės L ar"
+  },
+  {
+   "kind": "knee",
+   "id": "L1",
+   "status": "ok",
+   "want": 40,
+   "got": 40
+  },
+  {
+   "kind": "room",
+   "id": "r7",
+   "status": "ok",
+   "name": "Atvira veranda",
+   "outdoor": true,
+   "devCm": 0,
+   "typeOk": true,
+   "level": 0
+  },
+  {
+   "kind": "roof",
+   "id": "main",
+   "status": "ok",
+   "want": "gable 42° karnizas 50 kraigas y",
+   "got": "gable 42° karnizas 50 kraigas y"
+  },
+  {
+   "kind": "half-hip",
+   "id": "main",
+   "status": "ok",
+   "want": "2 pusvalmiai galuose",
+   "got": "pusvalmių kraštų 2 (spustelėta 2)"
+  },
+  {
+   "kind": "roof-part",
+   "id": "part1",
+   "status": "ok",
+   "want": "shed 20° ",
+   "got": "shed 20° −0"
+  },
+  {
+   "kind": "roof-part",
+   "id": "part2",
+   "status": "ok",
+   "want": "shed 15° ",
+   "got": "shed 15° −0"
+  },
+  {
+   "kind": "thick-walls",
+   "id": "ext",
+   "status": "neimanoma",
+   "want": "20 cm",
+   "why": "sienos skydelyje „Storis“ tik rodomas (laukas neredaguojamas) – išorinės sienos storis keičiasi tik su konstrukcijos tipu"
+  },
+  {
+   "kind": "veranda-glazed",
+   "id": "f1",
+   "status": "ok",
+   "want": "-×- @undefined,undefined a.undefined",
+   "got": "400×300 @300,970 a.0 (vienslaitis-aliuminis)",
+   "devCm": 0
+  },
+  {
+   "kind": "level",
+   "id": "L0",
+   "status": "ok",
+   "want": "250/25",
+   "got": "250/25"
+  },
+  {
+   "kind": "level",
+   "id": "L1",
+   "status": "ok",
+   "want": "230/25",
+   "got": "230/25"
+  }
+ ],
+ "errors": [],
+ "console": [],
+ "offset": [
+  100,
+  30
+ ],
+ "site": {
+  "x": -900,
+  "y": -700,
+  "w": 3000,
+  "d": 2400
+ },
+ "scale": 0.30466666666666664,
+ "project": {
+  "rooms": 8,
+  "openings": 19,
+  "items": 1,
+  "roofs": 2,
+  "roof": {
+   "type": "gable",
+   "pitch": 42,
+   "overhang": 50,
+   "ridge": "across",
+   "exposed": "flat"
+  },
+  "roofParts": [
+   {
+    "type": "shed",
+    "pitch": 20,
+    "overhang": 30,
+    "rooms": [
+     "Patalpa a.0"
+    ]
+   },
+   {
+    "type": "shed",
+    "pitch": 15,
+    "overhang": 30,
+    "rooms": [
+     "Terasa a.0"
+    ]
+   }
+  ],
+  "apsaugos": []
+ },
+ "idMap": {
+  "r1": "ryld536y",
+  "r2": "rkq6udit",
+  "r3": "rpz8ctte",
+  "r4": "rugjhymn",
+  "r5": "r687ixpc",
+  "r6": "rihx1teq",
+  "r8": "rbcj6hbz",
+  "r7": "rxn4dkan"
+ },
+ "sec": 101,
+ "app": "5d14dd0c",
+ "at": "2026-12-23T21:53Z"
+}

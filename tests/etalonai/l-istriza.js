@@ -138,7 +138,7 @@ const flt = arithF("/^STK-|^STD-2[01]$/.test(l.id)");
 const baseHand = prep + found + shell + roofSt + openings + facadeSt + interior + land;
 
 const rm = (id) => `A.levels.find((l) => l.li === 0).rooms.find((r) => r.id === '${id}').net`;
-const stage = (s, ex) => `E.lines.filter((l) => l.stage === '${s}' && l.tag !== 'extras'${ex ? ` && !${ex}.test(l.id)` : ''}).reduce((s, l) => s + l.t, 0)`;
+const stage = (s, ex) => `E.lines.filter((l) => l.stage === '${s}' && l.tag !== 'extras' && !${R.COMPL_SRC}.test(l.id)${ex ? ` && !${ex}.test(l.id)` : ''}).reduce((s, l) => s + l.t, 0)`;
 const q = 0.05; // kiekiai sąmatoje suapvalinti iki 0,1
 
 module.exports = {
@@ -236,7 +236,7 @@ module.exports = {
     { k: 'os-ua', label: 'Langų U·A (žiniaraštis Uw × plotas)', v: winA * winU, unit: 'W/K', get: "N.OpenSched.marks(p).types.filter((t) => t.kind === 'window').reduce((s, t) => s + t.U * t.area * t.qty, 0)", f: '9,39 × 0,9' },
     { k: 'os-ud', label: 'Lauko durų U·A (žiniaraštis)', v: aO('d1') * 1.0, unit: 'W/K', get: "N.OpenSched.marks(p).types.filter((t) => t.kind !== 'window' && t.ext).reduce((s, t) => s + t.U * t.area * t.qty, 0)", f: '2,1 × 1,0' },
     { k: 'os-sum', label: 'Angų žiniaraščio suma', v: schedCost, unit: '€', get: 'N.OpenSched.marks(p).total', f: 'langai (LAN-01 + LAN-06 + palangės LAN-07 / LAN-08 = plotis + 0,1) + durys DUR-02 + DUR-04 × 4' },
-    { k: 'os-est', label: 'Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės', v: 0, abs: 0.05, unit: '€', get: "N.OpenSched.marks(p).total - E.lines.filter((l) => /^(LAN|DUR)-/.test(l.id) && l.id !== 'LAN-15').reduce((s, l) => s + l.t, 0)", f: 'aritmetinė patikra' },
+    { k: 'os-est', label: 'Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės', v: 0, abs: 0.05, unit: '€', get: "N.OpenSched.marks(p).total - E.lines.filter((l) => /^(LAN|DUR)-/.test(l.id) && l.stage !== 'roof').reduce((s, l) => s + l.t, 0)", f: 'aritmetinė patikra' },
     // Aplinka ir pilna sąmata
     { k: 'st-land', label: 'Etapas: aplinka (numatytasis sklypas), €', v: land, unit: '€', get: stage('landscape'), f: 'tvora 104 × 20,5 + vartai 2090 + veja (720 − 99,11) × 3,5' },
     ...sumChecks(baseHand, flt),

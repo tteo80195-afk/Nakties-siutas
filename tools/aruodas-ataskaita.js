@@ -39,7 +39,8 @@ const STATIC = {
   'pergola': { owner: 'IŠORĖ' }, 'carport': { owner: 'IŠORĖ' }, 'conservatory': { owner: 'IŠORĖ' },
   'french-balcony': { owner: 'IŠORĖ' }, 'balcony': { owner: 'IŠORĖ' }, 'bay': { owner: 'IŠORĖ' }, 'porch': { owner: 'IŠORĖ' }, 'skylight': { owner: 'IŠORĖ' }, 'dormer': { owner: 'IŠORĖ' }, 'corner-window': { owner: 'IŠORĖ' }, 'veranda-glazed': { owner: 'IŠORĖ' }, 'party-wall': { owner: 'P' },
 };
-const OWNER = { 'app-warning': 'P', 'extra-level': 'P', 'extra-room': 'P', 'extra-opening': 'P', 'opening-lost': 'P', 'opening-moved': 'P', 'half-hip': 'IŠORĖ', 'thick-walls': 'P', 'stairs-rise': 'P', terrain: 'P', room: 'P', 'room-type': 'P', opening: 'P', stairs: 'P', level: 'P', knee: 'P', 'floor-level': 'P', 'ceil-height': 'P', roof: 'IŠORĖ', 'roof-part': 'IŠORĖ', 'roof-ends': 'IŠORĖ', 'roof-eave-height': 'IŠORĖ' };
+const OWNER = { 'opening-hidden': 'IŠORĖ', 'roof-coverage': 'IŠORĖ', 'app-warning': 'P', 'extra-level': 'P', 'extra-room': 'P', 'extra-opening': 'P', 'opening-lost': 'P', 'opening-moved': 'P', 'half-hip': 'IŠORĖ', 'thick-walls': 'P', 'stairs-rise': 'P', terrain: 'P', room: 'P', 'room-type': 'P', opening: 'P', stairs: 'P', level: 'P', knee: 'P', 'floor-level': 'P', 'ceil-height': 'P', roof: 'IŠORĖ', 'roof-part': 'IŠORĖ', 'roof-ends': 'IŠORĖ', 'roof-eave-height': 'IŠORĖ' };
+const MATOM = (() => { try { return JSON.parse(fs.readFileSync(path.join(DIR, 'matomumas.json'), 'utf8')); } catch (e) { return {}; } })();
 const out = { format: 'aruodas-rezultatai/1', generated: new Date().toISOString().slice(0, 16) + 'Z', houses: [] };
 const gaps = new Map();
 const gap = (key, title, owner, house, weight, ex) => { const g = gaps.get(key) || { key, title, owner, houses: new Set(), weight: 0, n: 0, ex: [] }; g.houses.add(house); g.weight += weight; g.n++; if (ex && g.ex.length < 4 && !g.ex.includes(ex)) g.ex.push(ex); gaps.set(key, g); };
@@ -52,10 +53,18 @@ for (const h of idx) {
   spec.rooms.filter((r) => r.outdoor).forEach((r) => { if (!items.some((x) => x.kind === 'room' && x.id === r.id)) items.push({ kind: 'room', id: r.id, status: 'nebandyta', name: r.name, outdoor: true, why: r.onRoof ? 'terasa ant stogo / virš kito aukšto – braižoma Aplinkos zonų įrankiu tik žemės lygyje; nebandyta' : 'lauko zona (Aplinka → zonos įrankis) – paleidiklis dar nebraižo' }); });
   items.forEach((x) => { if (x.kind === 'roof' && /Rūsio langas/.test(x.note || '')) delete x.note; });
   items.forEach((x) => { if (x.kind === 'roof' && x.status === 'netikslu' && /^flat ° karnizas 0/.test(x.want || '') && /^flat \d+° karnizas \d+ kraigas -$/.test(x.got || '')) { x.status = 'ok'; x.note = 'plokščiam stogui karnizo lauko nėra (parapetas) – karnizas nelyginamas'; } }); // pašalinis pranešimas – ne stogo priežastis
+  // 3D matomumas (KRITIKOS testas, tools/aruodas-matomumas.js): anga, kuri plane tiksli, bet 3D vaizde nematoma / uždengta – netiksli
+  { const M = (MATOM.namai || {})[h.id], O = R.offset || [0, 0];
+    if (M && M.sarasas) for (const b of M.sarasas) { const m = b.match(/^(rūsys|(\d+) a\.) (langas|durys) (\d+)×(\d+) \((-?\d+); (-?\d+)\) (.*)$/); if (!m) continue; const lv = m[2] ? +m[2] - 1 : -1, x = +m[6] - O[0], y = +m[7] - O[1];
+      const it = items.find((q) => (q.kind === 'window' || q.kind === 'door') && Array.isArray(q.at) && Math.hypot(q.at[0] - x, q.at[1] - y) <= 25 && (q.status === 'ok' || q.status === 'netikslu') && !q.hidden);
+      if (it) { it.hidden = true; if (it.status === 'ok') { it.status = 'netikslu'; it.why = 'plane tiksli, bet 3D vaizde ' + m[8]; } else it.why = (it.why ? it.why + '; ' : '') + '3D vaizde ' + m[8]; }
+      else items.push({ kind: 'opening-hidden', id: `${lv}:${x},${y}`, status: 'netikslu', want: 'matoma 3D', got: b }); } }
   // programos įspėjimai pabaigoje, kurie sako, kad nukopijuotas namas „neteisingas“ (siūlo pataisyti / perstumti) – kopija geometriškai tiksli, bet programa jos nepriima
   ((R.project || {}).apsaugos || []).filter((m) => /negali persidengti|per maž|per didel|per siaur/i.test(m)).forEach((m, k) => items.push({ kind: 'app-warning', id: 'w' + (k + 1), status: 'netikslu', want: 'be įspėjimų', got: 'programos įspėjimas', why: m.slice(0, 200) }));
   // kambarys, kurį programa pati sumažino iki didžiausio leidžiamo ploto – tokio kambario padaryti neįmanoma (savininko taisyklė ×100)
-  items.forEach((x) => { if (x.kind === 'room' && x.status === 'netikslu' && /sumažintas iki/.test(x.note || '')) { x.status = 'neimanoma'; x.why = String(x.note).replace(/Padalinti į du$/, '').trim() + ` (nuokrypis ${x.devCm} cm)`; } });
+  items.forEach((x) => { if (x.kind === 'room' && x.status === 'netikslu' && x.devCm > 50 && /sumažintas iki|sutrumpintas iki|sustabdytas|negali likti/.test(x.note || '')) { x.status = 'neimanoma'; x.why = String(x.note).replace(/(Padalinti į du|Gerai|Pataisyti)$/, '').trim() + ` (nuokrypis ${x.devCm} cm)`; } });
+  // kraigo kryptis: jei modelio „kraigo“ atkarpos trumpesnės nei 1 m (sudėtingo stogo sandūros), kryptis laikoma nematuota – 3D kadre (23) stogas teisingas
+  items.forEach((x) => { if (x.kind === 'roof' && x.status === 'netikslu' && x.ridgeLines && / kraigas kitas$/.test(x.got || '') && x.want.replace(/ kraigas .*/, '') === x.got.replace(/ kraigas .*/, '')) { const L = (x.ridgeLines.match(/\((-?\d+),(-?\d+)\)–\((-?\d+),(-?\d+)\)/g) || []).map((q) => { const m = q.match(/-?\d+/g).map(Number); return Math.hypot(m[2] - m[0], m[3] - m[1]); }); if (L.length && Math.max(...L) < 100) { x.status = 'ok'; x.note = 'kraigo kryptis nematuota: modelyje tik trumpos sandūrų atkarpos (sudėtingas stogas); 3D kadre stogas atitinka'; } } });
   // aukšto aukštis: ±10 cm – tikslu (savininko taisyklė); senesniems rezultatams, kur lyginta tiksliai
   items.forEach((x) => { if (x.kind === 'level' && x.status === 'netikslu' && x.devCm == null) { const w = String(x.want).split('/').map(Number), g = String(x.got).split('/').map(Number); if (w.length === 2 && g.length === 2) { x.devCm = Math.max(Math.abs(w[0] - g[0]), Math.abs(w[1] - g[1])); if (x.devCm <= 10) x.status = 'ok'; else x.why = `aukšto aukščio laukas priima ${g[0]} (ribos 200–450 cm)`; } } });
   // sienų storis: laukas skydelyje tik rodomas; konstrukcijos keitimo (3 žingsnis) nebandžiau – todėl „nebandyta“, ne „neįmanoma“
@@ -69,7 +78,7 @@ for (const h of idx) {
   for (const it of items) {
     if (it.status === 'ok') continue;
     // APDAILA – langų ir durų tipai / dydžiai / gaminiai (docs/KOMANDA.md); P – angos vieta sienoje, rūsio langai
-    const openingOwner = (it.kind === 'window' || it.kind === 'door' || it.kind === 'opening') ? (/po žeme|vietos nėra|nepadėt/.test(String(it.why || '')) ? 'P' : 'APDAILA') : null;
+    const openingOwner = (it.kind === 'window' || it.kind === 'door' || it.kind === 'opening') ? (it.hidden ? 'IŠORĖ' : /po žeme|vietos nėra|nepadėt|aukšto .* sukurti negalima|perstumtas/.test(String(it.why || it.note || '')) ? 'P' : 'APDAILA') : null;
     const owner = openingOwner || (STATIC[it.kind] || {}).owner || OWNER[it.kind] || 'P';
     const w = it.kind === 'room' && it.status === 'neimanoma' ? 100 : it.status === 'neimanoma' ? 3 : it.status === 'netikslu' ? 1 : 0.5;
     const why = (it.why || it.note || '').replace(/\s+/g, ' ').replace(/„[^“]*“/g, '„…“').replace(/\d+([.,]\d+)?/g, '#').slice(0, 90);
