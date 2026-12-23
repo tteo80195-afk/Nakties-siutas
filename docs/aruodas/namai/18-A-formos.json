@@ -252,7 +252,7 @@
    "level": 0,
    "cat": "stairs-straight",
    "x": 520,
-   "y": 380,
+   "y": 340,
    "rot": 0,
    "w": 70,
    "d": 280,
@@ -463,7 +463,7 @@
    "lygis": 0,
    "tipas": "stairs-straight",
    "x": 520,
-   "y": 380,
+   "y": 340,
    "rot": 0
   }
  ],
@@ -483,6 +483,14 @@
   }
  ],
  "neimanoma": [],
+ "neimanoma_kita": [
+  {
+   "kas": "knee L0: pastogės jungiklio nėra"
+  },
+  {
+   "kas": "gable-glazing f3: trikampio (frontono formos) lango iki kraigo nėra – langai stačiakampiai / arkiniai, aukštis iki 4 m"
+  }
+ ],
  "count": {
   "levels": 2,
   "rooms": 6,

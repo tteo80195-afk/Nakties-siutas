@@ -433,7 +433,7 @@
     const pth = (sp.paths && sp.paths[0]) || YD_DEF.paths[0];
     const inp = (id, lab, val, st) => `<label class="f">${lab}<input type="number" step="${st || 0.1}" id="yd-${id}" value="${val == null ? '' : val}"></label>`;
     const sides = [['S', 'Pietų'], ['N', 'Šiaurės'], ['E', 'Rytų'], ['W', 'Vakarų']];
-    return `<div class="yard-nums"><h2>Kiemas pagal matmenis</h2><p class="mu">Matmenys metrais nuo kairio sklypo kampo žiūrint iš gatvės. Gatvės riba: ${W} m. Taip galima atkartoti tikro sklypo kiemą.</p>
+    return `<div class="yard-nums"><h2>Sklypo kiemas pagal matmenis</h2><p class="mu">Matmenys metrais nuo kairio sklypo kampo žiūrint iš gatvės. Gatvės riba: ${W} m. Taip galima atkartoti tikro sklypo kiemą.</p>
       <label class="f">Gatvės pusė<select id="yd-street">${sides.map(([k, nm]) => `<option value="${k}" ${(sp.street || s.street || 'S') === k ? 'selected' : ''}>${nm}</option>`).join('')}</select></label>
       <label class="f">Tvora<select id="yd-fence">${Object.entries(N.FENCES || {}).map(([k, o]) => `<option value="${k}" ${(fen.family || s.fence || 'fence-panel') === k ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></label>
       <div class="row2">${inp('fh', 'Tvoros aukštis, m', v(fen.h, 1.5))}${inp('fstep', 'Stulpų žingsnis, m', v(fen.step, 2.5))}</div>
@@ -541,7 +541,7 @@
     if (id === 'f-snb') { site(p).neighbors = el.checked; return this.commit(); }
     if (id === 'f-swo') {
       site(p).walkout = el.checked;
-      if (el.checked) { p._rev = (p._rev || 0) + 1; const n = addWalkoutOpenings(p); if (n) this.toast('Į rūsio sieną žemoje pusėje pridėtos lauko durys' + (n > 1 ? ' ir langas' : '') + ' – juos galite perkelti ar pakeisti.'); }
+      if (el.checked) { p._rev = (p._rev || 0) + 1; this.toast(N.t ? N.t('Rūsio išėjimas įjungtas – žemoje pusėje žemė iškasta iki rūsio grindų. Lauko duris ir langus į rūsio sieną pridėkite patys (Durys / Langas).') : 'Rūsio išėjimas įjungtas – žemoje pusėje žemė iškasta iki rūsio grindų. Lauko duris ir langus į rūsio sieną pridėkite patys (Durys / Langas).'); } // Aruodas (08): neprašytų angų automatiškai nebededame (N.addWalkoutOpenings – lieka programai)
       else { const n = removeWalkoutOpenings(p); if (n) { if (this.sel && this.sel.kind === 'opening' && !p.openings.some((o) => o.id === this.sel.id)) this.sel = null; this.toast(n > 1 ? 'Pašalintos automatiškai pridėtos rūsio durys ir langas.' : 'Pašalinta automatiškai pridėta rūsio anga.'); } }
       return this.commit();
     }
@@ -670,7 +670,7 @@
       if (!old.has(z.id)) return true;
       const q = this.p.rooms.find((x) => x.id === z.id);
       if (JSON.stringify(q.pts) === JSON.stringify(old.get(z.id))) return false; // zona nekeista – kaltas namas
-      return z.area > T.zoneOverlap(before, old.get(z.id)) + 0.05; // jau dengė – blogiau neleidžiama
+      return z.area > T.zoneOverlap(before, old.get(z.id), z.level || 0) + 0.05; // jau dengė – blogiau neleidžiama
     });
     if (!mine.length) return r;
     this._zoneGuard = true;
@@ -682,7 +682,7 @@
   /** Įspėjimas zonos skydelyje, jei zona dengia namo kontūrą (pvz. namas pastumtas ant jos). */
   function zoneWarn(p, room) {
     if (!room || !N.isOutdoor(room)) return '';
-    const a = T.zoneOverlap(p, room.pts);
+    const a = T.zoneOverlap(p, room.pts, room.level || 0);
     return a > T.ZONE_OVERLAP_OK ? `<div class="warn">Ši zona dengia namo kambarius (${N.fmtN(a, 1)} m²). Lauko zona turi būti už namo kontūro – patraukite ją arba sumažinkite.</div>` : '';
   }
   T.zoneWarn = zoneWarn;

@@ -773,7 +773,7 @@
     if (!snap || snap.id !== p.id || !Array.isArray(p.items) || !N.ITEMS) return stairMsgs;
     const I = snap.I, kill = new Set();
     const rt = (N.ROOF_TYPES && p.roof && N.ROOF_TYPES[p.roof.type]) || {}, terr = rt.terrace || (p.roof && p.roof.exposed === 'terrace');
-    const inRoom = (it, x, y) => p.rooms.some((r) => okRoom(r) && r.level === (it.level || 0) && !isOut(r) && G().inPoly([x, y], r.pts));
+    const inRoom = (it, x, y) => p.rooms.some((r) => okRoom(r) && r.level === (it.level || 0) && !isOut(r) && (G().inPoly([x, y], r.pts) || edgeDist([x, y], r.pts) <= 30)); // Aruodas: centras ant sienos tarp kambarių (pusaukščio laiptai pro angą) – name
     p.items.forEach((it) => {
       if (!it || !num(it.x) || !num(it.y) || !(N.ITEMS[it.cat] || {}).stairs) return;
       const a = I.get(it.id), moved = a && (a[0] !== it.x || a[1] !== it.y);
@@ -929,7 +929,9 @@
       if (o.kind !== 'window' || o.level >= 0 || !num(o.x) || !num(o.y) || !N.levelZ) return;
       const L = N.getLevel ? N.getLevel(p, o.level) : null, z0 = N.levelZ(p, o.level), h = num(o.h) ? o.h : 120, sill = num(o.sill) ? o.sill : 0;
       let g = -45;
-      try { if (N.Terrain && N.Terrain.ground) { const v = [[60, 0], [-60, 0], [0, 60], [0, -60]].map((d) => N.Terrain.ground(p, o.x + d[0], o.y + d[1])).filter(num); if (v.length) g = Math.min(...v); } } catch (e) { /* lygus sklypas */ }
+      try { if (N.Terrain && N.Terrain.ground) { const v = [[60, 0], [-60, 0], [0, 60], [0, -60]].map((d) => N.Terrain.ground(p, o.x + d[0], o.y + d[1])).filter(num); if (v.length) g = Math.min(...v); }
+        // Aruodas (08 šlaitas): natūralus reljefas toje vietoje (2 m nuo sienos) žemiau – langas leidžiamas (aikštelė / išėjimas bus pritaikyti)
+        if (N.Terrain && N.Terrain.natural) { const v = [[200, 0], [-200, 0], [0, 200], [0, -200]].map((d) => N.Terrain.natural(p, o.x + d[0], o.y + d[1])).filter(num); if (v.length) g = Math.min(g, ...v); } } catch (e) { /* lygus sklypas */ }
       const need = g + Math.max(30, h / 2); // virš žemės – bent 30 cm ar pusė lango
       if (z0 + sill + h >= need) return;
       const s2 = Math.ceil(need - z0 - h), top = L && num(L.height) ? L.height : 250;
@@ -997,6 +999,8 @@
     const skewP = (P) => P.some((a, k) => { const b = P[(k + 1) % P.length], dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]); return dx > 2 && dy > 2; });
     const sk = tops.filter((r) => skewP(r.pts));
     if (!sk.length) return;
+    // X (Aruodas): iškilūs įstrižų sienų planai dabar dengiami šlaitiniu stogu (N.RoofGeo polyRoof) – plokščio stogo nebereikia, jei stogas dengia visą planą
+    if (N.RoofGeo && N.RoofGeo.coverageOk && N.RoofGeo.coverageOk(p)) return;
     // P (Architektūra): formos įrankiu nubrėžtos patalpos (r.shape – apvalus kambarys, erkeris…) gauna atskirą plokščią stogą,
     // pagrindinis šlaitinis stogas lieka likusiai (stačiakampei) namo daliai
     if (sk.every((r) => r.shape) && sk.length < tops.length) {
