@@ -48,6 +48,7 @@ srv.listen(0, async () => {
   const d = R.d2 || {}, by = R.by || {};
   ok(d.blind > 20, 'nuogrinda nupiešta ruožais: ' + d.blind);
   ok(d.pillar === 1 && d.bins === 3 && d.gateHW === 1, 'pašto stulpelis, 3 konteineriai, vartų įranga nupiešti');
+  ok(d.wicket === 1, 'varteliai nupiešti (rėmas, varčia, spyna)');
   ok(d.gullies >= 1 && d.wallLamps >= 1, `lietaus gaudyklės ${d.gullies}, sieniniai šviestuvai ${d.wallLamps}`);
   ok((by['DET-NUO-B'] || 0) > 5, 'sąmata: nuogrinda ' + (by['DET-NUO-B'] || 0) + ' m²');
   ok(by['DET-PD-01'] === 1 && by['DET-STU-01'] === 1 && by['DET-DOM-01'] === 1, 'sąmata: pašto dėžutė, stulpelis, domofonas po 1');

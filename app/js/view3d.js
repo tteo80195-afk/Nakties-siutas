@@ -26665,6 +26665,21 @@ function isoMetal(color, o) {
       }
     } catch (e) { console.error('vartų įranga', e); }
 
+    /* 4b) VARTELIAI (p.site.wicket): rėmas su stulpeliais, varčia, rankena, spyna, pašto angos pusėje – piešiama prieš tvorą (anga perimetro tvoroje – X / c-roof) */
+    try {
+      const wk = p.site && p.site.wicket;
+      if (wk && fd && c.gateHW !== undefined) {
+        const F = fd.F, fh = (p.site.fenceH || 150) / 100, w = (wk.w || 100) / 100, gy = ground(wk.x, wk.y), g = frame(view, wk.x, wk.y, F.n, gy), fr = dark();
+        for (const sx of [-1, 1]) box(g, fr, sx * (w / 2 + 0.05), fh / 2, 0.06, 0.1, fh + 0.05, 0.1);
+        box(g, fr, 0, fh - 0.03, 0.06, w + 0.2, 0.08, 0.08);
+        for (let i = 0; i < Math.round(w / 0.1); i++) box(g, fr, -w / 2 + 0.05 + i * 0.1, (fh - 0.12) / 2 + 0.05, 0.09, 0.025, fh - 0.2, 0.02); // lentjuostės
+        box(g, fr, 0, 0.2, 0.09, w, 0.04, 0.025); box(g, fr, 0, fh - 0.25, 0.09, w, 0.04, 0.025);
+        box(g, steel(), w / 2 - 0.12, 1.0, 0.11, 0.05, 0.14, 0.03); box(g, steel(), w / 2 - 0.12, 1.1, 0.13, 0.02, 0.1, 0.02); // spyna, rankena
+        for (const hy of [0.35, fh - 0.4]) box(g, steel(), -w / 2 + 0.03, hy, 0.1, 0.04, 0.08, 0.04); // vyriai
+        ALL.add(g); view.detail2.wicket = 1;
+      }
+    } catch (e) { console.error('varteliai', e); }
+
     /* 5) TVOROS STULPŲ APYKAKLĖS (betoninis pamatas virš žemės) */
     try {
       const fo = D.objs.find((o) => o.kind === 'fence' && o.ref === 'fence');
