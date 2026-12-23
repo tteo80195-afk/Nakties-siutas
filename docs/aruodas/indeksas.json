@@ -388,5 +388,31 @@
    "roofParts": 2,
    "features": 4
   }
+ },
+ {
+  "id": "31-mazos-patalpos",
+  "name": "Senas namas su labai mažomis patalpomis: WC 80 × 110, podėlis 60 × 110, tambūras 110 × 110, 70 cm pločio 9 m koridorius",
+  "type": "labai mažos ir siauros patalpos",
+  "count": {
+   "levels": 1,
+   "rooms": 12,
+   "openings": 22,
+   "stairs": 0,
+   "roofParts": 1,
+   "features": 0
+  }
+ },
+ {
+  "id": "32-didziosios-erdves",
+  "name": "Loftas buvusiame ceche: viena 14 × 13 m (182 m²) erdvė, garažas 4 automobiliams 104 m², 18 m ilgio sandėlis, lubos 4 m",
+  "type": "labai dideli kambariai",
+  "count": {
+   "levels": 1,
+   "rooms": 4,
+   "openings": 14,
+   "stairs": 0,
+   "roofParts": 1,
+   "features": 0
+  }
  }
 ]

@@ -39,7 +39,7 @@ const STATIC = {
   'pergola': { owner: 'IŠORĖ' }, 'carport': { owner: 'IŠORĖ' }, 'conservatory': { owner: 'IŠORĖ' },
   'french-balcony': { owner: 'IŠORĖ' }, 'balcony': { owner: 'IŠORĖ' }, 'bay': { owner: 'IŠORĖ' }, 'porch': { owner: 'IŠORĖ' }, 'skylight': { owner: 'IŠORĖ' }, 'dormer': { owner: 'IŠORĖ' }, 'corner-window': { owner: 'IŠORĖ' }, 'veranda-glazed': { owner: 'IŠORĖ' }, 'party-wall': { owner: 'P' },
 };
-const OWNER = { 'half-hip': 'IŠORĖ', 'thick-walls': 'P', 'stairs-rise': 'P', terrain: 'P', room: 'P', 'room-type': 'P', opening: 'P', stairs: 'P', level: 'P', knee: 'P', 'floor-level': 'P', 'ceil-height': 'P', roof: 'IŠORĖ', 'roof-part': 'IŠORĖ', 'roof-ends': 'IŠORĖ', 'roof-eave-height': 'IŠORĖ' };
+const OWNER = { 'extra-level': 'P', 'extra-room': 'P', 'extra-opening': 'P', 'opening-lost': 'P', 'opening-moved': 'P', 'half-hip': 'IŠORĖ', 'thick-walls': 'P', 'stairs-rise': 'P', terrain: 'P', room: 'P', 'room-type': 'P', opening: 'P', stairs: 'P', level: 'P', knee: 'P', 'floor-level': 'P', 'ceil-height': 'P', roof: 'IŠORĖ', 'roof-part': 'IŠORĖ', 'roof-ends': 'IŠORĖ', 'roof-eave-height': 'IŠORĖ' };
 const out = { format: 'aruodas-rezultatai/1', generated: new Date().toISOString().slice(0, 16) + 'Z', houses: [] };
 const gaps = new Map();
 const gap = (key, title, owner, house, weight, ex) => { const g = gaps.get(key) || { key, title, owner, houses: new Set(), weight: 0, n: 0, ex: [] }; g.houses.add(house); g.weight += weight; g.n++; if (ex && g.ex.length < 4 && !g.ex.includes(ex)) g.ex.push(ex); gaps.set(key, g); };
@@ -50,7 +50,8 @@ for (const h of idx) {
   const R = JSON.parse(fs.readFileSync(rf, 'utf8')), items = R.items.slice();
   // lauko zonos (terasos) ir ypatybės, kurių paleidiklis nebandė
   spec.rooms.filter((r) => r.outdoor).forEach((r) => { if (!items.some((x) => x.kind === 'room' && x.id === r.id)) items.push({ kind: 'room', id: r.id, status: 'nebandyta', name: r.name, outdoor: true, why: r.onRoof ? 'terasa ant stogo / virš kito aukšto – braižoma Aplinkos zonų įrankiu tik žemės lygyje; nebandyta' : 'lauko zona (Aplinka → zonos įrankis) – paleidiklis dar nebraižo' }); });
-  items.forEach((x) => { if (x.kind === 'roof' && /Rūsio langas/.test(x.note || '')) delete x.note; }); // pašalinis pranešimas – ne stogo priežastis
+  items.forEach((x) => { if (x.kind === 'roof' && /Rūsio langas/.test(x.note || '')) delete x.note; });
+  items.forEach((x) => { if (x.kind === 'roof' && x.status === 'netikslu' && /^flat ° karnizas 0/.test(x.want || '') && /^flat \d+° karnizas \d+ kraigas -$/.test(x.got || '')) { x.status = 'ok'; x.note = 'plokščiam stogui karnizo lauko nėra (parapetas) – karnizas nelyginamas'; } }); // pašalinis pranešimas – ne stogo priežastis
   // sienų storis: laukas skydelyje tik rodomas; konstrukcijos keitimo (3 žingsnis) nebandžiau – todėl „nebandyta“, ne „neįmanoma“
   items.forEach((x) => { if (x.kind === 'thick-walls' && x.status === 'neimanoma' && /tik rodomas/.test(x.why || '')) { x.status = 'nebandyta'; x.why = 'sienos skydelyje „Storis“ tik rodomas (laukas neredaguojamas); storis priklauso nuo sienų konstrukcijos, kurios keitimo (3 žingsnis) nebandžiau'; } });
   spec.features.forEach((f) => { if (f.asRoom) return; if (items.some((x) => x.id === f.id && x.kind === f.kind)) return; if ((f.kind === 'half-hip' || f.kind === 'thick-walls') && items.some((x) => x.kind === f.kind)) return; const s = STATIC[f.kind] || { status: 'nebandyta', why: 'paleidiklis šios ypatybės nebando' }; if (s.skip) return; items.push({ kind: f.kind, id: f.id, status: s.status || 'nebandyta', why: s.why, static: true }); });

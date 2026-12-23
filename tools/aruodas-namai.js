@@ -739,6 +739,34 @@ house('30-dvarelis-portikas', 'Dvaro tipo namas: simetriškas 18 × 10 m planas,
   a.feat('risalit', { room: 'Salė', depth: 150 }); a.feat('enfilade', { doors: 2 });
 });
 
+/* ===================== 31–32: papildomi ribiniai atvejai (neįmanomų kambarių paieška: labai maži / siauri ir labai dideli kambariai) ===================== */
+
+/* 31 – LABAI MAŽOS IR SIAUROS PATALPOS: seno namo WC 0,88 m², podėlis 0,66 m², koridoriai 70–75 cm pločio */
+house('31-mazos-patalpos', 'Senas namas su labai mažomis patalpomis: WC 80 × 110, podėlis 60 × 110, tambūras 110 × 110, 70 cm pločio 9 m koridorius', 'labai mažos ir siauros patalpos',
+  ['WC 0,88 m² ir podėlis 0,66 m² (mažiau nei 1 m²)', 'koridoriai 70 ir 75 cm pločio', 'sandėliukas 90 cm pločio', 'durys 50–60 cm, langeliai 40 × 40', 'keturios patalpos vienoje 4 m eilėje'], (a) => {
+  a.level(0, 250, 25);
+  a.room(0, 'living', 'Kambarys', [0, 0, 500, 400]); a.room(0, 'hall', 'Tambūras', [500, 0, 110, 110]); a.room(0, 'wc', 'WC', [610, 0, 80, 110]); a.room(0, 'storage', 'Podėlis', [690, 0, 60, 110]); a.room(0, 'bath', 'Dušas', [750, 0, 150, 110]);
+  a.room(0, 'corridor', 'Koridoriukas', [500, 110, 400, 75]); a.room(0, 'kitchen', 'Virtuvėlė', [500, 185, 170, 215]); a.room(0, 'bedroom', 'Miegamoji niša', [670, 185, 230, 215]);
+  a.room(0, 'corridor', 'Siauras koridorius', [0, 400, 900, 70]); a.room(0, 'bedroom', 'Miegamasis', [0, 470, 450, 230]); a.room(0, 'storage', 'Sandėliukas', [450, 470, 90, 230]); a.room(0, 'office', 'Kabinetas', [540, 470, 360, 230]);
+  a.door(0, 555, 0, 70, 'ext-classic', { h: 195 }); a.door(0, 555, 110, 70, 'int-panel'); a.door(0, 650, 110, 60, 'int-panel'); a.door(0, 720, 110, 50, 'int-panel'); a.door(0, 825, 110, 60, 'int-panel');
+  a.door(0, 585, 185, 70, 'int-panel'); a.door(0, 785, 185, 70, 'int-panel'); a.door(0, 500, 55, 70, 'int-panel'); a.door(0, 500, 290, 100, 'opening');
+  a.door(0, 250, 400, 80, 'int-panel'); a.door(0, 225, 470, 70, 'int-panel'); a.door(0, 495, 470, 60, 'int-panel'); a.door(0, 720, 470, 70, 'int-panel');
+  a.win(0, 0, 200, 150, 140, 85, 'double'); a.win(0, 250, 0, 150, 140, 85, 'double'); a.win(0, 650, 0, 40, 40, 160, 'single'); a.win(0, 825, 0, 50, 50, 150, 'single'); a.win(0, 900, 290, 100, 140, 85, 'single');
+  a.win(0, 225, 700, 120, 140, 85, 'double'); a.win(0, 720, 700, 150, 140, 85, 'double'); a.win(0, 900, 585, 90, 140, 85, 'single'); a.win(0, 0, 435, 40, 60, 120, 'single');
+  a.roof({ type: 'gable', pitch: 35, overhang: 40, ridge: 'x' });
+});
+
+/* 32 – LABAI DIDELĖS ERDVĖS: 182 m² loftas, 104 m² garažas 4 automobiliams, 18 m ilgio sandėlis, lubos 4 m */
+house('32-didziosios-erdves', 'Loftas buvusiame ceche: viena 14 × 13 m (182 m²) erdvė, garažas 4 automobiliams 104 m², 18 m ilgio sandėlis, lubos 4 m', 'labai dideli kambariai',
+  ['vienas kambarys 182 m² (be vidinių sienų)', 'garažas 104 m² su dvejais 3 × 3 m vartais', 'sandėlis 18 × 3 m', 'lubos 400 cm', 'vitrinos 4 × 3 m'], (a) => {
+  a.level(0, 400, 35); a.site({ w: 4200, d: 3600 });
+  a.room(0, 'living', 'Loftas', [0, 0, 1400, 1300]); a.room(0, 'garage', 'Garažas 4 automobiliams', [1400, 0, 800, 1300]); a.room(0, 'storage', 'Sandėlis', [0, 1300, 1800, 300]); a.room(0, 'tech', 'Katilinė', [1800, 1300, 400, 300]);
+  a.door(0, 700, 0, 180, 'ext-glass'); a.door(0, 1650, 0, 300, 'garage', { h: 300 }); a.door(0, 2000, 0, 300, 'garage', { h: 300 }); a.door(0, 1400, 650, 90, 'int-flat'); a.door(0, 700, 1300, 100, 'int-flat'); a.door(0, 2000, 1300, 80, 'int-flat');
+  a.win(0, 0, 325, 400, 300, 0, 'vitrina'); a.win(0, 0, 975, 400, 300, 0, 'vitrina'); a.win(0, 300, 0, 300, 230, 0, 'hst'); a.win(0, 1100, 0, 300, 230, 0, 'hst');
+  a.win(0, 500, 1600, 300, 60, 200, 'band'); a.win(0, 1300, 1600, 300, 60, 200, 'band'); a.win(0, 2000, 1600, 60, 60, 150, 'single'); a.win(0, 2200, 650, 300, 60, 250, 'band');
+  a.roof({ type: 'flat', overhang: 0, parapet: 45 });
+});
+
 /* ---------- patikra: kambariai nesidengia, angos guli ant kambarių kraštinių, laiptai – kambaryje ---------- */
 const inPoly = (q, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < ((b[0] - a[0]) * (q[1] - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 const segD = (q, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2)); return { d: Math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dy * t), t, L: Math.sqrt(L2) }; };

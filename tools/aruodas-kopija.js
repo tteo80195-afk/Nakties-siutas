@@ -204,6 +204,7 @@ async function copyHouse(b, spec) {
     // ---- angos ----
     const presets = await st(() => N.WIN_PRESETS.map((q, i) => ({ i, style: q.style, w: q.w, h: q.h, sill: q.sill })));
     const opsNow = () => st(() => N.App.p.openings.map((o) => ({ id: o.id, level: o.level, kind: o.kind, type: o.type, style: o.style, x: o.x, y: o.y, w: o.w, h: o.h, sill: o.sill || 0 })));
+    const opMap = {}; // spec angos id → programos angos id
     const cuSet = async (w, h, sill, win) => { // „Savas lango / durų dydis“ įrankio skydelyje: kiekviena nauja anga iškart tokio dydžio
       if (!(await vis('#f-ekcw'))) return false;
       const rd = () => st(() => { const v = (id) => { const e = document.querySelector(id); return e ? e.value : null; }; return { w: +v('#f-ekcw') || 0, h: +v('#f-ekch') || 0, s: v('#f-ekcs') }; });
@@ -243,7 +244,7 @@ async function copyHouse(b, spec) {
           const placeMsg = await toast();
           let now = await opsNow(), nw = now.filter((x) => !before.includes(x.id));
           if (!nw.length) { item('opening', o.id, 'neimanoma', { kind: o.kind, at: [o.x, o.y], why: 'anga nepadėta' + ((await toast()) ? ': ' + (await toast()) : '') }); continue; }
-          let me = nw[0];
+          let me = nw[0]; opMap[o.id] = me.id; if (nw.length > 1) H.errors.push(`padėjus angą ${o.id} atsirado ${nw.length} angos (viena neprašyta)`);
           const dev = (m) => Math.max(Math.hypot(m.x - q[0], m.y - q[1]), Math.abs(m.w - o.w), Math.abs(m.h - o.h), Math.abs((m.sill || 0) - (o.sill || 0)));
           const typeBad = (m) => (o.kind === 'door' ? m.type !== o.type : m.style !== o.style);
           if (dev(me) > TOL || typeBad(me)) {
@@ -275,12 +276,14 @@ async function copyHouse(b, spec) {
     for (const s of spec.stairs) {
       try {
         if ((await st(() => N.App.level)) !== s.level) await click(`[data-lv="${s.level}"]`, `Aukštas ${s.level}`, { wait: 500 });
+        const lvBefore = await st(() => N.App.p.levels.map((l) => l.idx + ':' + N.App.p.rooms.filter((r) => r.level === l.idx).length).join(' '));
         const before = await st(() => N.App.p.items.map((i) => i.id));
         await click('#dock [data-tool="stairs"]', 'Įrankis: Laiptai', { wait: 500 });
         await click(`[data-cat="${s.cat}"]`, 'Laiptų tipas: ' + s.cat, { wait: 400 });
         await clickAt(W([s.x, s.y]), 'Padėti laiptus');
         let me = await st((b) => { const it = N.App.p.items.find((i) => !b.includes(i.id) && (N.ITEMS[i.cat] || {}).stairs); if (!it) return null; const d = N.itemDims(it); return { id: it.id, cat: it.cat, x: it.x, y: it.y, rot: it.rot || 0, w: d.w, d: d.d, level: it.level }; }, before);
         if (!me) { item('stairs', s.id, 'neimanoma', { cat: s.cat, why: 'laiptai nepadėti' + ((await toast()) ? ': ' + (await toast()) : '') }); await pg.keyboard.press('Escape'); continue; }
+        { const lvAfter = await st(() => N.App.p.levels.map((l) => l.idx + ':' + N.App.p.rooms.filter((r) => r.level === l.idx).length).join(' ')); if (lvAfter !== lvBefore) H.errors.push(`padėjus laiptus ${s.id} (${s.cat}, aukštas ${s.level}) pasikeitė aukštai / kambarių skaičius: ${lvBefore} → ${lvAfter}` + ((await toast()) ? ' („' + (await toast()).slice(0, 120) + '“)' : '')); }
         // ką tik padėti laiptai lieka pažymėti – taisoma iš karto; Esc tik jei pažymėti neliko (įrankis dar aktyvus)
         if ((await st(() => (N.App.sel || {}).id)) !== me.id) await key('Escape', 'Esc');
         // posūkis: mygtukas „Pasukti“ (90° žingsniais)
@@ -376,6 +379,9 @@ async function copyHouse(b, spec) {
         await pg.mouse.dblclick(pt[0], pt[1]); act('Dukart spustelėti stogą 3D vaizde (pažymėti)' + (fi ? ` – ${fi + 1} šlaitas` : '')); await pause(800);
         if (await vis(probe)) return true;
       }
+      // antras bandymas: atnaujinti vaizdą (Planas → Išorė) ir vėl spustelėti stogo šlaitus – kitas elementas (pvz. ką tik pridėtas prieangis) gali užstoti
+      await click('[data-step="plan"]', 'Zona: Planas (atnaujinti vaizdą)', { optional: true, wait: 600 }); await click('[data-step="out"]', 'Zona: Išorė', { optional: true, wait: 1800 });
+      for (let fi = 0; fi < 6; fi++) { const pt = await roofPt(fi); if (!pt) continue; await pg.mouse.dblclick(pt[0], pt[1]); act(`Dukart spustelėti stogą 3D vaizde (pažymėti) – ${fi + 1} šlaitas, 2 bandymas`); await pause(900); if (await vis(probe)) return true; }
       return false;
     };
     const openDetails = async (fieldSel, label) => { // uždaryto <details> turinys turi matmenis, bet nematomas – tikrinamas pats details.open
@@ -415,15 +421,17 @@ async function copyHouse(b, spec) {
         let mansNote = '';
         if (R.type === 'mansard' && (R.pitch > 60 || R.upperPitch != null)) {
           try {
-            if (await roofPanel('[data-act="mansard-var"]')) {
+            await pause(1500); // 3D vaizdas po stogo tipo keitimo persibraižo
+            if ((await roofPanel('[data-act="mansard-var"]')) || ((await pause(1500)), await roofPanel('[data-act="mansard-var"]'))) {
               const vs = await st(() => N.Isore.roofs.mansardVariants.map((v) => ({ id: v.id, low: v.low, up: v.up, name: v.name })));
               const R0 = { low: R.pitch, up: R.upperPitch != null ? R.upperPitch : 25 }, best = vs.slice().sort((a, b) => Math.abs(a.low - R0.low) + Math.abs(a.up - R0.up) - (Math.abs(b.low - R0.low) + Math.abs(b.up - R0.up)))[0];
               if (best && (await vis(`[data-act="mansard-var"][data-id="${best.id}"]`))) { await click(`[data-act="mansard-var"][data-id="${best.id}"]`, 'Mansardos variantas: ' + best.name, { wait: 800 }); const m2 = await st(() => N.App.p.roof.mansard || null); mansNote = m2 ? `mansardos variantas: apatinis ${m2.low}°, viršutinis ${m2.up}° (norėta ${R.pitch}° / ${R.upperPitch != null ? R.upperPitch : '-'}°); laisvų nuolydžio laukų nėra – tik ${vs.length} variantų` : ''; H.mans = m2; }
             }
+            else mansNote = 'mansardos variantų valdiklio nepasiekiau: ' + (await st(() => { const e = document.querySelector('[data-act="mansard-var"]'); return `pažymėta ${JSON.stringify(N.App.sel)}, valdiklis ${e ? 'yra' + (e.offsetParent ? ', matomas' : ', nematomas') : 'nėra'}`; }));
           } catch (e) { mansNote = 'mansardos varianto parinkti nepavyko: ' + e.message.slice(0, 100); }
         }
         const g3 = await st(() => { const r = N.App.p.roof; return { type: r.type, pitch: r.mansard && r.mansard.low ? r.mansard.low : r.pitch, overhang: r.overhang }; });
-        const ok = g3.type === R.type && (R.pitch == null || Math.abs(g3.pitch - R.pitch) <= 1) && (R.overhang == null || Math.abs((g3.overhang || 0) - R.overhang) <= TOL);
+        const ok = g3.type === R.type && (R.pitch == null || Math.abs(g3.pitch - R.pitch) <= 1) && (R.overhang == null || /^(flat|terrace)$/.test(R.type) || Math.abs((g3.overhang || 0) - R.overhang) <= TOL); // plokščiam stogui karnizo lauko nėra (parapetas) – nelyginama
         const rdDbg = await st(() => { try { const mr = N.RoofGeo.model(N.App.p).roofs.find((x) => x.id === 'main'); return (mr.lines.ridge || []).map((r) => `(${Math.round(r.a[0])},${Math.round(r.a[1])})–(${Math.round(r.b[0])},${Math.round(r.b[1])})`).join(' ') + ' ridge=' + (N.App.p.roof.ridge || 'auto'); } catch (e) { return 'modelio klaida: ' + e.message; } });
         item('roof', 'main', ok && ridgeOk ? 'ok' : 'netikslu', { ridgeLines: ridgeOk ? undefined : rdDbg, want: `${R.type} ${R.pitch || ''}° karnizas ${R.overhang || 0} kraigas ${R.ridge || '-'}`, got: `${g3.type} ${g3.pitch}° karnizas ${g3.overhang} kraigas ${ridgeOk ? R.ridge || '-' : 'kitas'}`, note: ridgeNote || mansNote || (/stog|kraig/i.test(await toast()) && !/Rūsio/.test(await toast()) ? await toast() : undefined), why: ok ? undefined : (g3.pitch !== R.pitch && R.pitch ? 'nuolydžio ribos: ' + (H.errors.filter((e) => /slankiklis/.test(e)).slice(-1)[0] || 'laukas vertę pakeitė') : undefined) });
         if (R.ends === 'half-hip') { // pusvalminis: stogo galų kraštai plane (Išorė) → režimas „Pusvalmis“
@@ -679,6 +687,17 @@ async function copyHouse(b, spec) {
     }
     // ---- aukštų suvestinė ----
     for (const L of spec.levels) { const g = await st((li) => { const l = N.getLevel(N.App.p, li); return l ? { h: l.height, s: l.slab } : null; }, L.idx); item('level', 'L' + L.idx, !g ? 'neimanoma' : g.h === L.height && g.s === L.slab ? 'ok' : 'netikslu', { want: `${L.height}/${L.slab}`, got: g ? `${g.h}/${g.s}` : '' }); }
+    // ---- ko neprašyta: programos pačios pridėti aukštai / kambariai (pvz. padėjus laiptus viršutiniame aukšte) ----
+    { const extra = await st(([lv, ids]) => { const p = N.App.p, out = []; (p.levels || []).forEach((l) => { const rs = p.rooms.filter((r) => r.level === l.idx); if (!lv.includes(l.idx) && rs.length) out.push({ kind: 'extra-level', id: 'L' + l.idx, got: `neprašytas aukštas ${l.idx}: kambarių ${rs.length}, ${(rs.reduce((t, r) => t + Math.abs(r.pts.reduce((q, a, k) => q + a[0] * r.pts[(k + 1) % r.pts.length][1] - r.pts[(k + 1) % r.pts.length][0] * a[1], 0)) / 2, 0) / 1e4).toFixed(1)} m²` }); }); p.rooms.filter((r) => lv.includes(r.level) && !ids.includes(r.id)).forEach((r) => out.push({ kind: 'extra-room', id: r.id, got: `neprašytas kambarys ${r.level} a.: ${r.name || r.type}, ${(Math.abs(r.pts.reduce((q, a, k) => q + a[0] * r.pts[(k + 1) % r.pts.length][1] - r.pts[(k + 1) % r.pts.length][0] * a[1], 0)) / 2e4).toFixed(1)} m²` })); return out; }, [spec.levels.map((l) => l.idx), Object.values(idMap)]);
+      extra.forEach((e) => item(e.kind, e.id, 'netikslu', { want: 'specifikacijoje nėra', got: e.got, why: 'programa pridėjo pati – kopija turi daugiau, nei originalas' })); }
+    // ---- angos pabaigoje: ar visos padėtos angos išliko savo vietoje ir ar nėra neprašytų (pvz. balkono durų, kurias prideda programa) ----
+    { const fin = await st(() => N.App.p.openings.map((o) => ({ id: o.id, level: o.level, kind: o.kind, x: Math.round(o.x), y: Math.round(o.y), w: o.w, h: o.h, auto: o.auto || '' })));
+      for (const o of spec.openings) { const id = opMap[o.id]; if (!id) continue; const m = fin.find((x) => x.id === id), q = W([o.x, o.y]); const was = H.items.find((x) => (x.kind === 'window' || x.kind === 'door') && x.id === o.id);
+        if (!m) item('opening-lost', o.id, 'netikslu', { want: `${o.kind} ${o.w}×${o.h} @${o.x},${o.y}`, got: 'pabaigoje angos nebėra (pašalino vėlesnis veiksmas)' });
+        else if (was && was.status === 'ok' && (Math.hypot(m.x - q[0], m.y - q[1]) > TOL || Math.abs(m.w - o.w) > TOL || Math.abs(m.h - o.h) > TOL)) item('opening-moved', o.id, 'netikslu', { want: `${o.w}×${o.h} @${o.x},${o.y}`, got: `${m.w}×${m.h} @${m.x - O[0]},${m.y - O[1]}`, devCm: Math.round(Math.max(Math.hypot(m.x - q[0], m.y - q[1]), Math.abs(m.w - o.w), Math.abs(m.h - o.h))), why: 'anga pasikeitė po vėlesnių veiksmų' }); }
+      const mine = Object.values(opMap), balc = spec.features.filter((f) => f.kind === 'balcony' || f.kind === 'french-balcony').length;
+      const ext = fin.filter((x) => !mine.includes(x.id));
+      ext.forEach((x) => item('extra-opening', x.id, 'netikslu', { want: 'specifikacijoje nėra', got: `neprašyta anga ${x.level} a.: ${x.kind} ${x.w}×${x.h} @${x.x - O[0]},${x.y - O[1]}${x.auto ? ' (auto: ' + x.auto + ')' : ''}`, why: 'programa pridėjo pati' + (balc ? ' (name yra balkonas – galbūt balkono durys)' : '') })); }
     // ---- galutinė kambarių patikra (kiti veiksmai galėjo juos pakeisti) ----
     const fin = await roomsNow();
     for (const it of H.items.filter((x) => x.kind === 'room' && x.status !== 'neimanoma' && x.status !== 'nebandyta')) {

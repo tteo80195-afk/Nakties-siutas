@@ -1058,7 +1058,14 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
- "neimanoma_kita": [],
+ "neimanoma_kita": [
+  {
+   "kas": "skylight f2: stogo langas nepadėtas: Spustelėkite ant namo stogo – viršutinio aukšto ribose."
+  },
+  {
+   "kas": "knee L1: pastogės jungiklio nėra"
+  }
+ ],
  "count": {
   "levels": 3,
   "rooms": 15,
