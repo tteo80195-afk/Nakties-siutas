@@ -1,6 +1,6 @@
 # Techninė patalpa, skalbykla, radiatoriai, garažas
 
-Šablonų: 43; techninių patalpų: 40; skalbyklų: 30; automobilių garažuose: 6; langų (emit = rad): 80
+Šablonų: 43; techninių patalpų: 40; skalbyklų: 30; automobilių garažuose: 7; langų (emit = rad): 80
 
 | Patikra | Pažeidimų |
 |---|---|

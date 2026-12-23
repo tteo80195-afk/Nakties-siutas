@@ -1,4 +1,4 @@
-# Autofurnish kokybė (38 šablonai, 3156 baldų)
+# Autofurnish kokybė (38 šablonai, 3356 baldų)
 
 | Patikra | Pažeidimų |
 |---|---|
