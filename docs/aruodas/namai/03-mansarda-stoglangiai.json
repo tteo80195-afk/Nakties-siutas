@@ -526,12 +526,12 @@
    "id": "s1",
    "level": 0,
    "cat": "stairs-u-winder",
-   "x": 110,
+   "x": 125,
    "y": 700,
    "rot": 0,
    "w": 200,
    "d": 230,
-   "note": "U laiptai su pasukamomis pakopomis hole"
+   "note": "U laiptai su pasukamomis pakopomis hole, prie vakarinės sienos"
   }
  ],
  "roof": {
@@ -962,7 +962,7 @@
   {
    "lygis": 0,
    "tipas": "stairs-u-winder",
-   "x": 110,
+   "x": 125,
    "y": 700,
    "rot": 0
   }
@@ -983,6 +983,7 @@
   }
  ],
  "neimanoma": [],
+ "neimanoma_kita": [],
  "count": {
   "levels": 2,
   "rooms": 13,
