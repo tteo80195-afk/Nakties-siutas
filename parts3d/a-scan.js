@@ -93,7 +93,7 @@
     const S = SCAN_TILE_SRC, R = rng(hashStr('scanTiles' + td.join('x')));
     const cells = [];
     for (let i = 0; i < g[0] * g[1]; i++) cells.push([Math.floor(R() * S.cells), Math.floor(R() * S.cells)]);
-    const mk = (im, bg, bevel) => {
+    const mk = (im, bg, bevel, jitter) => {
       const c = makeCanvas(CW);
       c.width = CW; c.height = CH;
       const x = c.getContext('2d', { willReadFrequently: true });
@@ -105,6 +105,7 @@
         // kritika: stačiakampė plytelė (30×60, 60×120) – skenuoto langelio išpjova to paties santykio (ne ištempta kvadrato forma)
         const rt = td[0] / td[1], sw = rt >= 1 ? S.size : S.size * rt, sh = rt >= 1 ? S.size / rt : S.size;
         x.drawImage(im, cx * S.pitch + S.inset, cy * S.pitch + S.inset, sw, sh, x0, y0, x1 - x0, y1 - y0);
+        if (jitter) { const jv = (R() - 0.5) * 0.07; x.fillStyle = jv > 0 ? `rgba(255,255,255,${jv})` : `rgba(0,0,0,${-jv})`; x.fillRect(x0, y0, x1 - x0, y1 - y0); } // glazūros tono skirtumai tarp plytelių (±3,5 %)
         if (bevel) {
           // nuožulnūs plytelių kraštai (~1,5 mm) normalių žemėlapyje; drobės viršus = tekstūros +v
           const bx = Math.max(1, 1.5 * ppx), by = Math.max(1, 1.5 * ppy);
@@ -117,7 +118,7 @@
       return c;
     };
     // siūlės spalva – iš skenuotos tekstūros siūlių (vidutinė), kad santykinis atspalvis liktų teisingas
-    const color = mk(a.color, `rgb(${a.grout.join(',')})`, false);
+    const color = mk(a.color, `rgb(${a.grout.join(',')})`, false, true);
     const normal = mk(a.normal, 'rgb(128,128,255)', true);
     const rough = mk(a.rough, `rgb(${S.groutRough},${S.groutRough},${S.groutRough})`, false);
     // vidurkis – iš sudėtos tekstūros (didelėse plytelėse siūlių dalis mažesnė)
