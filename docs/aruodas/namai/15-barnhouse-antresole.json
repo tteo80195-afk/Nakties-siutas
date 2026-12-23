@@ -29,7 +29,7 @@
   {
    "id": "r1",
    "level": 0,
-   "type": "living",
+   "type": "kitchen",
    "name": "Svetainė-virtuvė (iki kraigo)",
    "pts": [
     [0, 0],
@@ -391,7 +391,7 @@
  "kambariai": [
   {
    "lygis": 0,
-   "tipas": "living",
+   "tipas": "kitchen",
    "pavadinimas": "Svetainė-virtuvė (iki kraigo)",
    "kontur": [
     [0, 0],
