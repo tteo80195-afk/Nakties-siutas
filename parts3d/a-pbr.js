@@ -65,7 +65,7 @@
         const end = idx === cuts.length ? cuts[0] + 1 : cuts[idx];
         const pid = ph2(row, Math.round(fract(start) * 997), seed);
         const along = (u - start) * 3.1 + pid * 17;
-        o.m = 1 + (pid - 0.5) * 0.17;
+        o.m = 1 + (pid - 0.5) * 0.23;
         o.hs = (ph2(row, Math.round(fract(start) * 997), seed + 1) - 0.5) * 1.6;
         o.h = 0.8; o.r = 0;
         woodGrain(o, along, lv + pid * 3, (pid * 1e4) | 0, strength);
@@ -196,6 +196,19 @@
           o.m *= 1 - vein * 0.28 - vein2 * 0.12;
           o.m += (pf(u, v, 6, 6, 3, seed + 4) - 0.5) * 0.06;
         }
+        if (spec.terrazzo) { // teraco drožlės: skirtingų tonų nelygios dėmės ~ 3–14 mm, periodiškai pagal plytelių langelį
+          const WU = nu * tw, WV = nv * th, cs = 11, ncx = Math.max(4, Math.round(WU / cs)), ncy = Math.max(4, Math.round(WV / cs)), gx = u * ncx, gy = v * ncy, cx = Math.floor(gx), cy = Math.floor(gy);
+          let chip = 0, tone = 1;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const ix = mod(cx + dx, ncx), iy = mod(cy + dy, ncy), h1 = ph2(ix, iy, seed + 21);
+            if (h1 > 0.62) continue;
+            const px = cx + dx + 0.2 + 0.6 * ph2(ix, iy, seed + 22), py = cy + dy + 0.2 + 0.6 * ph2(ix, iy, seed + 23), rr = 0.16 + 0.34 * ph2(ix, iy, seed + 24), ex = (gx - px) * 1, ey = (gy - py) * (0.7 + 0.6 * ph2(ix, iy, seed + 25));
+            const d2 = Math.hypot(ex, ey);
+            if (d2 < rr) { chip = 1; const q = ph2(ix, iy, seed + 26); tone = q < 0.25 ? 0.45 : q < 0.5 ? 0.72 : q < 0.8 ? 1.12 : 1.22; }
+          }
+          if (chip) o.m *= tone;
+        }
+        if (spec.travertine) o.m += (pn(u * 5, v * 70, 5, 70, seed + 31) - 0.5) * 0.09 + (pf(u, v, 3, 3, 3, seed + 32) - 0.5) * 0.08 - (ph2(Math.floor(u * 140), Math.floor(v * 90), seed + 33) < 0.012 ? 0.1 : 0);
         o.k = 1 - body;
         o.h = bev * (0.85 + 0.15 * pn(u * 40, v * 40, 40, 40, seed + 5)) - (1 - body) * 0.3;
         o.r = (1 - body) * 0.65;
@@ -280,7 +293,7 @@
         const cu = u / bw + off, col = Math.floor(cu), lu = cu - col;
         const dpx = Math.min(lu * bw * S, (1 - lu) * bw * S, lv * bh * S, (1 - lv) * bh * S);
         const g = mortarPx / 2;
-        const body = sstep(g, g + 1.5, dpx);
+        const body = sstep(g, g + (glaze ? 0.7 : 1.5), dpx);
         const bid = ph2(((col % cols) + cols) % cols, row % rows, seed);
         const sp = pn(u * 180, v * 180, 180, 180, seed + 3);
         o.m = 1 + (bid - 0.5) * (block ? 0.06 : glaze ? 0.05 : 0.3) + (sp - 0.5) * (block ? 0.06 : glaze ? 0.02 : 0.12);
@@ -288,7 +301,7 @@
         // kraštai šiek tiek tamsesni (degimas), paviršius su įdubimais
         o.m *= block || glaze ? 1 : 0.92 + 0.08 * sstep(0, 6, dpx - g);
         const rough = pf(u, v, 24, 24, 3, seed + 11);
-        o.h = glaze ? body * (0.7 + 0.3 * sstep(g, g + 2.5, dpx)) - (1 - body) * 0.3 : body * (0.75 + 0.25 * sstep(g, g + 3, dpx)) + body * (rough - 0.5) * 0.35 + (1 - body) * (sp - 0.5) * 0.2;
+        o.h = glaze ? body * (0.7 + 0.3 * sstep(g, g + 1.4, dpx)) - (1 - body) * 0.3 : body * (0.75 + 0.25 * sstep(g, g + 3, dpx)) + body * (rough - 0.5) * 0.35 + (1 - body) * (sp - 0.5) * 0.2;
         o.k = 1 - body;
         o.r = glaze ? (1 - body) * 0.65 : (1 - body) * 0.08 + (sp - 0.5) * 0.05;
       };
@@ -299,7 +312,7 @@
         const lo = pf(u, v, 3, 3, 3, seed);
         if (smooth) { // dažai: beveik lygus, šviesumo svyravimas < 1 %, reljefas – vos juntamas tinko grūdėtumas
           const g1 = pn(u * 128, v * 128, 128, 128, seed + 8);
-          o.m = 1 + (lo - 0.5) * 0.008 + (g1 - 0.5) * 0.006; o.hs = 0; o.h = (g1 - 0.5) * 0.35; o.r = (g1 - 0.5) * 0.02;
+          o.m = 1 + (lo - 0.5) * 0.016 + (g1 - 0.5) * 0.007; o.hs = 0; o.h = (g1 - 0.5) * 0.35; o.r = (g1 - 0.5) * 0.02;
           return;
         }
         const mid = pf(u, v, 16, 16, 2, seed + 4);
@@ -520,9 +533,9 @@
   }
   const isHexMat = (mat) => (mat.tex === 'tile' || mat.tex === 'marble') && (mat.lay === 'hex' || /šešiakamp|hexag|\bhex\b|-hex/i.test(String(mat.name || '') + ' ' + String(mat.id || '')));
   // šešiakampių plytelių skenuoto (kvadratinių plytelių) rinkinio nėra – naudojama procedūrinė šešiakampė tekstūra
-  if (typeof matHook === 'function') { const mh0 = matHook; matHook = function (name, m) { if (name === 'scanOf' && m && (isHexMat(m) || (m.group === 'tile' && m.tex === 'brick'))) return null; return mh0.apply(this, arguments); }; }
+  if (typeof matHook === 'function') { const mh0 = matHook; matHook = function (name, m) { if (name === 'scanOf' && m && (isHexMat(m) || m.joint || (m.group === 'tile' && (m.tex === 'brick' || m.tex === 'stone')))) return null; return mh0.apply(this, arguments); }; }
   /** Papildomi tekstūros talpyklos raktai (a-core.js getTexture): parametrai, šešiakampis raštas – kad medžiagos su ta pačia spalva / dydžiu nesidalytų tekstūra. */
-  function pbrKeyExtra(mat) { return (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (isHexMat(mat) ? '|hex' : ''); }
+  function pbrKeyExtra(mat) { return (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (isHexMat(mat) ? '|hex' : '') + (mat.group === 'tile' && (mat.tex === 'stone' || mat.tex === 'brick') ? '|' + mat.id : ''); }
   function pbrSpec(mat) {
     const sp = pbrSpec0(mat);
     if (sp && sp.S > pbrCap()) { const f = sp.S / pbrCap(); sp.S = pbrCap(); if (sp.gapPx) sp.gapPx /= f; if (sp.mortarPx) sp.mortarPx /= f; }
@@ -553,7 +566,8 @@
       case 'tile': case 'marble': {
         // tikras plytelės dydis (REN-04): 60×120 → 4×2 plytelių tekstūroje, 2,4 × 2,4 m
         const td = tileDims(mat), mb = t === 'marble', g = tileGrid(td, mb ? 2 : 4), lay = mat.lay;
-        const grout = matHook('jointMM', mat) || (mb ? 2 : 3);
+        let grout = matHook('jointMM', mat) || (mb ? 2 : 3);
+        { const big = Math.max(td[0], td[1]); if (big >= 100) grout = Math.min(grout, 1.5); else if (big >= 60) grout = Math.min(grout, 2); } // didelio formato (rektifikuotos) plytelės – siauros siūlės
         if (lay === 'herring') { // APDAILA: plytelių eglutė – plytelė L × W (L = ilgis ÷ plotis, ≥ 2)
           const Wc = Math.min(td[0], td[1]), Lc = Math.max(td[0], td[1]), L = Math.max(2, Math.round(Lc / Wc));
           return { gen: 'tileHerring', world: (2 * L * Wc) / 100, S: 512, depth: 1.6, rough: 0.2, L, Wmm: Wc * 10, groutMM: grout };
@@ -572,7 +586,11 @@
         return { gen: 'tiles', world: (gg[0] * td[0]) / 100, worldV: (gg[1] * td[1]) / 100, S: 512, depth: mb ? 1.2 : 1.6, rough: mb ? 0.14 : 0.2, n: gg, groutMM: grout, tileMM: [td[0] * 10, td[1] * 10], marble: mb, layout: lay , tvar: mat.tvar};
       }
       case 'brick':
-        if (mat.group === 'tile') return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 1.8, rough: 0.2, mortarPx: 3.4, glaze: true }; // „metro“ plytelės – glazūruotos, ne klinkeris
+        if (mat.group === 'tile') { // „metro“ plytelės – glazūruotos, tikro dydžio (iš pavadinimo „10×30“ / tileWH), siūlė 2,5 mm, ne klinkeris
+          const nm = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(mat.name || ''), dm = mat.tileWH ? mat.tileWH.map(Number) : nm ? [parseFloat(nm[1].replace(',', '.')), parseFloat(nm[2].replace(',', '.'))] : [mat.tile || 30, (mat.tile || 30) / 3];
+          const Lm = Math.max(dm[0], dm[1]) * 10, Hm = Math.min(dm[0], dm[1]) * 10, j = Math.min(4, matHook('jointMM', mat) || 2.5), asp = (Lm + j) / (Hm + j), rows = Math.max(2, Math.round(4 * asp)), world = (4 * (Lm + j)) / 1000;
+          return { gen: 'bricks', world, worldV: (rows * (Hm + j)) / 1000, S: 512, depth: 1.8, rough: 0.2, mortarPx: (j / (world * 1000)) * 512, aspect: asp, glaze: true };
+        }
         return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
       // E7: procedūrinės tekstūros pakartojimas iš medžiagos įrašo (pbr.realSize, kai skenuoto rinkinio nėra), kitaip numatytasis
@@ -587,6 +605,10 @@
       case 'concrete': return { gen: 'plaster', world: procWorld(mat, 2.0), S: 512, depth: 0.8, rough: 0.82, concrete: true };
       case 'carpet': return { gen: 'plaster', world: procWorld(mat, 0.5), S: 512, depth: 0.35, rough: 0.98 }; // E7: kilimas – smulkus pūkas (anksčiau be PBR)
       case 'stone': case 'panel': {
+        if (t === 'stone' && mat.group === 'tile') { // teraco / travertinas plytelės: didelio formato plytelė su 2,5 mm siūle (ne „pilies akmenys“)
+          const nm = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(mat.name || ''), td = nm ? [parseFloat(nm[1].replace(',', '.')), parseFloat(nm[2].replace(',', '.'))] : [60, 60], g = tileGrid(td, Math.min(td[0], td[1]) >= 50 ? 2 : 4), terr = /teraco|terrazzo/i.test(String(mat.name) + mat.id);
+          return { gen: 'tiles', world: (g[0] * td[0]) / 100, worldV: (g[1] * td[1]) / 100, S: 512, depth: 1.2, rough: terr ? 0.3 : 0.55, n: g, groutMM: 2.5, tileMM: [td[0] * 10, td[1] * 10], terrazzo: terr, travertine: !terr, tvar: 0.05 };
+        }
         // E7: skalūnas, fibrocemento plokštės – plytelių generatorius su tikru rašto dydžiu ir siūle (tik medžiagoms su raštu; kitaip be PBR)
         const P = matHook('patternOf', mat);
         if (P && (P.type === 'tiles' || P.type === 'panels') && P.w && P.h) {
@@ -838,7 +860,7 @@
     el.textContent = tr + ' ' + Math.round(x * 100) + ' %';
   }
   function pbrField(mat, sp) {
-    const key = mat.tex + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + ((mat.group === 'wall' || mat.group === 'ceil') && mat.tex === 'plaster' && !mat.pat && !matHook('scanOf', mat) ? '|sm' : '') + (mat.lay ? '|' + mat.lay : '') + (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (sp.gen === 'hexTiles' ? '|hex' : '');
+    const key = mat.tex + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + ((mat.group === 'wall' || mat.group === 'ceil') && mat.tex === 'plaster' && !mat.pat && !matHook('scanOf', mat) ? '|sm' : '') + (mat.lay ? '|' + mat.lay : '') + pbrKeyExtra(mat);
     if (PBR_FIELDS.has(key)) return PBR_FIELDS.get(key);
     const S = sp.S, n = S * S;
     const spec = Object.assign({ seed: hashStr('pbr' + key) % 100000 }, sp);
@@ -925,9 +947,10 @@
   function pbrSet(mat) {
     if (N.View3D && N.View3D.noPBR) return null;
     if (mat.tex === 'fable') return pbrFable(mat);
+    if (N.apMicroLegacy && isMicroLegacy(mat)) return pbrFable(Object.assign({}, mat, { fable: { r: 'mikrocementas-sen', c2: null, ro: 0.42, me: 0, la: 0, seed: hashStr('mc' + (mat.id || mat.color)) % 9000 + 1 } }));
     const sp = pbrSpec(mat);
     if (!sp) return null;
-    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + ((mat.group === 'wall' || mat.group === 'ceil') && mat.tex === 'plaster' && !mat.pat && !matHook('scanOf', mat) ? '|sm' : '') + (mat.lay ? '|' + mat.lay : '') + (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (sp.gen === 'hexTiles' ? '|hex' : '');
+    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + ((mat.group === 'wall' || mat.group === 'ceil') && mat.tex === 'plaster' && !mat.pat && !matHook('scanOf', mat) ? '|sm' : '') + (mat.lay ? '|' + mat.lay : '') + pbrKeyExtra(mat);
     if (PBR_SETS.has(key)) return PBR_SETS.get(key);
     const f = pbrField(mat, sp);
     const map = new T.CanvasTexture(pbrPlaceholder(mat.color || '#999999'));
@@ -983,12 +1006,22 @@
       bangos() { grad([[0, '#e8f3f6'], [1, '#bcdbe6']]); for (let k = 0; k < 14; k++) { x.strokeStyle = 'rgba(' + (40 + k * 6) + ',' + (110 + k * 4) + ',' + (150 + k * 3) + ',.55)'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= W; i += 3) { const u = (i / W) * Math.PI * 2, y = H * (0.15 + k * 0.06) + 14 * Math.sin(u * 4 + k * 0.7) + 6 * Math.sin(u * 9 + k); i ? x.lineTo(i, y) : x.moveTo(i, y); } x.stroke(); } },
     };
     (SC[id] || SC.akvarele)();
+    // pagražinimas (be išorinių paveikslų): švelnus suliejimas (nebelieka kietų vektorinių kraštų – laikoma besiūlė horizontaliai), vertikalus šviesos perėjimas, popieriaus / drobės grūdėtumas
+    try {
+      const t = makeCanvas(S), tx = t.getContext('2d');
+      tx.filter = 'blur(' + Math.max(0.9, S / 360).toFixed(2) + 'px)'; for (const dx of [-W, 0, W]) tx.drawImage(c, dx, 0);
+      x.clearRect(0, 0, W, H); x.drawImage(t, 0, 0);
+      const gl = x.createLinearGradient(0, 0, 0, H); gl.addColorStop(0, 'rgba(10,14,24,.16)'); gl.addColorStop(0.35, 'rgba(255,250,236,.05)'); gl.addColorStop(1, 'rgba(20,16,10,.16)'); x.fillStyle = gl; x.fillRect(0, 0, W, H);
+      const im = x.getImageData(0, 0, W, H), dd = im.data;
+      for (let i = 0; i < W * H; i++) { const n = (ph2(i % W, (i / W) | 0, seed + 3) - 0.5) * 9 + (pn((i % W) / W * 200, ((i / W) | 0) / H * 200, 200, 200, seed + 4) - 0.5) * 7; dd[i * 4] += n; dd[i * 4 + 1] += n; dd[i * 4 + 2] += n; }
+      x.putImageData(im, 0, 0);
+    } catch (e) { /* be pagražinimo */ }
     return c;
   }
-  const FAB_DEPTH = { 'akmens-lukstas': 5, mural: 0.05, lygus: 0.6, metalikas: 0.7, dribsniai: 0.3, teracas: 0.25, betonas: 0.6, mikrocementas: 0.35, kamstis: 0.8, guma: 0.5, tinkas: 0.5, kilimas: 0.9, lentos: 0.6, lentjuostes: 1.0, plytos: 2.0, kasetes: 3.0 }; // mm
+  const FAB_DEPTH = { plokste: 0.3, 'akmens-lukstas': 5, 'mikrocementas-sen': 0.35, mural: 0.05, lygus: 0.6, metalikas: 0.7, dribsniai: 0.3, teracas: 0.25, betonas: 0.6, mikrocementas: 0.35, kamstis: 0.8, guma: 0.5, tinkas: 0.5, kilimas: 0.9, lentos: 0.6, lentjuostes: 1.0, plytos: 2.0, kasetes: 3.0 }; // mm
   /** Akmens lukštas (ledgestone): eilės skirtingo aukščio akmenų, tankios tamsios siūlės, kiekvienas akmuo savo tono, nelygus paviršius (reljefas iš šviesumo). Besiūlė S × S, 1,2 × 1,2 m. */
   function fabStone(S, c1, c2, seed) {
-    const c = makeCanvas(S), x = c.getContext('2d', PBR_2D), R = rng(seed * 733 + 11), [r1, g1, b1] = hexToRgb(c1), [r2, g2, b2] = hexToRgb(c2 || shade(c1, -0.25));
+    const c = makeCanvas(S), x = c.getContext('2d', PBR_2D), R = rng(seed * 733 + 11), [r1, g1, b1] = hexToRgb(c1), [r2, g2, b2] = rgbOf(c2 || shade(c1, -0.25));
     x.fillStyle = shade(c1, -0.55); x.fillRect(0, 0, S, S);
     const rows = 13 + Math.floor(R() * 3); let hs = []; let tot = 0; for (let i = 0; i < rows; i++) { const h = 0.7 + R() * 0.7; hs.push(h); tot += h; }
     let y = 0;
@@ -1014,6 +1047,48 @@
     c.kartojimas_m = 1.2; c.kartojimas_v = 1.2;
     return c;
   }
+  /** Mikrocementas: mentės brūkšniai (persidengiantys, skirtingų krypčių lopai), debesuotas tonas, smulkios poros, švelnus blizgesys – ne vienodai pilka dėmė. Besiūlė S × S, ~1,6 × 1,6 m. */
+  function fabMicro(S, c1, c2, seed) {
+    const c = makeCanvas(S), x = c.getContext('2d', PBR_2D), id = x.createImageData(S, S), d = id.data;
+    const [r1, g1, b1] = hexToRgb(c1), [r2, g2, b2] = rgbOf(c2 || shade(c1, -0.18));
+    for (let yy = 0; yy < S; yy++) for (let xx = 0; xx < S; xx++) {
+      const u = xx / S, v = yy / S;
+      const cloud = pf(u, v, 2, 2, 4, seed), mid = pf(u, v, 7, 7, 3, seed + 1), pick = pf(u, v, 3, 3, 2, seed + 2);
+      // mentės brūkšniai: du statmeni lopų rinkiniai (horizontalūs / vertikalūs), pasirenkami pagal lopą; ilgi ir plonai kintantys
+      const sh = pn(u * 3, v * 46, 3, 46, seed + 5) * 0.6 + pn(u * 6, v * 90, 6, 90, seed + 6) * 0.4, sv = pn(u * 46, v * 3, 46, 3, seed + 7) * 0.6 + pn(u * 90, v * 6, 90, 6, seed + 8) * 0.4;
+      const st = (pick > 0.5 ? sh : sv) - 0.5, st2 = (pick > 0.5 ? sv : sh) - 0.5;
+      let m = 1 + (cloud - 0.5) * 0.16 + (mid - 0.5) * 0.06 + st * 0.055 + st2 * 0.018 + (ph2(xx, yy, seed) - 0.5) * 0.022;
+      const pore = ph2(xx * 3 + 1, yy * 7 + 5, seed + 9) < 0.0018 ? 0.78 : 1; m *= pore;
+      const t = Math.min(1, Math.max(0, (cloud - 0.35) * 2.2));
+      const i = (yy * S + xx) * 4;
+      d[i] = (r1 + (r2 - r1) * t) * m; d[i + 1] = (g1 + (g2 - g1) * t) * m; d[i + 2] = (b1 + (b2 - b1) * t) * m; d[i + 3] = 255;
+    }
+    x.putImageData(id, 0, 0); c.kartojimas_m = 1.6; c.kartojimas_v = 1.6;
+    return c;
+  }
+  const isMicroLegacy = (m) => m && !m.fable && (m.tex === 'concrete') && /micro|mikrocement/i.test(String(m.id || '') + ' ' + String(m.name || '')) && (m.group === 'floor' || m.group === 'wall');
+  /** Šlapių patalpų sienų plokštės (PVC / kompozitas / HPL): didelės besiūlės plokštės 1,2 × 2,4 m su siaura siūle; marmuro gyslos arba skalūno sluoksniai. */
+  function fabSlab(S, kind, c1, c2, seed) {
+    const c = makeCanvas(S), x = c.getContext('2d', PBR_2D), id = x.createImageData(S, S), d = id.data;
+    const [r1, g1, b1] = rgbOf(c1), [r2, g2, b2] = rgbOf(c2 || shade(c1, -0.3));
+    for (let yy = 0; yy < S; yy++) for (let xx = 0; xx < S; xx++) {
+      const u = xx / S, v = yy / S, cl = pf(u, v, 2, 2, 4, seed), t = pf(u, v, 3, 3, 5, seed + 9) * 7;
+      let k = 0, m = 1;
+      if (kind === 'marmuras') {
+        const vein = Math.pow(1 - Math.abs(Math.sin((u * 2 + v * 0.9) * Math.PI * 2 + t)), 12), vein2 = Math.pow(1 - Math.abs(Math.sin((u * 5 - v * 1.7) * Math.PI * 2 + t * 1.7)), 28);
+        k = Math.min(1, vein * 0.8 + vein2 * 0.45); m = 1 + (cl - 0.5) * 0.06;
+      } else { // skalūnas: horizontalūs sluoksniai (ištempti pagal v – plokštė 1,2 × 2,4 m, juostos išilgai)
+        const ly = pn(u * 2, v * 38, 2, 38, seed + 3) * 0.6 + pn(u * 4, v * 90, 4, 90, seed + 4) * 0.4;
+        const strata = Math.pow(1 - Math.abs(Math.sin(v * Math.PI * 2 * 22 + pf(u, v, 2, 3, 3, seed + 6) * 5)), 14);
+        k = 0.4 + (ly - 0.5) * 0.9 + strata * 0.3 + (cl - 0.5) * 0.35; m = 1 + (ly - 0.5) * 0.1 + (ph2(xx, yy, seed) - 0.5) * 0.035;
+      }
+      const i = (yy * S + xx) * 4; k = Math.min(1, Math.max(0, k));
+      d[i] = (r1 + (r2 - r1) * k) * m; d[i + 1] = (g1 + (g2 - g1) * k) * m; d[i + 2] = (b1 + (b2 - b1) * k) * m; d[i + 3] = 255;
+      if (xx < 2) { d[i] *= 0.55; d[i + 1] *= 0.55; d[i + 2] *= 0.55; } // plokščių siūlė (kas 1,2 m)
+    }
+    x.putImageData(id, 0, 0); c.kartojimas_m = 1.2; c.kartojimas_v = 2.4;
+    return c;
+  }
   function pbrFable(mat) {
     const fb = mat.fable;
     if (!fb) return null;
@@ -1033,6 +1108,9 @@
           const FT = window.FableTekstura;
           if (!FT && fb.r !== 'mural') { if (++tries < 400) return false; job.done = true; return true; } // raštų biblioteka neįkelta – lieka vienspalvė
           if (fb.r === 'mural') { job.c = fabMural(fb.m, S0, fb.seed || 1); job.c.kartojimas_m = 3.0; job.c.kartojimas_v = 2.6; }
+          else if (fb.r === 'plokste' && (fb.m === 'marmuras' || fb.m === 'skalunas')) job.c = fabSlab(S0, fb.m, mat.color || '#cccccc', fb.c2, fb.seed || 1);
+          else if (fb.r === 'plokste') job.c = FT.drobe(fb.m || 'lygus', { spalva: mat.color, spalva2: fb.c2 || undefined }, S0, fb.seed || 1);
+          else if (fb.r === 'mikrocementas' || fb.r === 'mikrocementas-sen') job.c = fabMicro(S0, mat.color || '#a9a7a2', fb.c2, fb.seed || 1);
           else if (fb.r === 'akmens-lukstas' || mat.fam === 'fb-sienos-lankstus-akmuo') job.c = fabStone(S0, mat.color || '#777777', fb.c2, fb.seed || 1);
           else job.c = FT.drobe(fb.r, { spalva: mat.color, spalva2: fb.c2 || undefined }, S0, fb.seed || 1);
           if (fb.r === 'dribsniai') { // mažiau kontrastingi dribsniai (iš toli nemirga): 45 % link pagrindo spalvos
@@ -1045,7 +1123,7 @@
         const c = job.c, S = c.width, kart = c.kartojimas_m || 1;
         const px = c.getContext('2d', PBR_2D).getImageData(0, 0, S, S).data;
         const h = new Float32Array(S * S);
-        const gloss = (fb.la || 0) >= 0.5, fine = ['betonas', 'mikrocementas', 'teracas', 'tinkas'].includes(rr), sd = fb.seed || 1;
+        const gloss = (fb.la || 0) >= 0.5, fine = ['betonas', 'mikrocementas', 'mikrocementas-sen', 'teracas', 'tinkas'].includes(rr), sd = fb.seed || 1;
         for (let i = 0; i < S * S; i++) {
           let v = (0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]) / 255;
           const xx = i % S, yy = (i / S) | 0;
@@ -1068,7 +1146,7 @@
           }
         }
         nctx.putImageData(nimg, 0, 0); rctx.putImageData(rimg, 0, 0);
-        const kv = c.kartojimas_v || kart, kr = rr === 'dribsniai' ? 0.28 : rr === 'metalikas' ? 0.7 : rr === 'betonas' || rr === 'mikrocementas' ? 0.7 : 1; // dribsniai – smulkesni (mažas mastelis)
+        const kv = c.kartojimas_v || kart, kr = rr === 'dribsniai' ? 0.28 : rr === 'metalikas' ? 0.7 : rr === 'betonas' || rr === 'mikrocementas' || rr === 'mikrocementas-sen' ? 0.7 : 1; // dribsniai – smulkesni (mažas mastelis)
         for (const t of [set.map, set.normalMap, set.roughnessMap]) t.repeat.set(1 / (kart * kr), 1 / (kv * kr));
         job.done = true;
         pbrSwap(set.map, c); pbrSwap(set.normalMap, nc); pbrSwap(set.roughnessMap, rc);
@@ -1095,7 +1173,8 @@
   /** Stiklas su Frenelio atspindžiu: dangus atsispindi stipriau žiūrint įstrižai, pro stiklą matosi vidus.
       Spalva = atspindys + praleista šviesa · (1 − α); maišymas ONE / ONE_MINUS_SRC_ALPHA. */
   /** Oro sąlygų bendri uniformai (parts3d/apdaila-3d5.js): šerkšnas ant stiklo kraštų. */
-  const AP_WX = (N.apWx = N.apWx || { frost: { value: 0 }, light: { value: 0.8 } });
+  const AP_WX = (N.apWx = N.apWx || { frost: { value: 0 }, light: { value: 0.8 }, rain: { value: 0 } });
+  if (!AP_WX.rain) AP_WX.rain = { value: 0 };
   function pbrGlass(mat) {
     mat.color.set('#1e262c');
     mat.metalness = 0;
@@ -1107,11 +1186,27 @@
     mat.blendEquation = T.AddEquation;
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.apFrost = AP_WX.frost; sh.uniforms.apFrostL = AP_WX.light;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vApGU; varying vec3 vApGP;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\n vApGU = uv; vApGP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vApGU; varying vec3 vApGP; uniform float apFrost; uniform float apFrostL;\n'
+      sh.uniforms.apDropK = mat.userData.apDropK || AP_WX.rain;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vApGU; varying vec3 vApGP; varying vec3 vApGN;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n vApGU = uv; vApGP = (modelMatrix * vec4(transformed, 1.0)).xyz; vApGN = normalize(mat3(modelMatrix) * normal);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vApGU; varying vec3 vApGP; varying vec3 vApGN; uniform float apFrost; uniform float apFrostL; uniform float apDropK;\n'
         + 'float apH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n'
-        + 'float apN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(apH(i), apH(i + vec2(1.0, 0.0)), f.x), mix(apH(i + vec2(0.0, 1.0)), apH(i + vec2(1.0, 1.0)), f.x), f.y); }')
+        + 'float apN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(apH(i), apH(i + vec2(1.0, 0.0)), f.x), mix(apH(i + vec2(0.0, 1.0)), apH(i + vec2(1.0, 1.0)), f.x), f.y); }\n'
+        + 'vec3 apDrops(vec2 q, float k) { // x – lašo šerdis, y – kraštas (blyksnis), z – dulkė / rūkas; q – metrai\n'
+        + '  float core = 0.0, rim = 0.0, mist = 0.0;\n'
+        + '  for (int L = 0; L < 2; L++) {\n'
+        + '    float cell = L == 0 ? 0.062 : 0.021; vec2 g = q / cell; vec2 id = floor(g), f = fract(g);\n'
+        + '    float on = step(L == 0 ? 0.55 : 0.5, apH(id + float(L) * 17.0)) * k;\n'
+        + '    vec2 c = vec2(0.28 + 0.44 * apH(id + 7.3), 0.28 + 0.44 * apH(id + 3.1));\n'
+        + '    float rad = (L == 0 ? 0.13 : 0.1) + 0.2 * apH(id + 11.7);\n'
+        + '    vec2 e = (f - c); e.y *= 0.8 + 0.5 * apH(id + 1.7); float d = length(e);\n'
+        + '    float m = on * (1.0 - smoothstep(rad * 0.82, rad, d));\n'
+        + '    float r = on * smoothstep(rad * 0.35, rad * 0.95, d) * (1.0 - smoothstep(rad * 0.95, rad * 1.02, d));\n'
+        + '    if (L == 0) { core = m; rim = r * (0.6 + 0.4 * smoothstep(0.0, 0.8, e.y / rad * -1.0 + 0.5)); } else { mist = max(mist, m * 0.7); }\n'
+        + '  }\n'
+        + '  float st = smoothstep(0.80, 0.86, apN(vec2(q.x * 46.0, q.y * 2.4 + apH(floor(vec2(q.x * 46.0, 0.0))) * 9.0))) * 0.5 * k; // vertikalūs nuvarvėjimai\n'
+        + '  return vec3(max(core, st * 0.6), rim, mist + st * 0.3);\n'
+        + '}')
       .replace('#include <opaque_fragment>', `
         float gNV = abs(dot(normalize(normal), normalize(vViewPosition)));
         float gF = 0.04 + 0.96 * pow(1.0 - gNV, 5.0);
@@ -1136,10 +1231,25 @@
             gA = mix(gA, 0.93, apFm);
           }
         }
+        if (apDropK > 0.01) { // LAŠAI (dušas / lietus): lašų šerdis šiek tiek matinė ir šviesi, kraštas – ryškus blyksnis, smulkus rūkas
+          vec3 wn = normalize(vApGN); vec2 tq = vec2(dot(vApGP.xz, vec2(-wn.z, wn.x)), vApGP.y);
+          vec3 dp = apDrops(tq, apDropK);
+          outgoingLight += vec3(0.55, 0.6, 0.65) * dp.y * 1.1 + vec3(0.12, 0.14, 0.16) * dp.x + vec3(0.1) * dp.z;
+          gA = max(gA, clamp(dp.x * 0.42 + dp.y * 0.85 + dp.z * 0.12, 0.0, 0.92));
+        }
         gl_FragColor = vec4(outgoingLight, clamp(gA, 0.0, 1.0));`);
     };
-    mat.customProgramCacheKey = () => 'fresnelGlass2';
+    mat.customProgramCacheKey = () => 'fresnelGlass3';
   }
+  /** Šlapias stiklas (dušo sienelės): tas pats Frenelio stiklas, bet nuolat su lašais ir nuvarvėjimais. */
+  let WET_GLASS = null;
+  N.apWetGlass = () => {
+    if (WET_GLASS) return WET_GLASS;
+    const g = new T.MeshStandardMaterial({ color: '#cfe4f2', roughness: 0.04, metalness: 0.15, transparent: true, opacity: 0.28, depthWrite: false, envMapIntensity: 1.6 });
+    g.userData.apDropK = { value: 1 }; g.userData.cached = true; g.userData.apWetGlass = true;
+    pbrGlass(g);
+    return (WET_GLASS = g);
+  };
   N.pbrSet = pbrSet;
   /** Blizgūs FABLE paviršiai (epoksidas, lakuotas betonas, teracas, įtempiamos lubos): MeshPhysicalMaterial su skaidriu laku (clearcoat) – aplinkos atspindžiai
       (scene.environment / atspindžių zondas); metalizuotos – perlamutrinis atspalvis, kintantis pagal žiūrėjimo kampą (iridescence). */

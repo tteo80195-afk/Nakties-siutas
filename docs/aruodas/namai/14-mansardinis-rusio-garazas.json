@@ -1017,15 +1017,6 @@
  "neimanoma_kita": [
   {
    "kas": "window o25: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš "
-  },
-  {
-   "kas": "roof main: page.fill: Error: Malformed value Call log: \u001b[2m - waiting for locator('#f-pitch')\u001b[22m \u001b[2m - locator resolved to <input min=\"30\" max=\"60\" "
-  },
-  {
-   "kas": "dormer f5: stogo langas nepadėtas: Spustelėkite ant namo stogo – viršutinio aukšto ribose."
-  },
-  {
-   "kas": "dormer f6: stogo langas nepadėtas: Spustelėkite ant namo stogo – viršutinio aukšto ribose."
   }
  ],
  "count": {

@@ -798,20 +798,7 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
- "neimanoma_kita": [
-  {
-   "kas": "window o17: anga nepadėta: Langas nepadėtas: šioje sienoje vietos nėra – ten jau yra kita anga.Gerai"
-  },
-  {
-   "kas": "window o18: anga nepadėta: Langas nepadėtas: šioje sienoje vietos nėra – ten jau yra kita anga.Gerai"
-  },
-  {
-   "kas": "roof-part part1: nėra valdiklio [data-rpadd=\"1\"] (Pridėti atskirą stogą)"
-  },
-  {
-   "kas": "roof-part part2: dialoge nėra patalpos (programa leidžia tik patalpas, virš kurių nėra kito aukšto)"
-  }
- ],
+ "neimanoma_kita": [],
  "count": {
   "levels": 2,
   "rooms": 8,

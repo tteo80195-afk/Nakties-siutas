@@ -295,7 +295,7 @@
     if (a === 'solar-kw') { p.exterior = p.exterior || {}; if (p.exterior.solar) { if (+b.dataset.k) p.exterior.solar.kW = +b.dataset.k; else delete p.exterior.solar.kW; p._rev = (p._rev || 0) + 1; } return done(''); }
     if (a === 'deck-var') { const r = I.roofs.setDeckVariant(p, b.dataset.id, sel.id); return done(r.ok ? '' : t(r.why)); }
     if (a === 'mansard-var') { const r = I.roofs.setMansard(p, b.dataset.id); return done(r.ok ? '' : t(r.why)); }
-    if (a === 'ridge-dir') { const r = I.roofs.setRidge(p, b.dataset.id, sel.id); return done(r.ok ? '' : t(r.why)); }
+    if (a === 'ridge-dir') { const r = I.roofs.setRidge(p, I.roofs.ridgeTarget(p, b.dataset.id, sel.id), sel.id); return done(r.ok ? '' : t(r.why)); }
     if (a === 'rail') { I.railings.setStyle(p, b.dataset.id); return done(''); }
     if (a === 'att-add') { const r = I.attach.add(p, { kind: ST.att.kind, side: ST.att.side || 'S', w: ST.att.w, d: ST.att.d, level: ST.att.kind === 'balcony' ? (ST.att.low ? 0 : Math.max(1, N.topLevel(p))) : undefined, raised: !!(ST.att.kind === 'balcony' && ST.att.low) }); return done(r.ok ? t('Pridėta') : r.why); }
     if (a === 'ar-add') {

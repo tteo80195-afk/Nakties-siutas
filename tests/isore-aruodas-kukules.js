@@ -75,6 +75,19 @@ const LIB = `window.__mk = (p, s) => { p.rooms = []; p.openings = []; p.items = 
   });
   R.chk(gw.n === 4 && gw.sw === 90 && gw.sh === 60 && gw.meshes >= 1 && gw.none === 0, `frontono langai: ${gw.n} vnt. ${gw.sw}×${gw.sh} cm, 3D tinklelių ${gw.meshes}, „none“ išjungia`, 'X');
   R.chk(gw.qty != null && Math.abs(gw.qty - 4 * 0.9 * 0.6) < 0.05, `frontono langų plotas sąmatoje ${gw.qty} m² (= 4 × 0,9 × 0,6)`, 'X');
+  /* 5) įrankio „Pridėti stogo langą“ skydelis: laisvas kukulės plotis (kopijuotojo srautas – ruošinys + spustelėjimas plane) */
+  const tool = await (async () => {
+    await A.pg.evaluate(() => window.__mk(N.App.p, { rooms: [[0, 0, 1600, 800]], roof: { type: 'gable', pitch: 42 } }));
+    await A.pg.click('[data-step="out"]').catch(() => {}); await A.pg.waitForTimeout(800);
+    await A.pg.click('[data-extab="roof"]').catch(() => {}); await A.pg.waitForTimeout(500);
+    await A.pg.click('[data-act="tool-roofwin"]').catch(() => {}); await A.pg.waitForTimeout(500);
+    await A.pg.click('[data-rwpre="dormer-gable-150"]').catch(() => {}); await A.pg.waitForTimeout(400);
+    const has = await A.pg.evaluate(() => !!(document.querySelector('#f-rww') || {}).offsetParent);
+    await A.pg.evaluate(() => { const el = document.querySelector('#f-rww'); if (el) { el.value = '180'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } });
+    await A.pg.waitForTimeout(400);
+    return Object.assign({ has }, await A.pg.evaluate(() => ({ cur: N.App.curRwPreset(), w: (N.ROOF_WIN[N.App.curRwPreset()] || {}).w, reload: !!N.ROOF_WIN['dormer-gable-230'] && N.ROOF_WIN['dormer-gable-230'].w === 230 })));
+  })();
+  R.chk(tool.has && tool.w === 180 && /^dormer-gable-180$/.test(tool.cur) && tool.reload, `kukulės įrankio laukas „Plotis“: ruošinys ${tool.cur} (${tool.w} cm), nauji ruošiniai sukuriami iš id`, 'X');
   const e = A.log.err.filter((x) => !/favicon/.test(x));
   R.chk(!e.length, 'be konsolės klaidų' + (e.length ? ': ' + e[0].slice(0, 160) : ''), 'X');
   R.summary();

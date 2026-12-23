@@ -145,3 +145,37 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 3. **Sienų / grindų medžiagos:** nelietau (Apdaila sustabdyta) – pasiūlymų sąrašas aukščiau.
 Pilnas `test:interjeras`: 29/30 (raudonas `katalogas-variantai` – Variantai). Viskas išsiųsta į `darbas/interjeras`.
 → P: galima sulieti (`darbas/interjeras`).
+
+### 2026-12-23 SIENŲ / GRINDŲ MEDŽIAGOS (koordinatoriaus leidimas, Apdaila sustabdyta) – liestos failai
+Liesti failai (visi mažais pakeitimais; `app/js/view3d.js` perkonstruotas `cat parts3d/*.js`): `parts3d/a-pbr.js`, `parts3d/apdaila-3d.js`, `parts3d/b-build.js`.
+1. **Dažytos sienos** (`a-pbr.js`, `plaster` smooth): žemo dažnio šviesumo svyravimas 0,8 % → 1,6 % (vos pastebimi „debesėliai“, be matomo kartojimosi).
+2. **Grindjuostė** (`apdaila-3d.js`): apačioje 7 % aukščio įdubimas (šešėlio siūlė) – profilis geometrijoje, papildomų brėžimų nėra (tik ten, kur grindjuostė pasirinkta).
+4. **Medinės grindys** (`a-pbr.js`, `planks`): lentų šviesumo skirtumas ±8,5 % → ±11,5 %.
+6. **Vidaus palangė** (`b-build.js`): su priekine nosimi (platesnė 1,5 cm plokštelė), ne viena plokščia lenta (tik kai palangės nestato Apdaila).
+Jau buvo (nieko nekeičiau): 3. plytelių siūlės – matinės ir šiurkščios (roughness 0,65 vs plytelė), su nuožula; 5. karnizo profilis laiptais jau yra (lubų kampo šešėlio juostos nedariau – reikėtų atskiros medžiagos, būtų papildomas brėžinys kiekviename kambaryje).
+Našumas: brėžimų skaičius nepakito (svetainė 591 → 591, 540 → 540), trikampiai +1,2 % (palangių nosys). Kadrai prieš/po: `docs/reports/kadrai/interjeras/apdaila-{pries,po}-{bedroom,living,svetaine}.jpg` + `apdaila-*-matavimai.json`. Skirtumas sąmoningai subtilus.
+Namo 18 (A-formos) pastogių / grindų problema paliekama FABLE-B sąraše.
+Testai po medžiagų pakeitimų: apdaila-3d, -3d-detales, -angos, -atspindys, -fable, -grindys, -sienos-3d, -medziagos-3d, -langai-durys, -taikymas, materials, ren-mastelis, katgfx-plyteles / -dazai-sablonai / -3d-dangos / -3d-langai / -3d-laiptai / -3d-baldai, golden 29/29, interjeras-nauji / -baseinas-lod / -aruodas – visi žali. `ren-spalvos` krenta ir be mano pakeitimų (patikrinta švariame HEAD: „Cannot read properties of undefined (reading 'r')“) – ne mano; `apdaila-kadrai` (lėtas kadrų testas) nepaleistas.
+
+### GALUTINĖ BŪSENA 20:30 UTC – STOP
+Viskas išsiųsta į `darbas/interjeras`: nestandartiniai kambariai (erkeris, antra šviesa, mansarda, rūsys) su testu, baldų žiūra, Aruodo 20 namų testas + ataskaita, vonios / virtuvės žiūra, 4 iš 6 pigių medžiagų pagerinimų (kiti 2 jau buvo). Raudoni ne mano: `katalogas-variantai` (Variantai), `ren-spalvos`. Namo 18 (A-formos) pastogių grindų problema – FABLE-B sąraše.
+→ P: galima sulieti (`darbas/interjeras`).
+
+### KAS LIKO ATEIČIAI (I – Interjeras, 2026-12-23 paskutinė būsena)
+- Autofurnish: tuštumos (antra šviesa) kambaryje nėra sieninio / lubų apšvietimo ar sietyno; „netilpo“ sąrašas ankštuose kambariuose (`docs/reports/autofurnish-aruodas.md`); namo 18 (A-formos, stogas iki grindų) – laukia FABLE-B palaikymo; namo 10 laiptų angos drabužinėse – FABLE-B specifikacija.
+- Medžiagos: lubų kampų šešėlio juosta, daugiau dažų atspalvių variacijos – laukia Apdailos sprendimo (reikia atskiros medžiagos / brėžinio).
+- Netesti: `apdaila-kadrai` (lėtas); raudoni ne mano: `katalogas-variantai`, `ren-spalvos`.
+→ P: galima sulieti (`darbas/interjeras`).
+
+### 2026-12-23 ~21:00 PERDUODU APDAILAI sienų / grindų medžiagas (savininkas pratęsė; Apdaila vėl dirba – jų failų nebelieskiu)
+→ APDAILA: mano padaryti 4 pigūs patobulinimai jau yra (a-pbr.js `plaster` smooth 1,6 %, `planks` ±11,5 %; apdaila-3d.js grindjuostės įdubimas; b-build.js palangės nosis) – prašau neperrašyti atgal. Likę pasiūlymai tau: (1) lubų kampo šešėlio / AO juosta (atskira medžiaga, 1 brėžinys / aukštą), (2) dažų atspalvių variacija pagal sienos ilgį, (3) plytelių siūlių roughness ir nuožula `tile` pagrindiniam variantui (herringbone jau turi), (4) palangės priekio nuožula, kai palanges stato Apdaila (`o.sillMat`), (5) laiptų pakopoms ta pati lentų šviesumo variacija.
+
+### 2026-12-23 21:40 NAUJAS ETAPAS (savininkas pratęsė iki ~00:50 UTC; aukščiausi standartai) – baldai ir įranga kiekviename kambaryje
+Pastaba: `docs/kritika/` ir 30 Aruodo namų šakoje dar nėra (yra tik 20) – kritikos neradau; pasidariau savo auditą (52 šablonai × kambario tipas: ko tikrame name turėtų būti, bet nėra).
+Rasta ir taisoma (`app/js/autofurnish.js`):
+- **Vonios be veidrodžio – 104 iš 104!** Dabar virš kiekvieno praustuvo (vonia, WC, skalbykla) – veidrodis su apšvietimu (`mirrorsOver`).
+- **Užuolaidos**: stikliniai langai-durys (palangė < 40 cm) anksčiau buvo be užuolaidų (27 iš 115 langų be užuolaidų, dabar 4). Naujos žaliuzės (`ik-blind-venetian` / `-roller`) virtuvės, vonios, WC, skalbyklos langams.
+- **Garažas be automobilio** (12 iš 19) – dabar visada bent mažiausias automobilis, pirma prie vartų.
+- **Miegamasis be spintos** (20 iš 87) – siauresnė spinta / komoda kaip atsarginis variantas; ankštas miegamasis gali gauti mažesnę lovą (140).
+- **Prieškambaris**: batų spintelė, jei nėra spintos / suolelio; sieninis veidrodis virš suolelio, jei neįsitenka stovintis.
+- Svetainė: nauji variantai `farDining` (valgomasis toliausiai nuo sofos), `noArmchair`.

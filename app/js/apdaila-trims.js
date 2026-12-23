@@ -29,6 +29,8 @@
     let v = r && r[kind];
     if (v === undefined || v === null || v === '') {
       if (kind !== 'skirting' || !r || !r.pts || r.pts.length < 3 || (N.isOutdoor && N.isOutdoor(r)) || (N.isVoid && N.isVoid(r)) || !T.defaultSkirting()) return null;
+      const fm = N.MAT && N.MAT[r.floor || (N.ROOM_TYPES[r.type] || {}).floor], wet = (N.ROOM_TYPES[r.type] || {}).wet;
+      if (wet && fm && (fm.tex === 'tile' || fm.tex === 'marble' || fm.tex === 'stone')) return null; // šlapia patalpa su plytelėmis – grindjuostės nėra (plytelės iki grindų, siūlė)
       v = T.defaultSkirting();
     }
     if (!v || v === 'none') return null;

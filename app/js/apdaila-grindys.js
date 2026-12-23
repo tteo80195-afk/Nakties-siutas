@@ -95,6 +95,8 @@
     ['pt-eglute-20x80', 'Plytelių eglutė 20×80', 'Plytelių eglutė 20×80', 'tile', 'GRI-07', 1.5, TILE, [20, 80], { lay: 'herring' }],
     // Sienų plytelės (vonioms, virtuvei; group tile, SAP-04): tiesiai, perstumtos, įstrižai, eglutė
     ['sm-30x60-v', 'Sienų plytelės 30×60, vertikaliai', 'Sienų plytelės 30×60 vert.', 'tile', 'SAP-04', 1.0, TILE, [30, 60], { group: 'tile' }],
+    ['sm-60x120-v', 'Didelio formato sienų plytelės 60×120, vertikaliai (rektifikuotos, siūlė 2 mm)', 'Sienų plytelės 60×120 vert.', 'tile', 'SAP-04', 1.3, TILE, [60, 120], { group: 'tile' }],
+    ['sm-120x120', 'Didelio formato sienų plytelės 120×120 (rektifikuotos, siūlė 1,5 mm)', 'Sienų plytelės 120×120', 'tile', 'SAP-04', 1.6, TILE, [120, 120], { group: 'tile' }],
     ['sm-60x30-h', 'Sienų plytelės 60×30, horizontaliai', 'Sienų plytelės 60×30 horiz.', 'tile', 'SAP-04', 1.0, TILE, [60, 30], { group: 'tile' }],
     ['sm-60x30-o', 'Sienų plytelės 60×30, perstumtos per pusę', 'Sienų plytelės 60×30 perstumtos', 'tile', 'SAP-04', 1.05, TILE, [60, 30], { group: 'tile', lay: 'offset' }],
     ['sm-metro-t', 'Metro plytelės 15×7,5, tiesiai', 'Metro tiesiai', 'tile', 'SAP-04', 1.0, TILE, [15, 7.5], { group: 'tile' }],
@@ -173,6 +175,7 @@
     'pt-offset-30x60': ['Porcelain tiles 30×60, half-offset', 'Tiles 30×60 offset'], 'pt-offset-60x120': ['Large-format tiles 60×120, half-offset', 'Tiles 60×120 offset'],
     'pt-third-60x120': ['Large-format tiles 60×120, third-offset', 'Tiles 60×120 third'], 'pt-diag-60x60': ['Porcelain tiles 60×60, diagonal', 'Tiles 60×60 diagonal'],
     'pt-diag-80x80': ['Large-format tiles 80×80, diagonal', 'Tiles 80×80 diagonal'], 'pt-eglute-15x60': ['Herringbone tiles 15×60', 'Herringbone tiles 15×60'], 'pt-eglute-20x80': ['Herringbone tiles 20×80', 'Herringbone tiles 20×80'],
+    'sm-60x120-v': ['Large-format wall tiles 60×120, vertical (rectified, 2 mm joint)', 'Wall tiles 60×120 vert.'], 'sm-120x120': ['Large-format wall tiles 120×120 (rectified, 1.5 mm joint)', 'Wall tiles 120×120'],
     'sm-30x60-v': ['Wall tiles 30×60, vertical', 'Wall tiles 30×60 vert.'], 'sm-60x30-h': ['Wall tiles 60×30, horizontal', 'Wall tiles 60×30 horiz.'], 'sm-60x30-o': ['Wall tiles 60×30, half-offset', 'Wall tiles 60×30 offset'],
     'sm-metro-t': ['Metro tiles 15×7.5, stacked', 'Metro stacked'], 'sm-metro-o': ['Metro tiles 15×7.5, half-offset', 'Metro offset'], 'sm-30x30-d': ['Wall tiles 30×30, diagonal', 'Wall tiles 30×30 diagonal'],
     'sm-eglute-7x30': ['Wall herringbone tiles 7.5×30', 'Wall herringbone 7.5×30'], 'sm-eglute-10x40': ['Wall herringbone tiles 10×40', 'Wall herringbone 10×40'],
