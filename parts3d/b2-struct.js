@@ -29,7 +29,7 @@
     if (S) S.lastJoists3d = buildTimberCeil(ctx);
     if (!S || !(p.supports || []).length) { if (S) S.last3d = { beams: 0, cols: 0 }; return; }
     const lv = new Set(p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length));
-    const steel = plain('#5d636b', { metalness: 0.6, roughness: 0.45 }), wood = plain('#c99a62', { roughness: 0.7 });
+    const steel = plain('#5d636b', { metalness: 0.6, roughness: 0.45 }), wood = plain('#c99a62', { roughness: 0.7 }), gkClad = plain('#eeece6', { roughness: 0.9 });
     const top = (li) => zOf(p, li) + LVL(p, li).height; // cm – lubų (perdangos apačios) aukštis
     const add = (geo, mat, x, y, z, rotY, ud) => {
       const m = new T.Mesh(geo, mat);
@@ -58,8 +58,10 @@
       const wc = (R.bMm || 200) / 10, rank = placed.filter((q) => q.level === b.level && segGap(q.a, q.b, b.a, b.b) < (q.w + wc) / 2 + 1).length;
       placed.push({ level: b.level, a: b.a, b: b.b, w: wc });
       const ex = 0.008 + rank * 0.004, y1 = M(top(b.level)) + 0.004 + rank * 0.004;
-      add(new T.BoxGeometry(M(L), h + ex, w), R.mat === 'glulam' ? wood : steel, M((b.a[0] + b.b[0]) / 2), y1 - (h + ex) / 2, M((b.a[1] + b.b[1]) / 2), Math.atan2(-u[1], u[0]),
-        { stage: 'shell', level: b.level, part: 'beam', pick: { kind: 'support', id: b.id } });
+      // APDAILA (kritika S36): plieninė sija po lubomis – aptaisyta GK (2 × 12,5 mm) ir nudažyta (balta), ne plika plieninė; klijuota mediena lieka matoma
+      const clad = R.mat !== 'glulam', cx = clad ? 0.05 : 0;
+      add(new T.BoxGeometry(M(L), h + ex + cx, w + cx), R.mat === 'glulam' ? wood : gkClad, M((b.a[0] + b.b[0]) / 2), y1 - (h + ex + cx) / 2 + (clad ? 0.004 : 0), M((b.a[1] + b.b[1]) / 2), Math.atan2(-u[1], u[0]),
+        { stage: 'shell', level: b.level, part: 'beam', clad, pick: { kind: 'support', id: b.id } });
       nb++;
     });
     S.allCols(p).forEach((c) => {
