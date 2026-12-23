@@ -841,10 +841,10 @@
    "level": -1,
    "cat": "stairs-straight",
    "x": 640,
-   "y": 620,
+   "y": 675,
    "rot": 0,
    "w": 90,
-   "d": 260,
+   "d": 325,
    "note": "į rūsį"
   },
   {
@@ -1463,7 +1463,7 @@
    "lygis": -1,
    "tipas": "stairs-straight",
    "x": 640,
-   "y": 620,
+   "y": 675,
    "rot": 0
   },
   {
