@@ -17,5 +17,14 @@
   "msBe": 721.7,
   "msSu": 816.3,
   "proc": 5.8
+ },
+ "vidaus-ao": {
+  "callsBe": 365,
+  "callsSu": 366,
+  "trisBe": 327221,
+  "trisSu": 327445,
+  "msBe": 1681.3,
+  "msSu": 1518,
+  "proc": -4.2
  }
 }
