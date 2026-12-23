@@ -785,6 +785,7 @@
       if (!c.stairs || c.toRoof || c.outdoor || li < 0 || li + 1 > N.LEVEL_RANGE.max) return null;
       if (p.levels.some((l) => l.idx === li + 1) || (N.hasRoofTerrace && N.hasRoofTerrace(p))) return null;
       if (!p.rooms.some((r) => r.level === li && !N.isOutdoor(r) && Array.isArray(r.pts) && r.pts.length >= 3 && G.inPoly([o.x, o.y], r.pts))) return null;
+      if (N.Arch && N.Arch.halfLevelStair && N.Arch.halfLevelStair(p, o)) return null; // FABLE-B (K20): pusaukščio laiptai (split-level) jungia to paties aukšto lygius – naujas aukštas nekuriamas
       return li + 1;
     },
     /** Aruodas 3–5: užuomina dedant laiptus aukšte, virš kurio aukšto nėra. */

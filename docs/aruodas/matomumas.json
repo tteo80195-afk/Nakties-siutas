@@ -1,0 +1,99 @@
+{
+ "sugeneruota": "2026-12-23T22:46Z",
+ "testas": "tests/kritika-langai-matomi.js (KRITIKA)",
+ "namai": {
+  "01-split-level": {
+   "angu": 12,
+   "nematomu": 2,
+   "sarasas": [
+    "1 a. durys 250×210 (1000; 0) uždengta lauke 40 %, viduje 40 %, virš stogo 0 %",
+    "1 a. langas 60×60 (1400; 800) uždengta lauke 36 %, viduje 100 %, virš stogo 0 %"
+   ]
+  },
+  "02-L-istriza": {
+   "angu": 11,
+   "nematomu": 1,
+   "sarasas": [
+    "1 a. durys 180×210 (576; 224) uždengta lauke 40 %, viduje 20 %, virš stogo 0 %"
+   ]
+  },
+  "03-mansarda-stoglangiai": {
+   "angu": 11,
+   "nematomu": 3,
+   "sarasas": [
+    "2 a. langas 150×150 (50; 250) uždengta lauke 100 %, viduje 0 %, virš stogo 0 %",
+    "2 a. langas 150×150 (1150; 250) uždengta lauke 100 %, viduje 0 %, virš stogo 0 %",
+    "2 a. durys 120×230 (50; 775) uždengta lauke 100 %, viduje 0 %, virš stogo 0 %"
+   ]
+  },
+  "04-antra-sviesa": {
+   "angu": 12,
+   "nematomu": 1,
+   "sarasas": [
+    "1 a. langas 400×560 (350; 30) uždengta lauke 40 %, viduje 40 %, virš stogo 0 %"
+   ]
+  },
+  "05-ketursl-priestatas": {
+   "klaida": "testo eilutės nėra"
+  },
+  "06-plokscias-konsoles": {
+   "angu": 13,
+   "nematomu": 1,
+   "sarasas": [
+    "1 a. durys 300×210 (1130; 1150) uždengta lauke 36 %, viduje 0 %, virš stogo 0 %"
+   ]
+  },
+  "07-sublokuotas": {
+   "klaida": "testo eilutės nėra"
+  },
+  "08-slaitas-cokolis": {
+   "klaida": "testo eilutės nėra"
+  },
+  "09-medinis-verandos": {
+   "angu": 14,
+   "nematomu": 2,
+   "sarasas": [
+    "2 a. langas 80×80 (100; 405) uždengta lauke 0 %, viduje 60 %, virš stogo 100 %",
+    "2 a. langas 80×80 (900; 405) uždengta lauke 40 %, viduje 60 %, virš stogo 100 %"
+   ]
+  },
+  "10-dvibutis": {
+   "klaida": "testo eilutės nėra"
+  },
+  "11-T-erkeris-balkonas": {
+   "klaida": "testo eilutės nėra"
+  },
+  "12-U-atriumas": {
+   "klaida": "testo eilutės nėra"
+  },
+  "13-bokstelis-apvali": {
+   "klaida": "testo eilutės nėra"
+  },
+  "14-mansardinis-rusio-garazas": {
+   "angu": 12,
+   "nematomu": 2,
+   "sarasas": [
+    "1 a. durys 100×210 (300; 950) uždengta lauke 40 %, viduje 0 %, virš stogo 0 %",
+    "1 a. langas 240×150 (400; 50) uždengta lauke 40 %, viduje 0 %, virš stogo 0 %"
+   ]
+  },
+  "15-barnhouse-antresole": {
+   "angu": 9,
+   "nematomu": 2,
+   "sarasas": [
+    "2 a. langas 500×300 (750; -300) uždengta lauke 68 %, viduje 0 %, virš stogo 32 %",
+    "2 a. langas 240×150 (750; 1500) uždengta lauke 100 %, viduje 0 %, virš stogo 0 %"
+   ]
+  },
+  "16-miesto-3a": {
+   "angu": 8,
+   "nematomu": 1,
+   "sarasas": [
+    "2 a. durys 70×210 (480; 450) uždengta lauke 36 %, viduje 16 %, virš stogo 0 %"
+   ]
+  },
+  "19-ziemos-sodas-astuonkampis": {
+   "klaida": "testo eilutės nėra"
+  }
+ }
+}

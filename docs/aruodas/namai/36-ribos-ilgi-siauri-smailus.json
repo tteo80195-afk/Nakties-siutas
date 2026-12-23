@@ -454,6 +454,17 @@
    "rot": 90,
    "w": 90,
    "d": 300
+  },
+  {
+   "id": "s2",
+   "level": -1,
+   "cat": "stairs-spiral",
+   "x": 400,
+   "y": 700,
+   "rot": 0,
+   "w": 170,
+   "d": 170,
+   "note": "iš dvylikakampio kambario į rūsį"
   }
  ],
  "roof": {
@@ -779,6 +790,13 @@
    "x": 1950,
    "y": 375,
    "rot": 90
+  },
+  {
+   "lygis": -1,
+   "tipas": "stairs-spiral",
+   "x": 400,
+   "y": 700,
+   "rot": 0
   }
  ],
  "stogas": {
@@ -787,30 +805,17 @@
  },
  "erkeriai": [],
  "balkonai": [],
- "neimanoma": [
+ "neimanoma": [],
+ "neimanoma_kita": [
   {
-   "kas": "room Spinta-sandėliukas: kambarys nesukurtas: Kambarys per mažas – 1,65 m², todėl nesukurtas. Mažiausias kambarys – 2 m².Gerai",
-   "paspaudimu": 1
-  },
-  {
-   "kas": "room Ilgas koridorius: „Koridorius“ sutrumpintas iki 20 m – ilgesnio koridoriaus ar holo statyti negalima. (nuokrypis 400 cm)",
-   "paspaudimu": 1
-  },
-  {
-   "kas": "room Kambarys ant kolonų: „Miegamasis 2“ sustabdytas – viršutinio aukšto kambarys negali likti be atramos (iškišti leidžiama iki 1,5 m). „Miegamasis 2“ kabo ore – iše",
-   "paspaudimu": 1
-  },
-  {
-   "kas": "room Rūsys po kiemu: kambarys nesukurtas: „Techninė patalpa“ nepadėtas – rūsys statomas tik po namu (po aukščiau esančiomis patalpomis).Gerai",
-   "paspaudimu": 1
+   "kas": "window o11: page.press: Target page, context or browser has been closed Call log: \u001b[2m - waiting for locator('#f-ekch')\u001b[22m "
   }
  ],
- "neimanoma_kita": [],
  "count": {
   "levels": 3,
   "rooms": 12,
   "openings": 17,
-  "stairs": 1,
+  "stairs": 2,
   "roofParts": 2,
   "features": 0
  }

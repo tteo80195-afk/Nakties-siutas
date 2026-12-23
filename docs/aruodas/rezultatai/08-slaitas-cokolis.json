@@ -533,22 +533,29 @@
   {
    "kind": "window",
    "id": "o22",
-   "status": "neimanoma",
+   "status": "ok",
    "at": [
     0,
     700
    ],
-   "why": "anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis, rūsio išėjimo kiem"
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true,
+   "note": "šoninis langas, žemė čia −200"
   },
   {
    "kind": "window",
    "id": "o23",
-   "status": "neimanoma",
+   "status": "ok",
    "at": [
     1300,
     700
    ],
-   "why": "anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis, rūsio išėjimo kiem"
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true
   },
   {
    "kind": "stairs",
@@ -582,14 +589,16 @@
    "id": "L-1",
    "status": "ok",
    "want": "260/30",
-   "got": "260/30"
+   "got": "260/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L0",
    "status": "ok",
    "want": "280/30",
-   "got": "280/30"
+   "got": "280/30",
+   "devCm": 0
   }
  ],
  "errors": [
@@ -618,9 +627,10 @@
   "walkout": true,
   "added": 0
  },
+ "exposed": [],
  "project": {
   "rooms": 14,
-  "openings": 20,
+  "openings": 22,
   "items": 2,
   "levels": [
    {
@@ -649,22 +659,23 @@
   "apsaugos": []
  },
  "idMap": {
-  "r8": "r9k6pxki",
-  "r9": "ru7lekm5",
-  "r10": "rloqqwq8",
-  "r11": "r5zgpn1f",
-  "r12": "rhukqyb8",
-  "r13": "rdfyrl95",
-  "r14": "r079cvob",
-  "r1": "rlasigar",
-  "r2": "r7gq0up5",
-  "r3": "rz2g5m6i",
-  "r4": "r453y0e9",
-  "r5": "r0dh654c",
-  "r6": "r4d873cn",
-  "r7": "rqj6fyuy"
+  "r8": "rrtum7c5",
+  "r9": "rw9usl27",
+  "r10": "rkregq3x",
+  "r11": "r6uf662w",
+  "r12": "rtyiz8ic",
+  "r13": "rnetarzw",
+  "r14": "r8z5lckr",
+  "r1": "ruu0ipb2",
+  "r2": "rv8zvpou",
+  "r3": "r5pdom8n",
+  "r4": "rgkrmr42",
+  "r5": "rtcwtb5n",
+  "r6": "rpe6c3ur",
+  "r7": "rsw6qdhn"
  },
- "sec": 344,
- "app": "baa43be8",
- "at": "2026-12-23T21:43Z"
+ "projectBytes": 9992,
+ "sec": 388,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:36Z"
 }

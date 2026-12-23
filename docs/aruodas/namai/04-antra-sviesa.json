@@ -277,13 +277,30 @@
    "level": 0,
    "kind": "door",
    "type": "int-flat",
-   "x": 575,
-   "y": 800,
-   "w": 80,
+   "x": 450,
+   "y": 875,
+   "w": 70,
    "h": 210,
    "sill": 0,
+   "note": "iš holo į katilinę",
    "wall": [
-    [450, 800],
+    [450, 600],
+    [450, 950]
+   ]
+  },
+  {
+   "id": "o6",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 700,
+   "y": 700,
+   "w": 70,
+   "h": 210,
+   "sill": 0,
+   "note": "iš kabineto į sandėliuką",
+   "wall": [
+    [700, 600],
     [700, 800]
    ]
   },
@@ -292,13 +309,14 @@
    "level": 0,
    "kind": "door",
    "type": "int-flat",
-   "x": 700,
-   "y": 775,
+   "x": 950,
+   "y": 600,
    "w": 80,
    "h": 210,
    "sill": 0,
+   "note": "iš virtuvės-valgomojo į kabinetą",
    "wall": [
-    [700, 950],
+    [1200, 600],
     [700, 600]
    ]
   },
@@ -823,16 +841,24 @@
   {
    "lygis": 0,
    "rusis": "door",
-   "x": 575,
-   "y": 800,
-   "plotis": 80,
+   "x": 450,
+   "y": 875,
+   "plotis": 70,
    "aukstis": 210
   },
   {
    "lygis": 0,
    "rusis": "door",
    "x": 700,
-   "y": 775,
+   "y": 700,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 950,
+   "y": 600,
    "plotis": 80,
    "aukstis": 210
   },
@@ -993,7 +1019,7 @@
  "count": {
   "levels": 2,
   "rooms": 15,
-  "openings": 23,
+  "openings": 24,
   "stairs": 1,
   "roofParts": 1,
   "features": 3

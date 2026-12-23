@@ -244,6 +244,22 @@
     return fo < 0 ? fo : 0;
   };
   A.hasSplit = (p) => p.rooms.some((r) => A.floorOff(p, r));
+  /* FABLE-B (K20, Aruodas 01 – perimta iš P): PUSAUKŠČIO laiptai – laiptai, prie kurių tame pačiame aukšte yra patalpa, kurios grindys ≥ 60 cm aukščiau ar žemiau
+     (split-level: jie jungia du to paties aukšto pusaukščius). Tokiems laiptams naujas aukštas nekuriamas (app.stairNewLevel) ir jie nelaikomi „vedančiais į niekur“ (core/apsaugos.js).
+     Garažo 43 cm nuleidimas – ne pusaukštis (riba 60 cm). Atstumas – pusė laiptų gabarito + 45 cm nuo laiptų centro. */
+  A.HALF_LEVEL_MIN = 60;
+  A.halfLevelStair = (p, it) => A.halfLevelRooms(p, it).length > 1;
+  /** Pusaukščio laiptų jungiamos patalpos: [laiptų patalpa, …gretimos to paties aukšto patalpos kitame grindų lygyje]; [] – ne pusaukščio laiptai (S39: normų pasiekiamumui). */
+  A.halfLevelRooms = (p, it) => {
+    if (!p || !it || !Array.isArray(p.rooms) || !((N.ITEMS || {})[it.cat] || {}).stairs) return [];
+    const li = it.level || 0, q = [it.x, it.y], rs = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && !(N.isSpace && N.isSpace(r)) && Array.isArray(r.pts) && r.pts.length >= 3);
+    const eD = (r) => r.pts.reduce((m, a, i) => Math.min(m, G.proj(a, r.pts[(i + 1) % r.pts.length], q).d), Infinity);
+    const home = rs.find((r) => G.inPoly(q, r.pts)) || rs.slice().sort((a, b) => eD(a) - eD(b))[0];
+    if (!home) return [];
+    const d = N.itemDims ? N.itemDims(it) : { w: 100, d: 250 }, reach = Math.max(d.w || 100, d.d || 250) / 2 + 45, f0 = A.floorOff(p, home);
+    const others = rs.filter((r) => r !== home && Math.abs(A.floorOff(p, r) - f0) >= A.HALF_LEVEL_MIN && eD(r) <= reach);
+    return others.length ? [home].concat(others) : [];
+  };
   A.roomAt = (p, li, x, y) => p.rooms.find((r) => r.level === li && !N.isOutdoor(r) && !(N.isSpace && N.isSpace(r)) && r.pts.length >= 3 && G.inPoly([x, y], r.pts)) || null;
   const FL = new WeakMap();
   /** Pakopų maršai aukšte li: [{ o (durų id), c, u (išilgai sienos), n (į žemesnę patalpą), t (sienos storis), w, steps, rise, tread, len, lo, hi (cm), loRoom, hiRoom }]. */
