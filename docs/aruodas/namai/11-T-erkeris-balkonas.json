@@ -993,7 +993,11 @@
   }
  ],
  "neimanoma": [],
- "neimanoma_kita": [],
+ "neimanoma_kita": [
+  {
+   "kas": "roof-part part1: nėra valdiklio [data-rpadd=\"1\"] (Pridėti atskirą stogą)"
+  }
+ ],
  "count": {
   "levels": 2,
   "rooms": 11,

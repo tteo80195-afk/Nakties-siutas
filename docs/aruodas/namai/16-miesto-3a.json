@@ -840,7 +840,11 @@
  ],
  "balkonai": [],
  "neimanoma": [],
- "neimanoma_kita": [],
+ "neimanoma_kita": [
+  {
+   "kas": "roof-access f5: laiptinės antstatas ant stogo terasos (dalinis 4 aukštas tik virš laiptų) – viršutinis aukštas negali būti mažesnis kambarys ant terasos sto"
+  }
+ ],
  "count": {
   "levels": 3,
   "rooms": 12,

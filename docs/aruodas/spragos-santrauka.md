@@ -1,6 +1,8 @@
 # Aruodo kopijavimo spragos (Aruodo kopijuotojas, FABLE-B)
 
-**Būsena 2026-12-23 18:40 UTC:** 20 sunkių tipinių namų specifikacijų – `docs/aruodas/namai/` (KOKYBĖS matuoklio formatas + išsamesni laukai, žr. `FORMATAS-papildymas.md`). Pirmi **10 namų nukopijuoti per sąsają** tikrais spustelėjimais (`node tools/aruodas-kopija.js`, kadrai `docs/aruodas/kadrai/`); namai 11–20 – vykdoma, lentelė apačioje pasipildys.
+**Būsena 2026-12-23 18:40 UTC:** 20 sunkių tipinių namų specifikacijų – `docs/aruodas/namai/` (KOKYBĖS matuoklio formatas + išsamesni laukai, žr. `FORMATAS-papildymas.md`). Pirmi **10 namų nukopijuoti per sąsają** tikrais spustelėjimais (`node tools/aruodas-kopija.js`, kadrai `docs/aruodas/kadrai/`); namai 11–20 – taip pat (lentelė apačioje).
+
+**Visi 20 namų (pirmas ratas, 18:53 UTC): 2 711 veiksmų, 876 elementai – tikslūs 736 (84 %), netikslūs 75, neįmanomi 34, nebandyti 31; neįmanomų kambarių – 0.** Antras ratas (pataisytos specifikacijos ir paleidiklis: laiptų vietos, langų ruošinių parinkimas, erkeris / balkonas kaip plano daiktas iš katalogo „Architektūra“) – vykdomas; žemiau esantis tekstas – pirmų 10 namų pirmo rato išvados.
 
 **10 namų: 1 414 veiksmų, 475 elementai – tikslūs (±10 cm) 402 (85 %), netikslūs 46, neįmanomi 11, nebandyti 16. Neįmanomų kambarių – 0** (visi 128 vidaus kambariai nubraižyti, tarp jų penkiakampiai su 45° siena; 8 kambariai netikslūs – visi name 06 dėl konsolės ribos). Blogiausias namas – 06 (plokščias su 2,5 m konsole): 52 %. Nė vienas namas nepasiekia 95 %.
 

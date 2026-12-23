@@ -483,7 +483,14 @@
   }
  ],
  "neimanoma": [],
- "neimanoma_kita": [],
+ "neimanoma_kita": [
+  {
+   "kas": "knee L0: pastogės jungiklio nėra"
+  },
+  {
+   "kas": "gable-glazing f3: trikampio (frontono formos) lango iki kraigo nėra – langai stačiakampiai / arkiniai, aukštis iki 4 m"
+  }
+ ],
  "count": {
   "levels": 2,
   "rooms": 6,

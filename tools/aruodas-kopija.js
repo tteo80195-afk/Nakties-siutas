@@ -23,7 +23,12 @@ async function copyHouse(b, spec) {
   const item = (kind, id, status, o) => H.items.push(Object.assign({ kind, id, status }, o || {}));
   const vis = (sel) => pg.evaluate((s) => { const e = document.querySelector(s); return !!e && !!(e.offsetParent || e.getClientRects().length); }, sel);
   const click = async (sel, label, o = {}) => { if (!(await vis(sel))) { if (o.optional) return false; throw new Error('nėra valdiklio ' + sel + ' (' + label + ')'); } await pg.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'nearest' }), sel); try { await pg.click(sel, { timeout: 4000 }); } catch (e) { await pause(600); if (!(await vis(sel))) { /* elementas dingo – paspaudimas suveikė (dialogas užsidarė) */ } else { try { await pg.click(sel, { timeout: 3000, force: true }); } catch (e2) { const okDom = await pg.evaluate((q) => { const el = document.querySelector(q); if (el) el.click(); return !!el; }, sel); if (okDom) H.errors.push('spustelėta per DOM (elementas nestabilus): ' + label); } } } act(label); await pause(o.wait || 220); return true; };
-  const fill = async (sel, v, label) => { if (!(await vis(sel))) throw new Error('nėra lauko ' + sel + ' (' + label + ')'); await pg.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'nearest' }), sel); await pg.fill(sel, String(v)); await pg.press(sel, 'Enter'); act(label + ' = ' + v); await pause(260); };
+  const fill = async (sel, v, label) => { if (!(await vis(sel))) throw new Error('nėra lauko ' + sel + ' (' + label + ')'); await pg.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'nearest' }), sel); const isRange = await pg.evaluate((q) => document.querySelector(q).type === 'range', sel);
+    if (isRange) { // slankiklis: vertė nustatoma kaip tempiant (ribojama min / max)
+      const got = await pg.evaluate(([q, val]) => { const e = document.querySelector(q), x = Math.max(+e.min || -1e9, Math.min(+e.max || 1e9, +val)); e.value = String(x); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return { x, min: e.min, max: e.max }; }, [sel, v]);
+      if (+got.x !== +v) H.errors.push(`${label}: slankiklis leidžia tik ${got.min}–${got.max}, norėta ${v}`);
+    } else { await pg.fill(sel, String(v)); await pg.press(sel, 'Enter'); }
+    act(label + ' = ' + v); await pause(260); };
   const key = async (k, label) => { await pg.keyboard.press(k); act(label || k); await pause(200); };
   const toast = () => pg.evaluate(() => { const t = document.querySelector('#toast, .toast'); return t && (t.offsetParent || t.getClientRects().length) ? t.textContent.trim().slice(0, 160) : ''; });
   const st = (fn, arg) => pg.evaluate(fn, arg);
@@ -254,7 +259,7 @@ async function copyHouse(b, spec) {
         await key('Escape', 'Esc');
         // posūkis: mygtukas „Pasukti“ (90° žingsniais)
         let guard = 0;
-        while ((((me.rot % 360) + 360) % 360) !== (((s.rot % 360) + 360) % 360) && guard++ < 4) {
+        while (s.cat !== 'stairs-spiral' && (((Math.round(me.rot) % 360) + 360) % 360) !== (((s.rot % 360) + 360) % 360) && guard++ < 4) {
           if ((await st(() => (N.App.sel || {}).id)) !== me.id) await clickAt([me.x, me.y], 'Pažymėti laiptus');
           if ((await st(() => (N.App.sel || {}).id)) !== me.id) { H.errors.push('laiptų nepavyko pažymėti spustelėjus – posūkis nepakeistas'); break; }
           if (!(await click('[data-mini="rot"]', 'Pasukti laiptus 90°', { optional: true }))) break;
@@ -283,7 +288,7 @@ async function copyHouse(b, spec) {
           } else item('stairs-rise', s.id, 'neimanoma', { want: `pakilimas ${rise} cm (pusaukštis)`, why: 'laiptų skydelyje nėra pakilimo aukščio lauko arba laiptų nepavyko pažymėti' });
         }
         // vietos laukais X / Y netaisome: įvedus tik X laiptai trumpam atsiduria negalimoje vietoje ir programa juos grąžina
-        const q = W([s.x, s.y]), dpos = Math.hypot(me.x - q[0], me.y - q[1]), dsz = Math.max(Math.abs(me.w - s.w), Math.abs(me.d - s.d)), rotOk = (((me.rot - s.rot) % 360) + 360) % 360 === 0;
+        const q = W([s.x, s.y]), dpos = Math.hypot(me.x - q[0], me.y - q[1]), dsz = Math.max(Math.abs(me.w - s.w), Math.abs(me.d - s.d)), rotOk = s.cat === 'stairs-spiral' || (((Math.round(me.rot) - s.rot) % 360) + 360) % 360 === 0;
         const rise = s.fromZ != null ? ` (pakilimas ${s.toZ - s.fromZ} cm)` : '';
         item('stairs', s.id, dpos <= TOL && dsz <= TOL && rotOk && me.cat === s.cat ? 'ok' : 'netikslu', { cat: s.cat, got: `${me.cat} ${me.w}×${me.d} rot ${me.rot}`, want: `${s.w}×${s.d} rot ${s.rot}${rise}`, devCm: Math.round(Math.max(dpos, dsz)), rotOk, note: ((t) => (/[Ll]aipt/.test(t) ? t : undefined))(await toast()) });
       } catch (e) { item('stairs', s.id, 'neimanoma', { cat: s.cat, why: e.message.slice(0, 160) }); await pg.keyboard.press('Escape'); }
@@ -401,6 +406,40 @@ async function copyHouse(b, spec) {
           if (!me) { item(F.kind, F.id, 'neimanoma', { why: 'stogo langas nepadėtas' + ((await toast()) ? ': ' + (await toast()) : '') }); continue; }
           const q = W([F.x, F.y]), d = Math.max(Math.hypot(me.x - q[0], me.y - q[1]), Math.abs((me.w || 0) - F.w), F.kind === 'skylight' ? Math.abs((me.h || 0) - F.h) : 0);
           item(F.kind, F.id, d <= TOL ? 'ok' : 'netikslu', { want: `${F.w}×${F.h} @${F.x},${F.y}`, got: `${me.w}×${me.h} @${Math.round(me.x - O[0])},${Math.round(me.y - O[1])} ${me.kind}`, devCm: Math.round(d), preset: pre, why: d > TOL ? 'stogo langai – tik paruošti dydžiai (laisvo pločio / aukščio lauko nėra)' : undefined });
+        } else if ({ bay: 1, balcony: 1, 'french-balcony': 1, porch: 1 }[F.kind] && (await st(() => Object.keys(N.ITEMS).some((k) => N.ITEMS[k].arch)))) {
+          // erkeris / balkonas / prancūziškas balkonas / prieangis – kaip plano daiktas iš katalogo grupės „Architektūra“ (dedamas ten, kur spustelėta; matmenys – daikto laukai)
+          const tp = { bay: 'bay', balcony: 'balcony', 'french-balcony': 'juliet', porch: 'porch' }[F.kind], lv = F.level || 0;
+          await click('[data-step="plan"]', 'Zona: Planas', { optional: true, wait: 600 });
+          if ((await st(() => N.App.level)) !== lv) await click(`[data-lv="${lv}"]`, `Aukštas ${lv}`, { wait: 500 });
+          await fit();
+          const cats = await st((tp) => Object.keys(N.ITEMS).filter((k) => N.ITEMS[k].arch && N.ITEMS[k].arch.type === tp).map((k) => ({ k, w: N.ITEMS[k].w, d: N.ITEMS[k].d, name: N.ITEMS[k].name })), tp);
+          const wantD = F.depth != null ? F.depth : F.d, sh = F.shape === 'trapezoid' ? /trap/ : F.columns ? /kolon|stulp/ : null;
+          const pick = cats.slice().sort((a, b) => { const sc = (c) => (sh && !sh.test(c.k) ? 300 : 0) + Math.abs(c.w - (F.w || c.w)) + Math.abs(c.d - (wantD || c.d)); return sc(a) - sc(b); })[0];
+          if (!pick) throw new Error('kataloge nėra „Architektūra“ daikto tipui ' + tp);
+          const before = await st(() => N.App.p.items.map((i) => i.id));
+          await click('#dock [data-tool="furniture"]', 'Įrankis: Baldai (katalogas)', { wait: 600 });
+          if (await vis('#f-cq')) await fill('#f-cq', pick.name.split(' – ')[0], 'Katalogo paieška');
+          if (!(await vis(`[data-cat="${pick.k}"]`))) throw new Error('katalogo sąraše nerastas daiktas ' + pick.k);
+          await click(`[data-cat="${pick.k}"]`, 'Katalogas: ' + pick.name.slice(0, 40), { wait: 400 });
+          await clickAt(W([F.x, F.y]), `${F.kind}: padėti plane`);
+          const msg = await toast();
+          let it = await st((b) => { const i = N.App.p.items.find((x) => !b.includes(x.id)); return i ? { id: i.id, x: i.x, y: i.y, cat: i.cat } : null; }, before);
+          if (!it) { item(F.kind, F.id, 'neimanoma', { why: 'daiktas nepadėtas' + (msg ? ': ' + msg : '') }); await pg.keyboard.press('Escape'); continue; }
+          await key('Escape', 'Esc');
+          const dimsNow = () => st((id) => { const i = N.App.p.items.find((x) => x.id === id); if (!i) return null; const d = N.itemDims(i), a = N.IsoreArch.list(N.App.p).find((q) => q.id === id || q.item === id); return { w: d.w, d: d.d, x: i.x, y: i.y, level: i.level, arch: a ? { w: a.w, d: a.d, c: [a.a[0] + (a.u[0] * a.w) / 2, a.a[1] + (a.u[1] * a.w) / 2], u: a.u, level: a.level, variant: a.variant } : null }; }, it.id);
+          let g = await dimsNow();
+          if (g && ((F.w && Math.abs(g.w - F.w) > TOL) || (wantD && Math.abs(g.d - wantD) > TOL))) {
+            if ((await st(() => (N.App.sel || {}).id)) !== it.id) await clickAt([g.x, g.y], `Pažymėti ${F.kind}`);
+            if ((await st(() => (N.App.sel || {}).id)) === it.id) { if (F.w && Math.abs(g.w - F.w) > TOL && (await vis('#f-iw'))) await fill('#f-iw', F.w, `${F.kind}: plotis, cm`); if (wantD && Math.abs(g.d - wantD) > TOL && (await vis('#f-id'))) await fill('#f-id', wantD, `${F.kind}: gylis, cm`); }
+            else H.errors.push(`${F.kind}: padėto elemento nepavyko pažymėti spustelėjus – matmenys nepakeisti`);
+            g = (await dimsNow()) || g;
+          }
+          const A2 = g && g.arch, q = W([F.x, F.y]);
+          if (!A2) { item(F.kind, F.id, 'netikslu', { want: `${F.w || '-'}×${wantD || '-'} @${F.x},${F.y}`, got: 'daiktas padėtas, bet fasado elementas nesusidarė (neprisitraukė prie išorinės sienos)', devCm: 999 }); continue; }
+          const along = Math.abs((A2.c[0] - q[0]) * A2.u[0] + (A2.c[1] - q[1]) * A2.u[1]), perp = Math.abs((A2.c[0] - q[0]) * -A2.u[1] + (A2.c[1] - q[1]) * A2.u[0]);
+          const dv = [F.kind === 'porch' ? 0 : Math.max(along, perp > 45 ? perp : 0)]; if (F.w) dv.push(Math.abs(A2.w - F.w)); if (wantD) dv.push(Math.abs(A2.d - wantD)); if (A2.level !== lv) dv.push(999);
+          const d = Math.max(...dv);
+          item(F.kind, F.id, d <= TOL ? 'ok' : 'netikslu', { want: `${F.w || '-'}×${wantD || '-'} @${F.x},${F.y} a.${lv}${F.shape ? ' ' + F.shape : ''}`, got: `${A2.w}×${A2.d} @${Math.round(A2.c[0] - O[0])},${Math.round(A2.c[1] - O[1])} a.${A2.level} (${A2.variant})`, devCm: Math.round(d), via: 'plano daiktas „Architektūra“' });
         } else if (ARCH[F.kind]) {
           const ty = ARCH[F.kind];
           if (!(await vis('[data-aopen="1"]'))) await click('[data-step="out"]', 'Zona: Išorė', { wait: 900, optional: true });
@@ -413,17 +452,20 @@ async function copyHouse(b, spec) {
           const before = await st(() => N.IsoreArch.list(N.App.p).map((a) => a.id));
           await click(`[data-aside="${ty}:${side}"]`, `${F.kind}: pusė ${side}`);
           await click(`[data-aadd="${ty}"]`, `${F.kind}: Pridėti`, { wait: 800 });
-          const me = await st((b) => { const a = N.IsoreArch.list(N.App.p).find((x) => !b.includes(x.id)); if (!a) return null; return { id: a.id, type: a.type, variant: a.variant, level: a.level, w: a.w, d: a.d, c: [a.a[0] + a.u[0] * a.w / 2, a.a[1] + a.u[1] * a.w / 2], n: a.n }; }, before);
+          const me = await st((b) => { const a = N.IsoreArch.list(N.App.p).find((x) => !b.includes(x.id)); if (!a) return null; return { id: a.id, type: a.type, variant: a.variant, level: a.level, w: a.w, d: a.d, c: [a.a[0] + a.u[0] * a.w / 2, a.a[1] + a.u[1] * a.w / 2], n: a.n, u: a.u }; }, before);
           const msg = await toast();
           if (!me) { item(F.kind, F.id, 'neimanoma', { why: 'elementas nepridėtas' + (msg ? ': ' + msg : '') }); continue; }
           const dv = [];
-          if (F.x != null && F.y != null && F.kind !== 'porch') dv.push(Math.hypot(me.c[0] - W([F.x, F.y])[0], me.c[1] - W([F.x, F.y])[1]));
+          if (F.x != null && F.y != null && F.kind !== 'porch') { const q2 = W([F.x, F.y]), al = Math.abs((me.c[0] - q2[0]) * me.u[0] + (me.c[1] - q2[1]) * me.u[1]), pp = Math.abs((me.c[0] - q2[0]) * -me.u[1] + (me.c[1] - q2[1]) * me.u[0]); dv.push(Math.max(al, pp > 45 + (F.depth || 0) / 2 ? pp : 0)); }
           if (F.w != null) dv.push(Math.abs(me.w - F.w));
           if (F.depth != null || F.d != null) dv.push(Math.abs(me.d - (F.depth != null ? F.depth : F.d)));
           if (F.level != null && me.level !== F.level) dv.push(999);
           const d = dv.length ? Math.max(...dv) : 0;
           const ctl = await vis('[data-apar], [data-aw], [data-ad], #f-aw, #f-ad');
           item(F.kind, F.id, d <= TOL ? 'ok' : 'netikslu', { want: `${F.w || '-'}×${F.depth || F.d || '-'} @${F.x},${F.y} a.${F.level}`, got: `${me.w}×${me.d} @${Math.round(me.c[0] - O[0])},${Math.round(me.c[1] - O[1])} a.${me.level} (${me.variant})`, devCm: Math.round(d), why: d > TOL ? (ctl ? 'matmenų laukai yra, bet nepritaikyti' : 'pridėjus nėra laukų pločiui / gyliui / vietai – tik pusė ir variantas') : undefined });
+        } else if (F.kind === 'roof-terrace' && spec.roof && spec.roof.type === 'terrace') {
+          const rt = await st(() => N.App.p.roof.type);
+          item(F.kind, F.id, rt === 'terrace' ? 'ok' : 'netikslu', { want: 'visas stogas – terasa', got: 'stogo tipas ' + rt });
         } else if (F.kind === 'roof-terrace') {
           // Išorė → Stogas → „Atviros žemesnių aukštų dalys: Terasa ant stogo“ (viena parinktis visam namui)
           if (!(await vis('[data-exposed="terrace"]'))) { await click('[data-step="out"]', 'Zona: Išorė', { wait: 900, optional: true }); await key('Escape', 'Esc'); await click('[data-extab="roof"]', 'Skirtukas: Stogas', { optional: true, wait: 500 }); }

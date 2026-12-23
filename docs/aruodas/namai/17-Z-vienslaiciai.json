@@ -423,7 +423,7 @@
    "style": "band",
    "x": 700,
    "y": 150,
-   "w": 300,
+   "w": 240,
    "h": 60,
    "sill": 300,
    "clerestory": true,
@@ -774,7 +774,7 @@
    "rusis": "window",
    "x": 700,
    "y": 150,
-   "plotis": 300,
+   "plotis": 240,
    "aukstis": 60
   }
  ],
@@ -786,7 +786,17 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
- "neimanoma_kita": [],
+ "neimanoma_kita": [
+  {
+   "kas": "ceil-height Svetainė: lubos aukštesnės už aukštą (270) – „Tuštumos“ kambarys viršuje nesukurtas"
+  },
+  {
+   "kas": "ceil-height Virtuvė: lubos aukštesnės už aukštą (270) – „Tuštumos“ kambarys viršuje nesukurtas"
+  },
+  {
+   "kas": "window o19: anga nepadėta: Langas nepadėtas: šioje sienoje vietos nėra – ten jau yra kita anga.Gerai"
+  }
+ ],
  "count": {
   "levels": 1,
   "rooms": 10,

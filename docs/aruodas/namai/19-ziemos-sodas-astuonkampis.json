@@ -179,7 +179,7 @@
    "type": "opening",
    "x": 650,
    "y": 450,
-   "w": 120,
+   "w": 100,
    "h": 210,
    "sill": 0,
    "wall45": true,
@@ -652,7 +652,7 @@
    "rusis": "door",
    "x": 650,
    "y": 450,
-   "plotis": 120,
+   "plotis": 100,
    "aukstis": 210
   },
   {
@@ -800,7 +800,11 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
- "neimanoma_kita": [],
+ "neimanoma_kita": [
+  {
+   "kas": "roof-part part1: atskiro stogo tipo „pyramid“ nėra (yra: flat, shed, gable, hip, barn, mansard)"
+  }
+ ],
  "count": {
   "levels": 1,
   "rooms": 9,

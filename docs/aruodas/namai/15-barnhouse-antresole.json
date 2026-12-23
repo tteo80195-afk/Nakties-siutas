@@ -581,7 +581,14 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
- "neimanoma_kita": [],
+ "neimanoma_kita": [
+  {
+   "kas": "skylight f6: nėra tinkamo stogo lango ruošinio"
+  },
+  {
+   "kas": "gable-glazing f3: trikampio (frontono formos) lango iki kraigo nėra – langai stačiakampiai / arkiniai, aukštis iki 4 m"
+  }
+ ],
  "count": {
   "levels": 2,
   "rooms": 7,

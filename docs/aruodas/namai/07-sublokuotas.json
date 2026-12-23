@@ -315,13 +315,14 @@
    "kind": "door",
    "type": "int-flat",
    "x": 330,
-   "y": 650,
+   "y": 900,
    "w": 80,
    "h": 210,
    "sill": 0,
+   "note": "pereinamas kambarys",
    "wall": [
-    [330, 700],
-    [330, 450]
+    [330, 600],
+    [330, 1100]
    ]
   },
   {
@@ -690,7 +691,7 @@
    "lygis": 1,
    "rusis": "door",
    "x": 330,
-   "y": 650,
+   "y": 900,
    "plotis": 80,
    "aukstis": 210
   },
