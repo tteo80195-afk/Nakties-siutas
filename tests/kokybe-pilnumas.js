@@ -18,14 +18,14 @@ const QUICK = ['jaukus-80', 'dviaukstis-180', 'klasika-mansarda', 'seimos-100', 
   const pg = A.pg;
   const all = await pg.evaluate(() => N.TEMPLATES.map((t) => t.id).concat((N.TplPlus && N.TplPlus.all ? N.TplPlus.all() : []).map((t) => t.id)));
   const list = L.VISI ? all : QUICK.filter((id) => all.includes(id)).concat(all.filter((id) => !QUICK.includes(id)).slice(0, Math.max(0, 8 - QUICK.filter((id) => all.includes(id)).length)));
-  const agg = { F1: [], F2: [], F3: [], F4: [], F5: [], F6: [], info: [], n: { rooms: 0, surf: 0, tiles: 0, doors: 0, light: 0, lines: 0 } };
+  const agg = { F1: [], F2: [], F3: [], F4: [], F5: [], F6: [], F8: [], info: [], n: { rooms: 0, surf: 0, tiles: 0, doors: 0, light: 0, lines: 0, vis: 0 } };
   for (const id of list) {
     try { await L.openTpl(pg, id); } catch (e) { agg.F1.push(`${id}: neatsidarė`); continue; }
     await pg.evaluate(() => { const v = N.App.v3; if (v.setQuality) v.setQuality('med'); });
     await pg.waitForFunction(() => N.App.v3 && !N.App.v3._busy, null, { timeout: 30000 }).catch(() => {});
     await pg.waitForTimeout(1200);
     const r = await pg.evaluate((id) => {
-      const p = N.App.p, G = N.G, v = N.App.v3, T3 = THREE, out = { F1: [], F2: [], F3: [], F4: [], F5: [], F6: [], info: [], n: { rooms: 0, surf: 0, tiles: 0, doors: 0, light: 0, lines: 0 } };
+      const p = N.App.p, G = N.G, v = N.App.v3, T3 = THREE, out = { F1: [], F2: [], F3: [], F4: [], F5: [], F6: [], F8: [], info: [], n: { rooms: 0, surf: 0, tiles: 0, doors: 0, light: 0, lines: 0 } };
       const B = N.Core.Live.base(p), M = (k) => (k && N.MAT[k]) || null;
       const rooms = p.rooms.filter((r) => !N.isOutdoor(r) && !(N.isSpace && N.isSpace(r)) && !/^(void|mezz)$/.test(r.type) && r.pts.length >= 3 && G.absArea(r.pts) >= 2e4);
       const nm = (r) => `${id} ${r.level + 1} a. „${r.name || r.type}“`;
@@ -37,11 +37,11 @@ const QUICK = ['jaukus-80', 'dviaukstis-180', 'klasika-mansarda', 'seimos-100', 
         const has = (m) => m && m.price && ls.some((l) => l.id === m.price);
         const miss = [];
         const techBare = /^(tech|storage|garage|laundry)$/.test(r.type) && fl && !fl.price && /be dangos/i.test(fl.name || '');
-        if (techBare) out.info.push(`${nm(r)}: grindys – ${fl.name} (techninė patalpa)`);
+        if (techBare) miss.push(`grindų danga (${fl.name} – 0 €, kritikas S3)`);
         else if (!has(fl)) miss.push('grindų danga' + (fl ? ` (${fl.name})` : ' (nėra)'));
         const wallLine = ls.some((l) => l.id === 'SAP-04' || (/^SAP-/.test(l.id) && /plytel/i.test(l.name))); /* šlapiose patalpose sienas dengia automatinės plytelės (SAP-04), ne patalpos sienų medžiaga */
         if (!has(wl) && !wallLine) miss.push('sienų apdaila' + (wl ? ` (${wl.name})` : ' (nėra)'));
-        if (!T.garage && !has(cl)) miss.push('lubos' + (cl ? ` (${cl.name})` : ' (nėra)'));
+        if (!has(cl)) miss.push('lubos' + (cl ? ` (${cl.name})` : ' (nėra)') + (T.garage ? ' – garaže (kritikas S3)' : ''));
         const prep = ls.some((l) => /tinkav|glaist|gruntav|plytel|apdail|dail|lentel|GK|gipso/i.test(l.name) && /sien|SAP|SIE/i.test(l.id + ' ' + l.name));
         if (!prep && !(wl && /tile|wood|stone|brick|concrete/.test(wl.tex || ''))) miss.push('sienų paruošimas (tinkavimas / glaistymas)');
         if (miss.length) out.F1.push(`${nm(r)}: nėra ${miss.join(', ')}`);
@@ -100,6 +100,16 @@ const QUICK = ['jaukus-80', 'dviaukstis-180', 'klasika-mansarda', 'seimos-100', 
           if (!L1 || !S1) out.F5.push(`${nm(r)}: ${!L1 ? 'nėra šviestuvo' : ''}${!L1 && !S1 ? ', ' : ''}${!S1 ? 'nėra jungiklio' : ''}`);
         }
       }
+      // ---- F8 (kritikas S2): įkainotas matomas gaminys turi 3D tinklą
+      const GR = [['saulės elektrinė', /saulės|fotovolt|PV modul/i, /solar|pv|saul/i], ['vėdinimo difuzoriai', /difuzor/i, /diffus|difuz|vent/i], ['rozetės', /rozet/i, /socket|rozet/i], ['jungikliai', /jungikl/i, /switch|jungik/i], ['alsuokliai / stovo išvadai', /alsuokl|stovo išvad/i, /alsuok|vent-?pipe|stack|stov/i]]; /* lietvamzdžiai – sulieti į bendrą stogo tinklą, atskirti negalima (yra, kritikas S9 – įlindę į sieną) */
+      const sig = []; v.root.traverse((o) => { if (!o.isMesh && !o.isGroup) return; let ok = o.visible; for (let q = o.parent; ok && q; q = q.parent) ok = q.visible; if (!ok) return; const u = o.userData || {}; sig.push(((u.part || '') + ' ' + (u.stage || '') + ' ' + (o.name || '') + ' ' + (u.k || '') + ' ' + (u.kind || '') + ' ' + (u.pick ? u.pick.kind + ' ' + (u.pick.cat || '') : '')).toLowerCase()); });
+      for (const [nmG, reL, reM] of GR) {
+        const ls = (B.lines || []).filter((l) => l.qty > 0 && l.t > 0 && reL.test(l.name || ''));
+        if (!ls.length) continue;
+        out.n.vis = (out.n.vis || 0) + 1;
+        if (nmG === 'lietvamzdžiai') { let pipe = false; v.root.traverse((o) => { if (pipe || !o.isMesh) return; const u = o.userData || {}; if (!/roof|facade|shell/.test(u.stage || '')) return; const b = new T3.Box3().setFromObject(o), z = b.getSize(new T3.Vector3()); if (z.y >= 1.5 && Math.max(z.x, z.z) <= 0.2) pipe = true; }); if (pipe) continue; } /* lietvamzdis – plonas vertikalus tinklas (be atskiros žymos) */
+        if (!sig.some((x) => reM.test(x))) out.F8.push(`${id}: ${nmG} – sąmatoje ${Math.round(ls.reduce((a, l) => a + l.t, 0))} € (${ls.length} eil.), 3D nematoma`);
+      }
       // ---- F6 nulinės sąmatos eilutės
       for (const l of B.lines || []) {
         out.n.lines++;
@@ -107,17 +117,33 @@ const QUICK = ['jaukus-80', 'dviaukstis-180', 'klasika-mansarda', 'seimos-100', 
       }
       return out;
     }, id);
-    for (const k of ['F1', 'F2', 'F3', 'F4', 'F5', 'F6']) agg[k].push(...r[k]);
+    for (const k of ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F8']) agg[k].push(...r[k]);
     agg.info.push(...r.info);
-    for (const k of Object.keys(agg.n)) agg.n[k] += r.n[k];
-    console.log(`${id}: F1 ${r.F1.length}, F2 ${r.F2.length}, F3 ${r.F3.length}/${r.n.tiles}, F4 ${r.F4.length}/${r.n.doors}, F5 ${r.F5.length}, F6 ${r.F6.length}`);
+    for (const k of Object.keys(agg.n)) agg.n[k] += r.n[k] || 0;
+    console.log(`${id}: F1 ${r.F1.length}, F2 ${r.F2.length}, F3 ${r.F3.length}/${r.n.tiles}, F4 ${r.F4.length}/${r.n.doors}, F5 ${r.F5.length}, F6 ${r.F6.length}, F8 ${r.F8.length}`);
   }
+  /* F7 (kritikas K1, K2): plytelių medžiagos – plytelių piešinys (tile / marble / metro / mosaic), dydis tekstūroje = pavadinime ±5 %.
+     Išimtys: medžio imitacijos plytelės – „wood“, klinkerio plytelės – „brick“. Siūlės pločio (1,5–3 mm) iš duomenų nematuojama. */
+  const f7 = await pg.evaluate(() => { const out = [], n = { all: 0 };
+    for (const [k, m] of Object.entries(N.MAT)) {
+      if (!/^(floor|wall|tile)$/.test(m.group || '') || !/plytel|metro|teraco|mozaik|travert|tile/i.test(k + ' ' + (m.name || '')) || /laminat|parket|vinil|akmens imitac|dekoratyvin/i.test(m.name || '')) continue;
+      n.all++;
+      const nm = m.name || k, okTex = /^(tile|marble|metro|mosaic)$/.test(m.tex) || (m.tex === 'wood' && /medžio imitac/i.test(nm)) || (m.tex === 'brick' && /klinker/i.test(nm)) || m.tex === 'fable';
+      if (!okTex) out.push(`${k} „${nm}“ – piešinys „${m.tex}“ (ne plytelės)`);
+      const sz = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(nm);
+      if (sz && m.tile && !/mozaik|mosaic/i.test(nm)) { const u = /\d\s*mm\b/i.test(nm) ? 0.1 : 1, a = +sz[1].replace(',', '.') * u, b = +sz[2].replace(',', '.') * u, mn = Math.min(a, b), mx = Math.max(a, b); if (Math.abs(m.tile - mx) > mx * 0.05 && Math.abs(m.tile - mn) > mn * 0.05) out.push(`${k} „${nm}“ – tekstūros plytelė ${m.tile} cm, pavadinime ${mn}×${mx} cm`); } /* tile – trumpesnė arba ilgesnė kraštinė */
+    }
+    return { out, n };
+  });
+  agg.F7 = f7.out; agg.n.tileMat = f7.n.all;
   const show = (k) => agg[k].slice(0, 5).join(' | ');
   R.chk(!agg.F1.length, `(F1) sąmatoje kiekviena patalpa su grindų, sienų (su paruošimu) ir lubų apdaila: trūksta ${agg.F1.length} iš ${agg.n.rooms} patalpų`, 'P', show('F1'));
   R.chk(!agg.F2.length, `(F2) 3D kiekvienoje patalpoje grindys, lubos ir 4 sienos: trūksta ${agg.F2.length} iš ${agg.n.surf}`, 'P', show('F2'));
   R.chk(!agg.F3.length, `(F3) plytelės realaus mastelio (tekstūra ≥ plytelės, ≤ 2,5 m): netinka ${agg.F3.length} iš ${agg.n.tiles}`, 'A', show('F3'));
   R.chk(!agg.F4.length, `(F4) durys su staktomis: be jų ${agg.F4.length} iš ${agg.n.doors}`, 'A', show('F4'));
   R.chk(!agg.F5.length, `(F5) kiekvienoje patalpoje šviestuvas ir jungiklis: trūksta ${agg.F5.length} iš ${agg.n.light}`, 'P', show('F5'));
+  R.chk(!agg.F7.length, `(F7) plytelių medžiagos su plytelių piešiniu ir teisingu dydžiu: netinka ${agg.F7.length} iš ${agg.n.tileMat}`, 'APDAILA', show('F7'));
+  R.chk(!agg.F8.length, `(F8) įkainoti matomi gaminiai (PV, difuzoriai, rozetės, jungikliai, alsuokliai) matosi 3D: nematomi ${agg.F8.length} iš ${agg.n.vis}`, 'P', show('F8'));
   R.chk(!agg.F6.length, `(F6) sąmatoje nėra nulinių matomų elementų: ${agg.F6.length} eilučių su kiekiu, bet 0 € (iš ${agg.n.lines})`, 'K', show('F6'));
   if (agg.info.length) console.log(`informacija – techninės patalpos be grindų dangos (sąmoningai): ${agg.info.length} (${agg.info.slice(0, 3).join(' | ')})`);
   console.log(`šablonų ${list.length}, ${Math.round((Date.now() - t0) / 1000)} s`);
