@@ -524,6 +524,13 @@ async function copyHouse(b, spec) {
     const top = Math.max(...spec.levels.map((l) => l.idx));
     for (const F of spec.features) {
       if (F.asRoom) continue; // erkeris nubraižytas kaip kambario kontūro dalis – tikrinamas per kambarį
+      // S30 (KRITIKA 22:40): įstiklinta veranda / žiemos sodas, kuris specifikacijoje JAU YRA PATALPA, antrą kartą kaip priestatas nededamas –
+      // įstiklinama esama patalpa (jos langais); vertinama pagal pačią patalpą. (Anksčiau prie verandos patalpos būdavo pristatomas dar vienas stiklinis žiemos sodas.)
+      if ((F.kind === 'veranda-glazed' || F.kind === 'conservatory') && F.room && spec.rooms.some((r) => r.name === F.room)) {
+        const sr = spec.rooms.find((r) => r.name === F.room), ri = H.items.find((x) => x.kind === 'room' && x.id === sr.id), wn = spec.openings.filter((o) => o.kind === 'window' && o.level === sr.level && sr.pts.some((a, i) => { const b = sr.pts[(i + 1) % sr.pts.length], L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1, t = Math.max(0, Math.min(1, ((o.x - a[0]) * (b[0] - a[0]) + (o.y - a[1]) * (b[1] - a[1])) / L2)); return Math.hypot(o.x - a[0] - (b[0] - a[0]) * t, o.y - a[1] - (b[1] - a[1]) * t) < 2; })).length;
+        item(F.kind, F.id, ri && ri.status === 'ok' ? 'ok' : ri ? ri.status : 'nebandyta', { want: `įstiklinta esama patalpa „${F.room}“`, got: `patalpa ${ri ? ri.status : 'nenubraižyta'}; stiklinimas – jos ${wn} langais (atskiras stiklinis priestatas nededamas)`, note: 'stiklinio stogo / sienų patalpai parinkti nebandžiau' });
+        continue;
+      }
       if (F.kind === 'corner-window' && Array.isArray(F.corner) && F.x == null) { F.x = F.corner[0]; F.y = F.corner[1]; F.w = F.w || (F.legs || [])[0]; } // kampinis langas: vieta = namo kampas, plotis = pirma kraštinė
       try {
         if (F.kind === 'dormer' && (await roofPanel('[data-act="win-add"]')) && (await vis('[data-act="sky"]'))) {
