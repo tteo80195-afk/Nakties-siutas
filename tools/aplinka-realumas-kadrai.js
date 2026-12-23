@@ -17,10 +17,10 @@ const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css
   await pg.reload(); await pg.waitForTimeout(1500);
   const info = await pg.evaluate(async ([spec, apply]) => { N.App.v3.setQuality('high'); N.App.newFromTemplate('seimos-100'); await new Promise((r) => setTimeout(r, 600)); N.App.p.site.street = 'S'; if (apply) N.Core.site.yardApply(N.App.p, spec); N.App.v3.rebuild(N.App.p); await new Promise((r) => setTimeout(r, 1200));
     const S = N.Core.site, p = N.App.p, fd = S.frontDetails(p), sg = S.blindSegs(p, 60), dp = N.Core.facade.downpipes(p);
-    window.__T = { pillar: fd.pillar.at, bins: fd.bins.at, blind: sg.length ? sg[Math.floor(sg.length / 2)].a : null, gate: [p.site.gate.x, p.site.gate.y], rain: dp.length ? [dp[0].x, dp[0].y] : null };
+    window.__T = { pillar: fd.pillar.at, bins: fd.bins.at, blind: sg.length ? sg[Math.floor(sg.length / 2)].a : null, door: (N.Terrain.entranceInfo(p) || {}).c || null, gate: [p.site.gate.x, p.site.gate.y], rain: dp.length ? [dp[0].x, dp[0].y] : null };
     return { detail2: N.App.v3.detail2, T: window.__T }; }, [SPEC, tag !== 'pries']);
   console.log(JSON.stringify(info));
-  const SHOTS = { apzvalga: ['gate', 0.25, 1.0, 22, 0], vakaras: ['gate', 0.3, 1.05, 16, 1], stulpelis: ['pillar', 0.35, 1.28, 3.2, 0], konteineriai: ['bins', 0.4, 1.15, 5, 0], nuogrinda: ['blind', 0.6, 1.2, 4.5, 0], vartai: ['gate', 0.5, 1.2, 8, 0], lietus: ['rain', 2.4, 0.95, 7, 0] };
+  const SHOTS = { apzvalga: ['gate', 0.25, 1.0, 22, 0], vakaras: ['gate', 0.3, 1.05, 16, 1], stulpelis: ['pillar', 0.35, 1.28, 3.2, 0], konteineriai: ['bins', 0.4, 1.15, 5, 0], nuogrinda: ['blind', 0.6, 1.2, 4.5, 0], vartai: ['gate', 0.5, 1.2, 8, 0], durys: ['door', 0.2, 1.15, 5, 0], lietus: ['rain', 2.4, 0.95, 7, 0] };
   for (const [name, [tg, th, ph, rr, night]] of Object.entries(SHOTS)) {
     if (only.length && !only.includes(name)) continue;
     const url = await pg.evaluate(async ([tg, th, ph, rr, night]) => {

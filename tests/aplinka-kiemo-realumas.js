@@ -56,6 +56,7 @@ srv.listen(0, async () => {
   ok((by['DET-LIE-01'] || 0) >= 1 && (by['DET-LIE-02'] || 0) > 0 && (by['DET-LIE-03'] || 0) >= 1, 'sąmata: lietaus nuvedimas (gaudyklės, vamzdis, šulinys)');
   ok((by['LAP-02'] || 0) >= 1 && R.stats && (by['LAP-01'] || 0) === R.stats.lamps, 'sąmata: sieniniai šviestuvai ir takų šviestuvai (= 3D ' + (R.stats && R.stats.lamps) + ')');
   ok(R.shop >= 8, 'pirkinių sąraše – DET eilutės: ' + R.shop + ' (' + (R.shopCats || []).join(', ') + ')');
+  ok(R.stats && R.stats.pots >= 2 && by['DET-VAZ-01'] === R.stats.pots, 'sąmata: vazonai su augalais = 3D (' + (R.stats && R.stats.pots) + ')');
   ok(by['DET-BAS-01'] === 1, 'sąmata: baseino techninė dėžė');
   ok(R.stats && R.stats.kerbs >= 0 && (by['DNG-05'] || 0) >= (R.stats ? R.stats.kerbs : 0) - 0.1, 'sąmata: bortai = nupiešti (' + (R.stats && R.stats.kerbs) + ' m)');
   ok(!Object.keys(R.byOff).some((k) => /^DET-(NUO|PD|STU|DOM|KON|FOT|LIE)/.test(k)) && !R.d2off.blind && !R.d2off.pillar, 'išjungus p.site.details – nei 3D, nei sąmatos nėra');

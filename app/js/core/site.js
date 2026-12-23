@@ -1057,7 +1057,7 @@
   /* ---------- SKLYPO DETALĖS („kiemas kaip tikro sklypo“): nuogrinda, pašto dėžutė su domofonu, konteinerių aikštelė, vartų įranga, lietaus nuvedimas, apšvietimas, baseino
      techninė dėžė. Vienas šaltinis: geometriją (atkarpos, taškai) skaičiuoja šios funkcijos – 3D (parts3d/i-sklypas-realumas.js) piešia tą patį, sąmata (detailLines) skaičiuoja tą patį.
      Nustatymai p.site.details (numatytieji žemiau; išjungti – false). Kainos – prielaida (src 'est', DET-*) – tikslinti K. ---------- */
-  const DET_DEF = { blind: { type: 'concrete', w: 60 }, mailbox: true, bins: 3, gateHW: true, rainGround: true, wallLamps: true, poolTech: true, edging: true };
+  const DET_DEF = { blind: { type: 'concrete', w: 60 }, pots: true, mailbox: true, bins: 3, gateHW: true, rainGround: true, wallLamps: true, poolTech: true, edging: true };
   const DET_PRICES = {
     'DET-NUO-B': ['m²', 21, 19, 'Nuogrinda – betoninė juosta (60 cm, armuota, su pagrindu ir kraštu)'],
     'DET-GEO-01': ['m²', 1.1, 0.9, 'Geotekstilė po žvyro nuogrinda'],
@@ -1073,6 +1073,7 @@
     'DET-LIE-03': ['vnt', 160, 120, 'Sugerties šulinys su dangčiu'],
     'DET-BAS-01': ['vnt', 280, 110, 'Baseino techninė dėžė (apvalkalas įrangai, su ventiliacija)'],
     'DET-BOR-01': ['m', 6.5, 8, 'Vejos kraštas: plieninis / betoninis apvadas'],
+    'DET-VAZ-01': ['vnt', 38, 6, 'Vazonas su augalu prie durų'],
     'DET-PAM-01': ['vnt', 0, 0, 'Tvoros stulpo betoninis pamatas su apykakle virš žemės (kaina – tvoros kode)'],
   };
   const regDetPrices = () => Object.keys(DET_PRICES).forEach((k) => { const v = DET_PRICES[k]; if (N.PRICES && !N.PRICES[k]) N.PRICES[k] = { m: v[1], d: v[2], h: Math.round(v[2] / 30 * 100) / 100, u: v[0], name: v[3], src: 'est', note: 'prielaida – tikslinama (K)' }; });
@@ -1179,6 +1180,7 @@
       add('DNG-05', st.kerbs, 'm', 'Takų ir įvažiavimo bortai', 'tiek, kiek nupiešta');
       add('DNG-04', st.edgeStrip, 'm²', 'Tvoros kraštų juosta (žvyras / skalda)', 'palei tvorą');
     }
+    if (c.pots && st) add('DET-VAZ-01', st.pots, 'vnt', 'Vazonai su augalais prie durų', `${st.pots} vnt. – kaip 3D`);
     if (c.poolTech) { const n = (p.items || []).filter((i) => /^sk-baseinas/.test(i.cat)).length + (p.rooms || []).filter((r) => r.type === 'pool' && (r.level || 0) === 0).length; add('DET-BAS-01', n, 'vnt', 'Baseino techninė dėžė', n + ' baseinas(-ai)'); }
     return out;
   }

@@ -190,7 +190,7 @@
         if (wd && boxes.length) { wd.boxes = wd.boxes || []; boxes.forEach((b) => wd.boxes.push(b)); }
       }
       const E = N.Terrain.entranceInfo ? N.Terrain.entranceInfo(p) : null;
-      if (E) {
+      if (E && !(N.Core.site.detCfg && N.Core.site.detCfg(p).pots)) {
         const t = ((E.wall && E.wall.t) || 30) / 2, u = [-E.n[1], E.n[0]];
         const spots = [[1, 1], [-1, 1]].concat([[1, 2.6], [-1, 2.6]]); // pirmos dvi – „Vidutinė“, kitos – tik „Aukšta“
         spots.forEach(([sd, mult], i) => {
@@ -263,7 +263,7 @@
     // sąmatai: ką nupiešėme (N.Core.site.detailLines skaito p._detailStats)
     try {
       const R2 = env.route; let rl = 0; if (R2 && R2.length >= 2) for (let i = 0; i < R2.length - 1; i++) rl += G.dist(R2[i], R2[i + 1]);
-      const st = { rev: p._rev, lamps: view.detail.lamps || 0, routeLen: Math.round(rl) / 100, lampCable: Math.round(rl * 1.15) / 100, kerbs: Math.round(KERB_M * 10) / 10, edgeStrip: Math.round(EDGE_M2 * 10) / 10, edging: Math.round((((view.detail2 || {}).edgingM) || 0) * 10) / 10 };
+      const st = { rev: p._rev, pots: ((view.detail2 || {}).pots) || view.detail.pots || 0, lamps: view.detail.lamps || 0, routeLen: Math.round(rl) / 100, lampCable: Math.round(rl * 1.15) / 100, kerbs: Math.round(KERB_M * 10) / 10, edgeStrip: Math.round(EDGE_M2 * 10) / 10, edging: Math.round((((view.detail2 || {}).edgingM) || 0) * 10) / 10 };
       const prev = p._detailStats; p._detailStats = st;
       if (!prev || prev.rev !== st.rev || prev.lamps !== st.lamps || prev.kerbs !== st.kerbs || prev.edging !== st.edging) { if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p); }
     } catch (e) { console.error('sklypo detalių statistika', e); }

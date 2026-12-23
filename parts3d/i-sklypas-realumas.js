@@ -251,6 +251,25 @@
         view.detail2.edgingM = len;
       }
     } catch (e) { console.error('vejos kraštai', e); }
+    /* 9) VAZONAI prie lauko durų su tikrais augalais (kūginė tuja / levandų kupstas) – vietoj senų „rutuliukų“ (i-sklypas.js) */
+    try {
+      const E0 = N.Terrain.entranceInfo ? N.Terrain.entranceInfo(p) : null, SKP = SK.plant, GA = SK.garden;
+      if (c.pots && E0 && SKP && GA) {
+        const t0 = ((E0.wall && E0.wall.t) || 30) / 2, uu = [-E0.n[1], E0.n[0]], ALLH = new T.Group();
+        [[1, 1], [-1, 1], [1, 2.6], [-1, 2.6]].forEach(([sd, mult], i) => {
+          const q = [E0.c[0] + E0.n[0] * (t0 + 32) + uu[0] * sd * 105 * mult, E0.c[1] + E0.n[1] * (t0 + 32) + uu[1] * sd * 105 * mult];
+          if (houses.some((hp) => G.inPoly(q, hp)) || !poly || !G.inPoly(q, poly)) return;
+          const onTerr = (p.rooms || []).some((r) => N.isOutdoor(r) && (r.level || 0) === 0 && r.type !== 'lawn' && r.pts && r.pts.length >= 3 && G.inPoly(q, r.pts));
+          if ((p.rooms || []).some((r) => N.isOutdoor(r) && r.type === 'driveway' && r.pts && G.inPoly(q, r.pts))) return;
+          const gy = onTerr ? 1.2 : ground(q[0], q[1]), g = new T.Group(); g.position.set(M(q[0]), M(gy), M(q[1]));
+          const r0 = i % 2 ? 0.2 : 0.22, hp = SKP.pot(g, 0, 0, 0, r0, 0.42, i % 2 ? '#4a4f54' : '#a4583a', 'rl' + i);
+          if (i % 2) { SKP.cardCloud(g, 0, hp + 0.42, 0, 0.2, 0.42, 0.2, 90, 0.17, SKP.foliageMat('#3f7a46', true), 700 + i); }
+          else { GA.clump(g, 0, 0, hp + 0.36, 0.3, 60, '#8aa088', 710 + i, null, true); GA.heads(g, Array.from({ length: 12 }, (_, j) => [Math.cos(j * 2.1) * 0.1, hp + 0.3, Math.sin(j * 2.1) * 0.1, 0.34, 0]), 3, '#7a62c0', null, 720 + i); }
+          (i < 2 ? ALL : ALLH).add(g); view.detail2.pots = (view.detail2.pots || 0) + 1;
+        });
+        if (ALLH.children.length) bake(ALLH, view, 'high', 'det-pots', true);
+      }
+    } catch (e) { console.error('vazonai', e); }
     try { bake(ALL, view, 'med', 'det-real', true); } catch (e) { console.error('sklypo realumo sujungimas', e); }
     if (wd && boxes.length) { wd.boxes = wd.boxes || []; boxes.forEach((b) => wd.boxes.push(b)); }
     if (view._setNight) view._setNight(view._night || 0);
