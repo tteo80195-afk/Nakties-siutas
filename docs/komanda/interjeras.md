@@ -179,3 +179,5 @@ Rasta ir taisoma (`app/js/autofurnish.js`):
 - **Miegamasis be spintos** (20 iš 87) – siauresnė spinta / komoda kaip atsarginis variantas; ankštas miegamasis gali gauti mažesnę lovą (140).
 - **Prieškambaris**: batų spintelė, jei nėra spintos / suolelio; sieninis veidrodis virš suolelio, jei neįsitenka stovintis.
 - Svetainė: nauji variantai `farDining` (valgomasis toliausiai nuo sofos), `noArmchair`.
+- **K9 (KRITIKAS, kritinė) – virtuvės langas:** šablonų virtuvėse 47 iš 95 spintelių bėgimų (49 %) stovėjo prieš langą su viršutinėmis spintelėmis; po pataisos – 9 „pozityvų“ iš 82 (patikrinau: likę – aukšti moduliai šalia lango, ne prieš jį). `N.kitchenWindowFix` (autofurnish.js; kviečiama po `newFromTemplate` ir po „Apstatyti“ svetainei / virtuvei) perpjauna bėgimą: kairė / dešinė dalis – su viršutinėmis, dalis po langu – apatinės (`kit-base-low`, kriauklė po langu), kaitlentė + gartraukis – plačiausioje aklinoje dalyje. Sąmata: dalis po langu skaičiuojama kaip `kit-base-low` (be viršutinių, pigiau) – golden 29/29 nepakito.
+→ P: galima sulieti (`darbas/interjeras`): K9 + veidrodžiai, užuolaidos, žaliuzės, garažo automobilis, atsarginės spintos.
