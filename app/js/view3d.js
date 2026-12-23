@@ -6296,7 +6296,7 @@ function isoMetal(color, o) {
       const spans = [];
       if (best && best.i === i) {
         const gc = best.pr.tc * Lw;
-        const g0 = Math.max(0, gc - 220), g1 = Math.min(Lw, gc + 220);
+        const gh = ((p.site && p.site.gateW) || 440) / 2, g0 = Math.max(0, gc - gh), g1 = Math.min(Lw, gc + gh); /* [APLINKA] vartų plotis iš p.site.gateW (kiemas skaičiais) */
         if (g0 > 1) spans.push([0, g0]);
         if (g1 < Lw - 1) spans.push([g1, Lw]);
         for (const gs of [g0, g1]) { const q = at(gs), y0 = gy(q[0], q[1]); b.obox(meta, a, u, nn, gs - 8, gs + 8, -8, 8, y0 - 0.1, y0 + fh + 0.15, { pn: postM, nn: postM, end0: postM, end1: postM, top: postM }); }
@@ -23032,7 +23032,7 @@ function isoMetal(color, o) {
     const gx0 = S.x - 19800, gx1 = S.x + S.w + 19800, gy0 = S.y - 19800, gy1 = S.y + S.d + 19800;
     const ts = [[gx0, gy0], [gx1, gy0], [gx1, gy1], [gx0, gy1]].map((q) => (q[0] - F.o[0]) * F.u[0] + (q[1] - F.o[1]) * F.u[1]);
     const T0 = Math.min(...ts), T1 = Math.max(...ts);
-    const apW = 420, ap = c.F.gateOk ? [[F.tg - apW / 2, F.tg + apW / 2]] : [];
+    const apW = Math.max(200, ((p.site && p.site.gateW) || 440) - 20), ap = c.F.gateOk ? [[F.tg - apW / 2, F.tg + apW / 2]] : [];
     const w0 = 30, w1 = 230, k0 = 230, k1 = 245, r0 = 245, r1 = 925, k2 = 925, k3 = 940, w2 = 940, w3 = 1140;
     const aW = new Acc(), aA = new Acc(), aK = new Acc(), aV = new Acc(), aM = new Acc(), aY = new Acc(), aR = new Acc();
     // šaligatvis ir bordiūras – su pertrauka nuovažoje
@@ -23109,7 +23109,8 @@ function isoMetal(color, o) {
     const u = [(best.b[0] - best.a[0]) / best.L, (best.b[1] - best.a[1]) / best.L];
     let n = [-u[1], u[0]]; if (((best.a[0] + best.b[0]) / 2 - c0[0]) * n[0] + ((best.a[1] + best.b[1]) / 2 - c0[1]) * n[1] < 0) n = [-n[0], -n[1]];
     const gc = best.tc * best.L;
-    return Object.assign(best, { u, n, gc, g0: Math.max(0, gc - 220), g1: Math.min(best.L, gc + 220) });
+    const gh = ((p.site && p.site.gateW) || 440) / 2;
+    return Object.assign(best, { u, n, gc, g0: Math.max(0, gc - gh), g1: Math.min(best.L, gc + gh) });
   }
   const fenceOf = (p) => { const s = p.site || {}, FN = (N.FENCES || {})[s.fence]; return FN && FN.style ? FN : null; };
   /** Varčia: Group su vyriu (userData.doorPivot – kaip slaptos durys: atsidaro tik E, atidarius atkarpa išjungiama e-view.js _collide). Vidus = −n. */
@@ -24472,7 +24473,7 @@ function isoMetal(color, o) {
     }
     return best.q ? { x: best.q[0], y: best.q[1], rot: best.rot } : null;
   }
-  const FRONT = { 'sk-virtuve': 1, 'sk-sandeliukas': 1, 'sk-siltnamis': 1, 'sk-robotas': 1 };
+  const FRONT = { 'sk-virtuve': 1, 'sk-sandeliukas': 1, 'sk-siltnamis': 1, 'sk-robotas': 1, 'sk-sodo-namelis': 1, 'sk-pirtis-statine': 1, 'sk-spa': 1, 'sk-saltas-kubilas': 1, 'sk-dusas': 1 };
   function addNew(app, cat, variant) {
     const t = TYPES.find((x) => x.cat === cat.replace(/-[ep]$/, '')), def = N.ITEMS[cat];
     if (!t || !def) return { err: 'nežinomas tipas' };
@@ -25352,8 +25353,8 @@ function isoMetal(color, o) {
     return addGeo(g, geo, m, true);
   };
   /** Siaurėjantis vamzdis išilgai taškų (kamienas, šaka). */
-  P.taperTube = (g, pts, r0, r1, m, seg) => {
-    const cv = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(p[0], p[1], p[2]))), N1 = 24, S = seg || 10, pos = [], uv = [], idx = [], fr = cv.computeFrenetFrames(N1, false);
+  P.taperTube = (g, pts, r0, r1, m, seg, rings) => {
+    const cv = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(p[0], p[1], p[2]))), N1 = rings || 24, S = seg || 10, pos = [], uv = [], idx = [], fr = cv.computeFrenetFrames(N1, false);
     for (let i = 0; i <= N1; i++) { const t = i / N1, c = cv.getPointAt(t), r = r0 + (r1 - r0) * Math.pow(t, 0.8) + Math.sin(t * 17) * 0.002;
       for (let j = 0; j <= S; j++) { const a = (j / S) * Math.PI * 2, n = fr.normals[i], bn = fr.binormals[i]; pos.push(c.x + (n.x * Math.cos(a) + bn.x * Math.sin(a)) * r, c.y + (n.y * Math.cos(a) + bn.y * Math.sin(a)) * r, c.z + (n.z * Math.cos(a) + bn.z * Math.sin(a)) * r); uv.push(j / S * 2, t * 3); } }
     for (let i = 0; i < N1; i++) for (let j = 0; j < S; j++) { const a = i * (S + 1) + j, b = a + S + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
@@ -25650,6 +25651,7 @@ function isoMetal(color, o) {
         for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) B(g, metal, x + dx * 0.078 - 0.007, hh + 0.025, z + dz * 0.078 - 0.007, x + dx * 0.078 + 0.007, hh + 0.27, z + dz * 0.078 + 0.007); const rf = CY(g, metal, x, hh + 0.27, z, 0.13, 0.1, 4, 0.0); rf.rotation.y = Math.PI / 4; SPH(g, metal, x, hh + 0.4, z, 0.02); P.poolLight(g, x, z, 1.3, 0.015, c2, 0.65); }
     }
   });
+  SK.garden = { heads, stemsAt, clump, plumes, niwaki, soft };
 })();
 /* ================= KIEMO MAKSIMUMAS 1 (agentas L, grafikos kartelė): lauko virtuvė, pergolė, laužavietė, šiltnamis, pakelti daržo lysvės =================
  * Pakeičia „dėžučių“ modelius turtingais: PBR medžiagos (betonas / akmuo / mediena iš triukšmo normalių žemėlapių), suapvalinti kraštai, lapų kortelės, vijokliai,
@@ -26225,6 +26227,224 @@ function isoMetal(color, o) {
     },
   });
 })();
+/* ================= SKLYPAS, 9c dalis (agentas L, GRAFIKOS KARTELĖ): augalų 3D formos pagal grupes =================
+ * Variantai susiejo ~150 augalų rūšių su lapu „Augalų augimas“ – iki šiol visi krūmai/žolės/gėlės buvo vienas „bush“. Čia – formos pagal grupę:
+ *   japoninė pušis (niwaki), hortenzijos (didelės žiedynų galvos), dekoratyvinės žolės (kupstai + plunksnos), daugiametės gėlės (lapų kupstas + žiedai),
+ *   vijokliai (tinkleliai/obeliskas su lapais ir žiedais), vaismedžiai (šakota laja + vaisiai), žydintys krūmai, uogakrūmiai, dengiamieji, kadagiai.
+ * Pigu: kortelės (alpha) su instancing, tier 'med'/'high' – papildomos kortelės (taikomi tik aukštesniems kokybės lygiams). Be „kamuolių“.
+ * Pririšimas: `SK.plantForms.remap()` – po site-prices.js perrašo N.ITEMS[id].model/sym pagal grupę/lotynišką pavadinimą. */
+(function () {
+  const N = window.N = window.N || {}, T = window.THREE;
+  if (!N || !T || !N.SkDaiktai || !N.SkDaiktai.plant || !N.SkDaiktai.garden) return;
+  const SK = N.SkDaiktai, P = SK.plant, G = SK.garden, { mat, lighten } = SK.kit, rng = P.rng;
+  const SPH = (g, m, x, y, z, r) => { const me = new T.Mesh(new T.SphereGeometry(r, 8, 6), m); me.position.set(x, y, z); g.add(me); return me; }; // vaisiai/uogos: pigūs (96 trikampių)
+  const hashStr = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const recOf = (it) => { const L = window.SHEET_PLANTS; return (Array.isArray(L) && it && L.find((r) => r.id === (it.cat || it.species || it.id))) || {}; };
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  /** Lapų debesis: bazė (visada) + „med“ (šviesesnė) papildoma kortelių dalis. */
+  const sat = (c, k) => { const o = new T.Color(c), h = {}; o.getHSL(h); o.setHSL(h.h, Math.min(1, h.s * (k || 1.25)), h.l); return '#' + o.getHexString(); };
+  const crown = (g, cx, cy, cz, rx, ry, rz, n, size, col0, seed, needle) => {
+    const col = sat(col0, 1.3);
+    P.cardCloud(g, cx, cy, cz, rx, ry, rz, n, size, P.foliageMat(col, needle), seed);
+    P.cardCloud(g, cx, cy + ry * 0.12, cz, rx * 1.02, ry * 0.9, rz * 1.02, Math.round(n * 0.6), size * 0.95, P.cardMat(P.foliageTex(needle), sat(lighten(col, 0.07), 1.2), 'med', 'pf' + (needle ? 1 : 0)), seed + 91);
+    P.cardCloud(g, cx, cy, cz, rx * 0.98, ry * 0.98, rz * 0.98, Math.round(n * 0.5), size * 0.8, P.cardMat(P.foliageTex(needle), lighten(col, -0.1), 'high', 'pg' + (needle ? 1 : 0)), seed + 191);
+  };
+  const bark = () => P.wood('#5a4634', 'pbark');
+
+  /* ---------- spalvų/žiedų lentelė pagal lotynišką pavadinimą ---------- */
+  // [kind(0 ramunė,1 taurė,2 rožė,3 smaigalys,4 rutulys), žiedo spalva, žiedų aukštis (santykis), lapų spalva, tipas]
+  const PER = {
+    Hylotelephium: [4, '#d9728f', 0.95, '#7fa06a', 'fleshy'], Heuchera: [3, '#e6c8c4', 1.0, '#5b2a3c', 'mound'], Astilbe: [3, '#e07aa8', 1.0, '#4f8a4a', 'mound'], Paeonia: [2, '#ec7fa4', 0.85, '#4a8040', 'mound'],
+    Echinacea: [0, '#d86fa0', 0.95, '#5a8a40', 'mound'], Phlox: [4, '#c868b8', 0.95, '#548a46', 'mound'], Hosta: [3, '#b8a6e0', 1.0, '#5f9a58', 'hosta'], Nepeta: [3, '#8a7ad0', 0.8, '#80a08a', 'mound'],
+    Lavandula: [3, '#7a62c0', 0.95, '#8aa088', 'mound'], Perovskia: [3, '#9aa4dc', 1.0, '#9fb0a0', 'airy'], Melissa: [0, '#f4f0e0', 0.5, '#6aa045', 'mound'], Anemone: [0, '#f4eef0', 1.0, '#4e8240', 'mound'],
+    Rudbeckia: [0, '#f0b81c', 0.9, '#5c8a3e', 'mound'], Helenium: [0, '#d8661c', 0.95, '#5c8a3e', 'mound'], Iris: [1, '#6a5ac0', 0.9, '#6a9a58', 'blade'], Geranium: [1, '#6e7fd8', 0.6, '#5f9048', 'mound'],
+    Salvia: [3, '#6a5ac8', 0.95, '#80a082', 'mound'], Hemerocallis: [1, '#f0a020', 0.9, '#6aa04a', 'blade'],
+  };
+  const genusOf = (r) => ((r.latin || '').split(/[ '(]/)[0] || '').trim();
+
+  /* ================= Daugiametės gėlės ================= */
+  const perennial = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), sp = PER[genusOf(r)] || [0, '#e8b0c0', 0.9, '#5c8a3e', 'mound'], seed = hashStr(it.id || 'per'), R = rng(seed);
+    const [kind, fc, fh, lc, typ] = sp, rad = Math.min(w, d) * 0.5, mh = h * (typ === 'hosta' ? 0.7 : typ === 'blade' ? 0.62 : 0.55);
+    if (typ === 'blade') { G.clump(g, 0, 0, mh * 1.05, rad * 0.9, 34, lc, seed, null); G.clump(g, 0, 0, mh * 1.05, rad * 0.9, 20, lighten(lc, 0.1), seed + 3, 'high'); }
+    else if (typ === 'hosta') {
+      const fm = P.foliageMat(lc, false);
+      for (let k = 0; k < 4; k++) P.cardCloud(g, 0, mh * (0.38 + k * 0.1), 0, rad * (1.0 - k * 0.12), mh * 0.35, rad * (1.0 - k * 0.12), 22, Math.max(0.26, rad * 0.55), fm, seed + k);
+      P.cardCloud(g, 0, mh * 0.5, 0, rad * 0.95, mh * 0.4, rad * 0.95, 26, Math.max(0.26, rad * 0.5), P.cardMat(P.foliageTex(false), lighten(lc, 0.22), 'med', 'hos'), seed + 8);
+    } else crown(g, 0, mh * 0.5, 0, rad * 0.95, mh * 0.5, rad * 0.95, typ === 'airy' ? 40 : 70, Math.max(0.12, rad * 0.4), lc, seed, false);
+    // žiedai ant stiebų
+    const n = cl(Math.round(rad * rad * (typ === 'airy' ? 70 : kind === 3 ? 26 : 90)), 8, 60), sz = kind === 3 ? 0.3 : kind === 2 ? 0.2 : 0.15 + rad * 0.05, list = [], st = [];
+    for (let i = 0; i < n; i++) {
+      const a = R() * Math.PI * 2, rr = Math.sqrt(R()) * rad * 0.85, y = Math.max(mh * 0.85, h * fh * (0.7 + R() * 0.2)), x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+      list.push([x, y, z, sz * (0.8 + R() * 0.45), 0]); if (kind !== 3) st.push([x, y, z, 0.1, 0]);
+    }
+    if (kind === 3) { // smaigaliai auga iš kupsto – stiebas ne reikalingas (kortelė nuo y)
+      list.forEach((q) => { q[1] = mh * 0.5 + R() * 0.1; q[3] = h * fh * 0.6 * (0.7 + R() * 0.4); });
+      G.heads(g, list, 3, fc, null, seed + 5); G.heads(g, list.slice(0, Math.ceil(n * 0.5)).map((q) => [q[0] + 0.04, q[1], q[2] - 0.03, q[3] * 0.85, 0]), 3, lighten(fc, 0.06), 'med', seed + 6);
+    } else {
+      G.stemsAt(g, st.map((q) => [q[0], q[1] - 0.02, q[2], 0, 0.05]), lighten(lc, -0.1), null);
+      G.heads(g, list, kind, fc, null, seed + 5);
+      G.heads(g, list.slice(0, Math.ceil(n * 0.5)).map((q) => [q[0] + 0.06, q[1] - 0.12 - R() * 0.08, q[2] + 0.04, q[3] * 0.85, 0]), kind, lighten(fc, 0.08), 'med', seed + 6);
+    }
+  };
+
+  /* ================= Dekoratyvinės žolės ================= */
+  const GR = { Miscanthus: [1.0, '#b9a85a', 'plume', 0.55], Calamagrostis: [1.0, '#c9b26a', 'plume', 0.3], Panicum: [0.95, '#8aa05a', 'plume', 0.45], Pennisetum: [0.7, '#9ab060', 'plume', 0.4],
+    Hakonechloa: [0.55, '#9fc050', 'arch', 0], Festuca: [0.3, '#7fa0b8', 'dome', 0], Deschampsia: [0.65, '#8fb25c', 'plume', 0.4], Carex: [0.5, '#4f7a3c', 'dome', 0] };
+  const grass = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), sp = GR[genusOf(r)] || [0.8, '#8aa05a', 'plume', 0.4], seed = hashStr(it.id || 'gr'), rad = Math.min(w, d) * 0.5;
+    const col = sp[1], blade = sp[0] * h;
+    if (sp[2] === 'dome') { G.clump(g, 0, 0, blade, rad, 90, col, seed, null); G.clump(g, 0, 0, blade, rad, 50, lighten(col, 0.12), seed + 2, 'high'); return; }
+    if (sp[2] === 'arch') { G.clump(g, 0, 0, blade, rad * 1.3, 70, col, seed, null); G.clump(g, 0, 0, blade * 0.9, rad * 1.3, 45, lighten(col, 0.16), seed + 3, 'med'); return; }
+    G.clump(g, 0, 0, blade * 0.62, rad, 80, lighten(col, -0.18), seed, null); G.clump(g, 0, 0, blade * 0.62, rad, 40, lighten(col, -0.05), seed + 1, 'high');
+    G.plumes(g, 0, 0, h * 0.82, rad, Math.round(cl(rad * rad * 90, 10, 34)), lighten(col, 0.06), seed + 2, null);
+    G.plumes(g, 0, 0, h * 0.74, rad * 0.9, Math.round(cl(rad * rad * 40, 6, 18)), lighten(col, 0.2), seed + 7, 'med');
+  };
+
+  /* ================= Hortenzijos ================= */
+  const hydrangea = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), seed = hashStr(it.id || 'hy'), R = rng(seed), arb = /arborescens/.test(r.latin || ''), rad = Math.min(w, d) * 0.5;
+    const fc = arb ? '#f2f4e6' : /paniculata/.test(r.latin || '') ? '#f4eaf0' : '#a9b8ee';
+    const tr = 0.012 + h * 0.008;
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + R(), l = rad * 0.55 * (0.5 + R() * 0.5); P.taperTube(g, [[Math.cos(a) * 0.02, 0, Math.sin(a) * 0.02], [Math.cos(a) * l * 0.5, h * 0.45, Math.sin(a) * l * 0.5], [Math.cos(a) * l, h * 0.8, Math.sin(a) * l]], tr, tr * 0.5, bark(), 5, 8); }
+    crown(g, 0, h * 0.5, 0, rad * 0.95, h * 0.5, rad * 0.95, 130, Math.max(0.2, h * 0.17), '#4f8a3e', seed, false);
+    const list = [], n = cl(Math.round(rad * rad * 90), 18, 80), big = Math.max(0.24, h * 0.17);
+    for (let i = 0; i < n; i++) { const u = R(), ph = R() * Math.PI * 2, rr = Math.sqrt(1 - u * u) * rad * 0.95; list.push([Math.cos(ph) * rr, h * (0.52 + Math.abs(u) * 0.45), Math.sin(ph) * rr, big * (0.8 + R() * 0.5), 0]); }
+    G.heads(g, list, 4, fc, null, seed + 3);
+    G.heads(g, list.slice(0, Math.ceil(n * 0.55)).map((q) => [q[0] * 0.96, q[1] - 0.03, q[2] * 0.96, q[3] * 0.85, 0]), 4, lighten(fc, 0.08), 'med', seed + 4);
+  };
+
+  /* ================= Vijokliai (tinklelis / obeliskas) ================= */
+  const CLM = { Clematis: [1, '#7a4fc0', '#4f7f3c'], Wisteria: [3, '#a58ae0', '#5a8a3e'], Rosa: [2, '#ec6f8e', '#4a7a38'], Hedera: [-1, '', '#2f5f34'], Parthenocissus: [-1, '', '#b23a2a'], Vitis: [-1, '', '#5a8a38'],
+    Actinidia: [-1, '', '#6a9a4a'], Hydrangea: [4, '#f2f0e6', '#4f8a3e'] };
+  const climber = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), sp = CLM[genusOf(r)] || [-1, '', '#5a8a38'], seed = hashStr(it.id || 'cl'), R = rng(seed), vh = Math.min(h, 2.4), vw = Math.max(0.7, Math.min(w, 1.8));
+    const wood = P.wood('#7a5a3c', 'pcl'), dk = P.wood('#5a4026', 'pcld');
+    const px = vw / 2 - 0.03;
+    for (const sx of [-1, 1]) { const pm = new T.Mesh(new T.BoxGeometry(0.06, vh + 0.1, 0.06), wood); pm.position.set(sx * px, vh / 2 - 0.05, 0); pm.castShadow = true; g.add(pm); }
+    for (let k = 1; k <= 5; k++) { const bm = new T.Mesh(new T.BoxGeometry(vw - 0.04, 0.025, 0.025), dk); bm.position.set(0, vh * k / 5.6, 0); g.add(bm); }
+    for (let k = -2; k <= 2; k++) { const bm = new T.Mesh(new T.BoxGeometry(0.02, vh, 0.02), dk); bm.position.set(k * vw / 5, vh / 2, 0.01); g.add(bm); }
+    const lc = sp[2];
+    // lapija: plokščias debesis ant tinklelio (z ≈ 0)
+    crown(g, 0, vh * 0.55, 0, vw * 0.55, vh * 0.48, 0.1, 150, Math.max(0.2, vw * 0.2), lc, seed, false);
+    if (sp[0] >= 0) {
+      const list = []; for (let i = 0; i < 26; i++) list.push([(R() - 0.5) * vw * 0.9, vh * (0.25 + R() * 0.7), (R() - 0.5) * 0.14, sp[0] === 3 ? 0.36 : 0.15 + R() * 0.06, 0]);
+      if (sp[0] === 3) list.forEach((q) => { q[1] = vh * (0.55 + R() * 0.4); }); // visterija: kabantys žiedynai
+      G.heads(g, list, sp[0] === 3 ? 3 : sp[0], sp[1], null, seed + 4);
+    }
+  };
+
+  /* ================= Vaismedžiai ================= */
+  const FR = { Malus: ['#c8362c', 0.07, '#5f8a3a'], Pyrus: ['#cdd25a', 0.07, '#5f8a3a'], Prunus: ['#7a2f6a', 0.04, '#5a8a3a'], Juglans: ['', 0, '#5a8238'], Corylus: ['', 0, '#5a8a3a'] };
+  const fruitTree = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), gn = genusOf(r), seed = hashStr(it.id || 'ft'), R = rng(seed), nm = (r.name || '');
+    const fr = FR[gn] || ['', 0, '#5f8a3a'];
+    let fcol = fr[0], fs = fr[1];
+    if (gn === 'Malus') fcol = /Antonov|Auksin/i.test(nm) ? '#cfc84a' : fcol; if (gn === 'Prunus') { fcol = /cerasus/.test(r.latin) ? '#b21f2c' : /armeniaca|persica/.test(r.latin) ? '#f0a032' : '#6b2f78'; fs = /cerasus/.test(r.latin) ? 0.022 : 0.032; }
+    const tr = cl(0.025 + h * 0.012, 0.04, 0.18), th = h * 0.36, rx = Math.max(0.5, w * 0.48), cy = h * 0.66;
+    P.taperTube(g, [[0, 0, 0], [0.03 * h, th * 0.5, 0.01 * h], [-0.02 * h, th, 0.0]], tr, tr * 0.72, bark(), 9, 8);
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + R() * 0.7, l = rx * (0.55 + R() * 0.3); P.taperTube(g, [[0, th * 0.9, 0], [Math.cos(a) * l * 0.4, th * 1.2, Math.sin(a) * l * 0.4], [Math.cos(a) * l * 0.8, cy + R() * 0.2, Math.sin(a) * l * 0.8]], tr * 0.5, tr * 0.18, bark(), 6, 8); }
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + R() * 0.5, l = rx * 0.5, cyy = cy + (R() - 0.5) * h * 0.08; crown(g, Math.cos(a) * l, cyy, Math.sin(a) * l, rx * 0.58, h * 0.2, rx * 0.58, 70, Math.max(0.22, rx * 0.22), fr[2], seed + i * 7, false); }
+    crown(g, 0, cy + h * 0.1, 0, rx * 0.6, h * 0.16, rx * 0.6, 60, Math.max(0.22, rx * 0.22), fr[2], seed + 77, false);
+    if (fcol && fs) {
+      const fm = mat(fcol, { roughness: 0.4 }); // vaisiai – kietos sferos, d-furn sujungia pagal medžiagą
+      const n = Math.round(cl(rx * 14, 10, 34));
+      for (let i = 0; i < n; i++) { const a = R() * Math.PI * 2, rr = rx * (0.55 + R() * 0.4); const m = SPH(g, fm, Math.cos(a) * rr, cy - R() * h * 0.12, Math.sin(a) * rr, fs, 1, 1, 1); m.castShadow = false; }
+    }
+  };
+
+  /* ================= Žydintys krūmai ================= */
+  const FL = { Syringa: [3, '#b49ad8'], Philadelphus: [0, '#f6f2e6'], Spiraea: [4, '#f4ecee'], Viburnum: [4, '#f2f4ea'], Rosa: [2, '#e4607e'], Rhododendron: [4, '#d46aa8'], Buddleja: [3, '#8a62c0'], Deutzia: [4, '#f6e8ee'],
+    Forsythia: [0, '#f2d41c'], Kerria: [0, '#f0c21c'], Potentilla: [0, '#f4d83a'], Chaenomeles: [1, '#e0502a'], Weigela: [1, '#e870a0'] };
+  const flowering = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), gn = genusOf(r), seed = hashStr(it.id || 'fl'), R = rng(seed), sp = FL[gn] || [4, '#e8b0c0'], rad = Math.min(w, d) * 0.5, jap = /japonica/.test(r.latin || '');
+    const col = /Spiraea japonica/.test(r.latin || '') ? '#d96a98' : sp[1];
+    const tr = 0.012 + h * 0.007, arch = gn === 'Forsythia' || gn === 'Buddleja' || gn === 'Weigela';
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + R(), l = rad * (0.5 + R() * 0.5) * (arch ? 1.2 : 0.8); P.taperTube(g, [[Math.cos(a) * 0.02, 0, Math.sin(a) * 0.02], [Math.cos(a) * l * 0.4, h * 0.55, Math.sin(a) * l * 0.4], [Math.cos(a) * l, h * (arch ? 0.8 : 0.95), Math.sin(a) * l]], tr, tr * 0.4, bark(), 5, 8); }
+    const lc = gn === 'Forsythia' ? '#6c9a40' : '#4f8038';
+    crown(g, 0, h * 0.52, 0, rad * 1.0, h * 0.48, rad * 1.0, 120, Math.max(0.16, h * 0.14), lc, seed, false);
+    const n = cl(Math.round(rad * rad * 120), 20, 90), list = [], sz = sp[0] === 3 ? cl(h * 0.12, 0.28, 0.45) : sp[0] === 4 ? Math.max(0.14, h * 0.1) : Math.max(0.1, h * 0.065);
+    for (let i = 0; i < n; i++) { const u = R(), ph = R() * Math.PI * 2, rr = Math.sqrt(1 - u * u) * rad * 1.02; list.push([Math.cos(ph) * rr, h * (0.4 + Math.abs(u) * 0.58), Math.sin(ph) * rr, sz * (0.75 + R() * 0.5), 0]); }
+    G.heads(g, list, sp[0], col, null, seed + 3);
+    G.heads(g, list.slice(0, Math.ceil(n * 0.5)).map((q) => [q[0] * 0.95, q[1] - 0.04, q[2] * 0.95, q[3] * 0.9, 0]), sp[0], lighten(col, 0.08), 'med', seed + 4);
+  };
+
+  /* ================= Uogakrūmiai ================= */
+  const BER = { Vaccinium: ['#3a4f8a', 0.012], Ribes: ['#b21f2c', 0.012], Aronia: ['#2c1f3a', 0.011], Rubus: ['#a82a3c', 0.014], Lonicera: ['#3a4a8a', 0.012] };
+  const berry = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), gn = genusOf(r), seed = hashStr(it.id || 'be'), R = rng(seed), rad = Math.min(w, d) * 0.5, bs = BER[gn] || ['#8a2a3a', 0.012];
+    let bc = bs[0]; if (/nigrum/.test(r.latin || '')) bc = '#20182c'; if (/uva-crispa/.test(r.latin || '')) bc = '#b6c25a'; if (/fruticosus/.test(r.latin || '')) bc = '#2a1a34';
+    const tr = 0.01 + h * 0.005, cane = gn === 'Rubus';
+    for (let i = 0; i < (cane ? 9 : 7); i++) { const a = (i / 8) * Math.PI * 2 + R(), l = rad * (0.35 + R() * 0.6); P.taperTube(g, [[Math.cos(a) * 0.03, 0, Math.sin(a) * 0.03], [Math.cos(a) * l * 0.3, h * 0.5, Math.sin(a) * l * 0.3], [Math.cos(a) * l * (cane ? 0.9 : 0.6), h * (0.8 + R() * 0.2), Math.sin(a) * l * (cane ? 0.9 : 0.6)]], tr, tr * 0.4, bark(), 5, 8); }
+    crown(g, 0, h * 0.55, 0, rad * 0.95, h * 0.45, rad * 0.95, 110, Math.max(0.16, h * 0.14), '#548a3a', seed, false);
+    const fm = mat(bc, { roughness: 0.3 });
+    for (let i = 0; i < 26; i++) { const u = R() * 2 - 1, ph = R() * Math.PI * 2, rr = Math.sqrt(1 - u * u) * rad * (0.6 + R() * 0.4); const m = SPH(g, fm, Math.cos(ph) * rr, h * (0.55 + u * 0.38), Math.sin(ph) * rr, bs[1], 1, 1, 1); m.castShadow = false; }
+  };
+
+  /* ================= Dengiamieji ================= */
+  const ground = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), gn = genusOf(r), seed = hashStr(it.id || 'gc'), rad = Math.min(w, d) * 0.5, hh = Math.max(0.06, Math.min(h, 0.4));
+    const col = gn === 'Thymus' ? '#6a8a58' : gn === 'Ajuga' ? '#5a3a58' : gn === 'Euonymus' ? '#8aa05a' : '#4f8a42';
+    const fc = gn === 'Vinca' ? '#6a7ad8' : gn === 'Thymus' ? '#e0a0d0' : gn === 'Ajuga' ? '#6a6ad0' : '';
+    P.cardCloud(g, 0, hh * 0.45, 0, rad * 1.05, hh * 0.5, rad * 1.05, 80, Math.max(0.1, rad * 0.28), P.foliageMat(col, gn === 'Thymus'), seed);
+    P.cardCloud(g, 0, hh * 0.55, 0, rad, hh * 0.45, rad, 50, Math.max(0.1, rad * 0.25), P.cardMat(P.foliageTex(false), lighten(col, 0.16), 'med', 'gcm'), seed + 3);
+    if (fc) { const R = rng(seed + 9), list = []; for (let i = 0; i < 22; i++) { const a = R() * 6.28, rr = Math.sqrt(R()) * rad * 0.95; list.push([Math.cos(a) * rr, hh * 0.9, Math.sin(a) * rr, 0.08, 0]); } G.heads(g, list, 1, fc, null, seed + 4); }
+  };
+
+  /* ================= Kadagiai / spygliuočiai krūmai ================= */
+  const juniper = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), seed = hashStr(it.id || 'ju'), R = rng(seed), lat = r.latin || '', rad = Math.min(w, d) * 0.5;
+    const col = /squamata/.test(lat) ? '#5f8a9a' : /horizontalis/.test(lat) ? '#6a8a6a' : '#3f6a46', fm = P.foliageMat(col, true);
+    if (/Pinus mugo/.test(lat)) { // kalninė pušis: sluoksniuotas plokščias kupolas su šviesiais jaunais ūgliais
+      const mc = '#3c6a3a', mm = P.foliageMat(mc, true), hh = Math.max(0.4, h);
+      for (let k = 0; k < 4; k++) P.cardCloud(g, (R() - 0.5) * 0.1, hh * (0.2 + k * 0.2), (R() - 0.5) * 0.1, rad * (1.0 - k * 0.2), hh * 0.17, rad * (1.0 - k * 0.2), 70, 0.2, mm, seed + k);
+      P.cardCloud(g, 0, hh * 0.5, 0, rad * 0.8, hh * 0.4, rad * 0.8, 60, 0.18, P.cardMat(P.foliageTex(true), '#9cc060', 'med', 'mugo'), seed + 9); return;
+    }
+    if (/horizontalis|squamata|sabina/.test(lat)) { // žemai plintantys šakų šluotos
+      const hh = Math.max(0.2, h);
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + R() * 0.4, L = rad * (0.6 + R() * 0.4); P.cardCloud(g, Math.cos(a) * L * 0.5, hh * 0.35, Math.sin(a) * L * 0.5, L * 0.55, hh * 0.35, L * 0.4, 46, 0.2, fm, seed + i); }
+      P.cardCloud(g, 0, hh * 0.45, 0, rad * 0.55, hh * 0.45, rad * 0.55, 40, 0.2, P.cardMat(P.foliageTex(true), lighten(col, 0.15), 'med', 'jun'), seed + 9);
+    } else { // kolonėlė
+      const rx = Math.max(0.12, rad * 0.55);
+      P.cardCloud(g, 0, h * 0.5, 0, rx, h * 0.5, rx, 150, 0.22, fm, seed); P.cardCloud(g, 0, h * 0.55, 0, rx * 1.02, h * 0.45, rx * 1.02, 90, 0.2, P.cardMat(P.foliageTex(true), lighten(col, 0.14), 'med', 'jun'), seed + 4);
+    }
+  };
+
+  /* ================= Japoninė pušis (niwaki) ================= */
+  const nPine = (g, w, d, h, c, def, it) => { const s = cl(h / 1.7, 0.5, 6), seed = hashStr(it.id || 'jp') % 97 + 3; G.niwaki(g, 0, 0, s, 0, '#355c34', seed); };
+
+  /* ================= registracija ================= */
+  const FX = { 'bush-perennial': perennial, 'bush-grass': grass, 'bush-hydrangea': hydrangea, 'bush-climber': climber, 'tree-fruit': fruitTree, 'bush-flowering': flowering, 'bush-berry': berry, 'bush-ground': ground, 'bush-juniper': juniper, 'tree-japan-pine': nPine };
+  N.FURN_EXT = N.FURN_EXT || {};
+  Object.keys(FX).forEach((k) => { N.FURN_EXT[k] = (g, w, d, h, col, def, it) => FX[k](g, w, d, h, col, def, it || {}); });
+
+  const SYMM = { 'bush-perennial': 'plant', 'bush-grass': 'plant', 'bush-hydrangea': 'bush', 'bush-climber': 'plant', 'tree-fruit': 'tree', 'bush-flowering': 'bush', 'bush-berry': 'bush', 'bush-ground': 'plant', 'bush-juniper': 'bush', 'tree-japan-pine': 'tree' };
+  const formOf = (r) => {
+    const grp = r.group || '', lat = r.latin || '';
+    if (/Pinus (thunbergii|parviflora)/.test(lat)) return 'tree-japan-pine';
+    if (/Hydrangea (paniculata|arborescens|macrophylla)/.test(lat)) return 'bush-hydrangea';
+    if (/Hydrangea petiolaris/.test(lat) || /^Vijoklis/i.test(grp)) return 'bush-climber';
+    if (/^Dekoratyvinė žolė/i.test(grp)) return 'bush-grass';
+    if (/^Daugiametė/i.test(grp)) return 'bush-perennial';
+    if (/^Vaismedis/i.test(grp) && !/Juglans|Corylus/.test(lat)) return 'tree-fruit';
+    if (/^Žydintis krūmas/i.test(grp)) return 'bush-flowering';
+    if (/^Uogakrūmis/i.test(grp)) return 'bush-berry';
+    if (/^Dengiamasis/i.test(grp)) return 'bush-ground';
+    if (/^Spygliuotis krūmas/i.test(grp) && /Juniperus|Pinus mugo/.test(lat)) return 'bush-juniper';
+    return null;
+  };
+  /** Perrašo augalų katalogo modelius pagal grupę (kviečiama po site-prices.js). Grąžina pakeistų skaičių. */
+  const remap = () => {
+    const L = window.SHEET_PLANTS; let n = 0; if (!Array.isArray(L) || !N.ITEMS) return 0;
+    L.forEach((r) => { const it = r && N.ITEMS[r.id]; if (!it) return; const f = formOf(r); if (f && FX[f] && it.model !== f) { it.model = f; it.sym = SYMM[f]; n++; } });
+    return n;
+  };
+  SK.plantForms = { FX, formOf, remap, count: 0 };
+  const run = () => { try { SK.plantForms.count = remap(); } catch (e) { /* augalų lapas dar neįkeltas */ } };
+  run();
+  if (typeof document !== 'undefined') { document.addEventListener('DOMContentLoaded', run); window.addEventListener('load', run); }
+})();
 /* ================= SKLYPAS: vanduo ir akmuo „GTA lygio“ (agentas L, grafikos kartelė) =================
  * Vandens šeideris: animuotos bangelės (normalės), Frenelio skaidrumas / atspindys, saulės žvilgsniai, vakare švytėjimas;
  * baseino dugnas ir sienos – plytelės su siūlėmis (PBR: spalva + normalė + šiurkštumas iš aukščio drobės), kaustikai (animuoti šviesos raštai) ant dugno;
@@ -26648,6 +26868,306 @@ function isoMetal(color, o) {
   { const V = N.View3D && N.View3D.prototype; if (V && !V._skPitWrapped) { V._skPitWrapped = true; const rb0 = V.rebuild; V.rebuild = function () { const r = rb0.apply(this, arguments); try { applyPits(this); } catch (e) { console.error('baseino duobė', e); } return r; }; } }
   N.FURN_EXT['sk-baseinas'] = SK.FX['sk-baseinas'] = pool;
   SK.pool = pool;
+})();
+/* ================= SKLYPAS, 9d dalis (agentas L, GRAFIKOS KARTELĖ): SPA / šalto vandens kubilas / pirtis-statinė / lauko dušas / sodo namelis =================
+ * „Variantų“ katalogas (kiemas-variantai.json): Kubilas / SPA (hot-tub grafito/pilkas/medis, barrel-sauna, cold-plunge), Lauko dušas (6 spalvos × 3 lygiai).
+ * Kiekvienas tipas: SK.defineNew – variantai = formos × paletės, 3 kainų lygiai (-e / optimalus / -p), 3D bazė/med/high, kolizija, sklypo skydelis.
+ * Kainos – prielaida (→ K: tikslinti kodus APL-45…49). Vanduo – SK.waterMat (garai vakare – bendras vandens sluoksnis). */
+(function () {
+  const N = window.N = window.N || {}, T = window.THREE;
+  if (!N || !T || !N.SkDaiktai || !N.SkDaiktai.defineNew || !N.SkDaiktai.plant || !N.SkDaiktai.waterMat) return;
+  const SK = N.SkDaiktai, P = SK.plant, { mat, B, CY, SPH, lighten } = SK.kit, rng = P.rng, Y = SK.yard || {}, TAU = Math.PI * 2;
+  const add = (g, geo, m, sh) => { const me = new T.Mesh(geo, m); me.castShadow = sh !== false; me.receiveShadow = true; g.add(me); return me; };
+  const rb = (...a) => SK.rbox(...a);
+  const wood = (c, id) => P.wood(c, id || 'sd');
+  const steel = (c, r) => mat(c || '#b9bdc2', { roughness: r == null ? 0.3 : r, metalness: 0.9 });
+  const glassM = () => mat('#d7ecf2', { roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.26, side: T.DoubleSide, envMapIntensity: 1.6 });
+  const GLOW = (c) => mat('#f6f0de', { glow: c || '#7fd8ff' }, 'high');
+  const lathe = (g, m, pts, seg) => add(g, new T.LatheGeometry(pts.map((q) => new T.Vector2(q[0], q[1])), seg), m, true);
+  const disc = (g, m, r, y, seg, x, z) => { const me = add(g, new T.CircleGeometry(r, seg || 32), m, false); me.rotation.x = -Math.PI / 2; me.position.set(x || 0, y, z || 0); return me; };
+  /** Tuščiaviduris stačiakampis (4 sienos). */
+  const hollow = (g, m, x0, y0, z0, x1, y1, z1, t) => { B(g, m, x0, y0, z0, x1, y1, z0 + t); B(g, m, x0, y0, z1 - t, x1, y1, z1); B(g, m, x0, y0, z0 + t, x0 + t, y1, z1 - t); B(g, m, x1 - t, y0, z0 + t, x1, y1, z1 - t); };
+  const waterRect = (g, w, d, y) => { const me = add(g, new T.PlaneGeometry(w, d), SK.waterMat('#3f9fc2', 'med'), false); me.rotation.x = -Math.PI / 2; me.position.y = y; return me; };
+  const waterDisc = (g, r, y, seg) => { const me = add(g, new T.CircleGeometry(r, seg || 40), SK.waterMat('#3f9fc2', 'med'), false); me.rotation.x = -Math.PI / 2; me.position.y = y; return me; };
+  /** Dvišlaitis stogas: ketera išilgai z. w – plotis, d – ilgis, y – karnizo aukštis. */
+  const gableRoof = (g, mr, mw, w, d, y, rise, over, ridgeCap) => {
+    const hw = w / 2 + over, L = Math.hypot(hw, rise), a = Math.atan2(rise, hw);
+    for (const s of [-1, 1]) { const sl = B(g, mr, -L / 2, 0, -(d / 2 + over), L / 2, 0.07, d / 2 + over); sl.position.set(s * hw / 2, y + rise / 2 - over * rise / (w / 2) / 2 + 0.03, 0); sl.rotation.z = -s * a; }
+    if (ridgeCap) B(g, ridgeCap, -0.08, y + rise - 0.01, -(d / 2 + over), 0.08, y + rise + 0.05, d / 2 + over);
+    for (const s of [-1, 1]) { const tri = new T.Shape(); tri.moveTo(-w / 2, 0); tri.lineTo(w / 2, 0); tri.lineTo(0, rise); const me = add(g, new T.ExtrudeGeometry(tri, { depth: 0.04, bevelEnabled: false }), mw, true); me.position.set(0, y, s * (d / 2) - (s > 0 ? 0.04 : 0)); }
+  };
+  const tile = (c) => { try { return N._matOf({ tex: 'roof', color: c, id: 'sd-roof' + c }); } catch (e) { return mat(c, { roughness: 0.8 }); } };
+  const plast = (c) => { try { return N._matOf({ tex: 'plaster', color: c, id: 'sd-pl' + c }); } catch (e) { return mat(c, { roughness: 0.9 }); } };
+  const step = (g, m, x, z, w, d, h) => B(g, m, x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2);
+
+  /* ================= 1) SPA kubilas (akrilinis) ================= */
+  /** SPA korpusas: stačiakampis su apdaila (spalva c – korpusas, c2 – akrilas). Grąžina vidinius matmenis. */
+  function spaRect(g, w, d, c, c2, opt) {
+    opt = opt || {}; const H = 0.88, t = 0.1, y0 = 0.1, cab = wood(c, 'spa'), shell = mat(c2, { roughness: 0.22, metalness: 0.05 }), liner = mat(lighten(c2, 0.35), { roughness: 0.16 });
+    const hw = w / 2, hd = d / 2, dark = mat('#1d1f22', { roughness: 0.6 });
+    hollow(g, cab, -hw, 0, -hd, hw, H, hd, t); B(g, dark, -hw + 0.02, 0, -hd + 0.02, hw - 0.02, 0.08, hd - 0.02); // šešėlinė pamatinė juosta
+    for (let i = 1; i < 6; i++) B(g, mat(lighten(c, -0.35), { roughness: 0.8 }), -hw - 0.004, i * H / 6 - 0.01, -hd + 0.04, hw + 0.004, i * H / 6 + 0.01, -hd + 0.045); // lentjuostės
+    for (const s of [-1, 1]) { rb(g, shell, w + 0.04, 0.07, 0.17, 0, H, s * (hd - 0.065), 0, 0, 0.06); rb(g, shell, 0.17, 0.07, d - 0.26, s * (hw - 0.065), H, 0, 0, 0, 0.04); }
+    // vidinis korpusas: dugnas + sienos + suolai
+    B(g, liner, -hw + t, y0, -hd + t, hw - t, y0 + 0.04, hd - t);
+    hollow(g, liner, -hw + t, y0, -hd + t, hw - t, H + 0.02, hd - t, 0.05);
+    B(g, liner, hw - t - 0.55, y0, -hd + t, hw - t, 0.5, hd - t); B(g, liner, -hw + t, y0, -hd + t, hw - t - 0.55, 0.48, -hd + t + 0.45);
+    waterRect(g, w - 2 * t - 0.1, d - 2 * t - 0.1, H - 0.1);
+    // čiurkšlės (plieniniai žiedai) ir galvos atramos
+    const jm = steel('#d0d4d8', 0.25);
+    for (let i = 0; i < 6; i++) { const j = CY(g, jm, 0, 0, 0, 0.035, 0.012, 14); j.rotation.x = Math.PI / 2; j.position.set(hw - t - 0.58 + 0.01 * (i % 2), 0.3 + (i % 3) * 0.12, -hd + t + 0.2 + i * (d - 2 * t - 0.4) / 5); j.rotation.z = Math.PI / 2; j.rotation.x = 0; j.position.x = hw - t - 0.55; }
+    for (let i = 0; i < 5; i++) { const j = CY(g, jm, 0, 0, 0, 0.035, 0.012, 14); j.rotation.x = Math.PI / 2; j.position.set(-hw + t + 0.3 + i * (w - 2 * t - 0.9) / 4, 0.3 + (i % 2) * 0.1, -hd + t + 0.455); }
+    for (let i = 0; i < 2; i++) rb(g, mat('#2a2c30', { roughness: 0.7 }), 0.5, 0.12, 0.22, -hw * 0.3 + i * hw * 0.65, H + 0.07, -hd + 0.11, 0, 0, 0.05);
+    B(g, GLOW('#7fd8ff'), -hw + t + 0.2, y0 + 0.045, -hd + t + 0.5, -hw + t + 0.6, y0 + 0.055, -hd + t + 0.54);
+    // valdymo skydelis + laiptelis
+    rb(g, mat('#202225', { roughness: 0.4 }), 0.24, 0.05, 0.14, hw - 0.4, H + 0.08, hd - 0.09, 0, 0, 0.03); B(g, mat('#46e0a0', { glow: '#46e0a0' }, 'high'), hw - 0.46, H + 0.125, hd - 0.14, hw - 0.34, H + 0.13, hd - 0.12);
+    step(g, wood('#8a6a46', 'spast'), -0.2, hd + 0.22, 0.9, 0.42, 0.26); step(g, wood('#8a6a46', 'spast'), -0.2, hd + 0.5, 0.9, 0.2, 0.14);
+    if (opt.cover) { // atremtas standus dangtis
+      const pv = new T.Group(); pv.position.set(0, H + 0.1, -hd - 0.05); const cv = rb(pv, mat('#d8d9d6', { roughness: 0.55 }), w * 0.97, 0.11, d * 0.5, 0, 0, d * 0.25, 0, 0, 0.06); pv.rotation.x = -1.55; g.add(pv); B(g, wood(c, 'spa'), -0.3, 0, -hd - 0.15, 0.3, 0.3, -hd - 0.02); cv.castShadow = true;
+    }
+    return { H };
+  }
+  /** Aštuonkampis / apvalus SPA. */
+  function spaRound(g, w, d, c, c2, seg, extra) {
+    const r = Math.min(w, d) / 2, H = 0.88, t = 0.1, y0 = 0.1, cab = wood(c, 'spar'), shell = mat(c2, { roughness: 0.22 }), liner = mat(lighten(c2, 0.35), { roughness: 0.16 });
+    lathe(g, cab, [[r, 0], [r, H]], seg).rotation.y = Math.PI / seg; lathe(g, shell, [[r + 0.02, H], [r + 0.02, H + 0.07], [r - 0.14, H + 0.07], [r - 0.14, H]], seg).rotation.y = Math.PI / seg;
+    lathe(g, liner, [[r - 0.14, H], [r - 0.14, y0 + 0.5], [r - 0.45, y0]], seg).rotation.y = Math.PI / seg; disc(g, liner, r - 0.4, y0, seg);
+    waterDisc(g, r - 0.16, H - 0.1, seg); lathe(g, mat(lighten(c, -0.3), { roughness: 0.8 }), [[r + 0.004, 0.25], [r + 0.004, 0.28], [r + 0.004, 0.55], [r + 0.004, 0.58]], seg).rotation.y = Math.PI / seg;
+    const jm = steel('#d0d4d8', 0.25);
+    for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * TAU, j = CY(g, jm, 0, 0, 0, 0.035, 0.012, 14); j.position.set(Math.cos(a) * (r - 0.3), 0.32 + (i % 2) * 0.1, Math.sin(a) * (r - 0.3)); j.rotation.set(0, -a, Math.PI / 2); j.rotation.order = 'YZX'; }
+    for (let i = 0; i < 3; i++) { const a = -0.6 + i * 0.6 - Math.PI / 2; rb(g, mat('#2a2c30', { roughness: 0.7 }), 0.4, 0.12, 0.2, Math.cos(a) * (r - 0.12), H + 0.07, Math.sin(a) * (r - 0.12), -a - Math.PI / 2, 0, 0.05); }
+    CY(g, GLOW('#7fd8ff'), 0, y0 + 0.01, 0, 0.16, 0.02, 20);
+    step(g, wood('#8a6a46', 'spast'), 0, r + 0.2, 0.9, 0.4, 0.28); step(g, wood('#8a6a46', 'spast'), 0, r + 0.5, 0.9, 0.2, 0.14);
+    if (extra) extra(r, H);
+  }
+  /** Pripučiamas SPA. */
+  function spaInflatable(g, w, d, c, c2) {
+    const r = Math.min(w, d) / 2 * 0.86, rub = mat(c, { roughness: 0.75 }), inn = mat(lighten(c2, 0.2), { roughness: 0.6 });
+    disc(g, mat('#3a3d40', { roughness: 0.9 }), r + 0.3, 0.012, 40);
+    lathe(g, rub, [[r * 0.98, 0.02], [r * 1.0, 0.08], [r * 1.07, 0.2], [r * 1.08, 0.36], [r * 1.05, 0.5], [r * 0.98, 0.58], [r * 0.9, 0.6]], 40);
+    lathe(g, inn, [[r * 0.88, 0.58], [r * 0.86, 0.3], [r * 0.84, 0.08]], 40); disc(g, inn, r * 0.84, 0.08, 40); waterDisc(g, r * 0.86, 0.45, 40);
+    for (let i = 0; i < 6; i++) lathe(g, mat(lighten(c, -0.18), { roughness: 0.8 }), [[r * (1.075 + 0.0), 0.12 + i * 0.075], [r * 1.08, 0.125 + i * 0.075]], 40); // siūlės
+    B(g, mat('#2a2c30', { roughness: 0.6 }), r + 0.1, 0, -0.2, r + 0.45, 0.32, 0.2); CY(g, mat('#202225', { roughness: 0.6 }), r + 0.28, 0.32, 0, 0.06, 0.04, 12); // siurblys
+    const hose = new T.Mesh(new T.TorusGeometry(0.25, 0.018, 8, 20, Math.PI), mat('#2a2c30', { roughness: 0.6 })); hose.position.set(r + 0.1, 0.34, 0); hose.rotation.set(0, 0, Math.PI * 0.5); g.add(hose);
+    disc(g, mat('#d8d9d6', { roughness: 0.6 }), r * 0.8, 0.46, 30, 0, 0).visible = false;
+  }
+  SK.defineNew({
+    cat: 'sk-spa', id: 'aplinka-spa', name: 'SPA kubilas', w: 230, d: 210, h: 90, base: 'APL-45', eur: [2400, 7800, 19000], prefer: 'house', kw: 'spa kubilas hot tub akrilas jacuzzi masažas čiurkšlės atostogos', box: true,
+    forms: ['Akrilinis SPA su dangčiu', 'Aštuonkampis SPA', 'Pripučiamas SPA', 'SPA po pavėsine'], pal: [['grafito', '#3a3c40', '#4f5560'], ['pilkas', '#8b8e92', '#c9cbcd'], ['medis', '#8a5b36', '#d9d9d4']],
+    model(g, w, d, h, c, c2, form) {
+      if (form === 0) spaRect(g, w - 0.1, d - 0.1, c, c2 || '#4f5560', { cover: true });
+      else if (form === 1) spaRound(g, w, d, c, c2 || '#4f5560', 8, null);
+      else if (form === 2) spaInflatable(g, w, d, c, c2 || '#4f5560');
+      else { // pavėsinė
+        const hw = w / 2, hd = d / 2, pm = wood(lighten(c, -0.1), 'sp3');
+        spaRect(g, w - 0.7, d - 0.5, c, c2 || '#4f5560', {}); const sl = wood('#6e4526', 'slat');
+        for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B(g, pm, x * (hw - 0.06) - 0.06, 0, z * (hd - 0.06) - 0.06, x * (hw - 0.06) + 0.06, 2.35, z * (hd - 0.06) + 0.06);
+        for (const z of [-1, 1]) B(g, pm, -hw, 2.3, z * (hd - 0.06) - 0.07, hw, 2.42, z * (hd - 0.06) + 0.07); for (const x of [-1, 1]) B(g, pm, x * (hw - 0.06) - 0.07, 2.3, -hd, x * (hw - 0.06) + 0.07, 2.42, hd);
+        for (let i = 0; i < 9; i++) B(g, sl, -hw + 0.1 + i * (w - 0.2) / 8 - 0.04, 2.42, -hd - 0.1, -hw + 0.1 + i * (w - 0.2) / 8 + 0.04, 2.5, hd + 0.1);
+        for (let i = 0; i < 12; i++) { B(g, sl, -hw + 0.08, 0.2 + i * 0.17, -hd + 0.02, -hw + 0.12, 0.3 + i * 0.17, hd - 0.02); } // šoninis ekranas (lentos)
+        for (let i = 0; i < 12; i++) B(g, sl, -hw + 0.02, 0.2 + i * 0.17, -hd + 0.07, hw - 0.02, 0.3 + i * 0.17, -hd + 0.11);
+        Y.garland && Y.garland(g, [-hw + 0.1, 2.25, hd - 0.1], [hw - 0.1, 2.25, hd - 0.1], 0.18, 9, '#ffd9a0');
+      }
+    },
+  });
+
+  /* ================= 2) Šalto vandens kubilas ================= */
+  function plungeRound(g, w, d, c, c2, H) {
+    const r = Math.min(w, d) / 2 * 0.78, wd = wood(c, 'cp'), inn = wood(lighten(c, 0.2), 'cpi');
+    lathe(g, wd, [[r, 0], [r, H]], 36); lathe(g, inn, [[r - 0.06, H], [r - 0.06, 0.08]], 36); disc(g, inn, r - 0.06, 0.08, 36); lathe(g, wood(lighten(c, 0.08), 'cp'), [[r + 0.02, H], [r + 0.02, H + 0.04], [r - 0.07, H + 0.04]], 36);
+    for (let i = 0; i < 3; i++) lathe(g, steel(c2, 0.4), [[r + 0.012, 0.12 + i * H / 3.2], [r + 0.012, 0.15 + i * H / 3.2]], 36);
+    const ws = add(g, new T.CircleGeometry(r - 0.07, 36), mat('#7fd6e6', { roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.8 }), false); ws.rotation.x = -Math.PI / 2; ws.position.y = H - 0.08;
+    for (const [x, y, z, s] of [[0.1, 0.0, 0.05, 0.1], [-0.15, 0.0, -0.1, 0.09], [0.2, 0.0, -0.18, 0.08]]) { const ic = B(g, mat('#e6f6fb', { roughness: 0.1, transparent: true, opacity: 0.62 }), -s, 0, -s, s, s * 1.3, s); ic.position.set(x, H - 0.1 + s * 0.2, z); ic.rotation.y = x * 4; }
+    step(g, wd, 0, r + 0.22, 0.6, 0.4, 0.45); step(g, wd, 0, r + 0.5, 0.6, 0.2, 0.22);
+    const th = CY(g, steel('#c0c4c8', 0.3), r - 0.12, H + 0.04, 0.0, 0.012, 0.14, 8); void th;
+  }
+  SK.defineNew({
+    cat: 'sk-saltas-kubilas', id: 'aplinka-saltas-kubilas', name: 'Šalto vandens kubilas', w: 130, d: 130, h: 85, base: 'APL-46', eur: [600, 1900, 6200], prefer: 'house', kw: 'saltas kubilas cold plunge ledo vonia grūdinimasis pirtis', box: true,
+    forms: ['Apvalus medinis', 'Kompozitinė vonia su šaldikliu', 'Ledo vonia (pailga)', 'Įleistas į terasą'], pal: [['natūralus', '#b98a5a', '#2b2b2b'], ['juodas', '#26272a', '#b9bdc2'], ['termo mediena', '#6e4526', '#2b2b2b']],
+    model(g, w, d, h, c, c2, form) {
+      c2 = c2 || '#2b2b2b';
+      if (form === 0) plungeRound(g, w, d, c, c2, 0.85);
+      else if (form === 1) { // stačiakampė kompozitinė su šaldikliu
+        const hw = Math.min(w / 2, 0.9) - 0.2, hd = Math.min(d / 2, 0.65) - 0.1, H = 0.78, body = mat(c, { roughness: 0.5 });
+        rb(g, body, hw * 2 + 0.2, H, hd * 2 + 0.2, 0, 0, 0, 0, 0, 0.14); rb(g, mat(lighten(c, 0.12), { roughness: 0.5 }), hw * 2 + 0.24, 0.05, hd * 2 + 0.24, 0, H, 0, 0, 0, 0.14);
+        const ws = add(g, new T.PlaneGeometry(hw * 2 - 0.2, hd * 2 - 0.2), mat('#7fd6e6', { roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.82 }), false); ws.rotation.x = -Math.PI / 2; ws.position.y = H - 0.07;
+        const lid = rb(g, mat('#d8d9d6', { roughness: 0.55 }), hw * 2 + 0.2, 0.06, hd + 0.05, 0, H + 0.05, -hd * 0.5, 0, 0, 0.04); lid.position.y = H + 0.05;
+        B(g, mat('#2a2c2e', { roughness: 0.6 }), hw + 0.25, 0, -0.15, hw + 0.55, 0.32, 0.15); B(g, mat('#6ad0e8', { glow: '#6ad0e8' }, 'high'), hw + 0.3, 0.2, 0.15, hw + 0.5, 0.23, 0.153); // šaldiklis
+        for (let i = 1; i < 4; i++) B(g, mat(lighten(c, -0.35), { roughness: 0.7 }), -hw - 0.1 - 0.004, i * H / 4 - 0.008, -hd - 0.1 - 0.004, hw + 0.1 + 0.004, i * H / 4 + 0.008, hd + 0.1 + 0.004);
+        for (const sx of [-1, 1]) B(g, mat('#2a2c2e', { roughness: 0.5 }), sx * 0.22 - 0.12, H - 0.16, hd + 0.1, sx * 0.22 + 0.12, H - 0.12, hd + 0.13); // rankenos
+        const pp = new T.Mesh(new T.TorusGeometry(0.14, 0.014, 6, 16, Math.PI), steel('#2a2c2e', 0.6)); pp.position.set(hw + 0.1, 0.32, 0.0); pp.rotation.y = Math.PI / 2; g.add(pp);
+        step(g, mat(c, { roughness: 0.5 }), 0, hd + 0.4, 0.8, 0.4, 0.3);
+      } else if (form === 2) { // ledo vonia
+        const L = Math.min(w, 1.7) / 2, W2 = Math.min(d, 0.85) / 2 + 0.05, H = 0.62, shell = mat('#d7dade', { roughness: 0.35 });
+        hollow(g, mat(c, { roughness: 0.5 }), -L, 0, -W2, L, H, W2, 0.09); B(g, mat(c, { roughness: 0.5 }), -L, 0, -W2, L, 0.1, W2); rb(g, shell, L * 2 + 0.04, 0.05, W2 * 2 + 0.04, 0, H, 0, 0, 0, 0.1);
+        const ws = add(g, new T.PlaneGeometry(L * 2 - 0.2, W2 * 2 - 0.2), mat('#a8e4ef', { roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.8 }), false); ws.rotation.x = -Math.PI / 2; ws.position.y = H - 0.1;
+        for (let i = 0; i < 9; i++) { const R = rng(i + 3), s = 0.07 + R() * 0.05, ic = B(g, mat('#eaf8fc', { roughness: 0.08, transparent: true, opacity: 0.7 }), -s, 0, -s, s, s * 1.4, s); ic.position.set((R() - 0.5) * (L * 1.6), H - 0.1 + s * 0.3, (R() - 0.5) * (W2 * 1.3)); ic.rotation.y = R() * 3; }
+        for (const sx of [-1, 1]) step(g, wood('#8a6a46', 'cps'), sx * (L + 0.25), 0, 0.5, 0.6, 0.3);
+      } else { // įleistas į terasą
+        const r = Math.min(w, d) / 2 * 0.72, deck = wood(c, 'cpd'), ws = add(g, new T.CircleGeometry(r - 0.06, 36), mat('#7fd6e6', { roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.86 }), false);
+        const rim = add(g, new T.RingGeometry(r - 0.06, r + 0.45, 36), deck, false); rim.rotation.x = -Math.PI / 2; rim.position.y = 0.02;
+        lathe(g, steel(c2, 0.4), [[r + 0.0, 0.025], [r + 0.0, 0.075]], 36); ws.rotation.x = -Math.PI / 2; ws.position.y = 0.0; ws.visible = true; ws.position.y = -0.0;
+        CY(g, mat('#2a2c2e', { roughness: 0.6 }), r * 0.55, 0.0, -r * 0.8, 0.14, 0.5, 12); step(g, deck, 0, r + 0.1, 0.8, 0.5, 0.06);
+        CY(g, steel('#c0c4c8', 0.3), -r - 0.2, 0, 0, 0.012, 0.8, 8);
+      }
+    },
+  });
+
+  /* ================= 3) Pirtis-statinė / kubas ================= */
+  function barrel(g, L, r, c, c2) {
+    const wd = wood(c, 'bsn'), seg = 28, ym = r + 0.28;
+    for (const z of [-L * 0.28, L * 0.28]) { rb(g, wood(lighten(c, -0.2), 'bsc'), r * 1.5, 0.28, 0.16, 0, 0, z, 0, 0, 0.03); }
+    const cyl = add(g, new T.CylinderGeometry(r, r, L, seg), wd, true); cyl.rotation.x = Math.PI / 2; cyl.position.y = ym;
+    const hoop = steel('#2a2c2e', 0.5);
+    for (let i = 0; i < 5; i++) { const z = -L / 2 + 0.3 + i * (L - 0.6) / 4, tr = new T.Mesh(new T.TorusGeometry(r + 0.008, 0.018, 6, 36), hoop); tr.position.set(0, ym, z); g.add(tr); }
+    for (const s of [-1, 1]) { const cap = add(g, new T.CircleGeometry(r, seg), wood(lighten(c, -0.08), 'bsn'), false); cap.position.set(0, ym, s * L / 2 + (s > 0 ? 0.001 : -0.001)); cap.rotation.y = s > 0 ? 0 : Math.PI; }
+    // priekis (z+): durys ir langas
+    const fz = L / 2 + 0.01;
+    B(g, mat('#2a2c2e', { roughness: 0.5 }), -0.37, ym - r * 0.72, fz, 0.37, ym + r * 0.55, fz + 0.04); B(g, glassM(), -0.33, ym - r * 0.68, fz + 0.04, 0.33, ym + r * 0.5, fz + 0.05); B(g, steel('#c0c4c8', 0.3), 0.26, ym - 0.05, fz + 0.05, 0.29, ym + 0.35, fz + 0.09);
+    B(g, mat('#f6f0de', { glow: '#ffbf80' }, 'high'), -0.3, ym - r * 0.64, fz + 0.045, 0.3, ym - r * 0.64 + 0.03, fz + 0.055);
+    // kaminas
+    CY(g, hoop, 0, ym + r - 0.05, -L * 0.3, 0.07, 0.75, 14); CY(g, hoop, 0, ym + r + 0.7, -L * 0.3, 0.09, 0.05, 14);
+    return { ym, fz };
+  }
+  SK.defineNew({
+    cat: 'sk-pirtis-statine', id: 'aplinka-pirtis-statine', name: 'Pirtis-statinė', w: 230, d: 420, h: 250, base: 'APL-47', eur: [3800, 9200, 21000], prefer: 'rear', kw: 'pirtis statine barrel sauna sauna kubas garas medine', box: true,
+    forms: ['Statinė su prieangiu', 'Mini statinė su laipteliais', 'Statinė su panoraminiu langu', 'Kubo formos pirtis'], pal: [['maumedis', '#b98452', '#2a2c2e'], ['termo mediena', '#6e4526', '#2a2c2e'], ['juodai deginta', '#2a2522', '#b98452']],
+    model(g, w, d, h, c, c2, form) {
+      const r = Math.min(w, 2.4) / 2, hw = w / 2, hd = d / 2;
+      if (form === 3) { // kubas
+        const bw = hw - 0.1, bd = Math.min(hd, 1.7), cl = wood(c, 'bsk'), dk = mat(c2 || '#2a2c2e', { roughness: 0.55 });
+        B(g, mat('#555a5e', { roughness: 0.9 }), -hw, 0, -bd - 0.1, hw, 0.12, hd); // pamatas
+        B(g, cl, -bw, 0.12, -bd, bw, 2.5, bd);
+        for (let i = 0; i < 20; i++) B(g, mat(lighten(c, -0.25), { roughness: 0.8 }), -bw - 0.004, 0.2 + i * 0.115, -bd - 0.004, bw + 0.004, 0.213 + i * 0.115, bd + 0.004);
+        B(g, dk, -bw - 0.08, 2.5, -bd - 0.08, bw + 0.08, 2.58, bd + 0.08); // stogas
+        B(g, glassM(), -bw + 0.3, 0.3, bd + 0.01, bw - 0.9, 2.3, bd + 0.03); B(g, dk, -bw + 0.26, 0.26, bd + 0.01, -bw + 0.3, 2.34, bd + 0.05); B(g, dk, bw - 0.94, 0.26, bd + 0.01, bw - 0.9, 2.34, bd + 0.05);
+        B(g, dk, bw - 0.8, 0.2, bd + 0.01, bw - 0.2, 2.2, bd + 0.05); B(g, steel('#c0c4c8', 0.3), bw - 0.72, 1.0, bd + 0.05, bw - 0.69, 1.35, bd + 0.09);
+        B(g, mat('#f6f0de', { glow: '#ffbf80' }, 'high'), -bw + 0.3, 2.4, bd + 0.03, bw - 0.9, 2.43, bd + 0.06);
+        CY(g, steel('#2a2c2e', 0.5), -bw + 0.4, 2.58, -bd + 0.4, 0.07, 0.8, 14);
+        B(g, wood('#8a6a46', 'bsd'), -hw, 0.12, bd + 0.02, hw, 0.18, hd); step(g, wood('#8a6a46', 'bsd'), 0, hd + 0.1, w * 0.7, 0.25, 0.1);
+        return;
+      }
+      const L = form === 1 ? Math.min(d - 0.6, 2.6) : form === 0 ? d - 1.0 : d - 0.7, zc = form === 0 ? -0.35 : form === 1 ? 0.15 : 0, ng = new T.Group(); ng.position.z = zc; g.add(ng);
+      const b = barrel(ng, L, r, c, c2);
+      if (form === 2) { // panoraminis langas gale (stiklas vietoje durų viršaus)
+        B(ng, glassM(), -r * 0.6, b.ym - r * 0.2, -L / 2 - 0.03, r * 0.6, b.ym + r * 0.55, -L / 2 - 0.01); B(ng, mat('#2a2c2e', { roughness: 0.5 }), -r * 0.62, b.ym - r * 0.22, -L / 2 - 0.02, -r * 0.58, b.ym + r * 0.57, -L / 2 - 0.0);
+      }
+      if (form === 0) { // prieangis (stogelis ant stulpų + denginys)
+        const pz = L / 2 + zc + 0.05, pm = wood(lighten(c, -0.1), 'bsp');
+        B(g, wood('#8a6a46', 'bsd'), -r, 0.0, pz - 0.05, r, 0.12, pz + 1.0); for (const s of [-1, 1]) B(g, pm, s * (r - 0.08) - 0.05, 0.12, pz + 0.85, s * (r - 0.08) + 0.05, 2.1, pz + 0.95);
+        const ro = B(g, mat('#2a2c2e', { roughness: 0.6 }), -r - 0.1, 2.1, pz - 0.2, r + 0.1, 2.18, pz + 1.08); ro.rotation.x = 0.05;
+        B(g, mat('#f6f0de', { glow: '#ffbf80' }, 'high'), -0.15, 2.07, pz + 0.7, 0.15, 2.1, pz + 0.74);
+        step(g, wood('#8a6a46', 'bsd'), 0, pz + 1.2, r * 1.2, 0.3, 0.07);
+      } else if (form === 1) step(g, wood('#8a6a46', 'bsd'), 0, L / 2 + zc + 0.3, 0.9, 0.4, 0.2);
+      else step(g, wood('#8a6a46', 'bsd'), 0, L / 2 + zc + 0.3, 0.9, 0.4, 0.18);
+    },
+  });
+
+  /* ================= 4) Lauko dušas ================= */
+  function showerColumn(g, x, z, c, h, big) {
+    const m = steel(c, 0.28), pipeR = 0.017;
+    CY(g, m, x, 0, z, 0.05, 0.03, 16); CY(g, m, x, 0.03, z, pipeR, h - 0.35, 12);
+    const arm = CY(g, m, 0, 0, 0, pipeR * 0.8, 0.4, 10); arm.rotation.z = Math.PI / 2; arm.position.set(x + 0.2, h - 0.12, z);
+    const hd = add(g, new T.CylinderGeometry(big ? 0.17 : 0.1, big ? 0.17 : 0.1, 0.015, 28), m, true); hd.position.set(x + 0.4, h - 0.13, z);
+    CY(g, mat('#bfd8e0', { roughness: 0.2, transparent: true, opacity: 0.55 }), x + 0.4, h - 0.145, z, big ? 0.15 : 0.085, 0.002, 28);
+    const bx = B(g, m, x - 0.045, 1.0, z - 0.045, x + 0.045, 1.12, z + 0.045), hh = CY(g, m, 0, 0, 0, 0.012, 0.16, 8); hh.rotation.z = Math.PI / 2; hh.position.set(x + 0.1, 1.07, z); void bx;
+    const ft = CY(g, m, x, 0.12, z + 0.04, 0.012, 0.16, 8); ft.rotation.x = Math.PI / 2; ft.position.set(x, 0.18, z + 0.1); // kojų čiaupas
+  }
+  SK.defineNew({
+    cat: 'sk-dusas', id: 'aplinka-lauko-dusas', name: 'Lauko dušas', w: 100, d: 100, h: 230, base: 'APL-48', eur: [180, 680, 2600], prefer: 'house', kw: 'dusas lauko dusas lietaus dusas baseinas kojų plovimas saules dusas', box: true,
+    forms: ['Laisvai stovintis lietaus dušas', 'Dušas su apsauginiu ekranu', 'Dušo kabina iš lentų'], pal: [['baltas', '#f1f1ee', '#b98452'], ['žalvaris', '#b8903c', '#b98452'], ['antracitas', '#3a3d40', '#b98452'], ['nerūdijantis plienas', '#b9bdc2', '#b98452'], ['juodas', '#1e1f21', '#8a6a46'], ['varis', '#b2673c', '#b98452']],
+    model(g, w, d, h, c, c2, form) {
+      const hw = Math.min(w, 1.2) / 2, hd = Math.min(d, 1.2) / 2, dk = wood(c2 || '#b98452', 'dd'), drain = mat('#2a2c2e', { roughness: 0.4, metalness: 0.7 });
+      // platforma: lentų grindys su nuotekų groteliu
+      const nb = 7; for (let i = 0; i < nb; i++) B(g, dk, -hw + i * (2 * hw) / nb + 0.006, 0, -hd, -hw + (i + 1) * (2 * hw) / nb - 0.006, 0.07, hd);
+      B(g, drain, -0.1, 0.07, -0.1 + 0.0, 0.1, 0.078, 0.1);
+      if (form === 0) { showerColumn(g, -hw + 0.18, -hd + 0.18, c, h, true); const b = new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 0.01, 20), steel(c, 0.28)); b.visible = false; }
+      else if (form === 1) { // ekranas (lentų/stiklo)
+        const sl = wood('#6e4526', 'dsl'), fr = steel(c, 0.4);
+        B(g, glassM(), -hw, 0.1, -hd - 0.02, hw, 2.05, -hd + 0.0); for (let i = 0; i < 9; i++) B(g, sl, -hw + i * (2 * hw) / 9 + 0.02, 0.1, -hd - 0.06, -hw + (i + 1) * (2 * hw) / 9 - 0.02, 2.1, -hd - 0.02);
+        B(g, fr, -hw - 0.03, 0.07, -hd - 0.07, -hw, 2.15, -hd + 0.02); B(g, fr, hw, 0.07, -hd - 0.07, hw + 0.03, 2.15, -hd + 0.02);
+        showerColumn(g, -hw * 0.3, -hd + 0.1, c, h * 0.96, true);
+        const hs = CY(g, steel(c, 0.28), hw * 0.6, 1.0, -hd + 0.12, 0.012, 0.2, 8); hs.rotation.z = 0.1;
+      } else { // aptvaras
+        const sl = wood(c2 || '#b98452', 'dsl'); const n = 12;
+        for (let i = 0; i < n; i++) { const y0 = 0.1 + i * 0.185; B(g, sl, -hw, y0, -hd, hw, y0 + 0.16, -hd + 0.04); B(g, sl, -hw, y0, -hd, -hw + 0.04, y0 + 0.16, hd * 0.55); if (i % 2) B(g, sl, hw - 0.04, y0, -hd, hw, y0 + 0.16, hd * 0.3); }
+        for (const x of [-hw, hw - 0.06]) B(g, wood('#4e3d2e', 'dsp'), x, 0.07, -hd - 0.02, x + 0.06, 2.3, -hd + 0.04);
+        showerColumn(g, 0.1, -hd + 0.2, c, h * 0.95, false);
+        B(g, wood('#4e3d2e', 'dsp'), -hw - 0.04, 2.2, -hd - 0.03, hw + 0.04, 2.3, -hd + 0.05);
+        const hk = [[-hw + 0.1, 1.5], [-hw + 0.1, 1.7]]; hk.forEach(([x, y]) => CY(g, steel(c, 0.4), x + 0.06, y, -hd + 0.08, 0.012, 0.06, 6));
+        B(g, mat('#e8e4d8', { roughness: 0.95 }), -hw + 0.04, 1.2, hd * 0.52 - 0.02, -hw + 0.09, 1.95, hd * 0.52 + 0.1); // rankšluostis
+      }
+      if (form !== 2) P.lantern && P.lantern(g, hw + 0.0, 0.0, hd * 0.8, 0.9, '#3a3d40', '#ffc878');
+    },
+  });
+
+  /* ================= 5) Sodo namelis ================= */
+  function door(g, x, y0, z, w, h, m, frame, sx) {
+    B(g, frame, x - w / 2 - 0.04, y0, z, x + w / 2 + 0.04, y0 + h + 0.04, z + 0.05); B(g, m, x - w / 2, y0, z + 0.03, x + w / 2, y0 + h, z + 0.06);
+    B(g, steel('#c0c4c8', 0.3), x + (sx || 1) * (w / 2 - 0.1), y0 + h * 0.45, z + 0.06, x + (sx || 1) * (w / 2 - 0.08), y0 + h * 0.45 + 0.28, z + 0.1);
+  }
+  function win(g, x, y0, z, w, h, frame) {
+    B(g, frame, x - w / 2 - 0.05, y0 - 0.05, z, x + w / 2 + 0.05, y0 + h + 0.05, z + 0.05); B(g, glassM(), x - w / 2, y0, z + 0.02, x + w / 2, y0 + h, z + 0.04);
+    B(g, frame, x - 0.015, y0, z + 0.03, x + 0.015, y0 + h, z + 0.06); B(g, frame, x - w / 2, y0 + h * 0.5 - 0.015, z + 0.03, x + w / 2, y0 + h * 0.5 + 0.015, z + 0.06);
+    B(g, mat('#e7e1d2', { roughness: 0.9 }, 'med'), x - w / 2 + 0.05, y0 + 0.1, z - 0.2, x + w / 2 - 0.05, y0 + h - 0.05, z - 0.19); // užuolaida/interjeras
+  }
+  SK.defineNew({
+    cat: 'sk-sodo-namelis', id: 'aplinka-sodo-namelis', name: 'Sodo namelis', w: 380, d: 300, h: 290, base: 'APL-49', eur: [5200, 13500, 31000], prefer: 'rear', kw: 'sodo namelis namelis biuras svečių namelis tiny house a formos veranda pamoka darbo kabinetas', box: true,
+    forms: ['Modernus namelis (plokščias stogas)', 'Kaimiškas namelis su veranda', 'A formos namelis', 'Mažas namas (vienšlaitis)'], pal: [['pilkas', '#7d7f82', '#2b2d30'], ['baltas su mediena', '#ebe8e0', '#b98452'], ['juodas su maumedžiu', '#26272a', '#b98452'], ['žalias', '#5b7a5a', '#ebe8e0']],
+    model(g, w, d, h, c, c2, form) {
+      const hw = w / 2, hd = d / 2, acc = c2 || '#2b2d30', dkM = mat('#2b2d30', { roughness: 0.55 }), wallM = plast(c), accM = wood(acc, 'snd'), found = mat('#6a6d70', { roughness: 0.95 });
+      B(g, found, -hw, 0, -hd, hw, 0.22, hd);
+      const cladd = (x0, x1, z0, z1, y0, y1, col, n) => { const m = wood(col, 'snc'); for (let i = 0; i < n; i++) { const y = y0 + i * (y1 - y0) / n; B(g, i % 2 ? m : wood(lighten(col, -0.08), 'snc2'), x0, y, z0, x1, y + (y1 - y0) / n - 0.01, z1); } };
+      if (form === 0) { // modernus: dėžė su stiklo siena + terasa + plokščias stogas su iškyša
+        const bw = hw - 0.1, bh = 2.65;
+        B(g, wallM, -bw, 0.22, -hd, bw, 0.22 + bh, hd - 0.9); cladd(-bw * 0.2, bw, hd - 0.9, hd - 0.9 + 0.01, 0.22, 0.22 + bh, acc, 12);
+        B(g, glassM(), -bw, 0.3, hd - 0.9, -bw * 0.2, 0.22 + bh - 0.1, hd - 0.88); for (let i = 0; i <= 3; i++) B(g, dkM, -bw + i * (bw * 0.8) / 3 - 0.02, 0.22, hd - 0.9, -bw + i * (bw * 0.8) / 3 + 0.02, 0.22 + bh, hd - 0.86);
+        B(g, wallM, -bw, 0.22, hd - 0.9, -bw * 0.2, 0.9, hd - 0.88);
+        B(g, wallM, bw - 0.0, 0.22, hd - 0.9, bw, 0.22 + bh, hd); B(g, dkM, -bw - 0.3, 0.22 + bh, -hd - 0.3, bw + 0.3, 0.22 + bh + 0.14, hd + 0.5);
+        for (const s of [-1, 1]) B(g, dkM, s * (bw + 0.25) - 0.04, 0.22, hd + 0.4, s * (bw + 0.25) + 0.04, 0.22 + bh, hd + 0.44);
+        B(g, wood('#8a6a46', 'snd'), -bw - 0.2, 0.22, hd - 0.9, bw + 0.2, 0.3, hd + 0.5); // terasa
+        door(g, bw - 0.6, 0.3, hd - 0.9 + 0.0, 0.9, 2.1, dkM, dkM, -1);
+        win(g, -bw * 0.2 - 0.1, 1.0, -hd, 0.0, 0.0, dkM); B(g, mat('#f6f0de', { glow: '#ffd090' }, 'high'), -bw * 0.6, 0.22 + bh - 0.08, hd - 0.7, bw * 0.4, 0.22 + bh - 0.05, hd - 0.66);
+      } else if (form === 1) { // kaimiškas
+        const bw = hw - 0.5, bd = hd - 0.1, wallH = 2.3, rise = 1.2;
+        B(g, wallM, -bw, 0.22, -bd, bw, 0.22 + wallH, bd); cladd(-bw - 0.01, bw + 0.01, bd - 0.0, bd + 0.01, 0.22, 0.22 + wallH, acc, 0);
+        gableRoof(g, tile('#6b4a3a'), wallM, 2 * bw + 0.0, 2 * bd, 0.22 + wallH, rise, 0.35, wood('#4e3d2e', 'snr'));
+        const fr = wood('#f0ece2', 'snf'); door(g, -0.4, 0.22, bd, 0.95, 2.05, wood(acc, 'snd2'), fr, 1); win(g, 0.9, 1.0, bd, 0.8, 0.9, fr); win(g, -bw + 0.6, 1.0, bd, 0.8, 0.9, fr);
+        for (const sx of [-1, 1]) B(g, wood(acc, 'snsh'), sx * (bw - 0.3) + (sx > 0 ? -0.0 : 0), 1.0, bd + 0.04, sx * (bw - 0.3) + sx * 0.0 + (sx > 0 ? -0.32 : 0.32), 1.9, bd + 0.07);
+        win(g, bw + 0.0, 1.0, 0, 0, 0, fr); // (užpildas)
+        // veranda
+        const vz = bd + 0.01; B(g, wood('#8a6a46', 'snd'), -bw - 0.2, 0.0, vz, bw + 0.2, 0.22, vz + 1.1); for (const s of [-1, 1]) B(g, fr, s * (bw + 0.1) - 0.05, 0.22, vz + 1.0, s * (bw + 0.1) + 0.05, 2.4, vz + 1.1);
+        B(g, fr, -bw - 0.2, 2.4, vz + 0.95, bw + 0.2, 2.5, vz + 1.15); for (let i = 0; i < 11; i++) B(g, fr, -bw - 0.1 + i * (2 * bw + 0.2) / 10 - 0.015, 0.22, vz + 1.05, -bw - 0.1 + i * (2 * bw + 0.2) / 10 + 0.015, 0.8, vz + 1.09);
+        step(g, wood('#8a6a46', 'snd'), -0.4, vz + 1.35, 1.0, 0.3, 0.1);
+        CY(g, mat('#6a6560', { roughness: 0.9 }), bw - 0.5, 0.22 + wallH + 0.7, -bd + 0.6, 0.14, 0.9, 12); B(g, mat('#6a6560', { roughness: 0.9 }), bw - 0.66, 0.22 + wallH + 1.6, -bd + 0.44, bw - 0.34, 0.22 + wallH + 1.66, -bd + 0.76);
+        P.pot && P.pot(g, -bw + 0.2, 0.22, vz + 0.7, 0.14, 0.26, '#a85c37', 'snp');
+      } else if (form === 2) { // A formos
+        const aw = hw - 0.2, ah = 3.3, ad = hd - 0.1;
+        for (const s of [-1, 1]) { const L = Math.hypot(aw, ah), an = Math.atan2(ah, aw), sl = B(g, mat(c, { roughness: 0.7 }), -L / 2, 0, -ad, L / 2, 0.14, ad); sl.position.set(s * aw / 2, ah / 2 + 0.22, 0); sl.rotation.z = -s * an + (s > 0 ? 0 : 0); }
+        for (const s of [-1, 1]) { const tri = new T.Shape(); tri.moveTo(-aw, 0); tri.lineTo(aw, 0); tri.lineTo(0, ah); const gl = add(g, new T.ExtrudeGeometry(tri, { depth: 0.04, bevelEnabled: false }), s > 0 ? glassM() : wood(acc, 'sna'), false); gl.position.set(0, 0.22, s * ad); }
+        for (let i = -3; i <= 3; i++) B(g, dkM, i * aw / 3.2 - 0.02, 0.22, ad - 0.02, i * aw / 3.2 + 0.02, 0.22 + ah * (1 - Math.abs(i) / 3.4), ad + 0.07);
+        door(g, 0, 0.22, ad + 0.01, 0.9, 2.05, glassM(), dkM, 1);
+        B(g, wood('#8a6a46', 'snd'), -aw - 0.2, 0.0, ad + 0.0, aw + 0.2, 0.22, ad + 1.0); step(g, wood('#8a6a46', 'snd'), 0, ad + 1.25, 1.0, 0.3, 0.1);
+        B(g, mat('#f6f0de', { glow: '#ffd090' }, 'high'), -0.4, 2.6, ad + 0.05, 0.4, 2.63, ad + 0.08);
+      } else { // vienšlaitis tiny house
+        const bw = hw - 0.1, bd = hd - 0.1, hLow = 2.5, hHi = 3.1;
+        B(g, wallM, -bw, 0.22, -bd, bw, 0.22 + hHi, -bd + 0.1); B(g, wallM, -bw, 0.22, bd - 0.1, bw, 0.22 + hLow, bd); B(g, wallM, -bw, 0.22, -bd, -bw + 0.1, 0.22 + hHi, bd);
+        const sh = new T.Shape(); sh.moveTo(-bd, 0); sh.lineTo(bd, 0); sh.lineTo(bd, hLow); sh.lineTo(-bd, hHi); for (const s of [-1, 1]) { const gm = add(g, new T.ExtrudeGeometry(sh, { depth: 0.1, bevelEnabled: false }), s > 0 ? wallM : wood(acc, 'snt'), true); gm.rotation.y = Math.PI / 2; gm.position.set(s * bw - (s > 0 ? 0.1 : 0), 0.22, 0); }
+        B(g, wood(acc, 'snt'), -bw, 0.22, bd - 0.1, bw, 0.22 + hLow, bd - 0.05); cladd(-bw, bw, bd - 0.05, bd - 0.04, 0.22, 0.22 + hLow, acc, 10);
+        const rf = B(g, dkM, -bw - 0.3, -0.04, -bd - 0.3, bw + 0.3, 0.1, bd + 0.35); rf.position.set(0, 0.22 + (hLow + hHi) / 2 + 0.05, 0); rf.rotation.x = Math.atan2(hHi - hLow, 2 * bd) * 1.0; rf.rotation.x = -rf.rotation.x; rf.rotation.x = Math.atan2(hLow - hHi, 2 * bd) * -1;
+        win(g, -bw * 0.45, 1.0, bd - 0.05, 1.5, 1.3, dkM); door(g, bw * 0.55, 0.22, bd - 0.05, 0.9, 2.05, wood(acc, 'snd2'), dkM, -1);
+        B(g, wood('#8a6a46', 'snd'), -bw, 0, bd + 0.0, bw, 0.22, bd + 1.0); step(g, wood('#8a6a46', 'snd'), bw * 0.55, bd + 1.25, 1.1, 0.3, 0.1);
+        B(g, mat('#f6f0de', { glow: '#ffd090' }, 'high'), -bw * 0.5, 0.22 + hLow - 0.06, bd + 0.2, bw * 0.5, 0.22 + hLow - 0.03, bd + 0.24);
+        const pm = P.pot; pm && pm(g, -bw + 0.2, 0.22, bd + 0.6, 0.15, 0.3, '#3a3d40', 'snp2');
+      }
+    },
+  });
+
+  /* ---- plano simboliai, HERO (be tolimo LOD), grupė ---- */
+  const SYMS = { 'sk-spa': 'hottub', 'sk-saltas-kubilas': 'hottub', 'sk-pirtis-statine': 'rect', 'sk-dusas': 'rect', 'sk-sodo-namelis': 'rect' };
+  const fix = () => { Object.keys(SYMS).forEach((cat) => ['', '-e', '-p'].forEach((s) => { const it = N.ITEMS[cat + s]; if (it) { it.sym = SYMS[cat]; if (cat !== 'sk-dusas') it.noFarMerge = true; } })); };
+  fix(); window.addEventListener && window.addEventListener('DOMContentLoaded', fix);
+  SK.HERO = SK.HERO || {}; ['sk-spa', 'sk-saltas-kubilas', 'sk-pirtis-statine', 'sk-sodo-namelis'].forEach((c) => { SK.HERO[c] = 1; });
 })();
 /* ================= Sklypo detalės 3D (agentas L): takų bortai, įvažiavimo bordiūras, cokolio žvyras, vejos / tvoros kraštai, terasos lentos,
  * lauko šviestuvai (vakare šviečia), šiukšlių konteineriai, vazonai prie durų =================

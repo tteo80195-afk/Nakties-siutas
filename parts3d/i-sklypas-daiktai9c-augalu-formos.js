@@ -1,0 +1,218 @@
+/* ================= SKLYPAS, 9c dalis (agentas L, GRAFIKOS KARTELĖ): augalų 3D formos pagal grupes =================
+ * Variantai susiejo ~150 augalų rūšių su lapu „Augalų augimas“ – iki šiol visi krūmai/žolės/gėlės buvo vienas „bush“. Čia – formos pagal grupę:
+ *   japoninė pušis (niwaki), hortenzijos (didelės žiedynų galvos), dekoratyvinės žolės (kupstai + plunksnos), daugiametės gėlės (lapų kupstas + žiedai),
+ *   vijokliai (tinkleliai/obeliskas su lapais ir žiedais), vaismedžiai (šakota laja + vaisiai), žydintys krūmai, uogakrūmiai, dengiamieji, kadagiai.
+ * Pigu: kortelės (alpha) su instancing, tier 'med'/'high' – papildomos kortelės (taikomi tik aukštesniems kokybės lygiams). Be „kamuolių“.
+ * Pririšimas: `SK.plantForms.remap()` – po site-prices.js perrašo N.ITEMS[id].model/sym pagal grupę/lotynišką pavadinimą. */
+(function () {
+  const N = window.N = window.N || {}, T = window.THREE;
+  if (!N || !T || !N.SkDaiktai || !N.SkDaiktai.plant || !N.SkDaiktai.garden) return;
+  const SK = N.SkDaiktai, P = SK.plant, G = SK.garden, { mat, lighten } = SK.kit, rng = P.rng;
+  const SPH = (g, m, x, y, z, r) => { const me = new T.Mesh(new T.SphereGeometry(r, 8, 6), m); me.position.set(x, y, z); g.add(me); return me; }; // vaisiai/uogos: pigūs (96 trikampių)
+  const hashStr = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const recOf = (it) => { const L = window.SHEET_PLANTS; return (Array.isArray(L) && it && L.find((r) => r.id === (it.cat || it.species || it.id))) || {}; };
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  /** Lapų debesis: bazė (visada) + „med“ (šviesesnė) papildoma kortelių dalis. */
+  const sat = (c, k) => { const o = new T.Color(c), h = {}; o.getHSL(h); o.setHSL(h.h, Math.min(1, h.s * (k || 1.25)), h.l); return '#' + o.getHexString(); };
+  const crown = (g, cx, cy, cz, rx, ry, rz, n, size, col0, seed, needle) => {
+    const col = sat(col0, 1.3);
+    P.cardCloud(g, cx, cy, cz, rx, ry, rz, n, size, P.foliageMat(col, needle), seed);
+    P.cardCloud(g, cx, cy + ry * 0.12, cz, rx * 1.02, ry * 0.9, rz * 1.02, Math.round(n * 0.6), size * 0.95, P.cardMat(P.foliageTex(needle), sat(lighten(col, 0.07), 1.2), 'med', 'pf' + (needle ? 1 : 0)), seed + 91);
+    P.cardCloud(g, cx, cy, cz, rx * 0.98, ry * 0.98, rz * 0.98, Math.round(n * 0.5), size * 0.8, P.cardMat(P.foliageTex(needle), lighten(col, -0.1), 'high', 'pg' + (needle ? 1 : 0)), seed + 191);
+  };
+  const bark = () => P.wood('#5a4634', 'pbark');
+
+  /* ---------- spalvų/žiedų lentelė pagal lotynišką pavadinimą ---------- */
+  // [kind(0 ramunė,1 taurė,2 rožė,3 smaigalys,4 rutulys), žiedo spalva, žiedų aukštis (santykis), lapų spalva, tipas]
+  const PER = {
+    Hylotelephium: [4, '#d9728f', 0.95, '#7fa06a', 'fleshy'], Heuchera: [3, '#e6c8c4', 1.0, '#5b2a3c', 'mound'], Astilbe: [3, '#e07aa8', 1.0, '#4f8a4a', 'mound'], Paeonia: [2, '#ec7fa4', 0.85, '#4a8040', 'mound'],
+    Echinacea: [0, '#d86fa0', 0.95, '#5a8a40', 'mound'], Phlox: [4, '#c868b8', 0.95, '#548a46', 'mound'], Hosta: [3, '#b8a6e0', 1.0, '#5f9a58', 'hosta'], Nepeta: [3, '#8a7ad0', 0.8, '#80a08a', 'mound'],
+    Lavandula: [3, '#7a62c0', 0.95, '#8aa088', 'mound'], Perovskia: [3, '#9aa4dc', 1.0, '#9fb0a0', 'airy'], Melissa: [0, '#f4f0e0', 0.5, '#6aa045', 'mound'], Anemone: [0, '#f4eef0', 1.0, '#4e8240', 'mound'],
+    Rudbeckia: [0, '#f0b81c', 0.9, '#5c8a3e', 'mound'], Helenium: [0, '#d8661c', 0.95, '#5c8a3e', 'mound'], Iris: [1, '#6a5ac0', 0.9, '#6a9a58', 'blade'], Geranium: [1, '#6e7fd8', 0.6, '#5f9048', 'mound'],
+    Salvia: [3, '#6a5ac8', 0.95, '#80a082', 'mound'], Hemerocallis: [1, '#f0a020', 0.9, '#6aa04a', 'blade'],
+  };
+  const genusOf = (r) => ((r.latin || '').split(/[ '(]/)[0] || '').trim();
+
+  /* ================= Daugiametės gėlės ================= */
+  const perennial = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), sp = PER[genusOf(r)] || [0, '#e8b0c0', 0.9, '#5c8a3e', 'mound'], seed = hashStr(it.id || 'per'), R = rng(seed);
+    const [kind, fc, fh, lc, typ] = sp, rad = Math.min(w, d) * 0.5, mh = h * (typ === 'hosta' ? 0.7 : typ === 'blade' ? 0.62 : 0.55);
+    if (typ === 'blade') { G.clump(g, 0, 0, mh * 1.05, rad * 0.9, 34, lc, seed, null); G.clump(g, 0, 0, mh * 1.05, rad * 0.9, 20, lighten(lc, 0.1), seed + 3, 'high'); }
+    else if (typ === 'hosta') {
+      const fm = P.foliageMat(lc, false);
+      for (let k = 0; k < 4; k++) P.cardCloud(g, 0, mh * (0.38 + k * 0.1), 0, rad * (1.0 - k * 0.12), mh * 0.35, rad * (1.0 - k * 0.12), 22, Math.max(0.26, rad * 0.55), fm, seed + k);
+      P.cardCloud(g, 0, mh * 0.5, 0, rad * 0.95, mh * 0.4, rad * 0.95, 26, Math.max(0.26, rad * 0.5), P.cardMat(P.foliageTex(false), lighten(lc, 0.22), 'med', 'hos'), seed + 8);
+    } else crown(g, 0, mh * 0.5, 0, rad * 0.95, mh * 0.5, rad * 0.95, typ === 'airy' ? 40 : 70, Math.max(0.12, rad * 0.4), lc, seed, false);
+    // žiedai ant stiebų
+    const n = cl(Math.round(rad * rad * (typ === 'airy' ? 70 : kind === 3 ? 26 : 90)), 8, 60), sz = kind === 3 ? 0.3 : kind === 2 ? 0.2 : 0.15 + rad * 0.05, list = [], st = [];
+    for (let i = 0; i < n; i++) {
+      const a = R() * Math.PI * 2, rr = Math.sqrt(R()) * rad * 0.85, y = Math.max(mh * 0.85, h * fh * (0.7 + R() * 0.2)), x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+      list.push([x, y, z, sz * (0.8 + R() * 0.45), 0]); if (kind !== 3) st.push([x, y, z, 0.1, 0]);
+    }
+    if (kind === 3) { // smaigaliai auga iš kupsto – stiebas ne reikalingas (kortelė nuo y)
+      list.forEach((q) => { q[1] = mh * 0.5 + R() * 0.1; q[3] = h * fh * 0.6 * (0.7 + R() * 0.4); });
+      G.heads(g, list, 3, fc, null, seed + 5); G.heads(g, list.slice(0, Math.ceil(n * 0.5)).map((q) => [q[0] + 0.04, q[1], q[2] - 0.03, q[3] * 0.85, 0]), 3, lighten(fc, 0.06), 'med', seed + 6);
+    } else {
+      G.stemsAt(g, st.map((q) => [q[0], q[1] - 0.02, q[2], 0, 0.05]), lighten(lc, -0.1), null);
+      G.heads(g, list, kind, fc, null, seed + 5);
+      G.heads(g, list.slice(0, Math.ceil(n * 0.5)).map((q) => [q[0] + 0.06, q[1] - 0.12 - R() * 0.08, q[2] + 0.04, q[3] * 0.85, 0]), kind, lighten(fc, 0.08), 'med', seed + 6);
+    }
+  };
+
+  /* ================= Dekoratyvinės žolės ================= */
+  const GR = { Miscanthus: [1.0, '#b9a85a', 'plume', 0.55], Calamagrostis: [1.0, '#c9b26a', 'plume', 0.3], Panicum: [0.95, '#8aa05a', 'plume', 0.45], Pennisetum: [0.7, '#9ab060', 'plume', 0.4],
+    Hakonechloa: [0.55, '#9fc050', 'arch', 0], Festuca: [0.3, '#7fa0b8', 'dome', 0], Deschampsia: [0.65, '#8fb25c', 'plume', 0.4], Carex: [0.5, '#4f7a3c', 'dome', 0] };
+  const grass = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), sp = GR[genusOf(r)] || [0.8, '#8aa05a', 'plume', 0.4], seed = hashStr(it.id || 'gr'), rad = Math.min(w, d) * 0.5;
+    const col = sp[1], blade = sp[0] * h;
+    if (sp[2] === 'dome') { G.clump(g, 0, 0, blade, rad, 90, col, seed, null); G.clump(g, 0, 0, blade, rad, 50, lighten(col, 0.12), seed + 2, 'high'); return; }
+    if (sp[2] === 'arch') { G.clump(g, 0, 0, blade, rad * 1.3, 70, col, seed, null); G.clump(g, 0, 0, blade * 0.9, rad * 1.3, 45, lighten(col, 0.16), seed + 3, 'med'); return; }
+    G.clump(g, 0, 0, blade * 0.62, rad, 80, lighten(col, -0.18), seed, null); G.clump(g, 0, 0, blade * 0.62, rad, 40, lighten(col, -0.05), seed + 1, 'high');
+    G.plumes(g, 0, 0, h * 0.82, rad, Math.round(cl(rad * rad * 90, 10, 34)), lighten(col, 0.06), seed + 2, null);
+    G.plumes(g, 0, 0, h * 0.74, rad * 0.9, Math.round(cl(rad * rad * 40, 6, 18)), lighten(col, 0.2), seed + 7, 'med');
+  };
+
+  /* ================= Hortenzijos ================= */
+  const hydrangea = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), seed = hashStr(it.id || 'hy'), R = rng(seed), arb = /arborescens/.test(r.latin || ''), rad = Math.min(w, d) * 0.5;
+    const fc = arb ? '#f2f4e6' : /paniculata/.test(r.latin || '') ? '#f4eaf0' : '#a9b8ee';
+    const tr = 0.012 + h * 0.008;
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + R(), l = rad * 0.55 * (0.5 + R() * 0.5); P.taperTube(g, [[Math.cos(a) * 0.02, 0, Math.sin(a) * 0.02], [Math.cos(a) * l * 0.5, h * 0.45, Math.sin(a) * l * 0.5], [Math.cos(a) * l, h * 0.8, Math.sin(a) * l]], tr, tr * 0.5, bark(), 5, 8); }
+    crown(g, 0, h * 0.5, 0, rad * 0.95, h * 0.5, rad * 0.95, 130, Math.max(0.2, h * 0.17), '#4f8a3e', seed, false);
+    const list = [], n = cl(Math.round(rad * rad * 90), 18, 80), big = Math.max(0.24, h * 0.17);
+    for (let i = 0; i < n; i++) { const u = R(), ph = R() * Math.PI * 2, rr = Math.sqrt(1 - u * u) * rad * 0.95; list.push([Math.cos(ph) * rr, h * (0.52 + Math.abs(u) * 0.45), Math.sin(ph) * rr, big * (0.8 + R() * 0.5), 0]); }
+    G.heads(g, list, 4, fc, null, seed + 3);
+    G.heads(g, list.slice(0, Math.ceil(n * 0.55)).map((q) => [q[0] * 0.96, q[1] - 0.03, q[2] * 0.96, q[3] * 0.85, 0]), 4, lighten(fc, 0.08), 'med', seed + 4);
+  };
+
+  /* ================= Vijokliai (tinklelis / obeliskas) ================= */
+  const CLM = { Clematis: [1, '#7a4fc0', '#4f7f3c'], Wisteria: [3, '#a58ae0', '#5a8a3e'], Rosa: [2, '#ec6f8e', '#4a7a38'], Hedera: [-1, '', '#2f5f34'], Parthenocissus: [-1, '', '#b23a2a'], Vitis: [-1, '', '#5a8a38'],
+    Actinidia: [-1, '', '#6a9a4a'], Hydrangea: [4, '#f2f0e6', '#4f8a3e'] };
+  const climber = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), sp = CLM[genusOf(r)] || [-1, '', '#5a8a38'], seed = hashStr(it.id || 'cl'), R = rng(seed), vh = Math.min(h, 2.4), vw = Math.max(0.7, Math.min(w, 1.8));
+    const wood = P.wood('#7a5a3c', 'pcl'), dk = P.wood('#5a4026', 'pcld');
+    const px = vw / 2 - 0.03;
+    for (const sx of [-1, 1]) { const pm = new T.Mesh(new T.BoxGeometry(0.06, vh + 0.1, 0.06), wood); pm.position.set(sx * px, vh / 2 - 0.05, 0); pm.castShadow = true; g.add(pm); }
+    for (let k = 1; k <= 5; k++) { const bm = new T.Mesh(new T.BoxGeometry(vw - 0.04, 0.025, 0.025), dk); bm.position.set(0, vh * k / 5.6, 0); g.add(bm); }
+    for (let k = -2; k <= 2; k++) { const bm = new T.Mesh(new T.BoxGeometry(0.02, vh, 0.02), dk); bm.position.set(k * vw / 5, vh / 2, 0.01); g.add(bm); }
+    const lc = sp[2];
+    // lapija: plokščias debesis ant tinklelio (z ≈ 0)
+    crown(g, 0, vh * 0.55, 0, vw * 0.55, vh * 0.48, 0.1, 150, Math.max(0.2, vw * 0.2), lc, seed, false);
+    if (sp[0] >= 0) {
+      const list = []; for (let i = 0; i < 26; i++) list.push([(R() - 0.5) * vw * 0.9, vh * (0.25 + R() * 0.7), (R() - 0.5) * 0.14, sp[0] === 3 ? 0.36 : 0.15 + R() * 0.06, 0]);
+      if (sp[0] === 3) list.forEach((q) => { q[1] = vh * (0.55 + R() * 0.4); }); // visterija: kabantys žiedynai
+      G.heads(g, list, sp[0] === 3 ? 3 : sp[0], sp[1], null, seed + 4);
+    }
+  };
+
+  /* ================= Vaismedžiai ================= */
+  const FR = { Malus: ['#c8362c', 0.07, '#5f8a3a'], Pyrus: ['#cdd25a', 0.07, '#5f8a3a'], Prunus: ['#7a2f6a', 0.04, '#5a8a3a'], Juglans: ['', 0, '#5a8238'], Corylus: ['', 0, '#5a8a3a'] };
+  const fruitTree = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), gn = genusOf(r), seed = hashStr(it.id || 'ft'), R = rng(seed), nm = (r.name || '');
+    const fr = FR[gn] || ['', 0, '#5f8a3a'];
+    let fcol = fr[0], fs = fr[1];
+    if (gn === 'Malus') fcol = /Antonov|Auksin/i.test(nm) ? '#cfc84a' : fcol; if (gn === 'Prunus') { fcol = /cerasus/.test(r.latin) ? '#b21f2c' : /armeniaca|persica/.test(r.latin) ? '#f0a032' : '#6b2f78'; fs = /cerasus/.test(r.latin) ? 0.022 : 0.032; }
+    const tr = cl(0.025 + h * 0.012, 0.04, 0.18), th = h * 0.36, rx = Math.max(0.5, w * 0.48), cy = h * 0.66;
+    P.taperTube(g, [[0, 0, 0], [0.03 * h, th * 0.5, 0.01 * h], [-0.02 * h, th, 0.0]], tr, tr * 0.72, bark(), 9, 8);
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + R() * 0.7, l = rx * (0.55 + R() * 0.3); P.taperTube(g, [[0, th * 0.9, 0], [Math.cos(a) * l * 0.4, th * 1.2, Math.sin(a) * l * 0.4], [Math.cos(a) * l * 0.8, cy + R() * 0.2, Math.sin(a) * l * 0.8]], tr * 0.5, tr * 0.18, bark(), 6, 8); }
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + R() * 0.5, l = rx * 0.5, cyy = cy + (R() - 0.5) * h * 0.08; crown(g, Math.cos(a) * l, cyy, Math.sin(a) * l, rx * 0.58, h * 0.2, rx * 0.58, 70, Math.max(0.22, rx * 0.22), fr[2], seed + i * 7, false); }
+    crown(g, 0, cy + h * 0.1, 0, rx * 0.6, h * 0.16, rx * 0.6, 60, Math.max(0.22, rx * 0.22), fr[2], seed + 77, false);
+    if (fcol && fs) {
+      const fm = mat(fcol, { roughness: 0.4 }); // vaisiai – kietos sferos, d-furn sujungia pagal medžiagą
+      const n = Math.round(cl(rx * 14, 10, 34));
+      for (let i = 0; i < n; i++) { const a = R() * Math.PI * 2, rr = rx * (0.55 + R() * 0.4); const m = SPH(g, fm, Math.cos(a) * rr, cy - R() * h * 0.12, Math.sin(a) * rr, fs, 1, 1, 1); m.castShadow = false; }
+    }
+  };
+
+  /* ================= Žydintys krūmai ================= */
+  const FL = { Syringa: [3, '#b49ad8'], Philadelphus: [0, '#f6f2e6'], Spiraea: [4, '#f4ecee'], Viburnum: [4, '#f2f4ea'], Rosa: [2, '#e4607e'], Rhododendron: [4, '#d46aa8'], Buddleja: [3, '#8a62c0'], Deutzia: [4, '#f6e8ee'],
+    Forsythia: [0, '#f2d41c'], Kerria: [0, '#f0c21c'], Potentilla: [0, '#f4d83a'], Chaenomeles: [1, '#e0502a'], Weigela: [1, '#e870a0'] };
+  const flowering = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), gn = genusOf(r), seed = hashStr(it.id || 'fl'), R = rng(seed), sp = FL[gn] || [4, '#e8b0c0'], rad = Math.min(w, d) * 0.5, jap = /japonica/.test(r.latin || '');
+    const col = /Spiraea japonica/.test(r.latin || '') ? '#d96a98' : sp[1];
+    const tr = 0.012 + h * 0.007, arch = gn === 'Forsythia' || gn === 'Buddleja' || gn === 'Weigela';
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + R(), l = rad * (0.5 + R() * 0.5) * (arch ? 1.2 : 0.8); P.taperTube(g, [[Math.cos(a) * 0.02, 0, Math.sin(a) * 0.02], [Math.cos(a) * l * 0.4, h * 0.55, Math.sin(a) * l * 0.4], [Math.cos(a) * l, h * (arch ? 0.8 : 0.95), Math.sin(a) * l]], tr, tr * 0.4, bark(), 5, 8); }
+    const lc = gn === 'Forsythia' ? '#6c9a40' : '#4f8038';
+    crown(g, 0, h * 0.52, 0, rad * 1.0, h * 0.48, rad * 1.0, 120, Math.max(0.16, h * 0.14), lc, seed, false);
+    const n = cl(Math.round(rad * rad * 120), 20, 90), list = [], sz = sp[0] === 3 ? cl(h * 0.12, 0.28, 0.45) : sp[0] === 4 ? Math.max(0.14, h * 0.1) : Math.max(0.1, h * 0.065);
+    for (let i = 0; i < n; i++) { const u = R(), ph = R() * Math.PI * 2, rr = Math.sqrt(1 - u * u) * rad * 1.02; list.push([Math.cos(ph) * rr, h * (0.4 + Math.abs(u) * 0.58), Math.sin(ph) * rr, sz * (0.75 + R() * 0.5), 0]); }
+    G.heads(g, list, sp[0], col, null, seed + 3);
+    G.heads(g, list.slice(0, Math.ceil(n * 0.5)).map((q) => [q[0] * 0.95, q[1] - 0.04, q[2] * 0.95, q[3] * 0.9, 0]), sp[0], lighten(col, 0.08), 'med', seed + 4);
+  };
+
+  /* ================= Uogakrūmiai ================= */
+  const BER = { Vaccinium: ['#3a4f8a', 0.012], Ribes: ['#b21f2c', 0.012], Aronia: ['#2c1f3a', 0.011], Rubus: ['#a82a3c', 0.014], Lonicera: ['#3a4a8a', 0.012] };
+  const berry = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), gn = genusOf(r), seed = hashStr(it.id || 'be'), R = rng(seed), rad = Math.min(w, d) * 0.5, bs = BER[gn] || ['#8a2a3a', 0.012];
+    let bc = bs[0]; if (/nigrum/.test(r.latin || '')) bc = '#20182c'; if (/uva-crispa/.test(r.latin || '')) bc = '#b6c25a'; if (/fruticosus/.test(r.latin || '')) bc = '#2a1a34';
+    const tr = 0.01 + h * 0.005, cane = gn === 'Rubus';
+    for (let i = 0; i < (cane ? 9 : 7); i++) { const a = (i / 8) * Math.PI * 2 + R(), l = rad * (0.35 + R() * 0.6); P.taperTube(g, [[Math.cos(a) * 0.03, 0, Math.sin(a) * 0.03], [Math.cos(a) * l * 0.3, h * 0.5, Math.sin(a) * l * 0.3], [Math.cos(a) * l * (cane ? 0.9 : 0.6), h * (0.8 + R() * 0.2), Math.sin(a) * l * (cane ? 0.9 : 0.6)]], tr, tr * 0.4, bark(), 5, 8); }
+    crown(g, 0, h * 0.55, 0, rad * 0.95, h * 0.45, rad * 0.95, 110, Math.max(0.16, h * 0.14), '#548a3a', seed, false);
+    const fm = mat(bc, { roughness: 0.3 });
+    for (let i = 0; i < 26; i++) { const u = R() * 2 - 1, ph = R() * Math.PI * 2, rr = Math.sqrt(1 - u * u) * rad * (0.6 + R() * 0.4); const m = SPH(g, fm, Math.cos(ph) * rr, h * (0.55 + u * 0.38), Math.sin(ph) * rr, bs[1], 1, 1, 1); m.castShadow = false; }
+  };
+
+  /* ================= Dengiamieji ================= */
+  const ground = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), gn = genusOf(r), seed = hashStr(it.id || 'gc'), rad = Math.min(w, d) * 0.5, hh = Math.max(0.06, Math.min(h, 0.4));
+    const col = gn === 'Thymus' ? '#6a8a58' : gn === 'Ajuga' ? '#5a3a58' : gn === 'Euonymus' ? '#8aa05a' : '#4f8a42';
+    const fc = gn === 'Vinca' ? '#6a7ad8' : gn === 'Thymus' ? '#e0a0d0' : gn === 'Ajuga' ? '#6a6ad0' : '';
+    P.cardCloud(g, 0, hh * 0.45, 0, rad * 1.05, hh * 0.5, rad * 1.05, 80, Math.max(0.1, rad * 0.28), P.foliageMat(col, gn === 'Thymus'), seed);
+    P.cardCloud(g, 0, hh * 0.55, 0, rad, hh * 0.45, rad, 50, Math.max(0.1, rad * 0.25), P.cardMat(P.foliageTex(false), lighten(col, 0.16), 'med', 'gcm'), seed + 3);
+    if (fc) { const R = rng(seed + 9), list = []; for (let i = 0; i < 22; i++) { const a = R() * 6.28, rr = Math.sqrt(R()) * rad * 0.95; list.push([Math.cos(a) * rr, hh * 0.9, Math.sin(a) * rr, 0.08, 0]); } G.heads(g, list, 1, fc, null, seed + 4); }
+  };
+
+  /* ================= Kadagiai / spygliuočiai krūmai ================= */
+  const juniper = (g, w, d, h, c, def, it) => {
+    const r = recOf(it), seed = hashStr(it.id || 'ju'), R = rng(seed), lat = r.latin || '', rad = Math.min(w, d) * 0.5;
+    const col = /squamata/.test(lat) ? '#5f8a9a' : /horizontalis/.test(lat) ? '#6a8a6a' : '#3f6a46', fm = P.foliageMat(col, true);
+    if (/Pinus mugo/.test(lat)) { // kalninė pušis: sluoksniuotas plokščias kupolas su šviesiais jaunais ūgliais
+      const mc = '#3c6a3a', mm = P.foliageMat(mc, true), hh = Math.max(0.4, h);
+      for (let k = 0; k < 4; k++) P.cardCloud(g, (R() - 0.5) * 0.1, hh * (0.2 + k * 0.2), (R() - 0.5) * 0.1, rad * (1.0 - k * 0.2), hh * 0.17, rad * (1.0 - k * 0.2), 70, 0.2, mm, seed + k);
+      P.cardCloud(g, 0, hh * 0.5, 0, rad * 0.8, hh * 0.4, rad * 0.8, 60, 0.18, P.cardMat(P.foliageTex(true), '#9cc060', 'med', 'mugo'), seed + 9); return;
+    }
+    if (/horizontalis|squamata|sabina/.test(lat)) { // žemai plintantys šakų šluotos
+      const hh = Math.max(0.2, h);
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + R() * 0.4, L = rad * (0.6 + R() * 0.4); P.cardCloud(g, Math.cos(a) * L * 0.5, hh * 0.35, Math.sin(a) * L * 0.5, L * 0.55, hh * 0.35, L * 0.4, 46, 0.2, fm, seed + i); }
+      P.cardCloud(g, 0, hh * 0.45, 0, rad * 0.55, hh * 0.45, rad * 0.55, 40, 0.2, P.cardMat(P.foliageTex(true), lighten(col, 0.15), 'med', 'jun'), seed + 9);
+    } else { // kolonėlė
+      const rx = Math.max(0.12, rad * 0.55);
+      P.cardCloud(g, 0, h * 0.5, 0, rx, h * 0.5, rx, 150, 0.22, fm, seed); P.cardCloud(g, 0, h * 0.55, 0, rx * 1.02, h * 0.45, rx * 1.02, 90, 0.2, P.cardMat(P.foliageTex(true), lighten(col, 0.14), 'med', 'jun'), seed + 4);
+    }
+  };
+
+  /* ================= Japoninė pušis (niwaki) ================= */
+  const nPine = (g, w, d, h, c, def, it) => { const s = cl(h / 1.7, 0.5, 6), seed = hashStr(it.id || 'jp') % 97 + 3; G.niwaki(g, 0, 0, s, 0, '#355c34', seed); };
+
+  /* ================= registracija ================= */
+  const FX = { 'bush-perennial': perennial, 'bush-grass': grass, 'bush-hydrangea': hydrangea, 'bush-climber': climber, 'tree-fruit': fruitTree, 'bush-flowering': flowering, 'bush-berry': berry, 'bush-ground': ground, 'bush-juniper': juniper, 'tree-japan-pine': nPine };
+  N.FURN_EXT = N.FURN_EXT || {};
+  Object.keys(FX).forEach((k) => { N.FURN_EXT[k] = (g, w, d, h, col, def, it) => FX[k](g, w, d, h, col, def, it || {}); });
+
+  const SYMM = { 'bush-perennial': 'plant', 'bush-grass': 'plant', 'bush-hydrangea': 'bush', 'bush-climber': 'plant', 'tree-fruit': 'tree', 'bush-flowering': 'bush', 'bush-berry': 'bush', 'bush-ground': 'plant', 'bush-juniper': 'bush', 'tree-japan-pine': 'tree' };
+  const formOf = (r) => {
+    const grp = r.group || '', lat = r.latin || '';
+    if (/Pinus (thunbergii|parviflora)/.test(lat)) return 'tree-japan-pine';
+    if (/Hydrangea (paniculata|arborescens|macrophylla)/.test(lat)) return 'bush-hydrangea';
+    if (/Hydrangea petiolaris/.test(lat) || /^Vijoklis/i.test(grp)) return 'bush-climber';
+    if (/^Dekoratyvinė žolė/i.test(grp)) return 'bush-grass';
+    if (/^Daugiametė/i.test(grp)) return 'bush-perennial';
+    if (/^Vaismedis/i.test(grp) && !/Juglans|Corylus/.test(lat)) return 'tree-fruit';
+    if (/^Žydintis krūmas/i.test(grp)) return 'bush-flowering';
+    if (/^Uogakrūmis/i.test(grp)) return 'bush-berry';
+    if (/^Dengiamasis/i.test(grp)) return 'bush-ground';
+    if (/^Spygliuotis krūmas/i.test(grp) && /Juniperus|Pinus mugo/.test(lat)) return 'bush-juniper';
+    return null;
+  };
+  /** Perrašo augalų katalogo modelius pagal grupę (kviečiama po site-prices.js). Grąžina pakeistų skaičių. */
+  const remap = () => {
+    const L = window.SHEET_PLANTS; let n = 0; if (!Array.isArray(L) || !N.ITEMS) return 0;
+    L.forEach((r) => { const it = r && N.ITEMS[r.id]; if (!it) return; const f = formOf(r); if (f && FX[f]) { if (it.model !== f) { it.model = f; it.sym = SYMM[f]; } n++; } });
+    return n;
+  };
+  SK.plantForms = { FX, formOf, remap, count: 0 };
+  const run = () => { try { SK.plantForms.count = remap(); } catch (e) { /* augalų lapas dar neįkeltas */ } };
+  run();
+  if (typeof document !== 'undefined') { document.addEventListener('DOMContentLoaded', run); window.addEventListener('load', run); }
+})();
