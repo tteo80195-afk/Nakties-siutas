@@ -5,39 +5,39 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 758 933 € (**+26,49 %**; šablonų pokytis +20,01 % … +41,94 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,2 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 0 šablonų sumų suma: 0 → 0 € (**+0,00 %**; šablonų pokytis +0,00 % … +0,00 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,2 %.
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 328 618 | +27,62 % | 19,8 % |
-| barn-15 | 248 894 | 301 098 | +20,97 % | 17,4 % |
-| barn-90 | 195 642 | 235 643 | +20,45 % | 14,4 % |
-| cabin-40 | 122 224 | 152 458 | +24,74 % | 17,4 % |
-| drugelis-110 | 206 824 | 252 930 | +22,29 % | 16,7 % |
-| dviaukstis-180 | 292 600 | 382 053 | +30,57 % | 25,1 % |
-| dviaukstis-terasa | 249 009 | 310 199 | +24,57 % | 18,2 % |
-| dvibutis | 327 747 | 408 983 | +24,79 % | 18,5 % |
-| erdvus-120 | 218 822 | 272 524 | +24,54 % | 20,9 % |
-| jaukus-80 | 158 862 | 200 865 | +26,44 % | 22,1 % |
-| keturslaitis-140 | 241 578 | 308 976 | +27,90 % | 19,7 % |
-| klasika-mansarda | 248 898 | 298 711 | +20,01 % | 22,9 % |
-| kompaktiskas-110 | 187 515 | 235 386 | +25,53 % | 20,7 % |
-| kubas-160 | 279 994 | 338 142 | +20,77 % | 20,0 % |
-| l-150 | 245 908 | 312 479 | +27,07 % | 20,2 % |
-| mansarda-130 | 243 807 | 297 894 | +22,18 % | 24,6 % |
-| miesto-3 | 252 416 | 314 691 | +24,67 % | 23,4 % |
-| mini-barn-60 | 151 209 | 196 215 | +29,76 % | 15,6 % |
-| pusantro-160 | 276 411 | 338 738 | +22,55 % | 25,5 % |
-| seimos-100 | 180 689 | 231 050 | +27,87 % | 21,1 % |
-| skandinaviskas-120 | 225 792 | 286 665 | +26,96 % | 14,9 % |
-| sodyba-pirtis | 214 193 | 270 419 | +26,25 % | 14,7 % |
-| su-garazu-120 | 193 824 | 253 877 | +30,98 % | 22,2 % |
-| su-garazu-180 | 306 709 | 409 639 | +33,56 % | 25,7 % |
-| su-kabinetu-garazu | 328 477 | 466 232 | +41,94 % | 24,6 % |
-| su-rusiu | 305 044 | 372 715 | +22,18 % | 20,1 % |
-| vienslaitis-100 | 185 833 | 229 803 | +23,66 % | 21,4 % |
-| vila-220 | 388 237 | 509 340 | +31,19 % | 22,2 % |
-| zalias-130 | 189 753 | 242 592 | +27,85 % | 14,6 % |
+| atriumas-170 | – | 328 110 | naujas | 19,8 % |
+| barn-15 | – | 300 571 | naujas | 17,5 % |
+| barn-90 | – | 235 312 | naujas | 14,4 % |
+| cabin-40 | – | 152 458 | naujas | 17,4 % |
+| drugelis-110 | – | 252 598 | naujas | 16,7 % |
+| dviaukstis-180 | – | 381 275 | naujas | 25,1 % |
+| dviaukstis-terasa | – | 309 721 | naujas | 18,2 % |
+| dvibutis | – | 408 319 | naujas | 18,5 % |
+| erdvus-120 | – | 272 027 | naujas | 20,9 % |
+| jaukus-80 | – | 200 690 | naujas | 22,1 % |
+| keturslaitis-140 | – | 308 479 | naujas | 19,7 % |
+| klasika-mansarda | – | 298 193 | naujas | 23,0 % |
+| kompaktiskas-110 | – | 235 034 | naujas | 20,8 % |
+| kubas-160 | – | 337 645 | naujas | 20,1 % |
+| l-150 | – | 312 313 | naujas | 20,2 % |
+| mansarda-130 | – | 297 552 | naujas | 24,6 % |
+| miesto-3 | – | 314 349 | naujas | 23,4 % |
+| mini-barn-60 | – | 196 049 | naujas | 15,6 % |
+| pusantro-160 | – | 338 137 | naujas | 25,5 % |
+| seimos-100 | – | 231 040 | naujas | 21,1 % |
+| skandinaviskas-120 | – | 286 321 | naujas | 14,9 % |
+| sodyba-pirtis | – | 270 253 | naujas | 14,7 % |
+| su-garazu-120 | – | 253 877 | naujas | 22,2 % |
+| su-garazu-180 | – | 409 124 | naujas | 25,8 % |
+| su-kabinetu-garazu | – | 465 351 | naujas | 24,7 % |
+| su-rusiu | – | 372 420 | naujas | 20,1 % |
+| vienslaitis-100 | – | 229 793 | naujas | 21,4 % |
+| vila-220 | – | 508 656 | naujas | 22,2 % |
+| zalias-130 | – | 242 260 | naujas | 14,6 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -857,6 +857,9 @@ senukai.lt 2026-12-21), SAP-04 sienų plytelės darbas 24 → 28 €/m² (paslau
 Savininkas: „sąmatoje – viskas, kas matoma“. Kiemo detalės, kurias 3D piešia numatytai (nuogrinda aplink namą, pašto dėžutė su domofonu, konteinerių aikštelė, vartų fotoelementai, lietaus gaudyklės ir sugerties šuliniai,
 sieniniai šviestuvai, takų šviestuvai, vazonai, vejos kraštai, bortai, baseino techninė dėžė), dabar turi sąmatos eilutes (kodai DET-*, src est – prielaida, tikslinti K; geometrija – ta pati, kaip 3D: core/site.js detailLines).
 Poveikis: kiekvienas šablonas su namu +~1,5–4,5 tūkst. € (stage „Aplinka“); lentelė – `tests/golden/*.json` skirtumai. Išjungti: p.site.details.<dalis> = false. Testas tests/aplinka-kiemo-realumas.js.
+
+### 2026-12-23 INTERJERAS (kritika S24 / S25 / S23): ūkinės lentynos, kėdės prie stalo
+Poveikis: 24 šablonai, −0,05 … −0,2 % (pvz. `erdvus-120` 268 376,17 → 267 878,70; `l-150` 307 286,98 → 307 121,16; `su-garazu-180` 397 149,46 → 396 549,67). Priežastis: `N.templateCosmetics` – šablono knygų lentynos techninėje / skalbykloje / sandėlyje / garaže pakeistos metalinėmis ūkinėmis lentynomis (BAL-40 vietoje BAL-22), pašalinta atskira biuro kėdė (BAL-26) prie stalo, kurio modelis jau turi kėdę (+ susiję ELE / GRF eilutės pagal daiktų skaičių). Regeneruota: `node tests/golden.js --write`.
 | 2026-12-23 | X (KRITIKAS K11): baltos kampų lentos pastogės (mansardos) aukšte baigiasi ties pusaukštės sienelės viršumi (knee + 6 cm), nebelenda per stogą | barn-15 | facade FAS-11 11,41 → 9,8 m²; GRF-MIT −0,10 € | 289 190 € | 289 170 € (−0,01 %) |
 
 Papildymas (2026-12-23, KRITIKA S10): šablonai su garažo vartais gauna eilutę DET-LIE-04 „Latakas su grotelėmis prieš garažo vartus“ (≈ 3–5 m, ~100–200 €); vartų ir įvažiavimo jungtis (zona `link`) sukuriama tik atidarant šabloną programoje (`newFromTemplate`), todėl auksinių vaizdų nekeičia.
@@ -868,3 +871,5 @@ apdaila NAM-GRB-01 (garažas, techninė, sandėliukas – anksčiau 0 €); **S4
 **S12** virtuvės priešsienis NAM-PRI-01 (jei virtuvė suplanuota). Šaltiniai – prices.js / viskas-namuose.js (est, „patikrinta: ne“ prielaidos pažymėtos). Testas tests/kainos-pilnumas.js.
 
 K (2026-12-23, papildymas): PAR-11 galutinis valymas perkeltas į etapą „paruošiamieji“ (M13 – galutiniai darbai), eilučių valandos (h) sumažintos, kad statybų grafiko trukmės išliktų tyrimo ±15 % ribose (kainos-trukmes); sumos nesikeičia.
+| 2026-12-23 | X (KRITIKA 21:55 K16): lietvamzdžių taškai stumiami ≥ 15 cm nuo langų / durų kraštų (core/facade.js clearPipesFromOpenings) – keičiasi lietaus nuotekų / įlajų atstumai (landscape DET-LIE-02 ±1,3 m) | su-garazu-180, dviaukstis-terasa, skandinaviskas-120, dviaukstis-180 | landscape DET-LIE-02 ±0,1…1,3 m | ±0,00…0,01 % |
+

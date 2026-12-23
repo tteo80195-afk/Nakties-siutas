@@ -313,7 +313,8 @@
    "id": "L0",
    "status": "ok",
    "want": "400/35",
-   "got": "400/35"
+   "got": "400/35",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -356,12 +357,13 @@
   ]
  },
  "idMap": {
-  "r1": "r2civarf",
-  "r2": "rq4cqlgo",
-  "r3": "rwo6pa7f",
-  "r4": "r2b2odr7"
+  "r1": "r0cv87zb",
+  "r2": "rbag07gw",
+  "r3": "rka1wd5l",
+  "r4": "r53jcsih"
  },
- "sec": 150,
- "app": "baa43be8",
- "at": "2026-12-23T21:40Z"
+ "projectBytes": 4125,
+ "sec": 111,
+ "app": "1846682b",
+ "at": "2026-12-23T22:58Z"
 }

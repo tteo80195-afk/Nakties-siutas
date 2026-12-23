@@ -224,16 +224,19 @@
         // natūrali šviesa
         const ops = roomOpenings(p, r);
         const wins = ops.filter((x) => x.o.kind === 'window' && x.ext);
+        // FABLE-B (S40, kritika-2320 – perimta iš P): stiklinės lauko durys (balkono / terasos, DOOR_TYPES style 'glass') – ir natūrali šviesa, ir išėjimas;
+        // stiklo plotas – 70 % durų angos (prielaida – tikslinama: rėmas ir apatinė dalis)
+        const gdoors = ops.filter((x) => x.o.kind === 'door' && x.ext && ((N.DOOR_TYPES || {})[x.o.type] || {}).style === 'glass');
         const clash = attic && N.Attic && N.Attic.windowClash ? wins.filter((x) => !x.roof && N.Attic.windowClash(p, x.o)) : [];
         const clashFx = clash.length ? { k: 'roofwin', ids: clash.map((x) => x.o.id) } : null;
         if (LIGHT.includes(r.type) && a > 2) {
-          const wa = wins.reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
+          const wa = wins.reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0) + gdoors.reduce((s, x) => s + (0.7 * x.o.w * x.o.h) / 1e4, 0);
           const ratio = wa / a;
-          const allRoof = wins.length && wins.every((x) => x.roof);
+          const allRoof = wins.length && wins.every((x) => x.roof) && !gdoors.length;
           const req = allRoof ? 1 / 10 : R.lightWarn, lim = allRoof ? '1:10' : '1:8';
           const need = a * req;
           const fxL = clashFx || (wins.some((x) => !x.roof) ? { k: 'light', room: r.id, m2: Math.ceil(need * 100) / 100 } : null);
-          if (!wins.length) {
+          if (!wins.length && !gdoors.length) {
             const base = r.level < 0;
             add('klaida', 'light', 'Nėra lango: ' + roomName(r),
               (SLEEP.includes(r.type) && base ? 'Rūsyje be langų miegamojo įrengti negalima. ' : '') + 'Gyvenamuosiuose kambariuose ir virtuvėje privalo būti natūrali šviesa – langas išorinėje sienoje ar stoglangis.',
@@ -250,7 +253,8 @@
           'Patalpa be lango, o rekuperacijos nėra. Vonioms, WC, skalbykloms ir virtuvėms būtina ištraukiamoji ventiliacija.',
           'Įjunkite rekuperaciją skiltyje „Išorė ir aplinka → Inžinerija“ arba pridėkite langą.', r.level, r.id, { val: 'be lango ir rekuperacijos', lim: 'ištraukiamoji ventiliacija', fx: { k: 'recup' } });
         // evakuacinis langas miegamajame virš 1 aukšto (N1: be langų – neatitinka, ne „atitinka“ tuščiai aibei)
-        if (SLEEP.includes(r.type) && r.level >= 1 && !wins.length) {
+        if (SLEEP.includes(r.type) && r.level >= 1 && gdoors.length) { /* S40: stiklinės lauko durys į balkoną – išėjimas gaisro atveju */ }
+        else if (SLEEP.includes(r.type) && r.level >= 1 && !wins.length) {
           add('klaida', 'escape', 'Nėra evakuacinio lango: ' + roomName(r),
             'Miegamajame aukštesniame aukšte turi būti bent vienas atidaromas langas, pro kurį gaisro metu galima išlipti: varčia ne mažesnė kaip 0,5 × 0,8 m, palangė ne aukščiau 1,2 m (matmenys: prielaida – tikslinama). Šiame miegamajame langų išorinėje sienoje ar stoge nėra.',
             'Pridėkite atidaromą langą išorinėje sienoje (vienvėrį ar dvivėrį, palangė ≤ 1,2 m) arba evakuacinį stoglangį.', r.level, r.id,
@@ -496,6 +500,8 @@
       const hi = pts.map((q) => roomAt(p, s.level + 1, q)).find(Boolean);
       if (lo && hi) link(lo.id, hi.id);
       if (lo && s.level === top) link(lo.id, 'ROOF');
+      // FABLE-B (S39, kritika-2320 – perimta iš P): pusaukščio laiptai (split-level) jungia patalpas TAME PAČIAME aukšte – skirtinguose grindų lygiuose (N.Arch.halfLevelRooms)
+      { const hl = N.Arch && N.Arch.halfLevelRooms ? N.Arch.halfLevelRooms(p, s) : []; hl.slice(1).forEach((r) => link(hl[0].id, r.id)); }
     });
     const seen = new Set(['OUT']);
     const q = ['OUT'];
@@ -1951,6 +1957,8 @@
       const lo = pts.map((q) => roomAt(p, s.level, q)).find(Boolean), hi = pts.map((q) => roomAt(p, s.level + 1, q)).find(Boolean);
       if (lo && hi) link(lo.id, hi.id);
       if (lo && s.level === top) link(lo.id, 'ROOF');
+      // FABLE-B (S39, kritika-2320 – perimta iš P): pusaukščio laiptai (split-level) jungia patalpas TAME PAČIAME aukšte – skirtinguose grindų lygiuose (N.Arch.halfLevelRooms)
+      { const hl = N.Arch && N.Arch.halfLevelRooms ? N.Arch.halfLevelRooms(p, s) : []; hl.slice(1).forEach((r) => link(hl[0].id, r.id)); }
     });
     const seen = new Set(['OUT']), q = ['OUT'];
     while (q.length) { const n = q.shift(); (adj.get(n) || []).forEach((m) => { if (!seen.has(m)) { seen.add(m); q.push(m); } }); }
@@ -2459,7 +2467,7 @@
       if (N.isOutdoor(r) || r.pts.length < 3) return '';
       const a = N.roomNetArea(p, r), rh = roomHeights(p, r);
       const wins = roomOpenings(p, r).filter((x) => x.o.kind === 'window' && x.ext);
-      const wa = wins.reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
+      const wa = wins.reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0) + roomOpenings(p, r).filter((x) => x.o.kind === 'door' && x.ext && ((N.DOOR_TYPES || {})[x.o.type] || {}).style === 'glass').reduce((s, x) => s + (0.7 * x.o.w * x.o.h) / 1e4, 0); // FABLE-B (S40): stiklinės lauko durys – šviesa
       const need = LIGHT.includes(r.type);
       const ratio = a > 0 ? wa / a : 0;
       const cls = !need ? '' : ratio >= R.lightWarn ? 'ok' : ratio >= R.lightErr ? 'mid' : 'bad';

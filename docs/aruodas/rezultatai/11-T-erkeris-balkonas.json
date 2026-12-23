@@ -2,7 +2,7 @@
  "id": "11-T-erkeris-balkonas",
  "name": "T formos dviaukštis: trapecinis erkeris per abu aukštus, balkonas ant kolonų virš įėjimo",
  "type": "T planas su erkeriu ir balkonu",
- "clicks": 161,
+ "clicks": 160,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -147,24 +147,23 @@
   "141. Stogo tipas: hip",
   "142. Nuolydis, ° = 30",
   "143. Karnizas, cm = 60",
-  "144. Kraigo kryptis: across",
-  "145. Pridėti atskirą stogą",
+  "144. Pridėti atskirą stogą",
+  "145. Pažymėti patalpą dialoge",
   "146. Pažymėti patalpą dialoge",
-  "147. Pažymėti patalpą dialoge",
-  "148. Atskiro stogo tipas: hip",
-  "149. Sukurti atskirą stogą",
-  "150. Atskiro stogo nuolydis = 30",
-  "151. Atskiro stogo karnizas = 60",
-  "152. Dukart spustelėti stogą 3D vaizde (pažymėti)",
-  "153. Priestato variantas: ant-stulpu",
-  "154. Išskleisti „Tikslūs matmenys ir vieta“",
-  "155. Vieta plane x, cm = 400",
-  "156. Vieta plane y, cm = 305",
-  "157. Aukštas (0 – 1 a.) = 1",
-  "158. Plotis, cm = 400",
-  "159. Gylis, cm = 150",
-  "160. balcony: Pridėti",
-  "161. Zona: Planas"
+  "147. Atskiro stogo tipas: hip",
+  "148. Sukurti atskirą stogą",
+  "149. Atskiro stogo nuolydis = 30",
+  "150. Atskiro stogo karnizas = 60",
+  "151. Dukart spustelėti stogą 3D vaizde (pažymėti)",
+  "152. Priestato variantas: ant-stulpu",
+  "153. Išskleisti „Tikslūs matmenys ir vieta“",
+  "154. Vieta plane x, cm = 400",
+  "155. Vieta plane y, cm = 305",
+  "156. Aukštas (0 – 1 a.) = 1",
+  "157. Plotis, cm = 400",
+  "158. Gylis, cm = 150",
+  "159. balcony: Pridėti",
+  "160. Zona: Planas"
  ],
  "items": [
   {
@@ -622,14 +621,16 @@
    "id": "L0",
    "status": "ok",
    "want": "290/30",
-   "got": "290/30"
+   "got": "290/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "280/30",
-   "got": "280/30"
+   "got": "280/30",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -645,6 +646,7 @@
   "d": 2400
  },
  "scale": 0.2688235294117647,
+ "exposed": [],
  "project": {
   "rooms": 11,
   "openings": 25,
@@ -670,7 +672,6 @@
    "type": "hip",
    "pitch": 30,
    "overhang": 60,
-   "ridge": "across",
    "exposed": "flat"
   },
   "roofParts": [
@@ -687,19 +688,20 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "r54n1z6y",
-  "r2": "rc386d8a",
-  "r3": "r7qsnizh",
-  "r4": "rze32eln",
-  "r5": "rr7wnorq",
-  "r6": "r2fbo5te",
-  "r7": "rv1d1v7w",
-  "r8": "r8m8loai",
-  "r9": "ry8rz49f",
-  "r10": "r1ft894x",
-  "r11": "r1h32vnu"
+  "r1": "r548rvrl",
+  "r2": "rnnmsu6s",
+  "r3": "rdr3pflb",
+  "r4": "rmsr43os",
+  "r5": "r4rukimm",
+  "r6": "rlmjxti4",
+  "r7": "rb2gkquq",
+  "r8": "ra3mrozk",
+  "r9": "ruhbtmcr",
+  "r10": "rg9fpc6l",
+  "r11": "rifr7syo"
  },
- "sec": 250,
- "app": "baa43be8",
- "at": "2026-12-23T21:46Z"
+ "projectBytes": 8003,
+ "sec": 267,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:37Z"
 }

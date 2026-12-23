@@ -65,8 +65,8 @@
   {
    "id": "r4",
    "level": 0,
-   "type": "tech",
-   "name": "Katilinė",
+   "type": "corridor",
+   "name": "Praėjimas",
    "pts": [
     [480, 350],
     [630, 350],
@@ -238,10 +238,10 @@
    "id": "o5",
    "level": 0,
    "kind": "door",
-   "type": "int-flat",
+   "type": "opening",
    "x": 555,
    "y": 350,
-   "w": 70,
+   "w": 90,
    "h": 210,
    "sill": 0,
    "wall": [
@@ -254,14 +254,14 @@
    "level": 0,
    "kind": "door",
    "type": "opening",
-   "x": 480,
+   "x": 555,
    "y": 600,
-   "w": 120,
+   "w": 90,
    "h": 210,
    "sill": 0,
    "wall": [
-    [330, 600],
-    [630, 600]
+    [630, 600],
+    [480, 600]
    ]
   },
   {
@@ -527,8 +527,8 @@
   },
   {
    "lygis": 0,
-   "tipas": "tech",
-   "pavadinimas": "Katilinė",
+   "tipas": "corridor",
+   "pavadinimas": "Praėjimas",
    "kontur": [
     [480, 350],
     [630, 350],
@@ -652,15 +652,15 @@
    "rusis": "door",
    "x": 555,
    "y": 350,
-   "plotis": 70,
+   "plotis": 90,
    "aukstis": 210
   },
   {
    "lygis": 0,
    "rusis": "door",
-   "x": 480,
+   "x": 555,
    "y": 600,
-   "plotis": 120,
+   "plotis": 90,
    "aukstis": 210
   },
   {

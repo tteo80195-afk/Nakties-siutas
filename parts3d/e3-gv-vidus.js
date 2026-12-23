@@ -471,7 +471,13 @@ void main() {
       const env0 = this.scene.environment, prevT = r.getRenderTarget(), fig = this._fig, fv = fig && fig.visible;
       this.scene.environment = this.envRT ? this.envRT.texture : null;
       if (fig) fig.visible = false; // figūrėlė zonde neatsispindi
-      try { cc.update(r, this.scene); } finally { if (fig) fig.visible = fv; this.scene.environment = env0; r.setRenderTarget(prevT); }
+      // S44 (kritika 2320): zondas pro langus (ir žaliuzių tarpus) matydavo veją / mišką – dušo stiklas, veidrodis viduje atspindėdavo lauką.
+      // Fiksuojant kambario zondą lauko objektai paslepiami, fonas – neutrali dienos šviesa (langas atspindyje – šviesus, be vaizdo); zondas ir pigesnis.
+      const outH = [], bg0 = this.scene.background, ls = this.ls, day = ls ? 1 - ls.night : 1;
+      this.scene.traverse((o) => { if (o === this.scene || !o.visible) return; const u = o.userData || {};
+        if (u.glL || /^(ground|site|env|outdoor|garden)/.test(u.stage || '') || /^(env-|gl-|terrain|tufts|siteobj|sky|tree|neigh)/.test(u.part || '') || /^(gl|sky|dangus)/i.test(o.name || '')) { o.visible = false; outH.push(o); } });
+      this.scene.background = new T.Color('#c9cfd6').multiplyScalar(0.15 + 0.85 * day);
+      try { cc.update(r, this.scene); } finally { if (fig) fig.visible = fv; this.scene.environment = env0; r.setRenderTarget(prevT); outH.forEach((o) => { o.visible = true; }); this.scene.background = bg0; }
       this._pm = this._pm || new T.PMREMGenerator(r);
       const t = this._pm.fromCubemap(crt.texture);
       crt.dispose();
@@ -536,13 +542,14 @@ void main() {
       m.userData.gvFog = true;
       const l0 = 'vec3 c = texture2D(tColor, vUv).rgb;', l1 = 'if (bloomK > 0.0) c += texture2D(tBloom, vUv).rgb * bloomK;';
       if (m.fragmentShader.includes(l0) && m.fragmentShader.includes(l1)) {
-        Object.assign(m.uniforms, FX); Object.assign(pp.compP.u, FX);
-        m.fragmentShader = m.fragmentShader.replace('uniform float aoK;', `uniform float aoK; uniform sampler2D nkDepth; uniform mat4 nkInvVP; uniform mat4 nkPrevVP; uniform float nkMB; uniform vec4 nkFog; uniform vec3 nkFogCol; uniform vec3 nkCam;
+        Object.assign(m.uniforms, FX, SH); Object.assign(pp.compP.u, FX, SH);
+        m.fragmentShader = m.fragmentShader.replace('uniform float aoK;', `uniform float aoK; uniform sampler2D nkShaft; uniform float nkShOn; uniform sampler2D nkDepth; uniform mat4 nkInvVP; uniform mat4 nkPrevVP; uniform float nkMB; uniform vec4 nkFog; uniform vec3 nkFogCol; uniform vec3 nkCam;
           vec3 nkWorld(vec2 uv, float d){ vec4 p = nkInvVP * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return p.xyz / p.w; }`)
           .replace(l0, `vec3 c = texture2D(tColor, vUv).rgb; float nkD = 1.0; vec3 nkP = nkCam; if (nkMB > 0.0 || nkFog.w > 0.0) { nkD = texture2D(nkDepth, vUv).x; nkP = nkWorld(vUv, min(nkD, 0.99999)); }
             if (nkMB > 0.0) { vec4 nkPc = nkPrevVP * vec4(nkP, 1.0); vec2 nkVel = (vUv - (nkPc.xy / nkPc.w * 0.5 + 0.5)) * nkMB; float nkL = length(nkVel);
               if (nkL > 0.0008) { nkVel *= min(1.0, 0.012 / nkL); vec3 nkA = c; for (int i = 1; i < 6; i++) nkA += texture2D(tColor, vUv - nkVel * float(i) / 5.0).rgb; c = nkA / 6.0; } }`)
           .replace(l1, l1 + `
+            if (nkShOn > 0.5) c += texture2D(nkShaft, vUv).rgb;
             if (nkFog.w > 0.0) { vec3 nkR = nkP - nkCam; float nkDist = length(nkR); if (nkD >= 0.99999) { nkR = normalize(nkR) * 400.0; nkDist = 400.0; }
               float nkY0 = nkCam.y - nkFog.y, nkY1 = nkCam.y + nkR.y - nkFog.y, nkK = nkFog.z, nkDy = nkY1 - nkY0;
               float nkI = abs(nkDy) > 0.01 ? (exp(-nkK * max(nkY0, 0.0)) - exp(-nkK * max(nkY1, 0.0))) / (nkK * nkDy) * nkDist : exp(-nkK * max(nkY0, 0.0)) * nkDist;
@@ -1045,7 +1052,7 @@ void main() {
     varying vec3 vW;
     void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
   const SHAFT_FS = `
-    uniform vec3 uCol; uniform float uK; uniform float uTime; uniform mat4 uInv; uniform float uLen; uniform float uFlip; uniform float uFloor; uniform mat4 uProj;
+    uniform vec3 uCol; uniform float uK; uniform float uTime; uniform mat4 uInv; uniform float uLen; uniform float uFlip; uniform sampler2D uDepth; uniform vec2 uRes; uniform mat4 uInvProj;
     varying vec3 vW;
     float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
     float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -1058,24 +1065,26 @@ void main() {
       vec3 id = 1.0 / (d + sign(d) * 1e-6 + vec3(1e-7));
       vec3 ta = (vec3(0.0) - o) * id, tb = (vec3(1.0) - o) * id;
       float tin = max(max(min(ta.x, tb.x), min(ta.y, tb.y)), min(ta.z, tb.z)), tout = min(min(max(ta.x, tb.x), max(ta.y, tb.y)), max(ta.z, tb.z));
-      // S14 (kritika 2125): piešiamos tik IŠĖJIMO sienelės (BackSide) su gylio testu; išėjimo taškas apribojamas grindimis (gl_FragDepth),
-      // todėl baldas stulpe (sofa prie stiklo) uždengia už jo esantį „rūką“ – anksčiau žygiuota iki dėžės galo per patį baldą
-      s0 = max(tin, 0.0); s1 = 1.0;
-      if (vW.y < uFloor && cameraPosition.y > uFloor) s1 = min(s1, (uFloor - cameraPosition.y) / (vW.y - cameraPosition.y));
-      { vec3 pw = cameraPosition + (vW - cameraPosition) * s1; vec4 cp = uProj * viewMatrix * vec4(pw, 1.0); gl_FragDepth = clamp(cp.z / cp.w * 0.5 + 0.5, 0.0, 1.0); }
+      bool ff = gl_FrontFacing; // three.js pats apverčia sieneles, kai matricos determinantas neigiamas
+      if (ff) { if (inside) discard; s0 = 1.0; s1 = tout; } // įėjimas – šis taškas, išėjimas – slab
+      else { if (!inside) discard; s0 = 0.0; s1 = 1.0; }                // kamera tūrio viduje – nuo kameros iki šio taško
+      // S14 (kritika 2125): atskiras pusės raiškos pasas skaito scenos gylį – žygiuojama tik iki pirmo paviršiaus (baldas stulpe nebe „rūke“)
+      { vec2 suv = gl_FragCoord.xy / uRes; float dz = texture2D(uDepth, suv).x;
+        if (dz < 0.99999) { vec4 vp = uInvProj * vec4(suv * 2.0 - 1.0, dz * 2.0 - 1.0, 1.0); float ds = length(vp.xyz / vp.w); s1 = min(s1, ds / max(1e-4, length(vW - cameraPosition))); } }
       if (s1 <= s0) discard;
       float seg = (s1 - s0) * length(vW - cameraPosition) / max(1e-4, 1.0) ;
       float sum = 0.0;
-      for (int k = 0; k < 8; k++) {
-        float s = s0 + (s1 - s0) * (float(k) + 0.5) / 8.0;
+      // pigiau (FPS ≤ 3 %): 6 žingsniai, dulkių triukšmas – vieną kartą taškui (spindulio vidury), ne kiekviename žingsnyje
+      for (int k = 0; k < 6; k++) {
+        float s = s0 + (s1 - s0) * (float(k) + 0.5) / 6.0;
         vec3 q = o + d * s;
         float soft = smoothstep(0.0, 0.18, q.x) * smoothstep(1.0, 0.82, q.x) * smoothstep(0.0, 0.18, q.y) * smoothstep(1.0, 0.82, q.y);
         float along = pow(1.0 - clamp(q.z, 0.0, 1.0), 1.6) * smoothstep(0.0, 0.04, q.z);
-        vec3 wp = cameraPosition + (vW - cameraPosition) * s;
-        float dust = 0.6 + 0.4 * n3(wp * 9.0 + vec3(0.0, uTime * 0.05, uTime * 0.03)) + 0.4 * pow(n3(wp * 31.0 + uTime * 0.08), 6.0);
-        sum += soft * along * dust;
+        sum += soft * along;
       }
-      float a = uK * sum / 8.0 * min(seg, 6.0);
+      vec3 wpm = cameraPosition + (vW - cameraPosition) * (0.5 * (s0 + s1));
+      float dust = 0.6 + 0.4 * n3(wpm * 9.0 + vec3(0.0, uTime * 0.05, uTime * 0.03)) + 0.4 * pow(n3(wpm * 31.0 + uTime * 0.08), 6.0);
+      float a = uK * sum * dust / 6.0 * min(seg, 6.0);
       gl_FragColor = vec4(uCol * a, 1.0);
     }`;
   P._gvShaftsUpdate = function () {
@@ -1087,11 +1096,11 @@ void main() {
     // perstatyti
     let G0 = grp;
     if (!G0) {
-      const u = { uCol: { value: new T.Color() }, uK: { value: 0 }, uTime: { value: 0 }, uInv: { value: new T.Matrix4() }, uLen: { value: 1 }, uFlip: { value: 0 }, uFloor: { value: 0 }, uProj: { value: new T.Matrix4() } };
-      const m = new T.ShaderMaterial({ vertexShader: SHAFT_VS, fragmentShader: SHAFT_FS, uniforms: u, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.BackSide });
-      m.toneMapped = true;
+      const u = { uCol: { value: new T.Color() }, uK: { value: 0 }, uTime: { value: 0 }, uInv: { value: new T.Matrix4() }, uLen: { value: 1 }, uFlip: { value: 0 }, uDepth: { value: null }, uRes: { value: new T.Vector2(1, 1) }, uInvProj: { value: new T.Matrix4() } };
+      const m = new T.ShaderMaterial({ vertexShader: SHAFT_VS, fragmentShader: SHAFT_FS, uniforms: u, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, depthTest: false });
+      m.toneMapped = false;
       G0 = this._gvSh = new T.Group(); G0.name = 'gv-spinduliai'; G0.userData.u = u; G0.userData.m = m;
-      this.scene.add(G0);
+      this._gvShScene = new T.Scene(); this._gvShScene.add(G0); // ne pagrindinėje scenoje – piešiama atskirai (žr. _stat), į zondą / nuotraukas nepatenka
     }
     G0.children.slice().forEach((c) => { G0.remove(c); if (c.material !== G0.userData.m) c.material.dispose(); });
     G0.userData.key = key;
@@ -1121,18 +1130,37 @@ void main() {
         const Mloc = new T.Matrix4().makeBasis(new T.Vector3(tx * w, 0, tz * w), new T.Vector3(0, hh, 0), sd.clone().multiplyScalar(L)).setPosition(o0);
         if (!this._gvShGeo) { this._gvShGeo = new T.BoxGeometry(1, 1, 1); this._gvShGeo.translate(0.5, 0.5, 0.5); }
         const mat = G0.userData.m.clone();
-        mat.uniforms = { uCol: u.uCol, uK: u.uK, uTime: u.uTime, uLen: { value: L }, uInv: { value: Mloc.clone().invert() }, uFlip: { value: 0 }, uFloor: { value: z0 + 0.004 }, uProj: u.uProj };
+        mat.uniforms = { uCol: u.uCol, uK: u.uK, uTime: u.uTime, uLen: { value: L }, uInv: { value: Mloc.clone().invert() }, uFlip: { value: 0 }, uDepth: u.uDepth, uRes: u.uRes, uInvProj: u.uInvProj };
         const mesh = new T.Mesh(this._gvShGeo, mat);
         mesh.matrixAutoUpdate = false; mesh.matrix.copy(Mloc); mesh.matrixWorldNeedsUpdate = true;
         mesh.renderOrder = 5; mesh.castShadow = false; mesh.receiveShadow = false; mesh.frustumCulled = false;
         mesh.userData.gvShaft = true;
-        mesh.onBeforeRender = (r2, sc, cam) => { u.uProj.value.copy(cam.projectionMatrix); };
         G0.add(mesh);
       }
     } catch (e) { console.warn('GRAFIKA-V spinduliai', e); }
     G0.visible = G0.children.length > 0;
     this.dirty = true;
   };
+  // pusės raiškos pasas iškart po scenos piešimo (P _post kviečia _stat): spinduliai su scenos gyliu → sudėjimo pase pridedami prieš tonus
+  const SH = { nkShaft: { value: null }, nkShOn: { value: 0 } };
+  { const st0 = P._stat; if (typeof st0 === 'function') P._stat = function () {
+    const r0 = st0.apply(this, arguments);
+    SH.nkShOn.value = 0;
+    try {
+      const grp = this._gvSh, pp = this._pp, r = this.renderer;
+      if (grp && grp.visible && grp.children.length && pp && pp.rt && pp.rt.depthTexture && r.getRenderTarget() === pp.rt && this._gvShScene) {
+        const W = Math.max(2, pp.rt.width >> 1), H = Math.max(2, pp.rt.height >> 1);
+        let rt = this._gvShRT; if (!rt || rt.width !== W || rt.height !== H) { if (rt) rt.dispose(); rt = this._gvShRT = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false }); }
+        const u = grp.userData.u; u.uDepth.value = pp.rt.depthTexture; u.uRes.value.set(W, H); u.uInvProj.value.copy(this.cam.projectionMatrixInverse);
+        const prev = r.getRenderTarget(), cc = r.getClearColor(new T.Color()), ca = r.getClearAlpha(), tm = r.toneMapping, au = r.autoClear;
+        r.setRenderTarget(rt); r.setClearColor(0x000000, 0); r.clear(true, false, false); r.toneMapping = T.NoToneMapping; r.autoClear = false;
+        try { r.render(this._gvShScene, this.cam); } finally { r.setRenderTarget(prev); r.setClearColor(cc, ca); r.toneMapping = tm; r.autoClear = au; }
+        SH.nkShaft.value = rt.texture; SH.nkShOn.value = 1;
+      }
+    } catch (e) { SH.nkShOn.value = 0; }
+    return r0;
+  }; }
+  { const d0 = P.dispose; P.dispose = function () { if (this._gvShRT) { this._gvShRT.dispose(); this._gvShRT = null; } return d0 ? d0.apply(this, arguments) : undefined; }; }
   { const rm2 = P._renderMain; P._renderMain = function () { try { this._gvShaftsUpdate(); } catch (e) { /* kosmetika */ } return rm2.apply(this, arguments); }; }
   // spinduliai nepatenka į kambario zondą, nuotraukas ir šešėlius
   { const pm2 = P._probeMake; if (typeof pm2 === 'function') P._probeMake = function () { const s0 = this._gvSh && this._gvSh.visible; if (this._gvSh) this._gvSh.visible = false; try { return pm2.apply(this, arguments); } finally { if (this._gvSh) this._gvSh.visible = s0; } }; }

@@ -304,7 +304,10 @@
       }
       /* ---------- Erkeris ---------- */
       bay() {
-        const { a, pr } = this, w = a.w, d = a.d, y0 = a.y || 0, H = a.h || 250, floors = a.floors || pr.floors || 1, roofT = a.roof || pr.roof, glassT = a.glass || pr.glass;
+        const { a, pr } = this, w = a.w, d = a.d, y0 = a.y || 0, floors = a.floors || pr.floors || 1, roofT = a.roof || pr.roof, glassT = a.glass || pr.glass;
+        let H = a.h || 250;
+        // S28 (kritika 22:40): dviejų aukštų erkeris be aiškiai nurodyto aukščio (≤ 3 m) – visa aukštų suma, kad stogas nenusileistų ant 2 a. langų
+        if (floors === 2 && H <= 300) { const L1 = N.getLevel(this.p, a.level || 0), L2 = N.getLevel(this.p, (a.level || 0) + 1); if (L1) H = (L1.height || 0) + (L1.slab || 0) + (L2 ? (L2.height || 0) + (L2.slab || 0) : (L1.height || 0) + (L1.slab || 0)) - 30; }
         const frame = K.plain(this.p.exterior.frame || '#2f3338', { roughness: 0.45 }), full = glassT === 'full', gm = { stage: 'roof', level: a.level, part: 'exproof', baseY: 0, shadow: false };
         const trap = a.trap != null ? Math.max(0, Math.min(w / 2 - 20, +a.trap)) : Math.min(70, w * 0.25);
         let poly;

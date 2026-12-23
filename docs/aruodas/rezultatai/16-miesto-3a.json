@@ -2,7 +2,7 @@
  "id": "16-miesto-3a",
  "name": "Trijų aukštų miesto namas tarp kaimynų: 5,4 × 12 m, stogo terasa, iškištas erkeris 2–3 a.",
  "type": "vidurinis blokuotas 3 aukštų",
- "clicks": 137,
+ "clicks": 140,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -134,13 +134,16 @@
   "128. Aukštas 2",
   "129. Pažymėti bendrą sieną",
   "130. Zona: Išorė",
-  "131. Zona: Planas (atnaujinti vaizdą)",
-  "132. Zona: Išorė",
-  "133. Architektūra (erkeris, balkonas…)",
-  "134. bay: pusė N",
-  "135. bay: Pridėti",
-  "136. Esc (uždaryti langą „Architektūra“ – pridėjus jis lieka atidarytas)",
-  "137. Zona: Planas"
+  "131. Dukart spustelėti stogą 3D vaizde (pažymėti)",
+  "132. Priestato tipas: bay",
+  "133. Išskleisti „Tikslūs matmenys ir vieta“",
+  "134. Vieta plane x, cm = 600",
+  "135. Vieta plane y, cm = -100",
+  "136. Aukštas (0 – 1 a.) = 1",
+  "137. Plotis, cm = 340",
+  "138. Gylis, cm = 80",
+  "139. bay: Pridėti",
+  "140. Zona: Planas"
  ],
  "items": [
   {
@@ -513,11 +516,11 @@
   {
    "kind": "bay",
    "id": "f3",
-   "status": "netikslu",
-   "want": "340×80 @270,0 a.1",
-   "got": "240×80 @270,-20 a.0 (staciakampis)",
-   "devCm": 999,
-   "why": "pridėjus nėra laukų pločiui / gyliui / vietai – tik pusė ir variantas"
+   "status": "ok",
+   "want": "340×80 @270,0 a.1 box",
+   "got": "340×80 @270,-20 a.1 (staciakampis)",
+   "devCm": 0,
+   "via": "Išorės skydelio tikslūs laukai (pažymėjus stogą 3D)"
   },
   {
    "kind": "roof-terrace",
@@ -531,21 +534,24 @@
    "id": "L0",
    "status": "ok",
    "want": "270/30",
-   "got": "270/30"
+   "got": "270/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "280/30",
-   "got": "280/30"
+   "got": "280/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L2",
    "status": "ok",
    "want": "270/30",
-   "got": "270/30"
+   "got": "270/30",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -607,20 +613,21 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rnrp7adr",
-  "r2": "r76ihlpd",
-  "r3": "rmp5wj4i",
-  "r4": "r7d3zcro",
-  "r5": "rhp3sr3q",
-  "r6": "ro7w9xb6",
-  "r7": "rakmvc2f",
-  "r8": "rxbj4k52",
-  "r9": "r76hlcc5",
-  "r10": "rev2ev6d",
-  "r11": "remcia92",
-  "r12": "rjyjp0in"
+  "r1": "rp05jd9x",
+  "r2": "r22pygfy",
+  "r3": "rjax5imr",
+  "r4": "rd6gnk4b",
+  "r5": "rws3f3hb",
+  "r6": "rlwssh3f",
+  "r7": "r1xm4qzu",
+  "r8": "rxfep44w",
+  "r9": "rogvwqqu",
+  "r10": "r9e70ex2",
+  "r11": "r44yr1tc",
+  "r12": "rlilcx8b"
  },
- "sec": 285,
- "app": "baa43be8",
- "at": "2026-12-23T21:52Z"
+ "projectBytes": 7810,
+ "sec": 200,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:43Z"
 }

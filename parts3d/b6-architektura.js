@@ -24,10 +24,20 @@
           const ux = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
           // FABLE-B (Aruodo 1): nuleisto garažo vartų vietoje juostos nėra (vartai siekia garažo grindis)
           const gaps = (N.ROOM_TYPES[r.type] || {}).garage ? p.openings.filter((o) => o.level === li && A.isGarageDoor(o) && G.proj(a, b, [o.x, o.y]).d < 30).map((o) => { const s = (o.x - a[0]) * ux[0] + (o.y - a[1]) * ux[1]; return [s - o.w / 2 - 2, s + o.w / 2 + 2]; }).sort((x, y) => x[0] - y[0]) : [];
+          // FABLE-B (K21, Aruodas 01 – perimta iš P): juosta iškerpama ties VISOMIS angomis, kurių aukščio ruožas kertasi su juosta – šio aukšto ir aukšto žemiau
+          // (nuleistos 2 a. patalpos juosta leidžiasi į 1 a. sienos viršų ir dengė garažo vartų viršų bei 60 × 60 langą). Virš ir po anga juosta lieka.
+          const lvz = (l) => (N.levelZ ? N.levelZ(p, l) : 0), zli = lvz(li);
+          const cols = gaps.map((g) => ({ s0: g[0], s1: g[1], ob: fo, ot: 0 })).concat(p.openings.filter((o) => (o.level === li || o.level === li - 1) && !(o.level === li && (N.ROOM_TYPES[r.type] || {}).garage && A.isGarageDoor(o)) && G.proj(a, b, [o.x, o.y]).d < 30).map((o) => {
+            const s = (o.x - a[0]) * ux[0] + (o.y - a[1]) * ux[1];
+            if (s < -o.w / 2 || s > L + o.w / 2) return null;
+            const ob = lvz(o.level) - zli + (o.sill || 0), ot = ob + (o.h || 0);
+            if (ot <= fo + 1 || ob >= -1) return null; // anga visa virš juostos arba visa po ja
+            return { s0: s - o.w / 2 - 2, s1: s + o.w / 2 + 2, ob: Math.max(fo, ob), ot: Math.min(0, ot) };
+          }).filter(Boolean)).sort((x, y) => x.s0 - y.s0);
           let s0 = -10;
-          const seg = (e0, e1) => { if (e1 - e0 > 2) box([a[0] + ux[0] * (e0 + e1) / 2, a[1] + ux[1] * (e0 + e1) / 2], ux, e1 - e0, -fo, 20, fo, wm, pick).userData.part = 'splitband'; };
-          gaps.forEach((g) => { seg(s0, Math.min(g[0], L + 10)); s0 = Math.max(s0, g[1]); });
-          seg(s0, L + 10);
+          const piece = (e0, e1, y0, y1) => { if (e1 - e0 > 2 && y1 - y0 > 2) box([a[0] + ux[0] * (e0 + e1) / 2, a[1] + ux[1] * (e0 + e1) / 2], ux, e1 - e0, y1 - y0, 20, y0, wm, pick).userData.part = 'splitband'; };
+          cols.forEach((c) => { const c0 = Math.max(c.s0, s0), c1 = Math.min(c.s1, L + 10); piece(s0, Math.min(c0, L + 10), fo, 0); if (c1 > c0) { piece(c0, c1, fo, c.ob); piece(c0, c1, c.ot, 0); } s0 = Math.max(s0, c1); });
+          piece(s0, L + 10, fo, 0);
         });
       }
     });

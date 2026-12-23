@@ -382,6 +382,13 @@ async function build(pg, S) {
       st.visN = vis.length; st.visBad = st.steps.filter((x) => x.oid && /plane gerai, bet 3D/.test(x.why)).length;
     }
   }
+  // 5c) kritikas 5 (K26): kopija be klaidų = 0 raudonų D.norms.list klaidų (kambariams, kurie apraše turi duris ir langą; namo bendros – visada)
+  st.norms = await pg.evaluate(() => {
+    const p = N.App.p, G = N.G; let D; try { D = N.Core.derive(p); } catch (e) { return { red: -1, ex: ['derive lūžo'] }; }
+    const has = (r, kind) => p.openings.some((o) => (o.level || 0) === r.level && o.kind === kind && r.pts.some((a, i) => G.proj(a, r.pts[(i + 1) % r.pts.length], [o.x, o.y]).d < 25));
+    const red = ((D.norms && D.norms.list) || []).filter((x) => x.severity === 'klaida').filter((x) => { if (!x.roomId) return true; const r = p.rooms.find((q) => q.id === x.roomId); return !r || (has(r, 'door') && has(r, 'window')); });
+    return { red: red.length, ex: red.slice(0, 4).map((x) => x.title) };
+  }).catch(() => ({ red: -1, ex: ['nepavyko'] }));
   // 6b) FABLE-B: dalių stogai ir ypatybės – kol kas nematuojama (sąraše, į % neįeina)
   st.nematuota = [].concat((S.stogai || []).map((r) => `dalies stogas ${r.type} ${r.pitch || ''}° (${(r.rooms || []).length} kamb.)`), (S.ypatybes || []).map((x) => x.kind));
   // 7) kopijuotojo pažymėti neįmanomi dalykai
@@ -410,7 +417,7 @@ async function build(pg, S) {
     st.err = A.log.err.slice(0, 3);
     await A.close();
     out.push({ id: S.id, pavadinimas: S.pavadinimas || S.id, saltinis: S.saltinis || '', ...st });
-    console.log(`${S.id}: A ${st.pctA.toFixed(1)} % / B ${st.pctB.toFixed(1)} % (paspaudimų ${st.clicks}: geri ${st.good}, blogi ${st.bad}, neįmanomi kambariai ${st.impRoom}, kiti ${st.impOther}; angų 3D patikrinta ${st.visN == null ? '–' : st.visN}, nematomų ${st.visBad || 0})`);
+    console.log(`${S.id}: A ${st.pctA.toFixed(1)} % / B ${st.pctB.toFixed(1)} % (paspaudimų ${st.clicks}: geri ${st.good}, blogi ${st.bad}, neįmanomi kambariai ${st.impRoom}, kiti ${st.impOther}; angų 3D patikrinta ${st.visN == null ? '–' : st.visN}, nematomų ${st.visBad || 0}; normų raudonų ${st.norms ? st.norms.red : '–'})`);
     st.steps.filter((s) => !s.ok).forEach((s) => console.log(`   ✗ ${s.imp ? 'NEĮMANOMA ' : ''}${s.name} [${s.n}] – ${s.why}`));
   };
   /* lygiagrečiai po ARUODAS_N namų (numatyta 2), ataskaitoje – specifikacijų tvarka */
@@ -424,9 +431,10 @@ async function build(pg, S) {
     `Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±${TOL} cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.`, ``,
     `- **A (savininko taisyklė): ${pct.toFixed(1)} %** – ×100 tik neįmanomo kambario paspaudimai (${G.impRoom}); kiti neįmanomi elementai (${G.impOther}) – kaip blogi. ${pct >= 95 ? '✅' : '❌'} riba 95 %`,
     `- **B (griežtas): ${pctB.toFixed(1)} %** – ×100 visiems neįmanomiems (${G.imp}).`,
+    `- **Kopija be klaidų** (kritikas 5: 0 raudonų normų klaidų): ${out.filter((x) => x.norms && x.norms.red === 0).length} iš ${out.length} namų.`,
     `- Paspaudimų ${G.good + G.bad + G.imp}: geri ${G.good}, blogi ${G.bad}, neįmanomi ${G.imp} (kambarių ${G.impRoom}, kitų ${G.impOther}).`, ``,
-    `| Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Kas krenta |`, `|---|---|---|---|---|---|---|---|---|`,
-    ...out.map((x) => `| ${x.id} ${x.pavadinimas !== x.id ? '– ' + x.pavadinimas : ''} | **${(x.pctA || 0).toFixed(1)} %** | ${(x.pctB || 0).toFixed(1)} % | ${x.clicks} | ${x.good} | ${x.bad} | ${x.impRoom || 0} | ${x.impOther || 0} | ${x.steps.filter((s) => !s.ok).map((s) => `${s.imp ? 'NEĮMANOMA: ' : ''}${s.name} (${s.n}) – ${s.why}`).join('; ').replace(/\|/g, '/').slice(0, 900) || '–'} |`), ``,
+    `| Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Normų raudonos (kritikas 5) | Kas krenta |`, `|---|---|---|---|---|---|---|---|---|---|`,
+    ...out.map((x) => `| ${x.id} ${x.pavadinimas !== x.id ? '– ' + x.pavadinimas : ''} | **${(x.pctA || 0).toFixed(1)} %** | ${(x.pctB || 0).toFixed(1)} % | ${x.clicks} | ${x.good} | ${x.bad} | ${x.impRoom || 0} | ${x.impOther || 0} | ${x.norms ? (x.norms.red ? '**' + x.norms.red + '** – ' + x.norms.ex.join('; ').replace(/\|/g, '/').slice(0, 160) : '0 ✅') : '–'} | ${x.steps.filter((s) => !s.ok).map((s) => `${s.imp ? 'NEĮMANOMA: ' : ''}${s.name} (${s.n}) – ${s.why}`).join('; ').replace(/\|/g, '/').slice(0, 900) || '–'} |`), ``,
     `## Žingsniai`, ``, ...out.flatMap((x) => [`### ${x.id} – ${x.pavadinimas}`, ``, ...x.steps.map((s) => `- ${s.ok ? '✅' : s.imp ? '⛔' : '❌'} ${s.name} – ${s.n} pasp.${s.why ? ' – ' + s.why : ''}`), ...(x.nematuota && x.nematuota.length ? [`- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): ${x.nematuota.join(', ')}`] : []), ``])].join('\n');
   fs.mkdirSync(path.join(ROOT, 'docs', 'reports'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'docs', 'reports', 'aruodo-kopija.md'), md + '\n');

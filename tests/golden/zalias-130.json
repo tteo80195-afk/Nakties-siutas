@@ -1,12 +1,12 @@
 {
- "total": 242592.05,
+ "total": 242260.4,
  "stages": {
   "facade": 19204,
   "found": 15352.74,
-  "furniture": 14445.53,
+  "furniture": 14115.53,
   "interior": 45265.48,
   "landscape": 18021.39,
-  "mep": 40452.57,
+  "mep": 40450.92,
   "openings": 15697.64,
   "prep": 11111.65,
   "roof": 33129.03,
@@ -34,7 +34,6 @@
   "furniture:BAL-22": 1,
   "furniture:BAL-23": 1,
   "furniture:BAL-25": 3,
-  "furniture:BAL-26": 2,
   "furniture:BAL-27": 3,
   "furniture:BAL-28": 2,
   "furniture:VIR-01": 4.6,

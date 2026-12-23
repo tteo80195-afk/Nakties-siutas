@@ -107,6 +107,7 @@ const QUICK = ['jaukus-80', 'dviaukstis-180', 'klasika-mansarda', 'seimos-100', 
         const ls = (B.lines || []).filter((l) => l.qty > 0 && l.t > 0 && reL.test(l.name || ''));
         if (!ls.length) continue;
         out.n.vis = (out.n.vis || 0) + 1;
+        if (nmG === 'saulės elektrinė') { let pv = false; v.root.traverse((o) => { if (pv || !o.isMesh) return; const u = o.userData || {}; if (!/^roof/.test(u.stage || '')) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!m || !m.color) return; const c3 = m.color; if (Math.max(c3.r, c3.g, c3.b) > 0.09) return; const z = new T3.Box3().setFromObject(o).getSize(new T3.Vector3()); if (Math.max(z.x, z.z) >= 1.5) pv = true; }); if (pv) continue; } /* PV moduliai – tamsus stogo tinklas be žymos (c-roof) */
         if (nmG === 'lietvamzdžiai') { let pipe = false; v.root.traverse((o) => { if (pipe || !o.isMesh) return; const u = o.userData || {}; if (!/roof|facade|shell/.test(u.stage || '')) return; const b = new T3.Box3().setFromObject(o), z = b.getSize(new T3.Vector3()); if (z.y >= 1.5 && Math.max(z.x, z.z) <= 0.2) pipe = true; }); if (pipe) continue; } /* lietvamzdis – plonas vertikalus tinklas (be atskiros žymos) */
         if (!sig.some((x) => reM.test(x))) out.F8.push(`${id}: ${nmG} – sąmatoje ${Math.round(ls.reduce((a, l) => a + l.t, 0))} € (${ls.length} eil.), 3D nematoma`);
       }

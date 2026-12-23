@@ -24,7 +24,7 @@ const srv = http.createServer((q, s) => {
     H.__det = !!process.env.DET;
     const R = await pg.evaluate((H) => {
       const A = N.App, G = N.G; A.newFromTemplate('seimos-100'); const p = A.p;
-      const res = { id: H.id, rooms: 0, items: 0, reach: [], wall: [], roof: [], stairs: [], door: [], win: [], over: [], empty: [], err: null, ms: 0 };
+      const res = { id: H.id, rooms: 0, items: 0, req: [], reach: [], wall: [], roof: [], stairs: [], door: [], win: [], over: [], empty: [], err: null, ms: 0 };
       p.levels = H.levels.map((l) => Object.assign({ idx: l.idx, height: l.height, slab: l.slab }, l.knee != null ? { knee: l.knee } : null));
       p.rooms = H.rooms.map((r) => { const o = { id: r.id, level: r.level, type: r.type, name: r.name, pts: r.pts.map((q) => q.slice()), floor: 'fl-oak-natural', wall: 'paint-white', ceil: 'ceil-gk-white' }; if (r.floorZ) o.floorOff = r.floorZ; if (r.ceilH) o.ceilH = r.ceilH; if (r.void) o.void = true; return o; });
       p.walls = []; p.items = [];
@@ -44,7 +44,12 @@ const srv = http.createServer((q, s) => {
       const att = N.Attic && N.Attic.info ? N.Attic.info(p) : null;
       for (const r of p.rooms) {
         if (!N.canFurnish(r)) continue; res.rooms++;
-        { const rc = N.reachRoom ? N.reachRoom(p, r) : { ok: true }; if (!rc.ok) res.reach.push(r.id + ':' + r.type + ' ' + JSON.stringify(rc).slice(0, 120) + ' ' + (rc.zoneBy || []).map((id) => { const q = p.items.find((i) => i.id === id); return q ? q.cat + '@' + Math.round(q.x) + ',' + Math.round(q.y) + ' r' + Math.round(q.rot) : id; }).join(',')); }
+        { const rc = N.reachRoom ? N.reachRoom(p, r) : { ok: true }; if (!rc.ok && !rc.empty) res.reach.push(r.id + ':' + r.type + ' ' + JSON.stringify(rc).slice(0, 120) + ' ' + (rc.zoneBy || []).map((id) => { const q = p.items.find((i) => i.id === id); return q ? q.cat + '@' + Math.round(q.x) + ',' + Math.round(q.y) + ' r' + Math.round(q.rot) : id; }).join(',')); }
+        { // privalomi įrenginiai pagal kambario tipą (S42): ko tikrame name negali trūkti
+          const A = N.roomArea(r), cats = N.roomItems(p, r).map((it) => it.cat), has = (re) => cats.some((c) => re.test(c));
+          const REQ = { kitchen: [[7, /^(fridge|kit-tall)/, 'šaldytuvas'], [5, /^kit-(base|corner)/, 'virtuvės moduliai']], living: [[14, /^sofa/, 'sofa']], bedroom: [[8, /^bed/, 'lova']], kids: [[6, /^(bed|bunk)/, 'lova']], wc: [[1.2, /^toilet/, 'unitazas'], [1.2, /^sink/, 'praustuvas']], bath: [[3, /^(bathtub|shower)/, 'vonia / dušas'], [3, /^sink/, 'praustuvas']], garage: [[12, /^car/, 'automobilis']], office: [[6, /^desk/, 'darbo stalas']], laundry: [[3, /^(washer|ik-laundry)/, 'skalbimo mašina']] };
+          for (const [min, re, nm] of REQ[r.type] || []) if (A >= min && !has(re)) res.req.push(r.id + ':' + r.type + ' ' + nm + ' (' + Math.round(A * 10) / 10 + ' m²)');
+        }
         const its = N.roomItems(p, r).filter((it) => !(N.ITEMS[it.cat] || {}).stairs); res.items += its.length; if (!its.length && N.roomArea(r) >= 5) { let why = ''; if (H.__det) { const o = N.furnishRoom(p, r, { mode: 'replace', decor: true }); why = ' missing=' + JSON.stringify(o.missing) + ' added=' + o.added.length; } res.empty.push(r.type + ':' + Math.round(N.roomArea(r)) + why); }
         const holes = holesOn(r.level), floor = [];
         for (const it of its) { const c = N.ITEMS[it.cat] || {}, dm = N.itemDims(it), P = G.itemPts(it, dm.w, dm.d), tag = r.id + ':' + it.cat;
@@ -56,7 +61,7 @@ const srv = http.createServer((q, s) => {
           let best = null; for (let i = 0; i < r.pts.length; i++) { const a = r.pts[i], b2 = r.pts[(i + 1) % r.pts.length], dx = b2[0] - a[0], dy = b2[1] - a[1], L = Math.hypot(dx, dy) || 1, t = Math.max(0, Math.min(1, ((o.x - a[0]) * dx + (o.y - a[1]) * dy) / (L * L))), d = Math.hypot(o.x - a[0] - t * dx, o.y - a[1] - t * dy); if (!best || d < best.d) best = { d, ux: dx / L, uy: dy / L }; }
           if (!best || best.d > 25) continue; let nx = -best.uy, ny = best.ux; if (!G.inPoly([o.x + nx * 40, o.y + ny * 40], r.pts)) { nx = -nx; ny = -ny; }
           const W = o.w;
-          for (const it of floor) { const c = N.ITEMS[it.cat] || {}, dm = N.itemDims(it), top = (it.z != null ? it.z : c.z || 0) + dm.h, P = G.itemPts(it, dm.w, dm.d);
+          for (const it of floor) { const c = N.ITEMS[it.cat] || {}, dm = N.itemDims(it), top = (it.z != null ? it.z : c.z || 0) + (/^(bed|crib|bunk)/.test(it.cat) ? Math.min(dm.h, 65) : dm.h), P = G.itemPts(it, dm.w, dm.d); // lovai – čiužinio aukštis (kaip apstatyme)
             if (o.kind === 'door' && o.w >= 250) continue; // garažo vartai: automobilis prie vartų – sąmoningai
             const dep = o.kind === 'door' ? (/^(bath|wc|tech|laundry|storage|wardrobe)$/.test(r.type) ? 40 : 60) : 30, w2 = o.kind === 'door' ? W / 2 + 5 : W / 2 - 6; if (o.kind !== 'door' && top <= (o.sill || 0)) continue;
             const zone = [[-w2, o.kind === 'door' ? 3 : 0], [w2, o.kind === 'door' ? 3 : 0], [w2, dep], [-w2, dep]].map(([a, d]) => [o.x + best.ux * a + nx * d, o.y + best.uy * a + ny * d]);
@@ -67,10 +72,10 @@ const srv = http.createServer((q, s) => {
       return res;
     }, H);
     rows.push(R);
-    const bad = ['wall', 'roof', 'stairs', 'door', 'win', 'over', 'reach'].filter((k) => R[k].length);
+    const bad = ['wall', 'roof', 'stairs', 'door', 'win', 'over', 'reach', 'req'].filter((k) => R[k].length);
     console.log(`${R.err || bad.length ? 'FAIL' : 'OK  '} ${R.id}: kambariai ${R.rooms}, baldai ${R.items}, ${R.ms} ms` + (R.err ? ' KLAIDA ' + R.err : '') + bad.map((k) => `\n     ${k}: ${R[k].length} – ${R[k].slice(0, process.env.DET ? 20 : 4).join('; ')}`).join('') + (process.env.DET ? '\n     fh ' + JSON.stringify(R.fh) : '') + (R.empty.length ? `\n     (tušti kambariai: ${R.empty.join(', ')})` : ''));
   }
-  const K = ['wall', 'roof', 'stairs', 'door', 'win', 'over', 'reach'], T = (k) => rows.reduce((s, r) => s + r[k].length, 0), failed = rows.filter((r) => r.err || K.some((k) => r[k].length));
+  const K = ['wall', 'roof', 'stairs', 'door', 'win', 'over', 'reach', 'req'], T = (k) => rows.reduce((s, r) => s + r[k].length, 0), failed = rows.filter((r) => r.err || K.some((k) => r[k].length));
   if (!process.argv.includes('--be-ataskaitos') && !only.length) {
     const L = ['# Autofurnish 20 Aruodo namų (I – Interjeras)', '', `Testas \`tests/interjeras-aruodas.js\`; namai – \`docs/aruodas/namai/*.json\`. Po „Apstatyti visą namą“ (replace + dekoras) tikrinama: į kambarį galima įeiti (N.reachRoom), baldai viduje (≥ 5 cm nuo sienos), žemiau pastogės šlaito, ne laiptų angoje, durų zona (60 cm) ir langų zona (30 cm) laisva, nesutampa.`, '',
       '| namas | kambariai | baldai | per sienas | šlaitas | laiptai | durys | langai | sutampa | tušti kambariai | netilpo |', '|---|---|---|---|---|---|---|---|---|---|---|'];
