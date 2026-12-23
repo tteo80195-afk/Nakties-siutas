@@ -3,7 +3,7 @@
    1) aukšto angos rikiuojamos pagal rūšį, tipą ir dydį (kaip žmogus: pirma visi vienodi langai, tada durys) – mažiau įrankio ir dydžio perjungimų;
    2) savas angos dydis – vienu lauku #f-ekcsz („140×150/90“), ne trimis;
    3) padėjus angą jos laukai jau skydelyje – Esc ir pakartotinis žymėjimas tik jei pažymėta ne ji (po aukšto angų – atžymima, kad mažoji juosta neuždengtų);
-   4) kambariai – pagal tipą, tipas parenkamas prieš braižant (vienodo tipo – vieną kartą); durys – pigesne tvarka (tipas / plotis);
+   4) durys – pigesne tvarka (tipas / plotis); kambario tipas – kaip FABLE-B (po nubraižymo, tik jei automatinis netinka: išbandyta „prieš braižant“ – +3 % veiksmų);
    5) veidrodinis namas (features „mirror“) – A pusė, tada „Dvibutis / sublokuotas“ (B pusė vienu paspaudimu, vertinama ±10 cm).
    Rezultatai: docs/reports/ekranas-aruodas/<id>.json, suvestinė – konsolėje. Paleidimas: node tests/ekranas-aruodas-kelias.js [id,id…] */
 /* ARUODO KOPIJUOTOJAS: kiekvieną docs/aruodas/namai/<id>.json namą bando sukurti PER SĄSAJĄ – tik tikri spustelėjimai, tempimai ir laukų
@@ -113,15 +113,13 @@ async function copyHouse(b, spec) {
       } catch (e) { H.errors.push(`aukštas ${li}: ${e.message}`); }
       await fit();
       // ---- kambariai ----
-      const rooms = spec.rooms.filter((r) => r.level === li && !r.outdoor).sort((a, b) => (a.type < b.type ? -1 : a.type > b.type ? 1 : 0)); // EKRANAS (b): vienodo tipo – iš eilės
+      const rooms = spec.rooms.filter((r) => r.level === li && !r.outdoor);
       for (const r of rooms) {
         const before = (await roomsNow()).map((x) => x.id);
         const P = r.pts.map(W), xs2 = P.map((q) => q[0]), ys2 = P.map((q) => q[1]);
         const rect = P.length === 4 && P.every((q) => (q[0] === Math.min(...xs2) || q[0] === Math.max(...xs2)) && (q[1] === Math.min(...ys2) || q[1] === Math.max(...ys2)));
         try {
           await tool(rect ? 'room' : 'poly');
-          // EKRANAS (b): tipas – prieš braižant (įrankio parinktys lieka matomos ir po nubraižymo), vienodo tipo kambariams – vieną kartą
-          if ((await st(() => N.App.roomType)) !== r.type && (await vis(`#pb [data-rt="${r.type}"]`))) await click(`#pb [data-rt="${r.type}"]`, 'Kambario tipas (prieš braižant): ' + r.type);
           const t0 = r.type; // tipas nustatomas po nubraižymo skydelyje (nubraižius kambarys pažymimas ir įrankio parinktys dingsta)
           if (rect) await drag([Math.min(...xs2), Math.min(...ys2)], [Math.max(...xs2), Math.max(...ys2)], `Kambarys „${r.name}“ tempiant`);
           else {
