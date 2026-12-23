@@ -243,5 +243,18 @@
       });
     });
   }
+
+  /* ---------- 6) Kritika S33 (kritika-2240): kubilo garas naktį – šviečiantis baltas kamuolys ----------
+   * APLINKOS garų „sprite“ (i-sklypas-vanduo.js, `view._skSteam`) – neapšviesta balta medžiaga. Po jų žingsnio (tas pats kadras) spalva
+   * imama iš aplinkos šviesos (dangus / hemisfera, saulė), naktį – tamsi ir blanki (garas šviesos neskleidžia). N.GL_GARAS_OFF – išjungti. */
+  const STC = new T.Color();
+  N.GL.hooks.push((view) => {
+    const S = view._skSteam; if (!S || !S.length) return;
+    const ls = view.ls || { night: 0 }, nt = N.GL_GARAS_OFF ? 0 : ls.night || 0, h = view.hemi;
+    // šviesumas: dieną ~0,95 (hemisferos atspalvis), naktį ~0,14 (mėnulis / sklaida); apsiniaukus – pilkiau
+    const ov = N.GL.weather && N.GL.weather.ovc ? N.GL.weather.ovc(view) : 0, k = (0.95 * (1 - nt) + 0.14 * nt) * (1 - 0.15 * ov);
+    STC.setRGB(1, 1, 1); if (h && !N.GL_GARAS_OFF) STC.lerp(h.color, 0.35); STC.multiplyScalar(N.GL_GARAS_OFF ? 1 : k);
+    S.forEach((sp) => { const m = sp.material; if (!m) return; m.color.copy(STC); if (!N.GL_GARAS_OFF) m.opacity *= 1 - 0.45 * nt; });
+  });
   N.GL.pigus = { buildEnv, contacts, camInside, houseShadow, interiorAo, fieldsPatch };
 })();
