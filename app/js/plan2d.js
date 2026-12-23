@@ -522,7 +522,7 @@
     /* --- prisitraukimas --- */
     snap(pt, opts = {}) {
       // spindulys – ~9 px ekrane, bet ne daugiau 30 cm: mažame mastelyje 12 px buvo ~70 cm (3,5 m garažas „prilipdavo“ prie 4 m)
-      const tol = Math.min(9 / this.view.s, 30);
+      const tol = Math.min(9 / this.view.s, 12); // Aruodas (±10 cm): ne daugiau 12 cm – 25 cm atstumu esantys kampai nebeprilimpa (buvo 30)
       this.guides = [];
       this.snapInfo = null; // {q, k: end|mid|perp|edge|angle|align|grid} – rodomas žymeklis (braizymas)
       if (opts.free) return [Math.round(pt[0]), Math.round(pt[1])];
