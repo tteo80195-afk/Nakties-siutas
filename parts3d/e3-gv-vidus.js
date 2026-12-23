@@ -312,8 +312,9 @@
    * Maži kambariai (vonia, virtuvė, miegamasis) dieną buvo tamsesni nei vakare su lempomis ir tamsesni nei Žemoje: kambario zondas
    * jau užfiksuotas patamsintame kambaryje, o ekspozicija – viena visam namui. Kaip akis / kamera: kadro šviesumas (HDR, prieš tonų
    * suspaudimą, centras svarbesnis) matuojamas 16×9 tekstūroje (16 imčių / tašką), nuskaitomas ASINCHRONIŠKAI (WebGL2 PBO + fence –
-   * be GPU sustabdymo, jokio trūkčiojimo), kas ~120 ms. Ekspozicija artėja per ~0,7 s (šviesėja) / ~0,4 s (tamsėja), ribos ×0,8–1,6
-   * (kambarys be langų lieka tamsesnis – kritikos „ne balta dėžė“). Lauke / Žemoje / nuotraukose – ×1. Išjungti: N.GV.ae = false. */
+   * be GPU sustabdymo, jokio trūkčiojimo), kas ~120 ms. Ekspozicija artėja per ~0,7 s (šviesėja) / ~0,4 s (tamsėja), ribos ×0,85–1,8
+   * (kambarys be langų lieka tamsesnis – kritikos „ne balta dėžė“). Raktas – balta siena dieną ≈ RGB 215–230 (kritika 2125 S7);
+   * taip pat išlygina šuolį „dangaus aplinka → kambario zondas“ pirmą sekundę. Lauke / Žemoje – ×1. Išjungti: N.GV.ae = false. */
   const AE_FS = `
 uniform sampler2D t; varying vec2 vUv;
 void main() {
@@ -327,15 +328,15 @@ void main() {
   gl_FragColor = vec4(clamp((s / 16.0 + 12.0) / 16.0, 0.0, 1.0), w, 0.0, 1.0);
 }`;
   const AE_VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
-  const AE_KEY = { med: 0.105, high: 0.105 }; // vidutinis log šviesumas × ekspozicija, kalibruota pagal svetainę (Aukšta, 10:30 – ×1)
+  const AE_KEY = { med: 0.21, high: 0.21 }; // vidutinis log šviesumas × ekspozicija: balta siena dieną ≈ RGB 215–230 (kritika 2125 S7)
   P._gvAeK = function () {
     const g = this._gv, a = g && g.ae;
-    if (!a || (N.GV || {}).ae !== true || this._gvNoAe) return 1; // kol kas tik rankiniu būdu (N.GV.ae = true) – kalibruojama
+    if (!a || (N.GV || {}).ae === false || this._gvNoAe) return 1;
     return a.k || 1;
   };
   P._gvAeMeasure = function () {
     const g = this._gv, r = this.renderer, pp = this._pp;
-    if (!g || !pp || !pp.rt || (N.GV || {}).ae !== true || this._gvNoAe) return;
+    if (!g || !pp || !pp.rt || (N.GV || {}).ae === false || this._gvNoAe) return;
     const gl = r.getContext(), a = g.ae || (g.ae = { k: 1, tgt: 1, t: 0 });
     const now = performance.now(), dt = Math.min(0.25, (now - (a.t || now)) / 1000); a.t = now;
     const on = g.k > 0.5 && !!AE_KEY[this.gfxLevel] && typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
@@ -350,7 +351,7 @@ void main() {
           let sw = 0, sl = 0; for (let i = 0; i < a.buf.length; i += 4) { const w = a.buf[i + 1] / 255; sw += w; sl += w * (a.buf[i] / 255 * 16 - 12); }
           const lum = Math.pow(2, sl / Math.max(1e-3, sw)) * r.toneMappingExposure; // kadras matuotas prieš ekspoziciją → vertinama esama bazė
           const ls = this.ls, n = ls ? ls.night : 0, key = AE_KEY[this.gfxLevel] * (1 - 0.3 * n); // vakare – tamsesnis, jaukesnis
-          const t2 = Math.min(1.6, Math.max(0.8, key / Math.max(1e-4, lum)));
+          const t2 = Math.min(1.8, Math.max(0.85 + 0.1 * (1 - n), key / Math.max(1e-4, lum))); // dieną netamsinama žemiau ×0,95 (balta – balta)
           a.stable = Math.abs(t2 - a.tgt) < 0.01 ? (a.stable || 0) + 1 : 0; a.tgt = t2; a.lum = lum;
         }
       }
@@ -1044,7 +1045,7 @@ void main() {
     varying vec3 vW;
     void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
   const SHAFT_FS = `
-    uniform vec3 uCol; uniform float uK; uniform float uTime; uniform mat4 uInv; uniform float uLen; uniform float uFlip;
+    uniform vec3 uCol; uniform float uK; uniform float uTime; uniform mat4 uInv; uniform float uLen; uniform float uFlip; uniform float uFloor; uniform mat4 uProj;
     varying vec3 vW;
     float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
     float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -1057,9 +1058,11 @@ void main() {
       vec3 id = 1.0 / (d + sign(d) * 1e-6 + vec3(1e-7));
       vec3 ta = (vec3(0.0) - o) * id, tb = (vec3(1.0) - o) * id;
       float tin = max(max(min(ta.x, tb.x), min(ta.y, tb.y)), min(ta.z, tb.z)), tout = min(min(max(ta.x, tb.x), max(ta.y, tb.y)), max(ta.z, tb.z));
-      bool ff = gl_FrontFacing; // three.js pats apverčia sieneles, kai matricos determinantas neigiamas
-      if (ff) { if (inside) discard; s0 = 1.0; s1 = tout; } // įėjimas – šis taškas, išėjimas – slab
-      else { if (!inside) discard; s0 = 0.0; s1 = 1.0; }                // kamera tūrio viduje – nuo kameros iki šio taško
+      // S14 (kritika 2125): piešiamos tik IŠĖJIMO sienelės (BackSide) su gylio testu; išėjimo taškas apribojamas grindimis (gl_FragDepth),
+      // todėl baldas stulpe (sofa prie stiklo) uždengia už jo esantį „rūką“ – anksčiau žygiuota iki dėžės galo per patį baldą
+      s0 = max(tin, 0.0); s1 = 1.0;
+      if (vW.y < uFloor && cameraPosition.y > uFloor) s1 = min(s1, (uFloor - cameraPosition.y) / (vW.y - cameraPosition.y));
+      { vec3 pw = cameraPosition + (vW - cameraPosition) * s1; vec4 cp = uProj * viewMatrix * vec4(pw, 1.0); gl_FragDepth = clamp(cp.z / cp.w * 0.5 + 0.5, 0.0, 1.0); }
       if (s1 <= s0) discard;
       float seg = (s1 - s0) * length(vW - cameraPosition) / max(1e-4, 1.0) ;
       float sum = 0.0;
@@ -1084,8 +1087,8 @@ void main() {
     // perstatyti
     let G0 = grp;
     if (!G0) {
-      const u = { uCol: { value: new T.Color() }, uK: { value: 0 }, uTime: { value: 0 }, uInv: { value: new T.Matrix4() }, uLen: { value: 1 }, uFlip: { value: 0 } };
-      const m = new T.ShaderMaterial({ vertexShader: SHAFT_VS, fragmentShader: SHAFT_FS, uniforms: u, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
+      const u = { uCol: { value: new T.Color() }, uK: { value: 0 }, uTime: { value: 0 }, uInv: { value: new T.Matrix4() }, uLen: { value: 1 }, uFlip: { value: 0 }, uFloor: { value: 0 }, uProj: { value: new T.Matrix4() } };
+      const m = new T.ShaderMaterial({ vertexShader: SHAFT_VS, fragmentShader: SHAFT_FS, uniforms: u, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.BackSide });
       m.toneMapped = true;
       G0 = this._gvSh = new T.Group(); G0.name = 'gv-spinduliai'; G0.userData.u = u; G0.userData.m = m;
       this.scene.add(G0);
@@ -1118,11 +1121,12 @@ void main() {
         const Mloc = new T.Matrix4().makeBasis(new T.Vector3(tx * w, 0, tz * w), new T.Vector3(0, hh, 0), sd.clone().multiplyScalar(L)).setPosition(o0);
         if (!this._gvShGeo) { this._gvShGeo = new T.BoxGeometry(1, 1, 1); this._gvShGeo.translate(0.5, 0.5, 0.5); }
         const mat = G0.userData.m.clone();
-        mat.uniforms = { uCol: u.uCol, uK: u.uK, uTime: u.uTime, uLen: { value: L }, uInv: { value: Mloc.clone().invert() }, uFlip: { value: 0 } };
+        mat.uniforms = { uCol: u.uCol, uK: u.uK, uTime: u.uTime, uLen: { value: L }, uInv: { value: Mloc.clone().invert() }, uFlip: { value: 0 }, uFloor: { value: z0 + 0.004 }, uProj: u.uProj };
         const mesh = new T.Mesh(this._gvShGeo, mat);
         mesh.matrixAutoUpdate = false; mesh.matrix.copy(Mloc); mesh.matrixWorldNeedsUpdate = true;
         mesh.renderOrder = 5; mesh.castShadow = false; mesh.receiveShadow = false; mesh.frustumCulled = false;
         mesh.userData.gvShaft = true;
+        mesh.onBeforeRender = (r2, sc, cam) => { u.uProj.value.copy(cam.projectionMatrix); };
         G0.add(mesh);
       }
     } catch (e) { console.warn('GRAFIKA-V spinduliai', e); }
