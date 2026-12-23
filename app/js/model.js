@@ -42,8 +42,10 @@
     let z = 0;
     if (idx >= 0) {
       for (const l of p.levels) if (l.idx >= 0 && l.idx < idx) z += l.height + l.slab;
+      for (const l of p.levels) if (l.idx > 0 && l.idx <= idx && +l.dz) z += +l.dz; // Aruodas (split-level): aukšto grindų poslinkis l.dz, cm (ir visiems aukštesniems)
     } else {
       for (const l of p.levels) if (l.idx < 0 && l.idx >= idx) z -= l.height + l.slab;
+      for (const l of p.levels) if (l.idx < 0 && l.idx >= idx && +l.dz) z += +l.dz; // rūsys / cokolinis: poslinkis (pvz. +60 – rūsys aukščiau)
     }
     return z;
   };
@@ -131,7 +133,10 @@
    *  L laiptai (N.ITEMS[].stairs === 'L') – du stačiakampiai pagal plan2d stairsSym / stairs.js geometriją (fw = min(110, w/2)):
    *  1) pirmasis maršas su aikštele per visą gylį, 2) antrasis maršas gale; tiesūs, U ir sraigtiniai – visas stačiakampis.
    *  pad – užlaida į visas puses, cm (perdangos patikrai). Dalys nepersidengia (kai pad = 0), todėl jų plotai sumuojami. */
+  /** Pusaukščio laiptai (Aruodas, split-level): it.rise – aukštis cm (mažesnis nei aukštas), it.z0 – pradžia nuo aukšto grindų; angos perdangoje nėra, aukštas nesikeičia. */
+  N.stairPartial = (it) => !!(it && +it.rise > 0);
   N.stairHoleParts = (it, pad) => {
+    if (N.stairPartial(it)) return [];
     const dm = N.itemDims(it), w = dm.w, d = dm.d, e = (pad || 0) / 2;
     const kind = ((N.ITEMS || {})[it.cat] || {}).stairs;
     const a = ((it.rot || 0) * Math.PI) / 180;
@@ -144,6 +149,7 @@
   };
   /** Ta pati anga vienu daugiakampiu (L laiptams – 6 kampų L kontūras, kitiems – stačiakampis); 3D skylėms ir pjūviams. */
   N.stairHoleOutline = (it) => {
+    if (N.stairPartial(it)) return [];
     const dm = N.itemDims(it), w = dm.w, d = dm.d;
     const kind = ((N.ITEMS || {})[it.cat] || {}).stairs, fw = Math.min(110, w / 2);
     if ((kind !== 'L' && kind !== 'Lw') || fw >= w - 0.5) return G.itemPts(it, w, d);

@@ -524,10 +524,18 @@
       const T = TYPES[spec.type];
       if (!T) return { ok: false, why: 'nežinomas tipas ' + spec.type };
       const v = variantOf(spec.type, spec.variant);
-      const pl = spec.type === 'cornerwin' ? placeCorner(p, v, spec) : place(p, spec.type, v, spec);
-      if (!pl) return { ok: false, why: 'toje pusėje nėra išorinės sienos' };
+      // vieta: spec.at = [x, y] (plano taškas – artimiausia išorinė to aukšto siena), spec.wall + spec.along (sienos raktas / atstumas nuo a galo, cm), arba spec.side / spec.opening
+      const lvl = spec.level != null ? spec.level : v.p.level != null ? v.p.level : TYPES[spec.type].level === 'top' ? Math.max(0, tops(p)) : 0, w0 = spec.w || dim(spec.type, v, 'w');
+      let pl;
+      if (spec.type === 'cornerwin') pl = placeCorner(p, v, spec);
+      else if (spec.at && spec.at.length >= 2) pl = placeAt(p, spec.type, v, [spec.at[0], spec.at[1]], lvl, w0);
+      else if (spec.wall) { const q = N.levelGeom(p, lvl).walls.find((x) => x.ext && (x.key === spec.wall || (x.keys || []).includes(spec.wall))); if (q) { const L0 = G().dist(q.a, q.b) || 1, u0 = [(q.b[0] - q.a[0]) / L0, (q.b[1] - q.a[1]) / L0], al = spec.along != null ? spec.along : L0 / 2; pl = placeAt(p, spec.type, v, [q.a[0] + u0[0] * al, q.a[1] + u0[1] * al], lvl, w0); } }
+      if (!pl && !spec.at && !spec.wall) pl = place(p, spec.type, v, spec);
+      if (!pl) return { ok: false, why: 'toje vietoje nėra išorinės sienos' };
       const rec = Object.assign({ id: N.uid ? N.uid('ar') : 'ar' + Math.random().toString(36).slice(2, 8), type: spec.type, variant: v.id, d: spec.d || dim(spec.type, v, 'd'), h: spec.h || dim(spec.type, v, 'h') }, pl);
       if (spec.y != null) rec.y = spec.y; else if (v.p.y != null) rec.y = v.p.y;
+      // skaitiniai parametrai (Aruodo kopijavimas): trapecijos kraštų įtraukimas, apatinės / viršutinės stiklo ribos, aukštų skaičius, stogo tipas, stiklinimas
+      ['trap', 'sill', 'lintel', 'floors', 'roof', 'glass'].forEach((k) => { if (spec[k] != null) rec[k] = spec[k]; });
       p.exterior = p.exterior || {};
       (p.exterior.arch = p.exterior.arch || []).push(rec);
       p._rev = (p._rev || 0) + 1;
@@ -561,10 +569,10 @@
           out.push({ stage: 'roof', code, qty: +qty.toFixed(2), unit, basis: b, el: b.el, name: nm + ' – ' + t(what), mult: m !== 1 ? +m.toFixed(3) : undefined, opts: { b, name: nm + ' – ' + t(what), mult: m !== 1 ? +m.toFixed(3) : undefined } });
         };
         const Pm = (a.w + 2 * a.d) / 100, Hm = Math.min(H, 2.6);
-        const glazA = (a.type === 'bay' ? Pm * Hm * (pr.glass === 'full' ? 0.85 : 0.55) * (pr.floors === 2 ? 2 : 1) : a.type === 'conservatory' ? Pm * Math.min(H, 2.2) * 0.7 + A * (pr.roof === 'flat' ? 0.9 : 1.15) : a.type === 'cornerwin' ? ((a.w / 100) * ((a.h || T.h) / 100)) * (a.corner ? 2 : 1) : 0);
+        const glazA = (a.type === 'bay' ? Pm * Hm * (pr.glass === 'full' ? 0.85 : 0.55) * ((a.floors || pr.floors) === 2 ? 2 : 1) : a.type === 'conservatory' ? Pm * Math.min(H, 2.2) * 0.7 + A * (pr.roof === 'flat' ? 0.9 : 1.15) : a.type === 'cornerwin' ? ((a.w / 100) * ((a.h || T.h) / 100)) * (a.corner ? 2 : 1) : 0);
         // KAINOS `ARCH-nn-E|O|P` (Architektūros elementai): vienas kodas už visą elementą; lygis – p.exterior.tier (numatyta O); nėra kodo – komponentų būdas žemiau
         const tier = /^[EOP]$/.test((p.exterior || {}).tier) ? p.exterior.tier : 'O';
-        const AC = { evcharger: ['NAM-EVC-01', 1, 'vnt', 'elektromobilio įkroviklis', `${pr.kw || 11} kW įkrovimo stotelė`], outlet: [pr.kind === 'cee' ? 'ELE-59' : 'ELE-02', 1, 'vnt', pr.kind === 'cee' ? 'trifazis lizdas' : 'lauko lizdas IP44', pr.kind === 'cee' ? 'trifazė rozetė 400 V' : 'lizdas IP44 (ELE-02 × 2 – prielaida)', pr.kind === 'cee' ? 1 : 2], facelight: ['ELE-53', 1, 'vnt', 'fasado šviestuvas', 'lauko sieninis šviestuvas IP44'], colonnade: ['ARCH-08', (pr.n || 3) * (pr.twin ? 2 : 1), 'vnt', 'kolonos', `${(pr.n || 3) * (pr.twin ? 2 : 1)} kolonos` + (pr.beam === 'pediment' ? ' su frontonu' : '')], arcade: ['ARCH-09', pr.n || 1, 'vnt', 'arkos', `${pr.n || 1} arka(-os)`], bay: ['ARCH-01', A * (pr.floors === 2 ? 2 : 1), 'm²', 'išsikišusi dalis', `${nf(A)} m² plano${pr.floors === 2 ? ' × 2 aukštai' : ''}`], balcony: ['ARCH-03', A, 'm²', 'balkonas su turėklu', `${nf(A)} m²`], juliet: ['ARCH-04', a.w / 100, 'm', 'turėklas', `${nf(a.w / 100)} m`],
+        const AC = { evcharger: ['NAM-EVC-01', 1, 'vnt', 'elektromobilio įkroviklis', `${pr.kw || 11} kW įkrovimo stotelė`], outlet: [pr.kind === 'cee' ? 'ELE-59' : 'ELE-02', 1, 'vnt', pr.kind === 'cee' ? 'trifazis lizdas' : 'lauko lizdas IP44', pr.kind === 'cee' ? 'trifazė rozetė 400 V' : 'lizdas IP44 (ELE-02 × 2 – prielaida)', pr.kind === 'cee' ? 1 : 2], facelight: ['ELE-53', 1, 'vnt', 'fasado šviestuvas', 'lauko sieninis šviestuvas IP44'], colonnade: ['ARCH-08', (pr.n || 3) * (pr.twin ? 2 : 1), 'vnt', 'kolonos', `${(pr.n || 3) * (pr.twin ? 2 : 1)} kolonos` + (pr.beam === 'pediment' ? ' su frontonu' : '')], arcade: ['ARCH-09', pr.n || 1, 'vnt', 'arkos', `${pr.n || 1} arka(-os)`], bay: ['ARCH-01', A * ((a.floors || pr.floors) === 2 ? 2 : 1), 'm²', 'išsikišusi dalis', `${nf(A)} m² plano${pr.floors === 2 ? ' × 2 aukštai' : ''}`], balcony: ['ARCH-03', A, 'm²', 'balkonas su turėklu', `${nf(A)} m²`], juliet: ['ARCH-04', a.w / 100, 'm', 'turėklas', `${nf(a.w / 100)} m`],
           porch: ['ARCH-12', 1, 'vnt', 'prieangis su stogeliu', `${nf(A)} m² (bazinis 2,6 × 1,6 m)`, Math.max(0.5, Math.min(3, A / 4.2))], pergola: ['ARCH-13', A, 'm²', 'pergolė', `${nf(A)} m²`], carport: ['ARCH-14', A, 'm²', 'stoginė', `${nf(A)} m²`],
           conservatory: ['ARCH-18', A, 'm²', 'žiemos sodas', `${nf(A)} m²`], cornerwin: ['ARCH-10', glazA, 'm²', 'kampinis / panoraminis langas', `${nf(glazA)} m² stiklinimo`] }[a.type];
         const acCode = AC && (/^ELE-/.test(AC[0]) ? AC[0] : AC[0] + '-' + tier); // ELE-* kodai be lygio priesagos
@@ -582,7 +590,7 @@
             break;
           case 'bay':
             push('LAN-14', glazA, 'm²', 'stiklinimas', `${nf(glazA)} m² (aliuminio vitrina)`);
-            push('STO-06', A * (pr.floors === 2 ? 2 : 1), 'm²', 'grindų plokštė', `${nf(A)} m²`);
+            push('STO-06', A * ((a.floors || pr.floors) === 2 ? 2 : 1), 'm²', 'grindų plokštė', `${nf(A)} m²`);
             push('STO-03', A * (pr.roof === 'flat' ? 1 : 1.25), 'm²', 'stogo konstrukcija', `${nf(A)} m²`);
             push(covCode, A * 1.25, 'm²', 'stogo danga', `${nf(A)} m² × 1,25`, covMult);
             break;

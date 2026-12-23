@@ -1142,7 +1142,7 @@
   }
   function gableWindows(p) {
     return cached(p, 'gableWin', () => {
-      const ex = p.exterior || {}, mode = ex.gableWin || 'square', out = [];
+      const ex = p.exterior || {}, gw = ex.gableWin && typeof ex.gableWin === 'object' ? ex.gableWin : { mode: ex.gableWin }, mode = gw.mode || 'square', out = [];
       if (mode === 'none' || !N.RoofGeo) return out;
       N.RoofGeo.model(p).roofs.forEach((r) => {
         if (!r.pitched || !(r.type === 'gable' || r.type === 'barn' || r.type === 'hip')) return;
@@ -1155,7 +1155,9 @@
           const sc = (Math.max(...ss) + Math.min(...ss)) / 2, ap = pts.reduce((a, q) => (q[2] > a[2] ? q : a), pts[0]), ac = ap[0] * t[0] + ap[1] * t[1];
           const s = Math.abs(ac - sc) < wd * 0.3 ? ac : sc, zc = z0 + ht * 0.52, cx = (pts[0][0] - (pts[0][0] * t[0] + pts[0][1] * t[1]) * t[0]) , _ = cx;
           const base = pts[0], pb = base[0] * o[0] + base[1] * o[1]; // vieta plokštumoje: taškas = t·s + o·pb
-          out.push({ roof: r.id, c: [t[0] * s + o[0] * pb, t[1] * s + o[1] * pb], z: Math.round(zc), o, t, round: mode === 'round', size: ht > 190 && wd > 400 ? 70 : 55 });
+          // gableWin = { mode, size | w × h (cm), n (langų skaičius, iki 4), z (centro aukštis dalimi nuo frontono, 0,2–0,8) }
+          const size0 = +gw.size > 0 ? +gw.size : ht > 190 && wd > 400 ? 70 : 55, sw = +gw.w > 0 ? +gw.w : size0, sh = +gw.h > 0 ? +gw.h : size0, nn = Math.max(1, Math.min(4, Math.round(+gw.n || 1))), zz = +gw.z > 0 ? z0 + ht * Math.max(0.2, Math.min(0.8, +gw.z)) : zc, step = Math.min(wd / (nn + 1), sw + 40);
+          for (let k = 0; k < nn; k++) { const sk = s + (k - (nn - 1) / 2) * step; out.push({ roof: r.id, c: [t[0] * sk + o[0] * pb, t[1] * sk + o[1] * pb], z: Math.round(zz), o, t, round: mode === 'round', size: size0, sw, sh }); }
         });
       });
       return out;
@@ -1164,7 +1166,7 @@
   function gableWinLines(p) {
     const g = gableWindows(p), PB = N.Core && N.Core.PriceBook;
     if (!g.length || (PB && PB.get && !PB.get('LAN-10'))) return [];
-    const area = g.reduce((s2, q) => s2 + (q.round ? Math.PI * (q.size / 200) ** 2 : (q.size / 100) ** 2), 0), b = { f: `frontono langeliai palėpei: ${g.length} vnt. (~${qR(g[0].size)} cm, prielaida – tikslinama)`, el: [{ k: 'roof' }] };
+    const area = g.reduce((s2, q) => s2 + (q.round ? Math.PI * (q.size / 200) ** 2 : ((q.sw || q.size) / 100) * ((q.sh || q.size) / 100)), 0), b = { f: `frontono langeliai palėpei: ${g.length} vnt. (~${qR(g[0].size)} cm, prielaida – tikslinama)`, el: [{ k: 'roof' }] };
     return [{ stage: 'roof', code: 'LAN-10', qty: +area.toFixed(2), unit: 'm²', basis: b, el: b.el, name: t('Frontono langeliai palėpei'), mult: 1.4, opts: { b, name: t('Frontono langeliai palėpei'), mult: 1.4 } }];
   }
   const qR = (v) => Math.round(v);
