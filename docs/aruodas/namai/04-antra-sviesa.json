@@ -567,10 +567,10 @@
    "level": 0,
    "cat": "stairs-l-winder",
    "x": 110,
-   "y": 720,
+   "y": 760,
    "rot": 90,
-   "w": 100,
-   "d": 370,
+   "w": 200,
+   "d": 300,
    "note": "L laiptai su pasukamomis pakopomis hole"
   }
  ],

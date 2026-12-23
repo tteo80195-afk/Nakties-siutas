@@ -1,0 +1,387 @@
+{
+ "format": "aruodas-namas/1",
+ "id": "15-barnhouse-antresole",
+ "name": "Barnhouse 6 × 18 m: atvira erdvė iki kraigo, miegamoji antresolė, įstiklintas frontonas",
+ "type": "barnhouse su antresole",
+ "hard": [
+  "stogas be karnizų 45°, lubos seka šlaitą (iki 5,8 m)",
+  "frontonas visas įstiklintas – trikampė vitrina iki kraigo",
+  "antresolė virš trečdalio namo, atvira į svetainę",
+  "falcinė skarda pereina iš stogo į sieną",
+  "šoninė terasa per visą ilgį su pergole"
+ ],
+ "units": "cm",
+ "tolerance": 10,
+ "levels": [
+  {
+   "idx": 0,
+   "height": 280,
+   "slab": 25
+  },
+  {
+   "idx": 1,
+   "height": 250,
+   "slab": 25,
+   "knee": 30
+  }
+ ],
+ "rooms": [
+  {
+   "id": "r1",
+   "level": 0,
+   "type": "living",
+   "name": "Svetainė-virtuvė (iki kraigo)",
+   "pts": [
+    [0, 0],
+    [600, 0],
+    [600, 1100],
+    [0, 1100]
+   ],
+   "ceilH": 580,
+   "doubleHeight": true
+  },
+  {
+   "id": "r2",
+   "level": 0,
+   "type": "hall",
+   "name": "Prieškambaris",
+   "pts": [
+    [0, 1100],
+    [250, 1100],
+    [250, 1400],
+    [0, 1400]
+   ]
+  },
+  {
+   "id": "r3",
+   "level": 0,
+   "type": "bath",
+   "name": "Vonia",
+   "pts": [
+    [250, 1100],
+    [600, 1100],
+    [600, 1400],
+    [250, 1400]
+   ]
+  },
+  {
+   "id": "r4",
+   "level": 0,
+   "type": "bedroom",
+   "name": "Miegamasis",
+   "pts": [
+    [0, 1400],
+    [600, 1400],
+    [600, 1800],
+    [0, 1800]
+   ]
+  },
+  {
+   "id": "r5",
+   "level": 1,
+   "type": "void",
+   "name": "Tuštuma virš svetainės",
+   "pts": [
+    [0, 0],
+    [600, 0],
+    [600, 1100],
+    [0, 1100]
+   ],
+   "void": true
+  },
+  {
+   "id": "r6",
+   "level": 1,
+   "type": "mezz",
+   "name": "Antresolė (miegamoji)",
+   "pts": [
+    [0, 1100],
+    [600, 1100],
+    [600, 1800],
+    [0, 1800]
+   ],
+   "open": "north",
+   "railing": true
+  },
+  {
+   "id": "r7",
+   "level": 0,
+   "type": "terrace",
+   "name": "Šoninė terasa",
+   "pts": [
+    [-300, 0],
+    [0, 0],
+    [0, 1100],
+    [-300, 1100]
+   ],
+   "outdoor": true
+  }
+ ],
+ "openings": [
+  {
+   "id": "o1",
+   "level": 0,
+   "kind": "door",
+   "type": "ext-classic",
+   "x": 0,
+   "y": 1250,
+   "w": 100,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [0, 1400],
+    [0, 1100]
+   ]
+  },
+  {
+   "id": "o2",
+   "level": 0,
+   "kind": "door",
+   "type": "opening",
+   "x": 125,
+   "y": 1100,
+   "w": 120,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [600, 1100],
+    [0, 1100]
+   ]
+  },
+  {
+   "id": "o3",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 250,
+   "y": 1250,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [250, 1100],
+    [250, 1400]
+   ]
+  },
+  {
+   "id": "o4",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 125,
+   "y": 1400,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [250, 1400],
+    [0, 1400]
+   ]
+  },
+  {
+   "id": "o5",
+   "level": 0,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 300,
+   "y": 0,
+   "w": 500,
+   "h": 250,
+   "sill": 0,
+   "gable": true,
+   "wall": [
+    [0, 0],
+    [600, 0]
+   ]
+  },
+  {
+   "id": "o6",
+   "level": 0,
+   "kind": "window",
+   "style": "hst",
+   "x": 0,
+   "y": 350,
+   "w": 300,
+   "h": 230,
+   "sill": 0,
+   "wall": [
+    [0, 1100],
+    [0, 0]
+   ]
+  },
+  {
+   "id": "o7",
+   "level": 0,
+   "kind": "window",
+   "style": "hst",
+   "x": 0,
+   "y": 800,
+   "w": 300,
+   "h": 230,
+   "sill": 0,
+   "wall": [
+    [0, 1100],
+    [0, 0]
+   ]
+  },
+  {
+   "id": "o8",
+   "level": 0,
+   "kind": "window",
+   "style": "band",
+   "x": 600,
+   "y": 350,
+   "w": 300,
+   "h": 60,
+   "sill": 160,
+   "wall": [
+    [600, 0],
+    [600, 1100]
+   ]
+  },
+  {
+   "id": "o9",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 300,
+   "y": 1800,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [600, 1800],
+    [0, 1800]
+   ]
+  },
+  {
+   "id": "o10",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 600,
+   "y": 1250,
+   "w": 60,
+   "h": 90,
+   "sill": 140,
+   "wall": [
+    [600, 1100],
+    [600, 1400]
+   ]
+  },
+  {
+   "id": "o11",
+   "level": 1,
+   "kind": "window",
+   "style": "gable-glass",
+   "x": 300,
+   "y": 0,
+   "w": 500,
+   "h": 300,
+   "sill": 0,
+   "gable": true,
+   "triangle": true,
+   "note": "trikampė vitrina virš 1 a. vitrinos iki kraigo",
+   "wall": [
+    [0, 0],
+    [600, 0]
+   ]
+  },
+  {
+   "id": "o12",
+   "level": 1,
+   "kind": "window",
+   "style": "triple",
+   "x": 300,
+   "y": 1800,
+   "w": 240,
+   "h": 150,
+   "sill": 60,
+   "gable": true,
+   "wall": [
+    [600, 1800],
+    [0, 1800]
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "s1",
+   "level": 0,
+   "cat": "stairs-straight",
+   "x": 550,
+   "y": 900,
+   "rot": 0,
+   "w": 90,
+   "d": 380,
+   "note": "laiptai palei sieną į antresolę"
+  }
+ ],
+ "roof": {
+  "type": "barn",
+  "pitch": 45,
+  "overhang": 0,
+  "ridge": "y",
+  "cover": "roof-seam-black"
+ },
+ "features": [
+  {
+   "id": "f1",
+   "kind": "double-height",
+   "room": "Svetainė-virtuvė (iki kraigo)",
+   "ceilH": 580,
+   "followsRoof": true
+  },
+  {
+   "id": "f2",
+   "kind": "gallery",
+   "room": "Antresolė (miegamoji)",
+   "len": 600
+  },
+  {
+   "id": "f3",
+   "kind": "gable-glazing",
+   "wall": "north",
+   "triangle": true,
+   "w": 500,
+   "toRidge": true
+  },
+  {
+   "id": "f4",
+   "kind": "roof-to-wall-cladding",
+   "cover": "roof-seam-black"
+  },
+  {
+   "id": "f5",
+   "kind": "pergola",
+   "wall": "west",
+   "x": -150,
+   "y": 550,
+   "w": 1100,
+   "depth": 300
+  },
+  {
+   "id": "f6",
+   "kind": "skylight",
+   "level": 1,
+   "x": 150,
+   "y": 1450,
+   "w": 78,
+   "h": 118,
+   "room": "Antresolė (miegamoji)",
+   "slope": "west"
+  }
+ ],
+ "site": {
+  "w": 3000,
+  "d": 3500
+ },
+ "count": {
+  "levels": 2,
+  "rooms": 7,
+  "openings": 12,
+  "stairs": 1,
+  "roofParts": 1,
+  "features": 6
+ }
+}

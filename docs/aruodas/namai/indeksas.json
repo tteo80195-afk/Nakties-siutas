@@ -128,5 +128,135 @@
    "roofParts": 1,
    "features": 6
   }
+ },
+ {
+  "id": "11-T-erkeris-balkonas",
+  "name": "T formos dviaukštis: trapecinis erkeris per abu aukštus, balkonas ant kolonų virš įėjimo",
+  "type": "T planas su erkeriu ir balkonu",
+  "count": {
+   "levels": 2,
+   "rooms": 11,
+   "openings": 25,
+   "stairs": 1,
+   "roofParts": 2,
+   "features": 3
+  }
+ },
+ {
+  "id": "12-U-atriumas",
+  "name": "U formos vienaaukštis aplink vidinį kiemą: įstiklinta galerija, aukštesnė svetainė (3,6 m)",
+  "type": "U planas su vidiniu kiemu",
+  "count": {
+   "levels": 1,
+   "rooms": 11,
+   "openings": 24,
+   "stairs": 0,
+   "roofParts": 2,
+   "features": 4
+  }
+ },
+ {
+  "id": "13-bokstelis-apvali",
+  "name": "Dviaukštis su apvaliu laiptų bokšteliu kampe ir pusapvaliu erkeriu svetainėje",
+  "type": "apvalios sienos ir bokštelis",
+  "count": {
+   "levels": 2,
+   "rooms": 11,
+   "openings": 17,
+   "stairs": 1,
+   "roofParts": 2,
+   "features": 4
+  }
+ },
+ {
+  "id": "14-mansardinis-rusio-garazas",
+  "name": "Namas su laužtiniu mansardiniu stogu ir garažu rūsyje (nuovaža 15 %)",
+  "type": "mansardinis stogas ir garažas rūsyje",
+  "count": {
+   "levels": 3,
+   "rooms": 14,
+   "openings": 22,
+   "stairs": 2,
+   "roofParts": 1,
+   "features": 7
+  }
+ },
+ {
+  "id": "15-barnhouse-antresole",
+  "name": "Barnhouse 6 × 18 m: atvira erdvė iki kraigo, miegamoji antresolė, įstiklintas frontonas",
+  "type": "barnhouse su antresole",
+  "count": {
+   "levels": 2,
+   "rooms": 7,
+   "openings": 12,
+   "stairs": 1,
+   "roofParts": 1,
+   "features": 6
+  }
+ },
+ {
+  "id": "16-miesto-3a",
+  "name": "Trijų aukštų miesto namas tarp kaimynų: 5,4 × 12 m, stogo terasa, iškištas erkeris 2–3 a.",
+  "type": "vidurinis blokuotas 3 aukštų",
+  "count": {
+   "levels": 3,
+   "rooms": 12,
+   "openings": 17,
+   "stairs": 2,
+   "roofParts": 1,
+   "features": 5
+  }
+ },
+ {
+  "id": "17-Z-vienslaiciai",
+  "name": "Z formos vienaaukštis iš trijų tūrių: priešingų krypčių vienšlaičiai stogai, viršutinių langų juosta",
+  "type": "Z planas su vienšlaičiais stogais",
+  "count": {
+   "levels": 1,
+   "rooms": 10,
+   "openings": 19,
+   "stairs": 0,
+   "roofParts": 3,
+   "features": 3
+  }
+ },
+ {
+  "id": "18-A-formos",
+  "name": "A formos namelis: stogas nuo žemės iki kraigo (60°), miegamoji antresolė, balkonas frontone",
+  "type": "A formos namas",
+  "count": {
+   "levels": 2,
+   "rooms": 6,
+   "openings": 9,
+   "stairs": 1,
+   "roofParts": 1,
+   "features": 4
+  }
+ },
+ {
+  "id": "19-ziemos-sodas-astuonkampis",
+  "name": "Vienaaukštis su aštuonkampiu valgomuoju, žiemos sodu ir stogine dviem automobiliams",
+  "type": "žiemos sodas ir daugiakampiai kambariai",
+  "count": {
+   "levels": 1,
+   "rooms": 9,
+   "openings": 20,
+   "stairs": 0,
+   "roofParts": 3,
+   "features": 4
+  }
+ },
+ {
+  "id": "20-murinis-priestatai",
+  "name": "Senas mūrinis namas su vėlesniais priestatais: pusrūsis, aukštas cokolis, lauko laiptai, skirtingi lubų aukščiai",
+  "type": "senas mūrinis su priestatais",
+  "count": {
+   "levels": 3,
+   "rooms": 12,
+   "openings": 23,
+   "stairs": 2,
+   "roofParts": 3,
+   "features": 8
+  }
  }
 ]

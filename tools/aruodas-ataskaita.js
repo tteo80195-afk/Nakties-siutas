@@ -1,0 +1,69 @@
+/* ARUODO KOPIJUOTOJAS: suvestinė iš docs/aruodas/rezultatai/<id>.json (tools/aruodas-kopija.js) ir specifikacijų.
+   Rašo docs/aruodas/rezultatai.json (matuokliui / Kokybei), rezultatai.md (lentelė) ir spragos.md (spragos pagal svorį, kas taiso).
+   Paleidimas: node tools/aruodas-ataskaita.js */
+const fs = require('fs'), path = require('path');
+const DIR = path.join(__dirname, '..', 'docs', 'aruodas');
+const idx = JSON.parse(fs.readFileSync(path.join(DIR, 'namai', 'indeksas.json'), 'utf8'));
+/* Ypatybės, kurių paleidiklis per sąsają nebando: įvertinimas peržiūrėjus sąsają ir kodą (status „nebandyta“, jei valdiklis yra; „neimanoma“ – jei nėra). */
+const STATIC = {
+  'split-level': { skip: true }, 'garage-floor': { skip: true }, 'double-height': { skip: true }, 'diagonal-wall': { skip: true }, 'mirror': { skip: true }, 'two-entrances': { skip: true }, 'two-stairs': { skip: true }, 'unfinished-attic': { skip: true }, 'veranda-open': { skip: true },
+  'valley': { status: 'nebandyta', why: 'sąlajos susidaro pačios iš dviejų stogų – tikrinama per „roof-part“', owner: 'IŠORĖ' },
+  'ramp': { status: 'nebandyta', why: 'įrankis „Nuovaža“ yra (į rūsį); įvažai į 95 cm nuleistą garažą – nebandyta', owner: 'P' },
+  'gallery': { status: 'nebandyta', why: 'kambario tipas „Antresolė (galerija)“ yra – tikrinama per kambarį; turėklo tipo ir atviros pusės pasirinkimo nebandžiau', owner: 'P' },
+  'chimney': { status: 'nebandyta', why: 'židinys yra baldų kataloge; kaminas per visą aukštį kaip konstrukcija – valdiklio plane neradau', owner: 'IŠORĖ' },
+  'stove': { status: 'nebandyta', why: 'krosnelė-židinys yra kataloge (60 × 50); mūrinė krosnis 100 × 120 su kaminu – tokio daikto nėra', owner: 'IŠORĖ' },
+  'cantilever': { status: 'neimanoma', why: 'apsaugos leidžia iškišti viršutinį aukštą iki 1,5 m (N.Apsaugos.LIM.cantilever); 2,5 m konsolė perkeliama / atmetama', owner: 'P' },
+  'roof-terrace': { status: 'nebandyta', why: 'Išorė → „Terasa ant stogo“ yra atviroms žemesnio aukšto dalims; gylio / turėklo aukščio nustatymo nebandžiau', owner: 'IŠORĖ' },
+  'walkout-basement': { status: 'neimanoma', why: 'reljefas prie namo išlyginamas iki aikštelės: žemė prie sienos nepakyla aukščiau ~−15 cm nuo 1 a. grindų, programa pati nukasa ir stato atraminę sienelę (BAIGTA I – nėra)', owner: 'P' },
+  'retaining-wall': { status: 'nebandyta', why: 'atraminės sienelės kuriamos automatiškai pagal reljefą; rankinio brėžimo konkrečioje vietoje nebandžiau', owner: 'P' },
+  'no-windows-below-grade': { status: 'nebandyta', why: 'priklauso nuo „walkout-basement“ – kol žemės prie sienos palikti negalima, nėra ką tikrinti', owner: 'P' },
+  'half-hip': { status: 'nebandyta', why: 'stogo kraštinės režimas „Pusvalmis“ yra (Išorė → Stogas → kraštinė); per sąsają nebandžiau', owner: 'IŠORĖ' },
+  'wood-trim': { status: 'nebandyta', why: 'kampų lentos ir apvadai mediniam fasadui dedami automatiškai; langinių valdiklio neradau', owner: 'IŠORĖ' },
+  'neighbor-volume': { status: 'nebandyta', why: 'kaimyno tūris atsiranda pažymėjus bendrą sieną – tikrinama per „party-wall“', owner: 'P' },
+  'party-wall-internal': { status: 'neimanoma', why: '„Bendra siena su kaimynu“ žymima tik išorinei sienai; vidinė 25 cm priešgaisrinė siena tarp dviejų butų (be angų, atskiri butai) – tokios sąvokos nėra', owner: 'P' },
+  'french-balcony': { owner: 'IŠORĖ' }, 'balcony': { owner: 'IŠORĖ' }, 'bay': { owner: 'IŠORĖ' }, 'porch': { owner: 'IŠORĖ' }, 'skylight': { owner: 'IŠORĖ' }, 'dormer': { owner: 'IŠORĖ' }, 'corner-window': { owner: 'IŠORĖ' }, 'veranda-glazed': { owner: 'IŠORĖ' }, 'party-wall': { owner: 'P' },
+};
+const OWNER = { room: 'P', 'room-type': 'P', opening: 'P', stairs: 'P', level: 'P', knee: 'P', 'floor-level': 'P', 'ceil-height': 'P', roof: 'IŠORĖ', 'roof-part': 'IŠORĖ', 'roof-ends': 'IŠORĖ', 'roof-eave-height': 'IŠORĖ' };
+const out = { format: 'aruodas-rezultatai/1', generated: new Date().toISOString().slice(0, 16) + 'Z', houses: [] };
+const gaps = new Map();
+const gap = (key, title, owner, house, weight, ex) => { const g = gaps.get(key) || { key, title, owner, houses: new Set(), weight: 0, n: 0, ex: [] }; g.houses.add(house); g.weight += weight; g.n++; if (ex && g.ex.length < 4 && !g.ex.includes(ex)) g.ex.push(ex); gaps.set(key, g); };
+for (const h of idx) {
+  const spec = JSON.parse(fs.readFileSync(path.join(DIR, 'namai', h.id + '.json'), 'utf8'));
+  const rf = path.join(DIR, 'rezultatai', h.id + '.json');
+  if (!fs.existsSync(rf)) { out.houses.push({ id: h.id, name: spec.name, type: spec.type, status: 'nebandyta' }); continue; }
+  const R = JSON.parse(fs.readFileSync(rf, 'utf8')), items = R.items.slice();
+  // lauko zonos (terasos) ir ypatybės, kurių paleidiklis nebandė
+  spec.rooms.filter((r) => r.outdoor).forEach((r) => { if (!items.some((x) => x.kind === 'room' && x.id === r.id)) items.push({ kind: 'room', id: r.id, status: 'nebandyta', name: r.name, outdoor: true, why: r.onRoof ? 'terasa ant stogo / virš kito aukšto – braižoma Aplinkos zonų įrankiu tik žemės lygyje; nebandyta' : 'lauko zona (Aplinka → zonos įrankis) – paleidiklis dar nebraižo' }); });
+  spec.features.forEach((f) => { if (items.some((x) => x.id === f.id && x.kind === f.kind)) return; const s = STATIC[f.kind] || { status: 'nebandyta', why: 'paleidiklis šios ypatybės nebando' }; if (s.skip) return; items.push({ kind: f.kind, id: f.id, status: s.status || 'nebandyta', why: s.why, static: true }); });
+  const cnt = (s) => items.filter((x) => x.status === s).length;
+  const total = items.length, ok = cnt('ok'), inex = cnt('netikslu'), imp = cnt('neimanoma'), nb = cnt('nebandyta');
+  const impRooms = items.filter((x) => x.kind === 'room' && x.status === 'neimanoma').length;
+  const score = Math.round((100 * ok) / Math.max(1, total)), pen = Math.round((100 * (total - inex - imp - nb - 100 * impRooms)) / Math.max(1, total));
+  out.houses.push({ id: h.id, name: spec.name, type: spec.type, clicks: R.clicks, sec: R.sec, total, ok, netikslu: inex, neimanoma: imp, nebandyta: nb, neimanomiKambariai: impRooms, atitikimasProc: score, balasSuBauda: pen, offset: R.offset, items, driverErrors: R.errors, console: R.console, apsaugos: (R.project || {}).apsaugos });
+  for (const it of items) {
+    if (it.status === 'ok') continue;
+    const owner = (STATIC[it.kind] || {}).owner || OWNER[it.kind] || 'P';
+    const w = it.kind === 'room' && it.status === 'neimanoma' ? 100 : it.status === 'neimanoma' ? 3 : it.status === 'netikslu' ? 1 : 0.5;
+    const why = (it.why || it.note || '').replace(/\s+/g, ' ').replace(/„[^“]*“/g, '„…“').replace(/\d+([.,]\d+)?/g, '#').slice(0, 90);
+    const key = [it.kind, it.status, it.kind === 'opening' ? (it.typeOk === false ? 'tipas' : 'vieta/dydis') : '', why].join('|');
+    const title = `${it.kind}: ${it.status}${why ? ' – ' + (it.why || it.note || '').replace(/\s+/g, ' ').slice(0, 170) : ''}`;
+    gap(key, title, owner, h.id.slice(0, 2), w, `${h.id.slice(0, 2)} ${it.name || it.id}${it.want ? ': norėta ' + it.want + (it.got ? ', gauta ' + it.got : '') : ''}${it.devCm != null && it.status === 'netikslu' ? ' (nuokrypis ' + it.devCm + ' cm)' : ''}`);
+  }
+}
+fs.writeFileSync(path.join(DIR, 'rezultatai.json'), JSON.stringify(out, null, 1) + '\n');
+const done = out.houses.filter((h) => h.total);
+let md = `# Aruodo namų kopijavimas per sąsają – rezultatai\n\nSugeneruota ${out.generated} (\`node tools/aruodas-kopija.js\`, tada \`node tools/aruodas-ataskaita.js\`). Elementai: kambariai, angos, laiptai, aukštai, stogas ir jo dalys, ypatybės. „Atitikimas“ = tikslūs (±10 cm) elementai ÷ visi; „su bauda“ – atėmus netikslius, neįmanomus, nebandytus ir 100 už kiekvieną neįmanomą kambarį.\n\n| Namas | Tipas | Veiksmų | Elementų | Tikslūs | Netikslūs | Neįmanomi | iš jų kambarių | Nebandyta | Atitikimas | Su bauda |\n|---|---|---|---|---|---|---|---|---|---|---|\n`;
+for (const h of out.houses) md += h.total ? `| ${h.id} | ${h.type} | ${h.clicks} | ${h.total} | ${h.ok} | ${h.netikslu} | ${h.neimanoma} | ${h.neimanomiKambariai} | ${h.nebandyta} | ${h.atitikimasProc} % | ${h.balasSuBauda} % |\n` : `| ${h.id} | ${h.type} | – | – | – | – | – | – | – | nebandyta | – |\n`;
+if (done.length) { const S = (k) => done.reduce((s, h) => s + h[k], 0); md += `| **Iš viso (${done.length})** | | ${S('clicks')} | ${S('total')} | ${S('ok')} | ${S('netikslu')} | ${S('neimanoma')} | ${S('neimanomiKambariai')} | ${S('nebandyta')} | ${Math.round((100 * S('ok')) / S('total'))} % | |\n`; }
+md += '\n## Kas netikslu ar neįmanoma (pagal namą)\n';
+for (const h of done) { const bad = h.items.filter((x) => x.status !== 'ok'); md += `\n### ${h.id} – ${h.name}\n\nVeiksmų ${h.clicks}; tikslūs ${h.ok} / ${h.total}.` + (h.driverErrors && h.driverErrors.length ? ` Paleidiklio pastabos: ${h.driverErrors.slice(0, 4).map((e) => e.replace(/\s+/g, ' ').slice(0, 140)).join(' · ')}.` : '') + (h.apsaugos && h.apsaugos.length ? ` Programos įspėjimai pabaigoje: ${h.apsaugos.slice(0, 3).join(' · ')}.` : '') + '\n\n'; bad.forEach((x) => { md += `- **${x.status}** ${x.kind} ${x.name || x.id}${x.want ? ` – norėta ${x.want}${x.got ? ', gauta ' + x.got : ''}` : ''}${x.devCm != null && x.status === 'netikslu' ? ` (nuokrypis ${x.devCm} cm)` : ''}${x.why ? ' – ' + String(x.why).replace(/\s+/g, ' ').slice(0, 220) : ''}${x.note ? ' (' + String(x.note).replace(/\s+/g, ' ').slice(0, 160) + ')' : ''}\n`; }); }
+fs.writeFileSync(path.join(DIR, 'rezultatai.md'), md);
+// spragos
+const G = [...gaps.values()].sort((a, b) => b.weight - a.weight);
+let sp = `# Aruodo kopijavimo spragos – pagal svorį\n\nSugeneruota ${out.generated} iš ${done.length} namų (\`docs/aruodas/rezultatai.md\`). Svoris: neįmanomas kambarys = 100, kitas neįmanomas elementas = 3, netikslus = 1, nebandytas = 0,5 (kiekvienam atvejui). Kas taiso: **P** – planas / sienos / aukštai / laiptai, **IŠORĖ** – stogai / langai / fasadas / išorės elementai, **EKRANAS** – paspaudimų skaičius.\n\n| # | Svoris | Atvejų | Namai | Kas taiso | Spraga | Pavyzdžiai |\n|---|---|---|---|---|---|---|\n`;
+G.forEach((g, i) => { sp += `| ${i + 1} | ${g.weight % 1 ? g.weight.toFixed(1) : g.weight} | ${g.n} | ${[...g.houses].sort().join(', ')} | ${g.owner} | ${g.title.replace(/\|/g, '/')} | ${g.ex.join(' · ').replace(/\|/g, '/').slice(0, 330)} |\n`; });
+sp += `\n## EKRANAS – paspaudimų skaičius\n\n| Namas | Veiksmų | Elementų | Veiksmų vienam elementui |\n|---|---|---|---|\n`;
+for (const h of done) sp += `| ${h.id} | ${h.clicks} | ${h.total} | ${(h.clicks / Math.max(1, h.total - h.nebandyta)).toFixed(1)} |\n`;
+fs.writeFileSync(path.join(DIR, 'spragos-auto.md'), sp);
+console.log(md.split('\n').slice(4, 6 + out.houses.length + 1).join('\n'));
+console.log('spragų grupių', G.length);
