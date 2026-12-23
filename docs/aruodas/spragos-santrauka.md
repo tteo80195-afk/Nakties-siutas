@@ -2,6 +2,8 @@
 
 **Būsena 2026-12-23 20:47 UTC, programos kodas `e7c12d5c`** (`naktis-cedreo` su P, IŠORĖS ir EKRANO pataisomis iki 19:52). 20 sunkių tipinių namų (`docs/aruodas/namai/`) nukopijuoti per sąsają tikrais spustelėjimais ir laukų pildymu (`node tools/aruodas-kopija.js`, kadrai `docs/aruodas/kadrai/`).
 
+> **Papildymas 21:22 UTC (po P galutinio suliejimo, `naktis-cedreo` `0dfb638b`).** Visi 20 namų pakartoti ant galutinio kodo: **824 / 872 tikslūs (94 %), neįmanomi 14, netikslūs 5 – skaičiai nepasikeitė** (2 860 veiksmų). Savininkui pratęsus darbą, sukurta **10 naujų sunkesnių namų 21–30** (`docs/aruodas/namai/21…30`); 5 iš jų jau nukopijuoti: 21 trobelė su penkiais grindų lygiais – 45 / 45, 22 vidinis kiemas su mansardomis – 68 / 68, 23 kampai 30° / 60° ir šešiakampis – 34 / 35, 25 žemos pastogės – 51 / 53, 29 korpusas, pasuktas 15° – 38 / 38 (iš viso 236 / 240). Nauja: name 25 pastogės sienelė ir stoglangis žemesniame pastogės aukšte neįmanomi, kai virš jo yra dar vienas (palėpės) aukštas; name 23 keturšlaičio stogo kraigas virš plano su 30° siena susitraukia į 2 cm atkarpą. Namai 24, 26, 27, 28, 30 – kopijuojami. Pastaba: paleidiklis spustelėja tiksliai apskaičiuotame taške (1 cm tikslumu) – žmogui įstrižų sienų kampus tektų taisyti laukais, todėl veiksmų skaičius jam būtų didesnis.
+
 **Visi 20 namų: 2 881 veiksmas, 872 elementai – tikslūs (±10 cm) 824 (94 %; iš bandytų 843 – 98 %), netikslūs 5, neįmanomi 14, nebandyti 29. Neįmanomų kambarių – 0** (visi 241 kambariai ir lauko zonos nubraižyti tiksliai; tarp jų penkiakampiai su 45° siena, aštuonkampis, 12 kampų bokštelis, terasos ant garažo ir stogo). Namų, kuriuose viskas, kas bandyta, tikslu: **10 iš 20** (02, 03, 04, 05, 06, 07, 09, 10, 11, 19).
 
 | Ratas | Kodas | Tikslūs | Neįmanomi | Pastaba |

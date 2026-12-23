@@ -706,7 +706,7 @@ if (require.main === module) (async () => {
     const spec = JSON.parse(fs.readFileSync(path.join(DIR, 'namai', id + '.json'), 'utf8'));
     const t0 = Date.now(), H = await copyHouse(b, spec);
     H.sec = Math.round((Date.now() - t0) / 1000);
-    try { H.app = require('child_process').execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(); H.at = new Date().toISOString().slice(0, 16) + 'Z'; } catch (e) {}
+    try { H.app = require('child_process').execSync('git rev-parse --short $(git merge-base HEAD origin/naktis-cedreo)', { cwd: ROOT, shell: '/bin/bash' }).toString().trim(); H.at = new Date().toISOString().slice(0, 16) + 'Z'; } catch (e) {}
     const c = (s) => H.items.filter((x) => x.status === s).length;
     console.log(`${id}: veiksmų ${H.clicks}, ok ${c('ok')}, netikslu ${c('netikslu')}, neįmanoma ${c('neimanoma')}, nebandyta ${c('nebandyta')}; klaidų ${H.errors.length}; ${H.sec} s`);
     if (process.env.AK_V) { H.items.filter((x) => x.status !== 'ok').forEach((x) => console.log('   ', JSON.stringify(x).slice(0, 300))); H.errors.slice(0, 12).forEach((x) => console.log('   !', x.slice(0, 240))); }

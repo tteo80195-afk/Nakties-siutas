@@ -609,6 +609,29 @@
   "rooms": 15,
   "openings": 23,
   "items": 1,
+  "levels": [
+   {
+    "idx": 0,
+    "height": 280,
+    "dz": 0,
+    "rooms": 7
+   },
+   {
+    "idx": 1,
+    "height": 280,
+    "dz": 0,
+    "rooms": 8
+   }
+  ],
+  "top": 1,
+  "oddRooms": [
+   {
+    "level": 1,
+    "type": "void",
+    "name": "Tuštuma (antresolė)",
+    "n": 4
+   }
+  ],
   "roofs": 0,
   "roof": {
    "type": "shed",
@@ -620,23 +643,23 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "r2y554v9",
-  "r2": "rfngboxm",
-  "r3": "rbfiwj1y",
-  "r4": "rbez3kar",
-  "r5": "r5dug90h",
-  "r6": "r1fxtmqa",
-  "r7": "r5hf0wqj",
-  "r8": "ryaw4qkr",
-  "r9": "rhg1s50x",
-  "r10": "r9mviqo4",
-  "r11": "rprj4x69",
-  "r12": "rn3jg5ky",
-  "r13": "rzeez86d",
-  "r14": "ramu301n",
-  "r15": "r2og7dod"
+  "r1": "rvn02px0",
+  "r2": "r0915azu",
+  "r3": "rfvf93fn",
+  "r4": "r9dze8zz",
+  "r5": "rd6v123t",
+  "r6": "rkydvw43",
+  "r7": "riqg4h7i",
+  "r8": "rvnlfmfr",
+  "r9": "rirsa85w",
+  "r10": "rjfqkkuo",
+  "r11": "rwku3p5s",
+  "r12": "rcoubu2k",
+  "r13": "r3p5yi3v",
+  "r14": "r3w1oex9",
+  "r15": "ryvovi08"
  },
- "sec": 164,
- "app": "e7c12d5c",
- "at": "2026-12-23T20:14Z"
+ "sec": 187,
+ "app": "0dfb638b",
+ "at": "2026-12-23T21:01Z"
 }
