@@ -170,7 +170,8 @@
     // 4. praėjimai ≥ 80 cm
     const low = L.filter((o) => o.z < 60 && o.dm.h > 15 && !isCurtain(o.c));
     for (const r of rooms) {
-      const roomDoors = DI.filter((d) => d.pts.some((q) => G.inPoly(q, r.pts)));
+      // garažo vartai – automobilio stovėjimo vieta, ne praėjimas (S23): į praėjimų / priėjimo patikrą neįtraukiami
+      const roomDoors = DI.filter((d) => d.pts.some((q) => G.inPoly(q, r.pts)) && !(r.type === 'garage' && /garage/.test(((N.DOOR_TYPES || {})[(d.x.o || d.x).type] || {}).style || '')));
       if (!roomDoors.length) continue;
       const bb = G.bbox ? G.bbox(r.pts) : null;
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
