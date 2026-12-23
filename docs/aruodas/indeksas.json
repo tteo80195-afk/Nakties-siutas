@@ -258,5 +258,213 @@
    "roofParts": 3,
    "features": 8
   }
+ },
+ {
+  "id": "21-trobele-priestatai",
+  "name": "Sena trobelė su trimis priestatais skirtinguose lygiuose: priemenė, kamara, malkinė, verandėlė, žema pastogė",
+  "type": "sena trobelė su priestatais skirtingų lygių",
+  "count": {
+   "levels": 2,
+   "rooms": 9,
+   "openings": 20,
+   "stairs": 1,
+   "roofParts": 4,
+   "features": 4
+  }
+ },
+ {
+  "id": "22-kiemas-mansardos",
+  "name": "Namas uždaru žiedu aplink vidinį kiemą 5 × 5 m, mansarda virš šiaurinio ir rytinio sparnų, dveji laiptai",
+  "type": "namas su vidiniu kiemu ir mansardomis",
+  "count": {
+   "levels": 2,
+   "rooms": 19,
+   "openings": 37,
+   "stairs": 2,
+   "roofParts": 4,
+   "features": 4
+  }
+ },
+ {
+  "id": "23-kampai-30-60",
+  "name": "Vienaaukštis su 30° įstriža siena per 6 m, trikampiu žiemos sodu (60°) ir taisyklingu šešiakampiu valgomuoju",
+  "type": "nestandartiniai kampai 30°/60°",
+  "count": {
+   "levels": 1,
+   "rooms": 7,
+   "openings": 24,
+   "stairs": 0,
+   "roofParts": 3,
+   "features": 1
+  }
+ },
+ {
+  "id": "24-laiptu-rusys",
+  "name": "Keturių lygių namas su keturiomis laiptų rūšimis: tiesūs į rūsį, U ir L į antrą aukštą, sraigtiniai į mansardą",
+  "type": "kelios laiptų rūšys",
+  "count": {
+   "levels": 4,
+   "rooms": 20,
+   "openings": 37,
+   "stairs": 4,
+   "roofParts": 1,
+   "features": 3
+  }
+ },
+ {
+  "id": "25-zemos-pastoges",
+  "name": "Pusantro aukšto namas: pastogė 220 cm su 50 cm sienele, 120 cm pločio pašlaitės, miegamoji palėpė virš jos",
+  "type": "žemi pastogių kambariai",
+  "count": {
+   "levels": 3,
+   "rooms": 15,
+   "openings": 24,
+   "stairs": 2,
+   "roofParts": 1,
+   "features": 4
+  }
+ },
+ {
+  "id": "26-garazas-antresole",
+  "name": "Namas su 7 × 9 m garažu-dirbtuvėmis per du aukštus: antresolė virš galinės pusės, 3 m aukščio vartai",
+  "type": "garažas su antresole",
+  "count": {
+   "levels": 2,
+   "rooms": 10,
+   "openings": 23,
+   "stairs": 2,
+   "roofParts": 1,
+   "features": 3
+  }
+ },
+ {
+  "id": "27-terasos-lygiai",
+  "name": "Pakopinis trijų aukštų namas: žemutinė terasa (−60), terasa prie svetainės, terasa ant garažo ir viršutinė terasa 3 aukšte",
+  "type": "terasos skirtinguose lygiuose",
+  "count": {
+   "levels": 3,
+   "rooms": 18,
+   "openings": 32,
+   "stairs": 2,
+   "roofParts": 1,
+   "features": 1
+  }
+ },
+ {
+  "id": "28-tvartas-rekonstruotas",
+  "name": "Rekonstruotas tvartas 8 × 24 m: dvigubo aukščio salė viduryje, dvi antresolės, sujungtos 1 m pločio tilteliu, arkiniai vartų langai",
+  "type": "rekonstruotas tvartas",
+  "count": {
+   "levels": 2,
+   "rooms": 21,
+   "openings": 34,
+   "stairs": 2,
+   "roofParts": 1,
+   "features": 8
+  }
+ },
+ {
+  "id": "29-du-turiai-15",
+  "name": "Du vienaaukščiai tūriai: miegamųjų korpusas pasuktas 15°, sujungtas pleišto formos įstiklinta jungtimi",
+  "type": "tūris pasuktas 15° (nė vienos stačios sąsajos)",
+  "count": {
+   "levels": 1,
+   "rooms": 10,
+   "openings": 24,
+   "stairs": 0,
+   "roofParts": 3,
+   "features": 1
+  }
+ },
+ {
+  "id": "30-dvarelis-portikas",
+  "name": "Dvaro tipo namas: simetriškas 18 × 10 m planas, portikas su 4 kolonomis, šiaurinis rizalitas, mezoninas tik virš centro",
+  "type": "dvarelis su portiku ir mezoninu",
+  "count": {
+   "levels": 2,
+   "rooms": 13,
+   "openings": 34,
+   "stairs": 1,
+   "roofParts": 2,
+   "features": 4
+  }
+ },
+ {
+  "id": "31-mazos-patalpos",
+  "name": "Senas namas su labai mažomis patalpomis: WC 80 × 110, podėlis 60 × 110, tambūras 110 × 110, 70 cm pločio 9 m koridorius",
+  "type": "labai mažos ir siauros patalpos",
+  "count": {
+   "levels": 1,
+   "rooms": 12,
+   "openings": 22,
+   "stairs": 0,
+   "roofParts": 1,
+   "features": 0
+  }
+ },
+ {
+  "id": "32-didziosios-erdves",
+  "name": "Loftas buvusiame ceche: viena 14 × 13 m (182 m²) erdvė, garažas 4 automobiliams 104 m², 18 m ilgio sandėlis, lubos 4 m",
+  "type": "labai dideli kambariai",
+  "count": {
+   "levels": 1,
+   "rooms": 4,
+   "openings": 14,
+   "stairs": 0,
+   "roofParts": 1,
+   "features": 0
+  }
+ },
+ {
+  "id": "33-sala-pravaziavimas-pirtis",
+  "name": "Loftas su vonios „sala“ viduryje, pravažiavimas po antru aukštu (4 m tarpas be 1 a. kambario) ir atskiras pirties pastatas už 6 m",
+  "type": "kambarys kambaryje, pravažiavimas, atskiras pastatas",
+  "count": {
+   "levels": 2,
+   "rooms": 9,
+   "openings": 23,
+   "stairs": 1,
+   "roofParts": 2,
+   "features": 0
+  }
+ },
+ {
+  "id": "34-zemos-lubos-195",
+  "name": "Sena trobelė: 1 a. lubos 195 cm, pastogė 185 cm, durys 170 cm aukščio",
+  "type": "lubos žemesnės nei 2 m",
+  "count": {
+   "levels": 2,
+   "rooms": 5,
+   "openings": 10,
+   "stairs": 1,
+   "roofParts": 1,
+   "features": 0
+  }
+ },
+ {
+  "id": "35-bokstas-7-lygiai",
+  "name": "Vandens bokštas, perdarytas į namą: 2 rūsio lygiai ir 5 aukštai po vieną 6 × 6 m kambarį, viršutinio lubos 5 m",
+  "type": "7 lygiai, du rūsiai, 5 m lubos",
+  "count": {
+   "levels": 7,
+   "rooms": 7,
+   "openings": 17,
+   "stairs": 6,
+   "roofParts": 1,
+   "features": 0
+  }
+ },
+ {
+  "id": "36-ribos-ilgi-siauri-smailus",
+  "name": "Ribiniai kambariai: 24 m koridorius, 55 cm pločio sandėliukas, 9 × 1 m sandėlis, 10° smailus trikampis, 12 kampų kambarys, 2 a. kambarys ant kolonų, rūsys po kiemu",
+  "type": "ribinės kambarių proporcijos ir padėtys",
+  "count": {
+   "levels": 3,
+   "rooms": 12,
+   "openings": 17,
+   "stairs": 1,
+   "roofParts": 2,
+   "features": 0
+  }
  }
 ]
