@@ -1025,7 +1025,6 @@
     return (m.exposed || []).some((e) => (li == null || e.level === li) && !e.ground && e.rects.some((x) => near(x.pts)));
   }
 
-  /** Slėniai tarp skirtingų stačiakampių / stogų, matomumas, plotai. */
   /** Sujungia vienoje tiesėje (±1,5 cm, tas pats aukštis) esančius persidengiančius ar besiliečiančius (≤ 3 cm) atkarpų segmentus. */
   function mergeCollinear(list) {
     const L2 = list.map((l) => Object.assign({}, l, { a: l.a.slice(), b: l.b.slice() }));
@@ -1046,6 +1045,7 @@
     }
     return L2;
   }
+  /** Slėniai tarp skirtingų stačiakampių / stogų, matomumas, plotai. */
   function finishModel(roofs) {
     const F = [];
     roofs.forEach((rf) => (rf.faces || []).forEach((f) => { f.P2 = f.pts.map((q) => [q[0], q[1]]); F.push(f); }));
