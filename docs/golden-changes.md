@@ -5,39 +5,39 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 591 044 € (**+24,07 %**; šablonų pokytis +17,81 % … +38,52 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 18,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 758 933 € (**+26,49 %**; šablonų pokytis +20,01 % … +41,94 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,2 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 322 038 | +25,06 % | 17,8 % |
-| barn-15 | 248 894 | 295 826 | +18,86 % | 15,6 % |
-| barn-90 | 195 642 | 231 796 | +18,48 % | 12,8 % |
-| cabin-40 | 122 224 | 150 035 | +22,75 % | 15,8 % |
-| drugelis-110 | 206 824 | 249 241 | +20,51 % | 15,1 % |
-| dviaukstis-180 | 292 600 | 372 707 | +27,38 % | 22,9 % |
-| dviaukstis-terasa | 249 009 | 303 481 | +21,88 % | 16,1 % |
-| dvibutis | 327 747 | 400 040 | +22,06 % | 16,5 % |
-| erdvus-120 | 218 822 | 268 376 | +22,65 % | 19,2 % |
-| jaukus-80 | 158 862 | 197 518 | +24,33 % | 20,4 % |
-| keturslaitis-140 | 241 578 | 304 308 | +25,97 % | 18,0 % |
-| klasika-mansarda | 248 898 | 293 219 | +17,81 % | 21,3 % |
-| kompaktiskas-110 | 187 515 | 230 338 | +22,84 % | 18,8 % |
-| kubas-160 | 279 994 | 332 121 | +18,62 % | 18,5 % |
-| l-150 | 245 908 | 307 287 | +24,96 % | 18,5 % |
-| mansarda-130 | 243 807 | 292 803 | +20,10 % | 23,0 % |
-| miesto-3 | 252 416 | 307 369 | +21,77 % | 21,5 % |
-| mini-barn-60 | 151 209 | 192 938 | +27,60 % | 13,8 % |
-| pusantro-160 | 276 411 | 330 480 | +19,56 % | 23,4 % |
-| seimos-100 | 180 689 | 227 173 | +25,73 % | 19,4 % |
-| skandinaviskas-120 | 225 792 | 282 018 | +24,90 % | 13,1 % |
-| sodyba-pirtis | 214 193 | 265 744 | +24,07 % | 13,0 % |
-| su-garazu-120 | 193 824 | 248 198 | +28,05 % | 20,0 % |
-| su-garazu-180 | 306 709 | 401 786 | +31,00 % | 23,7 % |
-| su-kabinetu-garazu | 328 477 | 454 995 | +38,52 % | 22,3 % |
-| su-rusiu | 305 044 | 366 691 | +20,21 % | 18,4 % |
-| vienslaitis-100 | 185 833 | 226 281 | +21,77 % | 19,8 % |
-| vila-220 | 388 237 | 498 032 | +28,28 % | 20,2 % |
-| zalias-130 | 189 753 | 238 203 | +25,53 % | 13,0 % |
+| atriumas-170 | 257 501 | 328 618 | +27,62 % | 19,8 % |
+| barn-15 | 248 894 | 301 098 | +20,97 % | 17,4 % |
+| barn-90 | 195 642 | 235 643 | +20,45 % | 14,4 % |
+| cabin-40 | 122 224 | 152 458 | +24,74 % | 17,4 % |
+| drugelis-110 | 206 824 | 252 930 | +22,29 % | 16,7 % |
+| dviaukstis-180 | 292 600 | 382 053 | +30,57 % | 25,1 % |
+| dviaukstis-terasa | 249 009 | 310 199 | +24,57 % | 18,2 % |
+| dvibutis | 327 747 | 408 983 | +24,79 % | 18,5 % |
+| erdvus-120 | 218 822 | 272 524 | +24,54 % | 20,9 % |
+| jaukus-80 | 158 862 | 200 865 | +26,44 % | 22,1 % |
+| keturslaitis-140 | 241 578 | 308 976 | +27,90 % | 19,7 % |
+| klasika-mansarda | 248 898 | 298 711 | +20,01 % | 22,9 % |
+| kompaktiskas-110 | 187 515 | 235 386 | +25,53 % | 20,7 % |
+| kubas-160 | 279 994 | 338 142 | +20,77 % | 20,0 % |
+| l-150 | 245 908 | 312 479 | +27,07 % | 20,2 % |
+| mansarda-130 | 243 807 | 297 894 | +22,18 % | 24,6 % |
+| miesto-3 | 252 416 | 314 691 | +24,67 % | 23,4 % |
+| mini-barn-60 | 151 209 | 196 215 | +29,76 % | 15,6 % |
+| pusantro-160 | 276 411 | 338 738 | +22,55 % | 25,5 % |
+| seimos-100 | 180 689 | 231 050 | +27,87 % | 21,1 % |
+| skandinaviskas-120 | 225 792 | 286 665 | +26,96 % | 14,9 % |
+| sodyba-pirtis | 214 193 | 270 419 | +26,25 % | 14,7 % |
+| su-garazu-120 | 193 824 | 253 877 | +30,98 % | 22,2 % |
+| su-garazu-180 | 306 709 | 409 639 | +33,56 % | 25,7 % |
+| su-kabinetu-garazu | 328 477 | 466 232 | +41,94 % | 24,6 % |
+| su-rusiu | 305 044 | 372 715 | +22,18 % | 20,1 % |
+| vienslaitis-100 | 185 833 | 229 803 | +23,66 % | 21,4 % |
+| vila-220 | 388 237 | 509 340 | +31,19 % | 22,2 % |
+| zalias-130 | 189 753 | 242 592 | +27,85 % | 14,6 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
