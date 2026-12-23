@@ -83,7 +83,7 @@
     // atšokusi šviesa: lubos ir apatinės pusės gauna šiltą atšvaitą proporcingai saulei; viršutinės – blankesnę kambario šviesą
     const sunK = clamp(b.sunI / 2.8, 0, 1) * day;
     // atšokusi šviesa – kambario grindų spalvos atspalvis (≤ 30 %, kad lubos neparuduotų), stiprumas pagal saulę
-    const bc = g.floorC ? BOUNCE.clone().lerp(g.floorC, 0.3) : BOUNCE;
+    const bc = g.floorC ? BOUNCE.clone().lerp(g.floorC, 0.15) : BOUNCE; // 0,3 → 0,15: balta santechnika iš apačios nebe smėlio spalvos (kritika 2125 S7)
     const gC = b.hemiG.clone().lerp(bc.clone().multiplyScalar(0.55 + 0.9 * sunK * q.bounce), k);
     const sC = b.hemiS.clone().lerp(CEIL_DIM.clone().multiplyScalar(0.75 + 0.25 * day), k * 0.8);
     this.hemi.color.copy(sC); this.hemi.groundColor.copy(gC);
@@ -731,7 +731,7 @@ void main() {
     }
     return part === 'item' && m.roughness <= 0.15 && !m.roughnessMap;
   };
-  N.GV = Object.assign(N.GV || {}, { atspindys: (m) => { if (m) { m.userData.atspindys = true; if (!m.userData.gvBox) gvBoxPatch(m); } return m; } });
+  N.GV = Object.assign(N.GV || {}, { box: BOX, atspindys: (m) => { if (m) { m.userData.atspindys = true; if (!m.userData.gvBox) gvBoxPatch(m); } return m; } });
   // dėžė ir zondo vieta – kai aplinka yra šio kambario zondas
   { const pe = P._probeEnv; if (typeof pe === 'function') P._probeEnv = function () {
     const r = pe.apply(this, arguments);
@@ -861,7 +861,7 @@ void main() {
     if (sa <= 0) { L.intensity = 0; this.dirty = true; return; }
     L.position.set(sx / sa, z0 - 0.06, sz / sa); // po grindų paviršiumi: grindų neapšviečia (jokio karšto taško), tik sienas, baldus, lubas iš apačios
     const fc = g.floorC || new T.Color('#c9a27a');
-    L.color.copy(fc).lerp(new T.Color('#ffffff'), 0.35).multiply(this.sun.color);
+    L.color.copy(fc).lerp(new T.Color('#ffffff'), 0.55).multiply(this.sun.color); // šiltas, bet ne smėlio (S7)
     L.intensity = Math.min(6, 2.2 * sa) * clamp(this.sun.intensity / 6, 0, 1.4) * day;
     this.dirty = true;
   };
