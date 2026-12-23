@@ -40,7 +40,7 @@ const PROBE = () => {
   await pg.evaluate(() => { const t = setInterval(() => { const v = N.App && N.App.v3; if (v && !v._krS) { v._krS = 1; v._renderMain = () => {}; } }, 20); void t; });
   for (const k of ['03', '17', '18', '15']) {
     const f = fs.readdirSync(dir).find((x) => x.startsWith(k + '-')), H = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-    await L.openTpl(pg, 'seimos-100'); await pg.evaluate(BUILD, H); await pg.waitForTimeout(3000);
+    await L.openTpl(pg, 'seimos-100'); await pg.evaluate(BUILD, H); await pg.waitForTimeout(2500); await pg.evaluate(async () => { for (let k = 0; k < 120 && (N.App.v3._busy || N.App.v3._compiling); k++) await new Promise((r) => setTimeout(r, 100)); await new Promise((r) => setTimeout(r, 800)); });
     const r = await pg.evaluate(PROBE);
     if (k === '15') R.chk(r.bad.length <= 1, `${k}: viršutiniai langai matomi (barnhouse 500×300 apkirptas pagal šlaitą; neįskaitant spindulių per apkirptą dalį)`, 'X', r.bad.join('; '));
     if (k === '03') R.chk(r.gw === 0, `03: palėpės langelis savaime nededamas (frontonuose yra tikri langai; gableWindows ${r.gw})`, 'X');
