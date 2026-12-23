@@ -53,6 +53,9 @@ const circleOf = (pts) => { if (pts.length < 12) return null; const cx = pts.red
 const isRect = (pts) => pts.length === 4 && pts.every((a, i) => { const b = pts[(i + 1) % 4]; return a[0] === b[0] || a[1] === b[1]; });
 
 async function build(pg, S) {
+  /* aukštas cokolis: visų 1 a. kambarių floorZ vienodas ir ne 0 (FABLE-B ±0,00 – žemė) – programoje 1 a. grindys ±0,00, cokolis – „Cokolio aukštis“ (Išorė → Fasadas) */
+  { const g0 = S.kambariai.filter((r) => (r.lygis || 0) === 0 && !r.outdoor && r.floorZ != null), F = g0.length ? g0[0].floorZ : 0;
+    if (S._fable && F > 0 && g0.length === S.kambariai.filter((r) => (r.lygis || 0) === 0 && !r.outdoor).length && g0.every((r) => r.floorZ === F)) { S.cokolis = F; S.kambariai.forEach((r) => { if (r.floorZ != null) r.floorZ -= F; }); } }
   /* aukšta patalpa vieno aukšto name (P e37210c: aukšto aukštis iki 7 m): žmogus nustato aukšto aukštį = aukščiausios patalpos lubos, kitoms – žemesnės lubos */
   for (const A of S.aukstai || []) {
     const up = (S.aukstai || []).find((a) => a.lygis === (A.lygis || 0) + 1);
@@ -134,6 +137,13 @@ async function build(pg, S) {
       return n;
     }, () => pg.evaluate(([dz, dir]) => { const R = (N.App.p.site || {}).relief; return { ok: !!R && Math.abs(R.dz - dz) <= 10 && (dir == null || +R.dir === dir), why: R ? `reljefas ${R.key}, ${R.dz} cm, kryptis ${R.dir}` : 'reljefo nėra' }; }, [sl.dz, DIRS[sl.dir] == null ? null : DIRS[sl.dir]]));
   }
+  if (S.cokolis) await step(`Cokolis ${S.cokolis} cm (1 a. grindys virš žemės)`, async () => {
+    let n = 0; if (!(await pg.isVisible('#pb [data-act="czone"][data-z="plinth"]'))) { n += await click('#steps [data-step="ext"]', 800); if (await pg.isVisible('#pb [data-extab="fac"]')) n += await click('#pb [data-extab="fac"]', 600); }
+    if (!(await pg.isVisible(`#pb [data-act="cplh"][data-id="${S.cokolis}"]`)) && (await pg.isVisible('#pb [data-act="czone"][data-z="plinth"]'))) { const v = await pg.evaluate(() => { const o = [...document.querySelectorAll('#pb [data-act="czone"][data-z="plinth"] option')].find((x) => x.value && x.value !== 'same'); return o ? o.value : null; }); if (v) { await pg.selectOption('#pb [data-act="czone"][data-z="plinth"]', v); await pause(600); n++; } }
+    if (await pg.isVisible(`#pb [data-act="cplh"][data-id="${S.cokolis}"]`)) n += await click(`#pb [data-act="cplh"][data-id="${S.cokolis}"]`, 600);
+    n += await click('#steps [data-step="plan"]', 800); tool = null;
+    return n;
+  }, () => pg.evaluate((F) => { const ex = N.App.p.exterior || {}; return { ok: Math.abs((+ex.plinthH || 45) - F) <= 10, why: `cokolis ${ex.plinthH || 45} cm${[45, 60, 80, 100, 120].includes(F) ? '' : ' (programoje tik 45 / 60 / 80 / 100 / 120)'}` }; }, S.cokolis));
   const all = S.kambariai.flatMap((r) => r.kontur), bb = [Math.min(...all.map((q) => q[0])), Math.min(...all.map((q) => q[1])), Math.max(...all.map((q) => q[0])), Math.max(...all.map((q) => q[1]))];
   const levels = [...new Set(S.kambariai.map((r) => r.lygis || 0).concat((S.aukstai || []).map((a) => a.lygis || 0)))].sort((a, b) => (a < 0) - (b < 0) || Math.abs(a) - Math.abs(b)); /* 1 a., aukštesni, tada rūsys (žmogus pradeda nuo 1 aukšto) */
   for (const l of levels) {
