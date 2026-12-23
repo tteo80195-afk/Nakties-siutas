@@ -1109,7 +1109,7 @@
     const CUT_EXT = '#6b7079', CUT_INT = '#b3b7bd', SLAB = '#9ba0a8', CONC = '#8a8f97';
     const insT = struct === 'SIE-04' ? ext - 4 : Math.max(0, ext - 27);
     // perdangos
-    const stairsHoles = (li) => mergeIv(p.items.filter((it) => it.level === li && isStairs(it)).flatMap((it) => cutInterval(N.stairHoleOutline ? N.stairHoleOutline(it) : itemFoot(it), sec)));
+    const stairsHoles = (li) => mergeIv(p.items.filter((it) => it.level === li && isStairs(it) && !(N.stairPartial && N.stairPartial(it))).flatMap((it) => cutInterval(N.stairHoleOutline ? N.stairHoleOutline(it) : itemFoot(it), sec)));
     const slabOf = (li) => {
       const Lv = LVL(p, li), z0 = zOf(p, li);
       // ties išorinėmis sienomis plokštė tęsiasi iki sienos vidurio + t/2

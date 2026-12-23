@@ -53,7 +53,7 @@ const R = L.checker('isore-maksimumas');
     const p = N.App.p, G = N.G, rs = p.rooms.filter((r) => r.level === 0 && !N.isOutdoor(r)).sort((a, b) => G.absArea(b.pts) - G.absArea(a.pts)), c = G.centroid(rs[0].pts), pr0 = Math.round(N.estimate(p).total), id = N.uid('i');
     p.items.push({ id, level: 0, cat: 'arch-facelight-' + N.IsoreArch.variants('facelight')[2].id, x: Math.round(c[0]), y: Math.round(c[1]), rot: 0 }); N.App.commit(); N.App.v3.rebuild(); await new Promise((r) => setTimeout(r, 800));
     let in3d = false; N.App.v3.root.traverse((m) => { const pk = m.userData && m.userData.pick; if (pk && pk.id === id) in3d = true; });
-    const E = N.estimate(N.App.p), l = (E.lines || []).find((x) => x.id === 'ELE-53' && /šviestuvas/i.test(x.name || ''));
+    const E = N.estimate(N.App.p), l = (E.lines || []).find((x) => /^(ELE-53|LAU-FSV)/.test(x.id) && /šviestuvas/i.test(x.name || ''));
     return { kept: N.App.p.items.some((i) => i.id === id), in3d, line: l ? l.id : null, d: Math.round(E.total) - pr0, lamps: (N.App.v3.lamps || []).filter((x) => x.kind === 'wall').length, n: N.IsoreArch.variants('facelight').length };
   });
   R.chk(fl.kept && fl.in3d && fl.line && fl.d > 0, `fasado šviestuvas: plane liko, 3D, sąmata ${fl.line} (+${fl.d} €), ${fl.n} variantų`, 'X');

@@ -1,7 +1,7 @@
 {
- "head": "77198bda",
- "base": "77198bd",
- "at": "2026-12-21T20:16:10.647Z",
+ "head": "d4e457f8",
+ "base": "d4e457f",
+ "at": "2026-12-21T21:21:06.317Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -57,7 +57,7 @@
   },
   "10": {
    "s": "raudona",
-   "why": "(g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (74522 trikampių)",
+   "why": "(g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (74947 trikampių)",
    "keys": [
     "(g) z-fighting: sutampančios plokštumos # iš # šablonų (# trikampių)"
    ]
@@ -84,7 +84,7 @@
   },
   "19": {
    "s": "raudona",
-   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 23/26",
+   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 24/26",
    "keys": [
     "(D#) E atidaro tas duris# į kurias žiūrima: #/#"
    ]
@@ -133,13 +133,9 @@
    "keys": []
   },
   "31": {
-   "s": "raudona",
-   "why": "(P1) vanduo permatomas ({\"type\":\"vienas sujungtas tinklas (LOD) – MeshStandardMaterial\",\"opacity\":1,\"transparent\":false,\"transmission\":0,\"merged\":1}) · (P1) baseinas su gyliu (0.33 m ≥ 0,9) · (P3) aikštelė aplink baseiną – plotis undefined m (≥ 0,3)",
-   "keys": [
-    "(P#) vanduo permatomas ({\"type\":\"vienas sujungtas tinklas (LOD) – MeshStandardMaterial\"#\"o",
-    "(P#) baseinas su gyliu (# m ≥ #)",
-    "(P#) aikštelė aplink baseiną – plotis undefined m (≥ #)"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "32": {
    "s": "žalia",
@@ -237,10 +233,18 @@
   },
   "g": {
    "s": "raudona",
-   "why": "dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje); po pataisos: --write ir išimti iš KNOWN_BAD · klasika-mansarda-virsus: skiriasi 38.56 % taškų (≤ 4 %), vidutiniškai 47.90 (≤ 6) · klasika-mansarda-pirmu: ŽINOMAI ",
+   "why": "jaukus-80-virsus: skiriasi 1.38 % taškų (≤ 4 %), vidutiniškai 19.25 (≤ 6) · jaukus-80-pietryciai: skiriasi 0.45 % taškų (≤ 4 %), vidutiniškai 18.23 (≤ 6) · jaukus-80-siaures-vakarai: skiriasi 1.77 % taškų (≤ 4 %), vidutiniškai 19.62 (≤ 6) · dviaukstis-180-virsus: skiriasi 3.59 % taškų (≤ 4 %), vidut",
    "keys": [
+    "jaukus-#-virsus: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
+    "jaukus-#-pietryciai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
+    "jaukus-#-siaures-vakarai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
+    "dviaukstis-#-virsus: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
+    "dviaukstis-#-pietryciai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
+    "dviaukstis-#-siaures-vakarai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "dviaukstis-#-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kė",
     "klasika-mansarda-virsus: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
+    "klasika-mansarda-pietryciai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
+    "klasika-mansarda-siaures-vakarai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsake",
     "klasika-mansarda-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsak"
    ]

@@ -774,8 +774,9 @@
         for (const it of wd.stairs) {
           const t = stairProgress(it, [x, y]);
           if (t == null) continue;
-          const z = M(N.levelZ(p, li)), up = N.getLevel(p, li + 1);
-          const rise = up ? M(N.levelZ(p, li + 1)) - z : M(N.getLevel(p, li).height + N.getLevel(p, li).slab);
+          if (li !== level && N.stairPartial && N.stairPartial(it)) continue;
+          const part = N.stairPartial && N.stairPartial(it), z = M(N.levelZ(p, li)) + (part ? M(+it.z0 || 0) : 0), up = N.getLevel(p, li + 1);
+          const rise = part ? M(+it.rise) : up ? M(N.levelZ(p, li + 1)) - z : M(N.getLevel(p, li).height + N.getLevel(p, li).slab);
           const g = N.stairGeom ? N.stairGeom(it, p) : null;
           const n = g && g.n ? g.n : Math.max(3, Math.round(rise / 0.175));
           const yy = z + (t <= 0 ? 0 : Math.min(n, Math.floor(t * n) + 1)) * (rise / n); // 3D pakopa i – atkarpoje [i/n, (i+1)/n], aukštyje (i+1)·h
@@ -800,6 +801,7 @@
       if (wd) for (const it of wd.stairs) {
         const t = stairProgress(it, [x, y]);
         if (t == null) continue;
+        if (N.stairPartial && N.stairPartial(it)) { take({ y: z + M(+it.z0 || 0) + t * M(+it.rise), level }); continue; } // pusaukščio laiptai – aukštas nesikeičia
         const up = N.getLevel(p, level + 1);
         const rise = up ? M(N.levelZ(p, level + 1)) - z : M(N.getLevel(p, level).height + N.getLevel(p, level).slab);
         take(t > 0.85 && up ? { y: z + t * rise, level: level + 1 } : { y: z + t * rise, level });
@@ -807,7 +809,7 @@
       const wl = this.wd && this.wd.get(level - 1);
       if (wl) for (const it of wl.stairs) {
         const t = stairProgress(it, [x, y]);
-        if (t == null) continue;
+        if (t == null || (N.stairPartial && N.stairPartial(it))) continue;
         const z1 = M(N.levelZ(p, level - 1)), rise = z - z1;
         take(t < 0.75 ? { y: z1 + t * rise, level: level - 1 } : { y: z1 + t * rise, level });
       }

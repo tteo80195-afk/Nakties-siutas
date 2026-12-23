@@ -197,7 +197,7 @@
     size = size || canvas.width || 160;
     if (N.VariantaiVaizdai && N.VariantaiVaizdai.draw(r, canvas, size)) return canvas;
     const K = N.KatGfx; K.drawThumb(K.normalize(V.toKatRow(r)), size, canvas);
-    if (r.saltinis && r.saltinis.tipas === 'informatorius' && /^(turekliai|tvoros|laiptai|stogai)$/.test(r.kategorija)) { // tikri gaminiai dalijasi keliais 3D atitikmenimis – juostelė su faktais (gamintojas, dydis, kaina) juos atskiria
+    if (r.saltinis && r.saltinis.tipas === 'informatorius' && /^(turekliai|tvoros|laiptai|stogai|kiemas)$/.test(r.kategorija)) { // tikri gaminiai dalijasi keliais 3D atitikmenimis – juostelė su faktais (gamintojas, dydis, kaina) juos atskiria
       const x = canvas.getContext('2d'), kn = r.kaina && r.kaina.eur != null ? Math.round(r.kaina.eur) + ' €' : '';
       x.fillStyle = 'rgba(255,255,255,.82)'; x.fillRect(0, size * 0.78, size, size * 0.22); x.fillStyle = '#222'; x.textAlign = 'center';
       x.font = 'bold ' + Math.round(size / 12) + 'px sans-serif'; x.fillText(String(r.gamintojas || '').slice(0, 14), size / 2, size * 0.87);

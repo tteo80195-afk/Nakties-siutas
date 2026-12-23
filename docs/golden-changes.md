@@ -815,6 +815,7 @@ K sprendimas (Variantai pastebėjimas: klinkeris vs tinkas, architektura.csv): F
 skaičiavimas – prices.js eilutės (est, preliminari). Poveikis: visi šablonai su tinku (+≈ 1–2 %), su klinkeriu / fibrocementu – pagal medžiagas. Testas tests/kainos-fasadai.js.
 
 | 2026-12-21 | X: mansardos (lūžtinio) stogo priedas – KAINOS ARCH-15 už viršutinio aukšto grindų m² (karkasas, šiltinimas nuožulnioms sienoms, dormerių linijos); ilgėja statybos terminas (laikinas šildymas GRF-SIL) | mansarda-130 | roof (ARCH-15-O), interior (GRF-SIL), mep | 268 430 € | 284 738 € (+6,08 %) | Mansardos stogas turi papildomą konstrukciją virš įprasto šlaitinio stogo (Kokybė BAIGTA 25); kiekis – 121 m² grindų, kaina 60 + 50 €/m² (O lygis) × 1,1 rinka; prielaida – tikslinama |
+| 2026-12-21 | X: mansardos ARCH-15 priedas grąžintas į sąmatą – KAINOS `ArchPrice.lines` apvalkalas jį buvo išmetęs; `N.IsoreArch.extraLines` + 1 eilutė pricebook.js (kartu grįžta ir GRF-SIL dėl ilgesnio termino) | mansarda-130 | roof (ARCH-15-O), interior (GRF-SIL), mep | 276 295 € | 292 603 € (+5,90 %) | Tas pats, kas ankstesniame X įraše (+6,08 %): 121 m² × (60 + 50) €/m² × rinka; tik bazė šiuo metu aukštesnė po K kainų pataisų. Jokių kitų šablonų pokyčių nėra. |
 
 ## K: mansardos priedas ARCH-15 (2026-12-21)
 
@@ -833,6 +834,10 @@ vidurkį 591 €/kW; moduliai, inverteris, konstrukcija, montavimas). Poveikis: 
 | 2026-12-21 | I (f4ad1323): lubų šviestuvai virš laiptų angos perkeliami į kambarį už angos (arba šalinami) – keičiasi šviestuvų kabelių ilgis | miesto-3 | mep ELE-40 ±1–3 m | 301 865 € | 301 870 € (+0,00 %) | Šviestuvas nebekabo ore virš laiptų angos; kabelių trasa iki naujos vietos |
 | 2026-12-21 | I (f4ad1323): lubų šviestuvai virš laiptų angos perkeliami į kambarį už angos (arba šalinami) – keičiasi šviestuvų kabelių ilgis | dviaukstis-180 | mep ELE-40 ±1–3 m | 362 375 € | 362 383 € (+0,00 %) | Šviestuvas nebekabo ore virš laiptų angos; kabelių trasa iki naujos vietos |
 | 2026-12-21 | I (f4ad1323): lubų šviestuvai virš laiptų angos perkeliami į kambarį už angos (arba šalinami) – keičiasi šviestuvų kabelių ilgis | pusantro-160 | mep ELE-40 ±1–3 m | 320 897 € | 320 905 € (+0,00 %) | Šviestuvas nebekabo ore virš laiptų angos; kabelių trasa iki naujos vietos |
+| 2026-12-21 | I: techninė patalpa / skalbykla / garažas – aptarnavimo zona ≥ 60 cm, automobilis prie vartų, vandens įvadas ir kolektorius techninėje | su-garazu-120 | mep ELE-43 11 → 8 vnt. | 238 102 € | 238 079 € (−0,01 %) | Techninėje / skalbykloje aptarnavimo zona ≥ 60 cm: trukdantys antraeiliai daiktai ir dalis maitinamų prietaisų pašalinti, mažiau lizdų |
+| 2026-12-21 | I: techninė patalpa / skalbykla / garažas – aptarnavimo zona ≥ 60 cm, automobilis prie vartų, vandens įvadas ir kolektorius techninėje | dviaukstis-180 | mep ELE-43 12 → 9 vnt. | 362 383 € | 362 360 € (−0,01 %) | Techninėje / skalbykloje aptarnavimo zona ≥ 60 cm: mažiau lizdų (pašalintas trukdantis daiktas) |
+| 2026-12-21 | I: techninė patalpa / skalbykla / garažas – aptarnavimo zona ≥ 60 cm, automobilis prie vartų, vandens įvadas ir kolektorius techninėje | su-garazu-180 | furniture BAL-05 3 → 4; mep ELE-41 +1 | 383 044 € | 383 265 € (+0,06 %) | Garaže automobilis stovi prie vartų (nebe giliau), techninėje – papildomi daiktai (vandens įvadas); +1 stalas |
+| 2026-12-21 | I: techninė patalpa / skalbykla / garažas – aptarnavimo zona ≥ 60 cm, automobilis prie vartų, vandens įvadas ir kolektorius techninėje | su-kabinetu-garazu | furniture BAL-05 5 → 6; mep ELE-41 +1 | 438 577 € | 438 801 € (+0,05 %) | Garaže automobilis stovi prie vartų; techninė / skalbykla su aptarnavimo zona; +1 stalas |
 
 ## K: vonios hidroizoliacija ir sienų plytelės (2026-12-21)
 

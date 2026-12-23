@@ -101,3 +101,16 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 - Laiptų anga: lubų šviestuvai nebekaba virš laiptų angos (apstatant vengiama; šablonuose ir „Apstatyti“ – perkeliami į artimiausią vietą kambaryje arba šalinami): 38 iš 156 šablonų turėjo tokį šviestuvą → 0 (`N.fixStairLights`).
 - MANSARDA: lova – galvūgalio zonoje lubų aukštis ≥ 1,6 m (53 iš 137 pastogės lovų buvo žemesnėje → 2 iš 137, abi su 1,51 m prie siauros lovos); prie spintos priekyje ≥ 1,65 m, prie stalo kėdės vietoje ≥ 1,4 m; darbo stalas teikiamas arti stoglangio (bonusas pagal atstumą); be spintos – žema pastogės spinta arba komoda.
 - AUTOFURNISH KOKYBĖ: `tests/interjeras-kokybe.js` (38 šablonai: 13 reprezentatyvių + kas 12-as; PILNAI=1 – visi) – durų atsidarymo zona, langai, sofa nugara į duris, pastogės galvūgalis, šviestuvai virš angos: visi 0; ataskaita `docs/reports/autofurnish-kokybe.md`. Radiatorių 3D / plano objektų šablonuose nėra (šildymo sluoksnis generuojamas po langais), todėl „ne prie radiatoriaus“ patikrinta per langų zoną. → P: galima sulieti.
+
+### TECHNINĖ PATALPA IR SKALBYKLA – būsena (savininko nurodymu sustota; tik ištestuota dalis)
+**Padaryta ir ištestuota** (`tests/interjeras-technine.js`, ataskaita `docs/reports/technine-skalbykla.md`; 43 šablonai; visi testai žali, golden 29/29 su 4 dokumentuotais pokyčiais):
+- 3D pagal grafikos kartelę (ne dėžutės): šilumos siurblio vidinis blokas, rekuperatorius su 4 ortakių žiotimis, vandens šildytuvas ir buferinė talpa (vamzdžiai, vožtuvai, saugos grupė), elektros skydas (atidarytos durelės, DIN bėgeliai, automatai), tinklo spinta (komutatoriai, jungčių skydai, UPS), vandens filtrų sistema (3 korpusai, manometras, vožtuvai). Nauji IK tipai (3D, kaina, 3 lygiai): rekuperatorius (4 stiliai), elektros skydas (4), vandens įvadas / minkštinimas / hidroforas / gręžinio galvutė (4).
+- Autofurnish: techninė – šilumos šaltinis, skydas, rekuperatorius, boileris, vandens įvadas, grindinio šildymo kolektorius (jei emit ≠ rad), filtras, valdiklių spinta; labai mažoje – sieninis katilas. Skalbykla – kolona (džiovyklė ant skalbyklės), kai < 4,5 m², kitaip dvi mašinos šalia. Aptarnavimo zona ≥ 60 cm (siaurose patalpose 62 cm) laisva (`N.serviceFix` šalina trukdančius antraeilius daiktus; testas 0 pažeidimų).
+- Radiatoriai: kai Inžinerijoje `utilities.emit = 'rad'`, po langais (palangė ≥ 40 cm) 25 cm zonoje baldų nededame (radiatorių po langais generuoja Inžinerijos sluoksnis – dvigubų radiatorių objektų plane nekuriu, kad nesidubliuotų kaina); grindinio šildymo atveju apribojimo nėra. Testas patikrina abu režimus.
+- Garažas: automobilis stovi prie garažo vartų (ne prie asmeninių durų) – anksčiau dalyje šablonų (su-garazu-180, vila-220) stovėjo gilumoje; vartų zona nebelaikoma kliūtimi (`reachRoom`, automobilio patikra).
+**Neįgyvendinta / liko:**
+- Kadras iš gyvo plano techninei patalpai (įrankis `SCENA=tech SABLONAS=… node tools/interjeras-kadrai.js` paruoštas, bet nepaleistas).
+- Mažos (< 6 m²) techninės su 2 durimis (inf-2a-0r-4m-01, inf-ma-0r-4m-06, inf-1a-0r-3m-09, inf-ma-0r-5m-01) – kai kurių pagrindinių prietaisų netelpa; testas jas išskiria (→ P: plano geometrija).
+- Mažas garažas pusantro-160 (25 m²) lieka be automobilio.
+- Ankstesni nebaigti punktai nepasikeitė: raudoni ne mano testai (`baldu-kainos`, `virtuve` → Kainos, `katalogas-variantai` → Variantai).
+→ P: galima sulieti.

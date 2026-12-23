@@ -1343,12 +1343,109 @@
     },
   };
 
+  /* ---------- Kombinuoti fasadai (X): medžiagų suvestinė ir siūlės / apvadai tarp medžiagų ---------- */
+  /** Siūlių / apvadų stiliai: [LT, EN, spalva, juostos aukštis cm, išsikišimas cm, kainos koeficientas (prielaida)]. */
+  const SEAM_STYLES = {
+    metal: ['Metalinis profilis (grafitas)', 'Metal profile (graphite)', '#3d4146', 6, 2.2, 1.0],
+    alu: ['Aliuminio profilis (natūralus)', 'Aluminium profile (natural)', '#b9bcc0', 5, 2, 1.1],
+    white: ['Baltas apvadas', 'White trim board', '#f1f1ee', 10, 2.5, 1.35],
+    dark: ['Juodas apvadas', 'Black trim board', '#1f2124', 10, 2.5, 1.35],
+    wood: ['Medinė juosta', 'Timber band', '#8a6a45', 12, 2.5, 1.5],
+  };
+  const seamOn = (p) => { const s = p && p.exterior && p.exterior.seam; return s && SEAM_STYLES[s.style] ? s : null; };
+  /** Medžiagų suvestinė: pagal fasado zonas (visos zonos, ir cokolis, ir frontonai) – kiekvienai medžiagai plotas, kaina (PriceBook vnt. kaina × plotas, ventiliuojamam fasadui + FAS-05), kur naudojama. */
+  function materialSummary(p) {
+    return cached(p, 'matSummary', () => {
+      const Z = zones(p), PB = C.PriceBook, by = new Map(), unit = (code, mult) => (PB && PB.get && PB.get(code) ? PB.unit(code, mult || 1).t : 0);
+      const add = (z, li, key) => {
+        if (!(z.area > 0.001)) return;
+        const k = (z.mat || ('plinth:' + z.code));
+        const o = by.get(k) || { mat: z.mat, code: z.code, mult: z.mult, area: 0, roles: new Set(), levels: new Set(), walls: 0 };
+        o.area += z.area; o.roles.add(z.role); if (li != null) o.levels.add(li); o.walls++; by.set(k, o);
+      };
+      Z.walls.forEach((w) => w.zones.forEach((z) => add(z, w.li)));
+      Z.gables.forEach((g) => g.zones.forEach((z) => add(z, g.li)));
+      const rows = [...by.values()].map((o) => {
+        const m = MAT(o.mat), unitP = unit(o.code, o.mult) + (COMPLEX[o.code] || [...o.roles].every((r) => r === 'plinth') ? 0 : unit('FAS-05', 1));
+        return { mat: o.mat, name: m ? m.name : t('Dažytas cokolis'), color: m ? m.color : cfg(p).plinthColor, code: o.code, area: o.area, unitPrice: unitP, cost: unitP * o.area, roles: [...o.roles], levels: [...o.levels].sort((a, b) => a - b), isMain: o.mat === cfg(p).main };
+      }).sort((a, b) => b.area - a.area);
+      return { rows, area: rows.reduce((s, r) => s + r.area, 0), cost: rows.reduce((s, r) => s + r.cost, 0), n: rows.filter((r) => r.mat).length };
+    });
+  }
+  /** Siūlės: p.exterior.seam = { style } – horizontali juosta aukštų sandūroje (kai viršutinio ir apatinio aukšto medžiagos skiriasi), cokolio juosta (kai cokolio medžiaga kita),
+      vertikalus kampo profilis, kur greta esančių sienų medžiagos skiriasi (akcentinė siena). Grąžina { style, items:[{type, li, a, b, t, n, s0, s1, z, h, pt}], len } (cm; z – cm nuo 1 aukšto grindų). */
+  function seams(p) {
+    return cached(p, 'seams', () => {
+      const res = { on: false, style: null, items: [], len: 0, band: 0, corner: 0, plinth: 0 };
+      const sm = seamOn(p), G = N.G, ground = N.groundLevels(p);
+      if (!sm || !ground.length) return res;
+      res.on = true; res.style = sm.style;
+      const AK = N.Attic && N.Attic.info(p), g0 = ground[0], c = cfg(p), P0 = plinthInfo(p), extPl = P0.ext;
+      const geom = {}; ground.forEach((li) => { geom[li] = N.levelGeom(p, li); });
+      // juosta nutraukiama ties angomis (durys / langai), kertančiomis juostos aukštį: zlo..zhi – cm nuo aukšto grindų
+      const pieces = (li, w, s0, s1, zlo, zhi) => {
+        const cuts = (geom[li] ? geom[li].openings : []).filter((x) => x.wall === w && (x.o.sill || 0) <= zhi && (x.o.sill || 0) + x.o.h >= zlo).map((x) => [x.along - x.o.w / 2 - 2, x.along + x.o.w / 2 + 2]).sort((a, b) => a[0] - b[0]);
+        const out = []; let cur = s0;
+        cuts.forEach(([c0, c1]) => { if (c0 > cur + 6) out.push([cur, Math.min(c0, s1)]); cur = Math.max(cur, c1); });
+        if (s1 > cur + 6) out.push([cur, s1]);
+        return out.filter(([a, b]) => b - a > 6);
+      };
+      const extWalls = (li) => (geom[li] ? geom[li].walls.filter((w) => w.ext && !(N.Party && N.Party.is(p, w))) : []);
+      ground.forEach((li, k) => {
+        if (AK && AK.li === li) return;
+        const L = N.getLevel(p, li) || { height: 280, slab: 30 }, ws = extWalls(li);
+        const mats = ws.map((w) => wallMat(p, li, w));
+        ws.forEach((w, i) => {
+          const fs = faceSpan(p, li, w), Lw = G.dist(w.a, w.b); if (!fs || Lw < 20) return;
+          const n = outward(p, li, w), base = { li, a: w.a, b: w.b, t: w.t || 40, n, s0: fs.s0, s1: fs.s1 };
+          if (k > 0) { // aukštų sandūra: apatinio aukšto sienos, gulinčios po šia siena, – atkarpomis pagal jų medžiagą
+            const pv = ground[k - 1], u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], nrm = [-u[1], u[0]];
+            let cover = [];
+            extWalls(pv).forEach((lw) => {
+              const d1 = (lw.a[0] - w.a[0]) * nrm[0] + (lw.a[1] - w.a[1]) * nrm[1], d2 = (lw.b[0] - w.a[0]) * nrm[0] + (lw.b[1] - w.a[1]) * nrm[1];
+              if (Math.abs(d1) > 12 || Math.abs(d2) > 12) return;
+              const t1 = (lw.a[0] - w.a[0]) * u[0] + (lw.a[1] - w.a[1]) * u[1], t2 = (lw.b[0] - w.a[0]) * u[0] + (lw.b[1] - w.a[1]) * u[1];
+              const x0 = Math.max(fs.s0, Math.min(t1, t2)), x1 = Math.min(fs.s1, Math.max(t1, t2));
+              if (x1 - x0 > 5) cover.push({ x0, x1, mat: wallMat(p, pv, lw).mat });
+            });
+            if (!cover.length) cover = [{ x0: fs.s0, x1: fs.s1, mat: levelMat(p, pv) }];
+            const bh = SEAM_STYLES[sm.style][3];
+            cover.forEach((cv) => { if (cv.mat !== mats[i].mat) pieces(li, w, cv.x0, cv.x1, -bh / 2, bh / 2).forEach(([a0, a1]) => res.items.push(Object.assign({ type: 'band', z: N.levelZ(p, li), h: bh }, base, { s0: a0, s1: a1 }))); });
+          } else if (P0.mat && P0.mat !== mats[i].mat) { // cokolio viršus
+            const bh = SEAM_STYLES[sm.style][3], zc = Math.max(0, extPl) + 1;
+            pieces(li, w, fs.s0, fs.s1, zc - bh / 2, zc + bh / 2).forEach(([a0, a1]) => res.items.push(Object.assign({ type: 'plinth', z: Math.max(0, extPl), h: bh }, base, { s0: a0, s1: a1 })));
+          }
+        });
+        // kampai: greta esančių sienų medžiagos skiriasi
+        const top = k === ground.length - 1, z0 = N.levelZ(p, li), zA = z0 + (li === g0 ? Math.max(0, extPl) : 0), zB = z0 + L.height + (top ? 0 : L.slab || 0);
+        const seen = [];
+        ws.forEach((w1, i) => ws.forEach((w2, j) => {
+          if (j <= i || mats[i].mat === mats[j].mat) return;
+          for (const e1 of [w1.a, w1.b]) for (const e2 of [w2.a, w2.b]) {
+            if (G.dist(e1, e2) > 3) continue;
+            const n1 = outward(p, li, w1), n2 = outward(p, li, w2), t1 = (w1.t || 40) / 2, t2 = (w2.t || 40) / 2;
+            // išorinių paviršių sankirta (lygiagrečios sienos – ašies taškas)
+            const u1 = (() => { const l = G.dist(w1.a, w1.b); return [(w1.b[0] - w1.a[0]) / l, (w1.b[1] - w1.a[1]) / l]; })(), u2 = (() => { const l = G.dist(w2.a, w2.b); return [(w2.b[0] - w2.a[0]) / l, (w2.b[1] - w2.a[1]) / l]; })();
+            const cr = u1[0] * u2[1] - u1[1] * u2[0]; if (Math.abs(cr) < 0.2) continue;
+            const q1 = [e1[0] + n1[0] * t1, e1[1] + n1[1] * t1], q2 = [e2[0] + n2[0] * t2, e2[1] + n2[1] * t2];
+            const s = ((q2[0] - q1[0]) * u2[1] - (q2[1] - q1[1]) * u2[0]) / cr, pt = [q1[0] + u1[0] * s, q1[1] + u1[1] * s];
+            if (seen.some((q) => G.dist(q, pt) < 4)) continue;
+            seen.push(pt);
+            res.items.push({ type: 'corner', li, a: w1.a, b: w1.b, t: w1.t || 40, n: n1, pt, u: u1, z: zA, h: Math.max(10, zB - zA) });
+          }
+        }));
+      });
+      res.items.forEach((it) => { const len = (it.type === 'corner' ? it.h : it.s1 - it.s0) / 100; res.len += len; res[it.type === 'corner' ? 'corner' : it.type] += len; });
+      return res;
+    });
+  }
+
   C.facade = {
     PL_VIS, PL_BASE, PL_MAX, SILL_ADD, PIPE_MAX, COMPLEX, ACCENT_ON, ROLE_NAME, COVER_MAX,
     cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, outward, zones, gableList, entrance, placement, isClinker, isWood,
     attach, extOpenings, trimLines, corniceOf, corniceLines, solarModel, equip, fableLines, garageRamps, rampLines, trimOf, gableWindows, cornerBoards, gableWinLines, cornerBoardLines, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
     palette, applyPalette, paletteDelta, windowsU, massWindows, check, uLevel, uShares,
-    variantGroups, variants, applyVariant, styleOptions,
+    variantGroups, variants, applyVariant, styleOptions, materialSummary, seams, SEAM_STYLES,
     RULES, rules, factsOf, comboPairs, comboFix, clashOf, snowGuards, hstFacts, winStyleOk, hstNeed,
     /** N.Core.derive(p).facade (core/derive.js): zonos, latakai, lietvamzdžiai, palangės, taisyklių radiniai. */
     derive: (p) => { const g = gutters(p); return { zones: zones(p), gutters: { eave: g.eave, runs: g.runs.length, pipes: g.pipes, drains: g.drains }, downpipes: downpipes(p), sills: sills(p), findings: check(p) }; },

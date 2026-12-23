@@ -81,10 +81,11 @@
     let matUn = 0;
     (est.lines || []).forEach((l) => {
       if (!(l.m > 0.005) || l.tag === 'extras') return;
-      const st = pick(stages.filter((s) => s.est.includes(l.stage)), l.stage, String(l.id || ''), String(l.name || ''));
+      const lt = (N.PRICES && N.PRICES[l.id] && N.PRICES[l.id].name) || ''; // lietuviškas kainyno pavadinimas – priskyrimas nepriklauso nuo sąsajos kalbos (EN sąmatos eilutės išverstos)
+      const st = pick(stages.filter((s) => s.est.includes(l.stage)), l.stage, String(l.id || ''), lt + ' ' + String(l.name || ''));
       if (!st) { matUn += l.m; return; }
       st.matCost += l.m; if (!st.matEst.includes(l.stage)) st.matEst.push(l.stage);
-      st.matLines.push({ id: String(l.id || ''), name: String(l.name || ''), m: l.m, est: l.stage });
+      st.matLines.push({ id: String(l.id || ''), name: String(l.name || ''), lt, m: l.m, est: l.stage });
     });
     const total = sim.total, cost = stages.reduce((a, s) => a + s.cost, 0);
     const P = { sim, est, plan, stages, total, weeks: Math.ceil(total / WEEK), cost, extra: stages.reduce((a, s) => a + s.extra, 0), start: date(0), end: date(total), date, startDate: sim.startDate, system: sim.system, unassigned, matUn, rev: sig };

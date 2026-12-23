@@ -37,7 +37,9 @@
      lygis – N.Levels.mode(p) (Ekonomiškai / Optimaliai / Premium; „Rinksiuosi pats“ ir nenustatyta = Optimaliai). Įjungus / išjungus daiktą (pridėjus / ištrynus iš p.items) sąmata keičiasi
      lygiai šių eilučių suma. Eilutės žymimos kaina „preliminari“ (src est) – žr. N.PriceUnc. Failų, kuriuos tvarko Aplinka / Apdaila, nekeičiame – tik skaitome daikto cat, w, d, color, depth. */
   const SUF = { eco: 'E', opt: 'O', prem: 'P' };
-  const lvOf = (p) => SUF[(p && p.ui && p.ui.quality) || ''] || 'O';
+  // kainos lygis: p.ui.quality (eco / opt / prem); „rinksiuosi pats“ (own) po pasirinkto lygio išlaiko paskutinį (p.ui.qlast) – kaina nesikeičia (K, 2026-12-21)
+  const qOf = (p) => { const u = p && p.ui; if (!u) return ''; return u.quality === 'own' && SUF[u.qlast] ? u.qlast : u.quality || ''; };
+  const lvOf = (p) => SUF[qOf(p)] || 'O';
   const nfm = (v) => (N.fmtN ? N.fmtN(v, 2) : String(Math.round(v * 100) / 100));
   const dimsOf = (it, c) => (N.itemDims ? N.itemDims(it) : { w: it.w || c.w, d: it.d || c.d });
   const isInfinity = (it, c) => {
@@ -88,7 +90,7 @@
         return out.filter(Boolean);
       }
       if (it.cat === 'sk-pergola') { const r = row(p, it, L, 'NAM-PER-01', A, nm, `${nfm(dm.w / 100)} × ${nfm(dm.d / 100)} m = ${nfm(A)} m²`); return r ? [r] : null; }
-      const sfx = c.price && /^((?:LAU|NAM|POOL|KIE|EPO|ARCH)-.+)-[EOP]$/.exec(c.price), gl = ['eco', 'opt', 'prem'].includes(p && p.ui && p.ui.quality); // Aplinkos daiktai su fiksuotu lygiu (-O, -E, -P): visuotinis lygio jungiklis juos perrašo, „rinksiuosi pats“ – lieka daikto lygis
+      const sfx = c.price && /^((?:LAU|NAM|POOL|KIE|EPO|ARCH)-.+)-[EOP]$/.exec(c.price), gl = !!SUF[qOf(p)]; // Aplinkos daiktai su fiksuotu lygiu (-O, -E, -P): visuotinis lygio jungiklis juos perrašo, „rinksiuosi pats“ – lieka daikto lygis
       const cp = sfx && gl ? sfx[1] : c.price;
       if (cp && /^(LAU|NAM|POOL|KIE|EPO|ARCH)-/.test(cp) && (sfx ? true : !/-[EOP]$/.test(cp))) {
         const q = c.perM2 ? A : c.perM ? dm.w / 100 : 1, r = row(p, it, c.outdoor ? L : 'furniture', cp, q, nm, c.perM2 ? `${nfm(dm.w / 100)} × ${nfm(dm.d / 100)} m = ${nfm(A)} m²` : c.perM ? `ilgis ${nfm(dm.w / 100)} m` : '1 vnt.');
@@ -226,7 +228,7 @@
     if (IA && !IA.linesK) {
       IA.linesK = IA.lines;
       IA.lines = (q) => {
-        const ex = q && q.exterior, gl = { eco: 'E', opt: 'O', prem: 'P' }[q && q.ui && q.ui.quality], tier = gl || (ex && /^[EOP]$/.test(ex.tier) ? ex.tier : 'O'), prev = ex && ex.tier;
+        const ex = q && q.exterior, gl = SUF[qOf(q)], tier = gl || (ex && /^[EOP]$/.test(ex.tier) ? ex.tier : 'O'), prev = ex && ex.tier;
         if (ex && gl) ex.tier = gl;
         let out; try { out = IA.linesK(q); } finally { if (ex && gl) { if (prev === undefined) delete ex.tier; else ex.tier = prev; } }
         // fasado šviestuvai: ELE-53 (vienas lygis) → LAU-FSV-01-E|O|P; namo numeris ir pašto dėžutė: FAS-NUM-01 / FAS-PAS-01 (kodo be lygio Išorė neturi → K prideda eilutes)
@@ -238,7 +240,7 @@
       };
     }
     // garažo vartų tipai (Išorė, N.DOOR_TYPES): ritininiai ir dvivėriai – K lygių kodai (NAM-GAR-03 / NAM-GAR-02)
-    const DT = N.DOOR_TYPES, lv2 = lvOf(p), glob = ['eco', 'opt', 'prem'].includes(p && p.ui && p.ui.quality);
+    const DT = N.DOOR_TYPES, lv2 = lvOf(p), glob = !!SUF[qOf(p)];
     if (DT) {
       if (DT['garage-roller'] && get('NAM-GAR-03-' + lv2)) { const d = DT['garage-roller']; if (!d.kOrig) d.kOrig = [d.price, d.mult]; d.price = 'NAM-GAR-03-' + lv2; d.mult = 1; }
       if (DT['garage-swing'] && glob && get('NAM-GAR-02-' + lv2)) { const d = DT['garage-swing']; if (!d.kOrig) d.kOrig = [d.price, d.mult]; d.price = 'NAM-GAR-02-' + lv2; }
