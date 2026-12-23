@@ -4,7 +4,8 @@
    2) savas angos dydis – vienu lauku #f-ekcsz („140×150/90“), ne trimis;
    3) padėjus angą jos laukai jau skydelyje – Esc ir pakartotinis žymėjimas tik jei pažymėta ne ji (po aukšto angų – atžymima, kad mažoji juosta neuždengtų);
    4) durys – pigesne tvarka (tipas / plotis); kambario tipas – kaip FABLE-B (po nubraižymo, tik jei automatinis netinka: išbandyta „prieš braižant“ – +3 % veiksmų);
-   5) veidrodinis namas (features „mirror“) – A pusė, tada „Dvibutis / sublokuotas“ (B pusė vienu paspaudimu, vertinama ±10 cm).
+   5) „Neseniai“ (tipas + dydis) – vienu paspaudimu, kai toks derinys jau naudotas (pvz. 2 aukšte tie patys langai);
+   6) veidrodinis namas (features „mirror“) – A pusė, tada „Dvibutis / sublokuotas“ (B pusė vienu paspaudimu, vertinama ±10 cm).
    Rezultatai: docs/reports/ekranas-aruodas/<id>.json, suvestinė – konsolėje. Paleidimas: node tests/ekranas-aruodas-kelias.js [id,id…] */
 /* ARUODO KOPIJUOTOJAS: kiekvieną docs/aruodas/namai/<id>.json namą bando sukurti PER SĄSAJĄ – tik tikri spustelėjimai, tempimai ir laukų
    pildymas (kaip tests/scenarijai.js; N.* naudojamas tik būsenai skaityti ir plano koordinatėms paversti ekrano taškais).
@@ -250,7 +251,9 @@ async function copyHouse(b, spec) {
             await tool('window');
             const wl = o.wall ? Math.hypot(o.wall[1][0] - o.wall[0][0], o.wall[1][1] - o.wall[0][1]) : 1e9, fit1 = presets.filter((a) => a.w <= o.w + 10 && a.w <= wl - 20), fitP = fit1.length ? fit1 : presets.filter((a) => a.w <= wl - 20);
             const pr = (fitP.length ? fitP : presets).slice().sort((a, b) => (a.style === o.style ? 0 : 500) + Math.abs(a.w - o.w) + Math.abs(a.h - o.h) + Math.abs(a.sill - o.sill) - ((b.style === o.style ? 0 : 500) + Math.abs(b.w - o.w) + Math.abs(b.h - o.h) + Math.abs(b.sill - o.sill)))[0];
-            if (await vis('#f-ekcw')) { // savas dydis: ruošinys reikalingas tik lango tipui (stiliui)
+            const rkW = `${o.style}|${o.w}|${o.h || ''}|${o.sill || 0}`, curKW = await st(() => { const c = N.EkPlanas && N.EkPlanas.custom('window'); return c ? (N.WIN_PRESETS[N.App.winPreset] || N.WIN_PRESETS[1] || {}).style + '|' + c.w + '|' + (c.h || '') + '|' + (c.sill == null ? '' : c.sill) : ''; });
+            if (curKW === rkW) { /* jau nustatyta */ } else if (await vis(`#pb .ek-crec [data-ekcreck="${rkW}"]`)) await click(`#pb .ek-crec [data-ekcreck="${rkW}"]`, `Neseniai: ${o.style} ${o.w}×${o.h}/${o.sill || 0}`); // EKRANAS: tipas + dydis vienu paspaudimu
+            else if (await vis('#f-ekcw')) { // savas dydis: ruošinys reikalingas tik lango tipui (stiliui)
               const curI = await st(() => N.App.winPreset), curS = (presets[curI] || {}).style;
               if (curS !== o.style && presets.some((a) => a.style === o.style) && (await vis(`[data-wp="${pr.i}"]`))) await click(`[data-wp="${pr.i}"]`, `Lango tipas (ruošinys): ${pr.style}`);
               await cuSet(o.w, o.h, o.sill || 0, true);
@@ -259,10 +262,14 @@ async function copyHouse(b, spec) {
             await tool('door');
             const base = DT_TOOL.includes(o.type) ? o.type : o.type === 'garage-double' ? 'garage' : /^ext/.test(o.type) ? 'ext-classic' : 'int-flat';
             const dw = DW_TOOL.includes(o.w) ? o.w : 0, needT = (await st(() => N.App.doorType)) !== base, needW = (await st(() => N.App.doorW || 0)) !== dw;
+            const dh0 = await st((b) => (N.DOOR_TYPES[b] || {}).h || 210, base), hU = o.h && o.h !== dh0 ? o.h : '', rkD = `${base}|${o.w}|${hU}|`;
+            const curKD = await st(() => { const c = N.EkPlanas && N.EkPlanas.custom('door'); return c ? (N.App.doorType || '') + '|' + c.w + '|' + (c.h || '') + '|' : ''; });
+            if (curKD !== rkD && (await vis(`#pb .ek-crec [data-ekcreck="${rkD}"]`))) { await click(`#pb .ek-crec [data-ekcreck="${rkD}"]`, `Neseniai: ${base} ${o.w}`); } else { // EKRANAS: tipas + plotis vienu paspaudimu
             if ((needT || needW) && !(await vis(`[data-dt="${base}"]`))) await click('#dock [data-tool="door"]', 'Įrankis: Durys (parinktims)');
             if (needT) await click(`[data-dt="${base}"]`, 'Durų tipas: ' + base);
             if (await vis('#f-ekcw')) { const dh = await st((b) => (N.DOOR_TYPES[b] || {}).h || 210, base); await cuSet(o.w, o.h && o.h !== dh ? o.h : (+(await pg.inputValue('#f-ekch').catch(() => '')) ? o.h : 0), null, false); }
             else if (needW && (await vis(`[data-dw="${dw}"]`))) await click(`[data-dw="${dw}"]`, 'Durų plotis: ' + (dw || 'standartinis'));
+            }
           }
           await clickAt(q, `${o.kind === 'window' ? 'Langas' : 'Durys'} ${o.id} sienoje`);
           const placeMsg = await toast();
