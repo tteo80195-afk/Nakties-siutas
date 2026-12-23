@@ -208,6 +208,17 @@
     const rep = brushed ? 4 : 3;
     return { normal: furnTex(furnNormalCanvas(hc, brushed ? 1.2 : 1.8), false, rep), rough: furnTex(rc, false, rep) };
   });
+  /** Virtuvės priešsienis (S12): metro plytelės su siūlėmis (normal + šiurkštumas); metrinės UV (1 m = 1 tekstūra). */
+  const splashMat = () => cached('splashMat', () => {
+    if (QL() === 'low') return plain('#e6e9e8', { roughness: 0.25 });
+    const mp = furnTexOnce('splash', () => {
+      const S = 256, rows = 8, th = S / rows, tw = S / 4, rnd = rng(23);
+      const alb = furnCanvas(S, S, (x) => { x.fillStyle = '#b9bebd'; x.fillRect(0, 0, S, S); for (let r = 0; r < rows; r++) for (let c = -1; c < 5; c++) { const o = (r % 2) * tw / 2, v = 232 + Math.floor(rnd() * 14); x.fillStyle = `rgb(${v},${v + 2},${v + 1})`; x.fillRect(c * tw + o + 1.5, r * th + 1.5, tw - 3, th - 3); } });
+      const hc = furnCanvas(S, S, (x) => { x.fillStyle = '#000'; x.fillRect(0, 0, S, S); x.fillStyle = '#fff'; for (let r = 0; r < rows; r++) for (let c = -1; c < 5; c++) { const o = (r % 2) * tw / 2; x.fillRect(c * tw + o + 2, r * th + 2, tw - 4, th - 4); } });
+      return { map: furnTex(alb, true), normal: furnTex(furnNormalCanvas(hc, 1.6), false) };
+    });
+    const m = plain('#ffffff', { roughness: 0.22 }); m.map = mp.map; m.normalMap = mp.normal; m.normalScale = new T.Vector2(0.8, 0.8); m.needsUpdate = true; return m;
+  });
   const seamMat = (m) => plain('#' + new T.Color(m && m.color ? m.color : '#888888').multiplyScalar(0.6).getHexString(), { roughness: 1 });
   const withMaps = (m, mp, ns) => { if (QL() === 'low' || !mp) return m; m.normalMap = mp.normal; m.roughnessMap = mp.rough; m.normalScale = new T.Vector2(ns || 0.7, ns || 0.7); m.needsUpdate = true; return m; };
 
@@ -1473,7 +1484,7 @@
       }
     }
     if (upper && h > 1.6) {
-      bx(g, plain('#ecebe7', { roughness: 0.3 }), -w / 2, 0.9, z0, w / 2, 1.45, z0 + 0.01);
+      bx(g, splashMat(), -w / 2, 0.9, z0, w / 2, 1.45, z0 + 0.012);
       const hood = !bare && fx !== 'sink' && (w > 1.2 || fx === 'hob');
       const hc = fx === 'hob' ? 0 : -w / 2 + 0.6;
       const ux0 = hood ? hc - 0.3 : -w / 2, ux1 = hood ? hc + 0.3 : w / 2;
@@ -1502,7 +1513,7 @@
     bx(g, topM, x0, 0.86, z0, x1, 0.9, zi + 0.02);
     bx(g, topM, xi - 0.02, 0.86, zi, x1, 0.9, z1);
     if (upper && h > 1.6) {
-      bx(g, plain('#ecebe7', { roughness: 0.3 }), x0, 0.9, z0, x1, 1.45, z0 + 0.01);
+      bx(g, splashMat(), x0, 0.9, z0, x1, 1.45, z0 + 0.012);
       bx(g, plain('#ecebe7', { roughness: 0.3 }), x1 - 0.01, 0.9, z0, x1, 1.45, z1);
       const u = 0.35;
       bx(g, m, x0, 1.45, z0, x1, h, z0 + u);

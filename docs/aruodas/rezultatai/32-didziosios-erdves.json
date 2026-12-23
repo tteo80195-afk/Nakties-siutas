@@ -1,0 +1,367 @@
+{
+ "id": "32-didziosios-erdves",
+ "name": "Loftas buvusiame ceche: viena 14 × 13 m (182 m²) erdvė, garažas 4 automobiliams 104 m², 18 m ilgio sandėlis, lubos 4 m",
+ "type": "labai dideli kambariai",
+ "clicks": 80,
+ "log": [
+  "1. Pradžia: Tuščias lapas",
+  "2. Apkeisti 2D ir 3D (planas – didelis)",
+  "3. Esc (nieko nepažymėta – aukšto skydelis)",
+  "4. Lubų aukštis, cm = 400",
+  "5. Perdangos storis, cm = 35",
+  "6. Įrankis: room",
+  "7. Kambarys „Loftas“ tempiant",
+  "8. Plotis, m = 14.00",
+  "9. Ilgis, m = 13.00",
+  "10. X, m = -5.00",
+  "11. Y, m = -3.00",
+  "12. Kambarys „Garažas 4 automobiliams“ tempiant",
+  "13. Tipas skydelyje: garage",
+  "14. Kambarys „Sandėlis“ tempiant",
+  "15. Tipas skydelyje: storage",
+  "16. Kambarys „Katilinė“ tempiant",
+  "17. Tipas skydelyje: tech",
+  "18. Esc (baigti braižyti)",
+  "19. Įrankis: door",
+  "20. Durų tipas: ext-glass",
+  "21. Savas plotis, cm = 180",
+  "22. Durys o1 sienoje",
+  "23. Durų tipas: garage",
+  "24. Savas plotis, cm = 300",
+  "25. Savas aukštis, cm = 300",
+  "26. Durys o2 sienoje",
+  "27. Durys o3 sienoje",
+  "28. Durų tipas: int-flat",
+  "29. Savas plotis, cm = 90",
+  "30. Savas aukštis, cm = 210",
+  "31. Durys o4 sienoje",
+  "32. Savas plotis, cm = 100",
+  "33. Durys o5 sienoje",
+  "34. Savas plotis, cm = 80",
+  "35. Durys o6 sienoje",
+  "36. Įrankis: window",
+  "37. Lango tipas (ruošinys): corner",
+  "38. Savas plotis, cm = 400",
+  "39. Savas aukštis, cm = 300",
+  "40. Sava palangė, cm = 0",
+  "41. Langas o7 sienoje",
+  "42. Esc (žymėjimo įrankis)",
+  "43. Lango tipas skydelyje: vitrina",
+  "44. Įrankis: window",
+  "45. Lango tipas (ruošinys): corner",
+  "46. Savas plotis, cm = 400",
+  "47. Savas aukštis, cm = 300",
+  "48. Sava palangė, cm = 0",
+  "49. Langas o8 sienoje",
+  "50. Esc (žymėjimo įrankis)",
+  "51. Lango tipas skydelyje: vitrina",
+  "52. Angos plotis, cm = 400",
+  "53. Įrankis: window",
+  "54. Lango tipas (ruošinys): hst",
+  "55. Savas plotis, cm = 300",
+  "56. Savas aukštis, cm = 230",
+  "57. Sava palangė, cm = 0",
+  "58. Langas o9 sienoje",
+  "59. Langas o10 sienoje",
+  "60. Lango tipas (ruošinys): band",
+  "61. Savas plotis, cm = 300",
+  "62. Savas aukštis, cm = 60",
+  "63. Sava palangė, cm = 200",
+  "64. Langas o11 sienoje",
+  "65. Langas o12 sienoje",
+  "66. Lango tipas (ruošinys): single",
+  "67. Savas plotis, cm = 60",
+  "68. Savas aukštis, cm = 60",
+  "69. Sava palangė, cm = 150",
+  "70. Langas o13 sienoje",
+  "71. Lango tipas (ruošinys): band",
+  "72. Savas plotis, cm = 300",
+  "73. Savas aukštis, cm = 60",
+  "74. Sava palangė, cm = 250",
+  "75. Langas o14 sienoje",
+  "76. Esc",
+  "77. Zona: Išorė",
+  "78. Skirtukas: Stogas",
+  "79. Stogo tipas: flat",
+  "80. Zona: Planas"
+ ],
+ "items": [
+  {
+   "kind": "room",
+   "id": "r1",
+   "status": "netikslu",
+   "name": "Loftas",
+   "devCm": 176,
+   "typeOk": true,
+   "note": "„Svetainė“ buvo 182 m² – sumažintas iki 150 m² (didžiausias kambarys; garažas – iki 250 m²).Padalinti į du"
+  },
+  {
+   "kind": "room",
+   "id": "r2",
+   "status": "ok",
+   "name": "Garažas 4 automobiliams",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r3",
+   "status": "ok",
+   "name": "Sandėlis",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r4",
+   "status": "ok",
+   "name": "Katilinė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o1",
+   "status": "ok",
+   "at": [
+    700,
+    0
+   ],
+   "devCm": 0,
+   "want": "ext-glass 180×210/0",
+   "got": "ext-glass 180×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o2",
+   "status": "ok",
+   "at": [
+    1650,
+    0
+   ],
+   "devCm": 0,
+   "want": "garage 300×300/0",
+   "got": "garage 300×300/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o3",
+   "status": "ok",
+   "at": [
+    2000,
+    0
+   ],
+   "devCm": 0,
+   "want": "garage 300×300/0",
+   "got": "garage 300×300/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o4",
+   "status": "ok",
+   "at": [
+    1400,
+    650
+   ],
+   "devCm": 0,
+   "want": "int-flat 90×210/0",
+   "got": "int-flat 90×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o5",
+   "status": "ok",
+   "at": [
+    700,
+    1300
+   ],
+   "devCm": 0,
+   "want": "int-flat 100×210/0",
+   "got": "int-flat 100×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o6",
+   "status": "ok",
+   "at": [
+    2000,
+    1300
+   ],
+   "devCm": 0,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o7",
+   "status": "ok",
+   "at": [
+    0,
+    325
+   ],
+   "devCm": 0,
+   "want": "vitrina 400×300/0",
+   "got": "vitrina 400×300/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o8",
+   "status": "ok",
+   "at": [
+    0,
+    975
+   ],
+   "devCm": 0,
+   "want": "vitrina 400×300/0",
+   "got": "vitrina 400×300/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o9",
+   "status": "ok",
+   "at": [
+    300,
+    0
+   ],
+   "devCm": 0,
+   "want": "hst 300×230/0",
+   "got": "hst 300×230/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o10",
+   "status": "ok",
+   "at": [
+    1100,
+    0
+   ],
+   "devCm": 0,
+   "want": "hst 300×230/0",
+   "got": "hst 300×230/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o11",
+   "status": "ok",
+   "at": [
+    500,
+    1600
+   ],
+   "devCm": 0,
+   "want": "band 300×60/200",
+   "got": "band 300×60/200",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o12",
+   "status": "ok",
+   "at": [
+    1300,
+    1600
+   ],
+   "devCm": 0,
+   "want": "band 300×60/200",
+   "got": "band 300×60/200",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o13",
+   "status": "ok",
+   "at": [
+    2000,
+    1600
+   ],
+   "devCm": 0,
+   "want": "single 60×60/150",
+   "got": "single 60×60/150",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o14",
+   "status": "ok",
+   "at": [
+    2200,
+    650
+   ],
+   "devCm": 0,
+   "want": "band 300×60/250",
+   "got": "band 300×60/250",
+   "typeOk": true
+  },
+  {
+   "kind": "roof",
+   "id": "main",
+   "status": "ok",
+   "want": "flat ° karnizas 0 kraigas -",
+   "got": "flat 35° karnizas 50 kraigas -"
+  },
+  {
+   "kind": "level",
+   "id": "L0",
+   "status": "ok",
+   "want": "400/35",
+   "got": "400/35"
+  }
+ ],
+ "errors": [],
+ "console": [],
+ "offset": [
+  -500,
+  -300
+ ],
+ "site": {
+  "x": -900,
+  "y": -700,
+  "w": 3000,
+  "d": 2400
+ },
+ "scale": 0.16925925925925925,
+ "project": {
+  "rooms": 4,
+  "openings": 14,
+  "items": 0,
+  "levels": [
+   {
+    "idx": 0,
+    "height": 400,
+    "dz": 0,
+    "rooms": 4
+   }
+  ],
+  "top": 0,
+  "oddRooms": [],
+  "roofs": 0,
+  "roof": {
+   "type": "flat",
+   "pitch": 35,
+   "overhang": 50,
+   "exposed": "flat"
+  },
+  "roofParts": [],
+  "apsaugos": [
+   "„Svetainė“ atskirtas nuo namo – nesiliečia su kitais kambariais."
+  ]
+ },
+ "idMap": {
+  "r1": "r2civarf",
+  "r2": "rq4cqlgo",
+  "r3": "rwo6pa7f",
+  "r4": "r2b2odr7"
+ },
+ "sec": 150,
+ "app": "baa43be8",
+ "at": "2026-12-23T21:40Z"
+}

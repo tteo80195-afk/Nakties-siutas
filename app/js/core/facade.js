@@ -515,6 +515,10 @@
       : `R-GUT-DOWNPIPE: ${g.runs.length} latakų ruožai, karnizų ilgis ${nf(g.eave, 1)} m; kiekvienam ruožui ⌈ilgis ÷ ${PIPE_MAX} m⌉ lietvamzdžių = ${g.pipes} vnt.${g.legacy ? ' (senasis stogo tipas – karnizai pagal stogo stačiakampius, apytiksliai)' : ''}`;
     const b = { f, el: [{ k: 'roof' }] };
     const out = [{ stage: 'roof', code: 'STD-23', qty: g.pipes, unit: 'vnt', basis: b, el: b.el, name: t('Lietvamzdžių išvadai (alkūnės, trapas su smėlio gaudykle, prijungimas)'), opts: { b, name: t('Lietvamzdžių išvadai (alkūnės, trapas su smėlio gaudykle, prijungimas)') } }];
+    // S9 (KRITIKAS 2125): lietvamzdžių METRAI atskirai nuo latako (K: STD-27) – kiekvienas lietvamzdis nuo karnizo iki žemės: viršutinio aukšto sienų aukštis + 0,3 m
+    { const topL = N.topLevel(p), hE = (((N.levelZ ? N.levelZ(p, topL) : 0) + ((N.getLevel(p, topL) || {}).height || 280)) / 100) + 0.3, len = g.pipes * hE;
+      const b3 = { f: `lietvamzdžiai: ${g.pipes} vnt. × ${nf(hE, 1)} m (karnizo aukštis nuo žemės + 0,3 m) = ${nf(len, 1)} m (latakai – atskirai, STD-09)`, el: [{ k: 'roof' }] };
+      out.push({ stage: 'roof', code: 'STD-27', qty: +len.toFixed(1), unit: 'm', basis: b3, el: b3.el, name: t('Lietvamzdžiai'), opts: { b: b3, name: t('Lietvamzdžiai') } }); }
     // R-ROOF-SNOW: sniego užtvarai virš įėjimų (tik kai pasirinkta – p.exterior.snowGuards)
     const sg = snowGuards(p);
     if (sg.on && sg.len > 0.05) { const b2 = { f: `R-ROOF-SNOW: stogo kraštas virš ${sg.list.length} įėjimų / įvažiavimų, po angos plotį + 2 × 1 m = ${nf(sg.len, 1)} m`, el: [{ k: 'roof' }] }; out.push({ stage: 'roof', code: 'STD-25', qty: +sg.len.toFixed(1), unit: 'm', basis: b2, el: b2.el, name: t('Sniego užtvarai virš įėjimų'), opts: { b: b2, name: t('Sniego užtvarai virš įėjimų') } }); }
@@ -969,7 +973,8 @@
   const SOL = { W: 113, Lm: 172, gap: 2, margin: 35, kW: 0.45 };
   function solarModel(p) {
     return cached(p, 'solar', () => {
-      const S0 = (p.exterior || {}).solar, res = { on: !!S0, variant: S0 && S0.variant || 'full-black', modules: [], n: 0, kW: 0, area: 0, faces: 0 };
+      // S2 (kritikas): šablonai / sąmata / Statybininkas galią laiko p.utilities.solar – 3D rodo modulius ir be p.exterior.solar (numanomas; kaina skaičiuojama tik pagal inžineriją, dubliavimo nėra)
+      const S1 = (p.exterior || {}).solar, S0 = S1 || (+(p.utilities || {}).solar > 0 ? { variant: 'full-black', kW: +p.utilities.solar, implied: true } : null), res = { on: !!S0, implied: !!(S0 && S0.implied), variant: S0 && S0.variant || 'full-black', modules: [], n: 0, kW: 0, area: 0, faces: 0 };
       if (!S0 || !N.RoofGeo) return res;
       const G = N.G, nd = (p.daylight && p.daylight.north != null) ? p.daylight.north : (N.Terrain && N.Terrain.defaultNorth ? N.Terrain.defaultNorth(p) : 180), th = nd * Math.PI / 180, south = [-Math.sin(th), Math.cos(th)];
       const blocks = [];
@@ -1193,6 +1198,7 @@
         const mat = L.idx >= 1 && ex.upper ? ex.upper : ex.facade;
         if (!isWood(mat)) return;
         const polys = N.levelPolys(p, L.idx), z0 = N.levelZ(p, L.idx);
+        const kn = N.Attic && N.Attic.kneeOf ? N.Attic.kneeOf(p, L.idx) : 0; // K11: pastogės (mansardos) aukšte siena – tik pusaukštė sienelė, lenta nepralenda per stogą
         N.levelGeom(p, L.idx).loops.forEach((loop) => {
           const n = loop.length;
           for (let i = 0; i < n; i++) {
@@ -1203,7 +1209,7 @@
             const o1 = polys.some((q) => G.inPoly([(a[0] + v[0]) / 2 + out1[0] * (ee + 8), (a[1] + v[1]) / 2 + out1[1] * (ee + 8)], q)) ? [-out1[0], -out1[1]] : out1, o2 = polys.some((q) => G.inPoly([(v[0] + b[0]) / 2 + out2[0] * (ee + 8), (v[1] + b[1]) / 2 + out2[1] * (ee + 8)], q)) ? [-out2[0], -out2[1]] : out2;
             const diag = [v[0] + (o1[0] + o2[0]) * (ee + 6), v[1] + (o1[1] + o2[1]) * (ee + 6)];
             if (polys.some((q) => G.inPoly(diag, q))) continue; // įgaubtas kampas
-            out.push({ li: L.idx, a: [v[0] + (o1[0] + o2[0]) * ee, v[1] + (o1[1] + o2[1]) * ee], n1: o1, n2: o2, u1: [-u1[0], -u1[1]], u2, y0: z0, y1: z0 + L.height + (L.slab || 0) });
+            out.push({ li: L.idx, a: [v[0] + (o1[0] + o2[0]) * ee, v[1] + (o1[1] + o2[1]) * ee], n1: o1, n2: o2, u1: [-u1[0], -u1[1]], u2, y0: z0, y1: z0 + (kn > 0 ? kn + 6 : L.height + (L.slab || 0)) });
           }
         });
       });

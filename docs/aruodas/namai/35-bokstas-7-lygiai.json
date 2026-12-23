@@ -454,9 +454,10 @@
   }
  ],
  "roof": {
-  "type": "pyramid",
+  "type": "hip",
   "pitch": 30,
-  "overhang": 80
+  "overhang": 80,
+  "note": "kvadratinio plano keturšlaitis = piramidė"
  },
  "features": [],
  "site": {
@@ -757,13 +758,56 @@
   }
  ],
  "stogas": {
-  "tipas": "pyramid",
+  "tipas": "hip",
   "nuolydis": 30
  },
  "erkeriai": [],
  "balkonai": [],
- "neimanoma": [],
- "neimanoma_kita": [],
+ "neimanoma": [
+  {
+   "kas": "room Kabinetas: aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "room Apžvalgos kambarys: aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)",
+   "paspaudimu": 1
+  }
+ ],
+ "neimanoma_kita": [
+  {
+   "kas": "window o11: aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "window o12: aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "window o13: aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "stairs s6: aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "window o14: aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "window o15: aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "window o16: aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "window o17: aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "stairs s5: laiptai nepadėti: „Sraigtiniai laiptai“ nepadėti – virš „3 aukštas“ nėra aukšto, laiptai vestų į niekur.Pridėti aukštą"
+  },
+  {
+   "kas": "level L3: 280/30"
+  },
+  {
+   "kas": "level L4: 500/30"
+  }
+ ],
  "count": {
   "levels": 7,
   "rooms": 7,

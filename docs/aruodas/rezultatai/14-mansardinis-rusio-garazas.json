@@ -2,7 +2,7 @@
  "id": "14-mansardinis-rusio-garazas",
  "name": "Namas su laužtiniu mansardiniu stogu ir garažu rūsyje (nuovaža 15 %)",
  "type": "mansardinis stogas ir garažas rūsyje",
- "clicks": 157,
+ "clicks": 163,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -142,25 +142,31 @@
   "136. Stogo tipas: mansard",
   "137. Nuolydis, ° = 70",
   "138. Karnizas, cm = 40",
-  "139. Pridėti stogo langą",
-  "140. Stogo lango ruošinys: dormer-gable-150",
-  "141. Stogo langas su iškyša plane",
-  "142. Stogo langas su iškyša plane (30 cm nuo krašto – ties kraštu atmesta)",
-  "143. Esc",
+  "139. Zona: Planas (atnaujinti vaizdą)",
+  "140. Zona: Išorė",
+  "141. Zona: Planas (atnaujinti vaizdą)",
+  "142. Zona: Išorė",
+  "143. Zona: Planas (atnaujinti vaizdą)",
   "144. Zona: Išorė",
-  "145. Skirtukas: Stogas",
-  "146. Pridėti stogo langą",
-  "147. Stogo lango ruošinys: dormer-gable-150",
-  "148. Stogo langas su iškyša plane",
-  "149. Stogo langas su iškyša plane (30 cm nuo krašto – ties kraštu atmesta)",
-  "150. Esc",
+  "145. Pridėti stogo langą",
+  "146. Stogo lango ruošinys: dormer-gable-150",
+  "147. Stogo langas su iškyša plane",
+  "148. Stogo langas su iškyša plane (30 cm nuo krašto – ties kraštu atmesta)",
+  "149. Esc",
+  "150. Zona: Planas (atnaujinti vaizdą)",
   "151. Zona: Išorė",
-  "152. Skirtukas: Stogas",
-  "153. Pridėti stogo langą",
-  "154. Stogo lango ruošinys: dormer-gable-150",
-  "155. Stogo langas su iškyša plane",
+  "152. Pridėti stogo langą",
+  "153. Stogo lango ruošinys: dormer-gable-150",
+  "154. Stogo langas su iškyša plane",
+  "155. Stogo langas su iškyša plane (30 cm nuo krašto – ties kraštu atmesta)",
   "156. Esc",
-  "157. Zona: Planas"
+  "157. Zona: Planas (atnaujinti vaizdą)",
+  "158. Zona: Išorė",
+  "159. Pridėti stogo langą",
+  "160. Stogo lango ruošinys: dormer-gable-150",
+  "161. Stogo langas su iškyša plane",
+  "162. Esc",
+  "163. Zona: Planas"
  ],
  "items": [
   {
@@ -596,6 +602,7 @@
    "status": "netikslu",
    "want": "mansard 70° karnizas 40 kraigas x",
    "got": "mansard 60° karnizas 40 kraigas x",
+   "note": "mansardos variantų valdiklio nepasiekiau: pažymėta null, valdiklis nėra",
    "why": "nuolydžio ribos: Nuolydis, °: slankiklis leidžia tik 30–60, norėta 70"
   },
   {
@@ -630,21 +637,24 @@
    "id": "L-1",
    "status": "ok",
    "want": "250/30",
-   "got": "250/30"
+   "got": "250/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L0",
    "status": "ok",
    "want": "280/30",
-   "got": "280/30"
+   "got": "280/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "260/30",
-   "got": "260/30"
+   "got": "260/30",
+   "devCm": 0
   }
  ],
  "errors": [
@@ -699,22 +709,22 @@
   "apsaugos": []
  },
  "idMap": {
-  "r5": "rag3xdwz",
-  "r6": "rcwpg5jg",
-  "r7": "rg9xathu",
-  "r8": "r9a2rqms",
-  "r9": "rc8ihq80",
-  "r10": "rbdljumq",
-  "r11": "rath92vv",
-  "r12": "r7tujb2s",
-  "r13": "rykncf40",
-  "r14": "ragypw3y",
-  "r1": "razhxlca",
-  "r2": "repdy347",
-  "r3": "rqykl5nn",
-  "r4": "rjyuvmx8"
+  "r5": "rdrd8390",
+  "r6": "rwh6kvpk",
+  "r7": "r2kksy8a",
+  "r8": "rje2y1tt",
+  "r9": "rkrfr4lo",
+  "r10": "road9te3",
+  "r11": "r7jm50fz",
+  "r12": "r7ul1ikw",
+  "r13": "r07l3z9q",
+  "r14": "rtxzrzem",
+  "r1": "rvwadsat",
+  "r2": "rmf3m5h5",
+  "r3": "ra8467s8",
+  "r4": "rvszv4m4"
  },
- "sec": 223,
- "app": "0dfb638b",
- "at": "2026-12-23T21:00Z"
+ "sec": 314,
+ "app": "baa43be8",
+ "at": "2026-12-23T21:55Z"
 }
