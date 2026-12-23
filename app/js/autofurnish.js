@@ -155,7 +155,10 @@
       const dt = d.o.kind === 'door' ? N.DOOR_TYPES[d.o.type] || {} : {};
       const leaf = d.o.kind !== 'door' || d.o.type === 'opening' || /sliding|garage|hst|opening/.test(dt.style || '') ? 0 : /double/.test(dt.style || '') ? d.o.w / 2 : d.o.w;
       const depth = d.garage ? 120 : Math.max(Math.min(leaf, 120) + 10, 100);
-      zones.push({ kind: 'door', gate: !!d.garage, poly: zoneRect(d.e, d.s0 - 10, d.s1 + 10, depth), shallow: zoneRect(d.e, d.s0 - 10, d.s1 + 10, 35) });
+      // plati stiklinė siena / platus praėjimas: praėjimui pakanka centrinės dalies (ne visa 4–5 m siena)
+      const glazed = d.o.kind !== 'door', wide = !d.garage && (glazed ? d.o.w > 150 : d.o.type === 'opening' && d.o.w > 170), cap = glazed ? 130 : 160, zs0 = wide ? d.s - cap / 2 : d.s0 - 10, zs1 = wide ? d.s + cap / 2 : d.s1 + 10;
+      zones.push({ kind: 'door', gate: !!d.garage, poly: zoneRect(d.e, zs0, zs1, depth), shallow: zoneRect(d.e, zs0, zs1, 35) });
+      if (wide && glazed) zones.push({ kind: 'win', poly: zoneRect(d.e, d.s0 - 5, d.s1 + 5, 40), v: [d.o.sill || 0, (d.o.sill || 0) + d.o.h] }); // stiklinė siena: baldai ne arčiau kaip 40 cm nuo stiklo
     }
     for (const w of wins) zones.push({ kind: 'win', poly: zoneRect(w.e, w.s0 - 5, w.s1 + 5, 55), v: [w.o.sill || 0, (w.o.sill || 0) + w.o.h] });
     // radiatoriai (Inžinerija: emit = 'rad') stovi po langais – po palange 25 cm zonoje baldų nededame (grindinis šildymas – be apribojimo)
@@ -667,7 +670,14 @@
       const wantDining = kitchenHere || (!ctx.hasDining && R.area >= 26);
       let lg = null;
       const lounge = () => { lg = loungeSet(R, { area: kitchenHere ? R.area - 14 : R.area, avoid: k && k.run ? [k.run.x, k.run.y] : null, deferExtras: true }); };
-      const dining = () => wantDining && diningSet(R, { target: dinTarget, area: R.area - 16, optional: false });
+      const dining = () => {
+        if (V.farDining && wantDining && !dinTarget) { // didelė svetainė: valgomasis tolimiausiame nuo svetainės baldų kampe (ne centre, kur sustoja sofa + kilimas)
+          const lc = R.placed.filter((F) => /^(sofa|tv|rug|coffee)/.test(F.cat)).map((F) => [F.o.x, F.o.y]);
+          if (lc.length) { const cx = lc.reduce((a, q) => a + q[0], 0) / lc.length, cy = lc.reduce((a, q) => a + q[1], 0) / lc.length; let best = null;
+            for (let x = R.bb.x0 + 60; x < R.bb.x0 + R.bb.w; x += 40) for (let y = R.bb.y0 + 60; y < R.bb.y0 + R.bb.h; y += 40) if (G.inPoly([x, y], R.inner)) { const d = Math.hypot(x - cx, y - cy); if (!best || d > best.d) best = { d, q: [x, y] }; }
+            if (best) dinTarget = best.q; } }
+        return wantDining && diningSet(R, { target: dinTarget, area: R.area - 16, optional: false });
+      };
       if (V.diningFirst) { dining(); lounge(); } else { lounge(); dining(); }
       loungeExtras(R, lg);
       R.wall('plant', { score: cornerScore, optional: true });
@@ -675,7 +685,7 @@
     },
     // variantai: išbandomi visi, paliekamas tas, kuriame mažiausiai netilpusių daiktų
     _variants: {
-      living: [{}, { diningFirst: true }, { island: true }, { island: true, diningFirst: true }, { L: false }, { L: false, diningFirst: true }],
+      living: [{}, { diningFirst: true }, { farDining: true }, { island: true }, { island: true, diningFirst: true }, { L: false }, { L: false, diningFirst: true }],
       kitchen: [{}, { noIsland: true }, { noU: true }, { noU: true, noIsland: true }],
       bath: [{}, { order: 1 }, { order: 2 }, { noWasher: true }, { noTub: true }, { noTub: true, noWasher: true }],
     },
