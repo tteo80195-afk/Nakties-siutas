@@ -6,7 +6,8 @@ const R = L.checker('apdaila-aruodas-plikas');
 const src = fs.readFileSync(path.join(__dirname, 'kritika-plikas-muras.js'), 'utf8');
 const a = src.indexOf('const PROBE = () => {'), b = src.indexOf('\n};\n(async', a);
 if (a < 0 || b < 0) { console.log('APDAILA-ARUODAS-PLIKAS: nerastas zondas tests/kritika-plikas-muras.js'); process.exit(1); }
-const PROBE_SRC = src.slice(a + 'const PROBE = '.length, b + 2);
+let PROBE_SRC = src.slice(a + 'const PROBE = '.length, b + 2);
+if (process.env.PT) { PROBE_SRC = PROBE_SRC.replace("const add = (k, y, top) => { const b = bad[k] = bad[k] || { n: 0, y0: 9, y1: -9, nuoLubu: 9 };", "const add = (k, y, top) => { const b = bad[k] = bad[k] || { n: 0, y0: 9, y1: -9, nuoLubu: 9 }; b.pt = window.__lastPt;").replace('const hU = cast([x, fy + 0.3, z], [0, 1, 0])', 'window.__lastPt = [Math.round(x * 100), Math.round(z * 100)]; const hU = cast([x, fy + 0.3, z], [0, 1, 0])').replace('out.push({ r: r.name,', 'out.push({ pt: bad[k].pt, r: r.name,'); }
 const only = (process.argv[2] || '').split(',').filter(Boolean);
 (async () => {
   const dir = path.join(L.ROOT, 'docs', 'aruodas', 'namai');
@@ -29,7 +30,7 @@ const only = (process.argv[2] || '').split(',').filter(Boolean);
     await pg.waitForTimeout(500);
     const out = await pg.evaluate(`(${PROBE_SRC})()`).catch((e) => [{ k: 'KLAIDA ' + e.message, r: '', t: '', l: 0, pr: 100, y0: 0, y1: 0 }]);
     const pl = out.filter((q) => q.k !== 'skylė');
-    R.chk(!pl.length, `${H.id}: kambariuose nėra pliko mūro / betono`, 'APDAILA', pl.map((q) => `${q.l < 0 ? 'rūsys ' : q.l + 1 + ' a. '}${q.r}: ${q.k} ${q.pr} % (h ${q.y0}–${q.y1} m)`).join('; '));
+    R.chk(!pl.length, `${H.id}: kambariuose nėra pliko mūro / betono`, 'APDAILA', pl.map((q) => `${q.pt || ''} ${q.l < 0 ? 'rūsys ' : q.l + 1 + ' a. '}${q.r}: ${q.k} ${q.pr} % (h ${q.y0}–${q.y1} m)`).join('; '));
   }
   await A.close(); R.summary();
 })().catch((e) => { console.log('APDAILA-ARUODAS-PLIKAS: lūžo – ' + e.stack); process.exit(1); });

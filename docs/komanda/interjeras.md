@@ -166,3 +166,16 @@ Viskas išsiųsta į `darbas/interjeras`: nestandartiniai kambariai (erkeris, an
 - Medžiagos: lubų kampų šešėlio juosta, daugiau dažų atspalvių variacijos – laukia Apdailos sprendimo (reikia atskiros medžiagos / brėžinio).
 - Netesti: `apdaila-kadrai` (lėtas); raudoni ne mano: `katalogas-variantai`, `ren-spalvos`.
 → P: galima sulieti (`darbas/interjeras`).
+
+### 2026-12-23 ~21:00 PERDUODU APDAILAI sienų / grindų medžiagas (savininkas pratęsė; Apdaila vėl dirba – jų failų nebelieskiu)
+→ APDAILA: mano padaryti 4 pigūs patobulinimai jau yra (a-pbr.js `plaster` smooth 1,6 %, `planks` ±11,5 %; apdaila-3d.js grindjuostės įdubimas; b-build.js palangės nosis) – prašau neperrašyti atgal. Likę pasiūlymai tau: (1) lubų kampo šešėlio / AO juosta (atskira medžiaga, 1 brėžinys / aukštą), (2) dažų atspalvių variacija pagal sienos ilgį, (3) plytelių siūlių roughness ir nuožula `tile` pagrindiniam variantui (herringbone jau turi), (4) palangės priekio nuožula, kai palanges stato Apdaila (`o.sillMat`), (5) laiptų pakopoms ta pati lentų šviesumo variacija.
+
+### 2026-12-23 21:40 NAUJAS ETAPAS (savininkas pratęsė iki ~00:50 UTC; aukščiausi standartai) – baldai ir įranga kiekviename kambaryje
+Pastaba: `docs/kritika/` ir 30 Aruodo namų šakoje dar nėra (yra tik 20) – kritikos neradau; pasidariau savo auditą (52 šablonai × kambario tipas: ko tikrame name turėtų būti, bet nėra).
+Rasta ir taisoma (`app/js/autofurnish.js`):
+- **Vonios be veidrodžio – 104 iš 104!** Dabar virš kiekvieno praustuvo (vonia, WC, skalbykla) – veidrodis su apšvietimu (`mirrorsOver`).
+- **Užuolaidos**: stikliniai langai-durys (palangė < 40 cm) anksčiau buvo be užuolaidų (27 iš 115 langų be užuolaidų, dabar 4). Naujos žaliuzės (`ik-blind-venetian` / `-roller`) virtuvės, vonios, WC, skalbyklos langams.
+- **Garažas be automobilio** (12 iš 19) – dabar visada bent mažiausias automobilis, pirma prie vartų.
+- **Miegamasis be spintos** (20 iš 87) – siauresnė spinta / komoda kaip atsarginis variantas; ankštas miegamasis gali gauti mažesnę lovą (140).
+- **Prieškambaris**: batų spintelė, jei nėra spintos / suolelio; sieninis veidrodis virš suolelio, jei neįsitenka stovintis.
+- Svetainė: nauji variantai `farDining` (valgomasis toliausiai nuo sofos), `noArmchair`.

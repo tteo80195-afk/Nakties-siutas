@@ -296,13 +296,89 @@
     const g = this._gv;
     // ACES Filmic apdorojimo pase visur (Vidutinė / Aukšta), kai vartotojas tonų nekeitė: šviesios vietos (langai, saulė, lempos)
     // suspaudžiamos švelniai, nedega baltai; medžiagų šeideriai (Neutral, REN-02) ir nuotraukų kelias nekeičiami
-    if (!(g && tn && tn.mode === 'neutral' && !this.toneMode && !this._gvNoAces)) return po.apply(this, args);
+    if (!(g && tn && tn.mode === 'neutral' && !this.toneMode && !this._gvNoAces)) {
+      const r = this.renderer, ex0 = r.toneMappingExposure; r.toneMappingExposure = ex0 * this._gvAeK();
+      try { return po.apply(this, args); } finally { r.toneMappingExposure = ex0; try { this._gvAeMeasure(); } catch (e) { /* */ } }
+    }
     const r = this.renderer, ex0 = r.toneMappingExposure, gt = this.getTone;
     this.getTone = () => ({ mode: 'aces', ev: tn.ev });
-    r.toneMappingExposure = ex0 / (1.12 - 0.12 * (g.k || 0)); // ACES bazė 1,0 vs Neutral 1,3: lauke ÷1,12, viduje ÷1,0 (tamsūs kampai lieka)
-    try { return po.apply(this, args); } finally { r.toneMappingExposure = ex0; delete this.getTone; if (this.getTone !== gt) this.getTone = gt; }
+    r.toneMappingExposure = ex0 / (1.12 - 0.12 * (g.k || 0)) * this._gvAeK(); // ACES bazė 1,0 vs Neutral 1,3: lauke ÷1,12, viduje ÷1,0 (tamsūs kampai lieka)
+    try { return po.apply(this, args); } finally { r.toneMappingExposure = ex0; delete this.getTone; if (this.getTone !== gt) this.getTone = gt; try { this._gvAeMeasure(); } catch (e) { /* matavimas – neprivalomas */ } }
   };
   }
+
+  /* ---------- Akies adaptacija viduje (Vidutinė / Aukšta, tik apdorojimo pase) ----------
+   * Maži kambariai (vonia, virtuvė, miegamasis) dieną buvo tamsesni nei vakare su lempomis ir tamsesni nei Žemoje: kambario zondas
+   * jau užfiksuotas patamsintame kambaryje, o ekspozicija – viena visam namui. Kaip akis / kamera: kadro šviesumas (HDR, prieš tonų
+   * suspaudimą, centras svarbesnis) matuojamas 16×9 tekstūroje (16 imčių / tašką), nuskaitomas ASINCHRONIŠKAI (WebGL2 PBO + fence –
+   * be GPU sustabdymo, jokio trūkčiojimo), kas ~120 ms. Ekspozicija artėja per ~0,7 s (šviesėja) / ~0,4 s (tamsėja), ribos ×0,8–1,6
+   * (kambarys be langų lieka tamsesnis – kritikos „ne balta dėžė“). Lauke / Žemoje / nuotraukose – ×1. Išjungti: N.GV.ae = false. */
+  const AE_FS = `
+uniform sampler2D t; varying vec2 vUv;
+void main() {
+  vec2 c = vUv, px = vec2(1.0 / 16.0, 1.0 / 9.0); float s = 0.0;
+  for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) {
+    vec2 uv = c + (vec2(float(i), float(j)) - 1.5) * px * 0.25;
+    vec3 col = texture2D(t, uv).rgb;
+    s += log2(max(dot(col, vec3(0.2126, 0.7152, 0.0722)), 1e-4));
+  }
+  float w = 1.0 - 0.6 * clamp(length((c - 0.5) * vec2(1.6, 1.4)), 0.0, 1.0); // centras svarbesnis (kaip kameros matavimas)
+  gl_FragColor = vec4(clamp((s / 16.0 + 12.0) / 16.0, 0.0, 1.0), w, 0.0, 1.0);
+}`;
+  const AE_VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  const AE_KEY = { med: 0.105, high: 0.105 }; // vidutinis log šviesumas × ekspozicija, kalibruota pagal svetainę (Aukšta, 10:30 – ×1)
+  P._gvAeK = function () {
+    const g = this._gv, a = g && g.ae;
+    if (!a || (N.GV || {}).ae !== true || this._gvNoAe) return 1; // kol kas tik rankiniu būdu (N.GV.ae = true) – kalibruojama
+    return a.k || 1;
+  };
+  P._gvAeMeasure = function () {
+    const g = this._gv, r = this.renderer, pp = this._pp;
+    if (!g || !pp || !pp.rt || (N.GV || {}).ae !== true || this._gvNoAe) return;
+    const gl = r.getContext(), a = g.ae || (g.ae = { k: 1, tgt: 1, t: 0 });
+    const now = performance.now(), dt = Math.min(0.25, (now - (a.t || now)) / 1000); a.t = now;
+    const on = g.k > 0.5 && !!AE_KEY[this.gfxLevel] && typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
+    if (!on) { a.tgt = 1; a.stable = 0; }
+    else {
+      // 1) nuskaitymas, jei ankstesnis baigtas (be laukimo)
+      if (a.sync) {
+        const st = gl.getSyncParameter(a.sync, gl.SYNC_STATUS);
+        if (st === gl.SIGNALED) {
+          gl.deleteSync(a.sync); a.sync = null;
+          gl.bindBuffer(gl.PIXEL_PACK_BUFFER, a.pbo); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, a.buf); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+          let sw = 0, sl = 0; for (let i = 0; i < a.buf.length; i += 4) { const w = a.buf[i + 1] / 255; sw += w; sl += w * (a.buf[i] / 255 * 16 - 12); }
+          const lum = Math.pow(2, sl / Math.max(1e-3, sw)) * r.toneMappingExposure; // kadras matuotas prieš ekspoziciją → vertinama esama bazė
+          const ls = this.ls, n = ls ? ls.night : 0, key = AE_KEY[this.gfxLevel] * (1 - 0.3 * n); // vakare – tamsesnis, jaukesnis
+          const t2 = Math.min(1.6, Math.max(0.8, key / Math.max(1e-4, lum)));
+          a.stable = Math.abs(t2 - a.tgt) < 0.01 ? (a.stable || 0) + 1 : 0; a.tgt = t2; a.lum = lum;
+        }
+      }
+      // 2) naujas matavimas kas ~120 ms
+      if (!a.sync && now - (a.mt || 0) > 120) {
+        a.mt = now;
+        if (!a.rt) {
+          a.rt = new T.WebGLRenderTarget(16, 9, { depthBuffer: false });
+          a.mat = new T.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: AE_VS, fragmentShader: AE_FS, depthTest: false, depthWrite: false });
+          a.sc = new T.Scene(); const q = new T.Mesh(new T.PlaneGeometry(2, 2), a.mat); q.frustumCulled = false; a.sc.add(q);
+          a.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+          a.buf = new Uint8Array(16 * 9 * 4); a.pbo = gl.createBuffer();
+          gl.bindBuffer(gl.PIXEL_PACK_BUFFER, a.pbo); gl.bufferData(gl.PIXEL_PACK_BUFFER, a.buf.byteLength, gl.STREAM_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+        }
+        const prev = r.getRenderTarget(), tm = r.toneMapping;
+        a.mat.uniforms.t.value = pp.rt.texture; r.toneMapping = T.NoToneMapping;
+        r.setRenderTarget(a.rt); r.render(a.sc, a.cam);
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, a.pbo); gl.readPixels(0, 0, 16, 9, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+        a.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        r.setRenderTarget(prev); r.toneMapping = tm;
+      }
+    }
+    // 3) sklandus artėjimas (eksponentinis; šviesėja lėčiau – kaip akis išėjus iš šviesios vietos)
+    const tau = a.tgt > a.k ? 0.7 : 0.4, k0 = a.k;
+    a.k = dt > 0 ? a.k + (a.tgt - a.k) * Math.min(1, dt / tau) : a.k;
+    if (Math.abs(a.tgt - a.k) < 0.004) a.k = a.tgt;
+    if (a.k !== k0 || (a.sync && (a.stable || 0) < 2)) this.dirty = true; // kol adaptuojasi / matavimas dar nenusistovėjo – piešiama (paskui – tik pajudėjus)
+  };
+  { const d0 = P.dispose; P.dispose = function () { const a = this._gv && this._gv.ae; if (a && a.rt) { a.rt.dispose(); a.mat.dispose(); try { const gl = this.renderer.getContext(); if (a.sync) gl.deleteSync(a.sync); gl.deleteBuffer(a.pbo); } catch (e) { /* */ } a.rt = null; } return d0 ? d0.apply(this, arguments) : undefined; }; }
 
   /* ---------- Valanda „saulė pro langus“ (kaip P walkSunHour, bet dėmės ryškumas svarbiau) ----------
    * Balas = Σ lango plotas × saulės kryptis į langą × sin(aukštis) (grindų apšvieta) × gylio daugiklis; saulė 18–50°, pirmenybė ~32°.
@@ -359,9 +435,19 @@
     const nowT = performance.now();
     if (!this._lampBusy) g.lbT = 0; else if (!g.lbT) g.lbT = nowT;
     const lampWait = this._lampBusy && nowT - g.lbT < 1200; // naktį – kol lempos įsižiebia (≤ 1,2 s; P _lampBusy gali likti true ilgai)
-    if (g.probeHold > 0 || lampWait) { if (g.probeHold > 0) g.probeHold--; const b0 = this._probeBusy; this._probeBusy = true; try { return pe.apply(this, arguments); } finally { this._probeBusy = b0; } }
+    // pakeitus paros laiką zondas buvo fiksuojamas pereinamoje būsenoje (vonia dieną po vakaro 80 vs 139 vid. šviesumo, kol nepersikurdavo scena):
+    // ≥ 0,7 s palaukiama, o padarytas per 2,5 s po pakeitimo zondas po ~0,9 s perfiksuojamas vieną kartą
+    const dlAge = nowT - (g.dlT || -1e9);
+    { const cur = this.scene.environment, pr = this._probes; if (pr && cur && cur.userData && cur.userData.gvRedo && nowT > cur.userData.gvRedo) { cur.userData.gvRedo = 0; for (const [kk, t] of pr) if (t === cur) { pr.delete(kk); g.redoT = cur; } } }
+    if (g.probeHold > 0 || lampWait || dlAge < 700) { if (g.probeHold > 0) g.probeHold--; const b0 = this._probeBusy; this._probeBusy = true; try { return pe.apply(this, arguments); } finally { this._probeBusy = b0; } }
     this._envKey = (k0 || '') + '#' + (rm ? rm.id || this.p.rooms.indexOf(rm) : '');
-    try { return pe.apply(this, arguments); } finally { this._envKey = k0; }
+    const t0 = this.scene.environment;
+    try { return pe.apply(this, arguments); } finally {
+      this._envKey = k0;
+      const t1 = this.scene.environment;
+      if (t1 !== t0 && g.redoT && t0 === g.redoT) { const old = g.redoT; g.redoT = null; setTimeout(() => { try { old.dispose(); } catch (e) { /* */ } }, 0); }
+      if (t1 && t1 !== t0 && t1.userData && t1.userData.gvRoom && t1.userData.gvT == null) { t1.userData.gvT = nowT; if (dlAge < 2500) { t1.userData.gvRedo = nowT + 900; setTimeout(() => { this.dirty = true; }, 950); } }
+    }
   }; }
   // kambario zondas (savas – P zondas visada 128 px namo centre): kambario centroidas, 1,5 m virš grindų; Aukšta 256 px, Vidutinė 128 px
   const PROBE_PX = { med: 128, high: 256 };
@@ -563,7 +649,7 @@
     const inp = el.querySelector('input');
     if (document.activeElement !== inp) inp.value = d.hour;
   };
-  { const sd = P.setDaylight; P.setDaylight = function () { const r = sd.apply(this, arguments); try { this._gvClockSync(); } catch (e) { /* UI dar nėra */ } return r; }; }
+  { const sd = P.setDaylight; P.setDaylight = function () { if (this._gv) this._gv.dlT = performance.now(); const r = sd.apply(this, arguments); try { this._gvClockSync(); } catch (e) { /* UI dar nėra */ } return r; }; }
   { const sp = P.setProject; if (typeof sp === 'function') P.setProject = function () { const r = sp.apply(this, arguments); try { this._gvClockUI(); this._gvClockSync(); } catch (e) { console.warn('GRAFIKA-V laikrodis', e); } return r; }; }
   { const d0 = P.dispose; P.dispose = function () { if (this._gvClk) { this._gvClk.remove(); this._gvClk = undefined; } return d0 ? d0.apply(this, arguments) : undefined; }; }
 
@@ -880,7 +966,9 @@
     return this._gvOut;
   };
   { const rm1 = P._renderMain; P._renderMain = function () {
-    const out = this.p && this.mode !== 'walk' && !this.cutaway && !(this.orbit && this.orbit.look) && !this._noOutCull;
+    // GRAFIKA LAUKAS (i2-gl-g-nasumas.js) daro tą patį griežčiau (≤ 1,6 m nuo lango, + angos) – tada šis neveikia (nedubliuojama)
+    const glCull = N.GL && N.GL.nasumas && !N.GL_NASUMAS_OFF;
+    const out = this.p && this.mode !== 'walk' && !this.cutaway && !(this.orbit && this.orbit.look) && !this._noOutCull && !glCull;
     if (!out) return rm1.apply(this, arguments);
     const hid = [], ol = this._gvOutList(), cp = this.cam.position;
     // langai, atsukti į kamerą (iš kitų pusių pro langus nieko nematyti)

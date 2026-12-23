@@ -430,8 +430,8 @@
     const m = (v) => (N.fmtN ? N.fmtN(v / 100, 1) : (v / 100).toFixed(1));
     // kritikas P2: tekstas – tikroji riba (N.Apsaugos.LIM: kambarys iki 150 m², garažas iki 250 m²), ne techninis 1 000 m² saugiklis
     const L = (N.Apsaugos && N.Apsaugos.LIM) || { roomMax: 150e4, garageMax: 250e4 };
-    const msg = 'Per didelis kambarys: {w} × {h} m. Didžiausias kambarys – {a} m² (garažas – {g} m²), kraštinė – iki {s} m.';
-    const vars = { w: m(bb.w), h: m(bb.h), s: M.side / 100, a: L.roomMax / 1e4, g: L.garageMax / 1e4 };
+    const msg = 'Per didelis kambarys: {w} × {h} m. Kraštinė – iki {s} m, plotas – iki {a} m² (virš {r} m² – tik įspėjimas).';
+    const vars = { w: m(bb.w), h: m(bb.h), s: M.side / 100, a: M.area / 1e4, r: (L.roomWarn || 150e4) / 1e4 };
     return N.t ? N.t(msg, vars) : msg.replace(/\{(\w)\}/g, (x, k) => vars[k]);
   };
   // tempimo tipai, kurie vartuose (gateDown) nepaverčiami vaizdo stumdymu: daikto nejudina (vaizdas, piešimas, matavimas,
@@ -592,8 +592,9 @@
       if (bx) { x = bx[0]; this.guides.push(['v', x, bx]); }
       if (by) { y = by[1]; this.guides.push(['h', y, by]); }
       if (opts.ortho && opts.from) {
-        if (Math.abs(x - opts.from[0]) < Math.abs(y - opts.from[1]) * 0.25) x = opts.from[0];
-        else if (Math.abs(y - opts.from[1]) < Math.abs(x - opts.from[0]) * 0.25) y = opts.from[1];
+        // Aruodas (13): ortogonalus pritraukimas tik iki ~6° (buvo ~14° – apskritimo / erkerio 16 kraštinių po 11° visos „ištiesinamos“)
+        if (Math.abs(x - opts.from[0]) < Math.abs(y - opts.from[1]) * 0.1) x = opts.from[0];
+        else if (Math.abs(y - opts.from[1]) < Math.abs(x - opts.from[0]) * 0.1) y = opts.from[1];
       }
       this.snapInfo = { q: [x, y], k: bx || by ? 'align' : 'grid' };
       return [x, y];
@@ -1290,7 +1291,7 @@
       let q = this.snap(w, { free, ortho: !e.shiftKey && !!last, angle: e.shiftKey && !!last, from: last, draw: true });
       if (!this.draft) { this.draft = { pts: [q] }; this.render(); return; }
       const first = this.draft.pts[0];
-      if (G.dist(q, first) < 14 / this.view.s && this.draft.pts.length >= 3) { this.finishPoly(); return; }
+      if (G.dist(q, first) < Math.min(14 / this.view.s, 30) && this.draft.pts.length >= 3) { this.finishPoly(); return; } // Aruodas (13): uždaro tik ≤ 30 cm nuo pirmo taško (nutolinus 14 px buvo iki 85 cm – apskritimo 16-as taškas uždarydavo)
       if (G.dist(q, last) < 1) return;
       this.draft.pts.push(q);
       this.render();

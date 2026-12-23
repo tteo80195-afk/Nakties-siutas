@@ -107,14 +107,14 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.evaluate(() => { const P = N.App.plan; N.App.setTool('room'); P.cursor = [2000, 0]; P.typed = '0,05×0,05'; P.applyTyped(); }); await wait(100);
   chk((await pg.evaluate(() => N.App.p.rooms.length)) === n4 && /per mažas/.test((await toast()).txt), 'L4: įrašius „0,05x0,05“ – kambario nėra, paaiškinta');
   await hide();
-  await pg.evaluate(() => { N.App.p.rooms.push({ id: 'tiny', level: 0, type: 'wc', name: 'WC', pts: N.G.rectPts(1200, 0, 90, 100) }); N.App.commit(); }); await wait(100); // 0,9 m² (FABLE-B: WC / sandėliukas / techninė – nuo 1 m²)
-  chk(!(await pg.evaluate(() => N.App.p.rooms.some((r) => r.id === 'tiny'))) && /per mažas/.test((await toast()).txt), 'L4: 0,9 m² kambarys kitu keliu – pašalintas su paaiškinimu');
+  await pg.evaluate(() => { N.App.p.rooms.push({ id: 'tiny', level: 0, type: 'wc', name: 'WC', pts: N.G.rectPts(1200, 0, 40, 50) }); N.App.commit(); }); await wait(100); // 0,2 m² (Aruodas 31–36, savininkas: WC / sandėliukas / techninė – nuo 0,25 m²; buvo 0,9 m² < 1 m²)
+  chk(!(await pg.evaluate(() => N.App.p.rooms.some((r) => r.id === 'tiny'))) && /per mažas/.test((await toast()).txt), 'L4: 0,2 m² kambarys kitu keliu – pašalintas su paaiškinimu');
 
   // ---------- L5 ----------
   await hide();
   await pg.evaluate(() => { const P = N.App.plan, S = N.App.p.site; N.App.setTool('room'); P.cursor = [S.x + S.w + 500, S.y + 200]; P.typed = '40×1'; P.applyTyped(); N.App.setTool('select'); }); await wait(150);
   const l5 = await pg.evaluate(() => { const p = N.App.p, r = p.rooms[p.rooms.length - 1], bb = N.G.bbox(r.pts); return { bb, type: r.type, inS: N.Apsaugos.inSite(p, r.pts), n: p.rooms.length }; });
-  chk(l5.inS && Math.max(l5.bb.w, l5.bb.h) <= 2000, 'L5: „40x1“ už sklypo – kambarys sklype ir ne ilgesnis kaip 20 m', JSON.stringify(l5));
+  chk(l5.inS && Math.max(l5.bb.w, l5.bb.h) <= 3000, 'L5: „40x1“ už sklypo – kambarys sklype ir ne ilgesnis kaip 30 m (Aruodas 31–36: buvo 20 m)', JSON.stringify(l5));
 
   // ---------- L6 ----------
   ids = await blank();

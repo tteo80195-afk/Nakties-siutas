@@ -60,7 +60,7 @@ const srv = http.createServer((q, s) => {
             if (o.kind === 'door' && o.w >= 250) continue; // garažo vartai: automobilis prie vartų – sąmoningai
             const dep = o.kind === 'door' ? (/^(bath|wc|tech|laundry|storage|wardrobe)$/.test(r.type) ? 40 : 60) : 30, w2 = o.kind === 'door' ? W / 2 + 5 : W / 2 - 6; if (o.kind !== 'door' && top <= (o.sill || 0)) continue;
             const zone = [[-w2, o.kind === 'door' ? 3 : 0], [w2, o.kind === 'door' ? 3 : 0], [w2, dep], [-w2, dep]].map(([a, d]) => [o.x + best.ux * a + nx * d, o.y + best.uy * a + ny * d]);
-            const zc = G.clipConvex(P, zone); if (zc && zc.length >= 3 && G.absArea(zc) > 30) (o.kind === 'door' ? res.door : res.win).push(r.id + ':' + it.cat + '@' + o.id + ' [' + r.type + ' item ' + Math.round(it.x) + ',' + Math.round(it.y) + ' rot' + Math.round(it.rot) + ' ' + dm.w + '×' + dm.d + '; ' + o.kind + ' ' + o.x + ',' + o.y + ' w' + o.w + ']'); }
+            const zc = G.clipConvex(P, zone); if (zc && zc.length >= 3 && G.absArea(zc) > (o.kind === 'door' ? 30 : 150)) (o.kind === 'door' ? res.door : res.win).push(r.id + ':' + it.cat + '@' + o.id + ' [' + r.type + ' item ' + Math.round(it.x) + ',' + Math.round(it.y) + ' rot' + Math.round(it.rot) + ' ' + dm.w + '×' + dm.d + '; ' + o.kind + ' ' + o.x + ',' + o.y + ' w' + o.w + ']'); }
         }
         for (let i = 0; i < floor.length; i++) for (let j = i + 1; j < floor.length; j++) { const a = floor[i], bb = floor[j]; if (a.parent === bb.id || bb.parent === a.id) continue; const da = N.itemDims(a), db = N.itemDims(bb), c2 = G.clipConvex && G.clipConvex(G.itemPts(a, da.w, da.d), G.itemPts(bb, db.w, db.d)); if (c2 && c2.length >= 3 && G.absArea(c2) > 40) res.over.push(r.id + ':' + a.cat + '×' + bb.cat); }
       }

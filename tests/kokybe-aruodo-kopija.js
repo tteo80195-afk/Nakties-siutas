@@ -48,9 +48,14 @@ const norm = (j) => {
     sklypas: j.site || null, walkout: (j.features || []).some((x) => x.kind === 'walkout-basement'),
   };
 };
+/** Apskritimas (≥ 12 kampų, visi vienodu atstumu nuo centro ±3 %) – programoje forma „Apvalus kambarys“ (data-rsh="round") */
+const circleOf = (pts) => { if (pts.length < 12) return null; const cx = pts.reduce((a, q) => a + q[0], 0) / pts.length, cy = pts.reduce((a, q) => a + q[1], 0) / pts.length, d = pts.map((q) => Math.hypot(q[0] - cx, q[1] - cy)), m = d.reduce((a, b) => a + b, 0) / d.length; return d.every((x) => Math.abs(x - m) <= m * 0.03) ? { cx, cy, r: m } : null; };
 const isRect = (pts) => pts.length === 4 && pts.every((a, i) => { const b = pts[(i + 1) % 4]; return a[0] === b[0] || a[1] === b[1]; });
 
 async function build(pg, S) {
+  /* aukštas cokolis: visų 1 a. kambarių floorZ vienodas ir ne 0 (FABLE-B ±0,00 – žemė) – programoje 1 a. grindys ±0,00, cokolis – „Cokolio aukštis“ (Išorė → Fasadas) */
+  { const g0 = S.kambariai.filter((r) => (r.lygis || 0) === 0 && !r.outdoor && r.floorZ != null), F = g0.length ? g0[0].floorZ : 0;
+    if (S._fable && F > 0 && g0.length === S.kambariai.filter((r) => (r.lygis || 0) === 0 && !r.outdoor).length && g0.every((r) => r.floorZ === F)) { S.cokolis = F; S.kambariai.forEach((r) => { if (r.floorZ != null) r.floorZ -= F; }); } }
   /* aukšta patalpa vieno aukšto name (P e37210c: aukšto aukštis iki 7 m): žmogus nustato aukšto aukštį = aukščiausios patalpos lubos, kitoms – žemesnės lubos */
   for (const A of S.aukstai || []) {
     const up = (S.aukstai || []).find((a) => a.lygis === (A.lygis || 0) + 1);
@@ -132,6 +137,13 @@ async function build(pg, S) {
       return n;
     }, () => pg.evaluate(([dz, dir]) => { const R = (N.App.p.site || {}).relief; return { ok: !!R && Math.abs(R.dz - dz) <= 10 && (dir == null || +R.dir === dir), why: R ? `reljefas ${R.key}, ${R.dz} cm, kryptis ${R.dir}` : 'reljefo nėra' }; }, [sl.dz, DIRS[sl.dir] == null ? null : DIRS[sl.dir]]));
   }
+  if (S.cokolis) await step(`Cokolis ${S.cokolis} cm (1 a. grindys virš žemės)`, async () => {
+    let n = 0; if (!(await pg.isVisible('#pb [data-act="czone"][data-z="plinth"]'))) { n += await click('#steps [data-step="ext"]', 800); if (await pg.isVisible('#pb [data-extab="fac"]')) n += await click('#pb [data-extab="fac"]', 600); }
+    if (!(await pg.isVisible(`#pb [data-act="cplh"][data-id="${S.cokolis}"]`)) && (await pg.isVisible('#pb [data-act="czone"][data-z="plinth"]'))) { const v = await pg.evaluate(() => { const o = [...document.querySelectorAll('#pb [data-act="czone"][data-z="plinth"] option')].find((x) => x.value && x.value !== 'same'); return o ? o.value : null; }); if (v) { await pg.selectOption('#pb [data-act="czone"][data-z="plinth"]', v); await pause(600); n++; } }
+    if (await pg.isVisible(`#pb [data-act="cplh"][data-id="${S.cokolis}"]`)) n += await click(`#pb [data-act="cplh"][data-id="${S.cokolis}"]`, 600);
+    n += await click('#steps [data-step="plan"]', 800); tool = null;
+    return n;
+  }, () => pg.evaluate((F) => { const ex = N.App.p.exterior || {}; return { ok: Math.abs((+ex.plinthH || 45) - F) <= 10, why: `cokolis ${ex.plinthH || 45} cm${[45, 60, 80, 100, 120].includes(F) ? '' : ' (programoje tik 45 / 60 / 80 / 100 / 120)'}` }; }, S.cokolis));
   const all = S.kambariai.flatMap((r) => r.kontur), bb = [Math.min(...all.map((q) => q[0])), Math.min(...all.map((q) => q[1])), Math.max(...all.map((q) => q[0])), Math.max(...all.map((q) => q[1]))];
   const levels = [...new Set(S.kambariai.map((r) => r.lygis || 0).concat((S.aukstai || []).map((a) => a.lygis || 0)))].sort((a, b) => (a < 0) - (b < 0) || Math.abs(a) - Math.abs(b)); /* 1 a., aukštesni, tada rūsys (žmogus pradeda nuo 1 aukšto) */
   for (const l of levels) {
@@ -179,7 +191,7 @@ async function build(pg, S) {
     // 2) kambariai
     const roomsL = S.kambariai.filter((r) => (r.lygis || 0) === l), outL = roomsL.filter((r) => r.outdoor || /^(terrace|patio|driveway|gravel|lawn|pool)$/.test(r.tipas));
     for (const rm of roomsL.filter((r) => !outL.includes(r)).concat(outL)) {
-      const rect = isRect(rm.kontur), out = outL.includes(rm);
+      const rect = isRect(rm.kontur), out = outL.includes(rm), circ = !out && circleOf(rm.kontur);
       if (out && l > 0) { /* stogo terasa virš žemesnio aukšto: programoje – stogo skydelis „Atvira dalis: terasa“ (data-exposed) */
         await step(`${l + 1} a.: „${rm.pavadinimas || rm.tipas}“ – atvira žemesnio aukšto stogo dalis kaip terasa`, async () => {
           let n = 0; if (!(await pg.isVisible('#pb [data-exposed]'))) { n += await click('#steps [data-step="ext"]', 800); if (await pg.isVisible('#pb [data-extab="roof"]')) n += await click('#pb [data-extab="roof"]', 600); }
@@ -195,10 +207,14 @@ async function build(pg, S) {
       await step(`${l + 1} a.: kambarys „${rm.pavadinimas || rm.tipas}“ (${rect ? 'stačiakampis' : rm.kontur.length + ' kampų'})`, async () => {
         let n = n0; n0 = 0;
         if (out && !(await pg.isVisible('#dock [data-tool="zone"]'))) { n += await click('#steps [data-step="ext"]', 800); tool = null; }
-        n += await useTool(out ? (rect ? 'zone' : 'zonepoly') : rect ? 'room' : 'poly');
+        n += await useTool(out ? (rect ? 'zone' : 'zonepoly') : rect || circ ? 'room' : 'poly');
         const chip = out ? 'zt' : 'rt';
         if (rm.tipas && (await pg.$(`#pb [data-${chip}="${rm.tipas}"]`)) && !(await pg.$(`#pb [data-${chip}="${rm.tipas}"].on`))) n += await click(`#pb [data-${chip}="${rm.tipas}"]`, 250);
-        if (rect) { const xs = rm.kontur.map((q) => q[0]), ys = rm.kontur.map((q) => q[1]); n += await drag([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]); }
+        if (circ) { /* „Apvalus kambarys“: forma + tempimas per apibrėžtą kvadratą (programa daro lygaus ploto daugiakampį) */
+          if (await pg.isVisible('#pb [data-rsh="round"]')) { if (!(await pg.$('#pb [data-rsh="round"].on'))) n += await click('#pb [data-rsh="round"]', 300); }
+          n += await drag([circ.cx - circ.r, circ.cy - circ.r], [circ.cx + circ.r, circ.cy + circ.r]);
+          if (await pg.isVisible('#pb [data-rsh="rect"]')) n += await click('#pb [data-rsh="rect"]', 250);
+        } else if (rect) { const xs = rm.kontur.map((q) => q[0]), ys = rm.kontur.map((q) => q[1]); n += await drag([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]); }
         else { for (const q of rm.kontur) n += await clickAt(q); await pg.keyboard.press('Enter'); await pause(500); n++; }
         /* tipas: nupiešus kambarys pažymėtas – skydelyje „Kokia patalpa“ (data-settype), jei programa parinko kitą */
         if (rm.tipas) { const t = await pg.evaluate((before) => { const r = N.App.p.rooms.find((q) => !before.includes(q.id) && q.level === N.App.level); return r ? r.type : null; }, before); if (t && t !== rm.tipas && (await pg.isVisible(`#pb [data-settype="${rm.tipas}"]`))) n += await click(`#pb [data-settype="${rm.tipas}"]`, 400); }
@@ -213,7 +229,9 @@ async function build(pg, S) {
         const G = N.G, nw = N.App.p.rooms.filter((r) => r.level === l && !before.includes(r.id));
         if (!nw.length) return { ok: false, imp: true, why: 'kambarys nesukurtas (programa atmetė' + (((document.querySelector('#toast') || {}).textContent || '').trim() ? ': „' + document.querySelector('#toast').textContent.trim().replace(/Gerai$|Atšaukti$/, '').slice(0, 140) + '“' : '') + ')' };
         // tikslumas: kiekvienas specifikacijos kampas turi kambario kampą ±tol ir atvirkščiai; plotas ±2 %
-        const best = nw.map((r) => { const d1 = Math.max(...sp.map((q) => Math.min(...r.pts.map((p) => Math.hypot(p[0] - q[0], p[1] - q[1]))))), d2 = Math.max(...r.pts.map((p) => Math.min(...sp.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))))); return { r, d: Math.max(d1, d2) }; }).sort((a, b) => a.d - b.d)[0];
+        /* atstumas tarp kontūrų: stačiakampiams – kampas su kampu; lenktiems (≥ 8 kampų) – taškas iki kito kontūro kraštinės (Hausdorff), nes programa daro kitą kampų skaičių */
+        const segD = (q, P) => Math.min(...P.map((a, i) => G.proj(a, P[(i + 1) % P.length], q).d));
+        const best = nw.map((r) => { const curved = sp.length >= 8 || r.pts.length >= 8; const d1 = Math.max(...sp.map((q) => curved ? segD(q, r.pts) : Math.min(...r.pts.map((p) => Math.hypot(p[0] - q[0], p[1] - q[1]))))), d2 = Math.max(...r.pts.map((p) => curved ? segD(p, sp) : Math.min(...sp.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))))); return { r, d: Math.max(d1, d2) }; }).sort((a, b) => a.d - b.d)[0];
         const a0 = G.absArea(sp), a1 = G.absArea(best.r.pts), okT = !tipas || best.r.type === tipas, p = N.App.p;
         const z = N.levelZ(p, best.r.level) + (N.Arch ? N.Arch.floorOff(p, best.r) : 0), okZ = fz == null || Math.abs(z - fz) <= tol;
         const L0 = N.getLevel(p, best.r.level), L1 = N.getLevel(p, best.r.level + 1), dblW = ch && ((dv) || (L1 && ch >= L0.height + (L0.slab || 0) + L1.height - 30)), c = dblW ? (N.Arch && N.Arch.isDbl(p, best.r) ? L0.height + (L0.slab || 0) + N.getLevel(p, best.r.level + 1).height : N.roomCeilH(p, best.r)) : N.roomCeilH(p, best.r), okC = !ch || Math.abs(c - ch) <= tol;

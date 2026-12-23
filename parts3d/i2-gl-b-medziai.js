@@ -57,17 +57,35 @@
     }
   }, 'pine');
   /** Eglės šakos kortelė: stiebas išilgai, tankūs spygliai abiem pusėm, siaurėja į galą (u – nuo kamieno į galą). */
-  const needleTex = () => canvasTex(256, 128, (g, w, h) => {
+  const needleTex = () => canvasTex(512, 256, (g, w, h) => {
+    // eglės šaka (kartelė: ne „šepetys“): stiebas išilgai u, šoninės šakelės „eglute“ (nusvirę galai), ant jų spyglių kuokštai;
+    // prie stiebo tamsiau, šakelių galai – šviesesni jauni ūgliai; tarp šakelių – tarpai (alpha)
     const r = rng(11), y0 = h / 2;
     g.lineCap = 'round';
-    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < 260; i++) {
-      const t = r(), x = 4 + t * (w - 10), half = (1 - t * 0.75) * h * 0.46, L = half * (0.55 + r() * 0.45);
-      const sh = 120 + Math.round(r() * 100 + (pass ? 25 : 0)), s = r() < 0.5 ? -1 : 1;
-      g.strokeStyle = `rgb(${Math.round(sh * 0.62)},${sh},${Math.round(sh * 0.66)})`; g.lineWidth = 1.6 + r();
-      g.beginPath(); g.moveTo(x, y0 + s * r() * 3); g.lineTo(x + L * 0.55, y0 + s * L); g.stroke();
+    const needles = (x0, y0b, x1, y1, len, base, tipL) => {
+      const n = Math.max(6, Math.round(Math.hypot(x1 - x0, y1 - y0b) / 1.5));
+      for (let i = 0; i < n; i++) {
+        const t = i / n, x = x0 + (x1 - x0) * t, y = y0b + (y1 - y0b) * t, L = len * (1 - t * 0.45) * (0.7 + r() * 0.5);
+        const li = base + (tipL - base) * Math.pow(t, 1.6) + (r() - 0.5) * 0.12, gg = Math.round(200 * Math.max(0.25, Math.min(1.05, li)));
+        g.strokeStyle = `rgb(${Math.round(gg * 0.52)},${gg},${Math.round(gg * 0.62)})`; g.lineWidth = 2 + r() * 1.2;
+        const ang = Math.atan2(y1 - y0b, x1 - x0);
+        [-1, 1].forEach((sd) => { const a = ang + sd * (0.75 + r() * 0.35); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); });
+      }
+    };
+    const side = 14;
+    for (let k = 0; k < side; k++) {
+      const t = 0.06 + (k / side) * 0.86, x0 = 6 + t * (w * 0.9), half = (1 - t * 0.7) * h * 0.44;
+      [-1, 1].forEach((sd) => {
+        if (r() < 0.04) return; // tarpas
+        const L = half * (0.7 + r() * 0.3), x1 = x0 + L * (0.55 + r() * 0.2), y1 = y0 + sd * L * (0.85 + r() * 0.1) + L * 0.15;
+        g.strokeStyle = 'rgb(105,85,62)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + (x1 - x0) * 0.4, y0 + (y1 - y0) * 0.75, x1, y1); g.stroke();
+        needles(x0, y0, x1, y1, 15 + r() * 5, 0.66, 1.05);
+      });
+      needles(x0 - 6, y0, x0 + 18, y0, 13, 0.6, 0.72);
     }
-    g.strokeStyle = 'rgb(120,100,75)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, y0); g.lineTo(w * 0.85, y0); g.stroke();
-  }, 'needle');
+    g.strokeStyle = 'rgb(110,90,66)'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, y0); g.lineTo(w * 0.93, y0); g.stroke();
+    needles(w * 0.86, y0, w * 0.99, y0, 10, 0.75, 1.05); // viršūnės ūglis
+  }, 'needle2');
   /** Impostorius: visas medis vienoje kortelėje (kamienas + kekės / pakopos). */
   const impTex = (kind) => canvasTex(128, 256, (g, w, h) => {
     const r = rng(kind ? 5 : 3);

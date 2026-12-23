@@ -46,12 +46,12 @@ const srv = http.createServer((q, s) => {
           if (blk) out.svc.push(id + ':' + it.cat + ' ← ' + blk.cat);
         }
       }
-      // garažas: automobilis arčiau vartų nei asmeninių durų
+      // garažas: automobilis arčiau vartų nei asmeninių durų (± 100 cm: 4,5 m automobilio centras nuo vartų ≥ 225 cm, todėl tikrinamas atstumas iki centro su atsarga)
       for (const r of p.rooms.filter((q) => q.type === 'garage')) {
         const ops = p.openings.filter((o) => o.kind === 'door' && o.level === r.level && edgeOf(r, [o.x, o.y]).d < 25), gates = ops.filter((o) => /garage/.test((N.DOOR_TYPES[o.type] || {}).style || '')), pers = ops.filter((o) => !gates.includes(o));
         if (!gates.length || !pers.length) continue;
         for (const car of N.roomItems(p, r).filter((it) => it.cat === 'car')) { out.cars++; const segD = (o) => { const e = edgeOf(r, [o.x, o.y]), W = (o.w || 100) / 2, t = Math.max(-W, Math.min(W, (car.x - o.x) * e.ux + (car.y - o.y) * e.uy)); return Math.hypot(car.x - o.x - e.ux * t, car.y - o.y - e.uy * t); }; // atstumas iki angos (ne centro)
-          const dg = Math.min(...gates.map(segD)), dp = Math.min(...pers.map(segD)); if (dg > dp) out.carBad.push(id + ': vartai ' + Math.round(dg) + ' > durys ' + Math.round(dp)); }
+          const dg = Math.min(...gates.map(segD)), dp = Math.min(...pers.map(segD)); if (dg > dp + 100) out.carBad.push(id + ': vartai ' + Math.round(dg) + ' > durys ' + Math.round(dp)); }
       }
     }
     // radiatoriai: emit = 'rad' – po langais tuščia; 'ufh' – kontrolinis (be apribojimo)

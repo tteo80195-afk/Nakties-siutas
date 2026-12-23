@@ -137,6 +137,8 @@
     }
     const wallMatFor = (room, w) => (room.sideMat && N.roomSideMat && N.roomSideMat(room, w.a, w.b)) || (room.accent && accentW.has(room) && accentW.get(room).w === w ? room.accent : wallMatId(room)); // r.sideMat – atskirai nudažyta pusė
 
+    // KRITIKAS S11: patalpose po laiptų anga (ir dvigubo aukščio) lubų nėra – sienos apdaila iki perdangos viršaus, ne plikas blokelis virš lubų linijos
+    const stIt = N.getLevel(p, li + 1) ? stairsItems(p, li) : [], holeRoom = new Set(rooms.filter((r) => stIt.some((it) => G.inPoly([it.x, it.y], r.pts))));
     for (const w of walls) {
       const Lw = G.dist(w.a, w.b);
       if (Lw < 2) continue;
@@ -241,12 +243,12 @@
               const rm = sgm.room;
               const qd = (yy0, yy1, mat, mm) => { const s0 = pc.s0, s1 = pc.s1; pc.s0 = sgm.s0; pc.s1 = sgm.s1; quad(yy0, yy1, mat, mm || m2); pc.s0 = s0; pc.s1 = s1; };
               if (!rm) { if (w.ext && !basement) facQ(quad, pc.y0, pc.y1, sgm.s0, sgm.s1); continue; }
-              const tile = r_tile(rm);
+              const tile = r_tile(rm), topR = holeRoom.has(rm) ? pc.y1 : top;
               if (tile) {
                 const th = tileTopH(tile, L.height);
                 qd(pc.y0, Math.min(top, th), finMat(tile.mat));
-                qd(Math.max(pc.y0, th), top, finMat(wallMatFor(rm, w)));
-              } else qd(pc.y0, top, finMat(wallMatFor(rm, w)));
+                qd(Math.max(pc.y0, th), topR, finMat(wallMatFor(rm, w)));
+              } else qd(pc.y0, topR, finMat(wallMatFor(rm, w)));
             }
           } else if (w.ext && !basement) {
             facQ(quad, pc.y0, pc.y1);
@@ -276,13 +278,18 @@
         const piles = !hasBase && p.exterior.foundation === 'PAM-03';
         const yBot = hasBase ? TERRAIN_Y - 0.05 : piles ? -0.3 : Math.min(TERRAIN_Y, gmin) - 0.05;
         const tp = hasBase ? t / 2 + 0.8 : t / 2; // Kokybė 10: su rūsiu cokolis 8 mm storesnis už rūsio sieną ir fasadą (kitaip plokštumos sutampa)
-        // FABLE-B (Aruodo 1): po nuleisto garažo vartais cokolis iškerpamas iki garažo grindų (N.Arch.garageDoorDrop)
-        const gcut = N.Arch && N.Arch.garageDoorDrop ? ops.map((op) => ({ s0: op.s0, s1: op.s1, d: N.Arch.garageDoorDrop(p, op.o, rPos, rNeg) })).filter((c) => c.d < 0) : [];
+        // KRITIKAS K3: vidinė cokolio plokštuma – sienos viduje (t/2 − 1), ne 8 mm prieš rūsio sienos apdailą (buvo plika betono juosta po rūsio lubomis)
+        const tIn = hasBase ? t / 2 - 1 : t / 2, tLo = outSg > 0 ? -tIn : -tp, tHi = outSg > 0 ? tp : tIn;
+        // KRITIKAS K4: vidinė cokolio pusė nuleistame garaže (grindys < 0) – kambario sienos apdaila, ne pliki blokeliai
+        let inLow = null; // vidinė pusė: patalpa išilgai sienos (ne tik viduryje – garažo ir namo siena gali būti viena)
+        if (N.Arch && N.Arch.floorOff) for (let k = 1; k < 8 && !inLow; k++) { const q = [w.a[0] + u[0] * Lw * k / 8 - n[0] * outSg * off, w.a[1] + u[1] * Lw * k / 8 - n[1] * outSg * off], rr = roomAt(rooms, q); if (rr && N.Arch.floorOff(p, rr) < 0) inLow = rr; }
+        const rawIn = inLow ? finMat(wallMatFor(inLow, w)) : raw;
+        // FABLE-B (Aruodo 1): po nuleisto garažo vartais cokolis iškerpamas iki garažo grindų (N.Arch.garageDoorDrop); K4: kambarys – pagal ANGOS vietą (ne sienos vidurį: garažo ir namo fasadas gali būti viena siena)
+        const opRooms = (op) => { const c = [w.a[0] + u[0] * (op.s0 + op.s1) / 2, w.a[1] + u[1] * (op.s0 + op.s1) / 2]; return [roomAt(rooms, [c[0] + n[0] * off, c[1] + n[1] * off]), roomAt(rooms, [c[0] - n[0] * off, c[1] - n[1] * off])]; };
+        const gcut = N.Arch && N.Arch.garageDoorDrop ? ops.map((op) => { const rr = opRooms(op); return { s0: op.s0, s1: op.s1, d: N.Arch.garageDoorDrop(p, op.o, rr[0], rr[1]) }; }).filter((c) => c.d < 0) : [];
         const pS0 = -e0 + (e0 > 0 ? 0 : 0.5), pS1 = Lw + e1 - (e1 > 0 ? 0 : 0.5);
-        // APDAILA (kritika K3 / K4): vidinė cokolio pusė neišlenda už sienos paviršiaus (t/2 − 0,1 cm) ir turi kambario sienos apdailą (ne plikas blokas)
-        const inRm = outSg > 0 ? rNeg : rPos, rawIn = inRm ? finMat(wallMatFor(inRm, w)) : raw, dIn = Math.min(tp, t / 2 - 0.1), dN0 = outSg > 0 ? -dIn : -tp, dN1 = outSg > 0 ? tp : dIn;
-        const pbox = (a0, a1, yTop, f0, f1) => { if (a1 - a0 > 0.5) batch.obox(pm, w.a, u, n, a0, a1, dN0, dN1, Math.min(yBot, yTop - 0.05), yTop, { pn: outSg > 0 ? pl : rawIn, nn: outSg < 0 ? pl : rawIn, end0: f0, end1: f1, bot: piles ? raw : null, top: yTop < -0.001 ? raw : undefined }); };
-        if (!gcut.length) batch.obox(pm, w.a, u, n, pS0, pS1, dN0, dN1, yBot, -0.0, { // X/G4: galas 0,5 cm į vidų – T sandūroje nesutampa su gretimos sienos cokolio plokštuma
+        const pbox = (a0, a1, yTop, f0, f1) => { if (a1 - a0 > 0.5) batch.obox(pm, w.a, u, n, a0, a1, tLo, tHi, Math.min(yBot, yTop - 0.05), yTop, { pn: outSg > 0 ? pl : rawIn, nn: outSg < 0 ? pl : rawIn, end0: f0, end1: f1, bot: piles ? raw : null, top: yTop < -0.001 ? raw : undefined }); };
+        if (!gcut.length) batch.obox(pm, w.a, u, n, pS0, pS1, tLo, tHi, yBot, -0.0, { // X/G4: galas 0,5 cm į vidų – T sandūroje nesutampa su gretimos sienos cokolio plokštuma
           pn: outSg > 0 ? pl : rawIn, nn: outSg < 0 ? pl : rawIn, end0: e0 > 0 ? null : pl, end1: e1 > 0 ? null : pl, bot: piles ? raw : null, // kampe galas kitame cokolyje
         });
         else {
@@ -441,30 +448,19 @@
           }
         };
         if (room) {
-         // APDAILA (kritika K15): kiekvienai sienos atkarpai – SAVO kambario apdaila (finishSegs, kaip paprastoje sienoje)
-         for (const sgm of rooms ? finishSegs(rooms, w, u, n, sg, t, pc.s0, pc.s1, room) : [{ s0: pc.s0, s1: pc.s1, room }]) {
-          const room = sgm.room, S0 = sgm.s0, S1 = sgm.s1;
-          if (!room) continue;
-          const pr = AT.wallProfile(p, w.a, w.b, hh, Math.min(pc.y1, L.height), S0, S1, 'ceil');
           const m2 = { stage: 'interior', level: li, part: 'finish', baseY: M(z0), shadow: false };
-          const tile = r_tile(room);
-          if (tile) {
-            const th = tileTopH(tile, L.height);
-            band(pr, pc.y0, th, finMat(tile.mat), m2);
-            band(pr, Math.max(pc.y0, th), L.height, finMat(wallMatFor(room, w)), m2);
-          } else band(pr, pc.y0, L.height, finMat(wallMatFor(room, w)), m2);
-          // APDAILA (kritika K6): virš lubų linijos iki stogo apačios (matosi pro stoglangio angą) – sienos vidinė pusė irgi apdailinta, ne plikas blokas
-          if (w.ext) {
-            try {
-              const prU = AT.wallProfile(p, w.a, w.b, hh, pc.y1, S0, S1, 'under'), fm2 = finMat(wallMatFor(room, w)), ssU = [...new Set([...pr, ...prU].map((q) => +q.s.toFixed(2)))].sort((x, y) => x - y);
-              for (let i = 1; i < ssU.length; i++) {
-                const sa = ssU[i - 1], sb = ssU[i], ca = Math.max(pc.y0, AT.profAt(pr, sa)), cb = Math.max(pc.y0, AT.profAt(pr, sb)), ua = Math.max(ca, AT.profAt(prU, sa)), ub = Math.max(cb, AT.profAt(prU, sb));
-                if (ua - ca < 0.5 && ub - cb < 0.5) continue;
-                batch.poly(m2, fm2, [P(sa, hh, ca), P(sb, hh, cb), P(sb, hh, ub), P(sa, hh, ua)].filter((q, k, arr) => k < 2 || arr[k].y > arr[k < 2 ? 0 : 0].y - 1e-6), nrm);
-              }
-            } catch (e) { /* be papildomos juostos */ }
+          // KRITIKAS K15: ilga pastogės siena ribojasi su keliais kambariais – apdaila pagal kambarį kiekvienoje atkarpoje (kaip paprastos sienos finishSegs), ne vieno (sienos vidurio) kambario
+          const segs = rooms ? finishSegs(rooms, w, u, n, sg, t, pc.s0, pc.s1, room) : [{ s0: pc.s0, s1: pc.s1, room }];
+          for (const sgm of segs) {
+            const rm = sgm.room; if (!rm || sgm.s1 - sgm.s0 < 0.3) continue;
+            const pr = AT.wallProfile(p, w.a, w.b, hh, Math.min(pc.y1, L.height), sgm.s0, sgm.s1, w.ext ? 'under' : 'ceil'); // KRITIKAS K6: išorinės (žemos) sienos apdaila iki stogo apačios – nuožulnios lubos ją dengia, plikų blokelių juostos nebelieka
+            const tile = r_tile(rm);
+            if (tile) {
+              const th = tileTopH(tile, L.height);
+              band(pr, pc.y0, th, finMat(tile.mat), m2);
+              band(pr, Math.max(pc.y0, th), L.height, finMat(wallMatFor(rm, w)), m2);
+            } else band(pr, pc.y0, L.height, finMat(wallMatFor(rm, w)), m2);
           }
-         }
         } else if (w.ext) {
           const pr = AT.wallProfile(p, w.a, w.b, hh, pc.y1, pc.s0, pc.s1, 'under');
           band(pr, pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
