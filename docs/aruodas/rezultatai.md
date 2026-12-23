@@ -1,6 +1,6 @@
 # Aruodo namų kopijavimas per sąsają – rezultatai
 
-Sugeneruota 2026-12-23T20:47Z (`node tools/aruodas-kopija.js`, tada `node tools/aruodas-ataskaita.js`). Elementai: kambariai, angos, laiptai, aukštai, stogas ir jo dalys, ypatybės. „Atitikimas“ = tikslūs (±10 cm) elementai ÷ visi; „su bauda“ – atėmus netikslius, neįmanomus, nebandytus ir 100 už kiekvieną neįmanomą kambarį.
+Sugeneruota 2026-12-23T20:48Z (`node tools/aruodas-kopija.js`, tada `node tools/aruodas-ataskaita.js`). Elementai: kambariai, angos, laiptai, aukštai, stogas ir jo dalys, ypatybės. „Atitikimas“ = tikslūs (±10 cm) elementai ÷ visi; „su bauda“ – atėmus netikslius, neįmanomus, nebandytus ir 100 už kiekvieną neįmanomą kambarį.
 
 | Namas | Tipas | Veiksmų | Elementų | Tikslūs | Netikslūs | Neįmanomi | iš jų kambarių | Nebandyta | Atitikimas | Su bauda |
 |---|---|---|---|---|---|---|---|---|---|---|
