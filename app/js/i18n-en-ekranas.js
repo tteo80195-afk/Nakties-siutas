@@ -172,6 +172,13 @@
     "Kopijuoti visą aukštą": "Copy the whole floor",
     "„+ aukštas“ – įsiminta: {v}.": "“+ floor” – remembered: {v}.",
     "Vėl klausti": "Ask again",
+    "Pritraukimas": "Snapping",
+    "Įprastas": "Normal",
+    "Tik kampai": "Corners only",
+    "Išjungtas": "Off",
+    "Taškai – tiksliai ten, kur spustelėta (5 cm tinklelis).": "Points exactly where clicked (5 cm grid).",
+    "Tik prie esamų kampų (iki 12 cm), kitur – 5 cm tinklelis.": "Only to existing corners (up to 12 cm), elsewhere – 5 cm grid.",
+    "Prie kampų, sienų ir jų vidurio – iki 12 cm; tinklelis 5 cm. Skaičiais įvesti matmenys – tikslūs.": "To corners, walls and their midpoints – up to 12 cm; 5 cm grid. Dimensions typed as numbers are exact.",
     // Kontrolė statybvietoje (ekranas-kontrole.js)
     "Tik neatlikti": "Open only",
     "📷 Nuotraukos saugomos tik šiame įrenginyje – niekur neįkeliamos ir į PDF / CSV nepatenka.": "📷 Photos are stored on this device only – never uploaded and not included in PDF / CSV.",

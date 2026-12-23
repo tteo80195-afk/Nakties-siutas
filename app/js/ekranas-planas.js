@@ -546,6 +546,42 @@
     return true;
   }
 
+  /* =================== pritraukimas: tikslūs taškai neperstumiami (Aruodo kopija: kampų nuokrypis lygiai 25 cm) =================== */
+  // P plan2d snap(): spindulys 9 px, bet ≤ 30 cm – mažame mastelyje (0,2 px/cm) tiksliai į (1100; 400) nuvestas kampas pritraukiamas prie
+  // gretimos sienos vidurio (1075; 400) → kambarys 25 cm siauresnis. EKRANAS apgaubia snap(): spindulio riba 12 cm (įprastas), tinklelis 5 cm;
+  // „Tik kampai“ – tik esami kampai (≤ 12 cm); „Išjungtas“ – tik 5 cm apvalinimas. Pasirinkimas – localStorage nk-ek-snap.
+  const SNK = 'nk-ek-snap', CAP = 12, GRID = 5;
+  E.snapMode = (m) => { if (m) { localStorage.setItem(SNK, m); const pb = $('#pb'), o = pb && pb.querySelector('.ek-snap'); if (o) o.remove(); snapBlock(); } return localStorage.getItem(SNK) || 'normal'; };
+  function wrapSnap() {
+    const a = A(), pl = a && a.plan; if (!pl || pl._ekSnapW || typeof pl.snap !== 'function') return !!(pl && pl._ekSnapW);
+    pl._ekSnapW = true;
+    pl.grid = GRID;
+    const orig = pl.snap;
+    pl.snap = function (pt, opts) {
+      opts = opts || {};
+      const m = E.snapMode(), r5 = (v) => Math.round(v / GRID) * GRID;
+      if (opts.free || opts.angle) return orig.call(this, pt, opts);
+      if (m === 'off') { this.guides = []; this.snapInfo = { q: [r5(pt[0]), r5(pt[1])], k: 'grid' }; return [r5(pt[0]), r5(pt[1])]; }
+      const s0 = this.view.s, capS = 9 / CAP;
+      if (s0 < capS) this.view.s = capS; // tol = min(9 / s, 30) → ≤ 12 cm
+      let q;
+      try { q = orig.call(this, pt, m === 'corners' ? Object.assign({}, opts, { noEdge: true }) : opts); } finally { this.view.s = s0; }
+      if (m === 'corners' && this.snapInfo && this.snapInfo.k !== 'end') { q = [r5(pt[0]), r5(pt[1])]; this.guides = []; this.snapInfo = { q, k: 'grid' }; }
+      return q;
+    };
+    return true;
+  }
+  function snapBlock() {
+    const pb = $('#pb'), a = A(), pl = a && a.plan;
+    if (!pb || !pl || !['room', 'poly', 'wall', 'zone', 'zonepoly'].includes(pl.tool) || pb.querySelector('.ek-snap')) return;
+    const m = E.snapMode(), ch = (k, n) => `<button type="button" class="chip${m === k ? ' on' : ''}" data-eksnap="${k}" aria-pressed="${m === k}">${esc(n)}</button>`;
+    const el = document.createElement('div');
+    el.className = 'ek-snap';
+    el.innerHTML = `<h2>${esc(t('Pritraukimas'))}</h2><div class="chips">${ch('normal', t('Įprastas'))}${ch('corners', t('Tik kampai'))}${ch('off', t('Išjungtas'))}</div><p class="mu">${esc(m === 'off' ? t('Taškai – tiksliai ten, kur spustelėta (5 cm tinklelis).') : m === 'corners' ? t('Tik prie esamų kampų (iki 12 cm), kitur – 5 cm tinklelis.') : t('Prie kampų, sienų ir jų vidurio – iki 12 cm; tinklelis 5 cm. Skaičiais įvesti matmenys – tikslūs.'))}</p>`;
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-eksnap]'); if (b) E.snapMode(b.dataset.eksnap); });
+    pb.appendChild(el);
+  }
+
   /* =================== aukšto skydelis =================== */
   function levelBlock() {
     const pb = $('#pb'), a = A();
@@ -589,7 +625,8 @@
   }, true);
 
   function init() {
-    wrapUndo(); wrapAdd(); wrapPanel(); regParts(); regTool(); hudMenu(); hudSync();
+    wrapUndo(); wrapAdd(); wrapPanel(); wrapSnap(); regParts();
+    if (!A() || !A().plan || !A().plan._ekSnapW) setTimeout(wrapSnap, 500); regTool(); hudMenu(); hudSync();
     if (!A() || !A()._ekAddW) setTimeout(wrapAdd, 500);
     if (!A() || !A()._ekPanW) setTimeout(wrapPanel, 500);
     { const d = document.getElementById('dlg'); if (d) new MutationObserver(addLevelChoice).observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] }); }
@@ -597,7 +634,7 @@
     if (!E._tool) setTimeout(() => regTool(), 500);
     if (!A() || !A()._ekUndoW) setTimeout(wrapUndo, 500);
     const pb = $('#pb');
-    if (pb) { let q = false; new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; levelBlock(); cuBlock(); }); }).observe(pb, { childList: true }); }
+    if (pb) { let q = false; new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; levelBlock(); cuBlock(); snapBlock(); }); }).observe(pb, { childList: true }); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 0)); else setTimeout(init, 0);
 })();
