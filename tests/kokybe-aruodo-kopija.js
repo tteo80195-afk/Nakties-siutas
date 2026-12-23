@@ -163,6 +163,12 @@ async function build(pg, S) {
         tool = null; return n;
       }, () => pg.evaluate((l) => ({ ok: N.App.p.levels.some((x) => x.idx === l) && N.App.level === l, why: `aukštai ${N.App.p.levels.map((x) => x.idx).join(',')}, dabar ${N.App.level}` }), l));
     }
+    /* aukšto sukurti negalima (pvz. > LEVEL_RANGE): žmogus jo kambarių padaryti negali – kiekvienas kambarys NEĮMANOMAS (1 tempimas × 100) */
+    if (!(await pg.evaluate((l) => N.App.p.levels.some((x) => x.idx === l), l))) {
+      const lim = await pg.evaluate(() => N.LEVEL_RANGE ? `${N.LEVEL_RANGE.min}…${N.LEVEL_RANGE.max}` : '?');
+      for (const rm of S.kambariai.filter((r) => (r.lygis || 0) === l)) await step(`${l + 1} a.: kambarys „${rm.pavadinimas || rm.tipas}“`, async () => 1, async () => ({ ok: false, imp: true, why: `aukšto ${l + 1} sukurti negalima (aukštų ribos ${lim})` }));
+      continue;
+    }
     let n0 = await setLevel(l);
     { const P = S.kambariai.filter((r) => (r.lygis || 0) === l).flatMap((r) => r.kontur).concat((S.angos || []).filter((o) => (o.lygis || 0) === l).map((o) => [o.x, o.y])); await fit(P.length ? [Math.min(...P.map((q) => q[0])), Math.min(...P.map((q) => q[1])), Math.max(...P.map((q) => q[0])), Math.max(...P.map((q) => q[1]))] : bb); }
     /* aukštą sukūrė programa (pvz. laiptai – kopijuotas kontūras): žmogus ištrina nereikalingus kambarius (žymėti + Delete) */
@@ -319,6 +325,7 @@ async function build(pg, S) {
     const sg = S.stogas;
     await step(`Stogas: ${sg.tipas}${sg.nuolydis ? ', ' + sg.nuolydis + '°' : ''}`, async () => {
       let n = 0;
+      if (!(await pg.evaluate((t) => !!N.ROOF_TYPES[t], sg.tipas))) return 1; /* tokio stogo tipo programoje nėra – neįmanomas elementas */
       if (!(await pg.isVisible(`#pb [data-roof="${sg.tipas}"]`))) { n += await click('#steps [data-step="ext"]', 700); if (await pg.isVisible('#pb [data-extab="roof"]')) n += await click('#pb [data-extab="roof"]', 500); }
       if (!(await pg.$(`#pb [data-roof="${sg.tipas}"].on`))) n += await click(`#pb [data-roof="${sg.tipas}"]`, 900);
       if (sg.nuolydis && (await pg.isVisible('#pb #f-pitch'))) { const cur = +(await pg.inputValue('#pb #f-pitch')); if (Math.abs(cur - sg.nuolydis) > 0.5) { await pg.evaluate((v) => { const e = document.querySelector('#pb #f-pitch'); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, sg.nuolydis); await pause(800); n++; } }
