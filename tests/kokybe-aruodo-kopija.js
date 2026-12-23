@@ -69,8 +69,7 @@ async function build(pg, S) {
   const clickAt = async (w) => { const A = await scr(w); await pg.mouse.click(A[0], A[1]); await pause(450); return 1; };
   const drag = async (a, b) => { const A = await scr(a), B = await scr(b); await pg.mouse.move(A[0], A[1]); await pg.mouse.down(); await pg.mouse.move(B[0], B[1], { steps: 8 }); await pg.mouse.up(); await pause(500); return 1; };
   /* vaizdas: žmogus priartina tą vietą, kurioje braižo (ratukas – ne paspaudimas); kitaip toli nutolinus traukia prie kaimyninių kampų */
-  const fit = async (bb, pad = 150) => { await pg.evaluate(([bb, pad]) => { const pl = N.App.plan, A = N.App, r = pl.svg.getBoundingClientRect(); const W = Math.max(200, r.width - A.insets.l - A.insets.r), H = Math.max(200, r.height - A.insets.t - A.insets.b), w = bb[2] - bb[0], h = bb[3] - bb[1]; const s = Math.min(W / (w + 2 * pad), H / (h + 2 * pad), 2.5); pl.view.s = s; pl.view.x = A.insets.l + (W - w * s) / 2 - bb[0] * s; pl.view.y = A.insets.t + (H - h * s) / 2 - bb[1] * s; pl.render(); }, [bb, pad]); await pause(150); };
-  const bbOf = (pts) => [Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))];
+  const fit = async () => { await pg.evaluate(() => { const pl = N.App.plan; if (pl.fit) pl.fit(); }); await pause(200); }; /* programos „Talpinti“ – visas aukštas */
   const setLevel = async (l) => { if ((await pg.evaluate(() => N.App.level)) === l) return 0; await click(`#flist [data-lv="${l}"]`, 600); tool = null; return 1; };
 
   // 0) tuščias projektas
@@ -171,7 +170,8 @@ async function build(pg, S) {
         const a0 = G.absArea(sp), a1 = G.absArea(best.r.pts), okT = !tipas || best.r.type === tipas, p = N.App.p;
         const z = N.levelZ(p, best.r.level) + (N.Arch ? N.Arch.floorOff(p, best.r) : 0), okZ = fz == null || Math.abs(z - fz) <= tol;
         const L0 = N.getLevel(p, best.r.level), dblW = ch && ch > L0.height + (L0.slab || 0) + 50, c = dblW ? (N.Arch && N.Arch.isDbl(p, best.r) ? L0.height + (L0.slab || 0) + N.getLevel(p, best.r.level + 1).height : N.roomCeilH(p, best.r)) : N.roomCeilH(p, best.r), okC = !ch || Math.abs(c - ch) <= tol;
-        return { ok: best.d <= tol && Math.abs(a1 - a0) <= a0 * 0.02 && okT && okZ && okC, why: `kampų nuokrypis ${Math.round(best.d)} cm, plotas ${(a1 / 1e4).toFixed(2)} / ${(a0 / 1e4).toFixed(2)} m²${okT ? '' : `, tipas ${best.r.type} ≠ ${tipas}`}${okZ ? '' : `, grindys ${Math.round(z)} ≠ ${fz} cm`}${okC ? '' : `, lubos ${Math.round(c)} ≠ ${ch} cm`}` };
+        const needOff = fz == null ? 0 : fz - N.levelZ(p, best.r.level), impZ = !okZ && (needOff < (best.r.level > 0 ? 0 : -150) - tol || needOff > 150 + tol); /* „Grindų lygis“ leidžia −150…+150 (viršutiniuose aukštuose 0…+150) – kitokio kambario padaryti negalima */
+        return { ok: best.d <= tol && Math.abs(a1 - a0) <= a0 * 0.02 && okT && okZ && okC, imp: impZ, why: (impZ ? `grindų lygis ${Math.round(needOff)} cm aukšto atžvilgiu – programoje galima tik ${best.r.level > 0 ? '0…+150' : '−150…+150'}; ` : '') + `kampų nuokrypis ${Math.round(best.d)} cm, plotas ${(a1 / 1e4).toFixed(2)} / ${(a0 / 1e4).toFixed(2)} m²${okT ? '' : `, tipas ${best.r.type} ≠ ${tipas}`}${okZ ? '' : `, grindys ${Math.round(z)} ≠ ${fz} cm`}${okC ? '' : `, lubos ${Math.round(c)} ≠ ${ch} cm`}` };
       }, [l, before, rm.kontur, TOL, rm.tipas || null, rm.floorZ == null ? null : rm.floorZ, rm.ceilH || null]));
     }
     if (l < 0 && S.walkout) await step('Rūsio išėjimas į kiemą (žemoje pusėje)', async () => { let n = await toRelief(); if (await pg.isVisible('#f-swo') && !(await pg.isChecked('#f-swo'))) { await pg.click('#f-swo'); await pause(700); n++; } n += await toPlan(); await setLevel(l); return n; }, () => pg.evaluate(() => ({ ok: !!(N.App.p.site || {}).walkout, why: (N.App.p.site || {}).walkout ? '' : 'neįjungta (reikia nuolydžio)' })));
@@ -199,7 +199,7 @@ async function build(pg, S) {
           for (let k = 0; k < 3 && rotBad(await cur()); k++) { await pg.keyboard.press('r'); await pause(350); n++; }
           let c = await cur();
           if (Math.hypot(c.x - s.x, c.y - s.y) > TOL) { const P = await scr([c.x, c.y]), Q = await scr([s.x, s.y]); await pg.mouse.move(P[0], P[1]); await pg.mouse.down(); await pg.mouse.move(Q[0], Q[1], { steps: 10 }); await pg.mouse.up(); await pause(500); n++; c = await cur(); }
-          for (let k = 0; k < 60 && Math.hypot(c.x - s.x, c.y - s.y) > TOL; k++) { const dx = s.x - c.x, dy = s.y - c.y, key = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : (dy > 0 ? 'ArrowDown' : 'ArrowUp'); await pg.keyboard.press((Math.max(Math.abs(dx), Math.abs(dy)) >= 10 ? 'Shift+' : '') + key); await pause(120); n++; c = await cur(); }
+          for (let k = 0, still = 0; k < 40 && still < 3 && Math.hypot(c.x - s.x, c.y - s.y) > TOL; k++) { const c1 = c; const dx = s.x - c.x, dy = s.y - c.y, key = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : (dy > 0 ? 'ArrowDown' : 'ArrowUp'); await pg.keyboard.press((Math.max(Math.abs(dx), Math.abs(dy)) >= 10 ? 'Shift+' : '') + key); await pause(120); n++; c = await cur(); still = c.x === c1.x && c.y === c1.y ? still + 1 : 0; }
           await pg.keyboard.press('Escape'); await pause(300);
           return n;
         }, async () => { const c = await cur(); const d = Math.hypot(c.x - s.x, c.y - s.y); return { ok: d <= TOL && !rotBad(c), why: `po pataisos (${Math.round(c.x)}; ${Math.round(c.y)}), ${c.rot}°` }; });
