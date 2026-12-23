@@ -208,6 +208,8 @@
           }
           if (chip) o.m *= tone;
         }
+        if (spec.look === 'wood') o.m *= 1 + (pn(u * 2, v * 70, 2, 70, seed + 41) - 0.5) * 0.16 + (pn(u * 9, v * 140, 9, 140, seed + 42) - 0.5) * 0.08;
+        if (spec.look === 'concrete') o.m *= 1 + (pf(u, v, 3, 3, 4, seed + 43) - 0.5) * 0.14 + (ph2(Math.floor(u * 400), Math.floor(v * 400), seed + 44) - 0.5) * 0.03;
         if (spec.travertine) o.m += (pn(u * 5, v * 70, 5, 70, seed + 31) - 0.5) * 0.09 + (pf(u, v, 3, 3, 3, seed + 32) - 0.5) * 0.08 - (ph2(Math.floor(u * 140), Math.floor(v * 90), seed + 33) < 0.012 ? 0.1 : 0);
         o.k = 1 - body;
         o.h = bev * (0.85 + 0.15 * pn(u * 40, v * 40, 40, 40, seed + 5)) - (1 - body) * 0.3;
@@ -337,16 +339,16 @@
       };
     },
     siding(spec) {
-      const { vertical, seed } = spec;
-      const n = 8;
+      const { vertical, seed, calm } = spec;
+      const n = calm ? 10 : 8; // lubų / sienų dailylentės (calm): ~12 cm lentos, tolygus tonas be geltonai žalių dryžių
       return (u0, v0, o, S) => {
         const u = vertical ? v0 : u0, v = vertical ? 1 - u0 : v0;
         const row = Math.floor(v * n), lv = v * n - row;
         const bid = ph2(row, 3, seed);
-        o.m = 1 + (bid - 0.5) * 0.1;
-        o.hs = (bid - 0.5) * 0.6;
+        o.m = 1 + (bid - 0.5) * (calm ? 0.04 : 0.1);
+        o.hs = calm ? 0 : (bid - 0.5) * 0.6;
         o.h = 0; o.r = 0;
-        woodGrain(o, u * 3 + bid * 7, lv * 0.9 + bid, (bid * 1e4) | 0, 0.5);
+        woodGrain(o, u * 3 + bid * 7, lv * 0.9 + bid, (bid * 1e4) | 0, calm ? 0.22 : 0.5);
         // perdengimas: lenta storėja žemyn, apačioje – šešėlio pakopa
         const hpx = S / n;
         const step = sstep(1 - 2.5 / hpx, 1, lv);
@@ -535,7 +537,7 @@
   // šešiakampių plytelių skenuoto (kvadratinių plytelių) rinkinio nėra – naudojama procedūrinė šešiakampė tekstūra
   if (typeof matHook === 'function') { const mh0 = matHook; matHook = function (name, m) { if (name === 'scanOf' && m && (isHexMat(m) || m.joint || (m.group === 'tile' && (m.tex === 'brick' || m.tex === 'stone')))) return null; return mh0.apply(this, arguments); }; }
   /** Papildomi tekstūros talpyklos raktai (a-core.js getTexture): parametrai, šešiakampis raštas – kad medžiagos su ta pačia spalva / dydžiu nesidalytų tekstūra. */
-  function pbrKeyExtra(mat) { return (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (isHexMat(mat) ? '|hex' : '') + (mat.group === 'tile' && (mat.tex === 'stone' || mat.tex === 'brick') ? '|' + mat.id : ''); }
+  function pbrKeyExtra(mat) { return (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (isHexMat(mat) ? '|hex' : '') + ((mat.group === 'ceil' || mat.group === 'wall') && /siding/.test(mat.tex) ? '|calm' : '') + (mat.group === 'tile' && (mat.tex === 'stone' || mat.tex === 'brick' || mat.tex === 'wood' || mat.tex === 'concrete') ? '|' + mat.id : ''); }
   function pbrSpec(mat) {
     const sp = pbrSpec0(mat);
     if (sp && sp.S > pbrCap()) { const f = sp.S / pbrCap(); sp.S = pbrCap(); if (sp.gapPx) sp.gapPx /= f; if (sp.mortarPx) sp.mortarPx /= f; }
@@ -546,6 +548,10 @@
     return sp;
   }
   function pbrSpec0(mat) {
+    if (mat.group === 'tile' && ['wood', 'concrete'].includes(mat.tex)) { // medžio / betono imitacijos plytelės – plytelių išdėstymas su siūle, ne lentų / tinko generatorius
+      const nm = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(mat.name || ''), td = nm ? [parseFloat(nm[1].replace(',', '.')), parseFloat(nm[2].replace(',', '.'))] : [60, 60], g = tileGrid(td, Math.min(td[0], td[1]) >= 50 ? 2 : Math.min(td[0], td[1]) >= 20 ? 3 : 4);
+      return { gen: 'tiles', world: (g[0] * td[0]) / 100, worldV: (g[1] * td[1]) / 100, S: 512, depth: 1.0, rough: 0.35, n: g, groutMM: 2, tileMM: [td[0] * 10, td[1] * 10], tvar: 0.09, look: mat.tex };
+    }
     const t = mat.tex;
     const tileCm = mat.tile || 60;
     switch (t) {
@@ -567,7 +573,7 @@
         // tikras plytelės dydis (REN-04): 60×120 → 4×2 plytelių tekstūroje, 2,4 × 2,4 m
         const td = tileDims(mat), mb = t === 'marble', g = tileGrid(td, mb ? 2 : 4), lay = mat.lay;
         let grout = matHook('jointMM', mat) || (mb ? 2 : 3);
-        { const big = Math.max(td[0], td[1]); if (big >= 100) grout = Math.min(grout, 1.5); else if (big >= 60) grout = Math.min(grout, 2); } // didelio formato (rektifikuotos) plytelės – siauros siūlės
+        { const big = Math.max(td[0], td[1]); if (big >= 100) grout = Math.min(grout, 1.5); } // didelio formato (rektifikuotos) plytelės – siauros siūlės
         if (lay === 'herring') { // APDAILA: plytelių eglutė – plytelė L × W (L = ilgis ÷ plotis, ≥ 2)
           const Wc = Math.min(td[0], td[1]), Lc = Math.max(td[0], td[1]), L = Math.max(2, Math.round(Lc / Wc));
           return { gen: 'tileHerring', world: (2 * L * Wc) / 100, S: 512, depth: 1.6, rough: 0.2, L, Wmm: Wc * 10, groutMM: grout };
@@ -619,8 +625,8 @@
         if (t === 'panel' && matHook('scanOf', mat)) return { gen: 'plaster', world: 1.0, S: 512, depth: 0.4, rough: 0.9 };
         return null;
       }
-      case 'sidingH': return { gen: 'siding', world: boardMM(mat) ? (8 * boardMM(mat)) / 1000 : 1.2, S: 512, depth: 6, rough: 0.72 };
-      case 'sidingV': return { gen: 'siding', world: boardMM(mat) ? (8 * boardMM(mat)) / 1000 : 1.2, S: 512, depth: 6, rough: 0.72, vertical: true };
+      case 'sidingH': return { gen: 'siding', world: boardMM(mat) ? (8 * boardMM(mat)) / 1000 : 1.2, S: 512, depth: mat.group === 'ceil' || mat.group === 'wall' ? 2.5 : 6, rough: 0.72, calm: mat.group === 'ceil' || mat.group === 'wall' };
+      case 'sidingV': return { gen: 'siding', world: boardMM(mat) ? (8 * boardMM(mat)) / 1000 : 1.2, S: 512, depth: mat.group === 'ceil' || mat.group === 'wall' ? 2.5 : 6, rough: 0.72, vertical: true, calm: mat.group === 'ceil' || mat.group === 'wall' };
       case 'rooftile': return { gen: 'rooftile', world: 1.2, S: 512, depth: 14, rough: 0.62 };
       case 'seam': { const P = matHook('patternOf', mat); return { gen: 'seam', world: P && P.type === 'seam' && P.w ? (2 * P.w) / 1000 : 1.0, S: 512, depth: 9, rough: 0.38 }; } // 2 falcai tekstūroje
       case 'grass': return { gen: 'grass', world: 3.0, S: 512, depth: 3, rough: 0.96 };
@@ -932,7 +938,11 @@
     if (mat.joint) return mat.joint; // APDAILA: pasirinkta siūlių spalva
     const col = mat.color || '#999999';
     switch (mat.tex) {
-      case 'tile': case 'marble': return lum(col) > 0.45 ? shade(col, -0.18) : shade(col, 0.35);
+      case 'tile': case 'marble': {
+        const [cr, cg, cb] = hexToRgb(col), sat = Math.max(cr, cg, cb) - Math.min(cr, cg, cb);
+        if (sat > 45) return 'rgb(' + Math.round(cr * 0.25 + 226 * 0.75) + ',' + Math.round(cg * 0.25 + 223 * 0.75) + ',' + Math.round(cb * 0.25 + 216 * 0.75) + ')'; // spalvotos plytelės – šviesus glaistas (matoma siūlė)
+        return lum(col) > 0.45 ? shade(col, -0.24) : shade(col, 0.38);
+      }
       case 'brick': return lum(col) > 0.6 ? shade(col, -0.2) : shade(col, 0.45);
       case 'block': return shade(col, -0.12);
       default: return shade(col, -0.35);

@@ -45,7 +45,7 @@
       const fk = FLOOR_BY[type] || 'day';
       r.floor = fin.floor || (fk === 'hallFloor' ? TH.hallFloor || TH.wet : TH[fk]) || rt.floor;
       r.wall = fin.wall || TH[WALL_BY[type]] || TH.wall;
-      r.ceil = fin.ceil || (type === 'garage' || type === 'tech' ? 'ceil-gk-white' : TH.ceil);
+      r.ceil = fin.ceil || (type === 'garage' || type === 'tech' || (/^ceil-wood/.test(TH.ceil || '') && !['living', 'dining', 'bedroom', 'kids', 'office', 'kitchen', 'gym', 'cinema'].includes(type)) ? 'ceil-gk-white' : TH.ceil); // APDAILA (kritika S6): medinės lubos tik gyvenamosiose patalpose
       if (type === 'sauna') { r.wall = 'deco-lime'; r.ceil = 'ceil-wood-light'; }
       if (rt.wet) r.tile = fin.tile || { mat: TH.tile, h: type === 'bath' ? 'full' : type === 'sauna' ? 120 : 120 };
     }

@@ -47,7 +47,7 @@ Atskirų pokyčių priežastys – lentelėje žemiau.
 Savininko nurodymas: jokių plikų grindų / sienų. (1) Techninių patalpų, sandėliukų ir garažų grindys – ne `fl-concrete` (be dangos), o epoksidas `fl-epoxy-grey`
 (GRI-17; `templates.js` THEME0.tech, `mat-picker.js` N.ROOM_TYPES / N.STYLES.tech) – nauja eilutė GRI-17 ir jų grindjuostė GRI-09. (2) Grindjuostė (3D ir GRI-09) visose sausose patalpose
 net su plytelių grindimis (holas, koridorius) – anksčiau sąmatoje jos nebuvo, nors 3D rodė; šlapiose patalpose su plytelėmis grindjuostės nėra (nei 3D, nei sąmatoje).
-(3) Sienų eilutė pavadinta „Glaistymas ir dažymas (2 sl.)“ (SAP-02 kaina ta pati – glaistas jau buvo kainoje). Poveikis šablonams ≈ +0,5…1 % (tests/golden).
+(3) Sienų eilutė pavadinta „Glaistymas ir dažymas (2 sl.)“ (SAP-02 kaina ta pati – glaistas jau buvo kainoje). (4) Medinės lubų dailylentės (LUB-03) – tik gyvenamosiose patalpose; šlapiose, ūkinėse, praėjimų patalpose – baltos GK (kritika S6; `templates.js`) – pigiau. Poveikis šablonams ≈ ±1 % (tests/golden).
 
 ## K3: baziniai šablonai be konstrukcinių įspėjimų (2026-12-21)
 

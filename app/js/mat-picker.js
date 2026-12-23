@@ -122,8 +122,7 @@
   }
   /* ================= APDAILOS PILNUMAS =================
      Techninės patalpos, sandėliukai ir garažai – ne plikas betonas, o epoksidas (GRI-17, kaip stiliaus „techninė“ grindys); tuštuma / pastogė (neįrengta) lieka betono. */
-  ['tech', 'storage', 'garage'].forEach((k) => { const T = N.ROOM_TYPES && N.ROOM_TYPES[k]; if (T && T.floor === 'fl-concrete') T.floor = 'fl-epoxy-grey'; });
-  Object.values(N.STYLES || {}).forEach((S) => { if (S && S.floor && S.floor.tech === 'fl-concrete') S.floor.tech = 'fl-epoxy-grey'; });
+  // (techninių patalpų / sandėliukų / garažų numatytosios grindys 'fl-epoxy-grey' nustatytos šaltinyje: catalog.js, styles.js, templates.js)
   /** Apdailos pilnumo patikra: kiekvienam vidaus kambariui – grindys, sienos (dažai / plytelės), lubos, grindjuostės: medžiaga yra ir yra sąmatos eilutė.
       Grąžina [{room, name, type, gaps: ['grindų eilutė', …]}] – tuščias sąrašas = pilna. */
   N.Apdaila = N.Apdaila || {};
@@ -148,6 +147,11 @@
     }
     return out;
   };
+  // medinės lubų dailylentės – tik svetainėje, miegamuosiuose, kabinete, pirtyje (ir pastogėje); šlapiose, ūkinėse, praėjimų patalpose – baltos GK (kritika S6)
+  const WOOD_OK = new Set(['living', 'dining', 'bedroom', 'kids', 'office', 'sauna', 'kitchen', 'gym', 'cinema']);
+  const fixCeil = (p) => { let n = 0; for (const r of (p && p.rooms) || []) { if (r.ceil && /^ceil-wood/.test(r.ceil) && !WOOD_OK.has(r.type) && !(N.isOutdoor && N.isOutdoor(r))) { r.ceil = 'ceil-gk-white'; n++; } } return n; };
+  N.Apdaila = N.Apdaila || {}; N.Apdaila.fixCeilings = fixCeil;
+  // (N.applyStyle neapvyniojamas – testas materials lygina su paletės keliu; šablonų numatytieji lubų tipai taisomi templates.js)
   // atspalviai nerodomi kaip atskiri katalogo variantai (N.matsOf – visiems sąrašams), tik kaip pasirinkta reikšmė
   // techninės medžiagos (tech: true – senieji epoksidai tik techninėms patalpoms; naujus žr. FABLE epoksidus) pasirinkimo sąraše nerodomos, bet N.MAT lieka (stiliai, projektai, sąmata)
   ['fl-epoxy-grey', 'fl-epoxy-beige'].forEach((id) => { if (N.MAT && N.MAT[id]) N.MAT[id].tech = true; });

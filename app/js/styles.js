@@ -7,7 +7,7 @@
   N.STYLES = {
     scandi: {
       name: 'Skandinaviškas', note: 'Šviesus medis, balta, švelnūs pilkšvai mėlyni akcentai.',
-      floor: { day: 'fl-oak-nordic', night: 'fl-oak-nordic', wet: 'fl-t-lgrey-60', hall: 'fl-t-lgrey-60', tech: 'fl-concrete' },
+      floor: { day: 'fl-oak-nordic', night: 'fl-oak-nordic', wet: 'fl-t-lgrey-60', hall: 'fl-t-lgrey-60', tech: 'fl-epoxy-grey' },
       wall: 'paint-kreida', bed: 'paint-ledas', kids: 'paint-menta', office: 'paint-rukas', accent: 'paint-denimas',
       ceil: 'ceil-gk-white', tile: 'tile-white-metro', kitchen: '#f2f2ef', worktop: 'wt-lam-oak', fabric: '#c9b9a3', wood: '#e4d6c2',
       intDoor: 'int-flat', door: '#f5f5f2', extDoor: 'ext-classic', extDoorColor: '#2f3338', frame: '#ffffff',
@@ -34,7 +34,7 @@
     },
     classic: {
       name: 'Klasikinis', note: 'Eglutės parketas, šiltos kreminės sienos, filenginės durys, žalvaris.',
-      floor: { day: 'fl-herring-oak', night: 'fl-herring-light', wet: 'fl-tile-marble', hall: 'fl-t-patchwork', tech: 'fl-concrete' },
+      floor: { day: 'fl-herring-oak', night: 'fl-herring-light', wet: 'fl-tile-marble', hall: 'fl-t-patchwork', tech: 'fl-epoxy-grey' },
       wall: 'ral-9001', bed: 'paint-pudra', kids: 'paint-salavijas-sviesus', office: 'paint-butelis', accent: 'wp-damask',
       ceil: 'ceil-gk-warm', tile: 'tile-marble', kitchen: '#e3dccf', worktop: 'wt-quartz-calacatta', fabric: '#3e4a5c', wood: '#6e4a32',
       intDoor: 'int-panel', door: '#f5f5f2', extDoor: 'ext-classic', extDoorColor: '#1f3a5f', frame: '#ffffff',
@@ -43,7 +43,7 @@
     },
     country: {
       name: 'Kaimo / sodybos', note: 'Pušis, medinės lubos, žalsvi ir smėlio tonai, raudoni fasado akcentai.',
-      floor: { day: 'fl-pine', night: 'fl-pine', wet: 'fl-t-terra-30', hall: 'fl-t-terra-30', tech: 'fl-concrete' },
+      floor: { day: 'fl-pine', night: 'fl-pine', wet: 'fl-t-terra-30', hall: 'fl-t-terra-30', tech: 'fl-epoxy-grey' },
       wall: 'paint-linas', bed: 'paint-salavijas-sviesus', kids: 'paint-vanile', office: 'paint-alyvmedis', accent: 'wood-panel-white',
       ceil: 'ceil-wood-light', tile: 'tile-sage-metro', kitchen: '#8c9a82', worktop: 'wt-wood-oak', fabric: '#6f7d5c', wood: '#c9a27a',
       intDoor: 'int-panel', door: '#c08a52', extDoor: 'ext-brown', extDoorColor: '#6b4a33', frame: '#ffffff',
@@ -52,7 +52,7 @@
     },
     japandi: {
       name: 'Japandi', note: 'Japonijos ir Skandinavijos derinys: šviesus ąžuolas, molio ir šalavijų tonai.',
-      floor: { day: 'fl-oak-1strip', night: 'fl-oak-1strip', wet: 'fl-t-travertine-60', hall: 'fl-t-beige-60', tech: 'fl-concrete' },
+      floor: { day: 'fl-oak-1strip', night: 'fl-oak-1strip', wet: 'fl-t-travertine-60', hall: 'fl-t-beige-60', tech: 'fl-epoxy-grey' },
       wall: 'paint-kasmyras', bed: 'paint-grikis', kids: 'paint-eukaliptas', office: 'paint-greige', accent: 'acoustic-oak',
       ceil: 'ceil-gk-warm', tile: 'tile-travertine', kitchen: '#e3dccf', worktop: 'wt-ceramic', fabric: '#c9b9a3', wood: '#c9a27a',
       intDoor: 'int-veneer', door: '#b48a62', extDoor: 'ext-anthracite', extDoorColor: '#2f3338', frame: '#2f3338',
@@ -70,7 +70,7 @@
     },
     mediterranean: {
       name: 'Viduržemio', note: 'Terakota, balti tinkuoti paviršiai, mėlyni akcentai, saulėtas jaukumas.',
-      floor: { day: 'fl-t-terra-60', night: 'fl-oak-honey', wet: 'fl-t-patchwork', hall: 'fl-t-terra-60', tech: 'fl-concrete' },
+      floor: { day: 'fl-t-terra-60', night: 'fl-oak-honey', wet: 'fl-t-patchwork', hall: 'fl-t-terra-60', tech: 'fl-epoxy-grey' },
       wall: 'deco-lime', bed: 'paint-vanile', kids: 'paint-zydra', office: 'paint-abrikosas', accent: 'paint-indigo',
       ceil: 'ceil-wood-light', tile: 'tile-zellige-blue', kitchen: '#f2f2ef', worktop: 'wt-ceramic', fabric: '#d8d0c4', wood: '#a67b52',
       intDoor: 'int-panel', door: '#f5f5f2', extDoor: 'ext-glass', extDoorColor: '#1f3a5f', frame: '#ffffff',
@@ -79,7 +79,7 @@
     },
     boho: {
       name: 'Boho', note: 'Šilti žemės tonai, natūralūs pluoštai, augalai ir garstyčių akcentai.',
-      floor: { day: 'fl-oak-honey', night: 'fl-herring-oak', wet: 'fl-t-patchwork', hall: 'fl-t-terra-30', tech: 'fl-concrete' },
+      floor: { day: 'fl-oak-honey', night: 'fl-herring-oak', wet: 'fl-t-patchwork', hall: 'fl-t-terra-30', tech: 'fl-epoxy-grey' },
       wall: 'paint-pienas', bed: 'paint-rozes', kids: 'paint-persikas', office: 'paint-samanos', accent: 'wp-grasscloth',
       ceil: 'ceil-gk-warm', tile: 'tile-zellige-green', kitchen: '#b46a4a', worktop: 'wt-lam-oak', fabric: '#c4914f', wood: '#a67b52',
       intDoor: 'int-veneer', door: '#c08a52', extDoor: 'ext-glass', extDoorColor: '#6b4a33', frame: '#6b4a33',
@@ -89,7 +89,7 @@
     /* Lietuvoje dažni rinkiniai; KAT-… – medžiagos iš kainų katalogo (tikros LT kainos) */
     farmhouse: {
       name: 'Modernus kaimo', note: 'Balta lentelių apdaila, juodas skardinis stogas, rustikinis ąžuolas, masyvo stalviršis.',
-      floor: { day: 'KAT-GRD-011', night: 'fl-oak-natural', wet: 'fl-t-warm-60', hall: 'fl-t-beige-60', tech: 'fl-concrete' },
+      floor: { day: 'KAT-GRD-011', night: 'fl-oak-natural', wet: 'fl-t-warm-60', hall: 'fl-t-beige-60', tech: 'fl-epoxy-grey' },
       wall: 'KAT-SNA-002', bed: 'paint-salavijas-sviesus', kids: 'paint-vanile', office: 'paint-alyvmedis', accent: 'wood-panel-white',
       ceil: 'ceil-wood-light', tile: 'tile-white-metro', kitchen: '#f2f2ef', worktop: 'KAT-VIR-033', fabric: '#d8d0c4', wood: '#c9a27a',
       intDoor: 'int-panel', door: '#f5f5f2', extDoor: 'ext-classic', extDoorColor: '#111214', frame: '#111214',
@@ -107,7 +107,7 @@
     },
     coastal: {
       name: 'Pajūrio', note: 'Balintas ąžuolas, jūros ir smėlio tonai, mėlynos medinės sienos ir raudonas čerpių stogas.',
-      floor: { day: 'fl-oak-white', night: 'KAT-GRD-016', wet: 'fl-t-white-60', hall: 'fl-t-lgrey-60', tech: 'fl-concrete' },
+      floor: { day: 'fl-oak-white', night: 'KAT-GRD-016', wet: 'fl-t-white-60', hall: 'fl-t-lgrey-60', tech: 'fl-epoxy-grey' },
       wall: 'paint-kreida', bed: 'paint-jura', kids: 'paint-ledas', office: 'paint-zydra', accent: 'paint-petrolis',
       ceil: 'ceil-gk-white', tile: 'tile-zellige-white', kitchen: '#c7d6dc', worktop: 'wt-quartz-white', fabric: '#e9e6df', wood: '#e4d6c2',
       intDoor: 'int-groove', door: '#f5f5f2', extDoor: 'ext-glass', extDoorColor: '#1f3a5f', frame: '#ffffff',
@@ -116,7 +116,7 @@
     },
     eco: {
       name: 'Ekologiškas', note: 'Natūralus ąžuolas ir kamštis, molio ir žolelių tonai, medinės lamelės, medinis fasadas.',
-      floor: { day: 'KAT-GRD-022', night: 'fl-cork', wet: 'fl-t-beige-60', hall: 'fl-t-terra-30', tech: 'fl-concrete' },
+      floor: { day: 'KAT-GRD-022', night: 'fl-cork', wet: 'fl-t-beige-60', hall: 'fl-t-terra-30', tech: 'fl-epoxy-grey' },
       wall: 'paint-smelis-sviesus', bed: 'paint-eukaliptas', kids: 'paint-menta', office: 'paint-samanos', accent: 'KAT-SNA-031',
       ceil: 'ceil-wood-light', tile: 'tile-green', kitchen: '#a3a383', worktop: 'wt-wood-oak', fabric: '#d8d0c4', wood: '#c9a27a',
       intDoor: 'int-oak', door: '#b48a62', extDoor: 'ext-brown', extDoorColor: '#6b4a33', frame: '#6b4a33',
@@ -125,7 +125,7 @@
     },
     neoclassic: {
       name: 'Modernioji klasika', note: 'Prancūziška eglutė, marmuras, tamsiai mėlyna virtuvė, aksomas ir žalvaris.',
-      floor: { day: 'fl-chevron-oak', night: 'fl-chevron-nordic', wet: 'fl-tile-xl-marble', hall: 'fl-tile-marble', tech: 'fl-concrete' },
+      floor: { day: 'fl-chevron-oak', night: 'fl-chevron-nordic', wet: 'fl-tile-xl-marble', hall: 'fl-tile-marble', tech: 'fl-epoxy-grey' },
       wall: 'paint-greige', bed: 'paint-pudra', kids: 'paint-levanda', office: 'paint-laivynas', accent: 'deco-venetian',
       ceil: 'ceil-gk-white', tile: 'KAT-SNA-022', kitchen: '#2f3e57', worktop: 'wt-quartz-calacatta', fabric: '#2f4a3d', wood: '#6e4a32',
       intDoor: 'int-enamel', door: '#f5f5f2', extDoor: 'ext-classic', extDoorColor: '#111214', frame: '#2f3338',
