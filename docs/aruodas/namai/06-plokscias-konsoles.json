@@ -658,6 +658,391 @@
   "w": 3000,
   "d": 3500
  },
+ "pavadinimas": "Modernus dviaukštis plokščiu stogu: 2 a. konsolė 2,5 m, kampiniai langai, stogo terasa",
+ "saltinis": "tipinis sunkus LT namas (tipas: plokščias moderniškas su konsolėmis) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": 0,
+   "lubos": 300
+  },
+  {
+   "lygis": 1,
+   "lubos": 290
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Svetainė",
+   "kontur": [
+    [0, 0],
+    [800, 0],
+    [800, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kitchen",
+   "pavadinimas": "Virtuvė",
+   "kontur": [
+    [800, 0],
+    [1200, 0],
+    [1200, 600],
+    [800, 600]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Holas",
+   "kontur": [
+    [0, 600],
+    [400, 600],
+    [400, 900],
+    [0, 900]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "wc",
+   "pavadinimas": "WC",
+   "kontur": [
+    [400, 600],
+    [550, 600],
+    [550, 900],
+    [400, 900]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "tech",
+   "pavadinimas": "Techninė",
+   "kontur": [
+    [550, 600],
+    [800, 600],
+    [800, 900],
+    [550, 900]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "garage",
+   "pavadinimas": "Garažas",
+   "kontur": [
+    [800, 600],
+    [1200, 600],
+    [1200, 1300],
+    [800, 1300]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis 1",
+   "kontur": [
+    [-250, 0],
+    [300, 0],
+    [300, 450],
+    [-250, 450]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bath",
+   "pavadinimas": "Vonia 1",
+   "kontur": [
+    [-250, 450],
+    [50, 450],
+    [50, 700],
+    [-250, 700]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "wardrobe",
+   "pavadinimas": "Drabužinė",
+   "kontur": [
+    [50, 450],
+    [300, 450],
+    [300, 700],
+    [50, 700]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "corridor",
+   "pavadinimas": "Koridorius",
+   "kontur": [
+    [300, 0],
+    [450, 0],
+    [450, 700],
+    [300, 700]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "kids",
+   "pavadinimas": "Vaikų 1",
+   "kontur": [
+    [450, 0],
+    [800, 0],
+    [800, 350],
+    [450, 350]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "kids",
+   "pavadinimas": "Vaikų 2",
+   "kontur": [
+    [450, 350],
+    [800, 350],
+    [800, 700],
+    [450, 700]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bath",
+   "pavadinimas": "Vonia 2",
+   "kontur": [
+    [-250, 700],
+    [50, 700],
+    [50, 900],
+    [-250, 900]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "office",
+   "pavadinimas": "Kabinetas",
+   "kontur": [
+    [50, 700],
+    [800, 700],
+    [800, 900],
+    [50, 900]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 200,
+   "y": 900,
+   "plotis": 110,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 200,
+   "y": 600,
+   "plotis": 150,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 800,
+   "y": 300,
+   "plotis": 250,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 400,
+   "y": 750,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 675,
+   "y": 600,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 800,
+   "y": 750,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1000,
+   "y": 1300,
+   "plotis": 300,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 300,
+   "y": 225,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 450,
+   "y": 175,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 450,
+   "y": 525,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 175,
+   "y": 450,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": -100,
+   "y": 450,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 375,
+   "y": 700,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 50,
+   "y": 800,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 800,
+   "y": 175,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 300,
+   "plotis": 500,
+   "aukstis": 250
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 400,
+   "y": 0,
+   "plotis": 400,
+   "aukstis": 250
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1000,
+   "y": 0,
+   "plotis": 300,
+   "aukstis": 60
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1200,
+   "y": 300,
+   "plotis": 120,
+   "aukstis": 230
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": -250,
+   "y": 225,
+   "plotis": 300,
+   "aukstis": 230
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 25,
+   "y": 0,
+   "plotis": 300,
+   "aukstis": 60
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 625,
+   "y": 0,
+   "plotis": 240,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 425,
+   "y": 900,
+   "plotis": 400,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": -250,
+   "y": 575,
+   "plotis": 60,
+   "aukstis": 90
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": -250,
+   "y": 800,
+   "plotis": 60,
+   "aukstis": 90
+  }
+ ],
+ "laiptai": [
+  {
+   "lygis": 0,
+   "tipas": "stairs-straight",
+   "x": 100,
+   "y": 750,
+   "rot": 90
+  }
+ ],
+ "stogas": {
+  "tipas": "flat"
+ },
+ "erkeriai": [],
+ "balkonai": [],
+ "neimanoma": [],
  "count": {
   "levels": 2,
   "rooms": 15,

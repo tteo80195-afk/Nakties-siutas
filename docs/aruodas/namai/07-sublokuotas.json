@@ -478,6 +478,295 @@
   "w": 3000,
   "d": 3500
  },
+ "pavadinimas": "Sublokuotas namas (kraštinis): 6,3 × 11 m, bendra siena su kaimynu, 2 aukštai ir terasa ant garažo",
+ "saltinis": "tipinis sunkus LT namas (tipas: sublokuotas) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": 0,
+   "lubos": 270
+  },
+  {
+   "lygis": 1,
+   "lubos": 270
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "garage",
+   "pavadinimas": "Garažas",
+   "kontur": [
+    [0, 0],
+    [330, 0],
+    [330, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Prieškambaris",
+   "kontur": [
+    [330, 0],
+    [630, 0],
+    [630, 350],
+    [330, 350]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "wc",
+   "pavadinimas": "WC",
+   "kontur": [
+    [330, 350],
+    [480, 350],
+    [480, 600],
+    [330, 600]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "tech",
+   "pavadinimas": "Katilinė",
+   "kontur": [
+    [480, 350],
+    [630, 350],
+    [630, 600],
+    [480, 600]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kitchen",
+   "pavadinimas": "Virtuvė",
+   "kontur": [
+    [0, 600],
+    [330, 600],
+    [330, 1100],
+    [0, 1100]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Svetainė",
+   "kontur": [
+    [330, 600],
+    [630, 600],
+    [630, 1100],
+    [330, 1100]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis 1",
+   "kontur": [
+    [0, 150],
+    [330, 150],
+    [330, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "corridor",
+   "pavadinimas": "Koridorius",
+   "kontur": [
+    [330, 150],
+    [630, 150],
+    [630, 450],
+    [330, 450]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bath",
+   "pavadinimas": "Vonia",
+   "kontur": [
+    [330, 450],
+    [630, 450],
+    [630, 700],
+    [330, 700]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis 2",
+   "kontur": [
+    [0, 600],
+    [330, 600],
+    [330, 1100],
+    [0, 1100]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "kids",
+   "pavadinimas": "Vaikų kambarys",
+   "kontur": [
+    [330, 700],
+    [630, 700],
+    [630, 1100],
+    [330, 1100]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 480,
+   "y": 0,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 165,
+   "y": 0,
+   "plotis": 250,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 330,
+   "y": 200,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 405,
+   "y": 350,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 555,
+   "y": 350,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 480,
+   "y": 600,
+   "plotis": 120,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 330,
+   "y": 850,
+   "plotis": 200,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 330,
+   "y": 300,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 480,
+   "y": 450,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 330,
+   "y": 650,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 480,
+   "y": 700,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 480,
+   "y": 150,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 165,
+   "y": 1100,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 480,
+   "y": 1100,
+   "plotis": 240,
+   "aukstis": 230
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 165,
+   "y": 150,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 165,
+   "y": 1100,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 480,
+   "y": 1100,
+   "plotis": 150,
+   "aukstis": 150
+  }
+ ],
+ "laiptai": [
+  {
+   "lygis": 0,
+   "tipas": "stairs-u-winder",
+   "x": 480,
+   "y": 175,
+   "rot": 0
+  }
+ ],
+ "stogas": {
+  "tipas": "shed",
+  "nuolydis": 10
+ },
+ "erkeriai": [],
+ "balkonai": [],
+ "neimanoma": [],
  "count": {
   "levels": 2,
   "rooms": 12,

@@ -618,6 +618,381 @@
   "w": 3000,
   "d": 3500
  },
+ "pavadinimas": "T formos dviaukštis: trapecinis erkeris per abu aukštus, balkonas ant kolonų virš įėjimo",
+ "saltinis": "tipinis sunkus LT namas (tipas: T planas su erkeriu ir balkonu) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": 0,
+   "lubos": 290
+  },
+  {
+   "lygis": 1,
+   "lubos": 280
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Svetainė su erkeriu",
+   "kontur": [
+    [400, 500],
+    [500, 600],
+    [700, 600],
+    [800, 500],
+    [800, 0],
+    [400, 0]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kitchen",
+   "pavadinimas": "Virtuvė",
+   "kontur": [
+    [0, 0],
+    [400, 0],
+    [400, 500],
+    [0, 500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "dining",
+   "pavadinimas": "Valgomasis",
+   "kontur": [
+    [800, 0],
+    [1200, 0],
+    [1200, 500],
+    [800, 500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Holas",
+   "kontur": [
+    [400, -450],
+    [800, -450],
+    [800, 0],
+    [400, 0]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "wc",
+   "pavadinimas": "WC",
+   "kontur": [
+    [400, -650],
+    [550, -650],
+    [550, -450],
+    [400, -450]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "tech",
+   "pavadinimas": "Katilinė",
+   "kontur": [
+    [550, -650],
+    [800, -650],
+    [800, -450],
+    [550, -450]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bedroom",
+   "pavadinimas": "Tėvų miegamasis su erkeriu",
+   "kontur": [
+    [400, 500],
+    [500, 600],
+    [700, 600],
+    [800, 500],
+    [800, 0],
+    [400, 0]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis 2",
+   "kontur": [
+    [0, 0],
+    [400, 0],
+    [400, 500],
+    [0, 500]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "kids",
+   "pavadinimas": "Vaikų kambarys",
+   "kontur": [
+    [800, 0],
+    [1200, 0],
+    [1200, 500],
+    [800, 500]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "corridor",
+   "pavadinimas": "Holas 2 a.",
+   "kontur": [
+    [400, -450],
+    [800, -450],
+    [800, 0],
+    [400, 0]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bath",
+   "pavadinimas": "Vonia",
+   "kontur": [
+    [400, -650],
+    [800, -650],
+    [800, -450],
+    [400, -450]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 400,
+   "y": -225,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 600,
+   "y": 0,
+   "plotis": 150,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 400,
+   "y": 250,
+   "plotis": 150,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 800,
+   "y": 250,
+   "plotis": 150,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 475,
+   "y": -450,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 675,
+   "y": -450,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 600,
+   "y": 0,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 600,
+   "y": -450,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 400,
+   "y": -225,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 600,
+   "y": 600,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 450,
+   "y": 550,
+   "plotis": 90,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 750,
+   "y": 550,
+   "plotis": 90,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 200,
+   "y": 500,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1000,
+   "y": 500,
+   "plotis": 240,
+   "aukstis": 230
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 250,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1200,
+   "y": 250,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 800,
+   "y": -225,
+   "plotis": 90,
+   "aukstis": 140
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 600,
+   "y": 600,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 450,
+   "y": 550,
+   "plotis": 90,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 750,
+   "y": 550,
+   "plotis": 90,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 200,
+   "y": 500,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 1000,
+   "y": 500,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 0,
+   "y": 250,
+   "plotis": 90,
+   "aukstis": 140
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 1200,
+   "y": 250,
+   "plotis": 90,
+   "aukstis": 140
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 600,
+   "y": -650,
+   "plotis": 60,
+   "aukstis": 90
+  }
+ ],
+ "laiptai": [
+  {
+   "lygis": 0,
+   "tipas": "stairs-u-winder",
+   "x": 690,
+   "y": -330,
+   "rot": 0
+  }
+ ],
+ "stogas": {
+  "tipas": "hip",
+  "nuolydis": 30
+ },
+ "erkeriai": [
+  {
+   "lygis": 0,
+   "tipas": "bay",
+   "x": 600,
+   "y": 600,
+   "plotis": 400,
+   "gylis": 100
+  }
+ ],
+ "balkonai": [
+  {
+   "lygis": 1,
+   "tipas": "balcony",
+   "x": 400,
+   "y": -225,
+   "plotis": 400,
+   "gylis": 150
+  }
+ ],
+ "neimanoma": [],
  "count": {
   "levels": 2,
   "rooms": 11,

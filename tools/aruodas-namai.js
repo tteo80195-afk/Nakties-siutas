@@ -504,6 +504,7 @@ const inPoly = (q, P) => { let c = false; for (let i = 0, j = P.length - 1; i < 
 const segD = (q, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2)); return { d: Math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dy * t), t, L: Math.sqrt(L2) }; };
 const bbox = (P) => [Math.min(...P.map((q) => q[0])), Math.min(...P.map((q) => q[1])), Math.max(...P.map((q) => q[0])), Math.max(...P.map((q) => q[1]))];
 let bad = 0;
+const NEIM = (() => { try { const R = JSON.parse(fs.readFileSync(path.join(OUT, '..', 'rezultatai.json'), 'utf8')), o = {}; R.houses.forEach((x) => { if (x.items) o[x.id] = x.items.filter((i) => i.status === 'neimanoma').map((i) => ({ kas: `${i.kind} ${i.name || i.id}: ${String(i.why || i.note || i.want || '').replace(/\s+/g, ' ').slice(0, 140)}`, paspaudimu: 1, kambarys: i.kind === 'room' || undefined })); }); return o; } catch (e) { return {}; } })();
 const err = (h, m) => { bad++; console.log('KLAIDA ' + h.id + ': ' + m); };
 for (const h of houses) {
   h.openings = (h.openings || []).filter((o) => !o.skip);
@@ -524,9 +525,20 @@ for (const h of houses) {
   });
   h.stairs.forEach((s) => { if (!h.rooms.some((r) => r.level === s.level && !r.outdoor && inPoly([s.x, s.y], r.pts))) err(h, `laiptai ${s.id} (${s.x},${s.y}) – ne kambaryje`); });
   if (!h.roofs.length) delete h.roofs;
+  // ---- KOKYBĖS matuoklio laukai (docs/aruodas/FORMATAS.md – Q formatas): tie patys duomenys lietuviškais raktais ----
+  h.pavadinimas = h.name; h.saltinis = 'tipinis sunkus LT namas (tipas: ' + h.type + ') – ne konkretus skelbimas';
+  h.aukstai = h.levels.map((l) => ({ lygis: l.idx, lubos: l.height }));
+  h.kambariai = h.rooms.filter((r) => !r.outdoor || (r.level === 0 && !r.onRoof)).map((r) => ({ lygis: r.level, tipas: r.type, pavadinimas: r.name, kontur: r.pts }));
+  h.angos = h.openings.map((o) => ({ lygis: o.level, rusis: o.kind, x: o.x, y: o.y, plotis: o.w, aukstis: o.h }));
+  h.laiptai = h.stairs.map((s) => ({ lygis: s.level, tipas: s.cat, x: s.x, y: s.y, rot: s.rot }));
+  h.stogas = h.roof ? { tipas: h.roof.type, nuolydis: h.roof.pitch } : undefined;
+  h.erkeriai = h.features.filter((f) => f.kind === 'bay').map((f) => ({ lygis: f.level, tipas: 'bay', x: f.x, y: f.y, plotis: f.w, gylis: f.depth }));
+  h.balkonai = h.features.filter((f) => f.kind === 'balcony' || f.kind === 'french-balcony').map((f) => ({ lygis: f.level, tipas: f.kind === 'balcony' ? 'balcony' : 'juliet', x: f.x, y: f.y, plotis: f.w, gylis: f.depth || 0 }));
+  // neįmanoma – iš kopijavimo per sąsają rezultatų (tools/aruodas-kopija.js → aruodas-ataskaita.js), jei jie jau yra
+  h.neimanoma = (NEIM[h.id] || []);
   h.count = { levels: h.levels.length, rooms: h.rooms.length, openings: h.openings.length, stairs: h.stairs.length, roofParts: 1 + (h.roofs || []).length, features: h.features.length };
   fs.writeFileSync(path.join(OUT, h.id + '.json'), JSON.stringify(h, null, 1).replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]/g, '[$1, $2]') + '\n');
 }
-fs.writeFileSync(path.join(OUT, 'indeksas.json'), JSON.stringify(houses.map((h) => ({ id: h.id, name: h.name, type: h.type, count: h.count })), null, 1) + '\n');
+fs.writeFileSync(path.join(OUT, '..', 'indeksas.json'), JSON.stringify(houses.map((h) => ({ id: h.id, name: h.name, type: h.type, count: h.count })), null, 1) + '\n');
 console.log(bad ? `KLAIDŲ ${bad}` : 'patikra: klaidų nėra');
 console.log(houses.map((h) => `${h.id}: aukštų ${h.count.levels}, kambarių ${h.count.rooms}, angų ${h.count.openings}, laiptų ${h.count.stairs}, ypatybių ${h.count.features}`).join('\n'));

@@ -665,6 +665,374 @@
  },
  "wallExt": 50,
  "plinth": 100,
+ "pavadinimas": "Senas mūrinis namas su vėlesniais priestatais: pusrūsis, aukštas cokolis, lauko laiptai, skirtingi lubų aukščiai",
+ "saltinis": "tipinis sunkus LT namas (tipas: senas mūrinis su priestatais) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": -1,
+   "lubos": 220
+  },
+  {
+   "lygis": 0,
+   "lubos": 270
+  },
+  {
+   "lygis": 1,
+   "lubos": 250
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": -1,
+   "tipas": "storage",
+   "pavadinimas": "Pusrūsis – sandėlis",
+   "kontur": [
+    [0, 0],
+    [500, 0],
+    [500, 450],
+    [0, 450]
+   ]
+  },
+  {
+   "lygis": -1,
+   "tipas": "tech",
+   "pavadinimas": "Pusrūsis – katilinė",
+   "kontur": [
+    [500, 0],
+    [900, 0],
+    [900, 450],
+    [500, 450]
+   ]
+  },
+  {
+   "lygis": -1,
+   "tipas": "storage",
+   "pavadinimas": "Daržovių rūsys",
+   "kontur": [
+    [0, 450],
+    [900, 450],
+    [900, 800],
+    [0, 800]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Didysis kambarys",
+   "kontur": [
+    [0, 0],
+    [500, 0],
+    [500, 450],
+    [0, 450]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis",
+   "kontur": [
+    [500, 0],
+    [900, 0],
+    [900, 450],
+    [500, 450]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kitchen",
+   "pavadinimas": "Virtuvė",
+   "kontur": [
+    [0, 450],
+    [400, 450],
+    [400, 800],
+    [0, 800]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Koridorius",
+   "kontur": [
+    [400, 450],
+    [600, 450],
+    [600, 800],
+    [400, 800]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Kambarys",
+   "kontur": [
+    [600, 450],
+    [900, 450],
+    [900, 800],
+    [600, 800]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bath",
+   "pavadinimas": "Priestatas – vonia",
+   "kontur": [
+    [900, 150],
+    [1200, 150],
+    [1200, 450],
+    [900, 450]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "storage",
+   "pavadinimas": "Priestatas – sandėlis",
+   "kontur": [
+    [900, 450],
+    [1200, 450],
+    [1200, 700],
+    [900, 700]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "room",
+   "pavadinimas": "Veranda-priestatas",
+   "kontur": [
+    [300, 800],
+    [700, 800],
+    [700, 1050],
+    [300, 1050]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "attic",
+   "pavadinimas": "Pastogė (neįrengta)",
+   "kontur": [
+    [0, 0],
+    [900, 0],
+    [900, 800],
+    [0, 800]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 500,
+   "y": 800,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 500,
+   "y": 1050,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 400,
+   "y": 600,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 500,
+   "y": 450,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 500,
+   "y": 200,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 600,
+   "y": 600,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 900,
+   "y": 300,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1050,
+   "y": 450,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": -1,
+   "rusis": "door",
+   "x": 500,
+   "y": 200,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": -1,
+   "rusis": "door",
+   "x": 450,
+   "y": 450,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 250,
+   "y": 0,
+   "plotis": 150,
+   "aukstis": 140
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 700,
+   "y": 0,
+   "plotis": 120,
+   "aukstis": 140
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 225,
+   "plotis": 150,
+   "aukstis": 140
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 625,
+   "plotis": 120,
+   "aukstis": 140
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 750,
+   "y": 800,
+   "plotis": 120,
+   "aukstis": 140
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1200,
+   "y": 300,
+   "plotis": 60,
+   "aukstis": 60
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 300,
+   "y": 925,
+   "plotis": 150,
+   "aukstis": 120
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 700,
+   "y": 925,
+   "plotis": 150,
+   "aukstis": 120
+  },
+  {
+   "lygis": -1,
+   "rusis": "window",
+   "x": 250,
+   "y": 0,
+   "plotis": 80,
+   "aukstis": 40
+  },
+  {
+   "lygis": -1,
+   "rusis": "window",
+   "x": 700,
+   "y": 0,
+   "plotis": 80,
+   "aukstis": 40
+  },
+  {
+   "lygis": -1,
+   "rusis": "window",
+   "x": 0,
+   "y": 625,
+   "plotis": 80,
+   "aukstis": 40
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 0,
+   "y": 400,
+   "plotis": 80,
+   "aukstis": 80
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 900,
+   "y": 400,
+   "plotis": 80,
+   "aukstis": 80
+  }
+ ],
+ "laiptai": [
+  {
+   "lygis": 0,
+   "tipas": "stairs-straight",
+   "x": 550,
+   "y": 650,
+   "rot": 0
+  },
+  {
+   "lygis": -1,
+   "tipas": "stairs-straight",
+   "x": 450,
+   "y": 650,
+   "rot": 0
+  }
+ ],
+ "stogas": {
+  "tipas": "gable",
+  "nuolydis": 40
+ },
+ "erkeriai": [],
+ "balkonai": [
+  {
+   "lygis": 1,
+   "tipas": "balcony",
+   "x": 450,
+   "y": 0,
+   "plotis": 250,
+   "gylis": 100
+  }
+ ],
+ "neimanoma": [],
  "count": {
   "levels": 3,
   "rooms": 12,

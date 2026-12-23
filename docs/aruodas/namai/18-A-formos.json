@@ -304,6 +304,185 @@
   "w": 3000,
   "d": 3500
  },
+ "pavadinimas": "A formos namelis: stogas nuo žemės iki kraigo (60°), miegamoji antresolė, balkonas frontone",
+ "saltinis": "tipinis sunkus LT namas (tipas: A formos namas) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": 0,
+   "lubos": 250
+  },
+  {
+   "lygis": 1,
+   "lubos": 230
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Svetainė-virtuvė",
+   "kontur": [
+    [0, 0],
+    [700, 0],
+    [700, 500],
+    [0, 500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bath",
+   "pavadinimas": "Dušas",
+   "kontur": [
+    [0, 500],
+    [250, 500],
+    [250, 750],
+    [0, 750]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Prieškambaris",
+   "kontur": [
+    [250, 500],
+    [450, 500],
+    [450, 750],
+    [250, 750]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis",
+   "kontur": [
+    [450, 500],
+    [700, 500],
+    [700, 750],
+    [450, 750]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "mezz",
+   "pavadinimas": "Miegamoji antresolė",
+   "kontur": [
+    [150, 300],
+    [550, 300],
+    [550, 750],
+    [150, 750]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "void",
+   "pavadinimas": "Tuštuma",
+   "kontur": [
+    [150, 0],
+    [550, 0],
+    [550, 300],
+    [150, 300]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 350,
+   "y": 750,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 350,
+   "y": 500,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 250,
+   "y": 625,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 450,
+   "y": 625,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 350,
+   "y": 750,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 350,
+   "y": 0,
+   "plotis": 400,
+   "aukstis": 230
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 350,
+   "y": 0,
+   "plotis": 240,
+   "aukstis": 200
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 575,
+   "y": 750,
+   "plotis": 90,
+   "aukstis": 140
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 125,
+   "y": 750,
+   "plotis": 60,
+   "aukstis": 60
+  }
+ ],
+ "laiptai": [
+  {
+   "lygis": 0,
+   "tipas": "stairs-straight",
+   "x": 520,
+   "y": 380,
+   "rot": 0
+  }
+ ],
+ "stogas": {
+  "tipas": "gable",
+  "nuolydis": 60
+ },
+ "erkeriai": [],
+ "balkonai": [
+  {
+   "lygis": 1,
+   "tipas": "balcony",
+   "x": 350,
+   "y": 750,
+   "plotis": 300,
+   "gylis": 120
+  }
+ ],
+ "neimanoma": [],
  "count": {
   "levels": 2,
   "rooms": 6,

@@ -526,6 +526,307 @@
  },
  "wallExt": 20,
  "wallInt": 12,
+ "pavadinimas": "Senas medinis namas: įstiklinta veranda priekyje, atvira veranda šone, pusvalminis stogas, palėpė",
+ "saltinis": "tipinis sunkus LT namas (tipas: senas medinis su verandomis) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": 0,
+   "lubos": 250
+  },
+  {
+   "lygis": 1,
+   "lubos": 230
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Seklyčia",
+   "kontur": [
+    [0, 0],
+    [450, 0],
+    [450, 500],
+    [0, 500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kitchen",
+   "pavadinimas": "Virtuvė",
+   "kontur": [
+    [450, 0],
+    [800, 0],
+    [800, 300],
+    [450, 300]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Kamara",
+   "kontur": [
+    [450, 300],
+    [800, 300],
+    [800, 500],
+    [450, 500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Priemenė",
+   "kontur": [
+    [0, 500],
+    [300, 500],
+    [300, 750],
+    [0, 750]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis",
+   "kontur": [
+    [300, 500],
+    [800, 500],
+    [800, 750],
+    [300, 750]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "room",
+   "pavadinimas": "Įstiklinta veranda",
+   "kontur": [
+    [100, 750],
+    [500, 750],
+    [500, 950],
+    [100, 950]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "terrace",
+   "pavadinimas": "Atvira veranda",
+   "kontur": [
+    [800, 100],
+    [1000, 100],
+    [1000, 500],
+    [800, 500]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "attic",
+   "pavadinimas": "Palėpė (neįrengta)",
+   "kontur": [
+    [0, 0],
+    [800, 0],
+    [800, 750],
+    [0, 750]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 300,
+   "y": 950,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 200,
+   "y": 750,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 150,
+   "y": 500,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 300,
+   "y": 625,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 450,
+   "y": 150,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 625,
+   "y": 300,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 800,
+   "y": 200,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 225,
+   "y": 0,
+   "plotis": 120,
+   "aukstis": 130
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 250,
+   "plotis": 120,
+   "aukstis": 130
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 625,
+   "y": 0,
+   "plotis": 100,
+   "aukstis": 120
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 800,
+   "y": 625,
+   "plotis": 100,
+   "aukstis": 120
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 550,
+   "y": 750,
+   "plotis": 100,
+   "aukstis": 120
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 625,
+   "plotis": 60,
+   "aukstis": 90
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 100,
+   "y": 850,
+   "plotis": 150,
+   "aukstis": 120
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 500,
+   "y": 850,
+   "plotis": 150,
+   "aukstis": 120
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 180,
+   "y": 950,
+   "plotis": 120,
+   "aukstis": 120
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 420,
+   "y": 950,
+   "plotis": 120,
+   "aukstis": 120
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 0,
+   "y": 375,
+   "plotis": 80,
+   "aukstis": 80
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 800,
+   "y": 375,
+   "plotis": 80,
+   "aukstis": 80
+  }
+ ],
+ "laiptai": [
+  {
+   "lygis": 0,
+   "tipas": "stairs-straight",
+   "x": 250,
+   "y": 625,
+   "rot": 90
+  }
+ ],
+ "stogas": {
+  "tipas": "gable",
+  "nuolydis": 42
+ },
+ "erkeriai": [],
+ "balkonai": [],
+ "neimanoma": [
+  {
+   "kas": "window o15: anga nepadėta: Langas nepadėtas: šioje sienoje vietos nėra – ten jau yra kita anga.Gerai",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "window o16: anga nepadėta: Langas nepadėtas: šioje sienoje vietos nėra – ten jau yra kita anga.Gerai",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "window o17: anga nepadėta: Langas nepadėtas: šioje sienoje vietos nėra – ten jau yra kita anga.Gerai",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "window o18: anga nepadėta: Langas nepadėtas: šioje sienoje vietos nėra – ten jau yra kita anga.Gerai",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "roof-ends main: valdiklio skydelyje „Stogas“ neradau",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "roof-part part1: nėra valdiklio [data-rpadd=\"1\"] (Pridėti atskirą stogą)",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "roof-part part2: nėra valdiklio [data-rpadd=\"1\"] (Pridėti atskirą stogą)",
+   "paspaudimu": 1
+  }
+ ],
  "count": {
   "levels": 2,
   "rooms": 8,

@@ -473,6 +473,300 @@
   "w": 3000,
   "d": 3500
  },
+ "pavadinimas": "L formos vienaaukštis su 45° nupjautu vidiniu kampu ir terasa kampe",
+ "saltinis": "tipinis sunkus LT namas (tipas: L planas su įstrižomis sienomis) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": 0,
+   "lubos": 290
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Svetainė",
+   "kontur": [
+    [0, 0],
+    [700, 0],
+    [700, 450],
+    [550, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kitchen",
+   "pavadinimas": "Virtuvė-valgomasis",
+   "kontur": [
+    [700, 0],
+    [1300, 0],
+    [1300, 600],
+    [850, 600],
+    [700, 450]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Prieškambaris",
+   "kontur": [
+    [550, 600],
+    [850, 600],
+    [850, 900],
+    [550, 900]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "corridor",
+   "pavadinimas": "Koridorius",
+   "kontur": [
+    [850, 600],
+    [1000, 600],
+    [1000, 1500],
+    [850, 1500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis 1",
+   "kontur": [
+    [1000, 600],
+    [1300, 600],
+    [1300, 1050],
+    [1000, 1050]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bath",
+   "pavadinimas": "Vonia",
+   "kontur": [
+    [1000, 1050],
+    [1300, 1050],
+    [1300, 1300],
+    [1000, 1300]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis 2",
+   "kontur": [
+    [1000, 1300],
+    [1300, 1300],
+    [1300, 1700],
+    [1000, 1700]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kids",
+   "pavadinimas": "Vaikų kambarys",
+   "kontur": [
+    [850, 1500],
+    [1000, 1500],
+    [1000, 1700],
+    [850, 1700]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "wc",
+   "pavadinimas": "WC",
+   "kontur": [
+    [550, 900],
+    [700, 900],
+    [700, 1050],
+    [550, 1050]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "tech",
+   "pavadinimas": "Katilinė",
+   "kontur": [
+    [700, 900],
+    [850, 900],
+    [850, 1050],
+    [700, 1050]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "terrace",
+   "pavadinimas": "Terasa kampe",
+   "kontur": [
+    [0, 600],
+    [550, 600],
+    [550, 1050],
+    [850, 1050],
+    [850, 1500],
+    [0, 1500]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 625,
+   "y": 525,
+   "plotis": 180,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 550,
+   "y": 750,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 700,
+   "y": 600,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 850,
+   "y": 750,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1000,
+   "y": 800,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1000,
+   "y": 1150,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1000,
+   "y": 1400,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 925,
+   "y": 1500,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 625,
+   "y": 900,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 775,
+   "y": 900,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 350,
+   "y": 0,
+   "plotis": 240,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 300,
+   "plotis": 300,
+   "aukstis": 230
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1000,
+   "y": 0,
+   "plotis": 240,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1300,
+   "y": 300,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1300,
+   "y": 825,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1300,
+   "y": 1175,
+   "plotis": 60,
+   "aukstis": 90
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1300,
+   "y": 1500,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 925,
+   "y": 1700,
+   "plotis": 90,
+   "aukstis": 140
+  }
+ ],
+ "laiptai": [],
+ "stogas": {
+  "tipas": "gable",
+  "nuolydis": 35
+ },
+ "erkeriai": [],
+ "balkonai": [],
+ "neimanoma": [
+  {
+   "kas": "roof-part part1: nėra valdiklio [data-rpadd=\"1\"] (Pridėti atskirą stogą)",
+   "paspaudimu": 1
+  }
+ ],
  "count": {
   "levels": 1,
   "rooms": 11,

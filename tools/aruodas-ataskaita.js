@@ -3,7 +3,7 @@
    Paleidimas: node tools/aruodas-ataskaita.js */
 const fs = require('fs'), path = require('path');
 const DIR = path.join(__dirname, '..', 'docs', 'aruodas');
-const idx = JSON.parse(fs.readFileSync(path.join(DIR, 'namai', 'indeksas.json'), 'utf8'));
+const idx = JSON.parse(fs.readFileSync((fs.existsSync(path.join(DIR, 'indeksas.json')) ? path.join(DIR, 'indeksas.json') : path.join(DIR, 'namai', 'indeksas.json')), 'utf8'));
 /* Ypatybės, kurių paleidiklis per sąsają nebando: įvertinimas peržiūrėjus sąsają ir kodą (status „nebandyta“, jei valdiklis yra; „neimanoma“ – jei nėra). */
 const STATIC = {
   'split-level': { skip: true }, 'garage-floor': { skip: true }, 'double-height': { skip: true }, 'diagonal-wall': { skip: true }, 'mirror': { skip: true }, 'two-entrances': { skip: true }, 'two-stairs': { skip: true }, 'unfinished-attic': { skip: true }, 'veranda-open': { skip: true },
@@ -21,6 +21,21 @@ const STATIC = {
   'wood-trim': { status: 'nebandyta', why: 'kampų lentos ir apvadai mediniam fasadui dedami automatiškai; langinių valdiklio neradau', owner: 'IŠORĖ' },
   'neighbor-volume': { status: 'nebandyta', why: 'kaimyno tūris atsiranda pažymėjus bendrą sieną – tikrinama per „party-wall“', owner: 'P' },
   'party-wall-internal': { status: 'neimanoma', why: '„Bendra siena su kaimynu“ žymima tik išorinei sienai; vidinė 25 cm priešgaisrinė siena tarp dviejų butų (be angų, atskiri butai) – tokios sąvokos nėra', owner: 'P' },
+  'courtyard': { skip: true }, 'room-height': { skip: true }, 'octagon-room': { skip: true }, 'chamfered-corners': { skip: true }, 'round-tower': { skip: true }, 'curved-bay': { skip: true }, 'annex-levels': { skip: true }, 'half-basement': { skip: true }, 'a-frame': { skip: true }, 'sloped-ceiling': { skip: true },
+  'glass-wall': { status: 'nebandyta', why: 'stiklo siena 10 m – tik kaip langų / vitrinų eilė (vitrina iki 6 m); tikrinama per angas', owner: 'IŠORĖ' },
+  'skylight-strip': { status: 'neimanoma', why: 'stoglangiai – tik paruošti dydžiai (iki 134 × 140); ištisinės 8 m stoglangio juostos nėra', owner: 'IŠORĖ' },
+  'curved-windows': { status: 'neimanoma', why: 'langas dedamas tik tiesioje sienoje; lenktoje (daugiakampėje) sienoje – tik siauri tiesūs langai kiekvienoje atkarpoje', owner: 'IŠORĖ' },
+  'tower-windows': { status: 'nebandyta', why: 'siauri langai bokštelio atkarpose (60 cm atkarpa 70 cm ilgio) – nebandyta', owner: 'IŠORĖ' },
+  'mansard-slopes': { status: 'nebandyta', why: 'mansardos nuolydžiai – tik iš paruoštų variantų (Išorė → Stogas → „Mansarda su skirtingais nuolydžiais“); laisvų laukų 70° / 25° nėra, per sąsają nebandžiau', owner: 'IŠORĖ' },
+  'basement-garage-ramp': { status: 'nebandyta', why: 'įrankis „Nuovaža“ (į rūsį, tiesi / su posūkiu) yra; per sąsają nebandžiau', owner: 'P' },
+  'high-plinth': { status: 'nebandyta', why: 'cokolio aukštis: 1 a. grindys 45 cm virš žemės (pastovu); aukštesniam cokoliui reikėtų keisti aikštelės lygį reljefe – nebandžiau', owner: 'P' },
+  'outside-stairs': { status: 'nebandyta', why: 'lauko laiptai prie durų statomi automatiškai pagal cokolį; rankinio pakopų skaičiaus / aikštelės nustatymo nebandžiau', owner: 'IŠORĖ' },
+  'gable-glazing': { status: 'neimanoma', why: 'trikampio (frontono formos) lango iki kraigo nėra – langai stačiakampiai / arkiniai, aukštis iki 4 m', owner: 'IŠORĖ' },
+  'roof-to-wall-cladding': { status: 'nebandyta', why: 'fasadui galima parinkti skardos apdailą atskirai; „stogo danga pereina į sieną“ kaip vieno jungiklio nėra', owner: 'IŠORĖ' },
+  'clerestory': { status: 'nebandyta', why: 'viršlangių juosta tarp dviejų stogų aukščių priklauso nuo atskirų stogų aukščio (raise) – tikrinama per „roof-part“', owner: 'IŠORĖ' },
+  'thick-walls': { status: 'nebandyta', why: 'išorinės sienos storio laukas yra (sienos skydelis „Storis“); per sąsają nebandžiau', owner: 'P' },
+  'roof-access': { status: 'neimanoma', why: 'laiptinės antstatas ant stogo terasos (dalinis 4 aukštas tik virš laiptų) – viršutinis aukštas negali būti mažesnis kambarys ant terasos stogo su išėjimu', owner: 'P' },
+  'pergola': { owner: 'IŠORĖ' }, 'carport': { owner: 'IŠORĖ' }, 'conservatory': { owner: 'IŠORĖ' },
   'french-balcony': { owner: 'IŠORĖ' }, 'balcony': { owner: 'IŠORĖ' }, 'bay': { owner: 'IŠORĖ' }, 'porch': { owner: 'IŠORĖ' }, 'skylight': { owner: 'IŠORĖ' }, 'dormer': { owner: 'IŠORĖ' }, 'corner-window': { owner: 'IŠORĖ' }, 'veranda-glazed': { owner: 'IŠORĖ' }, 'party-wall': { owner: 'P' },
 };
 const OWNER = { room: 'P', 'room-type': 'P', opening: 'P', stairs: 'P', level: 'P', knee: 'P', 'floor-level': 'P', 'ceil-height': 'P', roof: 'IŠORĖ', 'roof-part': 'IŠORĖ', 'roof-ends': 'IŠORĖ', 'roof-eave-height': 'IŠORĖ' };
@@ -39,7 +54,7 @@ for (const h of idx) {
   const total = items.length, ok = cnt('ok'), inex = cnt('netikslu'), imp = cnt('neimanoma'), nb = cnt('nebandyta');
   const impRooms = items.filter((x) => x.kind === 'room' && x.status === 'neimanoma').length;
   const score = Math.round((100 * ok) / Math.max(1, total)), pen = Math.round((100 * (total - inex - imp - nb - 100 * impRooms)) / Math.max(1, total));
-  out.houses.push({ id: h.id, name: spec.name, type: spec.type, clicks: R.clicks, sec: R.sec, total, ok, netikslu: inex, neimanoma: imp, nebandyta: nb, neimanomiKambariai: impRooms, atitikimasProc: score, balasSuBauda: pen, offset: R.offset, items, driverErrors: R.errors, console: R.console, apsaugos: (R.project || {}).apsaugos });
+  out.houses.push({ id: h.id, name: spec.name, type: spec.type, clicks: R.clicks, sec: R.sec, total, ok, netikslu: inex, neimanoma: imp, nebandyta: nb, neimanomiKambariai: impRooms, atitikimasProc: score, balasSuBauda: pen, offset: R.offset, items, driverErrors: R.errors, console: R.console, apsaugos: (R.project || {}).apsaugos, log: R.log });
   for (const it of items) {
     if (it.status === 'ok') continue;
     const owner = (STATIC[it.kind] || {}).owner || OWNER[it.kind] || 'P';
@@ -62,8 +77,18 @@ fs.writeFileSync(path.join(DIR, 'rezultatai.md'), md);
 const G = [...gaps.values()].sort((a, b) => b.weight - a.weight);
 let sp = `# Aruodo kopijavimo spragos – pagal svorį\n\nSugeneruota ${out.generated} iš ${done.length} namų (\`docs/aruodas/rezultatai.md\`). Svoris: neįmanomas kambarys = 100, kitas neįmanomas elementas = 3, netikslus = 1, nebandytas = 0,5 (kiekvienam atvejui). Kas taiso: **P** – planas / sienos / aukštai / laiptai, **IŠORĖ** – stogai / langai / fasadas / išorės elementai, **EKRANAS** – paspaudimų skaičius.\n\n| # | Svoris | Atvejų | Namai | Kas taiso | Spraga | Pavyzdžiai |\n|---|---|---|---|---|---|---|\n`;
 G.forEach((g, i) => { sp += `| ${i + 1} | ${g.weight % 1 ? g.weight.toFixed(1) : g.weight} | ${g.n} | ${[...g.houses].sort().join(', ')} | ${g.owner} | ${g.title.replace(/\|/g, '/')} | ${g.ex.join(' · ').replace(/\|/g, '/').slice(0, 330)} |\n`; });
-sp += `\n## EKRANAS – paspaudimų skaičius\n\n| Namas | Veiksmų | Elementų | Veiksmų vienam elementui |\n|---|---|---|---|\n`;
-for (const h of done) sp += `| ${h.id} | ${h.clicks} | ${h.total} | ${(h.clicks / Math.max(1, h.total - h.nebandyta)).toFixed(1)} |\n`;
-fs.writeFileSync(path.join(DIR, 'spragos-auto.md'), sp);
+// EKRANAS: kur dingsta paspaudimai
+const CAT = [[/^Kambarys „|viršūnė|^Zona „|Enter – užbaigti/, 'kambario / zonos braižymas'], [/^(Langas|Durys) o\d+ sienoje/, 'angos padėjimas'], [/Tipas skydelyje|Kambario tipas/, 'kambario tipo keitimas po nubraižymo'], [/parinktims|^Įrankis:/, 'įrankio (per)jungimas'], [/Lango dydis|Durų tipas:|Durų plotis|Lango tipas skydelyje|Durų tipas skydelyje/, 'angos tipo / ruošinio pasirinkimas'], [/Angos plotis|Angos aukštis|Palangė|Atstumas nuo sienos/, 'angos matmenų laukai'], [/^Pažymėti/, 'žymėjimas (papildomas spustelėjimas)'], [/^Esc|^Enter$/, 'Esc'], [/Aukštas|aukštas|rūsys|Dialogas|Lubų aukštis, cm|Perdangos/, 'aukštai'], [/Laipt|laiptus/, 'laiptai'], [/Stog|stog|Nuolydis|Karnizas|Kraig|patalpą dialoge|Zona: Išorė|Skirtukas/, 'stogas'], [/Plotis, m|Ilgis, m|^X, m|^Y, m|Grindų lygis|patalpoje/, 'kambario laukai'], [/Zona:|Sklypo|Pradžia|Apkeisti|Versija/, 'navigacija']];
+const catOf = (l) => { const t = l.replace(/^\d+\. /, ''); for (const [re, n] of CAT) if (re.test(t)) return n; return 'kita (išorės elementai ir kt.)'; };
+const tot = {}; let allC = 0;
+for (const h of done) (h.log || []).forEach((l) => { const c = catOf(l); tot[c] = (tot[c] || 0) + 1; allC++; });
+sp += `\n## EKRANAS – paspaudimų skaičius\n\nVisi ${done.length} namai: ${allC} veiksmų. Kur jie dingsta:\n\n| Veiksmų rūšis | Veiksmų | Dalis |\n|---|---|---|\n`;
+Object.entries(tot).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => { sp += `| ${k} | ${v} | ${Math.round((100 * v) / Math.max(1, allC))} % |\n`; });
+sp += `\n| Namas | Veiksmų | Elementų (bandytų) | Veiksmų vienam elementui |\n|---|---|---|---|\n`;
+for (const h of done) sp += `| ${h.id} | ${h.clicks} | ${h.total - h.nebandyta} | ${(h.clicks / Math.max(1, h.total - h.nebandyta)).toFixed(1)} |\n`;
+const santr = path.join(DIR, 'spragos-santrauka.md');
+fs.writeFileSync(path.join(DIR, 'spragos.md'), (fs.existsSync(santr) ? fs.readFileSync(santr, 'utf8').trimEnd() + '\n\n---\n\n' : '') + sp);
+for (const h of out.houses) delete h.log;
+fs.writeFileSync(path.join(DIR, 'rezultatai.json'), JSON.stringify(out, null, 1) + '\n');
 console.log(md.split('\n').slice(4, 6 + out.houses.length + 1).join('\n'));
 console.log('spragų grupių', G.length);

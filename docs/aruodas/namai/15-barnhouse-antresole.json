@@ -376,6 +376,211 @@
   "w": 3000,
   "d": 3500
  },
+ "pavadinimas": "Barnhouse 6 × 18 m: atvira erdvė iki kraigo, miegamoji antresolė, įstiklintas frontonas",
+ "saltinis": "tipinis sunkus LT namas (tipas: barnhouse su antresole) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": 0,
+   "lubos": 280
+  },
+  {
+   "lygis": 1,
+   "lubos": 250
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Svetainė-virtuvė (iki kraigo)",
+   "kontur": [
+    [0, 0],
+    [600, 0],
+    [600, 1100],
+    [0, 1100]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Prieškambaris",
+   "kontur": [
+    [0, 1100],
+    [250, 1100],
+    [250, 1400],
+    [0, 1400]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bath",
+   "pavadinimas": "Vonia",
+   "kontur": [
+    [250, 1100],
+    [600, 1100],
+    [600, 1400],
+    [250, 1400]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis",
+   "kontur": [
+    [0, 1400],
+    [600, 1400],
+    [600, 1800],
+    [0, 1800]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "void",
+   "pavadinimas": "Tuštuma virš svetainės",
+   "kontur": [
+    [0, 0],
+    [600, 0],
+    [600, 1100],
+    [0, 1100]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "mezz",
+   "pavadinimas": "Antresolė (miegamoji)",
+   "kontur": [
+    [0, 1100],
+    [600, 1100],
+    [600, 1800],
+    [0, 1800]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "terrace",
+   "pavadinimas": "Šoninė terasa",
+   "kontur": [
+    [-300, 0],
+    [0, 0],
+    [0, 1100],
+    [-300, 1100]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 0,
+   "y": 1250,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 125,
+   "y": 1100,
+   "plotis": 120,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 250,
+   "y": 1250,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 125,
+   "y": 1400,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 300,
+   "y": 0,
+   "plotis": 500,
+   "aukstis": 250
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 350,
+   "plotis": 300,
+   "aukstis": 230
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 800,
+   "plotis": 300,
+   "aukstis": 230
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 600,
+   "y": 350,
+   "plotis": 300,
+   "aukstis": 60
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 300,
+   "y": 1800,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 600,
+   "y": 1250,
+   "plotis": 60,
+   "aukstis": 90
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 300,
+   "y": 0,
+   "plotis": 500,
+   "aukstis": 300
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 300,
+   "y": 1800,
+   "plotis": 240,
+   "aukstis": 150
+  }
+ ],
+ "laiptai": [
+  {
+   "lygis": 0,
+   "tipas": "stairs-straight",
+   "x": 550,
+   "y": 900,
+   "rot": 0
+  }
+ ],
+ "stogas": {
+  "tipas": "barn",
+  "nuolydis": 45
+ },
+ "erkeriai": [],
+ "balkonai": [],
+ "neimanoma": [],
  "count": {
   "levels": 2,
   "rooms": 7,

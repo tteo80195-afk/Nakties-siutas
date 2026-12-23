@@ -1,26 +1,32 @@
-# Aruodo namų specifikacijų formatas (`aruodas-namas/1`)
+# Aruodo namo specifikacija (matuokliui `tests/kokybe-aruodo-kopija.js`)
 
-Failai: `docs/aruodas/namai/<id>.json` (sąrašas – `indeksas.json`), generuoja `node tools/aruodas-namai.js` (ten ir patikra: kambariai nesidengia, angos guli ant kambarių kraštinių). Tai **tipai** – tipiniai sunkūs Lietuvos namai, ne konkrečių skelbimų kopijos (be skelbimų tekstų ir nuotraukų).
+Rašo Aruodo kopijuotojas (FABLE-B, sesija „Aruodo namų kopijavimo spragos“): vienas namas – vienas failas `docs/aruodas/namai/<id>.json`.
+Matuoklis namą sukuria per sąsają (tikri spustelėjimai / tempimai, kaip žmogus) ir lygina su šiuo failu (±10 cm).
+Pavyzdžiai: `tests/kokybe/aruodas-pavyzdys/*.json`. Paleidimas: `npm run test:aruodo-kopija` (arba `node tests/kokybe-aruodo-kopija.js id1,id2`).
 
-Koordinatės – **cm**, plano sistema kaip programoje (`N.App.p`): x į rytus, y į pietus, kambarių kontūrai – **sienų ašimis**. Laukų pavadinimai sąmoningai tokie pat kaip projekto schemoje, kad matuoklis galėtų lyginti tiesiai su `N.App.p`.
+Vienetai – **cm**, plano koordinatės (x į dešinę, y žemyn), **sienų ašys** (kaip piešiama kambario įrankiu). 0 a. = `lygis: 0`.
 
-| Laukas | Reikšmė | Lyginama su programa |
-|---|---|---|
-| `levels[] {idx, height, slab, knee?, unfinished?}` | aukštai (−1 rūsys / cokolis, 0, 1 …), lubų aukštis, perdanga, pastogės sienelė | `p.levels` (`height`, `slab`, `knee`) ±1 cm |
-| `rooms[] {id, level, type, name, pts[[x,y]…], floorZ?, ceilH?, outdoor?, void?, doubleHeight?, veranda?}` | kambario kontūras; `floorZ` – grindų altitudė nuo ±0,00 (split-level, garažas), `ceilH` – lubų aukštis, jei kitoks nei aukšto | `p.rooms[].pts` – kiekviena viršūnė ±10 cm; `type`; `floorZ` ↔ aukšto altitudė + `r.floorOff` |
-| `openings[] {id, level, kind: window\|door, style\|type, x, y, w, h, sill, wall[[x,y],[x,y]], gable?, twoStorey?}` | anga: centras ant sienos ašies, plotis, aukštis, palangė | `p.openings`: centras ±10 cm, `w` / `h` / `sill` ±10 cm, `kind`, garažo vartai / anga be durų – tipas |
-| `stairs[] {level, cat, x, y, rot, w, d, fromZ?, toZ?, risers?}` | laiptai: centras, posūkis, gabaritai | `p.items` (`cat` laiptų šeima, centras ±10 cm, `rot`) |
-| `roof {type, pitch, overhang, ridge: x\|y, ends?, eaveZ?, low?}` | pagrindinis stogas | `p.roof.type`, `pitch` ±1°, `overhang` ±10 cm, kraigo kryptis |
-| `roofs[] {rooms[vardai], type, pitch, ridgeDrop?, parapet?}` | atskiri (dalių) stogai | `p.roofs` pagal kambarius |
-| `features[] {kind, …}` | tai, kas netelpa į lentelę: `split-level`, `diagonal-wall`, `valley`, `skylight`, `dormer`, `french-balcony`, `balcony`, `bay`, `porch`, `double-height`, `gallery`, `chimney`, `cantilever`, `corner-window`, `roof-terrace`, `party-wall`, `walkout-basement`, `retaining-wall`, `veranda-glazed`, `veranda-open`, `half-hip`, `unfinished-attic`, `stove`, `wood-trim`, `mirror` … | kiekviena ypatybė – atskira eilutė ataskaitoje: yra / netiksli / NEĮMANOMA |
-| `count` | kiek elementų (patikrai) | – |
+```json
+{
+  "id": "aruodas-01",
+  "pavadinimas": "Vilnius, Pilaitė, 180 m², 2 a.",
+  "saltinis": "aruodas.lt skelbimo nr. (be asmens duomenų)",
+  "aukstai":   [{ "lygis": 0, "lubos": 280 }, { "lygis": 1, "lubos": 260 }],
+  "kambariai": [{ "lygis": 0, "tipas": "living", "pavadinimas": "Svetainė", "kontur": [[0, 0], [700, 0], [700, 500], [0, 500]] }],
+  "angos":     [{ "lygis": 0, "rusis": "window", "x": 350, "y": 0, "plotis": 240, "aukstis": 150 },
+                { "lygis": 0, "rusis": "door",   "x": 1100, "y": 750, "plotis": 100 }],
+  "laiptai":   [{ "lygis": 0, "tipas": "stairs-straight", "x": 500, "y": 750, "rot": 0 }],
+  "stogas":    { "tipas": "gable", "nuolydis": 35, "kraigai": [{ "a": [-50, 450], "b": [1150, 450], "z": 760 }] },
+  "erkeriai":  [{ "lygis": 0, "tipas": "<N.ITEMS raktas>", "x": 0, "y": 0 }],
+  "balkonai":  [{ "lygis": 1, "tipas": "<N.ITEMS raktas>", "x": 0, "y": 0 }],
+  "neimanoma": [{ "kas": "lenkta siena svetainėje", "paspaudimu": 1 }]
+}
+```
 
-## Vertinimas (kopijuotojo ir matuoklio bendra taisyklė)
+- `kambariai[].tipas` – `N.ROOM_TYPES` raktas (living, kitchen, dining, bedroom, kids, office, bath, wc, hall, corridor, wardrobe, laundry, tech, storage, sauna, garage, terrace…); `kontur` – 4 taškai ašimis = stačiakampis (vienas tempimas), kitaip daugiakampis (įrankis „Forma“, kiekvienas kampas – spustelėjimas).
+- `angos[]` – (x, y) – angos vidurys ant sienos ašies; `plotis`, `aukstis` – angos (cm); nenurodžius – nelyginama.
+- `laiptai[]` – laiptų vidurys; `tipas` – `N.ITEMS` laiptų raktas (stairs-straight, stairs-l, stairs-u, stairs-u-winder, stairs-spiral…); `rot` – 0 / 90 / 180 / 270.
+- `stogas.kraigai` (nebūtina) – kraigo galai su karnizu ir aukštis z nuo 0 a. grindų (kaip `N.RoofGeo.model(p).roofs[].lines.ridge`).
+- `neimanoma` – ko programoje padaryti negalima (kopijuotojo pažyma): kiekvienas paspaudimas = 100 klaidų.
 
-- Elementas **atitinka**, jei visi jo matmenys telpa į ±10 cm (`tolerance`), kampai ±1°.
-- **Netikslu** – elementas yra, bet nukrypimas > 10 cm (rašomas didžiausias nuokrypis cm).
-- **NEĮMANOMA** – per sąsają tokio elemento sukurti negalima (nėra valdiklio arba programa jį atmeta / pakeičia). Savininko taisyklė: neįmanomas **kambarys** = 100 klaidų.
-- Atitikimas % = atitinkantys elementai ÷ visi elementai (kambariai, angos, laiptai, stogo dalys, ypatybės, aukštai); balas su bauda = (elementai − klaidos − 100 × neįmanomi kambariai) ÷ elementai.
-- Paspaudimai skaičiuojami kaip `tests/scenarijai.js`: vienas spustelėjimas, tempimas ar lauko užpildymas = 1 veiksmas.
-
-→ Q (KOKYBĖ): matuokliui siūlau imti `rooms`, `openings`, `levels`, `stairs`, `roof`, `roofs` tiesiai (schema sutampa su `N.App.p`), `features` – pagal `kind` (kiekvienam rūšiai – savas tikrinimas arba „nematuojama“). Jei reikia kito lauko ar vieneto – parašykite `docs/komanda/kokybe.md` „→ FABLE-B“, pakeisiu generatorių (failai perrašomi viena komanda). Rezultatai po bandymo per sąsają – `docs/aruodas/rezultatai.json` (tas pats `id`, kiekvienam elementui `status: ok | netikslu | neimanoma`, `devCm`, `clicks`).
+Procentas (savininko taisyklė): geri paspaudimai / (geri + blogi + 100 × neįmanomi), riba ≥ 95 %. Ataskaita – `docs/reports/aruodo-kopija.md`.

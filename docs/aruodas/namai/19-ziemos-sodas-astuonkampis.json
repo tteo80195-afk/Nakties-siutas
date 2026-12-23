@@ -515,6 +515,291 @@
   "w": 3000,
   "d": 3500
  },
+ "pavadinimas": "Vienaaukštis su aštuonkampiu valgomuoju, žiemos sodu ir stogine dviem automobiliams",
+ "saltinis": "tipinis sunkus LT namas (tipas: žiemos sodas ir daugiakampiai kambariai) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": 0,
+   "lubos": 290
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "dining",
+   "pavadinimas": "Aštuonkampis valgomasis",
+   "kontur": [
+    [267, -400],
+    [433, -400],
+    [550, -283],
+    [550, -117],
+    [433, 0],
+    [267, 0],
+    [150, -117],
+    [150, -283]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Svetainė",
+   "kontur": [
+    [0, 0],
+    [700, 0],
+    [700, 400],
+    [600, 500],
+    [0, 500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kitchen",
+   "pavadinimas": "Virtuvė",
+   "kontur": [
+    [700, 0],
+    [1100, 0],
+    [1100, 400],
+    [700, 400]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Holas",
+   "kontur": [
+    [700, 400],
+    [1100, 400],
+    [1100, 800],
+    [600, 800],
+    [600, 500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis 1",
+   "kontur": [
+    [0, 500],
+    [600, 500],
+    [600, 900],
+    [0, 900]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bath",
+   "pavadinimas": "Vonia",
+   "kontur": [
+    [0, 900],
+    [300, 900],
+    [300, 1150],
+    [0, 1150]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kids",
+   "pavadinimas": "Vaikų kambarys",
+   "kontur": [
+    [600, 800],
+    [1100, 800],
+    [1100, 1150],
+    [600, 1150]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "wardrobe",
+   "pavadinimas": "Drabužinė",
+   "kontur": [
+    [300, 900],
+    [600, 900],
+    [600, 1150],
+    [300, 1150]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "room",
+   "pavadinimas": "Žiemos sodas",
+   "kontur": [
+    [-400, 50],
+    [0, 50],
+    [0, 400],
+    [-400, 400]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 350,
+   "y": 0,
+   "plotis": 200,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 700,
+   "y": 200,
+   "plotis": 150,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 650,
+   "y": 450,
+   "plotis": 120,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1100,
+   "y": 600,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 600,
+   "y": 650,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 850,
+   "y": 800,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 150,
+   "y": 900,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 450,
+   "y": 900,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 0,
+   "y": 225,
+   "plotis": 180,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 350,
+   "y": -400,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 492,
+   "y": -342,
+   "plotis": 100,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 208,
+   "y": -342,
+   "plotis": 100,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 550,
+   "y": -200,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 150,
+   "y": -200,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 900,
+   "y": 0,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1100,
+   "y": 200,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 700,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 150,
+   "y": 1150,
+   "plotis": 60,
+   "aukstis": 90
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 850,
+   "y": 1150,
+   "plotis": 240,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1100,
+   "y": 975,
+   "plotis": 90,
+   "aukstis": 140
+  }
+ ],
+ "laiptai": [],
+ "stogas": {
+  "tipas": "hip",
+  "nuolydis": 30
+ },
+ "erkeriai": [],
+ "balkonai": [],
+ "neimanoma": [],
  "count": {
   "levels": 1,
   "rooms": 9,

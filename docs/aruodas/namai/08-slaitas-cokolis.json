@@ -600,6 +600,394 @@
    "note": "žemė prie šiaurinės sienos ±0,00 (1 a. grindys −15 cm), prie pietinės −290"
   }
  },
+ "pavadinimas": "Namas šlaite: cokolinis aukštas su išėjimu į kiemą apačioje, įėjimas iš viršaus",
+ "saltinis": "tipinis sunkus LT namas (tipas: namas šlaite su cokoliu) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": -1,
+   "lubos": 260
+  },
+  {
+   "lygis": 0,
+   "lubos": 280
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": -1,
+   "tipas": "gym",
+   "pavadinimas": "Poilsio kambarys",
+   "kontur": [
+    [0, 400],
+    [600, 400],
+    [600, 900],
+    [0, 900]
+   ]
+  },
+  {
+   "lygis": -1,
+   "tipas": "sauna",
+   "pavadinimas": "Pirtis",
+   "kontur": [
+    [600, 400],
+    [850, 400],
+    [850, 650],
+    [600, 650]
+   ]
+  },
+  {
+   "lygis": -1,
+   "tipas": "bath",
+   "pavadinimas": "Dušas",
+   "kontur": [
+    [600, 650],
+    [850, 650],
+    [850, 900],
+    [600, 900]
+   ]
+  },
+  {
+   "lygis": -1,
+   "tipas": "bedroom",
+   "pavadinimas": "Svečių kambarys",
+   "kontur": [
+    [850, 400],
+    [1300, 400],
+    [1300, 900],
+    [850, 900]
+   ]
+  },
+  {
+   "lygis": -1,
+   "tipas": "tech",
+   "pavadinimas": "Katilinė",
+   "kontur": [
+    [0, 0],
+    [400, 0],
+    [400, 400],
+    [0, 400]
+   ]
+  },
+  {
+   "lygis": -1,
+   "tipas": "storage",
+   "pavadinimas": "Sandėlis",
+   "kontur": [
+    [400, 0],
+    [850, 0],
+    [850, 400],
+    [400, 400]
+   ]
+  },
+  {
+   "lygis": -1,
+   "tipas": "corridor",
+   "pavadinimas": "Rūsio holas",
+   "kontur": [
+    [850, 0],
+    [1300, 0],
+    [1300, 400],
+    [850, 400]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Svetainė",
+   "kontur": [
+    [0, 400],
+    [700, 400],
+    [700, 900],
+    [0, 900]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kitchen",
+   "pavadinimas": "Virtuvė",
+   "kontur": [
+    [700, 400],
+    [1300, 400],
+    [1300, 900],
+    [700, 900]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Prieškambaris",
+   "kontur": [
+    [450, 0],
+    [850, 0],
+    [850, 400],
+    [450, 400]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis",
+   "kontur": [
+    [0, 0],
+    [450, 0],
+    [450, 400],
+    [0, 400]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bath",
+   "pavadinimas": "Vonia",
+   "kontur": [
+    [850, 0],
+    [1100, 0],
+    [1100, 400],
+    [850, 400]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "wc",
+   "pavadinimas": "WC",
+   "kontur": [
+    [1100, 0],
+    [1300, 0],
+    [1300, 200],
+    [1100, 200]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "storage",
+   "pavadinimas": "Drabužinė",
+   "kontur": [
+    [1100, 200],
+    [1300, 200],
+    [1300, 400],
+    [1100, 400]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 650,
+   "y": 0,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 650,
+   "y": 400,
+   "plotis": 150,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 450,
+   "y": 200,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 850,
+   "y": 200,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 700,
+   "y": 650,
+   "plotis": 200,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 350,
+   "y": 900,
+   "plotis": 240,
+   "aukstis": 210
+  },
+  {
+   "lygis": -1,
+   "rusis": "door",
+   "x": 300,
+   "y": 900,
+   "plotis": 240,
+   "aukstis": 210
+  },
+  {
+   "lygis": -1,
+   "rusis": "door",
+   "x": 600,
+   "y": 525,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": -1,
+   "rusis": "door",
+   "x": 725,
+   "y": 650,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": -1,
+   "rusis": "door",
+   "x": 850,
+   "y": 650,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": -1,
+   "rusis": "door",
+   "x": 200,
+   "y": 400,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": -1,
+   "rusis": "door",
+   "x": 625,
+   "y": 400,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": -1,
+   "rusis": "door",
+   "x": 1075,
+   "y": 400,
+   "plotis": 120,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1000,
+   "y": 900,
+   "plotis": 240,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 650,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1300,
+   "y": 650,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 225,
+   "y": 0,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 200,
+   "plotis": 90,
+   "aukstis": 140
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 975,
+   "y": 0,
+   "plotis": 60,
+   "aukstis": 60
+  },
+  {
+   "lygis": -1,
+   "rusis": "window",
+   "x": 1075,
+   "y": 900,
+   "plotis": 240,
+   "aukstis": 150
+  },
+  {
+   "lygis": -1,
+   "rusis": "window",
+   "x": 0,
+   "y": 700,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": -1,
+   "rusis": "window",
+   "x": 1300,
+   "y": 700,
+   "plotis": 150,
+   "aukstis": 150
+  }
+ ],
+ "laiptai": [
+  {
+   "lygis": -1,
+   "tipas": "stairs-straight",
+   "x": 1250,
+   "y": 200,
+   "rot": 0
+  }
+ ],
+ "stogas": {
+  "tipas": "gable",
+  "nuolydis": 30
+ },
+ "erkeriai": [],
+ "balkonai": [
+  {
+   "lygis": 0,
+   "tipas": "balcony",
+   "x": 650,
+   "y": 900,
+   "plotis": 1300,
+   "gylis": 150
+  }
+ ],
+ "neimanoma": [
+  {
+   "kas": "window o21: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš ",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "window o22: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš ",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "window o23: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš ",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "walkout-basement f1: reljefas prie namo išlyginamas iki aikštelės: žemė prie sienos nepakyla aukščiau ~−15 cm nuo 1 a. grindų, programa pati nukasa ir stato atra",
+   "paspaudimu": 1
+  }
+ ],
  "count": {
   "levels": 2,
   "rooms": 14,

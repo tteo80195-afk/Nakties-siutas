@@ -641,6 +641,379 @@
   "d": 3500
  },
  "plinth": 120,
+ "pavadinimas": "Namas su laužtiniu mansardiniu stogu ir garažu rūsyje (nuovaža 15 %)",
+ "saltinis": "tipinis sunkus LT namas (tipas: mansardinis stogas ir garažas rūsyje) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": -1,
+   "lubos": 250
+  },
+  {
+   "lygis": 0,
+   "lubos": 280
+  },
+  {
+   "lygis": 1,
+   "lubos": 260
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": -1,
+   "tipas": "garage",
+   "pavadinimas": "Garažas",
+   "kontur": [
+    [0, 0],
+    [600, 0],
+    [600, 700],
+    [0, 700]
+   ]
+  },
+  {
+   "lygis": -1,
+   "tipas": "tech",
+   "pavadinimas": "Katilinė",
+   "kontur": [
+    [600, 0],
+    [1000, 0],
+    [1000, 350],
+    [600, 350]
+   ]
+  },
+  {
+   "lygis": -1,
+   "tipas": "storage",
+   "pavadinimas": "Sandėlis",
+   "kontur": [
+    [600, 350],
+    [1000, 350],
+    [1000, 700],
+    [600, 700]
+   ]
+  },
+  {
+   "lygis": -1,
+   "tipas": "corridor",
+   "pavadinimas": "Rūsio holas",
+   "kontur": [
+    [0, 700],
+    [1000, 700],
+    [1000, 900],
+    [0, 900]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Svetainė",
+   "kontur": [
+    [0, 0],
+    [600, 0],
+    [600, 500],
+    [0, 500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kitchen",
+   "pavadinimas": "Virtuvė",
+   "kontur": [
+    [600, 0],
+    [1000, 0],
+    [1000, 500],
+    [600, 500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Holas",
+   "kontur": [
+    [0, 500],
+    [400, 500],
+    [400, 900],
+    [0, 900]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis",
+   "kontur": [
+    [400, 500],
+    [750, 500],
+    [750, 900],
+    [400, 900]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bath",
+   "pavadinimas": "Vonia",
+   "kontur": [
+    [750, 500],
+    [1000, 500],
+    [1000, 900],
+    [750, 900]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis 2",
+   "kontur": [
+    [0, 0],
+    [500, 0],
+    [500, 450],
+    [0, 450]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis 3",
+   "kontur": [
+    [500, 0],
+    [1000, 0],
+    [1000, 450],
+    [500, 450]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "corridor",
+   "pavadinimas": "Holas 2 a.",
+   "kontur": [
+    [0, 450],
+    [400, 450],
+    [400, 900],
+    [0, 900]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bath",
+   "pavadinimas": "Vonia 2",
+   "kontur": [
+    [400, 450],
+    [650, 450],
+    [650, 900],
+    [400, 900]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "kids",
+   "pavadinimas": "Vaikų kambarys",
+   "kontur": [
+    [650, 450],
+    [1000, 450],
+    [1000, 900],
+    [650, 900]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": -1,
+   "rusis": "door",
+   "x": 300,
+   "y": 0,
+   "plotis": 500,
+   "aukstis": 210
+  },
+  {
+   "lygis": -1,
+   "rusis": "door",
+   "x": 600,
+   "y": 175,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": -1,
+   "rusis": "door",
+   "x": 300,
+   "y": 700,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": -1,
+   "rusis": "door",
+   "x": 800,
+   "y": 700,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 200,
+   "y": 900,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 200,
+   "y": 500,
+   "plotis": 150,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 600,
+   "y": 250,
+   "plotis": 200,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 400,
+   "y": 700,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 750,
+   "y": 700,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 250,
+   "y": 450,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 400,
+   "y": 675,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 300,
+   "y": 0,
+   "plotis": 240,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 800,
+   "y": 0,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 250,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1000,
+   "y": 250,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 575,
+   "y": 900,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 875,
+   "y": 900,
+   "plotis": 60,
+   "aukstis": 90
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 0,
+   "y": 225,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 1000,
+   "y": 225,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 0,
+   "y": 675,
+   "plotis": 90,
+   "aukstis": 140
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 1000,
+   "y": 675,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": -1,
+   "rusis": "window",
+   "x": 1000,
+   "y": 175,
+   "plotis": 60,
+   "aukstis": 60
+  }
+ ],
+ "laiptai": [
+  {
+   "lygis": -1,
+   "tipas": "stairs-straight",
+   "x": 950,
+   "y": 800,
+   "rot": 90
+  },
+  {
+   "lygis": 0,
+   "tipas": "stairs-u-winder",
+   "x": 110,
+   "y": 780,
+   "rot": 0
+  }
+ ],
+ "stogas": {
+  "tipas": "mansard",
+  "nuolydis": 70
+ },
+ "erkeriai": [],
+ "balkonai": [],
+ "neimanoma": [],
  "count": {
   "levels": 3,
   "rooms": 14,
