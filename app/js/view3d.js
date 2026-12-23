@@ -5559,11 +5559,12 @@ function isoMetal(color, o) {
       if (!s.poly) { const A = SB[i], d = 0.3, J = [0, 1, 2, 3].map((k) => joined(i, k)); pts = s.pts.map((q) => [Math.abs(q[0] - A[0]) < 0.01 ? (J[0] ? q[0] : q[0] + d) : J[2] ? q[0] : q[0] - d, Math.abs(q[1] - A[1]) < 0.01 ? (J[1] ? q[1] : q[1] + d) : J[3] ? q[1] : q[1] - d].concat(q.slice(2))); }
       roofSlab(batch, meta, pts.map((q) => V3([q[0], q[1], s.z])), M(s.thick), topM, matOf('raw-slab'), facM);
     });
+    const copM = plain('#6f747b', { roughness: 0.38, metalness: 0.65 });
     for (const s of r.parapets) {
       const u = [(s.b[0] - s.a[0]) / s.L, (s.b[1] - s.a[1]) / s.L], nn = [-u[1], u[0]], e2 = s.t / 2;
       batch.obox(meta, s.a, u, nn, -e2 + 0.6, s.L + e2 - 0.6, -e2 + 0.3, e2 - 0.3, M(s.z0), M(s.z1), { pn: facM, nn: facM, end0: facM, end1: facM }); // G4: 0,3 cm į vidų – nesutampa su sienos plokštuma
       // parapeto skarda
-      batch.obox(meta, s.a, u, nn, -e2 - 3, s.L + e2 + 3, -e2 - 4, e2 + 4, M(s.z1), M(s.z1 + 4), { pn: metal, nn: metal, end0: metal, end1: metal, top: metal, bot: metal });
+      batch.obox(meta, s.a, u, nn, -e2 - 3, s.L + e2 + 3, -e2 - 4, e2 + 4, M(s.z1), M(s.z1 + 4), { pn: copM, nn: copM, end0: copM, end1: copM, top: copM, bot: copM }); // kosmetika (kritika): lygi skarda be „akmenukų“ rašto
     }
     for (const s of r.rails) {
       const u = [(s.b[0] - s.a[0]) / s.L, (s.b[1] - s.a[1]) / s.L], nn = [-u[1], u[0]], e2 = (p.settings.extWall || 40) / 2;
@@ -32161,7 +32162,10 @@ void main() {
       }
       /* ---------- Erkeris ---------- */
       bay() {
-        const { a, pr } = this, w = a.w, d = a.d, y0 = a.y || 0, H = a.h || 250, floors = a.floors || pr.floors || 1, roofT = a.roof || pr.roof, glassT = a.glass || pr.glass;
+        const { a, pr } = this, w = a.w, d = a.d, y0 = a.y || 0, floors = a.floors || pr.floors || 1, roofT = a.roof || pr.roof, glassT = a.glass || pr.glass;
+        let H = a.h || 250;
+        // S28 (kritika 22:40): dviejų aukštų erkeris be aiškiai nurodyto aukščio (≤ 3 m) – visa aukštų suma, kad stogas nenusileistų ant 2 a. langų
+        if (floors === 2 && H <= 300) { const L1 = N.getLevel(this.p, a.level || 0), L2 = N.getLevel(this.p, (a.level || 0) + 1); if (L1) H = (L1.height || 0) + (L1.slab || 0) + (L2 ? (L2.height || 0) + (L2.slab || 0) : (L1.height || 0) + (L1.slab || 0)) - 30; }
         const frame = K.plain(this.p.exterior.frame || '#2f3338', { roughness: 0.45 }), full = glassT === 'full', gm = { stage: 'roof', level: a.level, part: 'exproof', baseY: 0, shadow: false };
         const trap = a.trap != null ? Math.max(0, Math.min(w / 2 - 20, +a.trap)) : Math.min(70, w * 0.25);
         let poly;
