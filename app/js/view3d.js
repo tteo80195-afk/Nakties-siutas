@@ -6830,13 +6830,13 @@ function isoMetal(color, o) {
       bx(g, m, -w / 2, 0, -d / 2, -w / 2 + 0.025, h, d / 2);
       bx(g, m, w / 2 - 0.025, 0, -d / 2, w / 2, h, d / 2);
       bx(g, m, -w / 2, 0, -d / 2, w / 2, h, -d / 2 + 0.01);
-      const n = Math.max(3, Math.round(h / 0.38));
+      const n = Math.max(h > 0.55 && h <= 0.9 ? 2 : 3, Math.round(h / 0.38));
       const R = rng(hashStr('books' + w + h));
       const cols = ['#7a2a22', '#1f3a5f', '#d9b26a', '#3d5446', '#e9e6df', '#2b2b2c', '#b0623f', '#8c8f94'];
       for (let i = 0; i <= n; i++) {
         const y = (h * i) / n;
         bx(g, m, -w / 2, Math.max(0, y - 0.025), -d / 2, w / 2, Math.max(0.025, y), d / 2);
-        if (i < n && h > 0.8) {
+        if (i < n && h > 0.55) {
           let x = -w / 2 + 0.04;
           const ck = clutterK(), cz = ck && R() < 0.35 + 0.5 * ck ? w * (0.16 + 0.14 * R()) : 0, xEnd = w / 2 - 0.1 - cz;
           if (cz) shelfDecor(g, R, xEnd + 0.04, w / 2 - 0.05, y, (h / n) * 0.8, -d / 2 + 0.03, d / 2 - 0.04);

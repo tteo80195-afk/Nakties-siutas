@@ -136,3 +136,4 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 → P: galima sulieti (`darbas/interjeras`).
 - **Aruodo namai – papildyta:** testas dabar tikrina ir kambario pasiekiamumą (`N.reachRoom`) bei šviestuvus po tuštuma; 20/20 žali. Pataisyta: kai lovai tenka siaura durų zona (mažas miegamasis), parenkama mažesnė lova, kad durys atsidarytų (namas 09). Likę „netilpo“ – tikrai ankšti kambariai (ataskaitoje). → FABLE-B: namas 18 (A-formos) – programa dar nemoka „stogas iki grindų 0 a.“, todėl svetainėje po šlaitu baldai netelpa; tą rodys ir testas, kai atsiras palaikymas.
 → P: galima sulieti (`darbas/interjeras`).
+- Žemos lentynos (≤ 90 cm, pvz. vaikų knygų lentynėlė) dabar su knygomis (anksčiau – tuščios „dėžės“); golden 29/29, KatGfx 65/65.
