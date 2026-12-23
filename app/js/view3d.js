@@ -24452,7 +24452,7 @@ function isoMetal(color, o) {
     }
     return best.q ? { x: best.q[0], y: best.q[1], rot: best.rot } : null;
   }
-  const FRONT = { 'sk-virtuve': 1, 'sk-sandeliukas': 1, 'sk-siltnamis': 1, 'sk-robotas': 1 };
+  const FRONT = { 'sk-virtuve': 1, 'sk-sandeliukas': 1, 'sk-siltnamis': 1, 'sk-robotas': 1, 'sk-sodo-namelis': 1, 'sk-pirtis-statine': 1, 'sk-spa': 1, 'sk-saltas-kubilas': 1, 'sk-dusas': 1 };
   function addNew(app, cat, variant) {
     const t = TYPES.find((x) => x.cat === cat.replace(/-[ep]$/, '')), def = N.ITEMS[cat];
     if (!t || !def) return { err: 'nežinomas tipas' };
