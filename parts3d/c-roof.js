@@ -505,7 +505,8 @@
       const gz = N.Core && N.Core.facade ? N.Core.facade.gableMat(p, r.level) : null;
       const gM = gz ? matOf(gz.mat) : facM, gMeta = Object.assign({}, meta, { zone: 'gable', pick: { kind: 'facadeZone', key: 'gable', role: 'gable', level: meta.level } });
       const gMo = ovl(gM, 3); // G4: frontonas 0,8 cm į išorę + polygonOffset – nemirga su siena / apdaila
-      for (const w of r.walls) batch.poly(gMeta, gMo, w.pts.map((q) => V3([q[0] + w.o[0] * 0.8, q[1] + w.o[1] * 0.8, q[2]])), new T.Vector3(w.o[0], 0, w.o[1]));
+      // K12 (kritika 21:55): frontono plokštuma neuždengia langų ir durų – anga iškerpama (po ja – sienos anga su rėmu); kai anga kerta šlaitą (K13) – iškerpama tik frontono dalis
+      for (const w of r.walls) for (const pc of gablePieces(p, w)) batch.poly(gMeta, gMo, pc.map((q) => V3([q[0] + w.o[0] * 0.8, q[1] + w.o[1] * 0.8, q[2]])), new T.Vector3(w.o[0], 0, w.o[1]));
       // X (Aruodas): stiklinti frontonai (p.exterior.gableGlass) – stiklas frontono viduje, apvadas lieka fasado medžiagos
       if ((p.exterior || {}).gableGlass && (r.type === 'gable' || r.type === 'barn' || r.type === 'hip')) {
         const glM = plain('#33505f', { roughness: 0.12, metalness: 0.35 }), frM = plain((p.exterior || {}).frame || '#2f3338', { roughness: 0.45 }), gmeta = { stage: 'roof', level: r.level, part: 'roof', baseY: M(r.yb), shadow: false, zone: 'gablewin' };
@@ -636,6 +637,47 @@
   }
   /* ---------- Latakai ir lietvamzdžiai (X / Išorė): tie patys karnizai ir lietvamzdžių taškai kaip sąmatoje (N.Core.facade.gutters, R-GUT-DOWNPIPE) ---------- */
   const GUT = { s0: 1.5, R: 6.5, drop: 3, pipeR: 4, pipeOff: 5 };
+  /** Išgaubto daugiakampio (s, z) nupjovimas pusplokštume: keep(q) = a·s + b·z + c ≥ 0 (Sutherland–Hodgman). */
+  function clipHalf(poly, a, b, c) {
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const P = poly[i], Q = poly[(i + 1) % poly.length], dp = a * P[0] + b * P[1] + c, dq = a * Q[0] + b * Q[1] + c;
+      if (dp >= 0) out.push(P);
+      if ((dp >= 0) !== (dq >= 0)) { const t = dp / (dp - dq); out.push([P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t]); }
+    }
+    return out;
+  }
+  const polyArea2 = (q) => { let a = 0; for (let i = 0; i < q.length; i++) { const j = (i + 1) % q.length; a += q[i][0] * q[j][1] - q[j][0] * q[i][1]; } return Math.abs(a) / 2; };
+  /** Frontono sienos plokštumos dalys be langų / durų angų (cm; 3D taškai): išgaubtas daugiakampis supjaustomas juostomis pagal angų aukščius. */
+  function gablePieces(p, w) {
+    const pts = w.pts; if (!pts || pts.length < 3 || !p.openings || !p.openings.length) return [pts];
+    const n = w.o, u = [-n[1], n[0]], A0 = pts[0], t = (p.settings && p.settings.extWall) || 40;
+    const S = (q) => (q[0] - A0[0]) * u[0] + (q[1] - A0[1]) * u[1], D = (x, y) => (x - A0[0]) * n[0] + (y - A0[1]) * n[1];
+    const poly = pts.map((q) => [S(q), q[2]]), smin = Math.min(...poly.map((q) => q[0])), smax = Math.max(...poly.map((q) => q[0])), zmin = Math.min(...poly.map((q) => q[1])), zmax = Math.max(...poly.map((q) => q[1]));
+    const holes = [];
+    for (const o of p.openings) {
+      if (o.kind !== 'window' && o.kind !== 'door') continue;
+      const dn = D(o.x, o.y); if (dn > 12 || dn < -(t + 12)) continue;
+      const sc = S([o.x, o.y]), z0 = N.levelZ(p, o.level || 0) + (o.sill || 0), z1 = z0 + (o.h || 0);
+      if (sc + o.w / 2 <= smin + 1 || sc - o.w / 2 >= smax - 1 || z1 <= zmin + 1 || z0 >= zmax - 1) continue;
+      holes.push([sc - o.w / 2, sc + o.w / 2, z0, z1]);
+    }
+    if (!holes.length) return [pts];
+    const zs = [...new Set([zmin, zmax, ...holes.flatMap((h) => [h[2], h[3]]).filter((z) => z > zmin && z < zmax)])].sort((a, b) => a - b), out = [];
+    for (let i = 0; i + 1 < zs.length; i++) {
+      const za = zs[i], zb = zs[i + 1]; if (zb - za < 0.05) continue;
+      let band = clipHalf(clipHalf(poly, 0, 1, -za), 0, -1, zb); if (band.length < 3 || polyArea2(band) < 0.5) continue;
+      const iv = holes.filter((h) => h[2] <= za + 0.05 && h[3] >= zb - 0.05).map((h) => [h[0], h[1]]).sort((a, b) => a[0] - b[0]);
+      const bs = band.map((q) => q[0]), b0 = Math.min(...bs), b1 = Math.max(...bs); let cur = b0; const segs = [];
+      for (const [a, b] of iv) { if (a > cur + 0.05) segs.push([cur, Math.min(a, b1)]); cur = Math.max(cur, b); }
+      if (cur < b1 - 0.05) segs.push([cur, b1]);
+      for (const [a, b] of segs) {
+        const pc = clipHalf(clipHalf(band, 1, 0, -a), -1, 0, b); if (pc.length < 3 || polyArea2(pc) < 0.5) continue;
+        out.push(pc.map(([s2, z]) => [A0[0] + u[0] * s2, A0[1] + u[1] * s2, z]));
+      }
+    }
+    return out.length ? out : [];
+  }
   /** 8 kampų prizmė (vamzdis) tarp dviejų 3D taškų (m); apvalus skerspjūvis r (m). */
   function pipeTube(batch, meta, mat, A, B, r) {
     const ax = new T.Vector3().subVectors(B, A), len = ax.length();
@@ -1210,9 +1252,12 @@
       const z0 = zOf(p, x.li), A = [x.c[0] + x.n[0] * x.t / 2, x.c[1] + x.n[1] * x.t / 2], hw = o.w / 2, y0 = z0 + (o.sill || 0), y1 = y0 + o.h;
       const meta = lodMeta({ stage: 'facade', level: x.li, part: 'facade', baseY: M(z0) }, 2, 'trim');
       const bx = (s0, s1, ya, yb) => b.obox(meta, A, x.u, x.n, s0, s1, 0, proj, M(ya), M(yb), { pn: m, nn: m, end0: m, end1: m, top: m, bot: m });
-      bx(-hw - tw, hw + tw, y1, y1 + tw);                 // viršus
-      bx(-hw - tw, -hw, y0 - ((o.sill || 0) > 5 ? 0 : tw), y1);   // kairė
-      bx(hw, hw + tw, y0 - ((o.sill || 0) > 5 ? 0 : tw), y1);     // dešinė
+      // K13: kai langas kerta šlaitą (frontonas, mansarda) – apvadas apkerpamas pagal stogą (nekyšo virš jo)
+      const RGm = N.RoofGeo && N.RoofGeo.surfaceAt ? N.RoofGeo.model(p) : null, zr = (sOff) => { if (!RGm) return null; const q = [x.c[0] + x.u[0] * sOff - x.n[0] * 30, x.c[1] + x.u[1] * sOff - x.n[1] * 30]; return N.RoofGeo.surfaceAt(RGm, q[0], q[1]); };
+      const zC = zr(0), zL = zr(-hw - tw / 2), zR = zr(hw + tw / 2), yL = zL != null ? Math.min(y1, zL) : y1, yR = zR != null ? Math.min(y1, zR) : y1, lo = y0 - ((o.sill || 0) > 5 ? 0 : tw);
+      if (!(zC != null && y1 + tw > zC - 1)) bx(-hw - tw, hw + tw, y1, y1 + tw);                 // viršus
+      if (yL > lo + 3) bx(-hw - tw, -hw, lo, yL);   // kairė
+      if (yR > lo + 3) bx(hw, hw + tw, lo, yR);     // dešinė
       if (!((o.sill || 0) > 5)) bx(-hw - tw, hw + tw, y0 - tw, y0);   // apačia, jei nėra palangės
     }
   }

@@ -651,6 +651,7 @@
           grp.add(pv);
         }
       } catch (e) { console.error('Angos sujungimas', e); }
+      try { if (o.kind === 'window' && N.RoofGeo) clipOpeningToRoof(grp, o, c, u, n, extSide, p, li, z0); } catch (e) { console.error('Lango apkirpimas pagal šlaitą', e); }
       grp.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material.transparent; m.receiveShadow = true; m.userData.disposable = !m.userData.shared; } });
       Object.assign(grp.userData, { stage: 'openings', level: li, part: 'opening', pick: { kind: 'opening', id: o.id } });
       root.add(grp); ctx.pick.set(o.id, grp);
@@ -673,6 +674,52 @@
     for (let i = 0; i < p.count; i += 3) { const m = new T.Vector3((p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3).sub(c); if (m.dot(new T.Vector3(n.getX(i), n.getY(i), n.getZ(i))) < 0) flip++; }
     if (flip > p.count / 6) { for (let i = 0; i < p.count; i += 3) { for (const a of ['position', 'normal']) { const at = g.attributes[a]; const x1_ = at.getX(i + 1), y1_ = at.getY(i + 1), z1_ = at.getZ(i + 1); at.setXYZ(i + 1, at.getX(i + 2), at.getY(i + 2), at.getZ(i + 2)); at.setXYZ(i + 2, x1_, y1_, z1_); } } g.computeVertexNormals(); }
     const m = new T.Mesh(g, mat); m.castShadow = true; grp.add(m); return m;
+  }
+  /** Trikampių apkirpimas pusplokštumomis (dist ≥ 0 lieka): pozicijos, normalės, UV interpoliuojami. Grąžina naują geometriją (arba null, jei nieko nepakito). */
+  function clipGeoByPlanes(geo, planes) {
+    const g = geo.index ? geo.toNonIndexed() : geo, P = g.attributes.position, Nn = g.attributes.normal, Uv = g.attributes.uv, nT = P.count / 3;
+    const getV = (i) => ({ p: [P.getX(i), P.getY(i), P.getZ(i)], n: Nn ? [Nn.getX(i), Nn.getY(i), Nn.getZ(i)] : null, u: Uv ? [Uv.getX(i), Uv.getY(i)] : null });
+    const lerpV = (a, b, t) => ({ p: a.p.map((x, k) => x + (b.p[k] - x) * t), n: a.n ? a.n.map((x, k) => x + (b.n[k] - x) * t) : null, u: a.u ? a.u.map((x, k) => x + (b.u[k] - x) * t) : null });
+    const dist = (pl, v) => pl.normal.x * v.p[0] + pl.normal.y * v.p[1] + pl.normal.z * v.p[2] + pl.constant;
+    const out = []; let changed = false;
+    for (let t = 0; t < nT; t++) {
+      let poly = [getV(3 * t), getV(3 * t + 1), getV(3 * t + 2)];
+      for (const pl of planes) {
+        const nx = [];
+        for (let i = 0; i < poly.length; i++) {
+          const a = poly[i], b = poly[(i + 1) % poly.length], da = dist(pl, a), db = dist(pl, b);
+          if (da >= 0) nx.push(a);
+          if ((da >= 0) !== (db >= 0)) nx.push(lerpV(a, b, da / (da - db)));
+        }
+        poly = nx; if (poly.length < 3) break;
+      }
+      if (poly.length < 3) { changed = true; continue; }
+      if (poly.length !== 3) changed = true;
+      for (let k = 1; k + 1 < poly.length; k++) out.push(poly[0], poly[k], poly[k + 1]);
+    }
+    if (!changed) { if (g !== geo) g.dispose(); return null; }
+    const pos = new Float32Array(out.length * 3), nor = Nn ? new Float32Array(out.length * 3) : null, uv = Uv ? new Float32Array(out.length * 2) : null;
+    out.forEach((v, i) => { pos.set(v.p, i * 3); if (nor) nor.set(v.n, i * 3); if (uv) uv.set(v.u, i * 2); });
+    const r = new T.BufferGeometry(); r.setAttribute('position', new T.BufferAttribute(pos, 3)); if (nor) r.setAttribute('normal', new T.BufferAttribute(nor, 3)); if (uv) r.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    if (g !== geo) g.dispose(); r.computeBoundingSphere(); return r;
+  }
+  /** K13 (kritika 21:55): langas, kurio viršus kyla virš stogo šlaito (frontone / mansardoje) – apkerpamas pagal šlaito plokštumas (trikampė / trapecinė vitrina).
+      Plokštumos – šlaitai, kurių daugiakampiai dengia tašką 20–60 cm į vidų nuo angos krašto ir vidurio; medžiagos klonuojamos (bendros nekeičiamos). */
+  function clipOpeningToRoof(grp, o, c, u, n, ext, p, li, z0) {
+    if (!ext) return;
+    const RG = N.RoofGeo, G = N.G, m = RG.model(p), top = z0 + (o.sill || 0) + o.h, planes = [], seen = new Set(), out = [-n[0] * ext, -n[1] * ext].map((v) => -v);
+    let need = false;
+    for (const s of [-o.w / 2 + 6, 0, o.w / 2 - 6]) for (const dep of [15, 35, 60]) {
+      const q = [c[0] + u[0] * s - out[0] * dep, c[1] + u[1] * s - out[1] * dep];
+      let hit = false;
+      for (const r of m.roofs) { if (!r.pitched) continue; for (const f of r.faces || []) { if (!f.pl || !G.inPoly(q, f.pts.map((a) => [a[0], a[1]]))) continue; hit = true; const key = [f.pl.a, f.pl.b, f.pl.c].map((v) => v.toFixed(4)).join(); if (!seen.has(key)) { seen.add(key); planes.push(f.pl); } if (f.pl.a * q[0] + f.pl.b * q[1] + f.pl.c < top - 0.5) need = true; } }
+      if (hit) break;
+    }
+    if (!need || !planes.length) return;
+    // z ≤ a·x + b·y + c  (cm)  →  three: Y ≤ a·X + b·Z + c/100  ⇒  a·X − Y + b·Z + c/100 ≥ 0
+    const cp = planes.map((pl) => { const l = Math.hypot(pl.a, 1, pl.b); return new T.Plane(new T.Vector3(pl.a / l, -1 / l, pl.b / l), pl.c / 100 / l); });
+    grp.updateMatrix(); const inv = grp.matrix.clone().invert(), lp = cp.map((q) => q.clone().applyMatrix4(inv)); // plokštumos – į grupės vietines koordinates
+    grp.traverse((mm) => { if (mm.isMesh && mm.geometry) { const g2 = clipGeoByPlanes(mm.geometry, lp); if (g2) { if (!mm.userData.shared) mm.geometry.dispose(); mm.geometry = g2; } } });
   }
   function buildWindow(grp, o, D, p) {
     const st = N.WIN_STYLES[o.style] || N.WIN_STYLES[o.cat] || N.WIN_STYLES.single;

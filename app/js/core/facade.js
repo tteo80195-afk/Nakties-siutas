@@ -485,7 +485,38 @@
           res.pipes += pts.length;
         });
       }
+      try { clearPipesFromOpenings(p, res); } catch (e) { /* lietvamzdžių stumdymas neprivalomas */ }
       return res;
+    });
+  }
+  /** K16 (kritika 21:55): lietvamzdis neina per langus ir duris – taškas stumiamas išilgai karnizo / sienos tiek, kad būtų ≥ 15 cm nuo angos krašto (ir ne arčiau kaip 12 cm iki sienos kampo).
+      Atsižvelgiama į visų aukštų angas po tuo karnizu, kuriuos vamzdis kerta leisdamasis (iki 1,3 m už sienos). */
+  function clearPipesFromOpenings(p, res) {
+    const G = N.G, GAP = 15, walls = [];
+    (p.levels || []).forEach((Lv) => {
+      if (Lv.idx < 0) return;
+      const g = N.levelGeom(p, Lv.idx);
+      (g.openings || []).forEach((x) => {
+        const w = x.wall, o = x.o; if (!w || !w.ext || (o.kind !== 'window' && o.kind !== 'door')) return;
+        const Lw = G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], on = outward(p, Lv.idx, w);
+        walls.push({ a: w.a, u, on, Lw, t: w.t || 40, s0: x.along - o.w / 2 - GAP, s1: x.along + o.w / 2 + GAP, li: Lv.idx });
+      });
+    });
+    if (!walls.length) return;
+    res.points.forEach((q) => {
+      if (q.kind !== 'pipe') return;
+      for (let it = 0; it < 6; it++) {
+        let moved = false;
+        for (const W of walls) {
+          const dx = q.x - W.a[0], dy = q.y - W.a[1], al = dx * W.u[0] + dy * W.u[1], out = dx * W.on[0] + dy * W.on[1];
+          if (out < W.t / 2 - 6 || out > W.t / 2 + 130 || al < -1 || al > W.Lw + 1 || al <= W.s0 || al >= W.s1) continue;
+          // artimesnė laisva pusė (dešinėn / kairėn); sienos kraštas – 12 cm atstumas
+          const cand = [W.s0 - 0.5, W.s1 + 0.5].filter((v) => v > 12 && v < W.Lw - 12).sort((a, b) => Math.abs(a - al) - Math.abs(b - al));
+          if (!cand.length) continue;
+          const d = cand[0] - al; q.x += W.u[0] * d; q.y += W.u[1] * d; moved = true; q.moved = (q.moved || 0) + Math.abs(d);
+        }
+        if (!moved) break;
+      }
     });
   }
   /** Moduliui B (vandens žemėlapis, N.Core.site): lietvamzdžių ir įlajų taškai {x, y, z (cm), kind: 'pipe'|'drain', roof, li, area (m² stogo plane)}. */
@@ -1153,6 +1184,8 @@
           const o = w.o, t = [-o[1], o[0]], zs = pts.map((q) => q[2]), z0 = Math.min(...zs), z1 = Math.max(...zs), ss = pts.map((q) => q[0] * t[0] + q[1] * t[1]);
           const wd = Math.max(...ss) - Math.min(...ss), ht = z1 - z0;
           if (wd < 220 || ht < 110) return;
+          // kritika 21:55: kai frontone jau yra tikras langas / durys (Aruodo kopija, savininko langai) – savaime atsirandančio palėpės langelio nededame (jei nenurodyta aiškiai p.exterior.gableWin)
+          if (!ex.gableWin && (p.openings || []).some((q) => (q.kind === 'window' || q.kind === 'door') && (() => { const t2 = (p.settings && p.settings.extWall) || 40, dn = (q.x - pts[0][0]) * o[0] + (q.y - pts[0][1]) * o[1], sq = q.x * t[0] + q.y * t[1], zq = (N.levelZ ? N.levelZ(p, q.level || 0) : 0) + (q.sill || 0); return dn <= 12 && dn >= -(t2 + 12) && sq + q.w / 2 > Math.min(...ss) && sq - q.w / 2 < Math.max(...ss) && zq + (q.h || 0) > z0 + 1 && zq < z1 - 1; })())) return;
           const sc = (Math.max(...ss) + Math.min(...ss)) / 2, ap = pts.reduce((a, q) => (q[2] > a[2] ? q : a), pts[0]), ac = ap[0] * t[0] + ap[1] * t[1];
           const s = Math.abs(ac - sc) < wd * 0.3 ? ac : sc, zc = z0 + ht * 0.52, cx = (pts[0][0] - (pts[0][0] * t[0] + pts[0][1] * t[1]) * t[0]) , _ = cx;
           const base = pts[0], pb = base[0] * o[0] + base[1] * o[1]; // vieta plokštumoje: taškas = t·s + o·pb
