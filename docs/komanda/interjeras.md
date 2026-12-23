@@ -134,3 +134,5 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 → P: galima sulieti (`darbas/interjeras`).
 - Pilnas `npm run test:interjeras` (19:50 UTC): 29/30 žali; raudonas tik `katalogas-variantai` („Dvigulė lova 140×200“ iš paieškos nepadėta) – Variantai, ne mano. Naujas kadrų įrankio režimas: `ARUODAS=03 SCENA=kambariai TYS=bedroom,living node tools/interjeras-kadrai.js <žyma> high bedroom,living` apstato Aruodo namą ir fotografuoja; pavyzdys `docs/reports/kadrai/interjeras/aruodas-03-miegamasis.jpg` (mansardos miegamasis po šlaitu).
 → P: galima sulieti (`darbas/interjeras`).
+- **Aruodo namai – papildyta:** testas dabar tikrina ir kambario pasiekiamumą (`N.reachRoom`) bei šviestuvus po tuštuma; 20/20 žali. Pataisyta: kai lovai tenka siaura durų zona (mažas miegamasis), parenkama mažesnė lova, kad durys atsidarytų (namas 09). Likę „netilpo“ – tikrai ankšti kambariai (ataskaitoje). → FABLE-B: namas 18 (A-formos) – programa dar nemoka „stogas iki grindų 0 a.“, todėl svetainėje po šlaitu baldai netelpa; tą rodys ir testas, kai atsiras palaikymas.
+→ P: galima sulieti (`darbas/interjeras`).
