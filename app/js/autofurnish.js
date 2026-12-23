@@ -1284,9 +1284,11 @@
     const clean = () => { p._rev = (p._rev || 0) + 1; const iss = FC.compute(p, r.level); return !iss.some((x) => x.id === it.id && (x.kind === 'wall' || x.kind === 'item' || x.kind === 'door' || x.kind === 'roof' || x.kind === 'reach')) && iss.filter((x) => x.room === r.id && x.kind === 'pass').length <= pass0; };
     // 1) mažas pastūmimas išilgai baldo ašių (pvz. lova 10 cm į durų zoną)
     const ax = [[Math.cos(a0), Math.sin(a0)], [-Math.sin(a0), Math.cos(a0)]];
+    const RW = roomCtx(p, r, { skip: new Set([it.id]) }); // perkėlimas neturi užstoti lango (apstatymo langų zona)
+    const noWin = () => { RW.why = {}; RW.check(it, dm.w, dm.d, dm.h, { useOk: true, doorShallow: true }); return !RW.why.win; };
     for (const k of [10, -10, 20, -20, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100, 130, -130]) for (const u of ax) {
       it.x = sx + u[0] * k; it.y = sy + u[1] * k;
-      if (!G.inPoly([it.x, it.y], r.pts) || !roofOk(p, it)) continue;
+      if (!G.inPoly([it.x, it.y], r.pts) || !roofOk(p, it) || !noWin()) continue;
       if (ok() && clean()) return true;
     }
     it.x = sx; it.y = sy;
@@ -1298,7 +1300,7 @@
     if (!/^(wardrobe|dresser|shelf|bookcase|tv|hall-wardrobe|closet|heatpump|boiler|water-heater|recup|buffer-tank|tech-shelf|bed|nightstand|sofa|kit-|fridge)/.test(it.cat)) lists.push(R.centerCands(it.cat, { step: 20, over: o.over, rots: [sr, (sr + 90) % 360] }).sort((a, b) => dist(a) - dist(b)));
     for (const cs of lists) for (const c of cs.slice(0, 40)) {
       it.x = c.o.x; it.y = c.o.y; it.rot = c.o.rot;
-      if (ok() && clean()) return true;
+      if (noWin() && ok() && clean()) return true;
     }
     it.x = sx; it.y = sy; it.rot = sr;
     return false;

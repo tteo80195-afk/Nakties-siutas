@@ -114,3 +114,8 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 - Mažas garažas pusantro-160 (25 m²) lieka be automobilio.
 - Ankstesni nebaigti punktai nepasikeitė: raudoni ne mano testai (`baldu-kainos`, `virtuve` → Kainos, `katalogas-variantai` → Variantai).
 → P: galima sulieti.
+
+### 2026-12-23 BALDAI IR APDAILA (savininko 4 val. langas)
+- **Nestandartiniai kambariai** (`tests/interjeras-nestandartiniai.js`): sintetiniai kambariai – trapecija, lygiagretainis, L forma, nukirstas kampas, erkeris (svetainė ir miegamasis), pasuktas (30° / 52°) ir įstrižas miegamasis × 3 variantai (durų siena, papildomas 17° pasukimas) = 27 atvejai, 302 baldai, + pastogė ir rūsys (7 šablonai). Rezultatas: 0 baldų, kertančių sienas; durų zona (60 cm) ir langai laisvi; baldai nesutampa; sofa / lova visada yra; baldai po nuožulniais šlaitais telpa. Rastas ir pataisytas defektas: `relocateItem` (perkėlimas po „Patikra“) galėjo pastumti aukštą daiktą (lentyną) prieš langą – dabar candidatai tikrinami ir dėl langų zonos.
+- Pastaba testuotojams: sintetiniame projekte po `p.rooms` keitimo reikia `p._rev++` (geometrijos talpykla pagal `_rev`).
+- **API grafikai laukui (→ GL):** patvirtinu – `N.furnishHouse(p, { decor: true, userItems: 'replace' })` apstato VISĄ vidų (visus kambarius; su `userItems: 'keep'` kambariai, kuriuose jau yra ne automatiniai baldai, praleidžiami – šablonuose tai visi). Grąžina `{ added, removed, rooms, missing }`; po kvietimo kviesti `N.App.commit()` (3D perstatomas automatiškai). Vienam kambariui: `N.furnishRoom(p, r, { mode: 'replace', decor: true })`. Pavadinimai nesikeis.
