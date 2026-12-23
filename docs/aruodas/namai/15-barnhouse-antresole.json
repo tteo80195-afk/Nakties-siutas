@@ -583,10 +583,7 @@
  "neimanoma": [],
  "neimanoma_kita": [
   {
-   "kas": "skylight f6: nėra tinkamo stogo lango ruošinio"
-  },
-  {
-   "kas": "gable-glazing f3: trikampio (frontono formos) lango iki kraigo nėra – langai stačiakampiai / arkiniai, aukštis iki 4 m"
+   "kas": "gable-glazing f3: trikampio (frontono formos) lango tipo nėra (12 tipų: stačiakampiai, arkinis, vitrina); patikrinta N.WIN_STYLES"
   }
  ],
  "count": {

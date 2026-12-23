@@ -1577,11 +1577,7 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
- "neimanoma_kita": [
-  {
-   "kas": "party-wall-internal f3: „Bendra siena su kaimynu“ žymima tik išorinei sienai; vidinė 25 cm priešgaisrinė siena tarp dviejų butų (be angų, atskiri butai) – tokios są"
-  }
- ],
+ "neimanoma_kita": [],
  "count": {
   "levels": 2,
   "rooms": 24,

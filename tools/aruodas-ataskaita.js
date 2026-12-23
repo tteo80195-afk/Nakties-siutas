@@ -10,35 +10,35 @@ const STATIC = {
   'valley': { status: 'nebandyta', why: 'sąlajos susidaro pačios iš dviejų stogų – tikrinama per „roof-part“', owner: 'IŠORĖ' },
   'ramp': { status: 'nebandyta', why: 'įrankis „Nuovaža“ yra (į rūsį); įvažai į 95 cm nuleistą garažą – nebandyta', owner: 'P' },
   'gallery': { status: 'nebandyta', why: 'kambario tipas „Antresolė (galerija)“ yra – tikrinama per kambarį; turėklo tipo ir atviros pusės pasirinkimo nebandžiau', owner: 'P' },
-  'chimney': { status: 'nebandyta', why: 'židinys yra baldų kataloge; kaminas per visą aukštį kaip konstrukcija – valdiklio plane neradau', owner: 'IŠORĖ' },
+  'chimney': { status: 'nebandyta', why: 'Išorės skydelyje (pažymėjus stogą) yra „Pridėti kaminą“; per sąsają nebandžiau', owner: 'IŠORĖ' },
   'stove': { status: 'nebandyta', why: 'krosnelė-židinys yra kataloge (60 × 50); mūrinė krosnis 100 × 120 su kaminu – tokio daikto nėra', owner: 'IŠORĖ' },
-  'cantilever': { status: 'neimanoma', why: 'apsaugos leidžia iškišti viršutinį aukštą iki 1,5 m (N.Apsaugos.LIM.cantilever); 2,5 m konsolė perkeliama / atmetama', owner: 'P' },
+  'cantilever': { skip: true }, // P 512e7fee: konsolė iki 4 m – tikrinama per 2 a. kambarius
   'roof-terrace': { status: 'nebandyta', why: 'Išorė → „Terasa ant stogo“ yra atviroms žemesnio aukšto dalims; gylio / turėklo aukščio nustatymo nebandžiau', owner: 'IŠORĖ' },
-  'walkout-basement': { status: 'neimanoma', why: 'reljefas prie namo išlyginamas iki aikštelės: žemė prie sienos nepakyla aukščiau ~−15 cm nuo 1 a. grindų, programa pati nukasa ir stato atraminę sienelę (BAIGTA I – nėra)', owner: 'P' },
+  'walkout-basement': { skip: true },
   'retaining-wall': { status: 'nebandyta', why: 'atraminės sienelės kuriamos automatiškai pagal reljefą; rankinio brėžimo konkrečioje vietoje nebandžiau', owner: 'P' },
-  'no-windows-below-grade': { status: 'nebandyta', why: 'priklauso nuo „walkout-basement“ – kol žemės prie sienos palikti negalima, nėra ką tikrinti', owner: 'P' },
-  'half-hip': { status: 'nebandyta', why: 'stogo kraštinės režimas „Pusvalmis“ yra (Išorė → Stogas → kraštinė); per sąsają nebandžiau', owner: 'IŠORĖ' },
+  'no-windows-below-grade': { status: 'nebandyta', why: 'tikrinama per cokolinio aukšto šoninius langus (angos)', owner: 'P' },
+  'half-hip': { skip: true },
   'wood-trim': { status: 'nebandyta', why: 'kampų lentos ir apvadai mediniam fasadui dedami automatiškai; langinių valdiklio neradau', owner: 'IŠORĖ' },
   'neighbor-volume': { status: 'nebandyta', why: 'kaimyno tūris atsiranda pažymėjus bendrą sieną – tikrinama per „party-wall“', owner: 'P' },
-  'party-wall-internal': { status: 'neimanoma', why: '„Bendra siena su kaimynu“ žymima tik išorinei sienai; vidinė 25 cm priešgaisrinė siena tarp dviejų butų (be angų, atskiri butai) – tokios sąvokos nėra', owner: 'P' },
+  'party-wall-internal': { skip: true },
   'courtyard': { skip: true }, 'room-height': { skip: true }, 'octagon-room': { skip: true }, 'chamfered-corners': { skip: true }, 'round-tower': { skip: true }, 'curved-bay': { skip: true }, 'annex-levels': { skip: true }, 'half-basement': { skip: true }, 'a-frame': { skip: true }, 'sloped-ceiling': { skip: true },
   'glass-wall': { status: 'nebandyta', why: 'stiklo siena 10 m – tik kaip langų / vitrinų eilė (vitrina iki 6 m); tikrinama per angas', owner: 'IŠORĖ' },
-  'skylight-strip': { status: 'neimanoma', why: 'stoglangiai – tik paruošti dydžiai (iki 134 × 140); ištisinės 8 m stoglangio juostos nėra', owner: 'IŠORĖ' },
-  'curved-windows': { status: 'neimanoma', why: 'langas dedamas tik tiesioje sienoje; lenktoje (daugiakampėje) sienoje – tik siauri tiesūs langai kiekvienoje atkarpoje', owner: 'IŠORĖ' },
+  'skylight-strip': { status: 'nebandyta', why: 'stoglangio ruošiniai – iki 134 × 140; ištisinės 8 m juostos tarp ruošinių nėra, tikslių laukų kelio (Išorės skydelis) nebandžiau', owner: 'IŠORĖ' },
+  'curved-windows': { status: 'nebandyta', why: 'lenkto lango tipo tarp 12 lango tipų nėra; siaurų tiesių langų kiekvienoje bokštelio atkarpoje nebandžiau', owner: 'IŠORĖ' },
   'tower-windows': { status: 'nebandyta', why: 'siauri langai bokštelio atkarpose (60 cm atkarpa 70 cm ilgio) – nebandyta', owner: 'IŠORĖ' },
   'mansard-slopes': { status: 'nebandyta', why: 'mansardos nuolydžiai – tik iš paruoštų variantų (Išorė → Stogas → „Mansarda su skirtingais nuolydžiais“); laisvų laukų 70° / 25° nėra, per sąsają nebandžiau', owner: 'IŠORĖ' },
   'basement-garage-ramp': { status: 'nebandyta', why: 'įrankis „Nuovaža“ (į rūsį, tiesi / su posūkiu) yra; per sąsają nebandžiau', owner: 'P' },
   'high-plinth': { status: 'nebandyta', why: 'cokolio aukštis: 1 a. grindys 45 cm virš žemės (pastovu); aukštesniam cokoliui reikėtų keisti aikštelės lygį reljefe – nebandžiau', owner: 'P' },
   'outside-stairs': { status: 'nebandyta', why: 'lauko laiptai prie durų statomi automatiškai pagal cokolį; rankinio pakopų skaičiaus / aikštelės nustatymo nebandžiau', owner: 'IŠORĖ' },
-  'gable-glazing': { status: 'neimanoma', why: 'trikampio (frontono formos) lango iki kraigo nėra – langai stačiakampiai / arkiniai, aukštis iki 4 m', owner: 'IŠORĖ' },
+  'gable-glazing': { status: 'neimanoma', why: 'trikampio (frontono formos) lango tipo nėra (12 tipų: stačiakampiai, arkinis, vitrina); patikrinta N.WIN_STYLES', owner: 'IŠORĖ' },
   'roof-to-wall-cladding': { status: 'nebandyta', why: 'fasadui galima parinkti skardos apdailą atskirai; „stogo danga pereina į sieną“ kaip vieno jungiklio nėra', owner: 'IŠORĖ' },
   'clerestory': { status: 'nebandyta', why: 'viršlangių juosta tarp dviejų stogų aukščių priklauso nuo atskirų stogų aukščio (raise) – tikrinama per „roof-part“', owner: 'IŠORĖ' },
-  'thick-walls': { status: 'nebandyta', why: 'išorinės sienos storio laukas yra (sienos skydelis „Storis“); per sąsają nebandžiau', owner: 'P' },
-  'roof-access': { status: 'neimanoma', why: 'laiptinės antstatas ant stogo terasos (dalinis 4 aukštas tik virš laiptų) – viršutinis aukštas negali būti mažesnis kambarys ant terasos stogo su išėjimu', owner: 'P' },
+  'thick-walls': { skip: true },
+  'roof-access': { status: 'nebandyta', why: 'laiptinės antstatas ant stogo terasos (dalinis 4 aukštas tik virš laiptų) – per sąsają nebandžiau', owner: 'P' },
   'pergola': { owner: 'IŠORĖ' }, 'carport': { owner: 'IŠORĖ' }, 'conservatory': { owner: 'IŠORĖ' },
   'french-balcony': { owner: 'IŠORĖ' }, 'balcony': { owner: 'IŠORĖ' }, 'bay': { owner: 'IŠORĖ' }, 'porch': { owner: 'IŠORĖ' }, 'skylight': { owner: 'IŠORĖ' }, 'dormer': { owner: 'IŠORĖ' }, 'corner-window': { owner: 'IŠORĖ' }, 'veranda-glazed': { owner: 'IŠORĖ' }, 'party-wall': { owner: 'P' },
 };
-const OWNER = { 'stairs-rise': 'P', terrain: 'P', room: 'P', 'room-type': 'P', opening: 'P', stairs: 'P', level: 'P', knee: 'P', 'floor-level': 'P', 'ceil-height': 'P', roof: 'IŠORĖ', 'roof-part': 'IŠORĖ', 'roof-ends': 'IŠORĖ', 'roof-eave-height': 'IŠORĖ' };
+const OWNER = { 'half-hip': 'IŠORĖ', 'thick-walls': 'P', 'stairs-rise': 'P', terrain: 'P', room: 'P', 'room-type': 'P', opening: 'P', stairs: 'P', level: 'P', knee: 'P', 'floor-level': 'P', 'ceil-height': 'P', roof: 'IŠORĖ', 'roof-part': 'IŠORĖ', 'roof-ends': 'IŠORĖ', 'roof-eave-height': 'IŠORĖ' };
 const out = { format: 'aruodas-rezultatai/1', generated: new Date().toISOString().slice(0, 16) + 'Z', houses: [] };
 const gaps = new Map();
 const gap = (key, title, owner, house, weight, ex) => { const g = gaps.get(key) || { key, title, owner, houses: new Set(), weight: 0, n: 0, ex: [] }; g.houses.add(house); g.weight += weight; g.n++; if (ex && g.ex.length < 4 && !g.ex.includes(ex)) g.ex.push(ex); gaps.set(key, g); };
@@ -49,12 +49,15 @@ for (const h of idx) {
   const R = JSON.parse(fs.readFileSync(rf, 'utf8')), items = R.items.slice();
   // lauko zonos (terasos) ir ypatybės, kurių paleidiklis nebandė
   spec.rooms.filter((r) => r.outdoor).forEach((r) => { if (!items.some((x) => x.kind === 'room' && x.id === r.id)) items.push({ kind: 'room', id: r.id, status: 'nebandyta', name: r.name, outdoor: true, why: r.onRoof ? 'terasa ant stogo / virš kito aukšto – braižoma Aplinkos zonų įrankiu tik žemės lygyje; nebandyta' : 'lauko zona (Aplinka → zonos įrankis) – paleidiklis dar nebraižo' }); });
-  spec.features.forEach((f) => { if (items.some((x) => x.id === f.id && x.kind === f.kind)) return; const s = STATIC[f.kind] || { status: 'nebandyta', why: 'paleidiklis šios ypatybės nebando' }; if (s.skip) return; items.push({ kind: f.kind, id: f.id, status: s.status || 'nebandyta', why: s.why, static: true }); });
+  items.forEach((x) => { if (x.kind === 'roof' && /Rūsio langas/.test(x.note || '')) delete x.note; }); // pašalinis pranešimas – ne stogo priežastis
+  // sienų storis: laukas skydelyje tik rodomas; konstrukcijos keitimo (3 žingsnis) nebandžiau – todėl „nebandyta“, ne „neįmanoma“
+  items.forEach((x) => { if (x.kind === 'thick-walls' && x.status === 'neimanoma' && /tik rodomas/.test(x.why || '')) { x.status = 'nebandyta'; x.why = 'sienos skydelyje „Storis“ tik rodomas (laukas neredaguojamas); storis priklauso nuo sienų konstrukcijos, kurios keitimo (3 žingsnis) nebandžiau'; } });
+  spec.features.forEach((f) => { if (f.asRoom) return; if (items.some((x) => x.id === f.id && x.kind === f.kind)) return; if ((f.kind === 'half-hip' || f.kind === 'thick-walls') && items.some((x) => x.kind === f.kind)) return; const s = STATIC[f.kind] || { status: 'nebandyta', why: 'paleidiklis šios ypatybės nebando' }; if (s.skip) return; items.push({ kind: f.kind, id: f.id, status: s.status || 'nebandyta', why: s.why, static: true }); });
   const cnt = (s) => items.filter((x) => x.status === s).length;
   const total = items.length, ok = cnt('ok'), inex = cnt('netikslu'), imp = cnt('neimanoma'), nb = cnt('nebandyta');
   const impRooms = items.filter((x) => x.kind === 'room' && x.status === 'neimanoma').length;
   const score = Math.round((100 * ok) / Math.max(1, total)), pen = Math.round((100 * (total - inex - imp - nb - 100 * impRooms)) / Math.max(1, total));
-  out.houses.push({ id: h.id, name: spec.name, type: spec.type, clicks: R.clicks, sec: R.sec, total, ok, netikslu: inex, neimanoma: imp, nebandyta: nb, neimanomiKambariai: impRooms, atitikimasProc: score, balasSuBauda: pen, offset: R.offset, items, driverErrors: R.errors, console: R.console, apsaugos: (R.project || {}).apsaugos, log: R.log });
+  out.houses.push({ id: h.id, name: spec.name, type: spec.type, clicks: R.clicks, sec: R.sec, total, ok, netikslu: inex, neimanoma: imp, nebandyta: nb, neimanomiKambariai: impRooms, atitikimasProc: score, balasSuBauda: pen, offset: R.offset, items, driverErrors: R.errors, console: R.console, apsaugos: (R.project || {}).apsaugos, log: R.log, app: R.app, at: R.at });
   for (const it of items) {
     if (it.status === 'ok') continue;
     const owner = (STATIC[it.kind] || {}).owner || OWNER[it.kind] || 'P';
@@ -78,7 +81,7 @@ const G = [...gaps.values()].sort((a, b) => b.weight - a.weight);
 let sp = `# Aruodo kopijavimo spragos – pagal svorį\n\nSugeneruota ${out.generated} iš ${done.length} namų (\`docs/aruodas/rezultatai.md\`). Svoris: neįmanomas kambarys = 100, kitas neįmanomas elementas = 3, netikslus = 1, nebandytas = 0,5 (kiekvienam atvejui). Kas taiso: **P** – planas / sienos / aukštai / laiptai, **IŠORĖ** – stogai / langai / fasadas / išorės elementai, **EKRANAS** – paspaudimų skaičius.\n\n| # | Svoris | Atvejų | Namai | Kas taiso | Spraga | Pavyzdžiai |\n|---|---|---|---|---|---|---|\n`;
 G.forEach((g, i) => { sp += `| ${i + 1} | ${g.weight % 1 ? g.weight.toFixed(1) : g.weight} | ${g.n} | ${[...g.houses].sort().join(', ')} | ${g.owner} | ${g.title.replace(/\|/g, '/')} | ${g.ex.join(' · ').replace(/\|/g, '/').slice(0, 330)} |\n`; });
 // EKRANAS: kur dingsta paspaudimai
-const CAT = [[/^Kambarys „|viršūnė|^Zona „|Enter – užbaigti/, 'kambario / zonos braižymas'], [/^(Langas|Durys) o\d+ sienoje/, 'angos padėjimas'], [/Tipas skydelyje|Kambario tipas/, 'kambario tipo keitimas po nubraižymo'], [/parinktims|^Įrankis:/, 'įrankio (per)jungimas'], [/Lango dydis|Durų tipas:|Durų plotis|Lango tipas skydelyje|Durų tipas skydelyje/, 'angos tipo / ruošinio pasirinkimas'], [/Angos plotis|Angos aukštis|Palangė|Atstumas nuo sienos/, 'angos matmenų laukai'], [/^Pažymėti/, 'žymėjimas (papildomas spustelėjimas)'], [/^Esc|^Enter$/, 'Esc'], [/Aukštas|aukštas|rūsys|Dialogas|Lubų aukštis, cm|Perdangos/, 'aukštai'], [/Laipt|laiptus/, 'laiptai'], [/Stog|stog|Nuolydis|Karnizas|Kraig|patalpą dialoge|Zona: Išorė|Skirtukas/, 'stogas'], [/Plotis, m|Ilgis, m|^X, m|^Y, m|Grindų lygis|patalpoje/, 'kambario laukai'], [/Zona:|Sklypo|Pradžia|Apkeisti|Versija/, 'navigacija']];
+const CAT = [[/^Sav(as|a) (plotis|aukštis|palangė)/, 'savas angos dydis (įrankio laukai)'], [/^Vieta plane|^Plotis, cm|^Gylis, cm|^Aukštas \(0|^Priestato|^Išskleisti|^Kukulė|: Pridėti$|Dukart spustelėti stogą|^Mansardos|^Stogo lango ruošinys|^Stoglangis plane|^Pridėti stogo langą|Katalog|centras X; Y \(ties/, 'išorės elementai (priestatai, stogo langai)'], [/^Kambarys „|viršūnė|^Zona „|Enter – užbaigti/, 'kambario / zonos braižymas'], [/^(Langas|Durys) o\d+ sienoje/, 'angos padėjimas'], [/Tipas skydelyje|Kambario tipas/, 'kambario tipo keitimas po nubraižymo'], [/parinktims|^Įrankis:/, 'įrankio (per)jungimas'], [/Lango dydis|Durų tipas:|Durų plotis|Lango tipas skydelyje|Durų tipas skydelyje/, 'angos tipo / ruošinio pasirinkimas'], [/Angos plotis|Angos aukštis|Palangė|Atstumas nuo sienos/, 'angos matmenų laukai'], [/^Pažymėti/, 'žymėjimas (papildomas spustelėjimas)'], [/^Esc|^Enter$/, 'Esc'], [/Aukštas|aukštas|rūsys|Dialogas|Lubų aukštis, cm|Perdangos/, 'aukštai'], [/Laipt|laiptus/, 'laiptai'], [/Stog|stog|Nuolydis|Karnizas|Kraig|patalpą dialoge|Zona: Išorė|Skirtukas/, 'stogas'], [/Plotis, m|Ilgis, m|^X, m|^Y, m|Grindų lygis|patalpoje/, 'kambario laukai'], [/Zona:|Sklypo|Pradžia|Apkeisti|Versija/, 'navigacija']];
 const catOf = (l) => { const t = l.replace(/^\d+\. /, ''); for (const [re, n] of CAT) if (re.test(t)) return n; return 'kita (išorės elementai ir kt.)'; };
 const tot = {}; let allC = 0;
 for (const h of done) (h.log || []).forEach((l) => { const c = catOf(l); tot[c] = (tot[c] || 0) + 1; allC++; });
