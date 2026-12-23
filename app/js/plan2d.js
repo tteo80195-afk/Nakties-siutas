@@ -1178,6 +1178,9 @@
       const tm = this.typeMode();
       if (!tm || e.ctrlKey || e.metaKey || e.altKey) { if (this.typed) { this.typed = ''; this.renderType(); } return false; }
       const k = e.key;
+      // Aruodas (P): „4,5<37“ arba „4,5/37“ – ilgis ir kampas laipsniais (0° – į dešinę, prieš laikrodžio rodyklę), bet koks kampas
+      if (tm === 'len' && this.typed && /^[<\/]$/.test(k) && !/</.test(this.typed)) { this.typed += '<'; this.renderType(); this.renderSoon(); return true; }
+      if (tm === 'len' && /<$/.test(this.typed || '') && k === '-') { this.typed += '-'; this.renderType(); this.renderSoon(); return true; }
       if (/^[0-9]$/.test(k) || ((k === ',' || k === '.') && !/[.,]\d*$/.test(this.typed || '')) || (tm === 'size' && this.typed && /^[xX×*]$/.test(k) && !/[x×*]/i.test(this.typed))) {
         this.typed = (this.typed || '') + (/^[xX×*]$/.test(k) ? '×' : k);
         this.renderType(); this.renderSoon();
@@ -1203,11 +1206,20 @@
       return w && h ? [w, h] : null;
     }
     /** Kryptis nuo paskutinio taško į žymeklį (su tomis pačiomis taisyklėmis kaip peržiūra) ir taškas surinktu ilgiu. */
+    /** Kampas laipsniais iš „ilgis<kampas“ arba null. */
+    typedAng() {
+      const m = String(this.typed || '').split('<');
+      if (m.length < 2 || m[1] === '' || m[1] === '-') return null;
+      const a = parseFloat(m[1].replace(',', '.'));
+      return isFinite(a) ? a : null;
+    }
     typedPoint() {
       const pts = this.draft && this.draft.pts;
-      const L = this.typedCm(this.typed);
+      const L = this.typedCm(String(this.typed || '').split('<')[0]);
       if (!pts || !pts.length || !L) return null;
       const last = pts[pts.length - 1];
+      const ang = this.typedAng();
+      if (ang != null) { const r = (ang * Math.PI) / 180; return [Math.round(last[0] + Math.cos(r) * L), Math.round(last[1] - Math.sin(r) * L)]; } // plane y žemyn – kampas prieš laikrodžio rodyklę
       const cur = this.snap(this.cursor, { ortho: !this.shift, angle: !!this.shift, from: last, draw: true });
       let dx = cur[0] - last[0], dy = cur[1] - last[1], d = Math.hypot(dx, dy);
       if (d < 1) { dx = 1; dy = 0; d = 1; }
@@ -1225,7 +1237,7 @@
     applyTyped() {
       const tm = this.typeMode();
       if (tm === 'len') {
-        const Lt = this.typedCm(this.typed);
+        const Lt = this.typedCm(String(this.typed || '').split('<')[0]);
         if (Lt > N.SIZE_MAX.side) { this.typed = ''; this.renderType(); this.app.toast(tr('Per ilga: {a} m. Didžiausias ilgis – {b} m.', { a: N.fmtN ? N.fmtN(Lt / 100, 1) : Lt / 100, b: N.SIZE_MAX.side / 100 })); return; }
         const q = this.typedPoint();
         this.typed = ''; this.renderType();
@@ -1262,12 +1274,12 @@
       el.style.top = Math.round(r.top + this.cursor[1] * this.view.s + this.view.y + 18) + 'px';
       const tt = (x) => (N.t ? N.t(x) : x);
       let val = '';
-      if (tm === 'len') { const L = this.typedCm(this.typed); val = L ? ' = ' + N.fmtN(L / 100, 2) + ' m' : ''; }
+      if (tm === 'len') { const L = this.typedCm(String(this.typed).split('<')[0]), A = this.typedAng(); val = L ? ' = ' + N.fmtN(L / 100, 2) + ' m' + (A != null ? ', ' + N.fmtN(A, 1) + '°' : '') : ''; }
       else { const sz = this.typedSize(); val = sz ? ' = ' + N.fmtN(sz[0] / 100, 2) + ' × ' + N.fmtN(sz[1] / 100, 2) + ' m' : ''; }
       el.innerHTML = `<span class="pt-v"></span><span style="opacity:.75;font-weight:500"></span><div style="opacity:.65;font-weight:500;font-size:11px"></div>`;
       el.children[0].textContent = this.typed;
       el.children[1].textContent = val;
-      el.children[2].textContent = tt(tm === 'len' ? 'Ilgis metrais (pvz. 4,5): Enter – patvirtinti, Esc – atšaukti' : 'Dydis metrais (pvz. 5x4 arba 4,5x3): Enter – patvirtinti, Esc – atšaukti');
+      el.children[2].textContent = tt(tm === 'len' ? 'Ilgis metrais (pvz. 4,5) arba ilgis ir kampas (4,5<37 – 37°): Enter – patvirtinti, Esc – atšaukti' : 'Dydis metrais (pvz. 5x4 arba 4,5x3): Enter – patvirtinti, Esc – atšaukti');
       el.hidden = false;
     }
 

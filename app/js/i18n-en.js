@@ -2676,6 +2676,7 @@
   "Piešiant – kampas kas 15°": "While drawing – 15° angle steps",
   "Skaičiai + Enter": "Numbers + Enter",
   "Piešiant – ilgis (4,5) arba kambario dydis (5x4); Esc – atšaukti įvestį": "While drawing – length (4.5) or room size (5x4); Esc – cancel the input",
+  "Ilgis metrais (pvz. 4,5) arba ilgis ir kampas (4,5<37 – 37°): Enter – patvirtinti, Esc – atšaukti": "Length in metres (e.g. 4.5) or length and angle (4.5<37 – 37°): Enter – confirm, Esc – cancel",
   "Ilgis metrais (pvz. 4,5): Enter – patvirtinti, Esc – atšaukti": "Length in metres (e.g. 4.5): Enter – confirm, Esc – cancel",
   "Dydis metrais (pvz. 5x4 arba 4,5x3): Enter – patvirtinti, Esc – atšaukti": "Size in metres (e.g. 5x4 or 4.5x3): Enter – confirm, Esc – cancel",
   "Vilkite pele, kad nupieštumėte kambarį, arba įrašykite dydį metrais (pvz. 5x4 arba 4,5x3) ir Enter. Kraštai prilimpa prie kitų kambarių.": "Drag to draw a room, or type its size in metres (e.g. 5x4 or 4.5x3) and press Enter. Edges snap to other rooms.",
