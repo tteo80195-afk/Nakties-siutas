@@ -20,7 +20,7 @@ srv.listen(0, async () => {
     const A = N.App, p = A.p, S = N.Core.site, out = {};
     const spec = { street: 'S', fence: { family: 'fence-panel', h: 1.8, step: 2.5 }, gate: { at: 5, w: 4.5 }, wicket: { at: 1.5, w: 1 }, parking: { at: 7, setback: 0.5, w: 5, d: 6, spots: 2 }, paths: [{ name: 'Takas nuo vartų', from: 'gate', to: 'door', w: 1.2 }, { name: 'Takas nuo vartelių', from: 'wicket', to: 'door', w: 1.0 }] };
     const before = p.rooms.length, rep = S.yardApply(p, spec); A.commit && A.commit(); A.v3 && A.v3.rebuild(p); await new Promise((r) => setTimeout(r, 800));
-    out.rep = rep; out.added = p.rooms.length - before;
+    out.rep = rep; out.added = p.rooms.filter((r) => r.yard).length; out.oldDrv = p.rooms.filter((r) => r.type === 'driveway' && !r.yard).length;
     const F = S.streetFrame(p, 'S'), poly = N.sitePolygon(p), G = N.G;
     out.W = F.W / 100; out.gate = p.site.gate; out.gateW = p.site.gateW; out.wicket = p.site.wicket;
     const g = F.inv([p.site.gate.x, p.site.gate.y]); out.gateS = g[0]; out.gateT = g[1];
@@ -48,6 +48,7 @@ srv.listen(0, async () => {
   ok(R.stalls === 1 && R.paths >= 2, 'vietų žymėjimas 1, takų ruožų ≥2 (' + R.stalls + ', ' + R.paths + ')');
   ok(R.fence && R.fence.gates === 1 && R.fence.wickets === 1 && R.fence.step === 250, 'sąmata: 1 vartai, 1 vartelės, stulpų žingsnis 2,5 m: ' + JSON.stringify(R.fence));
   ok(R.leaves && R.leaves.length >= 1 && Math.abs(R.leaves.reduce((a, c) => a + c, 0) - 450) < 40, '3D vartų varčios dengia ~4,5 m: ' + JSON.stringify(R.leaves));
+  ok(R.oldDrv === 0, 'numatytas įvažiavimas pakeistas nurodyta aikštele');
   ok(R.idem === R.added, 'pakartotinis taikymas nedubliuoja objektų');
   ok(R.panelOk, 'skydelis „Kiemas pagal matmenis“ sugeneruotas');
   ok(R.bad >= 2, 'vartai / aikštelė už ribos – įspėjimai (' + R.bad + ')');

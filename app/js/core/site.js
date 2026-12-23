@@ -1018,6 +1018,8 @@
     // automobilių aikštelė
     const mkRoom = (type, name, pts, floor) => { const r = { id: N.uid('r'), level: 0, type, name, pts, yard: true }; if (floor) r.floor = floor; p.rooms.push(r); return r; };
     const pk = spec.parking;
+    if (pk && num(pk.w, 0) > 0) { const n0 = p.rooms.length; p.rooms = p.rooms.filter((r) => !(r.type === 'driveway' && !r.yard && (r.level || 0) === 0)); if (p.rooms.length < n0) rep.removed = (rep.removed || 0) + n0 - p.rooms.length; } // numatytasis įvažiavimas keičiamas nurodyta aikštele
+    if ((spec.paths || []).length) { const n0 = p.rooms.length; p.rooms = p.rooms.filter((r) => !(r.type === 'patio' && r.name === 'Takas' && !r.yard)); if (p.rooms.length < n0) rep.removed = (rep.removed || 0) + n0 - p.rooms.length; } // numatytas takas – taip pat
     if (pk && num(pk.w, 0) > 0 && num(pk.d, 0) > 0) {
       const s0 = num(pk.at, 0), t0 = num(pk.setback, 0), w = num(pk.w, 5), d = num(pk.d, 6), n = Math.max(1, Math.round(num(pk.spots, Math.floor(w / 2.5))));
       if (s0 < 0 || s0 + w > F.W / 100 + 0.01) rep.warn.push('Automobilių aikštelė išeina už sklypo gatvės ribos');
