@@ -286,6 +286,7 @@
     return this._gvPostAo(po, arguments, tn, g, q);
   };
   P._gvPostAo = function (po, args, tn, g, q) {
+    AOPL.value = N.GV && N.GV.aoPlane === false ? 0 : 1;
     { const pp = this._pp, u = pp && pp.aoP && pp.aoP.u && pp.aoP.u.nkRadK; if (u) u.value = g && g.k > 0.5 ? ((IN[this.gfxLevel] || IN.med).aoR || 1) : 1;
       const w = pp && pp.compP && pp.compP.u && pp.compP.u.nkAoPow; if (w) w.value = g && g.k > 0.5 ? ((IN[this.gfxLevel] || IN.med).aoPow || 1) : 1; }
     // SSAO kampuose viduje stipresnis (aplinkos šviesa silpnesnė, todėl kampų tamsinimas turi būti aiškesnis)
@@ -451,6 +452,7 @@ void main() {
   }; }
   // kambario zondas (savas – P zondas visada 128 px namo centre): kambario centroidas, 1,5 m virš grindų; Aukšta 256 px, Vidutinė 128 px
   const PROBE_PX = { med: 128, high: 256 };
+  const AOPL = { value: 1 }; // K7 pataisa (palyginimui: N.GV.aoPlane = false)
   { const pm = P._probeMake; if (typeof pm === 'function') P._probeMake = function (li, key) {
     const rm = this._gvProbeRoom;
     if (!rm || !this.p) return pm.apply(this, arguments);
@@ -497,6 +499,34 @@ void main() {
         am.uniforms.nkRadK = pp.aoP.u.nkRadK = { value: 1 };
         am.fragmentShader = am.fragmentShader.replace('uniform float radius;', 'uniform float radius; uniform float nkRadK;').replace('vec3 S = Pb + dir * radius * s;', 'vec3 S = Pb + dir * radius * nkRadK * s;').replace('float range = smoothstep(0.0, 1.0, radius / max(1e-4, abs(Pp.z - sz)));', 'float range = smoothstep(0.0, 1.0, radius * nkRadK / max(1e-4, abs(Pp.z - sz)));');
         am.needsUpdate = true;
+      }
+      // K7 (kritika 2125): vertikalios juostos ant lygių sienų. Priežastis – žiūrint kampu tos pačios sienos gylio taškai (24 bitų gylis,
+      // pusės raiškos ėmimas) atsiduria „prieš“ ėmimo tašką ir siena užstoja pati save; Bayer 4×4 triukšmas tada nebeišsilygina (žr. glotninimą).
+      // Užstojimas skaičiuojamas tik nuo taškų, esančių VIRŠ paviršiaus liestinės plokštumos (kaip horizonto / Alchemy AO): lygi plokštuma – 0.
+      const o0 = 'float sz = viewPos(suv).z;', o1 = 'occ += (sz >= S.z + 0.01 + 0.003 * abs(Pp.z) ? 1.0 : 0.0) * range;';
+      // TIKROJI priežastis (normalių kadras): AO – pusės raiškos, jo taško centras krenta ant 4 pilnos raiškos gylio taškų sandūros, gylis imamas
+      // „artimiausio“ filtru – tai iš vieno, tai iš kito taško (apvalinimas), o x,y lieka centre. Įstrižoje sienoje padėtis šoka ½ taško gylio
+      // nuolydžiu → normalė juostomis (vertikaliomis, nes vertikalioje sienoje gylis kinta tik horizontaliai). Koordinatė pritraukiama prie gylio taško centro.
+      const v0 = 'vec3 viewPos(vec2 uv){ float d = texture2D(tDepth, uv).x;';
+      if (am.fragmentShader.includes(v0)) am.fragmentShader = am.fragmentShader.replace(v0, 'vec3 viewPos(vec2 uv){ if (nkAoPl > 0.5) { vec2 ts = vec2(textureSize(tDepth, 0)); uv = (floor(uv * ts) + 0.5) / ts; } float d = texture2D(tDepth, uv).x;');
+      if (am.fragmentShader.includes(o0) && am.fragmentShader.includes(o1)) {
+        am.uniforms.nkAoPl = pp.aoP.u.nkAoPl = AOPL;
+        am.fragmentShader = am.fragmentShader.replace('uniform float radius;', 'uniform float radius; uniform float nkAoPl;').replace(o0, 'vec3 Q = viewPos(suv); float sz = Q.z;')
+          .replace(o1, 'float hq = dot(Q - Pp, Nn); occ += (sz >= S.z + 0.01 + 0.003 * abs(Pp.z) && (hq > 0.025 + 0.004 * abs(Pp.z) || nkAoPl < 0.5) ? 1.0 : 0.0) * range;');
+        am.needsUpdate = true;
+      }
+    }
+    // K7: gylį gerbiantis glotninimas lygino tik vienodo gylio kaimynus – kampu matomoje sienoje gylis horizontaliai kinta, todėl
+    // horizontalus glotninimas „atsijungdavo“ (lieka vertikalūs dryžiai). Lyginama su plokštumos tęsiniu (gylio nuolydžiu), ne su centru.
+    const bm = pp && pp.blurP && pp.blurP.m;
+    if (bm && !bm.userData.gvSl) {
+      bm.userData.gvSl = true;
+      const b0 = 'float z0 = lin(texture2D(tDepth, vUv).x), sum = 0.0, wsum = 0.0;', b1 = 'float w = exp(-abs(z - z0) / (0.04 * z0 + 0.02))';
+      if (bm.fragmentShader.includes(b0) && bm.fragmentShader.includes(b1)) {
+        bm.uniforms.nkAoPl = pp.blurP.u.nkAoPl = AOPL;
+        bm.fragmentShader = bm.fragmentShader.replace('uniform float far;', 'uniform float far; uniform float nkAoPl;').replace(b0, b0 + ' float zp1 = lin(texture2D(tDepth, vUv + dir / res).x), zm1 = lin(texture2D(tDepth, vUv - dir / res).x); float sl = abs(zp1 - z0) < abs(z0 - zm1) ? zp1 - z0 : z0 - zm1; sl = clamp(sl, -0.25 * z0, 0.25 * z0) * nkAoPl;')
+          .replace(b1, 'float w = exp(-abs(z - z0 - sl * float(i)) / (0.04 * z0 + 0.02))');
+        bm.needsUpdate = true;
       }
     }
     const m = pp && pp.compP && pp.compP.m;
