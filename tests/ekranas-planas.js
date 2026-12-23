@@ -293,6 +293,31 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
 
   }
 
+  /* ---- 9b2) savas dydis vienu lauku „140×160/85“ ir neseniai naudoti dydžiai ---- */
+  {
+    await fresh();
+    await pg.click('#dock [data-tool="window"]'); await pg.waitForTimeout(300);
+    await pg.evaluate(() => N.Clicks.reset());
+    await pg.fill('#f-ekcsz', '140×160/85'); await pg.press('#f-ekcsz', 'Enter'); await pg.waitForTimeout(200);
+    const a1 = await pg.evaluate(() => ({ cu: N.EkPlanas.custom('window'), c: N.Clicks.get() }));
+    chk(JSON.stringify(a1.cu) === JSON.stringify({ w: 140, h: 160, sill: 85 }) && a1.c.inputs === 1, '„140×160/85“ Enter – plotis, aukštis ir palangė vienu įvedimu', JSON.stringify(a1));
+    { // panaudojamas – padedamas langas (tik panaudoti dydžiai patenka į „Neseniai“)
+      const q = await pg.evaluate(() => { const g = N.levelGeom(N.App.p, 0), occ = N.App.p.openings.filter((o) => (o.level || 0) === 0).map((o) => [o.x, o.y]); for (const w of g.walls.filter((x) => x.ext)) { const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); for (let d = 120; d < L - 120; d += 20) { const q = [Math.round(w.a[0] + (w.b[0] - w.a[0]) * d / L), Math.round(w.a[1] + (w.b[1] - w.a[1]) * d / L)]; if (occ.every((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) > 260)) return q; } } return null; });
+      const S = await pg.evaluate(([x, y]) => { const pl = N.App.plan, r = pl.svg.getBoundingClientRect(); return [r.left + pl.view.x + x * pl.view.s, r.top + pl.view.y + y * pl.view.s]; }, q);
+      await pg.mouse.click(S[0], S[1]); await pg.waitForTimeout(400);
+    }
+    await pg.fill('#f-ekcsz', '120x150/90'); await pg.press('#f-ekcsz', 'Enter'); await pg.waitForTimeout(200);
+    chk(await pg.evaluate(() => { const c = N.EkPlanas.custom('window'), r = [...document.querySelectorAll('#pb .ek-crec [data-ekcrec]')].map((b) => b.textContent); return c.w === 120 && c.h === 150 && c.sill === 90 && r.length === 1 && r[0] === '140×160/85'; }), 'kitas dydis „120x150/90“; „Neseniai:“ – tik panaudotas 140×160/85');
+    await pg.evaluate(() => N.Clicks.reset());
+    await pg.click('#pb .ek-crec [data-ekcrec="0"]'); await pg.waitForTimeout(200);
+    const a3 = await pg.evaluate(() => ({ cu: N.EkPlanas.custom('window'), c: N.Clicks.get().total }));
+    chk(a3.cu.w === 140 && a3.cu.h === 160 && a3.cu.sill === 85 && a3.c === 1, 'grįžti prie 140×160/85 – 1 paspaudimas', JSON.stringify(a3));
+    const ps = await pg.evaluate(() => [N.EkPlanas.parseSize('90', false), N.EkPlanas.parseSize('90*210', false), N.EkPlanas.parseSize(' 240 × 150 / 0 ', true), N.EkPlanas.parseSize('abc', true)]);
+    chk(JSON.stringify(ps) === JSON.stringify([{ w: 90, h: null, sill: null }, { w: 90, h: 210, sill: null }, { w: 240, h: 150, sill: 0 }, null]), 'formatai: „90“, „90*210“, „240 × 150 / 0“; netinkamas – atmetamas', JSON.stringify(ps));
+    if (shots) await pg.screenshot({ path: path.join(outDir, 'po-1440x900-savas-dydis.png'), clip: { x: 1060, y: 150, width: 380, height: 420 } });
+    await pg.evaluate(() => { N.EkPlanas.custom('window', null); N.App.setTool('select'); });
+  }
+
   /* ---- 9c) įrankio parinktys lieka matomos; „+ aukštas“ įsimena ---- */
   {
     await fresh();

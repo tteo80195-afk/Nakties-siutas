@@ -479,7 +479,24 @@
   // P addOpening gauna dydį iš ruošinio (N.WIN_PRESETS[winPreset]) / durų tipo (N.DOOR_TYPES, doorW) – kvietimo metu laikinai pakeičiama
   // ir iškart grąžinama, todėl viena anga = vienas commit = vienas „Atšaukti“.
   const CU = { window: null, door: null };
-  E.custom = (kind, v) => { if (v !== undefined) { CU[kind] = v; const pb = $('#pb'); const old = pb && pb.querySelector('.ek-cu'); if (old) old.remove(); cuBlock(); } return CU[kind]; };
+  const RECENT = { window: [], door: [] };
+  /** „140×150/90“, „140x150“, „140*150 / 90“, „140“ → { w, h, sill } (cm); langui palangė neprivaloma. */
+  function parseSize(str, win) {
+    const m = /^\s*(\d{2,4})\s*(?:[x×*X]\s*(\d{2,4}))?\s*(?:\/\s*(\d{1,3}))?\s*$/.exec(String(str || ''));
+    if (!m) return null;
+    const lim = win ? N.WIN_MAX || { w: 600, h: 300 } : { w: 600, h: 300 };
+    const w = Math.max(30, Math.min(lim.w, +m[1])), h = m[2] ? Math.max(30, Math.min(lim.h, +m[2])) : null, sill = win && m[3] != null ? Math.min(220, +m[3]) : null;
+    return { w, h, sill };
+  }
+  E.parseSize = parseSize;
+  function setCU(k, v) { CU[k] = v; }
+  /** „Neseniai“ – tik tikrai panaudoti dydžiai (įrašoma padėjus angą). */
+  function useCU(k) {
+    const v = CU[k]; if (!v) return;
+    const key = (c) => c.w + ':' + (c.h || '') + ':' + (c.sill == null ? '' : c.sill);
+    RECENT[k] = [Object.assign({}, v)].concat((RECENT[k] || []).filter((c) => key(c) !== key(v))).slice(0, 8);
+  }
+  E.custom = (kind, v) => { if (v !== undefined) { if (v) setCU(kind, v); else CU[kind] = null; const pb = $('#pb'); const old = pb && pb.querySelector('.ek-cu'); if (old) old.remove(); cuBlock(); } return CU[kind]; };
   function wrapAdd() {
     const a = A(); if (!a || a._ekAddW || typeof a.addOpening !== 'function') return !!(a && a._ekAddW);
     a._ekAddW = true;
@@ -490,13 +507,13 @@
         const i = N.WIN_PRESETS[this.winPreset] ? this.winPreset : 1, save = N.WIN_PRESETS[i], picked = this.winPicked;
         N.WIN_PRESETS[i] = Object.assign({}, save, { w: cu.w, h: cu.h || save.h, sill: cu.sill != null ? cu.sill : save.sill });
         this.winPicked = true;
-        try { return orig.apply(this, arguments); } finally { N.WIN_PRESETS[i] = save; this.winPicked = picked; }
+        try { return orig.apply(this, arguments); } finally { N.WIN_PRESETS[i] = save; this.winPicked = picked; useCU('window'); }
       }
       let tt = this.doorType; if (tt === 'arka') tt = 'opening'; if (tt === 'auto' || !tt) tt = wall && wall.ext ? 'ext-classic' : 'int-flat';
       const dt = N.DOOR_TYPES[tt]; if (!dt) return orig.apply(this, arguments);
       const sw = dt.w, sh = dt.h, sd = this.doorW;
       dt.w = cu.w; if (cu.h) dt.h = cu.h; this.doorW = cu.w;
-      try { return orig.apply(this, arguments); } finally { dt.w = sw; dt.h = sh; this.doorW = sd; }
+      try { return orig.apply(this, arguments); } finally { dt.w = sw; dt.h = sh; this.doorW = sd; useCU('door'); }
     };
     return true;
   }
@@ -506,22 +523,38 @@
     const k = pl.tool, cu = CU[k], win = k === 'window';
     const el = document.createElement('div');
     el.className = 'ek-cu' + (cu ? ' on' : '');
+    const fmtSz = (c) => c.w + (c.h ? '×' + c.h : '') + (win && c.sill != null ? '/' + c.sill : '');
+    const rec = (RECENT[k] || []).filter((c) => !cu || fmtSz(c) !== fmtSz(cu)).slice(0, 6);
     el.innerHTML = `<h2>${esc(win ? t('Savas lango dydis') : t('Savas durų dydis'))}</h2>
+      <label class="f ek-csz">${esc(win ? t('Plotis × aukštis / palangė, cm (vienu lauku)') : t('Plotis × aukštis, cm (vienu lauku)'))}<input id="f-ekcsz" data-ekcsz="1" type="text" inputmode="text" autocomplete="off" value="${cu ? esc(fmtSz(cu)) : ''}" placeholder="${win ? '140×150/90' : '90×210'}"></label>
+      ${rec.length ? `<div class="chips ek-crec" role="group" aria-label="${esc(t('Neseniai naudoti dydžiai'))}"><span class="mu">${esc(t('Neseniai:'))}</span>${rec.map((c, i) => `<button type="button" class="chip" data-ekcrec="${i}">${esc(fmtSz(c))}</button>`).join('')}</div>` : ''}
       <div class="${win ? 'g3' : 'g2'}"><label class="f">${esc(t('Plotis, cm'))}<input id="f-ekcw" data-ekcu="w" type="number" inputmode="numeric" step="1" value="${cu ? cu.w : ''}" placeholder="${win ? '140' : '90'}"></label><label class="f">${esc(t('Aukštis, cm'))}<input id="f-ekch" data-ekcu="h" type="number" inputmode="numeric" step="1" value="${cu && cu.h ? cu.h : ''}" placeholder="${win ? '150' : '210'}"></label>${win ? `<label class="f">${esc(t('Palangė, cm'))}<input id="f-ekcs" data-ekcu="sill" type="number" inputmode="numeric" step="1" value="${cu && cu.sill != null ? cu.sill : ''}" placeholder="90"></label>` : ''}</div>
       <p class="mu">${cu ? esc(t('Įjungta: kiekvienas naujas {k} – {w} × {h} cm{s}. Spustelėkite sieną.', { k: win ? t('langas') : t('durys'), w: cu.w, h: cu.h || '–', s: win && cu.sill != null ? t(', palangė {s} cm', { s: cu.sill }) : '' })) : esc(t('Įveskite plotį (ir aukštį) – visi toliau dedami {k} bus tokio dydžio. Kai dydžiai skiriasi – keiskite pažymėtos angos laukus.', { k: win ? t('langai') : t('durys') }))}</p>
       ${cu ? `<button type="button" class="btn" data-ekcuoff="1">${esc(t('Išjungti savą dydį'))}</button>` : ''}`;
     el.addEventListener('change', (e) => {
+      const z = e.target.closest('[data-ekcsz]');
+      if (z) {
+        e.stopPropagation();
+        const v = parseSize(z.value, win);
+        if (!v) { if (!String(z.value).trim()) { CU[k] = null; el.remove(); cuBlock(); } return; }
+        setCU(k, v); el.remove(); cuBlock();
+        const nb = $('#pb .ek-cu #f-ekcsz'); if (nb) { nb.focus({ preventScroll: true }); nb.select(); }
+        return;
+      }
       const f = e.target.closest('[data-ekcu]'); if (!f) return;
       e.stopPropagation();
       const g = (id) => { const x = el.querySelector(id); const v = x ? parseCm(x.value) : null; return v > 0 || (id === '#f-ekcs' && v === 0) ? v : null; };
       const w = g('#f-ekcw'), h = g('#f-ekch'), sill = win ? g('#f-ekcs') : null;
       if (!w) { CU[k] = null; return; }
       const lim = win ? N.WIN_MAX || { w: 600, h: 300 } : { w: 600, h: 300 };
-      CU[k] = { w: Math.max(30, Math.min(lim.w, w)), h: h ? Math.max(30, Math.min(lim.h, h)) : null, sill: win ? sill : null };
+      setCU(k, { w: Math.max(30, Math.min(lim.w, w)), h: h ? Math.max(30, Math.min(lim.h, h)) : null, sill: win ? sill : null });
       el.remove(); cuBlock();
       const nb = $('#pb .ek-cu ' + (f.id === 'f-ekcw' && !h ? '#f-ekch' : '#' + f.id)); if (nb) nb.focus({ preventScroll: true });
     }, true);
-    el.addEventListener('click', (e) => { if (e.target.closest('[data-ekcuoff]')) { CU[k] = null; el.remove(); cuBlock(); } });
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('[data-ekcuoff]')) { CU[k] = null; el.remove(); cuBlock(); return; }
+      const r = e.target.closest('[data-ekcrec]'); if (r) { const c = rec[+r.dataset.ekcrec]; if (c) { setCU(k, Object.assign({}, c)); el.remove(); cuBlock(); } }
+    });
     pb.prepend(el);
   }
   // P ruošinio / durų pločio pasirinkimas – savas dydis išjungiamas (žmogus aiškiai pasirinko kitą)
