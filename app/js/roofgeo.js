@@ -543,7 +543,7 @@
         const MS = o.mans || {}, UPP = Math.max(8, Math.min(40, +MS.up || 18)), halfSpan = Math.min(x1 - x0, y1 - y0) / 2;
         const low = planes.slice();
         low.forEach((pl) => {
-          const h1 = Math.max(60, Math.min(+MS.h1 > 0 ? +MS.h1 : 170, halfSpan * pl.t * 0.85)), run = h1 / pl.t, k = pl.k, s2 = -SGN[k];
+          const h1 = Math.max(60, Math.min(+MS.h1 > 0 ? +MS.h1 : 230, halfSpan * pl.t * 0.85)), run = h1 / pl.t, k = pl.k, s2 = -SGN[k];
           const t2 = Math.tan(UPP * DEG), line2 = wr[k] - SGN[k] * run, up = mk(k, UPP, line2, 0);
           up.c = (o.yb + pl.off + h1) - s2 * t2 * line2; up.upper = true; up.low = pl;
           planes.push(up);
