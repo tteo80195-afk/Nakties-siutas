@@ -1,21 +1,21 @@
 {
  "format": "aruodas-rezultatai/1",
- "generated": "2026-12-23T22:18Z",
+ "generated": "2026-12-23T22:48Z",
  "houses": [
   {
    "id": "01-split-level",
    "name": "Pusės aukšto lygių namas (split-level) su garažu apatiniame pusaukštyje",
    "type": "split-level",
-   "clicks": 167,
-   "sec": 333,
+   "clicks": 169,
+   "sec": 385,
    "total": 69,
-   "ok": 65,
-   "netikslu": 1,
+   "ok": 62,
+   "netikslu": 4,
    "neimanoma": 1,
    "nebandyta": 2,
    "neimanomiKambariai": 0,
-   "atitikimasProc": 94,
-   "balasSuBauda": 94,
+   "atitikimasProc": 90,
+   "balasSuBauda": 90,
    "offset": [
     -200,
     0
@@ -363,7 +363,7 @@
     {
      "kind": "door",
      "id": "o4",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       1200,
       0
@@ -371,7 +371,9 @@
      "devCm": 0,
      "want": "garage 250×210/0",
      "got": "garage 250×210/0",
-     "typeOk": true
+     "typeOk": true,
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 40 %, viduje 40 %, virš stogo 0 %"
     },
     {
      "kind": "door",
@@ -441,7 +443,7 @@
     {
      "kind": "window",
      "id": "o16",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       1600,
       800
@@ -449,7 +451,9 @@
      "devCm": 0,
      "want": "single 60×60/150",
      "got": "single 60×60/150",
-     "typeOk": true
+     "typeOk": true,
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 36 %, viduje 100 %, virš stogo 0 %"
     },
     {
      "kind": "door",
@@ -637,12 +641,12 @@
     {
      "kind": "stairs",
      "id": "s2",
-     "status": "ok",
+     "status": "netikslu",
      "cat": "stairs-straight",
-     "got": "stairs-straight 100×190 rot 180",
+     "got": "stairs-straight 100×190 rot 90",
      "want": "100×190 rot 180 (pakilimas -140 cm)",
      "devCm": 0,
-     "rotOk": true,
+     "rotOk": false,
      "note": "Laiptai kerta sieną ar kitą patalpą – palikti ten, kur spustelėjote. Jei tai ne pusaukščio laiptai pro angą, perkelkite juos į erdvesnę vietą arba rinkitės L ar"
     },
     {
@@ -690,14 +694,16 @@
      "id": "L0",
      "status": "ok",
      "want": "280/30",
-     "got": "280/30"
+     "got": "280/30",
+     "devCm": 0
     },
     {
      "kind": "level",
      "id": "L1",
      "status": "ok",
      "want": "260/30",
-     "got": "260/30"
+     "got": "260/30",
+     "devCm": 0
     },
     {
      "kind": "extra-level",
@@ -720,23 +726,23 @@
    ],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:39Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:28Z"
   },
   {
    "id": "02-L-istriza",
    "name": "L formos vienaaukštis su 45° nupjautu vidiniu kampu ir terasa kampe",
    "type": "L planas su įstrižomis sienomis",
    "clicks": 119,
-   "sec": 213,
+   "sec": 234,
    "total": 33,
-   "ok": 32,
-   "netikslu": 0,
+   "ok": 31,
+   "netikslu": 1,
    "neimanoma": 0,
    "nebandyta": 1,
    "neimanomiKambariai": 0,
-   "atitikimasProc": 97,
-   "balasSuBauda": 97,
+   "atitikimasProc": 94,
+   "balasSuBauda": 94,
    "offset": [
     -50,
     -300
@@ -825,7 +831,7 @@
     {
      "kind": "door",
      "id": "o1",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       625,
       525
@@ -834,7 +840,9 @@
      "want": "ext-glass 180×210/0",
      "got": "ext-glass 180×210/0",
      "typeOk": true,
-     "note": "dvivėrės stiklinės durys įstrižoje sienoje (45°)"
+     "note": "dvivėrės stiklinės durys įstrižoje sienoje (45°)",
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 40 %, viduje 20 %, virš stogo 0 %"
     },
     {
      "kind": "door",
@@ -1087,7 +1095,8 @@
      "id": "L0",
      "status": "ok",
      "want": "290/30",
-     "got": "290/30"
+     "got": "290/30",
+     "devCm": 0
     },
     {
      "kind": "valley",
@@ -1100,23 +1109,23 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:37Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:26Z"
   },
   {
    "id": "03-mansarda-stoglangiai",
    "name": "Namas su mansarda: stoglangiai, du stogo langai su iškyša ir frontonų langai",
    "type": "mansarda su stoglangiais ir frontonais",
-   "clicks": 155,
-   "sec": 290,
+   "clicks": 153,
+   "sec": 312,
    "total": 47,
-   "ok": 47,
-   "netikslu": 0,
+   "ok": 44,
+   "netikslu": 3,
    "neimanoma": 0,
    "nebandyta": 0,
    "neimanomiKambariai": 0,
-   "atitikimasProc": 100,
-   "balasSuBauda": 100,
+   "atitikimasProc": 94,
+   "balasSuBauda": 94,
    "offset": [
     50,
     50
@@ -1464,7 +1473,7 @@
     {
      "kind": "window",
      "id": "o19",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       0,
       200
@@ -1472,12 +1481,14 @@
      "devCm": 0,
      "want": "double 150×150/85",
      "got": "double 150×150/85",
-     "typeOk": true
+     "typeOk": true,
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 100 %, viduje 0 %, virš stogo 0 %"
     },
     {
      "kind": "window",
      "id": "o20",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       1100,
       200
@@ -1485,12 +1496,14 @@
      "devCm": 0,
      "want": "double 150×150/85",
      "got": "double 150×150/85",
-     "typeOk": true
+     "typeOk": true,
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 100 %, viduje 0 %, virš stogo 0 %"
     },
     {
      "kind": "window",
      "id": "o21",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       0,
       725
@@ -1498,7 +1511,9 @@
      "devCm": 0,
      "want": "tall 120×230/0",
      "got": "tall 120×230/0",
-     "typeOk": true
+     "typeOk": true,
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 100 %, viduje 0 %, virš stogo 0 %"
     },
     {
      "kind": "window",
@@ -1605,36 +1620,38 @@
      "id": "L0",
      "status": "ok",
      "want": "280/30",
-     "got": "280/30"
+     "got": "280/30",
+     "devCm": 0
     },
     {
      "kind": "level",
      "id": "L1",
      "status": "ok",
      "want": "260/30",
-     "got": "260/30"
+     "got": "260/30",
+     "devCm": 0
     }
    ],
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:38Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:28Z"
   },
   {
    "id": "04-antra-sviesa",
    "name": "Dviaukštis su antra šviesa: dvigubo aukščio svetainė, galerija ir 5,6 m aukščio vitrina",
    "type": "antra šviesa",
    "clicks": 125,
-   "sec": 256,
+   "sec": 279,
    "total": 45,
-   "ok": 43,
-   "netikslu": 0,
+   "ok": 42,
+   "netikslu": 1,
    "neimanoma": 0,
    "nebandyta": 2,
    "neimanomiKambariai": 0,
-   "atitikimasProc": 96,
-   "balasSuBauda": 96,
+   "atitikimasProc": 93,
+   "balasSuBauda": 93,
    "offset": [
     0,
     30
@@ -1849,7 +1866,7 @@
     {
      "kind": "window",
      "id": "o14",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       350,
       0
@@ -1858,7 +1875,9 @@
      "want": "vitrina 400×560/0",
      "got": "vitrina 400×560/0",
      "typeOk": true,
-     "note": "vitrina per du aukštus"
+     "note": "vitrina per du aukštus",
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 40 %, viduje 40 %, virš stogo 0 %"
     },
     {
      "kind": "window",
@@ -2091,14 +2110,16 @@
      "id": "L0",
      "status": "ok",
      "want": "280/30",
-     "got": "280/30"
+     "got": "280/30",
+     "devCm": 0
     },
     {
      "kind": "level",
      "id": "L1",
      "status": "ok",
      "want": "280/30",
-     "got": "280/30"
+     "got": "280/30",
+     "devCm": 0
     },
     {
      "kind": "gallery",
@@ -2118,15 +2139,15 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:37Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:29Z"
   },
   {
    "id": "05-ketursl-priestatas",
    "name": "Vienaaukštis keturšlaitis su žemesniu dvigubo garažo priestatu ir prieangiu ant kolonų",
    "type": "keturšlaitis su priestatu",
-   "clicks": 132,
-   "sec": 234,
+   "clicks": 131,
+   "sec": 298,
    "total": 42,
    "ok": 42,
    "netikslu": 0,
@@ -2593,29 +2614,30 @@
      "id": "L0",
      "status": "ok",
      "want": "280/30",
-     "got": "280/30"
+     "got": "280/30",
+     "devCm": 0
     }
    ],
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:43Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:32Z"
   },
   {
    "id": "06-plokscias-konsoles",
    "name": "Modernus dviaukštis plokščiu stogu: 2 a. konsolė 2,5 m, kampiniai langai, stogo terasa",
    "type": "plokščias moderniškas su konsolėmis",
-   "clicks": 154,
-   "sec": 269,
+   "clicks": 152,
+   "sec": 327,
    "total": 48,
-   "ok": 48,
-   "netikslu": 0,
+   "ok": 46,
+   "netikslu": 2,
    "neimanoma": 0,
    "nebandyta": 0,
    "neimanomiKambariai": 0,
-   "atitikimasProc": 100,
-   "balasSuBauda": 100,
+   "atitikimasProc": 96,
+   "balasSuBauda": 96,
    "offset": [
     130,
     -150
@@ -2823,7 +2845,7 @@
     {
      "kind": "door",
      "id": "o7",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       1000,
       1300
@@ -2831,7 +2853,9 @@
      "devCm": 0,
      "want": "garage 300×210/0",
      "got": "garage 300×210/0",
-     "typeOk": true
+     "typeOk": true,
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 36 %, viduje 0 %, virš stogo 0 %"
     },
     {
      "kind": "window",
@@ -3108,10 +3132,11 @@
     {
      "kind": "corner-window",
      "id": "f2",
-     "status": "ok",
-     "want": "-×- @undefined,undefined a.0",
+     "status": "netikslu",
+     "want": "400×- @0,0 a.0",
      "got": "240×14 @1100,1320 a.0 (bekraste-jungtis)",
-     "devCm": 0
+     "devCm": 1320,
+     "why": "pridėjus nėra laukų pločiui / gyliui / vietai – tik pusė ir variantas"
     },
     {
      "kind": "roof-terrace",
@@ -3126,14 +3151,16 @@
      "id": "L0",
      "status": "ok",
      "want": "300/30",
-     "got": "300/30"
+     "got": "300/30",
+     "devCm": 0
     },
     {
      "kind": "level",
      "id": "L1",
      "status": "ok",
      "want": "290/30",
-     "got": "290/30"
+     "got": "290/30",
+     "devCm": 0
     }
    ],
    "driverErrors": [],
@@ -3143,15 +3170,15 @@
     "„Vonia“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m).",
     "„Vonia 2“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m)."
    ],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:41Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:31Z"
   },
   {
    "id": "07-sublokuotas",
    "name": "Sublokuotas namas (kraštinis): 6,3 × 11 m, bendra siena su kaimynu, 2 aukštai ir terasa ant garažo",
    "type": "sublokuotas",
    "clicks": 113,
-   "sec": 213,
+   "sec": 260,
    "total": 37,
    "ok": 36,
    "netikslu": 0,
@@ -3531,14 +3558,16 @@
      "id": "L0",
      "status": "ok",
      "want": "270/30",
-     "got": "270/30"
+     "got": "270/30",
+     "devCm": 0
     },
     {
      "kind": "level",
      "id": "L1",
      "status": "ok",
      "want": "270/30",
-     "got": "270/30"
+     "got": "270/30",
+     "devCm": 0
     },
     {
      "kind": "neighbor-volume",
@@ -3551,23 +3580,23 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:41Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:32Z"
   },
   {
    "id": "08-slaitas-cokolis",
    "name": "Namas šlaite: cokolinis aukštas su išėjimu į kiemą apačioje, įėjimas iš viršaus",
    "type": "namas šlaite su cokoliu",
    "clicks": 134,
-   "sec": 344,
+   "sec": 388,
    "total": 45,
-   "ok": 40,
+   "ok": 42,
    "netikslu": 0,
-   "neimanoma": 2,
+   "neimanoma": 0,
    "nebandyta": 3,
    "neimanomiKambariai": 0,
-   "atitikimasProc": 89,
-   "balasSuBauda": 89,
+   "atitikimasProc": 93,
+   "balasSuBauda": 93,
    "offset": [
     -50,
     50
@@ -3966,22 +3995,29 @@
     {
      "kind": "window",
      "id": "o22",
-     "status": "neimanoma",
+     "status": "ok",
      "at": [
       0,
       700
      ],
-     "why": "anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis, rūsio išėjimo kiem"
+     "devCm": 0,
+     "want": "double 150×150/85",
+     "got": "double 150×150/85",
+     "typeOk": true,
+     "note": "šoninis langas, žemė čia −200"
     },
     {
      "kind": "window",
      "id": "o23",
-     "status": "neimanoma",
+     "status": "ok",
      "at": [
       1300,
       700
      ],
-     "why": "anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis, rūsio išėjimo kiem"
+     "devCm": 0,
+     "want": "double 150×150/85",
+     "got": "double 150×150/85",
+     "typeOk": true
     },
     {
      "kind": "stairs",
@@ -4015,14 +4051,16 @@
      "id": "L-1",
      "status": "ok",
      "want": "260/30",
-     "got": "260/30"
+     "got": "260/30",
+     "devCm": 0
     },
     {
      "kind": "level",
      "id": "L0",
      "status": "ok",
      "want": "280/30",
-     "got": "280/30"
+     "got": "280/30",
+     "devCm": 0
     },
     {
      "kind": "retaining-wall",
@@ -4051,23 +4089,23 @@
    ],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:43Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:36Z"
   },
   {
    "id": "09-medinis-verandos",
    "name": "Senas medinis namas: įstiklinta veranda priekyje, atvira veranda šone, pusvalminis stogas, palėpė",
    "type": "senas medinis su verandomis",
-   "clicks": 174,
-   "sec": 283,
+   "clicks": 173,
+   "sec": 280,
    "total": 40,
-   "ok": 37,
-   "netikslu": 0,
+   "ok": 35,
+   "netikslu": 2,
    "neimanoma": 0,
    "nebandyta": 3,
    "neimanomiKambariai": 0,
-   "atitikimasProc": 93,
-   "balasSuBauda": 93,
+   "atitikimasProc": 88,
+   "balasSuBauda": 88,
    "offset": [
     100,
     30
@@ -4364,7 +4402,7 @@
     {
      "kind": "window",
      "id": "o19",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       0,
       375
@@ -4372,12 +4410,14 @@
      "devCm": 0,
      "want": "single 80×80/60",
      "got": "single 80×80/60",
-     "typeOk": true
+     "typeOk": true,
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 0 %, viduje 60 %, virš stogo 100 %"
     },
     {
      "kind": "window",
      "id": "o20",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       800,
       375
@@ -4385,7 +4425,9 @@
      "devCm": 0,
      "want": "single 80×80/60",
      "got": "single 80×80/60",
-     "typeOk": true
+     "typeOk": true,
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 40 %, viduje 60 %, virš stogo 100 %"
     },
     {
      "kind": "stairs",
@@ -4463,14 +4505,16 @@
      "id": "L0",
      "status": "ok",
      "want": "250/25",
-     "got": "250/25"
+     "got": "250/25",
+     "devCm": 0
     },
     {
      "kind": "level",
      "id": "L1",
      "status": "ok",
      "want": "230/25",
-     "got": "230/25"
+     "got": "230/25",
+     "devCm": 0
     },
     {
      "kind": "stove",
@@ -4490,15 +4534,15 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:47Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:37Z"
   },
   {
    "id": "10-dvibutis",
    "name": "Dvibutis namas: du veidrodiniai 2 a. butai su atskirais įėjimais, laiptais ir garažais",
    "type": "dvibutis",
-   "clicks": 198,
-   "sec": 501,
+   "clicks": 197,
+   "sec": 465,
    "total": 72,
    "ok": 72,
    "netikslu": 0,
@@ -5278,28 +5322,30 @@
      "id": "L0",
      "status": "ok",
      "want": "280/30",
-     "got": "280/30"
+     "got": "280/30",
+     "devCm": 0
     },
     {
      "kind": "level",
      "id": "L1",
      "status": "ok",
      "want": "270/30",
-     "got": "270/30"
+     "got": "270/30",
+     "devCm": 0
     }
    ],
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:49Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:39Z"
   },
   {
    "id": "11-T-erkeris-balkonas",
    "name": "T formos dviaukštis: trapecinis erkeris per abu aukštus, balkonas ant kolonų virš įėjimo",
    "type": "T planas su erkeriu ir balkonu",
-   "clicks": 161,
-   "sec": 250,
+   "clicks": 160,
+   "sec": 267,
    "total": 43,
    "ok": 42,
    "netikslu": 0,
@@ -5768,14 +5814,16 @@
      "id": "L0",
      "status": "ok",
      "want": "290/30",
-     "got": "290/30"
+     "got": "290/30",
+     "devCm": 0
     },
     {
      "kind": "level",
      "id": "L1",
      "status": "ok",
      "want": "280/30",
-     "got": "280/30"
+     "got": "280/30",
+     "devCm": 0
     },
     {
      "kind": "valley",
@@ -5788,15 +5836,15 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:46Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:37Z"
   },
   {
    "id": "12-U-atriumas",
    "name": "U formos vienaaukštis aplink vidinį kiemą: įstiklinta galerija, aukštesnė svetainė (3,6 m)",
    "type": "U planas su vidiniu kiemu",
    "clicks": 133,
-   "sec": 239,
+   "sec": 212,
    "total": 42,
    "ok": 38,
    "netikslu": 0,
@@ -6251,7 +6299,8 @@
      "id": "L0",
      "status": "ok",
      "want": "270/30",
-     "got": "270/30"
+     "got": "270/30",
+     "devCm": 0
     },
     {
      "kind": "glass-wall",
@@ -6271,23 +6320,23 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:47Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:39Z"
   },
   {
    "id": "13-bokstelis-apvali",
    "name": "Dviaukštis su apvaliu laiptų bokšteliu kampe ir pusapvaliu erkeriu svetainėje",
    "type": "apvalios sienos ir bokštelis",
    "clicks": 153,
-   "sec": 399,
-   "total": 35,
+   "sec": 304,
+   "total": 36,
    "ok": 32,
-   "netikslu": 1,
+   "netikslu": 2,
    "neimanoma": 0,
    "nebandyta": 2,
    "neimanomiKambariai": 0,
-   "atitikimasProc": 91,
-   "balasSuBauda": 91,
+   "atitikimasProc": 89,
+   "balasSuBauda": 89,
    "offset": [
     -130,
     510
@@ -6632,14 +6681,24 @@
      "id": "L0",
      "status": "ok",
      "want": "290/30",
-     "got": "290/30"
+     "got": "290/30",
+     "devCm": 0
     },
     {
      "kind": "level",
      "id": "L1",
      "status": "ok",
      "want": "280/30",
-     "got": "280/30"
+     "got": "280/30",
+     "devCm": 0
+    },
+    {
+     "kind": "roof-coverage",
+     "id": "L0",
+     "status": "netikslu",
+     "want": "hip stogas virš viso namo",
+     "got": "6.1 m² 1 aukšto lieka po plokščiu stogu (membrana)",
+     "why": "šlaitinis stogas dedamas tik virš viršutinio aukšto kambarių kontūro; kur viršutinis aukštas siauresnis už namą – plokščias stogas"
     },
     {
      "kind": "curved-windows",
@@ -6661,23 +6720,23 @@
    ],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:54Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:42Z"
   },
   {
    "id": "14-mansardinis-rusio-garazas",
    "name": "Namas su laužtiniu mansardiniu stogu ir garažu rūsyje (nuovaža 15 %)",
    "type": "mansardinis stogas ir garažas rūsyje",
-   "clicks": 163,
-   "sec": 314,
+   "clicks": 152,
+   "sec": 223,
    "total": 50,
-   "ok": 44,
-   "netikslu": 1,
+   "ok": 42,
+   "netikslu": 3,
    "neimanoma": 1,
    "nebandyta": 4,
    "neimanomiKambariai": 0,
-   "atitikimasProc": 88,
-   "balasSuBauda": 88,
+   "atitikimasProc": 84,
+   "balasSuBauda": 84,
    "offset": [
     100,
     50
@@ -6802,7 +6861,7 @@
     {
      "kind": "door",
      "id": "o6",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       200,
       900
@@ -6811,7 +6870,9 @@
      "want": "ext-classic 100×210/0",
      "got": "ext-classic 100×210/0",
      "typeOk": true,
-     "note": "įėjimas: lauko laiptai 7 pakopos (cokolis 120)"
+     "note": "įėjimas: lauko laiptai 7 pakopos (cokolis 120)",
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 40 %, viduje 0 %, virš stogo 0 %"
     },
     {
      "kind": "door",
@@ -6868,7 +6929,7 @@
     {
      "kind": "window",
      "id": "o15",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       300,
       0
@@ -6876,7 +6937,9 @@
      "devCm": 0,
      "want": "triple 240×150/85",
      "got": "triple 240×150/85",
-     "typeOk": true
+     "typeOk": true,
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 40 %, viduje 0 %, virš stogo 0 %"
     },
     {
      "kind": "window",
@@ -7115,8 +7178,8 @@
      "id": "main",
      "status": "netikslu",
      "want": "mansard 70° karnizas 40 kraigas x",
-     "got": "mansard 60° karnizas 40 kraigas x",
-     "note": "mansardos variantų valdiklio nepasiekiau: pažymėta null, valdiklis nėra",
+     "got": "mansard 75° karnizas 40 kraigas x",
+     "note": "mansardos variantas: apatinis 75°, viršutinis 25° (norėta 70° / 25°); laisvų nuolydžio laukų nėra – tik 12 variantų",
      "why": "nuolydžio ribos: Nuolydis, °: slankiklis leidžia tik 30–60, norėta 70"
     },
     {
@@ -7124,27 +7187,27 @@
      "id": "f5",
      "status": "ok",
      "want": "150×140 @250,0",
-     "got": "150×0 @250,30 dormer",
+     "got": "150 @250,0 dormer-gable-150",
      "devCm": 0,
-     "preset": "dormer-gable-150"
+     "via": "Išorės skydelio tikslūs laukai (pažymėjus stogą 3D)"
     },
     {
      "kind": "dormer",
      "id": "f6",
      "status": "ok",
      "want": "150×140 @750,0",
-     "got": "150×0 @750,30 dormer",
+     "got": "150 @750,0 dormer-gable-150",
      "devCm": 0,
-     "preset": "dormer-gable-150"
+     "via": "Išorės skydelio tikslūs laukai (pažymėjus stogą 3D)"
     },
     {
      "kind": "dormer",
      "id": "f7",
      "status": "ok",
      "want": "150×140 @825,900",
-     "got": "150×0 @825,900 dormer",
+     "got": "150 @825,900 dormer-gable-150",
      "devCm": 0,
-     "preset": "dormer-gable-150"
+     "via": "Išorės skydelio tikslūs laukai (pažymėjus stogą 3D)"
     },
     {
      "kind": "level",
@@ -7204,23 +7267,23 @@
    ],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:55Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:43Z"
   },
   {
    "id": "15-barnhouse-antresole",
    "name": "Barnhouse 6 × 18 m: atvira erdvė iki kraigo, miegamoji antresolė, įstiklintas frontonas",
    "type": "barnhouse su antresole",
    "clicks": 118,
-   "sec": 237,
+   "sec": 167,
    "total": 30,
-   "ok": 26,
-   "netikslu": 1,
+   "ok": 24,
+   "netikslu": 3,
    "neimanoma": 1,
    "nebandyta": 2,
    "neimanomiKambariai": 0,
-   "atitikimasProc": 87,
-   "balasSuBauda": 87,
+   "atitikimasProc": 80,
+   "balasSuBauda": 80,
    "offset": [
     450,
     -300
@@ -7337,7 +7400,7 @@
     {
      "kind": "window",
      "id": "o5",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       300,
       0
@@ -7345,7 +7408,9 @@
      "devCm": 0,
      "want": "vitrina 500×250/0",
      "got": "vitrina 500×250/0",
-     "typeOk": true
+     "typeOk": true,
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 68 %, viduje 0 %, virš stogo 32 %"
     },
     {
      "kind": "window",
@@ -7389,7 +7454,7 @@
     {
      "kind": "window",
      "id": "o9",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       300,
       1800
@@ -7397,7 +7462,9 @@
      "devCm": 0,
      "want": "double 150×150/85",
      "got": "double 150×150/85",
-     "typeOk": true
+     "typeOk": true,
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 100 %, viduje 0 %, virš stogo 0 %"
     },
     {
      "kind": "window",
@@ -7496,14 +7563,16 @@
      "id": "L0",
      "status": "ok",
      "want": "280/25",
-     "got": "280/25"
+     "got": "280/25",
+     "devCm": 0
     },
     {
      "kind": "level",
      "id": "L1",
      "status": "ok",
      "want": "250/25",
-     "got": "250/25"
+     "got": "250/25",
+     "devCm": 0
     },
     {
      "kind": "gallery",
@@ -7530,15 +7599,15 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:50Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:40Z"
   },
   {
    "id": "16-miesto-3a",
    "name": "Trijų aukštų miesto namas tarp kaimynų: 5,4 × 12 m, stogo terasa, iškištas erkeris 2–3 a.",
    "type": "vidurinis blokuotas 3 aukštų",
-   "clicks": 137,
-   "sec": 285,
+   "clicks": 140,
+   "sec": 200,
    "total": 41,
    "ok": 39,
    "netikslu": 1,
@@ -7777,7 +7846,7 @@
     {
      "kind": "door",
      "id": "o9",
-     "status": "ok",
+     "status": "netikslu",
      "at": [
       150,
       550
@@ -7785,7 +7854,9 @@
      "devCm": 0,
      "want": "int-flat 70×210/0",
      "got": "int-flat 70×210/0",
-     "typeOk": true
+     "typeOk": true,
+     "hidden": true,
+     "why": "plane tiksli, bet 3D vaizde uždengta lauke 36 %, viduje 16 %, virš stogo 0 %"
     },
     {
      "kind": "window",
@@ -7922,11 +7993,11 @@
     {
      "kind": "bay",
      "id": "f3",
-     "status": "netikslu",
-     "want": "340×80 @270,0 a.1",
-     "got": "240×80 @270,-20 a.0 (staciakampis)",
-     "devCm": 999,
-     "why": "pridėjus nėra laukų pločiui / gyliui / vietai – tik pusė ir variantas"
+     "status": "ok",
+     "want": "340×80 @270,0 a.1 box",
+     "got": "340×80 @270,-20 a.1 (staciakampis)",
+     "devCm": 0,
+     "via": "Išorės skydelio tikslūs laukai (pažymėjus stogą 3D)"
     },
     {
      "kind": "roof-terrace",
@@ -7940,21 +8011,24 @@
      "id": "L0",
      "status": "ok",
      "want": "270/30",
-     "got": "270/30"
+     "got": "270/30",
+     "devCm": 0
     },
     {
      "kind": "level",
      "id": "L1",
      "status": "ok",
      "want": "280/30",
-     "got": "280/30"
+     "got": "280/30",
+     "devCm": 0
     },
     {
      "kind": "level",
      "id": "L2",
      "status": "ok",
      "want": "270/30",
-     "got": "270/30"
+     "got": "270/30",
+     "devCm": 0
     },
     {
      "kind": "roof-access",
@@ -7967,15 +8041,15 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:52Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:43Z"
   },
   {
    "id": "17-Z-vienslaiciai",
    "name": "Z formos vienaaukštis iš trijų tūrių: priešingų krypčių vienšlaičiai stogai, viršutinių langų juosta",
    "type": "Z planas su vienšlaičiais stogais",
    "clicks": 123,
-   "sec": 219,
+   "sec": 189,
    "total": 37,
    "ok": 34,
    "netikslu": 0,
@@ -8383,15 +8457,15 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:58Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:45Z"
   },
   {
    "id": "18-A-formos",
    "name": "A formos namelis: stogas nuo žemės iki kraigo (60°), miegamoji antresolė, balkonas frontone",
    "type": "A formos namas",
    "clicks": 95,
-   "sec": 149,
+   "sec": 179,
    "total": 24,
    "ok": 20,
    "netikslu": 1,
@@ -8646,15 +8720,15 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:57Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:21Z"
   },
   {
    "id": "19-ziemos-sodas-astuonkampis",
    "name": "Vienaaukštis su aštuonkampiu valgomuoju, žiemos sodu ir stogine dviem automobiliams",
    "type": "žiemos sodas ir daugiakampiai kambariai",
-   "clicks": 133,
-   "sec": 253,
+   "clicks": 132,
+   "sec": 186,
    "total": 35,
    "ok": 35,
    "netikslu": 0,
@@ -9054,23 +9128,23 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:54Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:43Z"
   },
   {
    "id": "20-murinis-priestatai",
    "name": "Senas mūrinis namas su vėlesniais priestatais: pusrūsis, aukštas cokolis, lauko laiptai, skirtingi lubų aukščiai",
    "type": "senas mūrinis su priestatais",
-   "clicks": 182,
-   "sec": 336,
+   "clicks": 188,
+   "sec": 390,
    "total": 59,
-   "ok": 52,
-   "netikslu": 1,
-   "neimanoma": 3,
+   "ok": 56,
+   "netikslu": 0,
+   "neimanoma": 0,
    "nebandyta": 3,
    "neimanomiKambariai": 0,
-   "atitikimasProc": 88,
-   "balasSuBauda": 88,
+   "atitikimasProc": 95,
+   "balasSuBauda": 95,
    "offset": [
     0,
     -20
@@ -9502,6 +9576,20 @@
     },
     {
      "kind": "door",
+     "id": "o27",
+     "status": "ok",
+     "at": [
+      450,
+      0
+     ],
+     "devCm": 0,
+     "want": "ext-glass 160×230/0",
+     "got": "ext-glass 160×230/0",
+     "typeOk": true,
+     "note": "durys į balkoną"
+    },
+    {
+     "kind": "door",
      "id": "o10",
      "status": "ok",
      "at": [
@@ -9529,32 +9617,42 @@
     {
      "kind": "window",
      "id": "o22",
-     "status": "neimanoma",
+     "status": "ok",
      "at": [
       250,
       0
      ],
-     "why": "anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis, rūsio išėjimo kiem"
+     "devCm": 0,
+     "want": "single 80×40/170",
+     "got": "single 80×40/170",
+     "typeOk": true,
+     "note": "pusrūsio langelis virš žemės"
     },
     {
      "kind": "window",
      "id": "o23",
-     "status": "neimanoma",
+     "status": "ok",
      "at": [
       700,
       0
      ],
-     "why": "anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis, rūsio išėjimo kiem"
+     "devCm": 0,
+     "want": "single 80×40/170",
+     "got": "single 80×40/170",
+     "typeOk": true
     },
     {
      "kind": "window",
      "id": "o24",
-     "status": "neimanoma",
+     "status": "ok",
      "at": [
       0,
       625
      ],
-     "why": "anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis, rūsio išėjimo kiem"
+     "devCm": 0,
+     "want": "single 80×40/170",
+     "got": "single 80×40/170",
+     "typeOk": true
     },
     {
      "kind": "stairs",
@@ -9655,14 +9753,6 @@
      "devCm": 0
     },
     {
-     "kind": "extra-opening",
-     "id": "oszl299n",
-     "status": "netikslu",
-     "want": "specifikacijoje nėra",
-     "got": "neprašyta anga 1 a.: door 160×230 @450,0 (auto: balcony)",
-     "why": "programa pridėjo pati (name yra balkonas – galbūt balkono durys)"
-    },
-    {
      "kind": "high-plinth",
      "id": "f2",
      "status": "nebandyta",
@@ -9682,8 +9772,8 @@
    ],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:57Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:25Z"
   },
   {
    "id": "21-trobele-priestatai",
@@ -10956,8 +11046,8 @@
    "id": "23-kampai-30-60",
    "name": "Vienaaukštis su 30° įstriža siena per 6 m, trikampiu žiemos sodu (60°) ir taisyklingu šešiakampiu valgomuoju",
    "type": "nestandartiniai kampai 30°/60°",
-   "clicks": 142,
-   "sec": 215,
+   "clicks": 141,
+   "sec": 197,
    "total": 35,
    "ok": 35,
    "netikslu": 0,
@@ -11345,10 +11435,8 @@
      "kind": "roof",
      "id": "main",
      "status": "ok",
-     "ridgeLines": "(989,207)–(989,209) (991,200)–(991,202) (991,202)–(989,207) ridge=across",
      "want": "hip 30° karnizas 50 kraigas x",
-     "got": "hip 30° karnizas 50 kraigas kitas",
-     "note": "kraigo kryptis nematuota: modelyje tik trumpos sandūrų atkarpos (sudėtingas stogas); 3D kadre stogas atitinka"
+     "got": "hip 30° karnizas 50 kraigas x"
     },
     {
      "kind": "roof-part",
@@ -11376,8 +11464,8 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:57Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:46Z"
   },
   {
    "id": "24-laiptu-rusys",
@@ -15695,7 +15783,7 @@
    "name": "Senas namas su labai mažomis patalpomis: WC 80 × 110, podėlis 60 × 110, tambūras 110 × 110, 70 cm pločio 9 m koridorius",
    "type": "labai mažos ir siauros patalpos",
    "clicks": 108,
-   "sec": 207,
+   "sec": 232,
    "total": 36,
    "ok": 33,
    "netikslu": 1,
@@ -16106,7 +16194,8 @@
      "id": "L0",
      "status": "ok",
      "want": "250/25",
-     "got": "250/25"
+     "got": "250/25",
+     "devCm": 0
     }
    ],
    "driverErrors": [],
@@ -16115,8 +16204,8 @@
     "„Prieškambaris“ labai mažas – 1,2 m². Mažiausias kambarys – 2 m².",
     "„Vonia“ labai mažas – 1,7 m². Mažiausias kambarys – 2 m²."
    ],
-   "app": "baa43be8",
-   "at": "2026-12-23T21:38Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:22Z"
   },
   {
    "id": "32-didziosios-erdves",
@@ -17476,7 +17565,7 @@
    "name": "Ribiniai kambariai: 24 m koridorius, 55 cm pločio sandėliukas, 9 × 1 m sandėlis, 10° smailus trikampis, 12 kampų kambarys, 2 a. kambarys ant kolonų, rūsys po kiemu",
    "type": "ribinės kambarių proporcijos ir padėtys",
    "clicks": 146,
-   "sec": 309,
+   "sec": 280,
    "total": 35,
    "ok": 29,
    "netikslu": 2,
@@ -17879,8 +17968,8 @@
    "apsaugos": [
     "„Miegamasis 2“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m)."
    ],
-   "app": "baa43be8",
-   "at": "2026-12-23T22:02Z"
+   "app": "985cd6db",
+   "at": "2026-12-23T22:23Z"
   }
  ]
 }

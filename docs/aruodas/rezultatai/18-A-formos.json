@@ -346,6 +346,7 @@
   "roofFromFloor": true
  },
  "kneeErr": "pastogės jungiklio nėra (stogo tipas?)",
+ "exposed": [],
  "project": {
   "rooms": 6,
   "openings": 9,
@@ -384,14 +385,14 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "r99sjo1z",
-  "r2": "rbsmnx70",
-  "r3": "ra9g8966",
-  "r4": "rwwmorvp",
-  "r5": "rmb572k1",
-  "r6": "r5ub6a37"
+  "r1": "r3342bla",
+  "r2": "r49emj5o",
+  "r3": "rtlxierz",
+  "r4": "r933lj0n",
+  "r5": "ro09otoi",
+  "r6": "r2c9hakn"
  },
- "sec": 149,
- "app": "baa43be8",
- "at": "2026-12-23T21:57Z"
+ "sec": 179,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:21Z"
 }

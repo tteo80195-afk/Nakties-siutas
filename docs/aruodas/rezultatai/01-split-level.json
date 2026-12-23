@@ -2,7 +2,7 @@
  "id": "01-split-level",
  "name": "Pusės aukšto lygių namas (split-level) su garažu apatiniame pusaukštyje",
  "type": "split-level",
- "clicks": 167,
+ "clicks": 169,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -154,23 +154,25 @@
   "148. Padėti laiptus",
   "149. Pasukti laiptus 90°",
   "150. Pasukti laiptus 90°",
-  "151. Laiptų ilgis, cm = 190",
-  "152. Laiptų aukštis (pakilimas), cm = 140",
-  "153. Laiptų pradžia nuo aukšto grindų, cm = -140",
-  "154. Esc",
-  "155. Aukštas 1",
-  "156. Įrankis: Laiptai",
-  "157. Laiptų tipas: stairs-straight",
-  "158. Padėti laiptus",
-  "159. Laiptų ilgis, cm = 230",
-  "160. Laiptų aukštis (pakilimas), cm = 170",
-  "161. Laiptų pradžia nuo aukšto grindų, cm = -170",
-  "162. Esc",
-  "163. Zona: Išorė",
-  "164. Skirtukas: Stogas",
-  "165. Nuolydis, ° = 25",
-  "166. Pridėti atskirą stogą",
-  "167. Zona: Planas"
+  "151. Pasukti laiptus 90°",
+  "152. Pasukti laiptus 90°",
+  "153. Laiptų ilgis, cm = 190",
+  "154. Laiptų aukštis (pakilimas), cm = 140",
+  "155. Laiptų pradžia nuo aukšto grindų, cm = -140",
+  "156. Esc",
+  "157. Aukštas 1",
+  "158. Įrankis: Laiptai",
+  "159. Laiptų tipas: stairs-straight",
+  "160. Padėti laiptus",
+  "161. Laiptų ilgis, cm = 230",
+  "162. Laiptų aukštis (pakilimas), cm = 170",
+  "163. Laiptų pradžia nuo aukšto grindų, cm = -170",
+  "164. Esc",
+  "165. Zona: Išorė",
+  "166. Skirtukas: Stogas",
+  "167. Nuolydis, ° = 25",
+  "168. Pridėti atskirą stogą",
+  "169. Zona: Planas"
  ],
  "items": [
   {
@@ -789,12 +791,12 @@
   {
    "kind": "stairs",
    "id": "s2",
-   "status": "ok",
+   "status": "netikslu",
    "cat": "stairs-straight",
-   "got": "stairs-straight 100×190 rot 180",
+   "got": "stairs-straight 100×190 rot 90",
    "want": "100×190 rot 180 (pakilimas -140 cm)",
    "devCm": 0,
-   "rotOk": true,
+   "rotOk": false,
    "note": "Laiptai kerta sieną ar kitą patalpą – palikti ten, kur spustelėjote. Jei tai ne pusaukščio laiptai pro angą, perkelkite juos į erdvesnę vietą arba rinkitės L ar"
   },
   {
@@ -842,14 +844,16 @@
    "id": "L0",
    "status": "ok",
    "want": "280/30",
-   "got": "280/30"
+   "got": "280/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "260/30",
-   "got": "260/30"
+   "got": "260/30",
+   "devCm": 0
   },
   {
    "kind": "extra-level",
@@ -875,6 +879,7 @@
   "d": 2400
  },
  "scale": 0.21761904761904763,
+ "exposed": [],
  "project": {
   "rooms": 15,
   "openings": 22,
@@ -912,22 +917,23 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rjrus4ne",
-  "r2": "rkdkjqqd",
-  "r3": "rpvralrz",
-  "r4": "rmbm5bwx",
-  "r5": "rp2iojgh",
-  "r6": "r4wlkd0q",
-  "r7": "rfts597s",
-  "r8": "rh5km3uk",
-  "r9": "rbi0l7eu",
-  "r10": "ra27lu4w",
-  "r11": "r5bd8bx3",
-  "r12": "r8eooev9",
-  "r13": "rhjwbzlg",
-  "r14": "r38gmaoz"
+  "r1": "rpuuw26m",
+  "r2": "r5pc7zpe",
+  "r3": "r9zmm0b2",
+  "r4": "rl2aei1d",
+  "r5": "rj889jru",
+  "r6": "r5qrmwoq",
+  "r7": "razzh0g9",
+  "r8": "rv7hlzti",
+  "r9": "r6sn99e1",
+  "r10": "rmr2l5i9",
+  "r11": "rb7nueff",
+  "r12": "ro8s9m6s",
+  "r13": "rwrifi31",
+  "r14": "rqijzk1t"
  },
- "sec": 333,
- "app": "baa43be8",
- "at": "2026-12-23T21:39Z"
+ "projectBytes": 8791,
+ "sec": 385,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:28Z"
 }

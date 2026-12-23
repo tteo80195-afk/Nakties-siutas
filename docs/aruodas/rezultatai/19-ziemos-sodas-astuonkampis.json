@@ -2,7 +2,7 @@
  "id": "19-ziemos-sodas-astuonkampis",
  "name": "Vienaaukštis su aštuonkampiu valgomuoju, žiemos sodu ir stogine dviem automobiliams",
  "type": "žiemos sodas ir daugiakampiai kambariai",
- "clicks": 133,
+ "clicks": 132,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -130,13 +130,12 @@
   "124. Gylis, cm = 400",
   "125. conservatory: Pridėti",
   "126. Priestato tipas: carport",
-  "127. Išskleisti „Tikslūs matmenys ir vieta“",
-  "128. Vieta plane x, cm = 1650",
-  "129. Vieta plane y, cm = 730",
-  "130. Plotis, cm = 600",
-  "131. Gylis, cm = 600",
-  "132. carport: Pridėti",
-  "133. Zona: Planas"
+  "127. Vieta plane x, cm = 1650",
+  "128. Vieta plane y, cm = 730",
+  "129. Plotis, cm = 600",
+  "130. Gylis, cm = 600",
+  "131. carport: Pridėti",
+  "132. Zona: Planas"
  ],
  "items": [
   {
@@ -535,6 +534,7 @@
   "d": 2400
  },
  "scale": 0.2285,
+ "exposed": [],
  "project": {
   "rooms": 9,
   "openings": 20,
@@ -577,17 +577,18 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "r7wy830w",
-  "r2": "rppj2e1r",
-  "r3": "rnzksp0s",
-  "r4": "rzhnr7tf",
-  "r5": "rmjwqjq0",
-  "r6": "r438kf0t",
-  "r7": "rcaj48lq",
-  "r8": "rcqb7871",
-  "r9": "retf7khk"
+  "r1": "rqsrmbsx",
+  "r2": "rqd69tbs",
+  "r3": "rz8lzehe",
+  "r4": "rkidf4xt",
+  "r5": "rjuf9oik",
+  "r6": "r5n6miya",
+  "r7": "rx0phy6y",
+  "r8": "rlzzpbld",
+  "r9": "rga4yo70"
  },
- "sec": 253,
- "app": "baa43be8",
- "at": "2026-12-23T21:54Z"
+ "projectBytes": 6970,
+ "sec": 186,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:43Z"
 }

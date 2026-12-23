@@ -2,6 +2,8 @@
 
 **Būsena 2026-12-23 22:15 UTC, programos kodas `naktis-cedreo` `baa43be8`** (programos failai tie patys kaip `0dfb638b` – P galutinis suliejimas 20:51). 36 namai (`docs/aruodas/namai/`) nukopijuoti per sąsają tikrais spustelėjimais ir laukų pildymu (`node tools/aruodas-kopija.js`); kiekvienam – plano kadras ir nuo 21:42 3D kadras (`docs/aruodas/kadrai/<id>.jpg`, `<id>-3d.jpg`).
 
+> **Tarpinis papildymas 22:47 UTC (kodas `985cd6db`, ratas dar vyksta – 21 iš 36 namų).** (1) **3D matomumas (← KRITIKA):** nukopijuotų namų projektai dabar įrašomi į `docs/aruodas/projektai/<id>.json`; ant jų paleidau KRITIKOS testą `tests/kritika-langai-matomi.js` (`node tools/aruodas-matomumas.js` → `matomumas.json`). Pirmuose 10 namų **15 iš 102 lauko langų ir durų 3D vaizde nematomi arba uždengti** (01 – 2, 02 – 1, 03 – 3, 04 – 1, 06 – 1, 09 – 2, 14 – 2, 15 – 2, 16 – 1); ataskaitoje tokia anga dabar „netiksli“, nors plane ji tiksli. (2) **P pataisos patvirtintos:** namas 08 (šlaitas) – 42 / 42, namas 20 – pusrūsio langai jau padedami (56 iš 57). (3) Name 14 mansardos variantas parenkamas (75° / 25° vietoj 70° / 25° – tik 12 variantų). (4) Name 06 kampinis langas per „Architektūra“ atsiranda kitame kampe (PR vietoj ŠV, 13 m) – ankstesnis „tikslu“ buvo mano nepalyginimas (← KRITIKA). Lentelė žemiau – 22:15 būsena.
+
 | Namai | Namų | Veiksmų | Elementų | Tikslūs (±10 cm) | Netikslūs | Neįmanomi | iš jų kambarių (×100) | Nebandyta | Be nė vienos klaidos |
 |---|---|---|---|---|---|---|---|---|---|
 | 01–20 (pirmieji sunkūs) | 20 | 2 869 | 874 | 824 (94 %) | 7 | 14 | 0 | 29 | 02, 03, 04, 05, 06, 07, 09, 10, 11, 19 |

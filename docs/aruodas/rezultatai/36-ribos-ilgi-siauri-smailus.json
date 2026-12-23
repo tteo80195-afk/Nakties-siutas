@@ -547,6 +547,7 @@
   "d": 2400
  },
  "scale": 0.15758620689655173,
+ "exposed": [],
  "project": {
   "rooms": 10,
   "openings": 17,
@@ -595,18 +596,18 @@
   ]
  },
  "idMap": {
-  "r2": "rhkttd2d",
-  "r3": "rysp4iyd",
-  "r4": "rr7b5n0k",
-  "r5": "rvkv2i3x",
-  "r6": "r9l990kr",
-  "r7": "rod1hf8c",
-  "r8": "rxc1gvyf",
-  "r9": "rft1npkk",
-  "r10": "rcmr50xo",
-  "r11": "rzjcm0zr"
+  "r2": "r7ewfdxu",
+  "r3": "re8fp8me",
+  "r4": "rzi28fiz",
+  "r5": "r471npxf",
+  "r6": "rkv35f65",
+  "r7": "r99nkn71",
+  "r8": "ray6cz39",
+  "r9": "rw882fr8",
+  "r10": "r3dy24d6",
+  "r11": "rfely1s7"
  },
- "sec": 309,
- "app": "baa43be8",
- "at": "2026-12-23T22:02Z"
+ "sec": 280,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:23Z"
 }

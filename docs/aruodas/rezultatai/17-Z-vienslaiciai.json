@@ -526,6 +526,7 @@
   "d": 2400
  },
  "scale": 0.19869565217391305,
+ "exposed": [],
  "project": {
   "rooms": 10,
   "openings": 19,
@@ -573,18 +574,19 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rksaw9zp",
-  "r2": "rwsmgmfw",
-  "r3": "rvshhmga",
-  "r4": "rwfzcxho",
-  "r5": "rxhms2gm",
-  "r6": "r5n8fxw0",
-  "r7": "rx5hv94f",
-  "r8": "rwijctqm",
-  "r9": "rapg5kap",
-  "r10": "r9c35z7m"
+  "r1": "ru4kxlja",
+  "r2": "rvjo0kan",
+  "r3": "r7ardm6z",
+  "r4": "r6itr7d9",
+  "r5": "r3jqcrz1",
+  "r6": "rfrkaxx7",
+  "r7": "r9qpfm25",
+  "r8": "r8opkzjx",
+  "r9": "rw5xxf89",
+  "r10": "r3972en0"
  },
- "sec": 219,
- "app": "baa43be8",
- "at": "2026-12-23T21:58Z"
+ "projectBytes": 6893,
+ "sec": 189,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:45Z"
 }

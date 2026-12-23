@@ -2,7 +2,7 @@
  "id": "09-medinis-verandos",
  "name": "Senas medinis namas: įstiklinta veranda priekyje, atvira veranda šone, pusvalminis stogas, palėpė",
  "type": "senas medinis su verandomis",
- "clicks": 174,
+ "clicks": 173,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -176,8 +176,7 @@
   "170. Architektūra (erkeris, balkonas…)",
   "171. veranda-glazed: pusė S",
   "172. veranda-glazed: Pridėti",
-  "173. Esc (uždaryti langą „Architektūra“ – pridėjus jis lieka atidarytas)",
-  "174. Zona: Planas"
+  "173. Zona: Planas"
  ],
  "items": [
   {
@@ -570,14 +569,16 @@
    "id": "L0",
    "status": "ok",
    "want": "250/25",
-   "got": "250/25"
+   "got": "250/25",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "230/25",
-   "got": "230/25"
+   "got": "230/25",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -593,6 +594,7 @@
   "d": 2400
  },
  "scale": 0.30466666666666664,
+ "exposed": [],
  "project": {
   "rooms": 8,
   "openings": 19,
@@ -649,16 +651,17 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rq4pmt8v",
-  "r2": "r09g73wg",
-  "r3": "r63ngzk6",
-  "r4": "rhhqn7g3",
-  "r5": "rwley57c",
-  "r6": "roiyprz7",
-  "r8": "ru9azdlt",
-  "r7": "ri0h8c1p"
+  "r1": "rlhm1vuy",
+  "r2": "rh6kgcu8",
+  "r3": "rrjqc2zh",
+  "r4": "r45teowz",
+  "r5": "rpb1aa16",
+  "r6": "r5agszlr",
+  "r8": "rs9u0297",
+  "r7": "rz5bbgxt"
  },
- "sec": 283,
- "app": "baa43be8",
- "at": "2026-12-23T21:47Z"
+ "projectBytes": 6545,
+ "sec": 280,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:37Z"
 }

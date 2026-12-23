@@ -2,7 +2,7 @@
  "id": "06-plokscias-konsoles",
  "name": "Modernus dviaukštis plokščiu stogu: 2 a. konsolė 2,5 m, kampiniai langai, stogo terasa",
  "type": "plokščias moderniškas su konsolėmis",
- "clicks": 154,
+ "clicks": 152,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -149,15 +149,13 @@
   "143. Stogo tipas: flat",
   "144. Pažymėti esamą atskirą stogą (sukurtas automatiškai)",
   "145. Atskiro stogo tipas: flat",
-  "146. Architektūra (erkeris, balkonas…)",
-  "147. corner-window: pusė N",
-  "148. corner-window: Pridėti",
-  "149. Esc (uždaryti langą „Architektūra“ – pridėjus jis lieka atidarytas)",
-  "150. Zona: Išorė",
-  "151. Esc",
-  "152. Skirtukas: Stogas",
-  "153. Atviros žemesnių aukštų dalys: Terasa ant stogo",
-  "154. Zona: Planas"
+  "146. Zona: Planas (atnaujinti vaizdą)",
+  "147. Zona: Išorė",
+  "148. Architektūra (erkeris, balkonas…)",
+  "149. corner-window: pusė N",
+  "150. corner-window: Pridėti",
+  "151. Atviros žemesnių aukštų dalys: Terasa ant stogo",
+  "152. Zona: Planas"
  ],
  "items": [
   {
@@ -647,10 +645,11 @@
   {
    "kind": "corner-window",
    "id": "f2",
-   "status": "ok",
-   "want": "-×- @undefined,undefined a.0",
+   "status": "netikslu",
+   "want": "400×- @0,0 a.0",
    "got": "240×14 @1100,1320 a.0 (bekraste-jungtis)",
-   "devCm": 0
+   "devCm": 1320,
+   "why": "pridėjus nėra laukų pločiui / gyliui / vietai – tik pusė ir variantas"
   },
   {
    "kind": "roof-terrace",
@@ -665,14 +664,16 @@
    "id": "L0",
    "status": "ok",
    "want": "300/30",
-   "got": "300/30"
+   "got": "300/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "290/30",
-   "got": "290/30"
+   "got": "290/30",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -732,23 +733,24 @@
   ]
  },
  "idMap": {
-  "r1": "rzlqz82v",
-  "r2": "ropw2xgq",
-  "r3": "rndkcnhp",
-  "r4": "ra8vypdv",
-  "r5": "r2tphp2t",
-  "r6": "rhxxg407",
-  "r7": "rlaw04cc",
-  "r8": "rennrzzy",
-  "r9": "rzymebea",
-  "r10": "r5h1h41d",
-  "r11": "rnlbkypg",
-  "r12": "rpxv8lxd",
-  "r13": "rw7uth5k",
-  "r14": "rrjde6wf",
-  "r15": "rw4fkoa0"
+  "r1": "rzbpn5mx",
+  "r2": "r5p6aipp",
+  "r3": "r0p7qdw8",
+  "r4": "rd0eo65g",
+  "r5": "rrebd114",
+  "r6": "rgzuasop",
+  "r7": "rzjvr6uh",
+  "r8": "ra2r3cq1",
+  "r9": "r9dh253m",
+  "r10": "rrh9fheb",
+  "r11": "rrsbwxar",
+  "r12": "rpfp30no",
+  "r13": "r3wv57be",
+  "r14": "ribvmvfb",
+  "r15": "rfwa4e0k"
  },
- "sec": 269,
- "app": "baa43be8",
- "at": "2026-12-23T21:41Z"
+ "projectBytes": 9493,
+ "sec": 327,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:31Z"
 }
