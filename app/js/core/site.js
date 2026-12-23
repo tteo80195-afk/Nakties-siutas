@@ -1009,6 +1009,8 @@
     s.street = spec.street || s.street || 'S'; s.yard = JSON.parse(JSON.stringify(spec));
     yardClear(p);
     const num = (v, d) => (isFinite(+v) && v !== '' && v !== null ? +v : d);
+    if (spec.details && typeof spec.details === 'object') s.details = Object.assign({}, s.details || {}, spec.details); // nuogrinda, konteineriai, … (žr. detCfg)
+    if (spec.fencePlinth != null) { if (spec.fencePlinth) s.fencePlinth = true; else delete s.fencePlinth; }
     // tvora
     if (spec.fence) {
       if (spec.fence.family && (N.FENCES || {})[spec.fence.family]) s.fence = spec.fence.family; else if (spec.fence.family === 'none') s.fence = 'none';
@@ -1071,6 +1073,7 @@
     'DET-KAB-01': ['m', 3.2, 6.5, 'Kabelis su apsauginiu vamzdžiu ir tranšėja (automatikai, apšvietimui)'],
     'DET-LIE-01': ['vnt', 24, 26, 'Lietvamzdžio prijungimas: smėlio gaudyklė su grotelėmis'],
     'DET-LIE-02': ['m', 7.5, 13, 'Lietaus kanalizacijos vamzdis Ø110 su tranšėja'],
+    'DET-LIE-04': ['m', 38, 24, 'Vandens latakas su grotelėmis prie vartų'],
     'DET-LIE-03': ['vnt', 160, 120, 'Sugerties šulinys su dangčiu'],
     'DET-BAS-01': ['vnt', 280, 110, 'Baseino techninė dėžė (apvalkalas įrangai, su ventiliacija)'],
     'DET-BOR-01': ['m', 6.5, 8, 'Vejos kraštas: plieninis / betoninis apvadas'],
@@ -1160,6 +1163,7 @@
       const hp = (N.houseBBox && N.houseBBox(p)) || null;
       if (hc && hp) { const d = Math.hypot(hc[0] - (hp.x0 + hp.x1) / 2, hc[1] - (hp.y0 + hp.y1) / 2) / 100; add('DET-KAB-01', d + 6, 'm', 'Vartų automatikos kabelis', `atstumas iki namo ~${nf(d)} m + 6 m`); }
     }
+    if (c.rainGround && s.gate && PRICE('DET-LIE-04')) add('DET-LIE-04', (s.gateW || 440) / 100 - 0.04, 'm', 'Latakas su grotelėmis per vartų angą', `vartų plotis ${nf((s.gateW || 440) / 100)} m`);
     if (c.rainGround) {
       let pts = []; try { pts = (N.Core.facade && N.Core.facade.downpipes ? N.Core.facade.downpipes(p) : []); } catch (e) { pts = []; }
       if (pts.length) {

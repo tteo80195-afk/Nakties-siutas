@@ -26624,7 +26624,9 @@ function isoMetal(color, o) {
         const cols = ['#2f5d3a', '#4a4e54', '#2f4f8a', '#7a6a2a'];
         for (let i = 0; i < n; i++) {
           const x = -Lw / 2 + 0.2 + (Lw - 0.4) * (n === 1 ? 0.5 : i / (n - 1)), bg = new T.Group(); bg.position.set(x, 0.024, 0.04);
-          const bm = std(cols[i % cols.length], { roughness: 0.55 }), body = new T.Mesh(new T.CylinderGeometry(0.31, 0.24, 0.98, 4, 1), bm); body.rotation.y = Math.PI / 4; body.scale.set(1.0, 1, 1.08); body.position.y = 0.52; bg.add(body);
+          const bm = std(cols[i % cols.length], { roughness: 0.55 }), bgeo = new T.BoxGeometry(0.58, 0.98, 0.7, 1, 1, 1); { const pa = bgeo.attributes.position; for (let q = 0; q < pa.count; q++) { const f = 0.88 + 0.12 * ((pa.getY(q) + 0.49) / 0.98); pa.setX(q, pa.getX(q) * f); pa.setZ(q, pa.getZ(q) * (0.8 + 0.2 * ((pa.getY(q) + 0.49) / 0.98))); } bgeo.computeVertexNormals(); }
+          const body = new T.Mesh(bgeo, bm); body.position.y = 0.52; bg.add(body);
+          box(bg, std(lighten(cols[i % cols.length], -0.25), { roughness: 0.6 }), 0, 0.55, 0.0, 0.62, 0.03, 0.74); // juosta
           box(bg, std('#25282c', { roughness: 0.45 }), 0, 1.04, -0.01, 0.62, 0.05, 0.68); // dangtis
           box(bg, std('#25282c', { roughness: 0.45 }), 0, 0.99, -0.36, 0.5, 0.03, 0.04); // rankena
           for (const sx of [-1, 1]) { const wh = new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 0.05, 12), std('#1c1d20', { roughness: 0.7 })); wh.rotation.z = Math.PI / 2; wh.position.set(sx * 0.24, 0.1, 0.3); bg.add(wh); }
@@ -26652,6 +26654,12 @@ function isoMetal(color, o) {
         // slenkamų vartų bėgis: žemas plieninis profilis per visą angą
         const r0 = at(GE.g0 - 2, 0), r1 = at(GE.g1 + 2, 0), L = Math.hypot(r1[0] - r0[0], r1[1] - r0[1]), rm = [(r0[0] + r1[0]) / 2, (r0[1] + r1[1]) / 2], rg = ground(rm[0], rm[1]);
         const rail = new T.Mesh(new T.BoxGeometry(M(L), 0.03, 0.06), steel()); rail.position.set(M(rm[0]), M(rg) + 0.04, M(rm[1])); rail.rotation.y = -Math.atan2(GE.u[1], GE.u[0]); g.add(rail);
+        if (c.rainGround) { // latakas su grotelėmis per vartų angą (vandens nuo įvažiavimo į gatvę nepaleidžia į kiemą)
+          const c0 = at(GE.g0 + 2, -22), c1 = at(GE.g1 - 2, -22), Lc = Math.hypot(c1[0] - c0[0], c1[1] - c0[1]), cm = [(c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2], cg = ground(cm[0], cm[1]);
+          const cg2 = new T.Group(); cg2.position.set(M(cm[0]), M(cg) + 0.02, M(cm[1])); cg2.rotation.y = -Math.atan2(GE.u[1], GE.u[0]);
+          box(cg2, std('#3a3d42', { roughness: 0.4, metalness: 0.8 }), 0, 0, 0, M(Lc), 0.03, 0.22); for (let i = 0; i < Math.floor(Lc / 8); i++) box(cg2, dark(), -M(Lc) / 2 + 0.08 + i * 0.08, 0.017, 0, 0.012, 0.004, 0.18);
+          g.add(cg2); view.detail2.channel = M(Lc);
+        }
         ALL.add(g);
         view.detail2.gateHW = 1;
       }
