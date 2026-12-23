@@ -51,6 +51,15 @@ const norm = (j) => {
 const isRect = (pts) => pts.length === 4 && pts.every((a, i) => { const b = pts[(i + 1) % 4]; return a[0] === b[0] || a[1] === b[1]; });
 
 async function build(pg, S) {
+  /* aukšta patalpa vieno aukšto name (P e37210c: aukšto aukštis iki 7 m): žmogus nustato aukšto aukštį = aukščiausios patalpos lubos, kitoms – žemesnės lubos */
+  for (const A of S.aukstai || []) {
+    const up = (S.aukstai || []).find((a) => a.lygis === (A.lygis || 0) + 1);
+    const tall = S.kambariai.filter((r) => (r.lygis || 0) === (A.lygis || 0) && r.ceilH && r.ceilH > A.lubos && !r.dvigubas && !(up && r.ceilH >= A.lubos + (A.perdanga || 0) + up.lubos - 30));
+    if (!tall.length) continue;
+    const H = Math.max(...tall.map((r) => r.ceilH));
+    S.kambariai.filter((r) => (r.lygis || 0) === (A.lygis || 0) && !r.outdoor && !r.void && !r.ceilH).forEach((r) => { r.ceilH = A.lubos; });
+    A.lubos = H;
+  }
   const st = { steps: [], good: 0, bad: 0, imp: 0, impRoom: 0, impOther: 0, clicks: 0 };
   let tool = null;
   const pause = (ms) => pg.waitForTimeout(ms);
