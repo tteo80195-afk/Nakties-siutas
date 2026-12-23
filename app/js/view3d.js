@@ -2400,7 +2400,7 @@ vec3 NamasAgX( vec3 color ) {
     for (const r of rooms) {
       const T0 = N.ROOM_TYPES[r.type];
       if (!T0 || !T0.wet || !r.tile || r.tile.h === 'full' || !(+r.tile.h > 20) || +r.tile.h > H - 12) continue;
-      const th = +r.tile.h, sgn = ap3Area(r.pts) >= 0 ? 1 : -1, col = ap3Mat('#d9dcdd', { roughness: 0.28, metalness: 0.55 });
+      const th = tileTopH(r.tile, H), sgn = ap3Area(r.pts) >= 0 ? 1 : -1, col = ap3Mat('#d9dcdd', { roughness: 0.28, metalness: 0.55 });
       for (let i = 0; i < r.pts.length; i++) {
         const a = r.pts[i], b = r.pts[(i + 1) % r.pts.length], L = G.dist(a, b);
         if (L < 12) continue;
@@ -2727,6 +2727,24 @@ vec3 NamasAgX( vec3 color ) {
         }
     return n;
   }
+  /** Laiptų angos kraštas (perdangos storis) – dažyta GK / tinkas, ne plikas betonas (kritika S11): vertikali juosta angos viduje, 4 mm nuo betono. */
+  function ap3HoleLiner(g, foot, yBot, yTop) {
+    if (!foot || foot.length < 3 || !(yTop > yBot)) return 0;
+    const c = G.centroid(foot), mat = ap3LinerMat();
+    for (let i = 0; i < foot.length; i++) {
+      const a = foot[i], b = foot[(i + 1) % foot.length], L = G.dist(a, b); if (L < 5) continue;
+      let nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L; if ((c[0] - a[0]) * nx + (c[1] - a[1]) * ny < 0) { nx = -nx; ny = -ny; }
+      const P = (q, y) => [M(q[0] + nx * 0.4), y, M(q[1] + ny * 0.4)], v = [P(a, yBot), P(b, yBot), P(b, yTop), P(a, yTop)], geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.Float32BufferAttribute(v.flat(), 3));
+      geo.setAttribute('uv', new T.Float32BufferAttribute([0, 0, M(L), 0, M(L), yTop - yBot, 0, yTop - yBot], 2));
+      geo.setAttribute('normal', new T.Float32BufferAttribute([nx, 0, ny, nx, 0, ny, nx, 0, ny, nx, 0, ny], 3));
+      geo.setIndex([0, 1, 2, 0, 2, 3]);
+      g.add(new T.Mesh(geo, mat));
+    }
+    return 1;
+  }
+  let LINER_MAT = null;
+  const ap3LinerMat = () => LINER_MAT || (LINER_MAT = new T.MeshStandardMaterial({ color: '#efede7', roughness: 0.88, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   function ap3Guards(ctx) {
     const p = ctx.p, out = { holes: 0, edges: 0 };
     const top = N.topLevel ? N.topLevel(p) : 0;
@@ -2747,6 +2765,7 @@ vec3 NamasAgX( vec3 color ) {
         if (!inR(G.centroid(foot)) && !foot.some((a, i) => { const b = foot[(i + 1) % foot.length], L = G.dist(a, b) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; return inR([m[0] + n[0] * 30, m[1] + n[1] * 30]) || inR([m[0] - n[0] * 30, m[1] - n[1] * 30]); })) continue; // anga aukšte – centre arba šalia yra kambarys
         const skip = -1; // išėjimo pusė atpažįstama pagal kritimą (drop ≤ 0,3 m prie viršutinės pakopos) – U laiptų pradžios pusė išlieka aptverta
         n += ap3HoleEdges(g, st, foot, skip, drop, nearWall, y0);
+        { const lb = N.getLevel(p, li - 1); if (lb) n += ap3HoleLiner(g, foot, M(zOf(p, li) - (lb.slab || 30)), M(zOf(p, li))); }
         out.holes++;
       }
       // 1b) vidinių nuovažų angos (N.Nuovaza.holeOf): aptvaras kraštuose, kur iki nuovažos paviršiaus > 0,5 m
@@ -3444,7 +3463,7 @@ vec3 NamasAgX( vec3 color ) {
       }
       if (Lw + e1 > cur + 0.5) pieces.push({ s0: cur, s1: Lw + e1, y0: 0, y1: hcm, kind: 'solid' });
       const ATI = N.Attic && N.Attic.info(p);
-      if (ATI && ATI.li === li) { atticWall(ctx, li, { w, u, n, t, Lw, e0, e1, pieces, rPos, rNeg, meta, raw, reveal, facM, z0, L, wallMatFor }); continue; }
+      if (ATI && ATI.li === li) { atticWall(ctx, li, { w, u, n, t, Lw, e0, e1, pieces, rPos, rNeg, meta, raw, reveal, facM, z0, L, wallMatFor, rooms }); continue; }
 
       for (const pc of pieces) {
         const y0 = M(z0 + pc.y0), y1 = M(z0 + pc.y1);
@@ -3493,7 +3512,7 @@ vec3 NamasAgX( vec3 color ) {
             pc.s0 = s0; pc.s1 = s1;
           };
           if (room) {
-            const top = Math.min(pc.y1, L.height);
+            const top = Math.min(pc.y1, (room && N.voidOver && N.voidOver(p, room) > 0) ? pc.y1 : L.height); // APDAILA (kritika S21): kambaryje su tuštuma (dvigubas aukštis) apdaila ir per perdangos storį
             const m2 = { stage: 'interior', level: li, part: 'finish', baseY: M(z0), shadow: false };
             // ilga siena gali ribotis su keliais kambariais – apdaila dalijama pagal kambarį kiekvienoje atkarpoje
             for (const sgm of finishSegs(rooms, w, u, n, sg, t, pc.s0, pc.s1, room)) {
@@ -3502,7 +3521,7 @@ vec3 NamasAgX( vec3 color ) {
               if (!rm) { if (w.ext && !basement) facQ(quad, pc.y0, pc.y1, sgm.s0, sgm.s1); continue; }
               const tile = r_tile(rm);
               if (tile) {
-                const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
+                const th = tileTopH(tile, L.height);
                 qd(pc.y0, Math.min(top, th), finMat(tile.mat));
                 qd(Math.max(pc.y0, th), top, finMat(wallMatFor(rm, w)));
               } else qd(pc.y0, top, finMat(wallMatFor(rm, w)));
@@ -3624,6 +3643,16 @@ vec3 NamasAgX( vec3 color ) {
     if (!m) { m = base.clone(); m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = 4; m.userData.cached = true; FLOOR_CACHE.set(base, m); }
     return m;
   }
+  /** Plytelių viršaus aukštis (cm): sveikas plytelių eilių skaičius (kritika S13) – siūlės nekyšo virš ribos, paskutinė eilė nepjaunama. */
+  function tileTopH(tile, Hfull) {
+    if (!tile || tile.h === 'full') return Hfull;
+    const th = Math.min(Hfull, +tile.h || 120), m = N.MAT[tile.mat];
+    let td = m && tileDims(m);
+    if (!td && m) { const nm = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(m.name || ''); if (nm) td = [parseFloat(nm[1].replace(',', '.')), parseFloat(nm[2].replace(',', '.'))]; }
+    const row = td ? td[1] : 0;
+    if (!(row >= 5 && row <= 130)) return th;
+    return Math.min(Hfull, Math.max(row, Math.round(th / row) * row));
+  }
   function r_tile(r) { return r.tile === null ? null : r.tile || defaultTile(r); }
 
   /* ---------- Pastogė: sienos ir lubos po stogo nuožulna (N.Attic) ---------- */
@@ -3645,7 +3674,7 @@ vec3 NamasAgX( vec3 color ) {
   /** Sienos gabalai pastogės aukšte: viršus seka stogo apačią (išorinės) arba lubas (vidinės). */
   function atticWall(ctx, li, o) {
     const { p, batch } = ctx;
-    const { w, u, n, t, Lw, e0, e1, pieces, rPos, rNeg, meta, raw, reveal, facM, z0, L, wallMatFor } = o;
+    const { w, u, n, t, Lw, e0, e1, pieces, rPos, rNeg, meta, raw, reveal, facM, z0, L, wallMatFor, rooms } = o;
     const AT = N.Attic;
     const mode = w.ext ? 'under' : 'ceil';
     const P = (s, h, y) => new T.Vector3(M(w.a[0] + u[0] * s + n[0] * h), M(z0 + y), M(w.a[1] + u[1] * s + n[1] * h));
@@ -3690,18 +3719,22 @@ vec3 NamasAgX( vec3 color ) {
           }
         };
         if (room) {
-          const pr = AT.wallProfile(p, w.a, w.b, hh, Math.min(pc.y1, L.height), pc.s0, pc.s1, 'ceil');
+         // APDAILA (kritika K15): kiekvienai sienos atkarpai – SAVO kambario apdaila (finishSegs, kaip paprastoje sienoje)
+         for (const sgm of rooms ? finishSegs(rooms, w, u, n, sg, t, pc.s0, pc.s1, room) : [{ s0: pc.s0, s1: pc.s1, room }]) {
+          const room = sgm.room, S0 = sgm.s0, S1 = sgm.s1;
+          if (!room) continue;
+          const pr = AT.wallProfile(p, w.a, w.b, hh, Math.min(pc.y1, L.height), S0, S1, 'ceil');
           const m2 = { stage: 'interior', level: li, part: 'finish', baseY: M(z0), shadow: false };
           const tile = r_tile(room);
           if (tile) {
-            const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
+            const th = tileTopH(tile, L.height);
             band(pr, pc.y0, th, finMat(tile.mat), m2);
             band(pr, Math.max(pc.y0, th), L.height, finMat(wallMatFor(room, w)), m2);
           } else band(pr, pc.y0, L.height, finMat(wallMatFor(room, w)), m2);
           // APDAILA (kritika K6): virš lubų linijos iki stogo apačios (matosi pro stoglangio angą) – sienos vidinė pusė irgi apdailinta, ne plikas blokas
           if (w.ext) {
             try {
-              const prU = AT.wallProfile(p, w.a, w.b, hh, pc.y1, pc.s0, pc.s1, 'under'), fm2 = finMat(wallMatFor(room, w)), ssU = [...new Set([...pr, ...prU].map((q) => +q.s.toFixed(2)))].sort((x, y) => x - y);
+              const prU = AT.wallProfile(p, w.a, w.b, hh, pc.y1, S0, S1, 'under'), fm2 = finMat(wallMatFor(room, w)), ssU = [...new Set([...pr, ...prU].map((q) => +q.s.toFixed(2)))].sort((x, y) => x - y);
               for (let i = 1; i < ssU.length; i++) {
                 const sa = ssU[i - 1], sb = ssU[i], ca = Math.max(pc.y0, AT.profAt(pr, sa)), cb = Math.max(pc.y0, AT.profAt(pr, sb)), ua = Math.max(ca, AT.profAt(prU, sa)), ub = Math.max(cb, AT.profAt(prU, sb));
                 if (ua - ca < 0.5 && ub - cb < 0.5) continue;
@@ -3709,6 +3742,7 @@ vec3 NamasAgX( vec3 color ) {
               }
             } catch (e) { /* be papildomos juostos */ }
           }
+         }
         } else if (w.ext) {
           const pr = AT.wallProfile(p, w.a, w.b, hh, pc.y1, pc.s0, pc.s1, 'under');
           band(pr, pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
