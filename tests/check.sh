@@ -169,6 +169,7 @@ echo "--- Planas: sienos bet kokiu kampu („ilgis<kampas“) (P)"; timeout 300 
 echo "--- Pusaukščio laiptai (split-level) (P)"; timeout 300 node $R/tests/p-pusaukscio-laiptai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Angos: langas sumažinamas iki laisvos vietos sienoje (P)"; timeout 300 node $R/tests/p-angos-vieta.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Aukšto grindų poslinkis (split-level, cokolinis) (P)"; timeout 300 node $R/tests/p-aukstu-poslinkis.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Konsolė iki 4 m – kambarys nestumiamas (P)"; timeout 300 node $R/tests/p-konsole.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Architektūra: dvigubas aukštis ir antresolė (P)"; timeout 600 node $R/tests/p-arch-dvigubas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Architektūra: pusės aukšto lygiai (P)"; timeout 600 node $R/tests/p-arch-lygiai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Architektūra: atriumas (P)"; timeout 600 node $R/tests/p-arch-atriumas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
