@@ -26874,6 +26874,7 @@ void main() {
     if (!p || !k || !S || !view.env || (p.site && p.site.detail3d === false)) return;
     const c = S.detCfg(p), ground = (x, y) => k.ground(p, x, y), D = S.derive(p), env = view.env;
     const poly = N.sitePolygon(p), houses = N.levelPolys ? N.levelPolys(p, 0) : [];
+    if (!houses.length) return; // be namo – detalių nėra (sąmatoje taip pat tik kai namas pastatytas)
     const wd = view.wd && view.wd.get(0), boxes = [];
     const concM = () => std('#b3b0a8', { roughness: 0.9 }), concD = () => std('#8c8982', { roughness: 0.9 });
     const ALL = new T.Group();
