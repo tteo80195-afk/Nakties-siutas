@@ -112,8 +112,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     return { w: bb.w, a: N.G.absArea(r.pts) / 1e4, n1, hw: hb.w, n2, err: N.roomSizeErr(N.G.rectPts(0, 0, 6000, 400)), ty: [...document.querySelectorAll('[data-settype="hall"]')].map((b) => b.textContent).join('') };
   });
   chk(p2.a <= 150.01 && p2.w <= 3200 && /apribotas iki .* m: (kraštinių santykis|didžiausias kambarys – 150 m²)/.test(p2.n1), 'P2: 60 m kraštinė – apribota (≤ 150 m², santykis ≤ 8:1), tekstas sako tikrą ribą', JSON.stringify(p2));
-  chk(p2.hw <= 2000 && /iki 20 m ilgio/.test(p2.n2), 'P2: holas 45 × 2,4 m neleidžiamas – ilgis iki 20 m, paaiškinta', JSON.stringify(p2));
-  chk(/150 m²/.test(p2.err) && !/1 000 m²/.test(p2.err), 'P2: nerealaus dydžio pranešimas sako 150 m² (ne 1 000 m²)', p2.err);
+  chk(p2.hw <= 2500 && /iki 25 m ilgio/.test(p2.n2), 'P2: holas 45 × 2,4 m neleidžiamas – ilgis iki 25 m (savininkas 2026-12-23: buvo 20 m), paaiškinta', JSON.stringify(p2));
+  chk(/iki 50 m/.test(p2.err) && /150 m² – tik įspėjimas/.test(p2.err), 'P2: nerealaus dydžio pranešimas sako tikrą ribą (kraštinė 50 m; virš 150 m² – tik įspėjimas)', p2.err);
   chk(/holas/i.test(p2.ty), 'P5: tipas „hall“ – „Prieškambaris / holas“', p2.ty);
 
   // A1: braižant nuo nulio – 6-as kambarys ant esamų: plotas nešoka, „Pataisyti“ judina tik naująjį
