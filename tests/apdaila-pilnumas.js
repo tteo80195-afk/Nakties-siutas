@@ -35,6 +35,9 @@ const quick = process.argv.includes('--greitai');
   }
   R.chk(abad === 0, `Aruodo namai: visi ${use2.length} namų (${arooms} kambarių) su pilna apdaila`, 'APDAILA', Object.assign({ blogi: abad }, agaps));
   if (!quick) { fs.mkdirSync(path.join(L.ROOT, 'docs', 'reports'), { recursive: true }); fs.writeFileSync(path.join(L.ROOT, 'docs', 'reports', 'apdailos-pilnumas.md'), `# Apdailos pilnumas (tests/apdaila-pilnumas.js)\n\nŠablonai: ${use.length}, kambarių ${rooms}, su spragomis ${bad}. Aruodo namai: ${use2.length}, kambarių ${arooms}, su spragomis ${abad}.\n\n` + (rep.length ? rep.map((x) => '- ' + x).join('\n') : 'Spragų nėra.') + '\n'); }
+  // plieninės sijos po lubomis – aptaisytos GK ir nudažytos (kritika S36)
+  const bm = await A.pg.evaluate(async () => { N.App.newFromTemplate('inf-1a-0r-2m-03'); await new Promise((r) => setTimeout(r, 1500)); const v = N.App.v3; let steel = 0, clad = 0; v.root.traverse((m) => { if (m.isMesh && m.userData && m.userData.part === 'beam') { const c = [].concat(m.material)[0]; if (m.userData.clad && c && c.color && c.color.getHexString() === 'eeece6') clad++; else if ((c.metalness || 0) > 0.3) steel++; } }); return { steel, clad }; });
+  R.chk(bm.clad > 0 && bm.steel === 0, 'plieninės sijos aptaisytos GK ir nudažytos (nėra plikų plieninių)', 'APDAILA', bm);
   R.chk(!A.log.err.length, 'be konsolės klaidų', 'APDAILA', A.log.err.slice(0, 2));
   await A.close(); R.summary();
 })().catch((e) => { console.log('APDAILA-PILNUMAS: KRENTA – ' + e.message); process.exit(1); });

@@ -470,7 +470,7 @@
             const pr = AT.wallProfile(p, w.a, w.b, hh, Math.min(pc.y1, L.height), sgm.s0, sgm.s1, w.ext ? 'under' : 'ceil'); // KRITIKAS K6: išorinės (žemos) sienos apdaila iki stogo apačios – nuožulnios lubos ją dengia, plikų blokelių juostos nebelieka
             const tile = r_tile(rm);
             if (tile) {
-              const th = typeof tileTopH === 'function' ? tileTopH(tile, L.height) : tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
+              const th = tileTopH(tile, L.height);
               band(pr, pc.y0, th, finMat(tile.mat), m2);
               band(pr, Math.max(pc.y0, th), L.height, finMat(wallMatFor(rm, w)), m2);
             } else band(pr, pc.y0, L.height, finMat(wallMatFor(rm, w)), m2);

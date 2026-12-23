@@ -1454,7 +1454,7 @@
       case 'tile': case 'marble': {
         const [cr, cg, cb] = hexToRgb(col), sat = Math.max(cr, cg, cb) - Math.min(cr, cg, cb);
         if (sat > 45) return 'rgb(' + Math.round(cr * 0.25 + 226 * 0.75) + ',' + Math.round(cg * 0.25 + 223 * 0.75) + ',' + Math.round(cb * 0.25 + 216 * 0.75) + ')'; // spalvotos plytelės – šviesus glaistas (matoma siūlė)
-        return lum(col) > 0.45 ? shade(col, -0.24) : shade(col, 0.38);
+        return lum(col) > 0.9 ? shade(col, -0.11) : lum(col) > 0.45 ? shade(col, -0.22) : shade(col, 0.38); // šviesioms plytelėms – šviesiai pilkas glaistas (ne „blokų“ siūlė)
       }
       case 'brick': return lum(col) > 0.6 ? shade(col, -0.2) : shade(col, 0.45);
       case 'block': return shade(col, -0.12);
@@ -1966,7 +1966,9 @@
         const x0 = (i * td[0] * 10 + groutMM / 2) * ppx, x1 = ((i + 1) * td[0] * 10 - groutMM / 2) * ppx;
         const y0 = (j * td[1] * 10 + groutMM / 2) * ppy, y1 = ((j + 1) * td[1] * 10 - groutMM / 2) * ppy;
         const [cx, cy] = cells[k];
-        x.drawImage(im, cx * S.pitch + S.inset, cy * S.pitch + S.inset, S.size, S.size, x0, y0, x1 - x0, y1 - y0);
+        // kritika: stačiakampė plytelė (30×60, 60×120) – skenuoto langelio išpjova to paties santykio (ne ištempta kvadrato forma)
+        const rt = td[0] / td[1], sw = rt >= 1 ? S.size : S.size * rt, sh = rt >= 1 ? S.size / rt : S.size;
+        x.drawImage(im, cx * S.pitch + S.inset, cy * S.pitch + S.inset, sw, sh, x0, y0, x1 - x0, y1 - y0);
         if (bevel) {
           // nuožulnūs plytelių kraštai (~1,5 mm) normalių žemėlapyje; drobės viršus = tekstūros +v
           const bx = Math.max(1, 1.5 * ppx), by = Math.max(1, 1.5 * ppy);
@@ -2201,7 +2203,8 @@ vec3 NamasAgX( vec3 color ) {
       const col = ap3TrimMat(pr);
       const sgn = ap3Area(r.pts) >= 0 ? 1 : -1;
       const gaps = kind === 'skirting' ? TR.doorGaps(p, r) : [];
-      const yb = kind === 'skirting' ? M(z0) + 0.012 : M(z0 + H) - M(hh) - 0.004, hm = M(hh);
+      const fo = N.Arch && N.Arch.floorOff ? Math.min(0, N.Arch.floorOff(p, r) || 0) : 0; // nuleistos grindys (garažas) – grindjuostė ant tikrų grindų (kritika S26)
+      const yb = kind === 'skirting' ? M(z0 + fo) + 0.012 : M(z0 + H) - M(hh) - 0.004, hm = M(hh);
       // profilis laiptais (nuo pagrindo): grindjuostė – storas pagrindas, siaurėjantis viršus; karnizas – siaurėja žemyn nuo lubų
       const steps = kind === 'skirting' ? [[0, 0.07, 0.55], [0.07, 0.72, 1], [0.72, 0.9, 0.78], [0.9, 1, 0.5]] : [[0, 0.34, 0.34], [0.34, 0.67, 0.67], [0.67, 1, 1]];
       for (let i = 0; i < r.pts.length; i++) {
@@ -2436,8 +2439,9 @@ vec3 NamasAgX( vec3 color ) {
     const p = ctx.p, TR = N.Apdaila && N.Apdaila.trims, tex = ap3AoTex();
     if (!tex || N.AP_AO_OFF) return;
     const mat = (N._apMatCache = N._apMatCache || {}).apAo || (N._apMatCache.apAo = new T.MeshBasicMaterial({ map: tex, color: 0xffffff, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: T.DoubleSide, opacity: 1, toneMapped: false }));
-    const g = new T.Group(), y0 = M(z0), y1 = M(z0 + H);
+    const g = new T.Group(), y1 = M(z0 + H);
     for (const r of rooms) {
+      const y0 = M(z0 + (N.Arch && N.Arch.floorOff ? Math.min(0, N.Arch.floorOff(p, r) || 0) : 0));
       const sgn = ap3Area(r.pts) >= 0 ? 1 : -1, n = r.pts.length, gaps = TR && TR.doorGaps ? TR.doorGaps(p, r) : [];
       for (let i = 0; i < n; i++) {
         const a = r.pts[i], b = r.pts[(i + 1) % n], c = r.pts[(i + 2) % n], pv = r.pts[(i + n - 1) % n], L = G.dist(a, b);
@@ -3748,7 +3752,7 @@ vec3 NamasAgX( vec3 color ) {
             const pr = AT.wallProfile(p, w.a, w.b, hh, Math.min(pc.y1, L.height), sgm.s0, sgm.s1, w.ext ? 'under' : 'ceil'); // KRITIKAS K6: išorinės (žemos) sienos apdaila iki stogo apačios – nuožulnios lubos ją dengia, plikų blokelių juostos nebelieka
             const tile = r_tile(rm);
             if (tile) {
-              const th = typeof tileTopH === 'function' ? tileTopH(tile, L.height) : tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
+              const th = tileTopH(tile, L.height);
               band(pr, pc.y0, th, finMat(tile.mat), m2);
               band(pr, Math.max(pc.y0, th), L.height, finMat(wallMatFor(rm, w)), m2);
             } else band(pr, pc.y0, L.height, finMat(wallMatFor(rm, w)), m2);
@@ -4273,7 +4277,7 @@ vec3 NamasAgX( vec3 color ) {
     if (S) S.lastJoists3d = buildTimberCeil(ctx);
     if (!S || !(p.supports || []).length) { if (S) S.last3d = { beams: 0, cols: 0 }; return; }
     const lv = new Set(p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length));
-    const steel = plain('#5d636b', { metalness: 0.6, roughness: 0.45 }), wood = plain('#c99a62', { roughness: 0.7 });
+    const steel = plain('#5d636b', { metalness: 0.6, roughness: 0.45 }), wood = plain('#c99a62', { roughness: 0.7 }), gkClad = plain('#eeece6', { roughness: 0.9 });
     const top = (li) => zOf(p, li) + LVL(p, li).height; // cm – lubų (perdangos apačios) aukštis
     const add = (geo, mat, x, y, z, rotY, ud) => {
       const m = new T.Mesh(geo, mat);
@@ -4302,8 +4306,10 @@ vec3 NamasAgX( vec3 color ) {
       const wc = (R.bMm || 200) / 10, rank = placed.filter((q) => q.level === b.level && segGap(q.a, q.b, b.a, b.b) < (q.w + wc) / 2 + 1).length;
       placed.push({ level: b.level, a: b.a, b: b.b, w: wc });
       const ex = 0.008 + rank * 0.004, y1 = M(top(b.level)) + 0.004 + rank * 0.004;
-      add(new T.BoxGeometry(M(L), h + ex, w), R.mat === 'glulam' ? wood : steel, M((b.a[0] + b.b[0]) / 2), y1 - (h + ex) / 2, M((b.a[1] + b.b[1]) / 2), Math.atan2(-u[1], u[0]),
-        { stage: 'shell', level: b.level, part: 'beam', pick: { kind: 'support', id: b.id } });
+      // APDAILA (kritika S36): plieninė sija po lubomis – aptaisyta GK (2 × 12,5 mm) ir nudažyta (balta), ne plika plieninė; klijuota mediena lieka matoma
+      const clad = R.mat !== 'glulam', cx = clad ? 0.05 : 0;
+      add(new T.BoxGeometry(M(L), h + ex + cx, w + cx), R.mat === 'glulam' ? wood : gkClad, M((b.a[0] + b.b[0]) / 2), y1 - (h + ex + cx) / 2 + (clad ? 0.004 : 0), M((b.a[1] + b.b[1]) / 2), Math.atan2(-u[1], u[0]),
+        { stage: 'shell', level: b.level, part: 'beam', clad, pick: { kind: 'support', id: b.id } });
       nb++;
     });
     S.allCols(p).forEach((c) => {

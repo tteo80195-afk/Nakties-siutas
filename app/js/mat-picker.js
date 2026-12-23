@@ -130,6 +130,7 @@
     const D = N.Core.derive(p), lines = (D.takeoff && D.takeoff.lines) || [], out = [], TR = N.Apdaila.trims;
     for (const r of p.rooms || []) {
       if ((N.isOutdoor && N.isOutdoor(r)) || (N.isVoid && N.isVoid(r)) || (N.ROOM_TYPES[r.type] || {}).space) continue;
+      if (N.Core.areas.roomNetArea(p, r) < 0.3) continue; // kambarys kito kambario viduje (sala, sala) – atskirų eilučių neturi
       const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room, nm = r.name || T.name, gaps = [];
       const mine = lines.filter((l) => String(l.name).endsWith('– ' + nm) || String(l.name).includes('– ' + nm + ' ('));
       const has = (re) => mine.some((l) => re.test(l.code + ' ' + l.name));
