@@ -27172,12 +27172,12 @@ void main() {
           const onTerr = (p.rooms || []).some((r) => N.isOutdoor(r) && (r.level || 0) === 0 && r.type !== 'lawn' && r.pts && r.pts.length >= 3 && G.inPoly(q, r.pts));
           if ((p.rooms || []).some((r) => N.isOutdoor(r) && r.type === 'driveway' && r.pts && G.inPoly(q, r.pts))) return;
           const gy = onTerr ? 1.2 : ground(q[0], q[1]), g = new T.Group(); g.position.set(M(q[0]), M(gy), M(q[1]));
-          const r0 = i % 2 ? 0.2 : 0.22, hp = SKP.pot(g, 0, 0, 0, r0, 0.42, i % 2 ? '#4a4f54' : '#a4583a', 'rl' + i);
-          if (i % 2) { SKP.cardCloud(g, 0, hp + 0.42, 0, 0.2, 0.42, 0.2, 90, 0.17, SKP.foliageMat('#3f7a46', true), 700 + i); }
-          else { GA.clump(g, 0, 0, hp + 0.36, 0.3, 60, '#8aa088', 710 + i, null, true); GA.heads(g, Array.from({ length: 12 }, (_, j) => [Math.cos(j * 2.1) * 0.1, hp + 0.3, Math.sin(j * 2.1) * 0.1, 0.34, 0]), 3, '#7a62c0', null, 720 + i); }
-          (i < 2 ? ALL : ALLH).add(g); view.detail2.pots = (view.detail2.pots || 0) + 1;
+          const r0 = i % 2 ? 0.2 : 0.23, ph = 0.42, pc = i % 2 ? '#4a4f54' : '#a4583a', pm = std(pc, { roughness: 0.5 }), sm = std('#3b2f24', { roughness: 1 });
+          const lat = new T.Mesh(new T.LatheGeometry([[r0 * 0.62, 0], [r0 * 0.7, 0.01], [r0 * 0.9, ph * 0.12], [r0, ph * 0.9], [r0 * 1.04, ph * 0.96], [r0, ph], [r0 * 0.88, ph], [r0 * 0.86, ph * 0.86], [r0 * 0.6, ph * 0.8]].map((q2) => new T.Vector2(q2[0], q2[1])), 18), pm); g.add(lat);
+          const soil = new T.Mesh(new T.CircleGeometry(r0 * 0.88, 14), sm); soil.rotation.x = -Math.PI / 2; soil.position.y = ph * 0.84; g.add(soil);
+          SKP.cardCloud(g, 0, ph * 0.84 + (i % 2 ? 0.42 : 0.34), 0, i % 2 ? 0.2 : 0.17, i % 2 ? 0.42 : 0.34, i % 2 ? 0.2 : 0.17, 80, 0.17, SKP.foliageMat(i % 2 ? '#3f7a46' : '#35703c', true), 700 + i);
+          ALL.add(g); view.detail2.pots = (view.detail2.pots || 0) + 1;
         });
-        if (ALLH.children.length) bake(ALLH, view, 'high', 'det-pots', true);
       }
     } catch (e) { console.error('vazonai', e); }
     try { bake(ALL, view, 'med', 'det-real', true); } catch (e) { console.error('sklypo realumo sujungimas', e); }
