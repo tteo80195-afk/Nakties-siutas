@@ -11,7 +11,7 @@ const L = require('./kokybe/lib.js');
     ids.forEach((id) => {
       try {
         const t = N.TplPlus.all().find((q) => q.id === id), p = t.build ? t.build() : N.TplPlus.build(id), D = N.Core.derive(p), Ls = D.takeoff.lines;
-        stat.n++; const has = (re) => Ls.some((l) => re.test((l.name || (N.PRICES[l.code] || {}).name || '')));
+        stat.n++; const has = (re) => D.cost.lines.some((l) => re.test(l.name || '')); // pavadinimai – tik sąmatoje (takeoff eilutėse jų gali nebūti)
         if (has(/angokrašč/i)) stat.angokr++; if (has(/vidaus palang|palangė.*vid/i)) stat.palVid++; if (has(/palang/i)) stat.palLauk++; if (has(/apvad/i)) stat.durApv++; if (has(/ventiliacijos kaminėl|alsuokl/i)) stat.vent++; if (has(/sniego/i)) stat.gaud++;
         p.rooms.forEach((r) => {
           const T = N.ROOM_TYPES[r.type] || {}; if (T.outdoor || r.type === 'terrace' || r.type === 'balcony') return; rooms++;

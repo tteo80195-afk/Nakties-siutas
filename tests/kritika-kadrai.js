@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* KRITIKA: visų kambarių (po 2 kampus), fasadų, stogo ir kiemo kadrai 1600 × 900 vienam šablonui arba projekto JSON.
-   Naudojimas: node tests/kritika-kadrai.js <šablonas | kelias.json> [katalogas] [vidus,laukas] [lygis=high] [valanda=12]
+   Naudojimas: node tests/kritika-kadrai.js <šablonas | kelias.json> [katalogas] [vidus,laukas] [lygis=high] [valanda – saulės / vakaro valanda, pvz. 22]
    Nieko netikrina – kadrai kritikui. Numatytasis katalogas – laikinas (OS tmp), į repo dedami tik atrinkti kadrai. */
 const L = require('./kokybe/lib.js');
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -26,7 +26,7 @@ const ORBIT = (o) => { N.App.setCamType('top'); const v = N.App.v3; v.orbit.targ
   const settle = async (ms = 250) => { await pg.waitForFunction(() => !N.App.v3._tw && !N.App.v3._busy && !N.App.v3._compiling, null, { timeout: 25000 }).catch(() => {}); await pg.waitForTimeout(ms); };
   await settle(800);
   await pg.evaluate(() => { const v = N.App.v3; v._krR = v._renderMain; v._renderMain = () => {}; }); // tarp kadrų nepiešiam (programinis GPU lėtas)
-  const save = async (n) => { const img = await pg.evaluate(SHOT); fs.writeFileSync(path.join(DIR, n + '.jpg'), Buffer.from(img.split(',')[1], 'base64')); };
+  const save = async (n) => { if (process.argv[6]) { await pg.evaluate((h) => { const v = N.App.v3; if (Math.abs((v.daylight || {}).hour - h) > 0.05) v.setDaylight({ hour: h }); }, +HR); await settle(200); } const img = await pg.evaluate(SHOT); fs.writeFileSync(path.join(DIR, n + '.jpg'), Buffer.from(img.split(',')[1], 'base64')); };
   const info = await pg.evaluate(() => {
     const p = N.App.p, D = N.Core.derive(p); let X0 = 1e9, Y0 = 1e9, X1 = -1e9, Y1 = -1e9;
     const its = (p.items || []).map((i) => ({ x: i.x, y: i.y, l: i.level || 0, w: Math.max(i.w || 60, i.d || 60) / 2 }));
