@@ -105,6 +105,14 @@ const R = L.checker('isore-aruodas-skydelis');
   await pg.click('[data-act="ridge-dir"][data-rt="rfV"][data-id="across"]'); await pg.waitForTimeout(400);
   const rr = await pg.evaluate(() => N.App.p.roofs[0].ridge);
   R.chk(rr === 'across', `atskiro stogo kraigas ${rr}`, 'X');
+  /* 8) stiklinti frontonai */
+  await pg.evaluate(() => { const p = N.App.p; p.roofs = []; p.roof.type = 'gable'; p.roof.pitch = 40; p.exterior.gableWin = 'none'; delete p.exterior.gableGlass; p._rev++; N.App.commit(); N.App.select(null); });
+  await pg.click('[data-extab="roof"]').catch(() => {}); await pg.waitForTimeout(600);
+  R.chk(await vis('[data-rgg="1"]'), 'frontonų stiklinimo valdiklis', 'X');
+  const n0 = await pg.evaluate(() => Math.round(N.estimate(N.App.p).total));
+  await pg.click('[data-rgg="1"]'); await pg.waitForTimeout(900);
+  const gg = await pg.evaluate(async () => { N.App.v3.rebuild(); await new Promise((r) => setTimeout(r, 1200)); for (let k = 0; k < 100 && (N.App.v3._busy || N.App.v3._compiling); k++) await new Promise((r) => setTimeout(r, 100)); await new Promise((r) => setTimeout(r, 600)); let n = 0; N.App.v3.root.traverse((m) => { if (m.isMesh && m.userData && m.userData.zone === 'gablewin') n++; }); const E = N.estimate(N.App.p); return { on: !!N.App.p.exterior.gableGlass, n, line: (E.lines || []).some((l) => /Stiklinti frontonai/.test(l.name || '')), tot: Math.round(E.total) }; });
+  R.chk(gg.on && gg.n > 0 && gg.line && gg.tot > n0, `stiklinti frontonai: 3D tinkleliai ${gg.n}, sąmatoje eilutė, kaina ${n0} → ${gg.tot} €`, 'X');
   const e = A.log.err.filter((x) => !/favicon/.test(x));
   R.chk(!e.length, 'be konsolės klaidų' + (e.length ? ': ' + e[0].slice(0, 160) : ''), 'X');
   R.summary();

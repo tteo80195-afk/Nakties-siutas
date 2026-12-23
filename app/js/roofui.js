@@ -96,6 +96,7 @@
         : `<p class="mu" style="margin-top:8px">Spustelėkite stogo kraštą plane: šlaitas, frontonas ar pusvalmis, kiekvienam kraštui – savas nuolydis.</p>`;
       if (n) h += `<div class="row"><button class="btn" data-reall="1">Atstatyti visus kraštus (${n})</button></div>`;
       if (R.type === 'shed') h += `<h2 style="margin-top:10px">Šlaitas žemėja</h2>${chips([['auto', 'Automatiškai'], ['N', 'Į viršų plane'], ['E', 'Į dešinę'], ['S', 'Į apačią'], ['W', 'Į kairę']], R.dir || 'auto', 'rmdir')}`;
+      if (R.type === 'gable' || R.type === 'barn') h += `<h2 style="margin-top:10px">Frontonų stiklinimas</h2>${chips([['0', 'Be stiklinimo'], ['1', 'Stiklinti frontonai']], (p.exterior || {}).gableGlass ? '1' : '0', 'rgg')}`;
       if (R.type === 'gable' || R.type === 'hip') h += `<h2 style="margin-top:10px">Kraigo kryptis</h2><div class="chips">${[['auto', 'Automatiškai'], ['along', 'Išilgai (ilgesnės pusės)'], ['across', 'Skersai (pasukta 90°)']].map(([k, n]) => `<button class="chip${(R.ridge || 'auto') === k ? ' on' : ''}" data-act="ridge-dir" data-id="${k}">${esc(n)}</button>`).join('')}</div>`;
       if (R.type === 'gable') h += endsBlock(p, 'main');
       h += qSummary(qOf(p, 'main'));
@@ -321,12 +322,13 @@
       this.p.roof.rafterStep = +d.rstep; return this.commit();
     }
     if (b && b.dataset.act === 'ridge-dir') { if (this.locked) return this.lockedToast(); const r0 = N.Isore && N.Isore.roofs && N.Isore.roofs.setRidge ? N.Isore.roofs.setRidge(this.p, b.dataset.id, b.dataset.rt || 'main') : null; if (r0 && !r0.ok) return this.toast(r0.why); return this.commit(); }
-    const mine = d.rmdir || d.rends || d.remode || d.rereset || d.rerot || d.reall || d.rpar != null || d.rfall || d.rpadd || d.rpsel || d.rptype || d.rpdir || d.rpfin || d.rprooms || d.rpdel;
+    const mine = d.rgg != null || d.rmdir || d.rends || d.remode || d.rereset || d.rerot || d.reall || d.rpar != null || d.rfall || d.rpadd || d.rpsel || d.rptype || d.rpdir || d.rpfin || d.rprooms || d.rpdel;
     if (!mine) return orig.call(this, e);
     const p = this.p;
     if (d.rpsel) return this.select({ kind: 'roofpart', id: d.rpsel });
     if (this.locked) return this.lockedToast();
     if (d.rpadd) return this.roofPartDialog(null);
+    if (d.rgg != null) { p.exterior = p.exterior || {}; if (d.rgg === '1') p.exterior.gableGlass = true; else delete p.exterior.gableGlass; return this.commit(); }
     if (d.rmdir) { if (d.rmdir === 'auto') delete p.roof.dir; else p.roof.dir = d.rmdir; return this.commit(); }
     if (d.rends) return setEnds(this, d.rt || 'main', d.rends);
     if (d.reall) { p.roof.edges = []; return this.commit(); }
