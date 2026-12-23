@@ -271,7 +271,8 @@
         }
       }
     }
-    for (const [lx, lz] of [[x0 + 0.06, z0 + 0.06], [x1 - 0.06, z0 + 0.06], [x0 + 0.06, z1 - 0.06], [x1 - 0.06, z1 - 0.06]]) cy(g, leg, lx, 0, lz, 0.02, 0.07, 0.015, 8);
+    const legW = QL() === 'low' ? leg : MATS.wood('#5a4330');
+    for (const [lx, lz] of [[x0 + 0.06, z0 + 0.06], [x1 - 0.06, z0 + 0.06], [x0 + 0.06, z1 - 0.06], [x1 - 0.06, z1 - 0.06]]) { const lg = cy(g, legW, lx, 0, lz, 0.026, 0.075, 0.014, 8); lg.rotation.set((lz > (z0 + z1) / 2 ? 1 : -1) * 0.08, 0, (lx > (x0 + x1) / 2 ? -1 : 1) * 0.08); } // sąkibos kojelės
   }
 
   function chairInto(g, m, x, z, ry, seatM) {
@@ -281,6 +282,7 @@
     rb(c, s, -0.21, 0.5, -0.24, 0.21, 0.88, -0.2, 0.02);
     if (clutterK() > 0 && seatM !== undefined) { const sm = seamMat(s); stitchRect(c, sm, -0.17, 0.17, -0.17, 0.17, 0.4805); stitchRect(c, sm, -0.15, 0.15, 0, 0, 0, { face: 1, y0: 0.56, y1: 0.82, z: -0.2 + 0.0004 }); }
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) cy(c, m, sx * 0.19, 0, sz * 0.19, 0.016, 0.43, 0.013, 8);
+    if (QL() !== 'low') { for (const sx of [-1, 1]) bx(c, m, sx * 0.205 - 0.014, 0.43, -0.245, sx * 0.205 + 0.014, 0.9, -0.2); bx(c, m, -0.205, 0.86, -0.25, 0.205, 0.905, -0.19); for (const z of [-0.19, 0.19]) bx(c, m, -0.19, 0.17, z - 0.007, 0.19, 0.19, z + 0.007); } // galinės kojos iki viršaus, viršutinė juosta, skersiniai
     c.position.set(x, 0, z); c.rotation.y = ry;
     g.add(c);
   }
@@ -316,6 +318,8 @@
     for (let i = 0; i < n; i++) {
       const cx = x0 + ((x1 - x0) * (i + 0.5)) / n;
       if (fm) rb(g, fm, x0 + dw * i + 0.0015, y0 + 0.0015, zf, x0 + dw * (i + 1) - 0.0015, y1 - 0.0015, zf + th, 0.004);
+      if (fm && QL() !== 'low' && dw > 0.25 && y1 - y0 > 0.4) { const gv = plain('#3a2a1c', { roughness: 0.8 }), e = Math.min(0.04, dw * 0.12), xa = x0 + dw * i + e, xb = x0 + dw * (i + 1) - e, ya = y0 + e, yb = y1 - e, tz = zf + th; // frezuoti fasadų rėmeliai
+        bx(g, gv, xa, ya, tz, xb, ya + 0.0025, tz + 0.002); bx(g, gv, xa, yb - 0.0025, tz, xb, yb, tz + 0.002); bx(g, gv, xa, ya, tz, xa + 0.0025, yb, tz + 0.002); bx(g, gv, xb - 0.0025, ya, tz, xb, yb, tz + 0.002); }
       if (vertical) bx(g, handleM, cx + (i % 2 ? -1 : 1) * (dw / 2 - 0.05) - 0.006, y0 + (y1 - y0) * 0.35, hz, cx + (i % 2 ? -1 : 1) * (dw / 2 - 0.05) + 0.006, y0 + (y1 - y0) * 0.65, hz + 0.025);
       else bx(g, handleM, cx - 0.08, y1 - 0.05, hz, cx + 0.08, y1 - 0.04, hz + 0.025);
     }
@@ -428,6 +432,7 @@
       const m = MATS.wood(c);
       rb(g, m, -w / 2, h - 0.04, -d / 2, w / 2, h, d / 2, 0.012);
       legs4(g, m, w, d, h - 0.04, 0.08, 0.03);
+      if (QL() !== 'low') { const ap = 0.07, ai = 0.09; bx(g, m, -w / 2 + ai, h - 0.04 - ap, -d / 2 + ai, w / 2 - ai, h - 0.04, -d / 2 + ai + 0.02); bx(g, m, -w / 2 + ai, h - 0.04 - ap, d / 2 - ai - 0.02, w / 2 - ai, h - 0.04, d / 2 - ai); bx(g, m, -w / 2 + ai, h - 0.04 - ap, -d / 2 + ai, -w / 2 + ai + 0.02, h - 0.04, d / 2 - ai); bx(g, m, w / 2 - ai - 0.02, h - 0.04 - ap, -d / 2 + ai, w / 2 - ai, h - 0.04, d / 2 - ai); } // sijonas po stalviršiu
       topDecor(g, 'dining', -w / 2, w / 2, -d / 2, d / 2, h, 'dn' + w + d);
       const seats = def.seats || 6;
       const per = Math.max(1, Math.floor(seats / 2));
@@ -520,7 +525,8 @@
         const x0 = -w / 2 + 0.1 + ((w - 0.2) * i) / np, x1 = -w / 2 + 0.1 + ((w - 0.2) * (i + 1)) / np - 0.06;
         rb(g, white, x0, 0.55, -d / 2 + 0.12, x1, 0.7, -d / 2 + 0.45, 0.07);
       }
-      legs4(g, MATS.black(), w, d, 0.08, 0.08, 0.02);
+      if (QL() !== 'low' && clutterK() > 0) { const sm = seamMat(f), hh = Math.max(0.9, h); for (let i = 1; i < 4; i++) bx(g, sm, -w / 2 + (w * i) / 4 - 0.0015, 0.62, -d / 2 + 0.088, -w / 2 + (w * i) / 4 + 0.0015, hh - 0.08, -d / 2 + 0.092); for (let i = 1; i < 4; i++) for (let k = 0; k < 2; k++) sph(g, sm, -w / 2 + (w * i) / 4, 0.7 + k * (hh - 0.95) / 2 + 0.1 * k, -d / 2 + 0.092, 0.013, 1, 1, 0.5, 1); } // galvūgalio klostės ir sagos
+      legs4(g, MATS.wood('#6e4a32'), w, d, 0.08, 0.08, 0.022);
     },
     bunk: (g, w, d, h, c) => {
       const m = MATS.wood(c), white = MATS.fabric('#f4f2ee'), duv = MATS.fabric('#9cc3e6');
@@ -556,6 +562,7 @@
       rb(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2 - 0.0, 0.008);
       bx(g, plain('#1d1d1f'), -w / 2 + 0.02, 0, d / 2 - 0.05, w / 2 - 0.02, 0.02, d / 2);
       cabinetFronts(g, -w / 2, w / 2, 0.02, h - 0.02, d / 2, Math.max(2, Math.round(w / 0.5)), MATS.metal('#9aa0a6'), plain('#1d1d1f'), true, m);
+      if (QL() !== 'low') { bx(g, m, -w / 2 - 0.012, h - 0.005, -d / 2 - 0.008, w / 2 + 0.012, h + 0.035, d / 2 + 0.012); bx(g, m, -w / 2 - 0.006, h - 0.045, -d / 2 - 0.004, w / 2 + 0.006, h - 0.005, d / 2 + 0.006); } // karnizas
     },
     dresser: (g, w, d, h, c) => {
       const m = MATS.wood(c);

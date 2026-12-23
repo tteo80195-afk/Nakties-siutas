@@ -1,0 +1,28 @@
+{
+ "high-bedroom": {
+  "ms": 9.6,
+  "calls": 562,
+  "tris": 971732,
+  "contrast": 4.02
+ },
+ "high-living": {
+  "ms": 6.4,
+  "calls": 530,
+  "tris": 943702,
+  "contrast": 4.28
+ },
+ "high-svetaine": {
+  "ms": 9,
+  "calls": 577,
+  "tris": 985638,
+  "contrast": 2.88
+ },
+ "high-vakaras": {
+  "ms": 7.7,
+  "calls": 420,
+  "tris": 871130,
+  "contrast": 2.56,
+  "lamps": 10,
+  "sh": 2
+ }
+}
