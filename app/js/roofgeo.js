@@ -429,12 +429,92 @@
     return add.length && extra <= 0.12 * A0 ? inc.concat(add) : inc;
   }
 
+
+  /* ---------- Iškilus (ne stačiakampis) planas: trapecija, rombas, šešiakampis / aštuonkampis bokštelis, trikampis ----------
+     Keturšlaitis – visos kraštinės šlaitai (paviršius = žemiausia plokštuma, tikslus iškilo daugiakampio „skeletas“); dvišlaitis – kraigas išilgai ilgiausios kraštinės,
+     šlaitai – kraštinės, beveik lygiagrečios kraigui (≤ 35°), kitos – frontonai. Grąžina to paties pavidalo įrašą kaip pitched() stačiakampiui (faces, walls, lines, rects, edges). */
+  const hasDiag = (q) => q.some((a, i) => { const b = q[(i + 1) % q.length]; return Math.abs(b[0] - a[0]) > 0.5 && Math.abs(b[1] - a[1]) > 0.5; });
+  function isConvex(q) {
+    let sg = 0;
+    for (let i = 0; i < q.length; i++) {
+      const a = q[i], b = q[(i + 1) % q.length], c = q[(i + 2) % q.length], cr = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+      if (Math.abs(cr) < 1e-6) continue;
+      if (sg === 0) sg = Math.sign(cr); else if (Math.sign(cr) !== sg) return false;
+    }
+    return sg !== 0;
+  }
+  function polyRoof(p, o, Q, idx, res) {
+    const e2 = (p.settings.extWall || 40) / 2, thick = o.thick || THICK, n = Q.length;
+    const P0 = polyA(Q) < 0 ? Q.slice().reverse() : Q.slice(); // CCW (y žemyn: teigiamas plotas)
+    const pitch = o.pitch, t = Math.tan(pitch * DEG), off = thick / Math.cos(pitch * DEG);
+    const edges = P0.map((a, i) => { const b = P0[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; return { a, b, L, u, n: [u[1], -u[0]] }; });
+    // išorinė normalė: pagal CCW (teigiamas plotas, y žemyn) – kontroliuojam centro atžvilgiu
+    const cen = P0.reduce((s2, q) => [s2[0] + q[0] / n, s2[1] + q[1] / n], [0, 0]);
+    edges.forEach((e) => { if ((cen[0] - e.a[0]) * e.n[0] + (cen[1] - e.a[1]) * e.n[1] > 0) e.n = [-e.n[0], -e.n[1]]; });
+    // režimai
+    const type = o.type === 'gable' || o.type === 'barn' ? 'gable' : o.type === 'shed' ? 'shed' : 'hip';
+    let ridgeU = null;
+    if (type === 'gable') { const L0 = edges.reduce((m, e) => (e.L > m.L ? e : m), edges[0]); ridgeU = L0.u; }
+    if (type === 'shed') { // vienšlaitis: žemoji pusė – pasirinkta (shedLow: W N E S) arba ilgiausia kraštinė; kitos – frontonai
+      const want = o.shedLow != null ? NOUT[o.shedLow] : null;
+      const low = want ? edges.reduce((m, e) => (e.n[0] * want[0] + e.n[1] * want[1] > m.d ? { e, d: e.n[0] * want[0] + e.n[1] * want[1] } : m), { e: edges[0], d: -9 }).e : edges.reduce((m, e) => (e.L > m.L ? e : m), edges[0]);
+      edges.forEach((e) => { e.mode = e === low ? 'slope' : 'gable'; });
+    } else edges.forEach((e) => { e.mode = type === 'hip' ? 'slope' : Math.abs(e.u[0] * ridgeU[0] + e.u[1] * ridgeU[1]) >= Math.cos(35 * DEG) ? 'slope' : 'gable'; });
+    if (!edges.some((e) => e.mode === 'slope')) edges.forEach((e) => { e.mode = 'slope'; });
+    edges.forEach((e) => { e.c = e.n[0] * e.a[0] + e.n[1] * e.a[1] + e.n[0] * 0 + e2; e.ovv = e.mode === 'gable' ? (o.ovRake != null ? o.ovRake : o.ov) : o.ov; });
+    // plokštumos: z = yb + off + t · (c − n·q)
+    const planes = [];
+    edges.forEach((e, i) => { if (e.mode === 'slope') planes.push({ a: -t * e.n[0], b: -t * e.n[1], c: o.yb + off + t * e.c, k: i, pitch, t, off, e }); });
+    const bb = P0.reduce((m, q) => [Math.min(m[0], q[0]), Math.min(m[1], q[1]), Math.max(m[2], q[0]), Math.max(m[3], q[1])], [1e9, 1e9, -1e9, -1e9]), PAD = 3000;
+    let RR = [[bb[0] - PAD, bb[1] - PAD], [bb[2] + PAD, bb[1] - PAD], [bb[2] + PAD, bb[3] + PAD], [bb[0] - PAD, bb[3] + PAD]], RT = ['r0', 'r1', 'r2', 'r3'];
+    edges.forEach((e, i) => { [RR, RT] = clipTag(RR, RT, (q) => e.n[0] * q[0] + e.n[1] * q[1] - (e.c + e.ovv), 'r' + i); });
+    const rid = o.id, ri = idx;
+    const rec = { ri, rr: [Math.min(...RR.map((q) => q[0])), Math.min(...RR.map((q) => q[1])), Math.max(...RR.map((q) => q[0])), Math.max(...RR.map((q) => q[1]))], wr: [bb[0] - e2, bb[1] - e2, bb[2] + e2, bb[3] + e2], kind: ['ext', 'ext', 'ext', 'ext'], mode: ['slope', 'slope', 'slope', 'slope'], axis: 'x', faces: [], poly: true };
+    planes.forEach((pi, i) => {
+      let P = RR, Tg = RT;
+      planes.forEach((pj, j) => { if (i === j || P.length < 3) return; [P, Tg] = clipTag(P, Tg, (q) => (pi.a - pj.a) * q[0] + (pi.b - pj.b) * q[1] + (pi.c - pj.c) + (j < i ? 1e-6 : 0), 'p' + j); });
+      [P, Tg] = cleanPoly(P, Tg);
+      if (P.length < 3 || Math.abs(polyA(P)) < 50) return;
+      if (polyA(P) < 0) { P = P.slice().reverse(); const t2 = Tg.slice(); Tg = t2.map((_, q) => t2[(t2.length * 2 - 2 - q) % t2.length]); }
+      const f = { pts: P.map((q) => [q[0], q[1], Z(pi, q)]), tags: Tg, thick, pitch, dir: pi.e.n.slice(), roof: rid, rect: ri, plane: i, pl: { a: pi.a, b: pi.b, c: pi.c }, wr: rec.wr.slice(), uid: rid + ':' + ri + ':' + i };
+      res.faces.push(f); rec.faces.push(f);
+    });
+    // frontonai
+    edges.forEach((e) => {
+      if (e.mode !== 'gable') return;
+      const env = envLine([e.a[0] + e.n[0] * e2, e.a[1] + e.n[1] * e2], [e.b[0] + e.n[0] * e2, e.b[1] + e.n[1] * e2], planes, true);
+      if (!env.length || Math.max(...env.map((q) => q.z)) < o.yb + 1) return;
+      const A = [e.a[0] + e.n[0] * e2, e.a[1] + e.n[1] * e2], B = [e.b[0] + e.n[0] * e2, e.b[1] + e.n[1] * e2], pts = [[A[0], A[1], o.yb], [B[0], B[1], o.yb]];
+      for (let i = env.length - 1; i >= 0; i--) pts.push([env[i].x, env[i].y, Math.max(o.yb, env[i].z)]);
+      res.walls.push({ pts, k: 0, o: e.n.slice(), roof: rid, rect: ri });
+    });
+    // linijos
+    const seen = new Set();
+    rec.faces.forEach((f) => f.tags.forEach((tag, i) => {
+      const a = f.pts[i], b = f.pts[(i + 1) % f.pts.length], flat = Math.abs(a[2] - b[2]) < 1;
+      if (tag[0] === 'p') {
+        const j = +tag.slice(1), key = Math.min(f.plane, j) + '|' + Math.max(f.plane, j) + '|' + Math.round(a[0] + b[0]) + ',' + Math.round(a[1] + b[1]);
+        if (seen.has(key)) return; seen.add(key);
+        (flat ? res.lines.ridge : res.lines.hip).push({ a, b, rect: ri, roof: rid });
+      } else {
+        const zmin = Math.min(...f.pts.map((q) => q[2]));
+        if (flat) (Math.abs(a[2] - zmin) < 1 ? res.lines.eave : res.lines.top).push({ a, b, rect: ri, roof: rid }); else res.lines.rake.push({ a, b, rect: ri, roof: rid });
+      }
+    }));
+    res.rects.push(rec);
+  }
+
   /* ---------- Šlaitinis stogas ---------- */
   function pitched(p, o) {
     const ext = p.settings.extWall || 40, e2 = ext / 2;
     const thick = o.thick || THICK;
     const res = { faces: [], walls: [], edges: [], lines: { ridge: [], hip: [], eave: [], rake: [], top: [], flash: [] }, rects: [] };
-    const inc = squareOff(o.inc); // FABLE-B: nupjauti (įstriži) kampai – šlaitinis stogas dengia iki stačiakampio kampo (iškyša virš nupjauto kampo), skylės nelieka
+    let inc = squareOff(o.inc); // FABLE-B: nupjauti (įstriži) kampai – šlaitinis stogas dengia iki stačiakampio kampo (iškyša virš nupjauto kampo), skylės nelieka
+    // iškilūs ne stačiakampiai planai (trapecija, rombas, bokštelis), kurių squareOff nesutvarko – atskiras daugiakampio stogas
+    if ((o.type === 'hip' || o.type === 'gable' || o.type === 'barn' || o.type === 'shed') && inc === o.inc && inc.some(hasDiag)) {
+      const dp = inc.filter((q) => hasDiag(q) && isConvex(q) && q.length >= 3);
+      if (dp.length) { dp.forEach((q, k) => polyRoof(p, o, q, 100 + k, res)); inc = inc.filter((q) => !dp.includes(q)); }
+    }
     const rects = N.coverRects(inc, o.exc || []);
     const inside = (pt) => inc.some((q) => G.inPoly(pt, q)) && !(o.exc || []).some((q) => G.inPoly(pt, q));
     const ab = o.abut || [];
@@ -529,7 +609,8 @@
         }
       }
       if (![0, 1, 2, 3].some((k) => mode[k] === 'slope')) return;
-      const rr = wr.map((v, k) => (kind[k] === 'ext' ? v + SGN[k] * o.ov : v));
+      // karnizo (eave) ir frontono (rake) iškyšos atskirai: o.ov – karnizas, o.ovRake – frontonas (jei nurodyta, cm)
+      const rr = wr.map((v, k) => (kind[k] === 'ext' ? v + SGN[k] * (mode[k] === 'gable' && o.ovRake != null ? o.ovRake : o.ov) : v));
       const mk = (k, pitch, line, z0) => {
         const t = Math.tan(pitch * DEG), s = -SGN[k];
         const off = thick / Math.cos(pitch * DEG);
@@ -788,7 +869,7 @@
       if (MODEL_TYPES[type]) {
         const pitch = effPitch(R); // T63: tos pačios ribos kaip slankiklyje ir sąmatoje (PITCH_RANGE)
         const ov = type === 'barn' ? 5 : Math.max(0, +R.overhang || 0); // T46: tas pats karnizas – geometrijai ir konstrukcijai (structure)
-        Object.assign(main, { pitched: true, basePitch: pitch, ov }, pitched(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, abutMode: 'noov', yb: main.yb, type, pitch, ov, thick: type === 'barn' ? 10 : 0, edges: R.edges, ridge: R.ridge }));
+        Object.assign(main, { pitched: true, basePitch: pitch, ov }, pitched(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, abutMode: 'noov', yb: main.yb, type, pitch, ov, thick: type === 'barn' ? 10 : 0, ovRake: type === 'barn' || R.ovRake == null || !isFinite(+R.ovRake) ? undefined : Math.max(0, +R.ovRake), edges: R.edges, ridge: R.ridge }));
         main.approx = approxPlan(mainInc, partTop, e2 + ov, e2);
       } else if (def.flat) {
         Object.assign(main, { flat: true }, flat(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, yb: main.yb, finish: type === 'green' ? 'green' : type === 'terrace' ? 'terrace' : 'membrane', parapet: R.parapet, fall: R.fall, deck: R.deck }));
@@ -816,7 +897,7 @@
         const pitch = effPitch(R2, true); // T63: atskiram stogui – tos pačios tipo ribos (vienšlaitis ≤ 22°)
         const shedLow = t2 === 'shed' && DIR_K[R2.dir] != null ? DIR_K[R2.dir] : null;
         const ov = t2 === 'barn' ? 5 : Math.max(0, R2.overhang != null ? +R2.overhang : 30);
-        const build = (pc) => pitched(p, { id: rec.id, inc, exc: upper, abut: li < top ? upper : mainInc.concat(others), abutMode: li < top || !mainPitched ? 'wall' : 'extend', yb: rec.yb, type: t2, pitch: pc, ov, thick: t2 === 'barn' ? 10 : 0, mans: t2 === 'mansard' ? R2.mansard : null, edges: R2.edges, shedLow, ridge: R2.ridge });
+        const build = (pc) => pitched(p, { id: rec.id, inc, exc: upper, abut: li < top ? upper : mainInc.concat(others), abutMode: li < top || !mainPitched ? 'wall' : 'extend', yb: rec.yb, type: t2, pitch: pc, ov, thick: t2 === 'barn' ? 10 : 0, ovRake: t2 === 'barn' || R2.ovRake == null || !isFinite(+R2.ovRake) ? undefined : Math.max(0, +R2.ovRake), mans: t2 === 'mansard' ? R2.mansard : null, edges: R2.edges, shedLow, ridge: R2.ridge });
         const zTop = (r0) => Math.max(rec.yb, ...(r0.faces || []).flatMap((f) => f.pts.map((q) => q[2])));
         let res = build(pitch), pc = pitch;
         // X (kritikas 31): dalies stogo kraigas – ne aukščiau pagrindinio (−25 cm; priestato šlaitas „neiškyla kaip sparnas“) ir pagal vartotojo „kraigas žemesnis“ (R2.ridgeDrop, cm)
