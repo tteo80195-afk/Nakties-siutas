@@ -138,3 +138,10 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 → P: galima sulieti (`darbas/interjeras`).
 - Žemos lentynos (≤ 90 cm, pvz. vaikų knygų lentynėlė) dabar su knygomis (anksčiau – tuščios „dėžės“); golden 29/29, KatGfx 65/65.
 - Kadras `docs/reports/kadrai/interjeras/aruodas-06-svetaine.jpg` (Aruodo namas 06: 48 m² svetainė su stikline siena – sofa, TV, valgomasis, kilimas, kampinė lentyna; baldai ne arčiau 40 cm nuo stiklo).
+
+### BŪSENA 19:55 UTC (koordinatoriaus prioritetai iki ~20:45)
+1. **Aruodo 20 namų:** `tests/interjeras-aruodas.js` + `docs/reports/autofurnish-aruodas.md` – 20/20 be pažeidimų (sienos, šlaitai, laiptų angos, durų / langų zonos, sutapimai, pasiekiamumas, šviestuvai po tuštuma). „Netilpo“ sąrašas ataskaitoje (ankšti kambariai; namo 10 laiptai drabužinėse ir namo 18 „stogas iki grindų“ → FABLE-B).
+2. **Vonios / virtuvės žiūra:** unitazas, praustuvas, fasadų frezavimas, žemos lentynos su knygomis; kadrai `vonia-{pries,po}.jpg`, `virtuve-po.jpg`, `aruodas-0{3,4,6}-*.jpg`.
+3. **Sienų / grindų medžiagos:** nelietau (Apdaila sustabdyta) – pasiūlymų sąrašas aukščiau.
+Pilnas `test:interjeras`: 29/30 (raudonas `katalogas-variantai` – Variantai). Viskas išsiųsta į `darbas/interjeras`.
+→ P: galima sulieti (`darbas/interjeras`).
