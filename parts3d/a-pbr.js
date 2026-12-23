@@ -196,6 +196,19 @@
           o.m *= 1 - vein * 0.28 - vein2 * 0.12;
           o.m += (pf(u, v, 6, 6, 3, seed + 4) - 0.5) * 0.06;
         }
+        if (spec.terrazzo) { // teraco drožlės: skirtingų tonų nelygios dėmės ~ 3–14 mm, periodiškai pagal plytelių langelį
+          const WU = nu * tw, WV = nv * th, cs = 11, ncx = Math.max(4, Math.round(WU / cs)), ncy = Math.max(4, Math.round(WV / cs)), gx = u * ncx, gy = v * ncy, cx = Math.floor(gx), cy = Math.floor(gy);
+          let chip = 0, tone = 1;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const ix = mod(cx + dx, ncx), iy = mod(cy + dy, ncy), h1 = ph2(ix, iy, seed + 21);
+            if (h1 > 0.62) continue;
+            const px = cx + dx + 0.2 + 0.6 * ph2(ix, iy, seed + 22), py = cy + dy + 0.2 + 0.6 * ph2(ix, iy, seed + 23), rr = 0.16 + 0.34 * ph2(ix, iy, seed + 24), ex = (gx - px) * 1, ey = (gy - py) * (0.7 + 0.6 * ph2(ix, iy, seed + 25));
+            const d2 = Math.hypot(ex, ey);
+            if (d2 < rr) { chip = 1; const q = ph2(ix, iy, seed + 26); tone = q < 0.25 ? 0.45 : q < 0.5 ? 0.72 : q < 0.8 ? 1.12 : 1.22; }
+          }
+          if (chip) o.m *= tone;
+        }
+        if (spec.travertine) o.m += (pn(u * 5, v * 70, 5, 70, seed + 31) - 0.5) * 0.09 + (pf(u, v, 3, 3, 3, seed + 32) - 0.5) * 0.08 - (ph2(Math.floor(u * 140), Math.floor(v * 90), seed + 33) < 0.012 ? 0.1 : 0);
         o.k = 1 - body;
         o.h = bev * (0.85 + 0.15 * pn(u * 40, v * 40, 40, 40, seed + 5)) - (1 - body) * 0.3;
         o.r = (1 - body) * 0.65;
@@ -280,7 +293,7 @@
         const cu = u / bw + off, col = Math.floor(cu), lu = cu - col;
         const dpx = Math.min(lu * bw * S, (1 - lu) * bw * S, lv * bh * S, (1 - lv) * bh * S);
         const g = mortarPx / 2;
-        const body = sstep(g, g + 1.5, dpx);
+        const body = sstep(g, g + (glaze ? 0.7 : 1.5), dpx);
         const bid = ph2(((col % cols) + cols) % cols, row % rows, seed);
         const sp = pn(u * 180, v * 180, 180, 180, seed + 3);
         o.m = 1 + (bid - 0.5) * (block ? 0.06 : glaze ? 0.05 : 0.3) + (sp - 0.5) * (block ? 0.06 : glaze ? 0.02 : 0.12);
@@ -288,7 +301,7 @@
         // kraštai šiek tiek tamsesni (degimas), paviršius su įdubimais
         o.m *= block || glaze ? 1 : 0.92 + 0.08 * sstep(0, 6, dpx - g);
         const rough = pf(u, v, 24, 24, 3, seed + 11);
-        o.h = glaze ? body * (0.7 + 0.3 * sstep(g, g + 2.5, dpx)) - (1 - body) * 0.3 : body * (0.75 + 0.25 * sstep(g, g + 3, dpx)) + body * (rough - 0.5) * 0.35 + (1 - body) * (sp - 0.5) * 0.2;
+        o.h = glaze ? body * (0.7 + 0.3 * sstep(g, g + 1.4, dpx)) - (1 - body) * 0.3 : body * (0.75 + 0.25 * sstep(g, g + 3, dpx)) + body * (rough - 0.5) * 0.35 + (1 - body) * (sp - 0.5) * 0.2;
         o.k = 1 - body;
         o.r = glaze ? (1 - body) * 0.65 : (1 - body) * 0.08 + (sp - 0.5) * 0.05;
       };
@@ -520,9 +533,9 @@
   }
   const isHexMat = (mat) => (mat.tex === 'tile' || mat.tex === 'marble') && (mat.lay === 'hex' || /šešiakamp|hexag|\bhex\b|-hex/i.test(String(mat.name || '') + ' ' + String(mat.id || '')));
   // šešiakampių plytelių skenuoto (kvadratinių plytelių) rinkinio nėra – naudojama procedūrinė šešiakampė tekstūra
-  if (typeof matHook === 'function') { const mh0 = matHook; matHook = function (name, m) { if (name === 'scanOf' && m && (isHexMat(m) || m.joint || (m.group === 'tile' && m.tex === 'brick'))) return null; return mh0.apply(this, arguments); }; }
+  if (typeof matHook === 'function') { const mh0 = matHook; matHook = function (name, m) { if (name === 'scanOf' && m && (isHexMat(m) || m.joint || (m.group === 'tile' && (m.tex === 'brick' || m.tex === 'stone')))) return null; return mh0.apply(this, arguments); }; }
   /** Papildomi tekstūros talpyklos raktai (a-core.js getTexture): parametrai, šešiakampis raštas – kad medžiagos su ta pačia spalva / dydžiu nesidalytų tekstūra. */
-  function pbrKeyExtra(mat) { return (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (isHexMat(mat) ? '|hex' : ''); }
+  function pbrKeyExtra(mat) { return (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (isHexMat(mat) ? '|hex' : '') + (mat.group === 'tile' && (mat.tex === 'stone' || mat.tex === 'brick') ? '|' + mat.id : ''); }
   function pbrSpec(mat) {
     const sp = pbrSpec0(mat);
     if (sp && sp.S > pbrCap()) { const f = sp.S / pbrCap(); sp.S = pbrCap(); if (sp.gapPx) sp.gapPx /= f; if (sp.mortarPx) sp.mortarPx /= f; }
@@ -573,7 +586,11 @@
         return { gen: 'tiles', world: (gg[0] * td[0]) / 100, worldV: (gg[1] * td[1]) / 100, S: 512, depth: mb ? 1.2 : 1.6, rough: mb ? 0.14 : 0.2, n: gg, groutMM: grout, tileMM: [td[0] * 10, td[1] * 10], marble: mb, layout: lay , tvar: mat.tvar};
       }
       case 'brick':
-        if (mat.group === 'tile') return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 1.8, rough: 0.2, mortarPx: 3.4, glaze: true }; // „metro“ plytelės – glazūruotos, ne klinkeris
+        if (mat.group === 'tile') { // „metro“ plytelės – glazūruotos, tikro dydžio (iš pavadinimo „10×30“ / tileWH), siūlė 2,5 mm, ne klinkeris
+          const nm = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(mat.name || ''), dm = mat.tileWH ? mat.tileWH.map(Number) : nm ? [parseFloat(nm[1].replace(',', '.')), parseFloat(nm[2].replace(',', '.'))] : [mat.tile || 30, (mat.tile || 30) / 3];
+          const Lm = Math.max(dm[0], dm[1]) * 10, Hm = Math.min(dm[0], dm[1]) * 10, j = Math.min(4, matHook('jointMM', mat) || 2.5), asp = (Lm + j) / (Hm + j), rows = Math.max(2, Math.round(4 * asp)), world = (4 * (Lm + j)) / 1000;
+          return { gen: 'bricks', world, worldV: (rows * (Hm + j)) / 1000, S: 512, depth: 1.8, rough: 0.2, mortarPx: (j / (world * 1000)) * 512, aspect: asp, glaze: true };
+        }
         return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
       // E7: procedūrinės tekstūros pakartojimas iš medžiagos įrašo (pbr.realSize, kai skenuoto rinkinio nėra), kitaip numatytasis
@@ -588,6 +605,10 @@
       case 'concrete': return { gen: 'plaster', world: procWorld(mat, 2.0), S: 512, depth: 0.8, rough: 0.82, concrete: true };
       case 'carpet': return { gen: 'plaster', world: procWorld(mat, 0.5), S: 512, depth: 0.35, rough: 0.98 }; // E7: kilimas – smulkus pūkas (anksčiau be PBR)
       case 'stone': case 'panel': {
+        if (t === 'stone' && mat.group === 'tile') { // teraco / travertinas plytelės: didelio formato plytelė su 2,5 mm siūle (ne „pilies akmenys“)
+          const nm = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(mat.name || ''), td = nm ? [parseFloat(nm[1].replace(',', '.')), parseFloat(nm[2].replace(',', '.'))] : [60, 60], g = tileGrid(td, Math.min(td[0], td[1]) >= 50 ? 2 : 4), terr = /teraco|terrazzo/i.test(String(mat.name) + mat.id);
+          return { gen: 'tiles', world: (g[0] * td[0]) / 100, worldV: (g[1] * td[1]) / 100, S: 512, depth: 1.2, rough: terr ? 0.3 : 0.55, n: g, groutMM: 2.5, tileMM: [td[0] * 10, td[1] * 10], terrazzo: terr, travertine: !terr, tvar: 0.05 };
+        }
         // E7: skalūnas, fibrocemento plokštės – plytelių generatorius su tikru rašto dydžiu ir siūle (tik medžiagoms su raštu; kitaip be PBR)
         const P = matHook('patternOf', mat);
         if (P && (P.type === 'tiles' || P.type === 'panels') && P.w && P.h) {
@@ -839,7 +860,7 @@
     el.textContent = tr + ' ' + Math.round(x * 100) + ' %';
   }
   function pbrField(mat, sp) {
-    const key = mat.tex + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + ((mat.group === 'wall' || mat.group === 'ceil') && mat.tex === 'plaster' && !mat.pat && !matHook('scanOf', mat) ? '|sm' : '') + (mat.lay ? '|' + mat.lay : '') + (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (sp.gen === 'hexTiles' ? '|hex' : '');
+    const key = mat.tex + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + ((mat.group === 'wall' || mat.group === 'ceil') && mat.tex === 'plaster' && !mat.pat && !matHook('scanOf', mat) ? '|sm' : '') + (mat.lay ? '|' + mat.lay : '') + pbrKeyExtra(mat);
     if (PBR_FIELDS.has(key)) return PBR_FIELDS.get(key);
     const S = sp.S, n = S * S;
     const spec = Object.assign({ seed: hashStr('pbr' + key) % 100000 }, sp);
@@ -929,7 +950,7 @@
     if (N.apMicroLegacy && isMicroLegacy(mat)) return pbrFable(Object.assign({}, mat, { fable: { r: 'mikrocementas-sen', c2: null, ro: 0.42, me: 0, la: 0, seed: hashStr('mc' + (mat.id || mat.color)) % 9000 + 1 } }));
     const sp = pbrSpec(mat);
     if (!sp) return null;
-    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + ((mat.group === 'wall' || mat.group === 'ceil') && mat.tex === 'plaster' && !mat.pat && !matHook('scanOf', mat) ? '|sm' : '') + (mat.lay ? '|' + mat.lay : '') + (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (sp.gen === 'hexTiles' ? '|hex' : '');
+    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + ((mat.group === 'wall' || mat.group === 'ceil') && mat.tex === 'plaster' && !mat.pat && !matHook('scanOf', mat) ? '|sm' : '') + (mat.lay ? '|' + mat.lay : '') + pbrKeyExtra(mat);
     if (PBR_SETS.has(key)) return PBR_SETS.get(key);
     const f = pbrField(mat, sp);
     const map = new T.CanvasTexture(pbrPlaceholder(mat.color || '#999999'));

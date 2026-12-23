@@ -9,6 +9,9 @@ const tag = process.argv[2] || 'po';
 const ONLY = process.argv[3] ? process.argv[3].split(',') : null;
 const DIR = path.join(L.ROOT, 'docs', 'reports', 'kadrai', 'apdaila', 'vonia-' + tag);
 const CASES = {
+  'metro-baltos': { floor: 'fl-tile-hex', tile: 'tile-white-metro' },
+  'teracas': { floor: 'fl-micro-grey', tile: 'tile-terrazzo' },
+  'juodos': { floor: 'fl-tile-light', tile: 'tile-black' },
   'bazinis': { floor: 'fl-tile-grey', tile: 'tile-white-big' },
   'mozaika-sviesi-siule': { floor: 'fa-pt-mozaika-1', tile: 'tile-mosaic' },
   'mozaika-tamsi-siule': { floor: 'fa-pt-mozaika-1^2d2e30', tile: 'tile-mosaic^2d2e30' },

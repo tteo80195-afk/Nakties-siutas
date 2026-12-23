@@ -22,7 +22,7 @@ const WALK = (o) => { const A = N.App, v = A.v3; if (A.setLevel) A.setLevel(o.li
   const R = L.checker('apdaila-pilnumas-kadrai');
   const A = await L.open({ viewport: { width: 1600, height: 900 }, fixedTime: '2026-06-21T12:00:00+03:00' });
   const pg = A.pg; await L.openTpl(pg, TPL);
-  await pg.evaluate(() => { N.App.v3.setQuality('high'); N.App.v3.setDaylight({ hour: 12 }); });
+  await pg.evaluate((k) => { window.__kok = k; N.App.v3.setQuality(window.__kok || 'high'); N.App.v3.setDaylight({ hour: 12 }); }, process.env.KOK || 'high');
   const settle = async () => { await pg.waitForFunction(() => !N.App.v3._tw && !N.App.v3._busy && !N.App.v3._compiling, null, { timeout: 30000 }).catch(() => {}); await pg.evaluate(() => { if (N._pbrFlush) N._pbrFlush(); }); await pg.waitForTimeout(2500); };
   // kameros: kambario tipas → ilgiausia siena, kamera ~2,2 m nuo jos (stambus: į kampą ir grindjuostę), bendras – iš priešingo kampo
   const cams = await pg.evaluate(() => {
@@ -48,6 +48,7 @@ const WALK = (o) => { const A = N.App, v = A.v3; if (A.setLevel) A.setLevel(o.li
   });
   const meas = {};
   for (const [name, cs] of Object.entries(cams)) for (const k of ['bendras', 'stambus']) {
+    if (process.env.ONLY && !process.env.ONLY.split(',').includes(name)) continue;
     await pg.evaluate(`(${WALK.toString()})(${JSON.stringify(cs[k])})`); await settle();
     const s = await pg.evaluate(SHOT, [1600, 900]); fs.writeFileSync(path.join(DIR, `${name}-${k}.jpg`), Buffer.from(s.img.split(',')[1], 'base64')); meas[`${name}-${k}`] = +s.ms.toFixed(1); console.log('  ', name, k, s.ms.toFixed(1) + ' ms');
   }
