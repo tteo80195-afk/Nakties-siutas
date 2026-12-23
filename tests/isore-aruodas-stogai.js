@@ -5,7 +5,7 @@ const L = require('./kokybe/lib.js');
 const R = L.checker('isore-aruodas-stogai');
 const LIB = `window.__mk = (p, s) => { p.rooms = []; p.openings = []; p.items = []; p.roofs = []; p.walls = []; p.levels = [{ idx: 0, height: 280, slab: 30 }]; if (s.upper) p.levels.push({ idx: 1, height: 270, slab: 30 });
   s.rooms.forEach((r, i) => p.rooms.push({ id: 'rm' + i, type: 'living', level: r[4] || 0, pts: [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]] }));
-  (s.polys || []).forEach((q, i) => p.rooms.push({ id: 'pg' + i, type: 'living', level: q.level || 0, pts: q.pts }));
+  (s.polys || []).forEach((q, i) => p.rooms.push({ id: 'pg' + i, type: q.type || 'living', level: q.level || 0, pts: q.pts }));
   delete p.roof.ridge; delete p.roof.dir; delete p.roof.edges; delete p.roof.ovRake; Object.assign(p.roof, { type: 'gable', pitch: 35, overhang: 50 }, s.roof || {});
   (s.roofs || []).forEach((q, i) => p.roofs.push(Object.assign({ id: 'rf' + i, type: 'gable', pitch: 30, overhang: 40, finish: 'membrane', parapet: 45, fall: 'auto' }, q, { rooms: q.rooms.map((k) => (typeof k === 'string' ? k : 'rm' + k)) })));
   p.exterior = p.exterior || {}; p._rev++; };`;
@@ -32,6 +32,7 @@ const LIB = `window.__mk = (p, s) => { p.rooms = []; p.openings = []; p.items = 
     CN: { rooms: [[0, 0, 1000, 600]], polys: [{ pts: [[1100, 80], [1300, 80], [1400, 300], [1300, 520], [1100, 520], [1000, 300]] }], roof: { type: 'gable', pitch: 38 }, roofs: [{ rooms: ['pg0'], type: 'cone', pitch: 55 }] },
     PY: { rooms: [[0, 0, 1000, 600]], polys: [{ pts: [[400, 700], [800, 700], [1000, 900], [1000, 1200], [800, 1400], [400, 1400], [200, 1200], [200, 900]] }], roof: { type: 'gable', pitch: 38 }, roofs: [{ rooms: ['pg0'], type: 'pyramid', pitch: 40 }] },
     RS: { rooms: [[0, 0, 1000, 600], [1000, 0, 1600, 600]], roof: { type: 'flat', pitch: 2, parapet: 45 }, roofs: [{ rooms: [1], type: 'flat', parapet: 45, raise: 90 }] },
+    VR: { rooms: [[0, 0, 1000, 600]], polys: [{ pts: [[1000, 100], [1400, 100], [1400, 500], [1000, 500]], type: 'terrace' }], roof: { type: 'gable', pitch: 38 }, roofs: [{ rooms: ['pg0'], type: 'shed', pitch: 15, overhang: 30 }] },
     TT: { rooms: [], polys: [{ pts: [[0, 0], [1200, 0], [600, 900]] }], roof: { type: 'hip', pitch: 30 } },
     T3: { rooms: [[0, 0, 1400, 500], [450, 500, 950, 1100], [450, 1100, 950, 1300]], roof: { type: 'gable' }, roofs: [{ rooms: [1], type: 'gable', pitch: 30 }, { rooms: [2], type: 'shed', pitch: 15 }] },
   };
@@ -79,6 +80,7 @@ const LIB = `window.__mk = (p, s) => { p.rooms = []; p.openings = []; p.items = 
   R.chk(rsA && rsB && rsB.yb - rsA.yb === 90, `plokščias atskiras stogas pakeltas 90 cm (raise): pagrindas ${rsB && rsB.yb} vs ${rsA && rsA.yb}`, 'X');
   const cv = await A.pg.evaluate((SC) => { const p = N.App.p, o = {}; for (const k of ['TR', 'OC', 'TW', 'L', 'FL']) { window.__mk(p, SC[k]); o[k] = N.RoofGeo.coverageOk(p); } return o; }, SC);
   R.chk(cv.TR && cv.OC && cv.L && !cv.FL, `coverageOk (apsauga neperjungia į plokščią): trapecija ${cv.TR}, aštuonkampis ${cv.OC}, L ${cv.L}; plokščias – ${cv.FL}`, 'X');
+  R.chk(res.VR.roofs.length === 2 && res.VR.roofs[1].type === 'shed' && res.VR.roofs[1].faces >= 1, `veranda (terasa) su atskiru vienšlaičiu stogu: ${res.VR.roofs.map((r) => r.id + ':' + r.faces).join(', ')}`, 'X');
   const mn = res.MN.roofs.find((r) => r.id === 'rf0');
   R.chk(mn && mn.type === 'mansard' && !mn.flat && mn.pitches.includes(72) && mn.pitches.includes(18), `atskiras laužtas stogas: tipas ${mn && mn.type}, šlaitai ${mn && mn.pitches}°`, 'X');
   const ba = res.BA.roofs.find((r) => r.id === 'rf0');
