@@ -455,7 +455,7 @@
     // režimai
     const type = o.type === 'gable' || o.type === 'barn' ? 'gable' : o.type === 'shed' ? 'shed' : 'hip';
     let ridgeU = null;
-    if (type === 'gable') { const L0 = edges.reduce((m, e) => (e.L > m.L ? e : m), edges[0]); ridgeU = L0.u; }
+    if (type === 'gable') { const L0 = edges.reduce((m, e) => (e.L > m.L ? e : m), edges[0]); ridgeU = L0.u; if (o.ridge === 'across') ridgeU = [-ridgeU[1], ridgeU[0]]; } // kraigo kryptis: išilgai (numatyta) arba skersai ilgiausios kraštinės
     if (type === 'shed') { // vienšlaitis: žemoji pusė – pasirinkta (shedLow: W N E S) arba ilgiausia kraštinė; kitos – frontonai
       const want = o.shedLow != null ? NOUT[o.shedLow] : null;
       const low = want ? edges.reduce((m, e) => (e.n[0] * want[0] + e.n[1] * want[1] > m.d ? { e, d: e.n[0] * want[0] + e.n[1] * want[1] } : m), { e: edges[0], d: -9 }).e : edges.reduce((m, e) => (e.L > m.L ? e : m), edges[0]);

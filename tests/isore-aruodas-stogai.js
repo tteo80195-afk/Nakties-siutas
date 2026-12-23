@@ -6,7 +6,7 @@ const R = L.checker('isore-aruodas-stogai');
 const LIB = `window.__mk = (p, s) => { p.rooms = []; p.openings = []; p.items = []; p.roofs = []; p.walls = []; p.levels = [{ idx: 0, height: 280, slab: 30 }]; if (s.upper) p.levels.push({ idx: 1, height: 270, slab: 30 });
   s.rooms.forEach((r, i) => p.rooms.push({ id: 'rm' + i, type: 'living', level: r[4] || 0, pts: [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]] }));
   (s.polys || []).forEach((q, i) => p.rooms.push({ id: 'pg' + i, type: 'living', level: q.level || 0, pts: q.pts }));
-  Object.assign(p.roof, { type: 'gable', pitch: 35, overhang: 50 }, s.roof || {});
+  delete p.roof.ridge; delete p.roof.dir; delete p.roof.edges; delete p.roof.ovRake; Object.assign(p.roof, { type: 'gable', pitch: 35, overhang: 50 }, s.roof || {});
   (s.roofs || []).forEach((q, i) => p.roofs.push(Object.assign({ id: 'rf' + i, type: 'gable', pitch: 30, overhang: 40, finish: 'membrane', parapet: 45, fall: 'auto' }, q, { rooms: q.rooms.map((k) => (typeof k === 'string' ? k : 'rm' + k)) })));
   p.exterior = p.exterior || {}; p._rev++; };`;
 (async () => {
@@ -69,6 +69,8 @@ const LIB = `window.__mk = (p, s) => { p.rooms = []; p.openings = []; p.items = 
   R.chk(res.U.roofs.length === 3 && res.U.roofs.find((r) => r.id === 'rf1').type === 'hip', 'U: trys stogai, vienas keturšlaitis', 'X');
   R.chk(res.HG.roofs[0].type === 'hip' && res.HG.roofs[1].type === 'gable' && z('HG', 'rf0') < z('HG', 'main'), 'keturšlaitis + priestato dvišlaitis žemesnis', 'X');
   for (const k of ['TR', 'TG', 'RH', 'OC', 'TT']) R.chk(res[k].roofs[0].faces >= 2 && !res[k].roofs[0].flat, `${k}: ne stačiakampis planas – stogas iš ${res[k].roofs[0].faces} šlaitų`, 'X');
+  const ridgeDir = await A.pg.evaluate(() => { const p = N.App.p, o = {}; for (const [k, r] of [['TG', null], ['TGA', 'across']]) { window.__mk(p, { rooms: [], polys: [{ pts: [[0, 0], [1400, 0], [1100, 700], [300, 700]] }], roof: { type: 'gable', pitch: 32, ridge: r || undefined } }); const ML = N.RoofGeo.model(p).main.lines, L = ML.ridge.concat(ML.hip).sort((a, b) => Math.hypot(b.b[0] - b.a[0], b.b[1] - b.a[1]) - Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]))[0]; o[k] = L ? Math.abs(L.b[0] - L.a[0]) >= Math.abs(L.b[1] - L.a[1]) ? 'x' : 'y' : null; } return o; });
+  R.chk(ridgeDir.TG === 'x' && ridgeDir.TGA === 'y', `trapecijos dvišlaitis: kraigas ${ridgeDir.TG} (išilgai) → ${ridgeDir.TGA} (skersai)`, 'X');
   R.chk(res.OC.roofs[0].faces === 8, `aštuonkampis: 8 šlaitų (piramidė), yra ${res.OC.roofs[0].faces}`, 'X');
   R.chk(res.TW.roofs.length === 2 && res.TW.roofs[1].type === 'hip' && res.TW.roofs[1].faces >= 5, `namas + šešiakampis bokštelis: bokštelio stogas ${res.TW.roofs[1] && res.TW.roofs[1].faces} šlaitų`, 'X');
   R.chk(res.CN.roofs[1].type === 'hip' && res.CN.roofs[1].faces >= 6, `„cone“ atskiras stogas virš šešiakampio bokštelio: ${res.CN.roofs[1].faces} šlaitų (kūgis / piramidė)`, 'X');
