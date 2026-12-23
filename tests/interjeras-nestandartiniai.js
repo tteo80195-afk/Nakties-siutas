@@ -54,6 +54,7 @@ const srv = http.createServer((q, s) => {
           if (o.kind === 'door') { const zone = [[-W / 2 - 5, 3], [W / 2 + 5, 3], [W / 2 + 5, 60], [-W / 2 - 5, 60]].map(([a, d]) => [o.x + e.ux * a + nx * d, o.y + e.uy * a + ny * d]); if (P.some((q) => G.inPoly(q, zone)) || zone.some((q) => G.inPoly(q, P))) out.door.push(tag + ':' + it.cat); }
           else { if (top <= o.sill) continue; const zone = [[-W / 2 + 6, 0], [W / 2 - 6, 0], [W / 2 - 6, 30], [-W / 2 + 6, 30]].map(([a, d]) => [o.x + e.ux * a + nx * d, o.y + e.uy * a + ny * d]); if (P.some((q) => G.inPoly(q, zone)) || zone.some((q) => G.inPoly(q, P))) out.win.push(tag + ':' + it.cat + '@' + Math.round(it.x) + ',' + Math.round(it.y) + ' win ' + Math.round(o.x) + ',' + Math.round(o.y) + ' dm ' + JSON.stringify(N.itemDims(it)) + ' rot' + it.rot); } } }
       for (let i = 0; i < floor.length; i++) for (let j = i + 1; j < floor.length; j++) { const a = floor[i], bb = floor[j], da = N.itemDims(a), db = N.itemDims(bb); if (a.parent === bb.id || bb.parent === a.id) continue; const Pa = G.itemPts(a, da.w, da.d), Pb = G.itemPts(bb, db.w, db.d); if (G.clipConvex) { const c2 = G.clipConvex(Pa, Pb); if (c2 && c2.length >= 3 && G.absArea(c2) > 40) out.over.push(tag + ':' + a.cat + '×' + bb.cat); } }
+      if (/^erkeris/.test(name) && !its.some((it) => it.cat === 'armchair' || it.cat === 'dining-round')) out.basic.push(tag + ' (erkeryje nieko)');
       const need = S.type === 'living' ? /^sofa/ : /^bed/; if (!its.some((it) => need.test(it.cat))) out.basic.push(tag);
       const iss = N.FurnCheck ? N.FurnCheck.compute(p, 0).filter((x) => x.room === 'r1' && (x.kind === 'wall' || x.kind === 'item' || x.kind === 'door')) : []; if (iss.length) out.hard.push(tag + ': ' + iss.map((x) => x.kind).join(','));
     }
@@ -69,10 +70,17 @@ const srv = http.createServer((q, s) => {
           if (P.some((q) => !G.inPoly(q, r.pts) || distEdges(r.pts, q) < 5)) out.wall.push(id + ':' + it.cat); // pertvarų storis 12 cm → ≥ 5 cm nuo ašies
           if (att && att.li === r.level && c.model !== 'rug' && !(c.z >= 100 || it.z >= 100)) { const top = (it.z != null ? it.z : c.z || 0) + dm.h; if (P.some((q) => N.Attic.ceilAt(p, q[0], q[1]) < top + 1)) out.roof.push(id + ':' + it.cat); } } }
     }
+    // antra šviesa: viršutinio aukšto holas paverčiamas tuštuma – joje baldų nėra, apatiniame aukšte lubų šviestuvai nekabo ore (virš tuštumos lubų nėra)
+    out.voidBad = [];
+    { A.newFromTemplate('dviaukstis-180'); const p = A.p, hall = p.rooms.filter((r) => r.level === 1 && /hall|corridor/.test(r.type)).sort((a, b) => N.roomArea(b) - N.roomArea(a))[0];
+      if (!hall) out.voidBad.push('šablone nėra holo'); else { hall.type = 'void'; p._rev = (p._rev || 0) + 1; N.furnishHouse(p, { userItems: 'replace', decor: true });
+        if (N.roomItems(p, hall).length) out.voidBad.push('tuštumoje yra baldų');
+        for (const it of p.items) if (it.level === 0 && (N.ITEMS[it.cat] || {}).ceiling && G.inPoly([it.x, it.y], hall.pts)) out.voidBad.push('lubų šviestuvas virš tuštumos: ' + it.cat);
+        for (const r of p.rooms.filter((q) => q.level === 1 && q !== hall)) for (const it of N.roomItems(p, r)) { const dm = N.itemDims(it); if (G.itemPts(it, dm.w, dm.d).some((q) => G.inPoly(q, hall.pts) && distEdges(hall.pts, q) > 3)) out.voidBad.push('baldas tuštumoje: ' + it.cat); } } }
     return out;
   });
   const bad =  ['wall', 'door', 'win', 'over', 'basic', 'hard'].filter((k) => R[k].length);
-  console.log(`${bad.length ? 'FAIL' : 'OK  '} ${R.cases} nestandartinių atvejų (${R.items} baldų): perkerta sienas ${R.wall.length}, durų zona ${R.door.length}, langai ${R.win.length}, sutampa ${R.over.length}, be pagrindinių ${R.basic.length}, FurnCheck ${R.hard.length}; pastogė / rūsys (${R.tplCases} šablonai): baldai aukščiau už šlaitą ${R.roof.length}, miegamasis be lovos ${R.tplBasic.length}` + bad.map((k) => `\n     ${k}: ${R[k].slice(0, 5).join('; ')}`).join(''));
+  console.log(`${bad.length ? 'FAIL' : 'OK  '} ${R.cases} nestandartinių atvejų (${R.items} baldų): perkerta sienas ${R.wall.length}, durų zona ${R.door.length}, langai ${R.win.length}, sutampa ${R.over.length}, be pagrindinių ${R.basic.length}, FurnCheck ${R.hard.length}; pastogė / rūsys (${R.tplCases} šablonai): baldai aukščiau už šlaitą ${R.roof.length}, miegamasis be lovos ${R.tplBasic.length}; antra šviesa (tuštuma): ${R.voidBad.length}` + bad.map((k) => `\n     ${k}: ${R[k].slice(0, 5).join('; ')}`).join(''));
   if (errs.length) console.log(errs.join('\n'));
   await b.close(); srv.close();
   const n = bad.length + errs.length; console.log(n ? 'NESTANDARTINIAI: ' + n + ' KLAIDOS' : 'OK: nestandartiniai kambariai'); process.exit(n ? 1 : 0);
