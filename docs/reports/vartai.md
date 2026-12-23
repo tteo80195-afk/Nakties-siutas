@@ -1,14 +1,12 @@
 # Vartai (KOKYBĖ) – greitas BAIGTA
 
-naktis-cedreo **d4e457f8** (bazė šakoje d4e457f) · 2026-12-21 21:21 UTC · 26 min · imtis: greita
+naktis-cedreo **9ffe7003** (bazė šakoje 9ffe700) · 2026-12-23 20:10 UTC · 23 min · imtis: greita
 
-Pakartota viena (kritimas lygiagrečiai): kokybe-vaikscioti, kokybe-golden.
+Pakartota viena (kritimas lygiagrečiai): kokybe-fuzz, kokybe-sprintas.
 
-**Patikslinta 21:50 (KOKYBĖ): abu kritimai – ne regresijos, naujai paraudusių nėra:** 4 – testo artefaktas (uždaryti garažo vartai dabar nepraeinami, P fa39aec4; testas atidaro vartus → (2), (5) žalia); g – tyčinis išorės tono / medžių pokytis, auksiniai perrašyti (po to 13 / 16 – tik žinomai blogi).
-
-Vartų pirminis įrašas:
-- 4 V3 spustelėk ir eik / durys: (2) pro duris praeinama: nepraeita 2/74 (2.7 %), 1 šablonuose
-- g auksiniai vaizdai – PABLOGĖJO (naujas kritimas): jaukus-80-virsus: skiriasi 1.38 % taškų (≤ 4 %), vidutiniškai 19.25 (≤ 6) · jaukus-80-pietryciai: skiriasi 0.45 % taškų (≤ 4 %), vidutiniškai 18.23 (≤ 6) · jaukus-80-siaures-vakarai: skiriasi 1.77 % taškų (≤ 4 %), vidutiniškai 19.62 (≤ 6) · dviauksti
+**PARAUDO (buvo žalia) – → P: NESKELBTI:**
+- 7 fuzz: (iii) su paaiškinimu: be pranešimo 3 iš 60
+- 18 kamera: (K3) kameros šuolių > 50 cm per kadrą: 1 / 3891
 
 | BAIGTA | Kriterijus | Būsena | Kas krenta |
 |---|---|---|---|
@@ -16,22 +14,22 @@ Vartų pirminis įrašas:
 | 2 | N1 slaptos durys | ✅ |  |
 | 2a | N2 pro slaptas duris | ✅ |  |
 | 3 | V2 figūra ekrane | ✅ |  |
-| 4 | V3 spustelėk ir eik / durys | ✅ | (po testo pataisos – garažo vartai atidaromi) |
+| 4 | V3 spustelėk ir eik / durys | ✅ |  |
 | 5 | kiaurai baldų / laiptų / tvorų | ✅ |  |
 | 5a | pasiekiamumas | ✅ |  |
 | 6 | šablonai: konsolė, baldai per stogą | ❌ | programos įkėlimas – be konsolės įspėjimų · (d) baldai neišlenda per sienas: pažeista 2 iš 16 |
-| 7 | fuzz | ✅ |  |
+| 7 | fuzz | ❌ | (iii) su paaiškinimu: be pranešimo 3 iš 60 |
 | 7a | Greitas namas | ✅ |  |
 | 8 | siena už sklypo | ✅ |  |
 | 9 | laiptai | ❌ | (4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (5/6 taškų) |
-| 10 | z-fighting | ❌ | (g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (74947 trikampių) |
+| 10 | z-fighting | ❌ | (g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (71427 trikampių) |
 | 10a | kolonos ant baldų / durų | ❌ | (1) kolonos nestovi ant baldų / per stalą: 10 iš 136 · (2) kolonos ne durų angoje: 14 iš 136 |
 | 10b | kolonos laiptuose | ✅ |  |
 | 12 | telefonas | ✅ |  |
 | 16 | variantai programoje | ✅ |  |
 | 17 | ėjimas: animacija, inercija, pėdos | ✅ |  |
-| 18 | kamera | ✅ |  |
-| 19 | E durys | ❌ | (D1) E atidaro tas duris, į kurias žiūrima: 24/26 |
+| 18 | kamera | ❌ | (K3) kameros šuolių > 50 cm per kadrą: 1 / 3891 |
+| 19 | E durys | ❌ | (D1) E atidaro tas duris, į kurias žiūrima: 10/25 |
 | 20 | garsas | ✅ |  |
 | 21 | grafika vidus | ✅ |  |
 | 22 | namas matomas 3D iš viršaus ir lauke | ✅ |  |
@@ -53,6 +51,6 @@ Vartų pirminis įrašas:
 | SV | statybininkas: Paprasta ↔ Statybininkams | ✅ |  |
 | S1-7 | statybininko bruožai 1–7 | ❌ | S1 konstrukcijų sluoksniai ir U vertės, 3D pjūvis: iš dalies · S6 STR normos su formulėmis: iš dalies · S7 dokumentai su konstrukcijų ir inžinerijos lapais: iš dalies |
 | k31 | kritika 31: 0 m², ant kito, aukšto trynimas, trikampis | ✅ |  |
-| g | auksiniai vaizdai | ❌ | jaukus-80-virsus: skiriasi 1.38 % taškų (≤ 4 %), vidutiniškai 19.25 (≤ 6) · jaukus-80-pietryciai: skiriasi 0.45 % taškų (≤ 4 %), vidutiniškai 18.23 (≤ 6) · jaukus-80-siaures-vakarai: skiriasi 1.77 % taškų (≤ 4 %), vidutiniškai 19.62 (≤ 6) · dviaukstis-180-virsus: skiriasi 3.59 % taškų (≤ 4 %), vidut |
+| g | auksiniai vaizdai | ❌ | dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje); po pataisos: --write ir išimti iš KNOWN_BAD · klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining6“ pėdsake (V4); po pataisos: --writ |
 
-Testai: pasiekiamumas OK (56 s), sablonai KRENTA (69 s), kliutys OK (33 s), fuzz OK (144 s), vaikscioti (pakartota) KRENTA (191 s), ribos OK (120 s), kritika31 OK (51 s), kolonos KRENTA (233 s), sprintas KRENTA (351 s), telefonas OK (50 s), variantai OK (152 s), sablonu-galerija KRENTA (5 s), namas-matomas OK (94 s), katalogas-dialogas OK (77 s), statybininkas KRENTA (35 s), garazas OK (60 s), aruodas OK (69 s), architektura OK (98 s), baseinas-epoksidas OK (127 s), orai-eiga KRENTA (214 s), golden (pakartota) KRENTA (361 s).
+Testai: pasiekiamumas OK (60 s), sablonai KRENTA (77 s), kliutys OK (36 s), vaikscioti KRENTA (194 s), fuzz (pakartota) KRENTA (152 s), ribos OK (121 s), kritika31 OK (46 s), kolonos KRENTA (212 s), telefonas OK (50 s), sprintas (pakartota) KRENTA (319 s), variantai OK (151 s), sablonu-galerija KRENTA (5 s), katalogas-dialogas OK (77 s), namas-matomas OK (99 s), statybininkas KRENTA (32 s), garazas OK (60 s), architektura OK (96 s), aruodas OK (70 s), baseinas-epoksidas OK (136 s), orai-eiga KRENTA (227 s), golden KRENTA (256 s).
