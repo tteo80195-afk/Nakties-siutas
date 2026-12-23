@@ -483,3 +483,8 @@ main.swap:not(.walk) .ek-wx{display:none}
 .ek-crec{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 8px}
 .ek-crec .mu{font-size:12px}
 .ek-crec .chip{min-height:32px;font-variant-numeric:tabular-nums}
+
+/* ---------- 19) KRITIKA S37: paprastoje versijoje 2D plane sijos ir jų užrašai (HEB…, S-1) nerodomi – tik „Statybininkams“ (tarpatramis.js g.t34) ---------- */
+body.v-simple #svg g.t34 text,body.v-simple #svg g.t34 line[stroke="#7a2e8e"]{display:none}
+/* KRITIKA S38: telefone Sąmata / Statyba / Dokumentai – viena antraštė: lapo galvutė (#mshead, ✕ uždaro ir stalčių) – stalčiaus juosta #dbar nerodoma (~60 px) */
+@media(max-width:700px){body[data-ms][data-drawer] #dbar{display:none!important}}
