@@ -1137,32 +1137,43 @@
   function garageDoors(p) {
     const out = [], g = G(); if (!N.levelGeom || !(p.levels || []).length) return out;
     let g0; try { g0 = N.levelGeom(p, 0); } catch (e) { return out; }
-    const ee = ((p.settings && p.settings.extWall) || 40) / 2;
+    const ee = ((p.settings && p.settings.extWall) || 40) / 2, houses = N.levelPolys ? N.levelPolys(p, 0) : [], garages = (p.rooms || []).filter((r) => r.type === 'garage' && (r.level || 0) === 0 && r.pts && r.pts.length >= 3);
     ((g0 && g0.openings) || []).forEach((at) => {
-      const o = at.o, dt = N.DOOR_TYPES && N.DOOR_TYPES[o.type]; if (!at.wall || o.kind !== 'door' || !dt || dt.style !== 'garage') return;
+      const o = at.o, dt = N.DOOR_TYPES && N.DOOR_TYPES[o.type]; if (!at.wall || o.kind !== 'door') return;
       const w = at.wall, Lw = g.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], t0 = (w.t || ee * 2) / 2;
-      let n = [-u[1], u[0]]; const houses = N.levelPolys ? N.levelPolys(p, 0) : [], mp = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along];
+      let n = [-u[1], u[0]]; const mp = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along];
       if (houses.some((pg) => g.inPoly([mp[0] + n[0] * (t0 + 30), mp[1] + n[1] * (t0 + 30)], pg))) n = [-n[0], -n[1]];
+      const gar = (dt && dt.style === 'garage') || ((o.w || 0) >= 220 && garages.some((r) => g.inPoly([mp[0] - n[0] * (t0 + 40), mp[1] - n[1] * (t0 + 40)], r.pts)));
+      if (!gar) return;
       out.push({ id: o.id, c: [mp[0] + n[0] * t0, mp[1] + n[1] * t0], u, n, W: (o.w || 250) + 50 });
     });
     return out;
   }
-  /** Prideda zonas „Įvažiavimas prie garažo“ nuo vartų iki esamo įvažiavimo (jei tarp jų – pieva). Idempotentiška (zonos žymimos link:true). Grąžina pridėtų skaičių. */
+  /** Prideda zonas „Įvažiavimas prie garažo“ nuo vartų iki esamos kietos dangos (įvažiavimas / terasa / takas / žvyras) arba – jei dangos nėra – iki sklypo ribos (gatvės).
+      Idempotentiška (zonos žymimos link:true). Grąžina pridėtų skaičių. */
   function garageLinkApply(p) {
     const g = G(); p.rooms = (p.rooms || []).filter((r) => !r.link); let n = 0;
-    const drv = (p.rooms || []).filter((r) => r.type === 'driveway' && (r.level || 0) === 0 && r.pts && r.pts.length >= 3 && !r.yard);
-    if (!drv.length) return 0;
-    const others = (p.rooms || []).filter((r) => N.isOutdoor && N.isOutdoor(r) && (r.level || 0) === 0 && r.type !== 'lawn' && r.pts && r.pts.length >= 3);
+    const hard = (p.rooms || []).filter((r) => N.isOutdoor && N.isOutdoor(r) && (r.level || 0) === 0 && /driveway|patio|terrace|gravel/.test(r.type) && r.pts && r.pts.length >= 3 && !r.yard);
+    const poly = N.sitePolygon ? N.sitePolygon(p) : null, houses = N.levelPolys ? N.levelPolys(p, 0) : [];
     garageDoors(p).forEach((d) => {
-      let d0 = null; for (let s = 5; s <= 2500; s += 10) { const q = [d.c[0] + d.n[0] * s, d.c[1] + d.n[1] * s]; if (others.some((r) => g.inPoly(q, r.pts))) { d0 = s; break; } }
-      if (d0 == null || d0 < 30) return; // jau susijungia (arba užsiėmė kita zona) / nėra įvažiavimo kryptimi
-      const L = d0 + 40, a = [d.c[0] - d.u[0] * d.W / 2, d.c[1] - d.u[1] * d.W / 2], b = [d.c[0] + d.u[0] * d.W / 2, d.c[1] + d.u[1] * d.W / 2];
+      let d0 = null; for (let s = 5; s <= 3000; s += 10) { const q = [d.c[0] + d.n[0] * s, d.c[1] + d.n[1] * s]; if (hard.some((r) => g.inPoly(q, r.pts))) { d0 = s; break; } if (houses.some((pg) => g.inPoly(q, pg))) break; }
+      if (d0 != null && d0 < 30) return; // jau susijungia
+      let L;
+      if (d0 != null) L = d0 + 40;
+      else { let sb = null; if (poly) for (let s = 20; s <= 3000; s += 10) { const q = [d.c[0] + d.n[0] * s, d.c[1] + d.n[1] * s]; if (!g.inPoly(q, poly)) { sb = s; break; } } if (sb == null || sb < 150) return; L = sb - 15; } // be įvažiavimo – iki sklypo ribos
+      const a = [d.c[0] - d.u[0] * d.W / 2, d.c[1] - d.u[1] * d.W / 2], b = [d.c[0] + d.u[0] * d.W / 2, d.c[1] + d.u[1] * d.W / 2];
       const pts = [a, b, [b[0] + d.n[0] * L, b[1] + d.n[1] * L], [a[0] + d.n[0] * L, a[1] + d.n[1] * L]].map((v) => [Math.round(v[0]), Math.round(v[1])]);
       p.rooms.push({ id: N.uid('r'), level: 0, type: 'driveway', name: 'Įvažiavimas prie garažo', pts: g.area(pts) > 0 ? pts : pts.reverse(), floor: 'out-paving-dark', link: true }); n++;
     });
     if (n) p._rev = (p._rev || 0) + 1;
     return n;
   }
+  /** Visų šablonų build() papildomas garažo jungtimi (kritika K24) – kad ir plano testai, ir auksiniai vaizdai matytų pilną įvažiavimą. */
+  function hookTemplates() {
+    const list = (N.TEMPLATES || []).concat(N.TplPlus && N.TplPlus.all ? N.TplPlus.all() : []);
+    list.forEach((t) => { if (!t || t._glHook || typeof t.build !== 'function') return; t._glHook = true; const b = t.build; t.build = function (...a) { const p = b.apply(this, a); try { if (p && Array.isArray(p.rooms)) garageLinkApply(p); } catch (e) { console.error('garažo jungtis', e); } return p; }; });
+  }
+  if (typeof document !== 'undefined') { document.addEventListener('DOMContentLoaded', () => { try { hookTemplates(); } catch (e) { /* šablonai dar neįkelti */ } }); }
   /** Sąmatos eilutės „sklypo detalės“ (tos pačios, kas piešiama 3D); stats – 3D išmatuoti kiekiai (p._detailStats), jei yra. */
   function detailLines(p, X) {
     regDetPrices();
@@ -1225,5 +1236,5 @@
     return out;
   }
 
-  C.site = { garageDoors, garageLinkApply, DET_DEF, detCfg, blindSegs, frontDetails, detailLines, yardApply, yardClear, yardSpecOf, streetFrame, doorPoint, defaultNorth: (p) => (N.Terrain && N.Terrain.defaultNorth ? N.Terrain.defaultNorth(p) : 180), rainHarvest, rainConnect, rainDisconnect, GARLAND, fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
+  C.site = { garageDoors, garageLinkApply, hookTemplates, DET_DEF, detCfg, blindSegs, frontDetails, detailLines, yardApply, yardClear, yardSpecOf, streetFrame, doorPoint, defaultNorth: (p) => (N.Terrain && N.Terrain.defaultNorth ? N.Terrain.defaultNorth(p) : 180), rainHarvest, rainConnect, rainDisconnect, GARLAND, fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
 })();
