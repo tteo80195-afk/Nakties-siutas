@@ -48,6 +48,7 @@
       'rooms[].dblOf': { type: 'string', note: 'VISKAS NAMUOSE: tuštuma (type void), sukurta „Dvigubas aukštis“ virš apatinės patalpos (jos id) – p-architektura.js' },
       'rooms[].mezzOf': { type: 'string', note: 'antresolė (type mezz) dvigubo aukščio patalpoje (apatinės patalpos id); mezzSide: n|s|w|e; items[].mezzOf – laiptai į antresolę' },
       'rooms[].secret': { type: 'boolean', note: 'E3.3: slaptas kambarys; secretKind: wall|bookcase|mirror|hatch; įėjimas – durys N.DOOR_TYPES secret-<kind> (apdaila-durys.js) su o.secretOf = kambario id arba r.hatch { x, y, w, d } cm (grindų liukas virš kambario)' },
+      'items[stairs].rise': { type: 'number', note: 'pusaukščio laiptai (split-level): įveikiamas aukštis cm (be angos perdangoje, aukštas nesikeičia); z0 – pradžia nuo aukšto grindų, cm (gali būti neigiama)' },
       'items[stairs].finish': { type: 'string|object', note: 'laiptų (N.ITEMS[cat].stairs) apdaila: medžiagos id arba { tread?, riser?, rail? } – pakopos, kylis, turėklas' },
     },
   };
