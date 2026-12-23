@@ -160,6 +160,7 @@
     if (sel.id === 'main' && N.IsoreFable && N.Core.facade.solarModel) {
       const FB = N.IsoreFable.solar, so = (p.exterior || {}).solar, sm = so ? N.Core.facade.solarModel(p) : null;
       h += `<h3>${esc(t('Saulės elektrinė'))}</h3><div class="chips"><button class="chip${so ? '' : ' on'}" data-act="solar" data-id="">${esc(t('Nėra'))}</button>` + FB.variants.map((v) => `<button class="chip${so && so.variant === v.id ? ' on' : ''}" data-act="solar" data-id="${v.id}">${sw(v.c)}${esc(t(v.n))}</button>`).join('') + '</div>';
+      if (!so && +((p.utilities || {}).solar) > 0) h += `<p class="mu">${esc(t('Moduliai rodomi pagal inžinerijos galią') + ': ' + (+p.utilities.solar) + ' kWp (' + t('numatytas variantas') + '). ' + t('Pasirinkite variantą, kad valdytumėte spalvą ir galią.'))}</p>`;
       if (so) {
         h += `<div class="f">${esc(t('Galia'))}</div><div class="chips">` + [[5, '5 kW'], [8, '8 kW'], [12, '12 kW'], [0, t('Visas tinkamas stogas')]].map(([k, n]) => `<button class="chip${(so.kW || 0) === k ? ' on' : ''}" data-act="solar-kw" data-k="${k}">${esc(n)}</button>`).join('') + '</div>';
         h += `<p class="mu">${esc(sm.n + ' ' + t('modulių') + ' · ' + sm.kW + ' kW · ' + sm.area + ' m²')}${sm.n ? '' : ' – ' + esc(t('tinkamo šlaito nėra'))}</p>`;

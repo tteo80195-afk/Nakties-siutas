@@ -109,8 +109,8 @@
     [500, 600],
     [700, 600],
     [800, 500],
-    [800, 0],
-    [400, 0]
+    [800, 120],
+    [400, 120]
    ]
   },
   {
@@ -119,8 +119,8 @@
    "type": "bedroom",
    "name": "Miegamasis 2",
    "pts": [
-    [0, 0],
-    [400, 0],
+    [0, 120],
+    [400, 120],
     [400, 500],
     [0, 500]
    ]
@@ -131,14 +131,26 @@
    "type": "kids",
    "name": "Vaikų kambarys",
    "pts": [
-    [800, 0],
-    [1200, 0],
+    [800, 120],
+    [1200, 120],
     [1200, 500],
     [800, 500]
    ]
   },
   {
    "id": "r10",
+   "level": 1,
+   "type": "corridor",
+   "name": "Koridorius 2 a.",
+   "pts": [
+    [0, 0],
+    [1200, 0],
+    [1200, 120],
+    [0, 120]
+   ]
+  },
+  {
+   "id": "r11",
    "level": 1,
    "type": "corridor",
    "name": "Holas 2 a.",
@@ -150,7 +162,7 @@
    ]
   },
   {
-   "id": "r11",
+   "id": "r12",
    "level": 1,
    "type": "bath",
    "name": "Vonia",
@@ -258,19 +270,64 @@
    "id": "o7",
    "level": 1,
    "kind": "door",
-   "type": "int-flat",
+   "type": "opening",
    "x": 600,
    "y": 0,
    "w": 90,
    "h": 210,
    "sill": 0,
    "wall": [
-    [800, 0],
-    [400, 0]
+    [0, 0],
+    [1200, 0]
+   ]
+  },
+  {
+   "id": "o8",
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 200,
+   "y": 120,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [0, 120],
+    [400, 120]
    ]
   },
   {
    "id": "o9",
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1000,
+   "y": 120,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [800, 120],
+    [1200, 120]
+   ]
+  },
+  {
+   "id": "o10",
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 600,
+   "y": 120,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [800, 120],
+    [400, 120]
+   ]
+  },
+  {
+   "id": "o11",
    "level": 1,
    "kind": "door",
    "type": "int-flat",
@@ -285,7 +342,7 @@
    ]
   },
   {
-   "id": "o10",
+   "id": "o12",
    "level": 1,
    "kind": "door",
    "type": "ext-glass",
@@ -301,7 +358,7 @@
    ]
   },
   {
-   "id": "o12",
+   "id": "o14",
    "level": 0,
    "kind": "window",
    "style": "double",
@@ -317,7 +374,7 @@
    ]
   },
   {
-   "id": "o13",
+   "id": "o15",
    "level": 0,
    "kind": "window",
    "style": "single",
@@ -334,7 +391,7 @@
    ]
   },
   {
-   "id": "o14",
+   "id": "o16",
    "level": 0,
    "kind": "window",
    "style": "single",
@@ -351,7 +408,7 @@
    ]
   },
   {
-   "id": "o15",
+   "id": "o17",
    "level": 0,
    "kind": "window",
    "style": "double",
@@ -366,7 +423,7 @@
    ]
   },
   {
-   "id": "o16",
+   "id": "o18",
    "level": 0,
    "kind": "window",
    "style": "hst",
@@ -381,7 +438,7 @@
    ]
   },
   {
-   "id": "o17",
+   "id": "o19",
    "level": 0,
    "kind": "window",
    "style": "double",
@@ -396,7 +453,7 @@
    ]
   },
   {
-   "id": "o18",
+   "id": "o20",
    "level": 0,
    "kind": "window",
    "style": "double",
@@ -411,7 +468,7 @@
    ]
   },
   {
-   "id": "o19",
+   "id": "o21",
    "level": 0,
    "kind": "window",
    "style": "single",
@@ -426,7 +483,7 @@
    ]
   },
   {
-   "id": "o20",
+   "id": "o22",
    "level": 1,
    "kind": "window",
    "style": "double",
@@ -442,7 +499,7 @@
    ]
   },
   {
-   "id": "o21",
+   "id": "o23",
    "level": 1,
    "kind": "window",
    "style": "single",
@@ -459,7 +516,7 @@
    ]
   },
   {
-   "id": "o22",
+   "id": "o24",
    "level": 1,
    "kind": "window",
    "style": "single",
@@ -476,7 +533,7 @@
    ]
   },
   {
-   "id": "o23",
+   "id": "o25",
    "level": 1,
    "kind": "window",
    "style": "double",
@@ -491,7 +548,7 @@
    ]
   },
   {
-   "id": "o24",
+   "id": "o26",
    "level": 1,
    "kind": "window",
    "style": "double",
@@ -506,7 +563,7 @@
    ]
   },
   {
-   "id": "o25",
+   "id": "o27",
    "level": 1,
    "kind": "window",
    "style": "single",
@@ -517,11 +574,11 @@
    "sill": 90,
    "wall": [
     [0, 500],
-    [0, 0]
+    [0, 120]
    ]
   },
   {
-   "id": "o26",
+   "id": "o28",
    "level": 1,
    "kind": "window",
    "style": "single",
@@ -531,12 +588,12 @@
    "h": 140,
    "sill": 90,
    "wall": [
-    [1200, 0],
+    [1200, 120],
     [1200, 500]
    ]
   },
   {
-   "id": "o27",
+   "id": "o29",
    "level": 1,
    "kind": "window",
    "style": "single",
@@ -708,8 +765,8 @@
     [500, 600],
     [700, 600],
     [800, 500],
-    [800, 0],
-    [400, 0]
+    [800, 120],
+    [400, 120]
    ]
   },
   {
@@ -717,8 +774,8 @@
    "tipas": "bedroom",
    "pavadinimas": "Miegamasis 2",
    "kontur": [
-    [0, 0],
-    [400, 0],
+    [0, 120],
+    [400, 120],
     [400, 500],
     [0, 500]
    ]
@@ -728,10 +785,21 @@
    "tipas": "kids",
    "pavadinimas": "Vaikų kambarys",
    "kontur": [
-    [800, 0],
-    [1200, 0],
+    [800, 120],
+    [1200, 120],
     [1200, 500],
     [800, 500]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "corridor",
+   "pavadinimas": "Koridorius 2 a.",
+   "kontur": [
+    [0, 0],
+    [1200, 0],
+    [1200, 120],
+    [0, 120]
    ]
   },
   {
@@ -812,6 +880,30 @@
    "x": 600,
    "y": 0,
    "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 200,
+   "y": 120,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 1000,
+   "y": 120,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 600,
+   "y": 120,
+   "plotis": 80,
    "aukstis": 210
   },
   {
@@ -996,8 +1088,8 @@
  "neimanoma_kita": [],
  "count": {
   "levels": 2,
-  "rooms": 11,
-  "openings": 25,
+  "rooms": 12,
+  "openings": 28,
   "stairs": 1,
   "roofParts": 2,
   "features": 3

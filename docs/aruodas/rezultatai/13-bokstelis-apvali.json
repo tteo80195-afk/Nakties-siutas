@@ -498,14 +498,24 @@
    "id": "L0",
    "status": "ok",
    "want": "290/30",
-   "got": "290/30"
+   "got": "290/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "280/30",
-   "got": "280/30"
+   "got": "280/30",
+   "devCm": 0
+  },
+  {
+   "kind": "roof-coverage",
+   "id": "L0",
+   "status": "netikslu",
+   "want": "hip stogas virš viso namo",
+   "got": "6.1 m² 1 aukšto lieka po plokščiu stogu (membrana)",
+   "why": "šlaitinis stogas dedamas tik virš viršutinio aukšto kambarių kontūro; kur viršutinis aukštas siauresnis už namą – plokščias stogas"
   }
  ],
  "errors": [
@@ -523,6 +533,13 @@
   "d": 2400
  },
  "scale": 0.2319796954314721,
+ "exposed": [
+  {
+   "level": 0,
+   "terrace": false,
+   "m2": 6.1
+  }
+ ],
  "project": {
   "rooms": 11,
   "openings": 17,
@@ -563,19 +580,20 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "ryxfkug4",
-  "r2": "r4c93efc",
-  "r3": "r2djerlx",
-  "r4": "r2h5rx86",
-  "r5": "r2w7u6r9",
-  "r6": "r77tvgnr",
-  "r7": "roscorcl",
-  "r8": "ry1m1c9o",
-  "r9": "r3jo0vv2",
-  "r10": "rmu8xcv3",
-  "r11": "rh6pmyyg"
+  "r1": "ruxy4fuf",
+  "r2": "r831qrr3",
+  "r3": "rrr3njbq",
+  "r4": "rtahzuze",
+  "r5": "rd8w23zx",
+  "r6": "ref5k4e8",
+  "r7": "rnv9sixu",
+  "r8": "rmx68svm",
+  "r9": "revmzifc",
+  "r10": "r504sskl",
+  "r11": "rrgdsc8i"
  },
- "sec": 399,
- "app": "baa43be8",
- "at": "2026-12-23T21:54Z"
+ "projectBytes": 6563,
+ "sec": 304,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:42Z"
 }

@@ -802,7 +802,7 @@
         else if (!moved) { kill.add(it); stairMsgs.push({ text: tr('„{n}“ nepadėti – laiptai statomi tik name, kambaryje (ne lauke).', { n: nm }) }); }
         return;
       }
-      if (!moved && !terr && !lvExists(p, li + 1)) {
+      if (!moved && !terr && !lvExists(p, li + 1) && !(N.Arch && N.Arch.halfLevelStair && N.Arch.halfLevelStair(p, it))) { // FABLE-B (K20): pusaukščio laiptai aukšto virš savęs nereikalauja
         kill.add(it);
         stairMsgs.push({ text: tr('„{n}“ nepadėti – virš „{l}“ nėra aukšto, laiptai vestų į niekur.', { n: nm, l: N.levelName ? N.levelName(li) : String(li) }), btn: tr('Pridėti aukštą'), fn: (app) => app.addLevel && app.addLevel(li >= 0) });
       }

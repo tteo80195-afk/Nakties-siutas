@@ -941,7 +941,7 @@
       case 'tile': case 'marble': {
         const [cr, cg, cb] = hexToRgb(col), sat = Math.max(cr, cg, cb) - Math.min(cr, cg, cb);
         if (sat > 45) return 'rgb(' + Math.round(cr * 0.25 + 226 * 0.75) + ',' + Math.round(cg * 0.25 + 223 * 0.75) + ',' + Math.round(cb * 0.25 + 216 * 0.75) + ')'; // spalvotos plytelės – šviesus glaistas (matoma siūlė)
-        return lum(col) > 0.45 ? shade(col, -0.24) : shade(col, 0.38);
+        return lum(col) > 0.9 ? shade(col, -0.11) : lum(col) > 0.45 ? shade(col, -0.22) : shade(col, 0.38); // šviesioms plytelėms – šviesiai pilkas glaistas (ne „blokų“ siūlė)
       }
       case 'brick': return lum(col) > 0.6 ? shade(col, -0.2) : shade(col, 0.45);
       case 'block': return shade(col, -0.12);
