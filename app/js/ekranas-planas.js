@@ -332,7 +332,7 @@
     }, true);
     cp.after(b);
     const lb = document.createElement('label');
-    lb.className = 'ek-lvmem'; lb.innerHTML = `<input type="checkbox" data-eklvmem="1"> ${esc(t('Prisiminti pasirinkimą (kitą kartą neklausti)'))}`;
+    lb.className = 'ek-lvmem'; lb.innerHTML = `<input type="checkbox" data-eklvmem="1" checked> ${esc(t('Prisiminti pasirinkimą (kitą kartą neklausti)'))}`; // numatyta – įsiminti (aukšto skydelyje „Vėl klausti“)
     const row = b.parentElement; if (row) row.after(lb);
     d.querySelectorAll('button[value]').forEach((x) => x.addEventListener('click', () => { const c = d.querySelector('[data-eklvmem]'); if (c && c.checked && ['copy', 'no', 'ekfull'].includes(x.value)) localStorage.setItem(LVK, x.value); }, true));
   }
@@ -642,6 +642,17 @@
   }, true);
   function reopen() { const pb = $('#pb'); if (!pb || !OPENED.size) return; pb.querySelectorAll('details:not([open])').forEach((d) => { if (OPENED.has(sumKey(d))) { d._ekAuto = true; d.open = true; } }); }
   E.openedDetails = () => [...OPENED];
+
+  /* =================== Esc po padėjimo: baigia įrankį ir atžymi ką tik sukurtą (vienas Esc, ne du) =================== */
+  // P: pirmas Esc – įrankis → žymėjimas (ką tik padėtas langas lieka pažymėtas su mažąja juosta, kuri uždengia kitus spustelėjimus), antras – atžymi.
+  // Jei pažymėtas būtent šiuo įrankiu ką tik sukurtas objektas – vienu Esc baigiama ir atžymima (kitais atvejais P elgsena nekinta).
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || isField(e.target)) return;
+    const a = A(), pl = a && a.plan, s = a && a.sel; if (!pl || !s) return;
+    const tl = pl.tool; if (!TOOLSEL[tl] || s.kind !== TOOLSEL[tl] || pl.draft || pl.typed) return;
+    const id = s.id;
+    requestAnimationFrame(() => { const b = A(); if (b && b.plan && b.plan.tool === 'select' && b.sel && b.sel.id === id) b.select(null); });
+  }, true);
 
   /* =================== aukšto skydelis =================== */
   function levelBlock() {
