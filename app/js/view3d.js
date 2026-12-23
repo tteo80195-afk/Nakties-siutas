@@ -26437,7 +26437,7 @@ function isoMetal(color, o) {
   /** Perrašo augalų katalogo modelius pagal grupę (kviečiama po site-prices.js). Grąžina pakeistų skaičių. */
   const remap = () => {
     const L = window.SHEET_PLANTS; let n = 0; if (!Array.isArray(L) || !N.ITEMS) return 0;
-    L.forEach((r) => { const it = r && N.ITEMS[r.id]; if (!it) return; const f = formOf(r); if (f && FX[f] && it.model !== f) { it.model = f; it.sym = SYMM[f]; n++; } });
+    L.forEach((r) => { const it = r && N.ITEMS[r.id]; if (!it) return; const f = formOf(r); if (f && FX[f]) { if (it.model !== f) { it.model = f; it.sym = SYMM[f]; } n++; } });
     return n;
   };
   SK.plantForms = { FX, formOf, remap, count: 0 };
