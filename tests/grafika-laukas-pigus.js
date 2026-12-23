@@ -11,6 +11,7 @@ const FEAT = [
   ['stiklas', 'GL_STIKLAS_OFF', { t: [6, 2.2, 9], th: 0.35, ph: 1.32, r: 14 }, 15],
   ['kontaktai', 'GL_KONTAKTAI_OFF', { t: [4, 0.6, 12.5], th: 0.9, ph: 1.0, r: 9 }, 12],
   ['nic', 'GL_NIEKO_OFF', { t: [6, 2.2, 9], th: 0.35, ph: 1.32, r: 14 }, 15], // triukšmo matas: vėliavėlė nieko nekeičia
+  ['vidaus-ao', 'GL_VIDAUS_AO_OFF', { walk: [80, 980, -0.5] }, 14], // Žema: svetainė pirmu asmeniu
   ['namo-seselis', 'GL_NAMO_SESELIS_OFF', { t: [9, 1.5, 5.3], th: 0.7, ph: 1.2, r: 26 }, 9], // Žema (Vid. / Aukšta – tikri šešėliai)
 ];
 const res = []; const ok = (c, m, d) => { res.push(!!c); console.log((c ? 'OK   ' : 'FAIL ') + m + (d ? ' – ' + d : '')); };
@@ -25,9 +26,10 @@ const res = []; const ok = (c, m, d) => { res.push(!!c); console.log((c ? 'OK   
     const r = await pg.evaluate(async ([flag, cam, hour]) => {
       const v = N.App.v3, raf = () => new Promise((res) => requestAnimationFrame(res));
       N.App.setCamType('top'); v.setDaylight({ hour, month: 7 });
-      v.orbit.target.set(cam.t[0], cam.t[1], cam.t[2]); v.orbit.theta = cam.th; v.orbit.phi = cam.ph; v.orbit.radius = cam.r; v._applyOrbit();
+      if (cam.walk) { N.App.setCamType('first', [cam.walk[0], cam.walk[1]]); const w = v.walk; w.x = cam.walk[0]; w.y = cam.walk[1]; w.level = 0; w.path = null; const f = v._floorAt(w.x, w.y, 0); w.fy = f.y; w.tfy = f.y; w.yaw = Math.atan2(507 - 980, 367 - 80) + cam.walk[2]; w.pitch = -0.12; v._applyWalkCam(); }
+      else { v.orbit.target.set(cam.t[0], cam.t[1], cam.t[2]); v.orbit.theta = cam.th; v.orbit.phi = cam.ph; v.orbit.radius = cam.r; v._applyOrbit(); }
       const R = v.renderer, W = 1600, H = 900, gl = R.getContext(), px = new Uint8Array(4);
-      const set = async (off) => { N[flag] = off; if (flag === 'GL_KONTAKTAI_OFF' && N.GL.pigus) N.GL.pigus.contacts(v); if (flag === 'GL_NAMO_SESELIS_OFF' && N.GL.pigus) N.GL.pigus.houseShadow(v); v._glGlassCk = null; for (let i = 0; i < 4; i++) { v.dirty = true; await raf(); } };
+      const set = async (off) => { N[flag] = off; if (flag === 'GL_KONTAKTAI_OFF' && N.GL.pigus) N.GL.pigus.contacts(v); if (flag === 'GL_NAMO_SESELIS_OFF' && N.GL.pigus) N.GL.pigus.houseShadow(v); if (flag === 'GL_VIDAUS_AO_OFF' && N.GL.pigus) N.GL.pigus.interiorAo(v); v._glGlassCk = null; for (let i = 0; i < 4; i++) { v.dirty = true; await raf(); } };
       const old = R.getSize(new THREE.Vector2()), pr = R.getPixelRatio();
       const shot = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; v._renderMain(); v._renderMain(); c.getContext('2d').drawImage(R.domElement, 0, 0); const st = v._gfxStats || {}; return { url: c.toDataURL('image/jpeg', 0.86), calls: st.calls, tris: st.tris }; };
       const time = () => { const t0 = performance.now(); for (let i = 0; i < 3; i++) { v._renderMain(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return (performance.now() - t0) / 3; };
@@ -43,6 +45,7 @@ const res = []; const ok = (c, m, d) => { res.push(!!c); console.log((c ? 'OK   
       } finally { N[flag] = false; await set(false); }
       const med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
       const rat = o.on.map((x, i) => x / o.off[i]); // poromis (kaimyniniai matavimai) – mažiau dreifo
+      if (cam.walk) N.App.setCamType('top');
       return { off: sOff, on: sOn, msOff: +med(o.off).toFixed(1), msOn: +med(o.on).toFixed(1), ratio: med(rat) };
     }, [flag, cam, hour]);
     fs.writeFileSync(path.join(DIR, `pigus-${name}-be${SUF}.jpg`), Buffer.from(r.off.url.split(',')[1], 'base64'));

@@ -90,7 +90,7 @@
     });
     view._glGlassOn = !!ok;
   });
-  { const rb = P.rebuild; if (typeof rb === 'function') P.rebuild = function () { const r = rb.apply(this, arguments); this._glRebuildN = (this._glRebuildN || 0) + 1; this._glGlassCk = null; try { contacts(this); houseShadow(this); } catch (e) { console.error('GRAFIKA-L kontaktai', e); } return r; }; }
+  { const rb = P.rebuild; if (typeof rb === 'function') P.rebuild = function () { const r = rb.apply(this, arguments); this._glRebuildN = (this._glRebuildN || 0) + 1; this._glGlassCk = null; try { contacts(this); houseShadow(this); interiorAo(this); } catch (e) { console.error('GRAFIKA-L kontaktai', e); } return r; }; }
 
   /* ---------- 2) kontaktiniai šešėliai po lauko daiktais ---------- */
   function contacts(view) {
@@ -156,6 +156,53 @@
     view.root.add(m); view._glHouseSh = m;
   }
   { const sd = P.setDaylight; P.setDaylight = function () { const r = sd.apply(this, arguments); try { if (this.root && this.p) houseShadow(this); } catch (e) { console.error('GRAFIKA-L namo šešėlis', e); } return r; }; }
-  { const al = P._applyLevel; if (typeof al === 'function') P._applyLevel = function () { const r = al.apply(this, arguments); try { if (this.root && this.p) houseShadow(this); } catch (e) { /* */ } return r; }; }
-  N.GL.pigus = { buildEnv, contacts, camInside, houseShadow };
+  { const al = P._applyLevel; if (typeof al === 'function') P._applyLevel = function () { const r = al.apply(this, arguments); try { if (this.root && this.p) { houseShadow(this); interiorAo(this); } } catch (e) { /* */ } return r; }; }
+
+  /* ---------- 4) Žema: vidaus kampų AO (be SSAO) – juostos grindų ir lubų sandūroje su sienomis ----------
+   * Vienas tinklas visam namui, piešiamas tik kamerai esant viduje (lauke 0 kvietimų, viduje 1). Juostos prasideda nuo sienos paviršiaus
+   * (spindulys nuo kambario vidaus į sieną), grindų / lubų aukštis – spindulys žemyn / aukštyn. Vidutinė / Aukšta – GV SSAO (nieko nedaroma).
+   * N.GL_VIDAUS_AO_OFF – išjungti. */
+  let IAT = null;
+  function iaoMat() {
+    if (IAT) return IAT;
+    const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64);
+    gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.3, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 64);
+    IAT = new T.MeshBasicMaterial({ color: '#ffffff', map: new T.CanvasTexture(cv), transparent: true, opacity: 0.34, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+    IAT.forceSinglePass = true; IAT.userData.cached = true; return IAT; // dvipusė permatoma – vienu kvietimu
+  }
+  function interiorAo(view) {
+    if (view._glIao) { view.root.remove(view._glIao); view._glIao.geometry.dispose(); view._glIao = null; }
+    const p = view.p; if (N.GL_VIDAUS_AO_OFF || view.gfxLevel !== 'low' || !p || !p.rooms) return;
+    const surf = []; view.root.updateMatrixWorld(true);
+    view.root.traverse((o) => { const u = o.userData || {}; if (!o.isMesh || o.isInstancedMesh || !o.visible || u.glL || u.part === 'item' || u.stage === 'furniture' || u.part === 'opening') return; surf.push(o); });
+    const rc = new T.Raycaster(), pos = [], uv = [], idx = [];
+    const cast = (o, d, far) => { rc.set(o, d); rc.far = far; const h = rc.intersectObjects(surf, false)[0]; return h || null; };
+    p.rooms.filter((r) => !N.isOutdoor(r) && r.pts && r.pts.length >= 3).forEach((r) => {
+      const lz = (N.levelZ ? N.levelZ(p, r.level || 0) : 0) / 100, c = r.pts.reduce((a, q) => [a[0] + q[0] / r.pts.length, a[1] + q[1] / r.pts.length], [0, 0]);
+      if (!N.G.inPoly(c, r.pts)) return;
+      const hf = cast(new T.Vector3(c[0] / 100, lz + 1.2, c[1] / 100), new T.Vector3(0, -1, 0), 2.5), hc = cast(new T.Vector3(c[0] / 100, lz + 1.2, c[1] / 100), new T.Vector3(0, 1, 0), 3.5);
+      for (let i = 0; i < r.pts.length; i++) {
+        const a = r.pts[i], b = r.pts[(i + 1) % r.pts.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 40) continue;
+        let nx = -dy / L, ny = dx / L; if (!N.G.inPoly([(a[0] + b[0]) / 2 + nx * 15, (a[1] + b[1]) / 2 + ny * 15], r.pts)) { nx = -nx; ny = -ny; }
+        const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], hw = cast(new T.Vector3((mid[0] + nx * 80) / 100, lz + 1.0, (mid[1] + ny * 80) / 100), new T.Vector3(-nx, 0, -ny), 1.2);
+        if (!hw) continue; // anga / nėra sienos
+        const off = Math.max(0, 80 - hw.distance * 100) - 2, tx = dx / L, ty = dy / L;
+        const strip = (y, w) => {
+          const A0 = [a[0] + nx * off + tx * off, a[1] + ny * off + ty * off], B0 = [b[0] + nx * off - tx * off, b[1] + ny * off - ty * off];
+          const q = [A0, B0, [B0[0] + nx * w, B0[1] + ny * w], [A0[0] + nx * w, A0[1] + ny * w]], o = pos.length / 3;
+          q.forEach((cc, k) => { pos.push(cc[0] / 100, y, cc[1] / 100); uv.push(0, k < 2 ? 1 : 0); });
+          idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+        };
+        if (hf) strip(hf.point.y + 0.012, 40);
+        if (hc) strip(hc.point.y - 0.012, 30);
+      }
+    });
+    if (!idx.length) return;
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeBoundingSphere();
+    const m = new T.Mesh(g, iaoMat()); m.raycast = () => {}; m.renderOrder = 1; m.castShadow = m.receiveShadow = false; m.visible = false;
+    Object.assign(m.userData, { part: 'gl-iao', stage: 'interior', glL: 1, noPick: true });
+    view.root.add(m); view._glIao = m;
+  }
+  N.GL.hooks.push((view) => { const m = view._glIao; if (!m) return; const on = view.mode === 'walk' || camInside(view); if (m.visible !== on) m.visible = on; });
+  N.GL.pigus = { buildEnv, contacts, camInside, houseShadow, interiorAo };
 })();
