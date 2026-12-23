@@ -2,7 +2,8 @@
    1) N.Clicks – paspaudimų skaitiklis (Kokybės Aruodo matuokliui): clicks (pelės / piršto paspaudimai), inputs (klaviatūra įvestos ir
       Enter / pakeitimu patvirtintos reikšmės: skydelio laukai, plano „4,5“ / „5x4“ / „4,5<37“), total = clicks + inputs; undos / redos.
       API: N.Clicks.get(), reset(), lap(vardas) → { …, d: skirtumas nuo ankstesnio lap }, laps(), log (paskutiniai 300 įvykių).
-   2) Skaičiai be tempimo (ItemPanel dalys): angos padėtis nuo vidinio kampo (abiem kryptimis, cm); kambario dalijimas viena linija ties
+   2) Skaičiai be tempimo (ItemPanel dalys): kambario vidaus matmenys (tarp sienų – kaip Aruodo plane; ašiniai = + pusė gretimų sienų);
+      angos padėtis nuo vidinio kampo (abiem kryptimis, cm); kambario dalijimas viena linija ties
       nurodytu atstumu (| arba —); pažymėtos sienos ilgis (stačiakampiam kambariui – per P fitRoomSize, su tomis pačiomis apsaugomis).
    3) Aukšto skydelyje: „Kopijuoti aukštą aukštyn“ (kambariai, pertvaros, durys, langai), „Veidrodis“ (apversti aukštą),
       „Dvibutis / sublokuotas“ (veidrodinė kopija prie dešinės sienos – visiems aukštams; ant bendros sienos angų nekopijuoja).
@@ -194,6 +195,29 @@
     return applySplit(a, r, parts);
   };
 
+  /** Stačiakampio kambario sienų storiai kraštuose { l, r, t, b } (cm) – iš levelGeom sienų, dengiančių kraštą. */
+  function edgeT(p, r) {
+    let g; try { g = N.levelGeom(p, r.level || 0); } catch (e) { return null; }
+    const bb = G().bbox(r.pts), out = {};
+    const on = (vert, at, lo, hi) => { let m = 0; (g.walls || []).forEach((w) => { if (vert ? (Math.abs(w.a[0] - at) < 1 && Math.abs(w.b[0] - at) < 1) : (Math.abs(w.a[1] - at) < 1 && Math.abs(w.b[1] - at) < 1)) { const k = vert ? 1 : 0, a = Math.min(w.a[k], w.b[k]), b = Math.max(w.a[k], w.b[k]); if (Math.min(b, hi) - Math.max(a, lo) > 10) m = Math.max(m, w.t || 0); } }); return m; };
+    out.l = on(true, bb.x0, bb.y0, bb.y1); out.r = on(true, bb.x1, bb.y0, bb.y1); out.t = on(false, bb.y0, bb.x0, bb.x1); out.b = on(false, bb.y1, bb.x0, bb.x1);
+    return out;
+  }
+  /** Vidaus matmenys (tarp sienų paviršių): { w, h } cm; stačiakampiam kambariui. */
+  E.innerSize = function (rid) {
+    const a = A(), p = a && a.p, r = p && p.rooms.find((x) => x.id === rid); if (!r || !a.rectRoom || !a.rectRoom(r)) return null;
+    const T = edgeT(p, r); if (!T) return null;
+    const bb = G().bbox(r.pts);
+    return { w: Math.round(bb.w - T.l / 2 - T.r / 2), h: Math.round(bb.h - T.t / 2 - T.b / 2), T };
+  };
+  /** Vidaus plotis ('w') ar ilgis ('h') → ašinis per P fitRoomSize (tos pačios apsaugos ir gretimų kambarių prisitaikymas). */
+  E.setInner = function (rid, ax, cm) {
+    const a = A(), p = a && a.p, r = p && p.rooms.find((x) => x.id === rid), I = E.innerSize(rid);
+    if (!r || !I || !(cm > 0) || !a.fitRoomSize) return false;
+    const add = ax === 'w' ? I.T.l / 2 + I.T.r / 2 : I.T.t / 2 + I.T.b / 2;
+    a.fitRoomSize(r, ax, Math.round(cm + add), ax === 'w' ? 'f-ekiw' : 'f-ekih');
+    return true;
+  };
   /** Stačiakampis kambarys, kurio visa kraštinė – ši siena (tada sienos ilgis = kambario plotis / ilgis). */
   function wallRoom(p, w) {
     const a = A(), horiz = Math.abs(w.b[0] - w.a[0]) >= Math.abs(w.b[1] - w.a[1]);
@@ -304,6 +328,15 @@
         return `<div class="ek-op"><div class="g2"><label class="f">${esc(la)}<input id="f-ekoa" data-ekop="a" type="number" inputmode="numeric" step="1" value="${P.a}"></label><label class="f">${esc(lb)}<input id="f-ekob" data-ekop="b" type="number" inputmode="numeric" step="1" value="${P.b}"></label></div><p class="mu">${esc(t('Nuo kambario vidinio kampo iki angos krašto. Kambario sienos vidaus ilgis {l} m. Įveskite ir spauskite Enter.', { l: fm(P.L) }))}</p></div>`;
       },
       onInput(e, s) { const el = e.target.closest('[data-ekop]'); if (!el) return false; const v = parseCm(el.value); if (v == null || v < 0) { A().renderPanel(); return true; } E.setOpeningPos(s.id, el.dataset.ekop, v); return true; },
+    });
+    // vidaus matmenys (kaip Aruodo plane – tarp sienų)
+    IP.register('ekranas-vidaus-matmenys', { kinds: ['room'], order: 22, title: t('Vidaus matmenys'),
+      render(s, p) {
+        const r = p.rooms.find((x) => x.id === s.id); if (!r || (N.isOutdoor && N.isOutdoor(r))) return '';
+        const I = E.innerSize(s.id); if (!I) return '';
+        return `<div class="ek-in"><div class="g2"><label class="f">${esc(t('Plotis tarp sienų, m'))}<input id="f-ekiw" data-ekin="w" type="text" inputmode="decimal" value="${esc(fm(I.w))}"></label><label class="f">${esc(t('Ilgis tarp sienų, m'))}<input id="f-ekih" data-ekin="h" type="text" inputmode="decimal" value="${esc(fm(I.h))}"></label></div><p class="mu">${esc(t('Kaip plane (matmenys tarp sienų paviršių). Ašiniai matmenys didesni per pusę gretimų sienų storio: kairė {l}, dešinė {r}, viršus {t}, apačia {b} cm.', { l: I.T.l, r: I.T.r, t: I.T.t, b: I.T.b }))}</p></div>`;
+      },
+      onInput(e, s) { const el = e.target.closest('[data-ekin]'); if (!el) return false; const v = parseM(el.value); if (v) E.setInner(s.id, el.dataset.ekin, v); return true; },
     });
     // kambario dalijimas
     IP.register('ekranas-kambario-dalijimas', { kinds: ['room'], order: 24, title: t('Padalyti kambarį'),

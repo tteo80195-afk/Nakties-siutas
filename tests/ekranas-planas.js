@@ -107,6 +107,23 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   if (shots) await pg.screenshot({ path: path.join(outDir, 'po-1440x900-padalyti.png') });
   await pg.evaluate(() => { N.App.undo(); N.App.setTool('select'); }); await pg.waitForTimeout(300);
 
+  /* ---- 4b) vidaus matmenys (tarp sienų) ---- */
+  const inr = await pg.evaluate(() => {
+    const p = N.App.p, D = N.Core.derive(p);
+    return p.rooms.filter((r) => (r.level || 0) === 0 && !N.isOutdoor(r) && N.App.rectRoom(r)).map((r) => { const I = N.EkPlanas.innerSize(r.id); return { id: r.id, n: r.name, w: I.w, h: I.h, A: I.w * I.h / 1e4, D: D.rooms[r.id] ? D.rooms[r.id].area : null }; });
+  });
+  const bad2 = inr.filter((x) => x.D == null || Math.abs(x.A - x.D) > 0.05);
+  chk(inr.length >= 4 && !bad2.length, `vidaus matmenys × = P naudingasis plotas (${inr.length} kambariai, ±0,05 m²)`, JSON.stringify(bad2.length ? bad2 : inr.slice(0, 3)));
+  const r0 = inr.find((x) => x.w >= 250) || inr[0];
+  await pg.evaluate((id) => N.App.select({ kind: 'room', id }), r0.id); await pg.waitForTimeout(300);
+  chk(await pg.evaluate(() => !!document.querySelector('#f-ekiw') && !!document.querySelector('#f-ekih')), 'kambario skydelyje – „Plotis / Ilgis tarp sienų, m“');
+  const want = r0.w - 15;
+  await pg.fill('#f-ekiw', (want / 100).toFixed(2).replace('.', ',')); await pg.press('#f-ekiw', 'Enter'); await pg.waitForTimeout(500);
+  const in2 = await pg.evaluate((id) => N.EkPlanas.innerSize(id), r0.id);
+  chk(in2.w === want, `„${(want / 100).toFixed(2).replace('.', ',')}“ Enter – vidaus plotis tiksliai ${in2.w} cm (ašinis + pusės sienų)`, JSON.stringify({ r0, in2 }));
+  await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(300);
+  chk(await pg.evaluate((r0) => N.EkPlanas.innerSize(r0.id).w === r0.w, r0), 'Atšaukti – plotis grįžta');
+
   /* ---- 5) sienos ilgis ---- */
   const wl = await pg.evaluate(() => {
     const p = N.App.p, g = N.levelGeom(p, 0), A = N.App;
