@@ -3453,7 +3453,21 @@ vec3 NamasAgX( vec3 color ) {
         const op = { s0: at.along - o.w / 2, s1: at.along + o.w / 2, y0: Math.max(0, o.sill || 0), y1: Math.min(hcm, (o.sill || 0) + o.h), o };
         if (N.Arch && N.Arch.on(o)) { op.arch = true; op.ys = Math.min(op.y1, (o.sill || 0) + N.Arch.spring(o)); op.at = at.along; } // P: arka – angokraštis iki lanko pradžios
         return op;
-      }).sort((a, b) => a.s0 - b.s0);
+      });
+      // KRITIKAS K22: vitrina per du aukštus – apatinio aukšto anga, siekianti aukščiau jo perdangos, tęsiasi ir šio aukšto sienoje (be stiklo – jį piešia apatinis aukštas)
+      if (li > 0 && w.ext) {
+        const Lb = N.getLevel(p, li - 1);
+        if (Lb) for (const o of p.openings || []) {
+          if ((o.level || 0) !== li - 1 || o.kind !== 'window' || !((o.sill || 0) + o.h > Lb.height + (Lb.slab || 0) + 1)) continue;
+          const pr = G.proj(w.a, w.b, [o.x, o.y]);
+          if (!pr || pr.d > t / 2 + 5) continue;
+          const al = (o.x - w.a[0]) * u[0] + (o.y - w.a[1]) * u[1];
+          if (al < -1 || al > Lw + 1) continue;
+          const top = Math.min(hcm, (o.sill || 0) + o.h - Lb.height - (Lb.slab || 0));
+          if (top > 5) ops.push({ s0: al - o.w / 2, s1: al + o.w / 2, y0: 0, y1: top, o: { id: o.id + '~', kind: 'window', w: o.w, h: top, sill: 0, carry: true } });
+        }
+      }
+      ops.sort((a, b) => a.s0 - b.s0);
 
       const pieces = [];
       let cur = -e0;
