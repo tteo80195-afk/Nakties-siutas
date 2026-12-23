@@ -90,7 +90,7 @@
       const gaps = kind === 'skirting' ? TR.doorGaps(p, r) : [];
       const yb = kind === 'skirting' ? M(z0) + 0.012 : M(z0 + H) - M(hh) - 0.004, hm = M(hh);
       // profilis laiptais (nuo pagrindo): grindjuostė – storas pagrindas, siaurėjantis viršus; karnizas – siaurėja žemyn nuo lubų
-      const steps = kind === 'skirting' ? [[0, 0.72, 1], [0.72, 0.9, 0.78], [0.9, 1, 0.5]] : [[0, 0.34, 0.34], [0.34, 0.67, 0.67], [0.67, 1, 1]];
+      const steps = kind === 'skirting' ? [[0, 0.07, 0.55], [0.07, 0.72, 1], [0.72, 0.9, 0.78], [0.9, 1, 0.5]] : [[0, 0.34, 0.34], [0.34, 0.67, 0.67], [0.67, 1, 1]];
       for (let i = 0; i < r.pts.length; i++) {
         const a = r.pts[i], b = r.pts[(i + 1) % r.pts.length], L = G.dist(a, b);
         if (L < 5) continue;

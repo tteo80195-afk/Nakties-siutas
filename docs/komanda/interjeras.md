@@ -145,3 +145,18 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 3. **Sienų / grindų medžiagos:** nelietau (Apdaila sustabdyta) – pasiūlymų sąrašas aukščiau.
 Pilnas `test:interjeras`: 29/30 (raudonas `katalogas-variantai` – Variantai). Viskas išsiųsta į `darbas/interjeras`.
 → P: galima sulieti (`darbas/interjeras`).
+
+### 2026-12-23 SIENŲ / GRINDŲ MEDŽIAGOS (koordinatoriaus leidimas, Apdaila sustabdyta) – liestos failai
+Liesti failai (visi mažais pakeitimais; `app/js/view3d.js` perkonstruotas `cat parts3d/*.js`): `parts3d/a-pbr.js`, `parts3d/apdaila-3d.js`, `parts3d/b-build.js`.
+1. **Dažytos sienos** (`a-pbr.js`, `plaster` smooth): žemo dažnio šviesumo svyravimas 0,8 % → 1,6 % (vos pastebimi „debesėliai“, be matomo kartojimosi).
+2. **Grindjuostė** (`apdaila-3d.js`): apačioje 7 % aukščio įdubimas (šešėlio siūlė) – profilis geometrijoje, papildomų brėžimų nėra (tik ten, kur grindjuostė pasirinkta).
+4. **Medinės grindys** (`a-pbr.js`, `planks`): lentų šviesumo skirtumas ±8,5 % → ±11,5 %.
+6. **Vidaus palangė** (`b-build.js`): su priekine nosimi (platesnė 1,5 cm plokštelė), ne viena plokščia lenta (tik kai palangės nestato Apdaila).
+Jau buvo (nieko nekeičiau): 3. plytelių siūlės – matinės ir šiurkščios (roughness 0,65 vs plytelė), su nuožula; 5. karnizo profilis laiptais jau yra (lubų kampo šešėlio juostos nedariau – reikėtų atskiros medžiagos, būtų papildomas brėžinys kiekviename kambaryje).
+Našumas: brėžimų skaičius nepakito (svetainė 591 → 591, 540 → 540), trikampiai +1,2 % (palangių nosys). Kadrai prieš/po: `docs/reports/kadrai/interjeras/apdaila-{pries,po}-{bedroom,living,svetaine}.jpg` + `apdaila-*-matavimai.json`. Skirtumas sąmoningai subtilus.
+Namo 18 (A-formos) pastogių / grindų problema paliekama FABLE-B sąraše.
+Testai po medžiagų pakeitimų: apdaila-3d, -3d-detales, -angos, -atspindys, -fable, -grindys, -sienos-3d, -medziagos-3d, -langai-durys, -taikymas, materials, ren-mastelis, katgfx-plyteles / -dazai-sablonai / -3d-dangos / -3d-langai / -3d-laiptai / -3d-baldai, golden 29/29, interjeras-nauji / -baseinas-lod / -aruodas – visi žali. `ren-spalvos` krenta ir be mano pakeitimų (patikrinta švariame HEAD: „Cannot read properties of undefined (reading 'r')“) – ne mano; `apdaila-kadrai` (lėtas kadrų testas) nepaleistas.
+
+### GALUTINĖ BŪSENA 20:30 UTC – STOP
+Viskas išsiųsta į `darbas/interjeras`: nestandartiniai kambariai (erkeris, antra šviesa, mansarda, rūsys) su testu, baldų žiūra, Aruodo 20 namų testas + ataskaita, vonios / virtuvės žiūra, 4 iš 6 pigių medžiagų pagerinimų (kiti 2 jau buvo). Raudoni ne mano: `katalogas-variantai` (Variantai), `ren-spalvos`. Namo 18 (A-formos) pastogių grindų problema – FABLE-B sąraše.
+→ P: galima sulieti (`darbas/interjeras`).
