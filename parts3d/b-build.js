@@ -189,6 +189,16 @@
           if (top > 5) ops.push({ s0: al - o.w / 2, s1: al + o.w / 2, y0: 0, y1: top, o: { id: o.id + '~', kind: 'window', w: o.w, h: top, sill: 0, carry: true } });
         }
       }
+      // S22: stiklintas frontonas – aukšto siena po juo iškerpama (stiklas matomas ir iš vidaus; frontono plokštuma – c-roof.js)
+      if (w.ext && N.Core && N.Core.facade && N.Core.facade.gableGlazing) {
+        for (const e of N.Core.facade.gableGlazing(p)) {
+          if (Math.abs(u[0] * e.o[0] + u[1] * e.o[1]) > 0.05 || Math.abs((w.a[0] - e.a[0]) * e.o[0] + (w.a[1] - e.a[1]) * e.o[1] + t / 2) > 9) continue;
+          const [gs0, gs1, gz0, gz1] = e.rect, y0 = Math.max(0, gz0 - z0), y1 = Math.min(hcm, gz1 - z0); if (y1 - y0 < 8) continue;
+          const a0 = (e.a[0] + e.u[0] * gs0 - w.a[0]) * u[0] + (e.a[1] + e.u[1] * gs0 - w.a[1]) * u[1], a1 = (e.a[0] + e.u[0] * gs1 - w.a[0]) * u[0] + (e.a[1] + e.u[1] * gs1 - w.a[1]) * u[1];
+          const s0 = Math.min(a0, a1), s1 = Math.max(a0, a1); if (s1 < -1 || s0 > Lw + 1) continue;
+          ops.push({ s0: Math.max(0, s0), s1: Math.min(Lw, s1), y0, y1, o: { id: 'gg~', kind: 'window', w: s1 - s0, h: y1 - y0, sill: y0, carry: true } });
+        }
+      }
       ops.sort((a, b) => a.s0 - b.s0);
 
       const pieces = [];
