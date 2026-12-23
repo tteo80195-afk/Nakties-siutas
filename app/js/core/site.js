@@ -418,7 +418,7 @@
      apvalinta iki 0,5 m³; mulčias – 50 l maišais (5 cm sluoksnis); tvora – 2,5 m segmentai ir stulpai (kiekis – iš stulpų skaičiavimo); terasos lentos ir
      sijos +10 %; vejos sėklos – 30 g/m²; gyvatvorė AUG-03 – 2 sodinukai/m (lapo „Aplinka“ parametrai). „Trūksta kainos“ – kai lape eilutės nėra (est) arba kaina 0. */
   const SHOP_CAT = [
-    [/^(AUG-[TSKV]\d|AUG-0[1-4]|APL-07|APL-08|APL-SOD)/, 'Augalai ir sodinukai'], [/^AUG-0[56]/, 'Veja'], [/^(DNG-0[1-4]|APL-PGR|APL-ZEM|APL-0[34]|DET-(NUO|GEO))/, 'Dangos ir pagrindas'], [/^DET-(LIE)/, 'Lietaus nuvedimas'],
+    [/^(AUG-[TSKV]\d|AUG-0[1-4]|APL-07|APL-08|APL-SOD)/, 'Augalai ir sodinukai'], [/^AUG-0[56]/, 'Veja'], [/^(DNG-0[1-4]|APL-PGR|APL-ZEM|APL-0[34]|DET-(NUO|GEO|AIK))/, 'Dangos ir pagrindas'], [/^DET-(LIE)/, 'Lietaus nuvedimas'],
     [/^(DNG-05|DNG-06|DET-BOR)/, 'Bortai ir dekoratyvinė skalda'], [/^(TVR|APL-01|APL-02|DET-(FOT|PD|STU|DOM|KON))/, 'Tvoros ir vartai'], [/^(TER|APL-06|APL-TER)/, 'Terasos'],
     [/^(PAR-06|APL-MUL|APL-GLN|APL-AUG)/, 'Gruntas, mulčias, gėlynai'], [/^(BAS|APL-11|APL-BAS|DET-BAS)/, 'Baseinai ir tvenkiniai'], [/^(LAP|ELE-41|APL-09|DET-KAB)/, 'Lauko apšvietimas'],
     [/^(PAM-08|APL-SNT)/, 'Atraminės sienutės'], [/./, 'Lauko baldai ir kita'],
@@ -1064,6 +1064,7 @@
     'DET-PD-01': ['vnt', 55, 25, 'Pašto dėžutė (plieninė, su namo numeriu)'],
     'DET-STU-01': ['vnt', 140, 160, 'Stulpelis pašto dėžutei ir domofonui (betoninis / plytų, su pamatu)'],
     'DET-DOM-01': ['kompl.', 230, 90, 'Vaizdo domofonas su vartų atidarymu (lauko panelė ir vidaus monitorius)'],
+    'DET-AIK-01': ['m²', 27, 25, 'Konteinerių aikštelė: trinkelės su skaldos pagrindu'],
     'DET-KON-01': ['vnt', 42, 0, 'Šiukšlių konteineris 240 l'],
     'DET-KON-02': ['vnt', 190, 90, 'Konteinerių aptvaras (lentelių sienelė)'],
     'DET-FOT-01': ['kompl.', 65, 40, 'Vartų fotoelementai ir signalinė lempa'],
@@ -1149,8 +1150,7 @@
     }
     if (c.bins && fd) {
       const n = Math.max(1, Math.round(+c.bins || 3));
-      add('DNG-01', (fd.bins.s1 - fd.bins.s0) * (fd.bins.t1 - fd.bins.t0), 'm²', 'Konteinerių aikštelė: trinkelės', 'aikštelė ' + nf(fd.bins.s1 - fd.bins.s0) + ' × ' + nf(fd.bins.t1 - fd.bins.t0) + ' m');
-      add('DNG-02', (fd.bins.s1 - fd.bins.s0) * (fd.bins.t1 - fd.bins.t0), 'm²', 'Konteinerių aikštelė: pagrindas', 'aikštelė');
+      add('DET-AIK-01', (fd.bins.s1 - fd.bins.s0) * (fd.bins.t1 - fd.bins.t0), 'm²', 'Konteinerių aikštelė: trinkelės ir pagrindas', 'aikštelė ' + nf(fd.bins.s1 - fd.bins.s0) + ' × ' + nf(fd.bins.t1 - fd.bins.t0) + ' m');
       add('DET-KON-01', n, 'vnt', 'Šiukšlių konteineriai 240 l', n + ' vnt.');
       add('DET-KON-02', 1, 'vnt', 'Konteinerių aptvaras', '1 vnt.');
     }

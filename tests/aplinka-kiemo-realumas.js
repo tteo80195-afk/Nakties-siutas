@@ -51,7 +51,7 @@ srv.listen(0, async () => {
   ok(d.gullies >= 1 && d.wallLamps >= 1, `lietaus gaudyklės ${d.gullies}, sieniniai šviestuvai ${d.wallLamps}`);
   ok((by['DET-NUO-B'] || 0) > 5, 'sąmata: nuogrinda ' + (by['DET-NUO-B'] || 0) + ' m²');
   ok(by['DET-PD-01'] === 1 && by['DET-STU-01'] === 1 && by['DET-DOM-01'] === 1, 'sąmata: pašto dėžutė, stulpelis, domofonas po 1');
-  ok(by['DET-KON-01'] === 3 && by['DET-KON-02'] === 1 && (by['DNG-01'] || 0) > 0, 'sąmata: 3 konteineriai, aptvaras, aikštelės danga');
+  ok(by['DET-KON-01'] === 3 && by['DET-KON-02'] === 1 && (by['DET-AIK-01'] || 0) > 1, 'sąmata: 3 konteineriai, aptvaras, aikštelės danga');
   ok(by['DET-FOT-01'] === 1 && (by['DET-KAB-01'] || 0) > 5, 'sąmata: vartų fotoelementai ir kabelis');
   ok((by['DET-LIE-01'] || 0) >= 1 && (by['DET-LIE-02'] || 0) > 0 && (by['DET-LIE-03'] || 0) >= 1, 'sąmata: lietaus nuvedimas (gaudyklės, vamzdis, šulinys)');
   ok((by['LAP-02'] || 0) >= 1 && R.stats && (by['LAP-01'] || 0) === R.stats.lamps, 'sąmata: sieniniai šviestuvai ir takų šviestuvai (= 3D ' + (R.stats && R.stats.lamps) + ')');
