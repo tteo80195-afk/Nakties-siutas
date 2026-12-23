@@ -843,4 +843,4 @@ vidurkį 591 €/kW; moduliai, inverteris, konstrukcija, montavimas). Poveikis: 
 
 K sprendimas (Apdailos nauji sienų tipai, koordinatorius): VON-06 vonios hidroizoliacija 12 → 22 €/m² (Ceresit CL 51 ≥ 1,4 kg/m² ⇒ 6–8,5 €/m² + gruntas, juosta, kampai + 2 sluoksnių darbas;
 senukai.lt 2026-12-21), SAP-04 sienų plytelės darbas 24 → 28 €/m² (paslaugos.lt: 25–35 €/m²). Poveikis: visi šablonai +0,1–0,35 % (vonių ir plytelių plotas). Testas tests/kainos-apdaila-sienos.js.
-
+| 2026-12-23 | X (KRITIKAS K11): baltos kampų lentos pastogės (mansardos) aukšte baigiasi ties pusaukštės sienelės viršumi (knee + 6 cm), nebelenda per stogą | barn-15 | facade FAS-11 11,41 → 9,8 m²; mep −0,10 € | 289 190 € | 289 170 € (−0,01 %) |

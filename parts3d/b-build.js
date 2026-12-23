@@ -653,6 +653,18 @@
     grp.add(m);
     return m;
   }
+  /** Palangės pleištas: x0…x1 išilgai, z A→B (nuo rėmo į išorę), viršus aukštyje yA→yB (nuolydis), apačia yBot. */
+  function wedgeLocal(grp, mat, x0, x1, zA, zB, yA, yB, yBot) {
+    const V = (x, z, y) => [x, y, z], top = [V(x0, zA, yA), V(x1, zA, yA), V(x1, zB, yB), V(x0, zB, yB)], bot = [V(x0, zA, yBot), V(x1, zA, yBot), V(x1, zB, yBot), V(x0, zB, yBot)];
+    const quads = [[top[0], top[1], top[2], top[3]], [bot[3], bot[2], bot[1], bot[0]], [bot[0], bot[1], top[1], top[0]], [bot[2], bot[3], top[3], top[2]], [bot[1], bot[2], top[2], top[1]], [bot[3], bot[0], top[0], top[3]]];
+    const pos = []; quads.forEach((q) => [0, 1, 2, 0, 2, 3].forEach((i) => pos.push(...q[i])));
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+    // žiūrime, kad normalės būtų į išorę: jei vidutinė normalė į vidų (priklauso nuo z krypties) – apverčiame trikampių eiliškumą
+    const c = new T.Vector3((x0 + x1) / 2, (yA + yBot) / 2, (zA + zB) / 2), n = g.attributes.normal, p = g.attributes.position; let flip = 0;
+    for (let i = 0; i < p.count; i += 3) { const m = new T.Vector3((p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3).sub(c); if (m.dot(new T.Vector3(n.getX(i), n.getY(i), n.getZ(i))) < 0) flip++; }
+    if (flip > p.count / 6) { for (let i = 0; i < p.count; i += 3) { for (const a of ['position', 'normal']) { const at = g.attributes[a]; const x1_ = at.getX(i + 1), y1_ = at.getY(i + 1), z1_ = at.getZ(i + 1); at.setXYZ(i + 1, at.getX(i + 2), at.getY(i + 2), at.getZ(i + 2)); at.setXYZ(i + 2, x1_, y1_, z1_); } } g.computeVertexNormals(); }
+    const m = new T.Mesh(g, mat); m.castShadow = true; grp.add(m); return m;
+  }
   function buildWindow(grp, o, D, p) {
     const st = N.WIN_STYLES[o.style] || N.WIN_STYLES[o.cat] || N.WIN_STYLES.single;
     const fc = o.color || p.exterior.frame || '#2f3338';
@@ -724,7 +736,9 @@
       bxLocal(grp, sillM, -w / 2 - 0.03, -0.028, Math.min(zin0, zin1), w / 2 + 0.03, 0.002, Math.max(zin0, zin1));
       bxLocal(grp, sillM, -w / 2 - 0.045, -0.012, inSide > 0 ? zin1 : zin1 - 0.015, w / 2 + 0.045, 0.002, inSide > 0 ? zin1 + 0.015 : zin1); // palangės priekinė nosis (profilis, ne plokščia lenta)
       const zo0 = zc + D.ext * fd / 2, zo1 = D.ext * (D.t / 2 + 0.05);
-      bxLocal(grp, plain('#4b4f55', { roughness: 0.4, metalness: 0.5 }), -w / 2 - 0.03, -0.045, Math.min(zo0, zo1), w / 2 + 0.03, -0.02, Math.max(zo0, zo1));
+      // išorinė palangė (kritikas): skardos profilis prigludęs prie rėmo, ~3 cm iškyša už sienos plokštumos, viršus 8° nuolydžiu į išorę (vanduo nubėga), apačioje lašo briauna
+      const zn = D.ext * (D.t / 2 + 0.03);
+      wedgeLocal(grp, plain('#767b83', { roughness: 0.35, metalness: 0.6 }), -w / 2 - 0.025, w / 2 + 0.025, zo0, zn, 0.003, -0.012 - Math.abs(zn - zo0) * 0.05, -0.03);
     }
   }
 
