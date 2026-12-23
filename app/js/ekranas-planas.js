@@ -153,14 +153,19 @@
     return nr.id;
   };
 
+  /** Stačiakampis kambarys, kurio visa kraštinė – ši siena (tada sienos ilgis = kambario plotis / ilgis). */
+  function wallRoom(p, w) {
+    const a = A(), horiz = Math.abs(w.b[0] - w.a[0]) >= Math.abs(w.b[1] - w.a[1]);
+    return (w.rooms || []).map((id) => p.rooms.find((r) => r.id === id)).filter((r) => r && a.rectRoom && a.rectRoom(r) && !(N.isOutdoor && N.isOutdoor(r)))
+      .find((q) => { const b = G().bbox(q.pts); return Math.abs((horiz ? b.w : b.h) - dist(w.a, w.b)) < 2; }) || null;
+  }
+  E.wallRoom = wallRoom;
   /** Pažymėtos sienos ilgis: siena – stačiakampio kambario kraštas → kambario plotis / ilgis (P fitRoomSize); pertvara – galas b. */
   E.wallLen = function (sel, cm) {
     const a = A(), p = a && a.p; if (!p || !sel || !(cm > 0)) return false;
     if (sel.kind === 'fwall') { const w = p.walls.find((x) => x.id === sel.id); if (!w) return false; const L = dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L]; w.b = [Math.round(w.a[0] + u[0] * cm), Math.round(w.a[1] + u[1] * cm)]; a.commit(); return true; }
     const w = sel.wall; if (!w) return false;
-    const horiz = Math.abs(w.b[0] - w.a[0]) >= Math.abs(w.b[1] - w.a[1]);
-    const rr = (w.rooms || []).map((id) => p.rooms.find((r) => r.id === id)).filter((r) => r && a.rectRoom && a.rectRoom(r) && !(N.isOutdoor && N.isOutdoor(r)));
-    const r = rr.find((q) => { const b = G().bbox(q.pts); return Math.abs((horiz ? b.w : b.h) - dist(w.a, w.b)) < 2; });
+    const horiz = Math.abs(w.b[0] - w.a[0]) >= Math.abs(w.b[1] - w.a[1]), r = wallRoom(p, w);
     if (!r || !a.fitRoomSize) { a.toast(t('Šios sienos ilgį keiskite kambario pločiu / ilgiu arba tempdami – ji ne viso stačiakampio kambario kraštas.')); return false; }
     a.fitRoomSize(r, horiz ? 'w' : 'h', cm, 'f-ekwl');
     return true;
@@ -280,9 +285,10 @@
       render(s, p) {
         const w = s.kind === 'fwall' ? (p.walls || []).find((x) => x.id === s.id) : s.wall; if (!w) return '';
         const L = Math.round(dist(w.a, w.b)), ang = ((Math.round((-Math.atan2(w.b[1] - w.a[1], w.b[0] - w.a[0]) * 180) / Math.PI) % 180) + 180) % 180;
-        return `<div class="ek-wl"><div class="g2"><label class="f">${esc(t('Ilgis (ašimi), m'))}<input id="f-ekwl" data-ekwl="1" type="text" inputmode="decimal" value="${esc(fm(L))}"></label><label class="f">${esc(t('Kampas, °'))}<input type="text" value="${ang}" readonly tabindex="-1"></label></div></div>`;
+        const ed = s.kind === 'fwall' || !!wallRoom(p, w);
+        return `<div class="ek-wl"><div class="g2"><label class="f">${esc(t('Ilgis (ašimi), m'))}<input id="f-ekwl" data-ekwl="1" type="text" inputmode="decimal" value="${esc(fm(L))}"${ed ? '' : ' readonly tabindex="-1"'}></label><label class="f">${esc(t('Kampas, °'))}<input type="text" value="${ang}" readonly tabindex="-1"></label></div>${ed ? '' : `<p class="mu">${esc(t('Ši siena eina per kelis kambarius – ilgį keiskite kambario pločiu / ilgiu (pažymėkite kambarį).'))}</p>`}</div>`;
       },
-      onInput(e, s) { const el = e.target.closest('[data-ekwl]'); if (!el) return false; const v = parseM(el.value); if (v) E.wallLen(s, v); return true; },
+      onInput(e, s) { const el = e.target.closest('[data-ekwl]'); if (!el) return false; if (el.readOnly) return true; const v = parseM(el.value); if (v) E.wallLen(s, v); return true; },
     });
     return true;
   }
