@@ -166,6 +166,18 @@
       }
     } catch (e) { console.error('stulpų apykaklės', e); }
 
+    /* 5b) TVOROS BETONINIS PAMATĖLIS (p.site.fencePlinth): 20 cm aukščio juosta po tvora, be vartų / vartelių angų */
+    try {
+      const fo2 = D.objs.find((o) => o.kind === 'fence' && o.ref === 'fence');
+      if (fo2 && fo2.q && fo2.q.runs && p.site && p.site.fencePlinth && k.fenceOf(p)) {
+        const pts = poly, A = new k.Acc(), runs = fo2.q.runs; let nPl = 0;
+        runs.forEach(([s0, s1]) => { const L = s1 - s0, n = Math.max(1, Math.ceil(L / 80));
+          for (let j = 0; j < n; j++) { const a0 = s0 + (L * j) / n, a1 = s0 + (L * (j + 1)) / n, pa = S.pointAt(pts, true, a0), pb = S.pointAt(pts, true, a1); if (!pa || !pb) continue; const d = G.dist(pa, pb); if (d < 1) continue;
+            const u = [(pb[0] - pa[0]) / d, (pb[1] - pa[1]) / d], nn = [-u[1], u[0]], gq = ground((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2); k.obox(A, pa, u, nn, -0.5, d + 0.5, -5, 5, M(gq) - 0.02, M(gq) + 0.2, true); nPl++; } });
+        const me = A.mesh(concD(), {}); if (me) ALL.add(me); view.detail2.plinth = nPl;
+      }
+    } catch (e) { console.error('tvoros pamatėlis', e); }
+
     /* 6) LIETAUS NUVEDIMAS: lietvamzdžių smėlio gaudyklės su grotelėmis + sugerties šuliniai su dangčiais */
     try {
       if (c.rainGround && N.Core.facade && N.Core.facade.downpipes) {

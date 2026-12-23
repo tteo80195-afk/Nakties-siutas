@@ -26668,6 +26668,18 @@ function isoMetal(color, o) {
       }
     } catch (e) { console.error('stulpų apykaklės', e); }
 
+    /* 5b) TVOROS BETONINIS PAMATĖLIS (p.site.fencePlinth): 20 cm aukščio juosta po tvora, be vartų / vartelių angų */
+    try {
+      const fo2 = D.objs.find((o) => o.kind === 'fence' && o.ref === 'fence');
+      if (fo2 && fo2.q && fo2.q.runs && p.site && p.site.fencePlinth && k.fenceOf(p)) {
+        const pts = poly, A = new k.Acc(), runs = fo2.q.runs; let nPl = 0;
+        runs.forEach(([s0, s1]) => { const L = s1 - s0, n = Math.max(1, Math.ceil(L / 80));
+          for (let j = 0; j < n; j++) { const a0 = s0 + (L * j) / n, a1 = s0 + (L * (j + 1)) / n, pa = S.pointAt(pts, true, a0), pb = S.pointAt(pts, true, a1); if (!pa || !pb) continue; const d = G.dist(pa, pb); if (d < 1) continue;
+            const u = [(pb[0] - pa[0]) / d, (pb[1] - pa[1]) / d], nn = [-u[1], u[0]], gq = ground((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2); k.obox(A, pa, u, nn, -0.5, d + 0.5, -5, 5, M(gq) - 0.02, M(gq) + 0.2, true); nPl++; } });
+        const me = A.mesh(concD(), {}); if (me) ALL.add(me); view.detail2.plinth = nPl;
+      }
+    } catch (e) { console.error('tvoros pamatėlis', e); }
+
     /* 6) LIETAUS NUVEDIMAS: lietvamzdžių smėlio gaudyklės su grotelėmis + sugerties šuliniai su dangčiais */
     try {
       if (c.rainGround && N.Core.facade && N.Core.facade.downpipes) {
@@ -27150,6 +27162,13 @@ function isoMetal(color, o) {
     umbrella(g, hw * 0.4, yA, zL, 1.35, ['#e8e1d0', '#e9eef0', '#f2e2c4'][apT], ['#2f5f73', '#35607a', '#b5553c'][apT]);
     const tt = add(g, new T.CylinderGeometry(0.28, 0.28, 0.03, 24), whiteM(), true); tt.position.set(hw * 0.4 - 0.9, yA + 0.42, zL); CY(g, dkM(), hw * 0.4 - 0.9, yA, zL, 0.02, 0.42, 8);
     heatPump(g, -hw + 0.85, yA, -hd + 0.4, 0);
+    // techninė dėžė (siurblys / filtras po medinės dėžės dangčiu), skimeriai ir srauto antgaliai – baseino įranga (sąmata: DET-BAS-01 + APL-BAS-03)
+    { const tb = new T.Group(); tb.position.set(-hw + 1.95, yA, -hd + 0.4); g.add(tb); const wm = (P && P.wood) ? P.wood('#6e5a45', 'ptb') : dkM(), dk = dkM(), grey = mat('#8a8f94', { roughness: 0.5 });
+      B(tb, wm, -0.45, 0, -0.3, 0.45, 0.62, 0.3); B(tb, wm, -0.48, 0.62, -0.33, 0.48, 0.66, 0.33); // dėžė + dangtis
+      for (let i = -2; i <= 2; i++) B(tb, dk, i * 0.12 - 0.03, 0.22, 0.298, i * 0.12 + 0.03, 0.3, 0.304); // vėdinimo plyšiai
+      B(tb, dk, 0.2, 0.44, 0.298, 0.38, 0.56, 0.31); B(tb, mat('#46e0a0', { glow: '#46e0a0' }, 'high'), 0.24, 0.5, 0.31, 0.28, 0.52, 0.312); // valdymo skydelis su LED
+      for (const sx of [-0.12, 0.12]) { const pp = add(tb, new T.CylinderGeometry(0.045, 0.045, 0.36, 12), grey, true); pp.position.set(sx + 0.62, 0.18, 0.12); } // PVC vamzdžiai į gruntą
+      const vv = add(tb, new T.CylinderGeometry(0.05, 0.05, 0.1, 12), mat('#2a5db0', { roughness: 0.4 }), true); vv.position.set(0.74, 0.36, 0.12); }
     if (P) { if (!inf) planterHedge(g, hw * 0.45, hw - 0.25, -hd + 0.28, yA, 0.55); for (const sx of [-1, 1]) { const px = sx * (hw - 0.4), pz = side > 0 ? hd - 0.4 : -hd + 0.4; const top = P.pot(g, px, yA, pz, 0.28, 0.5, ['#4a4f54', '#cfc7b8', '#7a5a40'][apT]); P.cardCloud(g, px, yA + top + 0.3, pz, 0.34, 0.4, 0.34, 40, 0.18, P.foliageMat('#6b8f45'), 600 + sx); } }
     toTier(g, 'med');
   }

@@ -24,16 +24,24 @@ srv.listen(0, async () => {
     N.SkDaiktai.add(A, 'sk-baseinas', 0); await w(300);
     v.rebuild(p); await w(1500);
     out.d2 = Object.assign({}, v.detail2); out.d1 = Object.assign({}, v.detail || {}); out.stats = p._detailStats;
-    const calls = () => { const R = v.renderer; R.info.reset && R.info.reset(); R.render(v.scene, v.cam); return R.info.render.calls; };
+    const calls = () => { const R = v.renderer; R.render(v.scene, v.cam); R.info.reset && R.info.reset(); R.render(v.scene, v.cam); return R.info.render.calls; };
     const lines = () => { N.Core.derive.invalidate(p); return S.derive(p).lines; };
     const L = lines(), by = {}; L.forEach((l) => { by[l.code] = (by[l.code] || 0) + l.qty; }); out.by = by;
     out.shop = S.shopping(p).rows.filter((x) => /^DET-/.test(x.code)).length; out.shopCats = [...new Set(S.shopping(p).rows.filter((x) => /^DET-/.test(x.code)).map((x) => x.cat))];
     // piešimo kvietimai: su detalėmis / be
     v.setMode('orbit'); const c = S.frontDetails(p).pillar.at; v.orbit.target.set(c[0] / 100, 0.8, c[1] / 100); v.orbit.radius = 12; v.orbit.phi = 1.0; v.orbit.theta = 0.3; v._applyOrbit && v._applyOrbit(); await w(300);
-    out.callsOn = calls();
+    out.callsOn = calls(); v.orbit.target.set(S.frontDetails(p).bins.at[0] / 100, 0.8, S.frontDetails(p).bins.at[1] / 100); v.orbit.radius = 22; v.orbit.phi = 1.0; v.orbit.theta = 0.25; v._applyOrbit && v._applyOrbit(); await w(300); out.callsOn2 = calls();
     p.site.details = { blind: false, mailbox: false, bins: 0, gateHW: false, rainGround: false, wallLamps: false, poolTech: false, edging: false }; v.rebuild(p); await w(1200);
-    out.callsOff = calls(); out.d2off = Object.assign({}, v.detail2); const L2 = lines(); out.byOff = {}; L2.forEach((l) => { out.byOff[l.code] = (out.byOff[l.code] || 0) + l.qty; });
+    out.callsOff2 = calls(); v.orbit.target.set(c[0] / 100, 0.8, c[1] / 100); v.orbit.radius = 12; v.orbit.phi = 1.0; v.orbit.theta = 0.3; v._applyOrbit && v._applyOrbit(); await w(300); out.callsOff = calls(); out.d2off = Object.assign({}, v.detail2); const L2 = lines(); out.byOff = {}; L2.forEach((l) => { out.byOff[l.code] = (out.byOff[l.code] || 0) + l.qty; });
     delete p.site.details; v.rebuild(p); await w(800);
+    // tvoros pamatėlis
+    p.site.fencePlinth = true; v.rebuild(p); await w(1000); out.plinth = v.detail2.plinth; { const L3 = lines(); out.tvr2 = L3.filter((l) => l.code === 'TVR-02').length; out.pam = L3.filter((l) => l.code === 'DET-PAM-01').length; }
+    delete p.site.fencePlinth;
+    // skydelis: realus paspaudimas
+    A.setTool('select'); A.select(null); A.setStep('site'); A.extTab = 'site'; A.renderPanel(); await w(500);
+    const root = document.querySelector('.det-nums'); out.panel = !!root;
+    if (root) { const g = (id) => root.querySelector('#dt-' + id); g('blind').value = 'gravel'; g('bins').value = '2'; g('edging').checked = false; root.querySelector('[data-detapply]').click(); await w(1200);
+      out.det = p.site.details; const L4 = lines(), by4 = {}; L4.forEach((l) => { by4[l.code] = (by4[l.code] || 0) + l.qty; }); out.by4 = by4; out.blind4 = v.detail2.blind; }
     return out;
   });
   console.log(JSON.stringify({ d2: R.d2, stats: R.stats, callsOn: R.callsOn, callsOff: R.callsOff }).slice(0, 600));
@@ -51,7 +59,10 @@ srv.listen(0, async () => {
   ok(by['DET-BAS-01'] === 1, 'sąmata: baseino techninė dėžė');
   ok(R.stats && R.stats.kerbs >= 0 && (by['DNG-05'] || 0) >= (R.stats ? R.stats.kerbs : 0) - 0.1, 'sąmata: bortai = nupiešti (' + (R.stats && R.stats.kerbs) + ' m)');
   ok(!Object.keys(R.byOff).some((k) => /^DET-(NUO|PD|STU|DOM|KON|FOT|LIE)/.test(k)) && !R.d2off.blind && !R.d2off.pillar, 'išjungus p.site.details – nei 3D, nei sąmatos nėra');
+  ok(R.callsOn2 - R.callsOff2 <= 14, `piešimo kvietimai (bendras vaizdas): +${R.callsOn2 - R.callsOff2} (${R.callsOff2} → ${R.callsOn2}) ≤ 14`);
   ok(R.callsOn - R.callsOff <= 14, `piešimo kvietimai: +${R.callsOn - R.callsOff} (${R.callsOff} → ${R.callsOn}) ≤ 14`);
+  ok(R.plinth > 10 && R.tvr2 === 1 && R.pam === 1, 'tvoros pamatėlis: 3D ruožų ' + R.plinth + ', sąmata TVR-02 ir stulpų pamatai (' + R.tvr2 + ', ' + R.pam + ')');
+  ok(R.panel && R.det && R.det.blind && R.det.blind.type === 'gravel' && R.det.bins === 2 && (R.by4['DNG-04'] || 0) > 5 && R.by4['DET-KON-01'] === 2 && !R.by4['DET-NUO-B'], 'skydelis „Sklypo kiemo detalės“: žvyro nuogrinda, 2 konteineriai → 3D ir sąmata pasikeitė');
   ok(!errs.length, 'konsolės klaidų nėra' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); srv.close();
   console.log(fails.length ? '\n' + fails.length + ' KLAIDŲ' : '\nVISKAS OK');

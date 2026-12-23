@@ -791,7 +791,8 @@
             mult = (pm * MKT + (bp.d || 0)) / ((bp.m || 0) + (bp.d || 0)); /* PriceBook jau su rinka +10 %: gaminio (parduotuvės) kaina – irgi × 1,1 */ nm = `${F.name || KINDS.fence.name}: ${pr.name}`; q.product = pr.id; q.productPerM = r2(pm);
             bs += `; gaminys „${pr.name}“ ${nf(pm)} €/m (medžiaga${pr.price.verified ? '' : ', nepatikrinta'}; ${pr.price.unit}) + įrengimas ${nf(bp.d || 0)} €/m (bazinio kodo darbas – prielaida, tikslinama)`;
           }
-          L(F.price, qq, F.perM2 ? 'm²' : 'm', nm, bs, { mult, el: o.ref === 'fence' ? [{ k: 'site' }] : el });
+          const plinth = o.ref === 'fence' && p.site && p.site.fencePlinth && F.price === 'TVR-01' && PRICE('TVR-02') && !(pm != null);
+          L(plinth ? 'TVR-02' : F.price, qq, F.perM2 ? 'm²' : 'm', plinth ? nm + ' su betoniniu pamatėliu' : nm, bs, { mult, el: o.ref === 'fence' ? [{ k: 'site' }] : el });
         }
         const gEl = { el: o.ref === 'fence' ? [{ k: 'site' }] : el };
         if (F.style !== 'hedge' && q.gates && cfg.gateType === 'swing' && PRICE('APL-02')) { // X: varstomi (dviveriai) vartai – APL-02 (su automatika); be automatikos – TVR-04 × 0,8 + pamatas
@@ -1072,6 +1073,7 @@
     'DET-LIE-03': ['vnt', 160, 120, 'Sugerties šulinys su dangčiu'],
     'DET-BAS-01': ['vnt', 280, 110, 'Baseino techninė dėžė (apvalkalas įrangai, su ventiliacija)'],
     'DET-BOR-01': ['m', 6.5, 8, 'Vejos kraštas: plieninis / betoninis apvadas'],
+    'DET-PAM-01': ['vnt', 0, 0, 'Tvoros stulpo betoninis pamatas su apykakle virš žemės (kaina – tvoros kode)'],
   };
   const regDetPrices = () => Object.keys(DET_PRICES).forEach((k) => { const v = DET_PRICES[k]; if (N.PRICES && !N.PRICES[k]) N.PRICES[k] = { m: v[1], d: v[2], h: Math.round(v[2] / 30 * 100) / 100, u: v[0], name: v[3], src: 'est', note: 'prielaida – tikslinama (K)' }; });
   regDetPrices();
@@ -1168,6 +1170,7 @@
       }
     }
     if (c.wallLamps) { const doors = (p.openings || []).filter((o) => o.kind === 'door' && (o.level || 0) === 0 && N.DOOR_TYPES && N.DOOR_TYPES[o.type || o.cat] && N.DOOR_TYPES[o.type || o.cat].ext).length; add('LAP-02', doors + (c.mailbox && fd ? 1 : 0), 'vnt', 'Sieniniai lauko šviestuvai (prie durų, stulpelyje)', `${doors} durys + stulpelis`); }
+    { const fo = (X.objs || []).find((o) => o.kind === 'fence' && o.ref === 'fence'); if (fo && fo.q && fo.q.posts) add('DET-PAM-01', fo.q.posts, 'vnt', 'Tvoros stulpų pamatai (apykaklės)', `${fo.q.posts} stulpų – kaip 3D`, { incl: 'TVR-01' }); }
     const st = p._detailStats && p._detailStats.rev === p._rev ? p._detailStats : null;
     if (st) {
       add('LAP-01', st.lamps, 'vnt', 'Takų šviestuvai (stulpeliai)', `${st.lamps} vnt. – kaip 3D`);
