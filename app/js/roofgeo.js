@@ -21,7 +21,8 @@
 (function () {
   const N = window.N, G = N.G;
   const MODEL_TYPES = { gable: 1, hip: 1, shed: 1, barn: 1 }; // barn – dvišlaitis be karnizų (≥ 40°), galuose visada frontonai
-  const PART_TYPES = { flat: 'Plokščias', shed: 'Vienšlaitis', gable: 'Dvišlaitis', hip: 'Keturšlaitis', barn: 'Barnhouse (be karnizų)', mansard: 'Mansardinis (laužtinis)' };
+  const PART_TYPES = { flat: 'Plokščias', shed: 'Vienšlaitis', gable: 'Dvišlaitis', hip: 'Keturšlaitis', barn: 'Barnhouse (be karnizų)', mansard: 'Mansardinis (laužtinis)', pyramid: 'Piramidė (daugiakampio pagrindo)', cone: 'Kūginis (daugiakampio pagrindo)' };
+  const PART_ALIAS = { pyramid: 'hip', cone: 'hip' }; // piramidė / kūgis – keturšlaitis (daugiakampiui – visi šlaitai į viršūnę, polyRoof)
   const FINISHES = { membrane: 'Membrana', green: 'Žalias stogas', terrace: 'Terasa' };
   const EDGE_MODES = { slope: 'Šlaitas', gable: 'Frontonas', half: 'Pusvalmis' };
   const SIDE_DIR = ['W', 'N', 'E', 'S'];
@@ -113,7 +114,7 @@
     const byId = new Map(p.rooms.map((r) => [r.id, r]));
     const out = [];
     for (const R of p.roofs) {
-      const rooms = (R.rooms || []).map((id) => byId.get(id)).filter((r) => r && !N.isOutdoor(r) && r.pts && r.pts.length >= 3);
+      const rooms = (R.rooms || []).map((id) => byId.get(id)).filter((r) => r && (!N.isOutdoor(r) || r.type === 'terrace') && r.pts && r.pts.length >= 3); // terasa (veranda po stogu) gali turėti atskirą stogą
       if (!rooms.length) continue;
       const level = rooms[0].level;
       out.push({ R, level, rooms: rooms.filter((r) => r.level === level) });
@@ -512,8 +513,13 @@
     let inc = squareOff(o.inc); // FABLE-B: nupjauti (įstriži) kampai – šlaitinis stogas dengia iki stačiakampio kampo (iškyša virš nupjauto kampo), skylės nelieka
     // iškilūs ne stačiakampiai planai (trapecija, rombas, bokštelis), kurių squareOff nesutvarko – atskiras daugiakampio stogas
     if ((o.type === 'hip' || o.type === 'gable' || o.type === 'barn' || o.type === 'shed') && inc === o.inc && inc.some(hasDiag)) {
-      const dp = inc.filter((q) => hasDiag(q) && isConvex(q) && q.length >= 3);
-      if (dp.length) { dp.forEach((q, k) => polyRoof(p, o, q, 100 + k, res)); inc = inc.filter((q) => !dp.includes(q)); }
+      // kelios patalpos sudaro vieną iškilą kontūrą (pvz. trapecinis namas) – vienas stogas visam kontūrui
+      let loops = []; try { loops = unionOutline(inc); } catch (e) { loops = []; }
+      if (loops.length === 1 && loops[0].length >= 3 && hasDiag(loops[0]) && isConvex(loops[0]) && polyA(loops[0]) > 0) { polyRoof(p, o, loops[0], 100, res); inc = []; }
+      else {
+        const dp = inc.filter((q) => hasDiag(q) && isConvex(q) && q.length >= 3);
+        if (dp.length) { dp.forEach((q, k) => polyRoof(p, o, q, 100 + k, res)); inc = inc.filter((q) => !dp.includes(q)); }
+      }
     }
     const rects = N.coverRects(inc, o.exc || []);
     const inside = (pt) => inc.some((q) => G.inPoly(pt, q)) && !(o.exc || []).some((q) => G.inPoly(pt, q));
@@ -888,8 +894,8 @@
       const others = [];
       P.forEach((o2, j) => { if (j !== qi && o2.level === li) o2.rooms.forEach((r) => others.push(r.pts)); });
       const abut = li < top ? upper.concat(freePolys(p, li)) : mainInc;
-      const t2 = PART_TYPES[R2.type] ? R2.type : 'flat';
-      const rec = { id: R2.id || 'part' + qi, level: li, type: t2, R: R2, part: true, yb: topZ(p, li), rooms: q.rooms.map((r) => r.id), cover: R2.cover || R.cover };
+      const t2 = PART_TYPES[PART_ALIAS[R2.type] || R2.type] ? (PART_ALIAS[R2.type] || R2.type) : 'flat';
+      const rec = { id: R2.id || 'part' + qi, level: li, type: t2, R: R2, part: true, yb: topZ(p, li) + (isFinite(+R2.raise) ? +R2.raise : 0), rooms: q.rooms.map((r) => r.id), cover: R2.cover || R.cover };
       if (t2 === 'flat') {
         Object.assign(rec, { flat: true }, flat(p, { id: rec.id, inc, exc: upper, abut: abut.concat(others), yb: rec.yb, finish: FINISHES[R2.finish] ? R2.finish : 'membrane', parapet: R2.parapet, fall: R2.fall, deck: R2.deck }));
         rec.approx = approxPlan(inc, abut.concat(others), 0, 0);
@@ -1413,6 +1419,26 @@
   /* ---------- Kaminai (X / Išorė): stogo paviršiaus aukštis taške ir kamino viršaus aukštis ----------
      Taisyklė (prielaida – tikslinama pagal projektuotojo dūmtraukio sprendimą): kaminas ≤ 1,5 m nuo kraigo – bent 0,5 m virš kraigo;
      1,5–3 m – ne žemiau kraigo; toliau – ne žemiau linijos 10° žemyn nuo kraigo; plokščiame stoge ir bet kuriuo atveju – bent 0,5 m virš stogo paviršiaus. */
+
+  /** Ar pagrindinis šlaitinis stogas (modelio tipai) dengia visą viršutinio aukšto planą (tinklelio mėginiai, ≥ 99 %): naudoja apsaugos (core/apsaugos.js), kad įstrižų sienų planui neperjungtų plokščio stogo. */
+  function coverageOk(p) {
+    try {
+      const m = model(p), top = N.topLevel(p), r = m.main;
+      if (!r || !r.pitched || r.legacy) return false;
+      let n = 0, miss = 0;
+      for (const room of p.rooms) {
+        if (room.level !== top || N.isOutdoor(room) || !room.pts || room.pts.length < 3) continue;
+        const bb = G.bbox(room.pts);
+        for (let x = bb.x0 + 27; x < bb.x1 - 14; x += 47) for (let y = bb.y0 + 29; y < bb.y1 - 14; y += 53) {
+          if (!G.inPoly([x, y], room.pts)) continue;
+          n++;
+          if (![[0, 0], [0.7, 0.4], [-0.7, 0.4], [0.4, -0.7]].some((d) => !!surfaceAt(m, x + d[0], y + d[1]) || covers(p, [x + d[0], y + d[1]], top))) miss++;
+        }
+      }
+      return n > 0 && miss / n <= 0.01;
+    } catch (e) { return false; }
+  }
+
   function surfaceAt(m, x, y) {
     let best = null;
     m.roofs.forEach((r) => {
@@ -1443,7 +1469,7 @@
   N.RoofGeo = {
     MODEL_TYPES, PART_TYPES, FINISHES, EDGE_MODES, DIRS: SIDE_DIR, FALL_PCT, PARAPET_DEF,
     PITCH_RANGE, COVER_MIN, pitchRange, coverMin, effPitch, fitPitch, pitchWarn, pitchWarns,
-    surfaceAt, chimneyTop, coverage, ridgeAxis, model, parts, autoGarage, exposed, exposedRecs, covers, unionOutline, offsetLoop, approxPlan, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, legacyFaces, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
+    surfaceAt, chimneyTop, coverage, coverageOk, isConvex, hasDiag, ridgeAxis, model, parts, autoGarage, exposed, exposedRecs, covers, unionOutline, offsetLoop, approxPlan, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, legacyFaces, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
     /** Brėžiniams (drawings.js roofFaces): įrašo stogų paviršius per pateiktas funkcijas. Grąžina true, jei pagrindinis stogas nubraižytas. */
     drawInto(p, h) {
       const m = model(p);

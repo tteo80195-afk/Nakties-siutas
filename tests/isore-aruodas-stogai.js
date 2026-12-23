@@ -29,6 +29,9 @@ const LIB = `window.__mk = (p, s) => { p.rooms = []; p.openings = []; p.items = 
     RH: { rooms: [], polys: [{ pts: [[300, 0], [1300, 0], [1000, 700], [0, 700]] }], roof: { type: 'hip', pitch: 32 } },
     OC: { rooms: [], polys: [{ pts: [[400, 0], [1000, 0], [1400, 400], [1400, 1000], [1000, 1400], [400, 1400], [0, 1000], [0, 400]] }], roof: { type: 'hip', pitch: 35 } },
     TW: { rooms: [[0, 0, 1000, 600]], polys: [{ pts: [[1100, 80], [1300, 80], [1400, 300], [1300, 520], [1100, 520], [1000, 300]].map((q) => [q[0], q[1]]) }], roof: { type: 'gable', pitch: 38 }, roofs: [{ rooms: ['pg0'], type: 'hip', pitch: 50 }] },
+    CN: { rooms: [[0, 0, 1000, 600]], polys: [{ pts: [[1100, 80], [1300, 80], [1400, 300], [1300, 520], [1100, 520], [1000, 300]] }], roof: { type: 'gable', pitch: 38 }, roofs: [{ rooms: ['pg0'], type: 'cone', pitch: 55 }] },
+    PY: { rooms: [[0, 0, 1000, 600]], polys: [{ pts: [[400, 700], [800, 700], [1000, 900], [1000, 1200], [800, 1400], [400, 1400], [200, 1200], [200, 900]] }], roof: { type: 'gable', pitch: 38 }, roofs: [{ rooms: ['pg0'], type: 'pyramid', pitch: 40 }] },
+    RS: { rooms: [[0, 0, 1000, 600], [1000, 0, 1600, 600]], roof: { type: 'flat', pitch: 2, parapet: 45 }, roofs: [{ rooms: [1], type: 'flat', parapet: 45, raise: 90 }] },
     TT: { rooms: [], polys: [{ pts: [[0, 0], [1200, 0], [600, 900]] }], roof: { type: 'hip', pitch: 30 } },
     T3: { rooms: [[0, 0, 1400, 500], [450, 500, 950, 1100], [450, 1100, 950, 1300]], roof: { type: 'gable' }, roofs: [{ rooms: [1], type: 'gable', pitch: 30 }, { rooms: [2], type: 'shed', pitch: 15 }] },
   };
@@ -68,6 +71,12 @@ const LIB = `window.__mk = (p, s) => { p.rooms = []; p.openings = []; p.items = 
   for (const k of ['TR', 'TG', 'RH', 'OC', 'TT']) R.chk(res[k].roofs[0].faces >= 2 && !res[k].roofs[0].flat, `${k}: ne stačiakampis planas – stogas iš ${res[k].roofs[0].faces} šlaitų`, 'X');
   R.chk(res.OC.roofs[0].faces === 8, `aštuonkampis: 8 šlaitų (piramidė), yra ${res.OC.roofs[0].faces}`, 'X');
   R.chk(res.TW.roofs.length === 2 && res.TW.roofs[1].type === 'hip' && res.TW.roofs[1].faces >= 5, `namas + šešiakampis bokštelis: bokštelio stogas ${res.TW.roofs[1] && res.TW.roofs[1].faces} šlaitų`, 'X');
+  R.chk(res.CN.roofs[1].type === 'hip' && res.CN.roofs[1].faces >= 6, `„cone“ atskiras stogas virš šešiakampio bokštelio: ${res.CN.roofs[1].faces} šlaitų (kūgis / piramidė)`, 'X');
+  R.chk(res.PY.roofs[1].type === 'hip' && res.PY.roofs[1].faces === 8, `„pyramid“ virš aštuonkampio: ${res.PY.roofs[1].faces} šlaitų`, 'X');
+  const rsA = res.RS.roofs.find((r) => r.id === 'main'), rsB = res.RS.roofs.find((r) => r.id === 'rf0');
+  R.chk(rsA && rsB && rsB.yb - rsA.yb === 90, `plokščias atskiras stogas pakeltas 90 cm (raise): pagrindas ${rsB && rsB.yb} vs ${rsA && rsA.yb}`, 'X');
+  const cv = await A.pg.evaluate((SC) => { const p = N.App.p, o = {}; for (const k of ['TR', 'OC', 'TW', 'L', 'FL']) { window.__mk(p, SC[k]); o[k] = N.RoofGeo.coverageOk(p); } return o; }, SC);
+  R.chk(cv.TR && cv.OC && cv.L && !cv.FL, `coverageOk (apsauga neperjungia į plokščią): trapecija ${cv.TR}, aštuonkampis ${cv.OC}, L ${cv.L}; plokščias – ${cv.FL}`, 'X');
   const mn = res.MN.roofs.find((r) => r.id === 'rf0');
   R.chk(mn && mn.type === 'mansard' && !mn.flat && mn.pitches.includes(72) && mn.pitches.includes(18), `atskiras laužtas stogas: tipas ${mn && mn.type}, šlaitai ${mn && mn.pitches}°`, 'X');
   const ba = res.BA.roofs.find((r) => r.id === 'rf0');
