@@ -355,6 +355,9 @@
     let best = null, dUsed = d;
     for (const L of lens) { const r = search(L); if (r && (!best || r.bad < best.bad)) { best = r; dUsed = L; } if (best && !best.bad) break; }
     d = dUsed;
+    // Aruodas (01 split-level: laiptai pro sienos angą tarp lygių): artimiausia laisva vieta toliau nei 1 m – laiptai paliekami ten, kur spustelėta
+    // (su perspėjimu „kerta sieną“), o ne nunešami už kelių metrų
+    if (best && Math.hypot(best.x - pt[0], best.y - pt[1]) > 100) best = { x: pt[0], y: pt[1], rot: rot0 != null ? rot0 : best.rot, bad: 1 };
     const res = best ? { x: Math.round(best.x), y: Math.round(best.y), rot: Math.round(best.rot * 100) / 100, d, clash: best.bad > 0, room: room.id }
       : { x: Math.round(pt[0]), y: Math.round(pt[1]), rot: rot0 || 0, d, clash: true };
     MEMO = { k: mk, p, v: res };
