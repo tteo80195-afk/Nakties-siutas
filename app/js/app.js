@@ -721,6 +721,19 @@
         o = { id: N.uid('o'), level: this.level, kind, x: c[0], y: c[1], w: pr.w, h: pr.h, sill: pr.sill, style: pr.style, frame: 'pvc' };
         // SCN-01 (agentas B2): numatytasis langas padidinamas iki kambario šviesos poreikio (1:8), kol naudotojas pats nepasirinko dydžio
         if (!this.winPicked && N.Norms && N.Norms.fitWindow) N.Norms.fitWindow(this.p, o, wall);
+        { // Aruodas (veranda): langas neužlipa ant tos pačios sienos angų ir sienos galų – plotis sumažinamas iki laisvos vietos aplink spustelėtą tašką
+          const t = (c[0] - wall.a[0]) * u[0] + (c[1] - wall.a[1]) * u[1];
+          let lo = 0, hi = L;
+          this.p.openings.forEach((q) => {
+            if (q.level !== this.level) return;
+            const qt = (q.x - wall.a[0]) * u[0] + (q.y - wall.a[1]) * u[1], qd = Math.abs((q.x - wall.a[0]) * n[0] + (q.y - wall.a[1]) * n[1]);
+            if (qd > 3 || qt < -1 || qt > L + 1) return;
+            const qw = (q.w || 90) / 2 + 5;
+            if (qt < t) lo = Math.max(lo, qt + qw); else hi = Math.min(hi, qt - qw);
+          });
+          const maxW = Math.floor((2 * Math.min(t - lo, hi - t) - 10) / 5) * 5;
+          if (maxW >= 30 && o.w > maxW) o.w = Math.max(maxW, Math.min(pr.w, maxW));
+        }
         if (!wall.ext) this.toast('Langas įdėtas į vidinę sieną. Paprastai langai būna išorinėse sienose.');
       } else {
         let t = this.doorType;

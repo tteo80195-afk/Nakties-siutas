@@ -220,4 +220,5 @@
         for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) B(g, metal, x + dx * 0.078 - 0.007, hh + 0.025, z + dz * 0.078 - 0.007, x + dx * 0.078 + 0.007, hh + 0.27, z + dz * 0.078 + 0.007); const rf = CY(g, metal, x, hh + 0.27, z, 0.13, 0.1, 4, 0.0); rf.rotation.y = Math.PI / 4; SPH(g, metal, x, hh + 0.4, z, 0.02); P.poolLight(g, x, z, 1.3, 0.015, c2, 0.65); }
     }
   });
+  SK.garden = { heads, stemsAt, clump, plumes, niwaki, soft };
 })();

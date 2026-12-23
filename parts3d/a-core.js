@@ -422,7 +422,7 @@
   class Batch {
     constructor() { this.b = new Map(); }
     bucket(meta, material) {
-      const k = meta.stage + '|' + meta.level + '|' + (meta.part || '') + '|' + (meta.zone || '') + '|' + material.uuid + '|' + (meta.shadow === false ? 0 : 1); // zone – Modulis C fasado zona (userData.zone)
+      const k = meta.stage + '|' + meta.level + '|' + (meta.part || '') + '|' + (meta.zone || '') + '|' + material.uuid + '|' + (meta.shadow === false ? 0 : 1) + (meta.pick && meta.pick.id != null && meta.pick.kind === 'roofwin' ? '|' + meta.pick.id : ''); // X: stogo langai (kukulės) – atskiras tinklelis kiekvienam id (kitaip visi dalijasi pirmojo pick); zone – Modulis C fasado zona (userData.zone)
       let bk = this.b.get(k);
       if (!bk) { bk = { meta, material, pos: [], nor: [], uv: [] }; this.b.set(k, bk); }
       return bk;
