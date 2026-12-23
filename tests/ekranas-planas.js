@@ -118,6 +118,11 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   if (shots) await pg.screenshot({ path: path.join(outDir, 'po-1440x900-padalyti.png') });
   await pg.evaluate(() => { N.App.undo(); N.App.setTool('select'); }); await pg.waitForTimeout(300);
 
+  // L formos kambarys dalijamas ties vidiniu kampu (linija eina per viršūnes) – du stačiakampiai
+  const Ls = await pg.evaluate(() => { const L = [[0, 0], [600, 0], [600, 300], [300, 300], [300, 600], [0, 600]], r = N.EkPlanas.splitPoly(L, 'v', 300); const r2 = N.EkPlanas.splitByLine(L, [300, -100], [300, 900]); return { r, r2 }; });
+  const rectOK = (q) => q && q.length === 4 && q.every((a, i) => { const b = q[(i + 1) % 4]; return a[0] === b[0] || a[1] === b[1]; });
+  chk(Ls.r && rectOK(Ls.r[0]) && rectOK(Ls.r[1]) && Ls.r2 && rectOK(Ls.r2[0]) && rectOK(Ls.r2[1]), 'L formos kambarys ties vidiniu kampu – du stačiakampiai (skaičiais ir linija)', JSON.stringify(Ls));
+
   /* ---- 4b) vidaus matmenys (tarp sienų) ---- */
   const inr = await pg.evaluate(() => {
     const p = N.App.p, D = N.Core.derive(p);
