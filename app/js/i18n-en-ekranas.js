@@ -147,6 +147,8 @@
     "Sienos ilgis ir kampas": "Wall length and angle",
     "Kampas, ° (0 – į dešinę, 90 – į viršų)": "Angle, ° (0 – right, 90 – up)",
     "Ilgis (ašimi), m – keičia kambario „{n}“ dydį": "Length (axis), m – changes the size of room “{n}”",
+    "Kopijuoti visą aukštą (sienos, durys, langai)": "Copy the whole floor (walls, doors, windows)",
+    "Daugiau aukštų pridėti negalima.": "No more floors can be added.",
     // Kontrolė statybvietoje (ekranas-kontrole.js)
     "Tik neatlikti": "Open only",
     "📷 Nuotraukos saugomos tik šiame įrenginyje – niekur neįkeliamos ir į PDF / CSV nepatenka.": "📷 Photos are stored on this device only – never uploaded and not included in PDF / CSV.",

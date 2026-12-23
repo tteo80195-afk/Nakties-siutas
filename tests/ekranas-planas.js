@@ -188,6 +188,21 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(await pg.evaluate(() => N.App.p.levels.length === 2), '„Pakartoti“ – kopija vėl yra');
   await fresh();
 
+  // „+ aukštas“ dialoge – trečias pasirinkimas „Kopijuoti visą aukštą“
+  await fresh();
+  const before6 = await snapP();
+  await pg.click('#addUp'); await pg.waitForTimeout(500);
+  const hasCh = await pg.evaluate(() => !!document.querySelector('#dlg[open] button[value="ekfull"]') && !!document.querySelector('#dlg[open] button[value="copy"]'));
+  chk(hasCh, '„+ aukštas“ dialoge – „Kopijuoti visą aukštą (sienos, durys, langai)“ šalia „Kopijuoti kontūrą“');
+  if (hasCh) {
+    if (shots) await pg.screenshot({ path: path.join(outDir, 'po-1440x900-aukstas-dialogas.png') });
+    await pg.click('#dlg button[value="ekfull"]'); await pg.waitForTimeout(900);
+    const ad = await pg.evaluate(() => { const p = N.App.p, key = (r) => JSON.stringify(r.pts) + r.type, lo = p.rooms.filter((r) => r.level === 0 && !N.isOutdoor(r)).map(key).sort(), hi = p.rooms.filter((r) => r.level === 1).map(key).sort(); return { lv: N.App.level, same: JSON.stringify(lo) === JSON.stringify(hi), n: hi.length, o: p.openings.filter((o) => o.level === 1).length }; });
+    chk(ad.lv === 1 && ad.same && ad.n >= 5 && ad.o > 5, `„+ aukštas“ → „Kopijuoti visą aukštą“ – ${ad.n} kambariai, ${ad.o} angos`, JSON.stringify(ad));
+    await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(500);
+    chk((await snapP()) === before6, 'vienas „Atšaukti“ – aukštas ir kopija pašalinti kartu');
+  }
+
   /* ---- 7) veidrodis ---- */
   await pg.evaluate(() => N.App.select(null)); await pg.waitForTimeout(400);
   const before4 = await snapP();

@@ -279,6 +279,21 @@
 
   /* =================== aukštas: kopija, veidrodis, dvibutis =================== */
   const LKEYS = ['rooms', 'walls', 'openings'];
+  /** Kambarių, pertvarų ir angų kopija iš aukšto „from“ į esamą aukštą „idx“ (lauko durys → langai). Grąžina { rooms, open, doors2win }. */
+  function copyInto(p, from, idx) {
+    const cl = (x) => JSON.parse(JSON.stringify(x));
+    let nr = 0, no = 0, nd = 0;
+    p.rooms.filter((r) => r.level === from && !(N.isOutdoor && N.isOutdoor(r))).forEach((r) => { p.rooms.push(Object.assign(cl(r), { id: N.uid('r'), level: idx })); nr++; });
+    (p.walls || []).filter((w) => w.level === from).forEach((w) => p.walls.push(Object.assign(cl(w), { id: N.uid('w'), level: idx })));
+    let g = null; try { g = N.levelGeom(p, from); } catch (e) { g = null; }
+    const extDoor = (o) => { if (o.kind !== 'door' || !g) return false; const w = (g.walls || []).find((x) => { const L = dist(x.a, x.b); if (L < 1) return false; const u = [(x.b[0] - x.a[0]) / L, (x.b[1] - x.a[1]) / L], tt = (o.x - x.a[0]) * u[0] + (o.y - x.a[1]) * u[1], d = Math.abs((o.x - x.a[0]) * -u[1] + (o.y - x.a[1]) * u[0]); return tt > -1 && tt < L + 1 && d <= (x.t || 20) / 2 + 6; }); return !!(w && w.ext); };
+    (p.openings || []).filter((o) => o.level === from).forEach((o) => {
+      no++;
+      if (extDoor(o)) { nd++; const pr = (N.WIN_PRESETS || [])[1] || { w: 120, h: 150, sill: 90, style: 'single' }; p.openings.push({ id: N.uid('o'), level: idx, kind: 'window', x: o.x, y: o.y, w: Math.min(o.w, 150), h: pr.h, sill: pr.sill, style: pr.style, frame: 'pvc' }); return; }
+      p.openings.push(Object.assign(cl(o), { id: N.uid('o'), level: idx }));
+    });
+    return { rooms: nr, open: no, doors2win: nd };
+  }
   E.copyLevel = function (from) {
     const a = A(), p = a && a.p; if (!p) return null;
     if (a.locked) { if (a.lockedToast) a.lockedToast(); return null; }
@@ -287,22 +302,29 @@
     if (N.LEVEL_RANGE && idx > N.LEVEL_RANGE.max) { a.toast(t('Daugiau aukštų pridėti negalima.')); return null; }
     p.levels.push({ idx, height: src.height, slab: src.slab });
     if (N.sortLevels) N.sortLevels(p);
-    const cl = (x) => JSON.parse(JSON.stringify(x));
-    p.rooms.filter((r) => r.level === from && !(N.isOutdoor && N.isOutdoor(r))).forEach((r) => p.rooms.push(Object.assign(cl(r), { id: N.uid('r'), level: idx })));
-    (p.walls || []).filter((w) => w.level === from).forEach((w) => p.walls.push(Object.assign(cl(w), { id: N.uid('w'), level: idx })));
-    // durys į lauką antrame aukšte – langai (prancūziškas balkonas būtų atskiras sprendimas); vidaus durys – kaip yra
-    let g = null; try { g = N.levelGeom(p, from); } catch (e) { g = null; }
-    const extDoor = (o) => { if (o.kind !== 'door' || !g) return false; const w = (g.walls || []).find((x) => { const L = dist(x.a, x.b); if (L < 1) return false; const u = [(x.b[0] - x.a[0]) / L, (x.b[1] - x.a[1]) / L], tt = (o.x - x.a[0]) * u[0] + (o.y - x.a[1]) * u[1], d = Math.abs((o.x - x.a[0]) * -u[1] + (o.y - x.a[1]) * u[0]); return tt > -1 && tt < L + 1 && d <= (x.t || 20) / 2 + 6; }); return !!(w && w.ext); };
-    let nd = 0;
-    (p.openings || []).filter((o) => o.level === from).forEach((o) => {
-      if (extDoor(o)) { nd++; const pr = (N.WIN_PRESETS || [])[1] || { w: 120, h: 150, sill: 90, style: 'single' }; p.openings.push({ id: N.uid('o'), level: idx, kind: 'window', x: o.x, y: o.y, w: Math.min(o.w, 150), h: pr.h, sill: pr.sill, style: pr.style, frame: 'pvc' }); return; }
-      p.openings.push(Object.assign(cl(o), { id: N.uid('o'), level: idx }));
-    });
+    const R = copyInto(p, from, idx);
     if (a.setLevel) a.setLevel(idx); else a.level = idx;
     a.commit();
-    a.toast(t('{l}: nukopijuoti kambariai, pertvaros, durys ir langai{d}.', { l: N.levelName ? N.levelName(idx) : idx, d: nd ? t(' (lauko durys – langais)') : '' }));
+    a.toast(t('{l}: nukopijuoti kambariai, pertvaros, durys ir langai{d}.', { l: N.levelName ? N.levelName(idx) : idx, d: R.doors2win ? t(' (lauko durys – langais)') : '' }));
     return idx;
   };
+  /** P „+ aukštas“ dialogas („Kopijuoti kontūrą“ / „Pradėti tuščią“) – trečias pasirinkimas: visas aukštas (kopija atliekama prieš P commit – vienas atšaukimas). */
+  function addLevelChoice() {
+    const d = document.getElementById('dlg'); if (!d || !d.open) return;
+    const cp = d.querySelector('button[value="copy"]'); if (!cp || d.querySelector('button[value="ekfull"]')) return;
+    const a = A(), p = a && a.p; if (!p) return;
+    const from = a.level, idx = p.levels.map((l) => l.idx).find((i) => Math.abs(i - from) === 1 && !p.rooms.some((r) => r.level === i) && !(p.openings || []).some((o) => o.level === i));
+    if (idx == null) return;
+    const b = document.createElement('button');
+    b.className = 'btn'; b.value = 'ekfull'; b.textContent = t('Kopijuoti visą aukštą (sienos, durys, langai)');
+    b.addEventListener('click', () => {
+      const src = N.getLevel(p, from), dst = N.getLevel(p, idx);
+      if (src && dst && idx > 0) { dst.height = src.height; dst.slab = src.slab; }
+      const R = copyInto(p, from, idx);
+      setTimeout(() => { if (a.toast) a.toast(t('{l}: nukopijuoti kambariai, pertvaros, durys ir langai{d}.', { l: N.levelName ? N.levelName(idx) : idx, d: R.doors2win ? t(' (lauko durys – langais)') : '' })); }, 50);
+    }, true);
+    cp.after(b);
+  }
   /** Taškų sąrašas – veidrodis per x = X (kryptis apverčiama, kad daugiakampis liktų teisingos orientacijos). */
   const mx = (pts, X) => pts.map((v) => [Math.round(2 * X - v[0]), v[1]]).reverse();
   function mirrorObj(k, o, X) {
@@ -481,6 +503,7 @@
 
   function init() {
     wrapUndo(); regParts(); regTool(); hudMenu(); hudSync();
+    { const d = document.getElementById('dlg'); if (d) new MutationObserver(addLevelChoice).observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] }); }
     if (!E._reg) setTimeout(() => regParts(), 500);
     if (!E._tool) setTimeout(() => regTool(), 500);
     if (!A() || !A()._ekUndoW) setTimeout(wrapUndo, 500);
