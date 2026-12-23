@@ -290,6 +290,6 @@ module.exports = {
     { k: 'os-ua', label: 'Langų U·A (žiniaraštis)', v: winAll * 0.75, unit: 'W/K', get: "N.OpenSched.marks(p).types.filter((t) => t.kind === 'window').reduce((s, t) => s + t.U * t.area * t.qty, 0)", f: 'PVC A++ 0,75 × 11,52' },
     { k: 'ua-win', label: 'Langų ir stoglangių U·A (energija)', v: winAll * 0.75 + sky * 1.1, unit: 'W/K', get: 'En.el.windows.ua', f: '11,52 × 0,75 + 2,18 × 1,1' },
     { k: 'os-sum', label: 'Angų žiniaraščio suma', v: schedCost, unit: '€', get: 'N.OpenSched.marks(p).total', f: 'langai (230 + 54) + palangės + durys + rankenos 7 × 40' },
-    { k: 'os-est', label: 'Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės', v: 0, abs: 0.05, unit: '€', get: "N.OpenSched.marks(p).total - E.lines.filter((l) => /^(LAN|DUR)-/.test(l.id) && l.id !== 'LAN-15').reduce((s, l) => s + l.t, 0)", f: 'aritmetinė patikra' },
+    { k: 'os-est', label: 'Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės', v: 0, abs: 0.05, unit: '€', get: "N.OpenSched.marks(p).total - E.lines.filter((l) => /^(LAN|DUR)-/.test(l.id) && l.stage !== 'roof').reduce((s, l) => s + l.t, 0)", f: 'aritmetinė patikra' },
   ],
 };
