@@ -30,7 +30,14 @@
   const C = (N.Clicks = {});
   let n = { clicks: 0, inputs: 0, keys: 0, undos: 0, redos: 0 }, t0 = Date.now(), log = [], laps = [];
   const push = (k, what) => { log.push({ t: Date.now() - t0, k, what }); if (log.length > 300) log.shift(); };
-  const desc = (el) => { if (!el || !el.closest) return ''; const b = el.closest('button,[role=button],a,label,input,select,[data-act],[data-tool],svg'); const x = b || el; return (x.id ? '#' + x.id : x.tagName.toLowerCase()) + (x.dataset && (x.dataset.act || x.dataset.tool) ? '[' + (x.dataset.act || x.dataset.tool) + ']' : '') + ((x.textContent || '').trim() ? ' ' + x.textContent.trim().slice(0, 30) : ''); };
+  const desc = (el) => {
+    if (!el || !el.closest) return '';
+    const b = el.closest('button,[role=button],a,label,input,select,textarea,[data-act],[data-tool],[data-cat]');
+    if (!b && el.closest('#cv svg, svg#plan, .plan svg')) return 'plan'; // paspaudimas plane
+    const x = b || el, d = x.dataset || {}, k = d.act || d.tool || d.cat || d.ekm || d.m || '';
+    if (x.tagName && x.tagName.toLowerCase() === 'svg' && x.closest('#cv')) return 'plan' + (k ? '[' + k + ']' : '');
+    return (x.id ? '#' + x.id : x.tagName.toLowerCase()) + (k ? '[' + k + ']' : '') + (b && (x.textContent || '').trim() ? ' ' + x.textContent.trim().replace(/\s+/g, ' ').slice(0, 30) : '');
+  };
   C.get = () => Object.assign({ total: n.clicks + n.inputs }, n, { ms: Date.now() - t0 });
   C.reset = () => { n = { clicks: 0, inputs: 0, keys: 0, undos: 0, redos: 0 }; t0 = Date.now(); log = []; laps = []; return C.get(); };
   C.lap = (name) => { const g = C.get(), prev = laps.length ? laps[laps.length - 1] : { total: 0, clicks: 0, inputs: 0, undos: 0 }; const r = Object.assign({ name: name || 'lap ' + (laps.length + 1) }, g, { d: { total: g.total - prev.total, clicks: g.clicks - prev.clicks, inputs: g.inputs - prev.inputs, undos: g.undos - prev.undos } }); laps.push(r); return r; };
@@ -364,18 +371,20 @@
       },
       onInput(e, s) { const el = e.target.closest('[data-eksp]'); if (!el) return false; const v = parseM(el.value); if (v) E.split(s.id, E._ax || 'v', v); return true; },
     });
-    // sienos ilgis
-    IP.register('ekranas-sienos-ilgis', { kinds: ['wall', 'fwall'], order: 3, title: t('Sienos ilgis'),
+    // sienos ilgis (P „Padėtis ir matmenys“ rodo jį tik skaityti) – keičiamas, kai siena yra visa stačiakampio kambario kraštinė;
+    // pertvaros ilgį ir pradžią keičia P laukai – čia tik kampas laipsniais
+    IP.register('ekranas-sienos-ilgis', { kinds: ['wall', 'fwall'], order: 3, title: t('Sienos ilgis ir kampas'),
       render(s, p) {
         const w = s.kind === 'fwall' ? (p.walls || []).find((x) => x.id === s.id) : s.wall; if (!w) return '';
-        const L = Math.round(dist(w.a, w.b)), ang = ((Math.round((-Math.atan2(w.b[1] - w.a[1], w.b[0] - w.a[0]) * 180) / Math.PI) % 180) + 180) % 180;
-        const ed = s.kind === 'fwall' || !!wallRoom(p, w);
-        return `<div class="ek-wl"><div class="g2"><label class="f">${esc(t('Ilgis (ašimi), m'))}<input id="f-ekwl" data-ekwl="1" type="text" inputmode="decimal" value="${esc(fm(L))}"${ed ? '' : ' readonly tabindex="-1"'}></label><label class="f">${esc(t('Kampas, °'))}<input id="f-ekwa" data-ekwa="1" type="text" inputmode="decimal" value="${ang}"${s.kind === 'fwall' ? '' : ' readonly tabindex="-1"'}></label></div>${ed ? '' : `<p class="mu">${esc(t('Ši siena eina per kelis kambarius – ilgį keiskite kambario pločiu / ilgiu (pažymėkite kambarį).'))}</p>`}</div>`;
+        const ang = ((Math.round((-Math.atan2(w.b[1] - w.a[1], w.b[0] - w.a[0]) * 180) / Math.PI) % 360) + 360) % 360;
+        if (s.kind === 'fwall') return `<div class="ek-wl"><label class="f">${esc(t('Kampas, ° (0 – į dešinę, 90 – į viršų)'))}<input id="f-ekwa" data-ekwa="1" type="text" inputmode="decimal" value="${ang}"></label></div>`;
+        const r = wallRoom(p, w); if (!r) return '';
+        return `<div class="ek-wl"><label class="f">${esc(t('Ilgis (ašimi), m – keičia kambario „{n}“ dydį', { n: r.name }))}<input id="f-ekwl" data-ekwl="1" type="text" inputmode="decimal" value="${esc(fm(Math.round(dist(w.a, w.b))))}"></label></div>`;
       },
       onInput(e, s) {
         const ea = e.target.closest('[data-ekwa]');
-        if (ea) { if (ea.readOnly) return true; const d = parseFloat(String(ea.value).replace(',', '.')); if (isFinite(d)) E.wallAng(s, d); return true; }
-        const el = e.target.closest('[data-ekwl]'); if (!el) return false; if (el.readOnly) return true; const v = parseM(el.value); if (v) E.wallLen(s, v); return true;
+        if (ea) { const d = parseFloat(String(ea.value).replace(',', '.')); if (isFinite(d)) E.wallAng(s, d); return true; }
+        const el = e.target.closest('[data-ekwl]'); if (!el) return false; const v = parseM(el.value); if (v) E.wallLen(s, v); return true;
       },
     });
     return true;

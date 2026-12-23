@@ -135,7 +135,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   });
   await pg.waitForTimeout(300);
   if (wl) {
-    chk(await pg.evaluate(() => { const e = document.querySelector('#f-ekwl'); return !!e && !e.readOnly; }), 'sienos skydelyje – „Ilgis (ašimi), m“ (keičiamas)');
+    chk(await pg.evaluate(() => !!document.querySelector('#f-ekwl')), 'sienos skydelyje – „Ilgis (ašimi), m – keičia kambario dydį“');
     const nv = (wl.w0 - 20) / 100;
     await pg.fill('#f-ekwl', String(nv).replace('.', ',')); await pg.press('#f-ekwl', 'Enter'); await pg.waitForTimeout(500);
     const w2 = await pg.evaluate((wl) => { const b = N.G.bbox(N.App.p.rooms.find((x) => x.id === wl.rid).pts); return wl.hz ? b.w : b.h; }, wl);
@@ -147,11 +147,11 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const fw = await pg.evaluate(() => { const p = N.App.p; p.walls.push({ id: 'wtest', level: 0, a: [300, 800], b: [500, 800], t: 10, kind: 'wall' }); N.App.commit(); const ok = p.walls.some((w) => w.id === 'wtest'); if (ok) N.App.select({ kind: 'fwall', id: 'wtest' }); return ok; });
   await pg.waitForTimeout(300);
   if (fw) {
-    await pg.fill('#f-ekwl', '1,5'); await pg.press('#f-ekwl', 'Enter'); await pg.waitForTimeout(300);
+    await pg.fill('#ui-len', '1,5'); await pg.press('#ui-len', 'Enter'); await pg.waitForTimeout(300); // ilgis – P laukas
     await pg.evaluate(() => N.App.select({ kind: 'fwall', id: 'wtest' })); await pg.waitForTimeout(200);
     await pg.fill('#f-ekwa', '90'); await pg.press('#f-ekwa', 'Enter'); await pg.waitForTimeout(300);
     const fw2 = await pg.evaluate(() => { const w = N.App.p.walls.find((x) => x.id === 'wtest'); return w ? [w.a, w.b] : null; });
-    chk(fw2 && fw2[0][0] === 300 && fw2[0][1] === 800 && fw2[1][0] === 300 && fw2[1][1] === 650, 'pertvara: ilgis „1,5“ ir kampas „90“ Enter – tiksliai (300,800 → 300,650)', JSON.stringify(fw2));
+    chk(fw2 && fw2[0][0] === 300 && fw2[0][1] === 800 && fw2[1][0] === 300 && fw2[1][1] === 650, 'pertvara: ilgis „1,5“ (P) ir kampas „90“ Enter (EKRANAS) – tiksliai (300,800 → 300,650)', JSON.stringify(fw2));
     await pg.evaluate(() => { N.App.undo(); N.App.undo(); N.App.undo(); }); await pg.waitForTimeout(300);
   } else chk(false, 'pertvara nesukurta (testo paruošimas)');
 
