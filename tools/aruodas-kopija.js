@@ -77,6 +77,7 @@ async function copyHouse(b, spec) {
     const roomsNow = () => st(() => N.App.p.rooms.map((r) => ({ id: r.id, level: r.level, type: r.type, pts: r.pts, floorOff: r.floorOff || 0, ceilH: r.ceilH || null })));
     const devPts = (A, B) => { if (!B) return 1e9; let d = 0; for (const a of A) d = Math.max(d, Math.min(...B.map((q) => Math.hypot(q[0] - a[0], q[1] - a[1])))); for (const q of B) d = Math.max(d, Math.min(...A.map((a) => Math.hypot(q[0] - a[0], q[1] - a[1])))); return d; };
     const idMap = {}; // spec room id → programos kambario id
+    const noLevel = new Set(); // aukštai, kurių programa neleido sukurti
 
     // ---- aukštai ----
     const order = spec.levels.map((l) => l.idx).sort((a, b) => (a >= 0 && b >= 0 ? a - b : a < 0 && b < 0 ? b - a : a >= 0 ? -1 : 1));
@@ -96,6 +97,15 @@ async function copyHouse(b, spec) {
         if (cur.h !== L.height) await fill('#f-lh', L.height, 'Lubų aukštis, cm');
         if (cur.s !== L.slab && (await vis('#f-ls'))) await fill('#f-ls', L.slab, 'Perdangos storis, cm');
       } catch (e) { H.errors.push(`aukštas ${li}: ${e.message}`); }
+      // aukšto sukurti nepavyko (programos riba: aukštai nuo −2 iki +2, N.LEVEL_RANGE) – jo kambariai, angos ir laiptai neįmanomi
+      if (!(await st((li) => !!N.getLevel(N.App.p, li), li))) {
+        noLevel.add(li); const rng = await st(() => JSON.stringify(N.LEVEL_RANGE || null));
+        const why = `aukšto ${li >= 0 ? li + 1 + ' a.' : li} sukurti negalima – programos aukštų ribos ${rng} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)`;
+        spec.rooms.filter((r) => r.level === li).forEach((r) => item('room', r.id, 'neimanoma', { name: r.name, outdoor: r.outdoor || undefined, why }));
+        spec.openings.filter((o) => o.level === li).forEach((o) => item(o.kind, o.id, 'neimanoma', { at: [o.x, o.y], why }));
+        spec.stairs.filter((x) => x.level === li).forEach((x) => item('stairs', x.id, 'neimanoma', { cat: x.cat, why }));
+        continue;
+      }
       await fit();
       // ---- kambariai ----
       const rooms = spec.rooms.filter((r) => r.level === li && !r.outdoor);
@@ -144,7 +154,7 @@ async function copyHouse(b, spec) {
     await key('Escape', 'Esc (baigti braižyti)');
 
     // ---- grindų lygiai (split-level, garažas) ir lubų aukščiai ----
-    for (const r of spec.rooms.filter((x) => !x.outdoor && (x.floorZ != null || x.ceilH != null))) {
+    for (const r of spec.rooms.filter((x) => !x.outdoor && !noLevel.has(x.level) && (x.floorZ != null || x.ceilH != null))) {
       if (!idMap[r.id]) continue;
       const lvZ = await st((li) => N.levelZ(N.App.p, li), r.level), L = spec.levels.find((l) => l.idx === r.level);
       const wantOff = r.floorZ != null ? r.floorZ - lvZ : null;
@@ -216,7 +226,7 @@ async function copyHouse(b, spec) {
     };
     for (const li of order) {
       const ops = spec.openings.filter((o) => o.level === li);
-      if (!ops.length) continue;
+      if (!ops.length || noLevel.has(li)) continue;
       if ((await st(() => N.App.level)) !== li) await click(`[data-lv="${li}"]`, `Aukštas ${li}`, { wait: 500 });
       await fit();
       for (const o of ops) {
@@ -274,6 +284,7 @@ async function copyHouse(b, spec) {
 
     // ---- laiptai ----
     for (const s of spec.stairs) {
+      if (noLevel.has(s.level)) continue;
       try {
         if ((await st(() => N.App.level)) !== s.level) await click(`[data-lv="${s.level}"]`, `Aukštas ${s.level}`, { wait: 500 });
         const lvBefore = await st(() => N.App.p.levels.map((l) => l.idx + ':' + N.App.p.rooms.filter((r) => r.level === l.idx).length).join(' '));
@@ -330,7 +341,7 @@ async function copyHouse(b, spec) {
     }
 
     // ---- pastogės sienelė ----
-    for (const L of spec.levels.filter((l) => l.knee != null)) {
+    for (const L of spec.levels.filter((l) => l.knee != null && !noLevel.has(l.idx))) {
       try {
         if ((await st(() => N.App.level)) !== L.idx) await click(`[data-lv="${L.idx}"]`, `Aukštas ${L.idx}`, { wait: 500 });
         await tool('select'); await key('Escape', 'Esc (aukšto skydelis)');
@@ -343,7 +354,7 @@ async function copyHouse(b, spec) {
     }
 
     // ---- lauko zonos žemės lygyje (terasos, atviros verandos): Aplinka → „Zona“ / „Laisva zona“ ----
-    const outs = spec.rooms.filter((r) => r.outdoor);
+    const outs = spec.rooms.filter((r) => r.outdoor && !noLevel.has(r.level));
     for (const r of outs) {
       try {
         if (!(await vis('#dock [data-tool="zone"]'))) await click('[data-step="ext"]', 'Zona: Aplinka', { wait: 1200 });
