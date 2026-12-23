@@ -261,6 +261,8 @@
       const ddx = w.x - S0.x, ddy = w.y - S0.y;
       if (Math.hypot(ddx, ddy) > 0.3) { vx0 = w.vx; vy0 = w.vy; w.vx = ddx / dt; w.vy = ddy / dt; }
     }
+    // figūra buvo paslėpta (kamera prie jos), bet eisena tęsta (žr. _figPre žemiau) – e2 neatstato iš naujo (!_figOn), tęsia
+    if (S0 && S0.init && this._ejHidAnim && !this._figOn) this._figOn = true;
     let r;
     try { r = _fa.call(this, dt); } finally { if (vx0 !== null || vy0 !== null) { w.vx = vx0; w.vy = vy0; } }
     const S = this._figS;
@@ -359,11 +361,24 @@
     for (let i = 0; i < 2; i++) {
       if (sw[i] && !S.feet[i].sw) {
         const f = S.feet[i];
-        const sf = N.EjimasGarsai ? N.EjimasGarsai.surface(this, f.x * 100, f.z * 100, w.level, !!S.stair) : null;
+        let sf = N.EjimasGarsai ? N.EjimasGarsai.surface(this, f.x * 100, f.z * 100, w.level, !!S.stair) : null;
+        if (E.stepFx && sf && !this._ejHidden) sf = E.stepFx(this, f.x * 100, f.z * 100, w.level, f.yaw, sf, spd) || sf; // orai: sniegas / balos (e4-ejimas-orai.js)
         S.surface = sf;
         S.steps = (S.steps || 0) + 1;
-        if (this._ejWater) { if (N.EjimasGarsai && N.EjimasGarsai.splash && !this._ejHidden && this._ejWmode !== 'swim') N.EjimasGarsai.splash(0.12); } // brendant – pliūkštelėjimai, ne žingsniai
+        if ((this._ejAct && this._ejAct.tub) || this._ejWT) { /* įlipant į kubilą / baseiną – ne žingsniai (pliūkštelėjimas jau groja) */ }
+        else if (this._ejWater) { if (N.EjimasGarsai && N.EjimasGarsai.splash && !this._ejHidden && this._ejWmode !== 'swim') N.EjimasGarsai.splash(0.12); } // brendant – pliūkštelėjimai, ne žingsniai
         else if (N.EjimasGarsai && sf && !this._ejHidden) N.EjimasGarsai.step(sf, clamp(0.25 + spd / 420, 0.2, 1.25), i ? 0.25 : -0.25, N.EjimasGarsai.reverbAt ? N.EjimasGarsai.reverbAt(this, f.x * 100, f.z * 100, w.level) : 0);
+      }
+    }
+    // --- kvėpavimas: bėgant / risnojant – kas antrą žingsnį (įkvėpimas / iškvėpimas pakaitomis), sustojus po bėgimo – sunkiai alsuoja ---
+    const G2 = N.EjimasGarsai;
+    const runL = spd > 300 ? 1 : spd > 205 ? 0.55 : 0;
+    S.ejTired = clamp((S.ejTired || 0) + (runL ? dt * 0.3 * runL : -dt * 0.12), 0, 1); // ~3 s bėgimo – uždusęs, ~7 s – atsigauna
+    if (G2 && G2.breath && !this._ejHidden && !this._ejWater) {
+      if (runL && S.steps !== S.ejBrStep && S.steps % 2 === 0) { S.ejBrStep = S.steps; S.ejBrIn = !S.ejBrIn; G2.breath(0.12 + 0.25 * runL + 0.2 * S.ejTired, S.ejBrIn); }
+      else if (!runL && S.ejTired > 0.08) {
+        S.ejBrT = (S.ejBrT || 0) - dt;
+        if (S.ejBrT <= 0) { S.ejBrIn = !S.ejBrIn; S.ejBrT = S.ejBrIn ? 0.45 : 0.55 + (1 - S.ejTired) * 0.8; G2.breath(0.1 + 0.4 * S.ejTired, S.ejBrIn); }
       }
     }
     // --- gylio paruošimas (Žema – be jo) ---
@@ -466,6 +481,24 @@
     const pitch = g === 'stairsDown' ? -0.3 : g === 'stairsUp' ? -0.12 : this._ej && this._ej.sneak ? 0.22 : 0;
     S.hp = (S.hp || 0) + (pitch - (S.hp || 0)) * Math.min(1, dt * 5);
     if (Math.abs(S.hp) > 0.002) { _q.setFromAxisAngle(_Z, S.hp); hb.quaternion.multiply(_q); }
+    // --- ramybės animacijos (kaip GTA): po ~10 s stovėjimo kas ~7 s – pasitempia (rankos virš galvos), rankos ant klubų, žvilgsnis į laikrodį ---
+    if (g === 'idle' && S.still > 10 && !this._ejAct) {
+      const cyc = 7, k0 = S.still - 10, n = Math.floor(k0 / cyc), tt = k0 - n * cyc, D = 2.8;
+      const kind = ['stretch', 'hips', 'watch'][n % 3];
+      const wgt = tt < D ? Math.min(1, tt / 0.5, (D - tt) / 0.6) : 0;
+      S.ejFid = wgt > 0 ? kind : null; S.ejFidW = wgt;
+      if (wgt > 0.001) {
+        const k = wgt * wgt * (3 - 2 * wgt);
+        for (let i = 0; i < 2; i++) {
+          const sd = i === 0 ? -1 : 1;
+          if (kind === 'stretch') armIK(bones, i, _t.set(0.03, 1.12, sd * 0.09), k);
+          else if (kind === 'hips') armIK(bones, i, _t.set(0.02, 0.56, sd * 0.155), k);
+          else if (i === 0) armIK(bones, 0, _t.set(0.2, 0.7, -0.02), k); // kairė ranka priešais krūtinę – žiūri į laikrodį
+        }
+        if (kind === 'stretch') { _q.setFromAxisAngle(_Z, 0.18 * k); bones[B_HEAD].quaternion.multiply(_q); }
+        if (kind === 'watch') { _q.setFromAxisAngle(_Z, -0.35 * k); bones[B_HEAD].quaternion.multiply(_q); _qy.setFromAxisAngle(_Y, 0.25 * k); bones[B_HEAD].quaternion.premultiply(_qy); }
+      }
+    } else { S.ejFid = null; S.ejFidW = 0; }
     // Aukšta: smulkus kvėpavimo pečių kilimas stovint
     if (q === 'high' && g === 'idle') {
       const br = Math.sin((Math.PI * 2 * S.time) / 3.8) * 0.004;
@@ -508,7 +541,7 @@
     } else if (rc.kind === 'spiral' && rc.rails.includes('outer')) {
       const R = Math.min(rc.w, rc.d) / 2 - 4, vx = w.x + fx - it.x, vy = w.y + fy - it.y, L = Math.hypot(vx, vy) || 1;
       x = it.x + (vx / L) * R; y = it.y + (vy / L) * R;
-    } else if (rc.kind === 'L' || rc.kind === 'U') {
+    } else if (rc.kind === 'L' || rc.kind === 'U' || rc.kind === 'Lw' || rc.kind === 'Uw') {
       // kaip d-furn.js buildStairs: L ir U turėklo stovai – vidinėje (atviroje) pusėje, ėjimo linija ± (pakopos plotis / 2 − 4 cm)
       const pa = rc.path || (rc.path = N.stairWorldPath ? N.stairWorldPath(it) : null);
       if (!pa || pa.length < 2) return null;
@@ -520,13 +553,25 @@
         const t = clamp(((qx - ax) * bx + (qy - ay) * by) / L2, 0, 1), px = ax + bx * t, py = ay + by * t, dd = Math.hypot(qx - px, qy - py);
         if (!best || dd < best.dd) { const L = Math.sqrt(L2); best = { dd, px, py, dx: bx / L, dy: by / L }; }
       }
-      const side = rc.kind === 'U' ? -1 : 1, fw = rc.kind === 'U' ? (rc.w - 10) / 2 : Math.min(110, rc.w / 2), off = fw / 2 - 4;
+      const U = rc.kind[0] === 'U', side = U ? -1 : 1, fw = U ? (rc.w - 10) / 2 : Math.min(110, rc.w / 2), off = fw / 2 - 4; // pasukamos (Lw / Uw) – kaip L / U
       x = best.px - best.dy * side * off; y = best.py + best.dx * side * off;
     } else return null;
     // aukštis: pakopų linija (nuožulni) toje vietoje + turėklo aukštis
     const z = this._floorAt(x, y, w.level, w.fy);
     if (!z || !Number.isFinite(z.y) || Math.abs(z.y - w.fy) > 0.6) return null;
     return [x, y, z.y + rc.h + 0.02];
+  };
+
+  // ramybės animacijos – kadrai prašomi ir po 15 s (e2 _figBusy kvėpavimą tada sustabdo), ~15 k/s
+  const _fb = P._figBusy;
+  if (_fb) P._figBusy = function () {
+    const r = _fb.apply(this, arguments);
+    const S = this._figS;
+    if (r || !S || !this._figOn || this.mode !== 'walk' || !(S.still > 9.5)) return r;
+    const now = performance.now();
+    if (now - (this._ejFidT || 0) < 66) return false;
+    this._ejFidT = now;
+    return true;
   };
 
   /* ---------- Paslėpta figūra (kamera prie pat jos, trečiu asmeniu) – eisena tęsiama ---------- */
@@ -558,11 +603,12 @@
       this._figT = now;
       this._ejHidden = true; this._figOn = true;
       try { this._figAnim(dt); } catch (e) { /* kaip e2-figura.js – vienas įspėjimas */ }
-      this._ejHidden = false; this._figOn = false;
+      this._ejHidden = false; this._figOn = false; this._ejHidAnim = true;
       // grupės vieta ir posūkis – kaip e2 _figPre (kad pasirodžius ir matuojant nebūtų šuolio)
       const S = this._figS, fg = this._fig, w = this.walk, H = N.clamp(this.userHeight || 175, 100, 230) / 100;
       if (S && S.init) { fg.position.set(M(w.x), w.fy, M(w.y)); fg.rotation.y = -S.body; fg.userData.parts.body.scale.setScalar(H); }
     }
+    if (f) this._ejHidAnim = false;
     return f;
   };
 
@@ -587,6 +633,8 @@
     o.rail = S && S.hrail ? Math.round(S.hrail * 1000) / 1000 : 0;
     o.act = this._ejAct ? { kind: this._ejAct.kind, phase: this._ejAct.phase, k: Math.round(this._ejAct.k * 1000) / 1000 } : null;
     o.hint = this._ejHintTxt || '';
+    o.fidget = S && S.ejFid ? S.ejFid : null;
+    o.tired = S && S.ejTired ? Math.round(S.ejTired * 100) / 100 : 0;
     o.surface = (S && S.surface) || null;
     o.steps = (S && S.steps) || 0;
     o.quality = this._ejQ();

@@ -99,7 +99,7 @@
       const extra = pr.src === 'missing' ? 0 : (opts.add || 0) * qty; // trūkstamos kainos eilutė – 0 € (suma nesikeičia, perspėjama)
       // K 2026-12-20: kainos dalis (mult < 1, pvz. baseino vandens paviršius 0,02 × BAS-01) – ir darbo valandų dalis (be to „Aplinka“ M12 gaudavo 5 333 val. ⇒ 183 d. d.)
       lines.push({
-        stage, sub: opts.sub || null, id, name: opts.name || pr.name, qty, unit: opts.unit || pr.u,
+        stage, sub: opts.sub || null, id, name: N.tLine ? N.tLine(opts.name || pr.name) : (opts.name || pr.name), qty, unit: opts.unit || pr.u,
         m: m + extra, d, t: m + d + extra, h: pr.h * qty * (opts.hmult == null ? Math.min(1, mult) : opts.hmult),  src: pr.src, level: opts.level, mult,
         origin: opts.origin || null, // S5 (E4): 'takeoff' – kiekis iš N.Core.takeoff (D.takeoff); medžiagų žiniaraštis ir užsakymai ima kiekį iš ten
         tag: opts.tag || null, // S5: 'stk' – stogo konstrukcijos eilutė, kurios gegnės, lotos ir plėvelė – atskiromis STK eilutėmis (quantities.js N.BOM)
@@ -109,6 +109,8 @@
 
     /* V2-E4: visi kiekiai, išskyrus angas (core/openings.js), baldus (core/takeoff-items.js), aplinką (core/site.js) ir priedus
        (core/price-summary.js), – core/takeoff.js (N.Core.takeoff); čia tik kainos (N.Core.PriceBook per add), eilučių tvarka ta pati */
+    if (N.Core.kItemsWrap) N.Core.kItemsWrap(); // K: sodo / kiemo daiktų kodai (core/pricebook.js KItems)
+    if (N.Core.archWrap) N.Core.archWrap(p); // K: architektūros bruožų ARCH-* kainos (core/pricebook.js)
     const TK = N.Core.takeoff, TX = TK.ctx(p);
     const addT = (l) => add(l.stage, l.code, l.qty, Object.assign({ origin: 'takeoff' }, l.opts));
     const { allLevels, geo, foot0, totalGross, indoorRooms } = TX; // plotai iki sienų ašių (core/areas.js), T32

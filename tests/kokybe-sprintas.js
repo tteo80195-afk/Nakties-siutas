@@ -51,14 +51,14 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
   await pg.waitForTimeout(800);
   const sample = async (keys, ms) => {
     for (const k of keys) await pg.keyboard.down(k);
-    const s = await pg.evaluate(async (ms) => { const out = []; const t = performance.now(); while (performance.now() - t < ms) { await new Promise((r) => requestAnimationFrame(r)); const g = (() => { const v = N.App.v3, f = v._fig; if (!f) return null; const a = []; f.traverse((o) => { if (o !== f) a.push(o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z); }); return a; })(); if (g) out.push(g); } return out; }, ms);
+    const s = await pg.evaluate(async (ms) => { const out = []; const t = performance.now(); while (performance.now() - t < ms || out.length < 60) { if (performance.now() - t > ms * 3) break; await new Promise((r) => requestAnimationFrame(r)); const g = (() => { const v = N.App.v3, f = v._fig; if (!f) return null; const a = []; f.traverse((o) => { if (o !== f) a.push(o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z); }); return a; })(); if (g) out.push(g); } return out; }, ms);
     for (const k of keys.slice().reverse()) await pg.keyboard.up(k);
     if (s.length < 2) return { n: s.length, varc: 0 };
     let tot = 0; for (let j = 0; j < s[0].length; j++) { let mn = Infinity, mx = -Infinity; for (const f of s) { mn = Math.min(mn, f[j]); mx = Math.max(mx, f[j]); } tot += mx - mn; }
     return { n: s.length, varc: +tot.toFixed(4), parts: s[0].length / 6 };
   };
   await pg.keyboard.press('ShiftLeft'); // naudotojo gestas (garsui) – be spustelėjimo į drobę (jis įjungtų „spustelėk ir eik“)
-  const idle = await sample([], 1200), walk = await sample(['KeyW'], 1500), run = await sample(['ShiftLeft', 'KeyW'], 1500);
+  const idle = await sample([], 3000), walk = await sample(['KeyW'], 15000), run = await sample(['ShiftLeft', 'KeyW'], 15000); // ĖJIMAS: ≥ 15 s ir ≥ 60 kadrų
   const figInfo = await pg.evaluate(() => { const f = N.App.v3._fig; if (!f) return { none: true }; let bones = 0, meshes = 0, skinned = 0; f.traverse((o) => { if (o.isBone) bones++; if (o.isMesh) meshes++; if (o.isSkinnedMesh) skinned++; }); return { bones, meshes, skinned, state: f.userData.state || f.userData.anim || null }; });
   console.log('figūra:', JSON.stringify(figInfo), 'stovint', idle.varc, 'einant', walk.varc, 'bėgant', run.varc);
   R.chk(walk.varc > 0.05 && walk.varc > idle.varc * 1.5, `(E1) einant figūra animuota (pozos pokytis ${walk.varc}, stovint ${idle.varc}; kaulų ${figInfo.bones || 0})`, 'ĖJIMAS', figInfo);
@@ -140,7 +140,7 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
         for (let i = 0; i < 1200 && w.path; i++) {
           v._walkStep(dt); v._applyWalkCam(); out.frames++;
           const cp = v.cam.position.clone();
-          if (prev && cp.distanceTo(prev) > 0.5) out.jumps++;
+          if (prev && cp.distanceTo(prev) > 0.5) { out.jumps++; if (!out.first) out.first = { kadras: out.frames, kambarys: r.name, d: +cp.distanceTo(prev).toFixed(2), kamera: [cp.x, cp.y, cp.z].map((x) => +x.toFixed(2)), buvo: [prev.x, prev.y, prev.z].map((x) => +x.toFixed(2)), figura: [Math.round(w.x), Math.round(w.y), +w.fy.toFixed(2)], sedi: !!v._ejAct }; }
           prev = cp;
           const wd = v.wd.get(w.level); if (wd && wd.segs.some((s) => G.proj(s.a, s.b, [cp.x * 100, cp.z * 100]).d < s.r - 1 && cp.y * 100 < N.levelZ(p, w.level) + 250)) out.inWall++;
           const H = v.userHeight / 100, nr = Math.hypot(cp.x - w.x / 100, cp.z - w.y / 100, cp.y - (w.fy + H * 0.88)) < 0.35;
@@ -173,11 +173,14 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
           if (Math.hypot(cc[0] - q[0], cc[1] - q[1]) > 2) continue;
           if (!p.rooms.some((r) => r.level === l.idx && G.inPoly(q, r.pts))) continue;
           const f = v._floorAt(q[0], q[1], l.idx); w.x = q[0]; w.y = q[1]; w.level = l.idx; w.fy = f.y; w.tfy = f.y; w.yaw = Math.atan2(-n[1] * sg, -n[0] * sg); w.pitch = 0; v._applyWalkCam();
-          const before = v.ctx._doors.map((d) => d.force);
+          /* ĖJIMAS (e4-ejimas-saveikos): E pirma vykdo artimiausią sąveiką (_ejCand – langas, šviestuvas, kėdė); kandidatas atnaujinamas ėjimo žingsnyje → po teleporto keli žingsniai be judėjimo */
+          v._ejCand = null; w.vx = w.vy = 0; w.path = null; if (v._walkStep) for (let k = 0; k < 6; k++) { v._walkStep(1 / 60); w.x = q[0]; w.y = q[1]; }
+          const before = v.ctx._doors.map((d) => d.force), cand = v._ejCurrent ? v._ejCurrent() : null, fr0 = (v._ejFronts || []).map((x) => x.want), act0 = v._ejAct, lo0 = v._ejLampOff ? new Set(v._ejLampOff) : null;
           v.doorToggle();
+          (v._ejFronts || []).forEach((x, i) => { if (i < fr0.length) x.want = fr0[i]; else x.want = 0; }); if (v._ejAct !== act0) v._ejAct = act0; if (lo0) v._ejLampOff = lo0;
           const ch = v.ctx._doors.map((d, i) => d.force !== before[i]);
           const ok = ch[v.ctx._doors.indexOf(tgt)] && ch.filter(Boolean).length === 1;
-          out.n++; if (ok) out.ok++; else if (out.ex.length < 4) out.ex.push(`${l.idx}: ${at.o.type || 'durys'} ${at.o.w} cm`);
+          out.n++; if (ok) out.ok++; else if (out.ex.length < 4) out.ex.push(`${l.idx}: ${at.o.type || 'durys'} ${at.o.w} cm${cand ? ` (E – „${cand.text || cand.kind}“)` : ''}`);
           v.ctx._doors.forEach((d, i) => { d.force = before[i]; });
         }
       }
@@ -206,7 +209,7 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
     const LUMf = eval('(' + LUMs + ')'), p = N.App.p, G = N.G, v = N.App.v3, w = v.walk;
     const r = p.rooms.filter((x) => x.level === 0 && /living/.test(x.type)).sort((a, b) => G.absArea(b.pts) - G.absArea(a.pts))[0];
     const win = N.levelGeom(p, 0).openings.filter((at) => at.o.kind === 'window').map((at) => { const wl = at.wall, Lw = G.dist(wl.a, wl.b), u = [(wl.b[0] - wl.a[0]) / Lw, (wl.b[1] - wl.a[1]) / Lw]; return [wl.a[0] + u[0] * at.along, wl.a[1] + u[1] * at.along]; }).filter((q) => G.distToPoly ? G.distToPoly(q, r.pts) < 40 : true);
-    const c = G.centroid(r.pts); N.App.setCamType('first', v._collide(c[0], c[1], 0));
+    const c = G.centroid(r.pts); if (v.setQuality) v.setQuality('med'); /* be ekrano „auto“ = Žema (GL-8: Žemoje be šešėlių / taškinių šviesų) – matuojama Vidutinėje */ N.App.setCamType('first', v._collide(c[0], c[1], 0));
     await new Promise((res) => setTimeout(res, 600));
     let best = null;
     for (const q of win.slice(0, 6)) { w.yaw = Math.atan2(q[1] - w.y, q[0] - w.x); w.pitch = -0.55; v._applyWalkCam(); const s = await LUMf({ floor: true }); const k = s.p95 / Math.max(0.02, s.med); if (!best || k > best.k) best = { k: +k.toFixed(2), s }; }
@@ -219,7 +222,7 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
   await L.openTpl(B.pg, 'dviaukstis-180');
   const g2 = await B.pg.evaluate(async (LUMs) => {
     const LUMf = eval('(' + LUMs + ')'), p = N.App.p, G = N.G, v = N.App.v3, r = p.rooms.filter((x) => x.level === 0 && /living/.test(x.type))[0], c = G.centroid(r.pts);
-    N.App.setCamType('first', v._collide(c[0], c[1], 0)); v.walk.pitch = -0.1;
+    if (v.setQuality) v.setQuality('med'); N.App.setCamType('first', v._collide(c[0], c[1], 0)); v.walk.pitch = -0.1;
     await new Promise((res) => setTimeout(res, 900));
     v.setDaylight({ hour: 20, month: 12 }); // vakaras (ėjimo režimas pats parenka saulėtą valandą – perrašoma)
     await new Promise((res) => setTimeout(res, 900));

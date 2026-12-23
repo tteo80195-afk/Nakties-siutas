@@ -124,6 +124,7 @@
   }
   /** Vartų vieta prie sklypo ribos: įvažiavimo centras, kitaip lauko durys, kitaip namo pietinės sienos vidurys (tas pats 3D vaizde). */
   function gatePoint(p) {
+    { const sg = p.site && p.site.gate; if (sg && isFinite(sg.x) && isFinite(sg.y)) return [sg.x, sg.y]; } // KIEMAS SKAIČIAIS: vartų vieta nurodyta ranka
     const drv = (p.rooms || []).find((r) => r.type === 'driveway' && r.pts && r.pts.length >= 3);
     if (drv) return G().centroid(drv.pts);
     try {
@@ -158,7 +159,7 @@
     const F = (N.FENCES || {})[s.fence];
     if (F && F.price !== undefined && s.fence !== 'none' && N.sitePolygon) {
       const pts = N.sitePolygon(p);
-      out.push({ ref: 'fence', kind: 'fence', geom: { t: 'line', pts, closed: true }, cfg: { family: s.fence, h: s.fenceH || 150, product: s.fenceProduct, gateProduct: s.fenceGateProduct, gates: [{ at: along(pts, true, gatePoint(p)), w: 400, kind: F.style === 'hedge' ? 'gap' : 'gate' }] } });
+      out.push({ ref: 'fence', kind: 'fence', geom: { t: 'line', pts, closed: true }, cfg: { family: s.fence, step: s.fenceStep || 250, h: s.fenceH || 150, product: s.fenceProduct, gateProduct: s.fenceGateProduct, gates: [{ at: along(pts, true, gatePoint(p)), w: (p.site && p.site.gateW) || 400, kind: F.style === 'hedge' ? 'gap' : 'gate' }].concat(p.site && p.site.wicket && isFinite(p.site.wicket.x) ? [{ at: along(pts, true, [p.site.wicket.x, p.site.wicket.y]), w: p.site.wicket.w || 100, kind: 'wicket' }] : []), gateType: s.fenceGate, auto: s.fenceAuto === false ? false : undefined } }); // X: gateType 'sliding' (numatyta) | 'swing'; auto – vartų automatika
     }
     (p.rooms || []).filter((r) => N.isOutdoor && N.isOutdoor(r) && r.pts && r.pts.length >= 3).forEach((r) => {
       const [kind, cfg] = zoneKind(r);
@@ -417,7 +418,7 @@
      apvalinta iki 0,5 m³; mulčias – 50 l maišais (5 cm sluoksnis); tvora – 2,5 m segmentai ir stulpai (kiekis – iš stulpų skaičiavimo); terasos lentos ir
      sijos +10 %; vejos sėklos – 30 g/m²; gyvatvorė AUG-03 – 2 sodinukai/m (lapo „Aplinka“ parametrai). „Trūksta kainos“ – kai lape eilutės nėra (est) arba kaina 0. */
   const SHOP_CAT = [
-    [/^(AUG-[TSKV]\d|AUG-0[1-4]|APL-07|APL-08|APL-SOD)/, 'Augalai ir sodinukai'], [/^AUG-0[56]/, 'Veja'], [/^(DNG-0[1-4]|APL-PGR|APL-ZEM)/, 'Dangos ir pagrindas'],
+    [/^(AUG-[TSKV]\d|AUG-0[1-4]|APL-07|APL-08|APL-SOD)/, 'Augalai ir sodinukai'], [/^AUG-0[56]/, 'Veja'], [/^(DNG-0[1-4]|APL-PGR|APL-ZEM|APL-0[34])/, 'Dangos ir pagrindas'],
     [/^(DNG-05|DNG-06)/, 'Bortai ir dekoratyvinė skalda'], [/^(TVR|APL-01|APL-02)/, 'Tvoros ir vartai'], [/^(TER|APL-06|APL-TER)/, 'Terasos'],
     [/^(PAR-06|APL-MUL|APL-GLN|APL-AUG)/, 'Gruntas, mulčias, gėlynai'], [/^(BAS|APL-11|APL-BAS)/, 'Baseinai ir tvenkiniai'], [/^(LAP|ELE-41|APL-09)/, 'Lauko apšvietimas'],
     [/^(PAM-08|APL-SNT)/, 'Atraminės sienutės'], [/./, 'Lauko baldai ir kita'],
@@ -452,6 +453,8 @@
       if (!by.has(k)) by.set(k, Object.assign({}, l, { qty: 0, names: new Set() }));
       const a = by.get(k); a.qty = r2(a.qty + l.qty); a.names.add(l.name);
     });
+    // kiti sąmatos „Aplinka“ etapo eilučių šaltiniai (pvz. nuovaža prie garažo vartų – fasado takeoff) – taip pat perkami
+    try { ((N.estimate && N.estimate(p).lines) || []).filter((l) => l.stage === 'landscape' && l.origin === 'takeoff' && l.id).forEach((l) => { const k = l.id + '|' + (l.mult || 1); if (!by.has(k)) by.set(k, { code: l.id, name: l.name, unit: l.unit, mult: l.mult, qty: 0, names: new Set() }); const a = by.get(k); a.qty = r2(a.qty + l.qty); a.names.add(l.name); }); } catch (e) { /* be papildomų eilučių */ }
     // tvoros stulpai – kiekis iš stulpų skaičiavimo (TVR-01 kainoje, bet perkami atskirai)
     const posts = D.objs.filter((o) => o.kind === 'fence').reduce((t, o) => t + ((o.q && o.q.posts) || 0), 0);
     const rows = [];
@@ -791,7 +794,13 @@
           L(F.price, qq, F.perM2 ? 'm²' : 'm', nm, bs, { mult, el: o.ref === 'fence' ? [{ k: 'site' }] : el });
         }
         const gEl = { el: o.ref === 'fence' ? [{ k: 'site' }] : el };
-        if (F.style !== 'hedge' && q.gates) {
+        if (F.style !== 'hedge' && q.gates && cfg.gateType === 'swing' && PRICE('APL-02')) { // X: varstomi (dviveriai) vartai – APL-02 (su automatika); be automatikos – TVR-04 × 0,8 + pamatas
+          q.gateType = 'swing';
+          if (cfg.auto !== false) L('APL-02', q.gates, 'vnt', 'Varstomi (dviveriai) vartai su automatika', q.gates + ' vnt.', gEl);
+          else if (PRICE('TVR-04')) { L('TVR-04', q.gates, 'vnt', 'Varstomi (dviveriai) vartai be automatikos', q.gates + ' vnt. (TVR-04 × 0,8 – prielaida)', Object.assign({ mult: 0.8 }, gEl)); L('TVR-05', q.gates, 'vnt', 'Vartų stulpų pamatai', q.gates + ' vnt.', gEl); }
+          else L('APL-02', q.gates, 'vnt', 'Varstomi vartai', q.gates + ' vnt.', gEl);
+        } else if (F.style !== 'hedge' && q.gates) {
+          q.gateType = 'sliding';
           if (PRICE('TVR-04')) {
             const gr = fenceRow(cfg.gateProduct), gm = gr ? gateMat(gr) : null, g4 = PRICE('TVR-04'), gt = (g4.m || 0) + (g4.d || 0);
             if (gm != null && gt > 0) { q.gateProduct = gr.id; L('TVR-04', q.gates, 'vnt', 'Vartai: ' + gr.name, `${q.gates} vnt. × ${nf(gm)} € (gaminio kaina; įrengimas – pagal bazinį kodą, prielaida)`, Object.assign({ mult: (gm * MKT) / gt }, gEl)); }
@@ -945,5 +954,102 @@
     return S.objects.length < n;
   }
 
-  C.site = { defaultNorth: (p) => (N.Terrain && N.Terrain.defaultNorth ? N.Terrain.defaultNorth(p) : 180), rainHarvest, rainConnect, rainDisconnect, GARLAND, fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
+
+  /* ---------- KIEMAS SKAIČIAIS („Aruodo kopija“): tvora, vartai, takai ir automobilių aikštelė įvedami matmenimis (m) nuo kairio sklypo kampo žiūrint iš gatvės ----------
+     spec (m): { street:'S'|'N'|'E'|'W', fence:{family,h,step}, gate:{at,w}, wicket:{at,w}, parking:{at,setback,w,d,spots,mat}, paths:[{name,from:'gate'|'wicket'|[s,t],to:'door'|[s,t],via:[[s,t]…],w,mat}] }.
+     s – atstumas palei gatvės ribą nuo kairio kampo, t – gylis nuo gatvės ribos į sklypą. Sugeneruoti objektai žymimi yard:true, perskaičiuojami be dublikatų. */
+  function streetFrame(p, side) {
+    const poly = N.sitePolygon(p), want = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[side] || [0, 1], g = G();
+    const c = poly.reduce((m, q) => [m[0] + q[0] / poly.length, m[1] + q[1] / poly.length], [0, 0]);
+    let best = null;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], L = g.dist(a, b); if (L < 100) continue;
+      const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; let n = [-u[1], u[0]]; const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if ((m[0] - c[0]) * n[0] + (m[1] - c[1]) * n[1] < 0) n = [-n[0], -n[1]];
+      const sc = n[0] * want[0] + n[1] * want[1] + L / 1e6; if (!best || sc > best.sc) best = { a, b, L, n, sc };
+    }
+    if (!best) return null;
+    const inw = [-best.n[0], -best.n[1]], right = [-inw[1], inw[0]]; // žiūrint į sklypą: dešinė = (−my, mx)
+    const along0 = (v) => (v[0] - best.a[0]) * right[0] + (v[1] - best.a[1]) * right[1];
+    const sa = along0(best.a), sb = along0(best.b), left = sa < sb ? best.a : best.b, W = Math.abs(sb - sa);
+    return { o: left, r: right, m: inw, W, at: (s, t) => [left[0] + right[0] * s * 100 + inw[0] * t * 100, left[1] + right[1] * s * 100 + inw[1] * t * 100], inv: (q) => [((q[0] - left[0]) * right[0] + (q[1] - left[1]) * right[1]) / 100, ((q[0] - left[0]) * inw[0] + (q[1] - left[1]) * inw[1]) / 100] };
+  }
+  function doorPoint(p) {
+    try { // lauko durys (pirmas aukštas): artimiausios gatvei imamos vėliau (doorInFrame); čia – pirmos rastos
+      const ext = (p.openings || []).filter((o) => o.kind === 'door' && (o.level || 0) === 0 && N.DOOR_TYPES && N.DOOR_TYPES[o.type || o.cat] && N.DOOR_TYPES[o.type || o.cat].ext && isFinite(o.x) && isFinite(o.y));
+      if (ext.length) return [ext[0].x, ext[0].y, 'door', ext];
+    } catch (e) { /* be namo */ }
+    try { // namo kontūras – tik vidaus patalpos (be terasų, aikštelių)
+      const pts = []; (p.rooms || []).filter((r) => (r.level || 0) === 0 && !(N.isOutdoor && N.isOutdoor(r)) && r.pts && r.pts.length >= 3).forEach((r) => r.pts.forEach((v) => pts.push(v)));
+      if (pts.length) { const x0 = Math.min(...pts.map((v) => v[0])), x1 = Math.max(...pts.map((v) => v[0])), y0 = Math.min(...pts.map((v) => v[1])), y1 = Math.max(...pts.map((v) => v[1])); return [(x0 + x1) / 2, (y0 + y1) / 2, 'bbox', [x0, y0, x1, y1]]; }
+    } catch (e) { /* be namo */ }
+    return null;
+  }
+  const rectPts = (F, s0, t0, s1, t1) => [F.at(s0, t0), F.at(s1, t0), F.at(s1, t1), F.at(s0, t1)].map((v) => [Math.round(v[0]), Math.round(v[1])]);
+  /** Durų taškas tako rėmelyje (s,t); jei durų nėra – namo kontūro vidurys gatvės pusėje. */
+  function doorInFrame(p, F, from) {
+    const d = doorPoint(p); if (!d) return null;
+    if (d[2] === 'door') { // iš kelių lauko durų – arčiausia šiam taškui (s), kitaip gatvei
+      const cand = d[3].map((o) => F.inv([o.x, o.y])); cand.sort((a, b) => (from ? Math.abs(a[0] - from[0]) - Math.abs(b[0] - from[0]) : a[1] - b[1])); return cand[0];
+    }
+    const bb = d[3], q = [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]].map((v) => F.inv(v)), tmin = Math.min(...q.map((v) => v[1])), c = F.inv([d[0], d[1]]);
+    return [c[0], tmin]; // namo fasadas gatvės pusėje
+  }
+  function yardClear(p) {
+    p.rooms = (p.rooms || []).filter((r) => !r.yard);
+    if (p.site && Array.isArray(p.site.objects)) p.site.objects = p.site.objects.filter((o) => !(o.cfg && o.cfg.yard));
+  }
+  /** Pritaiko spec: grąžina { ok, gate, wicket, parking, paths, warn[] }. */
+  function yardApply(p, spec) {
+    const rep = { ok: false, warn: [], paths: 0, parking: null }; spec = spec || {};
+    p.site = p.site || {}; const s = p.site;
+    const F = streetFrame(p, spec.street || s.street || 'S'); if (!F) { rep.warn.push('Sklypo gatvės pusė nerasta'); return rep; }
+    s.street = spec.street || s.street || 'S'; s.yard = JSON.parse(JSON.stringify(spec));
+    yardClear(p);
+    const num = (v, d) => (isFinite(+v) && v !== '' && v !== null ? +v : d);
+    // tvora
+    if (spec.fence) {
+      if (spec.fence.family && (N.FENCES || {})[spec.fence.family]) s.fence = spec.fence.family; else if (spec.fence.family === 'none') s.fence = 'none';
+      if (isFinite(spec.fence.h)) s.fenceH = Math.round(spec.fence.h * 100);
+      if (isFinite(spec.fence.step)) { s.fenceStep = Math.round(spec.fence.step * 100); }
+    }
+    // vartai
+    if (spec.gate && isFinite(spec.gate.at)) {
+      const gw = num(spec.gate.w, 4); if (spec.gate.at - gw / 2 < -0.01 || spec.gate.at + gw / 2 > F.W / 100 + 0.01) rep.warn.push('Vartai išeina už sklypo gatvės ribos (' + (F.W / 100).toFixed(1) + ' m)');
+      const q = F.at(num(spec.gate.at, 3), 0); s.gate = { x: Math.round(q[0]), y: Math.round(q[1]) }; s.gateW = Math.round(gw * 100); rep.gate = { at: spec.gate.at, w: gw };
+    } else { delete s.gate; delete s.gateW; }
+    if (spec.wicket && isFinite(spec.wicket.at)) { const q = F.at(spec.wicket.at, 0); s.wicket = { x: Math.round(q[0]), y: Math.round(q[1]), w: Math.round(num(spec.wicket.w, 1) * 100) }; rep.wicket = { at: spec.wicket.at, w: num(spec.wicket.w, 1) }; } else delete s.wicket;
+    // automobilių aikštelė
+    const mkRoom = (type, name, pts, floor) => { const r = { id: N.uid('r'), level: 0, type, name, pts, yard: true }; if (floor) r.floor = floor; p.rooms.push(r); return r; };
+    const pk = spec.parking;
+    if (pk && num(pk.w, 0) > 0) { const n0 = p.rooms.length; p.rooms = p.rooms.filter((r) => !(r.type === 'driveway' && !r.yard && (r.level || 0) === 0)); if (p.rooms.length < n0) rep.removed = (rep.removed || 0) + n0 - p.rooms.length; } // numatytasis įvažiavimas keičiamas nurodyta aikštele
+    if ((spec.paths || []).length) { const n0 = p.rooms.length; p.rooms = p.rooms.filter((r) => !(r.type === 'patio' && r.name === 'Takas' && !r.yard)); if (p.rooms.length < n0) rep.removed = (rep.removed || 0) + n0 - p.rooms.length; } // numatytas takas – taip pat
+    if (pk && num(pk.w, 0) > 0 && num(pk.d, 0) > 0) {
+      const s0 = num(pk.at, 0), t0 = num(pk.setback, 0), w = num(pk.w, 5), d = num(pk.d, 6), n = Math.max(1, Math.round(num(pk.spots, Math.floor(w / 2.5))));
+      if (s0 < 0 || s0 + w > F.W / 100 + 0.01) rep.warn.push('Automobilių aikštelė išeina už sklypo gatvės ribos');
+      mkRoom('driveway', 'Automobilių aikštelė (' + n + ' vt.)', rectPts(F, s0, t0, s0 + w, t0 + d), pk.mat || 'out-paving');
+      for (let i = 1; i < n; i++) { const x = s0 + i * w / n; mkRoom('patio', 'Vietos žymėjimas', rectPts(F, x - 0.04, t0 + 0.2, x + 0.04, t0 + d - 0.2), 'out-paving-dark'); }
+      rep.parking = { spots: n, spotW: +(w / n).toFixed(2), d };
+    }
+    // takai
+    const pt = (v, from) => (v === 'gate' ? F.inv(F.at(num((spec.gate || {}).at, 3), 0)) : v === 'wicket' ? F.inv(F.at(num((spec.wicket || {}).at, 1), 0)) : v === 'door' ? doorInFrame(p, F, from) : Array.isArray(v) ? [num(v[0], 0), num(v[1], 0)] : null);
+    (spec.paths || []).forEach((pa, i) => {
+      const A = pt(pa.from || 'gate'), Bp = pt(pa.to || 'door', A); if (!A || !Bp) { rep.warn.push('Tako „' + (pa.name || i + 1) + '“ galų nėra (įveskite koordinates arba pridėkite duris)'); return; }
+      let route = [A].concat((pa.via || []).map((v) => [num(v[0], 0), num(v[1], 0)]));
+      if (!(pa.via && pa.via.length)) { const dt = Bp[1] - A[1]; if (Math.abs(Bp[0] - A[0]) > 0.3 && Math.abs(dt) > 0.5) { const tm = Math.max(A[1] + 0.6, Bp[1] - Math.min(1.2, Math.abs(dt) * 0.5)); route.push([A[0], tm]); route.push([Bp[0], tm]); } }
+      route.push([Bp[0], Bp[1] - (Bp[1] > A[1] ? 0.0 : 0)]);
+      const w = num(pa.w, 1.2), name = pa.name || 'Takas';
+      for (let k = 0; k < route.length - 1; k++) {
+        const a = route[k], b = route[k + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue;
+        const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, e = k === 0 ? 0 : w / 2, f = k === route.length - 2 ? 0 : w / 2; // ties posūkiais – persidengimas, kad nebūtų plyšių
+        const A2 = [a[0] - ux * e, a[1] - uy * e], B2 = [b[0] + ux * f, b[1] + uy * f], nx = -uy * w / 2, ny = ux * w / 2;
+        mkRoom('patio', name, [[A2[0] + nx, A2[1] + ny], [B2[0] + nx, B2[1] + ny], [B2[0] - nx, B2[1] - ny], [A2[0] - nx, A2[1] - ny]].map((v) => { const q = F.at(v[0], v[1]); return [Math.round(q[0]), Math.round(q[1])]; }), pa.mat || 'out-paving');
+      }
+      rep.paths++;
+    });
+    p._rev = (p._rev || 0) + 1; rep.ok = true; return rep;
+  }
+  function yardSpecOf(p) { return (p.site && p.site.yard) || null; }
+
+  C.site = { yardApply, yardClear, yardSpecOf, streetFrame, doorPoint, defaultNorth: (p) => (N.Terrain && N.Terrain.defaultNorth ? N.Terrain.defaultNorth(p) : 180), rainHarvest, rainConnect, rainDisconnect, GARLAND, fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
 })();

@@ -1,0 +1,21 @@
+{
+ "stiklas": {
+  "callsBe": 260,
+  "callsSu": 260,
+  "trisBe": 270394,
+  "trisSu": 270394,
+  "msBe": 1637,
+  "msSu": 1665,
+  "proc": 2.1
+ },
+ "errors": [],
+ "kontaktai": {
+  "callsBe": 202,
+  "callsSu": 203,
+  "trisBe": 264906,
+  "trisSu": 264916,
+  "msBe": 1780.3,
+  "msSu": 1475,
+  "proc": -8.5
+ }
+}

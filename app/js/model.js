@@ -42,8 +42,10 @@
     let z = 0;
     if (idx >= 0) {
       for (const l of p.levels) if (l.idx >= 0 && l.idx < idx) z += l.height + l.slab;
+      for (const l of p.levels) if (l.idx > 0 && l.idx <= idx && +l.dz) z += +l.dz; // Aruodas (split-level): aukšto grindų poslinkis l.dz, cm (ir visiems aukštesniems)
     } else {
       for (const l of p.levels) if (l.idx < 0 && l.idx >= idx) z -= l.height + l.slab;
+      for (const l of p.levels) if (l.idx < 0 && l.idx >= idx && +l.dz) z += +l.dz; // rūsys / cokolinis: poslinkis (pvz. +60 – rūsys aukščiau)
     }
     return z;
   };
@@ -131,7 +133,10 @@
    *  L laiptai (N.ITEMS[].stairs === 'L') – du stačiakampiai pagal plan2d stairsSym / stairs.js geometriją (fw = min(110, w/2)):
    *  1) pirmasis maršas su aikštele per visą gylį, 2) antrasis maršas gale; tiesūs, U ir sraigtiniai – visas stačiakampis.
    *  pad – užlaida į visas puses, cm (perdangos patikrai). Dalys nepersidengia (kai pad = 0), todėl jų plotai sumuojami. */
+  /** Pusaukščio laiptai (Aruodas, split-level): it.rise – aukštis cm (mažesnis nei aukštas), it.z0 – pradžia nuo aukšto grindų; angos perdangoje nėra, aukštas nesikeičia. */
+  N.stairPartial = (it) => !!(it && +it.rise > 0);
   N.stairHoleParts = (it, pad) => {
+    if (N.stairPartial(it)) return [];
     const dm = N.itemDims(it), w = dm.w, d = dm.d, e = (pad || 0) / 2;
     const kind = ((N.ITEMS || {})[it.cat] || {}).stairs;
     const a = ((it.rot || 0) * Math.PI) / 180;
@@ -144,6 +149,7 @@
   };
   /** Ta pati anga vienu daugiakampiu (L laiptams – 6 kampų L kontūras, kitiems – stačiakampis); 3D skylėms ir pjūviams. */
   N.stairHoleOutline = (it) => {
+    if (N.stairPartial(it)) return [];
     const dm = N.itemDims(it), w = dm.w, d = dm.d;
     const kind = ((N.ITEMS || {})[it.cat] || {}).stairs, fw = Math.min(110, w / 2);
     if ((kind !== 'L' && kind !== 'Lw') || fw >= w - 0.5) return G.itemPts(it, w, d);
@@ -386,12 +392,12 @@
     const base = coverCells(inc, exc, X, Y);
     // Kokybė 7 (fuzz „trikampis be stogo“): įstrižų sienų planui langelių centrai gali visai nepataikyti į sritį (trikampis – 0 langelių,
     // plokščias stogas be plokštės) – tada pridedama tarpinių linijų (≤ 40 ruožų kraštinei) ir imamas laiptuotas artinys.
-    // Ortogonaliems planams ir gerai padengtiems (≥ 90 %) – kaip anksčiau.
+    // Ortogonaliems planams ir bent pusiau padengtiems (≥ 50 %, T61 tikslumas-stogai) – kaip anksčiau.
     const skew = [...inc, ...exc].some((P) => P.some((a, k) => { const b = P[(k + 1) % P.length]; return Math.abs(b[0] - a[0]) > 0.5 && Math.abs(b[1] - a[1]) > 0.5; }));
     if (!skew) return base;
     const fill = (S) => { const o = new Set(S), lo = S[0], hi = S[S.length - 1], st = Math.max(10, (hi - lo) / 40); for (let v = lo + st; v < hi - 1; v += st) o.add(Math.round(v)); return [...o].sort((a, b) => a - b); };
     const fine = coverCells(inc, exc, fill(X), fill(Y)), ar = (R) => R.reduce((s, r) => s + (r[2] - r[0]) * (r[3] - r[1]), 0);
-    return ar(base) >= 0.9 * ar(fine) ? base : fine;
+    return ar(base) >= 0.5 * ar(fine) ? base : fine; // T61: rankiniai stogų plotai skaičiuoti su base – smulkesnis tik kai base beveik nėra (trikampis)
   };
   function coverCells(inc, exc, X, Y) {
     const nx = X.length - 1, ny = Y.length - 1;

@@ -147,7 +147,7 @@
   N.stairN = (it, p) => {
     p = p || (N.App && N.App.p);
     const def = N.ITEMS[it.cat] || {}, dm = N.itemDims(it);
-    const H = p ? riseOf(p, it.level || 0) : 310, ru = runOf(def.stairs, dm.w, dm.d);
+    const H = p ? riseIt(p, it) : 310, ru = runOf(def.stairs, dm.w, dm.d);
     return (bestN(H, ru.run, ru.land) || { n: Math.max(3, Math.round(H / 17.5)) }).n;
   };
   /** Pasukamų laiptų išdėstymas daiktui (vietinės koord., cm) arba null. */
@@ -183,6 +183,8 @@
   };
 
   /** Aukštis, kurį laiptai įveikia: nuo šio aukšto grindų iki aukšto virš jo grindų. */
+  /** Laiptų aukštis: pusaukščio – it.rise, kitaip – iki kito aukšto. */
+  const riseIt = (p, it) => Math.max(20, +it.rise > 0 ? +it.rise : riseOf(p, it.level || 0)); // ≥ 20 cm (aukštų poslinkiai – levels[].dz)
   function riseOf(p, li) {
     const L = N.getLevel(p, li) || { height: 280, slab: 30 };
     const up = N.getLevel(p, li + 1);
@@ -213,10 +215,10 @@
     const def = N.ITEMS[it.cat] || {};
     if (!def.stairs || !p) return null;
     const dm = N.itemDims(it);
-    const H = riseOf(p, it.level || 0);
+    const H = riseIt(p, it);
     const kind = def.stairs;
     const ru = runOf(kind, dm.w, dm.d);
-    const bn = bestN(H, ru.run, ru.land);
+    const bn = bestN(H, ru.run, ru.land) || (() => { const n = Math.max(1, Math.round(H / 17.5)), h = H / n, b = ru.run / Math.max(1, n - 1 + ru.land); return { n, h, b, rule: 2 * h + b }; })(); // trumpas aukštis ilgiems laiptams
     const fit = N.stairFit(it, p);
     const g = {
       kind, n: bn.n, h: r1(bn.h), b: r1(bn.b), rule: r1(bn.rule), L: Math.round(ru.run), H: Math.round(H), W: Math.round(kind === 'spiral' ? Math.min(dm.w, dm.d) / 2 : ru.fw),
@@ -235,7 +237,7 @@
   /** Trumpiausi tieseji laiptai (cm), kuriems 2h + b = 60–65, h ≤ 18,5, b ≥ 25 (kai patogiems – N.stairFit – neužtenka vietos). */
   N.stairMinLen = (it, p) => {
     p = p || (N.App && N.App.p);
-    const H = p ? riseOf(p, it.level || 0) : 310;
+    const H = p ? riseIt(p, it) : 310;
     for (let n = Math.max(3, Math.ceil(H / RULE.hMax)); n < 40; n++) {
       const h = H / n, b = Math.max(RULE.bMin, RULE.min - 2 * h + 0.5);
       if (2 * h + b <= RULE.max) return Math.ceil(((n - 1) * b) / 5) * 5;
@@ -246,7 +248,7 @@
     p = p || (N.App && N.App.p);
     const def = N.ITEMS[it.cat] || {};
     const dm = N.itemDims(it);
-    const H = p ? riseOf(p, it.level || 0) : 310;
+    const H = p ? riseIt(p, it) : 310;
     const n = Math.max(3, Math.round(H / RULE.hTarget));
     const h = H / n;
     const b = Math.max(RULE.bMin, RULE.target - 2 * h);
@@ -324,7 +326,7 @@
           if (!found || s.bad < found.bad) found = { x, y, sv, su, bad: s.bad, tot: s.tot };
         }
         if (!found) continue;
-        // prispaudžiame šonu prie sienos (plotis – skersai)
+        // prispaudžiame šonu prie sienos (plotis – skersai), jei ji ≤ 30 cm
         let { x, y } = found;
         if (!found.bad) {
           for (const sg of [-1, 1]) {
@@ -334,7 +336,7 @@
           }
           const sg = found['g-1'] <= found['g1'] ? -1 : 1;
           const g = found['g' + sg];
-          if (g < 200) { x += ux[0] * sg * g; y += ux[1] * sg * g; }
+          if (g <= 10) { x += ux[0] * sg * g; y += ux[1] * sg * g; } // Aruodas (±10 cm): prie sienos prilimpa tik arti (≤ 10 cm), kitaip – ten, kur spustelėta
         }
         const bad = found.bad || 0;
         // laisvumas išilgai: kiek dar galima pastumti ilgio kryptimi (ilgesnė laisva kryptis – geriau)
@@ -346,13 +348,16 @@
     // ilgis: patogus (h ≈ 17,5), jei netelpa – trumpesnis, bet dar tinkamas (h ≤ 18,5, b ≥ 25, 2h + b ≥ 60)
     const lens = [d];
     if (!it.id && def.stairs === 'straight') {
-      const H = riseOf(p, li), n = Math.ceil(H / RULE.hMax), h = H / n;
+      const H = riseIt(p, Object.assign({}, it, { level: li })), n = Math.ceil(H / RULE.hMax), h = H / n;
       const dMin = Math.ceil(((n - 1) * Math.max(RULE.bMin, RULE.min - 2 * h)) / 5) * 5;
       if (dMin < d) lens.push(Math.round((d + dMin) / 10) * 5, dMin);
     }
     let best = null, dUsed = d;
     for (const L of lens) { const r = search(L); if (r && (!best || r.bad < best.bad)) { best = r; dUsed = L; } if (best && !best.bad) break; }
     d = dUsed;
+    // Aruodas (01 split-level: laiptai pro sienos angą tarp lygių): artimiausia laisva vieta toliau nei 1 m – laiptai paliekami ten, kur spustelėta
+    // (su perspėjimu „kerta sieną“), o ne nunešami už kelių metrų
+    if (best && Math.hypot(best.x - pt[0], best.y - pt[1]) > 100) best = { x: pt[0], y: pt[1], rot: rot0 != null ? rot0 : best.rot, bad: 1 };
     const res = best ? { x: Math.round(best.x), y: Math.round(best.y), rot: Math.round(best.rot * 100) / 100, d, clash: best.bad > 0, room: room.id }
       : { x: Math.round(pt[0]), y: Math.round(pt[1]), rot: rot0 || 0, d, clash: true };
     MEMO = { k: mk, p, v: res };
@@ -452,4 +457,32 @@
     const terr = N.hasRoofTerrace(p), rank = (x) => { const d = get(x) || {}; return d.toRoof || d.outdoor ? 1 : 0; };
     return list.filter((x) => terr || !(get(x) || {}).toRoof).map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]);
   };
+
+  /* Aruodas (split-level): pusaukščio laiptai – laiptų skydelyje aukštis ir pradžia (it.rise, it.z0). Be angos perdangoje, aukštas nesikeičia. */
+  (function () {
+    const reg = () => {
+      if (!N.ItemPanel || !N.ItemPanel.register || N.__pusaukstis) return !!N.__pusaukstis;
+      N.__pusaukstis = true;
+      const tt = (x, v) => (N.t ? N.t(x, v) : x);
+      N.ItemPanel.register('p-pusaukstis', { kinds: ['item'], order: 22, title: tt('Pusaukščio laiptai'),
+        render(sel, p) {
+          const it = p.items.find((x) => x.id === sel.id), def = it && N.ITEMS[it.cat];
+          if (!def || !def.stairs || def.stairs === 'spiral') return '';
+          const r = +it.rise > 0 ? +it.rise : '', z = +it.z0 || 0;
+          return `<div><h2>${tt('Pusaukščio laiptai (split-level)')}</h2><div class="g2"><label class="f">${tt('Aukštis, cm (tuščia – iki kito aukšto)')}<input type="number" min="0" max="400" step="5" data-pz="rise" value="${r}"></label>`
+            + `<label class="f">${tt('Pradžia nuo aukšto grindų, cm')}<input type="number" min="-200" max="300" step="5" data-pz="z0" value="${z}"></label></div>`
+            + `<p class="mu">${tt('Pvz. 140 ir −140 – laiptai žemyn į nuleistą pusaukštį; 140 ir 0 – aukštyn į pakeltą. Perdangoje angos nėra.')}</p></div>`;
+        },
+        onInput(e, sel, p) {
+          const k = e.target && e.target.dataset && e.target.dataset.pz; if (!k) return false;
+          const it = p.items.find((x) => x.id === sel.id); if (!it) return false;
+          const v = parseFloat(String(e.target.value).replace(',', '.'));
+          if (k === 'rise') { if (v > 0) it.rise = Math.round(Math.min(400, v)); else { delete it.rise; delete it.z0; } }
+          if (k === 'z0') { if (isFinite(v) && v !== 0) it.z0 = Math.round(Math.max(-200, Math.min(300, v))); else delete it.z0; }
+          N.App.commit(); return true;
+        } });
+      return true;
+    };
+    if (!reg()) { const iv = setInterval(() => { if (reg()) clearInterval(iv); }, 300); setTimeout(() => clearInterval(iv), 20000); }
+  })();
 })();

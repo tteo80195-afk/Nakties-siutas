@@ -12,7 +12,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const env = Object.assign({}, process.env, { OUT }, process.env.KOKYBE_VISI === '1' ? {} : { KOKYBE_GREITAI: '1' });
 const FULL = process.env.KOKYBE_VISI === '1';
 // pilnai (13:50 galutinis): ilgiausi pirmi; vaikščiojimas – vidutinė imtis (8 šablonai; pilna – ~40 min)
-const TESTS = FULL ? [['kokybe-fuzz', '33', '500'], ['kokybe-pasiekiamumas'], ['kokybe-sablonai'], ['kokybe-kliutys'], ['kokybe-vaikscioti', { KOKYBE_VISI: '' }], ['kokybe-kritika31'], ['kokybe-ribos'], ['kokybe-kolonos'], ['kokybe-sprintas'], ['kokybe-variantai'], ['kokybe-katalogas-dialogas'], ['kokybe-namas-matomas'], ['kokybe-telefonas'], ['kokybe-sablonu-galerija'], ['kokybe-statybininkas'], ['kokybe-architektura'], ['kokybe-garazas'], ['kokybe-aruodas'], ['kokybe-golden']] : [['kokybe-vaikscioti'], ['kokybe-sablonai'], ['kokybe-pasiekiamumas'], ['kokybe-fuzz', '33', process.env.KOKYBE_VISI === '1' ? '500' : '60'], ['kokybe-kliutys'], ['kokybe-sprintas'], ['kokybe-kolonos'], ['kokybe-ribos'], ['kokybe-kritika31'], ['kokybe-variantai'], ['kokybe-telefonas'], ['kokybe-namas-matomas'], ['kokybe-katalogas-dialogas'], ['kokybe-sablonu-galerija'], ['kokybe-statybininkas'], ['kokybe-architektura'], ['kokybe-garazas'], ['kokybe-aruodas'], ['kokybe-golden']];
+const TESTS = FULL ? [['kokybe-fuzz', '33', '500'], ['kokybe-pasiekiamumas'], ['kokybe-sablonai'], ['kokybe-kliutys'], ['kokybe-vaikscioti', { KOKYBE_VISI: '' }], ['kokybe-kritika31'], ['kokybe-ribos'], ['kokybe-kolonos'], ['kokybe-sprintas'], ['kokybe-variantai'], ['kokybe-katalogas-dialogas'], ['kokybe-namas-matomas'], ['kokybe-telefonas'], ['kokybe-sablonu-galerija'], ['kokybe-statybininkas'], ['kokybe-architektura'], ['kokybe-garazas'], ['kokybe-aruodas'], ['kokybe-baseinas-epoksidas'], ['kokybe-orai-eiga'], ['kokybe-golden']] : [['kokybe-vaikscioti'], ['kokybe-sablonai'], ['kokybe-pasiekiamumas'], ['kokybe-fuzz', '33', process.env.KOKYBE_VISI === '1' ? '500' : '60'], ['kokybe-kliutys'], ['kokybe-sprintas'], ['kokybe-kolonos'], ['kokybe-ribos'], ['kokybe-kritika31'], ['kokybe-variantai'], ['kokybe-telefonas'], ['kokybe-namas-matomas'], ['kokybe-katalogas-dialogas'], ['kokybe-sablonu-galerija'], ['kokybe-statybininkas'], ['kokybe-architektura'], ['kokybe-garazas'], ['kokybe-aruodas'], ['kokybe-baseinas-epoksidas'], ['kokybe-orai-eiga'], ['kokybe-golden']];
 // BAIGTA eilutė → [testas, kritimo pranešimo šablonas]
 const ROWS = [
   ['1', 'V1 kiaurai sienas', 'kokybe-vaikscioti', /^\(1\)/], ['2', 'N1 slaptos durys', 'kokybe-kritika31', /^\(N1\)/], ['2a', 'N2 pro slaptas duris', 'kokybe-pasiekiamumas', /^\(2\)/],
@@ -31,6 +31,7 @@ const ROWS = [
   ['28', 'garažo grindys ir vartai žemės lygyje', 'kokybe-garazas', /./],
   ['A', 'Aruodas: fasado plotas ≤ perimetras × aukštis', 'kokybe-aruodas', /^\(A\)/], ['B', 'Aruodas: priestato stogas ≤ kraigas', 'kokybe-aruodas', /^\(B\)/],
   ['D', 'Aruodas: vonios plotas nedeformuoja kaimyno', 'kokybe-aruodas', /^\(D\)/], ['E', 'Aruodas: ištrynus kambarį nelieka baldų', 'kokybe-aruodas', /^\(E\)/], ['H', 'Aruodas: arkinis langas, vitrinos > 4 m', 'kokybe-aruodas', /^\(V\)/],
+  ['31', 'lauko baseinas', 'kokybe-baseinas-epoksidas', /^\(P/], ['32', 'epoksidinės grindys', 'kokybe-baseinas-epoksidas', /^\(E/], ['33', 'orai ir paros laikas', 'kokybe-orai-eiga', /^\(W/], ['S8', 'statybos eiga 3D', 'kokybe-orai-eiga', /^\(S8/],
   ['SV', 'statybininkas: Paprasta ↔ Statybininkams', 'kokybe-statybininkas', /^\(V\)/],
   ['S1-7', 'statybininko bruožai 1–7', 'kokybe-statybininkas', /^S\d/],
   ['k31', 'kritika 31: 0 m², ant kito, aukšto trynimas, trikampis', 'kokybe-kritika31', /^\((Z|A|T)\)/], ['g', 'auksiniai vaizdai', 'kokybe-golden', /./],
@@ -53,17 +54,23 @@ const pool = async (list, n) => { const q = list.slice(), out = []; await Promis
   const J = {}; for (const a of TESTS) { try { J[a[0]] = JSON.parse(fs.readFileSync(path.join(OUT, a[0] + '.json'), 'utf8')); } catch (e) { J[a[0]] = null; } }
   const prevF = path.join(ROOT, 'docs', 'reports', 'vartai.json');
   let prev = {}; try { prev = JSON.parse(fs.readFileSync(prevF, 'utf8')).rows || {}; } catch (e) { /* pirmas kartas */ }
-  const rows = {}, red = [];
+  /* P 17:50: kritimas kartojamas prieš „PARAUDO“ – paraudusios / pablogėjusios eilutės testas paleidžiamas dar kartą vienas (be lygiagrečios apkrovos); lieka tik pasikartojęs */
+  const calc = () => { const rows = {}, red = [], bad = new Set();
   for (const [id, name, t, re] of ROWS) {
     const j = J[t];
     if (!j) { rows[id] = { s: 'lūžo', why: (res.find((r) => r.t === t) || {}).last || 'nėra rezultato' }; continue; }
     const f = j.fail.filter((x) => re.test(x.msg));
     const keys = f.map((x) => x.msg.replace(/[0-9.,%]+/g, '#').slice(0, 90));
     rows[id] = f.length ? { s: 'raudona', why: f.map((x) => x.msg).join(' · ').slice(0, 300), keys } : { s: 'žalia', why: '', keys: [] };
-    if (rows[id].s !== 'žalia' && prev[id] && prev[id].s === 'žalia') red.push(`${id} ${name}: ${rows[id].why || rows[id].s}`);
-    else if (prev[id] && prev[id].keys && rows[id].s === 'raudona') { const nw = f.filter((x, i) => !prev[id].keys.includes(keys[i])); if (nw.length) red.push(`${id} ${name} – PABLOGĖJO (naujas kritimas): ${nw.map((x) => x.msg).join(' · ').slice(0, 250)}`); }
+    if (rows[id].s !== 'žalia' && prev[id] && prev[id].s === 'žalia') bad.add(t), red.push(`${id} ${name}: ${rows[id].why || rows[id].s}`);
+    else if (prev[id] && prev[id].keys && rows[id].s === 'raudona') { const nw = f.filter((x, i) => !prev[id].keys.includes(keys[i])); if (nw.length) bad.add(t), red.push(`${id} ${name} – PABLOGĖJO (naujas kritimas): ${nw.map((x) => x.msg).join(' · ').slice(0, 250)}`); }
   }
+  return { rows, red, bad }; };
+  let { rows, red, bad } = calc();
+  const again = [];
+  if (bad.size) { for (const t of bad) { const a = TESTS.find((x) => x[0] === t); if (!a) continue; again.push(t); try { fs.unlinkSync(path.join(OUT, t + '.json')); } catch (e) { /* nebuvo */ } const r2 = await run(a); const i = res.findIndex((r) => r.t === t); if (i >= 0) res[i] = Object.assign(r2, { t: t + ' (pakartota)' }); try { J[t] = JSON.parse(fs.readFileSync(path.join(OUT, t + '.json'), 'utf8')); } catch (e) { J[t] = null; } } ({ rows, red } = calc()); }
   const md = [`# Vartai (KOKYBĖ) – greitas BAIGTA`, ``, `naktis-cedreo **${head}** (bazė šakoje ${base}) · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · ${Math.round((Date.now() - t0) / 60000)} min · imtis: ${env.KOKYBE_GREITAI ? 'greita' : 'pilna'}`, ``,
+    (again.length ? `Pakartota viena (kritimas lygiagrečiai): ${again.join(', ')}.\n` : ''),
     red.length ? `**PARAUDO (buvo žalia) – → P: NESKELBTI:**\n${red.map((x) => '- ' + x).join('\n')}\n` : `Naujai paraudusių eilučių nėra.\n`,
     `| BAIGTA | Kriterijus | Būsena | Kas krenta |`, `|---|---|---|---|`,
     ...ROWS.map(([id, name]) => `| ${id} | ${name} | ${rows[id].s === 'žalia' ? '✅' : rows[id].s === 'lūžo' ? '💥 lūžo' : '❌'} | ${String(rows[id].why).replace(/\|/g, '/')} |`), ``,

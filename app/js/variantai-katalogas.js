@@ -10,7 +10,7 @@
 
   V.LYGIAI = { 1: 'Ekonomiškai', 2: 'Optimaliai', 3: 'Premium' };
   V.STILIAI = { boho: 'Boho', classic: 'Klasikinis', coastal: 'Pajūrio', country: 'Kaimiškas', dark: 'Tamsus šiuolaikinis', eco: 'Ekologiškas', farmhouse: 'Sodybos', industrial: 'Industrinis', japandi: 'Japandi', loft: 'Loftas', mediterranean: 'Vidurio jūros', minimal: 'Minimalistinis', neoclassic: 'Neoklasikinis', scandi: 'Skandinaviškas', warm: 'Šiltas' };
-  V.KATEGORIJOS = { langai: 'Langai', durys: 'Durys', stogai: 'Stogai', fasadai: 'Fasadai', grindys: 'Grindys', sienos: 'Sienos', lubos: 'Lubos', laiptai: 'Laiptai', turekliai: 'Turėklai', virtuves: 'Virtuvės', vonios: 'Vonios', sviestuvai: 'Šviestuvai', baldai: 'Baldai', aplinka: 'Aplinka', dekoras: 'Dekoras', medziagos: 'Statybinės medžiagos', 'langu-priedai': 'Langų priedai (palangės, stiklo paketai, profiliai)', 'virtuves-priedai': 'Virtuvės technika ir maišytuvai', iranga: 'Namų įranga (pirtis, židiniai, SPA, kinas, sportas)', inzinerija: 'Inžinerija' };
+  V.KATEGORIJOS = { langai: 'Langai', durys: 'Durys', stogai: 'Stogai', fasadai: 'Fasadai', grindys: 'Grindys', sienos: 'Sienos', lubos: 'Lubos', laiptai: 'Laiptai', turekliai: 'Turėklai', virtuves: 'Virtuvės', vonios: 'Vonios', sviestuvai: 'Šviestuvai', baldai: 'Baldai', aplinka: 'Aplinka', dekoras: 'Dekoras', medziagos: 'Statybinės medžiagos', 'langu-priedai': 'Langų priedai (palangės, stiklo paketai, profiliai)', 'virtuves-priedai': 'Virtuvės technika ir maišytuvai', iranga: 'Namų įranga (pirtis, židiniai, SPA, kinas, sportas)', kiemas: 'Kiemas (baseinai, kubilai, dangos, gultai, šviestuvai)', inzinerija: 'Inžinerija', sildymas: 'Šildymas (šilumos siurbliai, katilai, grindinis, radiatoriai)' };
   /** Naujos kategorijos pavadinimas (FABLE ir kt.): N.Variantai.registruok('santechnika', 'Santechnika'). */
   V.registruok = (kat, pav) => { V.KATEGORIJOS[kat] = pav; };
   V.pavadinimas = (kat) => V.KATEGORIJOS[kat] || kat;
@@ -19,7 +19,17 @@
   let ALL = [];
 
   /* papildomos medžiagos (vizualas.apibr) → N.MAT neišvardijamai (kaip FABLE), kad 3D, kaina ir miniatiūra veiktų ir be variantai-medziagos.js */
-  const regMed = () => { if (!N.MAT) return; ALL.forEach((r) => { const m = r.vizualas && r.vizualas.apibr; if (m && !N.MAT[m.id]) Object.defineProperty(N.MAT, m.id, { enumerable: false, configurable: true, writable: true, value: Object.assign({}, m) }); }); };
+  /* Tikrų gaminių 3D mastelis iš faktų: m.vk = { grain (tinko grūdelis mm), board (lentos plotis mm), pat {type:'panels', w, h, joint} } – kabliukai N.Core.materials (kaip isore-gaminiai.js) */
+  let hooked = false;
+  const hookMat = () => {
+    const M = N.Core && N.Core.materials; if (hooked || !M) return; hooked = true;
+    const wrap = (fn, f) => { const o = M[fn]; M[fn] = function (m) { const r = typeof o === 'function' ? o.apply(this, arguments) : undefined; if (r) return r; const v = m && m.vk ? f(m.vk) : undefined; return v == null ? r : v; }; };
+    wrap('boardMM', (vk) => vk.board || undefined);
+    wrap('procWorldMM', (vk) => (vk.grain ? Math.round(vk.grain * 220) : undefined));   // 220 grūdelių langelių vienam pasaulio ilgiui (a-pbr.js plaster)
+    wrap('patternOf', (vk) => (vk.pat ? Object.assign({}, vk.pat) : undefined));
+    const ke = M.keyExtra; M.keyExtra = function (m) { const r = typeof ke === 'function' ? ke.apply(this, arguments) : ''; const vk = m && m.vk; return vk ? (r || '') + (vk.board ? 'b' + vk.board : '') + (vk.grain ? 'g' + vk.grain : '') + (vk.pat ? 'p' + vk.pat.w + 'x' + vk.pat.h : '') : r; };
+  };
+  const regMed = () => { if (!N.MAT) return; hookMat(); ALL.forEach((r) => { const m = r.vizualas && r.vizualas.apibr; if (m && !N.MAT[m.id]) Object.defineProperty(N.MAT, m.id, { enumerable: false, configurable: true, writable: true, value: Object.assign({}, m) }); }); };
   const reindex = () => { ALL = []; Object.keys(DOCS).forEach((k) => ALL.push(...DOCS[k].produktai, ...DOCS[k].variantai)); V.byId = Object.fromEntries(ALL.map((r) => [r.id, r])); regMed(); };
   /** Prideda vienos kategorijos duomenis ({ produktai: [], variantai: [] }); kartotinis kvietimas pakeičia. */
   V.pridek = (kat, d) => { DOCS[kat] = { produktai: d.produktai || [], variantai: d.variantai || [] }; reindex(); };
@@ -94,7 +104,7 @@
     if (f.cats && f.cats.length && !(r.taikymas && f.cats.includes(r.taikymas.laukai.cat))) return false;
     if (f.objektai && f.objektai.length && !(r.taikymas && f.objektai.includes(r.taikymas.objektas))) return false;
     if (f.tikPatikrinta && !r.saltinis.patikrinta) return false;
-    if (f.slepkSenas && V.arSena(r, f.now)) return false;
+    if (!f.rodykSenas && V.arSena(r, f.now)) return false;   // „patikrinta: pasenę“ (> 90 d. nuo šiandien) – tikras gaminys nerodomas, nors importo metu buvo šviežias; f.rodykSenas – tik peržiūrai
     if (f.slepkBeKainos && V.kaina(r) == null) return false;
     if (f.q) { const t = norm([r.pavadinimas, r.gamintojas, r.tipas, r.serija].join(' ')); if (!norm(f.q).split(/\s+/).every((w) => t.includes(w))) return false; }
     return true;
@@ -106,7 +116,7 @@
     return [r.kategorija, z.gen, z.spalva, ((r.variantai.spalvos || [])[0] || ''), norm(r.tipas), norm(r.pavadinimas).replace(/[0-9][0-9.,×x*\- ]*(mm|cm|m|w|l|kw|lm|k)?\b/g, '').replace(/\s+/g, ' ').trim()].join('|');
   };
   const dedup = (a) => { const seen = new Set(); return a.filter((r) => { const k = V.vizPar(r); if (seen.has(k)) return false; seen.add(k); return true; }); };
-  /** Filtravimas: f = { lygis: 1|[1,2], stiliai: ['scandi'], min, max (€), tipas, q, saltinis: 'procedurinis'|'informatorius', tikPatikrinta, slepkSenas, slepkBeKainos, now }.
+  /** Filtravimas: f = { lygis: 1|[1,2], stiliai: ['scandi'], min, max (€), tipas, q, saltinis: 'procedurinis'|'informatorius', tikPatikrinta, rodykSenas, slepkBeKainos, now }.
       Rikiuojama pagal kainą (be kainos – gale), tada pagal id (stabili tvarka). */
   V.filter = (kat, f) => {
     f = f || {};
@@ -146,7 +156,7 @@
   };
 
   /* ---------- Adapteris į N.KatGfx (K.normalize(V.toKatRow(r)) → K.thumb / K.gen3d) ---------- */
-  const KATCAT = { langai: 'windows', durys: 'doors', stogai: 'roofing', laiptai: 'stairs', turekliai: 'railings', sviestuvai: 'lights', baldai: 'furniture', virtuves: 'paint', vonios: 'sanitary', dekoras: 'textile', grindys: 'floor', aplinka: 'garden', sienos: 'paint', fasadai: 'paint', lubos: 'paint', medziagos: 'paint', 'langu-priedai': 'windows', 'laiptu-priedai': 'stairs', 'vonios-priedai': 'sanitary', 'virtuves-priedai': 'furniture' };
+  const KATCAT = { langai: 'windows', durys: 'doors', stogai: 'roofing', laiptai: 'stairs', turekliai: 'railings', sviestuvai: 'lights', baldai: 'furniture', virtuves: 'paint', vonios: 'sanitary', dekoras: 'textile', grindys: 'floor', aplinka: 'garden', sienos: 'paint', fasadai: 'paint', lubos: 'paint', kiemas: 'garden', medziagos: 'paint', 'langu-priedai': 'windows', 'laiptu-priedai': 'stairs', 'vonios-priedai': 'sanitary', 'virtuves-priedai': 'furniture' };
   const DIMS = { langai: '1200×1400', durys: '900×2100', laiptai: '900×2800', turekliai: '2000×1000' };
   /* Procedūrinio varianto pavadinimas „KatGfx kalba“: generatorių parametrai skaitomi iš teksto (g3d-langai / g3d-laiptai / g3d-dangos),
      todėl iš struktūrinių parametrų sudaromas kanoninis pavadinimas. Vartotojui rodomas r.pavadinimas, ne šis. */
@@ -186,7 +196,14 @@
   V.piesk = (r, canvas, size) => {
     size = size || canvas.width || 160;
     if (N.VariantaiVaizdai && N.VariantaiVaizdai.draw(r, canvas, size)) return canvas;
-    const K = N.KatGfx; K.drawThumb(K.normalize(V.toKatRow(r)), size, canvas); return canvas;
+    const K = N.KatGfx; K.drawThumb(K.normalize(V.toKatRow(r)), size, canvas);
+    if (r.saltinis && r.saltinis.tipas === 'informatorius' && /^(turekliai|tvoros|laiptai|stogai|kiemas)$/.test(r.kategorija)) { // tikri gaminiai dalijasi keliais 3D atitikmenimis – juostelė su faktais (gamintojas, dydis, kaina) juos atskiria
+      const x = canvas.getContext('2d'), kn = r.kaina && r.kaina.eur != null ? Math.round(r.kaina.eur) + ' €' : '';
+      x.fillStyle = 'rgba(255,255,255,.82)'; x.fillRect(0, size * 0.78, size, size * 0.22); x.fillStyle = '#222'; x.textAlign = 'center';
+      x.font = 'bold ' + Math.round(size / 12) + 'px sans-serif'; x.fillText(String(r.gamintojas || '').slice(0, 14), size / 2, size * 0.87);
+      x.font = Math.round(size / 14) + 'px sans-serif'; x.fillText([r.matmenys && r.matmenys.raw ? String(r.matmenys.raw).slice(0, 12) : '', kn].filter(Boolean).join(' · '), size / 2, size * 0.96);
+    }
+    return canvas;
   };
   /** Programos modelio laukai, kuriuos šis variantas nustato (langas: frame/style/color; durys: type/color; stogas: type/cover; laiptai: cat/color; medžiaga: mat; virtuvė: shape/front/top; vonia: items; tvora: fence/color) arba null. */
   V.taikymas = (r) => r.taikymas || null;

@@ -1,0 +1,542 @@
+{
+ "id": "07-sublokuotas",
+ "name": "Sublokuotas namas (kraštinis): 6,3 × 11 m, bendra siena su kaimynu, 2 aukštai ir terasa ant garažo",
+ "type": "sublokuotas",
+ "clicks": 113,
+ "log": [
+  "1. Pradžia: Tuščias lapas",
+  "2. Apkeisti 2D ir 3D (planas – didelis)",
+  "3. Esc (nieko nepažymėta – aukšto skydelis)",
+  "4. Lubų aukštis, cm = 270",
+  "5. Įrankis: room",
+  "6. Kambarys „Garažas“ tempiant",
+  "7. Tipas skydelyje: garage",
+  "8. Kambarys „Prieškambaris“ tempiant",
+  "9. Tipas skydelyje: hall",
+  "10. Kambarys „WC“ tempiant",
+  "11. Kambarys „Katilinė“ tempiant",
+  "12. Tipas skydelyje: tech",
+  "13. Kambarys „Virtuvė“ tempiant",
+  "14. Tipas skydelyje: kitchen",
+  "15. Kambarys „Svetainė“ tempiant",
+  "16. Tipas skydelyje: living",
+  "17. + aukštas (2 a.)",
+  "18. Dialogas: Prisiminti pasirinkimą (kitą kartą neklausti)",
+  "19. Dialogas: Pradėti tuščią",
+  "20. Esc (nieko nepažymėta – aukšto skydelis)",
+  "21. Įrankis: room",
+  "22. Kambarys „Miegamasis 1“ tempiant",
+  "23. Kambarys „Koridorius“ tempiant",
+  "24. Tipas skydelyje: corridor",
+  "25. Kambarys „Vonia“ tempiant",
+  "26. Kambarys „Miegamasis 2“ tempiant",
+  "27. Kambarys „Vaikų kambarys“ tempiant",
+  "28. Tipas skydelyje: kids",
+  "29. Esc (baigti braižyti)",
+  "30. Aukštas 0",
+  "31. Pažymėti „Garažas“",
+  "32. Įrankis: door",
+  "33. Durų tipas: ext-classic",
+  "34. Savas plotis, cm = 100",
+  "35. Durys o1 sienoje",
+  "36. Durų tipas: garage",
+  "37. Savas plotis, cm = 250",
+  "38. Durys o2 sienoje",
+  "39. Durų tipas: int-flat",
+  "40. Savas plotis, cm = 80",
+  "41. Durys o3 sienoje",
+  "42. Savas plotis, cm = 70",
+  "43. Durys o4 sienoje",
+  "44. Durys o5 sienoje",
+  "45. Durų tipas: opening",
+  "46. Savas plotis, cm = 120",
+  "47. Durys o6 sienoje",
+  "48. Savas plotis, cm = 200",
+  "49. Durys o7 sienoje",
+  "50. Įrankis: window",
+  "51. Lango tipas (ruošinys): double",
+  "52. Savas plotis, cm = 150",
+  "53. Savas aukštis, cm = 150",
+  "54. Sava palangė, cm = 85",
+  "55. Langas o14 sienoje",
+  "56. Lango tipas (ruošinys): tall",
+  "57. Savas plotis, cm = 240",
+  "58. Savas aukštis, cm = 230",
+  "59. Sava palangė, cm = 0",
+  "60. Langas o15 sienoje",
+  "61. Esc (žymėjimo įrankis)",
+  "62. Lango tipas skydelyje: hst",
+  "63. Aukštas 1",
+  "64. Įrankis: door",
+  "65. Durų tipas: int-flat",
+  "66. Savas plotis, cm = 80",
+  "67. Durys o8 sienoje",
+  "68. Savas plotis, cm = 70",
+  "69. Durys o9 sienoje",
+  "70. Savas plotis, cm = 80",
+  "71. Durys o11 sienoje",
+  "72. Durys o12 sienoje",
+  "73. Durų tipas: ext-glass",
+  "74. Savas plotis, cm = 90",
+  "75. Durys o13 sienoje",
+  "76. Įrankis: window",
+  "77. Lango tipas (ruošinys): double",
+  "78. Savas plotis, cm = 150",
+  "79. Savas aukštis, cm = 150",
+  "80. Sava palangė, cm = 85",
+  "81. Langas o16 sienoje",
+  "82. Langas o17 sienoje",
+  "83. Langas o18 sienoje",
+  "84. Esc",
+  "85. Aukštas 0",
+  "86. Įrankis: Laiptai",
+  "87. Laiptų tipas: stairs-u-winder",
+  "88. Padėti laiptus",
+  "89. Laiptų ilgis, cm = 230",
+  "90. Laiptų centras X; Y, cm = 770; 130",
+  "91. Esc",
+  "92. Zona: Aplinka",
+  "93. Aukštas 1",
+  "94. Įrankis: Zona",
+  "95. Zona „Terasa virš garažo priekio“ tempiant",
+  "96. Esc",
+  "97. Aukštas 0",
+  "98. Zona: Planas",
+  "99. Zona: Išorė",
+  "100. Skirtukas: Stogas",
+  "101. Stogo tipas: shed",
+  "102. Nuolydis, ° = 10",
+  "103. Karnizas, cm = 30",
+  "104. Zona: Planas",
+  "105. Pažymėti bendrą sieną",
+  "106. Bendra siena su kaimynu",
+  "107. Aukštas 1",
+  "108. Pažymėti bendrą sieną",
+  "109. Zona: Išorė",
+  "110. Esc",
+  "111. Skirtukas: Stogas",
+  "112. Atviros žemesnių aukštų dalys: Terasa ant stogo",
+  "113. Zona: Planas"
+ ],
+ "items": [
+  {
+   "kind": "room",
+   "id": "r1",
+   "status": "ok",
+   "name": "Garažas",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r2",
+   "status": "ok",
+   "name": "Prieškambaris",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r3",
+   "status": "ok",
+   "name": "WC",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r4",
+   "status": "ok",
+   "name": "Katilinė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r5",
+   "status": "ok",
+   "name": "Virtuvė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r6",
+   "status": "ok",
+   "name": "Svetainė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r7",
+   "status": "ok",
+   "name": "Miegamasis 1",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r8",
+   "status": "ok",
+   "name": "Koridorius",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r9",
+   "status": "ok",
+   "name": "Vonia",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r10",
+   "status": "ok",
+   "name": "Miegamasis 2",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r11",
+   "status": "ok",
+   "name": "Vaikų kambarys",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "floor-level",
+   "id": "r1",
+   "status": "ok",
+   "name": "Garažas",
+   "wantZ": -43,
+   "gotZ": -43,
+   "devCm": 0
+  },
+  {
+   "kind": "door",
+   "id": "o1",
+   "status": "ok",
+   "at": [
+    480,
+    0
+   ],
+   "devCm": 0,
+   "want": "ext-classic 100×210/0",
+   "got": "ext-classic 100×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o2",
+   "status": "ok",
+   "at": [
+    165,
+    0
+   ],
+   "devCm": 0,
+   "want": "garage 250×210/0",
+   "got": "garage 250×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o3",
+   "status": "ok",
+   "at": [
+    330,
+    200
+   ],
+   "devCm": 0,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o4",
+   "status": "ok",
+   "at": [
+    405,
+    350
+   ],
+   "devCm": 0,
+   "want": "int-flat 70×210/0",
+   "got": "int-flat 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o5",
+   "status": "ok",
+   "at": [
+    555,
+    350
+   ],
+   "devCm": 0,
+   "want": "int-flat 70×210/0",
+   "got": "int-flat 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o6",
+   "status": "ok",
+   "at": [
+    480,
+    600
+   ],
+   "devCm": 0,
+   "want": "opening 120×210/0",
+   "got": "opening 120×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o7",
+   "status": "ok",
+   "at": [
+    330,
+    850
+   ],
+   "devCm": 0,
+   "want": "opening 200×210/0",
+   "got": "opening 200×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o14",
+   "status": "ok",
+   "at": [
+    165,
+    1100
+   ],
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o15",
+   "status": "ok",
+   "at": [
+    480,
+    1100
+   ],
+   "devCm": 0,
+   "want": "hst 240×230/0",
+   "got": "hst 240×230/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o8",
+   "status": "ok",
+   "at": [
+    330,
+    300
+   ],
+   "devCm": 0,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o9",
+   "status": "ok",
+   "at": [
+    480,
+    450
+   ],
+   "devCm": 0,
+   "want": "int-flat 70×210/0",
+   "got": "int-flat 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o11",
+   "status": "ok",
+   "at": [
+    330,
+    900
+   ],
+   "devCm": 0,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true,
+   "note": "pereinamas kambarys"
+  },
+  {
+   "kind": "door",
+   "id": "o12",
+   "status": "ok",
+   "at": [
+    480,
+    700
+   ],
+   "devCm": 0,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o13",
+   "status": "ok",
+   "at": [
+    480,
+    150
+   ],
+   "devCm": 0,
+   "want": "ext-glass 90×210/0",
+   "got": "ext-glass 90×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o16",
+   "status": "ok",
+   "at": [
+    165,
+    150
+   ],
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o17",
+   "status": "ok",
+   "at": [
+    165,
+    1100
+   ],
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o18",
+   "status": "ok",
+   "at": [
+    480,
+    1100
+   ],
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "stairs",
+   "id": "s1",
+   "status": "ok",
+   "cat": "stairs-u-winder",
+   "got": "stairs-u-winder 200×230 rot 0",
+   "want": "200×230 rot 0",
+   "devCm": 0,
+   "rotOk": true,
+   "note": "2 aukštas nepasiekiamas – nėra laiptų.Pridėti laiptus"
+  },
+  {
+   "kind": "room",
+   "id": "r12",
+   "status": "ok",
+   "name": "Terasa virš garažo priekio",
+   "outdoor": true,
+   "devCm": 0,
+   "typeOk": true,
+   "level": 1
+  },
+  {
+   "kind": "roof",
+   "id": "main",
+   "status": "ok",
+   "want": "shed 10° karnizas 30 kraigas -",
+   "got": "shed 10° karnizas 30 kraigas -"
+  },
+  {
+   "kind": "party-wall",
+   "id": "f1",
+   "status": "ok",
+   "got": "bendrų sienų 2, kaimyno tūrių 1"
+  },
+  {
+   "kind": "roof-terrace",
+   "id": "f3",
+   "status": "ok",
+   "want": "terasa ant žemesnio aukšto stogo",
+   "got": "atvirų dalių 1, 9.5 m², aukštai 0",
+   "why": "terasa – visoms atviroms dalims iš karto (atskirai dydžio / turėklo nenustatysi)"
+  },
+  {
+   "kind": "level",
+   "id": "L0",
+   "status": "ok",
+   "want": "270/30",
+   "got": "270/30"
+  },
+  {
+   "kind": "level",
+   "id": "L1",
+   "status": "ok",
+   "want": "270/30",
+   "got": "270/30"
+  }
+ ],
+ "errors": [],
+ "console": [],
+ "offset": [
+  290,
+  -50
+ ],
+ "site": {
+  "x": -900,
+  "y": -700,
+  "w": 3000,
+  "d": 2400
+ },
+ "scale": 0.4044247787610619,
+ "project": {
+  "rooms": 12,
+  "openings": 17,
+  "items": 1,
+  "roofs": 0,
+  "roof": {
+   "type": "shed",
+   "pitch": 10,
+   "overhang": 30,
+   "exposed": "terrace"
+  },
+  "roofParts": [],
+  "apsaugos": []
+ },
+ "idMap": {
+  "r1": "rwon21tu",
+  "r2": "rk9d1fsd",
+  "r3": "rt5q2zmt",
+  "r4": "remv3cgv",
+  "r5": "rx5lpe2s",
+  "r6": "rmxwav6m",
+  "r7": "r8re4rbk",
+  "r8": "roo8nui1",
+  "r9": "rh3lcl63",
+  "r10": "r0uf51ow",
+  "r11": "rodn6sc8",
+  "r12": "robt1cyv"
+ },
+ "sec": 162,
+ "app": "e7c12d5c",
+ "at": "2026-12-23T20:15Z"
+}

@@ -45,6 +45,7 @@ const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? 
     Object.keys(N.ITEMS).forEach((cat) => {
       const c = N.ITEMS[cat];
       if (!c.price || c.stairs) return;
+      if (cat === 'recup' || cat === 'heatpump-in') return; // 2026-12-21: sistemos dalis – kaina tik inžinerijos eilutėse (estimate.js), kortelė rodo prietaiso kainą
       const sizes = c.sizes && c.sizes.length ? c.sizes : [null];
       const tops = c.worktop && top ? [null, top.id] : [null];
       sizes.forEach((s) => tops.forEach((tp) => {

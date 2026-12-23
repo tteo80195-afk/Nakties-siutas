@@ -45,7 +45,7 @@
   function waterMat(c, tier, depth) {
     const key = 'w|' + c + '|' + (tier || '') + (depth ? '|d' : '');
     if (waterMat.c[key]) return waterMat.c[key];
-    const m = new T.MeshStandardMaterial({ color: new T.Color(c), roughness: 0.03, metalness: 0.0, transparent: true, opacity: 0.86, envMapIntensity: 1.5 });
+    const m = new T.MeshStandardMaterial({ color: new T.Color(c), roughness: 0.03, metalness: 0.0, transparent: true, opacity: 0.86, envMapIntensity: depth ? 0.12 : 1.5 });
     m.emissive = new T.Color(c); m.emissiveIntensity = 0.0; m.userData.cached = true; m.userData.skWater = true; if (tier) m.userData.glTier = tier;
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uT = U.uT;
@@ -63,7 +63,7 @@
           ${depth ? 'float dF = clamp(vUvD.x, 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb * 1.15, diffuseColor.rgb * 0.26, dF); diffuseColor.a = mix(mix(0.3, 0.9, dF), 0.98, fr);' : 'diffuseColor.a = mix(0.7, 0.97, fr);'}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           { vec2 wp2 = vWw.xz; float sp = pow(max(0.0, sin(wp2.x * 37.0 + uT * 2.1 + wN(wp2 * 3.0) * 6.0) * sin(wp2.y * 41.0 - uT * 1.7 + wN(wp2 * 3.7) * 6.0)), 14.0); totalEmissiveRadiance += vec3(sp) * 0.09; }
-          ${depth ? 'totalEmissiveRadiance += vec3(0.42, 0.62, 0.9) * pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 3.0) * 0.28 * uDay;' : ''}`);
+          ${depth ? 'totalEmissiveRadiance += vec3(0.42, 0.62, 0.9) * pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 5.0) * 0.5 * uDay;' : ''}`);
     };
     m.customProgramCacheKey = () => 'skWater1' + (depth ? 'd' : '');
     waterMat.c[key] = m; WM.add(m);
@@ -146,9 +146,9 @@
   const lathe = (g, m, pts, seg) => { const o = mk(new T.LatheGeometry(pts.map((q) => new T.Vector2(q[0], q[1])), seg), m, true); g.add(o); return o; };
   function hotTub(g, w, d, h, c) {
     const v = SK.variantOf ? SK.variantOf('sk-kubilas', c) : [], st = v[3] || 0, c2 = v[2] || '#2b2b2b', wood = SK.woodMat(c, 'kub'), inner = SK.woodMat(lighten(c, 0.18), 'kubi'), metal = mat(c2, { roughness: 0.4, metalness: 0.7 });
-    const wm = waterMat('#58bfe0', 'med'), seg = 48, tub = st === 2, rimM = mat(lighten(c, 0.14), { roughness: 0.5 });
+    const wm = waterMat('#3f9fc2', 'med'), seg = 48, tub = st === 2, rimM = mat(lighten(c, 0.14), { roughness: 0.5 });
     if (st === 1) { // kvadratinis: dėžė su įgilinimu
-      const hw = w / 2, hd = d / 2, t = 0.11, H = h, y0 = 0.12;
+      const hw = w / 2, hd = d / 2, t = 0.11, H = 0.9, y0 = 0.12;
       B(g, wood, -hw, 0, -hd, hw, H, -hd + t); B(g, wood, -hw, 0, hd - t, hw, H, hd); B(g, wood, -hw, 0, -hd + t, -hw + t, H, hd - t); B(g, wood, hw - t, 0, -hd + t, hw, H, hd - t); B(g, inner, -hw + t, 0, -hd + t, hw - t, y0, hd - t);
       wallQ(g, inner, -hw + t, -hd + t, hw - t, -hd + t, y0, H, [0, 0, 1]); wallQ(g, inner, hw - t, hd - t, -hw + t, hd - t, y0, H, [0, 0, -1]);
       wallQ(g, inner, -hw + t, hd - t, -hw + t, -hd + t, y0, H, [1, 0, 0]); wallQ(g, inner, hw - t, -hd + t, hw - t, hd - t, y0, H, [-1, 0, 0]);
@@ -159,7 +159,7 @@
       B(g, mat('#2b2d30', { roughness: 0.6 }, 'med'), -0.3, 0.1, hd, 0.3, 0.6, hd + 0.05); B(g, wood, -0.4, 0, hd + 0.05, 0.4, 0.3, hd + 0.45);
       B(g, mat('#f6f0de', { glow: '#7fd8ff' }, 'high'), -hw + t + 0.1, y0 + 0.01, -hd + t + 0.1, -hw + t + 0.4, y0 + 0.03, -hd + t + 0.4);
     } else { // apvalus (kubilas / ofuro)
-      const r = Math.min(w, d) / 2 * (tub ? 0.78 : 1), H = tub ? h * 1.05 : h, rt = 0.09, y0 = 0.12;
+      const r = Math.min(w, d) / 2 * (tub ? 0.78 : 1), H = tub ? 0.95 : 0.9, rt = 0.09, y0 = 0.12; // kubilo kraštas ~0,9 m virš žemės
       lathe(g, wood, [[r, 0], [r, H]], seg); lathe(g, inner, [[r - rt, H], [r - rt, y0]], seg);
       const fl = mk(new T.CircleGeometry(r - rt, seg), inner); fl.rotation.x = -Math.PI / 2; fl.position.y = y0; g.add(fl);
       const rim = mk(new T.RingGeometry(r - rt, r + 0.02, seg), rimM); rim.rotation.x = -Math.PI / 2; rim.position.y = H + 0.004; g.add(rim);
@@ -176,19 +176,20 @@
 
   /* ---------- kubilo garai ---------- */
   let _puff = null;
-  const puff = () => _puff || (_puff = (() => { const t = new T.CanvasTexture(cvs(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); })); t.colorSpace = T.SRGBColorSpace; return t; })());
+  const puff = () => _puff || (_puff = (() => { const t = new T.CanvasTexture(cvs(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.32)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); })); t.colorSpace = T.SRGBColorSpace; return t; })());
   function buildSteam(view) {
     const p = view.p; if (!p) return; (view._skSteam || []).forEach((s) => { view.root.remove(s); if (s.material) s.material.dispose(); }); view._skSteam = [];
     (p.items || []).forEach((it) => {
       const def = N.ITEMS[it.cat]; if (!def || (SK.modelOf ? SK.modelOf(def) : def.model) !== 'sk-kubilas' || (it.level || 0) !== 0) return;
       const dm = N.itemDims(it), gy = N.Terrain.ground(p, it.x, it.y) / 100;
-      for (let k = 0; k < 5; k++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: puff(), transparent: true, opacity: 0.0, depthWrite: false, color: 0xffffff })); sp.userData = { stage: 'ground', part: 'steam', disposable: true, gl: 'med', k, x: it.x / 100, z: it.y / 100, y0: gy + dm.h / 100, r: dm.w / 200 }; sp.scale.set(0.9, 0.9, 1); sp.position.set(sp.userData.x, sp.userData.y0 + 0.2, sp.userData.z); view.root.add(sp); view._skSteam.push(sp); }
+      for (let k = 0; k < 12; k++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: puff(), transparent: true, opacity: 0.0, depthWrite: false, color: 0xffffff })); sp.userData = { stage: 'ground', part: 'steam', disposable: true, gl: 'med', k, x: it.x / 100, z: it.y / 100, y0: gy + dm.h / 100, r: dm.w / 200 }; sp.scale.set(0.9, 0.9, 1); sp.position.set(sp.userData.x, sp.userData.y0 + 0.2, sp.userData.z); view.root.add(sp); view._skSteam.push(sp); }
     });
     if (view.gfxLevel) SK.applyTier && SK.applyTier(view);
   }
-  N.GL.hooks.push((view, now) => {
-    const S = view._skSteam; if (!S || !S.length) return; const t = now / 1000, cold = 0.35 + 0.65 * (1 - (view._night || 0) * 0.3);
-    S.forEach((sp) => { const u = sp.userData, ph = ((t * 0.18 + u.k / 5) % 1); sp.position.set(u.x + Math.sin(t * 0.6 + u.k * 2) * u.r * 0.4, u.y0 + 0.15 + ph * 1.3, u.z + Math.cos(t * 0.5 + u.k * 3) * u.r * 0.4); const s = 0.6 + ph * 1.1; sp.scale.set(s, s, 1); sp.material.opacity = Math.sin(ph * Math.PI) * 0.34 * cold; });
-  });
-  setInterval(() => { const v = N.App && N.App.v3; if (v && v._skSteam && v._skSteam.length && v.gfxLevel === 'high' && !document.hidden) v.dirty = true; }, 100);
+  const steamStep = (view, now) => {
+    const S = view._skSteam; if (!S || !S.length) return; const t = now / 1000, cold = 0.55 + 0.45 * (1 - (view._night || 0) * 0.2);
+    S.forEach((sp) => { const u = sp.userData, ph = ((t * 0.14 + u.k / 12) % 1); sp.position.set(u.x + Math.sin(t * 0.6 + u.k * 2) * u.r * 0.4, u.y0 + 0.15 + ph * 1.5, u.z + Math.cos(t * 0.5 + u.k * 3) * u.r * 0.4); const s = 1.0 + ph * 1.6; sp.scale.set(s, s * 1.15, 1); sp.material.opacity = Math.sin(Math.min(1, ph * 1.15) * Math.PI) * 0.95 * cold; });
+  };
+  N.GL.hooks.push(steamStep);
+  setInterval(() => { const v = N.App && N.App.v3; if (v && v._skSteam && v._skSteam.length && !document.hidden) { steamStep(v, performance.now()); if (v.gfxLevel === 'high') v.dirty = true; } }, 100);
 })();

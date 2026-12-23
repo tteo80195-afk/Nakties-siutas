@@ -153,12 +153,12 @@
       const m = mat(c, { roughness: /8b4c2b/i.test(c) ? 0.85 : 0.5, metalness: 0.5 });
       SPH(g, m, 0, 0.55, 0, 0.42, 1, 1.1, 1); CY(g, m, 0, 0.9, 0, 0.12, 0.8, 16, 0.09); B(g, mat('#141414', {}), -0.17, 0.4, 0.34, 0.17, 0.6, 0.4);
       for (const sx of [-1, 1]) B(g, m, sx * 0.22 - 0.03, 0, -0.03, sx * 0.22 + 0.03, 0.2, 0.03).rotation.z = sx * 0.3;
-      SPH(g, mat('#ff8a2c', { glow: '#ff7a1a' }), 0, 0.5, 0.32, 0.1, 1, 1.4, 0.5);
+      if (N.SkDaiktai.plant) N.SkDaiktai.plant.flame(g, 0, 0.36, 0.32, 0.55); else SPH(g, mat('#ff8a2c', { glow: '#ff7a1a' }), 0, 0.5, 0.32, 0.1, 1, 1.4, 0.5);
       CY(g, mat('#4a3626', { roughness: 0.9 }, 'med'), 0.5, 0, 0.4, 0.08, 0.3, 8);
     } else { // žiedas su suoliukais
       const r = Math.min(w, d) / 2 * 0.55, m = mat(c, { roughness: 0.9 });
       LATHE(g, m, [[r - 0.12, 0], [r - 0.12, 0.38], [r + 0.1, 0.38], [r + 0.1, 0]], 28); CY(g, mat('#141414', {}), 0, 0.33, 0, r - 0.13, 0.04, 22);
-      SPH(g, mat('#ff8a2c', { glow: '#ff7a1a' }), 0, 0.5, 0, 0.14, 1, 1.5, 1); SPH(g, mat('#ffd24a', { glow: '#ffc040' }, 'med'), 0, 0.56, 0, 0.07, 1, 1.7, 1);
+      if (N.SkDaiktai.plant) N.SkDaiktai.plant.flame(g, 0, 0.36, 0, 1.0); else { SPH(g, mat('#ff8a2c', { glow: '#ff7a1a' }), 0, 0.5, 0, 0.14, 1, 1.5, 1); SPH(g, mat('#ffd24a', { glow: '#ffc040' }, 'med'), 0, 0.56, 0, 0.07, 1, 1.7, 1); }
       for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.7, bx = Math.cos(a) * (r + 0.85), bz = Math.sin(a) * (r + 0.85); const bn = B(g, mat('#a77a50', { roughness: 0.8 }, 'med'), -0.55, 0.4, -0.15, 0.55, 0.45, 0.15); bn.position.set(bx, 0.425, bz); bn.rotation.y = -a + Math.PI / 2; for (const sx of [-1, 1]) { const lg = B(g, mat(c, { roughness: 0.9 }, 'med'), -0.05, 0, -0.12, 0.05, 0.4, 0.12); lg.position.set(bx + Math.cos(a + Math.PI / 2) * sx * 0.4, 0.2, bz + Math.sin(a + Math.PI / 2) * sx * 0.4); lg.rotation.y = -a + Math.PI / 2; } }
     }
   };
@@ -234,6 +234,8 @@
   });
   const LV = [['', 0], ['-e', 1], ['-p', 2]];
   function fableData(fb) { return N.FableData && N.FableData.daiktai ? N.FableData.daiktai.find((e) => e.id === fb) : null; }
+  SK.HERO = SK.HERO || { 'sk-baseinas': 1, 'sk-tvenkinys': 1, 'sk-pergola': 1, 'sk-siltnamis': 1, 'sk-aikstele': 1, 'sk-sandeliukas': 1, 'sk-virtuve': 1, 'sk-kubilas': 1 };
+  SK.SYM = SK.SYM || { 'sk-virtuve': 'kitchen', 'sk-pergola': 'pergola', 'sk-lauzaviete': 'firepit', 'sk-siltnamis': 'greenhouse', 'sk-tvenkinys': 'pond', 'sk-kubilas': 'hottub' };
   function registerTiers() {
     SK.TYPES.forEach((t) => {
       const base = N.ITEMS[t.cat]; if (!base) return;
@@ -242,7 +244,7 @@
       LV.forEach(([suf, li]) => {
         const id = t.cat + suf, it = N.ITEMS[id] || (li ? (N.ITEMS[id] = Object.assign({}, base, { id, hidden: true })) : base);
         if (fd) { it.price = fd.kodai[li === 0 ? 1 : li === 1 ? 0 : 2]; it.mult = fd.koef[li === 0 ? 1 : li === 1 ? 0 : 2]; }
-        it.colors = base.colors; it.skTier = li; it.model = t.cat; it.fable = t.fable;
+        it.colors = base.colors; it.skTier = li; it.model = t.cat; it.fable = t.fable; if (SK.SYM[t.cat]) it.sym = SK.SYM[t.cat]; if (SK.HERO && SK.HERO[t.cat]) it.noFarMerge = true; // plano simbolis (plan2d.js sym); dideli „herojai“: tolimas LOD (mergeFar) nenaudojamas
         if (li) it.name = t.name + (li === 1 ? ' (ekonominis)' : ' (premium)');
         if (fd) it.fableKainos = fd.eur;
       });

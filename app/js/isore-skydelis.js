@@ -14,7 +14,7 @@
   const eur = (v) => (v == null ? '–' : N.fmtN ? N.fmtN(v, 0) + ' €' : Math.round(v) + ' €');
   const sgn = (v) => (v > 0 ? '+' : '') + eur(v);
   const A = () => N.App;
-  const ST = { key: '', msg: '', roof: { ckind: null, row: null, col: 0 }, fac: { fkind: null, row: null, col: 0, scope: 'zone' }, fence: { row: null }, sky: 'sky-78x118', chim: 'brick', att: { kind: 'balcony' }, eq: { kind: 'heatpump', side: 'S', var: 'balta' }, ar: { type: 'balcony', variant: null, side: 'S', corner: 'SE' } };
+  const ST = { wf: {}, arn: {}, key: '', msg: '', roof: { ckind: null, row: null, col: 0 }, fac: { fkind: null, row: null, col: 0, scope: 'zone' }, fence: { row: null }, sky: 'sky-78x118', chim: 'brick', att: { kind: 'balcony' }, eq: { kind: 'heatpump', side: 'S', var: 'balta' }, ar: { type: 'balcony', variant: null, side: 'S', corner: 'SE' } };
 
   /* ---------- bendri ---------- */
   const selKey = (s) => [s.kind, s.id || s.key || '', s.role || ''].join('|');
@@ -69,6 +69,10 @@
     if (!rec) return '';
     const pitched = !!(rec.rec && rec.rec.pitched) || (N.ROOF_TYPES[rec.type] || {}).pitched;
     let h = msg();
+    /* atskiri stogai ir galų forma (ta pati paskirtis, kaip plano skirtuko „Stogas“ skydelyje) */
+    h += `<h3>${esc(t('Atskiri stogai'))}</h3><div class="row"><button class="btn" data-act="rpadd" data-rpadd="1">${esc(t('Pridėti atskirą stogą'))}</button></div>`;
+    { const RGm = N.RoofGeo, rr = RGm && RGm.model(p).roofs.find((x) => x.id === sel.id), ends = rr ? (rr.edges || []).filter((e) => e.isEnd) : [];
+      if (rr && rr.pitched && (rr.type === 'gable') && ends.length) { const modes = ends.map((e) => e.mode), curm = modes.every((x) => x === modes[0]) ? modes[0] : ''; h += `<h3>${esc(t('Galų forma'))}</h3><div class="chips">` + [['gable', 'Frontonai'], ['half', 'Pusvalmiai (nupjauti frontonai)'], ['slope', 'Valmas (šlaitai)']].map(([k, n]) => `<button class="chip${curm === k ? ' on' : ''}" data-act="rends" data-id="${k}">${esc(t(n))}</button>`).join('') + '</div>'; } }
     /* forma */
     const cur = I.roofs.currentForm(p, sel.id);
     h += `<h3>${esc(t('Stogo forma'))}</h3><div class="chips">` + I.roofs.forms().map((f) => {
@@ -103,12 +107,21 @@
       const L = I.windows.list(p);
       h += L.length ? '<ul class="mu">' + L.map((w) => `<li>${esc(w.name)} <button class="btn sm" data-act="win-del" data-id="${esc(w.id)}">${esc(t('Šalinti'))}</button></li>`).join('') + '</ul>' : `<p class="mu">${esc(t('Nėra'))}</p>`;
       h += `<label class="f">${esc(t('Tipas'))}<select data-act="sky">${I.windows.presets().map((x) => opt(x.preset, x.name, x.preset === ST.sky)).join('')}</select></label><button class="btn" data-act="win-add">${esc(t('Pridėti'))}</button>`;
+      /* skaitiniai parametrai (nebūtini): vieta plane x, y – tiksli (kukulė pastumiama šlaitu, kol telpa); kukulės ir lango matmenys – cm */
+      const WF = [['x', 'Vieta plane x, cm'], ['y', 'Vieta plane y, cm'], ['w', 'Kukulės / lango plotis, cm'], ['hf', 'Priekinės sienelės aukštis, cm'], ['ww', 'Lango plotis, cm'], ['wh', 'Lango aukštis, cm'], ['wsill', 'Palangė nuo kukulės grindų, cm'], ['dp', 'Kukulės stogelio nuolydis, °']];
+      h += `<details class="mu"><summary>${esc(t('Tikslūs matmenys ir vieta'))}</summary>` + WF.map(([k, n]) => `<label class="f">${esc(t(n))}<input type="number" step="5" data-act="win-f" data-k="${k}" value="${ST.wf[k] != null ? esc(ST.wf[k]) : ''}"></label>`).join('') + '</details>';
       /* kaminai */
       if (sel.id === 'main') {
       h += `<h3>${esc(t('Kaminai'))}</h3>`;
       const C = I.chimneys.list(p);
       h += C.length ? '<ul class="mu">' + C.map((c) => `<li>${esc(c.kind)} ${c.w}×${c.d} cm · ${c.info ? esc(t('virš stogo') + ' ' + c.info.height + ' cm') : ''} <button class="btn sm" data-act="chim-del" data-id="${esc(c.id)}">${esc(t('Šalinti'))}</button></li>`).join('') + '</ul>' : `<p class="mu">${esc(t('Nėra'))}</p>`;
       h += `<label class="f">${esc(t('Kamino tipas'))}<select data-act="chim">${I.chimneys.kinds().map((k) => opt(k.kind, k.name, k.kind === ST.chim)).join('')}</select></label><button class="btn" data-act="chim-add">${esc(t('Pridėti kaminą'))}</button>`;
+      { const AR = N.IsoreArch, ex = p.exterior || {}, chip = (act, id, on, lab) => `<button class="chip${on ? ' on' : ''}" data-act="${act}" data-id="${esc(id)}">${esc(t(lab))}</button>`;
+        const sr = ex.snowRoof || null, rl = ex.roofLadder || null, cost = (re) => linesCost((AR.lines(p) || []).filter((l) => re.test(l.code)));
+        h += `<h3>${esc(t('Sniego užtvarai ant stogo'))}</h3><div class="chips">` + chip('snowroof', '', !sr, 'Nėra') + Object.keys(AR.SNOW_STYLES).map((k) => chip('snowroof', k, sr && sr.style === k, AR.SNOW_STYLES[k][0])).join('') + '</div>';
+        if (sr) { const c = cost(/STD-25/); h += `<p class="mu">${esc(t('Karnizo ilgis') + ': ' + AR.eaveLength(p).toFixed(1).replace('.', ',') + ' m')}${c ? ' · ' + esc(t('Kaina') + ': ~' + eur(c) + ' (' + t('prielaida – tikslinama') + ')') : ''}</p>`; }
+        h += `<h3>${esc(t('Stogo lipynė'))}</h3><div class="chips">` + chip('roofladder', '', !rl, 'Nėra') + Object.keys(AR.LADDER_STYLES).map((k) => chip('roofladder', k, rl && rl.style === k, AR.LADDER_STYLES[k][0])).join('') + '</div>';
+        if (rl) { const lad = AR.roofLadder(p); h += `<p class="mu">${lad ? esc(t('Ilgis') + ': ' + lad.len.toFixed(1).replace('.', ',') + ' m (' + t('šlaite su kaminu arba nuo įėjimo nutolusiame šlaite') + ')') : esc(t('Tinkamo šlaito nėra'))}</p>`; } }
       }
     }
     /* latakai */
@@ -150,6 +163,11 @@
       if (so) {
         h += `<div class="f">${esc(t('Galia'))}</div><div class="chips">` + [[5, '5 kW'], [8, '8 kW'], [12, '12 kW'], [0, t('Visas tinkamas stogas')]].map(([k, n]) => `<button class="chip${(so.kW || 0) === k ? ' on' : ''}" data-act="solar-kw" data-k="${k}">${esc(n)}</button>`).join('') + '</div>';
         h += `<p class="mu">${esc(sm.n + ' ' + t('modulių') + ' · ' + sm.kW + ' kW · ' + sm.area + ' m²')}${sm.n ? '' : ' – ' + esc(t('tinkamo šlaito nėra'))}</p>`;
+        if (sm.n) {
+          const ON = { P: 'pietų', PR: 'pietryčių', PV: 'pietvakarių', R: 'rytų', V: 'vakarų', 'Š': 'šiaurės' };
+          h += `<p class="mu">${esc(t('Orientacija') + ': ' + Object.keys(sm.orient || {}).map((k) => (sm.orient[k]) + '× ' + t(ON[k] || k)).join(', ') + ' · ' + t('metinė gamyba') + ' ≈ ' + (sm.yield || 0) + ' kWh/' + t('m.') + ' (' + t('prielaida – tikslinama') + ')')}</p>`;
+          h += `<p class="mu">${esc(t('Galia perduota į Statybininko / inžinerijos skaičiavimą') + ': ' + (+((p.utilities || {}).solar) || 0) + ' kWp; ' + t('inverteris – garaže (daiktas „Saulės elektrinės inverteris“)'))}</p>`;
+        }
       }
     }
     /* kraigo kryptis (kritikas 31): pasukti 90° – išilgai / skersai; frontonų pusė pasikeičia (visiems šlaitiniams tipams, pagrindiniam ir dalims) */
@@ -209,6 +227,8 @@
     h += `<label class="f">${esc(t('Variantas'))} (${vs.length})<select data-act="ar-var">${vs.map((v) => opt(v.id, v.name, v.id === cur.id)).join('')}</select></label>`;
     if (S.type === 'cornerwin') h += `<label class="f">${esc(t('Kampas'))}<select data-act="ar-corner">${['SE', 'SW', 'NE', 'NW'].map((k) => opt(k, k, k === S.corner)).join('')}</select></label>`;
     else h += `<label class="f">${esc(t('Pusė'))}<select data-act="ar-side">${Object.entries({ S: 'Pietų', N: 'Šiaurės', E: 'Rytų', W: 'Vakarų' }).map(([k, n]) => opt(k, t(n), k === S.side)).join('')}</select></label>`;
+    { const AF = [['x', 'Vieta plane x, cm'], ['py', 'Vieta plane y, cm'], ['level', 'Aukštas (0 – 1 a.)'], ['w', 'Plotis, cm'], ['d', 'Gylis, cm'], ['h', 'Aukštis, cm'], ['y', 'Aukštis nuo grindų, cm'], ['trap', 'Trapecijos įtraukimas, cm'], ['sill', 'Palangė, cm'], ['floors', 'Aukštų skaičius (erkeriui 1 / 2)']];
+      h += `<details class="mu"><summary>${esc(t('Tikslūs matmenys ir vieta'))}</summary>` + AF.map(([k, n]) => `<label class="f">${esc(t(n))}<input type="number" step="5" data-act="ar-n" data-k="${k}" value="${ST.arn[k] != null ? esc(ST.arn[k]) : ''}"></label>`).join('') + '</details>'; }
     h += `<button class="btn" data-act="ar-add">${esc(t('Pridėti'))}</button>`;
     const c = L.length ? linesCost(A.lines(p)) : 0;
     if (c) h += `<p class="mu">${esc(t('Priestatų kaina'))}: ~${eur(c)} (${esc(t('prielaida – tikslinama'))})</p>`;
@@ -228,6 +248,8 @@
     const b = e.target.closest('[data-act]');
     if (!b) return false;
     const a = b.dataset.act;
+    if (a === 'rpadd') { const A0 = N.App; if (A0 && A0.roofPartDialog) A0.roofPartDialog(null); return true; }
+    if (a === 'rends') { const RGm = N.RoofGeo, rr = RGm.model(p).roofs.find((x) => x.id === sel.id), R0 = sel.id === 'main' ? p.roof : (p.roofs || []).find((x) => x.id === sel.id); if (rr && R0) { (rr.edges || []).filter((x) => x.isEnd).forEach((x) => RGm.setEdge(R0, x, b.dataset.id === (x.def || 'gable') && !x.set ? null : { mode: b.dataset.id })); p._rev = (p._rev || 0) + 1; } return done(''); }
     if (a === 'form') { ST.pend = { sel: selKey(sel), type: 'form', id: b.dataset.id }; ST.msg = ''; N.ItemPanel.refresh(); return true; }
     if (a === 'pend-cancel') { ST.pend = null; N.ItemPanel.refresh(); return true; }
     if (a === 'form-apply' && ST.pend) { const r = I.roofs.applyForm(p, ST.pend.id, { roofId: sel.id }); ST.pend = null; return done(r.ok ? t('Forma pritaikyta') + ': ' + r.changes.join('; ') : r.why); }
@@ -238,7 +260,11 @@
       ST.msg = r.reason + (r.suggest ? ' ' + t('Siūloma') + ': ' + (r.suggest.name || r.suggest.id || '') : '');
       N.ItemPanel.refresh(); return true;
     }
-    if (a === 'win-add') { const r = I.windows.add(p, ST.sky, sel.id); return done(r.ok ? t('Pridėta') : r.why); }
+    if (a === 'win-add') {
+      const wf = ST.wf, num = (v) => (v === '' || v == null || !isFinite(+v) ? null : +v);
+      if (num(wf.x) != null && num(wf.y) != null) { const spec = { preset: ST.sky, x: num(wf.x), y: num(wf.y) }; ['w', 'hf', 'ww', 'wh', 'wsill', 'dp'].forEach((k) => { if (num(wf[k]) != null) spec[k] = num(wf[k]); }); const r0 = I.windows.addAt(p, spec); return done(r0.ok ? t('Pridėta') : r0.why); }
+      const r = I.windows.add(p, ST.sky, sel.id); return done(r.ok ? t('Pridėta') : r.why);
+    }
     if (a === 'win-del') { I.windows.remove(p, b.dataset.id); return done(''); }
     if (a === 'chim-add') {
       const m = N.RoofGeo.model(p), r0 = m.roofs.find((x) => x.id === 'main'), L = r0 && r0.lines && r0.lines.ridge && r0.lines.ridge[0];
@@ -264,14 +290,20 @@
       else if (RO && RO.deck) { const f = k === '+' ? 1.15 : 1 / 1.15, d = RO.deck, cx = d.x + d.w, cy = d.y + d.h; const w = d.w * f, h = d.h * f; I.roofs.setDeck(p, { x: cx - w, y: cy - h, w, h }, sel.id); }
       return done('');
     }
-    if (a === 'solar') { p.exterior = p.exterior || {}; if (b.dataset.id) p.exterior.solar = Object.assign({}, p.exterior.solar, { variant: b.dataset.id, fable: 'saules-elektrine' }); else delete p.exterior.solar; p._rev = (p._rev || 0) + 1; return done(''); }
+    if (a === 'snowroof' || a === 'roofladder') { p.exterior = p.exterior || {}; const key = a === 'snowroof' ? 'snowRoof' : 'roofLadder'; if (b.dataset.id) p.exterior[key] = { style: b.dataset.id }; else delete p.exterior[key]; p._rev = (p._rev || 0) + 1; return done(''); }
+    if (a === 'solar') { p.exterior = p.exterior || {}; if (b.dataset.id) p.exterior.solar = Object.assign({}, p.exterior.solar, { variant: b.dataset.id, fable: 'saules-elektrine' }); else { const so0 = p.exterior.solar; if (so0 && so0.syncU && p.utilities) { if (so0.prevU > 0) p.utilities.solar = so0.prevU; else delete p.utilities.solar; } delete p.exterior.solar; } p._rev = (p._rev || 0) + 1; return done(''); }
     if (a === 'solar-kw') { p.exterior = p.exterior || {}; if (p.exterior.solar) { if (+b.dataset.k) p.exterior.solar.kW = +b.dataset.k; else delete p.exterior.solar.kW; p._rev = (p._rev || 0) + 1; } return done(''); }
     if (a === 'deck-var') { const r = I.roofs.setDeckVariant(p, b.dataset.id, sel.id); return done(r.ok ? '' : t(r.why)); }
     if (a === 'mansard-var') { const r = I.roofs.setMansard(p, b.dataset.id); return done(r.ok ? '' : t(r.why)); }
-    if (a === 'ridge-dir') { const r = I.roofs.setRidge(p, b.dataset.id, sel.id); return done(r.ok ? '' : t(r.why)); }
+    if (a === 'ridge-dir') { const r = I.roofs.setRidge(p, I.roofs.ridgeTarget(p, b.dataset.id, sel.id), sel.id); return done(r.ok ? '' : t(r.why)); }
     if (a === 'rail') { I.railings.setStyle(p, b.dataset.id); return done(''); }
     if (a === 'att-add') { const r = I.attach.add(p, { kind: ST.att.kind, side: ST.att.side || 'S', w: ST.att.w, d: ST.att.d, level: ST.att.kind === 'balcony' ? (ST.att.low ? 0 : Math.max(1, N.topLevel(p))) : undefined, raised: !!(ST.att.kind === 'balcony' && ST.att.low) }); return done(r.ok ? t('Pridėta') : r.why); }
-    if (a === 'ar-add') { const r = N.IsoreArch.add(p, { type: ST.ar.type, variant: ST.ar.variant, side: ST.ar.side, corner: ST.ar.corner }); return done(r.ok ? t('Priestatas pridėtas') : t(r.why)); }
+    if (a === 'ar-add') {
+      const n = ST.arn, num = (v) => (v === '' || v == null || !isFinite(+v) ? null : +v), spec = { type: ST.ar.type, variant: ST.ar.variant, side: ST.ar.side, corner: ST.ar.corner };
+      ['level', 'w', 'd', 'h', 'y', 'trap', 'sill', 'floors'].forEach((k) => { if (num(n[k]) != null) spec[k] = num(n[k]); });
+      if (num(n.x) != null && num(n.py) != null) spec.at = [num(n.x), num(n.py)];
+      const r = N.IsoreArch.add(p, spec); return done(r.ok ? t('Priestatas pridėtas') : t(r.why));
+    }
     if (a === 'ar-del') { N.IsoreArch.remove(p, b.dataset.id); return done(''); }
     if (a === 'eq-add') { const r = N.Core.facade.equip.add(p, { kind: ST.eq.kind, side: ST.eq.side, var: ST.eq.var }); return done(r.ok ? t('Įrenginys pridėtas') : t(r.why)); }
     if (a === 'eq-del') { N.Core.facade.equip.remove(p, b.dataset.id); return done(''); }
@@ -288,6 +320,8 @@
     else if (a === 'roof-row') { ST.roof.row = el.value; ST.roof.col = 0; }
     else if (a === 'roof-col') ST.roof.col = +el.value;
     else if (a === 'sky') ST.sky = el.value;
+    else if (a === 'win-f') { ST.wf[el.dataset.k] = el.value; return true; }
+    else if (a === 'ar-n') { ST.arn[el.dataset.k] = el.value; return true; }
     else if (a === 'chim') ST.chim = el.value;
     else if (a === 'att-kind') { ST.att.kind = el.value; ST.att.w = null; ST.att.d = null; }
     else if (a === 'att-side') ST.att.side = el.value;
@@ -314,6 +348,7 @@
     fresh(sel);
     if (sel.kind === 'wall' && sel.wall && sel.wall.ext === false) return '';
     let h = msg();
+    h += combinedBlock(sel, p);
     h += `<h3>${esc(t('Fasado medžiaga (gaminiai)'))}</h3>`;
     if (!need('facade')) return h + loading();
     const pk = productPicker('facade', ST.fac, 'fkind', 'row');
@@ -338,18 +373,175 @@
       if (cc) h += `<p class="mu">${esc(t('Karnizo kaina'))}: ~${eur(cc)} (${esc(t('prielaida – tikslinama'))})</p>`;
       const mb = !!(p.exterior || {}).mailbox;
       h += `<h3>${esc(t('Pašto dėžutė prie durų'))}</h3><div class="chips"><button class="chip${mb ? '' : ' on'}" data-act="mailbox" data-id="0">${esc(t('Nėra'))}</button><button class="chip${mb ? ' on' : ''}" data-act="mailbox" data-id="1">${esc(t('Ant sienos'))}</button></div>`;
+      // Langinės ir lauko žaluzės (N.IsoreArch): stilius, režimas, spalva; kaina – NAM-LAN-01 / NAM-ZAL-01
+      { const AR = N.IsoreArch, ex = p.exterior || {}, CL = [['#f1f0ea', 'Balta'], ['#3a3d41', 'Grafito'], ['#4f6b4a', 'Žalia'], ['#8a6a46', 'Medis'], ['#1f3b5c', 'Mėlyna']];
+        const grp = (key, title, STY, cfg) => {
+          const chip = (act, id, on, lab) => `<button class="chip${on ? ' on' : ''}" data-act="${act}" data-id="${esc(id)}">${esc(t(lab))}</button>`;
+          let g = `<h3>${esc(t(title))}</h3><div class="chips">` + chip(key + '-style', '', !cfg, 'Nėra') + Object.keys(STY).map((k) => chip(key + '-style', k, cfg && cfg.style === k, STY[k][0])).join('') + '</div>';
+          if (cfg) {
+            g += '<div class="chips">' + Object.keys(AR.SH_MODES).map((k) => chip(key + '-mode', k, (cfg.mode || 'all') === k, AR.SH_MODES[k][0])).join('') + '</div>';
+            g += '<div class="chips">' + CL.map(([c, n]) => chip(key + '-col', c, (cfg.color || (key === 'shut' ? '#f1f0ea' : '#3a3d41')) === c, n)).join('') + '</div>';
+            if (key === 'shut') g += '<div class="chips">' + chip('shut-closed', '0', !cfg.closed, 'Atidarytos') + chip('shut-closed', '1', !!cfg.closed, 'Uždarytos') + '</div>';
+            else g += '<div class="chips">' + [['0.2', 'Nuleista 20 %'], ['0.5', 'Nuleista 50 %'], ['1', 'Nuleista 100 %']].map(([d, n]) => chip('bl-drop', d, String(cfg.drop != null ? cfg.drop : 0.35) === d, n)).join('') + '</div>';
+            const c = linesCost((AR.lines(p) || []).filter((l) => /NAM-(LAN|ZAL)-01/.test(l.code) && (key === 'shut' ? /LAN/ : /ZAL/).test(l.code)));
+            if (c) g += `<p class="mu">${esc(t('Kaina'))}: ~${eur(c)} (${esc(t('prielaida – tikslinama'))})</p>`;
+          }
+          return g;
+        };
+        h += grp('shut', 'Langinės', AR.SHUTTER_STYLES, ex.shutters) + grp('bl', 'Lauko žaluzės / roletai', AR.BLIND_STYLES, ex.blinds); }
+      { const hn = (p.exterior || {}).houseNumber || {}, HS = [['plate', 'Emaliuota lentelė'], ['modern', 'Juoda moderni'], ['steel', 'Nerūdijantis plienas'], ['wood', 'Mediena']];
+        h += `<h3>${esc(t('Namo numeris'))}</h3><label class="f">${esc(t('Numeris'))}<input type="text" maxlength="6" data-act="hnum" value="${esc(hn.text || '')}" placeholder="12A"></label><div class="chips">` + HS.map(([id, n]) => `<button class="chip${(hn.style || 'plate') === id ? ' on' : ''}" data-act="hnum-style" data-id="${id}">${esc(t(n))}</button>`).join('') + '</div>'; }
       const sg = !!(p.exterior || {}).snowGuards;
       h += `<h3>${esc(t('Sniego užtvaros'))}</h3><div class="chips"><button class="chip${sg ? '' : ' on'}" data-act="snow" data-id="0">${esc(t('Be užtvarų'))}</button><button class="chip${sg ? ' on' : ''}" data-act="snow" data-id="1">${esc(t('Virš įėjimų'))}</button></div>`;
     }
+    h += insulBlock(p);
     return h;
   }
+
+  /** Fasado šiltinimas: storio / tipo pasirinkimas su pjūvio peržiūra (N.Layers.wall) ir U + kainos pokyčiu (laukai p.exterior.insWall / insType – bendri su Normomis). */
+  const WALL_COL = { render: '#e9e4d8', wood: '#c9a26b', clinker: '#b5553a', fibro: '#9aa0a3', air: '#d8e8f2', eps: '#8d8f93', wool: '#e2c458', pir: '#ecdc8e', plaster: '#efe9dc', rc: '#9b9b98', brick: '#b98a6a', block: '#c8c1b4', gips: '#f4f4f0', mem: '#222', cer: '#c98a63', aer: '#cfd1cc', sil: '#e5e2da', str: '#c8c1b4', floor: '#b79c75', screed: '#bdbdb8', conc: '#a9a9a6', gravel: '#b8b0a2', green: '#7fa55a' };
+  const INS_CACHE = { key: '', val: null };
+  function insulOptions(p) {
+    const key = (p._rev || 0) + '|' + JSON.stringify([p.exterior && p.exterior.insWall, p.exterior && p.exterior.insType, p.exterior && p.exterior.facade]);
+    if (INS_CACHE.key === key && INS_CACHE.p === p) return INS_CACHE.val;
+    const I = N.insulOf(p), res = { I, rows: [], types: [] }, D0 = N.Core.derive, base = D0(p).price.total;
+    const calc = (wall, type) => {
+      const q = JSON.parse(JSON.stringify(p)); q.exterior = q.exterior || {}; q.exterior.insWall = wall; q.exterior.insType = type; q._rev = (q._rev || 0) + 1;
+      const e = N.Norms.energy(q);
+      return { wall, type, u: e ? e.uWall : null, d: D0(q).price.total - base };
+    };
+    try { for (const w of N.INSUL_WALL) res.rows.push(calc(w, I.type)); for (const ty of I.types) res.types.push(Object.assign(calc(I.wall, ty), { id: ty })); } catch (err) { res.rows = []; res.types = []; }
+    INS_CACHE.key = key; INS_CACHE.p = p; INS_CACHE.val = res;
+    return res;
+  }
+  function wallSectionSVG(p) {
+    const L = N.Layers.wall(p, 0).filter((x) => x.t > 0), tot = L.reduce((a, x) => a + x.t, 0) || 1, W = 300, H = 96, pad = 6, sc = (W - 2 * pad) / tot;
+    let x = pad, g = `<svg class="insec" viewBox="0 0 ${W} ${H + 22}" width="100%" role="img" aria-label="${esc(t('Sienos pjūvis'))}"><rect x="0" y="0" width="${W}" height="${H + 22}" fill="none"/>`;
+    g += `<text x="${pad}" y="10" font-size="8" fill="#777">${esc(t('Lauke'))}</text><text x="${W - pad}" y="10" font-size="8" fill="#777" text-anchor="end">${esc(t('Viduje'))}</text>`;
+    for (const l of L) {
+      const w = Math.max(l.t * sc, 1.5), ins = l.k === 'ins';
+      g += `<rect x="${x.toFixed(1)}" y="14" width="${w.toFixed(1)}" height="${H - 14}" fill="${WALL_COL[l.m] || '#cfcfcf'}" stroke="${ins ? '#c0392b' : '#555'}" stroke-width="${ins ? 1.6 : 0.5}"><title>${esc(t(l.n))} – ${+l.t.toFixed(1)} cm</title></rect>`;
+      if (ins) g += `<text x="${(x + w / 2).toFixed(1)}" y="${H / 2 + 14}" font-size="9" font-weight="700" fill="#222" text-anchor="middle">${+l.t.toFixed(0)}</text>`;
+      x += w;
+    }
+    g += `<text x="${pad}" y="${H + 14}" font-size="8" fill="#555">${esc(t('Bendras storis'))} ${+tot.toFixed(1)} cm · ${esc(t('šiltinimas'))} ${(L.find((l) => l.k === 'ins') || { t: 0 }).t} cm</text></svg>`;
+    return g;
+  }
+  function insulBlock(p) {
+    const o = insulOptions(p), I = o.I; if (!o.rows.length) return '';
+    const sgnE = (v) => (Math.abs(v) < 1 ? '±0' : sgn(Math.round(v)));
+    let h = `<h3>${esc(t('Fasado šiltinimas'))}</h3>` + wallSectionSVG(p);
+    h += '<ul class="mu" style="list-style:none;padding:0;margin:4px 0;font-size:11px">' + N.Layers.wall(p, 0).filter((x) => x.t > 0).map((l) => `<li><i style="display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:middle;background:${WALL_COL[l.m] || '#cfcfcf'};border:1px solid ${l.k === 'ins' ? '#c0392b' : '#555'}"></i>${esc(t(l.n))} – ${+l.t.toFixed(1)} cm</li>`).join('') + '</ul>';
+    h += `<div class="f">${esc(t('Storis, cm'))}</div><div class="chips">` + o.rows.map((r) => `<button class="chip${r.wall === I.wall ? ' on' : ''}" data-act="insw" data-id="${r.wall}" title="U = ${r.u != null ? N.fmtN(r.u, 3) : '–'}">${r.wall} cm · U ${r.u != null ? N.fmtN(r.u, 2) : '–'}${r.wall === I.wall ? '' : ' · ' + sgnE(r.d)}</button>`).join('') + '</div>';
+    h += `<div class="f">${esc(t('Medžiaga'))}</div><div class="chips">` + o.types.map((r) => `<button class="chip${r.id === I.type ? ' on' : ''}" data-act="inst" data-id="${r.id}">${esc(t(N.INSUL_TYPES[r.id].name))} · λ ${N.fmtN(N.INSUL_TYPES[r.id].lam, 3)}${r.id === I.type ? '' : ' · ' + sgnE(r.d)}</button>`).join('') + '</div>';
+    const cur = o.rows.find((r) => r.wall === I.wall);
+    h += `<p class="mu">${esc(t('Sienos U'))}: <b>${cur && cur.u != null ? N.fmtN(cur.u, 3) : '–'} W/(m²·K)</b> · ${esc(t('kainos pokytis lyginant su dabartine – visame name'))} · ${esc(t('A++ riba'))} 0,11</p>`;
+    return h;
+  }
+
+  /* ---------- Kombinuoti fasadai: keli apdailos variantai vienam namui (zonos: pagrindinis / viršutiniai aukštai / akcentai / cokolis / atskira siena) + siūlės tarp medžiagų ---------- */
+  // [id, pavadinimas, { facade, upper, accent, accentOn, plinthMat, plinthH, seam }] – medžiagos iš N.MAT (Apdailos / Variantų katalogo gaminiai); null – nenaudojama
+  const COMBOS = [
+    ['tinkas-mediena', 'Tinkas + medinė dailylentė 2 a.', { facade: 'fac-plaster-white', upper: 'fac-wood-natural', seam: 'metal' }],
+    ['klinkeris-tinkas', 'Klinkeris 1 a. + tinkas 2 a.', { facade: 'fac-brick-red', upper: 'fac-plaster-white', seam: 'white' }],
+    ['tinkas-klinkerio-cokolis', 'Tinkas + klinkerio cokolis', { facade: 'fac-plaster-cream', plinthMat: 'fac-brick-brown', plinthH: 80, seam: 'alu' }],
+    ['akcentine-klinkerio-siena', 'Tinkas + klinkerio akcentinė siena prie įėjimo', { facade: 'fac-plaster-grey', accent: 'fac-brick-grey', accentOn: 'entrance', seam: 'metal' }],
+    ['frontonai-mediena', 'Tinkas + medinės dailylentės frontonai', { facade: 'fac-plaster-white', accent: 'fac-wood-natural', accentOn: 'gables', seam: 'dark' }],
+    ['grafitas-termo', 'Grafito tinkas + terminė mediena prie įėjimo', { facade: 'fac-plaster-anthracite', accent: 'fac-wood-thermo', accentOn: 'entrance', seam: 'dark' }],
+    ['fibrocementas-mediena', 'Fibrocementas + mediena 2 a.', { facade: 'fac-fc-grey', upper: 'fac-wood-honey', seam: 'alu' }],
+    ['akmuo-cokolis', 'Tinkas + akmens cokolis (100 cm)', { facade: 'fac-plaster-white', plinthMat: 'fac-stone', plinthH: 100, seam: 'metal' }],
+    ['juoda-mediena-akcentas', 'Baltas tinkas + juodos mediena prie įėjimo', { facade: 'fac-plaster-white', accent: 'fac-wood-black', accentOn: 'entrance', seam: 'dark' }],
+    ['skandinaviskas', 'Skandinaviška: raudona mediena + balti frontonai', { facade: 'fac-wood-red', accent: 'fac-plaster-white', accentOn: 'gables', seam: 'white' }],
+    ['tinkas-mediena-klinkeris', 'Trys medžiagos: tinkas + mediena 2 a. + klinkerio cokolis', { facade: 'fac-plaster-white', upper: 'fac-wood-natural', plinthMat: 'fac-brick-red', plinthH: 60, seam: 'metal' }],
+    ['plokstes-metalas', 'Šviesios plokštės + metalo akcentai frontonuose', { facade: 'fac-fc-white', accent: 'fac-metal-anth', accentOn: 'gables', seam: 'metal' }],
+  ];
+  function applyCombo(p, id) {
+    const c = COMBOS.find((x) => x[0] === id); if (!c) return { ok: false, why: 'nėra šablono ' + id };
+    const o = c[2], M = N.MAT || {}, ex = (p.exterior = p.exterior || {});
+    for (const k of ['facade', 'upper', 'accent']) { if (o[k] && !M[o[k]]) return { ok: false, why: 'nėra medžiagos ' + o[k] }; }
+    ex.facade = o.facade;
+    ['upper', 'accent', 'accentOn', 'plinthMat', 'plinthH'].forEach((k) => { if (o[k] != null) ex[k] = o[k]; else delete ex[k]; });
+    if (o.seam) ex.seam = { style: o.seam }; else delete ex.seam;
+    Object.keys(p.wallProps || {}).forEach((k) => { if (p.wallProps[k] && p.wallProps[k].fac) delete p.wallProps[k].fac; });
+    p._rev = (p._rev || 0) + 1;
+    if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p);
+    return { ok: true };
+  }
+  const facMats = () => Object.keys(N.MAT || {}).filter((k) => /^fac-/.test(k)).map((k) => [k, N.MAT[k].name || k]);
+  const ZROW = [['main', 'Pagrindinis (1 a.)', 'facade'], ['upper', 'Viršutiniai aukštai', 'upper'], ['accent', 'Akcentai', 'accent'], ['plinth', 'Cokolis', 'plinthMat']];
+  function combinedBlock(sel, p) {
+    const F = N.Core && N.Core.facade; if (!F || !F.materialSummary) return '';
+    const ex = p.exterior || {}, SUM = F.materialSummary(p), Z = F.zones(p), mats = facMats();
+    const matName = (id) => (N.MAT[id] || {}).name || '';
+    let h = `<h3>${esc(t('Kombinuotas fasadas'))}</h3><p class="mu">${esc(t('Keli apdailos variantai vienam namui: zonos pagal aukštą, sieną, frontonus ir cokolį; siūlė tarp medžiagų.'))}</p>`;
+    // medžiagų suvestinė (plotas, kaina)
+    h += '<table class="mu" style="width:100%;font-size:12px;border-collapse:collapse">' + SUM.rows.map((r) => `<tr><td><i style="display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:middle;background:${esc(r.color || '#ccc')};border:1px solid #666"></i>${esc(t(r.name))}</td><td style="text-align:right">${N.fmtN(r.area, 1)} m²</td><td style="text-align:right">~${eur(r.cost)}</td></tr>`).join('') + `<tr><td><b>${esc(t('Iš viso'))}</b></td><td style="text-align:right"><b>${N.fmtN(SUM.area, 1)} m²</b></td><td style="text-align:right"><b>~${eur(SUM.cost)}</b></td></tr></table>`;
+    h += `<p class="mu" style="font-size:11px">${esc(t('Kaina – kainyno vnt. kaina × zonos plotas (+ šiltinimas ventiliuojamam fasadui); tikslus skaičius – sąmatoje.'))}</p>`;
+    // zonų pasirinkimas
+    h += '<div class="f">' + esc(t('Medžiaga pagal zoną')) + '</div>';
+    for (const [z, lab, key] of ZROW) {
+      const cur = ex[key] || '', opts = (z === 'plinth' ? `<option value=""${cur ? '' : ' selected'}>${esc(t('Dažytas cokolis'))}</option><option value="same"${cur === 'same' ? ' selected' : ''}>${esc(t('Kaip siena'))}</option>` : `<option value=""${cur ? '' : ' selected'}>${esc(z === 'main' ? t('Numatyta') : t('Kaip pagrindinis'))}</option>`) + mats.map(([id, nm]) => `<option value="${esc(id)}"${id === cur ? ' selected' : ''}>${esc(nm)}</option>`).join('');
+      h += `<label class="f">${esc(t(lab))}<select data-act="czone" data-z="${z}">${opts}</select></label>`;
+    }
+    if (ex.accent) h += `<div class="f">${esc(t('Akcentų vieta'))}</div><div class="chips">` + [['auto', 'Automatiškai'], ['gables', 'Frontonai'], ['entrance', 'Įėjimo siena'], ['none', 'Nėra']].map(([k, n]) => `<button class="chip${(ex.accentOn || 'auto') === k ? ' on' : ''}" data-act="caccon" data-id="${k}">${esc(t(n))}</button>`).join('') + `</div><p class="mu" style="font-size:11px">${esc(t('Dabar'))}: ${esc(({ gables: t('frontonai'), entrance: t('įėjimo siena'), none: t('nėra') })[Z.accentOn] || '')}</p>`;
+    if (ex.plinthMat && ex.plinthMat !== 'same') h += `<div class="f">${esc(t('Cokolio aukštis'))}</div><div class="chips">` + [45, 60, 80, 100, 120].map((v) => `<button class="chip${(+ex.plinthH || 45) === v ? ' on' : ''}" data-act="cplh" data-id="${v}">${v} cm</button>`).join('') + '</div>';
+    // pasirinkta siena (planas)
+    if (sel && sel.kind === 'wall' && sel.key && sel.wall && sel.wall.ext !== false) {
+      const wf = ((p.wallProps || {})[sel.key] || {}).fac || '';
+      h += `<label class="f">${esc(t('Ši siena'))}<select data-act="cwall"><option value=""${wf ? '' : ' selected'}>${esc(t('Kaip aukšto fasadas'))}</option>${mats.map(([id, nm]) => `<option value="${esc(id)}"${id === wf ? ' selected' : ''}>${esc(nm)}</option>`).join('')}</select></label>`;
+    }
+    const nw = Object.values(p.wallProps || {}).filter((w) => w && w.fac).length;
+    if (nw) h += `<p class="mu">${esc(t('Atskirų sienų išimčių'))}: ${nw} <button class="btn sm" data-act="cwall-clear">${esc(t('Šalinti visas'))}</button></p>`;
+    // siūlės
+    const sm = ex.seam && F.SEAM_STYLES[ex.seam.style] ? ex.seam.style : '';
+    h += `<h3>${esc(t('Siūlė / apvadas tarp medžiagų'))}</h3><div class="chips"><button class="chip${sm ? '' : ' on'}" data-act="cseam" data-id="">${esc(t('Be siūlių'))}</button>` + Object.keys(F.SEAM_STYLES).map((k) => `<button class="chip${sm === k ? ' on' : ''}" data-act="cseam" data-id="${k}"><i style="display:inline-block;width:10px;height:10px;margin-right:4px;background:${F.SEAM_STYLES[k][2]};border:1px solid #555"></i>${esc(t(F.SEAM_STYLES[k][0]))}</button>`).join('') + '</div>';
+    if (sm) { const S = F.seams(p); h += `<p class="mu">${esc(t('Siūlės'))}: ${N.fmtN(S.len, 1)} m (${esc(t('aukštų sandūros'))} ${N.fmtN(S.band, 1)} · ${esc(t('cokolis'))} ${N.fmtN(S.plinth, 1)} · ${esc(t('kampai'))} ${N.fmtN(S.corner, 1)})${S.len < 0.3 ? ' – ' + esc(t('medžiagos nesikeičia, siūlių nereikia')) : ''}</p>`; }
+    // šablonai
+    h += `<h3>${esc(t('Kombinacijų šablonai'))} (${COMBOS.length})</h3><div class="chips">` + COMBOS.map(([id, nm]) => `<button class="chip" data-act="ccombo" data-id="${id}">${esc(t(nm))}${ST.fac.cd && ST.fac.cd.rev === p._rev && ST.fac.cd.v[id] != null ? ' · ' + sgn(Math.round(ST.fac.cd.v[id])) : ''}</button>`).join('') + '</div>';
+    h += `<button class="btn sm" data-act="ccombo-delta">${esc(t('Rodyti kainų pokytį'))}</button>`;
+    return h;
+  }
+  function onCombined(e, sel, p) {
+    const el = e.target, F = N.Core && N.Core.facade;
+    const q = (a) => (el.closest ? el.closest('[data-act="' + a + '"]') : null);
+    let b;
+    if ((b = q('ccombo'))) { const r = applyCombo(p, b.dataset.id); return done(r.ok ? t('Fasado kombinacija pritaikyta') : r.why); }
+    if (q('ccombo-delta')) { const v = {}; COMBOS.forEach(([id]) => { const d = I.delta.fn(p, (c) => applyCombo(c, id)); v[id] = d.ok ? d.delta : null; }); ST.fac.cd = { rev: p._rev, v }; N.ItemPanel.refresh(); return true; }
+    if ((b = q('cseam'))) { p.exterior = p.exterior || {}; if (b.dataset.id) p.exterior.seam = { style: b.dataset.id }; else delete p.exterior.seam; p._rev = (p._rev || 0) + 1; return done(''); }
+    if ((b = q('caccon'))) { p.exterior = p.exterior || {}; p.exterior.accentOn = b.dataset.id; p._rev = (p._rev || 0) + 1; return done(''); }
+    if ((b = q('cplh'))) { p.exterior = p.exterior || {}; p.exterior.plinthH = +b.dataset.id; p._rev = (p._rev || 0) + 1; return done(''); }
+    if (q('cwall-clear')) { Object.keys(p.wallProps || {}).forEach((k) => { if (p.wallProps[k]) delete p.wallProps[k].fac; }); p._rev = (p._rev || 0) + 1; return done(''); }
+    return false;
+  }
+  function onCombinedInput(e, sel, p) {
+    const el = e.target, a = el.dataset && el.dataset.act;
+    if (a === 'czone') {
+      const z = el.dataset.z, key = (ZROW.find((r) => r[0] === z) || [])[2]; if (!key) return false;
+      p.exterior = p.exterior || {};
+      if (el.value) { p.exterior[key] = el.value; if (z === 'accent' && !p.exterior.accentOn) p.exterior.accentOn = 'auto'; } else delete p.exterior[key];
+      p._rev = (p._rev || 0) + 1; return done('');
+    }
+    if (a === 'cwall' && sel && sel.key) { const r = I.facade.setZone(p, 'wall:' + sel.key, el.value || null); return done(r.ok ? '' : r.why); }
+    return false;
+  }
   function onFacClick(e, sel, p) {
+    if (onCombined(e, sel, p)) return true;
     const tb = e.target.closest('[data-act="trim"]');
     if (tb) { p.exterior = p.exterior || {}; if (tb.dataset.id) p.exterior.winTrim = { style: 'frame', w: 12, mat: tb.dataset.id }; else delete p.exterior.winTrim; p._rev = (p._rev || 0) + 1; return done(''); }
     const cb = e.target.closest('[data-act="cornice"]');
     if (cb) { p.exterior = p.exterior || {}; if (cb.dataset.id) p.exterior.cornice = { style: cb.dataset.id }; else delete p.exterior.cornice; p._rev = (p._rev || 0) + 1; return done(''); }
     const mx = e.target.closest('[data-act="mailbox"]');
     if (mx) { p.exterior = p.exterior || {}; if (mx.dataset.id === '1') p.exterior.mailbox = true; else delete p.exterior.mailbox; p._rev = (p._rev || 0) + 1; return done(''); }
+    { const sx = e.target.closest('[data-act^="shut-"],[data-act^="bl-"]');
+      if (sx) {
+        const act = sx.dataset.act, key = act.startsWith('shut-') ? 'shutters' : 'blinds', what = act.replace(/^(shut|bl)-/, ''), id = sx.dataset.id;
+        p.exterior = p.exterior || {};
+        if (what === 'style') { if (!id) delete p.exterior[key]; else p.exterior[key] = Object.assign({ mode: 'all' }, p.exterior[key] || {}, { style: id }); }
+        else if (p.exterior[key]) { const c = p.exterior[key]; if (what === 'mode') c.mode = id; else if (what === 'col') c.color = id; else if (what === 'closed') c.closed = id === '1'; else if (what === 'drop') c.drop = +id; }
+        p._rev = (p._rev || 0) + 1; return done('');
+      } }
+    { const ix = e.target.closest('[data-act="insw"],[data-act="inst"]'); if (ix) { p.exterior = p.exterior || {}; if (ix.dataset.act === 'insw') p.exterior.insWall = +ix.dataset.id; else p.exterior.insType = ix.dataset.id; p._rev = (p._rev || 0) + 1; return done(''); } }
+    { const hx = e.target.closest('[data-act="hnum-style"]'); if (hx) { p.exterior = p.exterior || {}; p.exterior.houseNumber = Object.assign({ text: '' }, p.exterior.houseNumber, { style: hx.dataset.id }); p._rev = (p._rev || 0) + 1; return done(''); } }
     const sb = e.target.closest('[data-act="snow"]');
     if (sb) { p.exterior = p.exterior || {}; if (sb.dataset.id === '1') p.exterior.snowGuards = true; else delete p.exterior.snowGuards; p._rev = (p._rev || 0) + 1; return done(''); }
     const b = e.target.closest('[data-act="fac-apply"]');
@@ -358,12 +550,14 @@
     const r = I.facade.setZone(p, zone, ref);
     return done(r.ok ? t('Fasado medžiaga pakeista') : r.why);
   }
-  function onFacInput(e) {
+  function onFacInput(e, sel, p) {
+    if (p && onCombinedInput(e, sel, p)) return true;
     const el = e.target, a = el.dataset && el.dataset.act;
     if (a === 'facade-kind') { ST.fac.fkind = el.value; ST.fac.row = null; }
     else if (a === 'facade-row') { ST.fac.row = el.value; ST.fac.col = 0; }
     else if (a === 'facade-col') ST.fac.col = +el.value;
     else if (a === 'scope') ST.fac.scope = el.value;
+    else if (a === 'hnum') { const p = N.App && N.App.p; if (!p) return false; p.exterior = p.exterior || {}; const v = String(el.value || '').trim().slice(0, 6); if (v) p.exterior.houseNumber = Object.assign({ style: 'plate' }, p.exterior.houseNumber, { text: v }); else delete p.exterior.houseNumber; p._rev = (p._rev || 0) + 1; if (N.App.commit) N.App.commit(); return true; }
     else return false;
     N.ItemPanel.refresh();
     return true;
@@ -434,7 +628,7 @@
   N.ItemPanel.register('isore-durys', { kinds: ['opening'], order: 25, title: 'Įėjimo durys', render: renderDoor, onClick: (e, s, p) => (e.target.type === 'number' ? false : onDoor(e, s, p)), onInput: (e, s, p) => (e.target.type === 'number' ? onDoor(e, s, p) : false) });
 
   /* ================= TVORA ================= */
-  const FAM = { 'fence-panel': 'fence-panel', 'fence-slat': 'fence-slat', 'fence-wood': 'fence-wood', 'fence-masonry': 'fence-panel' };
+  const FAM = { 'fence-panel': 'fence-panel', 'fence-slat': 'fence-slat', 'fence-wood': 'fence-wood', 'fence-masonry': 'fence-masonry' };
   const siteRec = (p, id) => ((p.site && p.site.objects) || []).find((o) => o.id === id && !o.ref) || null;
   function renderFence(sel, p) {
     const rec = siteRec(p, sel.id);
@@ -461,5 +655,5 @@
     return false;
   }
   N.ItemPanel.register('isore-tvora', { kinds: ['siteobj'], order: 30, title: '', render: renderFence, onClick: onFence, onInput: onFence });
-  N.IsoreSkydelis = { state: ST, drainage };
+  N.IsoreSkydelis = { state: ST, drainage, combos: COMBOS, applyCombo, facHTML: (p, sel) => renderFacade(sel || { kind: 'facade', wall: null }, p), combined: { click: onCombined, input: onCombinedInput } };
 })();

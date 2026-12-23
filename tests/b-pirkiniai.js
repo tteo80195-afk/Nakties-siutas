@@ -43,8 +43,9 @@ srv.listen(0, async () => {
   await pg.click('#dock [data-tool="select"]'); await pg.waitForTimeout(300);
 
   // 2. Pirkinių sąrašas
-  const tab = await pg.$('#pb [data-extab="site"]'); if (tab) { await tab.click(); await pg.waitForTimeout(200); }
-  await pg.click('#pb [data-siteshop]'); await pg.waitForTimeout(500);
+  await pg.evaluate(() => { const t0 = document.querySelector('#pb [data-extab="site"]'); if (t0) t0.click(); }); await pg.waitForTimeout(400);
+  for (let k = 0; k < 6; k++) { const okc = await pg.evaluate(() => { const b = document.querySelector('#pb [data-siteshop]'); if (!b) return false; b.click(); return true; }); if (okc) break; await pg.waitForTimeout(500); }
+  await pg.waitForTimeout(600);
   const L = await pg.evaluate(() => {
     const p = N.App.p, S = N.Core.site, L = S.shopping(p), land = N.estimate(p).lines.filter((l) => l.stage === 'landscape').reduce((t, l) => t + l.t, 0);
     const posts = S.derive(p).objs.filter((o) => o.kind === 'fence').reduce((t, o) => t + o.q.posts, 0);

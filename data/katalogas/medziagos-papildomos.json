@@ -141,6 +141,278 @@
    "color": "#3a3b3d",
    "price": "FAS-03",
    "mult": 1
+  },
+  {
+   "id": "vk-epox-kv-smelis",
+   "name": "Epoksidas su kvarciniu smėliu – šviesus smėlis",
+   "short": "šviesus smėlis",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#cbbfa8",
+   "price": "NAM-PAV-01-O",
+   "mult": 1.15,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (kvarcinis smėlis)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-kv-pilkas",
+   "name": "Epoksidas su kvarciniu smėliu – pilkas",
+   "short": "pilkas",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#9a9b9a",
+   "price": "NAM-PAV-01-O",
+   "mult": 1.15,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (kvarcinis smėlis)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-kv-grafitas",
+   "name": "Epoksidas su kvarciniu smėliu – grafitas",
+   "short": "grafitas",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#4a4c4f",
+   "price": "NAM-PAV-01-O",
+   "mult": 1.15,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (kvarcinis smėlis)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-kv-ruda",
+   "name": "Epoksidas su kvarciniu smėliu – ruda",
+   "short": "ruda",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#7a5f4a",
+   "price": "NAM-PAV-01-O",
+   "mult": 1.15,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (kvarcinis smėlis)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-kv-terakota",
+   "name": "Epoksidas su kvarciniu smėliu – terakota",
+   "short": "terakota",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#a8603f",
+   "price": "NAM-PAV-01-O",
+   "mult": 1.15,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (kvarcinis smėlis)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-kv-zalia",
+   "name": "Epoksidas su kvarciniu smėliu – žalia",
+   "short": "žalia",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#6b7f66",
+   "price": "NAM-PAV-01-O",
+   "mult": 1.15,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (kvarcinis smėlis)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-kv-melyna",
+   "name": "Epoksidas su kvarciniu smėliu – pilkšvai mėlyna",
+   "short": "pilkšvai mėlyna",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#7d8fa0",
+   "price": "NAM-PAV-01-O",
+   "mult": 1.15,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (kvarcinis smėlis)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-kv-balta",
+   "name": "Epoksidas su kvarciniu smėliu – balta",
+   "short": "balta",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#e2e0da",
+   "price": "NAM-PAV-01-O",
+   "mult": 1.15,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (kvarcinis smėlis)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-met-auksas",
+   "name": "Metalizuotas epoksidas – auksas",
+   "short": "auksas",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#b38a4a",
+   "price": "NAM-PAV-01-O",
+   "mult": 2.3,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (metalizuotas)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-met-varis",
+   "name": "Metalizuotas epoksidas – varis",
+   "short": "varis",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#9a5a3c",
+   "price": "NAM-PAV-01-O",
+   "mult": 2.3,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (metalizuotas)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-met-sidabras",
+   "name": "Metalizuotas epoksidas – sidabras",
+   "short": "sidabras",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#aeb2b6",
+   "price": "NAM-PAV-01-O",
+   "mult": 2.3,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (metalizuotas)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-met-grafitas",
+   "name": "Metalizuotas epoksidas – grafito juoda",
+   "short": "grafito juoda",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#2e3033",
+   "price": "NAM-PAV-01-O",
+   "mult": 2.3,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (metalizuotas)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-met-melyna",
+   "name": "Metalizuotas epoksidas – vandenyno mėlyna",
+   "short": "vandenyno mėlyna",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#2f5a7a",
+   "price": "NAM-PAV-01-O",
+   "mult": 2.3,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (metalizuotas)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-met-smaragdas",
+   "name": "Metalizuotas epoksidas – smaragdas",
+   "short": "smaragdas",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#2f6a5c",
+   "price": "NAM-PAV-01-O",
+   "mult": 2.3,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (metalizuotas)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-met-bordo",
+   "name": "Metalizuotas epoksidas – bordo",
+   "short": "bordo",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#6e2f3a",
+   "price": "NAM-PAV-01-O",
+   "mult": 2.3,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (metalizuotas)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
+  },
+  {
+   "id": "vk-epox-met-violetine",
+   "name": "Metalizuotas epoksidas – violetinė",
+   "short": "violetinė",
+   "group": "floor",
+   "tex": "plaster",
+   "color": "#5a4670",
+   "price": "NAM-PAV-01-O",
+   "mult": 2.3,
+   "kat": "grindys",
+   "tipas": "Epoksidinės (metalizuotas)",
+   "stiliai": [
+    "industrial",
+    "minimal",
+    "loft"
+   ]
   }
  ]
 }

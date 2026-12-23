@@ -89,5 +89,11 @@
   const al0 = P._applyLevel;
   if (al0) P._applyLevel = function () { const r = al0.apply(this, arguments); try { level(this); } catch (e) { console.error('GRAFIKA-L AO', e); } return r; };
   N.GL = N.GL || { hooks: [] };
-  N.GL.ao = { build, spots, stripMesh, level, mat };
+  /** Paviršiaus aukščio funkcija (m) kitiems GRAFIKA-L failams: (x, y plano cm) → y (matomas paviršius po spinduliu). */
+  function surface(view) {
+    const list = []; view.root.updateMatrixWorld(true);
+    view.root.traverse((o) => { const u = o.userData || {}; if ((o.isMesh || o.isInstancedMesh) && o.visible && !u.glL && u.part !== 'contours' && u.part !== 'tufts' && u.stage !== 'items' && u.part !== 'item' && o.geometry && o.geometry.attributes.position) list.push(o); });
+    return (x, y) => { SURF = list; const r = surfY(view.p, x, y); SURF = null; return r; };
+  }
+  N.GL.ao = { build, spots, stripMesh, level, mat, surface };
 })();

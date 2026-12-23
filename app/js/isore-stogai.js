@@ -15,7 +15,7 @@
   const forms = () => DATA().formos;
   const form = (id) => forms().find((f) => f.id === id) || null;
   const RG = () => N.RoofGeo;
-  const PART_OK = { flat: 1, shed: 1, gable: 1, hip: 1 }; // atskiro stogo tipai (roofgeo.js PART_TYPES)
+  const PART_OK = { flat: 1, shed: 1, gable: 1, hip: 1, barn: 1, mansard: 1, pyramid: 1, cone: 1 }; // atskiro stogo tipai (roofgeo.js PART_TYPES)
 
   function planShape(p) {
     const polys = RG().mainPolys ? RG().mainPolys(p) : [];
@@ -245,6 +245,10 @@
     brick: { name: 'Mūrinis / moduliniai blokai, tinkuotas', w: 51, d: 51, note: 'prielaida: 51×51 cm (kamino blokai Schiedel Isokern/Rondo + apdaila); vidinis skerspjūvis pagal katilą' },
     steel: { name: 'Izoliuotas plieninis dūmtraukis (Ø150 vidinis, dvisienis)', w: 25, d: 25, note: 'Jeremias DW13 Ø150: išorinis ≈ 20–25 cm (duomenys: stogo-priedai.json, chimney)' },
     vent: { name: 'Ventiliacinis kaminėlis', w: 30, d: 30, note: 'prielaida' },
+    clinker: { name: 'Mūrinis, klinkerio plytų apdaila', w: 51, d: 51, note: 'KAM-01 × 1,3 (apdailos priedas – prielaida, tikslinama)' },
+    stone: { name: 'Mūrinis, akmens apdaila', w: 55, d: 55, note: 'KAM-01 × 1,5 (apdailos priedas – prielaida, tikslinama)' },
+    'steel-sq': { name: 'Nerūdijančio plieno kvadratinis (dvisienis)', w: 34, d: 34, note: 'KAM-02 × 1,2 (prielaida, tikslinama)' },
+    'steel-black': { name: 'Plieninis juodas (dažytas, dvisienis)', w: 25, d: 25, note: 'KAM-02 × 1,05 (prielaida, tikslinama)' },
   };
   const chimneys = {
     kinds: () => Object.keys(CHIM).map((k) => Object.assign({ kind: k }, CHIM[k])),
@@ -301,10 +305,43 @@
     if (!N.ROOF_WIN) return;
     if (!N.ROOF_WIN['dormer-box']) N.ROOF_WIN['dormer-box'] = { kind: 'dormer', style: 'box', name: 'Kukulė „bakselis“ (plokščias stogelis)', short: 'Bakselis', w: 220, price: 'STO-08', mult: 1.1, iso: true };
     // ≥ 10 kukulių / frontonėlių variantų: forma (dvišlaitis, vienšlaitis, „bakselis“) × plotis
-    const FORMS = { gable: ['Frontonėlis su dvišlaičiu stogeliu', 'Dvišlaitis', 'STO-08', 1, [150, 260, 320]], shed: ['Frontonėlis su vienšlaičiu stogeliu', 'Vienšlaitis', 'STO-08', 1.15, [200, 340]], box: ['Kukulė „bakselis“ (plokščias stogelis)', 'Bakselis', 'STO-08', 1.1, [180, 300, 380]] };
+    const FORMS = { gable: ['Frontonėlis su dvišlaičiu stogeliu', 'Dvišlaitis', 'STO-08', 1, [150, 260, 320]], shed: ['Frontonėlis su vienšlaičiu stogeliu', 'Vienšlaitis', 'STO-08', 1.15, [200, 340]], hip: ['Kukulė „vilkiukas“ (keturšlaitis stogelis)', 'Vilkiukas', 'STO-08', 1.2, [150, 200, 260, 340]], box: ['Kukulė „bakselis“ (plokščias stogelis)', 'Bakselis', 'STO-08', 1.1, [180, 300, 380]] };
     Object.keys(FORMS).forEach((st) => FORMS[st][4].forEach((w) => { const id = 'dormer-' + st + '-' + w; if (!N.ROOF_WIN[id]) N.ROOF_WIN[id] = { kind: 'dormer', style: st, name: FORMS[st][0] + ' ' + (w / 100).toFixed(1).replace('.', ',') + ' m', short: FORMS[st][1] + ' ' + w, w, price: FORMS[st][2], mult: +(FORMS[st][3] * (0.75 + w / 800)).toFixed(2), iso: true }; }));
   }
   registerDormerPresets();
+  // laisvo pločio kukulių ruošiniai („dormer-<stilius>-<plotis>“) sukuriami pagal poreikį – ir įkėlus išsaugotą projektą
+  if (N.ROOF_WIN && !N.ROOF_WIN.__free) {
+    N.ROOF_WIN = new Proxy(N.ROOF_WIN, { get(tg, k) { if (k === '__free') return true; if (!(k in tg) && typeof k === 'string') { const m = /^dormer-(gable|shed|box|hip)-(\d{3})$/.exec(k); const b = m && (tg['dormer-' + m[1]] || tg['dormer-' + m[1] + '-200'] || tg['dormer-' + m[1] + '-180']); if (m && b) { const w = +m[2]; tg[k] = Object.assign({}, b, { w, name: (b.name || '').replace(/\s+\d+(,\d+)?\s*m$/, '') + ' ' + (w / 100).toFixed(2).replace(/0$/, '').replace('.', ',') + ' m', short: (b.short || '') + ' ' + w, free: true }); } } return tg[k]; } });
+  }
+  /** Stogo langas / kukulė tiksliai nurodytoje vietoje (plano x, y, cm) su skaitiniais parametrais: w – kukulės plotis, hf – priekinės sienelės aukštis, ww × wh – lango dydis,
+      wsill – palangė nuo kukulės grindų, dp – kukulės stogelio nuolydis °. Šlaitą parenka 3D pagal tašką. Grąžina { ok, win }. */
+  function addWindowAt(p, spec) {
+    spec = spec || {};
+    const def = (N.ROOF_WIN || {})[spec.preset];
+    if (!def) return { ok: false, why: 'nežinomas stogo lango tipas ' + spec.preset };
+    if (!(spec.x != null && spec.y != null)) return { ok: false, why: 'nurodykite x, y' };
+    const win = { id: N.uid('w'), x: Math.round(spec.x), y: Math.round(spec.y), preset: spec.preset, kind: def.kind };
+    ['w', 'h', 'hf', 'ww', 'wh', 'wsill', 'dp'].forEach((k) => { if (spec[k] != null && isFinite(+spec[k])) win[k] = +spec[k]; });
+    p.roof.windows = (Array.isArray(p.roof.windows) ? p.roof.windows : []).concat([win]);
+    if (p._rev != null) p._rev++;
+    if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p);
+    return { ok: true, win };
+  }
+  /** Kukulės ruošinys bet kokiam pločiui (100–500 cm): id 'dormer-<stilius>-<plotis>' – sukuriamas pagal esamo ruošinio stilių / kainą. */
+  function ensureDormerPreset(base, w) {
+    const b = (N.ROOF_WIN || {})[base];
+    if (!b || b.kind !== 'dormer') return null;
+    w = Math.max(100, Math.min(500, Math.round(+w / 5) * 5 || b.w));
+    const id = 'dormer-' + b.style + '-' + w;
+    if (!N.ROOF_WIN[id]) N.ROOF_WIN[id] = Object.assign({}, b, { w, name: b.name.replace(/\s+\d+(,\d+)?\s*m$/, '') + ' ' + (w / 100).toFixed(2).replace(/0$/, '').replace('.', ',') + ' m', short: (b.short || '').replace(/\s*\d+$/, '') + ' ' + w, free: true });
+    return id;
+  }
+  /** HTML laukelis „Plotis, cm“ kukulės įrankio skydeliui (siteui.js): rodomas, kai pasirinktas ruošinys – kukulė. */
+  function widthField(p, cur) {
+    const d = (N.ROOF_WIN || {})[cur];
+    if (!d || d.kind !== 'dormer') return '';
+    return `<label class="f">Kukulės plotis, cm<input id="f-rww" type="number" min="100" max="500" step="5" value="${d.w}"></label>`;
+  }
   /** Sąrašas: { id, preset, kind, name, x, y, w }. */
   const windows = (p) => ((p.roof && p.roof.windows) || []).map((w) => { const d = (N.ROOF_WIN || {})[w.preset] || {}; return { id: w.id, preset: w.preset, kind: d.kind || w.kind, name: d.name || w.preset, x: w.x, y: w.y, w: w.w || d.w, iso: !!w.iso }; });
   /** Prideda vieną stogo langą / kukulę ant tinkamiausio šlaito laisvoje vietoje. Grąžina { ok, why, win }. */
@@ -366,7 +403,7 @@
     if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p);
     return { ok: true };
   }
-  I.windows = { list: windows, add: addWindow, remove: removeWindow, presets: () => Object.keys(N.ROOF_WIN || {}).filter((k) => /^(sky|dormer)-/.test(k)).map((k) => Object.assign({ preset: k }, N.ROOF_WIN[k])) };
+  I.windows = { list: windows, add: addWindow, addAt: addWindowAt, ensurePreset: ensureDormerPreset, widthField, remove: removeWindow, presets: () => Object.keys(N.ROOF_WIN || {}).filter((k) => /^(sky|dormer)-/.test(k)).map((k) => Object.assign({ preset: k }, N.ROOF_WIN[k])) };
 
   if (N.Core && N.Core.facade && N.Core.facade.attach) I.attach = N.Core.facade.attach; // priestatai (balkonas, veranda…) – core/facade.js
   /* ---------- Stogo terasos variantai (≥ 10): vieta, dydis, danga, turėklai ---------- */
@@ -430,6 +467,23 @@
     if (p._rev != null) p._rev++;
     return { ok: true };
   }
+  /** Kraigo krypties mygtukas skydelyje: spustelėjus jau galiojančią kryptį (nustatytą arba – kai „auto“ – efektyvią ilgiausio kraigo stačiakampiui) mygtukas PERJUNGIA į priešingą,
+      kad vienas spustelėjimas visada pakeistų kryptį (API setRidge lieka absoliutus). */
+  function ridgeTarget(p, id, roofId) {
+    if (id !== 'along' && id !== 'across') return id;
+    const R = RG().roofObj(p, roofId || 'main'); if (!R) return id;
+    const opp = id === 'along' ? 'across' : 'along';
+    if (R.ridge === id) return opp;
+    if (!R.ridge) {
+      const rec = RG().model(p).roofs.find((r) => r.id === (roofId || 'main')), rs = (rec && rec.rects) || [];
+      if (rs.length) {
+        const len = (q) => (q.axis === 'x' ? q.rr[2] - q.rr[0] : q.rr[3] - q.rr[1]), q = rs.reduce((m, x) => (len(x) > len(m) ? x : m), rs[0]);
+        const long = q.rr[2] - q.rr[0] >= q.rr[3] - q.rr[1] ? 'x' : 'y';
+        if ((q.axis === long ? 'along' : 'across') === id) return opp;
+      }
+    }
+    return id;
+  }
   function setMansard(p, variantId) {
     const v = MANSARD_VARIANTS.find((q) => q.id === variantId);
     if (!v) return { ok: false, why: 'nežinomas mansardos variantas' };
@@ -439,5 +493,5 @@
     if (p._rev != null) p._rev++;
     return { ok: true };
   }
-  I.roofs = Object.assign(I.roofs || {}, { deckVariants: DECK_VARIANTS, setDeckVariant, setRidge, mansardVariants: MANSARD_VARIANTS, setMansard, forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, lowerGroups, coverLower, removeLower, shedBands, splitSheds, removeSheds, placeDormers, removeIsoDormers });
+  I.roofs = Object.assign(I.roofs || {}, { deckVariants: DECK_VARIANTS, setDeckVariant, setRidge, ridgeTarget, mansardVariants: MANSARD_VARIANTS, setMansard, forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, lowerGroups, coverLower, removeLower, shedBands, splitSheds, removeSheds, placeDormers, removeIsoDormers });
 })();

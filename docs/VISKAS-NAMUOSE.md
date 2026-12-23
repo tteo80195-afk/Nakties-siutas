@@ -738,13 +738,15 @@ Kiekvienam bruožui reikia: kuriama plane, matosi 3D, įeina į kainą (kainyno 
 |---|---|---|---|
 | Antresolė | P | yra | patalpos skydelis → „Antresolė“ (pusė, gylis), turėklas, „Pridėti laiptus į antresolę“; `tests/p-arch-dvigubas.js` |
 | Dvigubo aukščio erdvė | P | yra | patalpos skydelis „Įprastos lubos / Dvigubas aukštis“, turėklas LAI-05, perdanga be tuštumos; `tests/p-arch-dvigubas.js` |
-| Pusės aukšto lygiai (split-level) | P | yra (baldai 3D – → I) | „Grindų lygis, cm“ ±150, pakopos prie durų, plane „+0,60 m“, sąmata (prielaida); `tests/p-arch-lygiai.js` |
+| Pusės aukšto lygiai (split-level) | P | yra | „Grindų lygis, cm“ ±150, pakopos prie durų, plane „+0,60 m“, sąmata (prielaida); `tests/p-arch-lygiai.js` |
 | Vidinis kiemas (atriumas) | P | yra | lauko zona „Atriumas (vidinis kiemas)“ su uždarumo patikra, „Įstiklinti sienas į atriumą“, lietaus trapas STD-23; `tests/p-arch-atriumas.js` |
 | Liftas | P (+ FABLE daiktas) | yra | „Per visus aukštus“: šachta, angos perdangose, kaina; `tests/p-arch-liftas.js` |
 | Arkos | P | yra | anga be durų ir langas su arka; fasaduose / pjūviuose dar stačiakampės; `tests/p-arch-arka.js` |
 | Įstrižos sienos | P | yra | formos „Nusklembtas kampas“, „Aštuonkampis“, laisvas daugiakampis; `tests/p-arch-formos.js` |
 | Apvalios sienos | P | yra (laisvos kreivės – nėra) | „Apvalus kambarys“, „Pusapvalis erkeris“; `tests/p-arch-formos.js` |
 | Kolonos | P | yra | `p.supports` kolonos ir sijos (konstrukcija, 3D, kaina) |
+| Dekoratyvinės kolonos / kolonada (fasado, prieangio) | IŠORĖ | yra | grupė „Architektūra“: 12 kolonadų (apvalios, doriškos su frontonu, plieninės, medinės, dvigubos, pilastrai, klinkerio…), plano daiktas, 3D, ARCH-08 |
+| Arka / arkada prie fasado | IŠORĖ | yra | 12 variantų (apvali, segmentinė, gotikinė, klinkerio, akmens, su stogu…), plano daiktas, 3D, ARCH-09 |
 | Erkeriai | IŠORĖ | iš dalies | stogo dalis (`c-roof.js`), šablonuose |
 | Stogo langai su iškyša (frontonėliai) | IŠORĖ | iš dalies | brėžiniuose / apdailoje (`dormer`) |
 | Balkonai, prancūziški balkonai | IŠORĖ | iš dalies | `isore-skydelis.js` |
@@ -753,7 +755,7 @@ Kiekvienam bruožui reikia: kuriama plane, matosi 3D, įeina į kainą (kainyno 
 | Prieangis su stogeliu | IŠORĖ | iš dalies | stogelis (`isore-skydelis.js`) |
 | Pergolė prie namo | IŠORĖ (+ L) | iš dalies | aplinkos objektas; prie namo sienos – tikrinti |
 | Stoginė automobiliui | IŠORĖ (+ L) | iš dalies | plane (`plan2d.js` carport) |
-| Mansarda su skirtingais nuolydžiais | IŠORĖ | iš dalies | mansardinis (laužtinis) stogas; skirtingi nuolydžiai – tikrinti |
+| Mansarda su skirtingais nuolydžiais | IŠORĖ | yra | 12 variantų (apatinis 55–82°, viršutinis 8–40°, lūžio aukštis; `p.roof.mansard`), dormeriai / stoglangiai joje, kaina ARCH-15 (priedas už grindų m²), testas `kokybe-architektura` |
 | Žiemos sodas | IŠORĖ | iš dalies | šablonuose; patalpos tipas – tikrinti |
 | Kampiniai ir panoraminiai langai | IŠORĖ | yra | `N.WIN_STYLES` corner, hst, tall |
 <!-- ARCHITEKTURA-P: rašo P (planas / konstrukcija); fable-gen.js šį bloką turi palikti (prašymas FABLE) -->
@@ -772,7 +774,7 @@ Kiekvienam: kuriama plane → matosi 3D → įeina į sąmatą → testas. Kaino
 | Namų liftas per kelis aukštus | FABLE „Namų liftas“ → skydelyje „Per visus aukštus“ (`it.liftTo`) | kabina + stiklinė šachta kiekviename aukšte, angos perdangose | liftas 1 kartą (NAM-LIF-01) + šachtos sienos SIE-06, angų sąramos SIE-07, duobė PAM-04 (prielaida) | `tests/p-arch-liftas.js` | yra |
 | Antresolė | patalpos skydelis → „Antresolė“: pusė ir gylis (stačiakampėje patalpoje); „Pridėti laiptus į antresolę“ | grindys, perdanga, turėklas su tarpu ties laiptais; užlipama | plotas – naudingasis, turėklas | `tests/p-arch-dvigubas.js` | yra |
 | Dvigubo aukščio erdvė | patalpos skydelis „Įprastos lubos / Dvigubas aukštis“ (prideda viršutinį aukštą, jei jo nėra) | be perdangos ir lubų, turėklas, siena prie kitų patalpų | perdanga ir lubos be tuštumos, turėklas LAI-05 | `tests/p-arch-dvigubas.js` | yra |
-| Pusės aukšto lygiai (split-level) | patalpos skydelis „Grindų lygis, cm“ (+150 / −150); pakopos prie durų | podiumas / žemesnės grindys, pakopos, tolygus ėjimas; baldai dar aukšto lygyje (→ I) | lygio konstrukcija ir pakopos (prielaida) | `tests/p-arch-lygiai.js` | yra (baldai – iš dalies) |
+| Pusės aukšto lygiai (split-level) | patalpos skydelis „Grindų lygis, cm“ (+150 / −150); pakopos prie durų | podiumas / žemesnės grindys, pakopos, tolygus ėjimas; baldai dar aukšto lygyje (→ I) | lygio konstrukcija ir pakopos (prielaida) | `tests/p-arch-lygiai.js` | yra |
 | Vidinis kiemas (atriumas) | lauko zona „Atriumas (vidinis kiemas)“ (uždarumo patikra), „Įstiklinti sienas į atriumą“ | kiemas be stogo, panoraminiai langai | lietaus trapas STD-23 (prielaida) | `tests/p-arch-atriumas.js` | yra |
 | Kolonos | „Kolona“ įrankis (konstrukcinė plieninė, KOL-01/02) | yra | yra | V2-E5 | iš dalies (dekoratyvinių / mūrinių kolonų nėra) |
 <!-- /ARCHITEKTURA-P -->

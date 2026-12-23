@@ -33,6 +33,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
         forest: v._glForest, grass: v._glGrassInfo, grassVis: !!(v._glGrass && v._glGrass.visible), nb: v._glNbInfo, gl, oldForest, oldNb,
         cars: v.root.children.filter((o) => o.userData.part === 'gl-cars').length, lamps: parts['env-lamps'] || 0, gardens: parts['gl-gardens'] || 0,
         calls: v._gfxStats ? v._gfxStats.calls : -1, tris: v._gfxStats ? v._gfxStats.tris : -1,
+        shadows: v.renderer.shadowMap.enabled, ptVisible: (() => { let n = 0; v.scene.traverse((o) => { if ((o.isPointLight || o.isSpotLight) && o.visible) n++; }); return n; })(),
       };
     }, q);
   }
@@ -43,7 +44,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     chk(s.forest && s.forest.near + s.forest.far > 50 && s.oldForest === 0, `${q}: miškas pakeistas (artimi + impostoriai, krūmai), senų kūgių nėra`, JSON.stringify(s.forest));
     chk(s.grass && s.grassVis && s.grass.tris > 0, `${q}: tanki žolė aplink kamerą matoma`, JSON.stringify(s.grass));
     chk(s.nb && s.nb.houses && s.oldNb === 0 && s.gardens > 0, `${q}: kaimynų namai su detalėmis ir sodais, senų dėžių nėra`, JSON.stringify({ nb: s.nb, gardens: s.gardens }));
-    chk(s.cars >= 4 && s.lamps > 0, `${q}: gatvė – automobiliai ir šviestuvai`, JSON.stringify({ cars: s.cars, lamps: s.lamps }));
+    chk(s.cars >= (q === 'low' ? 3 : 4) && s.lamps > 0, `${q}: gatvė – automobiliai ir šviestuvai (Žema – supaprastinti)`, JSON.stringify({ cars: s.cars, lamps: s.lamps }));
+    chk(q === 'low' ? !s.shadows && s.ptVisible === 0 : s.shadows, `${q}: ${q === 'low' ? 'be šešėlių ir taškinių šviesų' : 'šešėliai įjungti'}`, JSON.stringify({ shadows: s.shadows, pt: s.ptVisible }));
     chk(s.calls > 0 && s.calls <= 90, `${q}: piešimo kvietimai akių aukštyje ≤ 90`, `${s.calls} kvietimų, ${s.tris} trikampių`);
   }
   chk(st.low.grass.tris < st.med.grass.tris && st.med.grass.tris < st.high.grass.tris, 'žolės kiekis: Žema < Vidutinė < Aukšta', [st.low.grass.tris, st.med.grass.tris, st.high.grass.tris].join(' < '));
@@ -80,6 +82,21 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     return { aut, win, sum: { grass: v._glGrass.visible, leaves: leaf ? leaf.material[1].visible : null } };
   });
   chk(sez.aut.grass && !sez.win.grass && sez.win.leaves === false && sez.sum.grass && sez.sum.leaves === true, 'sezonas: žiemą tankios žolės ir lapuočių lapų nėra, vasarą – yra', JSON.stringify(sez));
+  // orai: lietus (dalelės Vid., šlapumas), žiema (sniegas ant stogų ir žemės), Žema – be dalelių; grąžinama giedra
+  const wx = await pg.evaluate(async () => {
+    const v = N.App.v3, raf = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), cnt = (p) => v.root.children.filter((o) => o.userData.part === p).length;
+    v.setQuality('med'); N.GL.weather.set({ sky: 'lietus', snow: false }); v.dirty = true; await raf();
+    const rain = { precip: cnt('gl-precip'), wet: N.GL.dangos.U.uWet.value, ovc: v.sky.material.uniforms.uOvc.value };
+    v.setQuality('low'); await raf(); const rainLow = { precip: cnt('gl-precip') };
+    v.setQuality('med'); N.GL.weather.set({ sky: 'debesuota', snow: true }); v.dirty = true; await raf();
+    const snow = { snow: cnt('gl-snow'), lawn: N.GL.grass.UNI.uSnow.value, trees: N.GL.trees.SUN.uSnow.value, grass: v._glGrass ? v._glGrass.visible : null };
+    N.GL.weather.set({ sky: 'giedra', snow: false }); v.dirty = true; await raf();
+    const back = { precip: cnt('gl-precip'), snow: cnt('gl-snow'), wet: N.GL.dangos.U.uWet.value, ovc: v.sky.material.uniforms.uOvc.value };
+    return { rain, rainLow, snow, back };
+  });
+  chk(wx.rain.precip === 1 && wx.rain.wet === 1 && wx.rain.ovc === 1 && wx.rainLow.precip === 0, 'orai: lietus – dalelės (Vid.), šlapios dangos, pilkas dangus; Žema – be dalelių', JSON.stringify(wx.rain) + JSON.stringify(wx.rainLow));
+  chk(wx.snow.snow >= 4 && wx.snow.lawn === 1 && wx.snow.trees === 1 && wx.snow.grass === false, 'orai: žiema – sniegas ant stogų ir žemės, balta veja, sniegas medžiuose, be tankios žolės', JSON.stringify(wx.snow));
+  chk(wx.back.precip === 0 && wx.back.snow === 0 && wx.back.wet === 0 && wx.back.ovc === 0, 'orai: grąžinus giedrą – be kritulių, sniego, šlapumo', JSON.stringify(wx.back));
   // išjungimas: p.site.env = false – kaimynų ir gatvės detalių nėra, klaidų nėra
   const off = await pg.evaluate(async () => { const A = N.App; A.p.site.env = false; A.commit(); await new Promise((r) => setTimeout(r, 400)); const n = A.v3.root.children.filter((o) => o.userData.part === 'gl-cars' || (o.userData.part === 'env-neighbors')).length; A.p.site.env = true; A.commit(); await new Promise((r) => setTimeout(r, 400)); return n; });
   chk(off === 0, 'p.site.env=false: kaimynų ir automobilių nėra');

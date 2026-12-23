@@ -65,9 +65,24 @@
   function flatBlock(R, target) {
     const ph = RG.parapetH(R);
     let h = `<h2 style="margin-top:10px">Parapetas</h2>${chips(PARAPETS.map((v) => [v, v ? v + ' cm' : 'Be parapeto']), ph, 'rpar', ` data-rt="${target}"`)}`;
+    h += `<label class="f">Parapeto aukštis, cm (tikslus)<input id="f-rparap" type="number" min="0" max="120" step="5" data-act="parapet" data-rt="${target}" value="${ph}"></label>`;
     h += `<h2 style="margin-top:8px">Nuolydis ${RG.FALL_PCT} % ir įlajos</h2>${chips(FALLS, R.fall && R.fall !== 'auto' ? R.fall : 'auto', 'rfall', ` data-rt="${target}"`)}`;
     h += `<p class="mu">Vidinės įlajos su šildymu, skaičius – pagal plotą (1 įlaja ~150 m²), ir avarinis persipylimas per parapetą. ${ph ? 'Parapetas uždengiamas skarda.' : 'Be parapeto – stogo kraštas su lašų skarda.'}</p>`;
     return h;
+  }
+
+  /** Galų forma vienu paspaudimu: visi galiniai kraštai – frontonai / pusvalmiai / šlaitai (valmas). Pagal kraštų režimus (RG.setEdge). */
+  function endsBlock(p, id) {
+    const rec = roofRec(p, id), E = rec ? (rec.edges || []).filter((e) => e.isEnd) : [];
+    if (!E.length) return '';
+    const modes = E.map((e) => e.mode), cur = modes.every((x) => x === modes[0]) ? modes[0] : '';
+    return `<h2 style="margin-top:10px">Galų forma</h2>${chips([['gable', 'Frontonai'], ['half', 'Pusvalmiai (nupjauti frontonai)'], ['slope', 'Valmas (šlaitai)']], cur, 'rends', ` data-rt="${id}"`)}`;
+  }
+  function setEnds(app, id, mode) {
+    const p = app.p, R = id === 'main' ? p.roof : (p.roofs || []).find((r) => r.id === id), rec = roofRec(p, id);
+    if (!R || !rec) return;
+    (rec.edges || []).filter((e) => e.isEnd).forEach((e) => RG.setEdge(R, e, mode === (e.def || 'gable') && !e.set ? null : { mode }));
+    app.commit();
   }
 
   /* ---------- Skydeliai ---------- */
@@ -80,9 +95,14 @@
       h += R.type === 'barn' ? `<p class="mu" style="margin-top:8px">Barnhouse: galuose visada frontonai ir be karnizų (todėl valmų nėra). Spustelėję šoninį kraštą plane galite nustatyti jo nuolydį – nesimetriškas barnhouse.</p>`
         : `<p class="mu" style="margin-top:8px">Spustelėkite stogo kraštą plane: šlaitas, frontonas ar pusvalmis, kiekvienam kraštui – savas nuolydis.</p>`;
       if (n) h += `<div class="row"><button class="btn" data-reall="1">Atstatyti visus kraštus (${n})</button></div>`;
+      if (R.type === 'shed') h += `<h2 style="margin-top:10px">Šlaitas žemėja</h2>${chips([['auto', 'Automatiškai'], ['N', 'Į viršų plane'], ['E', 'Į dešinę'], ['S', 'Į apačią'], ['W', 'Į kairę']], R.dir || 'auto', 'rmdir')}`;
+      if (R.type === 'gable' || R.type === 'barn') h += `<h2 style="margin-top:10px">Frontonų stiklinimas</h2>${chips([['0', 'Be stiklinimo'], ['1', 'Stiklinti frontonai']], (p.exterior || {}).gableGlass ? '1' : '0', 'rgg')}`;
+      if (R.type === 'gable' || R.type === 'hip') h += `<h2 style="margin-top:10px">Kraigo kryptis</h2><div class="chips">${[['auto', 'Automatiškai'], ['along', 'Išilgai (ilgesnės pusės)'], ['across', 'Skersai (pasukta 90°)']].map(([k, n]) => `<button class="chip${(R.ridge || 'auto') === k ? ' on' : ''}" data-act="ridge-dir" data-id="${k}">${esc(n)}</button>`).join('')}</div>`;
+      if (R.type === 'gable') h += endsBlock(p, 'main');
       h += qSummary(qOf(p, 'main'));
       h += structBlock(app);
     } else if (m.main && m.main.legacy) {
+      if (R.type === 'mansard') { const MS = R.mansard || {}; h += `<h2 style="margin-top:10px">Mansardos šlaitai</h2><div class="g2"><label class="f">Apatinis nuolydis, °<input id="f-mlow" type="number" min="55" max="82" step="1" data-act="mansard-low" value="${MS.low || 72}"></label><label class="f">Viršutinis nuolydis, °<input id="f-mup" type="number" min="8" max="40" step="1" data-act="mansard-up" value="${MS.up || 18}"></label></div><label class="f">Apatinio šlaito aukštis, cm (0 – automatiškai)<input id="f-mh1" type="number" min="0" max="400" step="10" data-act="mansard-h1" value="${MS.h1 || 0}"></label>`; }
       h += `<div class="note" style="margin-top:8px">${esc(LEGACY_WHY[R.type] || 'Šiam stogo tipui kraštų atskirai keisti negalima.')}</div>`;
     } else if (m.main && m.main.flat) {
       h += flatBlock(R, 'main') + qSummary(qOf(p, 'main'));
@@ -147,6 +167,8 @@
     const t = RG.PART_TYPES[R.type] ? R.type : 'flat';
     let h = `<div><h2>Atskiras stogas</h2><p class="mu">${esc(RG.partLabel(p, R))}${lvl ? ' · ' + esc(lvl) : ''}</p>`;
     h += `<h2 style="margin-top:10px">Tipas</h2>${chips(Object.entries(RG.PART_TYPES), t, 'rptype')}`;
+    if (t === 'gable') h += endsBlock(p, R.id);
+    if (t === 'gable' || t === 'hip') h += `<h2 style="margin-top:10px">Kraigo kryptis</h2><div class="chips">${[['auto', 'Automatiškai'], ['along', 'Išilgai'], ['across', 'Skersai']].map(([k, n]) => `<button class="chip${(R.ridge || 'auto') === k ? ' on' : ''}" data-act="ridge-dir" data-id="${k}" data-rt="${esc(R.id)}">${esc(n)}</button>`).join('')}</div>`;
     if (t !== 'flat') {
       // T63: rodomas geometrijos nuolydis (tos pačios tipo ribos kaip pagrindiniam stogui – RG.PITCH_RANGE)
       const pr = RG.pitchRange(t, true), pitch = Math.round(RG.effPitch(Object.assign({}, R, { type: t }), true)), ov = R.overhang != null ? +R.overhang : 30;
@@ -154,11 +176,13 @@
       const cm = RG.pitchWarn ? RG.pitchWarn(R, p) : null; // T62: visi šio stogo šlaitai (ir savo nuolydžio kraštinės)
       if (cm) h += `<div class="warn">Per mažas nuolydis dangai „${esc(cm.name)}“: reikia ne mažiau kaip ${cm.min}°, ${cm.all > 1 && cm.n < cm.all ? `${cm.n} iš ${cm.all} šlaitų – ${cm.pitch}°` : `dabar ${cm.pitch}°`}. Toks stogas gali pratekėti${cm.verify ? ' (riba: prielaida – tikslinama)' : ''}.</div>`;
       if (t === 'shed') h += `<h2 style="margin-top:8px">Šlaitas žemėja</h2>${chips([['auto', 'Nuo namo'], ['N', 'Į viršų plane'], ['E', 'Į dešinę'], ['S', 'Į apačią'], ['W', 'Į kairę']], R.dir || 'auto', 'rpdir')}`;
+      h += `<div class="g2"><label class="f">Kraigas žemesnis už įprastą, cm<input id="f-rpdrop" type="number" min="0" max="300" step="10" data-act="ridge-drop" value="${R.ridgeDrop || 0}"></label><label class="f">Frontono iškyša, cm<input id="f-rprake" type="number" min="0" max="120" step="5" value="${R.ovRake != null ? R.ovRake : ''}" placeholder="kaip karnizo"></label></div>`;
       h += `<p class="mu">Kraštus galima keisti plane taip pat kaip pagrindinio stogo.</p>`;
     } else {
       h += `<h2 style="margin-top:8px">Danga</h2>${chips(Object.entries(RG.FINISHES), R.finish || 'membrane', 'rpfin')}`;
       h += flatBlock(R, R.id);
     }
+    h += `<label class="f">Stogo / karnizo aukštis (pakeltas virš aukšto viršaus), cm<input id="f-rpraise" type="number" min="-100" max="300" step="5" data-act="roof-raise" value="${R.raise || 0}"></label>`;
     h += `<div class="row"><button class="btn" data-rprooms="1">Keisti patalpas</button><button class="btn danger" data-rpdel="1">Pašalinti</button></div></div>`;
     h += `<div><h2>Kiekiai</h2>${qSummary(qOf(p, R.id))}<p class="mu">Sandūra su aukštesne siena uždengiama apskarda; slėniai – kur stogai susikerta.</p></div>`;
     return h;
@@ -167,7 +191,7 @@
   /* Patalpų pasirinkimo langas atskiram stogui. */
   function eligibleRooms(p) {
     const top = N.topLevel(p);
-    return p.rooms.filter((r) => r.level >= 0 && !N.isOutdoor(r) && r.pts && r.pts.length >= 3 && (r.level === top || N.coverRects([r.pts], N.levelPolys(p, r.level + 1)).length));
+    return p.rooms.filter((r) => r.level >= 0 && (!N.isOutdoor(r) || r.type === 'terrace') && r.pts && r.pts.length >= 3 && (r.level === top || N.coverRects([r.pts], N.levelPolys(p, r.level + 1)).length));
   }
   A.roofPartDialog = function (R) {
     const p = this.p;
@@ -246,7 +270,8 @@
     if (KINDS[this.plan.tool] || this.plan.tool === 'roofwin' || this.plan.tool === 'epoint') return h;
     try {
       const x = roofExtra(this);
-      const i = h.indexOf('<h2 style="margin-top:14px">Danga</h2>');
+      let i = h.indexOf('<h2 style="margin-top:14px">Danga</h2>');
+      if (i < 0) i = h.indexOf('<h2 style="margin-top:14px">Atviros žemesnių aukštų dalys'); // X (Aruodas): žymeklio „Danga“ skydelyje nebėra – priedai (kraigo kryptis, galai, kraštai) dedami prieš „Atviros žemesnių aukštų dalys“
       if (x && i > 0) h = h.slice(0, i) + x + h.slice(i);
       const j = h.indexOf('<div><h2>Fasadas</h2>');
       const pb = partsBlock(this);
@@ -296,12 +321,16 @@
       if (this.locked) return this.lockedToast();
       this.p.roof.rafterStep = +d.rstep; return this.commit();
     }
-    const mine = d.remode || d.rereset || d.rerot || d.reall || d.rpar != null || d.rfall || d.rpadd || d.rpsel || d.rptype || d.rpdir || d.rpfin || d.rprooms || d.rpdel;
+    if (b && b.dataset.act === 'ridge-dir') { if (this.locked) return this.lockedToast(); const r0 = N.Isore && N.Isore.roofs && N.Isore.roofs.setRidge ? N.Isore.roofs.setRidge(this.p, N.Isore.roofs.ridgeTarget ? N.Isore.roofs.ridgeTarget(this.p, b.dataset.id, b.dataset.rt || 'main') : b.dataset.id, b.dataset.rt || 'main') : null; if (r0 && !r0.ok) return this.toast(r0.why); return this.commit(); }
+    const mine = d.rgg != null || d.rmdir || d.rends || d.remode || d.rereset || d.rerot || d.reall || d.rpar != null || d.rfall || d.rpadd || d.rpsel || d.rptype || d.rpdir || d.rpfin || d.rprooms || d.rpdel;
     if (!mine) return orig.call(this, e);
     const p = this.p;
     if (d.rpsel) return this.select({ kind: 'roofpart', id: d.rpsel });
     if (this.locked) return this.lockedToast();
     if (d.rpadd) return this.roofPartDialog(null);
+    if (d.rgg != null) { p.exterior = p.exterior || {}; if (d.rgg === '1') p.exterior.gableGlass = true; else delete p.exterior.gableGlass; return this.commit(); }
+    if (d.rmdir) { if (d.rmdir === 'auto') delete p.roof.dir; else p.roof.dir = d.rmdir; return this.commit(); }
+    if (d.rends) return setEnds(this, d.rt || 'main', d.rends);
     if (d.reall) { p.roof.edges = []; return this.commit(); }
     if (d.rpar != null || d.rfall) {
       const R = d.rt === 'main' ? p.roof : (p.roofs || []).find((r) => r.id === d.rt);
@@ -322,7 +351,10 @@
   });
   wrap(A, 'panelInput', function (orig, e, live) {
     const el = e.target, id = el.id;
-    if (id !== 'f-repitch' && id !== 'f-rppitch' && id !== 'f-rpov') return orig.call(this, e, live);
+    if (id === 'f-rww') { const I0 = N.Isore && N.Isore.windows, nid = I0 && I0.ensurePreset ? I0.ensurePreset(this.curRwPreset(), +el.value) : null; if (nid) { this.rwPreset = nid; this.renderPanel(); this.plan.render(); } return; }
+    if (id === 'f-mlow' || id === 'f-mup' || id === 'f-mh1') { if (this.locked) return this.lockedToast(); const v0 = +el.value, MS = (this.p.roof.mansard = this.p.roof.mansard || {}); if (id === 'f-mlow') MS.low = Math.max(55, Math.min(82, v0 || 72)); else if (id === 'f-mup') MS.up = Math.max(8, Math.min(40, v0 || 18)); else { if (v0 > 0) MS.h1 = Math.min(400, v0); else delete MS.h1; } return live ? this.changedQuiet(true) : this.commit(); }
+    if (id === 'f-rparap') { if (this.locked) return this.lockedToast(); const R0 = el.dataset.rt === 'main' ? this.p.roof : (this.p.roofs || []).find((r) => r.id === el.dataset.rt); if (R0) R0.parapet = Math.max(0, Math.min(120, +el.value || 0)); return live ? this.changedQuiet(true) : this.commit(); }
+    if (id !== 'f-repitch' && id !== 'f-rppitch' && id !== 'f-rpov' && id !== 'f-rpdrop' && id !== 'f-rprake' && id !== 'f-rpraise') return orig.call(this, e, live);
     if (this.locked) return this.lockedToast();
     const v = +el.value;
     if (id === 'f-repitch') {
@@ -334,6 +366,9 @@
       const R = this.selObj();
       if (!R) return;
       if (id === 'f-rppitch') { R.pitch = v; const o = document.getElementById('rpp'); if (o) o.textContent = v + '°'; }
+      else if (id === 'f-rpdrop') { if (v > 0) R.ridgeDrop = Math.min(300, v); else delete R.ridgeDrop; }
+      else if (id === 'f-rprake') { if (el.value === '') delete R.ovRake; else R.ovRake = Math.max(0, Math.min(120, v)); }
+      else if (id === 'f-rpraise') { if (v) R.raise = Math.max(-100, Math.min(300, v)); else delete R.raise; }
       else { R.overhang = v; const o = document.getElementById('rpo'); if (o) o.textContent = v + ' cm'; }
     }
     this.plan.renderSoon();

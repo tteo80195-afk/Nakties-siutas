@@ -20,7 +20,8 @@ srv.listen(0, async () => {
   await pg.waitForTimeout(1500);
   const r = await pg.evaluate((EXPECT) => {
     const S = new Map(window.SHEET_PRICES.map((x) => [x.id, x]));
-    const items = Object.values(N.ITEMS).filter((it) => it.price && S.has(it.price));
+    const REV = new Set((N.PRICE_REV && N.PRICE_REV.rows || []).map((x) => x.id)); // K: kodai su rinkos šaltiniu (prices.js PRICE_REV, pvz. INZ-02 šilumos siurblys 6 000 + 2 500) – sąmoningai ne lentelės kaina
+    const items = Object.values(N.ITEMS).filter((it) => it.price && S.has(it.price) && !REV.has(it.price));
     const bad = [];
     items.forEach((it) => {
       const s = S.get(it.price), P = N.PRICES[it.price];

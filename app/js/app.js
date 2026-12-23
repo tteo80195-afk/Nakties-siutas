@@ -656,7 +656,7 @@
       }
       const type = outdoor ? this.zoneType : this.roomType === 'auto' || !N.ROOM_TYPES[this.roomType] ? this.guessRoomType(pts, this.level) : this.roomType;
       const T = N.ROOM_TYPES[type];
-      const level = outdoor ? 0 : this.level;
+      const level = outdoor && !(this.level > 0 && /^(terrace|balcony)$/.test(type)) ? 0 : this.level; // Aruodas (06, 07): terasa ant garažo / 1 a. stogo – viršutiniame aukšte
       const r = { id: N.uid('r'), level, type, name: this.uniqueName(T.name, level), pts: pts.map((v) => [Math.round(v[0]), Math.round(v[1])]) };
       if (T.wet) r.tile = { mat: 'tile-white-big', h: type === 'wc' ? 120 : 'full' };
       if (pts.shape) r.shape = pts.shape; // P: forma (apvalus kambarys, erkeris… – p-architektura-formos.js; stogui – N.Apsaugos enforceRoof)
@@ -721,6 +721,19 @@
         o = { id: N.uid('o'), level: this.level, kind, x: c[0], y: c[1], w: pr.w, h: pr.h, sill: pr.sill, style: pr.style, frame: 'pvc' };
         // SCN-01 (agentas B2): numatytasis langas padidinamas iki kambario šviesos poreikio (1:8), kol naudotojas pats nepasirinko dydžio
         if (!this.winPicked && N.Norms && N.Norms.fitWindow) N.Norms.fitWindow(this.p, o, wall);
+        { // Aruodas (veranda): langas neužlipa ant tos pačios sienos angų ir sienos galų – plotis sumažinamas iki laisvos vietos aplink spustelėtą tašką
+          const t = (c[0] - wall.a[0]) * u[0] + (c[1] - wall.a[1]) * u[1];
+          let lo = 0, hi = L;
+          this.p.openings.forEach((q) => {
+            if (q.level !== this.level) return;
+            const qt = (q.x - wall.a[0]) * u[0] + (q.y - wall.a[1]) * u[1], qd = Math.abs((q.x - wall.a[0]) * n[0] + (q.y - wall.a[1]) * n[1]);
+            if (qd > 3 || qt < -1 || qt > L + 1) return;
+            const qw = (q.w || 90) / 2 + 5;
+            if (qt < t) lo = Math.max(lo, qt + qw); else hi = Math.min(hi, qt - qw);
+          });
+          const maxW = Math.floor((2 * Math.min(t - lo, hi - t) - 10) / 5) * 5;
+          if (maxW >= 30 && o.w > maxW) o.w = Math.max(maxW, Math.min(pr.w, maxW));
+        }
         if (!wall.ext) this.toast('Langas įdėtas į vidinę sieną. Paprastai langai būna išorinėse sienose.');
       } else {
         let t = this.doorType;
@@ -1077,7 +1090,8 @@
       const gross = LA.gross; // T32: statybinis plotas
       const est = this.est();
       let h = `<div><h2>${esc(N.levelName(this.level))}</h2><div class="kpi">${net < 0.05 && gar > 0.05 ? '' : `<div class="hi"><b>${f1(net)} m²</b><span>naudingasis plotas</span></div>`}${gar > 0.05 ? `<div${net < 0.05 ? ' class="hi"' : ''} title="Garažas įskaičiuotas į namo kainą ir sąmatą, bet ne į naudingąjį plotą"><b>${f1(gar)} m²</b><span>garažas (negyvenamoji) – kaina sąmatoje</span></div>` : ''}<div><b>${rooms.length}</b><span>patalpos</span></div></div>`;
-      h += `<div class="g2"><label class="f">Lubų aukštis, cm<input id="f-lh" type="number" min="200" max="450" step="5" value="${L.height}"></label><label class="f">Perdangos storis, cm<input id="f-ls" type="number" min="15" max="60" step="5" value="${L.slab}"></label></div>`;
+      if (L.idx !== 0) h += `<label class="f" title="Pusaukščiai (split-level), cokolinis aukštas: šio aukšto (ir aukštesnių) grindys pakeliamos (+) ar nuleidžiamos (−) tiek cm. Laiptai į šį aukštą tampa atitinkamai trumpesni.">Aukšto grindų poslinkis, cm (pusaukščiai)<input id="f-ldz" type="number" min="-300" max="300" step="5" value="${+L.dz || 0}"></label>`;
+      h += `<div class="g2"><label class="f">Lubų aukštis, cm<input id="f-lh" type="number" min="200" max="700" step="5" value="${L.height}"></label><label class="f">Perdangos storis, cm<input id="f-ls" type="number" min="15" max="60" step="5" value="${L.slab}"></label></div>`;
       if (N.Attic) h += N.Attic.ui.levelBlock(this, L); // pastogė: pusaukštė sienelė, nuožulnios lubos
       if (N.Span && N.Span.ceilPanelHTML) h += N.Span.ceilPanelHTML(this, this.level); // T77: lubų tipas (g/b plokštė | medinės sijos)
       h += `<p class="mu">Aukšto statybinis plotas (pagal išorinį sienų kontūrą) ${f1(gross)} m², plotas pagal sienų ašis ${f1(LA.axis)} m². Viso namo naudingasis plotas ${f1(est.net)} m²${est.garage > 0.05 ? ` (be garažo ${f1(est.garage)} m²)` : ''}.</p></div>`;
@@ -1272,7 +1286,7 @@
       let h = `<div><h2>${out ? 'Lauko zona' : 'Patalpa'}</h2><label class="f">Pavadinimas<input id="f-name" type="text" value="${esc(r.name || '')}"></label>${rtag ? `<p class="rtag" data-rtag>${esc(N.roomLabel(r, p))}</p>` : ''}
         <div class="kpi" style="margin-top:10px"><div class="hi"><b>${f1(net)} m²</b><span>${out ? 'plotas' : 'naudingasis plotas'}</span></div>${!out && floorA - net > 0.05 ? `<div title="Grindys įrengiamos visame plote; dalis žemiau 1,6 m į plotą neįskaičiuojama (STR 2.02.01:2004 4.24 p.)"><b>${f1(floorA)} m²</b><span>grindų plotas (su dalimi žemiau 1,6 m)</span></div>` : ''}<div><b>${f1(bb.w / 100)}×${f1(bb.h / 100)}</b><span>m (pagal sienų ašis)</span></div></div>
         ${this.rectRoom(r) && !this.locked ? `<div class="g2" style="margin-top:10px"><label class="f">Plotis, m<input id="f-rw" type="text" inputmode="decimal" value="${N.fmtM(bb.w)}"></label><label class="f">Ilgis, m<input id="f-rh" type="text" inputmode="decimal" value="${N.fmtM(bb.h)}"></label></div>${this.fieldNote && this.fieldNote.room === r.id ? `<p class="fnote" role="status" data-fnote="${this.fieldNote.id}">${esc(this.fieldNote.msg)}<button class="x" data-act="fnote-x" title="Uždaryti" aria-label="Uždaryti">✕</button></p>` : ''}<p class="mu">Keičiama dešinė arba apatinė siena; gretimi kambariai prisitaiko.</p>` : ''}
-        ${!out && !(N.isSpace && N.isSpace(r)) ? `<label class="f builder-only" style="margin-top:8px" title="Neprivaloma: žemesnės lubos šioje patalpoje. Aukštesnėms – viršutiniame aukšte virš patalpos nubraižykite „Tuštumą (antresolę)“.">Lubų aukštis, cm<input id="f-ceilh" type="number" min="200" max="${(N.getLevel(this.p, r.level) || {}).height || 280}" placeholder="${(N.getLevel(this.p, r.level) || {}).height || 280} (kaip aukšto)" value="${+r.ceilH > 0 ? +r.ceilH : ''}"></label>` : ''}
+        ${!out && !(N.isSpace && N.isSpace(r)) ? `<label class="f" style="margin-top:8px" title="Neprivaloma: žemesnės lubos šioje patalpoje. Aukštesnėms – viršutiniame aukšte virš patalpos nubraižykite „Tuštumą (antresolę)“.">Lubų aukštis, cm<input id="f-ceilh" type="number" min="200" max="${(N.getLevel(this.p, r.level) || {}).height || 280}" placeholder="${(N.getLevel(this.p, r.level) || {}).height || 280} (kaip aukšto)" value="${+r.ceilH > 0 ? +r.ceilH : ''}"></label>` : ''}
         <div class="types">${order.map((k) => `<button class="ty${r.type === k ? ' on' : ''}" data-settype="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${k === 'hall' ? 'Prieškambaris / holas' : N.ROOM_TYPES[k].name}</button>`).join('')}</div></div>`; // P5: šablonų „Holas“ – tas pats tipas
       if (N.Norms && !out) h += N.Norms.ui.roomInfo(this, r); // šviesa, langų kryptys, aukštis po šlaitu
       if (N.Span && N.Span.roomPanelHTML && !out) h += N.Span.roomPanelHTML(this, r); // V2-E5: perdangos plokščių kryptis
@@ -1318,7 +1332,7 @@
       h += `<div><h2>Tipas</h2><div class="chips">${Object.entries(N.WIN_STYLES).map(([k, v]) => `<button class="chip${o.style === k ? ' on' : ''}" data-wstyle="${k}">${v.name}</button>`).join('')}</div></div>`;
       h += `<div><h2>Rėmas</h2><div class="chips">${Object.entries(N.WIN_FRAMES).map(([k, v]) => `<button class="chip${o.frame === k ? ' on' : ''}" data-wframe="${k}">${v.name}</button>`).join('')}</div>
         <div class="cols">${N.FRAME_COLORS.map(([c, n]) => `<button class="col${(o.color || this.p.exterior.frame) === c ? ' on' : ''}" style="background:${c}" title="${n}" data-wcolor="${c}"></button>`).join('')}</div></div>`;
-      h += `<div><h2>Matmenys</h2><div class="g3"><label class="f">Plotis<input id="f-ow" type="number" min="30" max="${N.WIN_MAX.w}" step="5" value="${o.w}"></label><label class="f">Aukštis<input id="f-oh" type="number" min="30" max="${N.WIN_MAX.h}" step="5" value="${o.h}"></label><label class="f">Palangė<input id="f-os" type="number" min="0" max="250" step="5" value="${o.sill}"></label></div>
+      h += `<div><h2>Matmenys</h2><div class="g3"><label class="f">Plotis<input id="f-ow" type="number" min="30" max="${N.winMaxW ? N.winMaxW(o) : N.WIN_MAX.w}" step="5" value="${o.w}"></label><label class="f">Aukštis<input id="f-oh" type="number" min="30" max="${N.WIN_MAX.h}" step="5" value="${o.h}"></label><label class="f">Palangė<input id="f-os" type="number" min="0" max="250" step="5" value="${o.sill}"></label></div>
         <div class="chips">${N.WIN_PRESETS.map((pr, i) => `<button class="chip" data-wpre="${i}">${pr.name}</button>`).join('')}</div>
         <p class="mu">${N.t ? N.t('Didžiausias lango dydis {w} × {h} m.', { w: N.WIN_MAX.w / 100, h: N.WIN_MAX.h / 100 }) : 'Didžiausias lango dydis ' + N.WIN_MAX.w / 100 + ' × ' + N.WIN_MAX.h / 100 + ' m.'}</p>${sizes.size > 5 ? `<div class="warn">Name ${sizes.size} skirtingų dydžių langai. Rekomenduojama ne daugiau kaip 5 tipų langų angos.</div>` : ''}</div>`;
       if (N.Attic) h += N.Attic.ui.windowNote(this, o); // langas virš pastogės sienelės
@@ -2609,14 +2623,19 @@
         return this.commit();
       }
       if (id === 'f-name' && o) { o.name = el.value; this.p._rev++; this.plan.render(); if (!live) this.commit(); return; }
-      if (id === 'f-lh') { N.getLevel(p, this.level).height = N.clamp(v, 200, 450); return this.commit(); }
+      if (id === 'f-ldz') { const Lv = N.getLevel(p, this.level), lo = N.getLevel(p, this.level - 1), up = N.getLevel(p, this.level + 1); let dz = Math.round(isFinite(v) ? v : 0);
+        // pusaukščiai: aukštas negali „nusileisti“ žemiau už žemesnį aukštą (≥ 50 cm aukščiau jo grindų), rūsys – ne aukščiau už 1 a. (−50)
+        if (Lv.idx > 0 && lo) { const base = N.levelZ(p, Lv.idx) - (+Lv.dz || 0), minZ = N.levelZ(p, lo.idx) + 50; dz = Math.max(dz, minZ - base); }
+        if (Lv.idx < 0) { const base = N.levelZ(p, Lv.idx) - (+Lv.dz || 0), maxZ = (up ? N.levelZ(p, up.idx) : 0) - 50; dz = Math.min(dz, maxZ - base); }
+        dz = N.clamp(dz, -300, 300); if (dz) Lv.dz = dz; else delete Lv.dz; return this.commit(); }
+      if (id === 'f-lh') { N.getLevel(p, this.level).height = N.clamp(v, 200, 700); return this.commit(); } // Aruodas (12, 17): aukšta svetainė vieno aukšto name – aukštas iki 7 m, kitų patalpų lubos žemesnės (lubų aukštis patalpai)
       if (id === 'f-ls') { N.getLevel(p, this.level).slab = N.clamp(v, 15, 60); return this.commit(); }
       if (id === 'f-wt' && o) { o.t = +v; return this.commit(); }
       if (id === 'f-supprod' && N.Span) return N.Span.setProduct(this, v); // V2-E5: sijos / kolonos profilis
       if (id === 'f-ceiltype' && N.Span) return N.Span.setCeil(this, v); // T77: viršutinio aukšto lubų tipas
       if (id === 'f-slabdir' && o && this.sel.kind === 'room') { if (v === 'x' || v === 'y') o.slabDir = v; else delete o.slabDir; return this.commit(); } // V2-E5: plokščių kryptis
       if (id === 'f-railh' && o) { o.rail = Object.assign({}, o.rail, { h: N.clamp(Math.round(v), 70, 120) }); return this.commit(); }
-      if (id === 'f-ow' && o) { o.w = N.clamp(v, 30, o.kind === 'window' ? N.WIN_MAX.w : 600); return this.commit(); }
+      if (id === 'f-ow' && o) { o.w = N.clamp(v, 30, o.kind === 'window' ? (N.winMaxW ? N.winMaxW(o) : N.WIN_MAX.w) : 600); return this.commit(); }
       if (id === 'f-oh' && o) { o.h = N.clamp(v, 30, o.kind === 'window' ? N.WIN_MAX.h : 300); return this.commit(); }
       if (id === 'f-os' && o) { o.sill = N.clamp(v, 0, 250); return this.commit(); }
       if (id === 'f-iw' && o) { o.w = v; delete o.size; return this.commit(); }

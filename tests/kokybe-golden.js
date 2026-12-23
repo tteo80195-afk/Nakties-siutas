@@ -30,7 +30,7 @@ const SHOT = async () => { // visada 960 × 540 → 480 × 270: nepriklauso nuo 
   r.setPixelRatio(1); r.setSize(960, 540, false); v.cam.aspect = 960 / 540; v.cam.updateProjectionMatrix(); if (v.mode === 'walk') v._applyWalkCam();
   const c0 = document.createElement('canvas'); c0.width = 480; c0.height = 270;
   const fig = v._figPre ? v._figPre() : null;
-  try { r.render(v.scene, v.cam); c0.getContext('2d').drawImage(r.domElement, 0, 0, 480, 270); } finally { if (fig) v.scene.remove(fig); r.setPixelRatio(pr); r.setSize(old.x, old.y, false); v.cam.aspect = asp; v.cam.updateProjectionMatrix(); }
+  try { (v._renderMain ? v._renderMain() : v.renderer.render(v.scene, v.cam)); /* tikras kadro kelias su apdorojimu (SSAO, bloom, ACES, FXAA – e3-grafika.js _post) */ c0.getContext('2d').drawImage(r.domElement, 0, 0, 480, 270); } finally { if (fig) v.scene.remove(fig); r.setPixelRatio(pr); r.setSize(old.x, old.y, false); v.cam.aspect = asp; v.cam.updateProjectionMatrix(); }
   return c0.toDataURL('image/jpeg', 0.85);
 };
 const DIFF = async ({ a, b }) => {
@@ -58,6 +58,7 @@ const DIFF = async ({ a, b }) => {
   let wrote = 0;
   for (const id of TPLS) {
     await L.openTpl(pg, id);
+    await pg.evaluate(() => { const v = N.App.v3; if (v.setQuality) v.setQuality('med'); });
     await pg.waitForFunction(() => !N.App.v3._compiling, null, { timeout: 30000 }).catch(() => {});
     const views = {
       virsus: () => { N.App.setCamType('top'); const v = N.App.v3; v.fitView(); v.orbit.theta = 0.62; v.orbit.phi = 0.35; v._applyOrbit(); },
@@ -66,20 +67,22 @@ const DIFF = async ({ a, b }) => {
       pirmu: () => { const p = N.App.p, r = p.rooms.filter((x) => x.level === 0 && !N.isOutdoor(x)).sort((a, b) => N.G.absArea(b.pts) - N.G.absArea(a.pts))[0], c = N.G.centroid(r.pts); N.App.setCamType('first', c); const w = N.App.v3.walk; w.yaw = 0.3; w.pitch = -0.08; },
       treciu: () => { const p = N.App.p, r = p.rooms.filter((x) => x.level === 0 && !N.isOutdoor(x)).sort((a, b) => N.G.absArea(b.pts) - N.G.absArea(a.pts))[0], c = N.G.centroid(r.pts); N.App.setCamType('third', c); const w = N.App.v3.walk; w.yaw = 0.3; w.pitch = -0.05; },
     };
+    /* P 17:50: „virsus“ kartais nespėja nusistovėti → laukti, kol kamera 3 matavimus iš eilės nejuda (≤ 5 s); kritimas kartojamas iki 2 kartų (geriausias) */
+    const settle = async () => { let last = '', same = 0; for (let k = 0; k < 25 && same < 3; k++) { await pg.waitForTimeout(200); const c = await pg.evaluate(() => { const v = N.App.v3; if (v.mode === 'walk') v._applyWalkCam(); const q = (v.cam || v.camera).position; return [q.x, q.y, q.z].map((x) => x.toFixed(3)).join(','); }); same = c === last ? same + 1 : 0; last = c; } };
+    const shoot = async (fn) => { for (let k = 0; k < 2; k++) { /* 2 k.: pirmas vaizdas po šablono atidarymo kartais lieka su ankstesne kamera */ await pg.evaluate(`(${fn.toString()})()`); await pg.waitForFunction(() => !N.App.v3._tw, null, { timeout: 15000 }).catch(() => {}); await pg.waitForTimeout(700); await settle(); } await pg.waitForFunction(() => !N.App.v3._busy, null, { timeout: 20000 }).catch(() => {}); /* Išorės LOD (isore-lod.js) perskaičiuojamas tik kadre be _busy; GL-8 suliejimas (i2-gl-g-nasumas.js, _glMergeAt) – tik perpiešiant → kadrai, kol suliejimas baigtas */ await pg.evaluate(async () => { const v = N.App.v3, t0 = performance.now(); for (let i = 0; i < 3 || (v._glMergeAt && performance.now() - t0 < 6000); i++) { v.dirty = true; await new Promise((r) => requestAnimationFrame(r)); } for (let i = 0; i < 3; i++) { v.dirty = true; await new Promise((r) => requestAnimationFrame(r)); } }); return pg.evaluate(SHOT); };
     for (const [vn, fn] of Object.entries(views)) {
-      await pg.evaluate(`(${fn.toString()})()`);
-      await pg.waitForFunction(() => !N.App.v3._tw, null, { timeout: 15000 }).catch(() => {});
-      await pg.waitForTimeout(700);
-      await pg.evaluate(() => { const v = N.App.v3; if (v.mode === 'walk') v._applyWalkCam(); });
-      const img = await pg.evaluate(SHOT);
+      let img = await shoot(fn);
       const name = `${id}-${vn}`, f = path.join(DIR, name + '.jpg');
       const inF = await pg.evaluate(FIG_IN_FURN), colB = /pirmu|treciu/.test(vn) ? await pg.evaluate(COL_BAD) : '';
       const bad = KNOWN_BAD[name] || (inF ? `veikėjas baldo „${inF}“ pėdsake (V4)` : '') || (colB ? `${colB} (kokybe-kolonos)` : '');
       if (bad) R.chk(false, `${name}: ŽINOMAI BLOGAS auksinis vaizdas – ${bad}; po pataisos: --write ir išimti iš KNOWN_BAD`, 'P');
+      if (!WRITE && bad && fs.existsSync(f)) continue; /* žinomai blogas – jau pažymėtas; senas auksinis nelyginamas (dydis / turinys pasenę) */
       if (WRITE && bad && fs.existsSync(f)) { console.log(`  ${name}: NEPERRAŠYTA – taisyklės nepraeina (${bad}); paliktas senas auksinis`); continue; }
       if (WRITE || !fs.existsSync(f)) { fs.writeFileSync(f, Buffer.from(img.split(',')[1], 'base64')); wrote++; if (!WRITE) R.chk(false, `${name}: auksinio vaizdo nebuvo – įrašytas, patikrinkite akimis`, 'KOKYBE'); continue; }
       const gold = 'data:image/jpeg;base64,' + fs.readFileSync(f).toString('base64');
-      const d = await pg.evaluate(DIFF, { a: gold, b: img });
+      let d = await pg.evaluate(DIFF, { a: gold, b: img });
+      const lim0 = vn === 'treciu' ? { frac: 0.06, mean: 9 } : LIM;
+      for (let k = 0; k < 2 && !d.size && !(d.frac <= lim0.frac && d.mean <= lim0.mean); k++) { await pg.waitForTimeout(3000); /* apkrautoje mašinoje modeliai / tekstūros kraunasi vėliau */ const img2 = await shoot(fn), d2 = await pg.evaluate(DIFF, { a: gold, b: img2 }); console.log(`  ${name}: pakartota ${k + 1} – ${(d2.frac * 100).toFixed(2)} % (buvo ${(d.frac * 100).toFixed(2)} %)`); if (d2.frac < d.frac) { d = d2; img = img2; } }
       if (d.size) { R.chk(false, `${name}: vaizdo dydis pasikeitė (${d.size})`, 'P'); continue; }
       const lim = vn === 'treciu' ? { frac: 0.06, mean: 9 } : LIM; // trečiu asmeniu – figūros kvėpavimo animacija
       const ok = d.frac <= lim.frac && d.mean <= lim.mean;

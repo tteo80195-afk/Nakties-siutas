@@ -8,8 +8,8 @@
    "stulpeliuNeatitikimas": 0
   },
   "architektura.csv": {
-   "eilutes": 292,
-   "importuota": 292,
+   "eilutes": 499,
+   "importuota": 499,
    "praleista": 0,
    "stulpeliuNeatitikimas": 0
   },
@@ -183,7 +183,7 @@
   }
  },
  "praleista": {},
- "dublikatai": 8,
+ "dublikatai": 43,
  "kategorijos": {
   "langu-priedai": {
    "irasai": 102,
@@ -198,80 +198,116 @@
    ]
   },
   "laiptai": {
-   "irasai": 9,
-   "tikri": 9,
+   "irasai": 43,
+   "tikri": 33,
    "sena": 0,
    "neraKainos": 0,
-   "nepatikrinta": 0,
+   "nepatikrinta": 7,
    "lygiai": [
-    3,
-    3,
-    3
+    11,
+    11,
+    18
    ]
   },
   "laiptu-priedai": {
-   "irasai": 21,
-   "tikri": 1,
+   "irasai": 29,
+   "tikri": 5,
    "sena": 0,
    "neraKainos": 0,
-   "nepatikrinta": 0,
+   "nepatikrinta": 1,
    "lygiai": [
     7,
     6,
-    7
+    9
    ]
   },
   "turekliai": {
-   "irasai": 40,
-   "tikri": 12,
+   "irasai": 38,
+   "tikri": 9,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 11,
    "lygiai": [
-    14,
+    13,
     12,
-    14
+    13
    ]
   },
   "langai": {
    "irasai": 329,
-   "tikri": 178,
+   "tikri": 176,
    "sena": 2,
    "neraKainos": 38,
-   "nepatikrinta": 51,
+   "nepatikrinta": 53,
    "lygiai": [
     98,
     97,
     91
    ]
   },
-  "aplinka": {
-   "irasai": 326,
-   "tikri": 60,
+  "kiemas": {
+   "irasai": 212,
+   "tikri": 53,
    "sena": 0,
-   "neraKainos": 24,
-   "nepatikrinta": 260,
+   "neraKainos": 23,
+   "nepatikrinta": 150,
    "lygiai": [
-    119,
-    79,
-    97
+    66,
+    52,
+    64
+   ]
+  },
+  "stogai": {
+   "irasai": 87,
+   "tikri": 49,
+   "sena": 0,
+   "neraKainos": 1,
+   "nepatikrinta": 35,
+   "lygiai": [
+    28,
+    25,
+    29
+   ]
+  },
+  "fasadai": {
+   "irasai": 68,
+   "tikri": 38,
+   "sena": 0,
+   "neraKainos": 1,
+   "nepatikrinta": 10,
+   "lygiai": [
+    25,
+    17,
+    19
+   ]
+  },
+  "medziagos": {
+   "irasai": 83,
+   "tikri": 10,
+   "sena": 1,
+   "neraKainos": 1,
+   "nepatikrinta": 61,
+   "lygiai": [
+    23,
+    22,
+    30
    ]
   },
   "baldai": {
-   "irasai": 387,
-   "tikri": 319,
+   "irasai": 365,
+   "tikri": 272,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
    "lygiai": [
-    141,
-    120,
-    126
+    134,
+    117,
+    114
    ]
   },
   "vonios": {
    "irasai": 195,
-   "tikri": 90,
+   "tikri": 88,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -283,7 +319,7 @@
   },
   "virtuves-priedai": {
    "irasai": 99,
-   "tikri": 99,
+   "tikri": 95,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -295,7 +331,7 @@
   },
   "dekoras": {
    "irasai": 86,
-   "tikri": 69,
+   "tikri": 62,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -330,15 +366,15 @@
    ]
   },
   "iranga": {
-   "irasai": 238,
-   "tikri": 36,
+   "irasai": 237,
+   "tikri": 34,
    "sena": 0,
    "neraKainos": 1,
    "nepatikrinta": 14,
    "lygiai": [
-    70,
-    74,
-    93
+    69,
+    75,
+    92
    ]
   },
   "lubos": {
@@ -353,40 +389,40 @@
     28
    ]
   },
-  "medziagos": {
-   "irasai": 70,
-   "tikri": 0,
-   "sena": 1,
-   "neraKainos": 1,
-   "nepatikrinta": 61,
-   "lygiai": [
-    18,
-    17,
-    24
-   ]
-  },
-  "stogai": {
-   "irasai": 13,
-   "tikri": 0,
+  "aplinka": {
+   "irasai": 114,
+   "tikri": 4,
    "sena": 0,
    "neraKainos": 1,
-   "nepatikrinta": 13,
+   "nepatikrinta": 110,
    "lygiai": [
-    0,
-    0,
-    0
+    26,
+    37,
+    41
    ]
   },
-  "inzinerija": {
-   "irasai": 206,
+  "sildymas": {
+   "irasai": 85,
    "tikri": 1,
    "sena": 0,
    "neraKainos": 3,
-   "nepatikrinta": 205,
+   "nepatikrinta": 84,
    "lygiai": [
-    65,
-    69,
-    63
+    28,
+    22,
+    29
+   ]
+  },
+  "inzinerija": {
+   "irasai": 121,
+   "tikri": 0,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 121,
+   "lygiai": [
+    36,
+    45,
+    35
    ]
   },
   "vonios-priedai": {
@@ -415,7 +451,7 @@
   },
   "sviestuvai": {
    "irasai": 704,
-   "tikri": 627,
+   "tikri": 505,
    "sena": 0,
    "neraKainos": 71,
    "nepatikrinta": 0,
@@ -427,7 +463,7 @@
   },
   "virtuves": {
    "irasai": 53,
-   "tikri": 20,
+   "tikri": 16,
    "sena": 0,
    "neraKainos": 0,
    "nepatikrinta": 0,
@@ -457,6 +493,7 @@
   "sablonai-07.csv",
   "skelbimai.csv"
  ],
- "idKolizijos": 6,
+ "dublikataiPaGaminiui": 26,
+ "idKolizijos": 12,
  "schemosKlaidos": 0
 }

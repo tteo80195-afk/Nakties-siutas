@@ -1,0 +1,34 @@
+{
+ "dviaukstis-180-low-diena": {
+  "calls": 703,
+  "tris": 298304
+ },
+ "dviaukstis-180-low-vakaras": {
+  "calls": 709,
+  "tris": 298438
+ },
+ "dviaukstis-180-high-diena": {
+  "calls": 737,
+  "tris": 654245
+ },
+ "dviaukstis-180-high-vakaras": {
+  "calls": 743,
+  "tris": 654379
+ },
+ "vila-220-low-diena": {
+  "calls": 720,
+  "tris": 237964
+ },
+ "vila-220-low-vakaras": {
+  "calls": 737,
+  "tris": 257869
+ },
+ "vila-220-high-diena": {
+  "calls": 771,
+  "tris": 615978
+ },
+ "vila-220-high-vakaras": {
+  "calls": 777,
+  "tris": 616128
+ }
+}

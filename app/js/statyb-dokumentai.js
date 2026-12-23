@@ -12,7 +12,7 @@
   const N = (window.N = window.N || {});
   const S = (N.Statyb = N.Statyb || {});
   if (!S.summary) return;
-  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', ','));
+  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', N.Statyb.dc));
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const builder = (p) => !!(S.isBuilder && S.isBuilder(p));
   /** Konstrukcijos dokumentams: viso namo sprendimai ir kiekviena siena su savais sluoksniais (statyb-sienos.js). */
@@ -24,13 +24,26 @@
   const NOTE = 'U pagal STR 2.01.02:2016 (LST EN ISO 6946). Lambda – tipinės projektinės vertės, tikslinamos pagal gaminio deklaraciją. Preliminaru – ne darbo projektas.';
 
   /* ---------- CSV ---------- */
-  const csv = (rows) => '\ufeff' + rows.map((r) => r.map((c) => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(';')).join('\r\n') + '\r\n';
+  const csv = (rows) => '\ufeff' + rows.map((r) => r.map((c) => '"' + String(c == null ? '' : typeof c === 'string' ? N.Statyb.tr(c) : c).replace(/"/g, '""') + '"').join(';')).join('\r\n') + '\r\n';
   function layersCSV(p) {
     const rows = [['Konstrukcija', 'Tipinis sprendimas', 'Nr.', 'Sluoksnis', 'Storis, mm', 'λ, W/(m·K)', 'R, m²·K/W', 'Įskaičiuota į U', 'Pastaba']];
     kinds(p).forEach((k) => {
       k.rows.forEach((r, i) => rows.push([k.name, k.presetName, i + 1, r.name, r.kind === 'mem' ? '' : fn(r.t, r.t % 1 ? 1 : 0), ['mem', 'air', 'vent', 'gr'].includes(r.kind) ? '' : fn(r.lam, 3), r.counted ? fn(r.R, 3) : '', r.counted ? 'taip' : 'ne', (r.main ? 'pagrindinis šiltinimas' : '') + (r.frac ? ` karkaso dalis ${fn(r.frac * 100, 0)} %` : '')]));
       rows.push([k.name, k.presetName, '', 'IŠ VISO', fn(k.t, 0), '', fn(k.R, 3), '', `U = ${fn(k.U, 3)} W/(m²·K)${k.custom ? '; sluoksniai pakeisti rankomis' : ''}${k.near ? '; kaina pagal artimiausią įkainį – tikslinama' : ''}`]);
     });
+    const RS = S.roofStruct ? S.roofStruct(p) : null;
+    if (RS && !RS.flat) {
+      rows.push([]);
+      rows.push(['Stogo konstrukcija', 'Elementas', '', 'Skerspjūvis, mm', 'Kiekis, vnt', 'Ilgis, m', 'Tūris, m³', '', 'Pastaba']);
+      rows.push(['Stogo konstrukcija', 'Gegnės C24', '', RS.sec.name, RS.n, fn(RS.len, 1), fn(RS.m3, 2), '', `kas ${RS.step} cm; ilgiausia ${fn(RS.lenMax, 2)} m; horizontalus tarpatramis iki ${fn(RS.spanMax, 2)} m`]);
+      if (RS.hips.n) rows.push(['Stogo konstrukcija', 'Briaunų gegnės', '', RS.hsec ? RS.hsec.name : '', RS.hips.n, fn(RS.hips.len, 1), fn(RS.hips.m3, 2), '', '']);
+      if (RS.valleys.n) rows.push(['Stogo konstrukcija', 'Slėnių gegnės', '', RS.hsec ? RS.hsec.name : '', RS.valleys.n, fn(RS.valleys.len, 1), fn(RS.valleys.m3, 2), '', '']);
+      rows.push(['Stogo konstrukcija', 'Stogo mediena iš viso', '', '', '', '', fn(RS.m3All, 2), '', 'sąmatoje – STK-01']);
+      rows.push(['Stogo konstrukcija', 'Kontrlotos 25×50', '', '', '', fn(RS.counter, 0), '', '', '']);
+      rows.push(['Stogo konstrukcija', 'Grebėstai', '', '', '', fn(RS.battens, 0), '', '', '']);
+      rows.push(['Stogo konstrukcija', 'Stogo U', '', '', '', '', '', '', `be gegnių įtakos ${fn(RS.uHom, 3)}; su gegnėmis ${fn(RS.uRaf, 3)} W/(m²·K)`]);
+      rows.push(['Stogo konstrukcija', 'Sniego apkrova (prielaida)', '', '', '', '', '', '', `s = ${fn(RS.snow.s, 2)} kN/m² plano (LST EN 1991-1-3; sk = 1,6, μ1 = 0,8 – tikslinti pagal vietovę); preliminaru – reikia konstruktoriaus skaičiavimo`]);
+    }
     rows.push(['', '', '', NOTE.replace(/Lambda/, 'λ')]);
     return csv(rows);
   }
@@ -41,6 +54,20 @@
     rows.push([]);
     rows.push(['Patalpa', 'Aukštas', 'Šildymo kontūrai', 'Kontūrų vamzdis, m', 'Tiekimo taškai', 'Ištraukimo taškai', 'Vandens taškai', 'Rozetės', 'Jungikliai', 'Šviestuvai']);
     M.rooms.forEach((r) => rows.push([r.name, N.levelName ? N.levelName(r.level) : r.level, r.loops, fn(r.loopLen, 0), r.sup, r.ext, r.fix, r.sockets, r.switches, r.lights]));
+    if (M.heatRooms && M.heatRooms.length) {
+      rows.push([]);
+      rows.push(['Šildymo galia pagal patalpas', 'Aukštas', 't vidaus, °C', 'Plotas, m²', 'ΦT, W', 'ΦV, W', 'Φ, W', 'W/m²', 'Grindinio šildymo poreikis, W/m²', 'Galimybė, W/m²', 'Trūksta, W']);
+      M.heatRooms.forEach((r) => rows.push([r.name, N.levelName ? N.levelName(r.level) : r.level, fn(r.ti, 0), fn(r.A, 1), fn(r.PhiT, 0), fn(r.PhiV, 0), fn(r.Phi, 0), fn(r.wm2, 0), r.qNeed != null ? fn(r.qNeed, 0) : '', r.qCap != null ? fn(r.qCap, 0) : '', fn(r.short, 0)]));
+      rows.push(['IŠ VISO', '', `lauke ${fn(M.heatTot.te, 0)} °C`, '', fn(M.heatTot.PhiT, 0), fn(M.heatTot.PhiV, 0), fn(M.heatTot.PhiT + M.heatTot.PhiV, 0), '', `šaltinis ${fn(M.heatTot.size, 0)} kW`]);
+    }
+    if (M.ventRooms && M.ventRooms.length) {
+      rows.push([]);
+      rows.push(['Oro kiekiai pagal patalpas, m³/h', 'Aukštas', 'Plotas, m²', 'Žmonės', 'Taisyklė', 'Norma: tiekti', 'Norma: šalinti', 'Projekte: tiekti', 'Projekte: šalinti']);
+      M.ventRooms.forEach((r) => rows.push([r.name, N.levelName ? N.levelName(r.level) : r.level, fn(r.A, 1), r.pers || '', r.rule || '', r.reqS || '', r.reqE || '', r.desS || '', r.desE || '']));
+      rows.push(['IŠ VISO', '', '', '', `įrenginys ${fn(M.ventTot.unit, 0)} m³/h`, fn(M.ventTot.reqS, 0), fn(M.ventTot.reqE, 0), fn(M.ventTot.S, 0), fn(M.ventTot.E, 0)]);
+    }
+    if (M.pipes && M.pipes.length) { rows.push([]); rows.push(['Vamzdynai ir ortakiai', 'Skersmuo, mm', 'Ilgis, m']); M.pipes.forEach((x) => rows.push([x.sys, x.d, fn(x.m, 1)])); }
+    if (M.board && M.board.list.length) { rows.push([]); rows.push(['Grupė skyde', 'Nr.', 'Patalpos', 'Taškų', 'Įrengta, kW', 'Skaičiuojamoji, kW', 'Automatas', 'Fazė', 'Kabelis', 'Ilgis, m']); M.board.list.forEach((g) => rows.push([g.name, g.n, g.rooms || '', g.pts, fn(g.load, 2), fn(g.dem, 2), g.brk || '', g.phase || '', g.cab || '', fn(g.len, 0)])); }
     rows.push([]);
     rows.push(['Projektavimo pasiūlymas, ne darbo projektas – tikslius skersmenis, galias ir trasas nustato inžinerinių dalių projektuotojai.']);
     return csv(rows);
@@ -112,7 +139,8 @@
   const rgb = (hex) => { const h = (hex || '#999999').replace('#', ''), n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
   function pdfPages(doc, p, lt0) {
     if (!builder(p)) return 0;
-    const lt = (s) => (lt0 || ((x) => x))(String(s).replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/λ/g, 'lambda').replace(/·/g, ' ').replace(/→/g, '->').replace(/–/g, '-').replace(/Σ/g, 'Suma').replace(/[Øø]/g, 'D').replace(/[„“”]/g, '"').replace(/×/g, 'x').replace(/³/g, '3').replace(/[  ]/g, ' '));
+    const asc = (s) => String(s).replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/λ/g, 'lambda').replace(/·/g, ' ').replace(/→/g, '->').replace(/–/g, '-').replace(/Σ/g, 'Suma').replace(/[Øø]/g, 'D').replace(/[„“”]/g, '"').replace(/×/g, 'x').replace(/³/g, '3').replace(/[  ]/g, ' ');
+    const lt = (s) => { s = String(s); let t = N.Statyb.tr(s); if (t === s) t = N.Statyb.tr(asc(s)); return (lt0 || ((x) => x))(asc(t)); }; // EN: verčiama prieš keičiant ženklus į ASCII
     const W = 297, M = 14, ink = () => doc.setTextColor(17, 19, 23), mut = () => doc.setTextColor(93, 101, 115);
     const head = (title, sub) => { doc.addPage(); doc.setFont('helvetica', 'bold'); doc.setFontSize(16); ink(); doc.text(lt(title), M, 16); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); mut(); doc.text(lt(sub), M, 22); };
     let pages = 0;
@@ -206,9 +234,9 @@
       <h3>Sluoksnių lentelė (peržiūra)</h3><table data-docs-prev><thead><tr><th>Konstrukcija</th><th>Sluoksniai (iš vidaus į išorę)</th><th class="n">Storis, cm</th><th class="n">U, W/(m²·K)</th></tr></thead><tbody>${K.map((k) => `<tr><td>${esc(k.name)}<br><span class="mu">${esc(k.presetName)}</span></td><td class="mu">${k.rows.map((r) => esc(r.name) + (r.kind === 'mem' ? '' : ' ' + fn(r.t, r.t % 1 ? 1 : 0) + ' mm')).join(' · ')}</td><td class="n">${fn(k.t / 10, 1)}</td><td class="n">${fn(k.U, 3)}</td></tr>`).join('')}</tbody></table>`;
   }, act(el, app) {
     const a = el.dataset.sx, p = app.p, base = (app.fileBase ? app.fileBase() : (p.name || 'namas')).replace(/\s+/g, ' ');
-    if (a === 'csvL') download(base + ' – konstrukcijų sluoksniai.csv', layersCSV(p), 'text/csv;charset=utf-8');
-    if (a === 'csvM') download(base + ' – inžinerijos kiekiai.csv', mepCSV(p), 'text/csv;charset=utf-8');
-    if (a === 'dxf') download(base + ' – inžinerijos schemos ir sluoksniai.dxf', N.DXF && N.DXF.toBytes ? N.DXF.toBytes(dxf(p)) : dxf(p), 'application/dxf');
+    if (a === 'csvL') download(base + ' – ' + S.tr('konstrukcijų sluoksniai.csv'), layersCSV(p), 'text/csv;charset=utf-8');
+    if (a === 'csvM') download(base + ' – ' + S.tr('inžinerijos kiekiai.csv'), mepCSV(p), 'text/csv;charset=utf-8');
+    if (a === 'dxf') download(base + ' – ' + S.tr('inžinerijos schemos ir sluoksniai.dxf'), N.DXF && N.DXF.toBytes ? N.DXF.toBytes(dxf(p)) : dxf(p), 'application/dxf');
     return null;
   } });
 })();

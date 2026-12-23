@@ -283,7 +283,7 @@
     });
     return h;
   }
-  const FENCE_K = ['fence-panel', 'fence-slat', 'fence-wood'];
+  const FENCE_K = ['fence-panel', 'fence-slat', 'fence-wood', 'fence-masonry']; // X: + mūrinė
 
   /** Lauko šviestuvų tipai: [katalogo id, pavadinimas] – prožektoriai / įsmeigiami / saulės (kainos – iš katalogo ir informatoriaus duomenų). */
   const LIGHT_TYPES = [['lamp-out', 'Pastatomas šviestuvas (stulpelis)'], ['solar-lamp', 'Saulės šviestuvėlis'], ['IK-L-O-02X9FY6', 'Įsmeigiamas prožektorius (GTV Diego, IP65)'], ['IK-L-O-1PHOMAK', 'Sieninis / lubų lauko šviestuvas (GRÖNSPRÖT)']];

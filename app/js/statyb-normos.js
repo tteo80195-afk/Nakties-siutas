@@ -3,13 +3,13 @@
    Čia tik išskleidžiama, IŠ KO būsena gauta: tikrintos reikšmės ir ribos (N.Norms.RULES, areas, roomHeights, siteInfoRows, buildingHeight), o energinei
    klasei – visa skaičiavimo grandinė iš N.Norms.energy (Htr = Σ U·A + tilteliai, Hve, nuostoliai, pritekėjimai, Qh, C1 = QPRn / QNPRn, C2, Kers).
    Paprastoje versijoje nieko nekeičiama – ten lieka vienas paprastas sakinys (norms.js „plain“).
-   API: N.Statyb.norms(p) → [{ i, name, ref, plain, state, label, basis, reason, items[], calc: { title, head[], rows[][], lines[] } | null }]. */
+   API: N.Statyb.norms(p) → [{ i, name, ref, plain, state, stateTxt, form: { f, inp[][] }, advice, basis, reason, items[], calc: { title, head[], rows[][], lines[] } | null }]. */
 (function () {
   const N = (window.N = window.N || {});
   const S = (N.Statyb = N.Statyb || {});
   if (!S.tab) return;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', ','));
+  const fn = (v, d) => (v == null || !isFinite(v) ? '—' : (+v).toFixed(d == null ? 2 : d).replace('.', N.Statyb.dc));
   const vis = (s) => String(s || '').replace(/TODO-patikrinti:?\s*/g, 'prielaida – tikslinama: ');
   const safe = (f, d) => { try { return f(); } catch (e) { return d; } };
   const indoor = (p) => (p.rooms || []).filter((r) => !(N.isOutdoor && N.isOutdoor(r)) && r.pts && r.pts.length >= 3);
@@ -34,7 +34,7 @@
     },
     site(p, C) {
       const rows = safe(() => C.siteInfoRows(p), []);
-      return rows.length ? { title: 'Sklypo rodikliai', head: ['Rodiklis', 'Reikšmė', 'Riba', ''], rows: rows.map((r) => [r[0], r[1], r[2] || '—', r[3] === true ? 'atitinka' : r[3] === false ? 'neatitinka' : '—']) } : null;
+      return rows.length ? { title: 'Sklypo rodikliai', head: ['Rodiklis', 'Reikšmė', 'Riba', ''], rows: rows.map((r) => [r[0], r[1], r[2] || '—', r[3] === true ? 'tenkina' : r[3] === false ? 'netenkina' : '—']) } : null;
     },
     energy(p, C) {
       const e = safe(() => C.energy(p), null), A = N.STR_ENERGY || C.STR_ENERGY;
@@ -62,13 +62,62 @@
   };
   ['boundary', 'cover', 'reg-intens', 'reg-height', 'reg-floors', 'reg-dist', 'reg-green', 'reg-pitch'].forEach((k) => { CALC[k] = CALC.site; });
 
+  /* ---------- 4 ratas: formulė, įvesti dydžiai ir šaltinis KIEKVIENAI patikrai ----------
+     Formulė aprašo, ką lygina norms.js patikra; ribos – iš N.Norms.RULES (ne įrašytos čia), dydžiai – iš projekto modelio (N.Norms.siteReg, buildingHeight,
+     energy). Tai NĖRA teisinė išvada: lange rašoma tik „pagal modelį tenkina / netenkina“ ir „patikrinkite su projektuotoju“. */
+  const mm = (cm) => fn(cm / 100, 2) + ' m', TN = (t) => ((N.ROOM_TYPES || {})[t] || {}).name || t;
+  const FORM = {
+    height: { f: 'h ≥ h_min, kur h – mažiausias patalpos lubų aukštis', inp: (p, C, R) => [['h_min gyvenamiesiems kambariams ir virtuvei', mm(R.hLiving)], ['h_min pagalbinėms patalpoms', mm(R.hAux)]] },
+    attic: { f: 'A(h ≥ h_min) / A ≥ 0,5; grindų dalis, kur h < h_0, į plotą neįskaičiuojama', inp: (p, C, R) => [['h_min mansardos gyvenamajame kambaryje', mm(R.hLivingAttic)], ['h_0', mm(R.atticMinH)]] },
+    area: { f: 'A ≥ A_min(paskirtis), kur A – patalpos grindų plotas', inp: (p, C, R) => Object.entries(R.minArea || {}).map(([k, v]) => ['A_min: ' + TN(k), fn(v, 1) + ' m²']) },
+    width: { f: 'b ≥ b_min(paskirtis), kur b – mažiausias patalpos plotis tarp sienų', inp: (p, C, R) => Object.entries(R.minWidth || {}).map(([k, v]) => ['b_min: ' + TN(k), mm(v)]) },
+    light: { f: 'A_langų / A_grindų ≥ k', inp: (p, C, R) => [['k (rekomenduojama riba)', '1:' + fn(1 / R.lightWarn, 0)], ['k (žemiau – per mažai šviesos)', '1:' + fn(1 / R.lightErr, 0)]] },
+    sun: { f: 'N(gyvenamųjų kambarių su langu į pietryčius–pietvakarius) ≥ N_min', inp: (p) => [['N_min', '1; name su 4 ir daugiau kambarių – 2'], ['šiaurės kryptis plane', fn((p.site && +p.site.north) || 0, 0) + '°']] },
+    vent: { f: 'drėgna patalpa be atidaromo lango → reikalingas mechaninis oro šalinimas', inp: (p) => [['rekuperacija projekte', (p.utilities || {}).recup === false ? 'nėra' : 'yra']] },
+    escape: { f: 'b_angos ≥ b_min ir h_angos ≥ h_min ir h_palangės ≤ h_max', inp: (p, C, R) => [['b_min', mm(R.escapeW)], ['h_min', mm(R.escapeH)], ['h_palangės max', mm(R.escapeSill)], ['matmenų šaltinis', vis(R.escapeSrc)]] },
+    kitchen: { f: 'N(virtuvių arba virtuvės zonų) ≥ 1', inp: (p) => [['virtuvių', (p.rooms || []).filter((r) => r.type === 'kitchen' || r.kitchen).length]] },
+    bath: { f: 'N(vonių arba dušų) ≥ 1; rekomendacija: N ≥ 2, kai miegamųjų ≥ 4', inp: (p) => [['vonių', (p.rooms || []).filter((r) => r.type === 'bath').length], ['miegamųjų', (p.rooms || []).filter((r) => ['bedroom', 'kids'].includes(r.type)).length]] },
+    entrance: { f: 'N(lauko durų, pasiekiamų nuo žemės) ≥ 1', inp: (p) => [['lauko durų', (p.openings || []).filter((o) => o.kind === 'door' && o.ext).length || '—']] },
+    access: { f: 'pakopų skaičius = ⌈Δh / 17 cm⌉; panduso ilgis L = Δh × 12 (nuolydis ≤ 1:12)', inp: () => [['Δh', 'įėjimo slenksčio aukštis virš žemės (iš reljefo)']] },
+    doorh: { f: 'h_lauko durų ≥ h_min; b_garažo vartų ≥ b_min', inp: (p, C, R) => [['h_min', mm(R.doorH)], ['b_min vartams', mm(R.garageGateW)]] },
+    winguard: { f: 'jei h_palangės < h_0 ir kritimo aukštis lauke > Δh_0 → reikalingas aptvaras ≥ 0,9 m', inp: (p, C, R) => [['h_0', mm(R.guardSill)], ['Δh_0', mm(R.guardDrop)]] },
+    doorw: { f: 'b_lauko durų ≥ b_1; b_durų į gyvenamąjį kambarį ≥ b_2', inp: (p, C, R) => [['b_1', mm(R.extDoorW)], ['b_2', mm(R.intDoorW)]] },
+    garage: { f: 'durys tarp garažo ir namo – EI 30; garažas nesijungia tiesiogiai su miegamuoju', inp: (p) => [['garažų', (p.rooms || []).filter((r) => r.type === 'garage').length]] },
+    stairs: { f: 'kiekvienai gretimų aukštų porai N(laiptų) ≥ 1', inp: (p) => [['aukštų', (p.levels || []).length]] },
+    stairw: { f: 'b ≥ b_min; h_pakopos ≤ h_max; b_pakopos ≥ b_p; s_1 ≤ 2h + b ≤ s_2; h_turėklo ≥ h_t', inp: (p, C, R) => [['b_min (patogu)', mm(R.stairW)], ['b_min (žemiau – per siauri)', mm(R.stairWErr)], ['h_max', fn(R.stairRise, 0) + ' cm'], ['b_p', fn(R.stairGoing, 0) + ' cm'], ['s_1…s_2', (R.stairStep || []).join('–') + ' cm'], ['h_t', mm(R.stairRailH)]] },
+    door: { f: 'kiekviena patalpa turi duris ar angą ir yra pasiekiama nuo įėjimo (patalpų jungumo grafas)', inp: (p) => [['patalpų', (p.rooms || []).length], ['durų ir angų', (p.openings || []).filter((o) => o.kind === 'door').length]] },
+    roofaccess: { f: 'terasa ant stogo turi išėjimą (duris ar laiptus)', inp: () => [] },
+    site: { f: 'd ≥ 0 – namo kontūras sklypo ribose (d – mažiausias atstumas iki ribos)', inp: (p, C) => { const r = safe(() => C.siteReg(p), {}); return [['d', r.dmin != null ? fn(r.dmin, 1) + ' m' : '—']]; } },
+    boundary: { f: 'd ≥ d_min; d_min = d_0 + max(0; H − H_0) × k', inp: (p, C, R) => { const r = safe(() => C.siteReg(p), {}), H = safe(() => C.buildingHeight(p), null), need = H != null ? R.siteDist + Math.max(0, H - R.heightTip) * R.siteDistK : null; return [['d (mažiausias atstumas iki ribos)', r.dmin != null ? fn(r.dmin, 1) + ' m' : '—'], ['H (namo aukštis)', H != null ? mm(H) : '—'], ['d_0', mm(R.siteDist)], ['H_0', mm(R.heightTip)], ['k', fn(R.siteDistK, 1) + ' m kiekvienam metrui'], ['d_min', need != null ? mm(need) : '—']]; } },
+    fire: { f: 'd(iki kaimyninio pastato) ≥ d_min(atsparumo ugniai laipsnis)', inp: () => [['d_min', '6–15 m pagal atsparumo ugniai laipsnį (žr. šaltinį)']] },
+    height8: { f: 'H ≤ H_0, kur H – namo aukštis nuo žemės iki kraigo', inp: (p, C, R) => { const H = safe(() => C.buildingHeight(p), null); return [['H (nuo žemės iki kraigo)', H != null ? mm(H) : '—'], ['H_0', mm(R.heightTip)]]; } },
+    cover: { f: 'užstatymo tankis = A_užstatymo / A_sklypo ≤ riba', inp: (p, C) => { const r = safe(() => C.siteReg(p), {}); return [['A_užstatymo', fn(r.foot, 1) + ' m²'], ['A_sklypo', fn(r.plot, 1) + ' m²'], ['tankis', fn(r.cover * 100, 1) + ' %'], ['riba', fn(safe(() => C.coverSTR(p), null), 0) + ' %']]; } },
+    'reg-intens': { f: 'intensyvumas = A_antžeminių aukštų / A_sklypo ≤ riba', inp: (p, C) => { const r = safe(() => C.siteReg(p), {}); return [['A_antžeminių aukštų', fn(r.gfa, 1) + ' m²'], ['A_sklypo', fn(r.plot, 1) + ' m²'], ['intensyvumas', fn(r.intens, 2)]]; } },
+    'reg-height': { f: 'H_kraigo ≤ riba ir H_karnizo ≤ riba (ribos – iš sklypo reglamento)', inp: (p, C) => { const r = safe(() => C.siteReg(p), {}); return [['H_kraigo', fn(r.ridge, 2) + ' m'], ['H_karnizo', fn(r.eave, 2) + ' m']]; } },
+    'reg-floors': { f: 'N_antžeminių aukštų ≤ riba (iš sklypo reglamento)', inp: (p, C) => [['N_antžeminių aukštų', safe(() => C.siteReg(p).floors, '—')]] },
+    'reg-dist': { f: 'd ≥ reglamento atstumas iki sklypo ribos', inp: (p, C) => { const r = safe(() => C.siteReg(p), {}); return [['d', r.dmin != null ? fn(r.dmin, 1) + ' m' : '—']]; } },
+    'reg-line': { f: 'atstumas nuo gatvės ribos iki namo = statybos linija (iš reglamento)', inp: () => [] },
+    'reg-pitch': { f: 'α_min ≤ α ≤ α_max (ribos – iš reglamento)', inp: (p) => [['α (stogo nuolydis)', fn((p.roof || {}).pitch, 0) + '°']] },
+    'reg-green': { f: 'želdynų dalis = A_želdynų / A_sklypo ≥ riba (iš reglamento)', inp: () => [] },
+    lux: { f: 'E = Σ Φ × UF / A ≥ E_norm(paskirtis), lx', inp: () => { const L = (N.Eng && N.Eng.LUX) || {}, q = L.req || {}; return [['E_norm', ['living', 'bedroom', 'kitchen', 'office', 'bath', 'corridor'].filter((k) => q[k] != null).map((k) => TN(k).toLowerCase() + ' ' + q[k]).join(', ') + ' lx'], ['normų šaltinis', vis(L.src || '')]]; } },
+    energy: { f: 'C1 = QPRn / QNPRn < riba; C2 ≤ riba; n50 ≤ riba; Kers > 1; Henv ≤ Henv(A++)', inp: (p, C) => { const e = safe(() => C.energy(p), null); return e ? [['C1', fn(e.C1, 3)], ['C2', fn(e.C2, 3)], ['n50', fn(e.n50, 1) + ' 1/h'], ['Kers', fn(Math.min(e.Kers, 99), 2)], ['Henv', fn(e.Henv, 1) + ' W/K'], ['Henv(A++)', fn(e.HenvA, 1) + ' W/K']] : []; } },
+    boiler: { f: 'dujiniam ar kietojo kuro katilui – tinkama patalpa (katilinė) su vėdinimu', inp: (p) => [['šilumos šaltinis', ((N.HEATING || {})[(p.utilities || {}).heat || 'INZ-02'] || {}).name || '—']] },
+    chimney: { f: 'kurą deginančiam įrenginiui – dūmtraukis ir kuro / dujų įvadas', inp: (p) => [['šilumos šaltinis', ((N.HEATING || {})[(p.utilities || {}).heat || 'INZ-02'] || {}).name || '—']] },
+    'str-lintel': { f: 'L_tarpatramio ≤ L_lentelės; sąramos atrama ≥ a_min; laikančių sienų ašių poslinkis ≤ riba', inp: () => [['išklotinė', 'skirtukas „Laikantys elementai“ (tarpatramiai, sijos, kolonos, sąramos)']] },
+    'str-mep': { f: 'vamzdis ar ortakis nekerta medinės sijos ar sąramos', inp: () => [['išklotinė', 'skirtukas „Inžinerija“ ir 3D kolizijos']] },
+    smoke: { f: 'N(dūmų detektorių aukšte) ≥ 1 kiekvienam gyvenamajam aukštui', inp: (p) => [['aukštų', (p.levels || []).length]] },
+  };
+  const formOf = (c, p, C) => { const k = (c.codes || []).find((x) => FORM[x]); if (!k) return null; const F = FORM[k]; return { f: F.f, inp: (safe(() => F.inp(p, C, C.RULES || {}), []) || []).filter((x) => x && x[1] !== '' && x[1] != null).map((x) => [x[0], String(x[1])]) }; };
+  const ADVICE = 'Tai ne teisinė išvada – patikrinkite su projektuotoju.';
+  const STATE_TXT = { atitinka: 'pagal modelį tenkina', neatitinka: 'pagal modelį netenkina', nepatikrinta: 'programa netikrina', netaikoma: 'netaikoma' };
+
   function norms(p) {
     const C = N.Norms;
     if (!C || !C.checklist) return null;
     const cl = safe(() => C.checklist(p), []);
     return cl.map((c, i) => {
       const fnc = c.state === 'netaikoma' ? null : (c.codes || []).map((k) => CALC[k]).find(Boolean);
-      return { i, name: c.name, ref: vis(c.ref), plain: c.plain, codes: c.codes, state: c.state, label: c.label, basis: c.basis, reason: vis(c.reason), calc: fnc ? safe(() => fnc(p, C), null) : null,
+      return { i, name: c.name, ref: vis(c.ref), plain: c.plain, codes: c.codes, state: c.state, label: c.label, stateTxt: STATE_TXT[c.state] || c.state, form: formOf(c, p, C), advice: ADVICE, basis: c.basis, reason: vis(c.reason), calc: fnc ? safe(() => fnc(p, C), null) : null,
         items: (c.items || []).map((f) => ({ title: f.title, text: vis(f.text), val: f.val || '', lim: f.lim || '', fix: vis(f.fix), severity: f.severity })) };
     });
   }
@@ -79,12 +128,13 @@
     const L = norms(p);
     if (!L) return '<p class="mu">Normų modelis neįkeltas.</p>';
     const cnt = safe(() => N.Norms.stateCounts(N.Norms.checklist(p)), null);
-    let h = `<p class="mu">Kiekviena patikra – su teisės akto punktu ir skaičiavimu, iš kurio gauta būsena. Paprastoje versijoje rodomas tik vienas paaiškinantis sakinys.${cnt ? ` Taikoma patikrų: ${cnt.taikoma} – atitinka ${cnt.atitinka}, neatitinka ${cnt.neatitinka}, nepatikrinta ${cnt.nepatikrinta}; netaikoma ${cnt.netaikoma}.` : ''}</p>
-      <div class="st-pre"><b>Patikra pagal projekto modelį – ne ekspertizė.</b> Nuorodos į STR ir kitus teisės aktus padeda rasti reikalavimą; atitiktį tvirtina projekto vadovas ir ekspertizė.</div>`;
+    let h = `<p class="mu">Kiekvienai patikrai rodoma formulė, įvesti dydžiai ir šaltinis (teisės akto punktas). Paprastoje versijoje rodomas tik vienas paaiškinantis sakinys.${cnt ? ` Taikoma patikrų: ${cnt.taikoma} – pagal modelį tenkina ${cnt.atitinka}, netenkina ${cnt.neatitinka}, programa netikrina ${cnt.nepatikrinta}; netaikoma ${cnt.netaikoma}.` : ''}</p>
+      <div class="st-pre"><b>Patikra pagal projekto modelį – ne ekspertizė ir ne teisinė išvada.</b> Programa palygina modelio dydžius su ribomis iš nurodytų šaltinių; ar projektas tenkina teisės aktų reikalavimus, sprendžia projektuotojas, projekto vadovas ir ekspertizė. Kiekvieną eilutę patikrinkite su projektuotoju.</div>`;
     L.forEach((c) => {
       const open = c.state === 'neatitinka' ? ' open' : '';
-      h += `<details data-norm="${c.i}" data-state="${c.state}"${open}><summary><b>${c.i + 1}. ${esc(c.name)}</b> <span class="st-flag ${CLS[c.state] || ''}">${esc(c.label)}</span></summary>
-        <p><b>Nuoroda:</b> <span data-ref>${esc(c.ref)}</span></p><p class="mu">${esc(c.plain)}</p>`;
+      h += `<details data-norm="${c.i}" data-state="${c.state}"${open}><summary><b>${c.i + 1}. ${esc(c.name)}</b> <span class="st-flag ${CLS[c.state] || ''}">${esc(c.stateTxt)}</span></summary>
+        ${c.form ? `<p><b>Formulė:</b> <span data-formula>${esc(c.form.f)}</span></p>${c.form.inp.length ? `<p data-inputs><b>Įvesti dydžiai:</b> ${c.form.inp.map((x) => `${esc(x[0])} = <b>${esc(x[1])}</b>`).join('; ')}</p>` : ''}` : ''}
+        <p><b>Šaltinis:</b> <span data-ref>${esc(c.ref)}</span></p><p class="mu">${esc(c.plain)}</p>`;
       if (c.state === 'netaikoma') h += '<p class="mu">Šiam projektui netaikoma.</p>';
       else {
         h += `<p><b>Tikrinta:</b> ${esc(c.basis || '—')}${c.reason ? ` · ${esc(c.reason)}` : ''}</p>`;
@@ -94,8 +144,9 @@
           if (c.calc.lines && c.calc.lines.length) h += `<pre class="st-calc">${c.calc.lines.map(esc).join('\n')}</pre>`;
           h += '</div>';
         }
-        if (c.items.length) h += `<table data-finds><thead><tr><th>Radinys</th><th class="n">Reikšmė</th><th class="n">Riba</th><th>Ką daryti</th></tr></thead><tbody>${c.items.map((f) => `<tr><td><b>${esc(f.title)}</b><br><span class="mu">${esc(f.text)}</span></td><td class="n">${esc(f.val || '—')}</td><td class="n">${esc(f.lim || '—')}</td><td class="mu">${esc(f.fix || '')}</td></tr>`).join('')}</tbody></table>`;
-        else if (!c.calc) h += `<p class="mu">${c.state === 'atitinka' ? 'Visos tikrintos reikšmės atitinka nuorodoje nurodytas ribas – radinių nėra.' : 'Programa šios patikros neatlieka arba trūksta duomenų – tikrina projektuotojas.'}</p>`;
+        if (c.items.length) h += `<table data-finds><thead><tr><th>Radinys (pagal modelį)</th><th class="n">Reikšmė</th><th class="n">Riba</th><th>Ką galima keisti</th></tr></thead><tbody>${c.items.map((f) => `<tr><td><b>${esc(f.title)}</b><br><span class="mu">${esc(f.text)}</span></td><td class="n">${esc(f.val || '—')}</td><td class="n">${esc(f.lim || '—')}</td><td class="mu">${esc(f.fix || '')}</td></tr>`).join('')}</tbody></table>`;
+        else if (!c.calc) h += `<p class="mu">${c.state === 'atitinka' ? 'Modelyje tikrintos reikšmės neperžengia šaltinyje nurodytų ribų – radinių nėra.' : 'Programa šios patikros neatlieka arba trūksta duomenų.'}</p>`;
+        h += `<p class="mu" data-advice>${esc(c.advice)}</p>`;
       }
       h += '</details>';
     });

@@ -101,12 +101,14 @@
   function calc(layers, kind) {
     const K = KINDS[kind] || KINDS.wall, flow = K.flow;
     const all = (layers || []).filter((l) => l && (+l.t > 0 || matOf(l).kind === 'mem'));
+    // fracT (mm): karkasas (pvz. gegnės) užima tik dalį sluoksnio storio – skaičiuojant sluoksnis dalijamas į ištisinę ir karkasinę dalis
+    const expand = (ls) => ls.reduce((o, l) => { if (+l.frac > 0 && +l.fracT > 0 && +l.fracT < +l.t - 1e-9) { o.push(Object.assign({}, l, { t: +l.t - +l.fracT, frac: 0, fracT: 0 })); o.push(Object.assign({}, l, { t: +l.fracT, fracT: 0 })); } else o.push(l); return o; }, []);
     // gerai vėdinamas oro tarpas: jis ir visi išoriniai sluoksniai neskaičiuojami, išorės paviršiaus varža = vidaus (ramus oras)
     const vi = all.findIndex((l) => matOf(l).kind === 'vent');
     // grindims ant grunto pasluoksnis (smėlis, skalda) ir visa, kas po juo, – gruntas
     const gi = all.findIndex((l) => matOf(l).kind === 'gr');
     const cut = [vi, gi].filter((x) => x >= 0).sort((a, b) => a - b)[0];
-    const act = cut == null ? all : all.slice(0, cut);
+    const act = expand(cut == null ? all : all.slice(0, cut));
     const Rsi = K.rsi, Rse = vi >= 0 && (cut === vi) ? K.rsi : K.rse;
     const mixed = act.map((l, i) => (+l.frac > 0 && +l.frac < 1 ? i : -1)).filter((i) => i >= 0);
     let Rt;
@@ -136,7 +138,7 @@
     }
     const rows = all.map((l, i) => {
       const m = matOf(l), counted = cut == null || i < cut;
-      return { i, m: l.m, name: l.name || m.name, kind: m.kind, col: m.col, t: +l.t || 0, lam: lamOf(l), R: counted ? layerR(l, flow) : 0, counted: counted && m.kind !== 'mem', frac: +l.frac || 0, main: !!l.main };
+      return { i, m: l.m, name: l.name || m.name, kind: m.kind, col: m.col, t: +l.t || 0, lam: lamOf(l), R: counted ? layerR(l, flow) : 0, counted: counted && m.kind !== 'mem', frac: +l.frac || 0, fracT: +l.fracT || 0, main: !!l.main };
     });
     const t = all.reduce((s, l) => s + (matOf(l).kind === 'mem' ? 0 : +l.t || 0), 0);
     return { U: Rt > 0 ? 1 / Rt : null, R: Rt, Rsi, Rse, rows, t, vent: vi >= 0 && cut === vi, ok: Rt > Rsi + Rse + 1e-9 };
@@ -249,7 +251,7 @@
   const norm = (l) => {
     const o = { m: String(l.m), t: Math.max(0, Math.min(2000, +l.t || 0)) };
     if (+l.lam > 0 && Math.abs(+l.lam - (MATS[l.m] || {}).lam) > 1e-9) o.lam = Math.max(0.005, Math.min(5, +l.lam));
-    if (+l.frac > 0) { o.frac = Math.min(0.9, +l.frac); o.m2 = l.m2 || 'mediena'; }
+    if (+l.frac > 0) { o.frac = Math.min(0.9, +l.frac); o.m2 = l.m2 || 'mediena'; if (+l.fracT > 0 && +l.fracT < o.t) o.fracT = +l.fracT; }
     if (l.main) o.main = true;
     return o;
   };
@@ -344,7 +346,7 @@
     out.push({ id: 'wp', ok: wp, name: 'Hidroizoliacija', text: wp ? 'Sluoksniuose yra hidroizoliacija (arba vandeniui nelaidus betonas).' : 'Sluoksniuose nėra hidroizoliacijos – grunte esanti siena be jos drėks.', fix: 'Pridėkite teptinę / ruloninę hidroizoliaciją išorinėje sienos pusėje arba rinkitės vandeniui nelaidų betoną.' });
     out.push({ id: 'ins', ok: !!main && ['xps'].includes(main.m), name: 'Šiltinimas grunte', text: main ? (main.m === 'xps' ? `XPS ${main.t} mm – drėgmei atsparus šiltinimas.` : `${(MATS[main.m] || {}).name || main.m} grunte įmirksta ir praranda savybes.`) : 'Šiltinimo sluoksnio nėra.', fix: 'Grunte naudokite XPS (ekstruzinį polistireną) arba tam skirtą perimetrinį EPS.' });
     out.push({ id: 'drain', ok: drainM && drainF, name: 'Drenažas prie sienos', text: drainM && drainF ? 'Yra drenažinė membrana ir drenuojantis užpilas.' : 'Trūksta ' + [drainM ? '' : 'drenažinės membranos', drainF ? '' : 'drenuojančio užpilo'].filter(Boolean).join(' ir ') + '.', fix: 'Apsaugokite hidroizoliaciją drenažine membrana ir užpilkite drenuojančiu gruntu (skalda, žvyru).' });
-    out.push({ id: 'ring', ok: null, name: 'Žiedinis drenažas', text: Sl.onSlope ? `Namas šlaite (aukščių skirtumas po namu ~${(Sl.dz / 100).toFixed(1).replace('.', ',')} m): paviršinis ir gruntinis vanduo teka link aukštutinės sienos – žiedinis drenažas pamatų pado lygyje su išleidimu į žemesnę vietą ar šulinį laikytinas būtinu.` : 'Žiedinis drenažas pamatų pado lygyje reikalingas, kai gruntas mažai laidus (molis, priemolis) arba gruntinis vanduo aukštai.', fix: 'Reikia geologinių tyrimų ir projektuotojo sprendimo (drenažo gylis, nuolydis ≥ 0,5 %, išleidimo vieta).' });
+    out.push({ id: 'ring', ok: null, name: 'Žiedinis drenažas', text: Sl.onSlope ? `Namas šlaite (aukščių skirtumas po namu ~${(Sl.dz / 100).toFixed(1).replace('.', N.Statyb.dc)} m): paviršinis ir gruntinis vanduo teka link aukštutinės sienos – žiedinis drenažas pamatų pado lygyje su išleidimu į žemesnę vietą ar šulinį laikytinas būtinu.` : 'Žiedinis drenažas pamatų pado lygyje reikalingas, kai gruntas mažai laidus (molis, priemolis) arba gruntinis vanduo aukštai.', fix: 'Reikia geologinių tyrimų ir projektuotojo sprendimo (drenažo gylis, nuolydis ≥ 0,5 %, išleidimo vieta).' });
     return out;
   }
   const isBuilder = (p) => (N.UIStart ? N.UIStart.version(p) === 'builder' : !!(p && p.ui && p.ui.version === 'builder'));
@@ -352,5 +354,13 @@
   /** Papildomi statybininko lango skirtukai (kiti statyb-*.js failai): S.tab({ id, name, html(p, app) → HTML, act?(el, app, ev) → true (pakeista – commit) | 'paint' }). */
   const TABS = (N.Statyb && N.Statyb._tabs) || [];
   const tab = (o) => { const i = TABS.findIndex((x) => x.id === o.id); if (i >= 0) TABS[i] = o; else TABS.push(o); };
-  N.Statyb = Object.assign(N.Statyb || {}, { _tabs: TABS, tab, KINDS, ORDER, MATS, PRESETS, airR, calc, defaults, get, set, applyPreset, reset, dR, uAdj, summary, isBuilder, presetOf, sigOf, insul, kindsOf, slope, baseChecks });
+  /** Papildomi blokai konstrukcijos skirtuke (pvz. stogo konstrukcija): S.kindExtra[rūšis] = { html(p), act(el, app, ev) → true | 'paint' }; mygtukai su data-kx. */
+  const kindExtra = (N.Statyb && N.Statyb.kindExtra) || {};
+  /* EN: žodynas ir vertimo variklis – js/i18n-en-statyb.js; kraunamas tik kai kalba EN (lietuviškai – nieko papildomai).
+     tr(tekstas) ir trDom(elementas) lietuviškai nieko nekeičia; dc – dešimtainis skirtukas rodomiems skaičiams. */
+  const i18n = () => (N.LANG === 'en' && N.I18N && N.I18N.statyb) || null;
+  const tr = (s) => { const t = i18n(); return t ? t.tr(s) : s; };
+  const trDom = (el) => { const t = i18n(); if (t && el) t.trDom(el); return el; };
+  if (typeof document !== 'undefined' && N.LANG === 'en' && !(N.I18N && N.I18N.statyb) && document.readyState === 'loading' && document.write) document.write('<script src="js/i18n-en-statyb.js"><\/script>');
+  N.Statyb = Object.assign(N.Statyb || {}, { tr, trDom, dc: N.LANG === 'en' ? '.' : ',', _tabs: TABS, tab, kindExtra, KINDS, ORDER, MATS, PRESETS, airR, calc, defaults, get, set, applyPreset, reset, dR, uAdj, summary, isBuilder, presetOf, sigOf, insul, kindsOf, slope, baseChecks });
 })();

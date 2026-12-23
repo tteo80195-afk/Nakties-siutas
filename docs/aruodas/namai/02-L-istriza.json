@@ -1,0 +1,774 @@
+{
+ "format": "aruodas-namas/1",
+ "id": "02-L-istriza",
+ "name": "L formos vienaaukštis su 45° nupjautu vidiniu kampu ir terasa kampe",
+ "type": "L planas su įstrižomis sienomis",
+ "hard": [
+  "įstriža (45°) siena su stiklinėmis durimis",
+  "du statmeni dvišlaičiai stogai su sąlaja",
+  "penkiakampiai kambariai",
+  "terasa vidiniame kampe"
+ ],
+ "units": "cm",
+ "tolerance": 10,
+ "levels": [
+  {
+   "idx": 0,
+   "height": 290,
+   "slab": 30
+  }
+ ],
+ "rooms": [
+  {
+   "id": "r1",
+   "level": 0,
+   "type": "living",
+   "name": "Svetainė",
+   "pts": [
+    [0, 0],
+    [700, 0],
+    [700, 450],
+    [550, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "id": "r2",
+   "level": 0,
+   "type": "kitchen",
+   "name": "Virtuvė-valgomasis",
+   "pts": [
+    [700, 0],
+    [1300, 0],
+    [1300, 600],
+    [850, 600],
+    [700, 450]
+   ]
+  },
+  {
+   "id": "r3",
+   "level": 0,
+   "type": "hall",
+   "name": "Prieškambaris",
+   "pts": [
+    [550, 600],
+    [850, 600],
+    [850, 900],
+    [550, 900]
+   ]
+  },
+  {
+   "id": "r4",
+   "level": 0,
+   "type": "corridor",
+   "name": "Koridorius",
+   "pts": [
+    [850, 600],
+    [1000, 600],
+    [1000, 1500],
+    [850, 1500]
+   ]
+  },
+  {
+   "id": "r5",
+   "level": 0,
+   "type": "bedroom",
+   "name": "Miegamasis 1",
+   "pts": [
+    [1000, 600],
+    [1300, 600],
+    [1300, 1050],
+    [1000, 1050]
+   ]
+  },
+  {
+   "id": "r6",
+   "level": 0,
+   "type": "bath",
+   "name": "Vonia",
+   "pts": [
+    [1000, 1050],
+    [1300, 1050],
+    [1300, 1300],
+    [1000, 1300]
+   ]
+  },
+  {
+   "id": "r7",
+   "level": 0,
+   "type": "bedroom",
+   "name": "Miegamasis 2",
+   "pts": [
+    [1000, 1300],
+    [1300, 1300],
+    [1300, 1700],
+    [1000, 1700]
+   ]
+  },
+  {
+   "id": "r8",
+   "level": 0,
+   "type": "kids",
+   "name": "Vaikų kambarys",
+   "pts": [
+    [850, 1500],
+    [1000, 1500],
+    [1000, 1700],
+    [850, 1700]
+   ],
+   "note": "siauras 1,5 m kambarys koridoriaus gale"
+  },
+  {
+   "id": "r9",
+   "level": 0,
+   "type": "wc",
+   "name": "WC",
+   "pts": [
+    [550, 900],
+    [700, 900],
+    [700, 1050],
+    [550, 1050]
+   ]
+  },
+  {
+   "id": "r10",
+   "level": 0,
+   "type": "tech",
+   "name": "Katilinė",
+   "pts": [
+    [700, 900],
+    [850, 900],
+    [850, 1050],
+    [700, 1050]
+   ]
+  },
+  {
+   "id": "r11",
+   "level": 0,
+   "type": "terrace",
+   "name": "Terasa kampe",
+   "pts": [
+    [0, 600],
+    [550, 600],
+    [550, 1050],
+    [850, 1050],
+    [850, 1500],
+    [0, 1500]
+   ],
+   "outdoor": true
+  }
+ ],
+ "openings": [
+  {
+   "id": "o1",
+   "level": 0,
+   "kind": "door",
+   "type": "ext-glass",
+   "x": 625,
+   "y": 525,
+   "w": 180,
+   "h": 210,
+   "sill": 0,
+   "note": "dvivėrės stiklinės durys įstrižoje sienoje (45°)",
+   "wall": [
+    [700, 450],
+    [550, 600]
+   ]
+  },
+  {
+   "id": "o2",
+   "level": 0,
+   "kind": "door",
+   "type": "ext-classic",
+   "x": 550,
+   "y": 750,
+   "w": 100,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [550, 900],
+    [550, 600]
+   ]
+  },
+  {
+   "id": "o3",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 700,
+   "y": 600,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [550, 600],
+    [850, 600]
+   ]
+  },
+  {
+   "id": "o4",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 850,
+   "y": 750,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [850, 600],
+    [850, 900]
+   ]
+  },
+  {
+   "id": "o5",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1000,
+   "y": 800,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1000, 600],
+    [1000, 1500]
+   ]
+  },
+  {
+   "id": "o6",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1000,
+   "y": 1150,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1000, 600],
+    [1000, 1500]
+   ]
+  },
+  {
+   "id": "o7",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1000,
+   "y": 1400,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1000, 600],
+    [1000, 1500]
+   ]
+  },
+  {
+   "id": "o8",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 925,
+   "y": 1500,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1000, 1500],
+    [850, 1500]
+   ]
+  },
+  {
+   "id": "o9",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 625,
+   "y": 900,
+   "w": 70,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [850, 900],
+    [550, 900]
+   ]
+  },
+  {
+   "id": "o10",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 775,
+   "y": 900,
+   "w": 70,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [850, 900],
+    [550, 900]
+   ]
+  },
+  {
+   "id": "o11",
+   "level": 0,
+   "kind": "window",
+   "style": "triple",
+   "x": 350,
+   "y": 0,
+   "w": 240,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [0, 0],
+    [700, 0]
+   ]
+  },
+  {
+   "id": "o12",
+   "level": 0,
+   "kind": "window",
+   "style": "hst",
+   "x": 0,
+   "y": 300,
+   "w": 300,
+   "h": 230,
+   "sill": 0,
+   "wall": [
+    [0, 600],
+    [0, 0]
+   ]
+  },
+  {
+   "id": "o13",
+   "level": 0,
+   "kind": "window",
+   "style": "triple",
+   "x": 1000,
+   "y": 0,
+   "w": 240,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [700, 0],
+    [1300, 0]
+   ]
+  },
+  {
+   "id": "o14",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 1300,
+   "y": 300,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [1300, 0],
+    [1300, 600]
+   ]
+  },
+  {
+   "id": "o15",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 1300,
+   "y": 825,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [1300, 600],
+    [1300, 1050]
+   ]
+  },
+  {
+   "id": "o16",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 1300,
+   "y": 1175,
+   "w": 60,
+   "h": 90,
+   "sill": 140,
+   "wall": [
+    [1300, 1050],
+    [1300, 1300]
+   ]
+  },
+  {
+   "id": "o17",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 1300,
+   "y": 1500,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [1300, 1300],
+    [1300, 1700]
+   ]
+  },
+  {
+   "id": "o18",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 925,
+   "y": 1700,
+   "w": 90,
+   "h": 140,
+   "sill": 90,
+   "wall": [
+    [1000, 1700],
+    [850, 1700]
+   ]
+  }
+ ],
+ "stairs": [],
+ "roof": {
+  "type": "gable",
+  "pitch": 35,
+  "overhang": 60,
+  "ridge": "x",
+  "over": "sparnas x 0–1300, y 0–600"
+ },
+ "roofs": [
+  {
+   "rooms": [
+    "Koridorius",
+    "Miegamasis 1",
+    "Vonia",
+    "Miegamasis 2",
+    "Vaikų kambarys"
+   ],
+   "type": "gable",
+   "pitch": 35,
+   "overhang": 60,
+   "ridge": "y",
+   "note": "statmenas sparnas – kraigas tame pačiame aukštyje, sąlaja"
+  }
+ ],
+ "features": [
+  {
+   "id": "f1",
+   "kind": "diagonal-wall",
+   "a": [700, 450],
+   "b": [550, 600],
+   "angle": 45
+  },
+  {
+   "id": "f2",
+   "kind": "valley",
+   "note": "dviejų dvišlaičių stogų susikirtimas (2 sąlajos)"
+  }
+ ],
+ "site": {
+  "w": 3000,
+  "d": 3500
+ },
+ "pavadinimas": "L formos vienaaukštis su 45° nupjautu vidiniu kampu ir terasa kampe",
+ "saltinis": "tipinis sunkus LT namas (tipas: L planas su įstrižomis sienomis) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": 0,
+   "lubos": 290
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Svetainė",
+   "kontur": [
+    [0, 0],
+    [700, 0],
+    [700, 450],
+    [550, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kitchen",
+   "pavadinimas": "Virtuvė-valgomasis",
+   "kontur": [
+    [700, 0],
+    [1300, 0],
+    [1300, 600],
+    [850, 600],
+    [700, 450]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Prieškambaris",
+   "kontur": [
+    [550, 600],
+    [850, 600],
+    [850, 900],
+    [550, 900]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "corridor",
+   "pavadinimas": "Koridorius",
+   "kontur": [
+    [850, 600],
+    [1000, 600],
+    [1000, 1500],
+    [850, 1500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis 1",
+   "kontur": [
+    [1000, 600],
+    [1300, 600],
+    [1300, 1050],
+    [1000, 1050]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bath",
+   "pavadinimas": "Vonia",
+   "kontur": [
+    [1000, 1050],
+    [1300, 1050],
+    [1300, 1300],
+    [1000, 1300]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis 2",
+   "kontur": [
+    [1000, 1300],
+    [1300, 1300],
+    [1300, 1700],
+    [1000, 1700]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kids",
+   "pavadinimas": "Vaikų kambarys",
+   "kontur": [
+    [850, 1500],
+    [1000, 1500],
+    [1000, 1700],
+    [850, 1700]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "wc",
+   "pavadinimas": "WC",
+   "kontur": [
+    [550, 900],
+    [700, 900],
+    [700, 1050],
+    [550, 1050]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "tech",
+   "pavadinimas": "Katilinė",
+   "kontur": [
+    [700, 900],
+    [850, 900],
+    [850, 1050],
+    [700, 1050]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "terrace",
+   "pavadinimas": "Terasa kampe",
+   "kontur": [
+    [0, 600],
+    [550, 600],
+    [550, 1050],
+    [850, 1050],
+    [850, 1500],
+    [0, 1500]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 625,
+   "y": 525,
+   "plotis": 180,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 550,
+   "y": 750,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 700,
+   "y": 600,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 850,
+   "y": 750,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1000,
+   "y": 800,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1000,
+   "y": 1150,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1000,
+   "y": 1400,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 925,
+   "y": 1500,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 625,
+   "y": 900,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 775,
+   "y": 900,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 350,
+   "y": 0,
+   "plotis": 240,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 300,
+   "plotis": 300,
+   "aukstis": 230
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1000,
+   "y": 0,
+   "plotis": 240,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1300,
+   "y": 300,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1300,
+   "y": 825,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1300,
+   "y": 1175,
+   "plotis": 60,
+   "aukstis": 90
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1300,
+   "y": 1500,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 925,
+   "y": 1700,
+   "plotis": 90,
+   "aukstis": 140
+  }
+ ],
+ "laiptai": [],
+ "stogas": {
+  "tipas": "gable",
+  "nuolydis": 35
+ },
+ "erkeriai": [],
+ "balkonai": [],
+ "neimanoma": [],
+ "neimanoma_kita": [],
+ "count": {
+  "levels": 1,
+  "rooms": 11,
+  "openings": 18,
+  "stairs": 0,
+  "roofParts": 2,
+  "features": 2
+ }
+}

@@ -36,11 +36,11 @@ async function run() {
   chk(E.lines >= 15 && M.est && M.est.total > 5000, `kiekiai sąmatoje per KAINAS: ${E.lines} inžinerijos eilutės, etapas „Inžinerinės sistemos“ ${Math.round(M.est.total)} €`, E);
   chk(Math.abs(E.moved[0] - E.before[0]) > 10 || Math.abs(E.moved[1] - E.before[1]) > 10, 'tašką galima perkelti (rozetė pasislinko)', E);
   chk(E.e2 < E.e1 && E.e1 === E.e0 && E.edited, `pašalinus rozetę elektros eilutės sąmatoje sumažėja (${Math.round(E.e1)} → ${Math.round(E.e2)} €), suvestinė rodo „pakeista rankomis“`, E);
-  if (E.d2 !== E.d0) console.log(`  (žinoma klaida, → P: engineering.js Eng.remove – pašalinus bet kurį tašką difuzorių INZ-73 kiekis ${E.d0} → ${E.d2}: skaičiuojamos ir ortakių atkarpos, trūksta q.k === 'pt')`);
+  chk(E.d2 === E.d0, `pašalinus rozetę difuzorių (INZ-73) kiekis nesikeičia (${E.d0} → ${E.d2}) – P pataisė Eng.remove`, E);
   // langas: skirtukas, lentelės, mygtukai įjungia TIK tos sistemos sluoksnį plane ir 3D
   await pg.evaluate(() => N.Statyb.open(N.App, 'mep')); await pg.waitForTimeout(400);
   const D = await pg.evaluate(() => ({ tabs: [...document.querySelectorAll('.statyb [role="tab"]')].map((x) => x.textContent), tables: [...document.querySelectorAll('.statyb table[data-mep]')].map((x) => x.dataset.mep + ':' + x.querySelectorAll('tbody tr').length), pre: /ne darbo projektas/.test(document.querySelector('.statyb .st-pre').textContent), btn: document.querySelectorAll('.statyb [data-sx]').length }));
-  chk(D.tabs.includes('Inžinerija') && D.tables.length === 5 && D.btn === 8 && D.pre, 'lange – skirtukas „Inžinerija“: 4 sistemų lentelės, lentelė pagal kambarius, pažymėta „pasiūlymas, ne darbo projektas“', D);
+  chk(D.tabs.includes('Inžinerija') && ['heat', 'vent', 'plumb', 'elec', 'rooms'].every((k) => D.tables.some((t) => t.indexOf(k + ':') === 0)) && D.btn === 8 && D.pre, 'lange – skirtukas „Inžinerija“: 4 sistemų lentelės, lentelė pagal kambarius, pažymėta „pasiūlymas, ne darbo projektas“', D);
   await pg.click('.statyb [data-sx="plan"][data-sys="vent"]'); await pg.waitForTimeout(700);
   const P1 = await pg.evaluate(() => ({ open: document.getElementById('dlg').open, on: N.App.engOn, L: N.App.engLayers, svg: document.getElementById('svg').innerHTML.length }));
   chk(!P1.open && P1.on && P1.L.vent && !P1.L.elec && !P1.L.plumb && !P1.L.heat, '„Rodyti plane“ – įjungtas tik vėdinimo sluoksnis', P1);

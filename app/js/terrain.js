@@ -936,10 +936,11 @@
      (rūsio ir antžeminių) kambario poligoną. Tikrinama mėginių tinkleliu (≥ 10 cm); iki 0,3 m² (prisišliejimas prie sienos ašies) – leidžiama. */
   const OVERLAP_OK = 0.3; // m²
   /** Zonos taškų persidengimo su namo kambariais plotas, m². */
-  function zoneOverlap(p, pts) {
+  function zoneOverlap(p, pts, level) {
     if (!polyOk(pts)) return 0;
     const house = [];
-    (p.rooms || []).forEach((r) => { if (!N.isOutdoor(r) && polyOk(r.pts)) house.push({ pts: r.pts, bb: G.bbox(r.pts) }); });
+    // Aruodas (06, 07): terasa viršutiniame aukšte (ant garažo / 1 a. stogo) – tikrinami tik to paties aukšto kambariai
+    (p.rooms || []).forEach((r) => { if (!N.isOutdoor(r) && polyOk(r.pts) && !(level > 0 && (r.level || 0) !== level)) house.push({ pts: r.pts, bb: G.bbox(r.pts) }); });
     if (!house.length) return 0;
     const zb = G.bbox(pts);
     const hit = house.filter((h) => h.bb.x0 < zb.x1 && h.bb.x1 > zb.x0 && h.bb.y0 < zb.y1 && h.bb.y1 > zb.y0);
@@ -959,8 +960,8 @@
     const out = [];
     (p.rooms || []).forEach((r) => {
       if (!N.isOutdoor(r) || !polyOk(r.pts)) return;
-      const a = zoneOverlap(p, r.pts);
-      if (a > OVERLAP_OK) out.push({ id: r.id, name: r.name || (N.ROOM_TYPES[r.type] || {}).name || r.type, area: Math.round(a * 10) / 10 });
+      const a = zoneOverlap(p, r.pts, r.level || 0);
+      if (a > OVERLAP_OK) out.push({ id: r.id, level: r.level || 0, name: r.name || (N.ROOM_TYPES[r.type] || {}).name || r.type, area: Math.round(a * 10) / 10 });
     });
     return out;
   }

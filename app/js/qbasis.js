@@ -42,6 +42,7 @@
       else if (e.k === 'pt') { R.pts.push({ li: e.li, x: e.x, y: e.y }); R.levelsUsed.add(e.li); }
       else if (e.k === 'roof') R.roof = true;
       else if (e.k === 'site') R.site = true;
+      else if (e.k === 'facade') R.facade = true; // fasado zonos (core/facade.js): be atskiro plano objekto, bet su formule
     });
     R.rooms.forEach((id) => R.sel3d.push({ kind: 'room', id }));
     R.openings.forEach((id) => R.sel3d.push({ kind: 'opening', id }));
@@ -50,7 +51,7 @@
     R.levels.forEach((li) => p.rooms.filter((r) => r.level === li && !N.isOutdoor(r)).forEach((r) => R.sel3d.push({ kind: 'room', id: r.id })));
     return R;
   };
-  Q.count = (R) => R.rooms.size + R.openings.size + R.items.size + R.walls.length + R.pts.length + R.levels.size + (R.roof ? 1 : 0) + (R.site ? 1 : 0);
+  Q.count = (R) => R.rooms.size + R.openings.size + R.items.size + R.walls.length + R.pts.length + R.levels.size + (R.roof ? 1 : 0) + (R.site ? 1 : 0) + (R.facade ? 1 : 0);
 
   /* ---------- Plano sluoksnis ---------- */
   const COL = '#e8590c';

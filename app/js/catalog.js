@@ -248,6 +248,9 @@
     corner: { name: 'Panoraminis', cols: 3, rows: 1, opens: 0, floor: true },
     narrow: { name: 'Siauras vertikalus', cols: 1, rows: 1, opens: 0 },
     band: { name: 'Juostinis', cols: 4, rows: 1, opens: 0 },
+    // FABLE-B (kritikas 31, BAIGTA H; → VARIANTAI): arkinis langas (pusapvalis viršus – N.Arch, p-architektura-formos.js) ir vitrina iki 6 m
+    arch: { name: 'Arkinis', cols: 1, rows: 1, opens: 0, arch: true },
+    vitrina: { name: 'Vitrina (iki 6 m)', cols: 4, rows: 1, opens: 0, floor: true, maxW: 600 },
   };
   N.FRAME_COLORS = [
     ['#ffffff', 'Balta'], ['#2f3338', 'Antracitas'], ['#111214', 'Juoda'], ['#6b4a33', 'Riešutas'],
@@ -264,8 +267,12 @@
     { name: 'Juostinis', style: 'band', w: 300, h: 60, sill: 160 },
     { name: 'Siauras', style: 'narrow', w: 40, h: 200, sill: 30 },
     { name: 'Vonios', style: 'single', w: 60, h: 90, sill: 140 },
+    { name: 'Arkinis', style: 'arch', w: 100, h: 160, sill: 80 },
+    { name: 'Vitrina', style: 'vitrina', w: 500, h: 250, sill: 0 },
   ];
-  N.WIN_MAX = { w: 600, h: 400 };
+  N.WIN_MAX = { w: 600, h: 600 };
+  /** Didžiausias lango plotis (cm) pagal tipą: vitrina – iki 6 m (N.WIN_STYLES[style].maxW), kiti – N.WIN_MAX.w. */
+  N.winMaxW = (o) => Math.max(N.WIN_MAX.w, (o && (N.WIN_STYLES[o.style] || {}).maxW) || 0);
 
   /* ---------- Durys ---------- */
   N.DOOR_TYPES = {

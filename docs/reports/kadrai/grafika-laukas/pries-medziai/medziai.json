@@ -1,0 +1,23 @@
+{
+ "medis": {
+  "calls": 264,
+  "tris": 213896,
+  "ms": 1658
+ },
+ "miskas": {
+  "calls": 83,
+  "tris": 179276,
+  "ms": 1636
+ },
+ "pries-saule": {
+  "calls": 256,
+  "tris": 208472,
+  "ms": 1568
+ },
+ "tolis": {
+  "calls": 278,
+  "tris": 216358,
+  "ms": 1925
+ },
+ "errors": []
+}

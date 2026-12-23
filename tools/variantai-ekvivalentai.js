@@ -40,7 +40,48 @@ function susiek(r, cands, N) {
       // artimiausias pagal kainą, tada spalvą (skirtingos kainos grupės – skirtingi durų tipai)
       return best(a, r, 1.2);
     }
-    case 'laiptai': return best(K((c) => c.taikymas.objektas === 'laiptai' && (c.vizualas.parametrai || {}).type === 'spiral'), r, 0.1);
+    case 'laiptai': {
+      /* tipas pagal aprašą: sraigtiniai (nėra aprašo – sraigtiniai: seniausi informatorių įrašai), plaukiojantys / konsoliniai, L / U formos, tiesūs */
+      const ty = /plaukiojan|konsolin/.test(T) ? 'floating' : /vedykl|kvarto|winder/.test(T) ? 'L-winder' : /\bu\s*formos|u formos|\bu-/.test(T) ? 'U' : /\bl\s*formos|l formos|kampiniai/.test(T) ? 'L-landing' : /tiesus|tiesiniai|tiesi\b|tiesūs|vienaaukst|moduliniai|modulinis/.test(T) ? 'straight' : 'spiral';   // moduliniai (centrinė sija) – artimiausias modelio variantas: tiesūs
+      const stru = /metal|plien|nerud/.test(T) ? 'steel' : /betonin/.test(T) ? 'concrete' : /medin|mediena|ąžuol|uosis|pušis|buko/.test(T) ? 'wood' : null;
+      let a = K((c) => c.taikymas.objektas === 'laiptai' && (c.vizualas.parametrai || {}).type === ty);
+      const b = stru ? a.filter((c) => (c.vizualas.parametrai || {}).structure === stru) : [];
+      return best(b.length ? b : a, r, 0.3);
+    }
+    case 'sildymas': {   // modelyje yra tik vidinis šilumos siurblio / katilo blokas (heatpump-in); radiatoriai, grindinis šildymas, termostatai 3D atitikmens neturi (nerodomi, kol modelis jų neturi)
+      if (!/siurbl|katil|boiler|kaupikl|oras-vanduo|gruntas-vanduo|geoterm|hibridin/.test(T)) return null;
+      return best(K((c) => c.kategorija === 'sildymas' && c.taikymas && lau(c).cat === 'heatpump-in'), r, 0.4);
+    }
+    case 'kiemas': {
+      const tipoCands = (t) => K((c) => c.kategorija === 'kiemas' && c.taikymas && c.tipas === t);
+      if (/basein|baseyn/.test(T)) {
+        const kind = /karkas|pastatom|isardom|išardom/.test(T) ? 'karkasinis (pastatomas)' : /betonin/.test(T) ? 'betoninis' : 'kompozitinis';
+        const a = K((c) => c.kategorija === 'kiemas' && c.tipas === 'Baseinas' && (lau(c).how === 'pool') && (c.variantai.parametrai || {}).tipas === kind);
+        const W = (d[0] || 0) / 10, H = (d[1] || 0) / 10;     // mm → cm; nežinomi matmenys – vidutinis 800×400
+        const dd = (c) => { const sz = lau(c).size || [800, 400]; return Math.abs(sz[0] - (W || 800)) + Math.abs(sz[1] - (H || 400)); };
+        return a.length ? a.reduce((b, c) => (!b || dd(c) < dd(b) ? c : b), null) : null;
+      }
+      if (/augalai ir veja/.test(T)) {   // augalas: ta pati rūšis (veislė) iš Aplinkos lapo „Augalų augimas“, pagal aukštį; sėklos / be formos – null (sąrašas → docs/komanda/aplinka.md)
+        const GEN = [[/tuja/, /tuja/], [/kadag/, /kadag/], [/pusis|pinus/, /pusis|pinus/], [/azuol/, /azuol/], [/egle|picea/, /egle|picea/], [/hortenz/, /hortenz/], [/alyva/, /alyva/], [/levand/, /levand/], [/bukmedi|buksmedi/, /buksmedi|bukmedi/]];
+        const g = GEN.find(([re]) => re.test(T)); if (!g) return null;
+        const pl = K((c) => c.kategorija === 'kiemas' && c.taikymas && /^augalai ir veja/.test(norm(c.tipas)) && g[1].test(norm(c.pavadinimas)));
+        if (!pl.length) return null;
+        const m = /(\d+)(?:\s*-\s*(\d+))?\s*cm/.exec(String(r.matmenys && r.matmenys.raw || '').toLowerCase()) || /(\d+)(?:\s*-\s*(\d+))?\s*cm/.exec(T), H = m ? (+m[1] + +(m[2] || m[1])) / 2 : null;
+        const words = T.split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
+        const sc = (c) => { const nm = norm(c.pavadinimas), cult = (nm.match(/'([^']+)'/) || [])[1]; const stem = (w) => w.slice(0, 4), tw = new Set(words.map(stem)), shared = nm.replace(/\(.*$/, '').split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && tw.has(stem(w))).length; const cm = (cult && words.some((w) => cult.toLowerCase().includes(w)) ? 10 : 0) + shared * 3; const h0 = ((c.vizualas.parametrai || {}).h || 0) / 10; return cm - (H && h0 ? Math.abs(Math.log(H / h0)) : 0); };
+        return pl.reduce((b, c) => (!b || sc(c) > sc(b) ? c : b), null);
+      }
+      if (/stogine automobiliui|carport|pastoge automobiliui/.test(T)) { const a = tipoCands('Stoginė automobiliui'); return a.length ? best(a, r, 0.3) : null; }
+      const T2 = /augalai ir veja/.test(T) ? null : /terasin|wpc|kietmedis|termo mediena/.test(T) ? ['Terasinės lentos'] : /trinkel|plytel|bordiur|bortai|klinker|grindinio plokste/.test(T) ? ['Trinkelės ir dangos'] : /kubil|spa\b|dzakuz/.test(T) ? ['Lauko kubilas', 'Kubilas / SPA'] : /pirtis/.test(T) ? ['Lauko pirtis (namelis)'] : /pergol|pavesin|siltnam|stogine terasai|zieman|veranda/.test(T) ? ['Pergola / pavėsinė'] : /gult/.test(T) ? ['Gultai'] : /dusas/.test(T) ? ['Lauko dušas'] : /kepsin|lauko virtuv/.test(T) ? ['Lauko virtuvė su kepsnine'] : /terasin/.test(T) ? ['Terasinės lentos'] : /trinkel/.test(T) ? ['Trinkelės ir dangos'] : /sviestuv|apsviet|prozektor|stulpelis|led juosta/.test(T) ? ['Lauko šviestuvai'] : null;
+      if (!T2) return null;
+      const a = [].concat(...T2.map(tipoCands));
+      return a.length ? best(a, r, 0.5) : null;
+    }
+    case 'fasadai': {
+      const sf = /klinker|plyt/.test(T) ? /^bricks?$/ : /tink|dazym|dažym|dekoratyv/.test(T) ? /^plaster$/ : /dailylent|apkal|mediena|medin|termo|maumedz|maumedž|kedras|degint/.test(T) ? /^siding$/ : /akmen|akmuo/.test(T) ? /^stone$/ : /skalun|skalūn/.test(T) ? /^tiles$/ : /kasetes|kasetės|skarda|metalin|gofruot/.test(T) ? /^(corrugated|panels)$/ : /fibrocement|hpl|plokst/.test(T) ? /^panels$/ : null;
+      const a = K((c) => c.taikymas.objektas === 'medziaga' && c.kategorija === 'fasadai' && (!sf || sf.test(c.vizualas['paviršius'] || '')));
+      return best(a, r, 0.1);
+    }
     case 'turekliai': {
       const k = /stikl/.test(T) ? 'glass' : /lyn/.test(T) ? 'cable' : /medin|mediena|ąžuol|uosis|pušis|bukas/.test(T) ? 'wood' : 'steel';
       return best(K((c) => c.taikymas.objektas === 'turekliai' && lau(c).railing === k), r, 0);

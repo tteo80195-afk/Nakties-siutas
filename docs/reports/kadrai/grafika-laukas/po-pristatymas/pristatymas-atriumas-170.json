@@ -1,0 +1,85 @@
+{
+ "frames": {
+  "0": {
+   "calls": 198,
+   "tris": 207165,
+   "gvk": 0
+  },
+  "3": {
+   "calls": 197,
+   "tris": 207129,
+   "gvk": 0
+  },
+  "6": {
+   "calls": 189,
+   "tris": 206615,
+   "gvk": 0
+  },
+  "9": {
+   "calls": 154,
+   "tris": 210769,
+   "gvk": 0
+  },
+  "15": {
+   "calls": 105,
+   "tris": 188523,
+   "gvk": 0
+  },
+  "19": {
+   "calls": 160,
+   "tris": 197357,
+   "gvk": 1
+  },
+  "11.5": {
+   "calls": 136,
+   "tris": 204573,
+   "gvk": 0
+  },
+  "13.5": {
+   "calls": 113,
+   "tris": 193341,
+   "gvk": 0
+  },
+  "16.6": {
+   "calls": 101,
+   "tris": 195717,
+   "gvk": 1
+  }
+ },
+ "path": {
+  "dur": 19,
+  "keys": 7,
+  "win": [
+   560,
+   1225,
+   300,
+   230
+  ],
+  "room": "Virtuvė su svetaine",
+  "len": 84.2,
+  "maxV": 12.6,
+  "maxJump": 0.3,
+  "inside": true,
+  "inRoom": true
+ },
+ "play": {
+  "pl": true,
+  "act": true,
+  "mid": 32.1,
+  "end": {
+   "skipped": true
+  },
+  "back": 0,
+  "hour": [
+   13,
+   13
+  ],
+  "end2": {
+   "skipped": false
+  },
+  "after": false,
+  "ftMed": 514,
+  "ftP95": 1004
+ },
+ "errors": []
+}

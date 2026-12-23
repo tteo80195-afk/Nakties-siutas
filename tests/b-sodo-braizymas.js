@@ -89,13 +89,13 @@ srv.listen(0, async () => {
     const dec = lin.filter((o) => (N.Core.site.plantSpec(o).species || {}).deciduous).map((o) => o.item.id);
     const leafParts = (ids) => { const out = []; v.root.children.forEach((m) => { if (m.isInstancedMesh && m.userData.instIds && m.userData.instIds.some((id) => ids.includes(id)) && m.material && m.material.userData.leaf) out.push(m); }); return out; };
     const set = (season) => { p.site.time = Object.assign({}, p.site.time || {}, { season }); N.Site3D.setTime(v); };
-    set('summer'); const sum = leafParts(dec), base = sum.map((m) => m.material.color.getHex());
-    set('autumn'); const aut = leafParts(dec).filter((m) => m.visible && m.material.color.getHex() === 0xd08a2e).length;
+    set('summer'); const sum = leafParts(dec), base = sum.map((m) => m.material.color.getHex()), sumVis = sum.filter((m) => m.visible).length; // dalis (vidaus augalai) d-furn LOD slepia iš lauko – lyginama su vasaros matomumu
+    set('autumn'); const aut = leafParts(dec).filter((m) => m.material.color.getHex() === 0xd08a2e).length; // spalva – sezono logika; matomumą valdo d-furn / GL tolimas LOD (po sujungimo dalis paslėpta)
     set('winter'); const win = leafParts(dec).filter((m) => !m.visible).length;
-    set('summer'); const back = leafParts(dec).filter((m, i) => m.visible).length, restored = leafParts(dec).every((m, i) => m.material.color.getHex() === m.material.userData.baseColor);
-    return { lin: lin.length, dec: dec.length, parts: sum.length, aut, win, back, restored };
+    set('summer'); const back = leafParts(dec).filter((m, i) => m.visible || m.userData.glMerged).length, restored = leafParts(dec).every((m, i) => m.material.color.getHex() === m.material.userData.baseColor);
+    return { lin: lin.length, dec: dec.length, parts: sum.length, sumVis, aut, win, back, restored };
   });
-  ok(se.dec > 0 && se.parts > 0 && se.win === se.parts && se.back === se.parts && se.restored && se.aut > 0, `sezonai v1 medžiams (vila-220: ${se.dec} lapuočių iš ${se.lin} augalų, ${se.parts} lapų dalių): ruduo – ${se.aut} oranžinių, žiema – ${se.win} paslėpta, vasara – grąžinta ${se.back}, spalvos atkurtos ${se.restored}`);
+  ok(se.dec > 0 && se.parts > 0 && se.win === se.parts && se.back === se.sumVis && se.restored && se.aut > 0, `sezonai v1 medžiams (vila-220: ${se.dec} lapuočių iš ${se.lin} augalų, ${se.parts} lapų dalių): ruduo – ${se.aut} oranžinių, žiema – ${se.win} paslėpta, vasara – grąžinta ${se.back}, spalvos atkurtos ${se.restored}`);
   ok(!errs.length, 'konsolėje klaidų nėra' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   console.log(fails.length ? `SODO BRAIŽYMAS: ${fails.length} KLAIDOS` : 'SODO BRAIŽYMAS: OK (takas, terasa, gyvatvorė, gėlynas, augalų grupė, vienas atšaukimas, sezonai v1 medžiams)');
   await b.close(); srv.close();
