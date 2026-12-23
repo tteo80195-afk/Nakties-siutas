@@ -664,6 +664,10 @@
           wallA -= sa;
         });
       }
+      { // S12: virtuvės priešsienis (NAM-PRI-01, 60 cm virš stalviršio) – tos sienos dalies dažyti nereikia
+        const bs = (p.items || []).filter((it) => it.kg === r.id && it.km === 'top' && it.kr !== 'i').reduce((a2, it) => a2 + ((it.len || 0) / 100) * 0.6, 0);
+        if (bs > 0) wallA = Math.max(0, wallA - bs);
+      }
       const wm = N.MAT[r.wall || T.wall];
       if (wm && wm.price && wallA > 0) add('interior', wm.price, +wallA.toFixed(1), { mult: wm.mult, name: wm.name + ' – ' + nm, level: r.level, b: B(`${nm}: ${wallTxt}${T.wet ? ' − plytelės' : ''}${r.sideMat ? ' − atskirai dažytos sienos' : ''} = ${nf(wallA)} m²`, rEl) });
       const cm = N.MAT[r.ceil || 'ceil-gk-white'];

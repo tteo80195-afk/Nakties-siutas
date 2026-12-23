@@ -20,8 +20,9 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
     });
     // virtuvės priešsienis
     const p2 = N.normalize(N.TEMPLATES.find((t) => t.id === 'seimos-100').build()), K = N.Kitchen, r2 = p2.rooms.filter((q) => K.eligible(p2, q))[0]; K.generate(p2, r2, { auto: true });
+    const pw = N.normalize(N.TEMPLATES.find((t) => t.id === 'seimos-100').build()), wallQ = (e) => e.lines.filter((l) => l.stage === 'interior' && /^SAP-02$/.test(l.id) && l.name.indexOf(' – ' + r2.name) > 0).reduce((a3, l) => a3 + l.qty, 0), w0 = wallQ(N.estimate(pw));
     const e2 = N.estimate(p2), tops = p2.items.filter((i) => i.kg === r2.id && i.km === 'top' && i.kr !== 'i'), len = tops.reduce((a, i) => a + i.len, 0), pri = e2.lines.filter((l) => /^NAM-PRI-01/.test(l.id));
-    out.pri = { len, qty: pri.reduce((a, l) => a + l.qty, 0), n: pri.length, id: pri[0] && pri[0].id };
+    out.wall = [w0, wallQ(e2)]; out.pri = { len, qty: pri.reduce((a, l) => a + l.qty, 0), n: pri.length, id: pri[0] && pri[0].id };
     ['eco', 'opt', 'prem'].forEach((lv) => { p2.ui = Object.assign({}, p2.ui, { quality: lv }); const e = N.estimate(p2), S = { eco: 'E', opt: 'O', prem: 'P' }[lv]; out.lv[lv] = { pri: e.lines.filter((l) => l.id === 'NAM-PRI-01-' + S).reduce((a, l) => a + l.t, 0) }; });
     // garažo lygiai ir kt.
     const p3 = N.normalize(N.TEMPLATES.find((t) => t.id === 'su-garazu-120').build());
@@ -41,6 +42,7 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
   chk(g.pipe > 5 && g.gut > 5 && Math.abs(g.pipe / g.pipes23 - Math.round(g.pipe / g.pipes23 * 10) / 10) < 1.5 && g.pipe / g.pipes23 > 3, `lietvamzdžių metrai atskirai nuo latakų: ${g.pipe.toFixed(1)} m (${g.pipes23} vnt.) ir ${g.gut.toFixed(1)} m latakų`, g);
   chk(g.dus > 0 && g.tin > 0 && g.gr > 0, `plytelių pagrindas: cementinis tinkas ${g.tin.toFixed(1)} m², gruntas ${g.gr.toFixed(1)} m²; dušo zonos hidroizoliacija iki 2 m ${g.dus.toFixed(1)} m²`, g);
   chk(R.pri.n >= 1 && Math.abs(R.pri.qty - R.pri.len / 100 * 0.6) < 0.1 && R.pri.id === 'NAM-PRI-01-O', `virtuvės priešsienis ${R.pri.qty.toFixed(1)} m² = ${(R.pri.len / 100).toFixed(1)} m stalviršio × 0,6 m`, R.pri);
+  chk(R.wall[1] < R.wall[0] && Math.abs((R.wall[0] - R.wall[1]) - R.pri.len / 100 * 0.6) < 0.2, `virtuvės sienų dažų plotas sumažėja priešsienio plotu (${R.wall[0].toFixed(1)} → ${R.wall[1].toFixed(1)} m²)`, R.wall);
   chk(R.lv.eco.pri > 0 && R.lv.eco.pri < R.lv.opt.pri && R.lv.opt.pri < R.lv.prem.pri, `priešsienis E < O < P (${Math.round(R.lv.eco.pri)} < ${Math.round(R.lv.opt.pri)} < ${Math.round(R.lv.prem.pri)} €)`);
   chk(errs.length === 0, 'be JS klaidų', errs);
   console.log(`KAINOS PILNUMAS: ${bad ? 'KRENTA' : 'OK'} ${ok}/${ok + bad}`);
