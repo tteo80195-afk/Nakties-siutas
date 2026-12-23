@@ -53,6 +53,19 @@ const CAM = process.argv[4] ? Object.fromEntries(process.argv[4].split(',').map(
   const pg = A.pg;
   await L.openTpl(pg, TPL);
   await pg.waitForFunction(() => !N.App.v3._compiling, null, { timeout: 30000 }).catch(() => {});
+  if (process.env.ARUODAS) { // Aruodo namas iš docs/aruodas/namai/<id>*.json: projektas sukuriamas tiesiogiai ir apstatomas (kaip tests/interjeras-aruodas.js)
+    const f = fs.readdirSync(path.join(__dirname, '..', 'docs', 'aruodas', 'namai')).find((x) => x.startsWith(process.env.ARUODAS));
+    const H = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'aruodas', 'namai', f), 'utf8'));
+    await pg.evaluate((H) => { const p = N.App.p;
+      p.levels = H.levels.map((l) => Object.assign({ idx: l.idx, height: l.height, slab: l.slab }, l.knee != null ? { knee: l.knee } : null));
+      p.rooms = H.rooms.map((r) => { const o = { id: r.id, level: r.level, type: r.type, name: r.name, pts: r.pts.map((q) => q.slice()), floor: 'fl-oak-natural', wall: 'paint-white', ceil: 'ceil-gk-white' }; if (r.floorZ) o.floorOff = r.floorZ; if (r.ceilH) o.ceilH = r.ceilH; return o; });
+      p.walls = []; p.items = [];
+      p.openings = H.openings.map((o) => Object.assign({ id: o.id, level: o.level, kind: o.kind, x: o.x, y: o.y, w: o.w, h: o.h, sill: o.sill || 0 }, o.type ? { type: o.type } : null, o.style ? { style: o.style } : null));
+      H.stairs.forEach((s) => p.items.push({ id: 'st' + s.id, cat: s.cat, x: s.x, y: s.y, rot: s.rot || 0, level: s.level }));
+      if (H.roof) p.roof = Object.assign(N.newProject().roof, { type: H.roof.type, pitch: H.roof.pitch || 35, overhang: H.roof.overhang || 50 });
+      p._rev = (p._rev || 0) + 1; N.furnishHouse(p, { userItems: 'keep', decor: true }); N.App.commit(); }, H);
+    await pg.waitForTimeout(2500);
+  }
   if (process.env.SCENA === 'tech' || process.env.SCENA === 'kambariai') { // techninė patalpa ir skalbykla po apstatymo: kamera viduje, žvelgia į įrangą
     const tc = await pg.evaluate(({ tpl, tys }) => { const p = N.App.p, out = {}; const TY = tys; for (const r of p.rooms.filter((q) => TY.includes(q.type))) N.furnishRoom(p, r, { mode: 'replace', decor: true }); N.App.commit();
       const pick = (t) => p.rooms.filter((q) => q.type === t).sort((a, b) => N.roomArea(b) - N.roomArea(a))[0];
