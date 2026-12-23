@@ -257,7 +257,9 @@
       }
       const pl = it.snPl;
       if (!pl) return;
-      out.push(Object.assign({ id: 'it-' + it.id, itemId: it.id, type: A.type, variant: v.id, d: dm.d, h: dm.h || def.h || T.h }, pl, { w: dm.w, level }));
+      const rec = Object.assign({ id: 'it-' + it.id, itemId: it.id, type: A.type, variant: v.id, d: dm.d, h: dm.h || def.h || T.h }, pl, { w: dm.w, level });
+      ['trap', 'sill', 'lintel', 'floors', 'roof', 'glass'].forEach((k) => { if (it[k] != null) rec[k] = it[k]; }); if (it.y != null && isFinite(+it.y)) rec.y = +it.y;
+      out.push(rec);
     });
     return out;
   }
