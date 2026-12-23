@@ -273,16 +273,20 @@
   {
    "kind": "level",
    "id": "L0",
-   "status": "netikslu",
+   "status": "ok",
    "want": "195/20",
-   "got": "200/20"
+   "got": "200/20",
+   "devCm": 5,
+   "why": "aukšto aukščio laukas priima 200 (ribos 200–450 cm)"
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "netikslu",
    "want": "185/20",
-   "got": "200/20"
+   "got": "200/20",
+   "devCm": 15,
+   "why": "aukšto aukščio laukas priima 200 (ribos 200–450 cm)"
   }
  ],
  "errors": [],
@@ -298,6 +302,7 @@
   "d": 2400
  },
  "scale": 0.3656,
+ "exposed": [],
  "project": {
   "rooms": 5,
   "openings": 10,
@@ -337,13 +342,14 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rschyidt",
-  "r2": "r0zpjmdv",
-  "r3": "rhrn609l",
-  "r4": "r81v5ova",
-  "r5": "rv45rbn4"
+  "r1": "rjrm63ah",
+  "r2": "rg3qamdu",
+  "r3": "rta1d401",
+  "r4": "rh7bzkar",
+  "r5": "r4t3zj8i"
  },
- "sec": 161,
- "app": "baa43be8",
- "at": "2026-12-23T21:48Z"
+ "projectBytes": 3845,
+ "sec": 136,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:53Z"
 }

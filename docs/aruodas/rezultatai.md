@@ -1,18 +1,18 @@
 # Aruodo namų kopijavimas per sąsają – rezultatai
 
-Sugeneruota 2026-12-23T22:48Z (`node tools/aruodas-kopija.js`, tada `node tools/aruodas-ataskaita.js`). Elementai: kambariai, angos, laiptai, aukštai, stogas ir jo dalys, ypatybės. „Atitikimas“ = tikslūs (±10 cm) elementai ÷ visi; „su bauda“ – atėmus netikslius, neįmanomus, nebandytus ir 100 už kiekvieną neįmanomą kambarį.
+Sugeneruota 2026-12-23T23:11Z (`node tools/aruodas-kopija.js`, tada `node tools/aruodas-ataskaita.js`). Elementai: kambariai, angos, laiptai, aukštai, stogas ir jo dalys, ypatybės. „Atitikimas“ = tikslūs (±10 cm) elementai ÷ visi; „su bauda“ – atėmus netikslius, neįmanomus, nebandytus ir 100 už kiekvieną neįmanomą kambarį.
 
 | Namas | Tipas | Veiksmų | Elementų | Tikslūs | Netikslūs | Neįmanomi | iš jų kambarių | Nebandyta | Atitikimas | Su bauda |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 01-split-level | split-level | 169 | 69 | 62 | 4 | 1 | 0 | 2 | 90 % | 90 % |
+| 01-split-level | split-level | 175 | 69 | 64 | 3 | 0 | 0 | 2 | 93 % | 93 % |
 | 02-L-istriza | L planas su įstrižomis sienomis | 119 | 33 | 31 | 1 | 0 | 0 | 1 | 94 % | 94 % |
 | 03-mansarda-stoglangiai | mansarda su stoglangiais ir frontonais | 153 | 47 | 44 | 3 | 0 | 0 | 0 | 94 % | 94 % |
 | 04-antra-sviesa | antra šviesa | 125 | 45 | 42 | 1 | 0 | 0 | 2 | 93 % | 93 % |
 | 05-ketursl-priestatas | keturšlaitis su priestatu | 131 | 42 | 42 | 0 | 0 | 0 | 0 | 100 % | 100 % |
-| 06-plokscias-konsoles | plokščias moderniškas su konsolėmis | 152 | 48 | 46 | 2 | 0 | 0 | 0 | 96 % | 96 % |
+| 06-plokscias-konsoles | plokščias moderniškas su konsolėmis | 71 | 28 | 23 | 1 | 1 | 0 | 3 | 82 % | 82 % |
 | 07-sublokuotas | sublokuotas | 113 | 37 | 36 | 0 | 0 | 0 | 1 | 97 % | 97 % |
 | 08-slaitas-cokolis | namas šlaite su cokoliu | 134 | 45 | 42 | 0 | 0 | 0 | 3 | 93 % | 93 % |
-| 09-medinis-verandos | senas medinis su verandomis | 173 | 40 | 35 | 2 | 0 | 0 | 3 | 88 % | 88 % |
+| 09-medinis-verandos | senas medinis su verandomis | 177 | 40 | 35 | 2 | 0 | 0 | 3 | 88 % | 88 % |
 | 10-dvibutis | dvibutis | 197 | 72 | 72 | 0 | 0 | 0 | 0 | 100 % | 100 % |
 | 11-T-erkeris-balkonas | T planas su erkeriu ir balkonu | 160 | 43 | 42 | 0 | 0 | 0 | 1 | 98 % | 98 % |
 | 12-U-atriumas | U planas su vidiniu kiemu | 133 | 42 | 38 | 0 | 2 | 0 | 2 | 90 % | 90 % |
@@ -21,41 +21,39 @@ Sugeneruota 2026-12-23T22:48Z (`node tools/aruodas-kopija.js`, tada `node tools/
 | 15-barnhouse-antresole | barnhouse su antresole | 118 | 30 | 24 | 3 | 1 | 0 | 2 | 80 % | 80 % |
 | 16-miesto-3a | vidurinis blokuotas 3 aukštų | 140 | 41 | 39 | 1 | 0 | 0 | 1 | 95 % | 95 % |
 | 17-Z-vienslaiciai | Z planas su vienšlaičiais stogais | 123 | 37 | 34 | 0 | 2 | 0 | 1 | 92 % | 92 % |
-| 18-A-formos | A formos namas | 95 | 24 | 20 | 1 | 2 | 0 | 1 | 83 % | 83 % |
-| 19-ziemos-sodas-astuonkampis | žiemos sodas ir daugiakampiai kambariai | 132 | 35 | 35 | 0 | 0 | 0 | 0 | 100 % | 100 % |
-| 20-murinis-priestatai | senas mūrinis su priestatais | 188 | 59 | 56 | 0 | 0 | 0 | 3 | 95 % | 95 % |
-| 21-trobele-priestatai | sena trobelė su priestatais skirtingų lygių | 165 | 46 | 43 | 0 | 2 | 0 | 1 | 93 % | 93 % |
-| 22-kiemas-mansardos | namas su vidiniu kiemu ir mansardomis | 242 | 68 | 68 | 0 | 0 | 0 | 0 | 100 % | 100 % |
+| 18-A-formos | A formos namas | 96 | 25 | 20 | 2 | 2 | 0 | 1 | 80 % | 80 % |
+| 19-ziemos-sodas-astuonkampis | žiemos sodas ir daugiakampiai kambariai | 127 | 35 | 35 | 0 | 0 | 0 | 0 | 100 % | 100 % |
+| 20-murinis-priestatai | senas mūrinis su priestatais | 190 | 59 | 56 | 0 | 0 | 0 | 3 | 95 % | 95 % |
+| 21-trobele-priestatai | sena trobelė su priestatais skirtingų lygių | 166 | 46 | 45 | 0 | 0 | 0 | 1 | 98 % | 98 % |
+| 22-kiemas-mansardos | namas su vidiniu kiemu ir mansardomis | 241 | 68 | 68 | 0 | 0 | 0 | 0 | 100 % | 100 % |
 | 23-kampai-30-60 | nestandartiniai kampai 30°/60° | 141 | 35 | 35 | 0 | 0 | 0 | 0 | 100 % | 100 % |
-| 24-laiptu-rusys | kelios laiptų rūšys | 210 | 69 | 69 | 0 | 0 | 0 | 0 | 100 % | 100 % |
-| 25-zemos-pastoges | žemi pastogių kambariai | 179 | 53 | 51 | 0 | 2 | 0 | 0 | 96 % | 96 % |
+| 24-laiptu-rusys | kelios laiptų rūšys | 210 | 70 | 69 | 1 | 0 | 0 | 0 | 99 % | 99 % |
+| 25-zemos-pastoges | žemi pastogių kambariai | 179 | 54 | 51 | 1 | 2 | 0 | 0 | 94 % | 94 % |
 | 26-garazas-antresole | garažas su antresole | 146 | 39 | 38 | 0 | 0 | 0 | 1 | 97 % | 97 % |
 | 27-terasos-lygiai | terasos skirtinguose lygiuose | 184 | 56 | 56 | 0 | 0 | 0 | 0 | 100 % | 100 % |
 | 28-tvartas-rekonstruotas | rekonstruotas tvartas | 217 | 68 | 65 | 1 | 0 | 0 | 2 | 96 % | 96 % |
 | 29-du-turiai-15 | tūris pasuktas 15° (nė vienos stačios sąsajos) | 147 | 38 | 38 | 0 | 0 | 0 | 0 | 100 % | 100 % |
-| 30-dvarelis-portikas | dvarelis su portiku ir mezoninu | 184 | 55 | 53 | 2 | 0 | 0 | 0 | 96 % | 96 % |
-| 31-mazos-patalpos | labai mažos ir siauros patalpos | 108 | 36 | 33 | 1 | 2 | 2 | 0 | 92 % | -464 % |
+| 30-dvarelis-portikas | dvarelis su portiku ir mezoninu | 198 | 55 | 53 | 2 | 0 | 0 | 0 | 96 % | 96 % |
+| 31-mazos-patalpos | labai mažos ir siauros patalpos | 109 | 36 | 36 | 0 | 0 | 0 | 0 | 100 % | 100 % |
 | 32-didziosios-erdves | labai dideli kambariai | 80 | 20 | 19 | 0 | 1 | 1 | 0 | 95 % | -405 % |
 | 33-sala-pravaziavimas-pirtis | kambarys kambaryje, pravažiavimas, atskiras pastatas | 131 | 38 | 37 | 1 | 0 | 0 | 0 | 97 % | 97 % |
 | 34-zemos-lubos-195 | lubos žemesnės nei 2 m | 69 | 20 | 19 | 1 | 0 | 0 | 0 | 95 % | 95 % |
-| 35-bokstas-7-lygiai | 7 lygiai, du rūsiai, 5 m lubos | 149 | 38 | 25 | 0 | 13 | 2 | 0 | 66 % | -461 % |
-| 36-ribos-ilgi-siauri-smailus | ribinės kambarių proporcijos ir padėtys | 146 | 35 | 29 | 2 | 4 | 4 | 0 | 83 % | -1060 % |
-| **Iš viso (36)** | | 5358 | 1589 | 1492 | 31 | 33 | 9 | 33 | 94 % | |
+| 35-bokstas-7-lygiai | 7 lygiai, du rūsiai, 5 m lubos | 243 | 38 | 38 | 0 | 0 | 0 | 0 | 100 % | 100 % |
+| 36-ribos-ilgi-siauri-smailus | ribinės kambarių proporcijos ir padėtys | 83 | 22 | 21 | 0 | 1 | 0 | 0 | 95 % | 95 % |
+| **Iš viso (36)** | | 5331 | 1559 | 1481 | 29 | 13 | 1 | 36 | 95 % | |
 
-Programa, ant kurios matuota (kiekvieno namo paskutinis kopijavimas): `985cd6db` – namai 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23, 31, 36 (22:21–22:46 UTC); `baa43be8` – namai 21, 22, 24, 25, 26, 27, 28, 29, 30, 32, 33, 34, 35 (21:40–22:15 UTC).
+Programa, ant kurios matuota (kiekvieno namo paskutinis kopijavimas): `1846682b` – namai 01, 06, 09, 18, 19, 20, 29, 30, 31, 32, 33, 35, 36 (22:58–23:10 UTC); `985cd6db` – namai 02, 03, 04, 05, 07, 08, 10, 11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27, 28, 34 (22:26–22:57 UTC).
 
 ## Kas netikslu ar neįmanoma (pagal namą)
 
 ### 01-split-level – Pusės aukšto lygių namas (split-level) su garažu apatiniame pusaukštyje
 
-Veiksmų 169; tikslūs 62 / 69. Paleidiklio pastabos: padėjus laiptus s3 (stairs-straight, aukštas 1) pasikeitė aukštai / kambarių skaičius: 0:6 1:8 → 0:6 1:8 2:1 („Laiptai kerta sieną ar kitą p.
+Veiksmų 175; tikslūs 64 / 69.
 
 - **netikslu** door o4 – norėta garage 250×210/0, gauta garage 250×210/0 (nuokrypis 0 cm) – plane tiksli, bet 3D vaizde uždengta lauke 40 %, viduje 40 %, virš stogo 0 %
 - **netikslu** window o16 – norėta single 60×60/150, gauta single 60×60/150 (nuokrypis 0 cm) – plane tiksli, bet 3D vaizde uždengta lauke 36 %, viduje 100 %, virš stogo 0 %
-- **netikslu** stairs s2 – norėta 100×190 rot 180 (pakilimas -140 cm), gauta stairs-straight 100×190 rot 90 (nuokrypis 0 cm) (Laiptai kerta sieną ar kitą patalpą – palikti ten, kur spustelėjote. Jei tai ne pusaukščio laiptai pro angą, perkelkite juos į erdvesnę vietą arba rinkitės L ar)
 - **nebandyta** roof-eave-height main – norėta 590 – stogo karnizo altitudė išvedama iš aukštų – atskirai nenustatoma
-- **neimanoma** roof-part part1 – norėta gable – dialoge nėra patalpų: Miegamasis 1, Miegamasis 2, Koridorius, Vonia, Vaikų kambarys; siūlomos tik: Virtuvė 17,7 m² | Prieškambaris 10,8 m² | Patalpa 125,8 m²
-- **netikslu** extra-level L2 – norėta specifikacijoje nėra, gauta neprašytas aukštas 2: kambarių 1, 136.0 m² – programa pridėjo pati – kopija turi daugiau, nei originalas
+- **netikslu** roof-coverage L0 – norėta gable stogas virš viso namo, gauta 24 m² 1 aukšto lieka po plokščiu stogu (membrana) – šlaitinis stogas dedamas tik virš viršutinio aukšto kambarių kontūro; kur viršutinis aukštas siauresnis už namą – plokščias stogas
 - **nebandyta** ramp f2 – įrankis „Nuovaža“ yra (į rūsį); įvažai į 95 cm nuleistą garažą – nebandyta
 
 ### 02-L-istriza – L formos vienaaukštis su 45° nupjautu vidiniu kampu ir terasa kampe
@@ -88,10 +86,13 @@ Veiksmų 131; tikslūs 42 / 42.
 
 ### 06-plokscias-konsoles – Modernus dviaukštis plokščiu stogu: 2 a. konsolė 2,5 m, kampiniai langai, stogo terasa
 
-Veiksmų 152; tikslūs 46 / 48. Programos įspėjimai pabaigoje: „Miegamasis“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m). · „Vonia“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m). · „Vonia 2“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m)..
+Veiksmų 71; tikslūs 23 / 28. Paleidiklio pastabos: NUTRŪKO: keyboard.press: Target page, context or browser has been closed.
 
 - **netikslu** door o7 – norėta garage 300×210/0, gauta garage 300×210/0 (nuokrypis 0 cm) – plane tiksli, bet 3D vaizde uždengta lauke 36 %, viduje 0 %, virš stogo 0 %
-- **netikslu** corner-window f2 – norėta 400×- @0,0 a.0, gauta 240×14 @1100,1320 a.0 (bekraste-jungtis) (nuokrypis 1320 cm) – pridėjus nėra laukų pločiui / gyliui / vietai – tik pusė ir variantas
+- **neimanoma** window o18 – page.waitForTimeout: Target page, context or browser has been closed
+- **nebandyta** room Stogo terasa – terasa ant stogo / virš kito aukšto – braižoma Aplinkos zonų įrankiu tik žemės lygyje; nebandyta
+- **nebandyta** corner-window f2
+- **nebandyta** roof-terrace f3 – Išorė → „Terasa ant stogo“ yra atviroms žemesnio aukšto dalims; gylio / turėklo aukščio nustatymo nebandžiau
 
 ### 07-sublokuotas – Sublokuotas namas (kraštinis): 6,3 × 11 m, bendra siena su kaimynu, 2 aukštai ir terasa ant garažo
 
@@ -109,7 +110,7 @@ Veiksmų 134; tikslūs 42 / 45. Paleidiklio pastabos: spustelėta per DOM (eleme
 
 ### 09-medinis-verandos – Senas medinis namas: įstiklinta veranda priekyje, atvira veranda šone, pusvalminis stogas, palėpė
 
-Veiksmų 173; tikslūs 35 / 40.
+Veiksmų 177; tikslūs 35 / 40.
 
 - **netikslu** window o19 – norėta single 80×80/60, gauta single 80×80/60 (nuokrypis 0 cm) – plane tiksli, bet 3D vaizde uždengta lauke 0 %, viduje 60 %, virš stogo 100 %
 - **netikslu** window o20 – norėta single 80×80/60, gauta single 80×80/60 (nuokrypis 0 cm) – plane tiksli, bet 3D vaizde uždengta lauke 40 %, viduje 60 %, virš stogo 100 %
@@ -187,21 +188,22 @@ Veiksmų 123; tikslūs 34 / 37.
 
 ### 18-A-formos – A formos namelis: stogas nuo žemės iki kraigo (60°), miegamoji antresolė, balkonas frontone
 
-Veiksmų 95; tikslūs 20 / 24.
+Veiksmų 96; tikslūs 20 / 25.
 
 - **netikslu** window o7 – norėta gable-glass 240×200/0, gauta single 240×200/0 (nuokrypis 0 cm)
 - **neimanoma** knee L0 – pastogės jungiklio nėra
+- **netikslu** roof-coverage L0 – norėta gable stogas virš viso namo, gauta 22.5 m² 1 aukšto lieka po plokščiu stogu (membrana) – šlaitinis stogas dedamas tik virš viršutinio aukšto kambarių kontūro; kur viršutinis aukštas siauresnis už namą – plokščias stogas
 - **neimanoma** gable-glazing f3 – trikampio (frontono formos) lango tipo nėra (12 tipų: stačiakampiai, arkinis, vitrina); patikrinta N.WIN_STYLES
 - **nebandyta** gallery f4 – kambario tipas „Antresolė (galerija)“ yra – tikrinama per kambarį; turėklo tipo ir atviros pusės pasirinkimo nebandžiau
 
 ### 19-ziemos-sodas-astuonkampis – Vienaaukštis su aštuonkampiu valgomuoju, žiemos sodu ir stogine dviem automobiliams
 
-Veiksmų 132; tikslūs 35 / 35.
+Veiksmų 127; tikslūs 35 / 35.
 
 
 ### 20-murinis-priestatai – Senas mūrinis namas su vėlesniais priestatais: pusrūsis, aukštas cokolis, lauko laiptai, skirtingi lubų aukščiai
 
-Veiksmų 188; tikslūs 56 / 59. Paleidiklio pastabos: Pažymėti „Pusrūsis – sandėlis“: vietą uždengia #mini.
+Veiksmų 190; tikslūs 56 / 59.
 
 - **nebandyta** thick-walls ext – norėta 50 cm – sienos skydelyje „Storis“ tik rodomas (laukas neredaguojamas); storis priklauso nuo sienų konstrukcijos, kurios keitimo (3 žingsnis) nebandžiau
 - **nebandyta** high-plinth f2 – cokolio aukštis: 1 a. grindys 45 cm virš žemės (pastovu); aukštesniam cokoliui reikėtų keisti aikštelės lygį reljefe – nebandžiau
@@ -209,15 +211,13 @@ Veiksmų 188; tikslūs 56 / 59. Paleidiklio pastabos: Pažymėti „Pusrūsis �
 
 ### 21-trobele-priestatai – Sena trobelė su trimis priestatais skirtinguose lygiuose: priemenė, kamara, malkinė, verandėlė, žema pastogė
 
-Veiksmų 165; tikslūs 43 / 46.
+Veiksmų 166; tikslūs 45 / 46.
 
-- **neimanoma** floor-level Verandėlė (2 aukštas nepasiekiamas – nėra laiptų.Pridėti laiptus)
-- **neimanoma** ceil-height Verandėlė – norėta 210 – lauko „Lubų aukštis“ nėra
 - **nebandyta** stove f2 – krosnelė-židinys yra kataloge (60 × 50); mūrinė krosnis 100 × 120 su kaminu – tokio daikto nėra
 
 ### 22-kiemas-mansardos – Namas uždaru žiedu aplink vidinį kiemą 5 × 5 m, mansarda virš šiaurinio ir rytinio sparnų, dveji laiptai
 
-Veiksmų 242; tikslūs 68 / 68.
+Veiksmų 241; tikslūs 68 / 68.
 
 
 ### 23-kampai-30-60 – Vienaaukštis su 30° įstriža siena per 6 m, trikampiu žiemos sodu (60°) ir taisyklingu šešiakampiu valgomuoju
@@ -227,15 +227,17 @@ Veiksmų 141; tikslūs 35 / 35.
 
 ### 24-laiptu-rusys – Keturių lygių namas su keturiomis laiptų rūšimis: tiesūs į rūsį, U ir L į antrą aukštą, sraigtiniai į mansardą
 
-Veiksmų 210; tikslūs 69 / 69.
+Veiksmų 210; tikslūs 69 / 70.
 
+- **netikslu** roof-coverage L1 – norėta gable stogas virš viso namo, gauta 27 m² 2 aukšto lieka po plokščiu stogu (membrana) – šlaitinis stogas dedamas tik virš viršutinio aukšto kambarių kontūro; kur viršutinis aukštas siauresnis už namą – plokščias stogas
 
 ### 25-zemos-pastoges – Pusantro aukšto namas: pastogė 220 cm su 50 cm sienele, 120 cm pločio pašlaitės, miegamoji palėpė virš jos
 
-Veiksmų 179; tikslūs 51 / 53.
+Veiksmų 179; tikslūs 51 / 54.
 
 - **neimanoma** skylight f2 – stogo langas nepadėtas: Spustelėkite ant namo stogo – viršutinio aukšto ribose.
 - **neimanoma** knee L1 – norėta 50 – pastogės jungiklio nėra
+- **netikslu** roof-coverage L1 – norėta gable stogas virš viso namo, gauta 57.2 m² 2 aukšto lieka po plokščiu stogu (membrana) – šlaitinis stogas dedamas tik virš viršutinio aukšto kambarių kontūro; kur viršutinis aukštas siauresnis už namą – plokščias stogas
 
 ### 26-garazas-antresole – Namas su 7 × 9 m garažu-dirbtuvėmis per du aukštus: antresolė virš galinės pusės, 3 m aukščio vartai
 
@@ -263,18 +265,15 @@ Veiksmų 147; tikslūs 38 / 38.
 
 ### 30-dvarelis-portikas – Dvaro tipo namas: simetriškas 18 × 10 m planas, portikas su 4 kolonomis, šiaurinis rizalitas, mezoninas tik virš centro
 
-Veiksmų 184; tikslūs 53 / 55.
+Veiksmų 198; tikslūs 53 / 55.
 
-- **netikslu** balcony f2 – norėta 600×250 @900,1000 a.1, gauta 300×120 @900,1020 a.1 (klasikinis-stiklas) (nuokrypis 300 cm) – pridėjus nėra laukų pločiui / gyliui / vietai – tik pusė ir variantas
-- **netikslu** opening-moved o34 – norėta 180×120 @800,1000, gauta 160×230 @800,1000 (nuokrypis 110 cm) – anga pasikeitė po vėlesnių veiksmų
+- **netikslu** balcony f2 – norėta 600×250 @900,1000 a.1, gauta 300×120 @800,1020 a.1 (klasikinis-stiklas) (nuokrypis 300 cm) – pridėjus nėra laukų pločiui / gyliui / vietai – tik pusė ir variantas
+- **netikslu** roof-coverage L0 – norėta hip stogas virš viso namo, gauta 129 m² 1 aukšto lieka po plokščiu stogu (membrana) – šlaitinis stogas dedamas tik virš viršutinio aukšto kambarių kontūro; kur viršutinis aukštas siauresnis už namą – plokščias stogas
 
 ### 31-mazos-patalpos – Senas namas su labai mažomis patalpomis: WC 80 × 110, podėlis 60 × 110, tambūras 110 × 110, 70 cm pločio 9 m koridorius
 
-Veiksmų 108; tikslūs 33 / 36. Programos įspėjimai pabaigoje: „Prieškambaris“ labai mažas – 1,2 m². Mažiausias kambarys – 2 m². · „Vonia“ labai mažas – 1,7 m². Mažiausias kambarys – 2 m²..
+Veiksmų 109; tikslūs 36 / 36.
 
-- **neimanoma** room WC – kambarys nesukurtas: Kambarys per mažas – 0,88 m², todėl nesukurtas. Mažiausias kambarys – 1 m².
-- **neimanoma** room Podėlis – kambarys nesukurtas: Kambarys per mažas – 0,66 m², todėl nesukurtas. Mažiausias kambarys – 1 m².
-- **netikslu** window o16 – norėta single 40×40/160, gauta single 40×40/160 (nuokrypis 155 cm) (programa: Langas perstumtas 0,9 m – ant kitos angos dėti negalima.Gerai)
 
 ### 32-didziosios-erdves – Loftas buvusiame ceche: viena 14 × 13 m (182 m²) erdvė, garažas 4 automobiliams 104 m², 18 m ilgio sandėlis, lubos 4 m
 
@@ -296,29 +295,11 @@ Veiksmų 69; tikslūs 19 / 20.
 
 ### 35-bokstas-7-lygiai – Vandens bokštas, perdarytas į namą: 2 rūsio lygiai ir 5 aukštai po vieną 6 × 6 m kambarį, viršutinio lubos 5 m
 
-Veiksmų 149; tikslūs 25 / 38. Paleidiklio pastabos: aukštas 3: nėra valdiklio [data-lv="3"] (Aukštas 3) · aukštas 4: nėra valdiklio [data-lv="4"] (Aukštas 4).
+Veiksmų 243; tikslūs 38 / 38.
 
-- **neimanoma** room Kabinetas – aukšto 4 a. sukurti negalima – programos aukštų ribos {"min":-2,"max":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)
-- **neimanoma** window o11 – aukšto 4 a. sukurti negalima – programos aukštų ribos {"min":-2,"max":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)
-- **neimanoma** window o12 – aukšto 4 a. sukurti negalima – programos aukštų ribos {"min":-2,"max":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)
-- **neimanoma** window o13 – aukšto 4 a. sukurti negalima – programos aukštų ribos {"min":-2,"max":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)
-- **neimanoma** stairs s6 – aukšto 4 a. sukurti negalima – programos aukštų ribos {"min":-2,"max":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)
-- **neimanoma** room Apžvalgos kambarys – aukšto 5 a. sukurti negalima – programos aukštų ribos {"min":-2,"max":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)
-- **neimanoma** window o14 – aukšto 5 a. sukurti negalima – programos aukštų ribos {"min":-2,"max":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)
-- **neimanoma** window o15 – aukšto 5 a. sukurti negalima – programos aukštų ribos {"min":-2,"max":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)
-- **neimanoma** window o16 – aukšto 5 a. sukurti negalima – programos aukštų ribos {"min":-2,"max":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)
-- **neimanoma** window o17 – aukšto 5 a. sukurti negalima – programos aukštų ribos {"min":-2,"max":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)
-- **neimanoma** stairs s5 – laiptai nepadėti: „Sraigtiniai laiptai“ nepadėti – virš „3 aukštas“ nėra aukšto, laiptai vestų į niekur.Pridėti aukštą
-- **neimanoma** level L3 – norėta 280/30
-- **neimanoma** level L4 – norėta 500/30
 
 ### 36-ribos-ilgi-siauri-smailus – Ribiniai kambariai: 24 m koridorius, 55 cm pločio sandėliukas, 9 × 1 m sandėlis, 10° smailus trikampis, 12 kampų kambarys, 2 a. kambarys ant kolonų, rūsys po kiemu
 
-Veiksmų 146; tikslūs 29 / 35. Programos įspėjimai pabaigoje: „Miegamasis 2“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m)..
+Veiksmų 83; tikslūs 21 / 22. Paleidiklio pastabos: NUTRŪKO: keyboard.press: Target page, context or browser has been closed.
 
-- **neimanoma** room Spinta-sandėliukas – kambarys nesukurtas: Kambarys per mažas – 1,65 m², todėl nesukurtas. Mažiausias kambarys – 2 m².Gerai
-- **neimanoma** room Ilgas koridorius – „Koridorius“ sutrumpintas iki 20 m – ilgesnio koridoriaus ar holo statyti negalima. (nuokrypis 400 cm) („Koridorius“ sutrumpintas iki 20 m – ilgesnio koridoriaus ar holo statyti negalima.Gerai)
-- **neimanoma** room Kambarys ant kolonų – „Miegamasis 2“ sustabdytas – viršutinio aukšto kambarys negali likti be atramos (iškišti leidžiama iki 1,5 m). „Miegamasis 2“ kabo ore – išeina už apatinio aukš (nuokrypis 537 cm) („Miegamasis 2“ sustabdytas – viršutinio aukšto kambarys negali likti be atramos (iškišti leidžiama iki 1,5 m). „Miegamasis 2“ kabo ore – išeina už apatinio aukš)
-- **neimanoma** room Rūsys po kiemu – kambarys nesukurtas: „Techninė patalpa“ nepadėtas – rūsys statomas tik po namu (po aukščiau esančiomis patalpomis).Gerai
-- **netikslu** window o16 – norėta triple 240×150/85, gauta triple 240×150/85 (nuokrypis 329 cm)
-- **netikslu** window o17 – norėta double 150×150/85, gauta double 150×150/85 (nuokrypis 261 cm)
+- **neimanoma** window o11 – page.press: Target page, context or browser has been closed Call log: [2m - waiting for locator('#f-ekch')[22m 

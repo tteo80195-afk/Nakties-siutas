@@ -968,6 +968,14 @@
    "want": "240/30",
    "got": "240/30",
    "devCm": 0
+  },
+  {
+   "kind": "roof-coverage",
+   "id": "L1",
+   "status": "netikslu",
+   "want": "gable stogas virš viso namo",
+   "got": "27 m² 2 aukšto lieka po plokščiu stogu (membrana)",
+   "why": "šlaitinis stogas dedamas tik virš viršutinio aukšto kambarių kontūro; kur viršutinis aukštas siauresnis už namą – plokščias stogas"
   }
  ],
  "errors": [],
@@ -983,6 +991,13 @@
   "d": 2400
  },
  "scale": 0.30466666666666664,
+ "exposed": [
+  {
+   "level": 1,
+   "terrace": false,
+   "m2": 27
+  }
+ ],
  "project": {
   "rooms": 20,
   "openings": 37,
@@ -1026,28 +1041,29 @@
   "apsaugos": []
  },
  "idMap": {
-  "r7": "rac51w5p",
-  "r8": "rswilpzo",
-  "r9": "rni8z6v0",
-  "r10": "rxmb4jhs",
-  "r11": "rdiyxv47",
-  "r12": "r8zym7ij",
-  "r13": "r38vofsy",
-  "r14": "res2qk5h",
-  "r15": "r8t0rscm",
-  "r16": "r0f7x1z7",
-  "r17": "r8j5flk5",
-  "r18": "r4wy3h36",
-  "r19": "rmlj8es1",
-  "r20": "rkdpj6mp",
-  "r1": "rom9s8k6",
-  "r2": "rrlop2v1",
-  "r3": "rvir3re0",
-  "r4": "r0cckvuk",
-  "r5": "r0jrh2q9",
-  "r6": "rn57hxy6"
+  "r7": "r7wmaa0s",
+  "r8": "r60yhqt1",
+  "r9": "ryi52ef8",
+  "r10": "rjkj33ww",
+  "r11": "r3e8ws4j",
+  "r12": "r116zpun",
+  "r13": "rd37eel0",
+  "r14": "ru9kh852",
+  "r15": "rhh36p2p",
+  "r16": "rtvbszr8",
+  "r17": "r84vkzu0",
+  "r18": "r6sb6gl2",
+  "r19": "r0oasq2m",
+  "r20": "rtjuqco4",
+  "r1": "rh1biqri",
+  "r2": "rfhs3w1c",
+  "r3": "rnau0zib",
+  "r4": "rrpcbma7",
+  "r5": "rsffo6w3",
+  "r6": "r317kgd8"
  },
- "sec": 465,
- "app": "baa43be8",
- "at": "2026-12-23T22:05Z"
+ "projectBytes": 12585,
+ "sec": 369,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:49Z"
 }

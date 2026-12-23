@@ -642,18 +642,19 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rw1sd43a",
-  "r2": "r1ocfi6d",
-  "r3": "rxcehj7c",
-  "r4": "rxtzgyx0",
-  "r5": "rg3sv4qp",
-  "r6": "rc1t7k1h",
-  "r7": "ruwge9lg",
-  "r8": "rnmc273r",
-  "r9": "rj6mojgz",
-  "r10": "rm3b8rmm"
+  "r1": "rjtq8r5n",
+  "r2": "r4ktmkt6",
+  "r3": "rabi2xs2",
+  "r4": "rjd4fqjm",
+  "r5": "rfuywssi",
+  "r6": "re8ichxx",
+  "r7": "rlrj4snd",
+  "r8": "ra8s8vr6",
+  "r9": "r3t34v4b",
+  "r10": "ri1qzm4n"
  },
- "sec": 222,
- "app": "baa43be8",
- "at": "2026-12-23T22:13Z"
+ "projectBytes": 7851,
+ "sec": 199,
+ "app": "1846682b",
+ "at": "2026-12-23T22:58Z"
 }
