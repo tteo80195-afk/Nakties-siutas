@@ -19,7 +19,7 @@
   "count": {
    "levels": 1,
    "rooms": 11,
-   "openings": 18,
+   "openings": 19,
    "stairs": 0,
    "roofParts": 2,
    "features": 2
@@ -45,7 +45,7 @@
   "count": {
    "levels": 2,
    "rooms": 15,
-   "openings": 23,
+   "openings": 24,
    "stairs": 1,
    "roofParts": 1,
    "features": 3
@@ -97,7 +97,7 @@
   "count": {
    "levels": 2,
    "rooms": 14,
-   "openings": 22,
+   "openings": 24,
    "stairs": 1,
    "roofParts": 1,
    "features": 5
@@ -122,7 +122,7 @@
   "type": "dvibutis",
   "count": {
    "levels": 2,
-   "rooms": 24,
+   "rooms": 22,
    "openings": 38,
    "stairs": 2,
    "roofParts": 1,
@@ -135,8 +135,8 @@
   "type": "T planas su erkeriu ir balkonu",
   "count": {
    "levels": 2,
-   "rooms": 11,
-   "openings": 25,
+   "rooms": 12,
+   "openings": 28,
    "stairs": 1,
    "roofParts": 2,
    "features": 3
@@ -162,7 +162,7 @@
   "count": {
    "levels": 2,
    "rooms": 11,
-   "openings": 17,
+   "openings": 21,
    "stairs": 1,
    "roofParts": 2,
    "features": 4
@@ -174,8 +174,8 @@
   "type": "mansardinis stogas ir garažas rūsyje",
   "count": {
    "levels": 3,
-   "rooms": 14,
-   "openings": 22,
+   "rooms": 15,
+   "openings": 25,
    "stairs": 2,
    "roofParts": 1,
    "features": 7
@@ -253,7 +253,7 @@
   "count": {
    "levels": 3,
    "rooms": 12,
-   "openings": 23,
+   "openings": 24,
    "stairs": 2,
    "roofParts": 3,
    "features": 8
@@ -462,7 +462,7 @@
    "levels": 3,
    "rooms": 12,
    "openings": 17,
-   "stairs": 1,
+   "stairs": 2,
    "roofParts": 2,
    "features": 0
   }

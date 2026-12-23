@@ -278,6 +278,21 @@
     const top = (o.sill || 0) + o.h;
     return isFinite(mn) && top > mn + 2 ? { top, ceil: Math.round(mn) } : null;
   }
+  /** KRITIKAS S31: kiek aukščiausiai gali siekti lango viršus šioje sienoje – stogo apačia išorinėje sienos pusėje (cm nuo aukšto grindų); null – ne pastogė / neriboja. */
+  function windowRoofTop(p, o) {
+    const I = info(p);
+    if (!I || o.level !== I.li) return null;
+    const g = I.geom, at = g.openings.find((x) => x.o === o);
+    if (!at || !at.wall || !at.wall.ext) return null;
+    const w = at.wall, Lw = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = [-u[1], u[0]];
+    let mn = Infinity;
+    for (const s of [at.along - o.w / 2 + 2, at.along, at.along + o.w / 2 - 2]) for (const sg of [1, -1]) {
+      const x = w.a[0] + u[0] * s + n[0] * sg * (w.t / 2 - 1), y = w.a[1] + u[1] * s + n[1] * sg * (w.t / 2 - 1); // išorinis sienos kraštas (stogo stačiakampiai siekia tik iki jo)
+      if (N.levelPolys(p, I.li).some((q) => G.inPoly([x, y], q))) continue; // tik išorinė pusė
+      const v = underI(I, x, y); if (isFinite(v)) mn = Math.min(mn, v);
+    }
+    return isFinite(mn) ? Math.round(mn) : null;
+  }
   /** Pjūviui / fasadui: lubų ir stogo apačios linija skersai ties tašku – brėžiniams. */
   function section(p, a, b, step) {
     const I = info(p);
@@ -375,5 +390,5 @@
     return drop.size;
   }
 
-  N.Attic = { eligible, kneeOf, info, under, ceilAt, inWall, wallProfile, profAt, extAreas, roomSurf, windowClash, section, convertWindows, ui, mansardH1: (p, W) => { const I = info(p); return I ? Math.min(I.h1, Math.max(20, (W / 2 - 30) * T72)) / 100 : null; }, KNEE_MIN: 0, KNEE_MAX: 180, KNEE_DEF: 100 };
+  N.Attic = { eligible, kneeOf, info, under, ceilAt, inWall, wallProfile, profAt, extAreas, roomSurf, windowClash, windowRoofTop, section, convertWindows, ui, mansardH1: (p, W) => { const I = info(p); return I ? Math.min(I.h1, Math.max(20, (W / 2 - 30) * T72)) / 100 : null; }, KNEE_MIN: 0, KNEE_MAX: 180, KNEE_DEF: 100 };
 })();

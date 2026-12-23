@@ -485,7 +485,38 @@
           res.pipes += pts.length;
         });
       }
+      try { clearPipesFromOpenings(p, res); } catch (e) { /* lietvamzdžių stumdymas neprivalomas */ }
       return res;
+    });
+  }
+  /** K16 (kritika 21:55): lietvamzdis neina per langus ir duris – taškas stumiamas išilgai karnizo / sienos tiek, kad būtų ≥ 15 cm nuo angos krašto (ir ne arčiau kaip 12 cm iki sienos kampo).
+      Atsižvelgiama į visų aukštų angas po tuo karnizu, kuriuos vamzdis kerta leisdamasis (iki 1,3 m už sienos). */
+  function clearPipesFromOpenings(p, res) {
+    const G = N.G, GAP = 15, walls = [];
+    (p.levels || []).forEach((Lv) => {
+      if (Lv.idx < 0) return;
+      const g = N.levelGeom(p, Lv.idx);
+      (g.openings || []).forEach((x) => {
+        const w = x.wall, o = x.o; if (!w || !w.ext || (o.kind !== 'window' && o.kind !== 'door')) return;
+        const Lw = G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], on = outward(p, Lv.idx, w);
+        walls.push({ a: w.a, u, on, Lw, t: w.t || 40, s0: x.along - o.w / 2 - GAP, s1: x.along + o.w / 2 + GAP, li: Lv.idx });
+      });
+    });
+    if (!walls.length) return;
+    res.points.forEach((q) => {
+      if (q.kind !== 'pipe') return;
+      for (let it = 0; it < 6; it++) {
+        let moved = false;
+        for (const W of walls) {
+          const dx = q.x - W.a[0], dy = q.y - W.a[1], al = dx * W.u[0] + dy * W.u[1], out = dx * W.on[0] + dy * W.on[1];
+          if (out < W.t / 2 - 6 || out > W.t / 2 + 130 || al < -1 || al > W.Lw + 1 || al <= W.s0 || al >= W.s1) continue;
+          // artimesnė laisva pusė (dešinėn / kairėn); sienos kraštas – 12 cm atstumas
+          const cand = [W.s0 - 0.5, W.s1 + 0.5].filter((v) => v > 12 && v < W.Lw - 12).sort((a, b) => Math.abs(a - al) - Math.abs(b - al));
+          if (!cand.length) continue;
+          const d = cand[0] - al; q.x += W.u[0] * d; q.y += W.u[1] * d; moved = true; q.moved = (q.moved || 0) + Math.abs(d);
+        }
+        if (!moved) break;
+      }
     });
   }
   /** Moduliui B (vandens žemėlapis, N.Core.site): lietvamzdžių ir įlajų taškai {x, y, z (cm), kind: 'pipe'|'drain', roof, li, area (m² stogo plane)}. */
@@ -515,6 +546,10 @@
       : `R-GUT-DOWNPIPE: ${g.runs.length} latakų ruožai, karnizų ilgis ${nf(g.eave, 1)} m; kiekvienam ruožui ⌈ilgis ÷ ${PIPE_MAX} m⌉ lietvamzdžių = ${g.pipes} vnt.${g.legacy ? ' (senasis stogo tipas – karnizai pagal stogo stačiakampius, apytiksliai)' : ''}`;
     const b = { f, el: [{ k: 'roof' }] };
     const out = [{ stage: 'roof', code: 'STD-23', qty: g.pipes, unit: 'vnt', basis: b, el: b.el, name: t('Lietvamzdžių išvadai (alkūnės, trapas su smėlio gaudykle, prijungimas)'), opts: { b, name: t('Lietvamzdžių išvadai (alkūnės, trapas su smėlio gaudykle, prijungimas)') } }];
+    // S9 (KRITIKAS 2125): lietvamzdžių METRAI atskirai nuo latako (K: STD-27) – kiekvienas lietvamzdis nuo karnizo iki žemės: viršutinio aukšto sienų aukštis + 0,3 m
+    { const topL = N.topLevel(p), hE = (((N.levelZ ? N.levelZ(p, topL) : 0) + ((N.getLevel(p, topL) || {}).height || 280)) / 100) + 0.3, len = g.pipes * hE;
+      const b3 = { f: `lietvamzdžiai: ${g.pipes} vnt. × ${nf(hE, 1)} m (karnizo aukštis nuo žemės + 0,3 m) = ${nf(len, 1)} m (latakai – atskirai, STD-09)`, el: [{ k: 'roof' }] };
+      out.push({ stage: 'roof', code: 'STD-27', qty: +len.toFixed(1), unit: 'm', basis: b3, el: b3.el, name: t('Lietvamzdžiai'), opts: { b: b3, name: t('Lietvamzdžiai') } }); }
     // R-ROOF-SNOW: sniego užtvarai virš įėjimų (tik kai pasirinkta – p.exterior.snowGuards)
     const sg = snowGuards(p);
     if (sg.on && sg.len > 0.05) { const b2 = { f: `R-ROOF-SNOW: stogo kraštas virš ${sg.list.length} įėjimų / įvažiavimų, po angos plotį + 2 × 1 m = ${nf(sg.len, 1)} m`, el: [{ k: 'roof' }] }; out.push({ stage: 'roof', code: 'STD-25', qty: +sg.len.toFixed(1), unit: 'm', basis: b2, el: b2.el, name: t('Sniego užtvarai virš įėjimų'), opts: { b: b2, name: t('Sniego užtvarai virš įėjimų') } }); }
@@ -969,7 +1004,8 @@
   const SOL = { W: 113, Lm: 172, gap: 2, margin: 35, kW: 0.45 };
   function solarModel(p) {
     return cached(p, 'solar', () => {
-      const S0 = (p.exterior || {}).solar, res = { on: !!S0, variant: S0 && S0.variant || 'full-black', modules: [], n: 0, kW: 0, area: 0, faces: 0 };
+      // S2 (kritikas): šablonai / sąmata / Statybininkas galią laiko p.utilities.solar – 3D rodo modulius ir be p.exterior.solar (numanomas; kaina skaičiuojama tik pagal inžineriją, dubliavimo nėra)
+      const S1 = (p.exterior || {}).solar, S0 = S1 || (+(p.utilities || {}).solar > 0 ? { variant: 'full-black', kW: +p.utilities.solar, implied: true } : null), res = { on: !!S0, implied: !!(S0 && S0.implied), variant: S0 && S0.variant || 'full-black', modules: [], n: 0, kW: 0, area: 0, faces: 0 };
       if (!S0 || !N.RoofGeo) return res;
       const G = N.G, nd = (p.daylight && p.daylight.north != null) ? p.daylight.north : (N.Terrain && N.Terrain.defaultNorth ? N.Terrain.defaultNorth(p) : 180), th = nd * Math.PI / 180, south = [-Math.sin(th), Math.cos(th)];
       const blocks = [];
@@ -1152,6 +1188,8 @@
           const o = w.o, t = [-o[1], o[0]], zs = pts.map((q) => q[2]), z0 = Math.min(...zs), z1 = Math.max(...zs), ss = pts.map((q) => q[0] * t[0] + q[1] * t[1]);
           const wd = Math.max(...ss) - Math.min(...ss), ht = z1 - z0;
           if (wd < 220 || ht < 110) return;
+          // kritika 21:55: kai frontone jau yra tikras langas / durys (Aruodo kopija, savininko langai) – savaime atsirandančio palėpės langelio nededame (jei nenurodyta aiškiai p.exterior.gableWin)
+          if (!ex.gableWin && (p.openings || []).some((q) => (q.kind === 'window' || q.kind === 'door') && (() => { const t2 = (p.settings && p.settings.extWall) || 40, dn = (q.x - pts[0][0]) * o[0] + (q.y - pts[0][1]) * o[1], sq = q.x * t[0] + q.y * t[1], zq = (N.levelZ ? N.levelZ(p, q.level || 0) : 0) + (q.sill || 0); return dn <= 12 && dn >= -(t2 + 12) && sq + q.w / 2 > Math.min(...ss) && sq - q.w / 2 < Math.max(...ss) && zq + (q.h || 0) > z0 + 1 && zq < z1 - 1; })())) return;
           const sc = (Math.max(...ss) + Math.min(...ss)) / 2, ap = pts.reduce((a, q) => (q[2] > a[2] ? q : a), pts[0]), ac = ap[0] * t[0] + ap[1] * t[1];
           const s = Math.abs(ac - sc) < wd * 0.3 ? ac : sc, zc = z0 + ht * 0.52, cx = (pts[0][0] - (pts[0][0] * t[0] + pts[0][1] * t[1]) * t[0]) , _ = cx;
           const base = pts[0], pb = base[0] * o[0] + base[1] * o[1]; // vieta plokštumoje: taškas = t·s + o·pb
@@ -1193,6 +1231,7 @@
         const mat = L.idx >= 1 && ex.upper ? ex.upper : ex.facade;
         if (!isWood(mat)) return;
         const polys = N.levelPolys(p, L.idx), z0 = N.levelZ(p, L.idx);
+        const kn = N.Attic && N.Attic.kneeOf ? N.Attic.kneeOf(p, L.idx) : 0; // K11: pastogės (mansardos) aukšte siena – tik pusaukštė sienelė, lenta nepralenda per stogą
         N.levelGeom(p, L.idx).loops.forEach((loop) => {
           const n = loop.length;
           for (let i = 0; i < n; i++) {
@@ -1203,7 +1242,7 @@
             const o1 = polys.some((q) => G.inPoly([(a[0] + v[0]) / 2 + out1[0] * (ee + 8), (a[1] + v[1]) / 2 + out1[1] * (ee + 8)], q)) ? [-out1[0], -out1[1]] : out1, o2 = polys.some((q) => G.inPoly([(v[0] + b[0]) / 2 + out2[0] * (ee + 8), (v[1] + b[1]) / 2 + out2[1] * (ee + 8)], q)) ? [-out2[0], -out2[1]] : out2;
             const diag = [v[0] + (o1[0] + o2[0]) * (ee + 6), v[1] + (o1[1] + o2[1]) * (ee + 6)];
             if (polys.some((q) => G.inPoly(diag, q))) continue; // įgaubtas kampas
-            out.push({ li: L.idx, a: [v[0] + (o1[0] + o2[0]) * ee, v[1] + (o1[1] + o2[1]) * ee], n1: o1, n2: o2, u1: [-u1[0], -u1[1]], u2, y0: z0, y1: z0 + L.height + (L.slab || 0) });
+            out.push({ li: L.idx, a: [v[0] + (o1[0] + o2[0]) * ee, v[1] + (o1[1] + o2[1]) * ee], n1: o1, n2: o2, u1: [-u1[0], -u1[1]], u2, y0: z0, y1: z0 + (kn > 0 ? kn + 6 : L.height + (L.slab || 0)) });
           }
         });
       });

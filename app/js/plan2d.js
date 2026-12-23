@@ -430,8 +430,8 @@
     const m = (v) => (N.fmtN ? N.fmtN(v / 100, 1) : (v / 100).toFixed(1));
     // kritikas P2: tekstas – tikroji riba (N.Apsaugos.LIM: kambarys iki 150 m², garažas iki 250 m²), ne techninis 1 000 m² saugiklis
     const L = (N.Apsaugos && N.Apsaugos.LIM) || { roomMax: 150e4, garageMax: 250e4 };
-    const msg = 'Per didelis kambarys: {w} × {h} m. Didžiausias kambarys – {a} m² (garažas – {g} m²), kraštinė – iki {s} m.';
-    const vars = { w: m(bb.w), h: m(bb.h), s: M.side / 100, a: L.roomMax / 1e4, g: L.garageMax / 1e4 };
+    const msg = 'Per didelis kambarys: {w} × {h} m. Kraštinė – iki {s} m, plotas – iki {a} m² (virš {r} m² – tik įspėjimas).';
+    const vars = { w: m(bb.w), h: m(bb.h), s: M.side / 100, a: M.area / 1e4, r: (L.roomWarn || 150e4) / 1e4 };
     return N.t ? N.t(msg, vars) : msg.replace(/\{(\w)\}/g, (x, k) => vars[k]);
   };
   // tempimo tipai, kurie vartuose (gateDown) nepaverčiami vaizdo stumdymu: daikto nejudina (vaizdas, piešimas, matavimas,

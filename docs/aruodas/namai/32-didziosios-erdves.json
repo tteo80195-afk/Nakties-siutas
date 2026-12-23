@@ -466,7 +466,12 @@
  },
  "erkeriai": [],
  "balkonai": [],
- "neimanoma": [],
+ "neimanoma": [
+  {
+   "kas": "room Loftas: „Svetainė“ buvo 182 m² – sumažintas iki 150 m² (didžiausias kambarys; garažas – iki 250 m²). (nuokrypis 176 cm)",
+   "paspaudimu": 1
+  }
+ ],
  "neimanoma_kita": [],
  "count": {
   "levels": 1,

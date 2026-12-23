@@ -287,6 +287,9 @@
     "Skandinaviška: raudona mediena + balti frontonai": "Scandinavian: red timber + white gables",
     "Trys medžiagos: tinkas + mediena 2 a. + klinkerio cokolis": "Three materials: render + timber upstairs + brick plinth",
     "Šviesios plokštės + metalo akcentai frontonuose": "Light panels + metal accents on gables",
+    "Moduliai rodomi pagal inžinerijos galią": "Modules are shown according to the engineering power",
+    "numatytas variantas": "default variant",
+    "Pasirinkite variantą, kad valdytumėte spalvą ir galią.": "Choose a variant to control colour and power.",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

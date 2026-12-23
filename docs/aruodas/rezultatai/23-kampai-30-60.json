@@ -2,7 +2,7 @@
  "id": "23-kampai-30-60",
  "name": "Vienaaukštis su 30° įstriža siena per 6 m, trikampiu žiemos sodu (60°) ir taisyklingu šešiakampiu valgomuoju",
  "type": "nestandartiniai kampai 30°/60°",
- "clicks": 142,
+ "clicks": 141,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -131,21 +131,20 @@
   "125. Skirtukas: Stogas",
   "126. Stogo tipas: hip",
   "127. Nuolydis, ° = 30",
-  "128. Kraigo kryptis: across",
-  "129. Pridėti atskirą stogą",
-  "130. Pažymėti patalpą dialoge",
-  "131. Atskiro stogo tipas: pyramid",
-  "132. Sukurti atskirą stogą",
-  "133. Atskiro stogo nuolydis = 35",
-  "134. Atskiro stogo karnizas = 40",
-  "135. Esc (atžymėti stogą)",
-  "136. Pridėti atskirą stogą",
-  "137. Pažymėti patalpą dialoge",
-  "138. Atskiro stogo tipas: shed",
-  "139. Sukurti atskirą stogą",
-  "140. Atskiro stogo nuolydis = 15",
-  "141. Atskiro stogo karnizas = 20",
-  "142. Zona: Planas"
+  "128. Pridėti atskirą stogą",
+  "129. Pažymėti patalpą dialoge",
+  "130. Atskiro stogo tipas: pyramid",
+  "131. Sukurti atskirą stogą",
+  "132. Atskiro stogo nuolydis = 35",
+  "133. Atskiro stogo karnizas = 40",
+  "134. Esc (atžymėti stogą)",
+  "135. Pridėti atskirą stogą",
+  "136. Pažymėti patalpą dialoge",
+  "137. Atskiro stogo tipas: shed",
+  "138. Sukurti atskirą stogą",
+  "139. Atskiro stogo nuolydis = 15",
+  "140. Atskiro stogo karnizas = 20",
+  "141. Zona: Planas"
  ],
  "items": [
   {
@@ -521,10 +520,9 @@
   {
    "kind": "roof",
    "id": "main",
-   "status": "netikslu",
-   "ridgeLines": "(989,207)–(989,209) (991,200)–(991,202) (991,202)–(989,207) ridge=across",
+   "status": "ok",
    "want": "hip 30° karnizas 50 kraigas x",
-   "got": "hip 30° karnizas 50 kraigas kitas"
+   "got": "hip 30° karnizas 50 kraigas x"
   },
   {
    "kind": "roof-part",
@@ -545,7 +543,8 @@
    "id": "L0",
    "status": "ok",
    "want": "280/30",
-   "got": "280/30"
+   "got": "280/30",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -561,6 +560,7 @@
   "d": 2400
  },
  "scale": 0.24373333333333333,
+ "exposed": [],
  "project": {
   "rooms": 7,
   "openings": 24,
@@ -580,7 +580,6 @@
    "type": "hip",
    "pitch": 30,
    "overhang": 50,
-   "ridge": "across",
    "exposed": "flat"
   },
   "roofParts": [
@@ -604,15 +603,16 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rdtk4k48",
-  "r2": "r8cm3x6k",
-  "r3": "rmliz5c0",
-  "r4": "rzjgakgy",
-  "r5": "r741lqee",
-  "r6": "r3ea5jq0",
-  "r7": "r45slm6w"
+  "r1": "rqg18xod",
+  "r2": "r3xv1kud",
+  "r3": "rhgvzi6u",
+  "r4": "rj3w0p5f",
+  "r5": "rag284tz",
+  "r6": "rock1066",
+  "r7": "r1zk1q83"
  },
- "sec": 198,
- "app": "148d25ae",
- "at": "2026-12-23T21:07Z"
+ "projectBytes": 6650,
+ "sec": 197,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:46Z"
 }

@@ -332,7 +332,7 @@
     }, true);
     cp.after(b);
     const lb = document.createElement('label');
-    lb.className = 'ek-lvmem'; lb.innerHTML = `<input type="checkbox" data-eklvmem="1"> ${esc(t('Prisiminti pasirinkimą (kitą kartą neklausti)'))}`;
+    lb.className = 'ek-lvmem'; lb.innerHTML = `<input type="checkbox" data-eklvmem="1" checked> ${esc(t('Prisiminti pasirinkimą (kitą kartą neklausti)'))}`; // numatyta – įsiminti (aukšto skydelyje „Vėl klausti“)
     const row = b.parentElement; if (row) row.after(lb);
     d.querySelectorAll('button[value]').forEach((x) => x.addEventListener('click', () => { const c = d.querySelector('[data-eklvmem]'); if (c && c.checked && ['copy', 'no', 'ekfull'].includes(x.value)) localStorage.setItem(LVK, x.value); }, true));
   }
@@ -482,20 +482,23 @@
   const RECENT = { window: [], door: [] };
   /** „140×150/90“, „140x150“, „140*150 / 90“, „140“ → { w, h, sill } (cm); langui palangė neprivaloma. */
   function parseSize(str, win) {
-    const m = /^\s*(\d{2,4})\s*(?:[x×*X]\s*(\d{2,4}))?\s*(?:\/\s*(\d{1,3}))?\s*$/.exec(String(str || ''));
+    const m = /^\s*(\d{2,4})\s*(?:[x×*X]\s*(\d{2,4}))?\s*(?:\/\s*(\d{1,4}))?\s*$/.exec(String(str || ''));
     if (!m) return null;
     const lim = win ? N.WIN_MAX || { w: 600, h: 300 } : { w: 600, h: 300 };
-    const w = Math.max(30, Math.min(lim.w, +m[1])), h = m[2] ? Math.max(30, Math.min(lim.h, +m[2])) : null, sill = win && m[3] != null ? Math.min(220, +m[3]) : null;
+    const w = Math.max(30, Math.min(lim.w, +m[1])), h = m[2] ? Math.max(30, Math.min(lim.h, +m[2])) : null, sill = win && m[3] != null ? Math.min(1000, +m[3]) : null; // aukšti viršlangiai (juosta 3 m aukštyje) – kaip P (palangė iki 1000 cm)
     return { w, h, sill };
   }
   E.parseSize = parseSize;
   function setCU(k, v) { CU[k] = v; }
   /** „Neseniai“ – tik tikrai panaudoti dydžiai (įrašoma padėjus angą). */
-  function useCU(k) {
+  function useCU(k, st) {
     const v = CU[k]; if (!v) return;
-    const key = (c) => c.w + ':' + (c.h || '') + ':' + (c.sill == null ? '' : c.sill);
-    RECENT[k] = [Object.assign({}, v)].concat((RECENT[k] || []).filter((c) => key(c) !== key(v))).slice(0, 8);
+    const c = Object.assign({}, v, { st: st || null });
+    RECENT[k] = [c].concat((RECENT[k] || []).filter((x) => recKey(x) !== recKey(c))).slice(0, 8);
   }
+  /** „Neseniai“ raktas: tipas (lango stilius / durų tipas) | plotis | aukštis | palangė. */
+  const recKey = (c) => (c.st || '') + '|' + c.w + '|' + (c.h || '') + '|' + (c.sill == null ? '' : c.sill);
+  E.recKey = recKey;
   E.custom = (kind, v) => { if (v !== undefined) { if (v) setCU(kind, v); else CU[kind] = null; const pb = $('#pb'); const old = pb && pb.querySelector('.ek-cu'); if (old) old.remove(); cuBlock(); } return CU[kind]; };
   function wrapAdd() {
     const a = A(); if (!a || a._ekAddW || typeof a.addOpening !== 'function') return !!(a && a._ekAddW);
@@ -507,13 +510,13 @@
         const i = N.WIN_PRESETS[this.winPreset] ? this.winPreset : 1, save = N.WIN_PRESETS[i], picked = this.winPicked;
         N.WIN_PRESETS[i] = Object.assign({}, save, { w: cu.w, h: cu.h || save.h, sill: cu.sill != null ? cu.sill : save.sill });
         this.winPicked = true;
-        try { return orig.apply(this, arguments); } finally { N.WIN_PRESETS[i] = save; this.winPicked = picked; useCU('window'); }
+        try { return orig.apply(this, arguments); } finally { N.WIN_PRESETS[i] = save; this.winPicked = picked; useCU('window', save.style); }
       }
       let tt = this.doorType; if (tt === 'arka') tt = 'opening'; if (tt === 'auto' || !tt) tt = wall && wall.ext ? 'ext-classic' : 'int-flat';
       const dt = N.DOOR_TYPES[tt]; if (!dt) return orig.apply(this, arguments);
       const sw = dt.w, sh = dt.h, sd = this.doorW;
       dt.w = cu.w; if (cu.h) dt.h = cu.h; this.doorW = cu.w;
-      try { return orig.apply(this, arguments); } finally { dt.w = sw; dt.h = sh; this.doorW = sd; useCU('door'); }
+      try { return orig.apply(this, arguments); } finally { dt.w = sw; dt.h = sh; this.doorW = sd; useCU('door', tt); }
     };
     return true;
   }
@@ -524,10 +527,12 @@
     const el = document.createElement('div');
     el.className = 'ek-cu' + (cu ? ' on' : '');
     const fmtSz = (c) => c.w + (c.h ? '×' + c.h : '') + (win && c.sill != null ? '/' + c.sill : '');
-    const rec = (RECENT[k] || []).filter((c) => !cu || fmtSz(c) !== fmtSz(cu)).slice(0, 6);
+    const curSt = win ? ((N.WIN_PRESETS[a.winPreset] || N.WIN_PRESETS[1] || {}).style || null) : (a.doorType && a.doorType !== 'auto' ? a.doorType : null);
+    const stName = (st) => { const T = win ? (N.WIN_STYLES || {})[st] : (N.DOOR_TYPES || {})[st]; const n = T && T.name ? t(T.name) : ''; return n.length > 16 ? n.slice(0, 15) + '…' : n; };
+    const rec = (RECENT[k] || []).filter((c) => !cu || recKey(c) !== recKey(Object.assign({}, cu, { st: curSt }))).slice(0, 6);
     el.innerHTML = `<h2>${esc(win ? t('Savas lango dydis') : t('Savas durų dydis'))}</h2>
       <label class="f ek-csz">${esc(win ? t('Plotis × aukštis / palangė, cm (vienu lauku)') : t('Plotis × aukštis, cm (vienu lauku)'))}<input id="f-ekcsz" data-ekcsz="1" type="text" inputmode="text" autocomplete="off" value="${cu ? esc(fmtSz(cu)) : ''}" placeholder="${win ? '140×150/90' : '90×210'}"></label>
-      ${rec.length ? `<div class="chips ek-crec" role="group" aria-label="${esc(t('Neseniai naudoti dydžiai'))}"><span class="mu">${esc(t('Neseniai:'))}</span>${rec.map((c, i) => `<button type="button" class="chip" data-ekcrec="${i}">${esc(fmtSz(c))}</button>`).join('')}</div>` : ''}
+      ${rec.length ? `<div class="chips ek-crec" role="group" aria-label="${esc(t('Neseniai naudoti dydžiai'))}"><span class="mu">${esc(t('Neseniai:'))}</span>${rec.map((c, i) => `<button type="button" class="chip" data-ekcrec="${i}" data-ekcreck="${esc(recKey(c))}">${c.st ? `<small>${esc(stName(c.st))}</small> ` : ''}${esc(fmtSz(c))}</button>`).join('')}</div>` : ''}
       <div class="${win ? 'g3' : 'g2'}"><label class="f">${esc(t('Plotis, cm'))}<input id="f-ekcw" data-ekcu="w" type="number" inputmode="numeric" step="1" value="${cu ? cu.w : ''}" placeholder="${win ? '140' : '90'}"></label><label class="f">${esc(t('Aukštis, cm'))}<input id="f-ekch" data-ekcu="h" type="number" inputmode="numeric" step="1" value="${cu && cu.h ? cu.h : ''}" placeholder="${win ? '150' : '210'}"></label>${win ? `<label class="f">${esc(t('Palangė, cm'))}<input id="f-ekcs" data-ekcu="sill" type="number" inputmode="numeric" step="1" value="${cu && cu.sill != null ? cu.sill : ''}" placeholder="90"></label>` : ''}</div>
       <p class="mu">${cu ? esc(t('Įjungta: kiekvienas naujas {k} – {w} × {h} cm{s}. Spustelėkite sieną.', { k: win ? t('langas') : t('durys'), w: cu.w, h: cu.h || '–', s: win && cu.sill != null ? t(', palangė {s} cm', { s: cu.sill }) : '' })) : esc(t('Įveskite plotį (ir aukštį) – visi toliau dedami {k} bus tokio dydžio. Kai dydžiai skiriasi – keiskite pažymėtos angos laukus.', { k: win ? t('langai') : t('durys') }))}</p>
       ${cu ? `<button type="button" class="btn" data-ekcuoff="1">${esc(t('Išjungti savą dydį'))}</button>` : ''}`;
@@ -553,7 +558,16 @@
     }, true);
     el.addEventListener('click', (e) => {
       if (e.target.closest('[data-ekcuoff]')) { CU[k] = null; el.remove(); cuBlock(); return; }
-      const r = e.target.closest('[data-ekcrec]'); if (r) { const c = rec[+r.dataset.ekcrec]; if (c) { setCU(k, Object.assign({}, c)); el.remove(); cuBlock(); } }
+      const r = e.target.closest('[data-ekcrec]');
+      if (r) {
+        const c = rec[+r.dataset.ekcrec]; if (!c) return;
+        // tipas + dydis vienu paspaudimu (kaip P ruošinio / durų tipo mygtukai)
+        if (c.st && win) { const i = N.WIN_PRESETS.findIndex((x) => x.style === c.st); if (i >= 0) { a.winPreset = i; a.winPicked = true; if (a.winOpt) Object.assign(a.plan.toolOpt, a.winOpt()); } }
+        if (c.st && !win && N.DOOR_TYPES[c.st]) { a.doorType = c.st; if (a.doorOpt) Object.assign(a.plan.toolOpt, a.doorOpt()); }
+        const v = { w: c.w, h: c.h, sill: c.sill };
+        if (a.renderPanel) a.renderPanel();
+        setCU(k, v); const o2 = $('#pb .ek-cu'); if (o2) o2.remove(); cuBlock();
+      }
     });
     pb.prepend(el);
   }
@@ -611,7 +625,7 @@
     const el = document.createElement('div');
     el.className = 'ek-snap';
     // aukšto lubų aukštis – ir braižant (nereikia Esc į aukšto skydelį); tas pats P laukas #f-lh (app.js panelInput)
-    const Lv = N.getLevel && N.getLevel(a.p, a.level), lh = ['room', 'poly'].includes(pl.tool) && Lv && !pb.querySelector('#f-lh') ? `<label class="f">${esc(t('Šio aukšto lubų aukštis, cm'))}<input id="f-lh" type="number" min="200" max="700" step="5" value="${Lv.height}"></label>` : '';
+    const Lv = N.getLevel && N.getLevel(a.p, a.level), lh = ['room', 'poly'].includes(pl.tool) && Lv && !pb.querySelector('#f-lh') ? `<div class="g2"><label class="f">${esc(t('Šio aukšto lubų aukštis, cm'))}<input id="f-lh" type="number" min="200" max="700" step="5" value="${Lv.height}"></label><label class="f">${esc(t('Perdangos storis, cm'))}<input id="f-ls" type="number" min="15" max="60" step="1" value="${Lv.slab}"></label></div>` : '';
     el.innerHTML = `${lh}<h2>${esc(t('Pritraukimas'))}</h2><div class="chips">${ch('normal', t('Įprastas'))}${ch('corners', t('Tik kampai'))}${ch('off', t('Išjungtas'))}</div><p class="mu">${esc(m === 'off' ? t('Taškai – tiksliai ten, kur spustelėta (5 cm tinklelis).') : m === 'corners' ? t('Tik prie esamų kampų (iki 12 cm), kitur – 5 cm tinklelis.') : t('Prie kampų, sienų ir jų vidurio – iki 12 cm; tinklelis 5 cm. Skaičiais įvesti matmenys – tikslūs.'))}</p>`;
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-eksnap]'); if (b) E.snapMode(b.dataset.eksnap); });
     pb.appendChild(el);
@@ -628,6 +642,17 @@
   }, true);
   function reopen() { const pb = $('#pb'); if (!pb || !OPENED.size) return; pb.querySelectorAll('details:not([open])').forEach((d) => { if (OPENED.has(sumKey(d))) { d._ekAuto = true; d.open = true; } }); }
   E.openedDetails = () => [...OPENED];
+
+  /* =================== Esc po padėjimo: baigia įrankį ir atžymi ką tik sukurtą (vienas Esc, ne du) =================== */
+  // P: pirmas Esc – įrankis → žymėjimas (ką tik padėtas langas lieka pažymėtas su mažąja juosta, kuri uždengia kitus spustelėjimus), antras – atžymi.
+  // Jei pažymėtas būtent šiuo įrankiu ką tik sukurtas objektas – vienu Esc baigiama ir atžymima (kitais atvejais P elgsena nekinta).
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || isField(e.target)) return;
+    const a = A(), pl = a && a.plan, s = a && a.sel; if (!pl || !s) return;
+    const tl = pl.tool; if (!TOOLSEL[tl] || s.kind !== TOOLSEL[tl] || pl.draft || pl.typed) return;
+    const id = s.id;
+    requestAnimationFrame(() => { const b = A(); if (b && b.plan && b.plan.tool === 'select' && b.sel && b.sel.id === id) b.select(null); });
+  }, true);
 
   /* =================== aukšto skydelis =================== */
   function levelBlock() {

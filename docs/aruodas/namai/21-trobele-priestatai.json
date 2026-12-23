@@ -256,8 +256,8 @@
    "kind": "door",
    "type": "int-panel",
    "x": 900,
-   "y": 275,
-   "w": 80,
+   "y": 145,
+   "w": 70,
    "h": 185,
    "sill": 0,
    "wall": [
@@ -453,13 +453,13 @@
    "id": "s1",
    "level": 0,
    "cat": "stairs-straight",
-   "x": 605,
-   "y": 600,
+   "x": 855,
+   "y": 315,
    "rot": 0,
    "w": 70,
    "d": 250,
    "steep": true,
-   "note": "stačios kopėčios"
+   "note": "stačios kopėčios virtuvės kampe į palėpę"
   }
  ],
  "roof": {
@@ -705,8 +705,8 @@
    "lygis": 0,
    "rusis": "door",
    "x": 900,
-   "y": 275,
-   "plotis": 80,
+   "y": 145,
+   "plotis": 70,
    "aukstis": 185
   },
   {
@@ -810,8 +810,8 @@
   {
    "lygis": 0,
    "tipas": "stairs-straight",
-   "x": 605,
-   "y": 600,
+   "x": 855,
+   "y": 315,
    "rot": 0
   }
  ],

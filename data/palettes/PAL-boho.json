@@ -49,7 +49,7 @@
    "mat": "MAT-N-FL-T-TERRA-30"
   },
   "floor.tech": {
-   "mat": "MAT-N-FL-CONCRETE"
+   "mat": "MAT-FLR-EPOXY"
   },
   "wall.in": {
    "mat": "MAT-N-PAINT-PIENAS"

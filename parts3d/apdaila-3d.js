@@ -88,7 +88,8 @@
       const col = ap3TrimMat(pr);
       const sgn = ap3Area(r.pts) >= 0 ? 1 : -1;
       const gaps = kind === 'skirting' ? TR.doorGaps(p, r) : [];
-      const yb = kind === 'skirting' ? M(z0) + 0.012 : M(z0 + H) - M(hh) - 0.004, hm = M(hh);
+      const fo = N.Arch && N.Arch.floorOff ? Math.min(0, N.Arch.floorOff(p, r) || 0) : 0; // nuleistos grindys (garažas) – grindjuostė ant tikrų grindų (kritika S26)
+      const yb = kind === 'skirting' ? M(z0 + fo) + 0.012 : M(z0 + H) - M(hh) - 0.004, hm = M(hh);
       // profilis laiptais (nuo pagrindo): grindjuostė – storas pagrindas, siaurėjantis viršus; karnizas – siaurėja žemyn nuo lubų
       const steps = kind === 'skirting' ? [[0, 0.07, 0.55], [0.07, 0.72, 1], [0.72, 0.9, 0.78], [0.9, 1, 0.5]] : [[0, 0.34, 0.34], [0.34, 0.67, 0.67], [0.67, 1, 1]];
       for (let i = 0; i < r.pts.length; i++) {
@@ -287,7 +288,7 @@
     for (const r of rooms) {
       const T0 = N.ROOM_TYPES[r.type];
       if (!T0 || !T0.wet || !r.tile || r.tile.h === 'full' || !(+r.tile.h > 20) || +r.tile.h > H - 12) continue;
-      const th = +r.tile.h, sgn = ap3Area(r.pts) >= 0 ? 1 : -1, col = ap3Mat('#d9dcdd', { roughness: 0.28, metalness: 0.55 });
+      const th = tileTopH(r.tile, H), sgn = ap3Area(r.pts) >= 0 ? 1 : -1, col = ap3Mat('#d9dcdd', { roughness: 0.28, metalness: 0.55 });
       for (let i = 0; i < r.pts.length; i++) {
         const a = r.pts[i], b = r.pts[(i + 1) % r.pts.length], L = G.dist(a, b);
         if (L < 12) continue;
@@ -323,8 +324,9 @@
     const p = ctx.p, TR = N.Apdaila && N.Apdaila.trims, tex = ap3AoTex();
     if (!tex || N.AP_AO_OFF) return;
     const mat = (N._apMatCache = N._apMatCache || {}).apAo || (N._apMatCache.apAo = new T.MeshBasicMaterial({ map: tex, color: 0xffffff, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: T.DoubleSide, opacity: 1, toneMapped: false }));
-    const g = new T.Group(), y0 = M(z0), y1 = M(z0 + H);
+    const g = new T.Group(), y1 = M(z0 + H);
     for (const r of rooms) {
+      const y0 = M(z0 + (N.Arch && N.Arch.floorOff ? Math.min(0, N.Arch.floorOff(p, r) || 0) : 0));
       const sgn = ap3Area(r.pts) >= 0 ? 1 : -1, n = r.pts.length, gaps = TR && TR.doorGaps ? TR.doorGaps(p, r) : [];
       for (let i = 0; i < n; i++) {
         const a = r.pts[i], b = r.pts[(i + 1) % n], c = r.pts[(i + 2) % n], pv = r.pts[(i + n - 1) % n], L = G.dist(a, b);

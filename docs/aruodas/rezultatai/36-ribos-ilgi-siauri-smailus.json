@@ -1,0 +1,334 @@
+{
+ "id": "36-ribos-ilgi-siauri-smailus",
+ "name": "Ribiniai kambariai: 24 m koridorius, 55 cm pločio sandėliukas, 9 × 1 m sandėlis, 10° smailus trikampis, 12 kampų kambarys, 2 a. kambarys ant kolonų, rūsys po kiemu",
+ "type": "ribinės kambarių proporcijos ir padėtys",
+ "clicks": 83,
+ "log": [
+  "1. Pradžia: Tuščias lapas",
+  "2. Apkeisti 2D ir 3D (planas – didelis)",
+  "3. Zona: Aplinka (sklypo dydis)",
+  "4. Skirtukas: Sklypas",
+  "5. Sklypo plotis, m = 32",
+  "6. Zona: Planas",
+  "7. Esc (nieko nepažymėta – aukšto skydelis)",
+  "8. Lubų aukštis, cm = 270",
+  "9. Įrankis: room",
+  "10. Kambarys „Spinta-sandėliukas“ tempiant",
+  "11. Tipas skydelyje: storage",
+  "12. Kambarys „Svetainė“ tempiant",
+  "13. Kambarys „Virtuvė“ tempiant",
+  "14. Tipas skydelyje: kitchen",
+  "15. Kambarys „Ilgas sandėlis“ tempiant",
+  "16. Tipas skydelyje: storage",
+  "17. Kambarys „Miegamasis“ tempiant",
+  "18. Kambarys „WC“ tempiant",
+  "19. Tipas skydelyje: wc",
+  "20. Kambarys „Ilgas koridorius“ tempiant",
+  "21. Įrankis: poly",
+  "22. „Dvylikakampis kambarys“ viršūnė 1",
+  "23. „Dvylikakampis kambarys“ viršūnė 2 (Shift – kampas)",
+  "24. „Dvylikakampis kambarys“ viršūnė 3 (Shift – kampas)",
+  "25. „Dvylikakampis kambarys“ viršūnė 4",
+  "26. „Dvylikakampis kambarys“ viršūnė 5 (Shift – kampas)",
+  "27. „Dvylikakampis kambarys“ viršūnė 6 (Shift – kampas)",
+  "28. „Dvylikakampis kambarys“ viršūnė 7",
+  "29. „Dvylikakampis kambarys“ viršūnė 8 (Shift – kampas)",
+  "30. „Dvylikakampis kambarys“ viršūnė 9 (Shift – kampas)",
+  "31. „Dvylikakampis kambarys“ viršūnė 10",
+  "32. „Dvylikakampis kambarys“ viršūnė 11 (Shift – kampas)",
+  "33. „Dvylikakampis kambarys“ viršūnė 12 (Shift – kampas)",
+  "34. Enter – užbaigti formą",
+  "35. Tipas skydelyje: dining",
+  "36. „Smailus sandėliukas“ viršūnė 1",
+  "37. „Smailus sandėliukas“ viršūnė 2",
+  "38. „Smailus sandėliukas“ viršūnė 3",
+  "39. Enter – užbaigti formą (paskutinė kraštinė įstriža)",
+  "40. + aukštas (2 a.)",
+  "41. Dialogas: Pradėti tuščią",
+  "42. Esc (nieko nepažymėta – aukšto skydelis)",
+  "43. Lubų aukštis, cm = 260",
+  "44. Įrankis: room",
+  "45. Kambarys „Holas 2“ tempiant",
+  "46. Tipas skydelyje: hall",
+  "47. Kambarys „Kambarys ant kolonų“ tempiant",
+  "48. Tipas skydelyje: bedroom",
+  "49. + rūsys (-1)",
+  "50. Dialogas: Pradėti tuščią",
+  "51. Esc (nieko nepažymėta – aukšto skydelis)",
+  "52. Lubų aukštis, cm = 240",
+  "53. Įrankis: room",
+  "54. Kambarys „Rūsys po kiemu“ tempiant",
+  "55. Tipas skydelyje: storage",
+  "56. Esc (baigti braižyti)",
+  "57. Aukštas 0",
+  "58. Įrankis: door",
+  "59. Durų tipas: ext-classic",
+  "60. Savas plotis, cm = 100",
+  "61. Durys o1 sienoje",
+  "62. Durų tipas: int-flat",
+  "63. Savas plotis, cm = 90",
+  "64. Durys o2 sienoje",
+  "65. Durys o3 sienoje",
+  "66. Savas plotis, cm = 80",
+  "67. Durys o4 sienoje",
+  "68. Savas plotis, cm = 70",
+  "69. Durys o5 sienoje",
+  "70. Durų tipas: int-hidden",
+  "71. Savas plotis, cm = 60",
+  "72. Savas aukštis, cm = 210",
+  "73. Durys o6 sienoje",
+  "74. Durų tipas: int-flat",
+  "75. Savas plotis, cm = 70",
+  "76. Durys o7 sienoje",
+  "77. Durys o8 sienoje",
+  "78. Durų tipas: opening",
+  "79. Savas plotis, cm = 90",
+  "80. Durys o9 sienoje",
+  "81. Įrankis: window",
+  "82. Lango tipas (ruošinys): double",
+  "83. Savas plotis, cm = 150"
+ ],
+ "items": [
+  {
+   "kind": "room",
+   "id": "r1",
+   "status": "ok",
+   "name": "Spinta-sandėliukas",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r2",
+   "status": "ok",
+   "name": "Svetainė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r3",
+   "status": "ok",
+   "name": "Virtuvė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r4",
+   "status": "ok",
+   "name": "Ilgas sandėlis",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r5",
+   "status": "ok",
+   "name": "Miegamasis",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r6",
+   "status": "ok",
+   "name": "WC",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r7",
+   "status": "ok",
+   "name": "Ilgas koridorius",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r8",
+   "status": "ok",
+   "name": "Dvylikakampis kambarys",
+   "devCm": 3,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r9",
+   "status": "ok",
+   "name": "Smailus sandėliukas",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r10",
+   "status": "ok",
+   "name": "Holas 2",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r11",
+   "status": "ok",
+   "name": "Kambarys ant kolonų",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r12",
+   "status": "ok",
+   "name": "Rūsys po kiemu",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o1",
+   "status": "ok",
+   "at": [
+    800,
+    450
+   ],
+   "devCm": 0,
+   "want": "ext-classic 100×210/0",
+   "got": "ext-classic 100×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o2",
+   "status": "ok",
+   "at": [
+    400,
+    300
+   ],
+   "devCm": 0,
+   "want": "int-flat 90×210/0",
+   "got": "int-flat 90×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o3",
+   "status": "ok",
+   "at": [
+    1100,
+    300
+   ],
+   "devCm": 0,
+   "want": "int-flat 90×210/0",
+   "got": "int-flat 90×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o4",
+   "status": "ok",
+   "at": [
+    1600,
+    300
+   ],
+   "devCm": 0,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o5",
+   "status": "ok",
+   "at": [
+    2350,
+    300
+   ],
+   "devCm": 0,
+   "want": "int-flat 70×210/0",
+   "got": "int-flat 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o6",
+   "status": "ok",
+   "at": [
+    55,
+    150
+   ],
+   "devCm": 0,
+   "want": "int-hidden 60×210/0",
+   "got": "int-hidden 60×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o7",
+   "status": "ok",
+   "at": [
+    1850,
+    100
+   ],
+   "devCm": 0,
+   "want": "int-flat 70×210/0",
+   "got": "int-flat 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o8",
+   "status": "ok",
+   "at": [
+    1300,
+    450
+   ],
+   "devCm": 0,
+   "want": "int-flat 70×210/0",
+   "got": "int-flat 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o9",
+   "status": "ok",
+   "at": [
+    400,
+    450
+   ],
+   "devCm": 0,
+   "want": "opening 90×210/0",
+   "got": "opening 90×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o11",
+   "status": "neimanoma",
+   "at": [
+    400,
+    0
+   ],
+   "why": "page.press: Target page, context or browser has been closed\nCall log:\n\u001b[2m  - waiting for locator('#f-ekch')\u001b[22m\n"
+  }
+ ],
+ "errors": [
+  "NUTRŪKO: keyboard.press: Target page, context or browser has been closed"
+ ],
+ "console": [],
+ "offset": [
+  -500,
+  -20
+ ],
+ "site": {
+  "x": -900,
+  "y": -700,
+  "w": 3200,
+  "d": 2400
+ },
+ "scale": 0.15758620689655173,
+ "sec": 104,
+ "app": "1846682b",
+ "at": "2026-12-23T23:10Z"
+}

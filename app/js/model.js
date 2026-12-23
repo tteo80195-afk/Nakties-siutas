@@ -8,7 +8,7 @@
   N.round = (v, s = 1) => Math.round(v / s) * s;
 
   /* ---------- Aukštai ---------- */
-  N.LEVEL_RANGE = { min: -2, max: 2 };
+  N.LEVEL_RANGE = { min: -2, max: 4 }; // Aruodas (31–36): iki 5 antžeminių aukštų
   N.levelName = (idx) =>
     idx < 0 ? (idx === -1 ? 'Rūsys' : 'Rūsys −2') : idx + 1 + ' aukštas';
   N.levelShort = (idx) => (idx < 0 ? 'R' + -idx : String(idx + 1));

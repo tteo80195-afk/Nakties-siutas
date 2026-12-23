@@ -454,9 +454,10 @@
   }
  ],
  "roof": {
-  "type": "pyramid",
+  "type": "hip",
   "pitch": 30,
-  "overhang": 80
+  "overhang": 80,
+  "note": "kvadratinio plano keturšlaitis = piramidė"
  },
  "features": [],
  "site": {
@@ -757,7 +758,7 @@
   }
  ],
  "stogas": {
-  "tipas": "pyramid",
+  "tipas": "hip",
   "nuolydis": 30
  },
  "erkeriai": [],

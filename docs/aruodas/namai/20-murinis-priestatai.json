@@ -245,15 +245,15 @@
    "level": 0,
    "kind": "door",
    "type": "int-panel",
-   "x": 500,
+   "x": 450,
    "y": 450,
-   "w": 80,
+   "w": 70,
    "h": 210,
    "sill": 0,
    "note": "iš koridoriaus į didįjį kambarį",
    "wall": [
-    [400, 450],
-    [600, 450]
+    [500, 450],
+    [0, 450]
    ]
   },
   {
@@ -543,6 +543,22 @@
    "wall": [
     [900, 0],
     [900, 800]
+   ]
+  },
+  {
+   "id": "o27",
+   "level": 1,
+   "kind": "door",
+   "type": "ext-glass",
+   "x": 450,
+   "y": 0,
+   "w": 160,
+   "h": 230,
+   "sill": 0,
+   "note": "durys į balkoną",
+   "wall": [
+    [0, 0],
+    [900, 0]
    ]
   }
  ],
@@ -839,9 +855,9 @@
   {
    "lygis": 0,
    "rusis": "door",
-   "x": 500,
+   "x": 450,
    "y": 450,
-   "plotis": 80,
+   "plotis": 70,
    "aukstis": 210
   },
   {
@@ -995,6 +1011,14 @@
    "y": 400,
    "plotis": 80,
    "aukstis": 80
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 450,
+   "y": 0,
+   "plotis": 160,
+   "aukstis": 230
   }
  ],
  "laiptai": [
@@ -1029,21 +1053,11 @@
   }
  ],
  "neimanoma": [],
- "neimanoma_kita": [
-  {
-   "kas": "window o22: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš "
-  },
-  {
-   "kas": "window o23: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš "
-  },
-  {
-   "kas": "window o24: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš "
-  }
- ],
+ "neimanoma_kita": [],
  "count": {
   "levels": 3,
   "rooms": 12,
-  "openings": 23,
+  "openings": 24,
   "stairs": 2,
   "roofParts": 3,
   "features": 8
