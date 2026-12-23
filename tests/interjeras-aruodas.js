@@ -24,7 +24,7 @@ const srv = http.createServer((q, s) => {
     H.__det = !!process.env.DET;
     const R = await pg.evaluate((H) => {
       const A = N.App, G = N.G; A.newFromTemplate('seimos-100'); const p = A.p;
-      const res = { id: H.id, rooms: 0, items: 0, wall: [], roof: [], stairs: [], door: [], win: [], over: [], empty: [], err: null, ms: 0 };
+      const res = { id: H.id, rooms: 0, items: 0, reach: [], wall: [], roof: [], stairs: [], door: [], win: [], over: [], empty: [], err: null, ms: 0 };
       p.levels = H.levels.map((l) => Object.assign({ idx: l.idx, height: l.height, slab: l.slab }, l.knee != null ? { knee: l.knee } : null));
       p.rooms = H.rooms.map((r) => { const o = { id: r.id, level: r.level, type: r.type, name: r.name, pts: r.pts.map((q) => q.slice()), floor: 'fl-oak-natural', wall: 'paint-white', ceil: 'ceil-gk-white' }; if (r.floorZ) o.floorOff = r.floorZ; if (r.ceilH) o.ceilH = r.ceilH; if (r.void) o.void = true; return o; });
       p.walls = []; p.items = [];
@@ -39,9 +39,12 @@ const srv = http.createServer((q, s) => {
       const stairsOf = (li) => p.items.filter((it) => it.level === li && (N.ITEMS[it.cat] || {}).stairs);
       const holesOn = (li) => stairsOf(li).concat(stairsOf(li - 1)).flatMap((it) => N.stairHoleParts ? N.stairHoleParts(it, 0) : [G.itemPts(it, N.itemDims(it).w, N.itemDims(it).d)]);
       const skip = /curtain|blind|lamp|^art|mirror|clock|ik-(art|clock|curtain|blind|vase|candle|l-)|plant|rug|pendant|ceiling|light|wall-/;
+      // antra šviesa: lubų / pakabinami šviestuvai ne po tuštumos anga (kabėtų ore)
+      for (const v of p.rooms.filter((q) => q.type === 'void')) for (const it of p.items) if (it.level === v.level - 1 && (/pendant|chandelier|ceiling/.test(it.cat) || (N.ITEMS[it.cat] || {}).ceiling) && G.inPoly([it.x, it.y], v.pts)) res.stairs.push('šviestuvas po tuštuma: ' + it.cat);
       const att = N.Attic && N.Attic.info ? N.Attic.info(p) : null;
       for (const r of p.rooms) {
         if (!N.canFurnish(r)) continue; res.rooms++;
+        { const rc = N.reachRoom ? N.reachRoom(p, r) : { ok: true }; if (!rc.ok) res.reach.push(r.id + ':' + r.type + ' ' + JSON.stringify(rc).slice(0, 120) + ' ' + (rc.zoneBy || []).map((id) => { const q = p.items.find((i) => i.id === id); return q ? q.cat + '@' + Math.round(q.x) + ',' + Math.round(q.y) + ' r' + Math.round(q.rot) : id; }).join(',')); }
         const its = N.roomItems(p, r).filter((it) => !(N.ITEMS[it.cat] || {}).stairs); res.items += its.length; if (!its.length && N.roomArea(r) >= 5) { let why = ''; if (H.__det) { const o = N.furnishRoom(p, r, { mode: 'replace', decor: true }); why = ' missing=' + JSON.stringify(o.missing) + ' added=' + o.added.length; } res.empty.push(r.type + ':' + Math.round(N.roomArea(r)) + why); }
         const holes = holesOn(r.level), floor = [];
         for (const it of its) { const c = N.ITEMS[it.cat] || {}, dm = N.itemDims(it), P = G.itemPts(it, dm.w, dm.d), tag = r.id + ':' + it.cat;
@@ -64,15 +67,15 @@ const srv = http.createServer((q, s) => {
       return res;
     }, H);
     rows.push(R);
-    const bad = ['wall', 'roof', 'stairs', 'door', 'win', 'over'].filter((k) => R[k].length);
+    const bad = ['wall', 'roof', 'stairs', 'door', 'win', 'over', 'reach'].filter((k) => R[k].length);
     console.log(`${R.err || bad.length ? 'FAIL' : 'OK  '} ${R.id}: kambariai ${R.rooms}, baldai ${R.items}, ${R.ms} ms` + (R.err ? ' KLAIDA ' + R.err : '') + bad.map((k) => `\n     ${k}: ${R[k].length} – ${R[k].slice(0, process.env.DET ? 20 : 4).join('; ')}`).join('') + (process.env.DET ? '\n     fh ' + JSON.stringify(R.fh) : '') + (R.empty.length ? `\n     (tušti kambariai: ${R.empty.join(', ')})` : ''));
   }
-  const K = ['wall', 'roof', 'stairs', 'door', 'win', 'over'], T = (k) => rows.reduce((s, r) => s + r[k].length, 0), failed = rows.filter((r) => r.err || K.some((k) => r[k].length));
+  const K = ['wall', 'roof', 'stairs', 'door', 'win', 'over', 'reach'], T = (k) => rows.reduce((s, r) => s + r[k].length, 0), failed = rows.filter((r) => r.err || K.some((k) => r[k].length));
   if (!process.argv.includes('--be-ataskaitos') && !only.length) {
-    const L = ['# Autofurnish 20 Aruodo namų (I – Interjeras)', '', `Testas \`tests/interjeras-aruodas.js\`; namai – \`docs/aruodas/namai/*.json\`. Po „Apstatyti visą namą“ (replace + dekoras) tikrinama: baldai viduje (≥ 5 cm nuo sienos), žemiau pastogės šlaito, ne laiptų angoje, durų zona (60 cm) ir langų zona (30 cm) laisva, nesutampa.`, '',
+    const L = ['# Autofurnish 20 Aruodo namų (I – Interjeras)', '', `Testas \`tests/interjeras-aruodas.js\`; namai – \`docs/aruodas/namai/*.json\`. Po „Apstatyti visą namą“ (replace + dekoras) tikrinama: į kambarį galima įeiti (N.reachRoom), baldai viduje (≥ 5 cm nuo sienos), žemiau pastogės šlaito, ne laiptų angoje, durų zona (60 cm) ir langų zona (30 cm) laisva, nesutampa.`, '',
       '| namas | kambariai | baldai | per sienas | šlaitas | laiptai | durys | langai | sutampa | tušti kambariai | netilpo |', '|---|---|---|---|---|---|---|---|---|---|---|'];
     for (const r of rows) L.push(`| ${r.id} | ${r.rooms} | ${r.items} | ${r.wall.length} | ${r.roof.length} | ${r.stairs.length} | ${r.door.length} | ${r.win.length} | ${r.over.length} | ${r.empty.map((e) => e.split(' ')[0]).join(', ') || '–'} | ${r.missing.length ? r.missing.join('; ') : '–'} |`);
-    L.push('', `**Iš viso:** ${rows.length} namų, ${rows.reduce((s, r) => s + r.rooms, 0)} kambarių, ${rows.reduce((s, r) => s + r.items, 0)} baldų; pažeidimų: sienos ${T('wall')}, šlaitai ${T('roof')}, laiptai ${T('stairs')}, durys ${T('door')}, langai ${T('win')}, sutapimai ${T('over')}.`, '', '**Pastabos.** „Netilpo“ – daiktai, kurių planas nerado vietos (sąžiningai pranešama, jie nededami). Tušti kambariai: namo 10 abi drabužinės – laiptų anga (`stairs-l-winder`, 200×300 cm) pagal specifikaciją patenka į drabužinių kontūrą 1 a. (→ FABLE-B: specifikacijoje laiptų viršus turėtų išeiti į koridorių); 09 veranda – sofa netelpa; 16 koridorius 6 m² – be baldų. Garažo vartų zona (plotis ≥ 250 cm) netikrinama – automobilis stovi prie vartų sąmoningai. Vonioje / WC / techninėje durų zona 40 cm (kaip autofurnish `doorShallow`), kitur 60 cm.');
+    L.push('', `**Iš viso:** ${rows.length} namų, ${rows.reduce((s, r) => s + r.rooms, 0)} kambarių, ${rows.reduce((s, r) => s + r.items, 0)} baldų; pažeidimų: sienos ${T('wall')}, šlaitai ${T('roof')}, laiptai ${T('stairs')}, durys ${T('door')}, langai ${T('win')}, sutapimai ${T('over')}, nepasiekiami kambariai ${T('reach')}.`, '', '**Pastabos.** „Netilpo“ – daiktai, kurių planas nerado vietos (sąžiningai pranešama, jie nededami). Tušti kambariai: namo 10 abi drabužinės – laiptų anga (`stairs-l-winder`, 200×300 cm) pagal specifikaciją patenka į drabužinių kontūrą 1 a. (→ FABLE-B: specifikacijoje laiptų viršus turėtų išeiti į koridorių); 09 veranda – sofa netelpa; 16 koridorius 6 m² – be baldų. Garažo vartų zona (plotis ≥ 250 cm) netikrinama – automobilis stovi prie vartų sąmoningai. Vonioje / WC / techninėje durų zona 40 cm (kaip autofurnish `doorShallow`), kitur 60 cm.');
     fs.writeFileSync(path.join(__dirname, '..', 'docs', 'reports', 'autofurnish-aruodas.md'), L.join('\n') + '\n');
   }
   if (errs.length) console.log(errs.join('\n'));

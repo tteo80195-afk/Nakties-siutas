@@ -293,7 +293,7 @@
       /** Prie sienos; jei netelpa – pagrindiniams įrenginiams (unitazas, dušas, lova…) bandoma su sumažinta durų varstymo zona. */
       wall(cat, opts = {}) {
         let c = R.wallCands(cat, opts)[0];
-        if (!c && !opts.doorShallow && /^(toilet|shower|sink|bathtub|bed|wardrobe|kit-base|closet-system|washer|dryer|tech-shelf|hall-wardrobe|shoe)/.test(cat)) c = R.wallCands(cat, Object.assign({}, opts, { doorShallow: true }))[0];
+        if (!c && !opts.doorShallow && /^(toilet|shower|sink|bathtub|bed|wardrobe|kit-base|closet-system|washer|dryer|tech-shelf|hall-wardrobe|shoe)/.test(cat)) c = R.wallCands(cat, Object.assign({}, opts, { doorShallow: true }, /^bed/.test(cat) && opts.sizes ? { sizes: opts.sizes.slice().reverse() } : null))[0]; // siaura durų zona – mažesnė lova (kad durys atsidarytų)
         return c ? R.commit(c) : R.miss(cat, opts);
       },
       /** Laisvai stovintis daiktas (tinklelis visame kambaryje). */

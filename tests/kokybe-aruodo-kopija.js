@@ -40,7 +40,7 @@ const norm = (j) => {
   return {
     id: j.id, pavadinimas: j.name, saltinis: j.type || '', sunku: j.hard || [], _fable: true,
     aukstai: (j.levels || []).map((l) => ({ lygis: l.idx, lubos: l.height, perdanga: l.slab })),
-    kambariai: (j.rooms || []).map((r) => ({ lygis: r.level, tipas: r.type, pavadinimas: r.name, kontur: r.pts, floorZ: r.floorZ, ceilH: r.ceilH, outdoor: !!r.outdoor, void: !!r.void })),
+    kambariai: (j.rooms || []).map((r) => ({ lygis: r.level, tipas: r.type, pavadinimas: r.name, kontur: r.pts, floorZ: r.floorZ, ceilH: r.ceilH, outdoor: !!r.outdoor, void: !!r.void, dvigubas: !!r.doubleHeight })),
     angos: (j.openings || []).map((o) => ({ lygis: o.level, rusis: o.kind, x: o.x, y: o.y, plotis: o.w, aukstis: o.h, palange: o.kind === 'window' ? o.sill : undefined, tipas: o.type || o.style })),
     laiptai: (j.stairs || []).map((t) => ({ lygis: t.level, tipas: t.cat, x: t.x, y: t.y, rot: t.rot })),
     stogas: j.roof ? { tipas: j.roof.type, nuolydis: j.roof.type === 'flat' ? null : j.roof.pitch, karnizas: j.roof.overhang, kraigas: j.roof.ridge } : null,
@@ -51,7 +51,7 @@ const norm = (j) => {
 const isRect = (pts) => pts.length === 4 && pts.every((a, i) => { const b = pts[(i + 1) % 4]; return a[0] === b[0] || a[1] === b[1]; });
 
 async function build(pg, S) {
-  const st = { steps: [], good: 0, bad: 0, imp: 0, clicks: 0 };
+  const st = { steps: [], good: 0, bad: 0, imp: 0, impRoom: 0, impOther: 0, clicks: 0 };
   let tool = null;
   const pause = (ms) => pg.waitForTimeout(ms);
   const scr = (w) => pg.evaluate(([x, y]) => { const pl = N.App.plan, r = pl.svg.getBoundingClientRect(); return [r.left + pl.view.x + x * pl.view.s, r.top + pl.view.y + y * pl.view.s]; }, w);
@@ -63,8 +63,10 @@ async function build(pg, S) {
     let n = 0, res;
     try { n = await fn(); n += extra; extra = 0; res = await chk(); } catch (e) { res = { ok: false, why: 'klaida: ' + e.message.split('\n')[0].slice(0, 120) }; n = n || 1; }
     st.clicks += n;
-    if (res.imp) st.imp += n; else if (res.ok) st.good += n; else st.bad += n;
-    st.steps.push({ name, n, ok: !!res.ok, imp: !!res.imp, why: res.why || '' });
+    if (res && res.impEl && !res.imp) { res.imp = true; res.notRoom = true; }
+    const room = /kambarys|terasa/i.test(name) && !(res && res.notRoom); /* savininkas: „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“ */
+    if (res.imp) { st.imp += n; if (room) st.impRoom += n; else st.impOther += n; } else if (res.ok) st.good += n; else st.bad += n;
+    st.steps.push({ name, n, ok: !!res.ok, imp: !!res.imp, room, why: res.why || '' });
     return res;
   };
   const click = async (sel, wait = 450) => { await pg.waitForSelector(sel, { state: 'visible', timeout: 8000 }); await pg.click(sel, { timeout: 8000 }); await pause(wait); return 1; };
@@ -72,7 +74,17 @@ async function build(pg, S) {
   const clickAt = async (w) => { await ensurePlan(); const A = await scr(w); await pg.mouse.click(A[0], A[1]); await pause(450); return 1; };
   const drag = async (a, b) => { await ensurePlan(); const A = await scr(a), B = await scr(b); await pg.mouse.move(A[0], A[1]); await pg.mouse.down(); await pg.mouse.move(B[0], B[1], { steps: 8 }); await pg.mouse.up(); await pause(500); return 1; };
   /* vaizdas: žmogus priartina tą vietą, kurioje braižo (ratukas – ne paspaudimas); kitaip toli nutolinus traukia prie kaimyninių kampų */
-  const fit = async () => { await pg.evaluate(() => { const pl = N.App.plan; if (pl.fit) pl.fit(); }); await pause(200); }; /* programos „Talpinti“ – visas aukštas */
+  let fitBB = null;
+  /* programos „Talpinti“; jei specifikacijos kampai po skydeliais / už vaizdo – „Nutolinti“ (#zout), kaip žmogus (skaičiuojama) */
+  const fit = async (bb) => {
+    if (bb) fitBB = bb;
+    await pg.evaluate(() => { const pl = N.App.plan; if (pl.fit) pl.fit(); }); await pause(200);
+    for (let k = 0; k < 4 && fitBB; k++) {
+      const ok = await pg.evaluate((b) => { const pl = N.App.plan, r = pl.svg.getBoundingClientRect(); return [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].every(([x, y]) => { const X = r.left + pl.view.x + x * pl.view.s, Y = r.top + pl.view.y + y * pl.view.s; const e = document.elementFromPoint(X, Y); return !!e && (e === pl.svg || pl.svg.contains(e)); }); }, fitBB);
+      if (ok || !(await pg.isVisible('#zout'))) break;
+      await pg.click('#zout'); await pause(300); extra++;
+    }
+  };
   const setLevel = async (l) => { if ((await pg.evaluate(() => N.App.level)) === l) return 0; await click(`#flist [data-lv="${l}"]`, 600); tool = null; return 1; };
 
   // 0) tuščias projektas
@@ -110,7 +122,7 @@ async function build(pg, S) {
       }, () => pg.evaluate((l) => ({ ok: N.App.p.levels.some((x) => x.idx === l) && N.App.level === l, why: `aukštai ${N.App.p.levels.map((x) => x.idx).join(',')}, dabar ${N.App.level}` }), l));
     }
     let n0 = await setLevel(l);
-    await fit(bb);
+    { const P = S.kambariai.filter((r) => (r.lygis || 0) === l).flatMap((r) => r.kontur).concat((S.angos || []).filter((o) => (o.lygis || 0) === l).map((o) => [o.x, o.y])); await fit(P.length ? [Math.min(...P.map((q) => q[0])), Math.min(...P.map((q) => q[1])), Math.max(...P.map((q) => q[0])), Math.max(...P.map((q) => q[1]))] : bb); }
     /* aukštą sukūrė programa (pvz. laiptai – kopijuotas kontūras): žmogus ištrina nereikalingus kambarius (žymėti + Delete) */
     const specL = S.kambariai.filter((r) => (r.lygis || 0) === l).map((r) => r.kontur);
     const auto = await pg.evaluate(([l, specL, tol]) => { const m = (pts, sp) => Math.max(...sp.map((q) => Math.min(...pts.map((p) => Math.hypot(p[0] - q[0], p[1] - q[1]))))) <= tol && pts.length === sp.length; return N.App.p.rooms.filter((r) => r.level === l && !N.isOutdoor(r) && !specL.some((sp) => m(r.pts, sp))).map((r) => ({ id: r.id, c: N.G.centroid(r.pts) })); }, [l, specL, TOL]);
@@ -145,6 +157,15 @@ async function build(pg, S) {
     const roomsL = S.kambariai.filter((r) => (r.lygis || 0) === l), outL = roomsL.filter((r) => r.outdoor || /^(terrace|patio|driveway|gravel|lawn|pool)$/.test(r.tipas));
     for (const rm of roomsL.filter((r) => !outL.includes(r)).concat(outL)) {
       const rect = isRect(rm.kontur), out = outL.includes(rm);
+      if (out && l > 0) { /* stogo terasa virš žemesnio aukšto: programoje – stogo skydelis „Atvira dalis: terasa“ (data-exposed) */
+        await step(`${l + 1} a.: „${rm.pavadinimas || rm.tipas}“ – atvira žemesnio aukšto stogo dalis kaip terasa`, async () => {
+          let n = 0; if (!(await pg.isVisible('#pb [data-exposed]'))) { n += await click('#steps [data-step="ext"]', 800); if (await pg.isVisible('#pb [data-extab="roof"]')) n += await click('#pb [data-extab="roof"]', 600); }
+          if (await pg.isVisible('#pb [data-exposed="terrace"]') && !(await pg.$('#pb [data-exposed="terrace"].on'))) n += await click('#pb [data-exposed="terrace"]', 700);
+          n += await click('#steps [data-step="plan"]', 800); tool = null; await setLevel(l); await fit();
+          return n;
+        }, () => pg.evaluate(([l, sp]) => { const p = N.App.p, c = N.G.centroid(sp), cov = p.rooms.some((r) => r.level === l && !N.isOutdoor(r) && N.G.inPoly(c, r.pts)), low = p.rooms.some((r) => r.level === l - 1 && N.G.inPoly(c, r.pts)); return { ok: p.roof.exposed === 'terrace' && !cov && low, why: `atvira dalis – ${p.roof.exposed || '?'}${cov ? ', uždengta kambariu' : ''}${low ? '' : ', po ja nėra žemesnio aukšto'}` }; }, [l, rm.kontur]));
+        continue;
+      }
       const have = await pg.evaluate(([l, sp, tol]) => { const r = N.App.p.rooms.find((r) => r.level === l && r.pts.length === sp.length && Math.max(...sp.map((q) => Math.min(...r.pts.map((p) => Math.hypot(p[0] - q[0], p[1] - q[1]))))) <= tol); return r ? r.type : null; }, [l, rm.kontur, TOL]);
       if (have && (!rm.tipas || have === rm.tipas || rm.void)) { st.steps.push({ name: `${l + 1} a.: kambarys „${rm.pavadinimas || rm.tipas}“ – jau sukurtas programos (pvz. tuštuma virš dvigubo aukščio)`, n: 0, ok: true, why: have }); continue; }
       const before = await pg.evaluate((l) => N.App.p.rooms.filter((r) => r.level === l).map((r) => r.id), l);
@@ -161,21 +182,22 @@ async function build(pg, S) {
         /* split-level / garažas: grindų lygis (patalpos skydelis „Grindų lygis, cm“), lubų aukštis („Lubų aukštis“) */
         const id = await pg.evaluate((before) => { const r = N.App.p.rooms.find((q) => !before.includes(q.id) && q.level === N.App.level); return r ? r.id : null; }, before);
         if (id && rm.floorZ != null) { const need = await pg.evaluate(([id, z]) => { const p = N.App.p, r = p.rooms.find((q) => q.id === id), lz = N.levelZ(p, r.level), cur = N.Arch ? N.Arch.floorOff(p, r) : 0; return Math.abs(lz + cur - z) > 1 ? Math.round(z - lz) : null; }, [id, rm.floorZ]); if (need != null && (await pg.isVisible('#pb #f-flooroff'))) { await pg.fill('#pb #f-flooroff', String(need)); await pg.press('#pb #f-flooroff', 'Tab'); await pause(500); n++; } }
-        const dbl = id && rm.ceilH && (await pg.evaluate(([id, h]) => { const p = N.App.p, r = p.rooms.find((q) => q.id === id), L = N.getLevel(p, r.level); return h > L.height + (L.slab || 0) + 50; }, [id, rm.ceilH]));
+        const dbl = id && rm.ceilH && (rm.dvigubas || (await pg.evaluate(([id, h, up]) => { const p = N.App.p, r = p.rooms.find((q) => q.id === id), L = N.getLevel(p, r.level); return up != null && h >= L.height + (L.slab || 0) + up - 30; }, [id, rm.ceilH, ((S.aukstai || []).find((a) => a.lygis === (rm.lygis || 0) + 1) || {}).lubos ?? null]))); /* dvigubas aukštis – tik kai virš yra aukštas ir lubos siekia jo perdangą */
         if (dbl) { if (await pg.isVisible('#pb [data-arch="dbl1"]')) { n += await click('#pb [data-arch="dbl1"]', 900); } }
         else if (id && rm.ceilH) { const need = await pg.evaluate(([id, h]) => { const p = N.App.p, r = p.rooms.find((q) => q.id === id); return Math.abs(N.roomCeilH(p, r) - h) > 1; }, [id, rm.ceilH]); if (need && !(await pg.isVisible('#pb #f-ceilh')) && (await pg.$('#pb #f-ceilh')) && (await pg.isVisible('#us-ver [data-usver="builder"]'))) { n += await click('#us-ver [data-usver="builder"]', 700); /* patalpos lubų aukštis – tik statybininko versijoje */ } if (need && (await pg.isVisible('#pb #f-ceilh'))) { await pg.fill('#pb #f-ceilh', String(rm.ceilH)); await pg.press('#pb #f-ceilh', 'Tab'); await pause(500); n++; } }
         return n;
-      }, () => pg.evaluate(([l, before, sp, tol, tipas, fz, ch]) => {
+      }, () => pg.evaluate(([l, before, sp, tol, tipas, fz, ch, dv]) => {
         const G = N.G, nw = N.App.p.rooms.filter((r) => r.level === l && !before.includes(r.id));
-        if (!nw.length) return { ok: false, imp: true, why: 'kambarys nesukurtas (programa atmetė)' };
+        if (!nw.length) return { ok: false, imp: true, why: 'kambarys nesukurtas (programa atmetė' + (((document.querySelector('#toast') || {}).textContent || '').trim() ? ': „' + document.querySelector('#toast').textContent.trim().replace(/Gerai$|Atšaukti$/, '').slice(0, 140) + '“' : '') + ')' };
         // tikslumas: kiekvienas specifikacijos kampas turi kambario kampą ±tol ir atvirkščiai; plotas ±2 %
         const best = nw.map((r) => { const d1 = Math.max(...sp.map((q) => Math.min(...r.pts.map((p) => Math.hypot(p[0] - q[0], p[1] - q[1]))))), d2 = Math.max(...r.pts.map((p) => Math.min(...sp.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))))); return { r, d: Math.max(d1, d2) }; }).sort((a, b) => a.d - b.d)[0];
         const a0 = G.absArea(sp), a1 = G.absArea(best.r.pts), okT = !tipas || best.r.type === tipas, p = N.App.p;
         const z = N.levelZ(p, best.r.level) + (N.Arch ? N.Arch.floorOff(p, best.r) : 0), okZ = fz == null || Math.abs(z - fz) <= tol;
-        const L0 = N.getLevel(p, best.r.level), dblW = ch && ch > L0.height + (L0.slab || 0) + 50, c = dblW ? (N.Arch && N.Arch.isDbl(p, best.r) ? L0.height + (L0.slab || 0) + N.getLevel(p, best.r.level + 1).height : N.roomCeilH(p, best.r)) : N.roomCeilH(p, best.r), okC = !ch || Math.abs(c - ch) <= tol;
+        const L0 = N.getLevel(p, best.r.level), L1 = N.getLevel(p, best.r.level + 1), dblW = ch && ((dv) || (L1 && ch >= L0.height + (L0.slab || 0) + L1.height - 30)), c = dblW ? (N.Arch && N.Arch.isDbl(p, best.r) ? L0.height + (L0.slab || 0) + N.getLevel(p, best.r.level + 1).height : N.roomCeilH(p, best.r)) : N.roomCeilH(p, best.r), okC = !ch || Math.abs(c - ch) <= tol;
+        const impC = !okC && ch && !dblW && ch > L0.height + tol; /* aukštesnės už aukštą patalpos lubos – programoje „Lubų aukštis“ ≤ aukšto aukščio */
         const needOff = fz == null ? 0 : fz - N.levelZ(p, best.r.level), impZ = !okZ && (needOff < (best.r.level > 0 ? 0 : -150) - tol || needOff > 150 + tol); /* „Grindų lygis“ leidžia −150…+150 (viršutiniuose aukštuose 0…+150) – kitokio kambario padaryti negalima */
-        return { ok: best.d <= tol && Math.abs(a1 - a0) <= a0 * 0.02 && okT && okZ && okC, imp: impZ, why: (impZ ? `grindų lygis ${Math.round(needOff)} cm aukšto atžvilgiu – programoje galima tik ${best.r.level > 0 ? '0…+150' : '−150…+150'}; ` : '') + `kampų nuokrypis ${Math.round(best.d)} cm, plotas ${(a1 / 1e4).toFixed(2)} / ${(a0 / 1e4).toFixed(2)} m²${okT ? '' : `, tipas ${best.r.type} ≠ ${tipas}`}${okZ ? '' : `, grindys ${Math.round(z)} ≠ ${fz} cm`}${okC ? '' : `, lubos ${Math.round(c)} ≠ ${ch} cm`}` };
-      }, [l, before, rm.kontur, TOL, rm.tipas || null, rm.floorZ == null ? null : rm.floorZ, rm.ceilH || null]));
+        return { ok: best.d <= tol && Math.abs(a1 - a0) <= a0 * 0.02 && okT && okZ && okC, imp: impZ, impEl: impC, why: (impC ? `lubos ${ch} cm aukštesnės už aukštą (${L0.height}) – programoje negalima; ` : '') + (impZ ? `grindų lygis ${Math.round(needOff)} cm aukšto atžvilgiu – programoje galima tik ${best.r.level > 0 ? '0…+150' : '−150…+150'}; ` : '') + `kampų nuokrypis ${Math.round(best.d)} cm, plotas ${(a1 / 1e4).toFixed(2)} / ${(a0 / 1e4).toFixed(2)} m²${okT ? '' : `, tipas ${best.r.type} ≠ ${tipas}`}${okZ ? '' : `, grindys ${Math.round(z)} ≠ ${fz} cm`}${okC ? '' : `, lubos ${Math.round(c)} ≠ ${ch} cm`}` };
+      }, [l, before, rm.kontur, TOL, rm.tipas || null, rm.floorZ == null ? null : rm.floorZ, rm.ceilH || null, !!rm.dvigubas]));
     }
     if (l < 0 && S.walkout) await step('Rūsio išėjimas į kiemą (žemoje pusėje)', async () => { let n = await toRelief(); if (await pg.isVisible('#f-swo') && !(await pg.isChecked('#f-swo'))) { await pg.click('#f-swo'); await pause(700); n++; } n += await toPlan(); await setLevel(l); return n; }, () => pg.evaluate(() => ({ ok: !!(N.App.p.site || {}).walkout, why: (N.App.p.site || {}).walkout ? '' : 'neįjungta (reikia nuolydžio)' })));
     if (outL.length && (await pg.isVisible('#steps [data-step="plan"]')) && !(await pg.isVisible('#dock [data-tool="room"]'))) { await click('#steps [data-step="plan"]', 800); tool = null; st.clicks++; st.good++; }
@@ -232,7 +254,7 @@ async function build(pg, S) {
         return n;
       }, () => pg.evaluate(([l, before, o, kind, tol]) => {
         const x = N.App.p.openings.filter((q) => q.level === l && !before.includes(q.id) && q.kind === kind).sort((a, b) => Math.hypot(a.x - o.x, a.y - o.y) - Math.hypot(b.x - o.x, b.y - o.y))[0];
-        if (!x) return { ok: false, why: 'anga nesukurta' };
+        if (!x) return { ok: false, why: 'anga nesukurta' + (((document.querySelector('#toast') || {}).textContent || '').trim() ? ' („' + document.querySelector('#toast').textContent.trim().replace(/Gerai$|Atšaukti$/, '').slice(0, 140) + '“)' : '') };
         const d = Math.hypot(x.x - o.x, x.y - o.y), dw = o.plotis ? Math.abs(x.w - o.plotis) : 0, dh = o.aukstis ? Math.abs(x.h - o.aukstis) : 0, ds = o.palange != null ? Math.abs((x.sill || 0) - o.palange) : 0;
         const tooBig = (o.plotis && N.WIN_MAX && kind === 'window' && o.plotis > N.WIN_MAX.w) || (o.aukstis && N.WIN_MAX && o.aukstis > N.WIN_MAX.h);
         const okT = !(o.tipas && /^(garage|opening|arka)$/.test(o.tipas)) || x.type === o.tipas; return { ok: d <= tol && dw <= tol && dh <= tol && ds <= tol && okT, imp: !!tooBig && (dw > tol || dh > tol), why: `vieta ±${Math.round(d)} cm, plotis ${x.w}${o.plotis ? '/' + o.plotis : ''}, aukštis ${x.h}${o.aukstis ? '/' + o.aukstis : ''}${o.palange != null ? `, palangė ${x.sill}/${o.palange}` : ''}${okT ? '' : `, tipas ${x.type} ≠ ${o.tipas}`}` };
@@ -276,7 +298,10 @@ async function build(pg, S) {
   st.nematuota = [].concat((S.stogai || []).map((r) => `dalies stogas ${r.type} ${r.pitch || ''}° (${(r.rooms || []).length} kamb.)`), (S.ypatybes || []).map((x) => x.kind));
   // 7) kopijuotojo pažymėti neįmanomi dalykai
   for (const x of S.neimanoma || []) await step(`NEĮMANOMA: ${x.kas}`, async () => x.paspaudimu || 1, async () => ({ ok: false, imp: true, why: 'programoje padaryti negalima (kopijuotojo pažyma)' }));
-  st.pct = st.clicks ? (100 * st.good) / (st.good + st.bad + 100 * st.imp) : 0;
+  /* A – savininko taisyklė: ×100 tik neįmanomas kambarys, kiti neįmanomi – kaip blogi; B – griežtas: ×100 visiems neįmanomiems */
+  st.pctA = st.clicks ? (100 * st.good) / (st.good + st.bad + st.impOther + 100 * st.impRoom) : 0;
+  st.pctB = st.clicks ? (100 * st.good) / (st.good + st.bad + 100 * st.imp) : 0;
+  st.pct = st.pctA;
   return st;
 }
 
@@ -287,32 +312,38 @@ async function build(pg, S) {
   const srcName = process.env.ARUODAS_SRC || path.relative(ROOT, dir);
   console.log(`specifikacijos: ${srcName} (${specs.length})`);
   const out = [];
-  for (const S of specs) {
+  const one = async (S) => {
     const A = await L.open({ viewport: { width: 1600, height: 1000 } });
     let st;
     try {
       await A.pg.evaluate(() => { localStorage.setItem('nk-mission-off', '1'); localStorage.setItem('nk-mission', JSON.stringify({ on: false, i: 0, done: [], skipped: [] })); });
       st = await build(A.pg, S);
-    } catch (e) { st = { steps: [{ name: 'matuoklis lūžo', n: 0, ok: false, why: e.message.slice(0, 200) }], good: 0, bad: 0, imp: 0, clicks: 0, pct: 0 }; }
+    } catch (e) { st = { steps: [{ name: 'matuoklis lūžo', n: 0, ok: false, why: e.message.slice(0, 200) }], good: 0, bad: 0, imp: 0, impRoom: 0, impOther: 0, clicks: 0, pct: 0, pctA: 0, pctB: 0 }; }
     st.err = A.log.err.slice(0, 3);
     await A.close();
     out.push({ id: S.id, pavadinimas: S.pavadinimas || S.id, saltinis: S.saltinis || '', ...st });
-    console.log(`${S.id}: ${st.pct.toFixed(1)} % (paspaudimų ${st.clicks}: geri ${st.good}, blogi ${st.bad}, neįmanomi ${st.imp} × 100)`);
+    console.log(`${S.id}: A ${st.pctA.toFixed(1)} % / B ${st.pctB.toFixed(1)} % (paspaudimų ${st.clicks}: geri ${st.good}, blogi ${st.bad}, neįmanomi kambariai ${st.impRoom}, kiti ${st.impOther})`);
     st.steps.filter((s) => !s.ok).forEach((s) => console.log(`   ✗ ${s.imp ? 'NEĮMANOMA ' : ''}${s.name} [${s.n}] – ${s.why}`));
-  }
-  const G = out.reduce((a, x) => ({ good: a.good + x.good, bad: a.bad + x.bad, imp: a.imp + x.imp }), { good: 0, bad: 0, imp: 0 });
-  const tot = G.good + G.bad + 100 * G.imp, pct = tot ? (100 * G.good) / tot : 0;
+  };
+  /* lygiagrečiai po ARUODAS_N namų (numatyta 2), ataskaitoje – specifikacijų tvarka */
+  const q = specs.slice(), NW = Math.max(1, +process.env.ARUODAS_N || 2);
+  await Promise.all(Array.from({ length: NW }, async () => { while (q.length) await one(q.shift()); }));
+  out.sort((a, b) => specs.findIndex((x) => x.id === a.id) - specs.findIndex((x) => x.id === b.id));
+  const G = out.reduce((a, x) => ({ good: a.good + x.good, bad: a.bad + x.bad, imp: a.imp + x.imp, impRoom: a.impRoom + (x.impRoom || 0), impOther: a.impOther + (x.impOther || 0) }), { good: 0, bad: 0, imp: 0, impRoom: 0, impOther: 0 });
+  const totA = G.good + G.bad + G.impOther + 100 * G.impRoom, pct = totA ? (100 * G.good) / totA : 0, totB = G.good + G.bad + 100 * G.imp, pctB = totB ? (100 * G.good) / totB : 0;
   let head = '?'; try { head = require('child_process').execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(); } catch (e) { /* */ }
   const md = [`# Aruodo kopija – matuoklis (KOKYBĖ)`, ``, `commit ${head} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · specifikacijos \`${srcName}\` · \`node tests/kokybe-aruodo-kopija.js\``, ``,
-    `Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±${TOL} cm: kambariai, aukštai, lubų aukščiai, laiptai, angos, stogas); neįmanomas dalykas – 1 paspaudimas = 100 klaidų. Procentas = geri / (geri + blogi + 100 × neįmanomi).`, ``,
-    `**Iš viso: ${pct.toFixed(1)} %** (geri ${G.good}, blogi ${G.bad}, neįmanomi ${G.imp}) – ${pct >= 95 ? '✅' : '❌'} riba 95 %`, ``,
-    `| Namas | % | Paspaudimų | Geri | Blogi | Neįmanomi | Kas krenta |`, `|---|---|---|---|---|---|---|`,
-    ...out.map((x) => `| ${x.id} ${x.pavadinimas !== x.id ? '– ' + x.pavadinimas : ''} | **${x.pct.toFixed(1)} %** | ${x.clicks} | ${x.good} | ${x.bad} | ${x.imp} | ${x.steps.filter((s) => !s.ok).map((s) => `${s.imp ? 'NEĮMANOMA: ' : ''}${s.name} (${s.n}) – ${s.why}`).join('; ').replace(/\|/g, '/').slice(0, 900) || '–'} |`), ``,
+    `Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±${TOL} cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.`, ``,
+    `- **A (savininko taisyklė): ${pct.toFixed(1)} %** – ×100 tik neįmanomo kambario paspaudimai (${G.impRoom}); kiti neįmanomi elementai (${G.impOther}) – kaip blogi. ${pct >= 95 ? '✅' : '❌'} riba 95 %`,
+    `- **B (griežtas): ${pctB.toFixed(1)} %** – ×100 visiems neįmanomiems (${G.imp}).`,
+    `- Paspaudimų ${G.good + G.bad + G.imp}: geri ${G.good}, blogi ${G.bad}, neįmanomi ${G.imp} (kambarių ${G.impRoom}, kitų ${G.impOther}).`, ``,
+    `| Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Kas krenta |`, `|---|---|---|---|---|---|---|---|---|`,
+    ...out.map((x) => `| ${x.id} ${x.pavadinimas !== x.id ? '– ' + x.pavadinimas : ''} | **${(x.pctA || 0).toFixed(1)} %** | ${(x.pctB || 0).toFixed(1)} % | ${x.clicks} | ${x.good} | ${x.bad} | ${x.impRoom || 0} | ${x.impOther || 0} | ${x.steps.filter((s) => !s.ok).map((s) => `${s.imp ? 'NEĮMANOMA: ' : ''}${s.name} (${s.n}) – ${s.why}`).join('; ').replace(/\|/g, '/').slice(0, 900) || '–'} |`), ``,
     `## Žingsniai`, ``, ...out.flatMap((x) => [`### ${x.id} – ${x.pavadinimas}`, ``, ...x.steps.map((s) => `- ${s.ok ? '✅' : s.imp ? '⛔' : '❌'} ${s.name} – ${s.n} pasp.${s.why ? ' – ' + s.why : ''}`), ...(x.nematuota && x.nematuota.length ? [`- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): ${x.nematuota.join(', ')}`] : []), ``])].join('\n');
   fs.mkdirSync(path.join(ROOT, 'docs', 'reports'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'docs', 'reports', 'aruodo-kopija.md'), md + '\n');
-  fs.writeFileSync(path.join(ROOT, 'docs', 'reports', 'aruodo-kopija.json'), JSON.stringify({ head, at: new Date().toISOString(), pct, ...G, namai: out }, null, 1) + '\n');
-  R.chk(pct >= 95, `(AR) Aruodo kopija: ${pct.toFixed(1)} % (≥ 95 %; geri ${G.good}, blogi ${G.bad}, neįmanomi ${G.imp} × 100; namų ${out.length})`, 'P', out.map((x) => `${x.id} ${x.pct.toFixed(1)} %`).join(', '));
+  fs.writeFileSync(path.join(ROOT, 'docs', 'reports', 'aruodo-kopija.json'), JSON.stringify({ head, at: new Date().toISOString(), pct, pctA: pct, pctB, ...G, namai: out }, null, 1) + '\n');
+  R.chk(pct >= 95, `(AR) Aruodo kopija: A ${pct.toFixed(1)} % (savininko taisyklė, ≥ 95 %), B ${pctB.toFixed(1)} % (griežtas); geri ${G.good}, blogi ${G.bad}, neįmanomi kambariai ${G.impRoom} × 100, kiti ${G.impOther}; namų ${out.length}`, 'P', out.map((x) => `${x.id} ${x.pct.toFixed(1)} %`).join(', '));
   console.log(`${Math.round((Date.now() - t0) / 1000)} s`);
   R.summary();
 })().catch((e) => { console.log('KOKYBE-ARUODO-KOPIJA: KRENTA – matuoklis lūžo: ' + e.message); process.exit(1); });

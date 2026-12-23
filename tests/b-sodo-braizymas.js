@@ -90,7 +90,7 @@ srv.listen(0, async () => {
     const leafParts = (ids) => { const out = []; v.root.children.forEach((m) => { if (m.isInstancedMesh && m.userData.instIds && m.userData.instIds.some((id) => ids.includes(id)) && m.material && m.material.userData.leaf) out.push(m); }); return out; };
     const set = (season) => { p.site.time = Object.assign({}, p.site.time || {}, { season }); N.Site3D.setTime(v); };
     set('summer'); const sum = leafParts(dec), base = sum.map((m) => m.material.color.getHex()), sumVis = sum.filter((m) => m.visible).length; // dalis (vidaus augalai) d-furn LOD slepia iš lauko – lyginama su vasaros matomumu
-    set('autumn'); const aut = leafParts(dec).filter((m) => (m.visible || m.userData.glMerged) && m.material.color.getHex() === 0xd08a2e).length;
+    set('autumn'); const aut = leafParts(dec).filter((m) => m.material.color.getHex() === 0xd08a2e).length; // spalva – sezono logika; matomumą valdo d-furn / GL tolimas LOD (po sujungimo dalis paslėpta)
     set('winter'); const win = leafParts(dec).filter((m) => !m.visible).length;
     set('summer'); const back = leafParts(dec).filter((m, i) => m.visible || m.userData.glMerged).length, restored = leafParts(dec).every((m, i) => m.material.color.getHex() === m.material.userData.baseColor);
     return { lin: lin.length, dec: dec.length, parts: sum.length, sumVis, aut, win, back, restored };

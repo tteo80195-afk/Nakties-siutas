@@ -4385,7 +4385,7 @@
   "Virš patalpos – {l}: įjungus, perdanga virš patalpos pašalinama, viršutinės patalpos apkarpomos.": "Above the room – {l}: when switched on, the slab above the room is removed and upper rooms are trimmed.",
   "Viršutinio aukšto nėra – įjungus bus pridėtas aukštas (kontūras – neįrengta pastogė).": "There is no upper storey – switching on adds one (outline as an unfinished attic).",
   "Pridėtas {l} – virš patalpos tuštuma (dvigubas aukštis).": "{l} added – a void above the room (double height).",
-  "Grindų lygis apribotas iki {v} cm (aukštyje turi likti ≥ 2,0 m, žemyn – tik pirmame aukšte ar rūsyje).": "Floor level limited to {v} cm (≥ 2.0 m headroom must remain; lowering only on the ground floor or basement).",
+  "Grindų lygis apribotas iki {v} cm (aukštyje turi likti ≥ 1,5 m, žemyn – iki 2 m).": "Floor level limited to {v} cm (≥ 1.5 m headroom must remain; down to 2 m).",
   "Aplink atriumą nėra išorės sienų – pirmiau apstatykite jį patalpomis.": "There are no exterior walls around the atrium – surround it with rooms first.",
   "Visose sienose į atriumą jau yra angų (arba jos per trumpos).": "All walls facing the atrium already have openings (or are too short).",
   "Atriumas turi būti iš visų pusių apsuptas namo patalpomis (pirmame aukšte). Dabar tai kiemas prie namo.": "An atrium must be surrounded by the house on all sides (ground floor). Right now it is a yard next to the house.",
