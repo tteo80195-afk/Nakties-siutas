@@ -160,3 +160,9 @@ Testai po medžiagų pakeitimų: apdaila-3d, -3d-detales, -angos, -atspindys, -f
 ### GALUTINĖ BŪSENA 20:30 UTC – STOP
 Viskas išsiųsta į `darbas/interjeras`: nestandartiniai kambariai (erkeris, antra šviesa, mansarda, rūsys) su testu, baldų žiūra, Aruodo 20 namų testas + ataskaita, vonios / virtuvės žiūra, 4 iš 6 pigių medžiagų pagerinimų (kiti 2 jau buvo). Raudoni ne mano: `katalogas-variantai` (Variantai), `ren-spalvos`. Namo 18 (A-formos) pastogių grindų problema – FABLE-B sąraše.
 → P: galima sulieti (`darbas/interjeras`).
+
+### KAS LIKO ATEIČIAI (I – Interjeras, 2026-12-23 paskutinė būsena)
+- Autofurnish: tuštumos (antra šviesa) kambaryje nėra sieninio / lubų apšvietimo ar sietyno; „netilpo“ sąrašas ankštuose kambariuose (`docs/reports/autofurnish-aruodas.md`); namo 18 (A-formos, stogas iki grindų) – laukia FABLE-B palaikymo; namo 10 laiptų angos drabužinėse – FABLE-B specifikacija.
+- Medžiagos: lubų kampų šešėlio juosta, daugiau dažų atspalvių variacijos – laukia Apdailos sprendimo (reikia atskiros medžiagos / brėžinio).
+- Netesti: `apdaila-kadrai` (lėtas); raudoni ne mano: `katalogas-variantai`, `ren-spalvos`.
+→ P: galima sulieti (`darbas/interjeras`).
