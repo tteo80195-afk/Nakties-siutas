@@ -690,7 +690,7 @@
       add('interior', 'SAP-10', +rev.toFixed(1), { name: 'Angokraščių apdaila (tinkas, glaistas, dažai) – langai ir išorinės durys', b: B(`langų (2 × (plotis + aukštis)) ir išorinių durų (plotis + 2 × aukštis) angokraščių ilgis ${nf(rev)} m (${rEls.length} angų)`, rEls) });
       const tg = X.totalGross || 0, tgEl = (X.allLevels || []).map((i) => ({ k: 'level', li: i }));
       add('prep', 'PAR-10', +tg.toFixed(1), { name: 'Statybinių atliekų išvežimas', b: B(`visų aukštų plotas iki sienų ašių ${nf(tg)} m² × ≈ 0,5 m³/m² atliekų (konteineriai, sąvartynas)`, tgEl) });
-      add('interior', 'PAR-11', +tg.toFixed(1), { name: 'Galutinis valymas po statybų', b: B(`visų aukštų plotas iki sienų ašių ${nf(tg)} m²`, tgEl) }); }
+      add('prep', 'PAR-11', +tg.toFixed(1), { name: 'Galutinis valymas po statybų', b: B(`visų aukštų plotas iki sienų ašių ${nf(tg)} m²`, tgEl) }); }
     return out;
   }
 

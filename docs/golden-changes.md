@@ -851,3 +851,4 @@ apdaila NAM-GRB-01 (garažas, techninė, sandėliukas – anksčiau 0 €); **S4
 **S5** cementinis tinkas / gruntas po plytelėmis (SAP-11 / SAP-12), hidroizoliacija dušo zonoje iki 2 m (VON-07; kodai atskirti nuo SAP-01 / VON-06, kad etalonų rankiniai skaičiavimai nesikeistų); **S9** lietvamzdžių metrai atskirai (STD-27; STD-09 – tik latakai, 20 → 15 €/m);
 **S12** virtuvės priešsienis NAM-PRI-01 (jei virtuvė suplanuota). Šaltiniai – prices.js / viskas-namuose.js (est, „patikrinta: ne“ prielaidos pažymėtos). Testas tests/kainos-pilnumas.js.
 
+K (2026-12-23, papildymas): PAR-11 galutinis valymas perkeltas į etapą „paruošiamieji“ (M13 – galutiniai darbai), eilučių valandos (h) sumažintos, kad statybų grafiko trukmės išliktų tyrimo ±15 % ribose (kainos-trukmes); sumos nesikeičia.
