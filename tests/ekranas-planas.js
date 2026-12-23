@@ -383,6 +383,9 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     chk(SN.cMid[0] === 1080 && SN.cV[0] === 1300 && SN.off[0] === 1305 && SN.off[1] === 395, '„Tik kampai“ – be vidurio, kampas lieka; „Išjungtas“ – tik 5 cm apvalinimas', JSON.stringify(SN));
     await pg.evaluate(() => N.App.setTool('room')); await pg.waitForTimeout(300);
     chk(await pg.evaluate(() => document.querySelectorAll('#pb .ek-snap [data-eksnap]').length === 3), 'kambario įrankyje – „Pritraukimas: Įprastas / Tik kampai / Išjungtas“');
+    await pg.fill('#pb .ek-snap #f-lh', '265'); await pg.press('#pb .ek-snap #f-lh', 'Enter'); await pg.waitForTimeout(300);
+    chk(await pg.evaluate(() => N.getLevel(N.App.p, N.App.level).height === 265 && N.App.plan.tool === 'room'), 'kambario įrankyje – „Šio aukšto lubų aukštis“ (be Esc į aukšto skydelį), įrankis lieka');
+    await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(200);
     await pg.click('#pb .ek-snap [data-eksnap="off"]'); await pg.waitForTimeout(200);
     chk(await pg.evaluate(() => localStorage.getItem('nk-ek-snap') === 'off' && !!document.querySelector('#pb .ek-snap [data-eksnap="off"].on')), '„Išjungtas“ pasirinktas ir įsimintas');
     await pg.click('#pb .ek-snap [data-eksnap="normal"]'); await pg.waitForTimeout(200);

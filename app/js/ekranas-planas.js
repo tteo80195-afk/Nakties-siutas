@@ -610,7 +610,9 @@
     const m = E.snapMode(), ch = (k, n) => `<button type="button" class="chip${m === k ? ' on' : ''}" data-eksnap="${k}" aria-pressed="${m === k}">${esc(n)}</button>`;
     const el = document.createElement('div');
     el.className = 'ek-snap';
-    el.innerHTML = `<h2>${esc(t('Pritraukimas'))}</h2><div class="chips">${ch('normal', t('Įprastas'))}${ch('corners', t('Tik kampai'))}${ch('off', t('Išjungtas'))}</div><p class="mu">${esc(m === 'off' ? t('Taškai – tiksliai ten, kur spustelėta (5 cm tinklelis).') : m === 'corners' ? t('Tik prie esamų kampų (iki 12 cm), kitur – 5 cm tinklelis.') : t('Prie kampų, sienų ir jų vidurio – iki 12 cm; tinklelis 5 cm. Skaičiais įvesti matmenys – tikslūs.'))}</p>`;
+    // aukšto lubų aukštis – ir braižant (nereikia Esc į aukšto skydelį); tas pats P laukas #f-lh (app.js panelInput)
+    const Lv = N.getLevel && N.getLevel(a.p, a.level), lh = ['room', 'poly'].includes(pl.tool) && Lv && !pb.querySelector('#f-lh') ? `<label class="f">${esc(t('Šio aukšto lubų aukštis, cm'))}<input id="f-lh" type="number" min="200" max="700" step="5" value="${Lv.height}"></label>` : '';
+    el.innerHTML = `${lh}<h2>${esc(t('Pritraukimas'))}</h2><div class="chips">${ch('normal', t('Įprastas'))}${ch('corners', t('Tik kampai'))}${ch('off', t('Išjungtas'))}</div><p class="mu">${esc(m === 'off' ? t('Taškai – tiksliai ten, kur spustelėta (5 cm tinklelis).') : m === 'corners' ? t('Tik prie esamų kampų (iki 12 cm), kitur – 5 cm tinklelis.') : t('Prie kampų, sienų ir jų vidurio – iki 12 cm; tinklelis 5 cm. Skaičiais įvesti matmenys – tikslūs.'))}</p>`;
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-eksnap]'); if (b) E.snapMode(b.dataset.eksnap); });
     pb.appendChild(el);
   }

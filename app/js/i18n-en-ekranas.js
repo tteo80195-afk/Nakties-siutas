@@ -183,6 +183,7 @@
     "Plotis × aukštis, cm (vienu lauku)": "Width × height, cm (one field)",
     "Neseniai naudoti dydžiai": "Recently used sizes",
     "Neseniai:": "Recent:",
+    "Šio aukšto lubų aukštis, cm": "Ceiling height of this floor, cm",
     // Kontrolė statybvietoje (ekranas-kontrole.js)
     "Tik neatlikti": "Open only",
     "📷 Nuotraukos saugomos tik šiame įrenginyje – niekur neįkeliamos ir į PDF / CSV nepatenka.": "📷 Photos are stored on this device only – never uploaded and not included in PDF / CSV.",
