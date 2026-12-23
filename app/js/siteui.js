@@ -541,7 +541,7 @@
     if (id === 'f-snb') { site(p).neighbors = el.checked; return this.commit(); }
     if (id === 'f-swo') {
       site(p).walkout = el.checked;
-      if (el.checked) { p._rev = (p._rev || 0) + 1; const n = addWalkoutOpenings(p); if (n) this.toast('Į rūsio sieną žemoje pusėje pridėtos lauko durys' + (n > 1 ? ' ir langas' : '') + ' – juos galite perkelti ar pakeisti.'); }
+      if (el.checked) { p._rev = (p._rev || 0) + 1; this.toast(N.t ? N.t('Rūsio išėjimas įjungtas – žemoje pusėje žemė iškasta iki rūsio grindų. Lauko duris ir langus į rūsio sieną pridėkite patys (Durys / Langas).') : 'Rūsio išėjimas įjungtas – žemoje pusėje žemė iškasta iki rūsio grindų. Lauko duris ir langus į rūsio sieną pridėkite patys (Durys / Langas).'); } // Aruodas (08): neprašytų angų automatiškai nebededame (N.addWalkoutOpenings – lieka programai)
       else { const n = removeWalkoutOpenings(p); if (n) { if (this.sel && this.sel.kind === 'opening' && !p.openings.some((o) => o.id === this.sel.id)) this.sel = null; this.toast(n > 1 ? 'Pašalintos automatiškai pridėtos rūsio durys ir langas.' : 'Pašalinta automatiškai pridėta rūsio anga.'); } }
       return this.commit();
     }

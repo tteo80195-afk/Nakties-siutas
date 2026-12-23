@@ -113,3 +113,15 @@ Klevas (raktas `azuolas`), beržas, obelis – šakų skeletas (kamienas, pirmin
 | Pristatymo „tolis“ | [278 / 216k · 1925 ms](pries-medziai/medziai-tolis.jpg) | [276 / 262k · 1876 ms](po-medziai/medziai-tolis.jpg) | [152 / 118k · 949 ms](pries-medziai/medziai-tolis-low.jpg) | [155 / 113k · 894 ms](po-medziai/medziai-tolis-low.jpg) |
 
 Kvietimai Vid. ±0, Žema +2…+8 %; trikampiai Vid. +21 %. Piešimo trukmė – SwiftShader 1600 × 900 (tik santykis; Vid. −3…+0 %, Žema −9…+20 % – triukšmas didelis); tikro GPU FPS konteineryje nėra.
+
+## Pigūs pagerinimai (savininko kryptis: kvietimai ~0, našumas ≤ 3 %, tik gerinama) – `parts3d/i2-gl-j-pigus.js`, `node tests/grafika-laukas-pigus.js` (A/B toje pačioje sesijoje)
+| Pagerinimas | Lygiai | Kadrai be / su | Kvietimai | Trikampiai | Trukmė (SwiftShader, porų mediana) |
+|---|---|---|---|---|---|
+| Namo langų atspindys iš lauko aplinkos (dangus + miško juosta + žemė; tik kamerai lauke, ta pati PMREM rūšis – be perkompiliavimo) | visi | [be](po-pigus/pigus-stiklas-be.jpg) · [su](po-pigus/pigus-stiklas-su.jpg) | 260 → 260 | ±0 | +2,1 % |
+| Kontaktiniai šešėliai po lauko daiktais (kėdės, stalai, vazonai, kepsninė, batutas…; 1 InstancedMesh) | visi | [be](po-pigus/pigus-kontaktai-be.jpg) · [su](po-pigus/pigus-kontaktai-su.jpg) · Ž [be](po-pigus/pigus-kontaktai-be-low.jpg) · [su](po-pigus/pigus-kontaktai-su-low.jpg) | +1 | +10 | −8,5 % / Ž +5,8 % (triukšmas) |
+| Žema: namo šešėlio dėmė ant žemės (saulės kryptimi, minkštas kraštas; Žemoje nėra šešėlių žemėlapio) | Žema | Ž [be](po-pigus/pigus-namo-seselis-be-low.jpg) · [su](po-pigus/pigus-namo-seselis-su-low.jpg) | +1 | +21 | +3,8 % (triukšmas) |
+| Žema: tekstūruotos dangos (įvažiavimas / takai) nebesuliejami į plokščią spalvą (buvo rudas lopas) | Žema | Ž prieš [4-sodas-takas](pries-pigus-low/4-sodas-takas.jpg) · po [4-sodas-takas](po-pigus-kadrai-low/4-sodas-takas.jpg) | ±0 | ±0 | – |
+
+Trukmės matavimas konteineryje (programinis GPU) – triukšmas ±9 % net tarp vienodų kadrų („nic“ vėliavėlė: −1,4…+0,8 %); visi trys pagerinimai – 0–1 papildomas kvietimas ir ≤ 21 trikampis, šeiderio kaina ±0 (stiklas – tas pats aplinkos ėmimas). Bendri kadrai 1600 × 900: prieš [pries-pigus/](pries-pigus/1-diena.jpg) (Ž [pries-pigus-low/](pries-pigus-low/1-diena.jpg)), po [po-pigus-kadrai/](po-pigus-kadrai/1-diena.jpg) (Ž [po-pigus-kadrai-low/](po-pigus-kadrai-low/1-diena.jpg)); Vidutinėje vaizdas beveik tas pats (pagerinimai smulkūs), Žemoje – namas „atsisėda“ ant žemės (šešėlis), įvažiavimas su trinkelėmis.
+
+**Skrydis („Perspektyva“) – pataisos:** pradžia nuo pagrindinio fasado 3/4 kampu (daugiausia langų ploto + įėjimas; testas: kryptis vs fasado normalė cos ≥ 0,5 – dviaukstis-180 0,75); svetainėje baldai matomi (GV orbitos „vidus iš lauko“ slėpimas išjungiamas jo vėliavėle `_noOutCull`, kai kamera name ar ≤ 9 m nuo lango); tuščia svetainė laikinai apstatoma (`N.furnishHouse(p, { decor: true })`), po skrydžio / Esc daiktai grąžinami, `N.Store.save` per skrydį saugo be laikinų baldų (`N.App.commit()` nekviečiamas – laikina). Kadrai: [po-pristatymas2/](po-pristatymas2/kino-19.jpg) (kino-0 … kino-19), testas 14/14 (dviaukstis-180, barn-90).

@@ -1,0 +1,21 @@
+{
+ "namo-seselis": {
+  "callsBe": 147,
+  "callsSu": 148,
+  "trisBe": 111432,
+  "trisSu": 111453,
+  "msBe": 1119.3,
+  "msSu": 1181.7,
+  "proc": 3.8
+ },
+ "errors": [],
+ "kontaktai": {
+  "callsBe": 112,
+  "callsSu": 113,
+  "trisBe": 110915,
+  "trisSu": 110925,
+  "msBe": 721.7,
+  "msSu": 816.3,
+  "proc": 5.8
+ }
+}

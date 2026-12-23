@@ -1,0 +1,262 @@
+[
+ {
+  "id": "01-split-level",
+  "name": "Pusės aukšto lygių namas (split-level) su garažu apatiniame pusaukštyje",
+  "type": "split-level",
+  "count": {
+   "levels": 2,
+   "rooms": 14,
+   "openings": 22,
+   "stairs": 3,
+   "roofParts": 2,
+   "features": 2
+  }
+ },
+ {
+  "id": "02-L-istriza",
+  "name": "L formos vienaaukštis su 45° nupjautu vidiniu kampu ir terasa kampe",
+  "type": "L planas su įstrižomis sienomis",
+  "count": {
+   "levels": 1,
+   "rooms": 11,
+   "openings": 18,
+   "stairs": 0,
+   "roofParts": 2,
+   "features": 2
+  }
+ },
+ {
+  "id": "03-mansarda-stoglangiai",
+  "name": "Namas su mansarda: stoglangiai, du stogo langai su iškyša ir frontonų langai",
+  "type": "mansarda su stoglangiais ir frontonais",
+  "count": {
+   "levels": 2,
+   "rooms": 13,
+   "openings": 22,
+   "stairs": 1,
+   "roofParts": 1,
+   "features": 7
+  }
+ },
+ {
+  "id": "04-antra-sviesa",
+  "name": "Dviaukštis su antra šviesa: dvigubo aukščio svetainė, galerija ir 5,6 m aukščio vitrina",
+  "type": "antra šviesa",
+  "count": {
+   "levels": 2,
+   "rooms": 15,
+   "openings": 23,
+   "stairs": 1,
+   "roofParts": 1,
+   "features": 3
+  }
+ },
+ {
+  "id": "05-ketursl-priestatas",
+  "name": "Vienaaukštis keturšlaitis su žemesniu dvigubo garažo priestatu ir prieangiu ant kolonų",
+  "type": "keturšlaitis su priestatu",
+  "count": {
+   "levels": 1,
+   "rooms": 12,
+   "openings": 23,
+   "stairs": 0,
+   "roofParts": 2,
+   "features": 3
+  }
+ },
+ {
+  "id": "06-plokscias-konsoles",
+  "name": "Modernus dviaukštis plokščiu stogu: 2 a. konsolė 2,5 m, kampiniai langai, stogo terasa",
+  "type": "plokščias moderniškas su konsolėmis",
+  "count": {
+   "levels": 2,
+   "rooms": 15,
+   "openings": 25,
+   "stairs": 1,
+   "roofParts": 3,
+   "features": 3
+  }
+ },
+ {
+  "id": "07-sublokuotas",
+  "name": "Sublokuotas namas (kraštinis): 6,3 × 11 m, bendra siena su kaimynu, 2 aukštai ir terasa ant garažo",
+  "type": "sublokuotas",
+  "count": {
+   "levels": 2,
+   "rooms": 12,
+   "openings": 17,
+   "stairs": 1,
+   "roofParts": 1,
+   "features": 3
+  }
+ },
+ {
+  "id": "08-slaitas-cokolis",
+  "name": "Namas šlaite: cokolinis aukštas su išėjimu į kiemą apačioje, įėjimas iš viršaus",
+  "type": "namas šlaite su cokoliu",
+  "count": {
+   "levels": 2,
+   "rooms": 14,
+   "openings": 22,
+   "stairs": 1,
+   "roofParts": 1,
+   "features": 5
+  }
+ },
+ {
+  "id": "09-medinis-verandos",
+  "name": "Senas medinis namas: įstiklinta veranda priekyje, atvira veranda šone, pusvalminis stogas, palėpė",
+  "type": "senas medinis su verandomis",
+  "count": {
+   "levels": 2,
+   "rooms": 8,
+   "openings": 19,
+   "stairs": 1,
+   "roofParts": 3,
+   "features": 6
+  }
+ },
+ {
+  "id": "10-dvibutis",
+  "name": "Dvibutis namas: du veidrodiniai 2 a. butai su atskirais įėjimais, laiptais ir garažais",
+  "type": "dvibutis",
+  "count": {
+   "levels": 2,
+   "rooms": 24,
+   "openings": 38,
+   "stairs": 2,
+   "roofParts": 1,
+   "features": 6
+  }
+ },
+ {
+  "id": "11-T-erkeris-balkonas",
+  "name": "T formos dviaukštis: trapecinis erkeris per abu aukštus, balkonas ant kolonų virš įėjimo",
+  "type": "T planas su erkeriu ir balkonu",
+  "count": {
+   "levels": 2,
+   "rooms": 11,
+   "openings": 25,
+   "stairs": 1,
+   "roofParts": 2,
+   "features": 3
+  }
+ },
+ {
+  "id": "12-U-atriumas",
+  "name": "U formos vienaaukštis aplink vidinį kiemą: įstiklinta galerija, aukštesnė svetainė (3,6 m)",
+  "type": "U planas su vidiniu kiemu",
+  "count": {
+   "levels": 1,
+   "rooms": 11,
+   "openings": 24,
+   "stairs": 0,
+   "roofParts": 2,
+   "features": 4
+  }
+ },
+ {
+  "id": "13-bokstelis-apvali",
+  "name": "Dviaukštis su apvaliu laiptų bokšteliu kampe ir pusapvaliu erkeriu svetainėje",
+  "type": "apvalios sienos ir bokštelis",
+  "count": {
+   "levels": 2,
+   "rooms": 11,
+   "openings": 17,
+   "stairs": 1,
+   "roofParts": 2,
+   "features": 4
+  }
+ },
+ {
+  "id": "14-mansardinis-rusio-garazas",
+  "name": "Namas su laužtiniu mansardiniu stogu ir garažu rūsyje (nuovaža 15 %)",
+  "type": "mansardinis stogas ir garažas rūsyje",
+  "count": {
+   "levels": 3,
+   "rooms": 14,
+   "openings": 22,
+   "stairs": 2,
+   "roofParts": 1,
+   "features": 7
+  }
+ },
+ {
+  "id": "15-barnhouse-antresole",
+  "name": "Barnhouse 6 × 18 m: atvira erdvė iki kraigo, miegamoji antresolė, įstiklintas frontonas",
+  "type": "barnhouse su antresole",
+  "count": {
+   "levels": 2,
+   "rooms": 7,
+   "openings": 12,
+   "stairs": 1,
+   "roofParts": 1,
+   "features": 6
+  }
+ },
+ {
+  "id": "16-miesto-3a",
+  "name": "Trijų aukštų miesto namas tarp kaimynų: 5,4 × 12 m, stogo terasa, iškištas erkeris 2–3 a.",
+  "type": "vidurinis blokuotas 3 aukštų",
+  "count": {
+   "levels": 3,
+   "rooms": 12,
+   "openings": 17,
+   "stairs": 2,
+   "roofParts": 1,
+   "features": 5
+  }
+ },
+ {
+  "id": "17-Z-vienslaiciai",
+  "name": "Z formos vienaaukštis iš trijų tūrių: priešingų krypčių vienšlaičiai stogai, viršutinių langų juosta",
+  "type": "Z planas su vienšlaičiais stogais",
+  "count": {
+   "levels": 1,
+   "rooms": 10,
+   "openings": 19,
+   "stairs": 0,
+   "roofParts": 3,
+   "features": 3
+  }
+ },
+ {
+  "id": "18-A-formos",
+  "name": "A formos namelis: stogas nuo žemės iki kraigo (60°), miegamoji antresolė, balkonas frontone",
+  "type": "A formos namas",
+  "count": {
+   "levels": 2,
+   "rooms": 6,
+   "openings": 9,
+   "stairs": 1,
+   "roofParts": 1,
+   "features": 4
+  }
+ },
+ {
+  "id": "19-ziemos-sodas-astuonkampis",
+  "name": "Vienaaukštis su aštuonkampiu valgomuoju, žiemos sodu ir stogine dviem automobiliams",
+  "type": "žiemos sodas ir daugiakampiai kambariai",
+  "count": {
+   "levels": 1,
+   "rooms": 9,
+   "openings": 20,
+   "stairs": 0,
+   "roofParts": 3,
+   "features": 4
+  }
+ },
+ {
+  "id": "20-murinis-priestatai",
+  "name": "Senas mūrinis namas su vėlesniais priestatais: pusrūsis, aukštas cokolis, lauko laiptai, skirtingi lubų aukščiai",
+  "type": "senas mūrinis su priestatais",
+  "count": {
+   "levels": 3,
+   "rooms": 12,
+   "openings": 23,
+   "stairs": 2,
+   "roofParts": 3,
+   "features": 8
+  }
+ }
+]

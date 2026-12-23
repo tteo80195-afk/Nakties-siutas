@@ -1,0 +1,409 @@
+{
+ "id": "15-barnhouse-antresole",
+ "name": "Barnhouse 6 × 18 m: atvira erdvė iki kraigo, miegamoji antresolė, įstiklintas frontonas",
+ "type": "barnhouse su antresole",
+ "clicks": 93,
+ "log": [
+  "1. Pradžia: Tuščias lapas",
+  "2. Apkeisti 2D ir 3D (planas – didelis)",
+  "3. Zona: Aplinka (sklypo dydis)",
+  "4. Skirtukas: Sklypas",
+  "5. Sklypo ilgis, m = 26",
+  "6. Zona: Planas",
+  "7. Esc (nieko nepažymėta – aukšto skydelis)",
+  "8. Perdangos storis, cm = 25",
+  "9. Įrankis: room",
+  "10. Kambarys „Svetainė-virtuvė (iki kraigo)“ tempiant",
+  "11. Kambarys „Prieškambaris“ tempiant",
+  "12. Tipas skydelyje: hall",
+  "13. Kambarys „Vonia“ tempiant",
+  "14. Tipas skydelyje: bath",
+  "15. Kambarys „Miegamasis“ tempiant",
+  "16. + aukštas (2 a.)",
+  "17. Dialogas: Pradėti tuščią",
+  "18. Esc (nieko nepažymėta – aukšto skydelis)",
+  "19. Lubų aukštis, cm = 250",
+  "20. Perdangos storis, cm = 25",
+  "21. Įrankis: room",
+  "22. Kambarys „Tuštuma virš svetainės“ tempiant",
+  "23. Tipas skydelyje: void",
+  "24. Kambarys „Antresolė (miegamoji)“ tempiant",
+  "25. Tipas skydelyje: mezz",
+  "26. Esc (baigti braižyti)",
+  "27. Aukštas 0",
+  "28. Pažymėti „Svetainė-virtuvė (iki kraigo)“",
+  "29. Įrankis: door",
+  "30. Durų tipas: ext-classic",
+  "31. Durų plotis: 100",
+  "32. Durys o1 sienoje",
+  "33. Įrankis: Durys (parinktims)",
+  "34. Durų tipas: opening",
+  "35. Durų plotis: 120",
+  "36. Durys o2 sienoje",
+  "37. Įrankis: Durys (parinktims)",
+  "38. Durų tipas: int-flat",
+  "39. Durų plotis: 80",
+  "40. Durys o3 sienoje",
+  "41. Durys o4 sienoje",
+  "42. Įrankis: window",
+  "43. Lango dydis: 500×250",
+  "44. Langas o5 sienoje",
+  "45. Įrankis: Langas (parinktims)",
+  "46. Lango dydis: 300×230",
+  "47. Langas o6 sienoje",
+  "48. Langas o7 sienoje",
+  "49. Įrankis: Langas (parinktims)",
+  "50. Lango dydis: 300×60",
+  "51. Langas o8 sienoje",
+  "52. Įrankis: Langas (parinktims)",
+  "53. Lango dydis: 150×150",
+  "54. Langas o9 sienoje",
+  "55. Įrankis: Langas (parinktims)",
+  "56. Lango dydis: 60×90",
+  "57. Langas o10 sienoje",
+  "58. Aukštas 1",
+  "59. Lango dydis: 500×250",
+  "60. Langas o11 sienoje",
+  "61. Esc (žymėjimo įrankis)",
+  "62. Angos aukštis, cm = 300",
+  "63. Įrankis: window",
+  "64. Lango dydis: 240×150",
+  "65. Langas o12 sienoje",
+  "66. Esc (žymėjimo įrankis)",
+  "67. Palangė, cm = 60",
+  "68. Esc",
+  "69. Aukštas 0",
+  "70. Įrankis: Laiptai",
+  "71. Laiptų tipas: stairs-straight",
+  "72. Padėti laiptus",
+  "73. Esc",
+  "74. Pažymėti laiptus",
+  "75. Laiptų ilgis, cm = 380",
+  "76. Aukštas 1",
+  "77. Esc (aukšto skydelis)",
+  "78. Pastogė: pusiau aukštas",
+  "79. Pastogės sienelė, cm = 30",
+  "80. Zona: Aplinka",
+  "81. Įrankis: Zona",
+  "82. Zona „Šoninė terasa“ tempiant",
+  "83. Esc",
+  "84. Zona: Planas",
+  "85. Zona: Išorė",
+  "86. Skirtukas: Stogas",
+  "87. Stogo tipas: barn",
+  "88. Karnizas, cm = 0",
+  "89. Architektūra (erkeris, balkonas…)",
+  "90. pergola: pusė W",
+  "91. pergola: Pridėti",
+  "92. Pridėti stogo langą",
+  "93. Zona: Planas"
+ ],
+ "items": [
+  {
+   "kind": "room",
+   "id": "r1",
+   "status": "ok",
+   "name": "Svetainė-virtuvė (iki kraigo)",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r2",
+   "status": "ok",
+   "name": "Prieškambaris",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r3",
+   "status": "ok",
+   "name": "Vonia",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r4",
+   "status": "ok",
+   "name": "Miegamasis",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r5",
+   "status": "ok",
+   "name": "Tuštuma virš svetainės",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r6",
+   "status": "ok",
+   "name": "Antresolė (miegamoji)",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "ceil-height",
+   "id": "r1",
+   "status": "ok",
+   "name": "Svetainė-virtuvė (iki kraigo)",
+   "want": 580,
+   "note": "per „Tuštumą“ viršutiniame aukšte (100 % kambario ploto)"
+  },
+  {
+   "kind": "door",
+   "id": "o1",
+   "status": "ok",
+   "at": [
+    0,
+    1250
+   ],
+   "devCm": 0,
+   "want": "ext-classic 100×210/0",
+   "got": "ext-classic 100×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o2",
+   "status": "ok",
+   "at": [
+    125,
+    1100
+   ],
+   "devCm": 0,
+   "want": "opening 120×210/0",
+   "got": "opening 120×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o3",
+   "status": "ok",
+   "at": [
+    250,
+    1250
+   ],
+   "devCm": 0,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o4",
+   "status": "ok",
+   "at": [
+    125,
+    1400
+   ],
+   "devCm": 0,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o5",
+   "status": "ok",
+   "at": [
+    300,
+    0
+   ],
+   "devCm": 0,
+   "want": "vitrina 500×250/0",
+   "got": "vitrina 500×250/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o6",
+   "status": "ok",
+   "at": [
+    0,
+    350
+   ],
+   "devCm": 0,
+   "want": "hst 300×230/0",
+   "got": "hst 300×230/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o7",
+   "status": "ok",
+   "at": [
+    0,
+    800
+   ],
+   "devCm": 0,
+   "want": "hst 300×230/0",
+   "got": "hst 300×230/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o8",
+   "status": "ok",
+   "at": [
+    600,
+    350
+   ],
+   "devCm": 0,
+   "want": "band 300×60/160",
+   "got": "band 300×60/160",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o9",
+   "status": "ok",
+   "at": [
+    300,
+    1800
+   ],
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o10",
+   "status": "ok",
+   "at": [
+    600,
+    1250
+   ],
+   "devCm": 0,
+   "want": "single 60×90/140",
+   "got": "single 60×90/140",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o11",
+   "status": "netikslu",
+   "at": [
+    300,
+    0
+   ],
+   "devCm": 0,
+   "want": "gable-glass 500×300/0",
+   "got": "vitrina 500×300/0",
+   "typeOk": false,
+   "note": "trikampė vitrina virš 1 a. vitrinos iki kraigo"
+  },
+  {
+   "kind": "window",
+   "id": "o12",
+   "status": "ok",
+   "at": [
+    300,
+    1800
+   ],
+   "devCm": 0,
+   "want": "triple 240×150/60",
+   "got": "triple 240×150/60",
+   "typeOk": true
+  },
+  {
+   "kind": "stairs",
+   "id": "s1",
+   "status": "netikslu",
+   "cat": "stairs-straight",
+   "got": "stairs-straight 100×380 rot 0",
+   "want": "90×380 rot 0",
+   "devCm": 32,
+   "rotOk": true
+  },
+  {
+   "kind": "knee",
+   "id": "L1",
+   "status": "ok",
+   "want": 30,
+   "got": 30
+  },
+  {
+   "kind": "room",
+   "id": "r7",
+   "status": "ok",
+   "name": "Šoninė terasa",
+   "outdoor": true,
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "roof",
+   "id": "main",
+   "status": "ok",
+   "want": "barn 45° karnizas 0 kraigas y",
+   "got": "barn 45° karnizas 0 kraigas y",
+   "note": "Name 7 skirtingų dydžių langai. Rekomenduojama ne daugiau kaip 5: pigiau ir tvarkingiau atrodo."
+  },
+  {
+   "kind": "pergola",
+   "id": "f5",
+   "status": "netikslu",
+   "want": "1100×300 @-150,550 a.undefined",
+   "got": "400×300 @-20,900 a.0 (mediena-lentos)",
+   "devCm": 700,
+   "why": "pridėjus nėra laukų pločiui / gyliui / vietai – tik pusė ir variantas"
+  },
+  {
+   "kind": "skylight",
+   "id": "f6",
+   "status": "neimanoma",
+   "why": "nėra tinkamo stogo lango ruošinio"
+  },
+  {
+   "kind": "level",
+   "id": "L0",
+   "status": "ok",
+   "want": "280/25",
+   "got": "280/25"
+  },
+  {
+   "kind": "level",
+   "id": "L1",
+   "status": "ok",
+   "want": "250/25",
+   "got": "250/25"
+  }
+ ],
+ "errors": [],
+ "console": [],
+ "offset": [
+  450,
+  -300
+ ],
+ "site": {
+  "x": -900,
+  "y": -700,
+  "w": 3000,
+  "d": 2600
+ },
+ "scale": 0.3264285714285714,
+ "project": {
+  "rooms": 7,
+  "openings": 12,
+  "items": 1,
+  "roofs": 0,
+  "apsaugos": []
+ },
+ "idMap": {
+  "r1": "rdk06lm2",
+  "r2": "r8t2jip1",
+  "r3": "rz07tbap",
+  "r4": "ro13sbez",
+  "r5": "r4kxfaoz",
+  "r6": "rqo0ccmq",
+  "r7": "rxgdltao"
+ },
+ "sec": 139
+}

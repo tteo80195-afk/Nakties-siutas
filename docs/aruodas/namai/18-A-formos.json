@@ -1,0 +1,502 @@
+{
+ "format": "aruodas-namas/1",
+ "id": "18-A-formos",
+ "name": "A formos namelis: stogas nuo žemės iki kraigo (60°), miegamoji antresolė, balkonas frontone",
+ "type": "A formos namas",
+ "hard": [
+  "stogo šlaitai prasideda nuo grindų (pastogės sienelė 0 jau 1 aukšte)",
+  "šoninių sienų nėra – tik du frontonai",
+  "frontonai įstiklinti trikampiu",
+  "balkonas frontone 2 a. lygyje",
+  "nuožulnios visų kambarių sienos"
+ ],
+ "units": "cm",
+ "tolerance": 10,
+ "levels": [
+  {
+   "idx": 0,
+   "height": 250,
+   "slab": 25,
+   "knee": 0,
+   "roofFromFloor": true
+  },
+  {
+   "idx": 1,
+   "height": 230,
+   "slab": 25,
+   "knee": 0
+  }
+ ],
+ "rooms": [
+  {
+   "id": "r1",
+   "level": 0,
+   "type": "living",
+   "name": "Svetainė-virtuvė",
+   "pts": [
+    [0, 0],
+    [700, 0],
+    [700, 500],
+    [0, 500]
+   ]
+  },
+  {
+   "id": "r2",
+   "level": 0,
+   "type": "bath",
+   "name": "Dušas",
+   "pts": [
+    [0, 500],
+    [250, 500],
+    [250, 750],
+    [0, 750]
+   ]
+  },
+  {
+   "id": "r3",
+   "level": 0,
+   "type": "hall",
+   "name": "Prieškambaris",
+   "pts": [
+    [250, 500],
+    [450, 500],
+    [450, 750],
+    [250, 750]
+   ]
+  },
+  {
+   "id": "r4",
+   "level": 0,
+   "type": "bedroom",
+   "name": "Miegamasis",
+   "pts": [
+    [450, 500],
+    [700, 500],
+    [700, 750],
+    [450, 750]
+   ]
+  },
+  {
+   "id": "r5",
+   "level": 1,
+   "type": "mezz",
+   "name": "Miegamoji antresolė",
+   "pts": [
+    [150, 300],
+    [550, 300],
+    [550, 750],
+    [150, 750]
+   ],
+   "note": "tik vidurinė 4 m juosta – šonuose šlaitas"
+  },
+  {
+   "id": "r6",
+   "level": 1,
+   "type": "void",
+   "name": "Tuštuma",
+   "pts": [
+    [150, 0],
+    [550, 0],
+    [550, 300],
+    [150, 300]
+   ],
+   "void": true
+  }
+ ],
+ "openings": [
+  {
+   "id": "o1",
+   "level": 0,
+   "kind": "door",
+   "type": "ext-classic",
+   "x": 350,
+   "y": 750,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [450, 750],
+    [250, 750]
+   ]
+  },
+  {
+   "id": "o2",
+   "level": 0,
+   "kind": "door",
+   "type": "opening",
+   "x": 350,
+   "y": 500,
+   "w": 100,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [700, 500],
+    [0, 500]
+   ]
+  },
+  {
+   "id": "o3",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 250,
+   "y": 625,
+   "w": 70,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [250, 500],
+    [250, 750]
+   ]
+  },
+  {
+   "id": "o4",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 450,
+   "y": 625,
+   "w": 70,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [450, 500],
+    [450, 750]
+   ]
+  },
+  {
+   "id": "o5",
+   "level": 1,
+   "kind": "door",
+   "type": "ext-glass",
+   "x": 350,
+   "y": 750,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "note": "į balkoną",
+   "wall": [
+    [550, 750],
+    [150, 750]
+   ]
+  },
+  {
+   "id": "o6",
+   "level": 0,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 350,
+   "y": 0,
+   "w": 400,
+   "h": 230,
+   "sill": 0,
+   "gable": true,
+   "wall": [
+    [0, 0],
+    [700, 0]
+   ]
+  },
+  {
+   "id": "o7",
+   "level": 1,
+   "kind": "window",
+   "style": "gable-glass",
+   "x": 350,
+   "y": 0,
+   "w": 240,
+   "h": 200,
+   "sill": 0,
+   "gable": true,
+   "triangle": true,
+   "wall": [
+    [150, 0],
+    [550, 0]
+   ]
+  },
+  {
+   "id": "o8",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 575,
+   "y": 750,
+   "w": 90,
+   "h": 140,
+   "sill": 90,
+   "gable": true,
+   "wall": [
+    [700, 750],
+    [450, 750]
+   ]
+  },
+  {
+   "id": "o9",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 125,
+   "y": 750,
+   "w": 60,
+   "h": 60,
+   "sill": 150,
+   "gable": true,
+   "wall": [
+    [250, 750],
+    [0, 750]
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "s1",
+   "level": 0,
+   "cat": "stairs-straight",
+   "x": 520,
+   "y": 340,
+   "rot": 0,
+   "w": 70,
+   "d": 280,
+   "steep": true,
+   "note": "stačios kopėtinės"
+  }
+ ],
+ "roof": {
+  "type": "gable",
+  "pitch": 60,
+  "overhang": 20,
+  "ridge": "y",
+  "fromGround": true,
+  "note": "šlaitai iki cokolio – 1 a. šoninės sienos aukštis 0"
+ },
+ "features": [
+  {
+   "id": "f1",
+   "kind": "a-frame",
+   "pitch": 60,
+   "sideWallH": 0
+  },
+  {
+   "id": "f2",
+   "kind": "balcony",
+   "level": 1,
+   "wall": "south",
+   "x": 350,
+   "y": 750,
+   "w": 300,
+   "depth": 120
+  },
+  {
+   "id": "f3",
+   "kind": "gable-glazing",
+   "wall": "north",
+   "triangle": true,
+   "w": 400,
+   "toRidge": true
+  },
+  {
+   "id": "f4",
+   "kind": "gallery",
+   "room": "Miegamoji antresolė",
+   "len": 400
+  }
+ ],
+ "site": {
+  "w": 3000,
+  "d": 3500
+ },
+ "pavadinimas": "A formos namelis: stogas nuo žemės iki kraigo (60°), miegamoji antresolė, balkonas frontone",
+ "saltinis": "tipinis sunkus LT namas (tipas: A formos namas) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": 0,
+   "lubos": 250
+  },
+  {
+   "lygis": 1,
+   "lubos": 230
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Svetainė-virtuvė",
+   "kontur": [
+    [0, 0],
+    [700, 0],
+    [700, 500],
+    [0, 500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bath",
+   "pavadinimas": "Dušas",
+   "kontur": [
+    [0, 500],
+    [250, 500],
+    [250, 750],
+    [0, 750]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Prieškambaris",
+   "kontur": [
+    [250, 500],
+    [450, 500],
+    [450, 750],
+    [250, 750]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis",
+   "kontur": [
+    [450, 500],
+    [700, 500],
+    [700, 750],
+    [450, 750]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "mezz",
+   "pavadinimas": "Miegamoji antresolė",
+   "kontur": [
+    [150, 300],
+    [550, 300],
+    [550, 750],
+    [150, 750]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "void",
+   "pavadinimas": "Tuštuma",
+   "kontur": [
+    [150, 0],
+    [550, 0],
+    [550, 300],
+    [150, 300]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 350,
+   "y": 750,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 350,
+   "y": 500,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 250,
+   "y": 625,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 450,
+   "y": 625,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 350,
+   "y": 750,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 350,
+   "y": 0,
+   "plotis": 400,
+   "aukstis": 230
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 350,
+   "y": 0,
+   "plotis": 240,
+   "aukstis": 200
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 575,
+   "y": 750,
+   "plotis": 90,
+   "aukstis": 140
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 125,
+   "y": 750,
+   "plotis": 60,
+   "aukstis": 60
+  }
+ ],
+ "laiptai": [
+  {
+   "lygis": 0,
+   "tipas": "stairs-straight",
+   "x": 520,
+   "y": 340,
+   "rot": 0
+  }
+ ],
+ "stogas": {
+  "tipas": "gable",
+  "nuolydis": 60
+ },
+ "erkeriai": [],
+ "balkonai": [
+  {
+   "lygis": 1,
+   "tipas": "balcony",
+   "x": 350,
+   "y": 750,
+   "plotis": 300,
+   "gylis": 120
+  }
+ ],
+ "neimanoma": [],
+ "neimanoma_kita": [
+  {
+   "kas": "knee L0: pastogės jungiklio nėra"
+  },
+  {
+   "kas": "gable-glazing f3: trikampio (frontono formos) lango iki kraigo nėra – langai stačiakampiai / arkiniai, aukštis iki 4 m"
+  }
+ ],
+ "count": {
+  "levels": 2,
+  "rooms": 6,
+  "openings": 9,
+  "stairs": 1,
+  "roofParts": 1,
+  "features": 4
+ }
+}

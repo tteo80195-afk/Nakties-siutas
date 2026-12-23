@@ -42,8 +42,10 @@
     let z = 0;
     if (idx >= 0) {
       for (const l of p.levels) if (l.idx >= 0 && l.idx < idx) z += l.height + l.slab;
+      for (const l of p.levels) if (l.idx > 0 && l.idx <= idx && +l.dz) z += +l.dz; // Aruodas (split-level): aukšto grindų poslinkis l.dz, cm (ir visiems aukštesniems)
     } else {
       for (const l of p.levels) if (l.idx < 0 && l.idx >= idx) z -= l.height + l.slab;
+      for (const l of p.levels) if (l.idx < 0 && l.idx >= idx && +l.dz) z += +l.dz; // rūsys / cokolinis: poslinkis (pvz. +60 – rūsys aukščiau)
     }
     return z;
   };

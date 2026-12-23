@@ -31,9 +31,14 @@
     return null;
   }
   function fitDormer(B, poly2, uc, vc, win, def, pts) {
+    // skaičiais nurodytas priekinės sienelės aukštis (win.hf) – pirmiausia ieškoma vieta, kur jis telpa (kukulė stumiama žemyn šlaitu); nepavykus – minkštas variantas (aukštis sumažinamas)
+    return (+win.hf > 0 && fitDormerImpl(B, poly2, uc, vc, win, def, pts, true)) || fitDormerImpl(B, poly2, uc, vc, win, def, pts, false);
+  }
+  function fitDormerImpl(B, poly2, uc, vc, win, def, pts, strict) {
     const W = M(N.clamp(+win.w || def.w || 200, 100, 500));
     const box = def.style === 'box'; // „bakselis“: stačiakampė kukulė su plokščiu stogeliu
     const shed = def.style === 'shed';
+    const hip = def.style === 'hip'; // „vilkiukas“: dvišlaitis stogelis su nusklembtu priekiu
     const tanP = B.tan, sinP = B.sin, cosP = B.cos;
     if (!B.dH || tanP < 0.27) return null; // per plokščias stogas frontonėliui
     const tan2 = Math.tan((12 * Math.PI) / 180);
@@ -45,8 +50,9 @@
     for (let it = 0; it < 120; it++) {
       const yf0 = B.at(uc, vc).y;
       if (yf0 < RWIN.yb + minF) { vc -= (RWIN.yb + minF - yf0) / sinP + 0.01; continue; }
-      let hf = box ? 1.6 : 1.45, rise = shed || box ? 0 : W / 2;
+      let hf = +win.hf > 0 ? N.clamp(M(+win.hf), 0.9, 2.6) : box ? 1.6 : 1.45, rise = shed || box ? 0 : (W / 2) * (+win.dp > 0 ? Math.tan((N.clamp(+win.dp, 15, 70) * Math.PI) / 180) : 1);
       const room = ymax - topM - yf0;
+      if (strict && !shed && ((box && hf > room) || (!box && hf + rise > room))) { vc += 0.08; if (B.at(uc, vc).y < RWIN.yb + minF) return null; continue; }
       if (shed) { const need = hf * tanP / (tanP - tan2); if (need > room) hf = room * (tanP - tan2) / tanP; }
       else if (box) { if (hf > room) hf = room; }
       else if (hf + rise > room) { hf = Math.max(1.0, room - rise); if (hf + rise > room) rise = Math.max(W * 0.22, room - hf); }
@@ -61,7 +67,7 @@
       if (test.every((q) => G.inPoly(q, poly2))) {
         const hole = [[uc - W / 2, vBack], [uc + W / 2, vBack], [uc + W / 2, vc], [uc - W / 2, vc]];
         const foot = shed || box ? hole.map(([u, v]) => B.at(u, v)) : [[uc - W / 2, vc], [uc + W / 2, vc], [uc + W / 2, vBack], [uc, vR], [uc - W / 2, vBack]].map(([u, v]) => B.at(u, v));
-        return { uc, vc, W, hf, rise, shed, box, tan2, sBack, sR, yf0, hole, foot };
+        return { uc, vc, W, hf, rise, shed, box, hip, tan2, sBack, sR, yf0, hole, foot, ww0: +win.ww > 0 ? M(+win.ww) : null, wh0: +win.wh > 0 ? M(+win.wh) : null, wsill: +win.wsill >= 0 && win.wsill != null && win.wsill !== '' ? M(+win.wsill) : null };
       }
       const dx = cen[0] - uc, L = Math.abs(dx) || 1;
       uc += (dx / L) * Math.min(0.05, Math.abs(dx));
@@ -193,7 +199,7 @@
     lightWell(ctx, job, top);
   }
   function buildDormer(ctx, job, top, facM) {
-    const { B, W, hf, rise, shed, box, tan2, sBack, sR } = job;
+    const { B, W, hf, rise, shed, box, hip, tan2, sBack, sR } = job;
     const tanP = B.tan;
     const F0 = B.at(job.uc, job.vc);
     const yf0 = F0.y, yf1 = yf0 + hf, yr = yf1 + rise;
@@ -204,13 +210,13 @@
     const out = new T.Vector3(dH.x, 0, dH.z);
     const p = ctx.p;
     // priekinė siena su langu
-    const ww = Math.min(W - 0.5, 1.5), wh = Math.min(1.15, hf - 0.45), wy0 = yf0 + 0.3, wy1 = wy0 + wh;
+    const wy0 = yf0 + (job.wsill != null ? Math.max(0.05, Math.min(job.wsill, hf - 0.4)) : 0.3), ww = Math.min(W - 0.5, job.ww0 || 1.5), wh = Math.min(job.wh0 || 1.15, yf1 - wy0 - 0.15), wy1 = wy0 + wh;
     const face = (e0, e1, y0, y1) => { if (e1 - e0 > 0.005 && y1 - y0 > 0.005) b.poly(meta, facM, [wpt(e0, 0, y0), wpt(e1, 0, y0), wpt(e1, 0, y1), wpt(e0, 0, y1)], out); };
     face(-W / 2, W / 2, yf0, wy0);
     face(-W / 2, W / 2, wy1, yf1);
     face(-W / 2, -ww / 2, wy0, wy1);
     face(ww / 2, W / 2, wy0, wy1);
-    if (!shed && !box) b.poly(meta, facM, [wpt(-W / 2, 0, yf1), wpt(W / 2, 0, yf1), wpt(0, 0, yr)], out);
+    if (!shed && !box && !hip) b.poly(meta, facM, [wpt(-W / 2, 0, yf1), wpt(W / 2, 0, yf1), wpt(0, 0, yr)], out);
     // angokraščiai, rėmas, stiklas
     const rv = matOf('reveal');
     const inn = out.clone().negate();
@@ -251,8 +257,15 @@
       const k = rise / (W / 2);
       const ye = yf1 - ov * k;
       const sE = (hf - ov * k) / tanP;
-      roofSlab(b, meta, [wpt(-W / 2 - ov, -0.15, ye), wpt(0, -0.15, yr), wpt(0, sR, yr), wpt(-W / 2 - ov, sE, ye)], 0.08, coverM, under, fascia);
-      roofSlab(b, meta, [wpt(W / 2 + ov, -0.15, ye), wpt(0, -0.15, yr), wpt(0, sR, yr), wpt(W / 2 + ov, sE, ye)], 0.08, coverM, under, fascia);
+      if (hip) { // „vilkiukas“: priekis nusklembtas – kraigas prasideda už priekinio ruožo
+        const sF = Math.max(0.3, Math.min(W / 2, sR - 0.35));
+        roofSlab(b, meta, [wpt(-W / 2 - ov, -0.15, ye), wpt(0, sF, yr), wpt(0, sR, yr), wpt(-W / 2 - ov, sE, ye)], 0.08, coverM, under, fascia);
+        roofSlab(b, meta, [wpt(W / 2 + ov, -0.15, ye), wpt(0, sF, yr), wpt(0, sR, yr), wpt(W / 2 + ov, sE, ye)], 0.08, coverM, under, fascia);
+        roofSlab(b, meta, [wpt(-W / 2 - ov, -0.15, ye), wpt(W / 2 + ov, -0.15, ye), wpt(0, sF, yr)], 0.08, coverM, under, fascia);
+      } else {
+        roofSlab(b, meta, [wpt(-W / 2 - ov, -0.15, ye), wpt(0, -0.15, yr), wpt(0, sR, yr), wpt(-W / 2 - ov, sE, ye)], 0.08, coverM, under, fascia);
+        roofSlab(b, meta, [wpt(W / 2 + ov, -0.15, ye), wpt(0, -0.15, yr), wpt(0, sR, yr), wpt(W / 2 + ov, sE, ye)], 0.08, coverM, under, fascia);
+      }
     }
     // vidus: priekinės sienos vidinė pusė ir šviesos šachta iki kambario lubų
     const wi = plain('#f3f2ee', { roughness: 0.9 });
@@ -264,7 +277,7 @@
     iface(-W / 2, W / 2, wy1, yf1);
     iface(-W / 2, -ww / 2, wy0, wy1);
     iface(ww / 2, W / 2, wy0, wy1);
-    if (!shed && !box) b.poly(im, wi, [wpt(W / 2, d, yf1), wpt(-W / 2, d, yf1), wpt(0, d, yr - 0.08)], inn);
+    if (!shed && !box && !hip) b.poly(im, wi, [wpt(W / 2, d, yf1), wpt(-W / 2, d, yf1), wpt(0, d, yr - 0.08)], inn);
     lightWell(ctx, job, top);
   }
 
@@ -865,11 +878,12 @@
         for (let i = 0; i < 20; i++) { const j = (i + 1) % 20; b.poly(meta, white, [o3[i], o3[j], o4[j], o4[i]], new T.Vector3(Math.cos(((i + 0.5) / 20) * Math.PI * 2) * u[0], 0, Math.cos(((i + 0.5) / 20) * Math.PI * 2) * u[1])); }
         box(-0.8, 0.8, 1, 2.6, z - R + 5, z + R - 5, fr); box(-R + 5, R - 5, 1, 2.6, z - 0.8, z + 0.8, fr);
       } else {
+        const hw = (g.sw || S) / 2, hv = (g.sh || S) / 2;
         const w = new T.Vector3(n[0], 0, n[1]), Q = (a, hh, yy) => new T.Vector3(M(A[0] + n[0] * (off + hh) + u[0] * a), M(yy), M(A[1] + n[1] * (off + hh) + u[1] * a));
-        b.poly(gm(top), MATS.glass(), [Q(-h2 + t0, 1.2, z - h2 + t0), Q(h2 - t0, 1.2, z - h2 + t0), Q(h2 - t0, 1.2, z + h2 - t0), Q(-h2 + t0, 1.2, z + h2 - t0)], w);
-        box(-h2, h2, 0, 3, z + h2 - t0, z + h2, white); box(-h2, h2, 0, 3, z - h2, z - h2 + t0, white); box(-h2, -h2 + t0, 0, 3, z - h2, z + h2, white); box(h2 - t0, h2, 0, 3, z - h2, z + h2, white);
-        box(-0.8, 0.8, 1, 2.8, z - h2 + t0, z + h2 - t0, fr); box(-h2 + t0, h2 - t0, 1, 2.8, z - 0.8, z + 0.8, fr);
-        box(-h2 - 3, h2 + 3, 0, 5, z - h2 - 4, z - h2 - 1, white);       // palangė
+        b.poly(gm(top), MATS.glass(), [Q(-hw + t0, 1.2, z - hv + t0), Q(hw - t0, 1.2, z - hv + t0), Q(hw - t0, 1.2, z + hv - t0), Q(-hw + t0, 1.2, z + hv - t0)], w);
+        box(-hw, hw, 0, 3, z + hv - t0, z + hv, white); box(-hw, hw, 0, 3, z - hv, z - hv + t0, white); box(-hw, -hw + t0, 0, 3, z - hv, z + hv, white); box(hw - t0, hw, 0, 3, z - hv, z + hv, white);
+        box(-0.8, 0.8, 1, 2.8, z - hv + t0, z + hv - t0, fr); box(-hw + t0, hw - t0, 1, 2.8, z - 0.8, z + 0.8, fr);
+        box(-hw - 3, hw + 3, 0, 5, z - hv - 4, z - hv - 1, white);       // palangė
       }
     }
     for (const c of F.cornerBoards ? F.cornerBoards(p) : []) {
