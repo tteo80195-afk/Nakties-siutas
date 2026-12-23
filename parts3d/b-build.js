@@ -187,7 +187,7 @@
       }
       if (Lw + e1 > cur + 0.5) pieces.push({ s0: cur, s1: Lw + e1, y0: 0, y1: hcm, kind: 'solid' });
       const ATI = N.Attic && N.Attic.info(p);
-      if (ATI && ATI.li === li) { atticWall(ctx, li, { w, u, n, t, Lw, e0, e1, pieces, rPos, rNeg, meta, raw, reveal, facM, z0, L, wallMatFor }); continue; }
+      if (ATI && ATI.li === li) { atticWall(ctx, li, { w, u, n, t, Lw, e0, e1, pieces, rPos, rNeg, meta, raw, reveal, facM, z0, L, wallMatFor, rooms }); continue; }
 
       for (const pc of pieces) {
         const y0 = M(z0 + pc.y0), y1 = M(z0 + pc.y1);
@@ -236,7 +236,7 @@
             pc.s0 = s0; pc.s1 = s1;
           };
           if (room) {
-            const top = Math.min(pc.y1, L.height);
+            const top = Math.min(pc.y1, (room && N.voidOver && N.voidOver(p, room) > 0) ? pc.y1 : L.height); // APDAILA (kritika S21): kambaryje su tuštuma (dvigubas aukštis) apdaila ir per perdangos storį
             const m2 = { stage: 'interior', level: li, part: 'finish', baseY: M(z0), shadow: false };
             // ilga siena gali ribotis su keliais kambariais – apdaila dalijama pagal kambarį kiekvienoje atkarpoje
             for (const sgm of finishSegs(rooms, w, u, n, sg, t, pc.s0, pc.s1, room)) {
@@ -245,7 +245,7 @@
               if (!rm) { if (w.ext && !basement) facQ(quad, pc.y0, pc.y1, sgm.s0, sgm.s1); continue; }
               const tile = r_tile(rm), topR = holeRoom.has(rm) ? pc.y1 : top;
               if (tile) {
-                const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
+                const th = tileTopH(tile, L.height);
                 qd(pc.y0, Math.min(top, th), finMat(tile.mat));
                 qd(Math.max(pc.y0, th), topR, finMat(wallMatFor(rm, w)));
               } else qd(pc.y0, topR, finMat(wallMatFor(rm, w)));
@@ -372,6 +372,16 @@
     if (!m) { m = base.clone(); m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = 4; m.userData.cached = true; FLOOR_CACHE.set(base, m); }
     return m;
   }
+  /** Plytelių viršaus aukštis (cm): sveikas plytelių eilių skaičius (kritika S13) – siūlės nekyšo virš ribos, paskutinė eilė nepjaunama. */
+  function tileTopH(tile, Hfull) {
+    if (!tile || tile.h === 'full') return Hfull;
+    const th = Math.min(Hfull, +tile.h || 120), m = N.MAT[tile.mat];
+    let td = m && tileDims(m);
+    if (!td && m) { const nm = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(m.name || ''); if (nm) td = [parseFloat(nm[1].replace(',', '.')), parseFloat(nm[2].replace(',', '.'))]; }
+    const row = td ? td[1] : 0;
+    if (!(row >= 5 && row <= 130)) return th;
+    return Math.min(Hfull, Math.max(row, Math.round(th / row) * row));
+  }
   function r_tile(r) { return r.tile === null ? null : r.tile || defaultTile(r); }
 
   /* ---------- Pastogė: sienos ir lubos po stogo nuožulna (N.Attic) ---------- */
@@ -393,7 +403,7 @@
   /** Sienos gabalai pastogės aukšte: viršus seka stogo apačią (išorinės) arba lubas (vidinės). */
   function atticWall(ctx, li, o) {
     const { p, batch } = ctx;
-    const { w, u, n, t, Lw, e0, e1, pieces, rPos, rNeg, meta, raw, reveal, facM, z0, L, wallMatFor } = o;
+    const { w, u, n, t, Lw, e0, e1, pieces, rPos, rNeg, meta, raw, reveal, facM, z0, L, wallMatFor, rooms } = o;
     const AT = N.Attic;
     const mode = w.ext ? 'under' : 'ceil';
     const P = (s, h, y) => new T.Vector3(M(w.a[0] + u[0] * s + n[0] * h), M(z0 + y), M(w.a[1] + u[1] * s + n[1] * h));
@@ -438,14 +448,19 @@
           }
         };
         if (room) {
-          const pr = AT.wallProfile(p, w.a, w.b, hh, Math.min(pc.y1, L.height), pc.s0, pc.s1, w.ext ? 'under' : 'ceil'); // KRITIKAS K6: išorinės (žemos) sienos apdaila iki stogo apačios – nuožulnios lubos ją dengia, plikų blokelių juostos nebelieka
           const m2 = { stage: 'interior', level: li, part: 'finish', baseY: M(z0), shadow: false };
-          const tile = r_tile(room);
-          if (tile) {
-            const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
-            band(pr, pc.y0, th, finMat(tile.mat), m2);
-            band(pr, Math.max(pc.y0, th), L.height, finMat(wallMatFor(room, w)), m2);
-          } else band(pr, pc.y0, L.height, finMat(wallMatFor(room, w)), m2);
+          // KRITIKAS K15: ilga pastogės siena ribojasi su keliais kambariais – apdaila pagal kambarį kiekvienoje atkarpoje (kaip paprastos sienos finishSegs), ne vieno (sienos vidurio) kambario
+          const segs = rooms ? finishSegs(rooms, w, u, n, sg, t, pc.s0, pc.s1, room) : [{ s0: pc.s0, s1: pc.s1, room }];
+          for (const sgm of segs) {
+            const rm = sgm.room; if (!rm || sgm.s1 - sgm.s0 < 0.3) continue;
+            const pr = AT.wallProfile(p, w.a, w.b, hh, Math.min(pc.y1, L.height), sgm.s0, sgm.s1, w.ext ? 'under' : 'ceil'); // KRITIKAS K6: išorinės (žemos) sienos apdaila iki stogo apačios – nuožulnios lubos ją dengia, plikų blokelių juostos nebelieka
+            const tile = r_tile(rm);
+            if (tile) {
+              const th = typeof tileTopH === 'function' ? tileTopH(tile, L.height) : tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
+              band(pr, pc.y0, th, finMat(tile.mat), m2);
+              band(pr, Math.max(pc.y0, th), L.height, finMat(wallMatFor(rm, w)), m2);
+            } else band(pr, pc.y0, L.height, finMat(wallMatFor(rm, w)), m2);
+          }
         } else if (w.ext) {
           const pr = AT.wallProfile(p, w.a, w.b, hh, pc.y1, pc.s0, pc.s1, 'under');
           band(pr, pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });

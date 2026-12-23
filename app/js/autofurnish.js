@@ -1000,6 +1000,45 @@
     }
     return n;
   }
+  /**
+   * K9 (kritika): virtuvės spintelės su viršutinėmis neturi stovėti prieš langą. Bėgimas, kurio gale yra langas, perpjaunamas:
+   * kairė / dešinė dalis lieka su viršutinėmis, dalis po langu – apatinės (kriauklė po langu), kaitlentė su gartraukiu – didesnėje aklinoje dalyje.
+   * Grąžina pataisytų bėgimų skaičius. Idempotentiška.
+   */
+  N.kitchenWindowFix = (p, level) => {
+    let n = 0;
+    const kinds = new Set(['kit-base']);
+    for (const it of p.items.slice()) {
+      if (!kinds.has(it.cat) || (level != null && it.level !== level)) continue;
+      const dm = N.itemDims(it), a = (it.rot || 0) * RAD, u = [Math.cos(a), Math.sin(a)], f = [-Math.sin(a), Math.cos(a)];
+      const W = dm.w, hits = [];
+      for (const o of p.openings) {
+        if (o.kind !== 'window' || o.level !== it.level || (o.sill || 0) >= 215) continue;
+        const rel = [o.x - it.x, o.y - it.y], su = dot(rel, u), sf = dot(rel, f);
+        if (sf > 5 || sf < -(dm.d / 2 + 70)) continue; // langas – už spintelių (sienoje, kuriai jos atremtos)
+        if (Math.abs(su) >= W / 2 + o.w / 2 - 10) continue;
+        hits.push([su - o.w / 2 - 8, su + o.w / 2 + 8]);
+      }
+      if (!hits.length) continue;
+      let lo = Math.min(...hits.map((h) => h[0])), hi = Math.max(...hits.map((h) => h[1]));
+      lo = Math.max(lo, -W / 2); hi = Math.min(hi, W / 2);
+      if (lo - -W / 2 < 40) lo = -W / 2;
+      if (W / 2 - hi < 40) hi = W / 2;
+      const piece = (cat, a0, a1, fx) => { const c = (a0 + a1) / 2, o = Object.assign({}, it, { id: N.uid('i'), cat, x: Math.round((it.x + u[0] * c) * 10) / 10, y: Math.round((it.y + u[1] * c) * 10) / 10, w: Math.round(a1 - a0), auto: it.auto }); if (fx) o.fx = fx; else delete o.fx; delete o.size; return o; };
+      const parts = [];
+      if (lo > -W / 2) parts.push(piece('kit-base', -W / 2, lo, null));
+      parts.push(piece('kit-base-low', lo, hi, hi - lo >= 80 ? 'sink' : 'none'));
+      if (hi < W / 2) parts.push(piece('kit-base', hi, W / 2, null));
+      // kaitlentė + gartraukis – plačiausioje dalyje su viršutinėmis (akla siena); kitos – be įrenginių
+      const withUp = parts.filter((q) => q.cat === 'kit-base').sort((x, y) => y.w - x.w);
+      withUp.forEach((q, i) => { q.fx = i === 0 && q.w >= 70 ? 'hob' : 'none'; });
+      const i0 = p.items.indexOf(it);
+      p.items.splice(i0, 1, ...parts);
+      n++;
+    }
+    if (n) p._rev = (p._rev || 0) + 1;
+    return n;
+  };
   /** Veidrodis su apšvietimu virš kiekvieno praustuvo (vonia, WC, skalbykla): tikrame name jis visada yra. */
   function mirrorsOver(R) {
     if (!DEF('mirror')) return 0;
@@ -1620,6 +1659,7 @@
     if (opt.style && N.styleItem) items.forEach((it) => N.styleItem(it, opt.style));
     p.items.push(...items);
     const moved = alignPendants(p, r);
+    if (/^(kitchen|living|dining)$/.test(r.type)) { const before = new Set(p.items); if (N.kitchenWindowFix(p, r.level)) { const now = new Set(p.items); items = items.filter((it) => now.has(it)).concat(p.items.filter((it) => !before.has(it))); } } // K9: bėgimas perpjaunamas ties langu
     let fc = null;
     if (!opt.noCheck) { try { fc = fcFix(p, r.level, [r.id]); } catch (e) { console.error('Baldų patikra', e); } }
     if (fc && fc.removed.length) items = items.filter((it) => !fc.removed.includes(it));
@@ -1751,6 +1791,7 @@
           if (this.p) this._ikCnt = this.p.rooms.length;
           try { if (this.p && N.fixStairLights && N.fixStairLights(this.p)) { this.p._rev = (this.p._rev || 0) + 1; if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(this.p); } } catch (e) { console.error('Laiptų šviestuvai', e); } // P (vartai SV): perkėlus šviestuvus – nauja sąmata iš karto, ne po pirmo perjungimo
           try { if (this.p && N.completeRooms) N.completeRooms(this.p); } catch (e) { console.error('Papildymas', e); }
+          try { if (this.p && N.kitchenWindowFix) N.kitchenWindowFix(this.p); } catch (e) { console.error('Virtuvės langas', e); }
           try { if (this.p && N.reachAll) N.reachAll(this.p, { any: true }); } catch (e) { console.error('Pasiekiamumas', e); }
           return r;
         };

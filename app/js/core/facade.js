@@ -546,6 +546,10 @@
       : `R-GUT-DOWNPIPE: ${g.runs.length} latakų ruožai, karnizų ilgis ${nf(g.eave, 1)} m; kiekvienam ruožui ⌈ilgis ÷ ${PIPE_MAX} m⌉ lietvamzdžių = ${g.pipes} vnt.${g.legacy ? ' (senasis stogo tipas – karnizai pagal stogo stačiakampius, apytiksliai)' : ''}`;
     const b = { f, el: [{ k: 'roof' }] };
     const out = [{ stage: 'roof', code: 'STD-23', qty: g.pipes, unit: 'vnt', basis: b, el: b.el, name: t('Lietvamzdžių išvadai (alkūnės, trapas su smėlio gaudykle, prijungimas)'), opts: { b, name: t('Lietvamzdžių išvadai (alkūnės, trapas su smėlio gaudykle, prijungimas)') } }];
+    // S9 (KRITIKAS 2125): lietvamzdžių METRAI atskirai nuo latako (K: STD-27) – kiekvienas lietvamzdis nuo karnizo iki žemės: viršutinio aukšto sienų aukštis + 0,3 m
+    { const topL = N.topLevel(p), hE = (((N.levelZ ? N.levelZ(p, topL) : 0) + ((N.getLevel(p, topL) || {}).height || 280)) / 100) + 0.3, len = g.pipes * hE;
+      const b3 = { f: `lietvamzdžiai: ${g.pipes} vnt. × ${nf(hE, 1)} m (karnizo aukštis nuo žemės + 0,3 m) = ${nf(len, 1)} m (latakai – atskirai, STD-09)`, el: [{ k: 'roof' }] };
+      out.push({ stage: 'roof', code: 'STD-27', qty: +len.toFixed(1), unit: 'm', basis: b3, el: b3.el, name: t('Lietvamzdžiai'), opts: { b: b3, name: t('Lietvamzdžiai') } }); }
     // R-ROOF-SNOW: sniego užtvarai virš įėjimų (tik kai pasirinkta – p.exterior.snowGuards)
     const sg = snowGuards(p);
     if (sg.on && sg.len > 0.05) { const b2 = { f: `R-ROOF-SNOW: stogo kraštas virš ${sg.list.length} įėjimų / įvažiavimų, po angos plotį + 2 × 1 m = ${nf(sg.len, 1)} m`, el: [{ k: 'roof' }] }; out.push({ stage: 'roof', code: 'STD-25', qty: +sg.len.toFixed(1), unit: 'm', basis: b2, el: b2.el, name: t('Sniego užtvarai virš įėjimų'), opts: { b: b2, name: t('Sniego užtvarai virš įėjimų') } }); }

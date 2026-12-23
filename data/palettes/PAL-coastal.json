@@ -47,7 +47,7 @@
    "mat": "MAT-N-FL-T-LGREY-60"
   },
   "floor.tech": {
-   "mat": "MAT-N-FL-CONCRETE"
+   "mat": "MAT-FLR-EPOXY"
   },
   "wall.in": {
    "mat": "MAT-N-PAINT-KREIDA"
