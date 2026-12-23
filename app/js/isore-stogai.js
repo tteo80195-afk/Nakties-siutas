@@ -15,7 +15,7 @@
   const forms = () => DATA().formos;
   const form = (id) => forms().find((f) => f.id === id) || null;
   const RG = () => N.RoofGeo;
-  const PART_OK = { flat: 1, shed: 1, gable: 1, hip: 1 }; // atskiro stogo tipai (roofgeo.js PART_TYPES)
+  const PART_OK = { flat: 1, shed: 1, gable: 1, hip: 1, barn: 1, mansard: 1 }; // atskiro stogo tipai (roofgeo.js PART_TYPES)
 
   function planShape(p) {
     const polys = RG().mainPolys ? RG().mainPolys(p) : [];

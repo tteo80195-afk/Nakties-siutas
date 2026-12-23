@@ -1,0 +1,89 @@
+// X / Išorė (Aruodo namų atkūrimas – stogai): susikertantys stogai L / T / U planams, keli kraigai skirtingame aukšte, keturšlaitis + dvišlaitis priestatas,
+// atskiri laužtas (mansardinis) ir barnhouse stogai, plokščias su skirtingais parapetais, šlaito kampas ir karnizo iškyša skaičiais (±0,5° / ±1 cm),
+// stogas dengia visą planą (be skylių), estimate turi stogo eilutes. Naudojimas: node tests/isore-aruodas-stogai.js
+const L = require('./kokybe/lib.js');
+const R = L.checker('isore-aruodas-stogai');
+const LIB = `window.__mk = (p, s) => { p.rooms = []; p.openings = []; p.items = []; p.roofs = []; p.walls = []; p.levels = [{ idx: 0, height: 280, slab: 30 }]; if (s.upper) p.levels.push({ idx: 1, height: 270, slab: 30 });
+  s.rooms.forEach((r, i) => p.rooms.push({ id: 'rm' + i, type: 'living', level: r[4] || 0, pts: [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]] }));
+  Object.assign(p.roof, { type: 'gable', pitch: 35, overhang: 50 }, s.roof || {});
+  (s.roofs || []).forEach((q, i) => p.roofs.push(Object.assign({ id: 'rf' + i, type: 'gable', pitch: 30, overhang: 40, finish: 'membrane', parapet: 45, fall: 'auto' }, q, { rooms: q.rooms.map((k) => 'rm' + k) })));
+  p.exterior = p.exterior || {}; p._rev++; };`;
+(async () => {
+  const A = await L.open();
+  await L.openTpl(A.pg, 'seimos-100');
+  await A.pg.evaluate(LIB);
+  const SC = {
+    L: { rooms: [[0, 0, 1200, 500], [0, 500, 500, 1100]], roof: { type: 'gable' } },
+    L2: { rooms: [[0, 0, 1200, 500], [0, 500, 500, 1100]], roof: { type: 'gable', pitch: 40 }, roofs: [{ rooms: [1], type: 'gable', pitch: 25 }] },
+    T: { rooms: [[0, 0, 1400, 500], [450, 500, 950, 1100]], roof: { type: 'gable' }, roofs: [{ rooms: [1], type: 'gable', pitch: 30 }] },
+    U: { rooms: [[0, 0, 1400, 450], [0, 450, 450, 1000], [950, 450, 1400, 1000]], roof: { type: 'gable' }, roofs: [{ rooms: [1], type: 'gable', pitch: 30 }, { rooms: [2], type: 'hip', pitch: 30 }] },
+    HG: { rooms: [[0, 0, 1200, 800], [1200, 0, 1700, 500]], roof: { type: 'hip', pitch: 30 }, roofs: [{ rooms: [1], type: 'gable', pitch: 25 }] },
+    MN: { rooms: [[0, 0, 1200, 500], [0, 500, 500, 1100]], roof: { type: 'gable', pitch: 40 }, roofs: [{ rooms: [1], type: 'mansard' }] },
+    BA: { rooms: [[0, 0, 1200, 500], [0, 500, 500, 1100]], roof: { type: 'gable', pitch: 40 }, roofs: [{ rooms: [1], type: 'barn', pitch: 45 }] },
+    MU: { upper: 1, rooms: [[0, 0, 1200, 500, 0], [0, 500, 500, 1100, 0], [0, 0, 1200, 500, 1]], roof: { type: 'gable', pitch: 35 }, roofs: [{ rooms: [1], type: 'mansard' }] },
+    FL: { upper: 1, rooms: [[0, 0, 1000, 700, 0], [0, 700, 600, 1100, 0], [0, 0, 1000, 700, 1]], roof: { type: 'flat', pitch: 2, parapet: 60 }, roofs: [{ rooms: [1], type: 'flat', parapet: 30 }] },
+    SH: { rooms: [[0, 0, 1200, 700]], roof: { type: 'shed', pitch: 12 } },
+    T3: { rooms: [[0, 0, 1400, 500], [450, 500, 950, 1100], [450, 1100, 950, 1300]], roof: { type: 'gable' }, roofs: [{ rooms: [1], type: 'gable', pitch: 30 }, { rooms: [2], type: 'shed', pitch: 15 }] },
+  };
+  const res = await A.pg.evaluate((SC) => {
+    const out = {}, p = N.App.p, G = N.G;
+    for (const k of Object.keys(SC)) {
+      window.__mk(p, SC[k]); N.Core.derive.invalidate && N.Core.derive.invalidate(p);
+      const m = N.RoofGeo.model(p), top = N.topLevel(p);
+      // padengimas: tinklelio taškai planuose (visų kambarių, kurių viršuje nėra aukštesnio), kuriuose nėra stogo paviršiaus
+      let n = 0, miss = 0;
+      const cov = (x, y) => [[0, 0], [0.7, 0.4], [-0.7, 0.4], [0.4, -0.7]].some((d) => !!N.RoofGeo.surfaceAt(m, x + d[0], y + d[1])); // kraigo / briaunos linijoje – tolerancija 1 cm
+      for (const r of p.rooms) {
+        const bb = G.bbox(r.pts);
+        for (let x = bb.x0 + 13; x < bb.x1; x += 47) for (let y = bb.y0 + 29; y < bb.y1; y += 53) {
+          if (!G.inPoly([x, y], r.pts)) continue;
+          if (r.level < top && p.rooms.some((q) => q.level > r.level && G.inPoly([x, y], q.pts))) continue;
+          n++; if (!cov(x, y)) miss++;
+        }
+      }
+      const zmax = (rec) => Math.max(-1, ...((rec && rec.faces) || []).flatMap((f) => f.pts.map((q) => q[2])));
+      const E = N.estimate(p);
+      out[k] = { roofs: m.roofs.map((r) => ({ id: r.id, type: r.type, part: !!r.part, flat: !!r.flat, faces: (r.faces || []).length, z: Math.round(zmax(r)), yb: Math.round(r.yb), pitches: [...new Set((r.faces || []).map((f) => Math.round(f.pitch)))].sort((a, b) => a - b), parapet: r.parapet })), n, miss, roofLines: (E.lines || []).filter((l) => l.stage === 'roof' && /^STO-/.test(l.id)).map((l) => l.id).join(',') };
+    }
+    return out;
+  }, SC);
+  for (const k of Object.keys(res)) {
+    const x = res[k];
+    R.chk(x.n > 20 && x.miss === 0, `${k}: stogas dengia visą planą (${x.n} taškų, be stogo – ${x.miss})`, 'X');
+    R.chk(/STO-0/.test(x.roofLines), `${k}: sąmatoje stogo eilutės (${x.roofLines})`, 'X');
+  }
+  const z = (k, id) => (res[k].roofs.find((r) => r.id === id) || {}).z;
+  R.chk(res.L.roofs[0].faces >= 4 && res.L.roofs[0].pitches.join() === '35', `L: pagrindinis stogas – ${res.L.roofs[0].faces} šlaitų, nuolydis ${res.L.roofs[0].pitches}°`, 'X');
+  R.chk(res.L2.roofs.length === 2 && z('L2', 'rf0') < z('L2', 'main'), `L + dvišlaitis priestatas: kraigai skirtinguose aukščiuose (priestato ${z('L2', 'rf0')} < pagr. ${z('L2', 'main')} cm)`, 'X');
+  R.chk(res.T.roofs.length === 2 && z('T', 'rf0') < z('T', 'main'), `T: skersinis stogas žemesnis (${z('T', 'rf0')} < ${z('T', 'main')} cm)`, 'X');
+  R.chk(res.U.roofs.length === 3 && res.U.roofs.find((r) => r.id === 'rf1').type === 'hip', 'U: trys stogai, vienas keturšlaitis', 'X');
+  R.chk(res.HG.roofs[0].type === 'hip' && res.HG.roofs[1].type === 'gable' && z('HG', 'rf0') < z('HG', 'main'), 'keturšlaitis + priestato dvišlaitis žemesnis', 'X');
+  const mn = res.MN.roofs.find((r) => r.id === 'rf0');
+  R.chk(mn && mn.type === 'mansard' && !mn.flat && mn.pitches.includes(72) && mn.pitches.includes(18), `atskiras laužtas stogas: tipas ${mn && mn.type}, šlaitai ${mn && mn.pitches}°`, 'X');
+  const ba = res.BA.roofs.find((r) => r.id === 'rf0');
+  R.chk(ba && ba.type === 'barn' && !ba.flat && ba.faces >= 2, `atskiras barnhouse stogas: ${ba && ba.faces} šlaitų`, 'X');
+  const mu = res.MU.roofs.find((r) => r.id === 'rf0');
+  R.chk(mu && mu.type === 'mansard' && mu.yb === 310, `mansarda virš 2 aukšto dalies: pagrindas ${mu && mu.yb} cm`, 'X');
+  R.chk(res.FL.roofs.filter((r) => r.flat).length >= 2 && new Set(res.FL.roofs.filter((r) => r.flat).map((r) => r.yb)).size >= 2, 'plokšti stogai skirtinguose aukščiuose', 'X');
+  R.chk(res.SH.roofs[0].type === 'shed' && res.SH.roofs[0].pitches.join() === '12', 'vienšlaitis 12°', 'X');
+  R.chk(res.T3.roofs.length === 3 && res.T3.roofs[2].type === 'shed', 'T su priestatu vienšlaičiu – trys stogai', 'X');
+
+  /* skaičiai: šlaito kampas ir karnizo iškyša */
+  const num = await A.pg.evaluate(() => {
+    const p = N.App.p, out = [];
+    for (const [pitch, ov] of [[22, 30], [35, 50], [45, 80], [30, 0]]) {
+      window.__mk(p, { rooms: [[0, 0, 1000, 600]], roof: { type: 'gable', pitch, overhang: ov } });
+      const m = N.RoofGeo.model(p), f = m.main.faces.filter((q) => q.pitch);
+      const xs = m.main.faces.flatMap((q) => q.pts.map((r) => r[0])), ys = m.main.faces.flatMap((q) => q.pts.map((r) => r[1]));
+      const e2 = (p.settings.extWall || 40) / 2;
+      out.push({ pitch, ov, p0: f.length ? f[0].pitch : null, ext: Math.round(Math.max(Math.max(...ys) - 600, 0 - Math.min(...ys)) - e2), n: f.length });
+    }
+    return out;
+  });
+  num.forEach((x) => R.chk(x.p0 != null && Math.abs(x.p0 - x.pitch) < 0.5 && Math.abs(x.ext - x.ov) <= 1, `skaičiai: nuolydis ${x.pitch}° → ${x.p0 && x.p0.toFixed(1)}°, iškyša ${x.ov} cm → ${x.ext} cm`, 'X'));
+
+  const e = A.log.err.filter((x) => !/favicon/.test(x));
+  R.chk(!e.length, 'be konsolės klaidų' + (e.length ? ': ' + e[0].slice(0, 160) : ''), 'X');
+  R.summary();
+  await A.close();
+})().catch((e) => { console.log('ISORE-ARUODAS-STOGAI: KRENTA – testas lūžo: ' + e.message); process.exit(1); });

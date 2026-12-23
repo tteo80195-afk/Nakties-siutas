@@ -21,7 +21,7 @@
 (function () {
   const N = window.N, G = N.G;
   const MODEL_TYPES = { gable: 1, hip: 1, shed: 1, barn: 1 }; // barn – dvišlaitis be karnizų (≥ 40°), galuose visada frontonai
-  const PART_TYPES = { flat: 'Plokščias', shed: 'Vienšlaitis', gable: 'Dvišlaitis', hip: 'Keturšlaitis' };
+  const PART_TYPES = { flat: 'Plokščias', shed: 'Vienšlaitis', gable: 'Dvišlaitis', hip: 'Keturšlaitis', barn: 'Barnhouse (be karnizų)', mansard: 'Mansardinis (laužtinis)' };
   const FINISHES = { membrane: 'Membrana', green: 'Žalias stogas', terrace: 'Terasa' };
   const EDGE_MODES = { slope: 'Šlaitas', gable: 'Frontonas', half: 'Pusvalmis' };
   const SIDE_DIR = ['W', 'N', 'E', 'S'];
@@ -491,7 +491,7 @@
       let kLow = axis === 'x' ? 1 : 0;
       if (o.shedLow != null) kLow = o.shedLow;
       else if (o.type === 'shed' && o.abutMode !== 'noov') { const a = [0, 1, 2, 3].find((k) => abK[k]); if (a != null) kLow = (a + 2) % 4; }
-      const defMode = (k) => (o.type === 'hip' ? 'slope' : o.type === 'gable' || o.type === 'barn' ? (isEnd(k) ? 'gable' : 'slope') : k === kLow ? 'slope' : 'gable');
+      const defMode = (k) => (o.type === 'hip' || o.type === 'mansard' ? 'slope' : o.type === 'gable' || o.type === 'barn' ? (isEnd(k) ? 'gable' : 'slope') : k === kLow ? 'slope' : 'gable');
       const mode = [], pk = [], cfgs = [], desc = [];
       const build = (useCfg) => {
         for (let k = 0; k < 4; k++) {
@@ -535,8 +535,20 @@
         const off = thick / Math.cos(pitch * DEG);
         return k === 0 || k === 2 ? { a: s * t, b: 0, c: z0 - s * t * line, k, pitch, t, off } : { a: 0, b: s * t, c: z0 - s * t * line, k, pitch, t, off };
       };
+      if (o.type === 'mansard') for (let k = 0; k < 4; k++) pk[k] = Math.max(55, Math.min(82, +((o.mans || {}).low) || 72));
       const planes = [];
       for (let k = 0; k < 4; k++) if (mode[k] === 'slope') { const pl = mk(k, pk[k], wr[k], 0); pl.c += o.yb + pl.off; planes.push(pl); }
+      if (o.type === 'mansard') {
+        // laužtas (mansardinis) stogas: kiekvienai kraštinei papildoma viršutinė (lėkštesnė) plokštuma per lūžio liniją; paviršius – žemiausia plokštuma (kaip keturšlaičiui)
+        const MS = o.mans || {}, UPP = Math.max(8, Math.min(40, +MS.up || 18)), halfSpan = Math.min(x1 - x0, y1 - y0) / 2;
+        const low = planes.slice();
+        low.forEach((pl) => {
+          const h1 = Math.max(60, Math.min(+MS.h1 > 0 ? +MS.h1 : 170, halfSpan * pl.t * 0.85)), run = h1 / pl.t, k = pl.k, s2 = -SGN[k];
+          const t2 = Math.tan(UPP * DEG), line2 = wr[k] - SGN[k] * run, up = mk(k, UPP, line2, 0);
+          up.c = (o.yb + pl.off + h1) - s2 * t2 * line2; up.upper = true; up.low = pl;
+          planes.push(up);
+        });
+      }
       const corners = (k, R4) => (k === 0 ? [[R4[0], R4[3]], [R4[0], R4[1]]] : k === 1 ? [[R4[0], R4[1]], [R4[2], R4[1]]] : k === 2 ? [[R4[2], R4[1]], [R4[2], R4[3]]] : [[R4[2], R4[3]], [R4[0], R4[3]]]);
       for (let k = 0; k < 4; k++) {
         if (mode[k] !== 'half') continue;
@@ -803,13 +815,13 @@
       } else {
         const pitch = effPitch(R2, true); // T63: atskiram stogui – tos pačios tipo ribos (vienšlaitis ≤ 22°)
         const shedLow = t2 === 'shed' && DIR_K[R2.dir] != null ? DIR_K[R2.dir] : null;
-        const ov = Math.max(0, R2.overhang != null ? +R2.overhang : 30);
-        const build = (pc) => pitched(p, { id: rec.id, inc, exc: upper, abut: li < top ? upper : mainInc.concat(others), abutMode: li < top || !mainPitched ? 'wall' : 'extend', yb: rec.yb, type: t2, pitch: pc, ov, edges: R2.edges, shedLow, ridge: R2.ridge });
+        const ov = t2 === 'barn' ? 5 : Math.max(0, R2.overhang != null ? +R2.overhang : 30);
+        const build = (pc) => pitched(p, { id: rec.id, inc, exc: upper, abut: li < top ? upper : mainInc.concat(others), abutMode: li < top || !mainPitched ? 'wall' : 'extend', yb: rec.yb, type: t2, pitch: pc, ov, thick: t2 === 'barn' ? 10 : 0, mans: t2 === 'mansard' ? R2.mansard : null, edges: R2.edges, shedLow, ridge: R2.ridge });
         const zTop = (r0) => Math.max(rec.yb, ...(r0.faces || []).flatMap((f) => f.pts.map((q) => q[2])));
         let res = build(pitch), pc = pitch;
         // X (kritikas 31): dalies stogo kraigas – ne aukščiau pagrindinio (−25 cm; priestato šlaitas „neiškyla kaip sparnas“) ir pagal vartotojo „kraigas žemesnis“ (R2.ridgeDrop, cm)
         const mainTopZ = li === top && mainPitched && main && main.faces && main.faces.length ? Math.max(...main.faces.flatMap((f) => f.pts.map((q) => q[2]))) : null, drop = Math.max(0, +R2.ridgeDrop || 0);
-        for (let it = 0; it < 3; it++) {
+        for (let it = 0; it < (t2 === 'mansard' ? 0 : 3); it++) {
           const z0 = zTop(res); let want = z0 - (it === 0 ? drop : 0);
           if (mainTopZ != null) want = Math.min(want, mainTopZ - 25);
           if (!(want < z0 - 1.5 && want > rec.yb + 20)) break;
