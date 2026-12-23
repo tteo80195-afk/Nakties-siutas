@@ -601,9 +601,9 @@
   const lvExists = (p, li) => (p.levels || []).some((l) => l.idx === li);
   const okRoom = (r) => r && Array.isArray(r.pts) && r.pts.length >= 3;
   /** Viršutinio aukšto kambarys be atramos (išeina už apatinio aukšto patalpų daugiau kaip 1,5 m arba apačioje patalpų nėra). */
-  function floats(p, r) {
+  function floats(p, r, T0) {
     if (!okRoom(r) || isOut(r) || !(r.level > 0) || !lvExists(p, r.level - 1)) return false;
-    const sup = supportOf(p, r.level), T = LIM.cantileverMax; // Aruodas (06): konsolė iki 4 m – automatiškai nestumiama (> 1,5 m – tik įspėjimas check())
+    const sup = supportOf(p, r.level), T = T0 || LIM.cantileverMax; // Aruodas (06): konsolė iki 4 m – automatiškai nestumiama (> 1,5 m – tik įspėjimas check())
     if (!sup.length) return true;
     const sb = sup.map((P) => { const b = G().bbox(P); return [b.x0 - T, b.y0 - T, b.x1 + T, b.y1 + T]; }); // greitis: tik daugiakampiai, kurių rėmas apima tašką
     return samples(r.pts).some((q) => !sup.some((P, i) => { const b = sb[i]; return q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && (G().inPoly(q, P) || edgeDist(q, P) <= T); }));
@@ -683,6 +683,7 @@
         roomMsgs.push({ text: tr('„{n}“ perkeltas virš apatinio aukšto – kambarys be atramos kabėtų ore (iškišti leidžiama iki {c} m).', { n: nm, c: fmt(LIM.cantilever / 100, 1) }) });
         return;
       }
+      if (floats(p, r, LIM.cantilever)) roomMsgs.push({ text: tr('„{n}“ iškištas daugiau nei {c} m (konsolė) – paliktas, bet reikia konstruktoriaus sprendimo (sijos, gembės).', { n: nm, c: fmt(LIM.cantilever / 100, 1) }) }); // Aruodas (06): ne stumiama, tik paaiškinimas
     }
     const ov = overlapWith(p, r);
     if (ov) {
