@@ -929,7 +929,9 @@
       if (o.kind !== 'window' || o.level >= 0 || !num(o.x) || !num(o.y) || !N.levelZ) return;
       const L = N.getLevel ? N.getLevel(p, o.level) : null, z0 = N.levelZ(p, o.level), h = num(o.h) ? o.h : 120, sill = num(o.sill) ? o.sill : 0;
       let g = -45;
-      try { if (N.Terrain && N.Terrain.ground) { const v = [[60, 0], [-60, 0], [0, 60], [0, -60]].map((d) => N.Terrain.ground(p, o.x + d[0], o.y + d[1])).filter(num); if (v.length) g = Math.min(...v); } } catch (e) { /* lygus sklypas */ }
+      try { if (N.Terrain && N.Terrain.ground) { const v = [[60, 0], [-60, 0], [0, 60], [0, -60]].map((d) => N.Terrain.ground(p, o.x + d[0], o.y + d[1])).filter(num); if (v.length) g = Math.min(...v); }
+        // Aruodas (08 šlaitas): natūralus reljefas toje vietoje (2 m nuo sienos) žemiau – langas leidžiamas (aikštelė / išėjimas bus pritaikyti)
+        if (N.Terrain && N.Terrain.natural) { const v = [[200, 0], [-200, 0], [0, 200], [0, -200]].map((d) => N.Terrain.natural(p, o.x + d[0], o.y + d[1])).filter(num); if (v.length) g = Math.min(g, ...v); } } catch (e) { /* lygus sklypas */ }
       const need = g + Math.max(30, h / 2); // virš žemės – bent 30 cm ar pusė lango
       if (z0 + sill + h >= need) return;
       const s2 = Math.ceil(need - z0 - h), top = L && num(L.height) ? L.height : 250;
