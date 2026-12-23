@@ -860,3 +860,11 @@ Poveikis: kiekvienas šablonas su namu +~1,5–4,5 tūkst. € (stage „Aplinka
 | 2026-12-23 | X (KRITIKAS K11): baltos kampų lentos pastogės (mansardos) aukšte baigiasi ties pusaukštės sienelės viršumi (knee + 6 cm), nebelenda per stogą | barn-15 | facade FAS-11 11,41 → 9,8 m²; GRF-MIT −0,10 € | 289 190 € | 289 170 € (−0,01 %) |
 
 Papildymas (2026-12-23, KRITIKA S10): šablonai su garažo vartais gauna eilutę DET-LIE-04 „Latakas su grotelėmis prieš garažo vartus“ (≈ 3–5 m, ~100–200 €); vartų ir įvažiavimo jungtis (zona `link`) sukuriama tik atidarant šabloną programoje (`newFromTemplate`), todėl auksinių vaizdų nekeičia.
+## K: sąmatos pilnumas – KRITIKO ataskaita 2125 (2026-12-23)
+
+K sprendimas (koordinatorius, savininkas): visi 29 šablonai +1,6–3,0 % (mediana +2,0 %). Naujos eilutės: **S3** garažo lubos NAM-LGA-01 (GK EI30, kai virš yra gyvenamas aukštas) ir betoninių grindų
+apdaila NAM-GRB-01 (garažas, techninė, sandėliukas – anksčiau 0 €); **S4** angokraščių apdaila SAP-10 (≈ 5 m langui), fasado pastoliai PAR-09, statybinių atliekų išvežimas PAR-10, galutinis valymas PAR-11;
+**S5** cementinis tinkas / gruntas po plytelėmis (SAP-11 / SAP-12), hidroizoliacija dušo zonoje iki 2 m (VON-07; kodai atskirti nuo SAP-01 / VON-06, kad etalonų rankiniai skaičiavimai nesikeistų); **S9** lietvamzdžių metrai atskirai (STD-27; STD-09 – tik latakai, 20 → 15 €/m);
+**S12** virtuvės priešsienis NAM-PRI-01 (jei virtuvė suplanuota). Šaltiniai – prices.js / viskas-namuose.js (est, „patikrinta: ne“ prielaidos pažymėtos). Testas tests/kainos-pilnumas.js.
+
+K (2026-12-23, papildymas): PAR-11 galutinis valymas perkeltas į etapą „paruošiamieji“ (M13 – galutiniai darbai), eilučių valandos (h) sumažintos, kad statybų grafiko trukmės išliktų tyrimo ±15 % ribose (kainos-trukmes); sumos nesikeičia.

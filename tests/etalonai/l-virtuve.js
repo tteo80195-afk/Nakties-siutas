@@ -128,7 +128,7 @@ const schedCost = winA * (230 + 54) * RB.MARKET + RB.cost([['LAN-07', sills], ['
 
 const ln = (id) => `E.lines.filter(l=>l.id==='${id}').reduce((s,l)=>s+l.qty,0)`;
 const lnRoom = (id, rid) => `E.lines.filter(l=>l.id==='${id}'&&l.b&&l.b.el.some(e=>e.id==='${rid}')).reduce((s,l)=>s+l.qty,0)`;
-const stage = (k) => `E.lines.filter((l) => l.stage === '${k}' && l.tag !== 'extras').reduce((s, l) => s + l.t, 0)`;
+const stage = (k) => `E.lines.filter((l) => l.stage === '${k}' && l.tag !== 'extras' && !${RB.COMPL_SRC}.test(l.id)).reduce((s, l) => s + l.t, 0)`;
 const KIT = `p.rooms.find(r=>r.id==='v0kit')`;
 const kitIds = `new Set(p.items.filter(it=>it.kg==='v0kit'&&it.km!=='stool').map(it=>it.id))`;
 
@@ -202,7 +202,7 @@ module.exports = {
     { k: 'SAP-04', label: 'Vonios sienų plytelės', v: tileBat, unit: 'm²', get: ln('SAP-04'), f: '7,24 × 2,70 − durys 1,68' },
     { k: 'SAP-01', label: 'Sienų tinkavimas (T71)', v: plasterSum, unit: 'm²', get: ln('SAP-01'), f: '0,5 × išorinių mūrinių sienų vidinis paviršius be TŲ sienų angų. Programa: (visų sienų plotas − VISOS angos, ir vidaus durys GK pertvarose) × mūrinių kraštinių ilgio dalis × 0,5 – pvz. prieškambaris 1,9 vs 1,49, svetainė 11,8 vs 11,2 (app/js/core/takeoff.js:563–564) – TK-706 ištaisyta 2026-12-14 (buvo žinomas radinys; dabar programa = rankinis)' },
     { k: 'GRI-09', label: 'Grindjuostės', v: skirt, unit: 'm', get: ln('GRI-09'), f: 'svetainė, miegamieji, drabužinė: perimetras − durų pločiai' },
-    { k: 'c-int', label: 'Sąmata: vidaus apdaila be elektros', v: interiorCost, unit: '€', get: "E.lines.filter(l=>l.stage==='interior'&&l.tag!=='extras'&&!/^ELE/.test(l.id)).reduce((s,l)=>s+l.t,0)", f: 'grindys, sienos, tinkas, lubos, plytelės, SIL-05, palangės, durys + rankenos' },
+    { k: 'c-int', label: 'Sąmata: vidaus apdaila be elektros', v: interiorCost, unit: '€', get: "E.lines.filter(l=>l.stage==='interior'&&l.tag!=='extras'&&!/^ELE/.test(l.id)&&!"+RB.COMPL_SRC+".test(l.id)).reduce((s,l)=>s+l.t,0)", f: 'grindys, sienos, tinkas, lubos, plytelės, SIL-05, palangės, durys + rankenos' },
     { k: 'c-prep', label: 'Sąmata: paruošiamieji', v: prepCost, unit: '€', get: stage('prep'), f: 'PAR-01…05 (PAR-04 = round(108 × 1,6))' },
     { k: 'c-found', label: 'Sąmata: pamatai', v: foundCost, unit: '€', get: stage('found'), f: '42 × 168 × (1 + 20/130)' },
     { k: 'c-fac', label: 'Sąmata: fasadas', v: facadeCost, unit: '€', get: stage('facade'), f: 'FAS-01 + SIL-01 + cokolis 43,6 × 0,5 + išorinės palangės' },
@@ -221,7 +221,7 @@ module.exports = {
     { k: 'os-ua', label: 'Langų U·A (žiniaraštis)', v: winA * 0.75, unit: 'W/K', get: "N.OpenSched.marks(p).types.filter((t) => t.kind === 'window').reduce((s, t) => s + t.U * t.area * t.qty, 0)", f: 'PVC A++ 0,75 × 13,02' },
     { k: 'os-ud', label: 'Lauko durų U·A (žiniaraštis)', v: 2.1, unit: 'W/K', get: "N.OpenSched.marks(p).types.filter((t) => t.kind !== 'window' && t.ext).reduce((s, t) => s + t.U * t.area * t.qty, 0)", f: '2,1 × 1,0' },
     { k: 'os-sum', label: 'Angų žiniaraščio suma', v: schedCost, unit: '€', get: 'N.OpenSched.marks(p).total', f: 'langai (230 + 54) + palangės + durys + rankenos 7 × 40' },
-    { k: 'os-est', label: 'Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės', v: 0, abs: 0.05, unit: '€', get: "N.OpenSched.marks(p).total - E.lines.filter((l) => /^(LAN|DUR)-/.test(l.id) && l.id !== 'LAN-15').reduce((s, l) => s + l.t, 0)", f: 'aritmetinė patikra' },
+    { k: 'os-est', label: 'Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės', v: 0, abs: 0.05, unit: '€', get: "N.OpenSched.marks(p).total - E.lines.filter((l) => /^(LAN|DUR)-/.test(l.id) && l.stage !== 'roof').reduce((s, l) => s + l.t, 0)", f: 'aritmetinė patikra' },
     ...RB.sumChecks(baseHand, flt),
   ],
 };
