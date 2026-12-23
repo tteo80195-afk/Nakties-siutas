@@ -606,11 +606,12 @@
       if (!s.poly) { const A = SB[i], d = 0.3, J = [0, 1, 2, 3].map((k) => joined(i, k)); pts = s.pts.map((q) => [Math.abs(q[0] - A[0]) < 0.01 ? (J[0] ? q[0] : q[0] + d) : J[2] ? q[0] : q[0] - d, Math.abs(q[1] - A[1]) < 0.01 ? (J[1] ? q[1] : q[1] + d) : J[3] ? q[1] : q[1] - d].concat(q.slice(2))); }
       roofSlab(batch, meta, pts.map((q) => V3([q[0], q[1], s.z])), M(s.thick), topM, matOf('raw-slab'), facM);
     });
+    const copM = plain('#6f747b', { roughness: 0.38, metalness: 0.65 });
     for (const s of r.parapets) {
       const u = [(s.b[0] - s.a[0]) / s.L, (s.b[1] - s.a[1]) / s.L], nn = [-u[1], u[0]], e2 = s.t / 2;
       batch.obox(meta, s.a, u, nn, -e2 + 0.6, s.L + e2 - 0.6, -e2 + 0.3, e2 - 0.3, M(s.z0), M(s.z1), { pn: facM, nn: facM, end0: facM, end1: facM }); // G4: 0,3 cm į vidų – nesutampa su sienos plokštuma
       // parapeto skarda
-      batch.obox(meta, s.a, u, nn, -e2 - 3, s.L + e2 + 3, -e2 - 4, e2 + 4, M(s.z1), M(s.z1 + 4), { pn: metal, nn: metal, end0: metal, end1: metal, top: metal, bot: metal });
+      batch.obox(meta, s.a, u, nn, -e2 - 3, s.L + e2 + 3, -e2 - 4, e2 + 4, M(s.z1), M(s.z1 + 4), { pn: copM, nn: copM, end0: copM, end1: copM, top: copM, bot: copM }); // kosmetika (kritika): lygi skarda be „akmenukų“ rašto
     }
     for (const s of r.rails) {
       const u = [(s.b[0] - s.a[0]) / s.L, (s.b[1] - s.a[1]) / s.L], nn = [-u[1], u[0]], e2 = (p.settings.extWall || 40) / 2;
