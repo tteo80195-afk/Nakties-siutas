@@ -3,7 +3,8 @@
 //  angos padėtis nuo kambario kampo (cm, Enter) – tiksli; kambario dalijimas viena linija (abu plotai, atšaukti);
 //  sienos ilgis (stačiakampis kambarys); aukšto kopija (kambariai, pertvaros, angos tose pačiose vietose); veidrodis (du kartus = originalas);
 //  dvibutis (tikslios vietos; netelpa – atšaukiama, ne perstumiama); kiekviena operacija – vienas „Atšaukti“ žingsnis, Atšaukti / Pakartoti;
-//  Ctrl+Z / Ctrl+Y skydelio lauke po Enter – projekto atšaukimas (renkant – teksto).
+//  Ctrl+Z / Ctrl+Y skydelio lauke po Enter – projekto atšaukimas (renkant – teksto);
+//  Aruodo „10-dvibutis“ (FABLE-B specifikacija; kopija tests/ekranas/aruodas-10-dvibutis.json): A pusė + „Dvibutis“ = B pusė ±0 cm.
 // Paleidimas: node tests/ekranas-planas.js [kadrai]   (paskutinė eilutė „EKRANAS PLANAS: OK n/n“)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -252,6 +253,35 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.keyboard.press('Control+z'); await pg.waitForTimeout(200);
   chk(hT === h0 - 10 && await pg.evaluate((v) => N.App.p.openings.find((x) => x.id === window._oid).h === v, hT), 'renkant tekstą Ctrl+Z – tik teksto atšaukimas (namas nekeičiamas)');
   await pg.keyboard.press('Escape');
+
+  /* ---- 10) Aruodo namas „10-dvibutis“ (FABLE-B specifikacija): pastatoma A pusė, „Dvibutis“ – B pusė turi sutapti su specifikacija ---- */
+  {
+    const src = [path.join(__dirname, '..', 'docs', 'aruodas', 'namai', '10-dvibutis.json'), path.join(__dirname, 'ekranas', 'aruodas-10-dvibutis.json')].find((f) => fs.existsSync(f));
+    const S = JSON.parse(fs.readFileSync(src, 'utf8'));
+    const R = await pg.evaluate((S) => {
+      const X = 800, p = N.App.p;
+      p.rooms = []; p.openings = []; p.items = []; p.walls = [];
+      p.levels = S.aukstai.map((l) => ({ idx: l.lygis, height: l.lubos, slab: 30 }));
+      if (S.site) { p.site.w = Math.max(p.site.w || 0, S.site.w); p.site.d = Math.max(p.site.d || 0, S.site.d); }
+      const A = (r) => Math.max(...r.kontur.map((v) => v[0])) <= X;
+      S.kambariai.filter(A).forEach((r, i) => p.rooms.push({ id: 'ra' + i, level: r.lygis, type: r.tipas, name: r.pavadinimas, pts: r.kontur.map((v) => [v[0], v[1]]) }));
+      S.angos.filter((o) => o.x < X - 15).forEach((o, i) => p.openings.push({ id: 'oa' + i, level: o.lygis, kind: o.rusis, x: o.x, y: o.y, w: o.plotis, h: o.aukstis || (o.rusis === 'door' ? 210 : 150), sill: o.rusis === 'door' ? 0 : 90, style: 'single', frame: 'pvc', hinge: 'l' }));
+      S.laiptai.filter((s) => s.x < X).forEach((s, i) => p.items.push({ id: 'ia' + i, level: s.lygis, cat: s.tipas, x: s.x, y: s.y, rot: s.rot || 0 }));
+      p._rev = (p._rev || 0) + 1; N.App.commit(); N.App.renderAll && N.App.renderAll();
+      const idsA = new Set([...N.App.p.rooms, ...N.App.p.openings, ...N.App.p.items].map((x) => x.id));
+      N.Clicks.reset();
+      const ok = N.EkPlanas.twin();
+      const q = N.App.p, bbk = (lv, pts) => { const xs = pts.map((v) => v[0]), ys = pts.map((v) => v[1]); return lv + ':' + [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].join(','); };
+      const wantR = S.kambariai.filter((r) => !A(r)).map((r) => bbk(r.lygis, r.kontur)).sort(), gotR = q.rooms.filter((r) => !idsA.has(r.id)).map((r) => bbk(r.level, r.pts)).sort();
+      const wantO = S.angos.filter((o) => o.x > X + 15).map((o) => o.lygis + ':' + o.rusis + ':' + o.x + ',' + o.y + ':' + o.plotis).sort(), gotO = q.openings.filter((o) => !idsA.has(o.id)).map((o) => o.level + ':' + o.kind + ':' + o.x + ',' + o.y + ':' + o.w).sort();
+      const wantS = S.laiptai.filter((s) => s.x > X).map((s) => [s.lygis, s.x, s.y, s.rot].join(',')).sort(), gotS = q.items.filter((i) => !idsA.has(i.id) && /^stairs/.test(i.cat)).map((i) => [i.level, i.x, i.y, i.rot].join(',')).sort();
+      return { ok, R: JSON.stringify(wantR) === JSON.stringify(gotR), nr: gotR.length, O: JSON.stringify(wantO) === JSON.stringify(gotO), no: gotO.length, S: JSON.stringify(wantS) === JSON.stringify(gotS), ss: gotS, clicks: N.Clicks.get().total, miss: wantR.filter((k) => !gotR.includes(k)).concat(wantO.filter((k) => !gotO.includes(k))).slice(0, 5) };
+    }, S);
+    chk(R.ok && R.R && R.nr === 12, `„10-dvibutis“: B pusės ${R.nr} kambariai tiksliai kaip specifikacijoje (±0 cm)`, JSON.stringify(R));
+    chk(R.O && R.no === 19, `„10-dvibutis“: B pusės ${R.no} angos tiksliai (ant bendros sienos – nė vienos)`, JSON.stringify(R));
+    chk(R.S, `„10-dvibutis“: B laiptai tiksliai (${R.ss.join(' ')})`, JSON.stringify(R));
+    if (shots) { await pg.evaluate(() => N.App.select(null)); await pg.waitForTimeout(800); await pg.screenshot({ path: path.join(outDir, 'po-1440x900-aruodas-10-dvibutis.png') }); }
+  }
 
   chk(!errs.length, 'be klaidų', errs.join(' | '));
   await b.close(); srv.close();
