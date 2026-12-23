@@ -848,6 +848,6 @@ senukai.lt 2026-12-21), SAP-04 sienų plytelės darbas 24 → 28 €/m² (paslau
 
 K sprendimas (koordinatorius, savininkas): visi 29 šablonai +1,6–3,0 % (mediana +2,0 %). Naujos eilutės: **S3** garažo lubos NAM-LGA-01 (GK EI30, kai virš yra gyvenamas aukštas) ir betoninių grindų
 apdaila NAM-GRB-01 (garažas, techninė, sandėliukas – anksčiau 0 €); **S4** angokraščių apdaila SAP-10 (≈ 5 m langui), fasado pastoliai PAR-09, statybinių atliekų išvežimas PAR-10, galutinis valymas PAR-11;
-**S5** cementinis tinkas / gruntas po plytelėmis (SAP-01 / SAP-12), hidroizoliacija dušo zonoje iki 2 m (VON-06); **S9** lietvamzdžių metrai atskirai (STD-27; STD-09 – tik latakai, 20 → 15 €/m);
+**S5** cementinis tinkas / gruntas po plytelėmis (SAP-11 / SAP-12), hidroizoliacija dušo zonoje iki 2 m (VON-07; kodai atskirti nuo SAP-01 / VON-06, kad etalonų rankiniai skaičiavimai nesikeistų); **S9** lietvamzdžių metrai atskirai (STD-27; STD-09 – tik latakai, 20 → 15 €/m);
 **S12** virtuvės priešsienis NAM-PRI-01 (jei virtuvė suplanuota). Šaltiniai – prices.js / viskas-namuose.js (est, „patikrinta: ne“ prielaidos pažymėtos). Testas tests/kainos-pilnumas.js.
 

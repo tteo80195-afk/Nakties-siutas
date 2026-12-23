@@ -15,7 +15,7 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
     const wet = (r) => (N.ROOM_TYPES[r.type] || {}).wet;
     N.TEMPLATES.forEach((t) => {
       const p = N.normalize(t.build()); const e = N.estimate(p); out.tpl++;
-      const by = {}; e.lines.forEach((l) => { out.codes[l.id] = (out.codes[l.id] || 0) + 1; if (l.stage !== 'interior' || !l.b || !l.b.el) return; l.b.el.forEach((x) => { if (x.k !== 'room') return; const o = (by[x.id] = by[x.id] || { f: 0, w: 0, c: 0 }), id = l.id; if (/^NAM-GRB/.test(id) || (/^GRI-/.test(id) && !/^GRI-0[129]$/.test(id))) o.f += l.t; else if (/^LUB|^NAM-LGA/.test(id)) o.c += l.t; else if (/^(SAP|VON|TAP|PAN)/.test(id) && id !== 'SAP-01' && id !== 'SAP-12') o.w += l.t; }); });
+      const by = {}; e.lines.forEach((l) => { out.codes[l.id] = (out.codes[l.id] || 0) + 1; if (l.stage !== 'interior' || !l.b || !l.b.el) return; l.b.el.forEach((x) => { if (x.k !== 'room') return; const o = (by[x.id] = by[x.id] || { f: 0, w: 0, c: 0 }), id = l.id; if (/^NAM-GRB/.test(id) || (/^GRI-/.test(id) && !/^GRI-0[129]$/.test(id))) o.f += l.t; else if (/^LUB|^NAM-LGA/.test(id)) o.c += l.t; else if (/^(SAP|VON|TAP|PAN)/.test(id) && !/^(SAP-01|SAP-11|SAP-12|VON-07)$/.test(id)) o.w += l.t; }); });
       p.rooms.forEach((r) => { if ((N.isOutdoor && N.isOutdoor(r)) || (N.isSpace && N.isSpace(r))) return; out.rooms++; const o = by[r.id] || { f: 0, w: 0, c: 0 }; ['f', 'w', 'c'].forEach((k) => { if (!(o[k] > 0)) out.miss.push(t.id + ':' + (r.name || r.type) + ':' + k); }); });
     });
     // virtuvės priešsienis
@@ -27,7 +27,7 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
     const p3 = N.normalize(N.TEMPLATES.find((t) => t.id === 'su-garazu-120').build());
     ['eco', 'opt', 'prem'].forEach((lv) => { p3.ui = Object.assign({}, p3.ui, { quality: lv }); const e = N.estimate(p3), S = { eco: 'E', opt: 'O', prem: 'P' }[lv], sum = (id) => e.lines.filter((l) => l.id === id + '-' + S).reduce((a, l) => a + l.t, 0); out.lv[lv].grb = sum('NAM-GRB-01'); out.lv[lv].lga = sum('NAM-LGA-01'); });
     p3.ui = Object.assign({}, p3.ui, { quality: 'opt' }); const e3 = N.estimate(p3), ln = (c) => e3.lines.filter((l) => l.id === c);
-    out.g = { rev: ln('SAP-10').reduce((a, l) => a + l.qty, 0), pasto: ln('PAR-09').reduce((a, l) => a + l.qty, 0), at: ln('PAR-10').reduce((a, l) => a + l.qty, 0), val: ln('PAR-11').reduce((a, l) => a + l.qty, 0), pipe: ln('STD-27').reduce((a, l) => a + l.qty, 0), gut: ln('STD-09').reduce((a, l) => a + l.qty, 0), dus: ln('VON-06').filter((l) => /dušo zonoje/.test(l.name)).reduce((a, l) => a + l.qty, 0), tin: ln('SAP-01').filter((l) => /po plytelėmis/.test(l.name)).reduce((a, l) => a + l.qty, 0), gr: ln('SAP-12').reduce((a, l) => a + l.qty, 0), pipes23: ln('STD-23').reduce((a, l) => a + l.qty, 0), gross: N.Core.areas(p3).bendr };
+    out.g = { rev: ln('SAP-10').reduce((a, l) => a + l.qty, 0), pasto: ln('PAR-09').reduce((a, l) => a + l.qty, 0), at: ln('PAR-10').reduce((a, l) => a + l.qty, 0), val: ln('PAR-11').reduce((a, l) => a + l.qty, 0), pipe: ln('STD-27').reduce((a, l) => a + l.qty, 0), gut: ln('STD-09').reduce((a, l) => a + l.qty, 0), dus: ln('VON-07').reduce((a, l) => a + l.qty, 0), tin: ln('SAP-11').reduce((a, l) => a + l.qty, 0), gr: ln('SAP-12').reduce((a, l) => a + l.qty, 0), pipes23: ln('STD-23').reduce((a, l) => a + l.qty, 0), gross: N.Core.areas(p3).bendr };
     out.win = p3.openings.filter((o) => o.kind === 'window').length;
     return out;
   });

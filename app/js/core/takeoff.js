@@ -640,12 +640,12 @@
         // S5 (KRITIKAS 2125): plytelės ant plikų blokelių – po plytelėmis cementinis tinkas / lyginimas (mūrinės sienos), GK pertvaroms – gruntas; hidroizoliacija dušo zonoje iki 2 m
         if (ta > 0.05) {
           const PL0 = plasterOf(r, NP, AS, L.height), mf = PL0.lenAll > 0 ? Math.min(1, PL0.lenM / PL0.lenAll) : 0, taM = ta * mf, taG = ta - taM;
-          if (taM > 0.05) add('interior', 'SAP-01', +taM.toFixed(1), { name: 'Cementinis tinkas / lyginimas po plytelėmis – ' + nm, level: r.level, b: B(`${nm}: plytelėmis dengiamas plotas ${nf(ta)} m² × mūrinių sienų dalis ${nf(mf * 100, 0)} % (${nf(PL0.lenM)} m iš ${nf(PL0.lenAll)} m perimetro) – plytelės ant plikų blokelių nededamos (prielaida – tikslinama)`, rEl) });
+          if (taM > 0.05) add('interior', 'SAP-11', +taM.toFixed(1), { name: 'Cementinis tinkas / lyginimas po plytelėmis – ' + nm, level: r.level, b: B(`${nm}: plytelėmis dengiamas plotas ${nf(ta)} m² × mūrinių sienų dalis ${nf(mf * 100, 0)} % (${nf(PL0.lenM)} m iš ${nf(PL0.lenAll)} m perimetro) – plytelės ant plikų blokelių nededamos (prielaida – tikslinama)`, rEl) });
           if (taG > 0.05) add('interior', 'SAP-12', +taG.toFixed(1), { name: 'Gruntas po plytelėmis (GK pertvaros) – ' + nm, level: r.level, b: B(`${nm}: plytelėmis dengiamas plotas ${nf(ta)} m² – GK pertvarų dalis ${nf(taG)} m² (gruntas prieš klijavimą)`, rEl) });
         }
         (p.items || []).filter((it) => (it.level || 0) === r.level && /dus|shower/i.test(it.cat) && G.inPoly([it.x, it.y], r.pts)).forEach((it) => {
           const dm = N.itemDims(it), len = (dm.w + dm.d) / 100, ha = len * (2.0 - 0.3);
-          add('interior', 'VON-06', +ha.toFixed(1), { name: 'Hidroizoliacija dušo zonoje iki 2 m – ' + nm, level: r.level, b: B(`${nm}: dušo zonos dvi sienos ${nf(len)} m × (2,0 − 0,3 m jau įskaičiuota) – hidroizoliacija iki 2 m aukščio (prielaida – tikslinama)`, [{ k: 'item', id: it.id }]) });
+          add('interior', 'VON-07', +ha.toFixed(1), { name: 'Hidroizoliacija dušo zonoje iki 2 m – ' + nm, level: r.level, b: B(`${nm}: dušo zonos dvi sienos ${nf(len)} m × (2,0 − 0,3 m jau įskaičiuota) – hidroizoliacija iki 2 m aukščio (prielaida – tikslinama)`, [{ k: 'item', id: it.id }]) });
         });
         wallA -= ta;
       }

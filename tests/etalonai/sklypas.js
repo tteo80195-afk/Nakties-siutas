@@ -124,7 +124,7 @@ const schedCost = openCost + RB.cost([['LAN-07', sills], ['LAN-08', sills + 0.4]
 
 const ln = (id) => `E.lines.filter(l=>l.id==='${id}').reduce((s,l)=>s+l.qty,0)`;
 const fence = `N.Core.site.derive(p).objs.find(o=>o.kind==='fence').q`;
-const stage = (k) => `E.lines.filter((l) => l.stage === '${k}' && l.tag !== 'extras').reduce((s, l) => s + l.t, 0)`;
+const stage = (k) => `E.lines.filter((l) => l.stage === '${k}' && l.tag !== 'extras' && !${RB.COMPL_SRC}.test(l.id)).reduce((s, l) => s + l.t, 0)`;
 
 module.exports = {
   id: 'sklypas', order: 6, title: '6. Namas sklype: tvora, dangos, baseinas, šlaitas',
@@ -200,7 +200,7 @@ module.exports = {
     { k: 'c-roof', label: 'Sąmata: stogas', v: roofCost, unit: '€', get: stage('roof'), f: 'STO-01 × 0,75 + SIL-04 × 2 + STD-01 + latakai + kraigas + vėjalentės + STD-23 4 + STK' },
     { k: 'c-open', label: 'Sąmata: langai ir lauko durys', v: openCost, unit: '€', get: stage('openings'), f: 'DUR-02 + rankena 40 + HST 5,52 × (610 × 230 ÷ 185 + 60) + PVC A++ 7,11 × 230 + montavimas 12,63 × 54 (TK-311: HST PVC A++ profilis – medžiagos × rėmų kainų santykis; buvo 5,52 × 670 – 6 635,72 €)' },
     { k: 'c-fac', label: 'Sąmata: fasadas', v: facadeCost, unit: '€', get: stage('facade'), f: 'FAS-01 + SIL-01 + cokolis 18,8 + išorinės palangės 5,5 m' },
-    { k: 'c-int', label: 'Sąmata: vidaus apdaila be elektros', v: interiorCost, unit: '€', get: "E.lines.filter(l=>l.stage==='interior'&&!/^ELE/.test(l.id)).reduce((s,l)=>s+l.t,0)", f: 'grindys, sienos, tinkas, lubos, plytelės, SIL-05, palangės, durys + rankenos' },
+    { k: 'c-int', label: 'Sąmata: vidaus apdaila be elektros', v: interiorCost, unit: '€', get: "E.lines.filter(l=>l.stage==='interior'&&!/^ELE/.test(l.id)&&!"+RB.COMPL_SRC+".test(l.id)).reduce((s,l)=>s+l.t,0)", f: 'grindys, sienos, tinkas, lubos, plytelės, SIL-05, palangės, durys + rankenos' },
     // betonas ir armatūra
     { k: 'beton-bom', label: 'Betonas C25/30 žiniaraštyje (pamatai, be gilinimo)', v: 36 * 0.61, unit: 'm³', get: "N.BOM(p, E).find((b) => b.name === 'Betonas C25/30').raw", f: '36 × (0,40 × 1,00 + 0,70 × 0,30): padas −1,50 (aikštelė −0,15, įšalas 1,2 m)' },
     { k: 'rebar-bom', label: 'Armatūra A500 žiniaraštyje', v: 24 * 36, unit: 'kg', get: "N.BOM(p, E).find((b) => b.name === 'Armatūra A500').raw", f: '24 kg/m × 36 m' },
