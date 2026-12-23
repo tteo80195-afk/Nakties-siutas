@@ -232,7 +232,7 @@
     const v = r && r.floorOff == null && (r.level || 0) === 0 && (N.ROOM_TYPES[r.type] || {}).garage ? A.GARAGE_DROP : Math.round(+(r && r.floorOff) || 0);
     if (!v || N.isOutdoor(r) || (N.isSpace && N.isSpace(r))) return 0;
     const L = (N.getLevel && N.getLevel(p, r.level)) || { height: 270 };
-    return N.clamp(v, r.level > 0 ? 0 : -150, Math.min(150, L.height - 200));
+    return N.clamp(v, -200, Math.min(200, L.height - 200)); // Aruodas (01 split-level): ±2 m visuose aukštuose (buvo ±1,5 m, viršuje – tik aukštyn)
   };
   /* FABLE-B (Aruodo testas, 1): garažo grindys žemės lygyje – pirmo aukšto garažas nuleidžiamas A.GARAGE_DROP cm (cokolis 45 cm, grindys 5 cm virš žemės);
      vartai nuleidžiami iki garažo grindų (A.garageDoorDrop), cokolis po vartais iškerpamas (b-build.js), į namą – pakopos (A.flights). */
