@@ -27176,8 +27176,9 @@ void main() {
           const lat = new T.Mesh(new T.LatheGeometry([[r0 * 0.62, 0], [r0 * 0.7, 0.01], [r0 * 0.9, ph * 0.12], [r0, ph * 0.9], [r0 * 1.04, ph * 0.96], [r0, ph], [r0 * 0.88, ph], [r0 * 0.86, ph * 0.86], [r0 * 0.6, ph * 0.8]].map((q2) => new T.Vector2(q2[0], q2[1])), 18), pm); g.add(lat);
           const soil = new T.Mesh(new T.CircleGeometry(r0 * 0.88, 14), sm); soil.rotation.x = -Math.PI / 2; soil.position.y = ph * 0.84; g.add(soil);
           SKP.cardCloud(g, 0, ph * 0.84 + (i % 2 ? 0.42 : 0.34), 0, i % 2 ? 0.2 : 0.17, i % 2 ? 0.42 : 0.34, i % 2 ? 0.2 : 0.17, 80, 0.17, SKP.foliageMat(i % 2 ? '#3f7a46' : '#35703c', true), 700 + i);
-          ALL.add(g); view.detail2.pots = (view.detail2.pots || 0) + 1;
+          (i < 2 ? ALL : ALLH).add(g); view.detail2.pots = (view.detail2.pots || 0) + 1;
         });
+        if (ALLH.children.length) bake(ALLH, view, 'high', 'det-pots', true);
       }
     } catch (e) { console.error('vazonai', e); }
     try { bake(ALL, view, 'med', 'det-real', true); } catch (e) { console.error('sklypo realumo sujungimas', e); }
