@@ -724,10 +724,23 @@ async function copyHouse(b, spec) {
       extra.forEach((e) => item(e.kind, e.id, 'netikslu', { want: 'specifikacijoje nėra', got: e.got, why: 'programa pridėjo pati – kopija turi daugiau, nei originalas' })); }
     // ---- stogo aprėptis: ar šlaitinis stogas dengia visą namą, ar dalis žemesnio aukšto liko po plokščiu stogu (viršutinio aukšto kontūras siauresnis už namą) ----
     if (spec.roof && !/^(flat|terrace)$/.test(spec.roof.type)) {
-      const exp = await st(() => { try { const m = N.RoofGeo.model(N.App.p); return (m.exposed || []).filter((r) => !r.ground).map((r) => ({ level: r.level, terrace: !!r.terrace, m2: Math.round((r.rects || []).reduce((t, q) => { const b = q.r || q; return t + (b[2] - b[0]) * (b[3] - b[1]); }, 0) / 1e3) / 10 })); } catch (e) { return null; } });
+      const exp0 = await st(() => { try { const m = N.RoofGeo.model(N.App.p); return (m.exposed || []).filter((r) => !r.ground).map((r) => ({ level: r.level, terrace: !!r.terrace, m2: Math.round((r.rects || []).reduce((t, q) => { const b = q.r || q; return t + (b[2] - b[0]) * (b[3] - b[1]); }, 0) / 1e3) / 10 })); } catch (e) { return null; } });
       const wantTerr = spec.rooms.some((r) => r.outdoor && (r.onRoof || r.level > 0)) || spec.features.some((f) => f.kind === 'roof-terrace');
-      H.exposed = exp;
-      (exp || []).filter((e) => e.m2 > 2 && !(wantTerr && e.terrace)).forEach((e) => item('roof-coverage', 'L' + e.level, 'netikslu', { want: `${spec.roof.type} stogas virš viso namo`, got: `${e.m2} m² ${e.level + 1} aukšto lieka po plokščiu stogu (${e.terrace ? 'terasa' : 'membrana'})`, why: 'šlaitinis stogas dedamas tik virš viršutinio aukšto kambarių kontūro; kur viršutinis aukštas siauresnis už namą – plokščias stogas' }));
+      // bandymas pataisyti kaip tai darytų vartotojas: Išorės skydelyje (pažymėjus stogą) „Apatinio aukšto stogas (virš viso kontūro)“ – šlaitinis stogas atviroms apatinio aukšto dalims
+      const expFn = () => st(() => { try { const m = N.RoofGeo.model(N.App.p); return (m.exposed || []).filter((r) => !r.ground).map((r) => ({ level: r.level, terrace: !!r.terrace, m2: Math.round((r.rects || []).reduce((t, q) => { const b = q.r || q; return t + (b[2] - b[0]) * (b[3] - b[1]); }, 0) / 1e3) / 10 })); } catch (e) { return null; } });
+      let exp = exp0, lowerNote = '';
+      if (!wantTerr && (exp0 || []).some((e) => e.m2 > 2)) {
+        try {
+          if (await roofPanel('[data-act="lower"]')) {
+            const ks = await pg.$$eval('[data-act="lower"]', (els) => els.map((e) => e.dataset.k).filter((k) => k && k !== 'x'));
+            const want = ks.includes(spec.roof.type) ? spec.roof.type : ks.includes('hip') && spec.roof.type === 'hip' ? 'hip' : ks.includes('gable') ? 'gable' : ks[0];
+            if (want) { await click(`[data-act="lower"][data-k="${want}"]`, 'Apatinio aukšto stogas (virš viso kontūro): ' + want, { wait: 900 }); exp = await expFn(); lowerNote = `po „Apatinio aukšto stogas: ${want}“ (buvo ${(exp0 || []).map((e) => e.m2 + ' m²').join(', ')})`; }
+          } else lowerNote = 'valdiklio „Apatinio aukšto stogas“ nepasiekiau (stogo 3D pažymėti nepavyko arba jo nėra)';
+        } catch (e) { lowerNote = 'apatinio aukšto stogo uždėti nepavyko: ' + e.message.slice(0, 100); }
+      }
+      H.exposed = exp; H.exposedBefore = exp0; H.lowerNote = lowerNote;
+      (exp || []).filter((e) => e.m2 > 2 && !(wantTerr && e.terrace)).forEach((e) => item('roof-coverage', 'L' + e.level, 'netikslu', { want: `${spec.roof.type} stogas virš viso namo`, got: `${e.m2} m² ${e.level + 1} aukšto lieka po plokščiu stogu (${e.terrace ? 'terasa' : 'membrana'})`, why: 'šlaitinis stogas dedamas tik virš viršutinio aukšto kambarių kontūro; kur viršutinis aukštas siauresnis už namą – plokščias stogas' + (lowerNote ? '; ' + lowerNote : '') }));
+      if (lowerNote && /^po /.test(lowerNote) && !(exp || []).some((e) => e.m2 > 2 && !(wantTerr && e.terrace))) item('roof-coverage', 'lower', 'ok', { want: `${spec.roof.type} stogas virš viso namo`, got: 'atviros apatinio aukšto dalys uždengtos šlaitiniu stogu', note: lowerNote });
     }
     // ---- angos pabaigoje: ar visos padėtos angos išliko savo vietoje ir ar nėra neprašytų (pvz. balkono durų, kurias prideda programa) ----
     { const fin = await st(() => N.App.p.openings.map((o) => ({ id: o.id, level: o.level, kind: o.kind, x: Math.round(o.x), y: Math.round(o.y), w: o.w, h: o.h, auto: o.auto || '' })));

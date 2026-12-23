@@ -245,15 +245,15 @@
    "level": 0,
    "kind": "door",
    "type": "int-panel",
-   "x": 500,
+   "x": 450,
    "y": 450,
-   "w": 80,
+   "w": 70,
    "h": 210,
    "sill": 0,
    "note": "iš koridoriaus į didįjį kambarį",
    "wall": [
-    [400, 450],
-    [600, 450]
+    [500, 450],
+    [0, 450]
    ]
   },
   {
@@ -855,9 +855,9 @@
   {
    "lygis": 0,
    "rusis": "door",
-   "x": 500,
+   "x": 450,
    "y": 450,
-   "plotis": 80,
+   "plotis": 70,
    "aukstis": 210
   },
   {
