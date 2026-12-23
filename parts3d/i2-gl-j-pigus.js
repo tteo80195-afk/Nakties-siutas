@@ -256,5 +256,37 @@
     STC.setRGB(1, 1, 1); if (h && !N.GL_GARAS_OFF) STC.lerp(h.color, 0.35); STC.multiplyScalar(N.GL_GARAS_OFF ? 1 : k);
     S.forEach((sp) => { const m = sp.material; if (!m) return; m.color.copy(STC); if (!N.GL_GARAS_OFF) m.opacity *= 1 - 0.45 * nt; });
   });
+
+  /* ---------- 7) Baseino „duobė“ (APLINKA i-sklypas-vanduo2.js: stencil kaukė baseino kontūre) – mano žemės sluoksniai jos neužkloja ----------
+   * Veja (gl-lawn), tanki žolė (gl-grass), AO dėmės / juostos, dangų perdangos, kontaktiniai ir namo šešėliai – tas pats stencil testas
+   * kaip reljefui (ref 1, NotEqual): baseine nebėra žolės (kritika-2240: „tuščias dubuo“ – iš tikro jį dengė veja). */
+  const PIT_PARTS = new Set(['gl-lawn', 'gl-grass', 'gl-ao', 'gl-dangos', 'gl-contact', 'gl-house-shadow']);
+  N.GL.hooks.push((view) => {
+    const any = !!(view._skPits && view._skPits.length), key = any + '|' + (view._glRebuildN || 0) + '|' + (view.root ? view.root.children.length : 0);
+    if (key === view._glPitKey) return; view._glPitKey = key;
+    const seen = new Set();
+    view.root.traverse((o) => {
+      if (!o.isMesh || !o.userData || !PIT_PARTS.has(o.userData.part)) return;
+      [].concat(o.material).forEach((m) => {
+        if (!m || seen.has(m)) return; seen.add(m);
+        if (any && !m.userData.glPit) { m.userData.glPit = true; m.stencilWrite = true; m.stencilRef = 1; m.stencilFunc = T.NotEqualStencilFunc; m.stencilFail = m.stencilZFail = m.stencilZPass = T.KeepStencilOp; m.needsUpdate = true; }
+        else if (!any && m.userData.glPit) { m.userData.glPit = false; m.stencilWrite = false; m.stencilFunc = T.AlwaysStencilFunc; m.needsUpdate = true; }
+      });
+    });
+  });
+
+  /* Apdorojimo pase (Vid. / Aukšta; e3-grafika.js _postInit) scenos tikslas buvo be stencil buferio – APLINKOS baseino „duobė“ (stencil)
+   * neveikė: baseine matėsi veja / reljefas (kritika-2240 „tuščias dubuo“). Tikslas perkuriamas su gylio + stencil tekstūra (DepthStencil). */
+  { const pi = P._postInit; if (typeof pi === 'function') P._postInit = function (W, H) {
+    const pp = pi.apply(this, arguments);
+    try {
+      if (pp && pp.rt && !pp.rt.stencilBuffer && !N.GL_STENCIL_OFF) {
+        const dt = new T.DepthTexture(W, H); dt.format = T.DepthStencilFormat; dt.type = T.UnsignedInt248Type;
+        const rt = new T.WebGLRenderTarget(W, H, { type: pp.rt.texture.type, depthTexture: dt, depthBuffer: true, stencilBuffer: true });
+        pp.rt.dispose(); pp.rt = rt;
+      }
+    } catch (e) { console.warn('GRAFIKA-L stencil', e); }
+    return pp;
+  }; }
   N.GL.pigus = { buildEnv, contacts, camInside, houseShadow, interiorAo, fieldsPatch };
 })();
