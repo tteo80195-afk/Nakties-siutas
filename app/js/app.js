@@ -2043,6 +2043,7 @@
       const t = (N.TEMPLATES || []).find((x) => x.id === id) || (N.TplPlus && N.TplPlus.find(id));
       if (!t) return;
       const p = N.normalize(t.build());
+      if (N.TplPlus && N.TplPlus.slopeFor) N.TplPlus.slopeFor(p, t); // KRITIKAS S15: „šlaito“ šablonai – su šlaitu
       const bare = (opt && opt.furn ? opt.furn : this.tplFurn) === 'off'; // E5: „Nuimti baldus“ – lieka durys, langai, laiptai, santechnika
       if (bare && N.TplPlus) N.TplPlus.stripFurniture(p);
       else if (N.furnCheckFix) { N.furnCheckFix(p, { any: true }); if (N.TplPlus && N.TplPlus.afterFurn) N.TplPlus.afterFurn(p, t.id); } // šablono baldai: praėjimai, durys, priėjimas (N.FurnCheck); K3/B2: mansardos baldai po lubomis

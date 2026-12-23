@@ -381,6 +381,29 @@
     });
     return n;
   }
+  /** KRITIKAS S15: šablonas „…ant šlaito“ / „šlaito namas“ – su šlaitu (jei reljefo nėra); žemyn – į rūsio garažo vartus / rūsio duris, kitaip į plano apačią. */
+  function slopeFor(p, t) {
+    if (!p || !t || !p.site || p.site.relief || (p.site.slope && p.site.slope !== 'flat') || !N.RELIEF || !N.Terrain || !N.Terrain.presetPoints) return p;
+    if (!/(^|\s)šlait(o|e)(\s|:|,|$)/i.test(t.name || '')) return p; // „ant šlaito“, „šlaito namas“, „stačiame šlaite“ (ne „dvišlaitis“)
+    const base = (p.levels || []).some((l) => l.idx < 0), G0 = N.G;
+    const pts = []; (p.rooms || []).forEach((r) => { if (!N.isOutdoor(r) && (r.level || 0) >= 0) r.pts.forEach((v) => pts.push(v)); });
+    if (!pts.length) return p;
+    const bb = G0.bbox(pts), c = [(bb.x0 + bb.x1) / 2, (bb.y0 + bb.y1) / 2];
+    const d = (p.openings || []).find((o) => o.level < 0 && o.kind === 'door' && (o.type === 'garage' || /garage/.test(o.type || ''))) || (p.openings || []).find((o) => o.level < 0 && o.kind === 'door');
+    let dir = 180;
+    if (d && Number.isFinite(d.x) && Number.isFinite(d.y)) { const a = (Math.atan2(d.x - c[0], -(d.y - c[1])) * 180) / Math.PI; dir = Math.round((((a % 360) + 360) % 360) / 45) * 45 % 360; }
+    p.site.slope = 'slope';
+    p.site.relief = { key: 'slope', dz: base ? 250 : 150, dir };
+    delete p.site.grid;
+    p.site.points = N.Terrain.presetPoints(p, 'slope', p.site.relief);
+    // rūsio durys / vartai – ne žemiau žemės: šlaitas statinamas, kol žemė prie durų ≤ durų slenkstis (iki 4 m)
+    if (base && d && N.Terrain.ground && N.levelZ) for (let dz = 300; dz <= 400; dz += 50) {
+      const g = N.Terrain.ground(p, d.x, d.y); if (!Number.isFinite(g) || g <= N.levelZ(p, d.level) + 2) break;
+      p.site.relief.dz = dz; p.site.points = N.Terrain.presetPoints(p, 'slope', p.site.relief);
+    }
+    if (base && d) p.site.walkout = true;
+    return p;
+  }
   function afterFurn(p, id) {
     const f = fixOf(id);
     const cf = () => { try { if (colFurn(p)) p._rev = (p._rev || 0) + 1; } catch (e) { console.warn('kolonos ir baldai', e); } };
@@ -953,7 +976,7 @@
   }
   /** Šablono kaina taip, kaip ją rodys juostelė po newFromTemplate (furn: 'keep' | 'off'). */
   function computePrice(t, furn) {
-    const p = N.normalize(t.build());
+    const p = slopeFor(N.normalize(t.build()), t);
     if (furn === 'off') stripFurniture(p);
     else if (N.furnCheckFix) { N.furnCheckFix(p, { any: true }); afterFurn(p, t.id); }
     if (N.MatPicker) N.MatPicker.ensure(p);
@@ -1059,6 +1082,6 @@
     return `<button class="tc${wizOn && t._fit < -5 ? ' dim' : ''}${t.d.src ? ' real' : ''}" data-tpl="${esc(t.id)}"><div class="tv">${badge}${thumb}</div><div class="tb"><b>${esc(t.name)}</b>${priceSpan(t.id, furn)}${src}<p>${esc(st)}${t.desc ? '<br>' + esc(t.desc) : ''}</p><div class="tags">${(t.tags || []).slice(0, 4).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></button>`;
   }
 
-  N.TplPlus = { stairWallHit, doorBlock, doorZones, doorSides, _hit: convexHit, applyFix, afterFurn, fixOf, capOpenings, roofClash, fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME, wizardPlan, wizardOk, wizard: wizardUser, wizardRaw: (o) => wizard(o) };
+  N.TplPlus = { slopeFor, stairWallHit, doorBlock, doorZones, doorSides, _hit: convexHit, applyFix, afterFurn, fixOf, capOpenings, roofClash, fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME, wizardPlan, wizardOk, wizard: wizardUser, wizardRaw: (o) => wizard(o) };
   Object.defineProperty(N, 'TEMPLATES_PLUS', { get: all, configurable: true });
 })();
