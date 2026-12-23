@@ -612,7 +612,7 @@
         add('interior', fm.price, +area.toFixed(1), { mult: fm.mult, name: fm.name + ' – ' + nm, level: r.level, b: flB });
         const sk = N.katSkirting && N.katSkirting(r); // pasirinktos KAT grindjuostės
         if (sk) add('interior', sk.id, +skirt.toFixed(1), { name: sk.name + ' – ' + nm, level: r.level, b: peB });
-        else if (fm.tex !== 'tile' && fm.tex !== 'marble' && fm.tex !== 'stone') add('interior', 'GRI-09', +skirt.toFixed(1), { name: 'Grindjuostės – ' + nm, level: r.level, b: peB });
+        else if (!T.wet || (fm.tex !== 'tile' && fm.tex !== 'marble' && fm.tex !== 'stone')) add('interior', 'GRI-09', +skirt.toFixed(1), { name: 'Grindjuostės – ' + nm, level: r.level, b: peB });
       }
       // sienos
       const AS = N.Attic && N.Attic.roomSurf(p, r, NP); // pastogė: sienos iki nuožulnių lubų (vidiniu paviršiumi), lubos didesnės už grindis
@@ -647,7 +647,7 @@
         });
       }
       const wm = N.MAT[r.wall || T.wall];
-      if (wm && wm.price && wallA > 0) add('interior', wm.price, +wallA.toFixed(1), { mult: wm.mult, name: wm.name + ' – ' + nm, level: r.level, b: B(`${nm}: ${wallTxt}${T.wet ? ' − plytelės' : ''}${r.sideMat ? ' − atskirai dažytos sienos' : ''} = ${nf(wallA)} m²`, rEl) });
+      if (wm && wm.price && wallA > 0) add('interior', wm.price, +wallA.toFixed(1), { mult: wm.mult, name: (wm.price === 'SAP-02' ? 'Glaistymas ir dažymas (2 sl.): ' + String(wm.name).replace(/^Dažai\s*–\s*/i, '') : wm.name) + ' – ' + nm, level: r.level, b: B(`${nm}: ${wallTxt}${T.wet ? ' − plytelės' : ''}${r.sideMat ? ' − atskirai dažytos sienos' : ''} = ${nf(wallA)} m²`, rEl) });
       const cm = N.MAT[r.ceil || 'ceil-gk-white'];
       // TK-254 (TIKSLUMAS): laiptų anga perdangoje – viršutinio kambario GRINDYSE (jau atimta iš grindų / naudingojo ploto), ne jo lubose;
       // lubose ji yra tame kambaryje, kuriame stovi laiptai (jei virš jo yra aukštas)

@@ -9,9 +9,9 @@
    "pavadinimas": "Epoksidinės grindys – 3D efektas",
    "vienetas": "m2",
    "kainos": {
-    "ekonominis": 90,
-    "vidutinis": 120,
-    "premium": 180,
+    "ekonominis": 165,
+    "vidutinis": 220,
+    "premium": 330,
     "preliminari": true
    },
    "medziaga": {
@@ -590,6 +590,65 @@
     {
      "pavadinimas": "Jūros bangos",
      "spalva": "#6aa3bf"
+    }
+   ]
+  },
+  {
+   "id": "sienos-vandens-plokstes",
+   "kategorija": "Sienos",
+   "tipas": "Šlapios patalpos",
+   "pavadinimas": "Vandeniui atsparios sienų plokštės (dušui / vonios sienoms, PVC / kompozitinės)",
+   "vienetas": "m2",
+   "kainos": {
+    "ekonominis": 71,
+    "vidutinis": 95,
+    "premium": 143,
+    "preliminari": true
+   },
+   "medziaga": {
+    "rastas": "plokste",
+    "siurkstumas": 0.45,
+    "metalas": 0,
+    "lakas": 0.5
+   },
+   "variantai": [
+    {
+     "pavadinimas": "Baltas marmuras",
+     "spalva": "#ebe9e4",
+     "spalva2": "#8d8d92"
+    },
+    {
+     "pavadinimas": "Pilkas skalūnas",
+     "spalva": "#70757a",
+     "spalva2": "#2f3337"
+    },
+    {
+     "pavadinimas": "Betono imitacija",
+     "spalva": "#a7a7a3",
+     "spalva2": "#7d7d7a"
+    },
+    {
+     "pavadinimas": "Šviesus travertinas",
+     "spalva": "#dccdb0",
+     "spalva2": "#b9a584"
+    },
+    {
+     "pavadinimas": "Terrazzo",
+     "spalva": "#d6d0c6",
+     "spalva2": "#7a7a7a"
+    },
+    {
+     "pavadinimas": "Balta lygi",
+     "spalva": "#f1f1ee"
+    },
+    {
+     "pavadinimas": "Antracito lygi",
+     "spalva": "#2f3235"
+    },
+    {
+     "pavadinimas": "Smėlio skalūnas",
+     "spalva": "#cdbd9f",
+     "spalva2": "#8f7d5a"
     }
    ]
   }
@@ -1314,6 +1373,23 @@
    {
     "pavadinimas": "Sidabrinės (šaltas tonas)",
     "spalva": "#c6defd"
+   }
+  ],
+  "grindys-epoksidas-3d": [
+   {
+    "pavadinimas": "Raudonas žaibas",
+    "spalva": "#2b1a1a",
+    "spalva2": "#c92a2a"
+   },
+   {
+    "pavadinimas": "Auksinė banga",
+    "spalva": "#3a2f1c",
+    "spalva2": "#e3c068"
+   },
+   {
+    "pavadinimas": "Smaragdinė gelmė",
+    "spalva": "#0f4a3a",
+    "spalva2": "#5ed3a6"
    }
   ],
   "grindys-parketo-mozaika": [
