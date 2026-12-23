@@ -120,6 +120,34 @@
     for (const r of p.rooms) for (const v of [r.floor, r.wall, r.ceil, r.accent, r.tile && r.tile.mat].concat(r.sideMat ? Object.values(r.sideMat) : [])) if (v && /[~^][0-9a-f]{6}$/.test(v) && !N.MAT[v] && ensureId(v)) n++;
     return n;
   }
+  /* ================= APDAILOS PILNUMAS =================
+     Techninės patalpos, sandėliukai ir garažai – ne plikas betonas, o epoksidas (GRI-17, kaip stiliaus „techninė“ grindys); tuštuma / pastogė (neįrengta) lieka betono. */
+  ['tech', 'storage', 'garage'].forEach((k) => { const T = N.ROOM_TYPES && N.ROOM_TYPES[k]; if (T && T.floor === 'fl-concrete') T.floor = 'fl-epoxy-grey'; });
+  Object.values(N.STYLES || {}).forEach((S) => { if (S && S.floor && S.floor.tech === 'fl-concrete') S.floor.tech = 'fl-epoxy-grey'; });
+  /** Apdailos pilnumo patikra: kiekvienam vidaus kambariui – grindys, sienos (dažai / plytelės), lubos, grindjuostės: medžiaga yra ir yra sąmatos eilutė.
+      Grąžina [{room, name, type, gaps: ['grindų eilutė', …]}] – tuščias sąrašas = pilna. */
+  N.Apdaila = N.Apdaila || {};
+  N.Apdaila.completeness = (p) => {
+    const D = N.Core.derive(p), lines = (D.takeoff && D.takeoff.lines) || [], out = [], TR = N.Apdaila.trims;
+    for (const r of p.rooms || []) {
+      if ((N.isOutdoor && N.isOutdoor(r)) || (N.isVoid && N.isVoid(r)) || (N.ROOM_TYPES[r.type] || {}).space) continue;
+      const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room, nm = r.name || T.name, gaps = [];
+      const mine = lines.filter((l) => String(l.name).endsWith('– ' + nm) || String(l.name).includes('– ' + nm + ' ('));
+      const has = (re) => mine.some((l) => re.test(l.code + ' ' + l.name));
+      const fm = N.MAT[r.floor || T.floor], wm = N.MAT[r.wall || T.wall];
+      if (!fm || fm.price == null || /fl-concrete/.test(fm.id)) gaps.push('grindų danga'); else if (!has(/^(GRI|KAT)/)) gaps.push('grindų eilutė');
+      if (!wm && !r.tile) gaps.push('sienų danga');
+      if (!has(/SAP-0[1-9]|SAP-1/)) gaps.push('sienų eilutė');
+      const openAbove = N.voidOver && N.Core.areas.roomNetArea(p, r) > 0 && N.voidOver(p, r) >= N.Core.areas.roomNetArea(p, r) * 0.9; // dvigubas aukštis / antresolė virš visos patalpos – lubų nėra
+      if (!T.garage && !openAbove && !has(/LUB/)) gaps.push('lubų eilutė');
+      const tileFloor = fm && (fm.tex === 'tile' || fm.tex === 'marble' || fm.tex === 'stone');
+      const skirt = TR && TR.of ? TR.of(r, 'skirting') : null;
+      if (!(T.wet && tileFloor) && r.skirting !== 'none' && !skirt) gaps.push('grindjuostė (3D)');
+      if (skirt && !has(/GRI-09|KAT-|rindjuost/i)) gaps.push('grindjuostė (sąmata)');
+      if (gaps.length) out.push({ room: r.id, name: nm, type: r.type, gaps });
+    }
+    return out;
+  };
   // atspalviai nerodomi kaip atskiri katalogo variantai (N.matsOf – visiems sąrašams), tik kaip pasirinkta reikšmė
   // techninės medžiagos (tech: true – senieji epoksidai tik techninėms patalpoms; naujus žr. FABLE epoksidus) pasirinkimo sąraše nerodomos, bet N.MAT lieka (stiliai, projektai, sąmata)
   ['fl-epoxy-grey', 'fl-epoxy-beige'].forEach((id) => { if (N.MAT && N.MAT[id]) N.MAT[id].tech = true; });
