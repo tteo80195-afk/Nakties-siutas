@@ -470,3 +470,7 @@ main.swap:not(.walk) .ek-wx{display:none}
 #ekClicks[hidden]{display:none}
 #ekClicks b{font-size:15px}
 #ekClicks button{border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:inherit;padding:3px 10px;cursor:pointer}
+.ek-cu{border:1px dashed var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.ek-cu.on{border-style:solid;border-color:var(--blue);background:color-mix(in srgb,var(--blue) 6%,var(--card))}
+.ek-cu h2{margin-top:0}
+.ek-cu .mu{font-size:12px;margin:4px 0}
