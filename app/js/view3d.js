@@ -1454,7 +1454,7 @@
       case 'tile': case 'marble': {
         const [cr, cg, cb] = hexToRgb(col), sat = Math.max(cr, cg, cb) - Math.min(cr, cg, cb);
         if (sat > 45) return 'rgb(' + Math.round(cr * 0.25 + 226 * 0.75) + ',' + Math.round(cg * 0.25 + 223 * 0.75) + ',' + Math.round(cb * 0.25 + 216 * 0.75) + ')'; // spalvotos plytelės – šviesus glaistas (matoma siūlė)
-        return lum(col) > 0.78 ? shade(col, -0.09) : lum(col) > 0.45 ? shade(col, -0.22) : shade(col, 0.38); // šviesioms plytelėms – šviesiai pilkas glaistas (ne „blokų“ siūlė)
+        return lum(col) > 0.9 ? shade(col, -0.11) : lum(col) > 0.45 ? shade(col, -0.22) : shade(col, 0.38); // šviesioms plytelėms – šviesiai pilkas glaistas (ne „blokų“ siūlė)
       }
       case 'brick': return lum(col) > 0.6 ? shade(col, -0.2) : shade(col, 0.45);
       case 'block': return shade(col, -0.12);
@@ -1966,7 +1966,9 @@
         const x0 = (i * td[0] * 10 + groutMM / 2) * ppx, x1 = ((i + 1) * td[0] * 10 - groutMM / 2) * ppx;
         const y0 = (j * td[1] * 10 + groutMM / 2) * ppy, y1 = ((j + 1) * td[1] * 10 - groutMM / 2) * ppy;
         const [cx, cy] = cells[k];
-        x.drawImage(im, cx * S.pitch + S.inset, cy * S.pitch + S.inset, S.size, S.size, x0, y0, x1 - x0, y1 - y0);
+        // kritika: stačiakampė plytelė (30×60, 60×120) – skenuoto langelio išpjova to paties santykio (ne ištempta kvadrato forma)
+        const rt = td[0] / td[1], sw = rt >= 1 ? S.size : S.size * rt, sh = rt >= 1 ? S.size / rt : S.size;
+        x.drawImage(im, cx * S.pitch + S.inset, cy * S.pitch + S.inset, sw, sh, x0, y0, x1 - x0, y1 - y0);
         if (bevel) {
           // nuožulnūs plytelių kraštai (~1,5 mm) normalių žemėlapyje; drobės viršus = tekstūros +v
           const bx = Math.max(1, 1.5 * ppx), by = Math.max(1, 1.5 * ppy);
