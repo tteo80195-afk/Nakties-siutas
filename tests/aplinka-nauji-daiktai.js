@@ -47,7 +47,7 @@ srv.listen(0, async () => {
     ok(!r.bad.length, cat + ': 3D visi variantai tinkami' + (r.bad.length ? ' – ' + r.bad.slice(0, 4).join('; ') : ''));
     ok(r.added === 1 && !r.err, cat + ': įdedamas į sklypą' + (r.err ? ' – ' + r.err : ''));
   }
-  ok(R.plants.count >= 100, 'augalų formos priskirtos ' + R.plants.count + ' rūšių (≥100)');
+  ok(R.plants.count >= 80, 'augalų formos priskirtos ' + R.plants.count + ' rūšių (≥80; medžiai ir spygliuočiai lieka d-furn modeliuose)');
   ok(R.plants.formKeys.length >= 10 && !R.plants.unmapped.length, 'formų ' + R.plants.formKeys.length + ', nepriskirtų ' + R.plants.unmapped.length);
   ok(!R.plants.bad.length, 'visos augalų formos sukuria tinklus: ' + (R.plants.bad.join(', ') || 'taip'));
   ok(!errs.length, 'konsolės klaidų nėra' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
