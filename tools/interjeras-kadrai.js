@@ -69,6 +69,7 @@ const CAM = process.argv[4] ? Object.fromEntries(process.argv[4].split(',').map(
       N.App.commit(); });
     await pg.waitForTimeout(1500);
   }
+  for (const k of Object.keys(CAM)) if (!CAM[k]) delete CAM[k]; // kambarių nėra šablone
   const settle = async () => { await pg.waitForFunction(() => !N.App.v3._tw && !N.App.v3._busy, null, { timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(700); };
   const meas = {};
   for (const lv of LV) {
