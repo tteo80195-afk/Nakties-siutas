@@ -389,6 +389,20 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     await pg.evaluate(() => N.App.setTool('select'));
   }
 
+  /* ---- 9e) skydelio „details“ lieka atverti po perpiešimo ---- */
+  {
+    await fresh();
+    const DT = await pg.evaluate(async () => {
+      const pb = document.querySelector('#pb'), mk = () => { const d = document.createElement('details'); d.className = 'ek-test-det'; d.innerHTML = '<summary>Tikslūs matmenys ir vieta</summary><label class="f">x<input></label>'; pb.appendChild(d); return d; };
+      const d1 = mk(); d1.open = true; await new Promise((r) => setTimeout(r, 50)); // naudotojas atvėrė
+      N.App.renderPanel(); const d2 = mk(); await new Promise((r) => setTimeout(r, 120)); // perpiešta – naujas, suskleistas
+      const o1 = d2.open; d2.open = false; await new Promise((r) => setTimeout(r, 50)); // naudotojas suskleidė
+      N.App.renderPanel(); const d3 = mk(); await new Promise((r) => setTimeout(r, 120));
+      const o2 = d3.open; d3.remove(); return { o1, o2 };
+    });
+    chk(DT.o1 === true && DT.o2 === false, 'atvertas skyrius („Tikslūs matmenys ir vieta“) perpiešus lieka atvertas; suskleistas – lieka suskleistas', JSON.stringify(DT));
+  }
+
   /* ---- 10) Aruodo namas „10-dvibutis“ (FABLE-B specifikacija): pastatoma A pusė, „Dvibutis“ – B pusė turi sutapti su specifikacija ---- */
   {
     const src = [path.join(__dirname, '..', 'docs', 'aruodas', 'namai', '10-dvibutis.json'), path.join(__dirname, 'ekranas', 'aruodas-10-dvibutis.json')].find((f) => fs.existsSync(f));

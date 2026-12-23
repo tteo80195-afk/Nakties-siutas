@@ -615,6 +615,18 @@
     pb.appendChild(el);
   }
 
+  /* =================== skydelio „details“ lieka atverti (pvz. IŠORĖ „Tikslūs matmenys ir vieta“) =================== */
+  // P / sričių skydelis perpiešiamas po kiekvieno pakeitimo ir atverti skyriai vėl suskleidžiami (+1 paspaudimas elementui).
+  // Atverti skyriai įsimenami pagal antraštės tekstą (šioje sesijoje) ir atveriami perpiešus; suskleidus – pamirštama.
+  const OPENED = new Set(), sumKey = (d) => { const s = d.querySelector(':scope > summary'); return s ? s.textContent.replace(/\s+/g, ' ').trim().slice(0, 80) : ''; };
+  document.addEventListener('toggle', (e) => {
+    const d = e.target; if (!d || d.tagName !== 'DETAILS' || !d.closest || !d.closest('#pb') || d.classList.contains('ek-tp')) return;
+    const k = sumKey(d); if (!k || d._ekAuto) { d._ekAuto = false; return; }
+    if (d.open) OPENED.add(k); else OPENED.delete(k);
+  }, true);
+  function reopen() { const pb = $('#pb'); if (!pb || !OPENED.size) return; pb.querySelectorAll('details:not([open])').forEach((d) => { if (OPENED.has(sumKey(d))) { d._ekAuto = true; d.open = true; } }); }
+  E.openedDetails = () => [...OPENED];
+
   /* =================== aukšto skydelis =================== */
   function levelBlock() {
     const pb = $('#pb'), a = A();
@@ -667,7 +679,7 @@
     if (!E._tool) setTimeout(() => regTool(), 500);
     if (!A() || !A()._ekUndoW) setTimeout(wrapUndo, 500);
     const pb = $('#pb');
-    if (pb) { let q = false; new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; levelBlock(); cuBlock(); snapBlock(); }); }).observe(pb, { childList: true }); }
+    if (pb) { let q = false; new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; levelBlock(); cuBlock(); snapBlock(); reopen(); }); }).observe(pb, { childList: true }); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 0)); else setTimeout(init, 0);
 })();
