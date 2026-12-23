@@ -999,6 +999,8 @@
     const skewP = (P) => P.some((a, k) => { const b = P[(k + 1) % P.length], dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]); return dx > 2 && dy > 2; });
     const sk = tops.filter((r) => skewP(r.pts));
     if (!sk.length) return;
+    // X (Aruodas): iškilūs įstrižų sienų planai dabar dengiami šlaitiniu stogu (N.RoofGeo polyRoof) – plokščio stogo nebereikia, jei stogas dengia visą planą
+    if (N.RoofGeo && N.RoofGeo.coverageOk && N.RoofGeo.coverageOk(p)) return;
     // P (Architektūra): formos įrankiu nubrėžtos patalpos (r.shape – apvalus kambarys, erkeris…) gauna atskirą plokščią stogą,
     // pagrindinis šlaitinis stogas lieka likusiai (stačiakampei) namo daliai
     if (sk.every((r) => r.shape) && sk.length < tops.length) {

@@ -450,7 +450,7 @@
    "id": "s2",
    "level": 1,
    "cat": "stairs-u-winder",
-   "x": 420,
+   "x": 415,
    "y": 675,
    "rot": 0,
    "w": 200,
@@ -820,7 +820,7 @@
   {
    "lygis": 1,
    "tipas": "stairs-u-winder",
-   "x": 420,
+   "x": 415,
    "y": 675,
    "rot": 0
   }
@@ -840,6 +840,11 @@
  ],
  "balkonai": [],
  "neimanoma": [],
+ "neimanoma_kita": [
+  {
+   "kas": "roof-access f5: laiptinės antstatas ant stogo terasos (dalinis 4 aukštas tik virš laiptų) – viršutinis aukštas negali būti mažesnis kambarys ant terasos sto"
+  }
+ ],
  "count": {
   "levels": 3,
   "rooms": 12,

@@ -348,8 +348,8 @@
    "h": 210,
    "sill": 0,
    "wall": [
-    [500, 450],
-    [0, 450]
+    [0, 450],
+    [900, 450]
    ]
   },
   {
@@ -557,7 +557,7 @@
    "level": 0,
    "cat": "stairs-straight",
    "x": 550,
-   "y": 650,
+   "y": 640,
    "rot": 0,
    "w": 80,
    "d": 260,
@@ -1006,7 +1006,7 @@
    "lygis": 0,
    "tipas": "stairs-straight",
    "x": 550,
-   "y": 650,
+   "y": 640,
    "rot": 0
   },
   {
@@ -1033,6 +1033,17 @@
   }
  ],
  "neimanoma": [],
+ "neimanoma_kita": [
+  {
+   "kas": "window o22: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš "
+  },
+  {
+   "kas": "window o23: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš "
+  },
+  {
+   "kas": "window o24: anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš "
+  }
+ ],
  "count": {
   "levels": 3,
   "rooms": 12,

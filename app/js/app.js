@@ -656,7 +656,7 @@
       }
       const type = outdoor ? this.zoneType : this.roomType === 'auto' || !N.ROOM_TYPES[this.roomType] ? this.guessRoomType(pts, this.level) : this.roomType;
       const T = N.ROOM_TYPES[type];
-      const level = outdoor ? 0 : this.level;
+      const level = outdoor && !(this.level > 0 && /^(terrace|balcony)$/.test(type)) ? 0 : this.level; // Aruodas (06, 07): terasa ant garažo / 1 a. stogo – viršutiniame aukšte
       const r = { id: N.uid('r'), level, type, name: this.uniqueName(T.name, level), pts: pts.map((v) => [Math.round(v[0]), Math.round(v[1])]) };
       if (T.wet) r.tile = { mat: 'tile-white-big', h: type === 'wc' ? 120 : 'full' };
       if (pts.shape) r.shape = pts.shape; // P: forma (apvalus kambarys, erkeris… – p-architektura-formos.js; stogui – N.Apsaugos enforceRoof)

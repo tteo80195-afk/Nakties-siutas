@@ -566,8 +566,8 @@
    "id": "s1",
    "level": 0,
    "cat": "stairs-l-winder",
-   "x": 110,
-   "y": 760,
+   "x": 180,
+   "y": 770,
    "rot": 90,
    "w": 200,
    "d": 300,
@@ -977,8 +977,8 @@
   {
    "lygis": 0,
    "tipas": "stairs-l-winder",
-   "x": 110,
-   "y": 760,
+   "x": 180,
+   "y": 770,
    "rot": 90
   }
  ],
@@ -989,6 +989,7 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
+ "neimanoma_kita": [],
  "count": {
   "levels": 2,
   "rooms": 15,
