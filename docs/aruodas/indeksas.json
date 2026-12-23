@@ -414,5 +414,57 @@
    "roofParts": 1,
    "features": 0
   }
+ },
+ {
+  "id": "33-sala-pravaziavimas-pirtis",
+  "name": "Loftas su vonios „sala“ viduryje, pravažiavimas po antru aukštu (4 m tarpas be 1 a. kambario) ir atskiras pirties pastatas už 6 m",
+  "type": "kambarys kambaryje, pravažiavimas, atskiras pastatas",
+  "count": {
+   "levels": 2,
+   "rooms": 9,
+   "openings": 23,
+   "stairs": 1,
+   "roofParts": 2,
+   "features": 0
+  }
+ },
+ {
+  "id": "34-zemos-lubos-195",
+  "name": "Sena trobelė: 1 a. lubos 195 cm, pastogė 185 cm, durys 170 cm aukščio",
+  "type": "lubos žemesnės nei 2 m",
+  "count": {
+   "levels": 2,
+   "rooms": 5,
+   "openings": 10,
+   "stairs": 1,
+   "roofParts": 1,
+   "features": 0
+  }
+ },
+ {
+  "id": "35-bokstas-7-lygiai",
+  "name": "Vandens bokštas, perdarytas į namą: 2 rūsio lygiai ir 5 aukštai po vieną 6 × 6 m kambarį, viršutinio lubos 5 m",
+  "type": "7 lygiai, du rūsiai, 5 m lubos",
+  "count": {
+   "levels": 7,
+   "rooms": 7,
+   "openings": 17,
+   "stairs": 6,
+   "roofParts": 1,
+   "features": 0
+  }
+ },
+ {
+  "id": "36-ribos-ilgi-siauri-smailus",
+  "name": "Ribiniai kambariai: 24 m koridorius, 55 cm pločio sandėliukas, 9 × 1 m sandėlis, 10° smailus trikampis, 12 kampų kambarys, 2 a. kambarys ant kolonų, rūsys po kiemu",
+  "type": "ribinės kambarių proporcijos ir padėtys",
+  "count": {
+   "levels": 3,
+   "rooms": 12,
+   "openings": 17,
+   "stairs": 1,
+   "roofParts": 2,
+   "features": 0
+  }
  }
 ]

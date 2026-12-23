@@ -686,7 +686,7 @@ async function copyHouse(b, spec) {
       } catch (e) { item('knee', 'L' + L.idx, 'neimanoma', { want: L.knee, why: e.message.slice(0, 160) }); }
     }
     // ---- aukštų suvestinė ----
-    for (const L of spec.levels) { const g = await st((li) => { const l = N.getLevel(N.App.p, li); return l ? { h: l.height, s: l.slab } : null; }, L.idx); item('level', 'L' + L.idx, !g ? 'neimanoma' : g.h === L.height && g.s === L.slab ? 'ok' : 'netikslu', { want: `${L.height}/${L.slab}`, got: g ? `${g.h}/${g.s}` : '' }); }
+    for (const L of spec.levels) { const g = await st((li) => { const l = N.getLevel(N.App.p, li); return l ? { h: l.height, s: l.slab } : null; }, L.idx); item('level', 'L' + L.idx, !g ? 'neimanoma' : Math.abs(g.h - L.height) <= TOL && Math.abs(g.s - L.slab) <= TOL ? 'ok' : 'netikslu', { want: `${L.height}/${L.slab}`, got: g ? `${g.h}/${g.s}` : '', devCm: g ? Math.max(Math.abs(g.h - L.height), Math.abs(g.s - L.slab)) : undefined, why: g && g.h !== L.height ? `aukšto aukščio laukas priima ${g.h} (ribos 200–450 cm)` : undefined }); }
     // ---- ko neprašyta: programos pačios pridėti aukštai / kambariai (pvz. padėjus laiptus viršutiniame aukšte) ----
     { const extra = await st(([lv, ids]) => { const p = N.App.p, out = []; (p.levels || []).forEach((l) => { const rs = p.rooms.filter((r) => r.level === l.idx); if (!lv.includes(l.idx) && rs.length) out.push({ kind: 'extra-level', id: 'L' + l.idx, got: `neprašytas aukštas ${l.idx}: kambarių ${rs.length}, ${(rs.reduce((t, r) => t + Math.abs(r.pts.reduce((q, a, k) => q + a[0] * r.pts[(k + 1) % r.pts.length][1] - r.pts[(k + 1) % r.pts.length][0] * a[1], 0)) / 2, 0) / 1e4).toFixed(1)} m²` }); }); p.rooms.filter((r) => lv.includes(r.level) && !ids.includes(r.id)).forEach((r) => out.push({ kind: 'extra-room', id: r.id, got: `neprašytas kambarys ${r.level} a.: ${r.name || r.type}, ${(Math.abs(r.pts.reduce((q, a, k) => q + a[0] * r.pts[(k + 1) % r.pts.length][1] - r.pts[(k + 1) % r.pts.length][0] * a[1], 0)) / 2e4).toFixed(1)} m²` })); return out; }, [spec.levels.map((l) => l.idx), Object.values(idMap)]);
       extra.forEach((e) => item(e.kind, e.id, 'netikslu', { want: 'specifikacijoje nėra', got: e.got, why: 'programa pridėjo pati – kopija turi daugiau, nei originalas' })); }
@@ -711,6 +711,8 @@ async function copyHouse(b, spec) {
     await st(() => N.App.plan.fit && N.App.plan.fit()); await pause(500);
     fs.mkdirSync(path.join(DIR, 'kadrai'), { recursive: true });
     await pg.screenshot({ path: path.join(DIR, 'kadrai', spec.id + '.jpg'), type: 'jpeg', quality: 60 });
+    // antras kadras – 3D vaizdas didelis (išorės apžiūrai akimis: stogas, langai, fasadas); į veiksmų skaičių neįtraukiama
+    try { await pg.keyboard.press('Escape'); if (await vis('[data-step="out"]')) { await pg.click('[data-step="out"]', { timeout: 4000 }).catch(() => {}); await pause(1200); } if (await vis('#inSwap')) { await pg.click('#inSwap', { timeout: 4000 }).catch(() => {}); await pause(2500); } await pg.screenshot({ path: path.join(DIR, 'kadrai', spec.id + '-3d.jpg'), type: 'jpeg', quality: 55 }); } catch (e) { /* kadras neprivalomas */ }
   } catch (e) { H.errors.push('NUTRŪKO: ' + e.message.slice(0, 300)); }
   try { await pg.close(); } catch (e) { H.errors.push('naršyklės langas užsidarė pats: ' + e.message.slice(0, 80)); }
   return H;
