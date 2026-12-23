@@ -71,8 +71,11 @@ async function build(pg, S) {
   };
   const click = async (sel, wait = 450) => { await pg.waitForSelector(sel, { state: 'visible', timeout: 8000 }); await pg.click(sel, { timeout: 8000 }); await pause(wait); return 1; };
   const useTool = async (t) => { if (tool === t && (await pg.evaluate(() => N.App.plan.tool)) === t) return 0; await click(`#dock [data-tool="${t}"]`); tool = t; return 1; };
-  const clickAt = async (w) => { await ensurePlan(); const A = await scr(w); await pg.mouse.click(A[0], A[1]); await pause(450); return 1; };
-  const drag = async (a, b) => { await ensurePlan(); const A = await scr(a), B = await scr(b); await pg.mouse.move(A[0], A[1]); await pg.mouse.down(); await pg.mouse.move(B[0], B[1], { steps: 8 }); await pg.mouse.up(); await pause(500); return 1; };
+  /* taškas uždengtas (3D langelis, skydelis) – „Nutolinti“ (#zout), kaip žmogus; skaičiuojama */
+  const visible = (w) => pg.evaluate(([x, y]) => { const pl = N.App.plan, r = pl.svg.getBoundingClientRect(), X = r.left + pl.view.x + x * pl.view.s, Y = r.top + pl.view.y + y * pl.view.s; const e = document.elementFromPoint(X, Y); return !!e && (e === pl.svg || pl.svg.contains(e)); }, w);
+  const ensureVis = async (...ws) => { for (let k = 0; k < 3; k++) { let ok = true; for (const w of ws) if (!(await visible(w))) { ok = false; break; } if (ok || !(await pg.isVisible('#zout'))) return; await pg.click('#zout'); await pause(300); extra++; } };
+  const clickAt = async (w) => { await ensurePlan(); await ensureVis(w); const A = await scr(w); await pg.mouse.click(A[0], A[1]); await pause(450); return 1; };
+  const drag = async (a, b) => { await ensurePlan(); await ensureVis(a, b); const A = await scr(a), B = await scr(b); await pg.mouse.move(A[0], A[1]); await pg.mouse.down(); await pg.mouse.move(B[0], B[1], { steps: 8 }); await pg.mouse.up(); await pause(500); return 1; };
   /* vaizdas: žmogus priartina tą vietą, kurioje braižo (ratukas – ne paspaudimas); kitaip toli nutolinus traukia prie kaimyninių kampų */
   let fitBB = null;
   /* programos „Talpinti“; jei specifikacijos kampai po skydeliais / už vaizdo – „Nutolinti“ (#zout), kaip žmogus (skaičiuojama) */
@@ -98,6 +101,17 @@ async function build(pg, S) {
   const DIRS = { north: 0, east: 90, south: 180, west: 270 };
   const toRelief = async () => { let n = 0; if (!(await pg.isVisible('#pb [data-extab="relief"]'))) n += await click('#steps [data-step="ext"]', 800); if (!(await pg.isVisible('[data-sslope]'))) n += await click('#pb [data-extab="relief"]', 600); tool = null; return n; };
   const toPlan = async () => { await click('#steps [data-step="plan"]', 800); tool = null; return 1; };
+  /* sklypo dydis (žmogus pirma padidina sklypą – kitaip kambarys už ribos perkeliamas į sklypą) */
+  if (S.sklypas && S.sklypas.w && S.sklypas.d) {
+    await step(`Sklypas: ${S.sklypas.w / 100} × ${S.sklypas.d / 100} m`, async () => {
+      const cur = await pg.evaluate(() => { const s = N.App.p.site || {}; return [s.w, s.d]; });
+      if (Math.abs(cur[0] - S.sklypas.w) <= 1 && Math.abs(cur[1] - S.sklypas.d) <= 1) return 0;
+      let n = 0; if (!(await pg.isVisible('#pb #f-sw'))) { n += await click('#steps [data-step="ext"]', 800); if (!(await pg.isVisible('#pb #f-sw')) && (await pg.isVisible('#pb [data-extab="site"]'))) n += await click('#pb [data-extab="site"]', 600); }
+      for (const [id, v] of [['#pb #f-sw', S.sklypas.w], ['#pb #f-sd', S.sklypas.d]]) if (await pg.isVisible(id)) { await pg.fill(id, String(v / 100).replace('.', ',')); await pg.press(id, 'Tab'); await pause(500); n++; }
+      n += await click('#steps [data-step="plan"]', 800); tool = null;
+      return n;
+    }, () => pg.evaluate(([w, d]) => { const s = N.App.p.site || {}; return { ok: Math.abs(s.w - w) <= 10 && Math.abs(s.d - d) <= 10, why: `sklypas ${s.w} × ${s.d} cm` }; }, [S.sklypas.w, S.sklypas.d]));
+  }
   if (S.sklypas && S.sklypas.slope) {
     const sl = S.sklypas.slope;
     await step(`Sklypas: šlaitas ${sl.dz} cm į ${sl.dir}`, async () => {
