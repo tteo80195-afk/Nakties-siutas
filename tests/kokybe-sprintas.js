@@ -140,7 +140,7 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
         for (let i = 0; i < 1200 && w.path; i++) {
           v._walkStep(dt); v._applyWalkCam(); out.frames++;
           const cp = v.cam.position.clone();
-          if (prev && cp.distanceTo(prev) > 0.5) out.jumps++;
+          if (prev && cp.distanceTo(prev) > 0.5) { out.jumps++; if (!out.first) out.first = { kadras: out.frames, kambarys: r.name, d: +cp.distanceTo(prev).toFixed(2), kamera: [cp.x, cp.y, cp.z].map((x) => +x.toFixed(2)), buvo: [prev.x, prev.y, prev.z].map((x) => +x.toFixed(2)), figura: [Math.round(w.x), Math.round(w.y), +w.fy.toFixed(2)], sedi: !!v._ejAct }; }
           prev = cp;
           const wd = v.wd.get(w.level); if (wd && wd.segs.some((s) => G.proj(s.a, s.b, [cp.x * 100, cp.z * 100]).d < s.r - 1 && cp.y * 100 < N.levelZ(p, w.level) + 250)) out.inWall++;
           const H = v.userHeight / 100, nr = Math.hypot(cp.x - w.x / 100, cp.z - w.y / 100, cp.y - (w.fy + H * 0.88)) < 0.35;
