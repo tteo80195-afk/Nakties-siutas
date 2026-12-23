@@ -53,6 +53,11 @@ const PROBE = () => {
       for (const q of pipes) { const al = Math.abs((q.x - o.x) * u[0] + (q.y - o.y) * u[1]), out = ((q.x - o.x) * u[1] - (q.y - o.y) * u[0]) * sg; if (al < o.w / 2 + 10 && out > 0 && out < 130) bad++; } } }
     return { n, bad }; });
   R.chk(cnt.n > 10 && cnt.bad <= Math.ceil(cnt.n * 0.05), `lietvamzdžiai ≥ 10 cm nuo angų: ${cnt.n} šablonų, ${cnt.bad} sankirtų`, 'X');
+  // K19: plano daikto balkonas – aukštis nuo grindų nepriklauso nuo jo vietos plane (it.y)
+  await L.openTpl(pg, 'seimos-100');
+  const bal = await pg.evaluate(() => { const p = N.App.p, k = Object.keys(N.ITEMS).find((q) => N.ITEMS[q].arch && N.ITEMS[q].arch.type === 'balcony'); if (!k) return null; const g = N.levelGeom(p, 0), w = g.walls.find((q) => q.ext), mid = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
+    p.items.push({ id: 'ib1', cat: k, x: mid[0], y: mid[1] + 400, level: 0, rot: 0 }); p._rev++; const r = N.IsoreArch.list(p).find((q) => q.itemId === 'ib1'); return r ? { y: r.y || 0, py: mid[1] + 400 } : { y: -1 }; });
+  R.chk(bal && bal.y < 50, `plano daikto balkono aukštis nuo grindų ${bal && bal.y} cm (plano y ${bal && Math.round(bal.py)} cm neturi įtakos)`, 'X');
   const e = A.log.err.filter((x) => !/favicon/.test(x)); R.chk(!e.length, 'be konsolės klaidų' + (e.length ? ': ' + e[0].slice(0, 160) : ''), 'X');
   R.summary(); await A.close();
 })();

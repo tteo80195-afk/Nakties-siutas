@@ -3453,7 +3453,18 @@ vec3 NamasAgX( vec3 color ) {
         const op = { s0: at.along - o.w / 2, s1: at.along + o.w / 2, y0: Math.max(0, o.sill || 0), y1: Math.min(hcm, (o.sill || 0) + o.h), o };
         if (N.Arch && N.Arch.on(o)) { op.arch = true; op.ys = Math.min(op.y1, (o.sill || 0) + N.Arch.spring(o)); op.at = at.along; } // P: arka – angokraštis iki lanko pradžios
         return op;
-      }).sort((a, b) => a.s0 - b.s0);
+      });
+      // K22 (kritika 22:40): žemesnio aukšto langas / vitrina, kurios viršus kyla virš perdangos (4 × 5,6 m per du aukštus) – anga tęsiasi ir šio aukšto sienoje
+      if (w.ext && li >= 1 && N.getLevel(p, li - 1) && li - 1 >= 0) {
+        const Lp = N.getLevel(p, li - 1), dz = (Lp.height || 0) + (Lp.slab || 0);
+        for (const x of (N.levelGeom(p, li - 1).openings || [])) {
+          const o = x.o, xw = x.wall; if (!xw || o.kind !== 'window' || (o.sill || 0) + o.h <= dz + 1) continue;
+          const c = [xw.a[0] + (xw.b[0] - xw.a[0]) / (G.dist(xw.a, xw.b) || 1) * x.along, xw.a[1] + (xw.b[1] - xw.a[1]) / (G.dist(xw.a, xw.b) || 1) * x.along];
+          const pr = G.proj(w.a, w.b, c); if (pr.d > 6 || pr.t < 0 || pr.t > 1) continue;
+          ops.push({ s0: pr.t * Lw - o.w / 2, s1: pr.t * Lw + o.w / 2, y0: 0, y1: Math.min(hcm, (o.sill || 0) + o.h - dz), o, spill: true });
+        }
+      }
+      ops.sort((a, b) => a.s0 - b.s0);
 
       const pieces = [];
       let cur = -e0;
@@ -4109,7 +4120,9 @@ vec3 NamasAgX( vec3 color ) {
     const fd = dt.ext ? Math.min(t, 0.12) : Math.min(t + 0.02, 0.2);
     const zc = dt.ext ? D.ext * (t / 2 - 0.14) : 0;
     if (style === 'garage') {
-      if (typeof isoGarageDoor === 'function' && isoGarageDoor(grp, o, D, col, zc)) return; // X / Išorė: realesni segmentiniai vartai (c-roof.js)
+      // S27 (kritika 22:40): vartai užeina už sąramos ≥ 5 cm – virš angos viršaus slėpsninė juosta (sienos viduje), kad tarp vartų ir sąramos nebūtų plyšio su dangumi
+      const lintelStrip = () => bxLocal(grp, plain(col, { roughness: 0.55, metalness: 0.15 }), -w / 2 + 0.005, h - 0.02, zc - 0.015, w / 2 - 0.005, h + 0.07, zc + 0.015);
+      if (typeof isoGarageDoor === 'function' && isoGarageDoor(grp, o, D, col, zc)) { lintelStrip(); return; } // X / Išorė: realesni segmentiniai vartai (c-roof.js)
       const gm = plain(col, { roughness: 0.5, metalness: 0.2 });
       const z = zc;
       const n = Math.max(3, Math.round(h / 0.5));
@@ -4120,6 +4133,7 @@ vec3 NamasAgX( vec3 color ) {
       bxLocal(grp, plain('#2a2b2d'), -w / 2 - 0.05, 0, z - 0.03, -w / 2, h + 0.05, z + 0.03);
       bxLocal(grp, plain('#2a2b2d'), w / 2, 0, z - 0.03, w / 2 + 0.05, h + 0.05, z + 0.03);
       bxLocal(grp, plain('#2a2b2d'), -w / 2 - 0.05, h, z - 0.03, w / 2 + 0.05, h + 0.05, z + 0.03);
+      lintelStrip();
       return;
     }
     // stakta
@@ -6075,7 +6089,7 @@ function isoMetal(color, o) {
       bx(MATS.chrome(), -0.1, 0.95, z + 0.03, -0.07, 1.15, z + 0.045); bx(MATS.chrome(), 0.07, 0.95, z + 0.03, 0.1, 1.15, z + 0.045);
       return true;
     }
-    const style = o.gpanel || (ty === 'garage-wood' ? 'lribbed' : 'ribbed'), n = Math.max(3, Math.round((h - 0.1) / 0.5)), hp = (h - 0.12) / n, y00 = 0.02, tk = 0.042;
+    const style = o.gpanel || (ty === 'garage-wood' ? 'lribbed' : 'ribbed'), n = Math.max(3, Math.round((h - 0.1) / 0.5)), hp = (h - 0.022) / n, y00 = 0.02, tk = 0.042; // S27: viršutinė plokštė siekia angos viršų (anksčiau ~11 cm plyšys su dangumi)
     for (let i = 0; i < n; i++) {
       const y0 = y00 + hp * i, y1 = y00 + hp * (i + 1) - 0.008;
       if (gwinN === 2 && i === n - 1) { // langeliai: viršutinėje plokštėje – atskiri stikliniai langeliai su rėmeliais
