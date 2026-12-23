@@ -184,7 +184,7 @@
 
   /** Aukštis, kurį laiptai įveikia: nuo šio aukšto grindų iki aukšto virš jo grindų. */
   /** Laiptų aukštis: pusaukščio – it.rise, kitaip – iki kito aukšto. */
-  const riseIt = (p, it) => (+it.rise > 0 ? +it.rise : riseOf(p, it.level || 0));
+  const riseIt = (p, it) => Math.max(20, +it.rise > 0 ? +it.rise : riseOf(p, it.level || 0)); // ≥ 20 cm (aukštų poslinkiai – levels[].dz)
   function riseOf(p, li) {
     const L = N.getLevel(p, li) || { height: 280, slab: 30 };
     const up = N.getLevel(p, li + 1);
@@ -218,7 +218,7 @@
     const H = riseIt(p, it);
     const kind = def.stairs;
     const ru = runOf(kind, dm.w, dm.d);
-    const bn = bestN(H, ru.run, ru.land);
+    const bn = bestN(H, ru.run, ru.land) || (() => { const n = Math.max(1, Math.round(H / 17.5)), h = H / n, b = ru.run / Math.max(1, n - 1 + ru.land); return { n, h, b, rule: 2 * h + b }; })(); // trumpas aukštis ilgiems laiptams
     const fit = N.stairFit(it, p);
     const g = {
       kind, n: bn.n, h: r1(bn.h), b: r1(bn.b), rule: r1(bn.rule), L: Math.round(ru.run), H: Math.round(H), W: Math.round(kind === 'spiral' ? Math.min(dm.w, dm.d) / 2 : ru.fw),
