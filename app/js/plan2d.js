@@ -1455,7 +1455,7 @@
       const r = this.snapItem(it, w, e.altKey);
       it.x = r.x; it.y = r.y; if (r.rot != null) it.rot = r.rot;
       this.app.addItem(it, !e.shiftKey);
-      if (r.clash) this.app.toast('Laiptai čia netelpa – kerta sieną ar kitą patalpą. Perkelkite juos į erdvesnę vietą arba rinkitės L ar U formos laiptus.');
+      if (r.clash) this.app.toast('Laiptai kerta sieną ar kitą patalpą – palikti ten, kur spustelėjote. Jei tai ne pusaukščio laiptai pro angą, perkelkite juos į erdvesnę vietą arba rinkitės L ar U formos laiptus.');
     }
 
     /* --- piešimas --- */
