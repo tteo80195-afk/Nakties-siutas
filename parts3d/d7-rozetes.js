@@ -47,7 +47,10 @@
     let g = null; try { g = N.levelGeom(p, li); } catch (e) { g = null; }
     if (!g) return;
     const z0 = zOf(p, li), list = { socket: [], switch: [] };
+    // sieniniai veidrodžiai: rozetė / jungiklis už veidrodžio nebraižomas (plokštumos nesutaptų – z-kova)
+    const mir = p.items.filter((it) => (it.level || 0) === li && /^(mirror|hall-mirror|mirror-cab|ik-mirror)/.test(it.cat)).map((it) => { const dm = N.itemDims(it), def = (N.ITEMS || {})[it.cat] || {}, zb = it.z != null ? it.z : (def.z || 0); return { P: N.G.itemPts(it, dm.w + 6, dm.d + 14), z0: zb - 4, z1: zb + dm.h + 4 }; });
     for (const q of pts) {
+      if (mir.some((m) => (q.z || 30) >= m.z0 && (q.z || 30) <= m.z1 && N.G.inPoly([q.x, q.y], m.P))) continue;
       const a = (q.ang || 0) * Math.PI / 180, nx = Math.cos(a), ny = Math.sin(a), s = rzSnap(g, q, nx, ny);
       const n = q.t === 'switch2' ? 2 : q.t === 'socket' ? Math.max(1, Math.min(3, q.n || 1)) : 1, kind = q.t === 'socket' ? 'socket' : 'switch', tx = -ny, ty = nx; // tx, ty – išilgai sienos
       for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 8.2; list[kind].push({ x: s.x + tx * o + nx * 0.05, y: s.y + ty * o + ny * 0.05, z: q.z || 30, a }); }
