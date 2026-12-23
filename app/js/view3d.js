@@ -3071,7 +3071,7 @@ vec3 NamasAgX( vec3 color ) {
   function floorMatId(r) { return r.floor || (N.ROOM_TYPES[r.type] || {}).floor || 'fl-oak-natural'; }
 
   function stairsItems(p, li) {
-    return p.items.filter((it) => it.level === li && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs);
+    return p.items.filter((it) => it.level === li && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs && !(N.stairPartial && N.stairPartial(it))); // pusaukščio laiptai – be angos
   }
   function itemFoot(it) { const d = N.itemDims(it); return G.itemPts(it, d.w, d.d); }
 
@@ -8229,7 +8229,7 @@ function isoMetal(color, o) {
       const flatRug = def.model === 'rug' || def.model === 'ikRug'; // grindų danga: pakeliama virš grindų apdailos (z0+1,2 cm), kad nesutaptų plokštumos
       if (def.stairs) {
         const up = N.getLevel(p, li + 1);
-        rise = M(up ? zOf(p, li + 1) - z0 : L.height + L.slab);
+        rise = M(+it.rise > 0 ? +it.rise : up ? zOf(p, li + 1) - z0 : L.height + L.slab); // P: pusaukščio laiptai (it.rise)
       } else if (def.ceiling) base = z0 + L.height - dims.h;
       else if (it.z != null) base = z0 + it.z;
       else if (def.z != null) base = z0 + def.z;
@@ -8239,7 +8239,7 @@ function isoMetal(color, o) {
         if (li === 0 && (!inRoom || N.isOutdoor(inRoom))) base = inRoom && inRoom.type === 'terrace' ? terraceTopCm(p, inRoom) : groundCm(p, it.x, it.y);
       }
       if (foIt) base += foIt;
-      if (def.stairs) base -= 0.1; // 1 mm žemiau: viršutinė pakopa nesutampa su viršutinio aukšto grindų apdailos plokštuma
+      if (def.stairs) base += (+it.rise > 0 ? +it.z0 || 0 : 0) - 0.1; // pusaukščio laiptai prasideda it.z0 nuo aukšto grindų // 1 mm žemiau: viršutinė pakopa nesutampa su viršutinio aukšto grindų apdailos plokštuma
       const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), (def.outdoor && /tree|bush|flowerbed|birch|pine|boulder/.test(def.model)) || def.model === 'plant' ? it.id : '', it.top || '', it.fx || '', it.pillows || '', it.fs || '', QL(), def.um && N.UserModels && N.UserModels.parsed.has(def.um) ? 'um' : ''].join('|');
       let parts = ITEM_CACHE.get(key);
       if (!parts) {
@@ -12319,8 +12319,9 @@ function isoMetal(color, o) {
         for (const it of wd.stairs) {
           const t = stairProgress(it, [x, y]);
           if (t == null) continue;
-          const z = M(N.levelZ(p, li)), up = N.getLevel(p, li + 1);
-          const rise = up ? M(N.levelZ(p, li + 1)) - z : M(N.getLevel(p, li).height + N.getLevel(p, li).slab);
+          if (li !== level && N.stairPartial && N.stairPartial(it)) continue;
+          const part = N.stairPartial && N.stairPartial(it), z = M(N.levelZ(p, li)) + (part ? M(+it.z0 || 0) : 0), up = N.getLevel(p, li + 1);
+          const rise = part ? M(+it.rise) : up ? M(N.levelZ(p, li + 1)) - z : M(N.getLevel(p, li).height + N.getLevel(p, li).slab);
           const g = N.stairGeom ? N.stairGeom(it, p) : null;
           const n = g && g.n ? g.n : Math.max(3, Math.round(rise / 0.175));
           const yy = z + (t <= 0 ? 0 : Math.min(n, Math.floor(t * n) + 1)) * (rise / n); // 3D pakopa i – atkarpoje [i/n, (i+1)/n], aukštyje (i+1)·h
@@ -12345,6 +12346,7 @@ function isoMetal(color, o) {
       if (wd) for (const it of wd.stairs) {
         const t = stairProgress(it, [x, y]);
         if (t == null) continue;
+        if (N.stairPartial && N.stairPartial(it)) { take({ y: z + M(+it.z0 || 0) + t * M(+it.rise), level }); continue; } // pusaukščio laiptai – aukštas nesikeičia
         const up = N.getLevel(p, level + 1);
         const rise = up ? M(N.levelZ(p, level + 1)) - z : M(N.getLevel(p, level).height + N.getLevel(p, level).slab);
         take(t > 0.85 && up ? { y: z + t * rise, level: level + 1 } : { y: z + t * rise, level });
@@ -12352,7 +12354,7 @@ function isoMetal(color, o) {
       const wl = this.wd && this.wd.get(level - 1);
       if (wl) for (const it of wl.stairs) {
         const t = stairProgress(it, [x, y]);
-        if (t == null) continue;
+        if (t == null || (N.stairPartial && N.stairPartial(it))) continue;
         const z1 = M(N.levelZ(p, level - 1)), rise = z - z1;
         take(t < 0.75 ? { y: z1 + t * rise, level: level - 1 } : { y: z1 + t * rise, level });
       }

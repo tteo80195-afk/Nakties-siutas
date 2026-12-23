@@ -45,7 +45,7 @@
   function floorMatId(r) { return r.floor || (N.ROOM_TYPES[r.type] || {}).floor || 'fl-oak-natural'; }
 
   function stairsItems(p, li) {
-    return p.items.filter((it) => it.level === li && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs);
+    return p.items.filter((it) => it.level === li && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs && !(N.stairPartial && N.stairPartial(it))); // pusaukščio laiptai – be angos
   }
   function itemFoot(it) { const d = N.itemDims(it); return G.itemPts(it, d.w, d.d); }
 
