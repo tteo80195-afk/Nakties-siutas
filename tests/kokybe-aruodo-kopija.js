@@ -40,7 +40,7 @@ const norm = (j) => {
   return {
     id: j.id, pavadinimas: j.name, saltinis: j.type || '', sunku: j.hard || [], _fable: true,
     aukstai: (j.levels || []).map((l) => ({ lygis: l.idx, lubos: l.height, perdanga: l.slab })),
-    kambariai: (j.rooms || []).map((r) => ({ lygis: r.level, tipas: r.type, pavadinimas: r.name, kontur: r.pts, floorZ: r.floorZ, ceilH: r.ceilH, outdoor: !!r.outdoor, void: !!r.void })),
+    kambariai: (j.rooms || []).map((r) => ({ lygis: r.level, tipas: r.type, pavadinimas: r.name, kontur: r.pts, floorZ: r.floorZ, ceilH: r.ceilH, outdoor: !!r.outdoor, void: !!r.void, dvigubas: !!r.doubleHeight })),
     angos: (j.openings || []).map((o) => ({ lygis: o.level, rusis: o.kind, x: o.x, y: o.y, plotis: o.w, aukstis: o.h, palange: o.kind === 'window' ? o.sill : undefined, tipas: o.type || o.style })),
     laiptai: (j.stairs || []).map((t) => ({ lygis: t.level, tipas: t.cat, x: t.x, y: t.y, rot: t.rot })),
     stogas: j.roof ? { tipas: j.roof.type, nuolydis: j.roof.type === 'flat' ? null : j.roof.pitch, karnizas: j.roof.overhang, kraigas: j.roof.ridge } : null,
@@ -63,7 +63,8 @@ async function build(pg, S) {
     let n = 0, res;
     try { n = await fn(); n += extra; extra = 0; res = await chk(); } catch (e) { res = { ok: false, why: 'klaida: ' + e.message.split('\n')[0].slice(0, 120) }; n = n || 1; }
     st.clicks += n;
-    const room = /kambarys|terasa/i.test(name); /* savininkas: „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“ */
+    if (res && res.impEl && !res.imp) { res.imp = true; res.notRoom = true; }
+    const room = /kambarys|terasa/i.test(name) && !(res && res.notRoom); /* savininkas: „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“ */
     if (res.imp) { st.imp += n; if (room) st.impRoom += n; else st.impOther += n; } else if (res.ok) st.good += n; else st.bad += n;
     st.steps.push({ name, n, ok: !!res.ok, imp: !!res.imp, room, why: res.why || '' });
     return res;
@@ -181,21 +182,22 @@ async function build(pg, S) {
         /* split-level / garažas: grindų lygis (patalpos skydelis „Grindų lygis, cm“), lubų aukštis („Lubų aukštis“) */
         const id = await pg.evaluate((before) => { const r = N.App.p.rooms.find((q) => !before.includes(q.id) && q.level === N.App.level); return r ? r.id : null; }, before);
         if (id && rm.floorZ != null) { const need = await pg.evaluate(([id, z]) => { const p = N.App.p, r = p.rooms.find((q) => q.id === id), lz = N.levelZ(p, r.level), cur = N.Arch ? N.Arch.floorOff(p, r) : 0; return Math.abs(lz + cur - z) > 1 ? Math.round(z - lz) : null; }, [id, rm.floorZ]); if (need != null && (await pg.isVisible('#pb #f-flooroff'))) { await pg.fill('#pb #f-flooroff', String(need)); await pg.press('#pb #f-flooroff', 'Tab'); await pause(500); n++; } }
-        const dbl = id && rm.ceilH && (await pg.evaluate(([id, h]) => { const p = N.App.p, r = p.rooms.find((q) => q.id === id), L = N.getLevel(p, r.level); return h > L.height + (L.slab || 0) + 50; }, [id, rm.ceilH]));
+        const dbl = id && rm.ceilH && (rm.dvigubas || (await pg.evaluate(([id, h, up]) => { const p = N.App.p, r = p.rooms.find((q) => q.id === id), L = N.getLevel(p, r.level); return up != null && h >= L.height + (L.slab || 0) + up - 30; }, [id, rm.ceilH, ((S.aukstai || []).find((a) => a.lygis === (rm.lygis || 0) + 1) || {}).lubos ?? null]))); /* dvigubas aukštis – tik kai virš yra aukštas ir lubos siekia jo perdangą */
         if (dbl) { if (await pg.isVisible('#pb [data-arch="dbl1"]')) { n += await click('#pb [data-arch="dbl1"]', 900); } }
         else if (id && rm.ceilH) { const need = await pg.evaluate(([id, h]) => { const p = N.App.p, r = p.rooms.find((q) => q.id === id); return Math.abs(N.roomCeilH(p, r) - h) > 1; }, [id, rm.ceilH]); if (need && !(await pg.isVisible('#pb #f-ceilh')) && (await pg.$('#pb #f-ceilh')) && (await pg.isVisible('#us-ver [data-usver="builder"]'))) { n += await click('#us-ver [data-usver="builder"]', 700); /* patalpos lubų aukštis – tik statybininko versijoje */ } if (need && (await pg.isVisible('#pb #f-ceilh'))) { await pg.fill('#pb #f-ceilh', String(rm.ceilH)); await pg.press('#pb #f-ceilh', 'Tab'); await pause(500); n++; } }
         return n;
-      }, () => pg.evaluate(([l, before, sp, tol, tipas, fz, ch]) => {
+      }, () => pg.evaluate(([l, before, sp, tol, tipas, fz, ch, dv]) => {
         const G = N.G, nw = N.App.p.rooms.filter((r) => r.level === l && !before.includes(r.id));
         if (!nw.length) return { ok: false, imp: true, why: 'kambarys nesukurtas (programa atmetė' + (((document.querySelector('#toast') || {}).textContent || '').trim() ? ': „' + document.querySelector('#toast').textContent.trim().replace(/Gerai$|Atšaukti$/, '').slice(0, 140) + '“' : '') + ')' };
         // tikslumas: kiekvienas specifikacijos kampas turi kambario kampą ±tol ir atvirkščiai; plotas ±2 %
         const best = nw.map((r) => { const d1 = Math.max(...sp.map((q) => Math.min(...r.pts.map((p) => Math.hypot(p[0] - q[0], p[1] - q[1]))))), d2 = Math.max(...r.pts.map((p) => Math.min(...sp.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))))); return { r, d: Math.max(d1, d2) }; }).sort((a, b) => a.d - b.d)[0];
         const a0 = G.absArea(sp), a1 = G.absArea(best.r.pts), okT = !tipas || best.r.type === tipas, p = N.App.p;
         const z = N.levelZ(p, best.r.level) + (N.Arch ? N.Arch.floorOff(p, best.r) : 0), okZ = fz == null || Math.abs(z - fz) <= tol;
-        const L0 = N.getLevel(p, best.r.level), dblW = ch && ch > L0.height + (L0.slab || 0) + 50, c = dblW ? (N.Arch && N.Arch.isDbl(p, best.r) ? L0.height + (L0.slab || 0) + N.getLevel(p, best.r.level + 1).height : N.roomCeilH(p, best.r)) : N.roomCeilH(p, best.r), okC = !ch || Math.abs(c - ch) <= tol;
+        const L0 = N.getLevel(p, best.r.level), L1 = N.getLevel(p, best.r.level + 1), dblW = ch && ((dv) || (L1 && ch >= L0.height + (L0.slab || 0) + L1.height - 30)), c = dblW ? (N.Arch && N.Arch.isDbl(p, best.r) ? L0.height + (L0.slab || 0) + N.getLevel(p, best.r.level + 1).height : N.roomCeilH(p, best.r)) : N.roomCeilH(p, best.r), okC = !ch || Math.abs(c - ch) <= tol;
+        const impC = !okC && ch && !dblW && ch > L0.height + tol; /* aukštesnės už aukštą patalpos lubos – programoje „Lubų aukštis“ ≤ aukšto aukščio */
         const needOff = fz == null ? 0 : fz - N.levelZ(p, best.r.level), impZ = !okZ && (needOff < (best.r.level > 0 ? 0 : -150) - tol || needOff > 150 + tol); /* „Grindų lygis“ leidžia −150…+150 (viršutiniuose aukštuose 0…+150) – kitokio kambario padaryti negalima */
-        return { ok: best.d <= tol && Math.abs(a1 - a0) <= a0 * 0.02 && okT && okZ && okC, imp: impZ, why: (impZ ? `grindų lygis ${Math.round(needOff)} cm aukšto atžvilgiu – programoje galima tik ${best.r.level > 0 ? '0…+150' : '−150…+150'}; ` : '') + `kampų nuokrypis ${Math.round(best.d)} cm, plotas ${(a1 / 1e4).toFixed(2)} / ${(a0 / 1e4).toFixed(2)} m²${okT ? '' : `, tipas ${best.r.type} ≠ ${tipas}`}${okZ ? '' : `, grindys ${Math.round(z)} ≠ ${fz} cm`}${okC ? '' : `, lubos ${Math.round(c)} ≠ ${ch} cm`}` };
-      }, [l, before, rm.kontur, TOL, rm.tipas || null, rm.floorZ == null ? null : rm.floorZ, rm.ceilH || null]));
+        return { ok: best.d <= tol && Math.abs(a1 - a0) <= a0 * 0.02 && okT && okZ && okC, imp: impZ, impEl: impC, why: (impC ? `lubos ${ch} cm aukštesnės už aukštą (${L0.height}) – programoje negalima; ` : '') + (impZ ? `grindų lygis ${Math.round(needOff)} cm aukšto atžvilgiu – programoje galima tik ${best.r.level > 0 ? '0…+150' : '−150…+150'}; ` : '') + `kampų nuokrypis ${Math.round(best.d)} cm, plotas ${(a1 / 1e4).toFixed(2)} / ${(a0 / 1e4).toFixed(2)} m²${okT ? '' : `, tipas ${best.r.type} ≠ ${tipas}`}${okZ ? '' : `, grindys ${Math.round(z)} ≠ ${fz} cm`}${okC ? '' : `, lubos ${Math.round(c)} ≠ ${ch} cm`}` };
+      }, [l, before, rm.kontur, TOL, rm.tipas || null, rm.floorZ == null ? null : rm.floorZ, rm.ceilH || null, !!rm.dvigubas]));
     }
     if (l < 0 && S.walkout) await step('Rūsio išėjimas į kiemą (žemoje pusėje)', async () => { let n = await toRelief(); if (await pg.isVisible('#f-swo') && !(await pg.isChecked('#f-swo'))) { await pg.click('#f-swo'); await pause(700); n++; } n += await toPlan(); await setLevel(l); return n; }, () => pg.evaluate(() => ({ ok: !!(N.App.p.site || {}).walkout, why: (N.App.p.site || {}).walkout ? '' : 'neįjungta (reikia nuolydžio)' })));
     if (outL.length && (await pg.isVisible('#steps [data-step="plan"]')) && !(await pg.isVisible('#dock [data-tool="room"]'))) { await click('#steps [data-step="plan"]', 800); tool = null; st.clicks++; st.good++; }
