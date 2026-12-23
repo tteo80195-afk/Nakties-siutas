@@ -56,9 +56,12 @@ async function build(pg, S) {
   const pause = (ms) => pg.waitForTimeout(ms);
   const scr = (w) => pg.evaluate(([x, y]) => { const pl = N.App.plan, r = pl.svg.getBoundingClientRect(); return [r.left + pl.view.x + x * pl.view.s, r.top + pl.view.y + y * pl.view.s]; }, w);
   /** žingsnis: fn() atlieka veiksmus ir grąžina paspaudimų skaičių; chk() → { ok, why, imp } */
+  /* planas turi būti didelis vaizdas: kai kurie veiksmai (pvz. „Dvigubas aukštis“) perjungia 3D į didelį vaizdą – žmogus spaudžia „Apkeisti 2D ir 3D“ (#inSwap) */
+  let extra = 0;
+  const ensurePlan = async () => { const small = await pg.evaluate(() => { const r = N.App.plan.svg.getBoundingClientRect(); return r.width < window.innerWidth * 0.45; }); if (small && (await pg.isVisible('#inSwap'))) { await pg.click('#inSwap'); await pause(700); extra++; await fit(); } };
   const step = async (name, fn, chk) => {
     let n = 0, res;
-    try { n = await fn(); res = await chk(); } catch (e) { res = { ok: false, why: 'klaida: ' + e.message.split('\n')[0].slice(0, 120) }; n = n || 1; }
+    try { n = await fn(); n += extra; extra = 0; res = await chk(); } catch (e) { res = { ok: false, why: 'klaida: ' + e.message.split('\n')[0].slice(0, 120) }; n = n || 1; }
     st.clicks += n;
     if (res.imp) st.imp += n; else if (res.ok) st.good += n; else st.bad += n;
     st.steps.push({ name, n, ok: !!res.ok, imp: !!res.imp, why: res.why || '' });
@@ -66,8 +69,8 @@ async function build(pg, S) {
   };
   const click = async (sel, wait = 450) => { await pg.waitForSelector(sel, { state: 'visible', timeout: 8000 }); await pg.click(sel, { timeout: 8000 }); await pause(wait); return 1; };
   const useTool = async (t) => { if (tool === t && (await pg.evaluate(() => N.App.plan.tool)) === t) return 0; await click(`#dock [data-tool="${t}"]`); tool = t; return 1; };
-  const clickAt = async (w) => { const A = await scr(w); await pg.mouse.click(A[0], A[1]); await pause(450); return 1; };
-  const drag = async (a, b) => { const A = await scr(a), B = await scr(b); await pg.mouse.move(A[0], A[1]); await pg.mouse.down(); await pg.mouse.move(B[0], B[1], { steps: 8 }); await pg.mouse.up(); await pause(500); return 1; };
+  const clickAt = async (w) => { await ensurePlan(); const A = await scr(w); await pg.mouse.click(A[0], A[1]); await pause(450); return 1; };
+  const drag = async (a, b) => { await ensurePlan(); const A = await scr(a), B = await scr(b); await pg.mouse.move(A[0], A[1]); await pg.mouse.down(); await pg.mouse.move(B[0], B[1], { steps: 8 }); await pg.mouse.up(); await pause(500); return 1; };
   /* vaizdas: žmogus priartina tą vietą, kurioje braižo (ratukas – ne paspaudimas); kitaip toli nutolinus traukia prie kaimyninių kampų */
   const fit = async () => { await pg.evaluate(() => { const pl = N.App.plan; if (pl.fit) pl.fit(); }); await pause(200); }; /* programos „Talpinti“ – visas aukštas */
   const setLevel = async (l) => { if ((await pg.evaluate(() => N.App.level)) === l) return 0; await click(`#flist [data-lv="${l}"]`, 600); tool = null; return 1; };
@@ -215,7 +218,7 @@ async function build(pg, S) {
         if (kind === 'door' && o.tipas && (await pg.$(`#pb [data-dt="${o.tipas}"]`)) && !(await pg.$(`#pb [data-dt="${o.tipas}"].on`))) n += await click(`#pb [data-dt="${o.tipas}"]`, 250);
         n += await clickAt([o.x, o.y]);
         const id = await pg.evaluate(([l, before]) => { const x = N.App.p.openings.find((q) => q.level === l && !before.includes(q.id)); return x ? x.id : null; }, [l, before]);
-        if (!id) return n;
+        if (!id) { if (process.env.KOPIJA_SHOT) { const P = await scr([o.x, o.y]); await pg.screenshot({ path: path.join(process.env.KOPIJA_SHOT, `${S.id}-${l}-${o.x}-${o.y}.png`) }); console.log('   kadras', o.x, o.y, '→ ekrane', P.map(Math.round), 'įrankis', await pg.evaluate(() => N.App.plan.tool), 'lygis', await pg.evaluate(() => N.App.level), 'toast', await pg.evaluate(() => (document.querySelector('#toast') || {}).textContent || '')); } return n; }
         const need = await pg.evaluate(([id, o]) => { const x = N.App.p.openings.find((q) => q.id === id); return { w: o.plotis && Math.abs(x.w - o.plotis) > 1, h: o.aukstis && Math.abs(x.h - o.aukstis) > 1 }; }, [id, o]);
         if (need.w || need.h) {
           if (!(await pg.isVisible('#pb #f-ow'))) { n += await useTool('select'); n += await clickAt([o.x, o.y]); }
