@@ -1685,7 +1685,7 @@
       const spans = [];
       if (best && best.i === i) {
         const gc = best.pr.tc * Lw;
-        const g0 = Math.max(0, gc - 220), g1 = Math.min(Lw, gc + 220);
+        const gh = ((p.site && p.site.gateW) || 440) / 2, g0 = Math.max(0, gc - gh), g1 = Math.min(Lw, gc + gh); /* [APLINKA] vartų plotis iš p.site.gateW (kiemas skaičiais) */
         if (g0 > 1) spans.push([0, g0]);
         if (g1 < Lw - 1) spans.push([g1, Lw]);
         for (const gs of [g0, g1]) { const q = at(gs), y0 = gy(q[0], q[1]); b.obox(meta, a, u, nn, gs - 8, gs + 8, -8, 8, y0 - 0.1, y0 + fh + 0.15, { pn: postM, nn: postM, end0: postM, end1: postM, top: postM }); }

@@ -126,7 +126,7 @@
     const gx0 = S.x - 19800, gx1 = S.x + S.w + 19800, gy0 = S.y - 19800, gy1 = S.y + S.d + 19800;
     const ts = [[gx0, gy0], [gx1, gy0], [gx1, gy1], [gx0, gy1]].map((q) => (q[0] - F.o[0]) * F.u[0] + (q[1] - F.o[1]) * F.u[1]);
     const T0 = Math.min(...ts), T1 = Math.max(...ts);
-    const apW = 420, ap = c.F.gateOk ? [[F.tg - apW / 2, F.tg + apW / 2]] : [];
+    const apW = Math.max(200, ((p.site && p.site.gateW) || 440) - 20), ap = c.F.gateOk ? [[F.tg - apW / 2, F.tg + apW / 2]] : [];
     const w0 = 30, w1 = 230, k0 = 230, k1 = 245, r0 = 245, r1 = 925, k2 = 925, k3 = 940, w2 = 940, w3 = 1140;
     const aW = new Acc(), aA = new Acc(), aK = new Acc(), aV = new Acc(), aM = new Acc(), aY = new Acc(), aR = new Acc();
     // šaligatvis ir bordiūras – su pertrauka nuovažoje
@@ -203,7 +203,8 @@
     const u = [(best.b[0] - best.a[0]) / best.L, (best.b[1] - best.a[1]) / best.L];
     let n = [-u[1], u[0]]; if (((best.a[0] + best.b[0]) / 2 - c0[0]) * n[0] + ((best.a[1] + best.b[1]) / 2 - c0[1]) * n[1] < 0) n = [-n[0], -n[1]];
     const gc = best.tc * best.L;
-    return Object.assign(best, { u, n, gc, g0: Math.max(0, gc - 220), g1: Math.min(best.L, gc + 220) });
+    const gh = ((p.site && p.site.gateW) || 440) / 2;
+    return Object.assign(best, { u, n, gc, g0: Math.max(0, gc - gh), g1: Math.min(best.L, gc + gh) });
   }
   const fenceOf = (p) => { const s = p.site || {}, FN = (N.FENCES || {})[s.fence]; return FN && FN.style ? FN : null; };
   /** Varčia: Group su vyriu (userData.doorPivot – kaip slaptos durys: atsidaro tik E, atidarius atkarpa išjungiama e-view.js _collide). Vidus = −n. */
