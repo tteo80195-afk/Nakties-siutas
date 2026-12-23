@@ -459,3 +459,10 @@ main.swap:not(.walk) .ek-wx{display:none}
   .ek-ct tr[data-crow=wall] td,.ek-ct tr[data-crow=roof] td,.ek-ct tr[data-crow=heatSys] td,.ek-ct tr[data-crow=win] td{font-size:12.5px;min-width:0}
   #ekVarBar button{height:40px;min-width:44px}
 }
+
+/* ---------- 18) Plano įvedimas skaičiais (js/ekranas-planas.js) ---------- */
+.ek-lv{margin-top:4px}
+.ek-lvb{display:flex;flex-wrap:wrap;gap:6px}
+.ek-lvb .btn{min-height:36px}
+.ek-split .chips{margin-bottom:6px}
+.ek-op .mu,.ek-split .mu{font-size:12px;margin:4px 0 0}

@@ -1,0 +1,324 @@
+/* EKRANAS – plano įvedimas su kuo mažiau paspaudimų ir klaidų (Aruodo tikslas; sritis EKRANAS – sąsaja, P failų nekeičia).
+   1) N.Clicks – paspaudimų skaitiklis (Kokybės Aruodo matuokliui): clicks (pelės / piršto paspaudimai), inputs (klaviatūra įvestos ir
+      Enter / pakeitimu patvirtintos reikšmės: skydelio laukai, plano „4,5“ / „5x4“ / „4,5<37“), total = clicks + inputs; undos / redos.
+      API: N.Clicks.get(), reset(), lap(vardas) → { …, d: skirtumas nuo ankstesnio lap }, laps(), log (paskutiniai 300 įvykių).
+   2) Skaičiai be tempimo (ItemPanel dalys): angos padėtis nuo vidinio kampo (abiem kryptimis, cm); kambario dalijimas viena linija ties
+      nurodytu atstumu (| arba —); pažymėtos sienos ilgis (stačiakampiam kambariui – per P fitRoomSize, su tomis pačiomis apsaugomis).
+   3) Aukšto skydelyje: „Kopijuoti aukštą aukštyn“ (kambariai, pertvaros, durys, langai), „Veidrodis“ (apversti aukštą),
+      „Dvibutis / sublokuotas“ (veidrodinė kopija prie dešinės sienos – visiems aukštams; ant bendros sienos angų nekopijuoja).
+   4) Braižant sieną grandine (P: „4,5“ Enter, „4,5<37“): Tab – pereiti prie kampo (= „<“).
+   Visi pakeitimai – vienu N.App.commit() (vienas „Atšaukti“ žingsnis).
+   API: N.EkPlanas.split(roomId, 'v'|'h', atstumasCm), openingPos(oid) → { a, b, L, wall }, setOpeningPos(oid, 'a'|'b', cm),
+        copyLevel(from) → naujo aukšto idx, mirror(level?), twin(), wallLen(sel, cm). */
+(function () {
+  'use strict';
+  const N = (window.N = window.N || {});
+  const $ = (s) => document.querySelector(s);
+  const t = (s, v) => (N.t ? N.t(s, v) : v ? s.replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m)) : s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const A = () => N.App;
+  const G = () => N.G;
+  const E = (N.EkPlanas = {});
+  const fm = (cm) => (N.fmtN ? N.fmtN(cm / 100, 2) : (cm / 100).toFixed(2).replace('.', ','));
+  /** „3,2“ → 320 cm (metrai, jei < 30 ir su kableliu ar be); „320“ → 320 cm. Kambarių / sienų laukams – metrais (kaip P). */
+  const parseM = (s) => { const v = parseFloat(String(s || '').replace(',', '.').replace(/[^\d.-]/g, '')); return isFinite(v) ? Math.round(v * 100) : null; };
+  const parseCm = (s) => { const v = parseFloat(String(s || '').replace(',', '.').replace(/[^\d.-]/g, '')); return isFinite(v) ? Math.round(v) : null; };
+
+  /* =================== 1) N.Clicks =================== */
+  const C = (N.Clicks = {});
+  let n = { clicks: 0, inputs: 0, keys: 0, undos: 0, redos: 0 }, t0 = Date.now(), log = [], laps = [];
+  const push = (k, what) => { log.push({ t: Date.now() - t0, k, what }); if (log.length > 300) log.shift(); };
+  const desc = (el) => { if (!el || !el.closest) return ''; const b = el.closest('button,[role=button],a,label,input,select,[data-act],[data-tool],svg'); const x = b || el; return (x.id ? '#' + x.id : x.tagName.toLowerCase()) + (x.dataset && (x.dataset.act || x.dataset.tool) ? '[' + (x.dataset.act || x.dataset.tool) + ']' : '') + ((x.textContent || '').trim() ? ' ' + x.textContent.trim().slice(0, 30) : ''); };
+  C.get = () => Object.assign({ total: n.clicks + n.inputs }, n, { ms: Date.now() - t0 });
+  C.reset = () => { n = { clicks: 0, inputs: 0, keys: 0, undos: 0, redos: 0 }; t0 = Date.now(); log = []; laps = []; return C.get(); };
+  C.lap = (name) => { const g = C.get(), prev = laps.length ? laps[laps.length - 1] : { total: 0, clicks: 0, inputs: 0, undos: 0 }; const r = Object.assign({ name: name || 'lap ' + (laps.length + 1) }, g, { d: { total: g.total - prev.total, clicks: g.clicks - prev.clicks, inputs: g.inputs - prev.inputs, undos: g.undos - prev.undos } }); laps.push(r); return r; };
+  C.laps = () => laps.slice();
+  Object.defineProperty(C, 'log', { get: () => log.slice() });
+  const isField = (el) => el && el.matches && el.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=button]),textarea');
+  document.addEventListener('pointerdown', (e) => { if (e.isPrimary === false || e.button !== 0) return; n.clicks++; push('click', desc(e.target)); }, true);
+  document.addEventListener('change', (e) => { if (isField(e.target)) { n.inputs++; push('input', desc(e.target) + ' = ' + String(e.target.value).slice(0, 20)); } }, true);
+  document.addEventListener('keydown', (e) => {
+    if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) return;
+    n.keys++;
+    const pl = A() && A().plan;
+    if (e.key === 'Enter' && pl && pl.typed && !isField(e.target)) { n.inputs++; push('input', 'plan ' + pl.typed); } // plano skaičiai (P typeKey)
+  }, true);
+  function wrapUndo() {
+    const a = A(); if (!a || a._ekUndoW) return !!(a && a._ekUndoW);
+    a._ekUndoW = true;
+    const u = a.undo, r = a.redo;
+    if (typeof u === 'function') a.undo = function () { n.undos++; push('undo', ''); return u.apply(this, arguments); };
+    if (typeof r === 'function') a.redo = function () { n.redos++; push('redo', ''); return r.apply(this, arguments); };
+    return true;
+  }
+
+  /* =================== geometrija =================== */
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  function wallOf(p, o) {
+    let g; try { g = N.levelGeom(p, o.level || 0); } catch (e) { return null; }
+    let best = null, bd = 1e9;
+    (g.walls || []).forEach((w) => {
+      const L = dist(w.a, w.b); if (L < 1) return;
+      const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], tt = (o.x - w.a[0]) * u[0] + (o.y - w.a[1]) * u[1];
+      if (tt < -1 || tt > L + 1) return;
+      const d = Math.abs((o.x - w.a[0]) * -u[1] + (o.y - w.a[1]) * u[0]);
+      if (d < bd && d <= (w.t || 20) / 2 + 6) { bd = d; best = w; }
+    });
+    if (!best) return null;
+    // kairysis / viršutinis galas – pirmas (kaip skaito plane)
+    let a = best.a, b = best.b;
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    if (Math.abs(dx) >= Math.abs(dy) ? dx < 0 : dy < 0) { a = best.b; b = best.a; }
+    const L = dist(a, b), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+    // vidinio kampo atitraukimas: storiausios prie galo prisijungiančios (ne kolinearios) sienos pusė
+    const off = (end) => {
+      let m = 0;
+      g.walls.forEach((w) => { if (w === best) return; const Lw = dist(w.a, w.b); if (Lw < 1) return; const uw = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw]; if (Math.abs(uw[0] * u[1] - uw[1] * u[0]) < 0.05) return; if (dist(w.a, end) < 2 || dist(w.b, end) < 2) m = Math.max(m, (w.t || 0) / 2); });
+      return m;
+    };
+    // stotelės: sienos galai ir T sandūros (pertvara, prisijungianti prie šios sienos) – „kampas“ = artimiausia sandūra (kambario kampas)
+    const stops = [{ at: 0, off: off(a) }, { at: L, off: off(b) }];
+    g.walls.forEach((w) => {
+      if (w === best) return; const Lw = dist(w.a, w.b); if (Lw < 1) return;
+      const uw = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw]; if (Math.abs(uw[0] * u[1] - uw[1] * u[0]) < 0.05) return;
+      [w.a, w.b].forEach((v) => { const tt = (v[0] - a[0]) * u[0] + (v[1] - a[1]) * u[1], d = Math.abs((v[0] - a[0]) * -u[1] + (v[1] - a[1]) * u[0]); if (tt > 2 && tt < L - 2 && d <= (best.t || 20) / 2 + 2) stops.push({ at: tt, off: (w.t || 0) / 2 }); });
+    });
+    return { w: best, a, b, L, u, offA: off(a), offB: off(b), stops, horiz: Math.abs(dx) >= Math.abs(dy) };
+  }
+  /** Artimiausios sandūros kairėje ir dešinėje nuo taško (sienos koordinatėje tt). */
+  const around = (W, tt) => { let l = W.stops[0], r = W.stops[1]; W.stops.forEach((s) => { if (s.at <= tt && s.at >= l.at) l = s; if (s.at >= tt && s.at <= r.at) r = s; }); return { lo: l.at + l.off, hi: r.at - r.off }; };
+  E.openingPos = function (oid) {
+    const p = A() && A().p, o = p && (p.openings || []).find((x) => x.id === oid); if (!o) return null;
+    const W = wallOf(p, o); if (!W) return null;
+    const tt = (o.x - W.a[0]) * W.u[0] + (o.y - W.a[1]) * W.u[1], R = around(W, tt);
+    return { a: Math.round(tt - o.w / 2 - R.lo), b: Math.round(R.hi - tt - o.w / 2), L: Math.round(R.hi - R.lo), horiz: W.horiz, W, R, tt };
+  };
+  E.setOpeningPos = function (oid, side, cm) {
+    const a = A(), p = a && a.p, o = p && (p.openings || []).find((x) => x.id === oid); if (!o || !(cm >= 0)) return false;
+    const P = E.openingPos(oid); if (!P) return false;
+    const W = P.W, lo = P.R.lo + o.w / 2, hi = P.R.hi - o.w / 2;
+    if (hi < lo) return false;
+    let tt = side === 'a' ? P.R.lo + cm + o.w / 2 : P.R.hi - cm - o.w / 2;
+    const clamped = tt < lo - 0.5 || tt > hi + 0.5;
+    tt = Math.max(lo, Math.min(hi, tt));
+    o.x = Math.round(W.a[0] + W.u[0] * tt); o.y = Math.round(W.a[1] + W.u[1] * tt);
+    a.commit();
+    if (clamped && a.toast) a.toast(t('Anga netilpo – padėta prie pat kampo (kambario sienos vidaus ilgis {l} m).', { l: fm(P.R.hi - P.R.lo) }));
+    return true;
+  };
+
+  /** Daugiakampio dalijimas tiese x = c (ax 'v') ar y = c (ax 'h'); tik kai tiesė kerta kraštą lygiai dvi vietos. */
+  function splitPoly(pts, ax, c) {
+    const k = ax === 'v' ? 0 : 1, sd = (v) => (v[k] < c - 0.5 ? -1 : v[k] > c + 0.5 ? 1 : 0);
+    const S = pts.map(sd);
+    if (!S.some((s) => s < 0) || !S.some((s) => s > 0)) return null;
+    // perėjimų skaičius (nuliai praleidžiami)
+    const nz = S.filter((s) => s !== 0); let ch = 0;
+    for (let i = 0; i < nz.length; i++) if (nz[i] !== nz[(i + 1) % nz.length]) ch++;
+    if (ch !== 2) return null;
+    const clip = (keep) => {
+      const out = [];
+      for (let i = 0; i < pts.length; i++) {
+        const P = pts[i], Q = pts[(i + 1) % pts.length], sp = sd(P), sq = sd(Q);
+        if (sp === keep || sp === 0) out.push([P[0], P[1]]);
+        if (sp !== 0 && sq !== 0 && sp !== sq) { const f = (c - P[k]) / (Q[k] - P[k]), X = [P[0] + (Q[0] - P[0]) * f, P[1] + (Q[1] - P[1]) * f]; X[k] = c; out.push([Math.round(X[0]), Math.round(X[1])]); }
+      }
+      // pasikartojantys ir kolinearūs taškai
+      const r = out.filter((v, i) => dist(v, out[(i + 1) % out.length]) > 0.5);
+      return r.filter((v, i) => { const a = r[(i - 1 + r.length) % r.length], b = r[(i + 1) % r.length]; return Math.abs((v[0] - a[0]) * (b[1] - v[1]) - (v[1] - a[1]) * (b[0] - v[0])) > 0.5; });
+    };
+    const L = clip(-1), R = clip(1);
+    return L.length >= 3 && R.length >= 3 ? [L, R] : null;
+  }
+  E.splitPoly = splitPoly;
+  /** Kambario dalijimas: ax 'v' – vertikali linija atstumu cm nuo kairio krašto (ašies), 'h' – horizontali nuo viršaus. */
+  E.split = function (rid, ax, cm) {
+    const a = A(), p = a && a.p, r = p && p.rooms.find((x) => x.id === rid); if (!r || !(cm > 0)) return false;
+    if (a.locked) { if (a.lockedToast) a.lockedToast(); return false; }
+    const g = G(), bb = g.bbox(r.pts), c = (ax === 'v' ? bb.x0 : bb.y0) + cm, span = ax === 'v' ? bb.w : bb.h;
+    if (cm >= span - 1) { a.toast(t('Atstumas {d} m – ne mažesnis už kambario {s} ({l} m).', { d: fm(cm), s: ax === 'v' ? t('plotį') : t('ilgį'), l: fm(span) })); return false; }
+    const parts = splitPoly(r.pts, ax, c);
+    if (!parts) { a.toast(t('Ši linija kerta kambarį daugiau nei dviejose vietose – padalykite kitur arba braižykite pertvarą.')); return false; }
+    const tp = r.type, min = N.Apsaugos && N.Apsaugos.roomMinOf ? N.Apsaugos.roomMinOf(tp) : 2e4;
+    const tiny = parts.find((q) => g.absArea(q) < Math.min(min, 1e4) - 1);
+    if (tiny) { a.toast(t('Viena dalis būtų per maža ({s} m²).', { s: N.fmtN ? N.fmtN(g.absArea(tiny) / 1e4, 2) : (g.absArea(tiny) / 1e4).toFixed(2) })); return false; }
+    const [P1, P2] = parts.map((q) => (g.ccw ? g.ccw(q) : q));
+    r.pts = P1;
+    const nr = Object.assign(N.clone ? N.clone(r) : JSON.parse(JSON.stringify(r)), { id: N.uid('r'), pts: P2, name: a.uniqueName ? a.uniqueName((N.ROOM_TYPES[tp] || {}).name || r.name, r.level) : r.name + ' 2' });
+    delete nr.shape;
+    p.rooms.push(nr);
+    a.sel = { kind: 'room', id: r.id };
+    a.commit();
+    a.toast(t('Kambarys padalytas: {a} ir {b}.', { a: r.name, b: nr.name }));
+    return nr.id;
+  };
+
+  /** Pažymėtos sienos ilgis: siena – stačiakampio kambario kraštas → kambario plotis / ilgis (P fitRoomSize); pertvara – galas b. */
+  E.wallLen = function (sel, cm) {
+    const a = A(), p = a && a.p; if (!p || !sel || !(cm > 0)) return false;
+    if (sel.kind === 'fwall') { const w = p.walls.find((x) => x.id === sel.id); if (!w) return false; const L = dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L]; w.b = [Math.round(w.a[0] + u[0] * cm), Math.round(w.a[1] + u[1] * cm)]; a.commit(); return true; }
+    const w = sel.wall; if (!w) return false;
+    const horiz = Math.abs(w.b[0] - w.a[0]) >= Math.abs(w.b[1] - w.a[1]);
+    const rr = (w.rooms || []).map((id) => p.rooms.find((r) => r.id === id)).filter((r) => r && a.rectRoom && a.rectRoom(r) && !(N.isOutdoor && N.isOutdoor(r)));
+    const r = rr.find((q) => { const b = G().bbox(q.pts); return Math.abs((horiz ? b.w : b.h) - dist(w.a, w.b)) < 2; });
+    if (!r || !a.fitRoomSize) { a.toast(t('Šios sienos ilgį keiskite kambario pločiu / ilgiu arba tempdami – ji ne viso stačiakampio kambario kraštas.')); return false; }
+    a.fitRoomSize(r, horiz ? 'w' : 'h', cm, 'f-ekwl');
+    return true;
+  };
+
+  /* =================== aukštas: kopija, veidrodis, dvibutis =================== */
+  const LKEYS = ['rooms', 'walls', 'openings'];
+  E.copyLevel = function (from) {
+    const a = A(), p = a && a.p; if (!p) return null;
+    if (a.locked) { if (a.lockedToast) a.lockedToast(); return null; }
+    from = from == null ? a.level : from;
+    const ids = p.levels.map((l) => l.idx), idx = Math.max(...ids) + 1, src = N.getLevel(p, from) || { height: 270, slab: 30 };
+    if (N.LEVEL_RANGE && idx > N.LEVEL_RANGE.max) { a.toast(t('Daugiau aukštų pridėti negalima.')); return null; }
+    p.levels.push({ idx, height: src.height, slab: src.slab });
+    if (N.sortLevels) N.sortLevels(p);
+    const cl = (x) => JSON.parse(JSON.stringify(x));
+    p.rooms.filter((r) => r.level === from && !(N.isOutdoor && N.isOutdoor(r))).forEach((r) => p.rooms.push(Object.assign(cl(r), { id: N.uid('r'), level: idx })));
+    (p.walls || []).filter((w) => w.level === from).forEach((w) => p.walls.push(Object.assign(cl(w), { id: N.uid('w'), level: idx })));
+    // durys į lauką antrame aukšte – langai (prancūziškas balkonas būtų atskiras sprendimas); vidaus durys – kaip yra
+    let g = null; try { g = N.levelGeom(p, from); } catch (e) { g = null; }
+    const extDoor = (o) => { if (o.kind !== 'door' || !g) return false; const w = (g.walls || []).find((x) => { const L = dist(x.a, x.b); if (L < 1) return false; const u = [(x.b[0] - x.a[0]) / L, (x.b[1] - x.a[1]) / L], tt = (o.x - x.a[0]) * u[0] + (o.y - x.a[1]) * u[1], d = Math.abs((o.x - x.a[0]) * -u[1] + (o.y - x.a[1]) * u[0]); return tt > -1 && tt < L + 1 && d <= (x.t || 20) / 2 + 6; }); return !!(w && w.ext); };
+    let nd = 0;
+    (p.openings || []).filter((o) => o.level === from).forEach((o) => {
+      if (extDoor(o)) { nd++; const pr = (N.WIN_PRESETS || [])[1] || { w: 120, h: 150, sill: 90, style: 'single' }; p.openings.push({ id: N.uid('o'), level: idx, kind: 'window', x: o.x, y: o.y, w: Math.min(o.w, 150), h: pr.h, sill: pr.sill, style: pr.style, frame: 'pvc' }); return; }
+      p.openings.push(Object.assign(cl(o), { id: N.uid('o'), level: idx }));
+    });
+    if (a.setLevel) a.setLevel(idx); else a.level = idx;
+    a.commit();
+    a.toast(t('{l}: nukopijuoti kambariai, pertvaros, durys ir langai{d}.', { l: N.levelName ? N.levelName(idx) : idx, d: nd ? t(' (lauko durys – langais)') : '' }));
+    return idx;
+  };
+  /** Taškų sąrašas – veidrodis per x = X (kryptis apverčiama, kad daugiakampis liktų teisingos orientacijos). */
+  const mx = (pts, X) => pts.map((v) => [Math.round(2 * X - v[0]), v[1]]).reverse();
+  function mirrorObj(k, o, X) {
+    if (k === 'rooms') { o.pts = mx(o.pts, X); }
+    else if (k === 'walls') { o.a = [Math.round(2 * X - o.a[0]), o.a[1]]; o.b = [Math.round(2 * X - o.b[0]), o.b[1]]; }
+    else { o.x = Math.round(2 * X - o.x); if (o.hinge != null && typeof o.hinge === 'string') o.hinge = o.hinge === 'l' ? 'r' : o.hinge === 'r' ? 'l' : o.hinge; if (o.flip != null) o.flip = !o.flip; if (o.side != null && typeof o.side === 'number') o.side = -o.side; }
+    if (k === 'items' && o.rot != null) o.rot = (360 - o.rot) % 360;
+    return o;
+  }
+  const houseBB = (p) => { const g = G(); let b = null; p.rooms.filter((r) => !(N.isOutdoor && N.isOutdoor(r))).forEach((r) => { const q = g.bbox(r.pts); b = b ? { x0: Math.min(b.x0, q.x0), x1: Math.max(b.x1, q.x1), y0: Math.min(b.y0, q.y0), y1: Math.max(b.y1, q.y1) } : { x0: q.x0, x1: q.x1, y0: q.y0, y1: q.y1 }; }); return b; };
+  /** Veidrodis: apverčiamas visas namas (visi aukštai kartu – kad sutaptų), per namo vidurį. */
+  E.mirror = function () {
+    const a = A(), p = a && a.p; if (!p) return false;
+    if (a.locked) { if (a.lockedToast) a.lockedToast(); return false; }
+    const bb = houseBB(p); if (!bb) return false;
+    const X = (bb.x0 + bb.x1) / 2;
+    ['rooms', 'walls', 'openings', 'items'].forEach((k) => (p[k] || []).forEach((o) => mirrorObj(k, o, X))); // ir lauko zonos (terasa) – kartu su baldais
+    a.commit();
+    a.toast(t('Planas apverstas (veidrodis) – visi aukštai.'));
+    return true;
+  };
+  /** Dvibutis / sublokuotas: veidrodinė kopija per dešinę namo sieną (bendra siena), visiems aukštams; angos ant bendros sienos nekopijuojamos. */
+  E.twin = function () {
+    const a = A(), p = a && a.p; if (!p) return false;
+    if (a.locked) { if (a.lockedToast) a.lockedToast(); return false; }
+    const bb = houseBB(p); if (!bb) return false;
+    // bandoma dešinėje, tada kairėje; jei P apsaugos kurią nors kopiją perstūmė (netelpa sklype / užlipa) – bandymas atšaukiamas
+    for (const X of [bb.x1, bb.x0]) {
+      const r = twinAt(a, X);
+      if (r > 0) { a.toast(t('Pridėta veidrodinė antra namo pusė (dvibutis / sublokuotas): {n} kambariai, bendra siena – {s}.', { n: r, s: X === bb.x1 ? t('dešinėje') : t('kairėje') })); return true; }
+    }
+    a.toast(t('Antra namo pusė netelpa sklype – reikia apie {w} m pločio užstatymo zonos. Padidinkite sklypą (Aplinka) ir bandykite dar kartą.', { w: N.fmtN ? N.fmtN((2 * (bb.x1 - bb.x0)) / 100, 1) : (2 * (bb.x1 - bb.x0)) / 100 }));
+    return false;
+  };
+  function twinAt(a, X) {
+    const p = a.p, cl = (x) => JSON.parse(JSON.stringify(x)), outd = p.rooms.filter((r) => N.isOutdoor && N.isOutdoor(r));
+    const add = [];
+    ['rooms', 'walls', 'openings', 'items'].forEach((k) => (p[k] || []).forEach((o) => {
+      if (k === 'rooms' && N.isOutdoor && N.isOutdoor(o)) return; // lauko zonos (terasa) – ne (sklype užliptų ant esamų)
+      if (k === 'items' && outd.some((z) => G().inPoly && G().inPoly([o.x, o.y], z.pts))) return; // terasos baldai – kartu su terasa
+      if (k === 'openings' && Math.abs(o.x - X) < 20) return; // ant bendros sienos
+      const c = mirrorObj(k, cl(o), X); c.id = N.uid(k === 'rooms' ? 'r' : k === 'walls' ? 'w' : k === 'openings' ? 'o' : 'i');
+      if (k === 'rooms') c.name = c.name + ' (2)';
+      add.push([k, c]);
+    }));
+    const want = new Map(add.filter(([k]) => k === 'rooms').map(([, c]) => [c.id, JSON.stringify(c.pts)]));
+    add.forEach(([k, c]) => p[k].push(c));
+    a.commit();
+    const ok = [...want].every(([id, pts]) => { const r = a.p.rooms.find((q) => q.id === id); return r && JSON.stringify(r.pts) === pts; });
+    if (ok) return want.size;
+    n.undos--; a.undo(); // vidinis atšaukimas (skaitiklyje neskaičiuojamas)
+    return 0;
+  }
+
+  /* =================== ItemPanel dalys =================== */
+  function regParts() {
+    const IP = N.ItemPanel; if (!IP || !IP.register || E._reg) return !!E._reg;
+    E._reg = true;
+    // angos padėtis nuo kampo
+    IP.register('ekranas-angos-padetis', { kinds: ['opening'], order: 5, title: t('Padėtis sienoje'),
+      render(s) {
+        const P = E.openingPos(s.id); if (!P) return '';
+        const la = P.horiz ? t('Nuo kairio kampo, cm') : t('Nuo viršutinio kampo, cm'), lb = P.horiz ? t('Nuo dešinio kampo, cm') : t('Nuo apatinio kampo, cm');
+        return `<div class="ek-op"><div class="g2"><label class="f">${esc(la)}<input id="f-ekoa" data-ekop="a" type="number" inputmode="numeric" step="1" value="${P.a}"></label><label class="f">${esc(lb)}<input id="f-ekob" data-ekop="b" type="number" inputmode="numeric" step="1" value="${P.b}"></label></div><p class="mu">${esc(t('Nuo kambario vidinio kampo iki angos krašto. Kambario sienos vidaus ilgis {l} m. Įveskite ir spauskite Enter.', { l: fm(P.L) }))}</p></div>`;
+      },
+      onInput(e, s) { const el = e.target.closest('[data-ekop]'); if (!el) return false; const v = parseCm(el.value); if (v == null || v < 0) { A().renderPanel(); return true; } E.setOpeningPos(s.id, el.dataset.ekop, v); return true; },
+    });
+    // kambario dalijimas
+    IP.register('ekranas-kambario-dalijimas', { kinds: ['room'], order: 24, title: t('Padalyti kambarį'),
+      render(s, p) {
+        const r = p.rooms.find((x) => x.id === s.id); if (!r || (N.isOutdoor && N.isOutdoor(r))) return '';
+        const bb = G().bbox(r.pts), ax = E._ax || 'v';
+        return `<div class="ek-split"><div class="chips" role="group" aria-label="${esc(t('Linijos kryptis'))}"><button type="button" class="chip${ax === 'v' ? ' on' : ''}" data-eksax="v">${esc(t('│ kairė / dešinė'))}</button><button type="button" class="chip${ax === 'h' ? ' on' : ''}" data-eksax="h">${esc(t('— viršus / apačia'))}</button></div>
+          <div class="g2"><label class="f">${esc(ax === 'v' ? t('Ties, m nuo kairės') : t('Ties, m nuo viršaus'))}<input id="f-eksp" data-eksp="1" type="text" inputmode="decimal" placeholder="${esc(fm(Math.round((ax === 'v' ? bb.w : bb.h) / 2)))}"></label><button type="button" class="btn" data-eksgo="1" style="align-self:end">${esc(t('Padalyti'))}</button></div>
+          <p class="mu">${esc(t('Viena linija – du kambariai su pertvara tarp jų (plotis {w} m, ilgis {h} m, matuojama pagal sienų ašis).', { w: fm(bb.w), h: fm(bb.h) }))}</p></div>`;
+      },
+      onClick(e, s) {
+        const ax = e.target.closest('[data-eksax]'); if (ax) { E._ax = ax.dataset.eksax; A().renderPanel(); return true; }
+        if (e.target.closest('[data-eksgo]')) { const el = $('#f-eksp'); const v = parseM(el && (el.value || el.placeholder)); if (v) E.split(s.id, E._ax || 'v', v); return true; }
+        return false;
+      },
+      onInput(e, s) { const el = e.target.closest('[data-eksp]'); if (!el) return false; const v = parseM(el.value); if (v) E.split(s.id, E._ax || 'v', v); return true; },
+    });
+    // sienos ilgis
+    IP.register('ekranas-sienos-ilgis', { kinds: ['wall', 'fwall'], order: 3, title: t('Sienos ilgis'),
+      render(s, p) {
+        const w = s.kind === 'fwall' ? (p.walls || []).find((x) => x.id === s.id) : s.wall; if (!w) return '';
+        const L = Math.round(dist(w.a, w.b)), ang = ((Math.round((-Math.atan2(w.b[1] - w.a[1], w.b[0] - w.a[0]) * 180) / Math.PI) % 180) + 180) % 180;
+        return `<div class="ek-wl"><div class="g2"><label class="f">${esc(t('Ilgis (ašimi), m'))}<input id="f-ekwl" data-ekwl="1" type="text" inputmode="decimal" value="${esc(fm(L))}"></label><label class="f">${esc(t('Kampas, °'))}<input type="text" value="${ang}" readonly tabindex="-1"></label></div></div>`;
+      },
+      onInput(e, s) { const el = e.target.closest('[data-ekwl]'); if (!el) return false; const v = parseM(el.value); if (v) E.wallLen(s, v); return true; },
+    });
+    return true;
+  }
+
+  /* =================== aukšto skydelis =================== */
+  function levelBlock() {
+    const pb = $('#pb'), a = A();
+    if (!pb || !a || !a.p || a.sel || !pb.querySelector('#f-lh') || pb.querySelector('.ek-lv')) return;
+    const p = a.p, has = p.rooms.some((r) => r.level === a.level && !(N.isOutdoor && N.isOutdoor(r)));
+    if (!has) return;
+    const el = document.createElement('div');
+    el.className = 'ek-lv';
+    el.innerHTML = `<h2>${esc(t('Greitai'))}</h2><div class="ek-lvb"><button type="button" class="btn" data-eklv="copy">${esc(t('Kopijuoti aukštą aukštyn'))}</button><button type="button" class="btn" data-eklv="mirror">${esc(t('Veidrodis ⇋'))}</button><button type="button" class="btn" data-eklv="twin">${esc(t('Dvibutis / sublokuotas'))}</button></div><p class="mu">${esc(t('Kopija – kambariai, pertvaros, durys ir langai (lauko durys – langais). Veidrodis apverčia visą namą; dvibutis – prideda veidrodinę antrą pusę prie dešinės sienos. Kiekvieną – vienas „Atšaukti“.'))}</p>`;
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-eklv]'); if (!b) return; const k = b.dataset.eklv; if (k === 'copy') E.copyLevel(); else if (k === 'mirror') E.mirror(); else E.twin(); });
+    const lh = pb.querySelector('#f-lh'), host = lh.closest('div.g2') || lh.closest('div');
+    const sec = host && host.parentElement && host.parentElement !== pb ? host.parentElement : host;
+    if (sec && sec.parentElement) sec.after(el); else pb.appendChild(el);
+  }
+
+  /* =================== Tab braižant grandine =================== */
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return;
+    const pl = A() && A().plan; if (!pl || !pl.typeMode || isField(e.target)) return;
+    if (pl.typeMode() !== 'len' || !pl.typed) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!/</.test(pl.typed)) pl.typed += '<';
+    if (pl.renderType) pl.renderType();
+    if (pl.renderSoon) pl.renderSoon();
+  }, true);
+
+  function init() {
+    wrapUndo(); regParts();
+    if (!E._reg) setTimeout(() => regParts(), 500);
+    if (!A() || !A()._ekUndoW) setTimeout(wrapUndo, 500);
+    const pb = $('#pb');
+    if (pb) { let q = false; new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; levelBlock(); }); }).observe(pb, { childList: true }); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 0)); else setTimeout(init, 0);
+})();
