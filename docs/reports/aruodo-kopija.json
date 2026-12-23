@@ -1,10 +1,14 @@
 {
- "head": "57b1c7b7",
- "at": "2026-12-23T19:04:40.787Z",
- "pct": 25.278148642634623,
- "good": 1136,
- "bad": 158,
- "imp": 32,
+ "head": "6bcf6445",
+ "at": "2026-12-23T19:42:36.912Z",
+ "pct": 90.99391480730223,
+ "pctA": 90.99391480730223,
+ "pctB": 75.77702702702703,
+ "good": 2243,
+ "bad": 217,
+ "imp": 5,
+ "impRoom": 0,
+ "impOther": 5,
  "namai": [
   {
    "id": "01-split-level",
@@ -16,13 +20,15 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": ""
     },
     {
      "name": "1 a.: perdanga 30 cm",
-     "n": 0,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -30,13 +36,15 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 280 cm"
     },
     {
      "name": "1 a.: kambarys „Svetainė“ (stačiakampis)",
-     "n": 3,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 48.00 / 48.00 m²"
     },
     {
@@ -44,6 +52,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
     },
     {
@@ -51,13 +60,15 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²"
     },
     {
      "name": "1 a.: kambarys „Garažas“ (stačiakampis)",
-     "n": 5,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 48.00 / 48.00 m²"
     },
     {
@@ -65,6 +76,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²"
     },
     {
@@ -72,6 +84,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²"
     },
     {
@@ -79,34 +92,39 @@
      "n": 4,
      "ok": false,
      "imp": false,
-     "why": "nuokrypis 63 cm (padėta 730; 760, pasukta 0°)"
+     "room": false,
+     "why": "nuokrypis 60 cm (padėta 740; 765, pasukta 0°)"
     },
     {
      "name": "1 a.: laiptų pataisa (pasukti / perkelti)",
-     "n": 11,
+     "n": 9,
      "ok": true,
      "imp": false,
-     "why": "po pataisos (740; 700), 0°"
+     "room": false,
+     "why": "po pataisos (740; 715), 0°"
     },
     {
      "name": "1 a.: laiptai stairs-straight",
      "n": 4,
-     "ok": false,
+     "ok": true,
      "imp": false,
-     "why": "nuokrypis 128 cm (padėta 650; 820, pasukta 0°)"
+     "room": false,
+     "why": "nuokrypis 0 cm (padėta 740; 895, pasukta 0°)"
     },
     {
      "name": "1 a.: laiptų pataisa (pasukti / perkelti)",
-     "n": 23,
+     "n": 5,
      "ok": true,
      "imp": false,
-     "why": "po pataisos (740; 900), 180°"
+     "room": false,
+     "why": "po pataisos (740; 895), 180°"
     },
     {
      "name": "1 a.: durys 100×210 ties (650; 1000)",
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
     },
     {
@@ -114,6 +132,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
     },
     {
@@ -121,6 +140,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 210/210"
     },
     {
@@ -128,6 +148,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 250/250, aukštis 210/210"
     },
     {
@@ -135,6 +156,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -142,6 +164,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -149,6 +172,7 @@
      "n": 5,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
     },
     {
@@ -156,6 +180,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 300/300, aukštis 230/230, palangė 0/0"
     },
     {
@@ -163,6 +188,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -170,6 +196,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 150/150"
     },
     {
@@ -177,6 +204,7 @@
      "n": 6,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "liko 0"
     },
     {
@@ -184,6 +212,7 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -191,48 +220,55 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 260 cm"
     },
     {
      "name": "2 a.: kambarys „Miegamasis 1“ (stačiakampis)",
      "n": 4,
-     "ok": false,
-     "imp": true,
-     "why": "grindų lygis -170 cm aukšto atžvilgiu – programoje galima tik 0…+150; kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m², grindys 310 ≠ 140 cm"
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
     },
     {
      "name": "2 a.: kambarys „Miegamasis 2“ (stačiakampis)",
      "n": 2,
-     "ok": false,
-     "imp": true,
-     "why": "grindų lygis -170 cm aukšto atžvilgiu – programoje galima tik 0…+150; kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m², grindys 310 ≠ 140 cm"
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
     },
     {
      "name": "2 a.: kambarys „Koridorius“ (stačiakampis)",
      "n": 3,
-     "ok": false,
-     "imp": true,
-     "why": "grindų lygis -170 cm aukšto atžvilgiu – programoje galima tik 0…+150; kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m², grindys 310 ≠ 140 cm"
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²"
     },
     {
      "name": "2 a.: kambarys „Vonia“ (stačiakampis)",
      "n": 3,
-     "ok": false,
-     "imp": true,
-     "why": "grindų lygis -170 cm aukšto atžvilgiu – programoje galima tik 0…+150; kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m², grindys 310 ≠ 140 cm"
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²"
     },
     {
      "name": "2 a.: kambarys „Vaikų kambarys“ (stačiakampis)",
      "n": 3,
-     "ok": false,
-     "imp": true,
-     "why": "grindų lygis -170 cm aukšto atžvilgiu – programoje galima tik 0…+150; kampų nuokrypis 0 cm, plotas 17.50 / 17.50 m², grindys 310 ≠ 140 cm"
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 17.50 / 17.50 m²"
     },
     {
      "name": "2 a.: kambarys „Tėvų miegamasis“ (stačiakampis)",
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 36.00 / 36.00 m²"
     },
     {
@@ -240,6 +276,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²"
     },
     {
@@ -247,27 +284,23 @@
      "n": 3,
      "ok": false,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 25 cm, plotas 11.00 / 10.00 m²"
     },
     {
      "name": "2 a.: laiptai stairs-straight",
      "n": 4,
-     "ok": false,
+     "ok": true,
      "imp": false,
-     "why": "nuokrypis 140 cm (padėta 610; 550, pasukta 90°)"
-    },
-    {
-     "name": "2 a.: laiptų pataisa (pasukti / perkelti)",
-     "n": 20,
-     "ok": false,
-     "imp": false,
-     "why": "po pataisos (740; 550), 90°"
+     "room": false,
+     "why": "nuokrypis 0 cm (padėta 740; 575, pasukta 0°)"
     },
     {
      "name": "2 a.: durys 80×210 ties (1000; 500)",
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -275,6 +308,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -282,6 +316,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -289,6 +324,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -296,6 +332,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -303,6 +340,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -310,6 +348,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -317,20 +356,23 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
      "name": "2 a.: langas 150×150 ties (1600; 825)",
-     "n": 1,
-     "ok": false,
+     "n": 2,
+     "ok": true,
      "imp": false,
-     "why": "anga nesukurta"
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
      "name": "2 a.: langas 60×90 ties (950; 1000)",
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
     },
     {
@@ -338,33 +380,40 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
     },
     {
      "name": "2 a.: langas 60×90 ties (0; 575)",
-     "n": 1,
-     "ok": false,
+     "n": 4,
+     "ok": true,
      "imp": false,
-     "why": "anga nesukurta"
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
     },
     {
      "name": "Stogas: gable, 25°",
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "tipas gable, nuolydis 25° / 25°, karnizas 50 / 50 cm, kraigas x / x"
     }
    ],
-   "good": 129,
-   "bad": 37,
-   "imp": 15,
-   "clicks": 181,
+   "good": 142,
+   "bad": 7,
+   "imp": 0,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 149,
    "nematuota": [
     "dalies stogas gable 25° (5 kamb.)",
     "split-level",
     "ramp"
    ],
-   "pct": 7.743097238895558,
+   "pctA": 95.30201342281879,
+   "pctB": 95.30201342281879,
+   "pct": 95.30201342281879,
    "err": []
   },
   {
@@ -377,13 +426,15 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": ""
     },
     {
      "name": "1 a.: perdanga 30 cm",
-     "n": 0,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -391,13 +442,15 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 290 cm"
     },
     {
      "name": "1 a.: kambarys „Svetainė“ (5 kampų)",
-     "n": 8,
+     "n": 9,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 40.88 / 40.88 m²"
     },
     {
@@ -405,6 +458,7 @@
      "n": 7,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 34.88 / 34.88 m²"
     },
     {
@@ -412,6 +466,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 9.00 / 9.00 m²"
     },
     {
@@ -419,6 +474,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 13.50 / 13.50 m²"
     },
     {
@@ -426,6 +482,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 13.50 / 13.50 m²"
     },
     {
@@ -433,6 +490,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 7.50 / 7.50 m²"
     },
     {
@@ -440,6 +498,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²"
     },
     {
@@ -447,6 +506,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 3.00 / 3.00 m²"
     },
     {
@@ -454,6 +514,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 2.25 / 2.25 m²"
     },
     {
@@ -461,6 +522,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 2.25 / 2.25 m²"
     },
     {
@@ -468,6 +530,7 @@
      "n": 9,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 63.00 / 63.00 m²"
     },
     {
@@ -475,6 +538,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±1 cm, plotis 180/180, aukštis 210/210"
     },
     {
@@ -482,6 +546,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
     },
     {
@@ -489,6 +554,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
     },
     {
@@ -496,6 +562,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
     },
     {
@@ -503,6 +570,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -510,6 +578,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -517,6 +586,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -524,6 +594,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -531,6 +602,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -538,6 +610,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -545,6 +618,7 @@
      "n": 5,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
     },
     {
@@ -552,6 +626,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 300/300, aukštis 230/230, palangė 0/0"
     },
     {
@@ -559,6 +634,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
     },
     {
@@ -566,6 +642,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -573,6 +650,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -580,6 +658,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
     },
     {
@@ -587,6 +666,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -594,6 +674,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 140/140, palangė 90/90"
     },
     {
@@ -601,19 +682,24 @@
      "n": 4,
      "ok": false,
      "imp": false,
+     "room": false,
      "why": "tipas gable, nuolydis 35° / 35°, karnizas 60 / 60 cm, kraigas y / x"
     }
    ],
-   "good": 98,
+   "good": 103,
    "bad": 4,
    "imp": 0,
-   "clicks": 102,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 107,
    "nematuota": [
     "dalies stogas gable 35° (5 kamb.)",
     "diagonal-wall",
     "valley"
    ],
-   "pct": 96.07843137254902,
+   "pctA": 96.26168224299066,
+   "pctB": 96.26168224299066,
+   "pct": 96.26168224299066,
    "err": []
   },
   {
@@ -626,13 +712,15 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": ""
     },
     {
      "name": "1 a.: perdanga 30 cm",
-     "n": 0,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -640,13 +728,15 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 280 cm"
     },
     {
      "name": "1 a.: kambarys „Svetainė“ (stačiakampis)",
-     "n": 3,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²"
     },
     {
@@ -654,6 +744,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 25.00 / 25.00 m²"
     },
     {
@@ -661,6 +752,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²"
     },
     {
@@ -668,6 +760,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m²"
     },
     {
@@ -675,6 +768,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 7.00 / 7.00 m²"
     },
     {
@@ -682,27 +776,23 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 7.00 / 7.00 m²"
     },
     {
      "name": "1 a.: laiptai stairs-u-winder",
      "n": 4,
-     "ok": false,
-     "imp": false,
-     "why": "nuokrypis 15 cm (padėta 125; 700, pasukta 0°)"
-    },
-    {
-     "name": "1 a.: laiptų pataisa (pasukti / perkelti)",
-     "n": 5,
      "ok": true,
      "imp": false,
-     "why": "po pataisos (115; 700), 0°"
+     "room": false,
+     "why": "nuokrypis 0 cm (padėta 125; 700, pasukta 0°)"
     },
     {
      "name": "1 a.: durys 100×210 ties (200; 900)",
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
     },
     {
@@ -710,6 +800,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 210/210"
     },
     {
@@ -717,6 +808,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
     },
     {
@@ -724,6 +816,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -731,6 +824,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -738,6 +832,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -745,6 +840,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
     },
     {
@@ -752,6 +848,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 300/300, aukštis 230/230, palangė 0/0"
     },
     {
@@ -759,6 +856,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -766,6 +864,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -773,6 +872,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -780,6 +880,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 150/150"
     },
     {
@@ -787,6 +888,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "liko 0"
     },
     {
@@ -794,6 +896,7 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -801,6 +904,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 260 cm"
     },
     {
@@ -808,6 +912,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
     },
     {
@@ -815,6 +920,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
     },
     {
@@ -822,6 +928,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 16.50 / 16.50 m²"
     },
     {
@@ -829,6 +936,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 4.00 / 4.00 m²"
     },
     {
@@ -836,6 +944,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 15.75 / 15.75 m²"
     },
     {
@@ -843,6 +952,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²"
     },
     {
@@ -850,6 +960,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 12.25 / 12.25 m²"
     },
     {
@@ -857,6 +968,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -864,6 +976,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -871,6 +984,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -878,6 +992,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -885,6 +1000,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -892,6 +1008,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -899,6 +1016,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -906,6 +1024,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -913,27 +1032,32 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 230/230, palangė 0/0"
     },
     {
      "name": "2 a.: langas 90×140 ties (1100; 725)",
-     "n": 1,
-     "ok": false,
+     "n": 3,
+     "ok": true,
      "imp": false,
-     "why": "anga nesukurta"
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 140/140, palangė 90/90"
     },
     {
      "name": "Stogas: gable, 45°",
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "tipas gable, nuolydis 45° / 45°, karnizas 60 / 60 cm, kraigas x / x"
     }
    ],
-   "good": 104,
-   "bad": 5,
+   "good": 111,
+   "bad": 0,
    "imp": 0,
-   "clicks": 109,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 111,
    "nematuota": [
     "skylight",
     "skylight",
@@ -943,7 +1067,9 @@
     "dormer",
     "french-balcony"
    ],
-   "pct": 95.41284403669725,
+   "pctA": 100,
+   "pctB": 100,
+   "pct": 100,
    "err": []
   },
   {
@@ -956,13 +1082,15 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": ""
     },
     {
      "name": "1 a.: perdanga 30 cm",
-     "n": 0,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -970,13 +1098,15 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 280 cm"
     },
     {
      "name": "1 a.: kambarys „Svetainė (antra šviesa)“ (stačiakampis)",
-     "n": 4,
+     "n": 5,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 42.00 / 42.00 m²"
     },
     {
@@ -984,6 +1114,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²"
     },
     {
@@ -991,6 +1122,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 15.75 / 15.75 m²"
     },
     {
@@ -998,6 +1130,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 3.00 / 3.00 m²"
     },
     {
@@ -1005,6 +1138,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 3.75 / 3.75 m²"
     },
     {
@@ -1012,6 +1146,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 2.00 / 2.00 m²"
     },
     {
@@ -1019,6 +1154,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 17.50 / 17.50 m²"
     },
     {
@@ -1026,20 +1162,23 @@
      "n": 4,
      "ok": false,
      "imp": false,
-     "why": "nuokrypis 110 cm (padėta 220; 710, pasukta 90°)"
+     "room": false,
+     "why": "nuokrypis 30 cm (padėta 210; 770, pasukta 90°)"
     },
     {
      "name": "1 a.: laiptų pataisa (pasukti / perkelti)",
-     "n": 15,
+     "n": 6,
      "ok": true,
      "imp": false,
-     "why": "po pataisos (120; 720), 90°"
+     "room": false,
+     "why": "po pataisos (190; 770), 90°"
     },
     {
      "name": "1 a.: durys 110×210 ties (250; 950)",
      "n": 5,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 110/110, aukštis 210/210"
     },
     {
@@ -1047,6 +1186,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 210/210"
     },
     {
@@ -1054,6 +1194,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 200/200, aukštis 210/210"
     },
     {
@@ -1061,6 +1202,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -1068,6 +1210,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -1075,6 +1218,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -1082,6 +1226,7 @@
      "n": 5,
      "ok": false,
      "imp": true,
+     "room": false,
      "why": "vieta ±0 cm, plotis 400/400, aukštis 400/560, palangė 0/0"
     },
     {
@@ -1089,6 +1234,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 300/300, aukštis 230/230, palangė 0/0"
     },
     {
@@ -1096,6 +1242,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
     },
     {
@@ -1103,6 +1250,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -1110,6 +1258,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -1117,13 +1266,15 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 140/140, palangė 90/90"
     },
     {
      "name": "2 a.: ištrinti programos sukurtą kontūrą (1 kamb.)",
-     "n": 4,
+     "n": 6,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "liko 0"
     },
     {
@@ -1131,6 +1282,7 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -1138,6 +1290,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 280 cm"
     },
     {
@@ -1145,6 +1298,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 31.50 / 31.50 m²"
     },
     {
@@ -1152,6 +1306,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²"
     },
     {
@@ -1159,6 +1314,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
     },
     {
@@ -1166,6 +1322,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 5.00 / 5.00 m²"
     },
     {
@@ -1173,6 +1330,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 5.00 / 5.00 m²"
     },
     {
@@ -1180,6 +1338,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 15.75 / 15.75 m²"
     },
     {
@@ -1187,6 +1346,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 8.75 / 8.75 m²"
     },
     {
@@ -1194,6 +1354,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 17.50 / 17.50 m²"
     },
     {
@@ -1201,6 +1362,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -1208,20 +1370,23 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
      "name": "2 a.: durys 70×210 ties (950; 500)",
-     "n": 2,
-     "ok": false,
+     "n": 3,
+     "ok": true,
      "imp": false,
-     "why": "anga nesukurta"
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
      "name": "2 a.: durys 80×210 ties (225; 600)",
-     "n": 1,
+     "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -1229,6 +1394,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 210/210"
     },
     {
@@ -1236,6 +1402,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -1243,54 +1410,64 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
      "name": "2 a.: langas 150×150 ties (1200; 200)",
-     "n": 1,
-     "ok": false,
+     "n": 4,
+     "ok": true,
      "imp": false,
-     "why": "anga nesukurta"
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
      "name": "2 a.: langas 150×150 ties (0; 775)",
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
      "name": "2 a.: langas 150×150 ties (950; 950)",
-     "n": 1,
-     "ok": false,
+     "n": 2,
+     "ok": true,
      "imp": false,
-     "why": "anga nesukurta"
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
      "name": "2 a.: langas 60×90 ties (1200; 500)",
-     "n": 1,
-     "ok": false,
+     "n": 4,
+     "ok": true,
      "imp": false,
-     "why": "anga nesukurta"
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
     },
     {
      "name": "Stogas: shed, 12°",
      "n": 5,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "tipas shed, nuolydis 12° / 12°, karnizas 40 / 40 cm"
     }
    ],
-   "good": 111,
-   "bad": 9,
+   "good": 123,
+   "bad": 4,
    "imp": 5,
-   "clicks": 125,
+   "impRoom": 0,
+   "impOther": 5,
+   "clicks": 132,
    "nematuota": [
     "double-height",
     "gallery",
     "chimney"
    ],
-   "pct": 17.903225806451612,
+   "pctA": 93.18181818181819,
+   "pctB": 19.617224880382775,
+   "pct": 93.18181818181819,
    "err": []
   },
   {
@@ -1303,13 +1480,15 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": ""
     },
     {
      "name": "1 a.: perdanga 30 cm",
-     "n": 0,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -1317,13 +1496,15 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 280 cm"
     },
     {
      "name": "1 a.: kambarys „Svetainė“ (stačiakampis)",
-     "n": 3,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 35.75 / 35.75 m²"
     },
     {
@@ -1331,6 +1512,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 22.00 / 22.00 m²"
     },
     {
@@ -1338,6 +1520,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 19.25 / 19.25 m²"
     },
     {
@@ -1345,6 +1528,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 7.50 / 7.50 m²"
     },
     {
@@ -1352,6 +1536,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 16.50 / 16.50 m²"
     },
     {
@@ -1359,6 +1544,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 3.00 / 3.00 m²"
     },
     {
@@ -1366,6 +1552,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 3.00 / 3.00 m²"
     },
     {
@@ -1373,6 +1560,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²"
     },
     {
@@ -1380,6 +1568,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²"
     },
     {
@@ -1387,6 +1576,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²"
     },
     {
@@ -1394,13 +1584,15 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 3.00 / 3.00 m²"
     },
     {
      "name": "1 a.: kambarys „Garažas 2 automobiliams“ (stačiakampis)",
-     "n": 4,
+     "n": 3,
      "ok": false,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 25 cm, plotas 40.63 / 42.25 m²"
     },
     {
@@ -1408,6 +1600,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 210/210"
     },
     {
@@ -1415,6 +1608,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
     },
     {
@@ -1422,6 +1616,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 210/210"
     },
     {
@@ -1429,6 +1624,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 210/210"
     },
     {
@@ -1436,6 +1632,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 210/210"
     },
     {
@@ -1443,6 +1640,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 200/200, aukštis 210/210"
     },
     {
@@ -1450,6 +1648,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 200/200, aukštis 210/210"
     },
     {
@@ -1457,6 +1656,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -1464,6 +1664,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -1471,6 +1672,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -1478,6 +1680,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -1485,6 +1688,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -1492,6 +1696,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -1499,6 +1704,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
     },
     {
@@ -1506,6 +1712,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 500/500, aukštis 210/210"
     },
     {
@@ -1513,6 +1720,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
     },
     {
@@ -1520,6 +1728,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -1527,6 +1736,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
     },
     {
@@ -1534,6 +1744,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -1541,6 +1752,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -1548,6 +1760,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
     },
     {
@@ -1555,6 +1768,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -1562,6 +1776,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 150/150"
     },
     {
@@ -1569,20 +1784,25 @@
      "n": 5,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "tipas hip, nuolydis 30° / 30°, karnizas 70 / 70 cm, kraigas x / x"
     }
    ],
-   "good": 101,
-   "bad": 4,
+   "good": 106,
+   "bad": 3,
    "imp": 0,
-   "clicks": 105,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 109,
    "nematuota": [
     "dalies stogas hip 30° (1 kamb.)",
     "bay",
     "porch",
     "garage-floor"
    ],
-   "pct": 96.19047619047619,
+   "pctA": 97.24770642201835,
+   "pctB": 97.24770642201835,
+   "pct": 97.24770642201835,
    "err": []
   },
   {
@@ -1595,13 +1815,15 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": ""
     },
     {
      "name": "1 a.: perdanga 30 cm",
-     "n": 0,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -1609,13 +1831,15 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 300 cm"
     },
     {
      "name": "1 a.: kambarys „Svetainė“ (stačiakampis)",
-     "n": 3,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 48.00 / 48.00 m²"
     },
     {
@@ -1623,6 +1847,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²"
     },
     {
@@ -1630,6 +1855,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²"
     },
     {
@@ -1637,6 +1863,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 4.50 / 4.50 m²"
     },
     {
@@ -1644,6 +1871,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 7.50 / 7.50 m²"
     },
     {
@@ -1651,27 +1879,23 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 28.00 / 28.00 m²"
     },
     {
      "name": "1 a.: laiptai stairs-straight",
      "n": 4,
-     "ok": false,
-     "imp": false,
-     "why": "nuokrypis 80 cm (padėta 180; 750, pasukta 90°)"
-    },
-    {
-     "name": "1 a.: laiptų pataisa (pasukti / perkelti)",
-     "n": 11,
      "ok": true,
      "imp": false,
-     "why": "po pataisos (110; 750), 90°"
+     "room": false,
+     "why": "nuokrypis 0 cm (padėta 205; 750, pasukta 90°)"
     },
     {
      "name": "1 a.: durys 110×210 ties (200; 900)",
      "n": 5,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 110/110, aukštis 210/210"
     },
     {
@@ -1679,6 +1903,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 210/210"
     },
     {
@@ -1686,6 +1911,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 250/250, aukštis 210/210"
     },
     {
@@ -1693,6 +1919,7 @@
      "n": 5,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -1700,6 +1927,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -1707,6 +1935,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
     },
     {
@@ -1714,6 +1943,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 300/300, aukštis 210/210"
     },
     {
@@ -1721,6 +1951,7 @@
      "n": 5,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 500/500, aukštis 250/250, palangė 0/0"
     },
     {
@@ -1728,6 +1959,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 400/400, aukštis 250/250, palangė 0/0"
     },
     {
@@ -1735,6 +1967,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 300/300, aukštis 60/60, palangė 160/160"
     },
     {
@@ -1742,13 +1975,15 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 230/230, palangė 0/0"
     },
     {
      "name": "2 a.: ištrinti programos sukurtą kontūrą (1 kamb.)",
-     "n": 4,
+     "n": 6,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "liko 0"
     },
     {
@@ -1756,6 +1991,7 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -1763,27 +1999,31 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 290 cm"
     },
     {
      "name": "2 a.: kambarys „Miegamasis 1“ (stačiakampis)",
      "n": 3,
-     "ok": false,
-     "imp": true,
-     "why": "kambarys nesukurtas (programa atmetė)"
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 24.75 / 24.75 m²"
     },
     {
      "name": "2 a.: kambarys „Vonia 1“ (stačiakampis)",
      "n": 2,
-     "ok": false,
-     "imp": true,
-     "why": "kambarys nesukurtas (programa atmetė)"
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 7.50 / 7.50 m²"
     },
     {
      "name": "2 a.: kambarys „Drabužinė“ (stačiakampis)",
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 6.25 / 6.25 m²"
     },
     {
@@ -1791,6 +2031,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²"
     },
     {
@@ -1798,6 +2039,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 12.25 / 12.25 m²"
     },
     {
@@ -1805,34 +2047,39 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 12.25 / 12.25 m²"
     },
     {
      "name": "2 a.: kambarys „Vonia 2“ (stačiakampis)",
-     "n": 1,
-     "ok": false,
-     "imp": true,
-     "why": "kambarys nesukurtas (programa atmetė)"
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 6.00 / 6.00 m²"
     },
     {
      "name": "2 a.: kambarys „Kabinetas“ (stačiakampis)",
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 15.00 / 15.00 m²"
     },
     {
-     "name": "2 a.: kambarys „Stogo terasa“ (stačiakampis)",
-     "n": 3,
-     "ok": false,
-     "imp": true,
-     "why": "kambarys nesukurtas (programa atmetė)"
+     "name": "2 a.: „Stogo terasa“ – atvira žemesnio aukšto stogo dalis kaip terasa",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "atvira dalis – terrace"
     },
     {
      "name": "2 a.: durys 80×210 ties (300; 225)",
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -1840,6 +2087,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -1847,6 +2095,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -1854,20 +2103,23 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
      "name": "2 a.: durys 70×210 ties (-100; 450)",
      "n": 4,
-     "ok": false,
+     "ok": true,
      "imp": false,
-     "why": "vieta ±190 cm, plotis 70/70, aukštis 210/210"
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
      "name": "2 a.: durys 100×210 ties (375; 700)",
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
     },
     {
@@ -1875,6 +2127,7 @@
      "n": 5,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -1882,62 +2135,72 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
     },
     {
      "name": "2 a.: langas 300×230 ties (-250; 225)",
-     "n": 2,
-     "ok": false,
+     "n": 5,
+     "ok": true,
      "imp": false,
-     "why": "anga nesukurta"
+     "room": false,
+     "why": "vieta ±0 cm, plotis 300/300, aukštis 230/230, palangė 0/0"
     },
     {
      "name": "2 a.: langas 300×60 ties (25; 0)",
-     "n": 1,
-     "ok": false,
+     "n": 4,
+     "ok": true,
      "imp": false,
-     "why": "anga nesukurta"
+     "room": false,
+     "why": "vieta ±0 cm, plotis 300/300, aukštis 60/60, palangė 160/160"
     },
     {
      "name": "2 a.: langas 240×150 ties (625; 0)",
-     "n": 1,
-     "ok": false,
+     "n": 3,
+     "ok": true,
      "imp": false,
-     "why": "anga nesukurta"
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
     },
     {
      "name": "2 a.: langas 400×150 ties (425; 900)",
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 400/400, aukštis 150/150, palangė 85/85"
     },
     {
      "name": "2 a.: langas 60×90 ties (-250; 575)",
-     "n": 1,
-     "ok": false,
+     "n": 4,
+     "ok": true,
      "imp": false,
-     "why": "anga nesukurta"
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
     },
     {
      "name": "2 a.: langas 60×90 ties (-250; 800)",
-     "n": 1,
-     "ok": false,
+     "n": 4,
+     "ok": true,
      "imp": false,
-     "why": "anga nesukurta"
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
     },
     {
      "name": "Stogas: flat",
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "tipas flat"
     }
    ],
-   "good": 120,
-   "bad": 14,
-   "imp": 9,
-   "clicks": 143,
+   "good": 155,
+   "bad": 0,
+   "imp": 0,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 155,
    "nematuota": [
     "dalies stogas terrace ° (1 kamb.)",
     "dalies stogas flat ° (1 kamb.)",
@@ -1945,7 +2208,9 @@
     "corner-window",
     "roof-terrace"
    ],
-   "pct": 11.60541586073501,
+   "pctA": 100,
+   "pctB": 100,
+   "pct": 100,
    "err": []
   },
   {
@@ -1958,13 +2223,15 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": ""
     },
     {
      "name": "1 a.: perdanga 30 cm",
-     "n": 0,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -1972,13 +2239,15 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 270 cm"
     },
     {
      "name": "1 a.: kambarys „Garažas“ (stačiakampis)",
-     "n": 3,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 19.80 / 19.80 m²"
     },
     {
@@ -1986,6 +2255,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²"
     },
     {
@@ -1993,6 +2263,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 3.75 / 3.75 m²"
     },
     {
@@ -2000,6 +2271,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 3.75 / 3.75 m²"
     },
     {
@@ -2007,6 +2279,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 16.50 / 16.50 m²"
     },
     {
@@ -2014,6 +2287,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 15.00 / 15.00 m²"
     },
     {
@@ -2021,20 +2295,23 @@
      "n": 4,
      "ok": false,
      "imp": false,
-     "why": "nuokrypis 27 cm (padėta 505; 165, pasukta 0°)"
+     "room": false,
+     "why": "nuokrypis 27 cm (padėta 505; 170, pasukta 0°)"
     },
     {
      "name": "1 a.: laiptų pataisa (pasukti / perkelti)",
      "n": 7,
-     "ok": true,
+     "ok": false,
      "imp": false,
-     "why": "po pataisos (485; 175), 0°"
+     "room": false,
+     "why": "po pataisos (505; 170), 0°"
     },
     {
      "name": "1 a.: durys 100×210 ties (480; 0)",
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
     },
     {
@@ -2042,6 +2319,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 250/250, aukštis 210/210"
     },
     {
@@ -2049,6 +2327,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -2056,6 +2335,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -2063,6 +2343,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -2070,6 +2351,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 210/210"
     },
     {
@@ -2077,6 +2359,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 200/200, aukštis 210/210"
     },
     {
@@ -2084,6 +2367,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -2091,6 +2375,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 230/230, palangė 0/0"
     },
     {
@@ -2098,6 +2383,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "liko 0"
     },
     {
@@ -2105,6 +2391,7 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -2112,6 +2399,7 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 270 cm"
     },
     {
@@ -2119,6 +2407,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 14.85 / 14.85 m²"
     },
     {
@@ -2126,6 +2415,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 9.00 / 9.00 m²"
     },
     {
@@ -2133,6 +2423,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 7.50 / 7.50 m²"
     },
     {
@@ -2140,6 +2431,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 16.50 / 16.50 m²"
     },
     {
@@ -2147,20 +2439,23 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²"
     },
     {
-     "name": "2 a.: kambarys „Terasa virš garažo priekio“ (stačiakampis)",
-     "n": 3,
-     "ok": false,
-     "imp": true,
-     "why": "kambarys nesukurtas (programa atmetė)"
+     "name": "2 a.: „Terasa virš garažo priekio“ – atvira žemesnio aukšto stogo dalis kaip terasa",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "atvira dalis – terrace"
     },
     {
      "name": "2 a.: durys 80×210 ties (330; 300)",
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -2168,13 +2463,15 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
-     "name": "2 a.: durys 80×210 ties (330; 650)",
+     "name": "2 a.: durys 80×210 ties (330; 900)",
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -2182,6 +2479,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -2189,6 +2487,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
     },
     {
@@ -2196,6 +2495,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -2203,6 +2503,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -2210,6 +2511,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -2217,19 +2519,24 @@
      "n": 5,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "tipas shed, nuolydis 10° / 10°, karnizas 30 / 30 cm"
     }
    ],
-   "good": 93,
-   "bad": 4,
-   "imp": 3,
-   "clicks": 100,
+   "good": 94,
+   "bad": 11,
+   "imp": 0,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 105,
    "nematuota": [
     "party-wall",
     "neighbor-volume",
     "roof-terrace"
    ],
-   "pct": 23.425692695214106,
+   "pctA": 89.52380952380952,
+   "pctB": 89.52380952380952,
+   "pct": 89.52380952380952,
    "err": []
   },
   {
@@ -2242,6 +2549,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": ""
     },
     {
@@ -2249,13 +2557,15 @@
      "n": 5,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "reljefas slope, 280 cm, kryptis 180"
     },
     {
      "name": "1 a.: perdanga 30 cm",
-     "n": 0,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -2263,13 +2573,15 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 280 cm"
     },
     {
      "name": "1 a.: kambarys „Svetainė“ (stačiakampis)",
-     "n": 3,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 35.00 / 35.00 m²"
     },
     {
@@ -2277,6 +2589,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²"
     },
     {
@@ -2284,6 +2597,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²"
     },
     {
@@ -2291,6 +2605,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²"
     },
     {
@@ -2298,6 +2613,7 @@
      "n": 2,
      "ok": false,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 25 cm, plotas 9.00 / 10.00 m²"
     },
     {
@@ -2305,6 +2621,7 @@
      "n": 2,
      "ok": false,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 25 cm, plotas 4.50 / 4.00 m²"
     },
     {
@@ -2312,6 +2629,7 @@
      "n": 2,
      "ok": false,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 25 cm, plotas 4.50 / 4.00 m²"
     },
     {
@@ -2319,6 +2637,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
     },
     {
@@ -2326,6 +2645,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 210/210"
     },
     {
@@ -2333,6 +2653,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -2340,6 +2661,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -2347,6 +2669,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 200/200, aukštis 210/210"
     },
     {
@@ -2354,6 +2677,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 210/210"
     },
     {
@@ -2361,6 +2685,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
     },
     {
@@ -2368,6 +2693,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -2375,6 +2701,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -2382,6 +2709,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -2389,6 +2717,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 140/140, palangė 90/90"
     },
     {
@@ -2396,6 +2725,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 150/150"
     },
     {
@@ -2403,6 +2733,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštai -1,0, dabar -1"
     },
     {
@@ -2410,6 +2741,7 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -2417,6 +2749,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 260 cm"
     },
     {
@@ -2424,6 +2757,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²"
     },
     {
@@ -2431,6 +2765,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 6.25 / 6.25 m²"
     },
     {
@@ -2438,6 +2773,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 6.25 / 6.25 m²"
     },
     {
@@ -2445,6 +2781,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²"
     },
     {
@@ -2452,6 +2789,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²"
     },
     {
@@ -2459,6 +2797,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²"
     },
     {
@@ -2466,6 +2805,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²"
     },
     {
@@ -2473,27 +2813,23 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": ""
     },
     {
      "name": "0 a.: laiptai stairs-straight",
      "n": 4,
-     "ok": false,
+     "ok": true,
      "imp": false,
-     "why": "nuokrypis 211 cm (padėta 1080; 75, pasukta 90°)"
-    },
-    {
-     "name": "0 a.: laiptų pataisa (pasukti / perkelti)",
-     "n": 36,
-     "ok": false,
-     "imp": false,
-     "why": "po pataisos (1250; 195), 90°"
+     "room": false,
+     "why": "nuokrypis 0 cm (padėta 1225; 200, pasukta 0°)"
     },
     {
      "name": "0 a.: durys 240×210 ties (300; 900)",
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 210/210"
     },
     {
@@ -2501,6 +2837,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -2508,6 +2845,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -2515,6 +2853,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -2522,6 +2861,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -2529,6 +2869,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -2536,6 +2877,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 210/210"
     },
     {
@@ -2543,6 +2885,7 @@
      "n": 5,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
     },
     {
@@ -2550,27 +2893,32 @@
      "n": 1,
      "ok": false,
      "imp": false,
-     "why": "anga nesukurta"
+     "room": false,
+     "why": "anga nesukurta („Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis“)"
     },
     {
      "name": "0 a.: langas 150×150 ties (1300; 700)",
      "n": 1,
      "ok": false,
      "imp": false,
-     "why": "anga nesukurta"
+     "room": false,
+     "why": "anga nesukurta („Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis“)"
     },
     {
      "name": "Stogas: gable, 30°",
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "tipas gable, nuolydis 30° / 30°, karnizas 80 / 80 cm, kraigas x / x"
     }
    ],
-   "good": 105,
-   "bad": 48,
+   "good": 114,
+   "bad": 8,
    "imp": 0,
-   "clicks": 153,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 122,
    "nematuota": [
     "walkout-basement",
     "balcony",
@@ -2578,7 +2926,9 @@
     "retaining-wall",
     "no-windows-below-grade"
    ],
-   "pct": 68.62745098039215,
+   "pctA": 93.44262295081967,
+   "pctB": 93.44262295081967,
+   "pct": 93.44262295081967,
    "err": []
   },
   {
@@ -2591,13 +2941,15 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": ""
     },
     {
      "name": "1 a.: perdanga 25 cm",
-     "n": 2,
+     "n": 6,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 25 cm"
     },
     {
@@ -2605,13 +2957,15 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 250 cm"
     },
     {
      "name": "1 a.: kambarys „Seklyčia“ (stačiakampis)",
-     "n": 3,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²"
     },
     {
@@ -2619,6 +2973,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²"
     },
     {
@@ -2626,6 +2981,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 7.00 / 7.00 m²"
     },
     {
@@ -2633,6 +2989,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 7.50 / 7.50 m²"
     },
     {
@@ -2640,13 +2997,15 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 12.50 / 12.50 m²"
     },
     {
      "name": "1 a.: kambarys „Įstiklinta veranda“ (stačiakampis)",
-     "n": 4,
+     "n": 3,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 8.00 / 8.00 m²"
     },
     {
@@ -2654,27 +3013,23 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 8.00 / 8.00 m²"
     },
     {
      "name": "1 a.: laiptai stairs-straight",
      "n": 4,
-     "ok": false,
-     "imp": false,
-     "why": "nuokrypis 40 cm (padėta 210; 625, pasukta 90°)"
-    },
-    {
-     "name": "1 a.: laiptų pataisa (pasukti / perkelti)",
-     "n": 7,
      "ok": true,
      "imp": false,
-     "why": "po pataisos (240; 625), 90°"
+     "room": false,
+     "why": "nuokrypis 0 cm (padėta 155; 625, pasukta 90°)"
     },
     {
      "name": "1 a.: durys 90×210 ties (300; 950)",
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
     },
     {
@@ -2682,6 +3037,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
     },
     {
@@ -2689,6 +3045,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -2696,6 +3053,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -2703,6 +3061,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -2710,6 +3069,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -2717,6 +3077,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -2724,6 +3085,7 @@
      "n": 5,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 130/130, palangė 80/80"
     },
     {
@@ -2731,6 +3093,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 130/130, palangė 80/80"
     },
     {
@@ -2738,6 +3101,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 100/100, aukštis 120/120, palangė 85/85"
     },
     {
@@ -2745,6 +3109,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 100/100, aukštis 120/120, palangė 85/85"
     },
     {
@@ -2752,6 +3117,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 100/100, aukštis 120/120, palangė 85/85"
     },
     {
@@ -2759,6 +3125,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 110/110"
     },
     {
@@ -2766,6 +3133,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 120/120, palangė 80/80"
     },
     {
@@ -2773,6 +3141,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 120/120, palangė 80/80"
     },
     {
@@ -2780,6 +3149,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 120/120, palangė 80/80"
     },
     {
@@ -2787,6 +3157,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 120/120, palangė 80/80"
     },
     {
@@ -2794,6 +3165,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "liko 0"
     },
     {
@@ -2801,6 +3173,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 25 cm"
     },
     {
@@ -2808,6 +3181,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 230 cm"
     },
     {
@@ -2815,6 +3189,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 60.00 / 60.00 m²"
     },
     {
@@ -2822,6 +3197,7 @@
      "n": 5,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 80/80, palangė 60/60"
     },
     {
@@ -2829,6 +3205,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 80/80, palangė 60/60"
     },
     {
@@ -2836,13 +3213,16 @@
      "n": 3,
      "ok": false,
      "imp": false,
+     "room": false,
      "why": "tipas gable, nuolydis 42° / 42°, karnizas 50 / 50 cm, kraigas x / y"
     }
    ],
-   "good": 110,
-   "bad": 7,
+   "good": 111,
+   "bad": 3,
    "imp": 0,
-   "clicks": 117,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 114,
    "nematuota": [
     "dalies stogas shed 20° (1 kamb.)",
     "dalies stogas shed 15° (1 kamb.)",
@@ -2853,7 +3233,9 @@
     "stove",
     "wood-trim"
    ],
-   "pct": 94.01709401709402,
+   "pctA": 97.36842105263158,
+   "pctB": 97.36842105263158,
+   "pct": 97.36842105263158,
    "err": []
   },
   {
@@ -2866,13 +3248,15 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": ""
     },
     {
      "name": "1 a.: perdanga 30 cm",
-     "n": 0,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -2880,13 +3264,15 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 280 cm"
     },
     {
      "name": "1 a.: kambarys „Svetainė A“ (stačiakampis)",
-     "n": 3,
+     "n": 4,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²"
     },
     {
@@ -2894,6 +3280,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 17.50 / 17.50 m²"
     },
     {
@@ -2901,6 +3288,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²"
     },
     {
@@ -2908,6 +3296,7 @@
      "n": 2,
      "ok": false,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 25 cm, plotas 3.50 / 3.00 m²"
     },
     {
@@ -2915,6 +3304,7 @@
      "n": 2,
      "ok": false,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 25 cm, plotas 3.50 / 4.00 m²"
     },
     {
@@ -2922,6 +3312,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²"
     },
     {
@@ -2929,6 +3320,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²"
     },
     {
@@ -2936,6 +3328,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 17.50 / 17.50 m²"
     },
     {
@@ -2943,6 +3336,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²"
     },
     {
@@ -2950,6 +3344,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 3.00 / 3.00 m²"
     },
     {
@@ -2957,6 +3352,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 4.00 / 4.00 m²"
     },
     {
@@ -2964,41 +3360,39 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²"
     },
     {
      "name": "1 a.: laiptai stairs-l-winder",
      "n": 4,
-     "ok": false,
-     "imp": false,
-     "why": "nuokrypis 30 cm (padėta 660; 330, pasukta 90°)"
-    },
-    {
-     "name": "1 a.: laiptų pataisa (pasukti / perkelti)",
-     "n": 6,
      "ok": true,
      "imp": false,
-     "why": "po pataisos (680; 330), 90°"
+     "room": false,
+     "why": "nuokrypis 10 cm (padėta 635; 350, pasukta 90°)"
     },
     {
      "name": "1 a.: laiptai stairs-l-winder",
      "n": 4,
      "ok": false,
      "imp": false,
-     "why": "nuokrypis 67 cm (padėta 940; 390, pasukta 90°)"
+     "room": false,
+     "why": "nuokrypis 41 cm (padėta 985; 390, pasukta 90°)"
     },
     {
      "name": "1 a.: laiptų pataisa (pasukti / perkelti)",
-     "n": 12,
-     "ok": false,
+     "n": 10,
+     "ok": true,
      "imp": false,
-     "why": "po pataisos (920; 330), 0°"
+     "room": false,
+     "why": "po pataisos (965; 350), 270°"
     },
     {
      "name": "1 a.: durys 90×210 ties (450; 350)",
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
     },
     {
@@ -3006,6 +3400,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 210/210"
     },
     {
@@ -3013,6 +3408,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 200/200, aukštis 210/210"
     },
     {
@@ -3020,6 +3416,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 250/250, aukštis 210/210"
     },
     {
@@ -3027,6 +3424,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -3034,6 +3432,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -3041,6 +3440,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 230/230, palangė 0/0"
     },
     {
@@ -3048,6 +3448,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -3055,6 +3456,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -3062,6 +3464,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
     },
     {
@@ -3069,6 +3472,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 210/210"
     },
     {
@@ -3076,6 +3480,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 200/200, aukštis 210/210"
     },
     {
@@ -3083,6 +3488,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 250/250, aukštis 210/210"
     },
     {
@@ -3090,6 +3496,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -3097,6 +3504,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -3104,6 +3512,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 230/230, palangė 0/0"
     },
     {
@@ -3111,6 +3520,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -3118,6 +3528,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -3125,6 +3536,7 @@
      "n": 6,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "liko 0"
     },
     {
@@ -3132,6 +3544,7 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "perdanga 30 cm"
     },
     {
@@ -3139,6 +3552,7 @@
      "n": 0,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "aukštis 270 cm"
     },
     {
@@ -3146,6 +3560,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 20.25 / 20.25 m²"
     },
     {
@@ -3153,6 +3568,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²"
     },
     {
@@ -3160,6 +3576,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²"
     },
     {
@@ -3167,6 +3584,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²"
     },
     {
@@ -3174,6 +3592,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 8.75 / 8.75 m²"
     },
     {
@@ -3181,6 +3600,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 7.00 / 7.00 m²"
     },
     {
@@ -3188,6 +3608,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 20.25 / 20.25 m²"
     },
     {
@@ -3195,6 +3616,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²"
     },
     {
@@ -3202,6 +3624,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²"
     },
     {
@@ -3209,6 +3632,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²"
     },
     {
@@ -3216,6 +3640,7 @@
      "n": 2,
      "ok": false,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 25 cm, plotas 7.88 / 8.75 m²"
     },
     {
@@ -3223,6 +3648,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": true,
      "why": "kampų nuokrypis 0 cm, plotas 7.00 / 7.00 m²"
     },
     {
@@ -3230,6 +3656,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -3237,6 +3664,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -3244,6 +3672,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -3251,6 +3680,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -3258,6 +3688,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -3265,6 +3696,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -3272,6 +3704,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -3279,6 +3712,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -3286,6 +3720,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 140/140, palangė 90/90"
     },
     {
@@ -3293,6 +3728,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
     },
     {
@@ -3300,6 +3736,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -3307,6 +3744,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -3314,6 +3752,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
     },
     {
@@ -3321,6 +3760,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -3328,6 +3768,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
     },
     {
@@ -3335,6 +3776,7 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -3342,6 +3784,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -3349,6 +3792,7 @@
      "n": 2,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
@@ -3356,6 +3800,7 @@
      "n": 1,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 90/90, aukštis 140/140, palangė 90/90"
     },
     {
@@ -3363,6 +3808,7 @@
      "n": 4,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
     },
     {
@@ -3370,13 +3816,16 @@
      "n": 3,
      "ok": true,
      "imp": false,
+     "room": false,
      "why": "tipas gable, nuolydis 38° / 38°, karnizas 50 / 50 cm, kraigas x / x"
     }
    ],
-   "good": 165,
-   "bad": 26,
+   "good": 178,
+   "bad": 10,
    "imp": 0,
-   "clicks": 191,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 188,
    "nematuota": [
     "porch",
     "porch",
@@ -3385,7 +3834,3254 @@
     "two-entrances",
     "two-stairs"
    ],
-   "pct": 86.38743455497382,
+   "pctA": 94.68085106382979,
+   "pctB": 94.68085106382979,
+   "pct": 94.68085106382979,
+   "err": []
+  },
+  {
+   "id": "11-T-erkeris-balkonas",
+   "pavadinimas": "T formos dviaukštis: trapecinis erkeris per abu aukštus, balkonas ant kolonų virš įėjimo",
+   "saltinis": "T planas su erkeriu ir balkonu",
+   "steps": [
+    {
+     "name": "Naujas tuščias projektas",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": ""
+    },
+    {
+     "name": "1 a.: perdanga 30 cm",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "1 a.: lubų aukštis 290 cm",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 290 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Svetainė su erkeriu“ (6 kampų)",
+     "n": 10,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 23.00 / 23.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Virtuvė“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Valgomasis“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Holas“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „WC“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 3.00 / 3.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Katilinė“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 5.00 / 5.00 m²"
+    },
+    {
+     "name": "1 a.: laiptai stairs-u-winder",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "nuokrypis 10 cm (padėta 675; -330, pasukta 0°)"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (400; -225)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 150×210 ties (600; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 150×210 ties (400; 250)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 150×210 ties (800; 250)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 70×210 ties (475; -450)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (675; -450)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (600; 600)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 90×150 ties (450; 550)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±1 cm, plotis 90/90, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 90×150 ties (750; 550)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±1 cm, plotis 90/90, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (200; 500)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 240×230 ties (1000; 500)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 230/230, palangė 0/0"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (0; 250)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (1200; 250)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 90×140 ties (800; -225)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 140/140, palangė 90/90"
+    },
+    {
+     "name": "2 a.: ištrinti programos sukurtą kontūrą (1 kamb.)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "liko 0"
+    },
+    {
+     "name": "2 a.: perdanga 30 cm",
+     "n": 0,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "2 a.: lubų aukštis 280 cm",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 280 cm"
+    },
+    {
+     "name": "2 a.: kambarys „Tėvų miegamasis su erkeriu“ (6 kampų)",
+     "n": 9,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 23.00 / 23.00 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Miegamasis 2“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Vaikų kambarys“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Holas 2 a.“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Vonia“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 8.00 / 8.00 m²"
+    },
+    {
+     "name": "2 a.: durys 90×210 ties (600; 0)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
+    },
+    {
+     "name": "2 a.: durys 80×210 ties (600; -450)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "2 a.: durys 90×210 ties (400; -225)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
+    },
+    {
+     "name": "2 a.: langas 150×150 ties (600; 600)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "2 a.: langas 90×150 ties (450; 550)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±1 cm, plotis 90/90, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "2 a.: langas 90×150 ties (750; 550)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±1 cm, plotis 90/90, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "2 a.: langas 150×150 ties (200; 500)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "2 a.: langas 150×150 ties (1000; 500)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "2 a.: langas 90×140 ties (0; 250)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 140/140, palangė 90/90"
+    },
+    {
+     "name": "2 a.: langas 90×140 ties (1200; 250)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 140/140, palangė 90/90"
+    },
+    {
+     "name": "2 a.: langas 60×90 ties (600; -650)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
+    },
+    {
+     "name": "Stogas: hip, 30°",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "tipas hip, nuolydis 30° / 30°, karnizas 60 / 60 cm, kraigas y / x"
+    }
+   ],
+   "good": 127,
+   "bad": 4,
+   "imp": 0,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 131,
+   "nematuota": [
+    "dalies stogas hip 30° (2 kamb.)",
+    "bay",
+    "balcony",
+    "valley"
+   ],
+   "pctA": 96.94656488549619,
+   "pctB": 96.94656488549619,
+   "pct": 96.94656488549619,
+   "err": []
+  },
+  {
+   "id": "12-U-atriumas",
+   "pavadinimas": "U formos vienaaukštis aplink vidinį kiemą: įstiklinta galerija, aukštesnė svetainė (3,6 m)",
+   "saltinis": "U planas su vidiniu kiemu",
+   "steps": [
+    {
+     "name": "Naujas tuščias projektas",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": ""
+    },
+    {
+     "name": "1 a.: perdanga 30 cm",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "1 a.: lubų aukštis 270 cm",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 270 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Svetainė“ (stačiakampis)",
+     "n": 5,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 42.00 / 42.00 m², lubos 570 ≠ 360 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Virtuvė“ (stačiakampis)",
+     "n": 3,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m², lubos 570 ≠ 360 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Įstiklinta galerija“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Prieškambaris“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „WC“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 6.00 / 6.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Katilinė“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Miegamasis 1“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Vonia“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 12.50 / 12.50 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Miegamasis 2“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Kabinetas“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 15.00 / 15.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Vidinis kiemas (terasa)“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 90.00 / 90.00 m²"
+    },
+    {
+     "name": "1 a.: durys 110×210 ties (800; -300)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 110/110, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 150×210 ties (800; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 150×210 ties (600; 100)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 70×210 ties (1000; -150)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (1400; 0)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (1600; 100)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 70×210 ties (1850; 450)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 90×210 ties (1600; 900)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (1850; 0)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 250×210 ties (300; 700)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 250/250, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 300×210 ties (600; 450)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 300/300, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 240×210 ties (1100; 200)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: langas 240×230 ties (850; 200)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 230/230, palangė 0/0"
+    },
+    {
+     "name": "1 a.: langas 300×230 ties (1400; 200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 300/300, aukštis 230/230, palangė 0/0"
+    },
+    {
+     "name": "1 a.: langas 400×250 ties (0; 350)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 400/400, aukštis 250/250, palangė 0/0"
+    },
+    {
+     "name": "1 a.: langas 240×150 ties (300; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (0; 900)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 240×230 ties (300; 1100)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 230/230, palangė 0/0"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (2100; 225)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 60×90 ties (2100; 575)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (2100; 900)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (1850; 1100)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (1850; -300)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 60×60 ties (1400; -300)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 150/150"
+    },
+    {
+     "name": "Stogas: flat",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "tipas flat"
+    }
+   ],
+   "good": 114,
+   "bad": 8,
+   "imp": 0,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 122,
+   "nematuota": [
+    "dalies stogas flat ° (2 kamb.)",
+    "courtyard",
+    "room-height",
+    "glass-wall",
+    "skylight-strip"
+   ],
+   "pctA": 93.44262295081967,
+   "pctB": 93.44262295081967,
+   "pct": 93.44262295081967,
+   "err": []
+  },
+  {
+   "id": "13-bokstelis-apvali",
+   "pavadinimas": "Dviaukštis su apvaliu laiptų bokšteliu kampe ir pusapvaliu erkeriu svetainėje",
+   "saltinis": "apvalios sienos ir bokštelis",
+   "steps": [
+    {
+     "name": "Naujas tuščias projektas",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": ""
+    },
+    {
+     "name": "1 a.: perdanga 30 cm",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "1 a.: lubų aukštis 290 cm",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 290 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Svetainė su pusapvaliu erkeriu“ (13 kampų)",
+     "n": 17,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 81 cm, plotas 41.23 / 41.13 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Virtuvė“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Holas“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Kabinetas“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 28.00 / 28.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Laiptų bokštelis“ (16 kampų)",
+     "n": 19,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 188 cm, plotas 10.06 / 9.90 m²"
+    },
+    {
+     "name": "1 a.: laiptai stairs-spiral",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "nuokrypis 0 cm (padėta 1290; -540, pasukta 0°)"
+    },
+    {
+     "name": "1 a.: durys 90×210 ties (700; -200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 150×210 ties (925; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 200×210 ties (700; 250)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 200/200, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (1150; -200)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: langas 240×150 ties (350; 0)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (0; 250)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (1150; 250)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (350; -400)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (0; -200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "2 a.: ištrinti programos sukurtą kontūrą (2 kamb.)",
+     "n": 6,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "liko 0"
+    },
+    {
+     "name": "2 a.: perdanga 30 cm",
+     "n": 0,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "2 a.: lubų aukštis 280 cm",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 280 cm"
+    },
+    {
+     "name": "2 a.: kambarys „Miegamasis 1“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 35.00 / 35.00 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Miegamasis 2“ (stačiakampis)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Holas 2 a.“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Vonia“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Vaikų kambarys“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Laiptų bokštelis 2 a.“ (16 kampų)",
+     "n": 19,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 146 cm, plotas 9.60 / 9.90 m²"
+    },
+    {
+     "name": "2 a.: durys 80×210 ties (925; 0)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "2 a.: durys 80×210 ties (700; 100)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "2 a.: langas 240×150 ties (350; 500)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "2 a.: langas 150×150 ties (0; 250)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "2 a.: langas 150×150 ties (1150; 250)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "2 a.: langas 150×150 ties (925; 500)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "2 a.: langas 60×90 ties (175; -400)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
+    },
+    {
+     "name": "2 a.: langas 150×150 ties (525; -400)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "Stogas: hip, 35°",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "tipas hip, nuolydis 35° / 35°, karnizas 50 / 50 cm, kraigas x / x"
+    }
+   ],
+   "good": 98,
+   "bad": 55,
+   "imp": 0,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 153,
+   "nematuota": [
+    "dalies stogas cone 55° (1 kamb.)",
+    "round-tower",
+    "curved-bay",
+    "curved-windows",
+    "tower-windows"
+   ],
+   "pctA": 64.05228758169935,
+   "pctB": 64.05228758169935,
+   "pct": 64.05228758169935,
+   "err": []
+  },
+  {
+   "id": "14-mansardinis-rusio-garazas",
+   "pavadinimas": "Namas su laužtiniu mansardiniu stogu ir garažu rūsyje (nuovaža 15 %)",
+   "saltinis": "mansardinis stogas ir garažas rūsyje",
+   "steps": [
+    {
+     "name": "Naujas tuščias projektas",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": ""
+    },
+    {
+     "name": "1 a.: perdanga 30 cm",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "1 a.: lubų aukštis 280 cm",
+     "n": 0,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 280 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Svetainė“ (stačiakampis)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Virtuvė“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Holas“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Miegamasis“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Vonia“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²"
+    },
+    {
+     "name": "1 a.: laiptai stairs-u-winder",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "nuokrypis 0 cm (padėta 125; 760, pasukta 0°)"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (200; 900)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 150×210 ties (200; 500)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 200×210 ties (600; 250)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 200/200, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (400; 700)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 70×210 ties (750; 700)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: langas 240×150 ties (300; 0)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (800; 0)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (0; 250)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (1000; 250)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (575; 900)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 60×90 ties (875; 900)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
+    },
+    {
+     "name": "2 a.: ištrinti programos sukurtą kontūrą (1 kamb.)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "liko 0"
+    },
+    {
+     "name": "2 a.: perdanga 30 cm",
+     "n": 0,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "2 a.: lubų aukštis 260 cm",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 260 cm"
+    },
+    {
+     "name": "2 a.: kambarys „Miegamasis 2“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Miegamasis 3“ (stačiakampis)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Holas 2 a.“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Vonia 2“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 11.25 / 11.25 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Vaikų kambarys“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 15.75 / 15.75 m²"
+    },
+    {
+     "name": "2 a.: durys 80×210 ties (250; 450)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "2 a.: durys 70×210 ties (400; 675)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "2 a.: langas 150×150 ties (0; 225)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "2 a.: langas 150×150 ties (1000; 225)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "2 a.: langas 90×140 ties (0; 675)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 140/140, palangė 90/90"
+    },
+    {
+     "name": "2 a.: langas 150×150 ties (1000; 675)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "Rūsys: „+ rūsys“",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštai -1,0,1, dabar -1"
+    },
+    {
+     "name": "0 a.: perdanga 30 cm",
+     "n": 0,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "0 a.: lubų aukštis 250 cm",
+     "n": 0,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 250 cm"
+    },
+    {
+     "name": "0 a.: kambarys „Garažas“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 42.00 / 42.00 m²"
+    },
+    {
+     "name": "0 a.: kambarys „Katilinė“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m²"
+    },
+    {
+     "name": "0 a.: kambarys „Sandėlis“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m²"
+    },
+    {
+     "name": "0 a.: kambarys „Rūsio holas“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
+    },
+    {
+     "name": "0 a.: laiptai stairs-straight",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "nuokrypis 32 cm (padėta 760; 825, pasukta 90°)"
+    },
+    {
+     "name": "0 a.: laiptų pataisa (pasukti / perkelti)",
+     "n": 8,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "po pataisos (780; 805), 90°"
+    },
+    {
+     "name": "0 a.: durys 500×210 ties (300; 0)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 500/500, aukštis 210/210"
+    },
+    {
+     "name": "0 a.: durys 80×210 ties (600; 175)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "0 a.: durys 90×210 ties (300; 700)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
+    },
+    {
+     "name": "0 a.: durys 80×210 ties (800; 700)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "0 a.: langas 60×60 ties (1000; 175)",
+     "n": 2,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "anga nesukurta („Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis“)"
+    },
+    {
+     "name": "Stogas: mansard, 70°",
+     "n": 5,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "tipas mansard, nuolydis ?° / 70°, karnizas 40 / 40 cm, kraigas – / x"
+    }
+   ],
+   "good": 115,
+   "bad": 11,
+   "imp": 0,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 126,
+   "nematuota": [
+    "mansard-slopes",
+    "basement-garage-ramp",
+    "high-plinth",
+    "outside-stairs",
+    "dormer",
+    "dormer",
+    "dormer"
+   ],
+   "pctA": 91.26984126984127,
+   "pctB": 91.26984126984127,
+   "pct": 91.26984126984127,
+   "err": []
+  },
+  {
+   "id": "15-barnhouse-antresole",
+   "pavadinimas": "Barnhouse 6 × 18 m: atvira erdvė iki kraigo, miegamoji antresolė, įstiklintas frontonas",
+   "saltinis": "barnhouse su antresole",
+   "steps": [
+    {
+     "name": "Naujas tuščias projektas",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": ""
+    },
+    {
+     "name": "1 a.: perdanga 25 cm",
+     "n": 6,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 25 cm"
+    },
+    {
+     "name": "1 a.: lubų aukštis 280 cm",
+     "n": 0,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 280 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Svetainė-virtuvė (iki kraigo)“ (stačiakampis)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 66.00 / 66.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Prieškambaris“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 7.50 / 7.50 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Vonia“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Miegamasis“ (stačiakampis)",
+     "n": 2,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 637 cm, plotas 24.00 / 24.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Šoninė terasa“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 33.00 / 33.00 m²"
+    },
+    {
+     "name": "1 a.: laiptai stairs-straight",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "nuokrypis 21 cm (padėta 525; 880, pasukta 0°)"
+    },
+    {
+     "name": "1 a.: laiptų pataisa (pasukti / perkelti)",
+     "n": 6,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "po pataisos (525; 900), 0°"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (0; 1250)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 120×210 ties (125; 1100)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 120/120, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (250; 1250)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (125; 1400)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: langas 500×250 ties (300; 0)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 500/500, aukštis 250/250, palangė 0/0"
+    },
+    {
+     "name": "1 a.: langas 300×230 ties (0; 350)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 300/300, aukštis 230/230, palangė 0/0"
+    },
+    {
+     "name": "1 a.: langas 300×230 ties (0; 800)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 300/300, aukštis 230/230, palangė 0/0"
+    },
+    {
+     "name": "1 a.: langas 300×60 ties (600; 350)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 300/300, aukštis 60/60, palangė 160/160"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (300; 1800)",
+     "n": 1,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "anga nesukurta („Durys ir langai dedami ant sienos. Spustelėkite ant sienos.“)"
+    },
+    {
+     "name": "1 a.: langas 60×90 ties (600; 1250)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
+    },
+    {
+     "name": "2 a.: perdanga 25 cm",
+     "n": 6,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 25 cm"
+    },
+    {
+     "name": "2 a.: lubų aukštis 250 cm",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 250 cm"
+    },
+    {
+     "name": "2 a.: kambarys „Tuštuma virš svetainės“ – jau sukurtas programos (pvz. tuštuma virš dvigubo aukščio)",
+     "n": 0,
+     "ok": true,
+     "why": "void"
+    },
+    {
+     "name": "2 a.: kambarys „Antresolė (miegamoji)“ (stačiakampis)",
+     "n": 3,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 637 cm, plotas 42.00 / 42.00 m²"
+    },
+    {
+     "name": "2 a.: langas 500×300 ties (300; 0)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 500/500, aukštis 300/300, palangė 0/0"
+    },
+    {
+     "name": "2 a.: langas 240×150 ties (300; 1800)",
+     "n": 1,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "anga nesukurta („Durys ir langai dedami ant sienos. Spustelėkite ant sienos.“)"
+    },
+    {
+     "name": "Stogas: barn, 45°",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "tipas barn, nuolydis 45° / 45°, karnizas 0 / 0 cm, kraigas y / y"
+    }
+   ],
+   "good": 75,
+   "bad": 11,
+   "imp": 0,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 86,
+   "nematuota": [
+    "double-height",
+    "gallery",
+    "gable-glazing",
+    "roof-to-wall-cladding",
+    "pergola",
+    "skylight"
+   ],
+   "pctA": 87.20930232558139,
+   "pctB": 87.20930232558139,
+   "pct": 87.20930232558139,
+   "err": []
+  },
+  {
+   "id": "16-miesto-3a",
+   "pavadinimas": "Trijų aukštų miesto namas tarp kaimynų: 5,4 × 12 m, stogo terasa, iškištas erkeris 2–3 a.",
+   "saltinis": "vidurinis blokuotas 3 aukštų",
+   "steps": [
+    {
+     "name": "Naujas tuščias projektas",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": ""
+    },
+    {
+     "name": "1 a.: perdanga 30 cm",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "1 a.: lubų aukštis 270 cm",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 270 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Garažas“ (stačiakampis)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Prieškambaris“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 14.40 / 14.40 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Katilinė“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 7.50 / 7.50 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Kabinetas“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 18.90 / 18.90 m²"
+    },
+    {
+     "name": "1 a.: kambarys „WC“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 6.00 / 6.00 m²"
+    },
+    {
+     "name": "1 a.: laiptai stairs-straight",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "nuokrypis 0 cm (padėta 420; 300, pasukta 0°)"
+    },
+    {
+     "name": "1 a.: durys 250×210 ties (150; 0)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 250/250, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (420; 0)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (300; 300)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 70×210 ties (420; 600)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (150; 600)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (420; 850)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: langas 240×230 ties (270; 1200)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 230/230, palangė 0/0"
+    },
+    {
+     "name": "2 a.: ištrinti programos sukurtą kontūrą (1 kamb.)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "liko 0"
+    },
+    {
+     "name": "2 a.: perdanga 30 cm",
+     "n": 0,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "2 a.: lubų aukštis 280 cm",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 280 cm"
+    },
+    {
+     "name": "2 a.: kambarys „Svetainė“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 29.70 / 29.70 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Laiptinė 2 a.“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 6.00 / 6.00 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Virtuvė-valgomasis“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 21.60 / 21.60 m²"
+    },
+    {
+     "name": "2 a.: laiptai stairs-u-winder",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "nuokrypis 10 cm (padėta 415; 665, pasukta 0°)"
+    },
+    {
+     "name": "2 a.: durys 120×210 ties (420; 550)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 120/120, aukštis 210/210"
+    },
+    {
+     "name": "2 a.: durys 120×210 ties (420; 800)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 120/120, aukštis 210/210"
+    },
+    {
+     "name": "2 a.: durys 70×210 ties (150; 550)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "2 a.: langas 300×180 ties (270; 0)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 300/300, aukštis 180/180, palangė 60/60"
+    },
+    {
+     "name": "2 a.: langas 300×230 ties (270; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 300/300, aukštis 230/230, palangė 0/0"
+    },
+    {
+     "name": "3 a.: ištrinti programos sukurtą kontūrą (1 kamb.)",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "liko 1"
+    },
+    {
+     "name": "3 a.: perdanga 30 cm",
+     "n": 0,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "3 a.: lubų aukštis 270 cm",
+     "n": 0,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 270 cm"
+    },
+    {
+     "name": "3 a.: kambarys „Miegamasis 1“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 24.30 / 24.30 m²"
+    },
+    {
+     "name": "3 a.: kambarys „Vonia“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²"
+    },
+    {
+     "name": "3 a.: kambarys „Laiptinė 3 a.“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 8.40 / 8.40 m²"
+    },
+    {
+     "name": "3 a.: kambarys „Miegamasis 2“ (stačiakampis)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 21.60 / 21.60 m²"
+    },
+    {
+     "name": "3 a.: durys 80×210 ties (420; 450)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "3 a.: durys 70×210 ties (300; 625)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "3 a.: durys 80×210 ties (420; 800)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "3 a.: langas 300×150 ties (270; 0)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 300/300, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "3 a.: langas 240×150 ties (270; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "Stogas: terrace",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "tipas terrace"
+    }
+   ],
+   "good": 107,
+   "bad": 4,
+   "imp": 0,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 111,
+   "nematuota": [
+    "party-wall",
+    "party-wall",
+    "bay",
+    "roof-terrace",
+    "roof-access"
+   ],
+   "pctA": 96.3963963963964,
+   "pctB": 96.3963963963964,
+   "pct": 96.3963963963964,
+   "err": []
+  },
+  {
+   "id": "17-Z-vienslaiciai",
+   "pavadinimas": "Z formos vienaaukštis iš trijų tūrių: priešingų krypčių vienšlaičiai stogai, viršutinių langų juosta",
+   "saltinis": "Z planas su vienšlaičiais stogais",
+   "steps": [
+    {
+     "name": "Naujas tuščias projektas",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": ""
+    },
+    {
+     "name": "1 a.: perdanga 30 cm",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "1 a.: lubų aukštis 270 cm",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 270 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Svetainė“ (stačiakampis)",
+     "n": 5,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 35.00 / 35.00 m², lubos 570 ≠ 420 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Virtuvė“ (stačiakampis)",
+     "n": 3,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m², lubos 570 ≠ 420 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Prieškambaris“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 9.00 / 9.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Koridorius“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 13.50 / 13.50 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Miegamasis 1“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Vonia“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 9.00 / 9.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Miegamasis 2“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 13.50 / 13.50 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Vaikų kambarys“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Katilinė“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 6.25 / 6.25 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Sandėliukas“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 6.25 / 6.25 m²"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (550; 800)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 150×210 ties (550; 500)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 200×210 ties (200; 500)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 200/200, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 90×210 ties (700; 650)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (850; 500)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 70×210 ties (850; 800)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (850; 1050)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (1300; 1000)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 70×210 ties (1425; 1200)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 70×210 ties (1675; 1200)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: langas 400×250 ties (350; 0)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 400/400, aukštis 250/250, palangė 0/0"
+    },
+    {
+     "name": "1 a.: langas 300×230 ties (0; 250)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 300/300, aukštis 230/230, palangė 0/0"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (0; 650)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 240×150 ties (1075; 300)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (1300; 500)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 240×150 ties (1550; 800)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (1800; 1000)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (1075; 1200)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 240×60 ties (700; 150)",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 60/60, palangė 250/300"
+    },
+    {
+     "name": "Stogas: shed, 15°",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "tipas shed, nuolydis 15° / 15°, karnizas 60 / 60 cm"
+    }
+   ],
+   "good": 84,
+   "bad": 12,
+   "imp": 0,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 96,
+   "nematuota": [
+    "dalies stogas shed 12° (4 kamb.)",
+    "dalies stogas shed 15° (3 kamb.)",
+    "clerestory",
+    "sloped-ceiling",
+    "carport"
+   ],
+   "pctA": 87.5,
+   "pctB": 87.5,
+   "pct": 87.5,
+   "err": []
+  },
+  {
+   "id": "18-A-formos",
+   "pavadinimas": "A formos namelis: stogas nuo žemės iki kraigo (60°), miegamoji antresolė, balkonas frontone",
+   "saltinis": "A formos namas",
+   "steps": [
+    {
+     "name": "Naujas tuščias projektas",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": ""
+    },
+    {
+     "name": "1 a.: perdanga 25 cm",
+     "n": 6,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 25 cm"
+    },
+    {
+     "name": "1 a.: lubų aukštis 250 cm",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 250 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Svetainė-virtuvė“ (stačiakampis)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 35.00 / 35.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Dušas“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 6.25 / 6.25 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Prieškambaris“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 5.00 / 5.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Miegamasis“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 6.25 / 6.25 m²"
+    },
+    {
+     "name": "1 a.: laiptai stairs-straight",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "nuokrypis 60 cm (padėta 520; 280, pasukta 0°)"
+    },
+    {
+     "name": "1 a.: laiptų pataisa (pasukti / perkelti)",
+     "n": 9,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "po pataisos (520; 330), 0°"
+    },
+    {
+     "name": "1 a.: durys 90×210 ties (350; 750)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (350; 500)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 70×210 ties (250; 625)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 70×210 ties (450; 625)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: langas 400×230 ties (350; 0)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 400/400, aukštis 230/230, palangė 0/0"
+    },
+    {
+     "name": "1 a.: langas 90×140 ties (575; 750)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 140/140, palangė 90/90"
+    },
+    {
+     "name": "1 a.: langas 60×60 ties (125; 750)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 150/150"
+    },
+    {
+     "name": "2 a.: ištrinti programos sukurtą kontūrą (1 kamb.)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "liko 0"
+    },
+    {
+     "name": "2 a.: perdanga 25 cm",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 25 cm"
+    },
+    {
+     "name": "2 a.: lubų aukštis 230 cm",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 230 cm"
+    },
+    {
+     "name": "2 a.: kambarys „Miegamoji antresolė“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²"
+    },
+    {
+     "name": "2 a.: kambarys „Tuštuma“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²"
+    },
+    {
+     "name": "2 a.: durys 90×210 ties (350; 750)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
+    },
+    {
+     "name": "2 a.: langas 240×200 ties (350; 0)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 200/200, palangė 0/0"
+    },
+    {
+     "name": "Stogas: gable, 60°",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "tipas gable, nuolydis 60° / 60°, karnizas 20 / 20 cm, kraigas y / y"
+    }
+   ],
+   "good": 76,
+   "bad": 4,
+   "imp": 0,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 80,
+   "nematuota": [
+    "a-frame",
+    "balcony",
+    "gable-glazing",
+    "gallery"
+   ],
+   "pctA": 95,
+   "pctB": 95,
+   "pct": 95,
+   "err": []
+  },
+  {
+   "id": "19-ziemos-sodas-astuonkampis",
+   "pavadinimas": "Vienaaukštis su aštuonkampiu valgomuoju, žiemos sodu ir stogine dviem automobiliams",
+   "saltinis": "žiemos sodas ir daugiakampiai kambariai",
+   "steps": [
+    {
+     "name": "Naujas tuščias projektas",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": ""
+    },
+    {
+     "name": "1 a.: perdanga 30 cm",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "1 a.: lubų aukštis 290 cm",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 290 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Aštuonkampis valgomasis“ (8 kampų)",
+     "n": 12,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 3 cm, plotas 13.12 / 13.26 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Svetainė“ (5 kampų)",
+     "n": 6,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 34.50 / 34.50 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Virtuvė“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Holas“ (5 kampų)",
+     "n": 8,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 19.50 / 19.50 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Miegamasis 1“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Vonia“ (stačiakampis)",
+     "n": 2,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 30 cm, plotas 6.75 / 7.50 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Vaikų kambarys“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 17.50 / 17.50 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Drabužinė“ (stačiakampis)",
+     "n": 2,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 30 cm, plotas 8.25 / 7.50 m²"
+    },
+    {
+     "name": "1 a.: kambarys „Žiemos sodas“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m²"
+    },
+    {
+     "name": "1 a.: durys 200×210 ties (350; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 200/200, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 150×210 ties (700; 200)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (650; 450)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±1 cm, plotis 100/100, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (1100; 600)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (600; 650)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (850; 800)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 70×210 ties (150; 900)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 70×210 ties (450; 900)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 180×210 ties (0; 225)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 180/180, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: langas 120×150 ties (350; -400)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 120/120, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 100×150 ties (492; -342)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±3 cm, plotis 100/100, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 100×150 ties (208; -342)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±3 cm, plotis 100/100, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 120×150 ties (550; -200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 120/120, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 120×150 ties (150; -200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 120/120, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (900; 0)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (1100; 200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (0; 700)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 60×90 ties (150; 1150)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140"
+    },
+    {
+     "name": "1 a.: langas 240×150 ties (850; 1150)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85"
+    },
+    {
+     "name": "1 a.: langas 90×140 ties (1100; 975)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 140/140, palangė 90/90"
+    },
+    {
+     "name": "Stogas: hip, 30°",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "tipas hip, nuolydis 30° / 30°, karnizas 60 / 60 cm, kraigas x / x"
+    }
+   ],
+   "good": 112,
+   "bad": 4,
+   "imp": 0,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 116,
+   "nematuota": [
+    "dalies stogas pyramid 40° (1 kamb.)",
+    "dalies stogas shed 15° (1 kamb.)",
+    "octagon-room",
+    "conservatory",
+    "carport",
+    "chamfered-corners"
+   ],
+   "pctA": 96.55172413793103,
+   "pctB": 96.55172413793103,
+   "pct": 96.55172413793103,
+   "err": []
+  },
+  {
+   "id": "20-murinis-priestatai",
+   "pavadinimas": "Senas mūrinis namas su vėlesniais priestatais: pusrūsis, aukštas cokolis, lauko laiptai, skirtingi lubų aukščiai",
+   "saltinis": "senas mūrinis su priestatais",
+   "steps": [
+    {
+     "name": "Naujas tuščias projektas",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": ""
+    },
+    {
+     "name": "1 a.: perdanga 30 cm",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "1 a.: lubų aukštis 270 cm",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 270 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Didysis kambarys“ (stačiakampis)",
+     "n": 5,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m², grindys 70 ≠ 100 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Miegamasis“ (stačiakampis)",
+     "n": 3,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m², grindys 70 ≠ 100 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Virtuvė“ (stačiakampis)",
+     "n": 3,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m², grindys 70 ≠ 100 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Koridorius“ (stačiakampis)",
+     "n": 3,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 7.00 / 7.00 m², grindys 70 ≠ 100 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Kambarys“ (stačiakampis)",
+     "n": 3,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m², grindys 70 ≠ 100 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Priestatas – vonia“ (stačiakampis)",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 9.00 / 9.00 m², lubos 190 ≠ 240 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Priestatas – sandėlis“ (stačiakampis)",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 7.50 / 7.50 m², lubos 190 ≠ 240 cm"
+    },
+    {
+     "name": "1 a.: kambarys „Veranda-priestatas“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²"
+    },
+    {
+     "name": "1 a.: laiptai stairs-straight",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "nuokrypis 22 cm (padėta 530; 630, pasukta 0°)"
+    },
+    {
+     "name": "1 a.: laiptų pataisa (pasukti / perkelti)",
+     "n": 7,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "po pataisos (530; 630), 0°"
+    },
+    {
+     "name": "1 a.: durys 90×210 ties (500; 800)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 90×210 ties (500; 1050)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (400; 600)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (500; 450)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (500; 200)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (600; 600)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 70×210 ties (900; 300)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: durys 70×210 ties (1050; 450)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210"
+    },
+    {
+     "name": "1 a.: langas 150×140 ties (250; 0)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 140/140, palangė 80/80"
+    },
+    {
+     "name": "1 a.: langas 120×140 ties (700; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 120/120, aukštis 140/140, palangė 80/80"
+    },
+    {
+     "name": "1 a.: langas 150×140 ties (0; 225)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 140/140, palangė 80/80"
+    },
+    {
+     "name": "1 a.: langas 120×140 ties (0; 625)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 120/120, aukštis 140/140, palangė 80/80"
+    },
+    {
+     "name": "1 a.: langas 120×140 ties (750; 800)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 120/120, aukštis 140/140, palangė 80/80"
+    },
+    {
+     "name": "1 a.: langas 60×60 ties (1200; 300)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 150/150"
+    },
+    {
+     "name": "1 a.: langas 150×120 ties (300; 925)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 120/120, palangė 80/80"
+    },
+    {
+     "name": "1 a.: langas 150×120 ties (700; 925)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 120/120, palangė 80/80"
+    },
+    {
+     "name": "2 a.: ištrinti programos sukurtą kontūrą (1 kamb.)",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "liko 1"
+    },
+    {
+     "name": "2 a.: perdanga 30 cm",
+     "n": 0,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "2 a.: lubų aukštis 250 cm",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 250 cm"
+    },
+    {
+     "name": "2 a.: kambarys „Pastogė (neįrengta)“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 72.00 / 72.00 m²"
+    },
+    {
+     "name": "2 a.: langas 80×80 ties (0; 400)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 80/80, palangė 60/60"
+    },
+    {
+     "name": "2 a.: langas 80×80 ties (900; 400)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 80/80, palangė 60/60"
+    },
+    {
+     "name": "Rūsys: „+ rūsys“",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštai -1,0,1, dabar -1"
+    },
+    {
+     "name": "0 a.: perdanga 30 cm",
+     "n": 0,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm"
+    },
+    {
+     "name": "0 a.: lubų aukštis 220 cm",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 220 cm"
+    },
+    {
+     "name": "0 a.: kambarys „Pusrūsis – sandėlis“ (stačiakampis)",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m², grindys -230 ≠ -160 cm"
+    },
+    {
+     "name": "0 a.: kambarys „Pusrūsis – katilinė“ (stačiakampis)",
+     "n": 3,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m², grindys -230 ≠ -160 cm"
+    },
+    {
+     "name": "0 a.: kambarys „Daržovių rūsys“ (stačiakampis)",
+     "n": 3,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 31.50 / 31.50 m², grindys -230 ≠ -160 cm"
+    },
+    {
+     "name": "0 a.: laiptai stairs-straight",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "nuokrypis 0 cm (padėta 450; 650, pasukta 90°)"
+    },
+    {
+     "name": "0 a.: laiptų pataisa (pasukti / perkelti)",
+     "n": 6,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "po pataisos (450; 650), 0°"
+    },
+    {
+     "name": "0 a.: durys 80×210 ties (500; 200)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "0 a.: durys 80×210 ties (450; 450)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210"
+    },
+    {
+     "name": "0 a.: langas 80×40 ties (250; 0)",
+     "n": 2,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "anga nesukurta („Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis“)"
+    },
+    {
+     "name": "0 a.: langas 80×40 ties (700; 0)",
+     "n": 1,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "anga nesukurta („Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis“)"
+    },
+    {
+     "name": "0 a.: langas 80×40 ties (0; 625)",
+     "n": 1,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "anga nesukurta („Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis“)"
+    },
+    {
+     "name": "Stogas: gable, 40°",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "tipas gable, nuolydis 40° / 40°, karnizas 40 / 40 cm, kraigas x / x"
+    }
+   ],
+   "good": 98,
+   "bad": 54,
+   "imp": 0,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 152,
+   "nematuota": [
+    "dalies stogas shed 12° (2 kamb.)",
+    "dalies stogas shed 15° (1 kamb.)",
+    "half-basement",
+    "high-plinth",
+    "outside-stairs",
+    "annex-levels",
+    "thick-walls",
+    "half-hip",
+    "unfinished-attic",
+    "balcony"
+   ],
+   "pctA": 64.47368421052632,
+   "pctB": 64.47368421052632,
+   "pct": 64.47368421052632,
    "err": []
   }
  ]
