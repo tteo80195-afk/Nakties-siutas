@@ -578,7 +578,7 @@
         const end = idx === cuts.length ? cuts[0] + 1 : cuts[idx];
         const pid = ph2(row, Math.round(fract(start) * 997), seed);
         const along = (u - start) * 3.1 + pid * 17;
-        o.m = 1 + (pid - 0.5) * 0.17;
+        o.m = 1 + (pid - 0.5) * 0.23;
         o.hs = (ph2(row, Math.round(fract(start) * 997), seed + 1) - 0.5) * 1.6;
         o.h = 0.8; o.r = 0;
         woodGrain(o, along, lv + pid * 3, (pid * 1e4) | 0, strength);
@@ -812,7 +812,7 @@
         const lo = pf(u, v, 3, 3, 3, seed);
         if (smooth) { // dažai: beveik lygus, šviesumo svyravimas < 1 %, reljefas – vos juntamas tinko grūdėtumas
           const g1 = pn(u * 128, v * 128, 128, 128, seed + 8);
-          o.m = 1 + (lo - 0.5) * 0.008 + (g1 - 0.5) * 0.006; o.hs = 0; o.h = (g1 - 0.5) * 0.35; o.r = (g1 - 0.5) * 0.02;
+          o.m = 1 + (lo - 0.5) * 0.016 + (g1 - 0.5) * 0.007; o.hs = 0; o.h = (g1 - 0.5) * 0.35; o.r = (g1 - 0.5) * 0.02;
           return;
         }
         const mid = pf(u, v, 16, 16, 2, seed + 4);
@@ -2083,7 +2083,7 @@ vec3 NamasAgX( vec3 color ) {
       const gaps = kind === 'skirting' ? TR.doorGaps(p, r) : [];
       const yb = kind === 'skirting' ? M(z0) + 0.012 : M(z0 + H) - M(hh) - 0.004, hm = M(hh);
       // profilis laiptais (nuo pagrindo): grindjuostė – storas pagrindas, siaurėjantis viršus; karnizas – siaurėja žemyn nuo lubų
-      const steps = kind === 'skirting' ? [[0, 0.72, 1], [0.72, 0.9, 0.78], [0.9, 1, 0.5]] : [[0, 0.34, 0.34], [0.34, 0.67, 0.67], [0.67, 1, 1]];
+      const steps = kind === 'skirting' ? [[0, 0.07, 0.55], [0.07, 0.72, 1], [0.72, 0.9, 0.78], [0.9, 1, 0.5]] : [[0, 0.34, 0.34], [0.34, 0.67, 0.67], [0.67, 1, 1]];
       for (let i = 0; i < r.pts.length; i++) {
         const a = r.pts[i], b = r.pts[(i + 1) % r.pts.length], L = G.dist(a, b);
         if (L < 5) continue;
@@ -3746,7 +3746,9 @@ vec3 NamasAgX( vec3 color ) {
     if ((o.sill || 0) > 5 && D.ext !== 0 && !o.sillMat) {
       const inSide = -D.ext;
       const zin0 = zc + inSide * fd / 2, zin1 = inSide * (D.t / 2 + 0.04);
-      bxLocal(grp, plain('#f4f3ef', { roughness: 0.4 }), -w / 2 - 0.03, -0.028, Math.min(zin0, zin1), w / 2 + 0.03, 0.002, Math.max(zin0, zin1));
+      const sillM = plain('#f4f3ef', { roughness: 0.4 });
+      bxLocal(grp, sillM, -w / 2 - 0.03, -0.028, Math.min(zin0, zin1), w / 2 + 0.03, 0.002, Math.max(zin0, zin1));
+      bxLocal(grp, sillM, -w / 2 - 0.045, -0.012, inSide > 0 ? zin1 : zin1 - 0.015, w / 2 + 0.045, 0.002, inSide > 0 ? zin1 + 0.015 : zin1); // palangės priekinė nosis (profilis, ne plokščia lenta)
       const zo0 = zc + D.ext * fd / 2, zo1 = D.ext * (D.t / 2 + 0.05);
       bxLocal(grp, plain('#4b4f55', { roughness: 0.4, metalness: 0.5 }), -w / 2 - 0.03, -0.045, Math.min(zo0, zo1), w / 2 + 0.03, -0.02, Math.max(zo0, zo1));
     }

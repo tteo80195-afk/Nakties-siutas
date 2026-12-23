@@ -65,7 +65,7 @@
         const end = idx === cuts.length ? cuts[0] + 1 : cuts[idx];
         const pid = ph2(row, Math.round(fract(start) * 997), seed);
         const along = (u - start) * 3.1 + pid * 17;
-        o.m = 1 + (pid - 0.5) * 0.17;
+        o.m = 1 + (pid - 0.5) * 0.23;
         o.hs = (ph2(row, Math.round(fract(start) * 997), seed + 1) - 0.5) * 1.6;
         o.h = 0.8; o.r = 0;
         woodGrain(o, along, lv + pid * 3, (pid * 1e4) | 0, strength);
@@ -299,7 +299,7 @@
         const lo = pf(u, v, 3, 3, 3, seed);
         if (smooth) { // dažai: beveik lygus, šviesumo svyravimas < 1 %, reljefas – vos juntamas tinko grūdėtumas
           const g1 = pn(u * 128, v * 128, 128, 128, seed + 8);
-          o.m = 1 + (lo - 0.5) * 0.008 + (g1 - 0.5) * 0.006; o.hs = 0; o.h = (g1 - 0.5) * 0.35; o.r = (g1 - 0.5) * 0.02;
+          o.m = 1 + (lo - 0.5) * 0.016 + (g1 - 0.5) * 0.007; o.hs = 0; o.h = (g1 - 0.5) * 0.35; o.r = (g1 - 0.5) * 0.02;
           return;
         }
         const mid = pf(u, v, 16, 16, 2, seed + 4);
