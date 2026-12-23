@@ -26665,6 +26665,19 @@ function isoMetal(color, o) {
       }
     } catch (e) { console.error('vartų įranga', e); }
 
+    /* 4a) LATAKAS PRIEŠ GARAŽO VARTUS (kritika S10) */
+    try {
+      if (c.rainGround) {
+        const g = new T.Group();
+        S.garageDoors(p).forEach((d) => {
+          const q = [d.c[0] + d.n[0] * 28, d.c[1] + d.n[1] * 28], gy = ground(q[0], q[1]), cg = new T.Group(); cg.position.set(M(q[0]), M(gy) + 0.02, M(q[1])); cg.rotation.y = -Math.atan2(d.u[1], d.u[0]);
+          const Lc = d.W - 10; box(cg, std('#3a3d42', { roughness: 0.4, metalness: 0.8 }), 0, 0, 0, M(Lc), 0.03, 0.2); for (let i = 0; i < Math.floor(Lc / 8); i++) box(cg, dark(), -M(Lc) / 2 + 0.08 + i * 0.08, 0.017, 0, 0.012, 0.004, 0.16);
+          g.add(cg); view.detail2.garageChannel = (view.detail2.garageChannel || 0) + 1;
+        });
+        if (g.children.length) ALL.add(g);
+      }
+    } catch (e) { console.error('garažo latakas', e); }
+
     /* 4b) VARTELIAI (p.site.wicket): rėmas su stulpeliais, varčia, rankena, spyna, pašto angos pusėje – piešiama prieš tvorą (anga perimetro tvoroje – X / c-roof) */
     try {
       const wk = p.site && p.site.wicket;
@@ -26722,8 +26735,10 @@ function isoMetal(color, o) {
         // šuliniai: grupuojami po 4 lietvamzdžius
         const pits = Math.max(0, Math.ceil(sums.length / 4));
         for (let i = 0; i < pits && i < 6; i++) {
-          const pt0 = sums[Math.min(sums.length - 1, Math.floor(i * sums.length / pits))], cx = pt0[0], cy = pt0[1];
-          if (!poly || !G.inPoly([cx, cy], poly) || houses.some((pg) => G.inPoly([cx, cy], pg))) continue;
+          const pt0 = sums[Math.min(sums.length - 1, Math.floor(i * sums.length / pits))], zn = (p.rooms || []).filter((r) => N.isOutdoor(r) && r.type !== 'lawn' && (r.level || 0) === 0 && r.pts && r.pts.length >= 3);
+          let cx = pt0[0], cy = pt0[1], found = false;
+          for (const [ox, oy] of [[0, 0], [250, 0], [-250, 0], [0, 250], [0, -250], [500, 0], [-500, 0], [0, 500], [0, -500], [400, 400], [-400, -400], [400, -400], [-400, 400]]) { const qx = pt0[0] + ox, qy = pt0[1] + oy; if (poly && G.inPoly([qx, qy], poly) && !houses.some((pg) => G.inPoly([qx, qy], pg)) && !zn.some((r) => G.inPoly([qx, qy], r.pts)) && !(poly.some((_, ii) => G.proj(poly[ii], poly[(ii + 1) % poly.length], [qx, qy]).d < 120))) { cx = qx; cy = qy; found = true; break; } }
+          if (!found) continue;
           const gy = ground(cx, cy);
           cyl(grp, concM(), M(cx), M(gy) + 0.0, M(cy), 0.34, 0.05, 18); cyl(grp, std('#3a3d42', { roughness: 0.5, metalness: 0.7 }), M(cx), M(gy) + 0.05, M(cy), 0.28, 0.02, 18);
           view.detail2.pits++;

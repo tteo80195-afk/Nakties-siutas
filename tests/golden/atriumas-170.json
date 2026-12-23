@@ -1,12 +1,12 @@
 {
- "total": 319444.66,
+ "total": 319643.43,
  "stages": {
   "facade": 21671.1,
   "found": 22074.51,
   "furniture": 17503.53,
   "interior": 66976.33,
-  "landscape": 30423.5,
-  "mep": 46269.34,
+  "landscape": 30621.28,
+  "mep": 46270.33,
   "openings": 24754.82,
   "prep": 9633.25,
   "roof": 37844.4,
@@ -84,6 +84,7 @@
   "landscape:DET-LIE-01": 4,
   "landscape:DET-LIE-02": 66,
   "landscape:DET-LIE-03": 1,
+  "landscape:DET-LIE-04": 2.9,
   "landscape:DET-NUO-B": 39.4,
   "landscape:DET-PAM-01": 59,
   "landscape:DET-PD-01": 1,
