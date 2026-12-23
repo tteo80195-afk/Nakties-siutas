@@ -1,7 +1,7 @@
 {
- "head": "9ffe7003",
- "base": "9ffe700",
- "at": "2026-12-23T20:10:38.390Z",
+ "head": "77ddb414",
+ "base": "b51f8f2",
+ "at": "2026-12-23T21:12:28.907Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -59,7 +59,7 @@
   },
   "10": {
    "s": "raudona",
-   "why": "(g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (71427 trikampių)",
+   "why": "(g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (71647 trikampių)",
    "keys": [
     "(g) z-fighting: sutampančios plokštumos # iš # šablonų (# trikampių)"
    ]
@@ -88,7 +88,7 @@
   },
   "19": {
    "s": "raudona",
-   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 10/25",
+   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 9/25",
    "keys": [
     "(D#) E atidaro tas duris# į kurias žiūrima: #/#"
    ]
@@ -237,8 +237,10 @@
   },
   "g": {
    "s": "raudona",
-   "why": "dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje); po pataisos: --write ir išimti iš KNOWN_BAD · klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining6“ pėdsake (V4); po pataisos: --writ",
+   "why": "dviaukstis-180-virsus: skiriasi 7.45 % taškų (≤ 4 %), vidutiniškai 5.92 (≤ 6) · dviaukstis-180-pietryciai: skiriasi 6.04 % taškų (≤ 4 %), vidutiniškai 6.02 (≤ 6) · dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje)",
    "keys": [
+    "dviaukstis-#-virsus: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
+    "dviaukstis-#-pietryciai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "dviaukstis-#-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kė",
     "klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsake",
     "klasika-mansarda-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsak"

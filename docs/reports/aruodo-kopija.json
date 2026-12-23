@@ -1,14 +1,14 @@
 {
- "head": "2de16298",
- "at": "2026-12-23T20:25:57.286Z",
- "pct": 91.02058694699956,
- "pctA": 91.02058694699956,
- "pctB": 53.73674683216964,
- "good": 2078,
- "bad": 189,
- "imp": 16,
+ "head": "b51f8f20",
+ "at": "2026-12-23T21:03:57.567Z",
+ "pct": 93.77104377104376,
+ "pctA": 93.77104377104376,
+ "pctB": 93.77104377104376,
+ "good": 2228,
+ "bad": 148,
+ "imp": 0,
  "impRoom": 0,
- "impOther": 16,
+ "impOther": 0,
  "namai": [
   {
    "id": "01-split-level",
@@ -22,6 +22,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 30 cm",
@@ -282,10 +290,10 @@
     {
      "name": "2 a.: kambarys „Drabužinė“ (stačiakampis)",
      "n": 3,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 25 cm, plotas 11.00 / 10.00 m²"
+     "why": "kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²"
     },
     {
      "name": "2 a.: laiptai stairs-straight",
@@ -400,20 +408,20 @@
      "why": "tipas gable, nuolydis 25° / 25°, karnizas 50 / 50 cm, kraigas x / x"
     }
    ],
-   "good": 133,
-   "bad": 7,
+   "good": 140,
+   "bad": 4,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 140,
+   "clicks": 144,
    "nematuota": [
     "dalies stogas gable 25° (5 kamb.)",
     "split-level",
     "ramp"
    ],
-   "pctA": 95,
-   "pctB": 95,
-   "pct": 95,
+   "pctA": 97.22222222222223,
+   "pctB": 97.22222222222223,
+   "pct": 97.22222222222223,
    "err": []
   },
   {
@@ -428,6 +436,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 30 cm",
@@ -686,20 +702,20 @@
      "why": "tipas gable, nuolydis 35° / 35°, karnizas 60 / 60 cm, kraigas y / x"
     }
    ],
-   "good": 94,
+   "good": 98,
    "bad": 4,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 98,
+   "clicks": 102,
    "nematuota": [
     "dalies stogas gable 35° (5 kamb.)",
     "diagonal-wall",
     "valley"
    ],
-   "pctA": 95.91836734693878,
-   "pctB": 95.91836734693878,
-   "pct": 95.91836734693878,
+   "pctA": 96.07843137254902,
+   "pctB": 96.07843137254902,
+   "pct": 96.07843137254902,
    "err": []
   },
   {
@@ -714,6 +730,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 30 cm",
@@ -1052,12 +1076,12 @@
      "why": "tipas gable, nuolydis 45° / 45°, karnizas 60 / 60 cm, kraigas x / x"
     }
    ],
-   "good": 101,
+   "good": 105,
    "bad": 0,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 101,
+   "clicks": 105,
    "nematuota": [
     "skylight",
     "skylight",
@@ -1084,6 +1108,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 30 cm",
@@ -1454,20 +1486,20 @@
      "why": "tipas shed, nuolydis 12° / 12°, karnizas 40 / 40 cm"
     }
    ],
-   "good": 118,
+   "good": 122,
    "bad": 4,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 122,
+   "clicks": 126,
    "nematuota": [
     "double-height",
     "gallery",
     "chimney"
    ],
-   "pctA": 96.72131147540983,
-   "pctB": 96.72131147540983,
-   "pct": 96.72131147540983,
+   "pctA": 96.82539682539682,
+   "pctB": 96.82539682539682,
+   "pct": 96.82539682539682,
    "err": []
   },
   {
@@ -1482,6 +1514,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 30 cm",
@@ -1590,10 +1630,10 @@
     {
      "name": "1 a.: kambarys „Garažas 2 automobiliams“ (stačiakampis)",
      "n": 3,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 25 cm, plotas 40.63 / 42.25 m²"
+     "why": "kampų nuokrypis 0 cm, plotas 42.25 / 42.25 m²"
     },
     {
      "name": "1 a.: durys 120×210 ties (150; 550)",
@@ -1788,21 +1828,21 @@
      "why": "tipas hip, nuolydis 30° / 30°, karnizas 70 / 70 cm, kraigas x / x"
     }
    ],
-   "good": 92,
-   "bad": 3,
+   "good": 99,
+   "bad": 0,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 95,
+   "clicks": 99,
    "nematuota": [
     "dalies stogas hip 30° (1 kamb.)",
     "bay",
     "porch",
     "garage-floor"
    ],
-   "pctA": 96.84210526315789,
-   "pctB": 96.84210526315789,
-   "pct": 96.84210526315789,
+   "pctA": 100,
+   "pctB": 100,
+   "pct": 100,
    "err": []
   },
   {
@@ -1817,6 +1857,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 30 cm",
@@ -2195,12 +2243,12 @@
      "why": "tipas flat"
     }
    ],
-   "good": 141,
+   "good": 145,
    "bad": 0,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 141,
+   "clicks": 145,
    "nematuota": [
     "dalies stogas terrace ° (1 kamb.)",
     "dalies stogas flat ° (1 kamb.)",
@@ -2225,6 +2273,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 30 cm",
@@ -2515,12 +2571,12 @@
      "why": "tipas shed, nuolydis 10° / 10°, karnizas 30 / 30 cm"
     }
    ],
-   "good": 89,
+   "good": 93,
    "bad": 0,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 89,
+   "clicks": 93,
    "nematuota": [
     "party-wall",
     "neighbor-volume",
@@ -2543,6 +2599,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 40 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 4000 cm"
     },
     {
      "name": "Sklypas: šlaitas 280 cm į south",
@@ -2603,26 +2667,26 @@
     {
      "name": "1 a.: kambarys „Vonia“ (stačiakampis)",
      "n": 2,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 25 cm, plotas 9.00 / 10.00 m²"
+     "why": "kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²"
     },
     {
      "name": "1 a.: kambarys „WC“ (stačiakampis)",
      "n": 2,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 25 cm, plotas 4.50 / 4.00 m²"
+     "why": "kampų nuokrypis 0 cm, plotas 4.00 / 4.00 m²"
     },
     {
      "name": "1 a.: kambarys „Drabužinė“ (stačiakampis)",
      "n": 2,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 25 cm, plotas 4.50 / 4.00 m²"
+     "why": "kampų nuokrypis 0 cm, plotas 4.00 / 4.00 m²"
     },
     {
      "name": "1 a.: durys 100×210 ties (650; 0)",
@@ -2905,12 +2969,12 @@
      "why": "tipas gable, nuolydis 30° / 30°, karnizas 80 / 80 cm, kraigas x / x"
     }
    ],
-   "good": 103,
-   "bad": 8,
+   "good": 113,
+   "bad": 2,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 111,
+   "clicks": 115,
    "nematuota": [
     "walkout-basement",
     "balcony",
@@ -2918,9 +2982,9 @@
     "retaining-wall",
     "no-windows-below-grade"
    ],
-   "pctA": 92.7927927927928,
-   "pctB": 92.7927927927928,
-   "pct": 92.7927927927928,
+   "pctA": 98.26086956521739,
+   "pctB": 98.26086956521739,
+   "pct": 98.26086956521739,
    "err": []
   },
   {
@@ -2935,6 +2999,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 25 cm",
@@ -3209,12 +3281,12 @@
      "why": "tipas gable, nuolydis 42° / 42°, karnizas 50 / 50 cm, kraigas y / y"
     }
    ],
-   "good": 109,
+   "good": 113,
    "bad": 0,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 109,
+   "clicks": 113,
    "nematuota": [
     "dalies stogas shed 20° (1 kamb.)",
     "dalies stogas shed 15° (1 kamb.)",
@@ -3242,6 +3314,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 30 cm",
@@ -3286,18 +3366,18 @@
     {
      "name": "1 a.: kambarys „WC A“ (stačiakampis)",
      "n": 2,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 25 cm, plotas 3.50 / 3.00 m²"
+     "why": "kampų nuokrypis 0 cm, plotas 3.00 / 3.00 m²"
     },
     {
      "name": "1 a.: kambarys „Katilinė A“ (stačiakampis)",
      "n": 2,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 25 cm, plotas 3.50 / 4.00 m²"
+     "why": "kampų nuokrypis 0 cm, plotas 4.00 / 4.00 m²"
     },
     {
      "name": "1 a.: kambarys „Garažas A“ (stačiakampis)",
@@ -3369,7 +3449,7 @@
      "ok": false,
      "imp": false,
      "room": false,
-     "why": "nuokrypis 41 cm (padėta 985; 390, pasukta 90°)"
+     "why": "nuokrypis 41 cm (padėta 985; 310, pasukta 90°)"
     },
     {
      "name": "1 a.: laiptų pataisa (pasukti / perkelti)",
@@ -3630,10 +3710,10 @@
     {
      "name": "2 a.: kambarys „Vonia B“ (stačiakampis)",
      "n": 2,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 25 cm, plotas 7.88 / 8.75 m²"
+     "why": "kampų nuokrypis 0 cm, plotas 8.75 / 8.75 m²"
     },
     {
      "name": "2 a.: kambarys „Drabužinė B“ (stačiakampis)",
@@ -3812,12 +3892,12 @@
      "why": "tipas gable, nuolydis 38° / 38°, karnizas 50 / 50 cm, kraigas x / x"
     }
    ],
-   "good": 162,
-   "bad": 10,
+   "good": 172,
+   "bad": 4,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 172,
+   "clicks": 176,
    "nematuota": [
     "porch",
     "porch",
@@ -3826,9 +3906,9 @@
     "two-entrances",
     "two-stairs"
    ],
-   "pctA": 94.18604651162791,
-   "pctB": 94.18604651162791,
-   "pct": 94.18604651162791,
+   "pctA": 97.72727272727273,
+   "pctB": 97.72727272727273,
+   "pct": 97.72727272727273,
    "err": []
   },
   {
@@ -3843,6 +3923,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 30 cm",
@@ -4189,21 +4277,21 @@
      "why": "tipas hip, nuolydis 71° / 30°, karnizas 60 / 60 cm, kraigas x / x"
     }
    ],
-   "good": 120,
+   "good": 124,
    "bad": 6,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 126,
+   "clicks": 130,
    "nematuota": [
     "dalies stogas hip 30° (2 kamb.)",
     "bay",
     "balcony",
     "valley"
    ],
-   "pctA": 95.23809523809524,
-   "pctB": 95.23809523809524,
-   "pct": 95.23809523809524,
+   "pctA": 95.38461538461539,
+   "pctB": 95.38461538461539,
+   "pct": 95.38461538461539,
    "err": []
   },
   {
@@ -4220,6 +4308,14 @@
      "why": ""
     },
     {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
+    },
+    {
      "name": "1 a.: perdanga 30 cm",
      "n": 4,
      "ok": true,
@@ -4228,32 +4324,32 @@
      "why": "perdanga 30 cm"
     },
     {
-     "name": "1 a.: lubų aukštis 270 cm",
+     "name": "1 a.: lubų aukštis 360 cm",
      "n": 2,
      "ok": true,
      "imp": false,
      "room": false,
-     "why": "aukštis 270 cm"
+     "why": "aukštis 360 cm"
     },
     {
      "name": "1 a.: kambarys „Svetainė“ (stačiakampis)",
-     "n": 5,
-     "ok": false,
-     "imp": true,
-     "room": false,
-     "why": "lubos 360 cm aukštesnės už aukštą (270) – programoje negalima; kampų nuokrypis 0 cm, plotas 42.00 / 42.00 m², lubos 270 ≠ 360 cm"
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 42.00 / 42.00 m²"
     },
     {
      "name": "1 a.: kambarys „Virtuvė“ (stačiakampis)",
-     "n": 3,
-     "ok": false,
-     "imp": true,
-     "room": false,
-     "why": "lubos 360 cm aukštesnės už aukštą (270) – programoje negalima; kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m², lubos 270 ≠ 360 cm"
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²"
     },
     {
      "name": "1 a.: kambarys „Įstiklinta galerija“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -4261,7 +4357,7 @@
     },
     {
      "name": "1 a.: kambarys „Prieškambaris“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -4269,7 +4365,7 @@
     },
     {
      "name": "1 a.: kambarys „WC“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -4277,7 +4373,7 @@
     },
     {
      "name": "1 a.: kambarys „Katilinė“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -4285,7 +4381,7 @@
     },
     {
      "name": "1 a.: kambarys „Miegamasis 1“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -4293,7 +4389,7 @@
     },
     {
      "name": "1 a.: kambarys „Vonia“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -4301,7 +4397,7 @@
     },
     {
      "name": "1 a.: kambarys „Miegamasis 2“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -4309,7 +4405,7 @@
     },
     {
      "name": "1 a.: kambarys „Kabinetas“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -4524,12 +4620,12 @@
      "why": "tipas flat"
     }
    ],
-   "good": 103,
+   "good": 121,
    "bad": 0,
-   "imp": 8,
+   "imp": 0,
    "impRoom": 0,
-   "impOther": 8,
-   "clicks": 111,
+   "impOther": 0,
+   "clicks": 121,
    "nematuota": [
     "dalies stogas flat ° (2 kamb.)",
     "courtyard",
@@ -4537,9 +4633,9 @@
     "glass-wall",
     "skylight-strip"
    ],
-   "pctA": 92.7927927927928,
-   "pctB": 11.406423034330011,
-   "pct": 92.7927927927928,
+   "pctA": 100,
+   "pctB": 100,
+   "pct": 100,
    "err": []
   },
   {
@@ -4554,6 +4650,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 30 cm",
@@ -4577,7 +4681,7 @@
      "ok": false,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 81 cm, plotas 41.23 / 41.13 m²"
+     "why": "kampų nuokrypis 76 cm, plotas 41.02 / 41.13 m²"
     },
     {
      "name": "1 a.: kambarys „Virtuvė“ (stačiakampis)",
@@ -4609,15 +4713,15 @@
      "ok": false,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 188 cm, plotas 10.06 / 9.90 m²"
+     "why": "kampų nuokrypis 217 cm, plotas 9.47 / 9.90 m²"
     },
     {
      "name": "1 a.: laiptai stairs-spiral",
      "n": 4,
-     "ok": true,
+     "ok": false,
      "imp": false,
      "room": false,
-     "why": "nuokrypis 0 cm (padėta 1290; -540, pasukta 0°)"
+     "why": "laiptai nepadėti"
     },
     {
      "name": "1 a.: durys 90×210 ties (700; -200)",
@@ -4692,12 +4796,12 @@
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
-     "name": "2 a.: ištrinti programos sukurtą kontūrą (2 kamb.)",
-     "n": 6,
-     "ok": true,
+     "name": "2 aukštas: „+ aukštas“",
+     "n": 1,
+     "ok": false,
      "imp": false,
      "room": false,
-     "why": "liko 0"
+     "why": "klaida: elementHandle.click: Timeout 30000ms exceeded."
     },
     {
      "name": "2 a.: perdanga 30 cm",
@@ -4709,7 +4813,7 @@
     },
     {
      "name": "2 a.: lubų aukštis 280 cm",
-     "n": 1,
+     "n": 2,
      "ok": true,
      "imp": false,
      "room": false,
@@ -4761,7 +4865,7 @@
      "ok": false,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 146 cm, plotas 9.60 / 9.90 m²"
+     "why": "kampų nuokrypis 221 cm, plotas 9.62 / 9.90 m²"
     },
     {
      "name": "2 a.: durys 80×210 ties (925; 0)",
@@ -4836,8 +4940,8 @@
      "why": "tipas hip, nuolydis 35° / 35°, karnizas 50 / 50 cm, kraigas x / x"
     }
    ],
-   "good": 93,
-   "bad": 55,
+   "good": 88,
+   "bad": 60,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
@@ -4849,9 +4953,9 @@
     "curved-windows",
     "tower-windows"
    ],
-   "pctA": 62.83783783783784,
-   "pctB": 62.83783783783784,
-   "pct": 62.83783783783784,
+   "pctA": 59.45945945945946,
+   "pctB": 59.45945945945946,
+   "pct": 59.45945945945946,
    "err": []
   },
   {
@@ -4866,6 +4970,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 30 cm",
@@ -5252,12 +5364,12 @@
      "why": "tipas mansard, nuolydis ?° / 70°, karnizas 40 / 40 cm, kraigas – / x"
     }
    ],
-   "good": 104,
+   "good": 108,
    "bad": 11,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 115,
+   "clicks": 119,
    "nematuota": [
     "mansard-slopes",
     "basement-garage-ramp",
@@ -5267,9 +5379,9 @@
     "dormer",
     "dormer"
    ],
-   "pctA": 90.43478260869566,
-   "pctB": 90.43478260869566,
-   "pct": 90.43478260869566,
+   "pctA": 90.75630252100841,
+   "pctB": 90.75630252100841,
+   "pct": 90.75630252100841,
    "err": []
   },
   {
@@ -5284,6 +5396,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 25 cm",
@@ -5328,10 +5448,10 @@
     {
      "name": "1 a.: kambarys „Miegamasis“ (stačiakampis)",
      "n": 2,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 637 cm, plotas 24.00 / 24.00 m²"
+     "why": "kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²"
     },
     {
      "name": "1 a.: kambarys „Šoninė terasa“ (stačiakampis)",
@@ -5423,11 +5543,11 @@
     },
     {
      "name": "1 a.: langas 150×150 ties (300; 1800)",
-     "n": 1,
-     "ok": false,
+     "n": 3,
+     "ok": true,
      "imp": false,
      "room": false,
-     "why": "anga nesukurta („Durys ir langai dedami ant sienos. Spustelėkite ant sienos.“)"
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85"
     },
     {
      "name": "1 a.: langas 60×90 ties (600; 1250)",
@@ -5462,10 +5582,10 @@
     {
      "name": "2 a.: kambarys „Antresolė (miegamoji)“ (stačiakampis)",
      "n": 3,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 637 cm, plotas 42.00 / 42.00 m²"
+     "why": "kampų nuokrypis 0 cm, plotas 42.00 / 42.00 m²"
     },
     {
      "name": "2 a.: langas 500×300 ties (300; 0)",
@@ -5477,11 +5597,11 @@
     },
     {
      "name": "2 a.: langas 240×150 ties (300; 1800)",
-     "n": 1,
-     "ok": false,
+     "n": 4,
+     "ok": true,
      "imp": false,
      "room": false,
-     "why": "anga nesukurta („Durys ir langai dedami ant sienos. Spustelėkite ant sienos.“)"
+     "why": "vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 60/60"
     },
     {
      "name": "Stogas: barn, 45°",
@@ -5492,12 +5612,12 @@
      "why": "tipas barn, nuolydis 45° / 45°, karnizas 0 / 0 cm, kraigas y / y"
     }
    ],
-   "good": 73,
-   "bad": 11,
+   "good": 89,
+   "bad": 4,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 84,
+   "clicks": 93,
    "nematuota": [
     "double-height",
     "gallery",
@@ -5506,9 +5626,9 @@
     "pergola",
     "skylight"
    ],
-   "pctA": 86.9047619047619,
-   "pctB": 86.9047619047619,
-   "pct": 86.9047619047619,
+   "pctA": 95.6989247311828,
+   "pctB": 95.6989247311828,
+   "pct": 95.6989247311828,
    "err": []
   },
   {
@@ -5523,6 +5643,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 30 cm",
@@ -5845,12 +5973,12 @@
      "why": "tipas terrace"
     }
    ],
-   "good": 99,
+   "good": 103,
    "bad": 4,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 103,
+   "clicks": 107,
    "nematuota": [
     "party-wall",
     "party-wall",
@@ -5858,9 +5986,9 @@
     "roof-terrace",
     "roof-access"
    ],
-   "pctA": 96.11650485436893,
-   "pctB": 96.11650485436893,
-   "pct": 96.11650485436893,
+   "pctA": 96.26168224299066,
+   "pctB": 96.26168224299066,
+   "pct": 96.26168224299066,
    "err": []
   },
   {
@@ -5877,6 +6005,14 @@
      "why": ""
     },
     {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
+    },
+    {
      "name": "1 a.: perdanga 30 cm",
      "n": 4,
      "ok": true,
@@ -5885,32 +6021,32 @@
      "why": "perdanga 30 cm"
     },
     {
-     "name": "1 a.: lubų aukštis 270 cm",
+     "name": "1 a.: lubų aukštis 420 cm",
      "n": 2,
      "ok": true,
      "imp": false,
      "room": false,
-     "why": "aukštis 270 cm"
+     "why": "aukštis 420 cm"
     },
     {
      "name": "1 a.: kambarys „Svetainė“ (stačiakampis)",
-     "n": 5,
-     "ok": false,
-     "imp": true,
-     "room": false,
-     "why": "lubos 420 cm aukštesnės už aukštą (270) – programoje negalima; kampų nuokrypis 0 cm, plotas 35.00 / 35.00 m², lubos 270 ≠ 420 cm"
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 35.00 / 35.00 m²"
     },
     {
      "name": "1 a.: kambarys „Virtuvė“ (stačiakampis)",
-     "n": 3,
-     "ok": false,
-     "imp": true,
-     "room": false,
-     "why": "lubos 420 cm aukštesnės už aukštą (270) – programoje negalima; kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m², lubos 270 ≠ 420 cm"
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²"
     },
     {
      "name": "1 a.: kambarys „Prieškambaris“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -5918,7 +6054,7 @@
     },
     {
      "name": "1 a.: kambarys „Koridorius“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -5926,7 +6062,7 @@
     },
     {
      "name": "1 a.: kambarys „Miegamasis 1“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -5934,7 +6070,7 @@
     },
     {
      "name": "1 a.: kambarys „Vonia“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -5942,7 +6078,7 @@
     },
     {
      "name": "1 a.: kambarys „Miegamasis 2“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -5950,7 +6086,7 @@
     },
     {
      "name": "1 a.: kambarys „Vaikų kambarys“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -5958,7 +6094,7 @@
     },
     {
      "name": "1 a.: kambarys „Katilinė“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -5966,7 +6102,7 @@
     },
     {
      "name": "1 a.: kambarys „Sandėliukas“ (stačiakampis)",
-     "n": 2,
+     "n": 3,
      "ok": true,
      "imp": false,
      "room": true,
@@ -6133,12 +6269,12 @@
      "why": "tipas shed, nuolydis 15° / 15°, karnizas 60 / 60 cm"
     }
    ],
-   "good": 75,
+   "good": 93,
    "bad": 4,
-   "imp": 8,
+   "imp": 0,
    "impRoom": 0,
-   "impOther": 8,
-   "clicks": 87,
+   "impOther": 0,
+   "clicks": 97,
    "nematuota": [
     "dalies stogas shed 12° (4 kamb.)",
     "dalies stogas shed 15° (3 kamb.)",
@@ -6146,9 +6282,9 @@
     "sloped-ceiling",
     "carport"
    ],
-   "pctA": 86.20689655172414,
-   "pctB": 8.532423208191126,
-   "pct": 86.20689655172414,
+   "pctA": 95.87628865979381,
+   "pctB": 95.87628865979381,
+   "pct": 95.87628865979381,
    "err": []
   },
   {
@@ -6163,6 +6299,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 25 cm",
@@ -6349,21 +6493,21 @@
      "why": "tipas gable, nuolydis 60° / 60°, karnizas 20 / 20 cm, kraigas y / y"
     }
    ],
-   "good": 73,
+   "good": 77,
    "bad": 4,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 77,
+   "clicks": 81,
    "nematuota": [
     "a-frame",
     "balcony",
     "gable-glazing",
     "gallery"
    ],
-   "pctA": 94.8051948051948,
-   "pctB": 94.8051948051948,
-   "pct": 94.8051948051948,
+   "pctA": 95.06172839506173,
+   "pctB": 95.06172839506173,
+   "pct": 95.06172839506173,
    "err": []
   },
   {
@@ -6378,6 +6522,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 30 cm",
@@ -6401,7 +6553,7 @@
      "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 3 cm, plotas 13.12 / 13.26 m²"
+     "why": "kampų nuokrypis 2 cm, plotas 13.36 / 13.26 m²"
     },
     {
      "name": "1 a.: kambarys „Svetainė“ (5 kampų)",
@@ -6438,10 +6590,10 @@
     {
      "name": "1 a.: kambarys „Vonia“ (stačiakampis)",
      "n": 2,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 30 cm, plotas 6.75 / 7.50 m²"
+     "why": "kampų nuokrypis 0 cm, plotas 7.50 / 7.50 m²"
     },
     {
      "name": "1 a.: kambarys „Vaikų kambarys“ (stačiakampis)",
@@ -6454,10 +6606,10 @@
     {
      "name": "1 a.: kambarys „Drabužinė“ (stačiakampis)",
      "n": 2,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 30 cm, plotas 8.25 / 7.50 m²"
+     "why": "kampų nuokrypis 0 cm, plotas 7.50 / 7.50 m²"
     },
     {
      "name": "1 a.: kambarys „Žiemos sodas“ (stačiakampis)",
@@ -6553,7 +6705,7 @@
      "ok": true,
      "imp": false,
      "room": false,
-     "why": "vieta ±3 cm, plotis 100/100, aukštis 150/150, palangė 85/85"
+     "why": "vieta ±1 cm, plotis 100/100, aukštis 150/150, palangė 85/85"
     },
     {
      "name": "1 a.: langas 100×150 ties (208; -342)",
@@ -6561,7 +6713,7 @@
      "ok": true,
      "imp": false,
      "room": false,
-     "why": "vieta ±3 cm, plotis 100/100, aukštis 150/150, palangė 85/85"
+     "why": "vieta ±1 cm, plotis 100/100, aukštis 150/150, palangė 85/85"
     },
     {
      "name": "1 a.: langas 120×150 ties (550; -200)",
@@ -6636,12 +6788,12 @@
      "why": "tipas hip, nuolydis 30° / 30°, karnizas 60 / 60 cm, kraigas x / x"
     }
    ],
-   "good": 106,
-   "bad": 4,
+   "good": 114,
+   "bad": 0,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 110,
+   "clicks": 114,
    "nematuota": [
     "dalies stogas pyramid 40° (1 kamb.)",
     "dalies stogas shed 15° (1 kamb.)",
@@ -6650,9 +6802,9 @@
     "carport",
     "chamfered-corners"
    ],
-   "pctA": 96.36363636363636,
-   "pctB": 96.36363636363636,
-   "pct": 96.36363636363636,
+   "pctA": 100,
+   "pctB": 100,
+   "pct": 100,
    "err": []
   },
   {
@@ -6667,6 +6819,14 @@
      "imp": false,
      "room": false,
      "why": ""
+    },
+    {
+     "name": "Sklypas: 30 × 35 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 3000 × 3500 cm"
     },
     {
      "name": "1 a.: perdanga 30 cm",
@@ -6687,42 +6847,42 @@
     {
      "name": "1 a.: kambarys „Didysis kambarys“ (stačiakampis)",
      "n": 5,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m², grindys 70 ≠ 100 cm"
+     "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²"
     },
     {
      "name": "1 a.: kambarys „Miegamasis“ (stačiakampis)",
      "n": 3,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m², grindys 70 ≠ 100 cm"
+     "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²"
     },
     {
      "name": "1 a.: kambarys „Virtuvė“ (stačiakampis)",
      "n": 3,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m², grindys 70 ≠ 100 cm"
+     "why": "kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m²"
     },
     {
      "name": "1 a.: kambarys „Koridorius“ (stačiakampis)",
      "n": 3,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 0 cm, plotas 7.00 / 7.00 m², grindys 70 ≠ 100 cm"
+     "why": "kampų nuokrypis 0 cm, plotas 7.00 / 7.00 m²"
     },
     {
      "name": "1 a.: kambarys „Kambarys“ (stačiakampis)",
      "n": 3,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m², grindys 70 ≠ 100 cm"
+     "why": "kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²"
     },
     {
      "name": "1 a.: kambarys „Priestatas – vonia“ (stačiakampis)",
@@ -6970,7 +7130,7 @@
      "ok": false,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m², grindys -230 ≠ -160 cm"
+     "why": "kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m², grindys -180 ≠ -160 cm"
     },
     {
      "name": "0 a.: kambarys „Pusrūsis – katilinė“ (stačiakampis)",
@@ -6978,7 +7138,7 @@
      "ok": false,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m², grindys -230 ≠ -160 cm"
+     "why": "kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m², grindys -180 ≠ -160 cm"
     },
     {
      "name": "0 a.: kambarys „Daržovių rūsys“ (stačiakampis)",
@@ -6986,7 +7146,7 @@
      "ok": false,
      "imp": false,
      "room": true,
-     "why": "kampų nuokrypis 0 cm, plotas 31.50 / 31.50 m², grindys -230 ≠ -160 cm"
+     "why": "kampų nuokrypis 0 cm, plotas 31.50 / 31.50 m², grindys -180 ≠ -160 cm"
     },
     {
      "name": "0 a.: laiptai stairs-straight",
@@ -7053,12 +7213,12 @@
      "why": "tipas gable, nuolydis 40° / 40°, karnizas 40 / 40 cm, kraigas x / x"
     }
    ],
-   "good": 90,
-   "bad": 54,
+   "good": 111,
+   "bad": 37,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 144,
+   "clicks": 148,
    "nematuota": [
     "dalies stogas shed 12° (2 kamb.)",
     "dalies stogas shed 15° (1 kamb.)",
@@ -7071,9 +7231,9 @@
     "unfinished-attic",
     "balcony"
    ],
-   "pctA": 62.5,
-   "pctB": 62.5,
-   "pct": 62.5,
+   "pctA": 75,
+   "pctB": 75,
+   "pct": 75,
    "err": []
   }
  ]
