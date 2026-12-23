@@ -804,6 +804,8 @@
       for (let i = 0; i < 3; i++) if (R.wall('closet-system', { zones: frontZone(70), score: (c) => -c.e.items * 30 + cornerScore(c) * 0.2, optional: true })) n++;
       // siaura drabužinė: mažesnė laisva zona priešais (50 cm) – bent viena sistema, kad kambarys nelikų tuščias
       for (let i = 0; i < 2 && !n; i++) if (R.wall('closet-system', { zones: frontZone(50), score: (c) => -c.e.items * 30 + cornerScore(c) * 0.2, optional: true })) n++;
+      // labai maža drabužinė (≈ 2 × 2 m): siauresnė sistema (150 / 120 / 90 cm), mažesnė zona priešais
+      for (const w of [150, 120, 90]) for (const fz of [50, 40]) if (!n && R.wall('closet-system', { over: { w, d: 50, h: 230 }, zones: frontZone(fz), score: (c) => -c.e.items * 30 + cornerScore(c) * 0.2, optional: true })) n++;
     },
     garage(R) {
       const gd = R.doors.filter((d) => d.garage);
