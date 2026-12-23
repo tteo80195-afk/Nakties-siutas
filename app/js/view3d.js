@@ -25201,8 +25201,8 @@ function isoMetal(color, o) {
     return addGeo(g, geo, m, true);
   };
   /** Siaurėjantis vamzdis išilgai taškų (kamienas, šaka). */
-  P.taperTube = (g, pts, r0, r1, m, seg) => {
-    const cv = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(p[0], p[1], p[2]))), N1 = 24, S = seg || 10, pos = [], uv = [], idx = [], fr = cv.computeFrenetFrames(N1, false);
+  P.taperTube = (g, pts, r0, r1, m, seg, rings) => {
+    const cv = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(p[0], p[1], p[2]))), N1 = rings || 24, S = seg || 10, pos = [], uv = [], idx = [], fr = cv.computeFrenetFrames(N1, false);
     for (let i = 0; i <= N1; i++) { const t = i / N1, c = cv.getPointAt(t), r = r0 + (r1 - r0) * Math.pow(t, 0.8) + Math.sin(t * 17) * 0.002;
       for (let j = 0; j <= S; j++) { const a = (j / S) * Math.PI * 2, n = fr.normals[i], bn = fr.binormals[i]; pos.push(c.x + (n.x * Math.cos(a) + bn.x * Math.sin(a)) * r, c.y + (n.y * Math.cos(a) + bn.y * Math.sin(a)) * r, c.z + (n.z * Math.cos(a) + bn.z * Math.sin(a)) * r); uv.push(j / S * 2, t * 3); } }
     for (let i = 0; i < N1; i++) for (let j = 0; j < S; j++) { const a = i * (S + 1) + j, b = a + S + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
@@ -26084,7 +26084,8 @@ function isoMetal(color, o) {
 (function () {
   const N = window.N = window.N || {}, T = window.THREE;
   if (!N || !T || !N.SkDaiktai || !N.SkDaiktai.plant || !N.SkDaiktai.garden) return;
-  const SK = N.SkDaiktai, P = SK.plant, G = SK.garden, { mat, SPH, lighten } = SK.kit, rng = P.rng;
+  const SK = N.SkDaiktai, P = SK.plant, G = SK.garden, { mat, lighten } = SK.kit, rng = P.rng;
+  const SPH = (g, m, x, y, z, r) => { const me = new T.Mesh(new T.SphereGeometry(r, 8, 6), m); me.position.set(x, y, z); g.add(me); return me; }; // vaisiai/uogos: pigūs (96 trikampių)
   const hashStr = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
   const lerp = (a, b, t) => a + (b - a) * t;
   const recOf = (it) => { const L = window.SHEET_PLANTS; return (Array.isArray(L) && it && L.find((r) => r.id === (it.cat || it.species || it.id))) || {}; };
@@ -26154,7 +26155,7 @@ function isoMetal(color, o) {
     const r = recOf(it), seed = hashStr(it.id || 'hy'), R = rng(seed), arb = /arborescens/.test(r.latin || ''), rad = Math.min(w, d) * 0.5;
     const fc = arb ? '#f2f4e6' : /paniculata/.test(r.latin || '') ? '#f4eaf0' : '#a9b8ee';
     const tr = 0.012 + h * 0.008;
-    for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + R(), l = rad * 0.55 * (0.5 + R() * 0.5); P.taperTube(g, [[Math.cos(a) * 0.02, 0, Math.sin(a) * 0.02], [Math.cos(a) * l * 0.5, h * 0.45, Math.sin(a) * l * 0.5], [Math.cos(a) * l, h * 0.8, Math.sin(a) * l]], tr, tr * 0.5, bark(), 5); }
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + R(), l = rad * 0.55 * (0.5 + R() * 0.5); P.taperTube(g, [[Math.cos(a) * 0.02, 0, Math.sin(a) * 0.02], [Math.cos(a) * l * 0.5, h * 0.45, Math.sin(a) * l * 0.5], [Math.cos(a) * l, h * 0.8, Math.sin(a) * l]], tr, tr * 0.5, bark(), 5, 8); }
     crown(g, 0, h * 0.5, 0, rad * 0.95, h * 0.5, rad * 0.95, 130, Math.max(0.2, h * 0.17), '#4f8a3e', seed, false);
     const list = [], n = cl(Math.round(rad * rad * 90), 18, 80), big = Math.max(0.24, h * 0.17);
     for (let i = 0; i < n; i++) { const u = R(), ph = R() * Math.PI * 2, rr = Math.sqrt(1 - u * u) * rad * 0.95; list.push([Math.cos(ph) * rr, h * (0.52 + Math.abs(u) * 0.45), Math.sin(ph) * rr, big * (0.8 + R() * 0.5), 0]); }
@@ -26190,8 +26191,8 @@ function isoMetal(color, o) {
     let fcol = fr[0], fs = fr[1];
     if (gn === 'Malus') fcol = /Antonov|Auksin/i.test(nm) ? '#cfc84a' : fcol; if (gn === 'Prunus') { fcol = /cerasus/.test(r.latin) ? '#b21f2c' : /armeniaca|persica/.test(r.latin) ? '#f0a032' : '#6b2f78'; fs = /cerasus/.test(r.latin) ? 0.022 : 0.032; }
     const tr = cl(0.025 + h * 0.012, 0.04, 0.18), th = h * 0.36, rx = Math.max(0.5, w * 0.48), cy = h * 0.66;
-    P.taperTube(g, [[0, 0, 0], [0.03 * h, th * 0.5, 0.01 * h], [-0.02 * h, th, 0.0]], tr, tr * 0.72, bark(), 9);
-    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + R() * 0.7, l = rx * (0.55 + R() * 0.3); P.taperTube(g, [[0, th * 0.9, 0], [Math.cos(a) * l * 0.4, th * 1.2, Math.sin(a) * l * 0.4], [Math.cos(a) * l * 0.8, cy + R() * 0.2, Math.sin(a) * l * 0.8]], tr * 0.5, tr * 0.18, bark(), 6); }
+    P.taperTube(g, [[0, 0, 0], [0.03 * h, th * 0.5, 0.01 * h], [-0.02 * h, th, 0.0]], tr, tr * 0.72, bark(), 9, 8);
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + R() * 0.7, l = rx * (0.55 + R() * 0.3); P.taperTube(g, [[0, th * 0.9, 0], [Math.cos(a) * l * 0.4, th * 1.2, Math.sin(a) * l * 0.4], [Math.cos(a) * l * 0.8, cy + R() * 0.2, Math.sin(a) * l * 0.8]], tr * 0.5, tr * 0.18, bark(), 6, 8); }
     for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + R() * 0.5, l = rx * 0.5, cyy = cy + (R() - 0.5) * h * 0.08; crown(g, Math.cos(a) * l, cyy, Math.sin(a) * l, rx * 0.58, h * 0.2, rx * 0.58, 70, Math.max(0.22, rx * 0.22), fr[2], seed + i * 7, false); }
     crown(g, 0, cy + h * 0.1, 0, rx * 0.6, h * 0.16, rx * 0.6, 60, Math.max(0.22, rx * 0.22), fr[2], seed + 77, false);
     if (fcol && fs) {
@@ -26208,7 +26209,7 @@ function isoMetal(color, o) {
     const r = recOf(it), gn = genusOf(r), seed = hashStr(it.id || 'fl'), R = rng(seed), sp = FL[gn] || [4, '#e8b0c0'], rad = Math.min(w, d) * 0.5, jap = /japonica/.test(r.latin || '');
     const col = /Spiraea japonica/.test(r.latin || '') ? '#d96a98' : sp[1];
     const tr = 0.012 + h * 0.007, arch = gn === 'Forsythia' || gn === 'Buddleja' || gn === 'Weigela';
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + R(), l = rad * (0.5 + R() * 0.5) * (arch ? 1.2 : 0.8); P.taperTube(g, [[Math.cos(a) * 0.02, 0, Math.sin(a) * 0.02], [Math.cos(a) * l * 0.4, h * 0.55, Math.sin(a) * l * 0.4], [Math.cos(a) * l, h * (arch ? 0.8 : 0.95), Math.sin(a) * l]], tr, tr * 0.4, bark(), 5); }
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + R(), l = rad * (0.5 + R() * 0.5) * (arch ? 1.2 : 0.8); P.taperTube(g, [[Math.cos(a) * 0.02, 0, Math.sin(a) * 0.02], [Math.cos(a) * l * 0.4, h * 0.55, Math.sin(a) * l * 0.4], [Math.cos(a) * l, h * (arch ? 0.8 : 0.95), Math.sin(a) * l]], tr, tr * 0.4, bark(), 5, 8); }
     const lc = gn === 'Forsythia' ? '#6c9a40' : '#4f8038';
     crown(g, 0, h * 0.52, 0, rad * 1.0, h * 0.48, rad * 1.0, 120, Math.max(0.16, h * 0.14), lc, seed, false);
     const n = cl(Math.round(rad * rad * 120), 20, 90), list = [], sz = sp[0] === 3 ? cl(h * 0.12, 0.28, 0.45) : sp[0] === 4 ? Math.max(0.14, h * 0.1) : Math.max(0.1, h * 0.065);
@@ -26223,7 +26224,7 @@ function isoMetal(color, o) {
     const r = recOf(it), gn = genusOf(r), seed = hashStr(it.id || 'be'), R = rng(seed), rad = Math.min(w, d) * 0.5, bs = BER[gn] || ['#8a2a3a', 0.012];
     let bc = bs[0]; if (/nigrum/.test(r.latin || '')) bc = '#20182c'; if (/uva-crispa/.test(r.latin || '')) bc = '#b6c25a'; if (/fruticosus/.test(r.latin || '')) bc = '#2a1a34';
     const tr = 0.01 + h * 0.005, cane = gn === 'Rubus';
-    for (let i = 0; i < (cane ? 9 : 7); i++) { const a = (i / 8) * Math.PI * 2 + R(), l = rad * (0.35 + R() * 0.6); P.taperTube(g, [[Math.cos(a) * 0.03, 0, Math.sin(a) * 0.03], [Math.cos(a) * l * 0.3, h * 0.5, Math.sin(a) * l * 0.3], [Math.cos(a) * l * (cane ? 0.9 : 0.6), h * (0.8 + R() * 0.2), Math.sin(a) * l * (cane ? 0.9 : 0.6)]], tr, tr * 0.4, bark(), 5); }
+    for (let i = 0; i < (cane ? 9 : 7); i++) { const a = (i / 8) * Math.PI * 2 + R(), l = rad * (0.35 + R() * 0.6); P.taperTube(g, [[Math.cos(a) * 0.03, 0, Math.sin(a) * 0.03], [Math.cos(a) * l * 0.3, h * 0.5, Math.sin(a) * l * 0.3], [Math.cos(a) * l * (cane ? 0.9 : 0.6), h * (0.8 + R() * 0.2), Math.sin(a) * l * (cane ? 0.9 : 0.6)]], tr, tr * 0.4, bark(), 5, 8); }
     crown(g, 0, h * 0.55, 0, rad * 0.95, h * 0.45, rad * 0.95, 110, Math.max(0.16, h * 0.14), '#548a3a', seed, false);
     const fm = mat(bc, { roughness: 0.3 });
     for (let i = 0; i < 26; i++) { const u = R() * 2 - 1, ph = R() * Math.PI * 2, rr = Math.sqrt(1 - u * u) * rad * (0.6 + R() * 0.4); const m = SPH(g, fm, Math.cos(ph) * rr, h * (0.55 + u * 0.38), Math.sin(ph) * rr, bs[1], 1, 1, 1); m.castShadow = false; }
@@ -26839,8 +26840,10 @@ function isoMetal(color, o) {
         rb(g, body, hw * 2 + 0.2, H, hd * 2 + 0.2, 0, 0, 0, 0, 0, 0.14); rb(g, mat(lighten(c, 0.12), { roughness: 0.5 }), hw * 2 + 0.24, 0.05, hd * 2 + 0.24, 0, H, 0, 0, 0, 0.14);
         const ws = add(g, new T.PlaneGeometry(hw * 2 - 0.2, hd * 2 - 0.2), mat('#7fd6e6', { roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.82 }), false); ws.rotation.x = -Math.PI / 2; ws.position.y = H - 0.07;
         const lid = rb(g, mat('#d8d9d6', { roughness: 0.55 }), hw * 2 + 0.2, 0.06, hd + 0.05, 0, H + 0.05, -hd * 0.5, 0, 0, 0.04); lid.position.y = H + 0.05;
-        B(g, mat('#2a2c2e', { roughness: 0.6 }), hw + 0.1, 0, -hd - 0.5, hw + 0.7, 0.55, -hd - 0.15); B(g, mat('#6ad0e8', { glow: '#6ad0e8' }, 'high'), hw + 0.2, 0.34, -hd - 0.15 - 0.004, hw + 0.6, 0.38, -hd - 0.15); // šaldiklis
-        const pp = new T.Mesh(new T.TorusGeometry(0.2, 0.014, 6, 16, Math.PI), steel('#2a2c2e', 0.6)); pp.position.set(hw + 0.1, 0.4, -hd - 0.1); pp.rotation.y = Math.PI / 2; g.add(pp);
+        B(g, mat('#2a2c2e', { roughness: 0.6 }), hw + 0.25, 0, -0.15, hw + 0.55, 0.32, 0.15); B(g, mat('#6ad0e8', { glow: '#6ad0e8' }, 'high'), hw + 0.3, 0.2, 0.15, hw + 0.5, 0.23, 0.153); // šaldiklis
+        for (let i = 1; i < 4; i++) B(g, mat(lighten(c, -0.35), { roughness: 0.7 }), -hw - 0.1 - 0.004, i * H / 4 - 0.008, -hd - 0.1 - 0.004, hw + 0.1 + 0.004, i * H / 4 + 0.008, hd + 0.1 + 0.004);
+        for (const sx of [-1, 1]) B(g, mat('#2a2c2e', { roughness: 0.5 }), sx * 0.22 - 0.12, H - 0.16, hd + 0.1, sx * 0.22 + 0.12, H - 0.12, hd + 0.13); // rankenos
+        const pp = new T.Mesh(new T.TorusGeometry(0.14, 0.014, 6, 16, Math.PI), steel('#2a2c2e', 0.6)); pp.position.set(hw + 0.1, 0.32, 0.0); pp.rotation.y = Math.PI / 2; g.add(pp);
         step(g, mat(c, { roughness: 0.5 }), 0, hd + 0.4, 0.8, 0.4, 0.3);
       } else if (form === 2) { // ledo vonia
         const L = Math.min(w, 1.7) / 2, W2 = Math.min(d, 0.85) / 2 + 0.05, H = 0.62, shell = mat('#d7dade', { roughness: 0.35 });
