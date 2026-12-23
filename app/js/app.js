@@ -1332,7 +1332,7 @@
       h += `<div><h2>Tipas</h2><div class="chips">${Object.entries(N.WIN_STYLES).map(([k, v]) => `<button class="chip${o.style === k ? ' on' : ''}" data-wstyle="${k}">${v.name}</button>`).join('')}</div></div>`;
       h += `<div><h2>Rėmas</h2><div class="chips">${Object.entries(N.WIN_FRAMES).map(([k, v]) => `<button class="chip${o.frame === k ? ' on' : ''}" data-wframe="${k}">${v.name}</button>`).join('')}</div>
         <div class="cols">${N.FRAME_COLORS.map(([c, n]) => `<button class="col${(o.color || this.p.exterior.frame) === c ? ' on' : ''}" style="background:${c}" title="${n}" data-wcolor="${c}"></button>`).join('')}</div></div>`;
-      h += `<div><h2>Matmenys</h2><div class="g3"><label class="f">Plotis<input id="f-ow" type="number" min="30" max="${N.winMaxW ? N.winMaxW(o) : N.WIN_MAX.w}" step="5" value="${o.w}"></label><label class="f">Aukštis<input id="f-oh" type="number" min="30" max="${N.WIN_MAX.h}" step="5" value="${o.h}"></label><label class="f">Palangė<input id="f-os" type="number" min="0" max="250" step="5" value="${o.sill}"></label></div>
+      h += `<div><h2>Matmenys</h2><div class="g3"><label class="f">Plotis<input id="f-ow" type="number" min="30" max="${N.winMaxW ? N.winMaxW(o) : N.WIN_MAX.w}" step="5" value="${o.w}"></label><label class="f">Aukštis<input id="f-oh" type="number" min="30" max="${N.WIN_MAX.h}" step="5" value="${o.h}"></label><label class="f">Palangė<input id="f-os" type="number" min="0" max="450" step="5" value="${o.sill}"></label></div>
         <div class="chips">${N.WIN_PRESETS.map((pr, i) => `<button class="chip" data-wpre="${i}">${pr.name}</button>`).join('')}</div>
         <p class="mu">${N.t ? N.t('Didžiausias lango dydis {w} × {h} m.', { w: N.WIN_MAX.w / 100, h: N.WIN_MAX.h / 100 }) : 'Didžiausias lango dydis ' + N.WIN_MAX.w / 100 + ' × ' + N.WIN_MAX.h / 100 + ' m.'}</p>${sizes.size > 5 ? `<div class="warn">Name ${sizes.size} skirtingų dydžių langai. Rekomenduojama ne daugiau kaip 5 tipų langų angos.</div>` : ''}</div>`;
       if (N.Attic) h += N.Attic.ui.windowNote(this, o); // langas virš pastogės sienelės
@@ -2043,6 +2043,7 @@
       const t = (N.TEMPLATES || []).find((x) => x.id === id) || (N.TplPlus && N.TplPlus.find(id));
       if (!t) return;
       const p = N.normalize(t.build());
+      if (N.TplPlus && N.TplPlus.slopeFor) N.TplPlus.slopeFor(p, t); // KRITIKAS S15: „šlaito“ šablonai – su šlaitu
       const bare = (opt && opt.furn ? opt.furn : this.tplFurn) === 'off'; // E5: „Nuimti baldus“ – lieka durys, langai, laiptai, santechnika
       if (bare && N.TplPlus) N.TplPlus.stripFurniture(p);
       else if (N.furnCheckFix) { N.furnCheckFix(p, { any: true }); if (N.TplPlus && N.TplPlus.afterFurn) N.TplPlus.afterFurn(p, t.id); } // šablono baldai: praėjimai, durys, priėjimas (N.FurnCheck); K3/B2: mansardos baldai po lubomis
@@ -2637,7 +2638,7 @@
       if (id === 'f-railh' && o) { o.rail = Object.assign({}, o.rail, { h: N.clamp(Math.round(v), 70, 120) }); return this.commit(); }
       if (id === 'f-ow' && o) { o.w = N.clamp(v, 30, o.kind === 'window' ? (N.winMaxW ? N.winMaxW(o) : N.WIN_MAX.w) : 600); return this.commit(); }
       if (id === 'f-oh' && o) { o.h = N.clamp(v, 30, o.kind === 'window' ? N.WIN_MAX.h : 300); return this.commit(); }
-      if (id === 'f-os' && o) { o.sill = N.clamp(v, 0, 250); return this.commit(); }
+      if (id === 'f-os' && o) { o.sill = N.clamp(v, 0, 450); return this.commit(); }
       if (id === 'f-iw' && o) { o.w = v; delete o.size; return this.commit(); }
       if (id === 'f-id' && o) { o.d = v; delete o.size; return this.commit(); }
       if (id === 'f-ih' && o) { o.h = v; return this.commit(); }

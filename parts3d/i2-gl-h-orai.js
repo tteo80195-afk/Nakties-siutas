@@ -348,4 +348,15 @@
     OPTIONS: { sky: [['giedra', 'Giedra'], ['debesuota', 'Apsiniaukę'], ['lietus', 'Lietus']], snow: 'Sniegas (žiema)', sunset: 'Saulėlydis' },
     ovc: (v) => OVC[wx(v).sky] || 0, wx,
   };
+  // APLINKA (i-sklypas*): žiemos režimas – kai GRAFIKA-L orai su sniegu (sniego kepurės ant sklypo daiktų, ledas tvenkinyje)
+  try { if (N.SkDaiktai && Array.isArray(N.SkDaiktai.WINTER_FLAGS)) N.SkDaiktai.WINTER_FLAGS.push((v) => !!(v && wx(v).snow)); } catch (e) { /* APLINKA nėra */ }
+  // APDAILA (apdaila-3d5.js) skaito N.GL.weather.type / intensity / rain / wet / snow: laukai skaičiuojami iš dabartinės būsenos
+  { const cur = () => { const v = view(); return v ? wx(v) : load(); };
+    Object.defineProperties(N.GL.weather, {
+      type: { get: () => { const w = cur(); return w.snow ? 'snow' : w.sky === 'lietus' ? 'rain' : 'clear'; } },
+      intensity: { get: () => { const w = cur(); return w.snow || w.sky === 'lietus' ? 1 : 0; } },
+      rain: { get: () => (cur().sky === 'lietus' ? 1 : 0) },
+      wet: { get: () => (cur().sky === 'lietus' ? 1 : 0) },
+      snow: { get: () => (cur().snow ? 1 : 0) },
+    }); }
 })();

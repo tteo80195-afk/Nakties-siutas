@@ -1,0 +1,443 @@
+{
+ "format": "aruodas-namas/1",
+ "id": "34-zemos-lubos-195",
+ "name": "Sena trobelė: 1 a. lubos 195 cm, pastogė 185 cm, durys 170 cm aukščio",
+ "type": "lubos žemesnės nei 2 m",
+ "hard": [
+  "1 a. lubos 195 cm (žemiau 2 m)",
+  "pastogės aukštas 185 cm",
+  "durys 170 cm aukščio",
+  "langai 60 × 70"
+ ],
+ "units": "cm",
+ "tolerance": 10,
+ "levels": [
+  {
+   "idx": 0,
+   "height": 195,
+   "slab": 20
+  },
+  {
+   "idx": 1,
+   "height": 185,
+   "slab": 20,
+   "knee": 30
+  }
+ ],
+ "rooms": [
+  {
+   "id": "r1",
+   "level": 0,
+   "type": "living",
+   "name": "Troba",
+   "pts": [
+    [0, 0],
+    [450, 0],
+    [450, 450],
+    [0, 450]
+   ]
+  },
+  {
+   "id": "r2",
+   "level": 0,
+   "type": "kitchen",
+   "name": "Virtuvė",
+   "pts": [
+    [450, 0],
+    [750, 0],
+    [750, 450],
+    [450, 450]
+   ]
+  },
+  {
+   "id": "r3",
+   "level": 0,
+   "type": "hall",
+   "name": "Priemenė",
+   "pts": [
+    [0, 450],
+    [350, 450],
+    [350, 700],
+    [0, 700]
+   ]
+  },
+  {
+   "id": "r4",
+   "level": 0,
+   "type": "storage",
+   "name": "Kamara",
+   "pts": [
+    [350, 450],
+    [750, 450],
+    [750, 700],
+    [350, 700]
+   ]
+  },
+  {
+   "id": "r5",
+   "level": 1,
+   "type": "attic",
+   "name": "Pastogė",
+   "pts": [
+    [0, 0],
+    [750, 0],
+    [750, 700],
+    [0, 700]
+   ]
+  }
+ ],
+ "openings": [
+  {
+   "id": "o1",
+   "level": 0,
+   "kind": "door",
+   "type": "ext-classic",
+   "x": 120,
+   "y": 700,
+   "w": 80,
+   "h": 170,
+   "sill": 0,
+   "wall": [
+    [350, 700],
+    [0, 700]
+   ]
+  },
+  {
+   "id": "o2",
+   "level": 0,
+   "kind": "door",
+   "type": "int-panel",
+   "x": 120,
+   "y": 450,
+   "w": 75,
+   "h": 170,
+   "sill": 0,
+   "wall": [
+    [450, 450],
+    [0, 450]
+   ]
+  },
+  {
+   "id": "o3",
+   "level": 0,
+   "kind": "door",
+   "type": "int-panel",
+   "x": 450,
+   "y": 225,
+   "w": 75,
+   "h": 170,
+   "sill": 0,
+   "wall": [
+    [450, 0],
+    [450, 450]
+   ]
+  },
+  {
+   "id": "o4",
+   "level": 0,
+   "kind": "door",
+   "type": "int-panel",
+   "x": 350,
+   "y": 520,
+   "w": 70,
+   "h": 170,
+   "sill": 0,
+   "wall": [
+    [350, 450],
+    [350, 700]
+   ]
+  },
+  {
+   "id": "o5",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 225,
+   "y": 0,
+   "w": 60,
+   "h": 70,
+   "sill": 90,
+   "wall": [
+    [0, 0],
+    [450, 0]
+   ]
+  },
+  {
+   "id": "o6",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 0,
+   "y": 225,
+   "w": 60,
+   "h": 70,
+   "sill": 90,
+   "wall": [
+    [0, 450],
+    [0, 0]
+   ]
+  },
+  {
+   "id": "o7",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 600,
+   "y": 0,
+   "w": 60,
+   "h": 70,
+   "sill": 90,
+   "wall": [
+    [450, 0],
+    [750, 0]
+   ]
+  },
+  {
+   "id": "o8",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 750,
+   "y": 575,
+   "w": 50,
+   "h": 50,
+   "sill": 110,
+   "wall": [
+    [750, 450],
+    [750, 700]
+   ]
+  },
+  {
+   "id": "o9",
+   "level": 1,
+   "kind": "window",
+   "style": "single",
+   "x": 0,
+   "y": 350,
+   "w": 60,
+   "h": 60,
+   "sill": 50,
+   "gable": true,
+   "wall": [
+    [0, 700],
+    [0, 0]
+   ]
+  },
+  {
+   "id": "o10",
+   "level": 1,
+   "kind": "window",
+   "style": "single",
+   "x": 750,
+   "y": 350,
+   "w": 60,
+   "h": 60,
+   "sill": 50,
+   "gable": true,
+   "wall": [
+    [750, 0],
+    [750, 700]
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "s1",
+   "level": 0,
+   "cat": "stairs-straight",
+   "x": 300,
+   "y": 575,
+   "rot": 0,
+   "w": 70,
+   "d": 220,
+   "steep": true
+  }
+ ],
+ "roof": {
+  "type": "gable",
+  "pitch": 45,
+  "overhang": 60,
+  "ridge": "y"
+ },
+ "features": [],
+ "site": {
+  "w": 3000,
+  "d": 3500
+ },
+ "pavadinimas": "Sena trobelė: 1 a. lubos 195 cm, pastogė 185 cm, durys 170 cm aukščio",
+ "saltinis": "tipinis sunkus LT namas (tipas: lubos žemesnės nei 2 m) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": 0,
+   "lubos": 195
+  },
+  {
+   "lygis": 1,
+   "lubos": 185
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Troba",
+   "kontur": [
+    [0, 0],
+    [450, 0],
+    [450, 450],
+    [0, 450]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kitchen",
+   "pavadinimas": "Virtuvė",
+   "kontur": [
+    [450, 0],
+    [750, 0],
+    [750, 450],
+    [450, 450]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Priemenė",
+   "kontur": [
+    [0, 450],
+    [350, 450],
+    [350, 700],
+    [0, 700]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "storage",
+   "pavadinimas": "Kamara",
+   "kontur": [
+    [350, 450],
+    [750, 450],
+    [750, 700],
+    [350, 700]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "attic",
+   "pavadinimas": "Pastogė",
+   "kontur": [
+    [0, 0],
+    [750, 0],
+    [750, 700],
+    [0, 700]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 120,
+   "y": 700,
+   "plotis": 80,
+   "aukstis": 170
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 120,
+   "y": 450,
+   "plotis": 75,
+   "aukstis": 170
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 450,
+   "y": 225,
+   "plotis": 75,
+   "aukstis": 170
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 350,
+   "y": 520,
+   "plotis": 70,
+   "aukstis": 170
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 225,
+   "y": 0,
+   "plotis": 60,
+   "aukstis": 70
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 225,
+   "plotis": 60,
+   "aukstis": 70
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 600,
+   "y": 0,
+   "plotis": 60,
+   "aukstis": 70
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 750,
+   "y": 575,
+   "plotis": 50,
+   "aukstis": 50
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 0,
+   "y": 350,
+   "plotis": 60,
+   "aukstis": 60
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 750,
+   "y": 350,
+   "plotis": 60,
+   "aukstis": 60
+  }
+ ],
+ "laiptai": [
+  {
+   "lygis": 0,
+   "tipas": "stairs-straight",
+   "x": 300,
+   "y": 575,
+   "rot": 0
+  }
+ ],
+ "stogas": {
+  "tipas": "gable",
+  "nuolydis": 45
+ },
+ "erkeriai": [],
+ "balkonai": [],
+ "neimanoma": [],
+ "neimanoma_kita": [],
+ "count": {
+  "levels": 2,
+  "rooms": 5,
+  "openings": 10,
+  "stairs": 1,
+  "roofParts": 1,
+  "features": 0
+ }
+}

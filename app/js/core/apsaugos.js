@@ -946,6 +946,8 @@
         if (N.Terrain && N.Terrain.natural) { const v = [[200, 0], [-200, 0], [0, 200], [0, -200]].map((d) => N.Terrain.natural(p, o.x + d[0], o.y + d[1])).filter(num); if (v.length) g = Math.min(g, ...v); } } catch (e) { /* lygus sklypas */ }
       const need = g + Math.max(30, h / 2); // virš žemės – bent 30 cm ar pusė lango
       if (z0 + sill + h >= need) return;
+      // Aruodas (20 pusrūsis): langas, kurio viršus bent 5 cm virš žemės, paliekamas kaip nubraižytas – apatinė dalis su šviesduobe (prielaida – tikslinama)
+      if (z0 + sill + h >= g + 5) { say(tr('Rūsio lango apačia žemiau žemės paviršiaus – prie jo reikės šviesduobės (prielaida – tikslinama).')); return; }
       const s2 = Math.ceil(need - z0 - h), top = L && num(L.height) ? L.height : 250;
       if (s2 + h <= top - 10) { o.sill = s2; say(tr('Rūsio langas pakeltas – jis buvo po žeme (palangė dabar {a} m nuo rūsio grindų).', { a: fmt(s2 / 100, 2) })); return; }
       killO.add(o);

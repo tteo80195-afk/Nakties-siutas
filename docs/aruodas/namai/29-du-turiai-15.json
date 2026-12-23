@@ -1,0 +1,897 @@
+{
+ "format": "aruodas-namas/1",
+ "id": "29-du-turiai-15",
+ "name": "Du vienaaukščiai tūriai: miegamųjų korpusas pasuktas 15°, sujungtas pleišto formos įstiklinta jungtimi",
+ "type": "tūris pasuktas 15° (nė vienos stačios sąsajos)",
+ "hard": [
+  "visas antras korpusas pasuktas 15° – visi jo kambariai ne pagal ašis",
+  "pleišto formos jungtis 2,4 m²",
+  "durys ir langai pasuktose sienose",
+  "du dvišlaičiai stogai skirtingomis kryptimis",
+  "koordinatės ne 5 cm tinkle"
+ ],
+ "units": "cm",
+ "tolerance": 10,
+ "levels": [
+  {
+   "idx": 0,
+   "height": 280,
+   "slab": 30
+  }
+ ],
+ "rooms": [
+  {
+   "id": "r1",
+   "level": 0,
+   "type": "living",
+   "name": "Svetainė",
+   "pts": [
+    [0, 0],
+    [500, 0],
+    [500, 700],
+    [0, 700]
+   ]
+  },
+  {
+   "id": "r2",
+   "level": 0,
+   "type": "kitchen",
+   "name": "Virtuvė",
+   "pts": [
+    [500, 0],
+    [900, 0],
+    [900, 400],
+    [500, 400]
+   ]
+  },
+  {
+   "id": "r3",
+   "level": 0,
+   "type": "hall",
+   "name": "Holas",
+   "pts": [
+    [500, 400],
+    [900, 400],
+    [900, 700],
+    [500, 700]
+   ]
+  },
+  {
+   "id": "r4",
+   "level": 0,
+   "type": "corridor",
+   "name": "Jungtis",
+   "pts": [
+    [900, 490],
+    [1122, 490],
+    [1091, 606],
+    [900, 606]
+   ],
+   "link": true
+  },
+  {
+   "id": "r5",
+   "level": 0,
+   "type": "bedroom",
+   "name": "Miegamasis 1",
+   "pts": [
+    [1200, 200],
+    [1586, 304],
+    [1509, 593],
+    [1122, 490]
+   ],
+   "rot": 15
+  },
+  {
+   "id": "r6",
+   "level": 0,
+   "type": "bedroom",
+   "name": "Miegamasis 2",
+   "pts": [
+    [1586, 304],
+    [1973, 407],
+    [1895, 697],
+    [1509, 593]
+   ],
+   "rot": 15
+  },
+  {
+   "id": "r7",
+   "level": 0,
+   "type": "corridor",
+   "name": "Miegamųjų koridorius",
+   "pts": [
+    [1122, 490],
+    [1895, 697],
+    [1864, 813],
+    [1091, 606]
+   ],
+   "rot": 15
+  },
+  {
+   "id": "r8",
+   "level": 0,
+   "type": "bath",
+   "name": "Vonia",
+   "pts": [
+    [1091, 606],
+    [1381, 683],
+    [1334, 857],
+    [1045, 780]
+   ],
+   "rot": 15
+  },
+  {
+   "id": "r9",
+   "level": 0,
+   "type": "wardrobe",
+   "name": "Drabužinė",
+   "pts": [
+    [1381, 683],
+    [1574, 735],
+    [1528, 909],
+    [1334, 857]
+   ],
+   "rot": 15
+  },
+  {
+   "id": "r10",
+   "level": 0,
+   "type": "office",
+   "name": "Kabinetas",
+   "pts": [
+    [1574, 735],
+    [1864, 813],
+    [1817, 987],
+    [1528, 909]
+   ],
+   "rot": 15
+  }
+ ],
+ "openings": [
+  {
+   "id": "o1",
+   "level": 0,
+   "kind": "door",
+   "type": "ext-classic",
+   "x": 700,
+   "y": 700,
+   "w": 100,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [900, 700],
+    [500, 700]
+   ]
+  },
+  {
+   "id": "o2",
+   "level": 0,
+   "kind": "door",
+   "type": "opening",
+   "x": 500,
+   "y": 550,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [500, 0],
+    [500, 700]
+   ]
+  },
+  {
+   "id": "o3",
+   "level": 0,
+   "kind": "door",
+   "type": "opening",
+   "x": 700,
+   "y": 400,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [900, 400],
+    [500, 400]
+   ]
+  },
+  {
+   "id": "o4",
+   "level": 0,
+   "kind": "door",
+   "type": "opening",
+   "x": 500,
+   "y": 200,
+   "w": 150,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [500, 0],
+    [500, 700]
+   ]
+  },
+  {
+   "id": "o5",
+   "level": 0,
+   "kind": "door",
+   "type": "opening",
+   "x": 900,
+   "y": 548,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "note": "į jungtį",
+   "wall": [
+    [900, 400],
+    [900, 700]
+   ]
+  },
+  {
+   "id": "o6",
+   "level": 0,
+   "kind": "door",
+   "type": "opening",
+   "x": 1107,
+   "y": 548,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "note": "iš jungties į miegamųjų koridorių",
+   "wall": [
+    [1122, 490],
+    [1091, 606]
+   ]
+  },
+  {
+   "id": "o7",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1316,
+   "y": 542,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1122, 490],
+    [1895, 697]
+   ]
+  },
+  {
+   "id": "o8",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1702,
+   "y": 645,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1895, 697],
+    [1509, 593]
+   ]
+  },
+  {
+   "id": "o9",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1236,
+   "y": 645,
+   "w": 70,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1864, 813],
+    [1091, 606]
+   ]
+  },
+  {
+   "id": "o10",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1478,
+   "y": 709,
+   "w": 70,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1381, 683],
+    [1574, 735]
+   ]
+  },
+  {
+   "id": "o11",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1719,
+   "y": 774,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1574, 735],
+    [1864, 813]
+   ]
+  },
+  {
+   "id": "o12",
+   "level": 0,
+   "kind": "window",
+   "style": "hst",
+   "x": 0,
+   "y": 350,
+   "w": 300,
+   "h": 230,
+   "sill": 0,
+   "wall": [
+    [0, 700],
+    [0, 0]
+   ]
+  },
+  {
+   "id": "o13",
+   "level": 0,
+   "kind": "window",
+   "style": "triple",
+   "x": 250,
+   "y": 0,
+   "w": 240,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [0, 0],
+    [500, 0]
+   ]
+  },
+  {
+   "id": "o14",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 250,
+   "y": 700,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [500, 700],
+    [0, 700]
+   ]
+  },
+  {
+   "id": "o15",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 700,
+   "y": 0,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [500, 0],
+    [900, 0]
+   ]
+  },
+  {
+   "id": "o16",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 900,
+   "y": 200,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [900, 0],
+    [900, 400]
+   ]
+  },
+  {
+   "id": "o17",
+   "level": 0,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 1010,
+   "y": 490,
+   "w": 120,
+   "h": 230,
+   "sill": 0,
+   "note": "jungties stiklas",
+   "wall": [
+    [900, 490],
+    [1122, 490]
+   ]
+  },
+  {
+   "id": "o18",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 1393,
+   "y": 252,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "rot": 15,
+   "wall": [
+    [1200, 200],
+    [1586, 304]
+   ]
+  },
+  {
+   "id": "o19",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 1780,
+   "y": 355,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "rot": 15,
+   "wall": [
+    [1586, 304],
+    [1973, 407]
+   ]
+  },
+  {
+   "id": "o20",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 1934,
+   "y": 552,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "rot": 15,
+   "wall": [
+    [1973, 407],
+    [1895, 697]
+   ]
+  },
+  {
+   "id": "o21",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 1841,
+   "y": 900,
+   "w": 90,
+   "h": 150,
+   "sill": 85,
+   "rot": 15,
+   "wall": [
+    [1864, 813],
+    [1817, 987]
+   ]
+  },
+  {
+   "id": "o22",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 1190,
+   "y": 818,
+   "w": 60,
+   "h": 90,
+   "sill": 140,
+   "rot": 15,
+   "wall": [
+    [1334, 857],
+    [1045, 780]
+   ]
+  },
+  {
+   "id": "o23",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 1673,
+   "y": 948,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "rot": 15,
+   "wall": [
+    [1817, 987],
+    [1528, 909]
+   ]
+  },
+  {
+   "id": "o24",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 1880,
+   "y": 755,
+   "w": 60,
+   "h": 140,
+   "sill": 90,
+   "rot": 15,
+   "wall": [
+    [1895, 697],
+    [1864, 813]
+   ]
+  }
+ ],
+ "stairs": [],
+ "roof": {
+  "type": "gable",
+  "pitch": 35,
+  "overhang": 50,
+  "ridge": "y",
+  "over": "svetainės korpusas"
+ },
+ "roofs": [
+  {
+   "rooms": [
+    "Miegamasis 1",
+    "Miegamasis 2",
+    "Miegamųjų koridorius",
+    "Vonia",
+    "Drabužinė",
+    "Kabinetas"
+   ],
+   "type": "gable",
+   "pitch": 35,
+   "overhang": 50,
+   "note": "pasuktas 15° korpusas"
+  },
+  {
+   "rooms": [
+    "Jungtis"
+   ],
+   "type": "flat",
+   "note": "plokščias jungties stogas"
+  }
+ ],
+ "features": [
+  {
+   "id": "f1",
+   "kind": "rotated-wing",
+   "deg": 15,
+   "rooms": 6
+  }
+ ],
+ "site": {
+  "w": 3000,
+  "d": 3500
+ },
+ "pavadinimas": "Du vienaaukščiai tūriai: miegamųjų korpusas pasuktas 15°, sujungtas pleišto formos įstiklinta jungtimi",
+ "saltinis": "tipinis sunkus LT namas (tipas: tūris pasuktas 15° (nė vienos stačios sąsajos)) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": 0,
+   "lubos": 280
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Svetainė",
+   "kontur": [
+    [0, 0],
+    [500, 0],
+    [500, 700],
+    [0, 700]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kitchen",
+   "pavadinimas": "Virtuvė",
+   "kontur": [
+    [500, 0],
+    [900, 0],
+    [900, 400],
+    [500, 400]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Holas",
+   "kontur": [
+    [500, 400],
+    [900, 400],
+    [900, 700],
+    [500, 700]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "corridor",
+   "pavadinimas": "Jungtis",
+   "kontur": [
+    [900, 490],
+    [1122, 490],
+    [1091, 606],
+    [900, 606]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis 1",
+   "kontur": [
+    [1200, 200],
+    [1586, 304],
+    [1509, 593],
+    [1122, 490]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis 2",
+   "kontur": [
+    [1586, 304],
+    [1973, 407],
+    [1895, 697],
+    [1509, 593]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "corridor",
+   "pavadinimas": "Miegamųjų koridorius",
+   "kontur": [
+    [1122, 490],
+    [1895, 697],
+    [1864, 813],
+    [1091, 606]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bath",
+   "pavadinimas": "Vonia",
+   "kontur": [
+    [1091, 606],
+    [1381, 683],
+    [1334, 857],
+    [1045, 780]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "wardrobe",
+   "pavadinimas": "Drabužinė",
+   "kontur": [
+    [1381, 683],
+    [1574, 735],
+    [1528, 909],
+    [1334, 857]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "office",
+   "pavadinimas": "Kabinetas",
+   "kontur": [
+    [1574, 735],
+    [1864, 813],
+    [1817, 987],
+    [1528, 909]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 700,
+   "y": 700,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 500,
+   "y": 550,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 700,
+   "y": 400,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 500,
+   "y": 200,
+   "plotis": 150,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 900,
+   "y": 548,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1107,
+   "y": 548,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1316,
+   "y": 542,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1702,
+   "y": 645,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1236,
+   "y": 645,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1478,
+   "y": 709,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1719,
+   "y": 774,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 350,
+   "plotis": 300,
+   "aukstis": 230
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 250,
+   "y": 0,
+   "plotis": 240,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 250,
+   "y": 700,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 700,
+   "y": 0,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 900,
+   "y": 200,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1010,
+   "y": 490,
+   "plotis": 120,
+   "aukstis": 230
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1393,
+   "y": 252,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1780,
+   "y": 355,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1934,
+   "y": 552,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1841,
+   "y": 900,
+   "plotis": 90,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1190,
+   "y": 818,
+   "plotis": 60,
+   "aukstis": 90
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1673,
+   "y": 948,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1880,
+   "y": 755,
+   "plotis": 60,
+   "aukstis": 140
+  }
+ ],
+ "laiptai": [],
+ "stogas": {
+  "tipas": "gable",
+  "nuolydis": 35
+ },
+ "erkeriai": [],
+ "balkonai": [],
+ "neimanoma": [],
+ "neimanoma_kita": [],
+ "count": {
+  "levels": 1,
+  "rooms": 10,
+  "openings": 24,
+  "stairs": 0,
+  "roofParts": 3,
+  "features": 1
+ }
+}
