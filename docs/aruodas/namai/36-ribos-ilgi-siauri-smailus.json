@@ -83,8 +83,8 @@
   {
    "id": "r5",
    "level": 0,
-   "type": "bedroom",
-   "name": "Miegamasis",
+   "type": "wardrobe",
+   "name": "Drabužinė",
    "pts": [
     [1400, 100],
     [2300, 100],
@@ -95,8 +95,8 @@
   {
    "id": "r6",
    "level": 0,
-   "type": "wc",
-   "name": "WC",
+   "type": "bath",
+   "name": "Vonia-WC",
    "pts": [
     [2300, 0],
     [2400, 0],
@@ -453,7 +453,7 @@
    "y": 375,
    "rot": 90,
    "w": 90,
-   "d": 300
+   "d": 350
   },
   {
    "id": "s2",
@@ -551,8 +551,8 @@
   },
   {
    "lygis": 0,
-   "tipas": "bedroom",
-   "pavadinimas": "Miegamasis",
+   "tipas": "wardrobe",
+   "pavadinimas": "Drabužinė",
    "kontur": [
     [1400, 100],
     [2300, 100],
@@ -562,8 +562,8 @@
   },
   {
    "lygis": 0,
-   "tipas": "wc",
-   "pavadinimas": "WC",
+   "tipas": "bath",
+   "pavadinimas": "Vonia-WC",
    "kontur": [
     [2300, 0],
     [2400, 0],

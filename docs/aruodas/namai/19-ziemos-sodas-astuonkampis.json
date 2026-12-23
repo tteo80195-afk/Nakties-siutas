@@ -284,6 +284,38 @@
    "level": 0,
    "kind": "window",
    "style": "single",
+   "x": 620,
+   "y": 0,
+   "w": 120,
+   "h": 180,
+   "sill": 60,
+   "note": "svetainės langas",
+   "wall": [
+    [0, 0],
+    [700, 0]
+   ]
+  },
+  {
+   "id": "o11",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 75,
+   "y": 0,
+   "w": 120,
+   "h": 180,
+   "sill": 60,
+   "note": "svetainės langas",
+   "wall": [
+    [0, 0],
+    [700, 0]
+   ]
+  },
+  {
+   "id": "o12",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
    "x": 350,
    "y": -400,
    "w": 120,
@@ -295,7 +327,7 @@
    ]
   },
   {
-   "id": "o11",
+   "id": "o13",
    "level": 0,
    "kind": "window",
    "style": "single",
@@ -311,7 +343,7 @@
    ]
   },
   {
-   "id": "o12",
+   "id": "o14",
    "level": 0,
    "kind": "window",
    "style": "single",
@@ -327,7 +359,7 @@
    ]
   },
   {
-   "id": "o13",
+   "id": "o15",
    "level": 0,
    "kind": "window",
    "style": "single",
@@ -342,7 +374,7 @@
    ]
   },
   {
-   "id": "o14",
+   "id": "o16",
    "level": 0,
    "kind": "window",
    "style": "single",
@@ -357,7 +389,7 @@
    ]
   },
   {
-   "id": "o15",
+   "id": "o17",
    "level": 0,
    "kind": "window",
    "style": "double",
@@ -372,7 +404,7 @@
    ]
   },
   {
-   "id": "o16",
+   "id": "o18",
    "level": 0,
    "kind": "window",
    "style": "double",
@@ -387,7 +419,7 @@
    ]
   },
   {
-   "id": "o17",
+   "id": "o19",
    "level": 0,
    "kind": "window",
    "style": "double",
@@ -402,7 +434,7 @@
    ]
   },
   {
-   "id": "o18",
+   "id": "o20",
    "level": 0,
    "kind": "window",
    "style": "single",
@@ -417,7 +449,7 @@
    ]
   },
   {
-   "id": "o19",
+   "id": "o21",
    "level": 0,
    "kind": "window",
    "style": "triple",
@@ -432,7 +464,7 @@
    ]
   },
   {
-   "id": "o20",
+   "id": "o22",
    "level": 0,
    "kind": "window",
    "style": "single",
@@ -706,6 +738,22 @@
   {
    "lygis": 0,
    "rusis": "window",
+   "x": 620,
+   "y": 0,
+   "plotis": 120,
+   "aukstis": 180
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 75,
+   "y": 0,
+   "plotis": 120,
+   "aukstis": 180
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
    "x": 350,
    "y": -400,
    "plotis": 120,
@@ -804,7 +852,7 @@
  "count": {
   "levels": 1,
   "rooms": 9,
-  "openings": 20,
+  "openings": 22,
   "stairs": 0,
   "roofParts": 3,
   "features": 4
