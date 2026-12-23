@@ -844,3 +844,10 @@ vidurkį 591 €/kW; moduliai, inverteris, konstrukcija, montavimas). Poveikis: 
 K sprendimas (Apdailos nauji sienų tipai, koordinatorius): VON-06 vonios hidroizoliacija 12 → 22 €/m² (Ceresit CL 51 ≥ 1,4 kg/m² ⇒ 6–8,5 €/m² + gruntas, juosta, kampai + 2 sluoksnių darbas;
 senukai.lt 2026-12-21), SAP-04 sienų plytelės darbas 24 → 28 €/m² (paslaugos.lt: 25–35 €/m²). Poveikis: visi šablonai +0,1–0,35 % (vonių ir plytelių plotas). Testas tests/kainos-apdaila-sienos.js.
 
+## K: sąmatos pilnumas – KRITIKO ataskaita 2125 (2026-12-23)
+
+K sprendimas (koordinatorius, savininkas): visi 29 šablonai +1,6–3,0 % (mediana +2,0 %). Naujos eilutės: **S3** garažo lubos NAM-LGA-01 (GK EI30, kai virš yra gyvenamas aukštas) ir betoninių grindų
+apdaila NAM-GRB-01 (garažas, techninė, sandėliukas – anksčiau 0 €); **S4** angokraščių apdaila SAP-10 (≈ 5 m langui), fasado pastoliai PAR-09, statybinių atliekų išvežimas PAR-10, galutinis valymas PAR-11;
+**S5** cementinis tinkas / gruntas po plytelėmis (SAP-01 / SAP-12), hidroizoliacija dušo zonoje iki 2 m (VON-06); **S9** lietvamzdžių metrai atskirai (STD-27; STD-09 – tik latakai, 20 → 15 €/m);
+**S12** virtuvės priešsienis NAM-PRI-01 (jei virtuvė suplanuota). Šaltiniai – prices.js / viskas-namuose.js (est, „patikrinta: ne“ prielaidos pažymėtos). Testas tests/kainos-pilnumas.js.
+

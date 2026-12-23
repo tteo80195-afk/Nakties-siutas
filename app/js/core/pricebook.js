@@ -249,7 +249,15 @@
   C.kItemsWrap = function () { // iškviečiama iš estimate.js: apgaubia N.Core.itemLines / itemQuote
     if (!C.itemLines || C.itemLines.kWrapped) return;
     const base = C.itemLines, baseQ = C.itemQuote;
-    C.itemLines = (p, it) => KItems.lines(p, it) || base(p, it);
+    C.itemLines = (p, it) => {
+      const r = KItems.lines(p, it) || base(p, it);
+      // S12 (KRITIKAS 2125): virtuvės priešsienis – 60 cm tarp stalviršio ir viršutinių spintelių (plytelės / stiklas / stalviršio plokštė), ilgis = stalviršio eilės ilgis (be salos)
+      if (it && it.km === 'top' && it.kr && it.kr !== 'i' && +it.len > 20) {
+        const rs = row(p, it, 'interior', 'NAM-PRI-01', +(it.len / 100 * 0.6).toFixed(2), 'Virtuvės priešsienis (60 cm)', `stalviršio eilės ilgis ${nfm(it.len / 100)} m × 0,6 m priešsienis (plytelės / stiklas / plokštė; prielaida – tikslinama)`);
+        if (rs) return (r || []).concat([rs]);
+      }
+      return r;
+    };
     C.itemLines.kWrapped = true; C.itemLines.familyAware = base.familyAware;
     if (baseQ) C.itemQuote = (p, it) => { const k = KItems.lines(p, it); return k ? k.reduce((a, l) => a + l.t, 0) : baseQ(p, it); };
   };
