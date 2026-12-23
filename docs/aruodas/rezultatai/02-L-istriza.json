@@ -490,6 +490,16 @@
   "rooms": 11,
   "openings": 18,
   "items": 0,
+  "levels": [
+   {
+    "idx": 0,
+    "height": 290,
+    "dz": 0,
+    "rooms": 11
+   }
+  ],
+  "top": 0,
+  "oddRooms": [],
   "roofs": 1,
   "roof": {
    "type": "gable",
@@ -515,19 +525,19 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rn0u611f",
-  "r2": "r2nifir1",
-  "r3": "rxa9k75g",
-  "r4": "rdyeqsmc",
-  "r5": "rkab3a4r",
-  "r6": "rellsnps",
-  "r7": "ry3t54az",
-  "r8": "rfbbrafd",
-  "r9": "rkmykjez",
-  "r10": "rxhjpp22",
-  "r11": "r37vr8eb"
+  "r1": "ryd6jwan",
+  "r2": "ra39yijg",
+  "r3": "rr4tbpd4",
+  "r4": "rvnt6dek",
+  "r5": "r2t6dxx3",
+  "r6": "rdfpwd45",
+  "r7": "rml0ph42",
+  "r8": "rvj8neoh",
+  "r9": "r22uefqn",
+  "r10": "rq9i1xv8",
+  "r11": "r8kmm552"
  },
- "sec": 145,
- "app": "e7c12d5c",
- "at": "2026-12-23T20:38Z"
+ "sec": 195,
+ "app": "148d25ae",
+ "at": "2026-12-23T21:09Z"
 }

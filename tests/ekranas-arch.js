@@ -42,6 +42,8 @@ const num = (s) => parseFloat(String(s || '').replace(/[^\d,]/g, '').replace(','
     await pg.click('#ekArch [data-aadd="bay"]'); await pg.waitForTimeout(1200);
     const r1 = await pg.evaluate((p0) => { const L = N.IsoreArch.list(N.App.p), r = L.find((q) => q.type === 'bay'); return { n: L.length, n_: r && r.n, variant: r && r.variant, d: Math.round(N.estimate(N.App.p).total) - p0, banner: document.querySelector('#ekArch .ek-kdone').innerText }; }, p0);
     chk(r1.n === 1 && r1.n_ && r1.n_[0] > 0.7 && Math.abs(r1.d - num(shown)) <= 2 && /Pridėta/.test(r1.banner), `${tag}: erkeris pridėtas rytuose, kaina +${r1.d} € (kortelėje ${shown.trim()})`, JSON.stringify(r1));
+    chk(await pg.evaluate(() => document.querySelector('#ekArch').hidden), `${tag}: pridėjus langas užsiveria (neuždengia skydelio, nereikia Esc)`);
+    await pg.evaluate(() => N.EkArch.open()); await pg.waitForTimeout(500);
     // perkelti į pietus
     await pg.evaluate(() => { const id = N.IsoreArch.list(N.App.p)[0].id; document.querySelector(`#ekArch [data-amove="${id}:S"]`).click(); }); await pg.waitForTimeout(1200);
     const r2 = await pg.evaluate(() => { const r = N.IsoreArch.list(N.App.p)[0]; return { n: N.IsoreArch.list(N.App.p).length, n_: r.n, variant: r.variant }; });
@@ -56,6 +58,7 @@ const num = (s) => parseFloat(String(s || '').replace(/[^\d,]/g, '').replace(','
     chk(await pg.evaluate((p0) => N.IsoreArch.list(N.App.p).length === 0 && Math.abs(Math.round(N.estimate(N.App.p).total) - p0) <= 1, p0), `${tag}: pašalinta, kaina grįžo`);
     // balkonas + prieangis – 3D kadras
     await pg.click('#ekArch [data-aadd="balcony"]'); await pg.waitForTimeout(900);
+    await pg.evaluate(() => N.EkArch.open()); await pg.waitForTimeout(500);
     await pg.click('#ekArch [data-aadd="porch"]'); await pg.waitForTimeout(900);
     // stoglangis – plano įrankis
     await pg.evaluate(() => document.querySelector('#ekArch [data-aroof]').click()); await pg.waitForTimeout(800);

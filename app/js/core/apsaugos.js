@@ -538,6 +538,17 @@
     rooms.forEach((r) => {
       if (S.has(r.id) || inSite(p, r.pts, site) || selfCross(r.pts)) return; // susikertantis – pirma „Pataisyti“ (ištiesinti), tada į sklypą
       // naujas kambarys – artimiausia vieta sklype, kur jis neuždengia kitų to paties aukšto patalpų; jei tokios nėra – tiesiog į sklypą
+      // Aruodas (13): sklypas – paprastas stačiakampis (ne kadastro riba), visas namas į jį telpa, o naujas kambarys išsikiša ≤ 1 m – slenkamas SKLYPAS, ne nubraižytas kambarys (toliau – K1: kambarys perkeliamas)
+      if (!(N.siteIsPoly && N.siteIsPoly(p)) && p.site && !p.site.fixed) {
+        const pts = [];
+        p.rooms.forEach((q) => { if (q && Array.isArray(q.pts)) q.pts.forEach((v) => pts.push(v)); });
+        (p.items || []).forEach((o) => { if (o && num(o.x) && num(o.y)) pts.push([o.x, o.y]); });
+        const hb = G().bbox(pts), sb = G().bbox(site);
+        if (hb.w <= sb.w && hb.h <= sb.h) {
+          const dx = hb.x0 < sb.x0 ? hb.x0 - sb.x0 : hb.x1 > sb.x1 ? hb.x1 - sb.x1 : 0, dy = hb.y0 < sb.y0 ? hb.y0 - sb.y0 : hb.y1 > sb.y1 ? hb.y1 - sb.y1 : 0;
+          if ((dx || dy) && Math.max(Math.abs(dx), Math.abs(dy)) <= 100) { p.site.x = Math.round(sb.x0 + dx); p.site.y = Math.round(sb.y0 + dy); siteStops.push({ id: r.id, name: rName(r), how: 'site' }); return; }
+        }
+      }
       const others = isOut(r) ? [] : sameLevel(p, r).map((q) => q.pts), fb = G().bbox(site);
       const sh = others.length && others.length < 60 ? findShift(samples(r.pts), (q) => inAny(q, [site], 0) && !others.some((P) => G().inPoly(q, P) && edgeDist(q, P) > 5), Math.max(fb.w, fb.h), 24) : null; // ribotas darbas (≤ 49² poslinkių)
       const np = sh ? shift(r.pts, sh[0], sh[1]) : fitInto(r.pts, [site], 0);
@@ -935,6 +946,8 @@
         if (N.Terrain && N.Terrain.natural) { const v = [[200, 0], [-200, 0], [0, 200], [0, -200]].map((d) => N.Terrain.natural(p, o.x + d[0], o.y + d[1])).filter(num); if (v.length) g = Math.min(g, ...v); } } catch (e) { /* lygus sklypas */ }
       const need = g + Math.max(30, h / 2); // virš žemės – bent 30 cm ar pusė lango
       if (z0 + sill + h >= need) return;
+      // Aruodas (20 pusrūsis): langas, kurio viršus bent 5 cm virš žemės, paliekamas kaip nubraižytas – apatinė dalis su šviesduobe (prielaida – tikslinama)
+      if (z0 + sill + h >= g + 5) { say(tr('Rūsio lango apačia žemiau žemės paviršiaus – prie jo reikės šviesduobės (prielaida – tikslinama).')); return; }
       const s2 = Math.ceil(need - z0 - h), top = L && num(L.height) ? L.height : 250;
       if (s2 + h <= top - 10) { o.sill = s2; say(tr('Rūsio langas pakeltas – jis buvo po žeme (palangė dabar {a} m nuo rūsio grindų).', { a: fmt(s2 / 100, 2) })); return; }
       killO.add(o);
@@ -1168,7 +1181,7 @@
       return fresh;
     }
     if (openStops.length && app.toast) { const m = openStops[0]; openStops = []; if (!fresh.length && !st.length) { app.toast(m, tr('Gerai'), () => {}); return fresh; } }
-    const stopMsg = st.length ? (st[0].how === 'move' ? tr('„{n}“ perkeltas į sklypą – toliau sklypo riba.', { n: st[0].name }) : tr('„{n}“ sustabdytas ties sklypo riba – už sklypo statyti negalima.', { n: st[0].name })) + ' ' : '';
+    const stopMsg = st.length ? (st[0].how === 'site' ? tr('Sklypas paslinktas, kad „{n}“ tilptų į jį (kambarys liko ten, kur nubraižytas).', { n: st[0].name }) : st[0].how === 'move' ? tr('„{n}“ perkeltas į sklypą – toliau sklypo riba.', { n: st[0].name }) : tr('„{n}“ sustabdytas ties sklypo riba – už sklypo statyti negalima.', { n: st[0].name })) + ' ' : '';
     if (stopMsg && !fresh.length && app.toast) { app.toast(stopMsg.trim(), tr('Gerai'), () => {}); return fresh; }
     if (fresh.length && app.toast) {
       const more = fresh.length > 1 ? ' ' + tr('(ir dar {k})', { k: fresh.length - 1 }) : '';

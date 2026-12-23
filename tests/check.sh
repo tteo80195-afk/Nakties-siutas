@@ -138,6 +138,7 @@ echo "--- E2 kamera: trys kameros tipai, išsaugoti vaizdai, figūra (P)"; timeo
 echo "--- E3 kelių daiktų pažymėjimas ir judinimo rankenėlės (P)"; timeout 600 node $R/tests/p-kelios-pazymos.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- E3 aukštai +3/−2 (P)"; timeout 600 node $R/tests/p-aukstai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- E3 bendros sienos tempimas (P)"; timeout 600 node $R/tests/p-bendra-siena.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Apskritimas plane, sklypo poslinkis (P)"; timeout 300 node $R/tests/p-plan-apskritimas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- E3 slaptas kambarys (P)"; timeout 600 node $R/tests/p-slaptas-kambarys.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- E3 nuovažos ir požeminis garažas (P)"; timeout 600 node $R/tests/p-nuovaza.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Statybų video maršrutas (P/K)"; timeout 600 node $R/tests/p-statybu-video.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }

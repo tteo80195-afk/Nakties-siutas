@@ -100,7 +100,7 @@ srv.listen(0, async () => {
     ok(r.kinds.length === 11, `visos rūšys išvestos: ${r.kinds.join(', ')}`);
     ok(r.mism.length === 0 && r.nLand >= 10, `sąmatos aplinkos eilutės = išvesti kiekiai (${r.nLand} kodų)${r.mism.length ? ': ' + r.mism.slice(0, 5).join('; ') : ''}`);
     ok(r.notDrawn.length === 0 && r.objs >= 16 && r.ppPosts === r.postsSum && new RegExp('tvoros stulpai, vnt\\. ' + r.postsSum).test(r.notesQty), `sklypo sutvarkymo planas PP-SP-04 piešia visus ${r.objs} objektus; kiekių eilutė: „${r.notesQty.slice(0, 160)}…“${r.notDrawn.length ? ' | nenupiešta: ' + r.notDrawn.join(', ') : ''}`);
-    ok(r.rev >= 65 && r.sheetSite >= 10 && r.estButInSheet.length === 0 && r.estCodes.every((c) => /^APL-/.test(c)), `kainos: lapas „Aplinka“ rev ${r.rev}, ${r.sheetSite} kodų iš lapo; 'est' tik lapo neturimi: ${r.estCodes.join(', ') || '—'}`);
+    ok(r.rev >= 65 && r.sheetSite >= 10 && r.estButInSheet.length === 0 && r.estCodes.every((c) => /^(APL|DET)-/.test(c)), `kainos: lapas „Aplinka“ rev ${r.rev}, ${r.sheetSite} kodų iš lapo; 'est' tik lapo neturimi: ${r.estCodes.join(', ') || '—'}`);
     ok(r.treeCode === 'AUG-01' && Math.abs(r.card - r.treeLine) < 0.01, `medžio kortelė ${r.card} € = sąmatos eilutė ${r.treeLine} € (${r.treeCode})`);
   }
   // planas ir 3D: laisvi objektai
