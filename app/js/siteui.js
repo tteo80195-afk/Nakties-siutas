@@ -670,7 +670,7 @@
       if (!old.has(z.id)) return true;
       const q = this.p.rooms.find((x) => x.id === z.id);
       if (JSON.stringify(q.pts) === JSON.stringify(old.get(z.id))) return false; // zona nekeista – kaltas namas
-      return z.area > T.zoneOverlap(before, old.get(z.id)) + 0.05; // jau dengė – blogiau neleidžiama
+      return z.area > T.zoneOverlap(before, old.get(z.id), z.level || 0) + 0.05; // jau dengė – blogiau neleidžiama
     });
     if (!mine.length) return r;
     this._zoneGuard = true;
@@ -682,7 +682,7 @@
   /** Įspėjimas zonos skydelyje, jei zona dengia namo kontūrą (pvz. namas pastumtas ant jos). */
   function zoneWarn(p, room) {
     if (!room || !N.isOutdoor(room)) return '';
-    const a = T.zoneOverlap(p, room.pts);
+    const a = T.zoneOverlap(p, room.pts, room.level || 0);
     return a > T.ZONE_OVERLAP_OK ? `<div class="warn">Ši zona dengia namo kambarius (${N.fmtN(a, 1)} m²). Lauko zona turi būti už namo kontūro – patraukite ją arba sumažinkite.</div>` : '';
   }
   T.zoneWarn = zoneWarn;
