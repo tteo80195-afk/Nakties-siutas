@@ -875,7 +875,7 @@
       if (MODEL_TYPES[type]) {
         const pitch = effPitch(R); // T63: tos pačios ribos kaip slankiklyje ir sąmatoje (PITCH_RANGE)
         const ov = type === 'barn' ? 5 : Math.max(0, +R.overhang || 0); // T46: tas pats karnizas – geometrijai ir konstrukcijai (structure)
-        Object.assign(main, { pitched: true, basePitch: pitch, ov }, pitched(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, abutMode: 'noov', yb: main.yb, type, pitch, ov, thick: type === 'barn' ? 10 : 0, ovRake: type === 'barn' || R.ovRake == null || !isFinite(+R.ovRake) ? undefined : Math.max(0, +R.ovRake), edges: R.edges, ridge: R.ridge }));
+        Object.assign(main, { pitched: true, basePitch: pitch, ov }, pitched(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, abutMode: 'noov', yb: main.yb, type, pitch, ov, thick: type === 'barn' ? 10 : 0, shedLow: type === 'shed' && DIR_K[R.dir] != null ? DIR_K[R.dir] : null, ovRake: type === 'barn' || R.ovRake == null || !isFinite(+R.ovRake) ? undefined : Math.max(0, +R.ovRake), edges: R.edges, ridge: R.ridge }));
         main.approx = approxPlan(mainInc, partTop, e2 + ov, e2);
       } else if (def.flat) {
         Object.assign(main, { flat: true }, flat(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, yb: main.yb, finish: type === 'green' ? 'green' : type === 'terrace' ? 'terrace' : 'membrane', parapet: R.parapet, fall: R.fall, deck: R.deck }));
