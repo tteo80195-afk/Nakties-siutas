@@ -467,6 +467,23 @@
     if (p._rev != null) p._rev++;
     return { ok: true };
   }
+  /** Kraigo krypties mygtukas skydelyje: spustelėjus jau galiojančią kryptį (nustatytą arba – kai „auto“ – efektyvią ilgiausio kraigo stačiakampiui) mygtukas PERJUNGIA į priešingą,
+      kad vienas spustelėjimas visada pakeistų kryptį (API setRidge lieka absoliutus). */
+  function ridgeTarget(p, id, roofId) {
+    if (id !== 'along' && id !== 'across') return id;
+    const R = RG().roofObj(p, roofId || 'main'); if (!R) return id;
+    const opp = id === 'along' ? 'across' : 'along';
+    if (R.ridge === id) return opp;
+    if (!R.ridge) {
+      const rec = RG().model(p).roofs.find((r) => r.id === (roofId || 'main')), rs = (rec && rec.rects) || [];
+      if (rs.length) {
+        const len = (q) => (q.axis === 'x' ? q.rr[2] - q.rr[0] : q.rr[3] - q.rr[1]), q = rs.reduce((m, x) => (len(x) > len(m) ? x : m), rs[0]);
+        const long = q.rr[2] - q.rr[0] >= q.rr[3] - q.rr[1] ? 'x' : 'y';
+        if ((q.axis === long ? 'along' : 'across') === id) return opp;
+      }
+    }
+    return id;
+  }
   function setMansard(p, variantId) {
     const v = MANSARD_VARIANTS.find((q) => q.id === variantId);
     if (!v) return { ok: false, why: 'nežinomas mansardos variantas' };
@@ -476,5 +493,5 @@
     if (p._rev != null) p._rev++;
     return { ok: true };
   }
-  I.roofs = Object.assign(I.roofs || {}, { deckVariants: DECK_VARIANTS, setDeckVariant, setRidge, mansardVariants: MANSARD_VARIANTS, setMansard, forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, lowerGroups, coverLower, removeLower, shedBands, splitSheds, removeSheds, placeDormers, removeIsoDormers });
+  I.roofs = Object.assign(I.roofs || {}, { deckVariants: DECK_VARIANTS, setDeckVariant, setRidge, ridgeTarget, mansardVariants: MANSARD_VARIANTS, setMansard, forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, lowerGroups, coverLower, removeLower, shedBands, splitSheds, removeSheds, placeDormers, removeIsoDormers });
 })();

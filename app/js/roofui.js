@@ -321,7 +321,7 @@
       if (this.locked) return this.lockedToast();
       this.p.roof.rafterStep = +d.rstep; return this.commit();
     }
-    if (b && b.dataset.act === 'ridge-dir') { if (this.locked) return this.lockedToast(); const r0 = N.Isore && N.Isore.roofs && N.Isore.roofs.setRidge ? N.Isore.roofs.setRidge(this.p, b.dataset.id, b.dataset.rt || 'main') : null; if (r0 && !r0.ok) return this.toast(r0.why); return this.commit(); }
+    if (b && b.dataset.act === 'ridge-dir') { if (this.locked) return this.lockedToast(); const r0 = N.Isore && N.Isore.roofs && N.Isore.roofs.setRidge ? N.Isore.roofs.setRidge(this.p, N.Isore.roofs.ridgeTarget ? N.Isore.roofs.ridgeTarget(this.p, b.dataset.id, b.dataset.rt || 'main') : b.dataset.id, b.dataset.rt || 'main') : null; if (r0 && !r0.ok) return this.toast(r0.why); return this.commit(); }
     const mine = d.rgg != null || d.rmdir || d.rends || d.remode || d.rereset || d.rerot || d.reall || d.rpar != null || d.rfall || d.rpadd || d.rpsel || d.rptype || d.rpdir || d.rpfin || d.rprooms || d.rpdel;
     if (!mine) return orig.call(this, e);
     const p = this.p;
