@@ -39,6 +39,19 @@ srv.listen(0, async () => {
     S.yardClear(p); out.cleared = p.rooms.filter((r) => r.yard).length;
     return out;
   });
+  // skydelis: realus paspaudimas
+  await pg.evaluate(() => { N.App.setTool('select'); N.App.select(null); N.App.setStep('site'); N.App.extTab = 'site'; N.App.renderPanel(); }); await pg.waitForTimeout(500);
+  const U = await pg.evaluate(async () => {
+    const root = document.querySelector('.yard-nums'); if (!root) return { panel: false };
+    const set = (k, v) => { const el = root.querySelector('#yd-' + k); el.value = v; };
+    set('gat', 8); set('gw', 3.5); set('wat', 2); set('ww', 1); set('pat', 12); set('pw', 7.5); set('pd', 5.5); set('pn', 3); set('pathw', 1.4);
+    root.querySelector('[data-ydapply]').click(); await new Promise((r) => setTimeout(r, 600));
+    const p = N.App.p, F = N.Core.site.streetFrame(p, p.site.street || 'S'), g = F.inv([p.site.gate.x, p.site.gate.y]), pk = p.rooms.find((r) => r.type === 'driveway' && r.yard);
+    return { panel: true, gateS: g[0], gateW: p.site.gateW, spots: (p.rooms.filter((r) => r.yard && /Vietos/.test(r.name)).length) + 1, park: pk && pk.name, json: !!(p.site.yard && p.site.yard.gate && p.site.yard.gate.at === 8) };
+  });
+  console.log(JSON.stringify(U));
+  ok(U.panel, 'skydelis „Kiemas pagal matmenis“ rodomas skiltyje Sklypas');
+  ok(U.panel && Math.abs(U.gateS - 8) < 0.05 && U.gateW === 350 && U.spots === 3 && /3 vt/.test(U.park || '') && U.json, 'paspaudus „Pritaikyti kiemą“: vartai 8,00 m / 3,5 m, aikštelė 3 vietos, spec išsaugotas');
   console.log(JSON.stringify(R).slice(0, 900));
   ok(R.rep && R.rep.ok && !R.rep.warn.length, 'yardApply: pavyko be įspėjimų');
   ok(R.added >= 4, 'sukurtos zonos (aikštelė, žymėjimas, takai): ' + R.added);

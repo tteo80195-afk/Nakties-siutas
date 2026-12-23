@@ -56,6 +56,24 @@
     return { living, win: best, terr, hb, levels: (p.levels || []).length || 1 };
   }
 
+  /** Pagrindinis fasadas: išorės sienų kraštinės (visi aukštai) – langų / durų plotas, įėjimo durys +6 m²; grupuojama pagal normalės kryptį (±15°). */
+  function mainFacade(p) {
+    if (!N.levelPolys || !p.openings) return null;
+    const acc = [];
+    (p.levels || [{ idx: 0 }]).forEach((l) => (N.levelPolys(p, l.idx) || []).forEach((pts) => {
+      const sg = area(pts) > 0 ? 1 : -1;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 50) continue;
+        let nn = [dy / L * sg, -dx / L * sg]; const mp = [(a[0] + b[0]) / 2 + nn[0] * 80, (a[1] + b[1]) / 2 + nn[1] * 80]; if (inPoly(mp, pts)) nn = [-nn[0], -nn[1]]; let w = 0;
+        p.openings.forEach((o) => { if (o.level !== l.idx || segD([o.x, o.y], a, b) > 45) return; w += ((o.w || 100) * (o.h || 120)) / 1e4 + (o.kind === 'door' && /^ext/.test(o.type || '') ? 6 : 0); });
+        if (!w) continue;
+        const ang = Math.atan2(nn[1], nn[0]), g = acc.find((q) => Math.abs(Math.atan2(Math.sin(q.a - ang), Math.cos(q.a - ang))) < 0.26);
+        if (g) g.w += w; else acc.push({ a: ang, w, n: nn });
+      }
+    }));
+    if (!acc.length) return null;
+    return acc.sort((x, y) => y.w - x.w)[0].n;
+  }
   /* ---------- kelias ---------- */
   const V = (x, y, z) => new T.Vector3(x, y, z);
   function path(view) {
@@ -83,10 +101,16 @@
     const at = (b, dn, ds) => [b[0] + n[0] * dn + s[0] * ds, b[1] + n[1] * dn + s[1] * ds];
     const k = [];
     const key = (t, xz, y, lxz, ly, fov) => k.push({ t, pos: V(xz[0], y, xz[1]), look: V(lxz[0], ly, lxz[1]), fov });
-    const d0 = rot(n, sgn * 1.75), d1 = rot(n, sgn * 0.95);
-    const far = Math.max(42, Math.hypot(A.hb.w, A.hb.h) / 100 * 2.2), mid = far * 0.62;
-    key(0, [hc[0] + d0[0] * far, hc[1] + d0[1] * far], gr(hc[0], hc[1]) + H + 17, hc, gr(hc[0], hc[1]) + H * 0.35, 40);
-    key(4.5, [hc[0] + d1[0] * mid, hc[1] + d1[1] * mid], gr(hc[0], hc[1]) + H + 7, [hc[0] * 0.6 + W[0] * 0.4, hc[1] * 0.6 + W[1] * 0.4], gr(hc[0], hc[1]) + H * 0.3, 42);
+    const far = Math.max(42, Math.hypot(A.hb.w, A.hb.h) / 100 * 2.2), mid = far * 0.62, g0 = gr(hc[0], hc[1]);
+    // pradžia – pagrindinis fasadas 3/4 kampu (daugiausia langų ploto + įėjimas), tada lanku link svetainės lango
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), aW = Math.atan2(n[1], n[0]), F0 = mainFacade(p) || n, aF = Math.atan2(F0[1], F0[0]);
+    let dl = wrap(aW - aF); const sg2 = Math.abs(dl) < 0.05 ? -sgn : Math.sign(dl);
+    const a0 = aF - sg2 * 0.72, a1 = aF + sg2 * 0.2, dir = (a) => [Math.cos(a), Math.sin(a)];
+    const d0 = dir(a0), d1 = dir(a1);
+    key(0, [hc[0] + d0[0] * far, hc[1] + d0[1] * far], g0 + H + 15, hc, g0 + H * 0.35, 40);
+    key(3.8, [hc[0] + d1[0] * mid, hc[1] + d1[1] * mid], g0 + H + 6, hc, g0 + H * 0.3, 42);
+    dl = wrap(aW - a1);
+    if (Math.abs(dl) > 1.2) { const d2 = dir(a1 + dl * 0.55); key(6.3, [hc[0] + d2[0] * mid * 0.8, hc[1] + d2[1] * mid * 0.8], g0 + H + 3.5, [hc[0] * 0.5 + W[0] * 0.5, hc[1] * 0.5 + W[1] * 0.5], g0 + H * 0.25, 44); }
     const K = at(W, 12, 7); key(8.5, K, gr(K[0], K[1]) + 4.6, at(W, 0, 1.2), fz + 1.6, 46);
     const Tt = at(W, 4.8, 1.6); key(12, Tt, Math.max(gr(Tt[0], Tt[1]) + 1.7, fz + 1.55), W, wy, 50);
     const W1 = at(W, 0.7, 0); key(14.6, W1, wy, at(W, -3, 0), wy - 0.1, 54);
@@ -170,13 +194,32 @@
       view.setDaylight({ hour: goldenHour(view, P0, month), month });
     }
     view._glCine = { S, P: P0, t0: 0 };
+    // tuščia svetainė – laikinai apstatomas visas namas (INTERJERAS N.furnishHouse); po skrydžio / Esc daiktai grąžinami, išsaugojimas – be laikinų baldų
+    const p = view.p;
+    if (o.furnish !== false && p && N.furnishHouse && N.roomItems && P0.room && !N.roomItems(p, P0.room).length) {
+      try {
+        S.items = JSON.parse(JSON.stringify(p.items || []));
+        N.furnishHouse(p, { decor: true });
+        if (N.Store && N.Store.save && !N.Store._glCineSave) {
+          const sv = N.Store.save; S.save = sv;
+          N.Store.save = function (pp) { const C2 = view._glCine; return sv.call(this, C2 && C2.S.items && pp === p ? Object.assign({}, pp, { items: C2.S.items }) : pp, ...[].slice.call(arguments, 1)); };
+          N.Store._glCineSave = true;
+        }
+        view.rebuild();
+        S.furnished = p.items.length - S.items.length;
+      } catch (e) { console.warn('GRAFIKA-L pristatymas: apstatymas', e); if (S.items) { p.items = S.items; S.items = null; } }
+    }
     // medžiagos – iš anksto (vidus ir lauko perdangos), kad įskrendant pro langą nebūtų kompiliavimo strigčių
     try { const c = view.cam.clone(), q = sample(P0, P0.dur); c.position.copy(q.pos); c.lookAt(q.look); view.renderer.compile(view.scene, c); } catch (e) { /* neprivaloma */ }
     return view._glCine;
   }
   function restore(view) {
     const C = view._glCine; if (!C) return;
-    const S = C.S; view._glCine = null;
+    const S = C.S;
+    if (S.items && view.p) { view.p.items = S.items; try { view.rebuild(); } catch (e) { console.error(e); } }
+    if (S.save && N.Store) { N.Store.save = S.save; N.Store._glCineSave = false; }
+    if (S.noOut !== undefined) view._noOutCull = S.noOut;
+    view._glCine = null;
     view.cam.fov = S.fov; view.cam.updateProjectionMatrix();
     if (S.wx && N.GL.weather) N.GL.weather.set(S.wx);
     view.setDaylight(S.daylight);
@@ -195,6 +238,10 @@
     if (Math.abs(c.fov - q.fov) > 0.01) { c.fov = q.fov; c.updateProjectionMatrix(); }
     c.updateMatrixWorld();
     const ob = view.orbit; ob.target.copy(q.look); ob.radius = Math.max(2, q.pos.distanceTo(q.look));
+    // GV orbitos režime vidaus daiktus „iš lauko“ slepia (ne ėjimo režimas) – kamerai name išjungiama (jo vėliavėlė _noOutCull)
+    let inn = false; try { inn = !!(view._insideAt && view._insideAt(q.pos.x * 100, q.pos.z * 100, 0)); } catch (e) { inn = false; }
+    const wo = view._glCine && view._glCine.P && view._glCine.P.win; if (wo && Math.hypot(q.pos.x - wo.x / 100, q.pos.z - wo.y / 100) < 9) inn = true; // artėjant prie lango – kambarys pro stiklą jau apstatytas
+    if (view._glCine) { if (view._glCine.S.noOut === undefined) view._glCine.S.noOut = !!view._noOutCull; view._noOutCull = inn || view._glCine.S.noOut; }
     view.dirty = true;
   }
   // GV vidaus režimas: skrydžio metu „viduje“ – pagal kameros padėtį (ne ėjimo režimą)
@@ -261,5 +308,5 @@
   }
   // perstačius sceną – kelias iš naujo
   { const rb = P.rebuild; if (typeof rb === 'function') P.rebuild = function () { this._glCinePath = null; return rb.apply(this, arguments); }; }
-  N.GL.cine = { path, at, play, stills, prepare, restore, apply, sample, active: (v) => !!(v && v._glCine), NAMES: { tolis: 'Iš toli', terasa: 'Terasa', svetaine: 'Svetainė' } };
+  N.GL.cine = { path, at, play, mainFacade, stills, prepare, restore, apply, sample, active: (v) => !!(v && v._glCine), NAMES: { tolis: 'Iš toli', terasa: 'Terasa', svetaine: 'Svetainė' } };
 })();

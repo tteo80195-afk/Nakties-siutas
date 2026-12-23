@@ -433,7 +433,7 @@
     const pth = (sp.paths && sp.paths[0]) || YD_DEF.paths[0];
     const inp = (id, lab, val, st) => `<label class="f">${lab}<input type="number" step="${st || 0.1}" id="yd-${id}" value="${val == null ? '' : val}"></label>`;
     const sides = [['S', 'Pietų'], ['N', 'Šiaurės'], ['E', 'Rytų'], ['W', 'Vakarų']];
-    return `<div class="yard-nums"><h2>Kiemas pagal matmenis</h2><p class="mu">Matmenys metrais nuo kairio sklypo kampo žiūrint iš gatvės. Gatvės riba: ${W} m. Taip galima atkartoti tikro sklypo kiemą.</p>
+    return `<div class="yard-nums"><h2>Sklypo kiemas pagal matmenis</h2><p class="mu">Matmenys metrais nuo kairio sklypo kampo žiūrint iš gatvės. Gatvės riba: ${W} m. Taip galima atkartoti tikro sklypo kiemą.</p>
       <label class="f">Gatvės pusė<select id="yd-street">${sides.map(([k, nm]) => `<option value="${k}" ${(sp.street || s.street || 'S') === k ? 'selected' : ''}>${nm}</option>`).join('')}</select></label>
       <label class="f">Tvora<select id="yd-fence">${Object.entries(N.FENCES || {}).map(([k, o]) => `<option value="${k}" ${(fen.family || s.fence || 'fence-panel') === k ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></label>
       <div class="row2">${inp('fh', 'Tvoros aukštis, m', v(fen.h, 1.5))}${inp('fstep', 'Stulpų žingsnis, m', v(fen.step, 2.5))}</div>
