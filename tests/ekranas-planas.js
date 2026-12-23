@@ -333,6 +333,37 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     chk(fg && await pg.evaluate(() => localStorage.getItem('nk-ek-addlevel') === null), 'aukšto skydelyje – „Vėl klausti“ (pamiršta)');
   }
 
+  /* ---- 9d) pritraukimas: tikslūs taškai neperstumiami 25 cm (Aruodo kopija 05, 08, 10) ---- */
+  {
+    await fresh();
+    const SN = await pg.evaluate(() => {
+      const p = N.App.p, pl = N.App.plan; p.rooms = p.rooms.filter((r) => (r.level || 0) !== 0); p.openings = []; p.items = []; p.walls = [];
+      p.rooms.push({ id: 'rsn1', level: 0, type: 'living', name: 'A', pts: [[850, 400], [1300, 400], [1300, 800], [850, 800]] }); p._rev = (p._rev || 0) + 1;
+      const s0 = pl.view.s; pl.view.s = 0.208; // mažas mastelis, kaip kopijuotojo
+      const out = {};
+      try {
+        localStorage.setItem('nk-ek-snap', 'normal');
+        out.exact = pl.snap([1100, 400], { draw: true }); out.ek = pl.snapInfo && pl.snapInfo.k;
+        out.near = pl.snap([1078, 402], { draw: true }); out.nk = pl.snapInfo && pl.snapInfo.k;
+        out.vert = pl.snap([1306, 395], { draw: true });
+        out.grid = pl.grid;
+        localStorage.setItem('nk-ek-snap', 'corners'); out.cMid = pl.snap([1078, 402], { draw: true }); out.cV = pl.snap([1306, 395], { draw: true });
+        localStorage.setItem('nk-ek-snap', 'off'); out.off = pl.snap([1303, 397], { draw: true });
+      } finally { pl.view.s = s0; localStorage.setItem('nk-ek-snap', 'normal'); }
+      return out;
+    });
+    chk(SN.exact[0] === 1100 && SN.exact[1] === 400, `tiksliai į (1100; 400) nuvestas taškas lieka (buvo – 25 cm į sienos vidurį 1075)`, JSON.stringify(SN));
+    chk(SN.near[0] === 1075 && SN.nk === 'mid' && SN.vert[0] === 1300 && SN.vert[1] === 400, 'pritraukimas veikia arti (≤ 12 cm): sienos vidurys, kampas', JSON.stringify(SN));
+    chk(SN.grid === 5, 'tinklelis 5 cm', SN.grid);
+    chk(SN.cMid[0] === 1080 && SN.cV[0] === 1300 && SN.off[0] === 1305 && SN.off[1] === 395, '„Tik kampai“ – be vidurio, kampas lieka; „Išjungtas“ – tik 5 cm apvalinimas', JSON.stringify(SN));
+    await pg.evaluate(() => N.App.setTool('room')); await pg.waitForTimeout(300);
+    chk(await pg.evaluate(() => document.querySelectorAll('#pb .ek-snap [data-eksnap]').length === 3), 'kambario įrankyje – „Pritraukimas: Įprastas / Tik kampai / Išjungtas“');
+    await pg.click('#pb .ek-snap [data-eksnap="off"]'); await pg.waitForTimeout(200);
+    chk(await pg.evaluate(() => localStorage.getItem('nk-ek-snap') === 'off' && !!document.querySelector('#pb .ek-snap [data-eksnap="off"].on')), '„Išjungtas“ pasirinktas ir įsimintas');
+    await pg.click('#pb .ek-snap [data-eksnap="normal"]'); await pg.waitForTimeout(200);
+    await pg.evaluate(() => N.App.setTool('select'));
+  }
+
   /* ---- 10) Aruodo namas „10-dvibutis“ (FABLE-B specifikacija): pastatoma A pusė, „Dvibutis“ – B pusė turi sutapti su specifikacija ---- */
   {
     const src = [path.join(__dirname, '..', 'docs', 'aruodas', 'namai', '10-dvibutis.json'), path.join(__dirname, 'ekranas', 'aruodas-10-dvibutis.json')].find((f) => fs.existsSync(f));
