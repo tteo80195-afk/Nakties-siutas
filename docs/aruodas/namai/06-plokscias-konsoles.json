@@ -597,11 +597,11 @@
    "id": "s1",
    "level": 0,
    "cat": "stairs-straight",
-   "x": 100,
+   "x": 205,
    "y": 750,
    "rot": 90,
    "w": 100,
-   "d": 390
+   "d": 360
   }
  ],
  "roof": {
@@ -1032,7 +1032,7 @@
   {
    "lygis": 0,
    "tipas": "stairs-straight",
-   "x": 100,
+   "x": 205,
    "y": 750,
    "rot": 90
   }

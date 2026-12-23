@@ -4,6 +4,8 @@
 
 **10 namų: 1 414 veiksmų, 475 elementai – tikslūs (±10 cm) 402 (85 %), netikslūs 46, neįmanomi 11, nebandyti 16. Neįmanomų kambarių – 0** (visi 128 vidaus kambariai nubraižyti, tarp jų penkiakampiai su 45° siena; 8 kambariai netikslūs – visi name 06 dėl konsolės ribos). Blogiausias namas – 06 (plokščias su 2,5 m konsole): 52 %. Nė vienas namas nepasiekia 95 %.
 
+> **PATAISA 18:46 UTC (laiptai, P 2 punktas):** dalis laiptų nuokrypių – **mano specifikacijų klaida**, ne programos: keliuose namuose laiptų gabaritą buvau padėjęs ant sienos storio (pvz. 200 cm pločio U laiptų centras 110 cm nuo išorinės sienos ašies – 10 cm sienoje). Atskiras bandymas (visi 6 laiptų tipai, kambarys 10 × 8 m): spustelėjus **kambario viduryje laiptai padedami tiksliai (0 cm; sraigtiniai – 10 cm)**, prie sienos – pristumiami taip, kad kraštas būtų 25 cm nuo sienos ašies (spustelėjus 60 cm nuo sienos – nuokrypis 50–75 cm, nes laiptai netelpa). Specifikacijos pataisytos (generatorius dabar tikrina, kad laiptai tilptų tarp sienų), kopijavimą kartoju – iki tol 2 punkto skaičių „11 iš 11“ nelaikykite įrodytu. Lieka tikra: pakeitus laiptų ilgį ar pasukus jie perstumiami; laiptus pažymėti spustelėjimu pavyko ne visada.
+
 Ko dar **nematavau** (kad nebūtų palaikyta įrodyta): stogo geometrijos 3D (kraigų aukščių, sąlajų) – lyginau tik tipą, nuolydį, karnizą ir kraigo kryptį; fasado medžiagų; pusvalmio, langinių, kamino, turėklų. Šie pažymėti „nebandyta“.
 
 ## Svarbiausios spragos pagal svorį

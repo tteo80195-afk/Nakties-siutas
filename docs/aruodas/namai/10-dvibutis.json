@@ -895,7 +895,7 @@
    "id": "s1",
    "level": 0,
    "cat": "stairs-l-winder",
-   "x": 690,
+   "x": 625,
    "y": 350,
    "rot": 90,
    "w": 200,
@@ -905,7 +905,7 @@
    "id": "s2",
    "level": 0,
    "cat": "stairs-l-winder",
-   "x": 910,
+   "x": 975,
    "y": 350,
    "rot": 270,
    "w": 200,
@@ -1558,14 +1558,14 @@
   {
    "lygis": 0,
    "tipas": "stairs-l-winder",
-   "x": 690,
+   "x": 625,
    "y": 350,
    "rot": 90
   },
   {
    "lygis": 0,
    "tipas": "stairs-l-winder",
-   "x": 910,
+   "x": 975,
    "y": 350,
    "rot": 270
   }

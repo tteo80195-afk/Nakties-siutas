@@ -436,7 +436,7 @@
    "level": 0,
    "cat": "stairs-u-winder",
    "x": 480,
-   "y": 175,
+   "y": 180,
    "rot": 0,
    "w": 200,
    "d": 230
@@ -756,7 +756,7 @@
    "lygis": 0,
    "tipas": "stairs-u-winder",
    "x": 480,
-   "y": 175,
+   "y": 180,
    "rot": 0
   }
  ],

@@ -443,7 +443,7 @@
    "id": "s1",
    "level": 0,
    "cat": "stairs-straight",
-   "x": 250,
+   "x": 155,
    "y": 625,
    "rot": 90,
    "w": 80,
@@ -786,7 +786,7 @@
   {
    "lygis": 0,
    "tipas": "stairs-straight",
-   "x": 250,
+   "x": 155,
    "y": 625,
    "rot": 90
   }

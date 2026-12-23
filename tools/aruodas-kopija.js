@@ -198,7 +198,7 @@ async function copyHouse(b, spec) {
         try {
           if (o.kind === 'window') {
             await tool('window');
-            const wl = o.wall ? Math.hypot(o.wall[1][0] - o.wall[0][0], o.wall[1][1] - o.wall[0][1]) : 1e9, fitP = presets.filter((a) => a.w <= wl - 20);
+            const wl = o.wall ? Math.hypot(o.wall[1][0] - o.wall[0][0], o.wall[1][1] - o.wall[0][1]) : 1e9, fit1 = presets.filter((a) => a.w <= o.w + 10 && a.w <= wl - 20), fitP = fit1.length ? fit1 : presets.filter((a) => a.w <= wl - 20);
             const pr = (fitP.length ? fitP : presets).slice().sort((a, b) => (a.style === o.style ? 0 : 500) + Math.abs(a.w - o.w) + Math.abs(a.h - o.h) + Math.abs(a.sill - o.sill) - ((b.style === o.style ? 0 : 500) + Math.abs(b.w - o.w) + Math.abs(b.h - o.h) + Math.abs(b.sill - o.sill)))[0];
             if ((await st(() => N.App.winPreset)) !== pr.i || !(await st(() => N.App.winPicked))) { if (!(await vis(`[data-wp="${pr.i}"]`))) await click('#dock [data-tool="window"]', 'Įrankis: Langas (parinktims)'); await click(`[data-wp="${pr.i}"]`, `Lango dydis: ${pr.w}×${pr.h}`); }
           } else {
@@ -356,7 +356,10 @@ async function copyHouse(b, spec) {
         // atskiri stogai
         for (const [k, P] of (spec.roofs || []).entries()) {
           try {
-            if (!(await vis('[data-rpadd="1"]'))) { await key('Escape', 'Esc (atžymėti stogą)'); await click('[data-extab="roof"]', 'Skirtukas: Stogas', { optional: true, wait: 500 }); }
+            if (!(await vis('[data-rpadd="1"]'))) { // pažymėjus stogą 3D vaizde Esc jo neatžymi ir skirtukai dingsta – grįžtama per kitą zoną
+              await key('Escape', 'Esc (atžymėti stogą)');
+              if (!(await vis('[data-rpadd="1"]'))) { if (!H.roofTrap) { H.roofTrap = true; H.errors.push('Išorė: pažymėjus stogą 3D vaizde Esc jo neatžymi, skirtukai (Stogas / Fasadas) dingsta – grįžta tik išėjus į kitą zoną (+2 veiksmai)'); } await click('[data-step="plan"]', 'Zona: Planas (atžymėti stogą)', { wait: 600 }); await click('[data-step="out"]', 'Zona: Išorė', { wait: 1200 }); await click('[data-extab="roof"]', 'Skirtukas: Stogas', { optional: true, wait: 500 }); }
+            }
             const ids = P.rooms.map((nm) => { const r = spec.rooms.find((x) => x.name === nm); return r && idMap[r.id]; }).filter(Boolean);
             if (ids.length !== P.rooms.length) { item('roof-part', 'part' + (k + 1), 'neimanoma', { want: P.type, why: 'ne visi dalies kambariai sukurti' }); continue; }
             const outdoor = P.rooms.some((nm) => (spec.rooms.find((x) => x.name === nm) || {}).outdoor);
@@ -421,6 +424,14 @@ async function copyHouse(b, spec) {
           const d = dv.length ? Math.max(...dv) : 0;
           const ctl = await vis('[data-apar], [data-aw], [data-ad], #f-aw, #f-ad');
           item(F.kind, F.id, d <= TOL ? 'ok' : 'netikslu', { want: `${F.w || '-'}×${F.depth || F.d || '-'} @${F.x},${F.y} a.${F.level}`, got: `${me.w}×${me.d} @${Math.round(me.c[0] - O[0])},${Math.round(me.c[1] - O[1])} a.${me.level} (${me.variant})`, devCm: Math.round(d), why: d > TOL ? (ctl ? 'matmenų laukai yra, bet nepritaikyti' : 'pridėjus nėra laukų pločiui / gyliui / vietai – tik pusė ir variantas') : undefined });
+        } else if (F.kind === 'roof-terrace') {
+          // Išorė → Stogas → „Atviros žemesnių aukštų dalys: Terasa ant stogo“ (viena parinktis visam namui)
+          if (!(await vis('[data-exposed="terrace"]'))) { await click('[data-step="out"]', 'Zona: Išorė', { wait: 900, optional: true }); await key('Escape', 'Esc'); await click('[data-extab="roof"]', 'Skirtukas: Stogas', { optional: true, wait: 500 }); }
+          if (!(await vis('[data-exposed="terrace"]'))) { item(F.kind, F.id, 'neimanoma', { why: 'parinkties „Terasa ant stogo“ nematyti (nėra atvirų žemesnio aukšto dalių arba stogo tipas kitas)' }); continue; }
+          await click('[data-exposed="terrace"]', 'Atviros žemesnių aukštų dalys: Terasa ant stogo', { wait: 800 });
+          const ex = await st(() => { const p = N.App.p, E = (N.RoofGeo.exposed ? N.RoofGeo.exposed(p) : []).filter((e) => !e.ground); return { mode: p.roof.exposed, n: E.length, area: Math.round(E.reduce((s2, e) => s2 + (e.area || 0), 0) * 10) / 10, levels: E.map((e) => e.level) }; });
+          const wantA = F.area || null;
+          item(F.kind, F.id, ex.mode === 'terrace' && ex.n > 0 && (!wantA || Math.abs(ex.area - wantA) <= wantA * 0.15) ? 'ok' : ex.n ? 'netikslu' : 'neimanoma', { want: wantA ? wantA + ' m²' : 'terasa ant žemesnio aukšto stogo', got: `atvirų dalių ${ex.n}, ${ex.area} m², aukštai ${ex.levels.join(',')}`, why: ex.n ? (ex.mode === 'terrace' ? 'terasa – visoms atviroms dalims iš karto (atskirai dydžio / turėklo nenustatysi)' : 'parinktis neįsijungė') : 'atvirų žemesnio aukšto dalių nėra' });
         } else if (F.kind === 'party-wall') {
           await click('[data-step="plan"]', 'Zona: Planas', { optional: true, wait: 600 });
           let n = 0;
@@ -464,7 +475,7 @@ async function copyHouse(b, spec) {
     await click('[data-step="plan"]', 'Zona: Planas', { optional: true, wait: 600 });
     await st(() => N.App.plan.fit && N.App.plan.fit()); await pause(500);
     fs.mkdirSync(path.join(DIR, 'kadrai'), { recursive: true });
-    await pg.screenshot({ path: path.join(DIR, 'kadrai', spec.id + '.png') });
+    await pg.screenshot({ path: path.join(DIR, 'kadrai', spec.id + '.jpg'), type: 'jpeg', quality: 60 });
   } catch (e) { H.errors.push('NUTRŪKO: ' + e.message.slice(0, 300)); }
   try { await pg.close(); } catch (e) { H.errors.push('naršyklės langas užsidarė pats: ' + e.message.slice(0, 80)); }
   return H;

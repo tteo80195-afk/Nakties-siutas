@@ -535,11 +535,11 @@
    "id": "s1",
    "level": -1,
    "cat": "stairs-straight",
-   "x": 1250,
+   "x": 1225,
    "y": 200,
    "rot": 0,
    "w": 100,
-   "d": 380,
+   "d": 350,
    "note": "iš rūsio holo į prieškambarį"
   }
  ],
@@ -950,7 +950,7 @@
   {
    "lygis": -1,
    "tipas": "stairs-straight",
-   "x": 1250,
+   "x": 1225,
    "y": 200,
    "rot": 0
   }

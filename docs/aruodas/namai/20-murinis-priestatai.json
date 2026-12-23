@@ -557,7 +557,7 @@
    "level": 0,
    "cat": "stairs-straight",
    "x": 550,
-   "y": 650,
+   "y": 640,
    "rot": 0,
    "w": 80,
    "d": 260,
@@ -1006,7 +1006,7 @@
    "lygis": 0,
    "tipas": "stairs-straight",
    "x": 550,
-   "y": 650,
+   "y": 640,
    "rot": 0
   },
   {

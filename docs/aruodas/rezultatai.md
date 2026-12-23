@@ -1,6 +1,6 @@
 # Aruodo namų kopijavimas per sąsają – rezultatai
 
-Sugeneruota 2026-12-23T18:37Z (`node tools/aruodas-kopija.js`, tada `node tools/aruodas-ataskaita.js`). Elementai: kambariai, angos, laiptai, aukštai, stogas ir jo dalys, ypatybės. „Atitikimas“ = tikslūs (±10 cm) elementai ÷ visi; „su bauda“ – atėmus netikslius, neįmanomus, nebandytus ir 100 už kiekvieną neįmanomą kambarį.
+Sugeneruota 2026-12-23T18:45Z (`node tools/aruodas-kopija.js`, tada `node tools/aruodas-ataskaita.js`). Elementai: kambariai, angos, laiptai, aukštai, stogas ir jo dalys, ypatybės. „Atitikimas“ = tikslūs (±10 cm) elementai ÷ visi; „su bauda“ – atėmus netikslius, neįmanomus, nebandytus ir 100 už kiekvieną neįmanomą kambarį.
 
 | Namas | Tipas | Veiksmų | Elementų | Tikslūs | Netikslūs | Neįmanomi | iš jų kambarių | Nebandyta | Atitikimas | Su bauda |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -14,17 +14,17 @@ Sugeneruota 2026-12-23T18:37Z (`node tools/aruodas-kopija.js`, tada `node tools/
 | 08-slaitas-cokolis | namas šlaite su cokoliu | 133 | 45 | 38 | 2 | 2 | 0 | 3 | 84 % | 84 % |
 | 09-medinis-verandos | senas medinis su verandomis | 140 | 39 | 31 | 1 | 4 | 0 | 3 | 79 % | 79 % |
 | 10-dvibutis | dvibutis | 186 | 72 | 67 | 4 | 1 | 0 | 0 | 93 % | 93 % |
-| 11-T-erkeris-balkonas | T planas su erkeriu ir balkonu | – | – | – | – | – | – | – | nebandyta | – |
-| 12-U-atriumas | U planas su vidiniu kiemu | – | – | – | – | – | – | – | nebandyta | – |
-| 13-bokstelis-apvali | apvalios sienos ir bokštelis | – | – | – | – | – | – | – | nebandyta | – |
-| 14-mansardinis-rusio-garazas | mansardinis stogas ir garažas rūsyje | – | – | – | – | – | – | – | nebandyta | – |
+| 11-T-erkeris-balkonas | T planas su erkeriu ir balkonu | 138 | 44 | 39 | 3 | 1 | 0 | 1 | 89 % | 89 % |
+| 12-U-atriumas | U planas su vidiniu kiemu | 125 | 42 | 37 | 0 | 4 | 0 | 1 | 88 % | 88 % |
+| 13-bokstelis-apvali | apvalios sienos ir bokštelis | 145 | 35 | 31 | 1 | 2 | 0 | 1 | 89 % | 89 % |
+| 14-mansardinis-rusio-garazas | mansardinis stogas ir garažas rūsyje | 142 | 50 | 41 | 1 | 4 | 0 | 4 | 82 % | 82 % |
 | 15-barnhouse-antresole | barnhouse su antresole | – | – | – | – | – | – | – | nebandyta | – |
 | 16-miesto-3a | vidurinis blokuotas 3 aukštų | – | – | – | – | – | – | – | nebandyta | – |
 | 17-Z-vienslaiciai | Z planas su vienšlaičiais stogais | – | – | – | – | – | – | – | nebandyta | – |
 | 18-A-formos | A formos namas | – | – | – | – | – | – | – | nebandyta | – |
 | 19-ziemos-sodas-astuonkampis | žiemos sodas ir daugiakampiai kambariai | – | – | – | – | – | – | – | nebandyta | – |
 | 20-murinis-priestatai | senas mūrinis su priestatais | – | – | – | – | – | – | – | nebandyta | – |
-| **Iš viso (10)** | | 1414 | 475 | 402 | 46 | 11 | 0 | 16 | 85 % | |
+| **Iš viso (14)** | | 1964 | 646 | 550 | 51 | 22 | 0 | 23 | 85 % | |
 
 ## Kas netikslu ar neįmanoma (pagal namą)
 
@@ -150,3 +150,46 @@ Veiksmų 186; tikslūs 67 / 72.
 - **netikslu** porch f1 – norėta 200×150 @625,-150 a.0, gauta 260×160 @800,-20 a.0 (vienslaitis-kronsteinai) (nuokrypis 60 cm) – pridėjus nėra laukų pločiui / gyliui / vietai – tik pusė ir variantas
 - **netikslu** porch f2 – norėta 200×150 @975,-150 a.0, gauta 260×160 @800,-20 a.0 (vienslaitis-kronsteinai) (nuokrypis 60 cm) – pridėjus nėra laukų pločiui / gyliui / vietai – tik pusė ir variantas
 - **neimanoma** party-wall-internal f3 – „Bendra siena su kaimynu“ žymima tik išorinei sienai; vidinė 25 cm priešgaisrinė siena tarp dviejų butų (be angų, atskiri butai) – tokios sąvokos nėra
+
+### 11-T-erkeris-balkonas – T formos dviaukštis: trapecinis erkeris per abu aukštus, balkonas ant kolonų virš įėjimo
+
+Veiksmų 138; tikslūs 39 / 44.
+
+- **netikslu** stairs s1 – norėta 200×230 rot 0, gauta stairs-u-winder 200×220 rot 0 (nuokrypis 18 cm) (2 aukštas nepasiekiamas – nėra laiptų.Pridėti laiptus)
+- **neimanoma** roof-part part1 – norėta hip – nėra valdiklio [data-rpadd="1"] (Pridėti atskirą stogą)
+- **netikslu** bay f1 – norėta 400×100 @600,600 a.0, gauta 240×80 @999,520 a.0 (staciakampis) (nuokrypis 407 cm) – pridėjus nėra laukų pločiui / gyliui / vietai – tik pusė ir variantas
+- **netikslu** balcony f2 – norėta 400×150 @400,-225 a.1, gauta 300×120 @380,-225 a.1 (klasikinis-stiklas) (nuokrypis 100 cm) – pridėjus nėra laukų pločiui / gyliui / vietai – tik pusė ir variantas
+- **nebandyta** valley f3 – sąlajos susidaro pačios iš dviejų stogų – tikrinama per „roof-part“
+
+### 12-U-atriumas – U formos vienaaukštis aplink vidinį kiemą: įstiklinta galerija, aukštesnė svetainė (3,6 m)
+
+Veiksmų 125; tikslūs 37 / 42.
+
+- **neimanoma** ceil-height Svetainė – norėta 360 – lubos aukštesnės už aukštą (270) – „Tuštumos“ kambarys viršuje nesukurtas
+- **neimanoma** ceil-height Virtuvė – norėta 360 – lubos aukštesnės už aukštą (270) – „Tuštumos“ kambarys viršuje nesukurtas
+- **neimanoma** window o14 – anga nepadėta: Langas nepadėtas: šioje sienoje vietos nėra – ten jau yra kita anga.Gerai
+- **nebandyta** glass-wall f3 – stiklo siena 10 m – tik kaip langų / vitrinų eilė (vitrina iki 6 m); tikrinama per angas
+- **neimanoma** skylight-strip f4 – stoglangiai – tik paruošti dydžiai (iki 134 × 140); ištisinės 8 m stoglangio juostos nėra
+
+### 13-bokstelis-apvali – Dviaukštis su apvaliu laiptų bokšteliu kampe ir pusapvaliu erkeriu svetainėje
+
+Veiksmų 145; tikslūs 31 / 35.
+
+- **netikslu** stairs s1 – norėta 170×170 rot 0, gauta stairs-spiral 170×170 rot 101.47000000000003 (nuokrypis 10 cm)
+- **neimanoma** roof-part part1 – norėta cone – atskiro stogo tipo „cone“ nėra (yra: flat, shed, gable, hip, barn, mansard)
+- **neimanoma** curved-windows f3 – langas dedamas tik tiesioje sienoje; lenktoje (daugiakampėje) sienoje – tik siauri tiesūs langai kiekvienoje atkarpoje
+- **nebandyta** tower-windows f4 – siauri langai bokštelio atkarpose (60 cm atkarpa 70 cm ilgio) – nebandyta
+
+### 14-mansardinis-rusio-garazas – Namas su laužtiniu mansardiniu stogu ir garažu rūsyje (nuovaža 15 %)
+
+Veiksmų 142; tikslūs 41 / 50.
+
+- **neimanoma** window o25 – anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis, rūsio išėjimo kiem
+- **netikslu** stairs s2 – norėta 200×230 rot 0, gauta stairs-u-winder 200×230 rot 0 (nuokrypis 25 cm) (Laiptai kerta sieną ar kitą patalpą – palikti ten, kur spustelėjote. Jei tai ne pusaukščio laiptai pro angą, perkelkite juos į erdvesnę vietą arba rinkitės L ar)
+- **neimanoma** roof main – page.fill: Error: Malformed value Call log: [2m - waiting for locator('#f-pitch')[22m [2m - locator resolved to <input min="30" max="60" step="1" value="35" id="f-pitch" type="range"/>[22m [2
+- **neimanoma** dormer f5 – stogo langas nepadėtas: Spustelėkite ant namo stogo – viršutinio aukšto ribose.
+- **neimanoma** dormer f6 – stogo langas nepadėtas: Spustelėkite ant namo stogo – viršutinio aukšto ribose.
+- **nebandyta** mansard-slopes f1 – mansardos nuolydžiai – tik iš paruoštų variantų (Išorė → Stogas → „Mansarda su skirtingais nuolydžiais“); laisvų laukų 70° / 25° nėra, per sąsają nebandžiau
+- **nebandyta** basement-garage-ramp f2 – įrankis „Nuovaža“ (į rūsį, tiesi / su posūkiu) yra; per sąsają nebandžiau
+- **nebandyta** high-plinth f3 – cokolio aukštis: 1 a. grindys 45 cm virš žemės (pastovu); aukštesniam cokoliui reikėtų keisti aikštelės lygį reljefe – nebandžiau
+- **nebandyta** outside-stairs f4 – lauko laiptai prie durų statomi automatiškai pagal cokolį; rankinio pakopų skaičiaus / aikštelės nustatymo nebandžiau
