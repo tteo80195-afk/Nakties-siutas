@@ -28149,17 +28149,35 @@ function isoMetal(color, o) {
     }
   }, 'pine');
   /** Eglės šakos kortelė: stiebas išilgai, tankūs spygliai abiem pusėm, siaurėja į galą (u – nuo kamieno į galą). */
-  const needleTex = () => canvasTex(256, 128, (g, w, h) => {
+  const needleTex = () => canvasTex(512, 256, (g, w, h) => {
+    // eglės šaka (kartelė: ne „šepetys“): stiebas išilgai u, šoninės šakelės „eglute“ (nusvirę galai), ant jų spyglių kuokštai;
+    // prie stiebo tamsiau, šakelių galai – šviesesni jauni ūgliai; tarp šakelių – tarpai (alpha)
     const r = rng(11), y0 = h / 2;
     g.lineCap = 'round';
-    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < 260; i++) {
-      const t = r(), x = 4 + t * (w - 10), half = (1 - t * 0.75) * h * 0.46, L = half * (0.55 + r() * 0.45);
-      const sh = 120 + Math.round(r() * 100 + (pass ? 25 : 0)), s = r() < 0.5 ? -1 : 1;
-      g.strokeStyle = `rgb(${Math.round(sh * 0.62)},${sh},${Math.round(sh * 0.66)})`; g.lineWidth = 1.6 + r();
-      g.beginPath(); g.moveTo(x, y0 + s * r() * 3); g.lineTo(x + L * 0.55, y0 + s * L); g.stroke();
+    const needles = (x0, y0b, x1, y1, len, base, tipL) => {
+      const n = Math.max(6, Math.round(Math.hypot(x1 - x0, y1 - y0b) / 1.5));
+      for (let i = 0; i < n; i++) {
+        const t = i / n, x = x0 + (x1 - x0) * t, y = y0b + (y1 - y0b) * t, L = len * (1 - t * 0.45) * (0.7 + r() * 0.5);
+        const li = base + (tipL - base) * Math.pow(t, 1.6) + (r() - 0.5) * 0.12, gg = Math.round(200 * Math.max(0.25, Math.min(1.05, li)));
+        g.strokeStyle = `rgb(${Math.round(gg * 0.52)},${gg},${Math.round(gg * 0.62)})`; g.lineWidth = 2 + r() * 1.2;
+        const ang = Math.atan2(y1 - y0b, x1 - x0);
+        [-1, 1].forEach((sd) => { const a = ang + sd * (0.75 + r() * 0.35); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); });
+      }
+    };
+    const side = 14;
+    for (let k = 0; k < side; k++) {
+      const t = 0.06 + (k / side) * 0.86, x0 = 6 + t * (w * 0.9), half = (1 - t * 0.7) * h * 0.44;
+      [-1, 1].forEach((sd) => {
+        if (r() < 0.04) return; // tarpas
+        const L = half * (0.7 + r() * 0.3), x1 = x0 + L * (0.55 + r() * 0.2), y1 = y0 + sd * L * (0.85 + r() * 0.1) + L * 0.15;
+        g.strokeStyle = 'rgb(105,85,62)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + (x1 - x0) * 0.4, y0 + (y1 - y0) * 0.75, x1, y1); g.stroke();
+        needles(x0, y0, x1, y1, 15 + r() * 5, 0.66, 1.05);
+      });
+      needles(x0 - 6, y0, x0 + 18, y0, 13, 0.6, 0.72);
     }
-    g.strokeStyle = 'rgb(120,100,75)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, y0); g.lineTo(w * 0.85, y0); g.stroke();
-  }, 'needle');
+    g.strokeStyle = 'rgb(110,90,66)'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, y0); g.lineTo(w * 0.93, y0); g.stroke();
+    needles(w * 0.86, y0, w * 0.99, y0, 10, 0.75, 1.05); // viršūnės ūglis
+  }, 'needle2');
   /** Impostorius: visas medis vienoje kortelėje (kamienas + kekės / pakopos). */
   const impTex = (kind) => canvasTex(128, 256, (g, w, h) => {
     const r = rng(kind ? 5 : 3);
@@ -29968,8 +29986,9 @@ function isoMetal(color, o) {
   function clear(view) { (view._glDg || []).forEach((o) => { if (o.parent) o.parent.remove(o); if (o.userData.ownGeo && o.geometry) o.geometry.dispose(); }); view._glDg = []; }
   function build(view) {
     clear(view);
-    if (N.GL_DANGOS_OFF || !view.p) return;
-    U.uSeam.value = view.gfxLevel === 'low' ? 0 : 1;
+    // Žema: perdangų nėra (nei siūlių, nei šlapumo) – kitaip lyjant +6 kvietimai (Kokybė, BAIGTA 33); lauke jos vis tiek buvo slepiamos
+    if (N.GL_DANGOS_OFF || !view.p || view.gfxLevel === 'low') return;
+    U.uSeam.value = 1;
     const src = [];
     view.root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.userData && (PARTS.has(o.userData.part) || (U.uWet.value > 0 && WETP.has(o.userData.part))) && !o.userData.glL && o.visible) { const m = Array.isArray(o.material) ? null : o.material; if (m && m.map && m.isMeshStandardMaterial && o.geometry && o.geometry.attributes.uv) src.push(o); } });
     src.forEach((o) => {
@@ -29988,9 +30007,9 @@ function isoMetal(color, o) {
     }
     view._glDgInfo = { overlays: src.length };
   }
-  P.rebuild = function (...a) { const r = _rebuild.apply(this, a); try { this._glDg = []; build(this); } catch (e) { console.error('GRAFIKA-L dangos', e); } return r; };
+  P.rebuild = function (...a) { const r = _rebuild.apply(this, a); try { this._glDg = []; this._glDgLv = this.gfxLevel; build(this); } catch (e) { console.error('GRAFIKA-L dangos', e); } return r; };
   const al0 = P._applyLevel;
-  if (al0) P._applyLevel = function () { const r = al0.apply(this, arguments); try { U.uSeam.value = this.gfxLevel === 'low' ? 0 : 1; } catch (e) { /* */ } return r; };
+  if (al0) P._applyLevel = function () { const prev = this._glDgLv, r = al0.apply(this, arguments); try { if (this.root && this.p && prev !== this.gfxLevel) { this._glDgLv = this.gfxLevel; build(this); } } catch (e) { /* */ } return r; };
   N.GL = N.GL || { hooks: [] };
   N.GL.hooks = N.GL.hooks || [];
   N.GL.hooks.push((view, now) => { U.uT.value = now / 1000; const su = view.sky && view.sky.material && view.sky.material.uniforms; if (su && su.hor) { U.uSkyH.value.copy(su.hor.value); U.uSkyT.value.copy(su.top.value); } });
@@ -30555,6 +30574,17 @@ function isoMetal(color, o) {
     OPTIONS: { sky: [['giedra', 'Giedra'], ['debesuota', 'Apsiniaukę'], ['lietus', 'Lietus']], snow: 'Sniegas (žiema)', sunset: 'Saulėlydis' },
     ovc: (v) => OVC[wx(v).sky] || 0, wx,
   };
+  // APLINKA (i-sklypas*): žiemos režimas – kai GRAFIKA-L orai su sniegu (sniego kepurės ant sklypo daiktų, ledas tvenkinyje)
+  try { if (N.SkDaiktai && Array.isArray(N.SkDaiktai.WINTER_FLAGS)) N.SkDaiktai.WINTER_FLAGS.push((v) => !!(v && wx(v).snow)); } catch (e) { /* APLINKA nėra */ }
+  // APDAILA (apdaila-3d5.js) skaito N.GL.weather.type / intensity / rain / wet / snow: laukai skaičiuojami iš dabartinės būsenos
+  { const cur = () => { const v = view(); return v ? wx(v) : load(); };
+    Object.defineProperties(N.GL.weather, {
+      type: { get: () => { const w = cur(); return w.snow ? 'snow' : w.sky === 'lietus' ? 'rain' : 'clear'; } },
+      intensity: { get: () => { const w = cur(); return w.snow || w.sky === 'lietus' ? 1 : 0; } },
+      rain: { get: () => (cur().sky === 'lietus' ? 1 : 0) },
+      wet: { get: () => (cur().sky === 'lietus' ? 1 : 0) },
+      snow: { get: () => (cur().snow ? 1 : 0) },
+    }); }
 })();
 /* ================= GRAFIKA-L 10: „Perspektyva“ – kino skrydis aplink namą (scenos ir apšvietimo dalis) =================
  * API (mygtukas, Esc, sąsaja – EKRANAS / FABLE-A; čia – kelias pagal sceną, apšvietimas, pasiruošimas ir atstatymas):
@@ -30960,7 +30990,7 @@ function isoMetal(color, o) {
     });
     view._glGlassOn = !!ok;
   });
-  { const rb = P.rebuild; if (typeof rb === 'function') P.rebuild = function () { const r = rb.apply(this, arguments); this._glRebuildN = (this._glRebuildN || 0) + 1; this._glGlassCk = null; try { contacts(this); houseShadow(this); interiorAo(this); } catch (e) { console.error('GRAFIKA-L kontaktai', e); } return r; }; }
+  { const rb = P.rebuild; if (typeof rb === 'function') P.rebuild = function () { const r = rb.apply(this, arguments); this._glRebuildN = (this._glRebuildN || 0) + 1; this._glGlassCk = null; try { contacts(this); houseShadow(this); interiorAo(this); fieldsPatch(this); } catch (e) { console.error('GRAFIKA-L kontaktai', e); } return r; }; }
 
   /* ---------- 2) kontaktiniai šešėliai po lauko daiktais ---------- */
   function contacts(view) {
@@ -31074,7 +31104,46 @@ function isoMetal(color, o) {
     view.root.add(m); view._glIao = m;
   }
   N.GL.hooks.push((view) => { const m = view._glIao; if (!m) return; const on = view.mode === 'walk' || camInside(view); if (m.visible !== on) m.visible = on; });
-  N.GL.pigus = { buildEnv, contacts, camInside, houseShadow, interiorAo };
+
+  /* ---------- 5) Tolimų laukų spalvų įvairovė ir slenkantys debesų šešėliai (APLINKOS i-env „lGrass1“ žolei; N.GL_LAUKAI_OFF, N.GL_DEBESU_SESELIAI_OFF) ----------
+   * Toliau nei ~6–40 m laukai buvo vienodai šviesiai žali: pridedamos didelės (~20–50 m) dėmės – tamsesnės pievos, gelsvi nušienauti / sausi plotai.
+   * Vienas papildomas tos pačios žolės tekstūros ėmimas labai mažu dažniu (pigu), 0 kvietimų. Sklypo veją (gl-lawn) dengia mano perdanga – nekeičiama. */
+  const FU = { value: 1 }, CW = { value: new T.Vector2() }, CS = { value: 0 };
+  // debesų šešėliai laukuose: slenka su vėju; stiprumas – pagal debesuotumą ir dieną (apsiniaukus – išsklaidyta, šešėlių nėra)
+  N.GL.hooks.push((view, now) => {
+    FU.value = N.GL_LAUKAI_OFF ? 0 : 1;
+    const t = (now || 0) / 1000; CW.value.set(t * 0.05, t * 0.022);
+    const u = view.sky && view.sky.material && view.sky.material.uniforms, cl = u && u.clouds ? u.clouds.value : 0.35, nt = u && u.night ? u.night.value : 0, ov = u && u.uOvc ? u.uOvc.value : 0;
+    CS.value = N.GL_DEBESU_SESELIAI_OFF ? 0 : Math.min(1, cl * 2.6) * (1 - nt) * (1 - ov) * (view._moon ? 0 : 1);
+  });
+  function fieldsPatch(view) {
+    if (!view.root) return;
+    const seen = new Set();
+    view.root.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      [].concat(o.material).forEach((m) => {
+        if (!m || seen.has(m) || m.userData.glFields || !m.customProgramCacheKey || m.customProgramCacheKey() !== 'lGrass1') return;
+        seen.add(m); m.userData.glFields = true;
+        const ob = m.onBeforeCompile;
+        m.onBeforeCompile = function (sh, r) {
+          if (ob) ob.call(this, sh, r);
+          if (!sh.fragmentShader.includes('diffuseColor.rgb *= gc / 0.7;')) return;
+          sh.uniforms.uGlF = FU; sh.uniforms.uGlCw = CW; sh.uniforms.uGlCs = CS; sh.fragmentShader = 'uniform float uGlF; uniform vec2 uGlCw; uniform float uGlCs;\nfloat glH(vec2 p){ p = fract(p * vec2(234.34, 435.345)); p += dot(p, p + 34.23); return fract(p.x * p.y); }\nfloat glVn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(glH(i), glH(i + vec2(1.0, 0.0)), f.x), mix(glH(i + vec2(0.0, 1.0)), glH(i + vec2(1.0, 1.0)), f.x), f.y); }\n' + sh.fragmentShader;
+          sh.fragmentShader = sh.fragmentShader.replace('diffuseColor.rgb *= gc / 0.7;', `diffuseColor.rgb *= gc / 0.7;
+          { float glF = smoothstep(6.0, 40.0, dc) * uGlF; if (glF > 0.0) {
+              float glK = glVn(wp * 0.022) * 2.0 - 1.0, glS = smoothstep(0.55, 0.78, glVn(wp * 0.055 + 5.3) * 0.7 + glVn(wp * 0.16 + 1.7) * 0.3);
+              vec3 glT = mix(vec3(0.8, 0.9, 0.78), vec3(1.1, 1.06, 0.86), glK * 0.5 + 0.5);
+              glT = mix(glT, vec3(1.16, 1.07, 0.76), glS * 0.5);
+              diffuseColor.rgb *= mix(vec3(1.0), glT, glF * 0.8); }
+            if (uGlCs > 0.01) { float glC = smoothstep(0.46, 0.7, glVn(wp * 0.011 + uGlCw) * 0.65 + glVn(wp * 0.033 + uGlCw * 1.7 + 3.0) * 0.35);
+              diffuseColor.rgb *= 1.0 - 0.3 * glC * uGlCs * smoothstep(12.0, 35.0, dc); } }`);
+        };
+        const ck = m.customProgramCacheKey; m.customProgramCacheKey = () => ck() + '+glF';
+        m.needsUpdate = true;
+      });
+    });
+  }
+  N.GL.pigus = { buildEnv, contacts, camInside, houseShadow, interiorAo, fieldsPatch };
 })();
   /* ================= X / Išorė: architektūriniai priestatai 3D (core/isore-arch.js) =================
      Balkonas, prancūziškas balkonas, erkeris, prieangis, pergolė, stoginė, žiemos sodas, kampinis / panoraminis langas – procedūriškai pagal varianto parametrus.
