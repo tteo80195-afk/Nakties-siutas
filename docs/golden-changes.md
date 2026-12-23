@@ -873,3 +873,8 @@ apdaila NAM-GRB-01 (garažas, techninė, sandėliukas – anksčiau 0 €); **S4
 K (2026-12-23, papildymas): PAR-11 galutinis valymas perkeltas į etapą „paruošiamieji“ (M13 – galutiniai darbai), eilučių valandos (h) sumažintos, kad statybų grafiko trukmės išliktų tyrimo ±15 % ribose (kainos-trukmes); sumos nesikeičia.
 | 2026-12-23 | X (KRITIKA 21:55 K16): lietvamzdžių taškai stumiami ≥ 15 cm nuo langų / durų kraštų (core/facade.js clearPipesFromOpenings) – keičiasi lietaus nuotekų / įlajų atstumai (landscape DET-LIE-02 ±1,3 m) | su-garazu-180, dviaukstis-terasa, skandinaviskas-120, dviaukstis-180 | landscape DET-LIE-02 ±0,1…1,3 m | ±0,00…0,01 % |
 
+## K: virtuvės priešsienis šablonuose + plieninių sijų aptaisymas (2026-12-23/24)
+
+K sprendimas (KRITIKAS Nr. 6, S47; APDAILA S36): šablonų virtuvės (kit-base / kit-base-low) dabar turi priešsienį NAM-PRI-01 (spintelių eilės ilgis × 0,6 m; tos sienos dalies dažai atimami) –
+visi 29 šablonai +0,04–0,07 %. Plieninių sijų aptaisymas LUB-10 (GK + dažai) įskaičiuojamas, kai projekte yra plieninė sija (šablonuose sijų nėra – pokyčio nėra).
+
