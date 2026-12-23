@@ -140,6 +140,13 @@
     "Šios sienos ilgį keiskite kambario pločiu / ilgiu arba tempdami – ji ne viso stačiakampio kambario kraštas.": "Change this wall's length via the room width / length or by dragging – it is not a full side of a rectangular room.",
     "— viršus / apačia": "— top / bottom",
     "│ kairė / dešinė": "│ left / right",
+    "Paspaudimų skaitiklis": "Click counter",
+    "paspaudimai {c} · įvedimai {i} · atšaukimai {u}": "clicks {c} · inputs {i} · undos {u}",
+    "Iš naujo": "Reset",
+    "Slėpti skaitiklį": "Hide counter",
+    "Sienos ilgis ir kampas": "Wall length and angle",
+    "Kampas, ° (0 – į dešinę, 90 – į viršų)": "Angle, ° (0 – right, 90 – up)",
+    "Ilgis (ašimi), m – keičia kambario „{n}“ dydį": "Length (axis), m – changes the size of room “{n}”",
     // Kontrolė statybvietoje (ekranas-kontrole.js)
     "Tik neatlikti": "Open only",
     "📷 Nuotraukos saugomos tik šiame įrenginyje – niekur neįkeliamos ir į PDF / CSV nepatenka.": "📷 Photos are stored on this device only – never uploaded and not included in PDF / CSV.",

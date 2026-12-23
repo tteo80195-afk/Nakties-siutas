@@ -41,6 +41,16 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(lap.undos === 1 && lap.d.total === 3 && lap.name === 'pirmas', `atšaukimas skaičiuojamas (undos 1); lap – skirtumas`, JSON.stringify(lap));
   chk(await pg.evaluate(() => N.Clicks.log.length >= 3 && N.Clicks.log.some((x) => x.k === 'input')), 'N.Clicks.log – įvykiai su tikslu');
 
+  // skaitiklio juostelė (meniu) – jos mygtukai neskaičiuojami
+  await pg.click('#mbtn'); await pg.waitForTimeout(200); await pg.click('#menu [data-ekm="clicks"]'); await pg.waitForTimeout(700);
+  const hud = await pg.evaluate(() => { const h = document.querySelector('#ekClicks'); return h && !h.hidden ? h.textContent : null; });
+  chk(hud && /paspaudimai/.test(hud), 'meniu „Paspaudimų skaitiklis“ – juostelė ekrane', hud);
+  if (shots) await pg.screenshot({ path: path.join(outDir, 'po-1440x900-skaitiklis.png'), clip: { x: 800, y: 840, width: 640, height: 60 } });
+  await pg.click('#ekClicks [data-ekcr]'); await pg.waitForTimeout(600);
+  chk(await pg.evaluate(() => N.Clicks.get().total === 0 && /^0/.test(document.querySelector('#ekClicks').textContent)), '„Iš naujo“ – 0 (paties skaitiklio paspaudimas neskaičiuojamas)');
+  await pg.click('#ekClicks [data-ekcx]'); await pg.waitForTimeout(300);
+  chk(await pg.evaluate(() => document.querySelector('#ekClicks').hidden && localStorage.getItem('nk-ek-clicks') === '0'), '× – juostelė paslėpta (įsimenama)');
+
   /* ---- 2) braižymas grandine: Tab = kampas ---- */
   await pg.evaluate(() => { N.App.select(null); document.activeElement && document.activeElement.blur && document.activeElement.blur(); N.App.setTool('wall'); const P = N.App.plan; P.draft = { pts: [[300, 800]] }; P.cursor = [600, 800]; P.typed = ''; });
   await pg.evaluate(() => N.Clicks.reset());

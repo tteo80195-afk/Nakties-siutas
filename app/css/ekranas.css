@@ -466,3 +466,7 @@ main.swap:not(.walk) .ek-wx{display:none}
 .ek-lvb .btn{min-height:36px}
 .ek-split .chips{margin-bottom:6px}
 .ek-op .mu,.ek-split .mu{font-size:12px;margin:4px 0 0}
+#ekClicks{position:fixed;right:12px;bottom:8px;z-index:95;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 12px;border-radius:999px;background:#161b22;color:#fff;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
+#ekClicks[hidden]{display:none}
+#ekClicks b{font-size:15px}
+#ekClicks button{border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:inherit;padding:3px 10px;cursor:pointer}

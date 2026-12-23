@@ -1,7 +1,8 @@
 /* EKRANAS – plano įvedimas su kuo mažiau paspaudimų ir klaidų (Aruodo tikslas; sritis EKRANAS – sąsaja, P failų nekeičia).
    1) N.Clicks – paspaudimų skaitiklis (Kokybės Aruodo matuokliui): clicks (pelės / piršto paspaudimai), inputs (klaviatūra įvestos ir
       Enter / pakeitimu patvirtintos reikšmės: skydelio laukai, plano „4,5“ / „5x4“ / „4,5<37“), total = clicks + inputs; undos / redos.
-      API: N.Clicks.get(), reset(), lap(vardas) → { …, d: skirtumas nuo ankstesnio lap }, laps(), log (paskutiniai 300 įvykių).
+      API: N.Clicks.get(), reset(), lap(vardas) → { …, d: skirtumas nuo ankstesnio lap }, laps(), log (paskutiniai 300 įvykių), show(true|false) –
+      juostelė ekrane (meniu „Paspaudimų skaitiklis“; skaitiklio mygtukai neskaičiuojami).
    2) Skaičiai be tempimo (ItemPanel dalys): kambario vidaus matmenys (tarp sienų – kaip Aruodo plane; ašiniai = + pusė gretimų sienų);
       angos padėtis nuo vidinio kampo (abiem kryptimis, cm); kambario dalijimas viena linija ties
       nurodytu atstumu (| arba —); pažymėtos sienos ilgis (stačiakampiam kambariui – per P fitRoomSize, su tomis pačiomis apsaugomis).
@@ -44,7 +45,7 @@
   C.laps = () => laps.slice();
   Object.defineProperty(C, 'log', { get: () => log.slice() });
   const isField = (el) => el && el.matches && el.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=button]),textarea');
-  document.addEventListener('pointerdown', (e) => { if (e.isPrimary === false || e.button !== 0) return; n.clicks++; push('click', desc(e.target)); }, true);
+  document.addEventListener('pointerdown', (e) => { if (e.isPrimary === false || e.button !== 0 || (e.target.closest && e.target.closest('#ekClicks'))) return; n.clicks++; push('click', desc(e.target)); }, true);
   document.addEventListener('change', (e) => { if (isField(e.target)) { n.inputs++; push('input', desc(e.target) + ' = ' + String(e.target.value).slice(0, 20)); } }, true);
   document.addEventListener('keydown', (e) => {
     if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) return;
@@ -52,6 +53,29 @@
     const pl = A() && A().plan;
     if (e.key === 'Enter' && pl && pl.typed && !isField(e.target)) { n.inputs++; push('input', 'plan ' + pl.typed); } // plano skaičiai (P typeKey)
   }, true);
+  /* skaitiklio juostelė (savininkui, kai pats kopijuoja namus): meniu „Paspaudimų skaitiklis“, išsaugoma localStorage nk-ek-clicks */
+  const HUDK = 'nk-ek-clicks';
+  let hud = null;
+  function hudSync() {
+    const on = localStorage.getItem(HUDK) === '1';
+    if (!on) { if (hud) hud.hidden = true; return; }
+    if (!hud) {
+      hud = document.createElement('div'); hud.id = 'ekClicks'; hud.setAttribute('role', 'status'); hud.setAttribute('aria-live', 'off');
+      hud.addEventListener('click', (e) => { if (e.target.closest('[data-ekcr]')) { C.reset(); hudSync(); } else if (e.target.closest('[data-ekcx]')) { localStorage.setItem(HUDK, '0'); hudSync(); } });
+      document.body.appendChild(hud);
+    }
+    hud.hidden = false;
+    const g = C.get();
+    hud.innerHTML = `<b>${g.total}</b><span>${esc(t('paspaudimai {c} · įvedimai {i} · atšaukimai {u}', { c: g.clicks, i: g.inputs, u: g.undos }))}</span><button type="button" data-ekcr="1">${esc(t('Iš naujo'))}</button><button type="button" data-ekcx="1" aria-label="${esc(t('Slėpti skaitiklį'))}">×</button>`;
+  }
+  C.show = (on) => { localStorage.setItem(HUDK, on === false ? '0' : '1'); hudSync(); };
+  setInterval(() => { if (hud && !hud.hidden) hudSync(); }, 500);
+  function hudMenu() {
+    const m = $('#menu'); if (!m || m.querySelector('[data-ekm="clicks"]')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.ekm = 'clicks'; b.textContent = t('Paspaudimų skaitiklis');
+    b.addEventListener('click', (e) => { e.stopPropagation(); m.hidden = true; const mb = $('#mbtn'); if (mb) mb.setAttribute('aria-expanded', 'false'); C.show(localStorage.getItem(HUDK) !== '1'); });
+    m.appendChild(b);
+  }
   function wrapUndo() {
     const a = A(); if (!a || a._ekUndoW) return !!(a && a._ekUndoW);
     a._ekUndoW = true;
@@ -456,7 +480,7 @@
   }, true);
 
   function init() {
-    wrapUndo(); regParts(); regTool();
+    wrapUndo(); regParts(); regTool(); hudMenu(); hudSync();
     if (!E._reg) setTimeout(() => regParts(), 500);
     if (!E._tool) setTimeout(() => regTool(), 500);
     if (!A() || !A()._ekUndoW) setTimeout(wrapUndo, 500);
