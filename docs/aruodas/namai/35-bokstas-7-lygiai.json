@@ -1,0 +1,819 @@
+{
+ "format": "aruodas-namas/1",
+ "id": "35-bokstas-7-lygiai",
+ "name": "Vandens bokštas, perdarytas į namą: 2 rūsio lygiai ir 5 aukštai po vieną 6 × 6 m kambarį, viršutinio lubos 5 m",
+ "type": "7 lygiai, du rūsiai, 5 m lubos",
+ "hard": [
+  "5 antžeminiai aukštai",
+  "du rūsio lygiai (−1 ir −2)",
+  "viršutinio aukšto lubos 500 cm",
+  "sraigtiniai laiptai per visus lygius toje pačioje vietoje"
+ ],
+ "units": "cm",
+ "tolerance": 10,
+ "levels": [
+  {
+   "idx": -2,
+   "height": 230,
+   "slab": 30
+  },
+  {
+   "idx": -1,
+   "height": 240,
+   "slab": 30
+  },
+  {
+   "idx": 0,
+   "height": 300,
+   "slab": 30
+  },
+  {
+   "idx": 1,
+   "height": 280,
+   "slab": 30
+  },
+  {
+   "idx": 2,
+   "height": 280,
+   "slab": 30
+  },
+  {
+   "idx": 3,
+   "height": 280,
+   "slab": 30
+  },
+  {
+   "idx": 4,
+   "height": 500,
+   "slab": 30
+  }
+ ],
+ "rooms": [
+  {
+   "id": "r1",
+   "level": -2,
+   "type": "storage",
+   "name": "Apatinis rūsys",
+   "pts": [
+    [0, 0],
+    [600, 0],
+    [600, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "id": "r2",
+   "level": -1,
+   "type": "tech",
+   "name": "Rūsys-katilinė",
+   "pts": [
+    [0, 0],
+    [600, 0],
+    [600, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "id": "r3",
+   "level": 0,
+   "type": "hall",
+   "name": "Holas-virtuvė",
+   "pts": [
+    [0, 0],
+    [600, 0],
+    [600, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "id": "r4",
+   "level": 1,
+   "type": "living",
+   "name": "Svetainė",
+   "pts": [
+    [0, 0],
+    [600, 0],
+    [600, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "id": "r5",
+   "level": 2,
+   "type": "bedroom",
+   "name": "Miegamasis",
+   "pts": [
+    [0, 0],
+    [600, 0],
+    [600, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "id": "r6",
+   "level": 3,
+   "type": "office",
+   "name": "Kabinetas",
+   "pts": [
+    [0, 0],
+    [600, 0],
+    [600, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "id": "r7",
+   "level": 4,
+   "type": "living",
+   "name": "Apžvalgos kambarys",
+   "pts": [
+    [0, 0],
+    [600, 0],
+    [600, 600],
+    [0, 600]
+   ]
+  }
+ ],
+ "openings": [
+  {
+   "id": "o1",
+   "level": 0,
+   "kind": "door",
+   "type": "ext-classic",
+   "x": 300,
+   "y": 600,
+   "w": 100,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [600, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "id": "o2",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 300,
+   "y": 0,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [0, 0],
+    [600, 0]
+   ]
+  },
+  {
+   "id": "o3",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 0,
+   "y": 300,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [0, 600],
+    [0, 0]
+   ]
+  },
+  {
+   "id": "o4",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 600,
+   "y": 300,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [600, 0],
+    [600, 600]
+   ]
+  },
+  {
+   "id": "o5",
+   "level": 1,
+   "kind": "window",
+   "style": "double",
+   "x": 300,
+   "y": 0,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [0, 0],
+    [600, 0]
+   ]
+  },
+  {
+   "id": "o6",
+   "level": 1,
+   "kind": "window",
+   "style": "double",
+   "x": 0,
+   "y": 300,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [0, 600],
+    [0, 0]
+   ]
+  },
+  {
+   "id": "o7",
+   "level": 1,
+   "kind": "window",
+   "style": "double",
+   "x": 600,
+   "y": 300,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [600, 0],
+    [600, 600]
+   ]
+  },
+  {
+   "id": "o8",
+   "level": 2,
+   "kind": "window",
+   "style": "double",
+   "x": 300,
+   "y": 0,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [0, 0],
+    [600, 0]
+   ]
+  },
+  {
+   "id": "o9",
+   "level": 2,
+   "kind": "window",
+   "style": "double",
+   "x": 0,
+   "y": 300,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [0, 600],
+    [0, 0]
+   ]
+  },
+  {
+   "id": "o10",
+   "level": 2,
+   "kind": "window",
+   "style": "double",
+   "x": 600,
+   "y": 300,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [600, 0],
+    [600, 600]
+   ]
+  },
+  {
+   "id": "o11",
+   "level": 3,
+   "kind": "window",
+   "style": "double",
+   "x": 300,
+   "y": 0,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [0, 0],
+    [600, 0]
+   ]
+  },
+  {
+   "id": "o12",
+   "level": 3,
+   "kind": "window",
+   "style": "double",
+   "x": 0,
+   "y": 300,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [0, 600],
+    [0, 0]
+   ]
+  },
+  {
+   "id": "o13",
+   "level": 3,
+   "kind": "window",
+   "style": "double",
+   "x": 600,
+   "y": 300,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [600, 0],
+    [600, 600]
+   ]
+  },
+  {
+   "id": "o14",
+   "level": 4,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 300,
+   "y": 0,
+   "w": 400,
+   "h": 300,
+   "sill": 60,
+   "wall": [
+    [0, 0],
+    [600, 0]
+   ]
+  },
+  {
+   "id": "o15",
+   "level": 4,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 0,
+   "y": 300,
+   "w": 400,
+   "h": 300,
+   "sill": 60,
+   "wall": [
+    [0, 600],
+    [0, 0]
+   ]
+  },
+  {
+   "id": "o16",
+   "level": 4,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 600,
+   "y": 300,
+   "w": 400,
+   "h": 300,
+   "sill": 60,
+   "wall": [
+    [600, 0],
+    [600, 600]
+   ]
+  },
+  {
+   "id": "o17",
+   "level": 4,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 300,
+   "y": 600,
+   "w": 400,
+   "h": 300,
+   "sill": 60,
+   "wall": [
+    [600, 600],
+    [0, 600]
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "s1",
+   "level": -2,
+   "cat": "stairs-spiral",
+   "x": 480,
+   "y": 480,
+   "rot": 0,
+   "w": 170,
+   "d": 170
+  },
+  {
+   "id": "s2",
+   "level": -1,
+   "cat": "stairs-spiral",
+   "x": 480,
+   "y": 480,
+   "rot": 0,
+   "w": 170,
+   "d": 170
+  },
+  {
+   "id": "s3",
+   "level": 0,
+   "cat": "stairs-spiral",
+   "x": 480,
+   "y": 480,
+   "rot": 0,
+   "w": 170,
+   "d": 170
+  },
+  {
+   "id": "s4",
+   "level": 1,
+   "cat": "stairs-spiral",
+   "x": 480,
+   "y": 480,
+   "rot": 0,
+   "w": 170,
+   "d": 170
+  },
+  {
+   "id": "s5",
+   "level": 2,
+   "cat": "stairs-spiral",
+   "x": 480,
+   "y": 480,
+   "rot": 0,
+   "w": 170,
+   "d": 170
+  },
+  {
+   "id": "s6",
+   "level": 3,
+   "cat": "stairs-spiral",
+   "x": 480,
+   "y": 480,
+   "rot": 0,
+   "w": 170,
+   "d": 170
+  }
+ ],
+ "roof": {
+  "type": "hip",
+  "pitch": 30,
+  "overhang": 80,
+  "note": "kvadratinio plano keturšlaitis = piramidė"
+ },
+ "features": [],
+ "site": {
+  "w": 3000,
+  "d": 3500
+ },
+ "pavadinimas": "Vandens bokštas, perdarytas į namą: 2 rūsio lygiai ir 5 aukštai po vieną 6 × 6 m kambarį, viršutinio lubos 5 m",
+ "saltinis": "tipinis sunkus LT namas (tipas: 7 lygiai, du rūsiai, 5 m lubos) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": -2,
+   "lubos": 230
+  },
+  {
+   "lygis": -1,
+   "lubos": 240
+  },
+  {
+   "lygis": 0,
+   "lubos": 300
+  },
+  {
+   "lygis": 1,
+   "lubos": 280
+  },
+  {
+   "lygis": 2,
+   "lubos": 280
+  },
+  {
+   "lygis": 3,
+   "lubos": 280
+  },
+  {
+   "lygis": 4,
+   "lubos": 500
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": -2,
+   "tipas": "storage",
+   "pavadinimas": "Apatinis rūsys",
+   "kontur": [
+    [0, 0],
+    [600, 0],
+    [600, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "lygis": -1,
+   "tipas": "tech",
+   "pavadinimas": "Rūsys-katilinė",
+   "kontur": [
+    [0, 0],
+    [600, 0],
+    [600, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Holas-virtuvė",
+   "kontur": [
+    [0, 0],
+    [600, 0],
+    [600, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "living",
+   "pavadinimas": "Svetainė",
+   "kontur": [
+    [0, 0],
+    [600, 0],
+    [600, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "lygis": 2,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis",
+   "kontur": [
+    [0, 0],
+    [600, 0],
+    [600, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "lygis": 3,
+   "tipas": "office",
+   "pavadinimas": "Kabinetas",
+   "kontur": [
+    [0, 0],
+    [600, 0],
+    [600, 600],
+    [0, 600]
+   ]
+  },
+  {
+   "lygis": 4,
+   "tipas": "living",
+   "pavadinimas": "Apžvalgos kambarys",
+   "kontur": [
+    [0, 0],
+    [600, 0],
+    [600, 600],
+    [0, 600]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 300,
+   "y": 600,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 300,
+   "y": 0,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 300,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 600,
+   "y": 300,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 300,
+   "y": 0,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 0,
+   "y": 300,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 600,
+   "y": 300,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 2,
+   "rusis": "window",
+   "x": 300,
+   "y": 0,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 2,
+   "rusis": "window",
+   "x": 0,
+   "y": 300,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 2,
+   "rusis": "window",
+   "x": 600,
+   "y": 300,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 3,
+   "rusis": "window",
+   "x": 300,
+   "y": 0,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 3,
+   "rusis": "window",
+   "x": 0,
+   "y": 300,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 3,
+   "rusis": "window",
+   "x": 600,
+   "y": 300,
+   "plotis": 120,
+   "aukstis": 150
+  },
+  {
+   "lygis": 4,
+   "rusis": "window",
+   "x": 300,
+   "y": 0,
+   "plotis": 400,
+   "aukstis": 300
+  },
+  {
+   "lygis": 4,
+   "rusis": "window",
+   "x": 0,
+   "y": 300,
+   "plotis": 400,
+   "aukstis": 300
+  },
+  {
+   "lygis": 4,
+   "rusis": "window",
+   "x": 600,
+   "y": 300,
+   "plotis": 400,
+   "aukstis": 300
+  },
+  {
+   "lygis": 4,
+   "rusis": "window",
+   "x": 300,
+   "y": 600,
+   "plotis": 400,
+   "aukstis": 300
+  }
+ ],
+ "laiptai": [
+  {
+   "lygis": -2,
+   "tipas": "stairs-spiral",
+   "x": 480,
+   "y": 480,
+   "rot": 0
+  },
+  {
+   "lygis": -1,
+   "tipas": "stairs-spiral",
+   "x": 480,
+   "y": 480,
+   "rot": 0
+  },
+  {
+   "lygis": 0,
+   "tipas": "stairs-spiral",
+   "x": 480,
+   "y": 480,
+   "rot": 0
+  },
+  {
+   "lygis": 1,
+   "tipas": "stairs-spiral",
+   "x": 480,
+   "y": 480,
+   "rot": 0
+  },
+  {
+   "lygis": 2,
+   "tipas": "stairs-spiral",
+   "x": 480,
+   "y": 480,
+   "rot": 0
+  },
+  {
+   "lygis": 3,
+   "tipas": "stairs-spiral",
+   "x": 480,
+   "y": 480,
+   "rot": 0
+  }
+ ],
+ "stogas": {
+  "tipas": "hip",
+  "nuolydis": 30
+ },
+ "erkeriai": [],
+ "balkonai": [],
+ "neimanoma": [
+  {
+   "kas": "room Kabinetas: aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "room Apžvalgos kambarys: aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)",
+   "paspaudimu": 1
+  }
+ ],
+ "neimanoma_kita": [
+  {
+   "kas": "window o11: aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "window o12: aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "window o13: aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "stairs s6: aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "window o14: aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "window o15: aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "window o16: aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "window o17: aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kas": "stairs s5: laiptai nepadėti: „Sraigtiniai laiptai“ nepadėti – virš „3 aukštas“ nėra aukšto, laiptai vestų į niekur.Pridėti aukštą"
+  },
+  {
+   "kas": "level L3: 280/30"
+  },
+  {
+   "kas": "level L4: 500/30"
+  }
+ ],
+ "count": {
+  "levels": 7,
+  "rooms": 7,
+  "openings": 17,
+  "stairs": 6,
+  "roofParts": 1,
+  "features": 0
+ }
+}

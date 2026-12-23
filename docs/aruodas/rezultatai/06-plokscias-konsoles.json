@@ -692,6 +692,22 @@
   "rooms": 15,
   "openings": 25,
   "items": 1,
+  "levels": [
+   {
+    "idx": 0,
+    "height": 300,
+    "dz": 0,
+    "rooms": 6
+   },
+   {
+    "idx": 1,
+    "height": 290,
+    "dz": 0,
+    "rooms": 9
+   }
+  ],
+  "top": 1,
+  "oddRooms": [],
   "roofs": 1,
   "roof": {
    "type": "flat",
@@ -716,23 +732,23 @@
   ]
  },
  "idMap": {
-  "r1": "ry2ftsz9",
-  "r2": "rsyyk352",
-  "r3": "rjq02sr8",
-  "r4": "rbm31hp3",
-  "r5": "rweogars",
-  "r6": "rq5eiy8c",
-  "r7": "rcusmhq6",
-  "r8": "r2elj120",
-  "r9": "raerq3uw",
-  "r10": "rd1yfd92",
-  "r11": "ri1wz2ji",
-  "r12": "re1reft4",
-  "r13": "rtbjh9g0",
-  "r14": "ry3d2xis",
-  "r15": "rip0ibob"
+  "r1": "rzlqz82v",
+  "r2": "ropw2xgq",
+  "r3": "rndkcnhp",
+  "r4": "ra8vypdv",
+  "r5": "r2tphp2t",
+  "r6": "rhxxg407",
+  "r7": "rlaw04cc",
+  "r8": "rennrzzy",
+  "r9": "rzymebea",
+  "r10": "r5h1h41d",
+  "r11": "rnlbkypg",
+  "r12": "rpxv8lxd",
+  "r13": "rw7uth5k",
+  "r14": "rrjde6wf",
+  "r15": "rw4fkoa0"
  },
- "sec": 199,
- "app": "e7c12d5c",
- "at": "2026-12-23T20:17Z"
+ "sec": 269,
+ "app": "baa43be8",
+ "at": "2026-12-23T21:41Z"
 }

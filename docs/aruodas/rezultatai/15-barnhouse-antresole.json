@@ -421,6 +421,29 @@
   "rooms": 7,
   "openings": 12,
   "items": 1,
+  "levels": [
+   {
+    "idx": 0,
+    "height": 280,
+    "dz": 0,
+    "rooms": 5
+   },
+   {
+    "idx": 1,
+    "height": 250,
+    "dz": 0,
+    "rooms": 2
+   }
+  ],
+  "top": 1,
+  "oddRooms": [
+   {
+    "level": 1,
+    "type": "void",
+    "name": "Tuštuma (antresolė)",
+    "n": 4
+   }
+  ],
   "roofs": 0,
   "roof": {
    "type": "barn",
@@ -432,15 +455,15 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rimt2eeo",
-  "r2": "r8khzhgs",
-  "r3": "rypv3h4c",
-  "r4": "rx47lkc1",
-  "r5": "rp8y5ybk",
-  "r6": "rwzyogdh",
-  "r7": "r89ydjne"
+  "r1": "rx6j6pfj",
+  "r2": "r1wf9wva",
+  "r3": "rzgzwetw",
+  "r4": "r0xz9jcn",
+  "r5": "rzzxut6h",
+  "r6": "rt28aqu5",
+  "r7": "rn40sifb"
  },
- "sec": 139,
- "app": "e7c12d5c",
- "at": "2026-12-23T20:28Z"
+ "sec": 237,
+ "app": "baa43be8",
+ "at": "2026-12-23T21:50Z"
 }

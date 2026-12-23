@@ -1,0 +1,817 @@
+{
+ "format": "aruodas-namas/1",
+ "id": "36-ribos-ilgi-siauri-smailus",
+ "name": "Ribiniai kambariai: 24 m koridorius, 55 cm pločio sandėliukas, 9 × 1 m sandėlis, 10° smailus trikampis, 12 kampų kambarys, 2 a. kambarys ant kolonų, rūsys po kiemu",
+ "type": "ribinės kambarių proporcijos ir padėtys",
+ "hard": [
+  "koridorius 24 m (ilgesnis nei 20 m)",
+  "kambarys 55 cm pločio (siauresnis nei 60 cm)",
+  "sandėlis 9 × 1 m (santykis 9 : 1)",
+  "trikampis su 10° kampu",
+  "12 kampų kambarys",
+  "2 a. kambarys, po kuriuo nėra 1 a. (ant kolonų)",
+  "rūsys ne po namu, o po kiemu"
+ ],
+ "units": "cm",
+ "tolerance": 10,
+ "levels": [
+  {
+   "idx": -1,
+   "height": 240,
+   "slab": 30
+  },
+  {
+   "idx": 0,
+   "height": 270,
+   "slab": 30
+  },
+  {
+   "idx": 1,
+   "height": 260,
+   "slab": 30
+  }
+ ],
+ "rooms": [
+  {
+   "id": "r1",
+   "level": 0,
+   "type": "storage",
+   "name": "Spinta-sandėliukas",
+   "pts": [
+    [0, 0],
+    [55, 0],
+    [55, 300],
+    [0, 300]
+   ]
+  },
+  {
+   "id": "r2",
+   "level": 0,
+   "type": "living",
+   "name": "Svetainė",
+   "pts": [
+    [55, 0],
+    [800, 0],
+    [800, 300],
+    [55, 300]
+   ]
+  },
+  {
+   "id": "r3",
+   "level": 0,
+   "type": "kitchen",
+   "name": "Virtuvė",
+   "pts": [
+    [800, 0],
+    [1400, 0],
+    [1400, 300],
+    [800, 300]
+   ]
+  },
+  {
+   "id": "r4",
+   "level": 0,
+   "type": "storage",
+   "name": "Ilgas sandėlis",
+   "pts": [
+    [1400, 0],
+    [2300, 0],
+    [2300, 100],
+    [1400, 100]
+   ]
+  },
+  {
+   "id": "r5",
+   "level": 0,
+   "type": "bedroom",
+   "name": "Miegamasis",
+   "pts": [
+    [1400, 100],
+    [2300, 100],
+    [2300, 300],
+    [1400, 300]
+   ]
+  },
+  {
+   "id": "r6",
+   "level": 0,
+   "type": "wc",
+   "name": "WC",
+   "pts": [
+    [2300, 0],
+    [2400, 0],
+    [2400, 300],
+    [2300, 300]
+   ]
+  },
+  {
+   "id": "r7",
+   "level": 0,
+   "type": "corridor",
+   "name": "Ilgas koridorius",
+   "pts": [
+    [0, 300],
+    [2400, 300],
+    [2400, 450],
+    [0, 450]
+   ]
+  },
+  {
+   "id": "r8",
+   "level": 0,
+   "type": "dining",
+   "name": "Dvylikakampis kambarys",
+   "pts": [
+    [467, 450],
+    [583, 517],
+    [650, 633],
+    [650, 767],
+    [583, 883],
+    [467, 950],
+    [333, 950],
+    [217, 883],
+    [150, 767],
+    [150, 633],
+    [217, 517],
+    [333, 450]
+   ]
+  },
+  {
+   "id": "r9",
+   "level": 0,
+   "type": "storage",
+   "name": "Smailus sandėliukas",
+   "pts": [
+    [1000, 450],
+    [1600, 450],
+    [1600, 560]
+   ],
+   "acute": 10
+  },
+  {
+   "id": "r10",
+   "level": 1,
+   "type": "hall",
+   "name": "Holas 2",
+   "pts": [
+    [1700, 300],
+    [2300, 300],
+    [2300, 450],
+    [1700, 450]
+   ]
+  },
+  {
+   "id": "r11",
+   "level": 1,
+   "type": "bedroom",
+   "name": "Kambarys ant kolonų",
+   "pts": [
+    [1800, 450],
+    [2300, 450],
+    [2300, 950],
+    [1800, 950]
+   ],
+   "pilotis": true
+  },
+  {
+   "id": "r12",
+   "level": -1,
+   "type": "storage",
+   "name": "Rūsys po kiemu",
+   "pts": [
+    [0, 450],
+    [800, 450],
+    [800, 1050],
+    [0, 1050]
+   ],
+   "underYard": true
+  }
+ ],
+ "openings": [
+  {
+   "id": "o1",
+   "level": 0,
+   "kind": "door",
+   "type": "ext-classic",
+   "x": 800,
+   "y": 450,
+   "w": 100,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [2400, 450],
+    [0, 450]
+   ]
+  },
+  {
+   "id": "o2",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 400,
+   "y": 300,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [800, 300],
+    [55, 300]
+   ]
+  },
+  {
+   "id": "o3",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1100,
+   "y": 300,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1400, 300],
+    [800, 300]
+   ]
+  },
+  {
+   "id": "o4",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1600,
+   "y": 300,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [2300, 300],
+    [1400, 300]
+   ]
+  },
+  {
+   "id": "o5",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 2350,
+   "y": 300,
+   "w": 70,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [2400, 300],
+    [2300, 300]
+   ]
+  },
+  {
+   "id": "o6",
+   "level": 0,
+   "kind": "door",
+   "type": "int-hidden",
+   "x": 55,
+   "y": 150,
+   "w": 60,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [55, 0],
+    [55, 300]
+   ]
+  },
+  {
+   "id": "o7",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1850,
+   "y": 100,
+   "w": 70,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [2300, 100],
+    [1400, 100]
+   ]
+  },
+  {
+   "id": "o8",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1300,
+   "y": 450,
+   "w": 70,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [2400, 450],
+    [0, 450]
+   ]
+  },
+  {
+   "id": "o9",
+   "level": 0,
+   "kind": "door",
+   "type": "opening",
+   "x": 400,
+   "y": 450,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [2400, 450],
+    [0, 450]
+   ]
+  },
+  {
+   "id": "o10",
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 2050,
+   "y": 450,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [2300, 450],
+    [1700, 450]
+   ]
+  },
+  {
+   "id": "o11",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 400,
+   "y": 0,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [55, 0],
+    [800, 0]
+   ]
+  },
+  {
+   "id": "o12",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 1100,
+   "y": 0,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [800, 0],
+    [1400, 0]
+   ]
+  },
+  {
+   "id": "o13",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 1850,
+   "y": 0,
+   "w": 60,
+   "h": 60,
+   "sill": 150,
+   "wall": [
+    [1400, 0],
+    [2300, 0]
+   ]
+  },
+  {
+   "id": "o14",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 0,
+   "y": 375,
+   "w": 60,
+   "h": 140,
+   "sill": 90,
+   "wall": [
+    [0, 450],
+    [0, 300]
+   ]
+  },
+  {
+   "id": "o15",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 400,
+   "y": 950,
+   "w": 90,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [467, 950],
+    [333, 950]
+   ]
+  },
+  {
+   "id": "o16",
+   "level": 1,
+   "kind": "window",
+   "style": "triple",
+   "x": 2050,
+   "y": 950,
+   "w": 240,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [2300, 950],
+    [1800, 950]
+   ]
+  },
+  {
+   "id": "o17",
+   "level": 1,
+   "kind": "window",
+   "style": "double",
+   "x": 2300,
+   "y": 700,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [2300, 450],
+    [2300, 950]
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "s1",
+   "level": 0,
+   "cat": "stairs-straight",
+   "x": 1950,
+   "y": 375,
+   "rot": 90,
+   "w": 90,
+   "d": 300
+  }
+ ],
+ "roof": {
+  "type": "gable",
+  "pitch": 30,
+  "overhang": 40,
+  "ridge": "x"
+ },
+ "roofs": [
+  {
+   "rooms": [
+    "Dvylikakampis kambarys"
+   ],
+   "type": "cone",
+   "pitch": 30,
+   "overhang": 30
+  }
+ ],
+ "features": [],
+ "site": {
+  "w": 4400,
+  "d": 3200
+ },
+ "pavadinimas": "Ribiniai kambariai: 24 m koridorius, 55 cm pločio sandėliukas, 9 × 1 m sandėlis, 10° smailus trikampis, 12 kampų kambarys, 2 a. kambarys ant kolonų, rūsys po kiemu",
+ "saltinis": "tipinis sunkus LT namas (tipas: ribinės kambarių proporcijos ir padėtys) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": -1,
+   "lubos": 240
+  },
+  {
+   "lygis": 0,
+   "lubos": 270
+  },
+  {
+   "lygis": 1,
+   "lubos": 260
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "storage",
+   "pavadinimas": "Spinta-sandėliukas",
+   "kontur": [
+    [0, 0],
+    [55, 0],
+    [55, 300],
+    [0, 300]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Svetainė",
+   "kontur": [
+    [55, 0],
+    [800, 0],
+    [800, 300],
+    [55, 300]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kitchen",
+   "pavadinimas": "Virtuvė",
+   "kontur": [
+    [800, 0],
+    [1400, 0],
+    [1400, 300],
+    [800, 300]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "storage",
+   "pavadinimas": "Ilgas sandėlis",
+   "kontur": [
+    [1400, 0],
+    [2300, 0],
+    [2300, 100],
+    [1400, 100]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis",
+   "kontur": [
+    [1400, 100],
+    [2300, 100],
+    [2300, 300],
+    [1400, 300]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "wc",
+   "pavadinimas": "WC",
+   "kontur": [
+    [2300, 0],
+    [2400, 0],
+    [2400, 300],
+    [2300, 300]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "corridor",
+   "pavadinimas": "Ilgas koridorius",
+   "kontur": [
+    [0, 300],
+    [2400, 300],
+    [2400, 450],
+    [0, 450]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "dining",
+   "pavadinimas": "Dvylikakampis kambarys",
+   "kontur": [
+    [467, 450],
+    [583, 517],
+    [650, 633],
+    [650, 767],
+    [583, 883],
+    [467, 950],
+    [333, 950],
+    [217, 883],
+    [150, 767],
+    [150, 633],
+    [217, 517],
+    [333, 450]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "storage",
+   "pavadinimas": "Smailus sandėliukas",
+   "kontur": [
+    [1000, 450],
+    [1600, 450],
+    [1600, 560]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "hall",
+   "pavadinimas": "Holas 2",
+   "kontur": [
+    [1700, 300],
+    [2300, 300],
+    [2300, 450],
+    [1700, 450]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bedroom",
+   "pavadinimas": "Kambarys ant kolonų",
+   "kontur": [
+    [1800, 450],
+    [2300, 450],
+    [2300, 950],
+    [1800, 950]
+   ]
+  },
+  {
+   "lygis": -1,
+   "tipas": "storage",
+   "pavadinimas": "Rūsys po kiemu",
+   "kontur": [
+    [0, 450],
+    [800, 450],
+    [800, 1050],
+    [0, 1050]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 800,
+   "y": 450,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 400,
+   "y": 300,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1100,
+   "y": 300,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1600,
+   "y": 300,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 2350,
+   "y": 300,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 55,
+   "y": 150,
+   "plotis": 60,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1850,
+   "y": 100,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1300,
+   "y": 450,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 400,
+   "y": 450,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 2050,
+   "y": 450,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 400,
+   "y": 0,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1100,
+   "y": 0,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1850,
+   "y": 0,
+   "plotis": 60,
+   "aukstis": 60
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 375,
+   "plotis": 60,
+   "aukstis": 140
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 400,
+   "y": 950,
+   "plotis": 90,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 2050,
+   "y": 950,
+   "plotis": 240,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 2300,
+   "y": 700,
+   "plotis": 150,
+   "aukstis": 150
+  }
+ ],
+ "laiptai": [
+  {
+   "lygis": 0,
+   "tipas": "stairs-straight",
+   "x": 1950,
+   "y": 375,
+   "rot": 90
+  }
+ ],
+ "stogas": {
+  "tipas": "gable",
+  "nuolydis": 30
+ },
+ "erkeriai": [],
+ "balkonai": [],
+ "neimanoma": [
+  {
+   "kas": "room Spinta-sandėliukas: kambarys nesukurtas: Kambarys per mažas – 1,65 m², todėl nesukurtas. Mažiausias kambarys – 2 m².Gerai",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "room Ilgas koridorius: „Koridorius“ sutrumpintas iki 20 m – ilgesnio koridoriaus ar holo statyti negalima. (nuokrypis 400 cm)",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "room Kambarys ant kolonų: „Miegamasis 2“ sustabdytas – viršutinio aukšto kambarys negali likti be atramos (iškišti leidžiama iki 1,5 m). „Miegamasis 2“ kabo ore – iše",
+   "paspaudimu": 1
+  },
+  {
+   "kas": "room Rūsys po kiemu: kambarys nesukurtas: „Techninė patalpa“ nepadėtas – rūsys statomas tik po namu (po aukščiau esančiomis patalpomis).Gerai",
+   "paspaudimu": 1
+  }
+ ],
+ "neimanoma_kita": [],
+ "count": {
+  "levels": 3,
+  "rooms": 12,
+  "openings": 17,
+  "stairs": 1,
+  "roofParts": 2,
+  "features": 0
+ }
+}

@@ -5,42 +5,49 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 359 341 € (**+20,72 %**; šablonų pokytis +15,08 % … +33,52 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 15,2 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 758 933 € (**+26,49 %**; šablonų pokytis +20,01 % … +41,94 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,2 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 312 295 | +21,28 % | 14,3 % |
-| barn-15 | 248 894 | 288 470 | +15,90 % | 12,9 % |
-| barn-90 | 195 642 | 226 239 | +15,64 % | 9,9 % |
-| cabin-40 | 122 224 | 145 829 | +19,31 % | 12,6 % |
-| drugelis-110 | 206 824 | 243 989 | +17,97 % | 12,4 % |
-| dviaukstis-180 | 292 600 | 362 383 | +23,85 % | 19,9 % |
-| dviaukstis-terasa | 249 009 | 295 766 | +18,78 % | 12,7 % |
-| dvibutis | 327 747 | 393 413 | +20,04 % | 13,8 % |
-| erdvus-120 | 218 822 | 261 039 | +19,29 % | 15,3 % |
-| jaukus-80 | 158 862 | 191 975 | +20,84 % | 17,5 % |
-| keturslaitis-140 | 241 578 | 296 507 | +22,74 % | 14,8 % |
-| klasika-mansarda | 248 898 | 286 444 | +15,08 % | 19,2 % |
-| kompaktiskas-110 | 187 515 | 224 855 | +19,91 % | 16,3 % |
-| kubas-160 | 279 994 | 327 137 | +16,84 % | 15,5 % |
-| l-150 | 245 908 | 299 009 | +21,59 % | 15,1 % |
-| mansarda-130 | 243 807 | 284 746 | +16,79 % | 20,7 % |
-| miesto-3 | 252 416 | 301 870 | +19,59 % | 18,5 % |
-| mini-barn-60 | 151 209 | 188 116 | +24,41 % | 10,6 % |
-| pusantro-160 | 276 411 | 320 905 | +16,10 % | 20,5 % |
-| seimos-100 | 180 689 | 221 002 | +22,31 % | 15,9 % |
-| skandinaviskas-120 | 225 792 | 273 705 | +21,22 % | 10,1 % |
-| sodyba-pirtis | 214 193 | 260 202 | +21,48 % | 10,0 % |
-| su-garazu-120 | 193 824 | 238 102 | +22,84 % | 16,3 % |
-| su-garazu-180 | 306 709 | 383 044 | +24,89 % | 19,5 % |
-| su-kabinetu-garazu | 328 477 | 438 577 | +33,52 % | 19,5 % |
-| su-rusiu | 305 044 | 358 567 | +17,55 % | 14,5 % |
-| vienslaitis-100 | 185 833 | 220 683 | +18,75 % | 17,1 % |
-| vila-220 | 388 237 | 482 075 | +24,17 % | 16,6 % |
-| zalias-130 | 189 753 | 232 396 | +22,47 % | 9,4 % |
+| atriumas-170 | 257 501 | 328 618 | +27,62 % | 19,8 % |
+| barn-15 | 248 894 | 301 098 | +20,97 % | 17,4 % |
+| barn-90 | 195 642 | 235 643 | +20,45 % | 14,4 % |
+| cabin-40 | 122 224 | 152 458 | +24,74 % | 17,4 % |
+| drugelis-110 | 206 824 | 252 930 | +22,29 % | 16,7 % |
+| dviaukstis-180 | 292 600 | 382 053 | +30,57 % | 25,1 % |
+| dviaukstis-terasa | 249 009 | 310 199 | +24,57 % | 18,2 % |
+| dvibutis | 327 747 | 408 983 | +24,79 % | 18,5 % |
+| erdvus-120 | 218 822 | 272 524 | +24,54 % | 20,9 % |
+| jaukus-80 | 158 862 | 200 865 | +26,44 % | 22,1 % |
+| keturslaitis-140 | 241 578 | 308 976 | +27,90 % | 19,7 % |
+| klasika-mansarda | 248 898 | 298 711 | +20,01 % | 22,9 % |
+| kompaktiskas-110 | 187 515 | 235 386 | +25,53 % | 20,7 % |
+| kubas-160 | 279 994 | 338 142 | +20,77 % | 20,0 % |
+| l-150 | 245 908 | 312 479 | +27,07 % | 20,2 % |
+| mansarda-130 | 243 807 | 297 894 | +22,18 % | 24,6 % |
+| miesto-3 | 252 416 | 314 691 | +24,67 % | 23,4 % |
+| mini-barn-60 | 151 209 | 196 215 | +29,76 % | 15,6 % |
+| pusantro-160 | 276 411 | 338 738 | +22,55 % | 25,5 % |
+| seimos-100 | 180 689 | 231 050 | +27,87 % | 21,1 % |
+| skandinaviskas-120 | 225 792 | 286 665 | +26,96 % | 14,9 % |
+| sodyba-pirtis | 214 193 | 270 419 | +26,25 % | 14,7 % |
+| su-garazu-120 | 193 824 | 253 877 | +30,98 % | 22,2 % |
+| su-garazu-180 | 306 709 | 409 639 | +33,56 % | 25,7 % |
+| su-kabinetu-garazu | 328 477 | 466 232 | +41,94 % | 24,6 % |
+| su-rusiu | 305 044 | 372 715 | +22,18 % | 20,1 % |
+| vienslaitis-100 | 185 833 | 229 803 | +23,66 % | 21,4 % |
+| vila-220 | 388 237 | 509 340 | +31,19 % | 22,2 % |
+| zalias-130 | 189 753 | 242 592 | +27,85 % | 14,6 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
+
+## APDAILA: apdailos pilnumas (2026-12-23)
+
+Savininko nurodymas: jokių plikų grindų / sienų. (1) Techninių patalpų, sandėliukų ir garažų grindys – ne `fl-concrete` (be dangos), o epoksidas `fl-epoxy-grey`
+(GRI-17; `templates.js` THEME0.tech, `mat-picker.js` N.ROOM_TYPES / N.STYLES.tech) – nauja eilutė GRI-17 ir jų grindjuostė GRI-09. (2) Grindjuostė (3D ir GRI-09) visose sausose patalpose
+net su plytelių grindimis (holas, koridorius) – anksčiau sąmatoje jos nebuvo, nors 3D rodė; šlapiose patalpose su plytelėmis grindjuostės nėra (nei 3D, nei sąmatoje).
+(3) Sienų eilutė pavadinta „Glaistymas ir dažymas (2 sl.)“ (SAP-02 kaina ta pati – glaistas jau buvo kainoje). (4) Medinės lubų dailylentės (LUB-03) – tik gyvenamosiose patalpose; šlapiose, ūkinėse, praėjimų patalpose – baltos GK (kritika S6; `templates.js`) – pigiau. Poveikis šablonams ≈ ±1 % (tests/golden).
 
 ## K3: baziniai šablonai be konstrukcinių įspėjimų (2026-12-21)
 
@@ -844,3 +851,20 @@ vidurkį 591 €/kW; moduliai, inverteris, konstrukcija, montavimas). Poveikis: 
 K sprendimas (Apdailos nauji sienų tipai, koordinatorius): VON-06 vonios hidroizoliacija 12 → 22 €/m² (Ceresit CL 51 ≥ 1,4 kg/m² ⇒ 6–8,5 €/m² + gruntas, juosta, kampai + 2 sluoksnių darbas;
 senukai.lt 2026-12-21), SAP-04 sienų plytelės darbas 24 → 28 €/m² (paslaugos.lt: 25–35 €/m²). Poveikis: visi šablonai +0,1–0,35 % (vonių ir plytelių plotas). Testas tests/kainos-apdaila-sienos.js.
 
+
+## L (Aplinka): kiemo detalės sąmatoje (2026-12-23)
+
+Savininkas: „sąmatoje – viskas, kas matoma“. Kiemo detalės, kurias 3D piešia numatytai (nuogrinda aplink namą, pašto dėžutė su domofonu, konteinerių aikštelė, vartų fotoelementai, lietaus gaudyklės ir sugerties šuliniai,
+sieniniai šviestuvai, takų šviestuvai, vazonai, vejos kraštai, bortai, baseino techninė dėžė), dabar turi sąmatos eilutes (kodai DET-*, src est – prielaida, tikslinti K; geometrija – ta pati, kaip 3D: core/site.js detailLines).
+Poveikis: kiekvienas šablonas su namu +~1,5–4,5 tūkst. € (stage „Aplinka“); lentelė – `tests/golden/*.json` skirtumai. Išjungti: p.site.details.<dalis> = false. Testas tests/aplinka-kiemo-realumas.js.
+| 2026-12-23 | X (KRITIKAS K11): baltos kampų lentos pastogės (mansardos) aukšte baigiasi ties pusaukštės sienelės viršumi (knee + 6 cm), nebelenda per stogą | barn-15 | facade FAS-11 11,41 → 9,8 m²; GRF-MIT −0,10 € | 289 190 € | 289 170 € (−0,01 %) |
+
+Papildymas (2026-12-23, KRITIKA S10): šablonai su garažo vartais gauna eilutę DET-LIE-04 „Latakas su grotelėmis prieš garažo vartus“ (≈ 3–5 m, ~100–200 €); vartų ir įvažiavimo jungtis (zona `link`) sukuriama tik atidarant šabloną programoje (`newFromTemplate`), todėl auksinių vaizdų nekeičia.
+## K: sąmatos pilnumas – KRITIKO ataskaita 2125 (2026-12-23)
+
+K sprendimas (koordinatorius, savininkas): visi 29 šablonai +1,6–3,0 % (mediana +2,0 %). Naujos eilutės: **S3** garažo lubos NAM-LGA-01 (GK EI30, kai virš yra gyvenamas aukštas) ir betoninių grindų
+apdaila NAM-GRB-01 (garažas, techninė, sandėliukas – anksčiau 0 €); **S4** angokraščių apdaila SAP-10 (≈ 5 m langui), fasado pastoliai PAR-09, statybinių atliekų išvežimas PAR-10, galutinis valymas PAR-11;
+**S5** cementinis tinkas / gruntas po plytelėmis (SAP-11 / SAP-12), hidroizoliacija dušo zonoje iki 2 m (VON-07; kodai atskirti nuo SAP-01 / VON-06, kad etalonų rankiniai skaičiavimai nesikeistų); **S9** lietvamzdžių metrai atskirai (STD-27; STD-09 – tik latakai, 20 → 15 €/m);
+**S12** virtuvės priešsienis NAM-PRI-01 (jei virtuvė suplanuota). Šaltiniai – prices.js / viskas-namuose.js (est, „patikrinta: ne“ prielaidos pažymėtos). Testas tests/kainos-pilnumas.js.
+
+K (2026-12-23, papildymas): PAR-11 galutinis valymas perkeltas į etapą „paruošiamieji“ (M13 – galutiniai darbai), eilučių valandos (h) sumažintos, kad statybų grafiko trukmės išliktų tyrimo ±15 % ribose (kainos-trukmes); sumos nesikeičia.

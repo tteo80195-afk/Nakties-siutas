@@ -1025,6 +1025,26 @@
     return (m.exposed || []).some((e) => (li == null || e.level === li) && !e.ground && e.rects.some((x) => near(x.pts)));
   }
 
+  /** Sujungia vienoje tiesėje (±1,5 cm, tas pats aukštis) esančius persidengiančius ar besiliečiančius (≤ 3 cm) atkarpų segmentus. */
+  function mergeCollinear(list) {
+    const L2 = list.map((l) => Object.assign({}, l, { a: l.a.slice(), b: l.b.slice() }));
+    let changed = true;
+    while (changed) {
+      changed = false;
+      outer: for (let i = 0; i < L2.length; i++) for (let j = i + 1; j < L2.length; j++) {
+        const A = L2[i], B = L2[j], dx = A.b[0] - A.a[0], dy = A.b[1] - A.a[1], len = Math.hypot(dx, dy);
+        if (len < 1) continue;
+        const ux = dx / len, uy = dy / len, dist = (P) => Math.abs((P[0] - A.a[0]) * -uy + (P[1] - A.a[1]) * ux);
+        if (dist(B.a) > 1.5 || dist(B.b) > 1.5 || Math.abs(B.a[2] - A.a[2]) > 1.5 || Math.abs(B.b[2] - A.a[2]) > 1.5 || Math.abs(A.b[2] - A.a[2]) > 1.5) continue;
+        const t = (P) => (P[0] - A.a[0]) * ux + (P[1] - A.a[1]) * uy, ta = [0, len], tb = [t(B.a), t(B.b)].sort((x, y) => x - y);
+        if (tb[0] > ta[1] + 3 || tb[1] < ta[0] - 3) continue;
+        const lo = Math.min(ta[0], tb[0]), hi = Math.max(ta[1], tb[1]);
+        A.a = [A.a[0] + ux * lo, A.a[1] + uy * lo, A.a[2]]; A.b = [A.a[0] - ux * lo + ux * hi, A.a[1] - uy * lo + uy * hi, A.b[2]];
+        L2.splice(j, 1); changed = true; break outer;
+      }
+    }
+    return L2;
+  }
   /** Slėniai tarp skirtingų stačiakampių / stogų, matomumas, plotai. */
   function finishModel(roofs) {
     const F = [];
@@ -1080,6 +1100,7 @@
       Object.keys(rf.lines).forEach((k) => {
         if (k === 'coping' || k === 'flash' && rf.flat) return;
         rf.lines[k] = rf.lines[k].flatMap((L) => visRuns(L, (g) => g.roof === L.roof && g.rect === L.rect));
+        if (k === 'ridge') rf.lines[k] = mergeCollinear(rf.lines[k]); // X: persidengiančių stačiakampių kraigai – vienas kraigas (kiekiai nebesidubliuoja, vienas ilgas kraigas)
       });
       rf.lines.valley = [];
     });

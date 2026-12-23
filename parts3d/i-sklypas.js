@@ -44,6 +44,7 @@
   const tagM = (m, gl, part) => { if (m) { Object.assign(m.userData, { disposable: true, stage: 'ground', part: part || 'det', gl }); } return m; };
 
   /** Pjūvis: šalia esantis bortas – dėžių juostos palei laužtę pusėje ±off, gabalais ~80 cm; praleidžia užblokuotus gabalus. */
+  let KERB_M = 0, EDGE_M2 = 0;
   function kerbAlong(k, acc, p, pts, off, w, h, blocked, closed, skip) {
     const n = pts.length - (closed ? 0 : 1);
     for (let i = 0; i < n; i++) {
@@ -57,6 +58,7 @@
           if (blocked && blocked(q)) continue;
           const g = k.ground(p, mid[0] + nn[0] * sd, mid[1] + nn[1] * sd);
           k.obox(acc, [a[0] + nn[0] * sd, a[1] + nn[1] * sd], u, nn, s0 - 0.5, s1 + 0.5, -w / 2, w / 2, M(g) - 0.03, M(g) + h);
+          KERB_M += (s1 - s0) / 100;
         }
       }
     }
@@ -65,6 +67,7 @@
 
   function build(view) {
     const p = view.p, k = kit(), env = view.env;
+    KERB_M = 0; EDGE_M2 = 0;
     view.detail = { kerbs: 0, gravel: 0, edge: 0, boards: 0, lamps: 0, bins: 0, pots: 0, lights: { high: false } };
     if (!p || !k || !env || (p.site && p.site.detail3d === false)) return;
     const D = N.Core && N.Core.site ? N.Core.site.derive(p) : null, c = { p, D };
@@ -89,8 +92,9 @@
       view.detail.kerbs += a.idx.length / 6;
       add(a, M_('kerb2', () => k.tm({ tex: 'concrete', color: '#8f8b84', id: 'det-kerb2' }, false, '#8f8b84')), 'med', 'det-kerb', false);
     }
-    // 3) cokolio žvyras: palei išorines pirmo aukšto sienas (ne prie durų, terasų, takų)
+    // 3) cokolio žvyras: palei išorines pirmo aukšto sienas (ne prie durų, terasų, takų); įjungus nuogrindą (i-sklypas-realumas.js, p.site.details.blind) – nuogrinda ją pakeičia
     try {
+      if (N.Core.site.detCfg && N.Core.site.detCfg(p).blind) throw new Error('nuogrinda');
       const g0 = N.levelGeom(p, 0), polys = houses, ent = N.Terrain.entranceInfo ? N.Terrain.entranceInfo(p) : null;
       const gv = new Acc(), inside = (q) => polys.some((pg) => G.inPoly(q, pg));
       ((g0 && g0.walls) || []).filter((w) => w.ext && G.dist(w.a, w.b) > 40).forEach((w) => {
@@ -110,7 +114,7 @@
       view.detail.gravel = gv.idx.length / 6;
       const mg = add(gv, M_('gravel', () => k.tm({ tex: 'gravel', color: '#b9b3a7', id: 'det-gravel' }, true, '#b9b3a7')), 'med', 'det-gravel', false);
       if (mg) mg.renderOrder = 1;
-    } catch (e) { console.error('cokolio žvyras', e); }
+    } catch (e) { if (e.message !== 'nuogrinda') console.error('cokolio žvyras', e); }
     // 4) tvoros kraštų juosta (tamsi žemė 12 cm), be vartų tarpo ir takų
     try {
       const FN = k.fenceOf(p), GE = k.gateEdge(p, poly);
@@ -128,6 +132,7 @@
             if (blocked(mid)) continue;
             const V = (s, o) => { const q = [a[0] + u[0] * s + nn[0] * o, a[1] + u[1] * s + nn[1] * o]; return [M(q[0]), M(k.ground(p, q[0], q[1]) + 1.4), M(q[1]), s / 100, o / 100]; };
             ed.quad(V(s0 - 1, 10), V(s1 + 1, 10), V(s1 + 1, 24), V(s0 - 1, 24), [0, 1, 0]);
+            EDGE_M2 += ((s1 - s0) / 100) * 0.14;
           }
         }
         view.detail.edge = ed.idx.length / 6;
@@ -163,8 +168,8 @@
     } catch (e) { console.error('terasos lentos', e); }
     // 6) konteineriai prie vartų (vidinėje pusėje) ir vazonai prie durų
     try {
-      const GE = k.gateEdge(p, poly);
-      if (GE) {
+      const GE = k.gateEdge(p, poly), newBins = N.Core.site.detCfg && N.Core.site.detCfg(p).bins && N.Core.site.frontDetails && N.Core.site.frontDetails(p);
+      if (GE && !newBins) {
         const binA = new Acc(), binB = new Acc(), lids = new Acc(), boxes = [];
         const wd = view.wd && view.wd.get(0);
         let placed = 0;
@@ -185,7 +190,7 @@
         if (wd && boxes.length) { wd.boxes = wd.boxes || []; boxes.forEach((b) => wd.boxes.push(b)); }
       }
       const E = N.Terrain.entranceInfo ? N.Terrain.entranceInfo(p) : null;
-      if (E) {
+      if (E && !(N.Core.site.detCfg && N.Core.site.detCfg(p).pots)) {
         const t = ((E.wall && E.wall.t) || 30) / 2, u = [-E.n[1], E.n[0]];
         const spots = [[1, 1], [-1, 1]].concat([[1, 2.6], [-1, 2.6]]); // pirmos dvi – „Vidutinė“, kitos – tik „Aukšta“
         spots.forEach(([sd, mult], i) => {
@@ -255,6 +260,13 @@
         o.material = m;
       });
     } catch (e) { console.error('lauko grindų offset', e); }
+    // sąmatai: ką nupiešėme (N.Core.site.detailLines skaito p._detailStats)
+    try {
+      const R2 = env.route; let rl = 0; if (R2 && R2.length >= 2) for (let i = 0; i < R2.length - 1; i++) rl += G.dist(R2[i], R2[i + 1]);
+      const st = { rev: p._rev, pots: ((view.detail2 || {}).pots) || view.detail.pots || 0, lamps: view.detail.lamps || 0, routeLen: Math.round(rl) / 100, lampCable: Math.round(rl * 1.15) / 100, kerbs: Math.round(KERB_M * 10) / 10, edgeStrip: Math.round(EDGE_M2 * 10) / 10, edging: Math.round((((view.detail2 || {}).edgingM) || 0) * 10) / 10 };
+      const prev = p._detailStats; p._detailStats = st;
+      if (!prev || prev.rev !== st.rev || prev.lamps !== st.lamps || prev.kerbs !== st.kerbs || prev.edging !== st.edging) { if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p); }
+    } catch (e) { console.error('sklypo detalių statistika', e); }
     applyLevel(view);
     if (view._nightMats) view._nightMats();
   }

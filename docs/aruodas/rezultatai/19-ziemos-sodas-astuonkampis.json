@@ -152,7 +152,7 @@
    "id": "r2",
    "status": "ok",
    "name": "Svetainė",
-   "devCm": 1,
+   "devCm": 2,
    "typeOk": true
   },
   {
@@ -160,7 +160,7 @@
    "id": "r3",
    "status": "ok",
    "name": "Virtuvė",
-   "devCm": 0,
+   "devCm": 2,
    "typeOk": true
   },
   {
@@ -219,7 +219,7 @@
     350,
     0
    ],
-   "devCm": 0,
+   "devCm": 2,
    "want": "opening 200×210/0",
    "got": "opening 200×210/0",
    "typeOk": true,
@@ -233,7 +233,7 @@
     700,
     200
    ],
-   "devCm": 0,
+   "devCm": 2,
    "want": "opening 150×210/0",
    "got": "opening 150×210/0",
    "typeOk": true
@@ -259,7 +259,7 @@
     1100,
     600
    ],
-   "devCm": 0,
+   "devCm": 2,
    "want": "ext-classic 100×210/0",
    "got": "ext-classic 100×210/0",
    "typeOk": true
@@ -351,7 +351,7 @@
     492,
     -342
    ],
-   "devCm": 3,
+   "devCm": 1,
    "want": "single 100×150/85",
    "got": "single 100×150/85",
    "typeOk": true
@@ -364,7 +364,7 @@
     208,
     -342
    ],
-   "devCm": 3,
+   "devCm": 1,
    "want": "single 100×150/85",
    "got": "single 100×150/85",
    "typeOk": true
@@ -377,7 +377,7 @@
     550,
     -200
    ],
-   "devCm": 0,
+   "devCm": 3,
    "want": "single 120×150/85",
    "got": "single 120×150/85",
    "typeOk": true
@@ -390,7 +390,7 @@
     150,
     -200
    ],
-   "devCm": 0,
+   "devCm": 3,
    "want": "single 120×150/85",
    "got": "single 120×150/85",
    "typeOk": true
@@ -403,7 +403,7 @@
     900,
     0
    ],
-   "devCm": 0,
+   "devCm": 2,
    "want": "double 150×150/85",
    "got": "double 150×150/85",
    "typeOk": true
@@ -416,7 +416,7 @@
     1100,
     200
    ],
-   "devCm": 0,
+   "devCm": 2,
    "want": "double 150×150/85",
    "got": "double 150×150/85",
    "typeOk": true
@@ -468,7 +468,7 @@
     1100,
     975
    ],
-   "devCm": 0,
+   "devCm": 2,
    "want": "single 90×140/90",
    "got": "single 90×140/90",
    "typeOk": true
@@ -518,7 +518,8 @@
    "id": "L0",
    "status": "ok",
    "want": "290/30",
-   "got": "290/30"
+   "got": "290/30",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -538,6 +539,16 @@
   "rooms": 9,
   "openings": 20,
   "items": 0,
+  "levels": [
+   {
+    "idx": 0,
+    "height": 290,
+    "dz": 0,
+    "rooms": 9
+   }
+  ],
+  "top": 0,
+  "oddRooms": [],
   "roofs": 2,
   "roof": {
    "type": "hip",
@@ -566,17 +577,17 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rn6ojpgs",
-  "r2": "r6cheklt",
-  "r3": "ra8dk13h",
-  "r4": "rxsm5k26",
-  "r5": "rgbx7ri9",
-  "r6": "rorqba7f",
-  "r7": "r3jz4p9m",
-  "r8": "riagaebb",
-  "r9": "rq1op00b"
+  "r1": "r7wy830w",
+  "r2": "rppj2e1r",
+  "r3": "rnzksp0s",
+  "r4": "rzhnr7tf",
+  "r5": "rmjwqjq0",
+  "r6": "r438kf0t",
+  "r7": "rcaj48lq",
+  "r8": "rcqb7871",
+  "r9": "retf7khk"
  },
- "sec": 172,
- "app": "e7c12d5c",
- "at": "2026-12-23T20:33Z"
+ "sec": 253,
+ "app": "baa43be8",
+ "at": "2026-12-23T21:54Z"
 }

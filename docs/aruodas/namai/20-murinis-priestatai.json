@@ -544,6 +544,22 @@
     [900, 0],
     [900, 800]
    ]
+  },
+  {
+   "id": "o27",
+   "level": 1,
+   "kind": "door",
+   "type": "ext-glass",
+   "x": 450,
+   "y": 0,
+   "w": 160,
+   "h": 230,
+   "sill": 0,
+   "note": "durys į balkoną",
+   "wall": [
+    [0, 0],
+    [900, 0]
+   ]
   }
  ],
  "stairs": [
@@ -995,6 +1011,14 @@
    "y": 400,
    "plotis": 80,
    "aukstis": 80
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 450,
+   "y": 0,
+   "plotis": 160,
+   "aukstis": 230
   }
  ],
  "laiptai": [
@@ -1043,7 +1067,7 @@
  "count": {
   "levels": 3,
   "rooms": 12,
-  "openings": 23,
+  "openings": 24,
   "stairs": 2,
   "roofParts": 3,
   "features": 8

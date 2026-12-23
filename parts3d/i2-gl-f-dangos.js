@@ -49,8 +49,9 @@
   function clear(view) { (view._glDg || []).forEach((o) => { if (o.parent) o.parent.remove(o); if (o.userData.ownGeo && o.geometry) o.geometry.dispose(); }); view._glDg = []; }
   function build(view) {
     clear(view);
-    if (N.GL_DANGOS_OFF || !view.p) return;
-    U.uSeam.value = view.gfxLevel === 'low' ? 0 : 1;
+    // Žema: perdangų nėra (nei siūlių, nei šlapumo) – kitaip lyjant +6 kvietimai (Kokybė, BAIGTA 33); lauke jos vis tiek buvo slepiamos
+    if (N.GL_DANGOS_OFF || !view.p || view.gfxLevel === 'low') return;
+    U.uSeam.value = 1;
     const src = [];
     view.root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.userData && (PARTS.has(o.userData.part) || (U.uWet.value > 0 && WETP.has(o.userData.part))) && !o.userData.glL && o.visible) { const m = Array.isArray(o.material) ? null : o.material; if (m && m.map && m.isMeshStandardMaterial && o.geometry && o.geometry.attributes.uv) src.push(o); } });
     src.forEach((o) => {
@@ -69,9 +70,9 @@
     }
     view._glDgInfo = { overlays: src.length };
   }
-  P.rebuild = function (...a) { const r = _rebuild.apply(this, a); try { this._glDg = []; build(this); } catch (e) { console.error('GRAFIKA-L dangos', e); } return r; };
+  P.rebuild = function (...a) { const r = _rebuild.apply(this, a); try { this._glDg = []; this._glDgLv = this.gfxLevel; build(this); } catch (e) { console.error('GRAFIKA-L dangos', e); } return r; };
   const al0 = P._applyLevel;
-  if (al0) P._applyLevel = function () { const r = al0.apply(this, arguments); try { U.uSeam.value = this.gfxLevel === 'low' ? 0 : 1; } catch (e) { /* */ } return r; };
+  if (al0) P._applyLevel = function () { const prev = this._glDgLv, r = al0.apply(this, arguments); try { if (this.root && this.p && prev !== this.gfxLevel) { this._glDgLv = this.gfxLevel; build(this); } } catch (e) { /* */ } return r; };
   N.GL = N.GL || { hooks: [] };
   N.GL.hooks = N.GL.hooks || [];
   N.GL.hooks.push((view, now) => { U.uT.value = now / 1000; const su = view.sky && view.sky.material && view.sky.material.uniforms; if (su && su.hor) { U.uSkyH.value.copy(su.hor.value); U.uSkyT.value.copy(su.top.value); } });

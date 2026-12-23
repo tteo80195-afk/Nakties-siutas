@@ -4,6 +4,7 @@ const L = require('./kokybe/lib.js');
 const R = L.checker('apdaila-sienos-3d');
 (async () => {
   const A = await L.open({ viewport: { width: 900, height: 560 } });
+  await L.openTpl(A.pg, 'dviaukstis-180');
   const o = await A.pg.evaluate(async () => {
     const hex = N._pbrSpec(N.MAT['tile-black-hex']), metro = N._pbrSpec(N.MAT['tile-sage-metro']), big = N._pbrSpec(N.MAT['tile-white-big']);
     const x = N._matOf(N.MAT['tile-black-hex'], { overlay: true }); const y = N._matOf(N.MAT['fb-sienos-lankstus-akmuo-1']);
@@ -21,6 +22,15 @@ const R = L.checker('apdaila-sienos-3d');
   R.chk(o.metro[0] === 'bricks' && o.metro[1] <= 0.25 && o.metro[2], '„metro“ plytelės – glazūruotos (šiurkštumas ≤ 0,25)', 'APDAILA', o.metro);
   R.chk(o.stone[1] > 60 && o.stoneNormal, 'akmens lukštas: raštas su kontrastu ir normalė', 'APDAILA', o.stone);
   R.chk(o.techFlag && !o.inList && o.stillThere && o.fableInList, 'senieji epoksidai – techniniai: paslėpti sąraše, N.MAT lieka, nauji matomi', 'APDAILA', o);
+  const j = await A.pg.evaluate(() => {
+    const id = N.MatPicker.jointId('tile-white-big', '#2d2e30'), ok = N.MatPicker.ensureId(id), m = N.MAT[id], base = N.MAT['tile-white-big'];
+    const p = N.App.p, r = p.rooms.find((q) => q.type === 'bath' && q.level === 1), t0 = N.Core.derive(p).cost.total, old = r.tile;
+    r.tile = { mat: id, h: 'full' }; p._rev = (p._rev || 0) + 1; const t1 = N.Core.derive(p).cost.total; r.tile = old; p._rev++;
+    const sp = N._pbrSpec(N.MAT['fa-sm-120x120-1']), sp2 = N._pbrSpec(base);
+    return { id, ok: !!ok, joint: m && m.joint, price: m && m.price === base.price, delta: Math.abs(t1 - t0), grout120: sp.groutMM, grout60: sp2.groutMM, panel: !!N.MAT['fb-sienos-vandens-plokstes-1'], water: N.apWetGlass && !!N.apWetGlass().userData.apWetGlass };
+  });
+  R.chk(j.ok && j.joint === '#2d2e30' && j.price, 'siūlių spalva: id „plytelė^rrggbb“, ta pati plytelė ir kainos kodas', 'APDAILA', j);
+  R.chk(j.grout120 <= 1.5 && j.grout60 <= 3 && j.panel && j.water, 'didelio formato siūlė ≤ 1,5 mm, vandens plokštės ir šlapias stiklas yra', 'APDAILA', j);
   R.chk(!A.log.err.length, 'be konsolės klaidų', 'APDAILA', A.log.err.slice(0, 2));
   await A.close();
   R.summary();

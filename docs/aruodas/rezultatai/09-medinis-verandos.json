@@ -597,6 +597,29 @@
   "rooms": 8,
   "openings": 19,
   "items": 1,
+  "levels": [
+   {
+    "idx": 0,
+    "height": 250,
+    "dz": 0,
+    "rooms": 7
+   },
+   {
+    "idx": 1,
+    "height": 230,
+    "dz": 0,
+    "rooms": 1
+   }
+  ],
+  "top": 1,
+  "oddRooms": [
+   {
+    "level": 1,
+    "type": "attic",
+    "name": "Pastogė (neįrengta)",
+    "n": 4
+   }
+  ],
   "roofs": 2,
   "roof": {
    "type": "gable",
@@ -626,16 +649,16 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "ryuij86t",
-  "r2": "rkle148k",
-  "r3": "rmraidi1",
-  "r4": "rwlberdq",
-  "r5": "rjio85oz",
-  "r6": "r2ag4eth",
-  "r8": "rgynhi1u",
-  "r7": "rgm1sbsr"
+  "r1": "rq4pmt8v",
+  "r2": "r09g73wg",
+  "r3": "r63ngzk6",
+  "r4": "rhhqn7g3",
+  "r5": "rwley57c",
+  "r6": "roiyprz7",
+  "r8": "ru9azdlt",
+  "r7": "ri0h8c1p"
  },
- "sec": 190,
- "app": "e7c12d5c",
- "at": "2026-12-23T20:18Z"
+ "sec": 283,
+ "app": "baa43be8",
+ "at": "2026-12-23T21:47Z"
 }

@@ -9,7 +9,7 @@ const R = L.checker('kokybe-garazas');
   const A = await L.open();
   const ids = await A.pg.evaluate(() => N.TEMPLATES.concat(N.TplPlus.all()).filter((t) => { try { const p = t._p || (t._p = N.normalize(t.build())); return p.rooms.some((r) => r.type === 'garage' && r.level === 0); } catch (e) { return false; } }).map((t) => t.id));
   const list = L.VISI ? ids : ids.filter((_, i) => i % Math.max(1, Math.ceil(ids.length / 12)) === 0);
-  const bad = { floor: [], door: [], none: [] }; let n = 0;
+  const bad = { floor: [], door: [], none: [], vis: [] }; let n = 0;
   for (const id of list) {
     await L.openTpl(A.pg, id);
     const r = await A.pg.evaluate(() => {
@@ -27,17 +27,23 @@ const R = L.checker('kokybe-garazas');
       const m = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along]; let nrm = [-u[1], u[0]]; if (G.inPoly([m[0] + nrm[0] * 40, m[1] + nrm[1] * 40], g.pts)) nrm = [-nrm[0], -nrm[1]];
       const out = [m[0] + nrm[0] * (w.t / 2 + 80), m[1] + nrm[1] * (w.t / 2 + 80)], gy = hitY(out[0], out[1]);
       const box = new T.Box3(); let any = false; v.root.traverse((o) => { const pk = o.userData && o.userData.pick; if (pk && pk.kind === 'opening' && pk.id === gd.id) { box.union(new T.Box3().setFromObject(o)); any = true; } });
-      return { fy, gy, dy: any ? box.min.y : null };
+      /* K5 (kritikas 1): matomumas, ne dėžė – spindulys iš lauko 5 cm virš žemės (3 vietos vartų plotyje) pirma turi pataikyti į vartus, ne į cokolį */
+      const objs2 = []; v.root.traverse((o) => { if (o.isMesh && vis(o) && !/landscape|furniture|ground/.test(o.userData.stage || '')) objs2.push(o); });
+      const gateOf = (o) => { for (let q = o; q; q = q.parent) { const pk = q.userData && q.userData.pick; if (pk && pk.kind === 'opening' && pk.id === gd.id) return true; } return false; };
+      const seen = []; for (const f of [-0.35, 0, 0.35]) { const s0 = [out[0] + u[0] * f * gd.w, out[1] + u[1] * f * gd.w]; rc.set(new T.Vector3(s0[0] / 100, (gy == null ? 0 : gy) + 0.05, s0[1] / 100), new T.Vector3(-nrm[0], 0, -nrm[1])); rc.far = 3; const h = rc.intersectObjects(objs2, false).find((q) => !(q.object.material && q.object.material.transparent && q.object.material.opacity < 0.3)); seen.push(h ? (gateOf(h.object) ? 'vartai' : ((h.object.userData.stage || '') + '/' + (h.object.userData.part || '?'))) : 'nieko'); }
+      return { fy, gy, dy: any ? box.min.y : null, seen };
     });
     n++;
     if (r.none) { bad.none.push(`${id}: ${r.none}`); continue; }
     const df = r.fy != null && r.gy != null ? Math.round((r.fy - r.gy) * 100) : null, dd = r.dy != null && r.gy != null ? Math.round((r.dy - r.gy) * 100) : null;
     if (df == null || Math.abs(df) > 5) bad.floor.push(`${id}: ${df} cm`);
     if (dd == null || Math.abs(dd) > 5) bad.door.push(`${id}: ${dd} cm`);
+    if (!r.seen || r.seen.some((x) => x !== 'vartai')) bad.vis.push(`${id}: 5 cm virš žemės matosi ${r.seen ? r.seen.join(', ') : '?'}`);
   }
   console.log(`šablonų su garažu ${ids.length}, tikrinta ${n}`);
   R.chk(!bad.floor.length, `garažo grindys žemės lygyje (±5 cm): blogai ${bad.floor.length} / ${n}`, 'P', bad.floor.slice(0, 8).join(', '));
   R.chk(!bad.door.length, `garažo vartai iki žemės (±5 cm): blogai ${bad.door.length} / ${n}`, 'P', bad.door.slice(0, 8).join(', '));
+  R.chk(!bad.vis.length, `(K5) garažo vartai matomi iki žemės (spindulys iš lauko 5 cm virš žemės pirma pataiko į vartus): blogai ${bad.vis.length} / ${n}`, 'P', bad.vis.slice(0, 6).join(' | '));
   R.chk(!bad.none.length, `garažas turi vartus: be vartų ${bad.none.length} / ${n}`, 'P', bad.none.slice(0, 5).join(', '));
   console.log(`${Math.round((Date.now() - t0) / 1000)} s`);
   R.summary();

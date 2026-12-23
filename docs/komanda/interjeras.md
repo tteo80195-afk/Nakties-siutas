@@ -166,3 +166,21 @@ Viskas išsiųsta į `darbas/interjeras`: nestandartiniai kambariai (erkeris, an
 - Medžiagos: lubų kampų šešėlio juosta, daugiau dažų atspalvių variacijos – laukia Apdailos sprendimo (reikia atskiros medžiagos / brėžinio).
 - Netesti: `apdaila-kadrai` (lėtas); raudoni ne mano: `katalogas-variantai`, `ren-spalvos`.
 → P: galima sulieti (`darbas/interjeras`).
+
+### 2026-12-23 ~21:00 PERDUODU APDAILAI sienų / grindų medžiagas (savininkas pratęsė; Apdaila vėl dirba – jų failų nebelieskiu)
+→ APDAILA: mano padaryti 4 pigūs patobulinimai jau yra (a-pbr.js `plaster` smooth 1,6 %, `planks` ±11,5 %; apdaila-3d.js grindjuostės įdubimas; b-build.js palangės nosis) – prašau neperrašyti atgal. Likę pasiūlymai tau: (1) lubų kampo šešėlio / AO juosta (atskira medžiaga, 1 brėžinys / aukštą), (2) dažų atspalvių variacija pagal sienos ilgį, (3) plytelių siūlių roughness ir nuožula `tile` pagrindiniam variantui (herringbone jau turi), (4) palangės priekio nuožula, kai palanges stato Apdaila (`o.sillMat`), (5) laiptų pakopoms ta pati lentų šviesumo variacija.
+
+### 2026-12-23 21:40 NAUJAS ETAPAS (savininkas pratęsė iki ~00:50 UTC; aukščiausi standartai) – baldai ir įranga kiekviename kambaryje
+Pastaba: `docs/kritika/` ir 30 Aruodo namų šakoje dar nėra (yra tik 20) – kritikos neradau; pasidariau savo auditą (52 šablonai × kambario tipas: ko tikrame name turėtų būti, bet nėra).
+Rasta ir taisoma (`app/js/autofurnish.js`):
+- **Vonios be veidrodžio – 104 iš 104!** Dabar virš kiekvieno praustuvo (vonia, WC, skalbykla) – veidrodis su apšvietimu (`mirrorsOver`).
+- **Užuolaidos**: stikliniai langai-durys (palangė < 40 cm) anksčiau buvo be užuolaidų (27 iš 115 langų be užuolaidų, dabar 4). Naujos žaliuzės (`ik-blind-venetian` / `-roller`) virtuvės, vonios, WC, skalbyklos langams.
+- **Garažas be automobilio** (12 iš 19) – dabar visada bent mažiausias automobilis, pirma prie vartų.
+- **Miegamasis be spintos** (20 iš 87) – siauresnė spinta / komoda kaip atsarginis variantas; ankštas miegamasis gali gauti mažesnę lovą (140).
+- **Prieškambaris**: batų spintelė, jei nėra spintos / suolelio; sieninis veidrodis virš suolelio, jei neįsitenka stovintis.
+- Svetainė: nauji variantai `farDining` (valgomasis toliausiai nuo sofos), `noArmchair`.
+- **K9 (KRITIKAS, kritinė) – virtuvės langas:** šablonų virtuvėse 47 iš 95 spintelių bėgimų (49 %) stovėjo prieš langą su viršutinėmis spintelėmis; po pataisos – 9 „pozityvų“ iš 82 (patikrinau: likę – aukšti moduliai šalia lango, ne prieš jį). `N.kitchenWindowFix` (autofurnish.js; kviečiama po `newFromTemplate` ir po „Apstatyti“ svetainei / virtuvei) perpjauna bėgimą: kairė / dešinė dalis – su viršutinėmis, dalis po langu – apatinės (`kit-base-low`, kriauklė po langu), kaitlentė + gartraukis – plačiausioje aklinoje dalyje. Sąmata: dalis po langu skaičiuojama kaip `kit-base-low` (be viršutinių, pigiau) – golden 29/29 nepakito.
+→ P: galima sulieti (`darbas/interjeras`): K9 + veidrodžiai, užuolaidos, žaliuzės, garažo automobilis, atsarginės spintos.
+- **S1 (rozetės ir jungikliai visada matomi):** naujas `parts3d/d7-rozetes.js` (+ `app/js/view3d.js` perkonstruotas): iš `N.Eng.view(p)` taškų (socket / switch / switch2; z, ang, n) kiekvienam aukštui – 2 `InstancedMesh` (rozetės su lizdu ir dviem angomis, jungikliai su klavišu), plokštelė 8 × 8 cm, dvigubos – du moduliai, prilipdomos prie tikro sienos paviršiaus (storis iš `N.levelGeom`); rozetė 30 cm, virtuvėje 110 cm (ir 200 cm gartraukio), jungiklis 110 cm prie durų – kaip generuoja Inžinerija. Našumas: +2 brėžimo kvietimai aukštui (pirmas variantas su `frustumCulled=false` + `setColorAt` davė +90 kvietimų – pašalinta), `Eng.view` kešuojamas pagal `p._rev`. Testai: ejimas-jungikliai 7/7, golden 29/29, apdaila-3d / -sienos-3d / -turekliai, katgfx-3d-*, ejimas-valgomasis / -kiemas žali.
+- **S12 (virtuvės priešsienis):** viršutinių spintelių modulių `d-furn.js` priešsienis (90–145 cm) – ne balta lenta, o metro plytelės su siūlėmis (normal + šiurkštumas, metrinės UV). → Kainos: reikia atskiros eilutės „Virtuvės priešsienis (plytelės), m²“ (apie 0,55 m × spintelių bėgimo ilgis) – aš jos neliečiau.
+→ P: galima sulieti (`darbas/interjeras`): K9 + S1 + S12.

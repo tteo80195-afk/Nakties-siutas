@@ -2,7 +2,7 @@
  "id": "16-miesto-3a",
  "name": "Trijų aukštų miesto namas tarp kaimynų: 5,4 × 12 m, stogo terasa, iškištas erkeris 2–3 a.",
  "type": "vidurinis blokuotas 3 aukštų",
- "clicks": 135,
+ "clicks": 137,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -134,11 +134,13 @@
   "128. Aukštas 2",
   "129. Pažymėti bendrą sieną",
   "130. Zona: Išorė",
-  "131. Architektūra (erkeris, balkonas…)",
-  "132. bay: pusė N",
-  "133. bay: Pridėti",
-  "134. Esc (uždaryti langą „Architektūra“ – pridėjus jis lieka atidarytas)",
-  "135. Zona: Planas"
+  "131. Zona: Planas (atnaujinti vaizdą)",
+  "132. Zona: Išorė",
+  "133. Architektūra (erkeris, balkonas…)",
+  "134. bay: pusė N",
+  "135. bay: Pridėti",
+  "136. Esc (uždaryti langą „Architektūra“ – pridėjus jis lieka atidarytas)",
+  "137. Zona: Planas"
  ],
  "items": [
   {
@@ -563,6 +565,28 @@
   "rooms": 12,
   "openings": 17,
   "items": 2,
+  "levels": [
+   {
+    "idx": 0,
+    "height": 270,
+    "dz": 0,
+    "rooms": 5
+   },
+   {
+    "idx": 1,
+    "height": 280,
+    "dz": 0,
+    "rooms": 3
+   },
+   {
+    "idx": 2,
+    "height": 270,
+    "dz": 0,
+    "rooms": 4
+   }
+  ],
+  "top": 2,
+  "oddRooms": [],
   "roofs": 1,
   "roof": {
    "type": "terrace",
@@ -583,20 +607,20 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rnptl5mv",
-  "r2": "rv7j3gx0",
-  "r3": "r6nvp9ob",
-  "r4": "rva2ug5k",
-  "r5": "ro3y1g0s",
-  "r6": "rdgq34au",
-  "r7": "rof7uj9l",
-  "r8": "rf3e5xxu",
-  "r9": "rq38deyg",
-  "r10": "rvjjotyo",
-  "r11": "ruray9ny",
-  "r12": "rab0z72m"
+  "r1": "rnrp7adr",
+  "r2": "r76ihlpd",
+  "r3": "rmp5wj4i",
+  "r4": "r7d3zcro",
+  "r5": "rhp3sr3q",
+  "r6": "ro7w9xb6",
+  "r7": "rakmvc2f",
+  "r8": "rxbj4k52",
+  "r9": "r76hlcc5",
+  "r10": "rev2ev6d",
+  "r11": "remcia92",
+  "r12": "rjyjp0in"
  },
- "sec": 172,
- "app": "e7c12d5c",
- "at": "2026-12-23T20:35Z"
+ "sec": 285,
+ "app": "baa43be8",
+ "at": "2026-12-23T21:52Z"
 }

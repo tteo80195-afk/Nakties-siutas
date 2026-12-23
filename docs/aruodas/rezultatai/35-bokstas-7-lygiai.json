@@ -1,0 +1,609 @@
+{
+ "id": "35-bokstas-7-lygiai",
+ "name": "Vandens bokštas, perdarytas į namą: 2 rūsio lygiai ir 5 aukštai po vieną 6 × 6 m kambarį, viršutinio lubos 5 m",
+ "type": "7 lygiai, du rūsiai, 5 m lubos",
+ "clicks": 149,
+ "log": [
+  "1. Pradžia: Tuščias lapas",
+  "2. Apkeisti 2D ir 3D (planas – didelis)",
+  "3. Esc (nieko nepažymėta – aukšto skydelis)",
+  "4. Lubų aukštis, cm = 300",
+  "5. Įrankis: room",
+  "6. Kambarys „Holas-virtuvė“ tempiant",
+  "7. Tipas skydelyje: hall",
+  "8. + aukštas (2 a.)",
+  "9. Dialogas: Prisiminti pasirinkimą (kitą kartą neklausti)",
+  "10. Dialogas: Pradėti tuščią",
+  "11. Esc (nieko nepažymėta – aukšto skydelis)",
+  "12. Lubų aukštis, cm = 280",
+  "13. Įrankis: room",
+  "14. Kambarys „Svetainė“ tempiant",
+  "15. + aukštas (3 a.)",
+  "16. Esc (nieko nepažymėta – aukšto skydelis)",
+  "17. Lubų aukštis, cm = 280",
+  "18. Įrankis: room",
+  "19. Kambarys „Miegamasis“ tempiant",
+  "20. Tipas skydelyje: bedroom",
+  "21. + aukštas (4 a.)",
+  "22. + aukštas (5 a.)",
+  "23. + rūsys (-1)",
+  "24. Dialogas: Pradėti tuščią",
+  "25. Esc (nieko nepažymėta – aukšto skydelis)",
+  "26. Lubų aukštis, cm = 240",
+  "27. Įrankis: room",
+  "28. Kambarys „Rūsys-katilinė“ tempiant",
+  "29. + rūsys (-2)",
+  "30. Esc (nieko nepažymėta – aukšto skydelis)",
+  "31. Lubų aukštis, cm = 230",
+  "32. Įrankis: room",
+  "33. Kambarys „Apatinis rūsys“ tempiant",
+  "34. Tipas skydelyje: storage",
+  "35. Esc (baigti braižyti)",
+  "36. Aukštas 0",
+  "37. Įrankis: door",
+  "38. Durų tipas: ext-classic",
+  "39. Savas plotis, cm = 100",
+  "40. Durys o1 sienoje",
+  "41. Įrankis: window",
+  "42. Lango tipas (ruošinys): arch",
+  "43. Savas plotis, cm = 120",
+  "44. Savas aukštis, cm = 150",
+  "45. Sava palangė, cm = 85",
+  "46. Langas o2 sienoje",
+  "47. Esc (žymėjimo įrankis)",
+  "48. Lango tipas skydelyje: double",
+  "49. Įrankis: window",
+  "50. Lango tipas (ruošinys): arch",
+  "51. Savas plotis, cm = 120",
+  "52. Savas aukštis, cm = 150",
+  "53. Sava palangė, cm = 85",
+  "54. Langas o3 sienoje",
+  "55. Esc (žymėjimo įrankis)",
+  "56. Lango tipas skydelyje: double",
+  "57. Įrankis: window",
+  "58. Lango tipas (ruošinys): arch",
+  "59. Savas plotis, cm = 120",
+  "60. Savas aukštis, cm = 150",
+  "61. Sava palangė, cm = 85",
+  "62. Langas o4 sienoje",
+  "63. Esc (žymėjimo įrankis)",
+  "64. Lango tipas skydelyje: double",
+  "65. Aukštas 1",
+  "66. Įrankis: window",
+  "67. Lango tipas (ruošinys): arch",
+  "68. Savas plotis, cm = 120",
+  "69. Savas aukštis, cm = 150",
+  "70. Sava palangė, cm = 85",
+  "71. Langas o5 sienoje",
+  "72. Esc (žymėjimo įrankis)",
+  "73. Lango tipas skydelyje: double",
+  "74. Įrankis: window",
+  "75. Lango tipas (ruošinys): arch",
+  "76. Savas plotis, cm = 120",
+  "77. Savas aukštis, cm = 150",
+  "78. Sava palangė, cm = 85",
+  "79. Langas o6 sienoje",
+  "80. Esc (žymėjimo įrankis)",
+  "81. Lango tipas skydelyje: double",
+  "82. Įrankis: window",
+  "83. Lango tipas (ruošinys): arch",
+  "84. Savas plotis, cm = 120",
+  "85. Savas aukštis, cm = 150",
+  "86. Sava palangė, cm = 85",
+  "87. Langas o7 sienoje",
+  "88. Esc (žymėjimo įrankis)",
+  "89. Lango tipas skydelyje: double",
+  "90. Aukštas 2",
+  "91. Įrankis: window",
+  "92. Lango tipas (ruošinys): arch",
+  "93. Savas plotis, cm = 120",
+  "94. Savas aukštis, cm = 150",
+  "95. Sava palangė, cm = 85",
+  "96. Langas o8 sienoje",
+  "97. Esc (žymėjimo įrankis)",
+  "98. Lango tipas skydelyje: double",
+  "99. Įrankis: window",
+  "100. Lango tipas (ruošinys): arch",
+  "101. Savas plotis, cm = 120",
+  "102. Savas aukštis, cm = 150",
+  "103. Sava palangė, cm = 85",
+  "104. Langas o9 sienoje",
+  "105. Esc (žymėjimo įrankis)",
+  "106. Lango tipas skydelyje: double",
+  "107. Įrankis: window",
+  "108. Lango tipas (ruošinys): arch",
+  "109. Savas plotis, cm = 120",
+  "110. Savas aukštis, cm = 150",
+  "111. Sava palangė, cm = 85",
+  "112. Langas o10 sienoje",
+  "113. Esc (žymėjimo įrankis)",
+  "114. Lango tipas skydelyje: double",
+  "115. Esc",
+  "116. Aukštas -2",
+  "117. Įrankis: Laiptai",
+  "118. Laiptų tipas: stairs-spiral",
+  "119. Padėti laiptus",
+  "120. Laiptų centras X; Y, cm = 780; 680",
+  "121. Esc",
+  "122. Aukštas -1",
+  "123. Įrankis: Laiptai",
+  "124. Laiptų tipas: stairs-spiral",
+  "125. Padėti laiptus",
+  "126. Laiptų centras X; Y, cm = 780; 680",
+  "127. Esc",
+  "128. Aukštas 0",
+  "129. Įrankis: Laiptai",
+  "130. Laiptų tipas: stairs-spiral",
+  "131. Padėti laiptus",
+  "132. Laiptų centras X; Y, cm = 780; 680",
+  "133. Esc",
+  "134. Aukštas 1",
+  "135. Įrankis: Laiptai",
+  "136. Laiptų tipas: stairs-spiral",
+  "137. Padėti laiptus",
+  "138. Laiptų centras X; Y, cm = 780; 680",
+  "139. Esc",
+  "140. Aukštas 2",
+  "141. Įrankis: Laiptai",
+  "142. Laiptų tipas: stairs-spiral",
+  "143. Padėti laiptus",
+  "144. Zona: Išorė",
+  "145. Skirtukas: Stogas",
+  "146. Stogo tipas: hip",
+  "147. Nuolydis, ° = 30",
+  "148. Karnizas, cm = 80",
+  "149. Zona: Planas"
+ ],
+ "items": [
+  {
+   "kind": "room",
+   "id": "r3",
+   "status": "ok",
+   "name": "Holas-virtuvė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r4",
+   "status": "ok",
+   "name": "Svetainė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r5",
+   "status": "ok",
+   "name": "Miegamasis",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r6",
+   "status": "neimanoma",
+   "name": "Kabinetas",
+   "why": "aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kind": "window",
+   "id": "o11",
+   "status": "neimanoma",
+   "at": [
+    300,
+    0
+   ],
+   "why": "aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kind": "window",
+   "id": "o12",
+   "status": "neimanoma",
+   "at": [
+    0,
+    300
+   ],
+   "why": "aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kind": "window",
+   "id": "o13",
+   "status": "neimanoma",
+   "at": [
+    600,
+    300
+   ],
+   "why": "aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kind": "stairs",
+   "id": "s6",
+   "status": "neimanoma",
+   "cat": "stairs-spiral",
+   "why": "aukšto 4 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kind": "room",
+   "id": "r7",
+   "status": "neimanoma",
+   "name": "Apžvalgos kambarys",
+   "why": "aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kind": "window",
+   "id": "o14",
+   "status": "neimanoma",
+   "at": [
+    300,
+    0
+   ],
+   "why": "aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kind": "window",
+   "id": "o15",
+   "status": "neimanoma",
+   "at": [
+    0,
+    300
+   ],
+   "why": "aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kind": "window",
+   "id": "o16",
+   "status": "neimanoma",
+   "at": [
+    600,
+    300
+   ],
+   "why": "aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kind": "window",
+   "id": "o17",
+   "status": "neimanoma",
+   "at": [
+    300,
+    600
+   ],
+   "why": "aukšto 5 a. sukurti negalima – programos aukštų ribos {\"min\":-2,\"max\":2} (daugiausia 3 antžeminiai aukštai ir 2 rūsiai)"
+  },
+  {
+   "kind": "room",
+   "id": "r2",
+   "status": "ok",
+   "name": "Rūsys-katilinė",
+   "devCm": 0,
+   "typeOk": true,
+   "note": "Rūsys pasiekiamas tik laiptais – laiptai pridėti automatiškai (galite juos perkelti).Gerai"
+  },
+  {
+   "kind": "room",
+   "id": "r1",
+   "status": "ok",
+   "name": "Apatinis rūsys",
+   "devCm": 0,
+   "typeOk": true,
+   "note": "Rūsys −2 pasiekiamas tik laiptais – laiptai pridėti automatiškai (galite juos perkelti).Gerai"
+  },
+  {
+   "kind": "door",
+   "id": "o1",
+   "status": "ok",
+   "at": [
+    300,
+    600
+   ],
+   "devCm": 0,
+   "want": "ext-classic 100×210/0",
+   "got": "ext-classic 100×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o2",
+   "status": "ok",
+   "at": [
+    300,
+    0
+   ],
+   "devCm": 0,
+   "want": "double 120×150/85",
+   "got": "double 120×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o3",
+   "status": "ok",
+   "at": [
+    0,
+    300
+   ],
+   "devCm": 0,
+   "want": "double 120×150/85",
+   "got": "double 120×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o4",
+   "status": "ok",
+   "at": [
+    600,
+    300
+   ],
+   "devCm": 0,
+   "want": "double 120×150/85",
+   "got": "double 120×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o5",
+   "status": "ok",
+   "at": [
+    300,
+    0
+   ],
+   "devCm": 0,
+   "want": "double 120×150/85",
+   "got": "double 120×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o6",
+   "status": "ok",
+   "at": [
+    0,
+    300
+   ],
+   "devCm": 0,
+   "want": "double 120×150/85",
+   "got": "double 120×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o7",
+   "status": "ok",
+   "at": [
+    600,
+    300
+   ],
+   "devCm": 0,
+   "want": "double 120×150/85",
+   "got": "double 120×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o8",
+   "status": "ok",
+   "at": [
+    300,
+    0
+   ],
+   "devCm": 0,
+   "want": "double 120×150/85",
+   "got": "double 120×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o9",
+   "status": "ok",
+   "at": [
+    0,
+    300
+   ],
+   "devCm": 0,
+   "want": "double 120×150/85",
+   "got": "double 120×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o10",
+   "status": "ok",
+   "at": [
+    600,
+    300
+   ],
+   "devCm": 0,
+   "want": "double 120×150/85",
+   "got": "double 120×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "stairs",
+   "id": "s1",
+   "status": "ok",
+   "cat": "stairs-spiral",
+   "got": "stairs-spiral 170×170 rot 0",
+   "want": "170×170 rot 0",
+   "devCm": 0,
+   "rotOk": true,
+   "note": "Rūsys −2 pasiekiamas tik laiptais – laiptai pridėti automatiškai (galite juos perkelti).Gerai"
+  },
+  {
+   "kind": "stairs",
+   "id": "s2",
+   "status": "ok",
+   "cat": "stairs-spiral",
+   "got": "stairs-spiral 170×170 rot 0",
+   "want": "170×170 rot 0",
+   "devCm": 0,
+   "rotOk": true,
+   "note": "Rūsys −2 pasiekiamas tik laiptais – laiptai pridėti automatiškai (galite juos perkelti).Gerai"
+  },
+  {
+   "kind": "stairs",
+   "id": "s3",
+   "status": "ok",
+   "cat": "stairs-spiral",
+   "got": "stairs-spiral 170×170 rot 0",
+   "want": "170×170 rot 0",
+   "devCm": 0,
+   "rotOk": true,
+   "note": "Rūsys −2 pasiekiamas tik laiptais – laiptai pridėti automatiškai (galite juos perkelti).Gerai"
+  },
+  {
+   "kind": "stairs",
+   "id": "s4",
+   "status": "ok",
+   "cat": "stairs-spiral",
+   "got": "stairs-spiral 170×170 rot 0",
+   "want": "170×170 rot 0",
+   "devCm": 0,
+   "rotOk": true,
+   "note": "Rūsys −2 pasiekiamas tik laiptais – laiptai pridėti automatiškai (galite juos perkelti).Gerai"
+  },
+  {
+   "kind": "stairs",
+   "id": "s5",
+   "status": "neimanoma",
+   "cat": "stairs-spiral",
+   "why": "laiptai nepadėti: „Sraigtiniai laiptai“ nepadėti – virš „3 aukštas“ nėra aukšto, laiptai vestų į niekur.Pridėti aukštą"
+  },
+  {
+   "kind": "roof",
+   "id": "main",
+   "status": "ok",
+   "want": "hip 30° karnizas 80 kraigas -",
+   "got": "hip 30° karnizas 80 kraigas -"
+  },
+  {
+   "kind": "level",
+   "id": "L-2",
+   "status": "ok",
+   "want": "230/30",
+   "got": "230/30",
+   "devCm": 0
+  },
+  {
+   "kind": "level",
+   "id": "L-1",
+   "status": "ok",
+   "want": "240/30",
+   "got": "240/30",
+   "devCm": 0
+  },
+  {
+   "kind": "level",
+   "id": "L0",
+   "status": "ok",
+   "want": "300/30",
+   "got": "300/30",
+   "devCm": 0
+  },
+  {
+   "kind": "level",
+   "id": "L1",
+   "status": "ok",
+   "want": "280/30",
+   "got": "280/30",
+   "devCm": 0
+  },
+  {
+   "kind": "level",
+   "id": "L2",
+   "status": "ok",
+   "want": "280/30",
+   "got": "280/30",
+   "devCm": 0
+  },
+  {
+   "kind": "level",
+   "id": "L3",
+   "status": "neimanoma",
+   "want": "280/30",
+   "got": ""
+  },
+  {
+   "kind": "level",
+   "id": "L4",
+   "status": "neimanoma",
+   "want": "500/30",
+   "got": ""
+  }
+ ],
+ "errors": [
+  "aukštas 3: nėra valdiklio [data-lv=\"3\"] (Aukštas 3)",
+  "aukštas 4: nėra valdiklio [data-lv=\"4\"] (Aukštas 4)"
+ ],
+ "console": [],
+ "offset": [
+  300,
+  200
+ ],
+ "site": {
+  "x": -900,
+  "y": -700,
+  "w": 3000,
+  "d": 2400
+ },
+ "scale": 0.41545454545454547,
+ "exposed": [],
+ "project": {
+  "rooms": 5,
+  "openings": 10,
+  "items": 6,
+  "levels": [
+   {
+    "idx": -2,
+    "height": 230,
+    "dz": 0,
+    "rooms": 1
+   },
+   {
+    "idx": -1,
+    "height": 240,
+    "dz": 0,
+    "rooms": 1
+   },
+   {
+    "idx": 0,
+    "height": 300,
+    "dz": 0,
+    "rooms": 1
+   },
+   {
+    "idx": 1,
+    "height": 280,
+    "dz": 0,
+    "rooms": 1
+   },
+   {
+    "idx": 2,
+    "height": 280,
+    "dz": 0,
+    "rooms": 1
+   }
+  ],
+  "top": 2,
+  "oddRooms": [],
+  "roofs": 0,
+  "roof": {
+   "type": "hip",
+   "pitch": 30,
+   "overhang": 80,
+   "exposed": "flat"
+  },
+  "roofParts": [],
+  "apsaugos": []
+ },
+ "idMap": {
+  "r3": "rfxn2lxq",
+  "r4": "rgj79rhm",
+  "r5": "rxfpsieh",
+  "r2": "rm755g85",
+  "r1": "r15b1gke"
+ },
+ "sec": 198,
+ "app": "baa43be8",
+ "at": "2026-12-23T22:13Z"
+}

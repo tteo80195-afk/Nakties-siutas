@@ -313,14 +313,16 @@
    "id": "L0",
    "status": "ok",
    "want": "250/25",
-   "got": "250/25"
+   "got": "250/25",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "230/25",
-   "got": "230/25"
+   "got": "230/25",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -348,6 +350,29 @@
   "rooms": 6,
   "openings": 9,
   "items": 1,
+  "levels": [
+   {
+    "idx": 0,
+    "height": 250,
+    "dz": 0,
+    "rooms": 4
+   },
+   {
+    "idx": 1,
+    "height": 230,
+    "dz": 0,
+    "rooms": 2
+   }
+  ],
+  "top": 1,
+  "oddRooms": [
+   {
+    "level": 1,
+    "type": "void",
+    "name": "Tuštuma (antresolė)",
+    "n": 4
+   }
+  ],
   "roofs": 0,
   "roof": {
    "type": "gable",
@@ -359,14 +384,14 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rfjk6trs",
-  "r2": "rho816fs",
-  "r3": "r1uvv4xa",
-  "r4": "rduodugg",
-  "r5": "rzmgnbhy",
-  "r6": "rs3d5i73"
+  "r1": "r99sjo1z",
+  "r2": "rbsmnx70",
+  "r3": "ra9g8966",
+  "r4": "rwwmorvp",
+  "r5": "rmb572k1",
+  "r6": "r5ub6a37"
  },
- "sec": 108,
- "app": "e7c12d5c",
- "at": "2026-12-23T20:37Z"
+ "sec": 149,
+ "app": "baa43be8",
+ "at": "2026-12-23T21:57Z"
 }

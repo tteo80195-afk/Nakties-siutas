@@ -154,6 +154,22 @@
     }
   };
   /** Šablonas (flat, slope, hill, bowl, terraces – su dz ir kryptimi; senieji street, yard, slope10, slope20 – be jų). */
+  /** Šablono pavadinime „… ant šlaito …“ – reljefas pagal pavadinimą (kritika S15): šlaitas leidžiasi į garažo vartų pusę („garažas viršuje“ – atvirkščiai), kitaip – į pietus. Garažo jungtis su įvažiavimu (S10). */
+  wrap(A, 'newFromTemplate', function (orig, id, opt) {
+    const r = orig.call(this, id, opt), p = this.p;
+    try {
+      const t = (N.TEMPLATES || []).find((x) => x.id === id) || (N.TplPlus && N.TplPlus.find(id));
+      if (p && t && /ant šlaito|šlaito (namas|vila)/i.test(t.name || '') && (!site(p).slope || site(p).slope === 'flat')) {
+        let deg = 180; const gd = N.Core.site.garageDoors(p)[0];
+        if (gd) { deg = (Math.atan2(gd.n[0], -gd.n[1]) * 180) / Math.PI; if (/viršuje/i.test(t.name + ' ' + (t.desc || ''))) deg += 180; }
+        deg = ((Math.round(deg / 45) * 45) % 360 + 360) % 360;
+        this.applySlope('slope', { dz: 150, dir: deg });
+        p._rev = (p._rev || 0) + 1;
+      }
+      if (p && N.Core.site.garageLinkApply(p)) this.commit && this.commit();
+    } catch (e) { console.error('šablono reljefas / garažo jungtis', e); }
+    return r;
+  });
   A.applySlope = function (key, opts) {
     const p = this.p, s = site(p), D = N.RELIEF[key];
     s.slope = key; delete s.grid;
@@ -450,12 +466,26 @@
       <div class="row"><button class="btn ghost" data-ydjson="1">Pritaikyti iš JSON</button></div>
       <p class="mu" id="yd-msg">${cur ? 'Kiemas pritaikytas pagal matmenis.' : ''}</p></div>`;
   }
+  /** „Kiemo detalės“ (nuogrinda, pašto dėžutė, konteineriai, vartų įranga, lietaus nuvedimas, šviestuvai, vejos kraštai, tvoros pamatėlis) – p.site.details; 3D + sąmata (core/site.js detailLines). */
+  function detailsPanel(app) {
+    const p = app.p, S = N.Core.site, c = S.detCfg(p), s = p.site || {};
+    const cb = (id, lab, on) => `<label class="f"><input type="checkbox" id="dt-${id}" ${on ? 'checked' : ''}> ${lab}</label>`;
+    return `<div class="det-nums"><h2>Sklypo kiemo detalės</h2><p class="mu">Visa, kas matoma kieme, patenka ir į sąmatą (kiekiai – pagal nupieštą geometriją).</p>
+      <label class="f">Nuogrinda aplink namą<select id="dt-blind"><option value="">Nėra</option><option value="concrete" ${c.blind && c.blind.type === 'concrete' ? 'selected' : ''}>Betoninė juosta</option><option value="gravel" ${c.blind && c.blind.type === 'gravel' ? 'selected' : ''}>Žvyras su geotekstile</option><option value="paving" ${c.blind && c.blind.type === 'paving' ? 'selected' : ''}>Trinkelės</option></select></label>
+      <label class="f">Nuogrindos plotis, cm<input type="number" id="dt-blindw" min="30" max="120" step="5" value="${c.blind ? c.blind.w : 60}"></label>
+      ${cb('mailbox', 'Pašto dėžutė su domofono stulpeliu', c.mailbox)}${cb('gateHW', 'Vartų įranga (fotoelementai, signalinė lempa, kabelis)', c.gateHW)}
+      <label class="f">Šiukšlių konteineriai (0 – nėra)<input type="number" id="dt-bins" min="0" max="4" step="1" value="${+c.bins || 0}"></label>
+      ${cb('rainGround', 'Lietaus nuvedimas: smėlio gaudyklės, vamzdis, sugerties šuliniai', c.rainGround)}${cb('wallLamps', 'Sieniniai šviestuvai prie durų ir stulpelyje', c.wallLamps)}
+      ${cb('edging', 'Vejos kraštai prie terasų, takų ir nuogrindos', c.edging)}${cb('poolTech', 'Baseino techninė dėžė', c.poolTech)}${cb('plinth', 'Tvoros betoninis pamatėlis (TVR-02)', !!s.fencePlinth)}
+      <div class="row"><button class="btn" data-detapply="1">Pritaikyti detales</button></div></div>`;
+  }
+  N.DetailsPanel = detailsPanel;
   N.YardNums = { panel: yardPanel, fromForm: yardSpecFromForm, DEF: YD_DEF };
 
   wrap(A, 'panelExt', function (orig) {
     const t = this.plan.tool;
     if (KINDS[t]) return toolPanel(this, t);
-    return orig.call(this) + sitePanel(this) + fenceProdPanel(this) + yardPanel(this);
+    return orig.call(this) + sitePanel(this) + fenceProdPanel(this) + yardPanel(this) + detailsPanel(this);
   });
   /** Sklypo tvoros gaminys (išorės katalogas, X) – p.site.fenceProduct / fenceGateProduct; kaina – core/site.js (medžiaga + bazinis įrengimas). */
   function fenceProdPanel(app) {
@@ -477,12 +507,19 @@
   wrap(A, 'panelClick', function (orig, e) {
     const b = e.target.closest('button');
     const d = b ? b.dataset : {};
-    const mine = d.ydapply != null || d.ydclear != null || d.ydjson != null || d.sslope != null || d.rdir != null || d.prep != null || d.gstep != null || d.gclear != null || d.sstreet != null || d.srw || d.rwpre || d.rwset || d.epdz;
+    const mine = d.detapply != null || d.ydapply != null || d.ydclear != null || d.ydjson != null || d.sslope != null || d.rdir != null || d.prep != null || d.gstep != null || d.gclear != null || d.sstreet != null || d.srw || d.rwpre || d.rwset || d.epdz;
     if (!mine) return orig.call(this, e);
     const p = this.p;
     if (d.srw) return this.select({ kind: 'roofwin', id: d.srw });
     if (d.rwpre) { this.rwPreset = d.rwpre; this.renderPanel(); this.plan.render(); return; }
     if (this.locked) return this.lockedToast();
+    if (d.detapply != null) {
+      const root = (b && b.closest('.det-nums')) || document, g = (id) => root.querySelector('#dt-' + id), s = site(p), bt = g('blind').value;
+      s.details = { blind: bt ? { type: bt, w: Math.max(30, Math.min(120, +g('blindw').value || 60)) } : false, mailbox: g('mailbox').checked, gateHW: g('gateHW').checked, bins: Math.max(0, Math.min(4, Math.round(+g('bins').value || 0))), rainGround: g('rainGround').checked, wallLamps: g('wallLamps').checked, edging: g('edging').checked, poolTech: g('poolTech').checked };
+      if (!s.details.bins) s.details.bins = 0;
+      if (g('plinth').checked) s.fencePlinth = true; else delete s.fencePlinth;
+      p._rev = (p._rev || 0) + 1; this.toast('Kiemo detalės pritaikytos.'); return this.commit();
+    }
     if (d.ydapply != null || d.ydclear != null || d.ydjson != null) {
       const root = (b && b.closest('.yard-nums')) || document, S = N.Core.site; let rep;
       if (d.ydclear != null) { S.yardClear(p); delete site(p).yard; delete site(p).gate; delete site(p).gateW; delete site(p).wicket; p._rev = (p._rev || 0) + 1; this.toast('Kiemo matmenys išvalyti.'); return this.commit(); }

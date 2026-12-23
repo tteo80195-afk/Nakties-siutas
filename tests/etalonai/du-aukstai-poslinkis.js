@@ -159,7 +159,7 @@ const sd = (k) => `N.Core.Structure.slabsD(p).filter((d) => d.kind === '${k}')`;
 
 const lv = (li) => `A.levels.find((l) => l.li === ${li})`;
 const rm = (id) => `${lv(NET[id].lv)}.rooms.find((r) => r.id === '${id}').net`;
-const stage = (s, ex) => `E.lines.filter((l) => l.stage === '${s}' && l.tag !== 'extras'${ex ? ` && !${ex}.test(l.id)` : ''}).reduce((s, l) => s + l.t, 0)`;
+const stage = (s, ex) => `E.lines.filter((l) => l.stage === '${s}' && l.tag !== 'extras' && !${R.COMPL_SRC}.test(l.id)${ex ? ` && !${ex}.test(l.id)` : ''}).reduce((s, l) => s + l.t, 0)`;
 const q = 0.05;
 
 module.exports = {
@@ -228,9 +228,9 @@ module.exports = {
     { k: 'rebar-bom', label: 'Armatūra A500 medžiagų žiniaraštyje', v: rebarBom, unit: 'kg', get: "N.BOM(p, E).find((b) => b.name === 'Armatūra A500').raw", f: '24 × (40,6 + 34 × 20/130) + plokštė 6,16 m³ × 90 kg/m³; programa: 14 m² × 18 kg/m² – TK-702 ir TK-703 ištaisyta 2026-12-14 (buvo žinomas radinys; dabar programa = rankinis)' },
     { k: 'slab-joint', label: 'Sandūrų betonas žiniaraštyje (kanalinės perdangos)', v: (slab + topSlab) * 0.015, unit: 'm³', get: "N.BOM(p, E).find((b) => b.name === 'Sandūrų betonas').raw", f: '(52,4 + 56) × 0,015' },
     { k: 'slab-ring', label: 'Žiedinės sijos armatūra žiniaraštyje', v: (slab + topSlab) * 2.5, unit: 'kg', get: "N.BOM(p, E).find((b) => b.name === 'Žiedinio sijos armatūra').raw", f: '(52,4 + 56) × 2,5' },
-    { k: 'st-roof', label: 'Etapas: stogas be STK, €', v: roofSt + cost([['STD-23', pipes]]), unit: '€', get: stage('roof', '/^STK/'), f: 'STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 + STO-04 + STD-06 + STD-23 2 × 45 (išvadai įtraukti 2026-12-14)' },
+    { k: 'st-roof', label: 'Etapas: stogas be STK, €', v: roofSt + cost([['STD-23', pipes]]), unit: '€', get: stage('roof', '/^STK|^LAN-10$/'), f: 'STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 + STO-04 + STD-06 + STD-23 2 × 45 (išvadai įtraukti 2026-12-14)' },
     { k: 'STK-01', label: 'Gegnių tūris (STK-01)', v: STK.m3, unit: 'm³', get: "L['STK-01']", f: `${STK.n} gegnės (2 × (⌈940/80⌉ + 1)) × ${STK.raf.toFixed(3)} m × 0,05 × 0,175` },
-    { k: 'st-roof-all', label: 'Etapas: stogas su konstrukcija (STK), €', v: roofFull, unit: '€', get: stage('roof'), f: '+ gegnės, lotos (šlaitai ÷ 0,33), kontrlotos (= gegnių ilgis), plėvelė × 1,1' },
+    { k: 'st-roof-all', label: 'Etapas: stogas su konstrukcija (STK), €', v: roofFull, unit: '€', get: stage('roof', '/^LAN-10$/'), f: '(be Išorės frontono langelių LAN-10 – jų kiekis pagal frontonų plotą tikrinamas tik aritmetiškai) + gegnės, lotos (šlaitai ÷ 0,33), kontrlotos (= gegnių ilgis), plėvelė × 1,1' },
     { k: 'st-fac', label: 'Etapas: fasadas, €', v: facadeSt, unit: '€', get: stage('facade'), f: 'FAS-01 + SIL-01 (20 → 25 cm, 1 sluoksnis) + FAS-06 + išorinės palangės Σ (plotis + 0,1)' },
     { k: 'st-open', label: 'Etapas: langai ir lauko durys, €', v: openings, unit: '€', get: stage('openings'), f: 'LAN-01 + LAN-05 + LAN-06 + DUR-02 + DUR-02 × 1,15' },
     { k: 'st-int', label: 'Etapas: vidaus apdaila be elektros ir turėklų, €', v: interior, unit: '€', get: stage('interior', '/^ELE|^LAI-04/'), f: 'grindys, sienos, lubos, plytelės, durys, palangės, laiptai, SIL-05; tinkas – tik mūrinių sienų paviršius × 0,5 (T71)' },
@@ -255,7 +255,7 @@ module.exports = {
     { k: 'os-ua', label: 'Langų U·A (žiniaraštis Uw × plotas)', v: uaWin, unit: 'W/K', get: "N.OpenSched.marks(p).types.filter((t) => t.kind === 'window').reduce((s, t) => s + t.U * t.area * t.qty, 0)", f: 'PVC 0,9; HST 0,9 + 0,05' },
     { k: 'os-ud', label: 'Lauko durų U·A (žiniaraštis)', v: uaDoor, unit: 'W/K', get: "N.OpenSched.marks(p).types.filter((t) => t.kind !== 'window' && t.ext).reduce((s, t) => s + t.U * t.area * t.qty, 0)", f: '(2,1 + 1,89) × 1,0' },
     { k: 'os-sum', label: 'Angų žiniaraščio suma', v: schedCost, unit: '€', get: 'N.OpenSched.marks(p).total', f: 'langai + montavimas + palangės (vidaus = plotis, išorės = plotis + 0,1; HST be palangių) + durys' },
-    { k: 'os-est', label: 'Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės', v: 0, abs: 0.05, unit: '€', get: "N.OpenSched.marks(p).total - E.lines.filter((l) => /^(LAN|DUR)-/.test(l.id) && l.id !== 'LAN-15').reduce((s, l) => s + l.t, 0)", f: 'aritmetinė patikra' },
+    { k: 'os-est', label: 'Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės', v: 0, abs: 0.05, unit: '€', get: "N.OpenSched.marks(p).total - E.lines.filter((l) => /^(LAN|DUR)-/.test(l.id) && l.stage !== 'roof').reduce((s, l) => s + l.t, 0)", f: 'aritmetinė patikra' },
     { k: 'st-land', label: 'Etapas: aplinka (numatytasis sklypas), €', v: land, unit: '€', get: stage('landscape'), f: 'tvora 104 × 20,5 + vartai 2090 + veja (720 − 76,96) × 3,5' },
     ...sumChecks(baseHand, flt),
   ],
