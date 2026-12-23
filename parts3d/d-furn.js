@@ -208,6 +208,17 @@
     const rep = brushed ? 4 : 3;
     return { normal: furnTex(furnNormalCanvas(hc, brushed ? 1.2 : 1.8), false, rep), rough: furnTex(rc, false, rep) };
   });
+  /** Virtuvės priešsienis (S12): metro plytelės su siūlėmis (normal + šiurkštumas); metrinės UV (1 m = 1 tekstūra). */
+  const splashMat = () => cached('splashMat', () => {
+    if (QL() === 'low') return plain('#e6e9e8', { roughness: 0.25 });
+    const mp = furnTexOnce('splash', () => {
+      const S = 256, rows = 8, th = S / rows, tw = S / 4, rnd = rng(23);
+      const alb = furnCanvas(S, S, (x) => { x.fillStyle = '#b9bebd'; x.fillRect(0, 0, S, S); for (let r = 0; r < rows; r++) for (let c = -1; c < 5; c++) { const o = (r % 2) * tw / 2, v = 232 + Math.floor(rnd() * 14); x.fillStyle = `rgb(${v},${v + 2},${v + 1})`; x.fillRect(c * tw + o + 1.5, r * th + 1.5, tw - 3, th - 3); } });
+      const hc = furnCanvas(S, S, (x) => { x.fillStyle = '#000'; x.fillRect(0, 0, S, S); x.fillStyle = '#fff'; for (let r = 0; r < rows; r++) for (let c = -1; c < 5; c++) { const o = (r % 2) * tw / 2; x.fillRect(c * tw + o + 2, r * th + 2, tw - 4, th - 4); } });
+      return { map: furnTex(alb, true), normal: furnTex(furnNormalCanvas(hc, 1.6), false) };
+    });
+    const m = plain('#ffffff', { roughness: 0.22 }); m.map = mp.map; m.normalMap = mp.normal; m.normalScale = new T.Vector2(0.8, 0.8); m.needsUpdate = true; return m;
+  });
   const seamMat = (m) => plain('#' + new T.Color(m && m.color ? m.color : '#888888').multiplyScalar(0.6).getHexString(), { roughness: 1 });
   const withMaps = (m, mp, ns) => { if (QL() === 'low' || !mp) return m; m.normalMap = mp.normal; m.roughnessMap = mp.rough; m.normalScale = new T.Vector2(ns || 0.7, ns || 0.7); m.needsUpdate = true; return m; };
 
@@ -285,6 +296,21 @@
     if (QL() !== 'low') { for (const sx of [-1, 1]) bx(c, m, sx * 0.205 - 0.014, 0.43, -0.245, sx * 0.205 + 0.014, 0.9, -0.2); bx(c, m, -0.205, 0.86, -0.25, 0.205, 0.905, -0.19); for (const z of [-0.19, 0.19]) bx(c, m, -0.19, 0.17, z - 0.007, 0.19, 0.19, z + 0.007); } // galinės kojos iki viršaus, viršutinė juosta, skersiniai
     c.position.set(x, 0, z); c.rotation.y = ry;
     g.add(c);
+  }
+  /** Darbastalis: storas medinis stalviršis, masyvios kojos, apatinė lentyna su įrankių dėže, spaustuvai, kablių plokštė su įrankiais. */
+  function workbenchInto(g, w, d, h, c) {
+    const m = MATS.wood(c), dark = MATS.wood('#6b4a2e'), st = MATS.metal('#8b9096'), bk = MATS.black();
+    rb(g, m, -w / 2, h - 0.05, -d / 2, w / 2, h, d / 2, 0.006);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, dark, sx * (w / 2 - 0.07) - 0.035, 0, sz * (d / 2 - 0.07) - 0.035, sx * (w / 2 - 0.07) + 0.035, h - 0.05, sz * (d / 2 - 0.07) + 0.035);
+    bx(g, dark, -w / 2 + 0.06, h - 0.13, d / 2 - 0.1, w / 2 - 0.06, h - 0.05, d / 2 - 0.08);
+    bx(g, dark, -w / 2 + 0.06, h - 0.13, -d / 2 + 0.08, w / 2 - 0.06, h - 0.05, -d / 2 + 0.1);
+    bx(g, dark, -w / 2 + 0.05, 0.2, -d / 2 + 0.05, w / 2 - 0.05, 0.235, d / 2 - 0.05); // apatinė lentyna
+    rb(g, plain('#c0392b', { roughness: 0.5 }), -w / 2 + 0.18, 0.235, -0.12, -w / 2 + 0.58, 0.37, 0.12, 0.01); // įrankių dėžė
+    bx(g, bk, -w / 2 + 0.34, 0.33, 0.115, -w / 2 + 0.42, 0.345, 0.125);
+    rb(g, st, w / 2 - 0.16, h, d / 2 - 0.12, w / 2 - 0.04, h + 0.09, d / 2, 0.01); bx(g, st, w / 2 - 0.1, h + 0.02, d / 2, w / 2 - 0.07, h + 0.07, d / 2 + 0.06); // spaustuvai
+    cy(g, st, w / 2 - 0.13, h + 0.04, d / 2 + 0.075, 0.006, 0.12, null, 8).rotation.x = Math.PI / 2;
+    bx(g, plain('#c9a66b', { roughness: 0.8 }), -w / 2, h + 0.1, -d / 2 + 0.002, w / 2, h + 0.7, -d / 2 + 0.014); // kablių plokštė
+    for (let i = 0; i < 5; i++) { const x = -w / 2 + 0.15 + i * (w - 0.3) / 4; bx(g, i % 2 ? st : bk, x - 0.008, h + 0.2 + (i % 3) * 0.06, -d / 2 + 0.014, x + 0.008, h + 0.55 - (i % 2) * 0.1, -d / 2 + 0.03); }
   }
   function officeChair(g, x, z, ry, col) {
     const c = new T.Group();
@@ -462,7 +488,7 @@
     },
     chair: (g, w, d, h, c) => chairInto(g, MATS.wood(c), 0, 0, Math.PI, MATS.fabric('#d8d0c4')),
     kitchen: (g, w, d, h, c, def, it) => kitchenRun(g, w, d, h, c, true, it && it.top, false, it && it.fx),
-    kitchenLow: (g, w, d, h, c, def, it) => kitchenRun(g, w, d, h, c, false, it && it.top, false, it && it.fx),
+    kitchenLow: (g, w, d, h, c, def, it) => kitchenRun(g, w, d, h, c, false, it && it.top, false, it && it.fx, it && it.win),
     kitchenCorner: (g, w, d, h, c, def, it) => kitchenCorner(g, w, d, h, c, true, it && it.top),
     kitchenCornerLow: (g, w, d, h, c, def, it) => kitchenCorner(g, w, d, h, c, false, it && it.top),
     kitchenTall: (g, w, d, h, c) => {
@@ -574,7 +600,8 @@
       for (let r = 0; r < 3; r++) for (const sx of [-1, 1]) sph(g, MATS.metal('#c9a35a'), sx * w / 4, 0.1 + ((h - 0.1) * (r + 0.5)) / 3, d / 2 + 0.015, 0.015);
       if (w >= 0.7) topDecor(g, 'dresser', -w / 2 + 0.05, w / 2 - 0.05, -d / 2, d / 2, h, 'd' + w);
     },
-    desk: (g, w, d, h, c) => {
+    desk: (g, w, d, h, c, def) => {
+      if (def && def.id === 'workbench') return workbenchInto(g, w, d, h, c); // darbastalis (garažas / dirbtuvės) – be monitoriaus ir biuro kėdės
       const m = MATS.wood(c), bk = MATS.black();
       bx(g, m, -w / 2, h - 0.03, -d / 2, w / 2, h, d / 2);
       for (const sx of [-1, 1]) { bx(g, bk, sx * (w / 2 - 0.05) - 0.02, 0, -d / 2 + 0.05, sx * (w / 2 - 0.05) + 0.02, h - 0.03, -d / 2 + 0.09); bx(g, bk, sx * (w / 2 - 0.05) - 0.02, 0, d / 2 - 0.09, sx * (w / 2 - 0.05) + 0.02, h - 0.03, d / 2 - 0.05); bx(g, bk, sx * (w / 2 - 0.05) - 0.02, 0, -d / 2 + 0.05, sx * (w / 2 - 0.05) + 0.02, 0.03, d / 2 - 0.05); }
@@ -978,7 +1005,19 @@
     },
     mailbox: (g, w, d, h, c) => { cy(g, MATS.black(), 0, 0, 0, 0.03, h - 0.3); rb(g, plain('#2f3338', { roughness: 0.4 }), -w / 2, h - 0.32, -d / 2, w / 2, h, d / 2, 0.05); },
     /* ---- Katalogo išplėtimas (agentas D) ---- */
-    pouf: (g, w, d, h, c) => { const o = cy(g, MATS.fabric(c), 0, 0, 0, w / 2, h, w / 2 * 0.95, 28); o.scale.z = d / w; },
+    pouf: (g, w, d, h, c) => {
+      if (QL() === 'low') { const o = cy(g, MATS.fabric(c), 0, 0, 0, w / 2, h, w / 2 * 0.95, 28); o.scale.z = d / w; return; }
+      const r = w / 2, k = 'pouf|' + w.toFixed(2) + '|' + h.toFixed(2), fy = 0.05;
+      if (!GEO.has(k)) { // pagalvėlė su suapvalintais kraštais ir įdubusiu viršumi (tekinimo profilis)
+        const pts = [[0, fy], [r * 0.9, fy], [r * 0.98, fy + 0.02], [r, fy + 0.06], [r, h - 0.08], [r * 0.97, h - 0.03], [r * 0.88, h - 0.006], [r * 0.7, h], [r * 0.35, h - 0.012], [0.02, h - 0.03], [0, h - 0.032]].map(([x, y]) => new T.Vector2(x, y));
+        GEO.set(k, new T.LatheGeometry(pts, 36));
+      }
+      const body = new T.Mesh(GEO.get(k), MATS.fabric(c)); body.scale.z = d / w; g.add(body);
+      const sm = seamMat(MATS.fabric(c)), tor = new T.Mesh(new T.TorusGeometry(r * 0.985, 0.004, 5, 36), sm); tor.rotation.x = Math.PI / 2; tor.position.y = h - 0.075; tor.scale.y = d / w; g.add(tor); // siūlė
+      sph(g, sm, 0, h - 0.028, 0, 0.012, 1, 0.6, 1); // sagutė viršuje
+      const lg = MATS.wood('#6e4a32');
+      for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + 0.4; cy(g, lg, Math.cos(a) * r * 0.62, 0, Math.sin(a) * r * 0.62 * (d / w), 0.016, fy + 0.01, 0.011, 8); }
+    },
     tvWall: (g, w, d, h, c) => {
       const m = MATS.wood(c), dk = plain('#2a2b2d', { roughness: 0.5 });
       bx(g, m, -w / 2, 0.15, -d / 2, w / 2, 0.6, d / 2);
@@ -1434,7 +1473,7 @@
     if (tm) return tm.tex === 'wood' ? MATS.wood(tm.color) : tm.tex === 'seam' ? MATS.metal(tm.color) : plain(tm.color, { roughness: tm.tex === 'marble' || tm.tex === 'stone' ? 0.18 : 0.3 });
     return plain(fallback || (isLight(c) ? (c === '#f2f2ef' ? '#c9a27a' : '#3a3b3d') : '#ece9e2'), { roughness: 0.25 });
   }
-  function kitchenRun(g, w, d, h, c, upper, topId, bare, fx) {
+  function kitchenRun(g, w, d, h, c, upper, topId, bare, fx, noSplash) {
     if (fx === 'none') bare = true;
     const m = plain(c, { roughness: 0.4 });
     const topM = topMat(c, topId);
@@ -1445,6 +1484,7 @@
     const n = Math.max(1, Math.round(w / 0.6));
     cabinetFronts(g, -w / 2, w / 2, 0.1, 0.86, zb, n, hm, gap, false, m);
     bx(g, topM, -w / 2, 0.86, z0, w / 2, 0.9, zb + 0.02);
+    if (!upper && !noSplash) bx(g, splashMat(), -w / 2, 0.9, z0, w / 2, 1.35, z0 + 0.012); // priešsienis ir be viršutinių spintelių (nebent po langu – it.win)
     // kriauklė ir kaitlentė
     const sx = fx === 'sink' ? 0 : w > 1.2 ? w / 2 - 0.45 : 0;
     const noSink = fx === 'hob';
@@ -1473,7 +1513,7 @@
       }
     }
     if (upper && h > 1.6) {
-      bx(g, plain('#ecebe7', { roughness: 0.3 }), -w / 2, 0.9, z0, w / 2, 1.45, z0 + 0.01);
+      bx(g, splashMat(), -w / 2, 0.9, z0, w / 2, 1.45, z0 + 0.012);
       const hood = !bare && fx !== 'sink' && (w > 1.2 || fx === 'hob');
       const hc = fx === 'hob' ? 0 : -w / 2 + 0.6;
       const ux0 = hood ? hc - 0.3 : -w / 2, ux1 = hood ? hc + 0.3 : w / 2;
@@ -1502,7 +1542,7 @@
     bx(g, topM, x0, 0.86, z0, x1, 0.9, zi + 0.02);
     bx(g, topM, xi - 0.02, 0.86, zi, x1, 0.9, z1);
     if (upper && h > 1.6) {
-      bx(g, plain('#ecebe7', { roughness: 0.3 }), x0, 0.9, z0, x1, 1.45, z0 + 0.01);
+      bx(g, splashMat(), x0, 0.9, z0, x1, 1.45, z0 + 0.012);
       bx(g, plain('#ecebe7', { roughness: 0.3 }), x1 - 0.01, 0.9, z0, x1, 1.45, z1);
       const u = 0.35;
       bx(g, m, x0, 1.45, z0, x1, h, z0 + u);

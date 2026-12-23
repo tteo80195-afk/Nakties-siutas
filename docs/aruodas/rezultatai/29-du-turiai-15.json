@@ -576,7 +576,8 @@
    "id": "L0",
    "status": "ok",
    "want": "280/30",
-   "got": "280/30"
+   "got": "280/30",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -592,6 +593,7 @@
   "d": 2400
  },
  "scale": 0.18479579458148,
+ "exposed": [],
  "project": {
   "rooms": 10,
   "openings": 24,
@@ -640,18 +642,19 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rmibfqbu",
-  "r2": "rj4ovhks",
-  "r3": "ra2nbch1",
-  "r4": "r737r1s5",
-  "r5": "rux491z1",
-  "r6": "rimvwj0d",
-  "r7": "rvuzikdn",
-  "r8": "renjonv5",
-  "r9": "rgvo82f0",
-  "r10": "rnjayo8s"
+  "r1": "rjtq8r5n",
+  "r2": "r4ktmkt6",
+  "r3": "rabi2xs2",
+  "r4": "rjd4fqjm",
+  "r5": "rfuywssi",
+  "r6": "re8ichxx",
+  "r7": "rlrj4snd",
+  "r8": "ra8s8vr6",
+  "r9": "r3t34v4b",
+  "r10": "ri1qzm4n"
  },
- "sec": 188,
- "app": "148d25ae",
- "at": "2026-12-23T21:10Z"
+ "projectBytes": 7851,
+ "sec": 199,
+ "app": "1846682b",
+ "at": "2026-12-23T22:58Z"
 }

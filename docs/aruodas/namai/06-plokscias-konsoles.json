@@ -590,18 +590,35 @@
     [-250, 900],
     [-250, 700]
    ]
+  },
+  {
+   "id": "o26",
+   "level": 1,
+   "kind": "window",
+   "style": "double",
+   "x": 800,
+   "y": 525,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "note": "vaikų kambario langas į terasos pusę",
+   "wall": [
+    [800, 350],
+    [800, 700]
+   ]
   }
  ],
  "stairs": [
   {
    "id": "s1",
    "level": 0,
-   "cat": "stairs-straight",
-   "x": 205,
+   "cat": "stairs-l-winder",
+   "x": 200,
    "y": 750,
    "rot": 90,
-   "w": 100,
-   "d": 360
+   "w": 200,
+   "d": 300,
+   "note": "L laiptai hole (tiesūs 3,6 m netelpa pagal normą)"
   }
  ],
  "roof": {
@@ -1026,13 +1043,21 @@
    "y": 800,
    "plotis": 60,
    "aukstis": 90
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 800,
+   "y": 525,
+   "plotis": 150,
+   "aukstis": 150
   }
  ],
  "laiptai": [
   {
    "lygis": 0,
-   "tipas": "stairs-straight",
-   "x": 205,
+   "tipas": "stairs-l-winder",
+   "x": 200,
    "y": 750,
    "rot": 90
   }
@@ -1043,11 +1068,15 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
- "neimanoma_kita": [],
+ "neimanoma_kita": [
+  {
+   "kas": "window o18: page.waitForTimeout: Target page, context or browser has been closed"
+  }
+ ],
  "count": {
   "levels": 2,
   "rooms": 15,
-  "openings": 25,
+  "openings": 26,
   "stairs": 1,
   "roofParts": 3,
   "features": 3

@@ -546,8 +546,12 @@
       },
       "waitAfterDays": null,
       "paymentShare": 0.5,
-      "estStages": ["mep"],
-      "estLines": ["PAR-07"],
+      "estStages": [
+        "mep"
+      ],
+      "estLines": [
+        "PAR-07"
+      ],
       "estLinesOnly": true,
       "view3d": [],
       "source": "STR 2.01.02 (privalomas A++)",
@@ -843,8 +847,12 @@
       },
       "waitAfterDays": null,
       "paymentShare": 0.5,
-      "estStages": ["prep"],
-      "estLines": ["PAR-08"],
+      "estStages": [
+        "prep"
+      ],
+      "estLines": [
+        "PAR-08"
+      ],
       "estLinesOnly": true,
       "view3d": [],
       "source": "straipsnis TODO-patikrinti; trukmė – prielaida",
@@ -1341,7 +1349,11 @@
         ],
         "workers": 3,
         "kind": "plaster"
-      }
+      },
+      "estLines": [
+        "SAP-10",
+        "SAP-11"
+      ]
     },
     {
       "id": "M09",
@@ -1529,7 +1541,20 @@
         "machines": [],
         "workers": 4,
         "kind": "interior"
-      }
+      },
+      "estLines": [
+        "SAP-12",
+        "VON-07",
+        "NAM-GRB-01-E",
+        "NAM-GRB-01-O",
+        "NAM-GRB-01-P",
+        "NAM-LGA-01-E",
+        "NAM-LGA-01-O",
+        "NAM-LGA-01-P",
+        "NAM-PRI-01-E",
+        "NAM-PRI-01-O",
+        "NAM-PRI-01-P"
+      ]
     },
     {
       "id": "M12",
@@ -1612,8 +1637,14 @@
       },
       "waitAfterDays": null,
       "paymentShare": 1,
-      "estStages": ["prep"],
-      "estLines": ["PAR-08"],
+      "estStages": [
+        "prep"
+      ],
+      "estLines": [
+        "PAR-08",
+        "PAR-10",
+        "PAR-11"
+      ],
       "estLinesOnly": true,
       "view3d": [],
       "source": "prielaida",

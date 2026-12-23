@@ -178,9 +178,12 @@
         if (!near(P)) continue;
         obst.push({ id: it.id, cat: it.cat, poly: P, v: c.stairs ? [0, 999] : vRange(it.cat, dm.h, it.z) });
         if (c.stairs) zones.push({ kind: 'stairs', poly: localRect(it, -dm.w / 2, -dm.d / 2 - 90, dm.w / 2, dm.d / 2 + 90) });
+        if (c.stairs && N.stairHoleParts) for (const hp of N.stairHoleParts(it, 3)) if (near(hp)) obst.push({ id: it.id, cat: it.cat, poly: hp, v: [0, 999] }); // laiptų anga / aikštelės – iki pat krašto
       } else if (c.stairs && it.level === r.level - 1) {
         const P = G.itemPts(it, dm.w, dm.d);
         if (near(P)) obst.push({ id: it.id, cat: it.cat, poly: P, v: [0, 999] });
+        // grindų anga aukštesniame lygyje (laiptų aikštelės, L / U formos) – iki pat angos krašto baldų nestatome
+        if (N.stairHoleParts) for (const hp of N.stairHoleParts(it, 3)) if (near(hp)) obst.push({ id: it.id, cat: it.cat, poly: hp, v: [0, 999] });
       }
     }
     // konstrukcinės kolonos (p.supports, kind 'column') – kaip sienos: baldai jų apeina (bet kuriame aukštyje, kuris jas turi)
@@ -646,6 +649,33 @@
     }
   }
 
+  /**
+   * S42: privalomi įrenginiai kiekvienam kambario tipui – jei plano pagrindinė dalis jų neįdėjo, bandoma vis laisvesnėmis sąlygomis
+   * (siauresnė laisva zona priešais, mažesnis dydis, stumdomos durys). Dekoras – tik po šito.
+   */
+  function ensureRequired(R) {
+    const t = R.type, has = (re) => R.placed.some((F) => re.test(F.cat));
+    const REQ = {
+      kitchen: [[R.area >= 7, /^(fridge|kit-tall)/, ['fridge', 'kit-tall'], null, [75, 60, 50, 40]], [R.area >= 5, /^kit-(base|corner)/, ['kit-base', 'kit-base-low'], ['150', '120', '90'], [105, 80, 65, 55]]],
+      wc: [[true, /^toilet/, ['toilet'], null, [55, 45, 35]], [R.area >= 1.2, /^sink|^laundry-sink/, ['sink', 'laundry-sink'], ['60', '80'], [60, 45, 35, 25]]],
+      bath: [[R.area >= 3, /^(bathtub|shower)/, ['shower', 'shower-sq', 'bathtub'], ['90', '120', '150'], [65, 50, 40, 30]], [R.area >= 3, /^sink/, ['sink'], ['60', '80'], [60, 45, 35, 25]], [true, /^toilet/, ['toilet'], null, [55, 45, 35]]],
+      bedroom: [[R.area >= 8, /^bed/, ['bed160', 'bed90'], ['140', '120', '90'], [60, 45, 30]]],
+      kids: [[R.area >= 6, /^(bed|bunk)/, ['bed90'], ['90', '80'], [60, 45, 30]]],
+      living: [[R.area >= 14, /^sofa/, ['sofa3', 'sofa2'], ['2'], [85, 60, 40]]],
+      office: [[R.area >= 6, /^desk/, ['desk'], ['120', '140'], [90, 60, 40]]],
+    }[t] || [];
+    for (const [need, re, cats, sizes, zs] of REQ) {
+      if (!need || has(re)) continue;
+      loop: for (const z of zs) for (const cat of cats) {
+        if (!DEF(cat)) continue;
+        const c = R.wallCands(cat, { sizes: sizes || [null], allSizes: true, zones: frontZone(z), score: cornerScore, doorShallow: true, useOk: true })[0];
+        if (c) { R.commit(c); const i = R.missing.indexOf(cat); if (i >= 0) R.missing.splice(i, 1); break loop; }
+      }
+    }
+    if (t === 'kitchen' && !R.placed.some((F) => /^(fridge|kit-tall)/.test(F.cat))) { // laisvai stovintis šaldytuvas prie bet kurios sienos
+      const c = R.wallCands('fridge', { zones: frontZone(40), score: cornerScore, doorShallow: true, useOk: true })[0]; if (c) R.commit(c);
+    }
+  }
   function diningSet(R, opt = {}) {
     const keys = areaSizes(opt.area || R.area, [[22, ['10', '8', '6', '4']], [14, ['8', '6', '4']], [9, ['6', '4']], [0, ['4']]]);
     const tgt = opt.target || [R.bb.x0 + R.bb.w / 2, R.bb.y0 + R.bb.h / 2];
@@ -1000,6 +1030,96 @@
     }
     return n;
   }
+  /**
+   * Šablonų kosmetika (kritika): (1) knygų lentyna techninėje / skalbykloje / sandėlyje / garaže / rūsyje → ūkinė (metalinė) lentyna;
+   * (2) atskira biuro kėdė prie stalo, kurio modelis jau turi kėdę (dvi kėdės), ir kėdė prie darbastalio – šalinama. Grąžina pakeistų daiktų skaičių.
+   */
+  N.templateCosmetics = (p) => {
+    let n = 0;
+    const util = /^(tech|laundry|storage|garage|pantry)$/;
+    for (const it of p.items) {
+      if (it.cat !== 'shelf' && it.cat !== 'bookcase') continue;
+      const r = p.rooms.find((q) => q.level === it.level && G.inPoly([it.x, it.y], q.pts));
+      if (!r || !(util.test(r.type) || (r.level < 0 && !/^(living|bedroom|kids|office|bath|wc|kitchen|dining)$/.test(r.type)))) continue;
+      const nc = r.type === 'garage' ? 'garage-shelf' : 'tech-shelf';
+      if (!DEF(nc)) continue;
+      const dmOld = N.itemDims(it), a = (it.rot || 0) * RAD, f = [-Math.sin(a), Math.cos(a)], nd = DEF(nc).d || 45;
+      it.cat = nc; delete it.size; delete it.h; it.w = Math.round(dmOld.w); it.d = nd; delete it.color;
+      it.x = Math.round((it.x + f[0] * (nd - dmOld.d) / 2) * 10) / 10; it.y = Math.round((it.y + f[1] * (nd - dmOld.d) / 2) * 10) / 10;
+      n++;
+    }
+    // (3) fotelis nugara į kambarį (žiūri į sieną iš < 90 cm, o už nugaros ≥ 160 cm laisvos vietos) – pasukamas 180°
+    for (const it of p.items) {
+      if (it.cat !== 'armchair') continue;
+      const r = p.rooms.find((q) => q.level === it.level && G.inPoly([it.x, it.y], q.pts));
+      if (!r) continue;
+      const a = (it.rot || 0) * RAD, f = [-Math.sin(a), Math.cos(a)];
+      const ray = (sg) => { const a0 = [it.x, it.y], a1 = [it.x + f[0] * sg * 1500, it.y + f[1] * sg * 1500]; let m = Infinity; for (let i = 0; i < r.pts.length; i++) { const x = G.segInter(a0, a1, r.pts[i], r.pts[(i + 1) % r.pts.length]); if (x) m = Math.min(m, G.dist(a0, x)); } return m; };
+      if (ray(1) < 90 && ray(-1) > 160) { it.rot = ((it.rot || 0) + 180) % 360; n++; }
+    }
+    const desks = p.items.filter((it) => /^desk/.test(it.cat) || it.cat === 'workbench');
+    const kill = p.items.filter((c) => c.cat === 'office-chair' && desks.some((d) => d.level === c.level && Math.hypot(c.x - d.x, c.y - d.y) < Math.max(90, N.itemDims(d).w / 2 + 50)));
+    if (kill.length) { p.items = p.items.filter((c) => !kill.includes(c)); n += kill.length; }
+    if (n) p._rev = (p._rev || 0) + 1;
+    return n;
+  };
+  /** S23: šablono garažas be automobilio – pridedamas (tik trūkstami daiktai; automobilis – prie vartų). Grąžina pridėtų skaičių. */
+  N.ensureCars = (p) => {
+    let n = 0;
+    for (const r of p.rooms) {
+      if (r.type !== 'garage' || N.roomArea(r) < 12 || !N.canFurnish(r)) continue;
+      if (N.roomItems(p, r).some((it) => it.cat === 'car')) continue;
+      try { const o = N.furnishRoom(p, r, { mode: 'add', lights: false }); n += o.added.filter((it) => it.cat === 'car').length; } catch (e) { console.error('Automobilis', e); }
+    }
+    if (n) p._rev = (p._rev || 0) + 1;
+    return n;
+  };
+  /** Ar už spintelių bėgimo (kit-*) yra langas – tada priešsienio plytelės nebraižomos (K25 / S12). */
+  const winBehind = (p, it) => {
+    const dm = N.itemDims(it), a = (it.rot || 0) * RAD, u = [Math.cos(a), Math.sin(a)], f = [-Math.sin(a), Math.cos(a)];
+    return p.openings.some((o) => { if (o.kind !== 'window' || o.level !== it.level || (o.sill || 0) >= 215) return false; const rel = [o.x - it.x, o.y - it.y], su = dot(rel, u), sf = dot(rel, f); return sf <= 5 && sf >= -(dm.d / 2 + 70) && Math.abs(su) < dm.w / 2 + o.w / 2 - 10; });
+  };
+  /** Apatinių virtuvės modulių žyma `win` (priešsienio plytelės ten, kur už jų langas, nepiešiamos). */
+  N.markKitchenWindows = (p) => { let n = 0; for (const it of p.items) if (it.cat === 'kit-base-low') { const w = winBehind(p, it); if (!!it.win !== w) { if (w) it.win = true; else delete it.win; n++; } } if (n) p._rev = (p._rev || 0) + 1; return n; };
+  /**
+   * K9 (kritika): virtuvės spintelės su viršutinėmis neturi stovėti prieš langą. Bėgimas, kurio gale yra langas, perpjaunamas:
+   * kairė / dešinė dalis lieka su viršutinėmis, dalis po langu – apatinės (kriauklė po langu), kaitlentė su gartraukiu – didesnėje aklinoje dalyje.
+   * Grąžina pataisytų bėgimų skaičius. Idempotentiška.
+   */
+  N.kitchenWindowFix = (p, level) => {
+    let n = 0;
+    const kinds = new Set(['kit-base']);
+    for (const it of p.items.slice()) {
+      if (!kinds.has(it.cat) || (level != null && it.level !== level)) continue;
+      const dm = N.itemDims(it), a = (it.rot || 0) * RAD, u = [Math.cos(a), Math.sin(a)], f = [-Math.sin(a), Math.cos(a)];
+      const W = dm.w, hits = [];
+      for (const o of p.openings) {
+        if (o.kind !== 'window' || o.level !== it.level || (o.sill || 0) >= 215) continue;
+        const rel = [o.x - it.x, o.y - it.y], su = dot(rel, u), sf = dot(rel, f);
+        if (sf > 5 || sf < -(dm.d / 2 + 70)) continue; // langas – už spintelių (sienoje, kuriai jos atremtos)
+        if (Math.abs(su) >= W / 2 + o.w / 2 - 10) continue;
+        hits.push([su - o.w / 2 - 8, su + o.w / 2 + 8]);
+      }
+      if (!hits.length) continue;
+      let lo = Math.min(...hits.map((h) => h[0])), hi = Math.max(...hits.map((h) => h[1]));
+      lo = Math.max(lo, -W / 2); hi = Math.min(hi, W / 2);
+      if (lo - -W / 2 < 40) lo = -W / 2;
+      if (W / 2 - hi < 40) hi = W / 2;
+      const piece = (cat, a0, a1, fx) => { const c = (a0 + a1) / 2, o = Object.assign({}, it, { id: N.uid('i'), cat, x: Math.round((it.x + u[0] * c) * 10) / 10, y: Math.round((it.y + u[1] * c) * 10) / 10, w: Math.round(a1 - a0), auto: it.auto }); if (fx) o.fx = fx; else delete o.fx; delete o.size; return o; };
+      const parts = [];
+      if (lo > -W / 2) parts.push(piece('kit-base', -W / 2, lo, null));
+      parts.push(piece('kit-base-low', lo, hi, hi - lo >= 80 ? 'sink' : 'none')); parts[parts.length - 1].win = true;
+      if (hi < W / 2) parts.push(piece('kit-base', hi, W / 2, null));
+      // kaitlentė + gartraukis – plačiausioje dalyje su viršutinėmis (akla siena); kitos – be įrenginių
+      const withUp = parts.filter((q) => q.cat === 'kit-base').sort((x, y) => y.w - x.w);
+      withUp.forEach((q, i) => { q.fx = i === 0 && q.w >= 70 ? 'hob' : 'none'; });
+      const i0 = p.items.indexOf(it);
+      p.items.splice(i0, 1, ...parts);
+      n++;
+    }
+    if (n) p._rev = (p._rev || 0) + 1;
+    return n;
+  };
   /** Veidrodis su apšvietimu virš kiekvieno praustuvo (vonia, WC, skalbykla): tikrame name jis visada yra. */
   function mirrorsOver(R) {
     if (!DEF('mirror')) return 0;
@@ -1133,10 +1253,12 @@
   function fcFix(p, li, roomIds, opt = {}) {
     const FC = N.FurnCheck;
     if (!FC || !FC.compute) return { moved: 0, removed: [] };
+    // S23: garaže „praėjimas tarp durų“ (asmeninės durys ↔ vartai) automobilio nešalina – automobilis stovi prie vartų, vartų zona jam ne kliūtis
+    const fcCompute = (pp, l) => FC.compute(pp, l).filter((x) => !(x.kind === 'pass' && (pp.rooms.find((r) => r.id === x.room) || {}).type === 'garage'));
     const out = { moved: 0, removed: [] };
     const rooms = p.rooms.filter((r) => roomIds.includes(r.id));
     const hard = (iss) => iss.filter((x) => x.kind === 'wall' || x.kind === 'item' || x.kind === 'door' || x.kind === 'roof').length;
-    let iss = FC.compute(p, li);
+    let iss = fcCompute(p, li);
     const fcPassOk = new Map();
     const roomOfIss = (x) => rooms.find((r) => r.id === x.room) || null;
     const inside = (it, r) => { const d = N.itemDims(it); return G.itemPts(it, d.w, d.d).every((q) => G.inPoly(q, r.pts) || G.distToPoly && G.distToPoly(q, r.pts) < 1.5); };
@@ -1169,7 +1291,7 @@
           if (!fcPassOk.has(r.id)) {
             const keep = p.items, mine = new Set(N.roomItems(p, r).filter((it) => it.auto || opt.any));
             p.items = keep.filter((it) => !mine.has(it) || N.ITEMS[it.cat].stairs);
-            fcPassOk.set(r.id, !FC.compute(p, li).some((y) => y.kind === 'pass' && y.room === r.id));
+            fcPassOk.set(r.id, !fcCompute(p, li).some((y) => y.kind === 'pass' && y.room === r.id));
             p.items = keep;
           }
           if (!fcPassOk.get(r.id)) continue;
@@ -1184,7 +1306,7 @@
         if (low) { // smulkus daiktas – iš karto bandome be jo
           const idx = p.items.indexOf(it);
           p.items.splice(idx, 1);
-          const ni = FC.compute(p, li);
+          const ni = fcCompute(p, li);
           if (ni.length < n0) { iss = ni; done = true; out.removed.push(it); break; }
           p.items.splice(idx, 0, it);
           continue;
@@ -1200,11 +1322,11 @@
           let A = null, B = null;
           for (const c of cand.slice(0, 14)) {
             it.x = c[0]; it.y = c[1]; it.rot = c[2];
-            const ni = FC.compute(p, li);
+            const ni = fcCompute(p, li);
             if (ni.length < n0 && hard(ni) < h0) { A = { x: c[0], y: c[1], rot: c[2], ni }; break; }
           }
           it.x = sx; it.y = sy; it.rot = sr;
-          if (!/^(stairs|sofa|armchair|table|dining|chair|stool)/.test(it.cat) && !it.h && fitRoof(it)) { const ni = FC.compute(p, li); if (hard(ni) < h0) B = { h: it.h, ni }; delete it.h; }
+          if (!/^(stairs|sofa|armchair|table|dining|chair|stool)/.test(it.cat) && !it.h && fitRoof(it)) { const ni = fcCompute(p, li); if (hard(ni) < h0) B = { h: it.h, ni }; delete it.h; }
           const pick = A && (!B || A.ni.length < B.ni.length) ? A : B;
           if (pick) { if (pick === A) { it.x = A.x; it.y = A.y; it.rot = A.rot; } else it.h = B.h; iss = pick.ni; done = true; out.moved++; break; }
         }
@@ -1218,7 +1340,7 @@
             if (!inside(it, r)) continue;
             const h00 = it.h, okR = fitRoof(it);
             if (!okR) { it.h = h00; continue; }
-            const ni = FC.compute(p, li);
+            const ni = fcCompute(p, li);
             if (ni.length < n0 && hard(ni) <= h0) { iss = ni; done = true; out.moved++; break; }
             it.h = h00;
           }
@@ -1227,13 +1349,13 @@
         if (done) break;
         it.x = x0; it.y = y0;
         // 1b. perkėlimas prie kitos sienos (įranga, spintos): pašalina visas šio daikto pastabas
-        if (!/^stairs/.test(it.cat) && relocateItem(p, r, it, () => true)) { iss = FC.compute(p, li); if (iss.length < n0) { done = true; out.moved++; break; } }
+        if (!/^stairs/.test(it.cat) && relocateItem(p, r, it, () => true)) { iss = fcCompute(p, li); if (iss.length < n0) { done = true; out.moved++; break; } }
         it.x = x0; it.y = y0; it.rot = Math.round(((a * 180) / Math.PI) * 1000) / 1000;
         // 2. pašalinimas (tik mažiau svarbūs daiktai)
         if (!fcRemovable(it, r, p)) continue;
         const idx = p.items.indexOf(it);
         p.items.splice(idx, 1);
-        const ni = FC.compute(p, li);
+        const ni = fcCompute(p, li);
         if (ni.length < n0) { iss = ni; done = true; out.removed.push(it); break; }
         p.items.splice(idx, 0, it);
       }
@@ -1368,7 +1490,7 @@
     // 1) mažas pastūmimas išilgai baldo ašių (pvz. lova 10 cm į durų zoną)
     const ax = [[Math.cos(a0), Math.sin(a0)], [-Math.sin(a0), Math.cos(a0)]];
     const RW = roomCtx(p, r, { skip: new Set([it.id]) }); // perkėlimas neturi užstoti lango (apstatymo langų zona)
-    const noWin = () => { RW.why = {}; RW.check(it, dm.w, dm.d, dm.h, { useOk: true, doorShallow: true }); return !RW.why.win; };
+    const noWin = () => { RW.why = {}; RW.check(it, dm.w, dm.d, dm.h, { useOk: true, doorShallow: true }); return !RW.why.win && !Object.keys(RW.why).some((k) => k.startsWith('item:')); }; // ne ant lango zonos ir ne ant kitų daiktų / laiptų angos
     for (const k of [10, -10, 20, -20, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100, 130, -130]) for (const u of ax) {
       it.x = sx + u[0] * k; it.y = sy + u[1] * k;
       if (!G.inPoly([it.x, it.y], r.pts) || !roofOk(p, it) || !noWin()) continue;
@@ -1608,6 +1730,7 @@
       }
       if (sc > bestScore) { bestScore = sc; R = R1; }
     }
+    try { ensureRequired(R); } catch (e) { console.error('Privalomi daiktai', e); }
     if (opt.decor) { try { decorRoom(R); } catch (e) { console.error('Dekoras', r.type, e); } }
     if (withLights) { try { lightRoom(R, { skipCeil: keepCeil }); } catch (e) { console.error('Šviestuvai', r.type, e); } }
     let items = R.placed.map((F) => F.o);
@@ -1620,6 +1743,7 @@
     if (opt.style && N.styleItem) items.forEach((it) => N.styleItem(it, opt.style));
     p.items.push(...items);
     const moved = alignPendants(p, r);
+    if (/^(kitchen|living|dining)$/.test(r.type)) { N.markKitchenWindows(p); const before = new Set(p.items); if (N.kitchenWindowFix(p, r.level)) { const now = new Set(p.items); items = items.filter((it) => now.has(it)).concat(p.items.filter((it) => !before.has(it))); } } // K9: bėgimas perpjaunamas ties langu
     let fc = null;
     if (!opt.noCheck) { try { fc = fcFix(p, r.level, [r.id]); } catch (e) { console.error('Baldų patikra', e); } }
     if (fc && fc.removed.length) items = items.filter((it) => !fc.removed.includes(it));
@@ -1751,6 +1875,11 @@
           if (this.p) this._ikCnt = this.p.rooms.length;
           try { if (this.p && N.fixStairLights && N.fixStairLights(this.p)) { this.p._rev = (this.p._rev || 0) + 1; if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(this.p); } } catch (e) { console.error('Laiptų šviestuvai', e); } // P (vartai SV): perkėlus šviestuvus – nauja sąmata iš karto, ne po pirmo perjungimo
           try { if (this.p && N.completeRooms) N.completeRooms(this.p); } catch (e) { console.error('Papildymas', e); }
+          try { if (this.p && N.kitchenWindowFix) N.kitchenWindowFix(this.p); } catch (e) { console.error('Virtuvės langas', e); }
+          try { if (this.p && N.templateCosmetics) N.templateCosmetics(this.p); } catch (e) { console.error('Šablono kosmetika', e); }
+          try { if (this.p && N.ensureCars) N.ensureCars(this.p); } catch (e) { console.error('Automobilis', e); }
+          try { if (this.p && N.markKitchenWindows) N.markKitchenWindows(this.p); } catch (e) { console.error('Priešsienis', e); }
+          try { if (this.p) { this.p._rev = (this.p._rev || 0) + 1; if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(this.p); } } catch (e) { /* sąmatos talpykla */ }
           try { if (this.p && N.reachAll) N.reachAll(this.p, { any: true }); } catch (e) { console.error('Pasiekiamumas', e); }
           return r;
         };

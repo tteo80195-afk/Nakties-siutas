@@ -689,15 +689,14 @@
   {
    "id": "o34",
    "level": 1,
-   "kind": "window",
-   "style": "arch",
+   "kind": "door",
+   "type": "ext-glass",
    "x": 800,
    "y": 1000,
-   "w": 180,
-   "h": 120,
-   "sill": 100,
-   "gable": true,
-   "note": "pusapvalis frontono langas",
+   "w": 160,
+   "h": 230,
+   "sill": 0,
+   "note": "durys į balkoną virš portiko",
    "wall": [
     [1200, 1000],
     [600, 1000]
@@ -710,10 +709,10 @@
    "level": 0,
    "cat": "stairs-u-winder",
    "x": 1090,
-   "y": 675,
+   "y": 685,
    "rot": 0,
    "w": 200,
-   "d": 230
+   "d": 250
   }
  ],
  "roof": {
@@ -1200,11 +1199,11 @@
   },
   {
    "lygis": 1,
-   "rusis": "window",
+   "rusis": "door",
    "x": 800,
    "y": 1000,
-   "plotis": 180,
-   "aukstis": 120
+   "plotis": 160,
+   "aukstis": 230
   }
  ],
  "laiptai": [
@@ -1212,7 +1211,7 @@
    "lygis": 0,
    "tipas": "stairs-u-winder",
    "x": 1090,
-   "y": 675,
+   "y": 685,
    "rot": 0
   }
  ],

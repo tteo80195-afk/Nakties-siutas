@@ -414,6 +414,7 @@
       for (const h of (N.IsoreKit && N.IsoreKit.hooks) || []) { try { h(ctx); } catch (e) { console.error('3D: architektūra', e); } }
       try { buildEquip(ctx); } catch (e) { console.error('3D: įrenginiai', e); }
       try { buildSolar(ctx); } catch (e) { console.error('3D: saulės elektrinė', e); }
+      try { buildRoofVents(ctx); } catch (e) { console.error('3D: stovo išvadai per stogą', e); }
       try { buildGableWinAndBoards(ctx); } catch (e) { console.error('3D: frontono langelis / kampų lentos', e); }
       try { buildMailbox(ctx); } catch (e) { console.error('3D: pašto dėžutė', e); }
       try { buildCornice(ctx); } catch (e) { console.error('3D: karnizas', e); }
@@ -504,7 +505,8 @@
       const gz = N.Core && N.Core.facade ? N.Core.facade.gableMat(p, r.level) : null;
       const gM = gz ? matOf(gz.mat) : facM, gMeta = Object.assign({}, meta, { zone: 'gable', pick: { kind: 'facadeZone', key: 'gable', role: 'gable', level: meta.level } });
       const gMo = ovl(gM, 3); // G4: frontonas 0,8 cm į išorę + polygonOffset – nemirga su siena / apdaila
-      for (const w of r.walls) batch.poly(gMeta, gMo, w.pts.map((q) => V3([q[0] + w.o[0] * 0.8, q[1] + w.o[1] * 0.8, q[2]])), new T.Vector3(w.o[0], 0, w.o[1]));
+      // K12 (kritika 21:55): frontono plokštuma neuždengia langų ir durų – anga iškerpama (po ja – sienos anga su rėmu); kai anga kerta šlaitą (K13) – iškerpama tik frontono dalis
+      for (const w of r.walls) for (const pc of gablePieces(p, w)) batch.poly(gMeta, gMo, pc.map((q) => V3([q[0] + w.o[0] * 0.8, q[1] + w.o[1] * 0.8, q[2]])), new T.Vector3(w.o[0], 0, w.o[1]));
       // X (Aruodas): stiklinti frontonai (p.exterior.gableGlass) – stiklas frontono viduje, apvadas lieka fasado medžiagos
       if ((p.exterior || {}).gableGlass && (r.type === 'gable' || r.type === 'barn' || r.type === 'hip')) {
         const glM = plain('#33505f', { roughness: 0.12, metalness: 0.35 }), frM = plain((p.exterior || {}).frame || '#2f3338', { roughness: 0.45 }), gmeta = { stage: 'roof', level: r.level, part: 'roof', baseY: M(r.yb), shadow: false, zone: 'gablewin' };
@@ -604,11 +606,12 @@
       if (!s.poly) { const A = SB[i], d = 0.3, J = [0, 1, 2, 3].map((k) => joined(i, k)); pts = s.pts.map((q) => [Math.abs(q[0] - A[0]) < 0.01 ? (J[0] ? q[0] : q[0] + d) : J[2] ? q[0] : q[0] - d, Math.abs(q[1] - A[1]) < 0.01 ? (J[1] ? q[1] : q[1] + d) : J[3] ? q[1] : q[1] - d].concat(q.slice(2))); }
       roofSlab(batch, meta, pts.map((q) => V3([q[0], q[1], s.z])), M(s.thick), topM, matOf('raw-slab'), facM);
     });
+    const copM = plain('#6f747b', { roughness: 0.38, metalness: 0.65 });
     for (const s of r.parapets) {
       const u = [(s.b[0] - s.a[0]) / s.L, (s.b[1] - s.a[1]) / s.L], nn = [-u[1], u[0]], e2 = s.t / 2;
       batch.obox(meta, s.a, u, nn, -e2 + 0.6, s.L + e2 - 0.6, -e2 + 0.3, e2 - 0.3, M(s.z0), M(s.z1), { pn: facM, nn: facM, end0: facM, end1: facM }); // G4: 0,3 cm į vidų – nesutampa su sienos plokštuma
       // parapeto skarda
-      batch.obox(meta, s.a, u, nn, -e2 - 3, s.L + e2 + 3, -e2 - 4, e2 + 4, M(s.z1), M(s.z1 + 4), { pn: metal, nn: metal, end0: metal, end1: metal, top: metal, bot: metal });
+      batch.obox(meta, s.a, u, nn, -e2 - 3, s.L + e2 + 3, -e2 - 4, e2 + 4, M(s.z1), M(s.z1 + 4), { pn: copM, nn: copM, end0: copM, end1: copM, top: copM, bot: copM }); // kosmetika (kritika): lygi skarda be „akmenukų“ rašto
     }
     for (const s of r.rails) {
       const u = [(s.b[0] - s.a[0]) / s.L, (s.b[1] - s.a[1]) / s.L], nn = [-u[1], u[0]], e2 = (p.settings.extWall || 40) / 2;
@@ -635,6 +638,47 @@
   }
   /* ---------- Latakai ir lietvamzdžiai (X / Išorė): tie patys karnizai ir lietvamzdžių taškai kaip sąmatoje (N.Core.facade.gutters, R-GUT-DOWNPIPE) ---------- */
   const GUT = { s0: 1.5, R: 6.5, drop: 3, pipeR: 4, pipeOff: 5 };
+  /** Išgaubto daugiakampio (s, z) nupjovimas pusplokštume: keep(q) = a·s + b·z + c ≥ 0 (Sutherland–Hodgman). */
+  function clipHalf(poly, a, b, c) {
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const P = poly[i], Q = poly[(i + 1) % poly.length], dp = a * P[0] + b * P[1] + c, dq = a * Q[0] + b * Q[1] + c;
+      if (dp >= 0) out.push(P);
+      if ((dp >= 0) !== (dq >= 0)) { const t = dp / (dp - dq); out.push([P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t]); }
+    }
+    return out;
+  }
+  const polyArea2 = (q) => { let a = 0; for (let i = 0; i < q.length; i++) { const j = (i + 1) % q.length; a += q[i][0] * q[j][1] - q[j][0] * q[i][1]; } return Math.abs(a) / 2; };
+  /** Frontono sienos plokštumos dalys be langų / durų angų (cm; 3D taškai): išgaubtas daugiakampis supjaustomas juostomis pagal angų aukščius. */
+  function gablePieces(p, w) {
+    const pts = w.pts; if (!pts || pts.length < 3 || !p.openings || !p.openings.length) return [pts];
+    const n = w.o, u = [-n[1], n[0]], A0 = pts[0], t = (p.settings && p.settings.extWall) || 40;
+    const S = (q) => (q[0] - A0[0]) * u[0] + (q[1] - A0[1]) * u[1], D = (x, y) => (x - A0[0]) * n[0] + (y - A0[1]) * n[1];
+    const poly = pts.map((q) => [S(q), q[2]]), smin = Math.min(...poly.map((q) => q[0])), smax = Math.max(...poly.map((q) => q[0])), zmin = Math.min(...poly.map((q) => q[1])), zmax = Math.max(...poly.map((q) => q[1]));
+    const holes = [];
+    for (const o of p.openings) {
+      if (o.kind !== 'window' && o.kind !== 'door') continue;
+      const dn = D(o.x, o.y); if (dn > 12 || dn < -(t + 12)) continue;
+      const sc = S([o.x, o.y]), z0 = N.levelZ(p, o.level || 0) + (o.sill || 0), z1 = z0 + (o.h || 0);
+      if (sc + o.w / 2 <= smin + 1 || sc - o.w / 2 >= smax - 1 || z1 <= zmin + 1 || z0 >= zmax - 1) continue;
+      holes.push([sc - o.w / 2, sc + o.w / 2, z0, z1]);
+    }
+    if (!holes.length) return [pts];
+    const zs = [...new Set([zmin, zmax, ...holes.flatMap((h) => [h[2], h[3]]).filter((z) => z > zmin && z < zmax)])].sort((a, b) => a - b), out = [];
+    for (let i = 0; i + 1 < zs.length; i++) {
+      const za = zs[i], zb = zs[i + 1]; if (zb - za < 0.05) continue;
+      let band = clipHalf(clipHalf(poly, 0, 1, -za), 0, -1, zb); if (band.length < 3 || polyArea2(band) < 0.5) continue;
+      const iv = holes.filter((h) => h[2] <= za + 0.05 && h[3] >= zb - 0.05).map((h) => [h[0], h[1]]).sort((a, b) => a[0] - b[0]);
+      const bs = band.map((q) => q[0]), b0 = Math.min(...bs), b1 = Math.max(...bs); let cur = b0; const segs = [];
+      for (const [a, b] of iv) { if (a > cur + 0.05) segs.push([cur, Math.min(a, b1)]); cur = Math.max(cur, b); }
+      if (cur < b1 - 0.05) segs.push([cur, b1]);
+      for (const [a, b] of segs) {
+        const pc = clipHalf(clipHalf(band, 1, 0, -a), -1, 0, b); if (pc.length < 3 || polyArea2(pc) < 0.5) continue;
+        out.push(pc.map(([s2, z]) => [A0[0] + u[0] * s2, A0[1] + u[1] * s2, z]));
+      }
+    }
+    return out.length ? out : [];
+  }
   /** 8 kampų prizmė (vamzdis) tarp dviejų 3D taškų (m); apvalus skerspjūvis r (m). */
   function pipeTube(batch, meta, mat, A, B, r) {
     const ax = new T.Vector3().subVectors(B, A), len = ax.length();
@@ -758,8 +802,13 @@
         const mx = (s.a[0] + s.b[0]) / 2 - ex0, my = (s.a[1] + s.b[1]) / 2 - ey0, ml = Math.hypot(mx, my) || 1;
         for (let sh = 10; sh <= 160 && dw >= 200; sh += 10) { const x = ex0 + (mx / ml) * sh, y = ey0 + (my / ml) * sh, d2 = wallDist(x, y); if (d2 < 200) { ex = x; ey = y; dw = d2; } }
       }
-      const sw = dw >= 200 ? GUT.s0 + R : -dw + GUT.pipeOff + GUT.pipeR;    // vamzdžio ašis nuo karnizo linijos (išorėn +)
+      let sw = dw >= 200 ? GUT.s0 + R : -dw + GUT.pipeOff + GUT.pipeR;    // vamzdžio ašis nuo karnizo linijos (išorėn +)
       const pxy = (sOff) => [ex + nrm[0] * sOff, ey + nrm[1] * sOff];
+      // S9 (kritikas): vamzdis neturi lįsti į sieną – žemesnių aukštų sienos / priestatai gali išsikišti toliau už viršutinio aukšto kontūrą: ašis stumiama išorėn, kol 3–4 cm laisvo tarpo iki bet kurio aukšto sienos
+      const lowPolys = [];
+      (p.levels || []).forEach((Lv) => { if (Lv.idx >= 0 && Lv.idx <= rec.level) N.levelPolys(p, Lv.idx).forEach((Pp) => lowPolys.push(Pp)); });
+      const hitsWall = (x, y, pad) => lowPolys.some((Pp) => G.inPoly([x, y], Pp) || Pp.some((v, i) => G.proj(v, Pp[(i + 1) % Pp.length], [x, y]).d <= e2 + pad));
+      if (dw < 200) for (let k = 0; k < 40 && hitsWall(...pxy(sw), GUT.pipeR + 3); k++) sw += 2;
       const [gx, gy] = pxy(GUT.s0 + R), [wx, wy] = pxy(sw);
       const zTop = zE - GUT.drop - R, zKnee = zTop - 12, zWall = zKnee - Math.max(0, (GUT.s0 + R - sw) * 0.7);
       // apačia: žemė arba žemesnio stogo paviršius po vamzdžiu
@@ -772,7 +821,10 @@
       pipeTube(b, recMeta(rec, top), metal, V3(wx, wy, zWall), V3(wx, wy, zb), pr);
       // lietvamzdžio apkabos kas ~1,2 m + latako išleidimo piltuvas ir apačios alkūnė
       const lm = lodMeta(recMeta(rec, top), 1), clampM = ovl(isoMetal('#2c2f33', { rough: 1.1, metal: 0.8 }), 3);
-      for (let zc = zWall - 30; zc > zb + 25; zc -= 120) pipeTube(b, lm, clampM, V3(wx, wy, zc + 1.5), V3(wx, wy, zc - 1.5), pr * 1.3);
+      for (let zc = zWall - 30; zc > zb + 25; zc -= 120) {
+        pipeTube(b, lm, clampM, V3(wx, wy, zc + 1.5), V3(wx, wy, zc - 1.5), pr * 1.3);
+        if (dw < 200) pipeTube(b, lm, clampM, V3(wx - nrm[0] * (GUT.pipeR + 3.2), wy - nrm[1] * (GUT.pipeR + 3.2), zc), V3(wx, wy, zc), pr * 0.4); // laikiklis nuo sienos iki apkabos
+      }
       pipeTube(b, lm, clampM, V3(gx, gy, zTop + 1), V3(gx, gy, zTop - 4), pr * 1.55);
       if (zb < zg + 5) { const ox = nrm[0] * 5, oy = nrm[1] * 5; pipeTube(b, lm, metal, V3(wx, wy, zb + 8), V3(wx + ox, wy + oy, zb), pr); }
     }
@@ -800,11 +852,28 @@
     SOLAR_TEX.set(k, m);
     return m;
   }
+  /** S2 (kritikas): nuotekų stovo vėdinimo išvadai per stogą (sąmatos INZ-66) – Ø110 vamzdis ~45 cm virš šlaito su skardos apykakle; vieta – viršutinio aukšto stovas (N.Eng). */
+  function buildRoofVents(ctx) {
+    const p = ctx.p, Eng = N.Eng, RG = N.RoofGeo;
+    if (!Eng || !Eng.view || !RG || !RG.surfaceAt || !RG.model) return;
+    let d = null; try { d = Eng.view(p); } catch (e) { return; }
+    const top = N.topLevel(p), st = ((d && d.plumb) || []).filter((q) => q.t === 'stack' && q.x != null && q.level === top), seen = [];
+    if (!st.length) return;
+    const m = RG.model(p), pipe = plain('#3b3e42', { roughness: 0.6 }), flash = plain('#2b2e33', { roughness: 0.5, metalness: 0.5 }), cap = plain('#2a2c30', { roughness: 0.7 }), b = ctx.batch;
+    st.forEach((q) => {
+      if (seen.some((s) => Math.hypot(s[0] - q.x, s[1] - q.y) < 30)) return; seen.push([q.x, q.y]);
+      const z = RG.surfaceAt(m, q.x, q.y); if (z == null) return;
+      const meta = { stage: 'roof', level: top, part: 'roof', baseY: 0, zone: 'vent' }, A = new T.Vector3(M(q.x), M(z - 3), M(q.y)), Bt = new T.Vector3(M(q.x), M(z + 45), M(q.y));
+      pipeTube(b, meta, pipe, A, Bt, 0.055);
+      pipeTube(b, meta, flash, new T.Vector3(M(q.x), M(z - 2), M(q.y)), new T.Vector3(M(q.x), M(z + 7), M(q.y)), 0.09); // skardos apykaklė (kojelė)
+      pipeTube(b, meta, cap, new T.Vector3(M(q.x), M(z + 45), M(q.y)), new T.Vector3(M(q.x), M(z + 50), M(q.y)), 0.065); // gaubtelis
+    });
+  }
   function buildSolar(ctx) {
     const p = ctx.p, F = N.Core && N.Core.facade;
-    if (!F || !F.solarModel || !(p.exterior && p.exterior.solar)) return;
-    const S = F.solarModel(p);
-    if (!S.n) return;
+    if (!F || !F.solarModel) return;
+    const S = F.solarModel(p); // S2 (kritikas): ir kai galia tik p.utilities.solar (šablonai, sąmata) – moduliai matomi ant stogo
+    if (!S.on || !S.n) return;
     const FB = (N.IsoreFable || {}).solar, V = (FB && FB.variants.find((q) => q.id === S.variant)) || (FB ? FB.variants[0] : { id: 'fb', c: '#0E1116', f: '#0E1116' });
     const cellM = solarTex(V), frameM = plain(V.f, { roughness: 0.4, metalness: 0.7 }), back = plain('#1a1c1f', { roughness: 0.8 }), b = ctx.batch, top = N.topLevel(p);
     const off = V.inroof ? 0.8 : 5, H = 3.5, D = 2.4;
@@ -1071,7 +1140,7 @@
       bx(MATS.chrome(), -0.1, 0.95, z + 0.03, -0.07, 1.15, z + 0.045); bx(MATS.chrome(), 0.07, 0.95, z + 0.03, 0.1, 1.15, z + 0.045);
       return true;
     }
-    const style = o.gpanel || (ty === 'garage-wood' ? 'lribbed' : 'ribbed'), n = Math.max(3, Math.round((h - 0.1) / 0.5)), hp = (h - 0.12) / n, y00 = 0.02, tk = 0.042;
+    const style = o.gpanel || (ty === 'garage-wood' ? 'lribbed' : 'ribbed'), n = Math.max(3, Math.round((h - 0.1) / 0.5)), hp = (h - 0.022) / n, y00 = 0.02, tk = 0.042; // S27: viršutinė plokštė siekia angos viršų (anksčiau ~11 cm plyšys su dangumi)
     for (let i = 0; i < n; i++) {
       const y0 = y00 + hp * i, y1 = y00 + hp * (i + 1) - 0.008;
       if (gwinN === 2 && i === n - 1) { // langeliai: viršutinėje plokštėje – atskiri stikliniai langeliai su rėmeliais
@@ -1184,9 +1253,12 @@
       const z0 = zOf(p, x.li), A = [x.c[0] + x.n[0] * x.t / 2, x.c[1] + x.n[1] * x.t / 2], hw = o.w / 2, y0 = z0 + (o.sill || 0), y1 = y0 + o.h;
       const meta = lodMeta({ stage: 'facade', level: x.li, part: 'facade', baseY: M(z0) }, 2, 'trim');
       const bx = (s0, s1, ya, yb) => b.obox(meta, A, x.u, x.n, s0, s1, 0, proj, M(ya), M(yb), { pn: m, nn: m, end0: m, end1: m, top: m, bot: m });
-      bx(-hw - tw, hw + tw, y1, y1 + tw);                 // viršus
-      bx(-hw - tw, -hw, y0 - ((o.sill || 0) > 5 ? 0 : tw), y1);   // kairė
-      bx(hw, hw + tw, y0 - ((o.sill || 0) > 5 ? 0 : tw), y1);     // dešinė
+      // K13: kai langas kerta šlaitą (frontonas, mansarda) – apvadas apkerpamas pagal stogą (nekyšo virš jo)
+      const RGm = N.RoofGeo && N.RoofGeo.surfaceAt ? N.RoofGeo.model(p) : null, zr = (sOff) => { if (!RGm) return null; const q = [x.c[0] + x.u[0] * sOff - x.n[0] * 30, x.c[1] + x.u[1] * sOff - x.n[1] * 30]; return N.RoofGeo.surfaceAt(RGm, q[0], q[1]); };
+      const zC = zr(0), zL = zr(-hw - tw / 2), zR = zr(hw + tw / 2), yL = zL != null ? Math.min(y1, zL) : y1, yR = zR != null ? Math.min(y1, zR) : y1, lo = y0 - ((o.sill || 0) > 5 ? 0 : tw);
+      if (!(zC != null && y1 + tw > zC - 1)) bx(-hw - tw, hw + tw, y1, y1 + tw);                 // viršus
+      if (yL > lo + 3) bx(-hw - tw, -hw, lo, yL);   // kairė
+      if (yR > lo + 3) bx(hw, hw + tw, lo, yR);     // dešinė
       if (!((o.sill || 0) > 5)) bx(-hw - tw, hw + tw, y0 - tw, y0);   // apačia, jei nėra palangės
     }
   }

@@ -157,6 +157,7 @@
       .map((r) => ({ id: r.id, name: r.name, pts: r.pts, z: +r.grade, bb: G.bbox(r.pts) }));
     const I = { rev: p._rev, pts, plane, res, site, rect, basements, fnd, flat: !pts.length, lowSide: null, zb: null, zones, ret: s.talus ? RET_TALUS : RET, lat: lattice(pts) };
     cache.set(p, I);
+    try { I.zIn = basements.length ? N.levelZ(p, Math.min(...basements)) - 40 : -45; } catch (e) { I.zIn = -45; } // žemė po namu: žemiau žemiausio rūsio grindų (KRITIKA K18 / K23)
     I.ramps = [];
     if (rect && basements.length && s.walkout) {
       const lo = Math.min(...basements);
@@ -244,9 +245,11 @@
   function platform(p, x, y, nat, I) {
     if (I.zb != null && I.lowSide) {
       const r = I.rect, ext = MARGIN;
-      const onLow = { S: y > r.y1 && x > r.x0 - ext && x < r.x1 + ext, N: y < r.y0 && x > r.x0 - ext && x < r.x1 + ext, W: x < r.x0 && y > r.y0 - ext && y < r.y1 + ext, E: x > r.x1 && y > r.y0 - ext && y < r.y1 + ext }[I.lowSide];
+      const e0 = 45; // KRITIKA K23: nuleistas gruntas prasideda nuo pat sienos paviršiaus (anksčiau – po ~1–20 cm: žolė uždengdavo rūsio langus)
+      const onLow = { S: y > r.y1 - e0 && x > r.x0 - ext && x < r.x1 + ext, N: y < r.y0 + e0 && x > r.x0 - ext && x < r.x1 + ext, W: x < r.x0 + e0 && y > r.y0 - ext && y < r.y1 + ext, E: x > r.x1 - e0 && y > r.y0 - ext && y < r.y1 + ext }[I.lowSide];
       if (onLow) return Math.min(nat, I.zb);
     }
+    if (I.rect && inRect(I.rect, x, y)) return Math.min(nat, I.zIn != null ? I.zIn : -45); // KRITIKA K18: po namu žemė visada žemiau grindų pagrindo (garaže neauga žolė)
     if (I.fnd === 'PAM-02' && !I.basements.length) return Math.max(-45, Math.min(nat, -15));
     return Math.min(nat, -15);
   }

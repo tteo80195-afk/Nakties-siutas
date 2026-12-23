@@ -2,7 +2,7 @@
  "id": "22-kiemas-mansardos",
  "name": "Namas uždaru žiedu aplink vidinį kiemą 5 × 5 m, mansarda virš šiaurinio ir rytinio sparnų, dveji laiptai",
  "type": "namas su vidiniu kiemu ir mansardomis",
- "clicks": 242,
+ "clicks": 241,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -235,17 +235,16 @@
   "229. Vieta plane y, cm = -200",
   "230. Kukulės plotis, cm = 150",
   "231. Kukulė: Pridėti",
-  "232. Išskleisti „Tikslūs matmenys ir vieta“",
-  "233. Vieta plane x, cm = 1175",
-  "234. Kukulė: Pridėti",
-  "235. Zona: Išorė",
-  "236. Skirtukas: Stogas",
-  "237. Pridėti stogo langą",
-  "238. Stogo lango ruošinys: sky-78x118",
-  "239. Aukštas 1",
-  "240. Stoglangis plane",
-  "241. Esc",
-  "242. Zona: Planas"
+  "232. Vieta plane x, cm = 1175",
+  "233. Kukulė: Pridėti",
+  "234. Zona: Išorė",
+  "235. Skirtukas: Stogas",
+  "236. Pridėti stogo langą",
+  "237. Stogo lango ruošinys: sky-78x118",
+  "238. Aukštas 1",
+  "239. Stoglangis plane",
+  "240. Esc",
+  "241. Zona: Planas"
  ],
  "items": [
   {
@@ -975,14 +974,16 @@
    "id": "L0",
    "status": "ok",
    "want": "280/30",
-   "got": "280/30"
+   "got": "280/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "260/30",
-   "got": "260/30"
+   "got": "260/30",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -998,6 +999,7 @@
   "d": 2400
  },
  "scale": 0.2285,
+ "exposed": [],
  "project": {
   "rooms": 19,
   "openings": 37,
@@ -1059,27 +1061,28 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rdoddhw9",
-  "r2": "r90ovv7g",
-  "r3": "r3ady0sm",
-  "r4": "roamijx8",
-  "r5": "r3boe1c7",
-  "r6": "r9nffczq",
-  "r7": "rrgh8ass",
-  "r8": "rvvdot2v",
-  "r9": "rnkqm3wd",
-  "r10": "rc38ytkn",
-  "r11": "r9ax75r1",
-  "r13": "r0bzt699",
-  "r14": "r8pter0j",
-  "r15": "rk10vedo",
-  "r16": "roa3hcgh",
-  "r17": "rvf2b8dl",
-  "r18": "rrf7bzt1",
-  "r19": "rnhh4pci",
-  "r12": "rerbm8gf"
+  "r1": "r5y00g7x",
+  "r2": "rk6203lf",
+  "r3": "rsean3pn",
+  "r4": "r1v51t8a",
+  "r5": "rqgbfiem",
+  "r6": "rjmkt06a",
+  "r7": "rgt0rnzc",
+  "r8": "rorz5v3a",
+  "r9": "riejqyp7",
+  "r10": "rasjwfj2",
+  "r11": "r7vsc9sf",
+  "r13": "rlb9nb9n",
+  "r14": "roqotwwd",
+  "r15": "rutyevla",
+  "r16": "rho22vkz",
+  "r17": "riy63mog",
+  "r18": "rbysa9oq",
+  "r19": "r7astk1c",
+  "r12": "r4hvy664"
  },
- "sec": 359,
- "app": "0dfb638b",
- "at": "2026-12-23T21:21Z"
+ "projectBytes": 12870,
+ "sec": 438,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:50Z"
 }

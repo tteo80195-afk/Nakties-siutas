@@ -2,7 +2,7 @@
  "id": "14-mansardinis-rusio-garazas",
  "name": "Namas su laužtiniu mansardiniu stogu ir garažu rūsyje (nuovaža 15 %)",
  "type": "mansardinis stogas ir garažas rūsyje",
- "clicks": 157,
+ "clicks": 152,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -142,25 +142,20 @@
   "136. Stogo tipas: mansard",
   "137. Nuolydis, ° = 70",
   "138. Karnizas, cm = 40",
-  "139. Pridėti stogo langą",
-  "140. Stogo lango ruošinys: dormer-gable-150",
-  "141. Stogo langas su iškyša plane",
-  "142. Stogo langas su iškyša plane (30 cm nuo krašto – ties kraštu atmesta)",
-  "143. Esc",
-  "144. Zona: Išorė",
-  "145. Skirtukas: Stogas",
-  "146. Pridėti stogo langą",
-  "147. Stogo lango ruošinys: dormer-gable-150",
-  "148. Stogo langas su iškyša plane",
-  "149. Stogo langas su iškyša plane (30 cm nuo krašto – ties kraštu atmesta)",
-  "150. Esc",
-  "151. Zona: Išorė",
-  "152. Skirtukas: Stogas",
-  "153. Pridėti stogo langą",
-  "154. Stogo lango ruošinys: dormer-gable-150",
-  "155. Stogo langas su iškyša plane",
-  "156. Esc",
-  "157. Zona: Planas"
+  "139. Dukart spustelėti stogą 3D vaizde (pažymėti)",
+  "140. Mansardos variantas: Aukšta 75° / 25°",
+  "141. Stogo lango ruošinys: dormer-gable-150",
+  "142. Išskleisti „Tikslūs matmenys ir vieta“",
+  "143. Vieta plane x, cm = 350",
+  "144. Vieta plane y, cm = 50",
+  "145. Kukulės plotis, cm = 150",
+  "146. Kukulė: Pridėti",
+  "147. Vieta plane x, cm = 850",
+  "148. Kukulė: Pridėti",
+  "149. Vieta plane x, cm = 925",
+  "150. Vieta plane y, cm = 950",
+  "151. Kukulė: Pridėti",
+  "152. Zona: Planas"
  ],
  "items": [
   {
@@ -595,7 +590,8 @@
    "id": "main",
    "status": "netikslu",
    "want": "mansard 70° karnizas 40 kraigas x",
-   "got": "mansard 60° karnizas 40 kraigas x",
+   "got": "mansard 75° karnizas 40 kraigas x",
+   "note": "mansardos variantas: apatinis 75°, viršutinis 25° (norėta 70° / 25°); laisvų nuolydžio laukų nėra – tik 12 variantų",
    "why": "nuolydžio ribos: Nuolydis, °: slankiklis leidžia tik 30–60, norėta 70"
   },
   {
@@ -603,48 +599,51 @@
    "id": "f5",
    "status": "ok",
    "want": "150×140 @250,0",
-   "got": "150×0 @250,30 dormer",
+   "got": "150 @250,0 dormer-gable-150",
    "devCm": 0,
-   "preset": "dormer-gable-150"
+   "via": "Išorės skydelio tikslūs laukai (pažymėjus stogą 3D)"
   },
   {
    "kind": "dormer",
    "id": "f6",
    "status": "ok",
    "want": "150×140 @750,0",
-   "got": "150×0 @750,30 dormer",
+   "got": "150 @750,0 dormer-gable-150",
    "devCm": 0,
-   "preset": "dormer-gable-150"
+   "via": "Išorės skydelio tikslūs laukai (pažymėjus stogą 3D)"
   },
   {
    "kind": "dormer",
    "id": "f7",
    "status": "ok",
    "want": "150×140 @825,900",
-   "got": "150×0 @825,900 dormer",
+   "got": "150 @825,900 dormer-gable-150",
    "devCm": 0,
-   "preset": "dormer-gable-150"
+   "via": "Išorės skydelio tikslūs laukai (pažymėjus stogą 3D)"
   },
   {
    "kind": "level",
    "id": "L-1",
    "status": "ok",
    "want": "250/30",
-   "got": "250/30"
+   "got": "250/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L0",
    "status": "ok",
    "want": "280/30",
-   "got": "280/30"
+   "got": "280/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "260/30",
-   "got": "260/30"
+   "got": "260/30",
+   "devCm": 0
   }
  ],
  "errors": [
@@ -662,6 +661,13 @@
   "d": 2400
  },
  "scale": 0.30466666666666664,
+ "mans": {
+  "low": 75,
+  "up": 25,
+  "variant": "auksta-75",
+  "h1": 2
+ },
+ "exposed": [],
  "project": {
   "rooms": 14,
   "openings": 21,
@@ -699,22 +705,23 @@
   "apsaugos": []
  },
  "idMap": {
-  "r5": "rag3xdwz",
-  "r6": "rcwpg5jg",
-  "r7": "rg9xathu",
-  "r8": "r9a2rqms",
-  "r9": "rc8ihq80",
-  "r10": "rbdljumq",
-  "r11": "rath92vv",
-  "r12": "r7tujb2s",
-  "r13": "rykncf40",
-  "r14": "ragypw3y",
-  "r1": "razhxlca",
-  "r2": "repdy347",
-  "r3": "rqykl5nn",
-  "r4": "rjyuvmx8"
+  "r5": "ruo75wel",
+  "r6": "rmbumgs3",
+  "r7": "r2oefgrq",
+  "r8": "reuetydu",
+  "r9": "rfu39k9d",
+  "r10": "reaor3k6",
+  "r11": "rov2lxbl",
+  "r12": "rv28e9jq",
+  "r13": "r6rmo2iv",
+  "r14": "rzykdon1",
+  "r1": "rzfeivej",
+  "r2": "r8iy4z3z",
+  "r3": "r0sufpgq",
+  "r4": "r8ussq93"
  },
+ "projectBytes": 8442,
  "sec": 223,
- "app": "0dfb638b",
- "at": "2026-12-23T21:00Z"
+ "app": "985cd6db",
+ "at": "2026-12-23T22:43Z"
 }

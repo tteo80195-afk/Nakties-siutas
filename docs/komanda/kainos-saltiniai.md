@@ -360,3 +360,17 @@ Likusių sk-* daiktų kodai (fontanas, tvenkinys, sporto aikštelės, ūkiniai) 
 | FAS-PAS-01 | Pašto dėžutė | vnt | 24 / 75 / 280 | finonamai.lt, skelbiu.lt (2026-12-21); premium – prielaida |
 | NAM-GAR-03 | Ritininiai garažo vartai | vnt | 950 / 1 450 / 2 900 | Hormann 2500×2100 597 €, Kronway 779 €, automatika 135–150 € (skelbiu.lt, kainos.lt, 2026-12-21); prielaida |
 | NAM-SAE-02 | Saulės elektrinė ant stogo (už kWp, su inverteriu ir montavimu) | kW | 605 / 680 / 913 (su rinka ×1,1: 550 / 620 / 830 be) | ENA 2026 II ketv. 591 €/kW (moduliai 212 €/kW), LEA 5 860 € / 10 kW (2026-12-21) |
+
+## 9 dalis – sąmatos pilnumas (KRITIKAS 2125, 2026-12-23)
+
+| Kodas | Pavadinimas | Vnt. | €/vnt. (be ×1,1) | Šaltinis / patikrinta |
+|---|---|---|---|---|
+| NAM-GRB-01 | Betoninių grindų apdaila (garažas, techninė, sandėliukas) | m² | E 8 / O 15 / P 46 | paslaugos.lt: šlifavimas + impregnavimas nuo 15 €/m², sutvirtinimas nuo dulkėjimo nuo 1 €/m², šlifavimas 5–15; skaidymas – patikrinta: ne |
+| NAM-LGA-01 | Garažo lubos (GK EI30 / glaistytos) | m² | E 20 / O 48 / P 70 | senukai.lt / ermitazas.lt GKF 12,5 mm 3,5–4,3 €/m²; profilis ir darbas – patikrinta: ne; EI30 – STR 2.01.01(2) |
+| NAM-PRI-01 | Virtuvės priešsienis 60 cm | m² | E 45 / O 56 / P 240 | paslaugos.lt plytelių klijavimas 25–35 €/m²; HPL ir stiklas – patikrinta: ne |
+| SAP-10 | Angokraščių apdaila | m | 11,5 | infostatyba.lt (senas kainynas) 9,60 €/m + ≈ 20 %; patikrinta: ne (nauji viešų kainų nerasta) |
+| SAP-12 | Gruntas po plytelėmis (GK) | m² | 2 | prielaida (patikrinta: ne) |
+| PAR-09 | Fasado pastoliai | m² | 6,5 | Žemaitijos pastoliai: nuoma nuo 1 €/m² / 30 d.; montavimas – patikrinta: ne |
+| PAR-10 | Statybinių atliekų išvežimas | m² gr. | 7 | paslaugos.lt 8–20 €/m³ (vid. 12); tūris 0,4–0,6 m³/m² – patikrinta: ne |
+| PAR-11 | Galutinis valymas | m² gr. | 2,5 | paslaugos.lt 1–3 €/m² (vid. 2) |
+| STD-09 / STD-27 | Latakai / lietvamzdžiai (atskirai) | m | 15 / 15 | data/isore/stogo-priedai.json: latakai 5,2 (2,7–15), lietvamzdžiai 6,6 (3,5–9,8) €/m medžiaga; montavimas – patikrinta: ne |

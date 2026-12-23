@@ -258,7 +258,7 @@
       const pl = it.snPl;
       if (!pl) return;
       const rec = Object.assign({ id: 'it-' + it.id, itemId: it.id, type: A.type, variant: v.id, d: dm.d, h: dm.h || def.h || T.h }, pl, { w: dm.w, level });
-      ['trap', 'sill', 'lintel', 'floors', 'roof', 'glass'].forEach((k) => { if (it[k] != null) rec[k] = it[k]; }); if (it.y != null && isFinite(+it.y)) rec.y = +it.y;
+      ['trap', 'sill', 'lintel', 'floors', 'roof', 'glass'].forEach((k) => { if (it[k] != null) rec[k] = it[k]; }); if (it.ay != null && isFinite(+it.ay)) rec.y = +it.ay; // K19: it.y – daikto vieta PLANE (ne aukštis nuo grindų – anksčiau balkonas kabojo +10 m)
       out.push(rec);
     });
     return out;

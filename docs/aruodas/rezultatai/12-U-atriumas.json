@@ -580,7 +580,8 @@
    "id": "L0",
    "status": "ok",
    "want": "270/30",
-   "got": "270/30"
+   "got": "270/30",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -631,19 +632,20 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rri2tljn",
-  "r2": "ribumpnr",
-  "r3": "rze1czgf",
-  "r4": "rguf2nr0",
-  "r5": "rnm8ac1g",
-  "r6": "r8vegny0",
-  "r7": "rtfaat5x",
-  "r8": "rr70ayub",
-  "r9": "rpmodam5",
-  "r10": "rxc6c9x9",
-  "r11": "rrnu9gvb"
+  "r1": "rqv00fh5",
+  "r2": "rbk6cnxo",
+  "r3": "rrre2aqg",
+  "r4": "rj7twb7y",
+  "r5": "rj97umc6",
+  "r6": "rgj8ce0m",
+  "r7": "rj3v7urf",
+  "r8": "r7nfc7r8",
+  "r9": "rvkd11bk",
+  "r10": "rusoodku",
+  "r11": "rh3ddfcf"
  },
- "sec": 199,
- "app": "148d25ae",
- "at": "2026-12-23T21:06Z"
+ "projectBytes": 7684,
+ "sec": 212,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:39Z"
 }

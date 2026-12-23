@@ -2,7 +2,7 @@
  "id": "05-ketursl-priestatas",
  "name": "Vienaaukštis keturšlaitis su žemesniu dvigubo garažo priestatu ir prieangiu ant kolonų",
  "type": "keturšlaitis su priestatu",
- "clicks": 132,
+ "clicks": 131,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -129,13 +129,12 @@
   "123. bay: Pridėti",
   "124. Priestato tipas: porch",
   "125. Priestato variantas: dvislaitis-kolonos",
-  "126. Išskleisti „Tikslūs matmenys ir vieta“",
-  "127. Vieta plane x, cm = -370",
-  "128. Vieta plane y, cm = 525",
-  "129. Plotis, cm = 200",
-  "130. Gylis, cm = 200",
-  "131. porch: Pridėti",
-  "132. Zona: Planas"
+  "126. Vieta plane x, cm = -370",
+  "127. Vieta plane y, cm = 525",
+  "128. Plotis, cm = 200",
+  "129. Gylis, cm = 200",
+  "130. porch: Pridėti",
+  "131. Zona: Planas"
  ],
  "items": [
   {
@@ -591,7 +590,8 @@
    "id": "L0",
    "status": "ok",
    "want": "280/30",
-   "got": "280/30"
+   "got": "280/30",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -607,6 +607,7 @@
   "d": 2400
  },
  "scale": 0.16035087719298247,
+ "exposed": [],
  "project": {
   "rooms": 12,
   "openings": 23,
@@ -641,20 +642,21 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rf1k2fc9",
-  "r2": "r6e4h4wv",
-  "r3": "rmcjer0r",
-  "r4": "rywyv86j",
-  "r5": "re9nijry",
-  "r6": "r1v5e0bl",
-  "r7": "rlck4opy",
-  "r8": "rj1zrpbd",
-  "r9": "rzo3ajjg",
-  "r10": "re9fimpc",
-  "r11": "rs16edd6",
-  "r12": "rhntpbpt"
+  "r1": "ruve87t7",
+  "r2": "r89v8j2t",
+  "r3": "r8rvdp03",
+  "r4": "rtjvr9gl",
+  "r5": "r73ctnod",
+  "r6": "r9r5x2gx",
+  "r7": "r95dzjc7",
+  "r8": "rrcfc7vi",
+  "r9": "ryc9djz9",
+  "r10": "r77hp863",
+  "r11": "r0rsgkj2",
+  "r12": "r2grqt4y"
  },
- "sec": 208,
- "app": "148d25ae",
- "at": "2026-12-23T21:12Z"
+ "projectBytes": 8591,
+ "sec": 298,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:32Z"
 }

@@ -1,0 +1,572 @@
+{
+ "id": "31-mazos-patalpos",
+ "name": "Senas namas su labai mažomis patalpomis: WC 80 × 110, podėlis 60 × 110, tambūras 110 × 110, 70 cm pločio 9 m koridorius",
+ "type": "labai mažos ir siauros patalpos",
+ "clicks": 109,
+ "log": [
+  "1. Pradžia: Tuščias lapas",
+  "2. Apkeisti 2D ir 3D (planas – didelis)",
+  "3. Esc (nieko nepažymėta – aukšto skydelis)",
+  "4. Lubų aukštis, cm = 250",
+  "5. Perdangos storis, cm = 25",
+  "6. Įrankis: room",
+  "7. Kambarys „Kambarys“ tempiant",
+  "8. Kambarys „Tambūras“ tempiant",
+  "9. Tipas skydelyje: hall",
+  "10. Kambarys „WC“ tempiant",
+  "11. Tipas skydelyje: wc",
+  "12. Kambarys „Podėlis“ tempiant",
+  "13. Kambarys „Dušas“ tempiant",
+  "14. Tipas skydelyje: bath",
+  "15. Kambarys „Koridoriukas“ tempiant",
+  "16. Kambarys „Virtuvėlė“ tempiant",
+  "17. Tipas skydelyje: kitchen",
+  "18. Kambarys „Miegamoji niša“ tempiant",
+  "19. Tipas skydelyje: bedroom",
+  "20. Kambarys „Siauras koridorius“ tempiant",
+  "21. Kambarys „Miegamasis“ tempiant",
+  "22. Kambarys „Sandėliukas“ tempiant",
+  "23. Tipas skydelyje: storage",
+  "24. Kambarys „Kabinetas“ tempiant",
+  "25. Tipas skydelyje: office",
+  "26. Esc (baigti braižyti)",
+  "27. Įrankis: door",
+  "28. Durų tipas: ext-classic",
+  "29. Savas plotis, cm = 70",
+  "30. Savas aukštis, cm = 195",
+  "31. Durys o1 sienoje",
+  "32. Durų tipas: int-panel",
+  "33. Savas aukštis, cm = 210",
+  "34. Durys o2 sienoje",
+  "35. Savas plotis, cm = 60",
+  "36. Durys o3 sienoje",
+  "37. Savas plotis, cm = 50",
+  "38. Durys o4 sienoje",
+  "39. Savas plotis, cm = 60",
+  "40. Durys o5 sienoje",
+  "41. Savas plotis, cm = 70",
+  "42. Durys o6 sienoje",
+  "43. Durys o7 sienoje",
+  "44. Durys o8 sienoje",
+  "45. Durų tipas: opening",
+  "46. Savas plotis, cm = 100",
+  "47. Durys o9 sienoje",
+  "48. Durų tipas: int-panel",
+  "49. Savas plotis, cm = 80",
+  "50. Durys o10 sienoje",
+  "51. Savas plotis, cm = 70",
+  "52. Durys o11 sienoje",
+  "53. Savas plotis, cm = 60",
+  "54. Durys o12 sienoje",
+  "55. Savas plotis, cm = 70",
+  "56. Durys o13 sienoje",
+  "57. Įrankis: window",
+  "58. Lango tipas (ruošinys): double",
+  "59. Savas plotis, cm = 150",
+  "60. Savas aukštis, cm = 140",
+  "61. Sava palangė, cm = 85",
+  "62. Langas o14 sienoje",
+  "63. Langas o15 sienoje",
+  "64. Lango tipas (ruošinys): narrow",
+  "65. Savas plotis, cm = 40",
+  "66. Savas aukštis, cm = 40",
+  "67. Sava palangė, cm = 160",
+  "68. Langas o16 sienoje",
+  "69. Esc (žymėjimo įrankis)",
+  "70. Pažymėti angą o16",
+  "71. Lango tipas skydelyje: single",
+  "72. Įrankis: window",
+  "73. Lango tipas (ruošinys): single",
+  "74. Savas plotis, cm = 50",
+  "75. Savas aukštis, cm = 50",
+  "76. Sava palangė, cm = 150",
+  "77. Langas o17 sienoje",
+  "78. Savas plotis, cm = 100",
+  "79. Savas aukštis, cm = 140",
+  "80. Sava palangė, cm = 85",
+  "81. Langas o18 sienoje",
+  "82. Lango tipas (ruošinys): single",
+  "83. Savas plotis, cm = 120",
+  "84. Savas aukštis, cm = 140",
+  "85. Sava palangė, cm = 85",
+  "86. Langas o19 sienoje",
+  "87. Esc (žymėjimo įrankis)",
+  "88. Pažymėti angą o19",
+  "89. Lango tipas skydelyje: double",
+  "90. Įrankis: window",
+  "91. Lango tipas (ruošinys): double",
+  "92. Savas plotis, cm = 150",
+  "93. Savas aukštis, cm = 140",
+  "94. Sava palangė, cm = 85",
+  "95. Langas o20 sienoje",
+  "96. Lango tipas (ruošinys): single",
+  "97. Savas plotis, cm = 90",
+  "98. Savas aukštis, cm = 140",
+  "99. Sava palangė, cm = 85",
+  "100. Langas o21 sienoje",
+  "101. Savas plotis, cm = 40",
+  "102. Savas aukštis, cm = 60",
+  "103. Sava palangė, cm = 120",
+  "104. Langas o22 sienoje",
+  "105. Esc",
+  "106. Zona: Išorė",
+  "107. Skirtukas: Stogas",
+  "108. Karnizas, cm = 40",
+  "109. Zona: Planas"
+ ],
+ "items": [
+  {
+   "kind": "room",
+   "id": "r1",
+   "status": "ok",
+   "name": "Kambarys",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r2",
+   "status": "ok",
+   "name": "Tambūras",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r3",
+   "status": "ok",
+   "name": "WC",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r4",
+   "status": "ok",
+   "name": "Podėlis",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r5",
+   "status": "ok",
+   "name": "Dušas",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r6",
+   "status": "ok",
+   "name": "Koridoriukas",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r7",
+   "status": "ok",
+   "name": "Virtuvėlė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r8",
+   "status": "ok",
+   "name": "Miegamoji niša",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r9",
+   "status": "ok",
+   "name": "Siauras koridorius",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r10",
+   "status": "ok",
+   "name": "Miegamasis",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r11",
+   "status": "ok",
+   "name": "Sandėliukas",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r12",
+   "status": "ok",
+   "name": "Kabinetas",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o1",
+   "status": "ok",
+   "at": [
+    555,
+    0
+   ],
+   "devCm": 0,
+   "want": "ext-classic 70×195/0",
+   "got": "ext-classic 70×195/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o2",
+   "status": "ok",
+   "at": [
+    555,
+    110
+   ],
+   "devCm": 0,
+   "want": "int-panel 70×210/0",
+   "got": "int-panel 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o3",
+   "status": "ok",
+   "at": [
+    650,
+    110
+   ],
+   "devCm": 0,
+   "want": "int-panel 60×210/0",
+   "got": "int-panel 60×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o4",
+   "status": "ok",
+   "at": [
+    720,
+    110
+   ],
+   "devCm": 0,
+   "want": "int-panel 50×210/0",
+   "got": "int-panel 50×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o5",
+   "status": "ok",
+   "at": [
+    825,
+    110
+   ],
+   "devCm": 0,
+   "want": "int-panel 60×210/0",
+   "got": "int-panel 60×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o6",
+   "status": "ok",
+   "at": [
+    585,
+    185
+   ],
+   "devCm": 0,
+   "want": "int-panel 70×210/0",
+   "got": "int-panel 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o7",
+   "status": "ok",
+   "at": [
+    785,
+    185
+   ],
+   "devCm": 0,
+   "want": "int-panel 70×210/0",
+   "got": "int-panel 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o8",
+   "status": "ok",
+   "at": [
+    500,
+    55
+   ],
+   "devCm": 0,
+   "want": "int-panel 70×210/0",
+   "got": "int-panel 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o9",
+   "status": "ok",
+   "at": [
+    500,
+    290
+   ],
+   "devCm": 0,
+   "want": "opening 100×210/0",
+   "got": "opening 100×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o10",
+   "status": "ok",
+   "at": [
+    250,
+    400
+   ],
+   "devCm": 0,
+   "want": "int-panel 80×210/0",
+   "got": "int-panel 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o11",
+   "status": "ok",
+   "at": [
+    225,
+    470
+   ],
+   "devCm": 0,
+   "want": "int-panel 70×210/0",
+   "got": "int-panel 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o12",
+   "status": "ok",
+   "at": [
+    495,
+    470
+   ],
+   "devCm": 0,
+   "want": "int-panel 60×210/0",
+   "got": "int-panel 60×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o13",
+   "status": "ok",
+   "at": [
+    720,
+    470
+   ],
+   "devCm": 0,
+   "want": "int-panel 70×210/0",
+   "got": "int-panel 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o14",
+   "status": "ok",
+   "at": [
+    0,
+    200
+   ],
+   "devCm": 0,
+   "want": "double 150×140/85",
+   "got": "double 150×140/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o15",
+   "status": "ok",
+   "at": [
+    250,
+    0
+   ],
+   "devCm": 0,
+   "want": "double 150×140/85",
+   "got": "double 150×140/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o16",
+   "status": "ok",
+   "at": [
+    650,
+    0
+   ],
+   "devCm": 0,
+   "want": "single 40×40/160",
+   "got": "single 40×40/160",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o17",
+   "status": "ok",
+   "at": [
+    825,
+    0
+   ],
+   "devCm": 0,
+   "want": "single 50×50/150",
+   "got": "single 50×50/150",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o18",
+   "status": "ok",
+   "at": [
+    900,
+    290
+   ],
+   "devCm": 0,
+   "want": "single 100×140/85",
+   "got": "single 100×140/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o19",
+   "status": "ok",
+   "at": [
+    225,
+    700
+   ],
+   "devCm": 0,
+   "want": "double 120×140/85",
+   "got": "double 120×140/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o20",
+   "status": "ok",
+   "at": [
+    720,
+    700
+   ],
+   "devCm": 0,
+   "want": "double 150×140/85",
+   "got": "double 150×140/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o21",
+   "status": "ok",
+   "at": [
+    900,
+    585
+   ],
+   "devCm": 0,
+   "want": "single 90×140/85",
+   "got": "single 90×140/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o22",
+   "status": "ok",
+   "at": [
+    0,
+    435
+   ],
+   "devCm": 0,
+   "want": "single 40×60/120",
+   "got": "single 40×60/120",
+   "typeOk": true
+  },
+  {
+   "kind": "roof",
+   "id": "main",
+   "status": "ok",
+   "want": "gable 35° karnizas 40 kraigas x",
+   "got": "gable 35° karnizas 40 kraigas x"
+  },
+  {
+   "kind": "level",
+   "id": "L0",
+   "status": "ok",
+   "want": "250/25",
+   "got": "250/25",
+   "devCm": 0
+  }
+ ],
+ "errors": [],
+ "console": [],
+ "offset": [
+  150,
+  150
+ ],
+ "site": {
+  "x": -900,
+  "y": -700,
+  "w": 3000,
+  "d": 2400
+ },
+ "scale": 0.3264285714285714,
+ "exposed": [],
+ "project": {
+  "rooms": 12,
+  "openings": 22,
+  "items": 0,
+  "levels": [
+   {
+    "idx": 0,
+    "height": 250,
+    "dz": 0,
+    "rooms": 12
+   }
+  ],
+  "top": 0,
+  "oddRooms": [],
+  "roofs": 0,
+  "roof": {
+   "type": "gable",
+   "pitch": 35,
+   "overhang": 40,
+   "exposed": "flat"
+  },
+  "roofParts": [],
+  "apsaugos": []
+ },
+ "idMap": {
+  "r1": "rzif93ma",
+  "r2": "rh03ea9e",
+  "r3": "re786k5y",
+  "r4": "rme94b5j",
+  "r5": "r8f39ltu",
+  "r6": "rzaitiom",
+  "r7": "rh0lk6jn",
+  "r8": "r9vguylx",
+  "r9": "rms8aqsw",
+  "r10": "rxtu2373",
+  "r11": "r3hggcqr",
+  "r12": "rgmcehnm"
+ },
+ "projectBytes": 11382,
+ "sec": 122,
+ "app": "1846682b",
+ "at": "2026-12-23T23:08Z"
+}

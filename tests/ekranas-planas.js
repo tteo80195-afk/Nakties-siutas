@@ -307,13 +307,17 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
       await pg.mouse.click(S[0], S[1]); await pg.waitForTimeout(400);
     }
     await pg.fill('#f-ekcsz', '120x150/90'); await pg.press('#f-ekcsz', 'Enter'); await pg.waitForTimeout(200);
-    chk(await pg.evaluate(() => { const c = N.EkPlanas.custom('window'), r = [...document.querySelectorAll('#pb .ek-crec [data-ekcrec]')].map((b) => b.textContent); return c.w === 120 && c.h === 150 && c.sill === 90 && r.length === 1 && r[0] === '140×160/85'; }), 'kitas dydis „120x150/90“; „Neseniai:“ – tik panaudotas 140×160/85');
+    const RC = await pg.evaluate(() => { const c = N.EkPlanas.custom('window'), r = [...document.querySelectorAll('#pb .ek-crec [data-ekcrec]')].map((b) => ({ t: b.textContent, k: b.dataset.ekcreck })); return { c, r, st0: (N.WIN_PRESETS[N.App.winPreset] || N.WIN_PRESETS[1]).style }; });
+    chk(RC.c.w === 120 && RC.c.h === 150 && RC.c.sill === 90 && RC.r.length === 1 && /140×160\/85$/.test(RC.r[0].t) && RC.r[0].k === RC.st0 + '|140|160|85', 'kitas dydis „120x150/90“; „Neseniai:“ – tik panaudotas: tipas + 140×160/85', JSON.stringify(RC));
+    // kitas lango tipas, tada „Neseniai“ – grąžina ir tipą, ir dydį vienu paspaudimu
+    const other = await pg.evaluate((st0) => N.WIN_PRESETS.findIndex((x) => x.style !== st0), RC.st0);
+    if (other >= 0) { await pg.click(`#pb [data-wp="${other}"]`); await pg.waitForTimeout(250); }
     await pg.evaluate(() => N.Clicks.reset());
-    await pg.click('#pb .ek-crec [data-ekcrec="0"]'); await pg.waitForTimeout(200);
-    const a3 = await pg.evaluate(() => ({ cu: N.EkPlanas.custom('window'), c: N.Clicks.get().total }));
-    chk(a3.cu.w === 140 && a3.cu.h === 160 && a3.cu.sill === 85 && a3.c === 1, 'grįžti prie 140×160/85 – 1 paspaudimas', JSON.stringify(a3));
-    const ps = await pg.evaluate(() => [N.EkPlanas.parseSize('90', false), N.EkPlanas.parseSize('90*210', false), N.EkPlanas.parseSize(' 240 × 150 / 0 ', true), N.EkPlanas.parseSize('abc', true)]);
-    chk(JSON.stringify(ps) === JSON.stringify([{ w: 90, h: null, sill: null }, { w: 90, h: 210, sill: null }, { w: 240, h: 150, sill: 0 }, null]), 'formatai: „90“, „90*210“, „240 × 150 / 0“; netinkamas – atmetamas', JSON.stringify(ps));
+    await pg.click('#pb .ek-crec [data-ekcrec="0"]'); await pg.waitForTimeout(300);
+    const a3 = await pg.evaluate(() => ({ cu: N.EkPlanas.custom('window'), c: N.Clicks.get().total, st: (N.WIN_PRESETS[N.App.winPreset] || {}).style }));
+    chk(a3.cu.w === 140 && a3.cu.h === 160 && a3.cu.sill === 85 && a3.c === 1 && a3.st === RC.st0, 'grįžti prie to paties tipo ir 140×160/85 – 1 paspaudimas', JSON.stringify(a3));
+    const ps = await pg.evaluate(() => [N.EkPlanas.parseSize('90', false), N.EkPlanas.parseSize('90*210', false), N.EkPlanas.parseSize(' 240 × 150 / 0 ', true), N.EkPlanas.parseSize('abc', true), N.EkPlanas.parseSize('240×60/300', true)]);
+    chk(JSON.stringify(ps) === JSON.stringify([{ w: 90, h: null, sill: null }, { w: 90, h: 210, sill: null }, { w: 240, h: 150, sill: 0 }, null, { w: 240, h: 60, sill: 300 }]), 'formatai: „90“, „90*210“, „240 × 150 / 0“, viršlangis „240×60/300“; netinkamas – atmetamas', JSON.stringify(ps));
     if (shots) await pg.screenshot({ path: path.join(outDir, 'po-1440x900-savas-dydis.png'), clip: { x: 1060, y: 150, width: 380, height: 420 } });
     await pg.evaluate(() => { N.EkPlanas.custom('window', null); N.App.setTool('select'); });
   }
@@ -334,6 +338,10 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     await pg.mouse.click(S1[0], S1[1]); await pg.waitForTimeout(500);
     const T2 = await pg.evaluate(() => { const o = N.App.p.openings[N.App.p.openings.length - 1], pr = N.WIN_PRESETS[0]; return { c: N.Clicks.get().clicks, w: o.w, h: o.h, pw: pr.w, ph: pr.h, tool: N.App.plan.tool }; });
     chk(T2.c === 2 && T2.w === T2.pw && T2.h === T2.ph && T2.tool === 'window', 'kitas ruošinys + kitas langas – 2 paspaudimai (be įrankio perjungimo ir Esc)', JSON.stringify(T2));
+    // vienas Esc: baigia lango įrankį ir atžymi ką tik padėtą langą
+    await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
+    chk(await pg.evaluate(() => N.App.plan.tool === 'select' && !N.App.sel), 'vienas Esc – baigia įrankį ir atžymi ką tik padėtą langą (mažoji juosta nelieka)');
+    await pg.click('#dock [data-tool="window"]'); await pg.waitForTimeout(250);
     // kambario įrankis: tipo mygtukai lieka po nubraižymo
     await pg.evaluate(() => { N.App.setTool('room'); const P = N.App.plan; P.cursor = [200, 1500]; }); await pg.waitForTimeout(200);
     await pg.keyboard.type('4x3'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(500);
@@ -345,7 +353,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     await pg.evaluate(() => localStorage.removeItem('nk-ek-addlevel'));
     await pg.click('#addUp'); await pg.waitForTimeout(500);
     chk(await pg.evaluate(() => !!document.querySelector('#dlg[open] [data-eklvmem]')), '„+ aukštas“ dialoge – „Prisiminti pasirinkimą“');
-    await pg.check('#dlg [data-eklvmem]'); await pg.click('#dlg button[value="copy"]'); await pg.waitForTimeout(900);
+    chk(await pg.isChecked('#dlg [data-eklvmem]'), '„Prisiminti pasirinkimą“ – numatytai pažymėta');
+    await pg.click('#dlg button[value="copy"]'); await pg.waitForTimeout(900);
     const m1 = await pg.evaluate(() => ({ mem: localStorage.getItem('nk-ek-addlevel'), lv: N.App.p.levels.length }));
     await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(500);
     await pg.evaluate(() => N.Clicks.reset());
@@ -384,7 +393,9 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     await pg.evaluate(() => N.App.setTool('room')); await pg.waitForTimeout(300);
     chk(await pg.evaluate(() => document.querySelectorAll('#pb .ek-snap [data-eksnap]').length === 3), 'kambario įrankyje – „Pritraukimas: Įprastas / Tik kampai / Išjungtas“');
     await pg.fill('#pb .ek-snap #f-lh', '265'); await pg.press('#pb .ek-snap #f-lh', 'Enter'); await pg.waitForTimeout(300);
-    chk(await pg.evaluate(() => N.getLevel(N.App.p, N.App.level).height === 265 && N.App.plan.tool === 'room'), 'kambario įrankyje – „Šio aukšto lubų aukštis“ (be Esc į aukšto skydelį), įrankis lieka');
+    await pg.fill('#pb .ek-snap #f-ls', '25'); await pg.press('#pb .ek-snap #f-ls', 'Enter'); await pg.waitForTimeout(300);
+    chk(await pg.evaluate(() => { const L = N.getLevel(N.App.p, N.App.level); return L.height === 265 && L.slab === 25 && N.App.plan.tool === 'room'; }), 'kambario įrankyje – „Šio aukšto lubų aukštis“ ir „Perdangos storis“ (be Esc į aukšto skydelį), įrankis lieka');
+    await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(200);
     await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(200);
     await pg.click('#pb .ek-snap [data-eksnap="off"]'); await pg.waitForTimeout(200);
     chk(await pg.evaluate(() => localStorage.getItem('nk-ek-snap') === 'off' && !!document.querySelector('#pb .ek-snap [data-eksnap="off"].on')), '„Išjungtas“ pasirinktas ir įsimintas');

@@ -802,7 +802,7 @@
         else if (!moved) { kill.add(it); stairMsgs.push({ text: tr('„{n}“ nepadėti – laiptai statomi tik name, kambaryje (ne lauke).', { n: nm }) }); }
         return;
       }
-      if (!moved && !terr && !lvExists(p, li + 1)) {
+      if (!moved && !terr && !lvExists(p, li + 1) && !(N.Arch && N.Arch.halfLevelStair && N.Arch.halfLevelStair(p, it))) { // FABLE-B (K20): pusaukščio laiptai aukšto virš savęs nereikalauja
         kill.add(it);
         stairMsgs.push({ text: tr('„{n}“ nepadėti – virš „{l}“ nėra aukšto, laiptai vestų į niekur.', { n: nm, l: N.levelName ? N.levelName(li) : String(li) }), btn: tr('Pridėti aukštą'), fn: (app) => app.addLevel && app.addLevel(li >= 0) });
       }
@@ -939,6 +939,17 @@
     const O = snap.O, I = snap.I, killO = new Set();
     (p.openings || []).forEach((o) => {
       if (!o || O.has(o.id) || !num(o.level)) return;
+      // KRITIKAS S31: naujas langas pastogės sienoje negali kyšoti virš stogo – nuleidžiamas / sumažinamas, o jei netelpa – nepadedamas
+      if (o.kind === 'window' && o.level > 0 && N.Attic && N.Attic.windowRoofTop) {
+        let mx = null; try { mx = N.Attic.windowRoofTop(p, o); } catch (e) { mx = null; }
+        const h0 = num(o.h) ? o.h : 120, s0 = num(o.sill) ? o.sill : 0;
+        if (mx != null && s0 + h0 > mx - 5) {
+          const lim = mx - 10;
+          if (lim - h0 >= 30) { o.sill = Math.round(lim - h0); say(tr('Langas nuleistas – jis kyšotų virš stogo (palangė dabar {a} m).', { a: fmt(o.sill / 100, 2) })); }
+          else if (lim - Math.min(s0, 60) >= 40) { o.sill = Math.min(s0, 60); o.h = Math.round(lim - o.sill); say(tr('Langas sumažintas iki {h} cm aukščio – kitaip kyšotų virš stogo.', { h: o.h })); }
+          else { killO.add(o); say(tr('Langas nepadėtas – čia stogas per žemas (stogo apačia {m} cm nuo grindų). Tinka stogo langas.', { m: mx })); return; }
+        }
+      }
       if (o.kind === 'door' && o.type === 'garage' && o.level >= 1) {
         killO.add(o);
         say(tr('Garažo vartai nepadėti – {l} automobilis neįvažiuotų (vartai – tik 1 aukšte ar rūsyje su nuovaža).', { l: N.levelName ? N.levelName(o.level) : String(o.level) }));

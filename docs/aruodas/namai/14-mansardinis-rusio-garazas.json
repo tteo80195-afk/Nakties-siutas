@@ -178,23 +178,35 @@
   {
    "id": "r13",
    "level": 1,
-   "type": "bath",
-   "name": "Vonia 2",
+   "type": "corridor",
+   "name": "Koridorius 2 a.",
    "pts": [
     [400, 450],
-    [650, 450],
-    [650, 900],
-    [400, 900]
+    [1000, 450],
+    [1000, 570],
+    [400, 570]
    ]
   },
   {
    "id": "r14",
    "level": 1,
+   "type": "bath",
+   "name": "Vonia 2",
+   "pts": [
+    [400, 570],
+    [650, 570],
+    [650, 900],
+    [400, 900]
+   ]
+  },
+  {
+   "id": "r15",
+   "level": 1,
    "type": "kids",
    "name": "Vaikų kambarys",
    "pts": [
-    [650, 450],
-    [1000, 450],
+    [650, 570],
+    [1000, 570],
     [1000, 900],
     [650, 900]
    ]
@@ -356,10 +368,10 @@
    "id": "o12",
    "level": 1,
    "kind": "door",
-   "type": "int-flat",
+   "type": "opening",
    "x": 400,
-   "y": 675,
-   "w": 70,
+   "y": 510,
+   "w": 80,
    "h": 210,
    "sill": 0,
    "wall": [
@@ -368,7 +380,52 @@
    ]
   },
   {
+   "id": "o13",
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 750,
+   "y": 450,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1000, 450],
+    [500, 450]
+   ]
+  },
+  {
+   "id": "o14",
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 525,
+   "y": 570,
+   "w": 70,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1000, 570],
+    [400, 570]
+   ]
+  },
+  {
    "id": "o15",
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 825,
+   "y": 570,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1000, 570],
+    [400, 570]
+   ]
+  },
+  {
+   "id": "o17",
    "level": 0,
    "kind": "window",
    "style": "triple",
@@ -383,7 +440,7 @@
    ]
   },
   {
-   "id": "o16",
+   "id": "o18",
    "level": 0,
    "kind": "window",
    "style": "double",
@@ -398,7 +455,7 @@
    ]
   },
   {
-   "id": "o17",
+   "id": "o19",
    "level": 0,
    "kind": "window",
    "style": "double",
@@ -413,7 +470,7 @@
    ]
   },
   {
-   "id": "o18",
+   "id": "o20",
    "level": 0,
    "kind": "window",
    "style": "double",
@@ -428,7 +485,7 @@
    ]
   },
   {
-   "id": "o19",
+   "id": "o21",
    "level": 0,
    "kind": "window",
    "style": "double",
@@ -443,7 +500,7 @@
    ]
   },
   {
-   "id": "o20",
+   "id": "o22",
    "level": 0,
    "kind": "window",
    "style": "single",
@@ -458,7 +515,7 @@
    ]
   },
   {
-   "id": "o21",
+   "id": "o23",
    "level": 1,
    "kind": "window",
    "style": "double",
@@ -474,7 +531,7 @@
    ]
   },
   {
-   "id": "o22",
+   "id": "o24",
    "level": 1,
    "kind": "window",
    "style": "double",
@@ -490,7 +547,7 @@
    ]
   },
   {
-   "id": "o23",
+   "id": "o25",
    "level": 1,
    "kind": "window",
    "style": "single",
@@ -506,7 +563,7 @@
    ]
   },
   {
-   "id": "o24",
+   "id": "o26",
    "level": 1,
    "kind": "window",
    "style": "double",
@@ -517,12 +574,12 @@
    "sill": 85,
    "gable": true,
    "wall": [
-    [1000, 450],
+    [1000, 570],
     [1000, 900]
    ]
   },
   {
-   "id": "o25",
+   "id": "o27",
    "level": -1,
    "kind": "window",
    "style": "single",
@@ -792,11 +849,22 @@
   },
   {
    "lygis": 1,
+   "tipas": "corridor",
+   "pavadinimas": "Koridorius 2 a.",
+   "kontur": [
+    [400, 450],
+    [1000, 450],
+    [1000, 570],
+    [400, 570]
+   ]
+  },
+  {
+   "lygis": 1,
    "tipas": "bath",
    "pavadinimas": "Vonia 2",
    "kontur": [
-    [400, 450],
-    [650, 450],
+    [400, 570],
+    [650, 570],
     [650, 900],
     [400, 900]
    ]
@@ -806,8 +874,8 @@
    "tipas": "kids",
    "pavadinimas": "Vaikų kambarys",
    "kontur": [
-    [650, 450],
-    [1000, 450],
+    [650, 570],
+    [1000, 570],
     [1000, 900],
     [650, 900]
    ]
@@ -898,8 +966,32 @@
    "lygis": 1,
    "rusis": "door",
    "x": 400,
-   "y": 675,
+   "y": 510,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 750,
+   "y": 450,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 525,
+   "y": 570,
    "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 825,
+   "y": 570,
+   "plotis": 80,
    "aukstis": 210
   },
   {
@@ -1021,8 +1113,8 @@
  ],
  "count": {
   "levels": 3,
-  "rooms": 14,
-  "openings": 22,
+  "rooms": 15,
+  "openings": 25,
   "stairs": 2,
   "roofParts": 1,
   "features": 7

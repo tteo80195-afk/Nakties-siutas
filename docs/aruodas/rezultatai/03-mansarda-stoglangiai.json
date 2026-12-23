@@ -2,7 +2,7 @@
  "id": "03-mansarda-stoglangiai",
  "name": "Namas su mansarda: stoglangiai, du stogo langai su iškyša ir frontonų langai",
  "type": "mansarda su stoglangiais ir frontonais",
- "clicks": 155,
+ "clicks": 153,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -148,17 +148,15 @@
   "142. Vieta plane y, cm = 950",
   "143. Kukulės plotis, cm = 180",
   "144. Kukulė: Pridėti",
-  "145. Išskleisti „Tikslūs matmenys ir vieta“",
-  "146. Vieta plane x, cm = 975",
-  "147. Kukulė: Pridėti",
-  "148. Priestato tipas: juliet",
-  "149. Išskleisti „Tikslūs matmenys ir vieta“",
-  "150. Vieta plane x, cm = 50",
-  "151. Vieta plane y, cm = 775",
-  "152. Aukštas (0 – 1 a.) = 1",
-  "153. Plotis, cm = 120",
-  "154. french-balcony: Pridėti",
-  "155. Zona: Planas"
+  "145. Vieta plane x, cm = 975",
+  "146. Kukulė: Pridėti",
+  "147. Priestato tipas: juliet",
+  "148. Vieta plane x, cm = 50",
+  "149. Vieta plane y, cm = 775",
+  "150. Aukštas (0 – 1 a.) = 1",
+  "151. Plotis, cm = 120",
+  "152. french-balcony: Pridėti",
+  "153. Zona: Planas"
  ],
  "items": [
   {
@@ -644,14 +642,16 @@
    "id": "L0",
    "status": "ok",
    "want": "280/30",
-   "got": "280/30"
+   "got": "280/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "260/30",
-   "got": "260/30"
+   "got": "260/30",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -667,6 +667,7 @@
   "d": 2400
  },
  "scale": 0.285625,
+ "exposed": [],
  "project": {
   "rooms": 13,
   "openings": 22,
@@ -698,21 +699,22 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "r8ez97gz",
-  "r2": "ronbgy9p",
-  "r3": "ri6x7pol",
-  "r4": "rcrxwf2r",
-  "r5": "rnvxvr5c",
-  "r6": "r6h7qola",
-  "r7": "rif59qns",
-  "r8": "rvqgupaz",
-  "r9": "rstca06u",
-  "r10": "rpzlm8z5",
-  "r11": "rm93pfdm",
-  "r12": "razb9tqv",
-  "r13": "rgnyffuc"
+  "r1": "rficrffy",
+  "r2": "rrbqn0fd",
+  "r3": "rt36ikin",
+  "r4": "rfm0m6dg",
+  "r5": "ryrlbn3r",
+  "r6": "r1xzz6a9",
+  "r7": "r943e5y3",
+  "r8": "r93ql7w2",
+  "r9": "rjfvf3y3",
+  "r10": "re261u8s",
+  "r11": "r5eyr2by",
+  "r12": "rfcc2m6u",
+  "r13": "rqao99uu"
  },
- "sec": 242,
- "app": "148d25ae",
- "at": "2026-12-23T21:15Z"
+ "projectBytes": 8839,
+ "sec": 312,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:28Z"
 }

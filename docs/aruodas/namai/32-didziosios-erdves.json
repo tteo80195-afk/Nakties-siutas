@@ -23,7 +23,7 @@
   {
    "id": "r1",
    "level": 0,
-   "type": "living",
+   "type": "kitchen",
    "name": "Loftas",
    "pts": [
     [0, 0],
@@ -51,13 +51,25 @@
    "name": "Sandėlis",
    "pts": [
     [0, 1300],
-    [1800, 1300],
-    [1800, 1600],
+    [1500, 1300],
+    [1500, 1600],
     [0, 1600]
    ]
   },
   {
    "id": "r4",
+   "level": 0,
+   "type": "bath",
+   "name": "Vonia",
+   "pts": [
+    [1500, 1300],
+    [1800, 1300],
+    [1800, 1600],
+    [1500, 1600]
+   ]
+  },
+  {
+   "id": "r5",
    "level": 0,
    "type": "tech",
    "name": "Katilinė",
@@ -161,7 +173,23 @@
    ]
   },
   {
-   "id": "o7",
+   "id": "o8",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1650,
+   "y": 1300,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "note": "iš garažo pusės į vonią",
+   "wall": [
+    [2200, 1300],
+    [1400, 1300]
+   ]
+  },
+  {
+   "id": "o9",
    "level": 0,
    "kind": "window",
    "style": "vitrina",
@@ -176,7 +204,7 @@
    ]
   },
   {
-   "id": "o8",
+   "id": "o10",
    "level": 0,
    "kind": "window",
    "style": "vitrina",
@@ -191,7 +219,7 @@
    ]
   },
   {
-   "id": "o9",
+   "id": "o11",
    "level": 0,
    "kind": "window",
    "style": "hst",
@@ -206,7 +234,7 @@
    ]
   },
   {
-   "id": "o10",
+   "id": "o12",
    "level": 0,
    "kind": "window",
    "style": "hst",
@@ -221,7 +249,7 @@
    ]
   },
   {
-   "id": "o11",
+   "id": "o13",
    "level": 0,
    "kind": "window",
    "style": "band",
@@ -231,27 +259,42 @@
    "h": 60,
    "sill": 200,
    "wall": [
-    [1800, 1600],
+    [1500, 1600],
     [0, 1600]
    ]
   },
   {
-   "id": "o12",
+   "id": "o14",
    "level": 0,
    "kind": "window",
    "style": "band",
-   "x": 1300,
+   "x": 1100,
    "y": 1600,
    "w": 300,
    "h": 60,
    "sill": 200,
    "wall": [
-    [1800, 1600],
+    [1500, 1600],
     [0, 1600]
    ]
   },
   {
-   "id": "o13",
+   "id": "o15",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 1650,
+   "y": 1600,
+   "w": 60,
+   "h": 60,
+   "sill": 150,
+   "wall": [
+    [1800, 1600],
+    [1500, 1600]
+   ]
+  },
+  {
+   "id": "o16",
    "level": 0,
    "kind": "window",
    "style": "single",
@@ -266,7 +309,7 @@
    ]
   },
   {
-   "id": "o14",
+   "id": "o17",
    "level": 0,
    "kind": "window",
    "style": "band",
@@ -303,7 +346,7 @@
  "kambariai": [
   {
    "lygis": 0,
-   "tipas": "living",
+   "tipas": "kitchen",
    "pavadinimas": "Loftas",
    "kontur": [
     [0, 0],
@@ -329,9 +372,20 @@
    "pavadinimas": "Sandėlis",
    "kontur": [
     [0, 1300],
+    [1500, 1300],
+    [1500, 1600],
+    [0, 1600]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bath",
+   "pavadinimas": "Vonia",
+   "kontur": [
+    [1500, 1300],
     [1800, 1300],
     [1800, 1600],
-    [0, 1600]
+    [1500, 1600]
    ]
   },
   {
@@ -397,6 +451,14 @@
   },
   {
    "lygis": 0,
+   "rusis": "door",
+   "x": 1650,
+   "y": 1300,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
    "rusis": "window",
    "x": 0,
    "y": 325,
@@ -438,9 +500,17 @@
   {
    "lygis": 0,
    "rusis": "window",
-   "x": 1300,
+   "x": 1100,
    "y": 1600,
    "plotis": 300,
+   "aukstis": 60
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1650,
+   "y": 1600,
+   "plotis": 60,
    "aukstis": 60
   },
   {
@@ -466,12 +536,17 @@
  },
  "erkeriai": [],
  "balkonai": [],
- "neimanoma": [],
+ "neimanoma": [
+  {
+   "kas": "room Loftas: „Svetainė“ buvo 182 m² – sumažintas iki 150 m² (didžiausias kambarys; garažas – iki 250 m²). (nuokrypis 176 cm)",
+   "paspaudimu": 1
+  }
+ ],
  "neimanoma_kita": [],
  "count": {
   "levels": 1,
-  "rooms": 4,
-  "openings": 14,
+  "rooms": 5,
+  "openings": 16,
   "stairs": 0,
   "roofParts": 1,
   "features": 0

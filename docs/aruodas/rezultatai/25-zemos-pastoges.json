@@ -718,21 +718,32 @@
    "id": "L0",
    "status": "ok",
    "want": "260/30",
-   "got": "260/30"
+   "got": "260/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "220/25",
-   "got": "220/25"
+   "got": "220/25",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L2",
    "status": "ok",
    "want": "210/20",
-   "got": "210/20"
+   "got": "210/20",
+   "devCm": 0
+  },
+  {
+   "kind": "roof-coverage",
+   "id": "L1",
+   "status": "netikslu",
+   "want": "gable stogas virš viso namo",
+   "got": "57.2 m² 2 aukšto lieka po plokščiu stogu (membrana)",
+   "why": "šlaitinis stogas dedamas tik virš viršutinio aukšto kambarių kontūro; kur viršutinis aukštas siauresnis už namą – plokščias stogas"
   }
  ],
  "errors": [],
@@ -755,6 +766,13 @@
   "knee": 50
  },
  "kneeErr": "pastogės jungiklio nėra (stogo tipas?)",
+ "exposed": [
+  {
+   "level": 1,
+   "terrace": false,
+   "m2": 57.2
+  }
+ ],
  "project": {
   "rooms": 15,
   "openings": 24,
@@ -799,23 +817,24 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rv8jpa9m",
-  "r2": "rm0b5kzd",
-  "r3": "rq19u3aj",
-  "r4": "ro7p1gnq",
-  "r5": "rpk5coir",
-  "r6": "r4637ouo",
-  "r7": "rb4tt3vn",
-  "r8": "rbrkclou",
-  "r9": "rb6nqeqn",
-  "r10": "rc7kjx5n",
-  "r11": "r7gjg4fc",
-  "r12": "rw68xu80",
-  "r13": "riab2stn",
-  "r14": "rmaoccrm",
-  "r15": "rcy77mo5"
+  "r1": "r62h67nt",
+  "r2": "re8r6gmr",
+  "r3": "rcsie6fu",
+  "r4": "r4ibzubx",
+  "r5": "rn0cdtpt",
+  "r6": "rsfylrer",
+  "r7": "rc9nwspk",
+  "r8": "r664n3b0",
+  "r9": "ry0g0x4j",
+  "r10": "rubwg50t",
+  "r11": "r8gikuap",
+  "r12": "rpp1g8dx",
+  "r13": "r6fwmzx6",
+  "r14": "rzw5a08n",
+  "r15": "rvw1hxyx"
  },
- "sec": 277,
- "app": "0dfb638b",
- "at": "2026-12-23T21:22Z"
+ "projectBytes": 9123,
+ "sec": 298,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:55Z"
 }
