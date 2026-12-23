@@ -505,6 +505,23 @@
       const gM = gz ? matOf(gz.mat) : facM, gMeta = Object.assign({}, meta, { zone: 'gable', pick: { kind: 'facadeZone', key: 'gable', role: 'gable', level: meta.level } });
       const gMo = ovl(gM, 3); // G4: frontonas 0,8 cm į išorę + polygonOffset – nemirga su siena / apdaila
       for (const w of r.walls) batch.poly(gMeta, gMo, w.pts.map((q) => V3([q[0] + w.o[0] * 0.8, q[1] + w.o[1] * 0.8, q[2]])), new T.Vector3(w.o[0], 0, w.o[1]));
+      // X (Aruodas): stiklinti frontonai (p.exterior.gableGlass) – stiklas frontono viduje, apvadas lieka fasado medžiagos
+      if ((p.exterior || {}).gableGlass && (r.type === 'gable' || r.type === 'barn' || r.type === 'hip')) {
+        const glM = plain('#33505f', { roughness: 0.12, metalness: 0.35 }), frM = plain((p.exterior || {}).frame || '#2f3338', { roughness: 0.45 }), gmeta = { stage: 'roof', level: r.level, part: 'roof', baseY: M(r.yb), shadow: false, zone: 'gablewin' };
+        for (const w of r.walls) {
+          if (!w.pts || w.pts.length < 3) continue;
+          const cx = w.pts.reduce((s2, q) => s2 + q[0], 0) / w.pts.length, cy = w.pts.reduce((s2, q) => s2 + q[1], 0) / w.pts.length, cz = w.pts.reduce((s2, q) => s2 + q[2], 0) / w.pts.length;
+          const inset = (q, k) => [cx + (q[0] - cx) * k, cy + (q[1] - cy) * k, cz + (q[2] - cz) * k];
+          const k = 0.88, nn = new T.Vector3(w.o[0], 0, w.o[1]), off = 1.6;
+          const pg = w.pts.map((q) => inset(q, k)).map((q) => V3([q[0] + w.o[0] * off, q[1] + w.o[1] * off, q[2]]));
+          batch.poly(gmeta, glM, pg, nn);
+          // rėmas: centrinis statramstis ir apvadas aplink stiklą
+          const fa = w.pts.map((q) => inset(q, k)), fb = w.pts.map((q) => inset(q, k - 0.03));
+          for (let i = 0; i < fa.length; i++) { const j = (i + 1) % fa.length; batch.poly(gmeta, frM, [fa[i], fa[j], fb[j], fb[i]].map((q) => V3([q[0] + w.o[0] * (off + 0.6), q[1] + w.o[1] * (off + 0.6), q[2]])), nn); }
+          const zs = w.pts.map((q) => q[2]), zmin = Math.min(...zs), zmax = Math.max(...zs), mx = cx, my = cy;
+          batch.poly(gmeta, frM, [[mx - w.o[1] * 1.5, my + w.o[0] * 1.5, zmin + (zmax - zmin) * 0.1], [mx + w.o[1] * 1.5, my - w.o[0] * 1.5, zmin + (zmax - zmin) * 0.1], [mx + w.o[1] * 1.5, my - w.o[0] * 1.5, zmax - (zmax - zmin) * 0.1], [mx - w.o[1] * 1.5, my + w.o[0] * 1.5, zmax - (zmax - zmin) * 0.1]].map((q) => V3([q[0] + w.o[0] * (off + 0.7), q[1] + w.o[1] * (off + 0.7), q[2]])), nn);
+        }
+      }
       const capM = ovl(plain(shadeHex(cover.color, 0.8), { roughness: 0.7 }), 2); // kraigo / kampų dangtelių spalva – kaip dangos
       const hipSet = new Set(r.lines.hip);
       for (const L0 of r.lines.ridge.concat(r.lines.hip)) {

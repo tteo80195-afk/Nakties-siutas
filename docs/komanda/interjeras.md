@@ -132,3 +132,16 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 → P: galima sulieti (`darbas/interjeras`).
 - **Autofurnish: plati stiklinė siena / platus praėjimas (Aruodo namai):** langai su palange < 40 cm (vitrina, kampinis) anksčiau buvo laikomi durimis su 100 cm zona per visą plotį (4–5 m!) ir užblokuodavo svetainę (nesutelpa nei valgomasis, nei TV). Dabar praėjimui laisva centrinė 130 cm dalis (platus praėjimas be varčios – 160 cm), o prie viso stiklo baldai nestato arčiau kaip 40 cm. Taip pat nauja svetainės išdėstymo versija `farDining` (valgomasis tolimiausiame nuo sofos kampe) ir atsarginė siauresnė spinta mažame miegamajame. Aruodo namų „netilpo“ sąrašas sumažėjo (`docs/reports/autofurnish-aruodas.md`); pažeidimų 0, visi testai žali.
 → P: galima sulieti (`darbas/interjeras`).
+- Pilnas `npm run test:interjeras` (19:50 UTC): 29/30 žali; raudonas tik `katalogas-variantai` („Dvigulė lova 140×200“ iš paieškos nepadėta) – Variantai, ne mano. Naujas kadrų įrankio režimas: `ARUODAS=03 SCENA=kambariai TYS=bedroom,living node tools/interjeras-kadrai.js <žyma> high bedroom,living` apstato Aruodo namą ir fotografuoja; pavyzdys `docs/reports/kadrai/interjeras/aruodas-03-miegamasis.jpg` (mansardos miegamasis po šlaitu).
+→ P: galima sulieti (`darbas/interjeras`).
+- **Aruodo namai – papildyta:** testas dabar tikrina ir kambario pasiekiamumą (`N.reachRoom`) bei šviestuvus po tuštuma; 20/20 žali. Pataisyta: kai lovai tenka siaura durų zona (mažas miegamasis), parenkama mažesnė lova, kad durys atsidarytų (namas 09). Likę „netilpo“ – tikrai ankšti kambariai (ataskaitoje). → FABLE-B: namas 18 (A-formos) – programa dar nemoka „stogas iki grindų 0 a.“, todėl svetainėje po šlaitu baldai netelpa; tą rodys ir testas, kai atsiras palaikymas.
+→ P: galima sulieti (`darbas/interjeras`).
+- Žemos lentynos (≤ 90 cm, pvz. vaikų knygų lentynėlė) dabar su knygomis (anksčiau – tuščios „dėžės“); golden 29/29, KatGfx 65/65.
+- Kadras `docs/reports/kadrai/interjeras/aruodas-06-svetaine.jpg` (Aruodo namas 06: 48 m² svetainė su stikline siena – sofa, TV, valgomasis, kilimas, kampinė lentyna; baldai ne arčiau 40 cm nuo stiklo).
+
+### BŪSENA 19:55 UTC (koordinatoriaus prioritetai iki ~20:45)
+1. **Aruodo 20 namų:** `tests/interjeras-aruodas.js` + `docs/reports/autofurnish-aruodas.md` – 20/20 be pažeidimų (sienos, šlaitai, laiptų angos, durų / langų zonos, sutapimai, pasiekiamumas, šviestuvai po tuštuma). „Netilpo“ sąrašas ataskaitoje (ankšti kambariai; namo 10 laiptai drabužinėse ir namo 18 „stogas iki grindų“ → FABLE-B).
+2. **Vonios / virtuvės žiūra:** unitazas, praustuvas, fasadų frezavimas, žemos lentynos su knygomis; kadrai `vonia-{pries,po}.jpg`, `virtuve-po.jpg`, `aruodas-0{3,4,6}-*.jpg`.
+3. **Sienų / grindų medžiagos:** nelietau (Apdaila sustabdyta) – pasiūlymų sąrašas aukščiau.
+Pilnas `test:interjeras`: 29/30 (raudonas `katalogas-variantai` – Variantai). Viskas išsiųsta į `darbas/interjeras`.
+→ P: galima sulieti (`darbas/interjeras`).

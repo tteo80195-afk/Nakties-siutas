@@ -455,7 +455,7 @@
     // režimai
     const type = o.type === 'gable' || o.type === 'barn' ? 'gable' : o.type === 'shed' ? 'shed' : 'hip';
     let ridgeU = null;
-    if (type === 'gable') { const L0 = edges.reduce((m, e) => (e.L > m.L ? e : m), edges[0]); ridgeU = L0.u; }
+    if (type === 'gable') { const L0 = edges.reduce((m, e) => (e.L > m.L ? e : m), edges[0]); ridgeU = L0.u; if (o.ridge === 'across') ridgeU = [-ridgeU[1], ridgeU[0]]; } // kraigo kryptis: išilgai (numatyta) arba skersai ilgiausios kraštinės
     if (type === 'shed') { // vienšlaitis: žemoji pusė – pasirinkta (shedLow: W N E S) arba ilgiausia kraštinė; kitos – frontonai
       const want = o.shedLow != null ? NOUT[o.shedLow] : null;
       const low = want ? edges.reduce((m, e) => (e.n[0] * want[0] + e.n[1] * want[1] > m.d ? { e, d: e.n[0] * want[0] + e.n[1] * want[1] } : m), { e: edges[0], d: -9 }).e : edges.reduce((m, e) => (e.L > m.L ? e : m), edges[0]);
@@ -875,7 +875,7 @@
       if (MODEL_TYPES[type]) {
         const pitch = effPitch(R); // T63: tos pačios ribos kaip slankiklyje ir sąmatoje (PITCH_RANGE)
         const ov = type === 'barn' ? 5 : Math.max(0, +R.overhang || 0); // T46: tas pats karnizas – geometrijai ir konstrukcijai (structure)
-        Object.assign(main, { pitched: true, basePitch: pitch, ov }, pitched(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, abutMode: 'noov', yb: main.yb, type, pitch, ov, thick: type === 'barn' ? 10 : 0, ovRake: type === 'barn' || R.ovRake == null || !isFinite(+R.ovRake) ? undefined : Math.max(0, +R.ovRake), edges: R.edges, ridge: R.ridge }));
+        Object.assign(main, { pitched: true, basePitch: pitch, ov }, pitched(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, abutMode: 'noov', yb: main.yb, type, pitch, ov, thick: type === 'barn' ? 10 : 0, shedLow: type === 'shed' && DIR_K[R.dir] != null ? DIR_K[R.dir] : null, ovRake: type === 'barn' || R.ovRake == null || !isFinite(+R.ovRake) ? undefined : Math.max(0, +R.ovRake), edges: R.edges, ridge: R.ridge }));
         main.approx = approxPlan(mainInc, partTop, e2 + ov, e2);
       } else if (def.flat) {
         Object.assign(main, { flat: true }, flat(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, yb: main.yb, finish: type === 'green' ? 'green' : type === 'terrace' ? 'terrace' : 'membrane', parapet: R.parapet, fall: R.fall, deck: R.deck }));

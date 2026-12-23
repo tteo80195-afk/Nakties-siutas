@@ -7,6 +7,7 @@ const SETS = {
   'zoles': { ids: ['AUG-N020', 'AUG-N021', 'AUG-N022', 'AUG-N023', 'AUG-N024', 'AUG-N025', 'AUG-N026', 'AUG-N027'], cols: 4, gap: 160, cam: [0.5, 1.05, 8] },
   'krumai': { ids: ['AUG-K01', 'AUG-K02', 'AUG-K03', 'AUG-K05', 'AUG-K10', 'AUG-V01', 'AUG-V02', 'AUG-S05', 'AUG-S09', 'AUG-S06'], cols: 5, gap: 230, cam: [0.5, 1.0, 12] },
   'vaismedziai': { ids: ['AUG-T06', 'AUG-T07'], extra: true, cols: 3, gap: 420, cam: [0.5, 1.0, 14] },
+  'dekoratyviniai': { ids: ['AUG-K06', 'AUG-K09', 'AUG-K11'], extra: 'dek', cols: 5, gap: 200, cam: [0.5, 1.0, 11] },
   'vijokliai': { ids: ['AUG-V03'], extra: 'vij', cols: 4, gap: 160, cam: [0.5, 1.05, 7] },
 };
 const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg' };
@@ -27,6 +28,7 @@ const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css
       const p = N.App.p; p.items = p.items.filter((i) => !(N.ITEMS[i.cat] || {}).outdoor);
       let ids = S.ids.slice();
       if (S.extra === true) ids = ids.concat(window.SHEET_PLANTS.filter((r) => /^Vaismedis/.test(r.group)).slice(0, 6).map((r) => r.id)).slice(0, 8);
+      if (S.extra === 'dek') ids = window.SHEET_PLANTS.filter((r) => /^(Dekoratyvinis|Visžalis)/.test(r.group)).map((r) => r.id);
       if (S.extra === 'vij') ids = window.SHEET_PLANTS.filter((r) => /^Vijoklis/.test(r.group)).map((r) => r.id);
       const hr = N.Terrain.houseRect(p), site = p.site || {}; const cx = site.cx != null ? site.cx : (hr.x0 + hr.x1) / 2, cy = (site.y1 != null ? site.y1 : hr.y1 + 1200) - 700;
       const rows = Math.ceil(ids.length / S.cols);

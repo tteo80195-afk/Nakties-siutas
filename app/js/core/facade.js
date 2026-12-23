@@ -1163,7 +1163,19 @@
       return out;
     });
   }
+  /** Stiklinti frontonai (p.exterior.gableGlass): stiklo plotas m² (frontono daugiakampis × 0,77 – stiklas be apvado), kaina LAN-10 × 1,6 (prielaida – tikslinama). */
+  function gableGlassArea(p) {
+    if (!(p.exterior && p.exterior.gableGlass) || !N.RoofGeo) return 0;
+    let a = 0;
+    N.RoofGeo.model(p).roofs.forEach((r) => { if (!r.pitched || !(r.type === 'gable' || r.type === 'barn' || r.type === 'hip')) return; (r.walls || []).forEach((w) => { if (w.pts && w.pts.length >= 3) a += vArea(w.pts) / 1e4; }); });
+    return a * 0.77;
+  }
   function gableWinLines(p) {
+    const gg = gableGlassArea(p), PB0 = N.Core && N.Core.PriceBook;
+    if (gg > 0.5 && (!PB0 || !PB0.get || PB0.get('LAN-10'))) { const b0 = { f: `stiklinti frontonai: ${nf(gg, 1)} m² stiklo (prielaida – tikslinama)`, el: [{ k: 'roof' }] }; return [{ stage: 'roof', code: 'LAN-10', qty: +gg.toFixed(2), unit: 'm²', basis: b0, el: b0.el, name: t('Stiklinti frontonai'), mult: 1.6, opts: { b: b0, name: t('Stiklinti frontonai'), mult: 1.6 } }].concat(gableWinLinesBase(p)); }
+    return gableWinLinesBase(p);
+  }
+  function gableWinLinesBase(p) {
     const g = gableWindows(p), PB = N.Core && N.Core.PriceBook;
     if (!g.length || (PB && PB.get && !PB.get('LAN-10'))) return [];
     const area = g.reduce((s2, q) => s2 + (q.round ? Math.PI * (q.size / 200) ** 2 : ((q.sw || q.size) / 100) * ((q.sh || q.size) / 100)), 0), b = { f: `frontono langeliai palėpei: ${g.length} vnt. (~${qR(g[0].size)} cm, prielaida – tikslinama)`, el: [{ k: 'roof' }] };

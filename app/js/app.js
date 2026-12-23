@@ -1091,7 +1091,7 @@
       const est = this.est();
       let h = `<div><h2>${esc(N.levelName(this.level))}</h2><div class="kpi">${net < 0.05 && gar > 0.05 ? '' : `<div class="hi"><b>${f1(net)} m²</b><span>naudingasis plotas</span></div>`}${gar > 0.05 ? `<div${net < 0.05 ? ' class="hi"' : ''} title="Garažas įskaičiuotas į namo kainą ir sąmatą, bet ne į naudingąjį plotą"><b>${f1(gar)} m²</b><span>garažas (negyvenamoji) – kaina sąmatoje</span></div>` : ''}<div><b>${rooms.length}</b><span>patalpos</span></div></div>`;
       if (L.idx !== 0) h += `<label class="f" title="Pusaukščiai (split-level), cokolinis aukštas: šio aukšto (ir aukštesnių) grindys pakeliamos (+) ar nuleidžiamos (−) tiek cm. Laiptai į šį aukštą tampa atitinkamai trumpesni.">Aukšto grindų poslinkis, cm (pusaukščiai)<input id="f-ldz" type="number" min="-300" max="300" step="5" value="${+L.dz || 0}"></label>`;
-      h += `<div class="g2"><label class="f">Lubų aukštis, cm<input id="f-lh" type="number" min="200" max="450" step="5" value="${L.height}"></label><label class="f">Perdangos storis, cm<input id="f-ls" type="number" min="15" max="60" step="5" value="${L.slab}"></label></div>`;
+      h += `<div class="g2"><label class="f">Lubų aukštis, cm<input id="f-lh" type="number" min="200" max="700" step="5" value="${L.height}"></label><label class="f">Perdangos storis, cm<input id="f-ls" type="number" min="15" max="60" step="5" value="${L.slab}"></label></div>`;
       if (N.Attic) h += N.Attic.ui.levelBlock(this, L); // pastogė: pusaukštė sienelė, nuožulnios lubos
       if (N.Span && N.Span.ceilPanelHTML) h += N.Span.ceilPanelHTML(this, this.level); // T77: lubų tipas (g/b plokštė | medinės sijos)
       h += `<p class="mu">Aukšto statybinis plotas (pagal išorinį sienų kontūrą) ${f1(gross)} m², plotas pagal sienų ašis ${f1(LA.axis)} m². Viso namo naudingasis plotas ${f1(est.net)} m²${est.garage > 0.05 ? ` (be garažo ${f1(est.garage)} m²)` : ''}.</p></div>`;
@@ -2628,7 +2628,7 @@
         if (Lv.idx > 0 && lo) { const base = N.levelZ(p, Lv.idx) - (+Lv.dz || 0), minZ = N.levelZ(p, lo.idx) + 50; dz = Math.max(dz, minZ - base); }
         if (Lv.idx < 0) { const base = N.levelZ(p, Lv.idx) - (+Lv.dz || 0), maxZ = (up ? N.levelZ(p, up.idx) : 0) - 50; dz = Math.min(dz, maxZ - base); }
         dz = N.clamp(dz, -300, 300); if (dz) Lv.dz = dz; else delete Lv.dz; return this.commit(); }
-      if (id === 'f-lh') { N.getLevel(p, this.level).height = N.clamp(v, 200, 450); return this.commit(); }
+      if (id === 'f-lh') { N.getLevel(p, this.level).height = N.clamp(v, 200, 700); return this.commit(); } // Aruodas (12, 17): aukšta svetainė vieno aukšto name – aukštas iki 7 m, kitų patalpų lubos žemesnės (lubų aukštis patalpai)
       if (id === 'f-ls') { N.getLevel(p, this.level).slab = N.clamp(v, 15, 60); return this.commit(); }
       if (id === 'f-wt' && o) { o.t = +v; return this.commit(); }
       if (id === 'f-supprod' && N.Span) return N.Span.setProduct(this, v); // V2-E5: sijos / kolonos profilis

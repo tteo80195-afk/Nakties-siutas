@@ -27,7 +27,7 @@ srv.listen(0, async () => {
         (def.colors || []).forEach((c, i) => { const m = build(cat, c[0], def.w, def.d, def.h); if (!(m.n >= 5)) r.bad.push(i + ':meshes ' + m.n); if (m.sx > def.w / 100 * 1.5 + 0.5 || m.sz > def.d / 100 * 1.5 + 0.5) r.bad.push(i + ':gabaritai ' + m.sx.toFixed(2) + '×' + m.sz.toFixed(2)); if (m.miny < -0.3) r.bad.push(i + ':žemiau žemės ' + m.miny.toFixed(2)); });
         const n0 = A.p.items.length, res = SK.add(A, cat, 0); r.added = A.p.items.length - n0; r.err = res && res.err;
         const it = A.p.items[A.p.items.length - 1]; r.col = !!(SK.colliders && SK.colliders(A.p).length);
-        r.name = def.name; r.price = def.price;
+        r.name = def.name; r.price = def.price; const g2 = new T.Group(); N.FURN_EXT[def.model](g2, def.w / 100, def.d / 100, def.h / 100, def.colors[0][0], def, { id: 'm' }); const ms = new Set(); g2.traverse((o) => { if (o.isMesh) ms.add(o.material); }); r.mats = ms.size; // ≈ piešimo kvietimų skaičius (instancing pagal medžiagą)
       }
       out.types[cat] = r; r.nv = nv;
     }
@@ -45,9 +45,10 @@ srv.listen(0, async () => {
     ok(r.exists && r.variants === r.nv, cat + ': variantų ' + r.variants + ' (laukta ' + r.nv + ')');
     ok(r.tiers, cat + ': trys kainų lygiai (-e / bazinis / -p)');
     ok(!r.bad.length, cat + ': 3D visi variantai tinkami' + (r.bad.length ? ' – ' + r.bad.slice(0, 4).join('; ') : ''));
+    ok(r.mats <= 16, cat + ': medžiagų (≈ piešimo kvietimų) ' + r.mats + ' ≤ 16');
     ok(r.added === 1 && !r.err, cat + ': įdedamas į sklypą' + (r.err ? ' – ' + r.err : ''));
   }
-  ok(R.plants.count >= 100, 'augalų formos priskirtos ' + R.plants.count + ' rūšių (≥100)');
+  ok(R.plants.count >= 80, 'augalų formos priskirtos ' + R.plants.count + ' rūšių (≥80; medžiai ir spygliuočiai lieka d-furn modeliuose)');
   ok(R.plants.formKeys.length >= 10 && !R.plants.unmapped.length, 'formų ' + R.plants.formKeys.length + ', nepriskirtų ' + R.plants.unmapped.length);
   ok(!R.plants.bad.length, 'visos augalų formos sukuria tinklus: ' + (R.plants.bad.join(', ') || 'taip'));
   ok(!errs.length, 'konsolės klaidų nėra' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
