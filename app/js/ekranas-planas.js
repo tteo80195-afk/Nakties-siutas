@@ -236,6 +236,16 @@
     return true;
   };
 
+  /** Pertvaros kampas laipsniais (0° – į dešinę, prieš laikrodžio rodyklę, kaip „ilgis<kampas“): sukama apie pradžios tašką. */
+  E.wallAng = function (sel, deg) {
+    const a = A(), p = a && a.p; if (!p || !sel || sel.kind !== 'fwall') return false;
+    const w = p.walls.find((x) => x.id === sel.id); if (!w) return false;
+    const L = dist(w.a, w.b), r = (deg * Math.PI) / 180;
+    w.b = [Math.round(w.a[0] + Math.cos(r) * L), Math.round(w.a[1] - Math.sin(r) * L)];
+    a.commit();
+    return true;
+  };
+
   /* =================== aukštas: kopija, veidrodis, dvibutis =================== */
   const LKEYS = ['rooms', 'walls', 'openings'];
   E.copyLevel = function (from) {
@@ -360,9 +370,13 @@
         const w = s.kind === 'fwall' ? (p.walls || []).find((x) => x.id === s.id) : s.wall; if (!w) return '';
         const L = Math.round(dist(w.a, w.b)), ang = ((Math.round((-Math.atan2(w.b[1] - w.a[1], w.b[0] - w.a[0]) * 180) / Math.PI) % 180) + 180) % 180;
         const ed = s.kind === 'fwall' || !!wallRoom(p, w);
-        return `<div class="ek-wl"><div class="g2"><label class="f">${esc(t('Ilgis (ašimi), m'))}<input id="f-ekwl" data-ekwl="1" type="text" inputmode="decimal" value="${esc(fm(L))}"${ed ? '' : ' readonly tabindex="-1"'}></label><label class="f">${esc(t('Kampas, °'))}<input type="text" value="${ang}" readonly tabindex="-1"></label></div>${ed ? '' : `<p class="mu">${esc(t('Ši siena eina per kelis kambarius – ilgį keiskite kambario pločiu / ilgiu (pažymėkite kambarį).'))}</p>`}</div>`;
+        return `<div class="ek-wl"><div class="g2"><label class="f">${esc(t('Ilgis (ašimi), m'))}<input id="f-ekwl" data-ekwl="1" type="text" inputmode="decimal" value="${esc(fm(L))}"${ed ? '' : ' readonly tabindex="-1"'}></label><label class="f">${esc(t('Kampas, °'))}<input id="f-ekwa" data-ekwa="1" type="text" inputmode="decimal" value="${ang}"${s.kind === 'fwall' ? '' : ' readonly tabindex="-1"'}></label></div>${ed ? '' : `<p class="mu">${esc(t('Ši siena eina per kelis kambarius – ilgį keiskite kambario pločiu / ilgiu (pažymėkite kambarį).'))}</p>`}</div>`;
       },
-      onInput(e, s) { const el = e.target.closest('[data-ekwl]'); if (!el) return false; if (el.readOnly) return true; const v = parseM(el.value); if (v) E.wallLen(s, v); return true; },
+      onInput(e, s) {
+        const ea = e.target.closest('[data-ekwa]');
+        if (ea) { if (ea.readOnly) return true; const d = parseFloat(String(ea.value).replace(',', '.')); if (isFinite(d)) E.wallAng(s, d); return true; }
+        const el = e.target.closest('[data-ekwl]'); if (!el) return false; if (el.readOnly) return true; const v = parseM(el.value); if (v) E.wallLen(s, v); return true;
+      },
     });
     return true;
   }
