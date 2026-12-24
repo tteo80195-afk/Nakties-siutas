@@ -264,6 +264,11 @@
       return r;
     };
     C.itemLines.kWrapped = true; C.itemLines.familyAware = base.familyAware;
-    if (baseQ) C.itemQuote = (p, it) => { const k = KItems.lines(p, it); return k ? k.reduce((a, l) => a + l.t, 0) : baseQ(p, it); };
+    if (baseQ) C.itemQuote = (p, it) => { // kortelės kaina = sąmatos eilučių suma (viena kaina): įskaitant virtuvės priešsienį
+      const k = KItems.lines(p, it); let q = k ? k.reduce((a, l) => a + l.t, 0) : baseQ(p, it);
+      if (it && /^kit-base/.test(it.cat)) { const w = N.itemDims ? N.itemDims(it).w : it.w, rs = row(p, it, 'interior', 'NAM-PRI-01', +(w / 100 * 0.6).toFixed(2), '', ''); if (rs) q += rs.t; }
+      else if (it && it.km === 'top' && it.kr && it.kr !== 'i' && +it.len > 20) { const rs = row(p, it, 'interior', 'NAM-PRI-01', +(it.len / 100 * 0.6).toFixed(2), '', ''); if (rs) q += rs.t; }
+      return q;
+    };
   };
 })();
