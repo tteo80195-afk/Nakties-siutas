@@ -238,8 +238,10 @@
         if (detached(p, r)) out.push(Object.assign({ code: 'apart', msg: tr('„{n}“ atskirtas nuo namo – nesiliečia su kitais kambariais.', { n: nm }) }, base));
         if (r.level > 0 && lvIds.has(r.level - 1)) {
           const sup = supportOf(p, r.level);
-          const bad = !sup.length || samples(r.pts).some((q) => !inAny(q, sup, LIM.cantilever));
-          if (bad) out.push(Object.assign({ code: 'float', msg: tr('„{n}“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki {c} m).', { n: nm, c: fmt(LIM.cantilever / 100, 1) }) }, base));
+          // koordinatorius (konsolė): klaida – tik tai, ko kūrimas neleidžia (be atramos toli nuo namo); konsolė iki 4 m ir kambarys ant kolonų prie namo – ne klaida
+          const oth = sameLevel(p, r).map((q) => q.pts);
+          const bad = !sup.length || (floats(p, r) && !samples(r.pts).some((q) => sup.some((P) => G().inPoly(q, P))) && !oth.some((P) => nearest(r.pts, P).d <= 30));
+          if (bad) out.push(Object.assign({ code: 'float', msg: tr('„{n}“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki {c} m).', { n: nm, c: fmt(LIM.cantileverMax / 100, 0) }) }, base));
         }
       } else if (A < LIM.outMin - 1) out.push(Object.assign({ code: 'small', lim: LIM.outMin, msg: tr('„{n}“ labai maža – {a} m².', { n: nm, a: fmt(A / 1e4, 2) }) }, base));
       if (site && r.pts.some((q) => !inAny(q, [site], LIM.siteTol))) out.push(Object.assign({ code: 'site', msg: tr('„{n}“ išeina už sklypo ribų.', { n: nm }) }, base));
