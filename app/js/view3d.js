@@ -3814,6 +3814,45 @@ vec3 NamasAgX( vec3 color ) {
   }
 
   /* ---------- Grindys, perdangos, lubos ---------- */
+  /** Koordinatorius (konsolė, „kabantis kubas“): viršutinio aukšto perdanga, išsikišusi už apatinio aukšto – apačia (sofitas) ir briauna
+      apdailinamos fasado medžiaga (tinkas / termomediena), ne plikas betonas. Virš apatinių patalpų sofitas – virš jų lubų (nematomas). */
+  function slabSoffit(ctx, li, r, y0, y1, holes) {
+    const { p, root } = ctx;
+    const low = N.levelPolys(p, li - 1);
+    const inLow = (q) => low.some((P) => G.inPoly(q, P));
+    const ext = (q) => !inLow(q) && !p.rooms.some((o) => o !== r && (o.level || 0) === li && !N.isOutdoor(o) && G.inPoly(q, o.pts));
+    const pts = r.pts, n = pts.length;
+    const c0 = G.centroid(pts);
+    let over = false; // kambario kraštas (5 cm į vidų) virš apatinio aukšto nėra – konsolė
+    for (let i = 0; i < n && !over; i++) { const a = pts[i], b = pts[(i + 1) % n]; for (const k of [0.25, 0.5, 0.75]) { const q = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], d = Math.hypot(c0[0] - q[0], c0[1] - q[1]) || 1; if (!inLow([q[0] + (c0[0] - q[0]) / d * 5, q[1] + (c0[1] - q[1]) / d * 5])) over = true; } }
+    if (!over) return;
+    const fid = N.Core && N.Core.facade && N.Core.facade.levelMat ? N.Core.facade.levelMat(p, li) : (p.exterior.upper || p.exterior.facade);
+    const fm = matOf(fid, { overlay: true }), fmB = matOf(fid, { side: T.BackSide });
+    const so = new T.Mesh(flatGeo(pts, y0 - 0.004, holes), fmB);
+    so.receiveShadow = true;
+    Object.assign(so.userData, { stage: 'facade', level: li, part: 'soffit', disposable: true });
+    root.add(so);
+    const t = (p.settings && p.settings.extWall) || 40, pos = [];
+    const quad = (A, B, C, D) => pos.push(...A, ...B, ...C, ...A, ...C, ...D);
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n], L = G.dist(a, b); if (L < 5) continue;
+      const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; let nn = [-u[1], u[0]];
+      const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (G.inPoly([m[0] + nn[0] * 5, m[1] + nn[1] * 5], pts)) nn = [-nn[0], -nn[1]];
+      if (!ext([m[0] + nn[0] * (t / 2 + 20), m[1] + nn[1] * (t / 2 + 20)])) continue;
+      const o = t / 2 + 0.6, A0 = [M(a[0] + nn[0] * o), y0 - 0.004, M(a[1] + nn[1] * o)], B0 = [M(b[0] + nn[0] * o), y0 - 0.004, M(b[1] + nn[1] * o)];
+      const A1 = [A0[0], y1, A0[2]], B1 = [B0[0], y1, B0[2]], Ai = [M(a[0]), y0 - 0.004, M(a[1])], Bi = [M(b[0]), y0 - 0.004, M(b[1])];
+      quad(A0, B0, B1, A1); // briauna (išorinis sienos paviršius)
+      quad(Ai, Bi, B0, A0); // apačia po siena (nuo ašies iki išorinio paviršiaus)
+    }
+    if (!pos.length) return;
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+    const uv = []; for (let i = 0; i < pos.length; i += 3) uv.push(pos[i] + pos[i + 2], pos[i + 1]); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    const fmD = matOf(fid, { side: T.DoubleSide });
+    const ed = new T.Mesh(g, fmD); ed.receiveShadow = true;
+    Object.assign(ed.userData, { stage: 'facade', level: li, part: 'soffit', disposable: true });
+    root.add(ed);
+  }
   function buildFloors(ctx, li) {
     const { p, root, dispose } = ctx;
     const L = LVL(p, li);
@@ -3861,6 +3900,7 @@ vec3 NamasAgX( vec3 color ) {
       sl.receiveShadow = true; sl.castShadow = li > 0;
       Object.assign(sl.userData, { stage: st, level: li, part: 'slab', pick, disposable: true });
       root.add(sl);
+      if (li > 0) safe(() => slabSoffit(ctx, li, r, y0, y1, hb), 'konsolės apačia');
       if (isA) { ctx.pick.set(r.id, sl); continue; }
       // lubos (E13b: r.ceilH – žemesnės lubos; tuštuma virš patalpos – lubų toje vietoje nėra, patalpa dvigubo aukščio)
       const VC = voidCeilOf(p, r);
