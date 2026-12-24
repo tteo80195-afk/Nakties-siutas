@@ -1679,11 +1679,16 @@
     };
     const cut = r ? { x0: r.x0 - 60, x1: r.x1 + 60, y0: r.y0 - 60, y1: r.y1 + 60 } : null;
     const iPlot = [], iOut = [], iCut = [], iAll = [];
+    // kritika 1630 K1: po rūsiu žemės paviršiaus nėra (pro 1 a. laiptų angą matydavosi žolė rūsyje) – langeliai rūsio kontūro viduje (≥ 30 cm nuo krašto) praleidžiami
+    const BP = []; (p.levels || []).forEach((l) => { if (l.idx < 0) N.levelPolys(p, l.idx).forEach((q) => BP.push(q)); });
+    const edgeD = (q, P) => { let m = Infinity; for (let k = 0; k < P.length; k++) { const pr = G.proj(P[k], P[(k + 1) % P.length], q); if (pr.d < m) m = pr.d; } return m; };
+    const underBase = (x, y) => BP.some((P) => G.inPoly([x, y], P) && edgeD([x, y], P) >= 30);
     for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
       const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
       const q = [a, c, b, b, c, d];
       const cx = (xs[i] + xs[i + 1]) / 2, cy = (ys[j] + ys[j + 1]) / 2;
       const inCut = cut && cx > cut.x0 && cx < cut.x1 && cy > cut.y0 && cy < cut.y1;
+      if (BP.length && underBase(cx, cy)) continue;
       if (ZE.length) {
         const zh = ZE.filter((e) => segHitsRect(e, xs[i], ys[j], xs[i + 1], ys[j + 1]));
         if (zh.length === 1 && !(SP && SPE.some((e) => segHitsRect(e, xs[i], ys[j], xs[i + 1], ys[j + 1])))) {
