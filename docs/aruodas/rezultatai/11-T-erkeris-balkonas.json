@@ -650,7 +650,8 @@
    "id": "main",
    "status": "ok",
    "want": "hip 30° karnizas 60 kraigas x",
-   "got": "hip 30° karnizas 60 kraigas x"
+   "got": "hip 30° karnizas 60 kraigas x",
+   "ridgeAfterParts": "x"
   },
   {
    "kind": "roof-part",
@@ -743,21 +744,21 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rhtzk3nj",
-  "r2": "rnrhgka3",
-  "r3": "rb8vskth",
-  "r4": "rx14y5mw",
-  "r5": "r1aaqbx8",
-  "r6": "rabq6pwi",
-  "r7": "rz7tnomm",
-  "r8": "riv1rlo3",
-  "r9": "rbobr03h",
-  "r10": "r2fzj1r9",
-  "r11": "r008xf6a",
-  "r12": "raztq3t2"
+  "r1": "r46n6gnr",
+  "r2": "r672wzsq",
+  "r3": "rafq1fk0",
+  "r4": "rbzh60x6",
+  "r5": "rvcocr48",
+  "r6": "rapvpx0i",
+  "r7": "rdkb9e9h",
+  "r8": "ruygnvy9",
+  "r9": "rumbf0cw",
+  "r10": "rehdwvuf",
+  "r11": "r1jc8uom",
+  "r12": "r1d0xewh"
  },
- "projectBytes": 17235,
- "sec": 250,
- "app": "1846682b",
- "at": "2026-12-23T23:45Z"
+ "projectBytes": 8867,
+ "sec": 211,
+ "app": "f84c22db",
+ "at": "2026-12-24T00:27Z"
 }

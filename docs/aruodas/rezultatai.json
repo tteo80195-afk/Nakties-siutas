@@ -1,6 +1,6 @@
 {
  "format": "aruodas-rezultatai/1",
- "generated": "2026-12-24T00:18Z",
+ "generated": "2026-12-24T00:28Z",
  "houses": [
   {
    "id": "01-split-level",
@@ -728,16 +728,16 @@
    "id": "02-L-istriza",
    "name": "L formos vienaaukštis su 45° nupjautu vidiniu kampu ir terasa kampe",
    "type": "L planas su įstrižomis sienomis",
-   "clicks": 124,
-   "sec": 214,
+   "clicks": 127,
+   "sec": 197,
    "total": 34,
-   "ok": 32,
-   "netikslu": 1,
+   "ok": 31,
+   "netikslu": 2,
    "neimanoma": 0,
    "nebandyta": 1,
    "neimanomiKambariai": 0,
-   "atitikimasProc": 94,
-   "balasSuBauda": 94,
+   "atitikimasProc": 91,
+   "balasSuBauda": 91,
    "offset": [
     -50,
     -300
@@ -1088,9 +1088,10 @@
     {
      "kind": "roof",
      "id": "main",
-     "status": "ok",
+     "status": "netikslu",
      "want": "gable 35° karnizas 60 kraigas x",
-     "got": "gable 35° karnizas 60 kraigas x"
+     "got": "gable 35° karnizas 60 kraigas kitas (po atskirų stogų)",
+     "why": "pagrindinio stogo kraigas po atskirų stogų pridėjimo – ne ta kryptimi; valdikliais „išilgai / skersai / automatiškai“ nepataisyta"
     },
     {
      "kind": "roof-part",
@@ -1119,8 +1120,8 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "1846682b",
-   "at": "2026-12-23T23:37Z"
+   "app": "f84c22db",
+   "at": "2026-12-24T00:23Z"
   },
   {
    "id": "03-mansarda-stoglangiai",
@@ -4162,7 +4163,7 @@
    "name": "Senas medinis namas: įstiklinta veranda priekyje, atvira veranda šone, pusvalminis stogas, palėpė",
    "type": "senas medinis su verandomis",
    "clicks": 176,
-   "sec": 272,
+   "sec": 211,
    "total": 40,
    "ok": 35,
    "netikslu": 2,
@@ -4526,7 +4527,8 @@
      "id": "main",
      "status": "ok",
      "want": "gable 42° karnizas 50 kraigas y",
-     "got": "gable 42° karnizas 50 kraigas y"
+     "got": "gable 42° karnizas 50 kraigas y",
+     "ridgeAfterParts": "y"
     },
     {
      "kind": "half-hip",
@@ -4598,8 +4600,8 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "1846682b",
-   "at": "2026-12-23T23:42Z"
+   "app": "f84c22db",
+   "at": "2026-12-24T00:26Z"
   },
   {
    "id": "10-dvibutis",
@@ -5395,7 +5397,7 @@
    "name": "T formos dviaukštis: trapecinis erkeris per abu aukštus, balkonas ant kolonų virš įėjimo",
    "type": "T planas su erkeriu ir balkonu",
    "clicks": 166,
-   "sec": 250,
+   "sec": 211,
    "total": 47,
    "ok": 46,
    "netikslu": 0,
@@ -5887,7 +5889,8 @@
      "id": "main",
      "status": "ok",
      "want": "hip 30° karnizas 60 kraigas x",
-     "got": "hip 30° karnizas 60 kraigas x"
+     "got": "hip 30° karnizas 60 kraigas x",
+     "ridgeAfterParts": "x"
     },
     {
      "kind": "roof-part",
@@ -5933,8 +5936,8 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "1846682b",
-   "at": "2026-12-23T23:45Z"
+   "app": "f84c22db",
+   "at": "2026-12-24T00:27Z"
   },
   {
    "id": "12-U-atriumas",
@@ -14989,7 +14992,7 @@
    "name": "Du vienaaukščiai tūriai: miegamųjų korpusas pasuktas 15°, sujungtas pleišto formos įstiklinta jungtimi",
    "type": "tūris pasuktas 15° (nė vienos stačios sąsajos)",
    "clicks": 148,
-   "sec": 206,
+   "sec": 200,
    "total": 38,
    "ok": 38,
    "netikslu": 0,
@@ -15403,7 +15406,8 @@
      "id": "main",
      "status": "ok",
      "want": "gable 35° karnizas 50 kraigas y",
-     "got": "gable 35° karnizas 50 kraigas y"
+     "got": "gable 35° karnizas 50 kraigas y",
+     "ridgeAfterParts": "y"
     },
     {
      "kind": "roof-part",
@@ -15433,15 +15437,15 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "1846682b",
-   "at": "2026-12-24T00:02Z"
+   "app": "f84c22db",
+   "at": "2026-12-24T00:23Z"
   },
   {
    "id": "30-dvarelis-portikas",
    "name": "Dvaro tipo namas: simetriškas 18 × 10 m planas, portikas su 4 kolonomis, šiaurinis rizalitas, mezoninas tik virš centro",
    "type": "dvarelis su portiku ir mezoninu",
    "clicks": 210,
-   "sec": 319,
+   "sec": 292,
    "total": 55,
    "ok": 53,
    "netikslu": 2,
@@ -16079,8 +16083,8 @@
    "driverErrors": [],
    "console": [],
    "apsaugos": [],
-   "app": "1846682b",
-   "at": "2026-12-23T23:58Z"
+   "app": "f84c22db",
+   "at": "2026-12-24T00:28Z"
   },
   {
    "id": "31-mazos-patalpos",
@@ -17988,8 +17992,8 @@
    "id": "36-ribos-ilgi-siauri-smailus",
    "name": "Ribiniai kambariai: 24 m koridorius, 55 cm pločio sandėliukas, 9 × 1 m sandėlis, 10° smailus trikampis, 12 kampų kambarys, 2 a. kambarys ant kolonų, rūsys po kiemu",
    "type": "ribinės kambarių proporcijos ir padėtys",
-   "clicks": 150,
-   "sec": 227,
+   "clicks": 158,
+   "sec": 233,
    "total": 37,
    "ok": 33,
    "netikslu": 4,
@@ -18351,7 +18355,8 @@
      "status": "netikslu",
      "ridgeLines": "(1500,220)–(1500,490) (1550,280)–(1550,990) ridge=across",
      "want": "gable 30° karnizas 40 kraigas x",
-     "got": "gable 30° karnizas 40 kraigas kitas"
+     "got": "gable 30° karnizas 40 kraigas kitas",
+     "ridgeAfterParts": "x"
     },
     {
      "kind": "roof-part",
@@ -18398,8 +18403,8 @@
    "apsaugos": [
     "„Miegamasis“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m)."
    ],
-   "app": "1846682b",
-   "at": "2026-12-24T00:02Z"
+   "app": "f84c22db",
+   "at": "2026-12-24T00:23Z"
   }
  ]
 }

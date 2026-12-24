@@ -554,7 +554,8 @@
    "id": "main",
    "status": "ok",
    "want": "gable 35° karnizas 50 kraigas y",
-   "got": "gable 35° karnizas 50 kraigas y"
+   "got": "gable 35° karnizas 50 kraigas y",
+   "ridgeAfterParts": "y"
   },
   {
    "kind": "roof-part",
@@ -645,19 +646,19 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rxcy4grk",
-  "r2": "rrkxpmuv",
-  "r3": "rtxyjnh6",
-  "r4": "rei8szt3",
-  "r5": "rajhk1v0",
-  "r6": "r1bae1ef",
-  "r7": "r5an1gcd",
-  "r8": "rsrlkfcc",
-  "r9": "rhu97vrc",
-  "r10": "rq5lbw9p"
+  "r1": "rzh777gq",
+  "r2": "r7831i92",
+  "r3": "rlozcehh",
+  "r4": "rbsgiefu",
+  "r5": "r1s88kt4",
+  "r6": "rv26h32v",
+  "r7": "rfyv39nc",
+  "r8": "rhea9f8l",
+  "r9": "rssfwa2m",
+  "r10": "rrhulhpe"
  },
- "projectBytes": 22370,
- "sec": 206,
- "app": "1846682b",
- "at": "2026-12-24T00:02Z"
+ "projectBytes": 7801,
+ "sec": 200,
+ "app": "f84c22db",
+ "at": "2026-12-24T00:23Z"
 }

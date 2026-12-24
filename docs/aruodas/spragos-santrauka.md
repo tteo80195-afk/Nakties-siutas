@@ -1,15 +1,15 @@
 # Aruodo kopijavimo spragos (Aruodo kopijuotojas, FABLE-B)
 
-**Būsena 2026-12-24 00:17 UTC, programos kodas `naktis-cedreo` `1846682b` + mano pataisos K20, K21, S39, S40.** 36 namai (`docs/aruodas/namai/`: 01–20 pirmieji sunkūs, 21–30 nauji „nenuspėjami“, 31–36 ribiniai) nukopijuoti per sąsają tikrais spustelėjimais ir laukų pildymu (`node tools/aruodas-kopija.js`). Kiekvienam yra plano ir 3D kadras (`kadrai/<id>.jpg`, `<id>-3d.jpg`), nukopijuoto namo projektas (`projektai/<id>.json`), 3D matomumo (`matomumas.json`) ir normų (`normos.json`) patikra.
+**Galutinė būsena 2026-12-24 00:28 UTC, programos kodas `naktis-cedreo` `1846682b` + mano pataisos K20, K21, S39, S40.** 36 namai (`docs/aruodas/namai/`: 01–20 pirmieji sunkūs, 21–30 nauji „nenuspėjami“, 31–36 ribiniai) nukopijuoti per sąsają tikrais spustelėjimais ir laukų pildymu (`node tools/aruodas-kopija.js`). Kiekvienam yra plano ir 3D kadras (`kadrai/<id>.jpg`, `<id>-3d.jpg`), nukopijuoto namo projektas (`projektai/<id>.json`), 3D matomumo (`matomumas.json`) ir normų (`normos.json`) patikra.
 
 | Namai | Namų | Veiksmų | Elementų | Tikslūs (±10 cm ir matomi 3D) | Netikslūs | Neįmanomi | iš jų kambarių (×100) | Nebandyta | Be nė vienos klaidos |
 |---|---|---|---|---|---|---|---|---|---|
-| 01–20 (pirmieji sunkūs) | 20 | 2 941 | 893 | 837 (94 %) | 23 | 4 | 0 | 29 | 01, 04, 05, 07, 08, 10, 11, 12, 17, 19 |
+| 01–20 (pirmieji sunkūs) | 20 | 2 944 | 893 | 836 (94 %) | 24 | 4 | 0 | 29 | 01, 04, 05, 07, 08, 10, 11, 12, 17, 19 |
 | 21–30 (nauji, „nenuspėjami“) | 10 | 1 870 | 531 | 511 (96 %) | 14 | 2 | 0 | 4 | 26, 27, 29 |
-| 31–36 (ribiniai atvejai) | 6 | 796 | 197 | 189 (96 %) | 8 | 0 | 0 | 0 | 31, 32, 35 |
-| **Visi** | 36 | 5 607 | 1 621 | 1 537 (95 %) | 45 | 6 | **0** | 33 | 16 iš 36 |
+| 31–36 (ribiniai atvejai) | 6 | 804 | 197 | 189 (96 %) | 8 | 0 | 0 | 0 | 31, 32, 35 |
+| **Visi** | 36 | 5 618 | 1 621 | 1 536 (95 %) | 46 | 6 | **0** | 33 | 16 iš 36 |
 
-Iš 45 netikslių 30 – angos, kurios plane tikslios, bet 3D vaizde uždengtos; 6 – stogo aprėptis; 9 – kiti. **3D matomumas:** 30 iš 492 lauko langų ir durų nematomi arba uždengti (16 namų). **Normos:** 22 iš 36 kopijų – be raudonų klaidų (prieš S39–S41 pataisas – 7 iš 36); likusiose 14 – 38 klaidos.
+Iš 46 netikslių 30 – angos, kurios plane tikslios, bet 3D vaizde uždengtos; 6 – stogo aprėptis; 10 – kiti. 3D matomumas matuotas 00:17; šeši namai (02, 09, 11, 29, 30, 36) po to nukopijuoti dar kartą pataisytu paleidikliu (kraigo kryptis) – jų matomumo iš naujo nematavau. **3D matomumas:** 30 iš 492 lauko langų ir durų nematomi arba uždengti (16 namų). **Normos:** 22 iš 36 kopijų – be raudonų klaidų (prieš S39–S41 pataisas – 7 iš 36); likusiose 14 – 38 klaidos.
 
 **Kaip skaityti.** „Tikslu“ – ±10 cm: kambarių kampai, angų vieta ir matmenys, laiptai, aukštų aukščiai, grindų lygiai, stogo tipas / nuolydis / karnizas, priestatų vieta ir matmenys; papildomai tikrinama, ar nėra neprašytų aukštų / kambarių / angų, ar stogas dengia visą namą, ar anga matoma 3D (KRITIKOS testas) – anga, kurios 3D nesimato, laikoma netikslia. Oficialus procentas – KOKYBĖS matuoklio; čia – mano paleidiklio. Paleidiklis spustelėja tiksliai apskaičiuotame taške; žmogui įstrižus kampus tektų taisyti laukais. Tarp paleidimų rezultatas svyruoja 1–2 elementais namui (apkrovus kompiuterį kartais nepasižymi kambarys ar laiptai).
 
@@ -18,6 +18,8 @@ Iš 45 netikslių 30 – angos, kurios plane tikslios, bet 3D vaizde uždengtos;
 **1. Stogas tik virš viršutinio aukšto kontūro (IŠORĖ + P, stogo modelis) – didžiausias likęs neatitikimas, matomas akimis.** Kur viršutinis aukštas siauresnis už namą, likusi dalis lieka po plokščiu stogu: 30 dvarelis – 129 m² (mezoninas su stogu, visas pirmas aukštas plokščias), 36 – 101 m², 25 pusantro aukšto namas – 57 m² (dviejų aukštų dėžė su mažu stogeliu), 18 A formos – 15 m² (po bandymo uždengti; šlaitų nuo žemės nėra), 24 – 13,5 m², 13 – 6 m². Valdiklis „Apatinio aukšto stogas (virš viso kontūro)“ padeda, kai apatinio aukšto patalpa visa be viršaus (01 – uždengta), bet ne kai ji iš dalies po viršutiniu aukštu. Reikia: pagrindinis stogas virš viso namo kontūro, viršutinio aukšto kambariai – po juo.
 
 **2. 3D uždengtos angos – 30 iš 492 (IŠORĖ / P, KRITIKOS K12).** Daugiausia frontonų (galinių sienų) langai ir durys viršutiniame aukšte, uždengti 100 %: 03 (3), 20 (3), 15, 18, 21, 22, 24 (po 2); kyšo virš stogo: 09 (2), 34 (2); iš dalies uždengti (28–40 %): 14 (2), 28 (2), 36 (2), 02, 06, 16, 23 (po 1). Po K21 namas 01 – 0 uždengtų (buvo 2), po P K22 namas 04 – 0.
+
+**2a. Kraigo kryptis, kai yra atskirų stogų (IŠORĖ, KRITIKOS K30).** Name 02, pridėjus atskirą miegamųjų sparno stogą, pagrindinio stogo kraigas lieka skersai 13 m sparno; mygtukais „išilgai / skersai / automatiškai“ paleidiklis jo nepataisė (matuota pagal modelio kraigo liniją) – namas 02 dabar 32 iš 33. Iki 00:19 paleidiklis kryptį nustatydavo prieš pridėdamas atskirus stogus ir 02 stogą rodė kaip tikslų – tai buvo mano klaida, pataisyta. Namai 09, 11, 29 po pataisos – be pokyčių (tikslūs).
 
 **3. APDAILA (langų ir durų tipai):** trikampio (frontono formos) lango nėra – 15, 18; durų tipas „arka“ 240 cm tampa „anga“ – 28.
 
@@ -51,7 +53,7 @@ Iš 45 netikslių 30 – angos, kurios plane tikslios, bet 3D vaizde uždengtos;
 - **K21** – pusaukščio juosta iškerpama ties šio ir žemesnio aukšto angomis (langas 60 × 60 ir garažo vartų viršus buvo uždengti).
 - **S39** – normose pusaukščio laiptai jungia to paties aukšto patalpas („Nepasiekiama patalpa“ nebėra). **S40** – stiklinės lauko durys skaičiuojamos kaip šviesa (70 % angos – prielaida) ir išėjimas.
 - **S41** – 13 aprašų papildyti durimis ir laiptais, 7 – virtuvės / vonios tipais, 7 – laiptų ilgiais pagal normą; generatorius nebeleidžia kambario be durų ar nepasiekiamo nuo lauko durų. **S30** – paleidiklis verandos-patalpos antrą kartą nebededa.
-- Liesti P failai: `app/js/app.js`, `app/js/core/apsaugos.js`, `app/js/p-architektura.js`, `app/js/norms.js`, `parts3d/b6-architektura.js` (→ `view3d.js`). Testai: `tests/fable-b-pusaukscio-laiptai.js` 11/11, `tests/fable-b-normos-kopijos.js` 9/9 (abu krenta sename kode), `fable-b-mazas-kambarys` pritaikytas naujoms P riboms (13/13).
+- Liesti P failai: `app/js/app.js`, `app/js/core/apsaugos.js`, `app/js/p-architektura.js`, `app/js/norms.js`, `parts3d/b6-architektura.js` (→ `view3d.js`). Testai: `tests/fable-b-pusaukscio-laiptai.js` 11/11, `tests/fable-b-normos-kopijos.js` 9/9 (abu krenta sename kode), `fable-b-mazas-kambarys` pritaikytas naujoms P riboms (13/13). `npm run test:fable-b` 00:25: 13 iš 14 žali; **krenta `fable-b-terasos` (7/8)** – ta pati patikra krenta ir kode `1846682b`, kuriame mano šio vakaro pakeitimų dar nėra, t. y. ne dėl K20 / K21 / S39 / S40; priežasties nenustačiau (→ P: daug šablonų su garažu rodo terasos įspėjimą). Auksiniai vaizdai 29/29 (22:57, po K20 / K21; po S39 / S40 nekartoti – normos į sąmatą neįeina).
 
 ## 6. Kas pataisyta kitų sesijų ir patvirtinta pakartotiniu kopijavimu
 

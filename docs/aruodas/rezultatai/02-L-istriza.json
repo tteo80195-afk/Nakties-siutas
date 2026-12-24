@@ -2,7 +2,7 @@
  "id": "02-L-istriza",
  "name": "L formos vienaaukštis su 45° nupjautu vidiniu kampu ir terasa kampe",
  "type": "L planas su įstrižomis sienomis",
- "clicks": 124,
+ "clicks": 127,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -127,7 +127,10 @@
   "121. Sukurti atskirą stogą",
   "122. Atskiro stogo nuolydis = 35",
   "123. Atskiro stogo karnizas = 60",
-  "124. Zona: Planas"
+  "124. Kraigo kryptis (po atskirų stogų): along",
+  "125. Kraigo kryptis (po atskirų stogų): across",
+  "126. Kraigo kryptis (po atskirų stogų): auto",
+  "127. Zona: Planas"
  ],
  "items": [
   {
@@ -473,9 +476,10 @@
   {
    "kind": "roof",
    "id": "main",
-   "status": "ok",
+   "status": "netikslu",
    "want": "gable 35° karnizas 60 kraigas x",
-   "got": "gable 35° karnizas 60 kraigas x"
+   "got": "gable 35° karnizas 60 kraigas kitas (po atskirų stogų)",
+   "why": "pagrindinio stogo kraigas po atskirų stogų pridėjimo – ne ta kryptimi; valdikliais „išilgai / skersai / automatiškai“ nepataisyta"
   },
   {
    "kind": "roof-part",
@@ -549,20 +553,20 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "r9i6ojl9",
-  "r2": "rjn6322m",
-  "r3": "rmrzr3y9",
-  "r4": "rq587bdz",
-  "r5": "rzocnvby",
-  "r6": "rud00717",
-  "r7": "riydtt4a",
-  "r8": "rnx89x4r",
-  "r9": "rxhtmadk",
-  "r10": "r82k2ioy",
-  "r11": "rldnvwbq"
+  "r1": "rxbllsyj",
+  "r2": "r21ghrfg",
+  "r3": "rgayu36z",
+  "r4": "r2pycuq2",
+  "r5": "rcb6podz",
+  "r6": "rx5efh4u",
+  "r7": "r8wjjq6c",
+  "r8": "rf7ex51y",
+  "r9": "rrh60pyi",
+  "r10": "reyg7yzj",
+  "r11": "rf0kkp8m"
  },
- "projectBytes": 14459,
- "sec": 214,
- "app": "1846682b",
- "at": "2026-12-23T23:37Z"
+ "projectBytes": 7114,
+ "sec": 197,
+ "app": "f84c22db",
+ "at": "2026-12-24T00:23Z"
 }

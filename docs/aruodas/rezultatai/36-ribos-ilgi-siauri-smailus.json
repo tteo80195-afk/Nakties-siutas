@@ -2,7 +2,7 @@
  "id": "36-ribos-ilgi-siauri-smailus",
  "name": "Ribiniai kambariai: 24 m koridorius, 55 cm pločio sandėliukas, 9 × 1 m sandėlis, 10° smailus trikampis, 12 kampų kambarys, 2 a. kambarys ant kolonų, rūsys po kiemu",
  "type": "ribinės kambarių proporcijos ir padėtys",
- "clicks": 150,
+ "clicks": 158,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -150,10 +150,18 @@
   "144. Zona: Planas (atnaujinti vaizdą)",
   "145. Zona: Išorė",
   "146. Dukart spustelėti stogą 3D vaizde (pažymėti) – 1 šlaitas, 2 bandymas",
-  "147. Dukart spustelėti stogą 3D vaizde (pažymėti) – 2 šlaitas, 2 bandymas",
-  "148. Dukart spustelėti stogą 3D vaizde (pažymėti) – 3 šlaitas, 2 bandymas",
-  "149. Dukart spustelėti stogą 3D vaizde (pažymėti) – 4 šlaitas, 2 bandymas",
-  "150. Zona: Planas"
+  "147. Kraigo kryptis (po atskirų stogų): along",
+  "148. Dukart spustelėti stogą 3D vaizde (pažymėti)",
+  "149. Dukart spustelėti stogą 3D vaizde (pažymėti) – 2 šlaitas",
+  "150. Dukart spustelėti stogą 3D vaizde (pažymėti) – 3 šlaitas",
+  "151. Dukart spustelėti stogą 3D vaizde (pažymėti) – 4 šlaitas",
+  "152. Zona: Planas (atnaujinti vaizdą)",
+  "153. Zona: Išorė",
+  "154. Dukart spustelėti stogą 3D vaizde (pažymėti) – 1 šlaitas, 2 bandymas",
+  "155. Dukart spustelėti stogą 3D vaizde (pažymėti) – 2 šlaitas, 2 bandymas",
+  "156. Dukart spustelėti stogą 3D vaizde (pažymėti) – 3 šlaitas, 2 bandymas",
+  "157. Dukart spustelėti stogą 3D vaizde (pažymėti) – 4 šlaitas, 2 bandymas",
+  "158. Zona: Planas"
  ],
  "items": [
   {
@@ -500,7 +508,8 @@
    "status": "netikslu",
    "ridgeLines": "(1500,220)–(1500,490) (1550,280)–(1550,990) ridge=across",
    "want": "gable 30° karnizas 40 kraigas x",
-   "got": "gable 30° karnizas 40 kraigas kitas"
+   "got": "gable 30° karnizas 40 kraigas kitas",
+   "ridgeAfterParts": "x"
   },
   {
    "kind": "roof-part",
@@ -601,7 +610,7 @@
    "type": "gable",
    "pitch": 30,
    "overhang": 40,
-   "ridge": "across",
+   "ridge": "along",
    "exposed": "flat"
   },
   "roofParts": [
@@ -619,21 +628,21 @@
   ]
  },
  "idMap": {
-  "r1": "rjww54uf",
-  "r2": "r7tq97bv",
-  "r3": "rc09liwo",
-  "r4": "rc0tryrb",
-  "r5": "r8qn16v1",
-  "r6": "r9skkjkf",
-  "r7": "ra5vlm6n",
-  "r8": "rza45rde",
-  "r9": "rxmr8voc",
-  "r10": "r0lcxp6a",
-  "r11": "r8p2vx67",
-  "r12": "rmcuk6uy"
+  "r1": "ry91y8zy",
+  "r2": "r20z1i9f",
+  "r3": "rafnfxxo",
+  "r4": "rh7gkdkj",
+  "r5": "rjxy906s",
+  "r6": "rs9b3bq4",
+  "r7": "r3dwp80v",
+  "r8": "r8le1tqm",
+  "r9": "rz7aquz2",
+  "r10": "rtn647hq",
+  "r11": "rx1wj4zx",
+  "r12": "r88cejfp"
  },
- "projectBytes": 18971,
- "sec": 227,
- "app": "1846682b",
- "at": "2026-12-24T00:02Z"
+ "projectBytes": 7261,
+ "sec": 233,
+ "app": "f84c22db",
+ "at": "2026-12-24T00:23Z"
 }

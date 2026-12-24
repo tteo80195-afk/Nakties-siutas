@@ -1,11 +1,11 @@
 # Aruodo namų kopijavimas per sąsają – rezultatai
 
-Sugeneruota 2026-12-24T00:18Z (`node tools/aruodas-kopija.js`, tada `node tools/aruodas-ataskaita.js`). Elementai: kambariai, angos, laiptai, aukštai, stogas ir jo dalys, ypatybės. „Atitikimas“ = tikslūs (±10 cm) elementai ÷ visi; „su bauda“ – atėmus netikslius, neįmanomus, nebandytus ir 100 už kiekvieną neįmanomą kambarį.
+Sugeneruota 2026-12-24T00:28Z (`node tools/aruodas-kopija.js`, tada `node tools/aruodas-ataskaita.js`). Elementai: kambariai, angos, laiptai, aukštai, stogas ir jo dalys, ypatybės. „Atitikimas“ = tikslūs (±10 cm) elementai ÷ visi; „su bauda“ – atėmus netikslius, neįmanomus, nebandytus ir 100 už kiekvieną neįmanomą kambarį.
 
 | Namas | Tipas | Veiksmų | Elementų | Tikslūs | Netikslūs | Neįmanomi | iš jų kambarių | Nebandyta | Atitikimas | Su bauda | 3D nematomų angų | Raudonų normų klaidų |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 01-split-level | split-level | 177 | 69 | 67 | 0 | 0 | 0 | 2 | 97 % | 97 % | 0 / 12 | 0 |
-| 02-L-istriza | L planas su įstrižomis sienomis | 124 | 34 | 32 | 1 | 0 | 0 | 1 | 94 % | 94 % | 1 / 11 | 0 |
+| 02-L-istriza | L planas su įstrižomis sienomis | 127 | 34 | 31 | 2 | 0 | 0 | 1 | 91 % | 91 % | 1 / 11 | 0 |
 | 03-mansarda-stoglangiai | mansarda su stoglangiais ir frontonais | 152 | 47 | 44 | 3 | 0 | 0 | 0 | 94 % | 94 % | 3 / 11 | 0 |
 | 04-antra-sviesa | antra šviesa | 126 | 46 | 44 | 0 | 0 | 0 | 2 | 96 % | 96 % | 0 / 12 | 0 |
 | 05-ketursl-priestatas | keturšlaitis su priestatu | 132 | 42 | 42 | 0 | 0 | 0 | 0 | 100 % | 100 % | 0 / 10 | 0 |
@@ -39,10 +39,10 @@ Sugeneruota 2026-12-24T00:18Z (`node tools/aruodas-kopija.js`, tada `node tools/
 | 33-sala-pravaziavimas-pirtis | kambarys kambaryje, pravažiavimas, atskiras pastatas | 131 | 38 | 37 | 1 | 0 | 0 | 0 | 97 % | 97 % | 0 / 18 | 0 |
 | 34-zemos-lubos-195 | lubos žemesnės nei 2 m | 68 | 20 | 17 | 3 | 0 | 0 | 0 | 85 % | 85 % | 2 / 7 | 8 (height, light, stairw, steep, str-thick, bath) |
 | 35-bokstas-7-lygiai | 7 lygiai, du rūsiai, 5 m lubos | 256 | 43 | 43 | 0 | 0 | 0 | 0 | 100 % | 100 % | 0 / 18 | 1 (boundary) |
-| 36-ribos-ilgi-siauri-smailus | ribinės kambarių proporcijos ir padėtys | 150 | 37 | 33 | 4 | 0 | 0 | 0 | 89 % | 89 % | 2 / 10 | 0 |
-| **Iš viso (36)** | | 5607 | 1621 | 1537 | 45 | 6 | 0 | 33 | 95 % | | 30 / 492 | 38 |
+| 36-ribos-ilgi-siauri-smailus | ribinės kambarių proporcijos ir padėtys | 158 | 37 | 33 | 4 | 0 | 0 | 0 | 89 % | 89 % | 2 / 10 | 0 |
+| **Iš viso (36)** | | 5618 | 1621 | 1536 | 46 | 6 | 0 | 33 | 95 % | | 30 / 492 | 38 |
 
-Programa, ant kurios matuota (kiekvieno namo paskutinis kopijavimas): `1846682b` – namai 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36 (00:02–23:59 UTC).
+Programa, ant kurios matuota (kiekvieno namo paskutinis kopijavimas): `1846682b` – namai 01, 03, 04, 05, 06, 07, 08, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 31, 32, 33, 34, 35 (00:03–23:59 UTC); `f84c22db` – namai 02, 09, 11, 29, 30, 36 (00:23–00:28 UTC).
 
 ## Kas netikslu ar neįmanoma (pagal namą)
 
@@ -55,9 +55,10 @@ Veiksmų 177; tikslūs 67 / 69.
 
 ### 02-L-istriza – L formos vienaaukštis su 45° nupjautu vidiniu kampu ir terasa kampe
 
-Veiksmų 124; tikslūs 32 / 34.
+Veiksmų 127; tikslūs 31 / 34.
 
 - **netikslu** door o1 – norėta ext-glass 180×210/0, gauta ext-glass 180×210/0 (nuokrypis 1 cm) – plane tiksli, bet 3D vaizde uždengta lauke 40 %, viduje 20 %, virš stogo 0 % (dvivėrės stiklinės durys įstrižoje sienoje (45°))
+- **netikslu** roof main – norėta gable 35° karnizas 60 kraigas x, gauta gable 35° karnizas 60 kraigas kitas (po atskirų stogų) – pagrindinio stogo kraigas po atskirų stogų pridėjimo – ne ta kryptimi; valdikliais „išilgai / skersai / automatiškai“ nepataisyta
 - **nebandyta** valley f2 – sąlajos susidaro pačios iš dviejų stogų – tikrinama per „roof-part“
 
 ### 03-mansarda-stoglangiai – Namas su mansarda: stoglangiai, du stogo langai su iškyša ir frontonų langai
@@ -303,7 +304,7 @@ Veiksmų 256; tikslūs 43 / 43.
 
 ### 36-ribos-ilgi-siauri-smailus – Ribiniai kambariai: 24 m koridorius, 55 cm pločio sandėliukas, 9 × 1 m sandėlis, 10° smailus trikampis, 12 kampų kambarys, 2 a. kambarys ant kolonų, rūsys po kiemu
 
-Veiksmų 150; tikslūs 33 / 37. Programos įspėjimai pabaigoje: „Miegamasis“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m)..
+Veiksmų 158; tikslūs 33 / 37. Programos įspėjimai pabaigoje: „Miegamasis“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m)..
 
 - **netikslu** door o6 – norėta int-hidden 60×210/0, gauta int-hidden 60×210/0 (nuokrypis 0 cm) – plane tiksli, bet 3D vaizde uždengta lauke 100 %, viduje 80 %, virš stogo 0 %
 - **netikslu** door o8 – norėta int-flat 70×210/0, gauta int-flat 70×210/0 (nuokrypis 0 cm) – plane tiksli, bet 3D vaizde uždengta lauke 100 %, viduje 80 %, virš stogo 0 %

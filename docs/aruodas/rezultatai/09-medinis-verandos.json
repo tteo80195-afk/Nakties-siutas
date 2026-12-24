@@ -528,7 +528,8 @@
    "id": "main",
    "status": "ok",
    "want": "gable 42° karnizas 50 kraigas y",
-   "got": "gable 42° karnizas 50 kraigas y"
+   "got": "gable 42° karnizas 50 kraigas y",
+   "ridgeAfterParts": "y"
   },
   {
    "kind": "half-hip",
@@ -655,17 +656,17 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "riggoxkj",
-  "r2": "r02etzo0",
-  "r3": "rxy8f69h",
-  "r4": "rhg68n4y",
-  "r5": "rysmqnor",
-  "r6": "rlacqedn",
-  "r8": "rhh189k5",
-  "r7": "rs9z86dd"
+  "r1": "rkc2lb48",
+  "r2": "rhq33emo",
+  "r3": "rmywec3o",
+  "r4": "rlxro27n",
+  "r5": "re06t6wy",
+  "r6": "row7qzji",
+  "r8": "rehf7m8q",
+  "r7": "rax2j5js"
  },
- "projectBytes": 10833,
- "sec": 272,
- "app": "1846682b",
- "at": "2026-12-23T23:42Z"
+ "projectBytes": 6330,
+ "sec": 211,
+ "app": "f84c22db",
+ "at": "2026-12-24T00:26Z"
 }
