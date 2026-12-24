@@ -18,7 +18,10 @@
     const off = t / 2 + 15;
     const at = (s) => roomAt(rooms, [w.a[0] + u[0] * s + n[0] * sg * off, w.a[1] + u[1] * s + n[1] * sg * off]);
     const a = s0 + 1, b = s1 - 1;
-    if (b - a < 40) return [{ s0, s1, room: room0 }];
+    if (b - a < 40) { // kritika 1500 #6 (37): trumpas sienos gabalas (tarp durų) – patalpa pagal paties gabalo vidurį prie sienos paviršiaus, ne pagal sienos vidurį (buvo vonios plytelės miegamajame)
+      const sm = (s0 + s1) / 2, o2 = t / 2 + 4, r2 = roomAt(rooms, [w.a[0] + u[0] * sm + n[0] * sg * o2, w.a[1] + u[1] * sm + n[1] * sg * o2]);
+      return [{ s0, s1, room: r2 || room0 }];
+    }
     const out = [];
     let cs = s0, cr = at(a), prevS = a;
     const step = 20;
@@ -283,7 +286,7 @@
           } else if (w.ext && basement) {
             // cokolinis aukštas: atidengta rūsio siena šlaite
             const bm = p.site && p.site.walkout ? facM : matOf({ id: 'plinth-' + (p.exterior.plinth || '#55595f'), tex: 'concrete', color: p.exterior.plinth || '#55595f' }); // X (grafikos kartelė): cokolis su PBR (normalės + šiurkštumas), ne vienspalvis
-            quad(pc.y0, pc.y1 + (pc.y1 >= L.height - 1 ? (L.slab || 0) : 0), bm, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
+            quad(pc.y0, Math.min(pc.y1 + (pc.y1 >= L.height - 1 ? (L.slab || 0) : 0), li < 0 ? -z0 : Infinity), bm, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) }); // kritika 1500 #2 (41): rūsio fasadas baigiasi ties 1 a. grindimis (nekyšo į kambarius)
           }
         }
       }
@@ -658,7 +661,7 @@
       else if (li < 0) { y0 = M(z0) - 0.25; y1 = M(z0); st = 'found'; }
       else { y0 = M(z0 - (prev.slab || 30)); y1 = M(z0); st = 'slab:' + li; }
       if (fo < 0) { y0 += M(fo); y1 += M(fo); } // nuleistos grindys – pagrindas žemiau (podiumas / sienų juosta – b6-architektura.js)
-      const sl = new T.Mesh(slabGeo(r.pts, y0, y1, li > 0 ? hb : rh), matOf('raw-slab'));
+      const sl = new T.Mesh(slabGeo(r.pts, y0, y1, li >= 0 ? hb : rh), matOf('raw-slab')); // kritika 1500 #1: ir 1 a. perdangoje – anga virš rūsio laiptų
       sl.receiveShadow = true; sl.castShadow = li > 0;
       Object.assign(sl.userData, { stage: st, level: li, part: 'slab', pick, disposable: true });
       root.add(sl);

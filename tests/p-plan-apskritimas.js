@@ -41,6 +41,8 @@ srv.listen(0, async () => {
     chk(Array.isArray(r2) && r2.filter((v) => v[1] === -300).length >= 2, 'beveik horizontali kraštinė (1,4°) – ištiesinama', JSON.stringify(r2));
     // toli už sklypo – kambarys perkeliamas (K1 lieka)
     const r3 = await pg.evaluate(() => { const A = N.App, p = A.p, s0 = [p.site.x, p.site.y]; A.roomType = 'hall'; A.addRoom([[5000, 0], [5400, 0], [5400, 400], [5000, 400]], false); const r = p.rooms[p.rooms.length - 1]; return { s0, s1: [p.site.x, p.site.y], x: Math.max(...r.pts.map((v) => v[0])) }; });
+    const r4 = await pg.evaluate(() => { const A = N.App, p = A.p; p.rooms = p.rooms.filter((r) => r.level !== 0 || r.type === 'hall'); p.rooms = p.rooms.filter((r, i, a) => r.type !== 'hall' || a.findIndex((q) => q.type === 'hall') === i); A.commit(); const s0 = [p.site.x, p.site.y]; const hall = p.rooms.find((r) => r.level === 0 && r.type === 'hall'); const b = N.G.bbox(hall.pts); A.roomType = 'storage'; A.addRoom([[b.x0, b.y0], [b.x0, b.y1], [s0[0] - 400, b.y1], [s0[0] - 400, b.y0]], false); const r = p.rooms[p.rooms.length - 1]; return { s0, s1: [p.site.x, p.site.y], x0: Math.min(...r.pts.map((v) => v[0])), want: s0[0] - 400 }; });
+    chk(r4.x0 === r4.want && r4.s1[0] <= r4.want, 'kambarys prie namo 4 m už sklypo – slenkamas sklypas, kambarys lieka (naujas 38: oficina)', JSON.stringify(r4));
     chk(r3.s0[0] === r3.s1[0] && r3.s0[1] === r3.s1[1] && r3.x <= 2200, 'toli (> 1 m) už sklypo – sklypas nejuda, kambarys perkeliamas į sklypą', JSON.stringify(r3));
     chk(!errs.length, 'be pageerror', errs.join(' | '));
   } catch (e) { chk(false, 'vykdymas', e.stack); }

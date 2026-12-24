@@ -426,13 +426,31 @@ async function build(pg, S) {
   }).catch(() => ({ red: -1, ex: ['nepavyko'] }));
   // 6b) PLANAS (savininkas 24 d.): dalių stogai, architektūros bruožai, stoglangiai – matuojami (anksčiau „nematuota“)
   const roofHere = (x, y) => pg.evaluate(([x, y]) => { const v = N.App.v3, T = THREE, rc = new T.Raycaster(), objs = []; v.root.updateMatrixWorld(true); v.root.traverse((o) => { if (!o.isMesh) return; let ok = o.visible || (o.userData && o.userData.glMerged); for (let q = o.parent; ok && q; q = q.parent) ok = q.visible; if (!ok) return; for (let q = o; q; q = q.parent) { const u = q.userData || {}; if (/^roof/.test(u.stage || '')) { objs.push(o); break; } } }); rc.set(new T.Vector3(x / 100, 60, y / 100), new T.Vector3(0, -1, 0)); rc.far = 80; const h = rc.intersectObjects(objs, false).find((q) => q.face); if (!h) return null; const nW = h.face.normal.clone().transformDirection(h.object.matrixWorld); return { y: h.point.y, pitch: Math.round(Math.acos(Math.min(1, Math.abs(nW.y))) * 180 / Math.PI) }; }, [x, y]);
+  /* žmogaus kelias: 3D padidinamas (#inSwap), dvigubas spustelėjimas ant pagrindinio stogo (taškas randamas spinduliu – niekas neuždengia); grąžina paspaudimų skaičių arba -1 */
+  const pickMainRoof = async () => {
+    let n = 0;
+    if (!(await pg.$('#steps [data-step="out"].on, #steps [data-step="out"][aria-current], #steps [data-step="out"][aria-selected="true"]')) && (await pg.isVisible('#steps [data-step="out"]'))) { await pg.click('#steps [data-step="out"]'); await pause(900); n++; tool = null; } /* dvigubas spustelėjimas ant stogo veikia zonoje „Išorė“ */
+    { const top = await pg.evaluate(() => { const b = [...document.querySelectorAll('#flist [data-lv]')].sort((a, c) => +c.dataset.lv - +a.dataset.lv)[0]; return b && !b.classList.contains('on') ? b.dataset.lv : null; }); if (top != null) { await pg.click(`#flist [data-lv="${top}"]`); await pause(900); n++; } } /* viršutinis aukštas – 3D matomas visas namas su stogu */
+    if (await pg.evaluate(() => N.App.v3.renderer.domElement.getBoundingClientRect().width < window.innerWidth * 0.45) && (await pg.isVisible('#inSwap'))) { await pg.click('#inSwap'); await pause(1000); n++; }
+    for (const an of [[0.6, 0.9], [-2.4, 0.9], [2.2, 0.9], [-0.9, 0.9]]) {
+      const pts = await pg.evaluate(async (an) => { const v = N.App.v3, o = v.orbit, cv = v.renderer.domElement, ms = [], vis = (q) => { for (let z = q; z; z = z.parent) if (z.visible === false) return false; return true; }; if (v.mode === 'walk' || v.camType !== 'top') N.App.setCamType('top'); if (v.fitView) v.fitView(); o.theta = an[0]; o.phi = an[1]; v._applyOrbit(); await new Promise((z) => setTimeout(z, 1200)); v._applyOrbit && v._applyOrbit(); v.cam.updateMatrixWorld(true); const R = cv.getBoundingClientRect(), rc = new THREE.Raycaster(), out = []; v.root.traverse((q) => { if (q.isMesh && vis(q)) ms.push(q); });
+        const stOf = (q) => { for (let z = q; z; z = z.parent) { const u = z.userData || {}; if (u.stage) return [u.stage, u.part, u.zone, u.roofId].join('/'); } return ''; };
+        for (let i = 4; i < 45; i += 2) for (let j = 4; j < 31; j += 2) { const x = R.left + R.width * i / 48, y = R.top + R.height * j / 34; if (document.elementFromPoint(x, y) !== cv) continue; rc.setFromCamera({ x: (x - R.left) / R.width * 2 - 1, y: 1 - (y - R.top) / R.height * 2 }, v.cam); const h = rc.intersectObjects(ms, false)[0]; if (!h || !h.face) continue; const sv = stOf(h.object); if (/^roof/.test(sv) && /^roof\/roof\/roof(:main)?\//.test(sv)) out.push([x, y, h.point.y]); }
+        out.sort((a, b) => b[2] - a[2]); return out.filter((_, k) => k % 3 === 0).slice(0, 8); }, an);
+      if (process.env.KOPIJA_DUMP) console.log('pick', an.join(','), pts.length, await pg.evaluate(() => { const r = N.App.v3.renderer.domElement.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), (document.querySelector('#steps .on') || {}).dataset ? document.querySelector('#steps .on').dataset.step : '?', JSON.stringify(N.App.sel)].join(' '); }));
+      for (const q of pts) { await pg.keyboard.press('Escape'); await pg.mouse.dblclick(q[0], q[1]); await pause(800); n += 2; if (process.env.KOPIJA_DUMP) console.log('  sel', await pg.evaluate(() => JSON.stringify(N.App.sel))); const ok = await pg.evaluate(() => !!(N.App.sel && N.App.sel.kind === 'roof' && N.App.sel.id === 'main' && document.querySelector('[data-act="ar-add"]'))); if (ok) return n; }
+    }
+    return -1;
+  };
+  /* kambario stogas: 3×3 taškų tinklelis kontūro viduje, nuolydžio mediana (centras dvišlaityje – kraigo kepurė) */
+  const roofOf = async (P) => { const xs = P.map((q) => q[0]), ys = P.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), inP = (q) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > q[1]) !== (P[j][1] > q[1]) && q[0] < (P[j][0] - P[i][0]) * (q[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }; const H = []; for (const fx of [0.22, 0.5, 0.78]) for (const fy of [0.22, 0.5, 0.78]) { const q = [x0 + (x1 - x0) * fx, y0 + (y1 - y0) * fy]; if (!inP(q)) continue; const h = await roofHere(q[0], q[1]); if (h) H.push(h); } if (!H.length) return null; H.sort((a, b) => a.pitch - b.pitch); return H[Math.floor(H.length / 2)]; };
   const toExt = async (tab) => { let n = 0; if (!(await pg.isVisible('#pb [data-extab]'))) n += await click('#steps [data-step="ext"]', 800); if (tab && (await pg.isVisible(`#pb [data-extab="${tab}"]`)) && !(await pg.$(`#pb [data-extab="${tab}"].on`))) n += await click(`#pb [data-extab="${tab}"]`, 600); tool = null; return n; };
   const toPlan2 = async () => { if (await pg.isVisible('#steps [data-step="plan"]')) { await click('#steps [data-step="plan"]', 700); tool = null; return 1; } return 0; };
   for (const rf of S.stogai || []) {
     const rooms = S.kambariai.filter((r) => (rf.rooms || []).includes(r.pavadinimas));
     await step(`Dalies stogas: ${rf.type}${rf.pitch ? ' ' + rf.pitch + '°' : ''} (${(rf.rooms || []).join(', ').slice(0, 40)})`, async () => {
       let n = 0, ok0 = true;
-      for (const r of rooms) { const c = r.kontur.reduce((a, q) => [a[0] + q[0] / r.kontur.length, a[1] + q[1] / r.kontur.length], [0, 0]); const h = await roofHere(c[0], c[1]); if (!h || (/flat|terrace|green/.test(rf.type) ? h.pitch > 3 : Math.abs(h.pitch - (rf.pitch || 30)) > 3)) ok0 = false; }
+      for (const r of rooms) { const h = await roofOf(r.kontur); if (!h || (/flat|terrace|green/.test(rf.type) ? h.pitch > 3 : Math.abs(h.pitch - (rf.pitch || 30)) > 3)) ok0 = false; }
       if (ok0) return 0; /* programa jau padarė */
       /* „Atskiras stogas“ (kaip kopijuotojas tools/aruodas-kopija.js): Išorė → Stogas → „Pridėti atskirą stogą“ → dialoge pažymėti patalpas, tipas → nuolydis, karnizas */
       const ids = await pg.evaluate((rooms) => rooms.map((r) => { const c = r.kontur.reduce((a, q) => [a[0] + q[0] / r.kontur.length, a[1] + q[1] / r.kontur.length], [0, 0]); const q = N.App.p.rooms.find((x) => (x.level || 0) === (r.lygis || 0) && N.G.inPoly(c, x.pts)); return q ? q.id : null; }), rooms);
@@ -461,11 +479,12 @@ async function build(pg, S) {
       return n;
     }, async () => {
       const bad = [];
-      for (const r of rooms) { const c = r.kontur.reduce((a, q) => [a[0] + q[0] / r.kontur.length, a[1] + q[1] / r.kontur.length], [0, 0]); const h = await roofHere(c[0], c[1]); const want = /flat|terrace|green/.test(rf.type) ? 'plokščias' : (rf.pitch || 30) + '°'; if (!h) bad.push(`${r.pavadinimas}: stogo nėra`); else if (/flat|terrace|green/.test(rf.type) ? h.pitch > 3 : Math.abs(h.pitch - (rf.pitch || 30)) > 3) bad.push(`${r.pavadinimas}: ${h.pitch}° (reikia ${want})`); }
+      for (const r of rooms) { const h = await roofOf(r.kontur); const want = /flat|terrace|green/.test(rf.type) ? 'plokščias' : (rf.pitch || 30) + '°'; if (!h) bad.push(`${r.pavadinimas}: stogo nėra`); else if (/flat|terrace|green/.test(rf.type) ? h.pitch > 3 : Math.abs(h.pitch - (rf.pitch || 30)) > 3) bad.push(`${r.pavadinimas}: ${h.pitch}° (reikia ${want})`); }
       return { ok: rooms.length > 0 && !bad.length, why: rooms.length ? bad.join('; ') || 'atitinka (3D)' : 'kambarių nerasta pagal vardus' };
     });
   }
   const measured = new Set();
+  if (process.env.KOPIJA_DUMP) { fs.writeFileSync(path.join(process.env.KOPIJA_DUMP, S.id + '-p.json'), await pg.evaluate(() => JSON.stringify(N.App.p))); fs.writeFileSync(path.join(process.env.KOPIJA_DUMP, S.id + '-po-stogu.json'), await pg.evaluate(() => JSON.stringify({ roofs: N.App.p.roofs, rooms: N.App.p.rooms.map((r) => [r.id, r.name, r.level]), sel: N.App.sel, rp: !!document.querySelector('[data-rpadd]'), arch: (N.App.p.exterior || {}).arch }))); }
   /* NAUJI NAMAI (nauji-namai-ypatybes.js): parapetas, stogo danga, fasadas aukštui – per Išorės skydelio valdiklius (anksčiau kopijuotojas praleisdavo) */
   const toOut = async () => { let n = 0; if (!(await pg.isVisible('#dock [data-tool="roofwin"]'))) n += await click('#steps [data-step="out"]', 800); tool = null; return n; };
   const openDet = (sel) => pg.evaluate((q) => { const e = document.querySelector(q); if (!e) return false; for (let k = e.parentElement; k; k = k.parentElement) if (k.tagName === 'DETAILS') k.open = true; e.scrollIntoView({ block: 'center' }); return true; }, sel);
@@ -499,10 +518,19 @@ async function build(pg, S) {
       const hasPos = ft.x != null && ft.y != null, side = hasPos ? sideOf(ft.x, ft.y) : 'S', W = ft.w || null;
       await step(`${ft.kind} (${ty}) ${W ? W + ' cm ' : ''}– ${side} pusė`, async () => {
         /* Išorė → dvigubas paspaudimas ant pagrindinio stogo → „Architektūriniai priestatai“: tipas, variantas, pusė, „Tikslūs matmenys ir vieta“ (x, y, aukštas, plotis, gylis, kolonos) → Pridėti (kaip nauji-namai-ypatybes.js) */
-        let n = await toExt('roof');
-        await pg.evaluate(() => { N.App.select({ kind: 'roof', id: 'main' }); if (N.App.renderPanel) N.App.renderPanel(); }); await pause(600); n += 2;
-        if (!(await pg.$('[data-act="ar-add"]'))) throw new Error('priestatų skydelis nepasiekiamas');
-        const setv = async (q, v) => { const ok = await pg.evaluate(([q, v]) => { const e = document.querySelector(q); if (!e) return false; for (let k = e.parentElement; k; k = k.parentElement) if (k.tagName === 'DETAILS') k.open = true; e.scrollIntoView({ block: 'center' }); e.value = String(v); e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true; }, [q, v]); if (ok) { n++; await pause(250); } return ok; };
+        let n = await toExt('fac'); /* stogo skirtukas keičia stogo rodymą 3D – dvigubas spustelėjimas pataiko į sienas */
+        let pk = await pickMainRoof(); if (pk < 0) { n += await toPlan2(); await ensurePlan(); pk = await pickMainRoof(); } n += Math.max(0, pk); if (process.env.KOPIJA_DUMP) console.log('pickMainRoof', S.id, ft.kind, pk);
+        if (!(await pg.$('[data-act="ar-add"]'))) { /* pagrindinio stogo skydelio nėra (pvz. 44 – stogas tik virš bokštelio) – EKRANAS „Architektūra“: tipas, variantas, pusė */
+          n += await toExt('fac'); const t2 = ty === 'colonnade' ? 'porch' : ty;
+          if (!(await pg.isVisible(`[data-aadd="${t2}"]`)) && (await pg.isVisible('[data-aopen]'))) n += await click('[data-aopen]', 800);
+          if (!(await pg.isVisible(`[data-aadd="${t2}"]`))) throw new Error('priestatų skydelis nepasiekiamas (nei stogo skydelyje, nei „Architektūra“)');
+          const v2 = await pg.evaluate(([ty, W]) => { const T = N.IsoreArch.types[ty]; if (!T || !W) return null; return T.variants.slice().sort((a, c) => Math.abs(((a.p && a.p.w) || T.w || 0) - W) - Math.abs(((c.p && c.p.w) || T.w || 0) - W))[0].id; }, [t2, W]);
+          if (v2 && (await pg.$(`select[data-avar="${t2}"]`))) { await pg.selectOption(`select[data-avar="${t2}"]`, v2); await pause(300); n++; }
+          if (await pg.isVisible(`[data-aside="${t2}:${side}"]`)) n += await click(`[data-aside="${t2}:${side}"]`, 300);
+          n += await click(`[data-aadd="${t2}"]`, 900); if (await pg.isVisible('#dlg[open]')) { await pg.keyboard.press('Escape'); await pause(300); }
+          n += await toPlan2(); return n;
+        }
+        const setv = async (q, v) => { const tag = await pg.evaluate((q) => { const e = document.querySelector(q); if (!e) return null; for (let k = e.parentElement; k; k = k.parentElement) if (k.tagName === 'DETAILS' && !k.open) k.querySelector('summary').click(); e.scrollIntoView({ block: 'center' }); return e.tagName; }, q); if (!tag) return false; if (tag === 'SELECT') await pg.selectOption(q, String(v)); else { await pg.fill(q, String(v)); await pg.press(q, 'Tab'); } n++; await pause(250); return true; }; /* tikri valdikliai: išskleisti „Tikslūs matmenys“, pasirinkti / įrašyti */
         await setv('[data-act="ar-type"]', ty);
         const vv = await pg.evaluate(([ty, W, cols, lvl]) => { const T = N.IsoreArch.types[ty]; if (!T) return null; const sc = (v) => Math.abs(((v.p && v.p.w) || 0) - (W || 0)) + (cols && v.p && v.p.cols != null ? Math.abs(v.p.cols - cols) * 50 : 0) + (ty === 'colonnade' && /balkon/.test(v.id) !== (lvl > 0) ? 500 : 0); return T.variants.slice().sort((a, c) => sc(a) - sc(c))[0].id; }, [ty, W, ft.columns || null, ft.level || 0]);
         if (vv) await setv('[data-act="ar-var"]', vv);
@@ -511,16 +539,16 @@ async function build(pg, S) {
         for (const [k, v] of [['x', Math.round(at[0])], ['py', Math.round(at[1])], ['level', ft.level || 0], ['w', W], ['d', ft.depth || ft.d], ['cols', ft.columns], ['h', ft.h], ['sill', ft.sill]]) if (v != null) await setv(`[data-act="ar-n"][data-k="${k}"]`, v);
         await pg.click('[data-act="ar-add"]'); n++; await pause(900);
         if (await pg.isVisible('#dlg[open]')) { await pg.keyboard.press('Escape'); await pause(300); }
-        n += await toPlan2();
+        n += await toPlan2(); await ensurePlan();
         return n;
       }, () => pg.evaluate(([ty, ft, W, side]) => {
-        const L = ((N.App.p.exterior || {}).arch || []).filter((a) => a.type === ty);
+        const L = ((N.App.p.exterior || {}).arch || []).filter((a) => a.type === ty || (ty === 'colonnade' && a.type === 'porch'));
         if (!N.IsoreArch || !(N.IsoreArch.types || N.IsoreArch.TYPES || {})[ty]) return { ok: false, imp: true, why: `tipo ${ty} programoje nėra` };
         if (!L.length) return { ok: false, why: 'nepridėtas' };
-        const best = L.map((a) => { const c = [a.a[0] + (a.u ? a.u[0] : 0) * (a.w || 0) / 2, a.a[1] + (a.u ? a.u[1] : 0) * (a.w || 0) / 2]; return { a, c, d: ft.x == null ? 0 : Math.hypot(c[0] - ft.x, c[1] - ft.y) }; }).sort((p, q) => p.d - q.d)[0];
+        const best = L.map((a) => { const c = [a.a[0] + (a.u ? a.u[0] : 0) * (a.w || 0) / 2, a.a[1] + (a.u ? a.u[1] : 0) * (a.w || 0) / 2]; return { a, c, d: ft.x == null ? 0 : a.u ? Math.abs((c[0] - ft.x) * a.u[0] + (c[1] - ft.y) * a.u[1]) : Math.hypot(c[0] - ft.x, c[1] - ft.y) }; }) /* vieta išilgai sienos (atstumo nuo sienos aprašas nefiksuoja) */.sort((p, q) => ((p.a.type !== ty) - (q.a.type !== ty)) || (p.d - q.d) || (W ? Math.abs((p.a.w || 0) - W) - Math.abs((q.a.w || 0) - W) : 0))[0]; /* tas pats tipas, artimiausias, artimiausio pločio (programa pati deda įėjimo prieangį) */
         const dw = W ? Math.abs((best.a.w || 0) - W) : 0, sd = best.a.n ? (Math.abs(best.a.n[0]) > Math.abs(best.a.n[1]) ? (best.a.n[0] > 0 ? 'E' : 'W') : (best.a.n[1] > 0 ? 'S' : 'N')) : '?';
         const posOk = ft.x == null || (best.d <= 10 && sd === side), dc = ft.columns && best.a.cols != null ? Math.abs(best.a.cols - ft.columns) : 0;
-        return { ok: posOk && dw <= 10 && !dc && (best.a.level || 0) === (ft.level || 0), cols: dc ? `, kolonų ${best.a.cols} / ${ft.columns}` : '', why: `${ft.x == null ? 'vieta apraše nenurodyta' : 'pusė ' + sd + (sd === side ? '' : ' ≠ ' + side) + ', vieta ±' + Math.round(best.d) + ' cm'}, plotis ${Math.round(best.a.w || 0)}${W ? ' / ' + W : ''} cm` };
+        return { ok: posOk && dw <= 10 && !dc && (best.a.level || 0) === (ft.level || 0),  why: `${ft.x == null ? 'vieta apraše nenurodyta' : 'pusė ' + sd + (sd === side ? '' : ' ≠ ' + side) + ', vieta ±' + Math.round(best.d) + ' cm'}, plotis ${Math.round(best.a.w || 0)}${W ? ' / ' + W : ''} cm${dc ? `, kolonų ${best.a.cols} / ${ft.columns}` : ''}, aukštas ${(best.a.level || 0) + 1} / ${(ft.level || 0) + 1}, ${best.a.type}/${best.a.variant}` };
       }, [ty, ft, W, side]));
     } else if ((ft.kind === 'skylight' || ft.kind === 'dormer') && ft.x != null) {
       measured.add(ft);

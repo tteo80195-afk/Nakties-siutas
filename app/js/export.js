@@ -169,7 +169,11 @@
       const n = Math.min(want - res.length, views.length);
       for (const [vi, vw] of views.entries()) {
         if (res.length >= want) break;
-        if (!walk) { o.theta = th0 + vw.dt; o.phi = vw.phi; v3._applyOrbit(); }
+        // KRITIKA 1500 #7 (1330 #8): namas užima ~66 % kadro pločio (kaip kliento PDF), kamera žemiau; pirmas vaizdas – ir viršelis (laukas 2,07:1 – stogas nenukerpamas)
+        if (!walk) {
+          const fr = N.exportClientPDF_frame, ph = vw.phi > 1 ? 1.32 : vw.phi;
+          if (!(fr && fr(v3, p, th0 + vw.dt, ph, W / H, 0.66, vi === 0 ? Math.min(0.78, 0.72 * (W / H) / 2.07) : 0.78))) { o.theta = th0 + vw.dt; o.phi = vw.phi; v3._applyOrbit(); }
+        }
         let url = null;
         if (v3.renderPhoto && !v3._busy && !N._pdfFast) {
           // pirmas vaizdas – bandomasis (2 kadrai): pagal jo trukmę parenkami kadrai, raiška ir šešėliai likusiems, kad tilptų į biudžetą
@@ -689,7 +693,8 @@
           if (view3d && N.PerspSection && !N._pdfFast) {
             try {
               const tn = galleryTune || { frames: 12, k: 1 };
-              const ps = await N.PerspSection.render(view3d, p, { w: Math.round(1800 * tn.k), h: Math.round(1100 * tn.k), frames: opts.frames || tn.frames, ao: (opts.frames || tn.frames) >= 10 ? undefined : false, shadow: tn.shadow });
+              // KRITIKA 1500 #7: vidus apdailintas (GRAFIKA-L atranka išjungta pjūvio metu – pdf-client.js sectRender)
+              const ps = await (N.exportClientPDF_sect || N.PerspSection.render)(view3d, p, { w: Math.round(1800 * tn.k), h: Math.round(1100 * tn.k), frames: opts.frames || tn.frames, ao: (opts.frames || tn.frames) >= 10 ? undefined : false, shadow: tn.shadow });
               const j = ps && ps.url ? await toJpeg(ps.url, 1800, 0.86) : null;
               if (j) {
                 page(N.PerspSection.caption(p), 'Pjūvio plokštuma – A–A linijoje, kaip brėžinyje. Pjūvio spalvos ir brūkšniuotė – pagal brėžinių legendą; žmonių figūros – masteliui.', 'Pjūvio perspektyva');
