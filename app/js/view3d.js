@@ -28596,12 +28596,10 @@ void main() {
         o.material = m;
       });
     } catch (e) { console.error('lauko grindų offset', e); }
-    // sąmatai: ką nupiešėme (N.Core.site.detailLines skaito p._detailStats)
+    // 3D išmatuoti kiekiai – tik palyginimui (testas); sąmata skaičiuojama core/site.js detStats (nepriklauso nuo 3D)
     try {
       const R2 = env.route; let rl = 0; if (R2 && R2.length >= 2) for (let i = 0; i < R2.length - 1; i++) rl += G.dist(R2[i], R2[i + 1]);
-      const st = { rev: p._rev, pots: ((view.detail2 || {}).pots) || view.detail.pots || 0, lamps: view.detail.lamps || 0, routeLen: Math.round(rl) / 100, lampCable: Math.round(rl * 1.15) / 100, kerbs: Math.round(KERB_M * 10) / 10, edgeStrip: Math.round(EDGE_M2 * 10) / 10, edging: Math.round((((view.detail2 || {}).edgingM) || 0) * 10) / 10 };
-      const prev = p._detailStats; p._detailStats = st;
-      if (!prev || prev.rev !== st.rev || prev.lamps !== st.lamps || prev.kerbs !== st.kerbs || prev.edging !== st.edging) { if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p); }
+      view.detailStats = { pots: ((view.detail2 || {}).pots) || view.detail.pots || 0, lamps: view.detail.lamps || 0, routeLen: Math.round(rl) / 100, kerbs: Math.round(KERB_M * 10) / 10, edgeStrip: Math.round(EDGE_M2 * 10) / 10, edging: Math.round((((view.detail2 || {}).edgingM) || 0) * 10) / 10 };
     } catch (e) { console.error('sklypo detalių statistika', e); }
     applyLevel(view);
     if (view._nightMats) view._nightMats();

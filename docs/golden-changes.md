@@ -38,6 +38,39 @@ Visų 0 šablonų sumų suma: 0 → 0 € (**+0,00 %**; šablonų pokytis +0,00 
 | vienslaitis-100 | – | 229 793 | naujas | 21,4 % |
 | vila-220 | – | 508 656 | naujas | 22,2 % |
 | zalias-130 | – | 242 260 | naujas | 14,6 % |
+Visų 29 šablonų sumų suma: 6 924 411 → 8 834 775 € (**+27,59 %**; šablonų pokytis +20,98 % … +42,94 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,2 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+
+| Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
+|---|---:|---:|---:|---:|
+| atriumas-170 | 257 501 | 331 861 | +28,88 % | 19,8 % |
+| barn-15 | 248 894 | 303 521 | +21,95 % | 17,5 % |
+| barn-90 | 195 642 | 238 082 | +21,69 % | 14,5 % |
+| cabin-40 | 122 224 | 154 545 | +26,44 % | 17,5 % |
+| drugelis-110 | 206 824 | 255 360 | +23,47 % | 16,7 % |
+| dviaukstis-180 | 292 600 | 384 750 | +31,49 % | 25,1 % |
+| dviaukstis-terasa | 249 009 | 312 618 | +25,54 % | 18,2 % |
+| dvibutis | 327 747 | 411 228 | +25,47 % | 18,6 % |
+| erdvus-120 | 218 822 | 274 962 | +25,66 % | 20,9 % |
+| jaukus-80 | 158 862 | 203 270 | +27,95 % | 22,1 % |
+| keturslaitis-140 | 241 578 | 311 430 | +28,92 % | 19,7 % |
+| klasika-mansarda | 248 898 | 301 107 | +20,98 % | 22,9 % |
+| kompaktiskas-110 | 187 515 | 237 677 | +26,75 % | 20,7 % |
+| kubas-160 | 279 994 | 340 527 | +21,62 % | 20,0 % |
+| l-150 | 245 908 | 315 064 | +28,12 % | 20,2 % |
+| mansarda-130 | 243 807 | 300 309 | +23,17 % | 24,6 % |
+| miesto-3 | 252 416 | 316 660 | +25,45 % | 23,4 % |
+| mini-barn-60 | 151 209 | 198 483 | +31,26 % | 15,6 % |
+| pusantro-160 | 276 411 | 341 407 | +23,51 % | 25,5 % |
+| seimos-100 | 180 689 | 233 486 | +29,22 % | 21,1 % |
+| skandinaviskas-120 | 225 792 | 289 258 | +28,11 % | 14,9 % |
+| sodyba-pirtis | 214 193 | 273 053 | +27,48 % | 14,7 % |
+| su-garazu-120 | 193 824 | 256 732 | +32,46 % | 22,1 % |
+| su-garazu-180 | 306 709 | 414 140 | +35,03 % | 25,7 % |
+| su-kabinetu-garazu | 328 477 | 469 538 | +42,94 % | 24,6 % |
+| su-rusiu | 305 044 | 375 161 | +22,99 % | 20,1 % |
+| vienslaitis-100 | 185 833 | 232 222 | +24,96 % | 21,4 % |
+| vila-220 | 388 237 | 513 300 | +32,21 % | 22,2 % |
+| zalias-130 | 189 753 | 245 025 | +29,13 % | 14,7 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -873,3 +906,5 @@ apdaila NAM-GRB-01 (garažas, techninė, sandėliukas – anksčiau 0 €); **S4
 K (2026-12-23, papildymas): PAR-11 galutinis valymas perkeltas į etapą „paruošiamieji“ (M13 – galutiniai darbai), eilučių valandos (h) sumažintos, kad statybų grafiko trukmės išliktų tyrimo ±15 % ribose (kainos-trukmes); sumos nesikeičia.
 | 2026-12-23 | X (KRITIKA 21:55 K16): lietvamzdžių taškai stumiami ≥ 15 cm nuo langų / durų kraštų (core/facade.js clearPipesFromOpenings) – keičiasi lietaus nuotekų / įlajų atstumai (landscape DET-LIE-02 ±1,3 m) | su-garazu-180, dviaukstis-terasa, skandinaviskas-120, dviaukstis-180 | landscape DET-LIE-02 ±0,1…1,3 m | ±0,00…0,01 % |
 
+
+Papildymas (2026-12-24, SV – kaina Paprasta ↔ Statybininkams): kiemo detalių sąmata nebepriklauso nuo 3D (anksčiau takų šviestuvai, bortai, vejos kraštai, vazonai priklausė nuo išmatuoto 3D `p._detailStats` – kaina keitėsi perjungus versiją). Dabar – deterministiniai kiekiai iš geometrijos (`core/site.js detStats`, ±~25 % nuo 3D); auksiniai vaizdai gauna LAP-01 / DNG-05 / DET-BOR-01 / DET-VAZ-01 / DNG-04 eilutes (+~2–3 tūkst. € šablonui).
