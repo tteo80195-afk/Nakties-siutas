@@ -1,0 +1,316 @@
+{
+ "id": "34-zemos-lubos-195",
+ "name": "Sena trobelė: 1 a. lubos 195 cm, pastogė 185 cm, durys 170 cm aukščio",
+ "type": "lubos žemesnės nei 2 m",
+ "clicks": 59,
+ "log": [
+  "1. Pradžia: Tuščias lapas",
+  "2. Apkeisti 2D ir 3D (planas – didelis)",
+  "3. Lubų aukštis, cm = 195",
+  "4. Perdangos storis, cm = 20",
+  "5. Įrankis: room",
+  "6. Kambarys „Troba“ tempiant",
+  "7. Kambarys „Virtuvė“ tempiant",
+  "8. Kambarys „Priemenė“ tempiant",
+  "9. Tipas skydelyje: hall",
+  "10. Kambarys „Kamara“ tempiant",
+  "11. Tipas skydelyje: storage",
+  "12. + aukštas (2 a.)",
+  "13. Dialogas: Pradėti tuščią",
+  "14. Lubų aukštis, cm = 185",
+  "15. Perdangos storis, cm = 20",
+  "16. Kambarys „Pastogė“ tempiant",
+  "17. Tipas skydelyje: attic",
+  "18. Esc (baigti braižyti)",
+  "19. Aukštas 0",
+  "20. Įrankis: window",
+  "21. Savas dydis: 50×50/110 = 50×50/110",
+  "22. Langas o8 sienoje",
+  "23. Savas dydis: 60×70/90 = 60×70/90",
+  "24. Langas o5 sienoje",
+  "25. Langas o6 sienoje",
+  "26. Langas o7 sienoje",
+  "27. Įrankis: door",
+  "28. Durų tipas: ext-classic",
+  "29. Savas dydis: 80×170 = 80×170",
+  "30. Durys o1 sienoje",
+  "31. Durų tipas: int-panel",
+  "32. Savas dydis: 70×170 = 70×170",
+  "33. Durys o4 sienoje",
+  "34. Savas dydis: 75×170 = 75×170",
+  "35. Durys o2 sienoje",
+  "36. Durys o3 sienoje",
+  "37. Aukštas 1",
+  "38. Įrankis: window",
+  "39. Savas dydis: 60×60/50 = 60×60/50",
+  "40. Langas o9 sienoje",
+  "41. Langas o10 sienoje",
+  "42. Esc",
+  "43. Aukštas 0",
+  "44. Įrankis: Laiptai",
+  "45. Laiptų tipas: stairs-straight",
+  "46. Padėti laiptus",
+  "47. Laiptų plotis, cm = 70",
+  "48. Laiptų ilgis, cm = 220",
+  "49. Esc",
+  "50. Aukštas 1",
+  "51. Esc (aukšto skydelis)",
+  "52. Pastogė: pusiau aukštas",
+  "53. Pastogės sienelė, cm = 30",
+  "54. Zona: Išorė",
+  "55. Skirtukas: Stogas",
+  "56. Nuolydis, ° = 45",
+  "57. Karnizas, cm = 60",
+  "58. Kraigo kryptis: across",
+  "59. Zona: Planas"
+ ],
+ "items": [
+  {
+   "kind": "room",
+   "id": "r1",
+   "status": "ok",
+   "name": "Troba",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r2",
+   "status": "ok",
+   "name": "Virtuvė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r3",
+   "status": "ok",
+   "name": "Priemenė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r4",
+   "status": "ok",
+   "name": "Kamara",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r5",
+   "status": "ok",
+   "name": "Pastogė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o8",
+   "status": "ok",
+   "at": [
+    750,
+    575
+   ],
+   "devCm": 0,
+   "want": "single 50×50/110",
+   "got": "single 50×50/110",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o5",
+   "status": "ok",
+   "at": [
+    225,
+    0
+   ],
+   "devCm": 0,
+   "want": "single 60×70/90",
+   "got": "single 60×70/90",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o6",
+   "status": "ok",
+   "at": [
+    0,
+    225
+   ],
+   "devCm": 0,
+   "want": "single 60×70/90",
+   "got": "single 60×70/90",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o7",
+   "status": "ok",
+   "at": [
+    600,
+    0
+   ],
+   "devCm": 0,
+   "want": "single 60×70/90",
+   "got": "single 60×70/90",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o1",
+   "status": "ok",
+   "at": [
+    120,
+    700
+   ],
+   "devCm": 0,
+   "want": "ext-classic 80×170/0",
+   "got": "ext-classic 80×170/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o4",
+   "status": "ok",
+   "at": [
+    350,
+    520
+   ],
+   "devCm": 0,
+   "want": "int-panel 70×170/0",
+   "got": "int-panel 70×170/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o2",
+   "status": "ok",
+   "at": [
+    120,
+    450
+   ],
+   "devCm": 0,
+   "want": "int-panel 75×170/0",
+   "got": "int-panel 75×170/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o3",
+   "status": "ok",
+   "at": [
+    450,
+    225
+   ],
+   "devCm": 0,
+   "want": "int-panel 75×170/0",
+   "got": "int-panel 75×170/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o9",
+   "status": "ok",
+   "at": [
+    0,
+    350
+   ],
+   "devCm": 0,
+   "want": "single 60×60/50",
+   "got": "single 60×60/50",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o10",
+   "status": "ok",
+   "at": [
+    750,
+    350
+   ],
+   "devCm": 0,
+   "want": "single 60×60/50",
+   "got": "single 60×60/50",
+   "typeOk": true
+  },
+  {
+   "kind": "stairs",
+   "id": "s1",
+   "status": "ok",
+   "cat": "stairs-straight",
+   "got": "stairs-straight 70×220 rot 0",
+   "want": "70×220 rot 0",
+   "devCm": 0,
+   "rotOk": true,
+   "note": "Laiptai kerta sieną ar kitą patalpą – palikti ten, kur spustelėjote. Jei tai ne pusaukščio laiptai pro angą, perkelkite juos į erdvesnę vietą arba rinkitės L ar"
+  },
+  {
+   "kind": "knee",
+   "id": "L1",
+   "status": "ok",
+   "want": 30,
+   "got": 30
+  },
+  {
+   "kind": "roof",
+   "id": "main",
+   "status": "ok",
+   "want": "gable 45° karnizas 60 kraigas y",
+   "got": "gable 45° karnizas 60 kraigas y"
+  },
+  {
+   "kind": "level",
+   "id": "L0",
+   "status": "netikslu",
+   "want": "195/20",
+   "got": "200/20"
+  },
+  {
+   "kind": "level",
+   "id": "L1",
+   "status": "netikslu",
+   "want": "185/20",
+   "got": "200/20"
+  }
+ ],
+ "errors": [],
+ "console": [],
+ "offset": [
+  230,
+  150
+ ],
+ "site": {
+  "x": -900,
+  "y": -700,
+  "w": 3000,
+  "d": 2400
+ },
+ "scale": 0.3656,
+ "project": {
+  "rooms": 5,
+  "openings": 10,
+  "items": 1,
+  "roofs": 0,
+  "roof": {
+   "type": "gable",
+   "pitch": 45,
+   "overhang": 60,
+   "ridge": "across",
+   "exposed": "flat"
+  },
+  "roofParts": [],
+  "apsaugos": []
+ },
+ "idMap": {
+  "r1": "rkls36hw",
+  "r2": "rm7ys5mj",
+  "r3": "rlj90uuw",
+  "r4": "rxtdq9vz",
+  "r5": "rrd2er8o"
+ },
+ "sec": 49,
+ "app": "aabbbf0d",
+ "at": "2026-12-24T00:16Z"
+}

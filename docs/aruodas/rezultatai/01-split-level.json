@@ -2,7 +2,7 @@
  "id": "01-split-level",
  "name": "Pusės aukšto lygių namas (split-level) su garažu apatiniame pusaukštyje",
  "type": "split-level",
- "clicks": 175,
+ "clicks": 177,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -178,7 +178,9 @@
   "172. Sukurti atskirą stogą",
   "173. Atskiro stogo nuolydis = 25",
   "174. Atskiro stogo karnizas = 50",
-  "175. Zona: Planas"
+  "175. Dukart spustelėti stogą 3D vaizde (pažymėti)",
+  "176. Apatinio aukšto stogas (virš viso kontūro): gable",
+  "177. Zona: Planas"
  ],
  "items": [
   {
@@ -864,11 +866,11 @@
   },
   {
    "kind": "roof-coverage",
-   "id": "L0",
-   "status": "netikslu",
+   "id": "lower",
+   "status": "ok",
    "want": "gable stogas virš viso namo",
-   "got": "24 m² 1 aukšto lieka po plokščiu stogu (membrana)",
-   "why": "šlaitinis stogas dedamas tik virš viršutinio aukšto kambarių kontūro; kur viršutinis aukštas siauresnis už namą – plokščias stogas"
+   "got": "atviros apatinio aukšto dalys uždengtos šlaitiniu stogu",
+   "note": "po „Apatinio aukšto stogas: gable“ (buvo 24 m²)"
   }
  ],
  "errors": [],
@@ -884,13 +886,15 @@
   "d": 2400
  },
  "scale": 0.21761904761904763,
- "exposed": [
+ "exposed": [],
+ "exposedBefore": [
   {
    "level": 0,
    "terrace": false,
    "m2": 24
   }
  ],
+ "lowerNote": "po „Apatinio aukšto stogas: gable“ (buvo 24 m²)",
  "project": {
   "rooms": 14,
   "openings": 22,
@@ -911,7 +915,7 @@
   ],
   "top": 1,
   "oddRooms": [],
-  "roofs": 1,
+  "roofs": 2,
   "roof": {
    "type": "gable",
    "pitch": 25,
@@ -930,28 +934,37 @@
      "Vonia a.1",
      "Vaikų kambarys a.1"
     ]
+   },
+   {
+    "type": "gable",
+    "pitch": 25,
+    "overhang": 40,
+    "rooms": [
+     "Virtuvė a.0",
+     "Prieškambaris a.0"
+    ]
    }
   ],
   "apsaugos": []
  },
  "idMap": {
-  "r1": "r07rdt3k",
-  "r2": "rlsmezx5",
-  "r3": "rj1vxa3f",
-  "r4": "r49q0yxt",
-  "r5": "rilg8m8v",
-  "r6": "rd6o723d",
-  "r7": "ro4lxfsn",
-  "r8": "rfkki9l7",
-  "r9": "ra6ejviz",
-  "r10": "rcjxbksr",
-  "r11": "rmemstbh",
-  "r12": "razae0wi",
-  "r13": "rgqse987",
-  "r14": "rmc1zsxz"
+  "r1": "razfdw9k",
+  "r2": "r2ugv35k",
+  "r3": "rjlp0ri5",
+  "r4": "rifgm79j",
+  "r5": "ri3en1iq",
+  "r6": "rz6ad8d3",
+  "r7": "r1tghgfc",
+  "r8": "ruu23cc9",
+  "r9": "rhc6b3hf",
+  "r10": "rc6il33k",
+  "r11": "rafyw6o9",
+  "r12": "rouow1n8",
+  "r13": "r910f6lf",
+  "r14": "rfdkbdi0"
  },
- "projectBytes": 16952,
- "sec": 236,
+ "projectBytes": 17058,
+ "sec": 332,
  "app": "1846682b",
- "at": "2026-12-23T23:04Z"
+ "at": "2026-12-23T23:22Z"
 }

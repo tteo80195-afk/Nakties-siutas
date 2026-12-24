@@ -666,7 +666,8 @@
       }
       { // S12: virtuvės priešsienis (NAM-PRI-01, 60 cm virš stalviršio) – tos sienos dalies dažyti nereikia
         const bs = (p.items || []).filter((it) => it.kg === r.id && it.km === 'top' && it.kr !== 'i').reduce((a2, it) => a2 + ((it.len || 0) / 100) * 0.6, 0);
-        if (bs > 0) wallA = Math.max(0, wallA - bs);
+        const bk = (p.items || []).filter((it) => /^kit-base/.test(it.cat) && (it.level || 0) === r.level && G.inPoly([it.x, it.y], r.pts)).reduce((a2, it) => a2 + (N.itemDims(it).w / 100) * 0.6, 0);
+        if (bs + bk > 0) wallA = Math.max(0, wallA - bs - bk);
       }
       const wm = N.MAT[r.wall || T.wall];
       if (wm && wm.price && wallA > 0) add('interior', wm.price, +wallA.toFixed(1), { mult: wm.mult, name: (wm.price === 'SAP-02' ? 'Glaistymas ir dažymas (2 sl.): ' + String(wm.name).replace(/^Dažai\s*–\s*/i, '') : wm.name) + ' – ' + nm, level: r.level, b: B(`${nm}: ${wallTxt}${T.wet ? ' − plytelės' : ''}${r.sideMat ? ' − atskirai dažytos sienos' : ''} = ${nf(wallA)} m²`, rEl) });
@@ -685,6 +686,13 @@
       }
       if (cm && cm.price && !T.garage) add('interior', cm.price, +ceilA.toFixed(1), { mult: cm.mult, name: cm.name + (AS && ceilA > area * 1.02 ? ' (su nuožulniomis)' : '') + ' – ' + nm, level: r.level, b: B(cTxt, rEl) });
     });
+    // S36 (KRITIKAS Nr. 6 / APDAILA): plieninės sijos po lubomis aptaisomos GK (5 cm apvalkalas) ir dažomos – perimetras (plotis + 2 × aukštis + 3 × 2 × 5 cm) × ilgis
+    { const SB = N.Core.Structure, beams = (p.supports || []).filter((q) => q.kind === 'beam');
+      beams.forEach((bm) => {
+        const row = SB && SB.beamRow ? SB.beamRow(bm) : null; if (!row || row.mat !== 'steel') return;
+        const len = G.dist(bm.a, bm.b) / 100, perim = (row.bMm || 200) / 1000 + 2 * ((row.hMm || 300) / 1000) + 0.3, ar = len * perim;
+        add('interior', 'LUB-10', +ar.toFixed(1), { name: 'Plieninės sijos aptaisymas GK ir dažai – ' + (row.name || bm.product), level: bm.level || 0, b: B(`sijos ilgis ${nf(len)} m × aptaisymo perimetras ${nf(perim)} m (plotis + 2 × aukštis + 3 × 2 × 5 cm apvalkalas) = ${nf(ar)} m² (prielaida – tikslinama)`, [{ k: 'level', li: bm.level || 0 }]) });
+      }); }
     // S4 (KRITIKAS 2125): langų ir išorinių durų angokraščių apdaila (tinkas, glaistas, dažai; langui ≈ 5 m), statybinių atliekų išvežimas, galutinis valymas
     { let rev = 0; const rEls = [];
       Object.keys(geo).forEach((li) => (geo[li].openings || []).forEach(({ o, wall }) => {

@@ -1,14 +1,12 @@
 {
- "sugeneruota": "2026-12-23T22:46Z",
+ "sugeneruota": "2026-12-24T00:16Z",
  "testas": "tests/kritika-langai-matomi.js (KRITIKA)",
  "namai": {
   "01-split-level": {
    "angu": 12,
-   "nematomu": 2,
-   "sarasas": [
-    "1 a. durys 250×210 (1000; 0) uždengta lauke 40 %, viduje 40 %, virš stogo 0 %",
-    "1 a. langas 60×60 (1400; 800) uždengta lauke 36 %, viduje 100 %, virš stogo 0 %"
-   ]
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
   },
   "02-L-istriza": {
    "angu": 11,
@@ -28,26 +26,34 @@
   },
   "04-antra-sviesa": {
    "angu": 12,
-   "nematomu": 1,
-   "sarasas": [
-    "1 a. langas 400×560 (350; 30) uždengta lauke 40 %, viduje 40 %, virš stogo 0 %"
-   ]
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
   },
   "05-ketursl-priestatas": {
-   "klaida": "testo eilutės nėra"
+   "angu": 10,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
   },
   "06-plokscias-konsoles": {
-   "angu": 13,
+   "angu": 14,
    "nematomu": 1,
    "sarasas": [
-    "1 a. durys 300×210 (1130; 1150) uždengta lauke 36 %, viduje 0 %, virš stogo 0 %"
+    "1 a. langas 500×250 (130; 150) uždengta lauke 36 %, viduje 0 %, virš stogo 0 %"
    ]
   },
   "07-sublokuotas": {
-   "klaida": "testo eilutės nėra"
+   "angu": 8,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
   },
   "08-slaitas-cokolis": {
-   "klaida": "testo eilutės nėra"
+   "angu": 12,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
   },
   "09-medinis-verandos": {
    "angu": 14,
@@ -58,16 +64,28 @@
    ]
   },
   "10-dvibutis": {
-   "klaida": "testo eilutės nėra"
+   "angu": 20,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
   },
   "11-T-erkeris-balkonas": {
-   "klaida": "testo eilutės nėra"
+   "angu": 18,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
   },
   "12-U-atriumas": {
-   "klaida": "testo eilutės nėra"
+   "angu": 16,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
   },
   "13-bokstelis-apvali": {
-   "klaida": "testo eilutės nėra"
+   "angu": 12,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
   },
   "14-mansardinis-rusio-garazas": {
    "angu": 12,
@@ -92,8 +110,143 @@
     "2 a. durys 70×210 (480; 450) uždengta lauke 36 %, viduje 16 %, virš stogo 0 %"
    ]
   },
+  "17-Z-vienslaiciai": {
+   "angu": 10,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
+  },
+  "18-A-formos": {
+   "angu": 6,
+   "nematomu": 2,
+   "sarasas": [
+    "2 a. durys 90×210 (600; 880) uždengta lauke 100 %, viduje 0 %, virš stogo 0 %",
+    "2 a. langas 240×200 (600; 130) uždengta lauke 100 %, viduje 0 %, virš stogo 0 %"
+   ]
+  },
   "19-ziemos-sodas-astuonkampis": {
-   "klaida": "testo eilutės nėra"
+   "angu": 15,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
+  },
+  "20-murinis-priestatai": {
+   "angu": 15,
+   "nematomu": 3,
+   "sarasas": [
+    "2 a. langas 80×80 (0; 380) uždengta lauke 100 %, viduje 0 %, virš stogo 0 %",
+    "2 a. langas 80×80 (900; 380) uždengta lauke 100 %, viduje 0 %, virš stogo 0 %",
+    "2 a. durys 160×230 (450; -20) uždengta lauke 40 %, viduje 40 %, virš stogo 60 %"
+   ]
+  },
+  "21-trobele-priestatai": {
+   "angu": 12,
+   "nematomu": 2,
+   "sarasas": [
+    "2 a. langas 80×80 (30; 275) uždengta lauke 100 %, viduje 0 %, virš stogo 0 %",
+    "2 a. langas 60×60 (930; 275) uždengta lauke 100 %, viduje 0 %, virš stogo 0 %"
+   ]
+  },
+  "22-kiemas-mansardos": {
+   "angu": 20,
+   "nematomu": 2,
+   "sarasas": [
+    "2 a. langas 150×140 (-150; 25) uždengta lauke 100 %, viduje 0 %, virš stogo 0 %",
+    "2 a. langas 120×140 (1350; 25) uždengta lauke 100 %, viduje 0 %, virš stogo 0 %"
+   ]
+  },
+  "23-kampai-30-60": {
+   "angu": 17,
+   "nematomu": 1,
+   "sarasas": [
+    "1 a. langas 90×150 (850; 311) uždengta lauke 40 %, viduje 0 %, virš stogo 0 %"
+   ]
+  },
+  "24-laiptu-rusys": {
+   "angu": 21,
+   "nematomu": 2,
+   "sarasas": [
+    "3 a. langas 120×120 (600; 50) uždengta lauke 100 %, viduje 0 %, virš stogo 0 %",
+    "3 a. langas 120×120 (600; 950) uždengta lauke 100 %, viduje 0 %, virš stogo 0 %"
+   ]
+  },
+  "25-zemos-pastoges": {
+   "angu": 12,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
+  },
+  "26-garazas-antresole": {
+   "angu": 16,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
+  },
+  "27-terasos-lygiai": {
+   "angu": 21,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
+  },
+  "28-tvartas-rekonstruotas": {
+   "angu": 17,
+   "nematomu": 2,
+   "sarasas": [
+    "1 a. langas 300×300 (200; 900) uždengta lauke 28 %, viduje 8 %, virš stogo 0 %",
+    "2 a. langas 100×100 (800; -300) uždengta lauke 60 %, viduje 0 %, virš stogo 0 %"
+   ]
+  },
+  "29-du-turiai-15": {
+   "angu": 14,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
+  },
+  "30-dvarelis-portikas": {
+   "angu": 22,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
+  },
+  "31-mazos-patalpos": {
+   "angu": 10,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
+  },
+  "32-didziosios-erdves": {
+   "angu": 12,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
+  },
+  "33-sala-pravaziavimas-pirtis": {
+   "angu": 18,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
+  },
+  "34-zemos-lubos-195": {
+   "angu": 7,
+   "nematomu": 2,
+   "sarasas": [
+    "2 a. langas 60×60 (230; 500) uždengta lauke 0 %, viduje 60 %, virš stogo 100 %",
+    "2 a. langas 60×60 (980; 500) uždengta lauke 0 %, viduje 60 %, virš stogo 100 %"
+   ]
+  },
+  "35-bokstas-7-lygiai": {
+   "angu": 18,
+   "nematomu": 0,
+   "sarasas": [],
+   "pastaba": "angų skaičius – iš projekto (langai ir lauko durys)"
+  },
+  "36-ribos-ilgi-siauri-smailus": {
+   "angu": 10,
+   "nematomu": 2,
+   "sarasas": [
+    "1 a. durys 60×210 (-445; 130) uždengta lauke 100 %, viduje 80 %, virš stogo 0 %",
+    "1 a. durys 70×210 (800; 430) uždengta lauke 100 %, viduje 80 %, virš stogo 0 %"
+   ]
   }
  }
 }

@@ -252,6 +252,11 @@
     C.itemLines = (p, it) => {
       const r = KItems.lines(p, it) || base(p, it);
       // S12 (KRITIKAS 2125): virtuvės priešsienis – 60 cm tarp stalviršio ir viršutinių spintelių (plytelės / stiklas / stalviršio plokštė), ilgis = stalviršio eilės ilgis (be salos)
+      // KRITIKAS Nr. 6 (S47): šablonų virtuvės (kit-base / kit-base-low) – priešsienis pagal spintelių eilės ilgį
+      if (it && (it.cat === 'kit-base' || it.cat === 'kit-base-low')) {
+        const w = N.itemDims ? N.itemDims(it).w : it.w, rs = row(p, it, 'interior', 'NAM-PRI-01', +(w / 100 * 0.6).toFixed(2), 'Virtuvės priešsienis (60 cm)', `spintelių eilės ilgis ${nfm(w / 100)} m × 0,6 m priešsienis (plytelės / stiklas / plokštė; prielaida – tikslinama)`);
+        if (rs) return (r || []).concat([rs]);
+      }
       if (it && it.km === 'top' && it.kr && it.kr !== 'i' && +it.len > 20) {
         const rs = row(p, it, 'interior', 'NAM-PRI-01', +(it.len / 100 * 0.6).toFixed(2), 'Virtuvės priešsienis (60 cm)', `stalviršio eilės ilgis ${nfm(it.len / 100)} m × 0,6 m priešsienis (plytelės / stiklas / plokštė; prielaida – tikslinama)`);
         if (rs) return (r || []).concat([rs]);

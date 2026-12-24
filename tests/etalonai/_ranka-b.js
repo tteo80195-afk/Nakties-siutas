@@ -60,14 +60,14 @@ const PA = Object.assign({}, PR, mkt({
   'INZ-06': [1500, 1500], 'ELE-60': [15, 15], 'ELE-61': [10, 15], 'ELE-21': [100, 80], 'NAM-SAE-02-O': [430, 190], 'NAM-GRB-01-O': [5, 10], 'NAM-LGA-01-O': [20, 28], 'NAM-PRI-01-O': [28, 28], 'INZ-60': [2.5, 3], 'INZ-61': [3.5, 3], 'INZ-62': [3, 4], 'INZ-63': [6, 5], 'INZ-64': [350, 250], 'INZ-65': [25, 85],
   'INZ-66': [60, 60], 'INZ-67': [60, 50], 'INZ-68': [1950, 500], 'INZ-70': [2400, 400], 'INZ-71': [12, 8], 'INZ-72': [6, 6], 'INZ-73': [15, 10],
   'INZ-74': [450, 250], 'INZ-77': [250, 150], 'INZ-78': [60, 25], 'INZ-80': [5, 4], 'INZ-81': [12, 7], 'INZ-82': [220, 130], 'INZ-84': [16, 8],
-  'INZ-85': [1.3, 0.7], 'PAR-06': [12, 10], 'PAR-09': [3, 3.5], 'PAR-10': [0, 7], 'PAR-11': [0.3, 2.2], 'SAP-10': [3, 8.5], 'SAP-11': [7, 14.5], 'SAP-12': [0.5, 1.5], 'VON-07': [10, 12], 'STD-27': [8, 7], 'APL-ZEM-01': [0, 16.5], // B8: tranšėjų kasimas; kainų pokalbis 2026-12-14: ≈ 16,5 €/m³ (prices.js „est“)
+  'INZ-85': [1.3, 0.7], 'PAR-06': [12, 10], 'PAR-09': [3, 3.5], 'PAR-10': [0, 7], 'PAR-11': [0.3, 2.2], 'SAP-10': [3, 8.5], 'SAP-11': [7, 14.5], 'SAP-12': [0.5, 1.5], 'LUB-10': [18, 34], 'VON-07': [10, 12], 'STD-27': [8, 7], 'APL-ZEM-01': [0, 16.5], // B8: tranšėjų kasimas; kainų pokalbis 2026-12-14: ≈ 16,5 €/m³ (prices.js „est“)
   'STD-20': [18, 14], 'STD-21': [13, 9], 'STD-22': [8, 8],
 }));
 /** Eilučių filtras (JS išraiška naršyklėje su l) aritmetiškai tikrinamoms eilutėms: inžinerija, šviestuvai (ELE), turėklai (LAI-04) + extra. */
 /* 2026-12-23 (K, KRITIKAS 2125 – sąmatos pilnumas): naujos eilutės, kurių kiekių čia nepriklausomai neperskaičiuojame – tikrinamos tik aritmetiškai (kiekis × kaina) ir atimamos iš abiejų pusių:
    fasado pastoliai PAR-09, atliekos PAR-10, valymas PAR-11, angokraščiai SAP-10, plytelių pagrindas SAP-11 / SAP-12, dušo hidroizoliacija VON-07, lietvamzdžiai STD-27, betono grindų / garažo lubų / priešsienio NAM-* */
-const COMPL = /^(PAR-09|PAR-10|PAR-11|SAP-10|SAP-11|SAP-12|VON-07|STD-27|NAM-GRB-01-[EOP]|NAM-LGA-01-[EOP]|NAM-PRI-01-[EOP])$/;
-const COMPL_SRC = '/^(PAR-09|PAR-10|PAR-11|SAP-10|SAP-11|SAP-12|VON-07|STD-27|NAM-GRB-01-[EOP]|NAM-LGA-01-[EOP]|NAM-PRI-01-[EOP])$/';
+const COMPL = /^(PAR-09|PAR-10|PAR-11|SAP-10|SAP-11|SAP-12|VON-07|LUB-10|STD-27|NAM-GRB-01-[EOP]|NAM-LGA-01-[EOP]|NAM-PRI-01-[EOP])$/;
+const COMPL_SRC = '/^(PAR-09|PAR-10|PAR-11|SAP-10|SAP-11|SAP-12|VON-07|LUB-10|STD-27|NAM-GRB-01-[EOP]|NAM-LGA-01-[EOP]|NAM-PRI-01-[EOP])$/';
 const arithF = (extra) => `((l.tag !== 'extras' && (l.stage === 'mep' || /^ELE-|^LAI-04$/.test(l.id) || ${COMPL_SRC}.test(l.id)))${extra ? ' || ' + extra : ''})`;
 /** get: Σ (kiekis × (m + d) × daugiklis − eilutės suma) per filtrą (turi būti 0; trūkstama kaina → NaN → klaida). */
 const arithGet = (flt) => `(() => { const P = ${JSON.stringify(PA)}; return E.lines.filter((l) => ${flt}).reduce((s, l) => s + (P[l.id] ? l.qty * (P[l.id][0] + P[l.id][1]) * (l.mult == null ? 1 : l.mult) - l.t : NaN), 0); })()`;

@@ -45,15 +45,18 @@ const SCENES = [['gelynas', 'sk-gelynas', 0, 5.5], ['japonu-bonsai', 'sk-japonu-
         const old = R.getSize(new THREE.Vector2()), pr = R.getPixelRatio();
         R.setPixelRatio(1); R.setSize(W, H, false); v.cam.aspect = W / H; v.cam.updateProjectionMatrix();
         const c = document.createElement('canvas'); c.width = W; c.height = H;
+        // SKAICIUOK=1: kvietimų suskirstymas pagal dalį (part) paskutiniame kadre
+        const brk = {}, hooked = [];
+        v.scene.traverse((o) => { if (!o.isMesh && !o.isLine && !o.isPoints && !o.isSprite) return; const ob = o.onBeforeRender; hooked.push([o, ob]); o.onBeforeRender = function () { if (window.__glBrkOn) { let q = this, pp = ''; while (q && !pp) { pp = (q.userData && q.userData.part) || ''; q = q.parent; } const k = (pp || '?') + (this.userData && this.userData.stage ? ':' + this.userData.stage : ''); brk[k] = (brk[k] || 0) + 1; } return ob && ob.apply(this, arguments); }; });
         const t0 = performance.now(); let n = 0;
-        try { for (; n < 3; n++) { if (v._renderMain) v._renderMain(); else R.render(v.scene, v.cam); } c.getContext('2d').drawImage(R.domElement, 0, 0); }
+        try { for (; n < 3; n++) { window.__glBrkOn = n === 2; if (v._renderMain) v._renderMain(); else R.render(v.scene, v.cam); } window.__glBrkOn = false; hooked.forEach(([o, ob]) => { o.onBeforeRender = ob; }); c.getContext('2d').drawImage(R.domElement, 0, 0); }
         finally { R.setPixelRatio(pr); R.setSize(old.x, old.y, false); v.cam.aspect = old.x / old.y; v.cam.updateProjectionMatrix(); }
         const st = v._gfxStats || {};
-        return { url: c.toDataURL('image/jpeg', 0.86), calls: st.calls, tris: st.tris, ms: Math.round((performance.now() - t0) / n), merged: v._glMergeInfo && v._glMergeInfo.sources, culled: (v._glCulled || []).length };
+        return { brk: Object.entries(brk).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, x]) => k + ' ' + x).join(', '), url: c.toDataURL('image/jpeg', 0.86), calls: st.calls, tris: st.tris, ms: Math.round((performance.now() - t0) / n), merged: v._glMergeInfo && v._glMergeInfo.sources, culled: (v._glCulled || []).length };
       }, [cat, dist, hour, rev]);
       fs.writeFileSync(path.join(DIR, `kiemas-${name}-${shot}${SUF}.jpg`), Buffer.from(r.url.split(',')[1], 'base64'));
       out[`${name}-${shot}`] = { calls: r.calls, tris: r.tris, ms: r.ms, merged: r.merged, culled: r.culled };
-      console.log(name, shot, JSON.stringify(out[`${name}-${shot}`]));
+      console.log(name, shot, JSON.stringify(out[`${name}-${shot}`])); if (process.env.SKAICIUOK) console.log('   ', r.brk);
     }
   }
   out.errors = A.log.err.slice(0, 10);

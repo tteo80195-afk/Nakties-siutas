@@ -1,0 +1,375 @@
+{
+ "sugeneruota": "2026-12-24T00:10Z",
+ "namai": {
+  "01-split-level": {
+   "klaidos": [],
+   "ispejimu": 16
+  },
+  "02-L-istriza": {
+   "klaidos": [],
+   "ispejimu": 9
+  },
+  "03-mansarda-stoglangiai": {
+   "klaidos": [],
+   "ispejimu": 10
+  },
+  "04-antra-sviesa": {
+   "klaidos": [],
+   "ispejimu": 13
+  },
+  "05-ketursl-priestatas": {
+   "klaidos": [],
+   "ispejimu": 7
+  },
+  "06-plokscias-konsoles": {
+   "klaidos": [],
+   "ispejimu": 23
+  },
+  "07-sublokuotas": {
+   "klaidos": [],
+   "ispejimu": 13
+  },
+  "08-slaitas-cokolis": {
+   "klaidos": [],
+   "ispejimu": 7
+  },
+  "09-medinis-verandos": {
+   "klaidos": [
+    {
+     "kodas": "bath",
+     "kas": "Nėra vonios",
+     "aukstas": null
+    }
+   ],
+   "ispejimu": 6
+  },
+  "10-dvibutis": {
+   "klaidos": [],
+   "ispejimu": 19
+  },
+  "11-T-erkeris-balkonas": {
+   "klaidos": [],
+   "ispejimu": 10
+  },
+  "12-U-atriumas": {
+   "klaidos": [],
+   "ispejimu": 9
+  },
+  "13-bokstelis-apvali": {
+   "klaidos": [
+    {
+     "kodas": "light",
+     "kas": "Per mažai šviesos: Svetainė",
+     "aukstas": 0,
+     "patalpa": "Svetainė"
+    }
+   ],
+   "ispejimu": 14
+  },
+  "14-mansardinis-rusio-garazas": {
+   "klaidos": [],
+   "ispejimu": 11
+  },
+  "15-barnhouse-antresole": {
+   "klaidos": [],
+   "ispejimu": 11
+  },
+  "16-miesto-3a": {
+   "klaidos": [
+    {
+     "kodas": "roofaccess",
+     "kas": "Į stogo terasą nėra laiptų",
+     "aukstas": 2
+    }
+   ],
+   "ispejimu": 20
+  },
+  "17-Z-vienslaiciai": {
+   "klaidos": [],
+   "ispejimu": 8
+  },
+  "18-A-formos": {
+   "klaidos": [
+    {
+     "kodas": "stairw",
+     "kas": "Per siauri laiptai",
+     "aukstas": 0
+    },
+    {
+     "kodas": "steep",
+     "kas": "Per statūs laiptai",
+     "aukstas": 0
+    }
+   ],
+   "ispejimu": 9
+  },
+  "19-ziemos-sodas-astuonkampis": {
+   "klaidos": [],
+   "ispejimu": 6
+  },
+  "20-murinis-priestatai": {
+   "klaidos": [
+    {
+     "kodas": "steep",
+     "kas": "Per statūs laiptai",
+     "aukstas": 0
+    }
+   ],
+   "ispejimu": 10
+  },
+  "21-trobele-priestatai": {
+   "klaidos": [
+    {
+     "kodas": "height",
+     "kas": "Per žemos lubos: Svetainė",
+     "aukstas": 0,
+     "patalpa": "Svetainė"
+    },
+    {
+     "kodas": "height",
+     "kas": "Per žemos lubos: Virtuvė",
+     "aukstas": 0,
+     "patalpa": "Virtuvė"
+    },
+    {
+     "kodas": "light",
+     "kas": "Per mažai šviesos: Virtuvė",
+     "aukstas": 0,
+     "patalpa": "Virtuvė"
+    },
+    {
+     "kodas": "height",
+     "kas": "Per žemos lubos: Miegamasis",
+     "aukstas": 0,
+     "patalpa": "Miegamasis"
+    },
+    {
+     "kodas": "stairw",
+     "kas": "Per siauri laiptai",
+     "aukstas": 0
+    },
+    {
+     "kodas": "steep",
+     "kas": "Per statūs laiptai",
+     "aukstas": 0
+    },
+    {
+     "kodas": "height",
+     "kas": "Per žemos lubos: Miegamasis 2",
+     "aukstas": 1,
+     "patalpa": "Miegamasis 2"
+    },
+    {
+     "kodas": "attic",
+     "kas": "Per mažai aukščio mansardoje: Miegamasis 2",
+     "aukstas": 1,
+     "patalpa": "Miegamasis 2"
+    },
+    {
+     "kodas": "light",
+     "kas": "Per mažai šviesos: Miegamasis 2",
+     "aukstas": 1,
+     "patalpa": "Miegamasis 2"
+    },
+    {
+     "kodas": "reach",
+     "kas": "Nepasiekiama patalpa: Miegamasis 2",
+     "aukstas": 1,
+     "patalpa": "Miegamasis 2"
+    },
+    {
+     "kodas": "bath",
+     "kas": "Nėra vonios",
+     "aukstas": null
+    }
+   ],
+   "ispejimu": 15
+  },
+  "22-kiemas-mansardos": {
+   "klaidos": [
+    {
+     "kodas": "attic",
+     "kas": "Per mažai aukščio mansardoje: Miegamasis 2",
+     "aukstas": 1,
+     "patalpa": "Miegamasis 2"
+    },
+    {
+     "kodas": "attic",
+     "kas": "Per mažai aukščio mansardoje: Miegamasis 3",
+     "aukstas": 1,
+     "patalpa": "Miegamasis 3"
+    }
+   ],
+   "ispejimu": 14
+  },
+  "23-kampai-30-60": {
+   "klaidos": [],
+   "ispejimu": 4
+  },
+  "24-laiptu-rusys": {
+   "klaidos": [
+    {
+     "kodas": "height",
+     "kas": "Per žemos lubos: Sporto salė",
+     "aukstas": -1,
+     "patalpa": "Sporto salė"
+    },
+    {
+     "kodas": "attic",
+     "kas": "Per mažai aukščio mansardoje: Kabinetas 2",
+     "aukstas": 2,
+     "patalpa": "Kabinetas 2"
+    },
+    {
+     "kodas": "light",
+     "kas": "Per mažai šviesos: Kabinetas 2",
+     "aukstas": 2,
+     "patalpa": "Kabinetas 2"
+    }
+   ],
+   "ispejimu": 18
+  },
+  "25-zemos-pastoges": {
+   "klaidos": [
+    {
+     "kodas": "height",
+     "kas": "Per žemos lubos: Miegamasis 2",
+     "aukstas": 1,
+     "patalpa": "Miegamasis 2"
+    },
+    {
+     "kodas": "height",
+     "kas": "Per žemos lubos: Vaikų kambarys",
+     "aukstas": 1,
+     "patalpa": "Vaikų kambarys"
+    },
+    {
+     "kodas": "stairw",
+     "kas": "Per siauri laiptai",
+     "aukstas": 1
+    },
+    {
+     "kodas": "steep",
+     "kas": "Per statūs laiptai",
+     "aukstas": 1
+    }
+   ],
+   "ispejimu": 16
+  },
+  "26-garazas-antresole": {
+   "klaidos": [
+    {
+     "kodas": "steep",
+     "kas": "Per statūs laiptai",
+     "aukstas": 0
+    }
+   ],
+   "ispejimu": 12
+  },
+  "27-terasos-lygiai": {
+   "klaidos": [],
+   "ispejimu": 23
+  },
+  "28-tvartas-rekonstruotas": {
+   "klaidos": [
+    {
+     "kodas": "attic",
+     "kas": "Per mažai aukščio mansardoje: Miegamasis 4",
+     "aukstas": 1,
+     "patalpa": "Miegamasis 4"
+    }
+   ],
+   "ispejimu": 15
+  },
+  "29-du-turiai-15": {
+   "klaidos": [],
+   "ispejimu": 7
+  },
+  "30-dvarelis-portikas": {
+   "klaidos": [],
+   "ispejimu": 13
+  },
+  "31-mazos-patalpos": {
+   "klaidos": [
+    {
+     "kodas": "light",
+     "kas": "Nėra lango: Virtuvė",
+     "aukstas": 0,
+     "patalpa": "Virtuvė"
+    }
+   ],
+   "ispejimu": 24
+  },
+  "32-didziosios-erdves": {
+   "klaidos": [],
+   "ispejimu": 17
+  },
+  "33-sala-pravaziavimas-pirtis": {
+   "klaidos": [],
+   "ispejimu": 19
+  },
+  "34-zemos-lubos-195": {
+   "klaidos": [
+    {
+     "kodas": "height",
+     "kas": "Per žemos lubos: Svetainė",
+     "aukstas": 0,
+     "patalpa": "Svetainė"
+    },
+    {
+     "kodas": "light",
+     "kas": "Per mažai šviesos: Svetainė",
+     "aukstas": 0,
+     "patalpa": "Svetainė"
+    },
+    {
+     "kodas": "height",
+     "kas": "Per žemos lubos: Virtuvė",
+     "aukstas": 0,
+     "patalpa": "Virtuvė"
+    },
+    {
+     "kodas": "light",
+     "kas": "Per mažai šviesos: Virtuvė",
+     "aukstas": 0,
+     "patalpa": "Virtuvė"
+    },
+    {
+     "kodas": "stairw",
+     "kas": "Per siauri laiptai",
+     "aukstas": 0
+    },
+    {
+     "kodas": "steep",
+     "kas": "Per statūs laiptai",
+     "aukstas": 0
+    },
+    {
+     "kodas": "str-thick",
+     "kas": "Netinkamas konstrukcinis storis: perdanga virš 1 aukšto 120 mm < 150 mm (patikrinti konstruktoriui)",
+     "aukstas": 0
+    },
+    {
+     "kodas": "bath",
+     "kas": "Nėra vonios",
+     "aukstas": null
+    }
+   ],
+   "ispejimu": 8
+  },
+  "35-bokstas-7-lygiai": {
+   "klaidos": [
+    {
+     "kodas": "boundary",
+     "kas": "Arti sklypo ribos",
+     "aukstas": 0
+    }
+   ],
+   "ispejimu": 22
+  },
+  "36-ribos-ilgi-siauri-smailus": {
+   "klaidos": [],
+   "ispejimu": 28
+  }
+ }
+}

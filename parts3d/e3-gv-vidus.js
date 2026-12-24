@@ -312,7 +312,7 @@
    * Maži kambariai (vonia, virtuvė, miegamasis) dieną buvo tamsesni nei vakare su lempomis ir tamsesni nei Žemoje: kambario zondas
    * jau užfiksuotas patamsintame kambaryje, o ekspozicija – viena visam namui. Kaip akis / kamera: kadro šviesumas (HDR, prieš tonų
    * suspaudimą, centras svarbesnis) matuojamas 16×9 tekstūroje (16 imčių / tašką), nuskaitomas ASINCHRONIŠKAI (WebGL2 PBO + fence –
-   * be GPU sustabdymo, jokio trūkčiojimo), kas ~120 ms. Ekspozicija artėja per ~0,7 s (šviesėja) / ~0,4 s (tamsėja), ribos ×0,85–1,8
+   * be GPU sustabdymo, jokio trūkčiojimo), kas ~250 ms. Ekspozicija artėja per ~0,7 s (šviesėja) / ~0,4 s (tamsėja), ribos ×0,85–1,8
    * (kambarys be langų lieka tamsesnis – kritikos „ne balta dėžė“). Raktas – balta siena dieną ≈ RGB 215–230 (kritika 2125 S7);
    * taip pat išlygina šuolį „dangaus aplinka → kambario zondas“ pirmą sekundę. Lauke / Žemoje – ×1. Išjungti: N.GV.ae = false. */
   const AE_FS = `
@@ -329,14 +329,16 @@ void main() {
 }`;
   const AE_VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
   const AE_KEY = { med: 0.21, high: 0.21 }; // vidutinis log šviesumas × ekspozicija: balta siena dieną ≈ RGB 215–230 (kritika 2125 S7)
+  // vartai / kadrų skriptai (automatizuota naršyklė) – be adaptacijos (kadrai deterministiniai, bisekcija: vartai 32, S8); įjungti – N.GV.ae = true
+  const aeOn = () => { const v = (N.GV || {}).ae; return v === true || (v !== false && !(typeof navigator !== 'undefined' && navigator.webdriver)); };
   P._gvAeK = function () {
     const g = this._gv, a = g && g.ae;
-    if (!a || (N.GV || {}).ae === false || this._gvNoAe) return 1;
+    if (!a || !aeOn() || this._gvNoAe) return 1;
     return a.k || 1;
   };
   P._gvAeMeasure = function () {
     const g = this._gv, r = this.renderer, pp = this._pp;
-    if (!g || !pp || !pp.rt || (N.GV || {}).ae === false || this._gvNoAe) return;
+    if (!g || !pp || !pp.rt || !aeOn() || this._gvNoAe) return;
     const gl = r.getContext(), a = g.ae || (g.ae = { k: 1, tgt: 1, t: 0 });
     const now = performance.now(), dt = Math.min(0.25, (now - (a.t || now)) / 1000); a.t = now;
     const on = g.k > 0.5 && !!AE_KEY[this.gfxLevel] && typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
@@ -355,8 +357,8 @@ void main() {
           a.stable = Math.abs(t2 - a.tgt) < 0.01 ? (a.stable || 0) + 1 : 0; a.tgt = t2; a.lum = lum;
         }
       }
-      // 2) naujas matavimas kas ~120 ms
-      if (!a.sync && now - (a.mt || 0) > 120) {
+      // 2) naujas matavimas kas ~250 ms
+      if (!a.sync && now - (a.mt || 0) > 250) {
         a.mt = now;
         if (!a.rt) {
           a.rt = new T.WebGLRenderTarget(16, 9, { depthBuffer: false });
@@ -1141,7 +1143,7 @@ void main() {
     G0.visible = G0.children.length > 0;
     this.dirty = true;
   };
-  // pusės raiškos pasas iškart po scenos piešimo (P _post kviečia _stat): spinduliai su scenos gyliu → sudėjimo pase pridedami prieš tonus
+  // ketvirtadalio raiškos pasas iškart po scenos piešimo (P _post kviečia _stat): spinduliai su scenos gyliu → sudėjimo pase pridedami prieš tonus
   const SH = { nkShaft: { value: null }, nkShOn: { value: 0 } };
   { const st0 = P._stat; if (typeof st0 === 'function') P._stat = function () {
     const r0 = st0.apply(this, arguments);
@@ -1149,7 +1151,7 @@ void main() {
     try {
       const grp = this._gvSh, pp = this._pp, r = this.renderer;
       if (grp && grp.visible && grp.children.length && pp && pp.rt && pp.rt.depthTexture && r.getRenderTarget() === pp.rt && this._gvShScene) {
-        const W = Math.max(2, pp.rt.width >> 1), H = Math.max(2, pp.rt.height >> 1);
+        const W = Math.max(2, pp.rt.width >> 2), H = Math.max(2, pp.rt.height >> 2); // ketvirtadalio raiška – rūkas minkštas, tiesinis didinimas (FPS)
         let rt = this._gvShRT; if (!rt || rt.width !== W || rt.height !== H) { if (rt) rt.dispose(); rt = this._gvShRT = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false }); }
         const u = grp.userData.u; u.uDepth.value = pp.rt.depthTexture; u.uRes.value.set(W, H); u.uInvProj.value.copy(this.cam.projectionMatrixInverse);
         const prev = r.getRenderTarget(), cc = r.getClearColor(new T.Color()), ca = r.getClearAlpha(), tm = r.toneMapping, au = r.autoClear;

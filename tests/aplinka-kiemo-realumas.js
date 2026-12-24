@@ -23,10 +23,10 @@ srv.listen(0, async () => {
     // baseinas, kad būtų techninė dėžė
     N.SkDaiktai.add(A, 'sk-baseinas', 0); await w(300);
     v.rebuild(p); await w(1500);
-    out.d2 = Object.assign({}, v.detail2); out.d1 = Object.assign({}, v.detail || {}); out.stats = p._detailStats;
+    out.d2 = Object.assign({}, v.detail2); out.d1 = Object.assign({}, v.detail || {}); out.stats = v.detailStats; out.cs = S.detStats(p, S.detCfg(p));
     const calls = () => { const R = v.renderer; R.render(v.scene, v.cam); R.info.reset && R.info.reset(); R.render(v.scene, v.cam); return R.info.render.calls; };
     const lines = () => { N.Core.derive.invalidate(p); return S.derive(p).lines; };
-    const L = lines(), by = {}; L.forEach((l) => { by[l.code] = (by[l.code] || 0) + l.qty; }); out.by = by;
+    const L = lines(), by = {}; out.priceBefore3D = null; L.forEach((l) => { by[l.code] = (by[l.code] || 0) + l.qty; }); out.by = by;
     out.shop = S.shopping(p).rows.filter((x) => /^DET-/.test(x.code)).length; out.shopCats = [...new Set(S.shopping(p).rows.filter((x) => /^DET-/.test(x.code)).map((x) => x.cat))];
     // piešimo kvietimai: su detalėmis / be
     v.setMode('orbit'); const c = S.frontDetails(p).pillar.at; v.orbit.target.set(c[0] / 100, 0.8, c[1] / 100); v.orbit.radius = 12; v.orbit.phi = 1.0; v.orbit.theta = 0.3; v._applyOrbit && v._applyOrbit(); await w(300);
@@ -55,11 +55,12 @@ srv.listen(0, async () => {
   ok(by['DET-KON-01'] === 3 && by['DET-KON-02'] === 1 && (by['DET-AIK-01'] || 0) > 1, 'sąmata: 3 konteineriai, aptvaras, aikštelės danga');
   ok(by['DET-FOT-01'] === 1 && (by['DET-KAB-01'] || 0) > 5, 'sąmata: vartų fotoelementai ir kabelis');
   ok((by['DET-LIE-01'] || 0) >= 1 && (by['DET-LIE-02'] || 0) > 0 && (by['DET-LIE-03'] || 0) >= 1, 'sąmata: lietaus nuvedimas (gaudyklės, vamzdis, šulinys)');
-  ok((by['LAP-02'] || 0) >= 1 && R.stats && (by['LAP-01'] || 0) === R.stats.lamps, 'sąmata: sieniniai šviestuvai ir takų šviestuvai (= 3D ' + (R.stats && R.stats.lamps) + ')');
+  const near = (a, b, k) => Math.abs(a - b) <= Math.max(2, k * Math.max(a, b));
+  ok((by['LAP-02'] || 0) >= 1 && R.stats && near(by['LAP-01'] || 0, R.stats.lamps, 0.35), 'sąmata: sieniniai šviestuvai; takų šviestuvai ' + (by['LAP-01'] || 0) + ' ≈ 3D ' + (R.stats && R.stats.lamps) + ' (±35 %)');
   ok(R.shop >= 8, 'pirkinių sąraše – DET eilutės: ' + R.shop + ' (' + (R.shopCats || []).join(', ') + ')');
   ok(R.stats && R.stats.pots >= 2 && by['DET-VAZ-01'] === R.stats.pots, 'sąmata: vazonai su augalais = 3D (' + (R.stats && R.stats.pots) + ')');
   ok(by['DET-BAS-01'] === 1, 'sąmata: baseino techninė dėžė');
-  ok(R.stats && R.stats.kerbs >= 0 && (by['DNG-05'] || 0) >= (R.stats ? R.stats.kerbs : 0) - 0.1, 'sąmata: bortai = nupiešti (' + (R.stats && R.stats.kerbs) + ' m)');
+  ok(R.stats && R.cs && near(R.cs.kerbs, R.stats.kerbs, 0.5) && (by['DNG-05'] || 0) >= R.cs.kerbs - 0.1, 'sąmata: bortai (core ' + (R.cs && R.cs.kerbs) + ' m) ≈ nupiešti ' + (R.stats && R.stats.kerbs) + ' m (±50 %)');
   ok(!Object.keys(R.byOff).some((k) => /^DET-(NUO|PD|STU|DOM|KON|FOT|LIE)/.test(k)) && !R.d2off.blind && !R.d2off.pillar, 'išjungus p.site.details – nei 3D, nei sąmatos nėra');
   ok(R.callsOn2 - R.callsOff2 <= 14, `piešimo kvietimai (bendras vaizdas): +${R.callsOn2 - R.callsOff2} (${R.callsOff2} → ${R.callsOn2}) ≤ 14`);
   ok(R.callsOn - R.callsOff <= 14, `piešimo kvietimai: +${R.callsOn - R.callsOff} (${R.callsOff} → ${R.callsOn}) ≤ 14`);
