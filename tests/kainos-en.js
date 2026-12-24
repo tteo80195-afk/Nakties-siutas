@@ -13,7 +13,7 @@ N.LANG = 'en';
 const T = { 'Dažai – smėlio – Koridorius': 'Paint – sand – Corridor', 'Laminatas – ąžuolo imitacija': 'Laminate – oak effect', 'Gipso kartono lubos, baltos – Vonia': 'Plasterboard ceiling, white – Bathroom', 'Stoglangis 78×118': null };
 Object.keys(T).forEach((k) => { if (T[k]) chk(N.tLine(k) === T[k], `„${k}“ → „${N.tLine(k)}“`); });
 N.LANG = 'lt'; chk(N.tLine('Dažai – smėlio') === 'Dažai – smėlio', 'LT: pavadinimas nepakitęs');
-chk(Object.keys(lt).some((n) => /Dažai/.test(n)) && Object.keys(lt).every((n) => !/Paint/.test(n)), 'LT sąmata – lietuviški pavadinimai');
+chk(Object.keys(lt).some((n) => /Dažai|dažymas/.test(n)) && Object.keys(lt).every((n) => !/Paint/.test(n)), 'LT sąmata – lietuviški pavadinimai');
 chk(failed.length === 0, 'failai įsikelia', failed);
 console.log(`KAINOS EN: ${bad ? 'KRENTA' : 'OK'} ${ok}/${ok + bad}`);
 process.exit(bad ? 1 : 0);

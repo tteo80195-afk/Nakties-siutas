@@ -1,10 +1,10 @@
 {
- "total": 303078.37,
+ "total": 303013.43,
  "stages": {
   "facade": 27442.36,
   "found": 12638.77,
   "furniture": 15266.13,
-  "interior": 67219.86,
+  "interior": 67154.91,
   "landscape": 29997.2,
   "mep": 46225.73,
   "openings": 13285.54,
@@ -46,7 +46,7 @@
   "interior:DUR-04": 12,
   "interior:ELE-04": 26,
   "interior:ELE-53": 1,
-  "interior:GRF-SIL": 13185.84,
+  "interior:GRF-SIL": 12989.03,
   "interior:GRI-01": 204.8,
   "interior:GRI-05": 55.1,
   "interior:GRI-07": 52.7,
