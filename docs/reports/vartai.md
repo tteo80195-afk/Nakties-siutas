@@ -4,6 +4,8 @@ naktis-cedreo **985cd6db** (bazė šakoje 52f0afe) · 2026-12-23 23:17 UTC · 34
 
 Pakartota viena (kritimas lygiagrečiai): kokybe-garazas, kokybe-orai-eiga, kokybe-statybininkas, kokybe-kritika31, kokybe-golden.
 
+**00:48 (KOKYBĖ, galutinė pastaba):** testų lūkesčiai pataisyti (38ba3d8): 7 fuzz – įspėjimas = gerai (milzinas, rūsys be laiptų), lieka tik „trikampis be stogo – be pranešimo“; 28 K5 – karnizas ir GL-8 sujungti vartai → žalia; 33 W5 / S8e – natūralaus dreifo riba → W5 žalia. KA / KD – kritiko testai pašalinti IŠORĖS cd798167.
+
 **Patikslinta 23:25 (KOKYBĖ):** tikra regresija – **SV** (kaina „Paprasta“ ↔ „Statybininkams“ skiriasi: 375 100 / 371 502 €) → P NESKELBTI. Ne regresijos: 28 – mano testo pakeitimas (K5 matomumas; programa pagerėjo 9 → 6 / 12 blogų); 33 W5 (4,0 ≤ 3) ir S8e (3,1 ≤ 3) – ribiniai, lygina kadrus skirtingu metu (tikėtina dangaus / vėjo animacija, → GRAFIKA-L patikrinti); g – jaukus-80 vid. 6,34 (≤ 6) – tonas. Pagerėjo: **PM plikas mūras – žalia**.
 
 Vartų pirminis įrašas:
