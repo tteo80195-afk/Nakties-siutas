@@ -885,6 +885,8 @@
       } else if (def.pitched) {
         // legacy (drugelis, mansarda): sąmata skaičiuoja pagal stačiakampius – įstrižam kontūrui plotas plane iš daugiakampio
         main.approx = approxPlan(mainInc, partTop, e2 + Math.max(0, +R.overhang || 0), e2);
+        // matuokliui / skydeliui: senojo (laužtinio / drugelio) stogo šlaitų nuolydžiai ir kraigai (modelio šlaitų `faces` šiems tipams nėra)
+        try { const LG = legacyFaces(p); if (LG) main.legacyInfo = { type: LG.type, pitches: [...new Set(LG.faces.map((f) => Math.round(f.pitch)))].sort((a, b) => b - a), low: Math.max(...LG.faces.map((f) => f.pitch)), up: Math.min(...LG.faces.map((f) => f.pitch)), ridges: LG.ridges.map((k) => ({ a: k.a.slice(), b: k.b.slice() })), faces: LG.faces.length }; } catch (e) { /* neprivaloma */ }
       }
       roofs.push(main);
     }
@@ -1232,7 +1234,7 @@
     const ext = p.settings.extWall || 40, grow = ext / 2 + (+R.overhang || 0);
     const rects = N.coverRects(mainPolys(p));
     const MS = R.mansard || {}, LOW = Math.max(55, Math.min(82, +MS.low || 72)), UPP = Math.max(8, Math.min(40, +MS.up || 18)); // mansarda: apatinis / viršutinis nuolydis (p.roof.mansard = {low, up, h1 (m)})
-    const T72 = Math.tan(LOW * DEG), out = { type, faces: [], lines: { hip: [], valley: [] }, area: 0 };
+    const T72 = Math.tan(LOW * DEG), out = { type, faces: [], lines: { hip: [], valley: [] }, ridges: [], area: 0 };
     const top = N.topLevel(p), z0 = mainBase(p, top);
     const face = (P2, dir, pitch, ri, k) => { out.faces.push({ P2, dir, pitch, uid: 'main:L' + ri + ':' + k, roof: 'main', rect: 'L' + ri }); out.area += Math.abs(polyA(P2)) / Math.cos(pitch * DEG) / 1e4; };
     rects.forEach((r, ri) => {
@@ -1256,6 +1258,7 @@
           face([[x0, y1], [x0, y0], [ra, ym]], [-1, 0], UPP, ri, 'uw');
           face([[x1, y0], [x1, y1], [rb, ym]], [1, 0], UPP, ri, 'ue');
           [[x0, y0, ra], [x0, y1, ra], [x1, y0, rb], [x1, y1, rb]].forEach((c) => out.lines.hip.push({ a: [c[0], c[1], zb], b: [c[2], ym, zr] }));
+          out.ridges.push({ a: [ra, ym, zr], b: [rb, ym, zr] });
         } else {
           const xm = (x0 + x1) / 2, ra = y0 + b2, rb = y1 - b2;
           face([[x0, y1], [x0, y0], [xm, ra], [xm, rb]], [-1, 0], 18, ri, 'uw');
@@ -1263,6 +1266,7 @@
           face([[x0, y0], [x1, y0], [xm, ra]], [0, -1], 18, ri, 'un');
           face([[x1, y1], [x0, y1], [xm, rb]], [0, 1], 18, ri, 'us');
           [[x0, y0, ra], [x1, y0, ra], [x0, y1, rb], [x1, y1, rb]].forEach((c) => out.lines.hip.push({ a: [c[0], c[1], zb], b: [xm, c[2], zr] }));
+          out.ridges.push({ a: [xm, ra, zr], b: [xm, rb, zr] });
         }
       } else {
         // drugelis: du vienšlaičiai, slėnis per vidurį ilgesnės kraštinės kryptimi

@@ -293,6 +293,11 @@
     "Kolonų skaičius (kolonadai / portikui)": "Number of columns (colonnade / portico)",
     "Kolonos skersmuo, cm": "Column diameter, cm",
     "Frontono aukštis, cm": "Pediment height, cm",
+    "Portikas / kolonada": "Portico / colonnade",
+    "Kolonų skaičius": "Number of columns",
+    "Balkonas virš portiko": "Balcony above the portico",
+    "Priekiniai laiptai": "Front steps",
+    "Plotis, gylis ir aukštis – daikto matmenų laukuose.": "Width, depth and height – in the item size fields.",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

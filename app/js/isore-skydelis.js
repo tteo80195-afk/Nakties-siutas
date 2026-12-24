@@ -655,6 +655,23 @@
     }
     return false;
   }
+  /* Portikas / kolonada (plano daiktas iš grupės „Architektūra“): kolonų skaičius, skersmuo, frontono aukštis, balkonas virš, laiptai – skaičiais (3D ±10 cm) */
+  const colItem = (p, sel) => { const it = (p.items || []).find((i) => i.id === sel.id), d = it && N.ITEMS && N.ITEMS[it.cat]; return d && d.arch && d.arch.type === 'colonnade' ? it : null; };
+  function renderColon(sel, p) {
+    const it = colItem(p, sel); if (!it) return '';
+    const rec = N.IsoreArch.list(p).find((q) => q.itemId === it.id) || {}, pr = (N.IsoreArch.variantOf('colonnade', (N.ITEMS[it.cat].arch || {}).variant) || { p: {} }).p;
+    const val = (k, d) => (it[k] != null ? it[k] : rec[k] != null ? rec[k] : d != null ? d : '');
+    const num = (k, lab, d, st) => `<label class="f">${esc(t(lab))}<input type="number" step="${st || 1}" data-act="col-n" data-k="${k}" value="${esc(val(k, d))}"></label>`;
+    const chk = (k, lab) => `<label class="f"><input type="checkbox" data-act="col-c" data-k="${k}"${(it[k] != null ? +it[k] : +pr[k]) ? ' checked' : ''}> ${esc(t(lab))}</label>`;
+    return `<h3>${esc(t('Portikas / kolonada'))}</h3>${num('cols', 'Kolonų skaičius', pr.n || 3)}${num('cd', 'Kolonos skersmuo, cm', pr.cd || 32, 2)}${num('rise', 'Frontono aukštis, cm', '', 5)}${chk('bal', 'Balkonas virš portiko')}${chk('steps', 'Priekiniai laiptai')}<p class="mu">${esc(t('Plotis, gylis ir aukštis – daikto matmenų laukuose.'))}</p>`;
+  }
+  function onColon(e, sel, p) {
+    const el = e.target, it = colItem(p, sel); if (!it || !el.dataset) return false;
+    if (el.dataset.act === 'col-n') { const v = el.value === '' ? null : +el.value; if (v == null || !isFinite(v)) delete it[el.dataset.k]; else it[el.dataset.k] = el.dataset.k === 'cols' ? Math.max(2, Math.min(14, Math.round(v))) : v; delete it.sn; return done(''); }
+    if (el.dataset.act === 'col-c') { it[el.dataset.k] = el.checked ? 1 : 0; delete it.sn; return done(''); }
+    return false;
+  }
+  N.ItemPanel.register('isore-kolonada', { kinds: ['item'], order: 31, title: '', render: renderColon, onClick: (e, s, p) => (e.target.type === 'number' || e.target.type === 'checkbox' ? false : onColon(e, s, p)), onInput: onColon });
   N.ItemPanel.register('isore-tvora', { kinds: ['siteobj'], order: 30, title: '', render: renderFence, onClick: onFence, onInput: onFence });
   N.IsoreSkydelis = { state: ST, drainage, combos: COMBOS, applyCombo, facHTML: (p, sel) => renderFacade(sel || { kind: 'facade', wall: null }, p), combined: { click: onCombined, input: onCombinedInput } };
 })();
