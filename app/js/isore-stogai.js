@@ -152,14 +152,25 @@
   function lowerKindFor(p) { const t = (p.roof || {}).type; return t === 'hip' || t === 'mansard' || t === 'pyramid' || t === 'cone' ? 'hip' : t === 'gable' || t === 'barn' ? 'gable' : t === 'shed' ? 'shed' : null; }
   function syncLower(p) {
     if (!p || !p.roof) return false;
-    const has = (p.roofs || []).some((q) => q.lowerAuto);
-    if (!has && (p.template || p.roof.lowerOff || p.roof.lowerKind === undefined && !lowerKindFor(p))) return false;
-    const kind = p.roof.lowerKind || lowerKindFor(p); if (!kind) return false;
+    let has = (p.roofs || []).some((q) => q.lowerAuto);
+    const kind0 = lowerKindFor(p);
+    // pati uždėtas stogas seka pagrindinio tipą (nauji namai pleistras): pakeitus tipą – nuimamas ir uždedamas iš naujo (arba nebededamas)
+    if (has && p.roof.lowerBy === 'auto' && kind0 && kind0 !== p.roof.lowerKind) { removeLowerRaw(p); has = false; }
+    // plokščias / terasa / kiti nešlaitiniai pagrindiniai stogai – apatinio aukšto šlaitinio stogo NIEKADA be prašymo; anksčiau pridėtas automatinis nuimamas
+    if (!kind0) {
+      if ((p.roofs || []).some((q) => q.lowerAuto && q.type !== 'flat')) { p.roofs = (p.roofs || []).filter((q) => !q.lowerAuto || q.type === 'flat'); if (!p.roofs.length) delete p.roofs; delete p.roof.lowerKind; delete p.roof.lowerBy; if (p._rev != null) p._rev++; return true; }
+      if (has) return false; // naudotojo aiškiai pasirinktas plokščias apatinio aukšto stogas lieka
+      if (p.roof.lowerKind) delete p.roof.lowerKind;
+      return false;
+    }
+    // automatiškai – tik braižytam projektui (be šablono), kai naudotojas PATS pasirinko pagrindinio stogo tipą, ir jei jis nepašalino
+    if (!has && (p.template || p.roof.lowerOff)) return false;
+    const kind = p.roof.lowerKind || kind0;
     const G = lowerGroups(p, true);
     if (!has) {
       const area = G.reduce((s2, g) => s2 + g.rooms.reduce((a, id) => a + N.roomArea(p.rooms.find((r) => r.id === id)), 0), 0);
       if (!G.length || area < 8) return false;
-      return coverLower(p, kind).ok;
+      const r = coverLower(p, kind); if (r.ok) p.roof.lowerBy = 'auto'; return r.ok;
     }
     // sinchronizacija: patalpų sąrašai pagal dabartinį planą; dalys be patalpų šalinamos, naujiems lygiams – pridedamos
     let ch = false; const spec = (p.roof.lowerPitch > 0 && LOWER_KINDS[kind].type !== 'flat') ? Object.assign({}, LOWER_KINDS[kind], { pitch: p.roof.lowerPitch }) : LOWER_KINDS[kind];
@@ -169,11 +180,12 @@
     if (ch) { p.roofs = keep; if (!p.roofs.length) delete p.roofs; if (p._rev != null) p._rev++; }
     return ch;
   }
+  function removeLowerRaw(p) { p.roofs = (p.roofs || []).filter((q) => !q.lowerAuto); if (!p.roofs.length) delete p.roofs; delete p.roof.lowerKind; delete p.roof.lowerBy; }
   function removeLower(p) {
     const n0 = (p.roofs || []).length;
     p.roofs = (p.roofs || []).filter((q) => !q.lowerAuto);
     if (!p.roofs.length) delete p.roofs;
-    if (p.roof) { delete p.roof.lowerKind; p.roof.lowerOff = true; } // naudotojas pašalino – automatiškai nebededame
+    if (p.roof) { delete p.roof.lowerKind; delete p.roof.lowerBy; p.roof.lowerOff = true; } // naudotojas pašalino – automatiškai nebededame
     if (p._rev != null) p._rev++;
     return n0 - (p.roofs || []).length;
   }

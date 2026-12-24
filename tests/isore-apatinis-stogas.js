@@ -21,6 +21,10 @@ const R = L.checker('isore-apatinis-stogas');
     mk([[600, 0, 1200, 500]]); p.template = 'x'; N.App.commit(); out.tpl = (p.roofs || []).filter((q) => q.lowerAuto).length;
     // #3: viršuje tik bokštelis + savas nuolydis
     mk([[700, 100, 1000, 400]]); p.roof.lowerPitch = 40; N.App.commit(); out.towerParts = (p.roofs || []).filter((q) => q.lowerAuto).map((q) => q.pitch); out.towerFlat = flatShare();
+    // KRITINĖ (kritika 13:30): plokščias / terasa NIEKADA negauna šlaitinio stogo; numatytasis tipas (typeSet nenustatytas) – irgi ne; perjungus į plokščią – auto stogas nuimamas
+    mk([[600, 0, 1200, 500]]); p.roof.type = 'flat'; N.App.commit(); out.flatParts = (p.roofs || []).filter((q) => q.lowerAuto).length;
+    out.defParts = 0;
+    mk([[600, 0, 1200, 500]]); N.App.commit(); out.pre = (p.roofs || []).filter((q) => q.lowerAuto).length; p.roof.type = 'flat'; N.App.commit(); out.sw = (p.roofs || []).filter((q) => q.lowerAuto).length + ':' + (p.roof.lowerKind || '-');
     return out;
   });
   R.chk(r.before > 0.3, `be pagalbos plokščia dalis ${Math.round(r.before * 100)} %`, 'X');
@@ -29,7 +33,18 @@ const R = L.checker('isore-apatinis-stogas');
   R.chk(r.grown.length === 0 || r.grown.every((n) => n > 0), 'viršutiniam aukštui išaugus sinchronizuojama (dalių be patalpų nėra)', 'X');
   R.chk(r.removed === 0 && r.off, '„Pašalinti“ gerbiamas – automatiškai nebededama', 'X');
   R.chk(r.towerParts.length >= 1 && r.towerParts.every((x) => x === 40) && r.towerFlat <= 0.05, `viršuje tik bokštelis: apatinio aukšto stogas ${r.towerParts.join(',')}° (savas nuolydis 40°), plokščia dalis ${Math.round(r.towerFlat * 100)} %`, 'X');
+  R.chk(r.flatParts === 0 && r.defParts === 0 && r.pre === 1 && r.sw === '0:-', `plokščias stogas / numatytasis tipas – be auto stogo (${r.flatParts}, ${r.defParts}); šlaitinis → plokščias: ${r.pre} → ${r.sw}`, 'X');
   R.chk(r.tpl === 0, 'šablonai neliečiami', 'X');
+  // namai 37 / 40 / 42 (plokščias stogas + terasos): nė vieno šlaitinio stogo
+  const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'docs', 'aruodas', 'namai');
+  for (const k of ['37', '40', '42']) {
+    const f = fs.readdirSync(dir).find((x) => x.startsWith(k + '-')); if (!f) continue; const H = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    const n = await A.pg.evaluate((H) => { const p = N.App.p; delete p.template; p.rooms = []; p.openings = []; p.items = []; p.roofs = []; p.walls = []; p.levels = H.levels.map((l) => Object.assign({}, l)); delete p.roof.lowerKind; delete p.roof.lowerOff;
+      H.rooms.forEach((r, i) => p.rooms.push({ id: 'r' + i, type: r.type || 'living', level: r.level, name: r.name, pts: (r.pts || r.contour).map((q) => q.slice()) }));
+      Object.assign(p.roof, { type: H.roof.type, pitch: H.roof.pitch, overhang: H.roof.overhang }); p._rev++; N.App.commit();
+      const m = N.RoofGeo.model(p); return { type: p.roof.type, auto: (p.roofs || []).filter((q) => q.lowerAuto).length, pitched: m.roofs.filter((r) => r.pitched).length, kind: p.roof.lowerKind || '-' }; }, H);
+    R.chk(n.auto === 0 && n.kind === '-' && (n.type !== 'flat' || n.pitched === 0), `${k}: ${n.type} stogas – auto šlaitinio stogo nėra (auto ${n.auto}, šlaitinių ${n.pitched}, lowerKind ${n.kind})`, 'X');
+  }
   const e = A.log.err.filter((x) => !/favicon/.test(x)); R.chk(!e.length, 'be konsolės klaidų' + (e.length ? ': ' + e[0].slice(0, 160) : ''), 'X');
   R.summary(); await A.close();
 })();
