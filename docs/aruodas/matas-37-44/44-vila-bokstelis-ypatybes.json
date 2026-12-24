@@ -1,0 +1,16 @@
+[
+ {
+  "kind": "sienos virš stogo",
+  "status": "ok",
+  "want": "0 taškų",
+  "got": "0 iš 2725",
+  "via": "spinduliai iš viršaus kas 25 cm"
+ },
+ {
+  "kind": "angos neuždengtos 3 m priešais",
+  "status": "ok",
+  "want": "0 uždengtų",
+  "got": "0 iš 29",
+  "via": "25 spinduliai kiekvienai angai"
+ }
+]

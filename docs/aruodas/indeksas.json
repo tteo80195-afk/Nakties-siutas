@@ -466,5 +466,109 @@
    "roofParts": 2,
    "features": 0
   }
+ },
+ {
+  "id": "37-kabantis-kubas",
+  "name": "Kabantis kubas: 2 a. 14 × 9 m konsolėmis virš stiklinio 1 a., 5 miegamieji su voniomis, antstatas su terasa ant stogo",
+  "type": "kabantis kubas (monolitas)",
+  "count": {
+   "levels": 3,
+   "rooms": 20,
+   "openings": 40,
+   "stairs": 2,
+   "roofParts": 1,
+   "features": 8
+  }
+ },
+ {
+  "id": "38-dvaras-oficinos",
+  "name": "Dvaras 24 × 12 m: simetriškas dviaukštis su 6 kolonų portiku, balkonu virš jo ir dviem oficinomis, sujungtomis galerijomis",
+  "type": "dvaras (klasicizmas)",
+  "count": {
+   "levels": 2,
+   "rooms": 27,
+   "openings": 83,
+   "stairs": 1,
+   "roofParts": 5,
+   "features": 4
+  }
+ },
+ {
+  "id": "39-dvaras-mansarda",
+  "name": "Dvaras 20 × 11 m: vienas pilnas aukštas ir mansarda po laužtiniu stogu su liukarnomis ir stoglangiais",
+  "type": "dvaras su mansarda",
+  "count": {
+   "levels": 2,
+   "rooms": 21,
+   "openings": 38,
+   "stairs": 1,
+   "roofParts": 1,
+   "features": 12
+  }
+ },
+ {
+  "id": "40-perstumti-kubai",
+  "name": "Du perstumti kubai: viršutinis 14 × 9 m tiltas virš 6 m pravažiavimo remiasi į apatinį kubą ir garažą",
+  "type": "perstumti kubai su pravažiavimu",
+  "count": {
+   "levels": 2,
+   "rooms": 15,
+   "openings": 31,
+   "stairs": 1,
+   "roofParts": 1,
+   "features": 4
+  }
+ },
+ {
+  "id": "41-kubas-slaite",
+  "name": "Kubas šlaite: 12 × 10 m baltas tūris kybo virš stiklinio cokolinio aukšto, įėjimas iš viršaus",
+  "type": "kubas šlaite",
+  "count": {
+   "levels": 2,
+   "rooms": 13,
+   "openings": 24,
+   "stairs": 1,
+   "roofParts": 1,
+   "features": 3
+  }
+ },
+ {
+  "id": "42-pakopines-terasos",
+  "name": "Trijų aukštų modernus namas: kiekvienas aukštas atsitraukia iš pietų ir vakarų, dvi L formos stogo terasos",
+  "type": "pakopinis su terasomis",
+  "count": {
+   "levels": 3,
+   "rooms": 19,
+   "openings": 36,
+   "stairs": 2,
+   "roofParts": 1,
+   "features": 2
+  }
+ },
+ {
+  "id": "43-du-barnhouse",
+  "name": "Du barnhouse tūriai 7 × 16 ir 7 × 12 m be karnizų, sujungti plokščia stikline jungtimi",
+  "type": "du barnhouse",
+  "count": {
+   "levels": 1,
+   "rooms": 11,
+   "openings": 23,
+   "stairs": 0,
+   "roofParts": 3,
+   "features": 4
+  }
+ },
+ {
+  "id": "44-vila-bokstelis",
+  "name": "Vila 11 × 10 m su trijų aukštų aštuonkampiu bokšteliu ir L formos vieno aukšto priestatu",
+  "type": "vila su bokšteliu",
+  "count": {
+   "levels": 3,
+   "rooms": 20,
+   "openings": 45,
+   "stairs": 2,
+   "roofParts": 4,
+   "features": 3
+  }
  }
 ]
