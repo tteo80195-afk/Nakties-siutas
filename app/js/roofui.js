@@ -98,8 +98,8 @@
       if (R.type === 'shed') h += `<h2 style="margin-top:10px">Šlaitas žemėja</h2>${chips([['auto', 'Automatiškai'], ['N', 'Į viršų plane'], ['E', 'Į dešinę'], ['S', 'Į apačią'], ['W', 'Į kairę']], R.dir || 'auto', 'rmdir')}`;
       if (R.type === 'gable' || R.type === 'barn' || R.type === 'hip') {
         // #12 (nauji namai 43): stiklinimas atskirai kiekvienam frontonui (pasaulio šalis), #11: savaime atsirandantys 70 × 70 palėpės langeliai – jungiklis
-        const gg = (p.exterior || {}).gableGlass, dirs = [['N', 'Šiaurės'], ['S', 'Pietų'], ['E', 'Rytų'], ['W', 'Vakarų']], on = (k) => gg === true || !!(gg && typeof gg === 'object' && gg[k]);
-        h += `<h2 style="margin-top:10px">Frontonų stiklinimas</h2>${chips([['0', 'Be stiklinimo'], ['1', 'Visi frontonai']], gg === true ? '1' : !gg ? '0' : 'x', 'rgg')}<div class="chips">` + dirs.map(([k, n]) => `<button class="chip${on(k) && gg !== true ? ' on' : ''}" data-rggd="${k}">${n}</button>`).join('') + '</div>';
+        const gg = (p.exterior || {}).gableGlass, dirs = [['N', 'Šiaurės'], ['S', 'Pietų'], ['E', 'Rytų'], ['W', 'Vakarų']], on = (k) => gg === true || !!(gg && typeof gg === 'object' && (gg[k + '@' + R.id] !== undefined ? gg[k + '@' + R.id] : gg[k]));
+        h += `<h2 style="margin-top:10px">Frontonų stiklinimas</h2>${chips([['0', 'Be stiklinimo'], ['1', 'Visi frontonai']], gg === true ? '1' : !gg ? '0' : 'x', 'rgg')}<div class="chips">` + dirs.map(([k, n]) => `<button class="chip${on(k) && gg !== true ? ' on' : ''}" data-rggd="${k}@${R.id}">${n}</button>`).join('') + '</div>';
         const gw = (p.exterior || {}).gableWin; h += `<h2 style="margin-top:10px">Frontonų langeliai (savaime)</h2>${chips([['auto', 'Savaime (70 × 70)'], ['none', 'Be langelių']], gw === 'none' || (gw && gw.mode === 'none') ? 'none' : 'auto', 'rgw')}`;
       }
       if (R.type === 'gable' || R.type === 'hip') h += `<h2 style="margin-top:10px">Kraigo kryptis</h2><div class="chips">${[['auto', 'Automatiškai'], ['along', 'Išilgai (ilgesnės pusės)'], ['across', 'Skersai (pasukta 90°)']].map(([k, n]) => `<button class="chip${(R.ridge || 'auto') === k ? ' on' : ''}" data-act="ridge-dir" data-id="${k}">${esc(n)}</button>`).join('')}</div>`;
@@ -334,7 +334,7 @@
     if (this.locked) return this.lockedToast();
     if (d.rpadd) return this.roofPartDialog(null);
     if (d.rgg != null) { p.exterior = p.exterior || {}; if (d.rgg === '1') p.exterior.gableGlass = true; else delete p.exterior.gableGlass; return this.commit(); }
-    if (d.rggd) { p.exterior = p.exterior || {}; let g = p.exterior.gableGlass; if (g === true) g = { N: 1, S: 1, E: 1, W: 1 }; else if (!g || typeof g !== 'object') g = {}; if (g[d.rggd]) delete g[d.rggd]; else g[d.rggd] = 1; if (Object.keys(g).length) p.exterior.gableGlass = g; else delete p.exterior.gableGlass; return this.commit(); }
+    if (d.rggd) { p.exterior = p.exterior || {}; let g = p.exterior.gableGlass; if (g === true) g = { N: 1, S: 1, E: 1, W: 1 }; else if (!g || typeof g !== 'object') g = {}; const dk = String(d.rggd).split('@')[0], cur = g[d.rggd] !== undefined ? g[d.rggd] : g[dk]; g[d.rggd] = cur ? 0 : 1; if (Object.keys(g).some((k) => g[k])) p.exterior.gableGlass = g; else delete p.exterior.gableGlass; return this.commit(); }
     if (d.rgw != null) { p.exterior = p.exterior || {}; if (d.rgw === 'none') p.exterior.gableWin = 'none'; else delete p.exterior.gableWin; return this.commit(); }
     if (d.rmdir) { if (d.rmdir === 'auto') delete p.roof.dir; else p.roof.dir = d.rmdir; return this.commit(); }
     if (d.rends) return setEnds(this, d.rt || 'main', d.rends);

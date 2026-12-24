@@ -486,7 +486,7 @@
     const { p, batch } = ctx;
     const top = N.topLevel(p);
     const meta = { stage: r.level < 0 ? 'found' : 'roof', level: r.level, part: r.level < top ? 'exproof' : 'roof', baseY: M(r.yb), zone: 'roof:' + r.id, pick: { kind: 'roof', id: r.id } }; // pick – 3D paspaudimas pažymi stogą (e-view.js _pickAt); zone atskiria tinklelius pagal stogą
-    const facM = matOf(r.level >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade);
+    const facM = matOf(N.Core && N.Core.facade && N.Core.facade.levelMat && r.level >= 0 ? N.Core.facade.levelMat(p, r.level) : r.level >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade); // kritika/nauji namai C: parapetas ir frontonai – to aukšto medžiaga
     const under = matOf((p.exterior || {}).soffit && N.MAT[p.exterior.soffit] ? p.exterior.soffit : 'roof-under'); // pakalės (X / Išorė)
     const fascia = plain((p.exterior || {}).fasciaColor || '#3a3d41', { roughness: 0.6 });
     const metal = isoMetal('#5b5f66');

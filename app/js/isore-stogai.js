@@ -136,13 +136,23 @@
     void RGm; return out;
   }
   const LOWER_KINDS = { shed: { type: 'shed', pitch: 15, overhang: 30 }, gable: { type: 'gable', pitch: 25, overhang: 40 }, hip: { type: 'hip', pitch: 25, overhang: 40 }, flat: { type: 'flat', finish: 'membrane', parapet: 45, fall: 'auto' } };
+  /** Numatytas apatinio aukšto stogas: tas pats tipas; nuolydis – naudotojo (lowerPitch) arba pagrindinio stogo (15–60°), ne fiksuoti 25°. */
+  function lowerSpec(p, kind) {
+    const s0 = LOWER_KINDS[kind]; if (!s0) return null; if (s0.type === 'flat') return s0;
+    const mp = +((p.roof || {}).pitch), pitch = (p.roof || {}).lowerPitch > 0 ? p.roof.lowerPitch : (kind !== 'shed' && mp >= 15 && mp <= 60 ? mp : s0.pitch);
+    return Object.assign({}, s0, { pitch });
+  }
+  /** Ranka pakeista automatinė dalis (tipas / nuolydis / karnizas ≠ sukurtam) tampa paprasta dalimi – jos nebekeičia nei coverLower, nei syncLower. */
+  function lowId(p, lv) { let id = 'rf-low' + lv, n = 1; while ((p.roofs || []).some((q) => q.id === id)) id = 'rf-low' + lv + 'b' + n++; return id; }
+  function freezeTouched(p) { (p.roofs || []).forEach((q) => { if (q.lowerAuto && q.la && (q.type !== q.la[0] || q.pitch !== q.la[1] || q.overhang !== q.la[2])) { delete q.lowerAuto; delete q.la; } }); }
   function coverLower(p, kind) {
-    const spec0 = LOWER_KINDS[kind || 'shed'], spec = spec0 && (p.roof && p.roof.lowerPitch > 0 && spec0.type !== 'flat' ? Object.assign({}, spec0, { pitch: p.roof.lowerPitch }) : spec0);
+    const spec = lowerSpec(p, kind || 'shed');
     if (!spec) return { ok: false, why: 'nežinomas stogo tipas: ' + kind, n: 0 };
+    freezeTouched(p); // 44 (nauji namai A): ranka pakeistos automatinio stogo dalys nebeperrašomos
     removeLower(p);
     const G = lowerGroups(p);
     if (!G.length) return { ok: false, why: 'apatinio aukšto patalpų be stogo nėra (viršutinis aukštas dengia visą kontūrą)', n: 0 };
-    p.roofs = (p.roofs || []).concat(G.map((g) => Object.assign({ id: 'rf-low' + g.level, rooms: g.rooms, lowerAuto: true }, spec)));
+    p.roofs = (p.roofs || []).concat(G.map((g) => Object.assign({ id: lowId(p, g.level), rooms: g.rooms, lowerAuto: true, la: [spec.type, spec.pitch, spec.overhang] }, spec)));
     p.roof = p.roof || {}; p.roof.lowerKind = kind || 'shed'; delete p.roof.lowerOff;
     if (p._rev != null) p._rev++;
     return { ok: true, why: '', n: G.length };
@@ -152,6 +162,7 @@
   function lowerKindFor(p) { const t = (p.roof || {}).type; return t === 'hip' || t === 'mansard' || t === 'pyramid' || t === 'cone' ? 'hip' : t === 'gable' || t === 'barn' ? 'gable' : t === 'shed' ? 'shed' : null; }
   function syncLower(p) {
     if (!p || !p.roof) return false;
+    freezeTouched(p);
     let has = (p.roofs || []).some((q) => q.lowerAuto);
     const kind0 = lowerKindFor(p);
     // pati uždėtas stogas seka pagrindinio tipą (nauji namai pleistras): pakeitus tipą – nuimamas ir uždedamas iš naujo (arba nebededamas)
@@ -173,10 +184,10 @@
       const r = coverLower(p, kind); if (r.ok) p.roof.lowerBy = 'auto'; return r.ok;
     }
     // sinchronizacija: patalpų sąrašai pagal dabartinį planą; dalys be patalpų šalinamos, naujiems lygiams – pridedamos
-    let ch = false; const spec = (p.roof.lowerPitch > 0 && LOWER_KINDS[kind].type !== 'flat') ? Object.assign({}, LOWER_KINDS[kind], { pitch: p.roof.lowerPitch }) : LOWER_KINDS[kind];
+    let ch = false; const spec = lowerSpec(p, kind);
     const keep = [];
-    (p.roofs || []).forEach((q) => { if (!q.lowerAuto) { keep.push(q); return; } const g = G.find((x) => 'rf-low' + x.level === q.id); if (!g) { ch = true; return; } if (JSON.stringify(g.rooms) !== JSON.stringify(q.rooms)) { q.rooms = g.rooms; ch = true; } keep.push(q); });
-    G.forEach((g) => { if (!keep.some((q) => q.id === 'rf-low' + g.level)) { keep.push(Object.assign({ id: 'rf-low' + g.level, rooms: g.rooms, lowerAuto: true }, spec)); ch = true; } });
+    (p.roofs || []).forEach((q) => { if (!q.lowerAuto) { keep.push(q); return; } const g = G.find((x) => q.id === 'rf-low' + x.level || q.id.indexOf('rf-low' + x.level + 'b') === 0); if (!g) { ch = true; return; } if (JSON.stringify(g.rooms) !== JSON.stringify(q.rooms)) { q.rooms = g.rooms; ch = true; } keep.push(q); });
+    G.forEach((g) => { if (!keep.some((q) => q.lowerAuto && q.id === 'rf-low' + g.level)) { keep.push(Object.assign({ id: lowId({ roofs: keep }, g.level), rooms: g.rooms, lowerAuto: true, la: [spec.type, spec.pitch, spec.overhang] }, spec)); ch = true; } });
     if (ch) { p.roofs = keep; if (!p.roofs.length) delete p.roofs; if (p._rev != null) p._rev++; }
     return ch;
   }
@@ -531,7 +542,9 @@
     if (!v) return { ok: false, why: 'nežinomas mansardos variantas' };
     p.roof = p.roof || {};
     p.roof.type = 'mansard';
-    p.roof.mansard = { low: v.low, up: v.up, variant: v.id }; if (v.h1) p.roof.mansard.h1 = v.h1;
+    p.roof.mansard = { low: v.low, up: v.up, variant: v.id };
+    const tl = N.getLevel ? N.getLevel(p, N.topLevel(p)) : null; // 39 (nauji namai D): sienelė 0 – lūžio aukštis skaičiuojamas (h1 nenustatomas), kitaip lieka balta juosta
+    if (v.h1 && !(tl && !(+tl.knee > 0))) p.roof.mansard.h1 = v.h1;
     if (p._rev != null) p._rev++;
     return { ok: true };
   }

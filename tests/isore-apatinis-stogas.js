@@ -24,6 +24,10 @@ const R = L.checker('isore-apatinis-stogas');
     // KRITINĖ (kritika 13:30): plokščias / terasa NIEKADA negauna šlaitinio stogo; numatytasis tipas (typeSet nenustatytas) – irgi ne; perjungus į plokščią – auto stogas nuimamas
     mk([[600, 0, 1200, 500]]); p.roof.type = 'flat'; N.App.commit(); out.flatParts = (p.roofs || []).filter((q) => q.lowerAuto).length;
     out.defParts = 0;
+    // D (39): mansardos variantas su sienele 0 – lūžio aukštis skaičiuojamas (h1 nenustatytas); su sienele – variantų h1
+    mk([[600, 0, 1200, 500]]); p.levels[1].knee = 0; N.Isore.roofs.setMansard(p, N.Isore.roofs.mansardVariants[4].id); out.m0 = p.roof.mansard.h1 === undefined; p.levels[1].knee = 90; N.Isore.roofs.setMansard(p, N.Isore.roofs.mansardVariants[4].id); out.m1 = p.roof.mansard.h1 === 2; p.roof.type = 'hip'; delete p.roof.mansard;
+    // A (44): ranka pakeistas automatinio stogo sparnas nebeperrašomas, numatytas nuolydis – iš pagrindinio stogo
+    mk([[600, 0, 1200, 500]]); delete p.roof.lowerPitch; p.roof.pitch = 35; N.Isore.roofs.coverLower(p, 'gable'); N.App.commit(); { const q0 = (p.roofs || []).find((q) => q.lowerAuto); out.defPitch = q0 && q0.pitch; if (q0) { q0.type = 'hip'; q0.pitch = 42; } N.Isore.roofs.coverLower(p, 'gable'); N.App.commit(); const qs = (p.roofs || []).filter((q) => q.type === 'hip' && q.pitch === 42); out.kept = qs.length + ':' + (p.roofs || []).filter((q) => q.lowerAuto).length; }
     mk([[600, 0, 1200, 500]]); N.App.commit(); out.pre = (p.roofs || []).filter((q) => q.lowerAuto).length; p.roof.type = 'flat'; N.App.commit(); out.sw = (p.roofs || []).filter((q) => q.lowerAuto).length + ':' + (p.roof.lowerKind || '-');
     return out;
   });
@@ -34,6 +38,8 @@ const R = L.checker('isore-apatinis-stogas');
   R.chk(r.removed === 0 && r.off, '„Pašalinti“ gerbiamas – automatiškai nebededama', 'X');
   R.chk(r.towerParts.length >= 1 && r.towerParts.every((x) => x === 40) && r.towerFlat <= 0.05, `viršuje tik bokštelis: apatinio aukšto stogas ${r.towerParts.join(',')}° (savas nuolydis 40°), plokščia dalis ${Math.round(r.towerFlat * 100)} %`, 'X');
   R.chk(r.flatParts === 0 && r.defParts === 0 && r.pre === 1 && r.sw === '0:-', `plokščias stogas / numatytasis tipas – be auto stogo (${r.flatParts}, ${r.defParts}); šlaitinis → plokščias: ${r.pre} → ${r.sw}`, 'X');
+  R.chk(r.defPitch === 35 && /^1:/.test(r.kept), `ranka pakeista apatinio aukšto stogo dalis nebeperrašoma (${r.kept}), numatytas nuolydis iš pagrindinio stogo (${r.defPitch}°)`, 'X');
+  R.chk(r.m0 && r.m1, 'mansardos variantas: sienelė 0 → h1 skaičiuojamas, sienelė 90 → variantų h1', 'X');
   R.chk(r.tpl === 0, 'šablonai neliečiami', 'X');
   // namai 37 / 40 / 42 (plokščias stogas + terasos): nė vieno šlaitinio stogo
   const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'docs', 'aruodas', 'namai');
@@ -49,6 +55,17 @@ const R = L.checker('isore-apatinis-stogas');
     }
     R.chk(n.auto === 0 && n.kind === '-' && (n.type !== 'flat' || n.pitched === 0), `${k}: ${n.type} stogas – auto šlaitinio stogo nėra (auto ${n.auto}, šlaitinių ${n.pitched}, lowerKind ${n.kind})`, 'X');
   }
+  // B (43): frontonų stiklinimas pagal konkretų frontoną (raktas 'N@stogas'), o ne tik pagal šalį – namas 02: pagrindinis stogas + statmenas sparnas
+  { const f = fs.readdirSync(dir).find((x) => x.startsWith('02-')), H = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    const n = await A.pg.evaluate((H) => { const p = N.App.p; delete p.template; p.rooms = []; p.openings = []; p.items = []; p.roofs = []; p.walls = []; p.levels = H.levels.map((l) => Object.assign({}, l)); delete p.roof.lowerKind; delete p.roof.lowerOff; delete p.exterior.gableGlass;
+      H.rooms.forEach((r, i) => p.rooms.push({ id: 'r' + i, type: r.type || 'living', level: r.level, name: r.name, pts: (r.pts || r.contour).map((q) => q.slice()) }));
+      Object.assign(p.roof, { type: 'gable', pitch: 35, overhang: 60 }); delete p.roof.ridge; p.roofs = [{ id: 'sp', type: 'gable', pitch: 35, overhang: 60, rooms: p.rooms.filter((r) => ['Koridorius', 'Miegamasis 1', 'Vonia', 'Miegamasis 2', 'Vaikų kambarys'].includes(r.name)).map((r) => r.id) }]; p._rev++; N.App.commit();
+      const cnt = () => { p._rev++; return N.Core.facade.gableGlazing(p).map((e) => e.roof + ':' + Math.round(e.o[0]) + ',' + Math.round(e.o[1])); };
+      p.exterior.gableGlass = true; const all = cnt(); const first = all[0].split(':')[0]; const dirKey = N.Core.facade.gableGlazing(p).length;
+      p.exterior.gableGlass = {}; const g0 = N.Core.facade.gableGlazing(p)[0]; const d0 = g0 ? (Math.abs(g0.o[0]) > Math.abs(g0.o[1]) ? (g0.o[0] > 0 ? 'E' : 'W') : (g0.o[1] > 0 ? 'S' : 'N')) : 'N';
+      p.exterior.gableGlass = {}; p.exterior.gableGlass[d0 + '@' + g0.roof] = 1; p._rev++; const one = N.Core.facade.gableGlazing(p).length;
+      p.exterior.gableGlass = {}; p.exterior.gableGlass[d0] = 1; p._rev++; const side = N.Core.facade.gableGlazing(p).length; return { all: all.length, one, side }; }, H);
+    R.chk(n.all >= 2 && n.one === 1 && n.side >= n.one, `frontonų stiklinimas pagal frontoną: visi ${n.all}, vienas ${n.one}, pagal šalį ${n.side}`, 'X'); }
   const e = A.log.err.filter((x) => !/favicon/.test(x)); R.chk(!e.length, 'be konsolės klaidų' + (e.length ? ': ' + e[0].slice(0, 160) : ''), 'X');
   R.summary(); await A.close();
 })();
