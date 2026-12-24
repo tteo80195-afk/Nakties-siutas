@@ -874,6 +874,8 @@ K (2026-12-23, papildymas): PAR-11 galutinis valymas perkeltas į etapą „paru
 | 2026-12-23 | X (KRITIKA 21:55 K16): lietvamzdžių taškai stumiami ≥ 15 cm nuo langų / durų kraštų (core/facade.js clearPipesFromOpenings) – keičiasi lietaus nuotekų / įlajų atstumai (landscape DET-LIE-02 ±1,3 m) | su-garazu-180, dviaukstis-terasa, skandinaviskas-120, dviaukstis-180 | landscape DET-LIE-02 ±0,1…1,3 m | ±0,00…0,01 % |
 
 
+### 2026-12-24 INTERJERAS (kritika S43 / K28): `pusantro-160`
+total 338 137,20 → 338 121,73 (−0,00 %): ELE-43 13 → 11 (rozečių taškų skaičius pagal pristumtus prie sienos baldus). Regeneruota `--only=pusantro-160`.
 Papildymas (2026-12-24, SV – kaina Paprasta ↔ Statybininkams): kiemo detalių sąmata nebepriklauso nuo 3D (anksčiau takų šviestuvai, bortai, vejos kraštai, vazonai priklausė nuo išmatuoto 3D `p._detailStats` – kaina keitėsi perjungus versiją). Dabar – deterministiniai kiekiai iš geometrijos (`core/site.js detStats`, ±~25 % nuo 3D); auksiniai vaizdai gauna LAP-01 / DNG-05 / DET-BOR-01 / DET-VAZ-01 / DNG-04 eilutes (+~2–3 tūkst. € šablonui).
 ## K: virtuvės priešsienis šablonuose + plieninių sijų aptaisymas (2026-12-23/24)
 

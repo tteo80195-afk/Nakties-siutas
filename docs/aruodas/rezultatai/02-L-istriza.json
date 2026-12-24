@@ -2,7 +2,7 @@
  "id": "02-L-istriza",
  "name": "L formos vienaaukštis su 45° nupjautu vidiniu kampu ir terasa kampe",
  "type": "L planas su įstrižomis sienomis",
- "clicks": 119,
+ "clicks": 127,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -47,82 +47,90 @@
   "41. Durų tipas: ext-classic",
   "42. Savas plotis, cm = 100",
   "43. Durys o2 sienoje",
-  "44. Durų tipas: int-flat",
+  "44. Durų tipas: ext-glass",
   "45. Savas plotis, cm = 90",
   "46. Durys o3 sienoje",
-  "47. Durys o4 sienoje",
-  "48. Savas plotis, cm = 80",
-  "49. Durys o5 sienoje",
-  "50. Durys o6 sienoje",
-  "51. Durys o7 sienoje",
-  "52. Durys o8 sienoje",
-  "53. Savas plotis, cm = 70",
-  "54. Durys o9 sienoje",
-  "55. Durys o10 sienoje",
-  "56. Įrankis: window",
-  "57. Lango tipas (ruošinys): triple",
-  "58. Savas plotis, cm = 240",
-  "59. Savas aukštis, cm = 150",
-  "60. Sava palangė, cm = 85",
-  "61. Langas o11 sienoje",
-  "62. Lango tipas (ruošinys): hst",
-  "63. Savas plotis, cm = 300",
-  "64. Savas aukštis, cm = 230",
-  "65. Sava palangė, cm = 0",
+  "47. Durų tipas: int-flat",
+  "48. Durys o4 sienoje",
+  "49. Durų tipas: opening",
+  "50. Savas plotis, cm = 150",
+  "51. Durys o5 sienoje",
+  "52. Durų tipas: int-flat",
+  "53. Savas plotis, cm = 80",
+  "54. Durys o6 sienoje",
+  "55. Durys o7 sienoje",
+  "56. Durys o8 sienoje",
+  "57. Durys o9 sienoje",
+  "58. Savas plotis, cm = 70",
+  "59. Durys o10 sienoje",
+  "60. Durys o11 sienoje",
+  "61. Įrankis: window",
+  "62. Lango tipas (ruošinys): triple",
+  "63. Savas plotis, cm = 240",
+  "64. Savas aukštis, cm = 150",
+  "65. Sava palangė, cm = 85",
   "66. Langas o12 sienoje",
-  "67. Lango tipas (ruošinys): triple",
-  "68. Savas plotis, cm = 240",
-  "69. Savas aukštis, cm = 150",
-  "70. Sava palangė, cm = 85",
+  "67. Lango tipas (ruošinys): hst",
+  "68. Savas plotis, cm = 300",
+  "69. Savas aukštis, cm = 230",
+  "70. Sava palangė, cm = 0",
   "71. Langas o13 sienoje",
-  "72. Lango tipas (ruošinys): double",
-  "73. Savas plotis, cm = 150",
+  "72. Lango tipas (ruošinys): triple",
+  "73. Savas plotis, cm = 240",
   "74. Savas aukštis, cm = 150",
   "75. Sava palangė, cm = 85",
   "76. Langas o14 sienoje",
-  "77. Langas o15 sienoje",
-  "78. Lango tipas (ruošinys): single",
-  "79. Savas plotis, cm = 60",
-  "80. Savas aukštis, cm = 90",
-  "81. Sava palangė, cm = 140",
+  "77. Lango tipas (ruošinys): double",
+  "78. Savas plotis, cm = 150",
+  "79. Savas aukštis, cm = 150",
+  "80. Sava palangė, cm = 85",
+  "81. Langas o15 sienoje",
   "82. Langas o16 sienoje",
-  "83. Lango tipas (ruošinys): double",
-  "84. Savas plotis, cm = 150",
-  "85. Savas aukštis, cm = 150",
-  "86. Sava palangė, cm = 85",
+  "83. Lango tipas (ruošinys): single",
+  "84. Savas plotis, cm = 60",
+  "85. Savas aukštis, cm = 90",
+  "86. Sava palangė, cm = 140",
   "87. Langas o17 sienoje",
-  "88. Lango tipas (ruošinys): single",
-  "89. Savas plotis, cm = 90",
-  "90. Savas aukštis, cm = 140",
-  "91. Sava palangė, cm = 90",
+  "88. Lango tipas (ruošinys): double",
+  "89. Savas plotis, cm = 150",
+  "90. Savas aukštis, cm = 150",
+  "91. Sava palangė, cm = 85",
   "92. Langas o18 sienoje",
-  "93. Esc",
-  "94. Zona: Aplinka",
-  "95. Įrankis: Laisva zona",
-  "96. „Terasa kampe“ viršūnė 1",
-  "97. „Terasa kampe“ viršūnė 2",
-  "98. „Terasa kampe“ viršūnė 3",
-  "99. „Terasa kampe“ viršūnė 4",
-  "100. „Terasa kampe“ viršūnė 5",
-  "101. „Terasa kampe“ viršūnė 6",
-  "102. Enter – užbaigti zoną",
-  "103. Esc",
-  "104. Zona: Planas",
-  "105. Zona: Išorė",
-  "106. Skirtukas: Stogas",
-  "107. Karnizas, cm = 60",
-  "108. Kraigo kryptis: across",
-  "109. Pridėti atskirą stogą",
-  "110. Pažymėti patalpą dialoge",
-  "111. Pažymėti patalpą dialoge",
-  "112. Pažymėti patalpą dialoge",
-  "113. Pažymėti patalpą dialoge",
-  "114. Pažymėti patalpą dialoge",
-  "115. Atskiro stogo tipas: gable",
-  "116. Sukurti atskirą stogą",
-  "117. Atskiro stogo nuolydis = 35",
-  "118. Atskiro stogo karnizas = 60",
-  "119. Zona: Planas"
+  "93. Lango tipas (ruošinys): single",
+  "94. Savas plotis, cm = 90",
+  "95. Savas aukštis, cm = 140",
+  "96. Sava palangė, cm = 90",
+  "97. Langas o19 sienoje",
+  "98. Esc",
+  "99. Zona: Aplinka",
+  "100. Įrankis: Laisva zona",
+  "101. „Terasa kampe“ viršūnė 1",
+  "102. „Terasa kampe“ viršūnė 2",
+  "103. „Terasa kampe“ viršūnė 3",
+  "104. „Terasa kampe“ viršūnė 4",
+  "105. „Terasa kampe“ viršūnė 5",
+  "106. „Terasa kampe“ viršūnė 6",
+  "107. Enter – užbaigti zoną",
+  "108. Esc",
+  "109. Zona: Planas",
+  "110. Zona: Išorė",
+  "111. Skirtukas: Stogas",
+  "112. Karnizas, cm = 60",
+  "113. Kraigo kryptis: across",
+  "114. Pridėti atskirą stogą",
+  "115. Pažymėti patalpą dialoge",
+  "116. Pažymėti patalpą dialoge",
+  "117. Pažymėti patalpą dialoge",
+  "118. Pažymėti patalpą dialoge",
+  "119. Pažymėti patalpą dialoge",
+  "120. Atskiro stogo tipas: gable",
+  "121. Sukurti atskirą stogą",
+  "122. Atskiro stogo nuolydis = 35",
+  "123. Atskiro stogo karnizas = 60",
+  "124. Kraigo kryptis (po atskirų stogų): along",
+  "125. Kraigo kryptis (po atskirų stogų): across",
+  "126. Kraigo kryptis (po atskirų stogų): auto",
+  "127. Zona: Planas"
  ],
  "items": [
   {
@@ -241,9 +249,10 @@
     600
    ],
    "devCm": 2,
-   "want": "int-flat 90×210/0",
-   "got": "int-flat 90×210/0",
-   "typeOk": true
+   "want": "ext-glass 90×210/0",
+   "got": "ext-glass 90×210/0",
+   "typeOk": true,
+   "note": "iš prieškambario į kampo nišą (lauką)"
   },
   {
    "kind": "door",
@@ -263,13 +272,14 @@
    "id": "o5",
    "status": "ok",
    "at": [
-    1000,
-    800
+    700,
+    225
    ],
-   "devCm": 2,
-   "want": "int-flat 80×210/0",
-   "got": "int-flat 80×210/0",
-   "typeOk": true
+   "devCm": 0,
+   "want": "opening 150×210/0",
+   "got": "opening 150×210/0",
+   "typeOk": true,
+   "note": "svetainė – virtuvė"
   },
   {
    "kind": "door",
@@ -277,7 +287,7 @@
    "status": "ok",
    "at": [
     1000,
-    1150
+    800
    ],
    "devCm": 2,
    "want": "int-flat 80×210/0",
@@ -290,7 +300,7 @@
    "status": "ok",
    "at": [
     1000,
-    1400
+    1150
    ],
    "devCm": 2,
    "want": "int-flat 80×210/0",
@@ -300,6 +310,19 @@
   {
    "kind": "door",
    "id": "o8",
+   "status": "ok",
+   "at": [
+    1000,
+    1400
+   ],
+   "devCm": 2,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o9",
    "status": "ok",
    "at": [
     925,
@@ -312,7 +335,7 @@
   },
   {
    "kind": "door",
-   "id": "o9",
+   "id": "o10",
    "status": "ok",
    "at": [
     625,
@@ -325,7 +348,7 @@
   },
   {
    "kind": "door",
-   "id": "o10",
+   "id": "o11",
    "status": "ok",
    "at": [
     775,
@@ -338,7 +361,7 @@
   },
   {
    "kind": "window",
-   "id": "o11",
+   "id": "o12",
    "status": "ok",
    "at": [
     350,
@@ -351,7 +374,7 @@
   },
   {
    "kind": "window",
-   "id": "o12",
+   "id": "o13",
    "status": "ok",
    "at": [
     0,
@@ -364,7 +387,7 @@
   },
   {
    "kind": "window",
-   "id": "o13",
+   "id": "o14",
    "status": "ok",
    "at": [
     1000,
@@ -377,7 +400,7 @@
   },
   {
    "kind": "window",
-   "id": "o14",
+   "id": "o15",
    "status": "ok",
    "at": [
     1300,
@@ -390,7 +413,7 @@
   },
   {
    "kind": "window",
-   "id": "o15",
+   "id": "o16",
    "status": "ok",
    "at": [
     1300,
@@ -403,7 +426,7 @@
   },
   {
    "kind": "window",
-   "id": "o16",
+   "id": "o17",
    "status": "ok",
    "at": [
     1300,
@@ -416,7 +439,7 @@
   },
   {
    "kind": "window",
-   "id": "o17",
+   "id": "o18",
    "status": "ok",
    "at": [
     1300,
@@ -429,7 +452,7 @@
   },
   {
    "kind": "window",
-   "id": "o18",
+   "id": "o19",
    "status": "ok",
    "at": [
     925,
@@ -453,9 +476,10 @@
   {
    "kind": "roof",
    "id": "main",
-   "status": "ok",
+   "status": "netikslu",
    "want": "gable 35° karnizas 60 kraigas x",
-   "got": "gable 35° karnizas 60 kraigas x"
+   "got": "gable 35° karnizas 60 kraigas kitas (po atskirų stogų)",
+   "why": "pagrindinio stogo kraigas po atskirų stogų pridėjimo – ne ta kryptimi; valdikliais „išilgai / skersai / automatiškai“ nepataisyta"
   },
   {
    "kind": "roof-part",
@@ -488,9 +512,11 @@
  },
  "scale": 0.2538888888888889,
  "exposed": [],
+ "exposedBefore": [],
+ "lowerNote": "",
  "project": {
   "rooms": 11,
-  "openings": 18,
+  "openings": 19,
   "items": 0,
   "levels": [
    {
@@ -527,20 +553,20 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "reljgdvp",
-  "r2": "r2cakxcb",
-  "r3": "rw6q6shn",
-  "r4": "r3xg66ze",
-  "r5": "ryavbavu",
-  "r6": "r85t1izb",
-  "r7": "rl29a4qx",
-  "r8": "rhvezgq5",
-  "r9": "rk0s0s4w",
-  "r10": "rfkchkr4",
-  "r11": "rnw0ry66"
+  "r1": "rxbllsyj",
+  "r2": "r21ghrfg",
+  "r3": "rgayu36z",
+  "r4": "r2pycuq2",
+  "r5": "rcb6podz",
+  "r6": "rx5efh4u",
+  "r7": "r8wjjq6c",
+  "r8": "rf7ex51y",
+  "r9": "rrh60pyi",
+  "r10": "reyg7yzj",
+  "r11": "rf0kkp8m"
  },
- "projectBytes": 6927,
- "sec": 234,
- "app": "985cd6db",
- "at": "2026-12-23T22:26Z"
+ "projectBytes": 7114,
+ "sec": 197,
+ "app": "f84c22db",
+ "at": "2026-12-24T00:23Z"
 }

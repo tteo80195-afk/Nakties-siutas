@@ -11671,6 +11671,17 @@ function isoMetal(color, o) {
     for (const q of pts) {
       if (mir.some((m) => (q.z || 30) >= m.z0 && (q.z || 30) <= m.z1 && N.G.inPoly([q.x, q.y], m.P))) continue;
       const a = (q.ang || 0) * Math.PI / 180, nx = Math.cos(a), ny = Math.sin(a), s = rzSnap(g, q, nx, ny);
+      // S45: taškas, patekęs ant lango stiklo / rėmo (pagal aukštį ir ilgį sienoje), pastumiamas į šoną nuo rėmo; po palange (z < palangė − 6) paliekamas
+      const tx0 = -ny, ty0 = nx;
+      for (let pass = 0; pass < 2; pass++) for (const o of p.openings) {
+        if (o.kind !== 'window' || (o.level || 0) !== li) continue;
+        const zq = q.z || 30, sill = o.sill || 0;
+        if (zq < sill - 6 || zq > sill + (o.h || 120) + 6) continue;
+        const dx = s.x - o.x, dy = s.y - o.y, along = dx * tx0 + dy * ty0, off = dx * nx + dy * ny;
+        if (Math.abs(off) > 30 || Math.abs(along) > o.w / 2 + 6) continue;
+        const sg = along >= 0 ? 1 : -1, need = o.w / 2 + 12 - Math.abs(along);
+        s.x += tx0 * sg * need; s.y += ty0 * sg * need;
+      }
       const n = q.t === 'switch2' ? 2 : q.t === 'socket' ? Math.max(1, Math.min(3, q.n || 1)) : 1, kind = q.t === 'socket' ? 'socket' : 'switch', tx = -ny, ty = nx; // tx, ty – išilgai sienos
       for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 8.2; list[kind].push({ x: s.x + tx * o + nx * 0.05, y: s.y + ty * o + ny * 0.05, z: q.z || 30, a }); }
     }
@@ -16863,14 +16874,16 @@ void main() {
 }`;
   const AE_VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
   const AE_KEY = { med: 0.21, high: 0.21 }; // vidutinis log šviesumas × ekspozicija: balta siena dieną ≈ RGB 215–230 (kritika 2125 S7)
+  // vartai / kadrų skriptai (automatizuota naršyklė) – be adaptacijos (kadrai deterministiniai, bisekcija: vartai 32, S8); įjungti – N.GV.ae = true
+  const aeOn = () => { const v = (N.GV || {}).ae; return v === true || (v !== false && !(typeof navigator !== 'undefined' && navigator.webdriver)); };
   P._gvAeK = function () {
     const g = this._gv, a = g && g.ae;
-    if (!a || (N.GV || {}).ae === false || this._gvNoAe) return 1;
+    if (!a || !aeOn() || this._gvNoAe) return 1;
     return a.k || 1;
   };
   P._gvAeMeasure = function () {
     const g = this._gv, r = this.renderer, pp = this._pp;
-    if (!g || !pp || !pp.rt || (N.GV || {}).ae === false || this._gvNoAe) return;
+    if (!g || !pp || !pp.rt || !aeOn() || this._gvNoAe) return;
     const gl = r.getContext(), a = g.ae || (g.ae = { k: 1, tgt: 1, t: 0 });
     const now = performance.now(), dt = Math.min(0.25, (now - (a.t || now)) / 1000); a.t = now;
     const on = g.k > 0.5 && !!AE_KEY[this.gfxLevel] && typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;

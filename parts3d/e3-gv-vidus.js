@@ -329,14 +329,16 @@ void main() {
 }`;
   const AE_VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
   const AE_KEY = { med: 0.21, high: 0.21 }; // vidutinis log šviesumas × ekspozicija: balta siena dieną ≈ RGB 215–230 (kritika 2125 S7)
+  // vartai / kadrų skriptai (automatizuota naršyklė) – be adaptacijos (kadrai deterministiniai, bisekcija: vartai 32, S8); įjungti – N.GV.ae = true
+  const aeOn = () => { const v = (N.GV || {}).ae; return v === true || (v !== false && !(typeof navigator !== 'undefined' && navigator.webdriver)); };
   P._gvAeK = function () {
     const g = this._gv, a = g && g.ae;
-    if (!a || (N.GV || {}).ae === false || this._gvNoAe) return 1;
+    if (!a || !aeOn() || this._gvNoAe) return 1;
     return a.k || 1;
   };
   P._gvAeMeasure = function () {
     const g = this._gv, r = this.renderer, pp = this._pp;
-    if (!g || !pp || !pp.rt || (N.GV || {}).ae === false || this._gvNoAe) return;
+    if (!g || !pp || !pp.rt || !aeOn() || this._gvNoAe) return;
     const gl = r.getContext(), a = g.ae || (g.ae = { k: 1, tgt: 1, t: 0 });
     const now = performance.now(), dt = Math.min(0.25, (now - (a.t || now)) / 1000); a.t = now;
     const on = g.k > 0.5 && !!AE_KEY[this.gfxLevel] && typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;

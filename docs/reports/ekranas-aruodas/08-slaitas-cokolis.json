@@ -408,22 +408,29 @@
   {
    "kind": "window",
    "id": "o22",
-   "status": "neimanoma",
+   "status": "ok",
    "at": [
     0,
     700
    ],
-   "why": "anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis, rūsio išėjimo kiem"
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true,
+   "note": "šoninis langas, žemė čia −200"
   },
   {
    "kind": "window",
    "id": "o23",
-   "status": "neimanoma",
+   "status": "ok",
    "at": [
     1300,
     700
    ],
-   "why": "anga nepadėta: Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis, rūsio išėjimo kiem"
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true
   },
   {
    "kind": "window",
@@ -598,7 +605,7 @@
  },
  "project": {
   "rooms": 14,
-  "openings": 21,
+  "openings": 23,
   "items": 3,
   "roofs": 0,
   "roof": {
@@ -611,22 +618,22 @@
   "apsaugos": []
  },
  "idMap": {
-  "r8": "rmobdqzo",
-  "r9": "rw3962it",
-  "r10": "rmaoh43p",
-  "r11": "rsqi3gjf",
-  "r12": "rti0syef",
-  "r13": "rd59e5t0",
-  "r14": "rkydk24c",
-  "r1": "rh0yei92",
-  "r2": "r01f10aj",
-  "r3": "rd4soysi",
-  "r4": "ral097d2",
-  "r5": "r92xt52c",
-  "r6": "rqhrx9df",
-  "r7": "row9fm4y"
+  "r8": "r30jrl4d",
+  "r9": "rr8fqj1g",
+  "r10": "rozfxk9r",
+  "r11": "rhz4bdhf",
+  "r12": "r0sshozm",
+  "r13": "r6ceqk38",
+  "r14": "r01vrs28",
+  "r1": "rmxbguc9",
+  "r2": "rtcvt761",
+  "r3": "rbqwzbk4",
+  "r4": "r1qf5vzz",
+  "r5": "r05rxg3z",
+  "r6": "r4gcb9ek",
+  "r7": "rw0c7hcx"
  },
- "sec": 123,
- "app": "d664a24f",
- "at": "2026-12-23T22:47Z"
+ "sec": 118,
+ "app": "aabbbf0d",
+ "at": "2026-12-23T23:36Z"
 }
