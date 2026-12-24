@@ -2,7 +2,7 @@
  "id": "11-T-erkeris-balkonas",
  "name": "T formos dviaukštis: trapecinis erkeris per abu aukštus, balkonas ant kolonų virš įėjimo",
  "type": "T planas su erkeriu ir balkonu",
- "clicks": 125,
+ "clicks": 124,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -111,24 +111,23 @@
   "105. Stogo tipas: hip",
   "106. Nuolydis, ° = 30",
   "107. Karnizas, cm = 60",
-  "108. Kraigo kryptis: across",
-  "109. Pridėti atskirą stogą",
+  "108. Pridėti atskirą stogą",
+  "109. Pažymėti patalpą dialoge",
   "110. Pažymėti patalpą dialoge",
-  "111. Pažymėti patalpą dialoge",
-  "112. Atskiro stogo tipas: hip",
-  "113. Sukurti atskirą stogą",
-  "114. Atskiro stogo nuolydis = 30",
-  "115. Atskiro stogo karnizas = 60",
-  "116. Dukart spustelėti stogą 3D vaizde (pažymėti)",
-  "117. Priestato variantas: ant-stulpu",
-  "118. Išskleisti „Tikslūs matmenys ir vieta“",
-  "119. Vieta plane x, cm = 400",
-  "120. Vieta plane y, cm = 305",
-  "121. Aukštas (0 – 1 a.) = 1",
-  "122. Plotis, cm = 400",
-  "123. Gylis, cm = 150",
-  "124. balcony: Pridėti",
-  "125. Zona: Planas"
+  "111. Atskiro stogo tipas: hip",
+  "112. Sukurti atskirą stogą",
+  "113. Atskiro stogo nuolydis = 30",
+  "114. Atskiro stogo karnizas = 60",
+  "115. Dukart spustelėti stogą 3D vaizde (pažymėti)",
+  "116. Priestato variantas: ant-stulpu",
+  "117. Išskleisti „Tikslūs matmenys ir vieta“",
+  "118. Vieta plane x, cm = 400",
+  "119. Vieta plane y, cm = 305",
+  "120. Aukštas (0 – 1 a.) = 1",
+  "121. Plotis, cm = 400",
+  "122. Gylis, cm = 150",
+  "123. balcony: Pridėti",
+  "124. Zona: Planas"
  ],
  "items": [
   {
@@ -618,7 +617,6 @@
    "type": "hip",
    "pitch": 30,
    "overhang": 60,
-   "ridge": "across",
    "exposed": "flat"
   },
   "roofParts": [
@@ -635,19 +633,19 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rewnmiwb",
-  "r2": "r0v07ezh",
-  "r3": "r8wecpd7",
-  "r4": "r9iqe881",
-  "r5": "rnkgbqxm",
-  "r6": "roulgnk1",
-  "r7": "rgz8bwzs",
-  "r8": "rup9e8yn",
-  "r9": "rkkta3m4",
-  "r10": "rnmwpjgr",
-  "r11": "r8o9xs86"
+  "r1": "r6c22tqm",
+  "r2": "rdkmiqek",
+  "r3": "rjdkwxdi",
+  "r4": "r700993o",
+  "r5": "rj7qxzc4",
+  "r6": "rd9hhx3v",
+  "r7": "rcsm1i2f",
+  "r8": "rf81hmeq",
+  "r9": "rs9fduk1",
+  "r10": "r63gqy49",
+  "r11": "rszigijh"
  },
- "sec": 89,
- "app": "d664a24f",
- "at": "2026-12-23T22:52Z"
+ "sec": 88,
+ "app": "aabbbf0d",
+ "at": "2026-12-23T23:40Z"
 }
