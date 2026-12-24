@@ -518,5 +518,57 @@
    "roofParts": 1,
    "features": 4
   }
+ },
+ {
+  "id": "41-kubas-slaite",
+  "name": "Kubas šlaite: 12 × 10 m baltas tūris kybo virš stiklinio cokolinio aukšto, įėjimas iš viršaus",
+  "type": "kubas šlaite",
+  "count": {
+   "levels": 2,
+   "rooms": 13,
+   "openings": 24,
+   "stairs": 1,
+   "roofParts": 1,
+   "features": 3
+  }
+ },
+ {
+  "id": "42-pakopines-terasos",
+  "name": "Trijų aukštų modernus namas: kiekvienas aukštas atsitraukia iš pietų ir vakarų, dvi L formos stogo terasos",
+  "type": "pakopinis su terasomis",
+  "count": {
+   "levels": 3,
+   "rooms": 19,
+   "openings": 36,
+   "stairs": 2,
+   "roofParts": 1,
+   "features": 2
+  }
+ },
+ {
+  "id": "43-du-barnhouse",
+  "name": "Du barnhouse tūriai 7 × 16 ir 7 × 12 m be karnizų, sujungti plokščia stikline jungtimi",
+  "type": "du barnhouse",
+  "count": {
+   "levels": 1,
+   "rooms": 11,
+   "openings": 23,
+   "stairs": 0,
+   "roofParts": 3,
+   "features": 4
+  }
+ },
+ {
+  "id": "44-vila-bokstelis",
+  "name": "Vila 11 × 10 m su trijų aukštų aštuonkampiu bokšteliu ir L formos vieno aukšto priestatu",
+  "type": "vila su bokšteliu",
+  "count": {
+   "levels": 3,
+   "rooms": 20,
+   "openings": 45,
+   "stairs": 2,
+   "roofParts": 4,
+   "features": 3
+  }
  }
 ]

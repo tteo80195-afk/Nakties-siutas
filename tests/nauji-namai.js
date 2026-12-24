@@ -117,6 +117,82 @@ house('40-perstumti-kubai', 'Du perstumti kubai: viršutinis 14 × 9 m tiltas vi
   a.feat('passage', { level: 0, x: 1200, y: 300, w: 600, len: 900, h: 300 }); a.feat('cantilever', { level: 1, side: 'north', depth: 150, len: 1400 }); a.feat('cantilever', { level: 1, side: 'south', depth: 150, len: 400 });
   a.feat('roof-terrace', { over: ['Svetainė'], area: 42, railing: 'stiklas' });
 });
+
+/* 41 – KUBAS ŠLAITE SU STIKLINIU COKOLINIU AUKŠTU */
+house('41-kubas-slaite', 'Kubas šlaite: 12 × 10 m baltas tūris kybo virš stiklinio cokolinio aukšto, įėjimas iš viršaus', 'kubas šlaite',
+  ['šlaitas 2,9 m', 'cokolinis aukštas mažesnis už viršutinį iš visų pusių', 'konsolė 2 m į pietus virš cokolinio stiklo', 'įėjimas viršutiniame lygyje', 'L formos cokolio holas'], (a) => {
+  a.level(-1, 260, 35); a.level(0, 290, 30); a.site({ w: 3500, d: 4500, slope: { dz: 290, dir: 'south', note: 'žemė prie šiaurinės sienos ±0,00, prie pietinės −290' } });
+  a.room(-1, 'corridor', 'Cokolio holas', [[800, 100], [1100, 100], [1100, 450], [600, 450], [600, 350], [800, 350]]); a.room(-1, 'bath', 'Dušas', [600, 100, 200, 250]); a.room(-1, 'sauna', 'Pirtis', [400, 100, 200, 350]); a.room(-1, 'tech', 'Katilinė', [100, 100, 300, 350]);
+  a.room(-1, 'gym', 'Poilsio kambarys', [100, 450, 700, 350]); a.room(-1, 'bedroom', 'Svečių kambarys', [800, 450, 300, 350]);
+  a.room(0, 'living', 'Svetainė', [0, 450, 700, 550]); a.room(0, 'kitchen', 'Virtuvė', [700, 450, 500, 550]); a.room(0, 'bedroom', 'Miegamasis', [0, 0, 400, 450]); a.room(0, 'bath', 'Vonia', [400, 0, 200, 450]);
+  a.room(0, 'wc', 'WC', [600, 0, 200, 200]); a.room(0, 'wardrobe', 'Drabužinė', [600, 200, 200, 250]); a.room(0, 'hall', 'Holas', [800, 0, 400, 450]);
+  a.stairs(-1, 'stairs-u-winder', 990, 225, 0, 200, 230);
+  a.door(-1, 700, 350, 70, 'int-flat'); a.door(-1, 600, 225, 70, 'int-glass'); a.door(-1, 250, 450, 80, 'int-flat'); a.door(-1, 700, 450, 80, 'int-flat'); a.door(-1, 950, 450, 80, 'int-flat'); a.door(-1, 670, 800, 200, 'ext-glass', { note: 'išėjimas į kiemą' });
+  a.door(0, 1000, 0, 110, 'ext-alu-side', { note: 'įėjimas iš gatvės viršuje' }); a.door(0, 200, 450, 80, 'int-hidden'); a.door(0, 500, 450, 70, 'int-hidden'); a.door(0, 800, 100, 70, 'int-flat'); a.door(0, 800, 325, 70, 'int-flat'); a.door(0, 950, 450, 120, 'opening'); a.door(0, 700, 725, 200, 'opening');
+  a.win(-1, 320, 800, 400, 240, 0, 'vitrina'); a.win(-1, 950, 800, 240, 240, 0, 'vitrina');
+  a.win(0, 350, 1000, 600, 250, 0, 'vitrina'); a.win(0, 950, 1000, 400, 250, 0, 'vitrina'); a.win(0, 0, 725, 400, 250, 0, 'vitrina'); a.win(0, 1200, 725, 400, 250, 0, 'vitrina'); a.win(0, 0, 225, 240, 250, 0, 'vitrina'); a.win(0, 200, 0, 150, 150, 85, 'double'); a.win(0, 500, 0, 60, 90, 150, 'single'); a.win(0, 700, 0, 60, 60, 180, 'single'); a.win(0, 1200, 225, 60, 200, 50, 'narrow');
+  a.roof({ type: 'flat', overhang: 0, parapet: 50 });
+  a.feat('cantilever', { level: 0, side: 'south', depth: 200, len: 1200 }); a.feat('walkout-basement', { openSide: 'south', buriedSide: 'north', buriedDepth: 260 }); a.feat('no-windows-below-grade', { level: -1, walls: ['north'] });
+});
+
+/* 42 – TRYS AUKŠTAI PAKOPINĖMIS TERASOMIS (atsitraukia iš dviejų pusių) */
+house('42-pakopines-terasos', 'Trijų aukštų modernus namas: kiekvienas aukštas atsitraukia iš pietų ir vakarų, dvi L formos stogo terasos', 'pakopinis su terasomis',
+  ['kiekvienas aukštas mažesnis iš dviejų pusių', 'dvi L formos terasos skirtinguose lygiuose', 'kampinis langas', 'laiptai per tris lygius', 'L formos miegamasis'], (a) => {
+  a.level(0, 300, 35); a.level(1, 280, 35); a.level(2, 280, 30); a.site({ w: 4000, d: 4500 });
+  a.room(0, 'hall', 'Holas', [1150, 0, 250, 500]); a.room(0, 'living', 'Svetainė', [0, 500, 900, 600]); a.room(0, 'kitchen', 'Virtuvė', [900, 500, 500, 600]); a.room(0, 'bedroom', 'Miegamasis', [0, 0, 450, 500]); a.room(0, 'bath', 'Vonia', [450, 0, 250, 500]); a.room(0, 'office', 'Kabinetas', [700, 0, 450, 350]); a.room(0, 'corridor', 'Koridorius', [700, 350, 450, 150]);
+  a.room(1, 'hall', 'Holas 2 a.', [1150, 0, 250, 380]); a.room(1, 'corridor', 'Koridorius 2 a.', [550, 380, 850, 130]); a.room(1, 'kids', 'Vaikų kambarys 1', [300, 0, 350, 380]); a.room(1, 'bath', 'Vonia 2', [650, 0, 200, 380]); a.room(1, 'kids', 'Vaikų kambarys 2', [850, 0, 300, 380]);
+  a.room(1, 'bedroom', 'Tėvų miegamasis', [[300, 380], [550, 380], [550, 510], [750, 510], [750, 800], [300, 800]]); a.room(1, 'bath', 'Vonia 3', [750, 510, 200, 290]); a.room(1, 'bedroom', 'Miegamasis 2', [950, 510, 450, 290]);
+  a.room(2, 'hall', 'Holas 3 a.', [1150, 0, 250, 500]); a.room(2, 'living', 'Studija', [600, 0, 550, 500]);
+  a.room(1, 'terrace', 'Terasa 2 a.', [[0, 0], [300, 0], [300, 800], [1400, 800], [1400, 1100], [0, 1100]], { outdoor: true, onRoof: true, parapet: 110 }); a.room(2, 'terrace', 'Terasa 3 a.', [[300, 0], [600, 0], [600, 500], [1400, 500], [1400, 800], [300, 800]], { outdoor: true, onRoof: true, parapet: 110 });
+  a.stairs(0, 'stairs-u-winder', 1275, 135, 0, 200, 230); a.stairs(1, 'stairs-u-winder', 1275, 135, 0, 200, 230);
+  a.door(0, 1400, 375, 100, 'ext-pivot'); a.door(0, 1150, 425, 90, 'opening'); a.door(0, 900, 350, 80, 'int-flat'); a.door(0, 700, 425, 80, 'int-flat'); a.door(0, 800, 500, 120, 'opening'); a.door(0, 1275, 500, 120, 'opening'); a.door(0, 225, 500, 80, 'int-flat'); a.door(0, 900, 800, 250, 'opening');
+  a.door(1, 600, 380, 70, 'int-flat'); a.door(1, 750, 380, 80, 'int-flat'); a.door(1, 1000, 380, 80, 'int-flat'); a.door(1, 1275, 380, 120, 'opening'); a.door(1, 550, 445, 80, 'int-flat'); a.door(1, 850, 510, 80, 'int-flat'); a.door(1, 1150, 510, 80, 'int-flat'); a.door(1, 525, 800, 200, 'ext-glass'); a.door(1, 1175, 800, 200, 'ext-glass');
+  a.door(2, 1150, 375, 90, 'opening'); a.door(2, 800, 500, 200, 'ext-glass');
+  a.win(0, 600, 1100, 400, 260, 0, 'vitrina'); a.win(0, 1150, 1100, 400, 260, 0, 'vitrina'); a.win(0, 0, 250, 240, 260, 0, 'vitrina'); a.win(0, 225, 0, 150, 150, 85, 'double'); a.win(0, 575, 0, 60, 90, 150, 'single'); a.win(0, 925, 0, 240, 150, 85, 'triple'); a.win(0, 1400, 800, 240, 150, 85, 'triple');
+  a.win(1, 300, 590, 300, 240, 0, 'vitrina'); a.win(1, 300, 190, 240, 240, 0, 'vitrina'); a.win(1, 750, 0, 60, 90, 150, 'single'); a.win(1, 1000, 0, 150, 150, 85, 'double'); a.win(1, 850, 800, 60, 90, 150, 'single'); a.win(1, 1400, 655, 150, 150, 85, 'double'); a.win(1, 1400, 440, 60, 90, 120, 'single');
+  a.win(2, 600, 250, 400, 240, 0, 'vitrina'); a.win(2, 875, 0, 240, 150, 85, 'triple'); a.win(2, 1275, 500, 120, 240, 0, 'tall');
+  a.roof({ type: 'flat', overhang: 0, parapet: 45 });
+  a.feat('corner-window', { level: 0, corner: [0, 1100], legs: [350, 350] }); a.feat('roof-terrace', { over: ['1 aukštas', '2 aukštas'], area: 114, railing: 'stiklas' });
+});
+
+/* 43 – DU BARNHOUSE SU STIKLINE JUNGTIMI */
+house('43-du-barnhouse', 'Du barnhouse tūriai 7 × 16 ir 7 × 12 m be karnizų, sujungti plokščia stikline jungtimi', 'du barnhouse',
+  ['du lygiagretūs 45° stogai be karnizų', 'plokščia stiklinė jungtis tarp jų', 'įstiklintas frontonas iki kraigo', 'stoglangiai', 'juodos falcuotos skardos stogas ir sienos'], (a) => {
+  a.level(0, 300, 30); a.site({ w: 4000, d: 4000 });
+  a.room(0, 'living', 'Svetainė', [0, 0, 700, 700]); a.room(0, 'kitchen', 'Virtuvė-valgomasis', [0, 700, 700, 500]); a.room(0, 'storage', 'Podėlis', [0, 1200, 250, 400]); a.room(0, 'tech', 'Techninė', [250, 1200, 200, 400]); a.room(0, 'bath', 'Svečių vonia', [450, 1200, 250, 400]);
+  a.room(0, 'hall', 'Stiklinė jungtis', [700, 750, 400, 300]);
+  a.room(0, 'corridor', 'Miegamųjų koridorius', [1100, 200, 150, 1200]); a.room(0, 'bedroom', 'Miegamasis 1', [1250, 200, 550, 350]); a.room(0, 'bath', 'Vonia', [1250, 550, 550, 200]); a.room(0, 'bedroom', 'Miegamasis 2', [1250, 750, 550, 325]); a.room(0, 'bedroom', 'Miegamasis 3', [1250, 1075, 550, 325]);
+  a.door(0, 900, 1050, 160, 'ext-glass', { note: 'pagrindinis įėjimas jungtyje' }); a.door(0, 700, 900, 150, 'opening'); a.door(0, 1100, 900, 120, 'opening'); a.door(0, 350, 700, 300, 'opening'); a.door(0, 125, 1200, 80, 'int-flat'); a.door(0, 350, 1200, 80, 'int-flat'); a.door(0, 575, 1200, 80, 'int-flat');
+  a.door(0, 1250, 375, 80, 'int-flat'); a.door(0, 1250, 650, 80, 'int-flat'); a.door(0, 1250, 910, 80, 'int-flat'); a.door(0, 1250, 1235, 80, 'int-flat');
+  a.win(0, 350, 0, 560, 270, 0, 'vitrina', { note: 'frontono vitrina' }); a.win(0, 0, 350, 400, 230, 0, 'vitrina'); a.win(0, 0, 950, 300, 230, 0, 'hst'); a.win(0, 700, 300, 150, 150, 85, 'double'); a.win(0, 575, 1600, 60, 90, 140, 'single'); a.win(0, 125, 1600, 60, 60, 150, 'single');
+  a.win(0, 900, 750, 360, 260, 0, 'vitrina'); a.win(0, 1175, 1400, 100, 230, 0, 'tall'); a.win(0, 1525, 200, 300, 230, 0, 'vitrina'); a.win(0, 1800, 650, 60, 90, 140, 'single'); a.win(0, 1800, 910, 150, 230, 0, 'tall'); a.win(0, 1525, 1400, 300, 230, 0, 'vitrina');
+  a.roof({ type: 'barn', pitch: 45, overhang: 0, ridge: 'y', cover: 'roof-seam-black' });
+  a.part({ rooms: ['Miegamųjų koridorius', 'Miegamasis 1', 'Vonia', 'Miegamasis 2', 'Miegamasis 3'], type: 'barn', pitch: 45, ridge: 'y' }); a.part({ rooms: ['Stiklinė jungtis'], type: 'flat', note: 'plokščias jungties stogas' });
+  a.feat('gable-glazing', { wall: 'north', triangle: true, w: 560, toRidge: true }); a.feat('roof-to-wall-cladding', { cover: 'roof-seam-black' });
+  a.feat('skylight', { level: 0, x: 150, y: 950, w: 78, h: 118, slope: 'west' }); a.feat('skylight', { level: 0, x: 550, y: 550, w: 78, h: 118, slope: 'east' });
+});
+
+/* 44 – VILA SU BOKŠTELIU IR L PRIESTATU */
+house('44-vila-bokstelis', 'Vila 11 × 10 m su trijų aukštų aštuonkampiu bokšteliu ir L formos vieno aukšto priestatu', 'vila su bokšteliu',
+  ['aštuonkampis bokštelis vienu aukštu aukštesnis už namą', 'pagrindinis stogas žemiau bokštelio viršaus', 'sraigtiniai laiptai bokštelyje', 'L formos priestatas su dviem statmenais kraigais', 'prieangis ir balkonas'], (a) => {
+  const oct = [[0, 709], [0, 891], [-129, 1020], [-311, 1020], [-440, 891], [-440, 709], [-311, 580], [-129, 580]];
+  a.level(0, 300, 30); a.level(1, 280, 30); a.level(2, 280, 30); a.site({ w: 4500, d: 4500 });
+  a.room(0, 'living', 'Svetainė', [0, 500, 600, 500]); a.room(0, 'dining', 'Valgomasis', [0, 0, 500, 500]); a.room(0, 'kitchen', 'Virtuvė', [500, 0, 600, 300]); a.room(0, 'wc', 'WC', [500, 300, 250, 200]); a.room(0, 'storage', 'Podėlis', [750, 300, 350, 200]); a.room(0, 'hall', 'Holas', [600, 500, 500, 500]);
+  a.room(0, 'office', 'Bokštelio kabinetas', oct); a.room(0, 'living', 'Studija', [1100, 550, 400, 450]); a.room(0, 'bedroom', 'Svečių kambarys', [1500, 550, 400, 450]); a.room(0, 'bath', 'Svečių vonia', [1500, 1000, 400, 250]); a.room(0, 'storage', 'Dirbtuvė', [1500, 1250, 400, 450]);
+  a.room(1, 'hall', 'Holas 2 a.', [700, 440, 400, 560]); a.room(1, 'corridor', 'Koridorius', [0, 440, 700, 120]); a.room(1, 'bedroom', 'Miegamasis 1', [0, 560, 450, 440]); a.room(1, 'bath', 'Vonia 1', [450, 560, 250, 440]); a.room(1, 'bedroom', 'Miegamasis 2', [0, 0, 400, 440]); a.room(1, 'bedroom', 'Miegamasis 3', [400, 0, 400, 440]); a.room(1, 'bath', 'Vonia 2', [800, 0, 300, 440]);
+  a.room(1, 'office', 'Bokštelio skaitykla', oct); a.room(2, 'room', 'Belvederis', oct);
+  a.stairs(0, 'stairs-u-winder', 985, 630, 0, 200, 230); a.stairs(1, 'stairs-spiral', -220, 800, 0, 170, 170, { note: 'į belvederį' });
+  a.door(0, 750, 1000, 110, 'ext-classic'); a.door(0, 600, 800, 150, 'opening'); a.door(0, 250, 500, 200, 'opening'); a.door(0, 500, 150, 90, 'int-panel'); a.door(0, 810, 500, 80, 'int-panel'); a.door(0, 675, 500, 70, 'int-panel'); a.door(0, 925, 300, 80, 'int-panel'); a.door(0, 0, 800, 120, 'opening');
+  a.door(0, 1100, 850, 90, 'int-panel'); a.door(0, 1500, 775, 80, 'int-panel'); a.door(0, 1700, 1000, 80, 'int-panel'); a.door(0, 1500, 1475, 90, 'ext-classic', { note: 'atskiras įėjimas į dirbtuvę' });
+  a.door(1, 700, 500, 80, 'opening'); a.door(1, 225, 560, 80, 'int-panel'); a.door(1, 575, 560, 80, 'int-panel'); a.door(1, 200, 440, 80, 'int-panel'); a.door(1, 550, 440, 80, 'int-panel'); a.door(1, 900, 440, 80, 'int-panel'); a.door(1, 0, 800, 120, 'opening'); a.door(1, 550, 0, 140, 'ext-glass', { note: 'į balkoną' });
+  [0, 1, 2].forEach((l) => [[-440, 800], [-220, 1020], [-220, 580]].forEach((q) => a.win(l, q[0], q[1], 90, 170, 70, 'single')));
+  a.win(0, 300, 1000, 150, 170, 70, 'double'); a.win(0, 250, 0, 150, 170, 70, 'double'); a.win(0, 0, 250, 150, 170, 70, 'double'); a.win(0, 800, 0, 150, 120, 100, 'double'); a.win(0, 625, 300, 0, 0, 0, 'single', { skip: true }); a.win(0, 1300, 1000, 240, 150, 85, 'triple'); a.win(0, 1300, 550, 150, 150, 85, 'double'); a.win(0, 1900, 775, 150, 150, 85, 'double'); a.win(0, 1900, 1125, 60, 90, 140, 'single'); a.win(0, 1700, 1700, 150, 150, 85, 'double');
+  a.win(1, 225, 1000, 150, 150, 85, 'double'); a.win(1, 575, 1000, 60, 90, 140, 'single'); a.win(1, 850, 1000, 150, 150, 85, 'double'); a.win(1, 200, 0, 150, 150, 85, 'double'); a.win(1, 0, 220, 150, 150, 85, 'double'); a.win(1, 950, 0, 60, 90, 140, 'single'); a.win(1, 1100, 800, 90, 150, 85, 'single');
+  a.roof({ type: 'hip', pitch: 40, overhang: 60 });
+  a.part({ rooms: ['Belvederis'], type: 'pyramid', pitch: 45, overhang: 40, note: 'bokštelio stogas aukščiau pagrindinio' });
+  a.part({ rooms: ['Studija', 'Svečių kambarys'], type: 'gable', pitch: 35, overhang: 40, ridge: 'x' }); a.part({ rooms: ['Svečių vonia', 'Dirbtuvė'], type: 'gable', pitch: 35, overhang: 40, ridge: 'y', note: 'statmenas sparnas' });
+  a.feat('porch', { level: 0, wall: 'south', x: 750, y: 1000, w: 300, depth: 200, columns: 2 }); a.feat('balcony', { level: 1, wall: 'north', x: 550, y: 0, w: 300, depth: 120 }); a.feat('round-tower', { cx: -220, cy: 800, r: 220, levels: [0, 1, 2] });
+});
 };
 
 new Function('require', '__dirname', 'define', 'saveIndex', src.slice(0, iA) + '\ndefine(house);\n' + tail)(require, TOOLS, define, saveIndex);
