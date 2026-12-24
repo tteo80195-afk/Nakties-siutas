@@ -3615,13 +3615,22 @@ vec3 NamasAgX( vec3 color ) {
         const opRooms = (op) => { const c = [w.a[0] + u[0] * (op.s0 + op.s1) / 2, w.a[1] + u[1] * (op.s0 + op.s1) / 2]; return [roomAt(rooms, [c[0] + n[0] * off, c[1] + n[1] * off]), roomAt(rooms, [c[0] - n[0] * off, c[1] - n[1] * off])]; };
         const gcut = N.Arch && N.Arch.garageDoorDrop ? ops.map((op) => { const rr = opRooms(op); return { s0: op.s0, s1: op.s1, d: N.Arch.garageDoorDrop(p, op.o, rr[0], rr[1]) }; }).filter((c) => c.d < 0) : [];
         const pS0 = -e0 + (e0 > 0 ? 0 : 0.5), pS1 = Lw + e1 - (e1 > 0 ? 0 : 0.5);
-        const pbox = (a0, a1, yTop, f0, f1) => { if (a1 - a0 > 0.5) batch.obox(pm, w.a, u, n, a0, a1, tLo, tHi, Math.min(yBot, yTop - 0.05), yTop, { pn: outSg > 0 ? pl : rawIn, nn: outSg < 0 ? pl : rawIn, end0: f0, end1: f1, bot: piles ? raw : null, top: yTop < -0.001 ? raw : undefined }); };
+        // K12 (20 pusrūsis): virš rūsio lango, siekiančio aukščiau cokolio apačios, cokolis prasideda nuo lango viršaus (langas nebeuždengtas)
+        if (hasBase) (p.openings || []).forEach((o) => {
+          if (!(o.level < 0) || o.kind !== 'window') return;
+          const top = M(zOf(p, o.level) + (o.sill || 0) + (o.h || 0)) + 0.02; if (!(top > yBot)) return;
+          const pr = G.proj(w.a, w.b, [o.x, o.y]); if (!pr || pr.d > t / 2 + 15) return;
+          const al = (o.x - w.a[0]) * u[0] + (o.y - w.a[1]) * u[1]; if (al < -o.w / 2 || al > Lw + o.w / 2) return;
+          gcut.push({ s0: Math.max(pS0, al - o.w / 2 - 2), s1: Math.min(pS1, al + o.w / 2 + 2), bot: Math.min(top, -0.06) });
+        });
+        gcut.sort((a, b) => a.s0 - b.s0);
+        const pbox = (a0, a1, yTop, f0, f1, yB) => { if (a1 - a0 > 0.5) batch.obox(pm, w.a, u, n, a0, a1, tLo, tHi, yB != null ? yB : Math.min(yBot, yTop - 0.05), yTop, { pn: outSg > 0 ? pl : rawIn, nn: outSg < 0 ? pl : rawIn, end0: f0, end1: f1, bot: piles ? raw : null, top: yTop < -0.001 ? raw : undefined }); };
         if (!gcut.length) batch.obox(pm, w.a, u, n, pS0, pS1, tLo, tHi, yBot, -0.0, { // X/G4: galas 0,5 cm į vidų – T sandūroje nesutampa su gretimos sienos cokolio plokštuma
           pn: outSg > 0 ? pl : rawIn, nn: outSg < 0 ? pl : rawIn, end0: e0 > 0 ? null : pl, end1: e1 > 0 ? null : pl, bot: piles ? raw : null, // kampe galas kitame cokolyje
         });
         else {
           let sA = pS0, first = true;
-          gcut.forEach((c) => { pbox(sA, c.s0, -0.0, first ? (e0 > 0 ? null : pl) : pl, pl); pbox(c.s0, c.s1, M(c.d), null, null); sA = c.s1; first = false; });
+          gcut.forEach((c) => { if (c.s0 < sA) return; pbox(sA, c.s0, -0.0, first ? (e0 > 0 ? null : pl) : pl, pl); if (c.bot != null) pbox(c.s0, c.s1, -0.0, pl, pl, c.bot); else pbox(c.s0, c.s1, M(c.d), null, null); sA = c.s1; first = false; });
           pbox(sA, pS1, -0.0, pl, e1 > 0 ? null : pl);
         }
         if (piles && !pileCtx) pileCtx = { pm }; // poliai – po ciklo, pagal N.Core.piles (S5)
