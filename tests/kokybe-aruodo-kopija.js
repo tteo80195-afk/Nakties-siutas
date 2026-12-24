@@ -487,6 +487,8 @@ async function build(pg, S) {
 (async () => {
   const t0 = Date.now();
   const { dir, specs } = loadSpecs();
+  /* taisyklė (savininkas 24 d.): nė vieno namo % nekrenta – lyginama su ankstesne ataskaita (docs/reports/aruodo-kopija.json) */
+  let PREV = {}; try { const pj = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'reports', 'aruodo-kopija.json'), 'utf8')); (pj.namai || []).forEach((h) => { PREV[h.id] = { pct: h.pctA != null ? h.pctA : h.pct, head: pj.head }; }); } catch (e) { PREV = {}; }
   if (!specs.length) { console.log('ARUODO-KOPIJA: specifikacijų nėra (docs/aruodas/namai/*.json)'); process.exit(1); }
   const srcName = process.env.ARUODAS_SRC || path.relative(ROOT, dir);
   console.log(`specifikacijos: ${srcName} (${specs.length})`);
@@ -524,6 +526,9 @@ async function build(pg, S) {
   fs.writeFileSync(path.join(ROOT, 'docs', 'reports', 'aruodo-kopija.md'), md + '\n');
   fs.writeFileSync(path.join(ROOT, 'docs', 'reports', 'aruodo-kopija.json'), JSON.stringify({ head, at: new Date().toISOString(), pct, pctA: pct, pctB, ...G, namai: out }, null, 1) + '\n');
   R.chk(pct >= 95, `(AR) Aruodo kopija: A ${pct.toFixed(1)} % (savininko taisyklė, ≥ 95 %), B ${pctB.toFixed(1)} % (griežtas); geri ${G.good}, blogi ${G.bad}, neįmanomi kambariai ${G.impRoom} × 100, kiti ${G.impOther}; namų ${out.length}`, 'P', out.map((x) => `${x.id} ${x.pct.toFixed(1)} %`).join(', '));
+  const drops = out.filter((x) => PREV[x.id] && x.pctA < PREV[x.id].pct - 0.5).map((x) => `${x.id} ${PREV[x.id].pct.toFixed(1)} → ${x.pctA.toFixed(1)} %`);
+  R.chk(!drops.length, `(AR-) nė vieno namo % nekrenta (lyginant su ${Object.values(PREV)[0] ? Object.values(PREV)[0].head : '–'}): nukrito ${drops.length}`, 'P', drops.slice(0, 8).join(' | '));
+  if (drops.length) { fs.appendFileSync(path.join(ROOT, 'docs', 'reports', 'aruodo-kopija.md'), `\n## Nukritę namai (taisyklė: nė vieno namo % nekrenta)\n\n${drops.map((d) => '- ' + d).join('\n')}\n`); }
   console.log(`${Math.round((Date.now() - t0) / 1000)} s`);
   R.summary();
 })().catch((e) => { console.log('KOKYBE-ARUODO-KOPIJA: KRENTA – matuoklis lūžo: ' + e.message); process.exit(1); });
