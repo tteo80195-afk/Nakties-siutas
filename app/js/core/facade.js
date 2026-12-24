@@ -1201,6 +1201,29 @@
       return out;
     });
   }
+  /** S22 (kritika 22:40): stiklinto frontono „langas“ – frontono daugiakampio dalis virš ~10 % aukščio, 10 cm nuo kraštų: [{roof, a:[x,y] (daugiakampio pirmas taškas), o (išorinė normalė), u, rect:[s0,s1,z0,z1], poly:[[s,z]…] (visas frontonas)}].
+      Naudoja 3D: frontono plokštuma šioje dalyje iškerpama (c-roof.js), aukšto siena irgi (b-build.js) – stiklas matomas ir iš vidaus. */
+  function gableGlazing(p) {
+    return cached(p, 'gableGlazing', () => {
+      const out = [];
+      if (!(p.exterior && p.exterior.gableGlass) || !N.RoofGeo) return out;
+      N.RoofGeo.model(p).roofs.forEach((r) => {
+        if (!r.pitched || !(r.type === 'gable' || r.type === 'barn' || r.type === 'hip')) return;
+        (r.walls || []).forEach((w) => {
+          const pts = w.pts; if (!pts || pts.length < 3) return;
+          const o = w.o, u = [-o[1], o[0]], A0 = pts[0], poly = pts.map((q) => [(q[0] - A0[0]) * u[0] + (q[1] - A0[1]) * u[1], q[2]]);
+          const zmin = Math.min(...poly.map((q) => q[1])), zmax = Math.max(...poly.map((q) => q[1])), H = zmax - zmin; if (H < 80) return;
+          const z0 = zmin + Math.max(30, 0.1 * H);
+          // frontono plotis ties z0 (susikirtimas su horizontale)
+          const xs = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; if ((a[1] - z0) * (b[1] - z0) <= 0 && a[1] !== b[1]) xs.push(a[0] + (b[0] - a[0]) * (z0 - a[1]) / (b[1] - a[1])); }
+          if (xs.length < 2) return;
+          const s0 = Math.min(...xs) + 10, s1 = Math.max(...xs) - 10; if (s1 - s0 < 60) return;
+          out.push({ roof: r.id, a: [A0[0], A0[1]], o: o.slice(), u, rect: [s0, s1, z0, zmax], poly });
+        });
+      });
+      return out;
+    });
+  }
   /** Stiklinti frontonai (p.exterior.gableGlass): stiklo plotas m² (frontono daugiakampis × 0,77 – stiklas be apvado), kaina LAN-10 × 1,6 (prielaida – tikslinama). */
   function gableGlassArea(p) {
     if (!(p.exterior && p.exterior.gableGlass) || !N.RoofGeo) return 0;
@@ -1496,7 +1519,7 @@
   C.facade = {
     PL_VIS, PL_BASE, PL_MAX, SILL_ADD, PIPE_MAX, COMPLEX, ACCENT_ON, ROLE_NAME, COVER_MAX,
     cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, outward, zones, gableList, entrance, placement, isClinker, isWood,
-    attach, extOpenings, trimLines, corniceOf, corniceLines, solarModel, equip, fableLines, garageRamps, rampLines, trimOf, gableWindows, cornerBoards, gableWinLines, cornerBoardLines, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
+    attach, extOpenings, trimLines, corniceOf, corniceLines, solarModel, equip, fableLines, garageRamps, rampLines, trimOf, gableWindows, gableGlazing, cornerBoards, gableWinLines, cornerBoardLines, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
     palette, applyPalette, paletteDelta, windowsU, massWindows, check, uLevel, uShares,
     variantGroups, variants, applyVariant, styleOptions, materialSummary, seams, SEAM_STYLES,
     RULES, rules, factsOf, comboPairs, comboFix, clashOf, snowGuards, hstFacts, winStyleOk, hstNeed,

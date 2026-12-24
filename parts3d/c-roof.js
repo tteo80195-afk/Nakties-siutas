@@ -507,21 +507,25 @@
       const gMo = ovl(gM, 3); // G4: frontonas 0,8 cm į išorę + polygonOffset – nemirga su siena / apdaila
       // K12 (kritika 21:55): frontono plokštuma neuždengia langų ir durų – anga iškerpama (po ja – sienos anga su rėmu); kai anga kerta šlaitą (K13) – iškerpama tik frontono dalis
       for (const w of r.walls) for (const pc of gablePieces(p, w)) batch.poly(gMeta, gMo, pc.map((q) => V3([q[0] + w.o[0] * 0.8, q[1] + w.o[1] * 0.8, q[2]])), new T.Vector3(w.o[0], 0, w.o[1]));
-      // X (Aruodas): stiklinti frontonai (p.exterior.gableGlass) – stiklas frontono viduje, apvadas lieka fasado medžiagos
+      // X (Aruodas): stiklinti frontonai (p.exterior.gableGlass) – frontono plokštuma iškerpama (gablePieces), stiklas ir rėmas – jos plokštumoje, matomi ir iš vidaus (b-build.js iškerpa ir aukšto sieną)
       if ((p.exterior || {}).gableGlass && (r.type === 'gable' || r.type === 'barn' || r.type === 'hip')) {
-        const glM = plain('#33505f', { roughness: 0.12, metalness: 0.35 }), frM = plain((p.exterior || {}).frame || '#2f3338', { roughness: 0.45 }), gmeta = { stage: 'roof', level: r.level, part: 'roof', baseY: M(r.yb), shadow: false, zone: 'gablewin' };
-        for (const w of r.walls) {
-          if (!w.pts || w.pts.length < 3) continue;
-          const cx = w.pts.reduce((s2, q) => s2 + q[0], 0) / w.pts.length, cy = w.pts.reduce((s2, q) => s2 + q[1], 0) / w.pts.length, cz = w.pts.reduce((s2, q) => s2 + q[2], 0) / w.pts.length;
-          const inset = (q, k) => [cx + (q[0] - cx) * k, cy + (q[1] - cy) * k, cz + (q[2] - cz) * k];
-          const k = 0.88, nn = new T.Vector3(w.o[0], 0, w.o[1]), off = 1.6;
-          const pg = w.pts.map((q) => inset(q, k)).map((q) => V3([q[0] + w.o[0] * off, q[1] + w.o[1] * off, q[2]]));
-          batch.poly(gmeta, glM, pg, nn);
-          // rėmas: centrinis statramstis ir apvadas aplink stiklą
-          const fa = w.pts.map((q) => inset(q, k)), fb = w.pts.map((q) => inset(q, k - 0.03));
-          for (let i = 0; i < fa.length; i++) { const j = (i + 1) % fa.length; batch.poly(gmeta, frM, [fa[i], fa[j], fb[j], fb[i]].map((q) => V3([q[0] + w.o[0] * (off + 0.6), q[1] + w.o[1] * (off + 0.6), q[2]])), nn); }
-          const zs = w.pts.map((q) => q[2]), zmin = Math.min(...zs), zmax = Math.max(...zs), mx = cx, my = cy;
-          batch.poly(gmeta, frM, [[mx - w.o[1] * 1.5, my + w.o[0] * 1.5, zmin + (zmax - zmin) * 0.1], [mx + w.o[1] * 1.5, my - w.o[0] * 1.5, zmin + (zmax - zmin) * 0.1], [mx + w.o[1] * 1.5, my - w.o[0] * 1.5, zmax - (zmax - zmin) * 0.1], [mx - w.o[1] * 1.5, my + w.o[0] * 1.5, zmax - (zmax - zmin) * 0.1]].map((q) => V3([q[0] + w.o[0] * (off + 0.7), q[1] + w.o[1] * (off + 0.7), q[2]])), nn);
+        const glM = plain('#33505f', { roughness: 0.12, metalness: 0.35 }).clone(), frM = plain((p.exterior || {}).frame || '#2f3338', { roughness: 0.45 }), gmeta = { stage: 'roof', level: r.level, part: 'roof', baseY: M(r.yb), shadow: false, zone: 'gablewin' };
+        glM.side = T.DoubleSide; glM.transparent = true; glM.opacity = 0.62; glM.userData = Object.assign({}, glM.userData, { shared: false });
+        const GGl = N.Core && N.Core.facade && N.Core.facade.gableGlazing ? N.Core.facade.gableGlazing(p).filter((e) => e.roof === r.id) : [];
+        for (const e of GGl) {
+          const [s0, s1, z0, z1] = e.rect, A0 = e.a, u = e.u, nn = new T.Vector3(e.o[0], 0, e.o[1]);
+          let gp = e.poly; gp = clipHalf(gp, 1, 0, -s0); gp = clipHalf(gp, -1, 0, s1); gp = clipHalf(gp, 0, 1, -z0); if (gp.length < 3) continue;
+          const P3 = (q, inset) => V3([A0[0] + u[0] * q[0] + e.o[0] * (inset || 0), A0[1] + u[1] * q[0] + e.o[1] * (inset || 0), q[1]]);
+          batch.poly(gmeta, glM, gp.map((q) => P3(q, 0.2)), nn);
+          // rėmas: apvadas (5 cm) aplink stiklą, vertikalūs statramščiai kas ~1,3 m ir skersinis ties viduriu
+          const cg = [gp.reduce((a, q) => a + q[0], 0) / gp.length, gp.reduce((a, q) => a + q[1], 0) / gp.length], ins = (q, d) => { const dx = cg[0] - q[0], dz = cg[1] - q[1], l = Math.hypot(dx, dz) || 1; return [q[0] + dx / l * d, q[1] + dz / l * d]; };
+          const fa = gp, fb = gp.map((q) => ins(q, 5));
+          for (let i = 0; i < fa.length; i++) { const j = (i + 1) % fa.length; batch.poly(gmeta, frM, [P3(fa[i], 0.5), P3(fa[j], 0.5), P3(fb[j], 0.5), P3(fb[i], 0.5)], nn); }
+          const nP = Math.max(1, Math.round((s1 - s0) / 130) - 1);
+          for (let k = 1; k <= nP; k++) {
+            const sx = s0 + (s1 - s0) * k / (nP + 1), seg = []; for (let i = 0; i < gp.length; i++) { const a = gp[i], b = gp[(i + 1) % gp.length]; if ((a[0] - sx) * (b[0] - sx) <= 0 && a[0] !== b[0]) seg.push(a[1] + (b[1] - a[1]) * (sx - a[0]) / (b[0] - a[0])); }
+            if (seg.length >= 2) { const zl = Math.min(...seg), zh = Math.max(...seg); batch.poly(gmeta, frM, [P3([sx - 2.5, zl], 0.5), P3([sx + 2.5, zl], 0.5), P3([sx + 2.5, zh], 0.5), P3([sx - 2.5, zh], 0.5)], nn); }
+          }
         }
       }
       const capM = ovl(plain(shadeHex(cover.color, 0.8), { roughness: 0.7 }), 2); // kraigo / kampų dangtelių spalva – kaip dangos
@@ -651,12 +655,15 @@
   const polyArea2 = (q) => { let a = 0; for (let i = 0; i < q.length; i++) { const j = (i + 1) % q.length; a += q[i][0] * q[j][1] - q[j][0] * q[i][1]; } return Math.abs(a) / 2; };
   /** Frontono sienos plokštumos dalys be langų / durų angų (cm; 3D taškai): išgaubtas daugiakampis supjaustomas juostomis pagal angų aukščius. */
   function gablePieces(p, w) {
-    const pts = w.pts; if (!pts || pts.length < 3 || !p.openings || !p.openings.length) return [pts];
+    const pts = w.pts; if (!pts || pts.length < 3) return [pts];
+    const GG = (N.Core && N.Core.facade && N.Core.facade.gableGlazing ? N.Core.facade.gableGlazing(p) : []).filter((e) => Math.hypot(e.a[0] - pts[0][0], e.a[1] - pts[0][1]) < 0.5 && e.o[0] === w.o[0] && e.o[1] === w.o[1]);
+    if ((!p.openings || !p.openings.length) && !GG.length) return [pts];
     const n = w.o, u = [-n[1], n[0]], A0 = pts[0], t = (p.settings && p.settings.extWall) || 40;
     const S = (q) => (q[0] - A0[0]) * u[0] + (q[1] - A0[1]) * u[1], D = (x, y) => (x - A0[0]) * n[0] + (y - A0[1]) * n[1];
     const poly = pts.map((q) => [S(q), q[2]]), smin = Math.min(...poly.map((q) => q[0])), smax = Math.max(...poly.map((q) => q[0])), zmin = Math.min(...poly.map((q) => q[1])), zmax = Math.max(...poly.map((q) => q[1]));
     const holes = [];
-    for (const o of p.openings) {
+    for (const e of GG) holes.push([e.rect[0], e.rect[1], e.rect[2], e.rect[3]]);
+    for (const o of p.openings || []) {
       if (o.kind !== 'window' && o.kind !== 'door') continue;
       const dn = D(o.x, o.y); if (dn > 12 || dn < -(t + 12)) continue;
       const sc = S([o.x, o.y]), z0 = N.levelZ(p, o.level || 0) + (o.sill || 0), z1 = z0 + (o.h || 0);

@@ -688,6 +688,7 @@
     "Angokraščių apdaila (tinkas, glaistas, dažai)": "Reveal finishing (plaster, filler, paint)",
     "Gruntas po plytelėmis": "Primer under tiles",
     "GK pertvaros": "plasterboard partitions",
+    "Plieninės sijos aptaisymas GK ir dažai": "Steel beam encasement (plasterboard and paint)",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

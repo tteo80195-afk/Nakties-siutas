@@ -1085,9 +1085,10 @@
   const detCfg = (p) => { const u = (p.site && p.site.details) || {}, o = {}; Object.keys(DET_DEF).forEach((k) => { const d = DET_DEF[k], x = u[k]; o[k] = typeof d === 'object' ? (x === false ? null : Object.assign({}, d, x && typeof x === 'object' ? x : {})) : x == null ? d : x; }); return o; };
   const outdoorBlock = (p) => (p.rooms || []).filter((r) => N.isOutdoor && N.isOutdoor(r) && (r.level || 0) === 0 && r.type !== 'lawn' && r.pts && r.pts.length >= 3);
   /** Nuogrinda: išorinių pirmo aukšto sienų ruožai (ne prie durų, terasų, takų, įvažiavimo). Grąžina [{ a, b, nn (į išorę), L, w }] – kiekvienas ≤ 60 cm. */
+  const BLIND_C = new WeakMap(); // talpykla ne ant projekto (p JSON nekeičiamas – perjungus Paprasta ↔ Statybininkams projektas tas pats)
   function blindSegs(p, w0) {
-    const ck = p._rev + '|' + (w0 || 60) + '|' + (p.openings || []).length + '|' + (p.rooms || []).length; if (p._blindC && p._blindC.k === ck) return p._blindC.v;
-    const res = blindSegs0(p, w0); p._blindC = { k: ck, v: res }; return res;
+    const ck = p._rev + '|' + (w0 || 60) + '|' + (p.openings || []).length + '|' + (p.rooms || []).length, c0 = BLIND_C.get(p); if (c0 && c0.k === ck) return c0.v;
+    const res = blindSegs0(p, w0); BLIND_C.set(p, { k: ck, v: res }); return res;
   }
   function blindSegs0(p, w0) {
     const out = []; if (!p.levels || !N.levelGeom) return out;
@@ -1174,6 +1175,19 @@
     list.forEach((t) => { if (!t || t._glHook || typeof t.build !== 'function') return; t._glHook = true; const b = t.build; t.build = function (...a) { const p = b.apply(this, a); try { if (p && Array.isArray(p.rooms)) garageLinkApply(p); } catch (e) { console.error('garažo jungtis', e); } return p; }; });
   }
   if (typeof document !== 'undefined') { document.addEventListener('DOMContentLoaded', () => { try { hookTemplates(); } catch (e) { /* šablonai dar neįkelti */ } }); }
+  /** Deterministiniai (nuo 3D nepriklausomi) kiekiai tokiems dalykams, kuriuos 3D piešia pagal maršrutą: takų šviestuvai, bortai, vejos kraštai, tvoros juosta, vazonai.
+      Svarbu: sąmata negali priklausyti nuo to, ar 3D jau sukurtas (Paprasta ↔ Statybininkams kaina ta pati). Tikslumas ±~25 % nuo 3D (tikrinama testu). */
+  function detStats(p, c) {
+    const g = G(), s = p.site || {}; let R = 0, E = null, gp = null;
+    try { E = N.Terrain && N.Terrain.entranceInfo ? N.Terrain.entranceInfo(p) : null; gp = gatePoint(p); } catch (e) { E = null; }
+    if (E && E.c && gp) R = (g.dist(E.c, gp) * 1.2) / 100;
+    const out = { lamps: R > 0 ? Math.round(R / 1.62) : 0, routeLen: R, lampCable: R * 1.15, kerbs: R > 0 ? 2 * R : 0, edgeStrip: 0, edging: 0, pots: E ? 4 : 0 };
+    (p.rooms || []).filter((r) => r.type === 'driveway' && !r.yard && !r.link && (r.level || 0) === 0 && r.pts && r.pts.length >= 3).forEach((r) => { out.kerbs += (lineLen(r.pts, true) / 100) * 0.55; });
+    try { const poly = N.sitePolygon(p); if (poly && poly.length >= 3 && N.FENCES && N.FENCES[s.fence] && s.fence !== 'none') out.edgeStrip = Math.max(0, (lineLen(poly, true) - (s.gateW || 440)) / 100) * 0.14; } catch (e) { /* be tvoros */ }
+    if (c && c.edging) (p.rooms || []).filter((r) => /^(patio|terrace)$/.test(r.type) && (r.level || 0) === 0 && N.isOutdoor && N.isOutdoor(r) && r.pts && r.pts.length >= 3).forEach((r) => { out.edging += (lineLen(r.pts, true) / 100) * 0.55; });
+    Object.keys(out).forEach((k) => { out[k] = Math.round(out[k] * 10) / 10; });
+    return out;
+  }
   /** Sąmatos eilutės „sklypo detalės“ (tos pačios, kas piešiama 3D); stats – 3D išmatuoti kiekiai (p._detailStats), jei yra. */
   function detailLines(p, X) {
     regDetPrices();
@@ -1223,7 +1237,7 @@
     }
     if (c.wallLamps) { const doors = (p.openings || []).filter((o) => o.kind === 'door' && (o.level || 0) === 0 && N.DOOR_TYPES && N.DOOR_TYPES[o.type || o.cat] && N.DOOR_TYPES[o.type || o.cat].ext).length; add('LAP-02', doors + (c.mailbox && fd ? 1 : 0), 'vnt', 'Sieniniai lauko šviestuvai (prie durų, stulpelyje)', `${doors} durys + stulpelis`); }
     { const fo = (X.objs || []).find((o) => o.kind === 'fence' && o.ref === 'fence'); if (fo && fo.q && fo.q.posts) add('DET-PAM-01', fo.q.posts, 'vnt', 'Tvoros stulpų pamatai (apykaklės)', `${fo.q.posts} stulpų – kaip 3D`, { incl: 'TVR-01' }); }
-    const st = p._detailStats && p._detailStats.rev === p._rev ? p._detailStats : null;
+    const st = detStats(p, c);
     if (st) {
       add('LAP-01', st.lamps, 'vnt', 'Takų šviestuvai (stulpeliai)', `${st.lamps} vnt. – kaip 3D`);
       add('DET-KAB-01', st.lampCable, 'm', 'Takų apšvietimo kabelis su tranšėja', `takas ${nf(st.routeLen)} m`);
@@ -1236,5 +1250,5 @@
     return out;
   }
 
-  C.site = { garageDoors, garageLinkApply, hookTemplates, DET_DEF, detCfg, blindSegs, frontDetails, detailLines, yardApply, yardClear, yardSpecOf, streetFrame, doorPoint, defaultNorth: (p) => (N.Terrain && N.Terrain.defaultNorth ? N.Terrain.defaultNorth(p) : 180), rainHarvest, rainConnect, rainDisconnect, GARLAND, fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
+  C.site = { detStats, garageDoors, garageLinkApply, hookTemplates, DET_DEF, detCfg, blindSegs, frontDetails, detailLines, yardApply, yardClear, yardSpecOf, streetFrame, doorPoint, defaultNorth: (p) => (N.Terrain && N.Terrain.defaultNorth ? N.Terrain.defaultNorth(p) : 180), rainHarvest, rainConnect, rainDisconnect, GARLAND, fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
 })();
