@@ -806,11 +806,7 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
- "neimanoma_kita": [
-  {
-   "kas": "window o11: page.press: Target page, context or browser has been closed Call log: \u001b[2m - waiting for locator('#f-ekch')\u001b[22m "
-  }
- ],
+ "neimanoma_kita": [],
  "count": {
   "levels": 3,
   "rooms": 12,

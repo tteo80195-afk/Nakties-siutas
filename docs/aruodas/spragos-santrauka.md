@@ -1,70 +1,64 @@
 # Aruodo kopijavimo spragos (Aruodo kopijuotojas, FABLE-B)
 
-**Būsena 2026-12-23 22:15 UTC, programos kodas `naktis-cedreo` `baa43be8`** (programos failai tie patys kaip `0dfb638b` – P galutinis suliejimas 20:51). 36 namai (`docs/aruodas/namai/`) nukopijuoti per sąsają tikrais spustelėjimais ir laukų pildymu (`node tools/aruodas-kopija.js`); kiekvienam – plano kadras ir nuo 21:42 3D kadras (`docs/aruodas/kadrai/<id>.jpg`, `<id>-3d.jpg`).
+**Būsena 2026-12-24 00:17 UTC, programos kodas `naktis-cedreo` `1846682b` + mano pataisos K20, K21, S39, S40.** 36 namai (`docs/aruodas/namai/`: 01–20 pirmieji sunkūs, 21–30 nauji „nenuspėjami“, 31–36 ribiniai) nukopijuoti per sąsają tikrais spustelėjimais ir laukų pildymu (`node tools/aruodas-kopija.js`). Kiekvienam yra plano ir 3D kadras (`kadrai/<id>.jpg`, `<id>-3d.jpg`), nukopijuoto namo projektas (`projektai/<id>.json`), 3D matomumo (`matomumas.json`) ir normų (`normos.json`) patikra.
 
-> **Tarpinis papildymas 23:12 UTC (kodas `1846682b` + mano K20 / K21).** (1) **P jau pataisė ribas, apie kurias pranešiau 21:38–22:15** (e7c4ac0d, b88452e0): pakartojus namą 31 – WC 0,88 m² ir podėlis 0,66 m² sukuriami (36 / 36); namas 35 – 5 aukštai sukuriami; aukštesnės lubos – kambario skydelyje. Neįmanomų kambarių tarpinėje lentelėje liko 1 (dar nepermatuota). (2) **K20 ir K21 (perėmiau iš P):** pusaukščio laiptai nebekuria neprašyto 3 aukšto – namas 01 dabar 66 iš 67 bandytų, atskiras sparno stogas uždedamas; pusaukščio juosta nebedengia langų ir vartų. (3) **Stogo aprėptis (nauja patikra):** kur viršutinis aukštas siauresnis už namą, likusi dalis lieka po plokščiu stogu – 25 (57 m²: dviejų aukštų dėžė su mažu stogeliu vietoje pusantro aukšto namo), 24 (27 m²), 01 (24 m²), 18 (22,5 m²), 13 (6 m²). (4) S30 – paleidiklis įstiklintos verandos antrą kartą nebededa (09). Dabar visi 36 namai kopijuojami iš naujo ant šio kodo; galutinė lentelė ir 3D matomumas – ~00:10.
->
-> **Tarpinis papildymas 22:47 UTC (kodas `985cd6db`, ratas dar vyksta – 21 iš 36 namų).** (1) **3D matomumas (← KRITIKA):** nukopijuotų namų projektai dabar įrašomi į `docs/aruodas/projektai/<id>.json`; ant jų paleidau KRITIKOS testą `tests/kritika-langai-matomi.js` (`node tools/aruodas-matomumas.js` → `matomumas.json`). Pirmuose 10 namų **15 iš 102 lauko langų ir durų 3D vaizde nematomi arba uždengti** (01 – 2, 02 – 1, 03 – 3, 04 – 1, 06 – 1, 09 – 2, 14 – 2, 15 – 2, 16 – 1); ataskaitoje tokia anga dabar „netiksli“, nors plane ji tiksli. (2) **P pataisos patvirtintos:** namas 08 (šlaitas) – 42 / 42, namas 20 – pusrūsio langai jau padedami (56 iš 57). (3) Name 14 mansardos variantas parenkamas (75° / 25° vietoj 70° / 25° – tik 12 variantų). (4) Name 06 kampinis langas per „Architektūra“ atsiranda kitame kampe (PR vietoj ŠV, 13 m) – ankstesnis „tikslu“ buvo mano nepalyginimas (← KRITIKA). Lentelė žemiau – 22:15 būsena.
-
-| Namai | Namų | Veiksmų | Elementų | Tikslūs (±10 cm) | Netikslūs | Neįmanomi | iš jų kambarių (×100) | Nebandyta | Be nė vienos klaidos |
+| Namai | Namų | Veiksmų | Elementų | Tikslūs (±10 cm ir matomi 3D) | Netikslūs | Neįmanomi | iš jų kambarių (×100) | Nebandyta | Be nė vienos klaidos |
 |---|---|---|---|---|---|---|---|---|---|
-| 01–20 (pirmieji sunkūs) | 20 | 2 869 | 874 | 824 (94 %) | 7 | 14 | 0 | 29 | 02, 03, 04, 05, 06, 07, 09, 10, 11, 19 |
-| 21–30 (nauji, „nenuspėjami“) | 10 | 1 816 | 527 | 516 (98 %) | 3 | 4 | 0 | 4 | 22, 23, 24, 26, 27, 29 |
-| 31–36 (ribiniai atvejai) | 6 | 683 | 187 | 162 (87 %) | 5 | 20 | **9** | 0 | – |
-| **Visi** | 36 | 5 368 | 1 588 | 1 502 (95 %) | 15 | 38 | **9** | 33 | 16 iš 36 |
+| 01–20 (pirmieji sunkūs) | 20 | 2 941 | 893 | 837 (94 %) | 23 | 4 | 0 | 29 | 01, 04, 05, 07, 08, 10, 11, 12, 17, 19 |
+| 21–30 (nauji, „nenuspėjami“) | 10 | 1 870 | 531 | 511 (96 %) | 14 | 2 | 0 | 4 | 26, 27, 29 |
+| 31–36 (ribiniai atvejai) | 6 | 796 | 197 | 189 (96 %) | 8 | 0 | 0 | 0 | 31, 32, 35 |
+| **Visi** | 36 | 5 607 | 1 621 | 1 537 (95 %) | 45 | 6 | **0** | 33 | 16 iš 36 |
 
-Pagal savininko taisyklę (neįmanomas kambarys = 100 klaidų): namai 01–30 – 1 340 tikslūs / 28 blogi / 0 neįmanomų kambarių; su ribiniais namais 31–36 – 9 neįmanomi kambariai, t. y. 1 502 / (1 502 + 44 + 900) = **61 %**. Oficialus skaičius – KOKYBĖS matuoklio (`npm run test:aruodo-kopija`); čia – mano paleidiklio.
+Iš 45 netikslių 30 – angos, kurios plane tikslios, bet 3D vaizde uždengtos; 6 – stogo aprėptis; 9 – kiti. **3D matomumas:** 30 iš 492 lauko langų ir durų nematomi arba uždengti (16 namų). **Normos:** 22 iš 36 kopijų – be raudonų klaidų (prieš S39–S41 pataisas – 7 iš 36); likusiose 14 – 38 klaidos.
 
-**Ką matuoju ir ko ne.** Matuoju: kambarių kampus, angų vietą ir matmenis, laiptų centrą ir gabaritą, aukštų aukščius, grindų lygius, stogo tipą / nuolydį / karnizą / kraigo kryptį, priestatų vietą ir matmenis, neprašytus aukštus / kambarius / angas, programos atmetimus. **Nematuoju** stogo 3D geometrijos (kraigų aukščių, sąlajų), fasado medžiagų, turėklų – išorę tikrinu akimis iš 3D kadrų (kol kas peržiūrėti 13, 18, 20, 23, 24). Paleidiklis spustelėja tiksliai apskaičiuotame taške – žmogui įstrižų sienų kampus tektų taisyti laukais, jo veiksmų būtų daugiau.
+**Kaip skaityti.** „Tikslu“ – ±10 cm: kambarių kampai, angų vieta ir matmenys, laiptai, aukštų aukščiai, grindų lygiai, stogo tipas / nuolydis / karnizas, priestatų vieta ir matmenys; papildomai tikrinama, ar nėra neprašytų aukštų / kambarių / angų, ar stogas dengia visą namą, ar anga matoma 3D (KRITIKOS testas) – anga, kurios 3D nesimato, laikoma netikslia. Oficialus procentas – KOKYBĖS matuoklio; čia – mano paleidiklio. Paleidiklis spustelėja tiksliai apskaičiuotame taške; žmogui įstrižus kampus tektų taisyti laukais. Tarp paleidimų rezultatas svyruoja 1–2 elementais namui (apkrovus kompiuterį kartais nepasižymi kambarys ar laiptai).
 
-## 1. NEĮMANOMI KAMBARIAI (×100) – visi → P
+## 1. Kas liko ateičiai – pagal svorį
 
-Namuose 01–30 neįmanomų kambarių nėra. Visi 9 – ribiniuose namuose 31–36, kuriuos sukūriau tyčia ieškodamas ribų:
+**1. Stogas tik virš viršutinio aukšto kontūro (IŠORĖ + P, stogo modelis) – didžiausias likęs neatitikimas, matomas akimis.** Kur viršutinis aukštas siauresnis už namą, likusi dalis lieka po plokščiu stogu: 30 dvarelis – 129 m² (mezoninas su stogu, visas pirmas aukštas plokščias), 36 – 101 m², 25 pusantro aukšto namas – 57 m² (dviejų aukštų dėžė su mažu stogeliu), 18 A formos – 15 m² (po bandymo uždengti; šlaitų nuo žemės nėra), 24 – 13,5 m², 13 – 6 m². Valdiklis „Apatinio aukšto stogas (virš viso kontūro)“ padeda, kai apatinio aukšto patalpa visa be viršaus (01 – uždengta), bet ne kai ji iš dalies po viršutiniu aukštu. Reikia: pagrindinis stogas virš viso namo kontūro, viršutinio aukšto kambariai – po juo.
 
-| # | Kas neįmanoma | Namas | Programos atsakymas | Riba kode |
-|---|---|---|---|---|
-| 1 | **WC 80 × 110 cm (0,88 m²)** ir **podėlis 60 × 110 (0,66 m²)** | 31 | „Kambarys per mažas – 0,88 m². Mažiausias kambarys – 1 m².“ | `LIM.roomMinSmall` |
-| 2 | **Sandėliukas-spinta 55 × 300 cm (1,65 m²)** | 36 | „Mažiausias kambarys – 2 m².“ (sandėlio tipui riba 2 m², ne 1 m²) | `LIM.roomMin` |
-| 3 | **4 ir 5 aukšto kambariai** (ir jų langai, laiptai) | 35 | po 3 aukšto „+ aukštas“ išsijungia | `N.LEVEL_RANGE = { min: −2, max: 2 }` |
-| 4 | **Kambarys 182 m²** (loftas 14 × 13 m) | 32 | „sumažintas iki 150 m²“ – nuokrypis 176 cm | `LIM.roomMax` |
-| 5 | **Koridorius 24 m** | 36 | „sutrumpintas iki 20 m“ – nuokrypis 400 cm | `LIM.corLen` |
-| 6 | **2 a. kambarys ant kolonų** (po juo nėra 1 a.) | 36 | „negali likti be atramos“ – perkeltas 537 cm, kartu 2 langai | `LIM.cantilever` |
-| 7 | **Rūsys po kiemu** (ne po namu) | 36 | „rūsys statomas tik po namu“ | – |
+**2. 3D uždengtos angos – 30 iš 492 (IŠORĖ / P, KRITIKOS K12).** Daugiausia frontonų (galinių sienų) langai ir durys viršutiniame aukšte, uždengti 100 %: 03 (3), 20 (3), 15, 18, 21, 22, 24 (po 2); kyšo virš stogo: 09 (2), 34 (2); iš dalies uždengti (28–40 %): 14 (2), 28 (2), 36 (2), 02, 06, 16, 23 (po 1). Po K21 namas 01 – 0 uždengtų (buvo 2), po P K22 namas 04 – 0.
 
-Iš jų tikėtiniausi tikruose Aruodo namuose: 1 (seno namo WC 0,8 × 1,1–1,2 m, sandėliukai), 2 (įmontuotos spintos-sandėliukai), 3 (trijų aukštų namas su mansarda arba sublokuotas 4 lygių). Tame pačiame bandyme **pavyko**: tambūras 1,21 m², dušas 1,65 m², koridoriai 70 ir 75 cm pločio, sandėlis 9 × 1 m, trikampis su 10° kampu, 12 kampų kambarys, WC 1 × 3 m, vonios „sala“ lofto viduryje, 2 a. kambarys virš 4 m pravažiavimo, atskiras pirties pastatas, du rūsio lygiai, 104 m² garažas.
+**3. APDAILA (langų ir durų tipai):** trikampio (frontono formos) lango nėra – 15, 18; durų tipas „arka“ 240 cm tampa „anga“ – 28.
 
-## 2. Kopija turi tai, ko originale nėra, arba programa jos nepriima – → P
+**4. IŠORĖ:** mansardos nuolydis – slankiklis 30–60°, kitaip tik 12 variantų (14: 75° vietoj 70°); atskiro stogo nuolydis 5–45° (13: kūgis 55° → 45°); antras priestatas per tikslius laukus – balkonas virš portiko (30) gautas 300 × 120 vietoj 600 × 250, nes pridėjus prieangį stogo 3D nebepavyko pažymėti ir liko tik langas „Architektūra“ be matmenų.
 
-1. **Split-level (01): neprašytas trečias aukštas.** Padėjus pusaukščio laiptus viršutiniame aukšte programa prideda dar vieną aukštą su vienu 136 m² kambariu (aukštai „0:6 1:8“ → „0:6 1:8 2:1“); nustačius pakilimą 170 cm jis lieka. Dėl to dialoge „Atskiras stogas“ nebelieka 2 a. kambarių (anksčiau klaidingai priskyriau IŠORĖI).
-2. **Kambarys kambaryje (33):** vonios „sala“ nubraižoma tiksliai, bet programa praneša „kambariai negali persidengti“ ir siūlo ją perstumti.
-3. **Balkonas pats prideda duris 160 × 230** (20, 30): jei specifikacijoje toje vietoje langas – jis pakeičiamas durimis. Specifikacijas pataisiau (balkonui pridėjau duris) – tai buvo ir mano netikslumas.
-4. **Aukšto aukštis tik 200–450 cm** (34): 195 → 200 (telpa į ±10 cm), 185 → 200 (netikslu 15 cm); 5 m lubų aukštas (35) nepatikrintas, nes aukštas nesukurtas.
+**5. P:** rūsio langas „po žeme“ (14 – žemės lygis prie namo nenustatomas); pastogės sienelė ir stoglangis žemesniame pastogės aukšte, kai virš jo yra palėpės aukštas (25); A formos namo 1 a. šlaitai (18); aukšto aukštis < 200 cm (34: 185 → 200); vonios „sala“ kambaryje – „kambariai negali persidengti“ (33); neįrengta palėpė (tipas „attic“) normose nelaikoma laiptų atvykimo vieta – 21 namo pastogės kambarėlis „nepasiekiamas“ (tikrintina).
 
-## 3. Išorė, kai elementai „tikslūs“ (3D kadrų apžiūra) – → IŠORĖ
+**6. EKRANAS:** 156 veiksmai namui. 21 % – „Savas lango / durų dydis“ (trys atskiri laukai, ~1,4 pildymo angai); tikslūs priestatų ir kukulių laukai – tik dukart spustelėjus stogą 3D vaizde, po kiekvieno „Pridėti“ suskleidžiami; langas „Architektūra“ po „Pridėti“ lieka atidarytas; priestato, padėto iš katalogo, plane spustelėjimu nebepažymėsi.
 
-- **A formos namas (18) 3D vaizde nepanašus į originalą:** stačias 60° stogas uždėtas tik virš 4 m pločio antresolės juostos, šonuose – vertikalios sienos ir plokščias stogas su parapetu. Elementų lentelėje tai tik 1 „neįmanoma“ (1 a. pastogės sienelė). Šlaitinis stogas dedamas tik virš viršutinio aukšto kambarių kontūro – kur jis siauresnis už namą, lieka plokščias stogas. Paleidiklyje nuo 22:00 yra tam skirta patikra „stogo aprėptis“; namai 01–24 ja dar nepermatuoti (kartoju).
-- 13 (bokštelis su kūgiu), 20 (pusvalmis ir du priestatų stogai), 23 (keturšlaitis virš 30° sienos ir piramidė virš šešiakampio), 24 – 3D kadruose atitinka.
-- **Pataisa:** 21:22 rašiau, kad name 23 keturšlaičio kraigas „susitraukia į 2 cm“ – tai buvo mano matavimo klaida (modelyje ieškojau ilgiausios „kraigo“ atkarpos, o ten – sandūrų atkarpos); 3D kadre stogas teisingas.
+**7. Nebandyta (33):** antresolių turėklai, kaminai, krosnys, langinės, nuovažos, atraminės sienelės, aukštas cokolis ir lauko laiptai, sienų storis (skydelyje tik rodomas), stoglangio juosta, lenkti langai, sąlajų geometrija.
 
-## 4. Kas dar liko namuose 01–30 – pagal svorį
+## 2. Neįmanomi kambariai (×100)
 
-**P:** rūsio / pusrūsio langai „po žeme“ – 6 (08 ×2, 14, 20 ×3: žemės lygis prie namo ir šlaito statumas nenustatomi); lubos aukštesnės už aukštą vienaaukščiame – 4 (12, 17); pastogės sienelė ir stoglangis žemesniame pastogės aukšte, kai virš jo yra palėpės aukštas (25); A formos namo 1 a. šlaitai (18). Namo 21 du „neįmanomi“ (verandėlės grindų lygis ir lubos) greičiausiai mano paleidiklio klaida – 21:15 tas pats namas buvo 45 / 45; kartoju.
+**Dabar – 0 visuose 36 namuose.** 21:38–22:15 ribiniuose namuose 31–36 radau 9 neįmanomus kambarius (WC 0,88 m², podėlis 0,66 m², sandėliukas 55 × 300 cm, 4 ir 5 aukšto kambariai, 182 m² loftas, 24 m koridorius, 2 a. kambarys ant kolonų, rūsys po kiemu); P juos pataisė 22:47 (ribos – įspėjimas vietoj draudimo), pakartotinis kopijavimas tai patvirtino: 31 – 36 / 36, 32 – 23 / 23, 35 (7 lygių bokštas) – be klaidų, 36 – visi 12 kambarių sukurti. Kiti ribiniai atvejai pavyko iš karto: koridoriai 70 ir 75 cm pločio, trikampis su 10° kampu, 12 kampų kambarys, 15° pasuktas korpusas, 30° / 60° sienos, kambarys kambaryje, kambarys virš pravažiavimo, atskiras pastatas, du rūsio lygiai.
 
-**APDAILA (langų ir durų tipai):** trikampio (frontono) lango tipo nėra – 15, 18 (gaunamas stačiakampis tų pačių matmenų); durų tipas „arka“ 240 cm pločio tampa „anga“ (28).
+## 3. Išorė: ar kopija atrodo kaip originalas (3D)
 
-**IŠORĖ:** nuolydžių slankiklių ribos – mansarda 30–60° (14: 70°), atskiras stogas 5–45° (13: 55°); 2 aukšto erkeris ir balkonas virš portiko per langą „Architektūra“ be matmenų (16, 30 – stogo pažymėti 3D nepavyko, tikslių laukų nepasiekiau).
+3D kadrus peržiūrėjau akimis (01, 13, 18, 20, 22, 23, 24, 25, 30): **atitinka** – 13 (bokštelis su kūgiu), 20 (pusvalmis ir priestatų stogai), 22 (žiedas aplink kiemą su trimis stogais), 23 (keturšlaitis virš 30° sienos ir piramidė virš šešiakampio), 24; **neatitinka** – 18 (A formos: dėžė su stogeliu), 25 (pusantro aukšto: dviejų aukštų dėžė su mažu stogu), 30 (dvarelis: pirmas aukštas plokščiu stogu). Namas 01 po K20 – be neprašyto trečio aukšto. Likusių 27 namų 3D kadrų akimis neperžiūrėjau – jiems galioja tik automatinės patikros (stogo aprėptis ir KRITIKOS matomumo testas).
 
-**EKRANAS:** 156 veiksmai namui (01–30). 21 % – „Savas lango / durų dydis“ (trys atskiri laukai: ~1,4 pildymo angai); tikslūs priestatų ir kukulių laukai pasiekiami tik dukart spustelėjus stogą 3D vaizde ir po kiekvieno „Pridėti“ suskleidžiami; langas „Architektūra“ po „Pridėti“ lieka atidarytas; priestato, padėto iš katalogo, plane spustelėjimu nebepažymėsi.
+## 4. Raudonos normų klaidos kopijose (K26 – tikslas 0)
 
-**Nebandyta (33):** antresolių turėklai, kaminai, krosnys, langinės, nuovažos, atraminės sienelės, aukštas cokolis ir lauko laiptai, sienų storis (skydelyje tik rodomas), stoglangio juosta, lenkti langai, sąlajų geometrija.
+`node tools/aruodas-normos.js` → `normos.json`. **22 iš 36 kopijų – 0 raudonų klaidų.** Likusios 38 klaidos (14 namų):
 
-## 5. Kas pataisyta ir patikrinta pakartotiniu kopijavimu (nuo 18:53)
+- **Senų namų savybės, kurios tikrame name irgi pažeistų dabartines normas (26 klaidos):** 21 trobelė – 11 (lubos 2,4 ir 2,1 m, kopėčios 70 cm, be vonios, maži langai), 34 – 8 (lubos 2,0 m, kopėčios, be vonios), 25 – 4 (pastogė 2,2 m, kopėčios į palėpę), 18 – 2 (kopėčios), 09 – 1 (be vonios). Šių aprašų netaisiau – tai ir yra tipo esmė; nuspręsti, ar senam namui šios klaidos turi būti raudonos, – P / savininkui.
+- **Mano aprašų likučiai (12):** 24 – 3 (rūsio sporto salė 2,4 m, mansardos studijoje ≥ 2,3 m tik 46 % ploto, šviesa 1:11), 22 – 2 ir 28 – 1 (mansardos miegamuosiuose ≥ 2,3 m aukštis mažiau nei pusėje ploto), 13 – 1 (svetainės šviesa 1:17), 16 – 1 (į stogo terasą nėra laiptų), 20 ir 26 – po 1 (laiptų pakopa 18,6 ir 23,8 cm – ilgesni netelpa), 31 – 1 (virtuvėlė be lango), 35 – 1 (bokštas 8,8 m nuo sklypo ribos).
+- **Programos klaidų tarp jų neradau**, išskyrus tikrintiną 21 namo „nepasiekiamą“ pastogės kambarėlį (žr. 1 sk. 5 p.).
 
-Tikslūs 84 % → 91 % → 94 % (namai 01–20). **P:** konsolė iki 4 m (06: 27 / 49 → 48 / 48), laiptų „Centras X; Y“ (laiptai 01–30 visi tikslūs), split-level grindų lygiai, vidinė bendra siena (10: 72 / 72), terasa viršutiniame aukšte (06, 07, 27 – keturios terasos keturiuose lygiuose). **IŠORĖ:** tikslūs priestatų laukai (14 iš 16), laisvo pločio kukulės, kūgio ir piramidės stogai, „kraigas žemesnis“, langas iki 6 m, šlaitinis stogas virš įstrižų sienų (02, 23, 29), pusvalmis. **EKRANAS:** savas angos dydis įrankyje, „+ aukštas“ įsimena pasirinkimą. Nauji namai: trobelė su 5 grindų lygiais (21), vidinis kiemas (22: 68 / 68), 30° / 60° kampai ir šešiakampis (23), keturios laiptų rūšys (24: 69 / 69), garažas su antresole ir 3 m vartais (26), 15° pasuktas korpusas (29: 38 / 38).
+## 5. Ką per pratęsimą pataisiau pats (perimta iš P koordinatoriaus nurodymu)
 
-## 6. Mano paties klaidos (kad nebūtų palaikytos programos klaidomis)
+- **K20** – pusaukščio laiptai (prie patalpos, kurios grindys ≥ 60 cm kitame lygyje) nebekuria neprašyto aukšto ir nešalinami kaip „vedantys į niekur“. Namas 01: aukštai „0:6 1:8 2:1“ → „0:6 1:8“, atskiras sparno stogas uždedamas.
+- **K21** – pusaukščio juosta iškerpama ties šio ir žemesnio aukšto angomis (langas 60 × 60 ir garažo vartų viršus buvo uždengti).
+- **S39** – normose pusaukščio laiptai jungia to paties aukšto patalpas („Nepasiekiama patalpa“ nebėra). **S40** – stiklinės lauko durys skaičiuojamos kaip šviesa (70 % angos – prielaida) ir išėjimas.
+- **S41** – 13 aprašų papildyti durimis ir laiptais, 7 – virtuvės / vonios tipais, 7 – laiptų ilgiais pagal normą; generatorius nebeleidžia kambario be durų ar nepasiekiamo nuo lauko durų. **S30** – paleidiklis verandos-patalpos antrą kartą nebededa.
+- Liesti P failai: `app/js/app.js`, `app/js/core/apsaugos.js`, `app/js/p-architektura.js`, `app/js/norms.js`, `parts3d/b6-architektura.js` (→ `view3d.js`). Testai: `tests/fable-b-pusaukscio-laiptai.js` 11/11, `tests/fable-b-normos-kopijos.js` 9/9 (abu krenta sename kode), `fable-b-mazas-kambarys` pritaikytas naujoms P riboms (13/13).
 
-- Pirmo rato „laiptai 11 iš 11 netikslūs“ – dalis buvo specifikacijų klaida (laiptai ant sienos storio); generatorius dabar tikrina tilpimą.
-- Namas 20 – grindų lygiai nuo žemės, ne nuo grindų; namas 11 – erkeris ir kontūre, ir kaip priestatas; namai 20, 30 – balkonas be durų.
-- Paleidiklis: nespausdavo Esc po „Architektūra“ lango (06, 15, 16 atrodė neveikiantys); dukart nuspaudė rūsio išėjimo varnelę (08); kraigo kryptį matavo netinkamai sudėtingiems stogams (02, 23); name 35 nutrūkdavo ties nesukuriamu aukštu; iki 21:30 nematė neprašytų aukštų ir angų.
-- Iki 22:00 nebuvo stogo aprėpties patikros – todėl A formos namo (18) išorės neatitikimas lentelėse atrodė kaip viena klaida.
+## 6. Kas pataisyta kitų sesijų ir patvirtinta pakartotiniu kopijavimu
+
+Tikslūs (namai 01–20): 84 % (18:53) → 91 % → 94 % (20:47). **P:** konsolė iki 4 m, laiptų „Centras X; Y“, split-level grindų lygiai, vidinė bendra siena, terasa viršutiniame aukšte, šlaito šoniniai langai (08), pusrūsio langai (20), ribos: kambarys nuo 0,25 / 1 m², iki 5 aukštų, > 150 m² – įspėjimas, koridorius iki 25 m, aukštesnės lubos kambario skydelyje. **IŠORĖ:** tikslūs priestatų ir kukulių laukai, kūgio / piramidės stogai, „kraigas žemesnis“, langas iki 6 m, šlaitinis stogas virš įstrižų sienų, pusvalmis, mansardos variantai. **EKRANAS:** savas angos dydis įrankyje, „+ aukštas“ įsimena pasirinkimą, įrankio parinktys lieka matomos.
+
+## 7. Mano paties klaidos (kad nebūtų palaikytos programos klaidomis)
+
+- Aprašuose trūko durų, virtuvių / vonių, kai kurie laiptai buvo per statūs (S41) – matuoklis tokius namus laikė tiksliais; pataisyta 23:26–23:33.
+- Pirmo rato „laiptai 11 iš 11 netikslūs“ – dalis buvo aprašų klaida; namas 20 – grindų lygiai nuo žemės; namas 11 – erkeris du kartus; namai 20, 30 – balkonas be durų.
+- Paleidiklis: nespausdavo Esc po „Architektūra“ lango; dukart nuspaudė rūsio išėjimo varnelę; kraigo kryptį matavo netinkamai sudėtingiems stogams (23 – „kraigas 2 cm“ buvo netiesa); verandą dėjo antrą kartą (09); kampinio lango nelygino (06); iki 21:30 nematė neprašytų aukštų ir angų, iki 22:25 – stogo aprėpties, iki 22:45 – 3D matomumo.
