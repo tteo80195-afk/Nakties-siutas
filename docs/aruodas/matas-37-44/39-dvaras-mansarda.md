@@ -1,17 +1,17 @@
 # Aruodo kopija – matuoklis (KOKYBĖ)
 
-commit bd942525 · 2026-12-24 11:57 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
+commit 5ed6a211 · 2026-12-24 13:33 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
 
 Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.
 
-- **A (savininko taisyklė): 95.6 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ✅ riba 95 %
-- **B (griežtas): 95.6 %** – ×100 visiems neįmanomiems (0).
+- **A (savininko taisyklė): 91.5 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
+- **B (griežtas): 91.5 %** – ×100 visiems neįmanomiems (0).
 - **Kopija be klaidų** (kritikas 5: 0 raudonų normų klaidų): 1 iš 1 namų.
-- Paspaudimų 182: geri 174, blogi 8, neįmanomi 0 (kambarių 0, kitų 0).
+- Paspaudimų 234: geri 214, blogi 20, neįmanomi 0 (kambarių 0, kitų 0).
 
 | Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Normų raudonos (kritikas 5) | Kas krenta |
 |---|---|---|---|---|---|---|---|---|---|
-| 39-dvaras-mansarda – Dvaras 20 × 11 m: vienas pilnas aukštas ir mansarda po laužtiniu stogu su liukarnomis ir stoglangiais | **95.6 %** | 95.6 % | 182 | 174 | 8 | 0 | 0 | 0 ✅ | 1 a.: laiptai stairs-u-winder (4) – nuokrypis 11 cm (padėta 910; 700, pasukta 0°); Stogas: mansard, 70° (4) – tipas mansard, nuolydis ?° / 70°, karnizas 50 / 50 cm, kraigas – / x, plokščiai dengta 0 % 1 a. ploto |
+| 39-dvaras-mansarda – Dvaras 20 × 11 m: vienas pilnas aukštas ir mansarda po laužtiniu stogu su liukarnomis ir stoglangiais | **91.5 %** | 91.5 % | 234 | 214 | 20 | 0 | 0 | 0 ✅ | 1 a.: laiptai stairs-u-winder (4) – nuokrypis 11 cm (padėta 910; 700, pasukta 0°); Stogelis (dormer) 150×140 ties (250; 1100) (5) – stoglangio nėra; Stogelis (dormer) 150×140 ties (1750; 1100) (5) – vieta ±380 cm, dormer-gable-150, plotis 150 / 150; porch (porch) 500 cm – S pusė (6) – pusė S, vieta ±20 cm, plotis 360 / 500 cm |
 
 ## Žingsniai
 
@@ -31,7 +31,7 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 1 a.: kambarys „Salė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 38.50 / 38.50 m²
 - ✅ 1 a.: kambarys „Biblioteka“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 27.50 / 27.50 m²
 - ❌ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 11 cm (padėta 910; 700, pasukta 0°)
-- ✅ 1 a.: laiptų pataisa (pasukti / perkelti) – 5 pasp. – po pataisos (910; 690), 0°
+- ✅ 1 a.: laiptų pataisa (pasukti / perkelti) – 4 pasp. – po pataisos (915; 690), 0°
 - ✅ 1 a.: durys 140×240 ties (1000; 1100) – 5 pasp. – vieta ±0 cm, plotis 140/140, aukštis 240/240
 - ✅ 1 a.: durys 100×210 ties (500; 950) – 3 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
 - ✅ 1 a.: durys 100×210 ties (800; 950) – 2 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
@@ -85,6 +85,20 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 2 a.: durys 80×210 ties (1000; 480) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (1400; 480) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (1800; 480) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
-- ❌ Stogas: mansard, 70° – 4 pasp. – tipas mansard, nuolydis ?° / 70°, karnizas 50 / 50 cm, kraigas – / x, plokščiai dengta 0 % 1 a. ploto
-- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): mansard-slopes, dormer, dormer, dormer, dormer, dormer, skylight, skylight, skylight, skylight, porch, symmetry
+- ✅ Stogas: mansard, 70° – 5 pasp. – tipas mansard, nuolydis 66° / 70° (3D), karnizas 50 / 50 cm, kraigas – / x, plokščiai dengta 0 % 1 a. ploto
+- ❌ Stogelis (dormer) 150×140 ties (250; 1100) – 5 pasp. – stoglangio nėra
+- ✅ Stogelis (dormer) 150×140 ties (650; 1100) – 5 pasp. – vieta ±0 cm, dormer-gable-150, plotis 150 / 150
+- ✅ Stogelis (dormer) 150×140 ties (1000; 1100) – 5 pasp. – vieta ±0 cm, dormer-gable-150, plotis 150 / 150
+- ✅ Stogelis (dormer) 150×140 ties (1350; 1100) – 5 pasp. – vieta ±0 cm, dormer-gable-150, plotis 150 / 150
+- ❌ Stogelis (dormer) 150×140 ties (1750; 1100) – 5 pasp. – vieta ±380 cm, dormer-gable-150, plotis 150 / 150
+- ✅ Stoglangis 78×118 ties (200; 150) – 6 pasp. – vieta ±0 cm, sky-78x118, plotis 78 / 78
+- ✅ Stoglangis 78×118 ties (600; 150) – 5 pasp. – vieta ±0 cm, sky-78x118, plotis 78 / 78
+- ✅ Stoglangis 78×118 ties (1400; 150) – 5 pasp. – vieta ±0 cm, sky-78x118, plotis 78 / 78
+- ✅ Stoglangis 78×118 ties (1800; 150) – 5 pasp. – vieta ±0 cm, sky-78x118, plotis 78 / 78
+- ❌ porch (porch) 500 cm – S pusė – 6 pasp. – pusė S, vieta ±20 cm, plotis 360 / 500 cm
+- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): mansard-slopes, symmetry
 
+
+## Nukritę namai (taisyklė: nė vieno namo % nekrenta)
+
+- 39-dvaras-mansarda 95.6 → 91.5 %

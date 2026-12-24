@@ -97,7 +97,7 @@
   "91. Pažymėti angą o21",
   "92. Lango tipas skydelyje: vitrina",
   "93. Įrankis: window",
-  "94. Lango tipas (ruošinys): tall",
+  "94. Lango tipas (ruošinys): hst",
   "95. Savas plotis, cm = 240",
   "96. Savas aukštis, cm = 260",
   "97. Sava palangė, cm = 0",
@@ -152,7 +152,7 @@
   "146. Pažymėti angą o27",
   "147. Lango tipas skydelyje: vitrina",
   "148. Įrankis: window",
-  "149. Lango tipas (ruošinys): tall",
+  "149. Lango tipas (ruošinys): hst",
   "150. Savas plotis, cm = 240",
   "151. Savas aukštis, cm = 240",
   "152. Sava palangė, cm = 0",
@@ -928,9 +928,9 @@
   {
    "kind": "roof-terrace",
    "id": "f2",
-   "status": "ok",
+   "status": "netikslu",
    "want": "114 m²",
-   "got": "atvirų dalių 2, 114 m², aukštai 0,1",
+   "got": "atvirų dalių 1, 0.6 m², aukštai 1",
    "why": "terasa – visoms atviroms dalims iš karto (atskirai dydžio / turėklo nenustatysi)"
   },
   {
@@ -997,39 +997,61 @@
   ],
   "top": 2,
   "oddRooms": [],
-  "roofs": 0,
+  "roofs": 2,
   "roof": {
    "type": "flat",
    "pitch": 35,
    "overhang": 50,
    "exposed": "terrace"
   },
-  "roofParts": [],
+  "roofParts": [
+   {
+    "type": "gable",
+    "pitch": 25,
+    "overhang": 40,
+    "rooms": [
+     "Svetainė a.0",
+     "Virtuvė a.0",
+     "Miegamasis a.0"
+    ]
+   },
+   {
+    "type": "gable",
+    "pitch": 25,
+    "overhang": 40,
+    "rooms": [
+     "Vaikų kambarys a.1",
+     "Miegamasis 2 a.1",
+     "Vonia 3 a.1",
+     "Miegamasis 3 a.1"
+    ]
+   }
+  ],
   "apsaugos": []
  },
  "idMap": {
-  "r1": "ryymd4ml",
-  "r2": "r3wiik3n",
-  "r3": "rx9b6tds",
-  "r4": "rr8obqxi",
-  "r5": "ry11uynz",
-  "r6": "rukj1xyz",
-  "r7": "rm6x0i88",
-  "r8": "rfr4wgjd",
-  "r9": "r4d41k2j",
-  "r10": "rkq6mtgf",
-  "r11": "r3y45td8",
-  "r12": "r4jprezk",
-  "r13": "rc7j84lm",
-  "r14": "rh4w7p0y",
-  "r15": "rsfm8qtd",
-  "r16": "rti1ddb3",
-  "r17": "revfekr9",
-  "r18": "rq7ekzaz",
-  "r19": "ri4sss8w"
+  "r1": "rkeuy3za",
+  "r2": "ru3hb0s0",
+  "r3": "r0hugilj",
+  "r4": "ra01u24l",
+  "r5": "ron5eynr",
+  "r6": "rs9i704r",
+  "r7": "rrzw7z3g",
+  "r8": "r9tzx0kt",
+  "r9": "rjc990a0",
+  "r10": "r6gxtzyr",
+  "r11": "rrewrtsl",
+  "r12": "r5wo2x90",
+  "r13": "rmo19xex",
+  "r14": "rmp7yi6d",
+  "r15": "r2l5k00m",
+  "r16": "r6dd5x3w",
+  "r17": "r8fx9xm5",
+  "r18": "rwmtkak1",
+  "r19": "rnvz3kc6"
  },
- "projectBytes": 11943,
- "sec": 150,
- "app": "d11954fa",
- "at": "2026-12-24T11:52Z"
+ "projectBytes": 12218,
+ "sec": 146,
+ "app": "5ed6a211",
+ "at": "2026-12-24T13:27Z"
 }

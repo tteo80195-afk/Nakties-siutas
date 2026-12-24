@@ -1,17 +1,17 @@
 # Aruodo kopija – matuoklis (KOKYBĖ)
 
-commit bd942525 · 2026-12-24 12:02 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
+commit 05daf6d0 · 2026-12-24 13:41 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
 
 Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.
 
-- **A (savininko taisyklė): 86.5 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
-- **B (griežtas): 86.5 %** – ×100 visiems neįmanomiems (0).
+- **A (savininko taisyklė): 87.6 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
+- **B (griežtas): 87.6 %** – ×100 visiems neįmanomiems (0).
 - **Kopija be klaidų** (kritikas 5: 0 raudonų normų klaidų): 1 iš 1 namų.
-- Paspaudimų 208: geri 180, blogi 28, neįmanomi 0 (kambarių 0, kitų 0).
+- Paspaudimų 210: geri 184, blogi 26, neįmanomi 0 (kambarių 0, kitų 0).
 
 | Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Normų raudonos (kritikas 5) | Kas krenta |
 |---|---|---|---|---|---|---|---|---|---|
-| 42-pakopines-terasos – Trijų aukštų modernus namas: kiekvienas aukštas atsitraukia iš pietų ir vakarų, dvi L formos stogo terasos | **86.5 %** | 86.5 % | 208 | 180 | 28 | 0 | 0 | 0 ✅ | 1 a.: laiptai stairs-u-winder (4) – nuokrypis 20 cm (padėta 1275; 155, pasukta 0°); 1 a.: laiptų pataisa (pasukti / perkelti) (7) – po pataisos (1275; 155), 0°; 2 a.: kambarys „Koridorius 2 a.“ (stačiakampis) (2) – kampų nuokrypis 10 cm, plotas 10.20 / 11.05 m²; 2 a.: kambarys „Vonia 3“ (stačiakampis) (3) – kampų nuokrypis 10 cm, plotas 6.00 / 5.80 m²; 2 a.: kambarys „Miegamasis 2“ (stačiakampis) (2) – kampų nuokrypis 10 cm, plotas 13.50 / 13.05 m²; 2 a.: „Terasa 2 a.“ – atvira žemesnio aukšto stogo dalis kaip terasa (7) – atvira dalis – terrace, uždengta kambariu; Stogas: flat (3) – tipas flat, karnizas 50 / 0 cm |
+| 42-pakopines-terasos – Trijų aukštų modernus namas: kiekvienas aukštas atsitraukia iš pietų ir vakarų, dvi L formos stogo terasos | **87.6 %** | 87.6 % | 210 | 184 | 26 | 0 | 0 | 0 ✅ | 1 a.: laiptai stairs-u-winder (4) – nuokrypis 20 cm (padėta 1275; 155, pasukta 0°); 1 a.: laiptų pataisa (pasukti / perkelti) (7) – po pataisos (1275; 155), 0°; 2 a.: kambarys „Koridorius 2 a.“ (stačiakampis) (2) – kampų nuokrypis 10 cm, plotas 10.20 / 11.05 m²; 2 a.: kambarys „Vonia 3“ (stačiakampis) (3) – kampų nuokrypis 10 cm, plotas 6.00 / 5.80 m²; 2 a.: kambarys „Miegamasis 2“ (stačiakampis) (2) – kampų nuokrypis 10 cm, plotas 13.50 / 13.05 m²; 2 a.: durys 200×210 ties (525; 800) (3) – plane gerai, bet 3D: iš lauko uždengta 28 % (L:roof/exproof/roof 5, V:roof/exproof/roof 5) – vieta ±0 cm, plotis 200/200, aukštis 210/210; 2 a.: durys 200×210 ties (1175; 800) (2) – plane gerai, bet 3D: iš lauko uždengta 28 % (L:roof/exproof/roof 5, V:roof/exproof/roof 5) – vieta ±0 cm, plotis 200/200, aukštis 210/210; 3 a.: durys 200×210 ties (800; 500) (3) – plane gerai, bet 3D: iš lauko uždengta 28 |
 
 ## Žingsniai
 
@@ -56,7 +56,7 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 2 a.: kambarys „Tėvų miegamasis“ (6 kampų) – 9 pasp. – kampų nuokrypis 10 cm, plotas 16.50 / 16.30 m²
 - ❌ 2 a.: kambarys „Vonia 3“ (stačiakampis) – 3 pasp. – kampų nuokrypis 10 cm, plotas 6.00 / 5.80 m²
 - ❌ 2 a.: kambarys „Miegamasis 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 10 cm, plotas 13.50 / 13.05 m²
-- ❌ 2 a.: „Terasa 2 a.“ – atvira žemesnio aukšto stogo dalis kaip terasa – 7 pasp. – atvira dalis – terrace, uždengta kambariu
+- ✅ 2 a.: „Terasa 2 a.“ – atvira žemesnio aukšto stogo dalis kaip terasa – 7 pasp. – atvira dalis – terrace
 - ✅ 2 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 0 cm (padėta 1275; 135, pasukta 0°)
 - ✅ 2 a.: durys 70×210 ties (600; 380) – 4 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (750; 380) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
@@ -65,8 +65,8 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 2 a.: durys 80×210 ties (550; 445) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (850; 510) – 1 pasp. – vieta ±10 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (1150; 510) – 1 pasp. – vieta ±10 cm, plotis 80/80, aukštis 210/210
-- ✅ 2 a.: durys 200×210 ties (525; 800) – 3 pasp. – vieta ±0 cm, plotis 200/200, aukštis 210/210
-- ✅ 2 a.: durys 200×210 ties (1175; 800) – 2 pasp. – vieta ±0 cm, plotis 200/200, aukštis 210/210
+- ❌ 2 a.: durys 200×210 ties (525; 800) – 3 pasp. – plane gerai, bet 3D: iš lauko uždengta 28 % (L:roof/exproof/roof 5, V:roof/exproof/roof 5) – vieta ±0 cm, plotis 200/200, aukštis 210/210
+- ❌ 2 a.: durys 200×210 ties (1175; 800) – 2 pasp. – plane gerai, bet 3D: iš lauko uždengta 28 % (L:roof/exproof/roof 5, V:roof/exproof/roof 5) – vieta ±0 cm, plotis 200/200, aukštis 210/210
 - ✅ 2 a.: langas 300×240 ties (300; 590) – 5 pasp. – vieta ±0 cm, plotis 300/300, aukštis 240/240, palangė 0/0
 - ✅ 2 a.: langas 240×240 ties (300; 190) – 4 pasp. – vieta ±0 cm, plotis 240/240, aukštis 240/240, palangė 0/0
 - ✅ 2 a.: langas 60×90 ties (750; 0) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
@@ -81,10 +81,11 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 3 a.: kambarys „Studija“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 27.50 / 27.50 m²
 - ✅ 3 a.: „Terasa 3 a.“ – atvira žemesnio aukšto stogo dalis kaip terasa – 6 pasp. – atvira dalis – terrace
 - ✅ 3 a.: durys 90×210 ties (1150; 375) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
-- ✅ 3 a.: durys 200×210 ties (800; 500) – 3 pasp. – vieta ±0 cm, plotis 200/200, aukštis 210/210
+- ❌ 3 a.: durys 200×210 ties (800; 500) – 3 pasp. – plane gerai, bet 3D: iš lauko uždengta 28 % (L:roof/exproof/roof 5, V:roof/exproof/roof 5) – vieta ±0 cm, plotis 200/200, aukštis 210/210
 - ✅ 3 a.: langas 400×240 ties (600; 250) – 5 pasp. – vieta ±0 cm, plotis 400/400, aukštis 240/240, palangė 0/0
 - ✅ 3 a.: langas 240×150 ties (875; 0) – 4 pasp. – vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85
 - ✅ 3 a.: langas 120×240 ties (1275; 500) – 4 pasp. – vieta ±0 cm, plotis 120/120, aukštis 240/240, palangė 0/0
-- ❌ Stogas: flat – 3 pasp. – tipas flat, karnizas 50 / 0 cm
+- ✅ Stogas: flat – 3 pasp. – tipas flat
+- ✅ Parapetas 45 cm – 2 pasp. – parapetas 45 / 45 cm
 - ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): corner-window, roof-terrace
 

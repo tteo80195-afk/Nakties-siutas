@@ -156,7 +156,7 @@
   "150. Pažymėti angą o25",
   "151. Lango tipas skydelyje: vitrina",
   "152. Įrankis: window",
-  "153. Lango tipas (ruošinys): tall",
+  "153. Lango tipas (ruošinys): hst",
   "154. Savas plotis, cm = 240",
   "155. Savas aukštis, cm = 250",
   "156. Sava palangė, cm = 0",
@@ -776,9 +776,9 @@
   {
    "kind": "roof-terrace",
    "id": "f4",
-   "status": "ok",
+   "status": "netikslu",
    "want": "42 m²",
-   "got": "atvirų dalių 1, 42 m², aukštai 0",
+   "got": "atvirų dalių 1, 2 m², aukštai 0",
    "why": "terasa – visoms atviroms dalims iš karto (atskirai dydžio / turėklo nenustatysi)"
   },
   {
@@ -831,42 +831,46 @@
   ],
   "top": 1,
   "oddRooms": [],
-  "roofs": 0,
+  "roofs": 1,
   "roof": {
    "type": "flat",
    "pitch": 35,
    "overhang": 50,
    "exposed": "terrace"
   },
-  "roofParts": [],
+  "roofParts": [
+   {
+    "type": "gable",
+    "pitch": 25,
+    "overhang": 40,
+    "rooms": [
+     "Svetainė a.0"
+    ]
+   }
+  ],
   "apsaugos": [
-   "„Garažas“ atskirtas nuo namo – nesiliečia su kitais kambariais.",
-   "„Koridorius“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m).",
-   "„Kabinetas“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m).",
-   "„Vonia“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m).",
-   "„Vonia 2“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m).",
-   "„Miegamasis 3“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m)."
+   "„Garažas“ atskirtas nuo namo – nesiliečia su kitais kambariais."
   ]
  },
  "idMap": {
-  "r1": "req05rgt",
-  "r2": "rvz3sfqy",
-  "r3": "r8v0czq4",
-  "r4": "rootx0yy",
-  "r5": "rprbohb9",
-  "r6": "r3b6uikg",
-  "r7": "rl4knfhg",
-  "r8": "rf46zett",
-  "r9": "r9qczy3x",
-  "r10": "r1dwgsqi",
-  "r11": "rng756ri",
-  "r12": "r9ig8yqj",
-  "r13": "r8d5cpth",
-  "r14": "rjzcl6g4",
-  "r15": "rosanzi7"
+  "r1": "rniaji64",
+  "r2": "rvq069j9",
+  "r3": "r4rz6k91",
+  "r4": "r4jrhfo8",
+  "r5": "rhhaaqvs",
+  "r6": "rvm57tpm",
+  "r7": "ruzf500o",
+  "r8": "r5zbkqre",
+  "r9": "rhins5a4",
+  "r10": "rvdn5ta4",
+  "r11": "r3vvout9",
+  "r12": "rl8ml5xh",
+  "r13": "r45uvlhb",
+  "r14": "rpsy5foe",
+  "r15": "rhux8hjj"
  },
- "projectBytes": 9730,
- "sec": 120,
- "app": "d11954fa",
- "at": "2026-12-24T11:44Z"
+ "projectBytes": 9855,
+ "sec": 133,
+ "app": "5ed6a211",
+ "at": "2026-12-24T13:36Z"
 }

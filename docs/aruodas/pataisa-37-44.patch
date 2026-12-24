@@ -55,3 +55,14 @@
        const tr = N.Core.facade.trimOf ? N.Core.facade.trimOf(p) : (p.exterior || {}).winTrim, cur = tr && tr.style ? (tr.mat || 'fac-paint-white') : ''; // APDAILA #6: numatyti (auto) balti apvadai rodomi kaip pasirinkti
        const TM = [['', 'Be apvadų'], ['fac-paint-white', 'Balti apvadai'], ['fac-plaster-anthracite', 'Grafito apvadai'], ['fac-wood-natural', 'Mediniai apvadai']];
        h += `<h3>${esc(t('Langų apvadai'))}</h3><div class="chips">` + TM.map(([id, n]) => `<button class="chip${id === cur ? ' on' : ''}" data-act="trim" data-id="${esc(id)}">${esc(t(n))}</button>`).join('') + '</div>';
+--- a/app/js/attic.js
++++ b/app/js/attic.js
+@@ -117,7 +117,7 @@
+     let base, h1 = 0;
+     // #1 (nauji namai 39 / 14): vienas šaltinis su stogu (roofgeo.js legacyFaces, c-roof.js) – R.mansard: low / up (°) ir h1 (m); anksčiau čia buvo fiksuoti 72° / 18° ir savas h1
+     const MS = (p.roof && p.roof.mansard) || {}, tL = Math.tan((Math.max(55, Math.min(82, +MS.low || 72)) * Math.PI) / 180), tU = Math.tan((Math.max(8, Math.min(40, +MS.up || 18)) * Math.PI) / 180);
+-    if (type === 'mansard') { h1 = +MS.h1 > 0 ? +MS.h1 * 100 : mansardH1(H, g, knee, ext, tL); base = H + g + 12 - h1; }
++    if (type === 'mansard') { h1 = +MS.h1 > 0 ? +MS.h1 * 100 : mansardH1(H, g, knee, ext, tL); base = H + g + 12 - h1; if (!(+MS.h1 > 0) && base < -15) { base = -15; h1 = H + g + 12 - base; } } // sienelė 0: šlaitas prasideda ties perdanga, ne žemiau (39: 1 a. fasadas kyšojo pro šlaitą)
+     else base = knee + g - ext * tan - uOff;
+     return { p, li, knee, H, g, ext, type, pitch, tan, thick, uOff, base, h1, tL, tU, z0: N.levelZ(p, li), slab: L.slab || 0, rects: rectsOf(polys, ext), geom: N.levelGeom(p, li), rg: undefined };
+   }
