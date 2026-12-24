@@ -24,6 +24,7 @@ const R = L.checker('isore-apatinis-stogas');
     // KRITINĖ (kritika 13:30): plokščias / terasa NIEKADA negauna šlaitinio stogo; numatytasis tipas (typeSet nenustatytas) – irgi ne; perjungus į plokščią – auto stogas nuimamas
     mk([[600, 0, 1200, 500]]); p.roof.type = 'flat'; N.App.commit(); out.flatParts = (p.roofs || []).filter((q) => q.lowerAuto).length;
     out.defParts = 0;
+    mk([[600, 0, 1200, 500]]); delete p.roof.lowerPitch; p.roof.pitch = 35; N.App.commit(); p.roof.pitch = 28; N.App.commit(); out.follow = ((p.roofs || []).find((q) => q.lowerAuto) || {}).pitch;
     // D (39): mansardos variantas su sienele 0 – lūžio aukštis skaičiuojamas (h1 nenustatytas); su sienele – variantų h1
     mk([[600, 0, 1200, 500]]); p.levels[1].knee = 0; N.Isore.roofs.setMansard(p, N.Isore.roofs.mansardVariants[4].id); out.m0 = p.roof.mansard.h1 === undefined; p.levels[1].knee = 90; N.Isore.roofs.setMansard(p, N.Isore.roofs.mansardVariants[4].id); out.m1 = p.roof.mansard.h1 === 2; p.roof.type = 'hip'; delete p.roof.mansard;
     // A (44): ranka pakeistas automatinio stogo sparnas nebeperrašomas, numatytas nuolydis – iš pagrindinio stogo
@@ -40,6 +41,7 @@ const R = L.checker('isore-apatinis-stogas');
   R.chk(r.flatParts === 0 && r.defParts === 0 && r.pre === 1 && r.sw === '0:-', `plokščias stogas / numatytasis tipas – be auto stogo (${r.flatParts}, ${r.defParts}); šlaitinis → plokščias: ${r.pre} → ${r.sw}`, 'X');
   R.chk(r.defPitch === 35 && /^1:/.test(r.kept), `ranka pakeista apatinio aukšto stogo dalis nebeperrašoma (${r.kept}), numatytas nuolydis iš pagrindinio stogo (${r.defPitch}°)`, 'X');
   R.chk(r.m0 && r.m1, 'mansardos variantas: sienelė 0 → h1 skaičiuojamas, sienelė 90 → variantų h1', 'X');
+  R.chk(r.follow === 28, `nepaliestas apatinio aukšto stogas seka pagrindinio nuolydį (${r.follow}° iš 28°)`, 'X');
   R.chk(r.tpl === 0, 'šablonai neliečiami', 'X');
   // namai 37 / 40 / 42 (plokščias stogas + terasos): nė vieno šlaitinio stogo
   const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'docs', 'aruodas', 'namai');

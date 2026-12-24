@@ -186,7 +186,7 @@
     // sinchronizacija: patalpų sąrašai pagal dabartinį planą; dalys be patalpų šalinamos, naujiems lygiams – pridedamos
     let ch = false; const spec = lowerSpec(p, kind);
     const keep = [];
-    (p.roofs || []).forEach((q) => { if (!q.lowerAuto) { keep.push(q); return; } const g = G.find((x) => q.id === 'rf-low' + x.level || q.id.indexOf('rf-low' + x.level + 'b') === 0); if (!g) { ch = true; return; } if (JSON.stringify(g.rooms) !== JSON.stringify(q.rooms)) { q.rooms = g.rooms; ch = true; } keep.push(q); });
+    (p.roofs || []).forEach((q) => { if (!q.lowerAuto) { keep.push(q); return; } const g = G.find((x) => q.id === 'rf-low' + x.level || q.id.indexOf('rf-low' + x.level + 'b') === 0); if (!g) { ch = true; return; } if (JSON.stringify(g.rooms) !== JSON.stringify(q.rooms)) { q.rooms = g.rooms; ch = true; } if (q.la && spec.type !== 'flat' && q.type === q.la[0] && q.pitch === q.la[1] && q.overhang === q.la[2] && spec.pitch !== q.pitch) { q.pitch = q.la[1] = spec.pitch; ch = true; } /* nepaliestas stogas seka pagrindinio nuolydį */ keep.push(q); });
     G.forEach((g) => { if (!keep.some((q) => q.lowerAuto && q.id === 'rf-low' + g.level)) { keep.push(Object.assign({ id: lowId({ roofs: keep }, g.level), rooms: g.rooms, lowerAuto: true, la: [spec.type, spec.pitch, spec.overhang] }, spec)); ch = true; } });
     if (ch) { p.roofs = keep; if (!p.roofs.length) delete p.roofs; if (p._rev != null) p._rev++; }
     return ch;
