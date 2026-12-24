@@ -3582,7 +3582,7 @@ vec3 NamasAgX( vec3 color ) {
           } else if (w.ext && basement) {
             // cokolinis aukštas: atidengta rūsio siena šlaite
             const bm = p.site && p.site.walkout ? facM : matOf({ id: 'plinth-' + (p.exterior.plinth || '#55595f'), tex: 'concrete', color: p.exterior.plinth || '#55595f' }); // X (grafikos kartelė): cokolis su PBR (normalės + šiurkštumas), ne vienspalvis
-            quad(pc.y0, pc.y1 + (pc.y1 >= L.height - 1 ? (L.slab || 0) : 0), bm, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
+            quad(pc.y0, Math.min(pc.y1 + (pc.y1 >= L.height - 1 ? (L.slab || 0) : 0), li < 0 ? -z0 : Infinity), bm, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) }); // kritika 1500 #2 (41): rūsio fasadas baigiasi ties 1 a. grindimis (nekyšo į kambarius)
           }
         }
       }
@@ -3957,7 +3957,7 @@ vec3 NamasAgX( vec3 color ) {
       else if (li < 0) { y0 = M(z0) - 0.25; y1 = M(z0); st = 'found'; }
       else { y0 = M(z0 - (prev.slab || 30)); y1 = M(z0); st = 'slab:' + li; }
       if (fo < 0) { y0 += M(fo); y1 += M(fo); } // nuleistos grindys – pagrindas žemiau (podiumas / sienų juosta – b6-architektura.js)
-      const sl = new T.Mesh(slabGeo(r.pts, y0, y1, li > 0 ? hb : rh), matOf('raw-slab'));
+      const sl = new T.Mesh(slabGeo(r.pts, y0, y1, li >= 0 ? hb : rh), matOf('raw-slab')); // kritika 1500 #1: ir 1 a. perdangoje – anga virš rūsio laiptų
       sl.receiveShadow = true; sl.castShadow = li > 0;
       Object.assign(sl.userData, { stage: st, level: li, part: 'slab', pick, disposable: true });
       root.add(sl);

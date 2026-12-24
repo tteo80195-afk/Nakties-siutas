@@ -549,7 +549,8 @@
         const hb = G().bbox(pts), sb = G().bbox(site);
         if (hb.w <= sb.w && hb.h <= sb.h) {
           const dx = hb.x0 < sb.x0 ? hb.x0 - sb.x0 : hb.x1 > sb.x1 ? hb.x1 - sb.x1 : 0, dy = hb.y0 < sb.y0 ? hb.y0 - sb.y0 : hb.y1 > sb.y1 ? hb.y1 - sb.y1 : 0;
-          if ((dx || dy) && Math.max(Math.abs(dx), Math.abs(dy)) <= 100) { p.site.x = Math.round(sb.x0 + dx); p.site.y = Math.round(sb.y0 + dy); siteStops.push({ id: r.id, name: rName(r), how: 'site' }); return; }
+          const ov = Math.max(Math.abs(dx), Math.abs(dy)), touch = sameLevel(p, r).some((q) => nearest(r.pts, q.pts).d <= 30); // naujas 38: oficina prie namo – už sklypo 4,5 m
+          if ((dx || dy) && (ov <= 100 || (touch && ov <= 800))) { p.site.x = Math.round(sb.x0 + dx); p.site.y = Math.round(sb.y0 + dy); siteStops.push({ id: r.id, name: rName(r), how: 'site' }); return; }
         }
       }
       const others = isOut(r) ? [] : sameLevel(p, r).map((q) => q.pts), fb = G().bbox(site);
