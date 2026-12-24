@@ -1,7 +1,7 @@
 {
- "head": "985cd6db",
- "base": "52f0afe",
- "at": "2026-12-23T23:17:13.646Z",
+ "head": "5a3ffe52",
+ "base": "5a3ffe5",
+ "at": "2026-12-24T13:26:52.623Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -59,7 +59,7 @@
   },
   "10": {
    "s": "raudona",
-   "why": "(g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (81244 trikampių)",
+   "why": "(g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (79395 trikampių)",
    "keys": [
     "(g) z-fighting: sutampančios plokštumos # iš # šablonų (# trikampių)"
    ]
@@ -132,11 +132,9 @@
    "keys": []
   },
   "28": {
-   "s": "raudona",
-   "why": "(K5) garažo vartai matomi iki žemės (spindulys iš lauko 5 cm virš žemės pirma pataiko į vartus): blogai 6 / 12",
-   "keys": [
-    "(K#) garažo vartai matomi iki žemės (spindulys iš lauko # cm virš žemės pirma pataiko į va"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "31": {
    "s": "žalia",
@@ -149,11 +147,9 @@
    "keys": []
   },
   "33": {
-   "s": "raudona",
-   "why": "(W5) grąžinus „giedra“ kadras kaip pradžioje: |Δ| 4.0 (≤ 3)",
-   "keys": [
-    "(W#) grąžinus „giedra“ kadras kaip pradžioje: |Δ| # (≤ #)"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "2a": {
    "s": "žalia",
@@ -172,7 +168,7 @@
   },
   "10a": {
    "s": "raudona",
-   "why": "(1) kolonos nestovi ant baldų / per stalą: 10 iš 136 · (2) kolonos ne durų angoje: 14 iš 136",
+   "why": "(1) kolonos nestovi ant baldų / per stalą: 14 iš 136 · (2) kolonos ne durų angoje: 14 iš 136",
    "keys": [
     "(#) kolonos nestovi ant baldų / per stalą: # iš #",
     "(#) kolonos ne durų angoje: # iš #"
@@ -214,15 +210,13 @@
    "keys": []
   },
   "S8": {
-   "s": "raudona",
-   "why": "(S8e) uždarius namas kaip prieš atidarant: kadro |Δ| 3.1 (≤ 3), naujų konsolės klaidų 0",
-   "keys": [
-    "(S#e) uždarius namas kaip prieš atidarant: kadro |Δ| # (≤ #)# naujų konsolės klaidų #"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "PL": {
    "s": "raudona",
-   "why": "(F1) sąmatoje kiekviena patalpa su grindų, sienų (su paruošimu) ir lubų apdaila: trūksta 2 iš 102 patalpų · (F7) plytelių medžiagos: plytelių piešinys, dydis 3D kaip pavadinime ±5 %, siūlė 1,5–3 mm: netinka 40 iš 351 · (F8) įkainoti matomi gaminiai (PV, difuzoriai, rozetės, jungikliai, alsuokliai) m",
+   "why": "(F1) sąmatoje kiekviena patalpa su grindų, sienų (su paruošimu) ir lubų apdaila: trūksta 2 iš 102 patalpų · (F7) plytelių medžiagos: plytelių piešinys, dydis 3D kaip pavadinime ±5 %, siūlė 1,5–3 mm: netinka 39 iš 351 · (F8) įkainoti matomi gaminiai (PV, difuzoriai, rozetės, jungikliai, alsuokliai) m",
    "keys": [
     "(F#) sąmatoje kiekviena patalpa su grindų# sienų (su paruošimu) ir lubų apdaila: trūksta #",
     "(F#) plytelių medžiagos: plytelių piešinys# dydis #D kaip pavadinime ±# # siūlė #–# mm: ne",
@@ -260,18 +254,9 @@
    "keys": []
   },
   "KP": {
-   "s": "raudona",
-   "why": "inf-ma-0r-4m-01: kambariai turi savo apdailą (10) · g-15-0-2-3: kambariai turi savo apdailą (7) · g-15-0-3-5: kambariai turi savo apdailą (16) · inf-ma-0r-4m-08: kambariai turi savo apdailą (15) · inf-ma-0r-5m-01: kambariai turi savo apdailą (17) · g-15-1-4-3: kambariai turi savo apdailą (22) · g-15",
-   "keys": [
-    "inf-ma-#r-#m-#: kambariai turi savo apdailą (#)",
-    "g-#-#-#-#: kambariai turi savo apdailą (#)",
-    "g-#-#-#-#: kambariai turi savo apdailą (#)",
-    "inf-ma-#r-#m-#: kambariai turi savo apdailą (#)",
-    "inf-ma-#r-#m-#: kambariai turi savo apdailą (#)",
-    "g-#-#-#-#: kambariai turi savo apdailą (#)",
-    "g-#-#-#-#: kambariai turi savo apdailą (#)",
-    "inf-ma-#r-#m-#: kambariai turi savo apdailą (#)"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "KD": {
    "s": "raudona",
@@ -280,12 +265,43 @@
     "lietvamzdžiai neina per angas (# namų)"
    ]
   },
-  "SV": {
+  "KVP": {
    "s": "raudona",
-   "why": "(V) „plan“: kaina ta pati (375100 / 371502 / 371502 €)",
+   "why": "rozetės ir jungikliai ne lango / durų angoje (14721)",
    "keys": [
-    "(V) „plan“: kaina ta pati (# / # / # €)"
+    "rozetės ir jungikliai ne lango / durų angoje (#)"
    ]
+  },
+  "KAP": {
+   "s": "raudona",
+   "why": "02-L-istriza: visi 10 kambariai naudojami · 04-antra-sviesa: visi 15 kambariai naudojami · 07-sublokuotas: visi 11 kambariai naudojami · 11-T-erkeris-balkonas: visi 12 kambariai naudojami · 13-bokstelis-apvali: visi 11 kambariai naudojami · 15-barnhouse-antresole: visi 6 kambariai naudojami · 16-mie",
+   "keys": [
+    "#-L-istriza: visi # kambariai naudojami",
+    "#-antra-sviesa: visi # kambariai naudojami",
+    "#-sublokuotas: visi # kambariai naudojami",
+    "#-T-erkeris-balkonas: visi # kambariai naudojami",
+    "#-bokstelis-apvali: visi # kambariai naudojami",
+    "#-barnhouse-antresole: visi # kambariai naudojami",
+    "#-miesto-#a: visi # kambariai naudojami",
+    "#-A-formos: visi # kambariai naudojami",
+    "#-trobele-priestatai: visi # kambariai naudojami",
+    "#-kiemas-mansardos: visi # kambariai naudojami",
+    "#-laiptu-rusys: visi # kambariai naudojami",
+    "#-zemos-pastoges: visi # kambariai naudojami",
+    "#-garazas-antresole: visi # kambariai naudojami",
+    "#-tvartas-rekonstruotas: visi # kambariai naudojami",
+    "#-du-turiai-#: visi # kambariai naudojami",
+    "#-dvarelis-portikas: visi # kambariai naudojami",
+    "#-mazos-patalpos: visi # kambariai naudojami",
+    "#-didziosios-erdves: visi # kambariai naudojami",
+    "#-sala-pravaziavimas-pirtis: visi # kambariai naudojami",
+    "#-ribos-ilgi-siauri-smailus: visi # kambariai naudojami"
+   ]
+  },
+  "SV": {
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "S1-7": {
    "s": "raudona",
@@ -303,11 +319,14 @@
   },
   "g": {
    "s": "raudona",
-   "why": "jaukus-80-pietryciai: skiriasi 1.10 % taškų (≤ 4 %), vidutiniškai 6.34 (≤ 6) · dviaukstis-180-pietryciai: skiriasi 0.97 % taškų (≤ 4 %), vidutiniškai 6.88 (≤ 6) · dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje);",
+   "why": "dviaukstis-180-virsus: skiriasi 7.08 % taškų (≤ 4 %), vidutiniškai 6.95 (≤ 6) · dviaukstis-180-pietryciai: skiriasi 5.79 % taškų (≤ 4 %), vidutiniškai 8.09 (≤ 6) · dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje)",
    "keys": [
-    "jaukus-#-pietryciai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
+    "dviaukstis-#-virsus: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "dviaukstis-#-pietryciai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "dviaukstis-#-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kė",
+    "klasika-mansarda-virsus: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
+    "klasika-mansarda-pietryciai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
+    "klasika-mansarda-siaures-vakarai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsake",
     "klasika-mansarda-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsak"
    ]
