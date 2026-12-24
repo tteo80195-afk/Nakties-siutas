@@ -5,7 +5,7 @@ if (/^test/.test(process.env.npm_lifecycle_event || '') && !process.argv[2]) { c
 const L = require('./kokybe/lib.js');
 const fs = require('fs'), path = require('path');
 const tag = process.argv[2] || 'pries';
-const ALL = ['37-kabantis-kubas', '38-dvaras-oficinos', '42-pakopines-terasos', '44-vila-bokstelis'];
+const ALL = ['37-kabantis-kubas', '38-dvaras-oficinos', '41-kubas-slaite', '42-pakopines-terasos', '44-vila-bokstelis'];
 const sel = (process.argv[3] || '').split(',').filter(Boolean), IDS = ALL.filter((i) => !sel.length || sel.some((s) => i.startsWith(s)));
 const DIR = path.join(L.ROOT, 'docs', 'reports', 'kadrai', 'apdaila', 'namai-' + tag);
 const W = 1600, H = 900;
@@ -21,7 +21,7 @@ const W = 1600, H = 900;
     if (process.env.SET) { await pg.evaluate((sid) => { const p = N.App.p, r0 = p.rooms.find((r) => !N.isOutdoor(r)); N.Apdaila.roomSet(p, r0.id, sid, 'all'); N.App.v3.setProject(p); }, process.env.SET); await pg.waitForFunction(() => !N.App.v3._busy && !N.App.v3._compiling, null, { timeout: 90000 }).catch(() => {}); }
     const cams = await pg.evaluate(() => {
       const p = N.App.p, G = N.G, out = {}, rs = p.rooms.filter((r) => !N.isOutdoor(r));
-      const pick = [['svetaine', rs.filter((r) => r.type === 'living')[0]], ['vonia1', rs.filter((r) => (N.ROOM_TYPES[r.type] || {}).wet && r.type !== 'wc')[0]], ['vonia2', rs.filter((r) => (N.ROOM_TYPES[r.type] || {}).wet && r.type !== 'wc')[1]], ['miegamasis', rs.filter((r) => r.type === 'bedroom')[0]]];
+      const pick = [['svetaine', rs.filter((r) => r.type === 'living')[0]], ['vonia1', rs.filter((r) => (N.ROOM_TYPES[r.type] || {}).wet && r.type !== 'wc')[0]], ['vonia2', rs.filter((r) => (N.ROOM_TYPES[r.type] || {}).wet && r.type !== 'wc')[1]], ['miegamasis', rs.filter((r) => r.type === 'bedroom')[0]], ['virtuve', rs.filter((r) => r.type === 'kitchen')[0]], ['pirtis', rs.filter((r) => r.type === 'sauna')[0]], ['wc', rs.filter((r) => r.type === 'wc')[0]], ['prieskambaris2', rs.filter((r) => r.type === 'hall')[1] || rs.filter((r) => r.type === 'hall')[0]]];
       for (const [k, r] of pick) {
         if (!r) continue;
         const bb = G.bbox(r.pts), cx = (bb.x0 + bb.x1) / 2, cy = (bb.y0 + bb.y1) / 2;
