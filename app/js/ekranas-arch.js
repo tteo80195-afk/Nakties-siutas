@@ -131,6 +131,46 @@
   };
   E.remove = function (id) { const a = A(), p = a && a.p; if (!p) return; const before = total(p); if (X().remove(p, id) !== undefined) done(t('Pašalinta'), before); };
 
+  /* ---------- KRITIKA 1330 #7: priestatai fasado brėžinyje (PDF ir programa) ----------
+     N.Drawings.faceHooks: kiekvienam N.IsoreArch įrašui – 3D paviršiai (kolonos, sija / frontonas, stogelis, balkono plokštė ir turėklas,
+     erkerio sienos), piešiami kartu su sienomis pagal gylį. Įrašas: a – pradžia ant sienos, u – kryptis, n – į lauką, w, d, h, level, y (cm). */
+  function archFaces(p, F) {
+    const X0 = X(); if (!X0 || !p.exterior || !p.exterior.arch || !p.exterior.arch.length) return;
+    const lz = (li) => (N.levelZ ? N.levelZ(p, li || 0) : 0);
+    X0.list(p).forEach((r) => {
+      if (!r || !r.a || !r.u || !r.n || !(r.w > 0)) return;
+      const v = X0.variantOf(r.type, r.variant) || { p: {} }, vp = v.p || {}, d = r.d || 60, h = r.h || 250;
+      const P = (al, out) => [r.a[0] + r.u[0] * al + r.n[0] * out, r.a[1] + r.u[1] * al + r.n[1] * out];
+      const z0 = lz(r.level) + (r.y || 0);
+      const face = (al0, al1, out, za, zb, kind, fill, op) => { const A2 = P(al0, out), B2 = P(al1, out); F.push({ P: [[A2[0], A2[1], za], [B2[0], B2[1], za], [B2[0], B2[1], zb], [A2[0], A2[1], zb]], n: [r.n[0], r.n[1], 0], kind: 'arch', st: 'view', L: 'FASADAI', f: fill, op, li: r.level || 0, base: false, arch: r.type }); };
+      const side = (al, o0, o1, za, zb, fill, sg) => { const A2 = P(al, o0), B2 = P(al, o1); F.push({ P: [[A2[0], A2[1], za], [B2[0], B2[1], za], [B2[0], B2[1], zb], [A2[0], A2[1], zb]], n: [r.u[0] * sg, r.u[1] * sg, 0], kind: 'arch', st: 'view', L: 'FASADAI', f: fill, li: r.level || 0, base: false, arch: r.type }); };
+      const W = r.w, light = vp.rc || '#f1f0ea';
+      if (r.type === 'colonnade' || r.type === 'arcade') { // portikas: kolonos per visą aukštį, sija, frontonas (jei yra)
+        const n = Math.max(2, r.cols || vp.n || Math.max(2, Math.round(W / 150) + 1)), cw = Math.min(40, W / (n * 2.2)), top = z0 + h, beam = 35;
+        face(0, W, d, top - beam, top, null, '#e7e3d8');
+        for (let i = 0; i < n; i++) { const c = (W - cw) * (n === 1 ? 0.5 : i / (n - 1)); face(c, c + cw, d - cw / 2, z0, top - beam, null, light); }
+        if (vp.pediment || vp.fronton || r.pediment) { const A2 = P(0, d), B2 = P(W, d), M2 = P(W / 2, d); F.push({ P: [[A2[0], A2[1], top], [B2[0], B2[1], top], [M2[0], M2[1], top + Math.min(160, W * 0.18)]], n: [r.n[0], r.n[1], 0], kind: 'arch', st: 'view', L: 'FASADAI', f: '#ece7dc', li: r.level || 0, base: false, arch: r.type }); }
+      } else if (r.type === 'balcony' || r.type === 'juliet') { // plokštė + turėklas
+        const slab = 18, rail = 105, dd = r.type === 'juliet' ? 20 : d, glass = vp.rail === 'glass';
+        face(0, W, dd, z0 - slab, z0, null, '#9a9a96');
+        face(0, W, dd, z0, z0 + rail, null, glass ? '#bcd7ea' : vp.rail === 'solid' ? '#d9d6cf' : '#5b6670', glass ? 0.45 : vp.rail === 'solid' ? 1 : 0.35);
+        if (dd > 30) { side(0, 0, dd, z0, z0 + rail, glass ? '#bcd7ea' : '#5b6670', -1); side(W, 0, dd, z0, z0 + rail, glass ? '#bcd7ea' : '#5b6670', 1); }
+      } else if (r.type === 'porch' || r.type === 'carport' || r.type === 'pergola') { // stogelis (+ stulpai, jei ne kronšteinai)
+        const top = z0 + h, th = r.type === 'pergola' ? 20 : 16;
+        face(0, W, d, top - th, top, null, r.type === 'pergola' ? '#8a6a4f' : '#3a3d41');
+        if (vp.sup !== 'brackets') [8, W - 22].forEach((c) => face(c, c + 14, d - 10, lz(r.level), top - th, null, r.type === 'porch' ? light : '#6f5a46'));
+        else [10, W - 40].forEach((c) => face(c, c + 30, 4, top - th - 45, top - th, null, '#3a3d41'));
+      } else if (r.type === 'bay' || r.type === 'conservatory') { // erkeris / žiemos sodas – iškyšos sienos ir stogelis
+        const glass = r.type === 'conservatory';
+        face(0, W, d, z0, z0 + h, null, glass ? '#bcd3e3' : '#efe9df', glass ? 0.6 : 1);
+        side(0, 0, d, z0, z0 + h, glass ? '#bcd3e3' : '#e4ddd0', -1); side(W, 0, d, z0, z0 + h, glass ? '#bcd3e3' : '#e4ddd0', 1);
+        face(-10, W + 10, d + 10, z0 + h, z0 + h + 18, null, '#3a3d41');
+      }
+    });
+  }
+  function hookFaces() { const DR = N.Drawings; if (!DR) return false; DR.faceHooks = DR.faceHooks || []; if (!DR.faceHooks.includes(archFaces)) DR.faceHooks.push(archFaces); return true; }
+  E.archFaces = archFaces;
+
   /* ---------- įėjimas Išorės skydelyje ---------- */
   function entry() {
     const pb = $('#pb'), a = A();
@@ -146,6 +186,7 @@
     pb.prepend(el);
   }
   function init() {
+    hookFaces();
     const pb = $('#pb');
     if (!pb) return;
     let q = false;

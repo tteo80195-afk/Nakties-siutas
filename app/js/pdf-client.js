@@ -97,6 +97,15 @@
     return true;
   }
   N.exportClientPDF_frame = frameHouse; // testams
+  /* KRITIKA 1330 #7: pjūvio perspektyvoje sienos buvo pilki blokai – kamera už namo, todėl GRAFIKA-L atranka (N.GL) ir baldų LOD slėpė
+     vidaus apdailą ir baldus kaip „iš lauko nematomus“. Pjūvio metu atranka išjungiama, LOD – kaip „Be stogo“ (cutaway), po to grąžinama. */
+  async function sectRender(v3, p, o) {
+    const GN = N.GL && N.GL.nasumas, off0 = N.GL_NASUMAS_OFF, cut0 = v3.cutaway;
+    N.GL_NASUMAS_OFF = true; if (GN && GN.restoreAll) GN.restoreAll(v3); v3._glCullKey = null; v3.cutaway = true;
+    try { return await N.PerspSection.render(v3, p, o); }
+    finally { N.GL_NASUMAS_OFF = off0; v3.cutaway = cut0; v3._glCullKey = null; v3.dirty = true; }
+  }
+  N.exportClientPDF_sect = sectRender; // testams
 
   /* ---------- 3 vizualizacijos ---------- */
   async function renders(p, v3, L, o) {
@@ -164,7 +173,7 @@
           // pjūvio perspektyva A–A (persp-section.js): ta pati plokštuma kaip 2D pjūvio
           if (N.PerspSection && !N._pdfFast) {
             try {
-              const ps = await N.PerspSection.render(v3, p, { w: W, h: H, frames, ao: frames >= 10 ? undefined : false, shadow: shadowMap || undefined });
+              const ps = await sectRender(v3, p, { w: W, h: H, frames, ao: frames >= 10 ? undefined : false, shadow: shadowMap || undefined });
               if (ps && ps.url) { const j = await L.toJpeg(ps.url, W, 0.86); if (j) res.sect = Object.assign(j, { caption: N.PerspSection.caption(p) }); }
             } catch (e) { console.warn('Pjūvio perspektyva', e); }
           }
