@@ -260,7 +260,7 @@
       const outs = p.rooms.filter((r) => r && Array.isArray(r.pts) && r.pts.length >= 3 && isOut(r));
       outs.forEach((r, i) => {
         for (let j = 0; j < i; j++) {
-          const q = outs[j]; if (q.type !== r.type) continue;
+          const q = outs[j]; if (q.type !== r.type || r.link || q.link) continue; // garažo jungties įvažiavimas (core/site.js, link) – sujungiamas su įvažiavimu, ne dubliuojamas
           const a = stackArea(r.pts, q.pts);
           if (a > 0.5e4) { out.push({ kind: 'room', id: r.id, code: 'stack', msg: tr('„{n}“ uždėta ant „{m}“ – {a} m² dengiasi ir būtų skaičiuojama du kartus. „Pataisyti“ perstums ją šalia.', { n: rName(r), m: rName(q), a: fmt(a / 1e4, 1) }) }); break; }
         }
