@@ -746,9 +746,9 @@
   if (!N.MAT) return;
   const en = (N.I18N = N.I18N || {}).en = (N.I18N.en || {});
   [
-    ['floor', 'fl-raw-screed', 'Be apdailos – cementinis lygintuvas', 'Be apdailos (lygintuvas)', 'concrete', '#b7b4ad', 'No finish – cement screed', 'No finish (screed)'],
-    ['wall', 'wall-raw-plaster', 'Be apdailos – tinkuota siena (be glaisto ir dažų)', 'Be apdailos (tinkas)', 'plaster', '#cdc8bf', 'No finish – plastered wall (no putty or paint)', 'No finish (plaster)'],
-    ['ceil', 'ceil-raw-plaster', 'Be apdailos – tinkuotos / betoninės lubos', 'Be apdailos (lubos)', 'plaster', '#d6d2ca', 'No finish – plastered / concrete ceiling', 'No finish (ceiling)'],
+    ['floor', 'fl-raw-screed', 'Be apdailos – cementinis lygintuvas', 'Be apdailos (lygintuvas)', 'concrete', '#c6c3bc', 'No finish – cement screed', 'No finish (screed)'],
+    ['wall', 'wall-raw-plaster', 'Be apdailos – tinkuota siena (be glaisto ir dažų)', 'Be apdailos (tinkas)', 'plaster', '#dcd7ce', 'No finish – plastered wall (no putty or paint)', 'No finish (plaster)'],
+    ['ceil', 'ceil-raw-plaster', 'Be apdailos – tinkuotos / betoninės lubos', 'Be apdailos (lubos)', 'plaster', '#e4e0d8', 'No finish – plastered / concrete ceiling', 'No finish (ceiling)'],
   ].forEach(([group, id, name, short, tex, color, enName, enShort]) => {
     if (!N.MAT[id]) N.MAT[id] = { id, group, name, short, tex, color, price: null, mult: 0, raw: true };
     en[name] = enName; en[short] = enShort;

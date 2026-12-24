@@ -35,6 +35,15 @@ const quick = process.argv.includes('--greitai');
   }
   R.chk(abad === 0, `Aruodo namai: visi ${use2.length} namų (${arooms} kambarių) su pilna apdaila`, 'APDAILA', Object.assign({ blogi: abad }, agaps));
   if (!quick) { fs.mkdirSync(path.join(L.ROOT, 'docs', 'reports'), { recursive: true }); fs.writeFileSync(path.join(L.ROOT, 'docs', 'reports', 'apdailos-pilnumas.md'), `# Apdailos pilnumas (tests/apdaila-pilnumas.js)\n\nŠablonai: ${use.length}, kambarių ${rooms}, su spragomis ${bad}. Aruodo namai: ${use2.length}, kambarių ${arooms}, su spragomis ${abad}.\n\n` + (rep.length ? rep.map((x) => '- ' + x).join('\n') : 'Spragų nėra.') + '\n'); }
+  // „be apdailos“ kambarys: 3D tinkuotas / betoninis paviršius, sąmatoje be apdailos darbų (danga, dažai, lubos, grindjuostė), bet grindų pagrindas ir tinkas – yra
+  const ub = await A.pg.evaluate(() => {
+    N.App.newFromTemplate('dviaukstis-180'); const p = N.App.p, r = p.rooms.find((q) => q.type === 'living'); const nm = r.name || N.ROOM_TYPES[r.type].name;
+    const lines = (x) => N.Core.derive(x).takeoff.lines.filter((l) => String(l.name).endsWith('– ' + nm)).map((l) => l.code);
+    const before = lines(p); N.Apdaila.unfinished(r); p._rev = (p._rev || 0) + 1; const after = lines(p), gaps = N.Apdaila.completeness(p).filter((g) => g.room === r.id).length;
+    N.Apdaila.finished(r); p._rev++; const back = lines(p);
+    return { before, after, gaps, back: back.length === before.length, raw: [r.floor, r.finish] };
+  });
+  R.chk(ub.after.includes('GRI-01') && ub.after.includes('SAP-01') && !ub.after.some((c) => /^(GRI-0[5-9]|GRI-1|SAP-02|LUB|KAT)/.test(c)) && ub.gaps === 0 && ub.back, '„be apdailos“ kambarys: sąmatoje tik pagrindas + tinkas (be dangos / dažų / lubų / grindjuostės), grįžtama atgal', 'APDAILA', ub);
   // plieninės sijos po lubomis – aptaisytos GK ir nudažytos (kritika S36)
   const bm = await A.pg.evaluate(async () => { N.App.newFromTemplate('inf-1a-0r-2m-03'); await new Promise((r) => setTimeout(r, 1500)); const v = N.App.v3; let steel = 0, clad = 0; v.root.traverse((m) => { if (m.isMesh && m.userData && m.userData.part === 'beam') { const c = [].concat(m.material)[0]; if (m.userData.clad && c && c.color && c.color.getHexString() === 'eeece6') clad++; else if ((c.metalness || 0) > 0.3) steel++; } }); return { steel, clad }; });
   R.chk(bm.clad > 0 && bm.steel === 0, 'plieninės sijos aptaisytos GK ir nudažytos (nėra plikų plieninių)', 'APDAILA', bm);
