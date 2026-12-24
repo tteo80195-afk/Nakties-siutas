@@ -465,6 +465,13 @@
     N.buildForecast = f;
     return true;
   }
+  /* KRITIKA S54: telefone Sąmatoje / Statyboje / Dokumentuose „Įrankiai“ atverdavo tuščią lapą (stalčius paslepia įrankių juostą).
+     Dabar pirmiausia uždaromas stalčius (grįžtama į planą / išorę / aplinką, iš kur atėjo), tada P atveria įrankių lapą su to žingsnio įrankiais. */
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-ms="tools"]');
+    if (!b || !document.body.dataset.drawer) return;
+    const S = N.Shell; if (S && S.closeDrawer) S.closeDrawer();
+  }, true);
   function init() {
     if (!wrapForecast()) setTimeout(wrapForecast, 500);
     patchShell();
