@@ -5,39 +5,39 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 836 061 € (**+27,61 %**; šablonų pokytis +20,80 % … +43,08 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 833 291 € (**+27,57 %**; šablonų pokytis +20,78 % … +43,08 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 331 503 | +28,74 % | 19,8 % |
-| barn-15 | 248 894 | 303 078 | +21,77 % | 17,5 % |
-| barn-90 | 195 642 | 237 838 | +21,57 % | 14,6 % |
+| atriumas-170 | 257 501 | 331 246 | +28,64 % | 19,8 % |
+| barn-15 | 248 894 | 303 013 | +21,74 % | 17,5 % |
+| barn-90 | 195 642 | 237 800 | +21,55 % | 14,6 % |
 | cabin-40 | 122 224 | 154 659 | +26,54 % | 17,6 % |
-| drugelis-110 | 206 824 | 255 116 | +23,35 % | 16,8 % |
-| dviaukstis-180 | 292 600 | 385 282 | +31,68 % | 25,4 % |
-| dviaukstis-terasa | 249 009 | 312 225 | +25,39 % | 18,3 % |
+| drugelis-110 | 206 824 | 255 071 | +23,33 % | 16,8 % |
+| dviaukstis-180 | 292 600 | 385 110 | +31,62 % | 25,3 % |
+| dviaukstis-terasa | 249 009 | 312 157 | +25,36 % | 18,3 % |
 | dvibutis | 327 747 | 410 739 | +25,32 % | 18,7 % |
-| erdvus-120 | 218 822 | 274 550 | +25,47 % | 21,0 % |
-| jaukus-80 | 158 862 | 203 179 | +27,90 % | 22,2 % |
-| keturslaitis-140 | 241 578 | 311 020 | +28,75 % | 19,7 % |
-| klasika-mansarda | 248 898 | 300 677 | +20,80 % | 23,0 % |
-| kompaktiskas-110 | 187 515 | 238 213 | +27,04 % | 21,1 % |
-| kubas-160 | 279 994 | 341 179 | +21,85 % | 20,4 % |
-| l-150 | 245 908 | 314 986 | +28,09 % | 20,2 % |
-| mansarda-130 | 243 807 | 300 053 | +23,07 % | 24,6 % |
-| miesto-3 | 252 416 | 316 403 | +25,35 % | 23,5 % |
-| mini-barn-60 | 151 209 | 198 375 | +31,19 % | 15,7 % |
-| pusantro-160 | 276 411 | 340 891 | +23,33 % | 25,5 % |
-| seimos-100 | 180 689 | 233 561 | +29,26 % | 21,1 % |
-| skandinaviskas-120 | 225 792 | 289 053 | +28,02 % | 15,0 % |
-| sodyba-pirtis | 214 193 | 273 024 | +27,47 % | 14,8 % |
-| su-garazu-120 | 193 824 | 256 817 | +32,50 % | 22,2 % |
-| su-garazu-180 | 306 709 | 415 795 | +35,57 % | 26,1 % |
+| erdvus-120 | 218 822 | 274 395 | +25,40 % | 21,0 % |
+| jaukus-80 | 158 862 | 203 145 | +27,88 % | 22,2 % |
+| keturslaitis-140 | 241 578 | 310 848 | +28,67 % | 19,7 % |
+| klasika-mansarda | 248 898 | 300 613 | +20,78 % | 23,0 % |
+| kompaktiskas-110 | 187 515 | 238 074 | +26,96 % | 21,0 % |
+| kubas-160 | 279 994 | 341 053 | +21,81 % | 20,3 % |
+| l-150 | 245 908 | 314 863 | +28,04 % | 20,2 % |
+| mansarda-130 | 243 807 | 299 853 | +22,99 % | 24,6 % |
+| miesto-3 | 252 416 | 316 186 | +25,26 % | 23,5 % |
+| mini-barn-60 | 151 209 | 198 347 | +31,17 % | 15,7 % |
+| pusantro-160 | 276 411 | 340 728 | +23,27 % | 25,5 % |
+| seimos-100 | 180 689 | 233 431 | +29,19 % | 21,1 % |
+| skandinaviskas-120 | 225 792 | 288 999 | +27,99 % | 15,0 % |
+| sodyba-pirtis | 214 193 | 272 975 | +27,44 % | 14,8 % |
+| su-garazu-120 | 193 824 | 256 776 | +32,48 % | 22,2 % |
+| su-garazu-180 | 306 709 | 415 654 | +35,52 % | 26,1 % |
 | su-kabinetu-garazu | 328 477 | 469 984 | +43,08 % | 24,9 % |
-| su-rusiu | 305 044 | 375 030 | +22,94 % | 20,1 % |
+| su-rusiu | 305 044 | 374 792 | +22,87 % | 20,1 % |
 | vienslaitis-100 | 185 833 | 232 299 | +25,00 % | 21,5 % |
 | vila-220 | 388 237 | 515 751 | +32,84 % | 22,7 % |
-| zalias-130 | 189 753 | 244 780 | +29,00 % | 14,7 % |
+| zalias-130 | 189 753 | 244 730 | +28,97 % | 14,7 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -881,4 +881,8 @@ Papildymas (2026-12-24, SV – kaina Paprasta ↔ Statybininkams): kiemo detali�
 
 K sprendimas (KRITIKAS Nr. 6, S47; APDAILA S36): šablonų virtuvės (kit-base / kit-base-low) dabar turi priešsienį NAM-PRI-01 (spintelių eilės ilgis × 0,6 m; tos sienos dalies dažai atimami) –
 visi 29 šablonai +0,04–0,07 %. Plieninių sijų aptaisymas LUB-10 (GK + dažai) įskaičiuojamas, kai projekte yra plieninė sija (šablonuose sijų nėra – pokyčio nėra).
+
+K (2026-12-24, papildymas): statybų grafiko brigadų perkalibravimas (data/schedule: M12 / K11 „Aplinka“ 5,1 → 6,9, M08 4,2 → 4,6) po to, kai Aplinkos numatytasis sklypas išsiplėtė (daugiau darbo valandų) – trukmės grįžta į tyrimo ±15 %;
+keičiasi tik laikino šildymo priedas GRF-SIL (kelių šablonų ±1–2 %), statybos eilutės nesikeičia.
+| 2026-12-24 | X (nauji namai 39 / 14, K17): mansardos apatinio lūžio šlaito aukštis neina žemiau pastogės aukšto grindų (h1 ≤ H + perdanga + 12; stogas nebedengia apatinio aukšto langų); pastogės sienos ir stogas naudoja tą patį `R.mansard` low / up / h1 (attic.js) | mansarda-130 | roof −110 €, facade +76 €, shell +53 €, interior +12 € | 299 853 € | 299 893 € (+0,01 %) |
 

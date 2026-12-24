@@ -102,7 +102,11 @@
       doc.text(doc.splitTextToSize(lt(l.name), 106)[0], M + 60, y);
       doc.text(lt(N.fmtN(l.qty, 2) + ' ' + (l.unit || '')), M + 170, y);
       doc.text(lt(money(l.t)), M + 218, y, { align: 'right' });
-      doc.text(lt(st === 'missing' ? t('Trūksta kainos') + ' (0 €)' : t(band(st).name) + ` (${Math.round(band(st).lo * 100)}…+${Math.round(band(st).hi * 100)} %)`), M + 222, y);
+      { // KRITIKA S50: būsenos stulpelis iki lapo paraštės (47 mm) – ilgesnė būsena mažesniu šriftu, ne už lapo krašto
+        const sTxt = lt(st === 'missing' ? t('Trūksta kainos') + ' (0 €)' : t(band(st).name) + ` (${Math.round(band(st).lo * 100)}…+${Math.round(band(st).hi * 100)} %)`), room = W - M - (M + 222);
+        let fs = 7.5; while (fs > 5.5 && doc.getTextWidth(sTxt) > room) { fs -= 0.25; doc.setFontSize(fs); }
+        doc.text(sTxt, M + 222, y); doc.setFontSize(7.5);
+      }
       y += 4.6;
     });
     if (!rows.length) { doc.setFontSize(9); doc.text(lt(t('Visos sąmatos kainos patikrintos.')), M, y); y += 6; }

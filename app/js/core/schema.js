@@ -44,6 +44,8 @@
       'rooms[].tileZones': { type: 'array', note: 'sienų plytelių zonos (apdaila-zonos.js): [{ preset, edge, s0, s1, y0, y1 (cm), mat, border?: { y, h, col } }]' },
       'rooms[].ceilP': { type: 'object', note: 'lubų šablono parametrų perrašymai (apdaila-lubu-sablonai.js)' },
       'openings[].sillMat': { type: 'string|object', note: 'palangė: gaminio id (LAN-07/08 …) arba { in?: id, out?: id } – vidaus / išorės' },
+      'rooms[].tileZones': { type: 'array', note: 'APDAILA: plytelių zonos sienose [{ preset, edge, s0, s1, y0, y1, mat, border?: { y, h, col } }] (neprivaloma; aprašas – app/js/apdaila-zonos.js)' },
+      'rooms[].ceilP': { type: 'object', note: 'APDAILA: lubų šablono parametrų perrašymai (neprivaloma; app/js/apdaila-lubu-sablonai.js)' },
       'rooms[].ceilH': { type: 'number', note: 'E13b: patalpos lubų aukštis, cm (neprivaloma; 50 … aukšto aukštis). Aukštesnės lubos – tuštuma (type void) viršutiniame aukšte virš patalpos' },
       'rooms[].dblOf': { type: 'string', note: 'VISKAS NAMUOSE: tuštuma (type void), sukurta „Dvigubas aukštis“ virš apatinės patalpos (jos id) – p-architektura.js' },
       'rooms[].mezzOf': { type: 'string', note: 'antresolė (type mezz) dvigubo aukščio patalpoje (apatinės patalpos id); mezzSide: n|s|w|e; items[].mezzOf – laiptai į antresolę' },

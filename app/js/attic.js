@@ -75,9 +75,10 @@
   }
 
   /** Mansardos apatinio šlaito aukštis h1 (cm), kad vidinis kampas būtų knee, o viršutinė dalis prasidėtų virš lubų. */
-  function mansardH1(H, g, knee, ext) {
+  function mansardH1(H, g, knee, ext, tL) {
+    tL = tL || T72;
     const f = (h1) => {
-      const base = H + g + 12 - h1, dh = h1 / T72 + 15;
+      const base = H + g + 12 - h1, dh = h1 / tL + 15;
       return base - 5 + ((h1 + 5) * (15 + ext)) / dh - 12 - (knee + g);
     };
     let lo = 20, hi = 900;
@@ -98,7 +99,7 @@
   function keyOf(p) {
     const R = p.roof || {};
     const t = N.topLevel(p), L = N.getLevel(p, t) || {};
-    return [R.type, R.pitch, t, L.knee, L.height, L.slab, p.settings.extWall, p.rooms.length].join('|');
+    return [R.type, R.pitch, t, L.knee, L.height, L.slab, p.settings.extWall, p.rooms.length, JSON.stringify(R.mansard || null)].join('|');
   }
   function compute(p) {
     const li = N.topLevel(p);
@@ -114,9 +115,11 @@
     const thick = type === 'barn' ? 10 : 18;
     const uOff = type === 'mansard' ? 0 : thick * (1 / cosP - 1); // šlaito plokštės apačia virš wr linijos
     let base, h1 = 0;
-    if (type === 'mansard') { h1 = mansardH1(H, g, knee, ext); base = H + g + 12 - h1; }
+    // #1 (nauji namai 39 / 14): vienas šaltinis su stogu (roofgeo.js legacyFaces, c-roof.js) – R.mansard: low / up (°) ir h1 (m); anksčiau čia buvo fiksuoti 72° / 18° ir savas h1
+    const MS = (p.roof && p.roof.mansard) || {}, tL = Math.tan((Math.max(55, Math.min(82, +MS.low || 72)) * Math.PI) / 180), tU = Math.tan((Math.max(8, Math.min(40, +MS.up || 18)) * Math.PI) / 180);
+    if (type === 'mansard') { h1 = +MS.h1 > 0 ? +MS.h1 * 100 : mansardH1(H, g, knee, ext, tL); h1 = Math.min(h1, H + g + 12); /* K17: apatinis lūžio šlaitas neina žemiau šio aukšto grindų – stogas nebedengia apatinio aukšto langų */ base = H + g + 12 - h1; }
     else base = knee + g - ext * tan - uOff;
-    return { p, li, knee, H, g, ext, type, pitch, tan, thick, uOff, base, h1, z0: N.levelZ(p, li), slab: L.slab || 0, rects: rectsOf(polys, ext), geom: N.levelGeom(p, li), rg: undefined };
+    return { p, li, knee, H, g, ext, type, pitch, tan, thick, uOff, base, h1, tL, tU, z0: N.levelZ(p, li), slab: L.slab || 0, rects: rectsOf(polys, ext), geom: N.levelGeom(p, li), rg: undefined };
   }
   /** Dvišlaitis / keturšlaitis: stogo plokštumos iš N.RoofGeo (tos pačios kaip 3D, brėžiniuose ir sąmatoje: kraštinių
       režimai, savi nuolydžiai, pusvalmiai). Skaičiuojama tingiai – RoofGeo.model pats kviečia info() pagrindui (mainBase).
@@ -154,13 +157,13 @@
       let h;
       if (I.type === 'mansard') {
         const W = wr.ac1 - wr.ac0;
-        const h1 = Math.min(I.h1, Math.max(20, (W / 2 - 30) * T72));
-        const dh = h1 / T72 + 15;
+        const h1 = Math.min(I.h1, Math.max(20, (W / 2 - 30) * I.tL));
+        const dh = h1 / I.tL + 15;
         const lo = { al0: wr.al0 - (A.e0 ? 0 : 15), al1: wr.al1 + (A.e1 ? 0 : 15), ac0: wr.ac0 - (A.s0 ? 0 : 15), ac1: wr.ac1 + (A.s1 ? 0 : 15) };
         const d = Math.min(A.s0 ? Infinity : ac - lo.ac0, A.s1 ? Infinity : lo.ac1 - ac, A.e0 ? Infinity : al - lo.al0, A.e1 ? Infinity : lo.al1 - al);
         if (!isFinite(d)) h = I.base + h1 - 12 + 1000;
         else if (d <= dh) h = I.base - 5 + ((h1 + 5) * d) / dh - 12;
-        else h = I.base + h1 + (d - dh - 20) * T18 - 12 + 20 * T18;
+        else h = I.base + h1 + (d - dh - 20) * I.tU - 12 + 20 * I.tU;
       } else {
         const dac = Math.min(ac - wr.ac0, wr.ac1 - ac);
         const d = I.type === 'hip' ? Math.min(dac, A.e0 ? Infinity : al - wr.al0, A.e1 ? Infinity : wr.al1 - al) : dac;
@@ -390,5 +393,5 @@
     return drop.size;
   }
 
-  N.Attic = { eligible, kneeOf, info, under, ceilAt, inWall, wallProfile, profAt, extAreas, roomSurf, windowClash, windowRoofTop, section, convertWindows, ui, mansardH1: (p, W) => { const I = info(p); return I ? Math.min(I.h1, Math.max(20, (W / 2 - 30) * T72)) / 100 : null; }, KNEE_MIN: 0, KNEE_MAX: 180, KNEE_DEF: 100 };
+  N.Attic = { eligible, kneeOf, info, under, ceilAt, inWall, wallProfile, profAt, extAreas, roomSurf, windowClash, windowRoofTop, section, convertWindows, ui, mansardH1: (p, W) => { const I = info(p); return I ? Math.min(I.h1, Math.max(20, (W / 2 - 30) * I.tL)) / 100 : null; }, KNEE_MIN: 0, KNEE_MAX: 180, KNEE_DEF: 100 };
 })();

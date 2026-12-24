@@ -64,7 +64,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const P = () => pg.evaluate(() => {
     const pb = document.querySelector('#pb'), kids = [...pb.children];
     const iUi = kids.findIndex((x) => x.classList.contains('ui-item')), iA = kids.findIndex((x) => x.dataset && x.dataset.ip === 'test-a'), iB = kids.findIndex((x) => x.dataset && x.dataset.ip === 'test-bad');
-    return { sel: N.App.sel && N.App.sel.kind + ':' + N.App.sel.id, iUi, iA, iB, head: kids[0] && !!kids[0].querySelector('h2, h3'), ipIn: (pb.querySelector('#tst-note') || {}).dataset ? pb.querySelector('#tst-note').dataset.ip : null, ipBtn: pb.querySelector('#tst-btn') ? pb.querySelector('#tst-btn').dataset.ip : null, err: !!pb.querySelector('[data-ip="test-bad"] .ip-err'), errTxt: (pb.querySelector('.ip-err') || {}).textContent || '', room: !!pb.querySelector('#tst-room'), u: N.App.hist.u.length };
+    return { sel: N.App.sel && N.App.sel.kind + ':' + N.App.sel.id, iUi, iA, iB, head: kids.slice(0, Math.max(1, iUi)).some((k) => !!k.querySelector('h2, h3') || /^H[23]$/.test(k.tagName)) /* kitų sričių juostelės (EKRANAS / APDAILA) gali būti prieš antraštę */, ipIn: (pb.querySelector('#tst-note') || {}).dataset ? pb.querySelector('#tst-note').dataset.ip : null, ipBtn: pb.querySelector('#tst-btn') ? pb.querySelector('#tst-btn').dataset.ip : null, err: !!pb.querySelector('[data-ip="test-bad"] .ip-err'), errTxt: (pb.querySelector('.ip-err') || {}).textContent || '', room: !!pb.querySelector('#tst-room'), u: N.App.hist.u.length };
   });
   let s = await P();
   chk(s.sel === 'item:' + f.id, '2D: dukart paspaudus baldas pažymėtas', s.sel);

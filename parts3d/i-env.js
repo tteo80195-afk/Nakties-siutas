@@ -301,6 +301,19 @@
         cnt += pathStrip(c, aD, [q1, [gate[0] - F.n[0] * 0, gate[1] - F.n[1] * 0]], 380, 3, blocked, 25);
       }
     }
+    // c) kritika 1330 #9 (40): įvažiavimo zonos nėra, bet yra garažo vartai – įvažiavimas (vartų pločio) nuo garažo vartų iki sklypo vartų
+    if (!drv && N.Core && N.Core.site && N.Core.site.garageDoors) {
+      let gds = []; try { gds = N.Core.site.garageDoors(p); } catch (e) { gds = []; }
+      const gd = gds.sort((a, b) => Math.hypot(a.c[0] - gate[0], a.c[1] - gate[1]) - Math.hypot(b.c[0] - gate[0], b.c[1] - gate[1]))[0];
+      if (gd) {
+        const st = [gd.c[0] + gd.n[0] * 4, gd.c[1] + gd.n[1] * 4], P1 = [st[0] + gd.n[0] * 300, st[1] + gd.n[1] * 300];
+        const v = [gate[0] - P1[0], gate[1] - P1[1]], dt = v[0] * F.u[0] + v[1] * F.u[1], dd = v[0] * F.n[0] + v[1] * F.n[1];
+        const route = [st, P1];
+        if (Math.abs(dt) > 40 && dd > 100) { const w1 = [P1[0] + F.n[0] * dd * 0.5, P1[1] + F.n[1] * dd * 0.5]; route.push(w1, [w1[0] + F.u[0] * dt, w1[1] + F.u[1] * dt]); }
+        route.push([gate[0], gate[1]]);
+        cnt += pathStrip(c, aD, route, Math.max(300, Math.min(600, gd.W || 300)), 3, blocked, 25);
+      }
+    }
     // b) lauko durys → vartai
     const E = N.Terrain.entranceInfo ? N.Terrain.entranceInfo(p) : null;
     if (E && E.n[0] * F.n[0] + E.n[1] * F.n[1] > -0.3) {

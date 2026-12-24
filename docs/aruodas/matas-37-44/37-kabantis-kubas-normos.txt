@@ -1,0 +1,34 @@
+įspėjimas: Siaura patalpa: Svetainė
+įspėjimas: Maža patalpa: Virtuvė
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Žema palangė be aptvaro: Miegamasis
+įspėjimas: Žema palangė be aptvaro: Miegamasis
+įspėjimas: Žema palangė be aptvaro: Miegamasis 3
+įspėjimas: Žema palangė be aptvaro: Miegamasis 3
+įspėjimas: Žema palangė be aptvaro: Miegamasis 2
+įspėjimas: Žema palangė be aptvaro: Miegamasis 2
+įspėjimas: Žema palangė be aptvaro: Miegamasis 5
+įspėjimas: Žema palangė be aptvaro: Miegamasis 5
+įspėjimas: Žema palangė be aptvaro: Miegamasis 4
+įspėjimas: Žema palangė be aptvaro: Koridorius
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Žema palangė be aptvaro: Patalpa
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Energinė klasė A+ – reikia A++
+patarimas: Įėjimo prieinamumas
+patarimas: Nepatikrinta: perdangos klojimo kryptis nenurodyta – priimta trumpesnė (8,6 m)
+patarimas: Aukštas namas

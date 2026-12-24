@@ -5200,11 +5200,13 @@
         const D = Eng.TRENCH[r.t];
         const [r2, g2, b2] = hex(D.col);
         doc.setDrawColor(r2, g2, b2); doc.setLineWidth(0.8); doc.setLineDashPattern([1.6, 0.8], 0); doc.line(220, y - 1, 228, y - 1); doc.setLineDashPattern([], 0);
-        doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23); doc.text(lt(r.name), 231, y);
+        // KRITIKA S50: tekstas – stulpelio ribose (iki lapo paraštės): pavadinimas mažinamas, paskirtis laužoma į ≤ 2 eilutes
+        doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
+        { const nm = lt(r.name); let fs = 9; while (fs > 6.5 && doc.getTextWidth(nm) > W - 12 - 231 - 13) { fs -= 0.25; doc.setFontSize(fs); } doc.text(nm, 231, y); doc.setFontSize(9); }
         doc.setFont('helvetica', 'normal'); doc.text(lt(N.fmtN(r.cab != null ? r.cab : r.L, 1) + ' m'), W - 12, y, { align: 'right' }); y += 4.2;
         doc.setFontSize(7.6); doc.setTextColor(93, 101, 115);
-        doc.text(lt(`${r.to}`).slice(0, 52), 231, y); y += 3.6;
-        if (r.shared) { doc.text(lt(`${N.fmtN(r.Lshared, 1)} m – vandentiekio tranšėjoje, atšaka ${N.fmtN(r.L, 1)} m`), 231, y); y += 3.6; }
+        doc.splitTextToSize(lt(`${r.to}`), W - 12 - 231).slice(0, 2).forEach((ln) => { doc.text(ln, 231, y); y += 3.6; });
+        if (r.shared) doc.splitTextToSize(lt(`${N.fmtN(r.Lshared, 1)} m – vandentiekio tranšėjoje, atšaka ${N.fmtN(r.L, 1)} m`), W - 12 - 231).forEach((ln) => { doc.text(ln, 231, y); y += 3.6; });
         doc.text(lt(`gylis ${r.t === 'sewer' ? N.fmtN(Eng.TRENCH.sewer.depth, 1) + '–' + N.fmtN(r.depthEnd, 2) : N.fmtN(r.depth, 1)} m, plotis ${N.fmtN(r.w, 1)} m, ${N.fmtN(r.V, 2)} m³`), 231, y); y += 5.4;
         doc.setFontSize(9);
       });

@@ -1,0 +1,30 @@
+[
+ {
+  "kind": "mansardos šlaitai",
+  "status": "ok",
+  "want": "70° / 25°",
+  "got": "70° / 25°",
+  "via": "Išorė → Stogas → „Mansardos šlaitai“ laukai #f-mlow, #f-mup, #f-mh1 = 0 (automatinis lūžis)"
+ },
+ {
+  "kind": "portikas",
+  "status": "ok",
+  "want": "500×250, 4 kol., x 600",
+  "got": "[{\"w\":500,\"d\":250,\"cols\":4,\"h\":320,\"x\":600}]",
+  "via": "dvigubas paspaudimas ant stogo → Architektūriniai priestatai → Kolonada"
+ },
+ {
+  "kind": "sienos virš stogo",
+  "status": "ok",
+  "want": "0 taškų",
+  "got": "0 iš 3100",
+  "via": "spinduliai iš viršaus kas 25 cm"
+ },
+ {
+  "kind": "angos neuždengtos 3 m priešais",
+  "status": "netikslu",
+  "want": "0 uždengtų",
+  "got": "1 iš 19: 1 a. durys 140×240: uždengta 40 % (roof/exproof/arch už 234 cm)",
+  "via": "25 spinduliai kiekvienai angai"
+ }
+]

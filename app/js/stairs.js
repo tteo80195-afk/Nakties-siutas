@@ -297,6 +297,13 @@
     if (!room) return { x: Math.round(pt[0]), y: Math.round(pt[1]), rot: rot0 || 0, d, clash: true };
     const others = p.items.filter((o) => o !== it && o.id !== it.id && (o.level || 0) === li && N.ITEMS[o.cat] && !N.ITEMS[o.cat].ceiling && o.cat !== 'rug' && !N.ITEMS[o.cat].z)
       .map((o) => { const od = N.itemDims(o); return G.itemPts(o, od.w, od.d); });
+    // Aruodas (37, 41: laiptų pataisa): jau padėti laiptai tempiami / stumiami rodyklėmis – lieka tiksliai ten, kur žmogus juos padėjo (kryptis – jo);
+    // jei kerta sieną ar kitą daiktą – pažymima (clash), bet neperkeliama į „artimiausią laisvą vietą“ (anksčiau grąžindavo 20–30 cm atgal)
+    if (it.id && rot0 != null && isFinite(+rot0) && isFinite(+it.x) && Math.hypot(pt[0] - it.x, pt[1] - it.y) > 1) { // tik tikrai patemptus (ne keičiant tipą vietoje)
+      const wl = N.levelGeom(p, li).walls.filter((wl) => wl.kind !== 'fence'), sc = footScore(p, li, room, others, pt[0], pt[1], +rot0, w, d, wl);
+      const r0 = { x: Math.round(pt[0]), y: Math.round(pt[1]), rot: Math.round(+rot0 * 100) / 100, d, clash: sc.bad > 0, room: room.id };
+      MEMO = { k: mk, v: r0, p }; return Object.assign({}, r0);
+    }
     // kryptys – pagal kambario kraštines (dažniausiai stačiakampis: 0°/90°/180°/270°)
     const angs = new Set();
     for (let k = 0; k < room.pts.length; k++) {
@@ -306,6 +313,8 @@
       for (let q = 0; q < 4; q++) angs.add(Math.round((((base + q * 90) % 360) + 360) % 360 * 100) / 100);
     }
     if (!angs.size) [0, 90, 180, 270].forEach((v) => angs.add(v));
+    // Aruodas (10, 25): jau padėti laiptai tempiami – kryptis tokia, kokią nustatė žmogus (anksčiau tempiant galėdavo „atsisukti“ į 0°)
+    if (it.id && rot0 != null && isFinite(+rot0)) { angs.clear(); angs.add(Math.round((((+rot0 % 360) + 360) % 360) * 100) / 100); }
     const b = G.bbox(room.pts);
     const walls = N.levelGeom(p, li).walls.filter((wl) => wl.kind !== 'fence');
     const search = (d) => {
@@ -327,6 +336,9 @@
         }
         if (!found) continue;
         // prispaudžiame šonu prie sienos (plotis – skersai), jei ji ≤ 30 cm
+        if (!found.bad) { // paieškos žingsnis 20 cm – radus vietą, pristumiama atgal link paspausto taško po 1 cm (kitaip iki sienos lieka 15–20 cm tarpas)
+          for (const [k, ax] of [['sv', uy], ['su', ux]]) for (let i = 0; i < 20 && Math.abs(found[k]) >= 1; i++) { const st = -Math.sign(found[k]), nx = found.x + ax[0] * st, ny = found.y + ax[1] * st; if (footScore(p, li, room, others, nx, ny, rot, w, d, walls).bad) break; found.x = nx; found.y = ny; found[k] += st; }
+        }
         let { x, y } = found;
         if (!found.bad) {
           for (const sg of [-1, 1]) {
@@ -353,7 +365,12 @@
       if (dMin < d) lens.push(Math.round((d + dMin) / 10) * 5, dMin);
     }
     let best = null, dUsed = d;
-    for (const L of lens) { const r = search(L); if (r && (!best || r.bad < best.bad)) { best = r; dUsed = L; } if (best && !best.bad) break; }
+    // Aruodas (laiptai ±10 cm): pirmiausia – bet kuris leistinas ilgis (ilgiausias), kuriam laiptai telpa ten, kur spustelėta (≤ 10 cm);
+    // tik jei nė vienas netelpa – kaip anksčiau (patogiausias ilgis, artimiausia laisva vieta)
+    const res0 = lens.map((L) => ({ L, r: search(L) }));
+    const near = res0.find((q) => q.r && !q.r.bad && Math.hypot(q.r.x - pt[0], q.r.y - pt[1]) <= 10);
+    if (near) { best = near.r; dUsed = near.L; }
+    else for (const q of res0) { const r = q.r; if (r && (!best || r.bad < best.bad)) { best = r; dUsed = q.L; } if (best && !best.bad) break; }
     d = dUsed;
     // Aruodas (01 split-level: laiptai pro sienos angą tarp lygių): artimiausia laisva vieta toliau nei 1 m – laiptai paliekami ten, kur spustelėta
     // (su perspėjimu „kerta sieną“), o ne nunešami už kelių metrų

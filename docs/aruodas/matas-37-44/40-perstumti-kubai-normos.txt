@@ -1,0 +1,25 @@
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Žema palangė be aptvaro: Miegamasis 2
+įspėjimas: Žema palangė be aptvaro: Miegamasis 3
+įspėjimas: Žema palangė be aptvaro: Miegamasis 4
+įspėjimas: Žema palangė be aptvaro: Miegamasis 4
+įspėjimas: Žema palangė be aptvaro: Miegamasis
+įspėjimas: Žema palangė be aptvaro: Miegamasis
+įspėjimas: Žema palangė be aptvaro: Kabinetas
+įspėjimas: Žema palangė be aptvaro: Koridorius
+įspėjimas: Tarpatramis 8,6 m > 7,2 m – reikia laikančios sienos, sijos arba kolonos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Energinė klasė A+ – reikia A++
+patarimas: Įėjimo prieinamumas

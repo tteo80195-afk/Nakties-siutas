@@ -290,6 +290,19 @@
     "Moduliai rodomi pagal inžinerijos galią": "Modules are shown according to the engineering power",
     "numatytas variantas": "default variant",
     "Pasirinkite variantą, kad valdytumėte spalvą ir galią.": "Choose a variant to control colour and power.",
+    "Kolonų skaičius (kolonadai / portikui)": "Number of columns (colonnade / portico)",
+    "Kolonos skersmuo, cm": "Column diameter, cm",
+    "Frontono aukštis, cm": "Pediment height, cm",
+    "Portikas / kolonada": "Portico / colonnade",
+    "Kolonų skaičius": "Number of columns",
+    "Balkonas virš portiko": "Balcony above the portico",
+    "Priekiniai laiptai": "Front steps",
+    "Plotis, gylis ir aukštis – daikto matmenų laukuose.": "Width, depth and height – in the item size fields.",
+    "Be automatinių durų": "No automatic door",
+    "Tik aukštui": "Only floor",
+    "Šlaito nuolydis, °": "Roof pitch, °",
+    "Balkonas": "Balcony",
+    "aukštas": "floor",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

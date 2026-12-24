@@ -161,6 +161,10 @@
         V('dvi-kolonos-fronton', 'Dvi kolonos su frontonu (prieangio)', 'Two columns with pediment (porch)', { col: 'round', n: 2, beam: 'pediment', rc: '#f1f0ea', w: 260, h: 300 }, 1.0),
         V('ilga-galerija', 'Ilga galerija (6 kolonos, 7 m)', 'Long gallery (6 columns, 7 m)', { col: 'round', n: 6, beam: 'plain', rc: '#f1f0ea', w: 700 }, 1.0),
         V('betonines', 'Betoninės kvadratinės', 'Concrete square columns', { col: 'square', n: 3, beam: 'plain', rc: '#a9a7a1' }, 0.9),
+        // DVARO PORTIKAS (6–12 m, 4–6 kolonos): kolonų skaičius, skersmuo, aukštis, frontono aukštis, balkonas virš ir laiptai – laisvi laukai (n, cd, h, rise, bal, steps)
+        V('portikas-dvaro', 'Dvaro portikas (4 kolonos, frontonas, laiptai)', 'Manor portico (4 columns, pediment, steps)', { col: 'doric', n: 4, beam: 'pediment', rc: '#efece4', w: 800, d: 300, h: 520, cd: 44, big: 1, steps: 1 }, 3.2),
+        V('portikas-2-aukstu', 'Dviejų aukštų portikas (6 kolonos, frontonas)', 'Two-storey portico (6 columns, pediment)', { col: 'doric', n: 6, beam: 'pediment', rc: '#efece4', w: 1100, d: 350, h: 700, cd: 52, big: 1, steps: 1 }, 5.5),
+        V('portikas-balkonas', 'Portikas su balkonu virš (4 kolonos)', 'Portico with balcony above (4 columns)', { col: 'round', n: 4, beam: 'cornice', rc: '#efece4', w: 800, d: 300, h: 300, cd: 40, big: 1, bal: 1, steps: 1 }, 3.0),
       ],
     },
     arcade: {
@@ -258,7 +262,7 @@
       const pl = it.snPl;
       if (!pl) return;
       const rec = Object.assign({ id: 'it-' + it.id, itemId: it.id, type: A.type, variant: v.id, d: dm.d, h: dm.h || def.h || T.h }, pl, { w: dm.w, level });
-      ['trap', 'sill', 'lintel', 'floors', 'roof', 'glass'].forEach((k) => { if (it[k] != null) rec[k] = it[k]; }); if (it.ay != null && isFinite(+it.ay)) rec.y = +it.ay; // K19: it.y – daikto vieta PLANE (ne aukštis nuo grindų – anksčiau balkonas kabojo +10 m)
+      ['trap', 'sill', 'lintel', 'floors', 'roof', 'glass', 'cols', 'cd', 'rise', 'bal', 'steps', 'noDoor'].forEach((k) => { if (it[k] != null) rec[k] = it[k]; }); if (it.ay != null && isFinite(+it.ay)) rec.y = +it.ay; // K19: it.y – daikto vieta PLANE (ne aukštis nuo grindų – anksčiau balkonas kabojo +10 m)
       out.push(rec);
     });
     return out;
@@ -331,6 +335,7 @@
       priestatui (src.doorKey), todėl vartotojo ištrintos durys neatsiranda iš naujo. Grąžina pakeistų priestatų skaičių. */
   const DOOR_TYPES = { balcony: 1, juliet: 1 };
   function ensureDoor(p, rec) {
+    if (rec.noDoor) return 0; // nauji namai 44: naudotojas nenori automatinių balkono durų
     const ee = e2(p) * 2, u = rec.u, n = rec.n, A = rec.a, w = rec.w;
     const rel = (o) => { const dx = o.x - A[0], dy = o.y - A[1]; return { s: dx * u[0] + dy * u[1], h: dx * n[0] + dy * n[1] }; };
     const onWall = (o) => { if ((o.level || 0) !== rec.level || (o.kind !== 'door' && o.kind !== 'window')) return false; const r = rel(o); return Math.abs(r.h + ee / 2) <= ee / 2 + 6 && r.s > -(o.w || 90) / 2 && r.s < w + (o.w || 90) / 2; };
@@ -537,7 +542,7 @@
       const rec = Object.assign({ id: N.uid ? N.uid('ar') : 'ar' + Math.random().toString(36).slice(2, 8), type: spec.type, variant: v.id, d: spec.d || dim(spec.type, v, 'd'), h: spec.h || dim(spec.type, v, 'h') }, pl);
       if (spec.y != null) rec.y = spec.y; else if (v.p.y != null) rec.y = v.p.y;
       // skaitiniai parametrai (Aruodo kopijavimas): trapecijos kraštų įtraukimas, apatinės / viršutinės stiklo ribos, aukštų skaičius, stogo tipas, stiklinimas
-      ['trap', 'sill', 'lintel', 'floors', 'roof', 'glass'].forEach((k) => { if (spec[k] != null) rec[k] = spec[k]; });
+      ['trap', 'sill', 'lintel', 'floors', 'roof', 'glass', 'cols', 'cd', 'rise', 'bal', 'steps', 'noDoor'].forEach((k) => { if (spec[k] != null) rec[k] = spec[k]; });
       p.exterior = p.exterior || {};
       (p.exterior.arch = p.exterior.arch || []).push(rec);
       p._rev = (p._rev || 0) + 1;
@@ -574,11 +579,16 @@
         const glazA = (a.type === 'bay' ? Pm * Hm * (pr.glass === 'full' ? 0.85 : 0.55) * ((a.floors || pr.floors) === 2 ? 2 : 1) : a.type === 'conservatory' ? Pm * Math.min(H, 2.2) * 0.7 + A * (pr.roof === 'flat' ? 0.9 : 1.15) : a.type === 'cornerwin' ? ((a.w / 100) * ((a.h || T.h) / 100)) * (a.corner ? 2 : 1) : 0);
         // KAINOS `ARCH-nn-E|O|P` (Architektūros elementai): vienas kodas už visą elementą; lygis – p.exterior.tier (numatyta O); nėra kodo – komponentų būdas žemiau
         const tier = /^[EOP]$/.test((p.exterior || {}).tier) ? p.exterior.tier : 'O';
-        const AC = { evcharger: ['NAM-EVC-01', 1, 'vnt', 'elektromobilio įkroviklis', `${pr.kw || 11} kW įkrovimo stotelė`], outlet: [pr.kind === 'cee' ? 'ELE-59' : 'ELE-02', 1, 'vnt', pr.kind === 'cee' ? 'trifazis lizdas' : 'lauko lizdas IP44', pr.kind === 'cee' ? 'trifazė rozetė 400 V' : 'lizdas IP44 (ELE-02 × 2 – prielaida)', pr.kind === 'cee' ? 1 : 2], facelight: ['ELE-53', 1, 'vnt', 'fasado šviestuvas', 'lauko sieninis šviestuvas IP44'], colonnade: ['ARCH-08', (pr.n || 3) * (pr.twin ? 2 : 1), 'vnt', 'kolonos', `${(pr.n || 3) * (pr.twin ? 2 : 1)} kolonos` + (pr.beam === 'pediment' ? ' su frontonu' : '')], arcade: ['ARCH-09', pr.n || 1, 'vnt', 'arkos', `${pr.n || 1} arka(-os)`], bay: ['ARCH-01', A * ((a.floors || pr.floors) === 2 ? 2 : 1), 'm²', 'išsikišusi dalis', `${nf(A)} m² plano${pr.floors === 2 ? ' × 2 aukštai' : ''}`], balcony: ['ARCH-03', A, 'm²', 'balkonas su turėklu', `${nf(A)} m²`], juliet: ['ARCH-04', a.w / 100, 'm', 'turėklas', `${nf(a.w / 100)} m`],
+        const AC = { evcharger: ['NAM-EVC-01', 1, 'vnt', 'elektromobilio įkroviklis', `${pr.kw || 11} kW įkrovimo stotelė`], outlet: [pr.kind === 'cee' ? 'ELE-59' : 'ELE-02', 1, 'vnt', pr.kind === 'cee' ? 'trifazis lizdas' : 'lauko lizdas IP44', pr.kind === 'cee' ? 'trifazė rozetė 400 V' : 'lizdas IP44 (ELE-02 × 2 – prielaida)', pr.kind === 'cee' ? 1 : 2], facelight: ['ELE-53', 1, 'vnt', 'fasado šviestuvas', 'lauko sieninis šviestuvas IP44'], colonnade: ['ARCH-08', (a.cols || pr.n || 3) * (pr.twin ? 2 : 1), 'vnt', 'kolonos', `${(a.cols || pr.n || 3) * (pr.twin ? 2 : 1)} kolonos` + (a.cd || pr.cd ? ` Ø${a.cd || pr.cd} cm` : '') + ` × ${nf((a.h || pr.h || 290) / 100)} m` + (pr.beam === 'pediment' ? ' su frontonu' : ''), Math.max(1, ((a.h || pr.h || 290) / 290) * ((a.cd || pr.cd || 32) / 32))], arcade: ['ARCH-09', pr.n || 1, 'vnt', 'arkos', `${pr.n || 1} arka(-os)`], bay: ['ARCH-01', A * ((a.floors || pr.floors) === 2 ? 2 : 1), 'm²', 'išsikišusi dalis', `${nf(A)} m² plano${pr.floors === 2 ? ' × 2 aukštai' : ''}`], balcony: ['ARCH-03', A, 'm²', 'balkonas su turėklu', `${nf(A)} m²`], juliet: ['ARCH-04', a.w / 100, 'm', 'turėklas', `${nf(a.w / 100)} m`],
           porch: ['ARCH-12', 1, 'vnt', 'prieangis su stogeliu', `${nf(A)} m² (bazinis 2,6 × 1,6 m)`, Math.max(0.5, Math.min(3, A / 4.2))], pergola: ['ARCH-13', A, 'm²', 'pergolė', `${nf(A)} m²`], carport: ['ARCH-14', A, 'm²', 'stoginė', `${nf(A)} m²`],
           conservatory: ['ARCH-18', A, 'm²', 'žiemos sodas', `${nf(A)} m²`], cornerwin: ['ARCH-10', glazA, 'm²', 'kampinis / panoraminis langas', `${nf(glazA)} m² stiklinimo`] }[a.type];
         const acCode = AC && (/^ELE-/.test(AC[0]) ? AC[0] : AC[0] + '-' + tier); // ELE-* kodai be lygio priesagos
-        if (AC && has(acCode)) { push(acCode, AC[1], AC[2], AC[3], AC[4], AC[5]); return; }
+        if (AC && has(acCode)) {
+          push(acCode, AC[1], AC[2], AC[3], AC[4], AC[5]);
+          if (a.type === 'colonnade' && (a.bal || pr.bal)) { const Ab = (a.w + 28) * (a.d + 30) / 1e4, Pb = (2 * (a.d + 30) + a.w + 28) / 100; push('STO-06', Ab, 'm²', 'balkono plokštė virš portiko', `${nf(Ab)} m²`); push('STO-07', Pb, 'm', 'balkono turėklai', `${nf(Pb)} m`); } // portikas su balkonu virš
+          if (a.type === 'colonnade' && pr.steps) { const St = (a.w + 20) * 70 / 1e4; push('STO-06', St, 'm²', 'portiko laiptai (2 pakopos)', `${nf(St)} m²`); }
+          return;
+        }
         switch (a.type) {
           case 'balcony':
             push('STO-06', A, 'm²', 'plokštė', `${nf(a.w / 100)} × ${nf(a.d / 100)} m`);

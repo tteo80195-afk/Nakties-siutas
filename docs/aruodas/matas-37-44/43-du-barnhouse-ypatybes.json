@@ -1,0 +1,44 @@
+[
+ {
+  "kind": "stiklintas frontonas",
+  "status": "netikslu",
+  "want": "tik pagrindinio tūrio šiaurinis",
+  "got": "stiklinami 2 iš 4 frontonų",
+  "via": "Išorė → Stogas → „Stiklinti frontonai“"
+ },
+ {
+  "kind": "be savaiminių frontono langelių",
+  "status": "ok",
+  "want": "0",
+  "got": "0",
+  "via": "Išorė → Stogas → „Be langelių“"
+ },
+ {
+  "kind": "stogo danga",
+  "status": "ok",
+  "want": "roof-seam-black",
+  "got": "roof-seam-black; barn:kaip pagrindinio; flat:kaip pagrindinio",
+  "via": "Išorė → Stogas → „Danga“"
+ },
+ {
+  "kind": "stogo danga ant sienų",
+  "status": "ok",
+  "want": "roof-seam-black",
+  "got": "pasirinkta fac-seam-black",
+  "via": "Išorė → Fasadas"
+ },
+ {
+  "kind": "sienos virš stogo",
+  "status": "ok",
+  "want": "0 taškų",
+  "got": "0 iš 2941",
+  "via": "spinduliai iš viršaus kas 25 cm"
+ },
+ {
+  "kind": "angos neuždengtos 3 m priešais",
+  "status": "ok",
+  "want": "0 uždengtų",
+  "got": "0 iš 13",
+  "via": "25 spinduliai kiekvienai angai"
+ }
+]

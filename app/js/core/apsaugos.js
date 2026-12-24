@@ -238,8 +238,10 @@
         if (detached(p, r)) out.push(Object.assign({ code: 'apart', msg: tr('„{n}“ atskirtas nuo namo – nesiliečia su kitais kambariais.', { n: nm }) }, base));
         if (r.level > 0 && lvIds.has(r.level - 1)) {
           const sup = supportOf(p, r.level);
-          const bad = !sup.length || samples(r.pts).some((q) => !inAny(q, sup, LIM.cantilever));
-          if (bad) out.push(Object.assign({ code: 'float', msg: tr('„{n}“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki {c} m).', { n: nm, c: fmt(LIM.cantilever / 100, 1) }) }, base));
+          // koordinatorius (konsolė): klaida – tik tai, ko kūrimas neleidžia (be atramos toli nuo namo); konsolė iki 4 m ir kambarys ant kolonų prie namo – ne klaida
+          const oth = sameLevel(p, r).map((q) => q.pts);
+          const bad = !sup.length || (floats(p, r) && !samples(r.pts).some((q) => sup.some((P) => G().inPoly(q, P))) && !oth.some((P) => nearest(r.pts, P).d <= 30));
+          if (bad) out.push(Object.assign({ code: 'float', msg: tr('„{n}“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki {c} m).', { n: nm, c: fmt(LIM.cantileverMax / 100, 0) }) }, base));
         }
       } else if (A < LIM.outMin - 1) out.push(Object.assign({ code: 'small', lim: LIM.outMin, msg: tr('„{n}“ labai maža – {a} m².', { n: nm, a: fmt(A / 1e4, 2) }) }, base));
       if (site && r.pts.some((q) => !inAny(q, [site], LIM.siteTol))) out.push(Object.assign({ code: 'site', msg: tr('„{n}“ išeina už sklypo ribų.', { n: nm }) }, base));
@@ -258,7 +260,7 @@
       const outs = p.rooms.filter((r) => r && Array.isArray(r.pts) && r.pts.length >= 3 && isOut(r));
       outs.forEach((r, i) => {
         for (let j = 0; j < i; j++) {
-          const q = outs[j]; if (q.type !== r.type) continue;
+          const q = outs[j]; if (q.type !== r.type || r.link || q.link) continue; // garažo jungties įvažiavimas (core/site.js, link) – sujungiamas su įvažiavimu, ne dubliuojamas
           const a = stackArea(r.pts, q.pts);
           if (a > 0.5e4) { out.push({ kind: 'room', id: r.id, code: 'stack', msg: tr('„{n}“ uždėta ant „{m}“ – {a} m² dengiasi ir būtų skaičiuojama du kartus. „Pataisyti“ perstums ją šalia.', { n: rName(r), m: rName(q), a: fmt(a / 1e4, 1) }) }); break; }
         }
@@ -547,7 +549,8 @@
         const hb = G().bbox(pts), sb = G().bbox(site);
         if (hb.w <= sb.w && hb.h <= sb.h) {
           const dx = hb.x0 < sb.x0 ? hb.x0 - sb.x0 : hb.x1 > sb.x1 ? hb.x1 - sb.x1 : 0, dy = hb.y0 < sb.y0 ? hb.y0 - sb.y0 : hb.y1 > sb.y1 ? hb.y1 - sb.y1 : 0;
-          if ((dx || dy) && Math.max(Math.abs(dx), Math.abs(dy)) <= 100) { p.site.x = Math.round(sb.x0 + dx); p.site.y = Math.round(sb.y0 + dy); siteStops.push({ id: r.id, name: rName(r), how: 'site' }); return; }
+          const ov = Math.max(Math.abs(dx), Math.abs(dy)), touch = sameLevel(p, r).some((q) => nearest(r.pts, q.pts).d <= 30); // naujas 38: oficina prie namo – už sklypo 4,5 m
+          if ((dx || dy) && (ov <= 100 || (touch && ov <= 800))) { p.site.x = Math.round(sb.x0 + dx); p.site.y = Math.round(sb.y0 + dy); siteStops.push({ id: r.id, name: rName(r), how: 'site' }); return; }
         }
       }
       const others = isOut(r) ? [] : sameLevel(p, r).map((q) => q.pts), fb = G().bbox(site);

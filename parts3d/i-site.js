@@ -533,6 +533,10 @@
       for (let i = 0; i < k; i++) {
         const sm = (i + 0.5) * ln, c = [w.a[0] + u[0] * sm, w.a[1] + u[1] * sm];
         if (covered(c, t)) continue;
+        // naujas namas 41 (kubas šlaite): 1 a. konsolė virš rūsio su išėjimu – rūsio siena 0,3–4,5 m į vidų; cokolis čia neleidžiamas iki žemės (uždengtų rūsio angas)
+        { const lp = N.levelPolys(p, 0), sg = lp.some((P) => G.inPoly([c[0] + nn[0] * 30, c[1] + nn[1] * 30], P)) ? 1 : -1;
+          let over = false; for (let d = t / 2 + 20; d <= 450 && !over; d += 20) if (bp.some((pg) => G.inPoly([c[0] + nn[0] * sg * d, c[1] + nn[1] * sg * d], pg))) over = true;
+          if (over || bp.some((pg) => edgeNear(pg, c[0], c[1], 260))) continue; } // kritika 1330 #4: ir įstrižai prie rūsio kampo (konsolės kraštas) – be stulpų
         const o = t / 2 + 8, g = Math.min(ground(p, c[0] + nn[0] * o, c[1] + nn[1] * o), ground(p, c[0] - nn[0] * o, c[1] - nn[1] * o));
         if (g > -60) continue;
         seg.push({ c, u, ln: ln + 1, t: t * 0.98, bot: g - 5 });

@@ -28,7 +28,7 @@
     const App = N.App;
     if (!App || App._isoreDoors || typeof App.commit !== 'function') return;
     const c0 = App.commit;
-    App.commit = function () { try { if (this.p) { A.syncDoors(this.p); A.syncPv(this.p); } } catch (e) { console.warn('balkono durys / saulės elektrinė', e); } return c0.apply(this, arguments); };
+    App.commit = function () { try { if (this.p) { A.syncDoors(this.p); A.syncPv(this.p); if (N.Isore && N.Isore.roofs && N.Isore.roofs.syncLower) N.Isore.roofs.syncLower(this.p); } } catch (e) { console.warn('balkono durys / saulės elektrinė', e); } return c0.apply(this, arguments); };
     App._isoreDoors = true;
   });
 

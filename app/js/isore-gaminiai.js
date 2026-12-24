@@ -120,6 +120,10 @@
       p.wallProps = p.wallProps || {};
       const w = (p.wallProps[key] = p.wallProps[key] || {});
       if (id) w.fac = id; else delete w.fac;
+    } else if (/^level:\d+$/.test(zone)) {
+      const li = zone.slice(6), lv = (p.exterior.levels = p.exterior.levels || {});
+      if (id) lv[li] = id; else delete lv[li];
+      if (!Object.keys(lv).length) delete p.exterior.levels;
     } else if (ZONES[zone]) {
       if (id) p.exterior[ZONES[zone]] = id; else delete p.exterior[ZONES[zone]];
       if (zone === 'accent' && id && opts.accentOn) p.exterior.accentOn = opts.accentOn;

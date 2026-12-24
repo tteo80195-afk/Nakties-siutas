@@ -3317,7 +3317,10 @@ vec3 NamasAgX( vec3 color ) {
     const off = t / 2 + 15;
     const at = (s) => roomAt(rooms, [w.a[0] + u[0] * s + n[0] * sg * off, w.a[1] + u[1] * s + n[1] * sg * off]);
     const a = s0 + 1, b = s1 - 1;
-    if (b - a < 40) return [{ s0, s1, room: room0 }];
+    if (b - a < 40) { // kritika 1500 #6 (37): trumpas sienos gabalas (tarp durų) – patalpa pagal paties gabalo vidurį prie sienos paviršiaus, ne pagal sienos vidurį (buvo vonios plytelės miegamajame)
+      const sm = (s0 + s1) / 2, o2 = t / 2 + 4, r2 = roomAt(rooms, [w.a[0] + u[0] * sm + n[0] * sg * o2, w.a[1] + u[1] * sm + n[1] * sg * o2]);
+      return [{ s0, s1, room: r2 || room0 }];
+    }
     const out = [];
     let cs = s0, cr = at(a), prevS = a;
     const step = 20;
@@ -3402,7 +3405,7 @@ vec3 NamasAgX( vec3 color ) {
     let pileCtx = null; // S5: poliai (PAM-03)
     const facadeId = N.Core && N.Core.facade ? N.Core.facade.levelMat(p, li) : li >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade;
     const facM0 = matOf(facadeId, { overlay: true });
-    const reveal = matOf('reveal');
+    const reveal = finMat(N.MAT && N.MAT['paint-white'] ? 'paint-white' : 'reveal'); // KRITIKAS K32: angokraštis glaistytas ir dažytas (sienos dažai), ne pilkas šiurkštus tinkas
 
     const touches = (w, end) => {
       let best = 0;
@@ -3532,7 +3535,11 @@ vec3 NamasAgX( vec3 color ) {
           const ya = M(z0 + op.y0), yb = M(z0 + (op.ys != null ? op.ys : op.y1));
           const Q = (k, y) => new T.Vector3(M(w.a[0] + u[0] * sAt + n[0] * k), y, M(w.a[1] + u[1] * sAt + n[1] * k));
           const k0 = -t / 2 - 0.25, k1 = t / 2 + 0.25; // iki apdailos plokštumų – be plyšių kampuose
-          batch.poly(meta, reveal, [Q(k0, ya), Q(k1, ya), Q(k1, yb), Q(k0, yb)], new T.Vector3(-u[0] * sg, 0, -u[1] * sg));
+          // KRITIKAS K32: kiekviena angokraščio pusė – savo pusės apdaila: kambario sienos dažai, lauke – fasadas
+          const side = (room) => (room ? finMat(wallMatFor(room, w)) : w.ext && !basement ? facM : reveal);
+          const nrmJ = new T.Vector3(-u[0] * sg, 0, -u[1] * sg);
+          batch.poly(meta, side(rNeg), [Q(k0, ya), Q(0, ya), Q(0, yb), Q(k0, yb)], nrmJ);
+          batch.poly(meta, side(rPos), [Q(0, ya), Q(k1, ya), Q(k1, yb), Q(0, yb)], nrmJ);
         }
         // apdailos sluoksniai (abi pusės)
         for (const sg of [1, -1]) {
@@ -3578,7 +3585,7 @@ vec3 NamasAgX( vec3 color ) {
           } else if (w.ext && basement) {
             // cokolinis aukštas: atidengta rūsio siena šlaite
             const bm = p.site && p.site.walkout ? facM : matOf({ id: 'plinth-' + (p.exterior.plinth || '#55595f'), tex: 'concrete', color: p.exterior.plinth || '#55595f' }); // X (grafikos kartelė): cokolis su PBR (normalės + šiurkštumas), ne vienspalvis
-            quad(pc.y0, pc.y1 + (pc.y1 >= L.height - 1 ? (L.slab || 0) : 0), bm, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
+            quad(pc.y0, Math.min(pc.y1 + (pc.y1 >= L.height - 1 ? (L.slab || 0) : 0), li < 0 ? -z0 : Infinity), bm, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) }); // kritika 1500 #2 (41): rūsio fasadas baigiasi ties 1 a. grindimis (nekyšo į kambarius)
           }
         }
       }
@@ -3611,13 +3618,38 @@ vec3 NamasAgX( vec3 color ) {
         const opRooms = (op) => { const c = [w.a[0] + u[0] * (op.s0 + op.s1) / 2, w.a[1] + u[1] * (op.s0 + op.s1) / 2]; return [roomAt(rooms, [c[0] + n[0] * off, c[1] + n[1] * off]), roomAt(rooms, [c[0] - n[0] * off, c[1] - n[1] * off])]; };
         const gcut = N.Arch && N.Arch.garageDoorDrop ? ops.map((op) => { const rr = opRooms(op); return { s0: op.s0, s1: op.s1, d: N.Arch.garageDoorDrop(p, op.o, rr[0], rr[1]) }; }).filter((c) => c.d < 0) : [];
         const pS0 = -e0 + (e0 > 0 ? 0 : 0.5), pS1 = Lw + e1 - (e1 > 0 ? 0 : 0.5);
-        const pbox = (a0, a1, yTop, f0, f1) => { if (a1 - a0 > 0.5) batch.obox(pm, w.a, u, n, a0, a1, tLo, tHi, Math.min(yBot, yTop - 0.05), yTop, { pn: outSg > 0 ? pl : rawIn, nn: outSg < 0 ? pl : rawIn, end0: f0, end1: f1, bot: piles ? raw : null, top: yTop < -0.001 ? raw : undefined }); };
+        // K12 (20 pusrūsis): virš rūsio lango, siekiančio aukščiau cokolio apačios, cokolis prasideda nuo lango viršaus (langas nebeuždengtas)
+        if (hasBase) (p.openings || []).forEach((o) => {
+          if (!(o.level < 0) || o.kind !== 'window') return;
+          const top = M(zOf(p, o.level) + (o.sill || 0) + (o.h || 0)) + 0.02; if (!(top > yBot)) return;
+          const pr = G.proj(w.a, w.b, [o.x, o.y]); if (!pr || pr.d > t / 2 + 15) return;
+          const al = (o.x - w.a[0]) * u[0] + (o.y - w.a[1]) * u[1]; if (al < -o.w / 2 || al > Lw + o.w / 2) return;
+          gcut.push({ s0: Math.max(pS0, al - o.w / 2 - 2), s1: Math.min(pS1, al + o.w / 2 + 2), bot: Math.min(top, -0.06) });
+        });
+        // kritika 1330 #4 (41): 1 a. konsolė virš šlaito, po kuria nėra rūsio – cokolio čia nėra (konsolė kabo; perdangos briauna ir apačia – fasadas, slabSoffit)
+        if (hasBase && N.Terrain && !N.Terrain.isFlat(p)) {
+          const bpl = []; p.levels.forEach((l) => { if (l.idx < 0) N.levelPolys(p, l.idx).forEach((q) => bpl.push(q)); });
+          const k = Math.max(1, Math.ceil((pS1 - pS0) / 25)), ln = (pS1 - pS0) / k; let run = null;
+          for (let i = 0; i <= k; i++) {
+            let free = false;
+            if (i < k) {
+              const sm = pS0 + (i + 0.5) * ln, c = [w.a[0] + u[0] * sm, w.a[1] + u[1] * sm];
+              const inB = bpl.some((P) => G.inPoly([c[0] - n[0] * outSg * (t / 2 + 15), c[1] - n[1] * outSg * (t / 2 + 15)], P) || G.inPoly(c, P));
+              const g = GY(p, c[0] + n[0] * outSg * (t / 2 + 8), c[1] + n[1] * outSg * (t / 2 + 8));
+              free = !inB && g < -0.9;
+            }
+            if (free && !run) run = { s0: pS0 + i * ln };
+            if (!free && run) { run.s1 = pS0 + i * ln; run.none = true; gcut.push(run); run = null; }
+          }
+        }
+        gcut.sort((a, b) => a.s0 - b.s0);
+        const pbox = (a0, a1, yTop, f0, f1, yB) => { if (a1 - a0 > 0.5) batch.obox(pm, w.a, u, n, a0, a1, tLo, tHi, yB != null ? yB : Math.min(yBot, yTop - 0.05), yTop, { pn: outSg > 0 ? pl : rawIn, nn: outSg < 0 ? pl : rawIn, end0: f0, end1: f1, bot: piles ? raw : null, top: yTop < -0.001 ? raw : undefined }); };
         if (!gcut.length) batch.obox(pm, w.a, u, n, pS0, pS1, tLo, tHi, yBot, -0.0, { // X/G4: galas 0,5 cm į vidų – T sandūroje nesutampa su gretimos sienos cokolio plokštuma
           pn: outSg > 0 ? pl : rawIn, nn: outSg < 0 ? pl : rawIn, end0: e0 > 0 ? null : pl, end1: e1 > 0 ? null : pl, bot: piles ? raw : null, // kampe galas kitame cokolyje
         });
         else {
           let sA = pS0, first = true;
-          gcut.forEach((c) => { pbox(sA, c.s0, -0.0, first ? (e0 > 0 ? null : pl) : pl, pl); pbox(c.s0, c.s1, M(c.d), null, null); sA = c.s1; first = false; });
+          gcut.forEach((c) => { if (c.s0 < sA) return; pbox(sA, c.s0, -0.0, first ? (e0 > 0 ? null : pl) : pl, pl); if (c.none) { /* konsolė – be cokolio */ } else if (c.bot != null) pbox(c.s0, c.s1, -0.0, pl, pl, c.bot); else pbox(c.s0, c.s1, M(c.d), null, null); sA = c.s1; first = false; });
           pbox(sA, pS1, -0.0, pl, e1 > 0 ? null : pl);
         }
         if (piles && !pileCtx) pileCtx = { pm }; // poliai – po ciklo, pagal N.Core.piles (S5)
@@ -3830,6 +3862,61 @@ vec3 NamasAgX( vec3 color ) {
   }
 
   /* ---------- Grindys, perdangos, lubos ---------- */
+  /** Koordinatorius (konsolė, „kabantis kubas“): viršutinio aukšto perdanga, išsikišusi už apatinio aukšto – apačia (sofitas) ir briauna
+      apdailinamos fasado medžiaga (tinkas / termomediena), ne plikas betonas. Virš apatinių patalpų sofitas – virš jų lubų (nematomas). */
+  function slabSoffit(ctx, li, r, y0, y1, holes) {
+    const { p, root } = ctx;
+    const low = N.levelPolys(p, li - 1);
+    const inLow = (q) => low.some((P) => G.inPoly(q, P));
+    const ext = (q) => !inLow(q) && !p.rooms.some((o) => o !== r && (o.level || 0) === li && !N.isOutdoor(o) && G.inPoly(q, o.pts));
+    const pts = r.pts, n = pts.length;
+    const c0 = G.centroid(pts);
+    let over = false; // kambario kraštas (5 cm į vidų) virš apatinio aukšto nėra – konsolė
+    for (let i = 0; i < n && !over; i++) { const a = pts[i], b = pts[(i + 1) % n]; for (const k of [0.25, 0.5, 0.75]) { const q = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], d = Math.hypot(c0[0] - q[0], c0[1] - q[1]) || 1; if (!inLow([q[0] + (c0[0] - q[0]) / d * 5, q[1] + (c0[1] - q[1]) / d * 5])) over = true; } }
+    if (!over) return;
+    const fid = N.Core && N.Core.facade && N.Core.facade.levelMat ? N.Core.facade.levelMat(p, li) : (p.exterior.upper || p.exterior.facade);
+    // kritika 1330 #10 (37): sofitas – tik ten, kur apačioje nėra apatinio aukšto (kitaip 1 mm po apatinių patalpų lubomis – dviejų spalvų lubos);
+    // langeliai tarp kambario ir apatinio aukšto kampų koordinačių – stačiakampiams namams kraštai tikslūs
+    { const bb = G.bbox(pts), xs = new Set([bb.x0, bb.x1]), ys = new Set([bb.y0, bb.y1]);
+      low.forEach((P) => P.forEach((v) => { if (v[0] > bb.x0 && v[0] < bb.x1) xs.add(v[0]); if (v[1] > bb.y0 && v[1] < bb.y1) ys.add(v[1]); }));
+      pts.forEach((v) => { xs.add(v[0]); ys.add(v[1]); });
+      const sub = (set, a, b) => { const arr = [...set].filter((x) => x >= a && x <= b).sort((m, q) => m - q), out = [arr[0]]; for (let i = 1; i < arr.length; i++) { const d = arr[i] - out[out.length - 1]; if (d < 0.5) continue; const k = Math.ceil(d / 50); for (let j = 1; j <= k; j++) out.push(out[out.length - 1] + d / k * 1); } return out; };
+      const X = sub(xs, bb.x0, bb.x1), Y = sub(ys, bb.y0, bb.y1), yS = y0 - 0.004, sp = [];
+      const inHole = (q) => (holes || []).some((H) => G.inPoly(q, H));
+      for (let i = 1; i < X.length; i++) for (let j = 1; j < Y.length; j++) {
+        const c = [(X[i - 1] + X[i]) / 2, (Y[j - 1] + Y[j]) / 2];
+        if (!G.inPoly(c, pts) || inLow(c) || inHole(c)) continue;
+        const a = [M(X[i - 1]), yS, M(Y[j - 1])], b = [M(X[i]), yS, M(Y[j - 1])], cc = [M(X[i]), yS, M(Y[j])], d = [M(X[i - 1]), yS, M(Y[j])];
+        sp.push(...a, ...cc, ...b, ...a, ...d, ...cc); // žemyn atsuktas
+      }
+      if (sp.length) {
+        const g0 = new T.BufferGeometry(); g0.setAttribute('position', new T.Float32BufferAttribute(sp, 3)); g0.computeVertexNormals();
+        const uv0 = []; for (let i = 0; i < sp.length; i += 3) uv0.push(sp[i], sp[i + 2]); g0.setAttribute('uv', new T.Float32BufferAttribute(uv0, 2));
+        const so = new T.Mesh(g0, matOf(fid, { side: T.DoubleSide })); so.receiveShadow = true;
+        Object.assign(so.userData, { stage: 'facade', level: li, part: 'soffit', disposable: true });
+        root.add(so);
+      } }
+    const t = (p.settings && p.settings.extWall) || 40, pos = [];
+    const quad = (A, B, C, D) => pos.push(...A, ...B, ...C, ...A, ...C, ...D);
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n], L = G.dist(a, b); if (L < 5) continue;
+      const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; let nn = [-u[1], u[0]];
+      const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (G.inPoly([m[0] + nn[0] * 5, m[1] + nn[1] * 5], pts)) nn = [-nn[0], -nn[1]];
+      if (!ext([m[0] + nn[0] * (t / 2 + 20), m[1] + nn[1] * (t / 2 + 20)])) continue;
+      const o = t / 2 + 0.6, A0 = [M(a[0] + nn[0] * o), y0 - 0.004, M(a[1] + nn[1] * o)], B0 = [M(b[0] + nn[0] * o), y0 - 0.004, M(b[1] + nn[1] * o)];
+      const A1 = [A0[0], y1, A0[2]], B1 = [B0[0], y1, B0[2]], Ai = [M(a[0]), y0 - 0.004, M(a[1])], Bi = [M(b[0]), y0 - 0.004, M(b[1])];
+      quad(A0, B0, B1, A1); // briauna (išorinis sienos paviršius)
+      quad(Ai, Bi, B0, A0); // apačia po siena (nuo ašies iki išorinio paviršiaus)
+    }
+    if (!pos.length) return;
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+    const uv = []; for (let i = 0; i < pos.length; i += 3) uv.push(pos[i] + pos[i + 2], pos[i + 1]); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    const fmD = matOf(fid, { side: T.DoubleSide });
+    const ed = new T.Mesh(g, fmD); ed.receiveShadow = true;
+    Object.assign(ed.userData, { stage: 'facade', level: li, part: 'soffit', disposable: true });
+    root.add(ed);
+  }
   function buildFloors(ctx, li) {
     const { p, root, dispose } = ctx;
     const L = LVL(p, li);
@@ -3873,10 +3960,11 @@ vec3 NamasAgX( vec3 color ) {
       else if (li < 0) { y0 = M(z0) - 0.25; y1 = M(z0); st = 'found'; }
       else { y0 = M(z0 - (prev.slab || 30)); y1 = M(z0); st = 'slab:' + li; }
       if (fo < 0) { y0 += M(fo); y1 += M(fo); } // nuleistos grindys – pagrindas žemiau (podiumas / sienų juosta – b6-architektura.js)
-      const sl = new T.Mesh(slabGeo(r.pts, y0, y1, li > 0 ? hb : rh), matOf('raw-slab'));
+      const sl = new T.Mesh(slabGeo(r.pts, y0, y1, li >= 0 ? hb : rh), matOf('raw-slab')); // kritika 1500 #1: ir 1 a. perdangoje – anga virš rūsio laiptų
       sl.receiveShadow = true; sl.castShadow = li > 0;
       Object.assign(sl.userData, { stage: st, level: li, part: 'slab', pick, disposable: true });
       root.add(sl);
+      if (li > 0 || (li === 0 && p.levels.some((l) => l.idx < 0) && N.Terrain && !N.Terrain.isFlat(p))) safe(() => slabSoffit(ctx, li, r, y0, y1, hb), 'konsolės apačia'); // + 1 a. konsolė virš rūsio šlaite (namas 41)
       if (isA) { ctx.pick.set(r.id, sl); continue; }
       // lubos (E13b: r.ceilH – žemesnės lubos; tuštuma virš patalpos – lubų toje vietoje nėra, patalpa dvigubo aukščio)
       const VC = voidCeilOf(p, r);
@@ -5482,7 +5570,7 @@ function isoMetal(color, o) {
     const { p, batch } = ctx;
     const top = N.topLevel(p);
     const meta = { stage: r.level < 0 ? 'found' : 'roof', level: r.level, part: r.level < top ? 'exproof' : 'roof', baseY: M(r.yb), zone: 'roof:' + r.id, pick: { kind: 'roof', id: r.id } }; // pick – 3D paspaudimas pažymi stogą (e-view.js _pickAt); zone atskiria tinklelius pagal stogą
-    const facM = matOf(r.level >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade);
+    const facM = matOf(N.Core && N.Core.facade && N.Core.facade.levelMat && r.level >= 0 ? N.Core.facade.levelMat(p, r.level) : r.level >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade); // kritika/nauji namai C: parapetas ir frontonai – to aukšto medžiaga
     const under = matOf((p.exterior || {}).soffit && N.MAT[p.exterior.soffit] ? p.exterior.soffit : 'roof-under'); // pakalės (X / Išorė)
     const fascia = plain((p.exterior || {}).fasciaColor || '#3a3d41', { roughness: 0.6 });
     const metal = isoMetal('#5b5f66');
@@ -5817,6 +5905,13 @@ function isoMetal(color, o) {
       // apačia: žemė arba žemesnio stogo paviršius po vamzdžiu
       let zb = zg;
       faces.forEach((f) => { if (f.id !== q.roof && G.inPoly([wx, wy], f.xy)) { const zz = f.pl.a * wx + f.pl.b * wy + f.pl.c; if (zz < zWall - 20 && zz > zb) zb = zz + 1; } });
+      // kritika 13:30 (#2): vamzdis niekada ne patalpoje ir nekabo ore – virš žemesnio aukšto jo plano (terasa / plokščias stogas) baigiasi ant jo perdangos viršaus; po konsole (nieko žemiau) – po konsolės perdanga
+      if (rec.level >= 1) {
+        const inLow = (x, y, pad) => (p.levels || []).filter((Lv) => Lv.idx >= 0 && Lv.idx < rec.level).sort((a, c) => c.idx - a.idx).find((Lv) => N.levelPolys(p, Lv.idx).some((Pp) => G.inPoly([x, y], Pp) || Pp.some((v, i) => G.proj(v, Pp[(i + 1) % Pp.length], [x, y]).d <= e2 + pad)));
+        const sup = inLow(wx, wy, GUT.pipeR + 3);
+        if (sup && zb <= zg + 1) { const zt = zOf(p, sup.idx + 1) + 1; if (zt < zWall - 15) zb = Math.max(zb, zt); }
+        else if (!sup && zb <= zg + 1 && !inLow(wx, wy, 60)) { const Lc = N.getLevel(p, rec.level) || {}, zu = zOf(p, rec.level) - (Lc.slab || 30) - 1; if (zu < zWall - 15) zb = Math.max(zb, zu); }
+      }
       if (zb > zWall - 15) continue;
       const pr = M(GUT.pipeR), b = ctx.batch;
       pipeTube(b, recMeta(rec, top), metal, V3(gx, gy, zTop), V3(gx, gy, zKnee), pr);
@@ -23992,6 +24087,19 @@ void main() {
         cnt += pathStrip(c, aD, [q1, [gate[0] - F.n[0] * 0, gate[1] - F.n[1] * 0]], 380, 3, blocked, 25);
       }
     }
+    // c) kritika 1330 #9 (40): įvažiavimo zonos nėra, bet yra garažo vartai – įvažiavimas (vartų pločio) nuo garažo vartų iki sklypo vartų
+    if (!drv && N.Core && N.Core.site && N.Core.site.garageDoors) {
+      let gds = []; try { gds = N.Core.site.garageDoors(p); } catch (e) { gds = []; }
+      const gd = gds.sort((a, b) => Math.hypot(a.c[0] - gate[0], a.c[1] - gate[1]) - Math.hypot(b.c[0] - gate[0], b.c[1] - gate[1]))[0];
+      if (gd) {
+        const st = [gd.c[0] + gd.n[0] * 4, gd.c[1] + gd.n[1] * 4], P1 = [st[0] + gd.n[0] * 300, st[1] + gd.n[1] * 300];
+        const v = [gate[0] - P1[0], gate[1] - P1[1]], dt = v[0] * F.u[0] + v[1] * F.u[1], dd = v[0] * F.n[0] + v[1] * F.n[1];
+        const route = [st, P1];
+        if (Math.abs(dt) > 40 && dd > 100) { const w1 = [P1[0] + F.n[0] * dd * 0.5, P1[1] + F.n[1] * dd * 0.5]; route.push(w1, [w1[0] + F.u[0] * dt, w1[1] + F.u[1] * dt]); }
+        route.push([gate[0], gate[1]]);
+        cnt += pathStrip(c, aD, route, Math.max(300, Math.min(600, gd.W || 300)), 3, blocked, 25);
+      }
+    }
     // b) lauko durys → vartai
     const E = N.Terrain.entranceInfo ? N.Terrain.entranceInfo(p) : null;
     if (E && E.n[0] * F.n[0] + E.n[1] * F.n[1] > -0.3) {
@@ -24917,6 +25025,10 @@ void main() {
       for (let i = 0; i < k; i++) {
         const sm = (i + 0.5) * ln, c = [w.a[0] + u[0] * sm, w.a[1] + u[1] * sm];
         if (covered(c, t)) continue;
+        // naujas namas 41 (kubas šlaite): 1 a. konsolė virš rūsio su išėjimu – rūsio siena 0,3–4,5 m į vidų; cokolis čia neleidžiamas iki žemės (uždengtų rūsio angas)
+        { const lp = N.levelPolys(p, 0), sg = lp.some((P) => G.inPoly([c[0] + nn[0] * 30, c[1] + nn[1] * 30], P)) ? 1 : -1;
+          let over = false; for (let d = t / 2 + 20; d <= 450 && !over; d += 20) if (bp.some((pg) => G.inPoly([c[0] + nn[0] * sg * d, c[1] + nn[1] * sg * d], pg))) over = true;
+          if (over || bp.some((pg) => edgeNear(pg, c[0], c[1], 260))) continue; } // kritika 1330 #4: ir įstrižai prie rūsio kampo (konsolės kraštas) – be stulpų
         const o = t / 2 + 8, g = Math.min(ground(p, c[0] + nn[0] * o, c[1] + nn[1] * o), ground(p, c[0] - nn[0] * o, c[1] - nn[1] * o));
         if (g > -60) continue;
         seg.push({ c, u, ln: ln + 1, t: t * 0.98, bot: g - 5 });
@@ -32436,12 +32548,12 @@ void main() {
       /* ---------- Stoginė ---------- */
       /* ---------- Kolonada (fasado ar prieangio kolonos): kolonos + sija / karnizas / frontonas ---------- */
       colonnade() {
-        const { a, pr } = this, w = a.w, d = a.d, H = a.h || 290, n = pr.n || 3, kind = pr.col, rc = pr.rc || '#f1f0ea';
+        const { a, pr } = this, w = a.w, d = a.d, H = a.h || 290, n = Math.max(1, Math.min(14, Math.round(a.cols || pr.n || 3))), kind = pr.col, rc = pr.rc || '#f1f0ea', big = !!(pr.big || a.cols || a.cd), cdv = +a.cd > 0 ? +a.cd : (+pr.cd > 0 && big ? +pr.cd : 0), bal = !!(a.bal != null ? a.bal : pr.bal);
         const cm = kind === 'brick' ? K.matOf('fac-brick-red') : kind === 'steel' ? K.plain(rc, { metalness: 0.55, roughness: 0.4 }) : kind === 'timber' ? K.plain(rc, { roughness: 0.75 }) : K.plain(rc, { roughness: 0.85 });
         const bm = pr.beam === 'steel' ? cm : pr.beam === 'timber' ? cm : K.plain(rc, { roughness: 0.85 });
-        const hc = kind === 'pilaster' ? d / 2 : d - 18, r = kind === 'steel' ? 4.5 : kind === 'doric' ? 17 : 15, half = kind === 'steel' ? 4.5 : kind === 'timber' ? 8 : kind === 'brick' ? 21 : kind === 'pilaster' ? 14 : 17;
-        const round = kind === 'round' || kind === 'doric', beamH = 28, yTop = H - beamH;
-        const xs = []; for (let i = 0; i < n; i++) { const xc = n === 1 ? w / 2 : 30 + ((w - 60) * i) / (n - 1); if (pr.twin) xs.push(xc - 20, xc + 20); else xs.push(xc); }
+        const hc = kind === 'pilaster' ? d / 2 : d - Math.max(18, cdv ? cdv * 0.7 : 0), r = cdv ? cdv / 2 : kind === 'steel' ? 4.5 : kind === 'doric' ? 17 : 15, half = cdv ? cdv / 2 : kind === 'steel' ? 4.5 : kind === 'timber' ? 8 : kind === 'brick' ? 21 : kind === 'pilaster' ? 14 : 17;
+        const round = kind === 'round' || kind === 'doric', beamH = big ? Math.max(28, Math.min(80, H * 0.1)) : 28, yTop = H - beamH;
+        const xs = []; for (let i = 0; i < n; i++) { const xc = n === 1 ? w / 2 : big ? r + ((w - 2 * r) * i) / (n - 1) : 30 + ((w - 60) * i) / (n - 1); if (pr.twin) xs.push(xc - 20, xc + 20); else xs.push(xc); }
         for (const xc of xs) {
           const y0 = 0;
           if (kind === 'pilaster') { this.box(xc - half, xc + half, 0, d, 10, yTop - 6, cm); this.box(xc - half - 3, xc + half + 3, 0, d + 3, 0, 10, cm); this.box(xc - half - 3, xc + half + 3, 0, d + 3, yTop - 6, yTop, cm); continue; }
@@ -32456,8 +32568,12 @@ void main() {
         // sija / architravas
         this.box(-6, w + 6, 0, d + 2, yTop, H, bm);
         if (pr.beam === 'cornice' || pr.beam === 'pediment') this.box(-14, w + 14, 0, d + 10, H, H + 8, bm);
+        if (bal) { // balkonas virš portiko: plokštė, išsikišusi į priekį, + turėklai (stulpeliai, porankis, strypai)
+          const db = d + 30, rm = this.dark, rail = (x0, d0, x1, d1) => { const L = Math.hypot(x1 - x0, d1 - d0), k = Math.max(2, Math.round(L / 12)); for (let q = 0; q <= k; q++) { const xx = x0 + (x1 - x0) * q / k, dd = d0 + (d1 - d0) * q / k; this.box(xx - 1, xx + 1, dd - 1, dd + 1, H + 8, H + 98, rm); } this.box(Math.min(x0, x1) - 2.5, Math.max(x0, x1) + 2.5, Math.min(d0, d1) - 2.5, Math.max(d0, d1) + 2.5, H + 98, H + 104, rm); };
+          this.box(-14, w + 14, 0, db, H + 8, H + 16, bm); rail(-12, db - 2, w + 12, db - 2); rail(-12, 2, -12, db - 2); rail(w + 12, 2, w + 12, db - 2);
+        }
         if (pr.beam === 'pediment') {
-          const rise = Math.min(80, w * 0.16), mid = w / 2, covM = this.coverM;
+          const rise = a.rise > 0 ? +a.rise : big ? Math.min(220, w * 0.14) : Math.min(80, w * 0.16), mid = w / 2, covM = this.coverM;
           this.slab([this.V(-15.5, 1, H + 8), this.V(-15.5, d + 11.5, H + 8), this.V(mid, d + 11.5, H + 8 + rise), this.V(mid, 1, H + 8 + rise)], 6, covM, this.under, this.fascia);
           this.slab([this.V(w + 15.5, d + 11.5, H + 8), this.V(w + 15.5, 1, H + 8), this.V(mid, 1, H + 8 + rise), this.V(mid, d + 11.5, H + 8 + rise)], 6, covM, this.under, this.fascia);
           this.poly(bm, [this.V(-12, d + 10.6, H + 8.5), this.V(w + 12, d + 10.6, H + 8.5), this.V(mid, d + 10.6, H + 8 + rise - 4)]);
@@ -32465,6 +32581,7 @@ void main() {
         // grindys po kolonada
         const g0 = Math.min(this.ground(0, d + 8), this.ground(w, d + 8), this.ground(w / 2, d + 8)) - this.z0 - 2; // podiumas iki žemės
         this.box(-8, w + 8, 0, d + 8, g0, -1, K.matOf('raw-concrete'), this.meta); this.box(-8, w + 8, 0, d + 8, -1, 0.5, K.matOf('out-deck-grey'), this.meta);
+        if (a.steps != null ? +a.steps : pr.steps) { const sm = K.matOf('raw-concrete'); this.box(-20, w + 20, d + 8, d + 45, g0 * 0.5, -1, sm, this.meta); this.box(-30, w + 30, d + 45, d + 82, g0, g0 * 0.5, sm, this.meta); } // priekiniai laiptai (2 pakopos)
       }
       /* ---------- Arka / arkada: stulpai, lanko tarpai, sąramos ---------- */
       arcade() {

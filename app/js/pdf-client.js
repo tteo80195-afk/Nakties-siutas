@@ -29,6 +29,84 @@
     return best ? (+best[0] * Math.PI) / 2 : null;
   }
 
+  /* ---------- K29: vaizdas „nusistovi“ prieš nuotrauką ----------
+     PDF metu v3._hold = true (pagrindinis langas nepiešiamas), o renderPhoto vyksta iškart po kameros perkėlimo, todėl kadro
+     kabliukai, kurie atnaujina matomumą, nespėja suveikti: GRAFIKA-L našumo atranka (N.GL.frame → cull: iš lauko slepia vidaus apdailą
+     ir baldus), ėjimo _occFade ir baldų LOD zondas (atnaujinamas tik piešiant, onBeforeRender) – svetainė išeidavo plikais blokais.
+     Prieš kiekvieną renderPhoto: tie patys kabliukai + vienas mažas (64×40) piešimas į atskirą taikinį – vaizdas toks, kaip programoje. */
+  let SETTLE_MAT = null;
+  function settle(v, o) {
+    try {
+      const now = performance.now();
+      // nuotraukos paros laikas – iš anksto (tą patį renderPhoto nustato viduje), kad vidaus zondas būtų padarytas tokiai pat šviesai
+      const pr = o && o.preset && N.PHOTO_PRESETS && N.PHOTO_PRESETS[o.preset];
+      if (pr && v.setDaylight) v.setDaylight({ hour: pr.auto ? v.bestHour(pr.auto, pr.month) : pr.hour, month: pr.month });
+      if (v.mode === 'walk') { if (v._applyWalkCam) v._applyWalkCam(); if (v._occFade) v._occFade(now); } else if (v._applyOrbit) v._applyOrbit();
+      if (N.GL && N.GL.frame) N.GL.frame(v, now);
+      const T = window.THREE, r = v.renderer;
+      if (T && r && v.scene && v.cam) {
+        // tik kad suveiktų onBeforeRender (baldų LOD zondas): viena pigi medžiaga ir be šešėlių paso – nekompiliuojamos papildomos šešėliuoklės
+        const rt = new T.WebGLRenderTarget(64, 40), old = r.getRenderTarget(), om = v.scene.overrideMaterial, sm = r.shadowMap, au = sm.autoUpdate, nu = sm.needsUpdate;
+        SETTLE_MAT = SETTLE_MAT || new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+        try { v.scene.overrideMaterial = SETTLE_MAT; sm.autoUpdate = false; sm.needsUpdate = false; r.setRenderTarget(rt); r.render(v.scene, v.cam); }
+        finally { r.setRenderTarget(old); rt.dispose(); v.scene.overrideMaterial = om; sm.autoUpdate = au; sm.needsUpdate = nu; }
+      }
+      if (N.GL && N.GL.frame) N.GL.frame(v, performance.now());
+      // GRAFIKA-V vidaus apšvietimas (_gvTick) programoje pereina per ~0,15 s; čia – iškart (dt < 0 → tikslinė reikšmė), tada aplinkos zondas
+      if (v._gvTick) { if (v._gv) v._gv.t = performance.now() + 1e9; v._gvTick(); if (v._gv) v._gv.t = performance.now(); }
+      // GRAFIKA-V kambario zondas programoje daromas ≥ 0,7 s po paros laiko pakeitimo (kiekvienas PDF kadras jį keičia) – čia iškart
+      if (v._probeEnv) { const g = v._gv, lb = v._lampBusy; if (g) { g.probeHold = 0; g.dlT = -1e9; } v._lampBusy = false; try { v._probeEnv(); } finally { v._lampBusy = lb; } }
+    } catch (e) { console.warn('PDF: vaizdo paruošimas', e); }
+  }
+  (function wrapPhoto() {
+    const P3 = N.View3D && N.View3D.prototype, rp = P3 && P3.renderPhoto;
+    if (!rp || rp._settle) return;
+    P3.renderPhoto = function (o) { if (!this._busy && o && o.settle !== false) settle(this, o); return rp.apply(this, arguments); };
+    P3.renderPhoto._settle = true;
+  })();
+  N.settlePhotoView = settle;
+
+  /* ---------- KRITIKA 1330 #8: namas užima 60–70 % kadro pločio (ne fitView su visu sklypu, keliu ir kaimynais) ----------
+     Namo dėžė: kambarių (be lauko zonų) planas × aukštis iki stogo viršaus; kamera nukreipta į jos centrą, atstumas parenkamas dvejetainės
+     paieškos būdu, kad dėžės projekcija užimtų `fill` kadro pločio (ir ne daugiau kaip 80 % aukščio). θ, φ – orbitos kampai (φ didesnis – kamera žemiau). */
+  function houseBox(v3, p) {
+    const b = v3._bbox ? v3._bbox() : null; if (!b || !isFinite(b.x0)) return null;
+    const lv = (p.levels || []).filter((l) => l.idx >= 0 && p.rooms.some((r) => r.level === l.idx && !N.isOutdoor(r)));
+    let top = 0; lv.forEach((l) => { top = Math.max(top, (N.levelZ ? N.levelZ(p, l.idx) : 0) + (l.height || 270)); });
+    const flat = p.roof && (p.roof.type === 'flat' || p.roof.flat), pitch = (p.roof && +p.roof.pitch) || 30;
+    const ridge = flat ? 60 : Math.min(600, (Math.min(b.w, b.h) / 2) * Math.tan((pitch * Math.PI) / 180));
+    return { x0: b.x0 / 100, x1: b.x1 / 100, z0: b.y0 / 100, z1: b.y1 / 100, y0: 0, y1: (top + ridge) / 100 };
+  }
+  function frameHouse(v3, p, theta, phi, aspect, fill, hmax) {
+    hmax = hmax || 0.78;
+    const T = window.THREE, ob = v3.orbit, B = houseBox(v3, p);
+    if (!T || !ob || !B) return false;
+    const cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2, cy = B.y1 * 0.42;
+    const cam = new T.PerspectiveCamera(v3.cam.fov || 42, aspect, 0.1, 2000), v = new T.Vector3();
+    const C = []; [B.x0, B.x1].forEach((x) => [B.y0, B.y1].forEach((y) => [B.z0, B.z1].forEach((z) => C.push([x, y, z]))));
+    const span = (R) => {
+      const sp = Math.sin(phi);
+      cam.position.set(cx + R * sp * Math.sin(theta), cy + R * Math.cos(phi), cz + R * sp * Math.cos(theta)); cam.lookAt(cx, cy, cz); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+      let a = 1e9, b = -1e9, c = 1e9, d = -1e9; C.forEach((q) => { v.set(q[0], q[1], q[2]).project(cam); a = Math.min(a, v.x); b = Math.max(b, v.x); c = Math.min(c, v.y); d = Math.max(d, v.y); });
+      return { w: (b - a) / 2, h: (d - c) / 2 };
+    };
+    let lo = 2, hi = 400;
+    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2, s = span(m); if (s.w > fill || s.h > hmax) lo = m; else hi = m; }
+    ob.target.set(cx, cy, cz); ob.theta = theta; ob.phi = phi; ob.radius = hi; v3._applyOrbit();
+    (frameHouse.log = frameHouse.log || []).push(Object.assign({ theta, phi, hmax: +hmax.toFixed(3), R: +hi.toFixed(2) }, span(hi)));
+    return true;
+  }
+  N.exportClientPDF_frame = frameHouse; // testams
+  /* KRITIKA 1330 #7: pjūvio perspektyvoje sienos buvo pilki blokai – kamera už namo, todėl GRAFIKA-L atranka (N.GL) ir baldų LOD slėpė
+     vidaus apdailą ir baldus kaip „iš lauko nematomus“. Pjūvio metu atranka išjungiama, LOD – kaip „Be stogo“ (cutaway), po to grąžinama. */
+  async function sectRender(v3, p, o) {
+    const GN = N.GL && N.GL.nasumas, off0 = N.GL_NASUMAS_OFF, cut0 = v3.cutaway;
+    N.GL_NASUMAS_OFF = true; if (GN && GN.restoreAll) GN.restoreAll(v3); v3._glCullKey = null; v3.cutaway = true;
+    try { return await N.PerspSection.render(v3, p, o); }
+    finally { N.GL_NASUMAS_OFF = off0; v3.cutaway = cut0; v3._glCullKey = null; v3.dirty = true; }
+  }
+  N.exportClientPDF_sect = sectRender; // testams
+
   /* ---------- 3 vizualizacijos ---------- */
   async function renders(p, v3, L, o) {
     let W = o.w || 1600, H = o.h || 1000;
@@ -52,21 +130,22 @@
     const wasWalk = v3.mode === 'walk';
     const savedO = ob ? { theta: ob.theta, phi: ob.phi, radius: ob.radius, target: ob.target && ob.target.clone ? ob.target.clone() : null } : null;
     const savedW = v3.walk ? Object.assign({}, v3.walk, { keys: undefined }) : null;
+    let extra = null; // atsarginiai vaizdai (auksinė valanda, pjūvis) – žr. žemiau
     v3._hold = true; // tarp vaizdų pagrindinis 3D langas nepiešiamas (programiniame WebGL kiekvienas kadras – sekundės)
     try {
       // išorė: vaizdas iš pietvakarių (diena) ir šiek tiek pasuktas (auksinė valanda)
       if (wasWalk) v3.setMode('orbit');
       if (ob) {
         if (v3.fitView) v3.fitView();
-        const th0 = ob.theta;
-        ob.phi = 1.18; v3._applyOrbit();
+        const th0 = ob.theta, asp = W / H;
+        if (!frameHouse(v3, p, th0, 1.3, asp, 0.66)) { ob.phi = 1.18; v3._applyOrbit(); } // #8: namas ~66 % kadro pločio, kamera žemiau
         // kadrų skaičius pagal laiko biudžetą: bandomasis 2 kadrų vaizdas tuo pačiu dydžiu parodo kadro kainą
         if (!o.frames && v3.renderPhoto && !N._pdfFast) {
           const t0 = performance.now();
           // bandomasis vaizdas iškart tinka „dienos“ vaizdui (tas pats kampas ir apšvietimas) – vienu vaizdu mažiau
           try { probeUrl = await v3.renderPhoto({ w: W, h: H, frames: 2, quality: 0.86, preset: 'diena', ao: false }); } catch (e) { probeUrl = null; }
           const probe = performance.now() - t0, per = probe / 2;
-          const fit = (o.budget - probe) / (probeUrl ? 4 : 5) / Math.max(1, per); // viršelis, (diena), auksinė valanda, svetainė, pjūvio perspektyva
+          const fit = (o.budget - probe) / (probeUrl ? 3 : 4) / Math.max(1, per); // viršelis, (diena), svetainė + atsarga pirmam vidaus kadrui (auksinė valanda ir pjūvis – tik jei trūksta)
           // laiko biudžetas laikomas ir lėtame (programiniame) WebGL: mažiau kadrų (iki 2, be AO) ir mažesnė raiška (iki 30 % ploto),
           // šešėlių žemėlapis 2048 vietoje 4096 (agentas F: anksčiau min. 5 kadrai ir ½ ploto – 50 s vietoje 18 s)
           frames = Math.max(fit < 1.5 ? 1 : 2, Math.min(24, Math.floor(fit)));
@@ -80,17 +159,25 @@
         const tf = facadeTheta(p);
         let tc = tf == null ? th0 + 0.62 : tf + 0.45;
         if (dif(tc, th0) < 0.35 || dif(tc, ob.theta) < 0.35) tc = tf == null ? th0 - 0.9 : tf - 0.45;
-        ob.theta = tc; ob.phi = 1.3; v3._applyOrbit();
+        if (!frameHouse(v3, p, tc, 1.38, asp, 0.68, Math.min(0.78, 0.72 * asp / 2.02))) { ob.theta = tc; ob.phi = 1.3; v3._applyOrbit(); } // #8: viršelis – iš labiausiai įstiklinto fasado, žemai, namas ~68 % pločio; aukštis – tik matomoje juostoje (viršelio plotas 2,02:1 – nuotrauka apkerpama)
         res.cover = await shot('diena');
-        ob.theta = th0 - 0.45; ob.phi = 1.24; v3._applyOrbit();
-        res.golden = await shot('saulelydis');
-        // pjūvio perspektyva A–A (persp-section.js): ta pati plokštuma kaip 2D pjūvio
-        if (N.PerspSection && !N._pdfFast) {
-          try {
-            const ps = await N.PerspSection.render(v3, p, { w: W, h: H, frames, ao: frames >= 10 ? undefined : false, shadow: shadowMap || undefined });
-            if (ps && ps.url) { const j = await L.toJpeg(ps.url, W, 0.86); if (j) res.sect = Object.assign(j, { caption: N.PerspSection.caption(p) }); }
-          } catch (e) { console.warn('Pjūvio perspektyva', e); }
-        }
+        // auksinė valanda ir pjūvio perspektyva – tik atsarginiai (dokumente 2 vizualizacijos: diena + svetainė): daromi po svetainės ir tik jei jų reikia.
+        // Svetainės kadras dabar baigtas (K29: apdaila ir baldai), pirmą kartą sukompiliuojami vidaus šešėliuokliai – laikas taupomas čia.
+        extra = async () => {
+          const have = () => [res.day, res.living, res.golden, res.sect].filter(Boolean).length;
+          if (have() >= 2 && (res.cover || res.day)) return;
+          if (v3.mode === 'walk') v3.setMode('orbit');
+          if (!frameHouse(v3, p, th0 - 0.45, 1.3, asp, 0.66)) { ob.theta = th0 - 0.45; ob.phi = 1.24; v3._applyOrbit(); }
+          res.golden = await shot('saulelydis');
+          if (have() >= 2) return;
+          // pjūvio perspektyva A–A (persp-section.js): ta pati plokštuma kaip 2D pjūvio
+          if (N.PerspSection && !N._pdfFast) {
+            try {
+              const ps = await sectRender(v3, p, { w: W, h: H, frames, ao: frames >= 10 ? undefined : false, shadow: shadowMap || undefined });
+              if (ps && ps.url) { const j = await L.toJpeg(ps.url, W, 0.86); if (j) res.sect = Object.assign(j, { caption: N.PerspSection.caption(p) }); }
+            } catch (e) { console.warn('Pjūvio perspektyva', e); }
+          }
+        };
       }
       // svetainė: stovime prie trumposios sienos ir žiūrime per ilgąją kambario ašį
       const lv = (N.groundLevels ? N.groundLevels(p) : [0])[0] || 0;
@@ -114,6 +201,7 @@
         res.living = await shot('diena');
         if (res.living) res.living.room = pick.name || (N.ROOM_TYPES[pick.type] || {}).name || '';
       }
+      if (extra) await extra();
     } finally {
       v3._hold = false;
       if (wasWalk && savedW) { Object.assign(v3.walk, savedW, { keys: v3.walk.keys }); v3.setMode('walk'); v3._applyWalkCam && v3._applyWalkCam(); }
@@ -226,15 +314,21 @@
     doc.setFillColor(...ACC); doc.rect(M, ch + 9 * K, 6 * K, 2.2 * K, 'F');
     setF(9, true, MUT); T(brand.toUpperCase(), M + 9 * K, ch + 11 * K);
     setF(9, false, MUT); T(date, W - M, ch + 11 * K, { align: 'right' });
-    setF(26, true, INK); T(pname, M, ch + 25 * K);
-    setF(11, false, MUT); T(t('Namo pristatymas'), M, ch + 32 * K);
+    // KRITIKA S49: pavadinimas per visą plotį (26 → 16 pt, ilgas – dvi eilutės), skaičiai – eilute žemiau (anksčiau nuo 112 mm toje pačioje eilutėje)
+    setF(26, true, INK);
+    const ft = L.fitTitle(doc, clean(pname), W - 2 * M, 26, 16, FK);
+    let ty = ch + 22 * K;
+    ft.lines.forEach((ln, i) => doc.text(ln, M, ty + i * ft.lh));
+    ty += (ft.lines.length - 1) * ft.lh;
+    setF(11, false, MUT); T(t('Namo pristatymas'), M, ty + 7 * FK);
     const kp = [[t('Naudingasis plotas'), N.fmtN(naud, 1) + ' m²'], [t('Kambariai'), String(nRooms)], [t('Aukštai'), String(levels.filter((l) => l >= 0).length)], [t('Statybos kaina'), E(PS.total)]];
-    const kw = (W - 2 * M - 112 * K) / kp.length;
+    const kw = (W - 2 * M) / kp.length, ky = Math.min(H - 12 * K, ty + 17 * FK);
     kp.forEach(([a, b], i) => {
-      const x = M + 112 * K + i * kw;
-      setF(7.5, false, MUT); T(a.toUpperCase(), x, ch + 20 * K);
-      setF(14, true, INK); T(b, x, ch + 28 * K);
+      const x = M + i * kw;
+      setF(7.5, false, MUT); T(a.toUpperCase(), x, ky);
+      setF(14, true, INK); T(b, x, ky + 7.5 * FK);
     });
+    N.exportClientPDF.cover = { titlePt: ft.pt, lines: ft.lines.length, titleW: Math.max(...ft.lines.map((ln) => { setF(ft.pt, true); return doc.getTextWidth(ln); })), maxW: W - 2 * M, titleBottom: ty + 2 * K, kpiTop: ky - 3 * K, kpiBottom: ky + 7.5 * FK, pageH: H };
 
     /* 2–4. Vizualizacijos */
     // kliento šablonas: 2 vizualizacijos – lauko (diena) ir vidaus (svetainė); trūkstamą pakeičia auksinė valanda ar pjūvio vaizdas

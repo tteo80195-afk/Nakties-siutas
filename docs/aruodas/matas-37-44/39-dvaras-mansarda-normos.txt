@@ -1,0 +1,13 @@
+klaida: Nėra lango: Miegamasis 2
+klaida: Nėra evakuacinio lango: Miegamasis 2
+klaida: Nėra lango: Miegamasis 3
+klaida: Nėra evakuacinio lango: Miegamasis 3
+klaida: Per mažai šviesos: Miegamasis 4
+klaida: Per mažai šviesos: Miegamasis 5
+klaida: Per mažai šviesos: Miegamasis 6
+klaida: Per mažai šviesos: Miegamasis 7
+įspėjimas: Tarpatramis 10,6 m > 9 m – reikia laikančios sienos, sijos arba kolonos (patikrinti konstruktoriui)
+įspėjimas: Tarpatramis 10,6 m > 7,2 m – reikia laikančios sienos, sijos arba kolonos (patikrinti konstruktoriui)
+įspėjimas: Energinė klasė A+ – reikia A++
+patarimas: Įėjimo prieinamumas
+patarimas: Aukštas namas
