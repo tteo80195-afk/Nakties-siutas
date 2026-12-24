@@ -3386,7 +3386,7 @@ vec3 NamasAgX( vec3 color ) {
     let pileCtx = null; // S5: poliai (PAM-03)
     const facadeId = N.Core && N.Core.facade ? N.Core.facade.levelMat(p, li) : li >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade;
     const facM0 = matOf(facadeId, { overlay: true });
-    const reveal = matOf('reveal');
+    const reveal = finMat(N.MAT && N.MAT['paint-white'] ? 'paint-white' : 'reveal'); // KRITIKAS K32: angokraštis glaistytas ir dažytas (sienos dažai), ne pilkas šiurkštus tinkas
 
     const touches = (w, end) => {
       let best = 0;
@@ -3516,7 +3516,11 @@ vec3 NamasAgX( vec3 color ) {
           const ya = M(z0 + op.y0), yb = M(z0 + (op.ys != null ? op.ys : op.y1));
           const Q = (k, y) => new T.Vector3(M(w.a[0] + u[0] * sAt + n[0] * k), y, M(w.a[1] + u[1] * sAt + n[1] * k));
           const k0 = -t / 2 - 0.25, k1 = t / 2 + 0.25; // iki apdailos plokštumų – be plyšių kampuose
-          batch.poly(meta, reveal, [Q(k0, ya), Q(k1, ya), Q(k1, yb), Q(k0, yb)], new T.Vector3(-u[0] * sg, 0, -u[1] * sg));
+          // KRITIKAS K32: kiekviena angokraščio pusė – savo pusės apdaila: kambario sienos dažai, lauke – fasadas
+          const side = (room) => (room ? finMat(wallMatFor(room, w)) : w.ext && !basement ? facM : reveal);
+          const nrmJ = new T.Vector3(-u[0] * sg, 0, -u[1] * sg);
+          batch.poly(meta, side(rNeg), [Q(k0, ya), Q(0, ya), Q(0, yb), Q(k0, yb)], nrmJ);
+          batch.poly(meta, side(rPos), [Q(0, ya), Q(k1, ya), Q(k1, yb), Q(0, yb)], nrmJ);
         }
         // apdailos sluoksniai (abi pusės)
         for (const sg of [1, -1]) {
@@ -3900,7 +3904,7 @@ vec3 NamasAgX( vec3 color ) {
       sl.receiveShadow = true; sl.castShadow = li > 0;
       Object.assign(sl.userData, { stage: st, level: li, part: 'slab', pick, disposable: true });
       root.add(sl);
-      if (li > 0) safe(() => slabSoffit(ctx, li, r, y0, y1, hb), 'konsolės apačia');
+      if (li > 0 || (li === 0 && p.levels.some((l) => l.idx < 0) && N.Terrain && !N.Terrain.isFlat(p))) safe(() => slabSoffit(ctx, li, r, y0, y1, hb), 'konsolės apačia'); // + 1 a. konsolė virš rūsio šlaite (namas 41)
       if (isA) { ctx.pick.set(r.id, sl); continue; }
       // lubos (E13b: r.ceilH – žemesnės lubos; tuštuma virš patalpos – lubų toje vietoje nėra, patalpa dvigubo aukščio)
       const VC = voidCeilOf(p, r);
@@ -24941,6 +24945,10 @@ void main() {
       for (let i = 0; i < k; i++) {
         const sm = (i + 0.5) * ln, c = [w.a[0] + u[0] * sm, w.a[1] + u[1] * sm];
         if (covered(c, t)) continue;
+        // naujas namas 41 (kubas šlaite): 1 a. konsolė virš rūsio su išėjimu – rūsio siena 0,3–4,5 m į vidų; cokolis čia neleidžiamas iki žemės (uždengtų rūsio angas)
+        { const lp = N.levelPolys(p, 0), sg = lp.some((P) => G.inPoly([c[0] + nn[0] * 30, c[1] + nn[1] * 30], P)) ? 1 : -1;
+          let over = false; for (let d = t / 2 + 20; d <= 450 && !over; d += 20) if (bp.some((pg) => G.inPoly([c[0] + nn[0] * sg * d, c[1] + nn[1] * sg * d], pg))) over = true;
+          if (over) continue; }
         const o = t / 2 + 8, g = Math.min(ground(p, c[0] + nn[0] * o, c[1] + nn[1] * o), ground(p, c[0] - nn[0] * o, c[1] - nn[1] * o));
         if (g > -60) continue;
         seg.push({ c, u, ln: ln + 1, t: t * 0.98, bot: g - 5 });
