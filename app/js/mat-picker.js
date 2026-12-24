@@ -162,6 +162,67 @@
   N.Apdaila.finished = (r, dflt) => { if (r && r.finish === 'none') { delete r.finish; const T = N.ROOM_TYPES[r.type] || {}; r.floor = (dflt && dflt.floor) || T.floor; r.wall = (dflt && dflt.wall) || T.wall; r.ceil = (dflt && dflt.ceil) || 'ceil-gk-white'; delete r.tile; delete r.skirting; delete r.cornice; } return r; };
   /** Konsolės (kabančio kubo) apačios medžiaga – kaip fasadas (tinkas / termomediena): N.MAT id → matOf(id) (parts3d/b-build.js ~577 vietoj matOf('raw-slab') kai li > 0 ir apačioje nėra kambario). */
   N.Apdaila.consoleUnder = (p) => { const e = (p && p.exterior) || {}, id = e.facade; return id && N.MAT[id] && N.MAT[id].group === 'facade' ? id : 'fac-plaster-white'; };
+  /* ---------- Kambario apdailos rinkinys – vienu paspaudimu VISAM kambariui (savininkas 2026-12-24: „apdailos pasirinkimai turi pavykti“) ----------
+     N.Apdaila.roomSets – rinkiniai; roomSet(p, roomId, setId, scope='room') uždeda sienas, grindis, lubas, šlapioms – sienų plyteles, grindjuostę ir karnizą,
+     nuima akcentinę / atskirų sienų medžiagą ir būseną „be apdailos“ (angokraščiai 3D imami iš kambario sienos medžiagos). roomSetQuote – tas pats be pakeitimų (sąmatos skirtumas). */
+  const SETS = {
+    klasikinis: { name: 'Klasikinis', dry: { floor: 'fl-oak-natural', wall: 'paint-warm-white', ceil: 'ceil-gk-white' }, hall: { floor: 'fl-tile-light', wall: 'paint-warm-white' }, wet: { floor: 'fl-tile-grey', tile: 'tile-white-big', wall: 'paint-white' } },
+    sviesus: { name: 'Šviesus', dry: { floor: 'fl-oak-white', wall: 'paint-white', ceil: 'ceil-gk-white' }, hall: { floor: 'fl-tile-light', wall: 'paint-white' }, wet: { floor: 'fl-tile-light', tile: 'tile-white-big', wall: 'paint-white' } },
+    modernus: { name: 'Modernus pilkas', dry: { floor: 'fl-ash-grey', wall: 'paint-light-grey', ceil: 'ceil-gk-white' }, hall: { floor: 'fl-tile-grey', wall: 'paint-light-grey' }, wet: { floor: 'fl-tile-grey', tile: 'tile-grey-big', wall: 'paint-light-grey' } },
+    siltas: { name: 'Šiltas', dry: { floor: 'fl-herring-oak', wall: 'paint-sand', ceil: 'ceil-gk-warm' }, hall: { floor: 'fl-tile-beige', wall: 'paint-sand' }, wet: { floor: 'fl-tile-beige', tile: 'tile-white-big', wall: 'paint-warm-white' } },
+  };
+  const HALLISH = new Set(['hall', 'corridor', 'kitchen', 'tech', 'storage', 'utility', 'laundry', 'garage', 'boiler']);
+  const pick = (id, alt) => (N.MAT[id] ? id : alt);
+  /** Rinkinio laukai konkrečiam kambariui (pagal tipą: sausas / praėjimų-ūkinis / šlapias). */
+  function setFields(r, id) {
+    const S = SETS[id], T = N.ROOM_TYPES[r.type] || {};
+    if (!S) return null;
+    const k = T.wet ? S.wet : HALLISH.has(r.type) ? Object.assign({}, S.dry, S.hall) : S.dry, o = { wall: pick(k.wall, null), floor: pick(k.floor, null), ceil: pick(S.dry.ceil, 'ceil-gk-white') }; // viena lubų spalva visame name (kritika #10)
+    if (r.type === 'tech' || r.type === 'garage') { o.floor = r.floor && !/raw-screed/.test(r.floor) ? r.floor : o.floor; }
+    if (T.wet) { const h = r.type === 'wc' || r.type === 'utility' ? 120 : 'full'; o.tile = { mat: pick(k.tile, 'tile-white-big'), h: r.tile && r.tile.h != null ? r.tile.h : h }; }
+    return o;
+  }
+  function applySet(r, id) {
+    const o = setFields(r, id); if (!o) return false;
+    delete r.finish; delete r.accent; delete r.sideMat;
+    if (o.wall) r.wall = o.wall; if (o.floor) r.floor = o.floor; r.ceil = o.ceil;
+    if (o.tile) r.tile = o.tile; else if (r.tile && !(N.ROOM_TYPES[r.type] || {}).wet) r.tile = null;
+    if (r.skirting === 'none' && !((N.ROOM_TYPES[r.type] || {}).wet)) delete r.skirting;
+    return true;
+  }
+  N.Apdaila = N.Apdaila || {};
+  N.Apdaila.roomSets = Object.keys(SETS).map((k) => ({ id: k, name: SETS[k].name }));
+  N.Apdaila.roomSetFields = (r, id) => setFields(r, id);
+  const rsRooms = (p, roomId, scope) => { const r0 = p.rooms.find((r) => r.id === roomId); if (!r0 || (N.isOutdoor && N.isOutdoor(r0))) return []; const L = scope === 'all' ? indoor(p) : scope === 'type' ? indoor(p).filter((r) => r.type === r0.type) : [r0]; return L.filter((r) => r.type !== 'sauna'); };
+  N.Apdaila.roomSetQuote = (p, roomId, id, scope) => {
+    if (!SETS[id]) return { ok: false, reason: 'Nežinomas rinkinys „' + id + '“' };
+    const L = rsRooms(p, roomId, scope || 'room'); if (!L.length) return { ok: false, reason: 'Kambarys nerastas arba lauko zona' };
+    const q = N.clone(p); q._rev = (p._rev || 0) + 500000 + Math.floor(Math.random() * 1e6);
+    const ids = new Set(L.map((r) => r.id)); q.rooms.forEach((r) => { if (ids.has(r.id)) applySet(r, id); });
+    const before = totalOf(p), after = totalOf(q);
+    return { ok: true, rooms: L.map((r) => r.id), names: L.map((r) => r.name), delta: Math.round((after - before) * 100) / 100, before, after };
+  };
+  N.Apdaila.roomSet = (p, roomId, id, scope) => {
+    const qt = N.Apdaila.roomSetQuote(p, roomId, id, scope); if (!qt.ok) return qt;
+    const ids = new Set(qt.rooms); p.rooms.forEach((r) => { if (ids.has(r.id)) applySet(r, id); });
+    if (p._rev != null) p._rev++;
+    return qt;
+  };
+  /** Skydelio blokas „Apdailos rinkinys“ – mygtukai uždeda VISĄ kambario apdailą vienu veiksmu (vienas atšaukimo žingsnis). */
+  N.Apdaila.roomSetHtml = (r) => {
+    if (!r || (N.isOutdoor && N.isOutdoor(r))) return '';
+    return `<div><h2>${t('Apdailos rinkinys')}</h2><p class="note">${t('Vienu paspaudimu: sienos, grindys, lubos, plytelės, grindjuostė ir angokraščiai.')}</p><div class="chips">` + N.Apdaila.roomSets.map((x) => `<button class="chip" data-mproomset="${x.id}">${t(x.name)}</button>`).join('') + '</div></div>';
+  };
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest && e.target.closest('[data-mproomset]'), A = N.App;
+    if (!b || !A || !A.p || A.locked) return;
+    const sel = A.sel, r0 = sel && sel.kind === 'room' && A.p.rooms.find((r) => r.id === sel.id); if (!r0) return;
+    const res = N.Apdaila.roomSet(A.p, r0.id, b.dataset.mproomset, 'room');
+    if (res.ok && A.toast) A.toast(t('Apdaila pritaikyta visam kambariui. Atšaukti – Ctrl+Z.'));
+    if (res.ok) A.commit();
+  });
+  // rinkinio blokas kambario apdailos skydelyje (App.finishBlock – P; apgaubiama čia, kad nereikėtų liesti app.js)
+  (function hook(n) { const A = N.App; if (A && typeof A.finishBlock === 'function') { if (!A.finishBlock._mpSet) { const base = A.finishBlock; A.finishBlock = function (r, compact) { const h = base.call(this, r, compact); return compact ? h : N.Apdaila.roomSetHtml(r) + h; }; A.finishBlock._mpSet = true; } return; } if (n < 200) setTimeout(() => hook(n + 1), 100); })(0);
   // atspalviai nerodomi kaip atskiri katalogo variantai (N.matsOf – visiems sąrašams), tik kaip pasirinkta reikšmė
   // techninės medžiagos (tech: true – senieji epoksidai tik techninėms patalpoms; naujus žr. FABLE epoksidus) pasirinkimo sąraše nerodomos, bet N.MAT lieka (stiliai, projektai, sąmata)
   ['fl-epoxy-grey', 'fl-epoxy-beige'].forEach((id) => { if (N.MAT && N.MAT[id]) N.MAT[id].tech = true; });

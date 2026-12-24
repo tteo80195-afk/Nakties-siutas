@@ -5,6 +5,8 @@
   const N = (window.N = window.N || {});
   N.I18N = N.I18N || {};
   const d = {
+    'Apdailos rinkinys': 'Finish set', 'Vienu paspaudimu: sienos, grindys, lubos, plytelės, grindjuostė ir angokraščiai.': 'One click: walls, floor, ceiling, tiles, skirting and window reveals.',
+    'Apdaila pritaikyta visam kambariui. Atšaukti – Ctrl+Z.': 'Finish applied to the whole room. Undo – Ctrl+Z.', 'Klasikinis': 'Classic', 'Šviesus': 'Light', 'Modernus pilkas': 'Modern grey', 'Šiltas': 'Warm',
     'Kampų lentos': 'Corner boards', 'Baltos kampų lentos': 'White corner boards', 'Be kampų lentų': 'No corner boards',
     'Šaltinis: {s} ({c}), {d}; gaminys {p} €/m² (be įrengimo; prielaida – tikslinama)': 'Source: {s} ({c}), {d}; product {p} €/m² (installation excluded; assumption – to be refined)',
   };
