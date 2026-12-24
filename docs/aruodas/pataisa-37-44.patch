@@ -1,0 +1,57 @@
+--- a/app/js/isore-stogai.js
++++ b/app/js/isore-stogai.js
+@@ -152,14 +152,15 @@
+   function lowerKindFor(p) { const t = (p.roof || {}).type; return t === 'hip' || t === 'mansard' || t === 'pyramid' || t === 'cone' ? 'hip' : t === 'gable' || t === 'barn' ? 'gable' : t === 'shed' ? 'shed' : null; }
+   function syncLower(p) {
+     if (!p || !p.roof) return false;
+-    const has = (p.roofs || []).some((q) => q.lowerAuto);
++    let has = (p.roofs || []).some((q) => q.lowerAuto);
++    if (has && p.roof.lowerBy === 'auto' && lowerKindFor(p) !== p.roof.lowerKind) { removeLower(p); delete p.roof.lowerOff; has = false; } // paties uždėtas stogas seka pagrindinio tipą (plokščiam – nuimamas, 37 / 42 terasos)
+     if (!has && (p.template || p.roof.lowerOff || p.roof.lowerKind === undefined && !lowerKindFor(p))) return false;
+     const kind = p.roof.lowerKind || lowerKindFor(p); if (!kind) return false;
+     const G = lowerGroups(p);
+     if (!has) {
+       const area = G.reduce((s2, g) => s2 + g.rooms.reduce((a, id) => a + N.roomArea(p.rooms.find((r) => r.id === id)), 0), 0);
+       if (!G.length || area < 8) return false;
+-      return coverLower(p, kind).ok;
++      const r = coverLower(p, kind); if (r.ok) p.roof.lowerBy = 'auto'; return r.ok;
+     }
+     // sinchronizacija: patalpų sąrašai pagal dabartinį planą; dalys be patalpų šalinamos, naujiems lygiams – pridedamos
+     let ch = false; const spec = (p.roof.lowerPitch > 0 && LOWER_KINDS[kind].type !== 'flat') ? Object.assign({}, LOWER_KINDS[kind], { pitch: p.roof.lowerPitch }) : LOWER_KINDS[kind];
+@@ -173,7 +174,7 @@
+     const n0 = (p.roofs || []).length;
+     p.roofs = (p.roofs || []).filter((q) => !q.lowerAuto);
+     if (!p.roofs.length) delete p.roofs;
+-    if (p.roof) { delete p.roof.lowerKind; p.roof.lowerOff = true; } // naudotojas pašalino – automatiškai nebededame
++    if (p.roof) { delete p.roof.lowerKind; delete p.roof.lowerBy; p.roof.lowerOff = true; } // naudotojas pašalino – automatiškai nebededame
+     if (p._rev != null) p._rev++;
+     return n0 - (p.roofs || []).length;
+   }
+--- a/app/js/isore-skydelis.js
++++ b/app/js/isore-skydelis.js
+@@ -202,7 +202,7 @@
+       h += `<h3>${esc(t('Karnizų apdaila'))}</h3><div class="f">${esc(t('Pakalės (po iškyša)'))}</div><div class="chips">` + SO.map(([id, n]) => { const d = null; return `<button class="chip${id === (ex.soffit || '') ? ' on' : ''}" data-act="soffit" data-id="${esc(id)}">${esc(t(n))}${d && d.ok && d.delta ? ' ' + sgn(d.delta) : ''}</button>`; }).join('') + `</div><div class="f">${esc(t('Vėjalentės ir latakai'))}</div><div class="chips">` + FC.map(([hex, n]) => `<button class="chip${hex === (ex.fasciaColor || '#3a3d41') ? ' on' : ''}" data-act="fascia" data-id="${hex}">${sw(hex)}${esc(t(n))}</button>`).join('') + '</div>';
+     }
+     /* priestatai */
+-    if (sel.id === 'main' && N.IsoreArch) h += archBlock(p);
++    if (N.IsoreArch) h += archBlock(p); // ir kai main 3D nepasiekiamas (44: viršuje tik bokštelis)
+     if (sel.id === 'main' && I.attach) h += attachBlock(p);
+     if (sel.id === 'main' && N.Core.facade.equip) h += equipBlock(p);
+     return h;
+@@ -360,14 +360,14 @@
+     if (!need('facade')) return h + loading();
+     const pk = productPicker('facade', ST.fac, 'fkind', 'row');
+     h += pk.html;
+-    if (sel.kind === 'facadeZone' && sel.role === 'main') h += `<label class="f">${esc(t('Taikyti'))}<select data-act="scope">${opt('zone', t('Visam pagrindiniam fasadui'), ST.fac.scope === 'zone')}${opt('wall', t('Tik šiai sienai'), ST.fac.scope === 'wall')}${(p.levels || []).filter((L) => L.idx >= 0).map((L) => opt('lvl:' + L.idx, t('Tik aukštui') + ' ' + (L.idx + 1) + ' a.', ST.fac.scope === 'lvl:' + L.idx)).join('')}</select></label>`;
++    if (sel.kind === 'wall' || sel.kind === 'facadeZone' && sel.role === 'main') h += `<label class="f">${esc(t('Taikyti'))}<select data-act="scope">${sel.kind === 'wall' ? opt('zone', t('Tik šiai sienai'), !/^lvl:/.test(ST.fac.scope)) : opt('zone', t('Visam pagrindiniam fasadui'), ST.fac.scope === 'zone') + opt('wall', t('Tik šiai sienai'), ST.fac.scope === 'wall')}${(p.levels || []).filter((L) => L.idx >= 0).map((L) => opt('lvl:' + L.idx, t('Tik aukštui') + ' ' + (L.idx + 1) + ' a.', ST.fac.scope === 'lvl:' + L.idx)).join('')}</select></label>`;
+     if (pk.row) {
+       const ref = I.products.ensure(pk.row.id, ST.fac.col), zone = ST.fac.scope === 'wall' && sel.key ? 'wall:' + sel.key : /^lvl:/.test(ST.fac.scope) ? 'level:' + ST.fac.scope.slice(4) : zoneOf(sel);
+       const d = ref ? I.delta.zone(p, zone, ref) : null;
+       h += d && d.ok ? `<p class="note">${esc(t('Kainos pokytis'))}: <b>${sgn(d.delta)}</b></p>` : `<p class="note">${esc(t('Šiam gaminiui kainos nėra'))}</p>`;
+       h += `<button class="btn" data-act="fac-apply"${ref ? '' : ' disabled'}>${esc(t('Taikyti'))}</button>`;
+     }
+-    if (sel.kind === 'facadeZone' && sel.role === 'main') {
++    if (sel.kind === 'wall' || sel.kind === 'facadeZone' && sel.role === 'main') { // 3D paspaudimas pažymi sieną, ne zoną
+       const tr = N.Core.facade.trimOf ? N.Core.facade.trimOf(p) : (p.exterior || {}).winTrim, cur = tr && tr.style ? (tr.mat || 'fac-paint-white') : ''; // APDAILA #6: numatyti (auto) balti apvadai rodomi kaip pasirinkti
+       const TM = [['', 'Be apvadų'], ['fac-paint-white', 'Balti apvadai'], ['fac-plaster-anthracite', 'Grafito apvadai'], ['fac-wood-natural', 'Mediniai apvadai']];
+       h += `<h3>${esc(t('Langų apvadai'))}</h3><div class="chips">` + TM.map(([id, n]) => `<button class="chip${id === cur ? ' on' : ''}" data-act="trim" data-id="${esc(id)}">${esc(t(n))}</button>`).join('') + '</div>';
