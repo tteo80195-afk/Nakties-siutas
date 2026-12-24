@@ -1,0 +1,1113 @@
+{
+ "id": "37-kabantis-kubas",
+ "name": "Kabantis kubas: 2 a. 14 × 9 m konsolėmis virš stiklinio 1 a., 5 miegamieji su voniomis, antstatas su terasa ant stogo",
+ "type": "kabantis kubas (monolitas)",
+ "clicks": 279,
+ "log": [
+  "1. Pradžia: Tuščias lapas",
+  "2. Apkeisti 2D ir 3D (planas – didelis)",
+  "3. Esc (nieko nepažymėta – aukšto skydelis)",
+  "4. Perdangos storis, cm = 40",
+  "5. Įrankis: poly",
+  "6. „Svetainė“ viršūnė 1",
+  "7. „Svetainė“ viršūnė 2",
+  "8. „Svetainė“ viršūnė 3",
+  "9. „Svetainė“ viršūnė 4",
+  "10. „Svetainė“ viršūnė 5",
+  "11. „Svetainė“ viršūnė 6",
+  "12. Enter – užbaigti formą",
+  "13. Įrankis: room",
+  "14. Kambarys „Laiptinė“ tempiant",
+  "15. Tipas skydelyje: hall",
+  "16. Kambarys „WC“ tempiant",
+  "17. Kambarys „Techninė“ tempiant",
+  "18. Tipas skydelyje: tech",
+  "19. Kambarys „Tambūras“ tempiant",
+  "20. Tipas skydelyje: hall",
+  "21. Kambarys „Virtuvė“ tempiant",
+  "22. Tipas skydelyje: kitchen",
+  "23. + aukštas (2 a.)",
+  "24. Dialogas: Pradėti tuščią",
+  "25. Esc (nieko nepažymėta – aukšto skydelis)",
+  "26. Lubų aukštis, cm = 320",
+  "27. Perdangos storis, cm = 40",
+  "28. Įrankis: poly",
+  "29. „Koridorius 2 a.“ viršūnė 1",
+  "30. „Koridorius 2 a.“ viršūnė 2",
+  "31. „Koridorius 2 a.“ viršūnė 3",
+  "32. „Koridorius 2 a.“ viršūnė 4",
+  "33. „Koridorius 2 a.“ viršūnė 5",
+  "34. „Koridorius 2 a.“ viršūnė 6",
+  "35. „Koridorius 2 a.“ viršūnė 7",
+  "36. „Koridorius 2 a.“ viršūnė 8",
+  "37. Enter – užbaigti formą",
+  "38. Tipas skydelyje: corridor",
+  "39. „Miegamasis 1“ viršūnė 1",
+  "40. „Miegamasis 1“ viršūnė 2",
+  "41. „Miegamasis 1“ viršūnė 3",
+  "42. „Miegamasis 1“ viršūnė 4",
+  "43. „Miegamasis 1“ viršūnė 5",
+  "44. „Miegamasis 1“ viršūnė 6",
+  "45. Enter – užbaigti formą",
+  "46. Įrankis: room",
+  "47. Kambarys „Vonia 1“ tempiant",
+  "48. Tipas skydelyje: bath",
+  "49. Kambarys „Vonia 3“ tempiant",
+  "50. Tipas skydelyje: bath",
+  "51. Kambarys „Miegamasis 3“ tempiant",
+  "52. Kambarys „Sandėliukas“ tempiant",
+  "53. Kambarys „Miegamasis 2“ tempiant",
+  "54. Kambarys „Vonia 2“ tempiant",
+  "55. Tipas skydelyje: bath",
+  "56. Kambarys „Vonia 5“ tempiant",
+  "57. Tipas skydelyje: bath",
+  "58. Kambarys „Miegamasis 5“ tempiant",
+  "59. Kambarys „Vonia 4“ tempiant",
+  "60. Tipas skydelyje: bath",
+  "61. Kambarys „Miegamasis 4“ tempiant",
+  "62. + aukštas (3 a.)",
+  "63. Esc (nieko nepažymėta – aukšto skydelis)",
+  "64. Įrankis: room",
+  "65. Kambarys „Antstatas (be apdailos)“ tempiant",
+  "66. Tipas skydelyje: room",
+  "67. Esc (baigti braižyti)",
+  "68. Aukštas 0",
+  "69. Įrankis: door",
+  "70. Durų tipas: ext-pivot",
+  "71. Savas plotis, cm = 110",
+  "72. Savas aukštis, cm = 210",
+  "73. Durys o1 sienoje",
+  "74. Durų tipas: int-flat",
+  "75. Savas plotis, cm = 90",
+  "76. Durys o2 sienoje",
+  "77. Savas plotis, cm = 70",
+  "78. Durys o3 sienoje",
+  "79. Durys o4 sienoje",
+  "80. Durų tipas: opening",
+  "81. Savas plotis, cm = 150",
+  "82. Durys o5 sienoje",
+  "83. Durys o6 sienoje",
+  "84. Įrankis: window",
+  "85. Lango tipas (ruošinys): vitrina",
+  "86. Savas plotis, cm = 560",
+  "87. Savas aukštis, cm = 250",
+  "88. Sava palangė, cm = 0",
+  "89. Langas o19 sienoje",
+  "90. Savas plotis, cm = 480",
+  "91. Langas o20 sienoje",
+  "92. Savas plotis, cm = 240",
+  "93. Langas o21 sienoje",
+  "94. Esc (žymėjimo įrankis)",
+  "95. Pažymėti angą o21",
+  "96. Atstumas nuo sienos pradžios, cm = 17",
+  "97. Įrankis: window",
+  "98. Langas o22 sienoje",
+  "99. Esc (žymėjimo įrankis)",
+  "100. Pažymėti angą o22",
+  "101. Angos plotis, cm = 240",
+  "102. Atstumas nuo sienos pradžios, cm = 542",
+  "103. Įrankis: window",
+  "104. Lango tipas (ruošinys): tall",
+  "105. Savas plotis, cm = 200",
+  "106. Savas aukštis, cm = 250",
+  "107. Sava palangė, cm = 0",
+  "108. Langas o23 sienoje",
+  "109. Esc (žymėjimo įrankis)",
+  "110. Pažymėti angą o23",
+  "111. Lango tipas skydelyje: hst",
+  "112. Aukštas 1",
+  "113. Įrankis: door",
+  "114. Durų tipas: int-hidden",
+  "115. Savas plotis, cm = 80",
+  "116. Durys o7 sienoje",
+  "117. Durų tipas: int-flat",
+  "118. Durys o8 sienoje",
+  "119. Durų tipas: int-hidden",
+  "120. Durys o9 sienoje",
+  "121. Durų tipas: int-flat",
+  "122. Durys o10 sienoje",
+  "123. Savas plotis, cm = 70",
+  "124. Durys o11 sienoje",
+  "125. Durų tipas: int-hidden",
+  "126. Savas plotis, cm = 80",
+  "127. Durys o12 sienoje",
+  "128. Durų tipas: int-flat",
+  "129. Durys o13 sienoje",
+  "130. Durų tipas: int-hidden",
+  "131. Durys o14 sienoje",
+  "132. Durų tipas: int-flat",
+  "133. Durys o15 sienoje",
+  "134. Durų tipas: int-hidden",
+  "135. Durys o16 sienoje",
+  "136. Durų tipas: int-flat",
+  "137. Durys o17 sienoje",
+  "138. Įrankis: window",
+  "139. Lango tipas (ruošinys): hst",
+  "140. Savas plotis, cm = 300",
+  "141. Savas aukštis, cm = 280",
+  "142. Sava palangė, cm = 0",
+  "143. Langas o24 sienoje",
+  "144. Esc (žymėjimo įrankis)",
+  "145. Pažymėti angą o24",
+  "146. Lango tipas skydelyje: vitrina",
+  "147. Įrankis: window",
+  "148. Lango tipas (ruošinys): corner",
+  "149. Savas plotis, cm = 400",
+  "150. Savas aukštis, cm = 280",
+  "151. Sava palangė, cm = 0",
+  "152. Langas o25 sienoje",
+  "153. Esc (žymėjimo įrankis)",
+  "154. Pažymėti angą o25",
+  "155. Lango tipas skydelyje: vitrina",
+  "156. Įrankis: window",
+  "157. Lango tipas (ruošinys): hst",
+  "158. Savas plotis, cm = 340",
+  "159. Savas aukštis, cm = 280",
+  "160. Sava palangė, cm = 0",
+  "161. Langas o26 sienoje",
+  "162. Esc (žymėjimo įrankis)",
+  "163. Pažymėti angą o26",
+  "164. Lango tipas skydelyje: vitrina",
+  "165. Įrankis: window",
+  "166. Lango tipas (ruošinys): tall",
+  "167. Savas plotis, cm = 240",
+  "168. Savas aukštis, cm = 280",
+  "169. Sava palangė, cm = 0",
+  "170. Langas o27 sienoje",
+  "171. Esc (žymėjimo įrankis)",
+  "172. Pažymėti angą o27",
+  "173. Lango tipas skydelyje: vitrina",
+  "174. Įrankis: window",
+  "175. Lango tipas (ruošinys): hst",
+  "176. Savas plotis, cm = 300",
+  "177. Savas aukštis, cm = 280",
+  "178. Sava palangė, cm = 0",
+  "179. Langas o28 sienoje",
+  "180. Esc (žymėjimo įrankis)",
+  "181. Pažymėti angą o28",
+  "182. Lango tipas skydelyje: vitrina",
+  "183. Įrankis: window",
+  "184. Lango tipas (ruošinys): hst",
+  "185. Savas plotis, cm = 340",
+  "186. Savas aukštis, cm = 280",
+  "187. Sava palangė, cm = 0",
+  "188. Langas o29 sienoje",
+  "189. Esc (žymėjimo įrankis)",
+  "190. Pažymėti angą o29",
+  "191. Lango tipas skydelyje: vitrina",
+  "192. Įrankis: window",
+  "193. Lango tipas (ruošinys): hst",
+  "194. Savas plotis, cm = 340",
+  "195. Savas aukštis, cm = 280",
+  "196. Sava palangė, cm = 0",
+  "197. Langas o30 sienoje",
+  "198. Esc (žymėjimo įrankis)",
+  "199. Pažymėti angą o30",
+  "200. Lango tipas skydelyje: vitrina",
+  "201. Įrankis: window",
+  "202. Lango tipas (ruošinys): tall",
+  "203. Savas plotis, cm = 240",
+  "204. Savas aukštis, cm = 280",
+  "205. Sava palangė, cm = 0",
+  "206. Langas o31 sienoje",
+  "207. Esc (žymėjimo įrankis)",
+  "208. Pažymėti angą o31",
+  "209. Lango tipas skydelyje: vitrina",
+  "210. Įrankis: window",
+  "211. Lango tipas (ruošinys): tall",
+  "212. Savas plotis, cm = 260",
+  "213. Savas aukštis, cm = 280",
+  "214. Sava palangė, cm = 0",
+  "215. Langas o32 sienoje",
+  "216. Esc (žymėjimo įrankis)",
+  "217. Pažymėti angą o32",
+  "218. Lango tipas skydelyje: vitrina",
+  "219. Įrankis: window",
+  "220. Savas plotis, cm = 100",
+  "221. Langas o33 sienoje",
+  "222. Lango tipas (ruošinys): single",
+  "223. Savas plotis, cm = 60",
+  "224. Savas aukštis, cm = 90",
+  "225. Sava palangė, cm = 180",
+  "226. Langas o34 sienoje",
+  "227. Langas o35 sienoje",
+  "228. Langas o36 sienoje",
+  "229. Langas o37 sienoje",
+  "230. Langas o38 sienoje",
+  "231. Aukštas 2",
+  "232. Įrankis: door",
+  "233. Durų tipas: ext-glass",
+  "234. Savas plotis, cm = 160",
+  "235. Durys o18 sienoje",
+  "236. Įrankis: window",
+  "237. Lango tipas (ruošinys): vitrina",
+  "238. Savas plotis, cm = 500",
+  "239. Savas aukštis, cm = 240",
+  "240. Sava palangė, cm = 0",
+  "241. Langas o39 sienoje",
+  "242. Lango tipas (ruošinys): double",
+  "243. Savas plotis, cm = 150",
+  "244. Savas aukštis, cm = 120",
+  "245. Sava palangė, cm = 90",
+  "246. Langas o40 sienoje",
+  "247. Esc",
+  "248. Aukštas 0",
+  "249. Įrankis: Laiptai",
+  "250. Laiptų tipas: stairs-u-winder",
+  "251. Padėti laiptus",
+  "252. Esc",
+  "253. Aukštas 1",
+  "254. Įrankis: Laiptai",
+  "255. Laiptų tipas: stairs-u-winder",
+  "256. Padėti laiptus",
+  "257. Laiptų ilgis, cm = 230",
+  "258. Laiptų centras X; Y, cm = 600; 185",
+  "259. Esc",
+  "260. Zona: Aplinka",
+  "261. Aukštas 2",
+  "262. Įrankis: Laisva zona",
+  "263. „Stogo terasa“ viršūnė 1",
+  "264. „Stogo terasa“ viršūnė 2",
+  "265. „Stogo terasa“ viršūnė 3",
+  "266. „Stogo terasa“ viršūnė 4",
+  "267. „Stogo terasa“ viršūnė 5",
+  "268. „Stogo terasa“ viršūnė 6",
+  "269. „Stogo terasa“ viršūnė 7",
+  "270. „Stogo terasa“ viršūnė 8",
+  "271. Enter – užbaigti zoną",
+  "272. Esc",
+  "273. Aukštas 0",
+  "274. Zona: Planas",
+  "275. Zona: Išorė",
+  "276. Skirtukas: Stogas",
+  "277. Stogo tipas: flat",
+  "278. Atviros žemesnių aukštų dalys: Terasa ant stogo",
+  "279. Zona: Planas"
+ ],
+ "items": [
+  {
+   "kind": "room",
+   "id": "r1",
+   "status": "ok",
+   "name": "Svetainė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r2",
+   "status": "ok",
+   "name": "Laiptinė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r3",
+   "status": "ok",
+   "name": "WC",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r4",
+   "status": "ok",
+   "name": "Techninė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r5",
+   "status": "ok",
+   "name": "Tambūras",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r6",
+   "status": "ok",
+   "name": "Virtuvė",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r7",
+   "status": "ok",
+   "name": "Koridorius 2 a.",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r8",
+   "status": "ok",
+   "name": "Miegamasis 1",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r9",
+   "status": "ok",
+   "name": "Vonia 1",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r10",
+   "status": "ok",
+   "name": "Vonia 3",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r11",
+   "status": "ok",
+   "name": "Miegamasis 3",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r12",
+   "status": "ok",
+   "name": "Sandėliukas",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r13",
+   "status": "ok",
+   "name": "Miegamasis 2",
+   "devCm": 10,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r14",
+   "status": "ok",
+   "name": "Vonia 2",
+   "devCm": 10,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r15",
+   "status": "ok",
+   "name": "Vonia 5",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r16",
+   "status": "ok",
+   "name": "Miegamasis 5",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r17",
+   "status": "ok",
+   "name": "Vonia 4",
+   "devCm": 10,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r18",
+   "status": "ok",
+   "name": "Miegamasis 4",
+   "devCm": 10,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r19",
+   "status": "ok",
+   "name": "Antstatas (be apdailos)",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o1",
+   "status": "ok",
+   "at": [
+    1100,
+    290
+   ],
+   "devCm": 0,
+   "want": "ext-pivot 110×210/0",
+   "got": "ext-pivot 110×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o2",
+   "status": "ok",
+   "at": [
+    825,
+    315
+   ],
+   "devCm": 0,
+   "want": "int-flat 90×210/0",
+   "got": "int-flat 90×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o3",
+   "status": "ok",
+   "at": [
+    890,
+    200
+   ],
+   "devCm": 0,
+   "want": "int-flat 70×210/0",
+   "got": "int-flat 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o4",
+   "status": "ok",
+   "at": [
+    1030,
+    200
+   ],
+   "devCm": 0,
+   "want": "int-flat 70×210/0",
+   "got": "int-flat 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o5",
+   "status": "ok",
+   "at": [
+    700,
+    380
+   ],
+   "devCm": 0,
+   "want": "opening 150×210/0",
+   "got": "opening 150×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o6",
+   "status": "ok",
+   "at": [
+    825,
+    500
+   ],
+   "devCm": 0,
+   "want": "opening 150×210/0",
+   "got": "opening 150×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o19",
+   "status": "ok",
+   "at": [
+    300,
+    310
+   ],
+   "devCm": 0,
+   "want": "vitrina 560×250/0",
+   "got": "vitrina 560×250/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o20",
+   "status": "ok",
+   "at": [
+    560,
+    620
+   ],
+   "devCm": 0,
+   "want": "vitrina 480×250/0",
+   "got": "vitrina 480×250/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o21",
+   "status": "ok",
+   "at": [
+    437,
+    0
+   ],
+   "devCm": 0,
+   "want": "vitrina 240×250/0",
+   "got": "vitrina 240×250/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o22",
+   "status": "ok",
+   "at": [
+    962,
+    620
+   ],
+   "devCm": 0,
+   "want": "vitrina 240×250/0",
+   "got": "vitrina 240×250/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o23",
+   "status": "netikslu",
+   "at": [
+    1100,
+    500
+   ],
+   "devCm": 0,
+   "want": "hst 200×250/0",
+   "got": "tall 200×250/0",
+   "typeOk": false
+  },
+  {
+   "kind": "door",
+   "id": "o7",
+   "status": "ok",
+   "at": [
+    270,
+    380
+   ],
+   "devCm": 0,
+   "want": "int-hidden 80×210/0",
+   "got": "int-hidden 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o8",
+   "status": "ok",
+   "at": [
+    350,
+    190
+   ],
+   "devCm": 0,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o9",
+   "status": "ok",
+   "at": [
+    1125,
+    380
+   ],
+   "devCm": 0,
+   "want": "int-hidden 80×210/0",
+   "got": "int-hidden 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o10",
+   "status": "ok",
+   "at": [
+    1050,
+    190
+   ],
+   "devCm": 0,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o11",
+   "status": "ok",
+   "at": [
+    1200,
+    450
+   ],
+   "devCm": 0,
+   "want": "int-flat 70×210/0",
+   "got": "int-flat 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o12",
+   "status": "ok",
+   "at": [
+    255,
+    520
+   ],
+   "devCm": 0,
+   "want": "int-hidden 80×210/0",
+   "got": "int-hidden 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o13",
+   "status": "ok",
+   "at": [
+    310,
+    710
+   ],
+   "devCm": 10,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o14",
+   "status": "ok",
+   "at": [
+    780,
+    520
+   ],
+   "devCm": 0,
+   "want": "int-hidden 80×210/0",
+   "got": "int-hidden 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o15",
+   "status": "ok",
+   "at": [
+    630,
+    710
+   ],
+   "devCm": 0,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o16",
+   "status": "ok",
+   "at": [
+    1145,
+    520
+   ],
+   "devCm": 0,
+   "want": "int-hidden 80×210/0",
+   "got": "int-hidden 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o17",
+   "status": "ok",
+   "at": [
+    1090,
+    710
+   ],
+   "devCm": 10,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o24",
+   "status": "ok",
+   "at": [
+    175,
+    0
+   ],
+   "devCm": 0,
+   "want": "vitrina 300×280/0",
+   "got": "vitrina 300×280/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o25",
+   "status": "ok",
+   "at": [
+    0,
+    260
+   ],
+   "devCm": 0,
+   "want": "vitrina 400×280/0",
+   "got": "vitrina 400×280/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o26",
+   "status": "ok",
+   "at": [
+    0,
+    710
+   ],
+   "devCm": 0,
+   "want": "vitrina 340×280/0",
+   "got": "vitrina 340×280/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o27",
+   "status": "ok",
+   "at": [
+    155,
+    900
+   ],
+   "devCm": 0,
+   "want": "vitrina 240×280/0",
+   "got": "vitrina 240×280/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o28",
+   "status": "ok",
+   "at": [
+    1225,
+    0
+   ],
+   "devCm": 0,
+   "want": "vitrina 300×280/0",
+   "got": "vitrina 300×280/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o29",
+   "status": "ok",
+   "at": [
+    1400,
+    190
+   ],
+   "devCm": 0,
+   "want": "vitrina 340×280/0",
+   "got": "vitrina 340×280/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o30",
+   "status": "ok",
+   "at": [
+    1400,
+    710
+   ],
+   "devCm": 0,
+   "want": "vitrina 340×280/0",
+   "got": "vitrina 340×280/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o31",
+   "status": "ok",
+   "at": [
+    1245,
+    900
+   ],
+   "devCm": 0,
+   "want": "vitrina 240×280/0",
+   "got": "vitrina 240×280/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o32",
+   "status": "ok",
+   "at": [
+    780,
+    900
+   ],
+   "devCm": 0,
+   "want": "vitrina 260×280/0",
+   "got": "vitrina 260×280/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o33",
+   "status": "ok",
+   "at": [
+    700,
+    0
+   ],
+   "devCm": 0,
+   "want": "tall 100×280/0",
+   "got": "tall 100×280/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o34",
+   "status": "ok",
+   "at": [
+    460,
+    0
+   ],
+   "devCm": 0,
+   "want": "single 60×90/180",
+   "got": "single 60×90/180",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o35",
+   "status": "ok",
+   "at": [
+    937,
+    0
+   ],
+   "devCm": 2,
+   "want": "single 60×90/180",
+   "got": "single 60×90/180",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o36",
+   "status": "ok",
+   "at": [
+    390,
+    900
+   ],
+   "devCm": 0,
+   "want": "single 60×90/180",
+   "got": "single 60×90/180",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o37",
+   "status": "ok",
+   "at": [
+    550,
+    900
+   ],
+   "devCm": 0,
+   "want": "single 60×90/180",
+   "got": "single 60×90/180",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o38",
+   "status": "ok",
+   "at": [
+    1010,
+    900
+   ],
+   "devCm": 0,
+   "want": "single 60×90/180",
+   "got": "single 60×90/180",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o18",
+   "status": "ok",
+   "at": [
+    500,
+    400
+   ],
+   "devCm": 0,
+   "want": "ext-glass 160×210/0",
+   "got": "ext-glass 160×210/0",
+   "typeOk": true,
+   "note": "į terasą"
+  },
+  {
+   "kind": "window",
+   "id": "o39",
+   "status": "ok",
+   "at": [
+    800,
+    630
+   ],
+   "devCm": 0,
+   "want": "vitrina 500×240/0",
+   "got": "vitrina 500×240/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o40",
+   "status": "ok",
+   "at": [
+    950,
+    0
+   ],
+   "devCm": 0,
+   "want": "double 150×120/90",
+   "got": "double 150×120/90",
+   "typeOk": true
+  },
+  {
+   "kind": "stairs",
+   "id": "s1",
+   "status": "ok",
+   "cat": "stairs-u-winder",
+   "got": "stairs-u-winder 200×220 rot 0",
+   "want": "200×230 rot 0",
+   "devCm": 10,
+   "rotOk": true
+  },
+  {
+   "kind": "stairs",
+   "id": "s2",
+   "status": "ok",
+   "cat": "stairs-u-winder",
+   "got": "stairs-u-winder 200×230 rot 0",
+   "want": "200×230 rot 0",
+   "devCm": 0,
+   "rotOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r20",
+   "status": "ok",
+   "name": "Stogo terasa",
+   "outdoor": true,
+   "devCm": 0,
+   "typeOk": true,
+   "level": 2
+  },
+  {
+   "kind": "roof",
+   "id": "main",
+   "status": "ok",
+   "want": "flat ° karnizas 0 kraigas -",
+   "got": "flat 35° karnizas 50 kraigas -"
+  },
+  {
+   "kind": "roof-terrace",
+   "id": "f4",
+   "status": "ok",
+   "want": "88 m²",
+   "got": "atvirų dalių 1, 88.2 m², aukštai 1",
+   "why": "terasa – visoms atviroms dalims iš karto (atskirai dydžio / turėklo nenustatysi)"
+  },
+  {
+   "kind": "level",
+   "id": "L0",
+   "status": "ok",
+   "want": "280/40",
+   "got": "280/40",
+   "devCm": 0
+  },
+  {
+   "kind": "level",
+   "id": "L1",
+   "status": "ok",
+   "want": "320/40",
+   "got": "320/40",
+   "devCm": 0
+  },
+  {
+   "kind": "level",
+   "id": "L2",
+   "status": "ok",
+   "want": "270/30",
+   "got": "270/30",
+   "devCm": 0
+  }
+ ],
+ "errors": [],
+ "console": [],
+ "offset": [
+  -100,
+  50
+ ],
+ "site": {
+  "x": -900,
+  "y": -700,
+  "w": 3000,
+  "d": 2400
+ },
+ "scale": 0.24052631578947367,
+ "project": {
+  "rooms": 20,
+  "openings": 40,
+  "items": 2,
+  "levels": [
+   {
+    "idx": 0,
+    "height": 280,
+    "dz": 0,
+    "rooms": 6
+   },
+   {
+    "idx": 1,
+    "height": 320,
+    "dz": 0,
+    "rooms": 12
+   },
+   {
+    "idx": 2,
+    "height": 270,
+    "dz": 0,
+    "rooms": 2
+   }
+  ],
+  "top": 2,
+  "oddRooms": [],
+  "roofs": 0,
+  "roof": {
+   "type": "flat",
+   "pitch": 35,
+   "overhang": 50,
+   "exposed": "terrace"
+  },
+  "roofParts": [],
+  "apsaugos": [
+   "„Miegamasis“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m).",
+   "„Miegamasis 2“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m).",
+   "„Sandėliukas“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m).",
+   "„Miegamasis 3“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m).",
+   "„Vonia 3“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m).",
+   "„Vonia 4“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m)."
+  ]
+ },
+ "idMap": {
+  "r1": "rcfvuqrd",
+  "r2": "ryx2a8rd",
+  "r3": "rsskgukd",
+  "r4": "rg2ubsoj",
+  "r5": "rx42crba",
+  "r6": "rmpm5wc1",
+  "r7": "r4e96lm5",
+  "r8": "rxwncflc",
+  "r9": "r02iqjwb",
+  "r10": "r17vqnp2",
+  "r11": "r2db15x5",
+  "r12": "rggse0b0",
+  "r13": "rjnzww1y",
+  "r14": "raezdwbz",
+  "r15": "rc09eysq",
+  "r16": "rnnt0jsa",
+  "r17": "runt8c71",
+  "r18": "ryv9v61a",
+  "r19": "rmafietq",
+  "r20": "r3rzglyz"
+ },
+ "projectBytes": 12580,
+ "sec": 148,
+ "app": "d11954fa",
+ "at": "2026-12-24T11:42Z"
+}

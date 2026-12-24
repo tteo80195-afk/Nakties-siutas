@@ -114,7 +114,7 @@ house('40-perstumti-kubai', 'Du perstumti kubai: viršutinis 14 × 9 m tiltas vi
   a.win(1, 700, 750, 300, 250, 0, 'vitrina'); a.win(1, 1000, 750, 60, 90, 150, 'single'); a.win(1, 1300, 750, 300, 250, 0, 'vitrina'); a.win(1, 1700, 750, 300, 250, 0, 'vitrina'); a.win(1, 1900, 575, 240, 250, 0, 'vitrina'); a.win(1, 1900, 125, 300, 250, 0, 'vitrina'); a.win(1, 1700, -150, 240, 150, 85, 'triple');
   a.win(1, 1100, -150, 300, 250, 0, 'vitrina'); a.win(1, 1400, -150, 60, 90, 150, 'single'); a.win(1, 775, -150, 150, 250, 0, 'tall');
   a.roof({ type: 'flat', overhang: 0, parapet: 50 });
-  a.feat('passage', { level: 0, x: 1200, y: 300, w: 600, len: 900, h: 300 }); a.feat('cantilever', { level: 1, side: 'north', depth: 150, len: 1400 }); a.feat('cantilever', { level: 1, side: 'south', depth: 150, len: 400 });
+  a.feat('passage', { level: 0, x: 1200, y: 300, w: 600, len: 900, h: 300 }); a.feat('cantilever', { level: 1, side: 'north', depth: 150, len: 1400 }); a.feat('cantilever', { level: 1, side: 'south', depth: 150, len: 400, x: 1700, note: 'tik virš garažo' });
   a.feat('roof-terrace', { over: ['Svetainė'], area: 42, railing: 'stiklas' });
 });
 

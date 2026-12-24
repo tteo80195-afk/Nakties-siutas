@@ -1,0 +1,30 @@
+[
+ {
+  "kind": "parapetas",
+  "status": "ok",
+  "want": 50,
+  "got": 50,
+  "via": "Išorė → Stogas → „Parapeto aukštis, cm“"
+ },
+ {
+  "kind": "pravažiavimas",
+  "status": "ok",
+  "want": "6 m, ~300 cm, be 1 a. kambario",
+  "got": "kambarių 0, viršuje {\"h\":345,\"zona\":\"slab:1/slab\",\"med\":\"#ffffff\"}",
+  "via": "3D spindulys"
+ },
+ {
+  "kind": "konsolė north",
+  "status": "ok",
+  "want": "150 cm",
+  "got": "150 cm; iš apačios {\"h\":345,\"zona\":\"slab:1/slab\",\"med\":\"#ffffff\"}",
+  "via": "planas + 3D spindulys"
+ },
+ {
+  "kind": "konsolė south",
+  "status": "ok",
+  "want": "150 cm",
+  "got": "150 cm; iš apačios {\"h\":345,\"zona\":\"slab:1/slab\",\"med\":\"#ffffff\"}",
+  "via": "planas + 3D spindulys"
+ }
+]

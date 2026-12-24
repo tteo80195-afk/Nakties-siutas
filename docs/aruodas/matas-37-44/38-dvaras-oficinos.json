@@ -1,0 +1,1130 @@
+{
+ "head": "771d6b94",
+ "at": "2026-12-24T11:53:31.786Z",
+ "pct": 91.87675070028011,
+ "pctA": 91.87675070028011,
+ "pctB": 91.87675070028011,
+ "good": 328,
+ "bad": 29,
+ "imp": 0,
+ "impRoom": 0,
+ "impOther": 0,
+ "namai": [
+  {
+   "id": "38-dvaras-oficinos",
+   "pavadinimas": "Dvaras 24 × 12 m: simetriškas dviaukštis su 6 kolonų portiku, balkonu virš jo ir dviem oficinomis, sujungtomis galerijomis",
+   "saltinis": "dvaras (klasicizmas)",
+   "steps": [
+    {
+     "name": "Naujas tuščias projektas",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "",
+     "oid": null
+    },
+    {
+     "name": "Sklypas: 60 × 60 m",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "sklypas 6000 × 6000 cm",
+     "oid": null
+    },
+    {
+     "name": "1 a.: perdanga 35 cm",
+     "n": 6,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 35 cm",
+     "oid": null
+    },
+    {
+     "name": "1 a.: lubų aukštis 360 cm",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 360 cm",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „Kabinetas“ (stačiakampis)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „Biblioteka“ (stačiakampis)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „Vestibiulis“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 36.00 / 36.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „Buduaras“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „Svečių kambarys“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „Virtuvė“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „Valgomasis“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „Didžioji salė“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 36.00 / 36.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „Muzikos kambarys“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „Vonia“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 15.00 / 15.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „WC“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 15.00 / 15.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „Vakarų galerija“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „Rytų galerija“ (stačiakampis)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „Vakarų oficina (ūkio)“ (stačiakampis)",
+     "n": 2,
+     "ok": false,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 559 cm, plotas 56.00 / 56.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: kambarys „Rytų oficina (svečių)“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 56.00 / 56.00 m²",
+     "oid": null
+    },
+    {
+     "name": "1 a.: laiptai stairs-u-winder",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "nuokrypis 20 cm (padėta 1030; 770, pasukta 0°)",
+     "oid": null
+    },
+    {
+     "name": "1 a.: laiptų pataisa (pasukti / perkelti)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "po pataisos (1030; 760), 0°",
+     "oid": null
+    },
+    {
+     "name": "1 a.: durys 160×240 ties (1200; 1200)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 160/160, aukštis 240/240",
+     "oid": "ottw8lo6"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (500; 1000)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210",
+     "oid": "ovzw5ph1"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (900; 1000)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210",
+     "oid": "oap7tghq"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (1500; 1000)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210",
+     "oid": "oqxitng2"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (1900; 1000)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210",
+     "oid": "oqtpy5uh"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (500; 300)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210",
+     "oid": "o4n6nxvd"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (900; 300)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210",
+     "oid": "o70dx7sh"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (1500; 300)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210",
+     "oid": "oab74kq7"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (1900; 300)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210",
+     "oid": "op6l30p2"
+    },
+    {
+     "name": "1 a.: durys 160×210 ties (1300; 600)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 160/160, aukštis 210/210",
+     "oid": "o7l20o54"
+    },
+    {
+     "name": "1 a.: durys 80×210 ties (2275; 600)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210",
+     "oid": "okipieng"
+    },
+    {
+     "name": "1 a.: durys 90×210 ties (0; 745)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210",
+     "oid": "obglw9f7"
+    },
+    {
+     "name": "1 a.: durys 90×210 ties (-400; 745)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210",
+     "oid": "ovqclum1"
+    },
+    {
+     "name": "1 a.: durys 90×210 ties (2400; 745)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210",
+     "oid": "o3e613p3"
+    },
+    {
+     "name": "1 a.: durys 90×210 ties (2800; 745)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 90/90, aukštis 210/210",
+     "oid": "oc7002fb"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (-750; 1000)",
+     "n": 2,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±425 cm, plotis 100/100, aukštis 210/210",
+     "oid": "o8tjk6es"
+    },
+    {
+     "name": "1 a.: durys 100×210 ties (3150; 1000)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 210/210",
+     "oid": "o544rkaw"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (150; 1200)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "oc4mo29a"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (350; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "o829rvny"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (600; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "o87cw4yb"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (800; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "o010x55x"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (1000; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "owd17mu6"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (1400; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "otk5ph6q"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (1600; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "o0cemlb2"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (1800; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "opcijkx0"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (2050; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "oc124ez6"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (2250; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "odqjofdt"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (150; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "ou0gre1c"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (350; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "op0we6el"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (700; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "ohn0n70h"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (1050; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "o9byfry2"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (1200; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "orfpc1nz"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (1350; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "o297z5bu"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (1700; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "oiau7spq"
+    },
+    {
+     "name": "1 a.: langas 60×90 ties (2025; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150",
+     "oid": "ojf79tnp"
+    },
+    {
+     "name": "1 a.: langas 60×90 ties (2275; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150",
+     "oid": "or2h2oos"
+    },
+    {
+     "name": "1 a.: langas 100×220 ties (0; 300)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60",
+     "oid": "onozqb3b"
+    },
+    {
+     "name": "1 a.: langas 60×90 ties (2400; 300)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150",
+     "oid": "od0qadnz"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (-200; 870)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 90/90",
+     "oid": "ooemwnc5"
+    },
+    {
+     "name": "1 a.: langas 150×150 ties (2600; 870)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 90/90",
+     "oid": "ofyoeftl"
+    },
+    {
+     "name": "1 a.: langas 100×160 ties (-950; 1000)",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±522 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "o20ea9wj"
+    },
+    {
+     "name": "1 a.: langas 100×160 ties (-550; 1000)",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±492 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "ofq21eoy"
+    },
+    {
+     "name": "1 a.: langas 100×160 ties (2950; 1000)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "odpgdvhw"
+    },
+    {
+     "name": "1 a.: langas 100×160 ties (3350; 1000)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "ovutmfma"
+    },
+    {
+     "name": "1 a.: langas 100×160 ties (-950; 200)",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±100 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "opzxit8u"
+    },
+    {
+     "name": "1 a.: langas 100×160 ties (-550; 200)",
+     "n": 4,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±300 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "op4q3v9p"
+    },
+    {
+     "name": "1 a.: langas 100×160 ties (2950; 200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "o0wnxdy5"
+    },
+    {
+     "name": "1 a.: langas 100×160 ties (3350; 200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "oe5k48wa"
+    },
+    {
+     "name": "2 a.: ištrinti programos sukurtą kontūrą (2 kamb.)",
+     "n": 6,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "liko 0",
+     "oid": null
+    },
+    {
+     "name": "2 a.: perdanga 30 cm",
+     "n": 0,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "perdanga 30 cm",
+     "oid": null
+    },
+    {
+     "name": "2 a.: lubų aukštis 300 cm",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "aukštis 300 cm",
+     "oid": null
+    },
+    {
+     "name": "2 a.: kambarys „Holas 2 a.“ (stačiakampis)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 40.80 / 40.80 m²",
+     "oid": null
+    },
+    {
+     "name": "2 a.: kambarys „Vakarų koridorius“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 14.40 / 14.40 m²",
+     "oid": null
+    },
+    {
+     "name": "2 a.: kambarys „Rytų koridorius“ (stačiakampis)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 14.40 / 14.40 m²",
+     "oid": null
+    },
+    {
+     "name": "2 a.: kambarys „Miegamasis 1“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 28.60 / 28.60 m²",
+     "oid": null
+    },
+    {
+     "name": "2 a.: kambarys „Vonia 1“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 18.20 / 18.20 m²",
+     "oid": null
+    },
+    {
+     "name": "2 a.: kambarys „Vonia 2“ (stačiakampis)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 18.20 / 18.20 m²",
+     "oid": null
+    },
+    {
+     "name": "2 a.: kambarys „Miegamasis 2“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 28.60 / 28.60 m²",
+     "oid": null
+    },
+    {
+     "name": "2 a.: kambarys „Miegamasis 3“ (stačiakampis)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 23.40 / 23.40 m²",
+     "oid": null
+    },
+    {
+     "name": "2 a.: kambarys „Miegamasis 4“ (stačiakampis)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 23.40 / 23.40 m²",
+     "oid": null
+    },
+    {
+     "name": "2 a.: kambarys „Viršutinė salė“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 31.20 / 31.20 m²",
+     "oid": null
+    },
+    {
+     "name": "2 a.: kambarys „Miegamasis 5“ (stačiakampis)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 23.40 / 23.40 m²",
+     "oid": null
+    },
+    {
+     "name": "2 a.: kambarys „Miegamasis 6“ (stačiakampis)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": true,
+     "why": "kampų nuokrypis 0 cm, plotas 23.40 / 23.40 m²",
+     "oid": null
+    },
+    {
+     "name": "2 a.: durys 140×210 ties (1200; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 140/140, aukštis 210/210",
+     "oid": "o6xl1er9"
+    },
+    {
+     "name": "2 a.: durys 110×210 ties (900; 600)",
+     "n": 3,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 110/110, aukštis 210/210",
+     "oid": "oekfkjb9"
+    },
+    {
+     "name": "2 a.: durys 110×210 ties (1500; 600)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 110/110, aukštis 210/210",
+     "oid": "oijjd615"
+    },
+    {
+     "name": "2 a.: durys 160×210 ties (1200; 520)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 160/160, aukštis 210/210",
+     "oid": "olk8f8p3"
+    },
+    {
+     "name": "2 a.: durys 80×210 ties (275; 680)",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210",
+     "oid": "o90xife2"
+    },
+    {
+     "name": "2 a.: durys 80×210 ties (725; 680)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210",
+     "oid": "oal507wg"
+    },
+    {
+     "name": "2 a.: durys 80×210 ties (1675; 680)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210",
+     "oid": "oo7z5mbl"
+    },
+    {
+     "name": "2 a.: durys 80×210 ties (2125; 680)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210",
+     "oid": "omo178zy"
+    },
+    {
+     "name": "2 a.: durys 80×210 ties (225; 520)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210",
+     "oid": "ogfmunlf"
+    },
+    {
+     "name": "2 a.: durys 80×210 ties (675; 520)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210",
+     "oid": "o4oiw8ng"
+    },
+    {
+     "name": "2 a.: durys 80×210 ties (1725; 520)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210",
+     "oid": "ox7kfxvg"
+    },
+    {
+     "name": "2 a.: durys 80×210 ties (2175; 520)",
+     "n": 1,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210",
+     "oid": "o03dj2c4"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (150; 1200)",
+     "n": 5,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "o5fd5szs"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (400; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "ocsh5dma"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (725; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "ojuuz1x3"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (1000; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "o81ljffo"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (1400; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "oabcw50d"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (1675; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "o3mcazd5"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (2000; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "o7s2edbl"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (2250; 1200)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "o49yognb"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (150; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "oe7c77ec"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (300; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "ovcwps83"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (575; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "oivpc335"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (775; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "oftlt0x9"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (1050; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "oaoa7pww"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (1200; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "oeypq99x"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (1350; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "otle4rl6"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (1625; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "os8jhfs8"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (1825; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "octw1ohg"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (2100; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "o8e4m5v1"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (2250; 0)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "o0p5addg"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (0; 260)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "o9fyapzr"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (0; 940)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "ok2lyky2"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (2400; 260)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "o5pscox1"
+    },
+    {
+     "name": "2 a.: langas 100×160 ties (2400; 940)",
+     "n": 4,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80",
+     "oid": "oreeed40"
+    },
+    {
+     "name": "Stogas: hip, 30°",
+     "n": 5,
+     "ok": false,
+     "imp": false,
+     "room": false,
+     "why": "tipas hip, nuolydis 30° / 30°, karnizas 60 / 60 cm, kraigas x / x, plokščiai dengta 30 % 1 a. ploto",
+     "oid": null
+    }
+   ],
+   "good": 328,
+   "bad": 29,
+   "imp": 0,
+   "impRoom": 0,
+   "impOther": 0,
+   "clicks": 357,
+   "visN": 59,
+   "visBad": 0,
+   "norms": {
+    "red": 2,
+    "ex": [
+     "Per mažai šviesos: Valgomasis",
+     "Arti sklypo ribos"
+    ]
+   },
+   "nematuota": [
+    "dalies stogas hip 30° (1 kamb.)",
+    "dalies stogas hip 30° (1 kamb.)",
+    "dalies stogas gable 25° (1 kamb.)",
+    "dalies stogas gable 25° (1 kamb.)",
+    "porch",
+    "balcony",
+    "enfilade",
+    "symmetry"
+   ],
+   "pctA": 91.87675070028011,
+   "pctB": 91.87675070028011,
+   "pct": 91.87675070028011,
+   "err": []
+  }
+ ]
+}

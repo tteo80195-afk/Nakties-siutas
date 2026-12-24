@@ -729,7 +729,9 @@
    "level": 1,
    "side": "south",
    "depth": 150,
-   "len": 400
+   "len": 400,
+   "x": 1700,
+   "note": "tik virš garažo"
   },
   {
    "id": "f4",
