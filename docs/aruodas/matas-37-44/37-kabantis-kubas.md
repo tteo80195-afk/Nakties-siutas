@@ -1,17 +1,17 @@
 # Aruodo kopija – matuoklis (KOKYBĖ)
 
-commit 5ed6a211 · 2026-12-24 13:36 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
+commit b40755ae · 2026-12-24 13:51 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
 
 Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.
 
-- **A (savininko taisyklė): 91.1 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
-- **B (griežtas): 91.1 %** – ×100 visiems neįmanomiems (0).
+- **A (savininko taisyklė): 93.8 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
+- **B (griežtas): 93.8 %** – ×100 visiems neįmanomiems (0).
 - **Kopija be klaidų** (kritikas 5: 0 raudonų normų klaidų): 1 iš 1 namų.
-- Paspaudimų 257: geri 234, blogi 23, neįmanomi 0 (kambarių 0, kitų 0).
+- Paspaudimų 257: geri 241, blogi 16, neįmanomi 0 (kambarių 0, kitų 0).
 
 | Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Normų raudonos (kritikas 5) | Kas krenta |
 |---|---|---|---|---|---|---|---|---|---|
-| 37-kabantis-kubas – Kabantis kubas: 2 a. 14 × 9 m konsolėmis virš stiklinio 1 a., 5 miegamieji su voniomis, antstatas su terasa ant stogo | **91.1 %** | 91.1 % | 257 | 234 | 23 | 0 | 0 | 0 ✅ | 2 a.: kambarys „Miegamasis 2“ (stačiakampis) (1) – kampų nuokrypis 10 cm, plotas 11.40 / 11.78 m²; 2 a.: kambarys „Vonia 2“ (stačiakampis) (2) – kampų nuokrypis 10 cm, plotas 6.46 / 6.08 m²; 2 a.: kambarys „Vonia 4“ (stačiakampis) (2) – kampų nuokrypis 10 cm, plotas 6.46 / 6.08 m²; 2 a.: kambarys „Miegamasis 4“ (stačiakampis) (2) – kampų nuokrypis 10 cm, plotas 11.40 / 11.78 m²; 2 a.: laiptai stairs-u-winder (4) – nuokrypis 40 cm (padėta 700; 175, pasukta 0°); 2 a.: laiptų pataisa (pasukti / perkelti) (7) – po pataisos (700; 175), 0°; Fasadas 2 a.: fac-thermowood (5) – 1 a. fac-plaster-white; 2 a. fac-thermowood; 3 a. fac-thermowood |
+| 37-kabantis-kubas – Kabantis kubas: 2 a. 14 × 9 m konsolėmis virš stiklinio 1 a., 5 miegamieji su voniomis, antstatas su terasa ant stogo | **93.8 %** | 93.8 % | 257 | 241 | 16 | 0 | 0 | 0 ✅ | 2 a.: laiptai stairs-u-winder (4) – nuokrypis 40 cm (padėta 700; 175, pasukta 0°); 2 a.: laiptų pataisa (pasukti / perkelti) (7) – po pataisos (700; 175), 0°; Fasadas 2 a.: fac-thermowood (5) – 1 a. fac-plaster-white; 2 a. fac-thermowood; 3 a. fac-thermowood |
 
 ## Žingsniai
 
@@ -48,12 +48,12 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 2 a.: kambarys „Vonia 3“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 8.55 / 8.55 m²
 - ✅ 2 a.: kambarys „Miegamasis 3“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 13.30 / 13.30 m²
 - ✅ 2 a.: kambarys „Sandėliukas“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 2.80 / 2.80 m²
-- ❌ 2 a.: kambarys „Miegamasis 2“ (stačiakampis) – 1 pasp. – kampų nuokrypis 10 cm, plotas 11.40 / 11.78 m²
-- ❌ 2 a.: kambarys „Vonia 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 10 cm, plotas 6.46 / 6.08 m²
+- ✅ 2 a.: kambarys „Miegamasis 2“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 11.78 / 11.78 m²
+- ✅ 2 a.: kambarys „Vonia 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 6.08 / 6.08 m²
 - ✅ 2 a.: kambarys „Vonia 5“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 6.08 / 6.08 m²
 - ✅ 2 a.: kambarys „Miegamasis 5“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 11.40 / 11.40 m²
-- ❌ 2 a.: kambarys „Vonia 4“ (stačiakampis) – 2 pasp. – kampų nuokrypis 10 cm, plotas 6.46 / 6.08 m²
-- ❌ 2 a.: kambarys „Miegamasis 4“ (stačiakampis) – 2 pasp. – kampų nuokrypis 10 cm, plotas 11.40 / 11.78 m²
+- ✅ 2 a.: kambarys „Vonia 4“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 6.08 / 6.08 m²
+- ✅ 2 a.: kambarys „Miegamasis 4“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 11.78 / 11.78 m²
 - ❌ 2 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 40 cm (padėta 700; 175, pasukta 0°)
 - ❌ 2 a.: laiptų pataisa (pasukti / perkelti) – 7 pasp. – po pataisos (700; 175), 0°
 - ✅ 2 a.: durys 80×210 ties (270; 380) – 4 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
@@ -62,11 +62,11 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 2 a.: durys 80×210 ties (1050; 190) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: durys 70×210 ties (1200; 450) – 2 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (255; 520) – 3 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
-- ✅ 2 a.: durys 80×210 ties (310; 710) – 2 pasp. – vieta ±10 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (310; 710) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (780; 520) – 3 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (630; 710) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (1145; 520) – 3 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
-- ✅ 2 a.: durys 80×210 ties (1090; 710) – 2 pasp. – vieta ±10 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1090; 710) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: langas 300×280 ties (175; 0) – 5 pasp. – vieta ±0 cm, plotis 300/300, aukštis 280/280, palangė 0/0
 - ✅ 2 a.: langas 400×280 ties (0; 260) – 4 pasp. – vieta ±0 cm, plotis 400/400, aukštis 280/280, palangė 0/0
 - ✅ 2 a.: langas 340×280 ties (0; 710) – 4 pasp. – vieta ±0 cm, plotis 340/340, aukštis 280/280, palangė 0/0

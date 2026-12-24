@@ -126,7 +126,7 @@ house('41-kubas-slaite', 'Kubas šlaite: 12 × 10 m baltas tūris kybo virš sti
   a.room(-1, 'gym', 'Poilsio kambarys', [100, 450, 700, 350]); a.room(-1, 'bedroom', 'Svečių kambarys', [800, 450, 300, 350]);
   a.room(0, 'living', 'Svetainė', [0, 450, 700, 550]); a.room(0, 'kitchen', 'Virtuvė', [700, 450, 500, 550]); a.room(0, 'bedroom', 'Miegamasis', [0, 0, 400, 450]); a.room(0, 'bath', 'Vonia', [400, 0, 200, 450]);
   a.room(0, 'wc', 'WC', [600, 0, 200, 200]); a.room(0, 'wardrobe', 'Drabužinė', [600, 200, 200, 250]); a.room(0, 'hall', 'Holas', [800, 0, 400, 450]);
-  a.stairs(-1, 'stairs-u-winder', 990, 225, 0, 200, 230);
+  a.stairs(-1, 'stairs-u-winder', 980, 225, 0, 200, 230);
   a.door(-1, 700, 350, 70, 'int-flat'); a.door(-1, 600, 225, 70, 'int-glass'); a.door(-1, 250, 450, 80, 'int-flat'); a.door(-1, 700, 450, 80, 'int-flat'); a.door(-1, 950, 450, 80, 'int-flat'); a.door(-1, 670, 800, 200, 'ext-glass', { note: 'išėjimas į kiemą' });
   a.door(0, 1000, 0, 110, 'ext-alu-side', { note: 'įėjimas iš gatvės viršuje' }); a.door(0, 200, 450, 80, 'int-hidden'); a.door(0, 500, 450, 70, 'int-hidden'); a.door(0, 800, 100, 70, 'int-flat'); a.door(0, 800, 325, 70, 'int-flat'); a.door(0, 950, 450, 120, 'opening'); a.door(0, 700, 725, 200, 'opening');
   a.win(-1, 320, 800, 400, 240, 0, 'vitrina'); a.win(-1, 950, 800, 240, 240, 0, 'vitrina');
