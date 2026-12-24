@@ -25,7 +25,7 @@ const ROOT = path.join(__dirname, '..');
 const DIRS = [process.env.ARUODAS_DIR, path.join(ROOT, 'docs', 'aruodas', 'namai'), path.join(__dirname, 'kokybe', 'aruodas-pavyzdys')].filter(Boolean);
 const ONLY = (process.argv[2] || '').split(',').filter(Boolean);
 /* kritiko angų matomumo zondas – imamas iš jo testo, kad matas būtų tas pats (jei failo nėra – matomumas netikrinamas) */
-const PROBE_SRC = (() => { try { const t = fs.readFileSync(path.join(__dirname, 'kritika-langai-matomi.js'), 'utf8'), a = t.indexOf('const PROBE = () => {'), b = t.indexOf('\n};\n', a); return a >= 0 && b > a ? t.slice(a + 'const PROBE = '.length, b + 2) : null; } catch (e) { return null; } })();
+const PROBE_SRC = (() => { try { return require('./kokybe/langai-probe.js'); } catch (e) { /* atsarginis – kritiko failas */ } try { const t = fs.readFileSync(path.join(__dirname, 'kritika-langai-matomi.js'), 'utf8'), a = t.indexOf('const PROBE = () => {'), b = t.indexOf('\n};\n', a); return a >= 0 && b > a ? t.slice(a + 'const PROBE = '.length, b + 2) : null; } catch (e) { return null; } })();
 
 const loadSpecs = () => {
   for (const d of DIRS) {
