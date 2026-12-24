@@ -25,10 +25,11 @@ const R = L.checker('kokybe-garazas');
       if (!gd) return { fy, none: 'nėra garažo vartų' };
       const at = N.levelGeom(p, 0).openings.find((a) => a.o === gd), w = at.wall, Lw = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
       const m = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along]; let nrm = [-u[1], u[0]]; if (G.inPoly([m[0] + nrm[0] * 40, m[1] + nrm[1] * 40], g.pts)) nrm = [-nrm[0], -nrm[1]];
-      const out = [m[0] + nrm[0] * (w.t / 2 + 80), m[1] + nrm[1] * (w.t / 2 + 80)], gy = hitY(out[0], out[1]);
+      const out = [m[0] + nrm[0] * (w.t / 2 + 80), m[1] + nrm[1] * (w.t / 2 + 80)], gy = hitY(out[0], out[1], isRoof); /* P 23:45: 80 cm nuo sienos spindulys žemyn pataikydavo į stogo karnizą – praleidžiama */
       const box = new T.Box3(); let any = false; v.root.traverse((o) => { const pk = o.userData && o.userData.pick; if (pk && pk.kind === 'opening' && pk.id === gd.id) { box.union(new T.Box3().setFromObject(o)); any = true; } });
       /* K5 (kritikas 1): matomumas, ne dėžė – spindulys iš lauko 5 cm virš žemės (3 vietos vartų plotyje) pirma turi pataikyti į vartus, ne į cokolį */
-      const objs2 = []; v.root.traverse((o) => { if (o.isMesh && vis(o) && !/landscape|furniture|ground/.test(o.userData.stage || '')) objs2.push(o); });
+      const visM = (o) => { if (o.userData && o.userData.glMerged) { for (let q = o.parent; q; q = q.parent) if (q.visible === false) return false; return true; } return vis(o); }; /* GL-8 sujungti originalai paslėpti, piešiami per sulietą tinklą (be raycast) – skaičiuojami kaip matomi */
+      const objs2 = []; v.root.traverse((o) => { if (o.isMesh && visM(o) && !/landscape|furniture|ground/.test(o.userData.stage || '') && !(o.userData && o.userData.part === 'gl-merged')) objs2.push(o); });
       const gateOf = (o) => { for (let q = o; q; q = q.parent) { const pk = q.userData && q.userData.pick; if (pk && pk.kind === 'opening' && pk.id === gd.id) return true; } return false; };
       const seen = []; for (const f of [-0.35, 0, 0.35]) { const s0 = [out[0] + u[0] * f * gd.w, out[1] + u[1] * f * gd.w]; rc.set(new T.Vector3(s0[0] / 100, (gy == null ? 0 : gy) + 0.05, s0[1] / 100), new T.Vector3(-nrm[0], 0, -nrm[1])); rc.far = 3; const h = rc.intersectObjects(objs2, false).find((q) => !(q.object.material && q.object.material.transparent && q.object.material.opacity < 0.3)); seen.push(h ? (gateOf(h.object) ? 'vartai' : ((h.object.userData.stage || '') + '/' + (h.object.userData.part || '?'))) : 'nieko'); }
       return { fy, gy, dy: any ? box.min.y : null, seen };

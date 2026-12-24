@@ -97,6 +97,9 @@ const APPLY = (c) => {
     let bad = false;
     if (r.crash || errs.length) { res.crash.push(`${tag}: ${r.crash || errs[0]}`); bad = true; }
     if (r.nan) { res.nan.push(tag); bad = true; }
+    /* savininko sprendimas (P 23:45): didelis kambarys ir rūsys be laiptų – leidžiami SU ĮSPĖJIMU (įspėjimas vietoj draudimo) → įspėjimas = gerai */
+    const WARN_OK = ['milzinas-220', 'rusys-be-laiptu'];
+    if (!r.crash && WARN_OK.includes(c.kind) && r.present && (r.msgs.length || (r.issues || []).length)) { if (process.env.KOKYBE_V) console.log(tag, 'priimta su įspėjimu – gerai'); continue; }
     if (!r.crash) {
       if (r.present) { res.accepted.push(`${tag}${r.present !== true ? ' (' + r.present + ')' : ''}`); bad = true; }
       if (!r.msgs.length) { res.silent.push(`${tag}${r.present ? ' (priimta)' : ' (atmesta)'}`); bad = true; }

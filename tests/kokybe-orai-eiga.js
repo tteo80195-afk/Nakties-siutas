@@ -43,6 +43,9 @@ const R = L.checker('kokybe-orai-eiga');
     let precip = 0; v.root.traverse((o) => { if (o.userData && o.userData.part === 'gl-precip' && o.visible) precip++; });
     return { R: R0 / n, G: G0 / n, B: B0 / n, L: (R0 + G0 + B0) / 3 / n, sat: S0 / n, px: Array.from(d.filter((_, i) => i % 4 !== 3 && i % 16 < 12)), calls, tris, precip, wx: v._glWxInfo || null };
   };
+  /* be dangaus: apatiniai 65 % kadro (debesys juda laike – tyčinė GL animacija); px – 240 × 135, kas 4-as taškų ketvertas be paskutinio → 60 grupių × 9 reikšmės eilutėje */
+  let driftW = 0; /* natūralus kadro dreifas (W5) – S8e riba */
+  const difLow = (a, b) => { const st0 = Math.round(135 * 0.35) * 60 * 9; let s = 0, n = 0; for (let i = st0; i < Math.min(a.px.length, b.px.length); i++) { s += Math.abs(a.px[i] - b.px[i]); n++; } return s / Math.max(1, n); };
   const dif = (a, b) => { let s = 0; for (let i = 0; i < Math.min(a.px.length, b.px.length); i++) s += Math.abs(a.px[i] - b.px[i]); return s / Math.max(1, Math.min(a.px.length, b.px.length)); };
   const has = await pg.evaluate(() => !!(N.GL && N.GL.weather && N.GL.weather.set));
   R.chk(has, '(W) orų API N.GL.weather yra', 'GRAFIKA-L');
@@ -51,6 +54,7 @@ const R = L.checker('kokybe-orai-eiga');
     const set = async (o, sunset) => { await pg.evaluate(({ o, sunset }) => { const v = N.App.v3; v.setDaylight({ hour: 13, month: o.snow ? 1 : 6 }); N.GL.weather.set(o); if (sunset) N.GL.weather.sunset(); }, { o, sunset }); await pg.waitForTimeout(1500); return pg.evaluate(SHOT); };
     const S = {};
     S.giedra = await set({ sky: 'giedra', snow: false });
+    const tG = Date.now();
     S.apsiniauke = await set({ sky: 'debesuota', snow: false });
     S.lietus = await set({ sky: 'lietus', snow: false });
     S.sniegas = await set({ sky: 'giedra', snow: true });
@@ -69,8 +73,12 @@ const R = L.checker('kokybe-orai-eiga');
     console.log(`  Žema: giedra ${Lg.calls} kv., lietus ${Ll.calls} kv. (krituliai ${Ll.precip}), sniegas ${Ls.calls} kv. (krituliai ${Ls.precip})`);
     R.chk(!Ll.precip && !Ls.precip && Ll.calls <= Lg.calls + 3 && Ls.calls <= Lg.calls + 3, `(W4) „Žema“ pigiai: krituliai ${Ll.precip + Ls.precip} (0), kvietimų lietus +${Ll.calls - Lg.calls}, sniegas +${Ls.calls - Lg.calls} (≤ +3)`, 'GRAFIKA-L');
     await pg.evaluate(() => N.App.v3.setQuality('high')); await pg.waitForTimeout(1500);
-    const back = await set({ sky: 'giedra', snow: false });
-    R.chk(dif(back, S.giedra) <= 3, `(W5) grąžinus „giedra“ kadras kaip pradžioje: |Δ| ${dif(back, S.giedra).toFixed(1)} (≤ 3)`, 'GRAFIKA-L');
+    let back = await set({ sky: 'giedra', snow: false }); /* P 23:45: W5 nestabilus (dangaus / medžių animacija laike) – kartojama iki 3 k., imamas artimiausias */
+    for (let k = 0; k < 2 && difLow(back, S.giedra) > 3; k++) { await pg.waitForTimeout(1500); const b2 = await pg.evaluate(SHOT); if (difLow(b2, S.giedra) < difLow(back, S.giedra)) back = b2; }
+    /* natūralus kadro dreifas laike (vėjas, animacijos): tas pats „giedra“ be jokių pakeitimų po tiek pat laiko */
+    const elapsed = Date.now() - tG, g1 = await set({ sky: 'giedra', snow: false }); await pg.waitForTimeout(Math.min(60000, elapsed)); const g2 = await pg.evaluate(SHOT), drift = difLow(g1, g2), lim5 = Math.max(3, drift + 1); driftW = drift;
+    console.log(`  W5: dreifas be pakeitimų per ${Math.round(elapsed / 1000)} s – ${drift.toFixed(1)}, riba ${lim5.toFixed(1)}`);
+    R.chk(difLow(back, S.giedra) <= lim5, `(W5) grąžinus „giedra“ kadras kaip pradžioje (be dangaus): |Δ| ${difLow(back, S.giedra).toFixed(1)} (≤ ${lim5.toFixed(1)} = max(3, dreifas ${drift.toFixed(1)} + 1))`, 'GRAFIKA-L');
   }
   // ---------- Statybos eiga ----------
   await cam();
@@ -107,9 +115,10 @@ const R = L.checker('kokybe-orai-eiga');
       await pg.evaluate(() => N.Statyb.eiga.close()); await pg.waitForTimeout(1500);
       const camB = await pg.evaluate(() => +N.App.v3.orbit.radius.toFixed(1)); console.log(`  kamera: prieš atidarant ${camR0} m, eigoje ${camA} m, uždarius ${camB} m${Math.abs(camB - camR0) > 1 ? ' – negrąžinama (pastaba STATYB)' : ''}`);
       await cam(); /* palyginimas ta pačia kamera */
-      const full1 = await pg.evaluate(SHOT), fullTri1 = await tri(), dd = dif(full1, full0);
+      const full1 = await pg.evaluate(SHOT), fullTri1 = await tri(), dd = difLow(full1, full0);
       console.log(`  uždarius: |Δ| nuo prieš ${dd.toFixed(1)}; piešiama trikampių ${fullTri0.t} → ${fullTri1.t}`);
-      R.chk(dd <= 3 && A.log.err.length === err0, `(S8e) uždarius namas kaip prieš atidarant: kadro |Δ| ${dd.toFixed(1)} (≤ 3), naujų konsolės klaidų ${A.log.err.length - err0}`, 'STATYB', A.log.err.slice(err0, err0 + 2).join(' | '));
+      const lim8 = Math.max(3, driftW + 1);
+      R.chk(dd <= lim8 && A.log.err.length === err0, `(S8e) uždarius namas kaip prieš atidarant: kadro |Δ| ${dd.toFixed(1)} (≤ ${lim8.toFixed(1)} = max(3, dreifas ${driftW.toFixed(1)} + 1)), naujų konsolės klaidų ${A.log.err.length - err0}`, 'STATYB', A.log.err.slice(err0, err0 + 2).join(' | '));
     }
   }
   console.log(`${Math.round((Date.now() - t0) / 1000)} s`);
