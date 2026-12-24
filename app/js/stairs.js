@@ -336,6 +336,9 @@
         }
         if (!found) continue;
         // prispaudžiame šonu prie sienos (plotis – skersai), jei ji ≤ 30 cm
+        if (!found.bad) { // paieškos žingsnis 20 cm – radus vietą, pristumiama atgal link paspausto taško po 1 cm (kitaip iki sienos lieka 15–20 cm tarpas)
+          for (const [k, ax] of [['sv', uy], ['su', ux]]) for (let i = 0; i < 20 && Math.abs(found[k]) >= 1; i++) { const st = -Math.sign(found[k]), nx = found.x + ax[0] * st, ny = found.y + ax[1] * st; if (footScore(p, li, room, others, nx, ny, rot, w, d, walls).bad) break; found.x = nx; found.y = ny; found[k] += st; }
+        }
         let { x, y } = found;
         if (!found.bad) {
           for (const sg of [-1, 1]) {
