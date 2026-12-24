@@ -503,6 +503,7 @@
       });
     });
     if (!walls.length) return;
+    const hits = (q) => walls.some((W) => { const dx = q.x - W.a[0], dy = q.y - W.a[1], al = dx * W.u[0] + dy * W.u[1], out = dx * W.on[0] + dy * W.on[1]; return !(out < W.t / 2 - 6 || out > W.t / 2 + 130 || al < -1 || al > W.Lw + 1 || al <= W.s0 || al >= W.s1); });
     res.points.forEach((q) => {
       if (q.kind !== 'pipe') return;
       for (let it = 0; it < 6; it++) {
@@ -516,6 +517,12 @@
           const d = cand[0] - al; q.x += W.u[0] * d; q.y += W.u[1] * d; moved = true; q.moved = (q.moved || 0) + Math.abs(d);
         }
         if (!moved) break;
+      }
+      // liko susikirtimas (įstrižos / trumpos sienos, erkeris): ieškoma artimiausios laisvos vietos pačioje karnizo linijoje (kas 10 cm)
+      if (hits(q) && q.run != null && res.runs[q.run]) {
+        const run = res.runs[q.run], pts = run.pts, Lr = run.len * 100; let best = null;
+        for (let sOff = 0; sOff <= Lr + 1; sOff += 10) { const c = atLen(pts, Math.min(sOff, Lr)); const t = { x: c[0], y: c[1] }; if (hits(t)) continue; const d = Math.hypot(t.x - q.x, t.y - q.y); if (!best || d < best.d) best = { d, c }; }
+        if (best && best.d < 600) { q.x = best.c[0]; q.y = best.c[1]; q.z = best.c[2] || q.z; q.moved = (q.moved || 0) + best.d; }
       }
     });
   }

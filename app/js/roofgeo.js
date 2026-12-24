@@ -537,7 +537,9 @@
       const abK = [0, 1, 2, 3].map((k) => !inn[k] && (samp(k, 20).filter(inAb).length >= 2 || (o.abutMode === 'noov' && ab.length > 0 && sampD(k, 20).some(inAb))));
       const axI = (k) => inn[k] || (o.abutMode !== 'noov' && abK[k]);
       const iX = axI(0) || axI(2), iY = axI(1) || axI(3);
-      const axis = ridgeAxis(o.ridge, r, iX && !iY ? 'x' : iY && !iX ? 'y' : x1 - x0 >= y1 - y0 ? 'x' : 'y');
+      const elong = Math.max(x1 - x0, y1 - y0) / Math.max(1, Math.min(x1 - x0, y1 - y0)); // K30 (kritika): ryškiai pailgo stačiakampio kraigas – išilgai ilgosios pusės (ne „link kaimyno“), kad pagrindinis sparnas neapsisuktų
+      const bigRect = (x1 - x0) * (y1 - y0) >= 0.85 * Math.max(...rects.map((q) => (q[2] - q[0]) * (q[3] - q[1]))); // tik didžiausias stačiakampis (pagrindinis sparnas)
+      const axis = ridgeAxis(o.ridge, r, elong >= 1.6 && bigRect && o.id === 'main' ? (x1 - x0 >= y1 - y0 ? 'x' : 'y') : iX && !iY ? 'x' : iY && !iX ? 'y' : x1 - x0 >= y1 - y0 ? 'x' : 'y');
       const isEnd = (k) => (axis === 'x' ? k === 0 || k === 2 : k === 1 || k === 3);
       // tankiai per visą kraštinę (kas ≤ 60 cm), kad neliktų nepastebėtų atskiro stogo patalpų
       const dense = (k) => { const W = span(k)[1] - span(k)[0], n = Math.max(3, Math.ceil(W / 60)); return Array.from({ length: n }, (_, i) => (i + 0.5) / n); };
