@@ -312,7 +312,7 @@
    * Maži kambariai (vonia, virtuvė, miegamasis) dieną buvo tamsesni nei vakare su lempomis ir tamsesni nei Žemoje: kambario zondas
    * jau užfiksuotas patamsintame kambaryje, o ekspozicija – viena visam namui. Kaip akis / kamera: kadro šviesumas (HDR, prieš tonų
    * suspaudimą, centras svarbesnis) matuojamas 16×9 tekstūroje (16 imčių / tašką), nuskaitomas ASINCHRONIŠKAI (WebGL2 PBO + fence –
-   * be GPU sustabdymo, jokio trūkčiojimo), kas ~120 ms. Ekspozicija artėja per ~0,7 s (šviesėja) / ~0,4 s (tamsėja), ribos ×0,85–1,8
+   * be GPU sustabdymo, jokio trūkčiojimo), kas ~250 ms. Ekspozicija artėja per ~0,7 s (šviesėja) / ~0,4 s (tamsėja), ribos ×0,85–1,8
    * (kambarys be langų lieka tamsesnis – kritikos „ne balta dėžė“). Raktas – balta siena dieną ≈ RGB 215–230 (kritika 2125 S7);
    * taip pat išlygina šuolį „dangaus aplinka → kambario zondas“ pirmą sekundę. Lauke / Žemoje – ×1. Išjungti: N.GV.ae = false. */
   const AE_FS = `
@@ -355,8 +355,8 @@ void main() {
           a.stable = Math.abs(t2 - a.tgt) < 0.01 ? (a.stable || 0) + 1 : 0; a.tgt = t2; a.lum = lum;
         }
       }
-      // 2) naujas matavimas kas ~120 ms
-      if (!a.sync && now - (a.mt || 0) > 120) {
+      // 2) naujas matavimas kas ~250 ms
+      if (!a.sync && now - (a.mt || 0) > 250) {
         a.mt = now;
         if (!a.rt) {
           a.rt = new T.WebGLRenderTarget(16, 9, { depthBuffer: false });
@@ -471,7 +471,13 @@ void main() {
       const env0 = this.scene.environment, prevT = r.getRenderTarget(), fig = this._fig, fv = fig && fig.visible;
       this.scene.environment = this.envRT ? this.envRT.texture : null;
       if (fig) fig.visible = false; // figūrėlė zonde neatsispindi
-      try { cc.update(r, this.scene); } finally { if (fig) fig.visible = fv; this.scene.environment = env0; r.setRenderTarget(prevT); }
+      // S44 (kritika 2320): zondas pro langus (ir žaliuzių tarpus) matydavo veją / mišką – dušo stiklas, veidrodis viduje atspindėdavo lauką.
+      // Fiksuojant kambario zondą lauko objektai paslepiami, fonas – neutrali dienos šviesa (langas atspindyje – šviesus, be vaizdo); zondas ir pigesnis.
+      const outH = [], bg0 = this.scene.background, ls = this.ls, day = ls ? 1 - ls.night : 1;
+      this.scene.traverse((o) => { if (o === this.scene || !o.visible) return; const u = o.userData || {};
+        if (u.glL || /^(ground|site|env|outdoor|garden)/.test(u.stage || '') || /^(env-|gl-|terrain|tufts|siteobj|sky|tree|neigh)/.test(u.part || '') || /^(gl|sky|dangus)/i.test(o.name || '')) { o.visible = false; outH.push(o); } });
+      this.scene.background = new T.Color('#c9cfd6').multiplyScalar(0.15 + 0.85 * day);
+      try { cc.update(r, this.scene); } finally { if (fig) fig.visible = fv; this.scene.environment = env0; r.setRenderTarget(prevT); outH.forEach((o) => { o.visible = true; }); this.scene.background = bg0; }
       this._pm = this._pm || new T.PMREMGenerator(r);
       const t = this._pm.fromCubemap(crt.texture);
       crt.dispose();
@@ -1068,16 +1074,17 @@ void main() {
       if (s1 <= s0) discard;
       float seg = (s1 - s0) * length(vW - cameraPosition) / max(1e-4, 1.0) ;
       float sum = 0.0;
-      for (int k = 0; k < 8; k++) {
-        float s = s0 + (s1 - s0) * (float(k) + 0.5) / 8.0;
+      // pigiau (FPS ≤ 3 %): 6 žingsniai, dulkių triukšmas – vieną kartą taškui (spindulio vidury), ne kiekviename žingsnyje
+      for (int k = 0; k < 6; k++) {
+        float s = s0 + (s1 - s0) * (float(k) + 0.5) / 6.0;
         vec3 q = o + d * s;
         float soft = smoothstep(0.0, 0.18, q.x) * smoothstep(1.0, 0.82, q.x) * smoothstep(0.0, 0.18, q.y) * smoothstep(1.0, 0.82, q.y);
         float along = pow(1.0 - clamp(q.z, 0.0, 1.0), 1.6) * smoothstep(0.0, 0.04, q.z);
-        vec3 wp = cameraPosition + (vW - cameraPosition) * s;
-        float dust = 0.6 + 0.4 * n3(wp * 9.0 + vec3(0.0, uTime * 0.05, uTime * 0.03)) + 0.4 * pow(n3(wp * 31.0 + uTime * 0.08), 6.0);
-        sum += soft * along * dust;
+        sum += soft * along;
       }
-      float a = uK * sum / 8.0 * min(seg, 6.0);
+      vec3 wpm = cameraPosition + (vW - cameraPosition) * (0.5 * (s0 + s1));
+      float dust = 0.6 + 0.4 * n3(wpm * 9.0 + vec3(0.0, uTime * 0.05, uTime * 0.03)) + 0.4 * pow(n3(wpm * 31.0 + uTime * 0.08), 6.0);
+      float a = uK * sum * dust / 6.0 * min(seg, 6.0);
       gl_FragColor = vec4(uCol * a, 1.0);
     }`;
   P._gvShaftsUpdate = function () {
@@ -1134,7 +1141,7 @@ void main() {
     G0.visible = G0.children.length > 0;
     this.dirty = true;
   };
-  // pusės raiškos pasas iškart po scenos piešimo (P _post kviečia _stat): spinduliai su scenos gyliu → sudėjimo pase pridedami prieš tonus
+  // ketvirtadalio raiškos pasas iškart po scenos piešimo (P _post kviečia _stat): spinduliai su scenos gyliu → sudėjimo pase pridedami prieš tonus
   const SH = { nkShaft: { value: null }, nkShOn: { value: 0 } };
   { const st0 = P._stat; if (typeof st0 === 'function') P._stat = function () {
     const r0 = st0.apply(this, arguments);
@@ -1142,7 +1149,7 @@ void main() {
     try {
       const grp = this._gvSh, pp = this._pp, r = this.renderer;
       if (grp && grp.visible && grp.children.length && pp && pp.rt && pp.rt.depthTexture && r.getRenderTarget() === pp.rt && this._gvShScene) {
-        const W = Math.max(2, pp.rt.width >> 1), H = Math.max(2, pp.rt.height >> 1);
+        const W = Math.max(2, pp.rt.width >> 2), H = Math.max(2, pp.rt.height >> 2); // ketvirtadalio raiška – rūkas minkštas, tiesinis didinimas (FPS)
         let rt = this._gvShRT; if (!rt || rt.width !== W || rt.height !== H) { if (rt) rt.dispose(); rt = this._gvShRT = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false }); }
         const u = grp.userData.u; u.uDepth.value = pp.rt.depthTexture; u.uRes.value.set(W, H); u.uInvProj.value.copy(this.cam.projectionMatrixInverse);
         const prev = r.getRenderTarget(), cc = r.getClearColor(new T.Color()), ca = r.getClearAlpha(), tm = r.toneMapping, au = r.autoClear;

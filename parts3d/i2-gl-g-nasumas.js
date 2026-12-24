@@ -115,9 +115,9 @@
       if (!srcOK(o, top.userData || {})) return;
       if (sel && (idsOf(o).includes(sel) || idsOf(top).includes(sel))) return;
       const low = view.gfxLevel === 'low', ga = o.geometry.attributes, alpha = o.material.alphaTest > 0 || !!o.material.alphaMap;
-      // Kritika K10: katalogo daiktai (d-furn, part 'item') turi savo LOD (arti / toli – kiti tinklai ir matricos); suliejus kartais dingdavo dalis.
-      // Vidutinė / Aukšta – nesuliejami (kiemas vakare 223 → 218 kvietimų, biudžetas ≤ 250); Žema – suliejami (biudžetas ≤ 120)
-      if (!low && ((o.userData && o.userData.part === 'item') || (top.userData && top.userData.part === 'item'))) return;
+      // Kritika K10: katalogo daiktai (d-furn, part 'item') turi savo LOD (arti / toli – kiti tinklai ir matricos): suliejus kartais dingdavo dalis,
+      // o kiekvienas kameros judesys keisdavo jų matricas → išsuliejama visa grupė ~1 s (Žemoje kiemas vakare 199–218 kvietimų). Nesuliejami jokiame lygyje.
+      if ((o.userData && o.userData.part === 'item') || (top.userData && top.userData.part === 'item')) return;
       // Žema: neskaidrūs – „plokščiai“ (viršūnių spalvos, viena Lambert medžiaga); alfa (tvoros virbai, lapų kortelės) – savo medžiaga
       // tekstūruotos plokščios dangos (įvažiavimas, takai – „zone“): lieka su tekstūra (plokščia spalva atrodė kaip rudas lopas)
       let pave = false; if (low && o.material.map) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox, sx = (bb.max.x - bb.min.x) * o.matrixWorld.getMaxScaleOnAxis(), sz = (bb.max.z - bb.min.z) * o.matrixWorld.getMaxScaleOnAxis(), sy = (bb.max.y - bb.min.y) * o.matrixWorld.getMaxScaleOnAxis(); pave = (top.userData || {}).part === 'zone' || (Math.max(sx, sz) >= 2 && sy < 0.4); }

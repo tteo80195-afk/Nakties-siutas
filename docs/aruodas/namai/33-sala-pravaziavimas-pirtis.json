@@ -27,7 +27,7 @@
   {
    "id": "r1",
    "level": 0,
-   "type": "living",
+   "type": "kitchen",
    "name": "Loftas",
    "pts": [
     [0, 0],
@@ -535,7 +535,7 @@
  "kambariai": [
   {
    "lygis": 0,
-   "tipas": "living",
+   "tipas": "kitchen",
    "pavadinimas": "Loftas",
    "kontur": [
     [0, 0],

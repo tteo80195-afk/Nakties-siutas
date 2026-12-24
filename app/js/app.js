@@ -1156,6 +1156,7 @@
         const WT = this.wallTitle(w);
         return `<div><h2 data-wtitle="${w.ext ? 'ext' : 'int'}">${esc(WT.title)}</h2><h3>${f1(L / 100)} m</h3><p class="mu">Storis ${w.t} cm. Siena susidaro iš kambarių kraštų: tempkite ją pele, kad pakeistumėte kambarių dydį.</p>${WT.note ? `<p class="note wgap">${esc(WT.note)}</p>${WT.gap && WT.gap.a && WT.gap.b ? `<div class="row"><button class="btn sm pri" data-act="wallglue" data-ga="${esc(WT.gap.a)}" data-gb="${esc(WT.gap.b)}" data-gx="${WT.gap.dx}" data-gy="${WT.gap.dy}">Suglausti kambarius</button></div>` : ''}` : ''}
           <div class="row"><button class="btn" data-act="tool-door">Pridėti duris</button><button class="btn" data-act="tool-window">Pridėti langą</button></div>${N.Span && N.Span.wallPanelHTML ? N.Span.wallPanelHTML(this, w) : ''}${N.Party && N.Party.wallPanelHTML ? N.Party.wallPanelHTML(this, w) : ''}${N.UIItem && N.UIItem.wallSides ? '' : N.MatPicker && N.MatPicker.sideBlock ? N.MatPicker.sideBlock(this, w) : ''}</div>
+          ${w.ext ? `<label class="f" title="Visų išorinių sienų storis: kambariai lieka pagal sienų ašis, todėl storesnė siena sumažina vidaus plotą ir padidina statybinį plotą. Senam mūriniam namui – 50–60 cm.">Išorinių sienų storis, cm<input id="f-extw" type="number" min="15" max="80" step="1" value="${p.settings.extWall}"></label>` : ''}
           <div class="note">Išorinių sienų storis ${p.settings.extWall} cm, vidinių ${p.settings.intWall} cm. Konstrukciją galima pasirinkti 3 žingsnyje.</div>`;
       }
       if (s.kind === 'support' && N.Span) { const h = N.Span.supportPanelHTML(this, s.id); if (h) return h; } // V2-E5: sijos / kolonos savybės
@@ -2641,6 +2642,7 @@
       if (id === 'f-lh') { N.getLevel(p, this.level).height = N.clamp(v, 200, 700); return this.commit(); } // Aruodas (12, 17): aukšta svetainė vieno aukšto name – aukštas iki 7 m, kitų patalpų lubos žemesnės (lubų aukštis patalpai)
       if (id === 'f-ls') { N.getLevel(p, this.level).slab = N.clamp(v, 15, 60); return this.commit(); }
       if (id === 'f-wt' && o) { o.t = +v; return this.commit(); }
+      if (id === 'f-extw') { if (!(v > 0)) return; const t0 = p.settings.extWall; p.settings.extWall = N.clamp(Math.round(v), 15, 80); if (p.settings.extWall !== t0) this.toast(N.t('Visų išorinių sienų storis – {t} cm (vidaus plotas pasikeitė).', { t: p.settings.extWall })); return this.commit(); } // KRITIKAS S19: senas mūras 50 cm
       if (id === 'f-supprod' && N.Span) return N.Span.setProduct(this, v); // V2-E5: sijos / kolonos profilis
       if (id === 'f-ceiltype' && N.Span) return N.Span.setCeil(this, v); // T77: viršutinio aukšto lubų tipas
       if (id === 'f-slabdir' && o && this.sel.kind === 'room') { if (v === 'x' || v === 'y') o.slabDir = v; else delete o.slabDir; return this.commit(); } // V2-E5: plokščių kryptis

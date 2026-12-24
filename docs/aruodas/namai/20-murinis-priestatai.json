@@ -580,10 +580,10 @@
    "level": -1,
    "cat": "stairs-straight",
    "x": 450,
-   "y": 650,
+   "y": 625,
    "rot": 0,
    "w": 80,
-   "d": 250,
+   "d": 300,
    "note": "į pusrūsį po laiptais"
   }
  ],
@@ -1033,7 +1033,7 @@
    "lygis": -1,
    "tipas": "stairs-straight",
    "x": 450,
-   "y": 650,
+   "y": 625,
    "rot": 0
   }
  ],

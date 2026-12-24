@@ -76,7 +76,7 @@
   {
    "id": "r5",
    "level": 0,
-   "type": "living",
+   "type": "kitchen",
    "name": "Svetainė-virtuvė",
    "pts": [
     [700, 400],
@@ -505,7 +505,7 @@
    "y": 650,
    "rot": 0,
    "w": 90,
-   "d": 360,
+   "d": 400,
    "note": "garaže į antresolę"
   },
   {
@@ -607,7 +607,7 @@
   },
   {
    "lygis": 0,
-   "tipas": "living",
+   "tipas": "kitchen",
    "pavadinimas": "Svetainė-virtuvė",
    "kontur": [
     [700, 400],

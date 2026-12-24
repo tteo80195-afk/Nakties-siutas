@@ -71,7 +71,7 @@
   "count": {
    "levels": 2,
    "rooms": 15,
-   "openings": 25,
+   "openings": 26,
    "stairs": 1,
    "roofParts": 3,
    "features": 3
@@ -240,7 +240,7 @@
   "count": {
    "levels": 1,
    "rooms": 9,
-   "openings": 20,
+   "openings": 22,
    "stairs": 0,
    "roofParts": 3,
    "features": 4
@@ -360,7 +360,7 @@
    "openings": 34,
    "stairs": 2,
    "roofParts": 1,
-   "features": 8
+   "features": 10
   }
  },
  {
@@ -408,8 +408,8 @@
   "type": "labai dideli kambariai",
   "count": {
    "levels": 1,
-   "rooms": 4,
-   "openings": 14,
+   "rooms": 5,
+   "openings": 16,
    "stairs": 0,
    "roofParts": 1,
    "features": 0
@@ -447,8 +447,8 @@
   "type": "7 lygiai, du rūsiai, 5 m lubos",
   "count": {
    "levels": 7,
-   "rooms": 7,
-   "openings": 17,
+   "rooms": 9,
+   "openings": 20,
    "stairs": 6,
    "roofParts": 1,
    "features": 0
