@@ -32420,12 +32420,12 @@ void main() {
       /* ---------- Stoginė ---------- */
       /* ---------- Kolonada (fasado ar prieangio kolonos): kolonos + sija / karnizas / frontonas ---------- */
       colonnade() {
-        const { a, pr } = this, w = a.w, d = a.d, H = a.h || 290, n = pr.n || 3, kind = pr.col, rc = pr.rc || '#f1f0ea';
+        const { a, pr } = this, w = a.w, d = a.d, H = a.h || 290, n = Math.max(1, Math.min(14, Math.round(a.cols || pr.n || 3))), kind = pr.col, rc = pr.rc || '#f1f0ea', big = !!(pr.big || a.cols || a.cd), cdv = +a.cd > 0 ? +a.cd : (+pr.cd > 0 && big ? +pr.cd : 0), bal = !!(a.bal != null ? a.bal : pr.bal);
         const cm = kind === 'brick' ? K.matOf('fac-brick-red') : kind === 'steel' ? K.plain(rc, { metalness: 0.55, roughness: 0.4 }) : kind === 'timber' ? K.plain(rc, { roughness: 0.75 }) : K.plain(rc, { roughness: 0.85 });
         const bm = pr.beam === 'steel' ? cm : pr.beam === 'timber' ? cm : K.plain(rc, { roughness: 0.85 });
-        const hc = kind === 'pilaster' ? d / 2 : d - 18, r = kind === 'steel' ? 4.5 : kind === 'doric' ? 17 : 15, half = kind === 'steel' ? 4.5 : kind === 'timber' ? 8 : kind === 'brick' ? 21 : kind === 'pilaster' ? 14 : 17;
-        const round = kind === 'round' || kind === 'doric', beamH = 28, yTop = H - beamH;
-        const xs = []; for (let i = 0; i < n; i++) { const xc = n === 1 ? w / 2 : 30 + ((w - 60) * i) / (n - 1); if (pr.twin) xs.push(xc - 20, xc + 20); else xs.push(xc); }
+        const hc = kind === 'pilaster' ? d / 2 : d - Math.max(18, cdv ? cdv * 0.7 : 0), r = cdv ? cdv / 2 : kind === 'steel' ? 4.5 : kind === 'doric' ? 17 : 15, half = cdv ? cdv / 2 : kind === 'steel' ? 4.5 : kind === 'timber' ? 8 : kind === 'brick' ? 21 : kind === 'pilaster' ? 14 : 17;
+        const round = kind === 'round' || kind === 'doric', beamH = big ? Math.max(28, Math.min(80, H * 0.1)) : 28, yTop = H - beamH;
+        const xs = []; for (let i = 0; i < n; i++) { const xc = n === 1 ? w / 2 : big ? r + ((w - 2 * r) * i) / (n - 1) : 30 + ((w - 60) * i) / (n - 1); if (pr.twin) xs.push(xc - 20, xc + 20); else xs.push(xc); }
         for (const xc of xs) {
           const y0 = 0;
           if (kind === 'pilaster') { this.box(xc - half, xc + half, 0, d, 10, yTop - 6, cm); this.box(xc - half - 3, xc + half + 3, 0, d + 3, 0, 10, cm); this.box(xc - half - 3, xc + half + 3, 0, d + 3, yTop - 6, yTop, cm); continue; }
@@ -32440,8 +32440,12 @@ void main() {
         // sija / architravas
         this.box(-6, w + 6, 0, d + 2, yTop, H, bm);
         if (pr.beam === 'cornice' || pr.beam === 'pediment') this.box(-14, w + 14, 0, d + 10, H, H + 8, bm);
+        if (bal) { // balkonas virš portiko: plokštė, išsikišusi į priekį, + turėklai (stulpeliai, porankis, strypai)
+          const db = d + 30, rm = this.dark, rail = (x0, d0, x1, d1) => { const L = Math.hypot(x1 - x0, d1 - d0), k = Math.max(2, Math.round(L / 12)); for (let q = 0; q <= k; q++) { const xx = x0 + (x1 - x0) * q / k, dd = d0 + (d1 - d0) * q / k; this.box(xx - 1, xx + 1, dd - 1, dd + 1, H + 8, H + 98, rm); } this.box(Math.min(x0, x1) - 2.5, Math.max(x0, x1) + 2.5, Math.min(d0, d1) - 2.5, Math.max(d0, d1) + 2.5, H + 98, H + 104, rm); };
+          this.box(-14, w + 14, 0, db, H + 8, H + 16, bm); rail(-12, db - 2, w + 12, db - 2); rail(-12, 2, -12, db - 2); rail(w + 12, 2, w + 12, db - 2);
+        }
         if (pr.beam === 'pediment') {
-          const rise = Math.min(80, w * 0.16), mid = w / 2, covM = this.coverM;
+          const rise = a.rise > 0 ? +a.rise : big ? Math.min(220, w * 0.14) : Math.min(80, w * 0.16), mid = w / 2, covM = this.coverM;
           this.slab([this.V(-15.5, 1, H + 8), this.V(-15.5, d + 11.5, H + 8), this.V(mid, d + 11.5, H + 8 + rise), this.V(mid, 1, H + 8 + rise)], 6, covM, this.under, this.fascia);
           this.slab([this.V(w + 15.5, d + 11.5, H + 8), this.V(w + 15.5, 1, H + 8), this.V(mid, 1, H + 8 + rise), this.V(mid, d + 11.5, H + 8 + rise)], 6, covM, this.under, this.fascia);
           this.poly(bm, [this.V(-12, d + 10.6, H + 8.5), this.V(w + 12, d + 10.6, H + 8.5), this.V(mid, d + 10.6, H + 8 + rise - 4)]);
@@ -32449,6 +32453,7 @@ void main() {
         // grindys po kolonada
         const g0 = Math.min(this.ground(0, d + 8), this.ground(w, d + 8), this.ground(w / 2, d + 8)) - this.z0 - 2; // podiumas iki žemės
         this.box(-8, w + 8, 0, d + 8, g0, -1, K.matOf('raw-concrete'), this.meta); this.box(-8, w + 8, 0, d + 8, -1, 0.5, K.matOf('out-deck-grey'), this.meta);
+        if (a.steps != null ? +a.steps : pr.steps) { const sm = K.matOf('raw-concrete'); this.box(-20, w + 20, d + 8, d + 45, g0 * 0.5, -1, sm, this.meta); this.box(-30, w + 30, d + 45, d + 82, g0, g0 * 0.5, sm, this.meta); } // priekiniai laiptai (2 pakopos)
       }
       /* ---------- Arka / arkada: stulpai, lanko tarpai, sąramos ---------- */
       arcade() {

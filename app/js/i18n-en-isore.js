@@ -290,6 +290,9 @@
     "Moduliai rodomi pagal inžinerijos galią": "Modules are shown according to the engineering power",
     "numatytas variantas": "default variant",
     "Pasirinkite variantą, kad valdytumėte spalvą ir galią.": "Choose a variant to control colour and power.",
+    "Kolonų skaičius (kolonadai / portikui)": "Number of columns (colonnade / portico)",
+    "Kolonos skersmuo, cm": "Column diameter, cm",
+    "Frontono aukštis, cm": "Pediment height, cm",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

@@ -228,7 +228,7 @@
     h += `<label class="f">${esc(t('Variantas'))} (${vs.length})<select data-act="ar-var">${vs.map((v) => opt(v.id, v.name, v.id === cur.id)).join('')}</select></label>`;
     if (S.type === 'cornerwin') h += `<label class="f">${esc(t('Kampas'))}<select data-act="ar-corner">${['SE', 'SW', 'NE', 'NW'].map((k) => opt(k, k, k === S.corner)).join('')}</select></label>`;
     else h += `<label class="f">${esc(t('Pusė'))}<select data-act="ar-side">${Object.entries({ S: 'Pietų', N: 'Šiaurės', E: 'Rytų', W: 'Vakarų' }).map(([k, n]) => opt(k, t(n), k === S.side)).join('')}</select></label>`;
-    { const AF = [['x', 'Vieta plane x, cm'], ['py', 'Vieta plane y, cm'], ['level', 'Aukštas (0 – 1 a.)'], ['w', 'Plotis, cm'], ['d', 'Gylis, cm'], ['h', 'Aukštis, cm'], ['y', 'Aukštis nuo grindų, cm'], ['trap', 'Trapecijos įtraukimas, cm'], ['sill', 'Palangė, cm'], ['floors', 'Aukštų skaičius (erkeriui 1 / 2)']];
+    { const AF = [['x', 'Vieta plane x, cm'], ['py', 'Vieta plane y, cm'], ['level', 'Aukštas (0 – 1 a.)'], ['w', 'Plotis, cm'], ['d', 'Gylis, cm'], ['h', 'Aukštis, cm'], ['y', 'Aukštis nuo grindų, cm'], ['trap', 'Trapecijos įtraukimas, cm'], ['sill', 'Palangė, cm'], ['floors', 'Aukštų skaičius (erkeriui 1 / 2)'], ['cols', 'Kolonų skaičius (kolonadai / portikui)'], ['cd', 'Kolonos skersmuo, cm'], ['rise', 'Frontono aukštis, cm']];
       h += `<details class="mu"><summary>${esc(t('Tikslūs matmenys ir vieta'))}</summary>` + AF.map(([k, n]) => `<label class="f">${esc(t(n))}<input type="number" step="5" data-act="ar-n" data-k="${k}" value="${ST.arn[k] != null ? esc(ST.arn[k]) : ''}"></label>`).join('') + '</details>'; }
     h += `<button class="btn" data-act="ar-add">${esc(t('Pridėti'))}</button>`;
     const c = L.length ? linesCost(A.lines(p)) : 0;
@@ -301,7 +301,7 @@
     if (a === 'att-add') { const r = I.attach.add(p, { kind: ST.att.kind, side: ST.att.side || 'S', w: ST.att.w, d: ST.att.d, level: ST.att.kind === 'balcony' ? (ST.att.low ? 0 : Math.max(1, N.topLevel(p))) : undefined, raised: !!(ST.att.kind === 'balcony' && ST.att.low) }); return done(r.ok ? t('Pridėta') : r.why); }
     if (a === 'ar-add') {
       const n = ST.arn, num = (v) => (v === '' || v == null || !isFinite(+v) ? null : +v), spec = { type: ST.ar.type, variant: ST.ar.variant, side: ST.ar.side, corner: ST.ar.corner };
-      ['level', 'w', 'd', 'h', 'y', 'trap', 'sill', 'floors'].forEach((k) => { if (num(n[k]) != null) spec[k] = num(n[k]); });
+      ['level', 'w', 'd', 'h', 'y', 'trap', 'sill', 'floors', 'cols', 'cd', 'rise'].forEach((k) => { if (num(n[k]) != null) spec[k] = num(n[k]); });
       if (num(n.x) != null && num(n.py) != null) spec.at = [num(n.x), num(n.py)];
       const r = N.IsoreArch.add(p, spec); return done(r.ok ? t('Priestatas pridėtas') : t(r.why));
     }
