@@ -25,11 +25,13 @@ const FIG_IN_FURN = () => { const v = N.App.v3, w = v.walk, p = N.App.p; if (v.m
 
 const SHOT = async () => { // visada 960 × 540 → 480 × 270: nepriklauso nuo sąsajos išdėstymo (2D langelis, skydeliai)
   const v = N.App.v3, r = v.renderer; v.dirty = true;
+  if (v.sun && v.sun.shadow) v.sun.shadow.needsUpdate = true; /* saulės šešėlis atnaujinamas kas 0,7 s (e3-grafika _shadowSched) – kadras po kameros pasukimo be pasenusio šešėlio */
   for (let i = 0; i < 4; i++) await new Promise((res) => requestAnimationFrame(res));
   const old = r.getSize(new THREE.Vector2()), pr = r.getPixelRatio(), asp = v.cam.aspect;
   r.setPixelRatio(1); r.setSize(960, 540, false); v.cam.aspect = 960 / 540; v.cam.updateProjectionMatrix(); if (v.mode === 'walk') v._applyWalkCam();
   const c0 = document.createElement('canvas'); c0.width = 480; c0.height = 270;
   const fig = v._figPre ? v._figPre() : null;
+  if (v.sun && v.sun.shadow) v.sun.shadow.needsUpdate = true;
   try { (v._renderMain ? v._renderMain() : v.renderer.render(v.scene, v.cam)); /* tikras kadro kelias su apdorojimu (SSAO, bloom, ACES, FXAA – e3-grafika.js _post) */ c0.getContext('2d').drawImage(r.domElement, 0, 0, 480, 270); } finally { if (fig) v.scene.remove(fig); r.setPixelRatio(pr); r.setSize(old.x, old.y, false); v.cam.aspect = asp; v.cam.updateProjectionMatrix(); }
   return c0.toDataURL('image/jpeg', 0.85);
 };
