@@ -18,7 +18,7 @@ let ok = 0, bad = 0; const chk = (c, m, x) => { if (c) { ok++; console.log('  �
     ['eco', 'opt', 'prem'].forEach((lv) => {
       p.ui = Object.assign({}, p.ui, { quality: lv }); const S = { eco: 'E', opt: 'O', prem: 'P' }[lv];
       const b0 = tot(), it = add({ cat: 'sk-baseinas', w: 800, d: 400 }), b1 = tot();
-      const apw = 0.14 * 4, ix = 4 - apw - 0.3, iz = 2 - apw - 0.3, Aq = 4 * ix * iz, apron = 32 - (8 - 2 * apw) * (4 - 2 * apw), vol = Aq * 1.65, exp = Aq * (unit('POOL-01-' + S) + unit('POOL-11-' + S) + unit('POOL-13-' + S)) + unit('POOL-12-' + S) + unit('APL-ZEM-01') * vol + apron * unit('KIE-01-' + S) + 2 * unit('LAU-GUL-01-' + S) + unit('LAU-SKE-01-' + S);
+      const apw = 0.14 * 4, ix = 4 - apw - 0.3, iz = 2 - apw - 0.3, Aq = 4 * ix * iz, apron = 32 - (8 - 2 * apw) * (4 - 2 * apw), vol = Aq * 1.65, exp = Aq * (unit('POOL-01-' + S) + unit('POOL-11-' + S) + unit('POOL-13-' + S)) + unit('POOL-12-' + S) + unit('APL-ZEM-01') * vol + apron * unit('KIE-01-' + S) + 2 * unit('LAU-GUL-01-' + S) + unit('LAU-SKE-01-' + S) + unit('DET-BAS-01'); // + Aplinkos baseino techninė dėžė (DET-BAS-01)
       const inf = add({ cat: 'sk-baseinas', w: 800, d: 400, color: '#4db5dc' }); inf.id = 'inf'; const b2 = tot(); del(inf);
       const dp = add({ cat: 'sk-baseinas', w: 800, d: 400, depth: 210 }); const b3 = tot(); del(dp); del(it); const b4 = tot();
       const kb = add({ cat: 'sk-kubilas', w: 200, d: 200 }), b5 = tot(); del(kb); const pg_ = add({ cat: 'sk-pergola', w: 400, d: 300 }), b6 = tot(); del(pg_);

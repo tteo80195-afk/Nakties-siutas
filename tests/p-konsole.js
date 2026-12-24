@@ -34,7 +34,7 @@ srv.listen(0, async () => {
     });
     chk(r.k && JSON.stringify(r.k) === JSON.stringify([[500, 0], [1000, 0], [1000, 1050], [500, 1050]]), '2,5 m konsolės kambarys liko vietoje', JSON.stringify(r));
     chk(r.b1 && JSON.stringify(r.b1) === JSON.stringify([[0, 0], [500, 0], [500, 800], [0, 800]]), 'kitas kambarys nepasislinko', JSON.stringify(r.b1));
-    chk(r.iss.includes('float'), 'įspėjimas apie > 1,5 m konsolę lieka', JSON.stringify(r.iss));
+    chk(!r.iss.includes('float'), 'koordinatorius 2026-12-24: 2,5 m konsolė – ne klaida „kabo ore“ (paaiškinimas tik kuriant)', JSON.stringify(r.iss));
     chk(!errs.length, 'be pageerror', errs.join(' | '));
   } catch (e) { chk(false, 'vykdymas', e.stack); }
   await b.close(); srv.close();
