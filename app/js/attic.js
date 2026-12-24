@@ -117,7 +117,7 @@
     let base, h1 = 0;
     // #1 (nauji namai 39 / 14): vienas šaltinis su stogu (roofgeo.js legacyFaces, c-roof.js) – R.mansard: low / up (°) ir h1 (m); anksčiau čia buvo fiksuoti 72° / 18° ir savas h1
     const MS = (p.roof && p.roof.mansard) || {}, tL = Math.tan((Math.max(55, Math.min(82, +MS.low || 72)) * Math.PI) / 180), tU = Math.tan((Math.max(8, Math.min(40, +MS.up || 18)) * Math.PI) / 180);
-    if (type === 'mansard') { h1 = +MS.h1 > 0 ? +MS.h1 * 100 : mansardH1(H, g, knee, ext, tL); base = H + g + 12 - h1; }
+    if (type === 'mansard') { h1 = +MS.h1 > 0 ? +MS.h1 * 100 : mansardH1(H, g, knee, ext, tL); h1 = Math.min(h1, H + g + 12); /* K17: apatinis lūžio šlaitas neina žemiau šio aukšto grindų – stogas nebedengia apatinio aukšto langų */ base = H + g + 12 - h1; }
     else base = knee + g - ext * tan - uOff;
     return { p, li, knee, H, g, ext, type, pitch, tan, thick, uOff, base, h1, tL, tU, z0: N.levelZ(p, li), slab: L.slab || 0, rects: rectsOf(polys, ext), geom: N.levelGeom(p, li), rg: undefined };
   }
