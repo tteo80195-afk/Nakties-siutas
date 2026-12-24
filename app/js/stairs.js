@@ -353,7 +353,12 @@
       if (dMin < d) lens.push(Math.round((d + dMin) / 10) * 5, dMin);
     }
     let best = null, dUsed = d;
-    for (const L of lens) { const r = search(L); if (r && (!best || r.bad < best.bad)) { best = r; dUsed = L; } if (best && !best.bad) break; }
+    // Aruodas (laiptai ±10 cm): pirmiausia – bet kuris leistinas ilgis (ilgiausias), kuriam laiptai telpa ten, kur spustelėta (≤ 10 cm);
+    // tik jei nė vienas netelpa – kaip anksčiau (patogiausias ilgis, artimiausia laisva vieta)
+    const res0 = lens.map((L) => ({ L, r: search(L) }));
+    const near = res0.find((q) => q.r && !q.r.bad && Math.hypot(q.r.x - pt[0], q.r.y - pt[1]) <= 10);
+    if (near) { best = near.r; dUsed = near.L; }
+    else for (const q of res0) { const r = q.r; if (r && (!best || r.bad < best.bad)) { best = r; dUsed = q.L; } if (best && !best.bad) break; }
     d = dUsed;
     // Aruodas (01 split-level: laiptai pro sienos angą tarp lygių): artimiausia laisva vieta toliau nei 1 m – laiptai paliekami ten, kur spustelėta
     // (su perspėjimu „kerta sieną“), o ne nunešami už kelių metrų
