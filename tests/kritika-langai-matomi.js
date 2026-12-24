@@ -10,7 +10,7 @@ const PROBE = () => {
   const up1 = (o, f) => { for (let q = o; q; q = q.parent) { const r = f(q.userData || {}); if (r) return r; } return null; };
   const oid = (o) => up1(o, (u) => u.pick && u.pick.kind === 'opening' && u.pick.id), objs = [], grp = {};
   v.root.traverse((o) => { if (o.userData && o.userData.pick && o.userData.pick.kind === 'opening') grp[o.userData.pick.id] = grp[o.userData.pick.id] || o; if (o.isMesh && vis(o) && !up1(o, (u) => /furniture|landscape|ground|prep|mep/.test(u.stage || '') || (u.pick && u.pick.kind === 'item'))) objs.push(o); });
-  const cast = (o, d, far) => { rc.set(new T.Vector3(...o), new T.Vector3(...d)); rc.near = 0; rc.far = far; const h = rc.intersectObjects(objs, false).find((q) => q.face); return h ? { d: h.distance, id: oid(h.object), u: h.object.userData } : null; };
+  const cast = (o, d, far) => { rc.set(new T.Vector3(...o), new T.Vector3(...d)); rc.near = 0; rc.far = far; const h = rc.intersectObjects(objs, false).find((q) => { if (!q.face) return false; const m = Array.isArray(q.object.material) ? q.object.material[(q.face && q.face.materialIndex) || 0] : q.object.material; return !(m && ((m.transparent && m.opacity < 0.6) || (m.transmission || 0) > 0.3)); }); /* NAUJI NAMAI: skaidrus paviršius (stiklinis turėklas, stiklas) – ne kliūtis */ return h ? { d: h.distance, id: oid(h.object), u: h.object.userData } : null; };
   const inR = (q, l) => p.rooms.some((r) => r.level === l && !(N.isOutdoor && N.isOutdoor(r)) && G.inPoly(q, r.pts));
   const out = [];
   for (const o of p.openings) {
