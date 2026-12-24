@@ -1,0 +1,982 @@
+{
+ "format": "aruodas-namas/1",
+ "id": "dvaras-01",
+ "name": "Dvaras 24x12, portikas, mansarda, oficinos",
+ "type": "test",
+ "hard": [],
+ "levels": [
+  {
+   "idx": 0,
+   "height": 380,
+   "slab": 40
+  },
+  {
+   "idx": 1,
+   "height": 280,
+   "slab": 30
+  }
+ ],
+ "rooms": [
+  {
+   "level": 0,
+   "type": "living",
+   "name": "0A P",
+   "pts": [
+    [
+     0,
+     600
+    ],
+    [
+     600,
+     600
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     0,
+     1200
+    ]
+   ]
+  },
+  {
+   "level": 0,
+   "type": "kitchen",
+   "name": "0A S",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     600,
+     0
+    ],
+    [
+     600,
+     600
+    ],
+    [
+     0,
+     600
+    ]
+   ]
+  },
+  {
+   "level": 0,
+   "type": "office",
+   "name": "0B P",
+   "pts": [
+    [
+     600,
+     600
+    ],
+    [
+     900,
+     600
+    ],
+    [
+     900,
+     1200
+    ],
+    [
+     600,
+     1200
+    ]
+   ]
+  },
+  {
+   "level": 0,
+   "type": "bath",
+   "name": "0B S",
+   "pts": [
+    [
+     600,
+     0
+    ],
+    [
+     900,
+     0
+    ],
+    [
+     900,
+     600
+    ],
+    [
+     600,
+     600
+    ]
+   ]
+  },
+  {
+   "level": 0,
+   "type": "hall",
+   "name": "0C P",
+   "pts": [
+    [
+     900,
+     600
+    ],
+    [
+     1500,
+     600
+    ],
+    [
+     1500,
+     1200
+    ],
+    [
+     900,
+     1200
+    ]
+   ]
+  },
+  {
+   "level": 0,
+   "type": "living",
+   "name": "0C S",
+   "pts": [
+    [
+     900,
+     0
+    ],
+    [
+     1500,
+     0
+    ],
+    [
+     1500,
+     600
+    ],
+    [
+     900,
+     600
+    ]
+   ]
+  },
+  {
+   "level": 0,
+   "type": "office",
+   "name": "0D P",
+   "pts": [
+    [
+     1500,
+     600
+    ],
+    [
+     1800,
+     600
+    ],
+    [
+     1800,
+     1200
+    ],
+    [
+     1500,
+     1200
+    ]
+   ]
+  },
+  {
+   "level": 0,
+   "type": "wc",
+   "name": "0D S",
+   "pts": [
+    [
+     1500,
+     0
+    ],
+    [
+     1800,
+     0
+    ],
+    [
+     1800,
+     600
+    ],
+    [
+     1500,
+     600
+    ]
+   ]
+  },
+  {
+   "level": 0,
+   "type": "dining",
+   "name": "0E P",
+   "pts": [
+    [
+     1800,
+     600
+    ],
+    [
+     2400,
+     600
+    ],
+    [
+     2400,
+     1200
+    ],
+    [
+     1800,
+     1200
+    ]
+   ]
+  },
+  {
+   "level": 0,
+   "type": "bedroom",
+   "name": "0E S",
+   "pts": [
+    [
+     1800,
+     0
+    ],
+    [
+     2400,
+     0
+    ],
+    [
+     2400,
+     600
+    ],
+    [
+     1800,
+     600
+    ]
+   ]
+  },
+  {
+   "level": 1,
+   "type": "bedroom",
+   "name": "1A P",
+   "pts": [
+    [
+     0,
+     600
+    ],
+    [
+     600,
+     600
+    ],
+    [
+     600,
+     1200
+    ],
+    [
+     0,
+     1200
+    ]
+   ]
+  },
+  {
+   "level": 1,
+   "type": "bedroom",
+   "name": "1A S",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     600,
+     0
+    ],
+    [
+     600,
+     600
+    ],
+    [
+     0,
+     600
+    ]
+   ]
+  },
+  {
+   "level": 1,
+   "type": "bedroom",
+   "name": "1B P",
+   "pts": [
+    [
+     600,
+     600
+    ],
+    [
+     900,
+     600
+    ],
+    [
+     900,
+     1200
+    ],
+    [
+     600,
+     1200
+    ]
+   ]
+  },
+  {
+   "level": 1,
+   "type": "bath",
+   "name": "1B S",
+   "pts": [
+    [
+     600,
+     0
+    ],
+    [
+     900,
+     0
+    ],
+    [
+     900,
+     600
+    ],
+    [
+     600,
+     600
+    ]
+   ]
+  },
+  {
+   "level": 1,
+   "type": "corridor",
+   "name": "1C P",
+   "pts": [
+    [
+     900,
+     600
+    ],
+    [
+     1500,
+     600
+    ],
+    [
+     1500,
+     1200
+    ],
+    [
+     900,
+     1200
+    ]
+   ]
+  },
+  {
+   "level": 1,
+   "type": "room",
+   "name": "1C S",
+   "pts": [
+    [
+     900,
+     0
+    ],
+    [
+     1500,
+     0
+    ],
+    [
+     1500,
+     600
+    ],
+    [
+     900,
+     600
+    ]
+   ]
+  },
+  {
+   "level": 1,
+   "type": "bedroom",
+   "name": "1D P",
+   "pts": [
+    [
+     1500,
+     600
+    ],
+    [
+     1800,
+     600
+    ],
+    [
+     1800,
+     1200
+    ],
+    [
+     1500,
+     1200
+    ]
+   ]
+  },
+  {
+   "level": 1,
+   "type": "bath",
+   "name": "1D S",
+   "pts": [
+    [
+     1500,
+     0
+    ],
+    [
+     1800,
+     0
+    ],
+    [
+     1800,
+     600
+    ],
+    [
+     1500,
+     600
+    ]
+   ]
+  },
+  {
+   "level": 1,
+   "type": "bedroom",
+   "name": "1E P",
+   "pts": [
+    [
+     1800,
+     600
+    ],
+    [
+     2400,
+     600
+    ],
+    [
+     2400,
+     1200
+    ],
+    [
+     1800,
+     1200
+    ]
+   ]
+  },
+  {
+   "level": 1,
+   "type": "bedroom",
+   "name": "1E S",
+   "pts": [
+    [
+     1800,
+     0
+    ],
+    [
+     2400,
+     0
+    ],
+    [
+     2400,
+     600
+    ],
+    [
+     1800,
+     600
+    ]
+   ]
+  },
+  {
+   "level": 0,
+   "type": "storage",
+   "name": "Oficina V",
+   "pts": [
+    [
+     -700,
+     300
+    ],
+    [
+     0,
+     300
+    ],
+    [
+     0,
+     900
+    ],
+    [
+     -700,
+     900
+    ]
+   ]
+  },
+  {
+   "level": 0,
+   "type": "garage",
+   "name": "Oficina R",
+   "pts": [
+    [
+     2400,
+     300
+    ],
+    [
+     3100,
+     300
+    ],
+    [
+     3100,
+     900
+    ],
+    [
+     2400,
+     900
+    ]
+   ]
+  }
+ ],
+ "openings": [
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 150,
+   "y": 1200,
+   "w": 120,
+   "h": 220,
+   "sill": 80
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 150,
+   "y": 0,
+   "w": 120,
+   "h": 220,
+   "sill": 80
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 450,
+   "y": 1200,
+   "w": 120,
+   "h": 220,
+   "sill": 80
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 450,
+   "y": 0,
+   "w": 120,
+   "h": 220,
+   "sill": 80
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 750,
+   "y": 1200,
+   "w": 120,
+   "h": 220,
+   "sill": 80
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 750,
+   "y": 0,
+   "w": 120,
+   "h": 220,
+   "sill": 80
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 1650,
+   "y": 1200,
+   "w": 120,
+   "h": 220,
+   "sill": 80
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 1650,
+   "y": 0,
+   "w": 120,
+   "h": 220,
+   "sill": 80
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 1950,
+   "y": 1200,
+   "w": 120,
+   "h": 220,
+   "sill": 80
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 1950,
+   "y": 0,
+   "w": 120,
+   "h": 220,
+   "sill": 80
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 2250,
+   "y": 1200,
+   "w": 120,
+   "h": 220,
+   "sill": 80
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 2250,
+   "y": 0,
+   "w": 120,
+   "h": 220,
+   "sill": 80
+  },
+  {
+   "level": 0,
+   "kind": "door",
+   "type": "ext-classic",
+   "x": 1200,
+   "y": 1200,
+   "w": 160,
+   "h": 240,
+   "sill": 0
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 1000,
+   "y": 1200,
+   "w": 100,
+   "h": 220,
+   "sill": 80
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 1400,
+   "y": 1200,
+   "w": 100,
+   "h": 220,
+   "sill": 80
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 1200,
+   "y": 0,
+   "w": 240,
+   "h": 250,
+   "sill": 0
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": -700,
+   "y": 600,
+   "w": 120,
+   "h": 150,
+   "sill": 85
+  },
+  {
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 3100,
+   "y": 600,
+   "w": 120,
+   "h": 150,
+   "sill": 85
+  },
+  {
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 600,
+   "y": 900,
+   "w": 100,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 600,
+   "y": 300,
+   "w": 100,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 900,
+   "y": 900,
+   "w": 100,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 900,
+   "y": 300,
+   "w": 100,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1500,
+   "y": 900,
+   "w": 100,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1500,
+   "y": 300,
+   "w": 100,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1800,
+   "y": 900,
+   "w": 100,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1800,
+   "y": 300,
+   "w": 100,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1200,
+   "y": 600,
+   "w": 160,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 0,
+   "y": 750,
+   "w": 90,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 2400,
+   "y": 750,
+   "w": 90,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 600,
+   "y": 900,
+   "w": 90,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 600,
+   "y": 300,
+   "w": 90,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 900,
+   "y": 900,
+   "w": 90,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 900,
+   "y": 300,
+   "w": 90,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1500,
+   "y": 900,
+   "w": 90,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1500,
+   "y": 300,
+   "w": 90,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1800,
+   "y": 900,
+   "w": 90,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1800,
+   "y": 300,
+   "w": 90,
+   "h": 210,
+   "sill": 0
+  },
+  {
+   "level": 1,
+   "kind": "window",
+   "style": "double",
+   "x": 1200,
+   "y": 1200,
+   "w": 160,
+   "h": 150,
+   "sill": 85
+  },
+  {
+   "level": 1,
+   "kind": "window",
+   "style": "double",
+   "x": 1200,
+   "y": 0,
+   "w": 160,
+   "h": 150,
+   "sill": 85
+  },
+  {
+   "level": 1,
+   "kind": "window",
+   "style": "double",
+   "x": 0,
+   "y": 300,
+   "w": 120,
+   "h": 150,
+   "sill": 85
+  },
+  {
+   "level": 1,
+   "kind": "window",
+   "style": "double",
+   "x": 2400,
+   "y": 300,
+   "w": 120,
+   "h": 150,
+   "sill": 85
+  }
+ ],
+ "stairs": [
+  {
+   "level": 0,
+   "cat": "stairs-u",
+   "x": 1200,
+   "y": 850,
+   "rot": 0
+  }
+ ],
+ "roof": {
+  "type": "mansard",
+  "pitch": 70,
+  "overhang": 50,
+  "ridge": "x"
+ },
+ "roofs": [
+  {
+   "rooms": [
+    "Oficina V"
+   ],
+   "type": "hip",
+   "pitch": 30
+  },
+  {
+   "rooms": [
+    "Oficina R"
+   ],
+   "type": "hip",
+   "pitch": 30
+  }
+ ],
+ "features": [
+  {
+   "kind": "porch",
+   "columns": 6,
+   "w": 900,
+   "depth": 300
+  }
+ ],
+ "site": {
+  "w": 6000,
+  "d": 6000
+ }
+}
