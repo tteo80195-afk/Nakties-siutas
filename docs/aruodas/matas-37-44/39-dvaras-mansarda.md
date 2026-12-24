@@ -1,6 +1,6 @@
 # Aruodo kopija – matuoklis (KOKYBĖ)
 
-commit 5ed6a211 · 2026-12-24 13:33 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
+commit 39a6f8b8 · 2026-12-24 14:02 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
 
 Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.
 
@@ -98,7 +98,3 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ❌ porch (porch) 500 cm – S pusė – 6 pasp. – pusė S, vieta ±20 cm, plotis 360 / 500 cm
 - ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): mansard-slopes, symmetry
 
-
-## Nukritę namai (taisyklė: nė vieno namo % nekrenta)
-
-- 39-dvaras-mansarda 95.6 → 91.5 %

@@ -1,6 +1,6 @@
 # Aruodo kopija – matuoklis (KOKYBĖ)
 
-commit 05daf6d0 · 2026-12-24 13:43 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
+commit 39a6f8b8 · 2026-12-24 14:08 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
 
 Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.
 
@@ -63,7 +63,3 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ Stoglangis 78×118 ties (550; 550) – 5 pasp. – vieta ±0 cm, sky-78x118, plotis 78 / 78
 - ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): gable-glazing, roof-to-wall-cladding
 
-
-## Nukritę namai (taisyklė: nė vieno namo % nekrenta)
-
-- 43-du-barnhouse 100.0 → 98.3 %

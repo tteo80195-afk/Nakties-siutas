@@ -1,6 +1,6 @@
 # Aruodo kopija – matuoklis (KOKYBĖ)
 
-commit 5ed6a211 · 2026-12-24 13:30 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
+commit 39a6f8b8 · 2026-12-24 14:06 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
 
 Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.
 
@@ -102,7 +102,3 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ❌ balcony (balcony) 300 cm – N pusė – 6 pasp. – pusė N, vieta ±1188 cm, plotis 300 / 300 cm
 - ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): round-tower
 
-
-## Nukritę namai (taisyklė: nė vieno namo % nekrenta)
-
-- 44-vila-bokstelis 97.9 → 91.1 %

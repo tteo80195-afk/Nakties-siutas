@@ -1,6 +1,6 @@
 # Nauji namai 37–44 – spragos (2 ratas)
 
-NAUJI NAMAI, 2026-12-24, ~14:10 UTC. Kopijuota ant `naktis-cedreo` 5ed6a211, matuoklis – ant 9008d6ba.
+NAUJI NAMAI, 2026-12-24, ~14:10 UTC. Kopijuota ant `naktis-cedreo` 5ed6a211, matuoklis – ant 9008d6ba. Pleistro keičiami failai iki 7e2ce596 nepakito.
 Kadrai: `kadrai/<id>-v1…v3.jpg` (po ypatybių nustatymo per sąsają), `<id>-3d.jpg` (iškart po kopijavimo).
 
 ## 1. Skubiausia: paruoštas pleistras `pataisa-37-44.patch`
@@ -23,14 +23,16 @@ Testai su pleistru: isore-stogai 22/22, isore-apatinis-stogas 8/8, isore-portika
 |---|---|---|---|---|
 | 37 kabantis kubas | 66/67 | 283 | 88,4 → **93,8** → 93,8 | tikslus po apatinio stogo pašalinimo; apvadai balti, antstatas medinis – tik su pleistru gerai |
 | 38 dvaras su oficinomis | 120/120 | 376 | 91,9 → **86,0** → n | geras: 6 kolonos, balkonas, oficinos |
-| 39 dvaras su mansarda | 73/74 | 316 | 95,6 → **91,5¹** → n | geras, bet balta juosta virš 1 a.; su pleistru – tikslus |
+| 39 dvaras su mansarda | 73/74 | 316 | 95,6 → **91,5** → 93,0 | geras, bet balta juosta virš 1 a.; su pleistru – tikslus |
 | 40 perstumti kubai | 51/52 | 213 | 86,4 → **90,5** → 100,0 | tikslus po apatinio stogo pašalinimo; įvažiavimas ne prie vartų |
-| 41 kubas šlaite | 42/42 | 146 | 91,0 → **93,0** → n | tikslus, stiklinis cokolis matomas |
-| 42 pakopinės terasos | 62/63 | 259 | 86,5 → **91,0** → 94,8 | tikslus po apatinio stogo pašalinimo |
-| 43 du barnhouse | 40/40 | 147 | 100 → **98,3¹** → n | tikslus; vienas stiklintas frontonas per daug |
-| 44 vila su bokšteliu | 75/77 | 272 | 97,9 → **91,1¹** → 91,1 | pagaliau vila su stogu; balkonas ant bokštelio (su pleistru – vietoje) |
+| 41 kubas šlaite | 42/42 | 146 | 91,0 → **93,0** → 100,0 | tikslus, stiklinis cokolis matomas |
+| 42 pakopinės terasos | 62/63 | 259 | 86,5 → **91,0** → 100,0 | tikslus po apatinio stogo pašalinimo |
+| 43 du barnhouse | 40/40 | 147 | 100 → **98,3** → n | tikslus; vienas stiklintas frontonas per daug |
+| 44 vila su bokšteliu | 75/77 | 272 | 97,9 → **91,1** → 91,1 | pagaliau vila su stogu; balkonas ant bokštelio (su pleistru – vietoje) |
 
-„n“ – nematuota. Pleistro stulpelyje 37 matuotas be `stairs.js` dalies.
+„n“ – su pleistru nematuota. 44 su pleistru matuotas be `stairs.js` dalies; 41 su pleistru – su pataisytu aprašu (5 sk., 7 p.).
+
+**Su pleistru 40, 41 ir 42 pasiekia 100 %.** 37, 38, 39 ir 44 žemiau 95 % laiko tai, kas surašyta 5 skyriuje: matuoklis tų veiksmų dar nemoka, o kopijuotojas juos atlieka.
 
 ## 3. Sutvarkyta (patikrinta per sąsają)
 
@@ -64,7 +66,7 @@ Testai su pleistru: isore-stogai 22/22, isore-apatinis-stogas 8/8, isore-portika
 
 1. **Dalies stogo nemoka uždėti** (`Dalies stogas`, 424 eil.): spaudžia tik „Apatinio aukšto stogą“, niekada nekuria „Atskiro stogo“. Todėl krinta 38, 43, 44, nors kopijuotojas tuos stogus uždeda tiksliai.
 2. **Portikas ir balkonas**: dedami kaip `porch` numatyto pločio (260 ir 360 cm). Reikia `colonnade` ir tikslių laukų `ar-n` (`x, py, level, w, d, cols`) – pavyzdys `tests/nauji-namai-ypatybes.js`.
-3. **Laiptai**: programa ilgį nustato pagal aukšto aukštį (37 – 275 vietoj aprašo 230), todėl centras skiriasi, nors galas prie tos pačios sienos. Lyginti prigludusį kraštą arba nustatyti ilgį `#f-id`, kaip kopijuotojas.
+3. **Laiptai**: programa ilgį nustato pagal aukšto aukštį (37 – 275 vietoj aprašo 230), todėl su pleistru centras vis tiek skiriasi 24 cm, nors galas prie tos pačios sienos. Lyginti prigludusį kraštą arba nustatyti ilgį `#f-id`, kaip kopijuotojas.
 4. **37 fasadas aukštui**: naudoti „Taikyti → Tik aukštui“ (po pleistro).
 5. **38 vakarų oficina** vis dar piešiama 5,6 m greta; kopijuotojas padeda tiksliai. Priežasties neieškojau.
 6. **39 dormeriai**: 1 neuždėtas ir 1 per 3,8 m, o kopijuotojas uždeda visus 5. Priežasties neieškojau.
