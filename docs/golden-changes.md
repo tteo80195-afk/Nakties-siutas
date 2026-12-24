@@ -908,3 +908,8 @@ K (2026-12-23, papildymas): PAR-11 galutinis valymas perkeltas į etapą „paru
 
 
 Papildymas (2026-12-24, SV – kaina Paprasta ↔ Statybininkams): kiemo detalių sąmata nebepriklauso nuo 3D (anksčiau takų šviestuvai, bortai, vejos kraštai, vazonai priklausė nuo išmatuoto 3D `p._detailStats` – kaina keitėsi perjungus versiją). Dabar – deterministiniai kiekiai iš geometrijos (`core/site.js detStats`, ±~25 % nuo 3D); auksiniai vaizdai gauna LAP-01 / DNG-05 / DET-BOR-01 / DET-VAZ-01 / DNG-04 eilutes (+~2–3 tūkst. € šablonui).
+## K: virtuvės priešsienis šablonuose + plieninių sijų aptaisymas (2026-12-23/24)
+
+K sprendimas (KRITIKAS Nr. 6, S47; APDAILA S36): šablonų virtuvės (kit-base / kit-base-low) dabar turi priešsienį NAM-PRI-01 (spintelių eilės ilgis × 0,6 m; tos sienos dalies dažai atimami) –
+visi 29 šablonai +0,04–0,07 %. Plieninių sijų aptaisymas LUB-10 (GK + dažai) įskaičiuojamas, kai projekte yra plieninė sija (šablonuose sijų nėra – pokyčio nėra).
+
