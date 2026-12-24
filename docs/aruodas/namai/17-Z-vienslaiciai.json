@@ -786,14 +786,7 @@
  "erkeriai": [],
  "balkonai": [],
  "neimanoma": [],
- "neimanoma_kita": [
-  {
-   "kas": "ceil-height Svetainė: lubos aukštesnės už aukštą (270) – „Tuštumos“ kambarys viršuje nesukurtas"
-  },
-  {
-   "kas": "ceil-height Virtuvė: lubos aukštesnės už aukštą (270) – „Tuštumos“ kambarys viršuje nesukurtas"
-  }
- ],
+ "neimanoma_kita": [],
  "count": {
   "levels": 1,
   "rooms": 10,

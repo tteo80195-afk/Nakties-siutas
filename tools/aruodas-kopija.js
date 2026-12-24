@@ -528,6 +528,26 @@ async function copyHouse(b, spec) {
       } catch (e) { item('thick-walls', 'ext', 'neimanoma', { want: spec.wallExt + ' cm', why: e.message.slice(0, 160) }); }
     }
 
+    // ---- kraigo kryptis PO atskirų stogų (KRITIKA K30): pagrindinio stogo kontūras pasikeičia, kai dalis patalpų gauna atskirą stogą –
+    // anksčiau kryptį nustatydavau prieš tai, ir „skersai“ visam L kontūrui tapdavo 13 m pločio frontonu likusiam sparnui (namas 02) ----
+    if (spec.roof && spec.roof.ridge && !/^(flat|terrace|shed)$/.test(spec.roof.type) && (spec.roofs || []).length) {
+      try {
+        const axis = () => st(() => { try { const mr = N.RoofGeo.model(N.App.p).roofs.find((x) => x.id === 'main'), rd = mr.lines.ridge.slice().sort((u, v) => Math.hypot(v.b[0] - v.a[0], v.b[1] - v.a[1]) - Math.hypot(u.b[0] - u.a[0], u.b[1] - u.a[1]))[0]; if (Math.hypot(rd.b[0] - rd.a[0], rd.b[1] - rd.a[1]) < 100) return null; return Math.abs(rd.b[0] - rd.a[0]) >= Math.abs(rd.b[1] - rd.a[1]) ? 'x' : 'y'; } catch (e) { return null; } });
+        let ax = await axis(); const ri = H.items.find((x) => x.kind === 'roof' && x.id === 'main');
+        if (ax && ax !== spec.roof.ridge) {
+          if ((await st(() => document.body.dataset.zone)) !== 'out') await click('[data-step="out"]', 'Zona: Išorė', { wait: 1200, optional: true });
+          await click('[data-extab="roof"]', 'Skirtukas: Stogas', { optional: true, wait: 500 });
+          for (const opt of ['along', 'across', 'auto']) {
+            const q = `[data-act="ridge-dir"][data-id="${opt}"]`;
+            if (!(await vis(q)) && !(await roofPanel(q))) break;
+            await click(q, 'Kraigo kryptis (po atskirų stogų): ' + opt, { wait: 800 });
+            ax = await axis(); if (ax === spec.roof.ridge) break;
+          }
+        }
+        if (ri) { const want = spec.roof.ridge; if (ax && ax !== want) { ri.status = 'netikslu'; ri.got = String(ri.got).replace(/ kraigas .*$/, ' kraigas kitas (po atskirų stogų)'); ri.why = 'pagrindinio stogo kraigas po atskirų stogų pridėjimo – ne ta kryptimi; valdikliais „išilgai / skersai / automatiškai“ nepataisyta'; } else if (ax === want) ri.ridgeAfterParts = ax; }
+      } catch (e) { H.errors.push('kraigo krypties po atskirų stogų patikrinti nepavyko: ' + e.message.slice(0, 100)); }
+    }
+
     // ---- ypatybės (išorės architektūra, stogo langai, bendra siena) ----
     const SIDE = { north: 'N', south: 'S', west: 'W', east: 'E' }, ARCH = { bay: 'bay', balcony: 'balcony', 'french-balcony': 'juliet', porch: 'porch', carport: 'carport', 'veranda-glazed': 'conservatory', conservatory: 'conservatory', 'corner-window': 'cornerwin', pergola: 'pergola' };
     const top = Math.max(...spec.levels.map((l) => l.idx));

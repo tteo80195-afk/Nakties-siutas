@@ -14,14 +14,14 @@
   "8. Lubų aukštis, cm = 300",
   "9. Įrankis: room",
   "10. Kambarys „Loftas“ tempiant",
-  "11. Kambarys „Vonios sala“ tempiant",
-  "12. Tipas skydelyje: bath",
-  "13. Kambarys „Garažas“ tempiant",
-  "14. Tipas skydelyje: garage",
-  "15. Kambarys „Pirtis (atskiras pastatas)“ tempiant",
-  "16. Tipas skydelyje: sauna",
-  "17. Kambarys „Priešpirtis“ tempiant",
-  "18. Tipas skydelyje: room",
+  "11. Tipas skydelyje: kitchen",
+  "12. Kambarys „Vonios sala“ tempiant",
+  "13. Tipas skydelyje: bath",
+  "14. Kambarys „Garažas“ tempiant",
+  "15. Tipas skydelyje: garage",
+  "16. Kambarys „Pirtis (atskiras pastatas)“ tempiant",
+  "17. Tipas skydelyje: sauna",
+  "18. Kambarys „Priešpirtis“ tempiant",
   "19. + aukštas (2 a.)",
   "20. Dialogas: Pradėti tuščią",
   "21. Esc (nieko nepažymėta – aukšto skydelis)",
@@ -152,7 +152,7 @@
    "name": "Vonios sala",
    "devCm": 0,
    "typeOk": true,
-   "note": "„WC“ uždėtas ant „Svetainė“ – kambariai negali persidengti. „Pataisyti“ perstums jį šalia. (ir dar 1)Pataisyti"
+   "note": "„WC“ uždėtas ant „Virtuvė“ – kambariai negali persidengti. „Pataisyti“ perstums jį šalia. (ir dar 1)Pataisyti"
   },
   {
    "kind": "room",
@@ -605,26 +605,26 @@
    }
   ],
   "apsaugos": [
-   "„Svetainė“ atskirtas nuo namo – nesiliečia su kitais kambariais.",
-   "„Vonia“ uždėtas ant „Svetainė“ – kambariai negali persidengti. „Pataisyti“ perstums jį šalia.",
+   "„Virtuvė“ atskirtas nuo namo – nesiliečia su kitais kambariais.",
+   "„Vonia“ uždėtas ant „Virtuvė“ – kambariai negali persidengti. „Pataisyti“ perstums jį šalia.",
    "„Vonia“ atskirtas nuo namo – nesiliečia su kitais kambariais.",
    "„Garažas“ atskirtas nuo namo – nesiliečia su kitais kambariais.",
    "„Kabinetas“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m)."
   ]
  },
  "idMap": {
-  "r1": "r680xqkc",
-  "r2": "r3j5blhe",
-  "r3": "r1jh25ic",
-  "r4": "r5uad9sd",
-  "r5": "rmgja6r8",
-  "r6": "rl4foj26",
-  "r7": "r5kqavfw",
-  "r8": "rzq421ov",
-  "r9": "r1x5ii6p"
+  "r1": "rsfunqrz",
+  "r2": "rfttfvea",
+  "r3": "r59f9zfj",
+  "r4": "rnfco2it",
+  "r5": "r6jd8gqe",
+  "r6": "rujh78ry",
+  "r7": "r7vzupyz",
+  "r8": "rnv5oraq",
+  "r9": "rl0votps"
  },
  "projectBytes": 18040,
- "sec": 170,
+ "sec": 196,
  "app": "1846682b",
- "at": "2026-12-23T23:03Z"
+ "at": "2026-12-23T23:59Z"
 }
