@@ -488,3 +488,14 @@ main.swap:not(.walk) .ek-wx{display:none}
 body.v-simple #svg g.t34 text,body.v-simple #svg g.t34 line[stroke="#7a2e8e"]{display:none}
 /* KRITIKA S38: telefone Sąmata / Statyba / Dokumentai – viena antraštė: lapo galvutė (#mshead, ✕ uždaro ir stalčių) – stalčiaus juosta #dbar nerodoma (~60 px) */
 @media(max-width:700px){body[data-ms][data-drawer] #dbar{display:none!important}}
+
+/* ---------- 20) Kelios angos ir kartojimas (ekranas-angos.js) ---------- */
+.ek-angos{display:flex;flex-direction:column;gap:8px}
+.ek-angos .row{display:flex;gap:6px;flex-wrap:wrap}
+.ek-angos.on{border:1px solid rgba(35,64,255,.35);border-radius:10px;padding:8px;background:rgba(35,64,255,.04)}
+.ek-rep{margin:0 0 8px}
+.ek-rep.on{border:1px solid rgba(35,64,255,.35);border-radius:10px;padding:8px;background:rgba(35,64,255,.05)}
+.ek-rep.on h2{margin:0 0 4px}
+.ek-rep .btn{width:100%}
+/* Architektūra – pridėto elemento tikslūs matmenys */
+.ek-adim{padding:6px 8px 10px;border-left:3px solid rgba(35,64,255,.35);margin:-2px 0 8px}

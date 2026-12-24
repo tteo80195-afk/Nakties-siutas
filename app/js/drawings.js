@@ -364,6 +364,7 @@
       if (!lo.length || !up.length) continue;
       for (const r of N.coverRects(lo, up)) pushEx(L, r);
     }
+    (DR.faceHooks || []).forEach((h) => { try { h(p, F); } catch (e) { console.error('fasado papildinys', e); } }); // EKRANAS (KRITIKA 1330 #7): priestatai fasade (ekranas-arch.js)
     return { faces: F, slabs, levels, top };
   }
 
@@ -2821,6 +2822,8 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
   }
   /** Plano lapo papildiniai (r, p, li, S) => void – primityvai į r.out (SVG, PDF ir DXF); pvz., GRK-15 remonto būsenos (renovacija.js). */
   DR.planHooks = DR.planHooks || [];
+  /** Fasado paviršių papildiniai (p, F) => void – papildomi 3D paviršiai { P: [[x, y, z]…], n: [nx, ny, 0], kind, f, st, L } (fasadai, pjūviai). */
+  DR.faceHooks = DR.faceHooks || [];
   /** Pjūvio lapo papildiniai (r, p, sec, S, o) => void; o.hi – programos peržiūra (paryškinimai ne PDF). */
   DR.sectHooks = DR.sectHooks || [];
   /** Pamatų plano papildiniai (r, p, S, o) => void. */
