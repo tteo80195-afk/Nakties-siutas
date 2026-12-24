@@ -130,6 +130,9 @@
     try {
       const ground = N.groundLevels ? N.groundLevels(p) : [0];
       const g0 = N.levelGeom(p, ground.length ? ground[0] : 0);
+      // naujas namas 40: įvažiavimas – prie garažo vartų (ar pravažiavimo), ne prie pirmų lauko durų (svetainės)
+      const gd = g0.openings.find((at) => at.wall && at.o.kind === 'door' && ((N.DOOR_TYPES[at.o.cat || at.o.type] || {}).style === 'garage' || at.o.type === 'garage'));
+      if (gd) return [gd.o.x, gd.o.y];
       const ed = g0.openings.find((at) => at.wall && at.o.kind === 'door' && N.DOOR_TYPES[at.o.cat] && N.DOOR_TYPES[at.o.cat].ext);
       if (ed) return [ed.o.x, ed.o.y];
     } catch (e) { /* be namo */ }
