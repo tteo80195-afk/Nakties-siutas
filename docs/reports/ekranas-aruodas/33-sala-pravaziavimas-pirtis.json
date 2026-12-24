@@ -1,0 +1,581 @@
+{
+ "id": "33-sala-pravaziavimas-pirtis",
+ "name": "Loftas su vonios „sala“ viduryje, pravažiavimas po antru aukštu (4 m tarpas be 1 a. kambario) ir atskiras pirties pastatas už 6 m",
+ "type": "kambarys kambaryje, pravažiavimas, atskiras pastatas",
+ "clicks": 101,
+ "log": [
+  "1. Pradžia: Tuščias lapas",
+  "2. Apkeisti 2D ir 3D (planas – didelis)",
+  "3. Zona: Aplinka (sklypo dydis)",
+  "4. Skirtukas: Sklypas",
+  "5. Sklypo ilgis, m = 25",
+  "6. Zona: Planas",
+  "7. Lubų aukštis, cm = 300",
+  "8. Įrankis: room",
+  "9. Kambarys „Loftas“ tempiant",
+  "10. Kambarys „Vonios sala“ tempiant",
+  "11. Tipas skydelyje: bath",
+  "12. Kambarys „Garažas“ tempiant",
+  "13. Tipas skydelyje: garage",
+  "14. Kambarys „Pirtis (atskiras pastatas)“ tempiant",
+  "15. Tipas skydelyje: sauna",
+  "16. Kambarys „Priešpirtis“ tempiant",
+  "17. Tipas skydelyje: room",
+  "18. + aukštas (2 a.)",
+  "19. Dialogas: Pradėti tuščią",
+  "20. Kambarys „Miegamasis“ tempiant",
+  "21. Tipas skydelyje: bedroom",
+  "22. Kambarys „Holas 2“ tempiant",
+  "23. Tipas skydelyje: hall",
+  "24. Kambarys „Kambarys virš pravažiavimo“ tempiant",
+  "25. Tipas skydelyje: office",
+  "26. Kambarys „Vaikų kambarys“ tempiant",
+  "27. Tipas skydelyje: kids",
+  "28. Esc (baigti braižyti)",
+  "29. Aukštas 0",
+  "30. Įrankis: window",
+  "31. Lango tipas (ruošinys): single",
+  "32. Savas dydis: 150×60/180 = 150×60/180",
+  "33. Langas o14 sienoje",
+  "34. Lango tipas skydelyje: band",
+  "35. Lango tipas (ruošinys): double",
+  "36. Savas dydis: 150×150/85 = 150×150/85",
+  "37. Langas o13 sienoje",
+  "38. Lango tipas (ruošinys): hst",
+  "39. Savas dydis: 300×230/0 = 300×230/0",
+  "40. Langas o11 sienoje",
+  "41. Lango tipas (ruošinys): single",
+  "42. Savas dydis: 60×60/150 = 60×60/150",
+  "43. Langas o15 sienoje",
+  "44. Savas dydis: 90×100/90 = 90×100/90",
+  "45. Langas o16 sienoje",
+  "46. Lango tipas (ruošinys): triple",
+  "47. Savas dydis: 240×150/85 = 240×150/85",
+  "48. Langas o12 sienoje",
+  "49. Įrankis: door",
+  "50. Durų tipas: ext-classic",
+  "51. Savas dydis: 80 = 80",
+  "52. Durys o5 sienoje",
+  "53. Durys o7 sienoje",
+  "54. Savas dydis: 90 = 90",
+  "55. Durys o3 sienoje",
+  "56. Savas dydis: 100 = 100",
+  "57. Durys o1 sienoje",
+  "58. Durų tipas: garage",
+  "59. Savas dydis: 250 = 250",
+  "60. Durys o4 sienoje",
+  "61. Durų tipas: int-flat",
+  "62. Savas dydis: 70 = 70",
+  "63. Durys o2 sienoje",
+  "64. Durys o6 sienoje",
+  "65. Aukštas 1",
+  "66. Įrankis: window",
+  "67. Neseniai: double 150×150/85",
+  "68. Langas o18 sienoje",
+  "69. Langas o19 sienoje",
+  "70. Langas o20 sienoje",
+  "71. Langas o21 sienoje",
+  "72. Langas o22 sienoje",
+  "73. Lango tipas (ruošinys): single",
+  "74. Savas dydis: 90×140/90 = 90×140/90",
+  "75. Langas o23 sienoje",
+  "76. Neseniai: triple 240×150/85",
+  "77. Langas o17 sienoje",
+  "78. Įrankis: door",
+  "79. Savas dydis: 80 = 80",
+  "80. Durys o8 sienoje",
+  "81. Durys o9 sienoje",
+  "82. Durys o10 sienoje",
+  "83. Esc",
+  "84. Aukštas 0",
+  "85. Įrankis: Laiptai",
+  "86. Laiptų tipas: stairs-u-winder",
+  "87. Padėti laiptus",
+  "88. Laiptų ilgis, cm = 230",
+  "89. Laiptų centras X; Y, cm = 490; -175",
+  "90. Esc",
+  "91. Zona: Išorė",
+  "92. Skirtukas: Stogas",
+  "93. Stogo tipas: flat",
+  "94. Pridėti atskirą stogą",
+  "95. Pažymėti patalpą dialoge",
+  "96. Pažymėti patalpą dialoge",
+  "97. Atskiro stogo tipas: gable",
+  "98. Sukurti atskirą stogą",
+  "99. Atskiro stogo nuolydis = 35",
+  "100. Atskiro stogo karnizas = 40",
+  "101. Zona: Planas"
+ ],
+ "items": [
+  {
+   "kind": "room",
+   "id": "r1",
+   "status": "ok",
+   "name": "Loftas",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r2",
+   "status": "ok",
+   "name": "Vonios sala",
+   "devCm": 0,
+   "typeOk": true,
+   "note": "„WC“ uždėtas ant „Svetainė“ – kambariai negali persidengti. „Pataisyti“ perstums jį šalia. (ir dar 1)Pataisyti"
+  },
+  {
+   "kind": "room",
+   "id": "r3",
+   "status": "ok",
+   "name": "Garažas",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r4",
+   "status": "ok",
+   "name": "Pirtis (atskiras pastatas)",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r5",
+   "status": "ok",
+   "name": "Priešpirtis",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r6",
+   "status": "ok",
+   "name": "Miegamasis",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r7",
+   "status": "ok",
+   "name": "Holas 2",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r8",
+   "status": "ok",
+   "name": "Kambarys virš pravažiavimo",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "room",
+   "id": "r9",
+   "status": "ok",
+   "name": "Vaikų kambarys",
+   "devCm": 0,
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o14",
+   "status": "ok",
+   "at": [
+    1800,
+    400
+   ],
+   "devCm": 0,
+   "want": "band 150×60/180",
+   "got": "band 150×60/180",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o13",
+   "status": "ok",
+   "at": [
+    900,
+    550
+   ],
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o11",
+   "status": "ok",
+   "at": [
+    0,
+    400
+   ],
+   "devCm": 0,
+   "want": "hst 300×230/0",
+   "got": "hst 300×230/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o15",
+   "status": "ok",
+   "at": [
+    0,
+    1550
+   ],
+   "devCm": 0,
+   "want": "single 60×60/150",
+   "got": "single 60×60/150",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o16",
+   "status": "ok",
+   "at": [
+    550,
+    1400
+   ],
+   "devCm": 0,
+   "want": "single 90×100/90",
+   "got": "single 90×100/90",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o12",
+   "status": "ok",
+   "at": [
+    250,
+    0
+   ],
+   "devCm": 0,
+   "want": "triple 240×150/85",
+   "got": "triple 240×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o5",
+   "status": "ok",
+   "at": [
+    200,
+    1700
+   ],
+   "devCm": 0,
+   "want": "ext-classic 80×210/0",
+   "got": "ext-classic 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o7",
+   "status": "ok",
+   "at": [
+    700,
+    1550
+   ],
+   "devCm": 0,
+   "want": "ext-classic 80×210/0",
+   "got": "ext-classic 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o3",
+   "status": "ok",
+   "at": [
+    1300,
+    400
+   ],
+   "devCm": 0,
+   "want": "ext-classic 90×210/0",
+   "got": "ext-classic 90×210/0",
+   "typeOk": true,
+   "note": "garažo šoninės durys į pravažiavimą"
+  },
+  {
+   "kind": "door",
+   "id": "o1",
+   "status": "ok",
+   "at": [
+    450,
+    800
+   ],
+   "devCm": 0,
+   "want": "ext-classic 100×210/0",
+   "got": "ext-classic 100×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o4",
+   "status": "ok",
+   "at": [
+    1550,
+    800
+   ],
+   "devCm": 0,
+   "want": "garage 250×210/0",
+   "got": "garage 250×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o2",
+   "status": "ok",
+   "at": [
+    450,
+    500
+   ],
+   "devCm": 0,
+   "want": "int-flat 70×210/0",
+   "got": "int-flat 70×210/0",
+   "typeOk": true,
+   "note": "į vonios salą"
+  },
+  {
+   "kind": "door",
+   "id": "o6",
+   "status": "ok",
+   "at": [
+    400,
+    1550
+   ],
+   "devCm": 0,
+   "want": "int-flat 70×210/0",
+   "got": "int-flat 70×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o18",
+   "status": "ok",
+   "at": [
+    0,
+    400
+   ],
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o19",
+   "status": "ok",
+   "at": [
+    1100,
+    0
+   ],
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o20",
+   "status": "ok",
+   "at": [
+    1100,
+    800
+   ],
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o21",
+   "status": "ok",
+   "at": [
+    1550,
+    0
+   ],
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o22",
+   "status": "ok",
+   "at": [
+    1800,
+    400
+   ],
+   "devCm": 0,
+   "want": "double 150×150/85",
+   "got": "double 150×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o23",
+   "status": "ok",
+   "at": [
+    750,
+    800
+   ],
+   "devCm": 0,
+   "want": "single 90×140/90",
+   "got": "single 90×140/90",
+   "typeOk": true
+  },
+  {
+   "kind": "window",
+   "id": "o17",
+   "status": "ok",
+   "at": [
+    300,
+    0
+   ],
+   "devCm": 0,
+   "want": "triple 240×150/85",
+   "got": "triple 240×150/85",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o8",
+   "status": "ok",
+   "at": [
+    600,
+    600
+   ],
+   "devCm": 0,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o9",
+   "status": "ok",
+   "at": [
+    900,
+    400
+   ],
+   "devCm": 0,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "door",
+   "id": "o10",
+   "status": "ok",
+   "at": [
+    1300,
+    400
+   ],
+   "devCm": 0,
+   "want": "int-flat 80×210/0",
+   "got": "int-flat 80×210/0",
+   "typeOk": true
+  },
+  {
+   "kind": "stairs",
+   "id": "s1",
+   "status": "ok",
+   "cat": "stairs-u-winder",
+   "got": "stairs-u-winder 200×230 rot 0",
+   "want": "200×230 rot 0",
+   "devCm": 0,
+   "rotOk": true
+  },
+  {
+   "kind": "roof",
+   "id": "main",
+   "status": "netikslu",
+   "want": "flat ° karnizas 0 kraigas -",
+   "got": "flat 35° karnizas 50 kraigas -"
+  },
+  {
+   "kind": "roof-part",
+   "id": "part1",
+   "status": "ok",
+   "want": "gable 35° ",
+   "got": "gable 35° −0",
+   "note": "atskiro pastato stogas"
+  },
+  {
+   "kind": "level",
+   "id": "L0",
+   "status": "ok",
+   "want": "300/30",
+   "got": "300/30"
+  },
+  {
+   "kind": "level",
+   "id": "L1",
+   "status": "ok",
+   "want": "270/30",
+   "got": "270/30"
+  }
+ ],
+ "errors": [],
+ "console": [],
+ "offset": [
+  -300,
+  -300
+ ],
+ "site": {
+  "x": -900,
+  "y": -700,
+  "w": 3000,
+  "d": 2500
+ },
+ "scale": 0.19869565217391305,
+ "project": {
+  "rooms": 9,
+  "openings": 23,
+  "items": 1,
+  "roofs": 1,
+  "roof": {
+   "type": "flat",
+   "pitch": 35,
+   "overhang": 50,
+   "exposed": "flat"
+  },
+  "roofParts": [
+   {
+    "type": "gable",
+    "pitch": 35,
+    "overhang": 40,
+    "rooms": [
+     "Pirtis a.0",
+     "Patalpa a.0"
+    ]
+   }
+  ],
+  "apsaugos": [
+   "„Svetainė“ atskirtas nuo namo – nesiliečia su kitais kambariais.",
+   "„Vonia“ uždėtas ant „Svetainė“ – kambariai negali persidengti. „Pataisyti“ perstums jį šalia.",
+   "„Vonia“ atskirtas nuo namo – nesiliečia su kitais kambariais.",
+   "„Garažas“ atskirtas nuo namo – nesiliečia su kitais kambariais.",
+   "„Kabinetas“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki 1,5 m)."
+  ]
+ },
+ "idMap": {
+  "r1": "rumfbydm",
+  "r2": "r4guihdn",
+  "r3": "rbrlqt99",
+  "r4": "rrjtt4lu",
+  "r5": "rn6edd88",
+  "r6": "r8actqvj",
+  "r7": "r820dslw",
+  "r8": "r9799321",
+  "r9": "rzna0d58"
+ },
+ "sec": 80,
+ "app": "aabbbf0d",
+ "at": "2026-12-24T00:16Z"
+}
