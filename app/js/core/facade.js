@@ -487,6 +487,18 @@
         });
       }
       try { clearPipesFromOpenings(p, res); } catch (e) { /* lietvamzdžių stumdymas neprivalomas */ }
+      // kritika 13:30 (#2): lietvamzdis niekada ne patalpoje – taškai, patenkantys į to paties aukšto patalpų kontūrą (karnizas virš vidinės ribos tarp žemesnio stogo ir viršutinio tūrio), šalinami
+      try {
+        const G = N.G, tw = ((p.settings || {}).extWall || 40) / 2 + 8; let dropped = 0;
+        res.points = res.points.filter((q) => {
+          if (q.kind !== 'pipe' || q.legacy || q.li == null) return true;
+          const part = (p.roofs || []).find((x) => x.id === q.roof), rl = part && (part.rooms || []).length ? Math.max(...(part.rooms || []).map((id) => { const rm = p.rooms.find((r) => r.id === id); return rm ? rm.level || 0 : 0; })) : q.li;
+          const inside = N.levelPolys(p, rl).some((Pp) => G.inPoly([q.x, q.y], Pp)) && !(N.levelGeom(p, rl).walls || []).some((w) => w.ext && G.proj(w.a, w.b, [q.x, q.y]).d <= tw);
+          if (inside) dropped++;
+          return !inside;
+        });
+        if (dropped) res.pipes = Math.max(0, res.pipes - dropped);
+      } catch (e) { /* neprivaloma */ }
       return res;
     });
   }

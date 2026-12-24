@@ -43,6 +43,10 @@ const R = L.checker('isore-apatinis-stogas');
       H.rooms.forEach((r, i) => p.rooms.push({ id: 'r' + i, type: r.type || 'living', level: r.level, name: r.name, pts: (r.pts || r.contour).map((q) => q.slice()) }));
       Object.assign(p.roof, { type: H.roof.type, pitch: H.roof.pitch, overhang: H.roof.overhang }); p._rev++; N.App.commit();
       const m = N.RoofGeo.model(p); return { type: p.roof.type, auto: (p.roofs || []).filter((q) => q.lowerAuto).length, pitched: m.roofs.filter((r) => r.pitched).length, kind: p.roof.lowerKind || '-' }; }, H);
+    if (k === '37') { // kritika 13:30 #2: šlaitinis stogas ant konsolių namo – lietvamzdžiai ne patalpose
+      const g = await A.pg.evaluate(() => { const p = N.App.p; p.roof.type = 'gable'; p.roof.pitch = 25; p._rev++; N.App.commit(); const G = N.G, ps = N.Core.facade.gutters(p).points.filter((q) => q.kind === 'pipe'); const bad = ps.filter((q) => { const part = (p.roofs || []).find((x) => x.id === q.roof), rl = part && (part.rooms || []).length ? Math.max(...part.rooms.map((id) => p.rooms.find((r) => r.id === id).level || 0)) : N.topLevel(p); return N.levelPolys(p, rl).some((Pp) => G.inPoly([q.x, q.y], Pp)) && !(N.levelGeom(p, rl).walls || []).some((w) => w.ext && G.proj(w.a, w.b, [q.x, q.y]).d <= 28); }); return { n: ps.length, bad: bad.length }; });
+      R.chk(g.n > 0 && g.bad === 0, `37 šlaitinis stogas: lietvamzdžių ${g.n}, patalpoje ${g.bad}`, 'X');
+    }
     R.chk(n.auto === 0 && n.kind === '-' && (n.type !== 'flat' || n.pitched === 0), `${k}: ${n.type} stogas – auto šlaitinio stogo nėra (auto ${n.auto}, šlaitinių ${n.pitched}, lowerKind ${n.kind})`, 'X');
   }
   const e = A.log.err.filter((x) => !/favicon/.test(x)); R.chk(!e.length, 'be konsolės klaidų' + (e.length ? ': ' + e[0].slice(0, 160) : ''), 'X');

@@ -821,6 +821,13 @@
       // apačia: žemė arba žemesnio stogo paviršius po vamzdžiu
       let zb = zg;
       faces.forEach((f) => { if (f.id !== q.roof && G.inPoly([wx, wy], f.xy)) { const zz = f.pl.a * wx + f.pl.b * wy + f.pl.c; if (zz < zWall - 20 && zz > zb) zb = zz + 1; } });
+      // kritika 13:30 (#2): vamzdis niekada ne patalpoje ir nekabo ore – virš žemesnio aukšto jo plano (terasa / plokščias stogas) baigiasi ant jo perdangos viršaus; po konsole (nieko žemiau) – po konsolės perdanga
+      if (rec.level >= 1) {
+        const inLow = (x, y, pad) => (p.levels || []).filter((Lv) => Lv.idx >= 0 && Lv.idx < rec.level).sort((a, c) => c.idx - a.idx).find((Lv) => N.levelPolys(p, Lv.idx).some((Pp) => G.inPoly([x, y], Pp) || Pp.some((v, i) => G.proj(v, Pp[(i + 1) % Pp.length], [x, y]).d <= e2 + pad)));
+        const sup = inLow(wx, wy, GUT.pipeR + 3);
+        if (sup && zb <= zg + 1) { const zt = zOf(p, sup.idx + 1) + 1; if (zt < zWall - 15) zb = Math.max(zb, zt); }
+        else if (!sup && zb <= zg + 1 && !inLow(wx, wy, 60)) { const Lc = N.getLevel(p, rec.level) || {}, zu = zOf(p, rec.level) - (Lc.slab || 30) - 1; if (zu < zWall - 15) zb = Math.max(zb, zu); }
+      }
       if (zb > zWall - 15) continue;
       const pr = M(GUT.pipeR), b = ctx.batch;
       pipeTube(b, recMeta(rec, top), metal, V3(gx, gy, zTop), V3(gx, gy, zKnee), pr);
