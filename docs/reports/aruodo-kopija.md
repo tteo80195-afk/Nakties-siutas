@@ -58,6 +58,16 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 | dvaras-01 – Dvaras 24x12, portikas, mansarda, oficinos | **95.8 %** | 95.8 % | 212 | 203 | 9 | 0 | 0 | **6** – Arti sklypo ribos; Per mažai šviesos: Miegamasis 3; Per mažai šviesos: Miegamasis 7; Nepasiekiama patalpa: Miegamasis 3 | porch (colonnade) 900 cm – S pusė (9) – vieta apraše nenurodyta, plotis 360 / 900 cm, aukštas 1 / 1, porch/platus-3m |
 | kubas-01 – Kabantis kubas: 2 a. konsolemis virs stiklinio 1 a., antstatas su terasa | **100.0 %** | 100.0 % | 149 | 149 | 0 | 0 | 0 | **1** – 3 aukštas nepasiekiamas – nėra laiptų | – |
 
+## Ko matuoklis NEBANDO (100 % ≠ „visiškai toks pat“)
+
+Procentas skaičiuojamas tik iš bandytų paspaudimų. Nebandoma (ar bandoma ne iki galo), todėl į % neįeina:
+
+- fasado medžiaga pagal aukštą per „Taikyti → Tik aukštui“ (pvz. 37 – termomediena 2 a.; bandoma tik „Viršutinių aukštų fasadas“);
+- portiko kolonų skaičius ir frontonas, jei kolonados per dvigubą spustelėjimą ant stogo pasiekti nepavyksta (tada dedamas „Architektūra“ prieangis);
+- nuovaža / pravažiavimas, aukštas cokolis, lauko laiptai, perdangos apačios ir konsolės apdaila, stiklinti frontonai, stogo danga ant sienų;
+- fasado, langų rėmų ir stogo spalvos / gaminiai (tik tipas ir geometrija);
+- ypatybės be vietos apraše lyginamos tik pločiu ir puse (`nematuota` stulpelis – kas liko visai nematuota).
+
 ## Žingsniai
 
 ### 01-split-level – Pusės aukšto lygių namas (split-level) su garažu apatiniame pusaukštyje

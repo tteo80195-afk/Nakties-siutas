@@ -1,0 +1,655 @@
+# Aruodo kopija – matuoklis (KOKYBĖ)
+
+commit 40021f15 · 2026-12-24 17:53 UTC · specifikacijos `GALUTINĖ STABILI 40021f15; nauji-namai 37–44` · `node tests/kokybe-aruodo-kopija.js`
+
+Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.
+
+- **A (savininko taisyklė): 95.7 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ✅ riba 95 %
+- **B (griežtas): 95.7 %** – ×100 visiems neįmanomiems (0).
+- **Kopija be klaidų** (kritikas 5: 0 raudonų normų klaidų): 6 iš 8 namų.
+- Paspaudimų 1834: geri 1756, blogi 78, neįmanomi 0 (kambarių 0, kitų 0).
+
+| Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Normų raudonos (kritikas 5) | Kas krenta |
+|---|---|---|---|---|---|---|---|---|---|
+| 37-kabantis-kubas – Kabantis kubas: 2 a. 14 × 9 m konsolėmis virš stiklinio 1 a., 5 miegamieji su voniomis, antstatas su terasa ant stogo | **93.5 %** | 93.5 % | 260 | 243 | 17 | 0 | 0 | 0 ✅ | 2 a.: laiptai stairs-u-winder (4) – nuokrypis 24 cm (padėta 700; 159, pasukta 0°); 2 a.: laiptų matmenys 200×230 (2) – 200×275 / 200×230 cm; 2 a.: laiptų pataisa (pasukti / perkelti) (6) – po pataisos (700; 159), 0°; Fasadas 2 a.: fac-thermowood (5) – 1 a. fac-plaster-white; 2 a. fac-thermowood; 3 a. fac-thermowood |
+| 38-dvaras-oficinos – Dvaras 24 × 12 m: simetriškas dviaukštis su 6 kolonų portiku, balkonu virš jo ir dviem oficinomis, sujungtomis galerijomis | **94.9 %** | 94.9 % | 389 | 369 | 20 | 0 | 0 | **2** – Per mažai šviesos: Valgomasis; Namas netelpa sklype | Dalies stogas: gable 25° (Vakarų galerija) (5) – Vakarų galerija: 11° (reikia 25°); Dalies stogas: gable 25° (Rytų galerija) (6) – Rytų galerija: 11° (reikia 25°); porch (colonnade) 900 cm – S pusė (9) – pusė S, vieta ±0 cm, plotis 360 / 900 cm, aukštas 1 / 1, porch/platus-3m |
+| 39-dvaras-mansarda – Dvaras 20 × 11 m: vienas pilnas aukštas ir mansarda po laužtiniu stogu su liukarnomis ir stoglangiais | **92.0 %** | 92.0 % | 237 | 218 | 19 | 0 | 0 | 0 ✅ | Stogelis (dormer) 150×140 ties (250; 1100) (5) – stoglangio nėra; Stogelis (dormer) 150×140 ties (1750; 1100) (5) – vieta ±380 cm, dormer-gable-150, plotis 150 / 150; porch (colonnade) 500 cm – S pusė (9) – pusė S, vieta ±0 cm, plotis 360 / 500 cm, aukštas 1 / 1, porch/platus-3m |
+| 40-perstumti-kubai – Du perstumti kubai: viršutinis 14 × 9 m tiltas virš 6 m pravažiavimo remiasi į apatinį kubą ir garažą | **100.0 %** | 100.0 % | 196 | 196 | 0 | 0 | 0 | 0 ✅ | – |
+| 41-kubas-slaite – Kubas šlaite: 12 × 10 m baltas tūris kybo virš stiklinio cokolinio aukšto, įėjimas iš viršaus | **98.7 %** | 98.7 % | 152 | 150 | 2 | 0 | 0 | 0 ✅ | 0 a.: laiptų matmenys 200×230 (2) – 200×215 / 200×230 cm |
+| 42-pakopines-terasos – Trijų aukštų modernus namas: kiekvienas aukštas atsitraukia iš pietų ir vakarų, dvi L formos stogo terasos | **100.0 %** | 100.0 % | 207 | 207 | 0 | 0 | 0 | 0 ✅ | – |
+| 43-du-barnhouse – Du barnhouse tūriai 7 × 16 ir 7 × 12 m be karnizų, sujungti plokščia stikline jungtimi | **100.0 %** | 100.0 % | 124 | 124 | 0 | 0 | 0 | 0 ✅ | – |
+| 44-vila-bokstelis – Vila 11 × 10 m su trijų aukštų aštuonkampiu bokšteliu ir L formos vieno aukšto priestatu | **92.6 %** | 92.6 % | 269 | 249 | 20 | 0 | 0 | **2** – Per mažai šviesos: Svetainė; Arti sklypo ribos | 1 a.: laiptų matmenys 200×230 (2) – 200×245 / 200×230 cm; porch (porch) 300 cm – S pusė (9) – pusė S, vieta ±0 cm, plotis 260 / 300 cm, aukštas 1 / 1, porch/vienslaitis-kronsteinai; balcony (balcony) 300 cm – N pusė (9) – pusė N, vieta ±1168 cm, plotis 300 / 300 cm, aukštas 3 / 2, balcony/klasikinis-stiklas |
+
+## Ko matuoklis NEBANDO (100 % ≠ „visiškai toks pat“)
+
+Procentas skaičiuojamas tik iš bandytų paspaudimų. Nebandoma (ar bandoma ne iki galo), todėl į % neįeina:
+
+- fasado medžiaga pagal aukštą per „Taikyti → Tik aukštui“ (pvz. 37 – termomediena 2 a.; bandoma tik „Viršutinių aukštų fasadas“);
+- portiko kolonų skaičius ir frontonas, jei kolonados per dvigubą spustelėjimą ant stogo pasiekti nepavyksta (tada dedamas „Architektūra“ prieangis);
+- nuovaža / pravažiavimas, aukštas cokolis, lauko laiptai, perdangos apačios ir konsolės apdaila, stiklinti frontonai, stogo danga ant sienų;
+- fasado, langų rėmų ir stogo spalvos / gaminiai (tik tipas ir geometrija);
+- ypatybės be vietos apraše lyginamos tik pločiu ir puse (`nematuota` stulpelis – kas liko visai nematuota).
+
+## Žingsniai
+
+### 37-kabantis-kubas – Kabantis kubas: 2 a. 14 × 9 m konsolėmis virš stiklinio 1 a., 5 miegamieji su voniomis, antstatas su terasa ant stogo
+
+- ✅ Naujas tuščias projektas – 1 pasp.
+- ✅ Sklypas: 40 × 56.6 m – 4 pasp. – sklypas 4000 × 5660 cm
+- ✅ 1 a.: perdanga 40 cm – 6 pasp. – perdanga 40 cm
+- ✅ 1 a.: lubų aukštis 280 cm – 0 pasp. – aukštis 280 cm
+- ✅ 1 a.: kambarys „Svetainė“ (6 kampų) – 10 pasp. – kampų nuokrypis 0 cm, plotas 23.05 / 23.05 m²
+- ✅ 1 a.: kambarys „Laiptinė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 9.50 / 9.50 m²
+- ✅ 1 a.: kambarys „WC“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 2.70 / 2.70 m²
+- ✅ 1 a.: kambarys „Techninė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 2.80 / 2.80 m²
+- ✅ 1 a.: kambarys „Tambūras“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 4.95 / 4.95 m²
+- ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 6.60 / 6.60 m²
+- ✅ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 0 cm (padėta 700; 135, pasukta 0°)
+- ✅ 1 a.: laiptų matmenys 200×230 – 2 pasp. – 200×220 / 200×230 cm
+- ✅ 1 a.: durys 110×210 ties (1100; 290) – 5 pasp. – vieta ±0 cm, plotis 110/110, aukštis 210/210
+- ✅ 1 a.: durys 90×210 ties (825; 315) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ✅ 1 a.: durys 70×210 ties (890; 200) – 2 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
+- ✅ 1 a.: durys 70×210 ties (1030; 200) – 2 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
+- ✅ 1 a.: durys 150×210 ties (700; 380) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 210/210
+- ✅ 1 a.: durys 150×210 ties (825; 500) – 2 pasp. – vieta ±0 cm, plotis 150/150, aukštis 210/210
+- ✅ 1 a.: langas 560×250 ties (300; 310) – 5 pasp. – vieta ±0 cm, plotis 560/560, aukštis 250/250, palangė 0/0
+- ✅ 1 a.: langas 480×250 ties (560; 620) – 4 pasp. – vieta ±0 cm, plotis 480/480, aukštis 250/250, palangė 0/0
+- ✅ 1 a.: langas 240×250 ties (437; 0) – 4 pasp. – vieta ±2 cm, plotis 240/240, aukštis 250/250, palangė 0/0
+- ✅ 1 a.: langas 240×250 ties (962; 620) – 4 pasp. – vieta ±2 cm, plotis 240/240, aukštis 250/250, palangė 0/0
+- ✅ 1 a.: langas 200×250 ties (1100; 500) – 4 pasp. – vieta ±0 cm, plotis 200/200, aukštis 250/250, palangė 0/0
+- ✅ 2 a.: ištrinti programos sukurtą kontūrą (1 kamb.) – 7 pasp. – liko 0
+- ✅ 2 a.: perdanga 40 cm – 1 pasp. – perdanga 40 cm
+- ✅ 2 a.: lubų aukštis 320 cm – 1 pasp. – aukštis 320 cm
+- ✅ 2 a.: kambarys „Koridorius 2 a.“ (8 kampų) – 11 pasp. – kampų nuokrypis 0 cm, plotas 23.50 / 23.50 m²
+- ✅ 2 a.: kambarys „Miegamasis 1“ (6 kampų) – 8 pasp. – kampų nuokrypis 0 cm, plotas 16.10 / 16.10 m²
+- ✅ 2 a.: kambarys „Vonia 1“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 8.55 / 8.55 m²
+- ✅ 2 a.: kambarys „Vonia 3“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 8.55 / 8.55 m²
+- ✅ 2 a.: kambarys „Miegamasis 3“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 13.30 / 13.30 m²
+- ✅ 2 a.: kambarys „Sandėliukas“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 2.80 / 2.80 m²
+- ✅ 2 a.: kambarys „Miegamasis 2“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 11.78 / 11.78 m²
+- ✅ 2 a.: kambarys „Vonia 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 6.08 / 6.08 m²
+- ✅ 2 a.: kambarys „Vonia 5“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 6.08 / 6.08 m²
+- ✅ 2 a.: kambarys „Miegamasis 5“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 11.40 / 11.40 m²
+- ✅ 2 a.: kambarys „Vonia 4“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 6.08 / 6.08 m²
+- ✅ 2 a.: kambarys „Miegamasis 4“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 11.78 / 11.78 m²
+- ❌ 2 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 24 cm (padėta 700; 159, pasukta 0°)
+- ❌ 2 a.: laiptų matmenys 200×230 – 2 pasp. – 200×275 / 200×230 cm
+- ❌ 2 a.: laiptų pataisa (pasukti / perkelti) – 6 pasp. – po pataisos (700; 159), 0°
+- ✅ 2 a.: durys 80×210 ties (270; 380) – 4 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (350; 190) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1125; 380) – 3 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1050; 190) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 70×210 ties (1200; 450) – 2 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (255; 520) – 3 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (310; 710) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (780; 520) – 3 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (630; 710) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1145; 520) – 3 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1090; 710) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: langas 300×280 ties (175; 0) – 5 pasp. – vieta ±0 cm, plotis 300/300, aukštis 280/280, palangė 0/0
+- ✅ 2 a.: langas 400×280 ties (0; 260) – 4 pasp. – vieta ±0 cm, plotis 400/400, aukštis 280/280, palangė 0/0
+- ✅ 2 a.: langas 340×280 ties (0; 710) – 4 pasp. – vieta ±0 cm, plotis 340/340, aukštis 280/280, palangė 0/0
+- ✅ 2 a.: langas 240×280 ties (155; 900) – 4 pasp. – vieta ±0 cm, plotis 240/240, aukštis 280/280, palangė 0/0
+- ✅ 2 a.: langas 300×280 ties (1225; 0) – 4 pasp. – vieta ±0 cm, plotis 300/300, aukštis 280/280, palangė 0/0
+- ✅ 2 a.: langas 340×280 ties (1400; 190) – 4 pasp. – vieta ±0 cm, plotis 340/340, aukštis 280/280, palangė 0/0
+- ✅ 2 a.: langas 340×280 ties (1400; 710) – 4 pasp. – vieta ±0 cm, plotis 340/340, aukštis 280/280, palangė 0/0
+- ✅ 2 a.: langas 240×280 ties (1245; 900) – 4 pasp. – vieta ±0 cm, plotis 240/240, aukštis 280/280, palangė 0/0
+- ✅ 2 a.: langas 260×280 ties (780; 900) – 4 pasp. – vieta ±0 cm, plotis 260/260, aukštis 280/280, palangė 0/0
+- ✅ 2 a.: langas 100×280 ties (700; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 280/280, palangė 0/0
+- ✅ 2 a.: langas 60×90 ties (460; 0) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 180/180
+- ✅ 2 a.: langas 60×90 ties (937; 0) – 4 pasp. – vieta ±2 cm, plotis 60/60, aukštis 90/90, palangė 180/180
+- ✅ 2 a.: langas 60×90 ties (390; 900) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 180/180
+- ✅ 2 a.: langas 60×90 ties (550; 900) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 180/180
+- ✅ 2 a.: langas 60×90 ties (1010; 900) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 180/180
+- ✅ 3 a.: ištrinti programos sukurtą kontūrą (1 kamb.) – 4 pasp. – liko 0
+- ✅ 3 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
+- ✅ 3 a.: lubų aukštis 270 cm – 0 pasp. – aukštis 270 cm
+- ✅ 3 a.: kambarys „Antstatas (be apdailos)“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 37.80 / 37.80 m²
+- ✅ 3 a.: „Stogo terasa“ – atvira žemesnio aukšto stogo dalis kaip terasa – 8 pasp. – atvira dalis – terrace
+- ✅ 3 a.: durys 160×210 ties (500; 400) – 4 pasp. – vieta ±0 cm, plotis 160/160, aukštis 210/210
+- ✅ 3 a.: langas 500×240 ties (800; 630) – 5 pasp. – vieta ±0 cm, plotis 500/500, aukštis 240/240, palangė 0/0
+- ✅ 3 a.: langas 150×120 ties (950; 0) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 120/120, palangė 90/90
+- ✅ Stogas: flat – 3 pasp. – tipas flat
+- ✅ Parapetas 40 cm – 2 pasp. – parapetas 40 / 40 cm
+- ❌ Fasadas 2 a.: fac-thermowood – 5 pasp. – 1 a. fac-plaster-white; 2 a. fac-thermowood; 3 a. fac-thermowood
+- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): cantilever, cantilever, cantilever, roof-terrace, unfinished-room, solar, heat-pump
+
+### 38-dvaras-oficinos – Dvaras 24 × 12 m: simetriškas dviaukštis su 6 kolonų portiku, balkonu virš jo ir dviem oficinomis, sujungtomis galerijomis
+
+- ✅ Naujas tuščias projektas – 1 pasp.
+- ✅ Sklypas: 60 × 60 m – 4 pasp. – sklypas 6000 × 6000 cm
+- ✅ 1 a.: perdanga 35 cm – 6 pasp. – perdanga 35 cm
+- ✅ 1 a.: lubų aukštis 360 cm – 1 pasp. – aukštis 360 cm
+- ✅ 1 a.: kambarys „Kabinetas“ (stačiakampis) – 4 pasp. – kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²
+- ✅ 1 a.: kambarys „Biblioteka“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²
+- ✅ 1 a.: kambarys „Vestibiulis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 36.00 / 36.00 m²
+- ✅ 1 a.: kambarys „Buduaras“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²
+- ✅ 1 a.: kambarys „Svečių kambarys“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²
+- ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²
+- ✅ 1 a.: kambarys „Valgomasis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²
+- ✅ 1 a.: kambarys „Didžioji salė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 36.00 / 36.00 m²
+- ✅ 1 a.: kambarys „Muzikos kambarys“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²
+- ✅ 1 a.: kambarys „Vonia“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 15.00 / 15.00 m²
+- ✅ 1 a.: kambarys „WC“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 15.00 / 15.00 m²
+- ✅ 1 a.: kambarys „Vakarų galerija“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²
+- ✅ 1 a.: kambarys „Rytų galerija“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²
+- ✅ 1 a.: kambarys „Vakarų oficina (ūkio)“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 56.00 / 56.00 m²
+- ✅ 1 a.: kambarys „Rytų oficina (svečių)“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 56.00 / 56.00 m²
+- ✅ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 7 cm (padėta 1030; 757, pasukta 0°)
+- ✅ 1 a.: laiptų matmenys 200×250 – 4 pasp. – 200×250 / 200×250 cm
+- ✅ 1 a.: durys 160×240 ties (1200; 1200) – 5 pasp. – vieta ±0 cm, plotis 160/160, aukštis 240/240
+- ✅ 1 a.: durys 100×210 ties (500; 1000) – 3 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: durys 100×210 ties (900; 1000) – 2 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: durys 100×210 ties (1500; 1000) – 2 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: durys 100×210 ties (1900; 1000) – 2 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: durys 100×210 ties (500; 300) – 2 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: durys 100×210 ties (900; 300) – 2 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: durys 100×210 ties (1500; 300) – 2 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (1900; 300) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 160×210 ties (1300; 600) – 3 pasp. – vieta ±0 cm, plotis 160/160, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (2275; 600) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 90×210 ties (0; 745) – 2 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ✅ 1 a.: durys 90×210 ties (-400; 745) – 2 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ✅ 1 a.: durys 90×210 ties (2400; 745) – 2 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ✅ 1 a.: durys 90×210 ties (2800; 745) – 2 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ✅ 1 a.: durys 100×210 ties (-750; 1000) – 2 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: durys 100×210 ties (3150; 1000) – 1 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: langas 100×220 ties (150; 1200) – 5 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (350; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (600; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (800; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (1000; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (1400; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (1600; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (1800; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (2050; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (2250; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (150; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (350; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (700; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (1050; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (1200; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (1350; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 100×220 ties (1700; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 60×90 ties (2025; 0) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
+- ✅ 1 a.: langas 60×90 ties (2275; 0) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
+- ✅ 1 a.: langas 100×220 ties (0; 300) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
+- ✅ 1 a.: langas 60×90 ties (2400; 300) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
+- ✅ 1 a.: langas 150×150 ties (-200; 870) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 90/90
+- ✅ 1 a.: langas 150×150 ties (2600; 870) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 90/90
+- ✅ 1 a.: langas 100×160 ties (-950; 1000) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 1 a.: langas 100×160 ties (-550; 1000) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 1 a.: langas 100×160 ties (2950; 1000) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 1 a.: langas 100×160 ties (3350; 1000) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 1 a.: langas 100×160 ties (-950; 200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 1 a.: langas 100×160 ties (-550; 200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 1 a.: langas 100×160 ties (2950; 200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 1 a.: langas 100×160 ties (3350; 200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: ištrinti programos sukurtą kontūrą (1 kamb.) – 4 pasp. – liko 0
+- ✅ 2 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
+- ✅ 2 a.: lubų aukštis 300 cm – 1 pasp. – aukštis 300 cm
+- ✅ 2 a.: kambarys „Holas 2 a.“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 40.80 / 40.80 m²
+- ✅ 2 a.: kambarys „Vakarų koridorius“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 14.40 / 14.40 m²
+- ✅ 2 a.: kambarys „Rytų koridorius“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 14.40 / 14.40 m²
+- ✅ 2 a.: kambarys „Miegamasis 1“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 28.60 / 28.60 m²
+- ✅ 2 a.: kambarys „Vonia 1“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 18.20 / 18.20 m²
+- ✅ 2 a.: kambarys „Vonia 2“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 18.20 / 18.20 m²
+- ✅ 2 a.: kambarys „Miegamasis 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 28.60 / 28.60 m²
+- ✅ 2 a.: kambarys „Miegamasis 3“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 23.40 / 23.40 m²
+- ✅ 2 a.: kambarys „Miegamasis 4“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 23.40 / 23.40 m²
+- ✅ 2 a.: kambarys „Viršutinė salė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 31.20 / 31.20 m²
+- ✅ 2 a.: kambarys „Miegamasis 5“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 23.40 / 23.40 m²
+- ✅ 2 a.: kambarys „Miegamasis 6“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 23.40 / 23.40 m²
+- ✅ 2 a.: durys 140×210 ties (1200; 1200) – 4 pasp. – vieta ±0 cm, plotis 140/140, aukštis 210/210
+- ✅ 2 a.: durys 110×210 ties (900; 600) – 3 pasp. – vieta ±0 cm, plotis 110/110, aukštis 210/210
+- ✅ 2 a.: durys 110×210 ties (1500; 600) – 2 pasp. – vieta ±0 cm, plotis 110/110, aukštis 210/210
+- ✅ 2 a.: durys 160×210 ties (1200; 520) – 2 pasp. – vieta ±0 cm, plotis 160/160, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (275; 680) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (725; 680) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1675; 680) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (2125; 680) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (225; 520) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (675; 520) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1725; 520) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (2175; 520) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: langas 100×160 ties (150; 1200) – 5 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (400; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (725; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (1000; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (1400; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (1675; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (2000; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (2250; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (150; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (300; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (575; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (775; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (1050; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (1200; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (1350; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (1625; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (1825; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (2100; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (2250; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (0; 260) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (0; 940) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (2400; 260) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ 2 a.: langas 100×160 ties (2400; 940) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ✅ Stogas: hip, 30° – 5 pasp. – tipas hip, nuolydis 30° / 30°, karnizas 60 / 60 cm, kraigas x / x, plokščiai dengta 0 % 1 a. ploto
+- ✅ Dalies stogas: hip 30° (Vakarų oficina (ūkio)) – 0 pasp. – atitinka (3D)
+- ✅ Dalies stogas: hip 30° (Rytų oficina (svečių)) – 0 pasp. – atitinka (3D)
+- ❌ Dalies stogas: gable 25° (Vakarų galerija) – 5 pasp. – Vakarų galerija: 11° (reikia 25°)
+- ❌ Dalies stogas: gable 25° (Rytų galerija) – 6 pasp. – Rytų galerija: 11° (reikia 25°)
+- ❌ porch (colonnade) 900 cm – S pusė – 9 pasp. – pusė S, vieta ±0 cm, plotis 360 / 900 cm, aukštas 1 / 1, porch/platus-3m
+- ✅ balcony (balcony) 900 cm – S pusė – 15 pasp. – pusė S, vieta ±0 cm, plotis 900 / 900 cm, aukštas 2 / 2, balcony/siauras-ilgas
+- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): enfilade, symmetry
+
+### 39-dvaras-mansarda – Dvaras 20 × 11 m: vienas pilnas aukštas ir mansarda po laužtiniu stogu su liukarnomis ir stoglangiais
+
+- ✅ Naujas tuščias projektas – 1 pasp.
+- ✅ Sklypas: 50 × 50 m – 4 pasp. – sklypas 5000 × 5000 cm
+- ✅ 1 a.: perdanga 35 cm – 6 pasp. – perdanga 35 cm
+- ✅ 1 a.: lubų aukštis 340 cm – 1 pasp. – aukštis 340 cm
+- ✅ 1 a.: kambarys „Valgomasis“ (stačiakampis) – 4 pasp. – kampų nuokrypis 0 cm, plotas 27.50 / 27.50 m²
+- ✅ 1 a.: kambarys „Kabinetas“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 16.50 / 16.50 m²
+- ✅ 1 a.: kambarys „Vestibiulis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 22.00 / 22.00 m²
+- ✅ 1 a.: kambarys „Vonia“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 16.50 / 16.50 m²
+- ✅ 1 a.: kambarys „Svečių kambarys“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 27.50 / 27.50 m²
+- ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 27.50 / 27.50 m²
+- ✅ 1 a.: kambarys „Podėlis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 16.50 / 16.50 m²
+- ✅ 1 a.: kambarys „Salė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 38.50 / 38.50 m²
+- ✅ 1 a.: kambarys „Biblioteka“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 27.50 / 27.50 m²
+- ✅ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 5 cm (padėta 910; 690, pasukta 0°)
+- ✅ 1 a.: laiptų matmenys 200×250 – 4 pasp. – 200×250 / 200×250 cm
+- ✅ 1 a.: durys 140×240 ties (1000; 1100) – 5 pasp. – vieta ±0 cm, plotis 140/140, aukštis 240/240
+- ✅ 1 a.: durys 100×210 ties (500; 950) – 3 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: durys 100×210 ties (800; 950) – 2 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (1200; 950) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 120×210 ties (1100; 550) – 3 pasp. – vieta ±0 cm, plotis 120/120, aukštis 210/210
+- ✅ 1 a.: durys 100×210 ties (250; 550) – 3 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (500; 275) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 100×210 ties (1500; 275) – 3 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: durys 90×210 ties (1750; 550) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ✅ 1 a.: langas 100×210 ties (150; 1100) – 5 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (350; 1100) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (650; 1100) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (1350; 1100) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (1650; 1100) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (1850; 1100) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (150; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (350; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (650; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (950; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (1150; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (1350; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (1650; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (1850; 0) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (0; 275) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (0; 825) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (2000; 275) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 1 a.: langas 100×210 ties (2000; 825) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210, palangė 70/70
+- ✅ 2 a.: ištrinti programos sukurtą kontūrą (1 kamb.) – 4 pasp. – liko 0
+- ✅ 2 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
+- ✅ 2 a.: lubų aukštis 270 cm – 0 pasp. – aukštis 270 cm
+- ✅ 2 a.: kambarys „Holas 2 a.“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 24.80 / 24.80 m²
+- ✅ 2 a.: kambarys „Vakarų koridorius“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 11.20 / 11.20 m²
+- ✅ 2 a.: kambarys „Rytų koridorius“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 11.20 / 11.20 m²
+- ✅ 2 a.: kambarys „Miegamasis 1“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²
+- ✅ 2 a.: kambarys „Vonia 1“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 14.40 / 14.40 m²
+- ✅ 2 a.: kambarys „Vonia 2“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 14.40 / 14.40 m²
+- ✅ 2 a.: kambarys „Miegamasis 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²
+- ✅ 2 a.: kambarys „Miegamasis 3“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 19.20 / 19.20 m²
+- ✅ 2 a.: kambarys „Miegamasis 4“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 19.20 / 19.20 m²
+- ✅ 2 a.: kambarys „Drabužinė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 19.20 / 19.20 m²
+- ✅ 2 a.: kambarys „Miegamasis 5“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 19.20 / 19.20 m²
+- ✅ 2 a.: kambarys „Miegamasis 6“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 19.20 / 19.20 m²
+- ✅ 2 a.: durys 90×210 ties (800; 550) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ✅ 2 a.: durys 90×210 ties (1200; 550) – 1 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (250; 620) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (650; 620) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1350; 620) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1750; 620) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (200; 480) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (600; 480) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1000; 480) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1400; 480) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1800; 480) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ Stogas: mansard, 70° – 5 pasp. – tipas mansard, nuolydis 66° / 70° (3D), karnizas 50 / 50 cm, kraigas – / x, plokščiai dengta 0 % 1 a. ploto
+- ❌ Stogelis (dormer) 150×140 ties (250; 1100) – 5 pasp. – stoglangio nėra
+- ✅ Stogelis (dormer) 150×140 ties (650; 1100) – 5 pasp. – vieta ±0 cm, dormer-gable-150, plotis 150 / 150
+- ✅ Stogelis (dormer) 150×140 ties (1000; 1100) – 5 pasp. – vieta ±0 cm, dormer-gable-150, plotis 150 / 150
+- ✅ Stogelis (dormer) 150×140 ties (1350; 1100) – 5 pasp. – vieta ±0 cm, dormer-gable-150, plotis 150 / 150
+- ❌ Stogelis (dormer) 150×140 ties (1750; 1100) – 5 pasp. – vieta ±380 cm, dormer-gable-150, plotis 150 / 150
+- ✅ Stoglangis 78×118 ties (200; 150) – 6 pasp. – vieta ±0 cm, sky-78x118, plotis 78 / 78
+- ✅ Stoglangis 78×118 ties (600; 150) – 5 pasp. – vieta ±0 cm, sky-78x118, plotis 78 / 78
+- ✅ Stoglangis 78×118 ties (1400; 150) – 5 pasp. – vieta ±0 cm, sky-78x118, plotis 78 / 78
+- ✅ Stoglangis 78×118 ties (1800; 150) – 5 pasp. – vieta ±0 cm, sky-78x118, plotis 78 / 78
+- ❌ porch (colonnade) 500 cm – S pusė – 9 pasp. – pusė S, vieta ±0 cm, plotis 360 / 500 cm, aukštas 1 / 1, porch/platus-3m
+- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): mansard-slopes, symmetry
+
+### 40-perstumti-kubai – Du perstumti kubai: viršutinis 14 × 9 m tiltas virš 6 m pravažiavimo remiasi į apatinį kubą ir garažą
+
+- ✅ Naujas tuščias projektas – 1 pasp.
+- ✅ Sklypas: 40 × 45 m – 4 pasp. – sklypas 4000 × 4500 cm
+- ✅ 1 a.: perdanga 35 cm – 6 pasp. – perdanga 35 cm
+- ✅ 1 a.: lubų aukštis 300 cm – 1 pasp. – aukštis 300 cm
+- ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 4 pasp. – kampų nuokrypis 0 cm, plotas 40.00 / 40.00 m²
+- ✅ 1 a.: kambarys „WC“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 3.00 / 3.00 m²
+- ✅ 1 a.: kambarys „Holas“ (6 kampų) – 9 pasp. – kampų nuokrypis 0 cm, plotas 15.00 / 15.00 m²
+- ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m²
+- ✅ 1 a.: kambarys „Garažas“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²
+- ✅ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 8 cm (padėta 779; 141, pasukta 0°)
+- ✅ 1 a.: laiptų matmenys 200×230 – 2 pasp. – 200×240 / 200×230 cm
+- ✅ 1 a.: durys 100×210 ties (900; 350) – 5 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: durys 150×210 ties (500; 325) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 210/210
+- ✅ 1 a.: durys 70×210 ties (575; 200) – 3 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
+- ✅ 1 a.: durys 120×210 ties (700; 450) – 3 pasp. – vieta ±0 cm, plotis 120/120, aukštis 210/210
+- ✅ 1 a.: durys 300×210 ties (1700; 600) – 3 pasp. – vieta ±0 cm, plotis 300/300, aukštis 210/210
+- ✅ 1 a.: durys 90×210 ties (1500; 300) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ✅ 1 a.: langas 600×260 ties (0; 400) – 5 pasp. – vieta ±0 cm, plotis 600/600, aukštis 260/260, palangė 0/0
+- ✅ 1 a.: langas 400×260 ties (250; 800) – 4 pasp. – vieta ±0 cm, plotis 400/400, aukštis 260/260, palangė 0/0
+- ✅ 1 a.: langas 300×260 ties (250; 0) – 4 pasp. – vieta ±0 cm, plotis 300/300, aukštis 260/260, palangė 0/0
+- ✅ 1 a.: langas 300×150 ties (700; 800) – 3 pasp. – vieta ±0 cm, plotis 300/300, aukštis 150/150, palangė 100/100
+- ✅ 1 a.: langas 60×60 ties (575; 0) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 180/180
+- ✅ 1 a.: langas 150×60 ties (1900; 300) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 60/60, palangė 180/180
+- ✅ 2 a.: ištrinti programos sukurtą kontūrą (2 kamb.) – 6 pasp. – liko 0
+- ✅ 2 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
+- ✅ 2 a.: lubų aukštis 290 cm – 1 pasp. – aukštis 290 cm
+- ✅ 2 a.: kambarys „Koridorius“ (6 kampų) – 9 pasp. – kampų nuokrypis 0 cm, plotas 25.00 / 25.00 m²
+- ✅ 2 a.: kambarys „Drabužinė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 8.25 / 8.25 m²
+- ✅ 2 a.: kambarys „Biuras“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²
+- ✅ 2 a.: kambarys „Vonia 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 8.00 / 8.00 m²
+- ✅ 2 a.: kambarys „Miegamasis 4“ (6 kampų) – 9 pasp. – kampų nuokrypis 0 cm, plotas 19.75 / 19.75 m²
+- ✅ 2 a.: kambarys „Tėvų miegamasis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m²
+- ✅ 2 a.: kambarys „Tėvų vonia“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 7.00 / 7.00 m²
+- ✅ 2 a.: kambarys „Miegamasis 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m²
+- ✅ 2 a.: kambarys „Miegamasis 3“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m²
+- ✅ 2 a.: „Stogo terasa“ – atvira žemesnio aukšto stogo dalis kaip terasa – 8 pasp. – atvira dalis – terrace
+- ✅ 2 a.: durys 80×210 ties (650; 325) – 4 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (750; 400) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1000; 400) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1300; 400) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1575; 400) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1100; 250) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1400; 250) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1575; 250) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 160×210 ties (500; 575) – 3 pasp. – vieta ±0 cm, plotis 160/160, aukštis 210/210
+- ✅ 2 a.: langas 300×250 ties (700; 750) – 5 pasp. – vieta ±0 cm, plotis 300/300, aukštis 250/250, palangė 0/0
+- ✅ 2 a.: langas 60×90 ties (1000; 750) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
+- ✅ 2 a.: langas 300×250 ties (1300; 750) – 4 pasp. – vieta ±0 cm, plotis 300/300, aukštis 250/250, palangė 0/0
+- ✅ 2 a.: langas 300×250 ties (1700; 750) – 4 pasp. – vieta ±0 cm, plotis 300/300, aukštis 250/250, palangė 0/0
+- ✅ 2 a.: langas 240×250 ties (1900; 575) – 4 pasp. – vieta ±0 cm, plotis 240/240, aukštis 250/250, palangė 0/0
+- ✅ 2 a.: langas 300×250 ties (1900; 125) – 4 pasp. – vieta ±0 cm, plotis 300/300, aukštis 250/250, palangė 0/0
+- ✅ 2 a.: langas 240×150 ties (1700; -150) – 4 pasp. – vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85
+- ✅ 2 a.: langas 300×250 ties (1100; -150) – 4 pasp. – vieta ±0 cm, plotis 300/300, aukštis 250/250, palangė 0/0
+- ✅ 2 a.: langas 60×90 ties (1400; -150) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
+- ✅ 2 a.: langas 150×250 ties (775; -150) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 250/250, palangė 0/0
+- ✅ Stogas: flat – 3 pasp. – tipas flat
+- ✅ Parapetas 50 cm – 2 pasp. – parapetas 50 / 50 cm
+- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): passage, cantilever, cantilever, roof-terrace
+
+### 41-kubas-slaite – Kubas šlaite: 12 × 10 m baltas tūris kybo virš stiklinio cokolinio aukšto, įėjimas iš viršaus
+
+- ✅ Naujas tuščias projektas – 1 pasp.
+- ✅ Sklypas: 35 × 45 m – 4 pasp. – sklypas 3500 × 4500 cm
+- ✅ Sklypas: šlaitas 290 cm į south – 5 pasp. – reljefas slope, 290 cm, kryptis 180
+- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: lubų aukštis 290 cm – 2 pasp. – aukštis 290 cm
+- ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 4 pasp. – kampų nuokrypis 0 cm, plotas 38.50 / 38.50 m²
+- ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 27.50 / 27.50 m²
+- ✅ 1 a.: kambarys „Miegamasis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²
+- ✅ 1 a.: kambarys „Vonia“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 9.00 / 9.00 m²
+- ✅ 1 a.: kambarys „WC“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 4.00 / 4.00 m²
+- ✅ 1 a.: kambarys „Drabužinė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 5.00 / 5.00 m²
+- ✅ 1 a.: kambarys „Holas“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²
+- ✅ 1 a.: durys 110×210 ties (1000; 0) – 5 pasp. – vieta ±0 cm, plotis 110/110, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (200; 450) – 3 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 70×210 ties (500; 450) – 3 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
+- ✅ 1 a.: durys 70×210 ties (800; 100) – 3 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
+- ✅ 1 a.: durys 70×210 ties (800; 325) – 2 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
+- ✅ 1 a.: durys 120×210 ties (950; 450) – 3 pasp. – vieta ±0 cm, plotis 120/120, aukštis 210/210
+- ✅ 1 a.: durys 200×210 ties (700; 725) – 2 pasp. – vieta ±0 cm, plotis 200/200, aukštis 210/210
+- ✅ 1 a.: langas 600×250 ties (350; 1000) – 5 pasp. – vieta ±0 cm, plotis 600/600, aukštis 250/250, palangė 0/0
+- ✅ 1 a.: langas 400×250 ties (950; 1000) – 4 pasp. – vieta ±0 cm, plotis 400/400, aukštis 250/250, palangė 0/0
+- ✅ 1 a.: langas 400×250 ties (0; 725) – 4 pasp. – vieta ±0 cm, plotis 400/400, aukštis 250/250, palangė 0/0
+- ✅ 1 a.: langas 400×250 ties (1200; 725) – 4 pasp. – vieta ±0 cm, plotis 400/400, aukštis 250/250, palangė 0/0
+- ✅ 1 a.: langas 240×250 ties (0; 225) – 4 pasp. – vieta ±0 cm, plotis 240/240, aukštis 250/250, palangė 0/0
+- ✅ 1 a.: langas 150×150 ties (200; 0) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
+- ✅ 1 a.: langas 60×90 ties (500; 0) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
+- ✅ 1 a.: langas 60×60 ties (700; 0) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 180/180
+- ✅ 1 a.: langas 60×200 ties (1200; 225) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 200/200, palangė 50/50
+- ✅ Rūsys: „+ rūsys“ – 2 pasp. – aukštai -1,0, dabar -1
+- ✅ 0 a.: perdanga 35 cm – 2 pasp. – perdanga 35 cm
+- ✅ 0 a.: lubų aukštis 260 cm – 1 pasp. – aukštis 260 cm
+- ✅ 0 a.: kambarys „Cokolio holas“ (6 kampų) – 9 pasp. – kampų nuokrypis 0 cm, plotas 12.50 / 12.50 m²
+- ✅ 0 a.: kambarys „Dušas“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 5.00 / 5.00 m²
+- ✅ 0 a.: kambarys „Pirtis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 7.00 / 7.00 m²
+- ✅ 0 a.: kambarys „Katilinė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²
+- ✅ 0 a.: kambarys „Poilsio kambarys“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 24.50 / 24.50 m²
+- ✅ 0 a.: kambarys „Svečių kambarys“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²
+- ✅ Rūsio išėjimas į kiemą (žemoje pusėje) – 3 pasp.
+- ✅ 0 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 3 cm (padėta 979; 228, pasukta 0°)
+- ❌ 0 a.: laiptų matmenys 200×230 – 2 pasp. – 200×215 / 200×230 cm
+- ✅ 0 a.: durys 70×210 ties (700; 350) – 4 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
+- ✅ 0 a.: durys 70×210 ties (600; 225) – 3 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
+- ✅ 0 a.: durys 80×210 ties (250; 450) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 0 a.: durys 80×210 ties (700; 450) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 0 a.: durys 80×210 ties (950; 450) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 0 a.: durys 200×210 ties (670; 800) – 3 pasp. – vieta ±0 cm, plotis 200/200, aukštis 210/210
+- ✅ 0 a.: langas 400×240 ties (320; 800) – 5 pasp. – vieta ±0 cm, plotis 400/400, aukštis 240/240, palangė 0/0
+- ✅ 0 a.: langas 240×240 ties (950; 800) – 4 pasp. – vieta ±0 cm, plotis 240/240, aukštis 240/240, palangė 0/0
+- ✅ Stogas: flat – 3 pasp. – tipas flat
+- ✅ Parapetas 50 cm – 2 pasp. – parapetas 50 / 50 cm
+- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): cantilever, walkout-basement, no-windows-below-grade
+
+### 42-pakopines-terasos – Trijų aukštų modernus namas: kiekvienas aukštas atsitraukia iš pietų ir vakarų, dvi L formos stogo terasos
+
+- ✅ Naujas tuščias projektas – 1 pasp.
+- ✅ Sklypas: 40 × 45 m – 4 pasp. – sklypas 4000 × 4500 cm
+- ✅ 1 a.: perdanga 35 cm – 6 pasp. – perdanga 35 cm
+- ✅ 1 a.: lubų aukštis 300 cm – 1 pasp. – aukštis 300 cm
+- ✅ 1 a.: kambarys „Holas“ (stačiakampis) – 4 pasp. – kampų nuokrypis 0 cm, plotas 12.50 / 12.50 m²
+- ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 54.00 / 54.00 m²
+- ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²
+- ✅ 1 a.: kambarys „Miegamasis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²
+- ✅ 1 a.: kambarys „Vonia“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 12.50 / 12.50 m²
+- ✅ 1 a.: kambarys „Kabinetas“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 15.75 / 15.75 m²
+- ✅ 1 a.: kambarys „Koridorius“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 6.75 / 6.75 m²
+- ✅ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 6 cm (padėta 1275; 141, pasukta 0°)
+- ✅ 1 a.: laiptų matmenys 200×230 – 2 pasp. – 200×240 / 200×230 cm
+- ✅ 1 a.: durys 100×210 ties (1400; 375) – 5 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ✅ 1 a.: durys 90×210 ties (1150; 425) – 2 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (900; 350) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (700; 425) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 120×210 ties (800; 500) – 3 pasp. – vieta ±0 cm, plotis 120/120, aukštis 210/210
+- ✅ 1 a.: durys 120×210 ties (1275; 500) – 2 pasp. – vieta ±0 cm, plotis 120/120, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (225; 500) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 250×210 ties (900; 800) – 3 pasp. – vieta ±0 cm, plotis 250/250, aukštis 210/210
+- ✅ 1 a.: langas 400×260 ties (600; 1100) – 5 pasp. – vieta ±0 cm, plotis 400/400, aukštis 260/260, palangė 0/0
+- ✅ 1 a.: langas 400×260 ties (1150; 1100) – 4 pasp. – vieta ±0 cm, plotis 400/400, aukštis 260/260, palangė 0/0
+- ✅ 1 a.: langas 240×260 ties (0; 250) – 3 pasp. – vieta ±0 cm, plotis 240/240, aukštis 260/260, palangė 0/0
+- ✅ 1 a.: langas 150×150 ties (225; 0) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
+- ✅ 1 a.: langas 60×90 ties (575; 0) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
+- ✅ 1 a.: langas 240×150 ties (925; 0) – 3 pasp. – vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85
+- ✅ 1 a.: langas 240×150 ties (1400; 800) – 4 pasp. – vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85
+- ✅ 2 a.: ištrinti programos sukurtą kontūrą (1 kamb.) – 4 pasp. – liko 0
+- ✅ 2 a.: perdanga 35 cm – 1 pasp. – perdanga 35 cm
+- ✅ 2 a.: lubų aukštis 280 cm – 1 pasp. – aukštis 280 cm
+- ✅ 2 a.: kambarys „Holas 2 a.“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 9.50 / 9.50 m²
+- ✅ 2 a.: kambarys „Koridorius 2 a.“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 11.05 / 11.05 m²
+- ✅ 2 a.: kambarys „Vaikų kambarys 1“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 13.30 / 13.30 m²
+- ✅ 2 a.: kambarys „Vonia 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 7.60 / 7.60 m²
+- ✅ 2 a.: kambarys „Vaikų kambarys 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 11.40 / 11.40 m²
+- ✅ 2 a.: kambarys „Tėvų miegamasis“ (6 kampų) – 9 pasp. – kampų nuokrypis 0 cm, plotas 16.30 / 16.30 m²
+- ✅ 2 a.: kambarys „Vonia 3“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 5.80 / 5.80 m²
+- ✅ 2 a.: kambarys „Miegamasis 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 13.05 / 13.05 m²
+- ✅ 2 a.: „Terasa 2 a.“ – atvira žemesnio aukšto stogo dalis kaip terasa – 7 pasp. – atvira dalis – terrace
+- ✅ 2 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 0 cm (padėta 1275; 135, pasukta 0°)
+- ✅ 2 a.: laiptų matmenys 200×230 – 2 pasp. – 200×225 / 200×230 cm
+- ✅ 2 a.: durys 70×210 ties (600; 380) – 4 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (750; 380) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1000; 380) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 120×210 ties (1275; 380) – 3 pasp. – vieta ±0 cm, plotis 120/120, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (550; 445) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (850; 510) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1150; 510) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 200×210 ties (525; 800) – 3 pasp. – vieta ±0 cm, plotis 200/200, aukštis 210/210
+- ✅ 2 a.: durys 200×210 ties (1175; 800) – 2 pasp. – vieta ±0 cm, plotis 200/200, aukštis 210/210
+- ✅ 2 a.: langas 300×240 ties (300; 590) – 5 pasp. – vieta ±0 cm, plotis 300/300, aukštis 240/240, palangė 0/0
+- ✅ 2 a.: langas 240×240 ties (300; 190) – 4 pasp. – vieta ±0 cm, plotis 240/240, aukštis 240/240, palangė 0/0
+- ✅ 2 a.: langas 60×90 ties (750; 0) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
+- ✅ 2 a.: langas 150×150 ties (1000; 0) – 2 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
+- ✅ 2 a.: langas 60×90 ties (850; 800) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
+- ✅ 2 a.: langas 150×150 ties (1400; 655) – 2 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
+- ✅ 2 a.: langas 60×90 ties (1400; 440) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 120/120
+- ✅ 3 aukštas: „+ aukštas“ – 2 pasp. – aukštai 0,1,2, dabar 2
+- ✅ 3 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
+- ✅ 3 a.: lubų aukštis 280 cm – 2 pasp. – aukštis 280 cm
+- ✅ 3 a.: kambarys „Holas 3 a.“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 12.50 / 12.50 m²
+- ✅ 3 a.: kambarys „Studija“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 27.50 / 27.50 m²
+- ✅ 3 a.: „Terasa 3 a.“ – atvira žemesnio aukšto stogo dalis kaip terasa – 6 pasp. – atvira dalis – terrace
+- ✅ 3 a.: durys 90×210 ties (1150; 375) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ✅ 3 a.: durys 200×210 ties (800; 500) – 3 pasp. – vieta ±0 cm, plotis 200/200, aukštis 210/210
+- ✅ 3 a.: langas 400×240 ties (600; 250) – 5 pasp. – vieta ±0 cm, plotis 400/400, aukštis 240/240, palangė 0/0
+- ✅ 3 a.: langas 240×150 ties (875; 0) – 4 pasp. – vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85
+- ✅ 3 a.: langas 120×240 ties (1275; 500) – 4 pasp. – vieta ±0 cm, plotis 120/120, aukštis 240/240, palangė 0/0
+- ✅ Stogas: flat – 3 pasp. – tipas flat
+- ✅ Parapetas 45 cm – 2 pasp. – parapetas 45 / 45 cm
+- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): corner-window, roof-terrace
+
+### 43-du-barnhouse – Du barnhouse tūriai 7 × 16 ir 7 × 12 m be karnizų, sujungti plokščia stikline jungtimi
+
+- ✅ Naujas tuščias projektas – 1 pasp.
+- ✅ Sklypas: 40 × 40 m – 4 pasp. – sklypas 4000 × 4000 cm
+- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: lubų aukštis 300 cm – 2 pasp. – aukštis 300 cm
+- ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 4 pasp. – kampų nuokrypis 0 cm, plotas 49.00 / 49.00 m²
+- ✅ 1 a.: kambarys „Virtuvė-valgomasis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 35.00 / 35.00 m²
+- ✅ 1 a.: kambarys „Podėlis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²
+- ✅ 1 a.: kambarys „Techninė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 8.00 / 8.00 m²
+- ✅ 1 a.: kambarys „Svečių vonia“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²
+- ✅ 1 a.: kambarys „Stiklinė jungtis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²
+- ✅ 1 a.: kambarys „Miegamųjų koridorius“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²
+- ✅ 1 a.: kambarys „Miegamasis 1“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 19.25 / 19.25 m²
+- ✅ 1 a.: kambarys „Vonia“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 11.00 / 11.00 m²
+- ✅ 1 a.: kambarys „Miegamasis 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 17.88 / 17.88 m²
+- ✅ 1 a.: kambarys „Miegamasis 3“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 17.88 / 17.88 m²
+- ✅ 1 a.: durys 160×210 ties (900; 1050) – 4 pasp. – vieta ±0 cm, plotis 160/160, aukštis 210/210
+- ✅ 1 a.: durys 150×210 ties (700; 900) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 210/210
+- ✅ 1 a.: durys 120×210 ties (1100; 900) – 2 pasp. – vieta ±0 cm, plotis 120/120, aukštis 210/210
+- ✅ 1 a.: durys 300×210 ties (350; 700) – 2 pasp. – vieta ±0 cm, plotis 300/300, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (125; 1200) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (350; 1200) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (575; 1200) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (1250; 375) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (1250; 650) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (1250; 910) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (1250; 1235) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: langas 560×270 ties (350; 0) – 5 pasp. – vieta ±0 cm, plotis 560/560, aukštis 270/270, palangė 0/0
+- ✅ 1 a.: langas 400×230 ties (0; 350) – 4 pasp. – vieta ±0 cm, plotis 400/400, aukštis 230/230, palangė 0/0
+- ✅ 1 a.: langas 300×230 ties (0; 950) – 4 pasp. – vieta ±0 cm, plotis 300/300, aukštis 230/230, palangė 0/0
+- ✅ 1 a.: langas 150×150 ties (700; 300) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
+- ✅ 1 a.: langas 60×90 ties (575; 1600) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140
+- ✅ 1 a.: langas 60×60 ties (125; 1600) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 150/150
+- ✅ 1 a.: langas 360×260 ties (900; 750) – 4 pasp. – vieta ±0 cm, plotis 360/360, aukštis 260/260, palangė 0/0
+- ✅ 1 a.: langas 100×230 ties (1175; 1400) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 230/230, palangė 0/0
+- ✅ 1 a.: langas 300×230 ties (1525; 200) – 4 pasp. – vieta ±0 cm, plotis 300/300, aukštis 230/230, palangė 0/0
+- ✅ 1 a.: langas 60×90 ties (1800; 650) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140
+- ✅ 1 a.: langas 150×230 ties (1800; 910) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 230/230, palangė 0/0
+- ✅ 1 a.: langas 300×230 ties (1525; 1400) – 4 pasp. – vieta ±0 cm, plotis 300/300, aukštis 230/230, palangė 0/0
+- ✅ Stogas: barn, 45° – 4 pasp. – tipas barn, nuolydis 45° / 45°, karnizas 0 / 0 cm, kraigas y / y
+- ✅ Dalies stogas: barn 45° (Miegamųjų koridorius, Miegamasis 1, Voni) – 0 pasp. – atitinka (3D)
+- ✅ Dalies stogas: flat (Stiklinė jungtis) – 5 pasp. – atitinka (3D)
+- ✅ Stogo danga roof-seam-black – 4 pasp. – danga roof-seam-black / roof-seam-black
+- ✅ Stoglangis 78×118 ties (150; 950) – 5 pasp. – vieta ±0 cm, sky-78x118, plotis 78 / 78
+- ✅ Stoglangis 78×118 ties (550; 550) – 5 pasp. – vieta ±0 cm, sky-78x118, plotis 78 / 78
+- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): gable-glazing, roof-to-wall-cladding
+
+### 44-vila-bokstelis – Vila 11 × 10 m su trijų aukštų aštuonkampiu bokšteliu ir L formos vieno aukšto priestatu
+
+- ✅ Naujas tuščias projektas – 1 pasp.
+- ✅ Sklypas: 45 × 45 m – 4 pasp. – sklypas 4500 × 4500 cm
+- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: lubų aukštis 300 cm – 2 pasp. – aukštis 300 cm
+- ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 4 pasp. – kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²
+- ✅ 1 a.: kambarys „Valgomasis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 25.00 / 25.00 m²
+- ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²
+- ✅ 1 a.: kambarys „WC“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 5.00 / 5.00 m²
+- ✅ 1 a.: kambarys „Podėlis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 7.00 / 7.00 m²
+- ✅ 1 a.: kambarys „Holas“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 25.00 / 25.00 m²
+- ✅ 1 a.: kambarys „Bokštelio kabinetas“ (8 kampų) – 11 pasp. – kampų nuokrypis 1 cm, plotas 15.98 / 16.03 m²
+- ✅ 1 a.: kambarys „Studija“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²
+- ✅ 1 a.: kambarys „Svečių kambarys“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²
+- ✅ 1 a.: kambarys „Svečių vonia“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²
+- ✅ 1 a.: kambarys „Dirbtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²
+- ✅ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 6 cm (padėta 979; 630, pasukta 0°)
+- ❌ 1 a.: laiptų matmenys 200×230 – 2 pasp. – 200×245 / 200×230 cm
+- ✅ 1 a.: durys 110×210 ties (750; 1000) – 4 pasp. – vieta ±0 cm, plotis 110/110, aukštis 210/210
+- ✅ 1 a.: durys 150×210 ties (600; 800) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 210/210
+- ✅ 1 a.: durys 200×210 ties (250; 500) – 2 pasp. – vieta ±0 cm, plotis 200/200, aukštis 210/210
+- ✅ 1 a.: durys 90×210 ties (500; 150) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (810; 500) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 70×210 ties (675; 500) – 2 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (925; 300) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 120×210 ties (0; 800) – 3 pasp. – vieta ±0 cm, plotis 120/120, aukštis 210/210
+- ✅ 1 a.: durys 90×210 ties (1100; 850) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (1500; 775) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 80×210 ties (1700; 1000) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 1 a.: durys 90×210 ties (1500; 1475) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ✅ 1 a.: langas 90×170 ties (-440; 800) – 5 pasp. – vieta ±0 cm, plotis 90/90, aukštis 170/170, palangė 70/70
+- ✅ 1 a.: langas 90×170 ties (-220; 1020) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 170/170, palangė 70/70
+- ✅ 1 a.: langas 90×170 ties (-220; 580) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 170/170, palangė 70/70
+- ✅ 1 a.: langas 150×170 ties (300; 1000) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 170/170, palangė 70/70
+- ✅ 1 a.: langas 150×170 ties (250; 0) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 170/170, palangė 70/70
+- ✅ 1 a.: langas 150×170 ties (0; 250) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 170/170, palangė 70/70
+- ✅ 1 a.: langas 150×120 ties (800; 0) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 120/120, palangė 100/100
+- ✅ 1 a.: langas 240×150 ties (1300; 1000) – 3 pasp. – vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85
+- ✅ 1 a.: langas 150×150 ties (1300; 550) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
+- ✅ 1 a.: langas 150×150 ties (1900; 775) – 2 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
+- ✅ 1 a.: langas 60×90 ties (1900; 1125) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140
+- ✅ 1 a.: langas 150×150 ties (1700; 1700) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
+- ✅ 2 a.: ištrinti programos sukurtą kontūrą (1 kamb.) – 4 pasp. – liko 0
+- ✅ 2 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
+- ✅ 2 a.: lubų aukštis 280 cm – 1 pasp. – aukštis 280 cm
+- ✅ 2 a.: kambarys „Holas 2 a.“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 22.40 / 22.40 m²
+- ✅ 2 a.: kambarys „Koridorius“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 8.40 / 8.40 m²
+- ✅ 2 a.: kambarys „Miegamasis 1“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 19.80 / 19.80 m²
+- ✅ 2 a.: kambarys „Vonia 1“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 11.00 / 11.00 m²
+- ✅ 2 a.: kambarys „Miegamasis 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 17.60 / 17.60 m²
+- ✅ 2 a.: kambarys „Miegamasis 3“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 17.60 / 17.60 m²
+- ✅ 2 a.: kambarys „Vonia 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 13.20 / 13.20 m²
+- ✅ 2 a.: kambarys „Bokštelio skaitykla“ (8 kampų) – 11 pasp. – kampų nuokrypis 1 cm, plotas 15.98 / 16.03 m²
+- ✅ 2 a.: laiptai stairs-spiral – 4 pasp. – nuokrypis 0 cm (padėta -220; 800, pasukta 0°)
+- ✅ 2 a.: durys 80×210 ties (700; 500) – 4 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (225; 560) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (575; 560) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (200; 440) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (550; 440) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (900; 440) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 120×210 ties (0; 800) – 3 pasp. – vieta ±0 cm, plotis 120/120, aukštis 210/210
+- ✅ 2 a.: durys 140×210 ties (550; 0) – 3 pasp. – vieta ±0 cm, plotis 140/140, aukštis 210/210
+- ✅ 2 a.: langas 90×170 ties (-440; 800) – 5 pasp. – vieta ±0 cm, plotis 90/90, aukštis 170/170, palangė 70/70
+- ✅ 2 a.: langas 90×170 ties (-220; 1020) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 170/170, palangė 70/70
+- ✅ 2 a.: langas 90×170 ties (-220; 580) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 170/170, palangė 70/70
+- ✅ 2 a.: langas 150×150 ties (225; 1000) – 2 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
+- ✅ 2 a.: langas 60×90 ties (575; 1000) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140
+- ✅ 2 a.: langas 150×150 ties (850; 1000) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
+- ✅ 2 a.: langas 150×150 ties (200; 0) – 2 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
+- ✅ 2 a.: langas 150×150 ties (0; 220) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
+- ✅ 2 a.: langas 60×90 ties (950; 0) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140
+- ✅ 2 a.: langas 90×150 ties (1100; 800) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 150/150, palangė 85/85
+- ✅ 3 a.: ištrinti programos sukurtą kontūrą (1 kamb.) – 5 pasp. – liko 0
+- ✅ 3 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
+- ✅ 3 a.: lubų aukštis 280 cm – 1 pasp. – aukštis 280 cm
+- ✅ 3 a.: kambarys „Belvederis“ (8 kampų) – 11 pasp. – kampų nuokrypis 1 cm, plotas 15.98 / 16.03 m²
+- ✅ 3 a.: langas 90×170 ties (-440; 800) – 4 pasp. – vieta ±0 cm, plotis 90/90, aukštis 170/170, palangė 70/70
+- ✅ 3 a.: langas 90×170 ties (-220; 1020) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 170/170, palangė 70/70
+- ✅ 3 a.: langas 90×170 ties (-220; 580) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 170/170, palangė 70/70
+- ✅ Stogas: hip, 40° – 5 pasp. – tipas hip, nuolydis 40° / 40°, karnizas 60 / 60 cm, plokščiai dengta 0 % 1 a. ploto
+- ✅ Dalies stogas: pyramid 45° (Belvederis) – 7 pasp. – atitinka (3D)
+- ✅ Dalies stogas: gable 35° (Studija, Svečių kambarys) – 7 pasp. – atitinka (3D)
+- ✅ Dalies stogas: gable 35° (Svečių vonia, Dirbtuvė) – 0 pasp. – atitinka (3D)
+- ❌ porch (porch) 300 cm – S pusė – 9 pasp. – pusė S, vieta ±0 cm, plotis 260 / 300 cm, aukštas 1 / 1, porch/vienslaitis-kronsteinai
+- ❌ balcony (balcony) 300 cm – N pusė – 9 pasp. – pusė N, vieta ±1168 cm, plotis 300 / 300 cm, aukštas 3 / 2, balcony/klasikinis-stiklas
+- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): round-tower
+
