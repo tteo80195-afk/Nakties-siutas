@@ -18,7 +18,10 @@
     const off = t / 2 + 15;
     const at = (s) => roomAt(rooms, [w.a[0] + u[0] * s + n[0] * sg * off, w.a[1] + u[1] * s + n[1] * sg * off]);
     const a = s0 + 1, b = s1 - 1;
-    if (b - a < 40) return [{ s0, s1, room: room0 }];
+    if (b - a < 40) { // kritika 1500 #6 (37): trumpas sienos gabalas (tarp durų) – patalpa pagal paties gabalo vidurį prie sienos paviršiaus, ne pagal sienos vidurį (buvo vonios plytelės miegamajame)
+      const sm = (s0 + s1) / 2, o2 = t / 2 + 4, r2 = roomAt(rooms, [w.a[0] + u[0] * sm + n[0] * sg * o2, w.a[1] + u[1] * sm + n[1] * sg * o2]);
+      return [{ s0, s1, room: r2 || room0 }];
+    }
     const out = [];
     let cs = s0, cr = at(a), prevS = a;
     const step = 20;
