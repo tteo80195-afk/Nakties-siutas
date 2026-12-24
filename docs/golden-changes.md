@@ -873,3 +873,6 @@ apdaila NAM-GRB-01 (garažas, techninė, sandėliukas – anksčiau 0 €); **S4
 K (2026-12-23, papildymas): PAR-11 galutinis valymas perkeltas į etapą „paruošiamieji“ (M13 – galutiniai darbai), eilučių valandos (h) sumažintos, kad statybų grafiko trukmės išliktų tyrimo ±15 % ribose (kainos-trukmes); sumos nesikeičia.
 | 2026-12-23 | X (KRITIKA 21:55 K16): lietvamzdžių taškai stumiami ≥ 15 cm nuo langų / durų kraštų (core/facade.js clearPipesFromOpenings) – keičiasi lietaus nuotekų / įlajų atstumai (landscape DET-LIE-02 ±1,3 m) | su-garazu-180, dviaukstis-terasa, skandinaviskas-120, dviaukstis-180 | landscape DET-LIE-02 ±0,1…1,3 m | ±0,00…0,01 % |
 
+
+### 2026-12-24 INTERJERAS (kritika S43 / K28): `pusantro-160`
+total 338 137,20 → 338 121,73 (−0,00 %): ELE-43 13 → 11 (rozečių taškų skaičius pagal pristumtus prie sienos baldus). Regeneruota `--only=pusantro-160`.
