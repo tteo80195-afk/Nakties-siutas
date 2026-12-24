@@ -754,3 +754,18 @@
     en[name] = enName; en[short] = enShort;
   });
 })();
+
+/* Falcuota skarda ant sienų (fasadas) – ta pati falcų tekstūra kaip stogo, vertikalios falcos; kaina – FAS-04 (metalinės dangos), daugiklis pagal metalą (prielaida – tikslinama). */
+(function () {
+  const N = (window.N = window.N || {});
+  if (!N.MAT) return;
+  const en = (N.I18N = N.I18N || {}).en = (N.I18N.en || {});
+  [
+    ['graphite', 'grafito', 'graphite', '#33363a', 1.25], ['black', 'juoda', 'black', '#1e1f21', 1.25], ['grey', 'pilka', 'grey', '#8d9094', 1.25], ['brown', 'ruda', 'brown', '#4b372d', 1.25],
+    ['red', 'raudona', 'red', '#7a2c22', 1.25], ['green', 'žalia', 'green', '#3d5244', 1.25], ['copper', 'varis', 'copper', '#b87333', 2.6], ['zinc', 'titano cinkas', 'titanium zinc', '#9ea3a6', 1.7],
+  ].forEach(([k, lt, e, color, mult]) => {
+    const id = 'fac-seam-' + k, name = 'Falcuota skarda ant sienų – ' + lt;
+    if (!N.MAT[id]) N.MAT[id] = { id, group: 'facade', name, short: 'Falcuota skarda – ' + lt, tex: 'seam', color, price: 'FAS-04', mult };
+    en[name] = 'Standing-seam metal cladding – ' + e; en['Falcuota skarda – ' + lt] = 'Standing-seam metal – ' + e;
+  });
+})();

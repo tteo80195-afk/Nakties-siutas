@@ -362,11 +362,15 @@
       h += `<button class="btn" data-act="fac-apply"${ref ? '' : ' disabled'}>${esc(t('Taikyti'))}</button>`;
     }
     if (sel.kind === 'facadeZone' && sel.role === 'main') {
-      const tr = (p.exterior || {}).winTrim, cur = tr && tr.style ? (tr.mat || 'fac-paint-white') : '';
+      const tr = N.Core.facade.trimOf ? N.Core.facade.trimOf(p) : (p.exterior || {}).winTrim, cur = tr && tr.style ? (tr.mat || 'fac-paint-white') : ''; // APDAILA #6: numatyti (auto) balti apvadai rodomi kaip pasirinkti
       const TM = [['', 'Be apvadų'], ['fac-paint-white', 'Balti apvadai'], ['fac-plaster-anthracite', 'Grafito apvadai'], ['fac-wood-natural', 'Mediniai apvadai']];
       h += `<h3>${esc(t('Langų apvadai'))}</h3><div class="chips">` + TM.map(([id, n]) => `<button class="chip${id === cur ? ' on' : ''}" data-act="trim" data-id="${esc(id)}">${esc(t(n))}</button>`).join('') + '</div>';
       const c = linesCost(N.Core.facade.trimLines(p));
       if (c) h += `<p class="mu">${esc(t('Apvadų kaina'))}: ~${eur(c)} (${esc(t('prielaida – tikslinama'))})</p>`;
+      { // APDAILA #7: baltos kampinės juostos mediniam fasadui – išjungiamos
+        const ex0 = p.exterior || {}, isW = (id) => { const m = id && N.MAT[id]; return !!(m && /^siding/.test(m.tex)); };
+        if (isW(ex0.facade) || isW(ex0.upper)) { const on = ex0.cornerBoards !== false; h += `<h3>${esc(t('Kampų lentos'))}</h3><div class="chips"><button class="chip${on ? ' on' : ''}" data-act="cornerboards" data-id="1">${esc(t('Baltos kampų lentos'))}</button><button class="chip${on ? '' : ' on'}" data-act="cornerboards" data-id="0">${esc(t('Be kampų lentų'))}</button></div>`; }
+      }
       const cs = (p.exterior || {}).cornice, ccur = cs && cs.style ? cs.style : '';
       const CM = [['', 'Be karnizo'], ['simple', 'Paprastas karnizas'], ['classic', 'Klasikinis karnizas']];
       h += `<h3>${esc(t('Dekoratyvinis karnizas'))}</h3><div class="chips">` + CM.map(([id, n]) => `<button class="chip${id === ccur ? ' on' : ''}" data-act="cornice" data-id="${esc(id)}">${esc(t(n))}</button>`).join('') + '</div>';
@@ -528,7 +532,9 @@
   function onFacClick(e, sel, p) {
     if (onCombined(e, sel, p)) return true;
     const tb = e.target.closest('[data-act="trim"]');
-    if (tb) { p.exterior = p.exterior || {}; if (tb.dataset.id) p.exterior.winTrim = { style: 'frame', w: 12, mat: tb.dataset.id }; else delete p.exterior.winTrim; p._rev = (p._rev || 0) + 1; return done(''); }
+    if (tb) { p.exterior = p.exterior || {}; if (tb.dataset.id) p.exterior.winTrim = { style: 'frame', w: 12, mat: tb.dataset.id }; else p.exterior.winTrim = null; /* #6: „Be apvadų“ – aiškus išjungimas (ne delete – kitaip vėl įsijungia automatiniai balti) */ p._rev = (p._rev || 0) + 1; return done(''); }
+    const kb = e.target.closest('[data-act="cornerboards"]');
+    if (kb) { p.exterior = p.exterior || {}; if (kb.dataset.id === '0') p.exterior.cornerBoards = false; else delete p.exterior.cornerBoards; p._rev = (p._rev || 0) + 1; return done(''); }
     const cb = e.target.closest('[data-act="cornice"]');
     if (cb) { p.exterior = p.exterior || {}; if (cb.dataset.id) p.exterior.cornice = { style: cb.dataset.id }; else delete p.exterior.cornice; p._rev = (p._rev || 0) + 1; return done(''); }
     const mx = e.target.closest('[data-act="mailbox"]');

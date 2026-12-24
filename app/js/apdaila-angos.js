@@ -153,3 +153,12 @@
     return { ok: true, count: plan.length, before: money(before), after: money(after), delta: money(after - before) };
   };
 })();
+
+/* Pakeliamas-stumdomas (HST) – tikras tipas (naujų namų spragos #14): stilius 'hst' (2 stiklai, vienas stumdomas, iki grindų), plotis iki 6 m, paruoštukas 200×250 (anksčiau tokio dydžio HST virsdavo „iki grindų“ langu). */
+(function () {
+  const N = (window.N = window.N || {});
+  if (N.WIN_STYLES && N.WIN_STYLES.hst) { N.WIN_STYLES.hst.maxW = Math.max(N.WIN_STYLES.hst.maxW || 0, 600); N.WIN_STYLES.hst.slide = true; N.WIN_STYLES.hst.lift = true; }
+  if (N.WIN_PRESETS && !N.WIN_PRESETS.some((q) => q.name === 'Terasos HST 200×250')) N.WIN_PRESETS.push({ name: 'Terasos HST 200×250', style: 'hst', w: 200, h: 250, sill: 0 });
+  const en = ((N.I18N = N.I18N || {}).en = (N.I18N.en || {}));
+  en['Terasos HST 200×250'] = 'Terrace HST 200×250';
+})();
