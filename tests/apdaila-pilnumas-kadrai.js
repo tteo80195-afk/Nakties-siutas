@@ -23,6 +23,7 @@ const WALK = (o) => { const A = N.App, v = A.v3; if (A.setLevel) A.setLevel(o.li
   const A = await L.open({ viewport: { width: 1600, height: 900 }, fixedTime: '2026-06-21T12:00:00+03:00' });
   const pg = A.pg; await L.openTpl(pg, TPL);
   await pg.evaluate((k) => { window.__kok = k; N.App.v3.setQuality(window.__kok || 'high'); N.App.v3.setDaylight({ hour: 12 }); }, process.env.KOK || 'high');
+  if (process.env.UNFIN) await pg.evaluate((tp) => { const p = N.App.p, v = N.App.v3; p.rooms.filter((r) => tp.includes(r.type)).forEach((r) => N.Apdaila.unfinished(r)); p._rev = (p._rev || 0) + 1; v.setProject(p); v.rebuild(); }, process.env.UNFIN.split(','));
   const settle = async () => { await pg.waitForFunction(() => !N.App.v3._tw && !N.App.v3._busy && !N.App.v3._compiling, null, { timeout: 30000 }).catch(() => {}); await pg.evaluate(() => { if (N._pbrFlush) N._pbrFlush(); }); await pg.waitForTimeout(2500); };
   // kameros: kambario tipas → ilgiausia siena, kamera ~2,2 m nuo jos (stambus: į kampą ir grindjuostę), bendras – iš priešingo kampo
   const cams = await pg.evaluate(() => {

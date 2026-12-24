@@ -130,6 +130,7 @@
     const D = N.Core.derive(p), lines = (D.takeoff && D.takeoff.lines) || [], out = [], TR = N.Apdaila.trims;
     for (const r of p.rooms || []) {
       if ((N.isOutdoor && N.isOutdoor(r)) || (N.isVoid && N.isVoid(r)) || (N.ROOM_TYPES[r.type] || {}).space) continue;
+      if (r.finish === 'none') continue; // tyčia be apdailos
       if (N.Core.areas.roomNetArea(p, r) < 0.3) continue; // kambarys kito kambario viduje (sala, sala) – atskirų eilučių neturi
       const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room, nm = r.name || T.name, gaps = [];
       const mine = lines.filter((l) => String(l.name).endsWith('– ' + nm) || String(l.name).includes('– ' + nm + ' ('));
@@ -153,6 +154,14 @@
   const fixCeil = (p) => { let n = 0; for (const r of (p && p.rooms) || []) { if (r.ceil && /^ceil-wood/.test(r.ceil) && !WOOD_OK.has(r.type) && !(N.isOutdoor && N.isOutdoor(r))) { r.ceil = 'ceil-gk-white'; n++; } } return n; };
   N.Apdaila = N.Apdaila || {}; N.Apdaila.fixCeilings = fixCeil;
   // (N.applyStyle neapvyniojamas – testas materials lygina su paletės keliu; šablonų numatytieji lubų tipai taisomi templates.js)
+  /* ---------- „Be apdailos“ būsena (kritika / savininkas: kubo stogo antstatas 33 m² be apdailos): tvarkingas tinkuotas / betoninis paviršius, ne klaida ---------- */
+  /** r.finish === 'none': kambarys be apdailos – 3D tvarkingas tinkuotas / betoninis paviršius; sąmatoje apdailos darbų (danga, dažai, lubos, grindjuostė) nėra, grindų pagrindas (GRI-01) ir tinkas (SAP-01) – yra, plotas įskaičiuojamas. */
+  N.Apdaila = N.Apdaila || {};
+  N.Apdaila.isUnfinished = (r) => !!(r && r.finish === 'none');
+  N.Apdaila.unfinished = (r) => { if (!r) return r; r.finish = 'none'; r.floor = 'fl-raw-screed'; r.wall = 'wall-raw-plaster'; r.ceil = 'ceil-raw-plaster'; r.tile = null; r.skirting = 'none'; r.cornice = 'none'; delete r.accent; delete r.sideMat; return r; };
+  N.Apdaila.finished = (r, dflt) => { if (r && r.finish === 'none') { delete r.finish; const T = N.ROOM_TYPES[r.type] || {}; r.floor = (dflt && dflt.floor) || T.floor; r.wall = (dflt && dflt.wall) || T.wall; r.ceil = (dflt && dflt.ceil) || 'ceil-gk-white'; delete r.tile; delete r.skirting; delete r.cornice; } return r; };
+  /** Konsolės (kabančio kubo) apačios medžiaga – kaip fasadas (tinkas / termomediena): N.MAT id → matOf(id) (parts3d/b-build.js ~577 vietoj matOf('raw-slab') kai li > 0 ir apačioje nėra kambario). */
+  N.Apdaila.consoleUnder = (p) => { const e = (p && p.exterior) || {}, id = e.facade; return id && N.MAT[id] && N.MAT[id].group === 'facade' ? id : 'fac-plaster-white'; };
   // atspalviai nerodomi kaip atskiri katalogo variantai (N.matsOf – visiems sąrašams), tik kaip pasirinkta reikšmė
   // techninės medžiagos (tech: true – senieji epoksidai tik techninėms patalpoms; naujus žr. FABLE epoksidus) pasirinkimo sąraše nerodomos, bet N.MAT lieka (stiliai, projektai, sąmata)
   ['fl-epoxy-grey', 'fl-epoxy-beige'].forEach((id) => { if (N.MAT && N.MAT[id]) N.MAT[id].tech = true; });
