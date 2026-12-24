@@ -178,16 +178,15 @@ async function build(pg, S) {
       let n = n0 + (await useTool('select')); n0 = 0;
       for (const r of auto) {
         /* taškas, kuriame plane – būtent šis kambarys (ne baldas, laiptai ar kitas kambarys); pažymėjus – Delete; patvirtinimas, jei klausia */
-        const spot = await pg.evaluate((id) => { const A = N.App, pl = A.plan, rr = pl.svg.getBoundingClientRect(), q = A.p.rooms.find((x) => x.id === id); if (!q) return null; const bb = N.G.bbox(q.pts); for (let fy = 0.15; fy < 0.95; fy += 0.07) for (let fx = 0.15; fx < 0.95; fx += 0.07) { const X = rr.left + pl.view.x + (bb.x0 + bb.w * fx) * pl.view.s, Y = rr.top + pl.view.y + (bb.y0 + bb.h * fy) * pl.view.s; const e = document.elementFromPoint(X, Y), g = e && e.closest('[data-k]'); if (g && g.dataset.k === 'r' && g.dataset.id === id) return [X, Y]; } return null; }, r.id);
-        if (spot) { await pg.mouse.click(spot[0], spot[1]); await pause(400); } else n += await clickAt(r.c);
-        n++;
-        const selOk = await pg.evaluate((id) => !!(N.App.sel && N.App.sel.kind === 'room' && N.App.sel.id === id), r.id);
+        const spots = await pg.evaluate((id) => { const A = N.App, pl = A.plan, rr = pl.svg.getBoundingClientRect(), q = A.p.rooms.find((x) => x.id === id), o = []; if (!q) return o; const bb = N.G.bbox(q.pts); for (let fy = 0.12; fy < 0.95; fy += 0.06) for (let fx = 0.12; fx < 0.95; fx += 0.06) { if (!N.G.inPoly([bb.x0 + bb.w * fx, bb.y0 + bb.h * fy], q.pts)) continue; const X = rr.left + pl.view.x + (bb.x0 + bb.w * fx) * pl.view.s, Y = rr.top + pl.view.y + (bb.y0 + bb.h * fy) * pl.view.s; const e = document.elementFromPoint(X, Y), g = e && e.closest('[data-k]'); if (g && g.dataset.k === 'r' && g.dataset.id === id) o.push([X, Y]); else if (!g && e && (e === pl.svg || pl.svg.contains(e))) o.push([X, Y]); } return o.slice(0, 6); }, r.id);
+        let selOk = false;
+        for (const sp of spots.length ? spots : [null]) { if (sp) { await pg.mouse.click(sp[0], sp[1]); await pause(400); } else await clickAt(r.c); n++; selOk = await pg.evaluate((id) => !!(N.App.sel && N.App.sel.kind === 'room' && N.App.sel.id === id), r.id); if (selOk) break; if (n > 8) break; }
         if (!selOk) continue;
         await pg.keyboard.press('Delete'); await pause(500); n++;
         if (await pg.isVisible('#dlg[open]')) { const ok = await pg.$('#dlg button[value="ok"], #dlg button[value="yes"], #dlg button[value="del"]'); if (ok) { await ok.click(); n++; await pause(400); } }
       }
       return n;
-    }, () => pg.evaluate((ids) => { const k = N.App.p.rooms.filter((r) => ids.includes(r.id)).length; return { ok: k === 0, why: `liko ${k}` }; }, auto.map((r) => r.id)));
+    }, () => pg.evaluate((ids) => { const L = N.App.p.rooms.filter((r) => ids.includes(r.id)); return { ok: L.length === 0, why: `liko ${L.length}${L.length ? ' (' + L.map((r) => `${r.name || r.type} ${r.type}${N.isSpace && N.isSpace(r) ? ' erdvė' : ''}`).join(', ') + ')' : ''}` }; }, auto.map((r) => r.id)));
     const A = (S.aukstai || []).find((x) => (x.lygis || 0) === l);
     if (A && A.perdanga != null) {
       await step(`${l + 1} a.: perdanga ${A.perdanga} cm`, async () => {
@@ -461,16 +460,22 @@ async function build(pg, S) {
     } else if ((ft.kind === 'skylight' || ft.kind === 'dormer') && ft.x != null) {
       measured.add(ft);
       await step(`${ft.kind === 'skylight' ? 'Stoglangis' : 'Stogelis (dormer)'} ${ft.w || ''}×${ft.h || ''} ties (${ft.x}; ${ft.y})`, async () => {
-        let n = await toExt(null);
-        if (await pg.isVisible('#dock [data-tool="roofwin"]')) { n += await click('#dock [data-tool="roofwin"]', 400); tool = 'roofwin'; n += await clickAt([ft.x, ft.y]); await pg.keyboard.press('Escape'); await pause(300); n++; }
+        /* „Išorė“ → įrankis „Stoglangis“ → tipas (data-rwpre: artimiausias pagal rūšį, stogelio stogą ir dydį) → spustelėti plane */
+        let n = 0; if (!(await pg.isVisible('#dock [data-tool="roofwin"]'))) n += await click('#steps [data-step="out"]', 800);
+        n += await click('#dock [data-tool="roofwin"]', 400); tool = 'roofwin';
+        const pre = await pg.evaluate((ft) => { const R = N.ROOF_WIN || {}, ks = Object.keys(R).filter((k) => (ft.kind === 'dormer') === /^dormer/.test(k) && !/^dome/.test(k)); const sc = (k) => { const d = R[k] || {}; const w = d.w || +((/(\d+)x?(\d+)?$/.exec(k) || [])[1]) || 0; return Math.abs(w - (ft.w || w)) + (ft.kind === 'dormer' && ft.roof && !k.includes(ft.roof === 'flat' ? 'box' : ft.roof) ? 500 : 0); }; return ks.sort((a, b) => sc(a) - sc(b))[0] || null; }, ft);
+        if (pre && (await pg.$(`#pb [data-rwpre="${pre}"]`)) && !(await pg.$(`#pb [data-rwpre="${pre}"].on`))) n += await click(`#pb [data-rwpre="${pre}"]`, 300);
+        const cxy = ft.kind === 'dormer' ? (() => { const cx = (hb[0] + hb[2]) / 2, cy = (hb[1] + hb[3]) / 2, dx = cx - ft.x, dy = cy - ft.y, L = Math.hypot(dx, dy) || 1; return Math.abs(dy) > Math.abs(dx) ? [ft.x, ft.y + Math.sign(dy) * 60] : [ft.x + Math.sign(dx) * 60, ft.y]; })() : [ft.x, ft.y]; /* stogelio priekis ties karnizu – spustelima 60 cm šlaite */
+        n += await clickAt(cxy); await pg.keyboard.press('Escape'); await pause(300); n++;
         n += await toPlan2();
         return n;
       }, () => pg.evaluate((ft) => {
         const W = ((N.App.p.roof || {}).windows || []).concat(((N.App.p.roofs || []).flatMap((r) => r.windows || [])));
         if (!W.length) return { ok: false, why: 'stoglangio nėra' };
         const b = W.map((w) => ({ w, d: Math.hypot((w.x || 0) - ft.x, (w.y || 0) - ft.y) })).sort((a, c) => a.d - c.d)[0];
-        const isD = /dormer|stoglangis su|frontonėl/i.test((b.w.kind || '') + ' ' + (b.w.type || '') + ' ' + (b.w.preset || ''));
-        return { ok: b.d <= 10 && (ft.kind !== 'dormer' || isD), why: `vieta ±${Math.round(b.d)} cm${ft.kind === 'dormer' && !isD ? ', tai ne stogelis (dormer)' : ''}` };
+        if (ft.kind === 'dormer') { const ax = Math.min(Math.abs(b.w.x - ft.x), Math.abs(b.w.y - ft.y)), ay = Math.max(Math.abs(b.w.x - ft.x), Math.abs(b.w.y - ft.y)); b.d = ax + (ay > 80 ? ay - 80 : 0); } /* stogelis: išilgai karnizo ±10, į šlaitą ±80 (priekis ties karnizu) */
+        const isD = /^dormer/.test(b.w.preset || '') || /dormer/.test(b.w.kind || ''), okK = (ft.kind === 'dormer') === isD, dw = ft.w ? Math.abs((b.w.w || (N.ROOF_WIN[b.w.preset] || {}).w || 0) - ft.w) : 0;
+        return { ok: b.d <= 10 && okK && dw <= 10, why: `vieta ±${Math.round(b.d)} cm, ${b.w.preset}${okK ? '' : ft.kind === 'dormer' ? ' – ne stogelis' : ' – ne stoglangis'}${ft.w ? `, plotis ${b.w.w || (N.ROOF_WIN[b.w.preset] || {}).w} / ${ft.w}` : ''}` };
       }, ft));
     }
   }
