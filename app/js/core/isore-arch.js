@@ -359,8 +359,36 @@
     (p.openings = p.openings || []).push({ id: N.uid ? N.uid('o') : 'o' + Math.random().toString(36).slice(2, 8), level: rec.level, kind: 'door', type, x: Math.round(c[0]), y: Math.round(c[1]), w: dw, h: H, sill: 0, hinge: 'l', flip, color, handle: 'lever', auto: 'balcony', balcony: true });
     return 1;
   }
+  /** 42 (kritika 15:00 #8): kampinis / panoraminis langas – stiklas buvo uždėtas ant NEPERGRĘŽTOS sienos (už stiklo balta siena). Kiekvienai stiklo kojai sienoje išpjaunama anga (langas „vitrina“, auto:'cornerwin'). */
+  function ensureCornerOpenings(p, rec) {
+    const ee = e2(p), u1 = rec.u, n1 = rec.n, legs = [[u1, n1]]; if (rec.u2 && rec.n2) legs.push([rec.u2, rec.n2]);
+    const A = rec.a, H = rec.h || 220, y0 = rec.y != null ? rec.y : 90, color = (p.exterior && p.exterior.frame) || undefined, walls = (N.levelGeom(p, rec.level).walls || []).filter((w) => w.ext);
+    let made = 0;
+    legs.forEach(([u, n]) => {
+      const s0 = rec.corner ? ee * 2 + 10 : 20, w = Math.max(60, rec.w - s0 - (rec.corner ? 10 : 20));
+      const c = [A[0] + u[0] * (s0 + w / 2) - n[0] * ee, A[1] + u[1] * (s0 + w / 2) - n[1] * ee];
+      const hit = walls.map((q) => G().proj(q.a, q.b, c)).filter(Boolean).sort((x, y) => x.d - y.d)[0]; if (!hit || hit.d > ee + 8) return;
+      (p.openings = p.openings || []).push({ id: N.uid ? N.uid('o') : 'o' + Math.random().toString(36).slice(2, 8), level: rec.level, kind: 'window', x: Math.round(c[0]), y: Math.round(c[1]), w: Math.round(w), h: Math.round(H), sill: Math.round(y0), style: 'vitrina', frame: 'pvc', color, auto: 'cornerwin', cw: rec.id });
+      made++;
+    });
+    return made;
+  }
+  function syncCornerWins(p) {
+    let n = 0; const ids = new Set();
+    list(p).forEach((rec) => {
+      if (rec.type !== 'cornerwin' || !rec.a || !rec.u) return; ids.add(rec.id);
+      const src = ((p.exterior || {}).arch || []).find((q) => q.id === rec.id); if (!src) return;
+      const key = [rec.a[0], rec.a[1], rec.level, rec.w, rec.h, rec.y, rec.corner].join(',');
+      if (src.cwKey === key) return;
+      p.openings = (p.openings || []).filter((o) => !(o.auto === 'cornerwin' && o.cw === rec.id)); src.cwKey = key;
+      try { n += ensureCornerOpenings(p, rec) || 1; } catch (e) { console.warn('kampinis langas', e); }
+    });
+    const before = (p.openings || []).length; p.openings = (p.openings || []).filter((o) => o.auto !== 'cornerwin' || ids.has(o.cw)); if (p.openings.length !== before) n++;
+    return n;
+  }
   function syncDoors(p) {
     let n = 0;
+    try { n += syncCornerWins(p); } catch (e) { console.warn(e); }
     list(p).forEach((rec) => {
       if (!DOOR_TYPES[rec.type] || !rec.a || !rec.u) return;
       const src = rec.itemId ? (p.items || []).find((i) => i.id === rec.itemId) : ((p.exterior || {}).arch || []).find((q) => q.id === rec.id);
@@ -630,7 +658,7 @@
             push('STD-08', A, 'm²', 'grindys', `${nf(A)} m²`);
             break;
           case 'cornerwin':
-            push('LAN-14', glazA, 'm²', 'stiklinimas', `${nf(glazA)} m²`, 1);
+            if (!(p.openings || []).some((o) => o.auto === 'cornerwin' && o.cw === a.id)) push('LAN-14', glazA, 'm²', 'stiklinimas', `${nf(glazA)} m²`, 1); // su sienos angomis stiklą kainuoja langų eilutės (be dvigubo skaičiavimo)
             break;
         }
       });
