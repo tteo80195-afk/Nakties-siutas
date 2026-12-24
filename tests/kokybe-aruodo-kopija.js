@@ -518,7 +518,7 @@ async function build(pg, S) {
       const hasPos = ft.x != null && ft.y != null, side = hasPos ? sideOf(ft.x, ft.y) : 'S', W = ft.w || null;
       await step(`${ft.kind} (${ty}) ${W ? W + ' cm ' : ''}– ${side} pusė`, async () => {
         /* Išorė → dvigubas paspaudimas ant pagrindinio stogo → „Architektūriniai priestatai“: tipas, variantas, pusė, „Tikslūs matmenys ir vieta“ (x, y, aukštas, plotis, gylis, kolonos) → Pridėti (kaip nauji-namai-ypatybes.js) */
-        let n = await toExt('roof');
+        let n = await toExt('fac'); /* stogo skirtukas keičia stogo rodymą 3D – dvigubas spustelėjimas pataiko į sienas */
         let pk = await pickMainRoof(); if (pk < 0) { n += await toPlan2(); await ensurePlan(); pk = await pickMainRoof(); } n += Math.max(0, pk); if (process.env.KOPIJA_DUMP) console.log('pickMainRoof', S.id, ft.kind, pk);
         if (!(await pg.$('[data-act="ar-add"]'))) { /* pagrindinio stogo skydelio nėra (pvz. 44 – stogas tik virš bokštelio) – EKRANAS „Architektūra“: tipas, variantas, pusė */
           n += await toExt('fac'); const t2 = ty === 'colonnade' ? 'porch' : ty;
