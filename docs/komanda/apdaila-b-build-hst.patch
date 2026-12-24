@@ -1,0 +1,38 @@
+diff --git a/parts3d/b-build.js b/parts3d/b-build.js
+index 7e7d3e49..9d231778 100644
+--- a/parts3d/b-build.js
++++ b/parts3d/b-build.js
+@@ -797,19 +797,22 @@
+         const cx0 = -w / 2 + ft + (iw * c2) / cols, cx1 = cx0 + iw / cols;
+         if (c2 > 0) bxLocal(grp, fm, cx0 - 0.03, yy, z0 + 0.005, cx0 + 0.03, yy + rh, z1 - 0.005);
+         // varčia (atidaromos)
+-        const opens = st.opens && (c2 < st.opens || st.opens >= cols) && r === 0 && o.style !== 'fixed';
+-        const sash = opens ? 0.045 : 0;
++        // APDAILA (#14): pakeliamas-stumdomas (HST, st.slide): kairėje fiksuotas stiklas, dešinėje – stumdomas lapas (kitoje bėgelio juostoje, persidengia 4 cm), vertikali rankena, žemas slenkstis
++        const slideW = !!st.slide && r === 0, isSl = slideW && c2 === cols - 1, dz = isSl ? (D.ext >= 0 ? -0.05 : 0.05) : 0;
++        const opens = !slideW && st.opens && (c2 < st.opens || st.opens >= cols) && r === 0 && o.style !== 'fixed';
++        const sash = slideW ? 0.055 : opens ? 0.045 : 0;
+         if (sash) {
+-          const sx0 = cx0 + 0.01, sx1 = cx1 - 0.01, sy0 = yy + 0.01, sy1 = yy + rh - 0.01;
+-          bxLocal(grp, fm, sx0, sy0, z0 + 0.01, sx1, sy0 + sash, z1 + 0.005);
+-          bxLocal(grp, fm, sx0, sy1 - sash, z0 + 0.01, sx1, sy1, z1 + 0.005);
+-          bxLocal(grp, fm, sx0, sy0, z0 + 0.01, sx0 + sash, sy1, z1 + 0.005);
+-          bxLocal(grp, fm, sx1 - sash, sy0, z0 + 0.01, sx1, sy1, z1 + 0.005);
+-          // rankena vidinėje pusėje
+-          const hz = D.ext >= 0 ? z0 - 0.02 : z1 + 0.02;
+-          bxLocal(grp, MATS.chrome(), sx1 - sash / 2 - 0.012, sy0 + (sy1 - sy0) * 0.5, hz - 0.01, sx1 - sash / 2 + 0.012, sy0 + (sy1 - sy0) * 0.5 + 0.12, hz + 0.01);
++          const sx0 = cx0 + 0.01 - (isSl ? 0.04 : 0), sx1 = cx1 - 0.01, sy0 = yy + 0.01, sy1 = yy + rh - 0.01, zA = z0 + 0.01 + dz, zB = z1 + 0.005 + dz;
++          bxLocal(grp, fm, sx0, sy0, zA, sx1, sy0 + sash, zB);
++          bxLocal(grp, fm, sx0, sy1 - sash, zA, sx1, sy1, zB);
++          bxLocal(grp, fm, sx0, sy0, zA, sx0 + sash, sy1, zB);
++          bxLocal(grp, fm, sx1 - sash, sy0, zA, sx1, sy1, zB);
++          // rankena vidinėje pusėje (stumdomam – vertikali 30 cm)
++          const hz = (D.ext >= 0 ? z0 - 0.02 : z1 + 0.02) + dz;
++          if (slideW) { if (isSl) bxLocal(grp, MATS.chrome(), sx0 + sash / 2 - 0.012, sy0 + (sy1 - sy0) * 0.42, hz - 0.01, sx0 + sash / 2 + 0.012, sy0 + (sy1 - sy0) * 0.42 + 0.3, hz + 0.01); }
++          else bxLocal(grp, MATS.chrome(), sx1 - sash / 2 - 0.012, sy0 + (sy1 - sy0) * 0.5, hz - 0.01, sx1 - sash / 2 + 0.012, sy0 + (sy1 - sy0) * 0.5 + 0.12, hz + 0.01);
+         }
+-        const gm = bxLocal(grp, glass, cx0 + sash, yy + sash, zc - 0.006, cx1 - sash, yy + rh - sash, zc + 0.006);
++        const gm = bxLocal(grp, glass, cx0 + sash - (isSl ? 0.04 : 0), yy + sash, zc - 0.006 + dz, cx1 - sash, yy + rh - sash, zc + 0.006 + dz);
+         gm.castShadow = false;
+       }
+       if (r > 0) bxLocal(grp, fm, -w / 2 + ft, yy - 0.03, z0, w / 2 - ft, yy + 0.03, z1);
