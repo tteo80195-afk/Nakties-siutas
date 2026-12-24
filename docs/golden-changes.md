@@ -882,3 +882,6 @@ Papildymas (2026-12-24, SV – kaina Paprasta ↔ Statybininkams): kiemo detali�
 K sprendimas (KRITIKAS Nr. 6, S47; APDAILA S36): šablonų virtuvės (kit-base / kit-base-low) dabar turi priešsienį NAM-PRI-01 (spintelių eilės ilgis × 0,6 m; tos sienos dalies dažai atimami) –
 visi 29 šablonai +0,04–0,07 %. Plieninių sijų aptaisymas LUB-10 (GK + dažai) įskaičiuojamas, kai projekte yra plieninė sija (šablonuose sijų nėra – pokyčio nėra).
 
+K (2026-12-24, papildymas): statybų grafiko brigadų perkalibravimas (data/schedule: M12 / K11 „Aplinka“ 5,1 → 6,9, M08 4,2 → 4,6) po to, kai Aplinkos numatytasis sklypas išsiplėtė (daugiau darbo valandų) – trukmės grįžta į tyrimo ±15 %;
+keičiasi tik laikino šildymo priedas GRF-SIL (kelių šablonų ±1–2 %), statybos eilutės nesikeičia.
+

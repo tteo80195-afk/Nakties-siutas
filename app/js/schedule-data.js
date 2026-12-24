@@ -801,7 +801,7 @@
     "seasonRule": "TODO-patikrinti"
    },
    "checkedAt": "2026-12-13",
-   "crew": 5.1,
+   "crew": 6.8,
    "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 181 val. ÷ tyrimo trukmė 6 d. – prielaida, tikslinama",
    "anim": {
     "phases": [
@@ -1337,7 +1337,7 @@
     "waitAfterDays": "TODO-patikrinti"
    },
    "checkedAt": "2026-12-13",
-   "crew": 4.2,
+   "crew": 4.6,
    "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 223 val. ÷ tyrimo trukmė 8.9 d. – prielaida, tikslinama",
    "anim": {
     "phases": [
@@ -1591,7 +1591,7 @@
     "seasonRule": "TODO-patikrinti"
    },
    "checkedAt": "2026-12-13",
-   "crew": 5.1,
+   "crew": 6.8,
    "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 181 val. ÷ tyrimo trukmė 6 d. – prielaida, tikslinama",
    "anim": {
     "phases": [
