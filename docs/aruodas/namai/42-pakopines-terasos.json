@@ -1,0 +1,1394 @@
+{
+ "format": "aruodas-namas/1",
+ "id": "42-pakopines-terasos",
+ "name": "Trijų aukštų modernus namas: kiekvienas aukštas atsitraukia iš pietų ir vakarų, dvi L formos stogo terasos",
+ "type": "pakopinis su terasomis",
+ "hard": [
+  "kiekvienas aukštas mažesnis iš dviejų pusių",
+  "dvi L formos terasos skirtinguose lygiuose",
+  "kampinis langas",
+  "laiptai per tris lygius",
+  "L formos miegamasis"
+ ],
+ "units": "cm",
+ "tolerance": 10,
+ "levels": [
+  {
+   "idx": 0,
+   "height": 300,
+   "slab": 35
+  },
+  {
+   "idx": 1,
+   "height": 280,
+   "slab": 35
+  },
+  {
+   "idx": 2,
+   "height": 280,
+   "slab": 30
+  }
+ ],
+ "rooms": [
+  {
+   "id": "r1",
+   "level": 0,
+   "type": "hall",
+   "name": "Holas",
+   "pts": [
+    [1150, 0],
+    [1400, 0],
+    [1400, 500],
+    [1150, 500]
+   ]
+  },
+  {
+   "id": "r2",
+   "level": 0,
+   "type": "living",
+   "name": "Svetainė",
+   "pts": [
+    [0, 500],
+    [900, 500],
+    [900, 1100],
+    [0, 1100]
+   ]
+  },
+  {
+   "id": "r3",
+   "level": 0,
+   "type": "kitchen",
+   "name": "Virtuvė",
+   "pts": [
+    [900, 500],
+    [1400, 500],
+    [1400, 1100],
+    [900, 1100]
+   ]
+  },
+  {
+   "id": "r4",
+   "level": 0,
+   "type": "bedroom",
+   "name": "Miegamasis",
+   "pts": [
+    [0, 0],
+    [450, 0],
+    [450, 500],
+    [0, 500]
+   ]
+  },
+  {
+   "id": "r5",
+   "level": 0,
+   "type": "bath",
+   "name": "Vonia",
+   "pts": [
+    [450, 0],
+    [700, 0],
+    [700, 500],
+    [450, 500]
+   ]
+  },
+  {
+   "id": "r6",
+   "level": 0,
+   "type": "office",
+   "name": "Kabinetas",
+   "pts": [
+    [700, 0],
+    [1150, 0],
+    [1150, 350],
+    [700, 350]
+   ]
+  },
+  {
+   "id": "r7",
+   "level": 0,
+   "type": "corridor",
+   "name": "Koridorius",
+   "pts": [
+    [700, 350],
+    [1150, 350],
+    [1150, 500],
+    [700, 500]
+   ]
+  },
+  {
+   "id": "r8",
+   "level": 1,
+   "type": "hall",
+   "name": "Holas 2 a.",
+   "pts": [
+    [1150, 0],
+    [1400, 0],
+    [1400, 380],
+    [1150, 380]
+   ]
+  },
+  {
+   "id": "r9",
+   "level": 1,
+   "type": "corridor",
+   "name": "Koridorius 2 a.",
+   "pts": [
+    [550, 380],
+    [1400, 380],
+    [1400, 510],
+    [550, 510]
+   ]
+  },
+  {
+   "id": "r10",
+   "level": 1,
+   "type": "kids",
+   "name": "Vaikų kambarys 1",
+   "pts": [
+    [300, 0],
+    [650, 0],
+    [650, 380],
+    [300, 380]
+   ]
+  },
+  {
+   "id": "r11",
+   "level": 1,
+   "type": "bath",
+   "name": "Vonia 2",
+   "pts": [
+    [650, 0],
+    [850, 0],
+    [850, 380],
+    [650, 380]
+   ]
+  },
+  {
+   "id": "r12",
+   "level": 1,
+   "type": "kids",
+   "name": "Vaikų kambarys 2",
+   "pts": [
+    [850, 0],
+    [1150, 0],
+    [1150, 380],
+    [850, 380]
+   ]
+  },
+  {
+   "id": "r13",
+   "level": 1,
+   "type": "bedroom",
+   "name": "Tėvų miegamasis",
+   "pts": [
+    [300, 380],
+    [550, 380],
+    [550, 510],
+    [750, 510],
+    [750, 800],
+    [300, 800]
+   ]
+  },
+  {
+   "id": "r14",
+   "level": 1,
+   "type": "bath",
+   "name": "Vonia 3",
+   "pts": [
+    [750, 510],
+    [950, 510],
+    [950, 800],
+    [750, 800]
+   ]
+  },
+  {
+   "id": "r15",
+   "level": 1,
+   "type": "bedroom",
+   "name": "Miegamasis 2",
+   "pts": [
+    [950, 510],
+    [1400, 510],
+    [1400, 800],
+    [950, 800]
+   ]
+  },
+  {
+   "id": "r16",
+   "level": 2,
+   "type": "hall",
+   "name": "Holas 3 a.",
+   "pts": [
+    [1150, 0],
+    [1400, 0],
+    [1400, 500],
+    [1150, 500]
+   ]
+  },
+  {
+   "id": "r17",
+   "level": 2,
+   "type": "living",
+   "name": "Studija",
+   "pts": [
+    [600, 0],
+    [1150, 0],
+    [1150, 500],
+    [600, 500]
+   ]
+  },
+  {
+   "id": "r18",
+   "level": 1,
+   "type": "terrace",
+   "name": "Terasa 2 a.",
+   "pts": [
+    [0, 0],
+    [300, 0],
+    [300, 800],
+    [1400, 800],
+    [1400, 1100],
+    [0, 1100]
+   ],
+   "outdoor": true,
+   "onRoof": true,
+   "parapet": 110
+  },
+  {
+   "id": "r19",
+   "level": 2,
+   "type": "terrace",
+   "name": "Terasa 3 a.",
+   "pts": [
+    [300, 0],
+    [600, 0],
+    [600, 500],
+    [1400, 500],
+    [1400, 800],
+    [300, 800]
+   ],
+   "outdoor": true,
+   "onRoof": true,
+   "parapet": 110
+  }
+ ],
+ "openings": [
+  {
+   "id": "o1",
+   "level": 0,
+   "kind": "door",
+   "type": "ext-pivot",
+   "x": 1400,
+   "y": 375,
+   "w": 100,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1400, 0],
+    [1400, 500]
+   ]
+  },
+  {
+   "id": "o2",
+   "level": 0,
+   "kind": "door",
+   "type": "opening",
+   "x": 1150,
+   "y": 425,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1150, 500],
+    [1150, 0]
+   ]
+  },
+  {
+   "id": "o3",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 900,
+   "y": 350,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1150, 350],
+    [700, 350]
+   ]
+  },
+  {
+   "id": "o4",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 700,
+   "y": 425,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [700, 0],
+    [700, 500]
+   ]
+  },
+  {
+   "id": "o5",
+   "level": 0,
+   "kind": "door",
+   "type": "opening",
+   "x": 800,
+   "y": 500,
+   "w": 120,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [0, 500],
+    [900, 500]
+   ]
+  },
+  {
+   "id": "o6",
+   "level": 0,
+   "kind": "door",
+   "type": "opening",
+   "x": 1275,
+   "y": 500,
+   "w": 120,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1400, 500],
+    [1150, 500]
+   ]
+  },
+  {
+   "id": "o7",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 225,
+   "y": 500,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [0, 500],
+    [900, 500]
+   ]
+  },
+  {
+   "id": "o8",
+   "level": 0,
+   "kind": "door",
+   "type": "opening",
+   "x": 900,
+   "y": 800,
+   "w": 250,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [900, 500],
+    [900, 1100]
+   ]
+  },
+  {
+   "id": "o9",
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 600,
+   "y": 380,
+   "w": 70,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [550, 380],
+    [1400, 380]
+   ]
+  },
+  {
+   "id": "o10",
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 750,
+   "y": 380,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [550, 380],
+    [1400, 380]
+   ]
+  },
+  {
+   "id": "o11",
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1000,
+   "y": 380,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [550, 380],
+    [1400, 380]
+   ]
+  },
+  {
+   "id": "o12",
+   "level": 1,
+   "kind": "door",
+   "type": "opening",
+   "x": 1275,
+   "y": 380,
+   "w": 120,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1400, 380],
+    [1150, 380]
+   ]
+  },
+  {
+   "id": "o13",
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 550,
+   "y": 445,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [550, 510],
+    [550, 380]
+   ]
+  },
+  {
+   "id": "o14",
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 850,
+   "y": 510,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1400, 510],
+    [550, 510]
+   ]
+  },
+  {
+   "id": "o15",
+   "level": 1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1150,
+   "y": 510,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1400, 510],
+    [550, 510]
+   ]
+  },
+  {
+   "id": "o16",
+   "level": 1,
+   "kind": "door",
+   "type": "ext-glass",
+   "x": 525,
+   "y": 800,
+   "w": 200,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [750, 800],
+    [300, 800]
+   ]
+  },
+  {
+   "id": "o17",
+   "level": 1,
+   "kind": "door",
+   "type": "ext-glass",
+   "x": 1175,
+   "y": 800,
+   "w": 200,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1400, 800],
+    [950, 800]
+   ]
+  },
+  {
+   "id": "o18",
+   "level": 2,
+   "kind": "door",
+   "type": "opening",
+   "x": 1150,
+   "y": 375,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1150, 500],
+    [1150, 0]
+   ]
+  },
+  {
+   "id": "o19",
+   "level": 2,
+   "kind": "door",
+   "type": "ext-glass",
+   "x": 800,
+   "y": 500,
+   "w": 200,
+   "h": 210,
+   "sill": 0,
+   "wall": [
+    [1150, 500],
+    [600, 500]
+   ]
+  },
+  {
+   "id": "o20",
+   "level": 0,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 600,
+   "y": 1100,
+   "w": 400,
+   "h": 260,
+   "sill": 0,
+   "wall": [
+    [900, 1100],
+    [0, 1100]
+   ]
+  },
+  {
+   "id": "o21",
+   "level": 0,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 1150,
+   "y": 1100,
+   "w": 400,
+   "h": 260,
+   "sill": 0,
+   "wall": [
+    [1400, 1100],
+    [900, 1100]
+   ]
+  },
+  {
+   "id": "o22",
+   "level": 0,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 0,
+   "y": 250,
+   "w": 240,
+   "h": 260,
+   "sill": 0,
+   "wall": [
+    [0, 500],
+    [0, 0]
+   ]
+  },
+  {
+   "id": "o23",
+   "level": 0,
+   "kind": "window",
+   "style": "double",
+   "x": 225,
+   "y": 0,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [0, 0],
+    [450, 0]
+   ]
+  },
+  {
+   "id": "o24",
+   "level": 0,
+   "kind": "window",
+   "style": "single",
+   "x": 575,
+   "y": 0,
+   "w": 60,
+   "h": 90,
+   "sill": 150,
+   "wall": [
+    [450, 0],
+    [700, 0]
+   ]
+  },
+  {
+   "id": "o25",
+   "level": 0,
+   "kind": "window",
+   "style": "triple",
+   "x": 925,
+   "y": 0,
+   "w": 240,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [700, 0],
+    [1150, 0]
+   ]
+  },
+  {
+   "id": "o26",
+   "level": 0,
+   "kind": "window",
+   "style": "triple",
+   "x": 1400,
+   "y": 800,
+   "w": 240,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [1400, 500],
+    [1400, 1100]
+   ]
+  },
+  {
+   "id": "o27",
+   "level": 1,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 300,
+   "y": 590,
+   "w": 300,
+   "h": 240,
+   "sill": 0,
+   "wall": [
+    [300, 800],
+    [300, 380]
+   ]
+  },
+  {
+   "id": "o28",
+   "level": 1,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 300,
+   "y": 190,
+   "w": 240,
+   "h": 240,
+   "sill": 0,
+   "wall": [
+    [300, 380],
+    [300, 0]
+   ]
+  },
+  {
+   "id": "o29",
+   "level": 1,
+   "kind": "window",
+   "style": "single",
+   "x": 750,
+   "y": 0,
+   "w": 60,
+   "h": 90,
+   "sill": 150,
+   "wall": [
+    [650, 0],
+    [850, 0]
+   ]
+  },
+  {
+   "id": "o30",
+   "level": 1,
+   "kind": "window",
+   "style": "double",
+   "x": 1000,
+   "y": 0,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [850, 0],
+    [1150, 0]
+   ]
+  },
+  {
+   "id": "o31",
+   "level": 1,
+   "kind": "window",
+   "style": "single",
+   "x": 850,
+   "y": 800,
+   "w": 60,
+   "h": 90,
+   "sill": 150,
+   "wall": [
+    [950, 800],
+    [750, 800]
+   ]
+  },
+  {
+   "id": "o32",
+   "level": 1,
+   "kind": "window",
+   "style": "double",
+   "x": 1400,
+   "y": 655,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [1400, 510],
+    [1400, 800]
+   ]
+  },
+  {
+   "id": "o33",
+   "level": 1,
+   "kind": "window",
+   "style": "single",
+   "x": 1400,
+   "y": 440,
+   "w": 60,
+   "h": 90,
+   "sill": 120,
+   "wall": [
+    [1400, 380],
+    [1400, 510]
+   ]
+  },
+  {
+   "id": "o34",
+   "level": 2,
+   "kind": "window",
+   "style": "vitrina",
+   "x": 600,
+   "y": 250,
+   "w": 400,
+   "h": 240,
+   "sill": 0,
+   "wall": [
+    [600, 500],
+    [600, 0]
+   ]
+  },
+  {
+   "id": "o35",
+   "level": 2,
+   "kind": "window",
+   "style": "triple",
+   "x": 875,
+   "y": 0,
+   "w": 240,
+   "h": 150,
+   "sill": 85,
+   "wall": [
+    [600, 0],
+    [1150, 0]
+   ]
+  },
+  {
+   "id": "o36",
+   "level": 2,
+   "kind": "window",
+   "style": "tall",
+   "x": 1275,
+   "y": 500,
+   "w": 120,
+   "h": 240,
+   "sill": 0,
+   "wall": [
+    [1400, 500],
+    [1150, 500]
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "s1",
+   "level": 0,
+   "cat": "stairs-u-winder",
+   "x": 1275,
+   "y": 135,
+   "rot": 0,
+   "w": 200,
+   "d": 230
+  },
+  {
+   "id": "s2",
+   "level": 1,
+   "cat": "stairs-u-winder",
+   "x": 1275,
+   "y": 135,
+   "rot": 0,
+   "w": 200,
+   "d": 230
+  }
+ ],
+ "roof": {
+  "type": "flat",
+  "overhang": 0,
+  "parapet": 45
+ },
+ "features": [
+  {
+   "id": "f1",
+   "kind": "corner-window",
+   "level": 0,
+   "corner": [0, 1100],
+   "legs": [350, 350]
+  },
+  {
+   "id": "f2",
+   "kind": "roof-terrace",
+   "over": [
+    "1 aukštas",
+    "2 aukštas"
+   ],
+   "area": 114,
+   "railing": "stiklas"
+  }
+ ],
+ "site": {
+  "w": 4000,
+  "d": 4500
+ },
+ "pavadinimas": "Trijų aukštų modernus namas: kiekvienas aukštas atsitraukia iš pietų ir vakarų, dvi L formos stogo terasos",
+ "saltinis": "tipinis sunkus LT namas (tipas: pakopinis su terasomis) – ne konkretus skelbimas",
+ "aukstai": [
+  {
+   "lygis": 0,
+   "lubos": 300
+  },
+  {
+   "lygis": 1,
+   "lubos": 280
+  },
+  {
+   "lygis": 2,
+   "lubos": 280
+  }
+ ],
+ "kambariai": [
+  {
+   "lygis": 0,
+   "tipas": "hall",
+   "pavadinimas": "Holas",
+   "kontur": [
+    [1150, 0],
+    [1400, 0],
+    [1400, 500],
+    [1150, 500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "living",
+   "pavadinimas": "Svetainė",
+   "kontur": [
+    [0, 500],
+    [900, 500],
+    [900, 1100],
+    [0, 1100]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "kitchen",
+   "pavadinimas": "Virtuvė",
+   "kontur": [
+    [900, 500],
+    [1400, 500],
+    [1400, 1100],
+    [900, 1100]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis",
+   "kontur": [
+    [0, 0],
+    [450, 0],
+    [450, 500],
+    [0, 500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "bath",
+   "pavadinimas": "Vonia",
+   "kontur": [
+    [450, 0],
+    [700, 0],
+    [700, 500],
+    [450, 500]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "office",
+   "pavadinimas": "Kabinetas",
+   "kontur": [
+    [700, 0],
+    [1150, 0],
+    [1150, 350],
+    [700, 350]
+   ]
+  },
+  {
+   "lygis": 0,
+   "tipas": "corridor",
+   "pavadinimas": "Koridorius",
+   "kontur": [
+    [700, 350],
+    [1150, 350],
+    [1150, 500],
+    [700, 500]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "hall",
+   "pavadinimas": "Holas 2 a.",
+   "kontur": [
+    [1150, 0],
+    [1400, 0],
+    [1400, 380],
+    [1150, 380]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "corridor",
+   "pavadinimas": "Koridorius 2 a.",
+   "kontur": [
+    [550, 380],
+    [1400, 380],
+    [1400, 510],
+    [550, 510]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "kids",
+   "pavadinimas": "Vaikų kambarys 1",
+   "kontur": [
+    [300, 0],
+    [650, 0],
+    [650, 380],
+    [300, 380]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bath",
+   "pavadinimas": "Vonia 2",
+   "kontur": [
+    [650, 0],
+    [850, 0],
+    [850, 380],
+    [650, 380]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "kids",
+   "pavadinimas": "Vaikų kambarys 2",
+   "kontur": [
+    [850, 0],
+    [1150, 0],
+    [1150, 380],
+    [850, 380]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bedroom",
+   "pavadinimas": "Tėvų miegamasis",
+   "kontur": [
+    [300, 380],
+    [550, 380],
+    [550, 510],
+    [750, 510],
+    [750, 800],
+    [300, 800]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bath",
+   "pavadinimas": "Vonia 3",
+   "kontur": [
+    [750, 510],
+    [950, 510],
+    [950, 800],
+    [750, 800]
+   ]
+  },
+  {
+   "lygis": 1,
+   "tipas": "bedroom",
+   "pavadinimas": "Miegamasis 2",
+   "kontur": [
+    [950, 510],
+    [1400, 510],
+    [1400, 800],
+    [950, 800]
+   ]
+  },
+  {
+   "lygis": 2,
+   "tipas": "hall",
+   "pavadinimas": "Holas 3 a.",
+   "kontur": [
+    [1150, 0],
+    [1400, 0],
+    [1400, 500],
+    [1150, 500]
+   ]
+  },
+  {
+   "lygis": 2,
+   "tipas": "living",
+   "pavadinimas": "Studija",
+   "kontur": [
+    [600, 0],
+    [1150, 0],
+    [1150, 500],
+    [600, 500]
+   ]
+  }
+ ],
+ "angos": [
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1400,
+   "y": 375,
+   "plotis": 100,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1150,
+   "y": 425,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 900,
+   "y": 350,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 700,
+   "y": 425,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 800,
+   "y": 500,
+   "plotis": 120,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 1275,
+   "y": 500,
+   "plotis": 120,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 225,
+   "y": 500,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "door",
+   "x": 900,
+   "y": 800,
+   "plotis": 250,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 600,
+   "y": 380,
+   "plotis": 70,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 750,
+   "y": 380,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 1000,
+   "y": 380,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 1275,
+   "y": 380,
+   "plotis": 120,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 550,
+   "y": 445,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 850,
+   "y": 510,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 1150,
+   "y": 510,
+   "plotis": 80,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 525,
+   "y": 800,
+   "plotis": 200,
+   "aukstis": 210
+  },
+  {
+   "lygis": 1,
+   "rusis": "door",
+   "x": 1175,
+   "y": 800,
+   "plotis": 200,
+   "aukstis": 210
+  },
+  {
+   "lygis": 2,
+   "rusis": "door",
+   "x": 1150,
+   "y": 375,
+   "plotis": 90,
+   "aukstis": 210
+  },
+  {
+   "lygis": 2,
+   "rusis": "door",
+   "x": 800,
+   "y": 500,
+   "plotis": 200,
+   "aukstis": 210
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 600,
+   "y": 1100,
+   "plotis": 400,
+   "aukstis": 260
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1150,
+   "y": 1100,
+   "plotis": 400,
+   "aukstis": 260
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 0,
+   "y": 250,
+   "plotis": 240,
+   "aukstis": 260
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 225,
+   "y": 0,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 575,
+   "y": 0,
+   "plotis": 60,
+   "aukstis": 90
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 925,
+   "y": 0,
+   "plotis": 240,
+   "aukstis": 150
+  },
+  {
+   "lygis": 0,
+   "rusis": "window",
+   "x": 1400,
+   "y": 800,
+   "plotis": 240,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 300,
+   "y": 590,
+   "plotis": 300,
+   "aukstis": 240
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 300,
+   "y": 190,
+   "plotis": 240,
+   "aukstis": 240
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 750,
+   "y": 0,
+   "plotis": 60,
+   "aukstis": 90
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 1000,
+   "y": 0,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 850,
+   "y": 800,
+   "plotis": 60,
+   "aukstis": 90
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 1400,
+   "y": 655,
+   "plotis": 150,
+   "aukstis": 150
+  },
+  {
+   "lygis": 1,
+   "rusis": "window",
+   "x": 1400,
+   "y": 440,
+   "plotis": 60,
+   "aukstis": 90
+  },
+  {
+   "lygis": 2,
+   "rusis": "window",
+   "x": 600,
+   "y": 250,
+   "plotis": 400,
+   "aukstis": 240
+  },
+  {
+   "lygis": 2,
+   "rusis": "window",
+   "x": 875,
+   "y": 0,
+   "plotis": 240,
+   "aukstis": 150
+  },
+  {
+   "lygis": 2,
+   "rusis": "window",
+   "x": 1275,
+   "y": 500,
+   "plotis": 120,
+   "aukstis": 240
+  }
+ ],
+ "laiptai": [
+  {
+   "lygis": 0,
+   "tipas": "stairs-u-winder",
+   "x": 1275,
+   "y": 135,
+   "rot": 0
+  },
+  {
+   "lygis": 1,
+   "tipas": "stairs-u-winder",
+   "x": 1275,
+   "y": 135,
+   "rot": 0
+  }
+ ],
+ "stogas": {
+  "tipas": "flat"
+ },
+ "erkeriai": [],
+ "balkonai": [],
+ "neimanoma": [],
+ "neimanoma_kita": [],
+ "count": {
+  "levels": 3,
+  "rooms": 19,
+  "openings": 36,
+  "stairs": 2,
+  "roofParts": 1,
+  "features": 2
+ }
+}

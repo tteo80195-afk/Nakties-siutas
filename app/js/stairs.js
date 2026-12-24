@@ -297,6 +297,13 @@
     if (!room) return { x: Math.round(pt[0]), y: Math.round(pt[1]), rot: rot0 || 0, d, clash: true };
     const others = p.items.filter((o) => o !== it && o.id !== it.id && (o.level || 0) === li && N.ITEMS[o.cat] && !N.ITEMS[o.cat].ceiling && o.cat !== 'rug' && !N.ITEMS[o.cat].z)
       .map((o) => { const od = N.itemDims(o); return G.itemPts(o, od.w, od.d); });
+    // Aruodas (37, 41: laiptų pataisa): jau padėti laiptai tempiami / stumiami rodyklėmis – lieka tiksliai ten, kur žmogus juos padėjo (kryptis – jo);
+    // jei kerta sieną ar kitą daiktą – pažymima (clash), bet neperkeliama į „artimiausią laisvą vietą“ (anksčiau grąžindavo 20–30 cm atgal)
+    if (it.id && rot0 != null && isFinite(+rot0) && isFinite(+it.x) && Math.hypot(pt[0] - it.x, pt[1] - it.y) > 1) { // tik tikrai patemptus (ne keičiant tipą vietoje)
+      const wl = N.levelGeom(p, li).walls.filter((wl) => wl.kind !== 'fence'), sc = footScore(p, li, room, others, pt[0], pt[1], +rot0, w, d, wl);
+      const r0 = { x: Math.round(pt[0]), y: Math.round(pt[1]), rot: Math.round(+rot0 * 100) / 100, d, clash: sc.bad > 0, room: room.id };
+      MEMO = { k: mk, v: r0, p }; return Object.assign({}, r0);
+    }
     // kryptys – pagal kambario kraštines (dažniausiai stačiakampis: 0°/90°/180°/270°)
     const angs = new Set();
     for (let k = 0; k < room.pts.length; k++) {

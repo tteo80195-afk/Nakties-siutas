@@ -1,0 +1,34 @@
+klaida: Per mažai šviesos: Valgomasis
+klaida: Į patalpą nėra durų: Skalbykla
+klaida: Arti sklypo ribos
+įspėjimas: Siauros lauko durys: Koridorius
+įspėjimas: Tarpatramis 11,6 m > 9 m – reikia laikančios sienos, sijos arba kolonos (patikrinti konstruktoriui)
+įspėjimas: Žema palangė be aptvaro: Miegamasis 2
+įspėjimas: Žema palangė be aptvaro: Miegamasis 2
+įspėjimas: Žema palangė be aptvaro: Vonia 2
+įspėjimas: Žema palangė be aptvaro: Prieškambaris 2
+įspėjimas: Žema palangė be aptvaro: Prieškambaris 2
+įspėjimas: Žema palangė be aptvaro: Vonia 3
+įspėjimas: Žema palangė be aptvaro: Miegamasis 3
+įspėjimas: Žema palangė be aptvaro: Miegamasis 3
+įspėjimas: Žema palangė be aptvaro: Miegamasis 4
+įspėjimas: Žema palangė be aptvaro: Miegamasis 4
+įspėjimas: Žema palangė be aptvaro: Miegamasis 5
+įspėjimas: Žema palangė be aptvaro: Miegamasis 5
+įspėjimas: Žema palangė be aptvaro: Svetainė 3
+įspėjimas: Žema palangė be aptvaro: Svetainė 3
+įspėjimas: Žema palangė be aptvaro: Svetainė 3
+įspėjimas: Žema palangė be aptvaro: Miegamasis 6
+įspėjimas: Žema palangė be aptvaro: Miegamasis 6
+įspėjimas: Žema palangė be aptvaro: Miegamasis 7
+įspėjimas: Žema palangė be aptvaro: Miegamasis 7
+įspėjimas: Žema palangė be aptvaro: Miegamasis 4
+įspėjimas: Žema palangė be aptvaro: Miegamasis 2
+įspėjimas: Žema palangė be aptvaro: Miegamasis 7
+įspėjimas: Žema palangė be aptvaro: Miegamasis 3
+įspėjimas: Tarpatramis 11,6 m > 7,2 m – reikia laikančios sienos, sijos arba kolonos (patikrinti konstruktoriui)
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Energinė klasė A+ – reikia A++
+patarimas: Įėjimo prieinamumas
+patarimas: Aukštas namas

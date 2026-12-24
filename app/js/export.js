@@ -85,7 +85,18 @@
   const CSS = `.room{stroke:none}.zone{opacity:.8}.we{fill:#1b1d22}.wi{fill:#4b505a}.cut{fill:#fff}.ol{fill:none;stroke:#424955;stroke-width:1.2}.lf{stroke-width:2.2}.oa{fill:none;stroke:#424955;stroke-width:1;stroke-dasharray:4 3}.og2{stroke:#4f9de0;stroke-width:1.4}.fs{fill:#fff;stroke:#424955;stroke-width:1}.fl2{fill:none;stroke:#424955;stroke-width:.8}.gl2{stroke:#4f9de0;stroke-width:2}.rug{fill:rgba(0,0,0,.04);stroke:#424955;stroke-width:.6;stroke-dasharray:3 2}.tree{fill:rgba(79,138,58,.3);stroke:#4f8a3a}.tree2{fill:rgba(79,138,58,.2)}.tl{stroke:#4f8a3a;stroke-width:.6}.roofs{fill:rgba(90,90,90,.1);stroke:#424955}.el{fill:#fff;stroke:#ff5a1f}.elw{stroke:#ff5a1f}.lt{fill:rgba(255,200,60,.25);stroke:#c99a1c}.arr{fill:none;stroke:#111;stroke-width:1.2}.void rect{fill:none;stroke:#424955;stroke-dasharray:6 4}.void line{stroke:#424955;stroke-dasharray:6 4}.lb{text-anchor:middle;font-family:Helvetica,Arial,sans-serif;fill:#111317}.mu2{fill:#5d6573}.ghost{display:none}.orph{fill:#d4351c}`;
 
   // bendri įrankiai kitiems PDF moduliams (pdf-client.js)
-  N._pdfLib = { loadPdf, loadFont, svgToPng, toJpeg, cropJpeg, ascii, uni, CSS };
+  /** KRITIKA S49: viršelio pavadinimas per visą plotį – šriftas mažinamas nuo pt0 iki pt1, jei vis tiek netelpa – dvi eilutės.
+      Grąžina { pt, lines, lh } (lh – eilutės aukštis mm). Šriftas (setFont) turi būti nustatytas prieš kvietimą; fk – A3 daugiklis. */
+  function fitTitle(doc, s, maxW, pt0, pt1, fk) {
+    fk = fk || 1;
+    let pt = pt0;
+    for (; pt > pt1; pt -= 1) { doc.setFontSize(pt * fk); if (doc.getTextWidth(s) <= maxW) break; }
+    doc.setFontSize(pt * fk);
+    let lines = doc.getTextWidth(s) <= maxW ? [s] : doc.splitTextToSize(s, maxW);
+    if (lines.length > 2) { lines = lines.slice(0, 2); let l = lines[1]; while (l.length > 1 && doc.getTextWidth(l + '…') > maxW) l = l.slice(0, -1); lines[1] = l.replace(/\s+$/, '') + '…'; }
+    return { pt, lines, lh: pt * fk * 0.3528 * 1.15 };
+  }
+  N._pdfLib = { loadPdf, loadFont, svgToPng, toJpeg, cropJpeg, ascii, uni, CSS, fitTitle };
   /* ---------- Parinktys ---------- */
   const SECTIONS = [
     ['galerija', 'Galerija (3D vaizdai)'],
@@ -272,8 +283,12 @@
       if (pro.s.contacts) { setF(8, false, [220, 226, 255]); T(doc.splitTextToSize(lt(pro.s.contacts), W - x - M - 40 * K)[0], x, 13 * K + 4.4 * FK); }
     }
     setF(10, false, [220, 226, 255]); T(date, W - M, 14 * K, { align: 'right' });
-    const yT = 24 * K + H * 0.62 + 14 * K;
-    setF(26, true, [255, 255, 255]); T(pname, M, yT);
+    let yT = 24 * K + H * 0.62 + 14 * K;
+    // KRITIKA S49: pavadinimas per visą plotį (mažinamas iki 16 pt, ilgas – dvi eilutės), skaičiai – eilute žemiau
+    setF(26, true, [255, 255, 255]);
+    const ft = fitTitle(doc, lt(pname), W - 2 * M, 26, 16, FK);
+    ft.lines.forEach((ln, i) => doc.text(ln, M, yT + i * ft.lh));
+    yT += (ft.lines.length - 1) * ft.lh;
     setF(11, false, [220, 226, 255]); T(!pro ? 'Individualaus namo projektas ir statybos pasiūlymas' : offer === 'client' ? 'Komercinis pasiūlymas Nr. ' + offerNo : 'Vidinė kalkuliacija (savikaina) – neperduoti užsakovui', M, yT + 8 * FK);
     if (pro && (client.name || client.address)) {
       const cl = [client.name ? 'Užsakovas: ' + client.name : '', client.address ? (client.name ? 'statybos vieta ' : 'Statybos vieta ') + client.address : ''].filter(Boolean).join(', ');
@@ -295,11 +310,11 @@
       ['Trukmė', durShort],
       ['Energinė klasė', E && E.cls ? E.cls : '–'],
     ];
-    const kw = (W - 2 * M - 120 * K) / 4;
+    const kw = (W - 2 * M) / 4, ky = Math.min(H - 12 * K, yT + (pro && (client.name || client.address) ? 22 : 17) * FK);
     kpis.forEach(([a, b], i) => {
-      const x = M + 120 * K + i * kw;
-      setF(8, false, [200, 208, 255]); T(a.toUpperCase(), x, yT - 2 * K);
-      setF(15, true, [255, 255, 255]); T(b, x, yT + 6 * FK);
+      const x = M + i * kw;
+      setF(8, false, [200, 208, 255]); T(a.toUpperCase(), x, ky);
+      setF(15, true, [255, 255, 255]); T(b, x, ky + 7.5 * FK);
     });
 
     /* 1a. Komercinis pasiūlymas / vidinė kalkuliacija (tik statybininko režime) */
@@ -763,6 +778,8 @@
       let y = 34 * K;
       toc.forEach(([t, pg], i) => {
         setF(12, false, INK); T(String(i + 1).padStart(2, '0'), M, y);
+        // KRITIKA S50: ilgas pavadinimas neužlipa ant puslapio numerio – mažinamas šriftas (iki 9 pt)
+        { const room = 150 * K - 12 * K - 12 * K; let fs = 12; while (fs > 9 && doc.getTextWidth(lt(t)) > room) { fs -= 0.5; setF(fs, false, INK); } }
         T(t, M + 12 * K, y);
         setF(12, true, BLUE); T(String(pg), M + 150 * K, y, { align: 'right' });
         doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.line(M, y + 2.6, M + 150 * K, y + 2.6);
@@ -771,7 +788,9 @@
       if (hero) imgFit(hero.url, hero.w, hero.h, M + 165 * K, 30 * K, W - M - (M + 165 * K), H * 0.5, 'shot0');
       setF(9, false, MUT);
       const notes = ['Dokumentas parengtas automatiškai pagal namo konfigūratoriaus projektą.', 'Brėžiniai – informaciniai; statybos leidimui reikalingas atestuoto architekto projektas.', offer === 'client' ? 'Kainos su PVM; pasiūlymas galioja iki ' + validTo + '.' : 'Kainos su PVM, eurais; kainos ir trukmė – orientacinės, pagal dabartinius pasirinkimus.'];
-      notes.forEach((t, i) => T(t, M + 165 * K, 30 * K + H * 0.5 + 10 * K + i * 5 * FK));
+      // KRITIKA S50: pastabos laužomos lapo ribose (anksčiau ilgi sakiniai buvo nukerpami ties dešiniuoju kraštu)
+      { const nx = M + 165 * K, nw = W - M - nx; let ny = 30 * K + H * 0.5 + 10 * K;
+        notes.forEach((t) => { doc.splitTextToSize(lt(t), nw).forEach((ln) => { doc.text(ln, nx, ny); ny += 4.2 * FK; }); ny += 1.4 * FK; }); }
     }
 
     /* Antraštės ir poraštės, puslapių numeriai */

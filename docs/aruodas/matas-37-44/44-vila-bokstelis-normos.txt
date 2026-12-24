@@ -1,0 +1,24 @@
+klaida: Per mažai šviesos: Svetainė
+klaida: Arti sklypo ribos
+įspėjimas: Mažoka šviesos: Virtuvė
+įspėjimas: Maža patalpa: Svetainė 2
+įspėjimas: Siauros lauko durys: Sandėliukas 2
+įspėjimas: Tarpatramis 11,1 m > 7,2 m – reikia laikančios sienos, sijos arba kolonos (patikrinti konstruktoriui)
+įspėjimas: Žema palangė be aptvaro: Kabinetas 2
+įspėjimas: Žema palangė be aptvaro: Kabinetas 2
+įspėjimas: Žema palangė be aptvaro: Kabinetas 2
+įspėjimas: Žema palangė be aptvaro: Miegamasis 2
+įspėjimas: Žema palangė be aptvaro: Prieškambaris 2
+įspėjimas: Žema palangė be aptvaro: Miegamasis 3
+įspėjimas: Žema palangė be aptvaro: Miegamasis 3
+įspėjimas: Žema palangė be aptvaro: Prieškambaris 2
+įspėjimas: Statūs sraigtiniai laiptai
+įspėjimas: Tarpatramis 9,6 m > 7,2 m – reikia laikančios sienos, sijos arba kolonos (patikrinti konstruktoriui)
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Žema palangė be aptvaro: Patalpa
+įspėjimas: Žema palangė be aptvaro: Patalpa
+įspėjimas: Žema palangė be aptvaro: Patalpa
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Energinė klasė A+ – reikia A++
+patarimas: Įėjimo prieinamumas
+patarimas: Aukštas namas

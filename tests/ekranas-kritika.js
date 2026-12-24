@@ -1,4 +1,4 @@
-// EKRANAS – kritikos (docs/kritika, šaka darbas/kritika) EKRANAS punktai: S34 viena statybos trukmė, S35 kaina intervale, S37 sijos tik statybininkams, S38 telefone viena antraštė.
+// EKRANAS – kritikos (docs/kritika, šaka darbas/kritika) EKRANAS punktai: S34 viena statybos trukmė, S35 kaina intervale, S37 sijos tik statybininkams, S38 telefone viena antraštė, S54 „Įrankiai“ telefone ne tuščias.
 // Paleidimas: node tests/ekranas-kritika.js   (paskutinė eilutė „EKRANAS KRITIKA: OK n/n“)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -49,6 +49,15 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
       const R = await pg.evaluate(() => { const v = (e) => { if (!e) return false; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.height > 0 && r.width > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' && e.getClientRects().length > 0; }; return { ms: v(document.querySelector('#mshead')), dbar: v(document.querySelector('#dbar')), x: [...document.querySelectorAll('#msclose, #dclose')].filter(v).length }; });
       chk(R.ms && !R.dbar && R.x === 1, `390: S38 – ${st}: viena antraštė ir vienas ✕`, JSON.stringify(R));
     }
+    // S54: Sąmatoje / Statyboje / Dokumentuose „Įrankiai“ – ne tuščias lapas (stalčius užsidaro, rodomi plano įrankiai)
+    for (const st of ['cost', 'build', 'docs']) {
+      await pg.evaluate((st) => N.App.setStep(st), st); await pg.waitForTimeout(1000);
+      await pg.click('[data-ms="tools"]'); await pg.waitForTimeout(700);
+      const R = await pg.evaluate(() => ({ ms: document.body.dataset.ms, drawer: document.body.dataset.drawer || null, n: [...document.querySelectorAll('#dock button')].filter((b) => b.getClientRects().length && b.getBoundingClientRect().height > 0).length }));
+      chk(R.ms === 'tools' && !R.drawer && R.n >= 5, `390: S54 – ${st} → „Įrankiai“: lapas ne tuščias (${R.n} įrankių)`, JSON.stringify(R));
+      if (st === 'cost') await pg.screenshot({ path: require('path').join(__dirname, '..', 'docs', 'reports', 'kadrai', 'ekranas', 's54-irankiai-390.png') });
+    }
+    await pg.evaluate(() => N.App.setStep('cost')); await pg.waitForTimeout(1000);
     await pg.click('#msclose'); await pg.waitForTimeout(800);
     chk(await pg.evaluate(() => !document.body.dataset.drawer && !document.body.dataset.ms), '390: S38 – ✕ uždaro lapą ir stalčių (kaip stalčiaus „Uždaryti“)');
     await pg.close();

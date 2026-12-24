@@ -391,7 +391,7 @@
     'raw-gk': { id: 'raw-gk', tex: 'plaster', color: '#d9d7d1' },
     'raw-concrete': { id: 'raw-concrete', tex: 'concrete', color: '#b2afa8' },
     'raw-slab': { id: 'raw-slab', tex: 'concrete', color: '#bdbab3' },
-    reveal: { id: 'reveal', tex: 'plaster', color: '#f1f0ec' },
+    reveal: { id: 'reveal', tex: 'plaster', color: '#f4f2ee', group: 'wall', name: 'Angokraštis – glaistas ir dažai' }, // K32: lygus dažytas paviršius (ne pilkas šiurkštus tinkas)
     'site-grass': { id: 'site-grass', tex: 'grass', color: '#7ea35e' },
     'terrain-grass': { id: 'terrain-grass', tex: 'grass', color: '#6f9352' },
     'roof-under': { id: 'roof-under', tex: 'sidingH', color: '#d8c8ac' },
@@ -2618,13 +2618,24 @@ vec3 NamasAgX( vec3 color ) {
     if (ix) for (let i = 0; i < ix.count; i += 3) tri(ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)); else for (let i = 0; i < pos.count; i += 3) tri(i, i + 1, i + 2);
     return s;
   }
+  let OAK_M = null; const AP_OAK = () => OAK_M || (OAK_M = plain('#a9825a', { roughness: 0.52 }));
+  const AP_DEF_FIN = { tread: { n: 'Ąžuolo pakopa', mat: 'ąžuolas, lakuota' }, riser: { n: 'Pakopos priekis, balta', col: 'balta' } };
   function ap3StairFinish(ctx) {
     const p = ctx.p, ST = N.Apdaila && N.Apdaila.stairs;
     if (!ST) return;
     for (const it of p.items || []) {
       if (!ST.isStairs(it)) continue;
-      const f = ST.of(it);
-      if (!f.tread && !f.riser && !f.rail && !f.post && !f.baluster && !f.stringer) continue;
+      const f = ST.of(it), noFin = !f.tread && !f.riser && !f.rail && !f.post && !f.baluster && !f.stringer;
+      if (noFin && !AP_DEF_FIN) continue;
+      if (noFin) { // S53: numatyta danga – tiesiogiai keičiama sujungtų (instancijuotų) pakopų partijos medžiaga (egzempliorių nekeliame – LOD perrašymas juos atgaivintų ir susidarytų z-fighting)
+        let done = false;
+        const wh = (mm) => mm && !mm.map && mm.color && mm.color.r > 0.62 && mm.color.g > 0.62 && mm.color.b > 0.6 && !(mm.metalness > 0.3);
+        ctx.root.traverse((im) => {
+          if (!im.isInstancedMesh || !im.userData.instIds || !im.userData.instIds.includes(it.id) || im.userData.apDefFin) return;
+          if ([].concat(im.material).every(wh)) { im.material = AP_OAK(); im.userData.apDefFin = true; done = true; }
+        });
+        if (done) continue;
+      }
       const grp = ctx.pick && ctx.pick.get(it.id);
       if (!grp) continue;
       const meshes = []; grp.traverse((m) => { if (m.isMesh && m.material && m.geometry && m.visible !== false) meshes.push(m); });
@@ -2655,6 +2666,11 @@ vec3 NamasAgX( vec3 color ) {
         treadM = by.get(best); for (const [mat, ms] of by) if (mat !== best) riserM = riserM.concat(ms);
       }
       const apply = (list, id, kind) => { const pr = id && ST.product(id); if (!pr || !list || !list.length) return 0; const mat = ap3FinishMat(pr, kind); list.forEach((m) => { m.material = mat; m.userData.apFinish = kind; }); return list.length; };
+      if (noFin) { // S53: laiptai be pasirinktos dangos – balta „dėžė“ ⇒ numatyta danga: ąžuolo pakopos, balti pakopų priekiai (tik jei medžiaga šviesi ir be tekstūros)
+        const plainWhite = (ms) => ms && ms.length && ms.every((m) => { const mm = m.material; return mm && !mm.map && mm.color && mm.color.r > 0.62 && mm.color.g > 0.62 && mm.color.b > 0.6; });
+        if (plainWhite(treadM)) { const mat = plain('#a9825a', { roughness: 0.52 }), rm = mat; treadM.forEach((m) => { m.material = mat; m.userData.apFinish = 'tread'; }); riserM.forEach((m) => { m.material = rm; m.userData.apFinish = 'riser'; }); } // lygi ąžuolo spalva (be tekstūros – sujungtos pakopos neturi tinkamų UV)
+        continue;
+      }
       apply(treadM, f.tread, 'tread'); apply(riserM, f.riser || f.stringer, 'riser'); apply(metal, f.rail || f.post || f.baluster, 'rail');
       if (f.rail && !metal.length) grp.userData.apRailNote = 'no-rail-meshes';
     }
@@ -3599,13 +3615,22 @@ vec3 NamasAgX( vec3 color ) {
         const opRooms = (op) => { const c = [w.a[0] + u[0] * (op.s0 + op.s1) / 2, w.a[1] + u[1] * (op.s0 + op.s1) / 2]; return [roomAt(rooms, [c[0] + n[0] * off, c[1] + n[1] * off]), roomAt(rooms, [c[0] - n[0] * off, c[1] - n[1] * off])]; };
         const gcut = N.Arch && N.Arch.garageDoorDrop ? ops.map((op) => { const rr = opRooms(op); return { s0: op.s0, s1: op.s1, d: N.Arch.garageDoorDrop(p, op.o, rr[0], rr[1]) }; }).filter((c) => c.d < 0) : [];
         const pS0 = -e0 + (e0 > 0 ? 0 : 0.5), pS1 = Lw + e1 - (e1 > 0 ? 0 : 0.5);
-        const pbox = (a0, a1, yTop, f0, f1) => { if (a1 - a0 > 0.5) batch.obox(pm, w.a, u, n, a0, a1, tLo, tHi, Math.min(yBot, yTop - 0.05), yTop, { pn: outSg > 0 ? pl : rawIn, nn: outSg < 0 ? pl : rawIn, end0: f0, end1: f1, bot: piles ? raw : null, top: yTop < -0.001 ? raw : undefined }); };
+        // K12 (20 pusrūsis): virš rūsio lango, siekiančio aukščiau cokolio apačios, cokolis prasideda nuo lango viršaus (langas nebeuždengtas)
+        if (hasBase) (p.openings || []).forEach((o) => {
+          if (!(o.level < 0) || o.kind !== 'window') return;
+          const top = M(zOf(p, o.level) + (o.sill || 0) + (o.h || 0)) + 0.02; if (!(top > yBot)) return;
+          const pr = G.proj(w.a, w.b, [o.x, o.y]); if (!pr || pr.d > t / 2 + 15) return;
+          const al = (o.x - w.a[0]) * u[0] + (o.y - w.a[1]) * u[1]; if (al < -o.w / 2 || al > Lw + o.w / 2) return;
+          gcut.push({ s0: Math.max(pS0, al - o.w / 2 - 2), s1: Math.min(pS1, al + o.w / 2 + 2), bot: Math.min(top, -0.06) });
+        });
+        gcut.sort((a, b) => a.s0 - b.s0);
+        const pbox = (a0, a1, yTop, f0, f1, yB) => { if (a1 - a0 > 0.5) batch.obox(pm, w.a, u, n, a0, a1, tLo, tHi, yB != null ? yB : Math.min(yBot, yTop - 0.05), yTop, { pn: outSg > 0 ? pl : rawIn, nn: outSg < 0 ? pl : rawIn, end0: f0, end1: f1, bot: piles ? raw : null, top: yTop < -0.001 ? raw : undefined }); };
         if (!gcut.length) batch.obox(pm, w.a, u, n, pS0, pS1, tLo, tHi, yBot, -0.0, { // X/G4: galas 0,5 cm į vidų – T sandūroje nesutampa su gretimos sienos cokolio plokštuma
           pn: outSg > 0 ? pl : rawIn, nn: outSg < 0 ? pl : rawIn, end0: e0 > 0 ? null : pl, end1: e1 > 0 ? null : pl, bot: piles ? raw : null, // kampe galas kitame cokolyje
         });
         else {
           let sA = pS0, first = true;
-          gcut.forEach((c) => { pbox(sA, c.s0, -0.0, first ? (e0 > 0 ? null : pl) : pl, pl); pbox(c.s0, c.s1, M(c.d), null, null); sA = c.s1; first = false; });
+          gcut.forEach((c) => { if (c.s0 < sA) return; pbox(sA, c.s0, -0.0, first ? (e0 > 0 ? null : pl) : pl, pl); if (c.bot != null) pbox(c.s0, c.s1, -0.0, pl, pl, c.bot); else pbox(c.s0, c.s1, M(c.d), null, null); sA = c.s1; first = false; });
           pbox(sA, pS1, -0.0, pl, e1 > 0 ? null : pl);
         }
         if (piles && !pileCtx) pileCtx = { pm }; // poliai – po ciklo, pagal N.Core.piles (S5)
