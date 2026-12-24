@@ -12,5 +12,12 @@
   "want": "0 taškų",
   "got": "8 iš 3100",
   "via": "spinduliai iš viršaus kas 25 cm"
+ },
+ {
+  "kind": "angos matomos iš 10 m",
+  "status": "ok",
+  "want": "0 uždengtų",
+  "got": "0 iš 19",
+  "via": "25 spinduliai kiekvienai angai"
  }
 ]

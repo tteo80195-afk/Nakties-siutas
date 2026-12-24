@@ -17,21 +17,28 @@
   "kind": "konsolė west",
   "status": "ok",
   "want": "300 cm",
-  "got": "300 cm; iš apačios {\"h\":325,\"zona\":\"slab:1/slab\",\"med\":\"#ffffff\"}",
+  "got": "300 cm; iš apačios {\"h\":325,\"zona\":\"facade/soffit\",\"med\":\"#ffffff\"}",
   "via": "planas + 3D spindulys"
  },
  {
   "kind": "konsolė east",
   "status": "ok",
   "want": "300 cm",
-  "got": "300 cm; iš apačios {\"h\":325,\"zona\":\"slab:1/slab\",\"med\":\"#ffffff\"}",
+  "got": "300 cm; iš apačios {\"h\":325,\"zona\":\"facade/soffit\",\"med\":\"#ffffff\"}",
   "via": "planas + 3D spindulys"
  },
  {
   "kind": "konsolė south",
   "status": "ok",
   "want": "280 cm",
-  "got": "280 cm; iš apačios {\"h\":325,\"zona\":\"slab:1/slab\",\"med\":\"#ffffff\"}",
+  "got": "280 cm; iš apačios {\"h\":325,\"zona\":\"facade/soffit\",\"med\":\"#ffffff\"}",
   "via": "planas + 3D spindulys"
+ },
+ {
+  "kind": "sienos virš stogo",
+  "status": "ok",
+  "want": "0 taškų",
+  "got": "0 iš 552",
+  "via": "spinduliai iš viršaus kas 25 cm"
  }
 ]

@@ -1,0 +1,23 @@
+įspėjimas: Tarpatramis 10,6 m > 9 m – reikia laikančios sienos, sijos arba kolonos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Žema palangė be aptvaro: Miegamasis 2
+įspėjimas: Žema palangė be aptvaro: Vaikų kambarys
+įspėjimas: Žema palangė be aptvaro: Vaikų kambarys 2
+įspėjimas: Žema palangė be aptvaro: Miegamasis 3
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Žema palangė be aptvaro: Svetainė 2
+įspėjimas: Žema palangė be aptvaro: Svetainė 2
+įspėjimas: Žema palangė be aptvaro: Prieškambaris 3
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Laikanti siena be atramos apačioje – patikrinti konstruktoriui
+įspėjimas: Energinė klasė A+ – reikia A++
+patarimas: Įėjimo prieinamumas
+patarimas: Siauros durys: Vaikų kambarys
+patarimas: Nepatikrinta: perdangos klojimo kryptis nenurodyta – priimta trumpesnė (7,6 m)
+patarimas: Nepatikrinta: perdangos klojimo kryptis nenurodyta – priimta trumpesnė (4,6 m)
+patarimas: Aukštas namas

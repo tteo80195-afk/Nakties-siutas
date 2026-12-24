@@ -1,0 +1,10 @@
+įspėjimas: Maža patalpa: Miegamasis 2
+įspėjimas: Tarpatramis 9,6 m > 7,2 m – reikia laikančios sienos, sijos arba kolonos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)
+įspėjimas: Energinė klasė A+ – reikia A++
+patarimas: Nepatikrinta: perdangos klojimo kryptis nenurodyta – priimta trumpesnė (6,6 m)
+patarimas: Siauros durys: Svetainė
+patarimas: Įėjimo prieinamumas
