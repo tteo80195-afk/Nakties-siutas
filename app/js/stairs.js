@@ -306,6 +306,8 @@
       for (let q = 0; q < 4; q++) angs.add(Math.round((((base + q * 90) % 360) + 360) % 360 * 100) / 100);
     }
     if (!angs.size) [0, 90, 180, 270].forEach((v) => angs.add(v));
+    // Aruodas (10, 25): jau padėti laiptai tempiami – kryptis tokia, kokią nustatė žmogus (anksčiau tempiant galėdavo „atsisukti“ į 0°)
+    if (it.id && rot0 != null && isFinite(+rot0)) { angs.clear(); angs.add(Math.round((((+rot0 % 360) + 360) % 360) * 100) / 100); }
     const b = G.bbox(room.pts);
     const walls = N.levelGeom(p, li).walls.filter((wl) => wl.kind !== 'fence');
     const search = (d) => {

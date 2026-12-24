@@ -621,7 +621,7 @@
       sl.receiveShadow = true; sl.castShadow = li > 0;
       Object.assign(sl.userData, { stage: st, level: li, part: 'slab', pick, disposable: true });
       root.add(sl);
-      if (li > 0) safe(() => slabSoffit(ctx, li, r, y0, y1, hb), 'konsolės apačia');
+      if (li > 0 || (li === 0 && p.levels.some((l) => l.idx < 0) && N.Terrain && !N.Terrain.isFlat(p))) safe(() => slabSoffit(ctx, li, r, y0, y1, hb), 'konsolės apačia'); // + 1 a. konsolė virš rūsio šlaite (namas 41)
       if (isA) { ctx.pick.set(r.id, sl); continue; }
       // lubos (E13b: r.ceilH – žemesnės lubos; tuštuma virš patalpos – lubų toje vietoje nėra, patalpa dvigubo aukščio)
       const VC = voidCeilOf(p, r);
