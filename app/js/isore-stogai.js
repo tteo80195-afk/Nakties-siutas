@@ -124,9 +124,9 @@
     for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { const q = [x0 + (x1 - x0) * (i + 0.5) / 12, y0 + (y1 - y0) * (j + 0.5) / 12]; if (!N.G.inPoly(q, pts)) continue; n++; if (upper.some((u) => N.G.inPoly(q, u))) c++; }
     return n ? c / n : 1;
   }
-  function lowerGroups(p) {
+  function lowerGroups(p, ignoreAuto) {
     const top = N.topLevel(p), RGm = RG(), out = [];
-    const inPart = new Set(); (p.roofs || []).filter((q) => !q.lowerAuto).forEach((q) => (q.rooms || []).forEach((id) => inPart.add(id)));
+    const inPart = new Set(); (p.roofs || []).filter((q) => !(ignoreAuto && q.lowerAuto)).forEach((q) => (q.rooms || []).forEach((id) => inPart.add(id)));
     for (const L of (p.levels || []).map((l) => l.idx).sort((a, b) => a - b)) {
       if (L < 0 || L >= top) continue;
       const upper = N.levelPolys(p, L + 1); if (!upper.length) continue;
@@ -155,7 +155,7 @@
     const has = (p.roofs || []).some((q) => q.lowerAuto);
     if (!has && (p.template || p.roof.lowerOff || p.roof.lowerKind === undefined && !lowerKindFor(p))) return false;
     const kind = p.roof.lowerKind || lowerKindFor(p); if (!kind) return false;
-    const G = lowerGroups(p);
+    const G = lowerGroups(p, true);
     if (!has) {
       const area = G.reduce((s2, g) => s2 + g.rooms.reduce((a, id) => a + N.roomArea(p.rooms.find((r) => r.id === id)), 0), 0);
       if (!G.length || area < 8) return false;
