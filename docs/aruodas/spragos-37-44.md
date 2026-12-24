@@ -3,6 +3,21 @@
 NAUJI NAMAI, 2026-12-24, ~14:10 UTC. Kopijuota ant `naktis-cedreo` 5ed6a211, matuoklis – ant 9008d6ba. Pleistro keičiami failai iki 7e2ce596 nepakito.
 Kadrai: `kadrai/<id>-v1…v3.jpg` (po ypatybių nustatymo per sąsają), `<id>-3d.jpg` (iškart po kopijavimo).
 
+## 0. Išplanavimas (3 ratas, ~15:10 UTC) – `pataisa-isplanavimas.patch`
+
+Perduota P. Tinka ant `naktis-cedreo` ac7cc197. Testas `tests/p-isplanavimas-37-44.js` (pleistro viduje): su pataisa 11/11, be jos 3/11.
+
+| Namas | Priežastis | Pataisa |
+|---|---|---|
+| 38: oficina 5,59 m šalia, kartu durys ir 4 langai | `core/apsaugos.js` `enforceSite`: oficina buvo 2 m už sklypo ribos, todėl programa ją nukėlė į sklypą | jei naujas kambarys liečia namą ir namas telpa – slenkamas sklypas, ne kambarys. Atskiram kambariui galioja senoji taisyklė |
+| 40: durys ±30 cm | `plan2d.js`: U laiptų vidurio plyšys nepagauna paspaudimo, todėl pažymimas ir tempiamas **visas kambarys**; holo siena su durimis pasislinko 30 cm. Dėl to neveikė ir „laiptų pataisa“ | permatomas paspaudimo plotas U laiptams |
+| 39: 2 dormeriai | matuoklis spaudžia ne tą vietą (kraštinius priskiria rytų / vakarų šlaitui) – **KOKYBĖ**, pataisa nusiųsta. Programa atmesdavo paspaudimą ant karnizo linijos | `siteui.js`: ant karnizo ar užlaidos – dedama 60 cm šlaite. Su abiem pataisomis visi 5 vietoje |
+
+Matuoklis ant ac7cc197 + šis pleistras (skliausteliuose – 14:08 be pleistrų): 37 – 93,8 (93,8), 38 – 92,1 (86,0), 39 – 93,0 (91,5), 40 – 98,5 (90,5), 41 – 100 (93,0), 42 – 96,1 (91,0), 44 – 91,1 (91,1) %. Kambarių, durų ir langų vietos klaidų nebeliko.
+Dalis pagerėjimo – iš P jau sulietos `stairs.js` pataisos. Likę: dalių stogai, portikas, balkonas, fasadas aukštui (**KOKYBĖ**), 37 laiptų ilgis (5 sk., 3 p.) ir terasų stogas (**IŠORĖ**).
+
+Regresija su pleistru: p-ribos 25/25, kokybe-ribos 9/9, p-plan-apskritimas 5/5, p-plan-kampai 4/4, p-apsaugos 31/31, p-laiptai-tipai 15/15, isore-aruodas-kukules 19/19. `p-aruodas-c` 20/21 ir su pleistru, ir be jo. Auksinių vaizdų neleidau.
+
 ## 1. Skubiausia: paruoštas pleistras `pataisa-37-44.patch`
 
 Tai pasiūlymas – programos kodo pats nekeičiau. Tinka ant 9008d6ba: `git apply docs/aruodas/pataisa-37-44.patch`.
