@@ -80,6 +80,23 @@ const overflow = () => (window._ekTxt || []).filter((t) => t.x1 > t.pw - 2 || t.
     chk(L2.length === 2 && L2.every((q) => (q.w >= 0.58 && q.w <= 0.72) || (q.h >= q.hmax - 0.02 && q.w <= 0.72 && q.w >= 0.4)), `${id}: #8 – diena ir viršelis: namas ${L2.map((q) => Math.round(q.w * 100) + ' %').join(' / ')} kadro pločio (riba 60–70 %)`, L2);
     chk(L2.length === 2 && L2[1].phi >= L2[0].phi && L2[1].phi >= 1.3, `${id}: #8 – viršelio kamera žemai (φ ${L2[1] && L2[1].phi})`, L2);
   }
+  /* KRITIKA 1500 #7 – pilnas PDF (galerija ir viršelis, pjūvio perspektyva) Aruodo kopijose 37, 38, 14: namas ≥ 60 % pločio, pjūvyje apdaila */
+  for (const id of ['37-kabantis-kubas', '38-dvaras-oficinos', '14-mansardinis-rusio-garazas']) {
+    const P = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'ekranas', `aruodas-${id}.json`), 'utf8'));
+    await pg.evaluate((P) => N.App.setProject(P, true), P);
+    await pg.waitForFunction(() => N.App.v3 && N.App.v3.ctx && !N.App.v3._busy && !N.App.v3._compiling, null, { timeout: 120000 }); await pg.waitForTimeout(2000);
+    const F = await pg.evaluate(async () => {
+      const v = N.App.v3, P3 = N.View3D.prototype, rp = P3.renderPhoto, shots = []; let sect = null; N.exportClientPDF_frame.log = []; N.App.galleryBudget = 6000;
+      v.renderPhoto = async function (o) { const u = await rp.apply(this, arguments); if (this.cutaway) sect = { culled: (this._glCulled || []).length, off: !!N.GL_NASUMAS_OFF, u }; else if (this.mode !== 'walk') shots.push(u); return u; };
+      try { await N.exportPDF(N.App.p, v, { kind: 'full' }); } catch (e) { return { err: String(e && e.message || e) }; } finally { delete v.renderPhoto; N.App.galleryBudget = null; }
+      return { log: N.exportClientPDF_frame.log, shots: shots.slice(0, 1), sect };
+    });
+    if (F.err) { chk(false, `${id}: pilnas PDF`, F.err); continue; }
+    if (DUMP) { F.shots.forEach((u) => require('fs').writeFileSync(`${DUMP}/${id}-pilnas-virselis.jpg`, Buffer.from(u.split(',')[1], 'base64'))); if (F.sect) require('fs').writeFileSync(`${DUMP}/${id}-pilnas-pjuvis.jpg`, Buffer.from(F.sect.u.split(',')[1], 'base64')); }
+    const L0 = F.log.filter((q) => q.phi > 1);
+    chk(L0.length >= 1 && L0.every((q) => q.w >= 0.6 || (q.h >= q.hmax - 0.02 && q.w >= 0.4)), `${id}: pilno PDF viršelis / galerija – namas ${L0.map((q) => Math.round(q.w * 100) + ' %').join(', ')} pločio (≥ 60 % arba visas aukštis)`, L0);
+    chk(!F.sect || (F.sect.culled === 0 && F.sect.off), `${id}: pilno PDF pjūvio perspektyva – vidus nepaslėptas (apdaila, baldai)`, F.sect && { culled: F.sect.culled, off: F.sect.off });
+  }
   /* S49 – visų šablonų pavadinimai telpa viršelyje (tas pats šriftas ir plotis kaip pdf-client.js) */
   const S = await pg.evaluate(async () => {
     const Lb = N._pdfLib; await Lb.loadPdf(); const f = await Lb.loadFont(); const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
