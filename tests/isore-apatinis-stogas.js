@@ -19,6 +19,8 @@ const R = L.checker('isore-apatinis-stogas');
     mk([[600, 0, 1200, 500]]); N.App.commit(); I.removeLower(p); N.App.commit(); out.removed = (p.roofs || []).filter((q) => q.lowerAuto).length; out.off = !!p.roof.lowerOff;
     // šablonas – neliečiamas
     mk([[600, 0, 1200, 500]]); p.template = 'x'; N.App.commit(); out.tpl = (p.roofs || []).filter((q) => q.lowerAuto).length;
+    // #3: viršuje tik bokštelis + savas nuolydis
+    mk([[700, 100, 1000, 400]]); p.roof.lowerPitch = 40; N.App.commit(); out.towerParts = (p.roofs || []).filter((q) => q.lowerAuto).map((q) => q.pitch); out.towerFlat = flatShare();
     return out;
   });
   R.chk(r.before > 0.3, `be pagalbos plokščia dalis ${Math.round(r.before * 100)} %`, 'X');
@@ -26,6 +28,7 @@ const R = L.checker('isore-apatinis-stogas');
   R.chk(r.cov, 'stogas dengia visą planą', 'X');
   R.chk(r.grown.length === 0 || r.grown.every((n) => n > 0), 'viršutiniam aukštui išaugus sinchronizuojama (dalių be patalpų nėra)', 'X');
   R.chk(r.removed === 0 && r.off, '„Pašalinti“ gerbiamas – automatiškai nebededama', 'X');
+  R.chk(r.towerParts.length >= 1 && r.towerParts.every((x) => x === 40) && r.towerFlat <= 0.05, `viršuje tik bokštelis: apatinio aukšto stogas ${r.towerParts.join(',')}° (savas nuolydis 40°), plokščia dalis ${Math.round(r.towerFlat * 100)} %`, 'X');
   R.chk(r.tpl === 0, 'šablonai neliečiami', 'X');
   const e = A.log.err.filter((x) => !/favicon/.test(x)); R.chk(!e.length, 'be konsolės klaidų' + (e.length ? ': ' + e[0].slice(0, 160) : ''), 'X');
   R.summary(); await A.close();

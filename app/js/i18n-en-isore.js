@@ -298,6 +298,11 @@
     "Balkonas virš portiko": "Balcony above the portico",
     "Priekiniai laiptai": "Front steps",
     "Plotis, gylis ir aukštis – daikto matmenų laukuose.": "Width, depth and height – in the item size fields.",
+    "Be automatinių durų": "No automatic door",
+    "Tik aukštui": "Only floor",
+    "Šlaito nuolydis, °": "Roof pitch, °",
+    "Balkonas": "Balcony",
+    "aukštas": "floor",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

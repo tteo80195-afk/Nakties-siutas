@@ -262,7 +262,7 @@
       const pl = it.snPl;
       if (!pl) return;
       const rec = Object.assign({ id: 'it-' + it.id, itemId: it.id, type: A.type, variant: v.id, d: dm.d, h: dm.h || def.h || T.h }, pl, { w: dm.w, level });
-      ['trap', 'sill', 'lintel', 'floors', 'roof', 'glass', 'cols', 'cd', 'rise', 'bal', 'steps'].forEach((k) => { if (it[k] != null) rec[k] = it[k]; }); if (it.ay != null && isFinite(+it.ay)) rec.y = +it.ay; // K19: it.y – daikto vieta PLANE (ne aukštis nuo grindų – anksčiau balkonas kabojo +10 m)
+      ['trap', 'sill', 'lintel', 'floors', 'roof', 'glass', 'cols', 'cd', 'rise', 'bal', 'steps', 'noDoor'].forEach((k) => { if (it[k] != null) rec[k] = it[k]; }); if (it.ay != null && isFinite(+it.ay)) rec.y = +it.ay; // K19: it.y – daikto vieta PLANE (ne aukštis nuo grindų – anksčiau balkonas kabojo +10 m)
       out.push(rec);
     });
     return out;
@@ -335,6 +335,7 @@
       priestatui (src.doorKey), todėl vartotojo ištrintos durys neatsiranda iš naujo. Grąžina pakeistų priestatų skaičių. */
   const DOOR_TYPES = { balcony: 1, juliet: 1 };
   function ensureDoor(p, rec) {
+    if (rec.noDoor) return 0; // nauji namai 44: naudotojas nenori automatinių balkono durų
     const ee = e2(p) * 2, u = rec.u, n = rec.n, A = rec.a, w = rec.w;
     const rel = (o) => { const dx = o.x - A[0], dy = o.y - A[1]; return { s: dx * u[0] + dy * u[1], h: dx * n[0] + dy * n[1] }; };
     const onWall = (o) => { if ((o.level || 0) !== rec.level || (o.kind !== 'door' && o.kind !== 'window')) return false; const r = rel(o); return Math.abs(r.h + ee / 2) <= ee / 2 + 6 && r.s > -(o.w || 90) / 2 && r.s < w + (o.w || 90) / 2; };
@@ -541,7 +542,7 @@
       const rec = Object.assign({ id: N.uid ? N.uid('ar') : 'ar' + Math.random().toString(36).slice(2, 8), type: spec.type, variant: v.id, d: spec.d || dim(spec.type, v, 'd'), h: spec.h || dim(spec.type, v, 'h') }, pl);
       if (spec.y != null) rec.y = spec.y; else if (v.p.y != null) rec.y = v.p.y;
       // skaitiniai parametrai (Aruodo kopijavimas): trapecijos kraštų įtraukimas, apatinės / viršutinės stiklo ribos, aukštų skaičius, stogo tipas, stiklinimas
-      ['trap', 'sill', 'lintel', 'floors', 'roof', 'glass', 'cols', 'cd', 'rise', 'bal', 'steps'].forEach((k) => { if (spec[k] != null) rec[k] = spec[k]; });
+      ['trap', 'sill', 'lintel', 'floors', 'roof', 'glass', 'cols', 'cd', 'rise', 'bal', 'steps', 'noDoor'].forEach((k) => { if (spec[k] != null) rec[k] = spec[k]; });
       p.exterior = p.exterior || {};
       (p.exterior.arch = p.exterior.arch || []).push(rec);
       p._rev = (p._rev || 0) + 1;

@@ -337,10 +337,10 @@ async function build(pg, S) {
       const p = N.App.p; if (!N.ROOF_TYPES[sg.tipas]) return { ok: false, imp: true, why: `stogo tipo ${sg.tipas} nėra` };
       let why = `tipas ${p.roof.type}`, ok = p.roof.type === sg.tipas;
       let m = null; try { m = N.RoofGeo.model(p); } catch (e) { /* */ }
-      const faces = m ? m.roofs.flatMap((r) => r.faces || []) : [], pit = faces.length ? Math.max(...faces.map((f) => f.pitch || 0)) : null;
+      const faces = m ? m.roofs.flatMap((r) => r.faces || []) : [], pit0 = faces.length ? Math.max(...faces.map((f) => f.pitch || 0)) : null, LI = m ? (m.roofs.find((q) => q.id === 'main') || {}).legacyInfo : null, pit = pit0 == null && LI ? LI.low : pit0; // laužtinis / drugelis (senasis stogas): šlaitų nuolydžiai – model.main.legacyInfo (X)
       if (sg.nuolydis) { why += `, nuolydis ${pit != null ? Math.round(pit) : '?'}° / ${sg.nuolydis}°`; ok = ok && pit != null && Math.abs(pit - sg.nuolydis) <= 1; }
       if (sg.karnizas != null) { const ov = p.roof.overhang; why += `, karnizas ${ov} / ${sg.karnizas} cm`; ok = ok && Math.abs(ov - sg.karnizas) <= tol; }
-      if (sg.kraigas && m) { const r = m.roofs.find((q) => q.id === 'main') || m.roofs[0], L = ((r && r.lines) || {}).ridge || []; const k = L.slice().sort((a, b) => Math.hypot(b.b[0] - b.a[0], b.b[1] - b.a[1]) - Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]))[0]; const d = k ? (Math.abs(k.b[0] - k.a[0]) >= Math.abs(k.b[1] - k.a[1]) ? 'x' : 'y') : '–'; why += `, kraigas ${d} / ${sg.kraigas}`; ok = ok && (d === sg.kraigas || !k && sg.tipas === 'shed'); }
+      if (sg.kraigas && m) { const r = m.roofs.find((q) => q.id === 'main') || m.roofs[0], L = ((r && r.lines) || {}).ridge || (r && r.legacyInfo ? r.legacyInfo.ridges : []) || []; const k = L.slice().sort((a, b) => Math.hypot(b.b[0] - b.a[0], b.b[1] - b.a[1]) - Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]))[0]; const d = k ? (Math.abs(k.b[0] - k.a[0]) >= Math.abs(k.b[1] - k.a[1]) ? 'x' : 'y') : '–'; why += `, kraigas ${d} / ${sg.kraigas}`; ok = ok && (d === sg.kraigas || !k && sg.tipas === 'shed'); }
       /* kritikas 2 (K14): matomas stogas – spinduliai žemyn kas 50 cm per 1 a. plotą; šlaitiniam stogui (be plokščių dalių specifikacijoje) plokščių taškų ≤ 15 % */
       if (sg.nuolydis && !sg.plokscDalys) {
         const v = N.App.v3, T = THREE, rc = new T.Raycaster(), objs = []; v.root.updateMatrixWorld(true);

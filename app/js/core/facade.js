@@ -64,7 +64,8 @@
       plinthColor: ex.plinth || '#55595f',
     };
   }
-  const levelMat = (p, li) => { const c = cfg(p); return li >= 1 && c.upper ? c.upper : c.main; };
+  // nauji namai 37: fasadas kiekvienam aukštui atskirai – p.exterior.levels = { '1': 'fac-…', '2': … } (aukšto indeksas); be jo – „1 a.“ (main) ir „visi viršutiniai“ (upper)
+  const levelMat = (p, li) => { const c = cfg(p), lv = (p.exterior || {}).levels, o = lv && lv[li]; return o && MAT(o) ? o : li >= 1 && c.upper ? c.upper : c.main; };
   const dirOf = (o) => (Math.abs(o[0]) > Math.abs(o[1]) ? (o[0] > 0 ? 'E' : 'W') : o[1] > 0 ? 'S' : 'N');
   const polyA = (P) => { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
   /** Vertikalaus daugiakampio plotas (cm²) – kaip roofgeo.js wallArea (frontonų plotas sąmatoje). */
@@ -1218,6 +1219,7 @@
         if (!r.pitched || !(r.type === 'gable' || r.type === 'barn' || r.type === 'hip')) return;
         (r.walls || []).forEach((w) => {
           const pts = w.pts; if (!pts || pts.length < 3) return;
+          if (!gableGlassOn(p, w.o)) return;
           const o = w.o, u = [-o[1], o[0]], A0 = pts[0], poly = pts.map((q) => [(q[0] - A0[0]) * u[0] + (q[1] - A0[1]) * u[1], q[2]]);
           const zmin = Math.min(...poly.map((q) => q[1])), zmax = Math.max(...poly.map((q) => q[1])), H = zmax - zmin; if (H < 80) return;
           const z0 = zmin + Math.max(30, 0.1 * H);
@@ -1232,10 +1234,12 @@
     });
   }
   /** Stiklinti frontonai (p.exterior.gableGlass): stiklo plotas m² (frontono daugiakampis × 0,77 – stiklas be apvado), kaina LAN-10 × 1,6 (prielaida – tikslinama). */
+  /** p.exterior.gableGlass: true (visi frontonai) arba { N, S, E, W } (tik pažymėti pagal išorinės normalės pasaulio šalį). */
+  function gableGlassOn(p, o) { const g = (p.exterior || {}).gableGlass; return g === true || !!(g && typeof g === 'object' && g[dirOf(o)]); }
   function gableGlassArea(p) {
     if (!(p.exterior && p.exterior.gableGlass) || !N.RoofGeo) return 0;
     let a = 0;
-    N.RoofGeo.model(p).roofs.forEach((r) => { if (!r.pitched || !(r.type === 'gable' || r.type === 'barn' || r.type === 'hip')) return; (r.walls || []).forEach((w) => { if (w.pts && w.pts.length >= 3) a += vArea(w.pts) / 1e4; }); });
+    N.RoofGeo.model(p).roofs.forEach((r) => { if (!r.pitched || !(r.type === 'gable' || r.type === 'barn' || r.type === 'hip')) return; (r.walls || []).forEach((w) => { if (w.pts && w.pts.length >= 3 && gableGlassOn(p, w.o)) a += vArea(w.pts) / 1e4; }); });
     return a * 0.77;
   }
   function gableWinLines(p) {
