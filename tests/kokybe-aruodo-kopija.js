@@ -619,6 +619,13 @@ async function build(pg, S) {
     `- Paspaudimų ${G.good + G.bad + G.imp}: geri ${G.good}, blogi ${G.bad}, neįmanomi ${G.imp} (kambarių ${G.impRoom}, kitų ${G.impOther}).`, ``,
     `| Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Normų raudonos (kritikas 5) | Kas krenta |`, `|---|---|---|---|---|---|---|---|---|---|`,
     ...out.map((x) => `| ${x.id} ${x.pavadinimas !== x.id ? '– ' + x.pavadinimas : ''} | **${(x.pctA || 0).toFixed(1)} %** | ${(x.pctB || 0).toFixed(1)} % | ${x.clicks} | ${x.good} | ${x.bad} | ${x.impRoom || 0} | ${x.impOther || 0} | ${x.norms ? (x.norms.red ? '**' + x.norms.red + '** – ' + x.norms.ex.join('; ').replace(/\|/g, '/').slice(0, 160) : '0 ✅') : '–'} | ${x.steps.filter((s) => !s.ok).map((s) => `${s.imp ? 'NEĮMANOMA: ' : ''}${s.name} (${s.n}) – ${s.why}`).join('; ').replace(/\|/g, '/').slice(0, 900) || '–'} |`), ``,
+    `## Ko matuoklis NEBANDO (100 % ≠ „visiškai toks pat“)`, ``,
+    `Procentas skaičiuojamas tik iš bandytų paspaudimų. Nebandoma (ar bandoma ne iki galo), todėl į % neįeina:`, ``,
+    `- fasado medžiaga pagal aukštą per „Taikyti → Tik aukštui“ (pvz. 37 – termomediena 2 a.; bandoma tik „Viršutinių aukštų fasadas“);`,
+    `- portiko kolonų skaičius ir frontonas, jei kolonados per dvigubą spustelėjimą ant stogo pasiekti nepavyksta (tada dedamas „Architektūra“ prieangis);`,
+    `- nuovaža / pravažiavimas, aukštas cokolis, lauko laiptai, perdangos apačios ir konsolės apdaila, stiklinti frontonai, stogo danga ant sienų;`,
+    `- fasado, langų rėmų ir stogo spalvos / gaminiai (tik tipas ir geometrija);`,
+    `- ypatybės be vietos apraše lyginamos tik pločiu ir puse (\`nematuota\` stulpelis – kas liko visai nematuota).`, ``,
     `## Žingsniai`, ``, ...out.flatMap((x) => [`### ${x.id} – ${x.pavadinimas}`, ``, ...x.steps.map((s) => `- ${s.ok ? '✅' : s.imp ? '⛔' : '❌'} ${s.name} – ${s.n} pasp.${s.why ? ' – ' + s.why : ''}`), ...(x.nematuota && x.nematuota.length ? [`- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): ${x.nematuota.join(', ')}`] : []), ``])].join('\n');
   fs.mkdirSync(path.join(ROOT, 'docs', 'reports'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'docs', 'reports', 'aruodo-kopija.md'), md + '\n');

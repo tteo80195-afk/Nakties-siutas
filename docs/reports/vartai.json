@@ -1,7 +1,7 @@
 {
- "head": "5a3ffe52",
- "base": "5a3ffe5",
- "at": "2026-12-24T13:26:52.623Z",
+ "head": "24e88357",
+ "base": "a0da0f0",
+ "at": "2026-12-24T17:20:57.100Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -59,7 +59,7 @@
   },
   "10": {
    "s": "raudona",
-   "why": "(g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (79395 trikampių)",
+   "why": "(g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (79355 trikampių)",
    "keys": [
     "(g) z-fighting: sutampančios plokštumos # iš # šablonų (# trikampių)"
    ]
@@ -88,7 +88,7 @@
   },
   "19": {
    "s": "raudona",
-   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 10/25",
+   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 11/25",
    "keys": [
     "(D#) E atidaro tas duris# į kurias žiūrima: #/#"
    ]
@@ -249,9 +249,8 @@
    "keys": []
   },
   "KA": {
-   "s": "žalia",
-   "why": "",
-   "keys": []
+   "s": "nėra",
+   "why": "testas dar nesulietas į šaką"
   },
   "KP": {
    "s": "žalia",
@@ -259,11 +258,8 @@
    "keys": []
   },
   "KD": {
-   "s": "raudona",
-   "why": "lietvamzdžiai neina per angas (282 namų)",
-   "keys": [
-    "lietvamzdžiai neina per angas (# namų)"
-   ]
+   "s": "nėra",
+   "why": "testas dar nesulietas į šaką"
   },
   "KVP": {
    "s": "raudona",
@@ -295,7 +291,10 @@
     "#-mazos-patalpos: visi # kambariai naudojami",
     "#-didziosios-erdves: visi # kambariai naudojami",
     "#-sala-pravaziavimas-pirtis: visi # kambariai naudojami",
-    "#-ribos-ilgi-siauri-smailus: visi # kambariai naudojami"
+    "#-ribos-ilgi-siauri-smailus: visi # kambariai naudojami",
+    "#-kabantis-kubas: visi # kambariai naudojami",
+    "#-perstumti-kubai: visi # kambariai naudojami",
+    "#-vila-bokstelis: visi # kambariai naudojami"
    ]
   },
   "SV": {
@@ -319,14 +318,11 @@
   },
   "g": {
    "s": "raudona",
-   "why": "dviaukstis-180-virsus: skiriasi 7.08 % taškų (≤ 4 %), vidutiniškai 6.95 (≤ 6) · dviaukstis-180-pietryciai: skiriasi 5.79 % taškų (≤ 4 %), vidutiniškai 8.09 (≤ 6) · dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje)",
+   "why": "dviaukstis-180-virsus: skiriasi 7.14 % taškų (≤ 4 %), vidutiniškai 6.54 (≤ 6) · dviaukstis-180-pietryciai: skiriasi 5.52 % taškų (≤ 4 %), vidutiniškai 7.07 (≤ 6) · dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje)",
    "keys": [
     "dviaukstis-#-virsus: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "dviaukstis-#-pietryciai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "dviaukstis-#-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kė",
-    "klasika-mansarda-virsus: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
-    "klasika-mansarda-pietryciai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
-    "klasika-mansarda-siaures-vakarai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsake",
     "klasika-mansarda-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsak"
    ]
