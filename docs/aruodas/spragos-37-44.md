@@ -17,10 +17,10 @@ Adresatai: **P / IŠORĖ / EKRANAS / APDAILA**, matuoklio klaidos – **KOKYBĖ*
 | 40 perstumti kubai | 52/52 | 213 | 86,4 % ✗ | tikslus |
 | 41 kubas šlaite | 42/42 | 146 | 91,0 % ✗ | **blogas**: stiklinis cokolinis aukštas nematomas (2) |
 | 42 pakopinės terasos | 63/63 | 259 | 86,5 % ✗ | tikslus |
-| 43 du barnhouse | 40/40 | 147 | matuojama | tūriai geri; nėra falco ant sienų, frontone kryželiai |
-| 44 vila su bokšteliu | 75/78 | 290 | matuojama | **blogas**: vila be šlaitinio stogo, balkonas ant bokštelio (3, 4) |
+| 43 du barnhouse | 40/40 | 147 | 100 % ✓ | tūriai geri; nėra falco ant sienų, frontone kryželiai |
+| 44 vila su bokšteliu | 75/78 | 290 | 97,9 % ✓ | **blogas**: vila be šlaitinio stogo, balkonas ant bokštelio (3, 4) |
 
-**Svarbiausia: skaičiai su vaizdu nesutampa į abi puses.** 41 „42/42“, o pusės namo nesimato; 39 „95,6 % ✓“ su sienomis virš stogo; 40 atrodo tiksliai, o gauna 86,4 %.
+**Svarbiausia: skaičiai su vaizdu nesutampa į abi puses.** 41 „42/42“, o pusės namo nesimato; 39 „95,6 % ✓“ su sienomis virš stogo; 44 „97,9 % ✓“ be vilos stogo; 40 atrodo tiksliai, o gauna 86,4 %.
 Kopijuotojas tyliai praleidžia ypatybes, kurių nemoka (konsolė, fasadas aukštui, pravažiavimas, parapetas, danga) – jų nėra net tarp „nebandyta“. Todėl jas tikrina `tests/nauji-namai-ypatybes.js`.
 
 ## Spragos pagal svarbą
@@ -43,6 +43,7 @@ Kopijuotojas tyliai praleidžia ypatybes, kurių nemoka (konsolė, fasadas aukš
 | 14 | 37 | HST 200×250 virsta tipu „tall“ | **APDAILA** | vienintelis netikslus 37 namo elementas |
 | 15 | 37 | „Be apdailos“ kambario būsenos nėra (antstatas) | **APDAILA** | jau koordinatoriaus sąraše |
 | 16 | 37–44 | Daug veiksmų: 146–386 namui, vidutiniškai 255 | **EKRANAS** | daugiausia – angų dydžiai po vieną; reikia „kopijuoti langą / pritaikyti visiems pažymėtiems“ |
+| 17 | 40 | Įvažiavimas nutiesiamas prie svetainės, o ne prie garažo ar pravažiavimo | **P** | kadras `40-…-v1.jpg`; sklypo įvažiavimo aprašas nenurodė, tai programos numatytasis kelias |
 
 ## KOKYBEI – matuoklis
 
@@ -54,7 +55,8 @@ Kopijuotojas tyliai praleidžia ypatybes, kurių nemoka (konsolė, fasadas aukš
 6. **38 vakarų oficina** nupiešta 5,6 m ne vietoje, todėl krinta ir 5 jos angos; kopijuotojas ją padėjo tiksliai. Priežasties neieškojau.
 7. **39 mansarda**: „nuolydis ?°“ – laukai `#f-mlow`, `#f-mup`, `#f-mh1` yra, bet nenaudojami.
 8. **Kambariai 10 cm netikslūs** (37 – keturi, 42 – trys), kopijuotojas tuos pačius nupiešia tiksliai. Priežasties neieškojau.
-9. Sienų virš stogo netikrina niekas – spinduliai iš viršaus kas 25 cm tai pagauna.
+9. **Stogo klaida sveria per mažai**: 44 name 90 % ploto po plokščiu stogu vietoj keturšlaičio, o tai tik 5 blogi paspaudimai iš 234.
+10. Sienų virš stogo netikrina niekas – spinduliai iš viršaus kas 25 cm tai pagauna.
 
 ## Kaip pakartoti
 
