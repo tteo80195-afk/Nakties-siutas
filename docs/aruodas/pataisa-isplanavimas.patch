@@ -1,0 +1,95 @@
+--- a/app/js/core/apsaugos.js
++++ b/app/js/core/apsaugos.js
+@@ -550,6 +550,15 @@
+         if (hb.w <= sb.w && hb.h <= sb.h) {
+           const dx = hb.x0 < sb.x0 ? hb.x0 - sb.x0 : hb.x1 > sb.x1 ? hb.x1 - sb.x1 : 0, dy = hb.y0 < sb.y0 ? hb.y0 - sb.y0 : hb.y1 > sb.y1 ? hb.y1 - sb.y1 : 0;
+           if ((dx || dy) && Math.max(Math.abs(dx), Math.abs(dy)) <= 100) { p.site.x = Math.round(sb.x0 + dx); p.site.y = Math.round(sb.y0 + dy); siteStops.push({ id: r.id, name: rName(r), how: 'site' }); return; }
++          // Aruodas (38 dvaro oficina): naujas kambarys LIEČIA namą (tas pats aukštas) – tai to paties namo dalis, todėl ir toliau nei 1 m slenkamas sklypas (iki ribos paliekama iki 3 m), o ne kambarys nukeliamas į kitą namo pusę.
++          // Atskirai toli nubraižytas kambarys (K1) ir sklypas su reljefo taškais ar nubraižytais objektais – kaip anksčiau.
++          const S0 = p.site, fixedStuff = (Array.isArray(S0.points) && S0.points.length) || (S0.objects || []).some((o) => o && o.geom);
++          if ((dx || dy) && !isOut(r) && !fixedStuff && sameLevel(p, r).some((q) => !isOut(q) && (r.pts.some((v) => edgeDist(v, q.pts) <= 5) || q.pts.some((v) => edgeDist(v, r.pts) <= 5)))) {
++            const mx = Math.min(300, (sb.w - hb.w) / 2), my = Math.min(300, (sb.h - hb.h) / 2);
++            if (dx) S0.x = Math.round(dx < 0 ? hb.x0 - mx : hb.x1 + mx - sb.w);
++            if (dy) S0.y = Math.round(dy < 0 ? hb.y0 - my : hb.y1 + my - sb.h);
++            siteStops.push({ id: r.id, name: rName(r), how: 'site' }); return;
++          }
+         }
+       }
+       const others = isOut(r) ? [] : sameLevel(p, r).map((q) => q.pts), fb = G().bbox(site);
+--- a/app/js/plan2d.js
++++ b/app/js/plan2d.js
+@@ -296,7 +296,7 @@
+       if (o.noFurniture && !c.stairs) return;
+       const dm = N.itemDims(it);
+       const sel = o.sel && o.sel.id === it.id ? ' seli' : '';
+-      out += `<g data-k="i" data-id="${it.id}" class="it${sel}${c.outdoor ? ' out' : ''}" transform="translate(${it.x} ${it.y}) rotate(${it.rot || 0})">${sym(c.sym, dm.w, dm.d, it)}</g>`;
++      out += `<g data-k="i" data-id="${it.id}" class="it${sel}${c.outdoor ? ' out' : ''}" transform="translate(${it.x} ${it.y}) rotate(${it.rot || 0})">${/^stairs-u/.test(it.cat) ? `<rect x="${-dm.w / 2}" y="${-dm.d / 2}" width="${dm.w}" height="${dm.d}" fill="none" style="fill:none;stroke:none;pointer-events:all"/>` /* U laiptų vidurio plyšys: paspaudus centrą turi būti pagauti laiptai, ne kambarys po jais (kitaip tempiama visa patalpa – 40 namo holas, durys ±30 cm) */ : ''}${sym(c.sym, dm.w, dm.d, it)}</g>`;
+     });
+     if (o.fcheck && N.FurnCheck) out += N.FurnCheck.svg(p, li); // baldų patikra (furncheck.js)
+     // laiptai iš apačios (anga šiame aukšte)
+--- a/app/js/siteui.js
++++ b/app/js/siteui.js
+@@ -62,6 +62,14 @@
+   const site = (p) => (p.site = p.site || {});
+   const topLevel = (p) => { const g = N.groundLevels(p); return g.length ? g[g.length - 1] : 0; };
+   const onRoof = (p, x, y) => N.levelPolys(p, topLevel(p)).some((q) => G.inPoly([x, y], q));
++  /** Taškas ant karnizo linijos ar stogo užlaidos (≤ užlaida + 10 cm už sienos) → 60 cm į šlaitą; toliau – null. */
++  const toEave = (p, x, y) => {
++    const lim = Math.max(0, +((p.roof || {}).overhang) || 0) + 10; let best = null;
++    N.levelPolys(p, topLevel(p)).forEach((P) => P.forEach((a, i) => { const pr = G.proj(a, P[(i + 1) % P.length], [x, y]); if (pr.d <= lim && (!best || pr.d < best.d)) best = { d: pr.d, a, b: P[(i + 1) % P.length], q: pr.q }; }));
++    if (!best) return null;
++    const L = G.dist(best.a, best.b) || 1, n = [-(best.b[1] - best.a[1]) / L, (best.b[0] - best.a[0]) / L];
++    return [60, -60].map((k) => [best.q[0] + n[0] * k, best.q[1] + n[1] * k]).find((v) => onRoof(p, v[0], v[1])) || null;
++  };
+   const hasBasement = (p) => p.levels.some((l) => l.idx < 0 && N.levelPolys(p, l.idx).length);
+   const isFlatRoof = (p) => !!(N.ROOF_TYPES[(p.roof || {}).type] || {}).flat;
+   const rwDefault = (p) => (isFlatRoof(p) ? 'dome-100' : 'sky-78x118');
+@@ -144,6 +152,7 @@
+     if (t === 'roofwin') {
+       const key = this.curRwPreset(), d = N.ROOF_WIN[key];
+       if (!N.roofWinAllowed(p, d.kind)) { this.toast(d.kind === 'flat-dome' ? 'Kupolą galima dėti tik ant plokščio stogo.' : 'Stoglangiai ir frontonėliai dedami ant šlaitinio stogo.'); return; }
++      if (!onRoof(p, w[0], w[1])) { const q = toEave(p, w[0], w[1]); if (q) w = q; } // spustelėta ant karnizo linijos / užlaidos – tai irgi stogas (39 dormeriai)
+       if (!onRoof(p, w[0], w[1])) { this.toast('Spustelėkite ant namo stogo – viršutinio aukšto ribose.'); return; }
+       const o = { id: N.uid('w'), x: Math.round(w[0]), y: Math.round(w[1]), preset: key, kind: d.kind, w: d.w };
+       if (d.h) o.h = d.h;
+--- /dev/null
++++ b/tests/p-isplanavimas-37-44.js
+@@ -0,0 +1,38 @@
++// NAUJI NAMAI 37–44 (išplanavimas): 38 – prie namo prijungtas kambarys už sklypo ribos lieka ten, kur nubraižytas (slenkamas sklypas);
++// 40 – U laiptų centras pažymi ir tempia laiptus, ne kambarį po jais; 39 – dormeris spustelėjus ant karnizo linijos.
++// node tests/p-isplanavimas-37-44.js
++const L = require('./kokybe/lib.js');
++let okN = 0, bad = 0; const chk = (c, n, x) => { c ? okN++ : bad++; console.log((c ? '✓ ' : '✗ ') + n + (c || x == null ? '' : ' – ' + x)); };
++(async () => {
++  const A = await L.open({ viewport: { width: 1440, height: 900 } }), pg = A.pg;
++  await pg.waitForFunction(() => window.N && N.App && N.App.plan && N.newProject, null, { timeout: 20000 });
++  const reset = (site) => pg.evaluate((site) => { N.App.setProject(N.newProject(), true); if (N.App.showStart) N.App.showStart(false); const p = N.App.p; p.site = Object.assign({ fence: 'fence-panel', ground: 'grass', objects: [] }, site); N.App.setLevel(0); N.App.commit(); }, site);
++  const add = (x, y, w, h, t) => pg.evaluate(([x, y, w, h, t]) => { const A = N.App; A.roomType = t; A.addRoom(N.G.rectPts(x, y, w, h)); A.roomType = 'auto'; const p = A.p, r = p.rooms[p.rooms.length - 1], b = N.G.bbox(p.rooms.flatMap((q) => q.pts)), s = p.site; return { r: N.G.bbox(r.pts), s: [s.x, s.y], in: b.x0 >= s.x && b.y0 >= s.y && b.x1 <= s.x + s.w && b.y1 <= s.y + s.d, m: b.x0 - s.x }; }, [x, y, w, h, t]);
++  // 38: galerija + oficina 2 m už vakarinės ribos
++  await reset({ x: -900, y: -700, w: 6000, d: 6000 }); await add(0, 0, 2400, 1200, 'living'); await add(-400, 620, 400, 250, 'corridor');
++  let q = await add(-1100, 200, 700, 800, 'laundry');
++  chk(q.r.x0 === -1100 && q.r.y0 === 200 && q.r.w === 700, '38: prijungta oficina lieka (-1100; 200)', JSON.stringify(q));
++  chk(q.in && q.m >= 200, '38: visas namas sklype, iki ribos ≥ 2 m', JSON.stringify(q));
++  // K1 lieka: atskiras kambarys už ribos perkeliamas, sklypas nejuda
++  await reset({ x: -900, y: -700, w: 6000, d: 6000 }); await add(0, 0, 1000, 800, 'living'); q = await add(-1500, 200, 400, 400, 'hall');
++  chk(q.s[0] === -900 && q.s[1] === -700 && q.r.x0 >= -900, 'K1: atskiras kambarys > 1 m už ribos perkeliamas, sklypas nejuda', JSON.stringify(q));
++  // K1 lieka: namas į sklypą netelpa – sklypas nejuda
++  await reset({ x: -900, y: -700, w: 3000, d: 3000 }); await add(-800, 0, 2800, 800, 'living'); q = await add(2000, 0, 600, 800, 'hall');
++  chk(q.s[0] === -900 && q.r.x1 <= 2100 + 1, 'K1: namas netelpa į sklypą – sklypas nejuda, kambarys sklype', JSON.stringify(q));
++  // 40: U laiptų centras
++  await reset({ x: -900, y: -700, w: 3000, d: 3000 }); await add(0, 0, 700, 600, 'hall');
++  await pg.evaluate(() => { const A = N.App; A.p.items.push({ id: 'lpt', level: 0, cat: 'stairs-u-winder', x: 350, y: 300, rot: 0 }); A.p.levels.push({ idx: 1, height: 270, slab: 30 }); A.commit(); A.setLevel(0); A.setTool('select'); A.select(null); if (A.plan.fit) A.plan.fit(); }); await pg.waitForTimeout(600);
++  const scr = (x, y) => pg.evaluate(([x, y]) => { const pl = N.App.plan, r = pl.svg.getBoundingClientRect(); return [r.left + pl.view.x + x * pl.view.s, r.top + pl.view.y + y * pl.view.s]; }, [x, y]);
++  const st = () => pg.evaluate(() => { const i = N.App.p.items.find((k) => k.id === 'lpt'); return { sel: N.App.sel && N.App.sel.kind, x: i && i.x, y: i && i.y, r: N.G.bbox(N.App.p.rooms[0].pts).x0 }; });
++  const bx = await pg.evaluate(() => { const i = N.App.p.items.find((k) => k.id === 'lpt'), d = N.itemDims(i); return [i.x, i.y, d.d]; });
++  for (const f of [0, 0.25, 0.4]) { const P = await scr(bx[0], bx[1] + bx[2] * f); await pg.evaluate(() => N.App.select(null)); await pg.mouse.click(P[0], P[1]); await pg.waitForTimeout(500); const s = await st(); chk(s.sel === 'item', `40: paspaudus U laiptų ašį (${f} ilgio nuo centro) pažymimi laiptai`, JSON.stringify(s)); }
++  { await pg.evaluate(() => N.App.select(null)); const P = await scr(bx[0], bx[1]); await pg.mouse.click(P[0], P[1]); await pg.waitForTimeout(100); await pg.mouse.click(P[0], P[1]); await pg.waitForTimeout(500);
++    const Q = await scr(bx[0] + 60, bx[1]); await pg.mouse.move(P[0], P[1]); await pg.mouse.down(); await pg.mouse.move(Q[0], Q[1], { steps: 8 }); await pg.mouse.up(); await pg.waitForTimeout(400); const s = await st();
++    chk(Math.abs(s.x - bx[0] - 60) <= 10 && s.r === 0, '40: du paspaudimai ir tempimas – juda laiptai (60 cm), kambarys vietoje', JSON.stringify(s)); }
++  // 39: dormeris ant karnizo linijos
++  await reset({ x: -900, y: -700, w: 3000, d: 3000 }); await add(0, 0, 1000, 800, 'living');
++  const D = await pg.evaluate(() => { const A = N.App; A.p.roof = { type: 'gable', pitch: 40, overhang: 50, cover: 'roof-concrete-graphite', windows: [] }; A.commit(); A.rwPreset = 'dormer-gable-150'; const o = []; for (const w of [[250, 800], [250, 840], [250, 1100]]) { const n = (A.p.roof.windows || []).length; A.placeSite('roofwin', w); const W = A.p.roof.windows || []; o.push(W.length > n ? [W[W.length - 1].x, W[W.length - 1].y] : null); } return o; });
++  chk(D[0] && D[0][0] === 250 && D[0][1] === 740, '39: paspaudus ant karnizo linijos dormeris padėtas 60 cm šlaite', JSON.stringify(D));
++  chk(D[1] && D[1][0] === 250 && D[1][1] === 740, '39: paspaudus ant stogo užlaidos – taip pat', JSON.stringify(D)); chk(!D[2], '39: 3 m už stogo – nededama', JSON.stringify(D));
++  await A.close(); console.log(`ISPLANAVIMAS-37-44: ${bad ? 'KRENTA' : 'OK'} ${okN}/${okN + bad}`); process.exit(bad ? 1 : 0);
++})().catch((e) => { console.log('✗ vykdymas – ' + e.message.slice(0, 400)); process.exit(1); });

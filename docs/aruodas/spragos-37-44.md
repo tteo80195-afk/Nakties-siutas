@@ -1,62 +1,76 @@
-# Nauji namai 37–44 – spragos
+# Nauji namai 37–44 – spragos (2 ratas)
 
-NAUJI NAMAI (OPUS-PATARĖJAS), 2026-12-24. Aprašai `namai/37…44`, generatorius `tests/nauji-namai.js`.
-37–42 kopijuoti ant d11954fa, 43–44 ir visi galutiniai kadrai – ant 2eeab4a1 (su P konsolės pataisa).
-Adresatai: **P / IŠORĖ / EKRANAS / APDAILA**, matuoklio klaidos – **KOKYBĖ**.
+NAUJI NAMAI, 2026-12-24, ~14:10 UTC. Kopijuota ant `naktis-cedreo` 5ed6a211, matuoklis – ant 9008d6ba. Pleistro keičiami failai iki 7e2ce596 nepakito.
+Kadrai: `kadrai/<id>-v1…v3.jpg` (po ypatybių nustatymo per sąsają), `<id>-3d.jpg` (iškart po kopijavimo).
 
-## Rezultatai
+## 1. Skubiausia: paruoštas pleistras `pataisa-37-44.patch`
 
-„Kopija“ – `tools/aruodas-kopija.js` (tikslūs / visi bandyti elementai). „Matuoklis“ – oficialus KOKYBĖS, riba 95 %.
-„Akimis“ – mano vertinimas iš galutinių kadrų `kadrai/<id>-v1…v3.jpg`.
+Tai pasiūlymas – programos kodo pats nekeičiau. Tinka ant 9008d6ba: `git apply docs/aruodas/pataisa-37-44.patch`.
 
-| Namas | Kopija | Veiksmų | Matuoklis | Akimis |
+| Dalis | Kam | Ką taiso | Tikrinta |
+|---|---|---|---|
+| `isore-stogai.js` | **IŠORĖ** | **Nauja regresija (44fd3818 / 4c5076b1):** kol stogas dar numatytasis dvišlaitis, programa pati uždeda apatinį dvišlaitį, o pasirinkus „Plokščias“ jo nenuima. **37, 40, 42 – terasos uždengtos šlaitiniu stogu**, 44 – iškreipia tolesnius veiksmus. Kadras `37-kabantis-kubas-3d.jpg` | kopijavimas su pleistru: 37 – 67/67, 42 – 63/63, 44 – 76/76 (be jo 66/67, 62/63, 75/77) |
+| `isore-skydelis.js` | **IŠORĖ** | „Tik aukštui“, „Be apvadų“, „Be kampų lentų“ yra tik zonos `facadeZone / main` skydelyje, o 3D paspaudimas pažymi **sieną** – žmogus jų nepasiekia. Pleistras juos rodo ir sienos skydelyje; priestatus rodo pažymėjus bet kurį stogą | 37 per sąsają: `37-kabantis-kubas-su-pataisa.jpg`; 44 balkonas – tiksliai 2 a. šiaurėje: `44-vila-bokstelis-su-pataisa.jpg` |
+| `attic.js` | **P** | Mansarda su sienele 0 (laukai 70° / 25°): šlaitas prasidėdavo 1,1 m žemiau perdangos ir 1 a. fasadas kyšodavo pro jį balta juosta | `39-dvaras-mansarda-su-pataisa.jpg` ↔ `39-…-v1.jpg` |
+| `stairs.js` | **P** | Laisvos vietos laiptams ieškoma 20 cm žingsniu, todėl iki sienos lieka 15–20 cm. Pleistras pristumia atgal po 1 cm | nuokrypis: 42 – 20→6, 40 – 27→9, 39 – 11→5, 41 – 25→11, 37 – 40→23 cm |
+
+Testai su pleistru: isore-stogai 22/22, isore-apatinis-stogas 8/8, isore-portikas 7/7, isore-mansarda-info 3/3, isore-mansarda-siena 4/4, isore-stogo-bruozai 8/8 (be `stairs.js` dalies), pastogės sienelė 12/12, laiptų tipai 15/15, laiptų anga 14/14, pusaukščio laiptai 5/5 ir 11/11.
+`isore-skydelis` ir `laiptai` turi po 1 klaidą **ir be pleistro**. `p-laiptai-durys` per 105 s nesibaigė – nepatikrinta. Auksinių vaizdų neleidau.
+
+## 2. Rezultatai
+
+| Namas | Kopija | Veiksmų | Matuoklis: 1 ratas → dabar → su pleistru | Akimis |
 |---|---|---|---|---|
-| 37 kabantis kubas | 66/67 | 279 | 88,4 % ✗ | panašus; balti apvadai ant medžio, antstatas irgi medinis |
-| 38 dvaras su oficinomis | 120/120 | 386 | 91,9 % ✗ | tūriai ir stogai geri; portikas – 2 plonos kolonos vietoj 6 |
-| 39 dvaras su mansarda | 73/74 | 316 | 95,6 % ✓ | **stogas sugadintas**, kol nepataisytas lūžio aukštis (1) |
-| 40 perstumti kubai | 52/52 | 213 | 86,4 % ✗ | tikslus |
-| 41 kubas šlaite | 42/42 | 146 | 91,0 % ✗ | **blogas**: stiklinis cokolinis aukštas nematomas (2) |
-| 42 pakopinės terasos | 63/63 | 259 | 86,5 % ✗ | tikslus |
-| 43 du barnhouse | 40/40 | 147 | 100 % ✓ | tūriai geri; nėra falco ant sienų, frontone kryželiai |
-| 44 vila su bokšteliu | 75/78 | 290 | 97,9 % ✓ | **blogas**: vila be šlaitinio stogo, balkonas ant bokštelio (3, 4) |
+| 37 kabantis kubas | 66/67 | 283 | 88,4 → **93,8** → 93,8 | tikslus po apatinio stogo pašalinimo; apvadai balti, antstatas medinis – tik su pleistru gerai |
+| 38 dvaras su oficinomis | 120/120 | 376 | 91,9 → **86,0** → n | geras: 6 kolonos, balkonas, oficinos |
+| 39 dvaras su mansarda | 73/74 | 316 | 95,6 → **91,5** → 93,0 | geras, bet balta juosta virš 1 a.; su pleistru – tikslus |
+| 40 perstumti kubai | 51/52 | 213 | 86,4 → **90,5** → 100,0 | tikslus po apatinio stogo pašalinimo; įvažiavimas ne prie vartų |
+| 41 kubas šlaite | 42/42 | 146 | 91,0 → **93,0** → 100,0 | tikslus, stiklinis cokolis matomas |
+| 42 pakopinės terasos | 62/63 | 259 | 86,5 → **91,0** → 100,0 | tikslus po apatinio stogo pašalinimo |
+| 43 du barnhouse | 40/40 | 147 | 100 → **98,3** → n | tikslus; vienas stiklintas frontonas per daug |
+| 44 vila su bokšteliu | 75/77 | 272 | 97,9 → **91,1** → 91,1 | pagaliau vila su stogu; balkonas ant bokštelio (su pleistru – vietoje) |
 
-**Svarbiausia: skaičiai su vaizdu nesutampa į abi puses.** 41 „42/42“, o pusės namo nesimato; 39 „95,6 % ✓“ su sienomis virš stogo; 44 „97,9 % ✓“ be vilos stogo; 40 atrodo tiksliai, o gauna 86,4 %.
-Kopijuotojas tyliai praleidžia ypatybes, kurių nemoka (konsolė, fasadas aukštui, pravažiavimas, parapetas, danga) – jų nėra net tarp „nebandyta“. Todėl jas tikrina `tests/nauji-namai-ypatybes.js`.
+„n“ – su pleistru nematuota. 44 su pleistru matuotas be `stairs.js` dalies; 41 su pleistru – su pataisytu aprašu (5 sk., 7 p.).
 
-## Spragos pagal svarbą
+**Su pleistru 40, 41 ir 42 pasiekia 100 %.** 37, 38, 39 ir 44 žemiau 95 % laiko tai, kas surašyta 5 skyriuje: matuoklis tų veiksmų dar nemoka, o kopijuotojas juos atlieka.
 
-| Nr. | Namai | Kas negerai | Kam | Įrodymas / siūlymas |
+## 3. Sutvarkyta (patikrinta per sąsają)
+
+| Buvusi Nr. | Namas | Kas | Kadras |
+|---|---|---|---|
+| 1 | 39 | Sienos virš mansardos: 0 taškų iš 3100 (buvo 144) | `39-…-v1.jpg` |
+| 2 | 41 | Cokolinio aukšto stiklas matomas, 13 iš 13 angų | `41-…-v1.jpg` |
+| 3 | 44 | Vila turi 40° keturšlaitį, uždedamas pažymėjus bet kurį stogą | `44-…-v1.jpg` |
+| 8 | 38, 39 | Portikas su 6 ir 4 kolonomis; 38 – su balkonu virš | `38-…-v1.jpg`, `39-…-v1.jpg` |
+| 10 | 41 | Konsolės apačia – fasadas, ne betonas | `41-…-v1.jpg` |
+| 11 | 43 | Frontono langeliai išjungiami „Be langelių“ | `43-…-v1.jpg` |
+| 13 | 43 | Falcas ant sienų (`fac-seam-black`) | `43-…-v1.jpg` |
+| 14 | 37 | HST 200×250 išlieka HST | – |
+| 5, 6, 7 | 37 | Fasadas aukštui, apvadai, kampų lentos: funkcija veikia, bet pasiekiama **tik su pleistru** | `37-…-su-pataisa.jpg` |
+| 4, 9 | 44, 39 | Balkono vieta ir balta juosta: **tik su pleistru** | `…-su-pataisa.jpg` |
+
+## 4. Liko (mažos, konkrečios)
+
+| Nr. | Namas | Kas | Kam | Siūlymas |
 |---|---|---|---|---|
-| 1 | 39, 14 | Mansarda su sienele 0 cm: vidinės sienos kyšo pro stogą (144 taškai iš 3276; 14 name 63 iš 1292) | **IŠORĖ** (su P) | `attic.js` 117, 155–163 eil. sienas karpo pagal savo lūžio aukštį ir fiksuotus 72°/18°, o `c-roof.js:1457` stogą piešia pagal varianto `mansard.h1` = 2 m. Be `h1` – 0 taškų (70°/25°). Abu turi imti tą patį `h1`, `low`, `up`. Laikina išeitis sąsajoje: „Apatinio šlaito aukštis“ = 0 (lieka 8 iš 3100) |
-| 2 | 41 | Rūsys su išėjimu mažesnis už 1 a.: po konsole tamsus cokolis nuleidžiamas iki žemės ir uždengia visas 3 cokolinio aukšto angas (100 %) | **P** | dalis `found/skirt`, `parts3d/i-site.js:551`, 180 cm prieš angą. Cokolis turi eiti apatinio aukšto kontūru |
-| 3 | 44 | Kai viršuje tik bokštelis, stogo likusiam namui sąsaja uždėti neleidžia: 110 m² lieka plokšti. **Neįmanoma** | **IŠORĖ** | mygtukas `data-act="lower"` rodomas tik pažymėjus `main` (`isore-skydelis.js:138`), o 3D pažymi `exp1` arba piramidę. Pati funkcija `coverLower(p,'hip')` čia veikia teisingai. Rodyti mygtuką ir pažymėjus `exp*`; leisti savą nuolydį (dabar 25°, reikia 40°) |
-| 4 | 44 | Balkonas dedamas ant viršutinio aukšto (3 a. bokštelis vietoj 2 a. šiaurės), nuokrypis 11,7 m; programa dar prideda neprašytas duris 160×230 | **IŠORĖ** | tikslūs laukai pasiekiami tik pažymėjus stogą 3D; čia pažymėti nepavyko. Aukšto pasirinkimas – prie pat „Pridėti balkoną“ |
-| 5 | 37 | Fasadas skiriamas tik „1 a.“ ir „visi viršutiniai“ – 2 a. termomediena, o antstatas tinkuotas neįmanoma | **IŠORĖ** | `core/facade.js:67` `levelMat` – vienas `upper` visiems aukštams nuo 2 a. |
-| 6 | 37 | Mediniam fasadui savaime uždedami balti langų apvadai; „Be apvadų“ jų nenuima (iš kodo, mygtuko nespaudžiau) | **APDAILA** | `core/facade.js:1173` `trimOf`; `isore-skydelis.js:531` mygtukas tik ištrina `winTrim`, tad vėl įsijungia automatiniai balti |
-| 7 | 37 | Baltos kampinės juostos ant medinio fasado; išjungimo sąsajoje neradau | **APDAILA** | `exterior.cornerBoards = false` yra tik kode |
-| 8 | 38, 39 | Portikas: kopijuotojas deda prieangį su 2 plonomis kolonomis ir rašo „ok“, nors norėta 6 (38) ir 4 (39). Kolonų skaičiaus lauko nėra | **IŠORĖ** | geresnis pakaitalas jau yra: kolonada „Doriškos su frontonu“ ant 38 namo 900×300 cm piešia 4 storas kolonas su frontonu (bandyta projekto duomenyse, ne mygtuku). Trūksta kolonų skaičiaus: `core/isore-arch.js:149`, variante `n` fiksuotas. Paleidiklyje portiką rinktis `colonnade`, ne `porch` |
-| 9 | 39 | Mansarda virš 1 a. prasideda ne nuo perdangos: lieka balta sienos juosta (akimis ~0,8 m) | **P** (su IŠORE) | sienelė 0, bet išorinė siena pakyla iki šlaito; kadras `39-…-v1.jpg` |
-| 10 | 41 | Konsolės apačia virš rūsio – plikas betonas | **P** | spindulys iš apačios randa `found/slab`; 10961e11 pataisė tik aukštus nuo 2 a. (37 ir 40 – jau `facade/soffit`) |
-| 11 | 43 | Programa pati prideda 70×70 frontono langelius, iš lauko matosi tik juodas kryželis; išjungimo sąsajoje neradau | **IŠORĖ** | `core/facade.js:1179` `gableWindows`, `exterior.gableWin = 'none'` tik kode |
-| 12 | 43 | „Stiklinti frontonai“ – vienas jungiklis visiems 4 frontonams; reikia tik šiaurinio | **IŠORĖ** | `roofui.js:331` |
-| 13 | 43 | Falcuota stogo danga ant sienų negalima; artimiausia – `fac-metal-anth` | **APDAILA** | fasado sąraše tik `fac-metal-anth`, `fac-metal-corten` |
-| 14 | 37 | HST 200×250 virsta tipu „tall“ | **APDAILA** | vienintelis netikslus 37 namo elementas |
-| 15 | 37 | „Be apdailos“ kambario būsenos nėra (antstatas) | **APDAILA** | jau koordinatoriaus sąraše |
-| 16 | 37–44 | Daug veiksmų: 146–386 namui, vidutiniškai 255 | **EKRANAS** | daugiausia – angų dydžiai po vieną; reikia „kopijuoti langą / pritaikyti visiems pažymėtiems“ |
-| 17 | 40 | Įvažiavimas nutiesiamas prie svetainės, o ne prie garažo ar pravažiavimo | **P** | kadras `40-…-v1.jpg`; sklypo įvažiavimo aprašas nenurodė, tai programos numatytasis kelias |
+| A | 44 | „Apatinio aukšto stogas“ keičia visus lygius kartu ir perrašo ranka nustatytą sparno dvišlaitį 35° (kadre sparnas – keturšlaitis) | **IŠORĖ** | `coverLower`: neliesti dalies, kurią žmogus jau keitė; numatytą nuolydį imti iš pagrindinio stogo, ne 25° |
+| B | 43 | Frontonų stiklinimas „Šiaurės“ įstiklina abiejų tūrių frontonus (2 iš 4), reikia 1 | **IŠORĖ** | raktas pagal frontoną, ne tik pagal šalį |
+| C | 37 | Antstato parapetas lieka medinis, nors aukštas tinkuotas (`37-…-su-pataisa.jpg`) | **IŠORĖ** | parapetui imti viršutinio aukšto `levelMat` |
+| D | 39 | Variantas „Aukšta 75° / 25°“ su sienele 0 palieka ~0,9 m baltą juostą, nes lūžio aukštis fiksuotas 2 m | **IŠORĖ** | variantuose `h1` = 0 (skaičiuoti), kai sienelė 0. Išeitis dabar: lauke „Apatinio šlaito aukštis“ įrašyti 0 |
+| E | 40 | Įvažiavimas ateina prie rytinės garažo sienos, o vartai – pietuose (`40-…-v1.jpg`) | **P** | kelią baigti ties vartų ašimi |
+| F | 41 | Tamsi cokolio juosta apjuosia ir 1 a. konsolės kraštą (`41-…-v1.jpg`) | **P** | virš konsolės – fasado medžiaga |
+| G | 37 | „Be apdailos“ medžiagos jau yra; ar jos uždedamos visam kambariui vienu veiksmu – nebandžiau | **APDAILA** | – |
+| H | visi | Veiksmų beveik nesumažėjo: 146–376, vidutiniškai 252 (buvo 255) | **EKRANAS** | „kopijuoti langą / pritaikyti pažymėtiems“ |
 
-## KOKYBEI – matuoklis
+## 5. KOKYBEI – matuoklis
 
-1. **Stiklinis turėklas laikomas kliūtimi.** 40 namo 2 a. langas „uždengtas 40 %“: visi 10 spindulių pataiko į skaidrų turėklą (nepermatomumas 0,28). Toks pat zondas ir `kritika-langai-matomi.js`. Pataisa: skaidrių paviršių neskaičiuoti.
-2. **Tikrinama tik 90 cm prieš langą**, todėl 41 namo cokolis už 180 cm nepastebėtas. `nauji-namai-ypatybes.js` tikrina 3 m.
-3. **U ir L formos terasos** (37, 42): tikrinamas kontūro centras, o jis patenka į antstatą → „uždengta kambariu“ (`kokybe-aruodo-kopija.js:214`).
-4. **Plokščio stogo karnizas**: lyginama paslėpta numatytoji 50 cm reikšmė, nors plokščiam stogui tokio lauko sąsajoje nėra (37, 40, 41, 42).
-5. **Laiptai**: matuoklis padeda 11–40 cm greta (37–42), kopijuotojas tuos pačius – iki 10 cm.
-6. **38 vakarų oficina** nupiešta 5,6 m ne vietoje, todėl krinta ir 5 jos angos; kopijuotojas ją padėjo tiksliai. Priežasties neieškojau.
-7. **39 mansarda**: „nuolydis ?°“ – laukai `#f-mlow`, `#f-mup`, `#f-mh1` yra, bet nenaudojami.
-8. **Kambariai 10 cm netikslūs** (37 – keturi, 42 – trys), kopijuotojas tuos pačius nupiešia tiksliai. Priežasties neieškojau.
-9. **Stogo klaida sveria per mažai**: 44 name 90 % ploto po plokščiu stogu vietoj keturšlaičio, o tai tik 5 blogi paspaudimai iš 234.
-10. Sienų virš stogo netikrina niekas – spinduliai iš viršaus kas 25 cm tai pagauna.
+1. **Dalies stogo nemoka uždėti** (`Dalies stogas`, 424 eil.): spaudžia tik „Apatinio aukšto stogą“, niekada nekuria „Atskiro stogo“. Todėl krinta 38, 43, 44, nors kopijuotojas tuos stogus uždeda tiksliai.
+2. **Portikas ir balkonas**: dedami kaip `porch` numatyto pločio (260 ir 360 cm). Reikia `colonnade` ir tikslių laukų `ar-n` (`x, py, level, w, d, cols`) – pavyzdys `tests/nauji-namai-ypatybes.js`.
+3. **Laiptai**: programa ilgį nustato pagal aukšto aukštį (37 – 275 vietoj aprašo 230), todėl su pleistru centras vis tiek skiriasi 24 cm, nors galas prie tos pačios sienos. Lyginti prigludusį kraštą arba nustatyti ilgį `#f-id`, kaip kopijuotojas.
+4. **37 fasadas aukštui**: naudoti „Taikyti → Tik aukštui“ (po pleistro).
+5. **38 vakarų oficina** vis dar piešiama 5,6 m greta; kopijuotojas padeda tiksliai. Priežasties neieškojau.
+6. **39 dormeriai**: 1 neuždėtas ir 1 per 3,8 m, o kopijuotojas uždeda visus 5. Priežasties neieškojau.
+7. 41 aprašo laiptus pataisiau pats: x 990 → 980, nes jie 10 cm lindo į sieną. Tai mano aprašo klaida.
 
 ## Kaip pakartoti
 

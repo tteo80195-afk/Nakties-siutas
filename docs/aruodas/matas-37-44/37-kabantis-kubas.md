@@ -1,17 +1,17 @@
 # Aruodo kopija – matuoklis (KOKYBĖ)
 
-commit 771d6b94 · 2026-12-24 11:49 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
+commit b40755ae · 2026-12-24 13:51 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
 
 Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.
 
-- **A (savininko taisyklė): 88.4 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
-- **B (griežtas): 88.4 %** – ×100 visiems neįmanomiems (0).
+- **A (savininko taisyklė): 93.8 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
+- **B (griežtas): 93.8 %** – ×100 visiems neįmanomiems (0).
 - **Kopija be klaidų** (kritikas 5: 0 raudonų normų klaidų): 1 iš 1 namų.
-- Paspaudimų 250: geri 221, blogi 29, neįmanomi 0 (kambarių 0, kitų 0).
+- Paspaudimų 257: geri 241, blogi 16, neįmanomi 0 (kambarių 0, kitų 0).
 
 | Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Normų raudonos (kritikas 5) | Kas krenta |
 |---|---|---|---|---|---|---|---|---|---|
-| 37-kabantis-kubas – Kabantis kubas: 2 a. 14 × 9 m konsolėmis virš stiklinio 1 a., 5 miegamieji su voniomis, antstatas su terasa ant stogo | **88.4 %** | 88.4 % | 250 | 221 | 29 | 0 | 0 | 0 ✅ | 2 a.: kambarys „Miegamasis 2“ (stačiakampis) (1) – kampų nuokrypis 10 cm, plotas 11.40 / 11.78 m²; 2 a.: kambarys „Vonia 2“ (stačiakampis) (2) – kampų nuokrypis 10 cm, plotas 6.46 / 6.08 m²; 2 a.: kambarys „Vonia 4“ (stačiakampis) (2) – kampų nuokrypis 10 cm, plotas 6.46 / 6.08 m²; 2 a.: kambarys „Miegamasis 4“ (stačiakampis) (2) – kampų nuokrypis 10 cm, plotas 11.40 / 11.78 m²; 2 a.: laiptai stairs-u-winder (4) – nuokrypis 40 cm (padėta 700; 175, pasukta 0°); 2 a.: laiptų pataisa (pasukti / perkelti) (7) – po pataisos (700; 175), 0°; 3 a.: „Stogo terasa“ – atvira žemesnio aukšto stogo dalis kaip terasa (8) – atvira dalis – terrace, uždengta kambariu; Stogas: flat (3) – tipas flat, karnizas 50 / 0 cm |
+| 37-kabantis-kubas – Kabantis kubas: 2 a. 14 × 9 m konsolėmis virš stiklinio 1 a., 5 miegamieji su voniomis, antstatas su terasa ant stogo | **93.8 %** | 93.8 % | 257 | 241 | 16 | 0 | 0 | 0 ✅ | 2 a.: laiptai stairs-u-winder (4) – nuokrypis 40 cm (padėta 700; 175, pasukta 0°); 2 a.: laiptų pataisa (pasukti / perkelti) (7) – po pataisos (700; 175), 0°; Fasadas 2 a.: fac-thermowood (5) – 1 a. fac-plaster-white; 2 a. fac-thermowood; 3 a. fac-thermowood |
 
 ## Žingsniai
 
@@ -48,12 +48,12 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 2 a.: kambarys „Vonia 3“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 8.55 / 8.55 m²
 - ✅ 2 a.: kambarys „Miegamasis 3“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 13.30 / 13.30 m²
 - ✅ 2 a.: kambarys „Sandėliukas“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 2.80 / 2.80 m²
-- ❌ 2 a.: kambarys „Miegamasis 2“ (stačiakampis) – 1 pasp. – kampų nuokrypis 10 cm, plotas 11.40 / 11.78 m²
-- ❌ 2 a.: kambarys „Vonia 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 10 cm, plotas 6.46 / 6.08 m²
+- ✅ 2 a.: kambarys „Miegamasis 2“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 11.78 / 11.78 m²
+- ✅ 2 a.: kambarys „Vonia 2“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 6.08 / 6.08 m²
 - ✅ 2 a.: kambarys „Vonia 5“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 6.08 / 6.08 m²
 - ✅ 2 a.: kambarys „Miegamasis 5“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 11.40 / 11.40 m²
-- ❌ 2 a.: kambarys „Vonia 4“ (stačiakampis) – 2 pasp. – kampų nuokrypis 10 cm, plotas 6.46 / 6.08 m²
-- ❌ 2 a.: kambarys „Miegamasis 4“ (stačiakampis) – 2 pasp. – kampų nuokrypis 10 cm, plotas 11.40 / 11.78 m²
+- ✅ 2 a.: kambarys „Vonia 4“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 6.08 / 6.08 m²
+- ✅ 2 a.: kambarys „Miegamasis 4“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 11.78 / 11.78 m²
 - ❌ 2 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 40 cm (padėta 700; 175, pasukta 0°)
 - ❌ 2 a.: laiptų pataisa (pasukti / perkelti) – 7 pasp. – po pataisos (700; 175), 0°
 - ✅ 2 a.: durys 80×210 ties (270; 380) – 4 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
@@ -62,11 +62,11 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 2 a.: durys 80×210 ties (1050; 190) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: durys 70×210 ties (1200; 450) – 2 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (255; 520) – 3 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
-- ✅ 2 a.: durys 80×210 ties (310; 710) – 2 pasp. – vieta ±10 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (310; 710) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (780; 520) – 3 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (630; 710) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (1145; 520) – 3 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
-- ✅ 2 a.: durys 80×210 ties (1090; 710) – 2 pasp. – vieta ±10 cm, plotis 80/80, aukštis 210/210
+- ✅ 2 a.: durys 80×210 ties (1090; 710) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: langas 300×280 ties (175; 0) – 5 pasp. – vieta ±0 cm, plotis 300/300, aukštis 280/280, palangė 0/0
 - ✅ 2 a.: langas 400×280 ties (0; 260) – 4 pasp. – vieta ±0 cm, plotis 400/400, aukštis 280/280, palangė 0/0
 - ✅ 2 a.: langas 340×280 ties (0; 710) – 4 pasp. – vieta ±0 cm, plotis 340/340, aukštis 280/280, palangė 0/0
@@ -86,10 +86,12 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 3 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 3 a.: lubų aukštis 270 cm – 0 pasp. – aukštis 270 cm
 - ✅ 3 a.: kambarys „Antstatas (be apdailos)“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 37.80 / 37.80 m²
-- ❌ 3 a.: „Stogo terasa“ – atvira žemesnio aukšto stogo dalis kaip terasa – 8 pasp. – atvira dalis – terrace, uždengta kambariu
+- ✅ 3 a.: „Stogo terasa“ – atvira žemesnio aukšto stogo dalis kaip terasa – 8 pasp. – atvira dalis – terrace
 - ✅ 3 a.: durys 160×210 ties (500; 400) – 4 pasp. – vieta ±0 cm, plotis 160/160, aukštis 210/210
 - ✅ 3 a.: langas 500×240 ties (800; 630) – 5 pasp. – vieta ±0 cm, plotis 500/500, aukštis 240/240, palangė 0/0
 - ✅ 3 a.: langas 150×120 ties (950; 0) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 120/120, palangė 90/90
-- ❌ Stogas: flat – 3 pasp. – tipas flat, karnizas 50 / 0 cm
-- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): cantilever, cantilever, cantilever, roof-terrace, facade-level, unfinished-room, solar, heat-pump
+- ✅ Stogas: flat – 3 pasp. – tipas flat
+- ✅ Parapetas 40 cm – 2 pasp. – parapetas 40 / 40 cm
+- ❌ Fasadas 2 a.: fac-thermowood – 5 pasp. – 1 a. fac-plaster-white; 2 a. fac-thermowood; 3 a. fac-thermowood
+- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): cantilever, cantilever, cantilever, roof-terrace, unfinished-room, solar, heat-pump
 

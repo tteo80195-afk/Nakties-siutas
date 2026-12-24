@@ -2,9 +2,16 @@
  {
   "kind": "stiklintas frontonas",
   "status": "netikslu",
-  "want": "tik šiaurinis frontonas",
-  "got": "jungiklis bendras: stiklinami visi 4 frontonai",
+  "want": "tik pagrindinio tūrio šiaurinis",
+  "got": "stiklinami 2 iš 4 frontonų",
   "via": "Išorė → Stogas → „Stiklinti frontonai“"
+ },
+ {
+  "kind": "be savaiminių frontono langelių",
+  "status": "ok",
+  "want": "0",
+  "got": "0",
+  "via": "Išorė → Stogas → „Be langelių“"
  },
  {
   "kind": "stogo danga",
@@ -15,9 +22,9 @@
  },
  {
   "kind": "stogo danga ant sienų",
-  "status": "netikslu",
+  "status": "ok",
   "want": "roof-seam-black",
-  "got": "artimiausias fac-metal-anth (galimi: fac-metal-anth, fac-metal-corten)",
+  "got": "pasirinkta fac-seam-black",
   "via": "Išorė → Fasadas"
  },
  {

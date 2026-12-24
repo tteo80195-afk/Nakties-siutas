@@ -1,17 +1,17 @@
 # Aruodo kopija – matuoklis (KOKYBĖ)
 
-commit 771d6b94 · 2026-12-24 11:53 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
+commit b40755ae · 2026-12-24 13:57 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
 
 Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.
 
-- **A (savininko taisyklė): 91.9 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
-- **B (griežtas): 91.9 %** – ×100 visiems neįmanomiems (0).
+- **A (savininko taisyklė): 86.0 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
+- **B (griežtas): 86.0 %** – ×100 visiems neįmanomiems (0).
 - **Kopija be klaidų** (kritikas 5: 0 raudonų normų klaidų): 0 iš 1 namų.
-- Paspaudimų 357: geri 328, blogi 29, neįmanomi 0 (kambarių 0, kitų 0).
+- Paspaudimų 387: geri 333, blogi 54, neįmanomi 0 (kambarių 0, kitų 0).
 
 | Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Normų raudonos (kritikas 5) | Kas krenta |
 |---|---|---|---|---|---|---|---|---|---|
-| 38-dvaras-oficinos – Dvaras 24 × 12 m: simetriškas dviaukštis su 6 kolonų portiku, balkonu virš jo ir dviem oficinomis, sujungtomis galerijomis | **91.9 %** | 91.9 % | 357 | 328 | 29 | 0 | 0 | **2** – Per mažai šviesos: Valgomasis; Arti sklypo ribos | 1 a.: kambarys „Vakarų oficina (ūkio)“ (stačiakampis) (2) – kampų nuokrypis 559 cm, plotas 56.00 / 56.00 m²; 1 a.: laiptai stairs-u-winder (4) – nuokrypis 20 cm (padėta 1030; 770, pasukta 0°); 1 a.: durys 100×210 ties (-750; 1000) (2) – vieta ±425 cm, plotis 100/100, aukštis 210/210; 1 a.: langas 100×160 ties (-950; 1000) (4) – vieta ±522 cm, plotis 100/100, aukštis 160/160, palangė 80/80; 1 a.: langas 100×160 ties (-550; 1000) (4) – vieta ±492 cm, plotis 100/100, aukštis 160/160, palangė 80/80; 1 a.: langas 100×160 ties (-950; 200) (4) – vieta ±100 cm, plotis 100/100, aukštis 160/160, palangė 80/80; 1 a.: langas 100×160 ties (-550; 200) (4) – vieta ±300 cm, plotis 100/100, aukštis 160/160, palangė 80/80; Stogas: hip, 30° (5) – tipas hip, nuolydis 30° / 30°, karnizas 60 / 60 cm, kraigas x / x, plokščiai dengta 30 % 1 a. ploto |
+| 38-dvaras-oficinos – Dvaras 24 × 12 m: simetriškas dviaukštis su 6 kolonų portiku, balkonu virš jo ir dviem oficinomis, sujungtomis galerijomis | **86.0 %** | 86.0 % | 387 | 333 | 54 | 0 | 0 | **2** – Per mažai šviesos: Valgomasis; Arti sklypo ribos | 1 a.: kambarys „Vakarų oficina (ūkio)“ (stačiakampis) (2) – kampų nuokrypis 559 cm, plotas 56.00 / 56.00 m²; 1 a.: laiptai stairs-u-winder (4) – nuokrypis 20 cm (padėta 1030; 770, pasukta 0°); 1 a.: durys 100×210 ties (-750; 1000) (2) – vieta ±425 cm, plotis 100/100, aukštis 210/210; 1 a.: langas 100×160 ties (-950; 1000) (4) – vieta ±522 cm, plotis 100/100, aukštis 160/160, palangė 80/80; 1 a.: langas 100×160 ties (-550; 1000) (4) – vieta ±492 cm, plotis 100/100, aukštis 160/160, palangė 80/80; 1 a.: langas 100×160 ties (-950; 200) (4) – vieta ±100 cm, plotis 100/100, aukštis 160/160, palangė 80/80; 1 a.: langas 100×160 ties (-550; 200) (4) – vieta ±300 cm, plotis 100/100, aukštis 160/160, palangė 80/80; Dalies stogas: hip 30° (Vakarų oficina (ūkio)) (3) – Vakarų oficina (ūkio): stogo nėra; Dalies stogas: hip 30° (Rytų oficina (svečių)) (5) – Rytų oficina (svečių): 9° (reikia 30°); Dali |
 
 ## Žingsniai
 
@@ -37,7 +37,7 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ❌ 1 a.: kambarys „Vakarų oficina (ūkio)“ (stačiakampis) – 2 pasp. – kampų nuokrypis 559 cm, plotas 56.00 / 56.00 m²
 - ✅ 1 a.: kambarys „Rytų oficina (svečių)“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 56.00 / 56.00 m²
 - ❌ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 20 cm (padėta 1030; 770, pasukta 0°)
-- ✅ 1 a.: laiptų pataisa (pasukti / perkelti) – 5 pasp. – po pataisos (1030; 760), 0°
+- ✅ 1 a.: laiptų pataisa (pasukti / perkelti) – 4 pasp. – po pataisos (1030; 750), 0°
 - ✅ 1 a.: durys 160×240 ties (1200; 1200) – 5 pasp. – vieta ±0 cm, plotis 160/160, aukštis 240/240
 - ✅ 1 a.: durys 100×210 ties (500; 1000) – 3 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
 - ✅ 1 a.: durys 100×210 ties (900; 1000) – 2 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
@@ -86,7 +86,7 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ❌ 1 a.: langas 100×160 ties (-550; 200) – 4 pasp. – vieta ±300 cm, plotis 100/100, aukštis 160/160, palangė 80/80
 - ✅ 1 a.: langas 100×160 ties (2950; 200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
 - ✅ 1 a.: langas 100×160 ties (3350; 200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
-- ✅ 2 a.: ištrinti programos sukurtą kontūrą (2 kamb.) – 6 pasp. – liko 0
+- ✅ 2 a.: ištrinti programos sukurtą kontūrą (2 kamb.) – 7 pasp. – liko 0
 - ✅ 2 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 2 a.: lubų aukštis 300 cm – 1 pasp. – aukštis 300 cm
 - ✅ 2 a.: kambarys „Holas 2 a.“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 40.80 / 40.80 m²
@@ -136,6 +136,12 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 2 a.: langas 100×160 ties (0; 940) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
 - ✅ 2 a.: langas 100×160 ties (2400; 260) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
 - ✅ 2 a.: langas 100×160 ties (2400; 940) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
-- ❌ Stogas: hip, 30° – 5 pasp. – tipas hip, nuolydis 30° / 30°, karnizas 60 / 60 cm, kraigas x / x, plokščiai dengta 30 % 1 a. ploto
-- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): dalies stogas hip 30° (1 kamb.), dalies stogas hip 30° (1 kamb.), dalies stogas gable 25° (1 kamb.), dalies stogas gable 25° (1 kamb.), porch, balcony, enfilade, symmetry
+- ✅ Stogas: hip, 30° – 5 pasp. – tipas hip, nuolydis 30° / 30°, karnizas 60 / 60 cm, kraigas x / x, plokščiai dengta 0 % 1 a. ploto
+- ❌ Dalies stogas: hip 30° (Vakarų oficina (ūkio)) – 3 pasp. – Vakarų oficina (ūkio): stogo nėra
+- ❌ Dalies stogas: hip 30° (Rytų oficina (svečių)) – 5 pasp. – Rytų oficina (svečių): 9° (reikia 30°)
+- ❌ Dalies stogas: gable 25° (Vakarų galerija) – 5 pasp. – Vakarų galerija: 9° (reikia 25°)
+- ❌ Dalies stogas: gable 25° (Rytų galerija) – 5 pasp. – Rytų galerija: 9° (reikia 25°)
+- ❌ porch (porch) 900 cm – S pusė – 6 pasp. – pusė S, vieta ±20 cm, plotis 360 / 900 cm
+- ❌ balcony (balcony) 900 cm – S pusė – 6 pasp. – pusė S, vieta ±20 cm, plotis 500 / 900 cm
+- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): enfilade, symmetry
 

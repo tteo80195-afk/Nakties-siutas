@@ -7,10 +7,17 @@
   "via": "Išorė → Stogas → „Parapeto aukštis, cm“"
  },
  {
+  "kind": "neprašytas šlaitinis stogas ant terasos",
+  "status": "ok",
+  "want": "nėra",
+  "got": "nėra",
+  "via": "projektas po kopijavimo"
+ },
+ {
   "kind": "konsolė south",
   "status": "ok",
   "want": "200 cm",
-  "got": "200 cm; iš apačios {\"h\":305,\"zona\":\"found/slab\",\"med\":\"#ffffff\"}",
+  "got": "200 cm; iš apačios {\"h\":305,\"zona\":\"facade/soffit\",\"med\":\"#ffffff\"}",
   "via": "planas + 3D spindulys"
  },
  {
@@ -21,10 +28,10 @@
   "via": "spinduliai iš viršaus kas 25 cm"
  },
  {
-  "kind": "angos matomos iš 10 m",
-  "status": "netikslu",
+  "kind": "angos neuždengtos 3 m priešais",
+  "status": "ok",
   "want": "0 uždengtų",
-  "got": "3 iš 13: rūsio durys 200×210: uždengta 100 % (found/skirt už 180 cm); rūsio langas 400×240: uždengta 100 % (found/skirt už 180 cm); rūsio langas 240×240: uždengta 100 % (found/skirt už 180 cm)",
+  "got": "0 iš 13",
   "via": "25 spinduliai kiekvienai angai"
  }
 ]

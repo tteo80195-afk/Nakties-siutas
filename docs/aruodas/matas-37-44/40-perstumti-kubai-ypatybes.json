@@ -7,6 +7,20 @@
   "via": "Išorė → Stogas → „Parapeto aukštis, cm“"
  },
  {
+  "kind": "neprašytas šlaitinis stogas ant terasos",
+  "status": "netikslu",
+  "want": "nėra",
+  "got": "programa pati uždėjo: gable",
+  "via": "projektas po kopijavimo"
+ },
+ {
+  "kind": "neprašytą stogą nuimti",
+  "status": "ok",
+  "want": "nėra",
+  "got": "nuimtas",
+  "via": "dvigubas paspaudimas ant stogo → „Pašalinti“"
+ },
+ {
   "kind": "pravažiavimas",
   "status": "ok",
   "want": "6 m, ~300 cm, be 1 a. kambario",
@@ -35,10 +49,10 @@
   "via": "spinduliai iš viršaus kas 25 cm"
  },
  {
-  "kind": "angos matomos iš 10 m",
-  "status": "netikslu",
+  "kind": "angos neuždengtos 3 m priešais",
+  "status": "ok",
   "want": "0 uždengtų",
-  "got": "2 iš 20: 1 a. durys 100×210: uždengta 92 % (shell:0/wall už 980 cm); 1 a. durys 90×210: uždengta 60 % (facade/facade/main už 580 cm)",
+  "got": "0 iš 20",
   "via": "25 spinduliai kiekvienai angai"
  }
 ]

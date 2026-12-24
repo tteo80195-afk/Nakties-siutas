@@ -1,5 +1,19 @@
 [
  {
+  "kind": "stogas virš viso namo",
+  "status": "ok",
+  "want": "hip 40°",
+  "got": "pažymėta rfu7133zl; [{\"t\":\"hip\",\"p\":40,\"k\":4},{\"t\":\"hip\",\"p\":40,\"k\":7}]",
+  "via": "dvigubas paspaudimas ant stogo → „Apatinio aukšto stogas“"
+ },
+ {
+  "kind": "balkonas",
+  "status": "netikslu",
+  "want": "2 a.",
+  "got": "[{\"l\":2,\"w\":300,\"d\":120}]",
+  "via": "kopijuotojo rezultatas projekte"
+ },
+ {
   "kind": "sienos virš stogo",
   "status": "ok",
   "want": "0 taškų",

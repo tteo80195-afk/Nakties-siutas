@@ -1,17 +1,17 @@
 # Aruodo kopija – matuoklis (KOKYBĖ)
 
-commit bd942525 · 2026-12-24 11:57 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
+commit b40755ae · 2026-12-24 13:54 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
 
 Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.
 
-- **A (savininko taisyklė): 86.4 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
-- **B (griežtas): 86.4 %** – ×100 visiems neįmanomiems (0).
+- **A (savininko taisyklė): 90.5 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
+- **B (griežtas): 90.5 %** – ×100 visiems neįmanomiems (0).
 - **Kopija be klaidų** (kritikas 5: 0 raudonų normų klaidų): 1 iš 1 namų.
-- Paspaudimų 199: geri 172, blogi 27, neįmanomi 0 (kambarių 0, kitų 0).
+- Paspaudimų 201: geri 182, blogi 19, neįmanomi 0 (kambarių 0, kitų 0).
 
 | Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Normų raudonos (kritikas 5) | Kas krenta |
 |---|---|---|---|---|---|---|---|---|---|
-| 40-perstumti-kubai – Du perstumti kubai: viršutinis 14 × 9 m tiltas virš 6 m pravažiavimo remiasi į apatinį kubą ir garažą | **86.4 %** | 86.4 % | 199 | 172 | 27 | 0 | 0 | 0 ✅ | 1 a.: laiptai stairs-u-winder (4) – nuokrypis 27 cm (padėta 760; 145, pasukta 0°); 1 a.: laiptų pataisa (pasukti / perkelti) (7) – po pataisos (760; 145), 0°; 1 a.: durys 100×210 ties (900; 350) (5) – vieta ±30 cm, plotis 100/100, aukštis 210/210; 2 a.: durys 160×210 ties (500; 575) (3) – plane gerai, bet 3D: iš vidaus uždengta 60 % (V:roof/exproof 9, V: 6) – vieta ±0 cm, plotis 160/160, aukštis 210/210; 2 a.: langas 300×250 ties (700; 750) (5) – plane gerai, bet 3D: iš lauko uždengta 40 % (L:roof/exproof 10) – vieta ±0 cm, plotis 300/300, aukštis 250/250, palangė 0/0; Stogas: flat (3) – tipas flat, karnizas 50 / 0 cm |
+| 40-perstumti-kubai – Du perstumti kubai: viršutinis 14 × 9 m tiltas virš 6 m pravažiavimo remiasi į apatinį kubą ir garažą | **90.5 %** | 90.5 % | 201 | 182 | 19 | 0 | 0 | 0 ✅ | 1 a.: laiptai stairs-u-winder (4) – nuokrypis 27 cm (padėta 760; 145, pasukta 0°); 1 a.: laiptų pataisa (pasukti / perkelti) (7) – po pataisos (760; 145), 0°; 1 a.: durys 100×210 ties (900; 350) (5) – vieta ±30 cm, plotis 100/100, aukštis 210/210; 2 a.: durys 160×210 ties (500; 575) (3) – plane gerai, bet 3D: iš lauko uždengta 36 % (L: 6, V: 6) – vieta ±0 cm, plotis 160/160, aukštis 210/210 |
 
 ## Žingsniai
 
@@ -61,8 +61,8 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 2 a.: durys 80×210 ties (1100; 250) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (1400; 250) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 2 a.: durys 80×210 ties (1575; 250) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
-- ❌ 2 a.: durys 160×210 ties (500; 575) – 3 pasp. – plane gerai, bet 3D: iš vidaus uždengta 60 % (V:roof/exproof 9, V: 6) – vieta ±0 cm, plotis 160/160, aukštis 210/210
-- ❌ 2 a.: langas 300×250 ties (700; 750) – 5 pasp. – plane gerai, bet 3D: iš lauko uždengta 40 % (L:roof/exproof 10) – vieta ±0 cm, plotis 300/300, aukštis 250/250, palangė 0/0
+- ❌ 2 a.: durys 160×210 ties (500; 575) – 3 pasp. – plane gerai, bet 3D: iš lauko uždengta 36 % (L: 6, V: 6) – vieta ±0 cm, plotis 160/160, aukštis 210/210
+- ✅ 2 a.: langas 300×250 ties (700; 750) – 5 pasp. – vieta ±0 cm, plotis 300/300, aukštis 250/250, palangė 0/0
 - ✅ 2 a.: langas 60×90 ties (1000; 750) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
 - ✅ 2 a.: langas 300×250 ties (1300; 750) – 4 pasp. – vieta ±0 cm, plotis 300/300, aukštis 250/250, palangė 0/0
 - ✅ 2 a.: langas 300×250 ties (1700; 750) – 4 pasp. – vieta ±0 cm, plotis 300/300, aukštis 250/250, palangė 0/0
@@ -72,6 +72,7 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 2 a.: langas 300×250 ties (1100; -150) – 4 pasp. – vieta ±0 cm, plotis 300/300, aukštis 250/250, palangė 0/0
 - ✅ 2 a.: langas 60×90 ties (1400; -150) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
 - ✅ 2 a.: langas 150×250 ties (775; -150) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 250/250, palangė 0/0
-- ❌ Stogas: flat – 3 pasp. – tipas flat, karnizas 50 / 0 cm
+- ✅ Stogas: flat – 3 pasp. – tipas flat
+- ✅ Parapetas 50 cm – 2 pasp. – parapetas 50 / 50 cm
 - ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): passage, cantilever, cantilever, roof-terrace
 

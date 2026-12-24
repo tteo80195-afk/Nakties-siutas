@@ -1,17 +1,17 @@
 # Aruodo kopija – matuoklis (KOKYBĖ)
 
-commit bd942525 · 2026-12-24 12:03 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
+commit b40755ae · 2026-12-24 13:58 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
 
 Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.
 
-- **A (savininko taisyklė): 91.0 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
-- **B (griežtas): 91.0 %** – ×100 visiems neįmanomiems (0).
+- **A (savininko taisyklė): 93.0 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
+- **B (griežtas): 93.0 %** – ×100 visiems neįmanomiems (0).
 - **Kopija be klaidų** (kritikas 5: 0 raudonų normų klaidų): 1 iš 1 namų.
-- Paspaudimų 155: geri 141, blogi 14, neįmanomi 0 (kambarių 0, kitų 0).
+- Paspaudimų 157: geri 146, blogi 11, neįmanomi 0 (kambarių 0, kitų 0).
 
 | Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Normų raudonos (kritikas 5) | Kas krenta |
 |---|---|---|---|---|---|---|---|---|---|
-| 41-kubas-slaite – Kubas šlaite: 12 × 10 m baltas tūris kybo virš stiklinio cokolinio aukšto, įėjimas iš viršaus | **91.0 %** | 91.0 % | 155 | 141 | 14 | 0 | 0 | 0 ✅ | 0 a.: laiptai stairs-u-winder (4) – nuokrypis 25 cm (padėta 975; 245, pasukta 0°); 0 a.: laiptų pataisa (pasukti / perkelti) (7) – po pataisos (975; 245), 0°; Stogas: flat (3) – tipas flat, karnizas 50 / 0 cm |
+| 41-kubas-slaite – Kubas šlaite: 12 × 10 m baltas tūris kybo virš stiklinio cokolinio aukšto, įėjimas iš viršaus | **93.0 %** | 93.0 % | 157 | 146 | 11 | 0 | 0 | 0 ✅ | 0 a.: laiptai stairs-u-winder (4) – nuokrypis 25 cm (padėta 975; 245, pasukta 0°); 0 a.: laiptų pataisa (pasukti / perkelti) (7) – po pataisos (975; 245), 0° |
 
 ## Žingsniai
 
@@ -65,6 +65,7 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 0 a.: durys 200×210 ties (670; 800) – 3 pasp. – vieta ±0 cm, plotis 200/200, aukštis 210/210
 - ✅ 0 a.: langas 400×240 ties (320; 800) – 5 pasp. – vieta ±0 cm, plotis 400/400, aukštis 240/240, palangė 0/0
 - ✅ 0 a.: langas 240×240 ties (950; 800) – 4 pasp. – vieta ±0 cm, plotis 240/240, aukštis 240/240, palangė 0/0
-- ❌ Stogas: flat – 3 pasp. – tipas flat, karnizas 50 / 0 cm
+- ✅ Stogas: flat – 3 pasp. – tipas flat
+- ✅ Parapetas 50 cm – 2 pasp. – parapetas 50 / 50 cm
 - ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): cantilever, walkout-basement, no-windows-below-grade
 
