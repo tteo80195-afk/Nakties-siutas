@@ -1,11 +1,11 @@
 {
- "head": "bd942525",
- "at": "2026-12-24T12:03:22.812Z",
- "pct": 90.96774193548387,
- "pctA": 90.96774193548387,
- "pctB": 90.96774193548387,
- "good": 141,
- "bad": 14,
+ "head": "b40755ae",
+ "at": "2026-12-24T13:58:46.164Z",
+ "pct": 92.99363057324841,
+ "pctA": 92.99363057324841,
+ "pctB": 92.99363057324841,
+ "good": 146,
+ "bad": 11,
  "imp": 0,
  "impRoom": 0,
  "impOther": 0,
@@ -130,7 +130,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 110/110, aukštis 210/210",
-     "oid": "obnndelt"
+     "oid": "orsctpwo"
     },
     {
      "name": "1 a.: durys 80×210 ties (200; 450)",
@@ -139,7 +139,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210",
-     "oid": "o2ew9755"
+     "oid": "oxoav2y6"
     },
     {
      "name": "1 a.: durys 70×210 ties (500; 450)",
@@ -148,7 +148,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210",
-     "oid": "o4r1pohe"
+     "oid": "oct0dzmk"
     },
     {
      "name": "1 a.: durys 70×210 ties (800; 100)",
@@ -157,7 +157,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210",
-     "oid": "oqb4yzpw"
+     "oid": "ooevxjv6"
     },
     {
      "name": "1 a.: durys 70×210 ties (800; 325)",
@@ -166,7 +166,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210",
-     "oid": "o7okf8w9"
+     "oid": "ogksbqm0"
     },
     {
      "name": "1 a.: durys 120×210 ties (950; 450)",
@@ -175,7 +175,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 120/120, aukštis 210/210",
-     "oid": "o527q60w"
+     "oid": "oxqm1ct7"
     },
     {
      "name": "1 a.: durys 200×210 ties (700; 725)",
@@ -184,7 +184,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 200/200, aukštis 210/210",
-     "oid": "ob4jwt7r"
+     "oid": "oh26x87s"
     },
     {
      "name": "1 a.: langas 600×250 ties (350; 1000)",
@@ -193,7 +193,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 600/600, aukštis 250/250, palangė 0/0",
-     "oid": "o47y7sdr"
+     "oid": "oxae7znn"
     },
     {
      "name": "1 a.: langas 400×250 ties (950; 1000)",
@@ -202,7 +202,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 400/400, aukštis 250/250, palangė 0/0",
-     "oid": "o46y9efq"
+     "oid": "oius18ti"
     },
     {
      "name": "1 a.: langas 400×250 ties (0; 725)",
@@ -211,7 +211,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 400/400, aukštis 250/250, palangė 0/0",
-     "oid": "ozgembyl"
+     "oid": "ol3edxpt"
     },
     {
      "name": "1 a.: langas 400×250 ties (1200; 725)",
@@ -220,7 +220,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 400/400, aukštis 250/250, palangė 0/0",
-     "oid": "oehcwzws"
+     "oid": "ori7pf0z"
     },
     {
      "name": "1 a.: langas 240×250 ties (0; 225)",
@@ -229,7 +229,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 250/250, palangė 0/0",
-     "oid": "o415nvrx"
+     "oid": "omp726ql"
     },
     {
      "name": "1 a.: langas 150×150 ties (200; 0)",
@@ -238,7 +238,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85",
-     "oid": "o4hlkrc8"
+     "oid": "ohnyp74w"
     },
     {
      "name": "1 a.: langas 60×90 ties (500; 0)",
@@ -247,7 +247,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150",
-     "oid": "o7gjfchc"
+     "oid": "odkq1pzf"
     },
     {
      "name": "1 a.: langas 60×60 ties (700; 0)",
@@ -256,7 +256,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 180/180",
-     "oid": "oa657dyq"
+     "oid": "owwg6tdw"
     },
     {
      "name": "1 a.: langas 60×200 ties (1200; 225)",
@@ -265,7 +265,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 60/60, aukštis 200/200, palangė 50/50",
-     "oid": "o6yu5zsg"
+     "oid": "oz3a09mj"
     },
     {
      "name": "Rūsys: „+ rūsys“",
@@ -382,7 +382,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210",
-     "oid": "obirl24j"
+     "oid": "onkgxcj3"
     },
     {
      "name": "0 a.: durys 70×210 ties (600; 225)",
@@ -391,7 +391,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 70/70, aukštis 210/210",
-     "oid": "oouax6io"
+     "oid": "og0x9p8w"
     },
     {
      "name": "0 a.: durys 80×210 ties (250; 450)",
@@ -400,7 +400,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210",
-     "oid": "owznzjqr"
+     "oid": "osse83zp"
     },
     {
      "name": "0 a.: durys 80×210 ties (700; 450)",
@@ -409,7 +409,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210",
-     "oid": "o6ueq8te"
+     "oid": "oyex9irg"
     },
     {
      "name": "0 a.: durys 80×210 ties (950; 450)",
@@ -418,7 +418,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 80/80, aukštis 210/210",
-     "oid": "o8rk917m"
+     "oid": "oeishftx"
     },
     {
      "name": "0 a.: durys 200×210 ties (670; 800)",
@@ -427,7 +427,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 200/200, aukštis 210/210",
-     "oid": "o13h2n4h"
+     "oid": "ojuo7pd2"
     },
     {
      "name": "0 a.: langas 400×240 ties (320; 800)",
@@ -436,7 +436,7 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 400/400, aukštis 240/240, palangė 0/0",
-     "oid": "okyp8pr7"
+     "oid": "ob039ns1"
     },
     {
      "name": "0 a.: langas 240×240 ties (950; 800)",
@@ -445,24 +445,33 @@
      "imp": false,
      "room": false,
      "why": "vieta ±0 cm, plotis 240/240, aukštis 240/240, palangė 0/0",
-     "oid": "onc6c1rz"
+     "oid": "otasrtv3"
     },
     {
      "name": "Stogas: flat",
      "n": 3,
-     "ok": false,
+     "ok": true,
      "imp": false,
      "room": false,
-     "why": "tipas flat, karnizas 50 / 0 cm",
+     "why": "tipas flat",
+     "oid": null
+    },
+    {
+     "name": "Parapetas 50 cm",
+     "n": 2,
+     "ok": true,
+     "imp": false,
+     "room": false,
+     "why": "parapetas 50 / 50 cm",
      "oid": null
     }
    ],
-   "good": 141,
-   "bad": 14,
+   "good": 146,
+   "bad": 11,
    "imp": 0,
    "impRoom": 0,
    "impOther": 0,
-   "clicks": 155,
+   "clicks": 157,
    "visN": 13,
    "visBad": 0,
    "norms": {
@@ -474,9 +483,9 @@
     "walkout-basement",
     "no-windows-below-grade"
    ],
-   "pctA": 90.96774193548387,
-   "pctB": 90.96774193548387,
-   "pct": 90.96774193548387,
+   "pctA": 92.99363057324841,
+   "pctB": 92.99363057324841,
+   "pct": 92.99363057324841,
    "err": []
   }
  ]

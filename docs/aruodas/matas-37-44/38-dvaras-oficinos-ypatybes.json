@@ -1,9 +1,30 @@
 [
  {
+  "kind": "portikas",
+  "status": "ok",
+  "want": "900×300, 6 kol., x 1800",
+  "got": "[{\"w\":900,\"d\":300,\"cols\":6,\"h\":320,\"x\":1800}]",
+  "via": "dvigubas paspaudimas ant stogo → Architektūriniai priestatai → Kolonada"
+ },
+ {
+  "kind": "balkonas",
+  "status": "ok",
+  "want": "2 a.",
+  "got": "{\"virs\":\"portikas-balkonas\",\"w\":900,\"d\":300}",
+  "via": "kopijuotojo rezultatas projekte"
+ },
+ {
   "kind": "sienos virš stogo",
   "status": "ok",
   "want": "0 taškų",
   "got": "0 iš 6142",
   "via": "spinduliai iš viršaus kas 25 cm"
+ },
+ {
+  "kind": "angos neuždengtos 3 m priešais",
+  "status": "netikslu",
+  "want": "0 uždengtų",
+  "got": "2 iš 58: 1 a. langas 100×220: uždengta 40 % (roof/exproof/arch už 277 cm); 1 a. langas 100×220: uždengta 40 % (roof/exproof/arch už 277 cm)",
+  "via": "25 spinduliai kiekvienai angai"
  }
 ]

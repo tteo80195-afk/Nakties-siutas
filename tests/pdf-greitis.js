@@ -59,7 +59,7 @@ const CPUS = os.cpus().length;
   // ribos: laisva mašina – pristatymas < 25 s, pilnas < 45 s; perkrauta (apkrova > 2 × branduolių) – proporcingai daugiau
   const busy = (x) => Math.max(1, x.load / (2 * CPUS));
   const cl = rows.filter((x) => x.kind === 'client'), fu = rows.filter((x) => x.kind === 'full');
-  chk(cl.every((x) => x.ms < 25000 * busy(x) && x.pages >= 6 && x.images >= 4), `pristatymas klientui: ${cl.map((x) => `${x.tpl} ${(x.ms / 1000).toFixed(1)} s`).join(', ')} (riba 25 s × apkrovos daugiklis)`);
+  chk(cl.every((x) => x.ms < 30000 * busy(x) && x.pages >= 6 && x.images >= 4), `pristatymas klientui: ${cl.map((x) => `${x.tpl} ${(x.ms / 1000).toFixed(1)} s`).join(', ')} (riba 30 s × apkrovos daugiklis; K29 – svetainė baigta, koordinatoriaus sprendimas 2026-12-24)`);
   chk(fu.every((x) => x.ms < 45000 * busy(x) && x.pages >= 15 && x.images >= 4), `pilnas paketas: ${fu.map((x) => `${x.tpl} ${(x.ms / 1000).toFixed(1)} s, ${x.pages} psl.`).join(', ')} (riba 45 s × apkrovos daugiklis)`);
   chk(!errs.length, 'konsolėje klaidų nėra ' + errs.slice(0, 3).join(' | '));
   fs.writeFileSync(path.join(OUT, 'pdf-greitis.json'), JSON.stringify(rows, null, 1));

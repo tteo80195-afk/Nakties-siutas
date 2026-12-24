@@ -64,6 +64,23 @@ const num = (s) => parseFloat(String(s || '').replace(/[^\d,]/g, '').replace(','
     await pg.evaluate(() => document.querySelector('#ekArch [data-aroof]').click()); await pg.waitForTimeout(800);
     chk(await pg.evaluate(() => (N.App.plan.tool === 'roofwin' || N.App.toolUi === 'roofwin') && document.querySelector('#ekArch').hidden && (N.Screens.phone() ? N.Screens.cur() === 'plan' : !N.Shell.ins.off)), `${tag}: „Stoglangis“ – įjungtas plano įrankis, 2D planas atidarytas, langas uždarytas`);
     if (shots) { await pg.evaluate(() => { N.App.setTool('select'); const v = N.App.v3; v.fitView(); }); await pg.waitForTimeout(2500); await pg.screenshot({ path: path.join(outDir, `po-${W}x${H}-3d.png`) }); }
+    // tikslūs matmenys be stogo žymėjimo 3D: Išorė → Architektūra → Matmenys (≤ 3 paspaudimai)
+    if (W >= 1000) {
+      await pg.evaluate(() => { N.App.setTool('select'); N.App.setStep('plan'); N.App.select(null); }); await pg.waitForTimeout(500);
+      const ar0 = await pg.evaluate(() => N.IsoreArch.list(N.App.p).map((r) => r.id));
+      await pg.click('#steps [data-step="out"], [data-zone="out"]').catch(() => pg.evaluate(() => N.App.setStep('out'))); await pg.waitForTimeout(700);
+      await pg.click('#pb [data-aopen]'); await pg.waitForTimeout(500);
+      const rid = ar0[ar0.length - 1];
+      await pg.click(`#ekArch [data-adim="${rid}"]`); await pg.waitForTimeout(400);
+      chk(await pg.evaluate(() => !!document.querySelector('#ekArch [data-adimk="w"]') && !!document.querySelector('#ekArch [data-adimk="d"]')), `${tag}: Išorė → Architektūra → Matmenys – plotis / gylis (3 paspaudimai, be stogo 3D)`);
+      chk(await pg.evaluate(() => !!document.querySelector('#ekArch [data-atype="colonnade"]')), `${tag}: kolonada (portikas) – tarp tipų`);
+      await pg.fill('#ekArch [data-adimk="w"]', '420'); await pg.press('#ekArch [data-adimk="w"]', 'Enter'); await pg.waitForTimeout(600);
+      const w1 = await pg.evaluate((id) => (N.IsoreArch.list(N.App.p).find((r) => r.id === id) || {}).w, rid);
+      chk(w1 === 420 && await pg.evaluate(() => !!document.querySelector('#ekArch [data-adimk="w"]')), `${tag}: plotis 420 cm įrašytas, laukai lieka atidaryti`, w1);
+      await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(400);
+      chk(await pg.evaluate((id) => (N.IsoreArch.list(N.App.p).find((r) => r.id === id) || {}).w !== 420, rid), `${tag}: Ctrl+Z – plotis grįžta`);
+      await pg.evaluate(() => N.EkArch.close());
+    }
     chk(!errs.length, `${tag}: be klaidų`, errs.join(' | '));
     await pg.close();
   }

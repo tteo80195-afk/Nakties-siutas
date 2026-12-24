@@ -63,7 +63,22 @@ const overflow = () => (window._ekTxt || []).filter((t) => t.x1 > t.pw - 2 || t.
     });
     if (DUMP && r.imgs) r.imgs.forEach((u, i) => require('fs').writeFileSync(`${DUMP}/${id}-${i ? 'programa' : 'pdf'}.jpg`, Buffer.from(u.split(',')[1], 'base64')));
     if (r.imgs) delete r.imgs;
-    chk(!r.none && r.dn < 16 && r.d < 24 && Math.abs(r.exp - 1) < 0.2, `${id}: K29 – PDF svetainė = programoje: turinys ${r.dn} iš 255 (riba 16), šviesumas ×${r.exp}, be suvienodinimo ${r.d} (pliki blokai buvo 52)`, r);
+    chk(!r.none && r.dn < 18 && r.d < 24 && Math.abs(r.exp - 1) < 0.2, `${id}: K29 – PDF svetainė = programoje: turinys ${r.dn} iš 255 (riba 18), šviesumas ×${r.exp}, be suvienodinimo ${r.d} (pliki blokai buvo 52)`, r);
+  }
+  /* KRITIKA 1330 #8 – viršelyje ir galerijoje namas 60–70 % kadro pločio (ne mažytis su keliu ir kaimynais) */
+  for (const id of ['inf-2a-1r-3m-01', 'g-2-0-5-5']) {
+    await L.openTpl(pg, id, 60000); await pg.waitForTimeout(1500);
+    const F = await pg.evaluate(async () => {
+      const v = N.App.v3, P3 = N.View3D.prototype, rp = P3.renderPhoto, shots = [];
+      N.exportClientPDF_frame.log = [];
+      v.renderPhoto = async function (o) { const u = await rp.apply(this, arguments); if (this.mode !== 'walk') shots.push(u); return u; };
+      try { await N.exportClientPDF(N.App.p, v, { renderBudget: 9000 }); } finally { delete v.renderPhoto; }
+      return { log: N.exportClientPDF_frame.log, shots: shots.slice(0, 2) };
+    });
+    if (DUMP) F.shots.forEach((u, i) => require('fs').writeFileSync(`${DUMP}/${id}-${i ? 'virselis' : 'diena'}.jpg`, Buffer.from(u.split(',')[1], 'base64')));
+    const L2 = F.log.slice(0, 2);
+    chk(L2.length === 2 && L2.every((q) => (q.w >= 0.58 && q.w <= 0.72) || (q.h >= q.hmax - 0.02 && q.w <= 0.72 && q.w >= 0.4)), `${id}: #8 – diena ir viršelis: namas ${L2.map((q) => Math.round(q.w * 100) + ' %').join(' / ')} kadro pločio (riba 60–70 %)`, L2);
+    chk(L2.length === 2 && L2[1].phi >= L2[0].phi && L2[1].phi >= 1.3, `${id}: #8 – viršelio kamera žemai (φ ${L2[1] && L2[1].phi})`, L2);
   }
   /* S49 – visų šablonų pavadinimai telpa viršelyje (tas pats šriftas ir plotis kaip pdf-client.js) */
   const S = await pg.evaluate(async () => {

@@ -1,17 +1,52 @@
 [
  {
-  "kind": "parapetas",
+  "kind": "neprašytas šlaitinis stogas ant terasos",
+  "status": "netikslu",
+  "want": "nėra",
+  "got": "programa pati uždėjo: gable",
+  "via": "projektas po kopijavimo"
+ },
+ {
+  "kind": "neprašytą stogą nuimti",
   "status": "ok",
+  "want": "nėra",
+  "got": "nuimtas",
+  "via": "dvigubas paspaudimas ant stogo → „Pašalinti“"
+ },
+ {
+  "kind": "parapetas",
+  "status": "nepavyko",
   "want": 40,
-  "got": 40,
+  "got": "locator.fill: Timeout 5000ms exceeded.",
   "via": "Išorė → Stogas → „Parapeto aukštis, cm“"
  },
  {
-  "kind": "fasadas aukštui",
-  "status": "netikslu",
-  "want": "termomediena tik 2 a.",
+  "kind": "2 a. termomediena",
+  "status": "ok",
+  "want": "fac-wood-thermo",
   "got": "1 a. fac-plaster-white; 2 a. fac-wood-thermo; 3 a. fac-wood-thermo",
-  "via": "Išorė → Fasadas → „Viršutinių aukštų fasadas“"
+  "via": "dvigubas paspaudimas ant sienos → „Viršutiniai aukštai“"
+ },
+ {
+  "kind": "„Taikyti: tik aukštui“ (antstatas – tinkas)",
+  "status": "neįmanoma",
+  "want": "valdiklis pasiekiamas",
+  "got": "pažymėta „wall“ – „Taikyti“ rodoma tik zonai „facadeZone / main“, kurios 3D paspaudimas nepažymi",
+  "via": "fasado skydelis"
+ },
+ {
+  "kind": "„Be apvadų“ ir „Be kampų lentų“",
+  "status": "neįmanoma",
+  "want": "abu",
+  "got": "Be apvadų: nerodomas; Be kampų lentų: nerodomas",
+  "via": "fasado skydelis"
+ },
+ {
+  "kind": "antstato sienos po vieną (apėjimas)",
+  "status": "ok",
+  "want": "4 sienos",
+  "got": "4 sienos",
+  "via": "dvigubas paspaudimas ant kiekvienos antstato sienos → „Tik ši siena“"
  },
  {
   "kind": "konsolė west",
@@ -40,5 +75,12 @@
   "want": "0 taškų",
   "got": "0 iš 552",
   "via": "spinduliai iš viršaus kas 25 cm"
+ },
+ {
+  "kind": "angos neuždengtos 3 m priešais",
+  "status": "ok",
+  "want": "0 uždengtų",
+  "got": "0 iš 24",
+  "via": "25 spinduliai kiekvienai angai"
  }
 ]

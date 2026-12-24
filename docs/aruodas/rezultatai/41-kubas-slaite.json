@@ -131,7 +131,7 @@
   "125. Pažymėti angą o14",
   "126. Lango tipas skydelyje: vitrina",
   "127. Įrankis: window",
-  "128. Lango tipas (ruošinys): tall",
+  "128. Lango tipas (ruošinys): hst",
   "129. Savas plotis, cm = 240",
   "130. Savas aukštis, cm = 240",
   "131. Sava palangė, cm = 0",
@@ -669,22 +669,22 @@
   "apsaugos": []
  },
  "idMap": {
-  "r7": "rh39r4bh",
-  "r8": "rig16vky",
-  "r9": "rwla8omi",
-  "r10": "ro7wl266",
-  "r11": "robe1khv",
-  "r12": "r1xvmu30",
-  "r13": "racgrjd6",
-  "r1": "rg2kycpv",
-  "r2": "rzl1ffgp",
-  "r3": "rceg8e89",
-  "r4": "rvak9yw1",
-  "r5": "r2nksey4",
-  "r6": "r618ciil"
+  "r7": "r2xhkw2g",
+  "r8": "ra58mx72",
+  "r9": "radfvji3",
+  "r10": "rl4h4s3y",
+  "r11": "r503pw49",
+  "r12": "ratyh00n",
+  "r13": "r6rhghjq",
+  "r1": "rh2c69lr",
+  "r2": "rx3pezfz",
+  "r3": "r34f6p30",
+  "r4": "rktm7uul",
+  "r5": "rurld2ve",
+  "r6": "r1q7z9gu"
  },
  "projectBytes": 9790,
- "sec": 135,
- "app": "d11954fa",
- "at": "2026-12-24T11:50Z"
+ "sec": 131,
+ "app": "5ed6a211",
+ "at": "2026-12-24T13:25Z"
 }

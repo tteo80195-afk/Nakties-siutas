@@ -1,17 +1,17 @@
 # Aruodo kopija – matuoklis (KOKYBĖ)
 
-commit 5c1dd0a7 · 2026-12-24 12:06 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
+commit 39a6f8b8 · 2026-12-24 14:06 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
 
 Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.
 
-- **A (savininko taisyklė): 97.9 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ✅ riba 95 %
-- **B (griežtas): 97.9 %** – ×100 visiems neįmanomiems (0).
+- **A (savininko taisyklė): 91.1 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
+- **B (griežtas): 91.1 %** – ×100 visiems neįmanomiems (0).
 - **Kopija be klaidų** (kritikas 5: 0 raudonų normų klaidų): 0 iš 1 namų.
-- Paspaudimų 234: geri 229, blogi 5, neįmanomi 0 (kambarių 0, kitų 0).
+- Paspaudimų 258: geri 235, blogi 23, neįmanomi 0 (kambarių 0, kitų 0).
 
 | Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Normų raudonos (kritikas 5) | Kas krenta |
 |---|---|---|---|---|---|---|---|---|---|
-| 44-vila-bokstelis – Vila 11 × 10 m su trijų aukštų aštuonkampiu bokšteliu ir L formos vieno aukšto priestatu | **97.9 %** | 97.9 % | 234 | 229 | 5 | 0 | 0 | **2** – Per mažai šviesos: Svetainė; Arti sklypo ribos | Stogas: hip, 40° (5) – tipas hip, nuolydis 40° / 40°, karnizas 60 / 60 cm, plokščiai dengta 90 % 1 a. ploto |
+| 44-vila-bokstelis – Vila 11 × 10 m su trijų aukštų aštuonkampiu bokšteliu ir L formos vieno aukšto priestatu | **91.1 %** | 91.1 % | 258 | 235 | 23 | 0 | 0 | **2** – Per mažai šviesos: Svetainė; Arti sklypo ribos | Dalies stogas: pyramid 45° (Belvederis) (2) – Belvederis: 40° (reikia 45°); Dalies stogas: gable 35° (Studija, Svečių kambarys) (5) – Studija: 9° (reikia 35°); Svečių kambarys: 9° (reikia 35°); Dalies stogas: gable 35° (Svečių vonia, Dirbtuvė) (5) – Svečių vonia: 9° (reikia 35°); Dirbtuvė: 9° (reikia 35°); porch (porch) 300 cm – S pusė (5) – pusė S, vieta ±20 cm, plotis 260 / 300 cm; balcony (balcony) 300 cm – N pusė (6) – pusė N, vieta ±1188 cm, plotis 300 / 300 cm |
 
 ## Žingsniai
 
@@ -87,13 +87,18 @@ Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambar
 - ✅ 2 a.: langas 150×150 ties (0; 220) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
 - ✅ 2 a.: langas 60×90 ties (950; 0) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 140/140
 - ✅ 2 a.: langas 90×150 ties (1100; 800) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 150/150, palangė 85/85
-- ✅ 3 a.: ištrinti programos sukurtą kontūrą (1 kamb.) – 4 pasp. – liko 0
+- ✅ 3 a.: ištrinti programos sukurtą kontūrą (1 kamb.) – 5 pasp. – liko 0
 - ✅ 3 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 3 a.: lubų aukštis 280 cm – 1 pasp. – aukštis 280 cm
 - ✅ 3 a.: kambarys „Belvederis“ (8 kampų) – 11 pasp. – kampų nuokrypis 1 cm, plotas 15.98 / 16.03 m²
 - ✅ 3 a.: langas 90×170 ties (-440; 800) – 4 pasp. – vieta ±0 cm, plotis 90/90, aukštis 170/170, palangė 70/70
 - ✅ 3 a.: langas 90×170 ties (-220; 1020) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 170/170, palangė 70/70
 - ✅ 3 a.: langas 90×170 ties (-220; 580) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 170/170, palangė 70/70
-- ❌ Stogas: hip, 40° – 5 pasp. – tipas hip, nuolydis 40° / 40°, karnizas 60 / 60 cm, plokščiai dengta 90 % 1 a. ploto
-- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): dalies stogas pyramid 45° (1 kamb.), dalies stogas gable 35° (2 kamb.), dalies stogas gable 35° (2 kamb.), porch, balcony, round-tower
+- ✅ Stogas: hip, 40° – 5 pasp. – tipas hip, nuolydis 40° / 40°, karnizas 60 / 60 cm, plokščiai dengta 0 % 1 a. ploto
+- ❌ Dalies stogas: pyramid 45° (Belvederis) – 2 pasp. – Belvederis: 40° (reikia 45°)
+- ❌ Dalies stogas: gable 35° (Studija, Svečių kambarys) – 5 pasp. – Studija: 9° (reikia 35°); Svečių kambarys: 9° (reikia 35°)
+- ❌ Dalies stogas: gable 35° (Svečių vonia, Dirbtuvė) – 5 pasp. – Svečių vonia: 9° (reikia 35°); Dirbtuvė: 9° (reikia 35°)
+- ❌ porch (porch) 300 cm – S pusė – 5 pasp. – pusė S, vieta ±20 cm, plotis 260 / 300 cm
+- ❌ balcony (balcony) 300 cm – N pusė – 6 pasp. – pusė N, vieta ±1188 cm, plotis 300 / 300 cm
+- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): round-tower
 

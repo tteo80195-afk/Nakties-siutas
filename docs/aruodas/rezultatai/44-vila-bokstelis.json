@@ -2,7 +2,7 @@
  "id": "44-vila-bokstelis",
  "name": "Vila 11 × 10 m su trijų aukštų aštuonkampiu bokšteliu ir L formos vieno aukšto priestatu",
  "type": "vila su bokšteliu",
- "clicks": 290,
+ "clicks": 272,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -237,63 +237,45 @@
   "231. Atskiro stogo nuolydis = 45",
   "232. Atskiro stogo karnizas = 40",
   "233. Esc (atžymėti stogą)",
-  "234. Pridėti atskirą stogą",
-  "235. Pažymėti patalpą dialoge",
-  "236. Pažymėti patalpą dialoge",
-  "237. Atskiro stogo tipas: gable",
-  "238. Sukurti atskirą stogą",
+  "234. Pažymėti esamą atskirą stogą (sukurtas automatiškai)",
+  "235. Atskiro stogo nuolydis = 35",
+  "236. Atskiro stogo karnizas = 40",
+  "237. Esc (atžymėti stogą)",
+  "238. Pažymėti esamą atskirą stogą (sukurtas automatiškai)",
   "239. Atskiro stogo nuolydis = 35",
   "240. Atskiro stogo karnizas = 40",
-  "241. Esc (atžymėti stogą)",
-  "242. Pridėti atskirą stogą",
-  "243. Pažymėti patalpą dialoge",
-  "244. Pažymėti patalpą dialoge",
-  "245. Atskiro stogo tipas: gable",
-  "246. Sukurti atskirą stogą",
-  "247. Atskiro stogo nuolydis = 35",
-  "248. Atskiro stogo karnizas = 40",
-  "249. Dukart spustelėti stogą 3D vaizde (pažymėti)",
-  "250. Dukart spustelėti stogą 3D vaizde (pažymėti) – 2 šlaitas",
-  "251. Dukart spustelėti stogą 3D vaizde (pažymėti) – 3 šlaitas",
-  "252. Dukart spustelėti stogą 3D vaizde (pažymėti) – 4 šlaitas",
-  "253. Zona: Planas (atnaujinti vaizdą)",
-  "254. Zona: Išorė",
-  "255. Dukart spustelėti stogą 3D vaizde (pažymėti) – 1 šlaitas, 2 bandymas",
-  "256. Dukart spustelėti stogą 3D vaizde (pažymėti) – 2 šlaitas, 2 bandymas",
-  "257. Dukart spustelėti stogą 3D vaizde (pažymėti) – 3 šlaitas, 2 bandymas",
-  "258. Dukart spustelėti stogą 3D vaizde (pažymėti) – 4 šlaitas, 2 bandymas",
-  "259. Aukštas 0",
-  "260. Įrankis: Augalai ir kt. (lauko daiktų katalogas)",
-  "261. Katalogo paieška = Prieangis su stogeliu",
-  "262. Katalogas: Prieangis su stogeliu – Valminis su ketu",
-  "263. porch: padėti plane",
-  "264. porch: plotis, cm = 300",
-  "265. porch: gylis, cm = 200",
-  "266. Esc",
-  "267. Dukart spustelėti stogą 3D vaizde (pažymėti)",
-  "268. Dukart spustelėti stogą 3D vaizde (pažymėti) – 2 šlaitas",
-  "269. Dukart spustelėti stogą 3D vaizde (pažymėti) – 3 šlaitas",
-  "270. Dukart spustelėti stogą 3D vaizde (pažymėti) – 4 šlaitas",
-  "271. Zona: Planas (atnaujinti vaizdą)",
-  "272. Zona: Išorė",
-  "273. Dukart spustelėti stogą 3D vaizde (pažymėti) – 1 šlaitas, 2 bandymas",
-  "274. Dukart spustelėti stogą 3D vaizde (pažymėti) – 2 šlaitas, 2 bandymas",
-  "275. Dukart spustelėti stogą 3D vaizde (pažymėti) – 3 šlaitas, 2 bandymas",
-  "276. Dukart spustelėti stogą 3D vaizde (pažymėti) – 4 šlaitas, 2 bandymas",
-  "277. Architektūra (erkeris, balkonas…)",
-  "278. balcony: pusė N",
-  "279. balcony: Pridėti",
-  "280. Dukart spustelėti stogą 3D vaizde (pažymėti)",
-  "281. Dukart spustelėti stogą 3D vaizde (pažymėti) – 2 šlaitas",
-  "282. Dukart spustelėti stogą 3D vaizde (pažymėti) – 3 šlaitas",
-  "283. Dukart spustelėti stogą 3D vaizde (pažymėti) – 4 šlaitas",
-  "284. Zona: Planas (atnaujinti vaizdą)",
-  "285. Zona: Išorė",
-  "286. Dukart spustelėti stogą 3D vaizde (pažymėti) – 1 šlaitas, 2 bandymas",
-  "287. Dukart spustelėti stogą 3D vaizde (pažymėti) – 2 šlaitas, 2 bandymas",
-  "288. Dukart spustelėti stogą 3D vaizde (pažymėti) – 3 šlaitas, 2 bandymas",
-  "289. Dukart spustelėti stogą 3D vaizde (pažymėti) – 4 šlaitas, 2 bandymas",
-  "290. Zona: Planas"
+  "241. Dukart spustelėti stogą 3D vaizde (pažymėti)",
+  "242. Dukart spustelėti stogą 3D vaizde (pažymėti) – 2 šlaitas",
+  "243. Dukart spustelėti stogą 3D vaizde (pažymėti) – 3 šlaitas",
+  "244. Dukart spustelėti stogą 3D vaizde (pažymėti) – 4 šlaitas",
+  "245. Zona: Planas (atnaujinti vaizdą)",
+  "246. Zona: Išorė",
+  "247. Dukart spustelėti stogą 3D vaizde (pažymėti) – 1 šlaitas, 2 bandymas",
+  "248. Dukart spustelėti stogą 3D vaizde (pažymėti) – 2 šlaitas, 2 bandymas",
+  "249. Dukart spustelėti stogą 3D vaizde (pažymėti) – 3 šlaitas, 2 bandymas",
+  "250. Dukart spustelėti stogą 3D vaizde (pažymėti) – 4 šlaitas, 2 bandymas",
+  "251. Aukštas 0",
+  "252. Įrankis: Augalai ir kt. (lauko daiktų katalogas)",
+  "253. Katalogo paieška = Prieangis su stogeliu",
+  "254. Katalogas: Prieangis su stogeliu – Valminis su ketu",
+  "255. porch: padėti plane",
+  "256. porch: plotis, cm = 300",
+  "257. porch: gylis, cm = 200",
+  "258. Esc",
+  "259. Dukart spustelėti stogą 3D vaizde (pažymėti)",
+  "260. Dukart spustelėti stogą 3D vaizde (pažymėti) – 2 šlaitas",
+  "261. Dukart spustelėti stogą 3D vaizde (pažymėti) – 3 šlaitas",
+  "262. Dukart spustelėti stogą 3D vaizde (pažymėti) – 4 šlaitas",
+  "263. Zona: Planas (atnaujinti vaizdą)",
+  "264. Zona: Išorė",
+  "265. Dukart spustelėti stogą 3D vaizde (pažymėti) – 1 šlaitas, 2 bandymas",
+  "266. Dukart spustelėti stogą 3D vaizde (pažymėti) – 2 šlaitas, 2 bandymas",
+  "267. Dukart spustelėti stogą 3D vaizde (pažymėti) – 3 šlaitas, 2 bandymas",
+  "268. Dukart spustelėti stogą 3D vaizde (pažymėti) – 4 šlaitas, 2 bandymas",
+  "269. Architektūra (erkeris, balkonas…)",
+  "270. balcony: pusė N",
+  "271. balcony: Pridėti",
+  "272. Zona: Planas"
  ],
  "items": [
   {
@@ -1136,16 +1118,8 @@
    "devCm": 0
   },
   {
-   "kind": "roof-coverage",
-   "id": "L1",
-   "status": "netikslu",
-   "want": "hip stogas virš viso namo",
-   "got": "110 m² 2 aukšto lieka po plokščiu stogu (membrana)",
-   "why": "šlaitinis stogas dedamas tik virš viršutinio aukšto kambarių kontūro; kur viršutinis aukštas siauresnis už namą – plokščias stogas; valdiklio „Apatinio aukšto stogas“ nepasiekiau (stogo 3D pažymėti nepavyko arba jo nėra)"
-  },
-  {
    "kind": "extra-opening",
-   "id": "oaf1jm6c",
+   "id": "otq1s5y8",
    "status": "netikslu",
    "want": "specifikacijoje nėra",
    "got": "neprašyta anga 2 a.: door 160×230 @-416,685 (auto: balcony)",
@@ -1165,21 +1139,9 @@
   "d": 2500
  },
  "scale": 0.1609154929577465,
- "exposed": [
-  {
-   "level": 1,
-   "terrace": false,
-   "m2": 110
-  }
- ],
- "exposedBefore": [
-  {
-   "level": 1,
-   "terrace": false,
-   "m2": 110
-  }
- ],
- "lowerNote": "valdiklio „Apatinio aukšto stogas“ nepasiekiau (stogo 3D pažymėti nepavyko arba jo nėra)",
+ "exposed": [],
+ "exposedBefore": [],
+ "lowerNote": "",
  "project": {
   "rooms": 20,
   "openings": 46,
@@ -1215,58 +1177,65 @@
   },
   "roofParts": [
    {
+    "type": "gable",
+    "pitch": 35,
+    "overhang": 40,
+    "rooms": [
+     "Svetainė 2 a.0",
+     "Miegamasis a.0",
+     "Vonia a.0",
+     "Sandėliukas 2 a.0"
+    ]
+   },
+   {
+    "type": "gable",
+    "pitch": 25,
+    "overhang": 40,
+    "rooms": [
+     "Prieškambaris 2 a.1",
+     "Koridorius a.1",
+     "Miegamasis 2 a.1",
+     "Vonia 2 a.1",
+     "Miegamasis 3 a.1",
+     "Miegamasis 4 a.1",
+     "Vonia 3 a.1"
+    ]
+   },
+   {
     "type": "pyramid",
     "pitch": 45,
     "overhang": 40,
     "rooms": [
      "Patalpa a.2"
     ]
-   },
-   {
-    "type": "gable",
-    "pitch": 35,
-    "overhang": 40,
-    "rooms": [
-     "Svetainė 2 a.0",
-     "Miegamasis a.0"
-    ]
-   },
-   {
-    "type": "gable",
-    "pitch": 35,
-    "overhang": 40,
-    "rooms": [
-     "Vonia a.0",
-     "Sandėliukas 2 a.0"
-    ]
    }
   ],
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rldlrdwh",
-  "r2": "r8vi823b",
-  "r3": "r5c3kl1x",
-  "r4": "rvecsx81",
-  "r5": "rhrueo29",
-  "r6": "rtgm8afq",
-  "r7": "rjblm15c",
-  "r8": "rsq5l40d",
-  "r9": "ribzsr2r",
-  "r10": "r25acrbk",
-  "r11": "rrrf94dk",
-  "r12": "rgpnw439",
-  "r13": "rzer4327",
-  "r14": "rgok8qo3",
-  "r15": "rvtv37bd",
-  "r16": "rnfnv0ze",
-  "r17": "rypk3p3f",
-  "r18": "rop0m322",
-  "r19": "r2go33u8",
-  "r20": "rp3fzgfg"
+  "r1": "rfha6n4t",
+  "r2": "r5pagvkn",
+  "r3": "rltblonk",
+  "r4": "rk35948o",
+  "r5": "racsaqc0",
+  "r6": "rx64l60r",
+  "r7": "rp0n9na4",
+  "r8": "rbivp5sn",
+  "r9": "rdkcmkpb",
+  "r10": "rg739266",
+  "r11": "r6ubze1c",
+  "r12": "r3gion32",
+  "r13": "rbp5fyvc",
+  "r14": "rstj7bee",
+  "r15": "r6q8m80b",
+  "r16": "r606ho5e",
+  "r17": "rnmzd4rb",
+  "r18": "rwckxlyk",
+  "r19": "rvds6n99",
+  "r20": "r08cm7ks"
  },
- "projectBytes": 14551,
- "sec": 231,
- "app": "2eeab4a1",
- "at": "2026-12-24T11:59Z"
+ "projectBytes": 14584,
+ "sec": 202,
+ "app": "5ed6a211",
+ "at": "2026-12-24T13:32Z"
 }

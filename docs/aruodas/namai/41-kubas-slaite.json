@@ -553,7 +553,7 @@
    "id": "s1",
    "level": -1,
    "cat": "stairs-u-winder",
-   "x": 990,
+   "x": 980,
    "y": 225,
    "rot": 0,
    "w": 200,
@@ -956,7 +956,7 @@
   {
    "lygis": -1,
    "tipas": "stairs-u-winder",
-   "x": 990,
+   "x": 980,
    "y": 225,
    "rot": 0
   }
