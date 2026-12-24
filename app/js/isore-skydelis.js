@@ -135,11 +135,14 @@
       h += `<h3>${esc(t('Stogo terasos turėklai'))}</h3><div class="chips">` + I.railings.styles().map((s) => { const m = need('railings') ? I.railings.medianPerM(s) : null; return `<button class="chip${s === cur2 ? ' on' : ''}" data-act="rail" data-id="${s}">${esc(t(({ glass: 'Stiklas', steel: 'Plienas', wood: 'Mediena', cable: 'Kabeliai' })[s]))}${m ? ' · ~' + Math.round(m) + ' €/m' : ''}</button>`; }).join('') + '</div>';
     }
     /* stogas virš viso kontūro: apatinio aukšto dalis, kurios nedengia viršutinis aukštas */
-    if (sel.id === 'main' && I.roofs.lowerGroups && I.roofs.lowerGroups(p).length) {
-      const KS = [['shed', 'Vienšlaitis'], ['gable', 'Dvišlaitis'], ['hip', 'Keturšlaitis'], ['flat', 'Plokščias']];
-      h += `<h3>${esc(t('Apatinio aukšto stogas (virš viso kontūro)'))}</h3><p class="mu">${esc(t('Viršutinis aukštas mažesnis – apatinio aukšto dalis dabar be šlaitinio stogo.'))}</p><div class="chips">` + KS.map(([k, n]) => `<button class="chip" data-act="lower" data-k="${k}">${esc(t(n))}</button>`).join('') + '</div>';
-    } else if (sel.id === 'main' && (p.roofs || []).some((q) => q.lowerAuto)) {
-      h += `<h3>${esc(t('Apatinio aukšto stogas (virš viso kontūro)'))}</h3><div class="chips"><button class="chip" data-act="lower" data-k="x">${esc(t('Pašalinti'))}</button></div>`;
+    // #3 (nauji namai 44): pasiūlymas rodomas pažymėjus BET KURĮ stogą (ne tik „main“) – ir kai viršuje tik bokštelis (3D pažymi atskirą stogą / piramidę)
+    const lowGr = I.roofs.lowerGroups ? I.roofs.lowerGroups(p) : [], lowHas = (p.roofs || []).some((q) => q.lowerAuto);
+    if (lowGr.length || lowHas) {
+      const KS = [['shed', 'Vienšlaitis'], ['gable', 'Dvišlaitis'], ['hip', 'Keturšlaitis'], ['flat', 'Plokščias']], curK = (p.roof || {}).lowerKind;
+      h += `<h3>${esc(t('Apatinio aukšto stogas (virš viso kontūro)'))}</h3>`;
+      if (lowGr.length) h += `<p class="mu">${esc(t('Viršutinis aukštas mažesnis – apatinio aukšto dalis dabar be šlaitinio stogo.'))}</p>`;
+      h += `<div class="chips">` + KS.map(([k, n]) => `<button class="chip${curK === k ? ' on' : ''}" data-act="lower" data-k="${k}">${esc(t(n))}</button>`).join('') + (lowHas ? `<button class="chip" data-act="lower" data-k="x">${esc(t('Pašalinti'))}</button>` : '') + '</div>';
+      h += `<label class="f">${esc(t('Šlaito nuolydis, °'))}<input type="number" min="5" max="60" step="1" data-act="lower-pitch" value="${esc((p.roof || {}).lowerPitch != null ? p.roof.lowerPitch : '')}" placeholder="25"></label>`;
     }
     /* keli vienšlaičiai skirtingomis kryptimis (viršutinio aukšto juostos) */
     if (sel.id === 'main' && I.roofs.shedBands) {
@@ -211,7 +214,7 @@
     const K = I.attach.kinds();
     h += `<label class="f">${esc(t('Tipas'))}<select data-act="att-kind">${Object.keys(K).map((k) => opt(k, K[k].name, k === ST.att.kind)).join('')}</select></label>`;
     const SIDES = { S: 'Pietų', N: 'Šiaurės', E: 'Rytų', W: 'Vakarų' };
-    if (ST.att.kind === 'balcony') h += `<label class="f">${esc(t('Aukštas'))}<select data-act="att-lvl"><option value="top"${ST.att.low ? '' : ' selected'}>${esc(t('Viršutinis aukštas'))}</option><option value="low"${ST.att.low ? ' selected' : ''}>${esc(t('1 aukštas (virš šlaito, ant stulpų)'))}</option></select></label>`;
+    if (ST.att.kind === 'balcony') h += `<label class="f">${esc(t('Aukštas'))}<select data-act="att-lvl"><option value="top"${!ST.att.low && ST.att.lvl == null ? ' selected' : ''}>${esc(t('Viršutinis aukštas'))}</option><option value="low"${ST.att.low ? ' selected' : ''}>${esc(t('1 aukštas (virš šlaito, ant stulpų)'))}</option>${(p.levels || []).filter((L) => L.idx >= 1).map((L) => `<option value="lvl:${L.idx}"${ST.att.lvl === L.idx ? ' selected' : ''}>${esc(L.idx + 1)} ${esc(t('aukštas'))}</option>`).join('')}</select></label>`;
     h += `<label class="f">${esc(t('Pusė'))}<select data-act="att-side">${Object.keys(SIDES).map((k) => opt(k, t(SIDES[k]), k === (ST.att.side || 'S'))).join('')}</select></label>`;
     h += `<label class="f">${esc(t('Plotis, cm'))}<input type="number" step="10" min="100" max="1200" data-act="att-w" value="${ST.att.w || K[ST.att.kind].w}"></label><label class="f">${esc(t('Gylis, cm'))}<input type="number" step="10" min="60" max="800" data-act="att-d" value="${ST.att.d || K[ST.att.kind].d}"></label>`;
     h += `<button class="btn" data-act="att-add">${esc(t('Pridėti'))}</button>`;
@@ -228,8 +231,9 @@
     h += `<label class="f">${esc(t('Variantas'))} (${vs.length})<select data-act="ar-var">${vs.map((v) => opt(v.id, v.name, v.id === cur.id)).join('')}</select></label>`;
     if (S.type === 'cornerwin') h += `<label class="f">${esc(t('Kampas'))}<select data-act="ar-corner">${['SE', 'SW', 'NE', 'NW'].map((k) => opt(k, k, k === S.corner)).join('')}</select></label>`;
     else h += `<label class="f">${esc(t('Pusė'))}<select data-act="ar-side">${Object.entries({ S: 'Pietų', N: 'Šiaurės', E: 'Rytų', W: 'Vakarų' }).map(([k, n]) => opt(k, t(n), k === S.side)).join('')}</select></label>`;
-    { const AF = [['x', 'Vieta plane x, cm'], ['py', 'Vieta plane y, cm'], ['level', 'Aukštas (0 – 1 a.)'], ['w', 'Plotis, cm'], ['d', 'Gylis, cm'], ['h', 'Aukštis, cm'], ['y', 'Aukštis nuo grindų, cm'], ['trap', 'Trapecijos įtraukimas, cm'], ['sill', 'Palangė, cm'], ['floors', 'Aukštų skaičius (erkeriui 1 / 2)']];
+    { const AF = [['x', 'Vieta plane x, cm'], ['py', 'Vieta plane y, cm'], ['level', 'Aukštas (0 – 1 a.)'], ['w', 'Plotis, cm'], ['d', 'Gylis, cm'], ['h', 'Aukštis, cm'], ['y', 'Aukštis nuo grindų, cm'], ['trap', 'Trapecijos įtraukimas, cm'], ['sill', 'Palangė, cm'], ['floors', 'Aukštų skaičius (erkeriui 1 / 2)'], ['cols', 'Kolonų skaičius (kolonadai / portikui)'], ['cd', 'Kolonos skersmuo, cm'], ['rise', 'Frontono aukštis, cm']];
       h += `<details class="mu"><summary>${esc(t('Tikslūs matmenys ir vieta'))}</summary>` + AF.map(([k, n]) => `<label class="f">${esc(t(n))}<input type="number" step="5" data-act="ar-n" data-k="${k}" value="${ST.arn[k] != null ? esc(ST.arn[k]) : ''}"></label>`).join('') + '</details>'; }
+    if (S.type === 'balcony' || S.type === 'juliet') h += `<label class="f"><input type="checkbox" data-act="ar-nodoor"${S.noDoor ? ' checked' : ''}> ${esc(t('Be automatinių durų'))}</label>`;
     h += `<button class="btn" data-act="ar-add">${esc(t('Pridėti'))}</button>`;
     const c = L.length ? linesCost(A.lines(p)) : 0;
     if (c) h += `<p class="mu">${esc(t('Priestatų kaina'))}: ~${eur(c)} (${esc(t('prielaida – tikslinama'))})</p>`;
@@ -298,10 +302,10 @@
     if (a === 'mansard-var') { const r = I.roofs.setMansard(p, b.dataset.id); return done(r.ok ? '' : t(r.why)); }
     if (a === 'ridge-dir') { const r = I.roofs.setRidge(p, I.roofs.ridgeTarget(p, b.dataset.id, sel.id), sel.id); return done(r.ok ? '' : t(r.why)); }
     if (a === 'rail') { I.railings.setStyle(p, b.dataset.id); return done(''); }
-    if (a === 'att-add') { const r = I.attach.add(p, { kind: ST.att.kind, side: ST.att.side || 'S', w: ST.att.w, d: ST.att.d, level: ST.att.kind === 'balcony' ? (ST.att.low ? 0 : Math.max(1, N.topLevel(p))) : undefined, raised: !!(ST.att.kind === 'balcony' && ST.att.low) }); return done(r.ok ? t('Pridėta') : r.why); }
+    if (a === 'att-add') { const r = I.attach.add(p, { kind: ST.att.kind, side: ST.att.side || 'S', w: ST.att.w, d: ST.att.d, level: ST.att.kind === 'balcony' ? (ST.att.low ? 0 : ST.att.lvl != null ? ST.att.lvl : Math.max(1, N.topLevel(p))) : undefined, raised: !!(ST.att.kind === 'balcony' && ST.att.low) }); return done(r.ok ? t('Pridėta') : r.why); }
     if (a === 'ar-add') {
-      const n = ST.arn, num = (v) => (v === '' || v == null || !isFinite(+v) ? null : +v), spec = { type: ST.ar.type, variant: ST.ar.variant, side: ST.ar.side, corner: ST.ar.corner };
-      ['level', 'w', 'd', 'h', 'y', 'trap', 'sill', 'floors'].forEach((k) => { if (num(n[k]) != null) spec[k] = num(n[k]); });
+      const n = ST.arn, num = (v) => (v === '' || v == null || !isFinite(+v) ? null : +v), spec = { type: ST.ar.type, variant: ST.ar.variant, side: ST.ar.side, corner: ST.ar.corner, noDoor: ST.ar.noDoor ? true : undefined };
+      ['level', 'w', 'd', 'h', 'y', 'trap', 'sill', 'floors', 'cols', 'cd', 'rise'].forEach((k) => { if (num(n[k]) != null) spec[k] = num(n[k]); });
       if (num(n.x) != null && num(n.py) != null) spec.at = [num(n.x), num(n.py)];
       const r = N.IsoreArch.add(p, spec); return done(r.ok ? t('Priestatas pridėtas') : t(r.why));
     }
@@ -321,6 +325,7 @@
     else if (a === 'roof-row') { ST.roof.row = el.value; ST.roof.col = 0; }
     else if (a === 'roof-col') ST.roof.col = +el.value;
     else if (a === 'sky') ST.sky = el.value;
+    else if (a === 'lower-pitch') { const v = +el.value; p.roof = p.roof || {}; if (!(v >= 5 && v <= 60)) delete p.roof.lowerPitch; else p.roof.lowerPitch = v; (p.roofs || []).forEach((q) => { if (q.lowerAuto && q.type !== 'flat') q.pitch = p.roof.lowerPitch != null ? p.roof.lowerPitch : q.pitch; }); p._rev = (p._rev || 0) + 1; return done(''); }
     else if (a === 'win-f') { ST.wf[el.dataset.k] = el.value; return true; }
     else if (a === 'ar-n') { ST.arn[el.dataset.k] = el.value; return true; }
     else if (a === 'chim') ST.chim = el.value;
@@ -330,9 +335,10 @@
     else if (a === 'ar-var') ST.ar.variant = el.value;
     else if (a === 'ar-side') ST.ar.side = el.value;
     else if (a === 'ar-corner') ST.ar.corner = el.value;
+    else if (a === 'ar-nodoor') ST.ar.noDoor = !!el.checked;
     else if (a === 'eq-kind') ST.eq.kind = el.value;
     else if (a === 'eq-side') ST.eq.side = el.value;
-    else if (a === 'att-lvl') ST.att.low = el.value === 'low';
+    else if (a === 'att-lvl') { ST.att.low = el.value === 'low'; ST.att.lvl = /^lvl:/.test(el.value) ? +el.value.slice(4) : null; }
     else if (a === 'att-w') ST.att.w = +el.value || null;
     else if (a === 'att-d') ST.att.d = +el.value || null;
     else if (a === 'ridge-drop') { const RO = N.RoofGeo.roofObj(p, sel.id); if (RO) { const v = Math.max(0, Math.min(300, +el.value || 0)); if (v) RO.ridgeDrop = v; else delete RO.ridgeDrop; p._rev = (p._rev || 0) + 1; if (N.App && N.App.commit) N.App.commit(); } }
@@ -354,9 +360,9 @@
     if (!need('facade')) return h + loading();
     const pk = productPicker('facade', ST.fac, 'fkind', 'row');
     h += pk.html;
-    if (sel.kind === 'facadeZone' && sel.role === 'main') h += `<label class="f">${esc(t('Taikyti'))}<select data-act="scope">${opt('zone', t('Visam pagrindiniam fasadui'), ST.fac.scope === 'zone')}${opt('wall', t('Tik šiai sienai'), ST.fac.scope === 'wall')}</select></label>`;
+    if (sel.kind === 'facadeZone' && sel.role === 'main') h += `<label class="f">${esc(t('Taikyti'))}<select data-act="scope">${opt('zone', t('Visam pagrindiniam fasadui'), ST.fac.scope === 'zone')}${opt('wall', t('Tik šiai sienai'), ST.fac.scope === 'wall')}${(p.levels || []).filter((L) => L.idx >= 0).map((L) => opt('lvl:' + L.idx, t('Tik aukštui') + ' ' + (L.idx + 1) + ' a.', ST.fac.scope === 'lvl:' + L.idx)).join('')}</select></label>`;
     if (pk.row) {
-      const ref = I.products.ensure(pk.row.id, ST.fac.col), zone = ST.fac.scope === 'wall' && sel.key ? 'wall:' + sel.key : zoneOf(sel);
+      const ref = I.products.ensure(pk.row.id, ST.fac.col), zone = ST.fac.scope === 'wall' && sel.key ? 'wall:' + sel.key : /^lvl:/.test(ST.fac.scope) ? 'level:' + ST.fac.scope.slice(4) : zoneOf(sel);
       const d = ref ? I.delta.zone(p, zone, ref) : null;
       h += d && d.ok ? `<p class="note">${esc(t('Kainos pokytis'))}: <b>${sgn(d.delta)}</b></p>` : `<p class="note">${esc(t('Šiam gaminiui kainos nėra'))}</p>`;
       h += `<button class="btn" data-act="fac-apply"${ref ? '' : ' disabled'}>${esc(t('Taikyti'))}</button>`;
@@ -547,7 +553,7 @@
     if (sb) { p.exterior = p.exterior || {}; if (sb.dataset.id === '1') p.exterior.snowGuards = true; else delete p.exterior.snowGuards; p._rev = (p._rev || 0) + 1; return done(''); }
     const b = e.target.closest('[data-act="fac-apply"]');
     if (!b) return false;
-    const ref = I.products.ensure(ST.fac.row, ST.fac.col), zone = ST.fac.scope === 'wall' && sel.key ? 'wall:' + sel.key : zoneOf(sel);
+    const ref = I.products.ensure(ST.fac.row, ST.fac.col), zone = ST.fac.scope === 'wall' && sel.key ? 'wall:' + sel.key : /^lvl:/.test(ST.fac.scope) ? 'level:' + ST.fac.scope.slice(4) : zoneOf(sel);
     const r = I.facade.setZone(p, zone, ref);
     return done(r.ok ? t('Fasado medžiaga pakeista') : r.why);
   }
@@ -655,6 +661,24 @@
     }
     return false;
   }
+  /* Portikas / kolonada (plano daiktas iš grupės „Architektūra“): kolonų skaičius, skersmuo, frontono aukštis, balkonas virš, laiptai – skaičiais (3D ±10 cm) */
+  const colItem = (p, sel) => { const it = (p.items || []).find((i) => i.id === sel.id), d = it && N.ITEMS && N.ITEMS[it.cat]; return d && d.arch && (d.arch.type === 'colonnade' || d.arch.type === 'balcony' || d.arch.type === 'juliet') ? it : null; };
+  function renderColon(sel, p) {
+    const it = colItem(p, sel); if (!it) return '';
+    if (N.ITEMS[it.cat].arch.type !== 'colonnade') return `<h3>${esc(t('Balkonas'))}</h3><label class="f"><input type="checkbox" data-act="col-c" data-k="noDoor"${it.noDoor ? ' checked' : ''}> ${esc(t('Be automatinių durų'))}</label>`;
+    const rec = N.IsoreArch.list(p).find((q) => q.itemId === it.id) || {}, pr = (N.IsoreArch.variantOf('colonnade', (N.ITEMS[it.cat].arch || {}).variant) || { p: {} }).p;
+    const val = (k, d) => (it[k] != null ? it[k] : rec[k] != null ? rec[k] : d != null ? d : '');
+    const num = (k, lab, d, st) => `<label class="f">${esc(t(lab))}<input type="number" step="${st || 1}" data-act="col-n" data-k="${k}" value="${esc(val(k, d))}"></label>`;
+    const chk = (k, lab) => `<label class="f"><input type="checkbox" data-act="col-c" data-k="${k}"${(it[k] != null ? +it[k] : +pr[k]) ? ' checked' : ''}> ${esc(t(lab))}</label>`;
+    return `<h3>${esc(t('Portikas / kolonada'))}</h3>${num('cols', 'Kolonų skaičius', pr.n || 3)}${num('cd', 'Kolonos skersmuo, cm', pr.cd || 32, 2)}${num('rise', 'Frontono aukštis, cm', '', 5)}${chk('bal', 'Balkonas virš portiko')}${chk('steps', 'Priekiniai laiptai')}<p class="mu">${esc(t('Plotis, gylis ir aukštis – daikto matmenų laukuose.'))}</p>`;
+  }
+  function onColon(e, sel, p) {
+    const el = e.target, it = colItem(p, sel); if (!it || !el.dataset) return false;
+    if (el.dataset.act === 'col-n') { const v = el.value === '' ? null : +el.value; if (v == null || !isFinite(v)) delete it[el.dataset.k]; else it[el.dataset.k] = el.dataset.k === 'cols' ? Math.max(2, Math.min(14, Math.round(v))) : v; delete it.sn; return done(''); }
+    if (el.dataset.act === 'col-c') { it[el.dataset.k] = el.checked ? 1 : 0; delete it.sn; return done(''); }
+    return false;
+  }
+  N.ItemPanel.register('isore-kolonada', { kinds: ['item'], order: 31, title: '', render: renderColon, onClick: (e, s, p) => (e.target.type === 'number' || e.target.type === 'checkbox' ? false : onColon(e, s, p)), onInput: onColon });
   N.ItemPanel.register('isore-tvora', { kinds: ['siteobj'], order: 30, title: '', render: renderFence, onClick: onFence, onInput: onFence });
   N.IsoreSkydelis = { state: ST, drainage, combos: COMBOS, applyCombo, facHTML: (p, sel) => renderFacade(sel || { kind: 'facade', wall: null }, p), combined: { click: onCombined, input: onCombinedInput } };
 })();

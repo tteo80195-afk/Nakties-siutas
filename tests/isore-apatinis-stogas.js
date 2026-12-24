@@ -1,0 +1,35 @@
+// X / Išorė: apatinio aukšto stogas pridedamas PATS, kai viršutinis aukštas mažesnis (braižytas projektas be šablono): plokščia dalis ≤ 5 %, naudotojo „Pašalinti“ gerbiamas,
+// viršutiniam aukštui augant stogas sinchronizuojamas, šablonai neliečiami. Naudojimas: node tests/isore-apatinis-stogas.js
+const L = require('./kokybe/lib.js');
+const R = L.checker('isore-apatinis-stogas');
+(async () => {
+  const A = await L.open(); await L.openTpl(A.pg, 'seimos-100'); await A.pg.evaluate(() => N.Isore.load());
+  const r = await A.pg.evaluate(() => {
+    const p = N.App.p, I = N.Isore.roofs, out = {};
+    const mk = (up) => { delete p.template; p.rooms = []; p.openings = []; p.items = []; p.roofs = []; p.walls = []; p.levels = [{ idx: 0, height: 340, slab: 35 }, { idx: 1, height: 270, slab: 30 }]; delete p.roof.lowerKind; delete p.roof.lowerOff;
+      Object.assign(p.roof, { type: 'hip', pitch: 30, overhang: 60 }); delete p.roof.windows; p.roof.windows = [];
+      [[0, 0, 600, 500], [600, -150, 1200, 550], [1200, 0, 1800, 500], [0, 500, 1800, 1000]].forEach((q, i) => p.rooms.push({ id: 'l' + i, type: 'living', level: 0, pts: [[q[0], q[1]], [q[2], q[1]], [q[2], q[3]], [q[0], q[3]]] }));
+      up.forEach((q, i) => p.rooms.push({ id: 'u' + i, type: 'bedroom', level: 1, pts: [[q[0], q[1]], [q[2], q[1]], [q[2], q[3]], [q[0], q[3]]] })); p._rev++; };
+    const pa = (pts) => Math.abs(pts.reduce((a, q, i) => { const w = pts[(i + 1) % pts.length]; return a + q[0] * w[1] - w[0] * q[1]; }, 0) / 2) / 1e4;
+    const flatShare = () => { const m = N.RoofGeo.model(p); let f = 0, t = 0; (m.exposed || []).forEach((e) => (e.rects || []).forEach((x) => { f += pa(x.pts); })); m.roofs.forEach((q) => (q.faces || []).forEach((fc) => { t += pa(fc.pts.map((v) => [v[0], v[1]])); })); (m.roofs || []).forEach((q) => { if (q.flat) (q.slabs || []).forEach((sl) => { f += pa(sl.pts.map((v) => [v[0], v[1]])); }); }); return f / Math.max(1e-6, f + t); };
+    mk([[600, 0, 1200, 500]]); out.before = flatShare(); N.App.commit(); out.after = flatShare(); out.parts = (p.roofs || []).filter((q) => q.lowerAuto).map((q) => q.type + ':' + q.rooms.length); out.cov = N.RoofGeo.coverageOk(p);
+    // viršutinis aukštas išauga – sinchronizacija
+    p.rooms.push({ id: 'u9', type: 'bedroom', level: 1, pts: [[0, 500], [1800, 500], [1800, 1000], [0, 1000]] }); p._rev++; N.App.commit(); out.grown = (p.roofs || []).filter((q) => q.lowerAuto).map((q) => q.rooms.length);
+    // pašalinimas gerbiamas
+    mk([[600, 0, 1200, 500]]); N.App.commit(); I.removeLower(p); N.App.commit(); out.removed = (p.roofs || []).filter((q) => q.lowerAuto).length; out.off = !!p.roof.lowerOff;
+    // šablonas – neliečiamas
+    mk([[600, 0, 1200, 500]]); p.template = 'x'; N.App.commit(); out.tpl = (p.roofs || []).filter((q) => q.lowerAuto).length;
+    // #3: viršuje tik bokštelis + savas nuolydis
+    mk([[700, 100, 1000, 400]]); p.roof.lowerPitch = 40; N.App.commit(); out.towerParts = (p.roofs || []).filter((q) => q.lowerAuto).map((q) => q.pitch); out.towerFlat = flatShare();
+    return out;
+  });
+  R.chk(r.before > 0.3, `be pagalbos plokščia dalis ${Math.round(r.before * 100)} %`, 'X');
+  R.chk(r.parts.length >= 1 && r.after <= 0.05, `po auto stogo plokščia dalis ${Math.round(r.after * 100)} % (≤ 5), dalys: ${r.parts.join(',')}`, 'X');
+  R.chk(r.cov, 'stogas dengia visą planą', 'X');
+  R.chk(r.grown.length === 0 || r.grown.every((n) => n > 0), 'viršutiniam aukštui išaugus sinchronizuojama (dalių be patalpų nėra)', 'X');
+  R.chk(r.removed === 0 && r.off, '„Pašalinti“ gerbiamas – automatiškai nebededama', 'X');
+  R.chk(r.towerParts.length >= 1 && r.towerParts.every((x) => x === 40) && r.towerFlat <= 0.05, `viršuje tik bokštelis: apatinio aukšto stogas ${r.towerParts.join(',')}° (savas nuolydis 40°), plokščia dalis ${Math.round(r.towerFlat * 100)} %`, 'X');
+  R.chk(r.tpl === 0, 'šablonai neliečiami', 'X');
+  const e = A.log.err.filter((x) => !/favicon/.test(x)); R.chk(!e.length, 'be konsolės klaidų' + (e.length ? ': ' + e[0].slice(0, 160) : ''), 'X');
+  R.summary(); await A.close();
+})();

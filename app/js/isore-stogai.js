@@ -118,32 +118,62 @@
   /* ---------- Stogas virš viso pastato kontūro (viršutinis aukštas mažesnis) ----------
      Apatinio aukšto patalpos, kurių nedengia viršutinis aukštas ir joks atskiras stogas, gauna savo šlaitinį stogą,
      besiremiantį į viršutinio aukšto sieną (vienšlaitis) arba atskirą dvišlaitį / keturšlaitį / plokščią. */
+  /** Kambario dalis (0–1), esanti po viršutinio aukšto daugiakampiais (10 × 10 mėginių). */
+  function coveredShare(pts, upper) {
+    const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); let n = 0, c = 0;
+    for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { const q = [x0 + (x1 - x0) * (i + 0.5) / 12, y0 + (y1 - y0) * (j + 0.5) / 12]; if (!N.G.inPoly(q, pts)) continue; n++; if (upper.some((u) => N.G.inPoly(q, u))) c++; }
+    return n ? c / n : 1;
+  }
   function lowerGroups(p) {
     const top = N.topLevel(p), RGm = RG(), out = [];
-    const inPart = new Set(); (p.roofs || []).forEach((q) => (q.rooms || []).forEach((id) => inPart.add(id)));
+    const inPart = new Set(); (p.roofs || []).filter((q) => !q.lowerAuto).forEach((q) => (q.rooms || []).forEach((id) => inPart.add(id)));
     for (const L of (p.levels || []).map((l) => l.idx).sort((a, b) => a - b)) {
       if (L < 0 || L >= top) continue;
       const upper = N.levelPolys(p, L + 1); if (!upper.length) continue;
-      const free = p.rooms.filter((r) => r.level === L && !N.isOutdoor(r) && r.pts && r.pts.length >= 3 && !inPart.has(r.id) && !upper.some((q) => N.G.inPoly(N.G.centroid(r.pts), q)));
+      const free = p.rooms.filter((r) => r.level === L && !N.isOutdoor(r) && r.pts && r.pts.length >= 3 && !inPart.has(r.id) && coveredShare(r.pts, upper) < 0.7); // #3 (44): dalinai po bokšteliu / mažesniu viršutiniu aukštu esantis kambarys – irgi gauna stogą (viršutinė dalis iškerpama)
       if (free.length) out.push({ level: L, rooms: free.map((r) => r.id) });
     }
     void RGm; return out;
   }
   const LOWER_KINDS = { shed: { type: 'shed', pitch: 15, overhang: 30 }, gable: { type: 'gable', pitch: 25, overhang: 40 }, hip: { type: 'hip', pitch: 25, overhang: 40 }, flat: { type: 'flat', finish: 'membrane', parapet: 45, fall: 'auto' } };
   function coverLower(p, kind) {
-    const spec = LOWER_KINDS[kind || 'shed'];
+    const spec0 = LOWER_KINDS[kind || 'shed'], spec = spec0 && (p.roof && p.roof.lowerPitch > 0 && spec0.type !== 'flat' ? Object.assign({}, spec0, { pitch: p.roof.lowerPitch }) : spec0);
     if (!spec) return { ok: false, why: 'nežinomas stogo tipas: ' + kind, n: 0 };
     removeLower(p);
     const G = lowerGroups(p);
     if (!G.length) return { ok: false, why: 'apatinio aukšto patalpų be stogo nėra (viršutinis aukštas dengia visą kontūrą)', n: 0 };
     p.roofs = (p.roofs || []).concat(G.map((g) => Object.assign({ id: 'rf-low' + g.level, rooms: g.rooms, lowerAuto: true }, spec)));
+    p.roof = p.roof || {}; p.roof.lowerKind = kind || 'shed'; delete p.roof.lowerOff;
     if (p._rev != null) p._rev++;
     return { ok: true, why: '', n: G.length };
+  }
+  /** N1 (savininko etapas): apatinio aukšto dalys, kurių nedengia mažesnis viršutinis aukštas, gauna šlaitinį stogą PATYS (tik naudotojo braižytam projektui – be šablono; nebent jis pats pašalino).
+      Pridėtas stogas sinchronizuojamas su patalpomis (viršutiniam aukštui augant). Šablonai ir plokščios ekspozicijos neliečiami. */
+  function lowerKindFor(p) { const t = (p.roof || {}).type; return t === 'hip' || t === 'mansard' || t === 'pyramid' || t === 'cone' ? 'hip' : t === 'gable' || t === 'barn' ? 'gable' : t === 'shed' ? 'shed' : null; }
+  function syncLower(p) {
+    if (!p || !p.roof) return false;
+    const has = (p.roofs || []).some((q) => q.lowerAuto);
+    if (!has && (p.template || p.roof.lowerOff || p.roof.lowerKind === undefined && !lowerKindFor(p))) return false;
+    const kind = p.roof.lowerKind || lowerKindFor(p); if (!kind) return false;
+    const G = lowerGroups(p);
+    if (!has) {
+      const area = G.reduce((s2, g) => s2 + g.rooms.reduce((a, id) => a + N.roomArea(p.rooms.find((r) => r.id === id)), 0), 0);
+      if (!G.length || area < 8) return false;
+      return coverLower(p, kind).ok;
+    }
+    // sinchronizacija: patalpų sąrašai pagal dabartinį planą; dalys be patalpų šalinamos, naujiems lygiams – pridedamos
+    let ch = false; const spec = (p.roof.lowerPitch > 0 && LOWER_KINDS[kind].type !== 'flat') ? Object.assign({}, LOWER_KINDS[kind], { pitch: p.roof.lowerPitch }) : LOWER_KINDS[kind];
+    const keep = [];
+    (p.roofs || []).forEach((q) => { if (!q.lowerAuto) { keep.push(q); return; } const g = G.find((x) => 'rf-low' + x.level === q.id); if (!g) { ch = true; return; } if (JSON.stringify(g.rooms) !== JSON.stringify(q.rooms)) { q.rooms = g.rooms; ch = true; } keep.push(q); });
+    G.forEach((g) => { if (!keep.some((q) => q.id === 'rf-low' + g.level)) { keep.push(Object.assign({ id: 'rf-low' + g.level, rooms: g.rooms, lowerAuto: true }, spec)); ch = true; } });
+    if (ch) { p.roofs = keep; if (!p.roofs.length) delete p.roofs; if (p._rev != null) p._rev++; }
+    return ch;
   }
   function removeLower(p) {
     const n0 = (p.roofs || []).length;
     p.roofs = (p.roofs || []).filter((q) => !q.lowerAuto);
     if (!p.roofs.length) delete p.roofs;
+    if (p.roof) { delete p.roof.lowerKind; p.roof.lowerOff = true; } // naudotojas pašalino – automatiškai nebededame
     if (p._rev != null) p._rev++;
     return n0 - (p.roofs || []).length;
   }
@@ -493,5 +523,5 @@
     if (p._rev != null) p._rev++;
     return { ok: true };
   }
-  I.roofs = Object.assign(I.roofs || {}, { deckVariants: DECK_VARIANTS, setDeckVariant, setRidge, ridgeTarget, mansardVariants: MANSARD_VARIANTS, setMansard, forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, lowerGroups, coverLower, removeLower, shedBands, splitSheds, removeSheds, placeDormers, removeIsoDormers });
+  I.roofs = Object.assign(I.roofs || {}, { deckVariants: DECK_VARIANTS, setDeckVariant, setRidge, ridgeTarget, syncLower, mansardVariants: MANSARD_VARIANTS, setMansard, forms, form, planShape, suitable, currentForm, applyForm, defaultDeck, setDeck, lowerGroups, coverLower, removeLower, shedBands, splitSheds, removeSheds, placeDormers, removeIsoDormers });
 })();
