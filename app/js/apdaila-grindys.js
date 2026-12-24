@@ -739,3 +739,18 @@
     en[o.name] = q.ne + ' – ' + q.c;
   }
 })();
+
+/* „Be apdailos“ medžiagos (r.finish === 'none', žr. mat-picker.js N.Apdaila.unfinished): tvarkingas tinkuotas / betoninis paviršius; kaina null – sąmatoje apdailos darbų nėra. */
+(function () {
+  const N = (window.N = window.N || {});
+  if (!N.MAT) return;
+  const en = (N.I18N = N.I18N || {}).en = (N.I18N.en || {});
+  [
+    ['floor', 'fl-raw-screed', 'Be apdailos – cementinis lygintuvas', 'Be apdailos (lygintuvas)', 'concrete', '#b7b4ad', 'No finish – cement screed', 'No finish (screed)'],
+    ['wall', 'wall-raw-plaster', 'Be apdailos – tinkuota siena (be glaisto ir dažų)', 'Be apdailos (tinkas)', 'plaster', '#cdc8bf', 'No finish – plastered wall (no putty or paint)', 'No finish (plaster)'],
+    ['ceil', 'ceil-raw-plaster', 'Be apdailos – tinkuotos / betoninės lubos', 'Be apdailos (lubos)', 'plaster', '#d6d2ca', 'No finish – plastered / concrete ceiling', 'No finish (ceiling)'],
+  ].forEach(([group, id, name, short, tex, color, enName, enShort]) => {
+    if (!N.MAT[id]) N.MAT[id] = { id, group, name, short, tex, color, price: null, mult: 0, raw: true };
+    en[name] = enName; en[short] = enShort;
+  });
+})();

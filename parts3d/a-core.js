@@ -391,7 +391,7 @@
     'raw-gk': { id: 'raw-gk', tex: 'plaster', color: '#d9d7d1' },
     'raw-concrete': { id: 'raw-concrete', tex: 'concrete', color: '#b2afa8' },
     'raw-slab': { id: 'raw-slab', tex: 'concrete', color: '#bdbab3' },
-    reveal: { id: 'reveal', tex: 'plaster', color: '#f1f0ec' },
+    reveal: { id: 'reveal', tex: 'plaster', color: '#f4f2ee', group: 'wall', name: 'Angokraštis – glaistas ir dažai' }, // K32: lygus dažytas paviršius (ne pilkas šiurkštus tinkas)
     'site-grass': { id: 'site-grass', tex: 'grass', color: '#7ea35e' },
     'terrain-grass': { id: 'terrain-grass', tex: 'grass', color: '#6f9352' },
     'roof-under': { id: 'roof-under', tex: 'sidingH', color: '#d8c8ac' },
