@@ -29,7 +29,7 @@
   {
    "id": "r1",
    "level": 0,
-   "type": "living",
+   "type": "kitchen",
    "name": "Svetainė-virtuvė (iki kraigo)",
    "pts": [
     [0, 0],
@@ -84,8 +84,8 @@
    "pts": [
     [0, 0],
     [600, 0],
-    [600, 1100],
-    [0, 1100]
+    [600, 900],
+    [0, 900]
    ],
    "void": true
   },
@@ -95,8 +95,8 @@
    "type": "mezz",
    "name": "Antresolė (miegamoji)",
    "pts": [
-    [0, 1100],
-    [600, 1100],
+    [0, 900],
+    [600, 900],
     [600, 1800],
     [0, 1800]
    ],
@@ -310,7 +310,7 @@
    "level": 0,
    "cat": "stairs-straight",
    "x": 530,
-   "y": 900,
+   "y": 800,
    "rot": 0,
    "w": 90,
    "d": 380,
@@ -391,7 +391,7 @@
  "kambariai": [
   {
    "lygis": 0,
-   "tipas": "living",
+   "tipas": "kitchen",
    "pavadinimas": "Svetainė-virtuvė (iki kraigo)",
    "kontur": [
     [0, 0],
@@ -440,8 +440,8 @@
    "kontur": [
     [0, 0],
     [600, 0],
-    [600, 1100],
-    [0, 1100]
+    [600, 900],
+    [0, 900]
    ]
   },
   {
@@ -449,8 +449,8 @@
    "tipas": "mezz",
    "pavadinimas": "Antresolė (miegamoji)",
    "kontur": [
-    [0, 1100],
-    [600, 1100],
+    [0, 900],
+    [600, 900],
     [600, 1800],
     [0, 1800]
    ]
@@ -570,7 +570,7 @@
    "lygis": 0,
    "tipas": "stairs-straight",
    "x": 530,
-   "y": 900,
+   "y": 800,
    "rot": 0
   }
  ],

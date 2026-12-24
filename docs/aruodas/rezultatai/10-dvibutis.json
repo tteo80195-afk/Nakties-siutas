@@ -2,7 +2,7 @@
  "id": "10-dvibutis",
  "name": "Dvibutis namas: du veidrodiniai 2 a. butai su atskirais įėjimais, laiptais ir garažais",
  "type": "dvibutis",
- "clicks": 198,
+ "clicks": 197,
  "log": [
   "1. Pradžia: Tuščias lapas",
   "2. Apkeisti 2D ir 3D (planas – didelis)",
@@ -194,14 +194,13 @@
   "188. Plotis, cm = 200",
   "189. Gylis, cm = 150",
   "190. porch: Pridėti",
-  "191. Išskleisti „Tikslūs matmenys ir vieta“",
-  "192. Vieta plane x, cm = 775",
-  "193. porch: Pridėti",
-  "194. Zona: Planas",
-  "195. Pažymėti vidinę sieną tarp butų",
-  "196. Bendra siena tarp butų",
-  "197. Esc",
-  "198. Zona: Planas"
+  "191. Vieta plane x, cm = 775",
+  "192. porch: Pridėti",
+  "193. Zona: Planas",
+  "194. Pažymėti vidinę sieną tarp butų",
+  "195. Bendra siena tarp butų",
+  "196. Esc",
+  "197. Zona: Planas"
  ],
  "items": [
   {
@@ -970,14 +969,16 @@
    "id": "L0",
    "status": "ok",
    "want": "280/30",
-   "got": "280/30"
+   "got": "280/30",
+   "devCm": 0
   },
   {
    "kind": "level",
    "id": "L1",
    "status": "ok",
    "want": "270/30",
-   "got": "270/30"
+   "got": "270/30",
+   "devCm": 0
   }
  ],
  "errors": [],
@@ -993,6 +994,7 @@
   "d": 2400
  },
  "scale": 0.21761904761904763,
+ "exposed": [],
  "project": {
   "rooms": 24,
   "openings": 38,
@@ -1041,32 +1043,33 @@
   "apsaugos": []
  },
  "idMap": {
-  "r1": "rm24tgts",
-  "r2": "rtlgw9jl",
-  "r3": "r4eaiwzb",
-  "r4": "rl7b36er",
-  "r5": "ryeu7kle",
-  "r6": "r2uj0s63",
-  "r13": "rx9acbpt",
-  "r14": "r1arvbli",
-  "r15": "rfr6wfw2",
-  "r16": "ruipafqk",
-  "r17": "rr4waoz1",
-  "r18": "rbmvzkdn",
-  "r7": "rzz122m4",
-  "r8": "r8ubfypf",
-  "r9": "rk0n9hha",
-  "r10": "r59a0x3b",
-  "r11": "rkm0zpm5",
-  "r12": "rf2ka4dx",
-  "r19": "r8a30n13",
-  "r20": "r1aq8m7l",
-  "r21": "rd2noair",
-  "r22": "rlv9kkph",
-  "r23": "rhxlkspk",
-  "r24": "rzvqqnp6"
+  "r1": "rfa3hoke",
+  "r2": "rtjef0pn",
+  "r3": "rzkze4qt",
+  "r4": "rovbnk9c",
+  "r5": "rja1cemh",
+  "r6": "rwce05zt",
+  "r13": "r8fotqdb",
+  "r14": "rhd8p9yx",
+  "r15": "r73v5g2w",
+  "r16": "r28qwchd",
+  "r17": "riy7pnbq",
+  "r18": "ra64ox3w",
+  "r7": "ri2sual1",
+  "r8": "rqh5m035",
+  "r9": "r8w8hmoq",
+  "r10": "rmas4731",
+  "r11": "r0587pe4",
+  "r12": "rgs2ktr7",
+  "r19": "rbppwca2",
+  "r20": "ri1ftks2",
+  "r21": "rn1of74m",
+  "r22": "rqgaz2tt",
+  "r23": "ry65m3h3",
+  "r24": "ru3zpzj5"
  },
- "sec": 501,
- "app": "baa43be8",
- "at": "2026-12-23T21:49Z"
+ "projectBytes": 14598,
+ "sec": 465,
+ "app": "985cd6db",
+ "at": "2026-12-23T22:39Z"
 }

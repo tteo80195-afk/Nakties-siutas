@@ -857,13 +857,33 @@
    "kind": "skylight",
    "level": 1,
    "x": 150,
+   "y": 1800,
+   "w": 114,
+   "h": 118,
+   "room": "Miegamasis 3"
+  },
+  {
+   "id": "f4",
+   "kind": "skylight",
+   "level": 1,
+   "x": 600,
+   "y": 200,
+   "w": 114,
+   "h": 118,
+   "room": "Svečių kambarys"
+  },
+  {
+   "id": "f5",
+   "kind": "skylight",
+   "level": 1,
+   "x": 150,
    "y": 2200,
    "w": 78,
    "h": 118,
    "room": "Vaikų kambarys"
   },
   {
-   "id": "f4",
+   "id": "f6",
    "kind": "skylight",
    "level": 1,
    "x": 650,
@@ -873,22 +893,22 @@
    "room": "Vaikų kambarys"
   },
   {
-   "id": "f5",
+   "id": "f7",
    "kind": "half-hip",
    "ends": 2
   },
   {
-   "id": "f6",
+   "id": "f8",
    "kind": "thick-walls",
    "ext": 60
   },
   {
-   "id": "f7",
+   "id": "f9",
    "kind": "double-height",
    "room": "Didžioji salė"
   },
   {
-   "id": "f8",
+   "id": "f10",
    "kind": "gallery",
    "room": "Tiltelis",
    "len": 800,
@@ -1449,6 +1469,6 @@
   "openings": 34,
   "stairs": 2,
   "roofParts": 1,
-  "features": 8
+  "features": 10
  }
 }

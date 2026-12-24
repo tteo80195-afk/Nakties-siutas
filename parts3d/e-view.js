@@ -384,7 +384,7 @@
       const r = (this.renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false }));
       pbrHookRenderer(r, true); // a-pbr.js: ne ciklo atvaizdavimas užbaigia fonines tekstūras
       r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-      r.shadowMap.enabled = true;
+      r.shadowMap.enabled = true; r.localClippingEnabled = true; // K13: langai apkerpami pagal šlaitą (b-build.js clipOpeningToRoof)
       r.shadowMap.type = T.PCFSoftShadowMap;
       r.toneMapping = toneModeOf(N.View3D.toneMode); // a-tone.js: numatytasis Khronos PBR Neutral (REN-02)
       r.toneMappingExposure = 1.0;
