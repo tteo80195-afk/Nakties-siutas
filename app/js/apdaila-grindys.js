@@ -769,3 +769,13 @@
     en[name] = 'Standing-seam metal cladding – ' + e; en['Falcuota skarda – ' + lt] = 'Standing-seam metal – ' + e;
   });
 })();
+
+/* Mažiems kambariams (kritika K2: 3 m² vaikų kambarys be lovos, 2,2 m² WC be praustuvo): trumpesnė vaikiška lova ir mažas praustuvas – tik naudojami automatinio apstatymo (autofurnish.js). */
+(function () {
+  const N = (window.N = window.N || {});
+  const F = N.ITEMS; if (!F) return;
+  const en = (N.I18N = N.I18N || {}).en = (N.I18N.en || {});
+  if (F.bed90 && F.bed90.sizes && !F.bed90.sizes.some((s) => s.k === '160')) F.bed90.sizes.push({ k: '160', name: '80×160 (vaikiška)', w: 90, d: 170, mult: 0.8 });
+  if (F.sink && !F['sink-small']) F['sink-small'] = Object.assign({}, F.sink, { id: 'sink-small', name: 'Mažas praustuvas', w: 45, d: 33, h: 80, mult: 0.55, sizes: null });
+  en['80×160 (vaikiška)'] = '80×160 (kids)'; en['Mažas praustuvas'] = 'Small washbasin';
+})();
