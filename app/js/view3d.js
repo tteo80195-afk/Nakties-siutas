@@ -5567,7 +5567,7 @@ function isoMetal(color, o) {
     const { p, batch } = ctx;
     const top = N.topLevel(p);
     const meta = { stage: r.level < 0 ? 'found' : 'roof', level: r.level, part: r.level < top ? 'exproof' : 'roof', baseY: M(r.yb), zone: 'roof:' + r.id, pick: { kind: 'roof', id: r.id } }; // pick – 3D paspaudimas pažymi stogą (e-view.js _pickAt); zone atskiria tinklelius pagal stogą
-    const facM = matOf(r.level >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade);
+    const facM = matOf(N.Core && N.Core.facade && N.Core.facade.levelMat && r.level >= 0 ? N.Core.facade.levelMat(p, r.level) : r.level >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade); // kritika/nauji namai C: parapetas ir frontonai – to aukšto medžiaga
     const under = matOf((p.exterior || {}).soffit && N.MAT[p.exterior.soffit] ? p.exterior.soffit : 'roof-under'); // pakalės (X / Išorė)
     const fascia = plain((p.exterior || {}).fasciaColor || '#3a3d41', { roughness: 0.6 });
     const metal = isoMetal('#5b5f66');
@@ -5902,6 +5902,13 @@ function isoMetal(color, o) {
       // apačia: žemė arba žemesnio stogo paviršius po vamzdžiu
       let zb = zg;
       faces.forEach((f) => { if (f.id !== q.roof && G.inPoly([wx, wy], f.xy)) { const zz = f.pl.a * wx + f.pl.b * wy + f.pl.c; if (zz < zWall - 20 && zz > zb) zb = zz + 1; } });
+      // kritika 13:30 (#2): vamzdis niekada ne patalpoje ir nekabo ore – virš žemesnio aukšto jo plano (terasa / plokščias stogas) baigiasi ant jo perdangos viršaus; po konsole (nieko žemiau) – po konsolės perdanga
+      if (rec.level >= 1) {
+        const inLow = (x, y, pad) => (p.levels || []).filter((Lv) => Lv.idx >= 0 && Lv.idx < rec.level).sort((a, c) => c.idx - a.idx).find((Lv) => N.levelPolys(p, Lv.idx).some((Pp) => G.inPoly([x, y], Pp) || Pp.some((v, i) => G.proj(v, Pp[(i + 1) % Pp.length], [x, y]).d <= e2 + pad)));
+        const sup = inLow(wx, wy, GUT.pipeR + 3);
+        if (sup && zb <= zg + 1) { const zt = zOf(p, sup.idx + 1) + 1; if (zt < zWall - 15) zb = Math.max(zb, zt); }
+        else if (!sup && zb <= zg + 1 && !inLow(wx, wy, 60)) { const Lc = N.getLevel(p, rec.level) || {}, zu = zOf(p, rec.level) - (Lc.slab || 30) - 1; if (zu < zWall - 15) zb = Math.max(zb, zu); }
+      }
       if (zb > zWall - 15) continue;
       const pr = M(GUT.pipeR), b = ctx.batch;
       pipeTube(b, recMeta(rec, top), metal, V3(gx, gy, zTop), V3(gx, gy, zKnee), pr);

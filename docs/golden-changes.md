@@ -884,4 +884,5 @@ visi 29 šablonai +0,04–0,07 %. Plieninių sijų aptaisymas LUB-10 (GK + daža
 
 K (2026-12-24, papildymas): statybų grafiko brigadų perkalibravimas (data/schedule: M12 / K11 „Aplinka“ 5,1 → 6,9, M08 4,2 → 4,6) po to, kai Aplinkos numatytasis sklypas išsiplėtė (daugiau darbo valandų) – trukmės grįžta į tyrimo ±15 %;
 keičiasi tik laikino šildymo priedas GRF-SIL (kelių šablonų ±1–2 %), statybos eilutės nesikeičia.
+| 2026-12-24 | X (nauji namai 39 / 14, K17): mansardos apatinio lūžio šlaito aukštis neina žemiau pastogės aukšto grindų (h1 ≤ H + perdanga + 12; stogas nebedengia apatinio aukšto langų); pastogės sienos ir stogas naudoja tą patį `R.mansard` low / up / h1 (attic.js) | mansarda-130 | roof −110 €, facade +76 €, shell +53 €, interior +12 € | 299 853 € | 299 893 € (+0,01 %) |
 
