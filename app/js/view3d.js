@@ -3623,6 +3623,22 @@ vec3 NamasAgX( vec3 color ) {
           const al = (o.x - w.a[0]) * u[0] + (o.y - w.a[1]) * u[1]; if (al < -o.w / 2 || al > Lw + o.w / 2) return;
           gcut.push({ s0: Math.max(pS0, al - o.w / 2 - 2), s1: Math.min(pS1, al + o.w / 2 + 2), bot: Math.min(top, -0.06) });
         });
+        // kritika 1330 #4 (41): 1 a. konsolė virš šlaito, po kuria nėra rūsio – cokolio čia nėra (konsolė kabo; perdangos briauna ir apačia – fasadas, slabSoffit)
+        if (hasBase && N.Terrain && !N.Terrain.isFlat(p)) {
+          const bpl = []; p.levels.forEach((l) => { if (l.idx < 0) N.levelPolys(p, l.idx).forEach((q) => bpl.push(q)); });
+          const k = Math.max(1, Math.ceil((pS1 - pS0) / 25)), ln = (pS1 - pS0) / k; let run = null;
+          for (let i = 0; i <= k; i++) {
+            let free = false;
+            if (i < k) {
+              const sm = pS0 + (i + 0.5) * ln, c = [w.a[0] + u[0] * sm, w.a[1] + u[1] * sm];
+              const inB = bpl.some((P) => G.inPoly([c[0] - n[0] * outSg * (t / 2 + 15), c[1] - n[1] * outSg * (t / 2 + 15)], P) || G.inPoly(c, P));
+              const g = GY(p, c[0] + n[0] * outSg * (t / 2 + 8), c[1] + n[1] * outSg * (t / 2 + 8));
+              free = !inB && g < -0.9;
+            }
+            if (free && !run) run = { s0: pS0 + i * ln };
+            if (!free && run) { run.s1 = pS0 + i * ln; run.none = true; gcut.push(run); run = null; }
+          }
+        }
         gcut.sort((a, b) => a.s0 - b.s0);
         const pbox = (a0, a1, yTop, f0, f1, yB) => { if (a1 - a0 > 0.5) batch.obox(pm, w.a, u, n, a0, a1, tLo, tHi, yB != null ? yB : Math.min(yBot, yTop - 0.05), yTop, { pn: outSg > 0 ? pl : rawIn, nn: outSg < 0 ? pl : rawIn, end0: f0, end1: f1, bot: piles ? raw : null, top: yTop < -0.001 ? raw : undefined }); };
         if (!gcut.length) batch.obox(pm, w.a, u, n, pS0, pS1, tLo, tHi, yBot, -0.0, { // X/G4: galas 0,5 cm į vidų – T sandūroje nesutampa su gretimos sienos cokolio plokštuma
@@ -3630,7 +3646,7 @@ vec3 NamasAgX( vec3 color ) {
         });
         else {
           let sA = pS0, first = true;
-          gcut.forEach((c) => { if (c.s0 < sA) return; pbox(sA, c.s0, -0.0, first ? (e0 > 0 ? null : pl) : pl, pl); if (c.bot != null) pbox(c.s0, c.s1, -0.0, pl, pl, c.bot); else pbox(c.s0, c.s1, M(c.d), null, null); sA = c.s1; first = false; });
+          gcut.forEach((c) => { if (c.s0 < sA) return; pbox(sA, c.s0, -0.0, first ? (e0 > 0 ? null : pl) : pl, pl); if (c.none) { /* konsolė – be cokolio */ } else if (c.bot != null) pbox(c.s0, c.s1, -0.0, pl, pl, c.bot); else pbox(c.s0, c.s1, M(c.d), null, null); sA = c.s1; first = false; });
           pbox(sA, pS1, -0.0, pl, e1 > 0 ? null : pl);
         }
         if (piles && !pileCtx) pileCtx = { pm }; // poliai – po ciklo, pagal N.Core.piles (S5)
@@ -3856,11 +3872,27 @@ vec3 NamasAgX( vec3 color ) {
     for (let i = 0; i < n && !over; i++) { const a = pts[i], b = pts[(i + 1) % n]; for (const k of [0.25, 0.5, 0.75]) { const q = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], d = Math.hypot(c0[0] - q[0], c0[1] - q[1]) || 1; if (!inLow([q[0] + (c0[0] - q[0]) / d * 5, q[1] + (c0[1] - q[1]) / d * 5])) over = true; } }
     if (!over) return;
     const fid = N.Core && N.Core.facade && N.Core.facade.levelMat ? N.Core.facade.levelMat(p, li) : (p.exterior.upper || p.exterior.facade);
-    const fm = matOf(fid, { overlay: true }), fmB = matOf(fid, { side: T.BackSide });
-    const so = new T.Mesh(flatGeo(pts, y0 - 0.004, holes), fmB);
-    so.receiveShadow = true;
-    Object.assign(so.userData, { stage: 'facade', level: li, part: 'soffit', disposable: true });
-    root.add(so);
+    // kritika 1330 #10 (37): sofitas – tik ten, kur apačioje nėra apatinio aukšto (kitaip 1 mm po apatinių patalpų lubomis – dviejų spalvų lubos);
+    // langeliai tarp kambario ir apatinio aukšto kampų koordinačių – stačiakampiams namams kraštai tikslūs
+    { const bb = G.bbox(pts), xs = new Set([bb.x0, bb.x1]), ys = new Set([bb.y0, bb.y1]);
+      low.forEach((P) => P.forEach((v) => { if (v[0] > bb.x0 && v[0] < bb.x1) xs.add(v[0]); if (v[1] > bb.y0 && v[1] < bb.y1) ys.add(v[1]); }));
+      pts.forEach((v) => { xs.add(v[0]); ys.add(v[1]); });
+      const sub = (set, a, b) => { const arr = [...set].filter((x) => x >= a && x <= b).sort((m, q) => m - q), out = [arr[0]]; for (let i = 1; i < arr.length; i++) { const d = arr[i] - out[out.length - 1]; if (d < 0.5) continue; const k = Math.ceil(d / 50); for (let j = 1; j <= k; j++) out.push(out[out.length - 1] + d / k * 1); } return out; };
+      const X = sub(xs, bb.x0, bb.x1), Y = sub(ys, bb.y0, bb.y1), yS = y0 - 0.004, sp = [];
+      const inHole = (q) => (holes || []).some((H) => G.inPoly(q, H));
+      for (let i = 1; i < X.length; i++) for (let j = 1; j < Y.length; j++) {
+        const c = [(X[i - 1] + X[i]) / 2, (Y[j - 1] + Y[j]) / 2];
+        if (!G.inPoly(c, pts) || inLow(c) || inHole(c)) continue;
+        const a = [M(X[i - 1]), yS, M(Y[j - 1])], b = [M(X[i]), yS, M(Y[j - 1])], cc = [M(X[i]), yS, M(Y[j])], d = [M(X[i - 1]), yS, M(Y[j])];
+        sp.push(...a, ...cc, ...b, ...a, ...d, ...cc); // žemyn atsuktas
+      }
+      if (sp.length) {
+        const g0 = new T.BufferGeometry(); g0.setAttribute('position', new T.Float32BufferAttribute(sp, 3)); g0.computeVertexNormals();
+        const uv0 = []; for (let i = 0; i < sp.length; i += 3) uv0.push(sp[i], sp[i + 2]); g0.setAttribute('uv', new T.Float32BufferAttribute(uv0, 2));
+        const so = new T.Mesh(g0, matOf(fid, { side: T.DoubleSide })); so.receiveShadow = true;
+        Object.assign(so.userData, { stage: 'facade', level: li, part: 'soffit', disposable: true });
+        root.add(so);
+      } }
     const t = (p.settings && p.settings.extWall) || 40, pos = [];
     const quad = (A, B, C, D) => pos.push(...A, ...B, ...C, ...A, ...C, ...D);
     for (let i = 0; i < n; i++) {
@@ -24045,6 +24077,19 @@ void main() {
         cnt += pathStrip(c, aD, [q1, [gate[0] - F.n[0] * 0, gate[1] - F.n[1] * 0]], 380, 3, blocked, 25);
       }
     }
+    // c) kritika 1330 #9 (40): įvažiavimo zonos nėra, bet yra garažo vartai – įvažiavimas (vartų pločio) nuo garažo vartų iki sklypo vartų
+    if (!drv && N.Core && N.Core.site && N.Core.site.garageDoors) {
+      let gds = []; try { gds = N.Core.site.garageDoors(p); } catch (e) { gds = []; }
+      const gd = gds.sort((a, b) => Math.hypot(a.c[0] - gate[0], a.c[1] - gate[1]) - Math.hypot(b.c[0] - gate[0], b.c[1] - gate[1]))[0];
+      if (gd) {
+        const st = [gd.c[0] + gd.n[0] * 4, gd.c[1] + gd.n[1] * 4], P1 = [st[0] + gd.n[0] * 300, st[1] + gd.n[1] * 300];
+        const v = [gate[0] - P1[0], gate[1] - P1[1]], dt = v[0] * F.u[0] + v[1] * F.u[1], dd = v[0] * F.n[0] + v[1] * F.n[1];
+        const route = [st, P1];
+        if (Math.abs(dt) > 40 && dd > 100) { const w1 = [P1[0] + F.n[0] * dd * 0.5, P1[1] + F.n[1] * dd * 0.5]; route.push(w1, [w1[0] + F.u[0] * dt, w1[1] + F.u[1] * dt]); }
+        route.push([gate[0], gate[1]]);
+        cnt += pathStrip(c, aD, route, Math.max(300, Math.min(600, gd.W || 300)), 3, blocked, 25);
+      }
+    }
     // b) lauko durys → vartai
     const E = N.Terrain.entranceInfo ? N.Terrain.entranceInfo(p) : null;
     if (E && E.n[0] * F.n[0] + E.n[1] * F.n[1] > -0.3) {
@@ -24973,7 +25018,7 @@ void main() {
         // naujas namas 41 (kubas šlaite): 1 a. konsolė virš rūsio su išėjimu – rūsio siena 0,3–4,5 m į vidų; cokolis čia neleidžiamas iki žemės (uždengtų rūsio angas)
         { const lp = N.levelPolys(p, 0), sg = lp.some((P) => G.inPoly([c[0] + nn[0] * 30, c[1] + nn[1] * 30], P)) ? 1 : -1;
           let over = false; for (let d = t / 2 + 20; d <= 450 && !over; d += 20) if (bp.some((pg) => G.inPoly([c[0] + nn[0] * sg * d, c[1] + nn[1] * sg * d], pg))) over = true;
-          if (over) continue; }
+          if (over || bp.some((pg) => edgeNear(pg, c[0], c[1], 260))) continue; } // kritika 1330 #4: ir įstrižai prie rūsio kampo (konsolės kraštas) – be stulpų
         const o = t / 2 + 8, g = Math.min(ground(p, c[0] + nn[0] * o, c[1] + nn[1] * o), ground(p, c[0] - nn[0] * o, c[1] - nn[1] * o));
         if (g > -60) continue;
         seg.push({ c, u, ln: ln + 1, t: t * 0.98, bot: g - 5 });
