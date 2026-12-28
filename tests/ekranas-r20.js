@@ -6,6 +6,8 @@ const R = L.checker('ekranas-r20');
   const A = await L.open({ viewport: { width: 1280, height: 800 } });
   await A.pg.evaluate(() => { N.App.newFromTemplate('seimos-100'); N.App.setStep('docs'); });
   await A.pg.waitForTimeout(2500);
+  // kaina viršuje apskaičiuojama atidėtai – apkrautoje mašinoje po 2,5 s dar būna „–“; laukiama, kol atsiras (sąlygos tos pačios)
+  await A.pg.waitForFunction(() => /\d\s*€/.test((document.querySelector('#pstrip') || {}).innerText || ''), null, { timeout: 30000 }).catch(() => {});
   const read = () => A.pg.evaluate(() => ({ kpi: (document.querySelector('#pb .ek-kpi') || {}).innerText || '', top: (document.querySelector('#pstrip') || {}).innerText || '' }));
   const num = (s) => s.replace(/\s/g, '');
   const simple = await read();
