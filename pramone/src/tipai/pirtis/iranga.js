@@ -58,7 +58,7 @@ const PIRTIES = {
     return { vietos: Math.floor(L / 2 / 0.9) + 1, kW: Math.ceil(F.w * F.d * 2.4 * 0.9), suoloIlgis: apv(L, 1) };
   },
   hamamas(F, l, z) {
-    const g = Math.min(3.2, Math.min(F.w, F.d - 0.5) - 2.3), s = 0.45; dalis(F, l, z, 'p-suolas-plytele', 'p-hamamo-marmuras', 0, F.d - s, F.w, s, 0.45, { pk: 180 });
+    const g = Math.min(3.2, Math.min(F.w, F.d - 0.5) - 2.1), s = 0.45; dalis(F, l, z, 'p-suolas-plytele', 'p-hamamo-marmuras', 0, F.d - s, F.w, s, 0.45, { pk: 180 });
     if (g > 0.9) dalis(F, l, z, 'p-gobektasi', 'p-hamamo-marmuras', (F.w - g) / 2, 1.15 + (F.d - 1.15 - s - g) / 2, g, g, 0.45, { rusis: 'suolas' });
     let k = 0; for (const q of [0, 1]) for (let y = 1.6; y < F.d - s - 0.5; y += 1.5) { dalis(F, l, z, 'p-kurna', 'p-hamamo-marmuras', q ? F.w - 0.45 - (F.w > 3 ? 0.05 : 0) : F.w > 3 ? 0.05 : 0, y - 0.25, 0.45, 0.5, 0.75, { rusis: 'iranga', pk: q ? 90 : -90 }); if (F.w > 3 && y + 0.62 <= F.d - s) dalis(F, l, z, 'p-arka', 'p-hamamo-marmuras', q ? F.w - 0.05 : 0, y - 0.62, 0.05, 1.24, 2.6, { rusis: 'iranga', pk: q ? 90 : -90 }); k++; }
     return { vietos: Math.floor(F.w / N('suoloVieta')) + (g > 0.9 ? Math.floor((g * 3.1) / 0.75) : 0), kurnos: k, kW: Math.ceil(F.w * F.d * 0.4), suoloIlgis: apv(F.w, 1) };
