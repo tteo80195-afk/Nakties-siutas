@@ -210,3 +210,6 @@ export function sienosDalys(s, h) {
   if (s.ilgis - t > 0.02) o.push({ a: P(t), b: P(s.ilgis), z0: 0, z1: h });
   return o;
 }
+
+/** Perdangos laukai dažytoms luboms: modelis ir trumpas kontūro raktas, kad skirtingos plokštės nesusilietų talpykloje. */
+export function dazytosLubos(kontura, skyles, storis) { let h = 7; for (const c of JSON.stringify([kontura, skyles, storis])) h = (h * 31 + c.charCodeAt(0)) >>> 0; return { modelis: 'perdanga-dazyta', vaizdui: { k: h.toString(36) } }; }
