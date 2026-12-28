@@ -47,9 +47,13 @@ const norm = (j) => {
     laiptai: (j.stairs || []).map((t) => ({ lygis: t.level, tipas: t.cat, x: t.x, y: t.y, rot: t.rot, w: t.w, d: t.d })),
     stogas: j.roof ? { tipas: j.roof.type, nuolydis: j.roof.type === 'flat' ? null : j.roof.pitch, karnizas: j.roof.overhang, kraigas: j.roof.ridge, virsNuolydis: j.roof.upperPitch != null ? j.roof.upperPitch : null, parapetas: j.roof.parapet != null ? j.roof.parapet : null, danga: j.roof.cover || null, plokscDalys: (j.roofs || []).some((r) => /flat|terrace|green/.test(r.type || '')) } : null,
     stogai: j.roofs || [], ypatybes: j.features || [],
-    sklypas: j.site || null, walkout: (j.features || []).some((x) => x.kind === 'walkout-basement'),
+    sklypas: j.site || null, spec: { wallExt: j.wallExt, plinth: j.plinth, kita: j.neimanoma_kita || [] }, walkout: (j.features || []).some((x) => x.kind === 'walkout-basement'),
   };
 };
+/** ypatybės, kurių geometriją tikrina patalpų / angų / laiptų / stogo žingsniai (atskiro veiksmo nereikia) */
+const PER_KITUS = new Set(['double-height', 'gallery', 'garage-floor', 'split-level', 'room-height', 'annex-levels', 'terrace-levels', 'octagon-room', 'angled-walls', 'diagonal-wall', 'chamfered-corners', 'rotated-wing', 'risalit', 'courtyard', 'enfilade', 'symmetry', 'mirror', 'passage', 'two-entrances', 'low-doors', 'corner-window', 'glass-wall', 'curved-windows', 'tower-windows', 'two-stairs', 'mixed-stairs', 'walkout-basement', 'half-hip', 'valley', 'mansard-slopes', 'a-frame', 'round-tower', 'curved-bay']);
+/** ypatybės, kurių matuoklis nebando – lietuviški pavadinimai ataskaitai */
+const NEB = { ramp: 'nuovaža / rampa', 'basement-garage-ramp': 'nuovaža į rūsio garažą', 'outside-stairs': 'lauko laiptai', 'high-plinth': 'aukštas cokolis', 'half-basement': 'pusrūsio aukštis virš žemės', 'wood-trim': 'medinės apdailos detalės', 'roof-to-wall-cladding': 'stogo danga ant sienų', 'gable-glazing': 'stiklintas frontonas', solar: 'saulės elektrinė', 'heat-pump': 'šilumos siurblys', 'retaining-wall': 'atraminė sienelė', 'no-windows-below-grade': 'draudimas langams po žeme', stove: 'krosnis / židinys', chimney: 'kaminas', 'roof-terrace': 'stogo terasa', 'roof-access': 'išėjimas ant stogo', cantilever: 'konsolė (ir jos apačios apdaila)', 'unfinished-attic': 'neįrengta palėpė', 'unfinished-room': 'neįrengta patalpa', 'low-attic': 'žema pastogė', 'sloped-ceiling': 'šlaitinės lubos', 'party-wall': 'bendra siena su kaimynu', 'party-wall-internal': 'vidinė bendra siena', 'neighbor-volume': 'kaimyno tūris', 'veranda-glazed': 'įstiklinta veranda', 'veranda-open': 'atvira veranda', 'skylight-strip': 'stoglangių juosta', clerestory: 'viršutinė langų juosta (clerestory)', 'thick-walls': 'storos sienos', 'garage-mezzanine': 'garažo antresolė', skylight: 'stoglangis be vietos apraše', dormer: 'stogelis be vietos apraše' };
 /** Apskritimas (≥ 12 kampų, visi vienodu atstumu nuo centro ±3 %) – programoje forma „Apvalus kambarys“ (data-rsh="round") */
 const circleOf = (pts) => { if (pts.length < 12) return null; const cx = pts.reduce((a, q) => a + q[0], 0) / pts.length, cy = pts.reduce((a, q) => a + q[1], 0) / pts.length, d = pts.map((q) => Math.hypot(q[0] - cx, q[1] - cy)), m = d.reduce((a, b) => a + b, 0) / d.length; return d.every((x) => Math.abs(x - m) <= m * 0.03) ? { cx, cy, r: m } : null; };
 const isRect = (pts) => pts.length === 4 && pts.every((a, i) => { const b = pts[(i + 1) % 4]; return a[0] === b[0] || a[1] === b[1]; });
@@ -573,6 +577,13 @@ async function build(pg, S) {
     }
   }
   st.nematuota = (S.ypatybes || []).filter((x) => !measured.has(x)).map((x) => x.kind);
+  /* ko apraše prašoma, bet matuoklis NEBANDĖ (į % neįeina) – rodoma prie kiekvieno namo, kad 100 % nemeluotų */
+  const sp = S.spec || {}, NB = st.nematuota.filter((k) => !PER_KITUS.has(k) && !(k === 'high-plinth' && S.cokolis) && !(k === 'thick-walls' && sp.wallExt)).map((k) => NEB[k] || k);
+  if (sp.wallExt) NB.push(`išorės sienos ${sp.wallExt} cm storio`);
+  if (sp.plinth && !S.cokolis) NB.push(`cokolis ${sp.plinth} cm`);
+  for (const f of S.ypatybes || []) { if (f.kind === 'porch' && f.pediment) NB.push('portiko frontonas'); }
+  for (const k of sp.kita || []) NB.push(`kopijuotojas „neįmanoma“: ${String(k.kas || k).split(':')[0]}`);
+  st.nebandyta = [...new Set(NB)];
   // 7) kopijuotojo pažymėti neįmanomi dalykai
   for (const x of S.neimanoma || []) await step(`NEĮMANOMA: ${x.kas}`, async () => x.paspaudimu || 1, async () => ({ ok: false, imp: true, why: 'programoje padaryti negalima (kopijuotojo pažyma)' }));
   /* A – savininko taisyklė: ×100 tik neįmanomas kambarys, kiti neįmanomi – kaip blogi; B – griežtas: ×100 visiems neįmanomiems */
@@ -617,15 +628,12 @@ async function build(pg, S) {
     `- **B (griežtas): ${pctB.toFixed(1)} %** – ×100 visiems neįmanomiems (${G.imp}).`,
     `- **Kopija be klaidų** (kritikas 5: 0 raudonų normų klaidų): ${out.filter((x) => x.norms && x.norms.red === 0).length} iš ${out.length} namų.`,
     `- Paspaudimų ${G.good + G.bad + G.imp}: geri ${G.good}, blogi ${G.bad}, neįmanomi ${G.imp} (kambarių ${G.impRoom}, kitų ${G.impOther}).`, ``,
-    `| Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Normų raudonos (kritikas 5) | Kas krenta |`, `|---|---|---|---|---|---|---|---|---|---|`,
-    ...out.map((x) => `| ${x.id} ${x.pavadinimas !== x.id ? '– ' + x.pavadinimas : ''} | **${(x.pctA || 0).toFixed(1)} %** | ${(x.pctB || 0).toFixed(1)} % | ${x.clicks} | ${x.good} | ${x.bad} | ${x.impRoom || 0} | ${x.impOther || 0} | ${x.norms ? (x.norms.red ? '**' + x.norms.red + '** – ' + x.norms.ex.join('; ').replace(/\|/g, '/').slice(0, 160) : '0 ✅') : '–'} | ${x.steps.filter((s) => !s.ok).map((s) => `${s.imp ? 'NEĮMANOMA: ' : ''}${s.name} (${s.n}) – ${s.why}`).join('; ').replace(/\|/g, '/').slice(0, 900) || '–'} |`), ``,
+    `| Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Normų raudonos (kritikas 5) | Kas krenta | Nebandyta (į % neįeina) |`, `|---|---|---|---|---|---|---|---|---|---|---|`,
+    ...out.map((x) => `| ${x.id} ${x.pavadinimas !== x.id ? '– ' + x.pavadinimas : ''} | **${(x.pctA || 0).toFixed(1)} %** | ${(x.pctB || 0).toFixed(1)} % | ${x.clicks} | ${x.good} | ${x.bad} | ${x.impRoom || 0} | ${x.impOther || 0} | ${x.norms ? (x.norms.red ? '**' + x.norms.red + '** – ' + x.norms.ex.join('; ').replace(/\|/g, '/').slice(0, 160) : '0 ✅') : '–'} | ${x.steps.filter((s) => !s.ok).map((s) => `${s.imp ? 'NEĮMANOMA: ' : ''}${s.name} (${s.n}) – ${s.why}`).join('; ').replace(/\|/g, '/').slice(0, 900) || '–'} | ${(x.nebandyta || []).join(', ').replace(/\|/g, '/') || '–'} |`), ``,
     `## Ko matuoklis NEBANDO (100 % ≠ „visiškai toks pat“)`, ``,
-    `Procentas skaičiuojamas tik iš bandytų paspaudimų. Nebandoma (ar bandoma ne iki galo), todėl į % neįeina:`, ``,
-    `- fasado medžiaga pagal aukštą per „Taikyti → Tik aukštui“ (pvz. 37 – termomediena 2 a.; bandoma tik „Viršutinių aukštų fasadas“);`,
-    `- portiko kolonų skaičius ir frontonas, jei kolonados per dvigubą spustelėjimą ant stogo pasiekti nepavyksta (tada dedamas „Architektūra“ prieangis);`,
-    `- nuovaža / pravažiavimas, aukštas cokolis, lauko laiptai, perdangos apačios ir konsolės apdaila, stiklinti frontonai, stogo danga ant sienų;`,
-    `- fasado, langų rėmų ir stogo spalvos / gaminiai (tik tipas ir geometrija);`,
-    `- ypatybės be vietos apraše lyginamos tik pločiu ir puse (\`nematuota\` stulpelis – kas liko visai nematuota).`, ``,
+    `Procentas skaičiuojamas tik iš bandytų paspaudimų. **${out.filter((x) => (x.nebandyta || []).length).length} iš ${out.length} namų** turi bent vieną apraše nurodytą dalyką, kurio matuoklis nebandė (stulpelis „Nebandyta“); ${out.filter((x) => x.pctA >= 99.95 && (x.nebandyta || []).length).length} iš jų rodo 100 %.`, ``,
+    ...Object.entries(out.reduce((a, x) => { (x.nebandyta || []).forEach((k) => (a[k] = a[k] || []).push(x.id.slice(0, 2))); return a; }, {})).sort((a, b) => b[1].length - a[1].length).map(([k, v]) => `- ${k} – ${v.length} (${v.join(', ')})`), ``,
+    `Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (tik tipas ir geometrija), vidaus apdaila, baldai, lauko dangos; ypatybės be vietos apraše lyginamos tik pločiu ir puse.`, ``,
     `## Žingsniai`, ``, ...out.flatMap((x) => [`### ${x.id} – ${x.pavadinimas}`, ``, ...x.steps.map((s) => `- ${s.ok ? '✅' : s.imp ? '⛔' : '❌'} ${s.name} – ${s.n} pasp.${s.why ? ' – ' + s.why : ''}`), ...(x.nematuota && x.nematuota.length ? [`- ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): ${x.nematuota.join(', ')}`] : []), ``])].join('\n');
   fs.mkdirSync(path.join(ROOT, 'docs', 'reports'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'docs', 'reports', 'aruodo-kopija.md'), md + '\n');
