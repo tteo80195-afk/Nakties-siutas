@@ -3,7 +3,7 @@
    node tests/isore-virs-stogo.js */
 const L = require('./kokybe/lib');
 const R = L.checker('isore-virs-stogo');
-const RESTORED = ['inf-ma-0r-2m-01', 'inf-ma-0r-2m-02', 'inf-2a-0r-3m-03', 'inf-1a-1r-3m-01', 'inf-1a-1r-3m-02', 'inf-1a-1r-3m-03', 'inf-1a-1r-4m-01', 'inf-ma-0r-4m-16'];
+const RESTORED = ['inf-ma-0r-2m-01', 'inf-ma-0r-2m-02', 'inf-2a-0r-3m-03', 'inf-1a-1r-3m-01', 'inf-1a-1r-3m-02', 'inf-1a-1r-3m-03', 'inf-1a-1r-4m-01', 'inf-ma-0r-4m-16', 'inf-ma-0r-1m-02', 'inf-3a-0r-4m-01', 'inf-3a-0r-4m-02'];
 const ROOF = ['inf-ma-0r-3m-02', 'mansarda-130', 'inf-ma-0r-3m-05', 'g-15-1-5-4']; // pirmas atidarytas šablonas rodo tik 1 aukštą – mansarda-130 ne pirma
 
 (async () => {
