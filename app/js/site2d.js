@@ -35,6 +35,16 @@
         h += `<circle data-site="${esc(o.id)}" cx="${v[0]}" cy="${v[1]}" r="${r}" fill="${o.kind === 'plant' ? '#9fcf8a' : o.kind === 'light' ? '#ffd54f' : '#cfd8dc'}" fill-opacity=".8" stroke="#4b5563" stroke-width="${w}"><title>${esc(c.name || t)}</title></circle>`;
       }
     });
+    // R34 (naujokas): baseinas, terasa, tvenkinys, danga – su pavadinimu ir plotu (kai stačiakampyje pakanka vietos ekrane)
+    D.objs.filter((o) => !o.linked && o.geom.t === 'polygon' && /^(pool|deck|pond|paving)$/.test(o.kind)).forEach((o) => {
+      const xs = o.geom.pts.map((v) => v[0]), ys = o.geom.pts.map((v) => v[1]), sc = s || 1;
+      const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys), name = (N.Core.site.KINDS[o.kind] || {}).name || o.kind, tn = N.t ? N.t(name) : name;
+      if (bw * sc < tn.length * 6.5 || bh * sc < 24) return;
+      const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2, fs = 11 / sc, area = (o.q || {}).area;
+      const at = `text-anchor="middle" fill="#1f2937" stroke="#fff" stroke-width="${3 / sc}" paint-order="stroke"`;
+      h += `<text class="site-lbl" x="${cx}" y="${cy}" font-size="${fs}" font-weight="600" ${at}>${esc(tn)}</text>`
+        + (area ? `<text class="site-lbl" x="${cx}" y="${cy + fs * 1.25}" font-size="${fs * 0.9}" ${at}>${esc(N.fmtN ? N.fmtN(area, 1) : area.toFixed(1))} m²</text>` : '');
+    });
     // pažymėtas laisvas objektas: kontūras ir viršūnių rankenėlės (redagavimas – tempti, Delete – trinti)
     const sel = N.App && N.App.sel && N.App.sel.kind === 'siteobj' && N.App.p === p ? D.objs.find((o) => o.id === N.App.sel.id && !o.linked) : null;
     if (sel) {

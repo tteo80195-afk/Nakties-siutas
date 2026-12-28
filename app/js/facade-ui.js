@@ -12,6 +12,14 @@
   const ACC_ON = [['auto', 'Automatiškai'], ['gables', 'Frontonai'], ['entrance', 'Įėjimo siena'], ['none', 'Be akcentų']];
 
   const UI = (N.FacadeUI = {});
+  /* R4 (naujokas): keičiant stogo tipą keičiasi tik stogas. „Automatiškai“ akcentą deda ant frontonų, o jų neradus – ant įėjimo
+     sienos, todėl keturšlaitis perdažydavo sienas. Prieš pakeitimą (capture – anksčiau už app.js) dabartinė vieta užfiksuojama. */
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest && e.target.closest('button[data-roof]'), p = N.App && N.App.p;
+    if (!b || !p || !(N.ROOF_TYPES || {})[b.dataset.roof] || b.dataset.roof === p.roof.type || N.App.viewOnly) return;
+    const on = F().placement(p).on; // be akcento – 'none', tada nieko nefiksuojame
+    if (on !== 'none') (p.exterior || (p.exterior = {})).accentOn = on;
+  }, true);
   const sgn = (v) => (v == null ? '…' : (v > 0.5 ? '+' : v < -0.5 ? '−' : '±') + Math.round(Math.abs(v)).toLocaleString('lt-LT').replace(/ /g, ' ') + ' €');
   /** Išorės konfigūratorius: 1) stilius, 2) fasado / stogo / langų / cokolio variantai; prie kiekvieno – kainos pokytis (skaičiuojamas atidarius). */
   UI.configurator = (app) => {
