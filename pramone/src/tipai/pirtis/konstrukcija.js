@@ -38,7 +38,7 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
   if (rus.length) { const r = pl.pr.priekis0 || T.find((t) => t.id === 'priekis').st; el.push(Plo('pam-rusio', itrauk(st4(r), -ts - 0.3), -H_RUSIO - 0.45, 0.45, 'gelzbetonis-C30', { rusis: 'pamatas', aukstas: -1 })); }
   for (const t of T) {
     const kont = t.st ? [st4(pastum(t))] : rs.filter((r) => r.turis === t.id).map((r) => (r.apvali ? r.poly : itrauk(r.poly, -0.02)));
-    kont.forEach((k, i) => { const sk = bas.filter((b) => !b.lauke && viduje([b.x, b.y], k)).map(baseinoSkyle), r = rus.length && t.id === 'priekis'; if (r) sk.push(st4(pl.patalpos.find((q) => q.id === 'laiptine1').skyle)); el.push(Plo(`grindys-${t.id}${i || ''}`, k, -0.2, 0.2, 'gelzbetonis-C30', { rusis: r ? 'perdanga' : 'pamatas', ...(sk.length ? { skyles: sk } : {}), meta: { turis: t.id, grindys: true } })); });
+    kont.forEach((k, i) => { const sk = bas.filter((b) => !b.lauke && viduje([b.x, b.y], k)).map(baseinoSkyle), r = rus.length && t.id === 'priekis'; if (r) sk.push(st4(pl.patalpos.find((q) => q.id === 'laiptine1').skyle)); el.push(Plo(`grindys-${t.id}${i || ''}`, k, -0.2, 0.2, 'gelzbetonis-C30', { rusis: r ? 'perdanga' : 'pamatas', ...(r ? { aukstas: -1 } : {}), ...(sk.length ? { skyles: sk } : {}), meta: { turis: t.id, grindys: true } })); });
   }
   // Grindų danga patalpomis: šlapioje zonoje – neslidi plytelė
   const DANGA = { sale: 'p-plytele-neslidi', galerija: 'p-plytele-neslidi', dusai: 'p-plytele-neslidi', 'wc-slapias': 'p-plytele-neslidi', wc: 'p-plytele-neslidi', garine: 'p-mozaika', hamamas: 'p-mozaika', rusiska: 'p-plytele-neslidi', sauna: 'p-plytele-neslidi', infra: 'p-termo', persirengimo: 'p-plytele-sviesi', vestibiulis: 'p-akmuo', koridorius: 'p-akmuo', kavine: 'v-azuolas', technine: 'gelzbetonis-C30', sandelis: 'gelzbetonis-C30', laiptine: 'p-akmuo' };
@@ -48,9 +48,9 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
   // Pirčių pakabinamos lubos ir šviestuvai
   const LUBOS = { sauna: [2.4, K.pirtis], infra: [2.3, 'p-kedras'], rusiska: [2.6, 'p-klt'], garine: [2.6, 'p-dazai'] };
   for (const z of zonos) {
-    if (z.lauke || z.z < 0) continue; const L = LUBOS[z.paskirtis], tr = T.find((t) => t.id === pl.patalpos.find((r) => r.id === z.id).turis), kup = tr.kupolai || tr.kupolas, h = L ? L[0] : z.h;
+    if (z.lauke) continue; const L = z.z < 0 ? (/laipt/.test(z.id) ? null : [2.62, 'p-dazai']) : LUBOS[z.paskirtis], tr = T.find((t) => t.id === pl.patalpos.find((r) => r.id === z.id).turis) || {}, kup = tr.kupolai || tr.kupolas, h = L ? L[0] : z.z < 0 ? -0.2 - z.z : z.h;
     if (L && !(kup && z.paskirtis === 'garine')) el.push(Plo(`lubos-${z.id}`, itrauk(z.kontura, 0.03), z.z + h, 0.05, L[1], { aukstas: z.nr0, sluoksnis: 'vidus', prie: `danga-${z.id}`, meta: { lubos: true } }));
-    if ((tr.sale || kup || tr.id === 'namas' || tr.paviljonas) && !L) continue; const r = ribos(z.kontura), zg = L ? 1.6 : 2.6, nx = Math.max(1, Math.round(r.w / zg)), ny = Math.max(1, Math.round(r.d / zg)), P = [];
+    if ((tr.sale || kup || tr.id === 'namas' || tr.paviljonas) && !L) continue; const r = ribos(z.kontura), zg = z.z < 0 ? 4 : L ? 1.6 : 2.6, nx = Math.max(1, Math.round(r.w / zg)), ny = Math.max(1, Math.round(r.d / zg)), P = [];
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const q = [r.x0 + (r.w * (i + 0.5)) / nx, r.y0 + (r.d * (j + 0.5)) / ny]; if (viduje(q, itrauk(z.kontura, 0.3)) && !(svietl.some((v) => v[2] === z.nr0 && Math.abs(v[0] - q[0]) < 0.9 && Math.abs(v[1] - q[1]) < 0.9))) P.push(q); }
     if (P.length) el.push(E(`sviesa-${z.id}`, 'sviestuvas', [...P[0], z.z + h - 0.03], [0.22, 0.22, 0.03], 'v-lempa', { aukstas: z.nr0, sluoksnis: 'iranga', modelis: 'p-sviestuvas', prie: `danga-${z.id}`, kartoti: P.map((q) => [apv(q[0] - P[0][0]), apv(q[1] - P[0][1]), 0, 0]) }));
   }
@@ -134,6 +134,6 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
   const sg = T.find((t) => t.sale), gl = pl.patalpos.find((r) => r.id === 'galerija');
   if (sg?.st && gl?.st) { const dO = apv(Math.min(0.8, 0.3 + plotas(st4(sg.st)) / 900)); el.push({ id: 'ortakis-sales', rusis: 'ortakis', aukstas: 0, sluoksnis: 'inzinerija', kelias: [[sg.st[0] + 0.6, gl.st[1] + 0.6, H - 0.55], [sg.st[2] - 0.6, gl.st[1] + 0.6, H - 0.55]].map((q) => q.map((v) => apv(v))), pos: [apv((sg.st[0] + sg.st[2]) / 2), apv(gl.st[1] + 0.6), apv(H - 0.55)], dydis: [0.3, 0.3, 0.3], profilis: `CHS${Math.round(dO * 500)}x2`, kampas: 0, medz: 'v-metalas', prie: `stogas-galerija` }); }
   // Matomos perdangos ir sijos dažytos: viduje nelieka pilko betono (vakare – juodų lubų)
-  for (const e of el) if (e.medz === 'gelzbetonis-C30' && ['perdanga', 'sija'].includes(e.rusis) && e.aukstas !== -1) e.medz = 'p-dazytas-gelzbetonis';
+  for (const e of el) if (e.medz === 'gelzbetonis-C30' && e.sluoksnis === 'konstrukcija' && ['perdanga', 'sija'].includes(e.rusis)) e.medz = 'p-dazytas-gelzbetonis';
   return { el, kn };
 }

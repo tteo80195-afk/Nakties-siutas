@@ -217,16 +217,20 @@ const receptai = {
   proceduros(L, z, S) {
     L.salos({ w: 0.75, d: 1.95, h: 0.72, priekis: 0, modelis: 'v-masazo-stalas', medz: S.audinys, sonas: 0.6 }, { n: Math.max(1, Math.floor(A(z) / 14)), krastas: 0.7, zx: 1.6, zy: 1.2 })
       || L.prieSienos({ w: 1.95, d: 0.75, h: 0.72, priekis: 0.7, dalys: [D('v-masazo-stalas', 0.75, 1.95, 0.72, 0, 0, 90, S.audinys)] }, { n: 1, krastai: 'toliausi' });
-    L.prieSienos({ ...praustuvas, w: 0.6 }, { n: 1 }); L.prieSienos({ w: 0.8, d: 0.4, h: 0.9, priekis: 0.5, modelis: 'v-spinta', medz: S.medis }, { n: 1 });
+    L.prieSienos({ ...praustuvas, w: 0.6 }, { n: 1 }); L.prieSienos({ w: 0.8, d: 0.4, h: 0.9, priekis: 0.5, modelis: 'v-spinta', medz: S.pavirsius }, { n: 1 });
     L.kampuose(augalas(0.4, 1.2), 1);
   },
   technine(L, z, S, p) {
     const a = A(z);
     if (a > 8) L.prieSienos(irang('v-agregatas', a > 25 ? 3.2 : 1.6, a > 25 ? 1.4 : 0.8, a > 25 ? 1.9 : 1.6, 1.0, 'v-metalas'), { n: p.agregatai ?? (a > 80 ? 2 : 1), tarpas: 0.6 });
+    L.prieSienos(irang('v-skydas', 0.8, 0.3, 2, 0.9, 'v-metalas', { rusis: 'skydas' }), { n: a > 30 ? 2 : 1, tarpas: 0 });
     if (p.filtrai) L.prieSienos(irang('v-filtras', 1.1, 1.1, 1.9, 0.8, 'v-filtras'), { n: p.filtrai, tarpas: 0.3 });
     if (p.siurbliai ?? a > 14) L.prieSienos(irang('v-siurblys', 0.7, 0.45, 0.6, 0.7, 'v-melyna'), { n: p.siurbliai ?? 2, tarpas: 0.4 });
     L.prieSienos(irang('v-katilas', 0.7, 0.7, 1.9, 0.9, 'v-balta'), { n: a > 30 ? 2 : 1, tarpas: 0.2 });
-    L.prieSienos(irang('v-skydas', 0.8, 0.3, 2, 0.9, 'v-metalas', { rusis: 'skydas' }), { n: a > 30 ? 2 : 1, tarpas: 0 });
+    if (a > 150) {                                                       // didelė techninė: agregatų eilė viduryje ir atsargų lentynos
+      L.salos(irang('v-agregatas', 3.2, 1.4, 1.9, 1.0, 'v-metalas', { nugara: 0.6 }), { n: Math.min(10, Math.floor(a / 110)), zx: 1.8, zy: 3.2, krastas: 2.4 });
+      L.prieSienos({ w: 1.0, d: 0.45, h: 2.0, priekis: 0.75, modelis: 'v-lentyna', medz: 'v-metalas' }, { n: Math.min(30, Math.floor(a / 25)), tarpas: 0 });
+    }
   },
   serverine(L) { L.salos(irang('v-serveris', 0.6, 1.0, 2.0, 1, 'v-juoda', { nugara: 0.8 }), { zx: 0, zy: 1.9, krastas: 0.9, kampas: 0 }) || L.prieSienos(irang('v-serveris', 0.6, 1, 2, 1, 'v-juoda'), { n: 1 }); },
   sandelis(L, z, S) {
