@@ -7,7 +7,7 @@ const ap = (v) => Math.round(v * 1000) / 1000, DEG = 180 / Math.PI;
 const RINK = {
   biurai: ['ateitis-stalai', 3.3, 3.0, 1.2, 4.5, 'balta', 3], posedziai: ['ateitis-posedis', 4.2, 2.6, 1.1, 5.6, 'medis-azuolas', 2], laboratorija: ['ateitis-laboratorija', 3.0, 2.4, 1.9, 4.2, 'balta', 3],
   poilsis: ['ateitis-sofos', 3.4, 2.8, 0.85, 5.2, 'audinys-pilkas', 2], laukiamasis: ['ateitis-sofos', 3.4, 2.8, 0.85, 6, 'audinys-melynas', 2], vestibiulis: ['ateitis-sofos', 3.4, 2.8, 0.85, 7.5, 'audinys-pilkas', 2], apzvalga: ['ateitis-sofos', 3.4, 2.8, 0.85, 6.4, 'audinys-melynas', 1],
-  kavine: ['ateitis-staliukai', 3.6, 2.2, 0.9, 4.2, 'medis-azuolas', 2], restoranas: ['ateitis-staliukai', 3.6, 2.2, 0.9, 4, 'medis-azuolas', 2], paroda: ['ateitis-eksponatas', 2.2, 2.2, 3, 5.5, 'balta', 1], kambarys: ['ateitis-lova', 2.6, 3.0, 1.1, 99, 'audinys-pilkas', 0],
+  kavine: ['ateitis-staliukai', 3.6, 2.2, 0.9, 4.2, 'medis-azuolas', 2], restoranas: ['ateitis-staliukai', 3.6, 2.2, 0.9, 4, 'medis-azuolas', 2], paroda: ['ateitis-eksponatas', 2.2, 2.2, 3, 5.5, 'balta', 1], sodas: ['ateitis-lysve', 3, 1.4, 1.2, 4.6, 'lapija', 2], kambarys: ['ateitis-lova', 2.6, 3.0, 1.1, 99, 'audinys-pilkas', 0],
 };
 const viduj = ([x, y], k) => { let r = false; for (let i = 0, j = k.length - 1; i < k.length; j = i++) if (k[i][1] > y !== k[j][1] > y && x < (k[j][0] - k[i][0]) * (y - k[i][1]) / (k[j][1] - k[i][1]) + k[i][0]) r = !r; return r; };
 const ilgiai = (k) => { const s = [0]; for (let i = 1; i < k.length; i++) s.push(s[i - 1] + Math.hypot(k[i][0] - k[i - 1][0], k[i][1] - k[i - 1][1])); return s; };
@@ -40,7 +40,7 @@ const VIDURYS = {
   biurai: [['biurai', 'Bendradarbystės erdvė'], ['poilsis', 'Kavos ir susitikimų zona'], ['biurai', 'Projektų erdvė'], ['poilsis', 'Skaitykla']],
   laboratorijos: [['biurai', 'Duomenų analizės erdvė'], ['poilsis', 'Kavos ir susitikimų zona'], ['biurai', 'Tyrėjų darbo erdvė'], ['poilsis', 'Skaitykla']],
   viesbutis: [['poilsis', 'Aukšto svetainė'], ['kavine', 'Pusryčių zona'], ['poilsis', 'Skaitykla'], ['kavine', 'Arbatos zona']],
-  apzvalga: [['restoranas', 'Restorano salė'], ['poilsis', 'Baras'], ['restoranas', 'Restorano salė'], ['poilsis', 'Svetainė']],
+  apzvalga: [['sodas', 'Žiemos sodas'], ['poilsis', 'Svetainė'], ['sodas', 'Žiemos sodas'], ['poilsis', 'Skaitykla']],
 };
 const KOR = 2.2;
 /** Erdvė tarp fasado patalpų ir branduolio: 2,2 m koridorius aplink branduolį, likusi dalis – atviros darbo ir poilsio erdvės. Grąžina false, kai netelpa. */
@@ -51,7 +51,7 @@ export function vidurys(K, id, paskirtis, nr, kilpa, br, c, z, sektoriai) {
   if (!zn || kor.some((q) => !viduj(q, kilpa))) return false; const nuo = (q) => { let d = 1e9; for (let i = 0; i < kilpa.length; i++) { const a = kilpa[i], b = kilpa[(i + 1) % kilpa.length], ex = b[0] - a[0], ey = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * ex + (q[1] - a[1]) * ey) / (ex * ex + ey * ey || 1))); d = Math.min(d, Math.hypot(q[0] - a[0] - t * ex, q[1] - a[1] - t * ey)); } return d; };
   if (Math.min(...kor.map(nuo)) < 0.6) return false; let maks = 0; for (let i = 0; i < 4; i++) { const p = kor[i], q = kor[(i + 1) % 4]; maks = Math.max(maks, nuo([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2])); } if (maks < 2.6) return false;
   sektoriai(kor, br, c).forEach((s) => K.zona(id, 'koridorius', 'Koridorius', s, { atvira: true }));
-  sektoriai(kilpa, kor, c).forEach((s, i) => { const [p, v] = zn[(i + nr) % 4]; /* bendros erdvės tų pačių darbuotojų – papildomų žmonių liftams neskaičiuojama */ K.zona(id, paskirtis === 'vestibiulis' ? 'vestibiulis' : 'galerija', paskirtis === 'vestibiulis' ? v : `${v} ${nr}`, s, { atvira: true });
+  sektoriai(kilpa, kor, c).forEach((s, i) => { const [p, v] = zn[(i + nr) % 4]; /* tieZmones – erdvė to paties aukšto darbuotojams: evakuacijai skaičiuojama, liftams – ne */ K.zona(id, paskirtis === 'vestibiulis' ? 'vestibiulis' : 'galerija', paskirtis === 'vestibiulis' ? v : `${v} ${nr}`, s, { atvira: true, tieZmones: true });
     // baldai: išorinė linija – kilpos dalis, vidinė – koridoriaus kraštinė
     const g = kor.map((q) => s.findIndex((e) => Math.hypot(e[0] - q[0], e[1] - q[1]) < 0.01)).filter((j) => j >= 0); if (g.length !== 2) return; const n = s.length, j0 = (g[1] - g[0] + n) % n === 1 ? g[1] : g[0], sar = Array.from({ length: n - 2 }, (_, e) => s[(j0 + 1 + e) % n]), v0 = s[(j0 - 1 + n) % n], v1 = s[j0]; baldai(K, id, p, sar, [v1, v0], z); });
   return true;
