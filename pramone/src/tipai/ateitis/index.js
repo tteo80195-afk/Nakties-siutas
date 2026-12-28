@@ -70,16 +70,18 @@ export function sustiprink(m, kf) {
   return Object.keys(n).some((k) => n[k] !== kf[k]) ? n : null;
 }
 const PARINKTA = new Map(); // parametrai → sustiprinimas: tas pats pastatas antrą kartą nebetikrinamas
+// šablonų sustiprinimas žinomas iš anksto (kad atsidarytų greitai); ar jo pakanka, tikrina ateitis.test.js
+const SABLONU_KF = { sluoksniai: { plienas: 1.22 } }, sablonuKF = () => { for (const s of SABLONAI) { const { p } = pritaikyk(s.param); PARINKTA.set(JSON.stringify(p), { kf: { ...PRADINIAI, ...SABLONU_KF[s.id] }, konsole: p.konsole }); } };
 /** Pastatas parenkamas formulėmis, patikrinamas ta pačia konstrukcijų patikra, kurią mato naudotojas, ir silpnos dalys sustiprinamos (daugiausia keturis kartus). */
 function sukurk(q) {
-  let { p, pataisyta } = pritaikyk(q); const prad = JSON.stringify(p), zin = PARINKTA.get(prad); let m;
+  let { p, pataisyta } = pritaikyk(q); const prad = JSON.stringify(p); let m;
   const bandyk = (P, kf, daugiausia) => { for (let i = 0; ; i++) { nustatykKF(kf); m = statyk({ ...P }, pataisyta); const n = i < daugiausia ? sustiprink(m, kf) : null; if (!n) return kf; kf = n; } };
   try {
-    if (zin) { if (zin.konsole !== p.konsole) pataisyta = mazink(pataisyta, p, zin.konsole); p = { ...p, konsole: zin.konsole }; bandyk(p, zin.kf, 0); return m; }
-    let kf = bandyk(p, p.aukstai > 34 ? { ...PRADINIAI, siena: 1.8, vidSiena: 0.65, polis: 1.12, plokste: 5 } : PRADINIAI, 4);
+    if (!PARINKTA.size) sablonuKF(); const zin = PARINKTA.get(prad); if (zin) { if (zin.konsole !== p.konsole) pataisyta = mazink(pataisyta, p, zin.konsole); p = { ...p, konsole: zin.konsole }; bandyk(p, zin.kf, 0); return m; }
+    let kf = bandyk(p, p.aukstai > 40 ? { ...PRADINIAI, siena: 1.8, vidSiena: 0.65, polis: 1.12, plokste: 5 } : PRADINIAI, 4);
     // konsolė, kurios neišlaiko nei storesnės santvaros, nei kolonos, trumpinama – pastatas negali kaboti
     if (p.forma === 'konsoles') { const visos = pataisyta, P = p; for (let k = P.konsole; silpna(m) && k > 0;) { k = Math.max(0, k - 3); p = { ...P, konsole: k }; pataisyta = mazink(visos, P, k); kf = bandyk(p, PRADINIAI, 4); } }
-    if (PARINKTA.size > 200) PARINKTA.clear(); PARINKTA.set(prad, { kf, konsole: p.konsole }); return m;
+    if (PARINKTA.size > 200) { PARINKTA.clear(); sablonuKF(); } PARINKTA.set(prad, { kf, konsole: p.konsole }); return m;
   } finally { nustatykKF(); }
 }
 const silpna = (m) => { const K = konstrukcija(m, apimtys(m)); return K.elementai.some((e) => e.isnaudojimas > 1) || K.ispejimai.some((e) => e.kodas === 'apkrovos-kelias'); };
