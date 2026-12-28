@@ -23,7 +23,7 @@ export function liftuSuvestine(m, ap, liftu) {
   const pask = viesb && S('butas') > S('biuras') ? 'viesbutis' : 'biurai', T = SRAUTAI[pask];
   // keli bokštai greta: to paties lygio aukštai – vienas sustojimas, žmonės dalijami bokštų branduoliams
   const lyg = []; for (const o of virs) { const q = lyg.find((x) => Math.abs(x.z - o.z) < 0.6); if (q) q.S += o.S; else lyg.push({ nr: o.nr, z: o.z, h: o.h, S: o.S }); } lyg.sort((a, b) => a.z - b.z);
-  const aukstai = lyg.slice(1).map((o, i) => ({ nr: i + 1, z: o.z, h: o.h, zmones: (o.S * DALIS[pask]) / T.m2Zm / br }));
+  const aukstai = lyg.slice(1).map((o) => ({ nr: o.nr, z: o.z, h: o.h, zmones: (o.S * DALIS[pask]) / T.m2Zm / br }));
   const P = parinkLiftus([{ paskirtis: pask, aukstai }]), reik = P.viso * br, k = liftu ? liftu / reik : 1;
   const grupes = P.grupes.map((g) => ({ id: g.id, pav: `${g.nuo}–${g.iki} a.`, n: g.liftu * br * k, greitis: g.greitis, kg: g.kabina.kg, zmones: g.zmones * br, rtt: g.rtt, intervalas: g.rtt / (g.liftu * k), dalis: g.dalis * k, tikslas: g.tikslas, stoteles: g.aukstai.length + 1 }));
   for (const g of grupes) g.pakanka = g.intervalas <= g.tikslas.intervalas + 0.05 && g.dalis >= g.tikslas.dalis - 5e-4;

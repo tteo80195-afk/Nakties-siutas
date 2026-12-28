@@ -1,6 +1,6 @@
 // 4 ratas: apvalūs poliai, apdailos briaunos ne laikančios, stovai aukštame pastate, pirties sijos neša savo plokštę
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { pakrauk } from '../branduolys/pakrauk.js'; import * as R from '../tipai/registras.js'; import { skaiciuok } from './skaiciuok.js'; import { matuok } from './matas.js'; import { laikantis } from './vaidmuo.js'; import { elementuCsv } from '../dokumentai/csv.js'; import { liftuSuvestine } from './liftai.js';
+import { pakrauk } from '../branduolys/pakrauk.js'; import * as R from '../tipai/registras.js'; import { skaiciuok } from './skaiciuok.js'; import { matuok } from './matas.js'; import { laikantis } from './vaidmuo.js'; import { elementuCsv } from '../dokumentai/csv.js'; import { branduolioStandumas, sujungimoDaugiklis } from './sarysai.js'; import { liftuSuvestine } from './liftai.js';
 await pakrauk();
 const model = (tipas, id, kita = {}) => { const t = R.tipas(tipas), s = t.sablonai.find((q) => q.id === id); return t.sukurk({ ...Object.fromEntries(t.parametrai.map((q) => [q.id, q.numatyta])), ...(s?.param || {}), ...kita }); };
 const kiek = (r, k) => r.kiekiai.filter((q) => q.kodas === k).reduce((s, q) => s + q.kiekis, 0);
@@ -29,8 +29,20 @@ test('pakreipto stogo gegnės pirtyje įkainotos ir pažymėtos prielaida', () =
 test('atviras parkingo stogas su vietomis – važiuojama danga, ne šiltintas stogas', () => {
   const r = skaiciuok(model('parkingas', 'miesto')); assert.ok(kiek(r, 'STO-PAR') > 0); assert.equal(kiek(r, 'STO-PLO'), 0);
 });
-test('liftai: „Vartų“ bokštai greta turi 17 sustojimų virš žemės, ne 30', () => {
-  const m = model('ateitis', 'vartai'), r = skaiciuok(m), L = liftuSuvestine(m, r.ap, r.inzinerija.rodikliai.liftai); assert.match(L.grupes.at(-1).pav, /–17 a\./);
+test('liftai: „Vartų“ bokštai greta aptarnauja 2–18 a. (18 stotelių), ne 30 – ir iš tipo grupių, ir skaičiuojant čia', () => {
+  const m = model('ateitis', 'vartai'); for (const M of [m, { ...m, skaiciavimai: null }]) { const r = skaiciuok(M), g = liftuSuvestine(M, r.ap, r.inzinerija.rodikliai.liftai).grupes.at(-1); assert.match(g.pav, /–18 a\./); assert.equal(g.stoteles, 18); }
+});
+test('branduolio standumas nepriklauso nuo to, ar vestibiulio vidurys aukščiau durų sąramų', () => {
+  const s = (h) => skaiciuok(model('bokstas', null, { vestibiulioH: h })).konstrukcija.elementai.filter((e) => e.vieta === 'branduolys').map((e) => [e.pav, e.isnaudojimas]).sort(), a = s(4.5), b = s(5); assert.equal(a.length, 4); a.forEach(([p, u], i) => { assert.equal(p, b[i][0]); assert.ok(Math.abs(u / b[i][1] - 1) < 0.05, `${p}: ${u} ir ${b[i][1]}`); });
+});
+test('sujungtos sienos: be sąramų – atskiros, standžios sąramos – artėja prie vientiso', () => {
+  assert.equal(sujungimoDaugiklis(1.2, 0), 1); assert.ok(Math.abs(sujungimoDaugiklis(1.2, 1000) - (1 - 1 / 1.2)) < 1e-4); assert.ok(sujungimoDaugiklis(1.2, 0.2) > 0.98);
+  const w = (x) => ({ P1: [x, 0], P2: [x + 4, 0], L: 4, t: 0.3 }), S = [w(0), w(5.5)], L = (d) => [{ P1: [4, 0], P2: [5.5, 0], L: 1.5, t: 0.3, d }];
+  const mz = branduolioStandumas(S, L(0.2), 3.5, 60), dd = branduolioStandumas(S, L(1.6), 3.5, 60), r2 = 2 * 0.3 * 64 / 12, vi = r2 + 2 * 1.2 * 2.75 ** 2; assert.ok(Math.abs(mz.atskiru[0] - r2) < 1e-9 && Math.abs(mz.vientiso[0] - vi) < 1e-9); assert.ok(mz.I[0] > r2 && mz.I[0] < dd.I[0] && dd.I[0] < vi);
+});
+test('žolė sklype – veja, o nupieštos aikštelės antrą kartą 45 % nepridedamos', () => {
+  const m = model('parkingas', 'po-parku'), r = skaiciuok(m), zole = m.elementai.filter((e) => e.rusis === 'danga' && /zole/.test(e.medz)), kiet = m.elementai.filter((e) => e.rusis === 'danga' && !/zole/.test(e.medz)).reduce((s, e) => s + matuok(e).A, 0); assert.ok(zole.length); assert.ok(Math.abs(kiek(r, 'APL-DAN') - kiet) < 1, `${kiek(r, 'APL-DAN')} ir ${kiet}`);
+  for (const [t, id] of [['parkingas', 'po-parku'], ['hangaras', 'miesto-sandelis'], ['bokstas', 'miesto-biurai'], ['pirtis', 'termos']]) { const q = skaiciuok(model(t, id)); assert.ok(kiek(q, 'APL-DAN') + kiek(q, 'APL-VEJ') <= q.ap.sklypas * 1.0001, `${id}: dangos ${kiek(q, 'APL-DAN') + kiek(q, 'APL-VEJ')} > sklypas ${q.ap.sklypas}`); }
 });
 test('rūsys po dalimi pastato: grindys ant grunto rūsio sienų neapkrauna, pastato svoris nepadidėja', () => {
   const be = skaiciuok(model('pirtis', null, { rusys: false })).konstrukcija.kelias, su = skaiciuok(model('pirtis', null, { rusys: true })), k = su.konstrukcija.kelias; assert.ok(su.ap.nPoz === 1);
