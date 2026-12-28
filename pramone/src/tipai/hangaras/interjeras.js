@@ -12,14 +12,15 @@ export function interjeras(C) {
   const kart = (rusis, m, tk, d, o = {}) => { if (!tk.length) return; const k0 = tk[0][3] || 0; return S.deze(rusis, o.sl || 'iranga', tk[0].slice(0, 3), d, { modelis: m, kampas: k0, kartoti: tk.map((t) => [t[0] - tk[0][0], t[1] - tk[0][1], (t[2] || 0) - (tk[0][2] || 0), (t[3] || 0) - k0]), prie: 'zeme', ...o }); };
   C.kart = kart;
   if (p.paskirtis === 'sandelis') {
-    const zd = C.dokai.length ? Math.min(12, apv(C.B * 0.33)) : 0, xz = kx - zd; if (zd) { zona('priemimas', 'Priėmimas ir išsiuntimas', 'krovimas', staciakampis(xz, V.y0, kx, V.y1)); }
-    zona('sandeliavimas', p.stelazai === 'nera' ? 'Sandėliavimo zona' : 'Stelažų zona', 'sandelis', staciakampis(-kx, V.y0, xz, V.y1));
-    stelazai(C, -X + hc + 2.2, (zd ? xz : V.x1 - 1.6), klz);
+    const zd = C.dokai.length ? Math.min(12, apv(C.B * 0.33)) : 0, xz = -kx + zd;   // dokai – x− pusėje
+    if (zd) { zona('priemimas', 'Priėmimas ir išsiuntimas', 'krovimas', staciakampis(-kx, V.y0, xz, V.y1)); }
+    zona('sandeliavimas', p.stelazai === 'nera' ? 'Sandėliavimo zona' : 'Stelažų zona', 'sandelis', staciakampis(xz, V.y0, kx, V.y1));
+    stelazai(C, zd ? xz : V.x0 + 1.6, V.x1 - 2.2, klz);
     if (zd) { // paletės komplektavimo zonoje ir krautuvai
-      const t = []; C.dokai.forEach((d, i) => { for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) if (maisa(i * 7 + a * 3 + b, 5) < 0.55) t.push([V.x1 - 4.2 - a * 1.5, d.y - 0.55 + b * 1.1, g + 0.01]); });
+      const t = []; C.dokai.forEach((d, i) => { for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) if (maisa(i * 7 + a * 3 + b, 5) < 0.55) t.push([V.x0 + 4.2 + a * 1.5, d.y - 0.55 + b * 1.1, g + 0.01]); });
       kart('iranga', 'palete-krovinys', t, [1.2, 0.8, 1.5], { medz: 'kartonas' }); for (const q of t) klz(q[0] - 0.6, q[1] - 0.4, q[0] + 0.6, q[1] + 0.4);
-      const ln = C.dokai.flatMap((d) => [-1.35, 1.35].map((q) => [V.x1 - 4.4, d.y + q, g + 0.006])); kart('zenklas', undefined, ln, [6, 0.1, 0.004], { medz: 'dazai-geltoni', sl: 'vidus' });
-      kart('automobilis', 'krautuvas', C.dokai.filter((_, i) => i % 5 === 2).map((d, i) => [V.x1 - 9.6, d.y + 1.2, g, i % 2 ? 180 : 90]), MASINOS.krautuvas.d, { medz: 'dazai-geltoni' });
+      const ln = C.dokai.flatMap((d) => [-1.35, 1.35].map((q) => [V.x0 + 4.4, d.y + q, g + 0.006])); kart('zenklas', undefined, ln, [6, 0.1, 0.004], { medz: 'dazai-geltoni', sl: 'vidus' });
+      kart('automobilis', 'krautuvas', C.dokai.filter((_, i) => i % 5 === 2).map((d, i) => [V.x0 + Math.min(9.6, zd - 1.6), d.y + 1.2, g, i % 2 ? 180 : 90]), MASINOS.krautuvas.d, { medz: 'dazai-geltoni' });
     } else kart('automobilis', 'krautuvas', [[0, V.y1 - 4, g, 90]], MASINOS.krautuvas.d, { medz: 'dazai-geltoni' });
   } else if (p.paskirtis === 'gamykla') gamykla(C, klz, zona, kx);
   else if (p.paskirtis === 'angaras') angaras(C, klz, zona, kx);
@@ -46,7 +47,7 @@ function stelazai(C, xa, xb, klz) {
   for (const y of eil) for (const z of [-1, 1]) {
     const yc = y + z * (tarpas / 2 + gyl / 2); let nuo = null;
     for (let i = 0; i <= nb; i++) {
-      const x0 = xa + i * sekc, ok = i < nb && !praleisti.has(i) && Math.abs(yc) + gyl / 2 < V.y1 - 1.4 && !F.xs.some((q) => Math.abs(q) < X - 0.1 && q + 0.27 > x0 && q - 0.27 < x0 + sekc && ys.some((w) => Math.abs(w - yc) < gyl / 2 + 0.17)) && !C.isejimai.some((d) => d.t[0] < -X + 1 && Math.abs(d.t[1] - yc) < 1.4 && i === 0);
+      const x0 = xa + i * sekc, ok = i < nb && !praleisti.has(i) && Math.abs(yc) + gyl / 2 < V.y1 - 1.4 && !F.xs.some((q) => Math.abs(q) < X - 0.1 && q + 0.27 > x0 && q - 0.27 < x0 + sekc && ys.some((w) => Math.abs(w - yc) < gyl / 2 + 0.17)) && !C.isejimai.some((d) => d.t[0] > X - 1 && Math.abs(d.t[1] - yc) < 1.4 && i === nb - 1);
       if (ok) { if (nuo === null) nuo = x0; tk[Math.floor(maisa(i * 31 + Math.round(y * 10), z + 2) * 3)].push([x0 + sekc / 2, yc, g + 0.003]); pal += lyg * 3; } else if (nuo !== null) { klz(nuo, yc - gyl / 2, x0, yc + gyl / 2); nuo = null; }
     }
   }
@@ -97,7 +98,7 @@ function sportas(C, klz, zona, kx) {
   S.deti('danga', 'vidus', { kontura: staciakampis(xc - pl / 2 - 1.5, -il / 2 - 2, xc + pl / 2 + 1.5, il / 2 + 2), storis: 0.02, pos: [0, 0, g + 0.001], medz: 'sporto-danga', prie: 'zeme', meta: { dalis: 'sportinė danga' } });
   S.deze('zenklas', 'vidus', [xc, 0, g + 0.024], [pl, il, 0.004], { modelis: 'aiksteles-linijos', medz: 'dazai-kelio', prie: 'zeme', meta: { pav: 'Rankinio ir salės futbolo aikštė' } });
   kart('iranga', 'vartai-sportui', [[xc, -il / 2 - 0.5, g + 0.02, 0], [xc, il / 2 + 0.5, g + 0.02, 180]], [3, 1, 2], { medz: 'dazai-raudoni' });
-  if (trib) for (const z of [-1, 1]) { const x = xc + z * (pl / 2 + 1.8 + 2.2); if (Math.abs(x) + 2.4 > naud + 0.8 || H(Math.abs(x) + 2.2) < 4) continue; const l = Math.floor((il - 4) / 2 / 6) * 6; const t = []; for (const q of [-1, 1]) t.push([x, q * (l / 2 + 1), g + 0.001, 0]); kart('baldas', 'tribuna', t.map((q) => [...q.slice(0, 3), z > 0 ? 0 : 180]), [4, l, 2.4], { medz: 'baldas-pilkas', meta: { pav: 'Tribūna' }, sl: 'vidus' }); for (const q of t) klz(q[0] - 2, q[1] - l / 2, q[0] + 2, q[1] + l / 2); }
+  if (trib) for (const z of [-1, 1]) { const x = xc + z * (pl / 2 + 1.8 + 2.2); if (Math.abs(x) + 2.4 > naud + 0.8 || H(Math.abs(x) + 2.2) < 4) continue; const l = Math.floor((il - 4) / 2 / 6) * 6; if (l < 6) continue; const t = []; for (const q of [-1, 1]) t.push([x, q * (l / 2 + 1), g + 0.001, 0]); kart('baldas', 'tribuna', t.map((q) => [...q.slice(0, 3), z > 0 ? 0 : 180]), [4, l, 2.4], { medz: 'baldas-pilkas', meta: { pav: 'Tribūna' }, sl: 'vidus' }); for (const q of t) klz(q[0] - 2, q[1] - l / 2, q[0] + 2, q[1] + l / 2); }
 }
 function ukis(C, klz, zona, kx) {
   const { p, g, V, kart, F } = C; zona('technika', 'Technikos ir derliaus zona', 'ukis', staciakampis(-kx, V.y0, kx, V.y1));

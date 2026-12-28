@@ -17,7 +17,7 @@ function patikrink(p, vardas) {
   for (const e of m.elementai) if (e.dydis) assert.ok(e.dydis.every((v) => v > 0), sako(`${e.id} dydis ${e.dydis}`));
   for (let i = 0; i < m.zonos.length; i++) { assert.ok(plotas(m.zonos[i].kontura) > 0.8, sako('per maža patalpa ' + m.zonos[i].pav)); for (let j = i + 1; j < m.zonos.length; j++) if (m.zonos[i].aukstas === m.zonos[j].aukstas) { const s = sankirta(m.zonos[i].kontura, m.zonos[j].kontura); assert.ok(s < 0.05, sako(`persidengia ${m.zonos[i].pav} ir ${m.zonos[j].pav}: ${s.toFixed(2)}`)); } }
   // vartai, durys ir dokai vienoje sienoje nepersidengia
-  const an = m.elementai.filter((e) => ['vartai', 'durys', 'langas'].includes(e.rusis) && e.sluoksnis === 'konstrukcija' && /^siena/.test(e.prie || '')).flatMap((e) => (e.kartoti || [[0, 0, 0]]).map((k) => ({ s: e.prie, u: /[RV]$/.test(e.prie) ? e.pos[1] + k[1] : e.pos[0] + k[0], l: e.dydis[0], z0: e.pos[2] + k[2], z1: e.pos[2] + k[2] + e.dydis[2], id: e.id })));
+  const an = m.elementai.filter((e) => ['vartai', 'durys', 'langas'].includes(e.rusis) && e.sluoksnis === 'iranga' && /^siena/.test(e.prie || '')).flatMap((e) => (e.kartoti || [[0, 0, 0]]).map((k) => ({ s: e.prie, u: /[RV]$/.test(e.prie) ? e.pos[1] + k[1] : e.pos[0] + k[0], l: e.dydis[0], z0: e.pos[2] + k[2], z1: e.pos[2] + k[2] + e.dydis[2], id: e.id })));
   for (let i = 0; i < an.length; i++) for (let j = i + 1; j < an.length; j++) if (an[i].s === an[j].s && an[i].z1 > an[j].z0 + 0.01 && an[j].z1 > an[i].z0 + 0.01) assert.ok(Math.abs(an[i].u - an[j].u) >= (an[i].l + an[j].l) / 2 - 0.01, sako(`angos kertasi ${an[i].id} ${an[j].id}`));
   assert.ok(m.isvestis.isejimai.length >= 2, sako('išėjimai'));
   return m;

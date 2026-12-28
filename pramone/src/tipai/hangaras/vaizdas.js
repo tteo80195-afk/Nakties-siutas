@@ -18,10 +18,10 @@ class Tinklas { // greitas daugelio gretasienių rinkinys vienoje geometrijoje
 function siena(el, M) {
   const { kontura, skyles, tipas, modulis } = el.meta.vaizdui, t = el.dydis[1], F = new Forma(M); F.e(kontura, t, el.medz, 0, 0, 0, skyles);
   const us = kontura.map((q) => q[0]), vs = kontura.map((q) => q[1]), u0 = Math.min(...us), u1 = Math.max(...us), v1 = Math.max(...vs), T = new Tinklas(), z = t / 2;
-  if (tipas === 'horizontali') { for (let v = modulis; v < v1 - 0.05; v += modulis) for (const [a, b] of atkarpos(kontura, skyles, 1, v + 1e-4)) T.d(a, v - 0.011, z, b, v + 0.011, z + 0.012); for (let u = u0 + 6; u < u1 - 2; u += 6) for (const [a, b] of atkarpos(kontura, skyles, 0, u + 1e-4)) T.d(u - 0.03, a, z, u + 0.03, b, z + 0.018); } else if (tipas === 'vertikali') { for (let u = u0 + modulis; u < u1 - 0.05; u += modulis) for (const [a, b] of atkarpos(kontura, skyles, 0, u + 1e-4)) T.d(u - 0.012, a, z, u + 0.012, b, z + 0.012); } else if (tipas === 'banguota') {
+  if (tipas === 'horizontali') { for (let v = modulis; v < v1 - 0.05; v += modulis) for (const [a, b] of atkarpos(kontura, skyles, 1, v + 1e-4)) T.d(a, v - 0.02, z, b, v + 0.02, z + 0.012); for (let u = u0 + 6; u < u1 - 2; u += 6) for (const [a, b] of atkarpos(kontura, skyles, 0, u + 1e-4)) T.d(u - 0.03, a, z, u + 0.03, b, z + 0.018); } else if (tipas === 'vertikali') { for (let u = u0 + modulis; u < u1 - 0.05; u += modulis) for (const [a, b] of atkarpos(kontura, skyles, 0, u + 1e-4)) T.d(u - 0.02, a, z, u + 0.02, b, z + 0.012); } else if (tipas === 'banguota') {
     const R = new Tinklas(); for (let u = u0 + 0.12; u < u1 - 0.1; u += 0.25) for (const [a, b] of atkarpos(kontura, skyles, 0, u + 1e-4)) { const y0 = a, y1 = b, w0 = 0.075, w1 = 0.045, zz = z + 0.035; R.q([u - w1, y0, zz], [u + w1, y0, zz], [u + w1, y1, zz], [u - w1, y1, zz]); R.q([u + w1, y0, zz], [u + w0, y0, z], [u + w0, y1, z], [u + w1, y1, zz]); R.q([u - w0, y0, z], [u - w1, y0, zz], [u - w1, y1, zz], [u - w0, y1, z]); } F.pr(R.geom(), el.medz);
   }
-  if (T.p.length) F.pr(T.geom(), 'plokste-siule'); return F.g;
+  if (T.p.length) F.pr(T.geom(), /^plokste-/.test(el.medz) ? el.medz.replace('plokste-', 'siule-') : 'plokste-siule'); return F.g;
 }
 /* Stogo juosta pagal skerspjūvio liniją su išpjovomis [y0,y1,s0,s1] */
 function stogoGeom(v, tik, pakelta = 0) {
