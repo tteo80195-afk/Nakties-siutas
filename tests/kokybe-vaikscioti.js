@@ -11,7 +11,7 @@
    Greitai: 8 šablonai + L laiptai įstatyti (~2 min). Visi: KOKYBE_VISI=1 (kas 3-ias šablonas, ~15 min). */
 const L = require('./kokybe/lib.js');
 const R = L.checker('kokybe-vaikscioti');
-const QUICK_TPL = ['jaukus-80', 'dviaukstis-180', 'klasika-mansarda', 'su-rusiu', 'miesto-3', 'inf-ma-0r-1m-02', 'su-garazu-180', 'seimos-100'];
+const QUICK_TPL = ['jaukus-80', 'dviaukstis-180', 'klasika-mansarda', 'su-rusiu', 'miesto-3', 'g-15-0-1-2', 'su-garazu-180', 'seimos-100'];
 const ONLY_STAIRS = process.env.KOKYBE_LAIPTAI === '1';
 if (L.GREITAI) QUICK_TPL.splice(3);
 
@@ -144,7 +144,7 @@ const VIS = () => {
   R.chk(!agg.route.length, `(5) „spustelėk ir eik“ į gretimą kambarį: nepavyko ${agg.routeB}/${agg.routeN} (${(agg.routeB / Math.max(1, agg.routeN) * 100).toFixed(1)} %), ${agg.route.length} šablonuose`, 'P', agg.route.slice(0, 4).join(' | '));
 
   // (4) laiptai: kiekvienas tipas
-  const STAIRS = [['stairs-straight', 'dviaukstis-180'], ['stairs-l', 'dviaukstis-180'], ['stairs-u', 'miesto-3'], ['stairs-spiral', 'inf-ma-0r-1m-02'], ['stairs-straight', 'su-rusiu']];
+  const STAIRS = [['stairs-straight', 'dviaukstis-180'], ['stairs-l', 'dviaukstis-180'], ['stairs-u', 'miesto-3'], ['stairs-spiral', 'g-15-0-1-2'], ['stairs-straight', 'su-rusiu']];
   for (const [cat, tpl] of STAIRS) {
     A.log.ctx = cat + '@' + tpl; const e0 = A.log.err.length;
     await L.openTpl(A.pg, tpl);
