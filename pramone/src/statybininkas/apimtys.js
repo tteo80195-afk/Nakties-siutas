@@ -1,7 +1,7 @@
 // Bendri modelio matmenys: aukštai, plotai, fasadai, stogas, zonos pagal kategorijas. Vienas skaičiavimas – naudoja visi kiti moduliai.
 import { laikantis } from './vaidmuo.js'; import { plotas, perimetras, plotasSuSkylem, ribos, viduje, centras } from './geom.js';
 import { kategorija, KATEGORIJOS } from './paskirtys.js';
-import { raktas } from './matas.js';
+import { raktas } from './matas.js'; import { langaiKraste } from './fasadas.js';
 
 export const FASADU_TIPAI = [
   // [atpažinimas, kodas, pavadinimas, stiklo dalis, U W/(m²K) aklinos dalies, U stiklo]
@@ -53,7 +53,8 @@ export function apimtys(m) {
     for (let i = 0; i < k.length; i++) if (f.krastas == null || f.krastas === 'visi' || (Array.isArray(f.krastas) && f.krastas.includes(i))) priskirta.set(o.id + '|' + i, [f, o, i]);
   }
   const fMap = new Map();
-  for (const [f, o, i] of priskirta.values()) { const k = o.a.kontura, a = k[i], b = k[(i + 1) % k.length], s = Math.hypot(b[0] - a[0], b[1] - a[1]) * o.h; const q = fMap.get(f) || { f, ...fasadoTipas(f), S: 0 }; q.S += s; fMap.set(f, q); }
+  for (const [f, o, i] of priskirta.values()) { const k = o.a.kontura, a = k[i], b = k[(i + 1) % k.length], s = Math.hypot(b[0] - a[0], b[1] - a[1]) * o.h; const q = fMap.get(f) || { f, ...fasadoTipas(f), S: 0, langai: 0, auk: new Set() }; q.S += s; q.auk.add(o.a); const g = ['FAS-LAM', 'FAS-TUR'].includes(q.kodas) || !(s > 0.05) ? 0 : langaiKraste(f, { ilgis: s / o.h, h: o.h, i }); if (g == null) q.langai = null; else if (q.langai != null) q.langai += g; fMap.set(f, q); }
+  for (const q of fMap.values()) if (q.langai != null && q.S > 0 && !['FAS-LAM', 'FAS-TUR'].includes(q.kodas)) { q.stiklas = Math.min(1, q.langai / q.S); q.prielaidaStiklui = false; q.isGeometrijos = true; }
   fas.push(...fMap.values());
   const visasFas = A.filter((o) => o.nr >= 0).reduce((s, o) => s + o.P * o.h, 0), aprasytas = fas.reduce((s, f) => s + f.S, 0);
   // Stogas: viršutinio aukšto kontūras ir pakopos (kiek aukštas išsikiša iš po viršutinio) + nuolydis
