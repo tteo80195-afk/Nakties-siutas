@@ -86,10 +86,10 @@ export function parinkLiftus(ruozai, { maksGrupeje = 8 } = {}) {
  * Laiptinė aukštui h: dviejų (arba 4, 6 …) maršų, aikštelės ne siauresnės už maršą.
  * Pakopa ≤ maxPakopa, gylis 0,28 m; 2h+g ≈ 0,60–0,65.
  */
-export function laiptine(h, { plotis = 1.2, maxPakopa = 0.17, gylis = 0.28, tarpas = 0.2 } = {}) {
+export function laiptine(h, { plotis = 1.2, maxPakopa = 0.17, gylis = 0.28, tarpas = 0.2, minAikstele = 1.2 } = {}) {
   const poros = Math.max(1, Math.ceil(h / 4.6 - 1e-9));          // po du maršus kas ≤ 4,6 m (laisvas aukštis ≥ 2,1 m)
   let n = Math.ceil(h / maxPakopa - 1e-9); const marsai = poros * 2; n = Math.ceil(n / marsai) * marsai;
-  const marse = n / marsai, ilgisMarso = (marse - 1) * gylis, aikstele = Math.max(plotis, 1.2);
+  const marse = n / marsai, ilgisMarso = (marse - 1) * gylis, aikstele = Math.max(plotis, minAikstele);
   return { h: apv(h, 3), marsai, pakopu: n, pakopa: h / n, gylis, marse, plotis, tarpas, aikstele, ilgisMarso: apv(ilgisMarso, 3),
     dydis: [apv(plotis * 2 + tarpas, 3), apv(ilgisMarso + aikstele * 2, 3)], zingsnis: apv(2 * (h / n) + gylis, 3) };
 }
@@ -107,5 +107,9 @@ export function evakuacijosLaikas({ zmones, laiptines, plotis, aukstis }) {
   return apv(Math.max(zmones / srautas, (aukstis / 0.27)) / 60 + 2, 0);
 }
 
-/** Lifto poreikis gyvenamajame name. */
-export const liftoReikia = (aukstai) => aukstai >= 5;
+/** Liftas naujame daugiabutyje: privalomas virš 4 aukštų – STR 2.02.01:2004 200 p. (galioja iki 2026-12-31; data/zinios/liftai.json). */
+export const liftoReikia = (aukstai) => aukstai > 4;
+/** Daugiabučio laiptinės liftai pagal aukštų skaičių ir aukšto plotą – STR 2.02.01:2004 202 p. 12 lentelė. riba – didžiausias laiptinės aukšto plotas, m². */
+export function daugiabucioLiftai(aukstai) { return aukstai >= 10 ? { liftu: 2, riba: 500 } : aukstai === 9 ? { liftu: 1, riba: 400 } : aukstai >= 5 ? { liftu: 1, riba: 550 } : { liftu: 1, riba: 800 }; }
+/** Daugiabučio laiptinė: aikštelės 1,5 m, pakopa ≤ 0,18 m – STR 2.02.01:2004 198 p. 11 lentelė. */
+export const namoLaiptine = (h, plotis = 1.2) => laiptine(h, { plotis, minAikstele: 1.5, maxPakopa: 0.18 });
