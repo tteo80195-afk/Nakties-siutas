@@ -822,10 +822,15 @@
       if (best) return best;
       if (level === 0 && wd) {
         const inside = wd.loops.some((lp) => G.inPoly([x, y], lp)) || wd.rooms.some((r) => G.inPoly([x, y], r.pts));
+        // e1228: durų angoje (sienos storyje) – namo grindys, ne žemė: šlaite su išėjimu iš rūsio žemė po namu nuleista iki −3,2 m, ir figūra ant slenksčio
+        // įkrisdavo į duobę; prieš duris – laipteliai (≤ 90 cm), jei iki žemės ≥ 55 cm (kitaip slenkstis neperžengiamas)
+        let sill = null;
+        if (!inside) for (const h of wd.heads || []) { const d = G.proj(h.a, h.b, [x, y]).d - h.r; if (d < 1) return { y: z, level }; if (d < 90 && (sill == null || d < sill)) sill = d; }
         if (!inside) {
-          const z = p.rooms.find((r) => r.level === 0 && N.isOutdoor(r) && G.inPoly([x, y], r.pts));
-          if (z && (z.type === 'terrace')) return { y: M(terraceTopCm(p, z)), level };
-          return { y: GY(p, x, y), level };
+          const zr = p.rooms.find((r) => r.level === 0 && N.isOutdoor(r) && G.inPoly([x, y], r.pts));
+          if (zr && (zr.type === 'terrace')) return { y: M(terraceTopCm(p, zr)), level };
+          const gy = GY(p, x, y);
+          return { y: sill != null && z - gy >= 0.55 && z - gy < 1.5 ? z - (z - gy) * (sill / 90) : gy, level };
         }
       }
       if (N.Arch && N.Arch.floorAtCm) { const fo = N.Arch.floorAtCm(p, level, x, y); if (fo) return { y: z + M(fo), level }; } // pusės aukšto lygiai ir pakopos (p-architektura.js)
