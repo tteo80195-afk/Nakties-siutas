@@ -102,3 +102,18 @@ Patikrinta visose 44 specifikacijose: pataisos paliečia tik šias 3 angas, tod�
 
 **Dabar žemiau lieka 24 namai, reikia 25 paspaudimų** (23 po 1, 33 namui 2); 28 namas iš sąrašo išimtas. Arkos matomumo 3D zondas netikrina (kaip ir kitų angų be varčios) – nepatikrinta.
 
+## 21 namas, nepriklausomas patikrinimas 21:52 UTC (`3c80` = `40021f15`, naujas = `aa268323`, tas pats matuoklis, kiekvienas paspaudimas užrašytas)
+
+| | `3c80` | `aa268323` |
+|---|---|---|
+| Geri / blogi / % | 145 / 4 / 97,3 | 140 / 4 / 97,2 |
+| Blogi 4 | `laiptai stairs-straight` (nuokrypis 64 cm) | tas pats žingsnis (52 cm) |
+| Žingsnis „perdanga 25 cm“ | 6 = 4 × „Nutolinti“ + įrankis + laukas | 2 |
+| Žingsnis „Seklyčia“ | 4 = 3 + 1 plano ir 3D sukeitimas | 3 |
+
+- 5 dingę „geri“ paspaudimai – vien vaizdo valdymas: `3c80` naują projektą atidaro su 399×384 px plano langeliu, naujoji – su 1024×918. Namo jie nekuria.
+- Nieko nepraleista: baigti abiejų versijų projektai sutampa (kambariai 9, angos 20, laiptai, aukštai, stogas, sklypas); skiriasi tik vidiniai id ir laiko žymos.
+- **Neskaičiuojant šių 5 paspaudimų: 140 / 4 ir 140 / 4 – 97,2 % abiejose.**
+- Tas pats raštas (perdanga −4, pirmas kambarys −1) visuose 9 namuose, kurių `3c80` žingsniai išsaugoti (02, 14, 21, 28, 36, 41–44). Ankstesnis mano paaiškinimas „perdanga jau numatyta“ buvo neteisingas: tie 4 paspaudimai – „Nutolinti“, matuoklio priskirti kitam žingsniui. Kitų namų atskirai netikrinau.
+- Matuoklio nekeičiau: ar vaizdo paspaudimus skaičiuoti „gerais“, sprendžia savininkas.
+

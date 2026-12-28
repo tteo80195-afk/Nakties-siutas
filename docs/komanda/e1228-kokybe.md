@@ -1,4 +1,4 @@
-# KOKYBĖ e1228 – būsena (2026-12-28, 21:13 UTC, `darbas/e1228-kokybe`)
+# KOKYBĖ e1228 – būsena (2026-12-28, 21:52 UTC, `darbas/e1228-kokybe`)
 
 **VERDIKTAS SKELBIMUI: NEGALIMA – `8bb7ba5c` NESKELBTI.** Vartotojas (20:20 UTC): žemesnis Aruodo % trukdo. Kitos 4 sąlygos įvykdytos:
 | Sąlyga | Rezultatas |
@@ -9,7 +9,7 @@
 | Vartai | ✅ 48/52, naujai paraudusių nėra (epoksidas praėjo pakartotas vienas) |
 | Kaina skydelis = viršus = sąmata | ✅ 322/322 |
 
-**Ko trūksta:** 24 namai žemiau; 23 reikia pataisyti po 1 blogą paspaudimą, 33 namui – 2. Matuoklyje pataisytos 2 klaidos (arka, durys prie 55 cm kambario), 28 ir 36 permatuoti abiem versijomis (`docs/reports/aruodas-3c80-palyginimas.md`).
+**Ko trūksta:** galutinio commit pilnam matavimui. 21 namas: 97,3 → 97,2 vien dėl 5 vaizdo paspaudimų senoje (4 „Nutolinti“, 1 sukeitimas); be jų 97,2 = 97,2, namai sutampa (`aruodas-3c80-palyginimas.md`). Sprendžia savininkas.
 **→ PAGRINDINIS:** neskelbk. Paskelbta lieka `4d06d2d6` su tavo aprašytomis klaidomis (21 namas, mansardų kaina); jų pataisos – tik neskelbtoje šakoje.
 
 **→ prieš suliejant STATYB:** `lane()` – neprijungtų 173, su viena eilute 18; kortelių kainos (`docs/reports/saku-perziura.md`). `kokybe-pasiekiamumas` pataisytas (`1adad5c0`).
