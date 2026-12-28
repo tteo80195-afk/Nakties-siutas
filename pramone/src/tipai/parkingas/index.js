@@ -1,6 +1,7 @@
 // Parkingas: antžeminis, požeminis, mišrus; tiesi, sraigtinė ar pusaukščių rampa. Logika be 3D.
 // Koordinatės – docs/SANDARA.md v1.1. Gatvė – +y pusėje (P), juostos eina x kryptimi.
 import { Statyklis, staciakampis, plotas, viduje, pagalAprasa, apv } from '../hangaras/statyklis.js';
+import { centras } from '../../branduolys/geom.js';
 import { profilis, parinkSija } from '../../bendra/santvaros.js';
 import { tiesiosIlgis, reikiamasPravaziavimas, RIBOS } from '../../bendra/rampos.js';
 import { MASINOS, AUTO_SPALVOS, AUTO_RUSYS, maisa } from '../../bendra/masinos.js';
@@ -316,12 +317,16 @@ function vidus(C) {
   const { K, S, plk, J, B, p, X, Y } = C; let nr = 0;
   const medzV = { iprasta: 'dazai-kelio', plati: 'dazai-kelio', neigaliuju: 'dazai-melyni-kelio', seimos: 'dazai-rozine', ev: 'dazai-zali-kelio' };
   for (const q of plk) {
+    const an = C.rampR ? [staciakampis(C.rampR.x0, C.rampR.y0, C.rampR.x1, C.rampR.y1)] : []; let kont = C.kontura(q); for (const b of C.branduoliai) if (b.plk.includes(q)) { const k = iskirpk(kont, b.r); if (k === kont) an.push(staciakampis(b.r.x0, b.r.y0, b.r.x1, b.r.y1)); else kont = k; }
+    C.zonos.push({ id: `${q.id}-parkingas`, aukstas: q.id, paskirtis: 'parkingas', pav: `Stovėjimo aikštelė, ${q.vietos.length} viet.`, kontura: suSkylemis(kont, an).map((t) => t.map((v) => apv(v))), ...(q.atviras ? { lauke: true } : {}), atvira: true, z: apv(q.z - 0.02) }); // paviršius – betono danga su žymėjimu, ne zonos spalva
+    // ties „Viduje“ kameros vieta mašinų nestatome (kamera – 72 % kelio nuo centro iki tolimiausio kampo)
+    const kz = C.zonos[C.zonos.length - 1].kontura, kc = centras(kz), kt = kz.reduce((a, b) => (Math.hypot(b[0] - kc[0], b[1] - kc[1]) > Math.hypot(a[0] - kc[0], a[1] - kc[1]) ? b : a)), kam3 = [kc[0] + (kt[0] - kc[0]) * 0.72, kc[1] + (kt[1] - kc[1]) * 0.72];
     for (const v of q.vietos) {
       const i = nr++, kam = v.kr > 0 ? 0 : 180, g = -v.kr;   // g – link vietos galo
       K.d('vieta', 'iranga', [v.x, v.y, q.z + 0.004], [v.w, v.L, 0.008], { aukstas: q.id, kampas: kam, medz: medzV[v.tipas], modelis: 'stovejimo-vieta', meta: { tipas: v.tipas } });
       const galas = v.y + g * v.L / 2; if (v.ikrova) K.d('iranga', 'iranga', [v.x + v.w / 2 - 0.22, galas - g * 0.22, q.z], [0.28, 0.24, 1.35], { aukstas: q.id, kampas: kam, medz: 'irenginys-baltas', modelis: 'ikroviklis', meta: { pav: 'Įkrovimo stotelė 11–22 kW' } });
       if (v.tipas === 'neigaliuju') K.d('zenklas', 'iranga', [v.x, galas - g * 0.12, q.z], [0.5, 0.08, 1.9], { aukstas: q.id, kampas: kam, medz: 'zenklas-melynas', modelis: 'zenklas-neigaliuju', meta: { pav: 'Vieta žmonėms su negalia' } });
-      if (maisa(i, 5) * 100 < p.uzimtumas * (v.tipas === 'neigaliuju' ? 0.5 : 1)) { const rs = AUTO_RUSYS[Math.floor(maisa(i, 7) * AUTO_RUSYS.length)], d = MASINOS[rs].d, atb = maisa(i, 11) < 0.2, xn = v.tipas === 'neigaliuju' ? 0.6 * (v.kr > 0 ? -1 : 1) : 0; K.d('automobilis', 'iranga', [v.x + xn + (maisa(i, 13) - 0.5) * 0.16, v.y + g * (v.L - d[0]) / 2 * 0.55, q.z + 0.005], d, { aukstas: q.id, kampas: (g > 0 ? 90 : -90) + (atb ? 180 : 0), medz: AUTO_SPALVOS[Math.floor(maisa(i, 17) * AUTO_SPALVOS.length)], modelis: rs }); }
+      if (Math.hypot(v.x - kam3[0], v.y - kam3[1]) > 5 && maisa(i, 5) * 100 < p.uzimtumas * (v.tipas === 'neigaliuju' ? 0.5 : 1)) { const rs = AUTO_RUSYS[Math.floor(maisa(i, 7) * AUTO_RUSYS.length)], d = MASINOS[rs].d, atb = maisa(i, 11) < 0.2, xn = v.tipas === 'neigaliuju' ? 0.6 * (v.kr > 0 ? -1 : 1) : 0; K.d('automobilis', 'iranga', [v.x + xn + (maisa(i, 13) - 0.5) * 0.16, v.y + g * (v.L - d[0]) / 2 * 0.55, q.z + 0.005], d, { aukstas: q.id, kampas: (g > 0 ? 90 : -90) + (atb ? 180 : 0), medz: AUTO_SPALVOS[Math.floor(maisa(i, 17) * AUTO_SPALVOS.length)], modelis: rs }); }
     }
     // juostos: rodyklės ir šviestuvai
     const juo = J.filter((j) => !C.split || (j.m < C.nA) === (q.puse === 'A')), auk = q.atviras ? 0 : q.h - C.pr.viso;
@@ -337,9 +342,6 @@ function vidus(C) {
     // vėdinimas ir dūmų šalinimas
     const uzdaras = q.nr < 0 || (p.fasadas === 'uzdaras' && !q.atviras);
     if (uzdaras) { const jj = juo; for (const j of jj) { const xa = -X + 8, xb = (C.yra(j.m, C.G + 1) ? X : C.Z[C.gc + 1][1]) - 8, n = Math.max(1, Math.round((xb - xa) / 26)); for (let i = 0; i < n; i++) K.d('iranga', 'inzinerija', [xa + (xb - xa) * (i + 0.5) / n, (j.y0 + j.y1) / 2, q.z + auk - 0.42], [2.2, 0.42, 0.42], { aukstas: q.id, kampas: j.m % 2 ? 180 : 0, medz: 'plienas-cinkuotas', modelis: 'srautinis-ventiliatorius', kabo: true, meta: { pav: 'Srautinis ventiliatorius (vėdinimas ir dūmų šalinimas)' } }); } C.dumai = { rusis: 'mechaninis', ventiliatoriai: ((C.dumai?.ventiliatoriai || 0) + jj.length) }; for (const j of jj) for (const s of [-1, 1]) K.d('vamzdis', 'inzinerija', [(-X + (C.yra(j.m, C.G + 1) ? X : C.Z[C.gc + 1][1])) / 2, (j.y0 + j.y1) / 2 + s * (C.a / 2 + 1.2), q.z + auk - 0.1], [(C.yra(j.m, C.G + 1) ? X : C.Z[C.gc + 1][1]) + X - 2, 0.08, 0.08], { aukstas: q.id, medz: 'dazai-raudoni', kabo: true, meta: { pav: 'Sprinklerių magistralė' } }); }
-    // zona
-    const an = C.rampR ? [staciakampis(C.rampR.x0, C.rampR.y0, C.rampR.x1, C.rampR.y1)] : []; let kont = C.kontura(q); for (const b of C.branduoliai) if (b.plk.includes(q)) { const k = iskirpk(kont, b.r); if (k === kont) an.push(staciakampis(b.r.x0, b.r.y0, b.r.x1, b.r.y1)); else kont = k; }
-    C.zonos.push({ id: `${q.id}-parkingas`, aukstas: q.id, paskirtis: 'parkingas', pav: `Stovėjimo aikštelė, ${q.vietos.length} viet.`, kontura: suSkylemis(kont, an).map((t) => t.map((v) => apv(v))), ...(q.atviras ? { lauke: true } : {}), atvira: true });
   }
   C.dumai ||= { rusis: 'natūralus', angos: true }; void S; void Y; void B;
 }
