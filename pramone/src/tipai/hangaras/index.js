@@ -323,7 +323,7 @@ function rysiaiIrFachverkas(C, id0) {
     v = v.filter((x) => w.angos.every((o) => { const [u0, u1] = r === 'P' ? [o.u0, o.u1] : [-o.u1, -o.u0]; return o.rusis !== 'durys' || x < u0 - 0.12 || x > u1 + 0.12; }));
     if (arka) v = v.filter((x) => Math.abs(x) < X - 1 && stogoZ(x) > 1.5);
     v = [...new Set(v.map((x) => apv(x)))].sort((x, y) => x - y); C.statramsciai[r] = v;
-    (C.statramsciai ||= []).push(...v.map((x) => [x, z * yF]));
+    (C.statrVietos ||= []).push(...v.map((x) => [x, z * yF]));
     for (const x of v) S.strypas('kolona', fach.profilis, [x, z * yF, g], [x, z * yF, g + stogoZ(x) - 0.12], { kampas: 90, prie: 'zeme', meta: { dalis: 'galinės sienos statramstis', eta: fach.eta } });
     for (const [a1, b1, zv] of ang) if (b1 - a1 > 1) {        // sąrama virš vartų
       const plati = b1 - a1 > 12;
@@ -453,7 +453,7 @@ function pamataiGrindys(C) {
     S.deze('pamatas', 'konstrukcija', [x, ys[0], -1.0], [0.8, 0.6, 1.0 + g - 0.01], { ...kart, meta: { dalis: 'pamato kolona' } });
   });
   // galinių sienų statramsčių padai (kur jų nedengia rėmo padas)
-  const pd = (C.statramsciai || []).filter(([x, y]) => !C.pamatai.some((q) => Math.abs(q.x - x) < q.b / 2 + 0.6 && Math.min(Math.abs(ys[0] - y), Math.abs(ys[ys.length - 1] - y)) < q.a / 2 + 0.6));
+  const pd = (C.statrVietos || []).filter(([x, y]) => !C.pamatai.some((q) => Math.abs(q.x - x) < q.b / 2 + 0.6 && Math.min(Math.abs(ys[0] - y), Math.abs(ys[ys.length - 1] - y)) < q.a / 2 + 0.6));
   if (pd.length) for (const [d, z0, h, dalis] of [[1.2, -1.5, 0.5, 'statramsčio padas'], [0.6, -1.0, 1.0 + g - 0.01, 'statramsčio pamato kolona']]) S.deze('pamatas', 'konstrukcija', [pd[0][0], pd[0][1], z0], [d, d, h], { kartoti: kartok(pd), medz: 'gelzbetonis-C30', prie: 'zeme', meta: { dalis } });
   for (const w of Object.values(C.sn)) { const l = w.ilgis + (w.r === 'P' || w.r === 'S' ? 2 * ts : 0); S.deze('pamatas', 'konstrukcija', w.t(0, ts / 2, -1.2), [l, 0.3, 0.9], { kampas: w.kampas, medz: 'gelzbetonis-C30', prie: 'zeme', meta: { dalis: 'rostverkas' } }); }
   const kx = arka ? X : X + dX, k = staciakampis(-kx, -Y - dG, kx, Y + dG);

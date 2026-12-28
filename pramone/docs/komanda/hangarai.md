@@ -1,4 +1,4 @@
-# HANGARAI – būsena (12:05 UTC)
+# HANGARAI – būsena (11:46 UTC)
 
 **Padaryta**
 - `bendra/santvaros.js` – rėmų, santvarų ir arkų skaičiuoklė (plokščias rėmas, EN profiliai, STR sniegas/vėjas); `bendra/rampos.js`, `bendra/masinos.js` – 12 testų iš 12.
