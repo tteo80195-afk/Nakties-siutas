@@ -918,7 +918,8 @@
         const mainTopZ = li === top && mainPitched && main && main.faces && main.faces.length ? Math.max(...main.faces.flatMap((f) => f.pts.map((q) => q[2]))) : null, drop = Math.max(0, +R2.ridgeDrop || 0);
         for (let it = 0; it < (t2 === 'mansard' ? 0 : 3); it++) {
           const z0 = zTop(res); let want = z0 - (it === 0 ? drop : 0);
-          if (mainTopZ != null) want = Math.min(want, mainTopZ - 25);
+          // Aruodo 19: piramidė (bokštelis, aštuonkampis) gali iškilti virš pagrindinio stogo – vartotojo nuolydis nelėkštinamas
+          if (mainTopZ != null && R2.type !== 'pyramid') want = Math.min(want, mainTopZ - 25);
           if (!(want < z0 - 1.5 && want > rec.yb + 20)) break;
           pc = Math.max(5, Math.atan(Math.tan(pc * DEG) * (want - rec.yb) / (z0 - rec.yb)) / DEG);
           res = build(pc);
