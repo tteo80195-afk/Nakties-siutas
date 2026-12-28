@@ -1,7 +1,7 @@
 {
  "head": "b5cba5ba",
- "base": "17907a2",
- "at": "2026-12-28T08:59:51.075Z",
+ "base": "b5cba5b",
+ "at": "2026-12-28T10:30:28.648Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -30,10 +30,9 @@
   },
   "6": {
    "s": "raudona",
-   "why": "(b) normų klaidos / įspėjimai: 3 iš 16 šablonų · (d) baldai neišlenda per sienas: pažeista 2 iš 16",
+   "why": "(e) baldai neišlenda per stogą: pažeista 1 iš 16",
    "keys": [
-    "(b) normų klaidos / įspėjimai: # iš # šablonų",
-    "(d) baldai neišlenda per sienas: pažeista # iš #"
+    "(e) baldai neišlenda per stogą: pažeista # iš #"
    ]
   },
   "7": {
@@ -49,19 +48,14 @@
    "keys": []
   },
   "9": {
-   "s": "raudona",
-   "why": "(4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn",
-   "keys": [
-    "(#) stairs-spiral (inf-ma-#r-#m-# #→#): užlipama aukštyn",
-    "(#) stairs-spiral (inf-ma-#r-#m-# #→#): nulipama žemyn"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "10": {
-   "s": "raudona",
-   "why": "(g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (79207 trikampių)",
-   "keys": [
-    "(g) z-fighting: sutampančios plokštumos # iš # šablonų (# trikampių)"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "12": {
    "s": "žalia",
@@ -79,15 +73,13 @@
    "keys": []
   },
   "18": {
-   "s": "raudona",
-   "why": "(K3) kameros šuolių > 50 cm per kadrą: 1 / 3891",
-   "keys": [
-    "(K#) kameros šuolių > # cm per kadrą: # / #"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "19": {
    "s": "raudona",
-   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 9/25",
+   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 23/25",
    "keys": [
     "(D#) E atidaro tas duris# į kurias žiūrima: #/#"
    ]
@@ -114,7 +106,7 @@
   },
   "24": {
    "s": "raudona",
-   "why": "(1) rodoma 311 iš 323, paslėpta 12 · (2) derinių su < 5 šablonų: 19 iš 36",
+   "why": "(1) rodoma 322 iš 323, paslėpta 1 · (2) derinių su < 5 šablonų: 19 iš 36",
    "keys": [
     "(#) rodoma # iš # paslėpta #",
     "(#) derinių su < # šablonų: # iš #"
@@ -156,9 +148,11 @@
    "keys": []
   },
   "5a": {
-   "s": "žalia",
-   "why": "",
-   "keys": []
+   "s": "raudona",
+   "why": "(1) planas: 14 kambarių nepasiekiami ir be baldų",
+   "keys": [
+    "(#) planas: # kambarių nepasiekiami ir be baldų"
+   ]
   },
   "7a": {
    "s": "žalia",
@@ -167,9 +161,8 @@
   },
   "10a": {
    "s": "raudona",
-   "why": "(1) kolonos nestovi ant baldų / per stalą: 14 iš 136 · (2) kolonos ne durų angoje: 14 iš 136",
+   "why": "(2) kolonos ne durų angoje: 1 iš 158",
    "keys": [
-    "(#) kolonos nestovi ant baldų / per stalą: # iš #",
     "(#) kolonos ne durų angoje: # iš #"
    ]
   },
@@ -215,7 +208,7 @@
   },
   "PL": {
    "s": "raudona",
-   "why": "(F1) sąmatoje kiekviena patalpa su grindų, sienų (su paruošimu) ir lubų apdaila: trūksta 2 iš 102 patalpų · (F7) plytelių medžiagos: plytelių piešinys, dydis 3D kaip pavadinime ±5 %, siūlė 1,5–3 mm: netinka 39 iš 351 · (F8) įkainoti matomi gaminiai (PV, difuzoriai, rozetės, jungikliai, alsuokliai) m",
+   "why": "(F1) sąmatoje kiekviena patalpa su grindų, sienų (su paruošimu) ir lubų apdaila: trūksta 2 iš 102 patalpų · (F7) plytelių medžiagos: plytelių piešinys, dydis 3D kaip pavadinime ±5 %, siūlė 1,5–3 mm: netinka 12 iš 351 · (F8) įkainoti matomi gaminiai (PV, difuzoriai, rozetės, jungikliai, alsuokliai) m",
    "keys": [
     "(F#) sąmatoje kiekviena patalpa su grindų# sienų (su paruošimu) ir lubų apdaila: trūksta #",
     "(F#) plytelių medžiagos: plytelių piešinys# dydis #D kaip pavadinime ±# # siūlė #–# mm: ne",
@@ -229,18 +222,14 @@
    "keys": []
   },
   "KV": {
-   "s": "raudona",
-   "why": "(V) virtuvės viršutinės spintelės / gartraukis neuždengia lango: uždengia 26 (šablonų su spintelėmis 254)",
-   "keys": [
-    "(V) virtuvės viršutinės spintelės / gartraukis neuždengia lango: uždengia # (šablonų su sp"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "KS": {
-   "s": "raudona",
-   "why": "(S) niekas nekyšo virš stogo (fasado / sienų / angų tinklai, be kaminų, alsuoklių, PV): kyšo 2 (šablonų 12)",
-   "keys": [
-    "(S) niekas nekyšo virš stogo (fasado / sienų / angų tinklai# be kaminų# alsuoklių# PV): ky"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "KL": {
    "s": "žalia",
@@ -263,35 +252,15 @@
    "keys": []
   },
   "KVP": {
-   "s": "raudona",
-   "why": "rozetės ir jungikliai ne lango / durų angoje (14721)",
-   "keys": [
-    "rozetės ir jungikliai ne lango / durų angoje (#)"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "KAP": {
    "s": "raudona",
-   "why": "04-antra-sviesa: visi 15 kambariai naudojami · 07-sublokuotas: visi 11 kambariai naudojami · 11-T-erkeris-balkonas: visi 12 kambariai naudojami · 13-bokstelis-apvali: visi 11 kambariai naudojami · 15-barnhouse-antresole: visi 6 kambariai naudojami · 16-miesto-3a: visi 12 kambariai naudojami · 18-A-f",
+   "why": "31-mazos-patalpos: visi 12 kambariai naudojami",
    "keys": [
-    "#-antra-sviesa: visi # kambariai naudojami",
-    "#-sublokuotas: visi # kambariai naudojami",
-    "#-T-erkeris-balkonas: visi # kambariai naudojami",
-    "#-bokstelis-apvali: visi # kambariai naudojami",
-    "#-barnhouse-antresole: visi # kambariai naudojami",
-    "#-miesto-#a: visi # kambariai naudojami",
-    "#-A-formos: visi # kambariai naudojami",
-    "#-trobele-priestatai: visi # kambariai naudojami",
-    "#-kiemas-mansardos: visi # kambariai naudojami",
-    "#-laiptu-rusys: visi # kambariai naudojami",
-    "#-garazas-antresole: visi # kambariai naudojami",
-    "#-tvartas-rekonstruotas: visi # kambariai naudojami",
-    "#-du-turiai-#: visi # kambariai naudojami",
-    "#-dvarelis-portikas: visi # kambariai naudojami",
-    "#-mazos-patalpos: visi # kambariai naudojami",
-    "#-didziosios-erdves: visi # kambariai naudojami",
-    "#-sala-pravaziavimas-pirtis: visi # kambariai naudojami",
-    "#-ribos-ilgi-siauri-smailus: visi # kambariai naudojami",
-    "#-vila-bokstelis: visi # kambariai naudojami"
+    "#-mazos-patalpos: visi # kambariai naudojami"
    ]
   },
   "SV": {
@@ -300,16 +269,16 @@
    "keys": []
   },
   "S1-7": {
-   "s": "raudona",
-   "why": "S7 dokumentai su konstrukcijų ir inžinerijos lapais: iš dalies",
-   "keys": [
-    "S# dokumentai su konstrukcijų ir inžinerijos lapais: iš dalies"
-   ]
-  },
-  "k31": {
    "s": "žalia",
    "why": "",
    "keys": []
+  },
+  "k31": {
+   "s": "raudona",
+   "why": "(T) trikampis namas: stogas dengia visą kontūrą (8/9 stogo tipų)",
+   "keys": [
+    "(T) trikampis namas: stogas dengia visą kontūrą (#/# stogo tipų)"
+   ]
   },
   "g": {
    "s": "raudona",
