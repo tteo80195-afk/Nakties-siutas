@@ -12,3 +12,9 @@ test('liftų eilučių pastabose – sveiki liftai, kurių suma lygi kiekiui; ma
   for (const [t, id] of [['ateitis', 'dangaus-tiltai'], ['ateitis', 'vartai'], ['bokstas', 'miesto-biurai']]) { const S = skaiciuok(modelis(t, id)); for (const q of S.kiekiai.filter((x) => /^LIF-(KEL|GRE)/.test(x.kodas))) { const e = JSON.stringify(q), n = [...e.matchAll(/(\d+(?:,\d+)?) × [\d,]+ m\/s/g)].map((x) => x[1]); assert.ok(n.length, `${id} ${q.kodas}`); assert.ok(n.every((x) => !x.includes(',')), `${id}: ${n}`); assert.equal(n.reduce((a, b) => a + +b, 0), q.kiekis, `${id} ${q.kodas}`); } }
   const S = skaiciuok(modelis('parkingas', 'ikrovimo')); assert.ok(!S.kiekiai.some((q) => q.kodas === 'ELE-TRA')); assert.ok(S.inzinerija.sistemos.find((s) => s.id === 'elektra').eilutes.some((e) => e.kodas === 'prijungimas-0-4'));
 });
+test('sienų apdailos ne daugiau, negu modelyje yra sienų paviršių; šlapios patalpos nemažinamos', () => {
+  for (const [t, id] of [['ateitis', 'lasas'], ['ateitis', 'bustine'], ['ateitis', 'sluoksniai'], ['bokstas', 'lesis-prie-upes'], ['daugiabutis', 'l-namas']]) {
+    const m = modelis(t, id), S = skaiciuok(m), sie = kiek(S, /^SIE/), pav = m.elementai.filter((e) => ['siena', 'pertvara'].includes(e.rusis) && !/stikl/.test(e.medz)).reduce((s, e) => s + 2 * matuok(e).A, 0) + S.ap.fas.filter((x) => !/STI|DVI|LAM|TUR/.test(x.kodas)).reduce((s, x) => s + x.S, 0);
+    assert.ok(sie <= pav * 1.02, `${id}: apdaila ${sie.toFixed(0)}, sienų paviršiai ${pav.toFixed(0)}`); const san = S.ap.zKat.sanitarine; if (san) assert.ok(kiek(S, /^SIE-PLY/) >= san.sienos * 0.99, id);
+  }
+});
