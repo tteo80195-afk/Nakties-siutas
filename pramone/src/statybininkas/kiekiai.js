@@ -21,7 +21,7 @@ export function kiekiai(m, ap, inz) {
   };
   const pramone = ['sandelis', 'gamyba', 'hangaras'].reduce((x, k) => x + (ap.zKat[k]?.S || 0), 0) > ap.bendras * 0.4;
   const aukstas25 = ap.nVirs >= 25 ? 1 : 0, S = (kodas) => { let s = 0; for (const [k, q] of sar) if (k.startsWith(kodas + '|')) s += q.kiekis; return s; };
-  let uzpilas = false, perdS = 0, stogoPlokste = false, pertvS = 0, durysN = 0, langS = 0, laiptuN = 0, stulpKas = 0, plokstePam = false, dang = 0, zelyn = 0;
+  let uzpilas = false, perdS = 0, stogoPlokste = false, pertvS = 0, durysN = 0, langS = 0, laiptuN = 0, stulpKas = 0, plokstePam = false, dang = 0, aiksteles = false, zelyn = 0;
   const virsZ = ap.aukstai.length ? Math.max(...ap.aukstai.map((a) => a.z + a.h)) : 0, zemZ = ap.aukstai.length ? ap.aukstai[0].z : 0;
   const arm = (rus, V, id) => { const r = (ARMATURA[rus] || [100, 100])[aukstas25]; D('ARM', 'Armatūra B500B su rišimu', V * r / 1000, 't', 'norma', 'Σ(betono tūris × kg/m³): kolonos ' + ARMATURA.kolona[aukstas25] + ', sienos ' + ARMATURA.siena[aukstas25] + ', perdangos ' + ARMATURA.perdanga[aukstas25] + ', pamatai ' + ARMATURA.pamatas[aukstas25], [id], 'armatūros kiekis pagal kg/m³ rodiklį'); };
   const klo = (kod, pav, A, id) => D(kod, pav, A, 'm2', 'elementai', 'betonuojami šoniniai ir apatiniai paviršiai', [id]);
@@ -31,7 +31,7 @@ export function kiekiai(m, ap, inz) {
     const vd = vaidmuo(e); if (vd === 'praleisti') continue;
     if (vd === 'kiekis') { const k = e.meta.kiekis, bet = k.kodas === 'BET-GRI'; if (!kainynas[k.kodas]) { nep(e, { n: 1 }); continue; } D(k.kodas, bet ? 'Grindų plokštė ant grunto, betonas C30' : kainynas[k.kodas].pav, k.kiekis, k.vnt || kainynas[k.kodas].vnt, 'elementai', 'kiekis iš tipo modulio (plotas be angų)', [e.id], null, bet ? 'C30' : ''); if (bet) { arm('grindys', k.kiekis, e.id); perdS += matuok(e).A; } if (/^STO-/.test(k.kodas)) tipoStogas = true; if (/^FAS-(?!LAN)/.test(k.kodas)) tipoFas += k.kiekis; if (k.kodas === 'FAS-LAN' && e.rusis === 'langas' && !/stoglang/.test(raktas(e.meta.dalis))) langS += k.kiekis; continue; }
     if (vd === 'uzpilas') { D('ZEM-UZP', 'Užpylimas ir sutankintas pagrindas', matuok(e).V, 'm3', 'elementai', 'užpilo tūris', [e.id]); uzpilas = true; continue; }
-    if (vd === 'danga') { const A = matuok(e).A; D('APL-DAN', 'Kietosios dangos sklype', A, 'm2', 'elementai', 'aplinkos elementų plotas', [e.id]); dang += A; continue; }
+    if (vd === 'danga') { const A = matuok(e).A; if (/zol|vej/.test(raktas(e.medz))) { D('APL-VEJ', 'Veja ir želdiniai', A, 'm2', 'elementai', 'nupieštos vejos plotas', [e.id]); if (ap.nVirs > 0) dang += A; /* virš požeminio pastato žolė guli ant paties užstatymo */ continue; } if (e.rusis === 'danga' || e.rusis === 'rampa') aiksteles = true; D('APL-DAN', 'Kietosios dangos sklype', A, 'm2', 'elementai', 'aplinkos elementų plotas', [e.id]); dang += A; continue; }
     if (vd === 'stogas') { const a = stogoPlotas(e), s = raktas(e.medz), k = /zol|zal/.test(s) ? 'STO-ZAL' : /stikl|kupol/.test(s) ? 'STO-STI' : /skard|plokst/.test(s) ? 'STO-DAU' : 'STO-PLO', q = stog.get(k) || { A: 0, is: [], p: null }; q.A += a.A; q.is.push(e.id); q.p ||= a.prielaida; stog.set(k, q); continue; }
     if (vd === 'stogelis' || vd === 'vandens telkinys') { dek('n', vd === 'stogelis' ? 'įėjimo stogeliai' : 'dekoratyviniai vandens telkiniai', e.kartoti?.length || 1); continue; }
     if (vd === 'parapetas') { D('FAS-TUR', kainynas['FAS-TUR'].pav, matuok(e).A, 'm2', 'elementai', 'ilgis × aukštis', [e.id]); continue; }
@@ -122,7 +122,10 @@ export function kiekiai(m, ap, inz) {
   if (!durysN && !ap.aikstele) { const z = ap.zonos.filter((x) => !['parkingas', 'balkonas', 'sachta', 'atriumas', 'tuscia'].includes(x.k)), bt = inz.rodikliai.butai; if (bt) { D('DUR-BUT', 'Butų įėjimo durys', bt, 'vnt', 'zonos', 'butų skaičius', ap.zKat.butas?.is); D('DUR-VID', 'Vidaus durys', bt * 4, 'vnt', 'zonos', 'butai × 4', ap.zKat.butas?.is, '4 durys butui'); } const kt = z.filter((x) => x.k !== 'butas').length; D('DUR-VID', 'Vidaus durys', Math.ceil(kt * 1.5), 'vnt', 'zonos', 'zonos × 1,5', [], 'durų elementų nėra'); if (laipBr) D('DUR-GAI', 'Priešgaisrinės durys', laipBr * 2, 'vnt', 'branduoliai', 'laiptinės × aukštai × 2', [], 'durų elementų nėra'); D('DUR-LAU', 'Lauko ir įėjimo durys', Math.max(2, Math.round((ap.aukstai.find((a) => a.nr === 0)?.P || 40) / 40)), 'vnt', 'aukštai', 'pirmo aukšto perimetras / 40 m, ne mažiau 2', [], 'durų elementų nėra'); }
 
   // ----- Aplinka ir inžinerija -----
-  const lauk = Math.max(0, ap.sklypas - ap.uzstatymas - dang); if (ap.sklypas && lauk > 0) { D('APL-DAN', 'Kietosios dangos sklype', lauk * 0.45, 'm2', 'sklypas', '(sklypas − užstatymas) × 0,45', [], 'dangų dalis 45 %'); D('APL-VEJ', 'Veja ir želdiniai', lauk * 0.55, 'm2', 'sklypas', '(sklypas − užstatymas) × 0,55', [], 'želdinių dalis 55 %'); }
+  const lauk = Math.max(0, ap.sklypas - ap.uzstatymas - dang); if (ap.sklypas && lauk > 0) {
+    // tipas jau nupiešė privažiavimus ir aikšteles – likęs sklypas yra veja; kitaip kietos dangos dalis – prielaida, iš jos atimama tai, kas nupiešta
+    const kiet = aiksteles ? 0 : Math.max(0, (ap.sklypas - ap.uzstatymas) * 0.45 - dang), vej = lauk - kiet;
+    if (kiet > 0) D('APL-DAN', 'Kietosios dangos sklype', kiet, 'm2', 'sklypas', '(sklypas − užstatymas) × 0,45 − nupieštos dangos', [], 'dangų dalis 45 %'); if (vej > 0) D('APL-VEJ', 'Veja ir želdiniai', vej, 'm2', 'sklypas', 'sklypas − užstatymas − kietosios dangos', [], aiksteles ? null : 'želdinių dalis 55 %'); }
   for (const q of inz.kiekiai) D(q.kodas, q.pav, q.kiekis, q.vnt, q.saltinis, q.formule, q.is, q.prielaida ? 'projektinis rodiklis' : null);
   radiniai.push(...irangosPastabos(nepanaudota));
   const eil = [...sar.values()].map(({ isSet, saltSet, ...q }) => ({ ...q, kiekis: apv(q.kiekis, q.vnt), saltinis: [...saltSet].join(' + '), is: [...isSet] })).filter((q) => q.kiekis > 0);
