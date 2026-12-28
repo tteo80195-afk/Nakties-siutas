@@ -461,7 +461,9 @@
     }
     p.template = d.id;
     p.name = d.name;
-    return applyFix(N.normalize(p), d.fix);
+    const q = applyFix(N.normalize(p), d.fix);
+    q.items.forEach((it) => { if ((N.ITEMS[it.cat] || {}).stairs === 'spiral' && N.spiralRot) { const r = N.spiralRot(q, it); if (r !== (it.rot || 0)) { it.rot = r; q._rev = (q._rev || 0) + 1; } } }); // e1228 (BAIGTA 9): apačia ir viršus – į laisvas grindis
+    return q;
   }
 
   /* ---------- Baldai ---------- */

@@ -12446,6 +12446,7 @@ function isoMetal(color, o) {
         const cx = sp.x != null ? sp.x : sp.a && sp.a[0], cy = sp.y != null ? sp.y : sp.a && sp.a[1];
         if (isFinite(cx) && isFinite(cy)) boxes.push({ c: [cx, cy], u: [1, 0], hw: 9, hd: 9, id: sp.id, top: 9999 });
       }
+      for (const it of p.items) if ((it.level === li || it.level === li - 1) && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs === 'spiral') boxes.push({ c: [it.x, it.y], u: [1, 0], hw: 4, hd: 4, id: it.id, top: 9999 }); // sraigtinių laiptų stulpas – per jį nepereinama
       for (const it of p.items) {
         if (it.level !== li || !N.ITEMS[it.cat] || N.ITEMS[it.cat].stairs !== 'straight') continue;
         const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a);
@@ -13689,6 +13690,8 @@ function isoMetal(color, o) {
       else if (this._doorsMoved) this._shDirty = true; // judėjimas baigtas – šešėliai perpiešiami vieną kartą
       this._doorsMoved = moved;
     }
+    /** Durų varčios vidurys plane (cm) – kad „į kurias žiūrima“ būtų pagal varčią, ne vyrius. */
+    _doorMid(d) { if (!d.mid) { const c = new T.Box3().setFromObject(d.o).getCenter(new T.Vector3()); d.mid = [c.x * 100, c.z * 100]; } return d.mid; }
     doorToggle() {
       const ctx = this.ctx, w = this.walk;
       if (!ctx || !ctx._doors || this.mode !== 'walk') return false;
@@ -13696,7 +13699,7 @@ function isoMetal(color, o) {
       //   (vyrių taškas – ne varčios vidurys, todėl „artimiausios“ dažnai būdavo kitos durys)
       //   Sprintas A: tarp lygių – tos, į kurias žiūrima (varčios vidurio kryptis vs žvilgsnis; už nugaros – tik jei nieko priekyje)
       const rank = (d) => { const sec = d.o.userData.doorPivot && d.o.userData.doorPivot.secret; return sec && sec === this._nearSec ? 0 : 1; };
-      const mid = (d) => { if (!d.mid) { const bb = new T.Box3().setFromObject(d.o), c = bb.getCenter(new T.Vector3()); d.mid = [c.x * 100, c.z * 100]; } return d.mid; };
+      const mid = (d) => this._doorMid(d);
       const score = (d) => { const m = mid(d), dx = m[0] - w.x, dy = m[1] - w.y, L = Math.hypot(dx, dy) || 1, cos = (dx * Math.cos(w.yaw) + dy * Math.sin(w.yaw)) / L; return L + 220 * (1 - cos); };
       let best = null;
       for (const d of ctx._doors) { const dd = Math.hypot(mid(d)[0] - w.x, mid(d)[1] - w.y), rk = rank(d), sc = score(d); if (Math.abs(d.p.y - w.fy) < 1.5 && dd < 220 && (!best || rk < best.rk || (rk === best.rk && sc < best.sc))) best = { d, dd, rk, sc }; }
@@ -20596,6 +20599,15 @@ void main() {
     return b;
   };
 
+  /** Kiek tiesiai žiūrima į tašką plane (cm): kampo kosinusas (1 – tiesiai). */
+  P._ejAim = function (q) { const w = this.walk, dx = q[0] - w.x, dy = q[1] - w.y; return (dx * Math.cos(w.yaw) + dy * Math.sin(w.yaw)) / (Math.hypot(dx, dy) || 1); };
+  /** Tiesiausiai žiūrimos durys, kurias pasiekia E (varčios vidurys ≤ 220 cm, kaip doorToggle). */
+  P._ejDoorAim = function () {
+    const w = this.walk; let b = -1;
+    for (const d of (this.ctx && this.ctx._doors) || []) { if (Math.abs(d.p.y - w.fy) > 1.5) continue; const m = this._doorMid(d); if (Math.hypot(m[0] - w.x, m[1] - w.y) < 220) b = Math.max(b, this._ejAim(m)); }
+    return b;
+  };
+
   /* ---------- Veiksmai ---------- */
   /** Dabartinė sąveika (užuominai ir E): sėdint / atsirėmus – „atsistoti“. */
   P._ejCurrent = function () {
@@ -20603,7 +20615,7 @@ void main() {
     if (a) return { kind: 'stand', text: a.kind === 'sit' ? (a.swing ? 'nulipti nuo sūpynių' : a.hammock ? 'išlipti iš hamako' : a.car ? 'išlipti iš automobilio' : a.bed ? 'atsikelti iš lovos' : a.lie ? 'atsikelti' : a.tub ? 'išlipti iš kubilo' : 'atsistoti') : 'atsitraukti nuo turėklo' };
     const c = this._ejCand;
     if (!c) return null;
-    if (c.kind === 'lamp' && c.sw && c.d < 70) return c; // žiūrima į jungiklį (ir prie durų) – jungiklis
+    if (c.kind === 'lamp' && c.sw && c.d < 70 && this._ejAim([c.sw.x, c.sw.y]) >= this._ejDoorAim()) return c; // žiūrima į jungiklį labiau nei į duris šalia jo – jungiklis (BAIGTA 19: stovint tiesiai prieš duris E – durys)
     if (c.kind !== 'lamp' && this._ejDoorDist() < c.d) return null; // durys arčiau – E jas atidaro (P)
     if (c.kind === 'lamp' && this._ejDoorDist() < 230) return null; // P doorToggle siekia 220 cm – durims pirmenybė
     return c;

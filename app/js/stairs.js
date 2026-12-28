@@ -385,10 +385,40 @@
     // Aruodas (01 split-level: laiptai pro sienos angą tarp lygių): artimiausia laisva vieta toliau nei 1 m – laiptai paliekami ten, kur spustelėta
     // (su perspėjimu „kerta sieną“), o ne nunešami už kelių metrų
     if (best && Math.hypot(best.x - pt[0], best.y - pt[1]) > 100) best = { x: pt[0], y: pt[1], rot: rot0 != null ? rot0 : best.rot, bad: 1 };
+    if (best && !best.bad && !it.id && def.stairs === 'spiral') best = Object.assign({}, best, { rot: N.spiralRot(p, Object.assign({ w, d }, it, { x: best.x, y: best.y, level: li, rot: best.rot })) });
     const res = best ? { x: Math.round(best.x), y: Math.round(best.y), rot: Math.round(best.rot * 100) / 100, d, clash: best.bad > 0, room: room.id }
       : { x: Math.round(pt[0]), y: Math.round(pt[1]), rot: rot0 || 0, d, clash: true };
     MEMO = { k: mk, p, v: res };
     return Object.assign({}, res);
+  };
+  /** Sraigtiniai laiptai (BAIGTA 9): apačia ir viršus – konkrečiose apskritimo vietose (pradžia ir pradžia + 306°), o ne visame krašte. Tikrinama, ar abi
+      vietos laisvos (≥ 28 cm nuo sienų – ėjimo atstumas, ne balde) ir ar iš jų yra kur eiti (≥ 1 m² laisvų grindų, ne kišenė tarp laiptų ir sienos). */
+  const SPIRAL_TURN = Math.PI * 2 * 0.85;
+  function spiralEndFree(p, li, it, R, ang) {
+    const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts && r.pts.length >= 3);
+    if (!rooms.length) return true; // aukštas dar nenubraižytas
+    const walls = N.levelGeom(p, li).walls.filter((w) => w.kind !== 'fence'), furn = p.items.filter((o) => o !== it && o.id !== it.id && (o.level || 0) === li && N.ITEMS[o.cat] && !N.ITEMS[o.cat].stairs && !N.ITEMS[o.cat].ceiling && o.cat !== 'rug' && !(N.ITEMS[o.cat].z >= 60)).map((o) => { const d = N.itemDims(o); return G.itemPts(o, d.w + 36, d.d + 36); });
+    const ok = (x, y) => Math.hypot(x - it.x, y - it.y) > R + 5 && rooms.some((r) => G.inPoly([x, y], r.pts)) && !walls.some((w) => G.proj(w.a, w.b, [x, y]).d < (w.t || 12) / 2 + 28) && !furn.some((F) => G.inPoly([x, y], F));
+    const e = [it.x + Math.cos(ang) * (R + 8), it.y + Math.sin(ang) * (R + 8)], st = 15, Q = [[0, 0]], S = new Set(['0,0']);
+    if (!ok(e[0], e[1])) return false;
+    for (let i = 0; i < Q.length; i++) {
+      if ((i + 1) * st * st >= 1e4) return true;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = Q[i][0] + dx, b = Q[i][1] + dy, k = a + ',' + b; if (S.has(k)) continue; S.add(k); if (ok(e[0] + a * st, e[1] + b * st)) Q.push([a, b]); }
+    }
+    return false;
+  }
+  /** Ar sraigtiniais galima užlipti ir nulipti su posūkiu rot (°). */
+  N.spiralOk = (p, it, rot = it.rot || 0) => {
+    const dm = N.itemDims(it), R = Math.min(dm.w, dm.d) / 2, a = Math.PI / 2 + (rot * Math.PI) / 180, li = it.level || 0;
+    // pirmos dvi pakopos (≤ 25°) ir viršutinė aikštelė (paskutiniai 45°) – užtenka vienos laisvos vietos
+    const any = (l, b, degs) => degs.some((q) => spiralEndFree(p, l, it, R, b + (q * Math.PI) / 180));
+    return any(li, a, [0, 12, 25]) && (!N.getLevel(p, li + 1) || any(li + 1, a + SPIRAL_TURN, [0, -15, -30, -45]));
+  };
+  /** Posūkis, su kuriuo apačia ir viršus laisvi: esamas, jei tinka, kitaip artimiausias (kas 45°); netinka nė vienas – esamas. */
+  N.spiralRot = (p, it) => {
+    const r0 = it.rot || 0;
+    for (const k of [0, 45, -45, 90, -90, 135, -135, 180]) { const r = (((r0 + k) % 360) + 360) % 360; if (N.spiralOk(p, it, r)) return r; }
+    return r0;
   };
   /** Kritikas A6: tinkami laiptai iš aukšto li į li + 1 – patalpoje (holas, koridorius, svetainė…), be susikirtimų su sienomis ir baldais,
       po viršutinio aukšto patalpa (jei ji jau nubraižyta). Grąžina naują daiktą (dar neįdėtą) arba null. */

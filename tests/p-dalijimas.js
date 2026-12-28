@@ -37,5 +37,7 @@ const L = require('./kokybe/lib.js');
   R.chk(W.every((o) => o.form === 'L' && o.ext >= 45 && !o.err && !o.warn), '„Greitas namas“, L forma: sparnas kyšo ≥ 45 % namo gylio, be klaidų ir įspėjimų', 'P', JSON.stringify(W));
   const T = await pg.evaluate(() => { const p = N.normalize(N.TEMPLATES.find((x) => x.id === 'jaukus-80').build()); N.App.p = p; N.Apsaugos.remember(p); p.levels.push({ idx: 1, height: 270, slab: 30 }); N.sortLevels(p); N.App.setLevel(1); N.App.copyOutline(0, 1); p._rev = (p._rev || 0) + 1; const t = performance.now(), s = N.autoStair(p, 0); return { ms: Math.round(performance.now() - t), stairs: !!s, rooms: p.rooms.filter((r) => r.level === 1).length }; });
   R.chk(T.rooms > 0 && T.ms < 3000, `nukopijavus kontūrą laiptų vieta surandama per < 3 s (${T.ms} ms)`, 'P', JSON.stringify(T));
+  const Z = await pg.evaluate(() => N.TEMPLATES.concat(N.TplPlus.all()).filter((t) => !t.d || t.d.tiny || /spiral/.test(JSON.stringify(t.d))).map((t) => { const p = N.normalize(t.build()); return p.items.filter((i) => (N.ITEMS[i.cat] || {}).stairs === 'spiral').map((i) => ({ k: t.id, rot: i.rot || 0, ok: N.spiralOk(p, i) })); }).flat());
+  R.chk(Z.length > 0 && Z.every((z) => z.ok), 'šablonų sraigtinių laiptų apačia ir viršus – laisvose grindyse (BAIGTA 9)', 'P', JSON.stringify(Z));
   await A.close(); R.summary();
 })().catch((e) => { console.error(e); process.exit(1); });
