@@ -1,11 +1,12 @@
-# BRANDUOLYS – galutinė būsena 2026-12-28 16:21 UTC
+# BRANDUOLYS – galutinė būsena 2026-12-28 16:33 UTC
 - **Privatus artefaktas „Pramoniniai pastatai“:** https://claude.ai/artifact/5umDW7TYkfpuMRuS1vjqmJ – sukurtas 16:11, matomas tik savininkui, matomumas nekeistas. Kodas `7cadae76`; failo sha256 `76c6392b…` artefakte ir `dist/` sutampa.
 - **Patikra po įkėlimo** (tas pats failas claude.ai žiūryklės emuliatoriuje; prisijungęs prie paties puslapio nebuvau):
   - konsolės klaidų 0, 3D rodomas;
   - PDF, sąmatos ir kiekių CSV išsisaugo; projekto failui atsirado claude.ai patvirtinimo langas;
+  - telefono plotis 390 px („Iš lauko“, „Viduje“, „Dokumentai“): niekas neišlenda už krašto;
   - pradinis ekranas 0,7 s; paspaudus šabloną 3D langas po 0,8 s, pirmi 3D kadrai per ~5 s (be vaizdo plokštės).
-- **Testai, 7cadae76:** src 313 iš 313; suvestinė (prieš paskutinį suliejimą) – 48 šablonai, 0 klaidų, 0 su > 100 %; naršyklės ir tipų testai žali. Po paskutinių pataisų iš naujo leisti: artefaktas, patalpos, greitis, šablonai (pirtis, parkingas); kiti – 15:52–16:07 ant ankstesnių tos valandos commit'ų.
-  - Laiko testai dėl perkrovos krito, vieni praėjo: `kelias`, `greitis`, `sablonai-bokstas`, `sablonai-pirtis`, „80 aukštų ≤ 1,5 s“.
+- **Pilni testai ant vieno kodo `7cadae76`** (vėlesni commit'ai keičia tik šią būseną): `tests/` 33 failai iš 33 žali, src 313 iš 313, suvestinė – 48 šablonai, 0 klaidų, 0 su > 100 %. Baigta 16:32.
+  - Prieš tai laiko testai krito, kai vienu metu ėjo per daug procesų (`kelias`, `greitis`, `sablonai-bokstas`, `sablonai-pirtis`); atskirai praeina.
 - **Po užšaldymo – tik klaidos su testu:**
   - „Kaina: undefined“ prie baldų; pirčių darbinės pastabos klientui;
   - telefone antraštė lindo po Claude programėlės juosta;
