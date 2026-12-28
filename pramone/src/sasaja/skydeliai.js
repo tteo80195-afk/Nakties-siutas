@@ -1,7 +1,7 @@
 // Branduolio skydeliai: santrauka ir patikra. Visi skaičiai – tik iš D.
 import { h, sk } from './dom.js';
 import { paskirtiesPav } from './rusys.js';
-import { apimtys } from '../statybininkas/apimtys.js'; // aukštis ir tūris – tie patys kaip PDF
+import { apimtys, aukstuPav } from '../statybininkas/apimtys.js'; // aukštis ir tūris – tie patys kaip PDF
 import { sukimas, sankirtosPlotas } from '../branduolys/geom.js';
 
 export const isUtil = {
@@ -15,7 +15,7 @@ export function santrauka(el, k) {
   const visi = k.visi || [];
   if (visi.length > 1) { const ks = visi.every((x) => x.D.kaina) ? visi.reduce((q, x) => q + Math.round(x.D.kaina.suma / 1000) * 1000, 0) : null; el.append(h('h3', {}, `Visas projektas (${visi.length} pastatai)`), eil([...visi.map((x) => [x.pav, x.D.kaina ? F.eurT(x.D.kaina.suma) : F.m2(x.D.plotai.bendras)]), ['Bendras plotas', F.m2(visi.reduce((q, x) => q + x.D.plotai.bendras, 0))], ks != null && ['Iš viso su PVM', F.eurT(ks)]]), h('h3', {}, `Pasirinktas: ${k.pastatas.pav}`)); }
   if (D.kaina) el.append(h('h3', {}, 'Statybos kaina su PVM'), h('div', { class: 'did' }, F.eurT(D.kaina.suma)), h('div', { style: 'color:var(--tek2)' }, [D.kaina.uzM2 && `${F.eur(D.kaina.uzM2)}/m² su PVM`, D.trukme?.men && `statyba apie ${sk(D.trukme.men)} mėn.`].filter(Boolean).join(' · ')));
-  el.append(h('h3', {}, 'Pastatas'), eil([['Bendras plotas', F.m2(P.bendras)], P.naudingas > 0 && ['Patalpų plotas', F.m2(P.naudingas)], ['Užstatymas', F.m2(ap.nVirs ? Math.max(P.uzstatymas, ap.uzstatymas) : P.uzstatymas)], ['Tūris', F.m3(ap.turis)], H > 0 ? ['Aukštis', F.m(ap.virsus)] : ['Gylis', F.m(-Math.min(...m.aukstai.map((q) => q.z)))], ['Aukštai', po.length ? `${virs.length} + ${po.length} po žeme` : virs.length]]));
+  el.append(h('h3', {}, 'Pastatas'), eil([['Bendras plotas', F.m2(P.bendras)], P.naudingas > 0 && ['Patalpų plotas', F.m2(P.naudingas)], ['Užstatymas', F.m2(ap.nVirs ? Math.max(P.uzstatymas, ap.uzstatymas) : P.uzstatymas)], ['Tūris', F.m3(ap.turis)], H > 0 ? ['Aukštis', F.m(ap.virsus)] : ['Gylis', F.m(-Math.min(...m.aukstai.map((q) => q.z)))], [aukstuPav(m), po.length ? `${virs.length} + ${po.length} po žeme` : virs.length]]));
   const yra = new Set([...el.lastChild.querySelectorAll('td:first-child')].map((q) => q.textContent)); // to paties rodiklio du kartus nerodome
   for (const [pav, x] of m.rodikliai || []) if (x != null && !yra.has(pav)) el.lastChild.tBodies[0].append(h('tr', {}, h('td', {}, pav), h('td', {}, x)));
   const pp = Object.entries(P.pagalPaskirti).sort((a, b) => b[1] - a[1]).slice(0, 10); if (pp.length > 1) el.append(h('h3', {}, 'Plotai pagal paskirtį'), eil(pp.map(([a, b]) => [paskirtiesPav(a), F.m2(b)])));

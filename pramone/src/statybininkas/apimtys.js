@@ -28,6 +28,8 @@ export function fasadoTipas(f) {
   return { kodas: t[1], pav: t[2], stiklas: st == null ? SIST_STIKLAS[raktas(f.sistema)] ?? t[3] : Math.min(1, st > 1 ? st / 100 : st), prielaidaStiklui: st == null, U: t[4], Ug: t[5], zinomas };
 }
 
+/** „Aukštai“ ar „Pusaukščiai“: antžeminiai lygiai greta vienas kito, pakilę per pusę aukšto. */
+export const aukstuPav = (m) => { const Z = m.aukstai.filter((a) => a.nr >= 0 && !a.stogas), pus = Z.filter((a) => Z.some((b) => b !== a && Math.abs(b.z - a.z) > 0.3 && Math.abs(b.z - a.z) < a.h * 0.7)); return Z.length > 2 && pus.length === Z.length ? 'Pusaukščiai' : 'Aukštai'; };
 export function apimtys(m) {
   const auk = (m.aukstai || []).filter((a) => !a.stogas).sort((a, b) => a.nr - b.nr || a.z - b.z), pagalId = new Map();
   let bendras = 0, pozeminis = 0, turis = 0, virsZemes = 0, H = 0, sienosPozem = 0;
