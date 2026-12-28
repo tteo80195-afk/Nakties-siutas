@@ -11,10 +11,10 @@ export async function narsykle() {
   if (!pw) pw = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright');
   return pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 }
-export async function puslapis(b, { plotis = 1440, aukstis = 900, dpr = 1, failas = join(S, 'dist', 'pramone.html'), lietimas = plotis < 700 } = {}) {
+export async function puslapis(b, { plotis = 1440, aukstis = 900, dpr = 1, failas = join(S, 'dist', 'pramone.html'), lietimas = plotis < 700, be = '' } = {}) {
   const c = await b.newContext({ viewport: { width: plotis, height: aukstis }, deviceScaleFactor: dpr, hasTouch: lietimas, isMobile: lietimas, locale: 'lt-LT' }), p = await c.newPage();
   p.klaidos = []; p.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && !/GPU stall|GL Driver|swiftshader/i.test(m.text()))) p.klaidos.push(`${m.type()}: ${m.text()}`); }); p.on('pageerror', (e) => p.klaidos.push(`pageerror: ${e.message}`));
-  await p.goto(`${pathToFileURL(failas)}?kadrai=1`); await p.waitForFunction(() => window.PRAMONE, null, { timeout: 30000 }); return p;
+  await p.goto(`${pathToFileURL(failas)}?kadrai=1${be}`); await p.waitForFunction(() => window.PRAMONE, null, { timeout: 30000 }); return p;
 }
 const kad = (p, f, tik3d) => (tik3d ? p.locator('.st canvas').screenshot({ path: f }) : p.screenshot({ path: f }));
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

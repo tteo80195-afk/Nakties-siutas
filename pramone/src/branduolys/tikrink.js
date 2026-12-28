@@ -1,5 +1,5 @@
 // Bendra modelio patikra visiems tipams. Grąžina radinius; „klaida“ – modelio rodyti kaip gero negalima.
-import { plotas, dezute, kertaSave, sankirtosPlotas, vidujeArKraste, atstumasIkiKrasto, centras, sukimas } from './geom.js';
+import { plotas, dezute, kertaSave, sankirtosPlotas, trikampiai, vidujeArKraste, atstumasIkiKrasto, centras, sukimas } from './geom.js';
 import { profilis } from './profiliai.js';
 import { aukstoRaktas } from './modelis.js';
 
@@ -59,7 +59,7 @@ function tikrinkZonas(m) {
     pag.get(a).push(z);
   }
   for (const [a, zz] of pag) {
-    const d = zz.map((z) => dezute(z.kontura)), P = zz.map((z) => plotas(z.kontura));
+    const trik = [], d = zz.map((z) => dezute(z.kontura)), P = zz.map((z) => plotas(z.kontura));
     let is = 0;
     for (let i = 0; i < zz.length; i++) {
       if (is < 3 && !zz[i].lauke && zz[i].kontura.some((p) => !vidujeArKraste(p, a.kontura, 0.06))) {
@@ -67,7 +67,7 @@ function tikrinkZonas(m) {
       }
       for (let j = i + 1; j < zz.length; j++) {
         if (d[i].x1 <= d[j].x0 + 0.01 || d[j].x1 <= d[i].x0 + 0.01 || d[i].y1 <= d[j].y0 + 0.01 || d[j].y1 <= d[i].y0 + 0.01) continue;
-        const s = sankirtosPlotas(zz[i].kontura, zz[j].kontura);
+        const s = sankirtosPlotas(zz[i].kontura, zz[j].kontura, (trik[j] ||= trikampiai(zz[j].kontura)));
         if (s > Math.max(0.05, 0.005 * Math.min(P[i], P[j]))) {
           r.push(R('klaida', 'zonos-persidengia', `Aukšte ${a.nr} „${zz[i].pav || zz[i].id}“ ir „${zz[j].pav || zz[j].id}“ persidengia ${s.toFixed(2)} m²`, zz[i].id));
           if (r.length > 20) return r;
