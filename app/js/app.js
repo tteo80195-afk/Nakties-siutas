@@ -166,6 +166,7 @@
     /* ---------- Projektas ---------- */
     setProject(p, fresh) {
       if (this.viewOnly && N.RFI && p && p.id !== this._viewId) N.RFI.leaveView(this);
+      if (this.p && p !== this.p) this.flushSave();
       this.p = N.normalize(p);
       if (N.MatPicker) N.MatPicker.ensure(this.p); // E7: dažų atspalviai (<medžiaga>~rrggbb) → N.MAT
       // L (aplinka.md 125, savininko sprendimas 2026-12-20): numatytoji šiaurė – įėjimas iš šiaurės. Atidarant projektą su namu be p.site.north
@@ -228,11 +229,25 @@
       el.title = el.value;
       el.style.width = Math.round(Math.min(Math.max(170, el.value.length * 8.6 + 26), Math.max(170, Math.min(340, innerWidth * 0.24)))) + 'px';
     },
+    /** Neįrašyta (naršyklės saugykla pilna): sakoma tiesiai ir pasiūlomas failas; pranešimas – ne dažniau kaip kas minutę. */
+    saveFailed() {
+      $('#saved').textContent = N.t('Neišsaugota');
+      if (Date.now() - (this._sfAt || 0) < 60000) return;
+      this._sfAt = Date.now();
+      this.toast(N.t('Projekto išsaugoti nepavyko: naršyklės saugykla pilna. Atsisiųskite projekto failą arba ištrinkite senus projektus.'), N.t('Atsisiųsti failą'), () => { const { _rev, ...clean } = this.p; this.saveBlob(new Blob([JSON.stringify(clean)], { type: 'application/json' }), this.fileBase() + '.json'); });
+    },
+    /** Dar neįrašytas (laukia 0,9 s) projektas įrašomas iškart – prieš atidarant kitą. */
+    flushSave() {
+      if (!this._st || !this.p || this.viewOnly) return;
+      clearTimeout(this._st); this._st = 0;
+      N.Store.save(this.p, { background: true }).catch((e) => { console.warn(e); this.saveFailed(); });
+    },
     save() {
       if (this.viewOnly) return N.RFI && N.RFI.saveLocal(this); // peržiūros nuoroda: svečio naršyklėje saugomos tik jo pastabos
       clearTimeout(this._st);
       $('#saved').textContent = 'Saugoma…';
       this._st = setTimeout(async () => {
+        this._st = 0;
         try {
           const where = await N.Store.save(this.p);
           $('#saved').textContent = where === 'cloud' ? 'Išsaugota paskyroje' : 'Išsaugota naršyklėje';
@@ -240,7 +255,9 @@
           N.Store.maybeAutoVersion(this.p).catch((e) => console.warn(e));
         } catch (e) {
           console.warn(e);
-          $('#saved').textContent = 'Išsaugota naršyklėje';
+          const local = !e.full && N.LS.get('nk-p-' + this.p.id); // paskyra nepasiekiama: vietinė kopija tikrai įrašyta?
+          if (local && local.updated === this.p.updated) $('#saved').textContent = N.t('Išsaugota naršyklėje');
+          else this.saveFailed();
         }
       }, 900);
     },

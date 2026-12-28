@@ -489,8 +489,34 @@
   // sim ir rfi (GRK-16 pastabos) – ne modelio dalis: atšaukimas jų nekeičia
   function strip(p) { const { _rev, updated, sim, rfi, ...rest } = p; return rest; }
 
+  /* Svetimas ar sugadintas projektas (importas, #perziura nuoroda, pastabų failas): tekstas, kuris įrašytas į HTML galėtų tapti žyma ar
+     įvykio atributu, padaromas nekenksmingas. Keitimas vienodas visur, todėl id ir nuorodos į jį lieka sutampančios; paprastas tekstas
+     (R<5, 3 < 4, "kabutės") nekeičiamas. */
+  const TAG = /<\s*[a-z!\/?]|^\s*(javascript|vbscript)\s*:/i, QUO = /["'`]/, EVT = /\bon[a-z]+\s*=/i;
+  const BAD = { test: (s) => TAG.test(s) || (QUO.test(s) && EVT.test(s)) };
+  const FIX = { '<': '‹', '>': '›', '"': '”', "'": '’', '`': '’', '&': '＆' };
+  const safeText = (s) => {
+    if (s.startsWith('data:')) return /["'<>`]/.test(s) ? s.replace(/["'<>`]/g, (c) => '%' + c.charCodeAt(0).toString(16)) : s;
+    return BAD.test(s) ? s.replace(/^\s*(javascript|vbscript)\s*:/i, '$1 ').replace(/[<>"'`&]/g, (c) => FIX[c]) : s;
+  };
+  N.safeData = (o) => {
+    if (typeof o === 'string') return safeText(o);
+    if (!o || typeof o !== 'object') return o;
+    const st = [o], seen = new Set([o]);
+    while (st.length) {
+      const q = st.pop();
+      for (const k of Object.keys(q)) {
+        let v = q[k], key = k;
+        if (typeof v === 'string') { const w = safeText(v); if (w !== v) q[k] = v = w; } else if (v && typeof v === 'object' && !seen.has(v)) { seen.add(v); st.push(v); }
+        if (!Array.isArray(q) && (key = safeText(k)) !== k) { delete q[k]; q[key] = v; }
+      }
+    }
+    return o;
+  };
+
   /** Projekto migracija / taisymas įkeliant. */
   N.normalize = (p) => {
+    N.safeData(p);
     const d = N.newProject(p.name || 'Mano namas');
     const out = Object.assign(d, p);
     out.settings = Object.assign(N.newProject().settings, p.settings || {});
