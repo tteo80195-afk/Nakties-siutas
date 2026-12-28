@@ -600,6 +600,18 @@
   "patikrinta": "ne"
  },
  {
+  "kodas": "M2-DAUGIABUTIS-INVESTICIJA",
+  "tema": "kainos/m2/daugiabutis",
+  "reiksme": 1900,
+  "vienetas": "EUR/m2",
+  "taikymas": "Išvestinė: 12 mln. EUR investicija / ~6300 m2 etapo ploto (3 namai, 108 butai su komercija, ekonominė klasė, dalinė apdaila); gali apimti sklypą ir maržos dalį – ne statybos savikaina",
+  "saltinis": "structum.lt: „Martyno namai“ IV etapas Pilaitėje",
+  "url": "https://structum.lt/pilaiteje-pradeda-statyti-tris-naujus-daugiabucius/",
+  "punktas": "straipsnis",
+  "data": "2025-12-10",
+  "patikrinta": "taip"
+ },
+ {
   "kodas": "M2-DANGORAIZIS",
   "tema": "kainos/m2/dangoraizis",
   "reiksme": null,

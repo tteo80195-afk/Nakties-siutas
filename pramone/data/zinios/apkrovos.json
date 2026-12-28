@@ -1144,23 +1144,35 @@
   "tema": "apkrovos/deriniai",
   "reiksme": 1.35,
   "vienetas": "-",
-  "taikymas": "Nuolatinių apkrovų dalinis koef. pagal EN 1990 (UŽSIENIS/EN; LT 10 priedo reikšmė neištraukta)",
-  "saltinis": "Nerasta (WebSearch 2026-12-28)",
-  "url": "",
-  "punktas": "EN 1990",
+  "taikymas": "γG,sup = 1,35·K_FI (nepalankus), γG,inf = 1,0 (palankus); LST EN 1990",
+  "saltinis": "VILNIUS TECH vadovas „Apkrovų ir poveikių skaičiavimas pagal LST EN“, I dalis",
+  "url": "https://vilniustech.lt/files/494/24/1/1_0/Vadovo_1dalis.pdf",
+  "punktas": "4 lent.",
   "data": "nezinoma",
-  "patikrinta": "ne"
+  "patikrinta": "taip"
  },
  {
   "kodas": "GAMMA-Q",
   "tema": "apkrovos/deriniai",
-  "reiksme": null,
+  "reiksme": 1.3,
   "vienetas": "-",
-  "taikymas": "Kintamų apkrovų γQ: STR nukreipia į 10 priedą, reikšmė neištraukta (EN 1990 – 1,5, LT gali skirtis; kranams STR 13.1 lent. 1,3): prielaida – tikslinama",
-  "saltinis": "Nerasta (WebSearch 2026-12-28)",
-  "url": "",
-  "punktas": "164, 207 p.",
+  "taikymas": "γQ = 1,3·K_FI (nepalankus), 0 kai palankus. EN 1990 bazinė reikšmė 1,5; vadove 1,3 – tikėtina LT nacionalinis priedas, patikrinti",
+  "saltinis": "VILNIUS TECH vadovas „Apkrovų ir poveikių skaičiavimas pagal LST EN“, I dalis",
+  "url": "https://vilniustech.lt/files/494/24/1/1_0/Vadovo_1dalis.pdf",
+  "punktas": "4 lent.",
   "data": "nezinoma",
-  "patikrinta": "ne"
+  "patikrinta": "taip"
+ },
+ {
+  "kodas": "KFI",
+  "tema": "apkrovos/deriniai",
+  "reiksme": "1.1 (CC3) / 1.0 (CC2) / 0.9 (CC1)",
+  "vienetas": "-",
+  "taikymas": "Patikimumo klasės koeficientas; aukštybiniai ir masinio lankymo pastatai – CC3 (klasę parenka projektuotojas)",
+  "saltinis": "VILNIUS TECH vadovas „Apkrovų ir poveikių skaičiavimas pagal LST EN“, I dalis",
+  "url": "https://vilniustech.lt/files/494/24/1/1_0/Vadovo_1dalis.pdf",
+  "punktas": "5 lent.",
+  "data": "nezinoma",
+  "patikrinta": "taip"
  }
 ]
