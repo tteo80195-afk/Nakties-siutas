@@ -1,6 +1,7 @@
-# BOKŠTAI – būsena (2026-12-28 16:02 UTC)
+# BOKŠTAI – būsena (2026-12-28 16:20 UTC)
 
 **Padaryta** (sulieta su `kurimas` 15:58)
+- 7 patikra: kryžminė ATEITIES patikra – 7 radiniai su nuotraukomis `docs/kritika/kryzmine-ateitis.md` (svarbiausia: ekrano plane nuo 2 aukšto nėra kolonų; 417 tuščių biurų patalpų `dangaus-tiltai`). Kodo nekeičiau.
 - **Klaidos po užšaldymo, su testu – prašau sulieti prieš skelbimą:** `b01e687d` – 15 iš 338 aukštų variantų (pvz. `miesto-biurai` 34 a., `lesis-prie-upes` 25–38 a.) 646 biurai likdavo visiškai tušti ir perjungimas strigo ~1 s, nes kolona stovi prie lifto durų; dabar tuščių 0. `ffde0b20` – `narsykle-greitis` krito (311 ms > 300), dabar ~215 ms, žalias.
 - 6 ratas, gruntas „Stiprus“ (`zinios-7.md` 1): 33 bokšto ir 48 daugiabučio variantai (gruntas, aukštai, sienų konstrukcija) – perkrovų 0; testai abiem tipams.
 - 6 ratas, `kvartalas-kiemas` parduotuvės: kasa prie durų, šaldymo vitrinos, daržovių prekystaliai, lentynos su prekėmis, langų ekspozicija platesnėse salėse; kavinės – baras ir staliukai. Patalpa vadinasi pagal tai, kas joje įrengta. 9 salės peržiūrėtos akimis.
@@ -15,6 +16,7 @@
 - Naršyklė (`ffde0b20`, po vieną, ramiai): greitis, šablonai-bokstas, tipas-bokstas, tipas-daugiabutis žali; šablonai-daugiabutis žalias ant `b4cba84b`. Laiko testai krinta, kai lygiagrečiai kraunamas procesorius – leisti po vieną.
 - Greitis: super-80 modelis 456 ms, `pakopinis-klasikas` 449 ms (node, ramiai).
 **Liko** – kai kuriuose aukštų variantuose (pvz. 34 a.) kolona stovi 0,7 m priešais lifto duris: baldai sutvarkyti, bet pačią koloną ar liftą reikia patraukti; `pakopinis-klasikas` ir `butu-bokstas` vestibiulyje registratūra iš žiūrėjimo taško matoma prastai.
+- **Mano klaida, rasta 16:17, NEtaisyta:** biurų aukštų tualetai tušti (336 WC patalpos 7 šablonuose, pvz. `miesto-biurai` 6 a. „Tualetai: moterys“). Patalpa 1,96 m pločio – su kabinomis liktų ~0,75 m praėjimas, todėl reikia platinti branduolio WC modulį (`branduolys.js:23,89`), o tai keičia konstrukciją, plotus ir kainą. Per 10 min. iki sustojimo, jau vykstant skelbimui, nerizikavau.
 **Nepatikrinta / prielaidos**
 - 30 m² stovėjimo vietai – prielaida. 0,5·Ecm, angų 0,6, poliai qb/qs, liftų srauto tikslai – projektavimo praktika, ne LT norma. Super-80 reikia vėjo tunelio. Insoliacija bokšto 4+ k. butams – tik pagal fasado puses. FPS nematuotas.
 **Prašymai**
