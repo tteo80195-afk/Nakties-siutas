@@ -593,6 +593,7 @@
     setRP(p, data);
     if (A.p === p) {
       A._est = null; A._estRev = null;
+      if (N.Shell && N.Shell._price) { N.Shell._price.key = null; if (N.Shell.renderPrice) N.Shell.renderPrice(); } // viršaus suma ir „Kaina dabar“ – kartu su sąmata (mansardose likdavo + 1 213 € už kiekvieną nuimtą stoglangį)
       if (A.plan && A.step === 'ext') {
         A.plan.renderSoon();
         clearTimeout(A._rwPanel);
