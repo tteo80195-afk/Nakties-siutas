@@ -84,17 +84,25 @@ function sonoPolangos(p, n) {
 const viduryje = (v, k) => { if (k >= v.length) return v.slice(); const r = []; for (let i = 0; i < k; i++) r.push(v[Math.floor((i + 0.5) * v.length / k)]); return [...new Set(r)]; };
 const grupele = (v, k) => { const s = Math.max(0, Math.floor((v.length - k) / 2)); return v.slice(s, s + k); };
 
-export function sukurk(param) {
+export function sukurk(param, gylis) {
+  let galutinis = false;
   const { p, pataisyta, B, n, st } = sutvarkyk(param);
+  if (gylis === undefined) for (const g0 of [1, 1.35, 1.7]) { if (g0 > 1 && p.karkasas !== 'santvarinis') break; const m = sukurk(param, g0); if (m) return m; }
+  if (gylis === undefined) {                               // per silpnas karkasas: tankesnis žingsnis, paskui – kitas karkasas
+    const kitas = p.zingsnis > 4.5 ? { zingsnis: Math.max(4.5, p.zingsnis - 1.5) } : p.karkasas === 'reminis' ? { karkasas: 'santvarinis' } : p.sniegas === 'II' && p.navos > 1 ? { navos: p.navos - 1 } : null;
+    if (kitas) { const k = Object.keys(kitas)[0], m = sukurk({ ...p, ...kitas }); m.pataisyta = [...pataisyta, { param: k, buvo: p[k], tapo: m.param[k], kodel: k === 'zingsnis' ? 'Didžiausių profilių neužteko – rėmai sutankinti' : k === 'karkasas' ? 'Rėminiam karkasui apkrova per didelė – parinkta santvara' : 'Karkasas neatlaikė – sumažintas tarpatramių skaičius' }, ...m.pataisyta.filter((q) => q.param !== k)]; return m; }
+    gylis = 1.7; galutinis = true;
+  }
   const S = new Statyklis('a1'), arka = p.karkasas === 'arkinis', Lg = p.ilgis, X = B / 2, Y = Lg / 2;
   const g = p.dokai > 0 ? 1.2 : 0.15;                     // grindų viršus virš žemės: dokams – 1,2 m
   const sildomas = p.siena !== 'skarda', ts = sildomas ? p.sienosStoris / 1000 : 0.045, tst = sildomas ? Math.max(0.1, ts) : 0.05;
   const kr = p.kranas !== '0' ? { keliamoji: +p.kranas, zBegio: p.aukstis - kranoTarpas(p.kranas) } : null;
-  const rp = { karkasas: p.karkasas, forma: p.santvara, stogas: p.stogas, medziaga: p.medziaga, tarpatramis: p.tarpatramis, navos: p.navos, aukstis: p.aukstis, nuolydis: p.nuolydis, zingsnis: st, sniegas: p.sniegas, vejas: p.vejas, grindys: g, nuolatine: sildomas ? 0.45 : 0.3, kranas: kr, vidinisSlegis: p.vartai === 'lektuvu' ? 0.6 : 0.2 };
+  const rp = { karkasas: p.karkasas, forma: p.santvara, stogas: p.stogas, medziaga: p.medziaga, tarpatramis: p.tarpatramis, navos: p.navos, aukstis: p.aukstis, nuolydis: p.nuolydis, zingsnis: st, sniegas: p.sniegas, vejas: p.vejas, grindys: g, nuolatine: sildomas ? 0.45 : 0.3, gylis, kranas: kr, vidinisSlegis: p.vartai === 'lektuvu' ? 0.6 : 0.2 };
   let F = rema(rp);
   // antras ėjimas: tikrasis rygelio (juostos) aukštis, kad laisvas aukštis liktų po konstrukcija
   const zemiausias = (f) => profilis(f.profiliai.rygelis || f.profiliai.arka || f.profiliai.apatine).h;
   for (let i = 0, h = 0; i < 3 && zemiausias(F) > h; i++) { h = zemiausias(F); F = rema({ ...rp, rygelioH: h }); }
+  if (!F.tinka && !(gylis === 1.7 && galutinis)) return null;
   const laisvas = p.karkasas === 'reminis' ? F.zKolonos - zemiausias(F) * 1.5 : arka ? F.arka.zc + F.arka.R - F.arka.h / 2 - zemiausias(F) / 2 : F.zKolonos - zemiausias(F) / 2;
   const ys = Array.from({ length: n + 1 }, (_, i) => -Y + i * st), kartY = ys.map((y) => [0, y - ys[0], 0]), y0 = ys[0];
   const rys = rysiuTarpsniai(n), PF = (k) => profilis(F.profiliai[k]);
@@ -111,7 +119,7 @@ export function sukurk(param) {
   const bf = Math.max(virsP.b, arka ? 0 : PF('kolona').b), qv = vejoSlegis(F.virsusMax + g, VEJAS[p.vejas]) * 6.5;
   const fach = parinkSija(['HEA160', 'HEA180', 'HEA200', 'HEA220', 'HEA240', 'HEA260', 'HEA280', 'HEA300', 'HEA340', 'HEA400', 'HEA500', 'HEA600', 'HEA800'], F.virsusMax, 1.5 * qv, qv, { riba: 200, Lz: 2.5 });
   const hp = profilis(fach.profilis).h, dG = bf / 2 + hp + 0.03;    // galinės sienos vidinė plokštuma nuo galinio rėmo ašies
-  for (const t of taskIl) S.strypas('sija', il.profilis, [t.x + t.nx * (virsP.h / 2 + hi / 2), -Y - dG, g + t.z + t.nz * (virsP.h / 2 + hi / 2)], [t.x + t.nx * (virsP.h / 2 + hi / 2), Y + dG, g + t.z + t.nz * (virsP.h / 2 + hi / 2)], { posukis: apv(Math.atan2(t.nx, t.nz) * 180 / Math.PI, 2), medz: 'plienas-cinkuotas', prie: id0.virsus, meta: { dalis: 'ilginis', eta: il.eta } });
+  for (const t of taskIl) S.strypas('sija', il.profilis, [t.x + t.nx * (virsP.h / 2 + hi / 2), -Y - dG, g + t.z + t.nz * (virsP.h / 2 + hi / 2)], [t.x + t.nx * (virsP.h / 2 + hi / 2), Y + dG, g + t.z + t.nz * (virsP.h / 2 + hi / 2)], { medz: 'plienas-cinkuotas', prie: id0.virsus, meta: { dalis: 'ilginis', eta: il.eta } });
 
   /* ── Sienos plokštumos ── */
   const zRail = 0.12, dX = arka ? 0 : hc / 2 + zRail;       // šoninės sienos vidinė plokštuma
@@ -310,17 +318,17 @@ function rysiaiIrFachverkas(C, id0) {
     v = v.filter((x) => w.angos.every((o) => { const [u0, u1] = r === 'P' ? [o.u0, o.u1] : [-o.u1, -o.u0]; return o.rusis !== 'durys' || x < u0 - 0.12 || x > u1 + 0.12; }));
     if (arka) v = v.filter((x) => Math.abs(x) < X - 1 && stogoZ(x) > 1.5);
     v = [...new Set(v.map((x) => apv(x)))].sort((x, y) => x - y); C.statramsciai[r] = v;
-    for (const x of v) S.strypas('kolona', fach.profilis, [x, z * yF, g], [x, z * yF, g + stogoZ(x) - 0.12], { posukis: 90, prie: 'zeme', meta: { dalis: 'galinės sienos statramstis', eta: fach.eta } });
+    for (const x of v) S.strypas('kolona', fach.profilis, [x, z * yF, g], [x, z * yF, g + stogoZ(x) - 0.12], { kampas: 90, prie: 'zeme', meta: { dalis: 'galinės sienos statramstis', eta: fach.eta } });
     for (const [a1, b1, zv] of ang) if (b1 - a1 > 1) {        // sąrama virš vartų
       const plati = b1 - a1 > 12;
-      if (!plati) S.strypas('sija', 'HEA200', [a1 - 0.24, z * yF, zv + 0.1], [b1 + 0.24, z * yF, zv + 0.1], { prie: 'zeme', posukis: 90, meta: { dalis: 'vartų sąrama' } });
+      if (!plati) S.strypas('sija', 'HEA200', [a1 - 0.24, z * yF, zv + 0.1], [b1 + 0.24, z * yF, zv + 0.1], { prie: 'zeme', meta: { dalis: 'vartų sąrama' } });
       else {                                                  // didelė anga: horizontali vėjo santvara prie galinio rėmo
         const yy = z * yF, yv = z * (Y - Math.min(st * 0.5, 3)), kk = 2 * Math.ceil((b1 - a1) / 8), zz = zv + 0.12;
-        S.strypas('sija', 'HEA200', [a1 - 0.24, yy, zz], [b1 + 0.24, yy, zz], { prie: 'zeme', posukis: 90, meta: { dalis: 'vartų viršaus vėjo santvara' } });
+        S.strypas('sija', 'HEA200', [a1 - 0.24, yy, zz], [b1 + 0.24, yy, zz], { prie: 'zeme', meta: { dalis: 'vartų viršaus vėjo santvara' } });
         S.strypas('sija', 'SHS150x8', [a1 - 0.24, yv, zz], [b1 + 0.24, yv, zz], { prie: 'zeme', meta: { dalis: 'vartų viršaus vėjo santvara' } });
         for (let j = 0; j < kk; j++) { const x0 = a1 + (b1 - a1) * j / kk, x1 = a1 + (b1 - a1) * (j + 1) / kk; S.strypas('rysys', 'SHS100x5', [x0, j % 2 ? yv : yy, zz], [x1, j % 2 ? yy : yv, zz], { prie: 'zeme', meta: { dalis: 'vartų viršaus vėjo santvara' } }); }
         const pak = Array.from({ length: Math.max(1, Math.round((b1 - a1) / 8)) }, (_, j, m2 = Math.max(1, Math.round((b1 - a1) / 8))) => a1 + (b1 - a1) * (j + 0.5) / m2);
-        for (const x of pak) { S.strypas('kolona', 'HEA160', [x, yy, zz], [x, yy, g + stogoZ(x) - 0.12], { posukis: 90, prie: id0.virsus, meta: { dalis: 'pakabinamas statramstis virš vartų' } }); }
+        for (const x of pak) { S.strypas('kolona', 'HEA160', [x, yy, zz], [x, yy, g + stogoZ(x) - 0.12], { kampas: 90, prie: id0.virsus, meta: { dalis: 'pakabinamas statramstis virš vartų' } }); }
       }
     }
   }

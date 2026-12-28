@@ -9,7 +9,7 @@ export const NORMOS = {
 };
 /** Atstumai iki artimiausio išėjimo salės tinklelyje (kliūtys – stelažai, staklės, kolonos). */
 export function evakuacija(m, z = 1) {
-  const i = m.isvestis, V = i.vidus, nx = Math.max(2, Math.ceil((V.x1 - V.x0) / z)), ny = Math.max(2, Math.ceil((V.y1 - V.y0) / z)), uz = new Uint8Array(nx * ny), D = new Float32Array(nx * ny).fill(Infinity), dx = (V.x1 - V.x0) / nx, dy = (V.y1 - V.y0) / ny;
+  const i = m.isvestis, V = i.vidus, nx = Math.max(2, Math.ceil((V.x1 - V.x0) / z)), ny = Math.max(2, Math.ceil((V.y1 - V.y0) / z)), uz = new Uint8Array(nx * ny), D = new Float64Array(nx * ny).fill(Infinity), dx = (V.x1 - V.x0) / nx, dy = (V.y1 - V.y0) / ny;
   for (const k of i.kliutys) { if (k.z) continue; const a = Math.max(0, Math.round((k.x0 - V.x0) / dx)), b = Math.min(nx, Math.round((k.x1 - V.x0) / dx)), c = Math.max(0, Math.round((k.y0 - V.y0) / dy)), d = Math.min(ny, Math.round((k.y1 - V.y0) / dy)); for (let y = c; y < d; y++) for (let x = a; x < b; x++) uz[y * nx + x] = 1; }
   const kib = Array.from({ length: Math.ceil((nx + ny) * 6 / 0.5) + 4 }, () => []), deti = (c, d) => { if (d < D[c]) { D[c] = d; const k = Math.floor(d * 2); (kib[k] ||= []).push(c); } };
   for (const e of i.isejimai) { if (e.siena === undefined) continue; const x = Math.min(nx - 1, Math.max(0, Math.floor((Math.min(V.x1, Math.max(V.x0, e.t[0])) - V.x0) / dx))), y = Math.min(ny - 1, Math.max(0, Math.floor((Math.min(V.y1, Math.max(V.y0, e.t[1])) - V.y0) / dy))); if (e.t[0] < V.x0 - 3 || e.t[1] < V.y0 - 3) continue; uz[y * nx + x] = 0; deti(y * nx + x, 0); }

@@ -72,14 +72,13 @@ function vamzdis(id, h, b, t) {
   return { id, rusis: 'SHS', h, b, tw: t, tf: t, A, Iy, Iz, Wel: 2 * Iy / h, Wpl: (b * h * h - (b - 2 * t) * (h - 2 * t) ** 2) / 4 * 0.97, mase: A * PLIENAS };
 }
 const eile = (re) => Object.keys(DVITEJAI).filter((k) => re.test(k));
-const WI = [[700, 300, 10, 20], [800, 300, 10, 22], [900, 320, 12, 25], [1000, 350, 12, 25], [1100, 380, 14, 28], [1200, 400, 14, 30], [1400, 420, 16, 32], [1600, 450, 18, 36], [1800, 500, 20, 40]].map((s) => 'WI' + s.join('x'));
 export const EILES = {
-  rygelis: [...eile(/^IPE/), ...WI],
-  kolona: [...eile(/^HEA/).filter((k) => +k.slice(3) >= 160), ...WI.slice(4)],
-  juosta: [...eile(/^HEA/).filter((k) => +k.slice(3) <= 400 && +k.slice(3) >= 100), ...eile(/^HEB/).filter((k) => +k.slice(3) >= 400 && +k.slice(3) <= 700)],
+  rygelis: [...eile(/^IPE/), 'HEA650', 'HEA700', 'HEA800', 'HEA900', 'HEA1000', 'HEB900', 'HEB1000'],
+  kolona: [...eile(/^HEA/).filter((k) => +k.slice(3) >= 160), 'HEB900', 'HEB1000'],
+  juosta: [...eile(/^HEA/).filter((k) => +k.slice(3) <= 400 && +k.slice(3) >= 100), ...eile(/^HEB/).filter((k) => +k.slice(3) >= 400)],
   tinklelis: KVADRATAI.map(([a, t]) => `SHS${a}x${t}`),
   ilginis: eile(/^IPE/),
-  pokranine: [...eile(/^HEA/).filter((k) => +k.slice(3) >= 200), ...WI],
+  pokranine: [...eile(/^HEA/).filter((k) => +k.slice(3) >= 200), 'HEB900', 'HEB1000'],
   klijuota: [[160, 600], [160, 720], [180, 840], [200, 960], [200, 1080], [220, 1200], [220, 1360], [240, 1520], [240, 1680], [260, 1840], [280, 2000]].map((s) => s.join('x')),
 };
 
@@ -299,7 +298,7 @@ function santvarosGeom(p) {
   const n = p.navos || 1, L = p.tarpatramis, B = n * L, i = p.nuolydis / 100, mazgai = [], strypai = [], forma = p.forma || 'trapecine';
   const xs = Array.from({ length: n + 1 }, (_, k) => -B / 2 + k * L);
   const lauk = Math.max(6, 2 * Math.round(L / 3 / 2)), za = p.aukstis + (p.rygelioH ? p.rygelioH / 2 + 0.02 : 0.15);           // apatinės juostos ašis
-  const hs = forma === 'lygiagreti' ? L / 14 : forma === 'lenkta' ? Math.max(0.8, L / 32) : Math.max(0.9, L / 18);
+  const hs = (p.gylis || 1) * (forma === 'lygiagreti' ? L / 14 : forma === 'lenkta' ? Math.max(0.8, L / 32) : Math.max(0.9, L / 18));
   const strele = forma === 'lenkta' ? L / 9 : L / 2 * i;
   const zv = (t) => za + hs + (forma === 'lenkta' ? strele * (1 - (2 * t - 1) ** 2) : (0.5 - Math.abs(t - 0.5)) * 2 * strele);
   const zap = (t) => za + (forma === 'lygiagreti' ? (0.5 - Math.abs(t - 0.5)) * 2 * strele : 0);
