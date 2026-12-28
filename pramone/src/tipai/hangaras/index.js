@@ -378,7 +378,7 @@ function langaiSienose(C) {
     const u0 = -Lg / 2 + 0.6, u1 = Lg / 2 - 0.6, dal = C.pr && C.pr.w === w && g + C.pr.H > z0 - 0.1 ? [[u0, C.pr.u0 - 0.3], [C.pr.u1 + 0.3, u1]] : [[u0, u1]];
     for (const [a, b] of dal) if (b - a > 2) {
       w.skyles.push(staciakampis(a, z0, b, z1)); const c = (a + b) / 2;
-      S.deze('langas', 'iranga', w.t(c, ts / 2, z0), [b - a, poli ? 0.06 : 0.09, h], { kampas: w.kampas, modelis: poli ? 'polikarbonato-siena' : 'langu-juosta', medz: poli ? 'polikarbonatas' : 'stiklas-skaidrus', prie: 'siena-' + r, meta: { vaizdui: { modulis: poli ? 1 : Math.max(1.2, st / Math.round(st / 1.5)) }, plotas: apv((b - a) * h, 1) } });
+      S.deze('langas', 'iranga', w.t(c, ts / 2, z0), [b - a, poli ? 0.06 : 0.09, h], { kampas: w.kampas, modelis: poli ? 'polikarbonato-siena' : 'langu-juosta', medz: poli ? 'polikarbonatas' : 'stiklas-hangaro', prie: 'siena-' + r, meta: { vaizdui: { modulis: poli ? 1 : Math.max(1.2, st / Math.round(st / 1.5)) }, plotas: apv((b - a) * h, 1) } });
       C.langoPlotas = (C.langoPlotas || 0) + (b - a) * h;
     }
   }
@@ -485,6 +485,11 @@ function lauke(C) {
     else S.deze('danga', 'aplinka', w.t(d.u, ts + 0.6, 0), [1.6, 1.2, g - 0.02], { kampas: w.kampas, medz: 'betonas', prie: 'zeme' });
   }
   for (const q of C.portalai || []) S.deze('durys', 'iranga', [(q.x + q.z * 0.5 + q.xv) / 2, q.y, g], [Math.abs(q.x + q.z * 0.5 - q.xv), 1.7, 2.5], { modelis: 'arkos-portalas', medz: SIENU_MEDZ[p.spalva], kampas: q.z > 0 ? 0 : 180, prie: 'zeme', meta: { pav: 'Evakuacinis išėjimas arkos šone', evakuacine: true } });
+  // prožektoriai ant fasado virš vartų, dokų ir durų
+  for (const r of ['P', 'S', 'R', 'V']) {
+    const w = C.sn[r], H = Math.min(...(w.virsus || [[0, C.g + p.aukstis]]).map((q) => q[1])), t = []; for (const a of w.angos) { const c = (a.u0 + a.u1) / 2, z = Math.min(H - 0.5, Math.max(a.v1 + 1.2, a.rusis === 'durys' ? 0 : g + 5)), k = a.rusis === 'vartai' ? Math.max(1, Math.round((a.u1 - a.u0) / 8)) : 1; if (z < a.v1 + 0.3) continue; for (let i = 0; i < k; i++) { const u = k > 1 ? a.u0 + (a.u1 - a.u0) * (i + 0.5) / k : c; if (t.every((q) => Math.abs(q[0] - u) > 6)) t.push([u, z]); } }
+    const gr = {}; for (const [u, z] of t) (gr[z.toFixed(2)] ||= []).push(w.t(u, ts + 0.02, z)); for (const v of Object.values(gr)) S.deze('sviestuvas', 'iranga', v[0], [0.5, 0.5, 0.35], { kampas: w.kampas, kartoti: kartok(v), modelis: 'fasado-prozektorius', medz: 'sviestuvas-led', prie: 'siena-' + r, meta: { pav: 'Fasado prožektorius', vaizdui: { h: apv(v[0][2], 2) } } });
+  }
   // dokai
   const x0 = -(X + dX + ts);
   if (C.dokai.length) {
