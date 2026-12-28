@@ -514,3 +514,5 @@ main.inoff #inbar .ek-zbar,main.walk #inbar .ek-zbar{display:none}
 @media (min-width:701px){#main.swap:not(.walk) .v3bar #v3cam .vb>span,#main.swap:not(.walk) .v3bar #ekMore>span,#main.swap:not(.walk) .v3bar #ekMore .ek-l{display:none!important}#main.swap:not(.walk) .v3bar #v3cam .vb,#main.swap:not(.walk) .v3bar #ekMore{padding:0 7px}}
 /* 1251–1365 px: kad ir su patalpos vardu kelyje tilptų projekto pavadinimas, Pagalba ir Meniu */
 @media (min-width:1251px) and (max-width:1365px){#hdr .pname{padding-left:6px;padding-right:6px}}
+/* R11: tuščias lapas – kortelė šalia 3D langelio */
+#main.swap.ek-blank #empty{left:var(--ek-blankl,16px);right:16px}

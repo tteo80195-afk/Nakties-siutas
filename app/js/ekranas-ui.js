@@ -255,6 +255,7 @@
     return `<section class="ek-sum" aria-label="${esc(t('Rezultato santrauka'))}">
       <div class="ek-img" data-ekimg="1" role="img" aria-label="${esc(t('Namo vaizdas'))}"></div>
       <div class="ek-sh"><h2>${esc(S.name)}</h2><span class="mu">${esc(t('Jūsų namo santrauka'))}</span></div>
+      <div class="ek-act doc-top" data-doctop="1"><button class="btn pri" data-act="docsave">${esc(t('Išsaugoti'))}</button><button class="btn" data-act="pdf">${esc(t('Atsisiųsti PDF'))}</button><button class="btn" data-act="docvers">${esc(t('Palyginti variantus'))}</button><button class="btn" data-act="xlsx" title="${esc(t('Excel: sąmata, kiekiai (pirkinių sąrašas), etapai'))}">${esc(t('Sąmata ir pirkinių sąrašas'))}</button></div>
       <div class="ek-kpi">
         <div><span>${esc(t('Naudingasis plotas'))}</span><b>${f1(S.area)} m²</b></div>
         <div class="ek-k-pr"><span>${esc(t('Kaina'))}</span><b>${esc(price)}</b>${S.lo != null ? `<small>${esc(t('tikėtinas intervalas su rizikomis'))}</small>` : ''}</div>
@@ -262,10 +263,15 @@
       </div>
       ${N.Levels && N.Levels.switchHtml ? `<div class="ek-lv">${N.Levels.switchHtml(A.p)}</div>` : ''}
       <dl class="ek-picks">${S.picks.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-      <div class="ek-act doc-top" data-doctop="1"><button class="btn pri" data-act="docsave">${esc(t('Išsaugoti'))}</button><button class="btn" data-act="docvers">${esc(t('Palyginti variantus'))}</button><button class="btn" data-act="xlsx" title="${esc(t('Excel: sąmata, kiekiai (pirkinių sąrašas), etapai'))}">${esc(t('Sąmata ir pirkinių sąrašas'))}</button></div>
     </section>`;
   }
   const fmtM = (m) => (N.fmtMonths ? N.fmtMonths(m) : (+m).toFixed(1).replace('.', ','));
+  /** R11: tuščio lapo kortelė – į dešinę nuo 3D langelio, kad jis nedengtų mygtukų. */
+  function blankCard() {
+    const m = $('#main'), cv = $('#cv'), v3 = $('#v3');
+    if (!m || !cv || !v3) return;
+    m.style.setProperty('--ek-blankl', Math.max(16, Math.round(v3.getBoundingClientRect().right - cv.getBoundingClientRect().left + 12)) + 'px');
+  }
   function patchDocs() {
     const A = N.App;
     if (!A || !A.panelDocs || A._ekDocs) return;
@@ -297,6 +303,21 @@
       const step0 = A.setStep;
       A.setStep = function () { const r = step0.apply(this, arguments); try { syncFold(); reframe(); } catch (e) { console.warn('EKRANAS setStep', e); } return r; };
     }
+    if (A.setProject) { // R11: tuščiame lape 2D planas – didelis vaizdas (3D langelyje); atidarius namą – kaip žmogaus nustatyta
+      const set0 = A.setProject;
+      A.setProject = function () {
+        const r = set0.apply(this, arguments);
+        try {
+          const Sh = N.Shell, empty = !!this.p && !this.p.rooms.length && !this.viewOnly && !phone();
+          if (Sh && Sh.setSwap) {
+            if (empty && !Sh._swap) { Sh.setSwap(true, false); E._blankSwap = true; $('#main').classList.add('ek-blank'); setTimeout(blankCard, 80); }
+            else if (!empty && E._blankSwap) { E._blankSwap = false; $('#main').classList.remove('ek-blank'); Sh.setSwap(!!(N.LS && String(N.LS.get('nk-swap')) === '1'), false); }
+          }
+        } catch (e) { console.warn('EKRANAS tuščias lapas', e); }
+        return r;
+      };
+    }
+    window.addEventListener('resize', () => { if (E._blankSwap) setTimeout(blankCard, 120); });
     const docs0 = A.panelDocs;
     A.panelDocs = function () {
       let base = docs0.apply(this, arguments), sum = '';
