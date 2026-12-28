@@ -522,3 +522,14 @@ main.inoff #inbar .ek-zbar,main.walk #inbar .ek-zbar{display:none}
 /* Naujokas R41: su pirmo paleidimo gidu fonas siekia lango apačią – vietą kortelei palieka turinio tarpas, ne tuščia pilka juosta */
 body.ms-docked #start.ek-start{padding-bottom:0}
 body.ms-docked #start.ek-start .us-home{min-height:100%;box-sizing:border-box;padding-bottom:calc(var(--msh,0px) + 24px)}
+/* Uždengimai (KOKYBĖ „visas kelias“): užuomina – virš paros laiko ir orų mygtukų; vaikštant 2D langelis – virš „Garsas“ / „Gyventojai“ */
+@media (min-width:701px){
+  main#main:not(.swap):not(.walk) #bottom #hint{margin-bottom:84px}
+  main#main.walk .cv{bottom:120px}
+}
+@media (max-width:700px){
+  /* telefonas: paros laiko slankiklis – viršuje šalia orų mygtuko (apačioje jį dengė užuominos); vaikštant užuominos – virš „Gyventojai“ / „Garsas“ */
+  main#main #v3clock{top:48px!important;bottom:auto!important}
+  main#main.walk #v3hint{left:8px;right:8px;transform:none;max-width:none;width:auto;bottom:166px;border-radius:14px;font-size:12px}
+  main#main.walk .ej-uzuomina{bottom:124px!important;white-space:nowrap}
+}
