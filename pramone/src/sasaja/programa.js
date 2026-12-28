@@ -141,7 +141,7 @@ export function paleisk(app) {
     function atnaujinkVaizda(kamera = false) {
       const b = aktyvus(P), x = modelis(b), m = x.m, a3 = S.rodinys === '3d' && V; if (!m.aukstai.some((a) => a.id === S.aukstas)) S.aukstas = null;
       kur3d.hidden = !a3; kurPl.hidden = !!a3; rodinys.rasyk(S.rodinys); rezS.rasyk(S.rez); rezS.el.hidden = !a3; eit.hidden = !(a3 && S.rez === 'vidus');
-      if (a3) { if (V.laikas !== P.laikas) V.nustatykLaika(P.laikas); V.aplinka = aplinkosId(); const t0 = performance.now(); V.nustatyk(P.pastatai.map((q) => ({ id: q.id, modelis: modelis(q).m, pos: q.pos, kampas: q.kampas })), b.id); x.ms3d = performance.now() - t0; V.rezimas(S.rez, S.rez === 'pjuvis' ? S.pjuvis : { aukstas: S.aukstas, zona: S.zona }, kamera); V.pazymek(S.pazymeti || (S.pasirinkta ? [S.pasirinkta] : null)); }
+      if (a3) { if (V.laikas !== P.laikas) V.nustatykLaika(P.laikas); V.aplinka = aplinkosId(); const t0 = performance.now(); V.nustatyk(P.pastatai.map((q) => ({ id: q.id, modelis: modelis(q).m, pos: q.pos, kampas: q.kampas })), b.id); x.ms3d = performance.now() - t0; V.rezimas(S.rez, S.rez === 'pjuvis' ? S.pjuvis : { aukstas: S.aukstas, zona: S.zona }, kamera); if (S.rez === 'vidus' && V.zonaId) S.zona = V.zonaId; V.pazymek(S.pazymeti || (S.pasirinkta ? [S.pasirinkta] : null)); }
       laikas.innerHTML = P.laikas === 'vakaras' ? IK.saule : IK.menulis; laikas.setAttribute('aria-label', P.laikas === 'vakaras' ? 'Rodyti dieną' : 'Rodyti vakarą'); laikas.title = laikas.getAttribute('aria-label');
       const auk = !a3 || S.rez === 'aukstas' || S.rez === 'vidus'; if (auk) S.aukstas ??= pirmas(); valdikliai.hidden = !(auk || S.rez === 'pjuvis');
       if (auk) {
