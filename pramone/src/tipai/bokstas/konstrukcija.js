@@ -16,7 +16,7 @@ const FASADO_DALIS = { branduolys: 0.02, autrigeriai: 0.30, vamzdis: 0.42, diagr
 
 // Plotai (cm²) ir plastiniai atsparumo momentai (cm³) – standartinių profilių lentelės.
 const HEB = [['HEB200', 78.1], ['HEB240', 106], ['HEB300', 149], ['HEB360', 181], ['HEB400', 198], ['HEB500', 239], ['HEM300', 303]];
-const IPE = [['IPE300', 628, 0.3], ['IPE360', 1019, 0.36], ['IPE400', 1307, 0.4], ['IPE450', 1702, 0.45], ['IPE500', 2194, 0.5], ['IPE550', 2787, 0.55], ['IPE600', 3512, 0.6]];
+const IPE = [['IPE300', 628, 0.3], ['IPE360', 1019, 0.36], ['IPE400', 1307, 0.4], ['IPE450', 1702, 0.45], ['IPE500', 2194, 0.5], ['IPE550', 2787, 0.55], ['IPE600', 3512, 0.6], ['HEB600', 6425, 0.6], ['HEB700', 8327, 0.7]];
 
 /** Perdanga: storis pagal tarpatramį. */
 export function perdanga(medziaga, L) {
@@ -25,21 +25,28 @@ export function perdanga(medziaga, L) {
   const ip = L > 9, t = riba(Math.ceil((ip ? L / 34 : L / 32 + 0.035) * 50 - 1e-6) / 50, ip ? 0.28 : 0.2, 0.36);
   return { rusis: ip ? 'Įtempta monolitinė plokštė' : 'Monolitinė plokštė', t, vid: t, sija: false };
 }
-export function sija(L, zings, q) {                               // antrinė sija kas ≤ 3 m, bendras darbas su plokšte ×1,6
-  const M = (q * zings * L * L) / 8, W = (M / (355e3 * 1.6)) * 1e6;
-  return { ...(([p, w, h]) => ({ profilis: p, W: w, h }))(IPE.find((i) => i[1] >= W) || IPE.at(-1)), pakanka: W <= IPE.at(-1)[1], M: Math.round(M) };
+const IPE_I = { IPE300: 8356, IPE360: 16270, IPE400: 23130, IPE450: 33740, IPE500: 48200, IPE550: 67120, IPE600: 92080, HEB600: 171000, HEB700: 256900 };   // cm⁴
+/** Plienbetonio sija: lenkimas (bendras darbas su plokšte ×1,6) ir įlinkis L/250 (standumas ×2,3). q – skaičiuotinė apkrova kN/m². */
+export function sija(L, zings, q) {
+  const w = q * zings, M = (w * L * L) / 8, W = (M / (355e3 * 1.6)) * 1e6, I = ((5 * (w / 1.35) * L ** 3 * 250) / (384 * 210e6) / 2.3) * 1e8;
+  const e = IPE.find((i) => i[1] >= W && IPE_I[i[0]] >= I) || IPE.at(-1);
+  return { profilis: e[0], W: e[1], h: e[2], pakanka: W <= e[1] && I <= IPE_I[e[0]], M: Math.round(M) };
 }
 /** Kolonos skerspjūvis ašinei jėgai N (kN, ULS). */
-export function kolona(N, medziaga, aukstu) {
+const HEB_I = { HEB200: 5.07, HEB240: 6.08, HEB300: 7.58, HEB360: 7.49, HEB400: 7.4, HEB500: 7.27, HEM300: 8 };   // silpnosios ašies inercijos spindulys, cm
+/** Klupdymo koeficientas χ, S355, kreivė c (LST EN 1993-1-1 6.3.1). */
+const chi = (L, i) => { const l = L / i / 76.4, f = 0.5 * (1 + 0.49 * (l - 0.2) + l * l); return l <= 0.2 ? 1 : Math.min(1, 1 / (f + Math.sqrt(f * f - l * l))); };
+/** @param {number} L klupdymo ilgis – aukščiausias tos kolonos aukštas, m */
+export function kolona(N, medziaga, aukstu, L = 3.6) {
   if (medziaga === 'plienas') {
-    const A = (N / (355e3 * 0.72)) * 1e4, p = HEB.find((q) => q[1] >= A);
-    if (p) return { profilis: p[0], a: Number(p[0].slice(3)) / 1000 > 0.3 ? 0.4 : 0.3, medz: 'plienas-S355', A: p[1] / 1e4, panaud: r3(A / p[1]) };
-    for (let b = 0.4; b <= 1.6; b += 0.1) { const t = Math.min(0.1, b / 8), a = 4 * (b - t) * t * 1e4; if (a >= A) { let tt = Math.ceil((A / 1e4 / (4 * b)) * 200) / 200; while (4 * (b - tt) * tt * 1e4 < A && tt < t) tt = r3(tt + 0.005); return { profilis: `SHS${Math.round(b * 1000)}x${Math.round(tt * 1000)}`, a: r3(b), medz: 'plienas-S355', A: r3(4 * (b - tt) * tt), panaud: r3(A / 1e4 / (4 * (b - tt) * tt)) }; } }
-    return { profilis: 'SHS1600x100', a: 1.6, medz: 'plienas-S355', A: 0.6, panaud: r3(A / 6000) };
+    const u = (A, i) => N / (A * 355e3 * 0.9 * chi(L, i)), eil = HEB.map(([p, A]) => ({ p, A: A / 1e4, i: HEB_I[p] / 100 })).find((q) => u(q.A, q.i) <= 1);   // 10 % atsarga lenkimui
+    if (eil) return { profilis: eil.p, a: Number(eil.p.slice(3)) / 1000 > 0.3 ? 0.4 : 0.3, medz: 'plienas-S355', A: eil.A, panaud: r3(u(eil.A, eil.i)) };
+    for (let b = 0.4; b <= 1.6001; b += 0.1) for (let t = 0.02; t <= Math.min(0.1, b / 8) + 1e-9; t += 0.005) { const A = 4 * (b - t) * t, i = (b - t) / Math.sqrt(6); if (u(A, i) <= 1) return { profilis: `SHS${Math.round(b * 1000)}x${Math.round(t * 1000)}`, a: r3(b), medz: 'plienas-S355', A: r3(A), panaud: r3(u(A, i)) }; }
+    return { profilis: 'SHS1600x100', a: 1.6, medz: 'plienas-S355', A: 0.6, panaud: r3(u(0.6, 0.61)) };
   }
-  const fck = aukstu > 45 ? 60 : aukstu > 18 ? 50 : 35, sig = (fck / 1.5) * 0.975 + 0.025 * 435;      // 2,5 % armatūros
-  const A = N / (sig * 1000 * 0.62), a = Math.max(0.35, Math.ceil(Math.sqrt(A) * 20) / 20);
-  return { a: r3(a), medz: `gelzbetonis-C${fck}`, A: r3(a * a), panaud: r3(A / (a * a)) };
+  // gelžbetonis: Φ pagal LST EN 1992-1-1 12.6.5.2, armavimas 2,5 %, 8 % atsarga
+  const fck = aukstu > 45 ? 60 : aukstu > 18 ? 50 : 35, sig = (fck / 1.5) * 0.975 + 0.025 * 435;
+  for (let a = 0.35; ; a = r3(a + 0.05)) { const ek = 1 - (2 * Math.max(0.02, L / 400)) / a, Fi = Math.min(ek, 1.14 * ek - (0.02 * L) / a), R = Math.max(0.05, Fi) * a * a * sig * 1000 * 0.92; if (R >= N || a > 2.6) return { a, medz: `gelzbetonis-C${fck}`, A: r3(a * a), panaud: r3(N / R) }; }
 }
 
 /** Vėjas pagal EN 1991-1-4: qp(z). vb – m/s, vietovė 0–IV. */
@@ -106,10 +113,10 @@ export function poliai(N, bounds, grunt, M = 0) {
   const g = GRUNTAI[grunt] || GRUNTAI.vidutinis; let ger = null;
   const W = bounds.x1 - bounds.x0, G = bounds.y1 - bounds.y0;
   // žemiems – trumpi poliai, aukštiems – ilgi: mažiau polių, sluoksniai gilesni
-  const Dmin = N > 6e5 ? 1.2 : N > 2.5e5 ? 0.9 : 0.6, Lmin = N > 6e5 ? 28 : N > 2.5e5 ? 20 : 12;
+  const Dmin = N > 6e5 ? 1.2 : N > 2.5e5 ? 0.9 : 0.6, Lmin = N > 3.5e6 ? 40 : N > 6e5 ? 28 : N > 2.5e5 ? 20 : 12;
   for (const D of [0.6, 0.75, 0.9, 1.2, 1.5, 1.8]) if (D >= Dmin) for (let L = Lmin; L <= 68; L += 4) {
     const R = ((Math.PI * D * D) / 4 * g.qb + Math.PI * D * L * g.qs) / 1.9;
-    const reikia = Math.ceil((N * 1.12 + (M * 6) / Math.min(W, G) * 0.35) / R), zi = 2.75 * D;
+    const reikia = Math.ceil((N * (N > 3.5e6 ? 1.3 : 1.12) + (M * 6) / Math.min(W, G) * 0.35) / R), zi = 2.75 * D;
     const nx = Math.floor((W - 2 * D) / zi) + 1, ny = Math.floor((G - 2 * D) / zi) + 1; if (nx < 2 || ny < 2 || nx * ny < reikia) continue;
     const turis = (reikia * Math.PI * D * D * L) / 4 + reikia * 1.5; if (!ger || turis < ger.turis) ger = { D, L, R: Math.round(R), reikia, nx, ny, turis };
   }
