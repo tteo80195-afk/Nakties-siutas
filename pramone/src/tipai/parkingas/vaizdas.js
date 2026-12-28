@@ -1,4 +1,5 @@
 // Parkingo 3D modeliai. Vietinės koordinatės: x – plotis, y – aukštyn (apačia 0), z – plano y (vietoms +z – link juostos).
+import { registruokIsvesti } from '../../branduolys/registrai.js';
 import * as THREE from 'three';
 import { Forma, registruokMasinas } from '../../bendra/masinos-vaizdas.js';
 
@@ -60,8 +61,13 @@ const MODELIAI = [
   ['dumu-sachta', (el, M) => { const F = new Forma(M), [w, d, h] = el.dydis; F.d(w, h * 0.35, d, 0, 0, 0, 'betonas-sviesus'); F.d(w - 0.12, h * 0.52, d - 0.12, 0, h * 0.35, 0, 'irenginys-tamsus'); for (let i = 0; i < 5; i++) { const y = h * 0.38 + i * h * 0.1; F.d(w - 0.04, 0.03, d - 0.04, 0, y, 0, el.medz); } F.d(w + 0.1, 0.08, d + 0.1, 0, h - 0.1, 0, el.medz); return F.g; }],
   ['suolas-lauko', (el, M) => { const F = new Forma(M), [w, d] = el.dydis; for (const x of [-w / 2 + 0.25, w / 2 - 0.25]) { F.d(0.06, 0.42, d * 0.8, x, 0, 0, 'irenginys-tamsus'); F.d(0.05, 0.45, 0.05, x, 0.42, -d / 2 + 0.08, 'irenginys-tamsus'); } for (let i = 0; i < 4; i++) F.d(w, 0.04, 0.1, 0, 0.42, -d / 2 + 0.13 + i * 0.13, el.medz); for (let i = 0; i < 3; i++) F.d(w, 0.1, 0.03, 0, 0.52 + i * 0.13, -d / 2 + 0.06, el.medz); return F.g; }],
 ];
+/** Kaina vienai vietai: kaina žinoma tik po sąmatos, todėl eilutė įrašoma į Santraukos rodiklius čia. */
+export function kainaVietai(m, D) {
+  const n = m.isvestis?.vietu; if (m.tipas !== 'parkingas' || !(n > 0) || !(D.kaina?.suma > 0) || !m.rodikliai) return; const pav = 'Kaina vienai vietai su PVM', v = `${(Math.round(D.kaina.suma / n / 100) * 100).toLocaleString('lt-LT')} €`, i = m.rodikliai.findIndex((q) => q[0] === pav);
+  if (i >= 0) m.rodikliai[i] = [pav, v]; else m.rodikliai.splice(1, 0, [pav, v]);
+}
 export default (B) => {
-  registruokMasinas(B);
+  registruokMasinas(B); registruokIsvesti('kainaVietai', kainaVietai);
   for (const [k, v] of Object.entries({ 'skarda-sviesi': { pav: 'Klostyta skarda, šviesi', spalva: '#dfe2e1', siurkstumas: 0.45, metalas: 0.25, side: 2 }, 'skarda-vidutine': { pav: 'Klostyta skarda, pilka', spalva: '#a8afb2', siurkstumas: 0.42, metalas: 0.35, side: 2 }, 'skarda-varis': { pav: 'Klostyta skarda, vario', spalva: '#b9794a', siurkstumas: 0.42, metalas: 0.35, side: 2 }, 'gelzbetonis-parkingas': { pav: 'Parkingo grindų danga', spalva: '#a9aaa7', siurkstumas: 0.7 }, 'gelzbetonis-rampa': { pav: 'Rampos danga', spalva: '#7f8384', siurkstumas: 0.9 }, 'gelzbetonis-C45': { spalva: '#c3c2bd', siurkstumas: 0.85 }, 'saules-elementas': { spalva: '#16233a', siurkstumas: 0.18, metalas: 0.3, clearcoat: 0.8 }, 'skydelio-remas': { spalva: '#9aa3a9', siurkstumas: 0.4, metalas: 0.6 }, sedumas: { pav: 'Sedumų danga', spalva: '#7c8a5c', siurkstumas: 1 }, bitumas: { pav: 'Bituminė danga', spalva: '#54585b', siurkstumas: 0.95 } })) B.registruokMedziaga(k, v);
   for (const [k, fn] of MODELIAI) B.registruokModeli(k, fn);
 };
