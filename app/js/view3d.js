@@ -22438,7 +22438,7 @@ void main() {
         <p class="v3st-m">Sukite kamerą – nupjaunama arčiau jūsų esanti namo pusė.</p>`;
     }
     if (St && this.p) {
-      const g = St.get(this.p, S.kind), c = St.calc(g.layers, S.kind);
+      const g = St.get(this.p, S.kind), c = St.calcP(this.p, g.layers, S.kind);
       h += `<div class="v3st-r">${kinds.map((k) => `<button type="button" class="chip${k === S.kind ? ' on' : ''}" data-sp="kind" data-v="${k}" aria-pressed="${k === S.kind}">${esc({ wall: 'Siena', roof: 'Stogas', floor: 'Grindys', slab: 'Perdanga', found: 'Pamatai', base: 'Rūsio siena' }[k])}</button>`).join('')}</div>
         <ol class="v3st-l">${c.rows.filter((r) => r.t > 0).map((r) => `<li><i style="background:${r.col}"></i><span>${esc(r.name)}</span><b>${fn(r.t, r.t % 1 ? 1 : 0)} mm</b></li>`).join('')}</ol>
         ${S.kind === 'roof' && S.rafters ? `<div class="v3st-m" data-sp-raf><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#b8834a;border:1px solid rgba(0,0,0,.3);vertical-align:-1px"></i> Gegnės ${esc(S.rafters.sec)} mm kas ${S.rafters.step} cm (pjūvyje: ${S.rafters.cross} skerspjūviai, ${S.rafters.along} išilgai)</div>` : ''}<div class="v3st-u">U = <b>${fn(c.U, 3)}</b> W/(m²·K) · ${fn(c.t / 10, 1)} cm <button type="button" class="lnk" data-sp="edit">Keisti sluoksnius</button></div>`;

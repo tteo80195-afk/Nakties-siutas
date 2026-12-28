@@ -908,8 +908,12 @@
   const SOLAR = [100, 125, 230, 320, 380, 320, 230, 125];
   const solarAt = (az) => { az = ((az % 360) + 360) % 360; const k = Math.floor(az / 45), t = (az - k * 45) / 45; return SOLAR[k] * (1 - t) + SOLAR[(k + 1) % 8] * t; };
   const LAM_ROOF = 0.037, LAM_FLOOR = 0.035;
+  /** Vienas U šaltinis: tikri projekto sluoksniai (N.Statyb.uEnv – statyb-konstrukcijos.js: LST EN ISO 6946, gruntui – 13370). Lentelės žemiau – tik kai sluoksnių modulio nėra (branduolys be naršyklės). */
+  const uLay = (p, kind, o) => { const f = N.Statyb && N.Statyb.uEnv; const u = f ? f(p, kind, o) : null; return u > 0 ? u : null; };
   /** Sienos U pagal konstrukciją, fasadą ir šiltinimą (numatytasis 20 cm = ankstesnės reikšmės). */
   function uWallOf(p, facPrice) {
+    const uL = uLay(p, 'wall', { fac: facPrice || ((N.MAT[(p.exterior || {}).facade] || {}).price || 'FAS-01') });
+    if (uL) return uL;
     const ex = p.exterior || {};
     const I = N.insulOf(p, facPrice);
     const u0 = (U_WALL[ex.structure || 'SIE-01'] || 0.125) * (I.defType === 'wool' ? 1.06 : 1);
@@ -931,7 +935,8 @@
     const roof = pick(N.INSUL_ROOF, I.roof0, (t) => scaleU(r0, I.roof0, t, LAM_ROOF), uA.roof);
     const f0 = U_FLOOR[ex.foundation || 'PAM-01'] || 0.15;
     const floor = pick(N.INSUL_FLOOR, I.floor0, (t) => scaleU(f0, I.floor0, t, LAM_FLOOR), uA.floor);
-    return { wall, roof, floor };
+    const up = (kind, t, list, lim) => { try { return N.Statyb && N.Statyb.autoT ? N.Statyb.autoT(p, kind, I, list, t, lim) : t; } catch (e) { return t; } }; // tikri sluoksniai (statyb-konstrukcijos.js): storis tik didinamas, jei lentelės U buvo per optimistinė
+    return { wall: up('wall', wall, N.INSUL_WALL, uA.wall), roof: up('roof', roof, N.INSUL_ROOF, uA.roof), floor: up('floor', floor, N.INSUL_FLOOR, uA.floor) };
   }
   /** Lango azimutas (0 – šiaurė, 90 – rytai) pagal išorinę sienos normalę ir p.site.north. */
   function windowAz(p, x) {
@@ -1067,11 +1072,13 @@
     const uWall = uWallOf(p, facOf(0));
     const rt = N.ROOF_TYPES[p.roof.type] || {};
     const sAdj = (k, u) => (N.Statyb && N.Statyb.uAdj ? N.Statyb.uAdj(p, k, u) : u); // STATYB kabliukas: stogo ir grindų sluoksniai (be p.statyb – nekeičia)
-    const uRoof = sAdj('roof', scaleU(rt.green ? 0.11 : p.roof.type === 'mansard' ? 0.13 : 0.12, ins.roof0, ins.roof, LAM_ROOF));
-    const uRoofLow = sAdj('roof', scaleU(0.12, ins.roof0, ins.roof, LAM_ROOF));
+    const uRL = uLay(p, 'roof');
+    const uRoof = uRL || sAdj('roof', scaleU(rt.green ? 0.11 : p.roof.type === 'mansard' ? 0.13 : 0.12, ins.roof0, ins.roof, LAM_ROOF));
+    const uRoofLow = uRL || sAdj('roof', scaleU(0.12, ins.roof0, ins.roof, LAM_ROOF));
     const fnd = ex.foundation || 'PAM-01';
     const hasBase = levels[0] < 0;
-    const uFloor = sAdj('floor', scaleU(U_FLOOR[fnd] || 0.15, ins.floor0, ins.floor, LAM_FLOOR)), fF = FLOOR_F[fnd] || 0.6;
+    const uFloor = uLay(p, 'floor') || sAdj('floor', scaleU(U_FLOOR[fnd] || 0.15, ins.floor0, ins.floor, LAM_FLOOR)), fF = FLOOR_F[fnd] || 0.6;
+    const uBase = hasBase ? uLay(p, 'base') || sAdj('base', U_BASE) : null, uBaseFloor = hasBase ? uLay(p, 'floor') || sAdj('floor', U_BASE) : null; // rūsys: siena ir grindys grunte (temperatūros pataisos 0,6 ir 0,4)
 
     const el = { walls: { a: 0, ua: 0 }, roof: { a: 0, ua: 0 }, floor: { a: 0, ua: 0 }, edge: { a: 0, ua: 0, len: 0 }, windows: { a: 0, ua: 0 }, doors: { a: 0, ua: 0 }, garage: { a: 0, ua: 0 } };
     // ur – norminis U(A++) tai pačiai atitvarai (STR 2.01.02:2016 6 lentelė) Henv(A++) palyginimui (2 priedo 88 p.)
@@ -1086,7 +1093,7 @@
       const g = N.levelGeom(p, i);
       const below = i < 0;
       const h = (L.height + L.slab) / 100;
-      const uW = below ? sAdj('base', U_BASE) * 0.6 : N.Core && N.Core.facade && N.Core.facade.uLevel ? N.Core.facade.uLevel(p, i, (code) => uWallOf(p, code), facOf(i)) : uWallOf(p, facOf(i)); // Modulis C: U pagal fasado zonų dalis (akcentai)
+      const uW = below ? uBase * 0.6 : N.Core && N.Core.facade && N.Core.facade.uLevel ? N.Core.facade.uLevel(p, i, (code) => uWallOf(p, code), facOf(i)) : uWallOf(p, facOf(i)); // Modulis C: U pagal fasado zonų dalis (akcentai)
       // pastogė (attic.js): išorinės sienos žemesnės – mažiname plotą tuo pačiu santykiu kaip sąmatoje
       const AKn = N.Attic && N.Attic.info(p);
       const extLenAll = g.walls.filter((w) => w.ext).reduce((s2, w) => s2 + G.dist(w.a, w.b) / 100, 0);
@@ -1123,7 +1130,7 @@
       });
       // grindys žemiausiame aukšte + pamatų mazgas
       if (k === 0) {
-        put('floor', polyA(heatedPolys(i)), below ? sAdj('floor', U_BASE) * 0.4 : uFloor * fF, STR_A.U.floor * (below ? 0.4 : fF)); // STATYB kabliukas: rūsio grindys – grindų ant grunto sluoksniai
+        put('floor', polyA(heatedPolys(i)), below ? uBaseFloor * 0.4 : uFloor * fF, STR_A.U.floor * (below ? 0.4 : fF));
         el.edge.ua = el.edge.len * (below ? PSI_FOUND.basement : PSI_FOUND[fnd] || 0.1);
       } else {
         // virš nešildomo garažo ar lauko esančios grindys
@@ -1133,8 +1140,8 @@
           const gnd = i === ground[0] && prev < 0 ? regionArea(heatedPolys(i), N.levelPolys(p, prev)) : 0;
           const a = regionArea(heatedPolys(i), heatedPolys(prev)) - gnd; // TK-104: tikslus daugiakampių plotas
           if (gnd > 0.3) {
-            put('floor', gnd, uFloor * fF, STR_A.U.floor * fF);
             const lg = edgeOff(g, heatedPolys(i), N.levelPolys(p, prev), garageIds);
+            put('floor', gnd, (uLay(p, 'floor', { geo: { A: gnd, P: Math.max(1, lg), z: 0 } }) || uFloor) * fF, STR_A.U.floor * fF);
             el.edge.len += lg; el.edge.ua += lg * (PSI_FOUND[fnd] || 0.1);
           }
           if (a > 0.3) put('floor', a, 0.15, STR_A.U.floor);
@@ -1283,7 +1290,7 @@
     const Hfound = el.floor.ua + el.edge.ua;
     return {
       cls: cls[0], color: cls[2], C1, qh, qRef, QPRn, QNPRn, QhRef: BR.Q, HRef, months: B.months, aGain: B.a, lightE, pvUsedM, Qh, Qdhw, elec, fuel, pv, renewShare, ep, Ah, V, Aenv, compact,
-      Htr, Hve, Hbridge, H, loss, gains, util, gSol, gInt, sol, solW, el, uWall, uRoof, uRoofLow, uFloor, fF, recup: !!U.recup, hp, heat: heatId, heatName: HS.short,
+      Htr, Hve, Hbridge, H, loss, gains, util, gSol, gInt, sol, solW, el, uWall, uRoof, uRoofLow, uFloor, fF, uBase, uBaseFloor, fBase: 0.6, fBaseFloor: 0.4, recup: !!U.recup, hp, heat: heatId, heatName: HS.short,
       found: { id: hasBase ? 'basement' : fnd, H: Hfound, kwh: kwhOf(Hfound), psi: el.edge.len ? el.edge.ua / el.edge.len : 0 },
       ins, passA: cls[0] === 'A++', blocks, C2, n50, etaRec, failA, uA, uOk, Kers, renP, nrenP, Henv, HenvA, qv, fanW, QhwS, costYear: netElec * N.FUELS.el.price + pvFee + fuel * F.price,
     };

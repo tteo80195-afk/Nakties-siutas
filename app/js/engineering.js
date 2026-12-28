@@ -2044,6 +2044,7 @@
     const ex = p.exterior || {};
     const fnd = ex.foundation || 'PAM-01';
     const uWall = E ? E.uWall : 0.125, uRoof = E ? E.uRoof : 0.12, uRoofLow = E ? E.uRoofLow || E.uRoof : 0.12, uFloorEq = E ? E.uFloor * (E.fF || 0.6) : 0.09;
+    const uBaseEq = E && E.uBase ? E.uBase * E.fBase : 0.12 * 0.6, uBaseFloorEq = E && E.uBaseFloor ? E.uBaseFloor * E.fBaseFloor : 0.12 * 0.4; // rūsys: tie patys U ir temperatūros pataisos kaip energinėje klasėje
     const dtb = T.bridge != null ? T.bridge : 0.02;
     const eta = U.recup ? (T.eta != null ? T.eta : 0.8) : 0;
     const nInf = T.nInf ? T.nInf(!!U.recup) : U.recup ? 0.03 : 0.15;
@@ -2076,7 +2077,7 @@
         const parts = { wall: 0, win: 0, door: 0, roof: 0, floor: 0, tb: 0, adj: 0 };
         const area = { wall: 0, win: 0, door: 0, roof: 0, floor: 0 };
         let extLen = 0;
-        const uW = below ? 0.12 : uWall;
+        const uW = below ? uBaseEq : uWall;
         // išorinės sienos ir angos
         R.edges.filter((e) => e.ext).forEach((e) => { extLen += e.len / 100; area.wall += (e.len / 100) * h * kAtt; });
         R.ops.forEach(({ x, o, e }) => {
@@ -2091,7 +2092,7 @@
         // grindys
         if (li === low) {
           area.floor = G.absArea(R.r.pts) / 1e4; // ašimis, kaip energiniame naudingume
-          parts.floor = area.floor * (below ? 0.25 * 0.4 : uFloorEq) * dT;
+          parts.floor = area.floor * (below ? uBaseFloorEq : uFloorEq) * dT;
           const psi = below ? (T.psiFound && T.psiFound.basement) || 0.08 : (T.psiFound && T.psiFound[fnd]) || 0.1;
           parts.tb += extLen * psi * dT;
         } else {
@@ -2139,7 +2140,7 @@
     });
     const hr = out.filter((r) => r.heated); // nešildomos (techninė, sandėliukas) – tik per pertvaras iš šildomų
     const total = hr.reduce((s, r) => s + r.Phi, 0);
-    return { te, rooms: out, PhiT: hr.reduce((s, r) => s + r.PhiT, 0), PhiV: hr.reduce((s, r) => s + r.PhiV, 0), total, kW: total / 1000, eta, nInf, u: { wall: uWall, roof: uRoof, roofLow: uRoofLow, floor: uFloorEq, bridge: dtb } };
+    return { te, rooms: out, PhiT: hr.reduce((s, r) => s + r.PhiT, 0), PhiV: hr.reduce((s, r) => s + r.PhiV, 0), total, kW: total / 1000, eta, nInf, u: { wall: uWall, roof: uRoof, roofLow: uRoofLow, floor: E ? E.uFloor : uFloorEq / 0.6, fF: E ? E.fF : 0.6, base: E ? E.uBase : null, baseFloor: E ? E.uBaseFloor : null, bridge: dtb } };
   }
   /** Grindinio šildymo parinkimas: tiekimo temperatūra, žingsnis kiekvienai patalpai, trūkumas. */
   function sizeUFH(HL, Lrooms) {
@@ -4295,7 +4296,7 @@
       h += '</table>';
     }
     LS.warn.forEach((w) => { h += `<div class="warn" style="margin-top:6px">${esc(w.msg)}</div>`; });
-    h += `<p class="mu" style="font-size:12px">Perdavimas: sienos U ${N.fmtN(LS.u.wall, 3)}, stogas ${N.fmtN(LS.u.roof, 3)}, grindys ${N.fmtN(LS.u.floor, 3)} W/(m²·K) (kaip energiniame naudingume), langai pagal rėmą, šiluminiai tilteliai +${N.fmtN(LS.u.bridge, 2)} W/(m²·K). Vėdinimas ${LS.eta ? `su rekuperacija ${Math.round(LS.eta * 100)} %` : 'natūralus 0,5 1/h'}, infiltracija ${N.fmtN(LS.nInf, 2)} 1/h. Vidaus 20 °C, vonioje 24 °C. ${isHP ? 'Šilumos siurblio' : 'Šaltinio'} galia – nuostoliai ir karštas vanduo (${src.persons} žm. × ${N.fmtN(HD.dhwPer, 2)} kW) su 10 % atsarga.</p></details>`;
+    h += `<p class="mu" style="font-size:12px">Perdavimas: sienos U ${N.fmtN(LS.u.wall, 3)}, stogas ${N.fmtN(LS.u.roof, 3)}, grindys ant grunto ${N.fmtN(LS.u.floor, 3)} W/(m²·K) (iš projekto sluoksnių, kaip energiniame naudingume; grindims – temperatūros pataisa ${N.fmtN(LS.u.fF, 2)}), langai pagal rėmą, šiluminiai tilteliai +${N.fmtN(LS.u.bridge, 2)} W/(m²·K). Vėdinimas ${LS.eta ? `su rekuperacija ${Math.round(LS.eta * 100)} %` : 'natūralus 0,5 1/h'}, infiltracija ${N.fmtN(LS.nInf, 2)} 1/h. Vidaus 20 °C, vonioje 24 °C. ${isHP ? 'Šilumos siurblio' : 'Šaltinio'} galia – nuostoliai ir karštas vanduo (${src.persons} žm. × ${N.fmtN(HD.dhwPer, 2)} kW) su 10 % atsarga.</p></details>`;
     return h;
   }
   /** Apšvietimo patikra (dabartinis aukštas): norma, apskaičiuota apšvieta, šviestuvai ir atstumas iki artimiausio. */
@@ -5027,7 +5028,7 @@
       doc.text(lt(`Šilumos šaltinis: ${src.size} kW${LSp.flow ? ` · grindinio šildymo tiekimas ${LSp.flow}/${LSp.flow - HD.dT} °C` : ''}`), W - 14, y, { align: 'right' });
       y += 6;
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(93, 101, 115);
-      [`U, W/(m²·K): sienos ${N.fmtN(LSp.u.wall, 3)}, stogas ${N.fmtN(LSp.u.roof, 3)}, grindys ant grunto ${N.fmtN(LSp.u.floor, 3)} (su grunto pataisa), langai pagal rėmą; šiluminiai tilteliai +${N.fmtN(LSp.u.bridge, 2)} W/(m²·K) ir pamatų mazgas; pertvaros į vėsesnes patalpas U ${N.fmtN(HD.uInt, 1)}, į garažą ${N.fmtN(HD.uGarage, 1)}.`,
+      [`U, W/(m²·K): sienos ${N.fmtN(LSp.u.wall, 3)}, stogas ${N.fmtN(LSp.u.roof, 3)}, grindys ant grunto ${N.fmtN(LSp.u.floor, 3)} (su grunto įtaka; temperatūros pataisa ${N.fmtN(LSp.u.fF, 2)}), langai pagal rėmą; šiluminiai tilteliai +${N.fmtN(LSp.u.bridge, 2)} W/(m²·K) ir pamatų mazgas; pertvaros į vėsesnes patalpas U ${N.fmtN(HD.uInt, 1)}, į garažą ${N.fmtN(HD.uGarage, 1)}.`,
         `Vėdinimas: ${LSp.eta ? `tiekiamas oras po rekuperatoriaus (${Math.round(LSp.eta * 100)} %), šalinimo patalpose – perteka iš kitų patalpų (20 °C)` : 'natūralus, 0,5 1/h'}; infiltracija ${N.fmtN(LSp.nInf, 2)} 1/h. Šaltinio galia = (nuostoliai + karštas vanduo ${src.persons} žm. × ${N.fmtN(HD.dhwPer, 2)} kW) × 1,1.`,
         `Projektinė lauko temperatūra – ${HD.teSrc}. Grindinio šildymo galia pagal EN 1264 charakteristiką (paviršius ≤ 29 °C, vonioje ≤ 33 °C, ≤ ${HD.qMax} W/m²).`,
       ].concat(LSp.warn.map((w) => '! ' + w.msg)).forEach((t) => doc.splitTextToSize(lt(t), W - 28).forEach((ln) => { if (y < 204) { doc.text(ln, 14, y); y += 3.5; } }));

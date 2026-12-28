@@ -18,10 +18,10 @@
   /** Konstrukcijos dokumentams: viso namo sprendimai ir kiekviena siena su savais sluoksniais (statyb-sienos.js). */
   const kinds = (p) => {
     const K = S.summary(p).filter((x) => !S.KINDS[x.kind].when || S.KINDS[x.kind].when(p));
-    if (S.walls) S.walls(p).filter((w) => w.custom).forEach((w) => { const c = S.calc(w.layers, S.wallKind(w)), P = w.preset ? S.presetOf(S.wallKind(w), w.preset) : null; K.push({ kind: S.wallKind(w), name: 'Siena: ' + w.label, presetName: P ? P.name : 'savi sluoksniai', near: false, custom: true, layers: w.layers, U: c.U, R: c.R, t: c.t, rows: c.rows, vent: c.vent, wall: w.key }); });
+    if (S.walls) S.walls(p).filter((w) => w.custom).forEach((w) => { const c = S.calcP(p, w.layers, S.wallKind(w)), P = w.preset ? S.presetOf(S.wallKind(w), w.preset) : null; K.push({ kind: S.wallKind(w), name: 'Siena: ' + w.label, presetName: P ? P.name : 'savi sluoksniai', near: false, custom: true, layers: w.layers, U: c.U, R: c.R, Rl: c.Rl, Rg: c.Rg, ground: c.ground, t: c.t, rows: c.rows, vent: c.vent, wall: w.key }); });
     return K;
   };
-  const NOTE = 'U pagal STR 2.01.02:2016 (LST EN ISO 6946). Lambda – tipinės projektinės vertės, tikslinamos pagal gaminio deklaraciją. Preliminaru – ne darbo projektas.';
+  const NOTE = 'U pagal STR 2.01.02:2016 (LST EN ISO 6946; ant grunto – LST EN ISO 13370). Lambda – tipinės projektinės vertės, tikslinamos pagal gaminio deklaraciją. Preliminaru – ne darbo projektas.';
 
   /* ---------- CSV ---------- */
   const csv = (rows) => '\ufeff' + rows.map((r) => r.map((c) => '"' + String(c == null ? '' : typeof c === 'string' ? N.Statyb.tr(c) : c).replace(/"/g, '""') + '"').join(';')).join('\r\n') + '\r\n';
@@ -29,6 +29,7 @@
     const rows = [['Konstrukcija', 'Tipinis sprendimas', 'Nr.', 'Sluoksnis', 'Storis, mm', 'λ, W/(m·K)', 'R, m²·K/W', 'Įskaičiuota į U', 'Pastaba']];
     kinds(p).forEach((k) => {
       k.rows.forEach((r, i) => rows.push([k.name, k.presetName, i + 1, r.name, r.kind === 'mem' ? '' : fn(r.t, r.t % 1 ? 1 : 0), ['mem', 'air', 'vent', 'gr'].includes(r.kind) ? '' : fn(r.lam, 3), r.counted ? fn(r.R, 3) : '', r.counted ? 'taip' : 'ne', (r.main ? 'pagrindinis šiltinimas' : '') + (r.frac ? ` karkaso dalis ${fn(r.frac * 100, 0)} %` : '')]));
+      if (k.ground) rows.push([k.name, k.presetName, '', `Gruntas (LST EN ISO 13370${k.kind === 'floor' ? `: A = ${fn(k.ground.A, 1)} m², P = ${fn(k.ground.P, 1)} m` : `: gylis ${fn(k.ground.z, 2)} m`})`, '', fn(k.ground.lam, 1), fn(k.Rg, 3), 'taip', 'grunto λ – prielaida, tikslinama']);
       rows.push([k.name, k.presetName, '', 'IŠ VISO', fn(k.t, 0), '', fn(k.R, 3), '', `U = ${fn(k.U, 3)} W/(m²·K)${k.custom ? '; sluoksniai pakeisti rankomis' : ''}${k.near ? '; kaina pagal artimiausią įkainį – tikslinama' : ''}`]);
     });
     const RS = S.roofStruct ? S.roofStruct(p) : null;
@@ -155,7 +156,7 @@
       if (y + need > 200) { if (col === 0) { col = 1; y = 30; } else { head('Konstrukcijų sluoksniai (tęsinys)', NOTE); pages++; col = 0; y = 30; } }
       const x0 = M + col * (colW + 10);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); ink(); doc.text(lt(`${k.name}: U = ${fn(k.U, 3)} W/(m²·K)`), x0, y);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); mut(); doc.text(lt(`${k.presetName}; storis ${fn(k.t / 10, 1)} cm${k.custom ? '; sluoksniai pakeisti rankomis' : ''}${k.near ? '; kaina pagal artimiausią įkainį – tikslinama' : ''}`).slice(0, 110), x0, y + 4);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); mut(); doc.text(lt(`${k.presetName}; storis ${fn(k.t / 10, 1)} cm${k.custom ? '; sluoksniai pakeisti rankomis' : ''}${k.ground ? `; su grunto varža R = ${fn(k.Rg, 2)}` : ''}${k.near ? '; kaina pagal artimiausią įkainį – tikslinama' : ''}`).slice(0, 110), x0, y + 4);
       // pjūvio eskizas
       const sx = x0, sy = y + 7, sw = 22, sh = Math.max(14, k.rows.length * 4.3), vis = k.rows.filter((r) => r.kind !== 'mem' && r.t > 0), tot = vis.reduce((s, r) => s + r.t, 0) || 1, vert = k.kind === 'wall' || k.kind === 'found' || k.kind === 'base';
       let pos = 0;

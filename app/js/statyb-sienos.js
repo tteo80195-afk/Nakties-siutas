@@ -119,7 +119,7 @@
       try { g = N.levelGeom(p, li); } catch (e) { return; }
       const rooms = (p.rooms || []).filter((r) => r.level === li && r.pts && r.pts.length >= 3), polys = rooms.filter((r) => !(N.isOutdoor && N.isOutdoor(r))).map((r) => r.pts);
       (g.walls || []).filter((w) => w.kind !== 'fence' && (w.key || (w.keys || []).length)).forEach((w) => {
-        const G0 = wallGet(p, w), c = S.calc(G0.layers, kindOf(w)), len = dist(w.a, w.b) / 100, bearing = N.isBearingWall ? N.isBearingWall(w) : !!w.ext;
+        const G0 = wallGet(p, w), c = S.calcP(p, G0.layers, kindOf(w)), len = dist(w.a, w.b) / 100, bearing = N.isBearingWall ? N.isBearingWall(w) : !!w.ext;
         const near = (w.rooms || []).map((id) => rooms.find((r) => r.id === id)).filter(Boolean).map((r) => r.name || ((N.ROOM_TYPES || {})[r.type] || {}).name || r.type).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3);
         const kind = w.ext ? 'išorinė' : bearing ? 'vidinė laikanti' : 'pertvara';
         out.push({ key: w.key || w.keys[0], keys: keysOf(w), li, ext: !!w.ext, bearing, len, a: w.a, b: w.b, tPlan: w.t, asm: w.asm, wall: w, src: G0.src, custom: G0.custom, preset: G0.preset, layers: G0.layers, U: c.U, R: c.R, t: c.t,
