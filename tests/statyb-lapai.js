@@ -30,7 +30,7 @@ function pdfPages(buf) {
     await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForFunction(() => window.N && N.App && N.TEMPLATES && N.Statyb && N.Statyb.mepPdf && N.exportPDF, null, { timeout: 60000 }); await pg.evaluate(() => N.UIStart.setVersion('builder', true)); return pg; };
   const pg = await open();
   const want = process.argv.slice(2), all = await pg.evaluate(() => N.TEMPLATES.map((t) => t.id || t.key)), T = want.length ? want : all;
-  let worst = 0, sheets = 0;
+  let worst = 0, sheets = 0; const bigA4 = [];
   const queue = T.slice(), one = async (pg) => { for (let t; (t = queue.shift()); ) {
     const R = await pg.evaluate(async (t) => {
       N.App.newFromTemplate(t); const p = N.App.p, S = N.Statyb, d = N.Eng.view(p); if (!S.isBuilder(p)) return { nb: 1 };
@@ -45,7 +45,8 @@ function pdfPages(buf) {
       return { b64: btoa(s), lvs: lvs.length, L: L.map((x) => ({ kind: x.kind, S: x.S, fmt: x.fmt, no: x.noScale, plan: x.info && x.info.plan, bar: x.info && x.info.bar })), nList: S.mepSheets(p).length,
         el: [rows('mep-el1'), E.filter((q) => light(q) || sw(q) || q.t === 'panel').length + extra, rows('mep-el2'), E.filter((q) => !light(q) && !sw(q)).length], miss,
         circ: [info('mep-skydas').board.list.length, d.circuits.length, B.list.length], air: [info('mep-vedschema').sup || 0, sum(pt(d.vent, 'sup').map((q) => q.q)), info('mep-vedschema').ext || 0, sum(pt(d.vent, 'ext').map((q) => q.q))],
-        loops: [info('mep-sildschema').loops, sum(pt(d.heat, 'loop').map((q) => q.n)) + pt(d.heat, 'rad').length], fx: [info('mep-stovai').fixtures, pt(d.plumb, 'fix').length], flag: S.sheetKit.FLAG };
+        loops: [info('mep-sildschema').loops, sum(pt(d.heat, 'loop').map((q) => q.n)) + pt(d.heat, 'rad').length], fx: [info('mep-stovai').fixtures, pt(d.plumb, 'fix').length], flag: S.sheetKit.FLAG,
+        a4: await (async () => { const J4 = await S.jsPDF(), d4 = new J4.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), r4 = S.sheetPages(d4, p, await S.pdfFont(d4), { a4: true }); return { n: r4.length, big: r4.filter((x) => x.split).map((x) => x.kind + ' 1:' + x.S), pages: d4.getNumberOfPages() - 1, split: r4.filter((x) => x.split).length, bad: r4.filter((x) => x.fmt !== 'A4' || (!x.noScale && x.S > 200) || x.rk < 0.95).length }; })() };
     }, t);
     if (R.nb || R.none) { ok(false, `${t}: ${R.nb ? 'ne statybininko versija' : 'PDF tuščias, lapų ' + R.L}`); continue; }
     const P = pdfPages(Buffer.from(R.b64, 'base64')); sheets += P.length;
@@ -59,15 +60,20 @@ function pdfPages(buf) {
     ok(R.el[0] === R.el[1] && R.el[2] === R.el[3], `${t}: elektros žiniaraštis ${R.el.join(' / ')} (lapai / modelis)`); ok(R.miss === 0, `${t}: ${R.miss} grandinių trasa nepasiekia visų taškų`);
     ok(R.circ[0] === R.circ[1] && R.circ[1] === R.circ[2], `${t}: skydo schemoje grandinių ${R.circ.join(' / ')}`); ok(R.air[0] === R.air[1] && R.air[2] === R.air[3], `${t}: oro kiekiai ${R.air.join(' / ')}`);
     ok(R.loops[0] === R.loops[1], `${t}: šildymo kontūrų ${R.loops.join(' / ')}`); ok(R.fx[0] === R.fx[1], `${t}: prietaisų stovų schemoje ${R.fx.join(' / ')}`); ok(/Neperžiūrėta specialisto/.test(R.flag), 'žyma');
+    ok(R.a4.n === R.nList && R.a4.pages === R.nList + R.a4.split && !R.a4.bad, `${t}: bendrame A4 dokumente lapų ${R.a4.n} iš ${R.nList}, blogų ${R.a4.bad}`); if (R.a4.big.length) bigA4.push(t + ' ' + R.a4.big.join(', '));
   }
   };
   await Promise.all([pg].concat(await Promise.all(Array.from({ length: Math.min(4, T.length) - 1 }, open))).map(one));
   // bendras PDF (A4): statybininko versijoje – tie patys lapai tiksliu masteliu; paprastoje versijoje jų nėra
-  const X = await pg.evaluate(async () => { const S = N.Statyb, out = {}; out.simple = (() => { const f = S.isBuilder; S.isBuilder = () => false; const k = S.mepSheets(N.App.p).length; S.isBuilder = f; return k; })();
-    const J = await S.jsPDF(), doc = new J.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), lt = await S.pdfFont(doc), r = S.sheetPages(doc, N.App.p, lt, { a4: true }); out.L = r.map((x) => [x.fmt, x.S, x.noScale, x.info.bar]); out.b = btoa(doc.output()); return out; });
-  const P4 = pdfPages(Buffer.from(X.b, 'base64')).slice(1); ok(X.simple === 0, 'paprastoje versijoje lapų: ' + X.simple); ok(P4.length === X.L.length && P4.every((q) => Math.abs(q.w - 297) < 0.6), 'A4 lapų ' + P4.length);
-  P4.forEach((q, i) => { if (X.L[i][2]) return; const b = q.seg.find((s) => s.col === BAR), l = Math.abs(b.pts[1][0] - b.pts[0][0]), w = (X.L[i][3] * 10) / X.L[i][1]; ok(Math.abs(l - w) < 0.1, `A4 1:${X.L[i][1]}: ${l.toFixed(2)} ≠ ${w}`); });
+  // namas parenkamas tas pats kiekvieną kartą (anksčiau – kuris paskutinis baigtas lygiagrečiai, todėl patikrų skaičius svyravo 1000 / 1001)
+  const X = await pg.evaluate(async () => { N.App.newFromTemplate('seimos-100'); const S = N.Statyb, out = {}; out.simple = (() => { const f = S.isBuilder; S.isBuilder = () => false; const k = S.mepSheets(N.App.p).length; S.isBuilder = f; return k; })();
+    const J = await S.jsPDF(), doc = new J.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), lt = await S.pdfFont(doc), r = S.sheetPages(doc, N.App.p, lt, { a4: true }); out.L = r.map((x) => [x.fmt, x.S, x.noScale, x.info.bar, x.split]); out.b = btoa(doc.output()); return out; });
+  const P4 = pdfPages(Buffer.from(X.b, 'base64')).slice(1); ok(X.simple === 0, 'paprastoje versijoje lapų: ' + X.simple); ok(P4.length === X.L.length + X.L.filter((x) => x[4]).length && P4.every((q) => Math.abs(q.w - 297) < 0.6), 'A4 lapų ' + P4.length);
+  // padalyto lapo antras puslapis (ženklai ir žiniaraščiai) – be plano ir be liniuotės
+  const own = X.L.flatMap((x, i) => (x[4] ? [i, -1] : [i]));
+  P4.forEach((q, pi) => { const i = own[pi]; if (i < 0 || X.L[i][2]) return; const b = q.seg.find((s) => s.col === BAR), l = Math.abs(b.pts[1][0] - b.pts[0][0]), w = (X.L[i][3] * 10) / X.L[i][1]; ok(Math.abs(l - w) < 0.1, `A4 1:${X.L[i][1]}: ${l.toFixed(2)} ≠ ${w}`); });
   ok(!errs.length, 'konsolės klaidos: ' + errs.slice(0, 3).join(' | '));
+  if (bigA4.length) console.log('A4 dokumente netilpę žiniaraščiai (atskirame lape): ' + bigA4.join('; '));
   await br.close(); srv.close();
   console.log(`STATYB LAPAI: ${bad ? 'KLAIDA ' + bad : 'OK'} ${n - bad}/${n} (${T.length} šablonai, ${sheets} lapai, didžiausias mastelio nuokrypis PDF ${worst.toFixed(3)} mm)`); process.exit(bad ? 1 : 0);
 })();

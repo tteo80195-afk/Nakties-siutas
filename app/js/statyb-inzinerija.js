@@ -384,7 +384,7 @@
       const NM = { fix: 'Prietaisas (mėlynas – šaltas, raudonas – karštas)', wman: 'VK – vandens įvadas ir kolektorius', dhw: 'KV – karšto vandens talpykla', stack: 'S – nuotekų stovas Ø110', riser: 'St – vandentiekio stovas', inlet: 'Vandentiekio įvadas', 'sewer-out': 'Nuotekų išvadas', pump: 'NS – nuotekų siurblinė' };
       pt(P).forEach((q) => use(q.t, q.t === 'fix' ? Object.assign({}, q, { hot: true }) : q, NM[q.t] || q.t));
       [['cold', 'Šaltas vanduo'], ['hot', 'Karštas vanduo'], ['sewer', 'Nuotekos (i – nuolydis stovo link)']].forEach(([t, s]) => { if (ln(P, t).length) used.set('_' + t, [null, s, t === 'sewer' ? [2.4, 1.2] : t === 'hot' ? [1.6, 0.6] : null, C[t]]); });
-      tables.push({ t: 'Prietaisai', cols: [['Prietaisas', 30], ['Patalpa', 34], ['Vanduo', 12], ['Nuot.', 12, 'r']], rows: pt(P, 'fix').map((q) => [(FIXN[q.ft] || q.ft) + (q.n > 1 ? ' ×' + q.n : ''), rn(p, q.room), q.hot ? 'Š + K' : 'Š', q.dr ? 'Ø' + q.dr : '—']) });
+      tables.push({ t: 'Prietaisai', cols: [['Prietaisas', 30], ['Patalpa', 34], ['Vanduo', 12], ['Nuot.', 12, 'r']], rows: pt(P, 'fix').map((q) => [(FIXN[q.ft] || q.ft) + (q.n > 1 ? ' ×' + q.n : ''), rn(p, q.room), q.hot ? 'Š + K' : 'Š.', q.dr ? 'Ø' + q.dr : '—']) });
       tables.push({ t: 'Vamzdžiai (šis aukštas)', cols: [['Vamzdis', 48], ['Skersmuo', 18], ['Ilgis, m', 22, 'r']], rows: Object.keys(lens).sort().map((k) => { const [t, dd] = k.split('|'); return [{ cold: 'Šaltas vanduo', hot: 'Karštas vanduo', sewer: 'Nuotekos' }[t], 'Ø' + dd, fn(lens[k], 1)]; }) });
       tables.notes = ['Skersmenys – išoriniai, mm. Vanduo – grindyse / sienose nuo kolektoriaus; karšto vandens vamzdžius izoliuoti.', 'Prieš uždengiant – hidraulinis bandymas ir nuotraukos (skirtukas „Kontrolė“).'];
     }
@@ -428,13 +428,14 @@
     }
     // šalia plano: ženklai ir žiniaraščiai
     const pb = out.bbox(true); scaleBar(out, wb.x0, pb.y0 - u(9));
-    const Hmm = Math.max(o.Hmm || 214, Math.min((pb.h * 10) / S_, 900)), col = Column(out, pb.x1 + u(10), pb.y1, o.Hmm || Hmm, 88);
+    // o.split (A4 dokumentas): viename lape tik planas (kuo stambesnis), ženklai ir žiniaraščiai – kitame (rest)
+    const Hmm = Math.max(o.Hmm || 214, Math.min((pb.h * 10) / S_, 900)), rest = o.split ? tight(new Out(S_)) : null, col = rest ? Column(rest, 0, 0, o.Hmm || Hmm, 88) : Column(out, pb.x1 + u(10), pb.y1, o.Hmm || Hmm, 88);
     col.title('Sutartiniai ženklai');
-    used.forEach((v, k) => { if (k[0] === '_') col.sym((x, y) => out.ln([x - u(3.4), -y], [x + u(4.6), -y], 'thin', { L: 'INZ', col: v[3], w: v[4] || 0.3, dash: v[2] || undefined }), v[1]); else col.sym((x, y) => Sy.draw(Object.assign({}, v[0], { x: x - (v[0].wall ? u(1) : 0), y, ang: 0 })), v[1]); });
+    used.forEach((v, k) => { if (k[0] === '_') col.sym((x, y) => (rest || out).ln([x - u(3.4), -y], [x + u(4.6), -y], 'thin', { L: 'INZ', col: v[3], w: v[4] || 0.3, dash: v[2] || undefined }), v[1]); else col.sym((x, y) => (rest ? Sym(rest) : Sy).draw(Object.assign({}, v[0], { x: x - (v[0].wall ? u(1) : 0), y, ang: 0 })), v[1]); });
     tables.forEach((t) => { if (t.rows.length) { col.title(t.t); col.table(t.cols, t.rows); } });
     (tables.notes || []).forEach((s) => col.text(s));
     col.text(FLAG + '.', 2);
-    return { out, info: { tables, lens, plan: { w: wb.x1 - wb.x0, h: wb.y1 - wb.y0 }, bar: S_ <= 100 ? 500 : 1000 } };
+    return { out, rest, info: { tables, lens, plan: { w: wb.x1 - wb.x0, h: wb.y1 - wb.y0 }, bar: S_ <= 100 ? 500 : 1000 } };
   }
   const lab = []; // valoma kiekvienam planui (žr. planB)
   const planB = (p, kind, li, S_, o) => { lab.length = 0; return plan(p, kind, li, S_, o); };
@@ -603,9 +604,9 @@
   const NOSC = 'Schema be mastelio. ' + FLAG;
   Object.keys(SYS).forEach((k) => { DR.kinds[k] = { list: (p) => (hasEng(p) ? indoorLv(p) : []), title: (p, li) => SYS[k].name + ' – ' + lv(li), num: (p, li) => SYS[k].code + '-' + lvNo(li), scales: [50, 100, 150, 200, 250, 300], sub: FLAG, build: (p, li, S_, o) => planB(p, k, li, S_, o), notes: () => [] }; });
   [['mep-skydas', 'E-S', 'Elektros skydo vienlinijinė schema', schBoard], ['mep-stovai', 'VN-S', 'Vandentiekio ir nuotekų stovų schema', schWater], ['mep-sildschema', 'ŠL-S', 'Šildymo sistemos schema', schHeat], ['mep-vedschema', 'VĖ-S', 'Vėdinimo sistemos schema', schVent]].forEach(([k, num, name, f]) => {
-    DR.kinds[k] = { list: (p) => (hasEng(p) ? [0] : []), title: () => name, num: () => num, scales: [100, 110, 125, 150, 175, 200, 250], noScale: true, sub: NOSC, build: (p) => { const r = f(p); return r; }, notes: () => [] };
+    DR.kinds[k] = { list: (p) => (hasEng(p) ? [0] : []), title: () => name, num: () => num, scales: [55, 60, 70, 80, 90, 100, 110, 125, 150, 175, 200, 250], noScale: true, sub: NOSC, build: (p) => { const r = f(p); return r; }, notes: () => [] };
   });
-  // schemos mažinamos keičiant tik „S“ – primityvai piešiami tais pačiais cm
+  // schemos didinamos ar mažinamos iki lapo (be mastelio) keičiant tik „S“ – primityvai piešiami tais pačiais cm
   ['mep-skydas', 'mep-stovai', 'mep-sildschema', 'mep-vedschema'].forEach((k) => { const b = DR.kinds[k].build; DR.kinds[k].build = (p, a, S_) => { const r = b(p); if (S_ && S_ !== 100) { r.out.S = S_; r.out.a.forEach((e) => { ['h', 'w'].forEach((q) => { if (e[q]) e[q] = (e[q] * 100) / S_; }); if (Array.isArray(e.dash)) e.dash = e.dash.map((v) => (v * 100) / S_); }); } return r; }; });
   const ORDER = ['mep-el1', 'mep-el2', 'mep-skydas', 'mep-vn', 'mep-stovai', 'mep-sild', 'mep-sildschema', 'mep-ved', 'mep-vedschema'];
   const mepSheets = (p) => ORDER.flatMap((k) => DR.kinds[k].list(p).map((a) => ({ kind: k, arg: a })));
@@ -647,22 +648,38 @@
     o = o || {}; const KD = DR.kinds[it.kind], title = DR.titleOf(it.kind, p, it.arg), num = KD.num(p, it.arg);
     const fmts = o.a4 ? [['A4', 297, 210]] : FMT, scales = o.a4 && KD.scales && KD.scales[0] < 50 ? KD.scales.concat([30, 40]) : o.a4 ? [50, 75, 100, 125, 150, 200, 250, 300] : KD.noScale ? KD.scales : o.scales || (KD.scales && KD.scales[0] < 50 ? KD.scales : [50, 100]);
     let best = null;
-    const tryFit = (S_, f) => { const mL = o.a4 ? 8 : 20, m = o.a4 ? 8 : 10, bh = o.a4 ? 13 : 24, W = f[1] - mL - m - 8, H = f[2] - 2 * m - bh - 6; const r = KD.build(p, it.arg, S_, { Hmm: H, pdf: true }), bb = r.out.bbox(), k = 10 / S_; return bb.w * k <= W && bb.h * k <= H ? { S: S_, f, r, bb, k, mL, m, bh, W, H } : null; };
-    if (KD.noScale) { for (const f of fmts) { for (const S_ of KD.scales.slice(0, o.a4 ? 99 : 3)) if ((best = tryFit(S_, f))) break; if (best) break; } if (!best) best = tryFit(400, fmts[0]); }
-    else for (const S_ of scales) { for (const f of fmts) if ((best = tryFit(S_, f))) break; if (best) break; }
-    if (!best) { const f = fmts[fmts.length - 1], S_ = 400; best = tryFit(S_, f); if (!best) return null; }
-    const { f, r, bb, k, mL, m, bh, W, H } = best;
-    if (o.first) doc.setPage(1); else doc.addPage([f[1], f[2]], 'landscape');
-    const PW = f[1], PH = f[2], X0 = mL, X1 = PW - m, Y1 = PH - m;
-    drawPrims(doc, r.out, X0 + 4 + (W - bb.w * k) / 2, m + 3 + Math.max(0, (H - bb.h * k) / 2), bb.x0, bb.y1, k, lt);
-    doc.setDrawColor(17, 19, 23); doc.setLineWidth(0.5); doc.rect(X0, m, X1 - X0, PH - 2 * m);
+    const tryFit = (S_, f, split, made) => { const mL = o.a4 ? 8 : 20, m = o.a4 ? 8 : 10, mt = o.a4 ? 11.5 : 10, mb = o.a4 ? 13.5 : 10, bh = o.a4 ? 13 : 24, W = f[1] - mL - m - 8, H = f[2] - mt - mb - bh - 6; const r = made || KD.build(p, it.arg, S_, { Hmm: H, pdf: true, split }), bb = r.out.bbox(), k = 10 / S_; return bb.w * k <= W && bb.h * k <= H ? { S: S_, f, r, bb, k, mL, m, mt, mb, bh, W, H } : null; };
+    if (KD.noScale) { for (const f of fmts) { for (const S_ of KD.scales.filter((x) => o.a4 || x <= 125)) if ((best = tryFit(S_, f))) break; if (best) break; } if (!best) best = tryFit(400, fmts[0]); }
+    else {
+      // A4: žiniaraščių stulpelis nemažėja su masteliu – jei lapas netelpa iki 1:150, ženklai ir žiniaraščiai keliami į atskirą lapą (anksčiau lapas likdavo 1:400 arba dingdavo)
+      const one = o.a4 && KD.scales && KD.scales[0] >= 50 ? scales.filter((x) => x <= 150) : scales;
+      for (const S_ of one) { for (const f of fmts) if ((best = tryFit(S_, f))) break; if (best) break; }
+      // mazgai A4: užrašai užima fiksuotą plotį, todėl lapas, sudėtas masteliu 1:20, mažinamas visas (ir užrašai, ne mažiau kaip iki 1:40) – mastelis lieka tikslus
+      if (!best && o.a4 && one === scales) for (const S_ of [25, 30, 40]) {
+        const W4 = tryFit(20, [fmts[0][0], (fmts[0][1] * S_) / 20 + 40, (fmts[0][2] * S_) / 20 + 80]); if (!W4) continue;
+        const q = tryFit(400, fmts[0], false, W4.r), z = 20 / S_, k = 10 / S_; if (!q || W4.bb.w * k > q.W || W4.bb.h * k > q.H) continue;
+        W4.r.out.a.forEach((e) => { ['h', 'w'].forEach((c) => { if (e[c]) e[c] *= z; }); if (Array.isArray(e.dash)) e.dash = e.dash.map((v) => v * z); });
+        best = Object.assign(q, { S: S_, k, bb: W4.bb, r: W4.r }); break;
+      }
+      if (!best && one !== scales) for (const S_ of scales) if ((best = tryFit(S_, fmts[0], true))) break;
+    }
+    if (!best) { const f = fmts[fmts.length - 1], S_ = 400; best = tryFit(S_, f); if (!best) { if (N.reportError) N.reportError('statyb.lapas.netelpa', new Error(title)); return null; } }
+    const { f, r, bb, k, mL, m, mt, mb, bh, W, H } = best;
+    const PW = f[1], PH = f[2], X0 = mL, X1 = PW - m, Y1 = PH - mb; // A4 – tarp bendro dokumento antraštės ir poraštės
+    const page = (out, bb, k, first, last) => {
+    if (first && o.first) doc.setPage(1); else doc.addPage([f[1], f[2]], 'landscape');
+    drawPrims(doc, out, X0 + 4 + (W - bb.w * k) / 2, mt + 3 + (first ? Math.max(0, (H - bb.h * k) / 2) : 2), bb.x0, bb.y1, k, lt);
+    doc.setDrawColor(17, 19, 23); doc.setLineWidth(0.5); doc.rect(X0, mt, X1 - X0, PH - mt - mb);
     // spaudas (apatinė juosta)
     const y = Y1 - bh, T = (x, yy, s, h, b, c, al) => { doc.setFont('helvetica', b ? 'bold' : 'normal'); doc.setFontSize(h * 2.8346); doc.setTextColor(...rgb(c || C.ink)); doc.text(lt(s), x, yy, al ? { align: al } : undefined); };
     doc.setFillColor(255, 255, 255); doc.setLineWidth(0.35); doc.rect(X0, y, X1 - X0, bh, 'FD');
     const cx = [X1 - (o.a4 ? 58 : 92), X1 - (o.a4 ? 34 : 54), X1 - (o.a4 ? 16 : 26)]; cx.forEach((x) => doc.line(x, y, x, Y1));
-    const z = o.a4 ? 0.62 : 1; T(X0 + 3, y + 7 * z, title, 4.4 * (o.a4 ? 0.8 : 1), true); T(X0 + 3, y + 13.5 * z, short(p.name || 'Mano namas', 60) + ' · ' + new Date().toLocaleDateString(N.LOCALE || 'lt-LT'), 2.8 * (o.a4 ? 0.8 : 1), false, C.mu); T(X0 + 3, y + 19.5 * z, FLAG + (KD.sub && !/^Neper|^Schema/.test(KD.sub) ? '. ' + KD.sub : '.'), 2.5 * (o.a4 ? 0.8 : 1), true, '#c0262d');
-    [['Mastelis', KD.noScale ? 'be mastelio' : '1:' + best.S], ['Formatas', f[0]], ['Lapas', num]].forEach(([a, b], i) => { T(cx[i] + 2, y + 6 * z, a, 2.2 * (o.a4 ? 0.85 : 1), false, C.mu); T(cx[i] + 2, y + 15 * z, b, (i === 0 && KD.noScale ? 3 : 4) * (o.a4 ? 0.7 : 1), true); });
-    return { S: best.S, fmt: f[0], title, num, noScale: !!KD.noScale, kind: it.kind, arg: it.arg, info: r.info };
+    const z = o.a4 ? 0.62 : 1; T(X0 + 3, y + 7 * z, title + (last ? ' (ženklai ir žiniaraščiai)' : ''), 4.4 * (o.a4 ? 0.8 : 1), true); T(X0 + 3, y + 13.5 * z, short(p.name || 'Mano namas', 60) + ' · ' + new Date().toLocaleDateString(N.LOCALE || 'lt-LT'), 2.8 * (o.a4 ? 0.8 : 1), false, C.mu); T(X0 + 3, y + 19.5 * z, FLAG + (KD.sub && !/^Neper|^Schema/.test(KD.sub) ? '. ' + KD.sub : '.'), 2.5 * (o.a4 ? 0.8 : 1), true, '#c0262d');
+    [['Mastelis', KD.noScale ? 'be mastelio' : last ? '—' : '1:' + best.S], ['Formatas', f[0]], ['Lapas', num + (last ? 'a' : '')]].forEach(([a, b], i) => { T(cx[i] + 2, y + 6 * z, a, 2.2 * (o.a4 ? 0.85 : 1), false, C.mu); T(cx[i] + 2, y + 15 * z, b, (i === 0 && KD.noScale ? 3 : 4) * (o.a4 ? 0.7 : 1), true); });
+    };
+    page(r.out, bb, k, true, false);
+    let rk = 1; if (r.rest) { const rb = r.rest.bbox(); rk = Math.min(1, W / (rb.w * k), H / (rb.h * k)); page(r.rest, rb, k * rk, false, true); }
+    return { S: best.S, fmt: f[0], split: !!r.rest, rk, title, num, noScale: !!KD.noScale, kind: it.kind, arg: it.arg, info: r.info };
   }
   const ltPdf = (lt0) => { const asc = (s) => String(s).replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/→/g, '->').replace(/′/g, "'").replace(/Φ/g, 'F').replace(/Ψ/g, 'Psi').replace(/λ/g, 'lambda').replace(/Σ/g, 'Suma').replace(/⌈|⌉/g, '').replace(/Δ/g, 'd').replace(/[  ]/g, ' '); return (s) => { s = String(s); return (lt0 || ((x) => x))(asc(S.tr ? S.tr(s) : s)); }; };
   function sheetPages(doc, p, lt0, o) { const lt = ltPdf(lt0), done = []; ((o && o.list) || mepSheets(p)).forEach((it) => { try { const r = sheetPage(doc, p, it, lt, o); if (r) done.push(r); } catch (e) { if (N.reportError) N.reportError('statyb.lapas.' + it.kind, e); else console.error(e); } }); return done; }

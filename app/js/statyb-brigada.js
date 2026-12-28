@@ -259,13 +259,13 @@
     doc.addPage = () => addPage('a4', 'landscape');
     // titulinis lapas
     const today = dstr(new Date());
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(24); doc.setTextColor(17, 19, 23); doc.text(lt('Dokumentai brigadai'), 14, 40);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(24); doc.setTextColor(17, 19, 23); doc.text(lt(S.tr('Dokumentai brigadai')), 14, 40);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(13); doc.text(lt(p.name || 'Mano namas'), 14, 52);
     doc.setFontSize(10); doc.setTextColor(93, 101, 115);
-    ['1. Medžiagų užsakymo sąrašas pagal etapus (su atsarga užsakymui)', '2. Pjovimo sąrašas: gegnės ir sijos', '3. Darbų žiniaraštis brigadai', '', 'Sudaryta ' + today + ' pagal projekto modelį ir sąmatą. Preliminaru: kiekius, ilgius ir terminus prieš užsakant ir pjaunant', 'patikrinkite su projektuotoju ir pamatuokite vietoje. Kainų šiame dokumente nėra.'].forEach((t, i) => doc.text(lt(t), 14, 70 + i * 7));
+    ['1. Medžiagų užsakymo sąrašas pagal etapus (su atsarga užsakymui)', '2. Pjovimo sąrašas: gegnės ir sijos', '3. Darbų žiniaraštis brigadai', '', 'Sudaryta ' + today + ' pagal projekto modelį ir sąmatą. Preliminaru: kiekius, ilgius ir terminus prieš užsakant ir pjaunant', 'patikrinkite su projektuotoju ir pamatuokite vietoje. Kainų šiame dokumente nėra.'].forEach((t, i) => doc.text(lt(S.tr(t)), 14, 70 + i * 7));
     const n = crewPdfPages(doc, p, lt);
     const total = doc.getNumberOfPages();
-    for (let i = 1; i <= total; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(93, 101, 115); doc.text(lt((p.name || 'Mano namas') + ' · dokumentai brigadai · ' + today), 14, 204); doc.text(i + ' / ' + total, 283, 204, { align: 'right' }); }
+    for (let i = 1; i <= total; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(93, 101, 115); doc.text(lt((p.name || 'Mano namas') + ' · ' + S.tr('dokumentai brigadai') + ' · ' + today), 14, 204); doc.text(i + ' / ' + total, 283, 204, { align: 'right' }); }
     crewPdf.last = { pages: total, sections: n };
     return doc.output('blob');
   }
