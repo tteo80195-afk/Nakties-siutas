@@ -10,6 +10,6 @@ Pilnas aprašas su atkartojimu ir kadrais: `git show origin/darbas/e1228-naujoka
 | STATYBININKAS | R21 paprastoje versijoje PDF pirmiausia siūlo 53 puslapių paketą – numatytas turi būti trumpas kliento PDF (su VIDUS dėl mygtuko) | R24 raudoni įspėjimai šablono PDF: šalinti priežastį arba ramiai paaiškinti; R23 savo lapuose |
 | KOKYBĖ | testas: kaina ir trukmė viršuje = „Sąmatoje“ po kiekvieno Atšaukti / Grąžinti (R3) | testas: vartotojui nematomi vidiniai užrašai (R17) |
 
-**R20 (savininko sprendimas):** paprastoje versijoje – vienas skaičius visur; rezervo ir „su rizikomis“ intervalo nėra, nes rinkos kaina +10 % jau įskaičiuota.
+**R20 (koordinatoriaus sprendimas, savininkas dar gali pakeisti):** paprastoje versijoje kol kas rodomas vienas skaičius visur, be „su rizikomis“ intervalo. Pagrindas – savininko 12-20 taisyklė „rezervo eilutės nėra, rinka +10 %“. Intervalo skaičiavimo neištrinti, tik nerodyti paprastoje versijoje.
 
 Suliejimo pastaba: PAGRINDINIS sulieja `darbas/e1228-statybininkas` kartu su KOKYBĖS grindų U testais (žr. KOKYBĖS būseną).
