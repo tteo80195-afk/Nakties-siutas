@@ -19,8 +19,8 @@ export function planoLangas(kur, { gauk, rasyk, pasirinkta }) {
 
   function piesk(modelis) {
     const k = g(), m = modelis || k.modelis, r = `${k.pastatas.id}|${k.aukstas}|${red}`;
-    lap.innerHTML = planas(m, k.aukstas, { ekranas: ekr(), redaguoti: red, pazymeti: [...(k.pazymeti || []), ...(pas ? [pas.id] : [])] });
-    const s = svg(); const v = s.getAttribute('viewBox').split(' ').map(Number); u = +s.dataset.u; if (r !== ank || !vb) { vb = null; ank = r; } else s.setAttribute('viewBox', vb.join(' ')); piesk.v0 = v;
+    lap.innerHTML = planas(m, k.aukstas, { ekranas: ekr(), mastelis: vb && r === ank ? piesk.v0[2] / vb[2] : 1, redaguoti: red, pazymeti: [...(k.pazymeti || []), ...(pas ? [pas.id] : [])] });
+    piesk.k = vb && r === ank ? piesk.v0[2] / vb[2] : 1; const s = svg(); const v = s.getAttribute('viewBox').split(' ').map(Number); u = +s.dataset.u; if (r !== ank || !vb) { vb = null; ank = r; } else s.setAttribute('viewBox', vb.join(' ')); piesk.v0 = v;
     if (!modelis) { juosta(k); kortele(k); }
   }
   function juosta(k) {
@@ -50,7 +50,9 @@ export function planoLangas(kur, { gauk, rasyk, pasirinkta }) {
   // ————— pelė ir lietimas —————
   const tsk = (e) => { const m = svg().getScreenCTM(); return m ? [(e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d] : [0, 0]; };
   const dabVb = () => vb || (vb = svg().getAttribute('viewBox').split(' ').map(Number));
-  function mastelis(kt, [x, y]) { const v = dabVb(), p = piesk.v0, w = Math.max(p[2] / 40, Math.min(p[2] * 1.6, v[2] / kt)), q = w / v[2]; vb = [x - (x - v[0]) * q, y - (y - v[1]) * q, w, v[3] * q]; svg().setAttribute('viewBox', vb.join(' ')); }
+  function mastelis(kt, [x, y]) { const v = dabVb(), p = piesk.v0, w = Math.max(p[2] / 40, Math.min(p[2] * 1.6, v[2] / kt)), q = w / v[2]; vb = [x - (x - v[0]) * q, y - (y - v[1]) * q, w, v[3] * q]; svg().setAttribute('viewBox', vb.join(' ')); clearTimeout(ramus); ramus = setTimeout(uzrasai, 160); }
+  // mastelį nustojus keisti užrašai perpiešiami įprasto dydžio
+  let ramus = 0; const uzrasai = () => { if (!lap.isConnected || !vb) return; if (seansas) { ramus = setTimeout(uzrasai, 160); return; } if (Math.abs(Math.log((piesk.v0[2] / vb[2]) / (piesk.k || 1))) > 0.12) piesk(); };
   lap.addEventListener('wheel', (e) => { e.preventDefault(); mastelis(Math.exp(-e.deltaY * 0.0016), tsk(e)); juosta(g()); }, { passive: false });
   // artimiausias patalpos kraštas po žymekliu
   function krastas(k, p) { let g_ = null, m = u * 0.9; for (const z of k.modelis.zonos) if (aukstoRaktas(k.modelis, z.aukstas) === k.f) z.kontura.forEach((a, i) => { const d = R.atstumasIkiAtkarpos(p, a, z.kontura[(i + 1) % z.kontura.length]); if (d < m) { m = d; g_ = { id: z.id, i }; } }); return g_; }

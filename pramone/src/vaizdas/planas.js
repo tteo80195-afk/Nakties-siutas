@@ -1,6 +1,7 @@
 // 2D aukšto planas – gryna funkcija modelis → SVG tekstas (tinka ir ekranui, ir dokumentams, ir Node testams).
 import { dezute, plotas, centras, sukimas, krastai, viduje } from '../branduolys/geom.js';
 import { profilis } from '../branduolys/profiliai.js';
+import { keliuSvg } from '../vidus/keliai.js';
 import { aukstoRaktas, kopijosAukste } from '../branduolys/modelis.js';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -20,7 +21,7 @@ function etiketesVieta(k) {
   return g;
 }
 
-export function planas(m, aukstas, { matmenys = true, asys = true, etiketes = true, baldai = true, pazymeti = [], plocioPx = 0, ekranas = null, redaguoti = false } = {}) {
+export function planas(m, aukstas, { matmenys = true, asys = true, etiketes = true, baldai = true, pazymeti = [], plocioPx = 0, ekranas = null, redaguoti = false, mastelis = 1 } = {}) { // mastelis – kiek planas priartintas: užrašai lieka to paties dydžio, atsiranda smulkesnių patalpų vardai
   const a = aukstoRaktas(m, aukstas) || m.aukstai[0], d = dezute(a.kontura), zz = m.zonos.filter((z) => aukstoRaktas(m, z.aukstas) === a), pz = new Set(pazymeti);
   const lauke = zz.filter((z) => z.lauke).map((z) => dezute(z.kontura));
   const dx0 = Math.min(d.x0, ...lauke.map((q) => q.x0)), dy0 = Math.min(d.y0, ...lauke.map((q) => q.y0)), dx1 = Math.max(d.x1, ...lauke.map((q) => q.x1)), dy1 = Math.max(d.y1, ...lauke.map((q) => q.y1));
@@ -72,21 +73,28 @@ export function planas(m, aukstas, { matmenys = true, asys = true, etiketes = tr
       o.push(`<g ${t} ${id}>${v}</g>`);
     }
   }
+  if (etiketes && matmenys) o.push(keliuSvg(m, a.id, u / Math.max(1, mastelis), d));
   if (etiketes) {
+    const u0 = u; { const u = u0 / Math.max(1, mastelis);
     const taskai = el.filter((e) => e.rusis === 'kolona').flatMap((e) => kop.get(e).map(([, q]) => { const b = e.kelias ? e.kelias[0] : e.pos; return [b[0] + (q[0] || 0), b[1] + (q[1] || 0)]; }));
+    const rS = u * 0.8, stot = matmenys ? (m.stoteles || []).filter((q) => q.aukstas === a.id).map((q) => q.pos) : [];
     for (const z of zz) { // netelpančio pavadinimo nerašom: patalpų sąrašas yra šone, o priartinus planą vietos atsiranda
       const q = dezute(z.kontura), p = plotas(z.kontura), vardas = String(z.pav || z.paskirtis || ''), n = Math.max(3, vardas.length * 0.56), st = q.h > q.w * 1.5 && n * u > q.w * 0.9, w = st ? q.h : q.w, hh = st ? q.w : q.h, e = Math.min(u * 1.15, (w * 0.92) / n, hh * 0.36);
       if (e < u * 0.62) continue;
       const c = etiketesVieta(z.kontura); if (!st) for (const t of taskai) if (Math.abs(t[0] - c[0]) < n * e * 0.5 && t[1] > c[1] - e && t[1] < c[1] + e * 1.4) { const y = t[1] - e * 2; if (viduje([c[0], y - e * 0.6], z.kontura)) c[1] = y; break; }
+      if (!st) for (const t of stot) if (Math.abs(t[0] - c[0]) < n * e * 0.5 + rS && t[1] > c[1] - e - rS && t[1] < c[1] + e * 1.3 + rS) { // vardas – virš stotelės skritulio arba po juo
+        const y = [t[1] - rS - e * 1.4, t[1] + rS + e * 1.05].filter((v) => viduje([c[0], v - e * 0.7], z.kontura) && viduje([c[0], v + e * 1.1], z.kontura)).sort((p, q) => Math.abs(p - c[1]) - Math.abs(q - c[1]))[0]; if (y != null) c[1] = y; break; }
       o.push(`<g text-anchor="middle" pointer-events="none" transform="translate(${f2(c[0])} ${f2(c[1])})${st ? ' rotate(-90)' : ''}"><text font-size="${f2(e)}" fill="#23282c" paint-order="stroke" stroke="#fff" stroke-opacity=".75" stroke-width="${f2(e * 0.22)}">${esc(vardas)}</text><text y="${f2(e * 1.15)}" font-size="${f2(e * 0.88)}" fill="#59636a" paint-order="stroke" stroke="#fff" stroke-opacity=".75" stroke-width="${f2(e * 0.2)}">${sk(p)} m²</text></g>`);
+    }
     }
   }
   o.push('<g pointer-events="none">');
+  const uL = u / Math.max(1, mastelis);
   if (asys && m.asys) {
     const r = u * 0.85, ret = (v) => { const s = []; let pr = -Infinity; for (const [i, x] of v.entries()) if (x - pr >= r * 2.1) { s.push([i, x]); pr = x; } return s; };
     const raide = (i) => (i >= 24 ? 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(i / 24) - 1] : '') + 'ABCDEFGHJKLMNPQRSTUVWXYZ'[i % 24];
-    for (const [i, x] of ret(m.asys.x || [])) o.push(`<path d="M${f2(x)} ${f2(dy0 - u * 2.6)}V${f2(d.y1 + u * 0.8)}" stroke="#b06a3b" stroke-opacity=".5" stroke-width="${f2(u * 0.05)}" stroke-dasharray="${f2(u)} ${f2(u * 0.3)} ${f2(u * 0.2)} ${f2(u * 0.3)}"/><circle cx="${f2(x)}" cy="${f2(dy0 - u * 3.5)}" r="${f2(r)}" fill="#fff" stroke="#b06a3b" stroke-width="${f2(u * 0.07)}"/><text x="${f2(x)}" y="${f2(dy0 - u * 3.5)}" font-size="${f2(u * 0.9)}" text-anchor="middle" dominant-baseline="central" fill="#8a4d24">${i + 1}</text>`);
-    for (const [i, y] of ret(m.asys.y || [])) o.push(`<path d="M${f2(dx0 - u * 2.6)} ${f2(y)}H${f2(d.x1 + u * 0.8)}" stroke="#b06a3b" stroke-opacity=".5" stroke-width="${f2(u * 0.05)}" stroke-dasharray="${f2(u)} ${f2(u * 0.3)} ${f2(u * 0.2)} ${f2(u * 0.3)}"/><circle cx="${f2(dx0 - u * 3.5)}" cy="${f2(y)}" r="${f2(r)}" fill="#fff" stroke="#b06a3b" stroke-width="${f2(u * 0.07)}"/><text x="${f2(dx0 - u * 3.5)}" y="${f2(y)}" font-size="${f2(u * 0.9)}" text-anchor="middle" dominant-baseline="central" fill="#8a4d24">${raide(i)}</text>`);
+    for (const [i, x] of ret(m.asys.x || [])) o.push(`<path d="M${f2(x)} ${f2(dy0 - u * 2.6)}V${f2(d.y1 + u * 0.8)}" stroke="#b06a3b" stroke-opacity=".5" stroke-width="${f2(uL * 0.05)}" stroke-dasharray="${f2(uL)} ${f2(uL * 0.3)} ${f2(uL * 0.2)} ${f2(uL * 0.3)}"/><circle cx="${f2(x)}" cy="${f2(dy0 - u * 3.5)}" r="${f2(r)}" fill="#fff" stroke="#b06a3b" stroke-width="${f2(u * 0.07)}"/><text x="${f2(x)}" y="${f2(dy0 - u * 3.5)}" font-size="${f2(u * 0.9)}" text-anchor="middle" dominant-baseline="central" fill="#8a4d24">${i + 1}</text>`);
+    for (const [i, y] of ret(m.asys.y || [])) o.push(`<path d="M${f2(dx0 - u * 2.6)} ${f2(y)}H${f2(d.x1 + u * 0.8)}" stroke="#b06a3b" stroke-opacity=".5" stroke-width="${f2(uL * 0.05)}" stroke-dasharray="${f2(uL)} ${f2(uL * 0.3)} ${f2(uL * 0.2)} ${f2(uL * 0.3)}"/><circle cx="${f2(dx0 - u * 3.5)}" cy="${f2(y)}" r="${f2(r)}" fill="#fff" stroke="#b06a3b" stroke-width="${f2(u * 0.07)}"/><text x="${f2(dx0 - u * 3.5)}" y="${f2(y)}" font-size="${f2(u * 0.9)}" text-anchor="middle" dominant-baseline="central" fill="#8a4d24">${raide(i)}</text>`);
   }
   if (matmenys) {
     const y = d.y1 + u * 2.6, x = d.x1 + u * 2.6, s = `stroke="#59636a" stroke-width="${f2(u * 0.07)}"`, t = u * 0.35;
