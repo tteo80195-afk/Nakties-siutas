@@ -4,6 +4,7 @@ import T from './index.js';
 import { surink, pasiekiamumas } from './tikrink.js';
 import { maisa } from '../../bendra/masinos.js';
 import { plotas } from '../hangaras/statyklis.js';
+import { skaiciuok as skaiciuokKonstr } from '../../statybininkas/index.js';
 
 export const atsitiktinis = (i) => { const p = {}; T.parametrai.forEach((a, j) => { const r = maisa(i * 97 + 13, j + 100); p[a.id] = a.rusis === 'skaicius' ? Math.round((a.min + r * (a.max - a.min)) / a.zingsnis) * a.zingsnis : a.rusis === 'jungiklis' ? r < 0.5 : a.pasirinkimai[Math.floor(r * a.pasirinkimai.length)].v; }); return p; };
 const skaiciai = (o, k = '') => { if (typeof o === 'number') { if (!Number.isFinite(o)) throw new Error('NaN/Infinity: ' + k); } else if (Array.isArray(o)) o.forEach((v, i) => skaiciai(v, `${k}[${i}]`)); else if (o && typeof o === 'object') for (const [a, v] of Object.entries(o)) skaiciai(v, k + '.' + a); };
@@ -51,4 +52,12 @@ test('norimas vietų skaičius parenka matmenis arba pasako, kodėl netelpa', ()
 test('patalpų plotas ne didesnis už bendrą', async () => {
   const { plotai } = await import('../../branduolys/isvesk.js');
   for (const p of [...T.sablonai.map((s) => s.param), ...Array.from({ length: 60 }, (_, i) => atsitiktinis(i + 900))]) { const m = T.sukurk(p), P = plotai(m); assert.ok(P.naudingas <= P.bendras + 1, `${Math.round(P.naudingas)} > ${Math.round(P.bendras)} ${JSON.stringify(m.param)}`); }
+});
+
+test('kraštinis ilgis ar modulių skaičius neperkrauna pamatų ir TT plokščių', () => {
+  const S = (id) => T.sablonai.find((s) => s.id === id).param;
+  for (const [id, P] of [['miesto', { moduliai: 5 }], ['miesto', { ilgis: 150 }], ['prekybos', { moduliai: 5 }], ['prekybos', { ilgis: 150 }], ['persedimo', { ilgis: 150 }], ['persedimo', { ilgis: 150, gruntas: 180 }]]) {
+    const blogi = skaiciuokKonstr(T.sukurk({ ...S(id), ...P })).konstrukcija.elementai.filter((e) => e.isnaudojimas > 1);
+    assert.deepEqual(blogi.map((e) => e.pav), [], `${id} ${JSON.stringify(P)}`);
+  }
 });

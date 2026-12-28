@@ -23,3 +23,9 @@ test('kai „downloads“ neleidžiama – pasakoma, ne tyli', async () => {
   const p = await ruosk(false); await p.getByRole('button', { name: 'Projekto meniu' }).click(); await p.getByRole('button', { name: /Išsaugoti į failą/ }).click();
   await p.waitForSelector('.pran'); assert.match(await p.locator('.pran').textContent(), /neleidžiama/); await p.close();
 });
+test('puslapis nesikreipia į internetą: vienas failas, jokių išorinių užklausų ir išteklių', async () => {
+  const p = await A.puslapis({ plotis: 1280, aukstis: 720, dpr: 0.5, be: '&be-sesiu' }), U = []; p.on('request', (r) => U.push(r.url())); await p.reload(); await p.waitForFunction(() => window.PRAMONE);
+  for (const [t, s] of [['bokstas', 'miesto-biurai'], ['ateitis', 'bustine'], ['pirtis', 'miesto-pirtis']]) { await p.evaluate(([t, s]) => { PRAMONE.atidaryk(t, s, { laikas: 'vakaras', versija: 'statybininkams' }); PRAMONE.rodyk({ vaizdas: 'planas' }); }, [t, s]); for (const k of ['Dokumentai', 'Kaina']) await p.locator('[role=tab]', { hasText: k }).first().click(); }
+  const T = await p.evaluate(() => ({ isor: [...document.querySelectorAll('script[src],link[href],img[src],iframe,source[src]')].map((e) => e.src || e.href || e.tagName).filter((u) => !/^(data|blob):/.test(u)), ist: performance.getEntriesByType('resource').map((r) => r.name).filter((u) => !/^(data|blob):/.test(u)) }));
+  assert.deepEqual(U.filter((u) => !/^(file|data|blob):/.test(u)), []); assert.deepEqual(T.isor, []); assert.deepEqual(T.ist, []); assert.deepEqual(p.klaidos, []); await p.close();
+});
