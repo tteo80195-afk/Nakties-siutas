@@ -16,6 +16,7 @@ export default (B) => {
   m('p-tvenkinys', '#39535a', 0.04, 0, { envMapIntensity: 1.5, clearcoat: 1 }); m('p-krantas', '#a39b88', 0.95, 0, { rastas: 'zvyras' });
   // Tas pats fasadas ant skirtingos laikančios sienos (sąmatai); piešia siena, todėl fasado sistema pati nieko nededa
   for (const f of ['p-rastai', 'p-lentos-rudos', 'p-degintas', 'p-plyta', 'p-klintis', 'p-akmuo-tamsus', 'p-tinkas', 'p-varis']) for (const k of ['mediena', 'klt', 'muras', 'gelzbetonis']) m0(`${f}-${k}`, ...A[f]);
+  for (const k of ['mediena', 'gelzbetonis']) m0(`p-dazytas-${k}`, ...A['p-dazai']);
   for (const [id, pav, medz] of [['pirtis-medis', 'Medžio lentos', 'p-lentos-rudos'], ['pirtis-medis-degintas', 'Degintas medis', 'p-degintas'], ['pirtis-klinkeris', 'Plytos', 'p-plyta'], ['pirtis-akmens', 'Klintis', 'p-klintis'], ['pirtis-akmens-skalda', 'Tamsus akmuo', 'p-akmuo-tamsus'], ['pirtis-tinkas', 'Tinkas', 'p-tinkas'], ['pirtis-skarda-varis', 'Varis', 'p-varis']]) B.registruokFasada(id, { pav, medz, param: [], tik: 'pirtis', sukurk: () => [] });
   r('p-sviestuvas', (k, w, d, h) => { k.c('v-balta', w / 2, w / 2, h, 0, 0, 0, 20).c('v-lempa', w * 0.38, w * 0.38, 0.008, 0, -0.004, 0, 18); });
   r('p-svieslangis', (k, w, d) => { for (const s of [-1, 1]) k.d('v-antracitas', w, 0.34, 0.08, 0, 0, s * (d / 2 - 0.04)).d('v-antracitas', 0.08, 0.34, d - 0.16, s * (w / 2 - 0.04)); const g = new THREE.SphereGeometry(1, 16, 6, 0, 2 * PI, 0, PI / 2); g.scale(w * 0.46, 0.16, d * 0.46); k.geom('v-stiklas-matinis', g, 0, 0.33, 0); });

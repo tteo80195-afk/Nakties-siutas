@@ -1,9 +1,10 @@
 // Pirtys, SPA ir baseinai: nuo kaimo pirtelės iki didelių termų. Gryna logika – be DOM ir three.
 import { apv, plotas, ribos } from '../../vidus/geom.js';
 import { planuok, H, H_RUSIO, PIRTYS } from './planas.js';
-import { atkarpos, durys, langai, vidiniaiStiklai, sienuElementai, centrasT, isorine } from './sienos.js';
+import { atkarpos, durys, langai, vidiniaiStiklai, APD, sienuElementai, centrasT, isorine } from './sienos.js';
 import { irenkPirti } from './iranga.js';
 import { baseinoSkyle, konstrukcija, KONSTR } from './konstrukcija.js';
+import { kolonuVietos } from './kolonos.js';
 import { MIKRO, N } from './normos.js';
 import { tikrink } from './tikrinimas.js';
 import { sablonai } from './sablonai.js';
@@ -75,6 +76,7 @@ function statyk(p, kf) {
   }
   // Laiptinių geometrija: aikštelė prie koridoriaus (mažesnis y), laiptai ir liftas gilyn
   for (const r of pl.patalpos) if (r.r === 'laiptine') { const [x0, , x1, y1] = r.st, kr = Math.abs(x0) > Math.abs(x1) ? 1 : -1, xl = kr > 0 ? x0 + 1.4 : x1 - 1.4; r.lx = { x: apv(xl), y: apv(y1 - 2.25), sg: kr, lx: apv(kr > 0 ? x0 + 3.55 : x1 - 3.55), ly: apv(y1 - 3.4) }; r.skyle = [xl - 1.25, y1 - 4.35, xl + 1.25, y1 - 0.15].map((v) => apv(v)); }
+  K.aukstu = (r) => pl.turiai.find((t) => t.id === r.turis)?.aukstu || 1;                     // po antro aukšto išorine siena – laikanti siena
   const el = sienuElementai(viso, K, { hS, z0: (r) => (r.aukstas < 0 ? -H_RUSIO : r.aukstas * H), ts: K.ts, tp: K.tp });
   const zonos = pl.patalpos.map((r) => {
     const m = MIKRO[r.r], z = { id: r.id, aukstas: AID(r.aukstas), nr0: r.aukstas, z: r.aukstas < 0 ? -H_RUSIO : r.aukstas * H, paskirtis: r.r, pav: r.pav, kontura: r.poly, h: r.lauke ? 0 : hS(r) };
@@ -90,7 +92,12 @@ function statyk(p, kf) {
   for (const b of pl.baseinai) { b.plotas = apv(b.forma === 'apvalus' ? (Math.PI * b.w * b.w) / 4 : b.w * b.d, 1); b.turis = apv((b.plotas * (b.gyliai[0] + b.gyliai[1])) / 2, 1); }
   for (const b of pl.baseinai) { const z = zonos.find((q) => q.id === b.r); (z.skyles ||= []).push(baseinoSkyle(b).map((q) => q.map((v) => apv(v)))); }
   pl.pr.turis = pl.baseinai.reduce((s, b) => s + b.turis, 0);
-  el.push(...irenkPirti(zonos, pl.baseinai, p, pl.pr)); const { el: ke, kn } = konstrukcija(pl, viso, K, p, zonos); el.push(...ke);
+  // Vidinis stačiakampis įrangai: kontūras be tikro sienų storio ir apdailos
+  for (const z of zonos) { const r = pl.patalpos.find((q) => q.id === z.id); if (!r.st || r.lauke || z.kontura.length !== 4) continue; const g = ribos(z.kontura), d = [0, 0, 0, 0], K4 = [g.x0, g.y0, g.x1, g.y1];
+    for (const s of viso) { if (s.a !== r && s.b !== r) continue; const X = Math.abs(s.u[0]) > 0.5, v = X ? s.p0[1] : s.p0[0], i = X ? (Math.abs(v - g.y0) < Math.abs(v - g.y1) ? 1 : 3) : Math.abs(v - g.x0) < Math.abs(v - g.x1) ? 0 : 2; d[i] = Math.max(d[i], (s.isor ? 0 : s.t / 2) + APD); }
+    const [a, b, c, e] = K4.map((v, i) => apv(v + (i < 2 ? 1 : -1) * d[i], 3)); z.vidus = [[a, b], [c, b], [c, e], [a, e]]; }
+  const kol = kolonuVietos(pl, viso, p.antras ? 2.9 : 3.5);
+  el.push(...irenkPirti(zonos, pl.baseinai, p, pl.pr, kol)); const { el: ke, kn } = konstrukcija(pl, viso, K, p, zonos, kol); el.push(...ke);
   return { pl, zonos, el, kn, viso, truksta, K };
 }
 
@@ -104,16 +111,16 @@ const isorineAtk = (s) => isorine(s);
 
 export function sukurk(param = {}) {
   const { p, pataisyta } = normalizuok(param), kf = {}; let S;
-  for (let i = 0; i < 7; i++) {                                        // jei netelpa reikiami dušai, WC ar spintelės – patalpa didinama
+  for (let i = 0; i < 12; i++) {                                        // jei netelpa reikiami dušai, WC ar spintelės – patalpa didinama
     S = statyk(p, kf); const maz = S.zonos.filter((z) => z.iranga?.reikia && z.iranga.reikia > (z.iranga.dusai ?? z.iranga.wc ?? z.iranga.spinteles)); if (!maz.length) break;
-    for (const z of maz) kf[z.id] = (kf[z.id] || 1) * 1.22;
+    for (const z of maz) kf[z.id] = (kf[z.id] || 1) * Math.min(1.45, Math.max(1.12, (z.iranga.reikia / Math.max(1, z.iranga.dusai ?? z.iranga.wc ?? z.iranga.spinteles)) * 1.06));
   }
   const { pl, zonos, el, kn, viso, truksta, K } = S, aukstai = [];
   for (const nr of [-1, 0, 1]) {
     const pat = pl.patalpos.filter((r) => r.aukstas === nr && (!r.lauke || r.id === 'takas')); if (!pat.length) continue; const k = kilpos(atkarpos(pat.map((r) => ({ ...r, lauke: false }))));
     aukstai.push({ id: AID(nr), nr: nr < 0 ? -1 : nr + 1, z: nr < 0 ? -H_RUSIO : nr * H, h: nr < 0 ? H_RUSIO : H, paskirtis: nr < 0 ? 'technine' : 'pirtis', pav: nr < 0 ? 'Rūsys' : `${nr + 1} aukštas`, kontura: k[0], skyles: k.slice(1), pasukta: 0 });
   }
-  for (const z of zonos) { delete z.nr0; if (z.durys.some((d) => d.tipas === 'anga')) z.atvira = true; } for (const e of el) if (typeof e.aukstas === 'number') e.aukstas = AID(e.aukstas);
+  for (const z of zonos) { delete z.nr0; delete z.vidus; if (z.durys.some((d) => d.tipas === 'anga')) z.atvira = true; } for (const e of el) if (typeof e.aukstas === 'number') e.aukstas = AID(e.aukstas);
   const R = ribos(pl.patalpos.flatMap((r) => r.poly)), sal = Math.max(...pl.turiai.map((t) => t.h * (t.aukstu || 1)));
   const lb = pl.patalpos.filter((r) => r.r === 'laiptine' && r.aukstas === 0), iej = zonos.find((z) => z.id === 'vestibiulis').durys.find((d) => d.tipas === 'iejimas');
   const SG = p.tvenkinys ? Math.max(24, (R.x1 - R.x0) * 0.7) : 10;

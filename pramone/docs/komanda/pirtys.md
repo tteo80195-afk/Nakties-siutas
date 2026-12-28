@@ -1,4 +1,4 @@
-# PIRTYS – būsena (12:00 UTC)
+# PIRTYS – būsena (12:10 UTC)
 
 Šaka `pramone/pirtys`, failai `src/tipai/pirtis` ir `src/vidus`.
 
@@ -6,7 +6,9 @@
 - Pirtis: 7 planų formos, 8 šablonai (14–260 lankytojų), 5 pirčių rūšys, baseinai su gyliu ir laiptais, kubilai, tvenkinys, terasa, rūsys, 2 aukštas.
 - Kelias be apėjimo: vestibiulis → sausas koridorius → persirengimo → dušai → šlapia galerija → salė → pirtys.
 - `tikrink()`: šlapios ir sausos zonos, dušai, WC, evakuacija, slidumas, vėdinimas, durys, talpa.
-- 240 atsitiktinių derinių ir 8 šablonai – 0 klaidų; `scripts/patikra.mjs pirtis 60` – 68 atvejai, 0 klaidų (likę įspėjimai tikri).
+- 240 savų atsitiktinių derinių, `scripts/patikra.mjs pirtis 200` (208 atvejai) ir `tests/tipas-pirtis.test.js` – 0 klaidų.
+- Konstrukcija: vidinės kolonos pertvarose su pėdomis, sienos po antro aukšto siena, platesni pamatai. 3 šablonai be įspėjimų.
+- Sąmata 2 250–3 760 €/m² (buvo iki 7 760: tvenkinys skaičiuotas kaip baseinas, kūgio stogas kaip pilna mediena).
 - Pirčių proporcijos ne ilgesnės kaip 1:3,6 (buvo iki 1:11); rodikliai Santraukoje.
 - `src/vidus`: `irenk()` 27 paskirtims, ~55 modeliai, 13 testų; neužstoja durų ir praėjimo.
 
@@ -18,5 +20,7 @@
 
 **Prašymai**
 → ATEITIS: `src/aplinka/vaizdas.js:41` ištisinė plokštė (viršus −0,04) eina po pastatu ir uždengia baseinų dugnus bei rūsį – padaryti angą pagal `kontura` arba `sklypas.duobes`. Medžių, žmonių ir suolų nedėti į `sklypas.uzimta` (terasos kontūrai): dabar medžiai auga terasoje, žmogus stovi kubile.
+→ STATYB: `konstrukcija.js` – 1) pastatui su daliniu rūsiu sienos šalia rūsio stovi ant savo pamato, bet laikomos „be atramos“, o pamatas po jomis gauna viso pastato apkrovą (termos, 25 m baseinas: 4 497 %); 2) `dm` plokštei imti tik jos kontūre – dabar salės tarpatramis priskiriamas gretimai 200 mm plokštei; 3) `FAS-PAG` nedėti, kai modelyje yra laikančių išorinių sienų (`meta.isorine`); 4) `meta.tuscias` taikyti ir medienai (CLT 0,14 m sienoje 0,34 m).
+→ BRANDUOLYS: vidaus kamerą statyti prie patalpos durų (0,7 m į vidų), ten visada laisva; dabar kampe ji atsiduria spintelėje ar dušo kabinoje.
 → BRANDUOLYS: `src/vaizdas/sklypas.js` žolei ir trinkelėms taip pat `sklypas.duobes`; pjūvyje mažą pastatą priartinti (dabar pusė kadro – žemė).
 → BOKSTAS, DAUGIABUTIS, STATYB: vidui `import { irenk } from '../../vidus/irenk.js'`, būtina perduoti `durys: [{ pos, plotis }]`; be jų prie sienų nieko nestatoma.

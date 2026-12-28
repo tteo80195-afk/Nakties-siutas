@@ -152,7 +152,7 @@ export function planuok(p, kf) {
       J.push(['galerija', 'jungtis', 'anga'], ['jungtis', 'sale', 'anga'], ['sale', 'lauke', 'terasa'], ['sale', 'lauke', 'terasa'], ['galerija', 'lauke', 'avarinis']);
       for (const q of pr.pirtys) J.push([q.id, 'sale', 'sauna']); if (poil) J.push(['poilsis', 'sale', 'stikl'], ['poilsis', 'lauke', 'terasa']); if (bar) J.push(['baras', 'sale', 'anga']); if (tech) J.push(['technine', 'lauke', 'tarnyb']);
       Dp = cy + Rh + zd; pr.rotonda = { c: [cx, cy], Rh, zd, rb };
-      if (p.terasa) { const i0 = ats[kr - 1][1], i1 = kam.length > kr ? ats[kr][0] : M - tarp, far = Dp + 5 + (p.laukoBaseinas ? 3 : 0), arc = []; for (let q = i0; q <= i1; q++) arc.push(tsk(Rh, q)); const a = tsk(Rh + zd, i0), b = tsk(Rh + zd, i1), xa = Math.max(a[0], cx + 5), xb = Math.min(b[0], cx - 5); pr.terPoly = [...arc, b, [xb, Math.max(b[1], cy + Rh)], [xb, far], [xa, far], [xa, Math.max(a[1], cy + Rh)], a]; pr.terSt = [xb, cy + Rh, xa, far]; }
+      if (p.terasa) { const i0 = ats[kr - 1][1], i1 = kam.length > kr ? ats[kr][0] : M - tarp, far = Dp + 5 + (p.laukoBaseinas ? 3 : 0), arc = []; for (let q = i0; q <= i1; q++) arc.push(tsk(Rh, q)); const a = tsk(Rh + zd, i0), b = tsk(Rh + zd, i1), xa = Math.max(a[0], cx + 5), xb = Math.min(b[0], cx - 5); const yT = cy + Rh + zd + 0.1, kB = b[0] > xb + 0.01 ? [[b[0], yT], [xb, yT]] : [[xb, Math.max(b[1], cy + Rh)]], kA = a[0] < xa - 0.01 ? [[xa, yT], [a[0], yT]] : [[xa, Math.max(a[1], cy + Rh)]]; pr.terPoly = [...arc, b, ...kB, [xb, far], [xa, far], ...kA, a]; pr.terSt = [xb, cy + Rh, xa, far]; }
     }
   }
   // Tūrio patalpos

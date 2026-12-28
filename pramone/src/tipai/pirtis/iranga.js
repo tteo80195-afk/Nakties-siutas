@@ -1,5 +1,5 @@
 // Pirties patalpų įranga: suolai, krosnys, dušai, baseinai, gultai. Pirtims – sava vietinė sistema: durys ties y=0, x – palei durų sieną.
-import { apv, ribos, telpa } from '../../vidus/geom.js';
+import { apv, itrauk, ribos, telpa, viduje } from '../../vidus/geom.js';
 import { Deliotojas, grupuok } from '../../vidus/deliotojas.js';
 import { irenk, kiekis } from '../../vidus/irenk.js';
 import { N } from './normos.js';
@@ -41,7 +41,7 @@ const PIRTIES = {
     const gl = pak.reduce((s, p) => s + p.d, 0), platu = F.w > gl + g + 1.3, telpa1 = platu || F.w > gl + 0.95;
     const L = suolai(F, l, z, MED[S.suolai] || 'p-drebule', pak, { sonas: telpa1 ? (kair ? 1 : 0) : undefined, nuoSono: platu ? 1.35 : Math.max(1.35, g + 1.1) });
     dalis(F, l, z, 'p-krosnis', 'v-antracitas', kair ? 0.12 : F.w - g - 0.12, 0.12, g, g, 0.95, { rusis: 'krosnis', meta: { kW, akmenys: Math.round(kW * 6), vaizdui: { tipas: 'elektrine' } } });
-    dalis(F, l, z, 'p-kibiras', MED.termo, kair ? 0.1 : F.w - 0.4, g + 0.2, 0.3, 0.3, 0.32, { rusis: 'iranga' });
+    if (F.d - gl > g + 0.52) dalis(F, l, z, 'p-kibiras', MED.termo, kair ? 0.1 : F.w - 0.4, g + 0.2, 0.3, 0.3, 0.32, { rusis: 'iranga' });
     return { vietos: Math.floor(L / N('suoloVieta')), kW, suoloIlgis: apv(L, 1) };
   },
   garine(F, l, z) {
@@ -73,33 +73,34 @@ const PIRTIES = {
 };
 
 // Įrengia visas zonas. z – zona su durys, mikro; bas – baseinai; grąžina elementus, zonai prideda `iranga` duomenis
-export function irenkPirti(zonos, bas, p, pr) {
+export function irenkPirti(zonos, bas, p, pr, kol = []) {
   const el = [], zst = p.stilius || 'sviesus', gr = Object.fromEntries(pr.grupes.map((g) => [g[0], g[2]]));
-  for (const z of zonos) {
-    const kl = bas.filter((b) => b.r === z.id).map((b) => ({ x: b.x, y: b.y, w: b.w + 0.5, d: b.d + 0.5, k: 0 })), par = { z: z.z, durys: z.durys, kliutys: kl };
+  for (const z0 of zonos) {
+    const z = z0.vidus ? { ...z0, kontura: z0.vidus } : z0;
+    const kl = bas.filter((b) => b.r === z.id).map((b) => ({ x: b.x, y: b.y, w: b.w + 0.5, d: b.d + 0.5, k: 0 })).concat(kol.filter((c) => (z.nr0 < 0 || c.aukstai.includes(z.nr0)) && viduje([c.x, c.y], itrauk(z.kontura, -0.15))).map((c) => ({ x: c.x, y: c.y, w: 0.34, d: 0.24, k: c.k }))), par = { z: z.z, durys: z.durys, kliutys: kl };
     const g = z.id.split('-')[1], ded = (e) => { el.push(...e); return e; };
     if (PIRTIES[z.paskirtis] && !z.durys.length) continue;   // be durų – klaidą parodys tikrink()
-    if (PIRTIES[z.paskirtis]) { const F = remelis(z), l = []; z.iranga = PIRTIES[z.paskirtis](F, l, z.z, p); ded(grupuok(l, z)); continue; }
+    if (PIRTIES[z.paskirtis]) { const F = remelis(z, z0.vidus ? -0.06 : 0.12), l = []; z0.iranga = z.iranga = PIRTIES[z.paskirtis](F, l, z.z, p); ded(grupuok(l, z)); continue; }
     if (z.id.startsWith('dus-')) {
       const L = new Deliotojas(z, { durys: z.durys, z: z.z, takas: 0.8 }), reik = dusuSk(gr[g]); let v = 0;
       const D = { w: 0.95, d: 0.95, h: 2.15, priekis: 0.75, rusis: 'iranga', modelis: 'v-dusas', medz: 'v-stiklas' };
       v += L.prieSienos({ ...D, w: 1.5, d: 1.3, modelis: 'v-dusas-zn', priekis: 0.8 }, { n: reik > 3 || g === 's' ? 1 : 0 });
       v += L.prieSienos(D, { n: reik - v, tarpas: 0, krastai: 'ilgiausi' }); if (v < reik) v += L.prieSienos({ ...D, w: 0.9, d: 0.9, priekis: 0.7 }, { n: reik - v, tarpas: 0 });
-      L.prieSienos({ w: 0.9, d: 0.2, h: 0.35, priekis: 0.5, rusis: 'iranga', modelis: 'p-kabliukai', medz: 'v-metalas', z: 0 }, { n: 1 }); ded(L.elementai()); z.iranga = { dusai: v, reikia: reik }; continue;
+      L.prieSienos({ w: 0.9, d: 0.2, h: 0.35, priekis: 0.5, rusis: 'iranga', modelis: 'p-kabliukai', medz: 'v-metalas', z: 0 }, { n: 1 }); ded(L.elementai()); z0.iranga = z.iranga = { dusai: v, reikia: reik }; continue;
     }
-    if (z.id.startsWith('wcs-')) { const e = ded(irenk(z, zst, { ...par, rusis: 'wc', vnt: wcSk(gr[g]), zn: false, pisuarai: 0, takas: 0.7 })); z.iranga = { wc: kiekis(e, 'v-wc-kabina') + kiekis(e, 'v-wc'), reikia: wcSk(gr[g]) }; continue; }
-    if (z.id.startsWith('pers-')) { const e = ded(irenk(z, zst, { ...par, rusis: 'persirengimo', vnt: Math.ceil(gr[g] * 1.1) })); z.iranga = { spinteles: kiekis(e, 'v-spintele') * 2, reikia: gr[g] }; continue; }
-    if (z.id === 'wczn') { const e = ded(irenk(z, zst, { ...par, rusis: 'wc-zn', takas: 0.9 })); z.iranga = { wcZn: kiekis(e, 'v-wc-zn') }; continue; }
+    if (z.id.startsWith('wcs-')) { const e = ded(irenk(z, zst, { ...par, rusis: 'wc', vnt: wcSk(gr[g]), zn: false, pisuarai: 0, takas: 0.7 })); z0.iranga = z.iranga = { wc: kiekis(e, 'v-wc-kabina') + kiekis(e, 'v-wc'), reikia: wcSk(gr[g]) }; continue; }
+    if (z.id.startsWith('pers-')) { const e = ded(irenk(z, zst, { ...par, rusis: 'persirengimo', vnt: Math.ceil(gr[g] * 1.1) })); z0.iranga = z.iranga = { spinteles: kiekis(e, 'v-spintele') * 2, reikia: gr[g] }; continue; }
+    if (z.id === 'wczn') { const e = ded(irenk(z, zst, { ...par, rusis: 'wc-zn', takas: 0.9 })); z0.iranga = z.iranga = { wcZn: kiekis(e, 'v-wc-zn') }; continue; }
     if (z.paskirtis === 'sale') {
       const L = new Deliotojas(z, { durys: z.durys, kliutys: kl, z: z.z, takas: 1.2 }), r = ribos(z.kontura);
       if (p.plaukimo !== 'nera') L.prieSienos({ w: 0.8, d: 0.9, h: 2.1, priekis: 0.5, rusis: 'iranga', modelis: 'p-gelbetojas', medz: 'v-balta' }, { n: 1, nuo: 'centras' });
       if (p.saltas) L.prieSienos({ w: 0.9, d: 0.8, h: 2.3, priekis: 0.6, rusis: 'iranga', modelis: 'p-kibiro-dusas', medz: 'p-termo' }, { n: 1 });
       L.prieSienos({ w: 0.6, d: 0.6, h: 1.0, priekis: 0.6, rusis: 'iranga', modelis: 'p-ledo-fontanas', medz: 'p-akmuo' }, { n: pr.pirtys.length > 2 ? 1 : 0 });
       const v = L.prieSienos({ w: 0.72, d: 2.0, h: 0.95, priekis: 0.5, modelis: 'v-gultas', medz: 'v-azuolas' }, { n: Math.min(40, Math.ceil(p.lankytojai * 0.12) + 1), tarpas: 0.4, krastai: 'ilgiausi' });
-      L.kampuose({ w: 0.6, d: 0.6, h: 2, priekis: 0, modelis: 'v-augalas', medz: 'v-augalas' }, r.w * r.d > 120 ? 3 : 1); ded(L.elementai()); z.iranga = { gultai: v }; continue;
+      L.kampuose({ w: 0.6, d: 0.6, h: 2, priekis: 0, modelis: 'v-augalas', medz: 'v-augalas' }, r.w * r.d > 120 ? 3 : 1); ded(L.elementai()); z0.iranga = z.iranga = { gultai: v }; continue;
     }
     if (z.paskirtis === 'terasa') {
-      const L = new Deliotojas(z, { durys: z.durys.length ? z.durys : [{ pos: z.kontura[0], plotis: 1 }], kliutys: kl, z: z.z, takas: 1 }); z.iranga = {};
+      const L = new Deliotojas(z, { durys: z.durys.length ? z.durys : [{ pos: z.kontura[0], plotis: 1 }], kliutys: kl, z: z.z, takas: 1 }); z0.iranga = z.iranga = {};
       if (z.id === 'terasa' && p.kubilai) z.iranga.kubilai = L.salos({ w: 2.2, d: 2.2, h: 1.05, priekis: 0, rusis: 'baseinas', modelis: 'p-kubilas', medz: 'p-termo' }, { n: p.kubilai, zx: 1.2, zy: 1.2, krastas: 0.9 }) || L.prieSienos({ w: 2.2, d: 2.2, h: 1.05, priekis: 0.8, rusis: 'baseinas', modelis: 'p-kubilas', medz: 'p-termo' }, { n: p.kubilai, krastai: 'ilgiausi', tarpas: 0.8 });
       if (z.id === 'terasa' && p.kubilai) for (let i = z.iranga.kubilai; i < p.kubilai; i++) z.iranga.kubilai += L.prieSienos({ w: 2.2, d: 2.2, h: 1.05, priekis: 0.7, rusis: 'baseinas', modelis: 'p-kubilas', medz: 'p-termo' }, { n: 1, krastai: 'ilgiausi' });
       if (z.id !== 'takas') { z.iranga.gultai = L.prieSienos({ w: 0.72, d: 2, h: 0.95, priekis: 0.6, modelis: 'v-gultas', medz: 'v-azuolas' }, { n: Math.min(24, 2 + Math.ceil(p.lankytojai * 0.08)), tarpas: 0.6, krastai: 'ilgiausi' }); L.kampuose({ w: 0.7, d: 0.7, h: 1.6, priekis: 0, modelis: 'v-augalas', medz: 'v-augalas' }, 4); }
@@ -109,8 +110,8 @@ export function irenkPirti(zonos, bas, p, pr) {
     if (z.paskirtis === 'galerija' || z.paskirtis === 'koridorius') { if (z.id === 'galerija') { const L = new Deliotojas(z, { durys: z.durys, z: z.z, takas: 1.4 }); L.prieSienos({ w: 1.2, d: 0.35, h: 0.45, priekis: 0.4, modelis: 'p-kojuvoneles', medz: 'p-mozaika', rusis: 'iranga' }, { n: 2, tarpas: 0.2, vienoje: true }); ded(L.elementai()); } continue; }
     const rus = { biuras: 'biuras', kavine: 'valgykla' }[z.paskirtis] || z.paskirtis;
     const e = ded(irenk(z, zst, { ...par, rusis: rus, ...(z.paskirtis === 'technine' ? { filtrai: Math.max(1, Math.ceil(pr.turis / 55)), siurbliai: Math.max(2, Math.ceil(pr.turis / 40)) } : {}) }));
-    if (z.paskirtis === 'poilsis') z.iranga = { gultai: kiekis(e, 'v-gultas') }; if (z.paskirtis === 'wc') z.iranga = { wc: kiekis(e, 'v-wc-kabina') + kiekis(e, 'v-wc') };
-    if (z.paskirtis === 'baras' || z.paskirtis === 'kavine') z.iranga = { vietos: kiekis(e, 'v-kede') + kiekis(e, 'v-barokede') };
+    if (z.paskirtis === 'poilsis') z0.iranga = z.iranga = { gultai: kiekis(e, 'v-gultas') }; if (z.paskirtis === 'wc') z0.iranga = z.iranga = { wc: kiekis(e, 'v-wc-kabina') + kiekis(e, 'v-wc') };
+    if (z.paskirtis === 'baras' || z.paskirtis === 'kavine') z0.iranga = z.iranga = { vietos: kiekis(e, 'v-kede') + kiekis(e, 'v-barokede') };
   }
   return el;
 }
