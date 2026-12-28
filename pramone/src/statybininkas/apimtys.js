@@ -59,7 +59,7 @@ export function apimtys(m) {
     for (let i = 0; i < k.length; i++) if (f.krastas == null || f.krastas === 'visi' || (Array.isArray(f.krastas) && f.krastas.includes(i))) priskirta.set(o.id + '|' + i, [f, o, i]);
   }
   const fMap = new Map();
-  for (const [f, o, i] of priskirta.values()) { const k = o.a.kontura, a = k[i], b = k[(i + 1) % k.length], s = Math.hypot(b[0] - a[0], b[1] - a[1]) * o.h; const q = fMap.get(f) || { f, ...fasadoTipas(f), S: 0, langai: 0, auk: new Set() }; q.S += s; q.auk.add(o.a); const g = ['FAS-LAM', 'FAS-TUR'].includes(q.kodas) || !(s > 0.05) ? 0 : langaiKraste(f, { ilgis: s / o.h, h: o.h, i }); if (g == null) q.langai = null; else if (q.langai != null) q.langai += g; fMap.set(f, q); }
+  for (const [f, o, i] of priskirta.values()) { const k = o.a.kontura, a = k[i], b = k[(i + 1) % k.length], s = Math.hypot(b[0] - a[0], b[1] - a[1]) * o.h; const q = fMap.get(f) || { f, ...fasadoTipas(f), S: 0, langai: 0, auk: new Set() }; q.S += s; q.ilgis = (q.ilgis || 0) + s / o.h; q.auk.add(o.a); const g = ['FAS-LAM', 'FAS-TUR'].includes(q.kodas) || !(s > 0.05) ? 0 : langaiKraste(f, { ilgis: s / o.h, h: o.h, i }); if (g == null) q.langai = null; else if (q.langai != null) q.langai += g; fMap.set(f, q); }
   for (const q of fMap.values()) if (q.langai != null && q.S > 0 && !['FAS-LAM', 'FAS-TUR'].includes(q.kodas)) { q.stiklas = Math.min(1, q.langai / q.S); q.prielaidaStiklui = false; q.isGeometrijos = true; }
   fas.push(...fMap.values());
   // Lenktą odą ar kupolą tipas pateikia vienu elementu su tikru plotu: jis tikslesnis už aukštų kraštus (vidinis kiemas, kupolas virš terasų)

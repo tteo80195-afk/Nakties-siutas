@@ -12,7 +12,7 @@ export function vaidmuo(e) {
     if (e.rusis === 'danga') return sl === 'aplinka' ? 'danga' : 'praleisti';
     if (e.rusis === 'baseinas' && (me.naturalus || (sl === 'aplinka' && !me.gyliai && !me.pav))) return 'vandens telkinys';
     if (me.stogelis || (e.rusis === 'stogas' && /stogel/.test(raktas(me.dalis)))) return 'stogelis';
-    if (e.rusis === 'stogas') return 'stogas';
+    if (e.rusis === 'stogas' || (e.rusis === 'perdanga' && /stogo slait|slaitinis stog/.test(raktas(me.pav)))) return 'stogas'; // šlaito danga – stogas, ne fasado apkala
     if (!LAIKO.has(e.rusis)) return me.apdaila ? 'praleisti' : 'kita';
     if (me.apdaila || me.danga || me.lubos) return 'praleisti'; // apdailos plotas skaičiuojamas iš zonų
     if (sl === 'aplinka') return 'danga';
