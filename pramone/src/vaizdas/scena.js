@@ -1,0 +1,202 @@
+// 3D scena: piešiama tik kai reikia, režimai be modelio perstatymo (kirpimo plokštumos).
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { M, vakaras, bendri } from './medziagos.js';
+import { statyk, modelioDezute } from './statinys.js';
+import { ismesk, elementasPagalPataikyma } from './surinktuvas.js';
+import { aplinkaPagal } from './registrai.js';
+import { sukurkSklypa } from './sklypas.js';
+import { aukstoRaktas } from '../branduolys/modelis.js';
+import { centras, sukimas } from '../branduolys/geom.js';
+
+export const REZIMAI = [
+  { id: 'is-lauko', pav: 'Iš lauko' }, { id: 'is-virsaus', pav: 'Iš viršaus' }, { id: 'pjuvis', pav: 'Pjūvis' },
+  { id: 'aukstas', pav: 'Aukštas' }, { id: 'vidus', pav: 'Viduje' }, { id: 'konstrukcija', pav: 'Konstrukcija' },
+];
+const DANGUS = {
+  diena: { virsus: '#6fa3d2', vid: '#bcd5e6', horiz: '#f1f3ef', zeme: '#c9c6b8', saule: '#fff0d8', sStipris: 3.4, sKrypt: [-0.62, 0.68, 0.5], eksp: 1.0, aplink: 0.95, migla: '#e4ebeb' },
+  vakaras: { virsus: '#22365a', vid: '#6a7ca3', horiz: '#e3b79c', zeme: '#4a4d57', saule: '#ffc49a', sStipris: 0.7, sKrypt: [-0.85, 0.26, 0.45], eksp: 1.25, aplink: 0.8, migla: '#a3979f' },
+};
+
+export class Vaizdas {
+  constructor(kur, { kokybe = 'auto', saugotiKadra = false } = {}) {
+    this.kur = kur; this.rez = 'is-lauko'; this.param = {}; this.pastatai = new Map(); this.laikas = 'diena'; this.klausosi = [];
+    const mob = kokybe === 'auto' ? Math.min(innerWidth, innerHeight) < 600 : kokybe === 'maza';
+    this.mob = mob;
+    const r = (this.r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: saugotiKadra }));
+    r.setPixelRatio(Math.min(devicePixelRatio || 1, mob ? 1.75 : 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false;
+    r.toneMapping = THREE.NeutralToneMapping; r.localClippingEnabled = false; r.info.autoReset = true;
+    r.domElement.setAttribute('aria-label', '3D vaizdas'); r.domElement.tabIndex = 0; kur.appendChild(r.domElement);
+    const s = (this.s = new THREE.Scene());
+    this.kam = new THREE.PerspectiveCamera(38, 1, 0.3, 4000);
+    this.v = new OrbitControls(this.kam, r.domElement);
+    Object.assign(this.v, { enableDamping: true, dampingFactor: 0.09, maxPolarAngle: Math.PI * 0.497, minDistance: 2, maxDistance: 1500, zoomToCursor: true });
+    this.v.addEventListener('change', () => this.piesk());
+    this.saule = new THREE.DirectionalLight('#fff', 3); this.saule.castShadow = true; this.saule.shadow.mapSize.setScalar(mob ? 2048 : 4096); this.saule.shadow.bias = -0.0004; this.saule.shadow.normalBias = 0.05;
+    this.pus = new THREE.HemisphereLight('#f4f2ec', '#b8b2a2', 0.5);
+    s.add(this.saule, this.saule.target, this.pus);
+    this.dangus = new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: true, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Color() }, d: { value: new THREE.Color() }, k: { value: new THREE.Vector3() }, sv: { value: 1 } },
+      vertexShader: 'varying vec3 p; void main(){ p = position; vec4 q = projectionMatrix * modelViewMatrix * vec4(position,1.); gl_Position = q.xyww; }',
+      fragmentShader: `varying vec3 p; uniform vec3 a,b,c,d,k; uniform float sv;
+        float h(vec2 q){ return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453); } float n(vec2 q){ vec2 i=floor(q),f=fract(q); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+        float fb(vec2 q){ return n(q)*.5+n(q*2.1)*.25+n(q*4.3)*.125+n(q*8.7)*.0625; }
+        void main(){ vec3 v = normalize(p); float y = v.y; vec3 s = y > 0. ? mix(mix(c,b,smoothstep(0.,.22,y)),a,smoothstep(.15,.9,y)) : mix(c,d,smoothstep(0.,-.08,y));
+          if (y > .02) { vec2 q = v.xz/(y+.12)*1.4; float o = smoothstep(.48,.78,fb(q+vec2(3.1,1.7))); s = mix(s, mix(c,vec3(1.),.55*sv), o*.55*smoothstep(.02,.2,y)); }
+          float g = max(dot(v,normalize(k)),0.); s += vec3(1.,.85,.62)*(pow(g,420.)*2.5*sv + pow(g,14.)*.13);
+          gl_FragColor = vec4(s,1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` }));
+    this.dangus.renderOrder = -10; this.dangus.frustumCulled = false; s.add(this.dangus);
+    this.pm = new THREE.PMREMGenerator(r); this.env = {};
+    this.ro = new ResizeObserver(() => this.dydis()); this.ro.observe(kur);
+    this.kursorius(); this.nustatykLaika('diena', true); this.dydis();
+  }
+  dydis() {
+    const w = this.kur.clientWidth, h = this.kur.clientHeight; if (!w || !h) return;
+    this.r.setSize(w, h); this.kam.aspect = w / h; this.kam.updateProjectionMatrix(); this.piesk(true);
+  }
+  piesk(iskart) {
+    if (iskart) { cancelAnimationFrame(this.raf); this.raf = 0; this.kadras(); return; }
+    if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.kadras(); });
+  }
+  kadras() {
+    const t = performance.now();
+    if (this.anim) { const k = Math.min(1, (t - this.anim.t) / this.anim.ms), e = 1 - (1 - k) ** 3; this.kam.position.lerpVectors(this.anim.p0, this.anim.p1, e); this.v.target.lerpVectors(this.anim.t0, this.anim.t1, e); if (k === 1) this.anim = null; this.piesk(); }
+    if (this.vaiksto) this.zingsnis(t); else if (this.v.enabled) this.v.update();
+    this.dangus.position.copy(this.kam.position);
+    const at = this.kam.position.distanceTo(this.v.target); this.kam.near = this.rez === 'vidus' ? 0.08 : Math.max(0.2, at / 400); this.kam.far = 6500; this.kam.updateProjectionMatrix();
+    this.r.render(this.s, this.kam); this.kvietimai = this.r.info.render.calls; this.trikampiai = this.r.info.render.triangles;
+  }
+  nustatykLaika(l, tyliai) {
+    this.laikas = l; const d = DANGUS[l] || DANGUS.diena, u = this.dangus.material.uniforms;
+    u.a.value.set(d.virsus); u.b.value.set(d.vid); u.c.value.set(d.horiz); u.d.value.set(d.zeme); u.k.value.set(...d.sKrypt); u.sv.value = l === 'diena' ? 1 : 0.25;
+    this.saule.color.set(d.saule); this.saule.intensity = d.sStipris; this.r.toneMappingExposure = d.eksp; this.s.environmentIntensity = d.aplink; this.pus.intensity = l === 'diena' ? 0.55 : 0.18;
+    this.s.fog = new THREE.Fog(d.migla, 500, 2600);
+    if (!this.env[l]) { const s = new THREE.Scene(), k = this.dangus.clone(); k.position.set(0, 0, 0); k.scale.setScalar(0.02); k.material = k.material.clone(); for (const [q, n] of [['a', 0.5], ['b', 0.62], ['c', 0.35], ['d', 0.3]]) { const c = k.material.uniforms[q].value, g = c.r * 0.3 + c.g * 0.6 + c.b * 0.1; c.lerp(new THREE.Color(g * 1.03, g, g * 0.95), n); } s.add(k); // pilkesnis dangus šviesai – kad šešėliai nebūtų mėlyni
+      const tm = this.r.toneMapping; this.r.toneMapping = THREE.NoToneMapping; this.env[l] = this.pm.fromScene(s, 0, 0.1, 200).texture; this.r.toneMapping = tm; }
+    this.s.environment = this.env[l]; vakaras(l === 'vakaras' ? 1 : 0); this.saulesDezute(); if (!tyliai) { this.aplinkaNauja(); this.piesk(); }
+  }
+  // pastatai: [{id, modelis, pos, kampas}]; perstatomi tik pasikeitę
+  nustatyk(pastatai, aktyvus) {
+    const ids = new Set(pastatai.map((p) => p.id));
+    for (const [id, x] of this.pastatai) if (!ids.has(id)) { ismesk(x.g); this.pastatai.delete(id); }
+    for (const p of pastatai) {
+      let x = this.pastatai.get(p.id);
+      if (!x || x.modelis !== p.modelis) {
+        const g = statyk(p.modelis); if (x) ismesk(x.g);
+        x = { g, modelis: p.modelis }; this.pastatai.set(p.id, x); this.s.add(g);
+      }
+      x.pos = p.pos || [0, 0]; x.kampas = p.kampas || 0; x.sklypas = p.modelis.sklypas; x.d = modelioDezute(p.modelis);
+      x.g.position.set(x.pos[0], 0, x.pos[1]); x.g.rotation.y = (-x.kampas * Math.PI) / 180; x.g.updateMatrixWorld(true);
+    }
+    this.aktyvus = aktyvus; this.pazymek(null);
+    this.aplinkaNauja(); this.saulesDezute(); this.rezimas(this.rez, this.param, false); this.piesk();
+  }
+  get akt() { return this.pastatai.get(this.aktyvus) || this.pastatai.values().next().value; }
+  dezute() { const b = new THREE.Box3(); for (const x of this.pastatai.values()) { const { x0, y0, x1, y1, z0, z1 } = x.d; b.union(new THREE.Box3(new THREE.Vector3(x0, z0, y0), new THREE.Vector3(x1, z1, y1)).applyMatrix4(x.g.matrixWorld)); } return b; }
+  saulesDezute() {
+    if (!this.pastatai.size) return; const b = this.dezute(), c = b.getCenter(new THREE.Vector3()), r = Math.max(30, b.getSize(new THREE.Vector3()).length() * 0.62), k = new THREE.Vector3(...DANGUS[this.laikas].sKrypt).normalize(), sh = this.saule.shadow.camera;
+    c.y = Math.max(0, c.y); this.saule.target.position.copy(c); this.saule.position.copy(c).addScaledVector(k, r * 2.2); this.saule.target.updateMatrixWorld();
+    Object.assign(sh, { left: -r, right: r, top: r, bottom: -r, near: r * 0.4, far: r * 4.6 }); sh.updateProjectionMatrix(); this.saule.shadow.normalBias = r * 0.0009; this.r.shadowMap.needsUpdate = true;
+  }
+  aplinkaNauja() {
+    if (!this.pastatai.size) return;
+    const r = JSON.stringify([this.aplinka || 0, this.laikas, [...this.pastatai.values()].map((x) => [x.pos, x.kampas, x.sklypas, x.modelis.aukstai.find((a) => a.nr >= 0)?.kontura])]);
+    if (r === this.aplR) return; this.aplR = r;
+    if (this.apl) { ismesk(this.apl); this.apl.traverse((o) => o.userData.savas && o.geometry?.dispose()); }
+    this.apl = new THREE.Group();
+    const pp = [...this.pastatai.values()].map((x) => { const f = x.modelis.aukstai.filter((a) => a.nr >= 0)[0] || x.modelis.aukstai[0], t = (k) => (k || []).map((p) => { const q = sukimas(p, [0, 0], x.kampas); return [q[0] + x.pos[0], q[1] + x.pos[1]]; }); return { modelis: x.modelis, kontura: t(f?.kontura), sklypas: t(x.sklypas?.kontura), ivaziavimai: t(x.sklypas?.ivaziavimai?.filter((q) => Array.isArray(q) && q.length === 2)) }; });
+    try { this.apl.add(sukurkSklypa(pp, M, { laikas: this.laikas })); } catch (e) { console.warn('Sklypas:', e.message); }
+    const a = aplinkaPagal(this.aplinka);
+    if (a && pp[0]) try { const b = this.dezute(), o = a.sukurk(pp[0].sklypas.length ? pp[0].sklypas : pp[0].kontura, { kontura: pp[0].kontura, pastatai: pp, dydis: [b.max.x - b.min.x, b.max.z - b.min.z, b.max.y], laikas: this.laikas }, M); if (o) this.apl.add(o); } catch (e) { console.warn(`Aplinka „${this.aplinka}“: ${e.message}`); }
+    this.s.add(this.apl); this.r.shadowMap.needsUpdate = true;
+  }
+  rezimas(rez, param = {}, kamera = true) {
+    const pries = this.rez; this.rez = rez; this.param = param; const x = this.akt; if (!x) return;
+    const rodo = { 'is-lauko': ['konstrukcija', 'vidus', 'iranga', 'aplinka', 'fasadas', 'stogas'], 'is-virsaus': ['konstrukcija', 'vidus', 'iranga', 'aplinka', 'fasadas', 'stogas'], pjuvis: null, aukstas: null, vidus: null, konstrukcija: ['konstrukcija'] }[rez];
+    for (const [id, y] of this.pastatai) for (const o of y.g.children) {
+      const s = o.userData.sluoksnis; o.visible = (!rodo || rodo.includes(s)) && !(this.pasleptiSluoksniai?.has(s));
+      if (rez === 'aukstas' && ['stogas'].includes(s)) o.visible = false;
+      if (rez === 'aukstas' && id !== this.aktyvus && this.pastatai.size > 1) o.visible = false;
+      if (s === 'inzinerija' && !['konstrukcija'].includes(rez) && !param.inzinerija && rez !== 'pjuvis') o.visible = false;
+    }
+    const kl = [];
+    if (rez === 'aukstas') { const a = aukstoRaktas(x.modelis, param.aukstas) || x.modelis.aukstai.find((q) => q.nr >= 0) || x.modelis.aukstai[0]; this.param = { ...param, aukstas: a.id }; kl.push(new THREE.Plane(new THREE.Vector3(0, -1, 0), a.z + Math.min(a.h - 0.35, param.pjovimas || 1.6))); }
+    if (rez === 'pjuvis') { const b = this.dezute(), t = param.vieta ?? 0.5, iX = param.asis === 'x'; kl.push(iX ? new THREE.Plane(new THREE.Vector3(-1, 0, 0), b.min.x + (b.max.x - b.min.x) * t) : new THREE.Plane(new THREE.Vector3(0, 0, -1), b.min.z + (b.max.z - b.min.z) * t)); }
+    this.r.clippingPlanes = kl; bendri.uPjuvis.value = kl.length ? 1 : 0; this.pusesNaujai(kl.length > 0);
+    if (this.apl) this.apl.visible = true;
+    this.vaiksto = rez === 'vidus'; this.v.enabled = !this.vaiksto; this.kam.fov = this.vaiksto ? 62 : 38;
+    this.r.shadowMap.needsUpdate = true;
+    if (kamera || pries !== rez) this.kameraPagal(rez, this.param, kamera === 'iskart' ? 0 : 550);
+    this.piesk();
+  }
+  pusesNaujai(abi) { // pjūvyje matyti ir vidinės pusės – jos dažomos „pjūvio“ spalva
+    if (this.abi === abi && !this.pastatai.size) return; this.abi = abi;
+    for (const y of this.pastatai.values()) for (const o of y.g.children) { const m = o.material; if (m.userData.stiklas) continue; const s = abi || m.userData.abi ? THREE.DoubleSide : THREE.FrontSide; if (m.userData.puse === undefined) { m.userData.puse = m.side; m.userData.abi = m.side === THREE.DoubleSide; } if (m.side !== s) { m.side = s; m.needsUpdate = true; } }
+  }
+  kameraPagal(rez, p, ms = 550) {
+    const b = this.dezute(), a = this.akt, c = b.getCenter(new THREE.Vector3()), d = b.getSize(new THREE.Vector3());
+    let kr = new THREE.Vector3(-0.72, 0.36, 1), t = c.clone();
+    if (d.y > Math.max(d.x, d.z) * 1.4) kr.set(-0.75, 0.2, 1);
+    if (rez === 'is-virsaus') kr.set(0, 1, 0.0015);
+    if (rez === 'pjuvis') { const s = p.vieta ?? 0.5; if (p.asis === 'x') { t.x = b.min.x + d.x * s; kr.set(1, 0.14, 0.12); } else { t.z = b.min.z + d.z * s; kr.set(0.12, 0.14, 1); } }
+    if (rez === 'aukstas') { const f = aukstoRaktas(a.modelis, p.aukstas); const q = new THREE.Box3(new THREE.Vector3(a.d.x0, f.z, a.d.y0), new THREE.Vector3(a.d.x1, f.z + 1.6, a.d.y1)); const k = f.kontura; q.makeEmpty(); for (const w of k) { q.expandByPoint(new THREE.Vector3(w[0], f.z, w[1])); q.expandByPoint(new THREE.Vector3(w[0], f.z + 1.6, w[1])); } q.applyMatrix4(a.g.matrixWorld); b.copy(q); b.getCenter(t); b.getSize(d); kr.set(0, 1, 0.58); }
+    if (rez === 'vidus') { const { taskas, kryptis } = this.vidausTaskas(p); this.anim = null; this.kam.position.copy(taskas); this.ziur = { h: kryptis, v: 0 }; this.v.target.copy(taskas); this.ziurek(); return; }
+    kr.normalize();
+    // atstumas, kad visi 8 kampai tilptų
+    const tg = Math.tan((this.kam.fov * Math.PI) / 360), fw = kr.clone().negate(), rt = new THREE.Vector3().crossVectors(fw, new THREE.Vector3(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, fw); let at = 5;
+    for (let i = 0; i < 8; i++) { const q = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(t), z = -q.dot(fw); at = Math.max(at, Math.abs(q.dot(up)) / tg + z, Math.abs(q.dot(rt)) / (tg * this.kam.aspect) + z); }
+    at *= 1.14; const pz = t.clone().addScaledVector(kr, at); if (rez !== 'aukstas') pz.y = Math.max(pz.y, 1.7);
+    this.v.maxDistance = at * 6;
+    if (!ms) { this.anim = null; this.kam.position.copy(pz); this.v.target.copy(t); this.v.update(); } else this.anim = { t: performance.now(), ms, p0: this.kam.position.clone(), p1: pz, t0: this.v.target.clone(), t1: t };
+    this.piesk();
+  }
+  vidausTaskas(p) {
+    const a = this.akt, m = a.modelis; let f = aukstoRaktas(m, p.aukstas) || m.aukstai.find((q) => q.nr >= 0) || m.aukstai[0], z = m.zonos.find((q) => q.id === p.zona) || m.zonos.filter((q) => aukstoRaktas(m, q.aukstas) === f && !q.lauke).sort((u, w) => (/vestib|atrium|holas/.test(w.paskirtis) - /vestib|atrium|holas/.test(u.paskirtis)) || w.kontura.length - u.kontura.length)[0];
+    if (z) f = aukstoRaktas(m, z.aukstas) || f;
+    const c = p.taskas || (z ? centras(z.kontura) : centras(f.kontura)), k = z?.kontura || f.kontura; let g = null, gi = 0;
+    for (const w of k) { const L = Math.hypot(w[0] - c[0], w[1] - c[1]); if (L > gi) { gi = L; g = w; } }
+    const pr = p.taskas ? c : [c[0] + (g[0] - c[0]) * 0.72, c[1] + (g[1] - c[1]) * 0.72], v3 = new THREE.Vector3(pr[0], f.z + 1.62, pr[1]).applyMatrix4(a.g.matrixWorld), cv = new THREE.Vector3(c[0], f.z + 1.62, c[1]).applyMatrix4(a.g.matrixWorld);
+    this.vZ = v3.y; return { taskas: v3, kryptis: p.kryptis ?? Math.atan2(cv.x - v3.x, -(cv.z - v3.z)) };
+  }
+  ziurek() { const { h, v } = this.ziur; this.kam.lookAt(this.kam.position.x + Math.sin(h) * Math.cos(v), this.kam.position.y + Math.sin(v), this.kam.position.z - Math.cos(h) * Math.cos(v)); }
+  zingsnis(t) {
+    const dt = Math.min(0.05, (t - (this.vt || t)) / 1000); this.vt = t; const k = this.klav || {}, f = (k.pr ? 1 : 0) - (k.at ? 1 : 0), s = (k.de ? 1 : 0) - (k.ka ? 1 : 0);
+    if (f || s) { const g = 3.2 * dt, { h } = this.ziur; this.kam.position.x += (Math.sin(h) * f + Math.cos(h) * s) * g; this.kam.position.z += (-Math.cos(h) * f + Math.sin(h) * s) * g; this.v.target.copy(this.kam.position); this.piesk(); } else this.vt = 0;
+    this.ziurek();
+  }
+  kursorius() {
+    const e = this.r.domElement; let nu = null;
+    e.addEventListener('pointerdown', (q) => { nu = { x: q.clientX, y: q.clientY, h: this.ziur?.h, v: this.ziur?.v, t: performance.now() }; if (this.vaiksto) e.setPointerCapture(q.pointerId); });
+    e.addEventListener('pointermove', (q) => { if (!nu || !this.vaiksto) return; this.ziur = { h: nu.h - (q.clientX - nu.x) * 0.0045, v: Math.max(-1.2, Math.min(1.2, nu.v + (q.clientY - nu.y) * 0.0035)) }; this.piesk(); });
+    e.addEventListener('pointerup', (q) => { if (nu && Math.hypot(q.clientX - nu.x, q.clientY - nu.y) < 5 && performance.now() - nu.t < 450) this.spustelta(q); nu = null; });
+    e.addEventListener('pointercancel', () => (nu = null));
+    const kl = { KeyW: 'pr', ArrowUp: 'pr', KeyS: 'at', ArrowDown: 'at', KeyA: 'ka', ArrowLeft: 'ka', KeyD: 'de', ArrowRight: 'de' };
+    e.addEventListener('keydown', (q) => { if (this.vaiksto && kl[q.code]) { this.eik(kl[q.code], true); q.preventDefault(); } });
+    e.addEventListener('keyup', (q) => { if (kl[q.code]) this.eik(kl[q.code], false); }); e.addEventListener('blur', () => (this.klav = {}));
+  }
+  eik(k, taip) { (this.klav ||= {})[k] = taip; this.vt = performance.now(); this.piesk(); }
+  pataikyk(x, y) {
+    const r = this.r.domElement.getBoundingClientRect(), rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), this.kam);
+    for (const h of rc.intersectObjects([...this.pastatai.values()].map((p) => p.g), true)) {
+      if (!h.object.visible || this.r.clippingPlanes.some((p) => p.distanceToPoint(h.point) < 0)) continue;
+      const el = elementasPagalPataikyma(h); for (const [id, p] of this.pastatai) if (h.object.parent === p.g) return { pastatas: id, elementas: el, sluoksnis: h.object.userData.sluoksnis, taskas: h.point };
+    }
+    return null;
+  }
+  spustelta(q) { const h = this.pataikyk(q.clientX, q.clientY); for (const f of this.klausosi) f(h); }
+  pazymek(ids) {
+    if (this.zyme) { ismesk(this.zyme); this.zyme = null; } const x = this.akt;
+    if (ids?.length && x) {
+      const s = new Set(ids), el = x.modelis.elementai.filter((e) => s.has(e.id)).map((e) => ({ ...e })), zo = x.modelis.zonos.filter((z) => s.has(z.id));
+      this.zymM ||= Object.assign(new THREE.MeshBasicMaterial({ color: '#0f9d83', transparent: true, opacity: 0.55, depthTest: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { name: 'zyme' });
+      this.zyme = statyk({ ...x.modelis, elementai: el, zonos: zo, fasadai: [], stogas: null });
+      for (const o of this.zyme.children) { o.material = this.zymM; o.castShadow = false; o.renderOrder = 5; }
+      this.zyme.position.copy(x.g.position); this.zyme.rotation.copy(x.g.rotation); this.s.add(this.zyme);
+    }
+    this.piesk();
+  }
+  info() { this.piesk(true); return { kvietimai: this.kvietimai, trikampiai: this.trikampiai, stat: [...this.pastatai.values()].map((x) => x.g.userData.stat) }; }
+  sunaikink() { this.ro.disconnect(); this.r.dispose(); this.r.domElement.remove(); }
+}

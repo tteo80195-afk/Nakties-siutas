@@ -6,7 +6,7 @@
   "description": "Pramoninių pastatų konfigūratorius – atskiras puslapis pramone.html",
   "scripts": {
     "build": "node scripts/surink.mjs",
-    "test": "node --test",
+    "test": "node --test 'tests/**/*.test.js' 'src/**/*.test.js'",
     "kadrai": "node scripts/kadrai.mjs",
     "patikra": "node scripts/patikra.mjs"
   },
