@@ -533,3 +533,5 @@ body.ms-docked #start.ek-start .us-home{min-height:100%;box-sizing:border-box;pa
   main#main.walk #v3hint{left:8px;right:8px;transform:none;max-width:none;width:auto;bottom:166px;border-radius:14px;font-size:12px}
   main#main.walk .ej-uzuomina{bottom:124px!important;white-space:nowrap}
 }
+/* Naujokas 5: telefone „2 tikrinti“ – tik užrašas. Bakstelėjus skirtuko apačią pirštas turi atidaryti skirtuką, o ne pataikyti į mažytį ženklelį (pataisos – skirtuko viduje) */
+@media (max-width:700px){ #steps li .zc{pointer-events:none} }
