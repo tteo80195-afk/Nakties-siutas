@@ -18,3 +18,8 @@ test('sienų apdailos ne daugiau, negu modelyje yra sienų paviršių; šlapios 
     assert.ok(sie <= pav * 1.02, `${id}: apdaila ${sie.toFixed(0)}, sienų paviršiai ${pav.toFixed(0)}`); const san = S.ap.zKat.sanitarine; if (san) assert.ok(kiek(S, /^SIE-PLY/) >= san.sienos * 0.99, id);
   }
 });
+test('medinės kolonos ir sijos mazguose – be armatūros ir apkabų', async () => {
+  const { mazguSarasas } = await import('../dokumentai/mazgai.js'); let medines = 0;
+  for (const [t, id] of [['pirtis', 'rotonda'], ['pirtis', 'ezero-pirtis'], ['pirtis', 'siaures-nameliai'], ['hangaras', 'arka-mediena'], ['daugiabutis', 'galerinis-medis']]) { const m = modelis(t, id), S = skaiciuok(m); for (const z of mazguSarasas(m, S.ap, { sienos: 0.2, stogas: 0.15 })) { const Z = [], q = { R() {}, T() {}, Z: (x, y, s) => Z.push(s), m() {}, v() {}, X: (x) => x, Y: (y) => y, L: { apskritimas() {} } }; z.piesk(q); if (Z.some((s) => /^(Kolona|Sija) .*(medien|CLT)/i.test(s))) { medines++; assert.ok(!Z.some((s) => /armatūra|Apkabos/i.test(s)) || !/^(Medin|Sijos)/.test(z.pav), `${id}: ${z.pav} – ${Z.join('; ')}`); } } }
+  assert.ok(medines >= 4, String(medines));
+});
