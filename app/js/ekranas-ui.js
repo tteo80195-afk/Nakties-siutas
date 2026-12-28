@@ -251,6 +251,8 @@
       ? `${money(Math.floor(S.lo / 1000) * 1000)} – ${money(Math.ceil(S.hi / 1000) * 1000)}`
       : money(S.total);
     const dur = S.months ? (S.m90 && S.m90 > S.months + 0.2 ? t('{a}–{b} mėn.', { a: fmtM(S.months), b: fmtM(S.m90) }) : '≈ ' + fmtM(S.months) + ' ' + t('mėn.')) : '–';
+    // R20 (koordinatoriaus sprendimas): paprastoje versijoje – tas pats vienas skaičius kaip viršuje ir „Sąmatoje“; intervalas – „Statybininkams“
+    const one = S.months ? '≈ ' + fmtM(S.months) + ' ' + t('mėn.') : '–';
     const f1 = (v) => (N.fmtN ? N.fmtN(v, 1) : (+v).toFixed(1));
     return `<section class="ek-sum" aria-label="${esc(t('Rezultato santrauka'))}">
       <div class="ek-img" data-ekimg="1" role="img" aria-label="${esc(t('Namo vaizdas'))}"></div>
@@ -258,8 +260,8 @@
       <div class="ek-act doc-top" data-doctop="1"><button class="btn pri" data-act="docsave">${esc(t('Išsaugoti'))}</button><button class="btn" data-act="pdf">${esc(t('Atsisiųsti PDF'))}</button><button class="btn" data-act="docvers">${esc(t('Palyginti variantus'))}</button><button class="btn" data-act="xlsx" title="${esc(t('Excel: sąmata, kiekiai (pirkinių sąrašas), etapai'))}">${esc(t('Sąmata ir pirkinių sąrašas'))}</button></div>
       <div class="ek-kpi">
         <div><span>${esc(t('Naudingasis plotas'))}</span><b>${f1(S.area)} m²</b></div>
-        <div class="ek-k-pr"><span>${esc(t('Kaina'))}</span><b>${esc(price)}</b>${S.lo != null ? `<small>${esc(t('tikėtinas intervalas su rizikomis'))}</small>` : ''}</div>
-        <div><span>${esc(t('Statybos trukmė'))}</span><b>${esc(dur)}</b></div>
+        <div class="ek-k-pr"><span>${esc(t('Kaina'))}</span><b class="simple-only">${esc(money(S.total))}</b><b class="builder-only">${esc(price)}</b>${S.lo != null ? `<small class="builder-only">${esc(t('tikėtinas intervalas su rizikomis'))}</small>` : ''}</div>
+        <div><span>${esc(t('Statybos trukmė'))}</span><b class="simple-only">${esc(one)}</b><b class="builder-only">${esc(dur)}</b></div>
       </div>
       ${N.Levels && N.Levels.switchHtml ? `<div class="ek-lv">${N.Levels.switchHtml(A.p)}</div>` : ''}
       <dl class="ek-picks">${S.picks.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
