@@ -45,3 +45,7 @@ test('palyginimas: aukštybiniams bent 3 patikrinti objektai, požeminis parking
   const p = skaiciuok(model('parkingas', 'po-parku')).kaina.etalonas; assert.equal(p.tipas, 'pozeminis'); assert.ok(p.eilutes.filter((e) => e.ribose).every((e) => /požem/.test(e.pav)));
   for (const e of [...b.eilutes, ...p.eilutes]) assert.match(e.url, /^https?:/);
 });
+test('sąmatos PDF: kiekviena eilutė vieną kartą, pamato storis žiniaraštyje', async () => {
+  const { samatosCsv } = await import('../dokumentai/csv.js'); for (const [t, id] of [['bokstas', 'miesto-biurai'], ['parkingas', 'miesto'], ['pirtis', 'termos']]) { const m = model(t, id), r = skaiciuok(m), c = samatosCsv(r.kaina, 'x').split('\n'); const n = c.filter((l) => /;BAL;/.test(l)).length; assert.equal(n, r.kaina.eilutes.filter((q) => q.kodas === 'BAL').length, id); }
+  assert.match(elementuCsv(model('bokstas', 'miesto-biurai'), 'x'), /pamatas;\d+×\d+, h = \d+/);
+});
