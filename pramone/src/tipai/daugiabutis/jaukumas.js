@@ -40,9 +40,10 @@ export function papuosk(patalpos, daiktai, { langai = [], uzimtaSiena = () => fa
 /**
  * Žiūrėjimo taškas patalpai: { is:[x,y], i:[x,y] } – kur stovėti ir į ką žiūrėti, kad kadre būtų kuo daugiau svarbių baldų. null, kai baldų nėra.
  */
-export function ziurejimoTaskas(q, daiktai) {
+export function ziurejimoTaskas(q, daiktai, kolonos = []) {
   const k = kont(q), D = daiktai.filter((e) => (e.zona ? e.zona === q.id : viduje(k, e.c[0], e.c[1]))); if (!D.length) return null;
   const r = remai(k), zing = Math.max(0.4, Math.sqrt(plotas(k) / 90)), tikri = D.filter((e) => !kabo(e) && e.dydis[2] > 0.1), sk = {}, T = D.map((e) => ({ e, w: (SVORIS[e.modelis] || 0.7) / (sk[e.modelis] = (sk[e.modelis] || 0) + 1) })).filter((t) => t.w > 0.05), A = plotas(k), tarp = A > 60 ? 0.9 : 0.3, P = Math.cos((26 * Math.PI) / 180);
+  for (const c of kolonos) if (viduje(k, c[0], c[1]) || ikiKonturo(k, c[0], c[1]) < c[2]) tikri.push({ modelis: 'kolona', c, dydis: [c[2], c[2], 3], kampas: 0 });   // kolonos užstoja vaizdą
   const auksti = tikri.filter((e) => e.dydis[2] > 1.4), uzstota = (p, e, d) => auksti.some((o) => { if (o === e) return false; for (let s = 0.3; s < d - 0.4; s += 0.3) if (ikiDaikto([p[0] + ((e.c[0] - p[0]) * s) / d, p[1] + ((e.c[1] - p[1]) * s) / d], o) < 0.05) return true; return false; });
   let g = null;
   for (let x = r.x0 + 0.35; x < r.x1; x += zing) for (let y = r.y0 + 0.35; y < r.y1; y += zing) {
@@ -56,7 +57,7 @@ export function ziurejimoTaskas(q, daiktai) {
 }
 
 /** Zonai prideda `kamera`, kuri apskaičiuojama tik ją perskaičius (bokšte patalpų tūkstančiai) ir bendra visiems vienodo plano aukštams. */
-export function suKamera(zona, q, daiktai) {
-  if (!q.lauke) Object.defineProperty(zona, 'kamera', { configurable: true, get: () => (q.zTaskas === undefined ? (q.zTaskas = ziurejimoTaskas(q, daiktai)) : q.zTaskas) || undefined });
+export function suKamera(zona, q, daiktai, kolonos) {
+  if (!q.lauke) Object.defineProperty(zona, 'kamera', { configurable: true, get: () => (q.zTaskas === undefined ? (q.zTaskas = ziurejimoTaskas(q, daiktai, kolonos)) : q.zTaskas) || undefined });
   return zona;
 }
