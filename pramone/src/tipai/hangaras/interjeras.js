@@ -143,7 +143,6 @@ function sportas(C, klz, zona, kx) {
   const { S, p, g, V, kart, arka, F } = C, gyl = V.y1 - V.y0, H = (x) => arka ? F.arka.zc + Math.sqrt(Math.max(0, (F.arka.R - 0.9) ** 2 - x * x)) : 99;
   const trib = p.tarpatramis >= 32 ? 5 : 0, xe = p.navos > 1 ? p.tarpatramis / 2 - 1 : V.x1, naud = arka ? Math.min(xe, Math.max(4, xe - 3)) : xe - 0.6, pl = Math.min(20, 2 * (naud - trib) - 1.5), il = Math.min(40, gyl - 7), xc = p.navos > 1 ? F.xs[0] + p.tarpatramis / 2 : 0;
   zona('sportas', 'Sporto salė', 'sportas', staciakampis(-kx, V.y0, kx, V.y1));
-  const zs = C.zonos.find((q) => q.paskirtis === 'sportas'); if (zs) zs.kamera = { is: [apv(xc + pl / 2 + 0.6), apv(Math.max(V.y0 + 1, -il / 2 - 1.2))], i: [apv(xc - pl * 0.12), apv(il * 0.08)] };   // aikštės kampas: matyti žaidėjai, vartai, tribūna ir arkos
   S.deti('danga', 'vidus', { kontura: staciakampis(xc - pl / 2 - 1.5, -il / 2 - 2, xc + pl / 2 + 1.5, il / 2 + 2), storis: 0.02, pos: [0, 0, g + 0.001], medz: 'sporto-danga', prie: 'zeme', meta: { dalis: 'sportinė danga' } });
   S.deze('zenklas', 'vidus', [xc, 0, g + 0.024], [pl, il, 0.004], { modelis: 'aiksteles-linijos', medz: 'dazai-kelio', prie: 'zeme', meta: { pav: 'Rankinio ir salės futbolo aikštė' } });
   kart('iranga', 'vartai-sportui', [[xc, -il / 2 - 0.5, g + 0.02, 0], [xc, il / 2 + 0.5, g + 0.02, 180]], [3, 1, 2], { medz: 'dazai-raudoni' });
@@ -155,6 +154,10 @@ function sportas(C, klz, zona, kx) {
   eile(0, 0, [[-0.36, 9.5 * d, -70], [0.12, 11 * d, -95], [0.41, 6.5 * d, -150]], { bega: true }); eile(0, 1, [[-0.13, 10.5 * d, -85]], { kamuolys: true }); eile(0, 1, [[0.31, 9.8 * d, -120], [0.02, 7.6 * d, 90]]);
   eile(1, 0, [[-0.29, 7.4 * d, 80], [0.08, 8.2 * d, 95], [0.27, 7.3 * d, 100]]); eile(1, 1, [[-0.11, 8.3 * d, 90], [0.38, 5.2 * d, 40]], { bega: true }); eile(2, 0, [[0, 1.1, 90], [0, il - 1.2, -90]]); eile(3, 0, [[-0.47, 12.5 * d, -40], [0.46, 3 * d, 170]]);
   if (H(3.4) > 8.8 && p.aukstis > 8.8) kart('iranga', 'svieslente', [[xc, V.y0 + 0.5, g + 5.9]], [6.4, 0.3, 2.4], { medz: 'irenginys-tamsus', kabo: true, sl: 'vidus', prie: 'zeme', meta: { pav: 'Švieslentė' } });
+  // žiūrėjimo vieta – aikštės kampas, nuo kurio artimiausias žaidėjas toliausiai (mažoje salėje teisėjas neužstoja kadro)
+  const zs = C.zonos.find((q) => q.paskirtis === 'sportas'), zm = S.elementai.filter((e) => e.modelis === 'zaidejas').flatMap((e) => (e.kartoti || [[0, 0]]).map((k) => [e.pos[0] + k[0], e.pos[1] + k[1]]));
+  if (zs) { const kv = [[1, -1], [-1, -1], [1, 1], [-1, 1]].map(([a, b]) => ({ a, b, is: [xc + a * (pl / 2 + 0.6), b > 0 ? Math.min(V.y1 - 1, il / 2 + 1.2) : Math.max(V.y0 + 1, -il / 2 - 1.2)] })).map((k) => ({ ...k, t: Math.min(...zm.map((q) => Math.hypot(q[0] - k.is[0], q[1] - k.is[1])), 5) })).sort((u, v) => v.t - u.t)[0];
+    zs.kamera = { is: kv.is.map((v) => apv(v)), i: [apv(xc - kv.a * pl * 0.12), apv(-kv.b * il * 0.08)] }; }
   C.aikstele = { x0: xc - pl / 2 - 1.5, x1: xc + pl / 2 + 1.5, y0: -il / 2 - 1.5, y1: il / 2 + 1.5 };
 }
 function ukis(C, klz, zona, kx) {
