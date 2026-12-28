@@ -34,7 +34,7 @@ export const KATEGORIJOS = {
 };
 const TAIS = [
   [/drabuz/, 'kita'], [/kavos/, 'poilsis'], [/skaitykl|bendradarb|kurybin/, 'biuras'], [/svetain|miegam|prieskamb|garderob|viesbucio.kamb/, 'butas'], [/lift.*hol/, 'koridorius'], [/sport|treniruok/, 'sportas'], [/tustum|void|dvigubo auks|skyle/, 'tuscia'], [/atrium|sodas/, 'atriumas'], [/hamam|\bgar(in|as|o\b)|turkisk/, 'garine'], [/persireng|rubin/, 'persirengimas'],
-  [/sauna|pirt|infra|kaitin|ruska|rusisk/, 'sauna'], [/basein|sukurin|vandens zon|kubil/, 'baseinas'], [/^(wc|san|dus|von)|tualet|dusa|dusin|vonia|praus|slapi/, 'sanitarine'],
+  [/sauna|pirt|infra|kaitin|ruska|rusisk/, 'sauna'], [/basein|sukurin|vandens zon|kubil/, 'baseinas'], [/^(wc|san(?!d)|dus|von)|tualet|dusa|dusin|vonia|praus|slapi/, 'sanitarine'],
   [/lift|sacht/, 'sachta'], [/laipt/, 'laiptine'], [/korid|\bhol|tambur|galerij|praejim|rampa/, 'koridorius'], [/vestib|laukiam|registrat|recep|lobby|fojė|foje|iejim/, 'vestibiulis'],
   [/balkon|teras|lodz/, 'balkonas'], [/techn|serverin|skydin|transformat|kateline|sildymo punk|ventkam|siurbl|elektr/, 'technine'],
   [/park|automob|stovejim|aikstel/, 'parkingas'], [/sandeliuk|pagalbin/, 'sandeliukai'], [/orlaiv|lektuv|angar|hangar/, 'hangaras'], [/sandel|krovim|logist|priemim|\bukis/, 'sandelis'],

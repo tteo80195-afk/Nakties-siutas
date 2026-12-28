@@ -72,3 +72,17 @@ test('butų numeriai: visi skirtingi, iš eilės pagal laiptines, žyma plane �
     for (const b of m.butai) assert.ok(b.vieta && m.zonos.some((z) => z.butas === b.id && !z.lauke && viduje(z.kontura, ...b.vieta)), `${s.id}: butas ${b.numeris} be žymos`);
   }
 });
+
+test('svetainė su virtuve niekada nebūna tuščia: virtuvė, stalas, šviestuvas, sofa; žiūrėjimo taškas – patalpoje, ne baldo viduje', async () => {
+  const { default: D } = await import('./index.js'), { viduje } = await import('../bokstas/geom.js');
+  for (const s of D.sablonai) {
+    const m = D.sukurk(s.param), a = m.aukstai.find((q) => q.nr === 2), b = [];
+    for (const e of m.elementai) if (e.sluoksnis === 'vidus') for (const k of e.kartoti || [[0, 0, 0]]) { const z = e.pos[2] + k[2]; if (z > a.z - 0.1 && z < a.z + a.h - 0.1) b.push({ n: e.modelis, x: e.pos[0] + k[0], y: e.pos[1] + k[1], d: e.dydis }); }
+    for (const z of m.zonos.filter((q) => q.aukstas === a.id && q.paskirtis === 'svetaine-virtuve')) {
+      const yra = b.filter((e) => viduje(z.kontura, e.x, e.y)), v = new Set(yra.map((e) => e.n));
+      for (const n of ['virtuves-spinteles', 'valgomojo-stalas', 'pakabinamas-sviestuvas']) assert.ok(v.has(n), `${s.id} ${z.id}: nėra ${n}`); assert.ok(v.has('sofa') || v.has('sofa-lova'), z.id);
+      const c = z.kamera; assert.ok(c && viduje(z.kontura, ...c.is), `${z.id}: žiūrėjimo taškas`);
+      for (const e of yra.filter((q) => q.d[2] > 0.6 && !/svies|paveik|uzuol/.test(q.n))) assert.ok(Math.hypot(e.x - c.is[0], e.y - c.is[1]) > Math.min(e.d[0], e.d[1]) / 2 + 0.2, `${z.id}: akys daikte ${e.n}`);
+    }
+  }
+});

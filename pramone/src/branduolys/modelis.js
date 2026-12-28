@@ -1,6 +1,6 @@
 // Modelio kūrimas: parametrų tvarkymas, tipo `sukurk`, rankiniai pakeitimai. Gryna logika.
 import { tipas } from '../tipai/registras.js';
-import { plotas, centras } from './geom.js';
+import { plotas, centras, dezute } from './geom.js';
 
 export const reiksme = (v) => (typeof v === 'object' && v ? v.v : v);
 
@@ -106,4 +106,13 @@ export function kopijosAukste(m, el, f) {
   const kk = k || [[0, 0, 0, 0]]; // be `aukstas` – pagal aukštį z
   for (let i = 0; i < kk.length; i++) { const zz = z + (kk[i][2] || 0); if (zz >= f.z - 0.4 && zz < f.z + f.h - 0.4) out.push([i, kk[i]]); }
   return out;
+}
+/** Pastato gretasienis: aukštai ir viskas, kas kyla virš jų (stogas, kupolas, stiebas). */
+const elementoVirsus = (e) => { let k = 0; for (const q of e.kartoti || []) k = Math.max(k, q[2] || 0); return k + (e.kelias ? Math.max(...e.kelias.map((p) => p[2] || 0)) : (e.pos?.[2] || 0) + (e.dydis?.[2] || 0)); };
+export function modelioDezute(m) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const a of m.aukstai) { const d = dezute(a.kontura); x0 = Math.min(x0, d.x0); y0 = Math.min(y0, d.y0); x1 = Math.max(x1, d.x1); y1 = Math.max(y1, d.y1); z0 = Math.min(z0, a.z); z1 = Math.max(z1, a.z + a.h); }
+  // stiebai, kupolai ir stogo įranga kyla virš paskutinio aukšto
+  for (const e of m.elementai) if (e.sluoksnis !== 'aplinka' && e.rusis !== 'medis' && e.rusis !== 'zmogus') z1 = Math.max(z1, elementoVirsus(e));
+  return { x0, y0, x1, y1, z0, z1 };
 }

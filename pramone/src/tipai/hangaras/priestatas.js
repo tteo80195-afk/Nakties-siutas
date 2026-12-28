@@ -66,6 +66,7 @@ export function priestatas(C) {
     const z = g + k * H, l = a1 - a0, c = (a0 + a1) / 2, du = vd.filter((q) => q[1] === d && Math.abs(q[2] - z) < 0.01).map((q) => q[0]);
     S.deze('pertvara', 'vidus', T(c, d, z), [l, 0.12, H - 0.3], { aukstas: aukId(k), kampas: w.kampas, modelis: 'siena-plokste', medz: 'gipsas-baltas', prie: 'zeme', meta: { plotas: apv(l * (H - 0.3) - du.length * 1.9, 1), vaizdui: { tipas: 'lygi', modulis: 0, kontura: staciakampis(-l / 2, 0, l / 2, H - 0.3), skyles: du.map((u) => staciakampis(apv(u - c - 0.47), 0, apv(u - c + 0.47), 2.08)) } } });
   }
+  for (let k = 0; k < nA; k++) { const l = a1 - a0, c = (a0 + a1) / 2, q = C.perejimas - c; S.deze('siena', 'vidus', T(c, 0.03, g + k * H), [l, 0.03, H - 0.27], { aukstas: aukId(k), kampas: w.kampas, modelis: 'siena-plokste', medz: 'gipsas-baltas', prie: 'zeme', meta: { danga: true, dalis: 'salės sienos apdaila biurų pusėje', vaizdui: { tipas: 'lygi', modulis: 0, kontura: staciakampis(-l / 2, 0, l / 2, H - 0.27), skyles: k ? [] : [staciakampis(apv(q - 0.58), 0, apv(q + 0.58), 2.13)] } } }); }
   const pag = {}; for (const [u, d, z, l] of cr) (pag[apv(l, 2)] ||= []).push(T(u, d, z));
   for (const [l, q] of Object.entries(pag)) S.deze('pertvara', 'vidus', q[0], [0.1, +l - 0.12, H - 0.3], { kampas: w.kampas, kartoti: kartok(q), medz: 'gipsas-baltas', prie: 'zeme' });
   S.deze('durys', 'vidus', T(...vd[0]), [0.9, 0.12, 2.05], { kampas: w.kampas, kartoti: kartok(vd.map((q) => T(...q))), modelis: 'vidaus-durys', medz: 'durys-medis', prie: 'zeme', meta: { pav: 'Vidaus durys 0,9 m' } });
@@ -103,6 +104,7 @@ function baldukai(ps, x0, x1, d0, d1, z, pv, deti, T) {
   const l = x1 - x0, gy = d1 - d0, P = (m, u, d, k = 0) => deti(m, [...T(u, d, z), k]);
   if (ps === 'biuras') { const n = Math.max(1, Math.floor((l - 0.8) / 2)), e = gy > 5.6 || /Atviras/.test(pv) ? Math.max(1, Math.floor((gy - 1.4) / 2)) : 1; for (let i = 0; i < n; i++) for (let j = 0; j < e; j++) P('biuro-darbo-vieta', x0 + l * (i + 0.5) / n, d1 - 1 - j * 2); }
   if (ps === 'pasitarimu' && l > 3.4) P('pasitarimu-stalas', (x0 + x1) / 2, (d0 + d1) / 2 + 0.4);
+  else if (ps === 'pasitarimu' && l > 1.9 && gy > 3) P(...(l > 2.8 ? ['pasitarimu-stalas', (x0 + x1) / 2, d1 - 1.7, 90] : ['valgyklos-stalas', (x0 + x1) / 2, d1 - 1.3]));   // siauras kambarys – stalas išilgai arba mažas
   if (ps === 'valgykla') { const n = Math.max(1, Math.floor((l - 0.8) / 2)), e = Math.max(1, Math.floor((gy - 1.2) / 2.2)); for (let i = 0; i < n; i++) for (let j = 0; j < e; j++) P('valgyklos-stalas', x0 + l * (i + 0.5) / n, d1 - 1.1 - j * 2.2); }
   if (ps === 'vestibiulis') P('priemimo-stalas', x0 + Math.min(1.4, l / 2), d0 + 1.9);
   if (ps === 'persirengimo' && /Pers|pers/.test(pv)) { const n = Math.floor((l - 0.3) / 0.8); for (let i = 0; i < n; i++) P('persirengimo-spinteles', x0 + 0.5 + i * 0.8, d0 + 0.33); }

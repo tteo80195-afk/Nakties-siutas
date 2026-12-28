@@ -1,4 +1,5 @@
 // Pastato tipas „Daugiabutis“: 3–16 aukštų. Gryna logika: tas pats param → tas pats modelis.
+import { papuosk, suKamera } from './jaukumas.js';
 import { rinkinys, sekcija, kampas, koridorinis, galerinis, rusioJuosta, dalyk, uzpildyk, kiaurPlotis, SUDETIS, LANGO_W, KIEMO, LAIPT_G, KOR, GALERIJA, LIFTO_W } from './planas.js';
 import { PLOCIAI, taskas, numeruokButus } from '../../bendra/butai.js';
 import { namoLaiptine, daugiabucioLiftai, laiptinesPagalZmones, evakuacijosLaikas, liftuGrupe, KABINOS, liftoReikia, SRAUTAI } from '../../bendra/liftai-laiptai.js';
@@ -163,10 +164,11 @@ function dekModeli(p, X) {
     if (!R.nes) R.nes = R.nesancios.map(([u, v]) => [u, v]);
     const antNes = (u, v) => R.nes.some(([c, d]) => antAtk(u, c, d) && antAtk(v, c, d)), st = (i, u, v) => (antKonturo(a.kont, u, v) ? tN + 0.03 : antNes(u, v) ? tN / 2 + 0.01 : 0.07);
     if (!R.gryni) R.gryni = R.patalpos.map((q) => ({ ...q, grynas: q.lauke ? q.k : grynas(q.k, st) }));
-    if (!R.sudeta) { R.sudeta = true; const Z = new Map(R.gryni.map((q) => [q.id, q.grynas])); for (const e of R.iranga) iKambari(e, Z.get(e.zona)); }
+    if (!R.sudeta) { R.sudeta = true; const Z = new Map(R.gryni.map((q) => [q.id, q.grynas])); for (const e of R.iranga) iKambari(e, Z.get(e.zona));
+      const skyl = [...R.durys, ...R.langai]; papuosk(R.gryni, R.iranga, { langai: R.langai, uzimtaSiena: (p) => skyl.some((d) => ikiAtk(p, d.a, d.b) < 0.45) }); }
     const sk = R.patalpos.filter((q) => q.paskirtis === 'laiptine' || q.paskirtis === 'liftu-sachta').map((q) => grynas(q.k, 0.13));
     aukstai.push({ id: aid, nr: a.nr, z: a.z, h: a.h, paskirtis: a.pas === 'butai' ? 'butai' : a.pas === 'rusys' ? 'rusys' : 'prekyba', pav: a.nr < 0 ? 'Rūsys' : `${a.nr} aukštas`, aprasas: PAVA[a.pas], kontura: a.kont, skyles: ix ? sk : [], pasukta: 0 });
-    for (const q of R.gryni) zonos.push({ id: `${aid}-${q.id}`, aukstas: aid, paskirtis: q.paskirtis, pav: q.pav, kontura: q.grynas, ...(q.slapia ? { slapia: true } : {}), ...(q.lauke ? { lauke: true } : {}), ...(q.atvira ? { atvira: true } : {}), ...(q.butas ? { butas: `${aid}-${q.butas}` } : {}) });
+    for (const q of R.gryni) zonos.push(suKamera({ id: `${aid}-${q.id}`, aukstas: aid, paskirtis: q.paskirtis, pav: q.pav, kontura: q.grynas, ...(q.slapia ? { slapia: true } : {}), ...(q.lauke ? { lauke: true } : {}), ...(q.atvira ? { atvira: true } : {}), ...(q.butas ? { butas: `${aid}-${q.butas}` } : {}) }, q, R.iranga));
     rysiai[aid] = R.durys.map((d) => [d.is === 'LAUKAS' ? 'LAUKAS' : `${aid}-${d.is}`, d.i === 'LAUKAS' ? 'LAUKAS' : `${aid}-${d.i}`]);
     if (a.nr > 0) bendr += plotas(a.kont); sand += R.sand || (a.pas === 'rusys' ? R.patalpos.filter((q) => q.paskirtis === 'sandeliukas').length : 0);
     // perdanga
@@ -202,7 +204,7 @@ function dekModeli(p, X) {
     for (const q of R.liftai) { const ks = q.kampas ?? kampRem(q.rem, 180); E.dek({ rusis: 'liftas', aukstas: aid, sluoksnis: 'vidus', modelis: 'lifto-durys', dydis: [1.2, 0.12, 2.3], medz: 'nerudijantis', meta: {} }, [q.front[0], q.front[1], a.z], ks, aid); if (a.nr === 1) E.dek({ rusis: 'liftas', aukstas: aid, sluoksnis: 'iranga', modelis: 'lifto-kabina', dydis: [1.2, 1.5, 2.3], medz: 'nerudijantis', meta: { kg: 630 } }, [q.c[0], q.c[1], a.z], ks, aid); }
     if (a.pas === 'komercija') for (const e of prekybosBaldai({ patalpos: R.gryni.filter((q) => q.paskirtis === 'prekyba').map((q) => ({ id: q.id, k: q.grynas })), durys: R.durys, kolonos, isore: (d) => isore(a.kont, d) }))
       E.dek({ rusis: 'baldas', aukstas: aid, sluoksnis: 'vidus', modelis: e.modelis, dydis: e.dydis, medz: 'medis-azuolas', meta: {} }, [e.c[0], e.c[1], a.z], e.kampas, aid);
-    for (const e of R.iranga) E.dek({ rusis: ['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'iranga' : 'baldas', aukstas: aid, sluoksnis: 'vidus', modelis: e.modelis, dydis: e.dydis, medz: ['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'keramika-balta' : e.modelis === 'virtuves-spinteles' ? 'medis-azuolas' : e.modelis === 'saldytuvas' ? 'plienas-baltas' : 'audinys-pilkas', meta: {} }, [e.c[0], e.c[1], a.z], e.kampas, aid);
+    for (const e of R.iranga) E.dek({ ...(e.nuoLubu || e.z ? { kabo: true } : {}), rusis: e.rusis || ['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'iranga' : 'baldas', aukstas: aid, sluoksnis: 'vidus', modelis: e.modelis, dydis: e.dydis, medz: ['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'keramika-balta' : e.modelis === 'virtuves-spinteles' ? 'medis-azuolas' : e.modelis === 'saldytuvas' ? 'plienas-baltas' : 'audinys-pilkas', meta: {} }, [e.c[0], e.c[1], r3(e.nuoLubu ? a.z + hs - e.nuoLubu : a.z + (e.z || 0))], e.kampas, aid);
     // balkonai ir terasos
     const istis = p.balkonai === 'istisiniai';
     if (p.balkonai !== 'prancuziski') for (const w of R.langai.filter((q) => q.balkonas)) {
@@ -259,6 +261,7 @@ const zVirs = (v, nr) => { const a = v.find((q) => q.nr === nr) || v.at(-1); ret
 const korpKont = (k) => { const o = [taskas(k.rem, [0, 0]), taskas(k.rem, [k.L, 0]), taskas(k.rem, [k.L, k.D]), taskas(k.rem, [0, k.D])]; return o; };
 const sekKont = (k, s) => { const w = s.u0 + s.wa + LANGO_W + s.wb; return [taskas(k.rem, [s.u0, 0]), taskas(k.rem, [w, 0]), taskas(k.rem, [w, k.D]), taskas(k.rem, [s.u0, k.D])]; };
 const kampRem = (rem, prid) => (Math.round((Math.atan2(rem.u[1], rem.u[0]) * 180) / Math.PI) + (rem.u[0] * rem.v[1] - rem.u[1] * rem.v[0] < 0 ? prid + 180 : prid) + 720) % 360;
+const ikiAtk = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t); };
 const antAtk = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (Math.abs((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / l > 0.02) return false; const t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l; return t > -0.02 && t < l + 0.02; };
 /** Lango ar durų išorinė normalė pagal aukšto kontūrą. */
 function isore(k, d) { const c = [(d.a[0] + d.b[0]) / 2, (d.a[1] + d.b[1]) / 2], l = Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]) || 1, n = [(d.b[1] - d.a[1]) / l, -(d.b[0] - d.a[0]) / l]; return viduje(k, c[0] + n[0] * 0.3, c[1] + n[1] * 0.3, 0) ? [-n[0], -n[1]] : n; }

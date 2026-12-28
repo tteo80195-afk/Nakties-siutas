@@ -1,7 +1,7 @@
 // Visas dokumentų rinkinys iš vieno modelio ir vieno skaičiavimo: ekranas, PDF ir CSV ima tas pačias reikšmes.
 import { procentai } from '../statybininkas/matas.js';
 import { skaiciuok } from '../statybininkas/skaiciuok.js'; import { NORMOS } from '../normos/saltiniai.js'; import { TEMOS, BUKLES } from '../normos/taisykles.js';
-import { planoLapas, pjuvioLapas, fasadoLapas, karkasoLapas, atvira, zymos, tonos, medzPav, aukstoVardas, asys } from './breziniai.js'; import { kerta, kunai, gylis, pjuvyje } from './kunai.js'; import { mazguLapai } from './mazgai.js'; import { lentelesLapai, remas, sk, FORMATAI, laukas, lauzk, SvgLapas, ZYMA, JUODA, PILKA, SVIESI } from './lapas.js'; import { Pdf } from './pdf.js';
+import { planoLapas, pjuvioLapas, fasadoLapas, karkasoLapas, atvira, zymos, tonos, medzPav, aukstoVardas, asys } from './breziniai.js'; import { kerta, kunai, gylis, pjuvyje } from './kunai.js'; import { mazguLapai } from './mazgai.js'; import { lentelesLapai, remas, sk, FORMATAI, laukas, lauzk, trumpink, SvgLapas, ZYMA, JUODA, PILKA, SVIESI } from './lapas.js'; import { Pdf } from './pdf.js';
 const eT = (x) => (x == null ? '–' : sk(Math.round(x / 1000) * 1000, 0)), e2 = (x) => (x == null ? '–' : sk(x, 2)), kie = (x) => (x == null ? '' : x.toLocaleString('lt-LT', { maximumFractionDigits: 2 })), VNT = { m2: 'm²', m3: 'm³', 'm3/h': 'm³/h', kompl: 'kompl.', vnt: 'vnt.' }, vnt = (v) => VNT[v] || v;
 export const BUSENA = { saltinis: 'šaltinis', isvestine: 'išvestinė', prielaida: 'prielaida – tikslinama', nera: 'įkainio nėra', neiskaiciuota: 'neįskaičiuota' };
 export const PDF_VARDAS = { planai: 'Planai', pjuviai: 'Pjūviai', fasadai: 'Fasadai', konstrukcijos: 'Konstrukcijos', mazgai: 'Mazgai', ziniarasciai: 'Žiniaraščiai', samata: 'Sąmata', normos: 'Normos' };
@@ -19,7 +19,7 @@ export function pjuvioVieta(m, ap, ax) { const c = vidurioVieta(m, ap, ax), r = 
   const t = [0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.5, -2.5].map((d) => v + d).filter((q) => ilg(q) > ilg(v) * 0.85).map((q) => [q, isil(q)]); return (t.find((q) => q[1] <= riba) || t.reduce((x, y) => (y[1] < x[1] ? y : x), [v, isil(v)]))[0]; }
 function vidurioVieta(m, ap, ax) { const r = ap.ribos, a0 = ax ? r.x0 : r.y0, a1 = ax ? r.x1 : r.y1, mid = (a0 + a1) / 2, A = asys(m)[ax ? 'x' : 'y']; const s = A.find((q) => Math.abs(q - mid) < 0.8); return s == null ? mid : s + (a1 - a0 > 3 ? Math.min(1.2, (a1 - a0) / 8) : 0); }
 
-export function lapai(m, D, { formatas = 'auto', projektas, data = '', dalys = null } = {}) {
+export function lapai(m, D, { formatas = 'auto', projektas, data = '', dalys = null, vaizdas = null } = {}) {
   const S = skaiciuok(m, D), { ap, kaina: K } = S, L = [], yra = (k) => !dalys || dalys.includes(k), pav = projektas || m.pav || 'Pastatas'; if (!ap.aukstai.length) return []; const o = ap.aukstai.find((a) => a.nr >= 2) || ap.aukstai.find((a) => a.nr >= 0) || ap.aukstai[0];
   L.push(titulinis(m, S, pav));
   if (yra('planai')) { const g = planuGrupes(ap), v = g.length > 14 ? [...g].sort((a, b) => b.auk.length - a.auk.length).slice(0, 14).sort((a, b) => a.o.nr - b.o.nr) : g; for (const q of v) L.push(planoLapas(m, ap, q.o, { formatas, pav: q.pav, kiti: q.kiti })); }
@@ -31,11 +31,28 @@ export function lapai(m, D, { formatas = 'auto', projektas, data = '', dalys = n
   if (yra('ziniarasciai')) L.push(...patalpuLentele(ap), ...kiekiuLentele(S), ...inzinerijosLentele(S));
   if (yra('samata')) L.push(...samatosLentele(K), ...trukmesLentele(S));
   if (yra('normos')) L.push(...normuLentele(S));
+  if (vaizdas) L.unshift(virselis(m, S, pav, vaizdas, data)); if (L.length > 3) L.splice(1, 0, turinys(L));
   return L.map((q, i) => ({ ...q, projektas: pav, data, nr: i + 1, is: L.length }));
 }
 export function svg(l) { const t = new SvgLapas(l.w, l.h); l.piesk(t); remas(t, l); return t.svg({ pav: l.pav }); }
 export async function pdf(L, { pav = '' } = {}) { const p = new Pdf({ pav, tema: ZYMA }); for (const l of L) { const t = p.lapas(l.w, l.h); t.pav = l.pav; l.piesk(t); remas(t, l); } return p.baitai(); }
 
+/** Pirmas lapas: 3D vaizdas, pavadinimas ir svarbiausi skaičiai (tie patys, kaip ekrane ir sąmatoje). */
+function virselis(m, S, pav, V, data) {
+  const { ap, kaina: K, trukme: T } = S, [W, H] = FORMATAI.A4, F = laukas(W, H); return { id: 'virselis', grupe: 'Santrauka', pav: 'Viršelis', w: W, h: H, formatas: 'A4', piesk(L) {
+    const st = V.auksta, iw = st ? (F.h * V.w) / V.h : F.w, ih = st ? F.h : (F.w * V.h) / V.w; L.paveikslas(st ? F.x + F.w - iw : F.x, F.y, iw, ih, V); const x = F.x + 8, pl = st ? F.w - iw - 16 : F.w - 16; let y = st ? F.y + 24 : F.y + ih + 13;
+    lauzk(pav, pl, st ? 10 : 8.5, true).slice(0, st ? 3 : 1).forEach((t) => { L.tekstas(x, y, t, { dydis: st ? 10 : 8.5, storas: true }); y += st ? 11.5 : 9; }); L.tekstas(x, y, 'Preliminarus projektas ir sąmata', { dydis: 4, spalva: PILKA }); if (!st) L.tekstas(F.x + F.w - 8, y, data, { dydis: 3.4, lygis: 'd', spalva: PILKA }); y += st ? 16 : 11;
+    const G = [['Bendras plotas', `${sk(K.plotas, 0)} m²`], ['Aukštai', `${ap.nVirs}${ap.nPoz ? ` + ${ap.nPoz} požem.` : ''}`], [`Statybos kaina su PVM (${K.lygioPav.toLowerCase()})`, `${eT(K.suma)} €`], ['Kaina už m² su PVM', `${sk(K.uzM2, 0)} €/m²`], ['Statybos trukmė', `${sk(T.men, 1)} mėn.`]], pr = [0, 0.18, 0.38, 0.66, 0.84];
+    G.forEach((g, i) => { const X = st ? x : x + pr[i] * pl, Y = st ? y + i * 17 : y; L.tekstas(X, Y, g[0], { dydis: 2.8, spalva: PILKA }); L.tekstas(X, Y + (st ? 7 : 6.5), g[1], { dydis: i === 2 ? 6.6 : 5.4, storas: true }); }); y += st ? 5 * 17 + 4 : 15;
+    lauzk(`${ZYMA}. Kaina suapvalinta iki tūkstančių, tikslios sumos – sąmatoje. 3D vaizdas – sumanymui, ne darbo brėžinys.`, pl, 2.9).forEach((t, i) => L.tekstas(x, y + i * 4, t, { dydis: 2.9, spalva: '#9a3b2a' })); void m; } };
+}
+/** Turinys: kelių lapų lentelė – viena eilutė su lapų ruožu. */
+function turinys(L) {
+  const [W, H] = FORMATAI.A4, F = laukas(W, H); return { id: 'turinys', grupe: 'Santrauka', pav: 'Turinys', w: W, h: H, formatas: 'A4', piesk(P) {
+    const e = []; let gr = null; L.forEach((l, i) => { if (l.id === 'turinys') return; const b = l.pav.replace(/ \(\d+ iš \d+\)$/, ''); if (l.grupe !== gr) { gr = l.grupe; e.push({ gr }); } const p = e.at(-1); if (p && p.pav === b) p.iki = i; else e.push({ pav: b, nuo: i, iki: i, mast: l.mastelis }); });
+    P.tekstas(F.x + 8, F.y + 16, 'Turinys', { dydis: 8, storas: true }); const y0 = F.y + 26, eh = 5.4, n = Math.floor((F.h - 32) / eh), st = Math.max(1, Math.ceil(e.length / n)), kw = (F.w - 16 - (st - 1) * 8) / st, dy = 3; let k = 0, r = 0;
+    e.forEach((q, i) => { if (r >= n || (q.gr && r >= n - 1)) { k++; r = 0; } const x = F.x + 8 + k * (kw + 8), y = y0 + r * eh; if (q.gr) { P.tekstas(x, y + 0.4, q.gr, { dydis: 3.3, storas: true }); P.kelias([[x, y + 1.7], [x + kw, y + 1.7]], { spalva: SVIESI, storis: 0.2 }); } else { const nr = q.nuo === q.iki ? `${q.nuo + 1}` : `${q.nuo + 1}–${q.iki + 1}`; P.tekstas(x, y, trumpink(q.pav, kw - 32, dy), { dydis: dy }); if (q.mast) P.tekstas(x + kw - 13, y, `1:${q.mast}`, { dydis: 2.5, lygis: 'd', spalva: PILKA }); P.tekstas(x + kw, y, nr, { dydis: dy, lygis: 'd' }); P.nuoroda(x, y - 3.4, kw, 4.8, q.nuo); } r++; void i; }); } };
+}
 function titulinis(m, S, pav) {
   const { ap, kaina: K, trukme: T } = S, [W, H] = FORMATAI.A4, F = laukas(W, H); return { id: 'titulinis', grupe: 'Santrauka', pav: 'Projekto santrauka', w: W, h: H, formatas: 'A4', piesk(L) {
     const x = F.x + 8; let y = F.y + 20; lauzk(pav, F.w - 20, 9, true).slice(0, 2).forEach((t) => { L.tekstas(x, y, t, { dydis: 9, storas: true }); y += 10; }); L.tekstas(x, y, 'Preliminarus projektas: brėžiniai, žiniaraščiai, sąmata ir normų patikra', { dydis: 4, spalva: PILKA }); y += 12;

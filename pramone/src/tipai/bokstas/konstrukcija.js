@@ -16,19 +16,19 @@ const FASADO_DALIS = { branduolys: 0.02, autrigeriai: 0.30, vamzdis: 0.42, diagr
 
 // Plotai (cm²) ir plastiniai atsparumo momentai (cm³) – standartinių profilių lentelės.
 const HEB = [['HEB200', 78.1], ['HEB240', 106], ['HEB300', 149], ['HEB360', 181], ['HEB400', 198], ['HEB500', 239], ['HEM300', 303]];
-const IPE = [['IPE300', 628, 0.3], ['IPE360', 1019, 0.36], ['IPE400', 1307, 0.4], ['IPE450', 1702, 0.45], ['IPE500', 2194, 0.5], ['IPE550', 2787, 0.55], ['IPE600', 3512, 0.6], ['HEB600', 6425, 0.6], ['HEB700', 8327, 0.7]];
+const IPE = [['IPE300', 628, 0.3], ['IPE360', 1019, 0.36], ['IPE400', 1307, 0.4], ['IPE450', 1702, 0.45], ['IPE500', 2194, 0.5], ['IPE550', 2787, 0.55], ['IPE600', 3512, 0.6], ['HEB600', 6425, 0.6], ['HEB700', 8327, 0.7], ['HEB800', 10230, 0.8], ['HEB900', 12580, 0.9], ['HEB1000', 14860, 1]];
 
 /** Perdanga: storis pagal tarpatramį. */
 export function perdanga(medziaga, L) {
-  if (medziaga === 'plienas') return { rusis: 'Kompozitinė plokštė ant profiliuoto pakloto', t: 0.15, vid: 0.11, sija: true };
+  if (medziaga === 'plienas') return { rusis: 'Kompozitinė plokštė ant profiliuoto pakloto', t: 0.16, vid: 0.12, sija: true };
   // paprastai armuota: L/d ≤ 32 (LST EN 1992-1-1 7.4.2 su papildoma armatūra), d = t − 35 mm; virš 9 m – įtempta, ~L/34 (praktika)
   const ip = L > 9, t = riba(Math.ceil((ip ? L / 34 : L / 32 + 0.035) * 50 - 1e-6) / 50, ip ? 0.28 : 0.2, 0.36);
   return { rusis: ip ? 'Įtempta monolitinė plokštė' : 'Monolitinė plokštė', t, vid: t, sija: false };
 }
-const IPE_I = { IPE300: 8356, IPE360: 16270, IPE400: 23130, IPE450: 33740, IPE500: 48200, IPE550: 67120, IPE600: 92080, HEB600: 171000, HEB700: 256900 };   // cm⁴
-/** Plienbetonio sija: lenkimas (bendras darbas su plokšte ×1,6) ir įlinkis L/250 (standumas ×2,3). q – skaičiuotinė apkrova kN/m². */
+const IPE_I = { IPE300: 8356, IPE360: 16270, IPE400: 23130, IPE450: 33740, IPE500: 48200, IPE550: 67120, IPE600: 92080, HEB600: 171000, HEB700: 256900, HEB800: 359100, HEB900: 494100, HEB1000: 644700 };   // cm⁴
+/** Plienbetonio sija: lenkimas (bendras darbas su plokšte ×1,6) ir įlinkis L/250 (standumas ×2,15). q – skaičiuotinė apkrova kN/m². */
 export function sija(L, zings, q) {
-  const w = q * zings, M = (w * L * L) / 8, W = (M / (355e3 * 1.6)) * 1e6, I = ((5 * (w / 1.35) * L ** 3 * 250) / (384 * 210e6) / 2.3) * 1e8;
+  const w = q * zings, M = (w * L * L) / 8, W = (M / (355e3 * 1.6)) * 1e6, I = ((5 * (w / 1.35) * L ** 3 * 250) / (384 * 210e6) / 2.15) * 1e8;
   const e = IPE.find((i) => i[1] >= W && IPE_I[i[0]] >= I) || IPE.at(-1);
   return { profilis: e[0], W: e[1], h: e[2], pakanka: W <= e[1] && I <= IPE_I[e[0]], M: Math.round(M) };
 }
@@ -96,6 +96,8 @@ export function stabilumas(d) {
     const Nbr = d.svoris * 0.45, sig = (Nbr * 1.35) / I.A / 1000;   // MPa
     const daliaB = (E * I.x) / (E * I.x + fas('y')), e = (Ax.M * daliaB) / Nbr, ribaE = I.x / (I.A * ((d.br.g + t) / 2));
     rez = { t: r3(t), tVirs: r3(Math.max(0.3, Math.ceil(t * 10) / 20)), posl: { y: px.virsuje, x: py.virsuje }, posA: Math.max(px.aukste, py.aukste), k2: Math.max(px.k2, py.k2), sig, e, ribaE, I };
+    // bendras stabilumas: FV,Ed / FV,B ≤ 0,33 (LST EN 1992-1-1 5.8.3.3 principas); FV,B = 10·0,31·ns/(ns + 1,6)·ΣEI/H², ΣEI – ketvirtadalio aukščio pjūvyje
+    rez.stab = [EIx, EIy].map((EI) => (d.svoris * 1.33 * H * H) / (0.33 * 3.1 * (n / (n + 1.6)) * EI(n * 0.25)));
     if (Math.max(px.virsuje, py.virsuje) <= H / 500 && rez.posA <= 1 / 400 && sig <= 0.45 * (50 / 1.5) + 4) break;
   }
   const dmax = Math.max(rez.posl.x, rez.posl.y), f1 = 46 / H;      // EN 1991-1-4 F priedo apytikslė formulė
@@ -110,15 +112,18 @@ export function parinkSistema(p, aukstu) {
 
 // Gręžtinių polių laikomosios galios prielaidos (kPa); tikslias duoda geologiniai tyrimai.
 export const GRUNTAI = { silpnas: { qb: 1800, qs: 45, pav: 'Silpnas (dumblas, purus smėlis)' }, vidutinis: { qb: 3500, qs: 75, pav: 'Vidutinis (smėlis, priemolis)' }, stiprus: { qb: 6000, qs: 110, pav: 'Stiprus (tankus smėlis, moreninis priemolis)' } };
-/** Poliai: N kN (charakteristinė), plotas – rostverko stačiakampis. Grąžina skersmenį, ilgį, tinklelį. */
-export function poliai(N, bounds, grunt, M = 0) {
+const ATSARGUS = { qb: 2500, qs: 70 };
+/** Poliai: N kN (charakteristinė), plotas – rostverko stačiakampis. NEd kN – skaičiuotinė apkrova pagal tikrą konstrukcijų svorį. Grąžina skersmenį, ilgį, tinklelį. */
+export function poliai(N, bounds, grunt, M = 0, NEd = 0) {
   const g = GRUNTAI[grunt] || GRUNTAI.vidutinis; let ger = null;
   const W = bounds.x1 - bounds.x0, G = bounds.y1 - bounds.y0;
   // žemiems – trumpi poliai, aukštiems – ilgi: mažiau polių, sluoksniai gilesni
   const Dmin = N > 6e5 ? 1.2 : N > 2.5e5 ? 0.9 : 0.6, Lmin = N > 3.5e6 ? 40 : N > 6e5 ? 28 : N > 2.5e5 ? 20 : 12;
   for (const D of [0.6, 0.75, 0.9, 1.2, 1.5, 1.8]) if (D >= Dmin) for (let L = Lmin; L <= 68; L += 4) {
     const R = ((Math.PI * D * D) / 4 * g.qb + Math.PI * D * L * g.qs) / 1.9;
-    const reikia = Math.ceil((N * (N > 3.5e6 ? 1.3 : 1.12) + (M * 6) / Math.min(W, G) * 0.35) / R), zi = 2.75 * D;
+    // kol nėra geologinių tyrimų, polių skaičius negali būti mažesnis, nei reikėtų su atsargiomis bendromis prielaidomis (qb 2500, qs 70 kPa, γ 1,2): „stiprus“ gruntas leidžia taupyti tik iki šios ribos
+    const Rats = ((Math.PI * D * D) / 4 * ATSARGUS.qb + Math.PI * D * L * ATSARGUS.qs) / 1.2;
+    const reikia = Math.max(Math.ceil((N * (N > 3.5e6 ? 1.3 : 1.12) + (M * 6) / Math.min(W, G) * 0.35) / R), Math.ceil((NEd * 1.06) / Rats)), zi = 2.75 * D;
     const nx = Math.floor((W - 2 * D) / zi) + 1, ny = Math.floor((G - 2 * D) / zi) + 1; if (nx < 2 || ny < 2 || nx * ny < reikia) continue;
     const turis = (reikia * Math.PI * D * D * L) / 4 + reikia * 1.5; if (!ger || turis < ger.turis) ger = { D, L, R: Math.round(R), reikia, nx, ny, turis };
   }
