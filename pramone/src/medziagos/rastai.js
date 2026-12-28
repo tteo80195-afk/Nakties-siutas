@@ -42,6 +42,7 @@ export const RASTAI = {
   tinkas: `sp*=.95+.09*fbm(q*.35); au=.0016*nB(q*48.); sp*=.985+.03*nB(q*20.);`,
   akmuo: `vec2 d=vec2(1.2,.6); float eil=floor(q.y/d.y); sp*=.90+.17*hB(vec2(eil,floor(q.x/d.x+.5*mod(eil,2.)))); sp*=.9+.2*fbm(q*vec2(2.,9.)); float t=max(tarpas(q.y,d.y,.008),tarpas(q.x+.6*mod(eil,2.),d.x,.008)); sp*=1.-.45*t; au=-.004*t;`,
   medis: `vec2 g=(vert?q:q.yx); float len=floor(g.x/.14); float to=hA(len*1.7+floor(g.y/3.6+hA(len))*4.3); float gy=fbm(vec2(g.x*42.+to*20.,g.y*1.3+to*9.)); sp*=.74+.30*to+.34*(gy-.4); au=.001*gy; si+=.1*(gy-.5);`,
+  zieve: `float g=fbm(vec2((vWp.x+vWp.z)*9.,vWp.y*2.2))+.5*nB(vec2((vWp.x-vWp.z)*21.,vWp.y*5.)); sp*=.62+.5*g; au=.006*g;`,
   lapija: `sp*=.60+.22*hC(floor(vWp*9.))+.42*nB(vWp.xz*1.7+vWp.y*1.3)+.16*nB(vWp.xz*.23);`,
   zole: `float n=fbm(q*.22), k=nB(q*9.); sp*=.70+.38*n+.24*k; sp.r*=.86+.36*nB(q*.12+5.); au=.012*nB(q*22.)*(1.-smoothstep(.02,.1,fwidth(q.x)));`,
   terrazzo: `vec2 c=floor(q*46.); float v=hB(c); float ar=1.-smoothstep(.008,.03,fwidth(q.x)); sp*=mix(1.,mix(.80,1.08,v),ar*step(.45,hB(c+3.))); float t=max(tarpas(q.x,2.4,.006),tarpas(q.y,2.4,.006)); sp*=1.-.3*t;`,

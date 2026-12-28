@@ -1,17 +1,17 @@
 // Patalpų paskirtys → skaičiavimo kategorijos. Kiekvienas skaičius turi būklę: 'norma' (dokumentas nurodytas) arba 'prielaida'.
 import { raktas } from './matas.js';
-// qk – naudojimo apkrova, LST EN 1991-1-1 6.2, 6.4, 6.8 lentelių rekomenduojamos reikšmės (Lietuvos nacionalinis priedas netikrintas)
+// qk – naudojimo apkrova, STR 2.05.04:2003 141.3 p. 10.2 lentelė, 142.2 p. 10.4 lentelė, 143.2 p. 10.8 lentelė (patikrinta tekste, žr. data/normos-saltiniai.json)
 // zm – m² žmogui; el – instaliuota elektra W/m²; oras – m³/(h·m²); vesa – vidinis šilumos išsiskyrimas W/m²; ti – vidaus temperatūra; vand – l/(žm·d)
 const K = (pav, kat, qk, zm, el, oras, vesa, ti, vand, grindys, sienos, lubos, extra = {}) => ({ pav, kat, qk, zm, el, oras, vesa, ti, vand, grindys, sienos, lubos, ...extra });
 export const KATEGORIJOS = {
-  biuras: K('Biurai', 'B', 3, 10, 45, 4, 45, 21, 25, 'GRI-BIU', 'SIE-DAZ', 'LUB-PAK'),
-  butas: K('Butai', 'A', 2, 28, 35, 1.8, 10, 21, 140, 'GRI-BUT', 'SIE-DAZ', 'LUB-DAZ', { gyv: true }),
+  biuras: K('Biurai', 'B', 2, 10, 45, 4, 45, 21, 25, 'GRI-BIU', 'SIE-DAZ', 'LUB-PAK'),
+  butas: K('Butai', 'A', 1.5, 28, 35, 1.8, 10, 21, 140, 'GRI-BUT', 'SIE-DAZ', 'LUB-DAZ', { gyv: true }),
   balkonas: K('Balkonai, terasos', 'A-balkonas', 2.5, 0, 1, 0, 0, null, 0, 'GRI-LAU', null, null, { laukas: true }),
   vestibiulis: K('Vestibiuliai', 'C3', 5, 10, 25, 6, 25, 20, 5, 'GRI-VES', 'SIE-VES', 'LUB-VES'),
-  koridorius: K('Koridoriai', 'C3', 3, 0, 10, 1.5, 5, 18, 0, 'GRI-KOR', 'SIE-DAZ', 'LUB-PAK'),
-  laiptine: K('Laiptinės', 'laiptai', 3, 0, 8, 0, 0, 16, 0, 'GRI-LAI', 'SIE-DAZ', null),
-  sachta: K('Liftų ir inžinerinės šachtos', 'laiptai', 3, 0, 2, 0, 0, null, 0, null, null, null, { sachta: true }),
-  sanitarine: K('Tualetai, dušai, vonios', 'B', 3, 0, 25, 15, 5, 22, 0, 'GRI-PLY', 'SIE-PLY', 'LUB-DRE'),
+  koridorius: K('Koridoriai', 'C1', 3, 0, 10, 1.5, 5, 18, 0, 'GRI-KOR', 'SIE-DAZ', 'LUB-PAK'),
+  laiptine: K('Laiptinės', 'laiptai', 2, 0, 8, 0, 0, 16, 0, 'GRI-LAI', 'SIE-DAZ', null),
+  sachta: K('Liftų ir inžinerinės šachtos', 'laiptai', 2, 0, 2, 0, 0, null, 0, null, null, null, { sachta: true }),
+  sanitarine: K('Tualetai, dušai, vonios', 'B', 2, 0, 25, 15, 5, 22, 0, 'GRI-PLY', 'SIE-PLY', 'LUB-DRE'),
   virtuve: K('Virtuvės, maitinimas', 'C1', 3, 6, 200, 25, 80, 20, 40, 'GRI-PLY', 'SIE-PLY', 'LUB-DRE'),
   restoranas: K('Restoranai, kavinės', 'C1', 3, 2, 60, 18, 60, 21, 30, 'GRI-VES', 'SIE-DAZ', 'LUB-PAK'),
   konferencijos: K('Konferencijų ir susibūrimo salės', 'C2', 4, 2.5, 50, 15, 60, 21, 10, 'GRI-BIU', 'SIE-AKU', 'LUB-AKU'),
@@ -29,7 +29,7 @@ export const KATEGORIJOS = {
   poilsis: K('Poilsio patalpos', 'C1', 3, 5, 25, 8, 20, 22, 10, 'GRI-VES', 'SIE-DAZ', 'LUB-PAK'),
   atriumas: K('Atriumai', 'C3', 5, 15, 20, 6, 30, 20, 5, 'GRI-VES', 'SIE-VES', null),
   tuscia: K('Tuštumos', null, 0, 0, 0, 0, 0, null, 0, null, null, null, { sachta: true }),
-  kita: K('Kitos patalpos', 'B', 3, 15, 25, 4, 15, 20, 10, 'GRI-BIU', 'SIE-DAZ', 'LUB-PAK'),
+  kita: K('Kitos patalpos', 'B', 2, 15, 25, 4, 15, 20, 10, 'GRI-BIU', 'SIE-DAZ', 'LUB-PAK'),
 };
 const TAIS = [
   [/tustum|void|dvigubo auks|skyle/, 'tuscia'], [/atrium/, 'atriumas'], [/hamam|garin|gar(as|o)\b|turkisk/, 'garine'], [/persireng|rubin/, 'persirengimas'],
@@ -50,5 +50,5 @@ export function kategorija(paskirtis, slapia) {
   if (!r) r = slapia ? 'sanitarine' : 'kita';
   kes.set(k, r); return r;
 }
-// ψ0 – LST EN 1990 A1.1 lentelės rekomenduojamos reikšmės
+// ψ0 – STR 2.05.04:2003 10 priedas, 1 lentelė (patikrinta tekste)
 export const PSI0 = { A: 0.7, 'A-balkonas': 0.7, B: 0.7, C1: 0.7, C2: 0.7, C3: 0.7, D1: 0.7, E: 1, E1: 1, E2: 1, F: 0.7, G: 0.7, laiptai: 0.7 };
