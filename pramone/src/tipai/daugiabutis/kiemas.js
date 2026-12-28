@@ -1,5 +1,6 @@
 // Kiemas ir sklypas: automobilių vietos, žaidimų aikštelė, dviračiai, atliekos, medžiai, takai.
 import { r3, remai, staciakampis } from '../bokstas/geom.js';
+import { zmones } from '../bokstas/zmones.js';
 import { znVietu } from '../../bendra/liftai-laiptai.js';
 export function kiemas(E, p, { visi, vietu, butu, D }) {
   const a1 = visi.find((a) => a.nr === 1), kont = a1.kont, ST = a1.R.staciakampiai, R = remai(kont), gal = p.planas === 'galerinis' ? 1.7 : 0, sk = (x) => ({ sluoksnis: 'aplinka', meta: {}, ...x });
@@ -30,6 +31,7 @@ export function kiemas(E, p, { visi, vietu, butu, D }) {
   const at = rask(5, 2.6, R.x0, yT - 5); if (at) E.vienas(sk({ rusis: 'iranga', modelis: 'atlieku-aikstele', pos: [at.x, at.y, 0], dydis: [5, 2.6, 2.1], medz: 'medis-termo', meta: { pav: 'Atliekų aikštelė' } }));
   const med = []; for (let i = 0; i < 26; i++) { const c = [R.x0 - 8 + ((i * 47) % 101) / 101 * (R.w + 16), i % 3 === 0 ? R.y1 + 8.5 : yT - 4 - ((i * 31) % 11)]; const v = i % 3 === 0 ? (laisva(c[0], c[1], 3, 3) ? { x: c[0], y: c[1] } : null) : rask(3, 3, c[0], c[1]); if (v) med.push(v); } if (uzdaras) for (let i = 0; i < 14; i++) { const v = rask(3, 3, kc[0] + (((i * 37) % 23) - 11) * 1.4, kc[1] + ((i * 29) % 17) - 8); if (v) med.push(v); }
   med.forEach((v, i) => E.dek(sk({ rusis: 'medis', modelis: 'medis', dydis: i % 2 ? [4.6, 4.6, 7.5] : [3.4, 3.4, 5.2], medz: 'lapija' }), [v.x, v.y, 0], (i * 73) % 360));
-  for (let i = 0; i < 10; i++) { const v = rask(0.8, 0.8, R.x0 + ((i * 41) % 97) / 97 * R.w, i % 2 ? R.y1 + 4 : yT - 6); if (v) E.dek(sk({ rusis: 'zmogus', modelis: 'zmogus', dydis: [0.5, 0.35, i % 4 === 0 ? 1.2 : 1.74], medz: 'audinys-melynas' }), [v.x, v.y, 0], (i * 67) % 360); }
+  const takas = [[R.x0 - 3, R.y1 + 4.5], [R.x1 + 3, R.y1 + 4.5], [R.x1 + 3, yT - 6], [R.x0 - 3, yT - 6]];   // gyventojai: pavieniai ir poros aplink namą, ne būriu
+  zmones(takas, Math.max(11, (R.w + R.y1 - yT) / 6)).forEach(([x, y, kr], i) => { if (laisva(x, y, 0.8, 0.8)) E.dek(sk({ rusis: 'zmogus', modelis: 'zmogus', dydis: [0.5, 0.35, i % 5 === 2 ? 1.2 : 1.74], medz: 'audinys-melynas' }), [x, y, 0], kr); });
   return { sklypas: { kontura: sklypas, ivaziavimai: [[r3(x0 - 4), r3(R.y1 + 11)]], siaure: p.siaure, uzimta: uzimta0.map((q) => staciakampis(...q)) }, vietu: T.length, rodikliai: { vietu: T.length, zn: T.filter((t) => t.zn).length, ev: T.filter((t) => t.ev).length, zaidimuM2: zaid, medziai: med.length, butu } };
 }

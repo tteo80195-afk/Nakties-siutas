@@ -39,15 +39,17 @@ function demesTekstura() {
   demesT = new THREE.DataTexture(d, n, n); demesT.magFilter = demesT.minFilter = THREE.LinearFilter; demesT.needsUpdate = true; return demesT;
 }
 
+const FIZINES = ['clearcoat', 'clearcoatRoughness', 'specularIntensity', 'specularColor', 'ior', 'reflectivity', 'sheen', 'sheenColor', 'iridescence', 'anisotropy', 'thickness', 'transmission'];
 function sukurk(pav, a) {
   const { spalva = '#cccccc', siurkstumas = 0.8, metalas = 0, skaidrumas = 0, sviecia, mastelis, pav: _p, kaina: _k, stiklas, ...kiti } = a;
   const st = stiklas ?? (skaidrumas > 0 || !!kiti.transparent), sava = kiti.onBeforeCompile, savasRaktas = kiti.customProgramCacheKey;
   delete kiti.onBeforeCompile; delete kiti.customProgramCacheKey;
   if (kiti.triuksmas) { const [k, f] = kiti.triuksmas; kiti.map = triuksmoTekstura(k, f); }
   if (kiti.deme) kiti.emissiveMap = demesTekstura();
-  const m = new THREE.MeshPhysicalMaterial({ color: spalva, roughness: siurkstumas, metalness: metalas });
+  // Physical – tik kai tikrai reikia (lakas ir pan.): Standard vaizdas be jų toks pat, o šešėliuoklė susikompiliuoja greičiau
+  const m = new (FIZINES.some((k) => k in kiti) ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({ color: spalva, roughness: siurkstumas, metalness: metalas });
   for (const [k, v] of Object.entries(kiti)) if (k in m) { if (m[k] && m[k].isColor) m[k].set(v); else m[k] = v; }
-  if (st) { m.transparent = true; m.opacity = kiti.opacity ?? 1 - 0.8 * skaidrumas; m.depthWrite = kiti.depthWrite ?? false; m.side = kiti.side ?? THREE.FrontSide; m.transmission = 0; }
+  if (st) { m.transparent = true; m.opacity = kiti.opacity ?? 1 - 0.8 * skaidrumas; m.depthWrite = kiti.depthWrite ?? false; m.side = kiti.side ?? THREE.FrontSide; }
   if (sviecia) { m.emissive.set(typeof sviecia === 'string' ? sviecia : sviecia.spalva || '#ffe2b0'); m.userData.sviecia = typeof sviecia === 'number' ? sviecia : sviecia.stipris ?? 2.2; m.userData.dienaSviecia = sviecia.diena ?? 0; m.emissiveIntensity = m.userData.dienaSviecia + (m.userData.sviecia - m.userData.dienaSviecia) * bendri.uVakaras.value; }
   m.userData.stiklas = st; m.name = pav;
   if (sava) { // srities šešėliuoklė: paliekama jos išvaizda, pridedamas bendras vakaro stipris ir pjūvio spalva

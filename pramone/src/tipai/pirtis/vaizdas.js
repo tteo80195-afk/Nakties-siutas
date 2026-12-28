@@ -7,7 +7,7 @@ import { VAKARAS } from '../../medziagos/vaizdas.js';
 const PI = Math.PI;
 // Vakare vidaus paviršiai ir vanduo švyti silpnai – kaip apšviesti iš vidaus (dieną – ne)
 const silta = (h) => `#${new THREE.Color(h).multiply(new THREE.Color('#ffdcb0')).getHexString()}`;
-const VAKARE = { 'p-dazai': 0.42, 'p-drebule': 0.3, 'p-kedras': 0.24, 'p-klt': 0.26, 'p-mozaika': 0.3, 'p-marmuras': 0.22, 'p-plytele-sviesi': 0.36, 'p-plytele-neslidi': 0.2, 'p-akmuo': 0.2, 'p-vanduo': 0.75, 'p-vanduo-saltas': 0.6 };
+const VAKARE = { 'p-drebule': 0.3, 'p-kedras': 0.24, 'p-klt': 0.26, 'p-mozaika': 0.3, 'p-marmuras': 0.22, 'p-plytele-sviesi': 0.36, 'p-plytele-neslidi': 0.2, 'p-akmuo': 0.2, 'p-vanduo': 0.75, 'p-vanduo-saltas': 0.6 };
 // Paviršius, matomas iš vidaus: veidrodinis apvijimas ir į vidų nukreiptos normalės (kitaip lubos ir vonios sienos lieka tamsios)
 const isVidaus = (g) => { g.scale(-1, 1, 1); const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); return g; };
 // Vandens atspindžiai (raibuliai) ant sienų ir lubų, banguojantis paviršius su mozaikos dugnu
@@ -25,8 +25,7 @@ export default (B) => {
   const m0 = med(B), r = registras(B), A = {}, m = (id, ...x) => { if (VAKARE[id]) x[3] = { ...x[3], sviecia: { spalva: /vanduo/.test(id) ? x[0] : silta(x[0]), stipris: VAKARE[id], diena: 0 } }; A[id] = x; m0(id, ...x); };
   m('p-drebule', '#cfc0a4', 0.62, 0, { rastas: 'medis' }); m('p-termo', '#7d6250', 0.62, 0, { rastas: 'medis' }); m('p-kedras', '#9c7a61', 0.6, 0, { rastas: 'medis' }); m('p-klt', '#cfc1a8', 0.68, 0, { rastas: 'medis' });
   m('p-rastai', '#9a8068', 0.78, 0, { rastas: 'rastai' }); m('p-lentos-rudos', '#796656', 0.74, 0, { rastas: 'lentos' }); m('p-degintas', '#2e2b2a', 0.8, 0, { rastas: 'lentos' }); m('p-terasa', '#94836f', 0.78, 0, { rastas: 'lentos' }); m('p-stogas-medis', '#6b6560', 0.85, 0, { rastas: 'lentos', side: 2 });
-  m('p-plyta', '#86665b', 0.9, 0, { rastas: 'plytos' }); m('p-klintis', '#cdc6b7', 0.85, 0, { rastas: 'akmuo' }); m('p-akmuo-tamsus', '#5a5a58', 0.8, 0, { rastas: 'akmuo' }); m('p-akmuo', '#cfc8ba', 0.6, 0, { rastas: 'plyteles' }); m('p-tinkas', '#e6e6e5', 0.92, 0, { rastas: 'tinkas' }); m('p-varis', '#8a6d5b', 0.42, 0.65, { rastas: 'siules' }); m('p-dazai', '#e9e8e5', 0.92, 0, { rastas: 'tinkas' });
-  m('p-plytele-sviesi', '#e4e2da', 0.32, 0, { rastas: 'plyteles-15' }); m('p-plytele-neslidi', '#d8c8a8', 0.62, 0, { rastas: 'plyteles-30' }); m('p-plytele-zalsva', '#9fdcd6', 0.25, 0, { rastas: 'plyteles-15' }); m('p-plytele-melyna', '#6d9fb8', 0.25, 0, { rastas: 'plyteles-15' }); m('p-mozaika', '#86b3ae', 0.3, 0, { rastas: 'mozaika' }); m('p-marmuras', '#e2ddd3', 0.22, 0, { rastas: 'plyteles' });
+  m('p-plyta', '#86665b', 0.9, 0, { rastas: 'plytos' }); m('p-klintis', '#cdc6b7', 0.85, 0, { rastas: 'akmuo' }); m('p-akmuo-tamsus', '#5a5a58', 0.8, 0, { rastas: 'akmuo' }); m('p-akmuo', '#cfc8ba', 0.6, 0, { rastas: 'plyteles' }); m('p-tinkas', '#e6e6e5', 0.92, 0, { rastas: 'tinkas' }); m('p-varis', '#8a6d5b', 0.42, 0.65, { rastas: 'siules' }); m('p-plytele-sviesi', '#e4e2da', 0.32, 0, { rastas: 'plyteles-15' }); m('p-plytele-neslidi', '#d8c8a8', 0.62, 0, { rastas: 'plyteles-30' }); m('p-plytele-zalsva', '#9fdcd6', 0.25, 0, { rastas: 'plyteles-15' }); m('p-plytele-melyna', '#6d9fb8', 0.25, 0, { rastas: 'plyteles-15' }); m('p-mozaika', '#86b3ae', 0.3, 0, { rastas: 'mozaika' }); m('p-marmuras', '#e2ddd3', 0.22, 0, { rastas: 'plyteles' });
   m('p-stogo-danga', '#b3b0a8', 0.95, 0, { rastas: 'zvyras' }); m('p-zalias-stogas', '#7f8f57', 0.95, 0, { rastas: 'sedum' }); m('p-stogas-skarda', '#4d5357', 0.45, 0.45, { rastas: 'siules', side: 2 }); m('p-kupolas', '#8c9496', 0.5, 0.35, { rastas: 'siules', side: 2 });
   m('p-puta', '#eafafa', 0.6, 0, { skaidrumas: 0.4, opacity: 0.55, langai: false });
   m('p-akmenys', '#6c6864', 0.95); m('p-infra', '#3a1a12', 0.6, 0, { sviecia: { spalva: '#ff4a1c', stipris: 0.7, diena: 0.22 } }); m('p-raudona', '#c23b32', 0.6); m('p-baltas-plast', '#f4f4f2', 0.5); m('p-ledas', '#e4f1f5', 0.2); m('p-lapeliai', '#6c7a45', 0.9, 0, { side: 2 }); m('p-povandenine', '#eafcff', 0.4, 0, { sviecia: { spalva: '#bff3ff', stipris: 3, diena: 0.8 } });
@@ -36,6 +35,9 @@ export default (B) => {
   const SIL = 'vec3(1.,.80,.56)', VAN = 'vec3(.62,.95,1.)';
   // Plytelės iki 2,4 m: šilta šviesa iš apačios ir vandens raibuliai
   for (const [id, sp] of [['zalia', '#5f9a90'], ['melyna', '#3f7890'], ['molio', '#b0775a']]) ypatinga(B, `p-sales-plytele-${id}`, sp, 0.22, 'plyteles-15', `float a=exp(-max(vWp.y,0.)*.55); totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*(.10+.32*uVakaras)*(.45+a)+${VAN}*raib(vec2(vWp.x+vWp.z,vWp.y*1.3))*a*(.10+.16*uVakaras);`);
+  // Dažytos sienos ir lubos: vakare šilta šviesa nuo lubų šviestuvų, žemyn silpsta, skirtingos sienos – skirtingo šviesumo
+  A['p-dazai'] = ['#e9e8e5', 0.92, 0, { rastas: 'tinkas', sviecia: { spalva: silta('#e9e8e5'), stipris: 0.12, diena: 0 } }];
+  ypatinga(B, 'p-dazai', '#e9e8e5', 0.92, 'tinkas', `float hh=mod(vWp.y+.01,3.6)/3.6; totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*uVakaras*(vWn.y<-.5?.09:.025+.13*smoothstep(0.,.85,hh)*(.55+.45*abs(vWn.x)));`);
   ypatinga(B, 'p-sales-tinkas', '#ece3d6', 0.92, 'tinkas', `totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*(.05+.34*uVakaras)*(.55+.45*smoothstep(2.4,5.,vWp.y));`);
   // Lubų lamelės: švelniai apšviestos linijomis tarp sijų, su atspindžiais nuo vandens
   ypatinga(B, 'p-sales-lameles', '#c9a273', 0.6, 'medis', `totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*(.10+.40*uVakaras)+${VAN}*raib(vWp.xz*.8)*(.07+.14*uVakaras)*step(vWn.y,-.5);`);

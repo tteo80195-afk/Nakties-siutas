@@ -1,4 +1,5 @@
 // 3D scena: piešiama tik kai reikia, režimai be modelio perstatymo (kirpimo plokštumos).
+import { Pakopos } from './pakopos.js';
 import * as THREE from 'three';
 import { pedsakas } from '../aplinka/isdestymas.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -7,7 +8,8 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { M, vakaras, bendri } from './medziagos.js';
-import { statyk, modelioDezute } from './statinys.js';
+import { statyk } from './statinys.js';
+import { modelioDezute } from '../branduolys/modelis.js';
 import { ismesk, elementasPagalPataikyma } from './surinktuvas.js';
 import { aplinkaPagal } from './registrai.js';
 import { sukurkSklypa } from './sklypas.js';
@@ -27,7 +29,7 @@ const DANGUS = {
 const TOLI = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e5);
 
 export class Vaizdas {
-  constructor(kur, { kokybe = 'auto', saugotiKadra = false } = {}) {
+  constructor(kur, { kokybe = 'auto', saugotiKadra = false, pakopomis = !saugotiKadra } = {}) {
     this.kur = kur; this.rez = 'is-lauko'; this.param = {}; this.pastatai = new Map(); this.laikas = 'diena'; this.klausosi = [];
     const mob = kokybe === 'auto' ? Math.min(innerWidth, innerHeight) < 600 : kokybe === 'maza';
     this.mob = mob; this.sesiai = !mob && !/[?&]be-sesiu/.test(location.search);
@@ -58,6 +60,7 @@ export class Vaizdas {
         }` }));
     this.dangus.renderOrder = -10; this.dangus.frustumCulled = false; s.add(this.dangus);
     this.pm = new THREE.PMREMGenerator(r); this.env = {};
+    this.pakopos = pakopomis ? new Pakopos(this) : null;
     this.ro = new ResizeObserver(() => this.dydis()); this.ro.observe(kur);
     this.kursorius(); this.nustatykLaika('diena', true); this.dydis();
   }
@@ -76,8 +79,8 @@ export class Vaizdas {
     this.dangus.position.copy(this.kam.position);
     const at = this.kam.position.distanceTo(this.v.target); this.kam.near = this.rez === 'vidus' ? 0.08 : Math.max(0.2, at / 400); this.kam.far = 6500; this.kam.updateProjectionMatrix();
     bendri.uRukas.value = Math.max(260, at * 1.2); this.smulkmena();
-    this.r.render(this.s, this.kam); this.kvietimai = this.r.info.render.calls; this.trikampiai = this.r.info.render.triangles;
-    clearTimeout(this.ramybe); if (this.sesiai && !this.anim) this.ramybe = setTimeout(() => this.grazusKadras(), 180);
+    const laik = this.pakopos?.pries(); this.r.render(this.s, this.kam); if (laik) this.pakopos.po(laik); this.kvietimai = this.r.info.render.calls; this.trikampiai = this.r.info.render.triangles;
+    clearTimeout(this.ramybe); if (this.sesiai && !this.anim && !laik?.length) this.ramybe = setTimeout(() => this.grazusKadras(), 180);
   }
   // Vidaus daiktai, iš kameros mažesni nei keli taškai, nepiešiami (dangoraižyje – milijonai trikampių už stiklo)
   smulkmena() {
@@ -279,7 +282,9 @@ export class Vaizdas {
     }
     this.piesk();
   }
-  info() { this.piesk(true); return { kvietimai: this.kvietimai, trikampiai: this.trikampiai, stat: [...this.pastatai.values()].map((x) => x.g.userData.stat) }; }
+  /** Kadras su visomis tikromis medžiagomis – paveikslėliui ir matavimui. */
+  visasKadras() { this.pakopos?.iskart(); this.piesk(true); }
+  info() { this.visasKadras(); return { kvietimai: this.kvietimai, trikampiai: this.trikampiai, stat: [...this.pastatai.values()].map((x) => x.g.userData.stat) }; }
   // Vienas variklis visam puslapiui: tarp projektų perkeliamas, o ne kuriamas iš naujo (šešėliuoklės lieka sukompiliuotos)
   perkelk(kur) { this.kur = kur; kur.append(this.r.domElement); this.ro.observe(kur); this.dydis(); }
   atjunk() {

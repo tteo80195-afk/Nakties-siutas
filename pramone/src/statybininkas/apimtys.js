@@ -36,11 +36,16 @@ export function apimtys(m) {
     bendras += S; turis += o.Sb * a.h; if (a.nr < 0) { pozeminis += S; sienosPozem += P * a.h; } else virsZemes += S; H = Math.max(H, a.z + a.h);
     pagalId.set(a.id, o); if (!pagalId.has(a.nr)) pagalId.set(a.nr, o); return o;
   });
+  // Salė ir žemesnis priestatas viename aukšte: virš priestato patalpų jau kitas aukštas, todėl jų aukštis – iki jo, ne iki salės stogo
+  const kitiVirs = (o) => A.filter((c) => c !== o && c.z > o.z + 1.8 && c.z < o.z + o.h - 0.5), dengia = (c, p) => viduje(p, c.a.kontura || []) && !(c.a.skyles || []).some((s) => viduje(p, s));
+  const stogai = (m.elementai || []).filter((e) => e.kontura?.length > 2 && e.meta?.stogas === true).map((e) => ({ z: e.pos?.[2] || 0, a: { kontura: e.kontura, skyles: e.skyles } }));
+  const zonosH = (o, kont) => { let h = o.h; const v = [...kitiVirs(o), ...stogai.filter((s) => s.z > o.z + 1.8 && s.z < o.z + o.h - 0.5)]; if (!v.length || !kont?.length) return h; const c = centras(kont), t = [c, ...kont.map((p) => [p[0] + (c[0] - p[0]) * 0.1, p[1] + (c[1] - p[1]) * 0.1])]; for (const q of v) if (t.every((p) => dengia(q, p))) h = Math.min(h, q.z - o.z); return h; };
+  for (const o of A) { const jau = []; for (const c of kitiVirs(o).sort((p, q) => p.z - q.z)) { const p = centras(c.a.kontura); if (!viduje(p, o.a.kontura || []) || jau.some((j) => viduje(p, j.a.kontura))) continue; jau.push(c); turis -= c.Sb * (o.z + o.h - c.z); } }
   const zKat = {}; let zonuPlotas = 0;
   const zonos = (m.zonos || []).map((z) => {
     if (z.lauke && kategorija(z.paskirtis) !== 'parkingas') z = { ...z, paskirtis: 'balkonas' };
     const k = kategorija(z.paskirtis, z.slapia, z.lauke ? null : z.pav), S = plotasSuSkylem(z.kontura || [], z.skyles), au = pagalId.get(z.aukstas), P = perimetras(z.kontura || []);
-    const r = { z, id: z.id, pav: z.pav || KATEGORIJOS[k].pav, k, S, P, h: au ? au.h : 3, au }; if (au) au.zonos.push(r);
+    const r = { z, id: z.id, pav: z.pav || KATEGORIJOS[k].pav, k, S, P, h: au ? zonosH(au, z.kontura) : 3, au }; if (au) au.zonos.push(r);
     if (k !== 'tuscia') { const q = zKat[k] || (zKat[k] = { S: 0, P: 0, n: 0, sienos: 0, is: [] }); q.S += S; q.P += P; q.n++; q.sienos += P * Math.max(0, r.h - 0.4); q.is.push(z.id); if (!KATEGORIJOS[k].laukas) zonuPlotas += S; }
     return r;
   });
