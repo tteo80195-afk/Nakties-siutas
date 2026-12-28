@@ -86,3 +86,26 @@ Netikrinta iš naujo: futuristinio „Aukšto“ vaizdas.
 | Plano užrašas dengia brėžinį, hangaro planas smulkus | **NE** | | BRANDUOLYS |
 | „Rūsys – rusys“ | **NE** | | BOKSTAI |
 | ⛶ atrodo kaip „visas ekranas“ | **NE** | tas pats ženklas, veiksmas „Rodyti visą pastatą“ | BRANDUOLYS |
+
+## Pakartota 14:25 UTC, `kurimas` a6b5b64 (pakeičia aukščiau esančius „NE“)
+
+Telefonas 390×844 (daugiabutis, pirtis, hangaras, parkingas) ir kompiuteris (parkingas 0 + 3 lygiai, futuristinis 16 a., pirties planas).
+
+| Punktas | Dabar | Pastaba |
+|---|---|---|
+| Patalpos pasirinkimas „Viduje“ išlenda | TAIP (ištaisyta) | visas telpa |
+| Rodyklės ir juostos uždengia 3D | TAIP | rodyklių nebėra |
+| „−“ / „+“ siauri | TAIP | plane platūs mygtukai |
+| Kaina nematoma | TAIP | viršuje visada |
+| Skirtukai nukirsti | **NE** | „Kainos“ nupjauta, „Dokumentai“ ir „Patikra“ už krašto (reikia braukti) |
+| Plano užrašas dengia brėžinį, hangaro planas smulkus | TAIP | |
+| Daugiabučio planas be butų numerių | TAIP | numeriai yra |
+| €/vietai parkinge | TAIP | 20 900 € su PVM |
+| Požeminio patalpų plotas > bendrą | TAIP | 6 110 ≤ 6 111 m² |
+| Rampų sakinys | TAIP | aiškus |
+| Po žeme „Aukštis −0,80 m“, „Užstatymas 0,0 m²“ | **NE** | HANGARAI |
+| Atriumas 16 a. | iš dalies | įspėjimas aiškus su STR punktu; stogo perdanga vis dar 121 % (ATEITIS) |
+| Keturi „Priimamieji“, „Galerija“ 13 401 m² | **NE** | ATEITIS |
+| Pirties plane du juodi taškai lauke | **NE** | PIRTYS / BRANDUOLYS |
+
+Naujas telefone: sandėlio „Viduje“ kamera prasideda prie pat stelažo – matyti tik dėžės ir rėmai, nesuprasti, kur esi (HANGARAI / BRANDUOLYS; verta pradėti praėjime, žiūrint išilgai).

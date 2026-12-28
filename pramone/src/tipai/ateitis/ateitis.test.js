@@ -18,13 +18,25 @@ test('šablonai: bent 8 ir iš tikrųjų skirtingi – forma, oda arba aukštis'
 test('kiekvienas šablonas stovi: jokių neatremtų kolonų, visos laikančios dalys iki 100 %', () => {
   for (const [id, m] of M) { const K = konstrukcija(m, apimtys(m)); for (const e of K.elementai) assert.ok(!(e.isnaudojimas > 1.0005), `${id}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`); assert.deepEqual(K.ispejimai.filter((q) => ['apkrovos-kelias', 'atrama-be-pamato'].includes(q.kodas)).map((q) => q.tekstas), [], id); }
 });
-test('konsolių blokai remiasi į vidines kolonas su bet kokiu poslinkiu, o santvarų aukštas – techninis, be darbo vietų', () => {
+test('konsolių blokai stovi su bet kokiu poslinkiu, o santvarų aukšte technika – tik prie branduolio, be darbo stalų po įstrižainėmis', () => {
   const q = T.sablonai.find((s) => s.id === 'sluoksniai').param; for (const konsole of [0, 5, 8, 12]) { const m = T.sukurk({ ...q, konsole }), K = konstrukcija(m, apimtys(m)); assert.deepEqual(K.ispejimai.filter((e) => e.kodas === 'apkrovos-kelias').map((e) => e.tekstas), [], `konsolė ${konsole}`);
-    const t = m.aukstai.filter((a) => a.paskirtis === 'technine').map((a) => a.id); assert.ok(t.length >= 1); for (const e of m.elementai) if (e.rusis === 'baldas') assert.ok(!t.includes(e.aukstas), e.id); }
+    const id = (z) => Math.min(...z.map((e) => e[2])), sv = m.elementai.filter((e) => e.meta?.radialine && Math.abs(e.kelias[0][2] - e.kelias[1][2]) > 1 && Math.hypot(e.kelias[0][0] - e.kelias[1][0], e.kelias[0][1] - e.kelias[1][1]) > 1), t = m.aukstai.filter((a) => sv.some((e) => Math.abs(id(e.kelias) - a.z) < 1)); assert.ok(t.length >= 1);
+    for (const e of m.elementai) if (e.rusis === 'baldas' && t.some((a) => a.id === e.aukstas)) { assert.notEqual(e.modelis, 'ateitis-stalai'); for (const k of e.kartoti || [[0, 0]]) for (const s of sv.filter((w) => Math.abs(id(w.kelias) - e.pos[2]) < 1)) { const [a, b] = s.kelias, x = e.pos[0] + k[0], y = e.pos[1] + k[1], L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2, u = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / L2)); if (a[2] + (b[2] - a[2]) * u - id(s.kelias) < 1.9) assert.ok(Math.hypot(a[0] + (b[0] - a[0]) * u - x, a[1] + (b[1] - a[1]) * u - y) > 0.4, `${e.id} po santvara`); } }
+    const S = (f) => m.zonos.filter(f).reduce((s, z) => s + Math.abs(plotas(z.kontura)), 0); assert.ok(S((z) => z.paskirtis === 'technine') < 0.07 * S(() => true), 'techninis plotas iki 7 %'); }
+});
+for (const dalis of [0, 1, 2]) test(`parametrų ribos: kiekviena forma stovi ir su mažiausiomis, ir su didžiausiomis reikšmėmis (${dalis + 1}/3)`, () => {
+  const kr = [{}, { aukstai: 3 }, { aukstai: 60 }, { ilgis: 26 }, { ilgis: 180 }, { plotis: 14 }, { plotis: 90 }, { aukstai: 60, ilgis: 180, plotis: 90 }, { aukstai: 60, plotis: 14 }];
+  ['bokstas', 'dvyniai', 'atriumas', 'konsoles', 'vartai', 'kupolas', 'ziedas', 'lankas', 'banga'].filter((_, i) => i % 3 === dalis).forEach((forma) => { for (const q of kr) { const m = T.sukurk({ forma, ...q }), K = konstrukcija(m, apimtys(m)), kas = `${forma} ${JSON.stringify(q)}`; for (const e of K.elementai) assert.ok(!(e.isnaudojimas > 1.0005), `${kas}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`); assert.deepEqual(K.ispejimai.filter((w) => ['apkrovos-kelias', 'atrama-be-pamato'].includes(w.kodas)).map((w) => w.tekstas), [], kas); } });
+});
+test('liftai: visuose šablonuose laukiama ne ilgiau, nei siekiama, o grupių suma lygi branduolių liftams', () => {
+  for (const [id, m] of M) { if (m.param.forma === 'kupolas') continue; const G = m.skaiciavimai.liftai; assert.equal(G.reduce((s, g) => s + g.liftu, 0), m.branduoliai.reduce((s, b) => s + (b.liftai || 0), 0), id); for (const g of G) assert.ok(g.pakanka && g.intervalas <= g.tikslas.intervalas, `${id} ${g.id}: ${g.intervalas} s`); }
 });
 test('liftų šablonuose pakanka rytiniam pikui, o „Būstinės“ atriumas neviršija 26,5 m ribos', () => {
   for (const [id, m] of M) { const S = m.aukstai.reduce((s, a) => s + Math.abs(plotas(a.kontura)) - (a.skyles || []).reduce((q, k) => q + Math.abs(plotas(k)), 0), 0), l = m.branduoliai.reduce((s, b) => s + (b.liftai || 0), 0); assert.ok(l >= 2, id); if (m.aukstai.length > 8) assert.ok(S / l < 4200, `${id}: vienam liftui ${Math.round(S / l)} m²`); }
   const b = M.find(([i]) => i === 'bustine')[1]; assert.ok(Math.max(...b.aukstai.map((a) => a.z)) <= 26.5);
+});
+test('lenktų pastatų branduoliuose nupiešta tiek liftų ir durų, kiek skaičiuojama', () => {
+  for (const id of ['ziedas', 'tyrimu-centras', 'pusmenulis']) { const m = M.find(([i]) => i === id)[1], n = m.branduoliai.reduce((s, b) => s + b.liftai, 0); assert.equal(m.elementai.filter((e) => e.rusis === 'liftas').reduce((s, e) => s + (e.kartoti?.length || 1), 0), n, id); assert.equal(m.elementai.filter((e) => e.rusis === 'durys' && e.meta?.liftas).length, n * m.param.aukstai, id); }
 });
 test('visos elementų medžiagos yra registre', () => { for (const [id, m] of M) for (const e of m.elementai) assert.ok(!e.medz || MEDZIAGOS[e.medz], `${id}: ${e.medz}`); });
 test('kiekvienas antžeminis aukštas turi grindų dangą, baldų ir branduolį', () => {
@@ -60,4 +72,16 @@ test('baseinuose nestovi kolonos, daiktai ar žmonės, o plane jie apvalūs', ()
 test('stogo plotas: žiedas be kiemo, trys bokštai – trys stogai', () => {
   const z = T.sukurk(T.sablonai.find((s) => s.id === 'ziedas').param), p = z.param, S = Math.PI * ((p.ilgis / 2) ** 2 - (p.ilgis / 2 - p.plotis) ** 2); assert.ok(Math.abs(z.stogas.param.plotas / S - 1) < 0.03, `${z.stogas.param.plotas} ≠ ${S}`);
   const d = T.sukurk(T.sablonai.find((s) => s.id === 'dangaus-tiltai').param); assert.ok(d.stogas.param.plotas > 3000, String(d.stogas.param.plotas));
+});
+test('pirmame aukšte – vienas priimamasis, patalpų vardai nesikartoja, „Galerijos“ nebėra', () => {
+  for (const [id, m] of M) { assert.ok(!m.zonos.some((z) => z.paskirtis === 'galerija' || z.pav === 'Galerija'), id); if (m.param.forma === 'kupolas') continue;
+    for (const a of m.aukstai.filter((q) => q.nr === 1)) { const V = m.zonos.filter((z) => z.aukstas === a.id).map((z) => z.pav), be = V.filter((v) => !/^(Vestibiulis|Vidinė gatvė|Koridorius|Liftų|Viršutinių|Laiptinė|Sanitar|Inžin|Skydin|Atriumas)/.test(v)); assert.equal(V.filter((v) => v === 'Priimamasis').length, 1, `${id} ${a.id}: ${V}`); assert.equal(new Set(be).size, be.length, `${id} ${a.id}: ${be}`); assert.ok(be.length >= 6, id); } }
+});
+test('priimamasis – prie pagrindinio įėjimo', () => { const m = M.find(([i]) => i === 'bustine')[1], cy = (z) => z.kontura.reduce((s, q) => s + q[1], 0) / z.kontura.length, z = m.zonos.find((q) => q.pav === 'Priimamasis'); assert.ok(cy(z) >= Math.max(...m.zonos.filter((q) => q.aukstas === z.aukstas).map(cy)) - 1); });
+test('atriumas – tik kol viršutinio aukšto grindys iki 26,5 m, ir tai paaiškinama', () => {
+  for (const [aukstis, aukstis1] of [[4.1, 6], [3.6, 4.5], [5.4, 9]]) { const m = T.sukurk({ forma: 'atriumas', aukstai: 40, aukstis, aukstis1 }); assert.ok(Math.max(...m.aukstai.map((a) => a.z)) <= 26.5); assert.ok(m.pataisyta.some((q) => q.param === 'aukstai' && /26,5/.test(q.kodel))); }
+});
+test('Santraukoje – visų bokštų liftai', () => { for (const [id, m] of M) if (m.param.forma !== 'kupolas') assert.equal(+m.rodikliai.find((r) => r[0] === 'Liftai')[1], m.branduoliai.reduce((s, b) => s + (b.liftai || 0), 0), id); });
+test('lubų detalės kabo virš galvos ir neišlenda pro perdangą, zonų danga – visuose šablonuose', () => {
+  for (const [id, m] of M) { if (m.param.forma === 'kupolas') continue; const auk = new Map(m.aukstai.map((a) => [a.id, a])), l = m.elementai.filter((e) => e.modelis === 'ateitis-lubos'); assert.ok(l.length, id); for (const e of l) { const a = auk.get(e.aukstas); assert.ok(e.pos[2] - a.z >= 2.6 && e.pos[2] + e.dydis[2] <= a.z + a.h - 0.1, id); } assert.ok(m.elementai.some((e) => e.rusis === 'danga' && e.sluoksnis === 'vidus'), id); }
 });

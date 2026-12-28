@@ -94,6 +94,7 @@ export const kainynas = {
   'LIF-STO': P('lif', 'Liftų stotelės (durys, vedančiosios, šachtos įranga)', 'vnt', [4200, 5500, 8500], 'vienai stotelei'),
   'LIF-ESK': P('lif', 'Eskalatoriai', 'vnt', 77287.75, '3 m pakilimas, 1 m plotis'),
   'VAN-SIS': P('van', 'Vandentiekio ir buitinių nuotekų tinklai pastate', 'm2', [48, 60, 78], 'stovai, izoliacija, skaitikliai'),
+  'VAN-MAG': P('van', 'Vandentiekio ir nuotekų stovai bei magistralės', 'm2', [18, 24, 32], 'stovai per aukštus, magistralės, izoliacija; viešųjų patalpų m²'),
   'VAN-PRI': P('van', 'Santechnikos prietaisai su maišytuvais', 'vnt', [320, 560, 1250], 'prietaisas, potinkinė įranga, montavimas'),
   'VAN-LIE': P('van', 'Lietaus nuotekų sistema nuo stogo', 'm2', [10, 14, 18], 'įlajos, vamzdynas'),
   'VAN-SLE': P('van', 'Slėgio kėlimo stotys', 'kompl', [14000, 21000, 32000], 'siurblių grupė, automatika'),
@@ -157,7 +158,7 @@ export const PAGRINDAS = {
   'VAR-SEK': [x, s('vartai-sekciniai-4x4', '4107,88 € ÷ 16 m²'), x], 'PER-GKP': [s('pertvara-gkp-78'), v('pertvara-gkp-78', '35,50 €/m² + antras sluoksnis iš abiejų pusių'), x], 'GRI-BIU': [x, v('grindys-pakeliamos', '88,45 €/m² + kiliminės plytelės'), x], 'LUB-PAK': [s('lubos-kabamos-vata'), x, x], 'BET-GRI': v('grindys-pramonines-20', '64,48 €/m² ÷ 0,20 m = 322 €/m³ su armatūra; čia armatūra atskirai'),
   'STO-PLO': v('stogas-deck-vata50-pvc', '62,57 €/m² (vata 50 mm) + šiltinimas iki U ≈ 0,1'), 'STO-DAU': v('sandwich-stogas-pir100-lt', 'plokštė 34 €/m² be darbo + storis, tvirtinimas, montavimas'),
   'LIF-KEL': v('KAIN-LIFTAS-KEITIMAS-2024', 'su 8 stotelėmis ~82 000 €; Lietuvos keitimo sutartys 69 000–145 000 € už liftą'), 'LIF-STO': v('liftas-keitimas-ligonine-lt-1', 'stotelės dalis iš lifto sutarčių'), 'LIF-GRE': v('au-liftas-3-5ms', 'Lietuvos lifto kaina × greičio santykis (3,5 m/s ÷ 1,6 m/s = 4,1)'), 'LIF-ESK': s('eskalatorius-3m'),
-  'ELE-VID': v('au-inz-elektra-biurai-10-25', '174 €/m² × 0,434 (Talino ir Sidnėjaus biurų santykis) = 76 €/m² + skydai ir avarinis apšvietimas'), 'ELE-SIL': v('au-inz-pvs-biurai-10-25', 'pastato valdymas 16 €/m² + ryšiai ir apsauga'), 'GAI-SPR': v('KAIN-SPRINKLERIAI-BIURAS-UK', '14,7–21,2 GBP/m² (2017) + siurbliai atskirai'), 'IRA-RAM': [x, s('rampa-krovimo-60kn'), x],
+  'ELE-VID': v('au-inz-elektra-biurai-10-25', '174 €/m² × 0,434 (Talino ir Sidnėjaus biurų santykis) = 76 €/m² + skydai ir avarinis apšvietimas'), 'VAN-MAG': v('au-inz-vanduo-biurai-10-25', '73 €/m² × 0,434 (Talino ir Sidnėjaus biurų santykis) = 32 €/m² visai sistemai, atėmus ~8 €/m² šlapioms patalpoms, prietaisams ir slėgio stotims'), 'ELE-SIL': v('au-inz-pvs-biurai-10-25', 'pastato valdymas 16 €/m² + ryšiai ir apsauga'), 'GAI-SPR': v('KAIN-SPRINKLERIAI-BIURAS-UK', '14,7–21,2 GBP/m² (2017) + siurbliai atskirai'), 'IRA-RAM': [x, s('rampa-krovimo-60kn'), x],
   'IRA-KRA': v('kranas-tiltinis-viensijis-lt', 'pirkimo sutartis 87 660 €; tonos rodiklis – prielaida'), 'APL-DAN': [v('danga-asfalto-konstrukcija', '37,09 €/m² + bortai ir pagrindas'), x, x],
 };
 export function pagrindas(kodas, li) { const g = PAGRINDAS[kodas]; return !g ? x : Array.isArray(g[0]) ? g[li] : g; }
