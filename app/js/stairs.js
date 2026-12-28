@@ -286,6 +286,16 @@
     }
     return { bad, tot };
   }
+  /** Trumpiausias ilgis (žingsnis 5 cm, ne daugiau d), kuriam laiptai dar tinkami (N.stairGeom(...).ok). */
+  const MINLEN = new Map();
+  function minOkLen(p, it, w, d) {
+    const k = [it.cat, w, d, Math.round(riseIt(p, it))].join('|');
+    if (MINLEN.has(k)) return MINLEN.get(k);
+    let r = d;
+    for (let L = d - 5; L >= 100; L -= 5) { const g = N.stairGeom(Object.assign({}, it, { w, d: L }), p); if (!g || !g.ok) break; r = L; }
+    if (MINLEN.size > 200) MINLEN.clear();
+    MINLEN.set(k, r); return r;
+  }
   let MEMO = { k: null, v: null };
   N.stairPlace = (p, li, it, pt, rot0, cache) => { // cache (Map) – tik autoStair: tos pačios vietos paieška keturioms kryptims atliekama kartą
     const def = N.ITEMS[it.cat] || {};
@@ -319,7 +329,8 @@
     // Aruodas (10, 25): jau padėti laiptai tempiami – kryptis tokia, kokią nustatė žmogus (anksčiau tempiant galėdavo „atsisukti“ į 0°)
     if (it.id && rot0 != null && isFinite(+rot0)) { angs.clear(); angs.add(Math.round((((+rot0 % 360) + 360) % 360) * 100) / 100); }
     const b = G.bbox(room.pts);
-    const walls = N.levelGeom(p, li).walls.filter((wl) => wl.kind !== 'fence');
+    let walls = N.levelGeom(p, li).walls.filter((wl) => wl.kind !== 'fence');
+    if (!cache && !it.id) walls = walls.map((wl) => Object.assign({}, wl, { t: Math.max(1, wl.t - 2) })); // žmogaus dedami – glaudžiai prie sienos (0,5 cm atsarga virto 1 cm per dideliu poslinkiu)
     const search = (d) => {
       let best = null;
       for (const rot of angs) {
@@ -374,6 +385,11 @@
       const dMin = Math.ceil(((n - 1) * Math.max(RULE.bMin, RULE.min - 2 * h)) / 5) * 5;
       if (dMin < d) lens.push(Math.round((d + dMin) / 10) * 5, dMin);
     }
+    // L, U ir pasukami: taip pat trumpiausias dar tinkamas ilgis (e1228: L pasukami 310 cm aukštyje – 370 ir 300 cm; anksčiau bandyta tik 370, laiptai nustumiami iki 85 cm)
+    if (!it.id && def.stairs !== 'straight' && def.stairs !== 'spiral') {
+      const dMin = minOkLen(p, Object.assign({}, it, { level: li }), w, d);
+      if (dMin < d) lens.push(Math.round((d + dMin) / 10) * 5, dMin);
+    }
     let best = null, dUsed = d;
     // Aruodas (laiptai ±10 cm): pirmiausia – bet kuris leistinas ilgis (ilgiausias), kuriam laiptai telpa ten, kur spustelėta (≤ 10 cm);
     // tik jei nė vienas netelpa – kaip anksčiau (patogiausias ilgis, artimiausia laisva vieta)
@@ -381,6 +397,11 @@
     const near = res0.find((q) => q.r && !q.r.bad && Math.hypot(q.r.x - pt[0], q.r.y - pt[1]) <= 10);
     if (near) { best = near.r; dUsed = near.L; }
     else for (const q of res0) { const r = q.r; if (r && (!best || r.bad < best.bad)) { best = r; dUsed = q.L; } if (best && !best.bad) break; }
+    if (!near && !cache && !it.id && best) { // e1228: žmogus spustelėjo – iš tinkamų ilgių imamas tas, kuriam laiptus reikia pastumti mažiausiai
+      const off = (r) => Math.hypot(r.x - pt[0], r.y - pt[1]);
+      for (const q of res0) if (q.r && !q.r.bad && off(q.r) <= 60 && (best.bad || off(q.r) < off(best) - 1)) { best = q.r; dUsed = q.L; }
+      if (best.bad) best = { x: pt[0], y: pt[1], rot: rot0 != null ? rot0 : best.rot, bad: best.bad }; // laisvos vietos nėra visame kambaryje – lieka ten, kur spustelėta (su perspėjimu), ne kitoje netinkamoje vietoje
+    }
     d = dUsed;
     // Aruodas (01 split-level: laiptai pro sienos angą tarp lygių): artimiausia laisva vieta toliau nei 1 m – laiptai paliekami ten, kur spustelėta
     // (su perspėjimu „kerta sieną“), o ne nunešami už kelių metrų

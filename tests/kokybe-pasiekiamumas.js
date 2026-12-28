@@ -28,11 +28,12 @@ const REACH = (o) => {
     const all = p.rooms.filter((r) => r.pts.length >= 3);
     const bb = G.bbox(all.filter((r) => !N.isOutdoor(r)).flatMap((r) => r.pts));
     const X0 = bb.x0 - 300, X1 = bb.x1 + 300, Y0 = bb.y0 - 300, Y1 = bb.y1 + 300, S = 15;
-    const key = (x, y, l, h) => Math.round(x / S) + ',' + Math.round(y / S) + ',' + l + ',' + Math.round(h); // su aukščiu (m): sukrauti laiptai tame pačiame langelyje – kitos vietos
+    // aukštis – 0,25 m tikslumu: apvalinant iki 1 m sukrautų laiptų kelias aukštyn (+0,4) ir žemyn (−0,4) susiliedavo, ir rezultatas priklausė nuo eilės
+    const key = (x, y, l, h) => Math.round(x / S) + ',' + Math.round(y / S) + ',' + l + ',' + Math.round(h * 4);
     const seen = new Set(), Q = [];
     for (const q of starts) { const f = v._floorAt(q[0], q[1], 0); Q.push([q[0], q[1], 0, f.y]); seen.add(key(q[0], q[1], 0, f.y)); }
     const D = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7071, 0.7071], [0.7071, -0.7071], [-0.7071, 0.7071], [-0.7071, -0.7071]];
-    for (let qi = 0; qi < Q.length && qi < 400000; qi++) {
+    for (let qi = 0; qi < Q.length && qi < 1500000; qi++) {
       const [x, y, l, fy] = Q[qi];
       for (const d of D) {
         const tx = x + d[0] * S, ty = y + d[1] * S;
@@ -43,7 +44,7 @@ const REACH = (o) => {
         if (f.y - fy >= 0.6) continue;
         // prie sienos (_collide pastūmė) – 4 cm langelis: 80 cm duryse centrui lieka ~12 cm juosta, ir 15 cm tinklelis ją praleisdavo (PAGRINDINIO radinys, įrodyta ėjimu pro duris)
         const near = !o.coarse && Math.hypot(c[0] - tx, c[1] - ty) > 0.5;
-        const k = near ? 'f' + Math.round(c[0] / 4) + ',' + Math.round(c[1] / 4) + ',' + f.level + ',' + Math.round(f.y) : key(c[0], c[1], f.level, f.y);
+        const k = near ? 'f' + Math.round(c[0] / 4) + ',' + Math.round(c[1] / 4) + ',' + f.level + ',' + Math.round(f.y * 4) : key(c[0], c[1], f.level, f.y);
         if (seen.has(k)) continue;
         seen.add(k); Q.push([c[0], c[1], f.level, f.y]);
       }
