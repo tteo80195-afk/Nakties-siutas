@@ -2811,11 +2811,27 @@
     doc.text(lt(`${stateSumTxt(stateCounts(cl))}.`), 14, 22);
     doc.text(lt('„Nepatikrinta“ – trūksta duomenų, taisyklė nelaikoma atitinkančia. Supaprastinta patikra pagal STR, ne oficiali ekspertizė.'), 14, 26);
     let y = 33;
-    doc.setFontSize(8); doc.setTextColor(93, 101, 115);
-    doc.text('Nr.', 14, y); doc.text(lt('Taisyklė'), 22, y); doc.text(lt('Būsena'), 104, y); doc.text(lt('Pastabos'), 128, y);
-    y += 2; doc.setDrawColor(223, 226, 230); doc.line(14, y, 283, y); y += 4.5;
+    const cols = () => {
+      doc.setFontSize(8); doc.setTextColor(93, 101, 115);
+      doc.text('Nr.', 14, y); doc.text(lt('Taisyklė'), 22, y); doc.text(lt('Būsena'), 104, y); doc.text(lt('Pastabos'), 128, y);
+      y += 2; doc.setDrawColor(223, 226, 230); doc.line(14, y, 283, y); y += 4.5;
+    };
+    cols();
+    // R23: eilutės aukštis suskaičiuojamas prieš piešiant – netelpanti eilutė visa keliama į kitą lapą (poraštės linija – 201 mm)
+    const nl = (txt, w, sz) => { doc.setFontSize(sz); return doc.splitTextToSize(lt(txt), w).length; };
+    const rowH = (c) => {
+      const l = nl(c.name, 78, 8.5) * 3.7 + nl(c.ref, 78, 7.2) * 3.2;
+      doc.setFont('helvetica', 'bold'); const m = nl(c.label, 23, 8.5) * 3.6; doc.setFont('helvetica', 'normal');
+      let r = c.reason ? nl(c.reason, 155, 7.8) * 3.4 : 0;
+      c.items.slice(0, 3).forEach((f) => { r += nl(f.title + ' – ' + f.fix, 155, 7.8) * 3.4; });
+      if (c.items.length > 3) r += 3.4;
+      return Math.max(l, r, m);
+    };
     cl.forEach((c, i) => {
-      if (y > 196) { doc.addPage(); y = 18; }
+      if (y + rowH(c) > 201.5) {
+        doc.addPage(); doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23); doc.text(lt('Normų ataskaita (tęsinys)'), 14, 16); doc.setFont('helvetica', 'normal');
+        y = 25; cols();
+      }
       const y0 = y;
       doc.setFontSize(8.5); doc.setTextColor(17, 19, 23);
       doc.text(String(i + 1), 14, y);

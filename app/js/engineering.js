@@ -4499,15 +4499,15 @@
           s += `<rect x="${X - 7}" y="${yb}" width="14" height="22" fill="#fff" stroke="${ink}" stroke-width="1.4"/><path d="M${X - 4} ${yb + 18}L${X + 4} ${yb + 4}" stroke="${ink}" stroke-width="1.4"/>`;
           s += `<path d="M${X} ${yb + 22}V${yb + 120}" stroke="${PHC[it.phase] || ink}" stroke-width="1.4"/>`;
           s += `<path d="M${X - 4} ${yb + 114}L${X} ${yb + 122}L${X + 4} ${yb + 114}" fill="none" stroke="${PHC[it.phase] || ink}" stroke-width="1.4"/>`;
+          s += `<rect x="${X - 25}" y="${yb + 29}" width="50" height="75" fill="#fff"/>`; // numeris ir duomenys – ne ant laido linijos
           s += T(X, yb + 40, 'C' + c.n, { w: 700, fz: 11.5 });
-          s += `<rect x="${X - 25}" y="${yb + 46}" width="50" height="58" fill="#fff" opacity=".9"/>`;
           s += T(X, yb + 58, it.brk, { fz: 10 });
           s += T(X, yb + 72, it.phase, { fz: 10, w: 700, c: PHC[it.phase] || ink });
           s += T(X, yb + 86, N.fmtN(it.load, it.load < 1 ? 2 : 1) + ' kW', { fz: 10, c: mu });
           s += T(X, yb + 100, c.cab.replace('x', '×').replace('.', ','), { fz: 9.5, c: mu });
           const ty = yb + 130;
-          const name = c.name.length > 40 ? c.name.slice(0, 39) + '…' : c.name;
-          const rooms = it.rooms.length > 46 ? it.rooms.slice(0, 45) + '…' : it.rooms;
+          const name = c.name.length > 58 ? c.name.slice(0, 57) + '…' : c.name;
+          const rooms = it.rooms.length > 66 ? it.rooms.slice(0, 65) + '…' : it.rooms; // RH 560: po rodykle lieka ~330 px
           s += T(X - 9, ty, name, { a: 'start', rot: 90, w: 700, fz: 10.5 });
           if (rooms) s += T(X + 4, ty, rooms, { a: 'start', rot: 90, fz: 9.5, c: mu });
           s += T(X + 16, ty, `${c.len || 0} m`, { a: 'start', rot: 90, fz: 9.5, c: mu });
@@ -4743,7 +4743,8 @@
     const nLV = cnt(E, (q) => LVT.has(q.t));
     if (nLV) h += `<p class="mu">Silpnų srovių ir saugos taškų: ${nLV} (duomenys, TV, skambutis, detektoriai).</p>`;
     h += `<div class="row"><button class="btn w" data-eng="board">Skydo schema</button><button class="btn" data-eng="ceil" title="Šviestuvai, detektoriai, difuzoriai ir stoglangiai viename brėžinyje">Lubų planas</button>${stored ? '<button class="btn" data-eng="recirc" title="Iš naujo suskirstyti visus taškus į grandines">Perskirstyti grandines</button>' : ''}</div>`;
-    if ((d.circuits || []).length) h += `<details class="engdet"><summary>Grandinių sąrašas</summary><table class="engtbl c">${d.circuits.map((c) => `<tr><td>C${c.n}</td><td>${esc(c.name)}</td><td>${c.ph === 3 ? '3f ' : ''}B${c.a}</td><td>${c.cab.replace('x', '×').replace('.', ',')}</td><td>${c.len || 0} m</td></tr>`).join('')}</table></details>`;
+    const brk = {}; if ((d.circuits || []).length) { const BD = Eng.board(p, d); ((BD && BD.list) || []).forEach((x) => { brk[x.c.n] = x.brk; }); } // tas pats jungiklis kaip skydo schemoje
+    if ((d.circuits || []).length) h += `<details class="engdet"><summary>Grandinių sąrašas</summary><table class="engtbl c">${d.circuits.map((c) => `<tr><td>C${c.n}</td><td>${esc(c.name)}</td><td>${brk[c.n] || 'B' + c.a}</td><td>${c.cab.replace('x', '×').replace('.', ',')}</td><td>${c.len || 0} m</td></tr>`).join('')}</table></details>`;
     h += '</div>';
     h += Eng.paletteHTML(app);
     const CH = Eng.checks(p, d);
@@ -4933,7 +4934,21 @@
     lt = (s) => lt0(String(s).replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/³/g, '3').replace(/·/g, '-').replace(/→/g, '->').replace(/–/g, '-').replace(/λ/g, 'lambda').replace(/ζ/g, 'dzeta').replace(/Φ/g, 'F').replace(/η/g, 'eta'));
     const d = Eng.forEstimate(p);
     if (!d) return;
-    const W = 297;
+    const W = 297, BOT = 199; // R23: žemiausia teksto eilutė (poraštės linija – 201 mm)
+    const contPage = (title) => { doc.addPage(); doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23); doc.text(lt(title + ' (tęsinys)'), 14, 16); doc.setFont('helvetica', 'normal'); };
+    /** Pastabų blokas per visą lapą: netelpa – visas keliamas į tęsinio lapą (anksčiau eilutės tyliai dingdavo). Grąžina y po bloko. */
+    const noteBlock = (title, list, y, sz, lh) => {
+      doc.setFontSize(sz); const lines = []; list.forEach((t) => lines.push(...doc.splitTextToSize(lt(t), W - 28)));
+      if (y + (lines.length - 1) * lh > BOT) { contPage(title); y = 28; }
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(sz); doc.setTextColor(93, 101, 115);
+      lines.forEach((ln) => { if (y > BOT) { contPage(title); y = 28; doc.setFontSize(sz); doc.setTextColor(93, 101, 115); } doc.text(ln, 14, y); y += lh; });
+      return y;
+    };
+    /** Siaurasis stulpelis dešinėje (66 mm): netelpančios eilutės tęsiamos kitame lape. */
+    const sideText = (title, list, y, sz, lh, x = 220) => {
+      list.forEach((t) => { doc.setFontSize(sz); doc.splitTextToSize(lt(t), 66).forEach((ln) => { if (y > BOT) { const c = doc.getTextColor(); contPage(title); doc.setFontSize(sz); doc.setTextColor(c); x = 14; y = 28; } doc.text(ln, x, y); y += lh; }); });
+      return { x, y };
+    };
     const sheets = [
       { title: 'Elektros planas', layers: { elec: true }, noFurniture: true },
       { title: 'Vandentiekis ir kanalizacija', layers: { plumb: true }, noFurniture: false },
@@ -4942,10 +4957,10 @@
     const levels = p.levels.map((l) => l.idx).filter((i) => indoor(p, i).length).sort((a, b) => a - b);
     const legend = (y, layers) => {
       const rows = [];
-      if (layers.elec) rows.push([COL.elec, 'Rozete, sviestuvas (x), jungiklis', 0], [COL.elec, 'Jungiklis -> sviestuvas', 1], ['#1f2329', 'ES - elektros skydas', 2], ['#c62828', 'D / CO - dumu (ir CO) detektorius', 2], ['#6b4fbb', 'RJ, TV, SK, VT - silpnos sroves', 2]);
-      if (layers.plumb) rows.push([COL.cold, 'Saltas vanduo', 0], [COL.hot, 'Karstas vanduo', 0], [COL.sewer, 'Nuotekos (S - stovas)', 1], [COL.cold, 'VK - ivadas ir kolektorius', 2]);
-      if (layers.vent) rows.push([COL.sup, 'Tiekiamas oras (T, m3/h)', 0], [COL.ext, 'Salinamas oras (S, m3/h)', 0]);
-      if (layers.heat) rows.push([COL.heat, 'Grindinio sildymo ziedas', 1], [COL.heat, 'SK - sildymo kolektorius', 2]);
+      if (layers.elec) rows.push([COL.elec, 'Rozetė, šviestuvas (x), jungiklis', 0], [COL.elec, 'Jungiklis → šviestuvas', 1], ['#1f2329', 'ES – elektros skydas', 2], ['#c62828', 'D / CO – dūmų (ir CO) detektorius', 2], ['#6b4fbb', 'RJ, TV, SK, VT – silpnosios srovės', 2]);
+      if (layers.plumb) rows.push([COL.cold, 'Šaltas vanduo', 0], [COL.hot, 'Karštas vanduo', 0], [COL.sewer, 'Nuotekos (S – stovas)', 1], [COL.cold, 'VK – įvadas ir kolektorius', 2]);
+      if (layers.vent) rows.push([COL.sup, 'Tiekiamas oras (T, m³/h)', 0], [COL.ext, 'Šalinamas oras (Š, m³/h)', 0]);
+      if (layers.heat) rows.push([COL.heat, 'Grindinio šildymo žiedas', 1], [COL.heat, 'ŠK – šildymo kolektorius', 2]);
       doc.setFontSize(8.5);
       rows.forEach(([c, t, k]) => {
         const [r, g, b] = hex(c);
@@ -4968,7 +4983,7 @@
         doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
         doc.text(lt(sh.title + ' – ' + N.levelName(li)), 14, 16);
         doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(93, 101, 115);
-        doc.text(lt('Automatinis pasiulymas pagal plana. Ne darbo projektas.'), 14, 22);
+        doc.text(lt('Automatinis pasiūlymas pagal planą. Ne darbo projektas.'), 14, 22);
         const pts = [];
         indoor(p, li).forEach((r) => r.pts.forEach((v) => pts.push(v)));
         const bb = G.bbox(pts);
@@ -4982,27 +4997,32 @@
         if (img) doc.addImage(img, 'JPEG', 14, 28, vbW * k, vbH * k, undefined, 'FAST');
         let y = legend(34, sh.layers) + 4;
         doc.setFontSize(9); doc.setTextColor(17, 19, 23);
-        const row = (a, b) => { if (y > 200) return; doc.text(lt(a), 220, y); doc.text(lt(b), W - 12, y, { align: 'right' }); y += 4.8; };
+        let sx = 218, sxr = W - 14;
+        const st = sh.title + ' – ' + N.levelName(li);
+        const row = (a, b) => { if (y > BOT) { const fs = doc.getFontSize(); contPage(st); doc.setFontSize(fs); sx = 14; sxr = 81; y = 28; } const fs0 = doc.getFontSize(), room = sxr - sx - (b ? doc.getTextWidth(lt(b)) + 2 : 0); let fs1 = fs0; while (fs1 > 5 && doc.getTextWidth(lt(a)) > room) { fs1 -= 0.2; doc.setFontSize(fs1); } doc.text(lt(a), sx, y); doc.setFontSize(fs0); doc.text(lt(b), sxr, y, { align: 'right' }); y += 4.8; };
         if (sh.layers.elec) {
-          doc.setFont('helvetica', 'bold'); row('Grandines', ''); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6);
+          // jungiklis – iš tos pačios skydo schemos (Eng.board): anksčiau sąraše visada rašyta „B“, nors skyde C16 (3 taisyklė: vienas skaičius visur)
+          const BD = Eng.board(p, d), brk = {}; ((BD && BD.list) || []).forEach((x) => { brk[x.c.n] = x.brk; });
+          const brkOf = (c) => brk[c.n] || 'B' + c.a;
+          doc.setFont('helvetica', 'bold'); row('Grandinės', ''); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6);
           (d.circuits || []).forEach((c) => {
             const here = (d.elec || []).some((q) => q.c === c.n && q.level === li);
-            if (here) row(`C${c.n} ${c.name.replace(' – ' + N.levelName(li), '')}`.slice(0, 30), `${c.ph === 3 ? '3f ' : ''}B${c.a} ${c.cab.replace('.', ',')} ${c.len || 0} m`);
+            if (here) row(`C${c.n} ${c.name.replace(' – ' + N.levelName(li), '')}`, `${brkOf(c)} · ${c.cab.replace('x', '×').replace('.', ',')} · ${c.len || 0} m`);
           });
         }
         if (sh.layers.plumb) {
           const ps = (d.sum && d.sum.plumb) || {};
-          (d.plumb || []).filter((q) => q.t === 'fix' && q.level === li).forEach((f) => row((FIXNAME[f.ft] || '') + (f.n > 1 ? ' x' + f.n : ''), (f.hot ? 'S+K' : 'S') + (f.dr ? ' / O' + f.dr : '')));
-          (d.notes.plumb || []).slice(0, 2).forEach((t) => { doc.setFontSize(7.2); doc.splitTextToSize(lt(t), 66).forEach((ln) => { if (y < 200) { doc.text(ln, 220, y); y += 3.6; } }); });
-          if (ps.srcRoom) row('Ivadas', ps.srcRoom);
+          (d.plumb || []).filter((q) => q.t === 'fix' && q.level === li).forEach((f) => row((FIXNAME[f.ft] || '') + (f.n > 1 ? ' x' + f.n : ''), (f.hot ? 'Š + K' : 'Š') + (f.dr ? ' / Ø' + f.dr : '')));
+          { const q = sideText(st, (d.notes.plumb || []).slice(0, 2), y, 7.2, 3.6, sx); y = q.y; if (q.x !== sx) { sx = 14; sxr = 81; } }
+          if (ps.srcRoom) row('Įvadas', ps.srcRoom);
         }
         if (sh.layers.vent) {
           const vs = (d.sum && d.sum.vent) || {};
           const hs = (d.sum && d.sum.heat) || {};
-          if (vs.recup) { row('Rekuperatorius', `>= ${vs.unitSize} m3/h`); row('Tiekiama / salinama', `${vs.sup} / ${vs.ext} m3/h`); }
-          else row('Naturali ventiliacija', `${vs.shafts || 0} kanalai`);
+          if (vs.recup) { row('Rekuperatorius', `>= ${vs.unitSize} m3/h`); row('Tiekiama / šalinama', `${vs.sup} / ${vs.ext} m3/h`); }
+          else row('Natūrali ventiliacija', `${vs.shafts || 0} kanalai`);
           (d.heat || []).filter((q) => q.t === 'loop' && q.level === li).forEach((q) => { const r = p.rooms.find((x) => x.id === q.room); row(`K${q.k0}${q.n > 1 ? '-K' + (q.k0 + q.n - 1) : ''} ${r ? r.name : ''}`.slice(0, 40), q.len + ' m'); });
-          if (hs.kW) row('Silumos poreikis', N.fmtN(hs.kW, 1) + ' kW');
+          if (hs.kW) row('Šilumos poreikis', N.fmtN(hs.kW, 1) + ' kW');
         }
       }
     }
@@ -5046,11 +5066,10 @@
       const src = LSp.src || {};
       doc.text(lt(`Šilumos šaltinis: ${src.size} kW${LSp.flow ? ` · grindinio šildymo tiekimas ${LSp.flow}/${LSp.flow - HD.dT} °C` : ''}`), W - 14, y, { align: 'right' });
       y += 6;
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(93, 101, 115);
-      [`U, W/(m²·K): sienos ${N.fmtN(LSp.u.wall, 3)}, stogas ${N.fmtN(LSp.u.roof, 3)}, grindys ant grunto ${N.fmtN(LSp.u.floor, 3)} (su grunto įtaka; temperatūros pataisa ${N.fmtN(LSp.u.fF, 2)}), langai pagal rėmą; šiluminiai tilteliai +${N.fmtN(LSp.u.bridge, 2)} W/(m²·K) ir pamatų mazgas; pertvaros į vėsesnes patalpas U ${N.fmtN(HD.uInt, 1)}, į garažą ${N.fmtN(HD.uGarage, 1)}.`,
+      noteBlock('Šilumos nuostoliai pagal patalpas', [`U, W/(m²·K): sienos ${N.fmtN(LSp.u.wall, 3)}, stogas ${N.fmtN(LSp.u.roof, 3)}, grindys ant grunto ${N.fmtN(LSp.u.floor, 3)} (su grunto įtaka; temperatūros pataisa ${N.fmtN(LSp.u.fF, 2)}), langai pagal rėmą; šiluminiai tilteliai +${N.fmtN(LSp.u.bridge, 2)} W/(m²·K) ir pamatų mazgas; pertvaros į vėsesnes patalpas U ${N.fmtN(HD.uInt, 1)}, į garažą ${N.fmtN(HD.uGarage, 1)}.`,
         `Vėdinimas: ${LSp.eta ? `tiekiamas oras po rekuperatoriaus (${Math.round(LSp.eta * 100)} %), šalinimo patalpose – perteka iš kitų patalpų (20 °C)` : 'natūralus, 0,5 1/h'}; infiltracija ${N.fmtN(LSp.nInf, 2)} 1/h. Šaltinio galia = (nuostoliai + karštas vanduo ${src.persons} žm. × ${N.fmtN(HD.dhwPer, 2)} kW) × 1,1.`,
         `Projektinė lauko temperatūra – ${HD.teSrc}. Grindinio šildymo galia pagal EN 1264 charakteristiką (paviršius ≤ 29 °C, vonioje ≤ 33 °C, ≤ ${HD.qMax} W/m²).`,
-      ].concat(LSp.warn.map((w) => '! ' + w.msg)).forEach((t) => doc.splitTextToSize(lt(t), W - 28).forEach((ln) => { if (y < 204) { doc.text(ln, 14, y); y += 3.5; } }));
+      ].concat(LSp.warn.map((w) => '! ' + w.msg)), y, 7.6, 3.5);
     }
     // bendras lentelės lapas: antraštė, stulpeliai, eilutės (su aukštų antraštėmis), suvestinė ir pastabos
     const tablePage = (title, sub, cols, rows, sumLines, notes) => {
@@ -5086,10 +5105,10 @@
       y += 2;
       doc.setDrawColor(200, 204, 210); doc.line(14, y - 3, W - 14, y - 3);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
-      sumLines.forEach((t) => { doc.text(lt(t), 14, y); y += 5; });
+      sumLines.forEach((t) => doc.splitTextToSize(lt(t), W - 28).forEach((ln) => { doc.text(ln, 14, y); y += 5; })); // R23: ilga suvestinė laužoma lapo ribose
       y += 1;
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(93, 101, 115);
-      notes.forEach((t) => doc.splitTextToSize(lt(t), W - 28).forEach((ln) => { if (y < 204) { doc.text(ln, 14, y); y += 3.5; } }));
+      noteBlock(title, notes, y, 7.6, 3.5);
     };
     // vėdinimo balansas
     const VB = d.sum && d.sum.vent && d.sum.vent.bal;
@@ -5098,7 +5117,7 @@
       let lastL = null;
       VB.rows.slice().sort((a, b) => a.li - b.li).forEach((r) => {
         if (r.li !== lastL) { rows.push({ group: N.levelName(r.li) }); lastL = r.li; }
-        rows.push({ v: [r.name.slice(0, 30), N.fmtN(r.A, 1), r.pers || '', r.rule.slice(0, 58), r.reqS || '', r.reqE || '', r.desS || '', r.desE || ''] });
+        rows.push({ v: [r.name.slice(0, 30), N.fmtN(r.A, 1), r.pers || '', r.rule, r.reqS || '', r.reqE || '', r.desS || '', r.desE || ''] });
       });
       const P = VB.press, f1 = (v) => N.fmtN(v, 1);
       const rn = (id) => { const r = p.rooms.find((x) => x.id === id); return r ? r.name || RT(r).name : '-'; };
@@ -5113,7 +5132,7 @@
       }
       notes.push(`Norma: ${VB.src}: tiekti >= 0,28 l/s m²; šalinti – virtuvė ir virtuvės niša 10 l/s, vonia, tualetas ir skalbykla 8 l/s; lauko oro paėmimas ir išmetimas – ne arčiau kaip 1,5 m. Miegamiesiems – 7 l/s žmogui (EN 16798-1, prielaida – tikslinama). Projektiniai kiekiai ne mažesni už normą ir komforto taisykles.`);
       tablePage('Vėdinimo balansas', `${VB.recup ? 'Mechaninis vėdinimas su rekuperacija' : 'Natūrali ventiliacija'}. Kiekiai m³/h (1 l/s = 3,6 m³/h).`,
-        [['Patalpa', 14, 'l'], ['A, m²', 84], ['Žm.', 96], ['Norma', 104, 'l'], ['Reikia T', 214], ['Reikia Š', 232], ['Projektas T', 256], ['Projektas Š', W - 14]], rows, sum, notes);
+        [['Patalpa', 14, 'l'], ['A, m²', 84], ['Žm.', 96], ['Norma', 104, 'l', 92], ['Reikia T', 214], ['Reikia Š', 232], ['Projektas T', 256], ['Projektas Š', W - 14]], rows, sum, notes);
     }
     // apšvietimo patikra
     const LXp = Eng.lux(p, d);
@@ -5191,8 +5210,7 @@
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(17, 19, 23);
       doc.text(lt(CF.length ? 'Konfliktai (' + CF.length + ')' : 'Konfliktų nerasta'), 220, y); y += 5;
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7.4); doc.setTextColor(60, 64, 72);
-      CF.forEach((c) => doc.splitTextToSize(lt(c.msg), 66).forEach((ln) => { if (y < 200) { doc.text(ln, 220, y); y += 3.6; } }));
-      if (y < 196) { y += 2; doc.splitTextToSize(lt(`Taisyklės: šviestuvas–difuzorius >= ${Eng.CEIL_RULES.lightDiff} cm; detektorius–difuzorius ir siena >= ${Eng.CEIL_RULES.detDiff} cm.`), 66).forEach((ln) => { doc.text(ln, 220, y); y += 3.6; }); }
+      { const ct = 'Lubų koordinavimo planas – ' + N.levelName(li), q = sideText(ct, CF.map((c) => c.msg), y, 7.4, 3.6); sideText(ct, [`Taisyklės: šviestuvas–difuzorius >= ${Eng.CEIL_RULES.lightDiff} cm; detektorius–difuzorius ir siena >= ${Eng.CEIL_RULES.detDiff} cm.`], q.y + 2, 7.4, 3.6, q.x); }
     }
     // lauko tinklai sklype
     const TR = Eng.trenches(p, d);
@@ -5237,7 +5255,7 @@
       doc.text(lt('Užpylimas gruntu'), 220, y); doc.text(lt(N.fmtN(TR.back, 1) + ' m³'), W - 12, y, { align: 'right' }); y += 4.6;
       if (TR.wells) { doc.text(lt('Apžiūros šuliniai'), 220, y); doc.text(lt(TR.wells + ' vnt.'), W - 12, y, { align: 'right' }); y += 4.6; }
       y += 2; doc.setFontSize(7.2); doc.setTextColor(93, 101, 115);
-      [`Gyliai: vandentiekis ${N.fmtN(Eng.TRENCH.water.depth, 1)} m (žemiau įšalo), nuotekos nuo ${N.fmtN(Eng.TRENCH.sewer.depth, 1)} m su 2 % nuolydžiu, elektros kabelis ${N.fmtN(Eng.TRENCH.elec.depth, 1)} m, dujotiekis ${N.fmtN(Eng.TRENCH.gas.depth, 1)} m.`, TR.guessed ? 'Gatvės pusė nenurodyta – numanoma pagal įvažiavimą arba plano apačia. Pasirinkite ją sklypo skiltyje „Gatvė“.' : ''].filter(Boolean).forEach((t) => doc.splitTextToSize(lt(t), 66).forEach((ln) => { if (y < 200) { doc.text(ln, 220, y); y += 3.4; } }));
+      sideText('Lauko inžineriniai tinklai ir tranšėjos', [`Gyliai: vandentiekis ${N.fmtN(Eng.TRENCH.water.depth, 1)} m (žemiau įšalo), nuotekos nuo ${N.fmtN(Eng.TRENCH.sewer.depth, 1)} m su 2 % nuolydžiu, elektros kabelis ${N.fmtN(Eng.TRENCH.elec.depth, 1)} m, dujotiekis ${N.fmtN(Eng.TRENCH.gas.depth, 1)} m.`, TR.guessed ? 'Gatvės pusė nenurodyta – numanoma pagal įvažiavimą arba plano apačia. Pasirinkite ją sklypo skiltyje „Gatvė“.' : ''].filter(Boolean), y, 7.2, 3.4);
     }
     // skydo schema
     const B = Eng.board(p, d);
@@ -5247,7 +5265,7 @@
       doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
       doc.text(lt('Elektros skydo schema'), 14, 16);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(93, 101, 115);
-      doc.text(lt('Vienlinijine schema: nuotekio reles 30 mA, automatiniai jungikliai, kabeliai, fazes. Automatinis pasiulymas, ne darbo projektas.'), 14, 22);
+      doc.text(lt('Vienlinijinė schema: nuotėkio relės 30 mA, automatiniai jungikliai, kabeliai, fazės. Automatinis pasiūlymas, ne darbo projektas.'), 14, 22);
       const kk = Math.min(269 / BS.w, 176 / BS.h);
       const img = await svgToJpeg(BS.svg, Math.round(BS.w * 2), Math.round(BS.h * 2));
       if (img) doc.addImage(img, 'JPEG', 14, 27, BS.w * kk, BS.h * kk, undefined, 'FAST');
@@ -5274,12 +5292,14 @@
       B.groups.forEach((g) => {
         if (y > 190) head(true);
         g.list.forEach((x, i) => {
-          if (y > 196) head(true);
           const c = x.c;
+          if (y + (Math.max(doc.splitTextToSize(lt(c.name), 69).length, doc.splitTextToSize(lt(x.rooms || ''), 46).length) - 1) * 3.5 > BOT - 2) head(true);
           sumLen += c.len || 0;
-          const v = [i ? '' : `${g.id} ${g.poles}P ${g.a} A, ${g.type} tipo`, 'C' + c.n, c.name.slice(0, 40), (x.rooms || '').slice(0, 34), x.brk, c.cab.replace('.', ','), String(c.len || 0), x.phase, N.fmtN(x.load, 1), String(c.pts.length + (c.extra || []).length)];
-          cols.forEach(([, xx, al], k) => doc.text(lt(v[k]), xx, y, al === 'l' ? undefined : { align: 'right' }));
-          y += 4.4;
+          const v = [i ? '' : `${g.id} ${g.poles}P ${g.a} A, ${g.type} tipo`, 'C' + c.n, c.name, '', x.brk, c.cab.replace('.', ','), String(c.len || 0), x.phase, N.fmtN(x.load, 1), String(c.pts.length + (c.extra || []).length)];
+          cols.forEach(([, xx, al], k) => { if (k !== 2 && k !== 3) doc.text(lt(v[k]), xx, y, al === 'l' ? undefined : { align: 'right' }); });
+          const nm = doc.splitTextToSize(lt(c.name), 69), rm = doc.splitTextToSize(lt(x.rooms || ''), 46); // visas pavadinimas ir visos patalpos (buvo nukerpama)
+          nm.forEach((t, j) => doc.text(t, 62, y + j * 3.5)); rm.forEach((t, j) => doc.text(t, 134, y + j * 3.5));
+          y += 4.4 + (Math.max(nm.length, rm.length) - 1) * 3.5;
         });
         doc.setDrawColor(230, 232, 236); doc.line(14, y - 2.6, W - 14, y - 2.6);
         y += 1.2;
@@ -5289,8 +5309,8 @@
       doc.text(lt(`Grandinių: ${B.list.length}, nuotėkio relių: ${B.groups.length}, kabelių iš viso: ${Math.round(sumLen)} m`), 14, y + 2);
       y += 7;
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7.4); doc.setTextColor(93, 101, 115);
-      ['Kabelio ilgis: nuo skydo iki artimiausio taško ir toliau iki kito artimiausio (stačiakampiai atstumai plane), su nuleidimais nuo lubų iki taško aukščio ir pakilimais tarp aukštų, + 1,5 m skyde, × 1,15 atsarga.',
-        'Vonios ir kitų drėgnų patalpų grandinės – per 30 mA nuotėkio srovės relę (HD 60364-7-701; punktas – prielaida, tikslinamas). Rozečių grandinės iki 32 A – per 30 mA relę (HD 60364-4-41).'].forEach((t) => doc.splitTextToSize(lt(t), W - 28).forEach((ln) => { if (y < 204) { doc.text(ln, 14, y); y += 3.4; } }));
+      noteBlock('Elektros grupių lentelė', ['Kabelio ilgis: nuo skydo iki artimiausio taško ir toliau iki kito artimiausio (stačiakampiai atstumai plane), su nuleidimais nuo lubų iki taško aukščio ir pakilimais tarp aukštų, + 1,5 m skyde, × 1,15 atsarga.',
+        'Vonios ir kitų drėgnų patalpų grandinės – per 30 mA nuotėkio srovės relę (HD 60364-7-701; punktas – prielaida, tikslinamas). Rozečių grandinės iki 32 A – per 30 mA relę (HD 60364-4-41).'], y, 7.4, 3.4);
     }
     // kiekių lentelė
     const Q = Eng.quantities(p);
@@ -5325,7 +5345,7 @@
       doc.text(lt(money(t)), W - 14, y, { align: 'right' });
       y += 6;
     });
-    if (y > 200) { doc.addPage(); y = 18; }
+    if (y > BOT - 2) { doc.addPage(); y = 18; }
     doc.setFont('helvetica', 'bold');
     doc.text(lt('Iš viso'), 14, y + 2); doc.text(lt(money(tot)), W - 14, y + 2, { align: 'right' });
     doc.setFont('helvetica', 'normal');
