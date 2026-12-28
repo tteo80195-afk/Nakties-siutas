@@ -13,6 +13,8 @@ export class SvgLapas {
   kelias(t, o = {}) { if (!(o.storis > 0) && !o.pild) return; const s = (q, u) => 'M' + q.map((p) => `${f(p[0])} ${f(p[1])}`).join('L') + (u ? 'Z' : ''); this.o.push(`<path d="${s(t, o.uzdara || o.pild)}${(o.skyles || []).map((q) => s(q, true)).join('')}" ${this._s(o)}${o.skyles?.length ? ' fill-rule="evenodd"' : ''}/>`); }
   apskritimas(x, y, r, o = {}) { this.o.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" ${this._s(o)}/>`); }
   tekstas(x, y, t, o = {}) { if (t == null || t === '') return; this.o.push(`<text x="${f(x)}" y="${f(y)}" font-size="${f(o.dydis || 3)}"${o.storas ? ' font-weight="700"' : ''}${o.lygis === 'c' ? ' text-anchor="middle"' : o.lygis === 'd' ? ' text-anchor="end"' : ''} fill="${o.spalva || JUODA}"${o.kampas ? ` transform="rotate(${-o.kampas} ${f(x)} ${f(y)})"` : ''}>${esc(t)}</text>`); }
+  paveikslas(x, y, w, h, p) { this.o.push(`<image x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" preserveAspectRatio="xMidYMid slice" href="${p.url}"/>`); }
+  nuoroda() {} // peržiūroje lapai renkami iš sąrašo
   iskirpk(x, y, w, h, fn) { const id = 'k' + ++this.nr; this.o.push(`<clipPath id="${id}"><rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"/></clipPath><g clip-path="url(#${id})">`); fn(); this.o.push('</g>'); }
   svg(o = {}) { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.w} ${this.h}"${o.mm ? ` width="${this.w}mm" height="${this.h}mm"` : ''} font-family="Helvetica,Arial,'Liberation Sans',sans-serif" role="img" aria-label="${esc(o.pav || '')}"><rect width="${this.w}" height="${this.h}" fill="#fff"/>${this.o.join('')}</svg>`; }
 }

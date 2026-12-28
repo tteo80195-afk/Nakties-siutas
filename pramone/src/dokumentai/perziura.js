@@ -1,8 +1,8 @@
 // Lapų peržiūra ir atsisiuntimas. Lapai kuriami tik atidarius – pastato keitimo jie nestabdo.
-import { h, atsisiusk, failoVardas, pranesk, IK } from '../sasaja/dom.js'; import { lapai, svg, pdf } from './rinkinys.js'; import { stilius } from '../statybininkas/vaizdeliai.js';
+import { h, atsisiusk, failoVardas, pranesk, IK } from '../sasaja/dom.js'; import { lapai, svg, pdf } from './rinkinys.js'; import { stilius } from '../statybininkas/vaizdeliai.js'; import { nuotrauka } from './nuotrauka.js';
 export const siandien = () => { const d = new Date(), q = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${q(d.getMonth() + 1)}-${q(d.getDate())}`; };
 export const pavadinimas = (k) => (k.projektas.pastatai.length > 1 ? `${k.projektas.pav}: ${k.pastatas.pav}` : k.projektas.pav);
-export const visiLapai = (k, o = {}) => lapai(k.modelis, k.D, { projektas: pavadinimas(k), data: siandien(), ...o });
+export const visiLapai = (k, o = {}) => lapai(k.modelis, k.D, { vaizdas: nuotrauka(globalThis.PRAMONE?.V), projektas: pavadinimas(k), data: siandien(), ...o });
 export async function atsisiuskPdf(k, L, priesaga = '') { try { atsisiusk(`${failoVardas(pavadinimas(k))}${priesaga}.pdf`, await pdf(L, { pav: pavadinimas(k) }), 'application/pdf'); pranesk(`PDF paruoštas: ${L.length} lap.`); } catch (e) { console.error(e); pranesk(`PDF sukurti nepavyko: ${e.message}`, 8000); } }
 export function atverkLapus(k, { nuo, ...o } = {}) {
   stilius(); const L = visiLapai(k, o); if (!L.length) return pranesk('Lapų nėra: modelyje trūksta aukštų.'); let i = Math.max(0, nuo ? L.findIndex((l) => l.id.startsWith(nuo)) : 0), mast = 1; const lp = h('div', { class: 'lp', tabindex: '0' }), pav = h('h2', {}), nav = h('nav', { 'aria-label': 'Lapai' }), sar = h('select', { 'aria-label': 'Lapas', onchange: () => rodyk(sar.selectedIndex) });

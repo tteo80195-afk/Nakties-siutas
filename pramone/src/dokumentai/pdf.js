@@ -2,6 +2,7 @@
 // Helvetica standartinėje koduotėje neturi ą č ę ė į ų ū: raidė rašoma pagrindiniu ženklu, diakritikas piešiamas vektoriumi, o ToUnicode grąžina tikrą raidę
 // (tekstą galima kopijuoti ir ieškoti). Matematiniai ženklai – Symbol šriftas.
 import { HV, HB } from './plociai.js';
+import { jpegBaitai } from './nuotrauka.js';
 const MM = 72 / 25.4, n2 = (x) => { const v = Math.round(x * 1000) / 1000; return Object.is(v, -0) ? '0' : String(v); };
 const LT = 'ąčęėįųūĄČĘĖĮŲŪ', PAG = 'aceeiuuACEEIUU'; // diakritikai: o – nosinė, v – varnelė, d – taškas, m – brūkšnys
 const ZYM = { ą: 'o', č: 'v', ę: 'o', ė: 'd', į: 'o', ų: 'o', ū: 'm', Ą: 'o', Č: 'v', Ę: 'o', Ė: 'd', Į: 'o', Ų: 'o', Ū: 'm' };
@@ -46,12 +47,15 @@ export class Pdf {
     const wa = []; for (let i = 0; i < 14; i++) wa.push([i + 1, LT.charCodeAt(i)]); const atv = Object.entries(WA).filter(([c, k]) => k > 127 && c !== '−'); for (let k = 32; k < 256; k++) { const r = atv.find((q) => q[1] === k); if (r) wa.push([k, r[0].charCodeAt(0)]); else if (k < 127 || k >= 160) wa.push([k, k]); }
     const sriftas = (v, W) => { const tu = naujas({ s: uni(wa) }), PL = [...PAG].map((c) => W[c.charCodeAt(0) - 32]), pl = [...PL, ...Array(17).fill(0), ...W]; return naujas(`<< /Type /Font /Subtype /Type1 /BaseFont /${v} /FirstChar 1 /LastChar 255 /Widths [${pl.join(' ')}] /Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding ${dif} >> /ToUnicode ${tu} 0 R >>`); };
     const f1 = sriftas('Helvetica', HV), f2 = sriftas('Helvetica-Bold', HB), su = naujas({ s: uni([...new Map(Object.entries(SY).map(([c, q]) => [q[0], c.charCodeAt(0)]))]) }), f3 = naujas(`<< /Type /Font /Subtype /Type1 /BaseFont /Symbol /ToUnicode ${su} 0 R >>`);
-    const lapN = []; for (const l of this.lapai) { const s = naujas({ s: l.srautas() }); lapN.push(naujas(`<< /Type /Page /Parent ${psl} 0 R /MediaBox [0 0 ${n2(l.w * MM)} ${n2(l.h * MM)}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >> >> /Contents ${s} 0 R >>`)); }
+    const pav_ = new Map(), xobj = (l) => { if (!l.pavx?.length) return ''; return ` /XObject << ${l.pavx.map((p, i) => { if (!pav_.has(p.url)) pav_.set(p.url, naujas({ b: jpegBaitai(p.url), d: `/Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode` })); return `/Im${i + 1} ${pav_.get(p.url)} 0 R`; }).join(' ')} >>`; };
+    const lapN = []; for (const l of this.lapai) { const s = naujas({ s: l.srautas() }), x = xobj(l); lapN.push(naujas(`<< /Type /Page /Parent ${psl} 0 R /MediaBox [0 0 ${n2(l.w * MM)} ${n2(l.h * MM)}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >>${x} >> /Contents ${s} 0 R >>`)); }
+    // turinio nuorodos į lapus
+    this.lapai.forEach((l, i) => { const N = (l.nuorodos || []).filter((q) => lapN[q.i]); if (N.length) obj[lapN[i] - 1] = obj[lapN[i] - 1].replace(/ >>$/, ` /Annots [${N.map((q) => `<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [${n2(q.x * MM)} ${n2((l.h - q.y - q.h) * MM)} ${n2((q.x + q.w) * MM)} ${n2((l.h - q.y) * MM)}] /Dest [${lapN[q.i]} 0 R /Fit] >>`).join(' ')}] >>`); });
     let zym = null; if (this.lapai.length > 1) { const sak = naujas(null), el = this.lapai.map((l) => naujas(l)); el.forEach((k, i) => { obj[k - 1] = `<< /Title <${u16(this.lapai[i].pav || `Lapas ${i + 1}`)}> /Parent ${sak} 0 R ${i ? `/Prev ${el[i - 1]} 0 R` : ''} ${i + 1 < el.length ? `/Next ${el[i + 1]} 0 R` : ''} /Dest [${lapN[i]} 0 R /Fit] >>`; }); obj[sak - 1] = `<< /Type /Outlines /First ${el[0]} 0 R /Last ${el[el.length - 1]} 0 R /Count ${el.length} >>`; zym = sak; }
     obj[psl - 1] = `<< /Type /Pages /Count ${lapN.length} /Kids [${lapN.map((x) => x + ' 0 R').join(' ')}] >>`; obj[kat - 1] = `<< /Type /Catalog /Pages ${psl} 0 R /Lang (lt-LT) /ViewerPreferences << /PrintScaling /None /DisplayDocTitle true >>${zym ? ` /Outlines ${zym} 0 R` : ''} >>`;
     const inf = naujas(`<< /Title <${u16(this.info.pav)}> /Subject <${u16(this.info.tema)}> /Producer <${u16('Pramoninių pastatų konfigūratorius')}> >>`);
     dek('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-    for (let i = 0; i < obj.length; i++) { ofs.push(ilg); dek(`${i + 1} 0 obj\n`); const o = obj[i]; if (o && typeof o === 'object') { let b = enc.encode(o.s), fl = ''; if (glaudinti && typeof CompressionStream !== 'undefined') { b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); fl = ' /Filter /FlateDecode'; } dek(`<< /Length ${b.length}${fl} >>\nstream\n`); dek(b); dek('\nendstream'); } else dek(o); dek('\nendobj\n'); }
+    for (let i = 0; i < obj.length; i++) { ofs.push(ilg); dek(`${i + 1} 0 obj\n`); const o = obj[i]; if (o?.b) { dek(`<< ${o.d} /Length ${o.b.length} >>\nstream\n`); dek(o.b); dek('\nendstream'); } else if (o && typeof o === 'object') { let b = enc.encode(o.s), fl = ''; if (glaudinti && typeof CompressionStream !== 'undefined') { b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); fl = ' /Filter /FlateDecode'; } dek(`<< /Length ${b.length}${fl} >>\nstream\n`); dek(b); dek('\nendstream'); } else dek(o); dek('\nendobj\n'); }
     const xr = ilg; dek(`xref\n0 ${obj.length + 1}\n0000000000 65535 f \n${ofs.slice(1).map((x) => String(x).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${obj.length + 1} /Root ${kat} 0 R /Info ${inf} 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
     const out = new Uint8Array(ilg); let p = 0; for (const b of dal) { out.set(b, p); p += b.length; } return out;
   }
@@ -75,5 +79,9 @@ export class Lapas {
     isl(); d.push(...mk, 'Q'); this.k.push(d.join(' '));
   }
   iskirpk(x, y, w, h, fn) { this.k.push(`q ${n2(x)} ${n2(y)} ${n2(w)} ${n2(h)} re W n`); const b = this.b; this.b = {}; fn(); this.k.push('Q'); this.b = b; this.b = {}; }
+  /** p – { url: JPEG data URL, w, h taškais } */
+  paveikslas(x, y, w, h, p) { (this.pavx ||= []).push(p); this.k.push(`q ${n2(w)} 0 0 ${n2(-h)} ${n2(x)} ${n2(y + h)} cm /Im${this.pavx.length} Do Q`); }
+  /** Nuoroda į lapą nr. i (nuo 0) */
+  nuoroda(x, y, w, h, i) { (this.nuorodos ||= []).push({ x, y, w, h, i }); }
   srautas() { return this.k.join('\n'); }
 }
