@@ -518,3 +518,6 @@ main.inoff #inbar .ek-zbar,main.walk #inbar .ek-zbar{display:none}
 /* R11: tuščias lapas – kortelė virš 3D langelio (sklypas lieka laisvas), netelpant – šalia jo */
 #main.swap.ek-blank #empty{left:var(--ek-blankl,16px);right:16px}
 #main.swap.ek-blank.ek-blanktop #empty{left:var(--ek-blankl);right:auto;width:var(--ek-blankw);top:var(--ek-blankt);bottom:auto;transform:none;margin:0}
+/* Naujokas R41: su pirmo paleidimo gidu fonas siekia lango apačią – vietą kortelei palieka turinio tarpas, ne tuščia pilka juosta */
+body.ms-docked #start.ek-start{padding-bottom:0}
+body.ms-docked #start.ek-start .us-home{min-height:100%;box-sizing:border-box;padding-bottom:calc(var(--msh,0px) + 24px)}
