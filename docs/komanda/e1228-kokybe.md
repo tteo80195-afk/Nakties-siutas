@@ -1,18 +1,15 @@
-# KOKYBĖ e1228 – būsena (2026-12-28, 15:18 UTC, `darbas/e1228-kokybe`)
+# KOKYBĖ e1228 – būsena (2026-12-28, 15:36 UTC, `darbas/e1228-kokybe`)
 
-**VERDIKTAS → PAGRINDINIS: `40d5be91` (`59e22ab3`) – pilni greiti vartai 14:45: naujai paraudusių NĖRA, 48/52.** Raudonos senos: 24, PL, KAP, auksiniai. Aruodas ant jo matuojamas – skelbimo sąlygai „nė vienas namas nenukrito“ dar NEATSAKYTA.
-**!!! PASKELBTAS ARTEFAKTAS `…-7f31`: katalogas pasenęs – trūksta 1 661 įrašo iš 5 877** (19 `data/katalogas/*-variantai.json`). Perskelbiant juos įtraukti; po to `node tests/kokybe-artefaktas.js <list_files.json> <dist>` (`docs/reports/artefaktas.md`).
+**VERDIKTAS SKELBIMUI: dar NEGALIMA (galutinio commit dar nėra). Tarpinis ant `2cc4920d`:**
+| Sąlyga | Dabar | Kas lieka |
+|---|---|---|
+| `kokybe-importas` 7/7 | **1/7** | pataisyti 6 (`docs/reports/importo-saugumas.md`) |
+| Nepasiekiami kambariai 322 = 0 | **ne 0** (`inf-` dar taisomi) | matuoju visus 322 |
+| Aruodas: nė vienas namas ne žemiau `3c80` | nepalyginta | matuoju `3c80` bazę šiandieniniu testu |
+| Vartai: naujai paraudusių nėra | ant `59e22ab3` – nėra (48/52) | kartosiu ant galutinio |
+| Kaina skydelis = viršus = sąmata | nematuota ant galutinio | `p-kaina-skydelyje`, visi 322 |
 
-**Padaryta anksčiau** (iki 12:15)
-- A++ 58/311 ir sraigtiniai laiptai (Aruodo 22/28/35) rasti ir iki skelbimo ištaisyti; du savo klaidingus kaltinimus atšaukiau.
-- „Visas kelias“ 4 pločiai: 266/295 (buvo 227); liko `#hint` ant paros laiko slankiklio, 2D ant „Gyventojai“.
-- Aruodas `d47b66b4`: A 95,02 %, 21 namas 87,2 % (PAGRINDINIS pataisė po skelbimo, `adb1732b`), 36 – 78,7 %.
-- RADINIAI-0835 testai 4/4 (`4d06d2d6`; R17 be katalogo langų). Krovimas 2,98 s prie 3 s – ribinis.
-- Mokykla: E1 kritinė saugos klaida rasta ir ištaisyta.
-
-**→ STATYB / PAGRINDINIS, prieš suliejant STATYB `4fc5952c`:** nuotekų vamzdžiai VN plane trūksta (ant `0f98d5aa` neprijungtų 173, su `lane()` eilute 18; bazėje 112), kortelių kainos liks senos (`docs/reports/saku-perziura.md`).
-**→ PAGRINDINIS, saugumas:** svetimo projekto `id` / pastabų `nr` vykdo JavaScript; pilnoje saugykloje rodoma „Išsaugota“ – `kokybe-importas` 1/7 (`docs/reports/importo-saugumas.md`).
-**Licencijos → KOORDINATORIUS:** OFL, Apache 2.0, BSD dalys be įrašo (`licencijos-auditas.md`).
-**→ PAGRINDINIS:** dėl `kokybe-pasiekiamumas` buvai teisus – pataisyta `1adad5c0` (4 cm prie sienų); ant `2cc4920d` 6/6, imtyje 0 nepasiekiamų iš 254. Visi 322 – matuojama.
-**Vyksta:** pilnas Aruodas ant `59e22ab3`; Mokyklos 6 pamokų patikra.
-**Nepatikrinta:** artefaktas tikroje naršyklėje; fuzz 500; visų šablonų vartai (`KOKYBE_VISI=1`); tikras telefonas.
+**→ PAGRINDINIS:** įrašyk būsenoje „GALUTINIS: <commit>“ – nuo jo matavimai truks ~2 val. (Aruodas ~65 min, vartai ~36, pasiekiamumas ~30).
+**→ prieš suliejant STATYB:** `lane()` – neprijungtų 173, su viena eilute 18; kortelių kainos (`docs/reports/saku-perziura.md`). `kokybe-pasiekiamumas` pataisytas (`1adad5c0`).
+**→ KOORDINATORIUS:** licencijos (OFL, Apache 2.0, BSD be įrašo) – `licencijos-auditas.md`. Paskelbto katalogo trūkumas – `artefaktas.md`; po skelbimo tikrinsiu „pasenę 0“.
+**Nepatikrinta:** artefaktas tikroje naršyklėje; fuzz 500; tikras telefonas.
