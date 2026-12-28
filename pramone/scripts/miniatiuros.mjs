@@ -13,7 +13,7 @@ const dirba = async () => {
   const p = await puslapis(b, { plotis: 672 + 640, aukstis: 56 + 440, failas: f }); // scena tarp skydelių ≈ 640×440
   for (let x; (x = sar.shift());) {
     try {
-      V[x.join('/')] = await p.evaluate(async ([t, s]) => { PRAMONE.atidaryk(t, s); const v = PRAMONE.V; v.anim = null; v.kameraPagal('is-lauko', {}, 0); v.kam.position.lerp(v.v.target, 0.1); v.v.update(); v.piesk(true); v.piesk(true);
+      V[x.join('/')] = await p.evaluate(async ([t, s]) => { PRAMONE.atidaryk(t, s); const v = PRAMONE.V; v.anim = null; v.kameraPagal('is-lauko', {}, 0); v.kam.position.lerp(v.v.target, 0.1); v.v.update(); v.piesk(true); clearTimeout(v.ramybe); v.grazusKadras();
         const c = document.createElement('canvas'), k = v.r.domElement, w = 560, h = 385; c.width = w; c.height = h; const g = c.getContext('2d'), m = Math.max(w / k.width, h / k.height); g.imageSmoothingQuality = 'high'; g.drawImage(k, (w - k.width * m) / 2, (h - k.height * m) / 2, k.width * m, k.height * m); return c.toDataURL('image/webp', 0.76); }, x);
     } catch (e) { blogai++; console.log(`${x.join('/')}: ${e.message.split('\n')[0]}`); }
   }

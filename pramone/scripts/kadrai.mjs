@@ -30,7 +30,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       if (m.klaida) { console.log(`${t.id}/${s}: KLAIDA ${m.klaida}`); process.exitCode = 1; continue; }
       console.log(`${t.id}/${s}: modelis ${m.ms.toFixed(0)} ms, 3D ${m.ms3d.toFixed(0)} ms, kvietimų ${m.kvietimai}, trikampių ${m.trikampiai}, elementų ${m.elementu}`);
       const R = !v[2] ? ['is-lauko'] : v[2] === 'visi' ? ['is-lauko', 'is-virsaus', 'pjuvis', 'aukstas', 'vidus', 'konstrukcija', 'planas'] : v[2].split(',');
-      for (const r of R) { await p.evaluate(([r, a, z]) => PRAMONE.rodyk({ vaizdas: r, aukstas: a, zona: z }), [r, o.aukstas ?? null, o.zona || null]); await p.waitForTimeout(80); const g = `${t.id}-${s}-${r}${o.vakaras ? '-vakaras' : ''}${o.aukstas ? `-${o.aukstas}` : ''}${w !== 1440 ? `-${w}` : ''}.png`; await kad(p, join(isv, g), !o.puslapis && r !== 'planas'); console.log(`  kadrai/laikini/${g}`); }
+      for (const r of R) { await p.evaluate(([r, a, z]) => PRAMONE.rodyk({ vaizdas: r, aukstas: a, zona: z }), [r, o.aukstas ?? null, o.zona || null]); await p.waitForTimeout(60); if (r !== 'planas' && !o['be-ao']) await p.evaluate(() => { const v = PRAMONE.V; if (!v.mob) { v.anim = null; v.piesk(true); clearTimeout(v.ramybe); v.grazusKadras(); } }); const g = `${t.id}-${s}-${r}${o.vakaras ? '-vakaras' : ''}${o.aukstas ? `-${o.aukstas}` : ''}${w !== 1440 ? `-${w}` : ''}.png`; await kad(p, join(isv, g), !o.puslapis && r !== 'planas'); console.log(`  kadrai/laikini/${g}`); }
     }
     if (p.klaidos.length) { console.log('KONSOLĖ:', [...new Set(p.klaidos)].slice(0, 12).join('\n')); process.exitCode = 1; }
   } finally { await b.close(); if (failas === f) (await import('node:fs')).unlinkSync(f); }

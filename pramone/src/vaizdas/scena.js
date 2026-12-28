@@ -1,6 +1,10 @@
 // 3D scena: piešiama tik kai reikia, režimai be modelio perstatymo (kirpimo plokštumos).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { M, vakaras, bendri } from './medziagos.js';
 import { statyk, modelioDezute } from './statinys.js';
 import { ismesk, elementasPagalPataikyma } from './surinktuvas.js';
@@ -22,7 +26,7 @@ export class Vaizdas {
   constructor(kur, { kokybe = 'auto', saugotiKadra = false } = {}) {
     this.kur = kur; this.rez = 'is-lauko'; this.param = {}; this.pastatai = new Map(); this.laikas = 'diena'; this.klausosi = [];
     const mob = kokybe === 'auto' ? Math.min(innerWidth, innerHeight) < 600 : kokybe === 'maza';
-    this.mob = mob;
+    this.mob = mob; this.sesiai = !mob && !/[?&]be-sesiu/.test(location.search);
     const r = (this.r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: saugotiKadra }));
     r.setPixelRatio(Math.min(devicePixelRatio || 1, mob ? 1.75 : 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false;
     r.toneMapping = THREE.NeutralToneMapping; r.localClippingEnabled = false; r.info.autoReset = true;
@@ -67,6 +71,23 @@ export class Vaizdas {
     this.dangus.position.copy(this.kam.position);
     const at = this.kam.position.distanceTo(this.v.target); this.kam.near = this.rez === 'vidus' ? 0.08 : Math.max(0.2, at / 400); this.kam.far = 6500; this.kam.updateProjectionMatrix();
     this.r.render(this.s, this.kam); this.kvietimai = this.r.info.render.calls; this.trikampiai = this.r.info.render.triangles;
+    clearTimeout(this.ramybe); if (this.sesiai && !this.anim) this.ramybe = setTimeout(() => this.grazusKadras(), 180);
+  }
+  // Vaizdui nurimus – tas pats kadras su kampų užtamsinimu (GTAO). Judinant jo nėra, todėl nestringa.
+  grazusKadras() {
+    if (!this.kur.isConnected || !this.kur.clientWidth) return; const w = this.kur.clientWidth, h = this.kur.clientHeight, pr = this.r.getPixelRatio();
+    if (!this.komp) {
+      const rt = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4 }); this.komp = new EffectComposer(this.r, rt);
+      const ao = (this.ao = new GTAOPass(this.s, this.kam, w, h)); ao.blendIntensity = 0.9;
+      // dangus, stiklai ir šviesos dėmės AO skaičiuoti netinka
+      const slepk = ao._overrideVisibility.bind(ao); ao._overrideVisibility = () => { slepk(); this.s.traverse((o) => { if (o.visible && o.isMesh && (o.material.isShaderMaterial || o.material.transparent)) { ao._visibilityCache.push(o); o.visible = false; } }); };
+      this.komp.addPass(new RenderPass(this.s, this.kam)); this.komp.addPass(ao); this.komp.addPass(new OutputPass());
+    }
+    if (this.kompD !== `${w}x${h}`) { this.komp.setPixelRatio(pr); this.komp.setSize(w, h); this.kompD = `${w}x${h}`; }
+    const m = this.rez === 'vidus' ? 0.6 : Math.min(2.2, Math.max(0.5, this.kam.position.distanceTo(this.v.target) / 45)); this.ao.updateGtaoMaterial({ radius: m, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 16, distanceFallOff: 1, screenSpaceRadius: false }); this.ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+    // silpnas įrenginys: du lėti kadrai iš eilės (readPixels priverčia sulaukti GPU) – užtamsinimo nebedaroma
+    const t = performance.now(), gl = this.r.getContext(); this.komp.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    this.leti = performance.now() - t > 220 ? (this.leti || 0) + 1 : 0; if (this.leti > 1) this.sesiai = false;
   }
   nustatykLaika(l, tyliai) {
     this.laikas = l; const d = DANGUS[l] || DANGUS.diena, u = this.dangus.material.uniforms;
@@ -214,5 +235,5 @@ export class Vaizdas {
     this.piesk();
   }
   info() { this.piesk(true); return { kvietimai: this.kvietimai, trikampiai: this.trikampiai, stat: [...this.pastatai.values()].map((x) => x.g.userData.stat) }; }
-  sunaikink() { this.ro.disconnect(); this.r.dispose(); this.r.domElement.remove(); }
+  sunaikink() { clearTimeout(this.ramybe); cancelAnimationFrame(this.raf); this.sesiai = false; this.ro.disconnect(); this.ao?.dispose(); this.komp?.dispose(); this.r.dispose(); this.r.domElement.remove(); }
 }
