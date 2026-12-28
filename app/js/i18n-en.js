@@ -2011,7 +2011,7 @@
   "Umbros pilka": "",
   "Uosis pilkas": "",
   "url(#pat-": "",
-  "už m². Išsamiai – 4 žingsnyje „Sąmata“.": "",
+  "už m². Išsamiai – skirtuke „Sąmata“.": "",
   "už naudingo ploto m².": "",
   "Uždaryti": "Close",
   "Uždaryti (Esc)": "",

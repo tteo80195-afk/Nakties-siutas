@@ -21,6 +21,25 @@ const R = L.checker('p-atsaukimas');
       const cut = async (on) => { v.setCutaway(on); v.dirty = true; await W(1500); return vis(); };
       return { a, b, c, d, e, on: await cut(true), off: await cut(false) };
     });
+    // naujokas R10: „Viduje“ apsisukus aplink kamera neįsiremia į sieną (žvilgsnio kryptimi iki kambario krašto ≥ 80 cm; anksčiau 21–87 cm)
+    const lk = await pg.evaluate(async () => {
+      const v = N.App.v3, p = N.App.p, G = N.G, out = [];
+      for (const r of p.rooms.filter((x) => !N.isOutdoor(x) && x.level === 0 && x.pts.length > 3)) {
+        v.insideView(r, 167); await new Promise((q) => setTimeout(q, 700));
+        const el = v.renderer.domElement, R0 = el.getBoundingClientRect(), ev = (t, x) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: R0.left + x, clientY: R0.top + 300, button: 0, buttons: t === 'pointerup' ? 0 : 1, pointerId: 1, pointerType: 'mouse' }));
+        let min = 1e9; const X = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+        ev('pointerdown', 100);
+        for (let k = 1; k <= 60; k++) {
+          ev('pointermove', 100 + k * 25);
+          const c = v.cam.position, d = v.cam.getWorldDirection(new THREE.Vector3()), h = Math.hypot(d.x, d.z) || 1, q = [c.x * 100, c.z * 100], e = [q[0] + d.x / h * 3000, q[1] + d.z / h * 3000];
+          r.pts.forEach((a, i) => { const b = r.pts[(i + 1) % r.pts.length], s1 = X(a, b, q), s2 = X(a, b, e); if (s1 * s2 < 0 && X(q, e, a) * X(q, e, b) < 0) min = Math.min(min, 3000 * s1 / (s1 - s2)); });
+        }
+        ev('pointerup', 1600); out.push([r.name || r.type, Math.round(min)]);
+      }
+      return out;
+    });
+    const arti = lk.filter((x) => x[1] < 80);
+    R.chk(lk.length > 0 && !arti.length, `${id}: „Viduje“ apsisukus iki sienos ≥ 80 cm (${lk.length} kambariai, mažiausiai ${Math.min(...lk.map((x) => x[1]))} cm)`, 'P', JSON.stringify(arti));
     const q = ['a', 'b', 'c', 'd', 'e'], bad = q.filter((k) => r[k].head !== r[k].exp || r[k].sh !== r[k].exp);
     R.chk(!bad.length, `${id}: juostelės kaina = sąmata po keitimo, „Atšaukti“, „Grąžinti“ (${q.map((k) => r[k].head).join(' → ')})`, 'P', bad.map((k) => k + ': ' + r[k].head + ' / ' + r[k].sh + ' ≠ ' + r[k].exp).join(', '));
     R.chk(r.a.exp === r.c.exp && r.a.it === r.c.it, `${id}: „Atšaukti“ grąžina pradinę būseną (${r.a.exp} → ${r.c.exp})`, 'P');

@@ -1700,6 +1700,7 @@
         if (cam) break;
       }
       if (!cam) cam = [c[0] + 1, c[1] + 1];
+      this.orbit.look0 = { c, pts, k: 0.7, s: G.dist(cam, c) }; // apsidairant kamera laikosi priešingoje kambario pusėje (_lookBack)
       const fy = this._floorAt ? this._floorAt(c[0], c[1], r.level).y : M(N.levelZ(p, r.level));
       const L = N.getLevel(p, r.level) || { height: 270 };
       const ey = fy + Math.min(N.clamp(eye || 167, 90, 215) / 100, M(L.height) - 0.25);
@@ -1714,6 +1715,21 @@
       this._applyOrbit();
       this.dirty = true;
       return true;
+    }
+    /** Naujokas R10: „Viduje“ apsidairant kamera stovėjo kampe ir pasukta įsiremdavo į sieną (visas langas pilkas). Dabar ji slenka aplink kambario
+        vidurį – visada už jo, priešingoje žvilgsniui pusėje, ≥ 0,75 m nuo sienos (mažame kambaryje – kiek telpa). Keičia c (kameros vietą). */
+    _lookBack(c, theta) {
+      const L = this.orbit.look0; if (!L) return;
+      const d = [Math.sin(theta), Math.cos(theta)]; let D = Infinity;
+      for (let i = 0; i < L.pts.length; i++) { // spindulys iš vidurio atgal iki kambario krašto
+        const a = L.pts[i], b = L.pts[(i + 1) % L.pts.length], ex = b[0] - a[0], ey = b[1] - a[1], den = d[0] * ey - d[1] * ex;
+        if (Math.abs(den) < 1e-9) continue;
+        const ax = a[0] - L.c[0], ay = a[1] - L.c[1], t = (ax * ey - ay * ex) / den, u = (ax * d[1] - ay * d[0]) / den;
+        if (t > 0 && u >= 0 && u <= 1) D = Math.min(D, t);
+      }
+      if (!Number.isFinite(D)) return;
+      L.s += (Math.min(L.k * D, Math.max(D - 75, 25)) - L.s) * 0.35; // tolygiai
+      c.x = M(L.c[0] + d[0] * Math.min(L.s, Math.max(D - 30, 5))); c.z = M(L.c[1] + d[1] * Math.min(L.s, Math.max(D - 30, 5)));
     }
     /** Išeinama iš „Viduje“ vaizdo: įprasta orbitinė kamera. */
     _lookOff() {
@@ -1756,6 +1772,7 @@
           } else if (this.orbit.look) { // kritikas 2 (7): viduje – apsidairoma (kamera stovi, sukasi žvilgsnis)
             const o = this.orbit, c = this.cam.position.clone();
             o.theta -= dx * 0.0042; o.phi = N.clamp(o.phi - dy * 0.0035, 0.08, 1.52);
+            this._lookBack(c, o.theta);
             const sp = Math.sin(o.phi);
             o.target.set(c.x - o.radius * sp * Math.sin(o.theta), c.y - o.radius * Math.cos(o.phi), c.z - o.radius * sp * Math.cos(o.theta));
             this._applyOrbit();
@@ -1788,7 +1805,7 @@
           // priartinimas link žymeklio
           const hit = f < 1 ? this._ray(e, true) : null;
           if (hit) o.target.lerp(hit.point, 1 - f);
-          o.radius *= f;
+          o.radius *= f; o.look0 = null; // ratuku priartinta – kamera lieka ten, kur vartotojas nuėjo
           if (o.look && o.radius > 6) this._lookOff();
           this._applyOrbit();
           this.dirty = true;
