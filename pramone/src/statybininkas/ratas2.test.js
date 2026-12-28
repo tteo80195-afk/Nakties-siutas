@@ -38,3 +38,13 @@ test('atviras kiemas: nei stogo kiekis, nei stogo apkrova', () => {
   const a = m(true), b = m(false); assert.equal(Math.round(apimtys(a).stogas), 24 * 24 - 144); assert.equal(Math.round(apimtys(b).stogas), 576);
   const N = (x) => skaiciuok(x).konstrukcija.elementai.find((e) => /^Kolona/.test(e.pav)).isnaudojimas; assert.ok(N(a) < N(b) * 0.95, `${N(a)} ir ${N(b)}`);
 });
+test('pusaukščių parkingas: gretimo pusaukščio plokštė ir laiptinė nelaikoma stogu ar atrama', () => {
+  const m = kurk('parkingas', { rampa: 'pusaukstis', ilgis: 99, moduliai: 2, antzeminiai: 4, vietosIlgis: 5.4, pravaziavimas: 6.5, karkasas: 'plokste' }), D = skaiciuok(m), K = D.konstrukcija;
+  for (const e of K.elementai) assert.ok(!(e.isnaudojimas > 1), `${e.pav} ${e.isnaudojimas}`); assert.ok(!K.ispejimai.some((i) => /neturi atramos/.test(i.tekstas)));
+  assert.ok(Object.values(D.normos).flat().find((e) => /pravažiavimo aukštis/.test(e?.pav || '')).reiksme > 2.2);
+});
+test('sraigtinės rampos įskaičiuotos', () => { const D = skaiciuok(kurk('parkingas', { rampa: 'sraigtas', antzeminiai: 5, moduliai: 3 })), e = Object.values(D.normos).flat().find((x) => x?.kodas === 'parkingas_rampu_skaicius'); assert.ok(e && +e.dydziai.find((d) => d[0] === 'rampų elementų')[1] > 0); });
+test('vėjas į salę su antresole: spaudžiamas visas salės aukštis; apvirtimui įskaitomas pamatų svoris', () => {
+  const m = kurk('hangaras', { paskirtis: 'angaras', tarpatramis: 89, navos: 2, ilgis: 29, vejas: 'II' }), e = skaiciuok(m).konstrukcija.elementai.find((x) => /^Apvirtimas/.test(x.pav)), v = (k) => +e.dydziai.find((d) => d[0] === k)[1].replace(/[^\d,]/g, '').replace(',', '.');
+  assert.ok(v('Mvėjo') > 8000, `${v('Mvėjo')}`); assert.ok(v('Gpam') > 0); assert.ok(e.isnaudojimas < 1);
+});
