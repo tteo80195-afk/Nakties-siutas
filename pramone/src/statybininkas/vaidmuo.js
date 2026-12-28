@@ -28,3 +28,14 @@ export function laikantis(e) { const v = vaidmuo(e), me = e.meta || {}; if (v ==
 export function stogoPlotas(e) { if (e.meta?.plotas > 0) return { A: e.meta.plotas * (e.kartoti?.length || 1) }; if (e.plokstuma) return { A: plotas3(e.plokstuma) * (e.kartoti?.length || 1) }; const q = matuok(e); if (e.kontura || !e.dydis || e.dydis[2] < 0.4) return { A: q.A }; const [a, b, h] = e.dydis, w = Math.min(a, b) / 2; return { A: a * b * Math.hypot(1, h / Math.max(w, 0.1)), prielaida: 'nuolydis iš stogo gabaritų' }; }
 /** Išorinės sienos apdaila → fasado kodas ir laikančioji dalis. */
 export function isorine(e) { const s = raktas(e.medz); if (/rast/.test(s)) return { fas: null, laik: 'mediena', t: Math.min(0.24, e.dydis?.[1] || 0.24), pav: 'rąstai' }; if (/klt|clt/.test(s)) return { fas: 'FAS-MED', laik: 'mediena', t: 0.1 }; if (/medi|termo|degint|azuol|kedr/.test(s)) return { fas: 'FAS-MED', laik: 'mediena', t: 0.1 }; if (/plyt|mur|klink/.test(s)) return { fas: 'FAS-KLI', laik: 'muras' }; if (/tink/.test(s)) return { fas: 'FAS-TIN', laik: 'muras' }; return { fas: 'FAS-VED', laik: 'muras' }; }
+
+/** Durų rūšis sąmatai. Lifto durys (null) neskaičiuojamos: jos įeina į lifto stotelės kainą. */
+export function durys(e) {
+  const me = e.meta || {}, md = raktas(e.modelis), s = `${md} ${raktas(e.medz)} ${raktas(e.meta?.tipas)} ${raktas(me.pav)}`, vid = e.sluoksnis === 'vidus';
+  if (me.liftas || /lift/.test(md)) return null;
+  if (me.priesgaisrines || me.gaisr || me.gaisrinis || me.ugnis || me.ei || /gaisr|\bei\d/.test(s)) return 'DUR-GAI';
+  if (/durys-lauko|portal/.test(md) || me.iejimas || me.evakuacine || ['lauke', 'kiemas', 'takas', 'terasa'].includes(me.b)) return 'DUR-LAU';
+  if (me.patalpa || me.wc) return 'DUR-VID';
+  if (!vid && (e.sluoksnis === 'iranga' || /lauk|iejim|fasad|avarin|evakuac/.test(s))) return 'DUR-LAU';
+  return /\bbut/.test(s) ? 'DUR-BUT' : 'DUR-VID';
+}

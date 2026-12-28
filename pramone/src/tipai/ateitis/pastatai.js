@@ -61,9 +61,9 @@ export function bokstas(K, p, { x = 0, y = 0, n = p.aukstai, pav = '', a = p.ilg
   // dangaus sodai kyla spirale: kas 7 aukštai, trečdalis perimetro
   const sodK = []; if (p.zaluma > 0) for (let k = 4, i = 0; k < n - 3; k += p.zaluma > 1 ? 5 : 8, i++) sodK.push([k, Math.round((i * 0.31 % 1) * N / 4) * 4]);
   const pusN = Math.round(N / 3 / 4) * 4, sodai = (k) => { const q = sodK.find((w) => w[0] === k); return q ? [q[1], Math.min(N, q[1] + pusN)] : null; };
-  const B = kilpa(K, { rusis: p.planas, a, b, r: Math.min(a, b) * 0.38, N, T, Z, br, D, pav, plotasA: pl0, paskirtys: paskirtys(p.paskirtis, n), sodai, vidus: p.vidus });
+  const B = kilpa(K, { rusis: p.planas, a, b, r: Math.min(a, b) * 0.38, N, T, Z, br, D, pav, plotasA: pl0, paskirtys: paskirtys(p.paskirtis, n), sodai, tiltai: ang.filter((q) => q[3] === 'tiltas'), vidus: p.vidus });
   B.zingsnis = per / N * 4; const sodAng = [];
-  for (const [k, i0] of sodK) { const i1 = Math.min(N, i0 + pusN), l = B.lyg[k]; sodAng.push([k, i0, i1, 'sodas']); lysve(K, l.f, i0, i1, Z[k], 0.75); for (let i = i0 + 3; i < i1 - 2; i += 5) { const q = l.f(i, 2.1); medis(K, q[0], q[1], Z[k], 2.9, 'medis-berzas', i % 3); } }
+  for (const [k, i0] of sodK) { const i1 = Math.min(N, i0 + pusN), l = B.lyg[k]; sodAng.push([k, i0, i1, 'sodas']); (K.sodai ||= []).push({ aukstas: aukId[k], is: l.f(i0 + 4, 1.75), i: l.f(Math.min(i1, i0 + 10), 0.9), kr: l.f(Math.round((i0 + i1) / 2), 0), c: [x, y] }); lysve(K, l.f, i0, i1, Z[k], 0.75); for (let i = i0 + 3; i < i1 - 2; i += 5) { const q = l.f(i, 2.1); medis(K, q[0], q[1], Z[k], 2.9, 'medis-berzas', i % 3); } }
   const kr = p.karuna ? Math.min(6, p.aukstis * 1.3) : 1.1, kont = B.lyg.map((l) => l.kontura);
   const iej = [[0, Math.round(N / 4) - 3, Math.round(N / 4) + 3, 'iejimas']]; oda(K, p, kont, Z, { ang: [...sodAng, ...ang, ...iej], karuna: kr });
   iejimas(K, B.lyg[0].f(Math.round(N / 4), -0.1), p); let so = null;
@@ -94,6 +94,7 @@ export function dvyniai(K, p) {
   tiltai.forEach((w, e) => { // tiltas – uždara dėžinė santvara su stiklu, remiasi į bokštų perdangas
     const u = [c[w.j][0] - c[w.i][0], c[w.j][1] - c[w.i][1]], L = Math.hypot(...u), ux = u[0] / L, uy = u[1] / L, P = (s, v) => [ap(c[w.i][0] + ux * s - uy * v), ap(c[w.i][1] + uy * s + ux * v)], z = B[w.i].Z[w.k], h = p.aukstis, s0 = w.g[w.i] - 0.6, s1 = L - w.g[w.j] + 0.6, ilg = s1 - s0, kam = ap(Math.atan2(uy, ux) * 57.2958), C = P((s0 + s1) / 2, 0), n = Math.max(3, Math.round(ilg / h)), sv = santvara(ilg / 2, h, wT / 2 * 9.5 * 1.4), gyl = 2.6;
     K.deze('perdanga', kon, 'gelzbetonis-C35-balta', C[0], C[1], z - 0.3, ilg, wT, 0.28, { kampas: kam, meta: { tiltas: true, ilgis: ap(ilg) } }); K.deze('perdanga', kon, 'kompozitas-baltas', C[0], C[1], z + h - 0.34, ilg, wT, 0.26, { kampas: kam, meta: { tiltas: true } });
+    (K.tiltai ||= []).push({ aukstas: `${'ABC'[w.i]}${w.k + 1}`, is: P(s0 + 1.8, -0.9), i: P(s1, 0.6) });
     for (const v of [-1, 1]) K.siena('sviestuvas', 'iranga', 'sviesa-silta', P(s0 + 0.6, v * wT * 0.24), P(s1 - 0.6, v * wT * 0.24), z + h - 0.38, 0.14, 0.04); // šviesos linijos tilto lubose
     for (const v of [-1, 1]) { const e2 = v * (wT / 2 - 0.18);
       for (const zz of [z + 0.02, z + h - 0.36]) K.el('santvara', kon, 'plienas-baltas', { kelias: Array.from({ length: n + 1 }, (_, i) => [...P(s0 + i * ilg / n, e2), ap(zz)]), profilis: sv.profilis, meta: { tiltas: true, N: sv.N } });

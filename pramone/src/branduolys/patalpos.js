@@ -52,10 +52,19 @@ function ikiDezes(q, x, y, ux, uy) { // spindulio atstumas iki pasukto stačiaka
   for (const [p, v, r] of [[px, vx, q.w], [py, vy, q.h]]) { if (Math.abs(v) < 1e-9) { if (Math.abs(p) > r) return Infinity; continue; } const t1 = (-r - p) / v, t2 = (r - p) / v; a = Math.max(a, Math.min(t1, t2)); b = Math.min(b, Math.max(t1, t2)); }
   return a <= b ? a : Infinity;
 }
+/** Zonos kamera nurodyta ranka: pakeitus matmenis, ten gali atsidurti kolona – tada atsitraukiama iki 0,4 m nuo jos paviršiaus. */
+function salinNuoKolonu(m, a, is) {
+  let [x, y] = is; const G = 0.4;
+  for (const e of m.elementai) if (e.rusis === 'kolona' && e.pos && e.dydis) for (const [, [dx = 0, dy = 0, , kk = 0]] of kopijosAukste(m, e, a)) {
+    const t = (((e.kampas || 0) + kk) * Math.PI) / 180, q = { x: e.pos[0] + dx, y: e.pos[1] + dy, c: Math.cos(t), s: Math.sin(t) }; let [u, v] = lok(q, x, y); const w = e.dydis[0] / 2 + G, h = e.dydis[1] / 2 + G;
+    if (Math.abs(u) >= w || Math.abs(v) >= h) continue; if (w - Math.abs(u) < h - Math.abs(v)) u = (u < 0 ? -1 : 1) * w; else v = (v < 0 ? -1 : 1) * h; x = q.x + u * q.c - v * q.s; y = q.y + u * q.s + v * q.c;
+  }
+  return [x, y];
+}
 /** Kur atsistoti ir kur žiūrėti, kad patalpa matytųsi geriausiai: → { is: [x, y], i: [x, y], laisva } arba null.
  *  Zona gali turėti savo `kamera`. Kitaip iš durų ir pasienio vietų leidžiami spinduliai: vertinamas matomas gylis, matomi daiktai, laisvas priekis; prie durų – pirmenybė. */
 export function ziurosTaskas(m, a, z) {
-  if (z.kamera) return { ...z.kamera, laisva: Infinity, sava: true };
+  if (z.kamera) return { zemyn: plotas(z.kontura) <= 60 ? -0.15 : -0.06, ...z.kamera, is: salinNuoKolonu(m, a, z.kamera.is), laisva: Infinity, sava: true };
   // mažame kambaryje svarbiausia, kad į kadrą tilptų baldai (vidus/kamera.js); didelėje salėje – kad matytųsi toli ir neužstotų kolonos
   if (plotas(z.kontura) <= 60) { const q = vidausKamera(m, z); if (q) return { is: q.taskas, i: q.i, zemyn: q.zemyn, laisva: Math.hypot(q.i[0] - q.taskas[0], q.i[1] - q.taskas[1]) }; }
   const k = z.kontura, A = plotas(k), c0 = centras(k), D = daiktai(m, z, a), akys = 1.62, N = 72, kand = [], itr = A > 150 ? 1.2 : 0.7;
