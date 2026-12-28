@@ -25,7 +25,7 @@ Trukdo: **sustabdo** / **erzina** / **smulkmena**. Sesijos pagal `docs/KOMANDA.m
 | R1 | **Vaizde „Iš viršaus“ be stogo nėra baldų, virtuvės ir grindų apdailos.** Kambariai tušti ir pilki, nors 2D plane ir vaizde iš vidaus baldai yra. | Pradžia → Šablonai → Šeimos namas → palaukti 35 s → Vidus → Iš viršaus. Palaukti 40 s ir priartinti – baldų neatsiranda. Taip pat skirtuke Planas. Atkartota švarioje sesijoje. | sustabdo | P (`e-view`), tikrinti su I (`d-furn`) | [08](kadrai/e1228-naujokas/08-be-stogo-tuscia.jpg) |
 | R2 | **Rūsys šlaite iš viršaus nesuprantamas:** langų rėmai stovi atskirai nuo sienų, matosi ore kyšančios durys. | Šablonai → Rūsiai 1 → „Stačiakampis vienaaukštis su rūsiu, 2 miegamieji“ → Rūsys → Aplinka → Reljefas → Šlaitas → 4 → mygtukas „be stogo“. Lygiame sklype irgi neaišku: durys aukščiau sienų, laiptų nesimato. | sustabdo | P (3D), L (reljefas) | [19](kadrai/e1228-naujokas/19-rusys-pakibe-langai.jpg), [20](kadrai/e1228-naujokas/20-rusys-is-virsaus.jpg) |
 | R3 | **Dvi skirtingos kainos tame pačiame ekrane.** Viršuje 233 441 € ir 14,0 mėn., „Sąmatoje“ 233 101 € ir 13,9 mėn. | Šeimos namas (233 431 €) → Išorė → Stogas → Keturšlaitis (233 101 €) → Atšaukti (233 441 €, o ne 233 431 €) → Grąžinti (stogas vėl keturšlaitis, viršuje lieka 233 441 €) → Sąmata. | erzina (skaičius neteisingas – taisyti pirmiausia) | K (`live-price`, `price-summary`), P (atšaukimas) | [10](kadrai/e1228-naujokas/10-dvi-kainos.jpg) |
-| R4 | **Pakeitus stogą pasikeičia ir fasadas:** vietoj kreminio tinko visos sienos tampa medinėmis lentomis. Fasado skydelis toliau rodo „kreminis · 81 €/m²“. | Šeimos namas → Išorė → Stogas → Keturšlaitis. Atkartota du kartus. | erzina | X | [09](kadrai/e1228-naujokas/09-keturslaitis-fasadas.jpg) |
+| R4 | **Pakeitus stogą pasikeičia ir fasadas:** ilgoji priekinė siena ir kairysis galas vietoj kreminio tinko tampa medinėmis lentomis (dešinysis galas lieka kreminis). Fasado skydelis toliau rodo „kreminis · 81 €/m²“. | Šeimos namas → Išorė → Stogas → Keturšlaitis. Atkartota du kartus. | erzina | X | [09](kadrai/e1228-naujokas/09-keturslaitis-fasadas.jpg) |
 | R5 | Šlaito beveik nesimato: kamera prisikiša prie sienos, net esant 4 m skirtumui žemė atrodo lygi. Palei pamatą atsiranda įstrižos šviesios juostos, nesupratau, kas tai. | Rūsio šablonas → Aplinka → Reljefas → Šlaitas → 4. | erzina | L, P (kamera) | [17](kadrai/e1228-naujokas/17-slaitas.jpg) |
 | R6 | Rūsyje per sienas eina juodos įstrižos juostos, apačioje prasišviečia žalia žemė. | Kaip R5, tada Vidus → Rūsys. Atkartota du kartus, be šlaito juostų nėra. | erzina | L, P | [18](kadrai/e1228-naujokas/18-rusys-juostos.jpg) |
 | R7 | Virtuvės planuotojas paslėptas: paspaudus kambarį „Virtuvė su svetaine“ reikia slinkti 3–4 ekranus pro grindis, katalogą, matmenis, epoksidą, plyteles. | Šeimos namas → Vidus → Virtuvė su svetaine. | erzina | I, P | [04](kadrai/e1228-naujokas/04-virtuves-mygtukas.jpg) |
@@ -58,6 +58,18 @@ Trukdo: **sustabdo** / **erzina** / **smulkmena**. Sesijos pagal `docs/KOMANDA.m
 | R34 | 2D plane baseinas ir nauja terasa – stačiakampiai be pavadinimų; „0 %“ užlipa ant „Įvažiavimas“. | Po d užduoties – 2D planas. | smulkmena | L (`site2d`) | [26](kadrai/e1228-naujokas/26-planas-be-pavadinimu.jpg) |
 | R35 | Ta pati terasa: kataloge +1 625 €, objekto skydelyje „sąmatoje 1 540 €“. | Pažymėti terasą 2D plane. | smulkmena | K | [38](kadrai/e1228-naujokas/38-terasa-perkelta.jpg) |
 | R36 | Baseino aprašyme „aikštelė su gultais“, gultų nepamačiau. | Kiemas → baseinas → Žiūrėti 3D. | smulkmena | L, EKRANAS | – |
+
+## Pakartota po 07:33 UTC pataisymų (`naktis-cedreo` 3ffdd13e)
+
+Tikrinti tik R1–R4 ir R6; kiti radiniai naujoje versijoje nebandyti.
+
+| Nr. | Rezultatas |
+|---|---|
+| R1 baldai iš viršaus | **liko** |
+| R2 rūsys šlaite iš viršaus | **liko** |
+| R3 dvi kainos | **liko** (tie patys 233 441 € ir 233 101 €) |
+| R4 fasadas keičiasi su stogu | **liko** |
+| R6 rūsio sienos | **pataisyta iš dalies:** žalia žemė nebeprasišviečia, juodos juostos liko ([39](kadrai/e1228-naujokas/39-pakartota-rusys.jpg)) |
 
 ## Užduotys žingsnis po žingsnio
 
