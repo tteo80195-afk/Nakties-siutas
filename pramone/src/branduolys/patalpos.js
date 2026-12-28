@@ -105,6 +105,7 @@ function perVidury(m, asis) {
 }
 /** Kur pradėti pjūvį (0–1 pagal ašį): ten, kur perpjaunama daugiausia įdomių patalpų ir už pjūvio jos dar gilios, o ne išilgai sienos ar koridoriaus. */
 export function pjuvioVieta(m, asis) {
+  if (m.pjuvis?.[asis]) return m.pjuvis[asis]; // tipas pats žino geriausią vietą (angare – prieš orlaivių nosis)
   if (m.tipas !== 'daugiabutis' && m.tipas !== 'pirtis' && m.tipas !== 'hangaras') return perVidury(m, asis); // bokšte įdomiausia šerdis su liftais, parkinge – vidurys
   const i = asis === 'x' ? 0 : 1, D = m.aukstai.map((a) => dezute(a.kontura)), n = Math.min(...D.map((d) => (i ? d.y0 : d.x0))), x = Math.max(...D.map((d) => (i ? d.y1 : d.x1))); if (!(x > n)) return 0.5;
   const virs = m.aukstai.filter((a) => a.nr >= 0 && !a.stogas).sort((a, b) => a.z - b.z), kurie = new Set((virs.length ? [virs[0], virs[Math.min(1, virs.length - 1)], virs[virs.length >> 1]] : m.aukstai).map((a) => a.id)), P = [];
