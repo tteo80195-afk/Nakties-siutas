@@ -28,9 +28,9 @@ const REACH = (o) => {
     const all = p.rooms.filter((r) => r.pts.length >= 3);
     const bb = G.bbox(all.filter((r) => !N.isOutdoor(r)).flatMap((r) => r.pts));
     const X0 = bb.x0 - 300, X1 = bb.x1 + 300, Y0 = bb.y0 - 300, Y1 = bb.y1 + 300, S = 15;
-    const key = (x, y, l) => Math.round(x / S) + ',' + Math.round(y / S) + ',' + l;
+    const key = (x, y, l, h) => Math.round(x / S) + ',' + Math.round(y / S) + ',' + l + ',' + Math.round(h); // su aukščiu (m): sukrauti laiptai tame pačiame langelyje – kitos vietos
     const seen = new Set(), Q = [];
-    for (const q of starts) { const f = v._floorAt(q[0], q[1], 0); Q.push([q[0], q[1], 0, f.y]); seen.add(key(q[0], q[1], 0)); }
+    for (const q of starts) { const f = v._floorAt(q[0], q[1], 0); Q.push([q[0], q[1], 0, f.y]); seen.add(key(q[0], q[1], 0, f.y)); }
     const D = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7071, 0.7071], [0.7071, -0.7071], [-0.7071, 0.7071], [-0.7071, -0.7071]];
     for (let qi = 0; qi < Q.length && qi < 400000; qi++) {
       const [x, y, l, fy] = Q[qi];
@@ -41,7 +41,7 @@ const REACH = (o) => {
         if (Math.hypot(c[0] - x, c[1] - y) < 3) continue;
         const f = v._floorAt(c[0], c[1], l, fy); // ref = dabartinis aukštis, kaip _walkTry
         if (f.y - fy >= 0.6) continue;
-        const k = key(c[0], c[1], f.level);
+        const k = key(c[0], c[1], f.level, f.y);
         if (seen.has(k)) continue;
         seen.add(k); Q.push([c[0], c[1], f.level, f.y]);
       }
