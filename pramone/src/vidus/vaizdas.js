@@ -19,8 +19,8 @@ export const med = (B) => (id, spalva, siurkstumas = 0.7, metalas = 0, kt = {}) 
 
 export default (B) => {
   const m = med(B), r = registras(B);
-  m('v-azuolas', '#c9a67a', 0.6, 0, { rastas: 'medis' }); m('v-riesutas', '#7a5a42', 0.55, 0, { rastas: 'medis' }); m('v-fanera', '#d3bd97', 0.7, 0, { rastas: 'medis' });
-  m('v-balta', '#f1efea', 0.55); m('v-antracitas', '#3c4044', 0.6); m('v-juoda', '#212427', 0.55); m('v-metalas', '#a9b0b5', 0.4, 0.75); m('v-chromas', '#d5d9db', 0.16, 1); m('v-melyna', '#2f5f86', 0.5, 0.1); m('v-filtras', '#dfe6e6', 0.5);
+  m('v-azuolas', '#bda98d', 0.6, 0, { rastas: 'medis' }); m('v-riesutas', '#6b574a', 0.55, 0, { rastas: 'medis' }); m('v-fanera', '#c7baa1', 0.7, 0, { rastas: 'medis' });
+  m('v-balta', '#e9e9e7', 0.55); m('v-antracitas', '#3c4044', 0.6); m('v-juoda', '#212427', 0.55); m('v-metalas', '#a9b0b5', 0.4, 0.75); m('v-chromas', '#d5d9db', 0.16, 1); m('v-melyna', '#2f5f86', 0.5, 0.1); m('v-filtras', '#dfe6e6', 0.5);
   m('v-audinys-pilkas', '#8b9196', 0.95); m('v-audinys-melsvas', '#5f7f92', 0.95); m('v-audinys-smelis', '#c7b699', 0.95); m('v-audinys-zalias', '#6d7d62', 0.95); m('v-audinys-tamsus', '#44484d', 0.95); m('v-patalas', '#f3f1ec', 0.95);
   m('v-porcelianas', '#f7f7f4', 0.14, 0, { clearcoat: 0.6 }); m('v-veidrodis', '#dfe7ea', 0.04, 1); m('v-kabinu-plokste', '#d9d6cd', 0.5); m('v-ekranas', '#0d1a22', 0.25, 0, { rastas: 'ekranas', sviecia: { spalva: '#8fd8ff', stipris: 1 } }); m('v-tv-ekranas', '#101214', 0.12);
   m('v-lapai', '#5c7f45', 0.85, 0, { side: 2 }); m('v-lapai2', '#7c9a55', 0.85, 0, { side: 2 }); m('v-vazonas', '#d8d4cb', 0.8); m('v-augalas', '#5c7f45', 0.85, 0, { side: 2 }); m('v-knygos', '#a58b74', 0.9); m('v-zarija', '#ff8a3c', 0.6, 0, { sviecia: { spalva: '#ff7a2a', stipris: 3, diena: 1.4 } }); m('v-lempa', '#fff3da', 0.5, 0, { sviecia: { spalva: '#ffdca6', stipris: 2.6, diena: 0.6 } });
