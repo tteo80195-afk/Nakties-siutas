@@ -85,3 +85,5 @@ Vieninteliai naujame kode krentantys ir `3c80` nekritę žingsniai – „Naujas
 | 39-dvaras-mansarda | 91.6 | 91.2 | 20 | 1 |
 | 43-du-barnhouse | 99.2 | 99.1 | 1 | 1 |
 | 44-vila-bokstelis | 92.2 | 92.0 | 21 | 1 |
+
+**Pataisymas 20:27 UTC:** 43 namas, paleistas vienas ant `8bb7ba5c` (neapkrauta mašina) – 119 / 0 / 100,0 %; jo vienintelis blogas paspaudimas buvo 8 s laiko viršijimas. Vadinasi, žemiau lieka **25 namai, reikia 26 paspaudimų** (24 po 1, 33 namui 2). Kiti namai atskirai nepakartoti.
