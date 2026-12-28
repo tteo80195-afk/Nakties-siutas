@@ -26,3 +26,28 @@ Kiti „Patikros“ įspėjimai, kurie nėra > 100 %, bet naujoką gąsdina:
 - visi dangoraižiai, išskyrus `butu-bokstas`, – „liftų per mažai“ (BOKSTAI + STATYB);
 - `plaukimo-baseinas` – kelias 51,15 m (riba 15 m), laiptai 1,2 m vietoj 1,78 m; `termos` – 57,49 m (riba 15 m) (PIRTYS);
 - `taskinis-16` – 72 poliai vietoj ~74; reikia N1 laiptinės (BOKSTAI).
+
+## B. Telefonas 390×844 (lietimais), `kurimas` 55a3b57
+
+Po vieną užduotį kiekvienam tipui. Visur veikė: puslapis į šoną nevažiuoja, tekstas ≥ 13 px (pradiniame redaktoriaus ekrane), 3D sukasi pirštu, planas didinamas dviem pirštais.
+
+| Tipas | Užduotis | Pavyko? |
+|---|---|---|
+| Dangoraižis | 40 aukštų ir kaina | taip (209 290 786 €); bokšto viršus už kadro |
+| Daugiabutis | apžiūrėti butą iš vidaus, „Patikra“ | iš dalies: vaizdą užstoja mygtukai |
+| Parkingas | vietos, kaina, PDF | PDF atsisiuntė (13 lapų su Statybininkams); vietų skaičiaus „Santraukoje“ nėra |
+| Hangaras | ilgis 150 m, planas, vidus | taip; planas iš pradžių labai smulkus |
+| Pirtis | pridėti garinę, pamatyti kainą ir vidų | taip (900 820 €); baseiną uždengia mygtukai |
+| Futuristinis | pasukti 3D, atriumas, „Patikra“ | taip; 3 įspėjimai (131 %, 117 %, 107 %) |
+
+### Kas kliūva (svarbiausia viršuje)
+
+1. **„Viduje“ patalpos pasirinkimas išlenda už ekrano** (prasideda x=228, plotis 230 px iš 390): matau „Priėmimas ir i…“. BRANDUOLYS
+2. **Vaizdo beveik nelieka:** rodyklės, aukšto juosta ir vaizdų juosta užima apatinę 3D pusę; pirtyje nesimato baseino. BRANDUOLYS
+3. Toje juostoje aukšto „−“ ir „+“ tik ~20 px pločio – pirštu sunku pataikyti. BRANDUOLYS
+   ![vidus telefone](7-telefonas-viduje.jpg)
+4. **Kainos nematyti**, kol nepaspaudi „Santraukos“. Skirtukų eilė nukirsta ties „Kaina“, o „Dokumentai“ ir „Patikra“ visai už krašto – niekas nerodo, kad eilę reikia braukti. BRANDUOLYS
+5. Priartinus planą patalpos užrašas padidėja kartu ir uždengia brėžinį; hangaro planas iš pradžių užima ~1/6 ploto. BRANDUOLYS
+   ![planas telefone](8-telefonas-kita.jpg)
+6. Aukštų sąraše pirmas punktas „Rūsys – rusys“ (kodas be lietuviškų raidžių). BOKSTAI
+7. Ženklas ⛶ atrodo kaip „visas ekranas“, o iš tikrųjų tik kadruoja pastatą. BRANDUOLYS
