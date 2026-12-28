@@ -10,7 +10,7 @@ export const isUtil = {
 const eil = (r) => h('table', { class: 'lent eil' }, h('tbody', {}, r.filter(Boolean).map(([a, b]) => h('tr', {}, h('td', {}, a), h('td', {}, b)))));
 
 export function santrauka(el, k) {
-  const { D, modelis: m, formatas: F } = k, P = D.plotai, virs = m.aukstai.filter((a) => a.nr >= 0 && !a.stogas), po = m.aukstai.filter((a) => a.nr < 0), H = Math.max(...m.aukstai.map((a) => a.z + a.h));
+  const { D, modelis: m, formatas: F } = k, P = D.plotai, lyg = (q) => [...new Set(q.map((a) => a.nr))], virs = lyg(m.aukstai.filter((a) => a.nr >= 0 && !a.stogas)), po = lyg(m.aukstai.filter((a) => a.nr < 0)), H = Math.max(...m.aukstai.map((a) => a.z + a.h));
   const visi = k.visi || [];
   if (visi.length > 1) { const ks = visi.every((x) => x.D.kaina) ? visi.reduce((q, x) => q + Math.round(x.D.kaina.suma / 1000) * 1000, 0) : null; el.append(h('h3', {}, `Visas projektas (${visi.length} pastatai)`), eil([...visi.map((x) => [x.pav, x.D.kaina ? F.eurT(x.D.kaina.suma) : F.m2(x.D.plotai.bendras)]), ['Bendras plotas', F.m2(visi.reduce((q, x) => q + x.D.plotai.bendras, 0))], ks != null && ['Iš viso su PVM', F.eurT(ks)]]), h('h3', {}, `Pasirinktas: ${k.pastatas.pav}`)); }
   if (D.kaina) el.append(h('h3', {}, 'Statybos kaina su PVM'), h('div', { class: 'did' }, F.eurT(D.kaina.suma)), h('div', { style: 'color:var(--tek2)' }, [D.kaina.uzM2 && `${F.eur(D.kaina.uzM2)}/m² su PVM`, D.trukme?.men && `statyba apie ${sk(D.trukme.men)} mėn.`].filter(Boolean).join(' · ')));

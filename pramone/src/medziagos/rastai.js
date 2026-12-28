@@ -13,9 +13,9 @@ float tarpas(float x, float zingsnis, float plotis){ float fw=max(fwidth(x),1e-5
 vec3 dangus(vec3 d, float vak, bool sod){
   float y=max(d.y,0.);
   vec3 dien=mix(vec3(.70,.80,.89),vec3(.16,.35,.68),pow(y,.52));
-  vec3 vakr=mix(vec3(.95,.46,.22),vec3(.30,.24,.40),smoothstep(0.,.22,y)); vakr=mix(vakr,vec3(.035,.06,.15),smoothstep(.12,.75,y))*.62;
+  vec3 vakr=mix(vec3(1.02,.50,.25),vec3(.56,.36,.42),smoothstep(0.,.13,y)); vakr=mix(vakr,vec3(.17,.23,.45),smoothstep(.07,.36,y)); vakr=mix(vakr,vec3(.035,.07,.19),smoothstep(.28,.9,y))*.62; // mėlynoji valanda: persikinis horizontas, mėlynas viršus
   vec2 q=d.xz/(d.y+.18); float db=smoothstep(.50,.80,fbm(q*1.25+3.7)+.16*nB(q*5.))*smoothstep(.02,.2,d.y);
-  dien=mix(dien,vec3(.95,.96,.97),db*.78); vakr=mix(vakr,vec3(.42,.25,.27),db*.45*(1.-y));
+  dien=mix(dien,vec3(.95,.96,.97),db*.78); vakr=mix(vakr,vec3(.46,.25,.26),db*.38*(1.-smoothstep(.05,.6,y)));
   vec3 c=mix(dien,vakr,vak);
   if(sod){ // miesto ir žemės atspindys
     float az=atan(d.z,d.x)*9.; float a=floor(az); float ht=.05+.17*hA(a+3.)*hA(a*1.7+9.);

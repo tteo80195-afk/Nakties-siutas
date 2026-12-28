@@ -20,7 +20,7 @@ export const REZIMAI = [
 ];
 const DANGUS = {
   diena: { virsus: '#6fa3d2', vid: '#bcd5e6', horiz: '#f1f3ef', zeme: '#c9c6b8', saule: '#fff0d8', sStipris: 3.4, sKrypt: [-0.62, 0.68, 0.5], eksp: 1.0, aplink: 0.95, migla: '#e4ebeb', miglaT: [0.843, 0.901, 0.901] },
-  vakaras: { virsus: '#22365a', vid: '#6a7ca3', horiz: '#e3b79c', zeme: '#4a4d57', saule: '#ffc49a', sStipris: 0.7, sKrypt: [-0.85, 0.26, 0.45], eksp: 1.25, aplink: 0.8, migla: '#8a6a62', miglaT: [0.235, 0.147, 0.13] },
+  vakaras: { virsus: '#22365a', vid: '#6a7ca3', horiz: '#e3b79c', zeme: '#4a4d57', saule: '#ffc49a', sStipris: 0.7, sKrypt: [-0.85, 0.26, 0.45], eksp: 1.25, aplink: 0.8, migla: '#8d7480', miglaT: [0.27, 0.175, 0.2] },
 };
 
 const TOLI = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e5);

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isdestyk, RUSYS, viduj, atstumas, modelioKliutys, duobes } from './isdestymas.js';
 import hangaras from '../tipai/hangaras/index.js';
+import ateitis from '../tipai/ateitis/index.js';
 import pirtis from '../tipai/pirtis/index.js';
 
 const PAST = [[[0, 0], [30, 0], [30, 20], [0, 20]], [[0, 0], [120, 0], [120, 70], [0, 70]], Array.from({ length: 48 }, (_, i) => [55 * Math.cos(i * 0.1309), 55 * Math.sin(i * 0.1309)])];
@@ -28,4 +29,19 @@ test('sklypo plokštėse yra anga kiekvienam baseinui po pastatu, angos nesikert
     for (const d of m.sklypas.duobes) { const c = [(d[0][0] + d[2][0]) / 2, (d[0][1] + d[2][1]) / 2]; if (!viduj(c, k)) continue; n++; assert.ok(a.some((q) => viduj(c, q)), `${s.id}: baseinas uždengtas`); }
     a.forEach((q, i) => a.slice(i + 1).forEach((u) => { for (const p of q) assert.ok(!viduj(p, u), s.id); for (const p of u) assert.ok(!viduj(p, q), s.id); })); }
   assert.ok(n >= 5, `patikrinta baseinų ${n}`);
+});
+
+test('vejos salos: aikštė ne vien plytelės, bet jos nelenda ant pastato, kiemo dangų ir viena ant kitos', () => {
+  for (const T of [ateitis, hangaras, pirtis]) for (const s of T.sablonai) { const m = T.sukurk(s.param), kl = modelioKliutys(m), k = m.aukstai.find((a) => a.nr >= 0).kontura, D = isdestyk('miestas', m.sklypas, k, 1, kl); if (T === ateitis) assert.ok(D.vejos.length >= 6, `${s.id}: vejų ${D.vejos.length}`);
+    D.vejos.forEach((v, i) => { for (const p of [[v[0], v[1]], [v[2], v[1]], [v[2], v[3]], [v[0], v[3]], [(v[0] + v[2]) / 2, (v[1] + v[3]) / 2]]) assert.ok(!viduj(p, k) && !kl.some((u) => viduj(p, u)), `${s.id}: veja ant ${p}`); D.vejos.slice(i + 1).forEach((u) => assert.ok(v[0] >= u[2] || u[0] >= v[2] || v[1] >= u[3] || u[1] >= v[3], s.id)); for (const q of D.suolai) assert.ok(!(q.x > v[0] && q.x < v[2] && q.y > v[1] && q.y < v[3]), `${s.id}: suolas vejoje`); }); }
+});
+
+test('sklypo danga matoma: iš viršaus sklype – jo danga, veja ar takas, o ne šaligatvio trinkelės', async () => {
+  const T = await import('three'), { default: init } = await import('./vaizdas.js'), reg = {}; init({ T, THREE: T, registruokAplinka: (id, a) => { reg[id] = a; }, registruokModeli() {} });
+  const medz = new Map(), M = (id) => { if (!medz.has(id)) medz.set(id, Object.assign(new T.MeshBasicMaterial({ side: T.DoubleSide }), { name: id })); return medz.get(id); }, m = ateitis.sukurk(ateitis.sablonai[0].param), k = m.aukstai[0].kontura, sk = m.sklypas.kontura;
+  for (const [id, laukiama] of [['parkas', 'zole'], ['miestas', 'plokstes-lauko']]) {
+    const g = reg[id].sukurk(m.sklypas, { kontura: k, laikas: 'diena' }, M); g.updateMatrixWorld(true); const rasta = {}, tik = []; g.traverse((o) => { if (o.isMesh && ['trinkeles', 'zole', 'plokstes-lauko', 'bortas'].includes(o.material?.name)) { o.computeBoundingSphere?.(); tik.push(o); } });
+    for (let i = 1; i < 12; i++) for (let j = 1; j < 9; j++) { const x = sk[0][0] + (sk[2][0] - sk[0][0]) * i / 12, y = sk[0][1] + (sk[2][1] - sk[0][1]) * j / 9; if (viduj([x, y], k)) continue; const h = new T.Raycaster(new T.Vector3(x, 60, y), new T.Vector3(0, -1, 0)).intersectObjects(tik, false)[0]; const n = h?.object.material.name; rasta[n] = (rasta[n] || 0) + 1; }
+    assert.ok(!rasta.trinkeles && rasta[laukiama] > 5 && rasta.zole > 5, `${id}: ${JSON.stringify(rasta)}`);
+  }
 });
