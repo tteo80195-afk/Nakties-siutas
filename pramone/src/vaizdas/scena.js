@@ -7,7 +7,7 @@ import { ismesk, elementasPagalPataikyma } from './surinktuvas.js';
 import { aplinkaPagal } from './registrai.js';
 import { sukurkSklypa } from './sklypas.js';
 import { aukstoRaktas } from '../branduolys/modelis.js';
-import { centras, sukimas } from '../branduolys/geom.js';
+import { centras, plotas, sukimas } from '../branduolys/geom.js';
 
 export const REZIMAI = [
   { id: 'is-lauko', pav: 'Iš lauko' }, { id: 'is-virsaus', pav: 'Iš viršaus' }, { id: 'pjuvis', pav: 'Pjūvis' },
@@ -168,7 +168,8 @@ export class Vaizdas {
     this.piesk();
   }
   vidausTaskas(p) {
-    const a = this.akt, m = a.modelis; let f = aukstoRaktas(m, p.aukstas) || m.aukstai.find((q) => q.nr >= 0) || m.aukstai[0], z = m.zonos.find((q) => q.id === p.zona) || m.zonos.filter((q) => aukstoRaktas(m, q.aukstas) === f && !q.lauke).sort((u, w) => (/vestib|atrium|holas/.test(w.paskirtis) - /vestib|atrium|holas/.test(u.paskirtis)) || w.kontura.length - u.kontura.length)[0];
+    const svoris = (z) => plotas(z.kontura) * (/vestib|atrium|holas|registrat|poils|basein/i.test(z.paskirtis) ? 6 : /techn|wc|tualet|laiptin|lift|sandel|šacht/i.test(z.paskirtis) ? 0.1 : 1);
+    const a = this.akt, m = a.modelis; let f = aukstoRaktas(m, p.aukstas) || m.aukstai.find((q) => q.nr >= 0) || m.aukstai[0], z = m.zonos.find((q) => q.id === p.zona) || m.zonos.filter((q) => aukstoRaktas(m, q.aukstas) === f && !q.lauke).sort((u, w) => svoris(w) - svoris(u))[0]; this.zonaId = z?.id || null;
     if (z) f = aukstoRaktas(m, z.aukstas) || f;
     const c = p.taskas || (z ? centras(z.kontura) : centras(f.kontura)), k = z?.kontura || f.kontura; let g = null, gi = 0;
     for (const w of k) { const L = Math.hypot(w[0] - c[0], w[1] - c[1]); if (L > gi) { gi = L; g = w; } }

@@ -3,7 +3,10 @@ export const rnd = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2
 
 export class Rinkinys {
   constructor() { this.p = []; this.n = []; this.uv = []; this.c = []; }
-  tri(a, b, c, na, nb, nc, sp) { this.p.push(...a, ...b, ...c); this.n.push(...na, ...nb, ...nc); this.uv.push(0, 0, 1, 0, 0.5, 1); if (sp) this.c.push(...sp, ...sp, ...sp); }
+  tri(a, b, c, na, nb, nc, sp) {
+    // apsukimas pagal normalę – kad vienpusė medžiaga niekada nerodytų „vidaus“
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], m = [na[0] + nb[0] + nc[0], na[1] + nb[1] + nc[1], na[2] + nb[2] + nc[2]];
+    if ((u[1] * v[2] - u[2] * v[1]) * m[0] + (u[2] * v[0] - u[0] * v[2]) * m[1] + (u[0] * v[1] - u[1] * v[0]) * m[2] < 0) { [b, c] = [c, b]; [nb, nc] = [nc, nb]; } this.p.push(...a, ...b, ...c); this.n.push(...na, ...nb, ...nc); this.uv.push(0, 0, 1, 0, 0.5, 1); if (sp) this.c.push(...sp, ...sp, ...sp); }
   geometrija(THREE) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     if (this.c.length) g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); return g;

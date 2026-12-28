@@ -24,7 +24,7 @@ export function fasadoTipas(f) {
 }
 
 export function apimtys(m) {
-  const auk = [...(m.aukstai || [])].sort((a, b) => a.nr - b.nr || a.z - b.z), pagalId = new Map();
+  const auk = (m.aukstai || []).filter((a) => !a.stogas).sort((a, b) => a.nr - b.nr || a.z - b.z), pagalId = new Map();
   let bendras = 0, pozeminis = 0, turis = 0, virsZemes = 0, H = 0, sienosPozem = 0;
   const A = auk.map((a) => {
     const S = plotasSuSkylem(a.kontura || [], a.skyles), P = perimetras(a.kontura || []), o = { a, id: a.id, nr: a.nr, z: a.z, h: a.h, S, Sb: plotas(a.kontura || []), P, zonos: [], pozeminis: a.nr < 0 };
@@ -33,6 +33,7 @@ export function apimtys(m) {
   });
   const zKat = {}; let zonuPlotas = 0;
   const zonos = (m.zonos || []).map((z) => {
+    if (z.lauke && kategorija(z.paskirtis) !== 'parkingas') z = { ...z, paskirtis: 'balkonas' };
     const k = kategorija(z.paskirtis, z.slapia), S = plotasSuSkylem(z.kontura || [], z.skyles), au = pagalId.get(z.aukstas), P = perimetras(z.kontura || []);
     const r = { z, id: z.id, pav: z.pav || KATEGORIJOS[k].pav, k, S, P, h: au ? au.h : 3, au }; if (au) au.zonos.push(r);
     if (k !== 'tuscia') { const q = zKat[k] || (zKat[k] = { S: 0, P: 0, n: 0, sienos: 0, is: [] }); q.S += S; q.P += P; q.n++; q.sienos += P * Math.max(0, r.h - 0.4); q.is.push(z.id); if (!KATEGORIJOS[k].laukas) zonuPlotas += S; }
