@@ -18,6 +18,7 @@ async function run() {
   await pg.goto(origin + '/'); await pg.waitForFunction(() => window.N && N.App && N.TEMPLATES && N.Statyb && N.Statyb.eiga && N.Statyb.orderList && N.Schedule, null, { timeout: 60000 });
   await pg.evaluate(() => { N.UIStart.setVersion('builder', true); N.App.newFromTemplate('seimos-100'); }); await pg.waitForTimeout(2500);
   const snap = () => pg.evaluate(() => { const c = JSON.parse(JSON.stringify(N.App.p)); delete c.updated; return JSON.stringify(c); });
+  await pg.evaluate(() => { if (N.App.simOpts) N.App.simOpts(); }); // e1228: numatytąjį p.schedule įrašo KAINŲ simui.js (simOpts) vos parodžius kainos skydelį – įrašoma prieš momentinę kopiją, kad testas matuotų tik STATYB modulius
   const p0 = await snap(), est0 = await pg.evaluate(() => N.estimate(N.App.p, { extras: false }).total);
 
   /* ---------- 1) planas: tas pats grafikas, kaina, medžiagos ---------- */

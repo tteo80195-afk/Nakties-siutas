@@ -517,5 +517,5 @@
     },
   });
 
-  window.addEventListener('DOMContentLoaded', () => { try { UI.init(); } catch (e) { console.error('Panoramos UI', e); } });
+  window.addEventListener('nk-v3', () => { try { UI.init(); } catch (e) { console.error('Panoramos UI', e); } }, { once: true }); // app.js initView3D
 })();

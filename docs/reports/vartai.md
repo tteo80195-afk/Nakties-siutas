@@ -1,11 +1,11 @@
 # Vartai (KOKYBĖ) – greitas BAIGTA
 
-naktis-cedreo **5a3ffe52** (bazė šakoje 5a3ffe5) · 2026-12-24 13:26 UTC · 26 min · imtis: greita
+naktis-cedreo **24e88357** (bazė šakoje a0da0f0) · 2026-12-24 17:20 UTC · 24 min · imtis: greita
 
-Pakartota viena (kritimas lygiagrečiai): kokybe-golden.
+Pakartota viena (kritimas lygiagrečiai): kritika-kopija-apstatyta, kokybe-kritika31.
 
 **PARAUDO (buvo žalia) – → P: NESKELBTI:**
-- g auksiniai vaizdai – PABLOGĖJO (naujas kritimas): dviaukstis-180-virsus: skiriasi 7.08 % taškų (≤ 4 %), vidutiniškai 6.95 (≤ 6) · klasika-mansarda-virsus: skiriasi 6.62 % taškų (≤ 4 %), vidutiniškai 11.63 (≤ 6) · klasika-mansarda-pietryciai: skiriasi 6.95 % taškų (≤ 4 %), vidutiniškai 11.39 (≤ 6) · 
+- KAP kritikas: Aruodo kopija apstatoma (kiekvienas kambarys veikia) – PABLOGĖJO (naujas kritimas): 37-kabantis-kubas: visi 19 kambariai naudojami · 40-perstumti-kubai: visi 14 kambariai naudojami · 44-vila-bokstelis: visi 20 kambariai naudojami
 
 | BAIGTA | Kriterijus | Būsena | Kas krenta |
 |---|---|---|---|
@@ -21,14 +21,14 @@ Pakartota viena (kritimas lygiagrečiai): kokybe-golden.
 | 7a | Greitas namas | ✅ |  |
 | 8 | siena už sklypo | ✅ |  |
 | 9 | laiptai | ❌ | (4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (5/6 taškų) |
-| 10 | z-fighting | ❌ | (g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (79395 trikampių) |
+| 10 | z-fighting | ❌ | (g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (79355 trikampių) |
 | 10a | kolonos ant baldų / durų | ❌ | (1) kolonos nestovi ant baldų / per stalą: 14 iš 136 · (2) kolonos ne durų angoje: 14 iš 136 |
 | 10b | kolonos laiptuose | ✅ |  |
 | 12 | telefonas | ✅ |  |
 | 16 | variantai programoje | ✅ |  |
 | 17 | ėjimas: animacija, inercija, pėdos | ✅ |  |
 | 18 | kamera | ❌ | (K3) kameros šuolių > 50 cm per kadrą: 1 / 3891 |
-| 19 | E durys | ❌ | (D1) E atidaro tas duris, į kurias žiūrima: 10/25 |
+| 19 | E durys | ❌ | (D1) E atidaro tas duris, į kurias žiūrima: 11/25 |
 | 20 | garsas | ✅ |  |
 | 21 | grafika vidus | ✅ |  |
 | 22 | namas matomas 3D iš viršaus ir lauke | ✅ |  |
@@ -52,14 +52,14 @@ Pakartota viena (kritimas lygiagrečiai): kokybe-golden.
 | KV | kritikas: virtuvės spintelės neuždengia lango | ❌ | (V) virtuvės viršutinės spintelės / gartraukis neuždengia lango: uždengia 26 (šablonų su spintelėmis 254) |
 | KS | kritikas: niekas nekyšo virš stogo | ❌ | (S) niekas nekyšo virš stogo (fasado / sienų / angų tinklai, be kaminų, alsuoklių, PV): kyšo 2 (šablonų 12) |
 | KL | kritikas: siena lygi (be SSAO juostų) | ✅ |  |
-| KA | kritikas 2: langai ir lauko durys matomi 3D (iš lauko, vidaus, ne virš stogo) | ✅ |  |
+| KA | kritikas 2: langai ir lauko durys matomi 3D (iš lauko, vidaus, ne virš stogo) | ➖ | testas dar nesulietas į šaką |
 | KP | kritikas 2: kiekviena siena – savo kambario apdaila (pastogė) | ✅ |  |
-| KD | kritikas 2: lietvamzdžiai neina per angas | ❌ | lietvamzdžiai neina per angas (282 namų) |
+| KD | kritikas 2: lietvamzdžiai neina per angas | ➖ | testas dar nesulietas į šaką |
 | KVP | kritikas: virtuvė pilna (kaitlentė, kriauklė, rozetės ne ant angų) | ❌ | rozetės ir jungikliai ne lango / durų angoje (14721) |
 | KAP | kritikas: Aruodo kopija apstatoma (kiekvienas kambarys veikia) | ❌ | 02-L-istriza: visi 10 kambariai naudojami · 04-antra-sviesa: visi 15 kambariai naudojami · 07-sublokuotas: visi 11 kambariai naudojami · 11-T-erkeris-balkonas: visi 12 kambariai naudojami · 13-bokstelis-apvali: visi 11 kambariai naudojami · 15-barnhouse-antresole: visi 6 kambariai naudojami · 16-mie |
 | SV | statybininkas: Paprasta ↔ Statybininkams | ✅ |  |
 | S1-7 | statybininko bruožai 1–7 | ❌ | S1 konstrukcijų sluoksniai ir U vertės, 3D pjūvis: iš dalies · S6 STR normos su formulėmis: iš dalies · S7 dokumentai su konstrukcijų ir inžinerijos lapais: iš dalies |
 | k31 | kritika 31: 0 m², ant kito, aukšto trynimas, trikampis | ✅ |  |
-| g | auksiniai vaizdai | ❌ | dviaukstis-180-virsus: skiriasi 7.08 % taškų (≤ 4 %), vidutiniškai 6.95 (≤ 6) · dviaukstis-180-pietryciai: skiriasi 5.79 % taškų (≤ 4 %), vidutiniškai 8.09 (≤ 6) · dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje) |
+| g | auksiniai vaizdai | ❌ | dviaukstis-180-virsus: skiriasi 7.14 % taškų (≤ 4 %), vidutiniškai 6.54 (≤ 6) · dviaukstis-180-pietryciai: skiriasi 5.52 % taškų (≤ 4 %), vidutiniškai 7.07 (≤ 6) · dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje) |
 
-Testai: pasiekiamumas OK (66 s), sablonai KRENTA (79 s), kliutys OK (38 s), vaikscioti KRENTA (214 s), fuzz KRENTA (200 s), ribos OK (124 s), kolonos KRENTA (215 s), kritika31 OK (47 s), sprintas KRENTA (363 s), telefonas OK (56 s), namas-matomas OK (97 s), katalogas-dialogas OK (85 s), sablonu-galerija KRENTA (5 s), variantai OK (155 s), statybininkas KRENTA (34 s), garazas OK (65 s), aruodas OK (68 s), architektura OK (100 s), pilnumas KRENTA (107 s), baseinas-epoksidas OK (145 s), kritika-k1 KRENTA (60 s), kritika-plikas-muras OK (50 s), kritika-langai-matomi OK (51 s), kritika-k2 OK (159 s), kritika-lietvamzdziai KRENTA (6 s), orai-eiga OK (306 s), kritika-apdaila-kambario OK (40 s), kritika-kopija-apstatyta KRENTA (43 s), kritika-virtuve-pilna KRENTA (150 s), golden (pakartota) KRENTA (307 s).
+Testai: pasiekiamumas OK (72 s), sablonai KRENTA (88 s), kliutys OK (43 s), vaikscioti KRENTA (216 s), fuzz KRENTA (220 s), ribos OK (140 s), kolonos KRENTA (240 s), kritika31 (pakartota) OK (40 s), telefonas OK (56 s), sprintas KRENTA (408 s), variantai OK (157 s), sablonu-galerija KRENTA (6 s), katalogas-dialogas OK (90 s), namas-matomas OK (102 s), statybininkas KRENTA (40 s), garazas OK (71 s), architektura OK (105 s), aruodas OK (78 s), baseinas-epoksidas OK (146 s), pilnumas KRENTA (134 s), kritika-k1 KRENTA (60 s), kritika-plikas-muras OK (56 s), kritika-apdaila-kambario OK (48 s), kritika-k2 OK (173 s), orai-eiga OK (324 s), kritika-kopija-apstatyta (pakartota) KRENTA (51 s), kritika-virtuve-pilna KRENTA (169 s), golden KRENTA (274 s).

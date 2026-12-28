@@ -222,6 +222,15 @@
     return b;
   };
 
+  /** Kiek tiesiai žiūrima į tašką plane (cm): kampo kosinusas (1 – tiesiai). */
+  P._ejAim = function (q) { const w = this.walk, dx = q[0] - w.x, dy = q[1] - w.y; return (dx * Math.cos(w.yaw) + dy * Math.sin(w.yaw)) / (Math.hypot(dx, dy) || 1); };
+  /** Tiesiausiai žiūrimos durys, kurias pasiekia E (varčios vidurys ≤ 220 cm, kaip doorToggle). */
+  P._ejDoorAim = function () {
+    const w = this.walk; let b = -1;
+    for (const d of (this.ctx && this.ctx._doors) || []) { if (Math.abs(d.p.y - w.fy) > 1.5) continue; const m = this._doorMid(d); if (Math.hypot(m[0] - w.x, m[1] - w.y) < 220) b = Math.max(b, this._ejAim(m)); }
+    return b;
+  };
+
   /* ---------- Veiksmai ---------- */
   /** Dabartinė sąveika (užuominai ir E): sėdint / atsirėmus – „atsistoti“. */
   P._ejCurrent = function () {
@@ -229,7 +238,7 @@
     if (a) return { kind: 'stand', text: a.kind === 'sit' ? (a.swing ? 'nulipti nuo sūpynių' : a.hammock ? 'išlipti iš hamako' : a.car ? 'išlipti iš automobilio' : a.bed ? 'atsikelti iš lovos' : a.lie ? 'atsikelti' : a.tub ? 'išlipti iš kubilo' : 'atsistoti') : 'atsitraukti nuo turėklo' };
     const c = this._ejCand;
     if (!c) return null;
-    if (c.kind === 'lamp' && c.sw && c.d < 70) return c; // žiūrima į jungiklį (ir prie durų) – jungiklis
+    if (c.kind === 'lamp' && c.sw && c.d < 70 && this._ejAim([c.sw.x, c.sw.y]) >= this._ejDoorAim()) return c; // žiūrima į jungiklį labiau nei į duris šalia jo – jungiklis (BAIGTA 19: stovint tiesiai prieš duris E – durys)
     if (c.kind !== 'lamp' && this._ejDoorDist() < c.d) return null; // durys arčiau – E jas atidaro (P)
     if (c.kind === 'lamp' && this._ejDoorDist() < 230) return null; // P doorToggle siekia 220 cm – durims pirmenybė
     return c;

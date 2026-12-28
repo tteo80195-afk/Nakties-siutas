@@ -6758,28 +6758,57 @@ function isoMetal(color, o) {
     const fan = (P0, out, zf) => {
       if (P0.length < 3) return;
       const ids = P0.map((v) => (v.k >= 0 ? v.k : addV(v.q[0], v.q[1], zf)));
-      const cr = (P0[1].q[0] - P0[0].q[0]) * (P0[2].q[1] - P0[0].q[1]) - (P0[1].q[1] - P0[0].q[1]) * (P0[2].q[0] - P0[0].q[0]);
+      const cr = P0.reduce((m, v, k) => { const w = P0[(k + 1) % P0.length].q; return m + v.q[0] * w[1] - w[0] * v.q[1]; }, 0); // visas plotas – pirmi 3 taškai po kirpimo gali būti vienoje tiesėje
       for (let k = 1; k < P0.length - 1; k++) out.push(...(cr < 0 ? [ids[0], ids[k], ids[k + 1]] : [ids[0], ids[k + 1], ids[k]]));
     };
     const cut = r ? { x0: r.x0 - 60, x1: r.x1 + 60, y0: r.y0 - 60, y1: r.y1 + 60 } : null;
     const iPlot = [], iOut = [], iCut = [], iAll = [];
-    // kritika 1630 K1: po rūsiu žemės paviršiaus nėra (pro 1 a. laiptų angą matydavosi žolė rūsyje) – langeliai rūsio kontūro viduje (≥ 30 cm nuo krašto) praleidžiami
-    const BP = []; (p.levels || []).forEach((l) => { if (l.idx < 0) N.levelPolys(p, l.idx).forEach((q) => BP.push(q)); });
-    const edgeD = (q, P) => { let m = Infinity; for (let k = 0; k < P.length; k++) { const pr = G.proj(P[k], P[(k + 1) % P.length], q); if (pr.d < m) m = pr.d; } return m; };
-    const underBase = (x, y) => BP.some((P) => G.inPoly([x, y], P) && edgeD([x, y], P) >= 30);
+    // kritika 1630 K1, K1(a): patalpose, kurių grindys žemiau žemės (rūsys; nuleistas garažas, vonia), žemės paviršiaus nėra – iškerpama tiksliai
+    // pagal patalpos kontūrą (sienų ašis), langelis dalijamas (lygiame sklype visas sklypas – vienas langelis, todėl praleisti jo negalima)
+    const HOLE = [];
+    p.rooms.forEach((q) => {
+      if (N.isOutdoor(q) || !q.pts || q.pts.length < 3) return;
+      const zf = N.levelZ(p, q.level) + (N.Arch && N.Arch.floorOff ? N.Arch.floorOff(p, q) : 0);
+      if (q.level >= 0 && !q.pts.concat([G.centroid(q.pts)]).some((v) => zf < (flat ? TERRAIN_Y * 100 : TR.ground(p, v[0], v[1])) - 1)) return;
+      const n = q.pts.length, sg = q.pts.map((v, k) => { const u = q.pts[(k + 1) % n], w = q.pts[(k + 2) % n]; return (u[0] - v[0]) * (w[1] - u[1]) - (u[1] - v[1]) * (w[0] - u[0]); });
+      const convex = n === 4 && (sg.every((c) => c >= 0) || sg.every((c) => c <= 0));
+      (convex ? [q.pts] : T.ShapeUtils.triangulateShape(q.pts.map((v) => new T.Vector2(v[0], v[1])), []).map((t) => t.map((k) => q.pts[k]))).forEach((C) => {
+        const ar = C.reduce((m, v, k) => m + v[0] * C[(k + 1) % C.length][1] - C[(k + 1) % C.length][0] * v[1], 0);
+        if (Math.abs(ar) < 1) return;
+        const b = G.bbox(C), s2 = ar > 0 ? 1 : -1;
+        const fs = C.map((v, k) => { const u = C[(k + 1) % C.length], L = G.dist(v, u); return L < 1e-6 ? null : (q2) => (s2 * ((u[0] - v[0]) * (q2[1] - v[1]) - (u[1] - v[1]) * (q2[0] - v[0]))) / L; }).filter(Boolean);
+        HOLE.push({ fs, x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1 });
+      });
+    });
+    /** Iš iškilų gabalų atima iškilą duobę: kiekviena kraštinė nukerpa lauko dalį, likutis viduje išmetamas. */
+    const minusHole = (pcs, H) => pcs.flatMap((P0) => {
+      if (!P0.some((v) => v.q[0] > H.x0) || !P0.some((v) => v.q[0] < H.x1) || !P0.some((v) => v.q[1] > H.y0) || !P0.some((v) => v.q[1] < H.y1)) return [P0];
+      const o = [];
+      let rest = P0;
+      for (const f of H.fs) {
+        if (rest.every((v) => f(v.q) <= 1e-6)) return [P0]; // visas gabalas už kraštinės – nesikerta
+        if (rest.some((v) => f(v.q) < -1e-6)) o.push(clipF(rest, (q2) => -f(q2)));
+        rest = clipF(rest, f);
+        if (rest.length < 3) return [P0];
+      }
+      return o.filter((c) => c.length >= 3);
+    });
     for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
       const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
-      const q = [a, c, b, b, c, d];
       const cx = (xs[i] + xs[i + 1]) / 2, cy = (ys[j] + ys[j + 1]) / 2;
       const inCut = cut && cx > cut.x0 && cx < cut.x1 && cy > cut.y0 && cy < cut.y1;
-      if (BP.length && underBase(cx, cy)) continue;
+      const cell = [{ q: [xs[i], ys[j]], k: a }, { q: [xs[i + 1], ys[j]], k: b }, { q: [xs[i + 1], ys[j + 1]], k: d }, { q: [xs[i], ys[j + 1]], k: c }];
+      const hs = HOLE.filter((h) => h.x1 > xs[i] && h.x0 < xs[i + 1] && h.y1 > ys[j] && h.y0 < ys[j + 1]);
+      const pcs = hs.length ? hs.reduce(minusHole, [cell]) : [cell];
       if (ZE.length) {
         const zh = ZE.filter((e) => segHitsRect(e, xs[i], ys[j], xs[i + 1], ys[j + 1]));
         if (zh.length === 1 && !(SP && SPE.some((e) => segHitsRect(e, xs[i], ys[j], xs[i + 1], ys[j + 1])))) {
-          const e = zh[0], cell = [{ q: [xs[i], ys[j]], k: a }, { q: [xs[i + 1], ys[j]], k: b }, { q: [xs[i + 1], ys[j + 1]], k: d }, { q: [xs[i], ys[j + 1]], k: c }];
+          const e = zh[0];
           const tq = [];
-          fan(clipF(cell, e.f), tq, () => e.Z.z);
-          fan(clipF(cell, (qq) => -e.f(qq)), tq, (qq) => TR.ground(p, qq[0] + e.no[0] * 2, qq[1] + e.no[1] * 2));
+          pcs.forEach((pc) => {
+            fan(clipF(pc, e.f), tq, () => e.Z.z);
+            fan(clipF(pc, (qq) => -e.f(qq)), tq, (qq) => TR.ground(p, qq[0] + e.no[0] * 2, qq[1] + e.no[1] * 2));
+          });
           iAll.push(...tq);
           if (inPlot(i, j)) { iPlot.push(...tq); if (!inCut) iCut.push(...tq); } else iOut.push(...tq);
           continue;
@@ -6788,16 +6817,16 @@ function isoMetal(color, o) {
       if (SP && xs[i] >= S.x - 0.1 && xs[i + 1] <= S.x + S.w + 0.1 && ys[j] >= S.y - 0.1 && ys[j + 1] <= S.y + S.d + 0.1) {
         const hits = SPE.filter((e) => segHitsRect(e, xs[i], ys[j], xs[i + 1], ys[j + 1]));
         if (hits.length === 1) {
-          const cell = [{ q: [xs[i], ys[j]], k: a }, { q: [xs[i + 1], ys[j]], k: b }, { q: [xs[i + 1], ys[j + 1]], k: d }, { q: [xs[i], ys[j + 1]], k: c }];
           const tIn = [], tOut = [];
-          fan(clipF(cell, hits[0].f), tIn);
-          fan(clipF(cell, (qq) => -hits[0].f(qq)), tOut);
+          pcs.forEach((pc) => { fan(clipF(pc, hits[0].f), tIn); fan(clipF(pc, (qq) => -hits[0].f(qq)), tOut); });
           iAll.push(...tIn, ...tOut);
           iPlot.push(...tIn); iOut.push(...tOut);
           if (!inCut) iCut.push(...tIn);
           continue;
         }
       }
+      let q = [a, c, b, b, c, d];
+      if (hs.length) { q = []; pcs.forEach((pc) => fan(pc, q)); }
       iAll.push(...q);
       if (inPlot(i, j)) {
         iPlot.push(...q);
@@ -6828,6 +6857,8 @@ function isoMetal(color, o) {
     }
   }
 
+  /** Tik žemės tinklelis (be visos scenos) – tests/p-zeme-rusys.js. Grąžina { terrain, terrainPlot, terrainCut }. */
+  N.terrainMeshes = (p) => { const ctx = { p, root: new T.Group() }; buildTerrain(ctx, N.Terrain.siteOf(p)); return ctx; };
   function buildSite(ctx) {
     const { p, root } = ctx;
     const s = p.site || {};
@@ -12415,6 +12446,7 @@ function isoMetal(color, o) {
         const cx = sp.x != null ? sp.x : sp.a && sp.a[0], cy = sp.y != null ? sp.y : sp.a && sp.a[1];
         if (isFinite(cx) && isFinite(cy)) boxes.push({ c: [cx, cy], u: [1, 0], hw: 9, hd: 9, id: sp.id, top: 9999 });
       }
+      for (const it of p.items) if ((it.level === li || it.level === li - 1) && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs === 'spiral') boxes.push({ c: [it.x, it.y], u: [1, 0], hw: 4, hd: 4, id: it.id, top: 9999 }); // sraigtinių laiptų stulpas – per jį nepereinama
       for (const it of p.items) {
         if (it.level !== li || !N.ITEMS[it.cat] || N.ITEMS[it.cat].stairs !== 'straight') continue;
         const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a);
@@ -13658,6 +13690,8 @@ function isoMetal(color, o) {
       else if (this._doorsMoved) this._shDirty = true; // judėjimas baigtas – šešėliai perpiešiami vieną kartą
       this._doorsMoved = moved;
     }
+    /** Durų varčios vidurys plane (cm) – kad „į kurias žiūrima“ būtų pagal varčią, ne vyrius. */
+    _doorMid(d) { if (!d.mid) { const c = new T.Box3().setFromObject(d.o).getCenter(new T.Vector3()); d.mid = [c.x * 100, c.z * 100]; } return d.mid; }
     doorToggle() {
       const ctx = this.ctx, w = this.walk;
       if (!ctx || !ctx._doors || this.mode !== 'walk') return false;
@@ -13665,7 +13699,7 @@ function isoMetal(color, o) {
       //   (vyrių taškas – ne varčios vidurys, todėl „artimiausios“ dažnai būdavo kitos durys)
       //   Sprintas A: tarp lygių – tos, į kurias žiūrima (varčios vidurio kryptis vs žvilgsnis; už nugaros – tik jei nieko priekyje)
       const rank = (d) => { const sec = d.o.userData.doorPivot && d.o.userData.doorPivot.secret; return sec && sec === this._nearSec ? 0 : 1; };
-      const mid = (d) => { if (!d.mid) { const bb = new T.Box3().setFromObject(d.o), c = bb.getCenter(new T.Vector3()); d.mid = [c.x * 100, c.z * 100]; } return d.mid; };
+      const mid = (d) => this._doorMid(d);
       const score = (d) => { const m = mid(d), dx = m[0] - w.x, dy = m[1] - w.y, L = Math.hypot(dx, dy) || 1, cos = (dx * Math.cos(w.yaw) + dy * Math.sin(w.yaw)) / L; return L + 220 * (1 - cos); };
       let best = null;
       for (const d of ctx._doors) { const dd = Math.hypot(mid(d)[0] - w.x, mid(d)[1] - w.y), rk = rank(d), sc = score(d); if (Math.abs(d.p.y - w.fy) < 1.5 && dd < 220 && (!best || rk < best.rk || (rk === best.rk && sc < best.sc))) best = { d, dd, rk, sc }; }
@@ -20565,6 +20599,15 @@ void main() {
     return b;
   };
 
+  /** Kiek tiesiai žiūrima į tašką plane (cm): kampo kosinusas (1 – tiesiai). */
+  P._ejAim = function (q) { const w = this.walk, dx = q[0] - w.x, dy = q[1] - w.y; return (dx * Math.cos(w.yaw) + dy * Math.sin(w.yaw)) / (Math.hypot(dx, dy) || 1); };
+  /** Tiesiausiai žiūrimos durys, kurias pasiekia E (varčios vidurys ≤ 220 cm, kaip doorToggle). */
+  P._ejDoorAim = function () {
+    const w = this.walk; let b = -1;
+    for (const d of (this.ctx && this.ctx._doors) || []) { if (Math.abs(d.p.y - w.fy) > 1.5) continue; const m = this._doorMid(d); if (Math.hypot(m[0] - w.x, m[1] - w.y) < 220) b = Math.max(b, this._ejAim(m)); }
+    return b;
+  };
+
   /* ---------- Veiksmai ---------- */
   /** Dabartinė sąveika (užuominai ir E): sėdint / atsirėmus – „atsistoti“. */
   P._ejCurrent = function () {
@@ -20572,7 +20615,7 @@ void main() {
     if (a) return { kind: 'stand', text: a.kind === 'sit' ? (a.swing ? 'nulipti nuo sūpynių' : a.hammock ? 'išlipti iš hamako' : a.car ? 'išlipti iš automobilio' : a.bed ? 'atsikelti iš lovos' : a.lie ? 'atsikelti' : a.tub ? 'išlipti iš kubilo' : 'atsistoti') : 'atsitraukti nuo turėklo' };
     const c = this._ejCand;
     if (!c) return null;
-    if (c.kind === 'lamp' && c.sw && c.d < 70) return c; // žiūrima į jungiklį (ir prie durų) – jungiklis
+    if (c.kind === 'lamp' && c.sw && c.d < 70 && this._ejAim([c.sw.x, c.sw.y]) >= this._ejDoorAim()) return c; // žiūrima į jungiklį labiau nei į duris šalia jo – jungiklis (BAIGTA 19: stovint tiesiai prieš duris E – durys)
     if (c.kind !== 'lamp' && this._ejDoorDist() < c.d) return null; // durys arčiau – E jas atidaro (P)
     if (c.kind === 'lamp' && this._ejDoorDist() < 230) return null; // P doorToggle siekia 220 cm – durims pirmenybė
     return c;
@@ -22438,7 +22481,7 @@ void main() {
         <p class="v3st-m">Sukite kamerą – nupjaunama arčiau jūsų esanti namo pusė.</p>`;
     }
     if (St && this.p) {
-      const g = St.get(this.p, S.kind), c = St.calc(g.layers, S.kind);
+      const g = St.get(this.p, S.kind), c = St.calcP(this.p, g.layers, S.kind);
       h += `<div class="v3st-r">${kinds.map((k) => `<button type="button" class="chip${k === S.kind ? ' on' : ''}" data-sp="kind" data-v="${k}" aria-pressed="${k === S.kind}">${esc({ wall: 'Siena', roof: 'Stogas', floor: 'Grindys', slab: 'Perdanga', found: 'Pamatai', base: 'Rūsio siena' }[k])}</button>`).join('')}</div>
         <ol class="v3st-l">${c.rows.filter((r) => r.t > 0).map((r) => `<li><i style="background:${r.col}"></i><span>${esc(r.name)}</span><b>${fn(r.t, r.t % 1 ? 1 : 0)} mm</b></li>`).join('')}</ol>
         ${S.kind === 'roof' && S.rafters ? `<div class="v3st-m" data-sp-raf><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#b8834a;border:1px solid rgba(0,0,0,.3);vertical-align:-1px"></i> Gegnės ${esc(S.rafters.sec)} mm kas ${S.rafters.step} cm (pjūvyje: ${S.rafters.cross} skerspjūviai, ${S.rafters.along} išilgai)</div>` : ''}<div class="v3st-u">U = <b>${fn(c.U, 3)}</b> W/(m²·K) · ${fn(c.t / 10, 1)} cm <button type="button" class="lnk" data-sp="edit">Keisti sluoksnius</button></div>`;

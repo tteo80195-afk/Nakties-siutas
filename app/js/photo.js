@@ -540,5 +540,5 @@
     },
   });
 
-  window.addEventListener('DOMContentLoaded', () => { try { P.init(); } catch (e) { console.error('Photo UI', e); } });
+  window.addEventListener('nk-v3', () => { try { P.init(); } catch (e) { console.error('Photo UI', e); } }, { once: true }); // app.js initView3D
 })();

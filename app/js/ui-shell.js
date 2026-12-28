@@ -36,6 +36,11 @@
       this.ins = { w: st && st.w > 0 ? st.w : Math.round(N.clamp(r.w * 0.4, 340, 560)), h: st && st.h > 0 ? st.h : Math.round(N.clamp(r.h * 0.45, 280, 480)), off: !!(st && st.off) }; // kritikas: numatytai ~1/6 3D ploto (buvo ~1/3)
       this.apply(false);
       this.bind();
+      setInterval(() => { // kamera pajudėjo į namą ar iš jo (ratukas, tempimas, „Rodyti visą namą“) – žyma atnaujinama
+        if (!this.app.p || this.app.walking || document.hidden) return;
+        const r = this.camRoom(), k = r ? r.id : '';
+        if (k !== this._camK) { this._camK = k; this.renderWhere(); }
+      }, 250);
       if (ls.get('nk-swap') === '1') this.setSwap(true, false);
       if (app.v3) setTimeout(() => app.v3 && app.v3.resize(), 0); // 3D dydis – pagal galutinį išdėstymą (kamera kadruojama setProject → fitView)
       if (N.UI && N.UI.a11y) { N.UI.a11y(document.body); this.watchA11y(); }
@@ -447,11 +452,22 @@
       const A = this.app;
       return (A.p.rooms || []).find((r) => r.level === level && !N.isOutdoor(r) && r.pts && r.pts.length >= 3 && N.G.inPoly([x, y], r.pts)) || null;
     },
+    /** Kambarys, kurio tūryje yra 3D kamera (nuo grindų iki lubų), arba null – kamera lauke / virš namo. */
+    camRoom() {
+      const A = this.app, v = A && A.v3, c = v && v.cam && v.cam.position;
+      if (!c || !A.p) return null;
+      const x = c.x * 100, y = c.z * 100, h = c.y * 100;
+      return (A.p.rooms || []).find((r) => {
+        if (N.isOutdoor(r) || !r.pts || r.pts.length < 3) return false;
+        const L = N.getLevel(A.p, r.level), z = N.levelZ(A.p, r.level) + (N.Arch && N.Arch.floorOff ? N.Arch.floorOff(A.p, r) : 0);
+        return h > z && h < N.levelZ(A.p, r.level) + ((L && L.height) || 270) && N.G.inPoly([x, y], r.pts);
+      }) || null;
+    },
     /** Kur esu: io – 'in' (Viduje) arba 'out' (Lauke); crumb – „1 aukštas · Virtuvė“ arba „Išorė“ / „Aplinka“. */
     where() {
       const A = this.app;
       if (!A || !A.p) return { io: 'in', text: t('Viduje'), crumb: '' };
-      let io, room = null;
+      let io, room = null, camLv = null;
       const W = A.walking && A.plan && A.plan.walker;
       let empty = false;
       if (W) {
@@ -460,17 +476,19 @@
         if (!room && W.level !== 0 && !(A.p.rooms || []).some((r) => r.level === W.level && !N.isOutdoor(r))) { io = 'in'; empty = true; }
       }
       else {
-        const z = this.drawer() ? this.last.zone : A.zone ? A.zone() : 'plan';
-        io = z === 'out' || z === 'site' ? 'out' : 'in';
-        const s = A.sel, o = s && A.selObj ? A.selObj() : null;
+        // e1228 6: žyma rodo, kur yra KAMERA (žiūrint į namą iš viršaus ar iš kiemo – „Lauke“ bet kuriame įrankių rinkinyje), ne kuris rinkinys atidarytas
+        const C = this.camRoom();
+        io = C ? 'in' : 'out';
+        if (C) { camLv = C.level; room = C; }
+        const s = A.sel, o = !C && s && A.selObj ? A.selObj() : null; // iš lauko – pažymėtas kambarys; viduje – tas, kuriame kamera
         if (o && s.kind === 'room') room = o;
         else if (o && (s.kind === 'item' || s.kind === 'opening') && o.x != null) room = this.roomAt(o.x, o.y, o.level != null ? o.level : A.level);
       }
       let crumb;
-      if (io === 'in') crumb = [N.levelName ? t(N.levelName(W ? W.level : A.level)) : '', room && !N.isOutdoor(room) ? room.name : '', empty ? t('tuščias aukštas') : ''].filter(Boolean).join(' · ');
+      const zn = W ? 'site' : this.drawer() ? this.last.zone : A.zone ? A.zone() : 'out';
+      if (io === 'in' || (!W && zn !== 'out' && zn !== 'site')) crumb = [N.levelName ? t(N.levelName(W ? W.level : camLv != null ? camLv : A.level)) : '', room && !N.isOutdoor(room) ? room.name : '', empty ? t('tuščias aukštas') : ''].filter(Boolean).join(' · ');
       else {
-        const z = W ? 'site' : this.drawer() ? this.last.zone : A.zone ? A.zone() : 'out';
-        crumb = [z === 'site' ? t('Aplinka') : t('Išorė'), room ? room.name : ''].filter(Boolean).join(' · ');
+        crumb = [zn === 'site' ? t('Aplinka') : t('Išorė'), room ? room.name : ''].filter(Boolean).join(' · ');
       }
       return { io, text: io === 'in' ? t('Viduje') : t('Lauke'), crumb };
     },
@@ -514,8 +532,8 @@
       const A = this.app;
       if (!A || !A.p) return;
       const z = this.drawer() ? this.last.zone : A.zone();
-      if (b.dataset.wio === 'in') { if (z === 'out' || z === 'site' || this.drawer()) A.setStep(z === 'plan' ? 'plan' : 'finish'); else this.enterInside(A); } // kritikas 2 (7): kamera – kambaryje akių lygyje
-      else if (b.dataset.wio === 'out') { if (!(z === 'out' || z === 'site') || this.drawer()) A.setStep(this.lastOut || 'out'); }
+      if (b.dataset.wio === 'in') { if (z === 'out' || z === 'site' || this.drawer()) A.setStep(z === 'plan' ? 'plan' : 'finish'); if (!this.camRoom()) this.enterInside(A); } // kritikas 2 (7): kamera – kambaryje akių lygyje
+      else if (b.dataset.wio === 'out') { if (!(z === 'out' || z === 'site') || this.drawer()) A.setStep(this.lastOut || 'out'); if (this.camRoom()) this.outsideView(A, A.zone()); }
       else if (b.dataset.wzone) A.setStep(b.dataset.wzone);
       else if (b.dataset.wlv != null) { if (this.drawer()) this.closeDrawer(); A.setLevel(+b.dataset.wlv); if (this._zone === 'in' && A.v3 && A.v3.inside && A.v3.inside()) this.enterInside(A); }
       else if (b.dataset.wroom) {
@@ -689,5 +707,9 @@
   });
 
   // apvalkalas paruošiamas, kai app.js baigia init (pirmas renderSteps), arba po DOMContentLoaded
-  window.addEventListener('DOMContentLoaded', () => setTimeout(() => { if (N.App && !S.app && N.App.plan) S.init(N.App); }, 0));
+  // e1228 (krovimas): po pirmo nupiešto kadro (pradžios ekranas), nes apvalkalui jau reikia 3D variklio; fone (rAF neveikia) – laikmatis
+  window.addEventListener('DOMContentLoaded', () => {
+    const go = () => { if (N.App && !S.app && N.App.plan) S.init(N.App); };
+    if (N.App && N.App.afterPaint) N.App.afterPaint(go); else setTimeout(go, 0);
+  });
 })();
