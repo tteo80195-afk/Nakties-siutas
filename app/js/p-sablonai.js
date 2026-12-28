@@ -358,7 +358,16 @@
     if (f.open) capOpenings(p, f.open);
     const r = applyFix2(p, f);
     if (f.open) capOpenings(p, f.open); // vidinės sienos, tapusios laikančiomis (bear), ir padidinti langai (ops)
-    return doorsUnderRoof(r);
+    return doorsPost(doorsUnderRoof(r), f.doors);
+  }
+  /** e1228: durų pataisos f.doors – [aukštas, x, y, {x, y, w}] po doorsUnderRoof (kad į kiekvieną kambarį būtų galima nueiti:
+      anga ne už virtuvės stalviršio ar pertvaros). */
+  function doorsPost(p, list) {
+    (list || []).forEach(([li, x, y, ch]) => {
+      const o = p.openings.find((q) => q.kind === 'door' && q.level === li && Math.abs(q.x - x) < 1 && Math.abs(q.y - y) < 1);
+      if (o) { Object.assign(o, ch); p._rev = (p._rev || 0) + 1; }
+    });
+    return p;
   }
   /** KS (niekas nekyšo virš stogo): pastogės vidinės durys prie šlaito – atidaryta varčia (80°) išlįsdavo pro stogą.
       Parenkami vyriai / varstymo pusė, kur po stogu telpa varčia; jei netelpa ir uždaryta – durys pastumiamos išilgai sienos. */
