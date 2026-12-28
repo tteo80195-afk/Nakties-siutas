@@ -1,5 +1,6 @@
 // Dangoraižio aukštų planai: patalpos žiede tarp branduolio ir fasado.
 import { pjauk, valyk, viduje, ikiKonturo, pjaukStac, plotas, remai, r3, riba, sankirta } from './geom.js';
+import { vestibiulioBaldai, atviroAukstoBaldai, dedykle } from './baldai.js';
 import { branduolioPatalpos } from './branduolys.js';
 import { isdestykButa, kambariuPagalPloti, konturasRemu, taskas, irangosKampas, BUTU_PAV } from '../../bendra/butai.js';
 
@@ -89,6 +90,7 @@ export function aukstoPlanas(kont, br, paskirtis, bus, par = {}) {
     if (br.y1 - e1 > 1.5 && dek('aps', 'administracija', 'Apsaugos, pašto ir gaisro valdymo patalpa', kirpk(br.x1, e1, BIG, br.y1))) { const rr = remai(P.at(-1).k); durys.push({ a: [rr.x0 + 1, e1], b: [rr.x0 + 2, e1], h: 2.1, is: 'ev', i: 'aps' }); }
     jung('salS', 'salV'); iSale((s) => (s ? 'salS' : 'salP'));
     const xe = krastas(kont, kv, 1), ys = krastasY(kont, cx, 1); durys.push({ a: [xe, kv - 0.9], b: [xe, kv + 0.9], h: 2.3, is: 'ev', i: 'LAUKAS', lauko: true }, { a: [cx - 2, ys], b: [cx + 2, ys], h: 3, is: 'salS', i: 'LAUKAS', lauko: true, pagrindinis: true });
+    vestibiulioBaldai({ P, durys, iranga, br, kolonos: par.kolonos });
     return { patalpos: P, durys, iranga, liftai: B.liftai, laiptai: B.laiptai, butai };
   }
 
@@ -111,13 +113,15 @@ export function aukstoPlanas(kont, br, paskirtis, bus, par = {}) {
   }
   for (const q of lauko) if (!q.padaryta) { const r = remai(q.k), sia = r.y1 >= br.y1 - 1e-6, y = sia ? r.y1 : r.y0, c = (r.x0 + r.x1) / 2; durys.push({ a: [c - 0.5, y], b: [c + 0.5, y], h: 2.1, is: sia ? 'salS' : 'salP', i: q.id }); }
   galas(br.x0, 'koridorius', 'salV'); galas(br.x1, 'koridorius', 'salR');
+  if (paskirtis === 'apzvalga' || paskirtis === 'techninis') atviroAukstoBaldai({ P, durys, iranga, br, kolonos: par.kolonos, paskirtis });
   if (paskirtis === 'biurai') {                                  // darbo vietų salos po 4 (3,2 × 1,6 m), takai ≥ 1,6 m
-    for (const q of P.filter((x) => x.id.startsWith('sal') && x.paskirtis === 'biuras')) {
+    const D = dedykle({ iranga: [], durys, kolonos: par.kolonos }); for (const q of P.filter((x) => x.id.startsWith('sal') && x.paskirtis === 'biuras')) {
       const r = remai(q.k), nx = Math.floor((r.w - 2) / 4.8), ny = Math.floor((r.g - 2) / 3.4);
       for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
         const c = [r3(r.x0 + 1.8 + 1.6 + i * 4.8 + (r.w - 2 - nx * 4.8) / 2), r3(r.y0 + 1 + 1.7 + j * 3.4 + (r.g - 2 - ny * 3.4) / 2)], K = [[c[0] - 2, c[1] - 1.5], [c[0] + 2, c[1] - 1.5], [c[0] + 2, c[1] + 1.5], [c[0] - 2, c[1] + 1.5]];
         if (Math.abs(sankirta(K, q.k) - 12) > 0.02 || (Math.abs(c[1] - kv) < 2.6 && (q.id === 'salV' || q.id === 'salR') && Math.abs(c[0] - (q.id === 'salV' ? br.x0 : br.x1)) < 3.4)) continue;
-        iranga.push({ modelis: 'darbo-vietos-4', c, dydis: [3.2, 1.6, 1.1], kampas: 0 });
+        if (D.telpa(q, c, [3.2, 2.6], 0, 0)) iranga.push({ modelis: 'darbo-vietos-4', c, dydis: [3.2, 1.6, 1.1], kampas: 0 });
+        iranga.push({ modelis: 'sviestuvas-linija', rusis: 'sviestuvas', medz: 'aliuminis', c, dydis: [2.4, 0.12, 0.4], kampas: 0, nuoLubu: 0.4 });
       }
     }
   }
