@@ -33,17 +33,19 @@ export const KATEGORIJOS = {
   kita: K('Kitos patalpos', 'B', 2, 15, 25, 4, 15, 20, 10, 'GRI-BIU', 'SIE-DAZ', 'LUB-PAK'),
 };
 const TAIS = [
-  [/svetain|miegam|prieskamb|garderob|viesbucio.kamb/, 'butas'], [/lift.*hol/, 'koridorius'], [/sport|treniruok/, 'sportas'], [/tustum|void|dvigubo auks|skyle/, 'tuscia'], [/atrium|sodas/, 'atriumas'], [/hamam|\bgar(in|as|o\b)|turkisk/, 'garine'], [/persireng|rubin/, 'persirengimas'],
+  [/drabuz/, 'kita'], [/kavos/, 'poilsis'], [/skaitykl|bendradarb|kurybin/, 'biuras'], [/svetain|miegam|prieskamb|garderob|viesbucio.kamb/, 'butas'], [/lift.*hol/, 'koridorius'], [/sport|treniruok/, 'sportas'], [/tustum|void|dvigubo auks|skyle/, 'tuscia'], [/atrium|sodas/, 'atriumas'], [/hamam|\bgar(in|as|o\b)|turkisk/, 'garine'], [/persireng|rubin/, 'persirengimas'],
   [/sauna|pirt|infra|kaitin|ruska|rusisk/, 'sauna'], [/basein|sukurin|vandens zon|kubil/, 'baseinas'], [/^(wc|san|dus|von)|tualet|dusa|dusin|vonia|praus|slapi/, 'sanitarine'],
   [/lift|sacht/, 'sachta'], [/laipt/, 'laiptine'], [/korid|\bhol|tambur|galerij|praejim|rampa/, 'koridorius'], [/vestib|laukiam|registrat|recep|lobby|fojė|foje|iejim/, 'vestibiulis'],
   [/balkon|teras|lodz/, 'balkonas'], [/techn|serverin|skydin|transformat|kateline|sildymo punk|ventkam|siurbl|elektr/, 'technine'],
   [/park|automob|stovejim|aikstel/, 'parkingas'], [/sandeliuk|pagalbin/, 'sandeliukai'], [/orlaiv|lektuv|angar|hangar/, 'hangaras'], [/sandel|krovim|logist|priemim|\bukis/, 'sandelis'],
   [/gamyb|servis|cech|dirbtuv|pramon|surinkim/, 'gamyba'], [/virtuv(?!.*svet)/, 'virtuve'], [/restor|kavin|valgykl|baras/, 'restoranas'], [/konfer|susitik|posed|aukl|sale|audit|ekspoz|parod/, 'konferencijos'],
-  [/preky|parduot|komerc/, 'prekyba'], [/poils|ramyb|masaz|spa|procedur|apzvalg|apzval|lounge/, 'poilsis'], [/but|gyven|miegam|svetain|kambar/, 'butas'], [/biur|kabinet|ofis|darbo|komand|laborat|administr/, 'biuras'],
+  [/preky|parduot|komerc/, 'prekyba'], [/poils|ramyb|masaz|spa|procedur|apzvalg|apzval|lounge/, 'poilsis'], [/pasitar|tylos|projekt|vadov|kabinet/, 'biuras'], [/but|gyven|miegam|svetain|kambar/, 'butas'], [/biur|kabinet|ofis|darbo|komand|laborat|administr/, 'biuras'],
 ];
 const kes = new Map();
-/** Paskirties tekstas → kategorijos raktas. */
-export function kategorija(paskirtis, slapia) {
+/** Paskirties tekstas (ir patalpos pavadinimas) → kategorijos raktas. */
+export function kategorija(paskirtis, slapia, pav) {
+  // bendras žodis („salė“, „kambarys“) ar nežinoma paskirtis, „koridorius“ su darbo vietomis – sprendžia patalpos pavadinimas
+  if (pav && !KATEGORIJOS[raktas(paskirtis)]?.gyv) { const k0 = kategorija(paskirtis, slapia); if (k0 === 'kita' || k0 === 'koridorius' || /^(sale|patalpa|kambarys|zona)$/.test(raktas(paskirtis))) { const p = kategorija(pav, slapia); if (p !== 'kita' && (k0 !== 'koridorius' || ['biuras', 'poilsis', 'restoranas'].includes(p))) return p; } }
   const k = raktas(paskirtis) + (slapia ? '|s' : '');
   if (kes.has(k)) return kes.get(k);
   const s = raktas(paskirtis); let r = KATEGORIJOS[s] ? s : null;

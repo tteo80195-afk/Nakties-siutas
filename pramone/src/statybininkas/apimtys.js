@@ -38,7 +38,7 @@ export function apimtys(m) {
   const zKat = {}; let zonuPlotas = 0;
   const zonos = (m.zonos || []).map((z) => {
     if (z.lauke && kategorija(z.paskirtis) !== 'parkingas') z = { ...z, paskirtis: 'balkonas' };
-    const k = kategorija(z.paskirtis, z.slapia), S = plotasSuSkylem(z.kontura || [], z.skyles), au = pagalId.get(z.aukstas), P = perimetras(z.kontura || []);
+    const k = kategorija(z.paskirtis, z.slapia, z.lauke ? null : z.pav), S = plotasSuSkylem(z.kontura || [], z.skyles), au = pagalId.get(z.aukstas), P = perimetras(z.kontura || []);
     const r = { z, id: z.id, pav: z.pav || KATEGORIJOS[k].pav, k, S, P, h: au ? au.h : 3, au }; if (au) au.zonos.push(r);
     if (k !== 'tuscia') { const q = zKat[k] || (zKat[k] = { S: 0, P: 0, n: 0, sienos: 0, is: [] }); q.S += S; q.P += P; q.n++; q.sienos += P * Math.max(0, r.h - 0.4); q.is.push(z.id); if (!KATEGORIJOS[k].laukas) zonuPlotas += S; }
     return r;
