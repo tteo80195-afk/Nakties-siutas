@@ -2,13 +2,6 @@
 import * as THREE from 'three';
 import { Forma, registruokMasinas, sviesosDeme } from '../../bendra/masinos-vaizdas.js';
 
-/* Kontūro (u,v) atkarpos pjūvyje: asis 0 – pastovus u (stačios linijos), 1 – pastovus v (gulsčios). */
-function atkarpos(kont, skyles, asis, c) {
-  const kirs = (k) => { const r = []; for (let i = 0; i < k.length; i++) { const a = k[i], b = k[(i + 1) % k.length]; if ((a[asis] > c) !== (b[asis] > c)) r.push(a[1 - asis] + (b[1 - asis] - a[1 - asis]) * (c - a[asis]) / (b[asis] - a[asis])); } return r.sort((x, y) => x - y); };
-  const s = kirs(kont); let at = []; for (let i = 0; i + 1 < s.length; i += 2) at.push([s[i], s[i + 1]]);
-  for (const h of skyles) { const q = kirs(h); for (let i = 0; i + 1 < q.length; i += 2) at = at.flatMap(([a, b]) => (q[i] >= b || q[i + 1] <= a ? [[a, b]] : [[a, q[i]], [q[i + 1], b]].filter(([x, y]) => y - x > 0.02))); }
-  return at;
-}
 class Tinklas { // greitas daugelio gretasienių rinkinys vienoje geometrijoje
   constructor() { this.p = []; this.n = []; }
   q(a, b, c, d) { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1; for (const p of [a, b, c, a, c, d]) { this.p.push(...p); this.n.push(n[0] / l, n[1] / l, n[2] / l); } }
@@ -16,12 +9,7 @@ class Tinklas { // greitas daugelio gretasienių rinkinys vienoje geometrijoje
   geom() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); return g; }
 }
 function siena(el, M) {
-  const { kontura, skyles, tipas, modulis } = el.meta.vaizdui, t = el.dydis[1], F = new Forma(M); F.e(kontura, t, el.medz, 0, 0, 0, skyles);
-  const us = kontura.map((q) => q[0]), vs = kontura.map((q) => q[1]), u0 = Math.min(...us), u1 = Math.max(...us), v1 = Math.max(...vs), T = new Tinklas(), z = t / 2;
-  if (tipas === 'horizontali') { for (let v = modulis; v < v1 - 0.05; v += modulis) for (const [a, b] of atkarpos(kontura, skyles, 1, v + 1e-4)) T.d(a, v - 0.02, z, b, v + 0.02, z + 0.012); for (let u = u0 + 6; u < u1 - 2; u += 6) for (const [a, b] of atkarpos(kontura, skyles, 0, u + 1e-4)) T.d(u - 0.03, a, z, u + 0.03, b, z + 0.018); } else if (tipas === 'vertikali') { for (let u = u0 + modulis; u < u1 - 0.05; u += modulis) for (const [a, b] of atkarpos(kontura, skyles, 0, u + 1e-4)) T.d(u - 0.02, a, z, u + 0.02, b, z + 0.012); } else if (tipas === 'banguota') {
-    const R = new Tinklas(); for (let u = u0 + 0.12; u < u1 - 0.1; u += 0.25) for (const [a, b] of atkarpos(kontura, skyles, 0, u + 1e-4)) { const y0 = a, y1 = b, w0 = 0.075, w1 = 0.045, zz = z + 0.035; R.q([u - w1, y0, zz], [u + w1, y0, zz], [u + w1, y1, zz], [u - w1, y1, zz]); R.q([u + w1, y0, zz], [u + w0, y0, z], [u + w0, y1, z], [u + w1, y1, zz]); R.q([u - w0, y0, z], [u - w1, y0, zz], [u - w1, y1, zz], [u - w0, y1, z]); } F.pr(R.geom(), el.medz);
-  }
-  if (T.p.length) F.pr(T.geom(), /^plokste-/.test(el.medz) ? el.medz.replace('plokste-', 'siule-') : 'plokste-siule'); return F.g;
+  const { kontura, skyles, tipas } = el.meta.vaizdui, F = new Forma(M), q = { horizontali: ':h', vertikali: ':v', banguota: ':b' }[tipas]; F.e(kontura, el.dydis[1], /^plokste-/.test(el.medz) && q ? el.medz + q : el.medz, 0, 0, 0, skyles); return F.g; // siūlės ir bangos – tekstūroje (masinos-vaizdas.js)
 }
 /* Stogo juosta pagal skerspjūvio liniją su išpjovomis [y0,y1,s0,s1] */
 function stogoGeom(v, tik, pakelta = 0) {
@@ -35,10 +23,8 @@ function stogoGeom(v, tik, pakelta = 0) {
   return { T, ties, S, ss, viso, skyle };
 }
 function stogas(el, M) {
-  const v = el.meta.vaizdui, F = new Forma(M), r = stogoGeom(v, false); F.pr(r.T.geom(), el.medz);
-  const lenkta = v.asis.length > 12, did = Math.max(v.y1 - v.y0, v.asis[v.asis.length - 1][0] - v.asis[0][0]), z = did < 45 ? 1 : did < 80 ? 1.5 : 2, R = new Tinklas(), h = 0.05, w = 0.05, t = v.storis; // plokščių siūlės (1 m plokštė); dideliam stogui rodoma kas antra – tankesnės iš toli susilieja į ratilus
-  for (let y = v.y0 + z / 2; y < v.y1; y += z) for (let i = 0; i + 1 < r.ss.length; i++) { const s0 = r.ss[i], s1 = r.ss[i + 1]; if (s1 - s0 < 0.05 || r.skyle((s0 + s1) / 2, y)) continue; const a = r.ties(s0, t - 0.005), b = r.ties(s1, t - 0.005), A = r.ties(s0, t + h), B = r.ties(s1, t + h); R.q([A[0], A[1], y + w * 0.6], [B[0], B[1], y + w * 0.6], [B[0], B[1], y - w * 0.6], [A[0], A[1], y - w * 0.6]); R.q([a[0], a[1], y + w], [b[0], b[1], y + w], [B[0], B[1], y + w * 0.6], [A[0], A[1], y + w * 0.6]); R.q([b[0], b[1], y - w], [a[0], a[1], y - w], [A[0], A[1], y - w * 0.6], [B[0], B[1], y - w * 0.6]); }
-  F.pr(R.geom(), el.medz);
+  const v = el.meta.vaizdui, F = new Forma(M), r = stogoGeom(v, false), g = r.T.geom(), P = g.attributes.position, lenkta = v.asis.length > 12, t = v.storis;
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(Array.from({ length: P.count }, (_, i) => [P.getZ(i), P.getX(i)]).flat(), 2)); F.pr(g, /^(stogo-plokste|skarda-profiliuota)$/.test(el.medz) ? el.medz + ':s' : el.medz); // plokščių briaunos kas 1 m – tekstūroje: iš toli nesudaro ratilų
   if (!lenkta) for (let i = 1; i + 1 < v.asis.length; i++) { const [x, y] = v.asis[i], kr = y > v.asis[i - 1][1] && y > v.asis[i + 1][1]; if (kr && !v.juostos.some((j) => Math.abs((j[2] + j[3]) / 2 - r.S[i]) < 0.2)) { const n0 = v.asis[i + 1], a = Math.atan2(y - n0[1], n0[0] - x); for (const q of [-1, 1]) F.d(0.34, 0.03, v.y1 - v.y0, x + q * 0.16, y + t + 0.03, 0, el.medz, -q * a); } }
   return F.g;
 }
