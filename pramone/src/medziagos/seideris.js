@@ -1,6 +1,6 @@
 // Prideda raštą / stiklo išvaizdą prie MeshPhysicalMaterial per onBeforeCompile.
 // Vakaro stipris skaitomas iš `emissive` (branduolys dieną jį išjungia, vakare įjungia), todėl atskiro kabliuko nereikia.
-import { BENDRAS, RASTAI } from './rastai.js';
+import { BENDRAS, RASTAI, RUKAS } from './rastai.js';
 
 const VIRS_DEKL = /* glsl */`
 attribute vec4 aSt;            // tik lenktai odai: plotis, aukštis, sėkla, 1 – stiklas į išorę
@@ -90,9 +90,9 @@ export function seiderioParametrai(d, vakaras) {
   return {
     customProgramCacheKey: () => 'pr-' + r + (isStiklas ? `-${d.f0}-${d.artiAlfa}` : ''),
     onBeforeCompile(sh) {
-      if (vakLauko) sh.uniforms.uVakaras = vakaras;
+      sh.uniforms.uVakaras = vakaras;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VIRS_DEKL).replace('#include <project_vertex>', VIRS);
-      let f = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (vakLauko ? '#define VAK_IS_LAUKO\nuniform float uVakaras;\n' : '') + FRAG_DEKL);
+      let f = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + 'uniform float uVakaras;\n' + (vakLauko ? '#define VAK_IS_LAUKO\n' : '') + FRAG_DEKL);
       if (r === 'langas') f = f.replace('void main() {', LANGAS + '\nvoid main() {');
       if (kodas) {
         f = f.replace('#include <color_fragment>', `#include <color_fragment>
@@ -100,6 +100,7 @@ export function seiderioParametrai(d, vakaras) {
           vec3 sp=vec3(1.); float si=0., au=0.; ${kodas} diffuseColor.rgb*=sp; rAukstis=au; rSi=si; }`)
           .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+rSi,.04,1.);')
           .replace('#include <normal_fragment_maps>', RELJEFAS);
+        f = f.replace('#include <opaque_fragment>', RUKAS + '\n#include <opaque_fragment>');
         if (r === 'kaimynas') f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=dega;');
       }
       if (r === 'ekranas') f = f.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
