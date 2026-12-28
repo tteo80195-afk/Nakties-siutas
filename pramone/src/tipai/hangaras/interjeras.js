@@ -143,6 +143,7 @@ function sportas(C, klz, zona, kx) {
   const { S, p, g, V, kart, arka, F } = C, gyl = V.y1 - V.y0, H = (x) => arka ? F.arka.zc + Math.sqrt(Math.max(0, (F.arka.R - 0.9) ** 2 - x * x)) : 99;
   const trib = p.tarpatramis >= 32 ? 5 : 0, xe = p.navos > 1 ? p.tarpatramis / 2 - 1 : V.x1, naud = arka ? Math.min(xe, Math.max(4, xe - 3)) : xe - 0.6, pl = Math.min(20, 2 * (naud - trib) - 1.5), il = Math.min(40, gyl - 7), xc = p.navos > 1 ? F.xs[0] + p.tarpatramis / 2 : 0;
   zona('sportas', 'Sporto salė', 'sportas', staciakampis(-kx, V.y0, kx, V.y1));
+  const zs = C.zonos.find((q) => q.paskirtis === 'sportas'); if (zs) zs.kamera = { is: [apv(xc + pl / 2 + 0.6), apv(Math.max(V.y0 + 1, -il / 2 - 1.2))], i: [apv(xc - pl * 0.12), apv(il * 0.08)] };   // aikštės kampas: matyti žaidėjai, vartai, tribūna ir arkos
   S.deti('danga', 'vidus', { kontura: staciakampis(xc - pl / 2 - 1.5, -il / 2 - 2, xc + pl / 2 + 1.5, il / 2 + 2), storis: 0.02, pos: [0, 0, g + 0.001], medz: 'sporto-danga', prie: 'zeme', meta: { dalis: 'sportinė danga' } });
   S.deze('zenklas', 'vidus', [xc, 0, g + 0.024], [pl, il, 0.004], { modelis: 'aiksteles-linijos', medz: 'dazai-kelio', prie: 'zeme', meta: { pav: 'Rankinio ir salės futbolo aikštė' } });
   kart('iranga', 'vartai-sportui', [[xc, -il / 2 - 0.5, g + 0.02, 0], [xc, il / 2 + 0.5, g + 0.02, 180]], [3, 1, 2], { medz: 'dazai-raudoni' });

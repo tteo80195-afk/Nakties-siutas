@@ -196,7 +196,19 @@ function numerioBaldai({ z, j, a, b, pv, T, iranga, durys, kolonos, liuks }) {
   const eil = (x0, x1) => { const o = []; for (let x = x0; x <= x1; x += 0.3) o.push(x); return o; };
   const bandyk = (md, d, nuo, kt) => eil(nuo, v1 - 0.5).some((v) => [['d', u1 - 0.12 - d[0] / 2], ['k', u0 + 0.12 + d[0] / 2]].some(([s, u]) => F.dek(z, md, T(u, v), d, kp(s), kt)));
   if (!bandyk('lova', [2.02, 1.6, 0.5], pv + 1.05, { tarpas: 0.45 })) bandyk('lova', [2.02, 0.9, 0.5], pv + 0.7, { tarpas: 0.4 });
-  bandyk('valgomojo-stalas', [0.8, 1.3, 0.75], pv + 1, {}); if (liuks) bandyk('sofa', [0.92, 2.2, 0.8], pv + 1.4, {});
+  // liukso numeryje – poilsio grupė ant kilimo laisviausioje vietoje; visur – stalas, televizorius, fotelis su toršeru ir augalas
+  if (liuks) poilsioGrupe(F, z, iranga, [kp('g'), kp('k')]) || bandyk('sofa', [0.92, 2.2, 0.8], pv + 1.4, {});
+  bandyk('valgomojo-stalas', [0.8, 1.3, 0.75], pv + 1, {}); bandyk('televizorius', [0.4, 1.6, 1.3], pv + 1, {});
+  for (const [m, d] of [['fotelis', [0.8, 0.8, 0.8]], ['torseras', [0.4, 0.4, 1.6]], ['gele', [0.5, 0.5, 1.5]]]) eil(pv + 1, v1 - 0.4).reverse().some((v) => [['k', u0 + 0.15 + d[0] / 2], ['d', u1 - 0.15 - d[0] / 2]].some(([sn, u]) => F.dek(z, m, T(u, v), d, kp(sn))));
+}
+
+/** Sofų grupė ant kilimo laisviausioje patalpos vietoje (nuo vidurio į kraštus). */
+function poilsioGrupe(F, z, iranga, kampai) {
+  for (const [d, kil] of [[[3.4, 3.2, 0.8], [3, 2.8, 0.02]], [[2.6, 2.6, 0.8], [2.3, 2.3, 0.02]]]) for (const k of kampai) { let c0 = null; F.tinklelis(z, 0.7, 0.7, (c) => (F.dek(z, 'sofu-grupe', c, d, k, { tarpas: 0.35 }) ? ((c0 = c), true) : false), 1); if (c0) { iranga.push({ modelis: 'kilimas', c: c0.map(r3), dydis: kil, kampas: k }); return true; } }
+  // mažesnėje patalpoje – du foteliai prie staliuko
+  let c0 = null; F.tinklelis(z, 0.4, 0.4, (c) => (kampai.some((k) => F.telpa(z, c, [2.4, 1.2, 0.8], k) && F.dek(z, 'staliukas', c, [0.55, 0.9, 0.38], k) && ((c0 = [c, k]), true))), 1); if (!c0) return false;
+  const [c, k] = c0, f = (k * Math.PI) / 180; for (const s of [-1, 1]) F.dek(z, 'fotelis', [c[0] + Math.cos(f) * s * 0.85, c[1] + Math.sin(f) * s * 0.85], [0.8, 0.8, 0.8], s < 0 ? k : (k + 180) % 360);
+  return true;
 }
 
 /**
@@ -225,6 +237,6 @@ function gilusButas({ q, id, j, a, b, e0, e1, kamp, T, kolonos, sodas = 0 }) {
   bandyk('sv', 'valgomojo-stalas', eil(4, g - 5, 0.4).flatMap((y) => [[wS / 2, y], [wS / 2 + 0.6, y]]), [0.8, 1.3, 0.75], kp('g'), { tarpas: 0.4 }); bandyk('sv', 'sofu-grupe', eil(2.6, 7, 0.4).flatMap((y) => [[wS / 2, g - y], [wS / 2 - 0.5, g - y], [wS / 2 + 0.5, g - y]]), [3.4, 3.2, 0.8], kp('g')); bandyk('sv', 'vazonas', [[0.8, g - 1.2], [wS - 0.8, g - 1.2], [0.8, g - 2.6]], [0.8, 0.8, 2.3], 0);
   for (let i = 0; i < nB; i++) { const x0 = wS + i * wB, pl = i ? 0.9 : 1.6; bandyk(`m${i + 1}`, 'lova', eil(1.4, 3.4, 0.2).flatMap((y) => [[x0 + wB - 1.12, vM + y]]), [2.02, pl, 0.5], kp(C)); }
   for (const [n, x0, x1] of [['v1', wS, wS + (v2 ? wT / 2 : wT)], ...(v2 ? [['v2', wS + wT / 2, w]] : [])]) { bandyk(n, 'vonia', [[(x0 + x1) / 2, vV + 0.5]], [0.72, 1.65, 0.56], kp('g')); bandyk(n, 'unitazas', eil(1.2, 2.2, 0.1).map((y) => [x1 - 0.45, vV + y]), [0.65, 0.38, 0.82], kp(C)); bandyk(n, 'praustuvas', eil(1.0, 2.2, 0.1).map((y) => [x0 + 0.36, vV + y]), [0.46, 0.6, 0.86], kp(A)); }
-  if (sodas) { F.tinklelis(z('sod'), 1.3, 1.5, (c) => F.dek(z('sod'), 'vazonas', c, [0.8, 0.8, 2.3], 0, { takas: 0.15 }), 5); }
+  if (sodas) { poilsioGrupe(F, z('sod'), iranga, [kp('g'), kp('k')]); F.tinklelis(z('sod'), 1.3, 1.5, (c) => F.dek(z('sod'), 'vazonas', c, [0.8, 0.8, 2.3], 0, { takas: 0.15 }), 5); }
   return { P, durys, iranga, n: nB + 1 };
 }
