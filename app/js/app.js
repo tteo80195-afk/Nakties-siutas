@@ -1132,7 +1132,7 @@
         h += `<div><h2>Patalpos</h2><div class="list">` + rooms.map((r) => `<button data-selroom="${r.id}"><b style="font-weight:500">${esc(N.roomLabel ? N.roomLabel(r, this.p) : r.name)}</b><span>${f1(rArea(r))} m²</span></button>`).join('') + '</div></div>';
       }
       // T33 / V2-E1: sąmatos suma (su priedais pagal statybų grafiką) – tas pats skaičius kaip sąmatos skydelyje
-      h += `<div><h2>Kaina dabar</h2><div class="big"><b>${N.fmtMoney(est.total)}</b></div><p class="mu">~${N.fmtMoney(est.total / Math.max(1, est.net))} už m². Išsamiai – skirtuke „Sąmata“.</p></div>`;
+      h += `<div><h2>Kaina dabar</h2><div class="big"><b data-estlive="total">${N.fmtMoney(est.total)}</b></div><p class="mu">~<span data-estlive="m2">${N.fmtMoney(est.total / Math.max(1, est.net))}</span> už m². Išsamiai – skirtuke „Sąmata“.</p></div>`; // data-estlive – N.Shell.computePrice įrašo tą patį skaičių kaip viršuje
       h += `<div class="note"><b>Patarimai.</b> Kambariai, nupiešti vienas prie kito, automatiškai gauna bendrą sieną. Sieną galima tempti – kambariai keičiasi kartu. Alt – be prisitraukimo, tarpas + vilkti – stumdyti planą.</div>`;
       h += `<label class="f"><span><input type="checkbox" id="f-dims" ${this.showDims ? 'checked' : ''}> Rodyti bendrus matmenis</span></label>`;
       if (this.showDims) h += `<label class="f"><span><input type="checkbox" id="f-dimd" ${this.dimDetail ? 'checked' : ''}> Išsamios matmenų grandinės (angos, sienos)</span></label>`;

@@ -582,6 +582,8 @@
         this._pdT = setTimeout(() => { d.classList.remove('on'); }, 3500);
       }
       $('#psum').textContent = total != null ? N.Core.money(total) : '–';
+      // koordinatorius 12-28: skydelio „Kaina dabar“ – tas pats skaičius (šablono pataisos po atidarymo pakeičia projektą jau nupiešus skydelį)
+      if (total != null) document.querySelectorAll('[data-estlive]').forEach((e) => { const v = N.fmtMoney(e.dataset.estlive === 'm2' ? total / Math.max(1, A.est ? A.est().net : 1) : total); if (e.textContent !== v) e.textContent = v; });
       // kritika 31 A6: nepasiekiamas aukštas – kaina nepašalinama, bet juostelėje aiški eilutė (ne tyliai)
       { let un = [];
         try { un = N.Apsaugos && N.Apsaugos.stairIssues ? N.Apsaugos.stairIssues(p).filter((x) => x.kind === 'nostair') : []; } catch (e) { un = []; }
