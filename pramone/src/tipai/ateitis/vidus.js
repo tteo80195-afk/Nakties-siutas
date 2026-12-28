@@ -84,7 +84,7 @@ export function lubuSviesa(K, linija, z, aukstas, medz = 'sviesa-balta', plotis 
 const LUBOS = { 'ateitis-sofos': ['medis', 3.2, 2.5], 'ateitis-skaitykla': ['medis', 3.2, 2.5], 'ateitis-stalai': ['stalai', 3.1, 1.7], 'ateitis-posedis': ['stalai', 3.1, 1.2] };
 function lubuDetales(K) {
   const auk = new Map(K.aukstai.map((a) => [a.id, a]));
-  for (const e of K.elementai.filter((q) => q.rusis === 'baldas' && LUBOS[q.modelis])) { const a = auk.get(e.aukstas); if (!a?.h || a.paskirtis === 'terasa') continue; /* po kupolu lubų nėra */ let [r, L, W] = LUBOS[e.modelis]; const auksta = a.h > 5; if (auksta && r === 'medis') { r = 'ziedas'; L = W = 2.7; }
+  for (const e of K.elementai.filter((q) => q.rusis === 'baldas' && LUBOS[q.modelis])) { const a = auk.get(e.aukstas); if (!a?.h || a.paskirtis === 'terasa' || e.meta?.lauke) continue; /* po kupolu lubų nėra */ let [r, L, W] = LUBOS[e.modelis]; const auksta = a.h > 5; if (auksta && r === 'medis') { r = 'ziedas'; L = W = 2.7; }
     const z = auksta ? Math.min(4.2, a.h - 1.6) : 3.0, v = ap(a.h - 0.25 - z); if (v < 0.25) continue;
     K.deze('sviestuvas', 'iranga', r === 'medis' ? 'medis-azuolas' : 'sviesa-silta', e.pos[0], e.pos[1], e.pos[2] + z, L, W, v, { modelis: 'ateitis-lubos', kampas: e.kampas, aukstas: e.aukstas, kartoti: e.kartoti, meta: { vaizdui: { r } } }); }
 }
