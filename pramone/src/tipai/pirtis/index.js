@@ -1,7 +1,7 @@
 // Pirtys, SPA ir baseinai: nuo kaimo pirtelės iki didelių termų. Gryna logika – be DOM ir three.
 import { apv, plotas, ribos } from '../../vidus/geom.js';
 import { planuok, H, H_RUSIO, PIRTYS } from './planas.js';
-import { atkarpos, durys, langai, sulyginkTarpulangius, vidiniaiStiklai, APD, sienuElementai, centrasT, isorine } from './sienos.js';
+import { atkarpos, durys, langai, sulyginkTarpulangius, vidiniaiStiklai, APD, sienuElementai, centrasT, isorine, kraigoVietos } from './sienos.js';
 import { irenkPirti } from './iranga.js';
 import { baseinoSkyle, konstrukcija, KONSTR } from './konstrukcija.js';
 import { anguKolonos, fasadoKolonos, kolonuPlotai, kolonuVietos, piliastrai } from './kolonos.js';
@@ -73,7 +73,7 @@ function statyk(p, kf, tikMatavimui = false) {
   const turH = Object.fromEntries(pl.turiai.map((t) => [t.id, t.h])), hS = (r) => (r.aukstas < 0 ? H_RUSIO : turH[r.turis] || H);
   const viso = [], truksta = [];
   for (const nr of [-1, 0, 1]) {
-    const pat = pl.patalpos.filter((r) => r.aukstas === nr); if (!pat.length) continue; const ids = new Set(pat.map((r) => r.id)), at = atkarpos(pat);
+    const pat = pl.patalpos.filter((r) => r.aukstas === nr); if (!pat.length) continue; const ids = new Set(pat.map((r) => r.id)), at = atkarpos(pat); const namas = pl.turiai.find((t) => t.id === 'namas'); if (namas) kraigoVietos(at, namas.st);
     truksta.push(...durys(at, pl.jungtys.filter(([a]) => ids.has(a)))); vidiniaiStiklai(at); langai(at, { stiklas: p.stiklas / 100, hT: hS }); viso.push(...at);
   }
   sulyginkTarpulangius(viso);
