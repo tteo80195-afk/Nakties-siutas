@@ -270,7 +270,7 @@
     // vidus: priekinės sienos vidinė pusė ir šviesos šachta iki kambario lubų
     const wi = plain('#f3f2ee', { roughness: 0.9 });
     const im = { stage: 'interior', level: top, part: 'finish', shadow: false };
-    const d = 0.14;
+    const d = 0.143; // e1228: 3 mm prieš mūro sienos vidinę plokštumą – nemirga
     const iface = (e0, e1, y0, y1) => { if (e1 - e0 > 0.005 && y1 - y0 > 0.005) b.poly(im, wi, [wpt(e1, d, y0), wpt(e0, d, y0), wpt(e0, d, y1), wpt(e1, d, y1)], inn); };
     const yIn = yf0 - job.thick;
     iface(-W / 2, W / 2, yIn, wy0);
@@ -1260,7 +1260,7 @@
   function buildTrims(ctx) {
     const p = ctx.p, T0 = N.Core && N.Core.facade && N.Core.facade.trimOf ? N.Core.facade.trimOf(p) : (p.exterior || {}).winTrim;
     if (!T0 || !T0.style || T0.style === 'none' || !(N.Core && N.Core.facade && N.Core.facade.extOpenings)) return;
-    const tw = T0.w || 12, m = matOf(T0.mat || 'fac-paint-white'), b = ctx.batch, proj = 2.5;
+    const tw = T0.w || 12, m = matOf(T0.mat || 'fac-paint-white'), b = ctx.batch, proj = 2.1; // z-fighting: kampinės lentos išorė 2,6 cm – apvadas 5 mm giliau
     for (const x of N.Core.facade.extOpenings(p)) {
       const o = x.o;
       if (o.kind !== 'window') continue;

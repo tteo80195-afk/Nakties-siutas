@@ -62,7 +62,8 @@
       if (!m || m.group !== 'ceil' || m.tex !== 'plaster' || m.apBright || !/^#[0-9a-f]{6}$/i.test(m.color || '')) return;
       const c = hex2(m.color), lum = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
       m.apBright = true;
-      if (lum <= 0.8) return;
+      // jau šviesesnės už numatytąsias sienas (#f7f7f4, L = 0,968) – nekeičiama: kitaip N.MAT spalva skiriasi nuo medžiagų bibliotekos
+      if (lum <= 0.8 || lum > 0.975) return;
       m.color = '#' + c.map((v) => Math.round(v + (255 - v) * 0.9).toString(16).padStart(2, '0')).join('');
     });
   };

@@ -251,21 +251,37 @@
       ? `${money(Math.floor(S.lo / 1000) * 1000)} – ${money(Math.ceil(S.hi / 1000) * 1000)}`
       : money(S.total);
     const dur = S.months ? (S.m90 && S.m90 > S.months + 0.2 ? t('{a}–{b} mėn.', { a: fmtM(S.months), b: fmtM(S.m90) }) : '≈ ' + fmtM(S.months) + ' ' + t('mėn.')) : '–';
+    // R20 (koordinatoriaus sprendimas): paprastoje versijoje – tas pats vienas skaičius kaip viršuje ir „Sąmatoje“; intervalas – „Statybininkams“
+    const one = S.months ? '≈ ' + fmtM(S.months) + ' ' + t('mėn.') : '–';
     const f1 = (v) => (N.fmtN ? N.fmtN(v, 1) : (+v).toFixed(1));
     return `<section class="ek-sum" aria-label="${esc(t('Rezultato santrauka'))}">
       <div class="ek-img" data-ekimg="1" role="img" aria-label="${esc(t('Namo vaizdas'))}"></div>
       <div class="ek-sh"><h2>${esc(S.name)}</h2><span class="mu">${esc(t('Jūsų namo santrauka'))}</span></div>
+      <div class="ek-act doc-top" data-doctop="1"><button class="btn pri" data-act="docsave">${esc(t('Išsaugoti'))}</button><button class="btn" data-act="pdf">${esc(t('Atsisiųsti PDF'))}</button><button class="btn" data-act="docvers">${esc(t('Palyginti variantus'))}</button><button class="btn" data-act="xlsx" title="${esc(t('Excel: sąmata, kiekiai (pirkinių sąrašas), etapai'))}">${esc(t('Sąmata ir pirkinių sąrašas'))}</button></div>
       <div class="ek-kpi">
         <div><span>${esc(t('Naudingasis plotas'))}</span><b>${f1(S.area)} m²</b></div>
-        <div class="ek-k-pr"><span>${esc(t('Kaina'))}</span><b>${esc(price)}</b>${S.lo != null ? `<small>${esc(t('tikėtinas intervalas su rizikomis'))}</small>` : ''}</div>
-        <div><span>${esc(t('Statybos trukmė'))}</span><b>${esc(dur)}</b></div>
+        <div class="ek-k-pr"><span>${esc(t('Kaina'))}</span><b class="simple-only">${esc(money(S.total))}</b><b class="builder-only">${esc(price)}</b>${S.lo != null ? `<small class="builder-only">${esc(t('tikėtinas intervalas su rizikomis'))}</small>` : ''}</div>
+        <div><span>${esc(t('Statybos trukmė'))}</span><b class="simple-only">${esc(one)}</b><b class="builder-only">${esc(dur)}</b></div>
       </div>
       ${N.Levels && N.Levels.switchHtml ? `<div class="ek-lv">${N.Levels.switchHtml(A.p)}</div>` : ''}
       <dl class="ek-picks">${S.picks.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-      <div class="ek-act doc-top" data-doctop="1"><button class="btn pri" data-act="docsave">${esc(t('Išsaugoti'))}</button><button class="btn" data-act="docvers">${esc(t('Palyginti variantus'))}</button><button class="btn" data-act="xlsx" title="${esc(t('Excel: sąmata, kiekiai (pirkinių sąrašas), etapai'))}">${esc(t('Sąmata ir pirkinių sąrašas'))}</button></div>
     </section>`;
   }
   const fmtM = (m) => (N.fmtMonths ? N.fmtMonths(m) : (+m).toFixed(1).replace('.', ','));
+  /** R11: tuščio lapo kortelė – virš 3D langelio (jo pločio), kad nedengtų nei jo mygtukų, nei sklypo, kuriame piešiama
+      (uždengus sklypą planą tekdavo nutolinti: Aruodo 21 krito 97,3 → 87,2 %); jei ten netelpa – į dešinę nuo langelio. */
+  function blankCard() {
+    const m = $('#main'), cv = $('#cv'), v3 = $('#v3'), em = $('#empty');
+    if (!m || !cv || !v3) return;
+    const c = cv.getBoundingClientRect(), v = v3.getBoundingClientRect(), bar = $('#inbar'), top = Math.max(c.top, bar ? bar.getBoundingClientRect().bottom : 0) + 12;
+    m.classList.add('ek-blanktop');
+    m.style.setProperty('--ek-blankl', Math.max(12, Math.round(v.left - c.left)) + 'px');
+    m.style.setProperty('--ek-blankw', Math.round(v.width) + 'px');
+    m.style.setProperty('--ek-blankt', Math.round(top - c.top) + 'px');
+    if (em && em.offsetHeight + top + 12 <= v.top) return;
+    m.classList.remove('ek-blanktop');
+    m.style.setProperty('--ek-blankl', Math.max(16, Math.round(v.right - c.left + 12)) + 'px');
+  }
   function patchDocs() {
     const A = N.App;
     if (!A || !A.panelDocs || A._ekDocs) return;
@@ -297,6 +313,21 @@
       const step0 = A.setStep;
       A.setStep = function () { const r = step0.apply(this, arguments); try { syncFold(); reframe(); } catch (e) { console.warn('EKRANAS setStep', e); } return r; };
     }
+    if (A.setProject) { // R11: tuščiame lape 2D planas – didelis vaizdas (3D langelyje); atidarius namą – kaip žmogaus nustatyta
+      const set0 = A.setProject;
+      A.setProject = function () {
+        const r = set0.apply(this, arguments);
+        try {
+          const Sh = N.Shell, empty = !!this.p && !this.p.rooms.length && !this.viewOnly && !phone();
+          if (Sh && Sh.setSwap) {
+            if (empty && !Sh._swap) { Sh.setSwap(true, false); E._blankSwap = true; $('#main').classList.add('ek-blank'); setTimeout(blankCard, 80); }
+            else if (!empty && E._blankSwap) { E._blankSwap = false; $('#main').classList.remove('ek-blank'); Sh.setSwap(!!(N.LS && String(N.LS.get('nk-swap')) === '1'), false); }
+          }
+        } catch (e) { console.warn('EKRANAS tuščias lapas', e); }
+        return r;
+      };
+    }
+    window.addEventListener('resize', () => { if (E._blankSwap) setTimeout(blankCard, 120); });
     const docs0 = A.panelDocs;
     A.panelDocs = function () {
       let base = docs0.apply(this, arguments), sum = '';
@@ -435,6 +466,17 @@
   }
   E.placeUnderStrip = placeUnderStrip;
 
+  /* ---------- 2D langelio mastelio mygtukai „+ − ⛶“ – langelio antraštėje: apatiniame kampe jie dengė planą (garažą).
+     Telefone antraštė plano lape slepiama – ten mygtukai lieka savo vietoje. ---------- */
+  function zoomBar() {
+    const bs = $('#inbar .inbs'), z = document.querySelector('#cv .zoom'), home = document.querySelector('#cv > .zoomw');
+    if (!bs || !z || !home) return;
+    let w = $('#ekZbar');
+    if (phone()) { if (z.parentNode !== home) home.appendChild(z); if (w) w.remove(); return; }
+    if (!w) { w = document.createElement('span'); w.id = 'ekZbar'; w.className = 'zoomw ek-zbar'; bs.insertBefore(w, bs.firstChild); }
+    if (z.parentNode !== w) w.appendChild(z);
+  }
+
   /* ---------- 10) Telefone antraštėje nėra „Pakartoti“ (p-ekranai.css slepia #redo) – meniu „Projektas“ viršuje: Atšaukti / Pakartoti ---------- */
   function menuUndo() {
     const m = $('#menu');
@@ -513,7 +555,8 @@
     });
     window.addEventListener('resize', () => { if (E._moreOn) setMore(false); });
     // N.Shell / N.App gali būti paruošti vėliau
-    swapUI(); patchInsets(); watchWalk(); menuUndo();
+    swapUI(); patchInsets(); watchWalk(); menuUndo(); zoomBar();
+    window.addEventListener('resize', zoomBar);
     // išsaugojimas: A.save() rašo po 0,9 s – uždarant / perkraunant kortelę iškart po pakeitimo paskutinis pakeitimas dingdavo → įrašoma nedelsiant
     const flush = () => { const A = N.App; if (!A || !A.p || A.viewOnly || !N.Store || !N.Store.save) return; try { clearTimeout(A._st); N.Store.save(A.p); } catch (e) { /* vieta baigėsi – lieka ankstesnė kopija */ } };
     window.addEventListener('pagehide', flush);

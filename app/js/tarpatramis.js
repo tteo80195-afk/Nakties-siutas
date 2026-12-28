@@ -21,6 +21,7 @@
     const pr = CS.proposals(app.p, f).find((x) => x.k === k);
     if (!pr) return false;
     CS.applyOps(app.p, pr.ops);
+    settleColumns(app.p);
     N.Span.hi = null;
     app.commit();
     if (app.toast) app.toast(t('Pritaikyta: {l}. Atšaukti – Ctrl+Z.', { l: pr.label }));
@@ -455,5 +456,133 @@
   }
 
   // N.Span – UI ir suderinamumas: branduolio funkcijos (N.Core.Structure) + plano, pjūvio ir normų sąrašo dalis
-  N.Span = Object.assign({}, CS, { ceilOptions, ceilPanelHTML, setCeil, toolClick, toolPreview, roomPanelHTML, dragStart, dragTo, dragEnd, supInfo, supportPanelHTML, setProduct, removeSupport, wallPanelHTML, toggleBear, apply, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, hi: null });
+  /* ---------- BAIGTA 10a: kolonos ne durų angose, ne laiptuose ir ne per baldus ---------- */
+  /* core/structure.js colPlaces parenka kolonos vietą tik pagal sienas ir laiptus – durų ir baldų nežiūri. Čia ta pati kolona (tas pats
+     profilis ir kiekis – kaina nesikeičia) pastumiama išilgai savo sijos. Atkarpa tarp atramų niekada netampa ilgesnė, nei leidžia
+     profilis (arba nei buvo iki šiol). Kai tokios vietos nėra – kolona lieka, kur buvo (radinys matomas testui). */
+  const HC = 15; // kolonos pėdsako pusė (kaip testuose: 30 × 30 cm)
+  const SOFT = /^(rug|ceilingLight|pendant|mirror|towel|wallLight|picture|curtain)$/;
+  const LIVE_ROOMS = ['living', 'kitchen', 'bedroom', 'kids'];
+  function colCheck(p) {
+    const geo = new Map(), furn = new Map(), stairs = [];
+    const lg = (l) => { if (!geo.has(l)) geo.set(l, N.levelGeom(p, l)); return geo.get(l); };
+    (p.items || []).forEach((it) => {
+      const def = N.ITEMS[it.cat];
+      if (!def) return;
+      if (def.stairs) { stairs.push({ level: it.level, parts: (N.stairHoleParts ? N.stairHoleParts(it, 30) : []).concat([G.itemPts(it, N.itemDims(it).w, N.itemDims(it).d)]) }); return; }
+      if (SOFT.test(def.model || '')) return;
+      const dm = N.itemDims(it);
+      if (!dm || dm.h < 40) return;
+      if (!furn.has(it.level)) furn.set(it.level, []);
+      furn.get(it.level).push(G.itemPts(it, dm.w, dm.d));
+    });
+    const sq = (xy) => [[xy[0] - HC, xy[1] - HC], [xy[0] + HC, xy[1] - HC], [xy[0] + HC, xy[1] + HC], [xy[0] - HC, xy[1] + HC]];
+    return {
+      door: (l, xy) => lg(l).openings.some((at) => {
+        if (at.o.kind !== 'door') return false;
+        const L = G.dist(at.wall.a, at.wall.b), pr = G.proj(at.wall.a, at.wall.b, xy);
+        return pr.d < 32 + HC && Math.abs(pr.t * L - at.along) < (at.o.w || 90) / 2 + HC + 3;
+      }),
+      stairs: (l, xy) => { const q = sq(xy); return stairs.some((s) => (s.level === l || s.level === l - 1) && s.parts.some((pp) => q.some((v) => G.inPoly(v, pp)) || pp.some((v) => G.inPoly(v, q)) || G.inPoly(xy, pp))); },
+      furn: (l, xy) => { const q = sq(xy); return (furn.get(l) || []).filter((ip) => q.some((v) => G.inPoly(v, ip)) || ip.some((v) => G.inPoly(v, q)) || G.inPoly(xy, ip)).length; },
+      mid: (l, xy) => p.rooms.some((r) => r.level === l && LIVE_ROOMS.includes(r.type) && r.pts.length >= 3 && G.inPoly(xy, r.pts)) && !lg(l).walls.some((w) => w.kind !== 'fence' && G.proj(w.a, w.b, xy).d <= (w.t || 12) / 2 + 30),
+      bear: (l, xy) => N.bearingWalls(p, l).some((w) => G.proj(w.a, w.b, xy).d <= (w.t || 20) / 2 + 5),
+      inside: (l, xy) => N.levelPolys(p, l).some((pp) => G.inPoly(xy, pp)),
+    };
+  }
+  /** Pastumia sijų kolonas. Grąžina pastumtų kolonų skaičių. */
+  function settleColumns(p) {
+    const sup = p.supports || [];
+    if (!sup.some((c) => c.kind === 'column')) return 0;
+    let C = null, moved = 0;
+    const levels = lvls(p);
+    for (const b of sup.filter((x) => x.kind === 'beam')) {
+      const L = G.dist(b.a, b.b), u = unit(b.a, b.b), off = Math.max(0, (L - (b.clear || L)) / 2), end = L - off;
+      const sOf = (c) => (c.x - b.a[0]) * u[0] + (c.y - b.a[1]) * u[1];
+      const tops = sup.filter((c) => c.kind === 'column' && c.beam === b.id && c.x != null).sort((x, y) => sOf(x) - sOf(y));
+      if (!tops.length) continue;
+      C = C || colCheck(p);
+      const groups = tops.map((c) => {
+        const under = sup.filter((d) => d.kind === 'column' && d.under === b.id && Math.abs(d.x - c.x) < 2 && Math.abs(d.y - c.y) < 2);
+        const all = [c].concat(under);
+        // kito aukšto / kitos sijos kolona toje pačioje vietoje – apkrova perduodama žemyn; pastūmus vieną, reikėtų atskiro pamato
+        const fixed = sup.some((d) => d.kind === 'column' && !all.includes(d) && d.x != null && Math.hypot(d.x - c.x, d.y - c.y) < 15);
+        return { c, under, all, fixed, s: sOf(c) };
+      });
+      const hard = (g, xy) => g.all.some((c) => C.door(c.level, xy) || C.stairs(c.level, xy));
+      const cost = (g, xy) => g.all.reduce((n, c) => n + 1000 * C.furn(c.level, xy) + (C.mid(c.level, xy) ? 200 : 0), 0);
+      if (!groups.some((g) => hard(g, [g.c.x, g.c.y]) || cost(g, [g.c.x, g.c.y]) >= 1000)) continue;
+      const row = CS.beamRow(b), kb = Math.max(1, Math.sqrt((b.trib || 0) / (((N.STRUCT_RULES || {}).beam || {}).loadWidthM || 5)));
+      const was = [off].concat(groups.map((g) => g.s), [end]), wasMax = Math.max(...was.slice(1).map((v, i) => v - was[i]));
+      const maxSeg = Math.max(wasMax, ((row && row.maxSpanCm) || 0) / kb) + 0.5;
+      // žemesni aukštai: naujoje vietoje kolonai ten neturi prireikti atramos, kurios šiandien nėra
+      const supported = (g, xy) => levels.filter((l) => l < b.level).every((l) => !C.inside(l, xy) || g.under.some((d) => d.level === l) || C.bear(l, xy));
+      const cand = groups.map((g) => {
+        const list = [];
+        const add = (s, cur) => {
+          const xy = cur ? [g.c.x, g.c.y] : [Math.round(b.a[0] + u[0] * s), Math.round(b.a[1] + u[1] * s)];
+          if (!cur && (hard(g, xy) || !supported(g, xy))) return;
+          // esama vieta baudžiama tik už tai, dėl ko ji netinka; pajudinimas kainuoja – kolona, kuriai nieko netrūksta, lieka vietoje
+          list.push({ s, xy, v: cur ? g.all.reduce((n, c) => n + 1000 * C.furn(c.level, xy), 0) + (hard(g, xy) ? 1e7 : 0) : cost(g, xy) + 100 + Math.abs(s - g.s) * 0.1 });
+        };
+        if (!g.fixed) for (let s = off + 30; s <= end - 30; s += 5) add(s, false);
+        add(g.s, true); // esama vieta – atsarga, kai geresnės nėra
+        return list.sort((x, y) => x.s - y.s);
+      });
+      // dinaminis programavimas: kolonų vietos didėjančia tvarka, atkarpos ≤ maxSeg
+      let prev = cand[0].map((q) => ({ q, v: q.s - off <= maxSeg ? q.v : Infinity, back: null }));
+      for (let k = 1; k < groups.length; k++) {
+        prev = cand[k].map((q) => {
+          let best = Infinity, back = null;
+          for (const a of prev) if (a.v < best && q.s - a.q.s >= 60 && q.s - a.q.s <= maxSeg) { best = a.v; back = a; }
+          return { q, v: best + q.v, back };
+        });
+      }
+      let tail = null;
+      for (const a of prev) if (end - a.q.s <= maxSeg && a.v < (tail ? tail.v : Infinity)) tail = a;
+      if (!tail) continue;
+      for (let k = groups.length - 1, a = tail; a; a = a.back, k--) {
+        const g = groups[k], xy = a.q.xy;
+        if (xy[0] === g.c.x && xy[1] === g.c.y) continue;
+        g.all.forEach((c) => { c.x = xy[0]; c.y = xy[1]; moved++; });
+      }
+    }
+    if (moved) p._rev = (p._rev || 0) + 1;
+    return moved;
+  }
+  /** Kolonai nėra kitos vietos (profilis neleidžia ilgesnės atkarpos) – pastumiamos durys išilgai savo sienos: tos pačios
+   *  patalpos abiejose pusėse, ≥ 10 cm nuo sienos galų ir kitų angų. */
+  function slideDoors(p) {
+    const cols = (p.supports || []).filter((c) => c.kind === 'column' && c.x != null);
+    let moved = 0;
+    for (const li of [...new Set(cols.map((c) => c.level))]) {
+      const g = N.levelGeom(p, li), here = cols.filter((c) => c.level === li);
+      const inDoor = (at, along, c) => { const L = G.dist(at.wall.a, at.wall.b), pr = G.proj(at.wall.a, at.wall.b, [c.x, c.y]); return pr.d < 32 + HC && Math.abs(pr.t * L - along) < (at.o.w || 90) / 2 + HC + 3; };
+      for (const at of g.openings) {
+        if (at.o.kind !== 'door' || !here.some((c) => inDoor(at, at.along, c))) continue;
+        const w = at.wall, L = G.dist(w.a, w.b), u = unit(w.a, w.b), hw = (at.o.w || 90) / 2;
+        const sides = (al) => [1, -1].map((sg) => { const q = [w.a[0] + u[0] * al - u[1] * sg * ((w.t || 12) / 2 + 12), w.a[1] + u[1] * al + u[0] * sg * ((w.t || 12) / 2 + 12)]; const r = p.rooms.find((x) => x.level === li && x.pts.length >= 3 && G.inPoly(q, x.pts)); return r ? r.id : null; }).join('|');
+        const was = sides(at.along), others = g.openings.filter((o) => o !== at && o.wall === w);
+        let done = false;
+        for (let d = 5; d <= 160 && !done; d += 5) {
+          for (const al of [at.along + d, at.along - d]) {
+            if (al - hw < 10 || al + hw > L - 10) continue;
+            if (others.some((o) => Math.abs(o.along - al) < hw + (o.o.w || 90) / 2 + 10)) continue;
+            if (here.some((c) => inDoor(at, al, c))) continue;
+            if (sides(al - hw + 8) !== was || sides(al + hw - 8) !== was || sides(al) !== was) continue;
+            at.o.x = Math.round(w.a[0] + u[0] * al); at.o.y = Math.round(w.a[1] + u[1] * al);
+            moved++; done = true;
+            break;
+          }
+        }
+      }
+    }
+    if (moved) p._rev = (p._rev || 0) + 1;
+    return moved;
+  }
+  // generatorius ir šablonų pataisos kolonas gauna per CS.auto – sutvarkoma iškart, kol baldai dar nesustatyti
+  const auto0 = CS.auto;
+  CS.auto = CS.autoSupport = function (p, ...a) { const r = auto0.call(this, p, ...a); if (N.Span) N.Span.settleColumns(p); return r; };
+
+  N.Span = Object.assign({}, CS, { settleColumns, slideDoors, ceilOptions, ceilPanelHTML, setCeil, toolClick, toolPreview, roomPanelHTML, dragStart, dragTo, dragEnd, supInfo, supportPanelHTML, setProduct, removeSupport, wallPanelHTML, toggleBear, apply, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, hi: null });
 })();

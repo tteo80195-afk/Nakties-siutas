@@ -149,7 +149,7 @@
       if (det) obox(A.metal, C0, u, n, W * 0.2 - 20, W * 0.2 + 20, -20, 20, y1 + 0.2, y1 + 0.8, 'nNuUt');
       // tamsios medinės apdailos intarpas priekiniame fasade (trečdalis pločio, per visą aukštį) ir galinėje sienoje
       const ab = at(0, h.face * Dd / 2), AN = [n[0] * h.face, n[1] * h.face], a0 = hs(8) < 0.5 ? -W / 2 : W / 6;
-      obox(A.wallOf('woodD'), ab, u, AN, a0, a0 + W / 3, 0, 3, y0 + 0.65, y1 + 0.45, 'nuUt');
+      obox(A.wallOf('woodD'), ab, u, AN, a0, a0 + W / 3, 0, 3, y0 + 0.65, y1 + 0.45, 'nuU'); // be viršaus: sutaptų su parapeto viršumi (z-fighting)
     } else if (!h.hip) {
       [-1, 1].forEach((sg) => {
         ra.quad(Pq(-Wx, sg * Dx, ye), Pq(Wx, sg * Dx, ye), Pq(Wx, 0, yr), Pq(-Wx, 0, yr), nUp(sg));
@@ -265,11 +265,12 @@
       // įvažiavimas iki gatvės ir (≈ 55 %) automobilis jame
       const lineD = h.face > 0 ? -40 : 1180, len = Math.abs(lineD - (h.dc + h.face * gd / 2));
       if (len > 200 && len < 3500) {
-        const st = 300;
-        for (let o = 0; o < len - 1; o += st) { const o1 = Math.min(len, o + st), qm = at(gs, h.face * (gd / 2 + (o + o1) / 2)), gy = M(ground(p, qm[0], qm[1])) + 0.05; obox(A.drive, gb, u, GN, gs - 150, gs + 150, o, o1, gy - 0.05, gy, 'tnNuU'); }
-        const g0 = at(gs - 160, h.face * gd / 2), g1 = at(gs + 160, h.face * gd / 2), g2 = at(gs + 160, h.face * (gd / 2 + len)), g3 = at(gs - 160, h.face * (gd / 2 + len));
-        c.driveKeep.push({ pts: [g0, g1, g2, g3], pad: 10 });
-        if (hs(7) < 0.85) { const q = at(gs, h.face * (gd / 2 + 320)); c.driveCars.push({ q, yaw: Math.atan2(-GN[1], GN[0]) }); }
+        const st = 300, mine = N.sitePolygon(p), our = (o0, o1) => [-160, 0, 160].some((ds2) => [o0, (o0 + o1) / 2, o1].some((o) => N.G.inPoly(at(gs + ds2, h.face * (gd / 2 + o)), mine)));
+        let run = 0; while (run < len - 1 && !our(run, Math.min(len, run + st))) run = Math.min(len, run + st); // kaimyno įvažiavimas neina per mūsų sklypą (ir namą)
+        for (let o = 0; o < run - 1; o += st) { const o1 = Math.min(run, o + st), qm = at(gs, h.face * (gd / 2 + (o + o1) / 2)), gy = M(ground(p, qm[0], qm[1])) + 0.05; obox(A.drive, gb, u, GN, gs - 150, gs + 150, o, o1, gy - 0.05, gy, 'tnNuU'); }
+        const g0 = at(gs - 160, h.face * gd / 2), g1 = at(gs + 160, h.face * gd / 2), g2 = at(gs + 160, h.face * (gd / 2 + run)), g3 = at(gs - 160, h.face * (gd / 2 + run));
+        if (run > 0) c.driveKeep.push({ pts: [g0, g1, g2, g3], pad: 10 });
+        if (hs(7) < 0.85 && run >= 600) { const q = at(gs, h.face * (gd / 2 + 320)); c.driveCars.push({ q, yaw: Math.atan2(-GN[1], GN[0]) }); }
       }
     }
     // pašto dėžutė prie sklypo ribos

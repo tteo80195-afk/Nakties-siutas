@@ -121,7 +121,9 @@
 #pstrip{gap:18px}
 #pstrip .ps-i+.ps-i{padding-left:16px;border-left:1px solid var(--line)}
 /* antraštė: „Kur esu · aukštas · kambarys“ nenukerpamas (U4) – vietą atiduoda prekės ženklo tekstas ir versijos jungiklio paraštės */
-@media (min-width:1251px){#hdr .where{flex:none;min-width:auto}#hdr .whereb{max-width:none}#hdr .whereb .crumb{flex:none;max-width:none}}
+/* 1280: vaikščiojant ilgas „aukštas · kambarys“ išstumdavo Pagalbą ir Meniu už ekrano krašto – dabar pirma traukiasi projekto
+   pavadinimas (visas – užuominoje), ir tik tada, kai nebėra kur, – kelias */
+@media (min-width:1251px){#hdr .pname{flex:0 10000 170px;min-width:90px;width:auto}#hdr .where{flex:0 1 auto;min-width:0}#hdr .whereb{max-width:100%;min-width:0}#hdr .whereb .crumb{flex:0 1 auto;min-width:0;max-width:none}}
 @media (max-width:2000px){#hdr .brand .bt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @media (min-width:1251px) and (max-width:1700px){#hdr .us-ver button{padding:0 9px}#hdr .hr{gap:2px}}
 /* grįžus: vienas pagrindinis – „Tęsti projektą“; „Rinktis šabloną“ – antrinis (rėmelis) */
@@ -263,6 +265,7 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
 .ek-ksec{margin:18px 0 6px;font-size:15px}
 .ek-kf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .ek-kc .ek-kpv canvas{width:100%;height:100%;display:block;object-fit:cover}
+.ek-kc .ek-kpv canvas[hidden]{display:none}
 .ek-kr{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3}
 .ek-kpre{font-style:normal;font-weight:600;font-size:10.5px;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,#b7791f 16%,transparent);color:#8a5a12;white-space:nowrap}
 .ek-kmore{margin-top:10px;width:100%}
@@ -499,3 +502,19 @@ body.v-simple #svg g.t34 text,body.v-simple #svg g.t34 line[stroke="#7a2e8e"]{di
 .ek-rep .btn{width:100%}
 /* Architektūra – pridėto elemento tikslūs matmenys */
 .ek-adim{padding:6px 8px 10px;border-left:3px solid rgba(35,64,255,.35);margin:-2px 0 8px}
+
+/* 2D langelio mastelio mygtukai – antraštėje, ne ant plano (ekranas-ui.js zoomBar) */
+#inbar .zoomw.ek-zbar{position:static;display:flex;margin:0;gap:0}
+#inbar .ek-zbar .zoom{display:flex;flex-direction:row;padding:0;gap:0;border:0;box-shadow:none;background:none;border-radius:0}
+#inbar .ek-zbar .zoom button{width:27px;height:28px;border-radius:8px}
+#inbar .ek-zbar .zoom .ic{width:16px;height:16px}
+main.inoff #inbar .ek-zbar,main.walk #inbar .ek-zbar{display:none}
+#inbar .inttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@container cvw (max-width:300px){#inbar .inttl{display:none}}
+/* apkeistame vaizde 3D – mažame langelyje: kameros mygtukai be užrašų (užrašas – užuominoje), kad juosta tilptų vienoje eilutėje */
+@media (min-width:701px){#main.swap:not(.walk) .v3bar #v3cam .vb>span,#main.swap:not(.walk) .v3bar #ekMore>span,#main.swap:not(.walk) .v3bar #ekMore .ek-l{display:none!important}#main.swap:not(.walk) .v3bar #v3cam .vb,#main.swap:not(.walk) .v3bar #ekMore{padding:0 7px}}
+/* 1251–1365 px: kad ir su patalpos vardu kelyje tilptų projekto pavadinimas, Pagalba ir Meniu */
+@media (min-width:1251px) and (max-width:1365px){#hdr .pname{padding-left:6px;padding-right:6px}}
+/* R11: tuščias lapas – kortelė virš 3D langelio (sklypas lieka laisvas), netelpant – šalia jo */
+#main.swap.ek-blank #empty{left:var(--ek-blankl,16px);right:16px}
+#main.swap.ek-blank.ek-blanktop #empty{left:var(--ek-blankl);right:auto;width:var(--ek-blankw);top:var(--ek-blankt);bottom:auto;transform:none;margin:0}

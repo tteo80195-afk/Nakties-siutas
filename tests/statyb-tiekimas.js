@@ -18,13 +18,14 @@ async function run() {
   await load('seimos-100');
   const snap = () => pg.evaluate(() => { const c = JSON.parse(JSON.stringify(N.App.p)); delete c.updated; delete c._rev; return JSON.stringify(c); });
   const nums = () => pg.evaluate(() => { const p = N.App.p, e = N.Norms.energy(p); return JSON.stringify([N.estimate(p, { extras: false }).total, N.estimate(p).total, e.cls, +e.C1.toFixed(6)]); });
+  await pg.evaluate(() => { if (N.App.simOpts) N.App.simOpts(); }); // e1228: numatytąjį p.schedule įrašo KAINŲ simui.js (simOpts) vos parodžius kainos skydelį – įrašoma prieš momentinę kopiją, kad testas matuotų tik STATYB modulius
   const p0 = await snap(), n0 = await nums();
 
   /* ---------- 1) grafikas ---------- */
-  const D = await pg.evaluate(() => { const S = N.Statyb, p = N.App.p, keys0 = Object.keys(p).join(), Q = S.supply(p), est = N.estimate(p), G = S.progress(p), sum = (a, f) => a.reduce((x, y) => x + f(y), 0), days = (a, c) => Math.round((new Date(c) - new Date(a)) / 864e5);
+  const D = await pg.evaluate(() => { const S = N.Statyb, p = N.App.p, sched0 = JSON.stringify(p.schedule), keys0 = Object.keys(p).join(), Q = S.supply(p), est = N.estimate(p), G = S.progress(p), sum = (a, f) => a.reduce((x, y) => x + f(y), 0), days = (a, c) => Math.round((new Date(c) - new Date(a)) / 864e5);
     const by = (id) => Q.rows.find((r) => r.group === id), K = N.Builder.buy({ plan: G.sim, e: G.est }), kWin = K.find((x) => /Langai/.test(x.stage)), wd = (ymd) => { let n = 0; const d = new Date(ymd); return d.getDay(); };
     const roof = G.stages.find((s) => s.kind === 'roof');
-    return { keys: Object.keys(p).join() === keys0, sched: 'schedule' in p, orders: 'orders' in p, statyb: 'statyb' in p, n: Q.n, total: Q.total, estM: sum(est.lines.filter((l) => l.m > 0.005 && l.tag !== 'extras'), (l) => l.m), unchecked: Q.unchecked, buf: Q.buf, kBuf: N.ORDERS_DATA.deliveryBeforeWorkdays.value,
+    return { keys: Object.keys(p).join() === keys0, sched: JSON.stringify(p.schedule) !== sched0, orders: 'orders' in p, statyb: 'statyb' in p, n: Q.n, total: Q.total, estM: sum(est.lines.filter((l) => l.m > 0.005 && l.tag !== 'extras'), (l) => l.m), unchecked: Q.unchecked, buf: Q.buf, kBuf: N.ORDERS_DATA.deliveryBeforeWorkdays.value,
       order: Q.rows.every((r) => r.order <= r.delivery && r.delivery <= r.need && days(r.order, r.delivery) === r.lead), sorted: Q.rows.every((r, i) => i === 0 || Q.rows[i - 1].order <= r.order), allNo: Q.rows.every((r) => r.checked === false && !r.own && /taisyklė|be šaltinio/.test(r.src)), keysU: new Set(Q.rows.map((r) => r.key)).size === Q.n,
       stagesN: new Set(Q.rows.map((r) => r.stage)).size, stWith: G.stages.filter((s) => s.matCost > 0.5).length, win: by('langai'), kWin: kWin.lead, truss: by('santvaros'), cover: by('stogo-danga'), pump: by('siurblys'), rec: by('rekuperatorius'), slab: by('perdangos'), conc: Q.rows.find((r) => r.group === 'betonas' && r.kind === 'found'), roofD0: roof.d0, roofLead: S.leadOf('roof'), foundLead: S.leadOf('found'),
       peak: Q.peak, pallets: sum(Q.rows, (r) => r.pallets), review: Q.review, note: Q.note, reviewed: Q.reviewed, items: S.SUPPLY_ITEMS.filter((x) => x.days != null).map((x) => x.id + ':' + x.days).join() }; });

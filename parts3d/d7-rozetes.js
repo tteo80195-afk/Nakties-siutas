@@ -10,9 +10,48 @@
     try {
       const v = N.Eng && N.Eng.view ? N.Eng.view(p) : null;
       if (v) for (const k of Object.keys(v)) if (Array.isArray(v[k])) for (const q of v[k]) if (q && q.wall && (q.t === 'socket' || q.t === 'switch' || q.t === 'switch2') && isFinite(q.x) && isFinite(q.y)) pts.push(q);
+      pts = rzOutOfOpenings(p, pts);
     } catch (e) { console.error('3D: rozetės', e); pts = []; }
     rzCache.set(p, { key, pts });
     return pts;
+  }
+  /** KVP: taškas durų ar lango angoje perkeliamas išilgai sienos už angos krašto (14 cm), į tą pusę, kuri arčiau ir laisva; kai abi
+   *  pusės užimtos – ant artimiausios laisvos vietos kitoje sienoje toje pačioje patalpoje. Grąžina naują sąrašą (N.Eng taškai nekeičiami). */
+  function rzOutOfOpenings(p, pts) {
+    const geo = {}, G = N.G;
+    const lg = (l) => { if (!(l in geo)) { try { geo[l] = N.levelGeom(p, l); } catch (e) { geo[l] = null; } } return geo[l]; };
+    const inOpening = (l, x, y, z, m) => p.openings.some((a) => {
+      if ((a.level || 0) !== l || (a.kind !== 'window' && a.kind !== 'door')) return false;
+      const s = a.sill || 0;
+      return z > s - 4 && z < s + (a.h || 210) + 4 && Math.hypot(a.x - x, a.y - y) < a.w / 2 + m;
+    });
+    return pts.map((q) => {
+      const l = q.level || 0, z = q.z || 30;
+      if (!inOpening(l, q.x, q.y, z, 2)) return q;
+      const g = lg(l);
+      if (!g) return q;
+      const a = (q.ang || 0) * Math.PI / 180, nx = Math.cos(a), ny = Math.sin(a);
+      const room = p.rooms.find((r) => (r.level || 0) === l && r.pts && G.inPoly([q.x + nx * 15, q.y + ny * 15], r.pts));
+      let best = null;
+      for (const w of g.walls) {
+        const L = G.dist(w.a, w.b);
+        if (L < 20 || w.kind === 'fence') continue;
+        const ux = (w.b[0] - w.a[0]) / L, uy = (w.b[1] - w.a[1]) / L;
+        for (let s = 8; s <= L - 8; s += 4) {
+          const x = w.a[0] + ux * s, y = w.a[1] + uy * s, d = Math.hypot(x - q.x, y - q.y);
+          if (best && d >= best.d) continue;
+          // pusė į patalpą: ta pati patalpa kaip pradinio taško
+          const half = (w.t || 12) / 2;
+          let sx = -uy, sy = ux;
+          const inR = (k) => !room || G.inPoly([x + sx * k * (half + 6), y + sy * k * (half + 6)], room.pts);
+          if (!inR(1)) { if (!inR(-1)) continue; sx = -sx; sy = -sy; } else if (!room && sx * nx + sy * ny < 0) { sx = -sx; sy = -sy; }
+          const px = x + sx * half, py = y + sy * half;
+          if (inOpening(l, px, py, z, 10)) continue;
+          best = { d, x: px, y: py, ang: Math.round((Math.atan2(sy, sx) * 180) / Math.PI) };
+        }
+      }
+      return best && best.d < 260 ? Object.assign({}, q, { x: Math.round(best.x), y: Math.round(best.y), ang: best.ang }) : q;
+    });
   }
   /** Prilipdo tašką prie artimiausios sienos paviršiaus: grąžina { x, y } (cm) tikrame sienos paviršiuje. */
   function rzSnap(g, q, nx, ny) {

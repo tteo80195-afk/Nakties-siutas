@@ -723,9 +723,14 @@
         }
         if (spec.look === 'wood') o.m *= 1 + (pn(u * 2, v * 70, 2, 70, seed + 41) - 0.5) * 0.16 + (pn(u * 9, v * 140, 9, 140, seed + 42) - 0.5) * 0.08;
         if (spec.look === 'concrete') o.m *= 1 + (pf(u, v, 3, 3, 4, seed + 43) - 0.5) * 0.14 + (ph2(Math.floor(u * 400), Math.floor(v * 400), seed + 44) - 0.5) * 0.03;
+        if (spec.look === 'slate') o.m *= 1 + (pf(u, v, 4, 12, 4, seed + 45) - 0.5) * 0.26;
+        if (spec.look === 'granite') o.m *= 1 + (ph2(Math.floor(u * 420), Math.floor(v * 420), seed + 46) - 0.5) * 0.3;
+        if (spec.look === 'limestone') o.m *= 1 + (pf(u, v, 3, 3, 4, seed + 47) - 0.5) * 0.1;
         if (spec.travertine) o.m += (pn(u * 5, v * 70, 5, 70, seed + 31) - 0.5) * 0.09 + (pf(u, v, 3, 3, 3, seed + 32) - 0.5) * 0.08 - (ph2(Math.floor(u * 140), Math.floor(v * 90), seed + 33) < 0.012 ? 0.1 : 0);
         o.k = 1 - body;
         o.h = bev * (0.85 + 0.15 * pn(u * 40, v * 40, 40, 40, seed + 5)) - (1 - body) * 0.3;
+        // rievėtos plytelės: vertikalios rievės kas 40 mm (žingsnis – prielaida – tikslinama)
+        if (spec.look === 'fluted') { const rib = Math.abs(Math.sin((u * nu * tw / 40) * Math.PI)); o.h = o.h * (0.3 + 0.7 * rib); o.m *= 0.88 + 0.14 * rib; }
         o.r = (1 - body) * 0.65;
       };
     },
@@ -989,6 +994,7 @@
   function floorGloss(mat) {
     if (!mat || mat.fable || mat.gloss === 'matt' || (mat.group !== 'floor' && mat.group !== 'wall' && mat.group !== 'tile' && mat.group !== 'worktop')) return null;
     const id = String(mat.id || ''), n = String(mat.name || ''), tex = mat.tex, g = glossOf(mat);
+    if (mat.look && mat.look !== 'metro') return null; // betono / akmens / teraco išvaizdos plytelės – matinės, be glazūros
     if (mat.group === 'wall' || mat.group === 'tile') return (tex === 'tile' || tex === 'marble' || (mat.group === 'tile' && tex === 'brick')) ? (g === 'semi' ? { kind: 'walltile', rough: 0.34, la: 0.35, K: 0, cr: 0.15 } : { kind: 'walltile', rough: tex === 'marble' ? 0.14 : 0.18, la: 0.42, K: 0, cr: 0.08 }) : null; // vonios / virtuvės sienų plytelės: glazūra atspindi lempas ir langus (GV zondas)
     if (mat.group === 'worktop') return (tex === 'stone' || tex === 'marble') && !/laminuot/i.test(n) ? { kind: 'worktop', rough: tex === 'marble' ? 0.12 : 0.16, la: 0.6, K: 0, cr: 0.06, depth: 0.3 } : /laminuot|kompakt|hpl/i.test(n) ? { kind: 'worktop-lam', rough: 0.42, la: 0, K: 0 } : null; // stalviršiai: kvarcas / granitas / keramika blizga, laminatas pusiau matinis
     if (/vinyl|vinil|-lam-|laminat|pvc/i.test(id + ' ' + n)) return null;
@@ -1048,9 +1054,9 @@
   }
   const isHexMat = (mat) => (mat.tex === 'tile' || mat.tex === 'marble') && (mat.lay === 'hex' || /šešiakamp|hexag|\bhex\b|-hex/i.test(String(mat.name || '') + ' ' + String(mat.id || '')));
   // šešiakampių plytelių skenuoto (kvadratinių plytelių) rinkinio nėra – naudojama procedūrinė šešiakampė tekstūra
-  if (typeof matHook === 'function') { const mh0 = matHook; matHook = function (name, m) { if (name === 'scanOf' && m && (isHexMat(m) || m.joint || (m.group === 'tile' && (m.tex === 'brick' || m.tex === 'stone')))) return null; return mh0.apply(this, arguments); }; }
+  if (typeof matHook === 'function') { const mh0 = matHook; matHook = function (name, m) { if (name === 'scanOf' && m && (isHexMat(m) || m.joint || m.look || (m.group === 'tile' && (m.tex === 'brick' || m.tex === 'stone')))) return null; return mh0.apply(this, arguments); }; }
   /** Papildomi tekstūros talpyklos raktai (a-core.js getTexture): parametrai, šešiakampis raštas – kad medžiagos su ta pačia spalva / dydžiu nesidalytų tekstūra. */
-  function pbrKeyExtra(mat) { return (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (isHexMat(mat) ? '|hex' : '') + ((mat.group === 'ceil' || mat.group === 'wall') && /siding/.test(mat.tex) ? '|calm' : '') + (mat.group === 'tile' && (mat.tex === 'stone' || mat.tex === 'brick' || mat.tex === 'wood' || mat.tex === 'concrete') ? '|' + mat.id : ''); }
+  function pbrKeyExtra(mat) { return (mat.param ? '|p' + JSON.stringify(mat.param) : '') + (isHexMat(mat) ? '|hex' : '') + (mat.look ? '|' + mat.look + (mat.tileWH ? mat.tileWH.join('x') : '') : '') + ((mat.group === 'ceil' || mat.group === 'wall') && /siding/.test(mat.tex) ? '|calm' : '') + (mat.group === 'tile' && (mat.tex === 'stone' || mat.tex === 'brick' || mat.tex === 'wood' || mat.tex === 'concrete') ? '|' + mat.id : ''); }
   function pbrSpec(mat) {
     const sp = pbrSpec0(mat);
     if (sp && sp.S > pbrCap()) { const f = sp.S / pbrCap(); sp.S = pbrCap(); if (sp.gapPx) sp.gapPx /= f; if (sp.mortarPx) sp.mortarPx /= f; }
@@ -1065,7 +1071,7 @@
       const nm = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(mat.name || ''), td = nm ? [parseFloat(nm[1].replace(',', '.')), parseFloat(nm[2].replace(',', '.'))] : [60, 60], g = tileGrid(td, Math.min(td[0], td[1]) >= 50 ? 2 : Math.min(td[0], td[1]) >= 20 ? 3 : 4);
       return { gen: 'tiles', world: (g[0] * td[0]) / 100, worldV: (g[1] * td[1]) / 100, S: 512, depth: 1.0, rough: 0.35, n: g, groutMM: 2, tileMM: [td[0] * 10, td[1] * 10], tvar: 0.09, look: mat.tex };
     }
-    const t = mat.tex;
+    const t = mat.look === 'metro' && mat.group === 'tile' ? 'brick' : mat.tex; // „metro“ – glazūruotų plytelių generatorius
     const tileCm = mat.tile || 60;
     switch (t) {
       // lentos: tikras plotis iš medžiagos rašto (E7, 180 mm → 12 eilių = 2,16 m), kitaip 200 mm
@@ -1102,13 +1108,14 @@
         const gg = g.slice();
         if (lay === 'offset' && gg[1] % 2) gg[1] *= 2;
         if (lay === 'third' && gg[1] % 3) gg[1] *= 3;
-        return { gen: 'tiles', world: (gg[0] * td[0]) / 100, worldV: (gg[1] * td[1]) / 100, S: 512, depth: mb ? 1.2 : 1.6, rough: mb ? 0.14 : 0.2, n: gg, groutMM: grout, tileMM: [td[0] * 10, td[1] * 10], marble: mb, layout: lay , tvar: mat.tvar};
+        const LK = { concrete: { rough: 0.45, depth: 1.0, tvar: 0.09 }, travertine: { rough: 0.55, depth: 1.2 }, terrazzo: { rough: 0.3, depth: 1.2 }, slate: { rough: 0.75, depth: 2.2, tvar: 0.14 }, fluted: { rough: 0.2, depth: 3 } }[mat.look] || {};
+        return Object.assign({ gen: 'tiles', world: (gg[0] * td[0]) / 100, worldV: (gg[1] * td[1]) / 100, S: 512, depth: mb ? 1.2 : 1.6, rough: mb ? 0.14 : 0.2, n: gg, groutMM: grout, tileMM: [td[0] * 10, td[1] * 10], marble: mb, layout: lay, tvar: mat.tvar, look: mat.look, terrazzo: mat.look === 'terrazzo', travertine: mat.look === 'travertine' }, LK);
       }
       case 'brick':
         if (mat.group === 'tile') { // „metro“ plytelės – glazūruotos, tikro dydžio (iš pavadinimo „10×30“ / tileWH), siūlė 2,5 mm, ne klinkeris
           const nm = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(mat.name || ''), dm = mat.tileWH ? mat.tileWH.map(Number) : nm ? [parseFloat(nm[1].replace(',', '.')), parseFloat(nm[2].replace(',', '.'))] : [mat.tile || 30, (mat.tile || 30) / 3];
           const Lm = Math.max(dm[0], dm[1]) * 10, Hm = Math.min(dm[0], dm[1]) * 10, j = Math.min(4, matHook('jointMM', mat) || 2.5), asp = (Lm + j) / (Hm + j), rows = Math.max(2, Math.round(4 * asp)), world = (4 * (Lm + j)) / 1000;
-          return { gen: 'bricks', world, worldV: (rows * (Hm + j)) / 1000, S: 512, depth: 1.8, rough: 0.2, mortarPx: (j / (world * 1000)) * 512, aspect: asp, glaze: true };
+          return { gen: 'bricks', world, worldV: (rows * (Hm + j)) / 1000, S: 512, depth: 1.8, rough: 0.2, mortarPx: (j / (world * 1000)) * 512, aspect: asp, glaze: true, groutMM: j, tileMM: [Lm, Hm] };
         }
         return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
@@ -1450,7 +1457,7 @@
   function jointColor(mat) {
     if (mat.joint) return mat.joint; // APDAILA: pasirinkta siūlių spalva
     const col = mat.color || '#999999';
-    switch (mat.tex) {
+    switch (mat.look === 'metro' ? 'brick' : mat.tex) {
       case 'tile': case 'marble': {
         const [cr, cg, cb] = hexToRgb(col), sat = Math.max(cr, cg, cb) - Math.min(cr, cg, cb);
         if (sat > 45) return 'rgb(' + Math.round(cr * 0.25 + 226 * 0.75) + ',' + Math.round(cg * 0.25 + 223 * 0.75) + ',' + Math.round(cb * 0.25 + 216 * 0.75) + ')'; // spalvotos plytelės – šviesus glaistas (matoma siūlė)
@@ -2783,9 +2790,12 @@ vec3 NamasAgX( vec3 color ) {
       for (const it of stairsItems(p, li - 1)) {
         const drop = ap3StairDrop(p, it, li), foot = (N.stairHoleOutline && N.stairHoleOutline(it)) || itemFoot(it), st = ap3RailStyle(p, it), path = N.stairWorldPath ? N.stairWorldPath(it) : null, end = path && path.length ? path[path.length - 1] : null;
         const inR = (q) => rooms.some((r) => G.inPoly(q, r.pts));
+        // e1228: kur virš angos eina šio aukšto laiptai (sukrauti ar paslinkti), aptvaro nėra (nei ties jų pirma pakopa, +6 cm) – jis stovėjo skersai pakopų ir užtvėrė lipimą (g-2-1-2-4, g-3-0-4-2)
+        const over = (stairsItems(p, li) || []).filter((o) => o !== it).map((o) => { const dm = N.itemDims(o); return G.itemPts(o, Math.max(10, dm.w - 8), dm.d + 12); });
+        const nearW = (q, tol) => nearWall(q, tol) || over.some((P) => G.inPoly(q, P));
         if (!inR(G.centroid(foot)) && !foot.some((a, i) => { const b = foot[(i + 1) % foot.length], L = G.dist(a, b) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; return inR([m[0] + n[0] * 30, m[1] + n[1] * 30]) || inR([m[0] - n[0] * 30, m[1] - n[1] * 30]); })) continue; // anga aukšte – centre arba šalia yra kambarys
         const skip = -1; // išėjimo pusė atpažįstama pagal kritimą (drop ≤ 0,3 m prie viršutinės pakopos) – U laiptų pradžios pusė išlieka aptverta
-        n += ap3HoleEdges(g, st, foot, skip, drop, nearWall, y0);
+        n += ap3HoleEdges(g, st, foot, skip, drop, nearW, y0);
         { const lb = N.getLevel(p, li - 1); if (lb) n += ap3HoleLiner(g, foot, M(zOf(p, li) - (lb.slab || 30)), M(zOf(p, li))); }
         out.holes++;
       }
@@ -3606,10 +3616,10 @@ vec3 NamasAgX( vec3 color ) {
           gmin = Math.min(gmin, gy);
         }
         const piles = !hasBase && p.exterior.foundation === 'PAM-03';
-        const yBot = hasBase ? TERRAIN_Y - 0.05 : piles ? -0.3 : Math.min(TERRAIN_Y, gmin) - 0.05;
+        const yBot = hasBase ? TERRAIN_Y - 0.055 : piles ? -0.3 : Math.min(TERRAIN_Y, gmin) - 0.055; // 5 mm žemiau grindų plokštės apačios – plokštumos nesutampa (BAIGTA 10)
         const tp = hasBase ? t / 2 + 0.8 : t / 2; // Kokybė 10: su rūsiu cokolis 8 mm storesnis už rūsio sieną ir fasadą (kitaip plokštumos sutampa)
         // KRITIKAS K3: vidinė cokolio plokštuma – sienos viduje (t/2 − 1), ne 8 mm prieš rūsio sienos apdailą (buvo plika betono juosta po rūsio lubomis)
-        const tIn = hasBase ? t / 2 - 1 : t / 2, tLo = outSg > 0 ? -tIn : -tp, tHi = outSg > 0 ? tp : tIn;
+        const tIn = hasBase ? t / 2 - 1 : t / 2 - 0.3, tLo = outSg > 0 ? -tIn : -tp, tHi = outSg > 0 ? tp : tIn;
         // KRITIKAS K4: vidinė cokolio pusė nuleistame garaže (grindys < 0) – kambario sienos apdaila, ne pliki blokeliai
         let inLow = null; // vidinė pusė: patalpa išilgai sienos (ne tik viduryje – garažo ir namo siena gali būti viena)
         if (N.Arch && N.Arch.floorOff) for (let k = 1; k < 8 && !inLow; k++) { const q = [w.a[0] + u[0] * Lw * k / 8 - n[0] * outSg * off, w.a[1] + u[1] * Lw * k / 8 - n[1] * outSg * off], rr = roomAt(rooms, q); if (rr && N.Arch.floorOff(p, rr) < 0) inLow = rr; }
@@ -3649,7 +3659,7 @@ vec3 NamasAgX( vec3 color ) {
         });
         else {
           let sA = pS0, first = true;
-          gcut.forEach((c) => { if (c.s0 < sA) return; pbox(sA, c.s0, -0.0, first ? (e0 > 0 ? null : pl) : pl, pl); if (c.none) { /* konsolė – be cokolio */ } else if (c.bot != null) pbox(c.s0, c.s1, -0.0, pl, pl, c.bot); else pbox(c.s0, c.s1, M(c.d), null, null); sA = c.s1; first = false; });
+          gcut.forEach((c) => { if (c.s0 < sA) return; pbox(sA, c.s0, -0.0, first ? (e0 > 0 ? null : pl) : pl, pl); if (c.none) { /* konsolė – be cokolio */ } else if (c.bot != null) pbox(c.s0, c.s1, -0.0, pl, pl, c.bot); else pbox(c.s0, c.s1, M(c.d) - 0.004, null, null); sA = c.s1; first = false; });
           pbox(sA, pS1, -0.0, pl, e1 > 0 ? null : pl);
         }
         if (piles && !pileCtx) pileCtx = { pm }; // poliai – po ciklo, pagal N.Core.piles (S5)
@@ -4423,7 +4433,7 @@ vec3 NamasAgX( vec3 color ) {
       const ex = 0.008 + rank * 0.004, y1 = M(top(b.level)) + 0.004 + rank * 0.004;
       // APDAILA (kritika S36): plieninė sija po lubomis – aptaisyta GK (2 × 12,5 mm) ir nudažyta (balta), ne plika plieninė; klijuota mediena lieka matoma
       const clad = R.mat !== 'glulam', cx = clad ? 0.05 : 0;
-      add(new T.BoxGeometry(M(L), h + ex + cx, w + cx), R.mat === 'glulam' ? wood : gkClad, M((b.a[0] + b.b[0]) / 2), y1 - (h + ex + cx) / 2 + (clad ? 0.004 : 0), M((b.a[1] + b.b[1]) / 2), Math.atan2(-u[1], u[0]),
+      add(new T.BoxGeometry(M(L) - 0.006, h + ex + cx, w + cx), R.mat === 'glulam' ? wood : gkClad, M((b.a[0] + b.b[0]) / 2), y1 - (h + ex + cx) / 2 + (clad ? 0.004 : 0), M((b.a[1] + b.b[1]) / 2), Math.atan2(-u[1], u[0]),
         { stage: 'shell', level: b.level, part: 'beam', clad, pick: { kind: 'support', id: b.id } });
       nb++;
     });
@@ -4885,17 +4895,19 @@ vec3 NamasAgX( vec3 color ) {
             if (ot <= fo + 1 || ob >= -1) return null; // anga visa virš juostos arba visa po ja
             return { s0: s - o.w / 2 - 2, s1: s + o.w / 2 + 2, ob: Math.max(fo, ob), ot: Math.min(0, ot) };
           }).filter(Boolean)).sort((x, y) => x.s0 - y.s0);
-          let s0 = -10;
-          const piece = (e0, e1, y0, y1) => { if (e1 - e0 > 2 && y1 - y0 > 2) box([a[0] + ux[0] * (e0 + e1) / 2, a[1] + ux[1] * (e0 + e1) / 2], ux, e1 - e0, y1 - y0, 20, y0, wm, pick).userData.part = 'splitband'; };
-          cols.forEach((c) => { const c0 = Math.max(c.s0, s0), c1 = Math.min(c.s1, L + 10); piece(s0, Math.min(c0, L + 10), fo, 0); if (c1 > c0) { piece(c0, c1, fo, c.ob); piece(c0, c1, c.ot, 0); } s0 = Math.max(s0, c1); });
-          piece(s0, L + 10, fo, 0);
+          // e1228 (BAIGTA 10): juostos viršus ir apačia 6–10 mm žemiau grindų ir pakopų (grindų storyje), galai 3 mm trumpesni už gretimos juostos šoną – niekas nemirga toje pačioje plokštumoje
+          const dT = 0.6 + (i % 3) * 0.2, eL = L + 9.7;
+          let s0 = -9.7;
+          const piece = (e0, e1, y0, y1) => { if (e1 - e0 > 2 && y1 - y0 > 2) box([a[0] + ux[0] * (e0 + e1) / 2, a[1] + ux[1] * (e0 + e1) / 2], ux, e1 - e0, y1 - y0 - (y1 === 0 ? dT : 0) + (y0 === fo ? dT : 0), 20, y0 - (y0 === fo ? dT : 0), wm, pick).userData.part = 'splitband'; };
+          cols.forEach((c) => { const c0 = Math.max(c.s0, s0), c1 = Math.min(c.s1, eL); piece(s0, Math.min(c0, eL), fo, 0); if (c1 > c0) { piece(c0, c1, fo, c.ob); piece(c0, c1, c.ot, 0); } s0 = Math.max(s0, c1); });
+          piece(s0, eL, fo, 0);
         });
       }
     });
     A.flights(p, li).forEach((f) => {
       const hr = f.hiRoom || f.loRoom, mat = matOf(hr ? floorMatId(hr) : 'fl-oak-natural'), pick = f.loRoom ? { kind: 'room', id: f.loRoom.id } : null;
       const at = (ac) => [f.c[0] + f.n[0] * ac, f.c[1] + f.n[1] * ac];
-      box(at(0), f.u, f.w, f.hi - f.lo, f.t, f.lo, mat, pick); // slenkstis sienos storyje
+      box(at(0), f.u, f.w, f.hi - f.lo - 0.3, f.t, f.lo, mat, pick); // slenkstis sienos storyje (3 mm žemiau aukštesnio lygio grindų – nemirga)
       for (let k = 0; k < f.steps; k++) {
         const top = f.hi - k * f.rise;
         box(at(f.t / 2 + (k + 0.5) * f.tread), f.u, f.w, top - f.lo, f.tread, f.lo, mat, pick);
@@ -5354,7 +5366,7 @@ function isoMetal(color, o) {
     // vidus: priekinės sienos vidinė pusė ir šviesos šachta iki kambario lubų
     const wi = plain('#f3f2ee', { roughness: 0.9 });
     const im = { stage: 'interior', level: top, part: 'finish', shadow: false };
-    const d = 0.14;
+    const d = 0.143; // e1228: 3 mm prieš mūro sienos vidinę plokštumą – nemirga
     const iface = (e0, e1, y0, y1) => { if (e1 - e0 > 0.005 && y1 - y0 > 0.005) b.poly(im, wi, [wpt(e1, d, y0), wpt(e0, d, y0), wpt(e0, d, y1), wpt(e1, d, y1)], inn); };
     const yIn = yf0 - job.thick;
     iface(-W / 2, W / 2, yIn, wy0);
@@ -6344,7 +6356,7 @@ function isoMetal(color, o) {
   function buildTrims(ctx) {
     const p = ctx.p, T0 = N.Core && N.Core.facade && N.Core.facade.trimOf ? N.Core.facade.trimOf(p) : (p.exterior || {}).winTrim;
     if (!T0 || !T0.style || T0.style === 'none' || !(N.Core && N.Core.facade && N.Core.facade.extOpenings)) return;
-    const tw = T0.w || 12, m = matOf(T0.mat || 'fac-paint-white'), b = ctx.batch, proj = 2.5;
+    const tw = T0.w || 12, m = matOf(T0.mat || 'fac-paint-white'), b = ctx.batch, proj = 2.1; // z-fighting: kampinės lentos išorė 2,6 cm – apvadas 5 mm giliau
     for (const x of N.Core.facade.extOpenings(p)) {
       const o = x.o;
       if (o.kind !== 'window') continue;
@@ -8743,7 +8755,8 @@ function isoMetal(color, o) {
       const y = (i + 1) * r;
       const tg = new T.Group();
       const len = turn ? fw : go + 0.03;
-      bx(tg, tm, -fw / 2, -0.045, -len / 2, fw / 2, 0, len / 2);
+      const tw = def.stairs === 'straight' || def.stairs === 'U' ? fw / 2 - 0.006 : fw / 2; // e1228: tiesių laiptų pakopos galas 3 mm už šoninės sijos, sija 3 mm už angos krašto – plokštumos nesutampa
+      bx(tg, tm, -tw, -0.045, -len / 2, tw, 0, len / 2);
       if (!turn) bx(tg, sm, -fw / 2 + 0.01, -r, len / 2 - 0.03, fw / 2 - 0.01, -0.045, len / 2 - 0.01);
       tg.position.set(turn ? (A0.p[0] + A1.p[0]) / 2 + (A0.dir[0] - A1.dir[0]) * 0 : mid.p[0], y, turn ? (A0.p[1] + A1.p[1]) / 2 : mid.p[1]);
       if (turn) { const c = segs.find((sg, k) => k > 0 && Math.abs(G.dist(sg.a, mid.p)) < fw); tg.position.set(c ? c.a[0] : mid.p[0], y, c ? c.a[1] : mid.p[1]); }
@@ -8766,7 +8779,7 @@ function isoMetal(color, o) {
       const Lr = Math.hypot(d, rise);
       for (const sx of [-1, 1]) {
         const o = bx(g, sm, -0.025, -0.15, -Lr / 2, 0.025, 0.05, Lr / 2);
-        o.position.set(sx * (w / 2 - 0.025), rise / 2, 0);
+        o.position.set(sx * (w / 2 - 0.028), rise / 2, 0);
         o.rotation.x = Math.atan2(rise, d);
       }
       for (const [id, sx] of [['left', -1], ['right', 1]]) {
@@ -11776,9 +11789,48 @@ function isoMetal(color, o) {
     try {
       const v = N.Eng && N.Eng.view ? N.Eng.view(p) : null;
       if (v) for (const k of Object.keys(v)) if (Array.isArray(v[k])) for (const q of v[k]) if (q && q.wall && (q.t === 'socket' || q.t === 'switch' || q.t === 'switch2') && isFinite(q.x) && isFinite(q.y)) pts.push(q);
+      pts = rzOutOfOpenings(p, pts);
     } catch (e) { console.error('3D: rozetės', e); pts = []; }
     rzCache.set(p, { key, pts });
     return pts;
+  }
+  /** KVP: taškas durų ar lango angoje perkeliamas išilgai sienos už angos krašto (14 cm), į tą pusę, kuri arčiau ir laisva; kai abi
+   *  pusės užimtos – ant artimiausios laisvos vietos kitoje sienoje toje pačioje patalpoje. Grąžina naują sąrašą (N.Eng taškai nekeičiami). */
+  function rzOutOfOpenings(p, pts) {
+    const geo = {}, G = N.G;
+    const lg = (l) => { if (!(l in geo)) { try { geo[l] = N.levelGeom(p, l); } catch (e) { geo[l] = null; } } return geo[l]; };
+    const inOpening = (l, x, y, z, m) => p.openings.some((a) => {
+      if ((a.level || 0) !== l || (a.kind !== 'window' && a.kind !== 'door')) return false;
+      const s = a.sill || 0;
+      return z > s - 4 && z < s + (a.h || 210) + 4 && Math.hypot(a.x - x, a.y - y) < a.w / 2 + m;
+    });
+    return pts.map((q) => {
+      const l = q.level || 0, z = q.z || 30;
+      if (!inOpening(l, q.x, q.y, z, 2)) return q;
+      const g = lg(l);
+      if (!g) return q;
+      const a = (q.ang || 0) * Math.PI / 180, nx = Math.cos(a), ny = Math.sin(a);
+      const room = p.rooms.find((r) => (r.level || 0) === l && r.pts && G.inPoly([q.x + nx * 15, q.y + ny * 15], r.pts));
+      let best = null;
+      for (const w of g.walls) {
+        const L = G.dist(w.a, w.b);
+        if (L < 20 || w.kind === 'fence') continue;
+        const ux = (w.b[0] - w.a[0]) / L, uy = (w.b[1] - w.a[1]) / L;
+        for (let s = 8; s <= L - 8; s += 4) {
+          const x = w.a[0] + ux * s, y = w.a[1] + uy * s, d = Math.hypot(x - q.x, y - q.y);
+          if (best && d >= best.d) continue;
+          // pusė į patalpą: ta pati patalpa kaip pradinio taško
+          const half = (w.t || 12) / 2;
+          let sx = -uy, sy = ux;
+          const inR = (k) => !room || G.inPoly([x + sx * k * (half + 6), y + sy * k * (half + 6)], room.pts);
+          if (!inR(1)) { if (!inR(-1)) continue; sx = -sx; sy = -sy; } else if (!room && sx * nx + sy * ny < 0) { sx = -sx; sy = -sy; }
+          const px = x + sx * half, py = y + sy * half;
+          if (inOpening(l, px, py, z, 10)) continue;
+          best = { d, x: px, y: py, ang: Math.round((Math.atan2(sy, sx) * 180) / Math.PI) };
+        }
+      }
+      return best && best.d < 260 ? Object.assign({}, q, { x: Math.round(best.x), y: Math.round(best.y), ang: best.ang }) : q;
+    });
   }
   /** Prilipdo tašką prie artimiausios sienos paviršiaus: grąžina { x, y } (cm) tikrame sienos paviršiuje. */
   function rzSnap(g, q, nx, ny) {
@@ -12446,11 +12498,17 @@ function isoMetal(color, o) {
         const cx = sp.x != null ? sp.x : sp.a && sp.a[0], cy = sp.y != null ? sp.y : sp.a && sp.a[1];
         if (isFinite(cx) && isFinite(cy)) boxes.push({ c: [cx, cy], u: [1, 0], hw: 9, hd: 9, id: sp.id, top: 9999 });
       }
+      for (const it of p.items) if ((it.level === li || it.level === li - 1) && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs === 'spiral') boxes.push({ c: [it.x, it.y], u: [1, 0], hw: 4, hd: 4, id: it.id, top: 9999 }); // sraigtinių laiptų stulpas – per jį nepereinama
       for (const it of p.items) {
         if (it.level !== li || !N.ITEMS[it.cat] || N.ITEMS[it.cat].stairs !== 'straight') continue;
         const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a);
         const P = (lx, ly) => [it.x + lx * ux - ly * uy, it.y + lx * uy + ly * ux];
-        for (const sx of [-1, 1]) segs.push({ a: P((sx * dd.w) / 2, -dd.d / 2 + 30), b: P((sx * dd.w) / 2, dd.d / 2 - 30), r: 2, stairSide: true });
+        // e1228: ankštame hole (nuo pirmos pakopos iki sienos < 75 cm) ant pirmų dviejų pakopų užlipama iš šono – kliūtis prasideda nuo trečios
+        const sw = N.stairWorldPath ? N.stairWorldPath(it) : null, s0 = sw && sw[0], sLo = s0 ? Math.sign((s0[0] - it.x) * -uy + (s0[1] - it.y) * ux) : 0;
+        const c75 = [35, 55, 75].map((k) => P(0, sLo * (dd.d / 2 + k)));
+        const tight = !!sLo && g.walls.some((w) => w.kind !== 'fence' && c75.some((q) => G.proj(w.a, w.b, q).d < (w.t || 12) / 2 + 5));
+        const eN = tight && sLo < 0 ? 70 : 30, eP = tight && sLo > 0 ? 70 : 30;
+        for (const sx of [-1, 1]) segs.push({ a: P((sx * dd.w) / 2, -dd.d / 2 + eN), b: P((sx * dd.w) / 2, dd.d / 2 - eP), r: 2, stairSide: true });
       }
       // Kokybė: į laiptų angą viršutiniame aukšte iš šono neįkrentama – angos kraštinės (išskyrus tą, prie kurios laiptai baigiasi) yra sienos
       for (const it of p.items) {
@@ -13139,10 +13197,15 @@ function isoMetal(color, o) {
       if (best) return best;
       if (level === 0 && wd) {
         const inside = wd.loops.some((lp) => G.inPoly([x, y], lp)) || wd.rooms.some((r) => G.inPoly([x, y], r.pts));
+        // e1228: durų angoje (sienos storyje) – namo grindys, ne žemė: šlaite su išėjimu iš rūsio žemė po namu nuleista iki −3,2 m, ir figūra ant slenksčio
+        // įkrisdavo į duobę; prieš duris – laipteliai (≤ 90 cm), jei iki žemės ≥ 55 cm (kitaip slenkstis neperžengiamas)
+        let sill = null;
+        if (!inside) for (const h of wd.heads || []) { const d = G.proj(h.a, h.b, [x, y]).d - h.r; if (d < 1) return { y: z, level }; if (d < 90 && (sill == null || d < sill)) sill = d; }
         if (!inside) {
-          const z = p.rooms.find((r) => r.level === 0 && N.isOutdoor(r) && G.inPoly([x, y], r.pts));
-          if (z && (z.type === 'terrace')) return { y: M(terraceTopCm(p, z)), level };
-          return { y: GY(p, x, y), level };
+          const zr = p.rooms.find((r) => r.level === 0 && N.isOutdoor(r) && G.inPoly([x, y], r.pts));
+          if (zr && (zr.type === 'terrace')) return { y: M(terraceTopCm(p, zr)), level };
+          const gy = GY(p, x, y);
+          return { y: sill != null && z - gy >= 0.55 && z - gy < 1.5 ? z - (z - gy) * (sill / 90) : gy, level };
         }
       }
       if (N.Arch && N.Arch.floorAtCm) { const fo = N.Arch.floorAtCm(p, level, x, y); if (fo) return { y: z + M(fo), level }; } // pusės aukšto lygiai ir pakopos (p-architektura.js)
@@ -13528,7 +13591,7 @@ function isoMetal(color, o) {
         // FABLE-A (K3): kameros posūkis seka veikėjo posūkį ribotu kampiniu greičiu (≤ 6 rad/s ir ≤ 30 cm lanko per kadrą) –
         // staigiai pasisukus (maršruto posūkis, 0,37 rad per kadrą) kamera nebešoka 0,6–0,9 m per kadrą
         if (t3.yaw == null || !Number.isFinite(t3.yaw)) t3.yaw = w.yaw;
-        let yawDir = 0;
+        let yawDir = 0; const yaw0 = t3.yaw, off0 = t3.off ? { dy: t3.off.dy, de: t3.off.de } : null; // kadro pradžia (žr. „posūkis atšaukiamas“)
         { let dq = w.yaw - t3.yaw; dq -= Math.round(dq / (2 * Math.PI)) * 2 * Math.PI;
           yawDir = Math.abs(dq) > 0.03 ? Math.sign(dq) : 0;
           // einant maršrutu (spustelėk ir eik) – ≤ 6 rad/s ir ≤ 18 cm lanko per kadrą; valdant pačiam (pelė, klavišai) – iki 14 rad/s
@@ -13550,7 +13613,7 @@ function isoMetal(color, o) {
             }
             t3.yaw = y0 + step;
           } }
-        const cy = t3.yaw;
+        let cy = t3.yaw;
         const mk = (dy, de) => { const e = N.clamp(el0 + de, -0.15, 1.35), a = cy + dy; return new T.Vector3(-Math.cos(a) * Math.cos(e), Math.sin(e), -Math.sin(a) * Math.cos(e)); };
         // (d) kaip GTA: jei už nugaros ankšta (< 1,2 m), kamera „nuslysta“ į šoną ar aukščiau, kur laisviau (sklandžiai, t3.off)
         let best = { dy: 0, de: 0, ok: this._thirdFree(piv, mk(0, 0), want, w.level) };
@@ -13565,15 +13628,24 @@ function isoMetal(color, o) {
         { const mo = 0.2 / Math.max(t3.cur || 0, 0.5); // FABLE-A (K3): ≤ 20 cm lanko per kadrą, kad ir koks kadro laikas
           t3.off.dy += N.clamp((best.dy - t3.off.dy) * ko, -mo, mo); t3.off.de += N.clamp((best.de - t3.off.de) * ko, -mo, mo); }
         if (Math.abs(best.dy - t3.off.dy) + Math.abs(best.de - t3.off.de) > 0.01) busy = true;
-        const dir = mk(t3.off.dy, t3.off.de);
+        let dir = mk(t3.off.dy, t3.off.de);
         // kritikas 31: laisvas atstumas – mažesnis iš dviejų: nuo galvos ir nuo peties taško (kamera per petį)
         // FABLE-A (K3): peties poslinkis iškart apribojamas laisva vieta šone – kitaip peties taškas atsidurdavo sienoje, laisvas atstumas
         // tapdavo 0 ir kamera per vieną kadrą šokdavo 2–3 m prie galvos (o po to atgal: 1 ↔ 3 persijungimai)
         const sh = w.shoulder || 1, rgt = new T.Vector3(-Math.sin(cy) * sh, 0, Math.cos(cy) * sh);
         const shFree = this._thirdFree(piv, rgt, 0.45, w.level), shMax = Math.max(0, Math.min(0.38, shFree - 0.08));
         if (t3.sh != null && Math.abs(t3.sh) > shMax) t3.sh = Math.sign(t3.sh) * shMax;
-        const shPrev = t3.sh || 0, pivSh = Math.abs(shPrev) > 0.01 ? piv.clone().add(new T.Vector3(-Math.sin(cy) * shPrev, 0, Math.cos(cy) * shPrev)) : null;
-        const ok = Math.min(this._thirdFree(piv, dir, want, w.level), pivSh ? this._thirdFree(pivSh, dir, want, w.level) : Infinity);
+        let pivSh = null;
+        const freeNow = () => { const s0 = t3.sh || 0; pivSh = Math.abs(s0) > 0.01 ? piv.clone().add(new T.Vector3(-Math.sin(cy) * s0, 0, Math.cos(cy) * s0)) : null; return Math.min(this._thirdFree(piv, dir, want, w.level), pivSh ? this._thirdFree(pivSh, dir, want, w.level) : Infinity); };
+        let ok = freeNow();
+        // e1228 (BAIGTA 18): pasisukus kampas staiga užstoja kamerą (laisva > 0,3 m mažiau nei dabartinis atstumas) – šio kadro posūkis atšaukiamas,
+        // kamera pirma pritraukiama (t3.pull), sukama kitą kadrą; kitaip vienu kadru lankas + pritraukimas > 0,5 m
+        if (yawDir && off0 && ok < t3.cur - 0.3) {
+          const k1 = { cy, dir, ok, dy: t3.off.dy, de: t3.off.de, pivSh };
+          cy = t3.yaw = yaw0; t3.off.dy = off0.dy; t3.off.de = off0.de; dir = mk(off0.dy, off0.de); ok = freeNow();
+          if (ok > k1.ok + 0.1) t3.pull = busy = true;
+          else { cy = t3.yaw = k1.cy; t3.off.dy = k1.dy; t3.off.de = k1.de; dir = k1.dir; ok = k1.ok; pivSh = k1.pivSh; } // kliūtis ne dėl posūkio
+        }
         // kritikas 31 (kamera): kampas pastebimas iš anksto (kryptys ±0,2 rad) – pritraukiama ne greičiau kaip 10 m/s, atgal – lėtai (~0,6 s);
         // tik jei kamera jau būtų sienoje (daugiau nei 5 cm už laisvo atstumo) – iškart iki laisvo
         const pa = pivSh || piv, okA = Math.min(ok, this._thirdFree(pa, mk(t3.off.dy + 0.2, t3.off.de), want, w.level) + 0.15, this._thirdFree(pa, mk(t3.off.dy - 0.2, t3.off.de), want, w.level) + 0.15);
@@ -13604,7 +13676,8 @@ function isoMetal(color, o) {
         else if (t3.tight && t3.fT >= 0.4) t3.tight = false;
         if (t3.tight && ok < 0.95) t3.fpHold = N.clamp((0.95 - ok) / 0.4, 0, 1);
         const fpWant = t3.tight ? (t3.fpHold || 0) : 0;
-        { const mf = 0.16 / Math.max(t3.fpDist || 1, 0.16); // ≤ ~30 cm kameros kelio per kadrą pereinant į ankštą vaizdą ir atgal
+        { const mf = 0.16 / Math.max(t3.fpk > 0.02 ? t3.fpDist || 1 : Math.max(t3.fpDist || 1, t3.cur + 0.5), 0.16); // fpk = 0 – fpDist pasenęs (paskutinis ankštas vaizdas), imamas ne mažesnis už dabartinį atstumą
+          // ≤ ~30 cm kameros kelio per kadrą pereinant į ankštą vaizdą ir atgal
           t3.fpk += N.clamp((fpWant - t3.fpk) * (1 - Math.exp(-dt * (fpWant > t3.fpk ? 16 : 5))), -mf, mf); }
         if (Math.abs(fpWant - t3.fpk) < 0.004) t3.fpk = fpWant; else busy = true;
         t3.fp = t3.fp ? t3.fpk > 0.3 : t3.fpk > 0.6; // histerezė – be 1↔3 blaškymosi
@@ -13689,6 +13762,8 @@ function isoMetal(color, o) {
       else if (this._doorsMoved) this._shDirty = true; // judėjimas baigtas – šešėliai perpiešiami vieną kartą
       this._doorsMoved = moved;
     }
+    /** Durų varčios vidurys plane (cm) – kad „į kurias žiūrima“ būtų pagal varčią, ne vyrius. */
+    _doorMid(d) { if (!d.mid) { const c = new T.Box3().setFromObject(d.o).getCenter(new T.Vector3()); d.mid = [c.x * 100, c.z * 100]; } return d.mid; }
     doorToggle() {
       const ctx = this.ctx, w = this.walk;
       if (!ctx || !ctx._doors || this.mode !== 'walk') return false;
@@ -13696,7 +13771,7 @@ function isoMetal(color, o) {
       //   (vyrių taškas – ne varčios vidurys, todėl „artimiausios“ dažnai būdavo kitos durys)
       //   Sprintas A: tarp lygių – tos, į kurias žiūrima (varčios vidurio kryptis vs žvilgsnis; už nugaros – tik jei nieko priekyje)
       const rank = (d) => { const sec = d.o.userData.doorPivot && d.o.userData.doorPivot.secret; return sec && sec === this._nearSec ? 0 : 1; };
-      const mid = (d) => { if (!d.mid) { const bb = new T.Box3().setFromObject(d.o), c = bb.getCenter(new T.Vector3()); d.mid = [c.x * 100, c.z * 100]; } return d.mid; };
+      const mid = (d) => this._doorMid(d);
       const score = (d) => { const m = mid(d), dx = m[0] - w.x, dy = m[1] - w.y, L = Math.hypot(dx, dy) || 1, cos = (dx * Math.cos(w.yaw) + dy * Math.sin(w.yaw)) / L; return L + 220 * (1 - cos); };
       let best = null;
       for (const d of ctx._doors) { const dd = Math.hypot(mid(d)[0] - w.x, mid(d)[1] - w.y), rk = rank(d), sc = score(d); if (Math.abs(d.p.y - w.fy) < 1.5 && dd < 220 && (!best || rk < best.rk || (rk === best.rk && sc < best.sc))) best = { d, dd, rk, sc }; }
@@ -14010,6 +14085,7 @@ function isoMetal(color, o) {
         if (cam) break;
       }
       if (!cam) cam = [c[0] + 1, c[1] + 1];
+      this.orbit.look0 = { c, pts, k: 0.7, s: G.dist(cam, c) }; // apsidairant kamera laikosi priešingoje kambario pusėje (_lookBack)
       const fy = this._floorAt ? this._floorAt(c[0], c[1], r.level).y : M(N.levelZ(p, r.level));
       const L = N.getLevel(p, r.level) || { height: 270 };
       const ey = fy + Math.min(N.clamp(eye || 167, 90, 215) / 100, M(L.height) - 0.25);
@@ -14024,6 +14100,21 @@ function isoMetal(color, o) {
       this._applyOrbit();
       this.dirty = true;
       return true;
+    }
+    /** Naujokas R10: „Viduje“ apsidairant kamera stovėjo kampe ir pasukta įsiremdavo į sieną (visas langas pilkas). Dabar ji slenka aplink kambario
+        vidurį – visada už jo, priešingoje žvilgsniui pusėje, ≥ 0,75 m nuo sienos (mažame kambaryje – kiek telpa). Keičia c (kameros vietą). */
+    _lookBack(c, theta) {
+      const L = this.orbit.look0; if (!L) return;
+      const d = [Math.sin(theta), Math.cos(theta)]; let D = Infinity;
+      for (let i = 0; i < L.pts.length; i++) { // spindulys iš vidurio atgal iki kambario krašto
+        const a = L.pts[i], b = L.pts[(i + 1) % L.pts.length], ex = b[0] - a[0], ey = b[1] - a[1], den = d[0] * ey - d[1] * ex;
+        if (Math.abs(den) < 1e-9) continue;
+        const ax = a[0] - L.c[0], ay = a[1] - L.c[1], t = (ax * ey - ay * ex) / den, u = (ax * d[1] - ay * d[0]) / den;
+        if (t > 0 && u >= 0 && u <= 1) D = Math.min(D, t);
+      }
+      if (!Number.isFinite(D)) return;
+      L.s += (Math.min(L.k * D, Math.max(D - 75, 25)) - L.s) * 0.35; // tolygiai
+      c.x = M(L.c[0] + d[0] * Math.min(L.s, Math.max(D - 30, 5))); c.z = M(L.c[1] + d[1] * Math.min(L.s, Math.max(D - 30, 5)));
     }
     /** Išeinama iš „Viduje“ vaizdo: įprasta orbitinė kamera. */
     _lookOff() {
@@ -14066,6 +14157,7 @@ function isoMetal(color, o) {
           } else if (this.orbit.look) { // kritikas 2 (7): viduje – apsidairoma (kamera stovi, sukasi žvilgsnis)
             const o = this.orbit, c = this.cam.position.clone();
             o.theta -= dx * 0.0042; o.phi = N.clamp(o.phi - dy * 0.0035, 0.08, 1.52);
+            this._lookBack(c, o.theta);
             const sp = Math.sin(o.phi);
             o.target.set(c.x - o.radius * sp * Math.sin(o.theta), c.y - o.radius * Math.cos(o.phi), c.z - o.radius * sp * Math.cos(o.theta));
             this._applyOrbit();
@@ -14098,7 +14190,7 @@ function isoMetal(color, o) {
           // priartinimas link žymeklio
           const hit = f < 1 ? this._ray(e, true) : null;
           if (hit) o.target.lerp(hit.point, 1 - f);
-          o.radius *= f;
+          o.radius *= f; o.look0 = null; // ratuku priartinta – kamera lieka ten, kur vartotojas nuėjo
           if (o.look && o.radius > 6) this._lookOff();
           this._applyOrbit();
           this.dirty = true;
@@ -20596,6 +20688,15 @@ void main() {
     return b;
   };
 
+  /** Kiek tiesiai žiūrima į tašką plane (cm): kampo kosinusas (1 – tiesiai). */
+  P._ejAim = function (q) { const w = this.walk, dx = q[0] - w.x, dy = q[1] - w.y; return (dx * Math.cos(w.yaw) + dy * Math.sin(w.yaw)) / (Math.hypot(dx, dy) || 1); };
+  /** Tiesiausiai žiūrimos durys, kurias pasiekia E (varčios vidurys ≤ 220 cm, kaip doorToggle). */
+  P._ejDoorAim = function () {
+    const w = this.walk; let b = -1;
+    for (const d of (this.ctx && this.ctx._doors) || []) { if (Math.abs(d.p.y - w.fy) > 1.5) continue; const m = this._doorMid(d); if (Math.hypot(m[0] - w.x, m[1] - w.y) < 220) b = Math.max(b, this._ejAim(m)); }
+    return b;
+  };
+
   /* ---------- Veiksmai ---------- */
   /** Dabartinė sąveika (užuominai ir E): sėdint / atsirėmus – „atsistoti“. */
   P._ejCurrent = function () {
@@ -20603,7 +20704,8 @@ void main() {
     if (a) return { kind: 'stand', text: a.kind === 'sit' ? (a.swing ? 'nulipti nuo sūpynių' : a.hammock ? 'išlipti iš hamako' : a.car ? 'išlipti iš automobilio' : a.bed ? 'atsikelti iš lovos' : a.lie ? 'atsikelti' : a.tub ? 'išlipti iš kubilo' : 'atsistoti') : 'atsitraukti nuo turėklo' };
     const c = this._ejCand;
     if (!c) return null;
-    if (c.kind === 'lamp' && c.sw && c.d < 70) return c; // žiūrima į jungiklį (ir prie durų) – jungiklis
+    if (c.kind === 'lamp' && c.sw && c.d < 70 && this._ejAim([c.sw.x, c.sw.y]) >= this._ejDoorAim()) return c; // žiūrima į jungiklį labiau nei į duris šalia jo – jungiklis (BAIGTA 19: stovint tiesiai prieš duris E – durys)
+    if (c.kind !== 'lamp') { const da = this._ejDoorAim(); if (da > 0.97 && this._ejAim(c.it ? [c.it.x, c.it.y] : [c.x, c.y]) < da - 0.03) return null; } // žiūrima tiesiai į duris, o lova / kėdė / spintelė – šone: E – durys
     if (c.kind !== 'lamp' && this._ejDoorDist() < c.d) return null; // durys arčiau – E jas atidaro (P)
     if (c.kind === 'lamp' && this._ejDoorDist() < 230) return null; // P doorToggle siekia 220 cm – durims pirmenybė
     return c;
@@ -22469,7 +22571,7 @@ void main() {
         <p class="v3st-m">Sukite kamerą – nupjaunama arčiau jūsų esanti namo pusė.</p>`;
     }
     if (St && this.p) {
-      const g = St.get(this.p, S.kind), c = St.calc(g.layers, S.kind);
+      const g = St.get(this.p, S.kind), c = St.calcP(this.p, g.layers, S.kind);
       h += `<div class="v3st-r">${kinds.map((k) => `<button type="button" class="chip${k === S.kind ? ' on' : ''}" data-sp="kind" data-v="${k}" aria-pressed="${k === S.kind}">${esc({ wall: 'Siena', roof: 'Stogas', floor: 'Grindys', slab: 'Perdanga', found: 'Pamatai', base: 'Rūsio siena' }[k])}</button>`).join('')}</div>
         <ol class="v3st-l">${c.rows.filter((r) => r.t > 0).map((r) => `<li><i style="background:${r.col}"></i><span>${esc(r.name)}</span><b>${fn(r.t, r.t % 1 ? 1 : 0)} mm</b></li>`).join('')}</ol>
         ${S.kind === 'roof' && S.rafters ? `<div class="v3st-m" data-sp-raf><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#b8834a;border:1px solid rgba(0,0,0,.3);vertical-align:-1px"></i> Gegnės ${esc(S.rafters.sec)} mm kas ${S.rafters.step} cm (pjūvyje: ${S.rafters.cross} skerspjūviai, ${S.rafters.along} išilgai)</div>` : ''}<div class="v3st-u">U = <b>${fn(c.U, 3)}</b> W/(m²·K) · ${fn(c.t / 10, 1)} cm <button type="button" class="lnk" data-sp="edit">Keisti sluoksnius</button></div>`;
@@ -22687,6 +22789,7 @@ void main() {
       const F = this._bF;
       if (F.rises.some((r) => r.g === 'found' && r.f < 0.999)) return 1;
     }
+    if (this.bAnim && ud && ud.part === 'det-pots' && !(this.stage && this.stage.done && this.stage.done.has('landscape'))) return 0; // vazonai – tik sutvarkius aplinką
     return stageVis0.call(this, ud);
   };
   /** Pirmą kartą paleidus statybas – namas ir sklypas 3/4 kampu iš viršaus; platesniame lange namas pastumiamas į kairę (dešinėje atsidaro „Statybos“ skydelis). */
@@ -25109,7 +25212,7 @@ void main() {
     const g = new T.Group(), n = S.n, ang = -Math.atan2(n[1], n[0]);
     const box = (d0, d1, topZ, mm) => { // d0..d1 – atstumas nuo sienos išorės į lauką (cm); topZ cm
       const cx = S.x + n[0] * (S.t + (d0 + d1) / 2), cy = S.y + n[1] * (S.t + (d0 + d1) / 2), gz = Math.min(ground(p, cx, cy), topZ - 5);
-      const me = new T.Mesh(new T.BoxGeometry(M(d1 - d0), M(topZ - gz) + 0.05, M(S.w)), mm);
+      const me = new T.Mesh(new T.BoxGeometry(M(d1 - d0), M(topZ - gz) + 0.05, M(S.w) - 0.008), mm); // e1228: 4 mm siauresni – šonas nesutampa su terasos ar fasado plokštuma
       me.position.set(M(cx), M((topZ + gz) / 2) - 0.025, M(cy)); me.rotation.y = ang;
       me.castShadow = true; me.receiveShadow = true; me.userData.disposable = true;
       g.add(me);
@@ -28594,7 +28697,7 @@ void main() {
     const R = env.route;
     if (R && R.length >= 2) {
       const a = new Acc();
-      kerbAlong(k, a, p, R, [-62, 62], 6, 0.06, blocked, false);
+      kerbAlong(k, a, p, R, [-62, 62], 6, 0.063, blocked, false);
       view.detail.kerbs += a.idx.length / 6;
       add(a, kerbMat, 'med', 'det-kerb', false);
     }
@@ -28602,7 +28705,7 @@ void main() {
     const drv = (p.rooms || []).find((r) => r.type === 'driveway' && (r.level || 0) === 0 && r.pts && r.pts.length >= 3);
     if (drv) {
       const a = new Acc();
-      kerbAlong(k, a, p, drv.pts, [0], 8, 0.05, null, true, (m) => nearPoly(poly, m, 45) || houses.some((hp) => nearPoly(hp, m, 50)));
+      kerbAlong(k, a, p, drv.pts, [0], 8, 0.053, null, true, (m) => nearPoly(poly, m, 45) || houses.some((hp) => nearPoly(hp, m, 50)));
       view.detail.kerbs += a.idx.length / 6;
       add(a, M_('kerb2', () => k.tm({ tex: 'concrete', color: '#8f8b84', id: 'det-kerb2' }, false, '#8f8b84')), 'med', 'det-kerb', false);
     }
@@ -30263,7 +30366,7 @@ void main() {
       if (det) obox(A.metal, C0, u, n, W * 0.2 - 20, W * 0.2 + 20, -20, 20, y1 + 0.2, y1 + 0.8, 'nNuUt');
       // tamsios medinės apdailos intarpas priekiniame fasade (trečdalis pločio, per visą aukštį) ir galinėje sienoje
       const ab = at(0, h.face * Dd / 2), AN = [n[0] * h.face, n[1] * h.face], a0 = hs(8) < 0.5 ? -W / 2 : W / 6;
-      obox(A.wallOf('woodD'), ab, u, AN, a0, a0 + W / 3, 0, 3, y0 + 0.65, y1 + 0.45, 'nuUt');
+      obox(A.wallOf('woodD'), ab, u, AN, a0, a0 + W / 3, 0, 3, y0 + 0.65, y1 + 0.45, 'nuU'); // be viršaus: sutaptų su parapeto viršumi (z-fighting)
     } else if (!h.hip) {
       [-1, 1].forEach((sg) => {
         ra.quad(Pq(-Wx, sg * Dx, ye), Pq(Wx, sg * Dx, ye), Pq(Wx, 0, yr), Pq(-Wx, 0, yr), nUp(sg));
@@ -30379,11 +30482,12 @@ void main() {
       // įvažiavimas iki gatvės ir (≈ 55 %) automobilis jame
       const lineD = h.face > 0 ? -40 : 1180, len = Math.abs(lineD - (h.dc + h.face * gd / 2));
       if (len > 200 && len < 3500) {
-        const st = 300;
-        for (let o = 0; o < len - 1; o += st) { const o1 = Math.min(len, o + st), qm = at(gs, h.face * (gd / 2 + (o + o1) / 2)), gy = M(ground(p, qm[0], qm[1])) + 0.05; obox(A.drive, gb, u, GN, gs - 150, gs + 150, o, o1, gy - 0.05, gy, 'tnNuU'); }
-        const g0 = at(gs - 160, h.face * gd / 2), g1 = at(gs + 160, h.face * gd / 2), g2 = at(gs + 160, h.face * (gd / 2 + len)), g3 = at(gs - 160, h.face * (gd / 2 + len));
-        c.driveKeep.push({ pts: [g0, g1, g2, g3], pad: 10 });
-        if (hs(7) < 0.85) { const q = at(gs, h.face * (gd / 2 + 320)); c.driveCars.push({ q, yaw: Math.atan2(-GN[1], GN[0]) }); }
+        const st = 300, mine = N.sitePolygon(p), our = (o0, o1) => [-160, 0, 160].some((ds2) => [o0, (o0 + o1) / 2, o1].some((o) => N.G.inPoly(at(gs + ds2, h.face * (gd / 2 + o)), mine)));
+        let run = 0; while (run < len - 1 && !our(run, Math.min(len, run + st))) run = Math.min(len, run + st); // kaimyno įvažiavimas neina per mūsų sklypą (ir namą)
+        for (let o = 0; o < run - 1; o += st) { const o1 = Math.min(run, o + st), qm = at(gs, h.face * (gd / 2 + (o + o1) / 2)), gy = M(ground(p, qm[0], qm[1])) + 0.05; obox(A.drive, gb, u, GN, gs - 150, gs + 150, o, o1, gy - 0.05, gy, 'tnNuU'); }
+        const g0 = at(gs - 160, h.face * gd / 2), g1 = at(gs + 160, h.face * gd / 2), g2 = at(gs + 160, h.face * (gd / 2 + run)), g3 = at(gs - 160, h.face * (gd / 2 + run));
+        if (run > 0) c.driveKeep.push({ pts: [g0, g1, g2, g3], pad: 10 });
+        if (hs(7) < 0.85 && run >= 600) { const q = at(gs, h.face * (gd / 2 + 320)); c.driveCars.push({ q, yaw: Math.atan2(-GN[1], GN[0]) }); }
       }
     }
     // pašto dėžutė prie sklypo ribos
@@ -31016,11 +31120,11 @@ void main() {
   }
   function cull(view) {
     const c = view.cam.position, dir = view.cam.getWorldDirection(new T.Vector3());
-    const key = [c.x, c.y, c.z].map((v) => Math.round(v / 0.3)).join() + '|' + [dir.x, dir.z].map((v) => Math.round(v * 20)).join() + '|' + (view._glCullRev || 0);
+    const key = [c.x, c.y, c.z].map((v) => Math.round(v / 0.3)).join() + '|' + [dir.x, dir.z].map((v) => Math.round(v * 20)).join() + '|' + (view._glCullRev || 0) + '|' + (view.cutaway ? 1 : 0);
     if (key === view._glCullKey) return;
     view._glCullKey = key;
     restoreAll(view);
-    if (N.GL_NASUMAS_OFF || view._glPT || !view.p || !camOutside(view)) return;
+    if (N.GL_NASUMAS_OFF || view._glPT || !view.p || view.cutaway || !camOutside(view)) return; // cutaway – stogas nuimtas: vidus matomas iš viršaus, neslepiamas (naujokas R1)
     const W = extWindows(view), cx = c.x * 100, cz = c.z * 100;
     const facing = (w) => w.n[0] * (cx - w.x) + w.n[1] * (cz - w.y) > 0;
     const seen = W.filter((w) => w.ext && w.win && facing(w) && Math.hypot(w.x - cx, w.y - cz) < 1800); // toliau pro langą baldų nesimato
@@ -31098,8 +31202,11 @@ void main() {
       // tekstūruotos plokščios dangos (įvažiavimas, takai – „zone“): lieka su tekstūra (plokščia spalva atrodė kaip rudas lopas)
       let pave = false; if (low && o.material.map) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox, sx = (bb.max.x - bb.min.x) * o.matrixWorld.getMaxScaleOnAxis(), sz = (bb.max.z - bb.min.z) * o.matrixWorld.getMaxScaleOnAxis(), sy = (bb.max.y - bb.min.y) * o.matrixWorld.getMaxScaleOnAxis(); pave = (top.userData || {}).part === 'zone' || (Math.max(sx, sz) >= 2 && sy < 0.4); }
       const k = low && ga.normal && !alpha && !pave ? 'flat|' + (o.geometry.index ? 'i' : 'n') + (o.material.side === T.DoubleSide ? 'd' : '') : matSig(o.material) + '|' + attrKey(o.geometry);
-      if (!groups.has(k)) { const L = []; if (k.startsWith('flat|')) L.flat = true; groups.set(k, L); }
-      o.userData.glTop = top; groups.get(k).push(o);
+      // e1228 (naujokas R2, R42): suliejama tik tai, kas slepiama kartu – to paties etapo, aukšto ir dalies (P _updateVisibility). Anksčiau 1 aukšto langai
+      // buvo suliejami su kiemo daiktais: prieš statybą kabėjo ore tuščiame sklype, o „be stogo“ rūsyje matėsi viršutinio aukšto langai ir durys
+      const tu = top.userData || {}, st = tu.stage || '', kv = k + '||' + st + (/^(ground|landscape)?$/.test(st) ? '' : '|' + (tu.level == null ? '' : tu.level) + '|' + (tu.part || '')) + (tu.part === 'det-pots' ? '|det-pots' : ''); // vazonai statybos metu slepiami atskirai
+      if (!groups.has(kv)) { const L = []; if (k.startsWith('flat|')) L.flat = true; groups.set(kv, L); }
+      o.userData.glTop = top; groups.get(kv).push(o);
     };
     view.root.children.forEach((c) => {
       if (c.isMesh) put(c, c);
@@ -31201,6 +31308,16 @@ void main() {
   if (pt0) P.renderPathTraced = async function () { restoreAll(this); unmerge(this); this._glCullKey = null; this._glPT = true; try { return await pt0.apply(this, arguments); } finally { this._glPT = false; this._glMergeAt = performance.now() + 500; } };
   N.GL = N.GL || { hooks: [] };
   N.GL.hooks = N.GL.hooks || [];
+  /* Suliejimo originalai nepiešiami (visible = false), o e-view spindulys nematomus praleidžia – iš lauko spustelėjus langą buvo
+     pažymima patalpa už jo. Spustelėjimo metu originalai trumpam matomi (suliejimo tinklas spindulio negaudo). */
+  ['_pickAt', '_ray'].forEach((k) => {
+    const f0 = P[k]; if (!f0) return;
+    P[k] = function () {
+      const src = (this._glMSrc || []).filter((o) => !o.visible && o.userData.viewVis !== false && !(o.isInstancedMesh && o.count === 0));
+      src.forEach((o) => { o.visible = true; });
+      try { return f0.apply(this, arguments); } finally { src.forEach((o) => { o.visible = false; }); }
+    };
+  });
   N.GL.hooks.push((view, now) => { if (!view._glCulled) view._glCulled = []; try { lowLights(view); cull(view); mergeTick(view, now); } catch (e) { console.error('GRAFIKA-L našumas', e); } });
   N.GL.nasumas = { cull, restoreAll, lowLights, merge, unmerge };
 })();

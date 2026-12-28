@@ -244,4 +244,56 @@
   N.Apdaila = N.Apdaila || {};
   N.Apdaila.panel = { register, state: S };
   if (!register()) document.addEventListener('DOMContentLoaded', register);
+
+  /* ================= „N tikrinti“: kiekvienos eilutės mygtukas tikrai sutvarko ================= */
+  // Priežastis: zonos sąrašo mygtukai tik nuvesdavo į įrankį („Atidaryti inžineriją“, „Įvesti sklypo dydį“), o trūko kitų duomenų.
+  const btn = (fix, label, extra) => `<button class="btn sm pri" data-apfix="${fix}"${extra || ''}>${esc(t(label))}</button>`;
+  const ROW = {
+    lux: () => btn('eng', 'Sugeneruoti inžinerinius planus'),
+    'str-mep': () => btn('eng', 'Sugeneruoti inžinerinius planus'),
+    fire: () => `<span class="zi-miss">${esc(t('Kaimyninių namų vieta – prielaida: pasitikrinkite, ar tikri kaimynai ne arčiau.'))}</span>` + btn('neighbors', 'Rodyti kaimyninius namus'),
+    height8: () => btn('reg', 'Įvesti aukščio ribą', ' data-zfocus="f-rg-hRidge"'),
+  };
+  const RUN = {
+    eng(app) {
+      const p = app.p, g = N.Eng && N.Eng.regen(p);
+      if (!g) return app.toast(t('Pirmiausia nubraižykite kambarius.'));
+      p.eng = g; p._rev = (p._rev || 0) + 1;
+      (N.Eng.lux(p, p.eng) || []).filter((x) => !x.ok).forEach((x) => N.Eng.fixLux(p, x.room)); // kur šviesos trūksta – pridedama
+      app.commit();
+      app.toast(t('Inžineriniai planai sugeneruoti – apšvieta ir vamzdžių trasos patikrintos.'));
+    },
+    neighbors(app) {
+      app.p.site.neighbors = true; app.p._rev = (app.p._rev || 0) + 1;
+      app.commit();
+      app.toast(t('Kaimyniniai namai parodyti – atstumai iki jų patikrinti (jų vieta – prielaida).'));
+    },
+  };
+  function hookRows() {
+    const A = N.App;
+    if (!A || typeof A.zoneNormRow !== 'function') return false;
+    if (A._apfix) return true;
+    A._apfix = true;
+    const orig = A.zoneNormRow;
+    A.zoneNormRow = function (c, T) {
+      const h = orig.call(this, c, T), f = ROW[(c.codes || [])[0]];
+      // mygtuko vieta (data-zigo / data-zfocus) lieka: programa po pataisymo nuveda ten, kur matyti rezultatas
+      return f ? h.replace(/<button [^>]*?(data-z(?:igo|focus)="[^"]*")[^>]*>[\s\S]*?<\/button>/, (m, go) => { const x = f(); return /data-zfocus=/.test(x) ? x : x.replace('<button ', `<button ${go} `); }) : h;
+    };
+    // prieš programos paspaudimo apdorojimą (capture): aukščio ribos skiltis turi būti išskleista, kai į ją nukeliama
+    document.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest && e.target.closest('[data-apfix]');
+      if (!b) return;
+      if (b.dataset.apfix === 'reg') {
+        A._regOpen = true;
+        // p-ekranai.js perjungus žingsnį atstato skydelio slinktį į viršų – lauką parodome po to
+        setTimeout(() => { const el = document.getElementById(b.dataset.zfocus); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }, 80);
+        return;
+      }
+      if (A.locked) { if (A.lockedToast) A.lockedToast(); return; }
+      if (RUN[b.dataset.apfix]) RUN[b.dataset.apfix](A);
+    }, true);
+    return true;
+  }
+  if (!hookRows()) document.addEventListener('DOMContentLoaded', hookRows);
 })();

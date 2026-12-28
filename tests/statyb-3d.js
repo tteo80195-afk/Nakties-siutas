@@ -22,8 +22,10 @@ async function run() {
   chk(await pg.evaluate(() => { const b = document.getElementById('v3statyb'); return !!b && b.classList.contains('builder-only'); }), 'statybininko versijoje mygtukas „Konstrukcija“ yra 3D juostoje (builder-only)');
 
   // „Tik konstrukcija“
-  const vis = () => pg.evaluate(() => { const r = {}; N.App.v3.root.children.forEach((o) => { if (!o.visible) return; const k = String(o.userData.stage || '-').split(':')[0]; r[k] = (r[k] || 0) + 1; }); return r; });
-  const v0 = await vis();
+  const vis = () => pg.evaluate(() => { const r = {}; N.App.v3.root.children.forEach((o) => { if (!o.visible || o.userData.glL) return; /* glL – pagalbinis šešėlių sluoksnis (gl-iao), ne namo dalis: jį parodo bet kuris _updateVisibility */ const k = String(o.userData.stage || '-').split(':')[0]; r[k] = (r[k] || 0) + 1; }); return r; });
+  // e1228: baldai ir vidus įkeliami palaipsniui – laukiama, kol namo dalių skaičius nusistovi (3 vienodi matavimai iš eilės, iki 20 s)
+  const steady = async () => { let a = '', n = 0; for (let i = 0; i < 40 && n < 3; i++) { const v = await vis(), k = [v.interior, v.roof, v.shell].join(); n = k === a ? n + 1 : 0; a = k; await pg.waitForTimeout(500); } return vis(); };
+  const v0 = await steady();
   await pg.evaluate(() => N.App.v3.statybSet({ only: true })); await pg.waitForTimeout(200);
   const v1 = await vis();
   chk(v0.furniture > 0 && v0.interior > 0 && !v1.furniture && !v1.interior && !v1.landscape && !v1.facade && !v1.openings, '„Tik konstrukcija“: baldai, vidaus ir fasado apdaila, angų gaminiai ir aplinka paslėpti', { v0, v1 });
@@ -32,7 +34,7 @@ async function run() {
   const v1b = await vis();
   chk(!v1b.furniture && v1b.shell > 0, 'po projekto pakeitimo (perstatymo) režimas išlieka', v1b);
   await pg.evaluate(() => N.App.v3.statybSet({ only: false })); await pg.waitForTimeout(200);
-  const v2 = await vis();
+  const v2 = await steady();
   chk(v2.furniture > 0 && v2.interior === v0.interior && v2.roof === v0.roof && v2.shell === v0.shell, 'išjungus – viskas vėl matoma (baldų ir aplinkos objektų skaičius priklauso nuo palaipsnio įkėlimo ir LOD – lyginamos namo dalys)', { v0, v2 });
 
   // pjūvis su sluoksniais

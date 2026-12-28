@@ -40,11 +40,11 @@
   }
   function cull(view) {
     const c = view.cam.position, dir = view.cam.getWorldDirection(new T.Vector3());
-    const key = [c.x, c.y, c.z].map((v) => Math.round(v / 0.3)).join() + '|' + [dir.x, dir.z].map((v) => Math.round(v * 20)).join() + '|' + (view._glCullRev || 0);
+    const key = [c.x, c.y, c.z].map((v) => Math.round(v / 0.3)).join() + '|' + [dir.x, dir.z].map((v) => Math.round(v * 20)).join() + '|' + (view._glCullRev || 0) + '|' + (view.cutaway ? 1 : 0);
     if (key === view._glCullKey) return;
     view._glCullKey = key;
     restoreAll(view);
-    if (N.GL_NASUMAS_OFF || view._glPT || !view.p || !camOutside(view)) return;
+    if (N.GL_NASUMAS_OFF || view._glPT || !view.p || view.cutaway || !camOutside(view)) return; // cutaway – stogas nuimtas: vidus matomas iš viršaus, neslepiamas (naujokas R1)
     const W = extWindows(view), cx = c.x * 100, cz = c.z * 100;
     const facing = (w) => w.n[0] * (cx - w.x) + w.n[1] * (cz - w.y) > 0;
     const seen = W.filter((w) => w.ext && w.win && facing(w) && Math.hypot(w.x - cx, w.y - cz) < 1800); // toliau pro langą baldų nesimato
@@ -122,8 +122,11 @@
       // tekstūruotos plokščios dangos (įvažiavimas, takai – „zone“): lieka su tekstūra (plokščia spalva atrodė kaip rudas lopas)
       let pave = false; if (low && o.material.map) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox, sx = (bb.max.x - bb.min.x) * o.matrixWorld.getMaxScaleOnAxis(), sz = (bb.max.z - bb.min.z) * o.matrixWorld.getMaxScaleOnAxis(), sy = (bb.max.y - bb.min.y) * o.matrixWorld.getMaxScaleOnAxis(); pave = (top.userData || {}).part === 'zone' || (Math.max(sx, sz) >= 2 && sy < 0.4); }
       const k = low && ga.normal && !alpha && !pave ? 'flat|' + (o.geometry.index ? 'i' : 'n') + (o.material.side === T.DoubleSide ? 'd' : '') : matSig(o.material) + '|' + attrKey(o.geometry);
-      if (!groups.has(k)) { const L = []; if (k.startsWith('flat|')) L.flat = true; groups.set(k, L); }
-      o.userData.glTop = top; groups.get(k).push(o);
+      // e1228 (naujokas R2, R42): suliejama tik tai, kas slepiama kartu – to paties etapo, aukšto ir dalies (P _updateVisibility). Anksčiau 1 aukšto langai
+      // buvo suliejami su kiemo daiktais: prieš statybą kabėjo ore tuščiame sklype, o „be stogo“ rūsyje matėsi viršutinio aukšto langai ir durys
+      const tu = top.userData || {}, st = tu.stage || '', kv = k + '||' + st + (/^(ground|landscape)?$/.test(st) ? '' : '|' + (tu.level == null ? '' : tu.level) + '|' + (tu.part || '')) + (tu.part === 'det-pots' ? '|det-pots' : ''); // vazonai statybos metu slepiami atskirai
+      if (!groups.has(kv)) { const L = []; if (k.startsWith('flat|')) L.flat = true; groups.set(kv, L); }
+      o.userData.glTop = top; groups.get(kv).push(o);
     };
     view.root.children.forEach((c) => {
       if (c.isMesh) put(c, c);
@@ -225,6 +228,16 @@
   if (pt0) P.renderPathTraced = async function () { restoreAll(this); unmerge(this); this._glCullKey = null; this._glPT = true; try { return await pt0.apply(this, arguments); } finally { this._glPT = false; this._glMergeAt = performance.now() + 500; } };
   N.GL = N.GL || { hooks: [] };
   N.GL.hooks = N.GL.hooks || [];
+  /* Suliejimo originalai nepiešiami (visible = false), o e-view spindulys nematomus praleidžia – iš lauko spustelėjus langą buvo
+     pažymima patalpa už jo. Spustelėjimo metu originalai trumpam matomi (suliejimo tinklas spindulio negaudo). */
+  ['_pickAt', '_ray'].forEach((k) => {
+    const f0 = P[k]; if (!f0) return;
+    P[k] = function () {
+      const src = (this._glMSrc || []).filter((o) => !o.visible && o.userData.viewVis !== false && !(o.isInstancedMesh && o.count === 0));
+      src.forEach((o) => { o.visible = true; });
+      try { return f0.apply(this, arguments); } finally { src.forEach((o) => { o.visible = false; }); }
+    };
+  });
   N.GL.hooks.push((view, now) => { if (!view._glCulled) view._glCulled = []; try { lowLights(view); cull(view); mergeTick(view, now); } catch (e) { console.error('GRAFIKA-L našumas', e); } });
   N.GL.nasumas = { cull, restoreAll, lowLights, merge, unmerge };
 })();

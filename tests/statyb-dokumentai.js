@@ -14,16 +14,16 @@ async function run() {
   // 1) PDF lapai: įrašomi visi doc.text kvietimai (tikras jsPDF dokumentas)
   const pdf = async () => pg.evaluate(async () => { const off = { galerija: false, planai: false, apdaila: false, fasadai: false, pjuviai: false, isklotines: false, mazgai: false, samata: false, normos: false, inzinerija: false };
     const blob = await N.exportPDF(N.App.p, null, off), buf = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 8192) s += String.fromCharCode.apply(null, buf.subarray(i, i + 8192)); return { size: buf.length, pages: (s.match(/\/Type\s*\/Page\b(?!s)/g) || []).length }; });
-  const rec = () => pg.evaluate(() => { const texts = []; let pages = 0; const doc = { addPage() { pages++; }, setFont() {}, setFontSize() {}, setTextColor() {}, setDrawColor() {}, setLineWidth() {}, setFillColor() {}, line() {}, rect() { doc.rects = (doc.rects || 0) + 1; }, text(t) { texts.push(String(t)); }, splitTextToSize(t) { return [String(t)]; } };
+  const rec = () => pg.evaluate(() => { const texts = []; let pages = 0; const doc = { addPage() { pages++; }, setFont() {}, fs: 8, setFontSize(z) { doc.fs = z; }, getFontSize() { return doc.fs; }, getTextWidth(t) { return String(t).length * doc.fs * 0.18; }, setTextColor() {}, setDrawColor() {}, setLineWidth() {}, setFillColor() {}, line() {}, rect() { doc.rects = (doc.rects || 0) + 1; }, text(t) { texts.push(String(t)); }, splitTextToSize(t) { return [String(t)]; } };
     const n = N.Statyb.pdfPages(doc, N.App.p, (s) => s); return { n, pages, rects: doc.rects || 0, texts }; });
-  const B = await pdf(), R = await rec();
+  await pg.evaluate(() => { const o = N.Statyb.pdfPages; N.Statyb.pdfPages = (...x) => (window.__n = o(...x)); }); const B = await pdf(), Bn = await pg.evaluate(() => window.__n), R = await rec();
   const Ssum = await pg.evaluate(() => N.Statyb.summary(N.App.p).map((k) => ({ name: k.name, U: k.U.toFixed(3).replace('.', ','), rows: k.rows.map((r) => r.name) })));
-  chk(R.n === 2 && R.pages === 2 && R.texts.includes('Konstrukcijų sluoksniai') && R.texts.includes('Inžinerinių sistemų kiekiai'), 'statybininko PDF: lapai „Konstrukcijų sluoksniai“ ir „Inžinerinių sistemų kiekiai“', [R.n, R.pages]);
+  chk(R.n === R.pages && R.n >= 4 && R.texts.includes('Pagrindiniai skaičiai') && R.texts.includes('Normų skaičiavimai') && R.texts.includes('Konstrukcijų sluoksniai') && R.texts.includes('Inžinerinių sistemų kiekiai'), 'statybininko PDF: lapai „Konstrukcijų sluoksniai“ ir „Inžinerinių sistemų kiekiai“', [R.n, R.pages]);
   chk(Ssum.every((k) => R.texts.some((t) => t.indexOf(k.name + ': U = ' + k.U) === 0) && k.rows.every((r, i) => R.texts.some((t) => t.indexOf(`${i + 1}. ${r}`) === 0))) && R.rects >= 15, `lape – visos ${Ssum.length} konstrukcijos su U ir kiekvienu sluoksniu (kaip redaktoriuje), pjūvio eskizai`, Ssum.map((k) => k.name + ' ' + k.U));
   chk(['Šildymas', 'Vėdinimas', 'Vandentiekis ir nuotekos', 'Elektra'].every((t) => R.texts.includes(t)) && R.texts.some((t) => /Rekuperatorius/.test(t)) && R.texts.some((t) => /ne darbo projektas/.test(t)), 'kiekių lape – 4 sistemos; pažymėta „ne darbo projektas“');
-  // tas pats statybininko PDF be mano kabliuko – lygiai 2 lapais trumpesnis (kiti statybininko lapai – ne mano)
+  // tas pats statybininko PDF be mano kabliuko – lygiai tiek trumpesnis, kiek lapų deda kabliukas (kiti statybininko lapai – ne mano)
   await pg.evaluate(() => { N.Statyb._pdfPages = N.Statyb.pdfPages; N.Statyb.pdfPages = null; }); const B0 = await pdf(); await pg.evaluate(() => { N.Statyb.pdfPages = N.Statyb._pdfPages; });
-  chk(B.pages === B0.pages + 2, `tikras eksportas (N.exportPDF): su kabliuku ${B.pages} lapai, be jo – ${B0.pages}`, [B, B0]);
+  chk(B.pages === B0.pages + Bn, `tikras eksportas (N.exportPDF): su kabliuku ${B.pages} lapai, be jo – ${B0.pages}`, [B, B0]);
   await pg.evaluate(() => N.UIStart.setVersion('simple', true)); await pg.waitForTimeout(500);
   const Sm = await pdf(), R0 = await rec();
   await pg.evaluate(() => { N.Statyb._pdfPages = N.Statyb.pdfPages; N.Statyb.pdfPages = null; }); const Sm0 = await pdf(); await pg.evaluate(() => { N.Statyb.pdfPages = N.Statyb._pdfPages; });
@@ -42,11 +42,11 @@ async function run() {
   chk(D.lam && D.q === 0, 'DXF tekstai: sluoksniai su lambda, lietuviškos raidės užkoduotos (be „?“)', [D.lam, D.q]);
   // 4) ZIP kabliukas ir langas
   const Z = await pg.evaluate(async () => { const f = N.Statyb.zipFiles(N.App.p); const src = await (await fetch('js/permit-zip.js')).text(), ex = await (await fetch('js/export.js')).text(); return { names: f.map((x) => x.name), sizes: f.map((x) => (typeof x.data === 'string' ? x.data.length : x.data.length)), desc: f.every((x) => x.desc), hookZip: /N\.Statyb\.zipFiles\(p\)\.forEach/.test(src), hookPdf: /N\.Statyb\.pdfPages\(doc, p, lt, MO\)/.test(ex) }; });
-  chk(Z.names.length === 3 && /^08 /.test(Z.names[0]) && /^09 /.test(Z.names[1]) && /^10 .*\.dxf$/.test(Z.names[2]) && Z.sizes.every((s) => s > 500) && Z.desc && Z.hookZip && Z.hookPdf, `ZIP paketui – 3 failai (${Z.names.join('; ')}); kabliukai export.js ir permit-zip.js yra`, Z);
+  chk(Z.names.length === 5 && /^08 /.test(Z.names[0]) && /^09 /.test(Z.names[1]) && Z.names.some((n) => /^10 .*\.dxf$/.test(n)) && Z.names.some((n) => /^11 Pagrindiniai/.test(n)) && Z.names.some((n) => /^12 Normų/.test(n)) && Z.sizes.every((s) => s > 500) && Z.desc && Z.hookZip && Z.hookPdf, `ZIP paketui – 5 failai (${Z.names.join('; ')}); kabliukai export.js ir permit-zip.js yra`, Z);
   await pg.evaluate(() => N.Statyb.open(N.App, 'docs')); await pg.waitForTimeout(400);
   await pg.click('.statyb [data-sx="csvL"]'); await pg.waitForTimeout(300);
   const U = await pg.evaluate(() => ({ btn: document.querySelectorAll('.statyb [data-docs] [data-sx]').length, prev: document.querySelectorAll('.statyb [data-docs-prev] tbody tr').length, dl: N.Statyb.download.last, open: document.getElementById('dlg').open }));
-  chk(U.btn === 3 && U.prev >= 5 && U.dl && /sluoksniai\.csv$/.test(U.dl.name) && U.dl.size > 500 && U.open, 'lange „Dokumentai“: 3 atsisiuntimai ir sluoksnių lentelės peržiūra; CSV atsisiunčiamas', U);
+  chk(U.btn === 6 && U.prev >= 5 && U.dl && /sluoksniai\.csv$/.test(U.dl.name) && U.dl.size > 500 && U.open, 'lange „Dokumentai“: 6 atsisiuntimai ir sluoksnių lentelės peržiūra; CSV atsisiunčiamas', U);
   chk(!errs.length, 'be puslapio klaidų', errs.slice(0, 3));
   await b.close(); srv.close();
   console.log(bad ? `STATYB DOKUMENTAI: KLAIDA ${bad}` : `STATYB DOKUMENTAI: OK ${ok}/${ok + bad}`); process.exit(bad ? 1 : 0);

@@ -151,6 +151,7 @@
       const F = this._bF;
       if (F.rises.some((r) => r.g === 'found' && r.f < 0.999)) return 1;
     }
+    if (this.bAnim && ud && ud.part === 'det-pots' && !(this.stage && this.stage.done && this.stage.done.has('landscape'))) return 0; // vazonai – tik sutvarkius aplinką
     return stageVis0.call(this, ud);
   };
   /** Pirmą kartą paleidus statybas – namas ir sklypas 3/4 kampu iš viršaus; platesniame lange namas pastumiamas į kairę (dešinėje atsidaro „Statybos“ skydelis). */

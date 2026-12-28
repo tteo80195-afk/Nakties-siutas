@@ -622,7 +622,9 @@
       const v = d.w / 2 + 2, y0 = F.pt(0, v - d.w / 2)[1], y1 = F.pt(0, v + d.w / 2)[1];
       const inBand = (h) => h.y1 > Math.min(y0, y1) + 1 && h.y0 < Math.max(y0, y1) - 1;
       const bandHoles = holes.filter(inBand);
-      let len = old, u = null, rot = 90, best = null;
+      let len = old, u = null, rot = 90, best = null, best2 = null;
+      // laiptų aukštyn (iš aukšto, į kurį čia lipama) pirmos pakopos aikštelė (su 3 cm atsarga – kitaip tarp angos ir pakopos lieka plyšys) toje pačioje juostoje, x intervalai
+      const footZones = roof || !N.stairWorldPath ? [] : P.items.filter((i) => (i.level || 0) === lowerLevel + 1 && (N.ITEMS[i.cat] || {}).stairs && (N.ITEMS[i.cat] || {}).stairs !== 'spiral').map((i) => { const w = N.stairWorldPath(i), a = w && w[0], b = w && w[1]; if (!a || Math.abs(a[1] - (y0 + y1) / 2) > 60 || Math.abs(b[0] - a[0]) < 1) return null; return b[0] > a[0] ? [a[0] - 70, a[0] + 3] : [a[0] - 3, a[0] + 70]; }).filter(Boolean);
       cands.forEach((c, ci) => {
         if (c > F.CW - 2 * gap) return;
         const ok = rooms ? stairsOk(F, rooms, c, false) : () => true;
@@ -638,9 +640,15 @@
             const bot = dir > 0 ? run(sx0, -1, hc.x) : run(sx1, 1, hc.x + hc.w);
             const sc = (top >= STAIR_LAND ? 0 : 1000 + (STAIR_LAND - top) * 10) + Math.max(0, STAIR_LAND - bot) * 3 + ci * 100 + Math.abs(uu - u0) * 0.05 + (dir < 0 ? 0.5 : 0);
             if (!best || sc < best.sc) best = { sc, c, u: uu, rot: dir > 0 ? 90 : 270 };
+            // e1228: prieinami laiptai – prieš pirmą pakopą ≥ 70 cm, o anga neiškertama ten, kur prasideda laiptai aukštyn (g-2-1-3-1: anga po pirma pakopa)
+            const hit = footZones.some((z) => z[0] < sx1 - 1 && z[1] > sx0 + 1);
+            const sc2 = (hit ? 5000 : 0) + (bot < 70 ? 1000 + (70 - bot) * 10 : 0) + (top >= STAIR_LAND ? 0 : 300 + (STAIR_LAND - top)) + ci * 100 + Math.abs(uu - u0) * 0.05 + (dir < 0 ? 0.5 : 0);
+            if (best.sc === sc && best.u === uu && best.c === c) best.bad = hit || bot < 70;
+            if (!best2 || sc2 < best2.sc) best2 = { sc: sc2, c, u: uu, rot: dir > 0 ? 90 : 270, bad: hit || bot < 70 };
           }
         }
       });
+      if (best && best.bad && best2 && !best2.bad) best = best2; // tik kai įprasta vieta neprieinama – kiti šablonai nesikeičia
       if (best) { len = best.c; u = best.u; rot = best.rot; }
       // durims laisvos vietos nėra nė vienam ilgiui – kaip ir anksčiau, koridoriaus gale, bet bent trumpiausio tinkamo ilgio
       if (u == null && cands[1] && cands[1] <= F.CW - 2 * gap) len = cands[1];

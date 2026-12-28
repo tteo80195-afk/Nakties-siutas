@@ -109,6 +109,42 @@
       if (N.ITEMS) Object.keys(N.ITEMS).forEach((k) => { if (N.ITEMS[k] && !N.ITEMS[k].id) N.ITEMS[k].id = k; }); // aruodas 3–5: N.ITEMS[k] be id (pvz. stairs-spiral-roof) – kortelė „data-cat=undefined“, paieška krisdavo
       this.plan = new N.Plan2D($('#svg'), this);
       this.hist = new N.History();
+      // e1228 (krovimas): pirma parodomas pradžios ekranas, 3D variklis (WebGL) kuriamas iškart po to (rest); iki tol this.v3 = null
+      this.v3 = null;
+      this.bindUI();
+      this.showStart(true);
+      let started = false;
+      const rest = () => {
+        if (started) return; started = true;
+        this.initView3D();
+        if (this.v3 && this.p) { this.v3.setProject(this.p); this.v3.setFocusLevel(this.level); this.v3.fitView(); } // projektas atidarytas dar prieš 3D
+        N.Store.init().then(async (mode) => {
+          this.wallet = await N.Store.wallet();
+          if (N.Pro) { try { await N.Pro.load(); } catch (e) { console.warn(e); } }
+          if (N.UserModels) { try { await N.UserModels.init(); } catch (e) { console.warn(e); } }
+          this.renderWallet();
+          $('#saved').textContent = mode === 'cloud' ? 'Saugoma paskyroje' : 'Saugoma naršyklėje';
+          // Kritikas 4 (1): paskutinis projektas atkuriamas po pradžios ekranu, bet pradžia NEuždaroma – ji lieka, kol vartotojas pats
+          // pasirenka (šabloną, tuščią lapą, „Greitas namas“ ar „Tęsti projektą …“ – data-act="closestart"). Jei vartotojas jau spėjo pasirinkti – neliečiama.
+          const last = N.Store.lastId();
+          if (last && !this.p) {
+            const p = await N.Store.load(last);
+            if (p && !this.p) this.setProject(p);
+          }
+          if (!$('#start').hidden) this.renderStart();
+        });
+        setInterval(() => this.tick(), 100);
+      };
+      this.afterPaint(rest);
+    },
+    /** Vykdo fn, kai pradžios ekranas jau parodytas (ne tik suplanuotas): du kadrai ir 150 ms.
+     *  Vien requestAnimationFrame neužtenka – WebGL kūrimas užimdavo vaizdo procesą ir kadras pasirodydavo ~1,5 s vėliau. Fone (rAF neveikia) – laikmatis. */
+    afterPaint(fn) {
+      let done = false; const go = () => { if (!done) { done = true; fn(); } };
+      if (window.requestAnimationFrame) requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 150)));
+      setTimeout(go, 700);
+    },
+    initView3D() {
       try {
         this.v3 = new N.View3D($('#v3c'), {
           onPick: (sel) => this.pick3d(sel),
@@ -119,29 +155,12 @@
           onCamType: (t) => { if (t === 'top') { if (this.walking) this.stopWalk(); } else if (!this.walking) this._walkUI(); if (N.Shell && N.Shell.renderCam) N.Shell.renderCam(); },
         });
         $('#v3load').classList.add('off');
+        window.dispatchEvent(new Event('nk-v3')); // 3D mygtukai (photo.js, pano-ui.js) – kai variklis jau yra
       } catch (e) {
         console.error(e);
         this.v3 = null;
         $('#v3load').textContent = '3D vaizdas šioje naršyklėje neveikia (išjungtas WebGL). Planas, sąmata, brėžiniai ir PDF veikia. 3D įjungsite Chrome, Edge ar Firefox naršyklėje, nustatymuose įjungę aparatinį spartinimą.';
       }
-      this.bindUI();
-      this.showStart(true);
-      N.Store.init().then(async (mode) => {
-        this.wallet = await N.Store.wallet();
-        if (N.Pro) { try { await N.Pro.load(); } catch (e) { console.warn(e); } }
-        if (N.UserModels) { try { await N.UserModels.init(); } catch (e) { console.warn(e); } }
-        this.renderWallet();
-        $('#saved').textContent = mode === 'cloud' ? 'Saugoma paskyroje' : 'Saugoma naršyklėje';
-        // Kritikas 4 (1): paskutinis projektas atkuriamas po pradžios ekranu, bet pradžia NEuždaroma – ji lieka, kol vartotojas pats
-        // pasirenka (šabloną, tuščią lapą, „Greitas namas“ ar „Tęsti projektą …“ – data-act="closestart"). Jei vartotojas jau spėjo pasirinkti – neliečiama.
-        const last = N.Store.lastId();
-        if (last && !this.p) {
-          const p = await N.Store.load(last);
-          if (p && !this.p) this.setProject(p);
-        }
-        if (!$('#start').hidden) this.renderStart();
-      });
-      setInterval(() => this.tick(), 100);
     },
 
     /* ---------- Projektas ---------- */
@@ -158,15 +177,27 @@
       const lv = N.groundLevels(this.p);
       this.level = lv.length ? lv[0] : 0;
       this.sel = null;
+      if (this.simOpts && !this.viewOnly) this.simOpts(); // statybos pradžia („Dabar“ = šiandiena) – iškart, ne pirmą kartą atidarius „Sąmatą“: kaina ir trukmė visur nuo tos pačios datos
       this.hist.reset(this.p);
       if (N.Apsaugos) N.Apsaugos.remember(this.p);
       $('#pname').value = this.p.name;
       this.fitName();
       this.locked = !!(this.p.sim && this.p.sim.status === 'running') || !!this.viewOnly;
-      if (this.v3) { this.v3.setProject(this.p); this.v3.setFocusLevel(this.level); setTimeout(() => this.v3 && this.v3.fitView(), 250); }
+      if (this.v3) { this.v3.setProject(this.p); this.v3.setFocusLevel(this.level); setTimeout(() => this.v3 && this.v3.fitView(), 250); this.v3Busy(); }
       this.setStep(this.p.sim && this.p.sim.status && this.p.sim.status !== 'idle' ? 'build' : 'plan');
       requestAnimationFrame(() => this.plan.fit());
       if (fresh) this.save();
+    },
+    /** Naujokas R26: atidarius projektą 3D lange kelias sekundes matėsi tik dangus – kol namas nenupieštas, rodoma „Namas kraunasi…“. */
+    v3Busy() {
+      const el = $('#v3load'), v = this.v3, t0 = performance.now(); if (!el || !v || !v.renderer) return;
+      const f0 = v.renderer.info.render.frame;
+      clearInterval(this._v3b);
+      this._v3b = setInterval(() => {
+        const dt = performance.now() - t0, wait = v._compiling || v._busy || v.renderer.info.render.frame <= f0 + 1;
+        if (!wait || dt > 60000) { clearInterval(this._v3b); el.classList.add('off'); el.classList.remove('busy'); return; }
+        if (dt > 300 && !el.classList.contains('busy')) { el.innerHTML = `<span role="status">${N.t('Namas kraunasi…')}</span>`; el.classList.add('busy'); el.classList.remove('off'); }
+      }, 150);
     },
     changed(live) {
       this.p._rev = (this.p._rev || 0) + 1;
@@ -224,8 +255,9 @@
       this.restore(s);
     },
     restore(s) {
-      const sim = this.p.sim, rfi = this.p.rfi;
+      const sim = this.p.sim, rfi = this.p.rfi, rev0 = this.p._rev || 0;
       this.p = N.normalize(Object.assign(s, { sim, rfi, id: this.p.id }));
+      this.p._rev = Math.max(this.p._rev || 0, rev0) + 1; // versija tik didėja: po „Atšaukti“ ir „Grąžinti“ abi buvo 1, kainos talpyklos (raktas – id ir _rev) rodė seną kainą (naujokas R3)
       if (N.MatPicker) N.MatPicker.ensure(this.p); // E7: atspalviai po atšaukimo
       this.sel = null;
       // SCN-10: atšaukus aukšto pridėjimą (ar pakartojus jo trynimą) rodomas aukštas gali išnykti – pereinama į artimiausią esamą
@@ -245,7 +277,7 @@
 
     /* ---------- Žingsniai ---------- */
     setStep(s) {
-      if (this.walking) this.stopWalk();
+      if (this.walking) { this.stopWalk(); if (this.v3) this.v3.fitView(); } // e1228 6: iš vaikščiojimo į kitą žingsnį – visas namas, ne vaizdas prie figūrėlės (prie durų)
       this.zoneFilter = null;
       // N1 zonos: „Išorė“ ir „Aplinka“ – tas pats žingsnis ext, skiriasi skirtukas (extnav.js); paskutinis zonos skirtukas prisimenamas
       if (s === 'out') { this.extTab = OUT_TABS.includes(this._outTab) ? this._outTab : 'roof'; s = 'ext'; }
@@ -1092,7 +1124,7 @@
       const est = this.est();
       let h = `<div><h2>${esc(N.levelName(this.level))}</h2><div class="kpi">${net < 0.05 && gar > 0.05 ? '' : `<div class="hi"><b>${f1(net)} m²</b><span>naudingasis plotas</span></div>`}${gar > 0.05 ? `<div${net < 0.05 ? ' class="hi"' : ''} title="Garažas įskaičiuotas į namo kainą ir sąmatą, bet ne į naudingąjį plotą"><b>${f1(gar)} m²</b><span>garažas (negyvenamoji) – kaina sąmatoje</span></div>` : ''}<div><b>${rooms.length}</b><span>patalpos</span></div></div>`;
       if (L.idx !== 0) h += `<label class="f" title="Pusaukščiai (split-level), cokolinis aukštas: šio aukšto (ir aukštesnių) grindys pakeliamos (+) ar nuleidžiamos (−) tiek cm. Laiptai į šį aukštą tampa atitinkamai trumpesni.">Aukšto grindų poslinkis, cm (pusaukščiai)<input id="f-ldz" type="number" min="-300" max="300" step="5" value="${+L.dz || 0}"></label>`;
-      h += `<div class="g2"><label class="f">Lubų aukštis, cm<input id="f-lh" type="number" min="200" max="700" step="5" value="${L.height}"></label><label class="f">Perdangos storis, cm<input id="f-ls" type="number" min="15" max="60" step="5" value="${L.slab}"></label></div>`;
+      h += `<div class="g2"><label class="f">Lubų aukštis, cm<input id="f-lh" type="number" min="180" max="700" step="5" value="${L.height}"></label><label class="f">Perdangos storis, cm<input id="f-ls" type="number" min="15" max="60" step="5" value="${L.slab}"></label></div>`;
       if (N.Attic) h += N.Attic.ui.levelBlock(this, L); // pastogė: pusaukštė sienelė, nuožulnios lubos
       if (N.Span && N.Span.ceilPanelHTML) h += N.Span.ceilPanelHTML(this, this.level); // T77: lubų tipas (g/b plokštė | medinės sijos)
       h += `<p class="mu">Aukšto statybinis plotas (pagal išorinį sienų kontūrą) ${f1(gross)} m², plotas pagal sienų ašis ${f1(LA.axis)} m². Viso namo naudingasis plotas ${f1(est.net)} m²${est.garage > 0.05 ? ` (be garažo ${f1(est.garage)} m²)` : ''}.</p></div>`;
@@ -1100,7 +1132,7 @@
         h += `<div><h2>Patalpos</h2><div class="list">` + rooms.map((r) => `<button data-selroom="${r.id}"><b style="font-weight:500">${esc(N.roomLabel ? N.roomLabel(r, this.p) : r.name)}</b><span>${f1(rArea(r))} m²</span></button>`).join('') + '</div></div>';
       }
       // T33 / V2-E1: sąmatos suma (su priedais pagal statybų grafiką) – tas pats skaičius kaip sąmatos skydelyje
-      h += `<div><h2>Kaina dabar</h2><div class="big"><b>${N.fmtMoney(est.total)}</b></div><p class="mu">~${N.fmtMoney(est.total / Math.max(1, est.net))} už m². Išsamiai – 4 žingsnyje „Sąmata“.</p></div>`;
+      h += `<div><h2>Kaina dabar</h2><div class="big"><b data-estlive="total">${N.fmtMoney(est.total)}</b></div><p class="mu">~<span data-estlive="m2">${N.fmtMoney(est.total / Math.max(1, est.net))}</span> už m². Išsamiai – skirtuke „Sąmata“.</p></div>`; // data-estlive – N.Shell.computePrice įrašo tą patį skaičių kaip viršuje
       h += `<div class="note"><b>Patarimai.</b> Kambariai, nupiešti vienas prie kito, automatiškai gauna bendrą sieną. Sieną galima tempti – kambariai keičiasi kartu. Alt – be prisitraukimo, tarpas + vilkti – stumdyti planą.</div>`;
       h += `<label class="f"><span><input type="checkbox" id="f-dims" ${this.showDims ? 'checked' : ''}> Rodyti bendrus matmenis</span></label>`;
       if (this.showDims) h += `<label class="f"><span><input type="checkbox" id="f-dimd" ${this.dimDetail ? 'checked' : ''}> Išsamios matmenų grandinės (angos, sienos)</span></label>`;
@@ -1288,7 +1320,7 @@
       let h = `<div><h2>${out ? 'Lauko zona' : 'Patalpa'}</h2><label class="f">Pavadinimas<input id="f-name" type="text" value="${esc(r.name || '')}"></label>${rtag ? `<p class="rtag" data-rtag>${esc(N.roomLabel(r, p))}</p>` : ''}
         <div class="kpi" style="margin-top:10px"><div class="hi"><b>${f1(net)} m²</b><span>${out ? 'plotas' : 'naudingasis plotas'}</span></div>${!out && floorA - net > 0.05 ? `<div title="Grindys įrengiamos visame plote; dalis žemiau 1,6 m į plotą neįskaičiuojama (STR 2.02.01:2004 4.24 p.)"><b>${f1(floorA)} m²</b><span>grindų plotas (su dalimi žemiau 1,6 m)</span></div>` : ''}<div><b>${f1(bb.w / 100)}×${f1(bb.h / 100)}</b><span>m (pagal sienų ašis)</span></div></div>
         ${this.rectRoom(r) && !this.locked ? `<div class="g2" style="margin-top:10px"><label class="f">Plotis, m<input id="f-rw" type="text" inputmode="decimal" value="${N.fmtM(bb.w)}"></label><label class="f">Ilgis, m<input id="f-rh" type="text" inputmode="decimal" value="${N.fmtM(bb.h)}"></label></div>${this.fieldNote && this.fieldNote.room === r.id ? `<p class="fnote" role="status" data-fnote="${this.fieldNote.id}">${esc(this.fieldNote.msg)}<button class="x" data-act="fnote-x" title="Uždaryti" aria-label="Uždaryti">✕</button></p>` : ''}<p class="mu">Keičiama dešinė arba apatinė siena; gretimi kambariai prisitaiko.</p>` : ''}
-        ${!out && !(N.isSpace && N.isSpace(r)) ? `<label class="f" style="margin-top:8px" title="Neprivaloma: žemesnės lubos šioje patalpoje. Aukštesnėms – viršutiniame aukšte virš patalpos nubraižykite „Tuštumą (antresolę)“.">Lubų aukštis, cm<input id="f-ceilh" type="number" min="200" max="${!N.getLevel(this.p, r.level + 1) && r.level >= 0 ? 700 : (N.getLevel(this.p, r.level) || {}).height || 280}" placeholder="${(N.getLevel(this.p, r.level) || {}).height || 280} (kaip aukšto)" value="${+r.ceilH > 0 ? +r.ceilH : ''}"></label>` : ''}
+        ${!out && !(N.isSpace && N.isSpace(r)) ? `<label class="f" style="margin-top:8px" title="Neprivaloma: žemesnės lubos šioje patalpoje. Aukštesnėms – viršutiniame aukšte virš patalpos nubraižykite „Tuštumą (antresolę)“.">Lubų aukštis, cm<input id="f-ceilh" type="number" min="180" max="${!N.getLevel(this.p, r.level + 1) && r.level >= 0 ? 700 : (N.getLevel(this.p, r.level) || {}).height || 280}" placeholder="${(N.getLevel(this.p, r.level) || {}).height || 280} (kaip aukšto)" value="${+r.ceilH > 0 ? +r.ceilH : ''}"></label>` : ''}
         <div class="types">${order.map((k) => `<button class="ty${r.type === k ? ' on' : ''}" data-settype="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${k === 'hall' ? 'Prieškambaris / holas' : N.ROOM_TYPES[k].name}</button>`).join('')}</div></div>`; // P5: šablonų „Holas“ – tas pats tipas
       if (N.Norms && !out) h += N.Norms.ui.roomInfo(this, r); // šviesa, langų kryptys, aukštis po šlaitu
       if (N.Span && N.Span.roomPanelHTML && !out) h += N.Span.roomPanelHTML(this, r); // V2-E5: perdangos plokščių kryptis
@@ -1902,6 +1934,23 @@
       const pr = this.renderStart();
       if (where === 'templates' && !N.UIStart) Promise.resolve(pr).then(() => { const h = $('#st-tpl'); if (h) h.scrollIntoView({ block: 'start' }); }); // E1.3: šablonų vaizdas prasideda „Atgal į pradžią“ ir antrašte
     },
+    /** Vieno bazinio šablono duomenys kortelei ir atitikimui: projektas t._p, statistika t._s (plotas, kaina, stogas, garažas). */
+    tplStats(t) {
+      const TP = N.TplPlus;
+      try {
+        if (!t._p) t._p = N.normalize(t.build());
+        if (!t._s) {
+          const st = N.templateStats(t._p);
+          st.flat = ['flat', 'terrace', 'green'].includes(t._p.roof.type);
+          st.basement = t._p.rooms.some((r) => r.level < 0);
+          st.garage = t._p.rooms.some((r) => r.type === 'garage');
+          t._s = st;
+        }
+        // kaina (sąmata ~0,1–0,2 s šablonui) – tik kai reikia biudžeto filtrui; kitaip skaičiuojama fone po pradžios ekrano (tplPricesSoon)
+        if (t._s.total == null && TP) t._s.total = TP.price(t.id, 'keep'); // iš anksto apskaičiuota (p-sablonai-kainos.js)
+        if (t._s.total == null && (this.wiz || {}).budget) t._s.total = TP ? TP.computePrice(t, 'keep') : N.estimate(t._p).total;
+      } catch (e) { console.warn(t.id, e); }
+    },
     async renderStart() {
       const el = $('#start');
       const TP = N.TplPlus, PLUS = N.TEMPLATES_PLUS || []; // E5: papildomi šablonai (p-sablonai.js) – kuriami tik atidarant
@@ -1913,22 +1962,7 @@
       // ~0,3 s, lėtame kompiuteryje > 1 s iki pirmo vaizdo); jos sukuriamos iškart po pirmo nupiešto kadro (žr. funkcijos pabaigą)
       const light = this.startView === 'home' && !this._tplReady && !wizOn;
       // šablonų duomenys atitikimui: plotas, kaina, stogas, garažas
-      if (!light) (N.TEMPLATES || []).forEach((t) => {
-        try {
-          if (!t._p) t._p = N.normalize(t.build());
-          if (!t._s) {
-            const st = N.templateStats(t._p);
-            st.flat = ['flat', 'terrace', 'green'].includes(t._p.roof.type);
-            st.basement = t._p.rooms.some((r) => r.level < 0);
-            st.garage = t._p.rooms.some((r) => r.type === 'garage');
-            t._s = st;
-          }
-          // kaina (sąmata ~0,1–0,2 s šablonui) – tik kai reikia biudžeto filtrui; kitaip skaičiuojama fone po pradžios ekrano (tplPricesSoon)
-          if (t._s.total == null && TP) t._s.total = TP.price(t.id, 'keep'); // iš anksto apskaičiuota (p-sablonai-kainos.js)
-          if (t._s.total == null && wz.budget) t._s.total = TP ? TP.computePrice(t, 'keep') : N.estimate(t._p).total;
-        } catch (e) { console.warn(t.id, e); }
-      });
-      if (TP && !light) PLUS.forEach((t) => TP.statsOf(t));
+      if (!light) { (N.TEMPLATES || []).forEach((t) => this.tplStats(t)); if (TP) PLUS.forEach((t) => TP.statsOf(t)); }
       // filtras „su garažu“ – pagal patalpas (ne tik žymą), kad nepraleistų šablonų su garažu sparne
       let tpls = light ? [] : (N.TEMPLATES || []).concat(PLUS).filter((t) => ft === 'visi' || (ft === 'su garažu' ? !!(t._s && t._s.garage) : (t.tags || []).includes(ft)));
       const fit = (t) => {
@@ -2001,10 +2035,17 @@
         ${this.startTplHTML(tags, ft, wz, wizOn, gcards, tcards, tplAll)}</div></div>`;
       if (light) { // kortelės – po pirmo kadro (requestAnimationFrame fone neveikia – atsarginis laikmatis)
         if (!this._tplSoon) {
-          const full = () => { if (this._tplReady) return; this._tplReady = true; this.renderStart(); };
+          // e1228 (krovimas): šablonai ruošiami po vieną (~20 ms), kad pradžios mygtukai iškart reaguotų; kortelės – kai visi paruošti
+          const TS = N.TEMPLATES || [], full = () => { if (this._tplReady) return; this._tplReady = true; this.renderStart(); };
+          let k = 0;
+          const step = () => {
+            if (this._tplReady) return;
+            const t0 = performance.now();
+            while (k < TS.length && performance.now() - t0 < 12) this.tplStats(TS[k++]);
+            if (k < TS.length) setTimeout(step, 4); else full();
+          };
           this._tplSoon = true;
-          if (window.requestAnimationFrame) requestAnimationFrame(() => setTimeout(full, 0));
-          setTimeout(full, 1200);
+          this.afterPaint(() => setTimeout(step, 0));
         }
         return;
       }
@@ -2052,6 +2093,7 @@
       p.id = N.uid('p');
       p.created = Date.now();
       this.setProject(p, true);
+      Promise.resolve().then(() => { if (this.p && this.p.id === p.id) this.hist.reset(this.p); }); // kitų sričių pataisos po atidarymo (baldai, šviestuvai, kolonos) – pradinės būsenos dalis: „Atšaukti“ grąžina būtent ją (kaina ta pati)
       this.showStart(false);
       this.toast('Šablonas „' + t.name + '“ atidarytas' + (bare ? ' be baldų' : '') + '. Keiskite viską, kaip norite.');
     },
@@ -2630,7 +2672,7 @@
           return this.commit();
         }
         if (!el.value || !(c > 0) || c >= H) { if (c > H) this.toast(N.t('Lubos negali būti aukščiau už aukštą ({h} cm). Aukštesnėms luboms viršutiniame aukšte virš patalpos nubraižykite „Tuštumą (antresolę)“.', { h: H })); delete o.ceilH; }
-        else o.ceilH = N.clamp(c, 200, H);
+        else o.ceilH = N.clamp(c, 180, H);
         return this.commit();
       }
       if (id === 'f-name' && o) { o.name = el.value; this.p._rev++; this.plan.render(); if (!live) this.commit(); return; }
@@ -2639,7 +2681,7 @@
         if (Lv.idx > 0 && lo) { const base = N.levelZ(p, Lv.idx) - (+Lv.dz || 0), minZ = N.levelZ(p, lo.idx) + 50; dz = Math.max(dz, minZ - base); }
         if (Lv.idx < 0) { const base = N.levelZ(p, Lv.idx) - (+Lv.dz || 0), maxZ = (up ? N.levelZ(p, up.idx) : 0) - 50; dz = Math.min(dz, maxZ - base); }
         dz = N.clamp(dz, -300, 300); if (dz) Lv.dz = dz; else delete Lv.dz; return this.commit(); }
-      if (id === 'f-lh') { N.getLevel(p, this.level).height = N.clamp(v, 200, 700); return this.commit(); } // Aruodas (12, 17): aukšta svetainė vieno aukšto name – aukštas iki 7 m, kitų patalpų lubos žemesnės (lubų aukštis patalpai)
+      if (id === 'f-lh') { N.getLevel(p, this.level).height = N.clamp(v, 180, 700); return this.commit(); } // Aruodas (12, 17): aukšta svetainė vieno aukšto name – aukštas iki 7 m, kitų patalpų lubos žemesnės (lubų aukštis patalpai)
       if (id === 'f-ls') { N.getLevel(p, this.level).slab = N.clamp(v, 15, 60); return this.commit(); }
       if (id === 'f-wt' && o) { o.t = +v; return this.commit(); }
       if (id === 'f-extw') { if (!(v > 0)) return; const t0 = p.settings.extWall; p.settings.extWall = N.clamp(Math.round(v), 15, 80); if (p.settings.extWall !== t0) this.toast(N.t('Visų išorinių sienų storis – {t} cm (vidaus plotas pasikeitė).', { t: p.settings.extWall })); return this.commit(); } // KRITIKAS S19: senas mūras 50 cm

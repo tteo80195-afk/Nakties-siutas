@@ -51,7 +51,7 @@
       auto: () => { extTab('site'); show('#f-sw'); },
       open: ['Atidaryti sklypą', () => { extTab('site'); show('#f-sw', true); }] },
     { id: 'walls', title: 'Sienos', text: 'Įrankiu „Kambarys“ tempkite pelę – iš karto nubrėšite keturias sienas. Pavienę sieną brėžkite įrankiu „Pertvara“: spustelėkite pradžią ir pabaigą, Esc baigia.',
-      snap: (p) => ({ n: wallSig(p) }), done: (p, s) => wallSig(p) > s.n, wait: true, demo: () => demoWalls(),
+      snap: (p) => ({ n: wallSig(p) }), done: (p, s) => wallSig(p) > s.n || !!s.shown, wait: true, demo: () => demoWalls(),
       hi: () => (inStep('plan') ? '#dock [data-tool="room"]' : tab('plan')),
       open: ['Atidaryti įrankį „Kambarys“', () => tool('room')] },
     { id: 'rooms', title: 'Kambariai', text: 'Kambarys atsiranda iš karto ir rodo savo plotą. Spustelėkite jį ir dešinėje pasirinkite, koks tai kambarys.',
@@ -61,10 +61,10 @@
       auto: () => { tool('select'); if (A().sel) A().select(null); },
       open: ['Rodyti kambarius', () => tool('select')] },
     { id: 'openings', title: 'Langai ir durys', text: 'Įrankiu „Langas“ arba „Durys“ spustelėkite ant sienos. Programa patikrins, ar kambariui pakanka šviesos, o durims – praėjimo.',
-      snap: (p) => ({ n: p.openings.length }), done: (p, s) => p.openings.length > s.n, wait: true, demo: () => demoOpening(),
+      snap: (p) => ({ n: p.openings.length }), done: (p, s) => p.openings.length > s.n || !!s.shown, wait: true, demo: () => demoOpening(),
       hi: () => (inStep('plan') ? '#dock [data-tool="window"]' : tab('plan')),
       open: ['Atidaryti įrankį „Langas“', () => tool('window')] },
-    { id: 'roof', title: 'Stogas ir 3D', text: 'Pasirinkite stogo formą – 3D vaizdas pasikeičia iš karto. Namą apžiūrėsite iš visų pusių, o „Vaikščioti“ leidžia pereiti per kambarius.',
+    { id: 'roof', title: 'Stogas ir 3D', text: 'Pasirinkite stogo formą – 3D vaizdas pasikeičia iš karto. Namą apžiūrėsite iš visų pusių, o „Pirmu asmeniu“ arba „Trečiu asmeniu“ leidžia pereiti per kambarius.',
       snap: (p) => ({ s: roofSig(p) }), done: (p, s) => roofSig(p) !== s.s,
       hi: () => (inStep('ext') ? '#pb .rt' : tab('ext')), ok: true,
       auto: () => { extTab('roof'); show('#pb .rt'); },
@@ -76,7 +76,7 @@
     { id: 'price', title: 'Kaina ir statyba', text: 'Sąmata skaičiuojama iš jūsų namo, kainos jau su {vat} % PVM. Skiltyje „Statyba“ matysite grafiką, mokėjimus ir galimas rizikas.',
       hi: () => (inStep('cost') ? tab('build') : tab('cost')), ok: true,
       open: ['Atidaryti sąmatą', () => { const a = A(); a.normsOpen = false; if (a.step !== 'cost') a.setStep('cost'); else a.renderPanel(); setTimeout(tick, 50); }] },
-    { id: 'pdf', title: 'Paketas statybininkui', text: 'Kai būsite pasiruošę, atsisiųskite PDF ir brėžinius: meniu „Projektas“ → „Atsisiųsti PDF“. Nepatiko pakeitimas? Ctrl+Z jį atšaukia.',
+    { id: 'pdf', title: 'Paketas statybininkui', text: 'Kai būsite pasiruošę, atsisiųskite PDF ir brėžinius: meniu ☰ viršuje dešinėje → „Atsisiųsti PDF“. Nepatiko pakeitimas? Ctrl+Z jį atšaukia.',
       done: (p, s, st) => !!st.pdf, hi: () => ($('#menu') && !$('#menu').hidden ? '[data-m="pdf"]' : '#mbtn'), ok: true,
       // po šio paspaudimo dokumento „click“ uždaro meniu – atidarome kitame cikle
       open: ['Atidaryti PDF meniu', () => setTimeout(() => { const m = $('#menu'); if (!m || m.hidden) { const b = $('#mbtn'); if (b) b.click(); } setTimeout(tick, 50); }, 0)] },
@@ -298,6 +298,13 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
     demoT = requestAnimationFrame(f);
   }
   function viewTo(bb) { const pl = A().plan; if (!pl) return; const r = pl.svg.getBoundingClientRect(), I = A().insets || { l: 0, r: 0, t: 0, b: 0 }; const W = r.width - I.l - I.r, H = r.height - I.t - I.b; const sc = Math.min(W / (bb.w + 300), H / (bb.h + 300), 1.2); pl.view.s = sc; pl.view.x = I.l + W / 2 - (bb.x0 + bb.w / 2) * sc; pl.view.y = I.t + H / 2 - (bb.y0 + bb.h / 2) * sc; pl.render(); }
+  /** Naujokas R37: paruoštas namas (jau yra patalpų) rodant nekeičiamas – anksčiau „Parodyk už mane“ pridėdavo patalpą be durų (+10 800 €) ir langą. */
+  function shownOnly() {
+    const a = A(); if (a.plan) { a.plan.drag = null; a.plan.render(); }
+    a.setTool('select'); st.snap = Object.assign({}, st.snap, { shown: true });
+    a.toast(t('Taip daroma – jūsų namo nepakeitėme. Pabandykite patys arba spauskite „Toliau“.'));
+    setTimeout(tick, 60);
+  }
   function demoWalls() {
     const a = A(); if (!a || a.locked) return;
     if (startVisible()) a.showStart(false);
@@ -308,6 +315,7 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
     viewTo(pts.length ? N.G.bbox(pts.concat([[x0 + w, y0 + h]])) : { x0, y0, w, h });
     const pl = a.plan, A0 = [x0, y0];
     animate(1100, (k) => { pl.drag = { type: 'rect', a: A0, b: [x0 + w * k, y0 + h * Math.min(1, k * 1.15)] }; pl.render(); }, () => {
+      if (pts.length) return shownOnly();
       pl.drag = null;
       a.addRoom([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]]);
       a.setTool('select');
@@ -332,18 +340,22 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
     const ws = g.walls.filter((w) => w.kind !== 'fence' && w.kind !== 'rail' && G.dist(w.a, w.b) > 160);
     const has = (w) => g.openings.some((x) => x.wall === w);
     const pick = ws.filter((w) => w.ext && !has(w)).sort((u, v) => G.dist(v.a, v.b) - G.dist(u.a, u.b))[0] || ws.filter((w) => w.ext).sort((u, v) => G.dist(v.a, v.b) - G.dist(u.a, u.b))[0] || ws[0];
+    // naujokas R38: langas – kambario kraštinės viduryje, ne visos sienos (ten gali remtis pertvara ir anga kirstų kampą)
+    let eA = null, eB = null;
+    if (pick) p.rooms.filter((q) => q.level === a.level && !(N.isOutdoor && N.isOutdoor(q))).forEach((q) => q.pts.forEach((A0, i) => { const B0 = q.pts[(i + 1) % q.pts.length]; if (G.proj(pick.a, pick.b, A0).d < 5 && G.proj(pick.a, pick.b, B0).d < 5 && (!eA || G.dist(A0, B0) > G.dist(eA, eB))) { eA = A0; eB = B0; } }));
     if (!pick) { a.toast(t('Pirmiausia nubrėžkite kambarį – grįžkite žingsniu atgal.')); return; }
     const L = G.dist(pick.a, pick.b), u = [(pick.b[0] - pick.a[0]) / L, (pick.b[1] - pick.a[1]) / L];
-    const c = [pick.a[0] + u[0] * L / 2, pick.a[1] + u[1] * L / 2];
+    const c = eA ? [(eA[0] + eB[0]) / 2, (eA[1] + eB[1]) / 2] : [pick.a[0] + u[0] * L / 2, pick.a[1] + u[1] * L / 2], mid = (c[0] - pick.a[0]) * u[0] + (c[1] - pick.a[1]) * u[1];
     const pl = a.plan, s0 = Math.max(60, L * 0.15);
     const world = pl.svg.querySelector('g.world') || pl.svg.querySelector(':scope > g');
     animate(900, (k) => {
-      const q = [pick.a[0] + u[0] * (s0 + (L / 2 - s0) * k), pick.a[1] + u[1] * (s0 + (L / 2 - s0) * k)];
+      const q = [pick.a[0] + u[0] * (s0 + (mid - s0) * k), pick.a[1] + u[1] * (s0 + (mid - s0) * k)];
       let m = $('#ms-demo');
       if (!m && world) { world.insertAdjacentHTML('beforeend', `<g id="ms-demo" pointer-events="none"><rect x="-60" y="-12" width="120" height="24" rx="4" fill="rgba(79,157,224,.35)" stroke="#4f9de0" stroke-width="3" vector-effect="non-scaling-stroke"/></g>`); m = $('#ms-demo'); }
       if (m) m.setAttribute('transform', `translate(${q[0]} ${q[1]}) rotate(${Math.atan2(u[1], u[0]) * 180 / Math.PI})`);
     }, () => {
       demoOff();
+      if (g.openings.length) return shownOnly();
       const ctr = r ? r.pts.reduce((acc, q) => [acc[0] + q[0] / r.pts.length, acc[1] + q[1] / r.pts.length], [0, 0]) : c;
       pl.cursor = ctr;
       a.addOpening('window', c, pick);

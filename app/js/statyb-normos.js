@@ -40,7 +40,11 @@
       const e = safe(() => C.energy(p), null), A = N.STR_ENERGY || C.STR_ENERGY;
       if (!e) return null;
       const E = e.el, nm = { walls: 'Išorinės sienos', roof: 'Stogas', floor: 'Grindys ant grunto (su grunto įtaka)', windows: 'Langai', doors: 'Lauko durys', garage: 'Siena į nešildomą garažą' };
-      const rows = Object.keys(nm).filter((k) => E[k] && E[k].a > 0.01).map((k) => [nm[k], fn(E[k].a, 1), fn(E[k].ua / E[k].a, 3), fn(E[k].ua, 2)]);
+      const rows = Object.keys(nm).filter((k) => E[k] && E[k].a > 0.01).map((k) => {
+        // grindims U rodoma tikra (kaip sluoksnių lange), o temperatūros pataisa – atskirai: U·A = A × U × pataisa
+        if (k === 'floor') { const g = e.uBaseFloor != null, one = !g || Math.abs(E.floor.ua / E.floor.a - e.uBaseFloor * e.fBaseFloor) < 5e-4, u = g ? e.uBaseFloor : e.uFloor, f = g ? e.fBaseFloor : e.fF; return [(g ? 'Rūsio grindys' + (one ? '' : ' ir grindys ant grunto') : nm.floor) + ', su temperatūros pataisa', fn(E.floor.a, 1), `${fn(u, 3)} × ${fn(f, 2)}` + (one ? '' : `; ${fn(e.uFloor, 3)} × ${fn(e.fF, 2)}`), fn(E.floor.ua, 2)]; }
+        return [nm[k] + (k === 'walls' && Math.abs(E.walls.ua / E.walls.a - e.uWall) > 5e-4 ? ' (vidutinė U – skirtingos fasado zonos' + (e.uBase != null ? ' ir rūsio sienos' : '') + ')' : ''), fn(E[k].a, 1), fn(E[k].ua / E[k].a, 3), fn(E[k].ua, 2)];
+      });
       if (E.edge && E.edge.ua) rows.push([`Pamato ir sienos sandūra (Ψ·l, l = ${fn(E.edge.len, 1)} m)`, '—', '—', fn(E.edge.ua, 2)]);
       rows.push(['Šiluminiai tilteliai (priedas ΔU)', '—', '—', fn(e.Hbridge, 2)]);
       rows.push(['Iš viso Htr', '', '', fn(e.Htr, 2)]);
@@ -105,19 +109,23 @@
     chimney: { f: 'kurą deginančiam įrenginiui – dūmtraukis ir kuro / dujų įvadas', inp: (p) => [['šilumos šaltinis', ((N.HEATING || {})[(p.utilities || {}).heat || 'INZ-02'] || {}).name || '—']] },
     'str-lintel': { f: 'L_tarpatramio ≤ L_lentelės; sąramos atrama ≥ a_min; laikančių sienų ašių poslinkis ≤ riba', inp: () => [['išklotinė', 'skirtukas „Laikantys elementai“ (tarpatramiai, sijos, kolonos, sąramos)']] },
     'str-mep': { f: 'vamzdis ar ortakis nekerta medinės sijos ar sąramos', inp: () => [['išklotinė', 'skirtukas „Inžinerija“ ir 3D kolizijos']] },
-    smoke: { f: 'N(dūmų detektorių aukšte) ≥ 1 kiekvienam gyvenamajam aukštui', inp: (p) => [['aukštų', (p.levels || []).length]] },
+    smoke: { f: 'N(signalizatorių) ≥ 1 kiekviename miegamajame, patalpoje prieš jį ir kiekviename gyvenamajame aukšte', inp: (p) => [['aukštų', (p.levels || []).length]] },
   };
   const formOf = (c, p, C) => { const k = (c.codes || []).find((x) => FORM[x]); if (!k) return null; const F = FORM[k]; return { f: F.f, inp: (safe(() => F.inp(p, C, C.RULES || {}), []) || []).filter((x) => x && x[1] !== '' && x[1] != null).map((x) => [x[0], String(x[1])]) }; };
   const ADVICE = 'Tai ne teisinė išvada – patikrinkite su projektuotoju.';
   const STATE_TXT = { atitinka: 'pagal modelį tenkina', neatitinka: 'pagal modelį netenkina', nepatikrinta: 'programa netikrina', netaikoma: 'netaikoma' };
 
+  /** Rekomendacinė riba (ne privaloma): nepasiekta – ne „netenkina“, o „rekomendacija“. */
+  S.normSoft = (t) => /rekomendacij|patogu|be pakopų/.test(t.lim);
   function norms(p) {
     const C = N.Norms;
     if (!C || !C.checklist) return null;
-    const cl = safe(() => C.checklist(p), []);
+    const cl = safe(() => C.checklist(p), []), TR = safe(() => C.check(p).trace, []) || [];
     return cl.map((c, i) => {
       const fnc = c.state === 'netaikoma' ? null : (c.codes || []).map((k) => CALC[k]).find(Boolean);
-      return { i, name: c.name, ref: vis(c.ref), plain: c.plain, codes: c.codes, state: c.state, label: c.label, stateTxt: STATE_TXT[c.state] || c.state, form: formOf(c, p, C), advice: ADVICE, basis: c.basis, reason: vis(c.reason), calc: fnc ? safe(() => fnc(p, C), null) : null,
+      const subs = c.state === 'netaikoma' ? [] : TR.filter((t) => (c.codes || []).includes(t.code));
+      const hard = subs.filter((t) => !t.ok && !S.normSoft(t));
+      return { i, subs, partial: c.state === 'atitinka' && hard.length ? `iš dalies – nepasiekta: ${hard[0].lim}` : '', name: c.name, ref: vis(c.ref), plain: c.plain, codes: c.codes, state: c.state, label: c.label, stateTxt: STATE_TXT[c.state] || c.state, form: formOf(c, p, C), advice: ADVICE, basis: c.basis, reason: vis(c.reason), calc: fnc ? safe(() => fnc(p, C), null) : null,
         items: (c.items || []).map((f) => ({ title: f.title, text: vis(f.text), val: f.val || '', lim: f.lim || '', fix: vis(f.fix), severity: f.severity })) };
     });
   }
@@ -132,12 +140,13 @@
       <div class="st-pre"><b>Patikra pagal projekto modelį – ne ekspertizė ir ne teisinė išvada.</b> Programa palygina modelio dydžius su ribomis iš nurodytų šaltinių; ar projektas tenkina teisės aktų reikalavimus, sprendžia projektuotojas, projekto vadovas ir ekspertizė. Kiekvieną eilutę patikrinkite su projektuotoju.</div>`;
     L.forEach((c) => {
       const open = c.state === 'neatitinka' ? ' open' : '';
-      h += `<details data-norm="${c.i}" data-state="${c.state}"${open}><summary><b>${c.i + 1}. ${esc(c.name)}</b> <span class="st-flag ${CLS[c.state] || ''}">${esc(c.stateTxt)}</span></summary>
+      h += `<details data-norm="${c.i}" data-state="${c.state}"${open}><summary><b>${c.i + 1}. ${esc(c.name)}</b> <span class="st-flag ${CLS[c.state] || ''}">${esc(c.stateTxt)}</span>${c.partial ? ` <span class="mu" data-partial>${esc(c.partial)}</span>` : ''}</summary>
         ${c.form ? `<p><b>Formulė:</b> <span data-formula>${esc(c.form.f)}</span></p>${c.form.inp.length ? `<p data-inputs><b>Įvesti dydžiai:</b> ${c.form.inp.map((x) => `${esc(x[0])} = <b>${esc(x[1])}</b>`).join('; ')}</p>` : ''}` : ''}
         <p><b>Šaltinis:</b> <span data-ref>${esc(c.ref)}</span></p><p class="mu">${esc(c.plain)}</p>`;
       if (c.state === 'netaikoma') h += '<p class="mu">Šiam projektui netaikoma.</p>';
       else {
         h += `<p><b>Tikrinta:</b> ${esc(c.basis || '—')}${c.reason ? ` · ${esc(c.reason)}` : ''}</p>`;
+        if (c.subs.length) h += `<table data-subs><thead><tr><th>Kur</th><th>Skaičiavimas (įstatyti dydžiai)</th><th>Riba</th><th></th></tr></thead><tbody>${c.subs.map((t) => `<tr data-ok="${t.ok ? 1 : 0}"><td>${esc(t.who)}</td><td>${esc(vis(t.calc))}</td><td>${esc(vis(t.lim))}</td><td><span class="st-flag ${t.ok ? 'ok' : S.normSoft(t) ? '' : 'bad'}">${t.ok ? 'tenkina' : S.normSoft(t) ? 'rekomendacija' : 'netenkina'}</span></td></tr>`).join('')}</tbody></table>`;
         if (c.calc) {
           h += `<div data-calc><p><b>Skaičiavimas:</b> ${esc(c.calc.title)}</p>`;
           if (c.calc.rows && c.calc.rows.length) h += `<table><thead><tr>${c.calc.head.map((x, j) => `<th${j ? ' class="n"' : ''}>${esc(x)}</th>`).join('')}</tr></thead><tbody>${c.calc.rows.map((r) => `<tr>${r.map((x, j) => `<td${j ? ' class="n"' : ''}>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;

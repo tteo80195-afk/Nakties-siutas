@@ -42,6 +42,7 @@
 .statyb th{font-weight:600;text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .statyb td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .statyb td.n,.statyb th.n{text-align:right;font-variant-numeric:tabular-nums}
+.statyb [data-pay-t] td.n,.statyb [data-pay-m] td.n,.statyb [data-pay-sum] td,.statyb [data-pay-t] td:first-child,.statyb [data-pay-m] td:first-child{white-space:nowrap}
 .statyb tr.off td{opacity:.55}
 .statyb select,.statyb input[type=text]{font:inherit;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--card);color:var(--ink)}
 .statyb td select{max-width:240px;width:100%}
@@ -97,7 +98,7 @@
     const WL = kind === 'wall' && S.walls ? S.walls(p) : null, W = WL && cur.wall ? WL.find((w) => w.keys.includes(cur.wall)) || null : null;
     if (WL && cur.wall && !W) cur.wall = null;
     const ck = W ? S.wallKind(W) : kind;
-    const K = S.KINDS[ck], g = W ? S.wallGet(p, W) : S.get(p, kind), c = S.calc(g.layers, ck), P = S.presetOf(ck, g.preset);
+    const K = S.KINDS[ck], g = W ? S.wallGet(p, W) : S.get(p, kind), c = S.calcP(p, g.layers, ck), P = S.presetOf(ck, g.preset);
     const ex = p.exterior || {};
     let h = '';
     if (WL) {
@@ -116,7 +117,8 @@
         <td class="n">${r.kind === 'mem' ? '—' : r.counted ? fn(r.R, 3) : '<span title="Už vėdinamo oro tarpo arba grunte – į U neįskaičiuojama">neįsk.</span>'}</td>
         <td style="white-space:nowrap"><button type="button" class="st-ib" data-st="up" data-i="${i}" title="Perkelti arčiau vidaus" aria-label="Perkelti arčiau vidaus"${i === 0 ? ' disabled' : ''}>↑</button> <button type="button" class="st-ib" data-st="down" data-i="${i}" title="Perkelti arčiau išorės" aria-label="Perkelti arčiau išorės"${i === c.rows.length - 1 ? ' disabled' : ''}>↓</button> <button type="button" class="st-ib" data-st="del" data-i="${i}" title="Pašalinti sluoksnį" aria-label="Pašalinti sluoksnį"${c.rows.length <= 1 ? ' disabled' : ''}>×</button></td></tr>`;
     });
-    h += `</tbody><tfoot><tr><td>Paviršių varžos Rsi + Rse${c.vent ? ' (vėdinamas tarpas: Rse = Rsi)' : ''}</td><td></td><td></td><td class="n">${fn(c.Rsi + c.Rse, 2)}</td><td></td></tr>
+    h += `</tbody><tfoot><tr><td>Paviršių varžos Rsi + Rse${c.vent ? ' (vėdinamas tarpas: Rse = Rsi)' : ''}</td><td></td><td></td><td class="n">${fn(c.Rsi + c.Rse, 2)}</td><td></td></tr>${c.ground ? `
+      <tr data-ground><td>Grunto varža (LST EN ISO 13370)${ck === 'floor' ? `: A = ${fn(c.ground.A, 1)} m², P = ${fn(c.ground.P, 1)} m, B′ = ${fn(c.ground.B, 2)} m` : `: gylis ${fn(c.ground.z, 2)} m`}, λ<sub>gr</sub> = ${fn(c.ground.lam, 1)} W/(m·K) <span class="mu">– prielaida</span></td><td></td><td></td><td class="n">${fn(c.Rg, 3)}</td><td></td></tr>` : ''}
       <tr><td><b>Iš viso</b></td><td class="n"><b>${fn(c.t, 0)}</b></td><td></td><td class="n"><b>${fn(c.R, 3)}</b></td><td></td></tr></tfoot></table>
       <div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-st="add">Pridėti sluoksnį</button><button type="button" class="btn sm" data-st="reset"${g.custom ? '' : ' disabled'}>${W ? (W.ext ? 'Grąžinti kaip visų sienų' : 'Grąžinti rinkinio sluoksnius') : 'Grąžinti numatytuosius'}</button>${W && W.ext && g.custom ? '<button type="button" class="btn sm" data-st="toAll" title="Šios sienos sluoksniai taps viso namo išorinių sienų sluoksniais">Taikyti visoms išorinėms sienoms</button>' : ''}</div></div></div>`;
     // U ir palyginimas
@@ -127,7 +129,7 @@
     const uE = e ? { wall: e.uWall, roof: Math.max(e.uRoof || 0, e.uRoofLow || 0), floor: e.uFloor }[kind] : null;
     h += `<div class="st-u"><span style="white-space:nowrap">U = <b class="big" id="st-uval">${fn(c.U, 3)}</b> W/(m²·K)</span><span>storis ${fn(c.t / 10, 1)} cm</span>`;
     if (ref != null && kind !== 'floor') h += `<span>atskaitinė U(A++) ≤ ${fn(ref, 2)}: <span class="${c.U <= ref + 1e-9 ? 'ok' : 'no'}">${c.U <= ref + 1e-9 ? 'tenkina' : 'netenkina'}</span></span>`;
-    if (uE != null && kind === 'floor') h += `<span>su grunto įtaka (energinės klasės skaičiavime): ${fn(uE * (e.fF || 1), 3)}; atskaitinė U(A++) ≤ ${fn(ref * (e.fF || 1), 3)}: <span class="${e.uOk.floor ? 'ok' : 'no'}">${e.uOk.floor ? 'tenkina' : 'netenkina'}</span></span>`;
+    if (uE != null && kind === 'floor') h += `<span>atskaitinė U(A++) ≤ ${fn(ref, 2)} (energinės klasės skaičiavime dar taikoma temperatūros pataisa ${fn(e.fF || 1, 2)}): <span class="${e.uOk.floor ? 'ok' : 'no'}">${e.uOk.floor ? 'tenkina' : 'netenkina'}</span></span>`;
     h += `</div><p class="mu">${W ? '' : g.custom ? 'Sluoksniai pakeisti rankomis. Sąmata skaičiuojama pagal konstrukcijos įkainį ir pagrindinio šiltinimo storį – kitų sluoksnių medžiagos ar storio pakeitimas kainos nekeičia (prielaida – tikslinama).' : 'Numatytieji sluoksniai pagal projekto sprendimus (kokybės lygį).'} U skaičiuojama pagal STR 2.01.02:2016 (LST EN ISO 6946): U = 1 / (Rsi + Σ d/λ + Rse). λ – tipinės projektinės vertės; tikslinkite pagal gaminio deklaraciją.${K.note ? ' ' + esc(K.note) : ''}${kind === 'wall' && ex.upper ? ' Viršutinių aukštų fasadas gali skirtis – energijos skaičiavime vertinamas pagal fasado dalis.' : ''}</p>`;
     if (!W && S.kindExtra && S.kindExtra[kind] && S.kindExtra[kind].html) { try { h += S.kindExtra[kind].html(p); } catch (e) { console.warn(e); } }
     if (kind === 'base' && S.baseChecks) {

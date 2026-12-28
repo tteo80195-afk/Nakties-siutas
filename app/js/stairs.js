@@ -262,8 +262,9 @@
   };
 
   /* ---------- Išdėstymas ---------- */
-  /** Kiek blogų taškų (sienose, už patalpos, ant kitų baldų) laiptų pėdsake; taip pat atstumas iki sienos šonu. */
-  function footScore(p, li, room, others, x, y, rot, w, d, walls) {
+  /** Kiek blogų taškų (sienose, už patalpos, ant kitų baldų) laiptų pėdsake; taip pat atstumas iki sienos šonu.
+      cap – daugiau blogų taškų nebeskaičiuojama (vieta vis tiek netinka): grąžinama bad = cap (e1228: „Kopijuoti kontūrą“ dėl to strigdavo ~15 s). */
+  function footScore(p, li, room, others, x, y, rot, w, d, walls, cap = Infinity) {
     const a = (rot * Math.PI) / 180, ux = [Math.cos(a), Math.sin(a)], uy = [-Math.sin(a), Math.cos(a)];
     walls = walls || N.levelGeom(p, li).walls.filter((wl) => wl.kind !== 'fence');
     let bad = 0, tot = 0;
@@ -271,20 +272,22 @@
     const nx = Math.max(2, Math.ceil(w / st)), ny = Math.max(2, Math.ceil(d / st));
     const R = Math.hypot(w, d) / 2 + 40;
     const near = walls.filter((wl) => G.proj(wl.a, wl.b, [x, y]).d < R + wl.t);
+    const nearO = others.filter((o) => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const v of o) { if (v[0] < x0) x0 = v[0]; if (v[0] > x1) x1 = v[0]; if (v[1] < y0) y0 = v[1]; if (v[1] > y1) y1 = v[1]; } return x0 < x + R && x1 > x - R && y0 < y + R && y1 > y - R; });
     for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) {
       const lx = -w / 2 + (w * i) / nx, ly = -d / 2 + (d * j) / ny;
       const q = [x + ux[0] * lx + uy[0] * ly, y + ux[1] * lx + uy[1] * ly];
+      if (bad >= cap) return { bad, tot: cap };
       tot++;
       if (!G.inPoly(q, room.pts)) { bad++; continue; }
       let inWall = false;
       for (const wl of near) if (G.proj(wl.a, wl.b, q).d < wl.t / 2 + 0.5) { inWall = true; break; }
       if (inWall) { bad++; continue; }
-      for (const o of others) if (G.inPoly(q, o)) { bad++; break; }
+      for (const o of nearO) if (G.inPoly(q, o)) { bad++; break; }
     }
     return { bad, tot };
   }
   let MEMO = { k: null, v: null };
-  N.stairPlace = (p, li, it, pt, rot0) => {
+  N.stairPlace = (p, li, it, pt, rot0, cache) => { // cache (Map) – tik autoStair: tos pačios vietos paieška keturioms kryptims atliekama kartą
     const def = N.ITEMS[it.cat] || {};
     const room = p.rooms.find((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3 && G.inPoly(pt, r.pts));
     const dm = N.itemDims(it);
@@ -321,6 +324,9 @@
       let best = null;
       for (const rot of angs) {
         const a = (rot * Math.PI) / 180, ux = [Math.cos(a), Math.sin(a)], uy = [-Math.sin(a), Math.cos(a)];
+        const ck = cache ? pt[0] + '|' + pt[1] + '|' + rot + '|' + d : '';
+        let hit = cache && cache.get(ck);
+        if (!hit) {
         // pradinė vieta: spustelėtas taškas; šonas prie artimiausios sienos, lygiagrečios ilgiui
         const tries = [];
         const span = Math.max(b.w, b.h);
@@ -329,30 +335,34 @@
         let found = null, cnt = 0;
         for (const [su, sv] of tries) {
           const x = pt[0] + ux[0] * su + uy[0] * sv, y = pt[1] + ux[1] * su + uy[1] * sv;
-          const s = footScore(p, li, room, others, x, y, rot, w, d, walls);
           if (++cnt > 400) break;
+          const s = footScore(p, li, room, others, x, y, rot, w, d, walls, found ? found.bad : Infinity);
           if (s.bad === 0) { found = { x, y, sv, su }; break; }
           if (!found || s.bad < found.bad) found = { x, y, sv, su, bad: s.bad, tot: s.tot };
         }
-        if (!found) continue;
+        if (!found) { if (cache) cache.set(ck, { none: true }); continue; }
         // prispaudžiame šonu prie sienos (plotis – skersai), jei ji ≤ 30 cm
         if (!found.bad) { // paieškos žingsnis 20 cm – radus vietą, pristumiama atgal link paspausto taško po 1 cm (kitaip iki sienos lieka 15–20 cm tarpas)
-          for (const [k, ax] of [['sv', uy], ['su', ux]]) for (let i = 0; i < 20 && Math.abs(found[k]) >= 1; i++) { const st = -Math.sign(found[k]), nx = found.x + ax[0] * st, ny = found.y + ax[1] * st; if (footScore(p, li, room, others, nx, ny, rot, w, d, walls).bad) break; found.x = nx; found.y = ny; found[k] += st; }
+          for (const [k, ax] of [['sv', uy], ['su', ux]]) for (let i = 0; i < 20 && Math.abs(found[k]) >= 1; i++) { const st = -Math.sign(found[k]), nx = found.x + ax[0] * st, ny = found.y + ax[1] * st; if (footScore(p, li, room, others, nx, ny, rot, w, d, walls, 1).bad) break; found.x = nx; found.y = ny; found[k] += st; }
         }
         let { x, y } = found;
         if (!found.bad) {
           for (const sg of [-1, 1]) {
             let lo = 0, hi = 0;
-            for (let s = 5; s <= Math.max(b.w, b.h); s += 5) { if (footScore(p, li, room, others, x + ux[0] * sg * s, y + ux[1] * sg * s, rot, w, d, walls).bad) break; hi = s; }
+            for (let s = 5; s <= Math.max(b.w, b.h); s += 5) { if (footScore(p, li, room, others, x + ux[0] * sg * s, y + ux[1] * sg * s, rot, w, d, walls, 1).bad) break; hi = s; }
             found['g' + sg] = hi;
           }
           const sg = found['g-1'] <= found['g1'] ? -1 : 1;
           const g = found['g' + sg];
           if (g <= 10) { x += ux[0] * sg * g; y += ux[1] * sg * g; } // Aruodas (±10 cm): prie sienos prilimpa tik arti (≤ 10 cm), kitaip – ten, kur spustelėta
         }
-        const bad = found.bad || 0;
+        hit = { x, y, bad: found.bad || 0, su: found.su, sv: found.sv };
+        if (cache) cache.set(ck, hit);
+        }
+        if (hit.none) continue;
+        const { x, y, bad } = hit;
         // laisvumas išilgai: kiek dar galima pastumti ilgio kryptimi (ilgesnė laisva kryptis – geriau)
-        const score = bad * 1000 + Math.hypot(found.su, found.sv) * 0.5 + (rot0 != null && Math.abs(((rot - rot0) % 360 + 360) % 360) < 1 ? -15 : 0);
+        const score = bad * 1000 + Math.hypot(hit.su, hit.sv) * 0.5 + (rot0 != null && Math.abs(((rot - rot0) % 360 + 360) % 360) < 1 ? -15 : 0);
         if (!best || score < best.score) best = { x, y, rot, score, bad };
       }
       return best;
@@ -375,10 +385,40 @@
     // Aruodas (01 split-level: laiptai pro sienos angą tarp lygių): artimiausia laisva vieta toliau nei 1 m – laiptai paliekami ten, kur spustelėta
     // (su perspėjimu „kerta sieną“), o ne nunešami už kelių metrų
     if (best && Math.hypot(best.x - pt[0], best.y - pt[1]) > 100) best = { x: pt[0], y: pt[1], rot: rot0 != null ? rot0 : best.rot, bad: 1 };
+    // sraigtiniai: naudotojo dedamų posūkis nekeičiamas (R suka po 90°; KOKYBĖ: Aruodo 22 / 28 / 35 krito), laisvą posūkį N.spiralRot parenka tik šablonui ir vedliui
     const res = best ? { x: Math.round(best.x), y: Math.round(best.y), rot: Math.round(best.rot * 100) / 100, d, clash: best.bad > 0, room: room.id }
       : { x: Math.round(pt[0]), y: Math.round(pt[1]), rot: rot0 || 0, d, clash: true };
     MEMO = { k: mk, p, v: res };
     return Object.assign({}, res);
+  };
+  /** Sraigtiniai laiptai (BAIGTA 9): apačia ir viršus – konkrečiose apskritimo vietose (pradžia ir pradžia + 306°), o ne visame krašte. Tikrinama, ar abi
+      vietos laisvos (≥ 28 cm nuo sienų – ėjimo atstumas, ne balde) ir ar iš jų yra kur eiti (≥ 1 m² laisvų grindų, ne kišenė tarp laiptų ir sienos). */
+  const SPIRAL_TURN = Math.PI * 2 * 0.85;
+  function spiralEndFree(p, li, it, R, ang) {
+    const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts && r.pts.length >= 3);
+    if (!rooms.length) return true; // aukštas dar nenubraižytas
+    const walls = N.levelGeom(p, li).walls.filter((w) => w.kind !== 'fence'), furn = p.items.filter((o) => o !== it && o.id !== it.id && (o.level || 0) === li && N.ITEMS[o.cat] && !N.ITEMS[o.cat].stairs && !N.ITEMS[o.cat].ceiling && o.cat !== 'rug' && !(N.ITEMS[o.cat].z >= 60)).map((o) => { const d = N.itemDims(o); return G.itemPts(o, d.w + 36, d.d + 36); });
+    const ok = (x, y) => Math.hypot(x - it.x, y - it.y) > R + 5 && rooms.some((r) => G.inPoly([x, y], r.pts)) && !walls.some((w) => G.proj(w.a, w.b, [x, y]).d < (w.t || 12) / 2 + 28) && !furn.some((F) => G.inPoly([x, y], F));
+    const e = [it.x + Math.cos(ang) * (R + 8), it.y + Math.sin(ang) * (R + 8)], st = 15, Q = [[0, 0]], S = new Set(['0,0']);
+    if (!ok(e[0], e[1])) return false;
+    for (let i = 0; i < Q.length; i++) {
+      if ((i + 1) * st * st >= 1e4) return true;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = Q[i][0] + dx, b = Q[i][1] + dy, k = a + ',' + b; if (S.has(k)) continue; S.add(k); if (ok(e[0] + a * st, e[1] + b * st)) Q.push([a, b]); }
+    }
+    return false;
+  }
+  /** Ar sraigtiniais galima užlipti ir nulipti su posūkiu rot (°). */
+  N.spiralOk = (p, it, rot = it.rot || 0) => {
+    const dm = N.itemDims(it), R = Math.min(dm.w, dm.d) / 2, a = Math.PI / 2 + (rot * Math.PI) / 180, li = it.level || 0;
+    // pirmos dvi pakopos (≤ 25°) ir viršutinė aikštelė (paskutiniai 45°) – užtenka vienos laisvos vietos
+    const any = (l, b, degs) => degs.some((q) => spiralEndFree(p, l, it, R, b + (q * Math.PI) / 180));
+    return any(li, a, [0, 12, 25]) && (!N.getLevel(p, li + 1) || any(li + 1, a + SPIRAL_TURN, [0, -15, -30, -45]));
+  };
+  /** Posūkis, su kuriuo apačia ir viršus laisvi: esamas, jei tinka, kitaip artimiausias (kas 45°); netinka nė vienas – esamas. */
+  N.spiralRot = (p, it) => {
+    const r0 = it.rot || 0;
+    for (const k of [0, 45, -45, 90, -90, 135, -135, 180]) { const r = (((r0 + k) % 360) + 360) % 360; if (N.spiralOk(p, it, r)) return r; }
+    return r0;
   };
   /** Kritikas A6: tinkami laiptai iš aukšto li į li + 1 – patalpoje (holas, koridorius, svetainė…), be susikirtimų su sienomis ir baldais,
       po viršutinio aukšto patalpa (jei ji jau nubraižyta). Grąžina naują daiktą (dar neįdėtą) arba null. */
@@ -405,9 +445,10 @@
       const it = { cat: 'stairs-straight', level: li, w: def.w, d: def.d }, b = G.bbox(r.pts), pts = [G.centroid(r.pts)];
       for (let y = b.y0 + 60; y < b.y1 - 30; y += 90) for (let x = b.x0 + 60; x < b.x1 - 30; x += 90) if (G.inPoly([x, y], r.pts)) pts.push([x, y]);
       let tries = 0;
+      const cache = new Map();
       for (const pt of pts) for (const rot of [0, 90, 180, 270]) {
         if (++tries > 48) break;
-        const pl = N.stairPlace(p, li, it, pt, rot);
+        const pl = N.stairPlace(p, li, it, pt, rot, cache);
         if (!pl || pl.clash) continue;
         const cand = { id: N.uid ? N.uid('i') : 'st' + Date.now(), cat: 'stairs-straight', level: li, x: pl.x, y: pl.y, rot: pl.rot, w: def.w, d: pl.d };
         if (upOk(cand)) return cand;

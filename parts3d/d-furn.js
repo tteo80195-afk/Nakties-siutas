@@ -1657,7 +1657,8 @@
       const y = (i + 1) * r;
       const tg = new T.Group();
       const len = turn ? fw : go + 0.03;
-      bx(tg, tm, -fw / 2, -0.045, -len / 2, fw / 2, 0, len / 2);
+      const tw = def.stairs === 'straight' || def.stairs === 'U' ? fw / 2 - 0.006 : fw / 2; // e1228: tiesių laiptų pakopos galas 3 mm už šoninės sijos, sija 3 mm už angos krašto – plokštumos nesutampa
+      bx(tg, tm, -tw, -0.045, -len / 2, tw, 0, len / 2);
       if (!turn) bx(tg, sm, -fw / 2 + 0.01, -r, len / 2 - 0.03, fw / 2 - 0.01, -0.045, len / 2 - 0.01);
       tg.position.set(turn ? (A0.p[0] + A1.p[0]) / 2 + (A0.dir[0] - A1.dir[0]) * 0 : mid.p[0], y, turn ? (A0.p[1] + A1.p[1]) / 2 : mid.p[1]);
       if (turn) { const c = segs.find((sg, k) => k > 0 && Math.abs(G.dist(sg.a, mid.p)) < fw); tg.position.set(c ? c.a[0] : mid.p[0], y, c ? c.a[1] : mid.p[1]); }
@@ -1680,7 +1681,7 @@
       const Lr = Math.hypot(d, rise);
       for (const sx of [-1, 1]) {
         const o = bx(g, sm, -0.025, -0.15, -Lr / 2, 0.025, 0.05, Lr / 2);
-        o.position.set(sx * (w / 2 - 0.025), rise / 2, 0);
+        o.position.set(sx * (w / 2 - 0.028), rise / 2, 0);
         o.rotation.x = Math.atan2(rise, d);
       }
       for (const [id, sx] of [['left', -1], ['right', 1]]) {

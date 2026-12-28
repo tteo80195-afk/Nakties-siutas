@@ -155,6 +155,17 @@
     ['tile-wood-look', 'Medžio imitacijos 20×120', '#b28d68', 'wood', 1.2], ['tile-concrete-look', 'Betono imitacijos 60×120', '#a9a7a2', 'concrete', 1.3], ['tile-travertine', 'Travertinas 60×60', '#d9ccb4', 'stone', 1.6],
     ['tile-fluted-white', 'Reljefinės (rievėtos) baltos', '#efede8', 'sidingV', 1.7], ['tile-black-hex', 'Juodos šešiakampės', '#2c2d2f', 'tile', 1.5], ['tile-sand-big', 'Smėlio 60×120', '#d6c7ae', 'tile', 1.3],
   ].forEach(([id, name, color, tex, mult]) => add('tile', id, { name, short: name, tex, color, price: 'SAP-04', mult, tile: tex === 'brick' ? 30 : 40 }));
+  // plytelės (ne plytos, betonas, akmenų mūras ar dailylentės): tex 'tile' + look; dydis kaip pavadinime
+  Object.assign(N.MAT['tile-pink-metro'], { tex: 'tile', look: 'metro', tile: 15, tileWH: [15, 7.5], lay: 'offset', tileJoint: 2.5 });
+  Object.assign(N.MAT['tile-sage-metro'], { tex: 'tile', look: 'metro', tile: 30, tileWH: [30, 7.5], lay: 'offset', tileJoint: 2.5 });
+  Object.assign(N.MAT['tile-concrete-look'], { tex: 'tile', look: 'concrete', tile: 120, tileJoint: 2 });
+  Object.assign(N.MAT['tile-travertine'], { tex: 'tile', look: 'travertine', tile: 60, tileJoint: 2.5 });
+  Object.assign(N.MAT['tile-fluted-white'], { tex: 'tile', look: 'fluted', tileJoint: 2 }); // dydis 40×40 – prielaida – tikslinama
+  [30, 60, 120].forEach((s) => {
+    Object.assign(N.MAT['fl-t-concrete-' + s], { tex: 'tile', look: 'concrete', tileJoint: 2 });
+    Object.assign(N.MAT['fl-t-travertine-' + s], { tex: 'tile', look: 'travertine', tileJoint: 2 });
+  });
+  Object.assign(N.MAT['fl-t-slate'], { tex: 'tile', look: 'slate', tileJoint: 3 });
 
   /* ================= Fasadai ================= */
   [
