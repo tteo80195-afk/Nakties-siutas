@@ -219,6 +219,7 @@
     "tik šiame įrenginyje": "this device only",
     "Nuotrauka išsaugota šiame įrenginyje ({n}).": "Photo saved on this device ({n}).",
     "Nuotraukos išsaugoti nepavyko.": "Could not save the photo.",
+    'Vietos mažiau – bus dedamas {w} × {d} m': 'Less space – a {w} × {d} m one will be placed',
   };
   if (N.LANG === 'lt') return; // lietuviškai žodyno nereikia (kraunamas ir iš index.html EKRANAS eilutės, kol nėra I18N_AREAS)
   // kitų sričių / P vertimai turi pirmenybę – papildoma tik tai, ko dar nėra

@@ -210,7 +210,7 @@
       if (o.color) it.color = o.color;
       if (o.w || sc < 1) { it.w = Math.round(W0 * sc); it.d = Math.round(D0 * sc); }
       p.items.push(it);
-      return { item: it, at: s };
+      return { item: it, at: s, shrunk: sc < 1 };
     }
     if (o.how === 'site' || (o.how === 'paving' || o.how === 'deck' || o.how === 'gravel') && !opts.restyle) {
       const kind = o.how === 'site' ? o.kind : o.how === 'gravel' ? 'paving' : o.how;
@@ -256,16 +256,21 @@
   const clone = (p) => JSON.parse(JSON.stringify(p));
   const total = (p) => { try { return N.estimate(p).total; } catch (e) { return null; } };
   const PC = new Map();
+  /** Naujokas R16: kai vietos mažiau, baseinas / kubilas dedamas mažesnis – tada ir kaina mažesnė; dydis parašomas kortelėje. */
+  const SMALL = new Map(); // o.id → pastaba (paskutinio delta skaičiavimo)
+  const mText = (cm) => (Math.round(cm / 10) / 10).toLocaleString(N.LANG === 'en' ? 'en-GB' : 'lt-LT', { maximumFractionDigits: 1 });
   /** Kainos pokytis (K sąmata) – talpykla pagal projekto _rev ir pasirinkimą. */
   function delta(o, opts) {
     const p = A().p, key = [p.id, p._rev || 0, N.PRICES_REV || 0, o.id, o.mat || o.cat || '', JSON.stringify(opts || {})].join('|');
-    if (PC.has(key)) return PC.get(key);
-    let d = null;
+    if (PC.has(key)) { const c = PC.get(key); SMALL.set(o.id, c.small); return c.d; }
+    let d = null, small = '';
     try {
-      const base = total(clone(p)), q = clone(p);
-      if (change(q, o, opts) && base != null) { const after = total(q); d = after != null ? after - base : null; }
+      const base = total(clone(p)), q = clone(p), res = change(q, o, opts);
+      if (res && res.shrunk) small = t('Vietos mažiau – bus dedamas {w} × {d} m', { w: mText(res.item.w), d: mText(res.item.d) });
+      if (res && base != null) { const after = total(q); d = after != null ? after - base : null; }
     } catch (e) { d = null; }
-    PC.set(key, d);
+    PC.set(key, { d, small });
+    SMALL.set(o.id, small);
     return d;
   }
 
@@ -377,7 +382,7 @@
   function card(o, extra) {
     const pv = o.how === 'floor' ? PV.epoxy(o.color, o.group) : (PV[o.pv] || PV.paving)(o.color, o.group);
     const off = o.how === 'none';
-    return `<div class="ek-kc${off ? ' off' : ''}" data-kopt="${esc(o.id)}"><div class="ek-kpv">${pv}</div><b>${esc(t(o.name))}</b>${o.note ? `<small class="mu">${esc(t(o.note))}</small>` : ''}<div class="ek-kfoot">${off ? `<span class="ek-kp mu">${esc(t('netrukus'))}</span>` : priceTag(extra && extra.d)}${off ? '' : extra && extra.btns ? extra.btns : `<button type="button" class="btn sm pri" data-kadd="${esc(o.id)}">${esc(t('Pridėti'))}</button>`}</div></div>`;
+    return `<div class="ek-kc${off ? ' off' : ''}" data-kopt="${esc(o.id)}"><div class="ek-kpv">${pv}</div><b>${esc(t(o.name))}</b>${o.note ? `<small class="mu">${esc(t(o.note))}</small>` : ''}${extra && SMALL.get(o.id) ? `<small class="ek-ksm">${esc(SMALL.get(o.id))}</small>` : ''}<div class="ek-kfoot">${off ? `<span class="ek-kp mu">${esc(t('netrukus'))}</span>` : priceTag(extra && extra.d)}${off ? '' : extra && extra.btns ? extra.btns : `<button type="button" class="btn sm pri" data-kadd="${esc(o.id)}">${esc(t('Pridėti'))}</button>`}</div></div>`;
   }
   function render() {
     const d = shell(), p = A().p;
