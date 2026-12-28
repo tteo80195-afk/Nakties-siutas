@@ -1,4 +1,4 @@
-# KOKYBĖ e1228 – būsena (2026-12-28, 11:54 UTC, `darbas/e1228-kokybe`)
+# KOKYBĖ e1228 – būsena (2026-12-28, 12:11 UTC, `darbas/e1228-kokybe`)
 
 **VERDIKTAS: `naktis-cedreo` `aebf90d4` GALIMA SKELBTI.** Po vartų (`11bea946`) ant `aebf90d4` perleista: pasiekiamumas 6/6, k31 14/14, šablonai 12/12, kliūtys 4/4, A++ 2/2, `golden.js --check` 29/29. Kitos vartų eilutės ant `aebf90d4` neperleistos. 11:53 ant `4d06d2d6` (viena šablonų duomenų eilutė): pasiekiamumas 6/6, šablonai 12/12, golden 29/29 – irgi galima.
 
@@ -11,8 +11,8 @@
 - Patikros (2 × 3 punktai): visi tiesa.
 - Mokykla (`darbas/kokybe`): E1 kritinė saugos klaida rasta ir ištaisyta; S1, E1 galima skelbti (`f776dee`).
 
-**Daroma:** pilnas Aruodas ant `d47b66b4`.
-**Neįvykdyta riba:** Aruodo ≥ 96 % ir nė vieno < 85 % (paskutinis pilnas, `b5cba5ba`: 94,0 %; < 85 %: 33, 34, 36; 19 ir 22 po to pataisyti).
+**Aruodas (44 namai, `d47b66b4`):** A 95,02 %, vidurkis 95,06 %; <85 % tik 36 (78,7). **21 namas 97,3 → 87,2 %**, netirta.
+**Neįvykdyta riba:** Aruodo ≥ 96 % (95,02) ir nė vieno < 85 % (36: 78,7).
 **Nepatikrinta:** pats paskelbtas artefaktas (tik vietinė `dist/`); fuzz 500; visų šablonų imtis po 10:45; `t27` iki galo; tikras telefonas.
 
 **Po skelbimo:** `g-15-1-3-2` 2 a. nepasiekiamas; slaptos durys `g-2-0-3-2`, `g-2-0-5-2` neįleidžia; `dining6` kėdės už baldo ribų (`d-furn.js:469`).
