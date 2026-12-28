@@ -1,4 +1,4 @@
-# Naujoko kritika 5 (ZINIOS): Statybininkams versija, kiti trys tipai, 2026-12-28 ~14:28 UTC
+# Naujoko kritika 5 (ZINIOS): Statybininkams versija, kiti trys tipai, 2026-12-28 ~14:16 UTC
 
 `pramone/kurimas` **a6b5b64**; STATYB pataisos tikrintos `pramone/statyb` **985e3b2**. Pirmas šablonas; visos kortelės, PDF ir 4 CSV atsisiųsti tikrais mygtukais.
 
