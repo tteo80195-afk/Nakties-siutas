@@ -7,7 +7,7 @@ import { VAKARAS } from '../../medziagos/vaizdas.js';
 const PI = Math.PI;
 // Vakare vidaus paviršiai ir vanduo švyti silpnai – kaip apšviesti iš vidaus (dieną – ne)
 const silta = (h) => `#${new THREE.Color(h).multiply(new THREE.Color('#ffdcb0')).getHexString()}`;
-const VAKARE = { 'p-drebule': 0.06, 'p-kedras': 0.05, 'p-klt': 0.26, 'p-mozaika': 0.3, 'p-marmuras': 0.22, 'p-plytele-sviesi': 0.36, 'p-plytele-neslidi': 0.2, 'p-akmuo': 0.2, 'p-vanduo': 0.75, 'p-vanduo-saltas': 0.6 };
+const VAKARE = { 'p-drebule': 0.06, 'p-kedras': 0.05, 'p-klt': 0.26, 'p-mozaika': 0.3, 'p-marmuras': 0.22, 'p-plytele-sviesi': 0.1, 'p-plytele-neslidi': 0.06, 'p-akmuo': 0.05, 'p-vanduo': 0.75, 'p-vanduo-saltas': 0.6 };
 // Paviršius, matomas iš vidaus: veidrodinis apvijimas ir į vidų nukreiptos normalės (kitaip lubos ir vonios sienos lieka tamsios)
 const isVidaus = (g) => { g.scale(-1, 1, 1); const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); return g; };
 // Vandens atspindžiai (raibuliai) ant sienų ir lubų, banguojantis paviršius su mozaikos dugnu
@@ -31,22 +31,24 @@ export default (B) => {
   m('p-akmenys', '#6c6864', 0.95); m('p-infra', '#3a1a12', 0.6, 0, { sviecia: { spalva: '#ff4a1c', stipris: 0.7, diena: 0.22 } }); m('p-raudona', '#c23b32', 0.6); m('p-baltas-plast', '#f4f4f2', 0.5); m('p-ledas', '#e4f1f5', 0.2); m('p-lapeliai', '#6c7a45', 0.9, 0, { side: 2 }); m('p-povandenine', '#eafcff', 0.4, 0, { sviecia: { spalva: '#bff3ff', stipris: 3, diena: 0.8 } });
 
   m('p-tvenkinys', '#39535a', 0.04, 0, { envMapIntensity: 1.5, clearcoat: 1 }); m('p-krantas', '#a39b88', 0.95, 0, { rastas: 'zvyras' });
+  // Vakare viduje prieblanda: bendra šviesa prislopinta, lieka šviesa iš po suolų (dauginama po švytėjimo, prieš apšvietimą)
+  // Žiūrint iš lauko (toliau nei ~10–22 m) sienos šviesesnės: langai vakare turi šviesti
+  const PRO_LANGA = ' totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.80,.56)*uVakaras*.55*smoothstep(10.,22.,length(vWp-cameraPosition));';
+  const PRIEBLANDA = (k) => ` diffuseColor.rgb*=1.-${k}*uVakaras;`;
   /* ---------- baseinų salė ---------- */
   const SIL = 'vec3(1.,.80,.56)', VAN = 'vec3(.62,.95,1.)';
   // Plytelės iki 2,4 m: šilta šviesa iš apačios ir vandens raibuliai
   for (const [id, sp] of [['zalia', '#5f9a90'], ['melyna', '#3f7890'], ['molio', '#b0775a']]) ypatinga(B, `p-sales-plytele-${id}`, sp, 0.22, 'plyteles-15', `float a=exp(-max(vWp.y,0.)*.55); totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*(.10+.32*uVakaras)*(.45+a)+${VAN}*raib(vec2(vWp.x+vWp.z,vWp.y*1.3))*a*(.10+.16*uVakaras);`);
   // Dažytos sienos ir lubos: vakare šilta šviesa nuo lubų šviestuvų, žemyn silpsta, skirtingos sienos – skirtingo šviesumo
-  A['p-dazai'] = ['#e9e8e5', 0.92, 0, { rastas: 'tinkas', sviecia: { spalva: silta('#e9e8e5'), stipris: 0.12, diena: 0 } }];
-  ypatinga(B, 'p-dazai', '#e9e8e5', 0.92, 'tinkas', `float hh=mod(vWp.y+.01,3.6)/3.6; totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*uVakaras*(vWn.y<-.5?.09:.025+.13*smoothstep(0.,.85,hh)*(.55+.45*abs(vWn.x)));`);
-  ypatinga(B, 'p-sales-tinkas', '#ece3d6', 0.92, 'tinkas', `totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*(.05+.34*uVakaras)*(.55+.45*smoothstep(2.4,5.,vWp.y));`);
+  A['p-dazai'] = ['#e9e8e5', 0.92, 0, { rastas: 'tinkas', sviecia: { spalva: silta('#e9e8e5'), stipris: 0.03, diena: 0 } }];
+  ypatinga(B, 'p-dazai', '#e9e8e5', 0.92, 'tinkas', `float hh=mod(vWp.y+.01,3.6)/3.6; totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*uVakaras*(vWn.y<-.5?.10:.02+.26*smoothstep(.15,.95,hh)*(.55+.45*abs(vWn.x)));${PRO_LANGA}${PRIEBLANDA('.42')}`);
+  ypatinga(B, 'p-sales-tinkas', '#ece3d6', 0.92, 'tinkas', `totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*(.05+.22*uVakaras)*(.55+.45*smoothstep(2.4,5.,vWp.y));${PRO_LANGA}${PRIEBLANDA('.38')}`);
   // Lubų lamelės: švelniai apšviestos linijomis tarp sijų, su atspindžiais nuo vandens
-  ypatinga(B, 'p-sales-lameles', '#c9a273', 0.6, 'medis', `totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*(.10+.40*uVakaras)+${VAN}*raib(vWp.xz*.8)*(.07+.14*uVakaras)*step(vWn.y,-.5);`);
-  ypatinga(B, 'p-grindys-salei', '#dccbb0', 0.34, 'plyteles-30', `totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*(.08+.20*uVakaras);`);
+  ypatinga(B, 'p-sales-lameles', '#c9a273', 0.6, 'medis', `totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*(.10+.24*uVakaras)+${VAN}*raib(vWp.xz*.8)*(.07+.14*uVakaras)*step(vWn.y,-.5);`);
+  ypatinga(B, 'p-grindys-salei', '#dccbb0', 0.34, 'plyteles-30', `totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*(.08+.04*uVakaras);${PRIEBLANDA('.35')}`);
   const vanduo = (id, sp, gilus) => ypatinga(B, id, sp, 0.06, 'mozaika', `float k=raib(vWp.xz*.62+rip(vWp.xz)*.5); totalEmissiveRadiance+=diffuseColor.rgb*(.22+.50*uVakaras)+vec3(.75,1.,1.)*k*(.20+.22*uVakaras);`, { opacity: 0.93, skaidrumas: 0.1, langai: false, envMapIntensity: 1.5, depthWrite: false }, (f) => f.replace(':vWp.xz;', ':vWp.xz+rip(vWp.xz)*.22;').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{ vec2 rr=rip(vWp.xz*1.7); normal=normalize(normal+(viewMatrix*vec4(rr.x*.07,0.,rr.y*.07,0.)).xyz); }`).replace('diffuseColor.rgb*=sp;', `diffuseColor.rgb*=mix(vec3(1.),sp,.75)*mix(vec3(${gilus}),vec3(1.12),smoothstep(.2,.8,nB(vWp.xz*.35)));`));
   vanduo('p-vanduo', '#2fb0ba', '.72,.86,.95'); vanduo('p-vanduo-saltas', '#1f6f9e', '.70,.82,.95');
   /* ---------- pirčių vidus ---------- */
-  // Vakare pirtyse prieblanda: bendra šviesa prislopinta, lieka šviesa iš po suolų (dauginama po švytėjimo, prieš apšvietimą)
-  const PRIEBLANDA = (k) => ` diffuseColor.rgb*=1.-${k}*uVakaras;`;
   // Sausa ir rusiška pirtis: tamsesnės sienos už gultus, šilta šviesa sklinda iš po gultų ir už atlošų
   for (const [id, sp] of [['drebule', '#a98a66'], ['termo', '#6f5442'], ['kedras', '#8d6549'], ['liepa', '#b89a72']]) ypatinga(B, `p-sienos-${id}`, sp, 0.7, 'medis', `float y=max(vWp.y,0.); float g=exp(-pow((y-.35)/.45,2.))+.75*exp(-pow((y-1.45)/.38,2.)); totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.66,.36)*(.10+.03*uVakaras+g*(.42+.38*uVakaras));${PRIEBLANDA('.55')}`);
   // Garinė ir hamamas: garas šviesina tai, kas toliau; šviesa kyla iš po suolų
@@ -100,7 +102,7 @@ export default (B) => {
   r('p-kojuvoneles', (k, w, d, h, el) => { k.d(el.medz, w, h, 0.16, 0, 0, -d / 2 + 0.08); for (const s of [-1, 1]) k.c('p-marmuras', 0.17, 0.13, 0.26, s * w * 0.25, 0, 0.06, 18).c('p-vanduo', 0.15, 0.15, 0.005, s * w * 0.25, 0.22, 0.06, 16); });
   // Vakaro šviesa lauke: dėmės ant lentų ir garas virš šilto vandens (dieną nematomi)
   const DEME = { deme: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 0, specularIntensity: 0, langai: false };
-  m0('p-sviesos-deme', '#000000', 1, 0, { ...DEME, sviecia: { spalva: '#ffbd7a', stipris: 0.34, diena: 0 } }); m0('p-garai', '#000000', 1, 0, { ...DEME, side: 2, sviecia: { spalva: '#cfeef0', stipris: 0.075, diena: 0 } });
+  m0('p-sviesos-deme', '#000000', 1, 0, { ...DEME, sviecia: { spalva: '#ffc48a', stipris: 0.17, diena: 0 } }); m0('p-garai', '#000000', 1, 0, { ...DEME, side: 2, sviecia: { spalva: '#cfeef0', stipris: 0.075, diena: 0 } });
   const deme = (k, R, x, y, z, medz = 'p-sviesos-deme') => k.geom(medz, new THREE.PlaneGeometry(2 * R, 2 * R).rotateX(-PI / 2), x, y, z), garai = (k, w, h, y) => { for (const f of [0, PI / 3, -PI / 3]) k.geom('p-garai', new THREE.PlaneGeometry(w, h).rotateY(f), 0, y + h * 0.32, 0); };
   r('p-girlianda', (k, w, d, h, el, v) => {
     const vid = v?.i || 1, sag = Math.min(0.4, w * 0.09), y = (x) => h - 0.1 - sag * (1 - (2 * x / w) ** 2), n = Math.max(4, Math.round(w / 0.5)); for (const s of [-1, 1]) k.c(el.medz, 0.035, 0.04, h, s * w / 2, 0, 0, 10);
