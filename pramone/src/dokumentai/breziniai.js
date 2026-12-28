@@ -20,9 +20,9 @@ function asysPlane(L, m, X, Y, k, r) {
   const yv = Y(r.y0) - N, xk = X(r.x0) - N;
   for (const [x, i] of ax) { L.kelias([[X(x), yv + 3.4], [X(x), Y(r.y1) + 2]], bx); asis(L, X(x), yv, String(i + 1)); } for (const [y, i] of ay) { L.kelias([[xk + 3.4, Y(y)], [X(r.x1) + 2, Y(y)]], bx); asis(L, xk, Y(y), asiesRaide(i)); }
   if (ax.length > 1) grandine(L, ax.map((q) => X(q[0])), ax.map((q) => q[0]), Y(r.y0) - 6.5); if (ay.length > 1) grandine(L, ay.map((q) => Y(q[0])), ay.map((q) => q[0]), X(r.x0) - 6.5, true);
-  grandine(L, [X(r.x0), X(r.x1)], [r.x0, r.x1], Y(r.y1) + V); grandine(L, [Y(r.y0), Y(r.y1)], [r.y0, r.y1], X(r.x1) + V, true);
+  const b = r.pst || r; grandine(L, [X(b.x0), X(b.x1)], [b.x0, b.x1], Y(r.y1) + V); grandine(L, [Y(b.y0), Y(b.y1)], [b.y0, b.y1], X(r.x1) + V, true);
 }
-const aukstoRibos = (o) => ribos([...(o.a.kontura || []), ...o.zonos.flatMap((q) => q.z.kontura || [])]);
+const aukstoRibos = (o) => ({ ...ribos([...(o.a.kontura || []), ...o.zonos.flatMap((q) => q.z.kontura || [])]), pst: o.a.kontura?.length ? ribos(o.a.kontura) : null }); // pst – pats pastatas: bendri matmenys be terasų ir balkonų
 
 /** Aukšto planas su patalpų eksplikacija. */
 /** Eismo krypties rodyklė: to paties kontūro kaip 3D vaizde (ilgis 2,45 m, plotis 0,64 m), p – ženklo stačiakampis lape. */

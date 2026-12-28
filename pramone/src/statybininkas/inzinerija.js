@@ -30,6 +30,7 @@ export function inzinerija(m, ap) {
   const zm0 = (z) => (z.zm > 0 ? z.S / z.zm : 0), tipoZm = m.skaiciavimai?.zmones || 0, dalis_ = (t) => Z.reduce((s, z) => s + (t(z) ? zm0(z) : 0), 0), tinka = (k) => (k > 0.4 && k < 2.5 ? k : 1), kVisi = tipoZm && m.tipas === 'bokstas' ? tinka(tipoZm / dalis_(() => true)) : 1, kGyv = tipoZm && m.tipas === 'daugiabutis' ? tinka(tipoZm / dalis_((z) => z.gyv)) : 1;
   const zm = (z) => zm0(z) * kVisi * (z.gyv ? kGyv : 1), zmones = Z.reduce((s, z) => s + (z.gyv ? 0 : zm(z)), 0), gyv = Z.filter((z) => z.gyv).reduce((s, z) => s + zm(z), 0), visi = zmones + gyv;
   const butai = ap.zonos.filter((z) => z.k === 'butas'), butoIds = new Set(butai.map((z) => (z.pav.match(/\d+[-/.]\d+|\d+/) || [z.id])[0])), butuId = new Set(ap.zonos.map((z) => z.z?.butas).filter(Boolean)), nButu = butuId.size || (butai.length ? Math.max(1, m.meta?.butu || butoIds.size) : 0);
+  const vb = (z) => /viesb/.test(raktas(`${z.z?.paskirtis || ''} ${z.pav || ''}`)), yraVb = butai.some(vb), numeriai = butai.filter((z) => vb(z) || (yraVb && z.z?.paskirtis === 'kambarys')), gyvButai = butuId.size ? nButu : Math.max(0, nButu - numeriai.length); // numeriai – ne butai: kita norma ir kitos sistemos
   const el = m.elementai || [], kiek = (t) => el.filter(t).reduce((s, e) => s + matuok(e).n, 0), ids = (t) => el.filter(t).map((e) => e.id);
   const arEV = (e) => e.rusis === 'vieta' && !!(e.meta?.ev || /(^|[^a-z])ev([^a-z]|$)|ikrov|elektromob/.test(raktas(`${e.meta?.tipas || ''} ${e.meta?.rusis || ''} ${e.modelis || ''}`)));
   const vietos = kiek((e) => e.rusis === 'vieta'), ev = kiek(arEV), sildoma = Z.filter((z) => z.ti != null && z.ti >= 10).reduce((s, z) => s + z.S, 0);
@@ -53,7 +54,7 @@ export function inzinerija(m, ap) {
     Qsil = E(s1, 'silumos-galia', 'Šilumos punkto galia', Qi + Qv + Qb + Qkv * 0.5, 'kW', 'Φ = Φt + Φv + Φb + 0,5·Φkv', [['Φt', f(Qi) + ' kW'], ['Φv', f(Qv) + ' kW'], ['Φkv', f(Qkv) + ' kW']], 'suma; karštam vandeniui – kaupimas', 'prielaida');
     E(s1, 'savitoji-galia', 'Savitoji šildymo galia', Qsil * 1000 / sildoma, 'W/m²', 'Φ / A', [['A šildoma', f(sildoma) + ' m²']], 'kontrolinis dydis');
     // Viešbučio numeriai skaičiuojami kaip gyvenamosios patalpos, bet šildomi ir vėsinami konvektoriais, ne grindimis kaip butai
-    const vb = (z) => /viesb/.test(raktas(`${z.z?.paskirtis || ''} ${z.pav || ''}`)), yraVb = butai.some(vb), numS = butai.filter((z) => vb(z) || (yraVb && z.z?.paskirtis === 'kambarys')).reduce((s, z) => s + z.S, 0), qNum = 25; // viešbučio „Apartamentai“ – taip pat numeriai
+    const numS = numeriai.reduce((s, z) => s + z.S, 0), qNum = 25; // viešbučio „Apartamentai“ – taip pat numeriai
     const vesA = Z.filter((z) => z.vesa >= 20).reduce((s, z) => s + z.S, 0) + numS, Qves = (Z.filter((z) => z.vesa >= 20).reduce((s, z) => s + z.S * z.vesa, 0) + numS * qNum) / 1000, Qsaul = vesA ? stiklo * 0.25 * 350 * 0.45 / 1000 * Math.min(1, vesA / sildoma) : 0;
     const Qc = vesA ? E(s1, 'saltio-galia', 'Vėsinimo galia', (Qves + Qsaul) * 0.85, 'kW', 'Φc = (Σ(A·q) + Astiklo·g·I·k)·0,85', [['Σ(A·q)', f(Qves) + ' kW'], ...(numS ? [['viešbučio numeriai', `${f(numS)} m² × ${qNum} W/m² (prielaida)`]] : []), ['Astiklo', f(stiklo) + ' m²'], ['g', '0,25'], ['I', '350 W/m²'], ['k', '0,45 – vienu metu apšviesta dalis'], ['0,85', 'vienalaikiškumas']], 'supaprastinta pagal LST EN 16798-11 logiką; dydžiai – prielaida', 'prielaida') : 0;
     const maza = Qsil < 10; // kelioms mažoms patalpoms šilumos punktas ir vamzdynas nedaromi
@@ -154,5 +155,5 @@ export function inzinerija(m, ap) {
   if (ap.bendras > 1000 && !(pramS > ap.bendras * 0.5)) Q('ELE-SIL', 'Silpnosios srovės (ryšiai, įeigos kontrolė, vaizdas, pastato valdymas)', Math.max(0, pralS), 'm2', 'bendras plotas be parkingo ir gamybos');
   Q('ELE-ZAI', 'Žaibosauga ir įžeminimas', ap.lietui, 'm2', 'stogo plotas');
 
-  return { sistemos: Object.values(sis).filter((s) => s.eilutes.length), ...Object.fromEntries(Object.entries(sis).map(([k, v]) => [k, v])), kiekiai, radiniai, rodikliai: { zmones: visi, gyventojai: gyv, butai: nButu, vietos, ev, liftai: liftu, sildoma, oras, aukstybinis, virsutinis, laiptiniuAukstai: laipt, parkPoz, stiklo } };
+  return { sistemos: Object.values(sis).filter((s) => s.eilutes.length), ...Object.fromEntries(Object.entries(sis).map(([k, v]) => [k, v])), kiekiai, radiniai, rodikliai: { zmones: visi, gyventojai: gyv, butai: nButu, gyvButai, numeriai: numeriai.length, vietos, ev, liftai: liftu, sildoma, oras, aukstybinis, virsutinis, laiptiniuAukstai: laipt, parkPoz, stiklo } };
 }
