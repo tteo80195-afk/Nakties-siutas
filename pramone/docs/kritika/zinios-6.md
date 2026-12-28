@@ -55,3 +55,22 @@
 ## Klaida, pastebėta pakeliui: „Aukštis“ santraukoje
 
 Pirtyje santrauka rašo **Aukštis 3,60 m**, nors „Salės aukštis“ 5,5–6,5 m (`miesto-pirtis`, `plaukimo-baseinas`, `hamamas`, `rotonda`); įkrovimo stotelėje – 1,30 m. Priežastis: `sasaja/skydeliai.js` 13 eil. ima didžiausią `aukstas.z + aukstas.h`, o salės stogas ir stoginė į aukštus neįeina. → BRANDUOLYS (arba PIRTYS: aukšto `h` = salės aukštis).
+
+## 5 dalis: 39–48 (futuristiniai), įkelta 14:47 UTC
+
+| # | Šablonas | Atsidaro patalpa | Vertinimas | Kodėl | Kam |
+|---|---|---|---|---|---|
+| 39 | Būstinė su atriumu | Atriumas | tikra | balkonai, medis, žmonės – geriausias vaizdas visoje programoje | |
+| 40–43 | Tyrimų centras, dangaus tiltai, žiedas, suktas bokštas | Vestibiulis / priimamasis | tikra | sofos, kavinės stalai, stiklas | |
+| 44–45 | Konsolių sluoksniai, miesto vartai | Biurų erdvė | tikra | baldai toli nuo kameros, pirmas planas tuščias | |
+| 46 | Pusmėnulio viešbutis | Priimamasis | keista | liftų durys – dvi pilkos plokštės sienoje be staktų ir mygtukų ([nuotrauka](9-vidus-46-liftu-durys.jpg)) | ATEITIS |
+| 47 | Biosferos kupolas | Tropinis sodas | tikra | | |
+| 48 | Lieknas trikampis bokštas | Vestibiulis | tikra | | |
+
+## Iš viso 48: **tikra 35, keista 8, tuščia 5**
+
+Taisyti pirmiausia (daugiausia šablonų vienu pakeitimu):
+
+1. Butų „Svetainė su virtuve“ (08, 10, 11, 13, 14): pradinę kamerą sukti į virtuvę ir stalą. → BRANDUOLYS
+2. Kamera neturi prasidėti priešais koloną, stelažą ar priekabą (02, 04, 12, 23, 28, 30). → BRANDUOLYS
+3. Daugiabučio parduotuvė (09): kasa, vitrina, staliukai. → BOKSTAI
