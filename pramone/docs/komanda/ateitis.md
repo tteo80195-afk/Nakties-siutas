@@ -1,7 +1,7 @@
-# ATEITIS – būsena 13:30 UTC
+# ATEITIS – būsena 14:06 UTC
 - **Padaryta (įkelta):**
   - 19 fasadų sistemų, ~100 medžiagų su raštais, stiklas su kambariais, 3 aplinkos (`miestas`, `parkas`, `pramone`).
-  - Futuristinis tipas: 9 formos, 10 šablonų, 24 parametrai. 200 derinių be klaidų (`tests/tipas-ateitis.test.js` 1/1); savi testai: tipas 14/14, aplinka 7/7, fasadai 5/5.
+  - Futuristinis tipas: 9 formos, 10 šablonų, 24 parametrai. 200 derinių be klaidų (`tests/tipas-ateitis.test.js` 1/1); savi testai: tipas 19/19, aplinka 7/7, fasadai 5/5.
   - Su naujausia STATYB versija visi 10 šablonų be konstrukcijos įspėjimų: nėra neatremtų kolonų, jokia laikanti dalis neviršija 100 % (saugo testas), pamatų plokštės ir poliai yra visur.
   - Greitis (SwiftShader): vaizdas iš lauko – 83–130 piešimo kvietimų ir 1,3–2,4 mln. trikampių kompiuteryje; telefone 69–97 kvietimai ir 0,56–0,80 mln. trikampių (tikslas ≤ 0,8 pasiektas visuose 10).
 - **1 ratas (koordinatorius):**
@@ -9,13 +9,17 @@
   - Miestas: 5 fasadų tipai, plyta, dvišlaičiai stogai, kvartalai su kiemais, bokštai ant podiumų.
   - Rasta ir ištaisyta: šaligatvio trinkelės dengė visą sklypo dangą – „parkas“ niekada nebuvo žalias. Dabar veja matoma, miesto aikštėse – vejos salos su takais (testas).
 - **2 ratas:** perkrovos ≤ 100 % ir nė vienos kabančios atramos (`vartai`, `sluoksniai`, `bustine`, `ziedas`, `pusmenulis`); vakaro dangus lauke ir pro langą vienodas (persikinis horizontas, violetinis viršus), tas pats ir stiklo atspindžiuose; miesto 5 fasadų tipai (kvietimų nedaugiau); žmonės pavieniai arba poromis. „Sluoksnių“ viršuje vietoj ištisinio restorano – restoranas ir žiemos sodas, todėl laiptų pločio užtenka.
+- **3 ratas:**
+  - Ribos: 9 formos × 11 ribinių derinių (3 ir 60 aukštų, ilgis 26 ir 180, plotis 14 ir 90, aukšti aukštai ir kt.) – buvo 44 blogi, dabar 0 dalių > 100 % ir 0 kabančių (testas). Pastatas po sukūrimo tikrinamas ta pačia STATYB patikra, o silpnos dalys sustiprinamos; konsolės remiasi į apatinio bloko kolonas.
+  - Naujos ribos su paaiškinimu: konsolių sluoksniai iki 12 aukštų (buvo 20), dvyniai iki 42, bokštas iki 46, žiedas iki 165 m; per ilga konsolė trumpinama automatiškai.
+  - „Sluoksniai“: techninė 6 974 → 1 082 m² (4 %); santvarų aukšte – bendradarbystė, dirbtuvės, kavinė, baldai ne po įstrižainėmis (testas). Laiptinės atitinka normą – įspėjimo nebėra.
+  - Liftai: visuose šablonuose laukiama ≤ 30 s (viešbutis ≤ 40 s). Grupės skaičiuojamos pagal tikrus branduolius; lenktuose pastatuose – 4 liftai branduolyje (nupiešti visi) ir sanitariniai mazgai, kurių trūko.
+  - Vakare ant tilto: lubose šviesos linijos, pro stiklą nebesimato kubelių; atriumas vakare peržiūrėtas.
 - **Peržiūrėta akimis:** visi 10 iš lauko dieną ir vakare, vidus, pjūvis ir konstrukcija; planas 7; iš žmogaus akių aukščio 9; telefonas 7; pasuktas pastatas ir du pastatai viename sklype. Su nauja veja vakare žiūrėti 2 šablonai, telefone – 2.
-- **Liko:** liftų įspėjimas `suktas-bokstas` (21, reikia 33) ir `vartai` (30, reikia 36) – žr. prašymą STATYB; 12 m konsolių poslinkis įspėja dėl praspaudimo (105 %) ir virpesių (šablonuose tokio nėra).
-- **Nepatikrinta:** FPS tikrame įrenginyje.
+- **Nepatikrinta:** FPS tikrame įrenginyje; naujieji branduoliai „Tyrimų centre“ ir „Pusmėnulyje“ akimis plane neperžiūrėti.
 - **Prašymai:**
-  - → BRANDUOLYS (2 rato 2 punktas): lauke prie horizonto lieka rusva juosta – tai `scena.js` vakaro migla. Išbandžiau ir peržiūrėjau: `migla: '#8d7480', miglaT: [0.27, 0.175, 0.2]` – rudos nelieka. Mano dangus miglos spalvą dabar ima iš scenos, daugiau derinti nereikia.
-  - → STATYB: liftams du kartus skaičiuojami tie patys darbuotojai – prie stalo ir bendroje erdvėje. Tokias zonas žymiu `tieZmones: true`; siūlau liftų poreikyje jas praleisti, o evakuacijai palikti. „Vartams“ N imamas 30 (abiejų bokštų aukštai), turi būti 17.
-  - → STATYB, BRANDUOLYS: „Žiedo“ kiemas (`aukstai[].skyles`) įskaitomas į užstatymą (13 271 vietoj ~7 190 m²) ir tūrį (289 305 m³), o vidinis fasadas (~276 m perimetro) į fasado plotą nepatenka. „Vartų“ užstatymas STATYB – 1 475 m² (tik vienas bokštas). Stogo plotą jau perduodu per `stogas.param.plotas`.
+  - → STATYB: `konstrukcija.js:80` atramų tinklelis – 1 100 taškų visam gaubiančiam stačiakampiui. 180 × 26 m žiedui (`{forma:'ziedas', ilgis:180, plotis:26}`) žingsnis 5,4 m, todėl rodoma L = 23 m, nors toliausias taškas nuo atramos – 8,5 m. Siūlau žingsnį imti iš plokštės ploto ir ne didesnį kaip 2,5 m.
+  - → STATYB: `liftai.js` kelių bokštų aukštus laiko atskiromis stotelėmis („Dangaus tiltai“: 25 vietoj 9). Savo tipe apeinu pateikdamas `skaiciavimai.liftai`.
   - → BRANDUOLYS: santraukos „Aukštai“ skaičiuoja kiekvieno bokšto aukštus atskirai („Vartai“ 31 vietoj 18, „Dangaus tiltai“ 76 vietoj 30) – imti skirtingus `nr`. „Žiedo“ plane užrašai lipa vienas ant kito. Pjūvis „Dangaus tiltams“ eina tarp bokštų – pradėti nuo `branduoliai[0]` centro. Šablonų kortelės – senas miestas be vejos, sugeneruoti iš naujo.
   - → HANGARAI: stogo briaunos kas 0,5 m (`vaizdas.js` `stogas`) iš toli piešia silpnus ratus – retinti.
   - → BOKSTAI: `index.js:503` 18 vienodų žmonių 10 m juostoje – būrys tais pačiais drabužiais; siūlau 4–6 atskirus elementus su `meta.vaizdui.nr`. Vietoj `modelis: 'medis'` siūlau `medis-liepa`, `medis-berzas` ar `medis-pusis` – lapai kaip aplinkos medžių.
