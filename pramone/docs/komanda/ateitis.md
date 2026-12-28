@@ -16,7 +16,7 @@
   - Liftai: visuose šablonuose laukiama ≤ 30 s (viešbutis ≤ 40 s). Grupės skaičiuojamos pagal tikrus branduolius; lenktuose pastatuose – 4 liftai branduolyje (nupiešti visi) ir sanitariniai mazgai, kurių trūko.
   - Vakare ant tilto: lubose šviesos linijos, pro stiklą nebesimato kubelių; atriumas vakare peržiūrėtas.
 - **Peržiūrėta akimis:** visi 10 iš lauko dieną ir vakare, vidus, pjūvis ir konstrukcija; planas 7; iš žmogaus akių aukščio 9; telefonas 7; pasuktas pastatas ir du pastatai viename sklype. Su nauja veja vakare žiūrėti 2 šablonai, telefone – 2.
-- **Nepatikrinta:** FPS tikrame įrenginyje; naujieji branduoliai „Tyrimų centre“ ir „Pusmėnulyje“ akimis plane neperžiūrėti.
+- **Nepatikrinta:** FPS tikrame įrenginyje.
 - **Prašymai:**
   - → STATYB: `konstrukcija.js:80` atramų tinklelis – 1 100 taškų visam gaubiančiam stačiakampiui. 180 × 26 m žiedui (`{forma:'ziedas', ilgis:180, plotis:26}`) žingsnis 5,4 m, todėl rodoma L = 23 m, nors toliausias taškas nuo atramos – 8,5 m. Siūlau žingsnį imti iš plokštės ploto ir ne didesnį kaip 2,5 m.
   - → STATYB: `liftai.js` kelių bokštų aukštus laiko atskiromis stotelėmis („Dangaus tiltai“: 25 vietoj 9). Savo tipe apeinu pateikdamas `skaiciavimai.liftai`.
