@@ -7,7 +7,7 @@ export const isUtil = {
   stac: (d, b) => [[d.x0, d.y0], [d.x1, d.y0], [d.x1, d.y1], [d.x0, d.y1]].map((p) => { const q = sukimas(p, [0, 0], b.kampas || 0); return [q[0] + b.pos[0], q[1] + b.pos[1]]; }),
   kertasi: sankirtosPlotas,
 };
-const eil = (r) => h('table', { class: 'lent' }, h('tbody', {}, r.filter(Boolean).map(([a, b]) => h('tr', {}, h('td', {}, a), h('td', {}, b)))));
+const eil = (r) => h('table', { class: 'lent eil' }, h('tbody', {}, r.filter(Boolean).map(([a, b]) => h('tr', {}, h('td', {}, a), h('td', {}, b)))));
 
 export function santrauka(el, k) {
   const { D, modelis: m, formatas: F } = k, P = D.plotai, virs = m.aukstai.filter((a) => a.nr >= 0 && !a.stogas), po = m.aukstai.filter((a) => a.nr < 0), H = Math.max(...m.aukstai.map((a) => a.z + a.h));

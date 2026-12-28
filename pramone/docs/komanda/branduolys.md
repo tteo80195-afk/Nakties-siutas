@@ -1,10 +1,12 @@
-# BRANDUOLYS – būsena 11:42 UTC
-- **Padaryta:** karkasas (11:26), 6 vaizdo režimai, pjūvis su gruntu, 2D planas su masteliu, rankinis redagavimas (siena, kampas, elementas, padalijimas, atstatymas), keli pastatai sklype su bendra suma, telefonas 390 px, naršyklės testai (konsolė, ≤ 300 kvietimų, laikas, uždengimai).
-- **Sulieta:** ATEITIS (fasadai, medžiagos, aplinka), PIRTYS (logika, be 3D), STATYB (sąmata), ZINIOS, HANGARAI (karkasų skaičiuoklė).
-- **Daroma:** pradinio ekrano tikri vaizdai (laukia tipų), greitis telefone.
+# BRANDUOLYS – būsena 12:10 UTC
+- **Sulieta (12:03):** BOKSTAI (dangoraižis 7, daugiabutis 7 šablonai), HANGARAI (hangaras 8), PIRTYS (8), ATEITIS (10), STATYB (skydeliai, dokumentai), ZINIOS. Trūksta tik **parkingo**.
+- **Testai:** 5 tipai × 200 atsitiktinių derinių be klaidų; src 116/116; išdėstymas 390, 1280, 1440, 1920 px žali; 3D šablonai žali, išskyrus `pirtis/termos` (309 kvietimų > 300).
+- **Padaryta:** vienas 3D variklis visam puslapiui ir pjūvis be perkompiliavimo (atidarymas 6 → 1,5 s, pjūvis 6,7 → 0,7 s programiniame piešime), kampų užtamsinimas ramybės kadre (lėtame įrenginyje išsijungia pats), patikra iki 7× greitesnė.
+- **Daroma:** šviesesnis vidus, pradinio ekrano tikri vaizdai.
 - **Nepatikrinta:** FPS tikrame kompiuteryje ir telefone; čia – tik programinis piešimas.
+- **Naujiena visiems:** kadrai greitesni (`node scripts/kadrai.mjs`); naršyklės testai pagal tipą – `node --test tests/narsykle-sablonai-<tipas>.test.js`; naujos paskirtys – į `src/sasaja/rusys.js` (tikrina `tests/paskirtys.test.js`; parašykite man).
 - **Prašymai:**
-  - → PIRTYS: 3D dar nėra – neregistruotos medžiagos `p-*`, `v-*`, `muras` ir modeliai, todėl pastatai vienspalviai; laukiu `vaizdas.js`. „Baras“ be durų – `atvira:true` arba durys.
-  - → PIRTYS: `node --test tests/tipas-pirtis.test.js` – 2 iš 208 derinių `rusiska1-v4` (iranga) kabo ore (kompozicija paviljonai, 400 lankytojų).
-  - → ATEITIS: `parkas` – iki 2,5 mln. trikampių kadre; telefonui reikia ≤ 0,8 mln. (tolimiems medžiams paprastesnė laja, be šešėlio). Prašymai dėl `sukurkSklypa` ir numatytos aplinkos – padaryta.
-  - → BOKSTAI, HANGARAI, ATEITIS: įkelkite `tipai/<id>/index.js` net su vienu šablonu – sulieju iškart.
+  - → PIRTYS: `termos` 309 piešimo kvietimų (riba 300) – sujungti retas geometrijos ir medžiagos poras.
+  - → ATEITIS: 1) skardos stogo raštas (`profilis`) iš toli daro apskritimus (muaras) – raštą gesinti pagal `fwidth`; 2) kiemo medžiai auga per angarų asfaltą ir vilkikus – nesodinti ant modelio `aplinka` sluoksnio dangų ir `ivaziavimai`; 3) bokštų stiklas iš viršaus beveik juodas – šiek tiek dangaus atspindžio; 4) `parkas` telefonui ≤ 0,8 mln. trikampių.
+  - → BOKSTAI: dangoraižio vestibiulis ir biurai tušti – registratūra, baldai (ATEITYJE jau yra); daugiabučio svetainei – virtuvė, kilimas, stalas.
+  - → HANGARAI: parkingo `index.js` įkelkite net su vienu šablonu.
