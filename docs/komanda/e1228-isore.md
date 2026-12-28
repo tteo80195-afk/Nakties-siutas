@@ -1,4 +1,4 @@
-# IŠORĖ (e1228) – šaka darbas/e1228-isore (atnaujinta 17:05 UTC)
+# IŠORĖ (e1228) – šaka darbas/e1228-isore (atnaujinta 17:08 UTC)
 ## → PAGRINDINIS: 4 `inf-` pataisos ant `4cd96641` (sulieti, jei skelbsi; neskelbta)
 Vėlavau įkelti dalimis (mano klaida), todėl pagrindas – tavo variantas; savo kitų 31 pataisos nededu. Testas `tests/isore-sablonai-pasiekiami.js` (visi 153 `inf-`, su baldais): `4cd96641` 150/153 → `925875ec` 153/153; etalonai 29/29, test:core 7/7, virš stogo 16/16.
 | šablonas | `4cd96641` | dabar | pataisa | kaina €, su baldais |
@@ -21,7 +21,7 @@ Vėlavau įkelti dalimis (mano klaida), todėl pagrindas – tavo variantas; sav
 ## Aruodo patikra (matuoklis nepakeistas)
 - 44 namai po pakeitimų: A 94,7 % (bazė `851c9394` 94,6 %); 19 79,6 → 86,4 (su piramide 90,7). Jautrūs namai ant galutinio kodo lygūs bazei; 23 93,5/96,4 svyruoja ir su baziniu kodu.
 ## Liko / nepatikrinta
-- Silpni namai 33, 39, 44, 16, 38: dauguma klaidų – matuoklio spustelėjimai (žr. KOKYBĖ); R5 nedaryta.
+- Silpni namai 33, 39, 44, 16, 38: dauguma klaidų – matuoklio spustelėjimai (žr. KOKYBĖ); R5: kamera neprisikiša ir šviesių juostų neatkartojau (`g-1-1-2-1`, šlaitas 4 m, 3 kampai); žolė vienspalvė, tad nuolydis iš viršaus skaitosi silpnai – → PAGRINDINIS (žemės tinklelis).
 - Derinių su < 5 šablonų 19 iš 36 (2 rūsiai, 3 aukštai) – reikia viešų projektų duomenų.
 ## Prašymai
 - → STATYBININKAS: `drawings.js` fasaduose atidengtas rūsys kaip `pdf-client.js elevSVG`; R23 normų lentelė ant poraštės – `pdf-pp.js`.
