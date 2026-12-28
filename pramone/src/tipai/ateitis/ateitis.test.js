@@ -130,3 +130,12 @@ test('„Sluoksnių“ terasoje – lauko baldai ant medinės dangos, virš jų 
   const m = M.find(([i]) => i === 'sluoksniai')[1], L = m.elementai.filter((e) => e.rusis === 'baldas' && e.meta?.lauke); assert.ok(L.length >= 4, `baldų ${L.length}`);
   for (const b of L) for (const e of m.elementai) if (e.rusis === 'sviestuvas') { const t = e.kelias?.[0] || e.pos; if (!t || t[2] < b.pos[2] || t[2] > b.pos[2] + 4) continue; assert.ok(Math.hypot(t[0] - b.pos[0], t[1] - b.pos[1]) > 1.8, `šviestuvas virš lauko baldo ties ${b.pos}`); }
 });
+test('kiekviena laiptinė kiekviename aukšte turi priešgaisrines duris, visos jos – sąmatoje', async () => {
+  const { pakrauk } = await import('../../branduolys/pakrauk.js'), { isvesk } = await import('../../branduolys/isvesk.js'); await pakrauk();
+  for (const [id, m] of M) { const ug = m.elementai.filter((e) => e.rusis === 'durys' && e.meta?.ugnis), kiek = ug.reduce((s, e) => s + (e.kartoti?.length || 1), 0), virs = m.aukstai.reduce((g, a) => (a.nr > g.nr ? a : g));
+    for (const a of m.aukstai) { const L = m.zonos.filter((z) => z.aukstas === a.id && z.paskirtis === 'laiptine').length, d = ug.filter((e) => e.aukstas === a.id).length; assert.ok(d >= L, `${id} ${a.id}: laiptinių ${L}, priešgaisrinių durų ${d}`); }
+    assert.ok(kiek >= 2, id); assert.ok(m.elementai.some((e) => e.rusis === 'durys' && (e.kartoti || [[0, 0, 0]]).some((q) => Math.abs(e.pos[2] + q[2] - virs.z) < 0.05)), `${id}: viršuje nėra durų`);
+    const D = isvesk(m), v = []; const rek = (o) => { if (Array.isArray(o)) o.forEach(rek); else if (o && typeof o === 'object') { if (o.kodas && o.kiekis != null) v.push(o); else Object.values(o).forEach(rek); } }; rek(D.kiekiai);
+    const k = (r) => v.filter((q) => r.test(q.kodas)).reduce((s, q) => s + q.kiekis, 0); assert.equal(k(/^DUR-GAI$/), kiek, `${id}: DUR-GAI`);
+    const lf = m.branduoliai.reduce((s, b) => s + b.liftai, 0); assert.equal(k(/^LIF-(KEL|GRE)$/), lf, `${id}: liftai sąmatoje`); assert.equal(D.inzinerija.rodikliai.liftai, lf, `${id}: liftai inžinerijoje`); }
+});
