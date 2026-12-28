@@ -1,25 +1,18 @@
-# IŠORĖ (e1228) – šaka darbas/e1228-isore
-## Padaryta
-- K2 namai šlaite (41, 45), PDF fasadai: atidengtas apatinis aukštas + tikra žemės linija – `628012da`, `isore-fasadas-slaitas` 7/13 → 13/13. Kadrai `kadrai/isore/k2-*`.
-- K4 02 kraigas „skersai“: jau taisyta `44d0c92b`; `kritika-stogo-kraigas` 1/2 → 2/2, kadrai `k4-02-*` (`851c9394`).
-- KD lietvamzdis prieš langą: `f691bd30`, `isore-lietvamzdziai` 281/282 → 282/282 šablonų; golden 29/29.
-- 10 z-fighting (kaimynų parapetas, apvadai × kampinės lentos): `4c3ebf26`, `isore-zfight-isore` 0/5 → 5/5.
-- KS: virš stogo kyšojo 43/264 šablonų (pastogės durų varčios prie šlaito, 1 langas po šlaitu) → 0 (visi 264 perleisti); `isore-virs-stogo` 2/5 → 13/13. Golden `mansarda-130` ELE-40 −1 m (`golden-changes.md`).
-- BAIGTA 24: 11 iš 12 paslėptų šablonų grąžinti (0 įspėjimų, niekas nekyšo), kortelių kainos 322/322; `isore-virs-stogo` 16/16. `inf-3a-0r-4m-01/02` – pridėta sija su 2 kolonomis atviroje virtuvėje-svetainėje.
-- Aruodo 19: kraigas „skersai“ nebestato 74° šlaitų (47°), `isore-kraigas-adatos` 1/2 → 2/2 `be7113df`. 19 % nepamatuotas po pataisos.
-- Aruodo 19: piramidė 36° → 40° `0f62ec9d` (`isore-piramide` 0/1 → 1/1).
-- Aruodo bazė (prieš mano 3D pakeitimus, `851c9394`): A 94,6 % (44 namai). Vyksta pilna patikra po pakeitimų.
+# IŠORĖ (e1228) – šaka darbas/e1228-isore (atnaujinta 09:57 UTC)
+## Padaryta (testas prieš → po, commit)
+- K2 šlaito PDF fasadai 7/13 → 13/13 `628012da`; K4 02 kraigas 1/2 → 2/2; KD lietvamzdžiai 281 → 282/282 `f691bd30`; z-fighting 0/5 → 5/5 `4c3ebf26`; virš stogo 43 šablonai → 0 `9afea58e`.
+- Paslėpti šablonai: 11 iš 12 grąžinti pataisyti; lieka `inf-1a-1r-2m-01` (68 m² su rūsio garažu, kambariai 5–6 m²). Kainos 322/322.
+- Aruodo 19: kraigas 74° → 47° `be7113df`, piramidė 36° → 40° `0f62ec9d`.
+- 3D: spustelėjus langą pažymimas langas, ne siena už jo (0/4 → 4/4) `4dcc520a`.
+- R4 keturšlaitis nebeperdažo sienų (2/4 → 4/4); kaimyno įvažiavimas neina per sklypą (85 → 0 trikampių); R15 28 šablonų pavadinimai pagal tikrą formą (28 → 0); R34 2D užrašai (0/1 → 1/1).
+- R23: kliento PDF (`pdf-client.js`) 3 projektai, 24 psl. – užlipimų 0.
 ## Daroma
-- Silpni namai: su `_ndc` pataisyta matuoklio kopija – 15 92,0 → 100 %, 16 89,9 → 97,6, 38 94,9 → 97,2, 39 92,0 → 95,9; 17 92,4 → 86,6 (matuoklis pusę spėja iš x/y, nors spec `wall: south` – programa teisi). 19 su pataisomis 79,6 → 82,9 (dar be piramidės).
-## Liko
-- Derinių su < 5 šablonų: 19 iš 36 (2 rūsiai, 3 aukštai) – naujų neišgalvojau, reikia viešų projektų duomenų.
-- Silpni namai 33, 19, 39, 44, 16, 38; 37 kubeliai. Paslėptas lieka `inf-1a-1r-2m-01` (68 m² su rūsio garažu: kambariai 5–6 m²; platinant išauga iki 116 m² – kitas namas).
-## Nepatikrinta
-- Šlaite be rūsio: žemutinės pusės pamato pilkas užpildas neberodomas, kai atidengtas apatinis aukštas (po konsole jis buvo klaidingas). `test:core` MEDŽIAGOS 1/22202 (MAT-CEIL-GK) krenta ir be mano pakeitimų.
+- Pilna Aruodo patikra po pakeitimų (bazė `851c9394` – 94,6 %); iki šiol nė vienas nenukrito (23 93,5 % gaunama ir su baziniu kodu).
+## Liko / nepatikrinta
+- Silpni namai 33, 39, 44, 16, 38: dauguma klaidų – matuoklio spustelėjimai (žr. KOKYBĖ); R5, R36 nedaryta.
+- Derinių su < 5 šablonų 19 iš 36 (2 rūsiai, 3 aukštai) – reikia viešų projektų duomenų.
+- `test:core` MEDŽIAGOS 1/22202 (MAT-CEIL-GK) krenta ir be mano pakeitimų; šlaite be rūsio pilkas pamato užpildas neberodomas po konsole.
 ## Prašymai
-- → STATYBININKAS: `drawings.js` fasadų lapai – tas pats atidengtas rūsys kaip `pdf-client.js N.PdfClient.elevSVG` (dabar pilkas pamatas jį uždengia).
-- → PAGRINDINIS: `b-build.js`/`b2-struct.js` sutampančios plokštumos plokštė×cokolis (10/30), ×juosta (8), juosta×laiptai (8), sija×siena (5).
-- → KOKYBĖ: `kokybe-aruodo-kopija.js` `pickMainRoof` taškus skaičiuoja be `v._ndc` poslinkio (atvertas 2D langelis) – spustelėjimai krenta į žemę, todėl portikai / carport / pergola eina atsarginiu keliu be pločio. Pataisa: `rc.setFromCamera(v._ndc(x, y, R), v.cam)`; carport pusę imti iš `features[].wall`.
-- → PAGRINDINIS: 37 „kubeliai po konsole“ = 2 a. perdangos (`slab:1`) baltas kampas pro tarpą fasado apdailoje ties (−100; 950), aukštis 288–305 cm (`b-build.js`).
-- → P: 34 namas 97,4 → 80,5 % (lubos < 200 cm ir siauri laiptai nebeįvedami) – ne mano sritis.
-- → KOKYBĖ: lietvamzdžių testas atkurtas kaip `tests/isore-lietvamzdziai.js`; `kokybe-kritika-k1` pirmas atidarytas šablonas rodo tik 1 aukštą – jo pažeidimų (S) nemato.
+- → STATYBININKAS: `drawings.js` fasaduose atidengtas rūsys kaip `pdf-client.js elevSVG`; R23 normų lentelė ant poraštės – `pdf-pp.js`.
+- → PAGRINDINIS: z-fighting `b-build.js`/`b2-struct.js` (plokštė×cokolis, juosta×laiptai, sija×siena); 37 kubeliai = `slab:1` kampas ties (−100; 950), 288–305 cm; `app.js` ~1990 kortelė rūsį skaičiuoja kaip aukštą (R15 „2 aukšt.“); 34 namas 97,4 → 80,5 % (lubos, laiptai).
+- → KOKYBĖ: `kokybe-aruodo-kopija.js` `pickMainRoof` be `v._ndc` poslinkio (su pataisa 15 92→100, 16 89,9→97,6, 38 94,9→97,2, 39 92→95,9); carport pusę imti iš `features[].wall`; `kokybe-kritika-k1` pirmas šablonas tikrina tik 1 aukštą.
