@@ -5,7 +5,7 @@ import { PLOCIAI, taskas, numeruokButus } from '../../bendra/butai.js';
 import { namoLaiptine, daugiabucioLiftai, laiptinesPagalZmones, evakuacijosLaikas, liftuGrupe, KABINOS, liftoReikia, SRAUTAI } from '../../bendra/liftai-laiptai.js';
 import { plotas, remai, r3, riba, perimetras, viduje, centras, ikiKonturo, dazytosLubos } from '../bokstas/geom.js';
 import { rinkejas, atkarpa, antKonturo, grynas, pertvaruDalys } from '../bokstas/sudetis.js';
-import { GRUNTAI, ZYMA, vejas } from '../bokstas/konstrukcija.js';
+import { GRUNTAI, ATSARGUS, ZYMA, vejas } from '../bokstas/konstrukcija.js';
 import { konturoSajunga } from './kontura.js';
 import { langoValandos, saulesKelias } from './saule.js';
 import { tikrink } from './tikrink.js';
@@ -160,7 +160,7 @@ function dekModeli(p, X) {
   const virsus = K.flatMap((k) => (k.sekcijos ? k.sekcijos.map((s) => ({ k: sekKont(k, s), z1: zVirs(visi, s.aukstu) })) : [{ k: korpKont(k), z1: zVirs(visi, k.aukstu) }]));
   let naud = 0, bendr = 0, sand = 0, balkonai = 0;
   visi.forEach((a, ix) => {
-    const R = a.R, aid = `a${a.nr}`, kitas = visi[ix + 1], hs = r3(a.h - tP), tN = a.nr < 0 || a.pas === 'komercija' ? 0.3 : tS;
+    const R = a.R, aid = `a${a.nr}`, kitas = visi[ix + 1], hs = r3(a.h - tP), tN = a.nr < 0 || a.pas === 'komercija' ? (a.nr > 0 && n > 12 ? 0.35 : 0.3) : tS;
     if (!R.nes) R.nes = R.nesancios.map(([u, v]) => [u, v]);
     const antNes = (u, v) => R.nes.some(([c, d]) => antAtk(u, c, d) && antAtk(v, c, d)), st = (i, u, v) => (antKonturo(a.kont, u, v) ? tN + 0.03 : antNes(u, v) ? tN / 2 + 0.01 : 0.07);
     if (!R.gryni) R.gryni = R.patalpos.map((q) => ({ ...q, grynas: q.lauke ? q.k : grynas(q.k, st) }));
@@ -182,8 +182,9 @@ function dekModeli(p, X) {
     const kolonos = [];
     // kur viršuje yra laikanti siena, o čia jos nėra (parduotuvės, rūsio koridorius) – kolonos su perkeliamąja sija
     if (kitas && !kitas.stogas) { if (!R.perk) R.perk = new Map(); if (!R.perk.has(kitas.R)) { const cia = R.nesancios.concat(a.kont.map((q, i) => [q, a.kont[(i + 1) % a.kont.length]])); R.perk.set(kitas.R, kitas.R.nesancios.flatMap((q) => neparemta(q, cia))); }
-      const b = r3(n > 9 ? 0.5 : 0.4), hv = r3(Math.min(0.8, 0.45 + n * 0.04)); for (const [u, v] of R.perk.get(kitas.R)) { const L = Math.hypot(v[0] - u[0], v[1] - u[1]), hj = a.nr < 0 ? (L > 2.6 ? Math.min(hv, r3(hs - 2.1)) : 0.4) : hv, k = a.nr < 0 && L <= 2.6 ? 1 : Math.max(1, Math.ceil(L / (a.nr < 0 ? 2.6 : 3.7))), T = Array.from({ length: k + 1 }, (_, i) => [u[0] + ((v[0] - u[0]) * i) / k, u[1] + ((v[1] - u[1]) * i) / k]), prie = (q) => ikiKonturo(a.kont, q[0], q[1]) < 0.35 || R.nesancios.some(([c, d]) => antAtk(q, c, d));
-        for (let i = 0; i < k; i++) { const g = atkarpa(T[i], T[i + 1], a.nr < 0 && L <= 2.6 ? tN : 0.4, hj, a.z + hs - hj); E.dek({ rusis: 'sija', aukstas: aid, sluoksnis: 'konstrukcija', dydis: g.dydis, medz: 'gelzbetonis-C35', meta: { pav: a.nr < 0 && L <= 2.6 ? 'Sąrama virš koridoriaus' : 'Perkeliamoji sija', h: hj } }, g.pos, g.kampas, aid); }
+      const b = r3(n > 9 ? 0.5 : 0.4), hv = r3(Math.min(n > 12 ? 0.92 : 0.8, 0.45 + n * 0.04)), zP = n > 9 ? 2.1 : 2.6, zV = 3.7;   // aukštesniam namui – platesnės ir aukštesnės perkeliamosios sijos, rūsyje – tankesnės kolonos
+      for (const [u, v] of R.perk.get(kitas.R)) { const L = Math.hypot(v[0] - u[0], v[1] - u[1]), hj = a.nr < 0 ? (L > 2.6 ? Math.min(hv, r3(hs - 2.1)) : r3(Math.max(0.4, Math.min(0.5, hs - 2.1)))) : hv, k = a.nr < 0 && L <= 2.6 ? 1 : Math.max(1, Math.ceil(L / (a.nr < 0 ? zP : zV))), T = Array.from({ length: k + 1 }, (_, i) => [u[0] + ((v[0] - u[0]) * i) / k, u[1] + ((v[1] - u[1]) * i) / k]), prie = (q) => ikiKonturo(a.kont, q[0], q[1]) < 0.35 || R.nesancios.some(([c, d]) => antAtk(q, c, d));
+        for (let i = 0; i < k; i++) { const g = atkarpa(T[i], T[i + 1], a.nr < 0 && L <= 2.6 ? tN : b, hj, a.z + hs - hj); E.dek({ rusis: 'sija', aukstas: aid, sluoksnis: 'konstrukcija', dydis: g.dydis, medz: 'gelzbetonis-C35', meta: { pav: a.nr < 0 && L <= 2.6 ? 'Sąrama virš koridoriaus' : 'Perkeliamoji sija', h: hj } }, g.pos, g.kampas, aid); }
         if (L > 2.6) for (const q of T) if (!prie(q)) kolonos.push([q[0], q[1], b]), E.dek({ rusis: 'kolona', aukstas: aid, sluoksnis: 'konstrukcija', dydis: [b, b, r3(hs - hj)], medz: 'gelzbetonis-C35', meta: { vaidmuo: 'po perkeliamąja sija' } }, [q[0], q[1], a.z], 0, aid); } }
     // išorinės laikančios sienos su angomis
     const angos = isorinesAngos(R, a.kont, a), kk = a.kont;
@@ -288,7 +289,7 @@ function konstrukcija(p, X, { bendr, H, tS, tP, plokste, E }) {
   E.plokste({ rusis: 'pamatas', aukstas: `a${visi[0].nr}`, sluoksnis: 'konstrukcija', dydis: [remai(visi[0].kont).w, remai(visi[0].kont).g, 0.2], kontura: visi[0].kont, skyles: [], storis: tP, medz: 'gelzbetonis-C30', meta: { pav: 'Grindų plokštė ant grunto' } }, z0 - tP, 'grind');
   linijos.forEach((q2) => { const k = q2.pos.map((v) => Math.round(v * 20)).join() + q2.dydis[0]; if (m.has(k)) return; m.add(k); E.dek({ rusis: 'pamatas', aukstas: `a${visi[0].nr}`, sluoksnis: 'konstrukcija', dydis: q2.dydis, medz: 'gelzbetonis-C30', meta: { pav: poliai ? 'Rostverkas' : 'Juostinis pamatas' } }, q2.pos, q2.kampas); });
   let pol = null;
-  if (poliai) { const Dp = n > 9 ? 0.6 : 0.4, Lp = p.gruntas === 'silpnas' ? 18 : 12, R = Math.round((((Math.PI * Dp * Dp) / 4) * gr.qb + Math.PI * Dp * Lp * gr.qs) / 1.9), reikia = Math.ceil((Fs * 1.05) / R), ilg = segm.reduce((s, [a, b]) => s + Math.hypot(a[0] - b[0], a[1] - b[1]), 0), T = []; let zg = riba(ilg / (reikia * 1.12), 3 * Dp, 3.6);
+  if (poliai) { const Dp = n > 9 ? 0.6 : 0.4, Lp = p.gruntas === 'silpnas' ? 18 : 12, ga = (q) => ((Math.PI * Dp * Dp) / 4) * q.qb + Math.PI * Dp * Lp * q.qs, R = Math.round(Math.min(ga(gr) / 1.9, ga(ATSARGUS) / 1.5)), reikia = Math.ceil((Fs * 1.05) / R), ilg = segm.reduce((s, [a, b]) => s + Math.hypot(a[0] - b[0], a[1] - b[1]), 0), T = []; let zg = riba(ilg / (reikia * 1.12), 3 * Dp, 3.6);
     const D0 = 2.2 * Dp, tinkl = new Map(), raktas = (x, y) => Math.floor(x / D0) * 10007 + Math.floor(y / D0), artimas = (t) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) if ((tinkl.get(raktas(t[0] + i * D0, t[1] + j * D0)) || []).some((w) => Math.hypot(w[0] - t[0], w[1] - t[1]) < D0)) return true; return false; };
     for (let b0 = 0; b0 < 8; b0++, zg = Math.max(3 * Dp, zg * 0.93)) {        // tankinama, kol polių pakanka arba pasiektas mažiausias žingsnis 3D
       T.length = 0; tinkl.clear(); for (const [a, b] of segm) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / zg)); for (let i = 0; i <= k; i++) { const t = [a[0] + ((b[0] - a[0]) * i) / k, a[1] + ((b[1] - a[1]) * i) / k]; if (!artimas(t)) { T.push(t); const kk = raktas(t[0], t[1]); (tinkl.get(kk) || tinkl.set(kk, []).get(kk)).push(t); } } }

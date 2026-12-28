@@ -1,6 +1,6 @@
 // Laikančioji dalis: pamatai, grindų ir perdangų plokštės, stogai, sijos su kolonomis, laiptinės, baseinų vonios, šachtos ir ortakiai.
 // Skerspjūviai – preliminarūs, iš tarpatramio ir žingsnio; neperžiūrėta konstruktoriaus.
-import { apv, itrauk, plotas, ribos, viduje } from '../../vidus/geom.js';
+import { apv, itrauk, plotas, plotasZ, ribos, viduje } from '../../vidus/geom.js';
 import { H, H_RUSIO } from './planas.js';
 import { isorine } from './sienos.js'; import { rusioKampai, rusyje } from './kolonos.js';
 
@@ -199,6 +199,23 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
     const [x0, y0, x1] = pl.ter, cx = (x0 + x1) / 2, R = Math.max(11, (x1 - x0) * 0.75), cy = y0 - R * 0.55 - 1.2, kr = Array.from({ length: 44 }, (_, i) => { const f = (i * 2 * Math.PI) / 44, q = 1 + 0.10 * Math.sin(2 * f + 1) + 0.06 * Math.sin(3 * f) + 0.03 * Math.sin(5 * f + 2); return [cx + R * q * Math.cos(f), Math.min(y0 - 1.1, cy + R * 0.6 * q * Math.sin(f))]; });
     el.push(Plo('tvenkinio-krastas', itrauk(kr, -0.7), -0.1, 0.06, 'p-krantas', { sluoksnis: 'aplinka', rusis: 'perdanga', skyles: [kr.map((q) => q.map((v) => apv(v)))] }), Plo('tvenkinys', kr, -0.1, 0.08, 'p-tvenkinys', { sluoksnis: 'aplinka', rusis: 'iranga', meta: { naturalus: true, plotas: apv(plotas(kr), 0) } }));
     el.push(E('lieptas', 'perdanga', [cx, y0 - 4.4, 0], [2, 8.8, 0.35], 'p-terasa', { sluoksnis: 'aplinka', modelis: 'p-lieptas' }));
+  }
+
+  /* terasos girlianda: stulpeliai palei išorinį kraštą (už lentų, kad netrukdytų gultams ir kubilams), tarp jų – lempučių laidas */
+  const ter = zonos.find((z) => z.id === 'terasa');
+  if (ter) {
+    const K = ter.kontura, A = plotasZ(K) > 0 ? 1 : -1, vidus = zonos.filter((z) => !z.lauke && z.nr0 === 0), lx = p.tvenkinys && pl.ter ? (pl.ter[0] + pl.ter[2]) / 2 : null; let nr = 0;
+    K.forEach((a, i) => {
+      const b = K[(i + 1) % K.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 3) return; const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [u[1] * A, -u[0] * A];   // n – į lauką
+      if ([0.1, 0.5, 0.9].some((q) => vidus.some((z) => viduje([a[0] + u[0] * L * q + n[0] * 0.9, a[1] + u[1] * L * q + n[1] * 0.9], z.kontura)))) return;
+      // laisvos krašto dalys: lieptas lieka tarp stulpelių
+      let m = Math.max(1, Math.round(L / 4.2)); if (lx !== null && Math.abs(u[0]) > 0.9 && m % 2 === 0) m += 1;
+      // kampe stulpelis bendras su gretimu kraštu, prie pastato – už sienos storio
+      const gal = (P, sg) => ([0.3, 0.6].some((q) => [0.09, -0.5].some((g) => vidus.some((z) => viduje([P[0] + sg * u[0] * q + n[0] * g, P[1] + sg * u[1] * q + n[1] * g], z.kontura)))) ? ts + 0.1 : -0.09), g0 = gal(a, -1), s = (L - g0 - gal(b, 1)) / m, t = (k) => [apv(u[0] * s * k), apv(u[1] * s * k), 0, 0];
+      const p0 = [a[0] + u[0] * (s / 2 + g0) + n[0] * 0.09, a[1] + u[1] * (s / 2 + g0) + n[1] * 0.09], vanduo = (k) => bas.some((q) => q.lauke && Math.hypot(Math.max(0, Math.abs(p0[0] + u[0] * s * k - n[0] * 1.5 - q.x) - q.w / 2), Math.max(0, Math.abs(p0[1] + u[1] * s * k - n[1] * 1.5 - q.y) - q.d / 2)) < 2.4);
+      // prie pakelto baseino – be šviesos dėmės ant lentų (ji prasišviestų per vandenį)
+      for (const v of [false, true]) { const T2 = Array.from({ length: m }, (_, k) => k).filter((k) => vanduo(k) === v); if (T2.length) el.push(E(`girlianda-${nr++}`, 'sviestuvas', [p0[0] + u[0] * s * T2[0], p0[1] + u[1] * s * T2[0], 0], [s, 0.08, 2.75], 'v-antracitas', { sluoksnis: 'aplinka', modelis: 'p-girlianda', kampas: apv((Math.atan2(u[1], u[0]) * 180) / Math.PI, 2), prie: 'zeme', kartoti: T2.map((k) => t(k - T2[0])), meta: { pav: 'Terasos šviesų girlianda', vaizdui: { i: A, ...(v ? { beDemes: true } : {}) } } })); }
+    });
   }
 
   /* laiptinės: dviejų maršų laiptai ir liftas toje pačioje šachtoje */
