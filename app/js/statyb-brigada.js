@@ -282,7 +282,7 @@
     const O = orderList(p), C = cutList(p), Wk = workSheet(p);
     let h = `<p class="mu">Dokumentai statybos aikštelei: ką ir kiek užsakyti kiekvienam etapui, kaip supjauti gegnes ir sijas, kokie darbai ir kiek valandų. Viskas sukuriama šiame kompiuteryje – be išorinių paslaugų.</p>
       <div class="st-pre"><b>Preliminarūs dokumentai.</b> Kiekiai – iš sąmatos, ilgiai – iš modelio; prieš užsakant ir pjaunant patikrinkite su projektuotoju ir pamatuokite vietoje.</div>
-      <div class="st-act"><button type="button" class="btn sm" data-sx="pdf">Atsisiųsti PDF (visi trys)</button><button type="button" class="btn sm" data-sx="csvO">Užsakymas (CSV)</button><button type="button" class="btn sm" data-sx="csvC">Pjovimas (CSV)</button><button type="button" class="btn sm" data-sx="csvW">Darbai (CSV)</button><button type="button" class="btn sm" data-sx="eiga" title="3D namas statomas etapais pagal šį grafiką: sluoksniai pjūvyje, savaitės medžiagos, brigada ir kaina iki šiol">Statybos eiga 3D</button></div>`;
+      <div class="st-act"><button type="button" class="btn sm" data-sx="pdf">Atsisiųsti PDF (visi)</button><button type="button" class="btn sm" data-sx="csvO">Užsakymas (CSV)</button><button type="button" class="btn sm" data-sx="csvC">Pjovimas (CSV)</button><button type="button" class="btn sm" data-sx="csvW">Darbai (CSV)</button><button type="button" class="btn sm" data-sx="eiga" title="3D namas statomas etapais pagal šį grafiką: sluoksniai pjūvyje, savaitės medžiagos, brigada ir kaina iki šiol">Statybos eiga 3D</button></div>`;
     if (S.gapsHtml) h += S.gapsHtml(p);
     if (S.stageHtml) h += S.stageHtml(p);
     if (O) {
@@ -316,7 +316,7 @@
     if (a === 'stagePdf') { S.savePdf(el, app, S.stagePdf(p), 'statybos etapai.pdf'); return null; }
     if (a === 'eiga' && S.eiga) return S.eiga.open(app);
     if (a === 'csvW') dl(base + ' – ' + S.tr('darbų žiniaraštis.csv'), workCSV(p), 'text/csv;charset=utf-8');
-    if (a === 'pdf') { el.disabled = true; el.textContent = 'Kuriamas PDF…'; crewPdf(p).then((b) => { if (b) dl(base + ' – ' + S.tr('dokumentai brigadai.pdf'), b, 'application/pdf'); }).catch((e) => console.warn(e)).finally(() => { el.disabled = false; el.textContent = 'Atsisiųsti PDF (visi trys)'; }); }
+    if (a === 'pdf') { el.disabled = true; el.textContent = 'Kuriamas PDF…'; crewPdf(p).then((b) => { if (b) dl(base + ' – ' + S.tr('dokumentai brigadai.pdf'), b, 'application/pdf'); }).catch((e) => console.warn(e)).finally(() => { el.disabled = false; el.textContent = 'Atsisiųsti PDF (visi)'; }); }
     return null;
   } });
 })();

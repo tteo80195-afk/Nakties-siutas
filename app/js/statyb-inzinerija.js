@@ -475,7 +475,7 @@
       ci: (x, y, r, col, f) => out.pl(circ(Q(x, y), r * u, 24), 'thin', { L: 'INZ', col, w: 0.35, f: f || '#ffffff' }),
       tx: (x, y, s, h, o) => { o = Object.assign({ h: h || 2, L: 'INZ', col: C.ink }, o); const q = Q(x, y); if (o.rot) out.tx(q[0] + h * u * 0.36, q[1], s, o); else out.tx(q[0], q[1] - h * u * 0.36, s, o); } };
   }
-  const short = (s, n) => (String(s).length > n ? String(s).slice(0, n - 1) + '…' : String(s));
+  const short = (s, n) => { s = S.tr ? S.tr(String(s)) : String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }; // EN: pirma verčiama, tada trumpinama
   /** Skydo vienlinijinė schema: įvadas → nuotėkio relės → automatai → grandinės (N.Eng.board – tie patys duomenys kaip lange). */
   function schBoard(p) {
     const K = Sch(), d = E.view(p), B = d && E.board(p, d); if (!B) { K.tx(50, 20, 'Elektros grandinių nėra', 4); return { out: K.out, info: {} }; }
