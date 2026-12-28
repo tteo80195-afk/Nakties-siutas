@@ -42,10 +42,10 @@ export function isdestykBranduoli({ grupes, laiptines, laiptuPlotis, h, zmonesAu
   }
   const G = r3(eiles === 1 ? eilG + kor : 2 * eilG + kor);
   const x0 = r3(centras[0] - W / 2), y0 = r3(centras[1] - G / 2);
-  const korid = eiles === 1 ? { x0, x1: x0 + W, y0, y1: y0 + kor } : { x0, x1: x0 + W, y0: y0 + eilG, y1: y0 + eilG + kor };
+  const korid = eiles === 1 ? { x0, x1: x0 + W, y0: y0 + eilG, y1: y0 + G } : { x0, x1: x0 + W, y0: y0 + eilG, y1: y0 + eilG + kor };
   const mod = [];
   const dek = (r, siaure) => { let x = x0; for (const q of r) { const ya = siaure ? korid.y1 : korid.y0 - eilG; mod.push({ ...q, x0: r3(x), x1: r3(x + q.w), y0: r3(ya), y1: r3(ya + eilG), siaure }); x += q.w; } };
-  dek(A, true); if (eiles !== 1) dek(B, false);
+  if (eiles === 1) dek(A, false); else { dek(A, true); dek(B, false); }
   return { x0, y0, x1: r3(x0 + W), y1: r3(y0 + G), w: W, g: G, koridorius: korid, moduliai: mod, eilG, laiptine: lp, eiles, tamburas: tamb };
 }
 

@@ -1,5 +1,5 @@
 // Bendri pagalbininkai modeliui surinkti: elementų grupavimas į kartoti, patalpos su grynu plotu, sienos, durys.
-import { r3, ividu, plotas, plotasZ, remai, valyk, sienosIsPatalpu, sienosDalys, atstumasIkiAtkarpos } from './geom.js';
+import { r3, ividu, pjauk, plotas, plotasZ, remai, valyk, sienosIsPatalpu, sienosDalys, atstumasIkiAtkarpos } from './geom.js';
 
 /** Renka vienodas dalis į vieną elementą su `kartoti` (visas sąrašas, pirmas [0,0,0]). */
 export function rinkejas(pre) {
@@ -25,7 +25,14 @@ const ant = (p, a, b) => atstumasIkiAtkarpos(p[0], p[1], a, b) < 0.02;
 export const antKonturo = (k, a, b) => k.some((p, i) => { const q = k[(i + 1) % k.length]; return ant(a, p, q) && ant(b, p, q); });
 
 /** Grynas patalpos kontūras: ašinis, sumažintas puse sienos storio. */
-export function grynas(k, storis) { const o = ividu(plotasZ(k) < 0 ? [...k].reverse() : k, storis).map((p) => [r3(p[0]), r3(p[1])]); const v = valyk(o); return v.length > 2 && plotas(v) > 0.3 ? v : k; }
+export function grynas(k0, storis) {
+  const k = plotasZ(k0) < 0 ? [...k0].reverse() : k0, n = k.length, iskilas = k.every((p, i) => { const a = k[(i + n - 1) % n], b = k[(i + 1) % n]; return (p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]) > -1e-6; });
+  let v;
+  if (iskilas) {                                                 // pusplokštumėmis – trumpos lanko kraštinės nesusikerta
+    v = k; for (let i = 0; i < n && v.length > 2; i++) { const a = k[i], b = k[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1e-6) continue; const nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l, t = typeof storis === 'function' ? storis(i, a, b) : storis; v = pjauk(v, nx, ny, nx * a[0] + ny * a[1] - t); }
+  } else v = valyk(ividu(k, storis));
+  v = v.map((p) => [r3(p[0]), r3(p[1])]); return v.length > 2 && plotas(v) > 0.3 ? v : k;
+}
 
 /** Pertvarų dalys vienam aukštui: [{a,b,z0,z1,storis}]. */
 export function pertvaruDalys(patalpos, durys, h, praleisk, storis) {

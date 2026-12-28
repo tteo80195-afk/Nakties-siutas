@@ -33,7 +33,7 @@ export function kolona(N, medziaga, aukstu) {
   if (medziaga === 'plienas') {
     const A = (N / (355e3 * 0.72)) * 1e4, p = HEB.find((q) => q[1] >= A);
     if (p) return { profilis: p[0], a: Number(p[0].slice(3)) / 1000 > 0.3 ? 0.4 : 0.3, medz: 'plienas-S355', A: p[1] / 1e4, panaud: r3(A / p[1]) };
-    for (let b = 0.4; b <= 1.6; b += 0.1) { const t = Math.min(0.1, b / 8), a = 4 * (b - t) * t * 1e4; if (a >= A) { const tt = Math.ceil((A / 1e4 / (4 * b)) * 1.12 * 200) / 200; return { profilis: `SHS${Math.round(b * 1000)}x${Math.round(tt * 1000)}`, a: r3(b), medz: 'plienas-S355', A: r3(4 * (b - tt) * tt), panaud: r3(A / 1e4 / (4 * (b - tt) * tt)) }; } }
+    for (let b = 0.4; b <= 1.6; b += 0.1) { const t = Math.min(0.1, b / 8), a = 4 * (b - t) * t * 1e4; if (a >= A) { let tt = Math.ceil((A / 1e4 / (4 * b)) * 200) / 200; while (4 * (b - tt) * tt * 1e4 < A && tt < t) tt = r3(tt + 0.005); return { profilis: `SHS${Math.round(b * 1000)}x${Math.round(tt * 1000)}`, a: r3(b), medz: 'plienas-S355', A: r3(4 * (b - tt) * tt), panaud: r3(A / 1e4 / (4 * (b - tt) * tt)) }; } }
     return { profilis: 'SHS1600x100', a: 1.6, medz: 'plienas-S355', A: 0.6, panaud: r3(A / 6000) };
   }
   const fck = aukstu > 45 ? 60 : aukstu > 18 ? 50 : 35, sig = (fck / 1.5) * 0.975 + 0.025 * 435;      // 2,5 % armatūros
@@ -104,13 +104,15 @@ export const GRUNTAI = { silpnas: { qb: 1800, qs: 45, pav: 'Silpnas (dumblas, pu
 export function poliai(N, bounds, grunt, M = 0) {
   const g = GRUNTAI[grunt] || GRUNTAI.vidutinis; let ger = null;
   const W = bounds.x1 - bounds.x0, G = bounds.y1 - bounds.y0;
-  for (const D of [0.6, 0.75, 0.9, 1.2, 1.5, 1.8]) for (let L = 12; L <= 60; L += 4) {
+  // žemiems – trumpi poliai, aukštiems – ilgi: mažiau polių, sluoksniai gilesni
+  const Dmin = N > 6e5 ? 1.2 : N > 2.5e5 ? 0.9 : 0.6, Lmin = N > 6e5 ? 28 : N > 2.5e5 ? 20 : 12;
+  for (const D of [0.6, 0.75, 0.9, 1.2, 1.5, 1.8]) if (D >= Dmin) for (let L = Lmin; L <= 68; L += 4) {
     const R = ((Math.PI * D * D) / 4 * g.qb + Math.PI * D * L * g.qs) / 1.9;
-    const reikia = Math.ceil((N * 1.08 + (M * 6) / Math.min(W, G) * 0.35) / R), zi = 3 * D;
+    const reikia = Math.ceil((N * 1.08 + (M * 6) / Math.min(W, G) * 0.35) / R), zi = 2.75 * D;
     const nx = Math.floor((W - 2 * D) / zi) + 1, ny = Math.floor((G - 2 * D) / zi) + 1; if (nx < 2 || ny < 2 || nx * ny < reikia) continue;
     const turis = (reikia * Math.PI * D * D * L) / 4 + reikia * 1.5; if (!ger || turis < ger.turis) ger = { D, L, R: Math.round(R), reikia, nx, ny, turis };
   }
-  if (!ger) { const D = 1.8, L = 60, R = ((Math.PI * D * D) / 4 * g.qb + Math.PI * D * L * g.qs) / 1.9, nx = Math.max(2, Math.floor((W - 2 * D) / 5.4) + 1), ny = Math.max(2, Math.floor((G - 2 * D) / 5.4) + 1); ger = { D, L, R: Math.round(R), reikia: Math.ceil((N * 1.08) / R), nx, ny, nepakanka: nx * ny < Math.ceil((N * 1.08) / R) }; }
+  if (!ger) { const D = 1.8, L = 68, R = ((Math.PI * D * D) / 4 * g.qb + Math.PI * D * L * g.qs) / 1.9, nx = Math.max(2, Math.floor((W - 2 * D) / 4.95) + 1), ny = Math.max(2, Math.floor((G - 2 * D) / 4.95) + 1); ger = { D, L, R: Math.round(R), reikia: Math.ceil((N * 1.08) / R), nx, ny, nepakanka: nx * ny < Math.ceil((N * 1.08) / R) }; }
   // tinklelis kuo arčiau reikiamo skaičiaus
   let best = null;
   for (let a = 2; a <= ger.nx; a++) for (let b = 2; b <= ger.ny; b++) if (a * b >= Math.min(ger.reikia, ger.nx * ger.ny)) { const s = a * b * 1000 + Math.abs(a / b - W / G); if (!best || s < best.s) best = { s, a, b }; }

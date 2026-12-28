@@ -51,12 +51,12 @@ export function pjaukStac(k, x0, y0, x1, y1) {
   return o;
 }
 /** Pašalina sutampančius ir vienoje tiesėje esančius taškus. */
-export function valyk(k) {
+export function valyk(k, tol = 1e-4) {
   let o = k.filter((p, i) => { const q = k[(i + 1) % k.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-4; });
   o = o.filter((p, i) => {
     const a = o[(i + o.length - 1) % o.length], b = o[(i + 1) % o.length];
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    return Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / l > 1e-4;
+    return Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / l > tol;
   });
   return o.length > 2 ? o : [];
 }
