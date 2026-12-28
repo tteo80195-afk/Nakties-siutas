@@ -1,25 +1,26 @@
-// „Viduje“ atsidaro didžiausioje įrengtoje antžeminėje patalpoje, o kamera stovi prie jos durų – visiems šablonams
+// „Viduje“ atsidaro didžiausioje įrengtoje antžeminėje patalpoje, o kamera stovi ten, iš kur ji matosi
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pakrauk } from '../src/branduolys/pakrauk.js';
 import { visiTipai } from '../src/tipai/registras.js';
-import { sukurkModeli, aukstoRaktas } from '../src/branduolys/modelis.js';
-import { plotas, dezute, atstumasIkiKrasto } from '../src/branduolys/geom.js';
-import { didziausiaPatalpa, geriausiosDurys, pjuvioVieta } from '../src/branduolys/patalpos.js';
+import { sukurkModeli, aukstoRaktas, kopijosAukste } from '../src/branduolys/modelis.js';
+import { plotas, dezute, viduje } from '../src/branduolys/geom.js';
+import { didziausiaPatalpa, ziurosTaskas, pjuvioVieta } from '../src/branduolys/patalpos.js';
 import { planas } from '../src/vaizdas/planas.js';
 import { plotai } from '../src/branduolys/isvesk.js';
 await pakrauk();
-test('didžiausia patalpa ir durys visuose šablonuose', (t) => {
-  const beDuru = [];
+test('didžiausia patalpa ir žiūrėjimo vieta visuose šablonuose', (t) => {
   for (const tp of visiTipai()) for (const s of tp.sablonai) {
     const m = sukurkModeli(tp.id, s.param || {}), v = `${tp.id}/${s.id}`, z = didziausiaPatalpa(m); assert.ok(z, `${v}: patalpa nerasta`);
     const a = aukstoRaktas(m, z.aukstas), virs = m.zonos.some((q) => !q.lauke && aukstoRaktas(m, q.aukstas)?.nr >= 0 && plotas(q.kontura) > 30);
     if (virs) assert.ok(a.nr >= 0, `${v}: atsidaro po žeme (${z.pav || z.paskirtis})`);
     assert.doesNotMatch(String(z.paskirtis), /^(wc|laiptin|lift|sacht|korid|technin)/, `${v}: ${z.paskirtis}`);
-    const d = geriausiosDurys(m, a, z.kontura); if (d) assert.ok(atstumasIkiKrasto(d, z.kontura) < 0.45); else beDuru.push(`${v}: ${z.pav || z.paskirtis}`);
+const T0 = performance.now(), d = ziurosTaskas(m, a, z), ms = performance.now() - T0; assert.ok(d, `${v}: nerasta, kur atsistoti`); assert.ok(ms < 250, `${v}: ${ms.toFixed(0)} ms`);
+    // stovima patalpoje, ne daikte, o priekyje – bent 3 m laisva
+    assert.ok(viduje(d.is, d.sava ? a.kontura : z.kontura), `${v}: kamera ne patalpoje`); assert.ok(d.laisva >= 3, `${v}: priekyje tik ${d.laisva.toFixed(1)} m`);
+    for (const e of m.elementai) if (e.rusis === 'kolona' && e.pos && e.dydis) for (const [, q] of kopijosAukste(m, e, a)) assert.ok(Math.hypot(e.pos[0] + q[0] - d.is[0], e.pos[1] + q[1] - d.is[1]) > Math.min(e.dydis[0], e.dydis[1]) / 2 + 0.2, `${v}: kamera kolonoje`);
     t.diagnostic(`${v}: ${z.pav || z.paskirtis} ${Math.round(plotas(z.kontura))} m²`);
   }
-  t.diagnostic(`be durų: ${beDuru.join('; ') || 'nėra'}`);
 });
 test('pjūvis pradedamas per pastatą, ne per tarpą tarp bokštų', () => {
   for (const tp of visiTipai()) for (const s of tp.sablonai) for (const asis of ['x', 'y']) {
@@ -55,4 +56,21 @@ test('plane patalpų vardai nelipa vienas ant kito, o didžiausios patalpos vard
       z.forEach((p, i) => z.slice(i + 1).forEach((q) => assert.ok(Math.abs(p.x - q.x) >= (p.w + q.w) / 2 - 0.05 || Math.abs(p.y - q.y) >= (p.h + q.h) / 2 - 0.05, `${tp.id}/${s.id} ${a.id}: „${p.v}“ ant „${q.v}“`)));
     }
   }
+});
+test('virtuvė matosi „Svetainėje su virtuve“', () => {
+  const tp = visiTipai().find((t) => t.id === 'daugiabutis'); let su = 0;
+  for (const s of tp.sablonai) {
+    const m = sukurkModeli('daugiabutis', s.param || {}), z = didziausiaPatalpa(m); if (!/virtuv/i.test(z.pav)) continue; const a = aukstoRaktas(m, z.aukstas), d = ziurosTaskas(m, a, z), t = Math.atan2(d.i[1] - d.is[1], d.i[0] - d.is[0]);
+    const V = m.elementai.filter((e) => /virtuv/.test(e.modelis || '')).flatMap((e) => kopijosAukste(m, e, a).map(([, q]) => [e.pos[0] + q[0], e.pos[1] + q[1]])).filter((q) => viduje(q, z.kontura)); if (!V.length) continue; su++;
+    assert.ok(V.some((q) => Math.abs(Math.atan2(Math.sin(Math.atan2(q[1] - d.is[1], q[0] - d.is[0]) - t), Math.cos(Math.atan2(q[1] - d.is[1], q[0] - d.is[0]) - t))) < 0.6), `${s.id}: virtuvė už kadro`);
+  }
+  assert.ok(su >= 4, `patikrinta butų ${su}`);
+});
+test('pusaukščio plane – tik to lygio daiktai, o sraigtinė rampa telpa visa ir nelipa ant matmenų', () => {
+  const S = visiTipai().find((t) => t.id === 'parkingas').sablonai, D = (id) => sukurkModeli('parkingas', S.find((s) => s.id === id).param);
+  const m = D('pusaukstis'), a = m.aukstai.find((q) => q.nr === 1), k = dezute(a.kontura), t = planas(m, a.id, { ekranas: [900, 700], etiketes: false, matmenys: false, asys: false });
+  const toli = [...t.matchAll(/data-el="([^"]+)" data-k="(\d+)"/g)].filter(([, id, i]) => { const e = m.elementai.find((q) => q.id === id); if (!e || e.rusis === 'rampa') return false; return (e.kelias || e.kontura || [e.pos])[0][1] + (e.kartoti?.[+i]?.[1] || 0) > k.y1 + 4; });
+  assert.ok((t.match(/data-el="/g) || []).length > 60, 'plane nebeliko elementų žymų'); assert.deepEqual(toli.map((q) => q[1]), []);
+  const M = D('miesto'), b = M.aukstai.find((q) => q.nr === 1), r = M.elementai.find((e) => e.rusis === 'rampa' && e.aukstas === b.id), R = dezute(r.kelias), vb = planas(M, b.id, { ekranas: [900, 700] }).match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
+  assert.ok(vb[0] < R.x0 - r.dydis[0] / 2 && vb[0] + vb[2] > R.x1, `rampa nukirsta: ${vb[0]} / ${R.x0}`);
 });

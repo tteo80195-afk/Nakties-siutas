@@ -12,7 +12,7 @@ import { aplinkaPagal } from './registrai.js';
 import { sukurkSklypa } from './sklypas.js';
 import { aukstoRaktas } from '../branduolys/modelis.js';
 import { viduje, centras, plotas, sukimas } from '../branduolys/geom.js';
-import { didziausiaPatalpa, geriausiosDurys } from '../branduolys/patalpos.js';
+import { didziausiaPatalpa, ziurosTaskas } from '../branduolys/patalpos.js';
 
 export const REZIMAI = [
   { id: 'is-lauko', pav: 'Iš lauko' }, { id: 'is-virsaus', pav: 'Iš viršaus' }, { id: 'pjuvis', pav: 'Pjūvis' },
@@ -209,14 +209,20 @@ export class Vaizdas {
     if (d.y > Math.max(d.x, d.z) * 1.4) kr.set(-0.75, 0.2, 1);
     if (kryptis) kr.copy(kryptis); this.kadroD = d.clone();
     if (rez === 'is-virsaus') kr.set(0, 1, 0.0015);
-    if (rez === 'pjuvis') { const s = p.vieta ?? 0.5; if (p.asis === 'x') { t.x = b.min.x + d.x * s; kr.set(1, 0.14, 0.12); } else { t.z = b.min.z + d.z * s; kr.set(0.12, 0.14, 1); } }
+    if (rez === 'pjuvis') { const s = p.vieta ?? 0.5; if (p.asis === 'x') { t.x = b.max.x = b.min.x + d.x * s; kr.set(1, 0.14, 0.12); } else { t.z = b.max.z = b.min.z + d.z * s; kr.set(0.12, 0.14, 1); } } // kadruojama tik likusi pusė
     if (rez === 'aukstas') { const f = aukstoRaktas(a.modelis, p.aukstas); const q = new THREE.Box3(new THREE.Vector3(a.d.x0, f.z, a.d.y0), new THREE.Vector3(a.d.x1, f.z + 1.6, a.d.y1)); const k = f.kontura; q.makeEmpty(); for (const w of k) { q.expandByPoint(new THREE.Vector3(w[0], f.z, w[1])); q.expandByPoint(new THREE.Vector3(w[0], f.z + 1.6, w[1])); } q.applyMatrix4(a.g.matrixWorld); b.copy(q); b.getCenter(t); b.getSize(d); kr.set(0, 1, 0.58); }
     if (rez === 'vidus') { const { taskas, kryptis } = this.vidausTaskas(p); this.anim = null; this.kam.position.copy(taskas); this.ziur = { h: kryptis, v: 0 }; this.v.target.copy(taskas); this.ziurek(); return; }
     kr.normalize();
     // atstumas, kad visi 8 kampai tilptų
     const tg = Math.tan((this.kam.fov * Math.PI) / 360), fw = kr.clone().negate(), rt = new THREE.Vector3().crossVectors(fw, new THREE.Vector3(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, fw); let at = 5;
     for (let i = 0; i < 8; i++) { const q = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(t), z = -q.dot(fw); at = Math.max(at, Math.abs(q.dot(up)) / tg + z, Math.abs(q.dot(rt)) / (tg * this.kam.aspect) + z); }
-    at *= 1.14; if (rez === 'pjuvis') t.y = Math.max(t.y, b.min.y + at * tg * 0.55); // žemam pastatui – mažiau žemės kadre
+    at *= 1.14;
+    if (rez === 'pjuvis') { // pastatas telpa tarp viršaus ir apatinės juostos; žemas – kiek žemiau vidurio
+      const bot = Math.min(0.3, 140 / Math.max(1, this.kur.clientHeight)), virs = 0.07, yn = -1 + 2 * bot, yx = 1 - 2 * virs, V = [];
+      for (let i = 0; i < 8; i++) V.push(new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z));
+      const riba = () => { let n = Infinity, x = -Infinity, pl = 0; for (const w of V) { const q = w.clone().sub(t), z = at + q.dot(fw), y = q.dot(up) / (tg * z); n = Math.min(n, y); x = Math.max(x, y); pl = Math.max(pl, Math.abs(q.dot(rt)) / (tg * this.kam.aspect * z)); } return { n, x, pl }; };
+      for (let i = 0; i < 12; i++) { let r = riba(); at *= Math.max((r.x - r.n) / (yx - yn), r.pl / 0.9); r = riba(); t.addScaledVector(up, (r.n - yn - 0.3 * Math.max(0, yx - yn - (r.x - r.n))) * at * tg); }
+    }
     const pz = t.clone().addScaledVector(kr, at); if (rez !== 'aukstas') pz.y = Math.max(pz.y, 1.7);
     this.v.maxDistance = at * 6;
     if (!ms) { this.anim = null; this.kam.position.copy(pz); this.v.target.copy(t); this.v.update(); } else this.anim = { t: performance.now(), ms, p0: this.kam.position.clone(), p1: pz, t0: this.v.target.clone(), t1: t };
@@ -227,9 +233,9 @@ export class Vaizdas {
     if (z) f = aukstoRaktas(m, z.aukstas) || f;
     const c = p.taskas || (z ? centras(z.kontura) : centras(f.kontura)), k = z?.kontura || f.kontura; let g = null, gi = 0;
     for (const w of k) { const L = Math.hypot(w[0] - c[0], w[1] - c[1]); if (L > gi) { gi = L; g = w; } }
-    // stovima vos įėjus pro duris, žiūrima į patalpos vidurį; be durų – toliausiame kampe
-    const du = !p.taskas && z ? geriausiosDurys(m, f, k) : null; if (du) { const L = Math.hypot(c[0] - du[0], c[1] - du[1]) || 1, q = Math.min(plotas(k) > 150 ? 1.1 : 0.75, L * 0.6), t = [du[0] + ((c[0] - du[0]) / L) * q, du[1] + ((c[1] - du[1]) / L) * q]; if (viduje(t, k)) g = [c[0] + (t[0] - c[0]) / 0.72, c[1] + (t[1] - c[1]) / 0.72]; }
-    const pr = p.taskas ? c : [c[0] + (g[0] - c[0]) * 0.72, c[1] + (g[1] - c[1]) * 0.72], v3 = new THREE.Vector3(pr[0], f.z + 1.62, pr[1]).applyMatrix4(a.g.matrixWorld), cv = new THREE.Vector3(c[0], f.z + 1.62, c[1]).applyMatrix4(a.g.matrixWorld);
+    // stovima prie durų ar sienos ten, iš kur patalpa matosi geriausiai (branduolys/patalpos.js)
+    const kz = !p.taskas && z ? ziurosTaskas(m, f, z) : null; if (kz) { c[0] = kz.i[0]; c[1] = kz.i[1]; }
+    const pr = p.taskas ? c : kz ? kz.is : [c[0] + (g[0] - c[0]) * 0.72, c[1] + (g[1] - c[1]) * 0.72], v3 = new THREE.Vector3(pr[0], f.z + 1.62, pr[1]).applyMatrix4(a.g.matrixWorld), cv = new THREE.Vector3(c[0], f.z + 1.62, c[1]).applyMatrix4(a.g.matrixWorld);
     this.vZ = v3.y; return { taskas: v3, kryptis: p.kryptis ?? Math.atan2(cv.x - v3.x, -(cv.z - v3.z)) };
   }
   ziurek() { const { h, v } = this.ziur; this.kam.lookAt(this.kam.position.x + Math.sin(h) * Math.cos(v), this.kam.position.y + Math.sin(v), this.kam.position.z - Math.cos(h) * Math.cos(v)); }

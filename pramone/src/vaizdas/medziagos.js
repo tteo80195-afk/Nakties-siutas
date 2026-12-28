@@ -29,11 +29,21 @@ export function M(pav) {
   return gatavos.get(k);
 }
 
+// Šviesos dėmė: vienas skritulys, švelniai gęstantis nuo centro (`deme: true`). Vieno sluoksnio užtenka –
+// sudėjus daug persidengiančių, be papildomo apdorojimo (silpnesni įrenginiai) jie perdega iki geltonos dėmės.
+let demesT = null;
+function demesTekstura() {
+  if (demesT) return demesT; const n = 64, d = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = Math.max(0, 1 - Math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2)), v = Math.round(255 * k * k * (3 - 2 * k)); d.set([v, v, v, 255], (y * n + x) * 4); }
+  demesT = new THREE.DataTexture(d, n, n); demesT.magFilter = demesT.minFilter = THREE.LinearFilter; demesT.needsUpdate = true; return demesT;
+}
+
 function sukurk(pav, a) {
   const { spalva = '#cccccc', siurkstumas = 0.8, metalas = 0, skaidrumas = 0, sviecia, mastelis, pav: _p, kaina: _k, stiklas, ...kiti } = a;
   const st = stiklas ?? (skaidrumas > 0 || !!kiti.transparent), sava = kiti.onBeforeCompile, savasRaktas = kiti.customProgramCacheKey;
   delete kiti.onBeforeCompile; delete kiti.customProgramCacheKey;
   if (kiti.triuksmas) { const [k, f] = kiti.triuksmas; kiti.map = triuksmoTekstura(k, f); }
+  if (kiti.deme) kiti.emissiveMap = demesTekstura();
   const m = new THREE.MeshPhysicalMaterial({ color: spalva, roughness: siurkstumas, metalness: metalas });
   for (const [k, v] of Object.entries(kiti)) if (k in m) { if (m[k] && m[k].isColor) m[k].set(v); else m[k] = v; }
   if (st) { m.transparent = true; m.opacity = kiti.opacity ?? 1 - 0.8 * skaidrumas; m.depthWrite = kiti.depthWrite ?? false; m.side = kiti.side ?? THREE.FrontSide; m.transmission = 0; }
