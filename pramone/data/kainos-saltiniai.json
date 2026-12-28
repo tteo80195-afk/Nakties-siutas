@@ -3621,5 +3621,24 @@
   "patikrinta": true,
   "citata": "Statybvietės išlaidų suma – 9% nuo statinio",
   "pastaba": "Statybvietė 9 %, pridėtinės 30 % nuo atlyginimų, pelnas 5 %. Pridėtinės ir pelnas nuo tiesioginių išlaidų su statybviete: 193 819 / 1 788 592 = 10,8 %; 78 525 / 706 681 = 11,1 % (elaba:14509393); 242 665 / 2 028 864 = 12,0 % (elaba:19875669); vidurkis 11,3 %. Tai ne norminis dokumentas."
+ },
+ {
+  "kodas": "stogo-plokste-vata-100",
+  "pav": "Daugiasluoksnės stogo plokštės 100 mm, mineralinė vata, su montavimu",
+  "grupe": "stogas",
+  "kaina": 70.71,
+  "min": null,
+  "max": null,
+  "vnt": "EUR/m2",
+  "pvm": "nenurodyta",
+  "apima": "viskas",
+  "salis": "PT",
+  "metai": 2026,
+  "valiutos_kursas": null,
+  "saltinis": "CYPE Gerador de Preços (Portugalija), atidaryta 2026-12-28",
+  "url": "https://geradordeprecos.info/obra_nova/Coberturas/QU_Componentes_de_coberturas_incl/QUM_De_chapas_de_aco_e_paineis_san/QUM020_Revestimento_de_cobertura_de_painei.html",
+  "patikrinta": true,
+  "citata": "condutibilidade térmica 0,35 W/(m°C), Euroclasse A2-s1",
+  "pastaba": "Akustinė plokštė perforuota vidine skarda. Be laikančios konstrukcijos. Tik tiesioginės sąnaudos (medžiagos, darbas, 2 % papildomų), be rangovo pridėtinių ir pelno; PVM puslapyje neminimas; Portugalijos lygis – Lietuvai derinti."
  }
 ]
