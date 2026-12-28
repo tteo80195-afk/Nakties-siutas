@@ -157,7 +157,7 @@
       const depth = d.garage ? 120 : Math.max(Math.min(leaf, 120) + 10, 100);
       // plati stiklinė siena / platus praėjimas: praėjimui pakanka centrinės dalies (ne visa 4–5 m siena)
       const glazed = d.o.kind !== 'door', wide = !d.garage && (glazed ? d.o.w > 150 : d.o.type === 'opening' && d.o.w > 170), cap = glazed ? 130 : 160, zs0 = wide ? d.s - cap / 2 : d.s0 - 10, zs1 = wide ? d.s + cap / 2 : d.s1 + 10;
-      zones.push({ kind: 'door', gate: !!d.garage, poly: zoneRect(d.e, zs0, zs1, depth), shallow: zoneRect(d.e, zs0, zs1, 35) });
+      zones.push({ kind: 'door', gate: !!d.garage, glazed, poly: zoneRect(d.e, zs0, zs1, depth), shallow: zoneRect(d.e, zs0, zs1, 35) });
       if (wide && glazed) zones.push({ kind: 'win', poly: zoneRect(d.e, d.s0 - 5, d.s1 + 5, 40), v: [d.o.sill || 0, (d.o.sill || 0) + d.o.h] }); // stiklinė siena: baldai ne arčiau kaip 40 cm nuo stiklo
     }
     for (const w of wins) zones.push({ kind: 'win', poly: zoneRect(w.e, w.s0 - 5, w.s1 + 5, 55), v: [w.o.sill || 0, (w.o.sill || 0) + w.o.h] });
@@ -231,7 +231,7 @@
         for (const Z of zones) {
           if (Z.owner && (allow.has(Z.owner) || Z.owner === opts.parent)) continue;
           if (Z.kind === 'door' && Z.gate && opts.gateOk) continue; // automobilis stovi prie garažo vartų
-          if (Z.kind === 'door' || Z.kind === 'stairs') { if (!rug && !(opts.glazedOk && Z.kind === 'door') && overlap(P, opts.doorShallow && Z.shallow ? Z.shallow : Z.poly)) return why(Z.kind); }
+          if (Z.kind === 'door' || Z.kind === 'stairs') { if (!rug && !(opts.glazedOk && Z.kind === 'door') && !(opts.glazedZoneOk && Z.glazed) && overlap(P, opts.doorShallow && Z.shallow ? Z.shallow : Z.poly)) return why(Z.kind); }
           else if (Z.kind === 'win') { if (!rug && !opts.winOk && vOver(v, Z.v) && overlap(P, Z.poly)) return why('win'); }
           else if (!rug && !opts.useOk && v[0] < (r.type === 'tech' || r.type === 'laundry' ? 170 : 100) && overlap(P, Z.poly)) return why('zone'); // sieniniai daiktai aukščiau 1 m ir užuolaidos naudojimo zonų netrukdo (techninėje / skalbykloje – tik virš 1,7 m: skydai ir kolektoriai neužstoja priėjimo)
         }
@@ -239,7 +239,7 @@
         for (const z of own) {
           if (z.must !== false && !insidePoly(z.poly, inner)) return why('own-inside');
           for (const F of [...obst, ...R.placed]) if (!F.rug && !allow.has(F.id) && F.id !== opts.parent && overlap(z.poly, F.poly)) return why('own-item:' + F.cat);
-          for (const Z of zones) if ((Z.kind === 'door' || Z.kind === 'stairs') && z.door !== false && !(opts.doorShallow && Z.kind === 'door') && !(Z.gate && opts.gateOk) && overlap(z.poly, Z.poly, 15)) return why('own-door');
+          for (const Z of zones) if ((Z.kind === 'door' || Z.kind === 'stairs') && z.door !== false && !(opts.glazedZoneOk && Z.glazed) && !(opts.doorShallow && Z.kind === 'door') && !(Z.gate && opts.gateOk) && overlap(z.poly, Z.poly, 15)) return why('own-door');
         }
         return { P, own, v, rug };
       },
@@ -358,11 +358,12 @@
     const fit = (len) => Math.min(len, target) * 0.6 - Math.max(0, len - target) * 0.15;
     const base = (c) => -R.edgeDoors(c.e) * 30 + (opt.preferFar ? R.doorDist([c.o.x, c.o.y]) * 0.02 : 0);
     const distinct = (list, n) => { const out = []; for (const c of list) { if (out.some((q) => q.e === c.e && Math.abs(q.s - c.s) < 25 && q.k === c.k)) continue; out.push(c); if (out.length >= n) break; } return out; };
-    let cands = [];
+    let cands = [], X = {};
+    const gen = () => {
     // tiesi su viršutinėmis spintelėmis (ne prieš langus)
-    for (const c of distinct(R.wallCands('kit-base', { sizes: runSizes, allSizes: true, zones: kz, score: (c) => fit(c.dm.w) - R.edgeWins(c.e) * 40 + base(c) }), 30)) cands.push(Object.assign(c, { len: c.dm.w, legs: [c] }));
+    for (const c of distinct(R.wallCands('kit-base', { sizes: runSizes, allSizes: true, zones: kz, ...X, score: (c) => fit(c.dm.w) - R.edgeWins(c.e) * 40 + base(c) }), 30)) cands.push(Object.assign(c, { len: c.dm.w, legs: [c] }));
     // be viršutinių: kriauklė po langu
-    for (const c of distinct(R.wallCands('kit-base-low', { sizes: ['300', '240', '180'], allSizes: true, zones: kz, score: (c) => (R.winUnder(c.e, c.s + c.dm.w / 2 - 45) ? fit(c.dm.w) + 60 + base(c) : -1e4) }), 12)) if (c.score > -1e4) cands.push(Object.assign(c, { len: c.dm.w, sinkWin: true, legs: [c] }));
+    for (const c of distinct(R.wallCands('kit-base-low', { sizes: ['300', '240', '180'], allSizes: true, zones: kz, ...X, score: (c) => (R.winUnder(c.e, c.s + c.dm.w / 2 - 45) ? fit(c.dm.w) + 60 + base(c) : -1e4) }), 12)) if (c.score > -1e4) cands.push(Object.assign(c, { len: c.dm.w, sinkWin: true, legs: [c] }));
     // kampinės L ir U: kampinė spintelė + tiesios dalys
     if (opt.allowL !== false) {
       for (const c of compCands(R, kz, !!opt.allowU)) {
@@ -373,8 +374,11 @@
     // mažos / siauros virtuvės: trumpesnis (150 / 120 / 90 cm) modulių bėgimas, kad kambarys nelikų be virtuvės
     for (const sz of ['150', '120', '90']) {
       if (cands.length) break;
-      for (const c of distinct(R.wallCands('kit-base', { sizes: [sz], allSizes: true, zones: kz, score: (c) => fit(c.dm.w) - R.edgeWins(c.e) * 40 + base(c) }), 12)) cands.push(Object.assign(c, { len: c.dm.w, legs: [c] }));
+      for (const c of distinct(R.wallCands('kit-base', { sizes: [sz], allSizes: true, zones: kz, ...X, score: (c) => fit(c.dm.w) - R.edgeWins(c.e) * 40 + base(c) }), 12)) cands.push(Object.assign(c, { len: c.dm.w, legs: [c] }));
     }
+    };
+    gen();
+    if (!cands.length) { X = { glazedZoneOk: true }; gen(); } // APDAILA K2: virtuvė su stiklinėmis sienomis – bent mažesnis bėgimas prie stiklo
     if (!cands.length) return R.miss('kit-base', {});
     const commitC = (c) => { if (c.parts) c.parts.forEach((q) => R.commit(q)); else R.commit(c); };
     const removeC = (c) => { for (const q of c.parts || [c]) { R.remove(q.o); if (q.e) q.e.items--; } };
@@ -409,7 +413,11 @@
     if (best.parts) assignFx(R, best);
     const tall = tallFor(best);
     if (tall) out.tall = R.commit(tall);
-    else R.miss('fridge', { optional: true });
+    else {
+      let fr = R.wall('fridge', { zones: frontZone(75), glazedZoneOk: true, score: (c) => -R.edgeDoors(c.e) * 30 + cornerScore(c) * 0.3, optional: true }) || R.wall('fridge', { zones: frontZone(60), glazedZoneOk: true, useOk: true, optional: true }); // šaldytuvas privalomas (kritika K2)
+      if (!fr) { fr = R.wall('fridge', { zones: frontZone(60), winOk: true, glazedZoneOk: true, useOk: true, optional: true }); if (fr) fr.winForced = true; }
+      if (fr) out.tall = fr; else R.miss('fridge', { optional: true });
+    }
     // be viršutinių spintelių – dar orkaitės kolona kitame gale
     if (best.sinkWin && out.tall) {
       const sg = dot(sub([out.tall.x, out.tall.y], [run.x, run.y]), rightOf(run.rot)) > 0 ? -1 : 1;
@@ -657,10 +665,10 @@
     const t = R.type, has = (re) => R.placed.some((F) => re.test(F.cat));
     const REQ = {
       kitchen: [[R.area >= 7, /^(fridge|kit-tall)/, ['fridge', 'kit-tall'], null, [75, 60, 50, 40]], [R.area >= 5, /^kit-(base|corner)/, ['kit-base', 'kit-base-low'], ['150', '120', '90'], [105, 80, 65, 55]]],
-      wc: [[true, /^toilet/, ['toilet'], null, [55, 45, 35]], [R.area >= 1.2, /^sink|^laundry-sink/, ['sink', 'laundry-sink'], ['60', '80'], [60, 45, 35, 25]]],
+      wc: [[true, /^toilet/, ['toilet'], null, [55, 45, 35]], [R.area >= 1.2, /^sink|^laundry-sink/, ['sink', 'laundry-sink', 'sink-small'], ['60', '80'], [60, 45, 35, 25]]], // APDAILA K2: 2 m² WC – paskutinė atsarga mažas praustuvas
       bath: [[R.area >= 3, /^(bathtub|shower)/, ['shower', 'shower-sq', 'bathtub'], ['90', '120', '150'], [65, 50, 40, 30]], [R.area >= 3, /^sink/, ['sink'], ['60', '80'], [60, 45, 35, 25]], [true, /^toilet/, ['toilet'], null, [55, 45, 35]]],
       bedroom: [[R.area >= 8, /^bed/, ['bed160', 'bed90'], ['140', '120', '90', '80'], [60, 45, 30]]],
-      kids: [[R.area >= 6, /^(bed|bunk)/, ['bed90'], ['90', '80'], [60, 45, 30]]],
+      kids: [[R.area >= 2.5, /^(bed|bunk)/, ['bed90'], R.area >= 6 ? ['90', '80'] : ['90', '80', '160'], [60, 45, 30]]],
       living: [[R.area >= 14, /^sofa/, ['sofa3', 'sofa2'], ['2'], [85, 60, 40]]],
       office: [[R.area >= 6, /^desk/, ['desk'], ['120', '140'], [90, 60, 40]]],
     }[t] || [];
@@ -692,6 +700,27 @@
     return c ? R.commit(c) : R.miss('dining6', opt);
   }
 
+  /** Lova, kai įprastos taisyklės jos nerado (APDAILA, kritika K2: 11–16 m² miegamasis su dviem stiklinėmis sienomis ir durimis; 3 m² vaikų kambarys): laipsniškai švelninama –
+      galvūgalis prie stiklo (winOk), praėjimo zona stiklinėje sienoje nebūtina (glazedZoneOk), siaura šoninė zona, galiausiai – laisvai kambario viduryje galvūgaliu į ilgiausią sieną.
+      Tikros durys (ne stiklinės) ir laiptai lieka neliečiami. */
+  function bedFallback(R, variants) {
+    let base = { glazedZoneOk: true, optional: true };
+    const sc = (c) => cornerScore(c) * 0.3 - R.edgeDoors(c.e) * 60 + c.e.L * 0.02;
+    const steps = [
+      (cat, sizes) => R.wall(cat, Object.assign({ sizes, zones: bedZones(true), score: sc }, base)),
+      (cat, sizes) => R.wall(cat, Object.assign({ sizes, zones: bedZones(false), score: sc }, base)),
+      (cat, sizes) => R.wall(cat, Object.assign({ sizes, zones: (o, w, d) => [{ poly: localRect(o, -w / 2, d / 2, w / 2, d / 2 + 50) }], score: sc }, base)),
+      (cat, sizes) => R.wall(cat, Object.assign({ sizes, score: sc, useOk: true }, base)), // be priėjimo zonų (tikros durų zonos lieka)
+      (cat, sizes) => R.center(cat, Object.assign({ sizes, zones: bedZones(false), step: 20, score: (c) => -Math.abs(c.o.x - (R.bb.x0 + R.bb.w / 2)) - Math.abs(c.o.y - (R.bb.y0 + R.bb.h / 2)) }, base)),
+      (cat, sizes) => R.center(cat, Object.assign({ sizes, step: 20, useOk: true, score: (c) => -Math.abs(c.o.x - (R.bb.x0 + R.bb.w / 2)) - Math.abs(c.o.y - (R.bb.y0 + R.bb.h / 2)) }, base)),
+    ];
+    if (R.area < 5) steps.push((cat, sizes) => { const b = R.wall(cat, Object.assign({ sizes, score: sc, useOk: true }, base, { glazedOk: true })); if (b) b.tight = true; return b; }); // ≈ 3 m² kambarys: lova prie sienos, durų zonos nepaisoma (durys atsidaro į kambarį – vaikui miegamasis, ne sandėlis; kitaip kambarys lieka be lovos)
+    for (const wo of [false, true]) { // pirma be galvūgalio prie stiklo, tik tada – su juo (it.winForced: baldas stikliniame lange sąmoningai, žr. tests/interjeras-aruodas.js)
+      base = { glazedZoneOk: true, optional: true, winOk: wo };
+      for (const st of steps) for (const [cat, sizes] of variants) { const b = st(cat, sizes); if (b) { if (wo) b.winForced = true; return b; } }
+    }
+    return null;
+  }
   const PLANS = {
     living(R, ctx, V = {}) {
       if (R.area >= 20) bayNook(R); // erkeris – pirmas (kad virtuvės spintelės neužimtų angos)
@@ -751,7 +780,9 @@
       const keys = V.smallBed ? ['140'] : areaSizes(a, [[15, ['180', '160', '140']], [11, ['160', '140']], [8, ['140']], [0, []]]);
       const bedScore = (c) => centerScore(c) * 0.4 - R.edgeDoors(c.e) * 80 + c.e.L * 0.03 - (R.doorDist([c.o.x, c.o.y]) < 140 ? 100 : 0);
       let bed = keys.length ? R.wall('bed160', { sizes: keys, zones: bedZones(true), score: bedScore, optional: true }) : null;
-      if (!bed) bed = R.wall('bed90', { sizes: ['120', '90'], zones: bedZones(false), score: (c) => cornerScore(c) * 0.3 - R.edgeDoors(c.e) * 60 });
+      if (!bed) bed = R.wall('bed90', { sizes: ['120', '90'], zones: bedZones(false), score: (c) => cornerScore(c) * 0.3 - R.edgeDoors(c.e) * 60, optional: true });
+      if (!bed) bed = bedFallback(R, keys.length ? [['bed160', keys], ['bed90', ['120', '90']]] : [['bed90', ['120', '90']]]);
+      if (!bed) R.miss('bed90', {});
       if (bed) {
         const dm = N.itemDims(bed), sr = rightOf(bed.rot), bk = fwdOf(bed.rot);
         for (const sg of [-1, 1]) {
@@ -762,13 +793,19 @@
       }
       const wd = R.wall('wardrobe', { sizes: areaSizes(a, [[16, ['300', '250', '200', '150', '100']], [11, ['250', '200', '150', '100']], [0, ['200', '150', '100']]]), zones: frontZone(75), score: (c) => cornerScore(c) * 0.5 - R.edgeWins(c.e) * 30 + c.dm.w * 0.2, optional: a < 8 });
       let wd2 = wd; if (!wd2) wd2 = R.wall('wardrobe', { sizes: ['150', '100'], zones: frontZone(55), score: (c) => cornerScore(c) * 0.5 - R.edgeWins(c.e) * 30, optional: true }); // mažame miegamajame – mažesnė laisva zona priešais
+      if (!wd2) wd2 = R.wall('wardrobe', { sizes: ['150', '100'], zones: frontZone(55), glazedZoneOk: true, score: (c) => cornerScore(c) * 0.5 - R.edgeWins(c.e) * 30, optional: true }); // stiklinė siena: spinta šalia, ne prieš praėjimą (K2)
       if (!wd2) wd2 = R.wall('wardrobe', { sizes: ['100'], zones: frontZone(25), useOk: true, score: (c) => cornerScore(c) * 0.5, optional: true }); // ankštas miegamasis: siaura spinta (stumdomos durys) su siauru priėjimu
+      if (!wd2) wd2 = R.wall('wardrobe', { sizes: ['100'], zones: frontZone(45), glazedZoneOk: true, useOk: true, doorShallow: true, score: (c) => cornerScore(c) * 0.5, optional: true });
+      if (!wd2) { wd2 = R.wall('wardrobe', { sizes: ['100'], zones: frontZone(45), glazedZoneOk: true, winOk: true, useOk: true, doorShallow: true, score: (c) => cornerScore(c) * 0.5, optional: true }); if (wd2) wd2.winForced = true; } // stiklinės sienos miegamasis (K2): bent siaura spinta
+      if (wd2) { const mi = R.missing.indexOf('wardrobe'); if (mi >= 0) R.missing.splice(mi, 1); } // atsarginė spinta pastatyta – „netilpo“ nebeberodoma
       if (!wd2 && !R.attic) R.wall('dresser', { zones: frontZone(50), score: (c) => -c.e.items * 30 + cornerScore(c) * 0.2, optional: true }); // bent komoda drabužiams
       if (!wd2 && R.attic && !kneeWardrobe(R)) R.wall('dresser', { zones: frontZone(55), score: (c) => -c.e.items * 30 + cornerScore(c) * 0.2, optional: true }); // pastogėje be spintos – bent komoda drabužiams
       if (a >= 14) R.wall('dresser', { zones: frontZone(60), score: (c) => -c.e.items * 30, optional: true });
     },
     kids(R) {
-      const bed = R.wall('bed90', { sizes: R.area >= 11 ? ['120', '90'] : ['90', '80'], zones: bedZones(false), score: (c) => cornerScore(c) * 0.5 - R.edgeDoors(c.e) * 60 - (R.doorDist([c.o.x, c.o.y]) < 140 ? 80 : 0) });
+      let bed = R.wall('bed90', { sizes: R.area >= 11 ? ['120', '90'] : ['90', '80'], zones: bedZones(false), score: (c) => cornerScore(c) * 0.5 - R.edgeDoors(c.e) * 60 - (R.doorDist([c.o.x, c.o.y]) < 140 ? 80 : 0), optional: true });
+      if (!bed) bed = bedFallback(R, [['bed90', R.area >= 11 ? ['120', '90'] : R.area >= 5 ? ['90', '80'] : ['90', '80', '160']]]); // < 5 m²: 80×160 vaikiška lova
+      if (!bed) R.miss('bed90', {});
       if (bed) {
         const dm = N.itemDims(bed), sr = rightOf(bed.rot), bk = fwdOf(bed.rot);
         for (const sg of [-1, 1]) {

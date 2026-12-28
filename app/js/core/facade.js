@@ -1190,10 +1190,12 @@
   /* ---------- Frontono langelis palėpei, baltos kampų lentos ir apvadai mediniam namui (X, kritikas 31) ----------
      p.exterior.gableWin = 'square' (numatyta dvišlaičiams / barnhouse) | 'round' | 'none'; p.exterior.cornerBoards = false – išjungti (numatyta mediniam fasadui);
      langų apvadai mediniam namui – balti (numatyta), jei p.exterior.winTrim nenustatytas. */
+  /** Šiuolaikinis kubas (plokščias pagrindinis stogas): savaime baltų langų apvadų ir kampinių lentų nededame (kritika galutinė 1630, 37). */
+  function flatMain(p) { const rt = (N.ROOF_TYPES || {})[(p.roof || {}).type]; return !!(rt && rt.flat); }
   function trimOf(p) {
     const ex = p.exterior || {};
     if (ex.winTrim) return ex.winTrim;
-    if (ex.winTrim === undefined && (isWood(ex.facade) || (ex.upper && isWood(ex.upper)))) return { style: 'frame', w: 10, mat: 'fac-paint-white', auto: true };
+    if (ex.winTrim === undefined && !flatMain(p) && (isWood(ex.facade) || (ex.upper && isWood(ex.upper)))) return { style: 'frame', w: 10, mat: 'fac-paint-white', auto: true };
     return null;
   }
   function gableWindows(p) {
@@ -1271,7 +1273,7 @@
   function cornerBoards(p) {
     return cached(p, 'cornerBoards', () => {
       const ex = p.exterior || {}, out = [];
-      if (ex.cornerBoards === false || !(isWood(ex.facade) || (ex.upper && isWood(ex.upper)))) return out;
+      if (ex.cornerBoards === false || (ex.cornerBoards === undefined && flatMain(p)) || !(isWood(ex.facade) || (ex.upper && isWood(ex.upper)))) return out;
       const G = N.G, ee = ((p.settings && p.settings.extWall) || 40) / 2;
       (p.levels || []).forEach((L) => {
         if (L.idx < 0 || !N.levelGeom) return;
