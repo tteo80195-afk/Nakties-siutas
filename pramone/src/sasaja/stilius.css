@@ -28,6 +28,7 @@ h1,h2,h3{font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
 .tipas:hover img{transform:scale(1.025)}
 .tipas b{font-size:18px;font-weight:600;margin:11px 0 2px}.tipas span.ap{color:var(--tek2)}
 .pr h2{font-size:19px;margin:38px 0 12px}
+.sabl,.tipai{align-items:start}
 .sabl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
 .sab{border:0;background:none;padding:0;text-align:left;display:block;width:100%}
 .sab .vz{aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#dfe5e6;display:block}

@@ -3,9 +3,9 @@ import { h, IK, sk, pranesk } from './dom.js';
 import { planas } from '../vaizdas/planas.js';
 import { sukurkModeli, aukstoRaktas } from '../branduolys/modelis.js';
 import * as R from '../branduolys/redagavimas.js';
-import { RUSYS } from './rusys.js';
+import { RUSYS, paskirtiesPav } from './rusys.js';
 
-const PASKIRTYS = ['biurai', 'poilsis', 'koridorius', 'vestibiulis', 'techninė', 'sandėlis', 'tualetas', 'virtuvė', 'susirinkimų', 'persirengimo', 'gyvenamasis', 'miegamasis', 'prekyba', 'kavinė'];
+const PASKIRTYS = ['biurai', 'poilsis', 'koridorius', 'vestibiulis', 'technine', 'sandelis', 'tualetas', 'virtuve', 'susirinkimu', 'persirengimo', 'gyvenamasis', 'miegamasis', 'prekyba', 'kavine'];
 const kop = (o) => JSON.parse(JSON.stringify(o || {}));
 
 export function planoLangas(kur, { gauk, rasyk, pasirinkta }) {
@@ -38,7 +38,7 @@ export function planoLangas(kur, { gauk, rasyk, pasirinkta }) {
     }
     if (pas.rusis === 'zona') {
       const n = h('input', { value: x.pav || '', 'aria-label': 'Patalpos pavadinimas', style: 'width:100%;border:1px solid var(--rib);border-radius:7px;padding:6px 8px', onchange: () => rasyk((v) => R.zonosDuomenys(v, baze(k), k.f, x, { pav: n.value.trim() })) });
-      const pp = [...new Set([x.paskirtis, ...k.modelis.zonos.map((z) => z.paskirtis), ...PASKIRTYS])], s = h('select', { 'aria-label': 'Paskirtis', style: 'width:100%;margin-top:6px;border:1px solid var(--rib);border-radius:7px;padding:6px 8px;background:#fff', onchange: () => rasyk((v) => R.zonosDuomenys(v, baze(k), k.f, x, { paskirtis: s.value })) }, pp.map((p) => h('option', {}, p))); s.value = x.paskirtis;
+      const pp = [...new Set([x.paskirtis, ...k.modelis.zonos.map((z) => z.paskirtis), ...PASKIRTYS])], s = h('select', { 'aria-label': 'Paskirtis', style: 'width:100%;margin-top:6px;border:1px solid var(--rib);border-radius:7px;padding:6px 8px;background:#fff', onchange: () => rasyk((v) => R.zonosDuomenys(v, baze(k), k.f, x, { paskirtis: s.value })) }, pp.map((p) => h('option', { value: p }, paskirtiesPav(p)))); s.value = x.paskirtis;
       kort.replaceChildren(n, s, eil(mg('Padalyti', () => { const b = Date.now().toString(36).slice(-4); let kl; rasyk((v) => { kl = R.padalyk(v, k.modelis, baze(k), k.f, x, b); }); if (kl) pranesk(kl); }), mg('Šalinti', () => { pas = null; rasyk((v) => R.salinkZona(v, baze(k), k.f, x)); }), mg('Gerai', () => { pas = null; piesk(); })));
     } else {
       const su = (fn) => rasyk((v) => { const e = R.atskirk(v, k.modelis, baze(k), k.f, pas.id, pas.k); if (e) { fn(e, v); pas = { rusis: 'el', id: e.id, k: 0 }; } });
