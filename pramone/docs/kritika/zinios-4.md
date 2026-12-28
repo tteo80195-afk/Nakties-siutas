@@ -27,3 +27,62 @@
 | 6 | Elektra: instaliuota 2 339 kW, skaičiuojamoji 2 329 kW – beveik jokio vienalaikiškumo; klausimas specialistui | transformatorius 3 200 kVA | STATYB |
 
 Smulkiau: ekrane kaina suapvalinta iki tūkstančių, CSV – iki centų (sutampa, bet PDF verta parašyti, kad apvalinta).
+
+## Ar 1–3 kritikos punktai ištaisyti (`kurimas` bf89e95, tikrinta 13:46–13:55 UTC)
+
+„iš dalies“ rašau tik ten, kur taip / ne būtų netiesa.
+
+### Kritika 1 (dangoraižis, daugiabutis, hangaras, pirtis)
+
+| Punktas | Ištaisyta | Pastaba | Kam liko |
+|---|---|---|---|
+| Lėktuvų angare liko sunkvežimių dokai | TAIP | dokų nėra, 3 vartai 22 × 10,5 m, 9 orlaiviai | |
+| Santraukoje nėra dokų / vartų skaičiaus | TAIP | | |
+| Liftų prieštara (16 ir 28) | TAIP | dangoraižiuose intervalo įspėjimų nėra; lieka `tyrimu-centras`, `dangaus-tiltai`, `ziedas` | ATEITIS |
+| Kodai `iranga/…` pastabose | TAIP | lietuviški pavadinimai | |
+| 500 aukštų tyliai virsta 80 | TAIP | paaiškinta prie laukelio | |
+| 100 lankytojų: paaiškinimas tik „Patikroje“ | TAIP | dabar prie laukelio | |
+| 80 aukštų viršus už kadro | TAIP | telefone 40 aukštų irgi telpa | |
+| Tuščia baseinų salė | TAIP | numatytas šiltas baseinas, gultas | |
+| Vandens plote tik šaltas baseinėlis | iš dalies | 16 m² = baseinas 4,5 × 3,5; 2 kubilai neįskaičiuoti | PIRTYS |
+| „Svetainė su virtuve“ – virtuvės nesimato | **NE** | virtuvės spintelės modelyje yra, bet iš pradinio kadro matyti tik sofa ir langas | PIRTYS (vidus) / BRANDUOLYS (kameros kryptis) |
+| Daugiabučio planas neįskaitomas | iš dalies | sklypas išblukintas, namas aiškus; butų numerių ir daugumos patalpų užrašų nėra | BRANDUOLYS |
+| Pirties plane du juodi taškai lauke; užrašas ant baseino | **NE** | | PIRTYS / BRANDUOLYS |
+
+Netikrinta iš naujo: sausos saunos krosnis pradiniame kadre, daugiabučio pjūvis.
+
+### Kritika 2 (parkingas, futuristinis)
+
+| Punktas | Ištaisyta | Pastaba | Kam liko |
+|---|---|---|---|
+| Parkingo santraukoje nėra vietų skaičiaus | TAIP | vietos, neįgaliųjų, įkrovimo, m² vienai vietai | |
+| Nėra €/vietai | **NE** | | HANGARAI + BRANDUOLYS |
+| Požeminis: patalpų plotas > bendrą | **NE** | 6 180 > 6 111 m² | HANGARAI |
+| Po žeme „Aukštis −0,80 m“, „Užstatymas 0,0 m²“ | **NE** | | HANGARAI |
+| „Rampų – 4“, kai po žeme 3 | TAIP | | |
+| Rampų reikalavimo sakinys skamba kaip trūkumas | **NE** | | HANGARAI |
+| Plane sraigtas nukirstas, užrašas ant automobilių | **NE** | | BRANDUOLYS |
+| Atriumas 16 a.: viršyta perdanga ir atriumo riba | **NE** | 121 % (buvo 137 %), 63,4 m (riba 26,5 m) | ATEITIS |
+| Keturi „Priimamieji“ | **NE** | | ATEITIS |
+| „Galerija“ 6 809 m² klaidina | **NE** | | ATEITIS |
+
+Netikrinta iš naujo: futuristinio „Aukšto“ vaizdas.
+
+### Kritika 3 A (šablonai)
+
+| Punktas | Ištaisyta | Pastaba | Kam liko |
+|---|---|---|---|
+| 13 šablonų > 100 % arba su kabančiomis atramomis | iš dalies | `kurimas` liko 2: `termos` klijuotos medienos sija 110 %, `viesbucio-spa` 140 %; kabančių nėra (koordinatorius po visų šakų suliejimo skaičiavo 0) | PIRTYS |
+| Kelias iki išėjimo `termos` 57 m, `plaukimo-baseinas` 51 m (riba 15 m) | **NE** | | PIRTYS |
+
+### Kritika 3 B (telefonas 390×844)
+
+| Punktas | Ištaisyta | Pastaba | Kam liko |
+|---|---|---|---|
+| „Viduje“ patalpos pasirinkimas išlenda už ekrano | **NE** | daugiabutyje x 228 + 230, pirtyje 224 + 203 = 427 > 390 | BRANDUOLYS |
+| Rodyklės ir juostos uždengia 3D | **NE** | | BRANDUOLYS |
+| Aukšto „−“ / „+“ siauri (~20 px) „Viduje“ | **NE** | | BRANDUOLYS |
+| Kaina nematoma, skirtukai nukirsti | **NE** | „Dokumentai“ ir „Patikra“ už krašto | BRANDUOLYS |
+| Plano užrašas dengia brėžinį, hangaro planas smulkus | **NE** | | BRANDUOLYS |
+| „Rūsys – rusys“ | **NE** | | BOKSTAI |
+| ⛶ atrodo kaip „visas ekranas“ | **NE** | tas pats ženklas, veiksmas „Rodyti visą pastatą“ | BRANDUOLYS |
