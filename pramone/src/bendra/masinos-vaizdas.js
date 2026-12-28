@@ -8,7 +8,7 @@ const MEDZ = {
   'plokste-balta': { pav: 'Daugiasluoksnė plokštė, balta', spalva: '#e6e8e7', siurkstumas: 0.5, metalas: 0.05 }, 'plokste-sviesiai-pilka': { spalva: '#bcc2c5', siurkstumas: 0.5, metalas: 0.1 }, 'plokste-antracitas': { spalva: '#474d52', siurkstumas: 0.5, metalas: 0.1 }, 'plokste-melyna': { spalva: '#34648f', siurkstumas: 0.5, metalas: 0.05 }, 'plokste-zalia': { spalva: '#4f6853', siurkstumas: 0.55, metalas: 0.05 }, 'plokste-raudona': { spalva: '#8c3f35', siurkstumas: 0.55, metalas: 0.05 },
   'plokste-siule': { spalva: '#63696d', siurkstumas: 0.8 }, 'siule-balta': { spalva: '#c3c7c7', siurkstumas: 0.6 }, 'siule-sviesiai-pilka': { spalva: '#9da4a8', siurkstumas: 0.6 }, 'siule-antracitas': { spalva: '#373c41', siurkstumas: 0.6 }, 'siule-melyna': { spalva: '#284f73', siurkstumas: 0.6 }, 'siule-zalia': { spalva: '#3f5543', siurkstumas: 0.6 }, 'siule-raudona': { spalva: '#6f3129', siurkstumas: 0.6 }, 'vartai-pilka': { spalva: '#8b949a', siurkstumas: 0.45, metalas: 0.15 }, 'durys-pilka': { spalva: '#6d767c', siurkstumas: 0.5 }, 'durys-medis': { spalva: '#c0a07a', siurkstumas: 0.6 },
   'stogo-plokste': { pav: 'Stogo plokštė', spalva: '#a6adb1', siurkstumas: 0.5, metalas: 0.2 }, 'skarda-profiliuota': { spalva: '#9fa8ad', siurkstumas: 0.42, metalas: 0.45 }, 'stogo-danga-pilka': { spalva: '#8a8f92', siurkstumas: 0.95 },
-  polikarbonatas: { pav: 'Polikarbonatas', spalva: '#e4eef0', siurkstumas: 0.35, skaidrumas: 0.55, langai: false }, 'grindys-betonas': { pav: 'Šlifuotas betonas', spalva: '#b4b3ae', siurkstumas: 0.42 },
+  polikarbonatas: { pav: 'Polikarbonatas', spalva: '#e4eef0', siurkstumas: 0.35, skaidrumas: 0.55, langai: false, sviecia: { spalva: '#ffe9c8', stipris: 0.6, diena: 0 } }, 'stiklas-hangaro': { pav: 'Langų stiklas', spalva: '#dbe8ea', siurkstumas: 0.05, skaidrumas: 0.8, sviecia: { spalva: '#ffdca6', stipris: 0.65, diena: 0 } }, 'sviesos-deme': { pav: 'Prožektoriaus šviesa', spalva: '#000000', siurkstumas: 1, transparent: true, opacity: 1, blending: 2, depthWrite: false, specularIntensity: 0, langai: false, sviecia: { spalva: '#ffc98a', stipris: 0.027, diena: 0 } }, 'grindys-betonas': { pav: 'Šlifuotas betonas', spalva: '#b4b3ae', siurkstumas: 0.42 },
   kartonas: { spalva: '#b98f62', siurkstumas: 0.95 }, 'kartonas-sviesus': { spalva: '#d3b48a', siurkstumas: 0.95 }, plevele: { spalva: '#dfe5e6', siurkstumas: 0.3 }, 'medis-palete': { spalva: '#b0905f', siurkstumas: 0.95 }, siaudai: { spalva: '#cdb06a', siurkstumas: 1 }, gruntas: { spalva: '#8c7a62', siurkstumas: 1 }, 'guma-juoda': { spalva: '#1e2123', siurkstumas: 0.95 },
   'irenginys-baltas': { spalva: '#e3e5e4', siurkstumas: 0.4 }, 'irenginys-tamsus': { spalva: '#3d444a', siurkstumas: 0.5 }, 'baldas-balta': { spalva: '#eceae5', siurkstumas: 0.6 }, 'baldas-pilkas': { spalva: '#8d9599', siurkstumas: 0.6 }, 'baldas-medis': { spalva: '#c6a478', siurkstumas: 0.6 }, 'baldas-tamsus': { spalva: '#34393d', siurkstumas: 0.7 }, keramika: { spalva: '#f3f4f2', siurkstumas: 0.15 },
   'sporto-danga': { spalva: '#b98a5a', siurkstumas: 0.4 }, 'sviestuvas-led': { spalva: '#fdfbf3', siurkstumas: 0.4, sviecia: { spalva: '#fff1d6', stipris: 3, diena: 0.9 } },
@@ -65,6 +65,18 @@ function automobilis(el, M, r) {
   for (const x of [xa, xb]) for (const z of [-1, 1]) { F.c(rr + 0.055, 0.06, x, rr + 0.01, z * (w - 0.024), 'guma-juoda', 'z', 20); ratas(F, x, z * (w - 0.09), rr, 0.2); }
   for (const z of [-1, 1]) { F.d(0.12, 0.1, 0.34, S(0.022), bel * 0.62, z * w * 0.58, 'auto-zibintas', 0, z * 0.28); F.d(0.1, 0.12, 0.3, S(0.985), bel * 0.72, z * w * 0.62, 'auto-galinis', 0, -z * 0.2); }
   F.d(0.06, 0.14, w * 1.05, S(0.008), kl + 0.12, 0, 'guma-juoda'); F.d(0.03, 0.11, 0.5, S(1) - 0.01, bel * 0.52, 0, 'dazai-kelio'); F.d(L * 0.86, 0.1, W * 0.8, 0, kl - 0.05, 0, 'guma-juoda');
+  return F.g;
+}
+/** Tas pats automobilis ~3 kartus mažiau trikampių – dideliems parkingams (> 400 vietų). */
+function lengvas(el, M, r) {
+  const F = new Forma(M), [L, W, H] = el.dydis, w = W / 2, m = el.medz || 'auto-pilka', suv = r === 'suv', bus = r === 'busas', maz = r === 'mazas', kl = suv ? 0.24 : 0.17, bel = bus ? H * 0.52 : suv ? H * 0.6 : H * 0.62, f = L / 2, S = (t) => f - L * t, N = 12;
+  const kap = bus ? 0.12 : maz ? 0.2 : 0.27, gal = bus ? 0.985 : maz || suv ? 0.96 : 0.8;
+  F.l([[0, 0.76, kl + 0.1, bel * 0.7], [0.05, 0.94, kl, bel * 0.84], [kap + 0.03, 1, kl, bel * 0.985], [0.8, 1, kl, bel * 1.02], [1, 0.82, kl + 0.12, bel * 0.9]].map(([t, k, a, b]) => sup(S(t), w * k, a, b, 5, N)), m);
+  F.l([[kap, 0.86, bel + 0.02], [kap + (bus ? 0.12 : 0.15), 0.84, H - 0.045], [gal - (maz || suv || bus ? 0.06 : 0.16), 0.84, H - 0.04], [gal, 0.84, bel + 0.03]].map(([t, k, b]) => sup(S(t), w * k, bel - 0.1, b, 5, N, 0.16)), 'auto-stiklas');
+  const a = kap + 0.15, b = gal - 0.075; if (b > a + 0.1) F.d(L * (b - a), 0.05, w * 1.36, S((a + b) / 2), H - 0.045, 0, m);
+  const rr = suv ? 0.37 : bus ? 0.35 : 0.33, pusk = (R, x, y, z, s, k, n) => F.pr(new THREE.CircleGeometry(R, n).rotateY(s > 0 ? 0 : Math.PI), k, x, y, z);
+  for (const x of [S(bus ? 0.17 : 0.185), S(0.79)]) for (const z of [-1, 1]) { pusk(rr + 0.05, x, rr + 0.01, z * (w + 0.006), z, 'guma-juoda', 12); pusk(rr * 0.62, x, rr, z * (w + 0.014), z, 'ratlankis', 10); F.d(rr * 1.5, 0.3, 0.2, x, 0, z * (w - 0.12), 'guma-juoda'); }
+  for (const z of [-1, 1]) { F.d(0.1, 0.1, 0.34, S(0.03), bel * 0.6, z * w * 0.58, 'auto-zibintas', 0, z * 0.28); F.d(0.1, 0.12, 0.3, S(0.985), bel * 0.7, z * w * 0.6, 'auto-galinis', 0, -z * 0.2); }
   return F.g;
 }
 function vilkikas(el, M) {
@@ -145,6 +157,7 @@ function lektuvas(el, M, rusis) {
 let reg = null;
 export function registruokMasinas(B) {
   registruokMedziagas(B); if (reg === B) return; reg = B; const R = B.registruokModeli, d = (k, fn) => R(k, (el, M) => fn({ ...el, dydis: el.dydis || MASINOS[k].d }, M));
+  for (const [k, r] of [['automobilis', ''], ['automobilis-suv', 'suv'], ['automobilis-mazas', 'mazas'], ['automobilis-busas', 'busas']]) R(k + '-l', (el, M) => lengvas({ ...el, dydis: el.dydis || MASINOS[k].d }, M, r));
   d('automobilis', (e, M) => automobilis(e, M, '')); d('automobilis-suv', (e, M) => automobilis(e, M, 'suv')); d('automobilis-mazas', (e, M) => automobilis(e, M, 'mazas')); d('automobilis-busas', (e, M) => automobilis(e, M, 'busas'));
   d('vilkikas', vilkikas); d('sunkvezimis', sunkvezimis); d('krautuvas', krautuvas); d('traktorius', traktorius);
   for (const k of ['a320', 'atr72', 'verslo', 'c172']) d('lektuvas-' + k, (e, M) => lektuvas(e, M, k));

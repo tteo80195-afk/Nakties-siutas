@@ -1,16 +1,17 @@
 // Vidinės kolonos sienų linijose: kad plokštės tarpatramis neviršytų ribos. Kolona paslepiama pertvaroje, niekada ne ties durimis.
 import { apv } from '../../vidus/geom.js';
-import { isorine } from './sienos.js';
+import { dalys, isorine } from './sienos.js';
 
 const ikiAtk = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t); };
 const laisva = (s, t, r) => t > r && t < s.L - r + 1e-6 && !s.angos.some((o) => Math.abs(o.t - t) < o.w / 2 + r);
+const vt = (s, t) => [s.p0[0] + s.u[0] * t, s.p0[1] + s.u[1] * t], laikancios = (s) => dalys(s).filter(([a, b]) => b - a >= 0.46).map(([a, b]) => ({ p0: vt(s, a), p1: vt(s, b), s, L: b - a, vid: (a + b) / 2 }));
 /** → [{ x, y, k, aukstai:[nr…], n }] : k – kampas palei sieną, n – laikomų plokščių skaičius */
 export function kolonuVietos(pl, at, tankis = 3.5) {
   const isv = []; isv.liko = {};
   for (const t of pl.turiai) {
     if (!t.st || t.sale || t.paviljonas || t.id === 'namas' || t.kupolai) continue;
     const auk = Array.from({ length: t.aukstu || 1 }, (_, i) => i), savo = at.filter((s) => s.a.turis === t.id || s.b?.turis === t.id);
-    const vid = auk.map((a) => savo.filter((s) => s.a.aukstas === a && !isorine(s) && s.t < 0.2 && s.b && !s.b.lauke)), sien = savo.filter((s) => s.a.aukstas === 0 && s.t >= 0.2 && s.L > 0.5);
+    const vid = auk.map((a) => savo.filter((s) => s.a.aukstas === a && !isorine(s) && s.t < 0.2 && s.b && !s.b.lauke)), sien = savo.filter((s) => s.a.aukstas === 0 && s.t >= 0.2).flatMap((s) => laikancios(s));
     if (at.some((s) => s.a.aukstas === -1) && t.id === 'priekis') vid.push(at.filter((s) => s.a.aukstas === -1 && !isorine(s)));
     const kand = [];
     for (const s of vid[0]) for (let q = 0.2; q <= s.L - 0.2; q += 0.5) {
@@ -51,4 +52,35 @@ export function fasadoKolonos(at) {
       const c = { x: apv(x2 - w.n[0] * 0.2), y: apv(y2 - w.n[1] * 0.2), k: apv(w.k, 2), turis: w.a.turis, aukstai: [0], n: 1, fasado: true }; if (!isv.some((v) => Math.hypot(v.x - c.x, v.y - c.y) < 1)) isv.push(c); } }
   }
   return isv;
+}
+/** Mūro ar plonos medinės sienos tarpulangis, kuriam tenka per didelė apkrova, sustiprinamas kolona iš vidaus. R – ribinė apkrova kN/m, q – aukšto apkrova kN/m² (prielaida) */
+export function piliastrai(pl, at, kol, R, q = 13) {
+  const isv = [];
+  for (const t of pl.turiai) {
+    if (!t.st || t.kupolai) continue; const [x0, y0, x1, y1] = t.st, n = t.aukstu || 1, W = at.filter((s) => (s.a.turis === t.id || s.b?.turis === t.id) && s.a.aukstas === 0 && s.t >= 0.2).flatMap(laikancios), st = Math.max(0.4, Math.sqrt(((x1 - x0) * (y1 - y0)) / 900));
+    for (let k = 0; k < 6; k++) {
+      const K = [...kol, ...isv], A = new Map(); for (let x = x0 + st / 2; x < x1; x += st) for (let y = y0 + st / 2; y < y1; y += st) { let b = null, bd = 1e9; for (const w of W) { const d = ikiAtk(x, y, w.p0, w.p1); if (d < bd) { bd = d; b = w; } } for (const c of K) if (Math.hypot(x - c.x, y - c.y) < bd) { b = null; break; } if (b) A.set(b, (A.get(b) || 0) + st * st); }
+      const blogos = [...A].filter(([w, a]) => ((a * q * n) / w.L + 18 * n) > R * 0.85 && !isv.some((c) => c.w === w)); if (!blogos.length) break;
+      for (const [w] of blogos) { const s = w.s, [x, y] = vt(s, w.vid), v = isorine(s) || s.a.turis === t.id ? 1 : -1; isv.push({ x: apv(x - s.n[0] * v * (isorine(s) ? 0.16 : s.t / 2 + 0.14)), y: apv(y - s.n[1] * v * (isorine(s) ? 0.16 : s.t / 2 + 0.14)), k: apv(s.k, 2), turis: t.id, aukstai: [0], n: 1, fasado: true, w }); }
+    }
+  }
+  return isv.map(({ w, ...c }) => c);
+}
+/** Virš plačių angų ir stiklinių pirčių priekių siena remiama kolonomis: tarp atramų – ne daugiau kaip 2 × tolis */
+export function anguKolonos(at, kol, tolis = 2.4) {
+  const zem = at.filter((s) => s.a.aukstas === 0 && s.t >= 0.2), W = zem.flatMap(laikancios), isv = [];
+  for (const s of zem) { if (isorine(s) || !s.b || s.L < 0.8) continue; const n = Math.ceil(s.L / 0.5);
+    for (let i = 0; i <= n; i++) { const t = Math.max(0.15, Math.min(s.L - 0.15, (s.L * i) / n)), [x, y] = vt(s, t); if ([...kol, ...isv].some((c) => Math.hypot(c.x - x, c.y - y) < tolis) || W.some((w) => ikiAtk(x, y, w.p0, w.p1) < tolis)) continue;
+      // ne duryse ir ne už stiklo: artimiausia sienos dalis arba atviros angos vieta
+      const V = []; for (let q = 0.15; q <= s.L - 0.15 + 1e-6; q += 0.1) if (!s.angos.some((o) => o.rusis !== 'anga' && Math.abs(o.t - q) < o.w / 2 + 0.08)) V.push(q); if (!V.length) continue; const q = V.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a)), [x2, y2] = vt(s, q);
+      if (Math.hypot(x2 - x, y2 - y) > 2.2 || isv.some((c) => Math.hypot(c.x - x2, c.y - y2) < 0.6)) continue; isv.push({ x: apv(x2), y: apv(y2), k: apv(s.k, 2), turis: s.a.turis, aukstai: [0], n: 1, fasado: true }); }
+  }
+  return isv;
+}
+/** Kolonoms tenkantis plotas (artimiausios atramos taisyklė) – pėdoms parinkti: c.A, m² */
+export function kolonuPlotai(pl, at, kol) {
+  const W = at.filter((s) => s.a.aukstas === 0 && s.t >= 0.2).flatMap(laikancios); for (const c of kol) c.A = 0;
+  for (const t of pl.turiai) { if (!t.st) continue; const [x0, y0, x1, y1] = t.st, st = Math.max(0.4, Math.sqrt(((x1 - x0) * (y1 - y0)) / 1200)), arti = kol.filter((c) => c.x > x0 - 1 && c.x < x1 + 1 && c.y > y0 - 1 && c.y < y1 + 1), ws = W.filter((w) => w.s.a.turis === t.id || w.s.b?.turis === t.id); if (!arti.length) continue;
+    for (let x = x0 + st / 2; x < x1; x += st) for (let y = y0 + st / 2; y < y1; y += st) { let b = null, bd = 1e9; for (const c of arti) { const d = Math.hypot(x - c.x, y - c.y); if (d < bd) { bd = d; b = c; } } if (b && bd < 5 && !ws.some((w) => ikiAtk(x, y, w.p0, w.p1) < bd)) b.A += st * st * (t.aukstu || 1); } }
+  return kol;
 }

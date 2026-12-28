@@ -83,7 +83,7 @@ export function sekcija(R, rem, id, u0, wa, wb, na, nb, o) {
   R.siena(rem, [u0, 0], [u0, D]); R.siena(rem, [u1, KIEMO], [u1, D]); R.siena(rem, [u2, KIEMO], [u2, D]); R.siena(rem, [u2 + wb, 0], [u2 + wb, D]);
 }
 function wcMazas(R, rem, id, u, v) { void R; void rem; void id; void u; void v; }
-function vitrina(R, rem, a, b, v, zona, vid) { const c = (a + b) / 2, L = (b - a) / 2 - vid - 0.9; if (L > 0.9) for (const [x0, x1] of [[a + 0.55, c - vid - 0.35], [c + vid + 0.35, b - 0.55]]) { const n = Math.max(1, Math.ceil((x1 - x0 + 0.45) / 3.1)), w = (x1 - x0 - 0.45 * (n - 1)) / n; for (let i = 0; i < n; i++) { const a0 = x0 + i * (w + 0.45); R.langas(rem, [a0, v], [a0 + w, v], { w: r3(w), h: 2.5, sill: 0.3, zona, vitrina: true }); } } }
+function vitrina(R, rem, a, b, v, zona, vid) { const c = (a + b) / 2, L = (b - a) / 2 - vid - 0.9; if (L > 0.9) for (const [x0, x1] of [[a + 0.55, c - vid - 0.6], [c + vid + 0.6, b - 0.55]]) { const n = Math.max(1, Math.ceil((x1 - x0 + 0.5) / 3.1)), w = (x1 - x0 - 0.5 * (n - 1)) / n; for (let i = 0; i < n; i++) { const a0 = x0 + i * (w + 0.5); R.langas(rem, [a0, v], [a0 + w, v], { w: r3(w), h: 2.5, sill: 0.3, zona, vitrina: true }); } } }
 function parduotuve(R, rem, id, u0, u1, D, hol) {
   R.zona(rem, id, 'prekyba', 'Parduotuvė arba kavinė', R.S(u0, 0, u1, D)); const c = (u0 + u1) / 2; void hol;
   R.duris(rem, [c - 0.9, D], [c + 0.9, D], id, 'LAUKAS', 2.4, { lauko: true }); vitrina(R, rem, u0, u1, D, id, 0.9); R.langas(rem, [c - 0.9, 0], [c + 0.9, 0], { w: 1.8, h: 1.2, sill: 1.4, zona: id });

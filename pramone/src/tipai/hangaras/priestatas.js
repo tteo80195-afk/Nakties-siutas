@@ -80,7 +80,7 @@ export function priestatas(C) {
   const sky1 = [...L1, [du - 1.6, 0.02, du + 1.6, 2.75]];
   siena(T(cu, G - t / 2, g - 0.02), PL, w.kampas, sky1, '1'); siena(T(u0 + t / 2, (G - t) / 2, g - 0.02), G - t, w.kampas + 90, L2, '2'); siena(T(u1 - t / 2, (G - t) / 2, g - 0.02), G - t, w.kampas - 90, L2, '3');
   const lg = (q, o, kam) => ({ d: [apv(q[2] - q[0], 2), 0.1, apv(q[3] - q[1], 2)], o, kam });
-  const deti = (sar, kam, poz) => { const gr = {}; for (const q of sar) { const e = lg(q); (gr[e.d.join()] ||= { d: e.d, t: [] }).t.push(poz((q[0] + q[2]) / 2, g + q[1])); } for (const e of Object.values(gr)) S.deze('langas', 'iranga', e.t[0], e.d, { kampas: kam, kartoti: kartok(e.t), modelis: 'biuro-langas', medz: 'stiklas-skaidrus', prie: 'priestatas-siena-1', meta: { pav: 'Langas' } }); };
+  const deti = (sar, kam, poz) => { const gr = {}; for (const q of sar) { const e = lg(q); (gr[e.d.join()] ||= { d: e.d, t: [] }).t.push(poz((q[0] + q[2]) / 2, g + q[1])); } for (const e of Object.values(gr)) S.deze('langas', 'iranga', e.t[0], e.d, { kampas: kam, kartoti: kartok(e.t), modelis: 'biuro-langas', medz: 'stiklas-hangaro', prie: 'priestatas-siena-1', meta: { pav: 'Langas' } }); };
   deti(L1, w.kampas, (c, z) => T(cu + c, G - t / 2, z)); deti(L2, w.kampas + 90, (c, z) => T(u0 + t / 2, (G - t) / 2 + c, z)); deti(L2, w.kampas - 90, (c, z) => T(u1 - t / 2, (G - t) / 2 - c, z));
   // įėjimas: stiklinės durys, stogelis, laiptai ir pandusas
   S.deze('durys', 'iranga', T(C.iejimas, G - t / 2, g), [3.2, 0.14, 2.73], { kampas: w.kampas, modelis: 'stiklines-durys', medz: 'stiklas-skaidrus', prie: 'priestatas-siena-1', meta: { pav: 'Pagrindinis įėjimas', evakuacine: true } });

@@ -53,3 +53,15 @@ test('pakeistas parametras keičia modelį; blogos reikšmės pataisomos su paai
   const a = t.sukurk({ aukstai: 5 }), b = t.sukurk({ aukstai: 7 }); assert.ok(b.butai.length > a.butai.length && plotas(a.aukstai[1].kontura) > 100);
   const c = t.sukurk({ planas: 'galerinis', aukstai: 99, liftas: false }); assert.equal(c.param.aukstai, 6); assert.equal(c.param.liftas, true); assert.ok(c.pataisyta.every((q) => q.kodel));
 });
+
+test('pirmo aukšto parduotuvės ir kavinės: kiekvienoje yra baldų, jie nelenda į kolonas', () => {
+  const viduje = (k, x, y) => k.reduce((c, a, i) => { const b = k[(i + 1) % k.length]; return (a[1] > y) !== (b[1] > y) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0] ? !c : c; }, false);
+  let salonu = 0;
+  for (const s of t.sablonai) {
+    const m = t.sukurk(s.param), vis = (f) => m.elementai.filter(f).flatMap((e) => (e.kartoti || [[0, 0, 0, 0]]).map((p) => ({ x: e.pos[0] + p[0], y: e.pos[1] + p[1], z: e.pos[2] + p[2], d: e.dydis, k: ((e.kampas || 0) + (p[3] || 0)) % 180 })));
+    const baldai = vis((e) => ['kavines-baras', 'kavines-stalas', 'prekiu-lentyna', 'kasa'].includes(e.modelis)), kol = vis((e) => e.rusis === 'kolona');
+    for (const z of m.zonos.filter((q) => q.paskirtis === 'prekyba' && q.aukstas === 'a1')) { salonu++; assert.ok(baldai.some((b) => viduje(z.kontura, b.x, b.y)), `${s.id} ${z.id}: tuščia patalpa`); }
+    for (const b of baldai) { const w = b.k === 90 ? b.d[1] : b.d[0], g = b.k === 90 ? b.d[0] : b.d[1]; assert.ok(!kol.some((c) => Math.abs(c.z - b.z) < 0.5 && Math.abs(c.x - b.x) < (w + c.d[0]) / 2 && Math.abs(c.y - b.y) < (g + c.d[1]) / 2), `${s.id}: baldas kolonoje ${JSON.stringify(b)}`); }
+  }
+  assert.ok(salonu > 20, `salonų ${salonu}`);
+});

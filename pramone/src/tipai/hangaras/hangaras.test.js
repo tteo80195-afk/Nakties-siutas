@@ -32,3 +32,11 @@ test('300 atsitiktinių derinių be klaidų', () => { let t = 0; for (let i = 0;
 test('blogi įėjimai nemeta klaidos', () => { for (const p of [undefined, {}, { tarpatramis: NaN, ilgis: 'abc' }, { tarpatramis: 1e9, navos: -5, kranas: 20, vartai: 'x' }]) patikrink(p, 'blogas'); });
 test('patikra pastebi užtvertą salę', () => { const m = T.sukurk(T.sablonai[0].param), V = m.isvestis.vidus; assert.ok(evakuacija(m).uzdaryta < 1.5); m.isvestis.kliutys = [{ x0: V.x0, x1: V.x1, y0: -8, y1: -6 }, { x0: V.x0, x1: V.x1, y0: 6, y1: 8 }]; m.isvestis.isejimai = m.isvestis.isejimai.filter((e) => Math.abs(e.t[1]) > 10); assert.ok(evakuacija(m).uzdaryta > 100); assert.ok(T.tikrink(m).some((r) => r.kodas === 'H-UZDARYTA' && r.lygis === 'klaida')); });
 void viduje;
+
+test('paskirties keitimas: angare nelieka krovimo dokų, atsiranda lėktuvų vartai', () => {
+  for (const s of T.sablonai) for (const pask of ['angaras', 'servisas', 'sportas', 'ukis']) {
+    const m = T.sukurk({ ...s.param, paskirtis: pask }); assert.equal(m.param.dokai, 0, `${s.id} → ${pask}`);
+    if (pask === 'angaras') { assert.equal(m.param.vartai, 'lektuvu', s.id); assert.ok(m.param.vartuPlotis >= 10, `${s.id}: vartai ${m.param.vartuPlotis} m`); }
+    assert.equal(T.tikrink(m).filter((q) => q.lygis === 'klaida').length, 0, `${s.id} → ${pask}`);
+  }
+});

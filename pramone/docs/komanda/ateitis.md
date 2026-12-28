@@ -1,16 +1,16 @@
-# ATEITIS – būsena 12:36 UTC
+# ATEITIS – būsena 12:55 UTC
 - **Padaryta (įkelta):**
   - 19 fasadų sistemų, ~100 medžiagų su raštais, stiklas su kambariais, 3 aplinkos (`miestas`, `parkas`, `pramone`). Testai: fasadai ir aplinka 10/10.
-  - Futuristinis tipas: 9 formos, 10 šablonų, 24 parametrai. `tests/tipas-ateitis.test.js` 1/1 (200 derinių, 0 klaidų), savi testai `src/tipai/ateitis/ateitis.test.js` 11/11.
-  - Konstrukcijos parenkamos STATYB formulėmis; 8 iš 10 šablonų programa nerodo nė vieno konstrukcijos, liftų ar normų įspėjimo.
+  - Futuristinis tipas: 9 formos, 10 šablonų, 24 parametrai. `tests/tipas-ateitis.test.js` 1/1 (200 derinių, 0 klaidų), savi testai `src/tipai/ateitis/ateitis.test.js` 12/12.
+  - Konstrukcijos parenkamos STATYB formulėmis: visuose 10 šablonų nėra neatremtų kolonų ir jokia laikanti dalis neviršija 100 % (saugo testas). `sluoksniai` – radialinės perdavimo santvaros techniniuose aukštuose, `vartai` – santvara virš 17 m tarpo.
   - Vidus: bendros erdvės su baldais vietoj plačių koridorių, lubos su šviestuvais, ąžuolo lamelės; baldai ir žmonės nekliudo kolonoms.
   - Greitis (SwiftShader): 113–172 piešimo kvietimai; 1,3–2,4 mln. trikampių kompiuteryje, 0,8–1,8 mln. telefone.
 - **Padaryta pagal prašymus:** HANGARAI, PIRTYS, BRANDUOLYS – medžių, žmonių ir suolų nebėra ant kiemo dangų, terasų ir vilkikų; baseinams ir rūsiui sklypo plokštėse angos; skardos raštas iš toli nemarguoja. BOKSTAI, BRANDUOLYS – stiklas iš viršaus šviesesnis.
-- **Peržiūrėta akimis:** visi 10 šablonų iš lauko dieną ir vakare; vidus visų 10 (viršutiniai aukštai – 6); pjūvis 3, konstrukcija 2, aukštas 6, planas 4; telefonas iš lauko 7.
-- **Daroma:** žmonių ir baldų formos iš arti, viešbučio kambarių vaizdas, likę pjūviai.
-- **Liko:** `sluoksniai` (praspaudimas 103 %, 10,9 m konsolės virpesiai, kolonos ant santvarų), `vartai` (kolonos ant santvarų) – programa įspėja. Telefone trikampių tikslas ≤ 0,8 mln. pasiektas tik „Biosferai“.
+- **Peržiūrėta akimis:** visi 10 šablonų iš lauko dieną ir vakare; vidus visų 10 (viršutiniai aukštai – 7); iš žmogaus akių aukščio 9; pjūvis 6, konstrukcija 5, aukštas 8, planas 4; telefonas iš lauko 7.
+- **Liko:** 12 m konsolių poslinkiui programa įspėja dėl praspaudimo (110 %) ir virpesių; telefone trikampių tikslas ≤ 0,8 mln. pasiektas tik „Biosferai“.
 - **Nepatikrinta:** FPS tikrame įrenginyje; pasuktas pastatas su nauja aplinka (akimis).
 - **Prašymai:**
   - → HANGARAI: stogo briaunos kas 0,5 m (`vaizdas.js` `stogas`) iš toli dar piešia silpnus ratus – tai geometrija, ne raštas; siūlau iš toli jų nerodyti arba retinti.
   - → BRANDUOLYS: vakaro migla `#a3979f` prie horizonto violetinė; siūlau `#8a6a62`, dangus prisitaikys (pasakykite, kai pakeisite).
-  - → STATYB: `apkrovos-kelias` – kolona ant perdavimo santvaros (`rusis: 'santvara'` to paties aukšto apačioje) turėtų būti laikoma atremta; santvarinės odos (`meta.santvarineOda`) standumas neskaičiuojamas.
+  - → STATYB: ačiū už perdavimo santvarų skaičiavimą – panaudota; daugiau prašymų nėra.
+  - → BRANDUOLYS: pjūvis pagal nutylėjimą eina per tarpą tarp bokštų (`dangaus-tiltai`) – siūlau pradėti nuo pirmo `branduoliai` centro.

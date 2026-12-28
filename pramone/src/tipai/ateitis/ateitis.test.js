@@ -15,10 +15,12 @@ test('šablonai: bent 8 ir iš tikrųjų skirtingi – forma, oda arba aukštis'
   assert.ok(M.length >= 8); const r = M.map(([, m]) => [m.param.forma, m.param.planas, m.param.oda, m.param.santvara, Math.round(m.aukstai.length / 6), Math.round(m.param.ilgis / 20)].join()); assert.equal(new Set(r).size, M.length);
   assert.ok(new Set(M.map(([, m]) => m.param.forma)).size >= 7, 'bent 7 skirtingos tūrio formos');
 });
-test('šablonų laikančios dalys neviršija leistino išnaudojimo daugiau, nei nurodyta būsenoje', () => {
-  // ribos – žinomi likučiai (docs/komanda/ateitis.md); naujas viršijimas testą sugriauna
-  const RIBA = { sluoksniai: 1.05 };
-  for (const [id, m] of M) for (const e of konstrukcija(m, apimtys(m)).elementai) assert.ok(!(e.isnaudojimas > (RIBA[id] || 1.02)), `${id}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`);
+test('kiekvienas šablonas stovi: jokių neatremtų kolonų, visos laikančios dalys iki 100 %', () => {
+  for (const [id, m] of M) { const K = konstrukcija(m, apimtys(m)); for (const e of K.elementai) assert.ok(!(e.isnaudojimas > 1.0005), `${id}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`); assert.deepEqual(K.ispejimai.filter((q) => ['apkrovos-kelias', 'atrama-be-pamato'].includes(q.kodas)).map((q) => q.tekstas), [], id); }
+});
+test('konsolių blokai remiasi į vidines kolonas su bet kokiu poslinkiu, o santvarų aukštas – techninis, be darbo vietų', () => {
+  const q = T.sablonai.find((s) => s.id === 'sluoksniai').param; for (const konsole of [0, 5, 8, 12]) { const m = T.sukurk({ ...q, konsole }), K = konstrukcija(m, apimtys(m)); assert.deepEqual(K.ispejimai.filter((e) => e.kodas === 'apkrovos-kelias').map((e) => e.tekstas), [], `konsolė ${konsole}`);
+    const t = m.aukstai.filter((a) => a.paskirtis === 'technine').map((a) => a.id); assert.ok(t.length >= 1); for (const e of m.elementai) if (e.rusis === 'baldas') assert.ok(!t.includes(e.aukstas), e.id); }
 });
 test('liftų šablonuose pakanka rytiniam pikui, o „Būstinės“ atriumas neviršija 26,5 m ribos', () => {
   for (const [id, m] of M) { const S = m.aukstai.reduce((s, a) => s + Math.abs(plotas(a.kontura)) - (a.skyles || []).reduce((q, k) => q + Math.abs(plotas(k)), 0), 0), l = m.branduoliai.reduce((s, b) => s + (b.liftai || 0), 0); assert.ok(l >= 2, id); if (m.aukstai.length > 8) assert.ok(S / l < 4200, `${id}: vienam liftui ${Math.round(S / l)} m²`); }

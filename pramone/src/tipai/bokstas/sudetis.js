@@ -1,5 +1,5 @@
 // Bendri pagalbininkai modeliui surinkti: elementų grupavimas į kartoti, patalpos su grynu plotu, sienos, durys.
-import { r3, ividu, pjauk, plotas, plotasZ, remai, valyk, sienosIsPatalpu, sienosDalys, atstumasIkiAtkarpos } from './geom.js';
+import { hyp, r3, ividu, pjauk, plotas, plotasZ, remai, valyk, sienosIsPatalpu, sienosDalys, atstumasIkiAtkarpos } from './geom.js';
 
 /** Renka vienodas dalis į vieną elementą su `kartoti` (visas sąrašas, pirmas [0,0,0]). */
 export function rinkejas(pre) {
@@ -21,7 +21,7 @@ export function rinkejas(pre) {
   };
 }
 /** Atkarpa kaip gretasienis: pos centras, kampas laipsniais. */
-export function atkarpa(a, b, storis, h, z) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); let k = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI; if (k < -1e-6) k += 180; if (k >= 180 - 1e-6) k = 0; return { dydis: [r3(l), storis, r3(h)], pos: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z], kampas: r3(k) }; }
+export function atkarpa(a, b, storis, h, z) { const l = hyp(b[0] - a[0], b[1] - a[1]); let k = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI; if (k < -1e-6) k += 180; if (k >= 180 - 1e-6) k = 0; return { dydis: [r3(l), storis, r3(h)], pos: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z], kampas: r3(k) }; }
 
 const ant = (p, a, b) => atstumasIkiAtkarpos(p[0], p[1], a, b) < 0.02;
 export const antKonturo = (k, a, b) => k.some((p, i) => { const q = k[(i + 1) % k.length]; return ant(a, p, q) && ant(b, p, q); });
@@ -31,7 +31,7 @@ export function grynas(k0, storis) {
   const k = plotasZ(k0) < 0 ? [...k0].reverse() : k0, n = k.length, iskilas = k.every((p, i) => { const a = k[(i + n - 1) % n], b = k[(i + 1) % n]; return (p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]) > -1e-6; });
   let v;
   if (iskilas) {                                                 // pusplokštumėmis – trumpos lanko kraštinės nesusikerta
-    v = k; for (let i = 0; i < n && v.length > 2; i++) { const a = k[i], b = k[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1e-6) continue; const nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l, t = typeof storis === 'function' ? storis(i, a, b) : storis; v = pjauk(v, nx, ny, nx * a[0] + ny * a[1] - t); }
+    v = k; for (let i = 0; i < n && v.length > 2; i++) { const a = k[i], b = k[(i + 1) % n], l = hyp(b[0] - a[0], b[1] - a[1]); if (l < 1e-6) continue; const nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l, t = typeof storis === 'function' ? storis(i, a, b) : storis; v = pjauk(v, nx, ny, nx * a[0] + ny * a[1] - t); }
   } else v = valyk(ividu(k, storis));
   v = v.map((p) => [r3(p[0]), r3(p[1])]); return v.length > 2 && plotas(v) > 0.3 ? v : k;
 }
