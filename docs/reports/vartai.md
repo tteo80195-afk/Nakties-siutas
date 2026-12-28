@@ -1,8 +1,8 @@
 # Vartai (KOKYBĖ) – greitas BAIGTA
 
-naktis-cedreo **59e22ab3** (bazė šakoje 59e22ab) · 2026-12-28 14:45 UTC · 36 min · imtis: greita
+naktis-cedreo **a88be4eb** (bazė šakoje a88be4e) · 2026-12-28 18:05 UTC · 66 min · imtis: greita
 
-Pakartota viena (kritimas lygiagrečiai): kokybe-baseinas-epoksidas, kokybe-orai-eiga.
+Pakartota viena (kritimas lygiagrečiai): kokybe-baseinas-epoksidas.
 
 Naujai paraudusių eilučių nėra.
 
@@ -61,4 +61,4 @@ Naujai paraudusių eilučių nėra.
 | k31 | kritika 31: 0 m², ant kito, aukšto trynimas, trikampis | ✅ |  |
 | g | auksiniai vaizdai | ❌ | dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje); po pataisos: --write ir išimti iš KNOWN_BAD · klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining6“ pėdsake (V4); po pataisos: --writ |
 
-Testai: pasiekiamumas OK (63 s), sablonai OK (87 s), kliutys OK (39 s), vaikscioti OK (170 s), fuzz OK (235 s), kolonos OK (300 s), ribos OK (186 s), kritika31 OK (55 s), telefonas OK (56 s), sprintas OK (469 s), variantai OK (158 s), sablonu-galerija KRENTA (5 s), namas-matomas OK (108 s), statybininkas OK (47 s), katalogas-dialogas OK (102 s), garazas OK (101 s), aruodas OK (115 s), architektura OK (125 s), baseinas-epoksidas (pakartota) OK (140 s), pilnumas KRENTA (221 s), kritika-k1 OK (85 s), kritika-plikas-muras OK (91 s), orai-eiga (pakartota) OK (325 s), kritika-langai OK (99 s), kritika-lietvamzdziai OK (12 s), kritika-k2 OK (297 s), kritika-apdaila-kambario OK (69 s), kritika-kopija-apstatyta KRENTA (95 s), kritika-virtuve-pilna OK (239 s), golden KRENTA (344 s).
+Testai: pasiekiamumas OK (221 s), sablonai OK (277 s), kliutys OK (156 s), vaikscioti OK (531 s), fuzz OK (678 s), kolonos OK (745 s), ribos OK (505 s), kritika31 OK (140 s), telefonas OK (147 s), sprintas OK (1189 s), variantai OK (321 s), sablonu-galerija KRENTA (16 s), namas-matomas OK (287 s), statybininkas OK (113 s), katalogas-dialogas OK (284 s), architektura OK (214 s), garazas OK (238 s), aruodas OK (294 s), baseinas-epoksidas (pakartota) OK (216 s), pilnumas KRENTA (544 s), kritika-k1 OK (235 s), kritika-plikas-muras OK (163 s), orai-eiga OK (875 s), kritika-langai OK (130 s), kritika-lietvamzdziai OK (14 s), kritika-apdaila-kambario OK (113 s), kritika-kopija-apstatyta KRENTA (132 s), kritika-k2 OK (488 s), kritika-virtuve-pilna OK (347 s), golden KRENTA (503 s).
