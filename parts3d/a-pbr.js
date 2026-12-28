@@ -558,7 +558,7 @@
       const nm = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(mat.name || ''), td = nm ? [parseFloat(nm[1].replace(',', '.')), parseFloat(nm[2].replace(',', '.'))] : [60, 60], g = tileGrid(td, Math.min(td[0], td[1]) >= 50 ? 2 : Math.min(td[0], td[1]) >= 20 ? 3 : 4);
       return { gen: 'tiles', world: (g[0] * td[0]) / 100, worldV: (g[1] * td[1]) / 100, S: 512, depth: 1.0, rough: 0.35, n: g, groutMM: 2, tileMM: [td[0] * 10, td[1] * 10], tvar: 0.09, look: mat.tex };
     }
-    const t = mat.tex;
+    const t = mat.look === 'metro' && mat.group === 'tile' ? 'brick' : mat.tex; // „metro“ – glazūruotų plytelių generatorius
     const tileCm = mat.tile || 60;
     switch (t) {
       // lentos: tikras plotis iš medžiagos rašto (E7, 180 mm → 12 eilių = 2,16 m), kitaip 200 mm
@@ -602,7 +602,7 @@
         if (mat.group === 'tile') { // „metro“ plytelės – glazūruotos, tikro dydžio (iš pavadinimo „10×30“ / tileWH), siūlė 2,5 mm, ne klinkeris
           const nm = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(mat.name || ''), dm = mat.tileWH ? mat.tileWH.map(Number) : nm ? [parseFloat(nm[1].replace(',', '.')), parseFloat(nm[2].replace(',', '.'))] : [mat.tile || 30, (mat.tile || 30) / 3];
           const Lm = Math.max(dm[0], dm[1]) * 10, Hm = Math.min(dm[0], dm[1]) * 10, j = Math.min(4, matHook('jointMM', mat) || 2.5), asp = (Lm + j) / (Hm + j), rows = Math.max(2, Math.round(4 * asp)), world = (4 * (Lm + j)) / 1000;
-          return { gen: 'bricks', world, worldV: (rows * (Hm + j)) / 1000, S: 512, depth: 1.8, rough: 0.2, mortarPx: (j / (world * 1000)) * 512, aspect: asp, glaze: true };
+          return { gen: 'bricks', world, worldV: (rows * (Hm + j)) / 1000, S: 512, depth: 1.8, rough: 0.2, mortarPx: (j / (world * 1000)) * 512, aspect: asp, glaze: true, groutMM: j, tileMM: [Lm, Hm] };
         }
         return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
@@ -944,7 +944,7 @@
   function jointColor(mat) {
     if (mat.joint) return mat.joint; // APDAILA: pasirinkta siūlių spalva
     const col = mat.color || '#999999';
-    switch (mat.tex) {
+    switch (mat.look === 'metro' ? 'brick' : mat.tex) {
       case 'tile': case 'marble': {
         const [cr, cg, cb] = hexToRgb(col), sat = Math.max(cr, cg, cb) - Math.min(cr, cg, cb);
         if (sat > 45) return 'rgb(' + Math.round(cr * 0.25 + 226 * 0.75) + ',' + Math.round(cg * 0.25 + 223 * 0.75) + ',' + Math.round(cb * 0.25 + 216 * 0.75) + ')'; // spalvotos plytelės – šviesus glaistas (matoma siūlė)
