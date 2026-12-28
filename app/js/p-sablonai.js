@@ -354,11 +354,52 @@
     return out;
   }
   function applyFix(p, f) {
-    if (!f) return p;
+    if (!f) return doorsUnderRoof(p);
     if (f.open) capOpenings(p, f.open);
     const r = applyFix2(p, f);
     if (f.open) capOpenings(p, f.open); // vidinės sienos, tapusios laikančiomis (bear), ir padidinti langai (ops)
-    return r;
+    return doorsUnderRoof(r);
+  }
+  /** KS (niekas nekyšo virš stogo): pastogės vidinės durys prie šlaito – atidaryta varčia (80°) išlįsdavo pro stogą.
+      Parenkami vyriai / varstymo pusė, kur po stogu telpa varčia; jei netelpa ir uždaryta – durys pastumiamos išilgai sienos. */
+  function doorsUnderRoof(p) {
+    const A = N.Attic, I = A && p && A.info(p);
+    if (!I) return p;
+    // langas, kurio viršus gerokai aukščiau stogo (g-15-1-5-4: 230 cm, po stogu 107), – stoglangis, kaip „Keisti stoglangiu“
+    p.openings.filter((o) => { const c = o.kind === 'window' && A.windowClash(p, o); return c && c.top - c.ceil > 60; })
+      .map((o) => o.id).forEach((id) => { if (A.convertWindows(p, id)) p._rev = (p._rev || 0) + 1; });
+    let geom; try { geom = N.levelGeom(p, I.li); } catch (e) { return p; }
+    const ops = geom.openings.filter((at) => at.o.kind === 'door' && !at.wall.ext);
+    let changed = 0;
+    for (const at of ops) {
+      const o = at.o, w = at.wall, L = N.G.dist(w.a, w.b);
+      if (!L) continue;
+      const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], n = [-u[1], u[0]], half = (o.w || 80) / 2;
+      const need = (o.h || 210) - 5; // stogo išorė ~11 cm virš apačios (under)
+      const ok = (along, hinge, flip) => {
+        const sw = flip ? -1 : 1, left = (hinge || 'l') === 'l' ? sw > 0 : sw < 0;
+        const at2 = (s, d) => A.under(p, w.a[0] + u[0] * s + n[0] * d, w.a[1] + u[1] * s + n[1] * d);
+        const hs = along + (left ? -half : half), to = left ? 1 : -1; // vyriai; varčia atsidaro į +n·sw
+        const open = [0.5, 1].every((k) => at2(hs + to * 2 * half * k * 0.17, sw * 2 * half * k * 0.98) >= need);
+        return open && at2(along - half, 0) >= need && at2(along + half, 0) >= need;
+      };
+      if (ok(at.along, o.hinge, o.flip)) continue;
+      const others = geom.openings.filter((q) => q.wall === w && q.o !== o);
+      const free = (al) => al - half >= 8 && al + half <= L - 8 && others.every((q) => Math.abs(q.along - al) >= half + (q.o.w || 80) / 2 + 5);
+      const opt = [[o.hinge || 'l', !!o.flip], [(o.hinge || 'l') === 'l' ? 'r' : 'l', !!o.flip], [o.hinge || 'l', !o.flip], [(o.hinge || 'l') === 'l' ? 'r' : 'l', !o.flip]];
+      let best = null;
+      for (let d = 0; d <= 200 && !best; d += 5) for (const al of d ? [at.along + d, at.along - d] : [at.along]) {
+        if (best || (d && !free(al))) continue;
+        const c = opt.find((q) => ok(al, q[0], q[1]));
+        if (c) best = { al, hinge: c[0], flip: c[1] };
+      }
+      if (!best) continue;
+      o.hinge = best.hinge; o.flip = best.flip;
+      if (best.al !== at.along) { o.x = Math.round(w.a[0] + u[0] * best.al); o.y = Math.round(w.a[1] + u[1] * best.al); }
+      changed++;
+    }
+    if (changed) p._rev = (p._rev || 0) + 1;
+    return p;
   }
   function applyFix2(p, f) {
     if (f.ex) p.exterior = Object.assign({}, p.exterior, f.ex);
