@@ -778,5 +778,17 @@
   "punktas": "kainų lentelės",
   "data": "nezinoma",
   "patikrinta": "taip"
+ },
+ {
+  "kodas": "KAIN-POLIAI-NUO-LT",
+  "tema": "kainos",
+  "reiksme": 350,
+  "vienetas": "€/m³",
+  "taikymas": "gręžtiniai poliai su rostverku, vieno rangovo skelbimo kaina „nuo“; nenurodyta, ar su medžiagomis ir PVM; individualūs namai, ne dideli poliai",
+  "saltinis": "paslaugos.lt, rangovo skelbimas",
+  "url": "https://paslaugos.lt/albertas-naurusevicius-ap1168",
+  "punktas": "",
+  "data": "2026-12-28",
+  "patikrinta": "ne"
  }
 ]
