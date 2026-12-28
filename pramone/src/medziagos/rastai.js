@@ -42,7 +42,7 @@ export const RASTAI = {
   plytos: `float eil=floor(q.y/.077); float st=q.x/.25+.5*mod(eil,2.); float v=hB(vec2(eil,floor(st))); float ar=1.-smoothstep(.02,.12,fwidth(q.y)); sp*=mix(1.,.70+.48*v,ar)*(.92+.16*fbm(q*.6)); float t=max(tarpas(q.y,.077,.011),tarpas(q.x+.125*mod(eil,2.),.25,.011)); sp=mix(sp,vec3(1.18,1.22,1.25),t*.55); au=-.005*t+.001*v;`,
   lubos: `sp*=.985+.03*fbm(q*.3); rSv=.30; if(NN.y<-.7){ rSv=.42; sp*=vec3(1.10,1.16,1.27); vec2 lz=q/vec2(2.4); vec2 lc=(fract(lz)-.5)*2.4; float lr=length(lc), lw=fwidth(q.x)+.004; rEm=(1.-smoothstep(.075-lw,.075+lw,lr))*min(1.,.02/lw)*(.8+1.6*uVakaras)+.20*uVakaras*exp(-lr*.9); sp*=1.-.10*max(tarpas(q.x+1.2,2.4,.02),tarpas(q.y+1.2,2.4,.02)); }`,
   // ąžuolo lamelės: 6 cm lentelė, 3 cm šešėlinis tarpas
-  lameles: `float lx=q.x/.09, lf=fract(lx), ln=floor(lx); float lw2=fwidth(lx); float tp=smoothstep(.66-lw2,.66+lw2,lf); tp=mix(tp,.34,smoothstep(.35,1.1,lw2)); float gy=fbm(vec2(q.x*38.+hA(ln)*20.,q.y*1.1+hA(ln)*9.)); sp*=(.84+.22*hA(ln)+.30*(gy-.4)); sp*=1.-.80*tp; au=-.02*tp; rSv=.42;`,
+  lameles: `float lx=q.x/.09, lf=fract(lx), ln=floor(lx); float lw2=fwidth(lx); float tp=smoothstep(.66-lw2,.66+lw2,lf); tp=mix(tp,.34,smoothstep(.18,.60,lw2)); float gy=fbm(vec2(q.x*38.+hA(ln)*20.,q.y*1.1+hA(ln)*9.)); sp*=(.84+.22*hA(ln)+.30*(gy-.4)); sp*=1.-.80*tp; au=-.02*tp*(1.-smoothstep(.10,.32,lw2)); rSv=.42;`,
   apsviesta: `rSv=.55;`,
   baltas: `sp*=.99+.02*fbm(q*.4); rSv=.26;`,
   tinkas: `rSv=.34; sp*=.95+.09*fbm(q*.35); au=.0016*nB(q*48.); sp*=.985+.03*nB(q*20.);`,
