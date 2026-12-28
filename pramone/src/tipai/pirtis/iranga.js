@@ -96,7 +96,7 @@ export function irenkPirti(zonos, bas, p, pr, kol = []) {
       if (p.plaukimo !== 'nera') L.prieSienos({ w: 0.8, d: 0.9, h: 2.1, priekis: 0.5, rusis: 'iranga', modelis: 'p-gelbetojas', medz: 'v-balta' }, { n: 1, nuo: 'centras' });
       if (p.saltas) L.prieSienos({ w: 0.9, d: 0.8, h: 2.3, priekis: 0.6, rusis: 'iranga', modelis: 'p-kibiro-dusas', medz: 'p-termo' }, { n: 1 });
       L.prieSienos({ w: 0.6, d: 0.6, h: 1.0, priekis: 0.6, rusis: 'iranga', modelis: 'p-ledo-fontanas', medz: 'p-akmuo' }, { n: pr.pirtys.length > 2 ? 1 : 0 });
-      const v = L.prieSienos({ w: 0.72, d: 2.0, h: 0.95, priekis: 0.5, modelis: 'v-gultas', medz: STILIAI[zst].medis }, { n: Math.min(40, Math.ceil(p.lankytojai * 0.12) + 1), tarpas: 0.4, krastai: 'ilgiausi' });
+      const v = L.prieSienos({ w: 0.72, d: 2.0, h: 0.95, priekis: 0.5, modelis: 'v-gultas', medz: STILIAI[zst].medis }, { n: Math.min(40, Math.max(Math.ceil(p.lankytojai * 0.12) + 1, Math.floor((r.w * r.d) / 16))), tarpas: 0.4, krastai: 'ilgiausi' });
       L.kampuose({ w: 0.58, d: 0.58, h: 1.8, priekis: 0, modelis: 'v-augalas', medz: 'v-augalas' }, r.w * r.d > 120 ? 3 : 1); ded(L.elementai()); z0.iranga = z.iranga = { gultai: v }; continue;
     }
     if (z.paskirtis === 'terasa') {

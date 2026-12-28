@@ -26,3 +26,14 @@ test('500 aukštų: prie laukelio paaiškinta riba, viršus lieka kadre; kaina v
   await p.getByRole('button', { name: 'Viduje', exact: true }).click(); const pt = p.getByLabel('Patalpa'); assert.match(await pt.evaluate((s) => s.options[s.selectedIndex].text), /Vestibiulis/);
   assert.deepEqual(p.klaidos, []); await p.close();
 });
+
+test('stiebas ir kupolas telpa į kadrą (matuojama pagal elementus, ne pagal dėžutę)', async () => {
+  const p = await A.puslapis({ plotis: 1280, aukstis: 800 });
+  for (const [t, s, m] of [['bokstas', 'super-80', 'smailes-dalis'], ['bokstas', 'pakopinis-klasikas', 'smailes-dalis'], ['pirtis', 'hamamas', 'p-kupolas']]) {
+    const y = await p.evaluate(([t, s, md]) => { PRAMONE.atidaryk(t, s); const V = PRAMONE.V; if (V.anim) V.anim.ms = 0; V.piesk(true); V.piesk(true); V.kam.updateMatrixWorld();
+      const e = V.akt.modelis.elementai.filter((q) => q.modelis === md); if (!e.length) return null; const v = (q) => (q.kelias ? q.kelias.reduce((a, b) => (b[2] > a[2] ? b : a)) : [q.pos[0], q.pos[1], q.pos[2] + (q.dydis?.[2] || 0)]);
+      return Math.max(...e.map((q) => { const [a, b, c] = v(q); return V.kam.position.clone().set(a, c, b).project(V.kam).y; })); }, [t, s, m]);
+    assert.ok(y != null, `${s}: nėra ${m}`); assert.ok(y <= 0.99, `${s}: viršus kyšo iš kadro (${y.toFixed(2)})`);
+  }
+  assert.deepEqual(p.klaidos, []); await p.close();
+});

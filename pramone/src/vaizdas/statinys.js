@@ -84,8 +84,11 @@ function dekZonas(S, m) {
     S.dek('zonos', r, S.atm(r, () => plokstesGeom(k, 0.015, sk)), zonuMedz.get(sp), matrica(o[0], o[1], (z.z ?? a.z) + 0.002, 0), z);
   }
 }
+const elementoVirsus = (e) => { let k = 0; for (const q of e.kartoti || []) k = Math.max(k, q[2] || 0); return k + (e.kelias ? Math.max(...e.kelias.map((p) => p[2] || 0)) : (e.pos?.[2] || 0) + (e.dydis?.[2] || 0)); };
 export function modelioDezute(m) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (const a of m.aukstai) { const d = dezute(a.kontura); x0 = Math.min(x0, d.x0); y0 = Math.min(y0, d.y0); x1 = Math.max(x1, d.x1); y1 = Math.max(y1, d.y1); z0 = Math.min(z0, a.z); z1 = Math.max(z1, a.z + a.h); }
+  // stiebai, kupolai ir stogo įranga kyla virš paskutinio aukšto
+  for (const e of m.elementai) if (e.sluoksnis !== 'aplinka' && e.rusis !== 'medis' && e.rusis !== 'zmogus') z1 = Math.max(z1, elementoVirsus(e));
   return { x0, y0, x1, y1, z0, z1 };
 }
