@@ -92,7 +92,7 @@ async function run() {
 
   // 2e) dokumentai: CSV ir PDF tekstai
   const D = await pg.evaluate(() => { const S = N.Statyb, p = N.App.p, cells = (csv) => csv.replace(/^\ufeff/, '').split('\r\n').map((ln) => (ln.match(/"((?:[^"]|"")*)"/g) || []).map((c) => c.slice(1, -1).replace(/""/g, '"')));
-    const out = [], doc = { addPage() {}, setFont() {}, setFontSize() {}, setTextColor() {}, setDrawColor() {}, setLineWidth() {}, setFillColor() {}, line() {}, rect() {}, text(t) { out.push(String(t)); }, splitTextToSize(t) { return [String(t)]; } };
+    const out = [], doc = { addPage() {}, setFont() {}, fs: 8, setFontSize(z) { doc.fs = z; }, getFontSize() { return doc.fs; }, getTextWidth(t) { return String(t).length * doc.fs * 0.18; }, setTextColor() {}, setDrawColor() {}, setLineWidth() {}, setFillColor() {}, line() {}, rect() {}, text(t) { out.push(String(t)); }, splitTextToSize(t) { return [String(t)]; } };
     S.pdfPages(doc, p, null); S.crewPdfPages(doc, p, null);
     return { layers: cells(S.layersCSV(p)), order: cells(S.orderCSV(p)), cut: cells(S.cutCSV(p)), work: cells(S.workCSV(p)), mep: cells(S.mepCSV(p)), pdf: out }; });
   const head = (rows) => rows.slice(0, 3).map((r) => r.join(' | ')).join(' / ');

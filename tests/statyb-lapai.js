@@ -50,7 +50,7 @@ function pdfPages(buf) {
     }, t);
     if (R.nb || R.none) { ok(false, `${t}: ${R.nb ? 'ne statybininko versija' : 'PDF tuščias, lapų ' + R.L}`); continue; }
     const P = pdfPages(Buffer.from(R.b64, 'base64')); sheets += P.length;
-    ok(P.length === R.nList && R.L.length === R.nList && R.nList === R.lvs * 5 + 4, `${t}: lapų ${P.length}, turi būti ${R.lvs} aukštai × 5 + 4 schemos`);
+    ok(P.length === R.nList && R.L.length === R.nList && R.nList === R.lvs * 6 + 4, `${t}: lapų ${P.length}, turi būti ${R.lvs} aukštai × 6 + 4 schemos`);
     const FM = { A3: [420, 297], A2: [594, 420], A1: [841, 594] };
     P.forEach((pg_, i) => { const L = R.L[i]; ok(Math.abs(pg_.w - FM[L.fmt][0]) < 0.6 && Math.abs(pg_.h - FM[L.fmt][1]) < 0.6, `${t} ${L.kind}: puslapis ${pg_.w.toFixed(1)}×${pg_.h.toFixed(1)}, užrašyta ${L.fmt}`); if (L.no) return;
       const bar = pg_.seg.find((s) => s.col === BAR), bl = bar ? Math.hypot(bar.pts[1][0] - bar.pts[0][0], bar.pts[1][1] - bar.pts[0][1]) : 0, e1 = Math.abs(bl - (L.bar * 10) / L.S);
