@@ -91,3 +91,7 @@ test('aukštas namas su parduotuvėmis ir stiprus gruntas: perkeliamosios sijos,
   for (const [id, x] of [['taskinis-16', { pirmas: 'komercija' }], ['taskinis-16', { gruntas: 'stiprus' }], ['nuomos-koridorinis', { aukstai: 16 }], ['kvartalas-kiemas', { aukstai: 16 }]]) { const K = skaiciuok(D.sukurk({ ...D.sablonai.find((q) => q.id === id).param, ...x })).konstrukcija;
     for (const e of K.elementai) assert.ok(!(e.isnaudojimas > 1), `${id}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`); assert.ok(!K.ispejimai.some((q) => q.kodas === 'apkrovos-kelias'), id); }
 });
+test('balkonų turėklai – ne pertvaros; plytų namo laikančios sienos – mūras', async () => {
+  const { skaiciuok } = await import('../../statybininkas/skaiciuok.js'), { default: D } = await import('./index.js'), { default: B } = await import('../bokstas/index.js');
+  for (const [T, id] of [[D, 'plytu-sekcijinis'], [D, 'taskinis-16'], [B, 'butu-bokstas']]) { const m = T.sukurk(T.sablonai.find((q) => q.id === id).param), K = skaiciuok(m).kiekiai, tur = new Set(m.elementai.filter((e) => /urėklas/.test(e.meta?.pav)).map((e) => e.id)), kiek = (k) => K.filter((q) => q.kodas === k).reduce((s, q) => s + q.kiekis, 0); assert.ok(tur.size && !K.some((q) => q.kodas === 'PER-STI' && q.is.some((i) => tur.has(i))), id); assert.ok(kiek('FAS-TUR') > 100, id); if (id === 'plytu-sekcijinis') assert.ok(kiek('MUR-LAI') > 1000); }
+});

@@ -241,7 +241,9 @@ function remaSkaiciuok(p) {
     if (!keista && ilinkis > ribaV) for (const k of g.standumui) { const G0 = grupes[k]; if (G0.i < G0.eile.length - 1) { G0.i = Math.min(G0.eile.length - 1, G0.i + (ilinkis > ribaV * 1.8 ? 3 : 1)); keista = true; } }
     if (!keista && poslinkis > ribaH) {                    // standinamas lankstesnis: kolona arba rygelis
       const EIL = (k, l) => { const G0 = grupes[k]; return G0 && G0.i < G0.eile.length - 1 ? profilis(G0.eile[G0.i]).Iy / l : Infinity; };
-      const kand = p.karkasas === 'reminis' ? [['kolona', EIL('kolona', g.zKolonos)], ['rygelis', EIL('rygelis', p.tarpatramis / 2)]].sort((x, y) => x[1] - y[1]) : p.karkasas === 'arkinis' ? g.standumui.map((k) => [k, EIL(k, 1)]) : [['kolona', EIL('kolona', 1)]];
+      const kand = p.karkasas === 'reminis' ? [['kolona', EIL('kolona', g.zKolonos)], ['rygelis', EIL('rygelis', p.tarpatramis / 2)]]
+        .sort((x, y) => x[1] - y[1]) : p.karkasas === 'arkinis' ? g.standumui.map((k) => [k, EIL(k, 1)]) : [['kolona', EIL('kolona', 1)]];
+      if (p.karkasas !== 'arkinis' && kand.every(([, v]) => v === Infinity)) kand.unshift(['vidine', EIL('vidine', 1)]);   // kraštinės jau didžiausios – standinamos vidinės kolonos
       for (const [k, v] of p.karkasas === 'arkinis' ? kand : kand.slice(0, 1)) if (v < Infinity) { grupes[k].i = Math.min(grupes[k].eile.length - 1, grupes[k].i + (poslinkis > ribaH * 2 ? 3 : 1)); keista = true; }
     }
     if (!keista) break;
@@ -253,7 +255,7 @@ function remaSkaiciuok(p) {
   const reakcijos = rez ? rez[0].reakcijos.map((r, i) => ({ x: mazgai[r.n].x, z: mazgai[r.n].z, Fz: Math.max(rez[0].reakcijos[i].Fz, rez[2].reakcijos[i].Fz), Fx: Math.max(...[0, 1, 2].map((c) => Math.abs(rez[c].reakcijos[i].Fx))), kelia: Math.max(0, -rez[3].reakcijos[i].Fz), eksploat: rez[6].reakcijos[i].Fz })) : [];
   return {
     ...g, indeksai: Object.fromEntries(Object.entries(grupes).map(([k, G0]) => [k, G0.i])), profiliai, panaudojimas: eta, irazos, reakcijos, mase, kart,
-    ilinkis, ilinkioRiba: ribaV, poslinkis, poslinkioRiba: ribaH, tinka: !!rez && Object.values(eta).every((v) => v <= 1.0001) && ilinkis <= ribaV * 1.02 && poslinkis <= ribaH * 1.02,
+    ilinkis, ilinkioRiba: ribaV, poslinkis, poslinkioRiba: ribaH, tinka: !!rez && Object.values(eta).every((v) => v <= 1.0001) && ilinkis <= ribaV * 1.0001 && poslinkis <= ribaH * 1.0001,
     apkrovos: { sniegas: s, vejas: q, nuolatine: nuol, suma: rez ? suma(6) : 0 },
   };
 }
