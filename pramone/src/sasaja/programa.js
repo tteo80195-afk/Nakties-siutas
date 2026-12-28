@@ -6,7 +6,9 @@ import { isvesk, papildykRadiniais } from '../branduolys/isvesk.js';
 import { naujasPastatas, naujasProjektas, aktyvus, iJson, isJson, saugykla } from '../branduolys/projektas.js';
 import { istorija } from '../branduolys/istorija.js';
 import { Vaizdas, REZIMAI } from '../vaizdas/scena.js';
-import { planas, aukstoPav } from '../vaizdas/planas.js';
+import { aukstoPav } from '../vaizdas/planas.js';
+import { planoLangas } from './planoLangas.js';
+import { RUSYS, paskirtiesPav } from './rusys.js';
 import { visosAplinkos } from '../vaizdas/registrai.js';
 import { dezute } from '../branduolys/geom.js';
 import { h, IK, sk, formatas, pranesk, atsisiusk, failoVardas } from './dom.js';
@@ -28,7 +30,7 @@ export function paleisk(app) {
     const pj = sg.sarasas().slice(0, 8);
     app.replaceChildren(h('main', { class: 'pr' },
       h('header', {}, h('div', {}, t ? h('button', { class: 'mg', onclick: () => pradinis(), html: `${IK.atgal}Visi pastatai`, style: 'margin-bottom:14px' }) : null, h('h1', {}, t ? t.pav : 'Pramoniniai pastatai'), h('p', {}, t ? `${t.aprasymas || ''} Pasirinkite šabloną – visus matmenis galėsite keisti.` : 'Pasirinkite pastatą. Tada keiskite matmenis, konstrukciją ir fasadą, o planas, kaina ir trukmė persiskaičiuos.')),
-        h('button', { class: 'mg', onclick: importuok }, 'Atidaryti projekto failą')),
+        t ? null : h('button', { class: 'mg', onclick: importuok }, 'Atidaryti projekto failą')),
       t ? h('div', { class: 'sabl' }, t.sablonai.map((s) => h('button', { class: 'sab', onclick: () => atidaryk(naujasProjektas(t.id, s.id)) }, foto(t.id, s.id, s.pav), h('b', {}, s.pav), h('small', {}, s.aprasymas || ''))))
         : h('div', { class: 'tipai' }, T.map((x) => h('button', { class: 'tipas', onclick: () => pradinis(x.id) }, foto(x.id, x.sablonai[0].id, x.pav), h('b', {}, x.pav), h('span', { class: 'ap' }, x.aprasymas || '')))),
       !t && pj.length ? [h('h2', {}, 'Mano projektai'), h('ul', { class: 'pj' }, pj.map((q) => h('li', {}, h('button', { onclick: () => { try { atidaryk(sg.gauk(q.id)); } catch (e) { pranesk(`Projekto atidaryti nepavyko: ${e.message}`); } } }, q.pav, h('small', {}, new Date(q.pakeista).toLocaleString('lt-LT', { dateStyle: 'short', timeStyle: 'short' }))), h('button', { class: 'x', 'aria-label': `Ištrinti projektą ${q.pav}`, onclick: () => { if (confirm(`Ištrinti projektą „${q.pav}“?`)) { sg.salink(q.id); pradinis(); } } }, '×'))))] : null));
@@ -89,9 +91,10 @@ export function paleisk(app) {
       for (const s of ui.skydai) s.pasirink?.(e.id);
     });
     const pirmas = () => { const m = modelis(aktyvus(P)).m; return (m.aukstai.find((a) => a.nr === 1) || m.aukstai.find((a) => a.nr >= 0) || m.aukstai[0]).id; };
-    const k = () => { const b = aktyvus(P), x = modelis(b); return { modelis: x.m, D: x.D, projektas: P, pastatas: b, statybininkams: P.versija === 'statybininkams', keisk, keiskProjekta, keiskVartotojo, rodyk, formatas, h }; };
+    const k = () => { const b = aktyvus(P), x = modelis(b); return { modelis: x.m, D: x.D, visi: P.pastatai.map((q) => ({ id: q.id, pav: q.pav, ...(({ m, D }) => ({ modelis: m, D }))(modelis(q)) })), projektas: P, pastatas: b, statybininkams: P.versija === 'statybininkams', keisk, keiskProjekta, keiskVartotojo, rodyk, formatas, h }; };
     function rodyk({ vaizdas, aukstas, zona, elementai } = {}) { S.rodinys = vaizdas === 'planas' ? 'planas' : '3d'; if (vaizdas && vaizdas !== 'planas') S.rez = vaizdas; if (aukstas != null) S.aukstas = aukstas; if (zona) S.zona = zona; S.pazymeti = elementai || null; atnaujinkVaizda(!!vaizdas); }
 
+    const pl = planoLangas(kurPl, { gauk: () => { const b = aktyvus(P); return { modelis: modelis(b).m, pastatas: b, aukstas: S.aukstas, pazymeti: S.pazymeti }; }, rasyk: (fn) => keiskVartotojo(fn), pasirinkta: (b) => { S.pazymeti = b ? [b.id] : null; pl.piesk(); } });
     // skydeliai
     const kairej = [{ id: 'param', pav: 'Parametrai', piesk: param }, { id: 'sablonai', pav: 'Šablonai', piesk: sablonai }, { id: 'sklypas', pav: 'Sklypas', piesk: sklypas }];
     function desinej() { const st_ = P.versija === 'statybininkams'; return [{ id: 'santrauka', pav: 'Santrauka', piesk: santrauka }, ...gaukSkydelius().filter((s) => s.versija !== 'statybininkams' || st_), { id: 'patikra', pav: 'Patikra', piesk: patikra }]; }
@@ -124,7 +127,7 @@ export function paleisk(app) {
       el.append(h('h3', {}, 'Pastatai sklype'), pastatuSar(true), h('button', { class: 'mg', html: `${IK.plius}Pridėti pastatą`, onclick: pridekLanga }),
         h('h3', {}, 'Vieta sklype'), h('div', { style: 'display:grid;gap:8px' }, lk('Į rytus', b.pos[0], -500, 500, 1, 'm', (q, v) => { q.pos = [v, q.pos[1]]; }), lk('Į pietus', b.pos[1], -500, 500, 1, 'm', (q, v) => { q.pos = [q.pos[0], v]; }), lk('Pasukimas', b.kampas, -180, 180, 5, '°', (q, v) => { q.kampas = v; })));
       const sus = susikerta(); if (sus) el.append(h('p', { style: 'color:var(--kl)' }, sus));
-      const ap = visosAplinkos(); if (ap.length) { const s = h('select', { 'aria-label': 'Aplinka', style: 'width:100%', onchange: () => keiskProjekta((p) => { p.aplinka = s.value || null; }) }, h('option', { value: '' }, 'Paprastas sklypas'), ap.map((a) => h('option', { value: a.id }, a.pav || a.id))); s.value = P.aplinka || ''; el.append(h('h3', {}, 'Aplinka'), h('div', { class: 'lk' }, s)); }
+      const ap = visosAplinkos(); if (ap.length) { const s = h('select', { 'aria-label': 'Aplinka', style: 'width:100%', onchange: () => keiskProjekta((p) => { p.aplinka = s.value || null; }) }, h('option', { value: '' }, 'Pagal pastatą'), h('option', { value: 'paprasta' }, 'Paprastas sklypas'), ap.map((a) => h('option', { value: a.id }, a.pav || a.id))); s.value = P.aplinka || ''; el.append(h('h3', {}, 'Aplinka'), h('div', { class: 'lk' }, s)); }
     }
     const plotKont = (b) => { const d = modelis(b).m.aukstai.reduce((r, a) => { const q = dezute(a.kontura); return { x0: Math.min(r.x0, q.x0), y0: Math.min(r.y0, q.y0), x1: Math.max(r.x1, q.x1), y1: Math.max(r.y1, q.y1) }; }, { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }); return isUtil.stac(d, b); };
     function susikerta() { for (let i = 0; i < P.pastatai.length; i++) for (let j = i + 1; j < P.pastatai.length; j++) if (isUtil.kertasi(plotKont(P.pastatai[i]), plotKont(P.pastatai[j])) > 0.5) return `„${P.pastatai[i].pav}“ ir „${P.pastatai[j].pav}“ užlipa vienas ant kito. Pakeiskite vietą.`; return null; }
@@ -133,23 +136,24 @@ export function paleisk(app) {
       pild(null); document.body.append(d); d.showModal();
     }
 
+    function aplinkosId() { const v = visosAplinkos().map((a) => a.id), t = tipas(aktyvus(P).tipas), n = t.aplinka || { bokstas: 'miestas', hangaras: 'pramone', parkingas: 'miestas' }[t.id] || 'parkas'; return P.aplinka || (v.includes(n) ? n : v.find((q) => q !== 'dangus') || null); }
     // vaizdas
     function atnaujinkVaizda(kamera = false) {
       const b = aktyvus(P), x = modelis(b), m = x.m, a3 = S.rodinys === '3d' && V; if (!m.aukstai.some((a) => a.id === S.aukstas)) S.aukstas = null;
       kur3d.hidden = !a3; kurPl.hidden = !!a3; rodinys.rasyk(S.rodinys); rezS.rasyk(S.rez); rezS.el.hidden = !a3; eit.hidden = !(a3 && S.rez === 'vidus');
-      if (V) { if (V.laikas !== P.laikas) V.nustatykLaika(P.laikas); V.aplinka = P.aplinka; const t0 = performance.now(); V.nustatyk(P.pastatai.map((q) => ({ id: q.id, modelis: modelis(q).m, pos: q.pos, kampas: q.kampas })), b.id); x.ms3d = performance.now() - t0; if (a3) V.rezimas(S.rez, S.rez === 'pjuvis' ? S.pjuvis : { aukstas: S.aukstas, zona: S.zona }, kamera); V.pazymek(S.pazymeti || (S.pasirinkta ? [S.pasirinkta] : null)); }
+      if (a3) { if (V.laikas !== P.laikas) V.nustatykLaika(P.laikas); V.aplinka = aplinkosId(); const t0 = performance.now(); V.nustatyk(P.pastatai.map((q) => ({ id: q.id, modelis: modelis(q).m, pos: q.pos, kampas: q.kampas })), b.id); x.ms3d = performance.now() - t0; V.rezimas(S.rez, S.rez === 'pjuvis' ? S.pjuvis : { aukstas: S.aukstas, zona: S.zona }, kamera); if (S.rez === 'vidus' && V.zonaId) S.zona = V.zonaId; V.pazymek(S.pazymeti || (S.pasirinkta ? [S.pasirinkta] : null)); }
       laikas.innerHTML = P.laikas === 'vakaras' ? IK.saule : IK.menulis; laikas.setAttribute('aria-label', P.laikas === 'vakaras' ? 'Rodyti dieną' : 'Rodyti vakarą'); laikas.title = laikas.getAttribute('aria-label');
       const auk = !a3 || S.rez === 'aukstas' || S.rez === 'vidus'; if (auk) S.aukstas ??= pirmas(); valdikliai.hidden = !(auk || S.rez === 'pjuvis');
       if (auk) {
         const e = m.aukstai.slice().sort((p, q) => p.nr - q.nr), i = e.findIndex((q) => q.id === S.aukstas), eik = (j) => { S.aukstas = e[Math.max(0, Math.min(e.length - 1, j))].id; S.zona = null; atnaujinkVaizda(S.rez === 'vidus' || S.rez === 'aukstas'); };
-        const s = h('select', { 'aria-label': 'Aukštas', onchange: () => eik(s.selectedIndex) }, e.map((q) => h('option', {}, `${aukstoPav(q)}${q.paskirtis ? ` – ${q.paskirtis}` : ''}`))); s.selectedIndex = i;
-        const zz = a3 && S.rez === 'vidus' ? m.zonos.filter((z) => (z.aukstas === S.aukstas || z.aukstas === e[i].nr) && !z.lauke) : [], zs = zz.length ? h('select', { 'aria-label': 'Patalpa', onchange: () => { S.zona = zz[zs.selectedIndex].id; atnaujinkVaizda(true); } }, zz.map((z) => h('option', {}, z.pav || z.paskirtis))) : null; if (zs) zs.selectedIndex = Math.max(0, zz.findIndex((z) => z.id === S.zona));
+        const s = h('select', { 'aria-label': 'Aukštas', onchange: () => eik(s.selectedIndex) }, e.map((q) => h('option', {}, `${aukstoPav(q)}${q.paskirtis ? ` – ${paskirtiesPav(q.paskirtis).toLowerCase()}` : ''}`))); s.selectedIndex = i;
+        const zz = a3 && S.rez === 'vidus' ? m.zonos.filter((z) => (z.aukstas === S.aukstas || z.aukstas === e[i].nr) && !z.lauke) : [], zs = zz.length ? h('select', { 'aria-label': 'Patalpa', onchange: () => { S.zona = zz[zs.selectedIndex].id; atnaujinkVaizda(true); } }, zz.map((z) => h('option', {}, z.pav || paskirtiesPav(z.paskirtis)))) : null; if (zs) zs.selectedIndex = Math.max(0, zz.findIndex((z) => z.id === S.zona));
         valdikliai.replaceChildren(h('button', { class: 'mg ik', 'aria-label': 'Žemesnis aukštas', html: IK.minus, disabled: i <= 0, onclick: () => eik(i - 1) }), s, h('button', { class: 'mg ik', 'aria-label': 'Aukštesnis aukštas', html: IK.plius, disabled: i >= e.length - 1, onclick: () => eik(i + 1) }), ...(zs ? [zs] : []));
       } else if (S.rez === 'pjuvis' && !valdikliai.querySelector('input[type=range]')) {
         const r = h('input', { type: 'range', min: 2, max: 98, value: S.pjuvis.vieta * 100, 'aria-label': 'Pjūvio vieta', oninput: () => { S.pjuvis = { ...S.pjuvis, vieta: r.value / 100 }; r.style.setProperty('--p', `${r.value}%`); V.rezimas('pjuvis', S.pjuvis, false); } });
         r.style.setProperty('--p', `${S.pjuvis.vieta * 100}%`); valdikliai.replaceChildren(h('button', { class: 'mg', onclick: () => { S.pjuvis = { ...S.pjuvis, asis: S.pjuvis.asis === 'x' ? 'y' : 'x' }; V.rezimas('pjuvis', S.pjuvis); } }, 'Pasukti'), r);
       }
-      if (!a3) kurPl.innerHTML = planas(m, S.aukstas, { pazymeti: S.pazymeti || [] });
+      if (!a3) pl.piesk();
     }
     ui = {
       S, k, skydai: gaukSkydelius(), atnaujink(kamera) {
@@ -186,4 +190,3 @@ export function paleisk(app) {
   };
   const t0 = url.get('tipas'); if (t0 && tipas(t0)) atidaryk(naujasProjektas(t0, url.get('sablonas') || tipas(t0).sablonai[0].id)); else pradinis();
 }
-export const RUSYS = { kolona: 'Kolona', sija: 'Sija', siena: 'Siena', pertvara: 'Pertvara', perdanga: 'Perdanga', pamatas: 'Pamatas', polis: 'Polis', santvara: 'Santvara', rysys: 'Ryšys', rampa: 'Rampa', laiptai: 'Laiptai', liftas: 'Liftas', durys: 'Durys', vartai: 'Vartai', langas: 'Langas', vieta: 'Stovėjimo vieta', kranas: 'Kranas', baseinas: 'Baseinas', suolas: 'Suolas', krosnis: 'Krosnis', iranga: 'Įranga', baldas: 'Baldas', zmogus: 'Žmogus', automobilis: 'Automobilis', medis: 'Medis', zenklas: 'Ženklas', sviestuvas: 'Šviestuvas', vamzdis: 'Vamzdis', ortakis: 'Ortakis', kabelis: 'Kabelis', skydas: 'Skydas' };

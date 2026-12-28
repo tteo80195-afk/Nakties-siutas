@@ -1,0 +1,21 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { VISI, bokstas, hangaras, parkingas } from './pavyzdziai.js'; import { skaiciuok } from './skaiciuok.js'; import { kainynas, SKYRIAI, RINKA } from '../kainos/kainynas.js'; import { vienetoKaina } from '../kainos/kaina.js';
+const K = (r, k) => r.kiekiai.filter((q) => q.kodas === k).reduce((s, q) => s + q.kiekis, 0), art = (a, b, t = 0.01, p = '') => assert.ok(Math.abs(a - b) <= Math.abs(b) * t + 1e-9, `${p} ${a} ≠ ${b}`);
+test('visi 6 tipai: kiekiai baigtiniai, su kilme ir įkainiu', () => {
+  for (const [id, fn] of Object.entries(VISI)) { const r = skaiciuok(fn()); assert.ok(r.kiekiai.length > 15, id); for (const q of r.kiekiai) { assert.ok(Number.isFinite(q.kiekis) && q.kiekis > 0, id + q.kodas); assert.ok(q.saltinis && q.formule && q.vnt, id + q.kodas); assert.ok(kainynas[q.kodas], 'nėra įkainio ' + q.kodas); assert.equal(kainynas[q.kodas].vnt, q.vnt, 'vienetai ' + q.kodas); assert.ok(q.is.length || q.prielaida || /aukšt|sklyp|stog|inžin|branduol|norma|zonos/.test(q.saltinis), 'be kilmės ' + q.kodas); } }
+});
+test('hangaro plienas, grindys ir sienos sutampa su ranka suskaičiuotais', () => {
+  const r = skaiciuok(hangaras()); art(K(r, 'PLI-KON'), (22 * 9 * 141.8 + 13 * 60 * 22.4) / 1000, 0.01, 'plienas'); art(K(r, 'BET-GRI'), 60 * 36 * 0.2); art(K(r, 'BET-PAM'), 22 * 2.4 * 2.4 * 1.5, 0.001); art(K(r, 'FAS-DAU'), 2 * (60 + 36) * 11 - 54, 0.001); assert.equal(K(r, 'IRA-KRA'), 10);
+});
+test('dangoraižio betonas ir stiklas sutampa su ranka suskaičiuotais', () => {
+  const r = skaiciuok(bokstas()); const kol = 32, m = bokstas(); const H = m.aukstai.reduce((s, a) => s + a.h - 0.3, 0); art(K(r, 'BET-KOL'), kol * 1 * H, 0.001, 'kolonos'); art(K(r, 'BET-PER'), 42 * (42 * 42 - 6) * 0.3, 0.001, 'perdangos'); art(K(r, 'FAS-STI'), 4 * 42 * (6 + 39 * 3.8), 0.001, 'fasadas'); assert.equal(K(r, 'LIF-GRE'), 8);
+});
+test('parkingo vietos ir ženklinimas – iš pakartojimų', () => { assert.equal(K(skaiciuok(parkingas()), 'PAR-VIE'), 4 * 96); });
+test('sąmata: kiekis × kaina = suma, skyriai = suma, +10 % rinka, PVM, trys lygiai didėja', () => {
+  for (const [id, fn] of Object.entries(VISI)) { const k = skaiciuok(fn()).kaina; let s = 0; for (const e of k.eilutes) if (e.suma != null) { s += e.suma; assert.ok(Math.abs(e.kiekis * e.vntKaina - e.suma) < 0.0051, id + e.kodas); assert.ok(e.saltinis); } art(s, k.sumaBePvm, 1e-9, id); art(k.skyriai.reduce((x, y) => x + y.suma, 0), k.sumaBePvm, 1e-9); art(k.suma, k.sumaBePvm * 1.21, 1e-7); assert.ok(k.lygiai[0].suma < k.lygiai[1].suma && k.lygiai[1].suma < k.lygiai[2].suma); assert.ok(!k.eilutes.some((e) => /rezerv(as|o)\b|nenumatyt/i.test(e.pav)), 'rezervo eilutės būti negali'); }
+  assert.equal(vienetoKaina('PLI-SAN', undefined, 1, 1).kaina, Math.round(kainynas['PLI-SAN'].k[1] * RINKA * 100) / 100);
+});
+test('lygis keičia pagrindinę sumą ir sutampa su lygių lentele', () => { const m = bokstas(); m.vartotojo.kainosLygis = 'premium'; const k = skaiciuok(m).kaina; assert.equal(k.lygis, 'premium'); assert.equal(k.suma, k.lygiai[2].suma); });
+test('trukmė: etapai nuoseklūs ir dangoraižis ilgesnis už hangarą', () => { const T = Object.fromEntries(Object.entries(VISI).map(([k, f]) => [k, skaiciuok(f()).trukme])); assert.ok(T.bokstas.men > 24 && T.bokstas.men < 60, 'bokštas ' + T.bokstas.men); assert.ok(T.hangaras.men < 12, 'hangaras ' + T.hangaras.men); for (const t of Object.values(T)) for (const e of t.etapai) assert.ok(e.men > 0 && e.pabaiga <= t.men + 0.11 && e.formule); });
+test('visi įkainiai turi skyrių ir tris didėjančius lygius', () => { const S = new Set(SKYRIAI.map((x) => x[0])); for (const [k, p] of Object.entries(kainynas)) { assert.ok(S.has(p.sk), k); assert.ok(p.k[0] <= p.k[1] && p.k[1] <= p.k[2], k); } });
+test('sugadintas ar tuščias modelis nemeta klaidos ir neduoda NaN', () => { for (const m of [{}, { aukstai: [] }, { aukstai: [{ id: 'a', nr: 0, z: 0, h: 3, kontura: [[0, 0], [5, 0], [5, 5]] }], elementai: [{ rusis: 'nesamas' }, { rusis: 'kolona' }, { rusis: 'sija', profilis: 'XYZ', kelias: [[0, 0, 0], [1, 0, 0]], medz: 'plienas' }] }]) { const r = skaiciuok(m); assert.ok(Number.isFinite(r.kaina.suma) && Number.isFinite(r.trukme.men), JSON.stringify(m).slice(0, 40)); } });

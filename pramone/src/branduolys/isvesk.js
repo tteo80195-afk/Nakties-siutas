@@ -46,6 +46,7 @@ export function isvesk(m, { patikra = true } = {}) {
 export function papildykRadiniais(m, D) {
   const r = [];
   for (const p of m.pataisyta || []) r.push({ lygis: 'info', kodas: 'pataisyta', tekstas: `Pakeista „${p.param}“: ${p.buvo} → ${p.tapo}. ${p.kodel || ''}`, vieta: p.param });
+  if (m.netinkaRankiniai) r.push({ lygis: 'ispejimas', kodas: 'rankiniai-netinka', tekstas: `Pakeitus pastatą, rankiniai pakeitimai ${m.netinkaRankiniai.length} aukšte (-uose) nebetinka ir laikinai nerodomi`, vieta: m.netinkaRankiniai[0] });
   for (const t of D.triktys) r.push({ lygis: 'klaida', kodas: 'isvestis', tekstas: `Nepavyko suskaičiuoti „${t.dalis}“: ${t.klaida}`, vieta: t.dalis });
   const bandyk = (kas, fn) => { try { r.push(...(fn() || [])); } catch (e) { r.push({ lygis: 'klaida', kodas: 'patikra-luzo', tekstas: `${kas}: ${e.message}` }); } };
   bandyk('Bendra patikra', () => tikrinkModeli(m));
