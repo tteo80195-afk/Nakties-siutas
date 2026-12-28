@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import pirtis from './index.js'; import { klaidos } from './bandymai.js'; import { viduje } from '../../vidus/geom.js'; import { skaiciuok } from '../../statybininkas/skaiciuok.js';
+import pirtis from './index.js'; import { atsitiktiniai, klaidos } from './bandymai.js'; import { viduje } from '../../vidus/geom.js'; import { skaiciuok } from '../../statybininkas/skaiciuok.js';
 
 test('šablonai: bent 6, skirtingos formos, be klaidų ir be pataisymų', () => {
   assert.ok(pirtis.sablonai.length >= 6); assert.ok(new Set(pirtis.sablonai.map((s) => s.param.kompozicija)).size >= 6);
@@ -74,4 +74,14 @@ test('plokščio stogo kraštas: kontūras nesikerta, tarp skirtingo aukščio d
       for (let x = Math.min(...X) + 0.05; x < Math.max(...X); x += 0.13) for (let y = Math.min(...Y) + 0.05; y < Math.max(...Y); y += 0.13) if (viduje([x, y], z.kontura)) { n0++; assert.ok(st.some((e) => viduje([x, y], e.kontura)) || par.some((f) => f([x, y])), `${v}: virš ${z.id} (${x.toFixed(2)}; ${y.toFixed(2)}) nėra stogo`); } }
   }
   assert.ok(n0 > 2000, `patikrinta tik ${n0} taškų`);
+});
+
+test('tarp skirtingo aukščio dalių prie pirties durų lieka laikantis tarpulangis (≥ 0,5 m)', () => {
+  const m = pirtis.sukurk(atsitiktiniai(15)), ats = skaiciuok(m).radiniai.filter((q) => q.kodas === 'apkrovos-kelias' && q.lygis !== 'info'); assert.deepEqual(ats.map((q) => q.tekstas), []);
+  let n = 0;
+  for (const e of m.elementai.filter((q) => (q.rusis === 'langas' || q.rusis === 'durys') && /^s0-sale-/.test(q.id) && q.dydis)) {
+    const gr = e.id.replace(/-[a-z]*\d+$/, ''), k = ((e.kampas || 0) * Math.PI) / 180, t = (q) => q.pos[0] * Math.cos(k) + q.pos[1] * Math.sin(k);
+    for (const o of m.elementai.filter((q) => q.rusis === 'durys' && q !== e && q.id.replace(/-[a-z]*\d+$/, '') === gr)) { n++; const v = Math.abs(t(e) - t(o)) - (e.dydis[0] + o.dydis[0]) / 2; assert.ok(v >= 0.49, `${e.id} ir ${o.id}: ${v.toFixed(2)} m`); }
+  }
+  assert.ok(n > 0, 'nėra ką tikrinti');
 });

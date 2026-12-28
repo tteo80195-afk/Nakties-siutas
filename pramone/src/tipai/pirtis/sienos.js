@@ -100,7 +100,8 @@ export function sulyginkTarpulangius(at) {
 // Vidiniai stiklai: pirties priekis į salę ar galeriją, pertvaros tarp vestibiulio ir kavinės
 export function vidiniaiStiklai(at) {
   for (const s of at) { const d = s.angos.find((o) => o.tipas === 'sauna' || (o.tipas === 'stikl' && [s.a.r, s.b?.r].some((q) => ['poilsis', 'baras', 'kavine'].includes(q)))); if (!d || !s.b || s.b.lauke || [s.a.r, s.b.r].some((q) => q === 'garine' || q === 'rusiska' || q === 'hamamas')) continue;
-    for (const [a, b] of [[0.3, d.t - d.w / 2 - 0.08], [d.t + d.w / 2 + 0.08, s.L - 0.3]]) { const L = Math.min(2.4, b - a); if (L > 0.5) s.angos.push({ t: b <= d.t ? b - L / 2 : a + L / 2, w: L, z0: 0.05, h: d.h - 0.05, rusis: 'langas', tipas: 'vidinis' }); } }
+    const tp = s.a.turis !== s.b.turis ? 0.5 : 0.08;   // tarp skirtingo aukščio dalių siena laiko viršutinę sieną – prie durų lieka tarpulangis
+    for (const [a, b] of [[0.3, d.t - d.w / 2 - tp], [d.t + d.w / 2 + tp, s.L - 0.3]]) { const L = Math.min(2.4, b - a); if (L > 0.5) s.angos.push({ t: b <= d.t ? b - L / 2 : a + L / 2, w: L, z0: 0.05, h: d.h - 0.05, rusis: 'langas', tipas: 'vidinis' }); } }
 }
 // Vidinė apdaila: pirtims – mediena ar akmuo, šlapioms – plytelės, išorinėms sienoms iš vidaus – dažai
 export const APDAILA = { sauna: 'p-sienos-drebule', infra: 'p-sienos-kedras', rusiska: 'p-sienos-liepa', garine: 'p-garines-mozaika', hamamas: 'p-hamamo-marmuras', sale: 'p-sales-tinkas', galerija: 'p-sales-tinkas', dusai: 'p-plytele-sviesi', 'wc-slapias': 'p-plytele-sviesi', wc: 'p-plytele-sviesi', technine: 'gelzbetonis-C30' };
