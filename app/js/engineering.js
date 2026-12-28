@@ -29,6 +29,15 @@
   const roomAt = (p, li, pt) => indoor(p, li).find((r) => G.inPoly(pt, r.pts));
   const utilities = (p) => Object.assign({ water: 'city', sewer: 'city', solar: 0, heat: 'INZ-02', recup: true, emit: 'ufh' }, p.utilities || {});
 
+  /** Sieninio taško vieta išilgai kraštinės: dėžutė telpa sienoje (≥ 8 cm nuo gretimos sienos paviršiaus) ir nepatenka į duris ar langą (z – aukštis, cm; h – pusė dėžutės). */
+  function wallSpot(e, s, ops, z, busy, m = 8) {
+    const lo = e.s0 + m, hi = e.s1 - m; if (hi <= lo) return e.len / 2;
+    const bl = (ops || []).filter((q) => q.e === e && (q.o.kind === 'door' || (z != null && z > (q.o.sill || 0) - 5 && z < (q.o.sill || 0) + (q.o.h || 140) + 5))).map((q) => [q.s - q.o.w / 2 - 10, q.s + q.o.w / 2 + 10]);
+    const near = (busy || []).filter((v) => v > lo - 20 && v < hi + 20), apart = (v) => !near.some((b) => Math.abs(b - v) < 8); // kita dėžutė tame pačiame aukštyje
+    const free = (v) => v >= lo - 0.01 && v <= hi + 0.01 && !bl.some((b) => v > b[0] + 0.01 && v < b[1] - 0.01);
+    s = N.clamp(s, lo, hi); if (free(s) && apart(s)) return s;
+    const c = [s].concat(bl.flat(), near.flatMap((b) => [b - 14, b + 14, b - 28, b + 28])).filter(free).sort((a, b) => Math.abs(a - s) - Math.abs(b - s)); return c.find(apart) != null ? c.find(apart) : c.length ? c[0] : s;
+  }
   /** Kambario kraštinės (prieš laikrodžio rodyklę), su sienos storiu ir normale į vidų. */
   function roomEdges(p, g, r) {
     const pts = G.ccw(r.pts);
@@ -47,8 +56,13 @@
         const seg = g.raw.find((s) => G.proj(s.a, s.b, m).d < 1 && s.rooms.includes(r.id));
         if (!seg || seg.ext) ext = true;
       }
-      out.push({ a, b, len, u, n, t: ext ? S.extWall : S.intWall, ext, i });
+      out.push({ a, b, len, u, n, t: ext ? S.extWall : S.intWall, ext, i, s0: 0, s1: len });
     }
+    // sienos paviršiaus pradžia ir pabaiga: vidiniame kampe gretima siena užima pusę savo storio (kraštinės – sienų ašys)
+    out.forEach((e, k) => {
+      const q = out[(k - 1 + out.length) % out.length], w = out[(k + 1) % out.length], cr = (m, z) => m.u[0] * z.u[1] - m.u[1] * z.u[0];
+      if (cr(q, e) > 0.2) e.s0 = q.t / 2; if (cr(e, w) > 0.2) e.s1 = e.len - w.t / 2;
+    });
     return out;
   }
   const ePt = (e, s, off = 4) => [e.a[0] + e.u[0] * s + e.n[0] * (e.t / 2 + off), e.a[1] + e.u[1] * s + e.n[1] * (e.t / 2 + off)];
@@ -776,7 +790,7 @@
     const { p, levels, L, U } = C;
     const pts = [];
     const add = (o) => { const q = Object.assign({ id: uid('e'), k: 'pt' }, o); pts.push(q); return q; };
-    const wallPt = (R, e, s, o) => { const xy = ePt(e, s, 4); return add(Object.assign({ level: R.li, x: r1(xy[0]), y: r1(xy[1]), ang: eAng(e), room: R.r.id, wall: true }, o)); };
+    const wallPt = (R, e, s, o) => { const busy = pts.filter((q) => q.wall && q.k === 'pt' && q.level === R.li && q.room === R.r.id && q.ang === eAng(e) && q.z != null && o.z != null && Math.abs(q.z - o.z) < 8).map((q) => (q.x - e.a[0]) * e.u[0] + (q.y - e.a[1]) * e.u[1]), xy = ePt(e, wallSpot(e, s, R.ops, o.z, busy), 4); return add(Object.assign({ level: R.li, x: r1(xy[0]), y: r1(xy[1]), ang: eAng(e), room: R.r.id, wall: true }, o)); };
     const atNearest = (R, pt, o, maxD = 90) => {
       const w = onWall(R, pt);
       if (w && w.d - w.e.t / 2 < maxD) return wallPt(R, w.e, w.s, o);
@@ -913,7 +927,11 @@
           if (it.cat === 'recup') return ded(R, b.p, 'recup', { z: 150 });
           if (it.cat === 'sauna-stove') return ded(R, b.p, 'sauna', { z: 50 });
           if (!c.sockets) return;
-          if (c.model === 'bed' || c.model === 'bunk') { (c.model === 'bunk' ? [1] : [-1, 1]).forEach((sg) => sock(add2(b.p, mulv(b.dir, sg * (b.dm.w / 2 + 28))), { n: 2 })); return; }
+          if (c.model === 'bed' || c.model === 'bunk') { (c.model === 'bunk' ? [1] : [-1, 1]).forEach((sg) => {
+            // lova prie šoninės sienos: naktinio stalelio pusėje vietos nėra – rozetė virš čiužinio (70 cm), kitaip liktų sienų sandūroje
+            const q = add2(b.p, mulv(b.dir, sg * (b.dm.w / 2 + 28))), w = onWall(R, q), sp = w ? G.proj(w.e.a, w.e.b, q).t * w.e.len : 0;
+            sock(q, w && w.d - w.e.t / 2 < 90 && (sp < w.e.s0 + 8 || sp > w.e.s1 - 8) ? { n: 2, z: 70 } : { n: 2 });
+          }); return; }
           if (it.cat === 'towel') return sock(b.p, { n: 1, lab: 'RD', ip: true });
           if (it.cat === 'mirror') return sock(b.p, { n: 1, ip: true, z: 120 });
           sock(b.p, { n: Math.min(4, c.sockets), ip: wet || undefined }, c.wall ? 90 : 120);
@@ -1325,8 +1343,8 @@
       const R = C.L[hpIt.level].rooms.find((q) => G.inPoly([hpIt.x, hpIt.y], q.r.pts));
       if (R) {
         const b = itemBack(hpIt);
-        const w = onWall(R, add2(b.p, mulv(b.dir, 90)));
-        const man = ePt(w.e, w.s, 6);
+        const fit = [90, -90].map((v) => add2(b.p, mulv(b.dir, v))).map((q) => ({ q, w: onWall(R, q) })), sOf = (x) => G.proj(x.w.e.a, x.w.e.b, x.q).t * x.w.e.len, w = (fit.find((x) => sOf(x) >= x.w.e.s0 + 20 && sOf(x) <= x.w.e.s1 - 20) || fit[0]).w; // kolektorius telpa sienoje: jei vienoje šilumos siurblio pusėje nėra vietos – kitoje
+        const man = ePt(w.e, wallSpot(w.e, w.s, R.ops, null, null, 20), 6);
         return { li: hpIt.level, room: R.r.id, R, man, dhw: [hpIt.x, hpIt.y], ang: eAng(w.e), e: w.e };
       }
     }
@@ -1334,7 +1352,7 @@
     if (!R) return null;
     const sp = interiorSpot(R);
     const s2 = sp.s + 75 <= sp.e.len - 30 ? sp.s + 75 : sp.s - 75;
-    return { li: R.li, room: R.r.id, R, man: ePt(sp.e, sp.s, 6), dhw: ePt(sp.e, N.clamp(s2, 30, sp.e.len - 30), 30), ang: eAng(sp.e), e: sp.e };
+    return { li: R.li, room: R.r.id, R, man: ePt(sp.e, wallSpot(sp.e, sp.s, R.ops, null, null, 20), 6), dhw: ePt(sp.e, N.clamp(s2, 30, sp.e.len - 30), 30), ang: eAng(sp.e), e: sp.e };
   }
   /** Stovo vieta: drėgnos patalpos kampas virš/po šaltiniu, kuris yra pastato viduje visuose aukštuose. */
   /** Vidiniai patalpų kampai (15 cm nuo sienų paviršių) – stovams ir šachtoms. */
@@ -1466,7 +1484,7 @@
       if (!dtg.length) return;
       let RT0 = [];
       if (li >= g0) RT0 = rootsAt(li).filter((x) => x.q);
-      else RT0 = [{ q: dn || [dtg[0].f.x, dtg[0].f.y], lab: null }];
+      else { const b = (dtg.find((x) => x.wc) || dtg[0]).f; RT0 = [{ q: dn || nearWallPt(li, [b.x, b.y]), lab: null }]; } // rūsyje – prie sienos už unitazo, ne praustuvo vietoje
       if (!RT0.length) return;
       const root = RT0[0].q;
       // prietaisai jungiami prie artimiausio stovo
@@ -1487,7 +1505,10 @@
         }
         if (ri) add({ t: 'stack', level: li, x: r1(rt.q[0]), y: r1(rt.q[1]), lab: rt.lab });
       });
-      if (li < g0) add({ t: 'pump', level: li, x: r1(root[0] - 22), y: r1(root[1] - 22) });
+      if (li < g0) { // siurblinė – toje pačioje patalpoje prie sienos, šalia stovo
+        const R = L[li].rooms.find((x) => G.inPoly(root, x.r.pts)), w = R && onWall(R, root), q = w ? [45, -45, 60, -60].map((v) => ePt(w.e, w.s + v, 28)).find((v) => G.inPoly(v, R.r.pts) && R.edges.every((e) => G.proj(e.a, e.b, v).d > e.t / 2 + 24)) : null;
+        add({ t: 'pump', level: li, x: r1(q ? q[0] : root[0] - 22), y: r1(q ? q[1] : root[1] - 22) });
+      }
       add({ t: 'stack', level: li, x: r1(root[0]), y: r1(root[1]) });
       if (li === g0) {
         const f = extFace(C, li, root);
