@@ -1,15 +1,32 @@
 // Palyginimas su tikrais objektais: ne kalibruoja sumos, o parodo, ar ji patenka į žinomų projektų ribas.
 import { SALTINIAI } from './saltiniai.js';
 const R = { // [šaltinis, matas, pastaba]
+  aukstybinis: [['aukstybinis-28a-talinas-merko', 'm2', '2026 m., su projektavimu; plotas gali būti be požeminių aukštų'], ['varso-tower-m2', 'm2', '53 aukštai, visa projekto kaina su sklypu ir projektavimu'], ['biurai-13a-talinas-merko', 'm2', '13 aukštų, be PVM – apatinė riba'], ['butai-16a-talinas-vektor', 'm2', '2021 m., su parkingu – apatinė riba']],
+  ateitis: [['mokslo-sala-kaunas', 'm2', '2020 m. pradinė sutartis, PVM nenurodytas'], ['krulli-talinas-merko', 'm2', '2026 m., ne daugiau kaip; dalis – paveldo pritaikymas'], ['aukstybinis-28a-talinas-merko', 'm2', '28 aukštų biurai – tik atskaitos taškas'], ['biurai-13a-talinas-merko', 'm2', 'paprastų formų 13 aukštų biurai – apatinė riba']],
   biurai: [['M2-BIURAI-SAVARZELE', 'm2', 'visa investicija; pav:Verslo centras „Sąvaržėlė“, Vilnius'], ['biurai-13a-talinas-merko', 'm2', '13 aukštų, be PVM'], ['de-biurai', 'm2de', ''], ['varso-tower-m2', 'm2', '53 aukštai, visa projekto kaina su sklypu ir projektavimu']],
-  butai: [['socialinis-bustas-talinas', 'm2', 'už naudingą plotą'], ['daugiabutis-ranga-vilnius', 'm2', 'be vidaus įrengimo'], ['nuomos-namas-kuressaare', 'm2', 'už naudingą plotą']],
-  parkingas: [['parkingas-talinas-d-vieta', 'vieta', '2020 m.'], ['parkingas-talinas-oro-uostas-vieta', 'vieta', '2017 m.'], ['parkingas-pozeminis-klaipeda-vieta', 'vieta', 'požeminis, su aikšte – viršutinė riba']],
+  butai: [['socialinis-bustas-talinas', 'm2', 'už naudingą plotą'], ['daugiabutis-ranga-vilnius', 'm2', 'be vidaus įrengimo'], ['butai-16a-talinas-vektor', 'm2', '2021 m., su parkingu'], ['nuomos-namas-kuressaare', 'm2', 'už naudingą plotą']],
+  parkingas: [['parkingas-kaunas-oro-uostas-vieta', 'vieta', 'skaičiai tik iš paieškos santraukos'], ['parkingas-talinas-d-vieta', 'vieta', '2020 m.'], ['parkingas-talinas-oro-uostas-vieta', 'vieta', '2017 m.'], ['parkingas-pozeminis-klaipeda-vieta', 'vieta', 'požeminis, su aikšte – viršutinė riba']],
   pramone: [['M2-SANDELIS-YIT-2026', 'm2', 'projekto vertė; pav:„YIT Lietuva“ sandėlis, Kaunas'], ['M2-SANDELIS-FREDA', 'm2', 'senesnis projektas; pav:„Freda IV“ sandėlis, Kaunas'], ['terminalas-venipak-vilnius', 'm2', 'visa investicija'], ['sandelis-komplektas-lt', 'm2', 'tik karkasas su atitvaromis']],
-  pirtis: [['KAIN-BASEINAS-LENTVARIS', 'm2', 'visa projekto vertė; pav:Lentvario sporto centras su baseinu'], ['sporto-centras-baseinas-kretinga', 'm2', '2023 m.'], ['baseinas-pl-41793', 'm2', ''], ['baseinas-pl-dzialdowo', 'm2', 'už naudingą plotą'], ['sportas-baseinas-rudamina', 'm2', 'planuojama']],
+  pirtis: [['spa-viesbutis-viljandi', 'm2', 'SPA viešbutis, didžioji dalis – viešbutis'], ['KAIN-BASEINAS-LENTVARIS', 'm2', 'visa projekto vertė; pav:Lentvario sporto centras su baseinu'], ['sporto-centras-baseinas-kretinga', 'm2', '2023 m.'], ['baseinas-pl-41793', 'm2', ''], ['baseinas-pl-dzialdowo', 'm2', 'už naudingą plotą'], ['sportas-baseinas-rudamina', 'm2', 'planuojama']],
 };
-export function etalonai(ap, be, bendras, vt = 0) {
+export function etalonai(ap, be, bendras, vt = 0, tipas = '') {
   if (!ap || !(bendras > 0)) return null; const z = ap.zKat, S = (...k) => k.reduce((s, q) => s + (z[q]?.S || 0), 0);
-  const tip = S('parkingas') > bendras * 0.7 ? 'parkingas' : S('sandelis', 'gamyba', 'hangaras') > bendras * 0.5 ? 'pramone' : S('butas') > bendras * 0.35 ? 'butai' : S('baseinas', 'sauna', 'garine') > 0 ? 'pirtis' : 'biurai';
+  const tip = tipas === 'ateitis' ? 'ateitis' : tipas === 'hangaras' ? 'pramone' : S('parkingas') > bendras * 0.7 ? 'parkingas' : S('sandelis', 'gamyba', 'hangaras') > bendras * 0.5 ? 'pramone' : ap.nVirs >= 25 ? 'aukstybinis' : S('butas') > bendras * 0.35 ? 'butai' : S('baseinas', 'sauna', 'garine') > 0 ? 'pirtis' : 'biurai';
   const eil = R[tip].map(([k, m, past]) => { const q = SALTINIAI[k]; if (!q) return null; const v = m === 'm2de' ? 2006 : q.kaina; const [pst, mp] = past.split(/;? ?pav:/); return { pav: mp || q.pav, reiksme: v, vnt: m === 'vieta' ? '€/vieta' : '€/m²', saltinis: q.trumpai, url: q.url, sutikrinta: !!q.ok, pastaba: m === 'm2de' ? 'perskaičiuota iš 2010 m. rodiklio 1040 €/m² į 2026 m. kainas, su PVM' : pst, musu: m === 'vieta' ? (vt ? be / vt : null) : be / bendras }; }).filter(Boolean);
-  return { tipas: tip, eilutes: eil, pastaba: 'Palyginimui, be PVM. Objektų apimtis, metai ir plotų matavimas skiriasi.' };
+  // Į ribas – tik tos pačios paskirties ir apimties objektai: be „tik karkasas“, sklypo, kitos paskirties orientyrų ir nepatikrintų.
+  const f = (v) => Math.round(v).toLocaleString('lt-LT'), tik = eil.filter((e) => e.sutikrinta && e.musu != null && !/tik karkasas|sklyp|riba|atskaitos|su PVM|planuojama/.test(e.pastaba)), v = tik.map((e) => e.reiksme), nuo = Math.min(...v), iki = Math.max(...v), mus = tik[0]?.musu;
+  for (const e of eil) e.ribose = tik.includes(e);
+  const vieta = !tik.length ? null : mus < nuo ? 'maziau' : mus > iki ? 'daugiau' : 'tarp', vnt = tik[0]?.vnt, proc = (a) => `${f(Math.abs(mus / a - 1) * 100)} %`;
+  const isvada = !vieta ? 'Panašaus objekto su patikrinta kaina nerasta – kaina yra prielaida, tikslinama.' : tik.length === 1 ? `Panašus objektas su skelbta kaina rastas tik vienas – ${f(nuo)} ${vnt}; šis projektas ${proc(nuo)} ${mus < nuo ? 'pigesnis' : 'brangesnis'}. Iš vieno objekto išvados daryti negalima, todėl kaina – prielaida, tikslinama.` : vieta === 'tarp' ? `Patenka tarp ${tik.length} panašių objektų: ${f(nuo)}–${f(iki)} ${vnt}.` : `${proc(vieta === 'maziau' ? nuo : iki)} ${vieta === 'maziau' ? 'pigiau už pigiausią' : 'brangiau už brangiausią'} iš ${tik.length} panašių objektų (${f(nuo)}–${f(iki)} ${vnt}) – tikslinti rangovo pasiūlymu.`;
+  return { tipas: tip, eilutes: eil, vieta, isvada, pastaba: 'Palyginimui, be PVM. Objektų apimtis ir plotų matavimas skiriasi, senesnių metų kainos neindeksuotos.' };
 }
+// Skelbtos statybos trukmės: planuotos datos iš rangovų pranešimų, atidaryta 2026-12-28.
+export const TRUKMES = [
+  { pav: 'Biurai „Lõõtsa 1 B/C“, Talinas', aukstai: 13, plotas: 27300, men: 24, pastaba: '2025 m. lapkritis – 2027 m. lapkritis', url: 'https://www.inderes.dk/en/releases/construction-contract-in-estonia-office-building-in-tallinn-1' },
+  { pav: 'Butų namai „Vektor“, Talinas', aukstai: 16, plotas: 38000, men: 29, pastaba: '2021 m. liepa – 2023 m. pabaiga, su projektavimu', url: 'https://adaur.ee/nordecon-construction-contract-vektor-commercial-and-residential-complex' },
+  { pav: 'Bokštas „Skyliner“, Varšuva', aukstai: 40, plotas: 85934, men: 33, pastaba: '2017 m. rugsėjis – 2020 m. vidurys, dar 5 požeminiai aukštai', url: 'https://www.vinci.com/en/newsroom/news/skyliner-new-tower-skies-above-warsaw' },
+  { pav: 'Bokštas „Skyliner II“, Varšuva', aukstai: 28, plotas: 24000, men: 34, pastaba: 'nuo 2024 m. vasario', url: 'https://europaproperty.com/warbud-named-skyliner-ii-general-contractor' },
+  { pav: 'Bokštas „City Plaza 2“, Talinas', aukstai: 28, plotas: 21000, men: 40, pastaba: '3 metai ir 4 mėnesiai, su projektavimu', url: 'https://merko.ee/en/ehitame-city-plaza-2-arihoone/' },
+];
+// Du artimiausi pagal plotą ir aukštus; kai pastatas už skelbtų ribų (mažiau nei pusė ar daugiau nei dvigubai) – palyginimo nėra.
+export const trukmiuPalyginimas = (ap) => TRUKMES.map((t) => ({ ...t, d: Math.abs(Math.log(t.plotas / Math.max(1, ap.bendras))) + Math.abs(Math.log(t.aukstai / Math.max(1, ap.nVirs))) })).filter((t) => t.d < 1.1).sort((a, b) => a.d - b.d).slice(0, 2);

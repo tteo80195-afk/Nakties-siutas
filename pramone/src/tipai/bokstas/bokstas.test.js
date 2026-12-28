@@ -97,3 +97,13 @@ test('butų bokšto balkonai: kiekvienas butas turi balkoną, zonos už fasado, 
     for (const z of b.filter((x) => x.aukstas === 'a5')) { assert.ok(z.kontura.every((q) => !viduje(a.kontura, ...q) || ikiKonturo(a.kontura, ...q) < 0.02), `${forma}: balkonas pastato viduje`); assert.ok(m.rysiai.a5.some((r) => r.includes(z.id))); }
   }
 });
+
+test('butų bokštas: numeriai skirtingi, prasideda aukštu, žyma plane – savo buto viduje', () => {
+  const m = T.sukurk(T.sablonai.find((s) => s.id === 'butu-bokstas').param), N = m.butai.map((b) => b.numeris);
+  assert.equal(new Set(N).size, N.length);
+  for (const b of m.butai) { assert.ok(b.numeris.startsWith(String(+b.aukstas.slice(1))), b.numeris); assert.ok(b.vieta && m.zonos.some((z) => z.butas === b.id && !z.lauke && viduje(z.kontura, ...b.vieta)), `butas ${b.numeris}`); }
+});
+
+test('vėjo poslinkis: antros eilės poveikis ≥ 1, tikėtinos ribos H/500–H/5000', () => {
+  for (const s of T.sablonai) { const v = T.sukurk(s.param).skaiciavimai.vejas; assert.ok(v.k2 >= 1 && v.k2 < 1.35, `${s.id}: k2 ${v.k2}`); assert.ok(v.santykis >= 500 && v.santykis <= 5000, `${s.id}: H/${v.santykis}`); }
+});

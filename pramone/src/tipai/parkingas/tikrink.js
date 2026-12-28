@@ -26,7 +26,7 @@ function langeliai(e, z) {
 }
 export function surink(m) {
   const kl = m.elementai.filter((e) => ['kolona', 'siena', 'pertvara', 'liftas'].includes(e.rusis) || (e.rusis === 'iranga' && !['uzkarda', 'saules-stogine', 'ikroviklis', 'gaisrinis-skydas', 'rampos-stogelis'].includes(e.modelis) && e.sluoksnis === 'iranga')), vv = m.elementai.filter((e) => e.rusis === 'vieta');
-  return m.aukstai.map((a) => {
+  return m.aukstai.filter((a) => !a.stogas).map((a) => {
     const xs = a.kontura.map((p) => p[0]), ys = a.kontura.map((p) => p[1]), X0 = Math.min(...xs), X1 = Math.max(...xs), Y0 = Math.min(...ys), Y1 = Math.max(...ys), sav = (r) => r.x1 > X0 - 0.4 && r.x0 < X1 + 0.4 && (r.y0 + r.y1) / 2 > Y0 - 0.05 && (r.y0 + r.y1) / 2 < Y1 + 0.05;
     const vietos = vv.flatMap((e) => langeliai(e, a.z).map((r) => ({ ...r, tipas: e.meta.tipas }))).filter(sav);
     return { a, vietos, kolonos: kl.filter((e) => e.rusis === 'kolona').flatMap((e) => langeliai(e, a.z)).filter(sav), sienos: kl.filter((e) => e.rusis !== 'kolona').flatMap((e) => langeliai(e, a.z)).filter(sav) };

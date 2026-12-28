@@ -6,8 +6,10 @@ const daug = (p) => p.antzeminiai + p.pozeminiai > 1, virs = (p) => p.antzeminia
 export const parametrai = [
   P('antzeminiai', 'Lygiai virš žemės (su stogo aikštele)', 'Tūris', 0, 8, 1, 4),
   P('pozeminiai', 'Lygiai po žeme', 'Tūris', 0, 5, 1, 0),
-  P('ilgis', 'Ilgis', 'Tūris', 30, 150, 1, 64, 'm'),
-  P('moduliai', 'Važiavimo juostos (kiekviena ~16 m pločio)', 'Tūris', 1, 5, 1, 2),
+  J('pagalVietas', 'Dydį parinkti pagal vietų skaičių', 'Tūris', false),
+  P('norimaVietu', 'Norimas vietų skaičius', 'Tūris', 20, 2000, 10, 300, '', { rodyti: (p) => p.pagalVietas === true }),
+  P('ilgis', 'Ilgis', 'Tūris', 30, 150, 1, 64, 'm', { rodyti: (p) => !p.pagalVietas }),
+  P('moduliai', 'Važiavimo juostos (kiekviena ~16 m pločio)', 'Tūris', 1, 5, 1, 2, '', { rodyti: (p) => !p.pagalVietas }),
   R('forma', 'Plano forma', 'Tūris', 'staciakampis', [['staciakampis', 'Stačiakampis'], ['l', 'L raidė']], { rodyti: (p) => p.moduliai > 1 && p.rampa !== 'pusaukstis' }),
   P('aukstis', 'Lygio aukštis (grindys – grindys)', 'Tūris', 2.7, 3.4, 0.05, 3, 'm'),
   R('rampa', 'Rampa', 'Eismas', 'tiesi', [['tiesi', 'Tiesi viduryje'], ['isorine', 'Tiesi prie krašto'], ['sraigtas', 'Sraigtinė bokšte'], ['sraigtai2', 'Dvi sraigtinės'], ['pusaukstis', 'Pusaukščiai su trumpomis rampomis']], { rodyti: daug }),

@@ -32,7 +32,7 @@ export function kaina(kiekiai, { bendras, aukstu, lygis: pas, ap, vietos }) {
   return {
     suma: a.suma, sumaBePvm: a.sumaBePvm, pvm: a.pvm, uzM2: uz(a.suma), uzM2BePvm: uz(a.sumaBePvm), plotas: bendras, eilutes: a.eilutes, skyriai, lygis: a.id, lygioPav: a.pav,
     lygiai: visi.map((v) => ({ id: v.id, pav: v.pav, suma: v.suma, sumaBePvm: v.sumaBePvm, uzM2: uz(v.suma), uzM2BePvm: uz(v.sumaBePvm) })),
-    kilme: a.kilme, prielaiduDalis: a.kilme.prielaida, etalonas: etalonai(ap, a.sumaBePvm, bendras, vietos), neiskaiciuota: NEISKAICIUOTA, valiuta: 'EUR',
+    kilme: a.kilme, prielaiduDalis: a.kilme.prielaida, etalonas: etalonai(ap, a.sumaBePvm, bendras, vietos, ap?.tipas), neiskaiciuota: NEISKAICIUOTA, valiuta: 'EUR',
     pastaba: 'Rinkos kaina: bazinė kaina +10 %. Rezervo eilutės nėra. Neperžiūrėta specialisto – tik pagalbinė priemonė.',
   };
 }

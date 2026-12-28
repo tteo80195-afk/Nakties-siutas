@@ -4,7 +4,7 @@ const RUSYS = new Set(['perdanga', 'stogas', 'langas', 'iranga', 'skydas']);
 // stiklas – ar stiklinis atriumo stogas laikomas danga (apkrovai – taip, plokščio stogo plotui – ne, nes jis skaičiuojamas atskirai)
 export function atviriKiemai(m, { stiklas = true } = {}) {
   const sviesstogis = stiklas && (m.elementai || []).some((e) => e.meta?.sviesstogis || e.meta?.tinklinisKupolas);
-  const deng = (m.elementai || []).filter((e) => RUSYS.has(e.rusis) && e.sluoksnis !== 'aplinka' && (e.kontura?.length > 2 || (e.pos && e.dydis?.[0] * e.dydis?.[1] > 4))), yraPlokste = deng.some((e) => e.rusis === 'perdanga' || e.rusis === 'stogas');
+  const deng = (m.elementai || []).filter((e) => RUSYS.has(e.rusis) && e.sluoksnis !== 'aplinka' && !(e.meta?.paskirtis === 'fasadas' && !/kupolas/.test(e.modelis || '')) /* fasado oda kiemo neuždengia */ && (e.kontura?.length > 2 || (e.pos && e.dydis?.[0] * e.dydis?.[1] > 4))), yraPlokste = deng.some((e) => e.rusis === 'perdanga' || e.rusis === 'stogas');
   const dengtas = (c, z) => deng.some((e) => (e.kartoti || [[0, 0, 0]]).some((k) => {
     const v = (e.pos?.[2] || 0) + (k[2] || 0) + (e.storis || (e.kontura ? 0 : e.dydis?.[2]) || 0); if (v < z - 1.6) return false;
     const q = [c[0] - (k[0] || 0), c[1] - (k[1] || 0)]; if (e.kontura) return viduje(q, e.kontura) && !(e.skyles || []).some((h) => viduje(q, h));
