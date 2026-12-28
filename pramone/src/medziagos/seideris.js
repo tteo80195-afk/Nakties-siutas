@@ -59,7 +59,7 @@ vec3 kambarys(Lakstas l, vec3 V, vec3 N, vec3 T, float vak, vec3 sil){
   else c=vec3(.60,.60,.59);
   // stalai ir žmonių siluetai 1,6 m gylyje
   float ts=1.6/d.z; if(ts<t){ vec3 q=vec3(fx,y,0.)+d*ts; float sg=floor(q.x/1.05); float ba=.74+.46*step(.55,hB(vec2(sg,lyg)))*step(.18,abs(fract(q.x/1.05)-.5)*-1.+.5); if(q.y<ba) { c=mix(vec3(.20,.21,.23),vec3(.34,.31,.28),hB(vec2(sg,lyg+3.))); p=q; lemp=0.; slop=.75; } }
-  vec3 dien=c*(.05+.36*slop)+vec3(.55)*lemp*float(on)*.5;
+  vec3 dien=c*(.11+.50*slop)+vec3(.62)*lemp*float(on)*.7;
   vec3 kr=mix(sil,vec3(.80,.90,1.),step(.74,rz)*.75);
   vec3 vakr=on? kr*(c*(.62+.5*smoothstep(0.,2.6,p.y))+lemp*2.2)*(.75+.5*r) : c*.018*vec3(.7,.8,1.1);
   // užtraukta roletinė užuolaida daliai langų
