@@ -37,3 +37,7 @@ test('šaltinių tekstuose klientui – be darbinių pastabų, bet abejonė liek
   for (const [k, q] of Object.entries(SALTINIAI)) assert.ok(!re.test(`${q.pav} ${q.trumpai}`), `${k}: ${q.trumpai}`); for (const [k, q] of Object.entries(NORMOS)) assert.ok(!re.test(`${q.t} ${q.s} ${q.past || ''} ${q.p}`), `${k}: ${q.t} ${q.past}`);
   assert.ok(Object.values(NORMOS).filter((q) => !q.ok).length > 0); assert.equal(SALTINIAI[Object.keys(SALTINIAI).find((k) => /Skelbiu\.lt skelbimas/.test(SALTINIAI[k].trumpai))].ok, 0);
 });
+test('viešbučio numeriai – su vėsinimu ir konvektoriais, butai – ne', () => {
+  for (const [t, id] of [['bokstas', 'apvalus-viesbutis'], ['ateitis', 'pusmenulis']]) { const S = skaiciuok(modelis(t, id)), n = S.ap.zKat.butas.S; assert.ok(kiek(S, /^INZ-SIL-KON/) > n, id); assert.ok(kiek(S, /^INZ-SIL-GYV/) < 1, id); const kW = S.kiekiai.find((q) => q.kodas === 'INZ-SAL').kiekis; assert.ok(kW * 1000 / S.ap.bendras > 9, `${id}: ${kW} kW`); }
+  const S = skaiciuok(modelis('daugiabutis', 'l-namas')); assert.ok(Math.abs(kiek(S, /^INZ-SIL-GYV/) - S.ap.zKat.butas.S) < 1);
+});

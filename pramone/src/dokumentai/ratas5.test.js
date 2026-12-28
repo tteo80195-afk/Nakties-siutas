@@ -16,3 +16,9 @@ test('eksplikacija: terasos nesumuojamos į patalpas, patalpų suma ne didesnė 
   for (const l of lapai(m, null, { dalys: ['planai'] }).filter((q) => q.grupe === 'Planai')) { const t = String(svg(l)), a = S.ap.aukstai.find((q) => q.id === l.aukstas), vid = a.zonos.filter((z) => !['balkonas', 'tuscia'].includes(z.k)).reduce((s, z) => s + z.S, 0); assert.ok(vid <= a.S + 0.5, l.id); if (a.zonos.some((z) => z.k === 'balkonas')) { n++; assert.match(t, /be balkonų ir terasų/); assert.match(t, /Balkonai ir terasos/); } }
   assert.ok(n > 0);
 });
+test('plano lapas: bendri matmenys – pastato, ne terasų; pusaukščių lape pasakyta, kad tai pusė pastato', async () => {
+  const { svg } = await import('./rinkinys.js'), sar = (t, id) => lapai(modelis(t, id), null, { dalys: ['planai'] }).filter((q) => q.grupe === 'Planai').map((l) => String(svg(l)));
+  for (const t of sar('daugiabutis', 'taskinis-16')) { assert.match(t, />16600</); assert.doesNotMatch(t, />(21480|20180)</); }
+  const P = sar('parkingas', 'pusaukstis'); assert.ok(P.length >= 3); for (const t of P) { assert.match(t, /viena pastato pusė; visas pastatas 57,10 × 35,56 m/); assert.doesNotMatch(t, /aukštai\. Tipinis/); }
+  for (const id of ['miesto', 'kombinuotas']) for (const t of sar('parkingas', id)) assert.doesNotMatch(t, /viena pastato pusė/); for (const t of sar('daugiabutis', 'kvartalas-kiemas')) assert.doesNotMatch(t, /viena pastato pusė/);
+});
