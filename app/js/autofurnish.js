@@ -1431,7 +1431,13 @@
     const att = N.Attic && N.Attic.info ? N.Attic.info(p) : null;
     if (!att || att.li !== it.level || !N.Attic.ceilAt) return true;
     const dm = N.itemDims(it), top = (it.z != null ? it.z : (DEF(it.cat) || {}).z || 0) + (/^(bed|crib|bunk)/.test(it.cat) ? Math.min(dm.h, 65) : dm.h); // lovai – čiužinio aukštis (galvūgalis gali būti žemas)
-    return G.itemPts(it, dm.w, dm.d).every((q) => N.Attic.ceilAt(p, q[0], q[1]) >= top + 2);
+    return G.itemPts(it, dm.w, dm.d).every((q) => N.Attic.ceilAt(p, q[0], q[1]) >= top + 2) && headOk(p, it);
+  }
+  /** Ta pati lovos galvūgalio taisyklė kaip apstatant (≥ 160 cm) – ir perkeliant: kitaip vėlesnis perstūmimas pakišdavo galvą po šlaitu (g-15-1-3-2: 152 cm). */
+  function headOk(p, it) {
+    if (!/^bed/.test(it.cat) || /knee/.test(it.cat)) return true;
+    const dm = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180;
+    return [-0.4, 0, 0.4].every((sx) => [-dm.d / 2 + 8, -dm.d / 2 + 55].every((yy) => { const q = G.rot([sx * dm.w, yy], a); return N.Attic.ceilAt(p, q[0] + it.x, q[1] + it.y) >= 160; }));
   }
   function fcFix(p, li, roomIds, opt = {}) {
     const FC = N.FurnCheck;
@@ -1453,7 +1459,7 @@
       const lim = Math.min(...G.itemPts(it, dm0.w, dm0.d).map((q) => N.Attic.ceilAt(p, q[0], q[1]))) - 3 - (it.z != null ? it.z : (DEF(it.cat) || {}).z || 0);
       if (!(lim >= Math.min(0.7 * dm0.h, 90))) return false;
       it.h = Math.floor(lim);
-      return true;
+      return headOk(p, it);
     };
     for (let guard = 0; guard < 14; guard++) {
       const rel = iss.filter((x) => roomOfIss(x) && !(x.kind === 'pass' && fcPassOk.get(x.room) === false));
