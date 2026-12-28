@@ -35,7 +35,7 @@ function laisvas(s, w, kur) {                                        // artimiau
   // Išorinėje sienoje prie angos lieka bent 0,5 m tarpulangis – jis laiko perdangą; jei netelpa – 0,2 m
   for (const [kr, tp] of isorine(s) ? [[0.5, 0.5], [0.2, 0.3]] : [[0.2, 0.3]]) {
     const T = []; for (let t = w / 2 + kr; t <= s.L - w / 2 - kr + 1e-9; t += 0.1) T.push(t);
-    T.sort((a, b) => Math.abs(a - kur) - Math.abs(b - kur)); const g = T.find((t) => s.angos.every((o) => Math.abs(o.t - t) >= (o.w + w) / 2 + tp)); if (g !== undefined) return g;
+    T.sort((a, b) => Math.abs(a - kur) - Math.abs(b - kur)); const g = T.find((t) => (s.kraigas === undefined || Math.abs(s.kraigas - t) >= w / 2 + 0.12) /* kraigo statramstis angoje nestovi */ && s.angos.every((o) => Math.abs(o.t - t) >= (o.w + w) / 2 + tp)); if (g !== undefined) return g;
   }
 }
 // Kraigo statramstis (s.kraigas – jo vieta sienoje): durys ir langai jo aplenkia
