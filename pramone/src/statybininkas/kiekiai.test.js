@@ -8,7 +8,7 @@ test('hangaro plienas, grindys ir sienos sutampa su ranka suskaičiuotais', () =
   const r = skaiciuok(hangaras()); art(K(r, 'PLI-KON'), (22 * 9 * 141.8 + 13 * 60 * 22.4) / 1000, 0.01, 'plienas'); art(K(r, 'BET-GRI'), 60 * 36 * 0.2); art(K(r, 'BET-PAM'), 22 * 2.4 * 2.4 * 1.5, 0.001); art(K(r, 'FAS-DAU'), 2 * (60 + 36) * 11 - 54, 0.001); assert.equal(K(r, 'IRA-KRA'), 10);
 });
 test('dangoraižio betonas ir stiklas sutampa su ranka suskaičiuotais', () => {
-  const r = skaiciuok(bokstas()); const kol = 32, m = bokstas(); const H = m.aukstai.reduce((s, a) => s + a.h - 0.25, 0); art(K(r, 'BET-KOL'), kol * 1 * H, 0.001, 'kolonos'); art(K(r, 'BET-PER'), 42 * (42 * 42 - 6) * 0.25, 0.001, 'perdangos'); art(K(r, 'FAS-STI'), 4 * 42 * (6 + 39 * 3.8), 0.001, 'fasadas'); assert.equal(K(r, 'LIF-GRE'), 8);
+  const r = skaiciuok(bokstas()); const kol = 32, m = bokstas(); const H = m.aukstai.reduce((s, a) => s + a.h - 0.3, 0); art(K(r, 'BET-KOL'), kol * 1 * H, 0.001, 'kolonos'); art(K(r, 'BET-PER'), 42 * (42 * 42 - 6) * 0.3, 0.001, 'perdangos'); art(K(r, 'FAS-STI'), 4 * 42 * (6 + 39 * 3.8), 0.001, 'fasadas'); assert.equal(K(r, 'LIF-GRE'), 8);
 });
 test('parkingo vietos ir ženklinimas – iš pakartojimų', () => { assert.equal(K(skaiciuok(parkingas()), 'PAR-VIE'), 4 * 96); });
 test('sąmata: kiekis × kaina = suma, skyriai = suma, +10 % rinka, PVM, trys lygiai didėja', () => {

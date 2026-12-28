@@ -1725,5 +1725,2157 @@
   "redakcija": "suvestinė nuo 2006-02-12",
   "patikrinta": true,
   "citata": "Statinių vėjo apkrova [7.7] | 0,6 | 0,2 | 0 |"
+ },
+ {
+  "kodas": "parkingas_pozeminis_gylis",
+  "tema": "gaisras",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Požeminė saugykla – I atsparumo laipsnio, 1 kategorijos, žemiausių grindų altitudė ne giliau kaip 15 m",
+  "dydis": 15,
+  "vnt": "m",
+  "salyga": "požeminė",
+  "aktas": "Automobilių saugyklų gaisrinės saugos taisyklės, PAGD Nr. 1-44",
+  "punktas": "28",
+  "url": "https://teisora.lt/lt/eTar/TAR.81FB60EBD1FC",
+  "redakcija": "suvestinė nuo 2019-11-01",
+  "patikrinta": true,
+  "citata": "jų žemiausio požeminio aukšto grindų altitudė neturi viršyti 15 m"
+ },
+ {
+  "kodas": "parkingas_pozeminis_skyrius",
+  "tema": "gaisras",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Požeminės saugyklos gaisrinio skyriaus plotas ne didesnis kaip 6000 m²",
+  "dydis": 6000,
+  "vnt": "m²",
+  "salyga": "požeminė; dar tikrinama 1-338 formulė",
+  "aktas": "Automobilių saugyklų gaisrinės saugos taisyklės, PAGD Nr. 1-44",
+  "punktas": "29",
+  "url": "https://teisora.lt/lt/eTar/TAR.81FB60EBD1FC",
+  "redakcija": "suvestinė nuo 2019-11-01",
+  "patikrinta": true,
+  "citata": "tačiau neturi viršyti 6 000 kv. m"
+ },
+ {
+  "kodas": "parkingas_ugniagesiu_liftas",
+  "tema": "liftai",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Ugniagesių liftas kiekviename skyriuje, kai požeminė saugykla gilesnė kaip 9 m arba mechanizuota",
+  "dydis": 9,
+  "vnt": "m",
+  "salyga": "LST EN 81-72",
+  "aktas": "Automobilių saugyklų gaisrinės saugos taisyklės, PAGD Nr. 1-44",
+  "punktas": "23",
+  "url": "https://teisora.lt/lt/eTar/TAR.81FB60EBD1FC",
+  "redakcija": "suvestinė nuo 2019-11-01",
+  "patikrinta": true,
+  "citata": "kurių žemiausio požeminio aukšto grindų altitudė viršija 9 m, ir mechanizuotose automobilių saugyklose"
+ },
+ {
+  "kodas": "parkingas_zmoniu_skaicius",
+  "tema": "evakuacija",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Žmonių skaičius saugykloje – 60 % automobilių skaičiaus",
+  "dydis": 0.6,
+  "vnt": "žm./automobiliui",
+  "salyga": "",
+  "aktas": "Automobilių saugyklų gaisrinės saugos taisyklės, PAGD Nr. 1-44",
+  "punktas": "38",
+  "url": "https://teisora.lt/lt/eTar/TAR.81FB60EBD1FC",
+  "redakcija": "suvestinė nuo 2019-11-01",
+  "patikrinta": true,
+  "citata": "38. Automobilių saugyklose žmonių skaičius nustatomas 60 proc. automobilių skaičiaus."
+ },
+ {
+  "kodas": "parkingas_kelio_ilgis",
+  "tema": "evakuacija",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Kelio iki išėjimo ilgis: požeminė ≤ 3 m gylio – 50 m, giliau – 40 m; uždara antžeminė virš 6 m – 50 m, žemiau – 60 m; atvira virš 6 m – 70 m, žemiau – 80 m",
+  "dydis": {
+   "pozemine_iki_3m": 50,
+   "pozemine_virs_3m": 40,
+   "uzdara_virs_6m": 50,
+   "uzdara_iki_6m": 60,
+   "atvira_virs_6m": 70,
+   "atvira_iki_6m": 80
+  },
+  "vnt": "m",
+  "salyga": "I atsparumo laipsnis; II laipsniui −30 %, III laipsniui −50 %; aklakelis iki pusės",
+  "aktas": "Automobilių saugyklų gaisrinės saugos taisyklės, PAGD Nr. 1-44",
+  "punktas": "48, 4 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.81FB60EBD1FC",
+  "redakcija": "suvestinė nuo 2019-11-01",
+  "patikrinta": true,
+  "citata": "II atsparumo ugniai laipsnio pastatams nurodyti atstumai turi būti mažinami 30 proc., o III atsparumo – 50 proc.",
+  "pastaba": "Šaltinio tekste ženklas „≤“ lentelės antraštėje neperteiktas; riba aiški iš gretimų eilučių."
+ },
+ {
+  "kodas": "parkingas_iseju_plotis",
+  "tema": "evakuacija",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Išėjimo plotis: iki 15 žm. – 0,85 m; 16–50 – 0,9 m; 51 ir daugiau – 1,2 m",
+  "dydis": {
+   "iki_15": 0.85,
+   "16_50": 0.9,
+   "nuo_51": 1.2
+  },
+  "vnt": "m",
+  "salyga": "",
+  "aktas": "Automobilių saugyklų gaisrinės saugos taisyklės, PAGD Nr. 1-44",
+  "punktas": "40.1–40.3",
+  "url": "https://teisora.lt/lt/eTar/TAR.81FB60EBD1FC",
+  "redakcija": "suvestinė nuo 2019-11-01",
+  "patikrinta": true,
+  "citata": "40.1. 0,85 m – 15 ir mažiau žmonių"
+ },
+ {
+  "kodas": "parkingas_laiptu_plotis",
+  "tema": "evakuacija",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Laiptų plotis: iki 15 žm. – 0,9 m; 16–200 – 1,2 m; 201 ir daugiau – 1,35 m",
+  "dydis": {
+   "iki_15": 0.9,
+   "16_200": 1.2,
+   "nuo_201": 1.35
+  },
+  "vnt": "m",
+  "salyga": "žmonių viename aukšte",
+  "aktas": "Automobilių saugyklų gaisrinės saugos taisyklės, PAGD Nr. 1-44",
+  "punktas": "41.1–41.3",
+  "url": "https://teisora.lt/lt/eTar/TAR.81FB60EBD1FC",
+  "redakcija": "suvestinė nuo 2019-11-01",
+  "patikrinta": true,
+  "citata": "41.3. 1,35 m – pastatuose ir patalpose, kurių viename aukšte būna 201 ir daugiau žmonių"
+ },
+ {
+  "kodas": "parkingas_sliuzas",
+  "tema": "gaisras",
+  "tipai": [
+   "parkingas",
+   "daugiabutis",
+   "bokstas",
+   "ateitis"
+  ],
+  "reikalavimas": "Prieš bendrus liftus ir laiptines saugyklos aukštuose – EI 45 šliuzas su oro viršslėgiu",
+  "dydis": "EI 45",
+  "vnt": "atsparumas ugniai",
+  "salyga": "netaikoma atviroms saugykloms",
+  "aktas": "Automobilių saugyklų gaisrinės saugos taisyklės, PAGD Nr. 1-44",
+  "punktas": "21",
+  "url": "https://teisora.lt/lt/eTar/TAR.81FB60EBD1FC",
+  "redakcija": "suvestinė nuo 2019-11-01",
+  "patikrinta": true,
+  "citata": "būtina įrengti EI 45 atsparumo ugniai priešgaisrinius šliuzus su oro viršslėgiu"
+ },
+ {
+  "kodas": "parkingas_laiptines_pozemine",
+  "tema": "evakuacija",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Požeminėje saugykloje, giliau kaip 3 m arba kai aukšte > 50 žm., abu keliai – N2 arba N3 laiptinės",
+  "dydis": {
+   "gylis_m": 3,
+   "zmones": 50,
+   "tipas": "N2/N3"
+  },
+  "vnt": "m; žm.",
+  "salyga": "",
+  "aktas": "Automobilių saugyklų gaisrinės saugos taisyklės, PAGD Nr. 1-44",
+  "punktas": "37, 1 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.81FB60EBD1FC",
+  "redakcija": "suvestinė nuo 2019-11-01",
+  "patikrinta": true,
+  "citata": "A >3 |N2 arba N3 tipo laiptinė |N2 arba N3 tipo laiptinė"
+ },
+ {
+  "kodas": "parkingas_rampu_skaicius",
+  "tema": "parkavimas",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Rampos: iki 100 automobilių – viena vienpusė; 100–1000 – viena dvipusė arba dvi vienpusės; daugiau kaip 1000 – dvi dvipusės",
+  "dydis": {
+   "iki_100": "1 vienpusė",
+   "100_1000": "1 dvipusė arba 2 vienpusės",
+   "virs_1000": "2 dvipusės"
+  },
+  "vnt": "rampos",
+  "salyga": "automobiliai visuose aukštuose, išskyrus pirmą",
+  "aktas": "STR 2.02.08:2012 „Automobilių saugyklų projektavimas“, Nr. D1-83",
+  "punktas": "13.1–13.3",
+  "url": "https://teisora.lt/lt/eTar/TAR.C2B38E4BAC50",
+  "redakcija": "suvestinė 2012-05-01 – 2027-01-01",
+  "patikrinta": true,
+  "citata": "13.2. nuo 100 iki 1000 automobilių – viena dvipusė rampa arba dvi vienpusės rampos",
+  "pastaba": "Aktas netenka galios 2027-01-01; pakeičia STR 2.02.12:2026, kuriame tokios eilutės neradau – tikrinti specialistui."
+ },
+ {
+  "kodas": "parkingas_rampos_nuolydis",
+  "tema": "parkavimas",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Rampos išilginis nuolydis: uždara tiesi ≤ 18 %, kreivinė ≤ 13 %, atvira ≤ 10 %; skersinis ≤ 6 %",
+  "dydis": {
+   "uzdara_tiesi": 18,
+   "kreivine": 13,
+   "atvira": 10,
+   "skersinis": 6
+  },
+  "vnt": "%",
+  "salyga": "saugykla > 10 automobilių",
+  "aktas": "STR 2.02.12:2026 „Pastatai“, 2026-07-08 Nr. D1-129",
+  "punktas": "92.1–92.2",
+  "url": "https://teisora.lt/lt/eTar/753873807a8c11f1b53dfa020e517810",
+  "redakcija": "įsigalioja 2027-01-01",
+  "patikrinta": true,
+  "citata": "uždarų tiesių rampų išilginis nuolydis judėjimo ašies atžvilgiu turi būti ne didesnis kaip 18 procentų, kreivinių (sraigtinių) rampų – ne didesnis kaip 13 procentų",
+  "pastaba": "Reikšmė skirta projektams pagal nuo 2027-01-01 galiojantį STR 2.02.12:2026. Tos pačios reikšmės iki tol – STR 2.02.08:2012 20 p."
+ },
+ {
+  "kodas": "parkingas_aukstis",
+  "tema": "parkavimas",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Pravažiavimo aukštis ≥ 2 m ir ≥ 0,2 m daugiau už aukščiausią automobilį",
+  "dydis": {
+   "min": 2.0,
+   "atsarga": 0.2
+  },
+  "vnt": "m",
+  "salyga": "iki labiausiai išsikišusių konstrukcijų ir įrenginių",
+  "aktas": "STR 2.02.12:2026 „Pastatai“, 2026-07-08 Nr. D1-129",
+  "punktas": "88",
+  "url": "https://teisora.lt/lt/eTar/753873807a8c11f1b53dfa020e517810",
+  "redakcija": "įsigalioja 2027-01-01",
+  "patikrinta": true,
+  "citata": "ne mažiau kaip 0,2 m didesnis už aukščiausios numatomos laikyti transporto priemonės aukštį, tačiau ne mažesnis kaip 2 m",
+  "pastaba": "Reikšmė skirta projektams pagal nuo 2027-01-01 galiojantį STR 2.02.12:2026. Ta pati reikšmė STR 2.02.08:2012 15 p."
+ },
+ {
+  "kodas": "garazo_panduso_plotis",
+  "tema": "parkavimas",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Garažo panduso plotis: viena juosta ≥ 2,75 m, dvipusis eismas ≥ 5,5 m",
+  "dydis": {
+   "viena": 2.75,
+   "dvi": 5.5
+  },
+  "vnt": "m",
+  "salyga": "panduso ašis tiesi; garažas gyvenamajame pastate",
+  "aktas": "STR 2.02.12:2026 „Pastatai“, 2026-07-08 Nr. D1-129",
+  "punktas": "60",
+  "url": "https://teisora.lt/lt/eTar/753873807a8c11f1b53dfa020e517810",
+  "redakcija": "įsigalioja 2027-01-01",
+  "patikrinta": true,
+  "citata": "vienos juostos plotis ‒ ne mažesnis kaip 2,75 m, dvipusiam automobilių eismui – ne mažesnis kaip 5,5 m",
+  "pastaba": "Reikšmė skirta projektams pagal nuo 2027-01-01 galiojantį STR 2.02.12:2026. Tos pačios reikšmės STR 2.02.01:2004 237 p."
+ },
+ {
+  "kodas": "garazo_panduso_nuolydis",
+  "tema": "parkavimas",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Gyvenamojo pastato garažo pandusas: lauke ≤ 10 %, viduje ≤ 20 % (1–2 aukštų) arba ≤ 15 % (daugiaaukštis)",
+  "dydis": {
+   "lauke": 10,
+   "viduje_1_2": 20,
+   "viduje_daugiaaukstis": 15
+  },
+  "vnt": "%",
+  "salyga": "",
+  "aktas": "STR 2.02.12:2026 „Pastatai“, 2026-07-08 Nr. D1-129",
+  "punktas": "59, 3 lentelė",
+  "url": "https://teisora.lt/lt/eTar/753873807a8c11f1b53dfa020e517810",
+  "redakcija": "įsigalioja 2027-01-01",
+  "patikrinta": true,
+  "citata": "Daugiaaukščiai | 10 | 15",
+  "pastaba": "Reikšmė skirta projektams pagal nuo 2027-01-01 galiojantį STR 2.02.12:2026."
+ },
+ {
+  "kodas": "vis_kelias_patalpoje",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Kelias patalpoje iki išėjimo (tūris ≤5 / 5–10 / >10 tūkst. m³): virš 6 m – 20/30/45 m; 0–6 m – 30/45/55 m; žemiau 0 – 15/20/30 m",
+  "dydis": {
+   "virs_6m": [
+    20,
+    30,
+    45
+   ],
+   "0_6m": [
+    30,
+    45,
+    55
+   ],
+   "zemiau_0": [
+    15,
+    20,
+    30
+   ]
+  },
+  "vnt": "m",
+  "salyga": "visuomeninės patalpos be žiūrovų vietų",
+  "aktas": "Visuomeninių statinių gaisrinės saugos taisyklės, PAGD Nr. 1-14",
+  "punktas": "81, 4 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.D17A78B2E98A",
+  "redakcija": "suvestinė nuo 2024-11-01",
+  "patikrinta": true,
+  "citata": "Visuomeninių patalpų | A > 6 | 20 | 30 | 45",
+  "pastaba": "Šaltinio tekste ženklas „≤“ lentelės antraštėje neperteiktas; riba aiški iš gretimų eilučių."
+ },
+ {
+  "kodas": "vis_kelias_koridoriuje",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Kelias koridoriumi tarp laiptinių (srauto tankis ≤2/2–3/3–4/4–5/>5 žm./m²): virš 6 m – 40/35/30/25/15 m; 0–6 m – 60/50/40/35/20; žemiau 0 – 30/25/20/16/10",
+  "dydis": {
+   "virs_6m": [
+    40,
+    35,
+    30,
+    25,
+    15
+   ],
+   "0_6m": [
+    60,
+    50,
+    40,
+    35,
+    20
+   ],
+   "zemiau_0": [
+    30,
+    25,
+    20,
+    16,
+    10
+   ]
+  },
+  "vnt": "m",
+  "salyga": "viešbučiams 4 skiltis (3–4)",
+  "aktas": "Visuomeninių statinių gaisrinės saugos taisyklės, PAGD Nr. 1-14",
+  "punktas": "82, 5 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.D17A78B2E98A",
+  "redakcija": "suvestinė nuo 2024-11-01",
+  "patikrinta": true,
+  "citata": "A > 6 | 40 | 35 | 30 | 25 | 15"
+ },
+ {
+  "kodas": "vis_aklas_koridorius",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Aklinas koridorius: virš 6 m – 20/15/15/10/7 m; 0–6 m – 30/25/20/15/10; žemiau 0 – 15/10/10/5/5; ne daugiau kaip 80 žmonių",
+  "dydis": {
+   "virs_6m": [
+    20,
+    15,
+    15,
+    10,
+    7
+   ],
+   "0_6m": [
+    30,
+    25,
+    20,
+    15,
+    10
+   ],
+   "zemiau_0": [
+    15,
+    10,
+    10,
+    5,
+    5
+   ],
+   "zmones_max": 80
+  },
+  "vnt": "m",
+  "salyga": "pagal srauto tankį",
+  "aktas": "Visuomeninių statinių gaisrinės saugos taisyklės, PAGD Nr. 1-14",
+  "punktas": "82, 5 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.D17A78B2E98A",
+  "redakcija": "suvestinė nuo 2024-11-01",
+  "patikrinta": true,
+  "citata": "A > 6 | 20 | 15 | 15 | 10 | 7"
+ },
+ {
+  "kodas": "vis_zmones_1m_plocio",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Žmonių skaičius 1 m išėjimo ar laiptų pločio: virš 6 m – 115/155/165; 0–6 m – 165/220/275; žemiau 0 – 80/90/100",
+  "dydis": {
+   "virs_6m": [
+    115,
+    155,
+    165
+   ],
+   "0_6m": [
+    165,
+    220,
+    275
+   ],
+   "zemiau_0": [
+    80,
+    90,
+    100
+   ]
+  },
+  "vnt": "žm./m",
+  "salyga": "tūris ≤5 / 5–10 / >10 tūkst. m³",
+  "aktas": "Visuomeninių statinių gaisrinės saugos taisyklės, PAGD Nr. 1-14",
+  "punktas": "85, 6 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.D17A78B2E98A",
+  "redakcija": "suvestinė nuo 2024-11-01",
+  "patikrinta": true,
+  "citata": "A > 6 | 115 | 155 | 165",
+  "pastaba": "Šaltinio tekste ženklas „≤“ lentelės antraštėje neperteiktas; riba aiški iš gretimų eilučių."
+ },
+ {
+  "kodas": "vis_n1_laiptines",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "ateitis"
+  ],
+  "reikalavimas": "Aukštame visuomeniniame statinyje – N tipo laiptinės; viena iš dviejų arba bent pusė turi būti N1",
+  "dydis": 0.5,
+  "vnt": "dalis N1",
+  "salyga": "aukščiausio aukšto grindys > 26,5 m",
+  "aktas": "Visuomeninių statinių gaisrinės saugos taisyklės, PAGD Nr. 1-14",
+  "punktas": "80",
+  "url": "https://teisora.lt/lt/eTar/TAR.D17A78B2E98A",
+  "redakcija": "suvestinė nuo 2024-11-01",
+  "patikrinta": true,
+  "citata": "Viena iš dviejų neuždūmijamų laiptinių (arba ne mažiau kaip pusė laiptinių, kai jų yra daugiau kaip dvi) turi būti N1 tipo."
+ },
+ {
+  "kodas": "vis_tolimesne_laiptine",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Atstumas iki tolimesnės laiptinės ne didesnis kaip 100 m",
+  "dydis": 100,
+  "vnt": "m",
+  "salyga": "nuo labiausiai nutolusios patalpos durų",
+  "aktas": "Visuomeninių statinių gaisrinės saugos taisyklės, PAGD Nr. 1-14",
+  "punktas": "84",
+  "url": "https://teisora.lt/lt/eTar/TAR.D17A78B2E98A",
+  "redakcija": "suvestinė nuo 2024-11-01",
+  "patikrinta": true,
+  "citata": "iki išėjimo į tolimesnę laiptinę neturi viršyti 100 m"
+ },
+ {
+  "kodas": "vis_atrijus_draudziamas",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "ateitis"
+  ],
+  "reikalavimas": "Virš 26,5 m draudžiami atrijai, angos ir 2 tipo laiptai",
+  "dydis": 26.5,
+  "vnt": "m",
+  "salyga": "aukščiausio aukšto grindų altitudė",
+  "aktas": "Visuomeninių statinių gaisrinės saugos taisyklės, PAGD Nr. 1-14",
+  "punktas": "70",
+  "url": "https://teisora.lt/lt/eTar/TAR.D17A78B2E98A",
+  "redakcija": "suvestinė nuo 2024-11-01",
+  "patikrinta": true,
+  "citata": "altitudė viršija 26,5 m, draudžiama įrengti atrijus, angas ir 2 tipo laiptus",
+  "pastaba": "Svarbu futuristiniams bokštams su atrijumi."
+ },
+ {
+  "kodas": "gyv_kelio_ilgis",
+  "tema": "evakuacija",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Kelias bute / tarp laiptinių / aklinoje dalyje: I laipsnis 25/40/25 m, II – 15/30/15 m, III – 10/20/10 m",
+  "dydis": {
+   "I": [
+    25,
+    40,
+    25
+   ],
+   "II": [
+    15,
+    30,
+    15
+   ],
+   "III": [
+    10,
+    20,
+    10
+   ]
+  },
+  "vnt": "m",
+  "salyga": "koridoriuje be natūralios šviesos – perpus, nebent yra mechaninis dūmų šalinimas",
+  "aktas": "Gyvenamųjų pastatų gaisrinės saugos taisyklės, PAGD Nr. 1-64",
+  "punktas": "46, 6 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.BEFF0DEBA3C9",
+  "redakcija": "suvestinė nuo 2024-11-07",
+  "patikrinta": true,
+  "citata": "I | 25 | 40 | 25"
+ },
+ {
+  "kodas": "gyv_laiptiniu_tipai",
+  "tema": "evakuacija",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Laiptinės pagal aukštį: virš 15 iki 26,5 m – L1; virš 26,5 iki 54 m – N1 ir (kai aukšto plotas > 500 m²) N2/N3",
+  "dydis": {
+   "15_26.5": "L1",
+   "26.5_54": "N1 + N2/N3",
+   "antras_kelias_nuo_m2": 500
+  },
+  "vnt": "tipas",
+  "salyga": "antras kelias nekeliamas, kai sekcijos plotas ≤ 500 m², bet būtinas avarinis išėjimas iš butų",
+  "aktas": "Gyvenamųjų pastatų gaisrinės saugos taisyklės, PAGD Nr. 1-64",
+  "punktas": "42, 3 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.BEFF0DEBA3C9",
+  "redakcija": "suvestinė nuo 2024-11-07",
+  "patikrinta": true,
+  "citata": "26,5< l ≤ 54 | N1 tipo laiptinė",
+  "pastaba": "Eilutės virš 54 m langelių išdėstymas tekste neaiškus – pagal ją nespręsti, tikrinti originale."
+ },
+ {
+  "kodas": "gyv_laiptu_plotis",
+  "tema": "evakuacija",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Laiptų plotis: sekciniuose 1,05 m, kituose 1,2 m; rūsio 0,9 m",
+  "dydis": {
+   "sekciniai": 1.05,
+   "kiti": 1.2,
+   "rusio": 0.9
+  },
+  "vnt": "m",
+  "salyga": "1,2 m leidžiama mažinti iki 1,05 m, kai evakuojasi ≤ 100 žm.",
+  "aktas": "Gyvenamųjų pastatų gaisrinės saugos taisyklės, PAGD Nr. 1-64",
+  "punktas": "44, 5 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.BEFF0DEBA3C9",
+  "redakcija": "suvestinė nuo 2024-11-07",
+  "patikrinta": true,
+  "citata": "2. Leidžiama laiptų plotį sumažinti iki 1,05 m, kai jais evakuojasi ne daugiau kaip 100 žmonių."
+ },
+ {
+  "kodas": "gyv_pakopu_skaicius",
+  "tema": "evakuacija",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Pakopų skaičius laiptatakyje 3–18",
+  "dydis": {
+   "min": 3,
+   "max": 18
+  },
+  "vnt": "vnt.",
+  "salyga": "",
+  "aktas": "Gyvenamųjų pastatų gaisrinės saugos taisyklės, PAGD Nr. 1-64",
+  "punktas": "45",
+  "url": "https://teisora.lt/lt/eTar/TAR.BEFF0DEBA3C9",
+  "redakcija": "suvestinė nuo 2024-11-07",
+  "patikrinta": true,
+  "citata": "ne mažesnis kaip 3, tačiau neturi viršyti 18"
+ },
+ {
+  "kodas": "gyv_uztvaros",
+  "tema": "gaisras",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "I laipsnis: sekcijas skiria REI 45 / EI 45, butus – REI 30 / EI 30",
+  "dydis": {
+   "sekcijos": "REI 45",
+   "butai": "REI 30"
+  },
+  "vnt": "atsparumas ugniai",
+  "salyga": "I atsparumo laipsnis",
+  "aktas": "Gyvenamųjų pastatų gaisrinės saugos taisyklės, PAGD Nr. 1-64",
+  "punktas": "33, 2 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.BEFF0DEBA3C9",
+  "redakcija": "suvestinė nuo 2024-11-07",
+  "patikrinta": true,
+  "citata": "I | REI 45 | EI 45 | REI 30 | EI 30"
+ },
+ {
+  "kodas": "gyv_dumu_salinimas",
+  "tema": "gaisras",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Mechaninis dūmų šalinimas koridoriuose su neuždūmijamomis laiptinėmis; iki 26,5 m – kai evakuojama ≥ 50 žm. ir nėra natūralios šviesos",
+  "dydis": {
+   "zmones": 50,
+   "aukstis_m": 26.5
+  },
+  "vnt": "žm.; m",
+  "salyga": "",
+  "aktas": "Gyvenamųjų pastatų gaisrinės saugos taisyklės, PAGD Nr. 1-64",
+  "punktas": "36, 37",
+  "url": "https://teisora.lt/lt/eTar/TAR.BEFF0DEBA3C9",
+  "redakcija": "suvestinė nuo 2024-11-07",
+  "patikrinta": true,
+  "citata": "kuriais evakuojama 50 ir daugiau žmonių ir nėra natūralaus apšvietimo, turi būti įrengtos mechaninės dūmų"
+ },
+ {
+  "kodas": "sand_kelias_Cg",
+  "tema": "evakuacija",
+  "tipai": [
+   "hangaras"
+  ],
+  "reikalavimas": "Cg patalpa: kelias iki išėjimo (tūris ≤15/15–30/30–50/50–80/>80 tūkst. m³), 0–6 m altitudė – 145/160/180/210/240 m; virš 6 m – 85/100/115/130/140 m",
+  "dydis": {
+   "0_6m": [
+    145,
+    160,
+    180,
+    210,
+    240
+   ],
+   "virs_6m": [
+    85,
+    100,
+    115,
+    130,
+    140
+   ],
+   "zemiau_0": [
+    40,
+    45,
+    50,
+    60,
+    70
+   ]
+  },
+  "vnt": "m",
+  "salyga": "I laipsnis; II −30 %, III −50 %; patalpa aukštesnė kaip 6 m: +10 % (12 m +20 %, 18 m +30 %, 24 m +40 %), Cg ne daugiau kaip 240 m",
+  "aktas": "Gamybos, pramonės, energetikos ir sandėliavimo pastatų gaisrinės saugos taisyklės, PAGD Nr. 1-45",
+  "punktas": "32, 4 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.D0A85930DD03",
+  "redakcija": "suvestinė nuo 2024-11-01",
+  "patikrinta": true,
+  "citata": "145 | 160 | 180 | 210 | 240",
+  "pastaba": "Šaltinio tekste ženklas „≤“ lentelės antraštėje neperteiktas; riba aiški iš gretimų eilučių."
+ },
+ {
+  "kodas": "sand_kelias_Dg_Eg",
+  "tema": "evakuacija",
+  "tipai": [
+   "hangaras"
+  ],
+  "reikalavimas": "0–6 m altitudėje: Dg – 160 m, Eg – 240 m",
+  "dydis": {
+   "Dg": 160,
+   "Eg": 240
+  },
+  "vnt": "m",
+  "salyga": "I laipsnis; II −30 %, III −50 %",
+  "aktas": "Gamybos, pramonės, energetikos ir sandėliavimo pastatų gaisrinės saugos taisyklės, PAGD Nr. 1-45",
+  "punktas": "32, 4 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.D0A85930DD03",
+  "redakcija": "suvestinė nuo 2024-11-01",
+  "patikrinta": true,
+  "citata": "2. II atsparumo ugniai laipsnio pastatams nurodyti atstumai turi būti mažinami 30 proc., o III atsparumo – 50 proc.",
+  "pastaba": "Šaltinio tekste ženklas „≤“ lentelės antraštėje neperteiktas; riba aiški iš gretimų eilučių."
+ },
+ {
+  "kodas": "sand_iseju_plotis",
+  "tema": "evakuacija",
+  "tipai": [
+   "hangaras"
+  ],
+  "reikalavimas": "Išėjimo plotis: iki 15 žm. – 0,85 m; 16–50 – 0,9 m; 51 ir daugiau – 1,2 m",
+  "dydis": {
+   "iki_15": 0.85,
+   "16_50": 0.9,
+   "nuo_51": 1.2
+  },
+  "vnt": "m",
+  "salyga": "kelias ≥ 1 m pločio ir ≥ 2 m aukščio",
+  "aktas": "Gamybos, pramonės, energetikos ir sandėliavimo pastatų gaisrinės saugos taisyklės, PAGD Nr. 1-45",
+  "punktas": "21, 22",
+  "url": "https://teisora.lt/lt/eTar/TAR.D0A85930DD03",
+  "redakcija": "suvestinė nuo 2024-11-01",
+  "patikrinta": true,
+  "citata": "22.3. 1,2 m – 51 ir daugiau žmonių"
+ },
+ {
+  "kodas": "sand_zmones_1m",
+  "tema": "evakuacija",
+  "tipai": [
+   "hangaras"
+  ],
+  "reikalavimas": "Cg patalpa, 0–6 m: 110/155/175/220/260 žmonių 1 m išėjimo pločio",
+  "dydis": [
+   110,
+   155,
+   175,
+   220,
+   260
+  ],
+  "vnt": "žm./m",
+  "salyga": "tūris ≤15/15–30/30–50/50–80/>80 tūkst. m³",
+  "aktas": "Gamybos, pramonės, energetikos ir sandėliavimo pastatų gaisrinės saugos taisyklės, PAGD Nr. 1-45",
+  "punktas": "38, 6 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.D0A85930DD03",
+  "redakcija": "suvestinė nuo 2024-11-01",
+  "patikrinta": true,
+  "citata": "110 | 155 | 175 | 220 | 260",
+  "pastaba": "Šaltinio tekste ženklas „≤“ lentelės antraštėje neperteiktas; riba aiški iš gretimų eilučių."
+ },
+ {
+  "kodas": "sand_aukstybiniai_stelazai",
+  "tema": "gaisras",
+  "tipai": [
+   "hangaras"
+  ],
+  "reikalavimas": "Cg patalpa su aukštybiniais stelažais (aukštesniais kaip 5,5 m) – tik I atsparumo laipsnio pastate, aukšte ne aukščiau kaip 3 m",
+  "dydis": {
+   "stelazai_m": 5.5,
+   "laipsnis": "I",
+   "altitude_max_m": 3
+  },
+  "vnt": "m",
+  "salyga": "",
+  "aktas": "Gamybos, pramonės, energetikos ir sandėliavimo pastatų gaisrinės saugos taisyklės, PAGD Nr. 1-45",
+  "punktas": "43, 44",
+  "url": "https://teisora.lt/lt/eTar/TAR.D0A85930DD03",
+  "redakcija": "suvestinė nuo 2024-11-01",
+  "patikrinta": true,
+  "citata": "patalpos su aukštybiniais stelažais, turi būti projektuojami I atsparumo ugniai laipsnio"
+ },
+ {
+  "kodas": "dsvs_auksti",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Dūmų šalinimas privalomas visų aukštų evakavimosi koridoriuose, kai aukščiausio aukšto grindys > 26,5 m",
+  "dydis": 26.5,
+  "vnt": "m",
+  "salyga": "išskyrus laiptines",
+  "aktas": "Dūmų ir šilumos valdymo sistemų projektavimo ir įrengimo taisyklės, PAGD Nr. 1-249",
+  "punktas": "10; 1 priedas",
+  "url": "https://teisora.lt/lt/eTar/TAR.21F70C3DD1EA",
+  "redakcija": "suvestinė nuo 2024-11-07",
+  "patikrinta": true,
+  "citata": "| 26,5 | visų aukštų evakavimo(si) keliuose (koridoriuose, vestibiuliuose, fojė, holuose ir pan., išskyrus laiptines)"
+ },
+ {
+  "kodas": "dsvs_garazai",
+  "tema": "gaisras",
+  "tipai": [
+   "parkingas",
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Dūmų šalinimas privalomas garažų patalpose, didesnėse kaip 50 m²",
+  "dydis": 50,
+  "vnt": "m²",
+  "salyga": "netaikoma atviriems (2 priešingos ilgosios pusės atviros ≥ 50 %), taip pat kai aukščiau 2,2 m atidaromų angų ≥ 0,4 % ploto arba kai patalpa < 200 m² ir yra gesinimo sistema",
+  "aktas": "Dūmų ir šilumos valdymo sistemų projektavimo ir įrengimo taisyklės, PAGD Nr. 1-249",
+  "punktas": "1 priedas, 2 eil.",
+  "url": "https://teisora.lt/lt/eTar/TAR.21F70C3DD1EA",
+  "redakcija": "suvestinė nuo 2024-11-07",
+  "patikrinta": true,
+  "citata": "garažų paskirties patalpose"
+ },
+ {
+  "kodas": "dsvs_sandeliai",
+  "tema": "gaisras",
+  "tipai": [
+   "hangaras"
+  ],
+  "reikalavimas": "Dūmų šalinimas privalomas Asg, Bsg, Cg gamybos ir sandėliavimo patalpose, didesnėse kaip 50 m²",
+  "dydis": 50,
+  "vnt": "m²",
+  "salyga": "netaikoma, kai aukščiau 2,2 m atidaromų angų ≥ 0,4 % ploto ne toliau kaip 15 m",
+  "aktas": "Dūmų ir šilumos valdymo sistemų projektavimo ir įrengimo taisyklės, PAGD Nr. 1-249",
+  "punktas": "1 priedas, 2 eil.",
+  "url": "https://teisora.lt/lt/eTar/TAR.21F70C3DD1EA",
+  "redakcija": "suvestinė nuo 2024-11-07",
+  "patikrinta": true,
+  "citata": "50 | Asg, Bsg ir Cg"
+ },
+ {
+  "kodas": "dsvs_zmones",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "pirtis",
+   "ateitis",
+   "daugiabutis"
+  ],
+  "reikalavimas": "Dūmų šalinimas privalomas patalpoje, kurioje daugiau kaip 50 žmonių",
+  "dydis": 50,
+  "vnt": "žm.",
+  "salyga": "netaikoma, kai aukščiau 2,2 m atidaromų angų ≥ 0,4 % patalpos ploto",
+  "aktas": "Dūmų ir šilumos valdymo sistemų projektavimo ir įrengimo taisyklės, PAGD Nr. 1-249",
+  "punktas": "1 priedas, 1 ir 3 eil.",
+  "url": "https://teisora.lt/lt/eTar/TAR.21F70C3DD1EA",
+  "redakcija": "suvestinė nuo 2024-11-07",
+  "patikrinta": true,
+  "citata": "ne mažiau kaip 0,4 proc. apskaičiuoto patalpos ploto. Šiuo atveju atsižvelgiama į angas"
+ },
+ {
+  "kodas": "dumu_zona",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Didžiausia dūmų zona: visuomeninės ir gyvenamosios – 1600 m² natūraliai, 2000 m² mechaniškai; garažai, gamyba, sandėliai – 2000 ir 3000 m²",
+  "dydis": {
+   "visuomenines": [
+    1600,
+    2000
+   ],
+   "garazai_sandeliai": [
+    2000,
+    3000
+   ]
+  },
+  "vnt": "m²",
+  "salyga": "[natūralus, mechaninis]",
+  "aktas": "Dūmų ir šilumos valdymo sistemų projektavimo ir įrengimo taisyklės, PAGD Nr. 1-249",
+  "punktas": "39, lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.21F70C3DD1EA",
+  "redakcija": "suvestinė nuo 2024-11-07",
+  "patikrinta": true,
+  "citata": "natūralios ištraukiamosios ventiliacijos | 2 000 | mechaninis | 3 000"
+ },
+ {
+  "kodas": "dumu_sklendes_plotas",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Vienai dūmų sklendei ≤ 900 m²; tarp angų ≤ 30 m, iki zonos krašto ≤ 15 m",
+  "dydis": {
+   "plotas": 900,
+   "tarp_angu": 30,
+   "iki_krasto": 15
+  },
+  "vnt": "m²; m",
+  "salyga": "mechaninė sistema",
+  "aktas": "Dūmų ir šilumos valdymo sistemų projektavimo ir įrengimo taisyklės, PAGD Nr. 1-249",
+  "punktas": "19",
+  "url": "https://teisora.lt/lt/eTar/TAR.21F70C3DD1EA",
+  "redakcija": "suvestinė nuo 2024-11-07",
+  "patikrinta": true,
+  "citata": "19. Vienai dūmų sklendei tenkantis plotas turi būti ne didesnis kaip 900 kv. m."
+ },
+ {
+  "kodas": "dumu_iranga_400",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Natūraliam dūmų šalinimui – bent vienas įtaisas 400 m² grindų",
+  "dydis": 400,
+  "vnt": "m²/vnt.",
+  "salyga": "natūrali sistema",
+  "aktas": "Dūmų ir šilumos valdymo sistemų projektavimo ir įrengimo taisyklės, PAGD Nr. 1-249",
+  "punktas": "30",
+  "url": "https://teisora.lt/lt/eTar/TAR.21F70C3DD1EA",
+  "redakcija": "suvestinė nuo 2024-11-07",
+  "patikrinta": true,
+  "citata": "30. Kiekvienam 400 kv. m grindų plotui turi būti įrengiamas ne mažiau kaip vienas Įtaisas."
+ },
+ {
+  "kodas": "priesdumine_virsslegis",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Tiekiamoji priešdūminė sistema sudaro 20–50 Pa slėgį; N2 laiptinės viršuje ne daugiau kaip 150 Pa",
+  "dydis": {
+   "min": 20,
+   "max": 50,
+   "N2_max": 150
+  },
+  "vnt": "Pa",
+  "salyga": "",
+  "aktas": "Dūmų ir šilumos valdymo sistemų projektavimo ir įrengimo taisyklės, PAGD Nr. 1-249",
+  "punktas": "45, 45.2",
+  "url": "https://teisora.lt/lt/eTar/TAR.21F70C3DD1EA",
+  "redakcija": "suvestinė nuo 2024-11-07",
+  "patikrinta": true,
+  "citata": "45. Tiekiamoji priešdūminė vėdinimo sistema privalo garantuoti 20–50 Pa oro slėgį"
+ },
+ {
+  "kodas": "neigaliuju_vietu_skaicius",
+  "tema": "prieinamumas",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Neįgaliųjų vietos: iki 20 – 1; 21–50 – 2; 51–200 – 4 %; 201–1000 – 3 %, min 8; virš 1000 – 2 %, min 30",
+  "dydis": {
+   "iki_20": 1,
+   "21_50": 2,
+   "51_200": 0.04,
+   "201_1000": {
+    "dalis": 0.03,
+    "min": 8
+   },
+   "virs_1000": {
+    "dalis": 0.02,
+    "min": 30
+   }
+  },
+  "vnt": "vietos arba dalis",
+  "salyga": "automobilių saugyklose",
+  "aktas": "STR 2.03.01:2019 „Statinių prieinamumas“",
+  "punktas": "16, 1 lentelė",
+  "url": "https://teisora.lt/lt/eTar/103022d0ffbe11e99681cd81dcdca52c",
+  "redakcija": "suvestinė nuo 2023-06-09",
+  "patikrinta": true,
+  "citata": "3 procentai nuo bendro automobilių stovėjimo vietų skaičiaus, bet ne mažiau kaip 8 vietos"
+ },
+ {
+  "kodas": "neigaliuju_A_tipo_skaicius",
+  "tema": "prieinamumas",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Iš jų A tipo: iki 50 – 1; 51–100 – 1 %, min 1; 101–200 – 0,75 %, min 1; 201–1000 – 0,5 %, min 2; virš 1000 – 0,25 %, min 5",
+  "dydis": {
+   "iki_50": 1,
+   "51_100": [
+    0.01,
+    1
+   ],
+   "101_200": [
+    0.0075,
+    1
+   ],
+   "201_1000": [
+    0.005,
+    2
+   ],
+   "virs_1000": [
+    0.0025,
+    5
+   ]
+  },
+  "vnt": "[dalis nuo visų vietų, min]",
+  "salyga": "",
+  "aktas": "STR 2.03.01:2019 „Statinių prieinamumas“",
+  "punktas": "16, 1 lentelė",
+  "url": "https://teisora.lt/lt/eTar/103022d0ffbe11e99681cd81dcdca52c",
+  "redakcija": "suvestinė nuo 2023-06-09",
+  "patikrinta": true,
+  "citata": "0,5 procento nuo bendro automobilių stovėjimo vietų skaičiaus, bet ne mažiau kaip 2 vietos"
+ },
+ {
+  "kodas": "neigaliuju_A_vieta",
+  "tema": "prieinamumas",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "A tipo vieta ≥ 4900 × 8200 mm (iš jų išlipimo aikštelė 1500 mm šone ir 3000 mm gale)",
+  "dydis": {
+   "plotis": 4900,
+   "ilgis": 8200
+  },
+  "vnt": "mm",
+  "salyga": "mikroautobusams",
+  "aktas": "STR 2.03.01:2019 „Statinių prieinamumas“",
+  "punktas": "14.1",
+  "url": "https://teisora.lt/lt/eTar/103022d0ffbe11e99681cd81dcdca52c",
+  "redakcija": "suvestinė nuo 2023-06-09",
+  "patikrinta": true,
+  "citata": "turi būti ne siauresnė kaip 4 900 mm, iš kurių 3 400 mm automobilių statymo vietos plotis, o 1 500 mm aikštelė išlipimui"
+ },
+ {
+  "kodas": "neigaliuju_B_vieta",
+  "tema": "prieinamumas",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "B tipo vieta ≥ 3900 × 5200 mm (2400 + 1500 mm aikštelė, kuri gali būti bendra dviem vietoms)",
+  "dydis": {
+   "plotis": 3900,
+   "ilgis": 5200,
+   "aikstele": 1500
+  },
+  "vnt": "mm",
+  "salyga": "",
+  "aktas": "STR 2.03.01:2019 „Statinių prieinamumas“",
+  "punktas": "14.2, 15",
+  "url": "https://teisora.lt/lt/eTar/103022d0ffbe11e99681cd81dcdca52c",
+  "redakcija": "suvestinė nuo 2023-06-09",
+  "patikrinta": true,
+  "citata": "turi būti ne siauresnė kaip 3 900 mm, iš kurių 2 400 mm automobilių statymo vietos plotis"
+ },
+ {
+  "kodas": "prieinamumas_duru_plotis",
+  "tema": "prieinamumas",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Durų laisvasis plotis prieinamoje trasoje ir pagrindiniame įėjime ≥ 850 mm",
+  "dydis": 850,
+  "vnt": "mm",
+  "salyga": "jei gaisrinė sauga nereikalauja daugiau",
+  "aktas": "STR 2.03.01:2019 „Statinių prieinamumas“",
+  "punktas": "26, 37",
+  "url": "https://teisora.lt/lt/eTar/103022d0ffbe11e99681cd81dcdca52c",
+  "redakcija": "suvestinė nuo 2023-06-09",
+  "patikrinta": true,
+  "citata": "mažiausias durų laisvasis plotis turi būti 850 mm"
+ },
+ {
+  "kodas": "prieinamumas_prie_lifto",
+  "tema": "prieinamumas",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Priešais liftą laisva aikštelė ≥ 1500 × 1500 mm",
+  "dydis": {
+   "plotis": 1500,
+   "gylis": 1500
+  },
+  "vnt": "mm",
+  "salyga": "",
+  "aktas": "STR 2.03.01:2019 „Statinių prieinamumas“",
+  "punktas": "34",
+  "url": "https://teisora.lt/lt/eTar/103022d0ffbe11e99681cd81dcdca52c",
+  "redakcija": "suvestinė nuo 2023-06-09",
+  "patikrinta": true,
+  "citata": "34. Priešais liftą turi būti palikta ne mažesnė kaip 1500 mm x 1500 mm laisva aikštelė."
+ },
+ {
+  "kodas": "prieinamumas_lifto_mygtukai",
+  "tema": "prieinamumas",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Lifto mygtukai 800–1100 mm aukštyje",
+  "dydis": {
+   "min": 800,
+   "max": 1100
+  },
+  "vnt": "mm",
+  "salyga": "",
+  "aktas": "STR 2.03.01:2019 „Statinių prieinamumas“",
+  "punktas": "33",
+  "url": "https://teisora.lt/lt/eTar/103022d0ffbe11e99681cd81dcdca52c",
+  "redakcija": "suvestinė nuo 2023-06-09",
+  "patikrinta": true,
+  "citata": "turi būti sumontuoti 800 – 1100 mm aukštyje"
+ },
+ {
+  "kodas": "prieinamumas_nuolydis",
+  "tema": "prieinamumas",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Kai trasos nuolydis viršija 1:20 (5 %), įrengiama nuožulna pagal ISO 21542:2011",
+  "dydis": "1:20",
+  "vnt": "santykis",
+  "salyga": "leistini nuožulnos nuolydžiai – ISO 21542 2 lentelėje (standartas mokamas, neatidarytas)",
+  "aktas": "STR 2.03.01:2019 „Statinių prieinamumas“",
+  "punktas": "21",
+  "url": "https://teisora.lt/lt/eTar/103022d0ffbe11e99681cd81dcdca52c",
+  "redakcija": "suvestinė nuo 2023-06-09",
+  "patikrinta": true,
+  "citata": "viršija 1:20 (5 proc.)"
+ },
+ {
+  "kodas": "prieinamumas_wc_kabina",
+  "tema": "prieinamumas",
+  "tipai": [
+   "bokstas",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Kai tualete ≥ 3 kabinos, viena pritaikyta: ≥ 1830 × 1830 mm, durys ≥ 850 mm į išorę",
+  "dydis": {
+   "plotis": 1830,
+   "gylis": 1830,
+   "durys": 850
+  },
+  "vnt": "mm",
+  "salyga": "",
+  "aktas": "STR 2.03.01:2019 „Statinių prieinamumas“",
+  "punktas": "60",
+  "url": "https://teisora.lt/lt/eTar/103022d0ffbe11e99681cd81dcdca52c",
+  "redakcija": "suvestinė nuo 2023-06-09",
+  "patikrinta": true,
+  "citata": "Kabina turi būti ne mažesnė kaip 1 830 mm x 1 830 mm"
+ },
+ {
+  "kodas": "liftu_skaicius_daugiabutis",
+  "tema": "liftai",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Liftai: 4–9 aukštai – 1 (630 kg); 10–17 – 2 (400+630), 1,0 m/s; 18–19 – 2, 1,6 m/s; 20–25 – 3 (400+630+630) arba 4 (2×400+2×630), 1,6 m/s",
+  "dydis": [
+   {
+    "aukstai": [
+     4,
+     4
+    ],
+    "liftai": [
+     630
+    ],
+    "greitis": 1.0,
+    "butu_m2_max": 800
+   },
+   {
+    "aukstai": [
+     5,
+     8
+    ],
+    "liftai": [
+     630
+    ],
+    "greitis": 1.0,
+    "butu_m2_max": 550
+   },
+   {
+    "aukstai": [
+     9,
+     9
+    ],
+    "liftai": [
+     630
+    ],
+    "greitis": 1.0,
+    "butu_m2_max": 400
+   },
+   {
+    "aukstai": [
+     10,
+     17
+    ],
+    "liftai": [
+     400,
+     630
+    ],
+    "greitis": 1.0,
+    "butu_m2_max": 500
+   },
+   {
+    "aukstai": [
+     18,
+     19
+    ],
+    "liftai": [
+     400,
+     630
+    ],
+    "greitis": 1.6,
+    "butu_m2_max": 450
+   },
+   {
+    "aukstai": [
+     20,
+     25
+    ],
+    "liftai": [
+     400,
+     630,
+     630
+    ],
+    "greitis": 1.6,
+    "butu_m2_max": 350
+   },
+   {
+    "aukstai": [
+     20,
+     25
+    ],
+    "liftai": [
+     400,
+     400,
+     630,
+     630
+    ],
+    "greitis": 1.6,
+    "butu_m2_max": 450
+   }
+  ],
+  "vnt": "kg; m/s; m² butų aukšte",
+  "salyga": "virš 25 aukštų lentelė netaikoma – reikia srauto skaičiavimo",
+  "aktas": "STR 2.02.12:2026 „Pastatai“, 2026-07-08 Nr. D1-129",
+  "punktas": "54, 2 lentelė",
+  "url": "https://teisora.lt/lt/eTar/753873807a8c11f1b53dfa020e517810",
+  "redakcija": "įsigalioja 2027-01-01",
+  "patikrinta": true,
+  "citata": "400 630 630 | 1,6 | 350",
+  "pastaba": "Reikšmė skirta projektams pagal nuo 2027-01-01 galiojantį STR 2.02.12:2026. Sutampa su STR 2.02.01:2004 12 lentele."
+ },
+ {
+  "kodas": "liftas_nuo_4_aukstu",
+  "tema": "liftai",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Naujuose 4 ir daugiau aukštų gyvenamuosiuose pastatuose liftas privalomas",
+  "dydis": 4,
+  "vnt": "aukštai",
+  "salyga": "išimtis: 4 aukštų namas, kai viršutiniai butai per 2 aukštus ir grindys ≤ 16 m",
+  "aktas": "STR 2.02.12:2026 „Pastatai“, 2026-07-08 Nr. D1-129",
+  "punktas": "53",
+  "url": "https://teisora.lt/lt/eTar/753873807a8c11f1b53dfa020e517810",
+  "redakcija": "įsigalioja 2027-01-01",
+  "patikrinta": true,
+  "citata": "53. Naujuose statomuose 4 aukštų ir aukštesniuose gyvenamuosiuose pastatuose įrengiami liftai.",
+  "pastaba": "Reikšmė skirta projektams pagal nuo 2027-01-01 galiojantį STR 2.02.12:2026. Iki 2026-12-31 pagal STR 2.02.01 200 p. riba – daugiau kaip 4 aukštai."
+ },
+ {
+  "kodas": "liftai_visuomeniniai",
+  "tema": "liftai",
+  "tipai": [
+   "bokstas",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Liftai privalomi: viešbučiuose nuo 2 aukštų; kituose nuo 3 aukštų, kai ≥ 100 lankytojų per parą; aukštesniuose kaip 13,2 m. Viešųjų paslaugų pastate – ne mažiau kaip 2",
+  "dydis": {
+   "min_liftu": 2,
+   "viesbutis_aukstai": 2,
+   "kiti_aukstai": 3,
+   "lankytojai": 100,
+   "aukstis_m": 13.2
+  },
+  "vnt": "vnt.; aukštai; žm.; m",
+  "salyga": "iki 13,2 m ir ≤ 100 lankytojų per parą – pakanka vieno",
+  "aktas": "STR 2.02.12:2026 „Pastatai“, 2026-07-08 Nr. D1-129",
+  "punktas": "76, 77",
+  "url": "https://teisora.lt/lt/eTar/753873807a8c11f1b53dfa020e517810",
+  "redakcija": "įsigalioja 2027-01-01",
+  "patikrinta": true,
+  "citata": "77.3. aukštesniuose kaip 13,2 m aukščio, skaičiuojant nuo pirmo aukšto grindų lygio",
+  "pastaba": "Reikšmė skirta projektams pagal nuo 2027-01-01 galiojantį STR 2.02.12:2026."
+ },
+ {
+  "kodas": "lifto_kabina",
+  "tema": "liftai",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Lifto kabina ≥ 1,1 × 1,4 m, durys ≥ 0,85 m",
+  "dydis": {
+   "plotis": 1.1,
+   "gylis": 1.4,
+   "durys": 0.85
+  },
+  "vnt": "m",
+  "salyga": "",
+  "aktas": "STR 2.02.01:2004 „Gyvenamieji pastatai“, Nr. 705",
+  "punktas": "203",
+  "url": "https://teisora.lt/lt/eTar/TAR.20B8999D0CC7",
+  "redakcija": "suvestinė 2024-06-18 – 2027-01-01",
+  "patikrinta": true,
+  "citata": "Liftų kabinos matmenys (plane) turi būti ne mažesni kaip 1,1 x 1,4 (1,4 x 1,1) m.",
+  "pastaba": "Aktas netenka galios 2027-01-01; pakeičia STR 2.02.12:2026, kuriame tokios eilutės neradau – tikrinti specialistui."
+ },
+ {
+  "kodas": "lifto_aikstele",
+  "tema": "liftai",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Lifto aikštelė ≥ 1,5 m (iki 630 kg) arba ≥ 2,1 m (630–1000 kg)",
+  "dydis": {
+   "iki_630": 1.5,
+   "iki_1000": 2.1
+  },
+  "vnt": "m",
+  "salyga": "liftai viena eile",
+  "aktas": "STR 2.02.01:2004 „Gyvenamieji pastatai“, Nr. 705",
+  "punktas": "204",
+  "url": "https://teisora.lt/lt/eTar/TAR.20B8999D0CC7",
+  "redakcija": "suvestinė 2024-06-18 – 2027-01-01",
+  "patikrinta": true,
+  "citata": "204.1. 1,5 m – jei liftų keliamoji galia iki 630 kG",
+  "pastaba": "Aktas netenka galios 2027-01-01; pakeičia STR 2.02.12:2026, kuriame tokios eilutės neradau – tikrinti specialistui."
+ },
+ {
+  "kodas": "kambariu_dydziai",
+  "tema": "gyvenamieji",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Butas ≥ 20 m²; vienas kambarys ≥ 16 m², kiti ≥ 9 m²; pločiai 3,3 ir 2,6 m; aukštis 2,5 m, pagalbinių 2,2 m",
+  "dydis": {
+   "butas_m2": 20,
+   "kambarys_m2": 16,
+   "kiti_m2": 9,
+   "plotis_m": 3.3,
+   "kiti_plotis_m": 2.6,
+   "aukstis_m": 2.5,
+   "pagalbiniu_aukstis_m": 2.2
+  },
+  "vnt": "m²; m",
+  "salyga": "naujos gyvenamosios patalpos",
+  "aktas": "STR 2.02.12:2026 „Pastatai“, 2026-07-08 Nr. D1-129",
+  "punktas": "42, 43, 1 lentelė",
+  "url": "https://teisora.lt/lt/eTar/753873807a8c11f1b53dfa020e517810",
+  "redakcija": "įsigalioja 2027-01-01",
+  "patikrinta": true,
+  "citata": "Vienas kambarys turi būti ne mažesnis nei 16 m²",
+  "pastaba": "Reikšmė skirta projektams pagal nuo 2027-01-01 galiojantį STR 2.02.12:2026."
+ },
+ {
+  "kodas": "patalpu_aukstis",
+  "tema": "gyvenamieji",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Aukštis: butas 2,5 m, bendras koridorius 2,5 m, rūsys 2,3 m, technikos patalpos ir garažas 2,1 m",
+  "dydis": {
+   "butas": 2.5,
+   "koridorius": 2.5,
+   "rusys": 2.3,
+   "technika_garazas": 2.1
+  },
+  "vnt": "m",
+  "salyga": "",
+  "aktas": "STR 2.02.01:2004 „Gyvenamieji pastatai“, Nr. 705",
+  "punktas": "197, 10 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.20B8999D0CC7",
+  "redakcija": "suvestinė 2024-06-18 – 2027-01-01",
+  "patikrinta": true,
+  "citata": "7 pastato vidaus koridoriaus ir galerijos | 2,5",
+  "pastaba": "Aktas netenka galios 2027-01-01; kambarių 2,5 m lieka ir STR 2.02.12:2026."
+ },
+ {
+  "kodas": "bendru_laiptu_matmenys",
+  "tema": "gyvenamieji",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Bendri laiptai: laiptatakis ≥ 1,2 m, aikštelė ≥ 1,5 m, pakopa ≤ 0,18 m, p = 0,65 − 2h",
+  "dydis": {
+   "laiptatakis": 1.2,
+   "aikstele": 1.5,
+   "pakopa_max": 0.18,
+   "formule": "p=0.65-2h"
+  },
+  "vnt": "m",
+  "salyga": "",
+  "aktas": "STR 2.02.01:2004 „Gyvenamieji pastatai“, Nr. 705",
+  "punktas": "198, 11 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.20B8999D0CC7",
+  "redakcija": "suvestinė 2024-06-18 – 2027-01-01",
+  "patikrinta": true,
+  "citata": "daugiabučių namų bendrosios erdvės | 1,2 | 1,5 | 0,18",
+  "pastaba": "Aktas netenka galios 2027-01-01; pakeičia STR 2.02.12:2026, kuriame tokios eilutės neradau – tikrinti specialistui."
+ },
+ {
+  "kodas": "pastato_duru_plotis",
+  "tema": "kita",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Mažiausias bekliūtis durų plotis 0,85 m, aukštis 2 m",
+  "dydis": {
+   "plotis": 0.85,
+   "aukstis": 2.0
+  },
+  "vnt": "m",
+  "salyga": "",
+  "aktas": "STR 2.02.12:2026 „Pastatai“, 2026-07-08 Nr. D1-129",
+  "punktas": "35.6",
+  "url": "https://teisora.lt/lt/eTar/753873807a8c11f1b53dfa020e517810",
+  "redakcija": "įsigalioja 2027-01-01",
+  "patikrinta": true,
+  "citata": "35.6. Mažiausias bekliūtis pastato durų plotis turi būti 0,85 m, aukštis – 2 m",
+  "pastaba": "Reikšmė skirta projektams pagal nuo 2027-01-01 galiojantį STR 2.02.12:2026."
+ },
+ {
+  "kodas": "aptvaru_aukstis_visuomeniniai",
+  "tema": "kita",
+  "tipai": [
+   "bokstas",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Aptvarai: laiptai ≥ 0,9 m, išorės laiptai ≥ 1,2 m",
+  "dydis": {
+   "laiptai": 0.9,
+   "isores": 1.2
+  },
+  "vnt": "m",
+  "salyga": "negyvenamieji pastatai",
+  "aktas": "STR 2.02.12:2026 „Pastatai“, 2026-07-08 Nr. D1-129",
+  "punktas": "71.1, 71.2",
+  "url": "https://teisora.lt/lt/eTar/753873807a8c11f1b53dfa020e517810",
+  "redakcija": "įsigalioja 2027-01-01",
+  "patikrinta": true,
+  "citata": "71.2. 1,20 m – išorės laiptų maršų ir aikštelių",
+  "pastaba": "Reikšmė skirta projektams pagal nuo 2027-01-01 galiojantį STR 2.02.12:2026."
+ },
+ {
+  "kodas": "balkono_aptvaras",
+  "tema": "gyvenamieji",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Balkono ir lodžijos aptvaras ≥ 1,1 m",
+  "dydis": 1.1,
+  "vnt": "m",
+  "salyga": "",
+  "aktas": "STR 2.02.01:2004 „Gyvenamieji pastatai“, Nr. 705",
+  "punktas": "225.6",
+  "url": "https://teisora.lt/lt/eTar/TAR.20B8999D0CC7",
+  "redakcija": "suvestinė 2024-06-18 – 2027-01-01",
+  "patikrinta": true,
+  "citata": "225.6. Balkonų ir lodžijų aptvarų aukštis – ne mažesnis kaip 1,1 m",
+  "pastaba": "Aktas netenka galios 2027-01-01; pakeičia STR 2.02.12:2026, kuriame tokios eilutės neradau – tikrinti specialistui. Saugiau palikti 1,1 m."
+ },
+ {
+  "kodas": "insoliacija",
+  "tema": "gyvenamieji",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "1–3 kambarių bute bent vieno, 4 ir daugiau – dviejų kambarių insoliacija ≥ 2 h",
+  "dydis": 2,
+  "vnt": "h",
+  "salyga": "kovo 22 ir rugsėjo 22; netaikoma tankiai užstatytame miesto centre (48 p.), bet tada – dienos šviesos reikalavimas (49 p.)",
+  "aktas": "STR 2.02.12:2026 „Pastatai“, 2026-07-08 Nr. D1-129",
+  "punktas": "36.3",
+  "url": "https://teisora.lt/lt/eTar/753873807a8c11f1b53dfa020e517810",
+  "redakcija": "įsigalioja 2027-01-01",
+  "patikrinta": true,
+  "citata": "bendras insoliacijos laikas lygiadieniais (kovo 22 d. ir rugsėjo 22 d.) – ne trumpesnis k",
+  "pastaba": "Reikšmė skirta projektams pagal nuo 2027-01-01 galiojantį STR 2.02.12:2026. Ta pati riba STR 2.02.01:2004 213 p."
+ },
+ {
+  "kodas": "zaidimo_aikstele",
+  "tema": "gyvenamieji",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Vaikų žaidimo aikštelė ≥ 1 m² vienam butui",
+  "dydis": 1,
+  "vnt": "m²/butui",
+  "salyga": "senamiesčiams ir tankiems centrams – atskiros nuostatos",
+  "aktas": "STR 2.02.12:2026 „Pastatai“, 2026-07-08 Nr. D1-129",
+  "punktas": "51",
+  "url": "https://teisora.lt/lt/eTar/753873807a8c11f1b53dfa020e517810",
+  "redakcija": "įsigalioja 2027-01-01",
+  "patikrinta": true,
+  "citata": "ne mažesnis kaip 1×b, m2 (čia b – butų skaičius)",
+  "pastaba": "Reikšmė skirta projektams pagal nuo 2027-01-01 galiojantį STR 2.02.12:2026."
+ },
+ {
+  "kodas": "stogo_nuolydis",
+  "tema": "kita",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Stogo nuolydis ≥ 2,5 %",
+  "dydis": 2.5,
+  "vnt": "%",
+  "salyga": "",
+  "aktas": "STR 2.02.01:2004 „Gyvenamieji pastatai“, Nr. 705",
+  "punktas": "227.1",
+  "url": "https://teisora.lt/lt/eTar/TAR.20B8999D0CC7",
+  "redakcija": "suvestinė 2024-06-18 – 2027-01-01",
+  "patikrinta": true,
+  "citata": "227.1. Stogo nuolydis turi būti ne mažesnis kaip 2,5 %.",
+  "pastaba": "Aktas netenka galios 2027-01-01; pakeičia STR 2.02.12:2026, kuriame tokios eilutės neradau – tikrinti specialistui."
+ },
+ {
+  "kodas": "transformatorines_atstumas",
+  "tema": "kita",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Transformatorinė ≥ 2,8 m nuo patalpų, kuriose nuolat būna žmonių (horizontaliai ir vertikaliai)",
+  "dydis": 2.8,
+  "vnt": "m",
+  "salyga": "",
+  "aktas": "STR 2.02.01:2004 „Gyvenamieji pastatai“, Nr. 705",
+  "punktas": "258.3",
+  "url": "https://teisora.lt/lt/eTar/TAR.20B8999D0CC7",
+  "redakcija": "suvestinė 2024-06-18 – 2027-01-01",
+  "patikrinta": true,
+  "citata": "iki patalpų, skirtų nuolatiniam žmonių buvimui, būtų ne mažesnis kaip 2,8 m",
+  "pastaba": "Aktas netenka galios 2027-01-01; pakeičia STR 2.02.12:2026, kuriame tokios eilutės neradau – tikrinti specialistui."
+ },
+ {
+  "kodas": "oras_butams",
+  "tema": "vedinimas",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Tiekiamas oras ≥ 0,35 l/s 1 m²",
+  "dydis": 0.35,
+  "vnt": "l/(s·m²)",
+  "salyga": "",
+  "aktas": "STR 2.02.01:2004 „Gyvenamieji pastatai“, Nr. 705",
+  "punktas": "257.3",
+  "url": "https://teisora.lt/lt/eTar/TAR.20B8999D0CC7",
+  "redakcija": "suvestinė 2024-06-18 – 2027-01-01",
+  "patikrinta": true,
+  "citata": "ne mažesnis kaip 0,35 l/s vienam m-2 patalpos ploto",
+  "pastaba": "Aktas netenka galios 2027-01-01; pakeičia STR 2.02.12:2026, kuriame tokios eilutės neradau – tikrinti specialistui."
+ },
+ {
+  "kodas": "istraukimas_butams",
+  "tema": "vedinimas",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Ištraukimas: virtuvė 10 l/s, virtuvės niša 15, vonia su langu 10, be lango 15, WC 10 l/s",
+  "dydis": {
+   "virtuve": 10,
+   "nisa": 15,
+   "vonia_su_langu": 10,
+   "vonia_be_lango": 15,
+   "wc": 10
+  },
+  "vnt": "l/s",
+  "salyga": "",
+  "aktas": "STR 2.02.01:2004 „Gyvenamieji pastatai“, Nr. 705",
+  "punktas": "257.5, 19 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.20B8999D0CC7",
+  "redakcija": "suvestinė 2024-06-18 – 2027-01-01",
+  "patikrinta": true,
+  "citata": "Virtuvėlė (virtuvės niša) | 15",
+  "pastaba": "Aktas netenka galios 2027-01-01; pakeičia STR 2.02.12:2026, kuriame tokios eilutės neradau – tikrinti specialistui."
+ },
+ {
+  "kodas": "istraukimas_garazui",
+  "tema": "vedinimas",
+  "tipai": [
+   "daugiabutis",
+   "parkingas",
+   "bokstas"
+  ],
+  "reikalavimas": "Uždaro garažo ištraukimas 0,9 l/s 1 m²; 1,8 l/s, kai apyvarta per 8 h didesnė už vietų skaičių",
+  "dydis": {
+   "maza_apyvarta": 0.9,
+   "didele_apyvarta": 1.8
+  },
+  "vnt": "l/(s·m²)",
+  "salyga": "garažas gyvenamajame pastate; atskiroms saugykloms – tik orientacija",
+  "aktas": "STR 2.02.01:2004 „Gyvenamieji pastatai“, Nr. 705",
+  "punktas": "257.5, 19 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.20B8999D0CC7",
+  "redakcija": "suvestinė 2024-06-18 – 2027-01-01",
+  "patikrinta": true,
+  "citata": "0,9 l/s vienam m2 garažo ploto 1,8 l/s vienam m2 garažo ploto",
+  "pastaba": "Aktas netenka galios 2027-01-01; pakeičia STR 2.02.12:2026, kuriame tokios eilutės neradau – tikrinti specialistui."
+ },
+ {
+  "kodas": "oras_biurai",
+  "tema": "vedinimas",
+  "tipai": [
+   "bokstas",
+   "ateitis"
+  ],
+  "reikalavimas": "Darbo kambarys: 10 l/s (36 m³/h) žmogui arba 1 l/(s·m²); pasitarimų kambarys 4 l/(s·m²)",
+  "dydis": {
+   "zmogui_l_s": 10,
+   "zmogui_m3_h": 36,
+   "m2_l_s": 1,
+   "pasitarimu_m2_l_s": 4
+  },
+  "vnt": "l/s; m³/h",
+  "salyga": "pagal plotą – tik kai žmonių skaičius nežinomas",
+  "aktas": "STR 2.09.02:2005 „Šildymas, vėdinimas ir oro kondicionavimas“, Nr. D1-289",
+  "punktas": "1 priedas, 2.1, 2.3",
+  "url": "https://teisora.lt/lt/eTar/TAR.1F3FB56815CB",
+  "redakcija": "suvestinė nuo 2026-05-29",
+  "patikrinta": true,
+  "citata": "Darbo kambarys | 2 | 10 | 36 | 1 | 3,6"
+ },
+ {
+  "kodas": "oras_viesbuciui",
+  "tema": "vedinimas",
+  "tipai": [
+   "bokstas",
+   "ateitis",
+   "pirtis"
+  ],
+  "reikalavimas": "Viešbučio kambarys: 10 l/s (36 m³/h) žmogui",
+  "dydis": {
+   "l_s": 10,
+   "m3_h": 36
+  },
+  "vnt": "l/s; m³/h žmogui",
+  "salyga": "",
+  "aktas": "STR 2.09.02:2005 „Šildymas, vėdinimas ir oro kondicionavimas“, Nr. D1-289",
+  "punktas": "1 priedas, 4.3",
+  "url": "https://teisora.lt/lt/eTar/TAR.1F3FB56815CB",
+  "redakcija": "suvestinė nuo 2026-05-29",
+  "patikrinta": true,
+  "citata": "Viešbučio kambarys | 2 | 10 | 36 | 1 | 3,6"
+ },
+ {
+  "kodas": "oras_baseinui",
+  "tema": "baseinas",
+  "tipai": [
+   "pirtis"
+  ],
+  "reikalavimas": "Baseino salė: 14 l/s (50,4 m³/h) lauko oro žmogui",
+  "dydis": {
+   "l_s": 14,
+   "m3_h": 50.4
+  },
+  "vnt": "l/s; m³/h žmogui",
+  "salyga": "tikslinama pagal drėgmės šalinimą",
+  "aktas": "STR 2.09.02:2005 „Šildymas, vėdinimas ir oro kondicionavimas“, Nr. D1-289",
+  "punktas": "1 priedas, 5.6",
+  "url": "https://teisora.lt/lt/eTar/TAR.1F3FB56815CB",
+  "redakcija": "suvestinė nuo 2026-05-29",
+  "patikrinta": true,
+  "citata": "Baseino salė*** | 3 | 14 | 50,4",
+  "pastaba": "Tikrąjį kiekį paprastai lemia drėgmės balansas – jį skaičiuoja specialistas."
+ },
+ {
+  "kodas": "istraukimas_higienos",
+  "tema": "vedinimas",
+  "tipai": [
+   "bokstas",
+   "pirtis",
+   "ateitis",
+   "hangaras"
+  ],
+  "reikalavimas": "Šalinamas oras: viešas WC 30 l/s prietaisui, darbo WC 20, dušas 20 l/s, persirengimo spintelė 4 l/s",
+  "dydis": {
+   "wc_viesas": 30,
+   "wc_darbo": 20,
+   "dusas": 20,
+   "spintele": 4
+  },
+  "vnt": "l/s",
+  "salyga": "",
+  "aktas": "STR 2.09.02:2005 „Šildymas, vėdinimas ir oro kondicionavimas“, Nr. D1-289",
+  "punktas": "1 priedas, 10.1–10.5",
+  "url": "https://teisora.lt/lt/eTar/TAR.1F3FB56815CB",
+  "redakcija": "suvestinė nuo 2026-05-29",
+  "patikrinta": true,
+  "citata": "Dušai | - | - | - | - | - | 20/dušui | 72/dušui"
+ },
+ {
+  "kodas": "mikroklimatas",
+  "tema": "vedinimas",
+  "tipai": [
+   "daugiabutis",
+   "bokstas",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Oro temperatūra 18–22 °C šaltuoju, 18–28 °C šiltuoju metu; drėgmė 35–60 % ir 35–65 %",
+  "dydis": {
+   "ziema_C": [
+    18,
+    22
+   ],
+   "vasara_C": [
+    18,
+    28
+   ],
+   "dregme_ziema": [
+    35,
+    60
+   ],
+   "dregme_vasara": [
+    35,
+    65
+   ]
+  },
+  "vnt": "°C; %",
+  "salyga": "gyvenamosios ir lankytojams skirtos patalpos",
+  "aktas": "HN 42:2009 „Gyvenamųjų ir visuomeninių pastatų patalpų mikroklimatas“",
+  "punktas": "7, 1 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.480FD840BA61",
+  "redakcija": "galiojanti",
+  "patikrinta": true,
+  "citata": "Oro temperatūra, °C | 18–22 | 18–28"
+ },
+ {
+  "kodas": "triuksmas_patalpose",
+  "tema": "gyvenamieji",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Triukšmas gyvenamosiose patalpose: diena 45, vakaras 40, naktis 35 dBA",
+  "dydis": {
+   "diena": 45,
+   "vakaras": 40,
+   "naktis": 35
+  },
+  "vnt": "dBA (LAeqT)",
+  "salyga": "",
+  "aktas": "HN 33:2026 (triukšmas gyvenamosiose ir visuomeninėse patalpose)",
+  "punktas": "9, 1 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.8B79388EACD2",
+  "redakcija": "suvestinė nuo 2026-02-13",
+  "patikrinta": true,
+  "citata": "1 lentelė. Didžiausi leidžiami triukšmo ribiniai dydžiai gyvenamosios paskirties ir visuomeninėse patalpose"
+ },
+ {
+  "kodas": "triuksmas_fasade",
+  "tema": "gyvenamieji",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "Ties fasadu: ūkinės veiklos triukšmas 55/50/45 dBA; transporto 65/60/55 dBA (diena/vakaras/naktis)",
+  "dydis": {
+   "ukine": [
+    55,
+    50,
+    45
+   ],
+   "transportas": [
+    65,
+    60,
+    55
+   ]
+  },
+  "vnt": "dBA",
+  "salyga": "",
+  "aktas": "HN 33:2026 (triukšmas gyvenamosiose ir visuomeninėse patalpose)",
+  "punktas": "10, 2 lentelė",
+  "url": "https://teisora.lt/lt/eTar/TAR.8B79388EACD2",
+  "redakcija": "suvestinė nuo 2026-02-13",
+  "patikrinta": true,
+  "citata": "| 65 | 65 | 60 | 55 |"
+ },
+ {
+  "kodas": "U_App_gyvenamieji",
+  "tema": "energija",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "A++ gyvenamieji: stogas 0,10; sienos 0,11; grindys ant grunto 0,12; langai 0,8; durys 1,2",
+  "dydis": {
+   "stogas": 0.1,
+   "sienos": 0.11,
+   "grindys": 0.12,
+   "langai": 0.8,
+   "durys": 1.2
+  },
+  "vnt": "W/(m²·K)",
+  "salyga": "norminės reikšmės savitiesiems šilumos nuostoliams skaičiuoti, ne kiekvienos atitvaros riba",
+  "aktas": "STR 2.01.02:2016 „Pastatų energinio naudingumo projektavimas ir sertifikavimas“, Nr. D1-754",
+  "punktas": "32, 6 lentelė",
+  "url": "https://teisora.lt/lt/eTar/2c182f10b6bf11e6aae49c0b9525cbbb",
+  "redakcija": "suvestinė nuo 2026-01-01",
+  "patikrinta": true,
+  "citata": "Sienos | w | 0,11 | 0,12·k1"
+ },
+ {
+  "kodas": "U_App_viesieji",
+  "tema": "energija",
+  "tipai": [
+   "bokstas",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "A++ viešosios paskirties: stogas 0,11; sienos 0,12; grindys 0,14; langai 0,9; durys 1,4 (× k1)",
+  "dydis": {
+   "stogas": 0.11,
+   "sienos": 0.12,
+   "grindys": 0.14,
+   "langai": 0.9,
+   "durys": 1.4,
+   "daugiklis": "k1"
+  },
+  "vnt": "W/(m²·K)",
+  "salyga": "k1 = 20/(θiH − 0,6) taikomas tik paslaugų, transporto ir specialiosios paskirties pastatams; kitiems k1 = 1",
+  "aktas": "STR 2.01.02:2016 „Pastatų energinio naudingumo projektavimas ir sertifikavimas“, Nr. D1-754",
+  "punktas": "32, 6 lentelė",
+  "url": "https://teisora.lt/lt/eTar/2c182f10b6bf11e6aae49c0b9525cbbb",
+  "redakcija": "suvestinė nuo 2026-01-01",
+  "patikrinta": true,
+  "citata": "wda | 0,8 | 0,9·k1"
+ },
+ {
+  "kodas": "U_App_pramones",
+  "tema": "energija",
+  "tipai": [
+   "hangaras"
+  ],
+  "reikalavimas": "A++ pramonės: stogas 0,15; sienos 0,17; grindys 0,18; langai 1,0; vartai 1,7 (× k1)",
+  "dydis": {
+   "stogas": 0.15,
+   "sienos": 0.17,
+   "grindys": 0.18,
+   "langai": 1.0,
+   "vartai": 1.7,
+   "daugiklis": "k1"
+  },
+  "vnt": "W/(m²·K)",
+  "salyga": "šildomi pramonės pastatai; k1 = 20/(θiH − 0,6), θiH – vidaus temperatūra šildymo sezonu, °C",
+  "aktas": "STR 2.01.02:2016 „Pastatų energinio naudingumo projektavimas ir sertifikavimas“, Nr. D1-754",
+  "punktas": "32, 6 lentelė",
+  "url": "https://teisora.lt/lt/eTar/2c182f10b6bf11e6aae49c0b9525cbbb",
+  "redakcija": "suvestinė nuo 2026-01-01",
+  "patikrinta": true,
+  "citata": "d | 1,2 | 1,4·k15) | 1,7×k1"
+ },
+ {
+  "kodas": "sandarumas_n50",
+  "tema": "energija",
+  "tipai": [
+   "daugiabutis",
+   "bokstas",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Sandarumas n50: A+ ir A++ gyvenamieji, administraciniai – 0,60 1/h; viešbučiai, prekyba, sportas, paslaugos – 1,00 1/h",
+  "dydis": {
+   "gyv_admin": 0.6,
+   "kiti": 1.0
+  },
+  "vnt": "1/h",
+  "salyga": "50 Pa slėgių skirtumas",
+  "aktas": "STR 2.01.02:2016 „Pastatų energinio naudingumo projektavimas ir sertifikavimas“, Nr. D1-754",
+  "punktas": "38, 10 lentelė",
+  "url": "https://teisora.lt/lt/eTar/2c182f10b6bf11e6aae49c0b9525cbbb",
+  "redakcija": "suvestinė nuo 2026-01-01",
+  "patikrinta": true,
+  "citata": "A+, A++ | 0,60"
+ },
+ {
+  "kodas": "rekuperacija_App",
+  "tema": "energija",
+  "tipai": [
+   "daugiabutis",
+   "bokstas",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "A++ rekuperatoriaus naudingumas ≥ 0,80, ventiliatorių elektra ≤ 0,45 Wh/m³",
+  "dydis": {
+   "naudingumas": 0.8,
+   "Wh_m3": 0.45
+  },
+  "vnt": "dalis; Wh/m³",
+  "salyga": "netaikoma sandėliams, garažams, gamybai; atskirų srautų ≥ 0,68",
+  "aktas": "STR 2.01.02:2016 „Pastatų energinio naudingumo projektavimas ir sertifikavimas“, Nr. D1-754",
+  "punktas": "14, 1 lentelė, 7.3",
+  "url": "https://teisora.lt/lt/eTar/2c182f10b6bf11e6aae49c0b9525cbbb",
+  "redakcija": "suvestinė nuo 2026-01-01",
+  "patikrinta": true,
+  "citata": "rekuperatoriaus naudingumo koeficientas turi būti ne mažesnis už 0,80"
+ },
+ {
+  "kodas": "baseino_vandens_temperatura",
+  "tema": "baseinas",
+  "tipai": [
+   "pirtis"
+  ],
+  "reikalavimas": "Vandens temperatūra 25–32 °C; karšto vandens baseino 36–40 °C; atvėsinimo ≤ 20 °C",
+  "dydis": {
+   "baseinas": [
+    25,
+    32
+   ],
+   "karstas": [
+    36,
+    40
+   ],
+   "atvesinimo_max": 20
+  },
+  "vnt": "°C",
+  "salyga": "",
+  "aktas": "HN 109:2016 „Baseinų visuomenės sveikatos saugos reikalavimai“, Nr. V-572",
+  "punktas": "",
+  "url": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.259868/asr",
+  "redakcija": null,
+  "patikrinta": false,
+  "citata": "",
+  "pastaba": "Akto teksto atidaryti nepavyko: e-seimas.lrs.lt automatinę prieigą blokuoja (403), kitur galiojančio teksto neradau. Skaičiai iš antrinio 2017 m. straipsnio; norma keista 2025-04."
+ },
+ {
+  "kodas": "baseino_patalpu_temperatura",
+  "tema": "baseinas",
+  "tipai": [
+   "pirtis"
+  ],
+  "reikalavimas": "Baseino salės oras 26–32 °C, persirengimo patalpų 20–27 °C, drėgmė 35–65 %",
+  "dydis": {
+   "sale": [
+    26,
+    32
+   ],
+   "persirengimas": [
+    20,
+    27
+   ],
+   "dregme": [
+    35,
+    65
+   ]
+  },
+  "vnt": "°C; %",
+  "salyga": "",
+  "aktas": "HN 109:2016 „Baseinų visuomenės sveikatos saugos reikalavimai“, Nr. V-572",
+  "punktas": "",
+  "url": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.259868/asr",
+  "redakcija": null,
+  "patikrinta": false,
+  "citata": "",
+  "pastaba": "Akto teksto atidaryti nepavyko: e-seimas.lrs.lt automatinę prieigą blokuoja (403), kitur galiojančio teksto neradau. Skaičiai iš antrinio 2017 m. straipsnio."
+ },
+ {
+  "kodas": "baseino_plotas_zmogui",
+  "tema": "baseinas",
+  "tipai": [
+   "pirtis"
+  ],
+  "reikalavimas": "Baseino vandens plotas vienam žmogui",
+  "dydis": null,
+  "vnt": "m²/žm.",
+  "salyga": "",
+  "aktas": "HN 109:2016 „Baseinų visuomenės sveikatos saugos reikalavimai“, Nr. V-572",
+  "punktas": "",
+  "url": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.259868/asr",
+  "redakcija": null,
+  "patikrinta": false,
+  "citata": "",
+  "pastaba": "Akto teksto atidaryti nepavyko: e-seimas.lrs.lt automatinę prieigą blokuoja (403), kitur galiojančio teksto neradau. Rasta tik panaikinta HN 109:2005 lentelė, todėl skaičiaus nerašau."
+ },
+ {
+  "kodas": "sprinkleriu_privalomumas",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Kada privaloma stacionarioji gesinimo sistema (sprinkleriai)",
+  "dydis": null,
+  "vnt": "",
+  "salyga": "",
+  "aktas": "Stacionariųjų gaisrų gesinimo sistemų projektavimo ir įrengimo taisyklės, PAGD 2016-01-06 Nr. 1-1",
+  "punktas": "",
+  "url": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/9086d3a0b4ba11e59010bea026bdb259/asr",
+  "redakcija": null,
+  "patikrinta": false,
+  "citata": "",
+  "pastaba": "Akto teksto atidaryti nepavyko: e-seimas.lrs.lt automatinę prieigą blokuoja (403), kitur galiojančio teksto neradau. 2007 m. priedo ribos (sandėlis Cg > 2000 m² ir kt.) pasenusios – nenaudoti. Vietoj to taikyti G1 iš 1-338 skyriaus ploto formulės."
+ },
+ {
+  "kodas": "parkavimo_vietos_matmenys",
+  "tema": "parkavimas",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Įprasta stovėjimo vieta 2,5 × 5,0 m",
+  "dydis": {
+   "plotis": 2.5,
+   "ilgis": 5.0
+  },
+  "vnt": "m",
+  "salyga": "",
+  "aktas": "STR 2.06.04:2014, 31 lentelė",
+  "punktas": "",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": null,
+  "patikrinta": false,
+  "citata": "",
+  "pastaba": "Lentelės matmenys pateikti brėžiniuose, kurių atidarytame tekste nėra. Skaičius – projektavimo prielaida."
+ },
+ {
+  "kodas": "sniego_rajonas_miestai",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Sniego rajonas pagal miestą: Klaipėda, Šiauliai, Kaunas – I; Vilnius – II",
+  "dydis": {
+   "Klaipeda": "I",
+   "Siauliai": "I",
+   "Kaunas": "I",
+   "Vilnius": "II"
+  },
+  "vnt": "rajonas",
+  "salyga": "",
+  "aktas": "STR 2.05.04:2003, sniego rajonų žemėlapis",
+  "punktas": "",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": null,
+  "patikrinta": false,
+  "citata": "",
+  "pastaba": "Žemėlapis akte yra paveikslas; priskyrimas – iš projektų dokumentų ir paieškos ištraukų. Saugiau imti II rajoną."
+ },
+ {
+  "kodas": "vejo_rajonas_miestai",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Vėjo rajonas pagal miestą: Klaipėda – III; Šiauliai, Vilnius – I",
+  "dydis": {
+   "Klaipeda": "III",
+   "Siauliai": "I",
+   "Vilnius": "I"
+  },
+  "vnt": "rajonas",
+  "salyga": "",
+  "aktas": "STR 2.05.04:2003, vėjo rajonų žemėlapis",
+  "punktas": "",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": null,
+  "patikrinta": false,
+  "citata": "",
+  "pastaba": "Žemėlapis akte yra paveikslas; priskyrimas – iš projektų dokumentų. Kitus miestus tikrinti žemėlapyje."
  }
 ]
