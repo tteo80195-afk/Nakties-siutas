@@ -36,6 +36,7 @@ export function matuok(el) {
   let L = 0, A = 0, V = 0, kg = null, P = 0, prielaida = null, pr = el.profilis ? profilis(el.profilis) : null;
   if (el.kontura && el.kontura.length > 2) {
     A = plotasSuSkylem(el.kontura, el.skyles); const t = el.storis ?? dz ?? 0; V = A * t; L = perimetras(el.kontura); P = L + (el.skyles || []).reduce((s, h) => s + perimetras(h), 0);
+    if (['siena', 'pertvara'].includes(el.rusis) && t > 1) A = P / 2 * t; // stačia siena, aprašyta plano kontūru (pvz., apvali šerdis): vienos pusės plotas, ne pėdsakas plane
   } else if (el.plokstuma && el.plokstuma.length > 2) { // pakreiptas daugiakampis: tikrasis plotas
     A = plotas3(el.plokstuma); V = A * (el.storis || 0.1); L = ilgis([...el.plokstuma, el.plokstuma[0]]); P = L;
   } else if (el.kelias && el.kelias.length > 1) {
@@ -64,5 +65,7 @@ export function matuok(el) {
   }
   return { n, L: L * n, A: A * n, V: V * n, kg: kg == null ? null : kg * n, P, vieno: { L, A, V, kg }, md, pr, prielaida };
 }
+/** Surenkama (kiaurymėta ar TT) perdangos plokštė – taip pat atpažįstama sąmatoje, žiniaraščiuose ir mazguose. */
+export const surenkama = (e) => e.rusis === 'perdanga' && /kiaurym|surenk|hollow|tt-|\btt\b/.test(raktas(e.medz) + ' ' + raktas(e.meta?.rusis || e.meta?.tipas || e.meta?.paskirtis || ''));
 /** Išnaudojimas procentais: vos viršyta riba rodoma su dešimtąja, kad „100 %“ neatrodytų telpantis. */
 export const procentai = (x) => { const p = x * 100; return p > 100 && p < 100.5 ? (Math.ceil(p * 10) / 10).toFixed(1).replace('.', ',') : Math.round(p).toLocaleString('lt-LT'); };

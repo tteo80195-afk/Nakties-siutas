@@ -1,7 +1,7 @@
 // Lapo rėmas, užrašo lentelė, matmenys, ašys, lentelės. Piešia į bet kurį taikinį su kelias/apskritimas/tekstas/iskirpk (PDF arba SVG).
 import { tekstoPlotis } from './pdf.js';
 export const ZYMA = 'Neperžiūrėta specialisto – tik pagalbinė priemonė';
-export const FORMATAI = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594] }; export const MASTELIAI = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000];
+export const FORMATAI = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594] }; export const MASTELIAI = [10, 20, 25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 1000, 2000];
 export const JUODA = '#1d2226', PILKA = '#5f6a71', SVIESI = '#a9b2b7', ASIS = '#a25a2a';
 export const sk = (x, d = 2) => (Number.isFinite(x) ? x.toLocaleString('lt-LT', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–'), mm = (x) => String(Math.round(x * 1000));
 export const alt = (z) => (Math.abs(z) < 0.0005 ? '±0,000' : (z > 0 ? '+' : '−') + sk(Math.abs(z), 3));
