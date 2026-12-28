@@ -117,6 +117,36 @@ Tikrinta tik R1–R4, R17, R18, R37, tais pačiais mygtukais Playwright naršykl
 | R46 | „Kiemas“ katalogo kortelės be paveikslo: „Dangose“ visos 12 matytų katalogo kortelių tuščios (palaukus 30 s irgi), „Baseinuose“ tuščios kubilų ir pirties kortelės (baseinų paveikslai yra). Iš pavadinimo nesuprantu, kaip atrodys | Šeimos namas → Kiemas → Dangos (arba Baseinai) → slinkti iki „Iš katalogo“ | erzina | EKRANAS (`ekranas-kiemas.js`) | [53](kadrai/e1228-naujokas/53-dangu-katalogas-be-paveikslu.jpg), [54](kadrai/e1228-naujokas/54-kubilai-be-paveikslu.jpg) |
 | R47 | „Išorės“ skiltyje suskleistas 2D planas virsta tuščia balta juostele su dviem ženkliukais be užrašo; nesupratau, kad tai planas (matyta viename paleidime) | Šeimos namas → Išorė | smulkmena | EKRANAS | [52](kadrai/e1228-naujokas/52-pakartota-r4-fasadas.jpg) |
 
+## Pakartota 15:25–15:40 UTC (`naktis-cedreo` 59e22ab3)
+
+Tie patys mygtukai Playwright naršyklėje 1440×900. Namas: „Stačiakampis vienaaukštis su rūsiu, 2 miegamieji“ su 4 m šlaitu; R26 ir R47 – „Šeimos namas“, R11 – tuščias lapas. Tikrinta tik tai, kas lentelėse; kiti radiniai šioje versijoje netikrinti (R1, R3, R4, R18, R37 tikrinti anksčiau, žr. aukščiau).
+
+| Nr. | Rezultatas | Ką mačiau | Kadras |
+|---|---|---|---|
+| R2 rūsys šlaite iš viršaus | **beveik pataisyta** | Tamsios trikampės plokštumos nebėra, matyti laiptai, sienos, durys. Liko švelnūs šešėliai ant vidinių sienų. „Juodas apskritimas“ iš arti panašus į vazoną su žeme | [57](kadrai/e1228-naujokas/57-pakartota2-r2-rusys.jpg) |
+| Įėjimas šlaite | **gerai** | Prie lauko durų veda laiptai, slenkstis ne duobėje (matyta šiame viename name) | [58](kadrai/e1228-naujokas/58-pakartota2-iejimas-slaite.jpg) |
+| R11 tuščias lapas | **pataisyta** | 2D planas didelis, kortelė nesuspausta | – |
+| R17 vidiniai užrašai, kortelė be paveikslo | **pataisyta** | Matytose „Dangų“ ir „Baseinų“ kortelėse paveikslai yra, vidinių užrašų neberadau (visų 60 ir 47 neperžiūrėjau) | [59](kadrai/e1228-naujokas/59-pakartota2-r46-dangos.jpg) |
+| R46 katalogas be paveikslų | **pataisyta** | „Dangose“ ir „Baseinuose“ visos matytos kortelės su paveikslais | [59](kadrai/e1228-naujokas/59-pakartota2-r46-dangos.jpg), [60](kadrai/e1228-naujokas/60-pakartota2-r46-baseinai.jpg) |
+| R20 dvi skirtingos kainos santraukoje | **pataisyta** | „Dokumentuose“ viena kaina ir viena trukmė | [66](kadrai/e1228-naujokas/66-pakartota2-r20-r25-dokumentai.jpg) |
+| R25 PDF mygtukas paslėptas | **pataisyta** | „Atsisiųsti PDF“ matyti iš karto ir „Dokumentuose“, ir „Sąmatoje“ | [66](kadrai/e1228-naujokas/66-pakartota2-r20-r25-dokumentai.jpg) |
+| R21 PDF dialogas siūlo statybų paketą | **pataisyta** | Pirmas pažymėtas „Pristatymas klientui“ (gavau 8 psl.) | [67](kadrai/e1228-naujokas/67-pakartota2-r21-pdf-dialogas.jpg) |
+| R23 tekstas ant poraštės | **neberadau** | Pilnas paketas 57 psl.; sumažintuose vaizduose peržiūrėjau beveik visus, užlipimo nemačiau (55 psl. nežiūrėjau) | – |
+| R24 raudoni įspėjimai | **pataisyta** | Mazguose mėlyna pastaba „Šilumos tiltelis – įskaičiuotas“ ir paaiškinimas, kad daryti nieko nereikia | [69](kadrai/e1228-naujokas/69-pakartota2-r24-mazgas.jpg) |
+| R26 ilgai tik dangus | **pataisyta** | Rašo „Namas kraunasi…“, namas atsirado maždaug per 9 s | [70](kadrai/e1228-naujokas/70-pakartota2-r26-kraunasi.jpg) |
+| R34 2D plane be pavadinimų | **liko iš dalies** | Šablono terasa pasirašyta, pridėtas baseinas ir kubilas – be pavadinimų; „↗12 %“ tebestovi ant „Įvažiavimas“. Naujos terasos šį kartą nepridėjau | [65](kadrai/e1228-naujokas/65-pakartota2-r34-planas.jpg) |
+| R47 suskleistas 2D planas | **liko** | Balta juostelė su dviem ženkliukais be užrašo | [71](kadrai/e1228-naujokas/71-pakartota2-r47-suskleistas-planas.jpg) |
+
+### Nauja šiame pakartojime
+
+| Nr. | Kas ir kur | Kaip atkartoti | Kiek trukdo | Sesija | Kadras |
+|---|---|---|---|---|---|
+| R48 | **Katalogo kaina ir dydis nesutampa su tuo, kas pridedama.** Kortelė „Baseinas betoninis, 8 × 4 m, su šildymu“: 26 180–40 040 €. Pridėto baseino skydelis: 22 880 €. Namo kaina pakilo tik apie 15 700 € (sąmatos baseino eilučių suma 15 588 €). Matmenys 808 × 485 cm su aikštele, o sąmatoje vandens paviršius 17,7 m² (8 × 4 m būtų 32 m²). Kubilas: kortelė 2 560–2 830 €, skydelis 2 695 €, namo kaina pakilo 8 010 €. Nesupratau, kiek kainuos ir ar gausiu 8 × 4 m baseiną | Šablonas su rūsiu → Aplinka → Kiemas → Baseinai → „Iš katalogo“ → „Pridėti“ ties šiomis kortelėmis → 2D plane paspausti baseiną | **sustabdo** (kaina ir dydis nepatikimi) | K, EKRANAS (`ekranas-kiemas.js`) | [61](kadrai/e1228-naujokas/61-r48-katalogas-8x4.jpg), [62](kadrai/e1228-naujokas/62-r48-baseino-kaina-22880.jpg), [63](kadrai/e1228-naujokas/63-r48-matmenys.jpg) |
+| R49 | „Sąmatoje“ ir PDF baseinas išskaidytas į 8 eilutes tuo pačiu pavadinimu „Lauko baseinas“ (17,7 m², 1 kompl., 15,7 m², 29,2 m³, 2 vnt …), kubilas – į kelias „Kubilas (SPA)“. Kas už ką, matyti tik Excel faile („– filtravimas“, „– gultai“ ir pan.) | Po R48 → Sąmata → „Aplinka“ | erzina | K, EKRANAS | [64](kadrai/e1228-naujokas/64-r49-sumatos-eilutes.jpg) |
+| R50 | **PDF klientui prieštarauja pats sau.** 8 psl. rašo, kad „sklypo paruošimas, prisijungimai prie tinklų ir baldai įvertinami atskirai“, bet į tą pačią 265 331 € sumą įskaičiuota: paruošiamieji darbai 10 554 €, prisijungimas prie miesto tinklų 3 300 €, baldai ir įranga 8 215 €. Baseino, kubilo ir kiemo (51 855 €) pristatyme nėra nė žodžio. Dar: „P50 / P90“ nesupratau; tuščias QR langelis su nurodymu „paskelbkite 3D peržiūrą“ matomas klientui; viršelyje „Aukštai 1“, nors yra rūsys | Po R48 → Dokumentai → Atsisiųsti PDF → „Pristatymas klientui“ → Kurti PDF | **erzina (rimta)** | P (`pdf`) | [68](kadrai/e1228-naujokas/68-r50-pdf-kaina.jpg) |
+| R51 | Katalogo lange paspaudus „Pridėti“ nemačiau jokio patvirtinimo: langas lieka atidarytas, daiktas atsiranda už jo. Naujokas spaus dar kartą | Kiemas → Baseinai → „Pridėti“ | erzina | EKRANAS (`ekranas-kiemas.js`) | [61](kadrai/e1228-naujokas/61-r48-katalogas-8x4.jpg) |
+| R52 | Šlaite mažame 2D lange aukščių skaičiai užlipa vienas ant kito ir ant namo; spaudžiant baseino viduje pirmą kartą pasirinko aukščio tašką (−1,65 m), ne baseiną | Reljefas → Šlaitas 4 m → 2D planas | smulkmena | L (`site2d`), EKRANAS | [65](kadrai/e1228-naujokas/65-pakartota2-r34-planas.jpg) |
+
 ## Užduotys žingsnis po žingsnio
 
 ### a) Šeimos namas iš šablono, pakeisti virtuvę ir stogą
@@ -178,4 +208,4 @@ Pradžios ekranas, šablonų filtrai, stogo piktogramos, kambario piešimas velk
 
 ## Nebandyta
 
-„Greitas namas“, „Perpiešti plano nuotrauką“, „Namas pagal norus“ variantų kūrimas, ėjimas „Trečiu asmeniu“ ir judėjimas klavišais, „Statybų video“, Excel / CSV / HTML / GLB / OBJ atsisiuntimai, PDF variantai „Pristatymas klientui“ ir „Statybos leidimo paketas“, „Statybininkams“ versija, telefono ekranas, tikra vaizdo plokštė.
+„Greitas namas“, „Perpiešti plano nuotrauką“, „Namas pagal norus“ variantų kūrimas, ėjimas „Trečiu asmeniu“ ir judėjimas klavišais, „Statybų video“, CSV / HTML / GLB / OBJ atsisiuntimai (Excel atsisiųstas pakartojime), PDF variantas „Statybos leidimo paketas“ („Pristatymas klientui“ patikrintas pakartojime), „Statybininkams“ versija, telefono ekranas, tikra vaizdo plokštė.
