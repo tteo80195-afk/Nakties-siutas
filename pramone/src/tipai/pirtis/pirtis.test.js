@@ -24,10 +24,25 @@ test('lankytojo kelias: nuo įėjimo iki poilsio, ne per baseiną ir tik pro dur
   }
 });
 
+// Šio proceso CPU laikas, ms: laikrodis klaidintų, kai kompiuteryje tuo pat metu eina kiti testai
+const cpu = () => process.cpuUsage().user / 1000;
 test('greitis: sunkiausi deriniai sukuriami greičiau nei per 2 s', () => {
   const STATYB = { kompozicija: 'sale', plaukimo: 'nera', lankytojai: 376, sausos: 0, garines: 2, rusiskos: 2, hamamai: 1, infra: 2, takeliai: 3, kubilai: 5, tvenkinys: true, laukoBaseinas: true, antras: true };
   for (const p of [STATYB, { ...STATYB, lankytojai: 400, antras: false }, { ...STATYB, kompozicija: 'kiemas', lankytojai: 400, sausos: 3 }]) {
-    let t = 1e9; for (let i = 0; i < 2; i++) { const t0 = performance.now(); pirtis.sukurk(p); t = Math.min(t, performance.now() - t0); }
+    let t = 1e9; for (let i = 0; i < 2; i++) { const t0 = cpu(); pirtis.sukurk(p); t = Math.min(t, cpu() - t0); }
     assert.ok(t < 2000, `${p.kompozicija} ${p.lankytojai}: ${Math.round(t)} ms`);
+  }
+});
+
+const FORMOS = ['juosta', 'sale', 'kupolai', 'elka', 'kiemas', 'paviljonai', 'rotonda'];
+for (const kompozicija of FORMOS) test(`ribos: forma „${kompozicija}“ su numatytais parametrais ir 10–400 lankytojų – be klaidų, be milžiniškų dalių, ≤ 2 s`, () => {
+  for (const kt of [{}, { rusys: true, laukoBaseinas: true, antras: true, tvenkinys: true, kubilai: 5 }]) for (const lankytojai of [undefined, 10, 20, 40, 60, 90, 140, 200, 260, 330, 400]) {
+    const p = { kompozicija, ...kt, ...(lankytojai ? { lankytojai } : {}) }, t0 = cpu(); let m = pirtis.sukurk(p), t = cpu() - t0;
+    if (t > 1500) { const t1 = cpu(); m = pirtis.sukurk(p); t = Math.min(t, cpu() - t1); }
+    assert.ok(t < 2000, `${lankytojai}: ${Math.round(t)} ms`); assert.deepEqual(klaidos(m), [], `${lankytojai}`);
+    for (const e of m.elementai) assert.ok(!(Math.max(...(e.dydis || [0])) > 200), `${lankytojai}: ${e.id} ${e.dydis}`);
+    // rūsys: iki laiptinės centro tiesiai ≤ 12 m (× 1,25 = 15 m)
+    const L = m.zonos.find((z) => z.z < 0 && z.paskirtis === 'laiptine'); if (!L) continue; const c = [0, 1].map((i) => L.kontura.reduce((a, q) => a + q[i], 0) / L.kontura.length);
+    for (const z of m.zonos) if (z.z < 0) for (const q of z.kontura) assert.ok(Math.hypot(q[0] - c[0], q[1] - c[1]) <= 12, `${lankytojai}: ${z.id} per toli nuo laiptinės`);
   }
 });
