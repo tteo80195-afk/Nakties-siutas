@@ -32,3 +32,11 @@ test('atviras parkingo stogas su vietomis – važiuojama danga, ne šiltintas s
 test('liftai: „Vartų“ bokštai greta turi 17 sustojimų virš žemės, ne 30', () => {
   const m = model('ateitis', 'vartai'), r = skaiciuok(m), L = liftuSuvestine(m, r.ap, r.inzinerija.rodikliai.liftai); assert.match(L.grupes.at(-1).pav, /–17 a\./);
 });
+test('rūsys po dalimi pastato: grindys ant grunto rūsio sienų neapkrauna, pastato svoris nepadidėja', () => {
+  const be = skaiciuok(model('pirtis', null, { rusys: false })).konstrukcija.kelias, su = skaiciuok(model('pirtis', null, { rusys: true })), k = su.konstrukcija.kelias; assert.ok(su.ap.nPoz === 1);
+  const rus = su.ap.aukstai.find((a) => a.pozeminis).Sb; assert.ok(k.svoris - be.svoris < rus * 40, `${be.svoris} → ${k.svoris}, rūsys ${rus} m²`); assert.ok(k.svoris >= be.svoris * 0.98);
+  assert.ok(su.konstrukcija.elementai.filter((e) => e.rusis === 'pamatas').every((e) => e.isnaudojimas <= 1.0001));
+});
+test('salės stogas šalia antro aukšto neša sniegą: naudojimo apkrova ne mažesnė už visų stogų sniegą ir antro aukšto grindis', () => {
+  const r = skaiciuok(model('pirtis', 'viesbucio-spa')), k = r.konstrukcija.kelias; assert.ok(k.naudojimo > r.ap.stogas * 1.28 * 0.97 + (r.ap.aukstai.find((a) => a.nr === 2)?.S || 0) * 1.5, `${k.naudojimo}`);
+});
