@@ -73,9 +73,18 @@ export class Vaizdas {
     if (this.vaiksto) this.zingsnis(t); else if (this.v.enabled) this.v.update();
     this.dangus.position.copy(this.kam.position);
     const at = this.kam.position.distanceTo(this.v.target); this.kam.near = this.rez === 'vidus' ? 0.08 : Math.max(0.2, at / 400); this.kam.far = 6500; this.kam.updateProjectionMatrix();
-    bendri.uRukas.value = Math.max(260, at * 1.2);
+    bendri.uRukas.value = Math.max(260, at * 1.2); this.smulkmena();
     this.r.render(this.s, this.kam); this.kvietimai = this.r.info.render.calls; this.trikampiai = this.r.info.render.triangles;
     clearTimeout(this.ramybe); if (this.sesiai && !this.anim) this.ramybe = setTimeout(() => this.grazusKadras(), 180);
+  }
+  // Vidaus daiktai, iš kameros mažesni nei keli taškai, nepiešiami (dangoraižyje – milijonai trikampių už stiklo)
+  smulkmena() {
+    const px = this.kur.clientHeight / (2 * Math.tan((this.kam.fov * Math.PI) / 360)), is = this.rez === 'is-lauko' || this.rez === 'is-virsaus', riba = (this.mob ? 6 : 4) * (is ? 2.4 : 1), // iš lauko stiklas toli neperšviečiamas
+      p = new THREE.Vector3();
+    for (const x of this.pastatai.values()) {
+      const { x0, y0, x1, y1, z0, z1 } = x.d; p.copy(this.kam.position); x.g.worldToLocal(p); const at = Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(z0 - p.y, 0, p.y - z1), Math.max(y0 - p.z, 0, p.z - y1));
+      for (const o of x.g.children) if (o.userData.dydis && (o.userData.sluoksnis === 'vidus' || o.userData.sluoksnis === 'iranga')) o.layers.set(at > 30 && (o.userData.dydis / at) * px < riba ? 1 : 0);
+    }
   }
   // Vaizdui nurimus – tas pats kadras su kampų užtamsinimu (GTAO). Judinant jo nėra, todėl nestringa.
   grazusKadras() {
