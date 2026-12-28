@@ -24,6 +24,7 @@ function demes(p) {
 
 export default (B) => {
   const T = B.THREE, kes = {}, imk = (k, f) => (kes[k] ||= f()), Y = new T.Vector3(0, 1, 0), DEZ = imk('dez', () => new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0));
+  const SLAIT = imk('slait', () => new T.ExtrudeGeometry(new T.Shape([new T.Vector2(-0.5, 0), new T.Vector2(0.5, 0), new T.Vector2(0, 1)]), { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5).rotateY(Math.PI / 2));
   const medis = (r, s, toli) => imk('m' + r + s + (toli ? 't' : ''), () => medzioGeometrija(T, r, s, toli)), zmogus = (n) => imk('z' + n, () => zmogausGeometrija(T, n, n >= 8 ? 'stovi' : 'eina')), autom = (r) => imk('a' + r, () => gatvesAutoGeometrija(T, r));
 
   /** Dangaus kupolas: visada už visko, nepriklauso nuo kameros far. */
@@ -63,6 +64,7 @@ export default (B) => {
     for (let x = Q[0] + 7; x < Q[2] - 7; x += 6) { br(x, Q[3] + W / 2, 3, 0.14); br(x, Q[1] - W / 2, 3, 0.14); } for (let y = Q[1] + 7; y < Q[3] - 7; y += 6) { br(Q[2] + W / 2, y, 0.14, 3); br(Q[0] - W / 2, y, 0.14, 3); }
     for (let i = 0.6; i < W - 0.5; i += 1.1) for (const y of [Q[3], Q[1] - W]) for (const x of [Q[0] + 3, Q[2] - 3]) br(x, y + i, 3, 0.5);
     for (const k of D.kaimynai) deze('kaimynai', k.x, k.y, -0.1, k.w, k.g, k.h + 0.1, 0, k.spalva, k.ziedas <= 2);
+    for (const k of D.kaimynai) if (k.slaitinis) { const il = k.w >= k.g, pl = il ? k.g : k.w, s = 0.5 + 0.5 * ((k.x * 13.7 + 1e4) % 1); dek(SLAIT, 'kaimynai', k.x, k.h, k.y, il ? 0 : 90, [Math.max(k.w, k.g) + 0.5, pl * 0.36, pl + 0.7], k.spalva[2] < k.spalva[0] * 0.8 || s < 0.7 ? [0.62 * s + 0.12, 0.27 * s + 0.08, 0.2 * s + 0.06] : [0.3, 0.32, 0.35], k.ziedas <= 2); } // dvišlaičiai stogai
     for (const k of D.vaga) deze('aliuminis', k.x, k.y, k.z, k.w, k.g, k.h, 0, null, false);
     D.medziai.forEach((m, i) => { const q = medis(m.rusis, m.toli || m.rusis !== 'liepa' ? 1 : i % 2 + 1, m.toli || m.paprastas), d = [m.h, m.h, m.h]; dek(q.laja, m.rusis === 'pusis' ? 'lapija-tamsi' : m.rusis === 'berzas' ? 'lapija-sviesi' : 'lapija', m.x, -0.06, m.y, m.kampas, d, null, !m.toli); if (q.kamienas) dek(q.kamienas, 'zieve', m.x, -0.06, m.y, m.kampas, d, null, !m.toli); });
     if (D.zmones.length) { // visi žmonės – viena geometrija: 12 skirtingų figūrų už vieną piešimo kvietimą
