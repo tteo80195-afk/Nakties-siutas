@@ -102,6 +102,12 @@ function gamykla(C, klz, zona, kx) {
   kart('iranga', 'palete-krovinys', dez, [1.2, 0.8, 1.1], { medz: 'kartonas' }); kart('iranga', 'darbastalis', stal.filter((s) => ![...st, ...kon].some((q) => Math.hypot(q[0] - s[0], q[1] - s[1]) < 3.9)), [2.4, 0.8, 1.6], { medz: 'baldas-pilkas' });
   const kr = []; for (let nv = 0; nv < p.navos; nv += 2) if (plati) kr.push([F.xs[nv] + L / 2 - 0.9, ya + (yb - ya) * 0.62, g, 90]); kart('automobilis', 'krautuvas', kr, MASINOS.krautuvas.d, { medz: 'dazai-geltoni' });
 }
+/** Orlaivio siluetas iš viršaus: a – į priekį, b – į šoną. */
+function orlaivioKontura(m, l, pl) {
+  const f = l / 2, r = m === 'lektuvas-c172' ? 0.6 : l * 0.053, s = pl / 2, u = pl * 0.17, tiesus = /c172|atr/.test(m), P = tiesus ? [[f, 0], [f - r, r * 0.8], [f - 2.2 * r, r], [f - l * 0.32, r], [f - l * 0.34, s], [f - l * 0.41, s], [f - l * 0.44, r], [-f + l * 0.14, r * 0.6], [-f + l * 0.12, u], [-f + l * 0.03, u], [-f, r * 0.25]]
+    : [[f, 0], [f - r, r * 0.7], [f - 2.6 * r, r], [f - l * 0.33, r], [f - l * 0.55, s], [f - l * 0.6, s], [f - l * 0.55, s * 0.38], [f - l * 0.54, r], [-f + l * 0.2, r * 0.85], [-f + l * 0.06, u], [-f + l * 0.01, u], [-f + l * 0.04, r * 0.3], [-f, r * 0.2]];
+  return [...P, ...P.slice(1).reverse().map(([a, b]) => [a, -b])];
+}
 function angaras(C, klz, zona, kx) {
   const { p, g, V, X, kart, laisvas, arka, F } = C; zona('angaras', 'Orlaivių zona', 'angaras', staciakampis(-kx, V.y0, kx, V.y1));
   const durys = p.vartai === 'nera' ? { w: p.tarpatramis - 2, h: p.aukstis } : { w: p.vartuPlotis, h: p.vartuAukstis }, gyl = V.y1 - V.y0 - 5, hx = (d) => arka ? F.arka.zc + Math.sqrt(Math.max(0, (F.arka.R - F.arka.h / 2 - 0.3) ** 2 - (d / 2) ** 2)) : laisvas;
@@ -109,7 +115,8 @@ function angaras(C, klz, zona, kx) {
   C.lektuvai = []; if (!m) return;
   const [l, pl, h] = MASINOS[m].d, plotis = (p.vartai === 'nera' ? p.tarpatramis : Math.max(durys.w, 0)) * 1, n = p.navos > 1 ? p.navos : Math.max(1, Math.floor((plotis - 1) / (pl + 2.2))), eil = Math.max(1, Math.floor(gyl / (l + 3))), tk = [], kop = [], vil = [];
   for (let i = 0; i < n; i++) for (let e = 0; e < Math.min(eil, 3); e++) { const x = p.navos > 1 ? F.xs[i] + p.tarpatramis / 2 : (n === 1 ? 0 : (i - (n - 1) / 2) * (plotis / n)), y = V.y1 - 3 - l / 2 - e * (l + 3); tk.push([x, y, g, 90]); C.lektuvai.push({ m, x: apv(x), y: apv(y), l, pl, h }); klz(x - 1.9, y - l * 0.45, x + 1.9, y + l * 0.45, 1); if (l > 20) { kop.push([x - 2.9 - (l > 30 ? 0.4 : 0), y + l * 0.33, g, 0]); vil.push([x + 6, y + l * 0.42, g, 90]); } }
-  kart('iranga', m, tk, MASINOS[m].d, { medz: 'lektuvas-baltas', meta: { pav: MASINOS[m].pav } }); kart('iranga', 'priziuros-kopecios', kop, [2.6, 1.4, 4.2], { medz: 'dazai-geltoni', meta: { pav: 'Techninės priežiūros pakyla' } }); kart('automobilis', 'krautuvas', vil, MASINOS.krautuvas.d, { medz: 'dazai-geltoni' });
+  kart('orlaivis', m, tk, MASINOS[m].d, { medz: 'lektuvas-baltas', meta: { pav: MASINOS[m].pav } }); // plane – ne stačiakampis, o orlaivio kontūras ant grindų
+  for (const q of C.lektuvai) C.S.deti('zenklas', 'vidus', { kontura: orlaivioKontura(m, l, pl).map(([a, b]) => [apv(q.x - b, 2), apv(q.y + a, 2)]), storis: 0.003, pos: [0, 0, apv(g + 0.002, 3)], aukstas: 'a1', medz: 'grindys-betonas', prie: 'zeme', meta: { dalis: 'orlaivio stovėjimo vieta', pav: `Vieta: ${MASINOS[m].pav}` } }); kart('iranga', 'priziuros-kopecios', kop, [2.6, 1.4, 4.2], { medz: 'dazai-geltoni', meta: { pav: 'Techninės priežiūros pakyla' } }); kart('automobilis', 'krautuvas', vil, MASINOS.krautuvas.d, { medz: 'dazai-geltoni' });
   const spt = []; for (let y = V.y0 + 3; y < V.y1 - 6; y += 3.2) if (!C.isejimai.some((d) => d.t[0] > X - 1 && Math.abs(d.t[1] - y) < 2.4)) spt.push([V.x1 - 0.8, y, g, -90]); if (!arka) kart('iranga', 'irankiu-spinta', spt, [2.4, 0.7, 2.0], { medz: 'dazai-raudoni' });
   // darbo zona prie kiekvieno lėktuvo: kūgeliai ties sparnų galais ir nosimi, įrankių vežimėliai, elektros agregatas, gesintuvas
   const kug = [], vez = [], agr = [], ges = [], zon = [], tl = (x, y, a = 0.6) => x > V.x0 + a && x < V.x1 - a && y > V.y0 + a && y < V.y1 - a && (!arka || Math.abs(x) < X - 3); C.darbai = [];
