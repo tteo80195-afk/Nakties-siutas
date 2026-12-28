@@ -277,7 +277,8 @@
     const orig = A.zoneNormRow;
     A.zoneNormRow = function (c, T) {
       const h = orig.call(this, c, T), f = ROW[(c.codes || [])[0]];
-      return f ? h.replace(/<button [^>]*data-z(igo|focus)="[^"]*"[^>]*>[\s\S]*?<\/button>/, f()) : h;
+      // mygtuko vieta (data-zigo / data-zfocus) lieka: programa po pataisymo nuveda ten, kur matyti rezultatas
+      return f ? h.replace(/<button [^>]*?(data-z(?:igo|focus)="[^"]*")[^>]*>[\s\S]*?<\/button>/, (m, go) => { const x = f(); return /data-zfocus=/.test(x) ? x : x.replace('<button ', `<button ${go} `); }) : h;
     };
     // prieš programos paspaudimo apdorojimą (capture): aukščio ribos skiltis turi būti išskleista, kai į ją nukeliama
     document.addEventListener('click', (e) => {
