@@ -152,8 +152,9 @@ export class Vaizdas {
     this.dangus.visible = !a;
     if (!a) try { this.apl.add(sukurkSklypa(pp, M, { laikas: this.laikas })); } catch (e) { console.warn('Sklypas:', e.message); }
     if (a && pp[0]) try { const b = this.dezute(), o = a.sukurk(pp.length > 1 ? [[rb[0], rb[1]], [rb[2], rb[1]], [rb[2], rb[3]], [rb[0], rb[3]]] : pp[0].sklypas.length ? pp[0].sklypas : pp[0].kontura, { kontura: pp[0].kontura, konturai: pp.map((q) => q.kontura), pastatai: pp, dydis: [b.max.x - b.min.x, b.max.z - b.min.z, b.max.y], laikas: this.laikas }, M); if (o) this.apl.add(o); } catch (e) { console.warn(`Aplinka „${this.aplinka}“: ${e.message}`); }
-    this.s.add(this.apl); this.r.shadowMap.needsUpdate = true;
+    this.auksti(); this.s.add(this.apl); this.r.shadowMap.needsUpdate = true;
   }
+  auksti() { this.apl.traverse((o) => { if (o.isMesh && o.castShadow) o.visible = !this.zemai; }); }
   rezimas(rez, param = {}, kamera = true) {
     const pries = this.rez; this.rez = rez; this.param = param; const x = this.akt; if (!x) return;
     const rodo = { 'is-lauko': ['konstrukcija', 'vidus', 'iranga', 'aplinka', 'fasadas', 'stogas'], 'is-virsaus': ['konstrukcija', 'vidus', 'iranga', 'aplinka', 'fasadas', 'stogas'], pjuvis: null, aukstas: null, vidus: null, konstrukcija: ['konstrukcija'] }[rez];
@@ -169,7 +170,9 @@ export class Vaizdas {
     this.gruntas(rez === 'pjuvis' ? param : null);
     if (!kl.length) kl.push(TOLI); // plokštumų skaičius pastovus – jungiant pjūvį šešėliuoklės neperkompiliuojamos
     this.r.clippingPlanes = kl; bendri.uPjuvis.value = kl[0] === TOLI ? 0 : 1; this.pusesNaujai();
-    if (this.apl) this.apl.visible = true;
+    // Aukšto vaizde nupjautų viršutinių aukštų šešėlio nebėra, o žemame pjūvyje nerodomi per pusę perkirsti medžiai ir žmonės
+    this.saule.shadow.intensity = rez === 'aukstas' ? 0 : 1; this.zemai = rez === 'aukstas' && kl[0].constant < 12;
+    if (this.apl) { this.apl.visible = true; this.auksti(); }
     this.vaiksto = rez === 'vidus'; this.v.enabled = !this.vaiksto; this.kam.fov = this.vaiksto ? 62 : 38;
     this.sviesa(); this.r.shadowMap.needsUpdate = true;
     if (kamera || pries !== rez) this.kameraPagal(rez, this.param, kamera === 'iskart' ? 0 : 550);
