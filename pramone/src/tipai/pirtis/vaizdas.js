@@ -3,8 +3,11 @@ import { registras, Klojykla, THREE } from '../../vidus/detales.js';
 import { med } from '../../vidus/vaizdas.js';
 
 const PI = Math.PI;
+// Vakare vidaus paviršiai ir vanduo švyti silpnai – kaip apšviesti iš vidaus (dieną – ne)
+const silta = (h) => `#${new THREE.Color(h).multiply(new THREE.Color('#ffdcb0')).getHexString()}`;
+const VAKARE = { 'p-dazai': 0.42, 'p-drebule': 0.3, 'p-kedras': 0.24, 'p-klt': 0.26, 'p-mozaika': 0.3, 'p-marmuras': 0.22, 'p-plytele-sviesi': 0.36, 'p-plytele-neslidi': 0.2, 'p-akmuo': 0.2, 'p-vanduo': 0.75, 'p-vanduo-saltas': 0.6 };
 export default (B) => {
-  const m0 = med(B), r = registras(B), A = {}, m = (id, ...x) => { A[id] = x; m0(id, ...x); };
+  const m0 = med(B), r = registras(B), A = {}, m = (id, ...x) => { if (VAKARE[id]) x[3] = { ...x[3], sviecia: { spalva: /vanduo/.test(id) ? x[0] : silta(x[0]), stipris: VAKARE[id], diena: 0 } }; A[id] = x; m0(id, ...x); };
   m('p-drebule', '#cfc0a4', 0.62, 0, { rastas: 'medis' }); m('p-termo', '#7d6250', 0.62, 0, { rastas: 'medis' }); m('p-kedras', '#9c7a61', 0.6, 0, { rastas: 'medis' }); m('p-klt', '#cfc1a8', 0.68, 0, { rastas: 'medis' });
   m('p-rastai', '#9a8068', 0.78, 0, { rastas: 'rastai' }); m('p-lentos-rudos', '#796656', 0.74, 0, { rastas: 'lentos' }); m('p-degintas', '#2e2b2a', 0.8, 0, { rastas: 'lentos' }); m('p-terasa', '#94836f', 0.78, 0, { rastas: 'lentos' }); m('p-stogas-medis', '#6b6560', 0.85, 0, { rastas: 'lentos', side: 2 });
   m('p-plyta', '#86665b', 0.9, 0, { rastas: 'plytos' }); m('p-klintis', '#cdc6b7', 0.85, 0, { rastas: 'akmuo' }); m('p-akmuo-tamsus', '#5a5a58', 0.8, 0, { rastas: 'akmuo' }); m('p-akmuo', '#cfc8ba', 0.6, 0, { rastas: 'plyteles' }); m('p-tinkas', '#e6e6e5', 0.92, 0, { rastas: 'tinkas' }); m('p-varis', '#8a6d5b', 0.42, 0.65, { rastas: 'siules' }); m('p-dazai', '#e9e8e5', 0.92, 0, { rastas: 'tinkas' });
@@ -14,6 +17,7 @@ export default (B) => {
   m('p-akmenys', '#6c6864', 0.95); m('p-infra', '#5a2a1e', 0.6, 0, { sviecia: { spalva: '#ff4a1c', stipris: 1.6, diena: 0.8 } }); m('p-raudona', '#c23b32', 0.6); m('p-baltas-plast', '#f4f4f2', 0.5); m('p-ledas', '#e4f1f5', 0.2); m('p-lapeliai', '#6c7a45', 0.9, 0, { side: 2 }); m('p-povandenine', '#eafcff', 0.4, 0, { sviecia: { spalva: '#bff3ff', stipris: 3, diena: 0.8 } });
 
   m('p-tvenkinys', '#39535a', 0.04, 0, { envMapIntensity: 1.5, clearcoat: 1 }); m('p-krantas', '#a39b88', 0.95, 0, { rastas: 'zvyras' });
+  m('p-tadelaktas', '#c3a88c', 0.5, 0, { rastas: 'tinkas', sviecia: { spalva: '#a88a68', stipris: 0.3, diena: 0 } });
   // Tas pats fasadas ant skirtingos laikančios sienos (sąmatai); piešia siena, todėl fasado sistema pati nieko nededa
   for (const f of ['p-rastai', 'p-lentos-rudos', 'p-degintas', 'p-plyta', 'p-klintis', 'p-akmuo-tamsus', 'p-tinkas', 'p-varis']) for (const k of ['mediena', 'klt', 'muras', 'gelzbetonis']) m0(`${f}-${k}`, ...A[f]);
   for (const k of ['mediena', 'gelzbetonis']) m0(`p-dazytas-${k}`, ...A['p-dazai']);

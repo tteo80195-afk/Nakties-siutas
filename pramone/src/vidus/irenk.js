@@ -80,7 +80,7 @@ const receptai = {
     const st = { w, d: 0.8, h: 1.1, priekis: 1.2, modelis: 'v-priimamasis', medz: S.medis };
     if (!L.prieSienos(st, { n, krastai: 'toliausi', nuo: 'centras', atstumas: 1.15 })) L.prieSienos({ ...st, w: 1.6, d: 0.7, priekis: 0.9 }, { krastai: 'bedurys', nuo: 'centras', atstumas: 0.9 });
     if (a > 150 && p.turniketai) L.salos({ ...irang('v-turniketas', 0.9 * p.turniketai, 1.2, 1, 1), nugara: 1 }, { n: 1, krastas: 1 });
-    if (a > 22) L.prieSienos({ ...RINKINIAI.sofuGrupe(S) }, { n: a > 60 ? Math.min(8, Math.round(a / 70) + 1) : 1, tarpas: 1.2 });
+    if (a > 22) L.prieSienos({ ...RINKINIAI.sofuGrupe(S) }, { n: a > 45 ? Math.min(8, Math.round(a / 60) + 1) : 1, tarpas: 1.2 });
     if (a > 120) L.salos(RINKINIAI.sofuGrupe(S), { n: Math.min(12, Math.floor(a / 90)), zx: 2.4, zy: 2.4, krastas: 2 });
     if (a <= 22) L.prieSienos({ w: 1.2, d: 0.45, h: 0.45, priekis: 0.6, modelis: 'v-suoliukas', medz: S.medis }, { n: 1 });
     if (a > 30) L.prieSienos({ w: 1.6, d: 0.1, h: 1, priekis: 1, modelis: 'v-ekranas', medz: 'v-ekranas', rusis: 'iranga' }, { n: a > 150 ? 3 : 1, nuo: 'centras' });
@@ -91,7 +91,7 @@ const receptai = {
     let v = 0; const nori = p.vietu ?? Math.floor(a / 7);
     if (a < 30) { L.prieSienos(RINKINIAI.darboVieta(S), { n: Math.max(1, Math.min(nori, Math.floor(a / 7))), tarpas: 0.1 }); }
     else {
-      for (const n of [4, 3, 2, 1]) { if (n * 1.6 + 2 > Math.max(r.w, r.d) && n > 1) continue; const s = RINKINIAI.stalai(S, n), k = L.salos(s, { n: Math.ceil((nori - v) / s.vietu), zx: 1.5, zy: 1.1, krastas: 1.3 }); v += k * s.vietu; if (v >= nori * 0.75) break; }
+      for (const n of [4, 3, 2, 1]) { if (n * 1.6 + 2 > Math.max(r.w, r.d) && n > 1) continue; const s = RINKINIAI.stalai(S, n), k = L.salos(s, { n: Math.ceil((nori - v) / s.vietu), zx: 1.4, zy: 1.0, krastas: 1.02 }); v += k * s.vietu; if (v >= nori * 0.75) break; }
       if (!v && m > 2.4) L.prieSienos(RINKINIAI.darboVieta(S), { n: nori, tarpas: 0.1 });
     }
     L.prieSienos({ w: 1.0, d: 0.42, h: 1.2, priekis: 0.7, modelis: 'v-spinta', medz: S.pavirsius }, { n: Math.min(24, Math.ceil(a / 25)) });
@@ -163,7 +163,8 @@ const receptai = {
   },
   svetaine(L, z, S) {
     L.prieSienos({ w: 2.2, d: 1.95, h: 0.8, priekis: 0.5, dalys: [D('v-sofa', 2.2, 0.9, 0.78, 0, -0.52, 0, S.audinys), D('v-staliukas', 1, 0.55, 0.38, 0, 0.62, 0, S.medis)] }, { n: 1, nuo: 'centras' });
-    L.prieSienos({ w: 1.6, d: 0.4, h: 1.4, priekis: 0.6, modelis: 'v-tv', medz: S.medis }, { n: 1, nuo: 'centras' });
+    const sofa = L.dalys.findLast((q) => q.modelis === 'v-sofa'), tv = { w: 1.6, d: 0.4, h: 1.4, priekis: 0.6, modelis: 'v-tv', medz: S.medis };   // televizorius – priešais sofą
+    if (!(sofa && L.prieSienos(tv, { n: 1, nuo: 'centras', krastai: (e) => Math.abs((((e.k - sofa.k) % 360) + 360) % 360 - 180) < 30 }))) L.prieSienos(tv, { n: 1, nuo: 'centras' });
     if (A(z) > 16) L.salos(RINKINIAI.valgomasis(S, 2), { n: 1, krastas: 0.7 }) || L.prieSienos({ ...RINKINIAI.valgomasis(S, 2), priekis: 0.3 }, { n: 1 });
     if (/virtuv/i.test(`${z.pav} ${z.paskirtis}`) || (L.papild && L.papild.virtuve)) L.prieSienos({ w: 2.4, d: 0.62, h: 2.1, priekis: 0.95, modelis: 'v-virtuve', medz: S.pavirsius, rusis: 'iranga' }, { n: 1 });
     L.prieSienos({ w: 0.9, d: 0.35, h: 2, priekis: 0.5, modelis: 'v-lentyna', medz: S.medis }, { n: 1 });
@@ -211,7 +212,7 @@ const receptai = {
     const a = A(z);
     L.prieSienos(irang('v-takelis', 0.85, 1.9, 1.45, 0.9, 'v-juoda'), { n: Math.max(1, Math.floor(a / 16)), tarpas: 0.4, vienoje: true });
     L.prieSienos(irang('v-svarmenys', 2.0, 0.6, 1.0, 1.2, 'v-juoda'), { n: 1 });
-    L.salos(irang('v-dviratis', 0.6, 1.2, 1.2, 0.5, 'v-juoda'), { n: Math.floor(a / 12), zx: 0.7, zy: 1.1, krastas: 1 });
+    L.salos(irang('v-dviratis', 0.6, 1.2, 1.2, 0.5, 'v-juoda'), { n: Math.floor(a / 9), zx: 0.7, zy: 1.0, krastas: 1 });
   },
   proceduros(L, z, S) {
     L.salos({ w: 0.75, d: 1.95, h: 0.72, priekis: 0, modelis: 'v-masazo-stalas', medz: S.audinys, sonas: 0.6 }, { n: Math.max(1, Math.floor(A(z) / 14)), krastas: 0.7, zx: 1.6, zy: 1.2 })
@@ -228,8 +229,12 @@ const receptai = {
     L.prieSienos(irang('v-skydas', 0.8, 0.3, 2, 0.9, 'v-metalas', { rusis: 'skydas' }), { n: a > 30 ? 2 : 1, tarpas: 0 });
   },
   serverine(L) { L.salos(irang('v-serveris', 0.6, 1.0, 2.0, 1, 'v-juoda', { nugara: 0.8 }), { zx: 0, zy: 1.9, krastas: 0.9, kampas: 0 }) || L.prieSienos(irang('v-serveris', 0.6, 1, 2, 1, 'v-juoda'), { n: 1 }); },
-  sandelis(L, z, S) { L.prieSienos({ w: 1.0, d: 0.45, h: 2.0, priekis: 0.75, modelis: 'v-lentyna', medz: 'v-metalas' }, { n: Math.max(1, Math.floor(A(z) / 3)), tarpas: 0 }); },
-  apzvalga(L, z, S) { L.salos({ w: 1.8, d: 0.6, h: 0.45, priekis: 0.6, modelis: 'v-suoliukas', medz: S.medis }, { n: Math.floor(A(z) / 40), zx: 3, zy: 3, krastas: 2.4 }); L.kampuose(augalas(0.6, 1.9), 6); },
+  sandelis(L, z, S) {
+    const a = A(z), r = ribos(L.p), n = Math.max(2, Math.min(6, Math.floor((Math.max(r.w, r.d) - 3.2) / 1.0)));
+    if (a > 30) L.salos({ w: n, d: 0.92, h: 2.0, priekis: 0, dalys: Array.from({ length: 2 * n }, (_, i) => D('v-lentyna', 1.0, 0.45, 2.0, (i % n) - (n - 1) / 2, i < n ? -0.235 : 0.235, i < n ? 180 : 0, 'v-metalas')) }, { n: Math.floor(a / 14), zx: 1.4, zy: 1.3, krastas: 1.6 });
+    L.prieSienos({ w: 1.0, d: 0.45, h: 2.0, priekis: 0.75, modelis: 'v-lentyna', medz: 'v-metalas' }, { n: Math.max(1, Math.floor(a / 3)), tarpas: 0 });
+  },
+  apzvalga(L, z, S) { L.salos({ w: 1.8, d: 0.6, h: 0.45, priekis: 0.6, modelis: 'v-suoliukas', medz: S.medis }, { n: Math.max(2, Math.floor(A(z) / 22)), zx: 1.8, zy: 1.8, krastas: Math.min(2.4, Math.min(ribos(L.p).w, ribos(L.p).d) * 0.3) }); L.kampuose(augalas(0.6, 1.9), 6); },
 };
 export const PASKIRTYS = Object.keys(receptai);
 
