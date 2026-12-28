@@ -5,7 +5,7 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 833 291 € (**+27,57 %**; šablonų pokytis +20,78 % … +43,08 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 833 021 € (**+27,56 %**; šablonų pokytis +20,78 % … +43,08 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
@@ -24,7 +24,7 @@ Visų 29 šablonų sumų suma: 6 924 411 → 8 833 291 € (**+27,57 %**; šablo
 | kompaktiskas-110 | 187 515 | 238 074 | +26,96 % | 21,0 % |
 | kubas-160 | 279 994 | 341 053 | +21,81 % | 20,3 % |
 | l-150 | 245 908 | 314 863 | +28,04 % | 20,2 % |
-| mansarda-130 | 243 807 | 299 853 | +22,99 % | 24,6 % |
+| mansarda-130 | 243 807 | 299 890 | +23,00 % | 24,6 % |
 | miesto-3 | 252 416 | 316 186 | +25,26 % | 23,5 % |
 | mini-barn-60 | 151 209 | 198 347 | +31,17 % | 15,7 % |
 | pusantro-160 | 276 411 | 340 728 | +23,27 % | 25,5 % |
@@ -36,8 +36,8 @@ Visų 29 šablonų sumų suma: 6 924 411 → 8 833 291 € (**+27,57 %**; šablo
 | su-kabinetu-garazu | 328 477 | 469 984 | +43,08 % | 24,9 % |
 | su-rusiu | 305 044 | 374 792 | +22,87 % | 20,1 % |
 | vienslaitis-100 | 185 833 | 232 299 | +25,00 % | 21,5 % |
-| vila-220 | 388 237 | 515 751 | +32,84 % | 22,7 % |
-| zalias-130 | 189 753 | 244 730 | +28,97 % | 14,7 % |
+| vila-220 | 388 237 | 515 561 | +32,80 % | 22,7 % |
+| zalias-130 | 189 753 | 244 612 | +28,91 % | 14,7 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -887,3 +887,4 @@ keičiasi tik laikino šildymo priedas GRF-SIL (kelių šablonų ±1–2 %), sta
 | 2026-12-24 | X (nauji namai 39 / 14, K17): mansardos apatinio lūžio šlaito aukštis neina žemiau pastogės aukšto grindų (h1 ≤ H + perdanga + 12; stogas nebedengia apatinio aukšto langų); pastogės sienos ir stogas naudoja tą patį `R.mansard` low / up / h1 (attic.js) | mansarda-130 | roof −110 €, facade +76 €, shell +53 €, interior +12 € | 299 853 € | 299 893 € (+0,01 %) |
 | 2026-12-24 | X (kritika galutinė 1630, 37): plokščio pagrindinio stogo namui su mediniu fasadu savaime nebededami balti langų apvadai ir kampinės lentos (FAS-11 išnyksta; apvadai tik jei naudotojas pasirinko) | vila-220, zalias-130 | facade −190 € / −117 € | 515 751 € / 244 730 € | 515 561 € / 244 612 € (−0,04 / −0,05 %) |
 
+| 2026-12-28 | IŠORĖ (KS): pastogės vidinių durų prie šlaito vyriai / varstymo pusė parenkami ten, kur po stogu telpa varčia (atidaryta varčia kyšojo pro stogą). Jungiklis atsiduria kitoje durų pusėje | mansarda-130 | mep ELE-40 224 → 223, suma 299 893 → 299 890 € |
