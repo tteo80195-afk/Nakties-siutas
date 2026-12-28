@@ -142,7 +142,7 @@
     }
     /* ---------- detalė: 3D (jei yra generatorius) arba didelė miniatiūra ---------- */
     let rend = null, raf = 0, obj = null;
-    function closeDet() { S.sel = null; det.hidden = true; if (raf) cancelAnimationFrame(raf); raf = 0; if (rend) { rend.dispose(); rend = null; } det.innerHTML = ''; }
+    function closeDet() { const k = S.sel && [...sar.children].find((c) => c.dataset && c.dataset.id === S.sel); if (k) k.scrollIntoView({ block: 'nearest' }); S.sel = null; det.hidden = true; if (raf) cancelAnimationFrame(raf); raf = 0; if (rend) { rend.dispose(); rend = null; } det.innerHTML = ''; }
     function openDet(id) {
       const r = V.byId[id]; if (!r) return;
       S.sel = id; [...sar.children].forEach((c) => c.setAttribute && c.setAttribute('aria-pressed', String(c.dataset && c.dataset.id === id)));
@@ -159,6 +159,8 @@
         r.taikymas && (r.taikymas.netaikoma || []).length ? ['Pastaba', 'Programos modelyje šiuo metu netaikoma: ' + r.taikymas.netaikoma.join(', ')] : null,
         r.saltinis.nuoroda ? ['Nuoroda', `<a href="${esc(r.saltinis.nuoroda)}" target="_blank" rel="noopener">Atidaryti pas pardavėją</a>`] : null].filter(Boolean);
       det.hidden = false;
+      // aprašas su „Pasirinkti“ yra po kortelių sąrašu – paspaudus kortelę jis parodomas iš karto (naujokas: „nieko neįvyksta“)
+      requestAnimationFrame(() => det.scrollIntoView({ block: 'start' }));
       det.innerHTML = '<div class="vk-vaizdas"></div><div><h3>' + esc(r.pavadinimas) + '</h3><table>' + rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${/^<a /.test(String(b)) ? b : esc(b)}</td></tr>`).join('') + '</table><p></p></div>';
       const box = det.querySelector('.vk-vaizdas'), act = det.querySelector('p');
       const tk = opts.tinka ? opts.tinka(r) : { ok: true }, pick = el('button', 'vk-btn', 'Pasirinkti šį variantą'); pick.type = 'button'; pick.disabled = !tk.ok; if (!tk.ok) pick.title = tk.reason || '';
