@@ -54,9 +54,9 @@ test('saugykla: laiptinės pakraščiuose, vietos žmonėms su negalia pagal len
     const m = T.sukurk(s.param), k = m.skaiciavimai; if (m.param.pozeminiai) { assert.ok(k.vietosSuNegalia >= znVietu(k.parkavimas), s.id); assert.ok(k.saugyklosLaiptines >= 1, s.id); }
     const L = m.aukstai.find((a) => a.nr === -1); if (L) { const T2 = m.zonos.filter((z) => z.aukstas === 'a-1' && z.paskirtis === 'laiptine').map((z) => z.kontura.reduce((q, p) => [q[0] + p[0] / z.kontura.length, q[1] + p[1] / z.kontura.length], [0, 0]));
       for (const p of L.kontura) assert.ok(Math.min(...T2.map((t) => Math.hypot(t[0] - p[0], t[1] - p[1]))) * 1.25 <= 40.5, `${s.id}: iš kampo ${p} per toli iki laiptinės`); }
-    for (const md of ['registratura', 'turniketai', 'kavines-baras', 'sofu-grupe']) assert.ok(m.elementai.some((e) => e.modelis === md), `${s.id}: nėra ${md}`);
+    for (const md of ['registratura', 'turniketai', 'kavines-baras', 'v-sofa']) assert.ok(m.elementai.some((e) => e.modelis === md), `${s.id}: nėra ${md}`);
     const kol = m.elementai.filter((e) => e.rusis === 'kolona' && e.dydis).flatMap((e) => (e.kartoti || [[0, 0, 0]]).map((q) => [e.pos[0] + q[0], e.pos[1] + q[1], e.pos[2] + q[2], e.dydis]));
-    for (const e of m.elementai.filter((x) => ['registratura', 'turniketai', 'sofu-grupe', 'kavines-stalas', 'kavines-baras', 'vedinimo-kamera', 'darbo-vietos-4'].includes(x.modelis))) for (const q of e.kartoti || [[0, 0, 0, 0]]) {
+    for (const e of m.elementai.filter((x) => ['registratura', 'turniketai', 'v-sofa', 'kavines-stalas', 'kavines-baras', 'vedinimo-kamera', 'v-stalas'].includes(x.modelis))) for (const q of e.kartoti || [[0, 0, 0, 0]]) {
       const x = e.pos[0] + q[0], y = e.pos[1] + q[1], z = e.pos[2] + q[2], st = Math.round(((e.kampas || 0) + (q[3] || 0)) / 90) % 2 !== 0, hx = (st ? e.dydis[1] : e.dydis[0]) / 2, hy = (st ? e.dydis[0] : e.dydis[1]) / 2;
       const b = kol.find((c) => Math.abs(c[2] - z) < 0.1 && Math.abs(c[0] - x) < hx + c[3][0] / 2 - 0.02 && Math.abs(c[1] - y) < hy + c[3][1] / 2 - 0.02); assert.ok(!b, `${s.id}: ${e.modelis} (${x}; ${y}; ${z}) kolonoje`);
     }

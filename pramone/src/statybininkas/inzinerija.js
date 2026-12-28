@@ -24,7 +24,9 @@ export function inzinerija(m, ap) {
   const E = (s, kodas, pav, reiksme, vnt, formule, dydziai, pagrindas, bukle = 'skaiciuota') => { s.eilutes.push({ kodas, pav, reiksme, vnt, formule, dydziai, pagrindas, bukle }); return reiksme; };
   const Q = (kodas, pav, kiekis, vnt, formule, prielaida = true, is = []) => { if (kiekis > 0) kiekiai.push({ kodas, pav, kiekis, vnt, saltinis: 'inžinerija', formule, prielaida, is }); };
   const Z = Object.entries(ap.zKat).map(([k, v]) => ({ k, ...KATEGORIJOS[k], S: v.S, n: v.n, is: v.is }));
-  const zm = (z) => (z.zm > 0 ? z.S / z.zm : 0), zmones = Z.reduce((s, z) => s + (z.gyv ? 0 : zm(z)), 0), gyv = Z.filter((z) => z.gyv).reduce((s, z) => s + zm(z), 0), visi = zmones + gyv;
+  // Žmonių skaičius – tas pats, kurį rodo tipas (bokštui – visų, namui – gyventojų); kitur – plotas / m² žmogui
+  const zm0 = (z) => (z.zm > 0 ? z.S / z.zm : 0), tipoZm = m.skaiciavimai?.zmones || 0, dalis_ = (t) => Z.reduce((s, z) => s + (t(z) ? zm0(z) : 0), 0), tinka = (k) => (k > 0.4 && k < 2.5 ? k : 1), kVisi = tipoZm && m.tipas === 'bokstas' ? tinka(tipoZm / dalis_(() => true)) : 1, kGyv = tipoZm && m.tipas === 'daugiabutis' ? tinka(tipoZm / dalis_((z) => z.gyv)) : 1;
+  const zm = (z) => zm0(z) * kVisi * (z.gyv ? kGyv : 1), zmones = Z.reduce((s, z) => s + (z.gyv ? 0 : zm(z)), 0), gyv = Z.filter((z) => z.gyv).reduce((s, z) => s + zm(z), 0), visi = zmones + gyv;
   const butai = ap.zonos.filter((z) => z.k === 'butas'), butoIds = new Set(butai.map((z) => (z.pav.match(/\d+[-/.]\d+|\d+/) || [z.id])[0])), butuId = new Set(ap.zonos.map((z) => z.z?.butas).filter(Boolean)), nButu = butuId.size || (butai.length ? Math.max(1, m.meta?.butu || butoIds.size) : 0);
   const el = m.elementai || [], kiek = (t) => el.filter(t).reduce((s, e) => s + matuok(e).n, 0), ids = (t) => el.filter(t).map((e) => e.id);
   const arEV = (e) => e.rusis === 'vieta' && !!(e.meta?.ev || /(^|[^a-z])ev([^a-z]|$)|ikrov|elektromob/.test(raktas(`${e.meta?.tipas || ''} ${e.meta?.rusis || ''} ${e.modelis || ''}`)));

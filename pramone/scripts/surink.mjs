@@ -4,12 +4,15 @@ import { readdirSync, existsSync, readFileSync, writeFileSync, mkdirSync } from 
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SRITYS } from '../src/branduolys/pakrauk.js';
+import { iterpkTik } from '../src/branduolys/laikas.js';
 
 const SAKNIS = join(dirname(fileURLToPath(import.meta.url)), '..'), SRC = join(SAKNIS, 'src');
 export async function surink({ isvestis = join(SAKNIS, 'dist', 'pramone.html'), suglausti = true } = {}) {
   const prijungta = {
     name: 'prijungta',
     setup(b) {
+      // skaičiavimo failams – laiko saugiklis (3D, sąsajai ir pačiam saugikliui – ne)
+      b.onLoad({ filter: /[\\/]src[\\/](tipai|vidus|branduolys|statybininkas|normos|kainos|fasadai|konstrukcijos)[\\/].*\.js$/ }, ({ path }) => (/(vaizdas|sasaja|laikas)\.js$/.test(path) ? null : { contents: `import { tik as __tik } from ${JSON.stringify(join(SRC, 'branduolys', 'laikas.js'))}; ${iterpkTik(readFileSync(path, 'utf8'))}`, loader: 'js' }));
       b.onResolve({ filter: /^virtualu:prijungta$/ }, () => ({ path: 'prijungta', namespace: 'v' }));
       b.onLoad({ filter: /.*/, namespace: 'v' }, () => {
         const imp = [], T = [], L = [], V = [], S = [];
