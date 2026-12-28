@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import pirtis from './index.js'; import { klaidos } from './bandymai.js';
+import pirtis from './index.js'; import { klaidos } from './bandymai.js'; import { viduje } from '../../vidus/geom.js';
 
 test('šablonai: bent 6, skirtingos formos, be klaidų ir be pataisymų', () => {
   assert.ok(pirtis.sablonai.length >= 6); assert.ok(new Set(pirtis.sablonai.map((s) => s.param.kompozicija)).size >= 6);
@@ -12,4 +12,14 @@ test('tikrink() pagauna sugadintą modelį', () => {
   m = nauj(); m.zonos.find((q) => q.id === 'koridorius').durys.push({ pos: [0, 0], plotis: 1, i: 'galerija' }); assert.ok(kod(m).includes('zonos'));
   m = nauj(); m.zonos.find((q) => q.id === 'garine1').mikro.slid = 'A'; assert.ok(kod(m).includes('slidumas')); m = nauj(); m.zonos.find((q) => q.id === 'sale').mikro.oras = 0; assert.ok(kod(m).includes('vedinimas'));
   m = nauj(); m.zonos.find((q) => q.id === 'sauna1').durys = []; m.zonos.find((q) => q.id === 'sale').durys = m.zonos.find((q) => q.id === 'sale').durys.filter((q) => q.i !== 'sauna1'); m.zonos.find((q) => q.id === 'sauna1').durys = []; assert.ok(kod(m).includes('nepasiekiama'));
+});
+
+test('lankytojo kelias: nuo įėjimo iki poilsio, ne per baseiną ir tik pro duris', () => {
+  for (const s of pirtis.sablonai) {
+    const m = pirtis.sukurk(s.param), Z = m.zonos.filter((z) => z.z === 0); assert.ok(m.keliai.length >= 3, `${s.id}: ${m.keliai.length} atkarpos`); assert.ok(m.stoteles.some((q) => q.nr === 1) && m.stoteles.some((q) => q.nr === 3), s.id);
+    for (const g of m.pirtis.grupes) assert.ok(m.keliai.filter((k) => k.id.startsWith(`kelias-${g.id}-`)).length === 3, `${s.id}: ${g.pav} kelias nutrūksta`);
+    for (const k of m.keliai) { let pr = null; for (let i = 1; i < k.taskai.length; i++) { const [a, b] = [k.taskai[i - 1], k.taskai[i]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1);
+      for (let j = 0; j <= n; j++) { const x = a[0] + ((b[0] - a[0]) * j) / n, y = a[1] + ((b[1] - a[1]) * j) / n; assert.ok(!m.pirtis.baseinai.some((q) => Math.abs(x - q.x) < q.w / 2 && Math.abs(y - q.y) < q.d / 2), `${s.id} ${k.id}: per baseiną ties ${x.toFixed(1)}, ${y.toFixed(1)}`);
+        const z = Z.find((q) => viduje([x, y], q.kontura)); if (pr && z && z !== pr) assert.ok([...z.durys, ...pr.durys].some((d) => Math.hypot(d.pos[0] - x, d.pos[1] - y) < d.plotis / 2 + 0.5), `${s.id} ${k.id}: per sieną ${pr.id} → ${z.id}`); pr = z || null; } } }
+  }
 });
