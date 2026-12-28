@@ -158,3 +158,14 @@ test('aukštos salės lamelės lieka „Viduje“: visų skydų iki 1800 trikamp
     let t = 0; R.get('p-lubos-lameles')(e, M).traverse((o) => { if (o.geometry) t = Math.max(t, o.geometry.attributes.position.count / 3); }); assert.ok(t > 20 && t * e.kartoti.length < 1800, `${param.kompozicija}: ${t * e.kartoti.length}`);
   }
 });
+
+test('durų angoje nestovi kolona ar kraigo statramstis: šablonai ir namo formos deriniai', () => {
+  const N = []; for (const lankytojai of [6, 10, 14, 20, 28, 40]) for (const kavine of [false, true]) for (const poilsis of [false, true]) N.push({ kompozicija: 'juosta', lankytojai, kavine, poilsis });
+  for (const p of [...pirtis.sablonai.map((s) => s.param), ...N]) {
+    const m = pirtis.sukurk(p), K = m.elementai.filter((e) => e.rusis === 'kolona' && e.pos).flatMap((e) => (e.kartoti || [[0, 0, 0]]).map(([a, b]) => [e.pos[0] + a, e.pos[1] + b, Math.min(e.dydis[0], e.dydis[1]) / 2, e.pos[2], e.id]));
+    for (const e of m.elementai.filter((q) => q.rusis === 'durys' && q.pos)) for (const [dx, dy, , dk = 0] of e.kartoti || [[0, 0, 0, 0]]) {
+      const f = (((e.kampas || 0) + dk) * Math.PI) / 180, x = e.pos[0] + dx, y = e.pos[1] + dy, W = e.dydis[0] / 2;
+      for (const [a, b, r, z, id] of K) { if (Math.abs(z - e.pos[2]) > 1.5) continue; const u = Math.abs((a - x) * Math.cos(f) + (b - y) * Math.sin(f)), v = Math.abs(-(a - x) * Math.sin(f) + (b - y) * Math.cos(f)); assert.ok(v > 0.2 + r || u >= W + r - 0.03, `${JSON.stringify(p).slice(0, 90)}: ${id} durų ${e.id} angoje`); }
+    }
+  }
+});
