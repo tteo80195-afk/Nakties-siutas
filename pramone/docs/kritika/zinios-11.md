@@ -7,6 +7,8 @@ Bandomasis ratas: `kurimas` a6b5b64, 15:12–15:23 UTC. Po vieną pilną kelią 
 
 Kas veikia: visi 12 kelių praėjo iki PDF, konsolės klaidų nėra, kaina persiskaičiuoja, telefone niekas neišlenda į šoną, vaizdai iš lauko, baseinų salė ir atriumas atrodo tikrai gerai, PDF turi planus, pjūvius, fasadus ir sąmatą.
 
+3 punktas suskaičiuotas be naršyklės visiems 48 šablonams ir patikrintas sąsajoje 7 šablonuose – sutampa.
+
 ## Ką taisyti prieš rodant (pagal svarbą)
 | # | Kas | Kur matyti | Kam |
 |---|---|---|---|
