@@ -51,7 +51,7 @@ vec3 kambarys(Lakstas l, vec3 V, vec3 N, vec3 T, float vak, vec3 sil){
   float D=4.6+3.4*r;
   float tz=D/d.z, ty=d.y>0.?(ph-y)/max(d.y,1e-4):y/max(-d.y,1e-4), tx=d.x>0.?(W-fx)/max(d.x,1e-4):fx/max(-d.x,1e-4);
   float t=min(tz,min(ty,tx)); vec3 p=vec3(fx,y,0.)+d*t; float tol=length(vWp-cameraPosition);
-  bool on=rz>.40 && r>.12; float slop=exp(-p.z*.30);
+  bool on=rz>.17 && r>.07; float slop=exp(-p.z*.30);
   vec3 c; float lemp=0.;
   if(t==ty && d.y>0.){ c=vec3(.80); vec2 g=vec2(fract(p.x/2.1),fract(p.z/1.55)); lemp=step(.40,g.x)*step(g.x,.60)*step(.12,g.y)*step(g.y,.88); lemp=mix(lemp,.15,smoothstep(120.,320.,tol)); }
   else if(t==ty) c=mix(vec3(.34,.35,.36),vec3(.42,.34,.27),step(.6,r));
@@ -60,8 +60,8 @@ vec3 kambarys(Lakstas l, vec3 V, vec3 N, vec3 T, float vak, vec3 sil){
   // stalai ir žmonių siluetai 1,6 m gylyje
   float ts=1.6/d.z; if(ts<t){ vec3 q=vec3(fx,y,0.)+d*ts; float sg=floor(q.x/1.05); float ba=.74+.46*step(.55,hB(vec2(sg,lyg)))*step(.18,abs(fract(q.x/1.05)-.5)*-1.+.5); if(q.y<ba) { c=mix(vec3(.20,.21,.23),vec3(.34,.31,.28),hB(vec2(sg,lyg+3.))); p=q; lemp=0.; slop=.75; } }
   vec3 dien=c*(.11+.50*slop)+vec3(.62)*lemp*float(on)*.7;
-  vec3 kr=mix(sil,vec3(.80,.90,1.),step(.74,rz)*.75);
-  vec3 vakr=on? kr*(c*(.62+.5*smoothstep(0.,2.6,p.y))+lemp*2.2)*(.75+.5*r) : c*.018*vec3(.7,.8,1.1);
+  vec3 kr=mix(vec3(1.,.74,.44),vec3(1.,.86,.68),step(.62,rz)); kr*=sil.r>0.?1.:0.;
+  vec3 vakr=on? kr*(c*(.62+.5*smoothstep(0.,2.6,p.y))+lemp*2.4)*(1.35+.75*r) : c*.05*vec3(.8,.85,1.1);
   // užtraukta roletinė užuolaida daliai langų
   float zl=hC(vec3(floor(s/1.5),lyg,3.)); if(zl>.80){ float iki=.35+.6*hA(zl*91.); if(1.-l.uv.y<iki){ dien=mix(dien,vec3(.46,.46,.44),.75); vakr=mix(vakr,vakr*.4+(on?sil*.30:vec3(.0)),.7);} }
   return mix(dien,vakr,vak); }`;
@@ -77,7 +77,7 @@ const STIKLO_PAB = (rusis, f0, arti) => /* glsl */`
   vec3 c; float a;
 ${rusis === 'langas' ? `
   if(l.isore){ vec3 T=normalize(vec3(N0.z,0.,-N0.x)); vec3 sil=max(emissive/max(vak,1e-3),vec3(0.)); if(vak<.001) sil=vec3(1.);
-    vec3 k=kambarys(l,V,N0,T,vak,sil)*diffuse; c=k*(1.-F)+at*F; float ga=smoothstep(22.,75.,tol); a=mix(${arti.toFixed(2)},1.,ga); a=mix(a,1.,F); c=mix(at*F/max(a,.05)+k*.55*(1.-F),c,ga); }
+    vec3 k=kambarys(l,V,N0,T,vak,sil)*mix(diffuse,vec3(.86,.85,.82),vak*.8); c=k*(1.-F)+at*F; float ga=smoothstep(22.,75.,tol); a=mix(${arti.toFixed(2)},1.,ga); a=mix(a,1.,F); c=mix(at*F/max(a,.05)+k*.55*(1.-F),c,ga); }
   else { a=.05+.5*(F-${f0.toFixed(3)}); c=mix(diffuse*.25,at,.5)*(1.-.6*vak); }` : rusis === 'skaidrus' ? `
   a=clamp(${arti.toFixed(2)}+F,0.,1.); c=at*F/a+diffuse*.10*(1.-.8*vak)*(${arti.toFixed(2)}/a);` : rusis === 'vanduo' ? `
   vec2 w=vWp.xz; float t1=nB(w*1.7), t2=nB(w*3.9+4.); N=normalize(vec3((t1-.5)*.10+(t2-.5)*.05,1.,(nB(w*1.9+9.)-.5)*.10)); cosI=clamp(-dot(N,V),0.,1.); F=.03+.97*pow(1.-cosI,5.); R=reflect(V,N); R.y=abs(R.y); at=dangus(R,vak,true); c=diffuse*(1.-F)*mix(.55,.06,vak)+at*F; a=1.;` : `
@@ -100,11 +100,11 @@ export function seiderioParametrai(d, vakaras) {
       if (r === 'langas') f = f.replace('void main() {', LANGAS + '\nvoid main() {');
       if (kodas) {
         f = f.replace('#include <color_fragment>', `#include <color_fragment>
-          float rAukstis=0., rSi=0., rEm=0.; { vec3 NN=normalize(vWn); bool vert=abs(NN.y)<.7; vec2 q=vert?vec2(dot(vWp,normalize(vec3(NN.z,1e-5,-NN.x))),vWp.y):vWp.xz;
+          float rAukstis=0., rSi=0., rEm=0., rSv=0.; { vec3 NN=normalize(vWn); bool vert=abs(NN.y)<.7; vec2 q=vert?vec2(dot(vWp,normalize(vec3(NN.z,1e-5,-NN.x))),vWp.y):vWp.xz;
           vec3 sp=vec3(1.); float si=0., au=0.; ${kodas} diffuseColor.rgb*=sp; rAukstis=au; rSi=si; }`)
           .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+rSi,.04,1.);')
           .replace('#include <normal_fragment_maps>', RELJEFAS);
-        f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=rEm*vec3(1.,.93,.82);');
+        f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=rEm*vec3(1.,.93,.82)+rSv*uVakaras*diffuseColor.rgb*vec3(1.,.87,.70);');
         f = f.replace('#include <opaque_fragment>', RUKAS + '\n#include <opaque_fragment>');
         if (r === 'kaimynas') f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=dega;');
       }
@@ -114,7 +114,7 @@ export function seiderioParametrai(d, vakaras) {
           float k=.66+.11*sin(u.x*9.+vSt.z*20.)+.05*sin(u.x*23.); b+=smoothstep(.012+fwidth(u.y),0.,abs(u.y-k))*.95; b+=.10*step(.965,fract(u.x*6.))+.10*step(.965,fract(u.y*5.));
           b+=smoothstep(.055,.05,abs(length((u-vec2(.86,.80))*vec2(1.7,1.))-.09)*2.)*.5;
           vec3 sc=a+b*vec3(.55,.92,1.); totalEmissiveRadiance=sc*(.75+.6*max(emissive.g,0.)); diffuseColor.rgb=vec3(.02); }`);
-      if (r === 'sviesa') f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance=max(totalEmissiveRadiance,diffuse*.55);');
+      if (r === 'sviesa') f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance=max(totalEmissiveRadiance,diffuse*.55)*mix(1.,clamp(length(vWp-cameraPosition)/50.,1.,4.),uVakaras);');
       if (isStiklas) f = f.replace('#include <opaque_fragment>', STIKLO_PAB(r, d.f0 ?? 0.04, d.artiAlfa ?? 1));
       sh.fragmentShader = f;
     },

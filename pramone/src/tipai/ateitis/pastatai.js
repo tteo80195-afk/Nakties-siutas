@@ -79,6 +79,7 @@ function iejimas(K, [x, y], p) {
 
 // ───────────────────────── 2–3 bokštai su oro tiltais
 export function dvyniai(K, p) {
+  K.stPriedas = 0.06; // tarp bokštų ir tiltų kolonos retesnės
   const m = p.bokstai, a = p.ilgis / 2, b = p.plotis / 2, R = Math.max(a, b), tarp = p.tarpas, d = 2 * R + tarp, c = m === 2 ? [[-d / 2, 0], [d / 2, 0]] : [0, 1, 2].map((i) => [ap(d / Math.sqrt(3) * Math.cos(TAU * i / 3 + Math.PI / 6)), ap(-d / Math.sqrt(3) * Math.sin(TAU * i / 3 + Math.PI / 6))]);
   const nn = [p.aukstai, Math.max(5, Math.round(p.aukstai * 0.84)), Math.max(5, Math.round(p.aukstai * 0.7))], poros = m === 2 ? [[0, 1]] : [[0, 1], [1, 2], [2, 0]], tiltai = [], ang = c.map(() => []);
   const per = planas(p.planas, a, p.planas === 'apvalus' ? a : b, 24).perimetras, wT = 7, pp = { ...p, sukimas: p.sukimas, liemuo: p.liemuo };
@@ -218,7 +219,7 @@ function blokas(K, p, { a, b, x = 0, y = 0, k0, k1, Z, brs, apacia, pask, pav = 
   for (let i = 0; i < N; i += kz) { const q = f(i, 0.75), rem = !k0 || !apacia || apacia.some((A) => Math.abs(q[0] - A.x) <= A.a - 0.3 && Math.abs(q[1] - A.y) <= A.b - 0.3); if (k0 && !rem) { kab.push(i); const d = Math.min(...apacia.map((A) => Math.hypot(Math.max(0, Math.abs(q[0] - A.x) - A.a), Math.max(0, Math.abs(q[1] - A.y) - A.b)))); konsole = Math.max(konsole, d); }
     K.el('kolona', kon, rem ? `gelzbetonis-${kd.betonas}-balta` : 'plienas-baltas', { kelias: [[...q, zz[0]], [...q, zz[n]]], profilis: rem ? `R${Math.round(kd.D * 1000)}` : plk, meta: { N: kd.N, isnaudojimas: kd.isnaudojimas } }); }
   let sv = null; if (k0) { // aukšto aukščio santvara per visą bloko perimetrą – perduoda konsolę į atremtas kolonas ir branduolį
-    const L = Math.max(3, konsole), h = H[0]; sv = santvara(L, h * Math.min(2, n), 5 * 9.5 * 1.4 * n * (nViso.laisvas ? 3.8 : 1)); sv.L = ap(konsole);
+    const L = Math.max(3, konsole), h = H[0]; sv = santvara(L, h * Math.min(2, n), 5 * 9.5 * 1.4 * n * (nViso.laisvas ? 9.5 : 1)); sv.L = ap(konsole);
     for (let i = 0; i < N; i += kz) { const u = f(i, 0.75), v = f(i + kz, 0.75), e = (i / kz) % 2; if (Math.hypot(u[0] - v[0], u[1] - v[1]) < 1.5) continue; K.el('santvara', kon, 'plienas-baltas', { kelias: [[...(e ? u : v), ap(zz[1] - st)], [...(e ? v : u), zz[0]]], profilis: sv.profilis, meta: { konsoles: true, N: sv.N } }); for (const z of [zz[0] + 0.15, zz[1] - st - 0.15]) K.el('santvara', kon, 'plienas-baltas', { kelias: [[...u, ap(z)], [...v, ap(z)]], profilis: sv.profilis, meta: { konsoles: true } }); }
     // apačios apdaila ir šviesos linija konsolės pakraštyje
     K.el('perdanga', 'vidus', 'kompozitas-baltas', { kontura: supaprastink(pl.P.map((_, i) => f(i, 0.05))), pos: [kont[0][0], kont[0][1], ap(zz[0] - st - 0.12)], storis: 0.1, aukstas: aukId[0] });
