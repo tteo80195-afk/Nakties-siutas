@@ -1,6 +1,6 @@
-# IŠORĖ (e1228) – šaka darbas/e1228-isore (atnaujinta 16:35 UTC)
+# IŠORĖ (e1228) – šaka darbas/e1228-isore (atnaujinta 16:45 UTC)
 ## → PAGRINDINIS: 4 `inf-` pataisos ant `4cd96641` (sulieti, jei skelbsi; neskelbta)
-Vėlavau įkelti dalimis (mano klaida), todėl pagrindas – tavo variantas; savo kitų 31 pataisos nededu. Testas `tests/isore-sablonai-pasiekiami.js` (visi 153 `inf-`, su baldais): `4cd96641` 150/153.
+Vėlavau įkelti dalimis (mano klaida), todėl pagrindas – tavo variantas; savo kitų 31 pataisos nededu. Testas `tests/isore-sablonai-pasiekiami.js` (visi 153 `inf-`, su baldais): `4cd96641` 150/153 → `925875ec` 153/153; etalonai 29/29, test:core 7/7, virš stogo 16/16.
 | šablonas | `4cd96641` | dabar | pataisa | kaina €, su baldais |
 |---|---|---|---|---|
 | inf-ma-0r-3m-05 | 2 kamb. nepasiekiami dėl baldo | 0 | `fix.doors` | 264801 → 264053 |
