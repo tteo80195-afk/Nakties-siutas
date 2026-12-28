@@ -1,4 +1,5 @@
 // Kurią patalpą rodyti „Viduje“ ir kur atsistoti. Grynos funkcijos (be 3D), kad veiktų ir Node testuose.
+import { vidausKamera } from '../vidus/kamera.js';
 import { plotas, centras, dezute, viduje, atstumasIkiKrasto } from './geom.js';
 import { aukstoRaktas, kopijosAukste } from './modelis.js';
 import { profilis } from './profiliai.js';
@@ -55,6 +56,8 @@ function ikiDezes(q, x, y, ux, uy) { // spindulio atstumas iki pasukto stačiaka
  *  Zona gali turėti savo `kamera`. Kitaip iš durų ir pasienio vietų leidžiami spinduliai: vertinamas matomas gylis, matomi daiktai, laisvas priekis; prie durų – pirmenybė. */
 export function ziurosTaskas(m, a, z) {
   if (z.kamera) return { ...z.kamera, laisva: Infinity, sava: true };
+  // mažame kambaryje svarbiausia, kad į kadrą tilptų baldai (vidus/kamera.js); didelėje salėje – kad matytųsi toli ir neužstotų kolonos
+  if (plotas(z.kontura) <= 60) { const q = vidausKamera(m, z); if (q) return { is: q.taskas, i: q.i, zemyn: q.zemyn, laisva: Math.hypot(q.i[0] - q.taskas[0], q.i[1] - q.taskas[1]) }; }
   const k = z.kontura, A = plotas(k), c0 = centras(k), D = daiktai(m, z, a), akys = 1.62, N = 72, kand = [], itr = A > 150 ? 1.2 : 0.7;
   const kliutys = D.filter((q) => UZSTOJA.has(q.r) && q.iki > akys - 0.3 && q.nuo < akys + 0.3 && q.r !== 'durys'), grindys = D.filter((q) => q.nuo < 1.8 && q.iki > 0.05 && !['langas', 'durys'].includes(q.r) || q.r === 'baseinas'), matomi = D.filter((q) => RODYTI.has(q.r) && viduje([q.x, q.y], q.r === 'langas' ? k.map((p) => [p[0] + Math.sign(p[0] - c0[0]) * 0.5, p[1] + Math.sign(p[1] - c0[1]) * 0.5]) : k)).slice(0, 500);
   for (const e of m.elementai) if (e.rusis === 'durys' || e.rusis === 'vartai') { const p = vieta(e); if (p) for (const [, [dx = 0, dy = 0]] of kopijosAukste(m, e, a)) { const q = [p[0] + dx, p[1] + dy]; if (atstumasIkiKrasto(q, k) < 0.45) for (const g of [0.85, 1.4]) { const L = Math.hypot(c0[0] - q[0], c0[1] - q[1]) || 1; kand.push([q[0] + ((c0[0] - q[0]) / L) * g, q[1] + ((c0[1] - q[1]) / L) * g, 1.5]); } } }
@@ -68,12 +71,13 @@ export function ziurosTaskas(m, a, z) {
     const mt = matomi.map((q) => { const dx = q.x - x, dy = q.y - y, L = Math.hypot(dx, dy); return { q, L, t: Math.atan2(dy, dx) }; }).filter(({ q, L, t }) => L > 1.2 && L < 24 && r[((Math.round((t / (2 * Math.PI)) * N) % N) + N) % N] > L - Math.max(q.w, q.h) - 0.5);
     for (let i = 0; i < N; i += 2) {
       let s = 0, arti = 40, sonas = 40; for (let j = -6; j <= 6; j++) { const g = r[(i + j + N) % N]; s += Math.sqrt(Math.min(g, 20) / 20); if (Math.abs(j) <= 2) arti = Math.min(arti, g); else sonas = Math.min(sonas, g); }
-      const t = (i / N) * 2 * Math.PI, rusys = new Map(); let ido = 0; for (const e of mt) { let d = Math.abs(e.t - t) % (2 * Math.PI); if (d > Math.PI) d = 2 * Math.PI - d; if (d > 0.52) continue; const n = rusys.get(e.q.m) || 0; rusys.set(e.q.m, n + 1); ido += (n ? 0.12 : 1) * (SVARBU.test(e.q.m) ? 2 : e.q.r === 'langas' ? 1.5 : 1) * (1.2 - 1.6 * d * d - (e.L < 2 ? 0.35 : 0)); }
-      const v = (s / 13) * 9 + Math.min(7, ido) + b - (arti < 2.5 ? (2.5 - arti) * 3 + 1.5 : 0) - (arti < 5 && A > 60 ? 1.5 : 0) - (sonas < 0.9 ? 1.5 : 0);
+      const t = (i / N) * 2 * Math.PI, rusys = new Map(); let ido = 0; for (const e of mt) { let d = Math.abs(e.t - t) % (2 * Math.PI); if (d > Math.PI) d = 2 * Math.PI - d; if (d > 0.52) continue; const n = rusys.get(e.q.m) || 0; rusys.set(e.q.m, n + 1); ido += (n ? 0.12 : 1) * (/virtuv/i.test(e.q.m) ? 3.5 : SVARBU.test(e.q.m) ? 2 : e.q.r === 'langas' ? 1.5 : 1) * (1.2 - 1.6 * d * d - (e.L < 2 ? 0.35 : 0)); }
+      const v = (s / 13) * 9 + Math.min(9, ido) + b - (arti < 2.5 ? (2.5 - arti) * 3 + 1.5 : 0) - (arti < 5 && A > 60 ? 1.5 : 0) - (sonas < 0.9 ? 1.5 : 0);
       if (!ger || v > ger.v + 1e-9) ger = { v, is: [x, y], i: [x + Math.cos(t) * 5, y + Math.sin(t) * 5], laisva: arti };
     }
   }
-  return ger && { is: ger.is, i: ger.i, laisva: ger.laisva };
+  // žvilgsnis kiek žemyn: mažame kambaryje kitaip pusę kadro užima lubos, o baldai lieka po valdymo juosta
+  return ger && { is: ger.is, i: ger.i, laisva: ger.laisva, zemyn: -Math.min(0.2, Math.max(0.05, 0.85 / Math.max(3, ger.laisva))) };
 }
 /** Kur pradėti pjūvį (0–1 pagal ašį): per vidurį, o jei ten tarpas tarp bokštų – per didžiausio bokšto centrą. */
 export function pjuvioVieta(m, asis) {

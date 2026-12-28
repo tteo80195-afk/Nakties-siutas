@@ -215,7 +215,7 @@ export class Vaizdas {
     if (rez === 'is-virsaus') kr.set(0, 1, 0.0015);
     if (rez === 'pjuvis') { const s = p.vieta ?? 0.5; if (p.asis === 'x') { t.x = b.max.x = b.min.x + d.x * s; kr.set(1, 0.14, 0.12); } else { t.z = b.max.z = b.min.z + d.z * s; kr.set(0.12, 0.14, 1); } } // kadruojama tik likusi pusė
     if (rez === 'aukstas') { const f = aukstoRaktas(a.modelis, p.aukstas); const q = new THREE.Box3(new THREE.Vector3(a.d.x0, f.z, a.d.y0), new THREE.Vector3(a.d.x1, f.z + 1.6, a.d.y1)); const k = f.kontura; q.makeEmpty(); for (const w of k) { q.expandByPoint(new THREE.Vector3(w[0], f.z, w[1])); q.expandByPoint(new THREE.Vector3(w[0], f.z + 1.6, w[1])); } q.applyMatrix4(a.g.matrixWorld); b.copy(q); b.getCenter(t); b.getSize(d); kr.set(0, 1, 0.58); }
-    if (rez === 'vidus') { const { taskas, kryptis } = this.vidausTaskas(p); this.anim = null; this.kam.position.copy(taskas); this.ziur = { h: kryptis, v: 0 }; this.v.target.copy(taskas); this.ziurek(); return; }
+    if (rez === 'vidus') { const { taskas, kryptis, zemyn } = this.vidausTaskas(p); this.anim = null; this.kam.position.copy(taskas); this.ziur = { h: kryptis, v: zemyn }; this.v.target.copy(taskas); this.ziurek(); return; }
     kr.normalize();
     // atstumas, kad visi 8 kampai tilptų
     const tg = Math.tan((this.kam.fov * Math.PI) / 360), fw = kr.clone().negate(), rt = new THREE.Vector3().crossVectors(fw, new THREE.Vector3(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, fw); let at = 5;
@@ -240,7 +240,7 @@ export class Vaizdas {
     // stovima prie durų ar sienos ten, iš kur patalpa matosi geriausiai (branduolys/patalpos.js)
     const kz = !p.taskas && z ? ziurosTaskas(m, f, z) : null; if (kz) { c[0] = kz.i[0]; c[1] = kz.i[1]; }
     const pr = p.taskas ? c : kz ? kz.is : [c[0] + (g[0] - c[0]) * 0.72, c[1] + (g[1] - c[1]) * 0.72], v3 = new THREE.Vector3(pr[0], f.z + 1.62, pr[1]).applyMatrix4(a.g.matrixWorld), cv = new THREE.Vector3(c[0], f.z + 1.62, c[1]).applyMatrix4(a.g.matrixWorld);
-    this.vZ = v3.y; return { taskas: v3, kryptis: p.kryptis ?? Math.atan2(cv.x - v3.x, -(cv.z - v3.z)) };
+    this.vZ = v3.y; return { taskas: v3, zemyn: kz?.zemyn ?? -0.06, kryptis: p.kryptis ?? Math.atan2(cv.x - v3.x, -(cv.z - v3.z)) };
   }
   ziurek() { const { h, v } = this.ziur; this.kam.lookAt(this.kam.position.x + Math.sin(h) * Math.cos(v), this.kam.position.y + Math.sin(v), this.kam.position.z - Math.cos(h) * Math.cos(v)); }
   zingsnis(t) {

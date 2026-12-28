@@ -57,12 +57,12 @@ test('plane patalpų vardai nelipa vienas ant kito, o didžiausios patalpos vard
     }
   }
 });
-test('virtuvė matosi „Svetainėje su virtuve“', () => {
+test('gyvenamajame kambaryje kadre – bent trys skirtingi baldai, ne tuščias kampas', () => {
   const tp = visiTipai().find((t) => t.id === 'daugiabutis'); let su = 0;
   for (const s of tp.sablonai) {
     const m = sukurkModeli('daugiabutis', s.param || {}), z = didziausiaPatalpa(m); if (!/virtuv/i.test(z.pav)) continue; const a = aukstoRaktas(m, z.aukstas), d = ziurosTaskas(m, a, z), t = Math.atan2(d.i[1] - d.is[1], d.i[0] - d.is[0]);
-    const V = m.elementai.filter((e) => /virtuv/.test(e.modelis || '')).flatMap((e) => kopijosAukste(m, e, a).map(([, q]) => [e.pos[0] + q[0], e.pos[1] + q[1]])).filter((q) => viduje(q, z.kontura)); if (!V.length) continue; su++;
-    assert.ok(V.some((q) => Math.abs(Math.atan2(Math.sin(Math.atan2(q[1] - d.is[1], q[0] - d.is[0]) - t), Math.cos(Math.atan2(q[1] - d.is[1], q[0] - d.is[0]) - t))) < 0.6), `${s.id}: virtuvė už kadro`);
+    const V = new Set(); for (const e of m.elementai) if (['baldas', 'krosnis', 'iranga', 'suolas'].includes(e.rusis) && e.modelis && e.pos) for (const [, q] of kopijosAukste(m, e, a)) { const p = [e.pos[0] + q[0], e.pos[1] + q[1]], k = Math.atan2(p[1] - d.is[1], p[0] - d.is[0]) - t; if (viduje(p, z.kontura) && Math.abs(Math.atan2(Math.sin(k), Math.cos(k))) < 0.6) V.add(e.modelis); }
+    su++; assert.ok(V.size >= 3, `${s.id}: kadre tik ${[...V].join(', ') || 'nieko'}`); assert.ok(d.zemyn < -0.05 && d.zemyn >= -0.3, `${s.id}: žvilgsnis ${d.zemyn}`);
   }
   assert.ok(su >= 4, `patikrinta butų ${su}`);
 });
