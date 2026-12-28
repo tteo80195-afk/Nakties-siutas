@@ -73,3 +73,8 @@ test('sporto salė turi žiūrėjimo vietą prie aikštės', () => {
   const m = T.sukurk(T.sablonai.find((s) => s.id === 'arka-mediena').param), z = m.zonos.find((q) => q.paskirtis === 'sportas');
   assert.ok(z.kamera && Math.abs(z.kamera.is[0]) < 22 && Math.abs(z.kamera.is[1]) < 33);
 });
+test('priestato liftai: sporte nuo 3 aukštų du, siauras 3+ aukštų priestatas gilinamas, kad liftas tilptų', () => {
+  const b = { ...T.sablonai.find((s) => s.id === 'gamykla').param, aukstis: 16, priestatoIlgis: 30, priestatoGylis: 10 }, n = (P) => { const m = T.sukurk({ ...b, ...P }); return [m.param.priestatas, m.elementai.filter((e) => e.modelis === 'lifto-sachta-stiklas').length]; };
+  assert.deepEqual([n({ paskirtis: 'sportas', priestatas: 3 }), n({ paskirtis: 'sportas', priestatas: 4 }), n({ priestatas: 3 }), n({ priestatas: 1 })], [[3, 2], [4, 2], [3, 1], [1, 0]]);
+  const m = T.sukurk({ ...b, priestatas: 4, priestatoGylis: 8 }); assert.equal(m.param.priestatoGylis, 9.5); assert.ok(m.elementai.some((e) => e.modelis === 'lifto-sachta-stiklas'));
+});
