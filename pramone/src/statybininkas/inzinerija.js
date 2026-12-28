@@ -78,7 +78,7 @@ export function inzinerija(m, ap) {
   }
   const laipt = (m.branduoliai || []).reduce((s, b) => s + (b.laiptines || 0) * (Math.max(1, (b.iki ?? ap.nVirs - 1) - (b.nuo ?? 0) + 1)), 0);
   if (aukstybinis) { const nL = (m.branduoliai || []).reduce((s, b) => s + (b.laiptines || 0), 0) || 1; E(s3, 'laiptiniu-slegis', 'Laiptinių viršslėgio sistemos', nL, 'vnt.', 'n = laiptinių skaičius', [['laiptinės', String(nL)]], 'LST EN 12101-6/-13 principas; būtinybė – „Gaisrinės saugos pagrindiniai reikalavimai“, tikslinama', 'prielaida'); Q('GAI-VIR', 'Laiptinių ir gaisrinių liftų šachtų viršslėgio sistema', nL, 'vnt', 'laiptinių skaičius'); }
-  if (ap.bendras > 300 || spr.length) Q('GAI-SIG', 'Gaisro aptikimas, signalizavimas ir evakuacinis įspėjimas', ap.bendras, 'm2', 'bendras plotas');
+  if (!ap.aikstele && ap.bendras > 300 || spr.length) Q('GAI-SIG', 'Gaisro aptikimas, signalizavimas ir evakuacinis įspėjimas', ap.bendras, 'm2', 'bendras plotas');
   if (pramS > 0) { const Ad = E(s3, 'dumu-liukai', 'Dūmų ir šilumos šalinimo liukai stoge', pramS * 0.015, 'm²', 'Av = 0,015·A', [['A', f(pramS) + ' m²']], 'prielaida 1,5 % ploto – tikslinama pagal LST EN 12101-2 skaičiavimą', 'prielaida'); Q('GAI-DUM', 'Dūmų šalinimo liukai', Ad, 'm2', 'iš inžinerijos: 1,5 % ploto'); }
   if (ap.zKat.atriumas) { const V = ap.zKat.atriumas.S * 6; E(s3, 'atriumo-dumai', 'Atriumo dūmų šalinimas', V * 8, 'm³/h', 'V = 8·A·6 m', [['A', f(ap.zKat.atriumas.S) + ' m²'], ['8', 'oro kaitos per valandą']], 'prielaida – būtinas dūmų modeliavimas', 'prielaida'); Q('GAI-ATR', 'Atriumo dūmų šalinimo ventiliatoriai', V * 8, 'm3/h', 'iš inžinerijos'); }
 

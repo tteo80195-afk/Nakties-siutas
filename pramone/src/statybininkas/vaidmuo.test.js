@@ -15,3 +15,7 @@ test('lygių grupės: pusaukščiai ir du bokštai', async () => {
   const p = lygiuGrupes([A(1, 0, 0), A(2, 1.5, 10.5), A(3, 3, 0), A(4, 4.5, 10.5)]); assert.deepEqual(p.map((g) => g.po), [-1, -1, 0, 1]); assert.deepEqual(p[0].virs, [2]);
   const b = lygiuGrupes([A(1, 0, 0), A(2, 0, 30), A(3, 3, 0), A(4, 3, 30)]); assert.equal(b.length, 2); assert.equal(b[0].dalys.length, 2); assert.equal(b[1].po, 0);
 });
+test('atvira aikštelė: be fasado, stogo ir pastato pamatų, saulės stoginės – pagal galią', async () => {
+  const k = [[0, 0], [40, 0], [40, 20], [0, 20]], m = { v: 1, tipas: 'parkingas', param: {}, sklypas: { kontura: k }, asys: { x: [], y: [] }, aukstai: [{ id: 'a1', nr: 1, z: 0, h: 1.3, kontura: k }], zonos: [{ id: 'z', aukstas: 'a1', paskirtis: 'parkingas', pav: 'Aikštelė', kontura: k }], elementai: [{ id: 'g', rusis: 'perdanga', kontura: k, pos: [0, 0, -0.2], storis: 0.2, medz: 'gelzbetonis-parkingas', meta: { grindys: true } }, { id: 's', rusis: 'iranga', sluoksnis: 'iranga', modelis: 'saules-stogine', pos: [5, 5, 0], dydis: [9, 6, 3.4], medz: 'plienas-cinkuotas', meta: { kW: 10 }, kartoti: [[0, 0, 0], [10, 0, 0]] }], fasadai: [], vartotojo: {} };
+  const { skaiciuok } = await import('./skaiciuok.js'), q = skaiciuok(m, null).kiekiai, kd = q.map((e) => e.kodas); assert.ok(!kd.some((c) => /^(FAS|STO|BET-PAM|DUR)/.test(c)), kd.join(' ')); assert.equal(q.find((e) => e.kodas === 'IRA-SAU').kiekis, 20);
+});
