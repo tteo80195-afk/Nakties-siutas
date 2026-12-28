@@ -537,6 +537,15 @@
         for (let sOff = 0; sOff <= Lr + 1; sOff += 10) { const c = atLen(pts, Math.min(sOff, Lr)); const t = { x: c[0], y: c[1] }; if (hits(t)) continue; const d = Math.hypot(t.x - q.x, t.y - q.y); if (!best || d < best.d) best = { d, c }; }
         if (best && best.d < 600) { q.x = best.c[0]; q.y = best.c[1]; q.z = best.c[2] || q.z; q.moved = (q.moved || 0) + best.d; }
       }
+      // be karnizo linijos (laužtinis „drugelis“) arba jos nepakako: artimiausia laisva vieta išilgai tos pačios sienos (kas 5 cm, iki 6 m)
+      if (hits(q)) {
+        const W = walls.find((w) => { const dx = q.x - w.a[0], dy = q.y - w.a[1], al = dx * w.u[0] + dy * w.u[1], out = dx * w.on[0] + dy * w.on[1]; return out >= w.t / 2 - 6 && out <= w.t / 2 + 130 && al > w.s0 && al < w.s1; });
+        const al0 = W ? (q.x - W.a[0]) * W.u[0] + (q.y - W.a[1]) * W.u[1] : 0;
+        for (let d = 5; W && d <= 600; d += 5) {
+          const t = [d, -d].map((k) => ({ k, al: al0 + k, x: q.x + W.u[0] * k, y: q.y + W.u[1] * k })).find((t) => t.al > 12 && t.al < W.Lw - 12 && !hits(t));
+          if (t) { q.x = t.x; q.y = t.y; q.moved = (q.moved || 0) + d; break; }
+        }
+      }
     });
   }
   /** Moduliui B (vandens žemėlapis, N.Core.site): lietvamzdžių ir įlajų taškai {x, y, z (cm), kind: 'pipe'|'drain', roof, li, area (m² stogo plane)}. */
