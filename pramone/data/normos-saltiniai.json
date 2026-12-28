@@ -1,0 +1,1729 @@
+[
+ {
+  "kodas": "auksto_statinio_riba",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Aukštas statinys – kai aukščiausio aukšto grindų altitudė viršija 26,5 m",
+  "dydis": 26.5,
+  "vnt": "m",
+  "salyga": "aukščiausio aukšto grindys virš gaisrinių automobilių privažiavimo",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "30.1",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "30.1. aukštiems statiniams, kurių aukščiausio aukšto grindų altitudė viršija 26,5 m"
+ },
+ {
+  "kodas": "labai_auksto_statinio_riba",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Labai aukštas statinys – kai aukščiausio aukšto grindų altitudė viršija 54 m",
+  "dydis": 54,
+  "vnt": "m",
+  "salyga": "aukščiausio aukšto grindys virš gaisrinių automobilių privažiavimo",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "30.2",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "30.2. labai aukštiems statiniams, kurių aukščiausio aukšto grindų altitudė viršija 54 m"
+ },
+ {
+  "kodas": "ugniagesiu_liftas",
+  "tema": "liftai",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "ateitis"
+  ],
+  "reikalavimas": "Kiekviename aukšto pastato gaisriniame skyriuje – bent vienas ugniagesių liftas (LST EN 81-72)",
+  "dydis": 1,
+  "vnt": "vnt. gaisriniam skyriui",
+  "salyga": "aukščiausio aukšto grindų altitudė > 26,5 m",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "161",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "161. Aukštuose ir labai aukštuose pastatuose, kiekviename gaisriniame skyriuje būtina įrengti ne mažiau kaip vieną ugniagesių liftą"
+ },
+ {
+  "kodas": "ugniagesiu_lifto_sachta",
+  "tema": "liftai",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "ateitis"
+  ],
+  "reikalavimas": "Ugniagesių lifto šachta ne mažiau kaip REI 120, durys ne mažiau kaip EI 60",
+  "dydis": {
+   "sachta": "REI 120",
+   "durys": "EI 60"
+  },
+  "vnt": "atsparumas ugniai",
+  "salyga": "kai įrengiamas ugniagesių liftas",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "162",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "turinčiomis ne mažesnį kaip REI 120 atsparumą ugniai ir ne mažesnio kaip EI 60 atsparumo ugniai duris"
+ },
+ {
+  "kodas": "ugniagesiu_lifto_kabina",
+  "tema": "liftai",
+  "tipai": [
+   "bokstas",
+   "ateitis"
+  ],
+  "reikalavimas": "Labai aukštame pastate ugniagesių lifto kabina ≥ 1100 × 2100 mm, vardinė apkrova 1000 kg",
+  "dydis": {
+   "plotis": 1100,
+   "gylis": 2100,
+   "apkrova_kg": 1000
+  },
+  "vnt": "mm",
+  "salyga": "aukščiausio aukšto grindų altitudė > 54 m",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "164",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "turi būti ne mažesnė kaip 1100 mm pločio ir 2100 mm gylio, o vardinė apkrova – 1000 kg"
+ },
+ {
+  "kodas": "ugniagesiu_lifto_maitinimas",
+  "tema": "liftai",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "ateitis"
+  ],
+  "reikalavimas": "Autonominis ugniagesių lifto elektros šaltinis bent 1 valandai",
+  "dydis": 1,
+  "vnt": "h",
+  "salyga": "kai įrengiamas ugniagesių liftas",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "165",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "užtikrinantis lifto darbą ne mažiau kaip 1 val"
+ },
+ {
+  "kodas": "evakuacijos_keliu_skaicius",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Iš kiekvieno aukšto – ne mažiau kaip du evakavimosi keliai; iš 2 ir aukštesnių aukštų – per dvi atskirų šachtų laiptines",
+  "dydis": 2,
+  "vnt": "vnt.",
+  "salyga": "išimtys – 105 punktas",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "102",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "102. Iš kiekvieno pastato aukšto turi būti ne mažiau kaip du evakavimo(si) keliai."
+ },
+ {
+  "kodas": "isejimu_atstumas",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Mažiausias atstumas tarp labiausiai nutolusių išėjimų l ≥ 1,5·√P",
+  "dydis": {
+   "formule": "l>=1.5*sqrt(P)",
+   "koeficientas": 1.5
+  },
+  "vnt": "m",
+  "salyga": "P – patalpos perimetras, m",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "102",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "l>=1.5*P^1/2, kur P – patalpos perimetras"
+ },
+ {
+  "kodas": "vienas_kelias_patalpa",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Vieną evakavimosi kelią leidžiama įrengti iš patalpos, kurioje ≤ 50 žmonių ir iki išėjimo ≤ 25 m",
+  "dydis": {
+   "zmones_max": 50,
+   "atstumas_max_m": 25
+  },
+  "vnt": "žm.; m",
+  "salyga": "patalpa",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "105.3",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "ne daugiau kaip 50 žmonių ir kai tolimiausia vieta nuo išėjimo nutolusi ne daugiau kaip 25 m"
+ },
+ {
+  "kodas": "evakuacijos_kelio_plotis",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Evakavimosi kelio plotis ne mažesnis kaip 1 m",
+  "dydis": 1.0,
+  "vnt": "m",
+  "salyga": "išskyrus durų varčios plotį",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "120",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "120. Evakavimo(si) kelių plotis turi būti ne mažesnis kaip 1 m"
+ },
+ {
+  "kodas": "evakuacijos_praeigos_aukstis",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Praeigos aukštis ir durų varčia evakavimosi kelyje ne žemesni kaip 2 m",
+  "dydis": 2.0,
+  "vnt": "m",
+  "salyga": "rūsyje ir techninėse patalpose leidžiama 1,9 m",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "119",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "praeigos aukštis ir durų varčia turi būti ne žemesni kaip 2 m"
+ },
+ {
+  "kodas": "evakuaciniu_duru_plotis",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Evakuacinių durų varčios plotis: iki 15 žm. – 0,8 m; 16–50 žm. – 0,9 m; 51 ir daugiau – 1,2 m",
+  "dydis": {
+   "iki_15": 0.8,
+   "16_50": 0.9,
+   "nuo_51": 1.2
+  },
+  "vnt": "m",
+  "salyga": "pagal žmonių, einančių pro duris, skaičių; netaikoma laiptinių lauko durims",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "117.1–117.3",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "117.3. 1,2 m, kai pro evakuacinio išėjimo duris evakuojasi (yra evakuojama) 51 ir daugiau žmonių"
+ },
+ {
+  "kodas": "evakuacinio_kelio_nuolydis",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Evakavimosi kelio grindų nuolydis ne didesnis kaip 1:6",
+  "dydis": "1:6",
+  "vnt": "santykis",
+  "salyga": "",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "110",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "Evakavimo(si) kelių grindų nuolydis leidžiamas ne didesnis kaip 1:6"
+ },
+ {
+  "kodas": "koridoriaus_dalijimas",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Koridorius kas 60 m dalijamas ≥ EI 15 pertvaromis su priešdūminėmis durimis",
+  "dydis": 60,
+  "vnt": "m",
+  "salyga": "",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "140",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "140. Pastato koridoriai turi būti kas 60 metrų suskirstyti ne mažesnio kaip EI 15"
+ },
+ {
+  "kodas": "n2_sekcijos",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "ateitis"
+  ],
+  "reikalavimas": "N2 laiptinė aukštame statinyje dalijama EI 45 pertvaromis ne rečiau kaip kas 10 aukštų; viršslėgis 20–150 Pa",
+  "dydis": {
+   "aukstai_max": 10,
+   "slegis_min_Pa": 20,
+   "slegis_max_Pa": 150
+  },
+  "vnt": "aukštai; Pa",
+  "salyga": "aukštas arba labai aukštas statinys su N2 laiptine",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "138",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "ne rečiau kaip kas dešimt pastato aukštų. Oro viršslėgis sekcijos viršutinėje dalyje turi būti ne didesnis kaip 150 Pa"
+ },
+ {
+  "kodas": "neuzdumijamu_laiptiniu_tipai",
+  "tema": "evakuacija",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "ateitis"
+  ],
+  "reikalavimas": "Neuždūmijamos laiptinės: N1 – per lauko zoną, N2 – su oro viršslėgiu, N3 – per šliuzą su viršslėgiu",
+  "dydis": {
+   "N1": "per lauko zoną",
+   "N2": "viršslėgis laiptinėje",
+   "N3": "per šliuzą su viršslėgiu"
+  },
+  "vnt": "tipas",
+  "salyga": "",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "127.3",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "127.3.2. N2 – gaisro metu laiptinėje sudaromas oro viršslėgis"
+ },
+ {
+  "kodas": "dumu_salinimas_aukstuose",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "ateitis"
+  ],
+  "reikalavimas": "Aukštuose statiniuose su neuždūmijamomis laiptinėmis įrengiamos dūmų ir šilumos valdymo sistemos",
+  "dydis": 26.5,
+  "vnt": "m (riba pagal 30 p.)",
+  "salyga": "aukštas arba labai aukštas statinys",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "139",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "su neuždūmijamomis laiptinėmis dūmų ir šilumos valdymo sistemos įrengiamos"
+ },
+ {
+  "kodas": "evakuacijos_valdymo_sistema",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Perspėjimo apie gaisrą ir evakavimosi valdymo sistema, kai pastate vienu metu > 100 žmonių",
+  "dydis": 100,
+  "vnt": "žm.",
+  "salyga": "netaikoma daugiabučiams",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "145",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "kai juose vienu metu gali būti daugiau kaip 100 žmonių, turi būti įrengta perspėjimo apie gaisrą"
+ },
+ {
+  "kodas": "atsparumas_I_1",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "I laipsnis, 1 gaisro apkrovos kategorija: skyrių atskyrimas REI 180, laikančiosios R 120, perdangos REI 90, laiptinių sienos REI 120, laiptatakiai R 60",
+  "dydis": {
+   "skyriu_atskyrimas": "REI 180",
+   "laikanciosios": "R 120",
+   "perdangos": "REI 90",
+   "stogai": "RE 30",
+   "laiptiniu_sienos": "REI 120",
+   "laiptatakiai": "R 60"
+  },
+  "vnt": "min",
+  "salyga": "I laipsnis, 1 kategorija",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "40, 2 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "REI 180 (2 pastaba) | R 120 (2 pastaba) | RN (4 pastaba)"
+ },
+ {
+  "kodas": "atsparumas_I_2",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "I laipsnis, 2 gaisro apkrovos kategorija: skyrių atskyrimas REI 120, laikančiosios R 90, perdangos REI 60, laiptinių sienos REI 90",
+  "dydis": {
+   "skyriu_atskyrimas": "REI 120",
+   "laikanciosios": "R 90",
+   "perdangos": "REI 60",
+   "stogai": "RE 20",
+   "laiptiniu_sienos": "REI 90"
+  },
+  "vnt": "min",
+  "salyga": "I laipsnis, 2 kategorija",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "40, 2 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "REI 120 (2 pastaba) | R 90 (2 pastaba) | REI 60 (2 pastaba)"
+ },
+ {
+  "kodas": "atsparumas_I_3",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "I laipsnis, 3 gaisro apkrovos kategorija: skyrių atskyrimas REI 90, laikančiosios R 60, perdangos REI 45, laiptinių sienos REI 60, laiptatakiai R 45",
+  "dydis": {
+   "skyriu_atskyrimas": "REI 90",
+   "laikanciosios": "R 60",
+   "perdangos": "REI 45",
+   "laiptiniu_sienos": "REI 60",
+   "laiptatakiai": "R 45"
+  },
+  "vnt": "min",
+  "salyga": "I laipsnis, 3 kategorija",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "40, 2 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "REI 90 (2 pastaba) | R 60 (3 pastaba) | REI 45 (3 pastaba)"
+ },
+ {
+  "kodas": "atsparumas_II",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "II laipsnis: skyrių atskyrimas REI 60, laikančiosios R 45, perdangos REI 20, laiptinių sienos REI 30, laiptatakiai R 15",
+  "dydis": {
+   "skyriu_atskyrimas": "REI 60",
+   "laikanciosios": "R 45",
+   "perdangos": "REI 20",
+   "laiptiniu_sienos": "REI 30",
+   "laiptatakiai": "R 15"
+  },
+  "vnt": "min",
+  "salyga": "II laipsnis",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "40, 2 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "REI 60 (2 pastaba) | R 45 (3 pastaba) | RN (5 pastaba)"
+ },
+ {
+  "kodas": "skyriaus_formule",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Didžiausias gaisrinio skyriaus plotas Fg = Fs·G·cos(90·KH), KH = H/Habs",
+  "dydis": {
+   "formule": "Fg=Fs*G*cos(90*KH deg)",
+   "KH": "H/Habs"
+  },
+  "vnt": "m²",
+  "salyga": "G=1 be papildomų priemonių; jei H > Habs, skaičiuojama H = Habs − 2 m (1 pastaba)",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "3 priedas, 1 p.",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "Fg = Fs·G·cos(90KH)"
+ },
+ {
+  "kodas": "skyrius_daugiabutis",
+  "tema": "gaisras",
+  "tipai": [
+   "daugiabutis"
+  ],
+  "reikalavimas": "Daugiabučių paskirties sąlyginis gaisrinio skyriaus plotas Fs ir skaičiuojamoji altitudė Habs pagal atsparumo laipsnį",
+  "dydis": {
+   "Fs_m2": {
+    "I": 5000,
+    "II": 2000,
+    "III": 1000
+   },
+   "Habs_m": {
+    "I": 56,
+    "II": 10,
+    "III": 5
+   }
+  },
+  "vnt": "m²; m",
+  "salyga": "įrašoma į Fg formulę",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "3 priedas, 1 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "| 5 000 | 2 000 | 1 000 | 56"
+ },
+ {
+  "kodas": "skyrius_administracinis",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "ateitis"
+  ],
+  "reikalavimas": "Administracinių paskirties sąlyginis gaisrinio skyriaus plotas Fs ir skaičiuojamoji altitudė Habs pagal atsparumo laipsnį",
+  "dydis": {
+   "Fs_m2": {
+    "I": 6000,
+    "II": 2000,
+    "III": 1000
+   },
+   "Habs_m": {
+    "I": 56,
+    "II": 10,
+    "III": 5
+   }
+  },
+  "vnt": "m²; m",
+  "salyga": "įrašoma į Fg formulę",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "3 priedas, 1 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "| 6 000 | 2 000 | 1 000 | 56"
+ },
+ {
+  "kodas": "skyrius_garazas",
+  "tema": "gaisras",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Garažų (saugyklų) paskirties sąlyginis gaisrinio skyriaus plotas Fs ir skaičiuojamoji altitudė Habs pagal atsparumo laipsnį",
+  "dydis": {
+   "Fs_m2": {
+    "I": 14000,
+    "II": 6000,
+    "III": 4000
+   },
+   "Habs_m": {
+    "I": 20,
+    "II": 10,
+    "III": 5
+   }
+  },
+  "vnt": "m²; m",
+  "salyga": "įrašoma į Fg formulę",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "3 priedas, 1 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "| 14 000 | 6 000 | 4 000 | 20 | 10 | 5"
+ },
+ {
+  "kodas": "skyrius_sandelis_Cg",
+  "tema": "gaisras",
+  "tipai": [
+   "hangaras"
+  ],
+  "reikalavimas": "Sandėliavimo, Cg kategorija paskirties sąlyginis gaisrinio skyriaus plotas Fs ir skaičiuojamoji altitudė Habs pagal atsparumo laipsnį",
+  "dydis": {
+   "Fs_m2": {
+    "I": 15000,
+    "II": 10000,
+    "III": 4000
+   },
+   "Habs_m": {
+    "I": 20,
+    "II": 10,
+    "III": 5
+   }
+  },
+  "vnt": "m²; m",
+  "salyga": "įrašoma į Fg formulę",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "3 priedas, 1 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "| 15 000 | 10 000 | 4 000 | 20 | 10 | 5"
+ },
+ {
+  "kodas": "skyrius_paslaugu_pirtis",
+  "tema": "gaisras",
+  "tipai": [
+   "pirtis"
+  ],
+  "reikalavimas": "Paslaugų (pirtis) paskirties sąlyginis gaisrinio skyriaus plotas Fs ir skaičiuojamoji altitudė Habs pagal atsparumo laipsnį",
+  "dydis": {
+   "Fs_m2": {
+    "I": 6000,
+    "II": 2000,
+    "III": 1000
+   },
+   "Habs_m": {
+    "I": 20,
+    "II": 10,
+    "III": 5
+   }
+  },
+  "vnt": "m²; m",
+  "salyga": "įrašoma į Fg formulę",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "3 priedas, 1 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "| 6 000 | 2 000 | 1 000 | 20 | 10 | 5"
+ },
+ {
+  "kodas": "skyrius_sporto_baseinas",
+  "tema": "gaisras",
+  "tipai": [
+   "pirtis"
+  ],
+  "reikalavimas": "Sporto (baseinas) paskirties sąlyginis gaisrinio skyriaus plotas Fs ir skaičiuojamoji altitudė Habs pagal atsparumo laipsnį",
+  "dydis": {
+   "Fs_m2": {
+    "I": 20000,
+    "II": 2000,
+    "III": 1000
+   },
+   "Habs_m": {
+    "I": 20,
+    "II": 10,
+    "III": 5
+   }
+  },
+  "vnt": "m²; m",
+  "salyga": "įrašoma į Fg formulę",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "3 priedas, 1 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "| 20 000 | 2 000 | 1 000 | 20 | 10 | 5"
+ },
+ {
+  "kodas": "skyriaus_G1_gesinimas",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Stacionarioji gaisrų gesinimo sistema visame skyriuje: G1 = 2,0 (skyriaus plotas dvigubėja)",
+  "dydis": 2.0,
+  "vnt": "koef.",
+  "salyga": "G = G1+…+G8; be G1: G = 1+(G2+…+G8)",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "3 priedas, 2 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "| G1 | 2,0 |"
+ },
+ {
+  "kodas": "skyriaus_G6_signalizacija",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "A tipo adresuojama gaisro signalizacija visame skyriuje: G6 = 0,12",
+  "dydis": 0.12,
+  "vnt": "koef.",
+  "salyga": "",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "3 priedas, 2 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "| G6 | 0,12 |"
+ },
+ {
+  "kodas": "pozeminiu_aukstu_gylis",
+  "tema": "gaisras",
+  "tipai": [
+   "parkingas",
+   "bokstas",
+   "daugiabutis",
+   "ateitis"
+  ],
+  "reikalavimas": "Požeminiai aukštai leidžiami iki minus 9 m grindų altitudės",
+  "dydis": -9,
+  "vnt": "m",
+  "salyga": "išskyrus teisės aktuose nustatytus atvejus",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "3 priedas, 2 p.",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "požeminius aukštus iki minus 9 m žemiausio požeminio aukšto grindų altitudės"
+ },
+ {
+  "kodas": "gaisriniu_auto_privaziavimas",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Privažiavimas gaisriniams automobiliams ne toliau kaip 25 m nuo pastato",
+  "dydis": 25,
+  "vnt": "m",
+  "salyga": "aukščiausio aukšto grindų altitudė ≤ 15 m",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "148.2",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "turi būti įrengiamas ne didesniu kaip 25 m atstumu"
+ },
+ {
+  "kodas": "privaziavimas_is_dvieju_pusiu",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Privažiavimai ne mažiau kaip iš dviejų išilginių pastato pusių",
+  "dydis": 2,
+  "vnt": "pusės",
+  "salyga": "aukščiausio aukšto grindų altitudė > 15 m",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "148.3",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "altitudė viršija 15 m, turi būti įrengiami ne mažiau kaip iš dviejų išilginių pastato pusių"
+ },
+ {
+  "kodas": "stogo_tvorele",
+  "tema": "gaisras",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Ant stogo – ne žemesnė kaip 0,6 m tvorelė arba parapetas",
+  "dydis": 0.6,
+  "vnt": "m",
+  "salyga": "aukštis iki karnizo > 10 m, stogo nuolydis iki 12 %",
+  "aktas": "Gaisrinės saugos pagrindiniai reikalavimai, PAGD 2010-12-07 įsakymas Nr. 1-338",
+  "punktas": "167",
+  "url": "https://www.temidy.lt/teises-aktas/301121",
+  "redakcija": "suvestinė nuo 2026-01-08",
+  "patikrinta": true,
+  "citata": "būtina ant stogo įrengti ne žemesnę kaip 0,6 m tvorelę arba parapetą"
+ },
+ {
+  "kodas": "parkavimas_daugiabutis",
+  "tema": "parkavimas",
+  "tipai": [
+   "daugiabutis"
+  ],
+  "reikalavimas": "Daugiabutis: 1 vieta vienam butui",
+  "dydis": 1,
+  "vnt": "vieta/butui",
+  "salyga": "savivaldybė gali keisti koeficientais (108 p.)",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107, 30 lentelė, 2 eil.",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "1 vieta vienam butui"
+ },
+ {
+  "kodas": "parkavimas_administracinis",
+  "tema": "parkavimas",
+  "tipai": [
+   "bokstas",
+   "ateitis"
+  ],
+  "reikalavimas": "Administracinis pastatas: 1 vieta 40 m² pagrindinio ploto arba 1 vieta 3 darbuotojams",
+  "dydis": {
+   "m2_vietai": 40,
+   "darbuotojai_vietai": 3
+  },
+  "vnt": "m²/vietai; darb./vietai",
+  "salyga": "savivaldybė gali keisti koeficientais (108 p.)",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107, 30 lentelė, 5 eil.",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "1 vieta 40 m2 pagrindinio ploto arba 1 vieta"
+ },
+ {
+  "kodas": "parkavimas_viesbutis",
+  "tema": "parkavimas",
+  "tipai": [
+   "bokstas"
+  ],
+  "reikalavimas": "Viešbutis: 1 vieta 2 kambariams",
+  "dydis": 2,
+  "vnt": "kambariai/vietai",
+  "salyga": "savivaldybė gali keisti koeficientais (108 p.)",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107, 30 lentelė, 4.1 eil.",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "1 vieta 2 kambariams (numeriams)"
+ },
+ {
+  "kodas": "parkavimas_prekyba",
+  "tema": "parkavimas",
+  "tipai": [
+   "bokstas"
+  ],
+  "reikalavimas": "Prekybos centras: 1 vieta 30 m² prekybos salės ploto",
+  "dydis": 30,
+  "vnt": "m²/vietai",
+  "salyga": "savivaldybė gali keisti koeficientais (108 p.)",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107, 30 lentelė, 4.3.2 eil.",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "1 vieta 30 m2 prekybos salės ploto"
+ },
+ {
+  "kodas": "parkavimas_restoranas",
+  "tema": "parkavimas",
+  "tipai": [
+   "bokstas",
+   "pirtis"
+  ],
+  "reikalavimas": "Restoranas, kavinė: 1 vieta 15 m² salės ploto",
+  "dydis": 15,
+  "vnt": "m²/vietai",
+  "salyga": "savivaldybė gali keisti koeficientais (108 p.)",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107, 30 lentelė, 4.5.2 eil.",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "1 vieta 15 m2 salės ploto"
+ },
+ {
+  "kodas": "parkavimas_pirtis",
+  "tema": "parkavimas",
+  "tipai": [
+   "pirtis"
+  ],
+  "reikalavimas": "Pirtis: 1 vieta 5–10 drabužių kabyklų, papildomai 1 vieta 10–15 lankytojų",
+  "dydis": {
+   "kabyklos_vietai": [
+    5,
+    10
+   ],
+   "lankytojai_vietai": [
+    10,
+    15
+   ]
+  },
+  "vnt": "kabyklos/vietai; lankytojai/vietai",
+  "salyga": "savivaldybė gali keisti koeficientais (108 p.)",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107, 30 lentelė, 4.4.1 eil.",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "1 vieta 5–10 drabužių kabyklų, papildomai"
+ },
+ {
+  "kodas": "parkavimas_baseinas",
+  "tema": "parkavimas",
+  "tipai": [
+   "pirtis"
+  ],
+  "reikalavimas": "Baseinas (sporto paskirtis): 1 vieta 30 m² pagrindinio ploto + 1 vieta 4 žiūrovų vietoms",
+  "dydis": {
+   "m2_vietai": 30,
+   "ziurovai_vietai": 4
+  },
+  "vnt": "m²/vietai",
+  "salyga": "savivaldybė gali keisti koeficientais (108 p.)",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107, 30 lentelė, 8.4.1 eil.",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "1 vieta 30 m2 pagrindinio ploto + 1 vieta"
+ },
+ {
+  "kodas": "parkavimas_sandelis",
+  "tema": "parkavimas",
+  "tipai": [
+   "hangaras"
+  ],
+  "reikalavimas": "Sandėlis: 1 vieta 200 m² sandėlių ploto arba 1 vieta 3 nuolatiniams darbuotojams",
+  "dydis": {
+   "m2_vietai": 200,
+   "darbuotojai_vietai": 3
+  },
+  "vnt": "m²/vietai; darb./vietai",
+  "salyga": "savivaldybė gali keisti koeficientais (108 p.)",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107, 30 lentelė, 7.3 eil.",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "1 vieta 200 m2 sandėlių ploto arba 1 vieta"
+ },
+ {
+  "kodas": "parkavimas_gamyba",
+  "tema": "parkavimas",
+  "tipai": [
+   "hangaras"
+  ],
+  "reikalavimas": "Gamyba: 1 vieta 100 m² darbo patalpų ploto arba 1 vieta 3 darbuotojams",
+  "dydis": {
+   "m2_vietai": 100,
+   "darbuotojai_vietai": 3
+  },
+  "vnt": "m²/vietai; darb./vietai",
+  "salyga": "savivaldybė gali keisti koeficientais (108 p.)",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107, 30 lentelė, 7.1 eil.",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "1 vieta 100 m2 darbo patalpų ploto arba 1 vieta"
+ },
+ {
+  "kodas": "parkavimas_garazai",
+  "tema": "parkavimas",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Garažų paskirties pastatas: 1 vieta 3 darbuotojams",
+  "dydis": 3,
+  "vnt": "darb./vietai",
+  "salyga": "savivaldybė gali keisti koeficientais (108 p.)",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107, 30 lentelė, 6.1 eil.",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "garažų paskirties pastatai | 1 vieta 3 darbuotojams"
+ },
+ {
+  "kodas": "parkavimo_zonos",
+  "tema": "parkavimas",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Savivaldybės zonų koeficientai: 1 zona 0,25; 2 zona 0,5; 3 zona 0,75; 4 zona 1",
+  "dydis": {
+   "1": 0.25,
+   "2": 0.5,
+   "3": 0.75,
+   "4": 1
+  },
+  "vnt": "koef.",
+  "salyga": "tik kai zonos patvirtintos savivaldybės tarybos",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "108.1",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "1 zona – 0,25; 2 zona – 0,5; 3 zona – 0,75; 4 zona – 1"
+ },
+ {
+  "kodas": "ev_negyvenamieji",
+  "tema": "parkavimas",
+  "tipai": [
+   "bokstas",
+   "hangaras",
+   "pirtis",
+   "ateitis",
+   "parkingas"
+  ],
+  "reikalavimas": "Negyvenamojo pastato saugykloje kabeliai ≥ 50 % vietų, įkrovimo prieiga kiekvienoms 5 vietoms",
+  "dydis": {
+   "kabeliai_proc": 50,
+   "vietos_vienai_prieigai": 5
+  },
+  "vnt": "%; vietos/prieigai",
+  "salyga": "daugiau kaip 5 stovėjimo vietos",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107¹",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "iš kurių įrengiama ne mažiau kaip viena įkrovimo prieiga kiekvienoms penkioms automobilių stovėjimo vietoms"
+ },
+ {
+  "kodas": "ev_administraciniai",
+  "tema": "parkavimas",
+  "tipai": [
+   "bokstas",
+   "ateitis"
+  ],
+  "reikalavimas": "Administraciniame pastate – įkrovimo prieiga kiekvienoms 2 stovėjimo vietoms",
+  "dydis": 2,
+  "vnt": "vietos/prieigai",
+  "salyga": "daugiau kaip 5 stovėjimo vietos",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107¹",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "ne mažiau kaip viena elektromobilių įkrovimo prieiga kiekvienoms dviem automobilių stovėjimo vietoms"
+ },
+ {
+  "kodas": "ev_gyvenamieji",
+  "tema": "parkavimas",
+  "tipai": [
+   "daugiabutis"
+  ],
+  "reikalavimas": "Gyvenamojo pastato saugykloje kabeliai ≥ 50 % vietų, bent viena vieta su įkrovimo prieiga; likusioms – kabelių kanalai",
+  "dydis": {
+   "kabeliai_proc": 50,
+   "prieigos_min": 1
+  },
+  "vnt": "%; vnt.",
+  "salyga": "daugiau kaip 3 stovėjimo vietos",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107²",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "iš kurių ne mažiau kaip vienoje bendro privalomo automobilių stovėjimo vietoje turi būti įrengta įkrovimo prieiga"
+ },
+ {
+  "kodas": "ev_saugykla_iki_100",
+  "tema": "parkavimas",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Automobilių saugykloje 5–100 vietų: 10 % vietų su įkrovimo prieiga ir 10 % su kabelių kanalais",
+  "dydis": {
+   "prieigos_proc": 10,
+   "kanalai_proc": 10
+  },
+  "vnt": "%",
+  "salyga": "5–100 stovėjimo vietų",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107³",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "iš jų 10 procentų automobilių stovėjimo vietų turi būti įrengiamos įkrovimo prieigos"
+ },
+ {
+  "kodas": "ev_saugykla_virs_100",
+  "tema": "parkavimas",
+  "tipai": [
+   "parkingas"
+  ],
+  "reikalavimas": "Automobilių saugykloje > 100 vietų: ≥ 10 įkrovimo prieigų ir ≥ 10 vietų su kabelių kanalais",
+  "dydis": {
+   "prieigos_min": 10,
+   "kanalai_min": 10
+  },
+  "vnt": "vnt.",
+  "salyga": "daugiau kaip 100 stovėjimo vietų",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "107³",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "iš jų ne mažiau kaip 10 automobilių statymo vietų – įrengti įkrovimo prieigas"
+ },
+ {
+  "kodas": "stovejimo_nuolydis",
+  "tema": "parkavimas",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Stovėjimo vietos nuolydis: išilgai automobilio ≤ 2 %, skersai ≤ 4 %; asmenų su negalia vietų ≤ 2 % bet kuria kryptimi",
+  "dydis": {
+   "isilgai": 2,
+   "skersai": 4,
+   "neigaliuju": 2
+  },
+  "vnt": "%",
+  "salyga": "aikštelė",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "115",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "turi būti ne didesnis kaip 2 %. Stovėjimo vietos nuolydis skersai turi būti ne didesnis kaip 4 %"
+ },
+ {
+  "kodas": "neigaliuju_islipimas",
+  "tema": "prieinamumas",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Prie asmenų su negalia stovėjimo vietos – 1,50 m pločio išlipimo aikštelė",
+  "dydis": 1.5,
+  "vnt": "m",
+  "salyga": "gali būti bendra dviem gretimoms vietoms",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "121",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "turi būti 1,50 m pločio išlipimo aikštelė"
+ },
+ {
+  "kodas": "neigaliuju_vietos_atstumas",
+  "tema": "prieinamumas",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Asmenų su negalia stovėjimo vieta ne toliau kaip 50 m nuo pagrindinio įėjimo",
+  "dydis": 50,
+  "vnt": "m",
+  "salyga": "jei neįmanoma – išlipimo aikštelė ≤ 30 m nuo įėjimo",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "122",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "iki pagrindinio įėjimo į pastatą neturi viršyti 50 m"
+ },
+ {
+  "kodas": "sunkvezimio_vieta",
+  "tema": "parkavimas",
+  "tipai": [
+   "hangaras"
+  ],
+  "reikalavimas": "Sunkvežimio su puspriekabe vieta lygiagrečiai: ilgis 30 m, plotis 3 m; 45° kampu: gylis 16 m, plotis 3,5 m, pravažiavimas 7 m",
+  "dydis": {
+   "lygiagreciai": {
+    "ilgis": 30,
+    "plotis": 3.0,
+    "pravaziavimas": 3.5
+   },
+   "kampu45": {
+    "gylis": 16,
+    "plotis": 3.5,
+    "pravaziavimas": 7
+   }
+  },
+  "vnt": "m",
+  "salyga": "",
+  "aktas": "STR 2.06.04:2014 „Gatvės ir vietinės reikšmės keliai. Bendrieji reikalavimai“, Nr. D1-933",
+  "punktas": "114, 32 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/313445",
+  "redakcija": "suvestinė 2026-06-02 – 2028-12-31",
+  "patikrinta": true,
+  "citata": "Sunkvežimis su puspriekabe | 18,70 | 10,30 | 30,00 | 3,50 | 16,00 | 7,00"
+ },
+ {
+  "kodas": "apkrova_A",
+  "tema": "apkrovos",
+  "tipai": [
+   "daugiabutis",
+   "bokstas"
+  ],
+  "reikalavimas": "A – gyvenamosios patalpos: perdangos 1,5, laiptai 2,0, balkonai 2,5 kN/m²",
+  "dydis": {
+   "qk": {
+    "perdangos": 1.5,
+    "laiptai": 2.0,
+    "balkonai": 2.5
+   },
+   "Qk_kN": 2.0
+  },
+  "vnt": "kN/m²",
+  "salyga": "charakteristinė reikšmė",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "141.3, 10.2 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "A kategorija: - perdangos - laiptai - balkonai | 1,5 2,0 2,5"
+ },
+ {
+  "kodas": "apkrova_B",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas",
+   "ateitis"
+  ],
+  "reikalavimas": "B – įstaigų plotai: 2,0 kN/m²",
+  "dydis": {
+   "qk": 2.0,
+   "Qk_kN": 3.0
+  },
+  "vnt": "kN/m²",
+  "salyga": "charakteristinė reikšmė",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "141.3, 10.2 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "B kategorija | 2,0 | 3,0"
+ },
+ {
+  "kodas": "apkrova_C",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "C – žmonių susibūrimo plotai: C1 3,0; C2 4,0; C3, C4, C5 5,0 kN/m²",
+  "dydis": {
+   "qk": {
+    "C1": 3.0,
+    "C2": 4.0,
+    "C3": 5.0,
+    "C4": 5.0,
+    "C5": 5.0
+   },
+   "Qk_kN": {
+    "C1": 4.0,
+    "C2": 7.0,
+    "C3": 7.0,
+    "C4": 7.0,
+    "C5": 3.5
+   }
+  },
+  "vnt": "kN/m²",
+  "salyga": "charakteristinė reikšmė",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "141.3, 10.2 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "| 3,0 4,0 5,0 5,0 5,0 | 4,0 7,0 7,0 7,0 3,5"
+ },
+ {
+  "kodas": "apkrova_D",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas"
+  ],
+  "reikalavimas": "D – prekybos plotai: D1 4,0; D2 5,0 kN/m²",
+  "dydis": {
+   "qk": {
+    "D1": 4.0,
+    "D2": 5.0
+   },
+   "Qk_kN": {
+    "D1": 3.5,
+    "D2": 7.0
+   }
+  },
+  "vnt": "kN/m²",
+  "salyga": "charakteristinė reikšmė",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "141.3, 10.2 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "- D1 - D2 | 4,0 5,0 | 3,5 7,0"
+ },
+ {
+  "kodas": "apkrova_E1",
+  "tema": "apkrovos",
+  "tipai": [
+   "hangaras"
+  ],
+  "reikalavimas": "E1 – sandėliavimo plotai: rekomenduojama 7,5 kN/m² (tikslinama pagal krovinį)",
+  "dydis": {
+   "qk": 7.5,
+   "Qk_kN": 7.0
+  },
+  "vnt": "kN/m²",
+  "salyga": "charakteristinė reikšmė",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "142.2, 10.4 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "E1 kategorija | 7,5 | 7,0"
+ },
+ {
+  "kodas": "apkrova_F",
+  "tema": "apkrovos",
+  "tipai": [
+   "parkingas",
+   "bokstas",
+   "daugiabutis"
+  ],
+  "reikalavimas": "F – lengvųjų automobilių garažai (≤ 30 kN): 2,5 kN/m²",
+  "dydis": {
+   "qk": 2.5,
+   "Qk_kN": 20
+  },
+  "vnt": "kN/m²",
+  "salyga": "charakteristinė reikšmė",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "143.2, 10.8 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "bendrasis svoris £30 kN | 2,5 | 20"
+ },
+ {
+  "kodas": "apkrova_G",
+  "tema": "apkrovos",
+  "tipai": [
+   "parkingas",
+   "hangaras"
+  ],
+  "reikalavimas": "G – transportas 30–160 kN: 5,0 kN/m²",
+  "dydis": {
+   "qk": 5.0,
+   "Qk_kN": 90
+  },
+  "vnt": "kN/m²",
+  "salyga": "charakteristinė reikšmė",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "143.2, 10.8 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "£160 kN | 5,0 | 90"
+ },
+ {
+  "kodas": "apkrova_H_stogas",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "H – neprieinami stogai: 0,4 kN/m²",
+  "dydis": {
+   "qk": 0.4,
+   "Qk_kN": 1.1
+  },
+  "vnt": "kN/m²",
+  "salyga": "charakteristinė reikšmė",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "144.4, 10.10 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "H kategorijos | 0,4 | 1,1"
+ },
+ {
+  "kodas": "sniego_rajonai",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Sniego antžeminė apkrova sk: I rajonas 1,2; II rajonas 1,6 kN/m²",
+  "dydis": {
+   "I": 1.2,
+   "II": 1.6
+  },
+  "vnt": "kN/m²",
+  "salyga": "stogo apkrova s = μ·Ce·Ct·sk; rajonas – pagal administracinį rajoną (žemėlapis)",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "153; 1 priedas, 1 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "I | 1,2 | II | 1,6 |"
+ },
+ {
+  "kodas": "vejo_rajonai",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Vėjo greičio pagrindinė atskaitinė reikšmė: I rajonas 24, II – 28, III – 32 m/s",
+  "dydis": {
+   "I": 24,
+   "II": 28,
+   "III": 32
+  },
+  "vnt": "m/s",
+  "salyga": "rajonas – pagal administracinį rajoną (žemėlapis)",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "191; 3 priedas, 1 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "I | 24 | II | 28 | III | 32 |"
+ },
+ {
+  "kodas": "oro_tankis",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Oro tankis vėjo slėgiui skaičiuoti",
+  "dydis": 1.25,
+  "vnt": "kg/m³",
+  "salyga": "jei nenurodyta kitaip",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "190",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "imama, kad r=1,25 kg/m3"
+ },
+ {
+  "kodas": "vejo_c_z_B",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Vėjo slėgio aukščio koeficientas c(z), B vietovė",
+  "dydis": {
+   "5": 0.5,
+   "10": 0.65,
+   "20": 0.85,
+   "40": 1.1,
+   "60": 1.3,
+   "80": 1.45,
+   "100": 1.6,
+   "150": 1.9,
+   "200": 2.1
+  },
+  "vnt": "koef. pagal z, m",
+  "salyga": "miestų teritorijos, kliūtys > 10 m",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "197, 12.1 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "100 | 2,0 | 1,6 | 1,25"
+ },
+ {
+  "kodas": "vejo_c_z_C",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas",
+   "ateitis"
+  ],
+  "reikalavimas": "Vėjo slėgio aukščio koeficientas c(z), C vietovė",
+  "dydis": {
+   "5": 0.4,
+   "10": 0.4,
+   "20": 0.55,
+   "40": 0.8,
+   "60": 1.0,
+   "80": 1.15,
+   "100": 1.25,
+   "150": 1.55,
+   "200": 1.8
+  },
+  "vnt": "koef. pagal z, m",
+  "salyga": "miestų rajonai su aukštesniais kaip 25 m statiniais",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "197, 12.1 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "200 | 2,45 | 2,1 | 1,8"
+ },
+ {
+  "kodas": "vejo_metodo_riba",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas",
+   "ateitis"
+  ],
+  "reikalavimas": "STR vėjo apkrovos metodas skirtas statiniams iki 200 m aukščio",
+  "dydis": 200,
+  "vnt": "m",
+  "salyga": "aukštesniems – specialus skaičiavimas arba bandymai",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "165",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "skirti vėjo apkrovai skaičiuoti iki 200 m aukščio statinių konstrukcijoms"
+ },
+ {
+  "kodas": "dalinis_koef_nuolatiniai_palankus_EQU",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Pusiausvyrai (EQU): γG,sup = 1,10; γG,inf = 0,90; γQ = 1,3",
+  "dydis": {
+   "gG_sup": 1.1,
+   "gG_inf": 0.9,
+   "gQ": 1.3
+  },
+  "vnt": "koef.",
+  "salyga": "EQU, A grupė",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "10 priedas, 2 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "γGj, sup=1,10"
+ },
+ {
+  "kodas": "dalinis_koef_STR",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Konstrukcijų stiprumui (STR/GEO): γG,sup = 1,35; γG,inf = 1,0; γQ = 1,3; ξ = 0,85",
+  "dydis": {
+   "gG_sup": 1.35,
+   "gG_inf": 1.0,
+   "gQ": 1.3,
+   "ksi": 0.85
+  },
+  "vnt": "koef.",
+  "salyga": "STR/GEO, B grupė",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "10 priedas, 3 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "x = 0,85 (taip, kad xgGj, sup = 0,85´1,35@1,15)",
+  "pastaba": "Atidarytame tekste 3 lentelės pastabų skaitmenys iškraipyti („gGj, sup = ,35“, „gQ,1 = ,3“); 1,35 patvirtina citata, γQ = 1,3 – to paties priedo 2 lentelė ir pakeitimas D1-622. LST EN 1990 nacionaliniame priede reikšmės gali skirtis – neatidaryta."
+ },
+ {
+  "kodas": "psi_koeficientai",
+  "tema": "apkrovos",
+  "tipai": [
+   "bokstas",
+   "daugiabutis",
+   "parkingas",
+   "hangaras",
+   "pirtis",
+   "ateitis"
+  ],
+  "reikalavimas": "Derinių koeficientai ψ0/ψ1/ψ2",
+  "dydis": {
+   "A": [
+    0.7,
+    0.5,
+    0.3
+   ],
+   "B": [
+    0.7,
+    0.5,
+    0.3
+   ],
+   "C": [
+    0.7,
+    0.7,
+    0.6
+   ],
+   "D": [
+    0.7,
+    0.7,
+    0.6
+   ],
+   "E": [
+    1.0,
+    0.9,
+    0.8
+   ],
+   "F": [
+    0.7,
+    0.7,
+    0.6
+   ],
+   "G": [
+    0.7,
+    0.5,
+    0.3
+   ],
+   "H": [
+    0,
+    0,
+    0
+   ],
+   "sniegas": [
+    0.7,
+    0.5,
+    0.2
+   ],
+   "vejas": [
+    0.6,
+    0.2,
+    0
+   ]
+  },
+  "vnt": "koef. [ψ0, ψ1, ψ2]",
+  "salyga": "",
+  "aktas": "STR 2.05.04:2003 „Poveikiai ir apkrovos“, Nr. 233",
+  "punktas": "10 priedas, 1 lentelė",
+  "url": "https://www.temidy.lt/teises-aktas/56642",
+  "redakcija": "suvestinė nuo 2006-02-12",
+  "patikrinta": true,
+  "citata": "Statinių vėjo apkrova [7.7] | 0,6 | 0,2 | 0 |"
+ }
+]

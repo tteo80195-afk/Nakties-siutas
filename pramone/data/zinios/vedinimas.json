@@ -1,0 +1,86 @@
+[
+ {
+  "kodas": "VED-VIRTUVE",
+  "tema": "vėdinimas",
+  "reiksme": 10,
+  "vienetas": "l/s",
+  "taikymas": "min. priverstinis ištraukimas; virtuvė (virtuvėlė 15)",
+  "saltinis": "STR 2.02.01:2004 „Gyvenamieji pastatai“, suvestinė nuo 2024-06-18; NEGALIOJA nuo 2027-01-01",
+  "url": "https://e-seimas.lrs.lt/rs/actualedition/TAIS.226882/wLKVmurYYv/format/ISO_PDF/",
+  "punktas": "257.5, 19 lent.",
+  "data": "2024-06-18",
+  "patikrinta": "taip"
+ },
+ {
+  "kodas": "VED-VONIA",
+  "tema": "vėdinimas",
+  "reiksme": "10 (su varstomu langu), 15 (be lango)",
+  "vienetas": "l/s",
+  "taikymas": "vonios patalpa",
+  "saltinis": "STR 2.02.01:2004 „Gyvenamieji pastatai“, suvestinė nuo 2024-06-18; NEGALIOJA nuo 2027-01-01",
+  "url": "https://e-seimas.lrs.lt/rs/actualedition/TAIS.226882/wLKVmurYYv/format/ISO_PDF/",
+  "punktas": "257.5, 19 lent.",
+  "data": "2024-06-18",
+  "patikrinta": "taip"
+ },
+ {
+  "kodas": "VED-WC",
+  "tema": "vėdinimas",
+  "reiksme": 10,
+  "vienetas": "l/s",
+  "taikymas": "tualetas su praustuvu; skalbykla, džiovykla 10",
+  "saltinis": "STR 2.02.01:2004 „Gyvenamieji pastatai“, suvestinė nuo 2024-06-18; NEGALIOJA nuo 2027-01-01",
+  "url": "https://e-seimas.lrs.lt/rs/actualedition/TAIS.226882/wLKVmurYYv/format/ISO_PDF/",
+  "punktas": "257.5, 19 lent.",
+  "data": "2024-06-18",
+  "patikrinta": "taip"
+ },
+ {
+  "kodas": "VED-ATLIEKOS",
+  "tema": "vėdinimas",
+  "reiksme": 5,
+  "vienetas": "l/s/m2",
+  "taikymas": "šiukšlių patalpa",
+  "saltinis": "STR 2.02.01:2004 „Gyvenamieji pastatai“, suvestinė nuo 2024-06-18; NEGALIOJA nuo 2027-01-01",
+  "url": "https://e-seimas.lrs.lt/rs/actualedition/TAIS.226882/wLKVmurYYv/format/ISO_PDF/",
+  "punktas": "257.5, 19 lent.",
+  "data": "2024-06-18",
+  "patikrinta": "taip"
+ },
+ {
+  "kodas": "VED-LIFTO-SACHTA",
+  "tema": "vėdinimas",
+  "reiksme": 8,
+  "vienetas": "l/s/m2 skerspjūvio",
+  "taikymas": "lifto šachta",
+  "saltinis": "STR 2.02.01:2004 „Gyvenamieji pastatai“, suvestinė nuo 2024-06-18; NEGALIOJA nuo 2027-01-01",
+  "url": "https://e-seimas.lrs.lt/rs/actualedition/TAIS.226882/wLKVmurYYv/format/ISO_PDF/",
+  "punktas": "257.5, 19 lent.",
+  "data": "2024-06-18",
+  "patikrinta": "taip"
+ },
+ {
+  "kodas": "VED-BIURAI",
+  "tema": "vėdinimas",
+  "reiksme": null,
+  "vienetas": "l/s/žm.",
+  "taikymas": "negyvenamųjų patalpų oro kiekiai (STR 2.09.02, HN 42) netikrinti",
+  "saltinis": "nerasta",
+  "url": "",
+  "punktas": "-",
+  "data": "nezinoma",
+  "patikrinta": "ne"
+ },
+ {
+  "kodas": "VED-BASEINAS",
+  "tema": "vėdinimas",
+  "reiksme": null,
+  "vienetas": "1/h",
+  "taikymas": "HN 109 nurodo tik mikroklimatą (BASEIN-ORO-T), oro apykaitos kartotinumo nėra",
+  "saltinis": "nerasta",
+  "url": "",
+  "punktas": "-",
+  "data": "nezinoma",
+  "patikrinta": "ne"
+ }
+]
