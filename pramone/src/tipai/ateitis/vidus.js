@@ -21,7 +21,7 @@ const ap = (v) => Math.round(v * 1000) / 1000, DEG = 180 / Math.PI;
 const RINK = {
   biurai: ['ateitis-stalai', 3.3, 3.0, 1.2, 4.5, 'balta', 3], posedziai: ['ateitis-posedis', 4.2, 2.6, 1.1, 5.6, 'medis-azuolas', 2], laboratorija: ['ateitis-laboratorija', 3.0, 2.4, 1.9, 4.2, 'balta', 3],
   poilsis: ['ateitis-sofos', 3.4, 2.8, 0.85, 5.2, 'audinys-pilkas', 2], laukiamasis: ['ateitis-sofos', 3.4, 2.8, 0.85, 6, 'audinys-melynas', 2], vestibiulis: ['ateitis-sofos', 3.4, 2.8, 0.85, 7.5, 'audinys-pilkas', 2], apzvalga: ['ateitis-sofos', 3.4, 2.8, 0.85, 6.4, 'audinys-melynas', 1],
-  kavine: ['ateitis-staliukai', 3.6, 2.2, 0.9, 4.2, 'medis-azuolas', 2], restoranas: ['ateitis-staliukai', 3.6, 2.2, 0.9, 4, 'medis-azuolas', 2], paroda: ['ateitis-eksponatas', 2.2, 2.2, 3, 5.5, 'balta', 1], skaitykla: ['ateitis-skaitykla', 3.4, 3.0, 1.45, 4.8, 'medis-azuolas', 2], prekyba: ['ateitis-prekes', 3.0, 2.6, 1.45, 4.4, 'medis-azuolas', 2], sportas: ['ateitis-sportas', 3.2, 2.3, 1.5, 4.2, 'juoda', 2], sodas: ['ateitis-lysve', 3, 1.4, 1.2, 4.6, 'lapija', 2], kambarys: ['ateitis-lova', 2.6, 3.0, 1.1, 99, 'audinys-pilkas', 0],
+  kavine: ['ateitis-staliukai', 3.6, 2.2, 0.9, 4.2, 'medis-azuolas', 2], 'kavine-lauko': ['ateitis-staliukai-lauko', 3.0, 2.2, 0.9, 4.2, 'medis-azuolas', 2], restoranas: ['ateitis-staliukai', 3.6, 2.2, 0.9, 4, 'medis-azuolas', 2], paroda: ['ateitis-eksponatas', 2.2, 2.2, 3, 5.5, 'balta', 1], skaitykla: ['ateitis-skaitykla', 3.4, 3.0, 1.45, 4.8, 'medis-azuolas', 2], prekyba: ['ateitis-prekes', 3.0, 2.6, 1.45, 4.4, 'medis-azuolas', 2], sportas: ['ateitis-sportas', 3.2, 2.3, 1.5, 4.2, 'juoda', 2], sodas: ['ateitis-lysve', 3, 1.4, 1.2, 4.6, 'lapija', 2], kambarys: ['ateitis-lova', 2.6, 3.0, 1.1, 99, 'audinys-pilkas', 0],
 };
 const viduj = ([x, y], k) => { let r = false; for (let i = 0, j = k.length - 1; i < k.length; j = i++) if (k[i][1] > y !== k[j][1] > y && x < (k[j][0] - k[i][0]) * (y - k[i][1]) / (k[j][1] - k[i][1]) + k[i][0]) r = !r; return r; };
 const ilgiai = (k) => { const s = [0]; for (let i = 1; i < k.length; i++) s.push(s[i - 1] + Math.hypot(k[i][0] - k[i - 1][0], k[i][1] - k[i - 1][1])); return s; };
@@ -52,6 +52,8 @@ export function baigtiBaldus(K) {
   const ties2 = (e) => (bz.get(Math.round(e.pos[2] * 10)) || []).some(([a, b, c, s, L, G]) => { const dx = e.pos[0] - a, dy = e.pos[1] - b; return Math.abs(dx * c + dy * s) < L + 0.12 && Math.abs(-dx * s + dy * c) < G + 0.12; });
   K.elementai = K.elementai.filter((e) => e.rusis !== 'zmogus' || e.sluoksnis === 'aplinka' || (!kliudo(e.pos[0], e.pos[1], e.pos[2], 0, 0.4, 0.4) && !ties2(e)));
   for (const { aukstas, modelis, medz, d, l } of (K.vieta || new Map()).values()) { if (!l.length) continue; const [x, y, z, k] = l[0]; K.deze('baldas', 'vidus', medz, x, y, z, d[0], d[1], d[2], { modelis, kampas: k, aukstas, kartoti: l.map((q) => [ap(q[0] - x), ap(q[1] - y), ap(q[2] - z), ap(q[3] - k)]) }); }
+  // greta stovintys žmonės rengiasi skirtingai (12 figūrų)
+  const zm = new Map(); for (const e of K.elementai) { if (e.rusis !== 'zmogus' || !e.pos || e.meta?.vaizdui?.nr == null) continue; const r = Math.round(e.pos[2]); if (!zm.has(r)) zm.set(r, []); const l = zm.get(r), uz = new Set(l.filter((q) => Math.hypot(q[0] - e.pos[0], q[1] - e.pos[1]) < 14).map((q) => q[2])); let nr = ((e.meta.vaizdui.nr % 12) + 12) % 12; for (let i = 0; i < 12 && uz.has(nr); i++) nr = (nr + 5) % 12; e.meta.vaizdui.nr = nr; l.push([e.pos[0], e.pos[1], nr]); }
   lubuDetales(K); K.vieta = new Map();
 }
 const VIDURYS = {
@@ -82,7 +84,7 @@ export function lubuSviesa(K, linija, z, aukstas, medz = 'sviesa-balta', plotis 
 const LUBOS = { 'ateitis-sofos': ['medis', 3.2, 2.5], 'ateitis-skaitykla': ['medis', 3.2, 2.5], 'ateitis-stalai': ['stalai', 3.1, 1.7], 'ateitis-posedis': ['stalai', 3.1, 1.2] };
 function lubuDetales(K) {
   const auk = new Map(K.aukstai.map((a) => [a.id, a]));
-  for (const e of K.elementai.filter((q) => q.rusis === 'baldas' && LUBOS[q.modelis])) { const a = auk.get(e.aukstas); if (!a?.h) continue; let [r, L, W] = LUBOS[e.modelis]; const auksta = a.h > 5; if (auksta && r === 'medis') { r = 'ziedas'; L = W = 2.7; }
+  for (const e of K.elementai.filter((q) => q.rusis === 'baldas' && LUBOS[q.modelis])) { const a = auk.get(e.aukstas); if (!a?.h || a.paskirtis === 'terasa') continue; /* po kupolu lubų nėra */ let [r, L, W] = LUBOS[e.modelis]; const auksta = a.h > 5; if (auksta && r === 'medis') { r = 'ziedas'; L = W = 2.7; }
     const z = auksta ? Math.min(4.2, a.h - 1.6) : 3.0, v = ap(a.h - 0.25 - z); if (v < 0.25) continue;
     K.deze('sviestuvas', 'iranga', r === 'medis' ? 'medis-azuolas' : 'sviesa-silta', e.pos[0], e.pos[1], e.pos[2] + z, L, W, v, { modelis: 'ateitis-lubos', kampas: e.kampas, aukstas: e.aukstas, kartoti: e.kartoti, meta: { vaizdui: { r } } }); }
 }
