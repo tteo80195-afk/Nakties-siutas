@@ -1432,7 +1432,7 @@
   const fcRank = (it, r) => { const i = FC_LOW.findIndex((k) => it.cat === k || it.cat.startsWith(k + '-')); return i >= 0 ? i : 50; };
   /** Antriniai vonios įrenginiai: skalbyklė vonioje ir vonia, jei yra ir dušas – tankioje patalpoje išimami paskutiniai. */
   const fcSecond = (p, it, r) => it.cat === 'washer' || (it.cat === 'bathtub' && N.roomItems(p, r).some((q) => q.cat === 'shower'));
-  const fcRemovable = (it, r, p) => (p && /^(bath|wc)$/.test(r.type) && fcSecond(p, it, r)) || !FC_KEY.test(it.cat) && !(it.cat.startsWith('wardrobe') && /bed/.test(r.type)) && !(/^desk/.test(it.cat) && r.type === 'office');
+  const fcRemovable = (it, r, p) => (p && /^(bath|wc)$/.test(r.type) && fcSecond(p, it, r)) || !FC_KEY.test(it.cat) && !(it.cat.startsWith('wardrobe') && /bed/.test(r.type)) && !(/^desk/.test(it.cat) && r.type === 'office') && !(it.cat === 'car' && r.type === 'garage'); // automobilis – garažo paskirtis: jis perstumiamas, o ne išimamas
   /** Kolonos pusė (cm) su 3 cm rezervu: iš gaminio kodo (SHS100 → 10 cm skerspjūvis), kitaip 7 cm. */
   N.colHalf = (c) => { const m = /(\d{2,3})/.exec(String(c.product || '')); return (m ? +m[1] / 20 : 5) + 2; };
   /** Ar daiktas telpa po stogo nuolydžiu (pastogės aukšte): visų kampų lubų aukštis ≥ daikto viršus + 2 cm. */
