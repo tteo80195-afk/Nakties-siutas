@@ -1,8 +1,9 @@
-# IŠORĖ (e1228) – šaka darbas/e1228-isore (atnaujinta 23:15 UTC)
+# IŠORĖ (e1228) – šaka darbas/e1228-isore (atnaujinta 23:55 UTC)
 ## Aruodo pataisos PAGRINDINIO prašymu (ant `naktis-cedreo` po laiptų pataisos; matuoklis nekeistas; visi 44 namai)
 - 05: 93,2 → 100, 11: 94,9 → 100, 15: 91,6 → 100 `6861f362` (erkeris / pergolė ties svetaine; prieangis 5–6 m, pergolė 9–11 m); 39: 91,8 → 100 `5e97ec82` (stogelis ties karnizu); 03: 92,5 → 100; 30: 92,6 → 96,8.
 - 02: 92,2 → 96,0 (priestato kraigas nebekyla virš pagrindinio). Lieka: durys įstrižoje sienoje prieš prieškambario sieną (plane už jų uždara 2,25 m² kišenė).
-- 38: 85,1 → 97,1 (9 m portikas). Visų 44 namų svertinis 97,1 % (su 17:57 ataskaita 94,2): nė vienas nenukrito; 02 kraigo taisyklė 294 šablonų stogų nekeičia.
+- 36: 79,3 → 83,6 („Skersai“ / „Išilgai“ visada pasuka ilgiausią kraigą; PAGRINDINIO radinys; 27 namai su kraigu perleisti). Lieka kambarių piešimas ir angos.
+- 38: 85,1 → 97,1 (9 m portikas). Visų 44 namų svertinis 97,4 % (su 17:57 ataskaita 94,2): nė vienas nenukrito; 02 kraigo taisyklė 294 šablonų stogų nekeičia.
 - 30 lieka stogas 57°/30°: kraigas x ant 7 × 10 m mezonino įmanomas tik su statesniais galais. 27 lieka 99,4: terasos grindų lygio programa keisti neleidžia → PAGRINDINIS.
 ## Anksčiau šiandien (PAGRINDINIO kandidate `8bb7ba5c` dar nėra)
 - Šablonų tekstai žadėjo tai, ko plane nėra (garažą 24, balkonus, antresoles, liftus, stogines, židinį) arba rodė kūrėjų pastabas: 78 `inf-` pavadinimai / aprašai perrašyti pagal tikrus kambarius; auditas 49 → 4 (likę teisingi: „gali būti kabinetas“, „bokštas“ perkeltine prasme). Priežastis: `compact()` išmeta garažą.
