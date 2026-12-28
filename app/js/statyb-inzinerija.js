@@ -33,7 +33,7 @@
     try { B = E.board ? E.board(p, d) : null; } catch (e) { B = null; }
     const arr = (k) => d[k] || [], pts = (k, t) => arr(k).filter((x) => x.k === 'pt' && (Array.isArray(t) ? t.includes(x.t) : x.t === t));
     const lenM = (k, t) => arr(k).filter((x) => x.k === 'ln' && x.t === t).reduce((s, x) => s + (+x.len || 0), 0) / 100;
-    const byD = (k, t) => { const o = {}; arr(k).filter((x) => x.k === 'ln' && x.t === t).forEach((x) => { o[x.d] = (o[x.d] || 0) + (+x.len || 0) / 100; }); return Object.keys(o).sort((a, b) => a - b).map((dd) => `Ø${dd} – ${fn(o[dd], 1)} m`).join(', '); };
+    const byD = (k, t) => { const o = {}; arr(k).filter((x) => x.k === 'ln' && x.t === t).forEach((x) => { o[x.d] = (o[x.d] || 0) + (+x.len || 0) / 100; }); return Object.keys(o).filter((dd) => o[dd] >= 0.05).sort((a, b) => a - b).map((dd) => `Ø${dd} – ${fn(o[dd], 1)} m`).join(', '); };
     const sum = d.sum || {}, sh = sum.heat || {}, sv = sum.vent || {}, sp = sum.plumb || {}, se = sum.elec || {};
     const U = Object.assign({ heat: 'INZ-02' }, p.utilities || {}), HS = (N.HEATING && N.HEATING[U.heat]) || { name: 'Šilumos šaltinis' };
     const row = (name, qty, unit, note) => ({ name, qty, unit, note: note || '' });
@@ -420,8 +420,8 @@
       pt(P).forEach((q) => use(q.t, q.t === 'fix' ? Object.assign({}, q, { hot: true }) : q, NM[q.t] || q.t));
       [['cold', 'Šaltas vanduo'], ['hot', 'Karštas vanduo'], ['sewer', 'Nuotekos (i – nuolydis stovo link)']].forEach(([t, s]) => { if (ln(P, t).length) used.set('_' + t, [null, s, t === 'sewer' ? [2.4, 1.2] : t === 'hot' ? [1.6, 0.6] : null, C[t]]); });
       tables.push({ t: 'Prietaisai', cols: [['Prietaisas', 30], ['Patalpa', 34], ['Vanduo', 12], ['Nuot.', 12, 'r']], rows: pt(P, 'fix').map((q) => [(FIXN[q.ft] || q.ft) + (q.n > 1 ? ' ×' + q.n : ''), rn(p, q.room), q.hot ? 'Š + K' : 'Š.', q.dr ? 'Ø' + q.dr : '—']) });
-      tables.push({ t: 'Vamzdžiai (šis aukštas)', cols: [['Vamzdis', 48], ['Skersmuo', 18], ['Ilgis, m', 22, 'r']], rows: Object.keys(lens).sort().map((k) => { const [t, dd] = k.split('|'); return [{ cold: 'Šaltas vanduo', hot: 'Karštas vanduo', sewer: 'Nuotekos' }[t], 'Ø' + dd, fn(lens[k], 1)]; }) });
-      tables.notes = ['Skersmenys – išoriniai, mm. Vanduo – grindyse / sienose nuo kolektoriaus; karšto vandens vamzdžius izoliuoti.', 'Prieš uždengiant – hidraulinis bandymas ir nuotraukos (skirtukas „Kontrolė“).'];
+      tables.push({ t: 'Vamzdžiai (šis aukštas)', cols: [['Vamzdis', 48], ['Skersmuo', 18], ['Ilgis, m', 22, 'r']], rows: Object.keys(lens).filter((k) => lens[k] >= 0.05).sort().map((k) => { const [t, dd] = k.split('|'); return [{ cold: 'Šaltas vanduo', hot: 'Karštas vanduo', sewer: 'Nuotekos' }[t], 'Ø' + dd, fn(lens[k], 1)]; }) });
+      tables.notes = ['Skersmenys – išoriniai, mm. Vanduo – grindyse / sienose nuo kolektoriaus; karšto vandens vamzdžius izoliuoti.', 'Prieš uždengiant – hidraulinis bandymas ir nuotraukos (skirtukas „Kontrolė“).'].concat(freeRisers(p, li, pt(P, 'stack')).map((q) => FREE('Stovas ' + stackName(p, d, q))), noFix(p, li, pt(P, 'fix')));
     }
     if (kind === 'mep-sild') {
       const H = on('heat'), LS = d.sum && d.sum.heat && d.sum.heat.loss, byR = {}; ((LS && LS.rooms) || []).forEach((r) => { byR[r.id] = r; });
@@ -449,7 +449,7 @@
       const V = on('vent'), RX = (() => { try { E.mep3d(p, d); return E.routedXY(p, d); } catch (e) { return null; } })();
       ln(V).forEach((l) => { const R = RX && RX.get(l.id), w = Math.max(0.6, (l.d / 10) * (10 / S_)); (R && R.length ? R : [l.pts]).forEach((q) => { poly(q, mixW(C[l.t]), w); poly(q, C[l.t], 0.18, l.t === 'fresh' || l.t === 'exh' ? [2, 0.8] : null); }); addLen(l.t + '|' + l.d, LN(l) / 100); });
       ['sup', 'ext'].forEach((t) => bridges(ln(V, t).flatMap((l) => { const R = RX && RX.get(l.id); return (R && R.length ? R : [l.pts]).map((q) => ({ t, d: l.d, pts: q })); }), pt(V, t).concat(pt(V, 'unit')), 90).forEach((l) => { poly(l.pts, mixW(C[t]), Math.max(0.6, l.d / S_)); poly(l.pts, C[t], 0.18); }));
-      pt(V).forEach((q) => { const s = q.t === 'inlet' ? Object.assign({ vent: true }, q) : q; Sy.draw(s); Lb.block(q.x, q.y, q.t === 'unit' ? 4 : 1.8, 3); });
+      pt(V).forEach((q) => { let s = q.t === 'inlet' ? Object.assign({ vent: true }, q) : q; const un = q.t === 'vshaft' && pt(V, 'unit').find((v) => Math.abs(v.x - q.x) < u(6) && Math.abs(v.y - q.y) < u(4)); if (un) s = q = Object.assign({}, q, { x: un.x + u(q.x < un.x ? -6.4 : 6.4) }); /* šachta ties pačiu rekuperatoriumi – ženklas greta */ Sy.draw(s); Lb.block(q.x, q.y, q.t === 'unit' ? 4 : 1.8, 3); });
       roomNames();
       const seen = {};
       ln(V).slice().sort((a, b) => b.len - a.len).forEach((l) => { const k = l.t + l.d; seen[k] = (seen[k] || 0) + 1; if (seen[k] <= 5) lineLabel(l, 'Ø' + l.d, C[l.t]); });
@@ -460,8 +460,8 @@
       const bal = {}; pt(V, ['sup', 'ext']).forEach((q) => { const r = (bal[q.room] = bal[q.room] || { s: 0, e: 0 }); r[q.t === 'sup' ? 's' : 'e'] += q.q || 0; });
       const T = Object.values(bal).reduce((a, r) => [a[0] + r.s, a[1] + r.e], [0, 0]);
       tables.push({ t: 'Oro kiekiai pagal patalpas, m³/h', cols: [['Patalpa', 48], ['Tiekti', 20, 'r'], ['Šalinti', 20, 'r']], rows: Object.keys(bal).map((k) => [rn(p, k), bal[k].s || '—', bal[k].e || '—']).concat([Object.assign(['Iš viso šiame aukšte', T[0], T[1]], { b: true })]) });
-      tables.push({ t: 'Ortakiai (šis aukštas)', cols: [['Ortakis', 48], ['Skersmuo', 18], ['Ilgis, m', 22, 'r']], rows: Object.keys(lens).sort().map((k) => { const [t, dd] = k.split('|'); return [{ sup: 'Tiekimo', ext: 'Šalinimo', fresh: 'Lauko oro', exh: 'Išmetamo oro' }[t] || t, 'Ø' + dd, fn(lens[k], 1)]; }) });
-      tables.notes = ['Ortakiai – virš pakabinamų lubų arba perdangoje; trasos – su apėjimais aplink stovus kaip 3D.', 'Prieš uždengiant – sandarumo patikra, nuotraukos; po montavimo – oro kiekių sureguliavimas ir protokolas.'];
+      tables.push({ t: 'Ortakiai (šis aukštas)', cols: [['Ortakis', 48], ['Skersmuo', 18], ['Ilgis, m', 22, 'r']], rows: Object.keys(lens).filter((k) => lens[k] >= 0.05).sort().map((k) => { const [t, dd] = k.split('|'); return [{ sup: 'Tiekimo', ext: 'Šalinimo', fresh: 'Lauko oro', exh: 'Išmetamo oro' }[t] || t, 'Ø' + dd, fn(lens[k], 1)]; }) });
+      tables.notes = ['Ortakiai – virš pakabinamų lubų arba perdangoje; trasos – su apėjimais aplink stovus kaip 3D.', 'Prieš uždengiant – sandarumo patikra, nuotraukos; po montavimo – oro kiekių sureguliavimas ir protokolas.'].concat(freeRisers(p, li, pt(V, 'vshaft')).slice(0, 1).map(() => FREE('Ortakių šachta')), unitOnDoor(p, li) > 3 ? [`Rekuperatorius projekte užstoja durų angą ${Math.round(unitOnDoor(p, li))} cm – prieš montuojant perkelti.`] : []);
     }
     // šalia plano: ženklai ir žiniaraščiai
     const pb = out.bbox(true); scaleBar(out, wb.x0, pb.y0 - u(9));
@@ -645,7 +645,7 @@
       const X = c.x + 3, lo = Math.min(...c.s.lv, ...c.s.fix.map((f) => f.level)), nm = stNames(st)[i], below = lo < g0; // stovas – nuo savo žemiausio aukšto, ne nuo rūsio
       const only = below && !lvs.some((li) => li >= g0 && c.s.lv.has(li)), ty = only ? yl[lo] - RH + 22 : roof - 6; // rūsio stovas, kurio aukščiau esančių aukštų planuose nėra, per stogą ir nerodomas
       K.ln([[X, yl[lo] + (below ? 4 : 8)], [X, ty]], C.sewer, 0.9); K.ln([[X - 2, ty], [X + 2, ty]], C.sewer, 0.6); K.tx(X + 2, ty + 1, nm + ' Ø110', 2.3, { a: 'start', b: true, col: C.sewer }); if (only) noVent = nm;
-      lvs.forEach((li) => { const f = c.s.fix.filter((q) => q.level === li); if (!f.length) return; const xe = c.x + 12 + (f.length - 1) * FW + FW / 2 - 4, D = Math.max(...f.map((q) => q.dr)); K.ln([[xe, yl[li] + 2.2], [X, yl[li] + 4]], C.sewer, 0.6); K.tx(Math.max((xe + X) / 2, X + 1.2 + 8.5), yl[li] + 6, `Ø${D}, i = ${fn(slope(p, { d: D, level: li }) * 100)} %`, 1.8, { col: C.sewer }); });
+      lvs.forEach((li) => { const f = c.s.fix.filter((q) => q.level === li); if (!f.length) return; const xe = c.x + 12 + (f.length - 1) * FW + FW / 2 - 4, near = P.filter((q) => q.k === 'ln' && q.t === 'sewer' && q.level === li && q.pts.some((v, i) => i && G.proj(q.pts[i - 1], v, [c.s.x, c.s.y]).d < 45)).map((q) => q.d), D = Math.max(...f.map((q) => q.dr), ...near); /* skersmuo prie stovo – kaip plane */ K.ln([[xe, yl[li] + 2.2], [X, yl[li] + 4]], C.sewer, 0.6); K.tx(Math.max((xe + X) / 2, X + 1.2 + 8.5), yl[li] + 6, `Ø${D}, i = ${fn(slope(p, { d: D, level: li }) * 100)} %`, 1.8, { col: C.sewer }); });
       K.rc(X - 1.4, yl[lo] - 9, 2.8, 4, C.sewer); K.tx(X - 2, yl[lo] - 7, 'R', 1.8, { a: 'end', col: C.sewer });
       if (below) { // rūsio nuotekos – žemiau išvado: siurblinė ir slėginė linija į išvadą
         if (pump) { K.rc(X - 3.4, yl[lo] + 4, 6.8, 4.6, C.sewer, '#f3ece4'); K.tx(X, yl[lo] + 6.3, 'NS', 2.2, { b: true, col: C.sewer }); K.ln([[X - 3.4, yl[lo] + 6.3], [X - 5, yl[lo] + 6.3], [X - 5, yl[g0] + 8]], C.sewer, 0.45, [1.2, 0.7]); K.tx(X - 7.6, yl[lo] - 24, 'slėginė linija', 1.8, { rot: 90, a: 'start', col: C.sewer }); c.np = X - 5; }
@@ -685,7 +685,14 @@
     return { out: K.out, info: { loops: lvs.reduce((s, li) => s + items(li).length, 0) } };
   }
   /** Šachtos ortakių skersmenys – kaip 3D: didžiausias prie šachtos prijungto ortakio skersmuo. */
-  const shaftD = (d, q) => { const V = d.vent || [], lv_ = V.filter((x) => x.t === 'vshaft' && G.dist([x.x, x.y], [q.x, q.y]) < 40).map((x) => x.level); return [['T', 'sup'], ['Š', 'ext']].map(([n, t]) => { const a = V.filter((x) => x.k === 'ln' && x.t === t && lv_.includes(x.level) && [x.pts[0], x.pts[x.pts.length - 1]].some((v) => Math.hypot(v[0] - q.x, v[1] - q.y) < 50)).map((x) => x.d); return a.length ? n + ' Ø' + Math.max(...a) : ''; }).filter(Boolean).join(' / '); };
+  /** Stovai ir šachtos, šiame aukšte stovintys ne prie sienos (> 60 cm iki sienos ašies): sienos tarp aukštų nesutampa – lape apie tai parašoma. */
+  const freeRisers = (p, li, A) => { const W = N.levelGeom(p, li).raw; return A.filter((q) => W.length && Math.min(...W.map((w) => G.proj(w.a, w.b, [q.x, q.y]).d)) > 60); };
+  const FREE = (n) => `${n} šiame aukšte stovi ne prie sienos (aukštų sienos nesutampa) – apmūryti arba perkelti, reikia sprendimo.`;
+  /** Kiek cm projekte pastatytas rekuperatorius (daiktas ant grindų) užstoja durų angą; 0 – neužstoja. */
+  const unitOnDoor = (p, li) => Math.max(0, ...p.items.filter((i) => i.cat === 'recup' && i.level === li && (i.z || 0) < 200).flatMap((i) => { const D = N.itemDims(i), t = i.rot % 180 ? [D.d, D.w] : [D.w, D.d]; return N.levelGeom(p, li).openings.filter((o) => o.o.kind === 'door' && o.wall).map((o) => { const w = o.wall, c = N.openingFrame(o).c, L = G.dist(w.a, w.b) || 1, ux = (w.b[0] - w.a[0]) / L, uy = (w.b[1] - w.a[1]) / L, dx = i.x - c[0], dy = i.y - c[1], h = Math.abs(ux) > 0.5; return Math.abs(dy * ux - dx * uy) - t[h ? 1 : 0] / 2 < w.t / 2 + 12 ? o.o.w / 2 + t[h ? 0 : 1] / 2 - Math.abs(dx * ux + dy * uy) : 0; }); }));
+  /** Vonios ir WC, kuriose projekte nėra unitazo ar praustuvo: vamzdžiai jiems nesuplanuoti – meistras turi tai žinoti prieš betonuojant. */
+  const noFix = (p, li, F) => p.rooms.filter((r) => r.level === li && (r.type === 'bath' || r.type === 'wc')).flatMap((r) => { const has = (t) => F.some((f) => f.room === r.id && f.ft === t), wcAny = p.rooms.some((x) => x.type === 'wc'); return [!has('sink') && 'praustuvo', !has('wc') && (r.type === 'wc' || !wcAny) && 'unitazo'].filter(Boolean).map((w) => `${nrOf(p, r.id)} patalpoje projekte nėra ${w} – jei reikės, išvadus numatyti prieš betonuojant.`); });
+  const shaftD = (d, q) => { const V = d.vent || [], un = V.find((x) => x.t === 'unit') || {}, all_ = V.filter((x) => x.t === 'vshaft' && G.dist([x.x, x.y], [q.x, q.y]) < 40).map((x) => x.level), far_ = all_.filter((li) => li !== un.level), lv_ = far_.length ? far_ : all_; /* šachta neša tik kito aukšto orą */ return [['T', 'sup'], ['Š', 'ext']].map(([n, t]) => { const a = V.filter((x) => x.k === 'ln' && x.t === t && lv_.includes(x.level) && ([x.pts[0], x.pts[x.pts.length - 1]].some((v) => Math.hypot(v[0] - q.x, v[1] - q.y) < 50) || x.pts.some((v, i) => i && G.proj(x.pts[i - 1], v, [q.x, q.y]).d < 40))).map((x) => x.d); return a.length ? n + ' Ø' + Math.max(...a) : ''; }).filter(Boolean).join(' / '); };
   function schVent(p, o) {
     const K = Sch(), d = E.view(p), V = d.vent || [], lvs = indoorLv(p), sv = (d.sum && d.sum.vent) || {}, ends = (li, t) => V.filter((q) => q.k === 'pt' && q.level === li && q.t === t);
     const nm = Math.max(1, ...lvs.map((li) => ends(li, 'sup').length + ends(li, 'ext').length + ends(li, 'shaft').length + 1)), A4 = o && o.a4, CW = Math.max(A4 ? 10 : 11, Math.min(18, (A4 ? o.W - 94 : 270) / nm)), RH = A4 ? Math.max(46, Math.min(64, (o.H - 20) / lvs.length)) : Math.min(64, 190 / lvs.length), X0 = 84, X1 = X0 + nm * CW + 6, yl = levelGrid(K, p, lvs, X1, RH, 4), un = V.find((q) => q.t === 'unit');

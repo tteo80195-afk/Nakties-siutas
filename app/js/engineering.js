@@ -238,7 +238,25 @@
   }
 
   /* ---------- Kelių grafas sienomis ---------- */
-  function buildGraph(g, attach) {
+  /** Kirtimai per koridorius ir holus (nuotekoms grunte po grindimis): nuo sienų mazgų ir prietaisų statmenai iki priešingos sienos, iki 4 m. */
+  function addCross(segs, rooms) {
+    const pts = segs.flatMap((s) => [s.a, s.b, ...s.cuts.map((c) => c.q)]), out = [], seen = new Set(), key = (a, b) => [a, b].map((q) => Math.round(q[0]) + ',' + Math.round(q[1])).sort().join('|');
+    const cut = (q) => segs.forEach((s) => { const pr = G.proj(s.a, s.b, q); if (pr.d < 2 && pr.t > 0 && pr.t < 1) s.cuts.push({ t: pr.t, q }); });
+    rooms.forEach((R) => R.edges.forEach((e) => pts.forEach((q) => {
+      const pr = G.proj(e.a, e.b, q); if (pr.d > 2) return;
+      let h = null;
+      R.edges.forEach((f) => { // priešinga lygiagreti siena
+        const v = [f.a[0] - q[0], f.a[1] - q[1]], d = v[0] * e.n[0] + v[1] * e.n[1]; if (f === e || Math.abs(f.u[0] * e.n[0] + f.u[1] * e.n[1]) > 0.01 || d < 60 || d > 400) return;
+        const x = [q[0] + e.n[0] * d, q[1] + e.n[1] * d]; if (G.proj(f.a, f.b, x).d < 1 && (!h || d < h.d)) h = { d, x };
+      });
+      if (!h || !G.inPoly([q[0] + e.n[0] * h.d / 2, q[1] + e.n[1] * h.d / 2], R.r.pts)) return;
+      const k = key(q, h.x); if (seen.has(k)) return; seen.add(k); out.push([q, h.x]);
+    })));
+    out.forEach(([a, b]) => { cut(a); cut(b); });
+    out.forEach(([a, b]) => segs.push({ a, b, ext: false, cuts: [], add: 50 })); // 50 cm atsarga – palei sieną, jei beveik tiek pat
+  }
+  const crossRooms = (C, li) => (li === C.g0 && !C.levels.some((x) => x < li) ? C.L[li].rooms.filter((R) => R.type === 'corridor' || R.type === 'hall') : null);
+  function buildGraph(g, attach, extW = 2.5, cross = null) { // extW – lauko sienos „kaina“: vandeniui ir ortakiams 2,5, nuotekoms grindyse 1,2
     const segs = g.raw.map((s) => ({ a: s.a, b: s.b, ext: s.ext, cuts: [] }));
     const at = {};
     attach.forEach((A) => {
@@ -250,6 +268,7 @@
       best.s.cuts.push({ t, q });
       at[A.key] = { q, d: best.pr.d, pt: A.pt, ext: best.s.ext };
     });
+    if (cross) addCross(segs, cross);
     const nodes = new Map();
     const node = (q) => {
       const k = Math.round(q[0]) + ',' + Math.round(q[1]);
@@ -263,7 +282,7 @@
         const A = node(list[i].q), B = node(list[i + 1].q);
         if (A === B) continue;
         const len = G.dist(A.q, B.q);
-        const w = len * (s.ext ? 2.5 : 1);
+        const w = len * (s.ext ? extW : 1) + (s.add || 0);
         A.adj.push({ n: B, len, w, ext: s.ext }); B.adj.push({ n: A, len, w, ext: s.ext });
       }
     });
@@ -561,8 +580,9 @@
             const X = [A.pts[0][0] + ua[0] * t, A.pts[0][1] + ua[1] * t];
             const dA = G.dist(X, e);
             const pb = G.proj(B.pts[0], B.pts[1], X);
+            // trumpos atkarpos kitas galas jau gali būti šioje sankryžoje – abu galai į vieną tašką netraukiami (vamzdis dingtų)
             const over = pb.t < 0 ? -pb.t * Lb : pb.t > 1 ? (pb.t - 1) * Lb : 0;
-            if (dA < R && over < R && (!best || dA + over < best.sc)) best = { X, B, sc: dA + over, bi: pb.t < 0 ? 0 : pb.t > 1 ? 1 : -1 };
+            if (dA < R && over < R && G.dist(X, A.pts[1 - ei]) > 2 && (!best || dA + over < best.sc)) best = { X, B, sc: dA + over, bi: pb.t < 0 ? 0 : pb.t > 1 ? 1 : -1 };
           } else if (Math.abs(dot) > 0.99) {
             [0, 1].forEach((bj) => {
               const f = B.pts[bj];
@@ -1386,13 +1406,25 @@
   const insideStrict = (C, li, q) => indoor(C.p, li).some((r) => G.inPoly(q, r.pts));
   /** Vertikalios trasos (stovo, šachtos) vietos bauda visuose aukštuose, per kuriuos ji eina: Infinity – ne patalpoje;
       3000 – prieš langą ar duris; 800 – kambario viduryje (toliau kaip 35 cm nuo sienos); 400 – pačioje sienoje. m – pusė pločio su atsarga, cm. */
+  /** Baldai ir įranga, kurių vietoje stovas ar šachta trukdytų (dušas, vonia, lova, spinta, stalas…). Unitazas, augalas, kilimas ir sieniniai daiktai netrukdo: stovas eina už unitazo rėmo. */
+  function blockers(C, li) {
+    const M = C.blk || (C.blk = {}); if (M[li]) return M[li];
+    return (M[li] = (C.p.items || []).filter((i) => i.level === li && !/^(toilet|bidet|plant|rug|carpet|towel|recup|boiler|tech)/.test(i.cat) && (i.z || 0) < 120).map((i) => {
+      const c = N.ITEMS[i.cat] || {}; if (c.ceiling || c.outdoor || c.flat) return null;
+      const q = N.itemDims(i), a = (-(i.rot || 0) * Math.PI) / 180; return q && q.w >= 30 && q.d >= 20 ? { x: i.x, y: i.y, c: Math.cos(a), s: Math.sin(a), w: q.w / 2, d: q.d / 2 } : null;
+    }).filter(Boolean));
+  }
+  const inBlocker = (C, li, q, m) => blockers(C, li).some((b) => { const dx = q[0] - b.x, dy = q[1] - b.y; return Math.abs(dx * b.c - dy * b.s) < b.w + m && Math.abs(dx * b.s + dy * b.c) < b.d + m; });
   function spotPen(C, span, q, m) {
     let pen = 0;
     for (const li of span) {
       const R = C.L[li] && C.L[li].rooms.find((x) => G.inPoly(q, x.r.pts)); if (!R) return Infinity;
       if (R.ops.some((x) => { const pr = G.proj(x.e.a, x.e.b, q); return pr.d < x.e.t / 2 + 45 && Math.abs(pr.t * x.e.len - x.s) < x.o.w / 2 + m; })) pen += 3000;
+      else if (R.ops.some((x) => { if (x.o.kind !== 'door') return false; const pr = G.proj(x.e.a, x.e.b, q); return pr.d < x.e.t / 2 + 110 && Math.abs(pr.t * x.e.len - x.s) < x.o.w / 2; })) pen += 1500; // praėjimas ir varčios lankas prieš duris
       const wd = Math.min(...R.edges.map((e) => G.proj(e.a, e.b, q).d - e.t / 2));
-      if (wd > 35) pen += 800; else if (wd < 5) pen += 400;
+      if (wd > 35) pen += 2500; // laisvai stovintis patalpos viduryje – beveik kaip prieš langą
+      else if (wd < 5) pen += 400;
+      if (inBlocker(C, li, q, m - 11)) pen += 350; // geriau 3 m ilgesnis vamzdis nei stovas duše ar spintoje
     }
     return pen;
   }
@@ -1400,24 +1432,38 @@
   const alongWalls = (R, off, step = 20) => R.edges.flatMap((e) => { const o = []; for (let v = (e.s0 || 0) + off; v <= (e.s1 || e.len) - off; v += step) o.push(ePt(e, v, off)); return o; });
   /** Nuotekų atšakos ilgis (cm) palei sienas nuo stovo vietos q iki prietaiso f – ta pati trasa, kokia bus nubraižyta. */
   function drainRun(C, li, q, f) {
-    const x = { key: 't', pt: [f.x, f.y] }, gr = buildGraph(C.L[li].g, [{ key: 'root', pt: q }, x]), T = routeTree(gr, 'root', [x]), a = gr.at.t;
+    const x = { key: 't', pt: [f.x, f.y] }, gr = buildGraph(C.L[li].g, [{ key: 'root', pt: q }, x], 1.2, crossRooms(C, li)), T = routeTree(gr, 'root', [x]), a = gr.at.t;
     if (!a) return Infinity;
     const st = x.direct ? [T.src.q, [x.pt[0], T.src.q[1]], x.pt] : stub(C, a, x.pt, 5);
     return T.edges.reduce((s, E) => s + polyLen(lane(C, li, E, E.ext ? 15 : 5, -1)), 0) + polyLen(st) + (T.src ? G.dist(T.src.q, q) : 0);
   }
-  /** Pirma vieta (pagal eilę), iš kurios visų unitazų atšakos ≤ 3,8 m; jei tokios nėra – trumpiausia. */
-  function pickByRun(C, sorted, wcs, base) {
-    let best = null;
-    for (const x of sorted.filter((v) => v.sc < base + 2900).slice(0, 40)) {
-      const run = Math.max(0, ...wcs.map((f) => drainRun(C, f.level, x.q, f)));
-      if (run <= 380) return x.q;
-      if (!best || run < best.run) best = { q: x.q, run };
-    }
-    return best ? best.q : sorted.length ? sorted[0].q : null;
+  /** Visų stovo prietaisų nuotekų vamzdžių ilgis (cm), jei stovas būtų vietoje q. */
+  function drainAll(C, q, fx) {
+    let sum = 0;
+    [...new Set(fx.map((f) => f.level))].forEach((li) => {
+      const x = fx.filter((f) => f.level === li).map((f, i) => ({ key: 'd' + i, pt: [f.x, f.y], wc: f.ft === 'wc' })), T = drainTree(buildGraph(C.L[li].g, [{ key: 'root', pt: q }, ...x], 1.2, crossRooms(C, li)), 'root', x);
+      sum += T.edges.reduce((s, E) => s + E.len, 0);
+    });
+    return sum;
   }
+  /** Vieta, iš kurios visų unitazų atšakos ≤ 3,8 m, o vamzdžių ir kliūčių (langai, baldai) suma mažiausia; jei tokios nėra – mažiausia kliūčių ir viršyto ilgio suma. */
+  function pickByRun(C, sorted, wcs, base, fx) {
+    let best = null, good = null;
+    const near = (q) => wcs.every((f) => Math.abs(q[0] - f.x) + Math.abs(q[1] - f.y) <= 420); // toliau tiesiai – trasa tikrai per ilga
+    for (const x of sorted.filter((v) => v.sc < base + 4500 && v.sc < 1e9 && (!wcs.length || near(v.q)))) {
+      if (good && x.pen >= good.c) continue;
+      const run = Math.max(0, ...wcs.map((f) => drainRun(C, f.level, x.q, f)));
+      if (run <= 380) { const c = x.pen + drainAll(C, x.q, fx); if (!good || c < good.c) good = { q: x.q, c }; }
+      const w = x.pen + 6 * Math.max(0, run - 380); if (!best || w < best.w) best = { q: x.q, w }; // per ilga atšaka rodoma patikroje; stovas prieš langą – blogiau
+    }
+    return good ? good.q : best ? best.q : sorted.length ? sorted[0].q : null;
+  }
+  /** Nuotekų stovas gyvenamajame ar miegamajame – triukšmas ir apmūrijimas; geriau pagalbinėje patalpoje. */
+  const quietPen = (C, span, q) => span.reduce((a, li) => { const R = C.L[li] && C.L[li].rooms.find((x) => G.inPoly(q, x.r.pts)); return a + (R && !R.T.wet && !['kitchen', 'hall', 'corridor', 'wardrobe', 'storage', 'tech', 'laundry', 'garage', 'stairs'].includes(R.type) ? 150 : 0); }, 0);
   function stackSpot(C, from, lvls, near, fx) {
     const cand = [], wall = new Set();
-    lvls.forEach((li) => C.L[li].rooms.filter((R) => R.T.wet || R.type === 'kitchen').forEach((R) => { corners(R).forEach((v) => cand.push(v)); alongWalls(R, 12).forEach((v) => { wall.add(v); cand.push(v); }); }));
+    lvls.forEach((li) => C.L[li].rooms.filter((R) => R.T.wet || R.type === 'kitchen').forEach((R) => { corners(R).forEach((v) => cand.push(v)); alongWalls(R, 12, 10).forEach((v) => { wall.add(v); cand.push(v); });
+      R.edges.filter((e) => !e.ext).forEach((e) => { for (let v = 0; v <= e.len; v += 10) { const q = ePt(e, v, -e.t - 12); wall.add(q); cand.push(q); } }); })); // ir kitoje drėgnos patalpos sienos pusėje
     if (!cand.length) return null;
     const inside = (li, q) => insideStrict(C, li, q);
     const span = [];
@@ -1429,13 +1475,13 @@
       const fxd = fx.length ? fx.reduce((s, f) => s + G.dist(q, [f.x, f.y]), 0) / fx.length : 0;
       // unitazai toliau kaip 4 m nuo stovo reikalautų antro stovo – baudžiame
       const far = fx.filter((f) => f.ft === 'wc' && Math.abs(q[0] - f.x) + Math.abs(q[1] - f.y) > 400).length;
-      const sc = G.dist(q, near) + 0.6 * fxd + 1500 * far + spotPen(C, span, q, 14) + (wall.has(q) ? 80 : 0); // kampas geriau nei sienos vidurys
-      all.push({ q, sc });
+      const pen = spotPen(C, span, q, 14) + quietPen(C, span, q) + (wall.has(q) ? 150 : 0), sc = G.dist(q, near) + 0.6 * fxd + 1500 * far + pen; // kampas geriau nei sienos vidurys
+      all.push({ q, sc, pen: pen + 0.3 * G.dist(q, near) + 1500 * far });
     });
     if (!all.length) return cand[0];
     all.sort((x, y) => x.sc - y.sc);
     const top = all[0], wcs = fx.filter((f) => f.ft === 'wc' && Math.abs(top.q[0] - f.x) + Math.abs(top.q[1] - f.y) <= 400); // tolimesniems bus atskiras stovas
-    return pickByRun(C, all, wcs, top.sc);
+    return pickByRun(C, all, wcs, top.sc, fx.filter((f) => f.ft !== 'tap' && (!wcs.length || wcs.some((w) => Math.abs(w.x - f.x) + Math.abs(w.y - f.y) <= 700))));
   }
 
   function genPlumb(C, src) {
@@ -1476,7 +1522,7 @@
     const g0 = C.g0;
     // vandens stovas – greta nuotekų stovo (15 cm), ne tame pačiame taške
     const beside = (q, lv) => { if (!q) return q; const span = C.levels.filter((li) => li >= Math.min(src.li, ...lv) && li <= Math.max(src.li, ...lv)); return [[15, 0], [-15, 0], [0, 15], [0, -15]].map((v) => add2(q, v)).map((v) => ({ v, d: spotPen(C, span, v, 8) + G.dist(v, src.man) / 1000 })).sort((a, b) => a.d - b.d).filter((x) => x.d < Infinity).map((x) => x.v)[0] || q; };
-    const upW = beside(up, upL), dnW = beside(dn, dnL);
+    const upW = beside(up, upL), dnW = beside(dn && src.li > g0 ? src.man : dn, dnL); // kolektorius antrame aukšte – vanduo žemyn leidžiasi šalia jo, kur kyla ir įvadas
     const groundFx = fx.filter((f) => f.level === g0 && f.ft !== 'tap');
     const wcG = groundFx.find((f) => f.ft === 'wc');
     // pagrindinis nuotekų stovas
@@ -1495,9 +1541,9 @@
       if (!R) return;
       const span = C.levels.filter((li) => li >= g0 && li <= f.level);
       const wl = new Set(), sc = (q) => G.dist(q, [f.x, f.y]) + spotPen(C, span, q, 14) + (wl.has(q) ? 80 : 0);
-      const cand = corners(R).concat(alongWalls(R, 12).map((q) => { wl.add(q); return q; })).filter((q) => span.every((li) => insideStrict(C, li, q))).map((q) => ({ q, sc: sc(q) })).sort((a, b) => a.sc - b.sc);
+      const cand = corners(R).concat(alongWalls(R, 12).map((q) => { wl.add(q); return q; })).filter((q) => span.every((li) => insideStrict(C, li, q))).map((q) => ({ q, sc: sc(q), pen: spotPen(C, span, q, 14) + quietPen(C, span, q) + (wl.has(q) ? 150 : 0) })).sort((a, b) => a.sc - b.sc);
       if (!cand.length) { notes.push(`${R.r.name || R.T.name}: unitazas toli nuo stovo, o antram stovui po juo nėra vietos – reikia sprendimo (perkelti unitazą ar stovą).`); return; }
-      extra.push({ q: pickByRun(C, cand, [f], cand[0].sc), top: f.level, lab: 'S' + (extra.length + 2), room: R.r.name || R.T.name });
+      extra.push({ q: pickByRun(C, cand, [f], cand[0].sc, fx.filter((x) => x.ft !== 'tap' && x.level <= f.level && x.level >= g0 && roots.every((q) => G.dist(q, [x.x, x.y]) > G.dist([f.x, f.y], [x.x, x.y])))), top: f.level, lab: 'S' + (extra.length + 2), room: R.r.name || R.T.name });
     });
     const rootsAt = (li) => [{ q: li === g0 ? main : mainUp, lab: null }].concat(li >= g0 ? extra.filter((x) => x.top >= li) : []); // papildomas stovas turi savo išvadą, todėl jam tinka ir pirmo aukšto prietaisai
 
@@ -1554,7 +1600,7 @@
       RT0.forEach((rt, ri) => {
         const dt = grpD[ri]; dt.forEach((x) => { x.f.st = [r1(rt.q[0]), r1(rt.q[1])]; }); // prie kurio stovo prijungtas – schemai
         if (dt.length) {
-          const gd = buildGraph(L[li].g, [{ key: 'root', pt: rt.q }, ...dt]);
+          const gd = buildGraph(L[li].g, [{ key: 'root', pt: rt.q }, ...dt], 1.2, crossRooms(C, li));
           const TD = drainTree(gd, 'root', dt);
           TD.edges.forEach((E) => raw.push({ t: 'sewer', d: E.tg.some((x) => x.wc) ? 110 : 50, level: li, pts: lane(C, li, E, E.ext ? 15 : 5, -1) }));
           dt.forEach((x) => {
@@ -1595,10 +1641,12 @@
     const inGap = (q) => Math.min(1e9, ...outQ.map((o) => G.dist([o.x, o.y], q)));
     if (inQ && inGap([inQ.x, inQ.y]) < 100) {
       const c = [];
-      for (let v = 40; v <= inl.e.len - 40; v += 10) { const q = ePt(inl.e, v, -inl.e.t - 12); if (inGap(q) >= 100) c.push([Math.abs(v - inl.s), v, q]); }
+      for (let v = 40; v <= inl.e.len - 40; v += 10) { const q = ePt(inl.e, v, -inl.e.t - 12); if (inGap(q) >= 100) c.push([Math.abs(v - inl.s), v, q, inl.e]); }
+      // siena per trumpa 1 m tarpui – artimiausia kita lauko siena (vamzdis Ø32 eina gruntu po grindimis)
+      if (!c.length) L[inQ.level].rooms.forEach((R) => R.edges.filter((e) => e.ext && e !== inl.e).forEach((e) => { for (let v = 40; v <= e.len - 40; v += 10) { const q = ePt(e, v, -e.t - 12); if (inGap(q) >= 100) c.push([G.dist(ePt(e, v, 0), src.man), v, q, e]); } }));
       c.sort((a, b) => a[0] - b[0]);
       const w = c[0], l = w && raw.find((x) => x.t === 'cold' && x.d === 32 && x.level === inQ.level && x.pts.length === 3 && G.dist(x.pts[2], [inQ.x, inQ.y]) < 1);
-      if (l) { const e = inl.e; l.pts[1] = [r1(e.a[0] + e.u[0] * w[1]), r1(e.a[1] + e.u[1] * w[1])]; l.pts[2] = [r1(w[2][0]), r1(w[2][1])]; inQ.x = l.pts[2][0]; inQ.y = l.pts[2][1]; }
+      if (l) { const e = w[3]; inQ.ang = (eAng(e) + 180) % 360; l.pts[1] = [r1(e.a[0] + e.u[0] * w[1]), r1(e.a[1] + e.u[1] * w[1])]; l.pts[2] = [r1(w[2][0]), r1(w[2][1])]; inQ.x = l.pts[2][0]; inQ.y = l.pts[2][1]; }
     }
     let lines = mergeLines(raw);
     // ilgos Ø50 atšakos: po SEW50_MAX vamzdis tęsiamas Ø110 (nevėdinamos atšakos riba)
@@ -2015,11 +2063,12 @@
         L[AL].rooms.forEach((R) => R.edges.filter((e) => !e.ext).forEach((e) => { for (let s2 = 25; s2 <= e.len - 25; s2 += 20) { const q = ePt(e, s2, 15); if (!span.every((li) => inside(li, q)) || !farPipe(q, 45) || !farLine(q, 35) || atticVoid(p, AI, q) < ATT_NEED + 10) continue; const d = G.dist(q, unit.pt) + 1000; if (!best || d < best.d) best = { q, d }; } }));
       }
       // laisvo tinkamo kampo nėra (langas, durys, vamzdžiai) – vieta palei bet kurios patalpos sieną; be šachtos aukštas liktų be ortakių
-      if (!best || best.d >= 3000) [[35, 45], [18, 30], [0, 0]].some(([fl, fp], k) => {
+      const busy = () => !!best && span.some((li) => inBlocker(C, li, best.q, 10)); // lova, stalas, spinta
+      if (!best || best.d >= 3000 || busy()) [[35, 45], [18, 30], [0, 0]].some(([fl, fp], k) => {
         lv.concat([unit.li]).forEach((li) => L[li].rooms.filter((R) => R.type !== 'garage').forEach((R) => { const sv = ['storage', 'wardrobe', 'tech', 'wc', 'bath', 'laundry', 'corridor', 'hall'].includes(R.type); corners(R, 15).concat(alongWalls(R, 15)).forEach((q) => {
           if (!span.every((x) => inside(x, q)) || !farPipe(q, fp) || !farLine(q, fl)) return;
           const d = G.dist(q, unit.pt) + spotPen(C, span, q, 21) + (sv ? 100 : 400) + k * 200 + (span.includes(AL) && atticVoid(p, AI, q) < ATT_NEED + 10 ? 5000 : 0); if (!best || d < best.d) best = { q, d }; }); }));
-        return best && best.d < 3000;
+        return best && best.d < 3000; // kitų baldų vieta – ne priežastis eiti arčiau vamzdžių
       });
       if (!best) notes.push('Ortakių šachtai tarp aukštų vietos nerasta – kitas aukštas liko be ortakių, reikia sprendimo.');
       return best ? best.q : null;
