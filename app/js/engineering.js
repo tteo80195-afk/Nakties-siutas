@@ -1039,7 +1039,7 @@
         });
       });
     });
-    /* dūmų detektoriai: kiekviename aukšte ir koridoriuose prie miegamųjų; CO – prie kuro katilo ar židinio */
+    /* dūmų detektoriai: kiekviename miegamajame ir koridoriuje prieš miegamuosius (PAGD 1-66 52 p.; e1228 – miegamųjų anksčiau trūko), kituose aukštuose – bent vienas; CO – prie kuro katilo ar židinio */
     const keepU = (ctx.keep && ctx.keep.user) || [];
     const hasDet = new Set(p.items.filter((it) => it.cat === 'smoke').map((it) => { const r = roomAt(p, it.level, [it.x, it.y]); return r ? r.id : ''; }).concat(keepU.filter((q) => q.t === 'smoke' || q.t === 'smokeco').map((q) => q.room)));
     const ceilSpot = (R) => {
@@ -1056,7 +1056,7 @@
       if (fuel === 'gas' || fuel === 'pellet') { const T = rooms.find((R) => R.r.id === (ctx.src && ctx.src.room)) || rooms.find((R) => R.type === 'tech'); if (T && T.li === li) det(T, 'smokeco'); }
       rooms.filter((R) => R.its.some((i) => (N.ITEMS[i.cat] || {}).sym === 'fireplace' && i.cat !== 'fireplace-bio')).forEach((R) => det(R, 'smokeco'));
       const circ = rooms.filter((R) => R.type === 'corridor' || R.type === 'hall').sort((a, b) => b.area - a.area);
-      if (rooms.some((R) => R.type === 'bedroom' || R.type === 'kids')) circ.forEach((R) => det(R, 'smoke'));
+      if (rooms.some((R) => R.type === 'bedroom' || R.type === 'kids')) { rooms.filter((R) => R.type === 'bedroom' || R.type === 'kids').forEach((R) => det(R, 'smoke')); circ.forEach((R) => det(R, 'smoke')); }
       if (!rooms.some((R) => hasDet.has(R.r.id))) {
         const R = circ[0] || rooms.find((x) => x.type === 'living') || rooms.slice().sort((a, b) => b.area - a.area)[0];
         if (R) det(R, 'smoke');
@@ -1200,6 +1200,16 @@
     for (let i = 1; i < ch.length; i++) total += seg(ch[i - 1], ch[i]);
     return Math.round((total * 1.15) / 100);
   }
+  /** Grandinės trasa planui ir schemoms: [{a, b, pts, len}] – ta pati taškų eilė ir tas pats kelias (lubomis, stačiu kampu) kaip kabelio ilgiui (cLen) ir 3D. */
+  Eng.circuitRoute = (p, d, c) => {
+    const byId = new Map((d.elec || []).map((q) => [q.id, q])), panel = (d.elec || []).find((q) => q.t === 'panel');
+    const lz = (li) => (N.getLevel(p, li) ? N.levelZ(p, li) : 0), ceilAbs = (li) => lz(li) + lvl(p, li).height;
+    const zAbs = (q) => lz(q.level) + (CEILT.has(q.t) ? lvl(p, q.level).height : q.z != null ? q.z : q.t === 'light-out' || q.t === 'lwall' ? 200 : 30);
+    const seg = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(zAbs(a) - ceilAbs(a.level)) + Math.abs(zAbs(b) - ceilAbs(b.level)) + Math.abs(ceilAbs(a.level) - ceilAbs(b.level));
+    const ch = cableChain(c, byId, panel, seg) || [], out = [];
+    for (let i = 1; i < ch.length; i++) out.push({ a: ch[i - 1], b: ch[i], pts: [[ch[i - 1].x, ch[i - 1].y], [ch[i].x, ch[i - 1].y], [ch[i].x, ch[i].y]], len: seg(ch[i - 1], ch[i]) });
+    return out;
+  };
   /** Kabelio taškų eilė: nuo skydo kaskart prie artimiausio dar nepajungto taško (ta pati eilė – ilgiui ir 3D trasai). */
   function cableChain(c, byId, panel, seg) {
     let cur = panel || byId.get(c.pts[0]);
@@ -1518,7 +1528,7 @@
     let riserV = 0;
     if (up) riserV += (L[Math.max(...upL)].z - L[src.li].z + 60) * (fx.some((f) => f.level > src.li && f.hot) ? 2 : 1);
     if (dn) riserV += (L[src.li].z - L[Math.min(...dnL)].z + 60) * (fx.some((f) => f.level < src.li && f.hot) ? 2 : 1);
-    notes.push('Nuotekų vamzdžių nuolydis: Ø50 – ne mažiau 2 %, Ø110 – 1–2 %. Stovas Ø110 vėdinamas per stogą.');
+    notes.push('Nuotekų vamzdžių nuolydis: Ø50 – ne mažiau 2 %, Ø110 – perdangoje 1 %, grunte (po grindimis) 2 % (STR 2.07.01:2003 281 p.). Stovas Ø110 vėdinamas per stogą.');
     if (dnL.length) notes.push('Rūsio nuotekoms numatyta perpumpavimo stotelė (NS), nes jos yra žemiau lauko tinklų.');
     if (fx.some((f) => f.ft === 'wc' && f.level > g0) && !up) notes.push('Viršutinio aukšto unitazui reikalingas atskiras stovas.');
     const sum = {
@@ -2044,6 +2054,7 @@
     const ex = p.exterior || {};
     const fnd = ex.foundation || 'PAM-01';
     const uWall = E ? E.uWall : 0.125, uRoof = E ? E.uRoof : 0.12, uRoofLow = E ? E.uRoofLow || E.uRoof : 0.12, uFloorEq = E ? E.uFloor * (E.fF || 0.6) : 0.09;
+    const uBaseEq = E && E.uBase ? E.uBase * E.fBase : 0.12 * 0.6, uBaseFloorEq = E && E.uBaseFloor ? E.uBaseFloor * E.fBaseFloor : 0.12 * 0.4; // rūsys: tie patys U ir temperatūros pataisos kaip energinėje klasėje
     const dtb = T.bridge != null ? T.bridge : 0.02;
     const eta = U.recup ? (T.eta != null ? T.eta : 0.8) : 0;
     const nInf = T.nInf ? T.nInf(!!U.recup) : U.recup ? 0.03 : 0.15;
@@ -2076,7 +2087,7 @@
         const parts = { wall: 0, win: 0, door: 0, roof: 0, floor: 0, tb: 0, adj: 0 };
         const area = { wall: 0, win: 0, door: 0, roof: 0, floor: 0 };
         let extLen = 0;
-        const uW = below ? 0.12 : uWall;
+        const uW = below ? uBaseEq : uWall;
         // išorinės sienos ir angos
         R.edges.filter((e) => e.ext).forEach((e) => { extLen += e.len / 100; area.wall += (e.len / 100) * h * kAtt; });
         R.ops.forEach(({ x, o, e }) => {
@@ -2091,7 +2102,7 @@
         // grindys
         if (li === low) {
           area.floor = G.absArea(R.r.pts) / 1e4; // ašimis, kaip energiniame naudingume
-          parts.floor = area.floor * (below ? 0.25 * 0.4 : uFloorEq) * dT;
+          parts.floor = area.floor * (below ? uBaseFloorEq : uFloorEq) * dT;
           const psi = below ? (T.psiFound && T.psiFound.basement) || 0.08 : (T.psiFound && T.psiFound[fnd]) || 0.1;
           parts.tb += extLen * psi * dT;
         } else {
@@ -2139,7 +2150,7 @@
     });
     const hr = out.filter((r) => r.heated); // nešildomos (techninė, sandėliukas) – tik per pertvaras iš šildomų
     const total = hr.reduce((s, r) => s + r.Phi, 0);
-    return { te, rooms: out, PhiT: hr.reduce((s, r) => s + r.PhiT, 0), PhiV: hr.reduce((s, r) => s + r.PhiV, 0), total, kW: total / 1000, eta, nInf, u: { wall: uWall, roof: uRoof, roofLow: uRoofLow, floor: uFloorEq, bridge: dtb } };
+    return { te, rooms: out, PhiT: hr.reduce((s, r) => s + r.PhiT, 0), PhiV: hr.reduce((s, r) => s + r.PhiV, 0), total, kW: total / 1000, eta, nInf, u: { wall: uWall, roof: uRoof, roofLow: uRoofLow, floor: E ? E.uFloor : uFloorEq / 0.6, fF: E ? E.fF : 0.6, base: E ? E.uBase : null, baseFloor: E ? E.uBaseFloor : null, bridge: dtb } };
   }
   /** Grindinio šildymo parinkimas: tiekimo temperatūra, žingsnis kiekvienai patalpai, trūkumas. */
   function sizeUFH(HL, Lrooms) {
@@ -3400,9 +3411,12 @@
      Eng.clashes – susikirtimų patikra (BIM principu): vamzdis × ortakis, ortakis × ortakis, ortakis / stovas × gegnė,
      stogo šlaitas ir medinės sijos, nuotekų nuolydis ir atšakų ilgis, ortakis per laikančią sieną.
      Koordinatės – cm: [x, y plane, z aukštis nuo 1 aukšto grindų]. 3D vaizdas (parts3d/h-mep.js) tik piešia šiuos duomenis. */
+  /** Nuotekų vamzdžio nuolydis (dalimis): dd – skersmuo, ground – guli grunte (žemiausias aukštas). Tas pats 3D trasai, planams ir schemoms. */
+  Eng.sewerSlope = (dd, ground) => { const M = Eng.MEP3D, v = M.slope[dd >= 110 ? 110 : 50]; return ground ? Math.max(v, M.slopeGround) : v; };
   Eng.MEP3D = {
     src: 'Aukščiai – tipiniai individualaus namo sprendimai (prielaida – tikslinama su projektuotoju). Nuotekų nuolydžiai: Ø50 ≥ 2 %, Ø110 1–2 % (imta 1 %; Ø50 atšakos – iki 3,5 m, toliau Ø110). Nevėdinamos atšakos ilgis ≤ 4 m – LST EN 12056-2, 5 lentelė (I sistema; prielaida – tikslinama pagal standarto tekstą). Kiaurymė medinėje sijoje ≤ 0,25·h – supaprastinta taisyklė (prielaida – tikslinama pagal LST EN 1995-1-1 ir sijų gamintoją).',
     slope: { 50: 0.02, 110: 0.01 },
+    slopeGround: 0.02, // grunte ir po žemiausio aukšto grindimis – ne mažiau 0,02 (STR 2.07.01:2003 281 p.; e1228 – anksčiau ir čia buvo 1 %)
     branchMax: 400,
     voidMax: 25,
     clear: 1,
@@ -3752,7 +3766,7 @@
       const outs = (d.plumb || []).filter((q) => q.level === li && q.t === 'sewer-out');
       const stacks = (d.plumb || []).filter((q) => q.level === li && q.t === 'stack');
       const rootPts = (outs.length ? outs : stacks).map((q) => [q.x, q.y]);
-      const { parts, nodes, rise, pre, dist } = sewNet(raw, rootPts, (dd) => MZ.slope[dd >= 110 ? 110 : 50]);
+      const { parts, nodes, rise, pre, dist } = sewNet(raw, rootPts, (dd) => Eng.sewerSlope(dd, L.ground));
       const rMax = Math.max(...rise), dMax = Math.max(...parts.map((s) => s.dd)) / 10;
       const zc = (i, dd) => L.sewTop - dd / 20 - (rMax - rise[i]);
       parts.forEach((s) => S('sewer', [s.a[0], s.a[1], zc(s.i, s.dd)], [s.b[0], s.b[1], zc(s.j, s.dd)], s.dd / 20, { id: s.id, li }));
@@ -4295,7 +4309,7 @@
       h += '</table>';
     }
     LS.warn.forEach((w) => { h += `<div class="warn" style="margin-top:6px">${esc(w.msg)}</div>`; });
-    h += `<p class="mu" style="font-size:12px">Perdavimas: sienos U ${N.fmtN(LS.u.wall, 3)}, stogas ${N.fmtN(LS.u.roof, 3)}, grindys ${N.fmtN(LS.u.floor, 3)} W/(m²·K) (kaip energiniame naudingume), langai pagal rėmą, šiluminiai tilteliai +${N.fmtN(LS.u.bridge, 2)} W/(m²·K). Vėdinimas ${LS.eta ? `su rekuperacija ${Math.round(LS.eta * 100)} %` : 'natūralus 0,5 1/h'}, infiltracija ${N.fmtN(LS.nInf, 2)} 1/h. Vidaus 20 °C, vonioje 24 °C. ${isHP ? 'Šilumos siurblio' : 'Šaltinio'} galia – nuostoliai ir karštas vanduo (${src.persons} žm. × ${N.fmtN(HD.dhwPer, 2)} kW) su 10 % atsarga.</p></details>`;
+    h += `<p class="mu" style="font-size:12px">Perdavimas: sienos U ${N.fmtN(LS.u.wall, 3)}, stogas ${N.fmtN(LS.u.roof, 3)}, grindys ant grunto ${N.fmtN(LS.u.floor, 3)} W/(m²·K) (iš projekto sluoksnių, kaip energiniame naudingume; grindims – temperatūros pataisa ${N.fmtN(LS.u.fF, 2)}), langai pagal rėmą, šiluminiai tilteliai +${N.fmtN(LS.u.bridge, 2)} W/(m²·K). Vėdinimas ${LS.eta ? `su rekuperacija ${Math.round(LS.eta * 100)} %` : 'natūralus 0,5 1/h'}, infiltracija ${N.fmtN(LS.nInf, 2)} 1/h. Vidaus 20 °C, vonioje 24 °C. ${isHP ? 'Šilumos siurblio' : 'Šaltinio'} galia – nuostoliai ir karštas vanduo (${src.persons} žm. × ${N.fmtN(HD.dhwPer, 2)} kW) su 10 % atsarga.</p></details>`;
     return h;
   }
   /** Apšvietimo patikra (dabartinis aukštas): norma, apskaičiuota apšvieta, šviestuvai ir atstumas iki artimiausio. */
@@ -4558,6 +4572,7 @@
     levels.forEach((li) => {
       const has = E.some((q) => q.level === li && (q.t === 'smoke' || q.t === 'smokeco')) || p.items.some((it) => it.level === li && it.cat === 'smoke');
       if (!has) out.push({ lvl: 'warn', msg: `${N.levelName(li)}: nėra dūmų detektoriaus (privalomas kiekviename aukšte).` });
+      indoor(p, li).filter((r) => r.type === 'bedroom' || r.type === 'kids').forEach((r) => { if (!E.some((q) => q.room === r.id && (q.t === 'smoke' || q.t === 'smokeco')) && !p.items.some((it) => it.cat === 'smoke' && it.level === li && G.inPoly([it.x, it.y], r.pts))) out.push({ lvl: 'warn', msg: `${rn(r)}: nėra dūmų detektoriaus (reikia kiekviename miegamajame).` }); });
     });
     // kambariai su šviestuvais, bet be jungiklio
     levels.forEach((li) => indoor(p, li).forEach((r) => {
@@ -4941,7 +4956,10 @@
       });
       return y;
     };
-    for (const li of levels) {
+    // statybininko versijoje (e1228) – vektoriniai tikslaus mastelio lapai su trasomis, ženklais, žiniaraščiais ir schemomis (statyb-inzinerija.js); paprastoje – schemos kaip iki šiol
+    const MS = N.Statyb && N.Statyb.sheetPages && N.Statyb.mepSheets(p).length ? N.Statyb.sheetPages(doc, p, lt0, { a4: true }) : null;
+    Eng.pdfPages.sheets = MS;
+    if (!MS || !MS.length) for (const li of levels) {
       for (const sh of sheets) {
         if (sh.layers.vent && !sh.layers.heat) continue;
         doc.addPage();
@@ -5027,7 +5045,7 @@
       doc.text(lt(`Šilumos šaltinis: ${src.size} kW${LSp.flow ? ` · grindinio šildymo tiekimas ${LSp.flow}/${LSp.flow - HD.dT} °C` : ''}`), W - 14, y, { align: 'right' });
       y += 6;
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(93, 101, 115);
-      [`U, W/(m²·K): sienos ${N.fmtN(LSp.u.wall, 3)}, stogas ${N.fmtN(LSp.u.roof, 3)}, grindys ant grunto ${N.fmtN(LSp.u.floor, 3)} (su grunto pataisa), langai pagal rėmą; šiluminiai tilteliai +${N.fmtN(LSp.u.bridge, 2)} W/(m²·K) ir pamatų mazgas; pertvaros į vėsesnes patalpas U ${N.fmtN(HD.uInt, 1)}, į garažą ${N.fmtN(HD.uGarage, 1)}.`,
+      [`U, W/(m²·K): sienos ${N.fmtN(LSp.u.wall, 3)}, stogas ${N.fmtN(LSp.u.roof, 3)}, grindys ant grunto ${N.fmtN(LSp.u.floor, 3)} (su grunto įtaka; temperatūros pataisa ${N.fmtN(LSp.u.fF, 2)}), langai pagal rėmą; šiluminiai tilteliai +${N.fmtN(LSp.u.bridge, 2)} W/(m²·K) ir pamatų mazgas; pertvaros į vėsesnes patalpas U ${N.fmtN(HD.uInt, 1)}, į garažą ${N.fmtN(HD.uGarage, 1)}.`,
         `Vėdinimas: ${LSp.eta ? `tiekiamas oras po rekuperatoriaus (${Math.round(LSp.eta * 100)} %), šalinimo patalpose – perteka iš kitų patalpų (20 °C)` : 'natūralus, 0,5 1/h'}; infiltracija ${N.fmtN(LSp.nInf, 2)} 1/h. Šaltinio galia = (nuostoliai + karštas vanduo ${src.persons} žm. × ${N.fmtN(HD.dhwPer, 2)} kW) × 1,1.`,
         `Projektinė lauko temperatūra – ${HD.teSrc}. Grindinio šildymo galia pagal EN 1264 charakteristiką (paviršius ≤ 29 °C, vonioje ≤ 33 °C, ≤ ${HD.qMax} W/m²).`,
       ].concat(LSp.warn.map((w) => '! ' + w.msg)).forEach((t) => doc.splitTextToSize(lt(t), W - 28).forEach((ln) => { if (y < 204) { doc.text(ln, 14, y); y += 3.5; } }));
@@ -5143,7 +5161,7 @@
           [(CR.list.length ? `Iš viso ${CR.list.length} ${pl(CR.list.length, 'kolizija', 'kolizijos', 'kolizijų')}: ` + Object.entries(cnt).filter(([, n]) => n).map(([k, n]) => `${KIND[k].toLowerCase()} ${n}`).join(', ') + '.' : 'Kolizijų nerasta.')
             + ` Trasų derinimas: ${RT.dips || 0} ${pl(RT.dips || 0, 'apvadas', 'apvadai', 'apvadų')} po kliūtimis, ${RT.jogs || 0} ${pl(RT.jogs || 0, 'apėjimas', 'apėjimai', 'apėjimų')} aplink stovus, ${pens.length} ${pl(pens.length, 'anga', 'angos', 'angų')} laikančiose sienose${trims.length ? `, ${trims.length} ${pl(trims.length, 'anga', 'angos', 'angų')} su pakaitais medinėje perdangoje` : ''}${RT.deep ? `; ${RT.deep} ${pl(RT.deep, 'trasoje', 'trasose', 'trasų')} apvadas žemiau ${MZ.voidMax} cm lubų tarpo, ten reikės nuleistų lubų ruožo` : ''}.`],
           [`Aukščiai: ortakiai – po lubomis (viršus lubų lygyje), viršutinio aukšto nuotekos – pakabinamose lubose po perdanga (iki ${MZ.voidMax} cm; medinėje perdangoje – po sijomis, ne per jas), pirmo aukšto nuotekos – po grindų plokšte, vandentiekis – grindų šiltinimo sluoksnyje, grindinis šildymas – išlyginamajame sluoksnyje, kabeliai – lubose.`,
-            `Nuolydžiai: Ø50 – ${MZ.slope[50] * 100} %, Ø110 – ${N.fmtN(MZ.slope[110] * 100, 1)} %. Nevėdinama Ø50 atšaka – ne ilgesnė kaip ${MZ.branchMax / 100} m. Laikančios sienos – išorinės, ne plonesnės kaip ${MZ.bearingT} cm ir vidinės, ant kurių remiasi viršutinio aukšto išorinė siena. Medinės sijos ${MZ.joist.b * 10}×${MZ.joist.h * 10} kas ${MZ.joist.step} cm (numanomas išdėstymas).`,
+            `Nuolydžiai: Ø50 – ${MZ.slope[50] * 100} %, Ø110 – ${N.fmtN(MZ.slope[110] * 100, 1)} % (grunte – ${N.fmtN(MZ.slopeGround * 100, 1)} %, STR 2.07.01:2003 281 p.). Nevėdinama Ø50 atšaka – ne ilgesnė kaip ${MZ.branchMax / 100} m. Laikančios sienos – išorinės, ne plonesnės kaip ${MZ.bearingT} cm ir vidinės, ant kurių remiasi viršutinio aukšto išorinė siena. Medinės sijos ${MZ.joist.b * 10}×${MZ.joist.h * 10} kas ${MZ.joist.step} cm (numanomas išdėstymas).`,
             MZ.src]);
       }
     }

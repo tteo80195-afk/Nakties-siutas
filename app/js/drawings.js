@@ -2772,6 +2772,8 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
         if (e.col) style += `stroke:${e.col};`;
         if (e.op != null) style += `fill-opacity:${e.op};`;
         if (e.dash === true) style += `stroke-dasharray:${r2(S * 0.15)} ${r2(S * 0.1)};`;
+        if (Array.isArray(e.dash)) style += `stroke-dasharray:${e.dash.map((v) => r2((v * S) / 10)).join(' ')};`; // mm popieriuje (STATYB inžinerijos lapai)
+        if (e.w) style += `stroke-width:${r2((e.w * S) / 10)};stroke-linecap:round;stroke-linejoin:round;`; // linijos storis, mm popieriuje
         if (e.holes) {
           const ring = (P) => 'M' + P.map((q) => r2(q[0]) + ' ' + r2(-q[1])).join('L') + 'Z';
           const d = ring(e.pts) + e.holes.map(ring).join('');
@@ -2980,7 +2982,7 @@ ${t(x + 10, y + 6.6, 'Namo konfigūratorius · ' + (p.name || 'Mano namas'), 3.4
 ${t(x + 4, y + 17, title, 4.4, true)}
 ${t(x + 4, y + 23, DR.kinds[kind] && DR.kinds[kind].sub ? DR.kinds[kind].sub : kind === 'plan' ? 'Matmenys milimetrais, plotai m²' : 'Matmenys milimetrais, aukščiai metrais nuo ±0,000', 2.3, false, '#5d6573')}
 ${t(x + 4, y + 31, 'Projektas', 2, false, '#5d6573')}${t(x + 4, y + 36.5, (p.name || 'Mano namas').slice(0, 44), 2.9, true)}
-${t(x + 118, y + 31, 'Mastelis', 2, false, '#5d6573')}${t(x + 118, y + 36.5, '1:' + S, 3.2, true)}
+${t(x + 118, y + 31, 'Mastelis', 2, false, '#5d6573')}${t(x + 118, y + 36.5, DR.kinds[kind] && DR.kinds[kind].noScale ? 'be mastelio' : '1:' + S, DR.kinds[kind] && DR.kinds[kind].noScale ? 2.9 : 3.2, true)}
 ${t(x + 143, y + 31, 'Lapas', 2, false, '#5d6573')}${t(x + 143, y + 36.5, num, 3.2, true)}
 ${t(x + w - 2, y + 6.6, date, 2.4, false, '#5d6573').replace('<text ', '<text text-anchor="end" ')}
 </g>`;

@@ -19,9 +19,11 @@ async function run() {
   const Sl = await pg.evaluate(async () => { const A = N.App, p = A.p, S = p.site; const e0 = N.Norms.energy(p).C1, c0 = N.estimate(p, { extras: false }).total;
     p.site = Object.assign({}, S, { points: [{ id: 'a', x: S.x, y: S.y, z: 180 }, { id: 'b', x: S.x + S.w, y: S.y, z: 180 }, { id: 'c', x: S.x, y: S.y + S.d, z: -200 }, { id: 'd', x: S.x + S.w, y: S.y + S.d, z: -200 }] }); A.commit(); await new Promise((r) => setTimeout(r, 900));
     N.Statyb.open(A, 'base'); await new Promise((r) => setTimeout(r, 400)); const sl = N.Statyb.slope(p), C = N.Statyb.baseChecks(p);
-    return { sl, kinds: N.Statyb.kindsOf(p), tabs: [...document.querySelectorAll('.statyb [role="tab"]')].map((x) => x.textContent), rows: document.querySelectorAll('.statyb [data-base] tbody tr').length, ring: C.find((x) => x.id === 'ring').text, body: document.querySelector('.statyb .st-body').textContent, u: parseFloat(document.getElementById('st-uval').textContent.replace(',', '.')) }; });
+    return { sl, kinds: N.Statyb.kindsOf(p), tabs: [...document.querySelectorAll('.statyb [role="tab"]')].map((x) => x.textContent), rows: document.querySelectorAll('.statyb [data-base] tbody tr').length, ring: C.find((x) => x.id === 'ring').text, floorRl: (() => { const c = N.Statyb.calc(N.Statyb.get(p, 'floor').layers, 'floor'); return c.R; })(), w: ((p.settings || {}).extWall || 40) / 100, body: document.querySelector('.statyb .st-body').textContent, u: parseFloat(document.getElementById('st-uval').textContent.replace(',', '.')) }; });
   chk(Sl.sl.onSlope && Sl.sl.dz > 80 && Sl.sl.show && Sl.sl.buried > 0.5 && Sl.kinds.includes('base') && Sl.tabs.includes('Rūsio siena'), `namas šlaite (aukščių skirtumas po namu ~${(Sl.sl.dz / 100).toFixed(1)} m, įkasta ~${Sl.sl.buried.toFixed(1)} m): atsiranda skirtukas „Rūsio siena“`, Sl.sl);
-  chk(Sl.rows === 4 && /laikytinas būtinu/.test(Sl.ring) && /Namas šlaite: hidroizoliacija ir drenažas/.test(Sl.body) && /ne geologinė išvada/.test(Sl.body) && Math.abs(Sl.u - 0.22) < 0.002, 'šlaite: 4 patikros (hidroizoliacija, šiltinimas grunte, drenažas prie sienos, žiedinis drenažas – „laikytinas būtinu“); U = 0,220; „ne geologinė išvada“', [Sl.rows, Sl.u, Sl.ring]);
+  // e1228: rūsio sienos U – su gruntu (LST EN ISO 13370, 9.3.3 požeminės sienos formulė), ta pati kaip energinėje klasėje; ranka: 10 tinko + 250 g/b + 240 XPS → sluoksnių R 7,11338; λgr = 2,0
+  const zH = Sl.sl.buried, dwH = 2 * (7.11338 + 0.04), dtH = Math.min(dwH, Sl.w + 2 * (Sl.floorRl + 0.04)), uHand = (4 / (Math.PI * zH)) * (1 + (0.5 * dtH) / (dtH + zH)) * Math.log(zH / dwH + 1);
+  chk(Sl.rows === 4 && /laikytinas būtinu/.test(Sl.ring) && /Namas šlaite: hidroizoliacija ir drenažas/.test(Sl.body) && /ne geologinė išvada/.test(Sl.body) && Math.abs(Sl.u - uHand) < 0.002, 'šlaite: 4 patikros (hidroizoliacija, šiltinimas grunte, drenažas prie sienos, žiedinis drenažas – „laikytinas būtinu“); U = LST EN ISO 13370 rankinis skaičiavimas; „ne geologinė išvada“', [Sl.rows, Sl.u, uHand, Sl.ring]);
   // 3) namas su rūsiu
   await pg.evaluate(() => { const d = document.getElementById('dlg'); if (d.open) d.close('ok'); N.App.newFromTemplate('su-rusiu'); });
   await pg.waitForFunction(() => N.App.v3 && N.App.v3.ctx && N.App.p.levels.some((l) => l.idx < 0), null, { timeout: 60000 }); await pg.waitForTimeout(1500);
@@ -32,12 +34,12 @@ async function run() {
   chk(D0.tab && D0.sl.basement && D0.presets.join() === 'gb-xps,blokai-xps,balta-vonia' && ['hidro-tept', 'xps', 'drenaz-membr', 'drenaz-uzpilas'].every((m) => D0.mats.includes(m)), 'namas su rūsiu: skirtukas „Rūsio siena“, 3 tipiniai sprendimai; numatytieji sluoksniai – g/b, hidroizoliacija, XPS, drenažinė membrana, drenuojantis užpilas', D0);
   chk(D0.flags.join() === 'wp:yra,ins:yra,drain:yra,ring:sprendžia projektuotojas', 'patikros: hidroizoliacija, XPS ir drenažas yra; žiedinis drenažas – „sprendžia projektuotojas“', D0.flags);
   chk(R0.dR === 0, 'nepakeitus sluoksnių energijos skaičiavimas tas pats (varžos skirtumas 0)');
-  // XPS 150 → 250 mm: rūsio sienų nuostoliai ir C1 mažėja, sąmata – ne (KAINŲ kodai PAM-05 / 06)
+  // XPS 240 → 340 mm: rūsio sienų nuostoliai ir C1 mažėja, sąmata – ne (KAINŲ kodai PAM-05 / 06)
   const setField = async (sel, val) => { await pg.fill(sel, val); await pg.evaluate((s) => document.querySelector(s).dispatchEvent(new Event('change', { bubbles: true })), sel); await pg.waitForTimeout(900); };
   const iX = await pg.evaluate(() => N.Statyb.get(N.App.p, 'base').layers.findIndex((l) => l.m === 'xps'));
-  await setField(`.statyb [data-st="t"][data-i="${iX}"]`, '250');
+  await setField(`.statyb [data-st="t"][data-i="${iX}"]`, '340');
   const R1 = await snap();
-  chk(R1.dR > 2.5 && R1.walls < R0.walls && R1.c1 < R0.c1 && R1.est === R0.est, `XPS 150 → 250 mm: rūsio sienų nuostoliai ${R0.walls.toFixed(2)} → ${R1.walls.toFixed(2)} W/K, C1 mažėja; sąmata nepakito (įkainis – KAINŲ)`, [R0, R1]);
+  chk(R1.dR > 2.5 && R1.walls < R0.walls && R1.c1 < R0.c1 && R1.est === R0.est, `XPS 240 → 340 mm: rūsio sienų nuostoliai ${R0.walls.toFixed(2)} → ${R1.walls.toFixed(2)} W/K, C1 mažėja; sąmata nepakito (įkainis – KAINŲ)`, [R0, R1]);
   // pašalinus hidroizoliaciją – įspėjimas lange
   const iH = await pg.evaluate(() => N.Statyb.get(N.App.p, 'base').layers.findIndex((l) => l.m === 'hidro-tept'));
   await pg.click(`.statyb [data-st="del"][data-i="${iH}"]`); await pg.waitForTimeout(900);

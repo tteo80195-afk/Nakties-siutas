@@ -16,7 +16,7 @@
   const rowsOf = (rows) => rows.map((r) => ({ name: r.name, m: r.m, t: r.t, lam: ['mem', 'air', 'vent', 'gr'].includes(r.kind) ? null : r.lam, R: r.counted ? r.R : 0, counted: !!r.counted, frac: r.frac || undefined, main: r.main || undefined }));
   const memo = new WeakMap();
   const cached = (p, k, f) => { const rev = (p._rev || 0) + '|' + (N.PRICES_REV || 0); let m = memo.get(p); if (!m || m.rev !== rev) { m = { rev, v: {} }; memo.set(p, m); } if (!(k in m.v)) m.v[k] = f(); return m.v[k]; };
-  const kindRec = (p, kind) => cached(p, 'k:' + kind, () => { const g = S.get(p, kind), c = S.calc(g.layers, kind), P = S.presetOf(kind, g.preset); return { kind, name: S.KINDS[kind].name, preset: g.preset, presetName: P ? P.name : '', custom: !!g.custom, env: !!S.KINDS[kind].env, layers: rowsOf(c.rows), u: c.U, r: c.R, tMm: c.t }; });
+  const kindRec = (p, kind) => cached(p, 'k:' + kind, () => { const g = S.get(p, kind), c = S.calcP(p, g.layers, kind), P = S.presetOf(kind, g.preset); return { kind, name: S.KINDS[kind].name, preset: g.preset, presetName: P ? P.name : '', custom: !!g.custom, env: !!S.KINDS[kind].env, layers: rowsOf(c.rows), u: c.U, r: c.R, tMm: c.t }; });
   const wallList = (p) => cached(p, 'walls', () => (S.walls ? S.walls(p) : []));
 
   function constructions(p) {
@@ -27,7 +27,7 @@
     let env = null;
     try {
       const e = N.Norms && N.Norms.energy ? (N.Norms.cached || N.Norms).energy(p) : null;
-      if (e && e.el) { env = { bridge: { ua: e.Hbridge }, Htr: e.Htr, Hve: e.Hve, cls: e.cls }; Object.keys(e.el).forEach((k) => { const x = e.el[k]; env[k] = { a: x.a, ua: x.ua, u: x.a > 0.01 ? x.ua / x.a : null, len: x.len }; }); }
+      if (e && e.el) { env = { bridge: { ua: e.Hbridge }, Htr: e.Htr, Hve: e.Hve, cls: e.cls }; Object.keys(e.el).forEach((k) => { const x = e.el[k]; env[k] = { a: x.a, ua: x.ua, u: x.a > 0.01 ? (k === 'floor' && e.uBaseFloor == null ? x.ua / x.a / (e.fF || 1) : x.ua / x.a) : null, f: k === 'floor' && e.uBaseFloor == null ? e.fF : 1, len: x.len }; }); }
     } catch (x) { env = null; }
     out.envelope = env;
     return out;
@@ -42,7 +42,7 @@
           Object.defineProperty(e, 'layers', { enumerable: true, configurable: true, get() {
             const base = d ? (d.get ? d.get.call(e) : d.value) : null, w = wallList(p).find((x) => x.keys.includes(key));
             if (!w) return base;
-            const c = S.calc(w.layers, S.wallKind(w));
+            const c = S.calcP(p, w.layers, S.wallKind(w));
             return Object.assign({}, base || {}, { u: c.U, r: c.R, tMm: c.t, src: w.src, thermal: rowsOf(c.rows).map((r, i) => Object.assign(r, w.layers[i] && w.layers[i].assume ? { assume: true } : {})) });
           } });
         });

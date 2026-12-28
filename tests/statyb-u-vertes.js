@@ -94,10 +94,11 @@ p.rooms.push({ level: -1 });
 chk(S.applyPreset(p, 'found', 'poliniai').ok === false && p.exterior.foundation === 'PAM-01', 'su rūsiu poliniai pamatai nepritaikomi');
 
 // 12. Rūsio / cokolinio aukšto siena grunte: Rsi 0,13, Rse 0 (gruntas); hidroizoliacija ir drenažinė membrana varžos neturi, užpilas – gruntas.
-//     10 tinko (0,57) + 250 g/b (2,3) + 150 XPS (0,035): R = 0,13 + 0,01754 + 0,10870 + 4,28571 = 4,54195 → U = 0,22017
+//     10 tinko (0,57) + 250 g/b (2,3) + 240 XPS (0,035): R = 0,13 + 0,01754 + 0,10870 + 6,85714 = 7,11338 → U = 0,14058 (vien sluoksniai).
+//     e1228: numatytasis XPS 150 → 240 mm, nes su 150 mm U su gruntu (LST EN ISO 13370) = 0,173 > 0,12, o energijos skaičiavimas laikė 0,12 (ranka perskaičiuota nauja reikšmė, paklaida ta pati).
 const pb = { exterior: {}, roof: { type: 'gable' }, rooms: [{ level: -1, pts: [[0, 0], [100, 0], [100, 100]] }], levels: [{ idx: -1 }, { idx: 0 }] };
 c = S.calc(S.get(pb, 'base').layers, 'base');
-chk(near(c.R, 4.54195, 0.0002) && near(c.U, 0.22017, 0.0001) && c.Rse === 0, 'rūsio siena: g/b 25 cm + XPS 15 cm, Rse = 0 (gruntas) → U = 0,220', { R: c.R, U: c.U });
+chk(near(c.R, 7.11338, 0.0002) && near(c.U, 0.14058, 0.0001) && c.Rse === 0, 'rūsio siena: g/b 25 cm + XPS 24 cm, Rse = 0 (gruntas) → sluoksnių U = 0,1406', { R: c.R, U: c.U });
 chk(S.kindsOf(pb).includes('base') && !S.kindsOf({ exterior: {}, rooms: [{ level: 0 }], levels: [{ idx: 0 }] }).includes('base') && S.summary(pb).length === 6, 'rūsio sienos rūšis rodoma tik kai yra požeminis aukštas (arba namas įkastas į šlaitą)');
 let bc = S.baseChecks(pb);
 chk(bc.find((x) => x.id === 'wp').ok && bc.find((x) => x.id === 'ins').ok && bc.find((x) => x.id === 'drain').ok && bc.find((x) => x.id === 'ring').ok === null, 'numatytasis sprendimas: hidroizoliacija, XPS ir drenažas yra; žiedinis drenažas – projektuotojo sprendimas');

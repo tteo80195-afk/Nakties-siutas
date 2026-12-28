@@ -207,7 +207,7 @@
     const asc = (s) => String(s).replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/·/g, ' ').replace(/→/g, '->').replace(/–/g, '-').replace(/[„“”]/g, '"').replace(/×/g, 'x').replace(/³/g, '3').replace(/[  ]/g, ' ');
     const lt = (s) => { s = String(s); let t = N.Statyb.tr(s); if (t === s) t = N.Statyb.tr(asc(s)); return (lt0 || ((x) => x))(asc(t)); }; // EN: verčiama prieš keičiant ženklus į ASCII
     const W = 297, M = 14, ink = () => doc.setTextColor(17, 19, 23), mut = () => doc.setTextColor(93, 101, 115);
-    let y = 0, pages = 0, cols = [];
+    let y = 0, pages = S.stagePages ? S.stagePages(doc, p, lt0) : 0, cols = [];
     const head = (title, sub, c) => { doc.addPage(); pages++; doc.setFont('helvetica', 'bold'); doc.setFontSize(16); ink(); doc.text(lt(title), M, 16); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); mut(); doc.text(doc.splitTextToSize(lt(sub), W - 2 * M)[0], M, 22); cols = c; doc.setFont('helvetica', 'bold'); doc.setFontSize(7.6); ink(); c.forEach(([t, x]) => doc.text(lt(t), M + x, 30)); doc.setDrawColor(200, 204, 210); doc.setLineWidth(0.2); doc.line(M, 31.5, W - M, 31.5); doc.setFont('helvetica', 'normal'); y = 36; };
     const row = (title, sub, vals, bold) => { if (y > 194) head(title + ' (tęsinys)', sub, cols); doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(7.4); ink(); const solo = vals.filter((v) => v != null && v !== '').length === 1; vals.forEach((v, i) => { if (v == null || v === '') return; const w = (solo || !cols[i + 1] ? W - 2 * M : cols[i + 1][1]) - cols[i][1] - 2; doc.text(doc.splitTextToSize(lt(v), Math.max(12, w))[0], M + cols[i][1], y); }); y += 4.4; };
     // 1) užsakymas
@@ -281,6 +281,7 @@
     let h = `<p class="mu">Dokumentai statybos aikštelei: ką ir kiek užsakyti kiekvienam etapui, kaip supjauti gegnes ir sijas, kokie darbai ir kiek valandų. Viskas sukuriama šiame kompiuteryje – be išorinių paslaugų.</p>
       <div class="st-pre"><b>Preliminarūs dokumentai.</b> Kiekiai – iš sąmatos, ilgiai – iš modelio; prieš užsakant ir pjaunant patikrinkite su projektuotoju ir pamatuokite vietoje.</div>
       <div class="st-act"><button type="button" class="btn sm" data-sx="pdf">Atsisiųsti PDF (visi trys)</button><button type="button" class="btn sm" data-sx="csvO">Užsakymas (CSV)</button><button type="button" class="btn sm" data-sx="csvC">Pjovimas (CSV)</button><button type="button" class="btn sm" data-sx="csvW">Darbai (CSV)</button><button type="button" class="btn sm" data-sx="eiga" title="3D namas statomas etapais pagal šį grafiką: sluoksniai pjūvyje, savaitės medžiagos, brigada ir kaina iki šiol">Statybos eiga 3D</button></div>`;
+    if (S.stageHtml) h += S.stageHtml(p);
     if (O) {
       h += `<h3>1. Medžiagų užsakymas pagal etapą</h3><label class="f" style="max-width:360px">Atsarga užsakymui, % <span class="mu">(papildomas rezervas; normose atraižos jau įskaičiuotos)</span><input type="text" inputmode="decimal" data-sx="res" value="${fn(O.reserve, O.reserve % 1 ? 1 : 0)}" style="max-width:90px"></label>`;
       O.groups.forEach((g, i) => { h += `<details data-og="${esc(g.name)}"${i < 3 ? ' open' : ''}><summary><b>${esc(g.name)}</b> – ${g.rows.length} pozicijos <label class="mu" style="margin-left:10px">atsarga šiam etapui, % <input type="text" inputmode="decimal" data-sx="resG" data-g="${esc(g.name)}" value="${g.name === NO_RES_GROUP ? '' : fn(g.reserve, g.reserve % 1 ? 1 : 0)}" ${g.name === NO_RES_GROUP ? 'disabled placeholder="—"' : ''} style="width:48px"></label></summary>
@@ -308,6 +309,8 @@
     if (a === 'allow') { if (ev !== 'change') return null; setCut(p, { allow: el.value }); return true; }
     if (a === 'csvO') dl(base + ' – ' + S.tr('medžiagų užsakymas.csv'), orderCSV(p), 'text/csv;charset=utf-8');
     if (a === 'csvC') dl(base + ' – ' + S.tr('pjovimo sąrašas.csv'), cutCSV(p), 'text/csv;charset=utf-8');
+    if (a === 'stageCsv') dl(base + ' – ' + S.tr('statybos etapai.csv'), S.stageCSV(p), 'text/csv;charset=utf-8');
+    if (a === 'stagePdf') { S.savePdf(el, app, S.stagePdf(p), 'statybos etapai.pdf'); return null; }
     if (a === 'eiga' && S.eiga) return S.eiga.open(app);
     if (a === 'csvW') dl(base + ' – ' + S.tr('darbų žiniaraštis.csv'), workCSV(p), 'text/csv;charset=utf-8');
     if (a === 'pdf') { el.disabled = true; el.textContent = 'Kuriamas PDF…'; crewPdf(p).then((b) => { if (b) dl(base + ' – ' + S.tr('dokumentai brigadai.pdf'), b, 'application/pdf'); }).catch((e) => console.warn(e)).finally(() => { el.disabled = false; el.textContent = 'Atsisiųsti PDF (visi trys)'; }); }
