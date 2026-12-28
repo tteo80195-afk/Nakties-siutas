@@ -107,3 +107,17 @@ test('butų bokštas: numeriai skirtingi, prasideda aukštu, žyma plane – sav
 test('vėjo poslinkis: antros eilės poveikis ≥ 1, tikėtinos ribos H/500–H/5000', () => {
   for (const s of T.sablonai) { const v = T.sukurk(s.param).skaiciavimai.vejas; assert.ok(v.k2 >= 1 && v.k2 < 1.35, `${s.id}: k2 ${v.k2}`); assert.ok(v.santykis >= 500 && v.santykis <= 5000, `${s.id}: H/${v.santykis}`); }
 });
+
+test('papėdė: prekybos aukštų žmonės išeina – 1 m laiptų ne daugiau žmonių nei 1-14 6 lentelėje, laiptinės iki lauko, durys ≥ 0,8 m', () => {
+  for (const s of T.sablonai) {
+    const m = T.sukurk(s.param), pl = m.branduoliai[0].laiptuPlotis;
+    for (const a of m.aukstai.filter((x) => x.paskirtis === 'prekyba')) {
+      const n = m.zonos.filter((z) => z.aukstas === a.id && z.paskirtis === 'laiptine').length, zm = m.zonos.filter((z) => z.aukstas === a.id && z.paskirtis === 'prekyba').reduce((q, z) => q + plotas(z.kontura) / 5, 0);
+      assert.ok(n >= 4, `${s.id} ${a.id}: ${n} laiptinės`); assert.ok(zm / (n * pl) <= 165, `${s.id} ${a.id}: ${Math.round(zm / (n * pl))} žm./m`);
+    }
+    if (m.aukstai.some((x) => x.paskirtis === 'prekyba')) for (const id of ['laiptineP1', 'laiptineP2']) assert.ok(m.rysiai.a1.some(([x, y]) => x === 'a1-ev' && y === `a1-${id}`), `${s.id}: ${id} neišveda į lauką`);
+    assert.ok(!m.elementai.some((e) => e.rusis === 'durys' && e.modelis !== 'lifto-durys' && Math.max(e.dydis[0], e.dydis[1]) < 0.8), `${s.id}: siauros durys`);
+    // laiptinėse nėra kolonų
+    for (const z of m.zonos.filter((q) => /laiptineP/.test(q.id))) { const h = m.aukstai.find((x) => x.id === z.aukstas).z; for (const e of m.elementai) if (e.rusis === 'kolona') for (const k of e.kartoti || [[0, 0, 0]]) if (Math.abs(e.pos[2] + k[2] - h) < 0.1) assert.ok(!viduje(z.kontura, e.pos[0] + k[0], e.pos[1] + k[1]), `${s.id} ${z.id}: kolona laiptinėje`); }
+  }
+});

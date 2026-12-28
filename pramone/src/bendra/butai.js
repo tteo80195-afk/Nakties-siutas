@@ -88,7 +88,7 @@ function vienpusis({ w, g, kambariai: n, sonas = false, balkonas = true, hLango 
   K('vonia', 'vonia', 'Vonios kambarys', S(x, 0, x + wb, dv), true); sanitarija(R, 'vonia', x, x + wb, 0, dv - 0.05, x, true); R.durys.push(D([x + wb - 0.95, dv], [x + wb - 0.12, dv], 'hol', 'vonia')); x += wb;
   if (n >= 3) { K('wc', 'wc', 'Tualetas', S(x, 0, x + 1.5, dv), true); R.iranga.push({ modelis: 'unitazas', u: r3(x + 0.95), v: 0.42, du: 0.38, dv: 0.65, h: 0.82, puse: 'g', kamb: 'wc' }, { modelis: 'praustuvas', u: r3(x + 0.25), v: 1.25, du: 0.3, dv: 0.42, h: 0.86, puse: 'k', kamb: 'wc' }); R.durys.push(D([x + 0.12, dv], [x + 0.93, dv], 'hol', 'wc')); x += 1.5; }
   const lik = w - x - st; let s1 = x + st;
-  if (lik < 0.9) s1 = w;
+  if (lik < 0.97) s1 = w;                                        // siauresnei drabužinei netilptų 0,8 m durys – vieta lieka prieškambariui
   const hx0 = x; R.durys.push(D([x + 0.22, 0], [x + 1.17, 0], 'BENDRAS', 'hol', 2.1, { iejimo: true }));
   K('hol', 'prieskambaris', 'Prieškambaris ir holas', [[wl, dv], [hx0, dv], [hx0, 0], [s1, 0], [s1, dv], ...(s1 < w - 1e-6 ? [[w, dv]] : []), [w, vf], [wl, vf]].filter((p, i, a) => { const q = a[(i + 1) % a.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; }).map((p) => p.map(r3)));
   if (s1 < w - 1e-6) {
