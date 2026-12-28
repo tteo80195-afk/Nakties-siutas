@@ -1,0 +1,54 @@
+// Vieno elemento matavimas pagal SANDARA v1.1: vienetai, ilgis, plotas, tūris, masė.
+import { plotasSuSkylem, perimetras, ilgis } from './geom.js';
+import { profilis, RO_PLIENO } from './profiliai.js';
+
+const DIAKR = { ą: 'a', č: 'c', ę: 'e', ė: 'e', į: 'i', š: 's', ų: 'u', ū: 'u', ž: 'z' };
+/** Raktas be lietuviškų ženklų ir didžiųjų – paskirtims ir medžiagoms lyginti. */
+export const raktas = (s) => String(s ?? '').toLowerCase().replace(/[ąčęėįšųūž]/g, (c) => DIAKR[c]);
+
+const mKes = new Map();
+/** Medžiaga → klasė skaičiavimui. */
+export function medziaga(m) {
+  if (mKes.has(m)) return mKes.get(m);
+  const s = raktas(m); let k = 'kita', klase = null, x;
+  if (/plienbeton|composite|kompozit/.test(s)) k = 'betonas';
+  else if (/stikl/.test(s) && !/vata|pluost/.test(s)) k = 'stiklas';
+  else if (/beton|gelzb|^gb|mikropol/.test(s)) k = 'betonas';
+  else if (/plien|metal|skard|s235|s275|s355|s420|s460/.test(s)) k = 'plienas';
+  else if (/alium/.test(s)) k = 'aliuminis';
+  else if (/klij|gl\d|clt|klt|medi|egl|pus|drebul|kedr|termo|azuol/.test(s)) k = 'mediena';
+  else if (/mur|plyt|blok|silikat|keramz/.test(s)) k = 'muras';
+  else if (/gips|gkp|gk/.test(s)) k = 'gipsas';
+  if (k === 'betonas') { x = s.match(/c(\d\d)/); klase = x ? 'C' + x[1] : null; }
+  if (k === 'plienas') { x = s.match(/s(235|275|355|420|460)/); klase = x ? 'S' + x[1] : null; }
+  const r = { rusis: k, klase }; mKes.set(m, r); return r;
+}
+
+/** → { n, L, A, V, kg, P, prielaida? } VISIEMS pakartojimams kartu (n – vienetai). A – plokštės plotas arba šoninis plotas, P – perimetras. */
+export function matuok(el) {
+  const n = Array.isArray(el.kartoti) ? el.kartoti.length : 1;
+  const [dx, dy, dz] = el.dydis || [0, 0, 0], md = medziaga(el.medz);
+  let L = 0, A = 0, V = 0, kg = null, P = 0, prielaida = null, pr = el.profilis ? profilis(el.profilis) : null;
+  if (el.kontura && el.kontura.length > 2) {
+    A = plotasSuSkylem(el.kontura, el.skyles); const t = el.storis ?? dz ?? 0; V = A * t; L = perimetras(el.kontura); P = L + (el.skyles || []).reduce((s, h) => s + perimetras(h), 0);
+  } else if (el.kelias && el.kelias.length > 1) {
+    L = ilgis(el.kelias);
+    if (pr) { V = pr.A * 1e-6 * L; P = pr.U / 1000; A = P * L; }
+    else { V = (dx || 0) * (dy || 0) * L; A = (dx || 0) * L; P = 2 * ((dx || 0) + (dy || 0)); }
+  } else {
+    L = ['kolona', 'polis', 'liftas'].includes(el.rusis) ? dz : Math.max(dx, dy); // ilgis plane arba aukštis
+    if (pr) { V = pr.A * 1e-6 * L; P = pr.U / 1000; A = P * L; }
+    else { V = dx * dy * dz; P = 2 * (dx + dy); A = ['kolona', 'polis'].includes(el.rusis) ? P * dz : ['siena', 'pertvara', 'langas', 'durys', 'vartai'].includes(el.rusis) ? Math.max(dx, dy) * dz : dx * dy; }
+  }
+  if (el.profilis && !pr) prielaida = `nežinomas profilis „${el.profilis}“`;
+  if (md.rusis === 'plienas') {
+    if (pr && pr.kgM) kg = pr.kgM * L;
+    else if (el.meta?.kg > 0) kg = el.meta.kg;
+    else if (el.meta?.kgM > 0) kg = el.meta.kgM * L;
+    else { // plieninis elementas be profilio: tuščiaviduris stačiakampis, sienelė b/30, ne mažiau 6 mm
+      const kr = el.kelias ? [dx, dy] : ['kolona'].includes(el.rusis) ? [dx, dy] : [Math.min(dx, dy), dz]; const b = Math.min(kr[0] || 0.1, kr[1] || 0.1), t = Math.max(0.006, b / 30);
+      if (el.kontura) kg = V * RO_PLIENO; else { kg = Math.min(V / Math.max(L, 1e-9), 2 * (kr[0] + kr[1]) * t) * L * RO_PLIENO; prielaida = prielaida || 'plieno profilis nenurodytas – imta tuščiavidurė dėžė, sienelė b/30 (≥ 6 mm)'; }
+    }
+  }
+  return { n, L: L * n, A: A * n, V: V * n, kg: kg == null ? null : kg * n, P, vieno: { L, A, V, kg }, md, pr, prielaida };
+}

@@ -29,14 +29,18 @@ export function M(pav) {
 
 function sukurk(pav, a) {
   const { spalva = '#cccccc', siurkstumas = 0.8, metalas = 0, skaidrumas = 0, sviecia, mastelis, pav: _p, kaina: _k, stiklas, ...kiti } = a;
-  const st = stiklas ?? skaidrumas > 0;
+  const st = stiklas ?? (skaidrumas > 0 || !!kiti.transparent), sava = kiti.onBeforeCompile, savasRaktas = kiti.customProgramCacheKey;
+  delete kiti.onBeforeCompile; delete kiti.customProgramCacheKey;
   if (kiti.triuksmas) { const [k, f] = kiti.triuksmas; kiti.map = triuksmoTekstura(k, f); }
   const m = new THREE.MeshPhysicalMaterial({ color: spalva, roughness: siurkstumas, metalness: metalas });
   for (const [k, v] of Object.entries(kiti)) if (k in m) { if (m[k] && m[k].isColor) m[k].set(v); else m[k] = v; }
-  if (st) { m.transparent = true; m.opacity = kiti.opacity ?? 1 - 0.8 * skaidrumas; m.depthWrite = false; m.side = kiti.side ?? THREE.FrontSide; m.transmission = 0; }
-  if (sviecia) { m.emissive.set(typeof sviecia === 'string' ? sviecia : sviecia.spalva || '#ffe2b0'); m.userData.sviecia = typeof sviecia === 'number' ? sviecia : sviecia.stipris ?? 2.2; m.userData.dienaSviecia = sviecia.diena ?? 0.35; m.emissiveIntensity = m.userData.dienaSviecia; }
+  if (st) { m.transparent = true; m.opacity = kiti.opacity ?? 1 - 0.8 * skaidrumas; m.depthWrite = kiti.depthWrite ?? false; m.side = kiti.side ?? THREE.FrontSide; m.transmission = 0; }
+  if (sviecia) { m.emissive.set(typeof sviecia === 'string' ? sviecia : sviecia.spalva || '#ffe2b0'); m.userData.sviecia = typeof sviecia === 'number' ? sviecia : sviecia.stipris ?? 2.2; m.userData.dienaSviecia = sviecia.diena ?? 0; m.emissiveIntensity = m.userData.dienaSviecia + (m.userData.sviecia - m.userData.dienaSviecia) * bendri.uVakaras.value; }
   m.userData.stiklas = st; m.name = pav;
-  priedai(m, { mastelis: mastelis || 0, langai: st && a.langai !== false });
+  if (sava) { // srities šešėliuoklė: paliekama jos išvaizda, pridedamas bendras vakaro stipris ir pjūvio spalva
+    m.onBeforeCompile = (s, r) => { sava.call(m, s, r); s.uniforms.uVakaras = bendri.uVakaras; s.uniforms.uPjuvis = bendri.uPjuvis; if (!st) pjuvioSpalva(s); };
+    m.customProgramCacheKey = () => `sava-${savasRaktas ? savasRaktas.call(m) : pav}-${st}`;
+  } else priedai(m, { mastelis: mastelis || 0, langai: st && a.langai !== false });
   return m;
 }
 
