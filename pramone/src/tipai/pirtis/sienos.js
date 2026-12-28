@@ -32,8 +32,11 @@ export function atkarpos(pat) {
 const DURYS = { undefined: [1.0, 2.1], iejimas: [2.0, 2.4], terasa: [1.8, 2.4], anga: [2.4, 2.6], avarinis: [1.2, 2.1], gaisr: [1.1, 2.1], stikl: [1.0, 2.1], sauna: [0.9, 2.05], tarnyb: [1.4, 2.1] };
 const isorine = (s) => !s.b || s.b.lauke;
 function laisvas(s, w, kur) {                                        // artimiausia kur vieta, kur telpa anga w
-  const T = []; for (let t = w / 2 + 0.2; t <= s.L - w / 2 - 0.2 + 1e-9; t += 0.1) T.push(t);
-  T.sort((a, b) => Math.abs(a - kur) - Math.abs(b - kur)); return T.find((t) => s.angos.every((o) => Math.abs(o.t - t) >= (o.w + w) / 2 + 0.3));
+  // Išorinėje sienoje prie angos lieka bent 0,5 m tarpulangis – jis laiko perdangą; jei netelpa – 0,2 m
+  for (const [kr, tp] of isorine(s) ? [[0.5, 0.5], [0.2, 0.3]] : [[0.2, 0.3]]) {
+    const T = []; for (let t = w / 2 + kr; t <= s.L - w / 2 - kr + 1e-9; t += 0.1) T.push(t);
+    T.sort((a, b) => Math.abs(a - kur) - Math.abs(b - kur)); const g = T.find((t) => s.angos.every((o) => Math.abs(o.t - t) >= (o.w + w) / 2 + tp)); if (g !== undefined) return g;
+  }
 }
 export function durys(at, jungtys) {
   const truksta = [], naud = new Map();
@@ -62,14 +65,29 @@ export function langai(at, { stiklas, hT }) {
   const V = { sale: 'vitrina', galerija: 'vitrina', vestibiulis: 'vitrina', kavine: 'vitrina', baras: 'vitrina', poilsis: 'vitrina', treniruokliu: 'vitrina', biuras: 'langas', proceduros: 'langas', koridorius: 'langas', laiptine: 'langas', persirengimo: 'aukstas', dusai: 'aukstas', wc: 'aukstas', 'wc-slapias': 'aukstas', sauna: 'siauras', rusiska: 'siauras' };
   for (const s of at) {
     if (!isorine(s) || s.a.aukstas < 0) continue; const h = hT(s.a), v = V[s.a.r]; if (!v) continue;
-    const S = [...s.angos].sort((a, b) => a.t - b.t); let t = 0.25; const tarpai = []; for (const o of S) { tarpai.push([t, o.t - o.w / 2 - 0.15]); t = o.t + o.w / 2 + 0.15; } tarpai.push([t, s.L - 0.25]);
+    const S = [...s.angos].sort((a, b) => a.t - b.t); let t = 0.25; const tarpai = []; for (const o of S) { tarpai.push([t, o.t - o.w / 2 - 0.25]); t = o.t + o.w / 2 + 0.25; } tarpai.push([t, s.L - 0.25]);
     for (const [a, b] of tarpai) {
       const L = b - a; if (L < 0.6) continue; const d = (n, w, z0, hh, tp) => { for (let i = 0; i < n; i++) s.angos.push({ t: a + (L * (i + 0.5)) / n, w, z0, h: hh, rusis: 'langas', tipas: tp }); };
-      if (v === 'vitrina') { const dl = Math.min(1, 0.45 + stiklas * 0.6), n = Math.max(1, Math.round(L / 4.8)), w = Math.max(0.6, (L / n) * dl - 0.1), z0 = s.a.r === 'sale' || stiklas > 0.35 ? 0.1 : 0.7; const wl = Math.min(w, Math.max(0.6, L / n - 0.42)); d(n, wl > 1.5 ? Math.floor(wl * 2 + 1e-6) / 2 : wl /* pločiai kas 0,5 m – mažiau lango tipų */, z0, h - z0 - 0.55, 'vitrina'); }
+      if (v === 'vitrina') { const dl = Math.min(1, 0.45 + stiklas * 0.6), n = Math.max(1, Math.round(L / 4.8)), w = Math.max(0.6, (L / n) * dl - 0.1), z0 = s.a.r === 'sale' || stiklas > 0.35 ? 0.1 : 0.7; const wl = Math.min(w, Math.max(0.6, L / n - 0.5)); d(n, wl > 1.5 ? Math.floor(wl * 2 + 1e-6) / 2 : wl /* pločiai kas 0,5 m – mažiau lango tipų */, z0, h - z0 - 0.55, 'vitrina'); }
       else if (v === 'langas') { const n = Math.max(1, Math.floor(L / 2.4)); d(n, Math.min(1.2, L / n - 0.3), 0.85, 1.55, 'langas'); }
       else if (v === 'aukstas') { const n = Math.max(1, Math.round(L / 3.4)); d(n, Math.min(2.6, L / n - 0.5), 2.0, 0.65, 'matinis'); }
       else if (stiklas > 0.3 && L > 1.6) d(1, Math.min(1.8, L - 0.6), 1.0, 0.7, 'langas');
     }
+  }
+}
+/** Sienos dalys be angų [[nuo, iki]…] – tai, kas iš tikrųjų laiko */
+export function dalys(s) { const M = []; let m = 0; for (const g of [...s.angos].sort((a, b) => a.t - b.t)) { M.push([m, g.t - g.w / 2]); m = Math.max(m, g.t + g.w / 2); } M.push([m, s.L]); return M.filter(([a, b]) => b - a > 0.02); }
+// Antro aukšto tarpulangiai turi stovėti ant pirmo aukšto tarpulangių: vitrina po jais perskiriama 0,5 m siena
+export function sulyginkTarpulangius(at) {
+  const apac = at.filter((s) => s.a.aukstas === 0 && isorine(s));
+  for (const s of at) { if (s.a.aukstas !== 1 || !isorine(s)) continue;
+    for (const [a, b] of dalys(s)) { if (b - a < 0.4) continue; const n = Math.max(1, Math.ceil((b - a) / 4)); for (let i = 0; i < n; i++) {
+      const q = a + ((b - a) * (i + 0.5)) / n, x = s.p0[0] + s.u[0] * q, y = s.p0[1] + s.u[1] * q;
+      const w = apac.find((v) => { const l = (x - v.p0[0]) * v.u[0] + (y - v.p0[1]) * v.u[1]; return l > -0.01 && l < v.L + 0.01 && Math.abs((x - v.p0[0]) * v.n[0] + (y - v.p0[1]) * v.n[1]) < 0.3; }); if (!w) continue;
+      const l = (x - w.p0[0]) * w.u[0] + (y - w.p0[1]) * w.u[1]; if (dalys(w).some(([e, f]) => f - e >= 0.49 && l > e - 0.7 && l < f + 0.7)) continue;
+      const g = w.angos.find((o) => o.rusis === 'langas' && Math.abs(o.t - l) <= o.w / 2 + 0.05); if (!g) continue;
+      const g0 = g.t - g.w / 2, W = Math.round(g.w * 2) / 2, k = Math.max(0, Math.min(g.w - 0.5, Math.round((l - 0.25 - g0) * 2) / 2)), d = g.w - 0.5 - k, nauji = [[g0, k], [g0 + k + 0.5, d]].filter(([, v]) => v >= 0.49); if (!nauji.length || !W) continue;
+      w.angos.splice(w.angos.indexOf(g), 1, ...nauji.map(([o, v]) => ({ ...g, t: o + v / 2, w: v }))); } }
   }
 }
 // Vidiniai stiklai: pirties priekis į salę ar galeriją, pertvaros tarp vestibiulio ir kavinės
@@ -78,7 +96,7 @@ export function vidiniaiStiklai(at) {
     for (const [a, b] of [[0.3, d.t - d.w / 2 - 0.08], [d.t + d.w / 2 + 0.08, s.L - 0.3]]) { const L = Math.min(2.4, b - a); if (L > 0.5) s.angos.push({ t: b <= d.t ? b - L / 2 : a + L / 2, w: L, z0: 0.05, h: d.h - 0.05, rusis: 'langas', tipas: 'vidinis' }); } }
 }
 // Vidinė apdaila: pirtims – mediena ar akmuo, šlapioms – plytelės, išorinėms sienoms iš vidaus – dažai
-export const APDAILA = { sauna: 'p-drebule', infra: 'p-kedras', rusiska: 'p-klt', garine: 'p-mozaika', hamamas: 'p-marmuras', dusai: 'p-plytele-sviesi', 'wc-slapias': 'p-plytele-sviesi', wc: 'p-plytele-sviesi', technine: 'gelzbetonis-C30' };
+export const APDAILA = { sauna: 'p-drebule', infra: 'p-kedras', rusiska: 'p-klt', garine: 'p-mozaika', hamamas: 'p-marmuras', sale: 'p-sales-tinkas', galerija: 'p-sales-tinkas', dusai: 'p-plytele-sviesi', 'wc-slapias': 'p-plytele-sviesi', wc: 'p-plytele-sviesi', technine: 'gelzbetonis-C30' };
 export const APD = 0.03;
 export const centrasT = (s, t, o = 0) => [apv(s.p0[0] + s.u[0] * t + s.n[0] * o), apv(s.p0[1] + s.u[1] * t + s.n[1] * o)];
 
@@ -95,15 +113,15 @@ export function sienuElementai(at, K, { hS, z0, ts, tp }) {
     }
     const slapia = [s.a, s.b].some((r) => r && ['dusai', 'garine', 'hamamas', 'wc-slapias', 'sale', 'galerija'].includes(r.r)), id = `s${s.a.aukstas < 0 ? 'r' : s.a.aukstas}-${s.a.id}-${nr++}`; s.id = id;
     const riba = stora && !isor ? Math.min(ha, hb) : 0;                // virš žemesnio tūrio stogo – jau fasadas
-    const gab = (x0, x1, zz, hh) => { if (x1 - x0 < 0.02 || hh < 0.02) return; if (riba && zz < riba - 0.01 && zz + hh > riba + 0.01) { gab(x0, x1, zz, riba - zz); gab(x0, x1, riba, zz + hh - riba); return; } el.push({ id: `${id}-${el.length}`, rusis: stora && !(x1 - x0 < 0.36 && hh > 1.5) ? 'siena' : 'pertvara', aukstas: s.a.aukstas, sluoksnis: 'konstrukcija', pos: [...centrasT(s, (x0 + x1) / 2, o), apv(z + zz)], dydis: [apv(x1 - x0), t, apv(hh)], kampas: apv(s.k, 2), medz: isor ? (s.a.aukstas < 0 ? 'gelzbetonis-C30' : K.fasadas(s)) : stora ? (zz >= Math.min(ha, hb) - 0.01 ? K.fasadas({ a: ha > hb ? s.a : s.b }) : K.vsiena || K.siena) : K.pertvara, meta: { isorine: isor, laikanti: stora, ...(stora && K.tuscias ? { tuscias: K.tuscias } : {}), slapia, a: s.a.id, b: s.b?.id } }); };
+    const gab = (x0, x1, zz, hh, virs = false) => { if (x1 - x0 < 0.02 || hh < 0.02) return; if (riba && !virs && zz + hh > riba + 0.01) { if (zz < riba - 0.01) gab(x0, x1, zz, riba - zz); return; } el.push({ id: `${id}-${el.length}`, rusis: stora && !(x1 - x0 < 0.36 && hh > 1.5) ? 'siena' : 'pertvara', aukstas: s.a.aukstas, sluoksnis: 'konstrukcija', pos: [...centrasT(s, (x0 + x1) / 2, o), apv(z + zz)], dydis: [apv(x1 - x0), t, apv(hh)], kampas: apv(s.k, 2), medz: isor ? (s.a.aukstas < 0 ? 'gelzbetonis-C30' : K.fasadas(s)) : stora ? (zz >= Math.min(ha, hb) - 0.01 ? K.fasadas({ a: ha > hb ? s.a : s.b }) : K.vsiena || K.siena) : K.pertvara, meta: { isorine: isor, laikanti: stora, ...(stora && K.tuscias ? { tuscias: K.tuscias } : {}), slapia, a: s.a.id, b: s.b?.id } }); };
     if (s.a.aukstas >= 0) for (const [r, sg] of [[s.a, -1], [s.b, 1]]) {
       if (!r || r.lauke) continue; const m = APDAILA[r.r] || (isor ? 'p-dazai' : null); if (!m) continue;
-      const nuo = isor ? 0 : t / 2, hr = hS(r), ofs = sg * (nuo + APD / 2), dalis = (x0, x1, z1, hh, mz) => { if (x1 - x0 > 0.03 && hh > 0.02) el.push({ id: `${id}-ap${el.length}`, rusis: 'pertvara', aukstas: s.a.aukstas, sluoksnis: 'vidus', pos: [...centrasT(s, (x0 + x1) / 2, ofs), apv(z + z1)], dydis: [apv(x1 - x0), APD, apv(hh)], kampas: apv(s.k, 2), medz: mz, meta: { apdaila: true, a: r.id } }); }, juostos = r.r === 'hamamas' ? [[0, 1.5, m], [1.5, 1.72, 'p-mozaika'], [1.72, 99, 'p-tadelaktas']] : [[0, 99, r.r === 'sauna' ? K.pirtis : m]],
+      const nuo = isor ? 0 : t / 2, hr = hS(r), ofs = sg * (nuo + APD / 2), dalis = (x0, x1, z1, hh, mz) => { if (x1 - x0 > 0.03 && hh > 0.02) el.push({ id: `${id}-ap${el.length}`, rusis: 'pertvara', aukstas: s.a.aukstas, sluoksnis: 'vidus', pos: [...centrasT(s, (x0 + x1) / 2, ofs), apv(z + z1)], dydis: [apv(x1 - x0), APD, apv(hh)], kampas: apv(s.k, 2), medz: mz, meta: { apdaila: true, a: r.id } }); }, juostos = r.r === 'hamamas' ? [[0, 1.5, m], [1.5, 1.72, 'p-mozaika'], [1.72, 99, 'p-tadelaktas']] : ['sale', 'galerija'].includes(r.r) ? [[0, 2.4, K.salesPlytele], [2.4, 99, m]] : [[0, 99, r.r === 'sauna' ? K.pirtis : m]],
         pl = (x0, x1, z1, hh) => { for (const [a, b, mz] of juostos) { const lo = Math.max(a, z1), hi = Math.min(b, z1 + hh); dalis(x0, x1, lo, hi - lo, mz); } };
-      let x = 0.005; for (const g of [...s.angos].sort((p, q) => p.t - q.t)) { const l = g.t - g.w / 2, q = g.t + g.w / 2; pl(x, l, 0, hr - 0.01); pl(l, q, 0, Math.min(g.z0, hr)); pl(l, q, g.z0 + g.h, hr - 0.01 - g.z0 - g.h); x = q; } pl(x, s.L - 0.005, 0, hr - 0.01);
+      const tarp = ['sale', 'galerija'].includes(r.r) ? 0 : 0.005; let x = tarp; for (const g of [...s.angos].sort((p, q) => p.t - q.t)) { const l = g.t - g.w / 2, q = g.t + g.w / 2; pl(x, l, 0, hr - 0.01); pl(l, q, 0, Math.min(g.z0, hr)); pl(l, q, g.z0 + g.h, hr - 0.01 - g.z0 - g.h); x = q; } pl(x, s.L - tarp, 0, hr - 0.01);
     }
     let x = a; for (const g of [...s.angos].sort((p, q) => p.t - q.t)) { const l = g.t - g.w / 2, r = g.t + g.w / 2; gab(x, l, 0, h); if (g.z0 > 0.02) gab(l, r, 0, g.z0); gab(l, r, g.z0 + g.h, h - g.z0 - g.h); x = r; }
-    gab(x, b, 0, h);
+    gab(x, b, 0, h); if (riba && h > riba + 0.01) gab(a, b, riba, h - riba, true);   // virš žemesnio stogo – viena ištisinė siena-sija
     for (const g of s.angos) { if (g.rusis === 'anga') continue; const D = g.rusis === 'durys';
       el.push({ id: `${id}-${D ? 'd' : 'l'}${el.length}`, rusis: g.rusis, aukstas: s.a.aukstas, sluoksnis: 'konstrukcija', pos: [...centrasT(s, g.t, o), apv(z + g.z0)], dydis: [apv(g.w), D ? 0.12 : 0.14, apv(g.h)], kampas: apv(s.k, 2), modelis: D ? 'v-durys' : 'v-langas', medz: D ? K.durys(g, s) : g.tipas === 'matinis' ? 'v-stiklas-matinis' : 'v-stiklas', meta: { tipas: g.tipas, a: s.a.id, b: s.b?.id || 'lauke', vaizdui: { tipas: g.tipas } } }); }
   }

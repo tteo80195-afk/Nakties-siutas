@@ -1,11 +1,24 @@
 // Pirčių ir baseinų medžiagos bei 3D modeliai
 import { registras, Klojykla, THREE } from '../../vidus/detales.js';
 import { med } from '../../vidus/vaizdas.js';
+import { seiderioParametrai } from '../../medziagos/seideris.js';
+import { VAKARAS } from '../../medziagos/vaizdas.js';
 
 const PI = Math.PI;
 // Vakare vidaus paviršiai ir vanduo švyti silpnai – kaip apšviesti iš vidaus (dieną – ne)
 const silta = (h) => `#${new THREE.Color(h).multiply(new THREE.Color('#ffdcb0')).getHexString()}`;
 const VAKARE = { 'p-dazai': 0.42, 'p-drebule': 0.3, 'p-kedras': 0.24, 'p-klt': 0.26, 'p-mozaika': 0.3, 'p-marmuras': 0.22, 'p-plytele-sviesi': 0.36, 'p-plytele-neslidi': 0.2, 'p-akmuo': 0.2, 'p-vanduo': 0.75, 'p-vanduo-saltas': 0.6 };
+// Vandens atspindžiai (raibuliai) ant sienų ir lubų, banguojantis paviršius su mozaikos dugnu
+const RAIBULIAI = `
+float raib(vec2 p){ vec2 q=mod(p*2.1,6.2831853)-250.,i=q; float c=1.; for(int n=0;n<4;n++){ float t=2.3*(1.-3.5/float(n+1)); i=q+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x)); c+=1./length(vec2(q.x/(sin(i.x+t)/.005),q.y/(cos(i.y+t)/.005))); } c=1.17-pow(c/4.,1.4); return clamp(pow(abs(c),8.),0.,1.2); }
+vec2 rip(vec2 p){ return vec2(nB(p*1.3)+.5*nB(p*3.1+7.)-.75,nB(p*1.4+19.)+.5*nB(p*2.9+3.)-.75); }
+void main() {`;
+const SVYTI = '#include <emissivemap_fragment>';
+// kodas – GLSL, kuris prideda prie totalEmissiveRadiance; vWp – vieta pasaulyje, vWn – normalė, uVakaras – 0 diena, 1 vakaras
+const ypatinga = (B, id, spalva, siurkstumas, rastas, kodas, kt = {}, keisk = (f) => f) => {
+  const d = { spalva, siurkstumas, metalas: 0, rastas, ...kt }, b = seiderioParametrai(d, VAKARAS);
+  B.registruokMedziaga(id, { ...d, rastas: undefined, customProgramCacheKey: () => `pirtis-${id}`, onBeforeCompile(sh, r) { b.onBeforeCompile.call(this, sh, r); sh.fragmentShader = keisk(sh.fragmentShader.replace('void main() {', RAIBULIAI).replace(SVYTI, `${SVYTI}\n{ ${kodas} }`)); } });
+};
 export default (B) => {
   const m0 = med(B), r = registras(B), A = {}, m = (id, ...x) => { if (VAKARE[id]) x[3] = { ...x[3], sviecia: { spalva: /vanduo/.test(id) ? x[0] : silta(x[0]), stipris: VAKARE[id], diena: 0 } }; A[id] = x; m0(id, ...x); };
   m('p-drebule', '#cfc0a4', 0.62, 0, { rastas: 'medis' }); m('p-termo', '#7d6250', 0.62, 0, { rastas: 'medis' }); m('p-kedras', '#9c7a61', 0.6, 0, { rastas: 'medis' }); m('p-klt', '#cfc1a8', 0.68, 0, { rastas: 'medis' });
@@ -13,11 +26,25 @@ export default (B) => {
   m('p-plyta', '#86665b', 0.9, 0, { rastas: 'plytos' }); m('p-klintis', '#cdc6b7', 0.85, 0, { rastas: 'akmuo' }); m('p-akmuo-tamsus', '#5a5a58', 0.8, 0, { rastas: 'akmuo' }); m('p-akmuo', '#cfc8ba', 0.6, 0, { rastas: 'plyteles' }); m('p-tinkas', '#e6e6e5', 0.92, 0, { rastas: 'tinkas' }); m('p-varis', '#8a6d5b', 0.42, 0.65, { rastas: 'siules' }); m('p-dazai', '#e9e8e5', 0.92, 0, { rastas: 'tinkas' });
   m('p-plytele-sviesi', '#e4e2da', 0.32, 0, { rastas: 'plyteles-15' }); m('p-plytele-neslidi', '#d8c8a8', 0.62, 0, { rastas: 'plyteles-30' }); m('p-plytele-zalsva', '#9fdcd6', 0.25, 0, { rastas: 'plyteles-15' }); m('p-plytele-melyna', '#6d9fb8', 0.25, 0, { rastas: 'plyteles-15' }); m('p-mozaika', '#86b3ae', 0.3, 0, { rastas: 'mozaika' }); m('p-marmuras', '#e2ddd3', 0.22, 0, { rastas: 'plyteles' });
   m('p-stogo-danga', '#b3b0a8', 0.95, 0, { rastas: 'zvyras' }); m('p-zalias-stogas', '#7f8f57', 0.95, 0, { rastas: 'sedum' }); m('p-stogas-skarda', '#4d5357', 0.45, 0.45, { rastas: 'siules', side: 2 }); m('p-kupolas', '#8c9496', 0.5, 0.35, { rastas: 'siules', side: 2 });
-  m('p-vanduo', '#2aa7b5', 0.05, 0, { skaidrumas: 0.12, opacity: 0.88, langai: false, envMapIntensity: 1.4, depthWrite: false }); m('p-vanduo-saltas', '#1f6f9e', 0.05, 0, { skaidrumas: 0.1, opacity: 0.9, langai: false, envMapIntensity: 1.4, depthWrite: false }); m('p-puta', '#eafafa', 0.6, 0, { skaidrumas: 0.4, opacity: 0.55, langai: false });
+  m('p-puta', '#eafafa', 0.6, 0, { skaidrumas: 0.4, opacity: 0.55, langai: false });
   m('p-akmenys', '#6c6864', 0.95); m('p-infra', '#5a2a1e', 0.6, 0, { sviecia: { spalva: '#ff4a1c', stipris: 1.6, diena: 0.8 } }); m('p-raudona', '#c23b32', 0.6); m('p-baltas-plast', '#f4f4f2', 0.5); m('p-ledas', '#e4f1f5', 0.2); m('p-lapeliai', '#6c7a45', 0.9, 0, { side: 2 }); m('p-povandenine', '#eafcff', 0.4, 0, { sviecia: { spalva: '#bff3ff', stipris: 3, diena: 0.8 } });
 
   m('p-tvenkinys', '#39535a', 0.04, 0, { envMapIntensity: 1.5, clearcoat: 1 }); m('p-krantas', '#a39b88', 0.95, 0, { rastas: 'zvyras' });
   m('p-tadelaktas', '#c3a88c', 0.5, 0, { rastas: 'tinkas', sviecia: { spalva: '#a88a68', stipris: 0.3, diena: 0 } });
+  /* ---------- baseinų salė ---------- */
+  const SIL = 'vec3(1.,.80,.56)', VAN = 'vec3(.62,.95,1.)';
+  // Plytelės iki 2,4 m: šilta šviesa iš apačios ir vandens raibuliai
+  for (const [id, sp] of [['zalia', '#5f9a90'], ['melyna', '#3f7890'], ['molio', '#b0775a']]) ypatinga(B, `p-sales-plytele-${id}`, sp, 0.22, 'plyteles-15', `float a=exp(-max(vWp.y,0.)*.55); totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*(.10+.32*uVakaras)*(.45+a)+${VAN}*raib(vec2(vWp.x+vWp.z,vWp.y*1.3))*a*(.10+.16*uVakaras);`);
+  ypatinga(B, 'p-sales-tinkas', '#ece3d6', 0.92, 'tinkas', `totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*(.05+.34*uVakaras)*(.55+.45*smoothstep(2.4,5.,vWp.y));`);
+  // Lubų lamelės: švelniai apšviestos linijomis tarp sijų, su atspindžiais nuo vandens
+  ypatinga(B, 'p-sales-lameles', '#c9a273', 0.6, 'medis', `totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*(.10+.40*uVakaras)+${VAN}*raib(vWp.xz*.8)*(.07+.14*uVakaras)*step(vWn.y,-.5);`);
+  ypatinga(B, 'p-grindys-salei', '#dccbb0', 0.34, 'plyteles-30', `totalEmissiveRadiance+=diffuseColor.rgb*${SIL}*(.08+.20*uVakaras);`);
+  const vanduo = (id, sp, gilus) => ypatinga(B, id, sp, 0.06, 'mozaika', `float k=raib(vWp.xz*.62+rip(vWp.xz)*.5); totalEmissiveRadiance+=diffuseColor.rgb*(.22+.50*uVakaras)+vec3(.75,1.,1.)*k*(.20+.22*uVakaras);`, { opacity: 0.93, skaidrumas: 0.1, langai: false, envMapIntensity: 1.5, depthWrite: false }, (f) => f.replace(':vWp.xz;', ':vWp.xz+rip(vWp.xz)*.22;').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{ vec2 rr=rip(vWp.xz*1.7); normal=normalize(normal+(viewMatrix*vec4(rr.x*.07,0.,rr.y*.07,0.)).xyz); }`).replace('diffuseColor.rgb*=sp;', `diffuseColor.rgb*=mix(vec3(1.),sp,.75)*mix(vec3(${gilus}),vec3(1.12),smoothstep(.2,.8,nB(vWp.xz*.35)));`));
+  vanduo('p-vanduo', '#2fb0ba', '.72,.86,.95'); vanduo('p-vanduo-saltas', '#1f6f9e', '.70,.82,.95');
+  // Akustinių lubų skydas tarp sijų: medinės lamelės ant tamsaus pagrindo, šviesos linijos pakraščiuose
+  r('p-lubos-lameles', (k, w, d, h) => { k.d('v-juoda', w, 0.03, d, 0, h - 0.03); const n = Math.max(4, Math.round((d - 0.36) / 0.17)), p = (d - 0.36) / n; for (let i = 0; i < n; i++) k.d('p-sales-lameles', w, h - 0.05, 0.075, 0, 0.02, -d / 2 + 0.18 + p * (i + 0.5)); for (const s of [-1, 1]) k.d('v-lempa', w - 0.2, 0.02, 0.05, 0, h - 0.07, s * (d / 2 - 0.09)); });
+  // Žiedinis šviestuvas virš baseino
+  r('p-ziedo-lempa', (k, w, d, h) => { const R = w / 2; k.geom('v-juoda', new THREE.TorusGeometry(R, 0.045, 6, 56).rotateX(PI / 2).scale(1, 1.6, 1), 0, 0.06, 0); k.geom('v-lempa', new THREE.TorusGeometry(R, 0.04, 6, 56).rotateX(PI / 2), 0, -0.01, 0); for (let i = 0; i < 3; i++) { const f = (i * 2 * PI) / 3; k.pagal('v-juoda', [[Math.cos(f) * R, 0.1, Math.sin(f) * R], [Math.cos(f) * R * 0.1, h, Math.sin(f) * R * 0.1]], 0.006, 4); } });
   // Tas pats fasadas ant skirtingos laikančios sienos (sąmatai); piešia siena, todėl fasado sistema pati nieko nededa
   for (const f of ['p-rastai', 'p-lentos-rudos', 'p-degintas', 'p-plyta', 'p-klintis', 'p-akmuo-tamsus', 'p-tinkas', 'p-varis']) for (const k of ['mediena', 'klt', 'muras', 'gelzbetonis']) m0(`${f}-${k}`, ...A[f]);
   for (const k of ['mediena', 'gelzbetonis']) m0(`p-dazytas-${k}`, ...A['p-dazai']);
@@ -60,12 +87,13 @@ export default (B) => {
     const k = new Klojykla(M), [w, d, h] = el.dydis, v = el.meta.vaizdui, T = el.medz, vand = v.saltas ? 'p-vanduo-saltas' : 'p-vanduo', g1 = v.gyliai[0], g2 = v.gyliai[1], VL = h - 0.015, t = 0.2;   // VL – vandens lygis
     if (v.forma === 'apvalus') {
       const R = w / 2; k.geom(T, new THREE.CylinderGeometry(R, R, h - 0.15, 48, 1, true).scale(-1, 1, 1), 0, (h - 0.15) / 2 + 0.15, 0); k.c(T, R + t, R + t, 0.15, 0, 0, 0, 48);
-      const rg = new THREE.RingGeometry(R - 0.02, R + 0.35, 48); rg.rotateX(-PI / 2); k.geom('p-marmuras', rg, 0, h + 0.035, 0); k.geom('p-marmuras', new THREE.CylinderGeometry(R, R, 0.06, 48, 1, true).scale(-1, 1, 1), 0, h + 0.005, 0); k.c(vand, R - 0.01, R - 0.01, 0.01, 0, VL, 0, 48);
+      const rg = new THREE.RingGeometry(R - 0.02, R + 0.35, 48); rg.rotateX(-PI / 2); k.geom('p-marmuras', rg, 0, h + 0.035, 0); { const mz = new THREE.RingGeometry(R + 0.35, R + 0.85, 48); mz.rotateX(-PI / 2); k.geom('p-mozaika', mz, 0, h + 0.033, 0); } k.geom('p-marmuras', new THREE.CylinderGeometry(R, R, 0.06, 48, 1, true).scale(-1, 1, 1), 0, h + 0.005, 0); k.c(vand, R - 0.01, R - 0.01, 0.01, 0, VL, 0, 48);
       const su = new THREE.RingGeometry(R - 0.55, R, 44, 1, 0.5, 5.2); su.rotateX(-PI / 2); k.geom(T, su, 0, h - 0.55, 0); k.geom(T, new THREE.CylinderGeometry(R - 0.55, R - 0.55, h - 0.7, 44, 1, true, 0.5 + PI / 2, 5.2), 0, 0.15 + (h - 0.7) / 2, 0);
       for (let i = 0; i < 4; i++) k.d(T, 1.6, (h - 0.15) * (0.8 - i * 0.2), 0.32, 0, 0.15, R - 0.25 - i * 0.32); for (let i = 0; i < 8; i++) { const f = (i * PI) / 4 + 0.4; k.c('p-povandenine', 0.09, 0.09, 0.02, Math.cos(f) * (R - 0.02), h - 0.75, Math.sin(f) * (R - 0.02), 12, [PI / 2, 0, 0]); }
     } else {
       k.d(T, w, 0.15 + (g2 - g1) * 0, d, 0, 0); if (g2 - g1 > 0.05) { const s = new THREE.Shape([new THREE.Vector2(-w / 2, 0.15), new THREE.Vector2(w / 2, 0.15), new THREE.Vector2(-w / 2, 0.15 + g2 - g1)]); k.geom(T, new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), 0, 0, -d / 2); }
       for (const s of [-1, 1]) { k.d(T, w + 2 * t, h - 0.02, t, 0, 0, s * (d / 2 + t / 2)); k.d(T, t, h - 0.02, d, s * (w / 2 + t / 2), 0); k.d('p-marmuras', w + 0.6, 0.055, 0.3, 0, h - 0.015, s * (d / 2 + 0.14)); k.d('p-marmuras', 0.3, 0.055, d - 0.02, s * (w / 2 + 0.14), h - 0.015); }
+      if (!v.pakeltas) for (const s of [-1, 1]) { k.d('p-mozaika', w + 1.6, 0.01, 0.5, 0, h + 0.025, s * (d / 2 + 0.54)); k.d('p-mozaika', 0.5, 0.01, d + 0.58, s * (w / 2 + 0.54), h + 0.025); }
       k.d(vand, w - 0.01, 0.01, d - 0.01, 0, VL);
       if (v.pakeltas) { for (const s of [-1, 1]) { k.d('p-termo', w + 2 * t + 0.08, 0.38, 0.05, 0, h - 0.42, s * (d / 2 + t + 0.02)); k.d('p-termo', 0.05, 0.38, d + 2 * t + 0.08, s * (w / 2 + t + 0.02), h - 0.42); } k.d('p-termo', 1.6, 0.2, 0.35, -w / 2 + 0.9, h - 0.4, d / 2 + t + 0.2); }
       const sk = Math.round(g1 / 0.17), L = Math.min(1.6, d * 0.4), sg = 0.28, pl = !v.takeliai, dno = 0.15 + g2 - g1; if (g1 > 0.6) for (let i = 1; i < sk; i++) k.d(T, sg, ((h - dno) * (sk - i)) / sk, pl ? L : 1.1, -w / 2 + sg * (i - 0.5), dno, d / 2 - (pl ? L : 1.1) / 2);   // laiptai seklesnėje pusėje
