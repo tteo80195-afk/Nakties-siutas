@@ -839,7 +839,7 @@
     for (const s of [-o.w / 2 + 6, 0, o.w / 2 - 6]) for (const dep of [15, 35, 60]) {
       const q = [c[0] + u[0] * s - out[0] * dep, c[1] + u[1] * s - out[1] * dep];
       let hit = false;
-      for (const r of m.roofs) { if (!r.pitched) continue; for (const f of r.faces || []) { if (!f.pl || !G.inPoly(q, f.pts.map((a) => [a[0], a[1]]))) continue; hit = true; const key = [f.pl.a, f.pl.b, f.pl.c].map((v) => v.toFixed(4)).join(); if (!seen.has(key)) { seen.add(key); planes.push(f.pl); } if (f.pl.a * q[0] + f.pl.b * q[1] + f.pl.c < top - 0.5) need = true; } }
+      for (const r of m.roofs) { if (!r.pitched || r.level < li) continue; /* e1228: žemesnio priestato stogas viršutinio aukšto lango nekerpa (Aruodo 06) */ for (const f of r.faces || []) { if (!f.pl || !G.inPoly(q, f.pts.map((a) => [a[0], a[1]]))) continue; hit = true; const key = [f.pl.a, f.pl.b, f.pl.c].map((v) => v.toFixed(4)).join(); if (!seen.has(key)) { seen.add(key); planes.push(f.pl); } if (f.pl.a * q[0] + f.pl.b * q[1] + f.pl.c < top - 0.5) need = true; } }
       if (hit) break;
     }
     if (!need || !planes.length) return;
