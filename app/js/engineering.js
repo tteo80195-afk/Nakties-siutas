@@ -1039,7 +1039,7 @@
         });
       });
     });
-    /* dūmų detektoriai: kiekviename aukšte ir koridoriuose prie miegamųjų; CO – prie kuro katilo ar židinio */
+    /* dūmų detektoriai: kiekviename miegamajame ir koridoriuje prieš miegamuosius (PAGD 1-66 52 p.; e1228 – miegamųjų anksčiau trūko), kituose aukštuose – bent vienas; CO – prie kuro katilo ar židinio */
     const keepU = (ctx.keep && ctx.keep.user) || [];
     const hasDet = new Set(p.items.filter((it) => it.cat === 'smoke').map((it) => { const r = roomAt(p, it.level, [it.x, it.y]); return r ? r.id : ''; }).concat(keepU.filter((q) => q.t === 'smoke' || q.t === 'smokeco').map((q) => q.room)));
     const ceilSpot = (R) => {
@@ -1056,7 +1056,7 @@
       if (fuel === 'gas' || fuel === 'pellet') { const T = rooms.find((R) => R.r.id === (ctx.src && ctx.src.room)) || rooms.find((R) => R.type === 'tech'); if (T && T.li === li) det(T, 'smokeco'); }
       rooms.filter((R) => R.its.some((i) => (N.ITEMS[i.cat] || {}).sym === 'fireplace' && i.cat !== 'fireplace-bio')).forEach((R) => det(R, 'smokeco'));
       const circ = rooms.filter((R) => R.type === 'corridor' || R.type === 'hall').sort((a, b) => b.area - a.area);
-      if (rooms.some((R) => R.type === 'bedroom' || R.type === 'kids')) circ.forEach((R) => det(R, 'smoke'));
+      if (rooms.some((R) => R.type === 'bedroom' || R.type === 'kids')) { rooms.filter((R) => R.type === 'bedroom' || R.type === 'kids').forEach((R) => det(R, 'smoke')); circ.forEach((R) => det(R, 'smoke')); }
       if (!rooms.some((R) => hasDet.has(R.r.id))) {
         const R = circ[0] || rooms.find((x) => x.type === 'living') || rooms.slice().sort((a, b) => b.area - a.area)[0];
         if (R) det(R, 'smoke');
@@ -4572,6 +4572,7 @@
     levels.forEach((li) => {
       const has = E.some((q) => q.level === li && (q.t === 'smoke' || q.t === 'smokeco')) || p.items.some((it) => it.level === li && it.cat === 'smoke');
       if (!has) out.push({ lvl: 'warn', msg: `${N.levelName(li)}: nėra dūmų detektoriaus (privalomas kiekviename aukšte).` });
+      indoor(p, li).filter((r) => r.type === 'bedroom' || r.type === 'kids').forEach((r) => { if (!E.some((q) => q.room === r.id && (q.t === 'smoke' || q.t === 'smokeco')) && !p.items.some((it) => it.cat === 'smoke' && it.level === li && G.inPoly([it.x, it.y], r.pts))) out.push({ lvl: 'warn', msg: `${rn(r)}: nėra dūmų detektoriaus (reikia kiekviename miegamajame).` }); });
     });
     // kambariai su šviestuvais, bet be jungiklio
     levels.forEach((li) => indoor(p, li).forEach((r) => {

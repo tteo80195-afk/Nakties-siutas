@@ -2,16 +2,17 @@
 
 Šaka `darbas/e1228-statybininkas`. Žyma „neperžiūrėta specialisto – tik pagalbinė priemonė“ lieka.
 
-**Padaryta**
-- (3) Viena U vertė visur: sluoksnių lentelė = energinė klasė = šilumos nuostoliai (`N.Statyb.uEnv`). Prieš: grindys 0,133 / 0,105 / 0,063, skyrėsi 29/29 šablonų; po: 0/29. Klasės nepakito (29 × A++), sąmata nepakito (`golden --check` 29/29).
+**Padaryta** (1) 36617945 inžinerijos lapai: 5 planai aukštui + 4 schemos, PDF mastelis 29 šablonai, 331 lapas, nuokrypis 0,000 mm (`statyb-lapai` 1001/1001).
+(2) normos: formulė, įstatyti dydžiai, riba, punktas lange, PDF, CSV; `statyb-normu-skaiciavimai` 4374/4374. Rasta ir rodoma „iš dalies“: miegamųjų langai 1:8, o STR 2.02.09 iki 2026-12-31 prašo 1:6. Signalizatorius kiekviename miegamajame (+31…186 €, golden įrašyta).
+(3) vienas skaičius lange, sąmatoje, PDF, CSV: `statyb-vienas-skaicius` 1244/1244, 29 šablonai, skirtumas 0; U – 4aa4a425.
+(5) etapų kortelės (skirtukas „Brigadai“, PDF, CSV): darbai, įrankiai, žmonės, valandos, patikros prieš uždengiant.
 
-**Daroma** – (3) `N.Statyb.facts` ir testas per 29 šablonus; (1) inžinerijos lapai.
+**Daroma** (4) trys namai nepriklausomai; (6) mazgai iš tikrų sluoksnių.
 
-**Liko** – (2), (4), (5), (6).
-
-**Nepatikrinta** – grunto λ = 2,0 W/(m·K) tikslinama pagal geologiją.
+**Nepatikrinta** – grunto λ = 2,0 ir grindų temperatūros pataisa 0,6 (prielaidos); įrankių sąrašas – įprasta praktika, ne norma; normų punktai skaityti teisės aktų veidrodyje, ne e-tar.lt.
 
 **Prašymai**
-- → KAINOS: `prices-sheet.js` / `quantities.js` PAM-06 – norma „XPS šiltinimas 15 cm“, o rūsio sienai pagal LST EN ISO 13370 U ≤ 0,12 pasiekti reikia 24 cm (su 15 cm U = 0,173, `su-rusiu` klasė A+). Pakeisti storį ir kainą.
-- → KOKYBĖ: `tikslumas-energija.js` (3) ir `energija-rankinis.js` (4) turi įrašytą lentelinę grindų U 0,105 (be tikrų sluoksnių ir B′); nauja vertė iš sluoksnių ir STR 2.01.02 2 priedo 15.1 p. – 0,0916–0,1158. Klaidų ribų nekeičiau, testų neliečiau.
-- → APDAILA: `materials` MAT-CEIL-GK spalva `#fffffe` ≠ N.MAT `#fbfbf9` (`test:core` krito jau prieš mane, 9e3ba13e).
+- → KAINOS: PAM-06 (`prices-sheet.js`, `quantities.js`) – „XPS 15 cm“, o rūsio sienai U ≤ 0,12 reikia 24 cm (su 15 cm U = 0,173). `simui.js:38` – vien parodžius kainas įrašoma šiandienos pradžia, trukmė `seimos-100` pasikeičia 285 → 275 d.
+- → KOKYBĖ: `tikslumas-energija`, `energija-patikra`, `energija-rankinis` turi įrašytą lentelinę grindų U 0,105; iš sluoksnių ir B′ – 0,0916–0,1158. `kokybe-statybininkas` S1 grindų ir pamatų ieško `D.struct` (radiniai) – jie yra `N.Statyb.constructions(p).floor / found`. Ribų nekeičiau, testų neliečiau.
+- → KOKYBĖ: `leidimo-zip` tikisi 8 failų, o pakete jų 11 (dabar 13); `dxf-audit` reikia python `ezdxf`. `regresija-t3` ELE-06 krinta ir bazėje.
+- → APDAILA: MAT-CEIL-GK spalva `#fffffe` ≠ N.MAT `#fbfbf9` (`test:core` krito ir bazėje 9e3ba13e).

@@ -144,7 +144,7 @@
     const lt = (s) => { s = String(s); let t = N.Statyb.tr(s); if (t === s) t = N.Statyb.tr(asc(s)); return (lt0 || ((x) => x))(asc(t)); }; // EN: verčiama prieš keičiant ženklus į ASCII
     const W = 297, M = 14, ink = () => doc.setTextColor(17, 19, 23), mut = () => doc.setTextColor(93, 101, 115);
     const head = (title, sub) => { doc.addPage(); doc.setFont('helvetica', 'bold'); doc.setFontSize(16); ink(); doc.text(lt(title), M, 16); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); mut(); doc.text(lt(sub), M, 22); };
-    let pages = 0;
+    let pages = S.mainPages ? S.mainPages(doc, p, lt0) : 0; // e1228: pagrindiniai skaičiai ir normų skaičiavimai
     // 1) konstrukcijų sluoksniai – dvi skiltys
     const K = kinds(p);
     head('Konstrukcijų sluoksniai', NOTE);
@@ -211,6 +211,7 @@
   function zipFiles(p) {
     const f = [{ name: '08 Konstrukcijų sluoksniai.csv', data: layersCSV(p), desc: 'konstrukcijų sluoksniai: medžiaga, storis, λ, R ir U (preliminaru)' }];
     if (S.mep) f.push({ name: '09 Inžinerijos kiekiai.csv', data: mepCSV(p), desc: 'inžinerinių sistemų kiekiai pagal sistemas ir patalpas (pasiūlymas, ne darbo projektas)' });
+    if (S.facts) f.push({ name: '11 Pagrindiniai skaičiai.csv', data: S.factsCSV(p), desc: 'plotai, pamatai, betonas, U vertės, darbo valandos – tie patys kaip sąmatoje ir PDF' }, { name: '12 Normų skaičiavimai.csv', data: S.normCSV(p), desc: 'normų patikros: formulė, įstatyti dydžiai, riba, šaltinis (ne teisinė išvada)' });
     const bytes = N.DXF && N.DXF.toBytes ? N.DXF.toBytes(dxf(p)) : dxf(p);
     f.push({ name: '10 Inžinerijos schemos ir sluoksniai.dxf', data: bytes, desc: 'inžinerijos schemos pagal aukštus (sluoksniai INZ_…) ir konstrukcijų pjūviai su sluoksnių lentele (KONSTR_…), AutoCAD R12' });
     return f;
@@ -230,14 +231,18 @@
       <table data-docs><thead><tr><th>Dokumentas</th><th>Turinys</th><th></th></tr></thead><tbody>
       ${S.mepSheets ? `<tr><td>Inžinerijos lapai (PDF)</td><td class="mu">${S.mepSheets(p).length} lapų: apšvietimas, rozetės ir galia, vandentiekis ir nuotekos, šildymas, vėdinimas; skydo ir stovų schemos. Tikslus mastelis 1:50, A3 / A2 / A1</td><td><button type="button" class="btn sm" data-sx="lapai">Atsisiųsti</button></td></tr>` : ''}
       <tr><td>Konstrukcijų sluoksniai (CSV)</td><td class="mu">${K.length} konstrukcijos: sluoksnis, storis, λ, R, U</td><td><button type="button" class="btn sm" data-sx="csvL">Atsisiųsti</button></td></tr>
+      <tr><td>Pagrindiniai skaičiai (CSV)</td><td class="mu">plotai, pamatų ilgis, betonas, U vertės, darbo valandos</td><td><button type="button" class="btn sm" data-sx="csvF">Atsisiųsti</button></td></tr>
+      <tr><td>Normų skaičiavimai (CSV)</td><td class="mu">formulė, įstatyti dydžiai, riba ir šaltinis kiekvienai patikrai</td><td><button type="button" class="btn sm" data-sx="csvN">Atsisiųsti</button></td></tr>
       <tr><td>Inžinerijos kiekiai (CSV)</td><td class="mu">4 sistemos ir suvestinė pagal patalpas</td><td><button type="button" class="btn sm" data-sx="csvM">Atsisiųsti</button></td></tr>
       <tr><td>Inžinerijos schemos ir sluoksniai (DXF)</td><td class="mu">schemos pagal aukštus atskirais sluoksniais (INZ_…) ir konstrukcijų pjūviai (KONSTR_…)</td><td><button type="button" class="btn sm" data-sx="dxf">Atsisiųsti</button></td></tr>
       </tbody></table>
-      <h3>Sluoksnių lentelė (peržiūra)</h3><table data-docs-prev><thead><tr><th>Konstrukcija</th><th>Sluoksniai (iš vidaus į išorę)</th><th class="n">Storis, cm</th><th class="n">U, W/(m²·K)</th></tr></thead><tbody>${K.map((k) => `<tr><td>${esc(k.name)}<br><span class="mu">${esc(k.presetName)}</span></td><td class="mu">${k.rows.map((r) => esc(r.name) + (r.kind === 'mem' ? '' : ' ' + fn(r.t, r.t % 1 ? 1 : 0) + ' mm')).join(' · ')}</td><td class="n">${fn(k.t / 10, 1)}</td><td class="n">${fn(k.U, 3)}</td></tr>`).join('')}</tbody></table>`;
+      ${S.factsHtml ? S.factsHtml(p) : ''}<h3>Sluoksnių lentelė (peržiūra)</h3><table data-docs-prev><thead><tr><th>Konstrukcija</th><th>Sluoksniai (iš vidaus į išorę)</th><th class="n">Storis, cm</th><th class="n">U, W/(m²·K)</th></tr></thead><tbody>${K.map((k) => `<tr><td>${esc(k.name)}<br><span class="mu">${esc(k.presetName)}</span></td><td class="mu">${k.rows.map((r) => esc(r.name) + (r.kind === 'mem' ? '' : ' ' + fn(r.t, r.t % 1 ? 1 : 0) + ' mm')).join(' · ')}</td><td class="n">${fn(k.t / 10, 1)}</td><td class="n">${fn(k.U, 3)}</td></tr>`).join('')}</tbody></table>`;
   }, act(el, app) {
     const a = el.dataset.sx, p = app.p, base = (app.fileBase ? app.fileBase() : (p.name || 'namas')).replace(/\s+/g, ' ');
     if (a === 'lapai') S.savePdf(el, app, S.mepPdf(p), 'inžinerijos lapai.pdf');
     if (a === 'csvL') download(base + ' – ' + S.tr('konstrukcijų sluoksniai.csv'), layersCSV(p), 'text/csv;charset=utf-8');
+    if (a === 'csvF') download(base + ' – ' + S.tr('pagrindiniai skaičiai.csv'), S.factsCSV(p), 'text/csv;charset=utf-8');
+    if (a === 'csvN') download(base + ' – ' + S.tr('normų skaičiavimai.csv'), S.normCSV(p), 'text/csv;charset=utf-8');
     if (a === 'csvM') download(base + ' – ' + S.tr('inžinerijos kiekiai.csv'), mepCSV(p), 'text/csv;charset=utf-8');
     if (a === 'dxf') download(base + ' – ' + S.tr('inžinerijos schemos ir sluoksniai.dxf'), N.DXF && N.DXF.toBytes ? N.DXF.toBytes(dxf(p)) : dxf(p), 'application/dxf');
     return null;

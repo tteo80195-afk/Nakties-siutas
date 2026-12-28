@@ -27,7 +27,7 @@
     let env = null;
     try {
       const e = N.Norms && N.Norms.energy ? (N.Norms.cached || N.Norms).energy(p) : null;
-      if (e && e.el) { env = { bridge: { ua: e.Hbridge }, Htr: e.Htr, Hve: e.Hve, cls: e.cls }; Object.keys(e.el).forEach((k) => { const x = e.el[k]; env[k] = { a: x.a, ua: x.ua, u: x.a > 0.01 ? x.ua / x.a : null, len: x.len }; }); }
+      if (e && e.el) { env = { bridge: { ua: e.Hbridge }, Htr: e.Htr, Hve: e.Hve, cls: e.cls }; Object.keys(e.el).forEach((k) => { const x = e.el[k]; env[k] = { a: x.a, ua: x.ua, u: x.a > 0.01 ? (k === 'floor' && e.uBaseFloor == null ? x.ua / x.a / (e.fF || 1) : x.ua / x.a) : null, f: k === 'floor' && e.uBaseFloor == null ? e.fF : 1, len: x.len }; }); }
     } catch (x) { env = null; }
     out.envelope = env;
     return out;

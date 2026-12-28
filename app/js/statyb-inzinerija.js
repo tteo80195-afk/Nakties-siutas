@@ -664,7 +664,7 @@
     [['Mastelis', KD.noScale ? 'be mastelio' : '1:' + best.S], ['Formatas', f[0]], ['Lapas', num]].forEach(([a, b], i) => { T(cx[i] + 2, y + 6 * z, a, 2.2 * (o.a4 ? 0.85 : 1), false, C.mu); T(cx[i] + 2, y + 15 * z, b, (i === 0 && KD.noScale ? 3 : 4) * (o.a4 ? 0.7 : 1), true); });
     return { S: best.S, fmt: f[0], title, num, noScale: !!KD.noScale, kind: it.kind, arg: it.arg, info: r.info };
   }
-  const ltPdf = (lt0) => { const asc = (s) => String(s).replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/→/g, '->').replace(/′/g, "'").replace(/[  ]/g, ' '); return (s) => { s = String(s); return (lt0 || ((x) => x))(asc(S.tr ? S.tr(s) : s)); }; };
+  const ltPdf = (lt0) => { const asc = (s) => String(s).replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/→/g, '->').replace(/′/g, "'").replace(/Φ/g, 'F').replace(/Ψ/g, 'Psi').replace(/λ/g, 'lambda').replace(/Σ/g, 'Suma').replace(/⌈|⌉/g, '').replace(/Δ/g, 'd').replace(/[  ]/g, ' '); return (s) => { s = String(s); return (lt0 || ((x) => x))(asc(S.tr ? S.tr(s) : s)); }; };
   function sheetPages(doc, p, lt0, o) { const lt = ltPdf(lt0), done = []; ((o && o.list) || mepSheets(p)).forEach((it) => { try { const r = sheetPage(doc, p, it, lt, o); if (r) done.push(r); } catch (e) { if (N.reportError) N.reportError('statyb.lapas.' + it.kind, e); else console.error(e); } }); return done; }
   S.jsPDF = async () => { const L = N._pdfLib; if (!L || !L.loadPdf) return null; await L.loadPdf(); return window.jspdf; };
   /** Lietuviškas šriftas (ta pati programos PDF biblioteka); grąžina teksto keitiklį. */
@@ -683,5 +683,7 @@
     if (done.length) doc.deletePage(1);
     sheetsPdf.last = done; return done.length ? doc.output('blob') : null;
   }
-  Object.assign(S, { mepSheets, sheetPage, sheetPages, sheetsPdf, mepPdf: (p) => sheetsPdf(p, mepSheets(p)), drawPrims, sheetKit: { Out, Sym, Column, Sch, C, FLAG, circ, scaleBar, fn, short } });
+  Object.assign(S, { mepSheets, sheetPage, sheetPages, sheetsPdf, ltPdf, mepPdf: (p) => sheetsPdf(p, mepSheets(p)), drawPrims, sheetKit: { Out, Sym, Column, Sch, C, FLAG, circ, scaleBar, fn, short } });
+  /** Lapų rūšys ir jų pavadinimai (inžinerijos planai, schemos, mazgai) – sąrašas kitiems moduliams. */
+  DR.SHEETS = () => Object.keys(DR.kinds).map((k) => ({ kind: k, name: DR.kinds[k].name || k }));
 })();

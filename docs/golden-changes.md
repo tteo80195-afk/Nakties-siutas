@@ -5,39 +5,39 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 833 291 € (**+27,57 %**; šablonų pokytis +20,78 % … +43,08 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 836 140 € (**+27,61 %**; šablonų pokytis +20,83 % … +43,13 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 331 246 | +28,64 % | 19,8 % |
-| barn-15 | 248 894 | 303 013 | +21,74 % | 17,5 % |
-| barn-90 | 195 642 | 237 800 | +21,55 % | 14,6 % |
-| cabin-40 | 122 224 | 154 659 | +26,54 % | 17,6 % |
-| drugelis-110 | 206 824 | 255 071 | +23,33 % | 16,8 % |
-| dviaukstis-180 | 292 600 | 385 110 | +31,62 % | 25,3 % |
-| dviaukstis-terasa | 249 009 | 312 157 | +25,36 % | 18,3 % |
-| dvibutis | 327 747 | 410 739 | +25,32 % | 18,7 % |
-| erdvus-120 | 218 822 | 274 395 | +25,40 % | 21,0 % |
-| jaukus-80 | 158 862 | 203 145 | +27,88 % | 22,2 % |
-| keturslaitis-140 | 241 578 | 310 848 | +28,67 % | 19,7 % |
-| klasika-mansarda | 248 898 | 300 613 | +20,78 % | 23,0 % |
-| kompaktiskas-110 | 187 515 | 238 074 | +26,96 % | 21,0 % |
-| kubas-160 | 279 994 | 341 053 | +21,81 % | 20,3 % |
-| l-150 | 245 908 | 314 863 | +28,04 % | 20,2 % |
-| mansarda-130 | 243 807 | 299 853 | +22,99 % | 24,6 % |
-| miesto-3 | 252 416 | 316 186 | +25,26 % | 23,5 % |
-| mini-barn-60 | 151 209 | 198 347 | +31,17 % | 15,7 % |
-| pusantro-160 | 276 411 | 340 728 | +23,27 % | 25,5 % |
-| seimos-100 | 180 689 | 233 431 | +29,19 % | 21,1 % |
-| skandinaviskas-120 | 225 792 | 288 999 | +27,99 % | 15,0 % |
-| sodyba-pirtis | 214 193 | 272 975 | +27,44 % | 14,8 % |
-| su-garazu-120 | 193 824 | 256 776 | +32,48 % | 22,2 % |
-| su-garazu-180 | 306 709 | 415 654 | +35,52 % | 26,1 % |
-| su-kabinetu-garazu | 328 477 | 469 984 | +43,08 % | 24,9 % |
-| su-rusiu | 305 044 | 374 792 | +22,87 % | 20,1 % |
-| vienslaitis-100 | 185 833 | 232 299 | +25,00 % | 21,5 % |
-| vila-220 | 388 237 | 515 751 | +32,84 % | 22,7 % |
-| zalias-130 | 189 753 | 244 730 | +28,97 % | 14,7 % |
+| atriumas-170 | 257 501 | 331 339 | +28,67 % | 19,8 % |
+| barn-15 | 248 894 | 303 137 | +21,79 % | 17,5 % |
+| barn-90 | 195 642 | 237 862 | +21,58 % | 14,6 % |
+| cabin-40 | 122 224 | 154 690 | +26,56 % | 17,6 % |
+| drugelis-110 | 206 824 | 255 145 | +23,36 % | 16,8 % |
+| dviaukstis-180 | 292 600 | 385 203 | +31,65 % | 25,3 % |
+| dviaukstis-terasa | 249 009 | 312 281 | +25,41 % | 18,3 % |
+| dvibutis | 327 747 | 410 925 | +25,38 % | 18,7 % |
+| erdvus-120 | 218 822 | 274 488 | +25,44 % | 20,9 % |
+| jaukus-80 | 158 862 | 203 207 | +27,91 % | 22,1 % |
+| keturslaitis-140 | 241 578 | 310 941 | +28,71 % | 19,7 % |
+| klasika-mansarda | 248 898 | 300 737 | +20,83 % | 23,0 % |
+| kompaktiskas-110 | 187 515 | 238 167 | +27,01 % | 21,0 % |
+| kubas-160 | 279 994 | 341 146 | +21,84 % | 20,3 % |
+| l-150 | 245 908 | 314 987 | +28,09 % | 20,2 % |
+| mansarda-130 | 243 807 | 299 997 | +23,05 % | 24,6 % |
+| miesto-3 | 252 416 | 316 248 | +25,29 % | 23,4 % |
+| mini-barn-60 | 151 209 | 198 409 | +31,22 % | 15,7 % |
+| pusantro-160 | 276 411 | 340 882 | +23,32 % | 25,5 % |
+| seimos-100 | 180 689 | 233 524 | +29,24 % | 21,1 % |
+| skandinaviskas-120 | 225 792 | 289 092 | +28,03 % | 15,0 % |
+| sodyba-pirtis | 214 193 | 273 037 | +27,47 % | 14,8 % |
+| su-garazu-120 | 193 824 | 256 869 | +32,53 % | 22,2 % |
+| su-garazu-180 | 306 709 | 415 747 | +35,55 % | 26,1 % |
+| su-kabinetu-garazu | 328 477 | 470 138 | +43,13 % | 24,8 % |
+| su-rusiu | 305 044 | 374 885 | +22,90 % | 20,1 % |
+| vienslaitis-100 | 185 833 | 232 392 | +25,05 % | 21,5 % |
+| vila-220 | 388 237 | 515 875 | +32,88 % | 22,7 % |
+| zalias-130 | 189 753 | 244 792 | +29,01 % | 14,7 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -886,3 +886,6 @@ K (2026-12-24, papildymas): statybų grafiko brigadų perkalibravimas (data/sche
 keičiasi tik laikino šildymo priedas GRF-SIL (kelių šablonų ±1–2 %), statybos eilutės nesikeičia.
 | 2026-12-24 | X (nauji namai 39 / 14, K17): mansardos apatinio lūžio šlaito aukštis neina žemiau pastogės aukšto grindų (h1 ≤ H + perdanga + 12; stogas nebedengia apatinio aukšto langų); pastogės sienos ir stogas naudoja tą patį `R.mansard` low / up / h1 (attic.js) | mansarda-130 | roof −110 €, facade +76 €, shell +53 €, interior +12 € | 299 853 € | 299 893 € (+0,01 %) |
 
+### 2026-12-28 STATYB (e1228): dūmų signalizatorius kiekviename miegamajame
+Priežastis: PAGD 2010-02-22 Nr. 1-66 taisyklių 52 p. – signalizatorius reikalingas visose patalpose, kur miegama, ir patalpose prieš jas (tekstas skaitytas teisės aktų veidrodyje – patikrinti e-tar.lt). Iki šiol modelis dėjo tik po vieną prieš miegamuosius kiekviename aukšte.
+Poveikis: visi 29 šablonai, nuo +30.95 iki +185.72 € (+0,02–0,05 %); keičiasi tik lines.mep:ELE-23, lines.mep:ELE-40 (ELE-40 – tik ten, kur pailgėjo laidas). Eur: cabin-40 154659 → 154690; jaukus-80 203145 → 203207; seimos-100 233431 → 233524; su-garazu-120 256776 → 256869; erdvus-120 274395 → 274488; l-150 314863 → 314987; su-garazu-180 415654 → 415747; atriumas-170 331246 → 331339; barn-90 237800 → 237862; barn-15 303013 → 303137; mansarda-130 299893 → 299997; klasika-mansarda 300613 → 300737; kubas-160 341053 → 341146; dviaukstis-terasa 312157 → 312281; su-rusiu 374792 → 374885; miesto-3 316186 → 316248; dvibutis 410739 → 410925; vila-220 515751 → 515875; keturslaitis-140 310848 → 310941; drugelis-110 255071 → 255145; vienslaitis-100 232299 → 232392; zalias-130 244730 → 244792; skandinaviskas-120 288999 → 289092; dviaukstis-180 385110 → 385203; kompaktiskas-110 238074 → 238167; sodyba-pirtis 272975 → 273037; su-kabinetu-garazu 469984 → 470138; mini-barn-60 198347 → 198409; pusantro-160 340728 → 340882. Testas tests/statyb-normu-skaiciavimai.js.
