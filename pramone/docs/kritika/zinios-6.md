@@ -77,6 +77,8 @@ Taisyti pirmiausia (daugiausia šablonų vienu pakeitimu):
 
 ## 5 ratas: 13 tuščių ir keistų patalpų pakartotinė patikra (15:05–15:11 UTC)
 
+**PASENĘ:** matuota sena versija; dabartinis rezultatas – `zinios-12.md` (12 iš 13 sutvarkyta).
+
 `kurimas` nepasikeitė nuo matavimo (a6b5b64), tad joje visos 13 tokios pat. Papildomai surinktos nesulietos šakos ir tos pačios patalpos nufotografuotos iš naujo: `bokstai` 1360ffe (02, 04, 08–14), `hangarai` 3536661 (23, 28, 30), `ateitis` 7bdf819 (46).
 
 **Sutvarkyta: 0 iš 13** – nei vienoje šakoje vaizdas iš esmės nepasikeitė.
