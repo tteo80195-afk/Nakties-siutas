@@ -36,7 +36,7 @@ function stogoGeom(v, tik, pakelta = 0) {
 }
 function stogas(el, M) {
   const v = el.meta.vaizdui, F = new Forma(M), r = stogoGeom(v, false); F.pr(r.T.geom(), el.medz);
-  const lenkta = v.asis.length > 12, z = v.plokste === 'banguota' && !lenkta ? 0.33 : lenkta ? 0.6 : 0.5, R = new Tinklas(), h = 0.04, w = 0.03, t = v.storis; // išilginės briaunos
+  const lenkta = v.asis.length > 12, did = Math.max(v.y1 - v.y0, v.asis[v.asis.length - 1][0] - v.asis[0][0]), z = did < 45 ? 1 : did < 80 ? 1.5 : 2, R = new Tinklas(), h = 0.05, w = 0.05, t = v.storis; // plokščių siūlės (1 m plokštė); dideliam stogui rodoma kas antra – tankesnės iš toli susilieja į ratilus
   for (let y = v.y0 + z / 2; y < v.y1; y += z) for (let i = 0; i + 1 < r.ss.length; i++) { const s0 = r.ss[i], s1 = r.ss[i + 1]; if (s1 - s0 < 0.05 || r.skyle((s0 + s1) / 2, y)) continue; const a = r.ties(s0, t - 0.005), b = r.ties(s1, t - 0.005), A = r.ties(s0, t + h), B = r.ties(s1, t + h); R.q([A[0], A[1], y + w * 0.6], [B[0], B[1], y + w * 0.6], [B[0], B[1], y - w * 0.6], [A[0], A[1], y - w * 0.6]); R.q([a[0], a[1], y + w], [b[0], b[1], y + w], [B[0], B[1], y + w * 0.6], [A[0], A[1], y + w * 0.6]); R.q([b[0], b[1], y - w], [a[0], a[1], y - w], [A[0], A[1], y - w * 0.6], [B[0], B[1], y - w * 0.6]); }
   F.pr(R.geom(), el.medz);
   if (!lenkta) for (let i = 1; i + 1 < v.asis.length; i++) { const [x, y] = v.asis[i], kr = y > v.asis[i - 1][1] && y > v.asis[i + 1][1]; if (kr && !v.juostos.some((j) => Math.abs((j[2] + j[3]) / 2 - r.S[i]) < 0.2)) { const n0 = v.asis[i + 1], a = Math.atan2(y - n0[1], n0[0] - x); for (const q of [-1, 1]) F.d(0.34, 0.03, v.y1 - v.y0, x + q * 0.16, y + t + 0.03, 0, el.medz, -q * a); } }

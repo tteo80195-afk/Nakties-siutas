@@ -1,14 +1,15 @@
-# HANGARAI – būsena (2026-12-28 12:55 UTC)
+# HANGARAI – būsena (2026-12-28 13:10 UTC)
 
 **Padaryta** (šaka `pramone/hangarai`)
+- **2 ratas:** oro uosto parkingas – 3,27 → 1,42 mln. trikampių (toli stovintys automobiliai supaprastinti), klostytas trijų atspalvių fasadas su tarpais, laiptinių bokštai su „P“, saulės elektrinė ant viršaus. Sandėlį pavertus angaru, servisu, sporto sale ar pastoge dokų nelieka, o angare atsiranda lėktuvų vartai per visą tarpatramį (testas – visi 8 šablonai). Stogo ir lamelių „ratilų“ žiūrėtuose vaizduose nebėra. Santraukoje – dokai, vartai, vietos, laisvas aukštis. `po-parku` atramos be pamato nebekartoja (juostiniai pamatai).
 - **Parkingas:** 8 šablonai (miesto, požeminis po parku, pusaukščių, prekybos, oro uosto, įkrovimo, persėdimo, biurų). 108 atvejai per `patikra` – 0 klaidų. Ribos iš ZINIOS (keliai iki laiptinės, rampų nuolydis ir skaičius, gylis, vietos žmonėms su negalia, įkrovimas).
 - **Hangaras:** 8 šablonai, 108 atvejai – 0 klaidų, kūrimas iki 273 ms (150 derinių, be kitos apkrovos). Gamyklos vidus: linijos, saugos takai, robotų tvorelės, kranas. Planas su ašimis: įranga matoma visuose keturiuose žiūrėtuose šablonuose.
-- **Išnaudojimas:** visuose 16 šablonų nė vieno laikančio elemento > 100 % (STATYB skaičiavimas). Atsitiktiniai: hangaras 2 iš 220 (abu – vėjo apvirtimas, žr. prašymą); parkingas 0 iš 80, kituose 100 – 3 iš 50 ir 3 iš 50, didžiuma pusaukščiai dėl skaičiuoklės (žr. prašymą).
+- **Išnaudojimas:** su nauju STATYB plokščių svoriu visuose 16 šablonų nė vieno laikančio elemento > 100 %. Atsitiktiniai: hangaras 0 iš 60, parkingas 2 iš 60 (žr. prašymą dėl pusaukščių; antro atvejo nenagrinėjau).
 - **Vakaras ir telefonas:** hangaruose šviečia stoglangiai, langai ir fasado prožektoriai; 390 px plotyje žiūrėti 4 šablonai – telpa.
 - **Statybininkams:** hangaras – sniegas, vėjas, gruntas; parkingas – gruntas, plokštės storis. Visi keičia konstrukciją ir kainą.
 - **Parkingas po bokštu:** `suParkingu(modelis)` (`tipai/parkingas/popastatu.js`), pritaikytas prie naujo bokštų rūsio su laiptinėmis į lauką. 27 atvejai – 0 klaidų, kelias iki laiptinės 25–35 m. Vietos: miesto-biurai 390 → 579, super-80 524 → 704, apvalus 232 → 334, lesis-prie-upes 130 → 168, pakopinis 124 → 151. butu-bokstas ir istrizas-tinklas – paliekamas jų rūsys, ten vietų daugiau.
 
-**Daroma** – laukiu 2 rato; toliau vaizdų smulkmenos ir šakos suliejimai.
+**Daroma** – atsitiktinių parkingų perkrovos, vaizdų peržiūra iš arti.
 
 **Nepatikrinta** – aklakelių ilgis (norma – pusė kelio); vietos plotis 2,5 m ir sprinklerių slenkstis (šaltinio neturiu); A tipo vietos tik pasakytos tekstu; hangaro kūrimo laikas, kai kompiuteris apkrautas (matyta iki 2 s). Po daugiabučiu parkingas netelpa: rūsio sienos kas 6 m.
 
