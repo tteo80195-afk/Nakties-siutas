@@ -10,7 +10,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { M, vakaras, bendri } from './medziagos.js';
 import { statyk } from './statinys.js';
 import { modelioDezute } from '../branduolys/modelis.js';
-import { ismesk, elementasPagalPataikyma } from './surinktuvas.js';
+import { ismesk, elementasPagalPataikyma, rodykJuosta } from './surinktuvas.js';
 import { aplinkaPagal } from './registrai.js';
 import { sukurkSklypa } from './sklypas.js';
 import { aukstoRaktas } from '../branduolys/modelis.js';
@@ -84,7 +84,7 @@ export class Vaizdas {
   }
   // Vidaus daiktai, iš kameros mažesni nei keli taškai, nepiešiami (dangoraižyje – milijonai trikampių už stiklo)
   smulkmena() {
-    const px = this.kur.clientHeight / (2 * Math.tan((this.kam.fov * Math.PI) / 360)), is = this.rez === 'is-lauko' || this.rez === 'is-virsaus', riba = (this.mob ? 6 : 4) * (is ? 2.4 : 1), // iš lauko stiklas toli neperšviečiamas
+    const px = this.kur.clientHeight / (2 * Math.tan((this.kam.fov * Math.PI) / 360)), is = this.rez === 'is-lauko' || this.rez === 'is-virsaus', riba = (this.mob ? 6 : 4) * (this.rez === 'is-virsaus' ? 4.8 : is ? 2.4 : 1), // iš lauko stiklas toli neperšviečiamas
       p = new THREE.Vector3();
     for (const x of this.pastatai.values()) {
       const { x0, y0, x1, y1, z0, z1 } = x.d; p.copy(this.kam.position); x.g.worldToLocal(p); const at = Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(z0 - p.y, 0, p.y - z1), Math.max(y0 - p.z, 0, p.z - y1));
@@ -169,6 +169,9 @@ export class Vaizdas {
       if (rez === 'aukstas' && id !== this.aktyvus && this.pastatai.size > 1) o.visible = false;
       if (s === 'inzinerija' && !['konstrukcija'].includes(rez) && !param.inzinerija && rez !== 'pjuvis') o.visible = false;
     }
+    // Viduje ir aukšto plane kitų aukštų baldų nesimato – jie nepiešiami (bokšte tai milijonai trikampių). Per atriumą matyti visi aukštai.
+    const fa = rez === 'vidus' || rez === 'aukstas' ? aukstoRaktas(x.modelis, (rez === 'vidus' && x.modelis.zonos.find((q) => q.id === param.zona)?.aukstas) || param.aukstas) || x.modelis.aukstai.find((q) => q.nr >= 0) || x.modelis.aukstai[0] : null, juosta = fa && !x.modelis.zonos.some((q) => /atrium/i.test(`${q.paskirtis} ${q.pav || ''}`)) ? [fa.z - 0.6, fa.z + Math.max(fa.h, 3.5) + 0.6] : [];
+    for (const y of this.pastatai.values()) for (const o of y.g.children) if (o.userData.sluoksnis === 'vidus' || o.userData.sluoksnis === 'iranga') rodykJuosta(o, ...(y === x ? juosta : []));
     const kl = [];
     if (rez === 'aukstas') { const a = aukstoRaktas(x.modelis, param.aukstas) || x.modelis.aukstai.find((q) => q.nr >= 0) || x.modelis.aukstai[0]; this.param = { ...param, aukstas: a.id }; kl.push(new THREE.Plane(new THREE.Vector3(0, -1, 0), a.z + Math.min(a.h - 0.35, param.pjovimas || 1.6))); }
     if (rez === 'pjuvis') { const b = this.dezute(), t = param.vieta ?? 0.5, iX = param.asis === 'x'; kl.push(iX ? new THREE.Plane(new THREE.Vector3(-1, 0, 0), b.min.x + (b.max.x - b.min.x) * t) : new THREE.Plane(new THREE.Vector3(0, 0, -1), b.min.z + (b.max.z - b.min.z) * t)); }
@@ -187,7 +190,7 @@ export class Vaizdas {
   }
   gruntoSpalva() { return this.laikas === 'vakaras' ? '#3d352e' : '#8f8371'; }
   // Vakare atvertas pastatas šviečia iš vidaus: šviestuvų šviesa tik jo ribose, miestas lieka tamsus
-  pjuvioSviesa() { const j = bendri.uPjuvis.value && this.laikas === 'vakaras' && this.pastatai.size; bendri.uPjSv.value = j ? 0.34 : 0; if (j) { const b = this.dezute(); bendri.uPjD0.value.copy(b.min).subScalar(0.05); bendri.uPjD1.value.copy(b.max).addScalar(0.05); } }
+  pjuvioSviesa() { const j = bendri.uPjuvis.value && this.laikas === 'vakaras' && this.pastatai.size; bendri.uPjSv.value = j ? 0.52 : 0; if (j) { const b = this.dezute(); bendri.uPjD0.value.copy(b.min).subScalar(0.05); bendri.uPjD1.value.copy(b.max).addScalar(0.05); } }
   // Gruntas pjūvyje: siena po žeme su angomis rūsiams, kad pastatas nekabėtų virš dangaus
   gruntas(p) {
     if (this.gr) { this.gr.geometry.dispose(); this.gr.removeFromParent(); this.gr = null; } if (!p) return;
