@@ -79,6 +79,7 @@
         V('mediena-gegnes', 'Medinis su atviromis gegnėmis', 'Timber with exposed rafters', { roof: 'gable', sup: 'posts4', rc: '#8b6a45', wood: 1 }, 1.25),
         V('platus-5m', 'Platus (5 m) dvišlaitis su stulpais', 'Wide (5 m) gable with posts', { roof: 'gable', sup: 'posts', w: 500, d: 250 }, 1.3),
         V('platus-6m', 'Platus (6 m) dvišlaitis su stulpais', 'Wide (6 m) gable with posts', { roof: 'gable', sup: 'posts', w: 600, d: 250 }, 1.3),
+        V('portikas-9m', 'Ilgas (9 m) portikas plokščiu stogu', 'Long (9 m) flat-roof portico', { roof: 'flat', sup: 'posts', w: 900, d: 250 }, 1.3),
       ],
     },
     pergola: {
