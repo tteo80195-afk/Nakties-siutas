@@ -332,7 +332,7 @@ async function build(pg, S) {
         if (!x) return { ok: false, why: 'anga nesukurta' + (((document.querySelector('#toast') || {}).textContent || '').trim() ? ' („' + document.querySelector('#toast').textContent.trim().replace(/Gerai$|Atšaukti$/, '').slice(0, 140) + '“)' : '') };
         const d = Math.hypot(x.x - o.x, x.y - o.y), dw = o.plotis ? Math.abs(x.w - o.plotis) : 0, dh = o.aukstis ? Math.abs(x.h - o.aukstis) : 0, ds = o.palange != null ? Math.abs((x.sill || 0) - o.palange) : 0;
         const tooBig = (o.plotis && N.WIN_MAX && kind === 'window' && o.plotis > N.WIN_MAX.w) || (o.aukstis && N.WIN_MAX && o.aukstis > N.WIN_MAX.h);
-        const okT = !(o.tipas && /^(garage|opening|arka)$/.test(o.tipas)) || x.type === o.tipas;
+        const okT = o.tipas === 'arka' ? x.type === 'opening' && !!x.arch /* programa arką saugo kaip angą su arch: true (app.js) */ : !(o.tipas && /^(garage|opening)$/.test(o.tipas)) || x.type === o.tipas;
         /* kritikas 2: kampinis langas – prie specifikacijos kampo (±60 cm) turi būti kampinis stiklinimas: Išorės „cornerwin“ arba angos abiejose kampo sienose, liečiančios kampą */
         let okK = true, whyK = '';
         if (o.kampas) { const [cx, cy] = o.kampas, A = ((N.App.p.exterior || {}).arch || []).some((a) => a.type === 'cornerwin' && a.a && Math.hypot(a.a[0] - cx, a.a[1] - cy) <= 60 + (a.w || 0));
