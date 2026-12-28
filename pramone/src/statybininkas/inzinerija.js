@@ -34,12 +34,12 @@ export function inzinerija(m, ap) {
   const te = -23, ti = sildoma ? Z.filter((z) => z.ti != null && z.ti >= 10).reduce((s, z) => s + z.S * z.ti, 0) / sildoma : 0;
   const silFas = ap.fas.filter((x) => x.U != null); let UA = 0, stiklo = 0;
   for (const x of silFas) { const g = x.S * x.stiklas; stiklo += g; UA += (x.S - g) * x.U + g * x.Ug; }
-  const dalis = ap.bendras ? Math.min(1, sildoma / ap.bendras) : 0, Ust = 0.12, Ugr = 0.16; if (dalis > 0) UA += (silFas.length ? ap.neaprasytasFas * 0.2 : 0) + (ap.stogas * Ust + ap.uzstatymas * Ugr) * Math.min(1, dalis * 1.2);
-  const oras = Z.reduce((s, z) => s + z.oras * z.S, 0), eta = 0.75, dT = ti - te;
+  const dalis = ap.bendras ? Math.min(1, sildoma / ap.bendras) : 0, pram_ = pramS > ap.bendras * 0.5, Ust = pram_ ? 0.15 : nButu ? 0.1 : 0.11, Ugr = pram_ ? 0.18 : nButu ? 0.12 : 0.14; if (dalis > 0) UA += (silFas.length ? ap.neaprasytasFas * 0.2 : 0) + (ap.stogas * Ust + ap.uzstatymas * Ugr) * Math.min(1, dalis * 1.2);
+  const oras = Z.reduce((s, z) => s + z.oras * z.S, 0), eta = 0.8, dT = ti - te;
   let Qsil = 0, Qv = 0, Qi = 0;
   if (sildoma > 0) {
-    Qi = E(s1, 'pastato-nuostoliai', 'Šilumos nuostoliai per atitvaras', UA * 1.1 * dT / 1000, 'kW', 'Φ = Σ(U·A)·1,1·(θi − θe) / 1000', [['Σ(U·A)', f(UA) + ' W/K'], ['1,1', 'ilginių tiltelių atsarga'], ['θi', f(ti, 1) + ' °C'], ['θe', te + ' °C']], 'LST EN 12831-1 principas; U ir θe – prielaida', 'prielaida');
-    Qv = E(s1, 'vedinimo-siluma', 'Vėdinimo oro šildymas po rekuperacijos', 0.34 * oras * (1 - eta) * dT / 1000, 'kW', 'Φv = 0,34·V·(1 − η)·(θi − θe) / 1000', [['V', f(oras) + ' m³/h'], ['η', f(eta, 2)]], 'fizikinė formulė; η – prielaida', 'prielaida');
+    Qi = E(s1, 'pastato-nuostoliai', 'Šilumos nuostoliai per atitvaras', UA * 1.1 * dT / 1000, 'kW', 'Φ = Σ(U·A)·1,1·(θi − θe) / 1000', [['Σ(U·A)', f(UA) + ' W/K'], ['1,1', 'ilginių tiltelių atsarga'], ['θi', f(ti, 1) + ' °C'], ['θe', te + ' °C']], 'LST EN 12831-1 principas; U – A++ vertės, STR 2.01.02:2016 6 lentelė; θe = −23 °C – prielaida', 'prielaida');
+    Qv = E(s1, 'vedinimo-siluma', 'Vėdinimo oro šildymas po rekuperacijos', 0.34 * oras * (1 - eta) * dT / 1000, 'kW', 'Φv = 0,34·V·(1 − η)·(θi − θe) / 1000', [['V', f(oras) + ' m³/h'], ['η', f(eta, 2)]], 'fizikinė formulė; η – STR 2.01.02:2016 1 lentelė (A++)', 'prielaida');
     const basA = ap.zKat.baseinas ? el.filter((e) => e.rusis === 'baseinas').reduce((s, e) => s + matuok(e).vieno.A * matuok(e).n, 0) : 0;
     const Qb = basA ? E(s1, 'baseino-siluma', 'Baseino vandens šildymas (garavimas ir papildymas)', basA * 0.25, 'kW', 'Φb = A·250 W/m²', [['A', f(basA, 1) + ' m²']], 'prielaida – tikslinama pagal VDI 2089', 'prielaida') : 0;
     const Qkv = E(s1, 'karsto-vandens-galia', 'Karšto vandens ruošimas', gyv * 0.9 + zmones * 0.12 + (ap.zKat.persirengimas ? 60 : 0), 'kW', 'Φkv = gyventojai·0,9 + lankytojai·0,12 + dušų grupė', [['gyventojai', f(gyv)], ['lankytojai ir darbuotojai', f(zmones)]], 'prielaida', 'prielaida');
@@ -61,7 +61,7 @@ export function inzinerija(m, ap) {
     Q('INZ-VED', 'Vėdinimas su rekuperacija (įrenginiai, ortakiai, automatika)', oras, 'm3/h', 'iš inžinerijos: tiekiamo oro kiekis');
   }
   if (parkS > 0) {
-    if (parkPoz > 0) { const Vp = Math.max(vietos ? vietos * 300 * (parkPoz / parkS) : 0, parkPoz * 3 * 2); E(s2, 'parkingo-oras', 'Požeminio parkingo ištraukimas', Vp, 'm³/h', 'V = max(300·n; 2·A·3,0)', [['n', f(vietos) + ' vietų'], ['A', f(parkPoz) + ' m²']], 'prielaida – tikslinama pagal CO skaičiavimą', 'prielaida'); Q('INZ-VED-PAR', 'Parkingo ventiliacija ir dūmų šalinimas (reaktyviniai ventiliatoriai, CO davikliai)', parkPoz, 'm2', 'požeminio parkingo plotas'); }
+    if (parkPoz > 0) { const Vp = Math.max(vietos ? vietos * 300 * (parkPoz / parkS) : 0, parkPoz * 6.48); E(s2, 'parkingo-oras', 'Požeminio parkingo ištraukimas', Vp, 'm³/h', 'V = max(300·n; 1,8 l/(s·m²)·3,6·A)', [['n', f(vietos) + ' vietų'], ['A', f(parkPoz) + ' m²']], 'STR 2.09.02:2005, 1 priedas (1,8 l/(s·m²)); 300 m³/h vietai – prielaida', 'norma'); Q('INZ-VED-PAR', 'Parkingo ventiliacija ir dūmų šalinimas (reaktyviniai ventiliatoriai, CO davikliai)', parkPoz, 'm2', 'požeminio parkingo plotas'); }
     const atv = ap.fas.filter((x) => x.kodas === 'FAS-LAM').reduce((s, x) => s + x.S, 0); if (atv && parkPoz < parkS) E(s2, 'parkingo-angos', 'Atviro parkingo angų dalis fasade', atv * 0.5 / Math.max(1, ap.visasFas) * 100, '%', 'angos = A lamelių·0,5 / A fasado', [['A lamelių', f(atv) + ' m²'], ['A fasado', f(ap.visasFas) + ' m²']], 'laisvo ploto dalis 0,5 – prielaida; normos riba tikslinama', 'prielaida');
   }
   // ---------- Gaisras ----------

@@ -7,14 +7,14 @@ export const FASADU_TIPAI = [
   // [atpažinimas, kodas, pavadinimas, stiklo dalis, U W/(m²K) aklinos dalies, U stiklo]
   [/lamel|zaliuz|tinkl|azur|perfor|atvir|strypel/, 'FAS-LAM', 'Lamelių / tinklo fasadas (atviras)', 0, null, null],
   [/turekl|parapet/, 'FAS-TUR', 'Parapetas / turėklai', 0, null, null],
-  [/daugiasluoks|sumust|sandwich|pir\b|plokstes-plien|plienin/, 'FAS-DAU', 'Daugiasluoksnės (sumuštinio) plokštės', 0, 0.18, 1.1],
-  [/dvigub/, 'FAS-DVI', 'Dvigubo stiklo fasadas', 0.75, 0.2, 0.8],
-  [/stikl|vitrin|strukturin|glass|unitiz|elementin/, 'FAS-STI', 'Stiklo ir aliuminio fasado sistema', 0.7, 0.2, 0.9],
-  [/tink|etics/, 'FAS-TIN', 'Tinkuojamas šiltinimas (ETICS)', 0.25, 0.13, 0.8],
-  [/medi|termo/, 'FAS-MED', 'Vėdinamas fasadas, medis', 0.25, 0.13, 0.8],
-  [/klink|plyt|mur/, 'FAS-KLI', 'Klinkerio / plytų apdaila', 0.25, 0.13, 0.8],
-  [/beton|gfrc|stiklo.?pluos/, 'FAS-BET', 'Fasadinės betono plokštės', 0.3, 0.13, 0.8],
-  [/kompoz|alium|ventil|vedin|keram|akmen|fibro|skard|balta|panel/, 'FAS-VED', 'Vėdinamas fasadas, kompozito ar keramikos plokštės', 0.35, 0.13, 0.8],
+  [/daugiasluoks|sumust|sandwich|pir\b|plokstes-plien|plienin/, 'FAS-DAU', 'Daugiasluoksnės (sumuštinio) plokštės', 0, 0.17, 1],
+  [/dvigub/, 'FAS-DVI', 'Dvigubo stiklo fasadas', 0.75, 0.12, 0.8],
+  [/stikl|vitrin|strukturin|glass|unitiz|elementin/, 'FAS-STI', 'Stiklo ir aliuminio fasado sistema', 0.7, 0.12, 0.9],
+  [/tink|etics/, 'FAS-TIN', 'Tinkuojamas šiltinimas (ETICS)', 0.25, 0.12, 0.9],
+  [/medi|termo/, 'FAS-MED', 'Vėdinamas fasadas, medis', 0.25, 0.12, 0.9],
+  [/klink|plyt|mur/, 'FAS-KLI', 'Klinkerio / plytų apdaila', 0.25, 0.12, 0.9],
+  [/beton|gfrc|stiklo.?pluos/, 'FAS-BET', 'Fasadinės betono plokštės', 0.3, 0.12, 0.9],
+  [/kompoz|alium|ventil|vedin|keram|akmen|fibro|skard|balta|panel/, 'FAS-VED', 'Vėdinamas fasadas, kompozito ar keramikos plokštės', 0.35, 0.12, 0.9],
 ];
 export function fasadoTipas(f) {
   const s = raktas(f.sistema) + ' ' + raktas(f.kaina || ''); let t = FASADU_TIPAI.find((x) => x[0].test(s)) || FASADU_TIPAI.find((x) => x[0].test(raktas(f.medz)));
