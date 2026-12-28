@@ -30348,11 +30348,12 @@ void main() {
       // įvažiavimas iki gatvės ir (≈ 55 %) automobilis jame
       const lineD = h.face > 0 ? -40 : 1180, len = Math.abs(lineD - (h.dc + h.face * gd / 2));
       if (len > 200 && len < 3500) {
-        const st = 300;
-        for (let o = 0; o < len - 1; o += st) { const o1 = Math.min(len, o + st), qm = at(gs, h.face * (gd / 2 + (o + o1) / 2)), gy = M(ground(p, qm[0], qm[1])) + 0.05; obox(A.drive, gb, u, GN, gs - 150, gs + 150, o, o1, gy - 0.05, gy, 'tnNuU'); }
-        const g0 = at(gs - 160, h.face * gd / 2), g1 = at(gs + 160, h.face * gd / 2), g2 = at(gs + 160, h.face * (gd / 2 + len)), g3 = at(gs - 160, h.face * (gd / 2 + len));
-        c.driveKeep.push({ pts: [g0, g1, g2, g3], pad: 10 });
-        if (hs(7) < 0.85) { const q = at(gs, h.face * (gd / 2 + 320)); c.driveCars.push({ q, yaw: Math.atan2(-GN[1], GN[0]) }); }
+        const st = 300, mine = N.sitePolygon(p), our = (o0, o1) => [-160, 0, 160].some((ds2) => [o0, (o0 + o1) / 2, o1].some((o) => N.G.inPoly(at(gs + ds2, h.face * (gd / 2 + o)), mine)));
+        let run = 0; while (run < len - 1 && !our(run, Math.min(len, run + st))) run = Math.min(len, run + st); // kaimyno įvažiavimas neina per mūsų sklypą (ir namą)
+        for (let o = 0; o < run - 1; o += st) { const o1 = Math.min(run, o + st), qm = at(gs, h.face * (gd / 2 + (o + o1) / 2)), gy = M(ground(p, qm[0], qm[1])) + 0.05; obox(A.drive, gb, u, GN, gs - 150, gs + 150, o, o1, gy - 0.05, gy, 'tnNuU'); }
+        const g0 = at(gs - 160, h.face * gd / 2), g1 = at(gs + 160, h.face * gd / 2), g2 = at(gs + 160, h.face * (gd / 2 + run)), g3 = at(gs - 160, h.face * (gd / 2 + run));
+        if (run > 0) c.driveKeep.push({ pts: [g0, g1, g2, g3], pad: 10 });
+        if (hs(7) < 0.85 && run >= 600) { const q = at(gs, h.face * (gd / 2 + 320)); c.driveCars.push({ q, yaw: Math.atan2(-GN[1], GN[0]) }); }
       }
     }
     // pašto dėžutė prie sklypo ribos
