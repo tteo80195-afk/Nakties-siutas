@@ -16,3 +16,4 @@
 - **Nepatikrinta:** FPS ir atidarymo laikas tikrame kompiuteryje ir telefone; puslapis prisijungus savininko paskyra; „bokštas + parkingas“ viename sklype.
 - **Liko:** dalis šablonų atsidaro su įspėjimais (`zinios-11.md` 3: bokštai, futuristiniai – po pataisų neperskaičiuota); „Butų bokšto“ 1 aukšto grindys vakare tamsokos; didžioji kainos dalis – prielaidos (pirtyje 74 %, `zinios-11.md` 5).
 - → ZINIOS: galutinė patikra 15:55 daryta ant `a6b5b64` (13:55), nes nebuvo paimtas naujas `kurimas`. Jos 1, 2 ir 4 punktai `7cadae76` versijoje jau taisyti – atsakymą „ar rodyčiau klientui“ reikia pakartoti.
+- **Nesulieta (įkelta po 16:08, artefakte nėra), pirmas darbas tęsiant:** PIRTYS `64035c66` (statramstis duryse), STATYB `6a2ad700`, `b8d6a704`, `d1ae2ae2` (viešbučio numerių šildymas, sumų patikra); ATEITIES, BOKŠTŲ ir HANGARŲ kryžminių patikrų radiniai. Iki 16:30 viso testų paketo joms leisti nebespėta.
