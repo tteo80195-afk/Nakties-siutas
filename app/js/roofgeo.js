@@ -525,6 +525,8 @@
     const inside = (pt) => inc.some((q) => G.inPoly(pt, q)) && !(o.exc || []).some((q) => G.inPoly(pt, q));
     const ab = o.abut || [];
     const inAb = (pt) => ab.some((q) => G.inPoly(pt, q));
+    const mainRect = rects.reduce((m, q) => ((q[2] - q[0]) * (q[3] - q[1]) > (m ? (m[2] - m[0]) * (m[3] - m[1]) : 0) ? q : m), null);
+    const mainShort = mainRect ? Math.min(mainRect[2] - mainRect[0], mainRect[3] - mainRect[1]) : Infinity;
     rects.forEach((r, ri) => {
       const [x0, y0, x1, y1] = r;
       const L = [x0, y0, x1, y1];
@@ -541,7 +543,10 @@
       const bigRect = (x1 - x0) * (y1 - y0) >= 0.85 * Math.max(...rects.map((q) => (q[2] - q[0]) * (q[3] - q[1]))); // tik didžiausias stačiakampis (pagrindinis sparnas)
       // K3 (kritika galutinė 1630, namas 02): pailgo pagrindinio sparno kraigas „skersai“ (kai šalia yra kitas to namo stogas) duotų 3 m per aukštą atvirą frontoną – tokiu atveju „skersai“ elgiasi kaip „išilgai“
       const ridgeOv = o.ridge === 'across' && o.id === 'main' && rects.length > 1 && (p.roofs || []).some((q) => !q.lowerAuto) ? 'along' : o.ridge;
-      const axis = ridgeAxis(ridgeOv, r, elong >= 1.6 && bigRect && o.id === 'main' ? (x1 - x0 >= y1 - y0 ? 'x' : 'y') : iX && !iY ? 'x' : iY && !iX ? 'y' : x1 - x0 >= y1 - y0 ? 'x' : 'y');
+      let auto = elong >= 1.6 && bigRect && o.id === 'main' ? (x1 - x0 >= y1 - y0 ? 'x' : 'y') : iX && !iY ? 'x' : iY && !iX ? 'y' : x1 - x0 >= y1 - y0 ? 'x' : 'y';
+      // priestato kraigas „link kaimyno“ per trumpąją kraštinę negali išeiti aukščiau už pagrindinio sparno kraigą (Aruodas 02: šiaurinis kraigas buvo perkirstas) – tada išilgai ilgosios
+      if ((o.type === 'gable' || o.type === 'barn') && !bigRect && (auto === 'x' ? y1 - y0 > x1 - x0 && y1 - y0 > mainShort * 1.1 : x1 - x0 > y1 - y0 && x1 - x0 > mainShort * 1.1)) auto = auto === 'x' ? 'y' : 'x';
+      const axis = ridgeAxis(ridgeOv, r, auto);
       const isEnd = (k) => (axis === 'x' ? k === 0 || k === 2 : k === 1 || k === 3);
       // tankiai per visą kraštinę (kas ≤ 60 cm), kad neliktų nepastebėtų atskiro stogo patalpų
       const dense = (k) => { const W = span(k)[1] - span(k)[0], n = Math.max(3, Math.ceil(W / 60)); return Array.from({ length: n }, (_, i) => (i + 0.5) / n); };
