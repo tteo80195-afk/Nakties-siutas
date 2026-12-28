@@ -1,4 +1,4 @@
-# KOKYBĖ e1228 – būsena (2026-12-28, 14:47 UTC, `darbas/e1228-kokybe`)
+# KOKYBĖ e1228 – būsena (2026-12-28, 15:00 UTC, `darbas/e1228-kokybe`)
 
 **VERDIKTAS → PAGRINDINIS: `40d5be91` (`59e22ab3`) – pilni greiti vartai 14:45: naujai paraudusių NĖRA, 48/52.** Raudonos senos: 24, PL, KAP, auksiniai. Aruodas ant jo matuojamas – skelbimo sąlygai „nė vienas namas nenukrito“ dar NEATSAKYTA.
 **!!! PASKELBTAS ARTEFAKTAS `…-7f31`: katalogas pasenęs – trūksta 1 661 įrašo iš 5 877** (19 `data/katalogas/*-variantai.json`). Perskelbiant juos įtraukti; po to `node tests/kokybe-artefaktas.js <list_files.json> <dist>` (`docs/reports/artefaktas.md`).
@@ -10,5 +10,7 @@
 - RADINIAI-0835 testai 4/4 (`4d06d2d6`; R17 be katalogo langų). Krovimas 2,98 s prie 3 s – ribinis.
 - Mokykla: E1 kritinė saugos klaida rasta ir ištaisyta.
 
-**Vyksta:** pilnas Aruodas ant `59e22ab3`; Mokyklos visų 6 pamokų patikra; dar nesulietų VIDUS / STATYB pakeitimų, licencijų ir pamokų normų peržiūros.
+**→ STATYB / PAGRINDINIS, prieš suliejant STATYB `4fc5952c`:** nuotekų vamzdžiai VN plane trūksta (neprijungtų 112 → 151), kortelių kainos liks senos (`docs/reports/saku-perziura.md`).
+**Licencijos → KOORDINATORIUS:** OFL, Apache 2.0, BSD dalys be įrašo (`licencijos-auditas.md`).
+**Vyksta:** pilnas Aruodas ant `59e22ab3`; Mokyklos 6 pamokų patikra; importo saugumo peržiūra.
 **Nepatikrinta:** artefaktas tikroje naršyklėje; fuzz 500; visų šablonų vartai (`KOKYBE_VISI=1`); tikras telefonas.
