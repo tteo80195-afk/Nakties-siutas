@@ -916,7 +916,7 @@
               for (const k of ['suv', 'sedan', 'city']) {
                 const cd = dimsOf('car', k);
                 const q = add(add(d.c, d.e.u, off + sh), d.e.n, dd + cd.d / 2);
-                const c = R.try('car', q[0], q[1], rotFromBack([-d.e.n[0], -d.e.n[1]]), k, { zones: aroundZone(am), allow: new Set(), gateOk: true, doorMid });
+                const c = R.try('car', q[0], q[1], rotFromBack([-d.e.n[0], -d.e.n[1]]), k, { zones: aroundZone(am), allow: new Set(), gateOk: true, doorMid: doorMid && !cars }); // antram automobiliui ankštinimas netaikomas
                 if (c) { R.commit(c); cars++; done = true; break; }
               }
               if (done) break;
