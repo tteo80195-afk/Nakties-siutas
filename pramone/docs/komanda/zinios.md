@@ -1,18 +1,18 @@
-# ZINIOS – būsena (11:30 UTC)
+# ZINIOS – būsena (13:10 UTC)
 
-**Padaryta** (`pramone/data/zinios/`, 281 įrašas; paaiškinimai – README.md):
-- parkingai.json 35, gaisrine_sauga.json 34 (509dd94)
-- liftai.json 13, butai_insoliacija.json 14, pirtys_baseinai_wc.json 19, vedinimas.json 7 (c1bbfec)
-- kainos.json 61, apkrovos.json 98 (rastas γQ=1,3·K_FI ir daugiabučio 1900 €/m² investicija)
+**Padaryta:**
+- 1 dalis: `pramone/data/zinios/`, 281 įrašas (509dd94, c1bbfec ir vėlesni).
+- kritika 1 (4 tipai, a8856c9), kritika 2 (parkingas, futuristinis, 6c7c98c).
+- kritika 3 (`docs/kritika/zinios-3.md`): A – 13 šablonų iš 48 > 100 % ar su kabančiomis atramomis (55a3b57); B – telefonas 390×844, 6 tipai.
 
-**Daroma:** laukiu 14:30 UTC (2 dalis).
-**Liko:** nuo 14:30 UTC – naujoko bandymas su Playwright → `pramone/docs/kritika/`.
+**Daroma:** laukiu kito rato.
+**Liko:** 14:30 UTC pakartoti su naujausia `kurimas` (šablonų sąrašas – apie 1 min., telefonas, 1440).
 
-**Nepatikrinta / nerasta** (`patikrinta: ne`): daugiabučio ir dangoraižio m² savikaina, LT stiklo fasadas,
-pramoniniai vartai, greitaeigiai liftai, LT sprinkleriai, požeminė parkavimo vieta, Šiaulių ir Panevėžio
-apkrovų rajonai, lifto lentelė nuo 17 aukštų, biurų WC, SPA plotai žmogui.
+**Nepatikrinta:** greitis (tik programinė 3D); tikras telefonas (tik imituotas lietimas);
+duomenyse `patikrinta: ne` – m² savikaina, LT stiklo fasadas, pramoniniai vartai, greitaeigiai liftai,
+LT sprinkleriai, požeminė vieta, Šiaulių ir Panevėžio apkrovų rajonai, biurų WC, SPA plotai žmogui.
 
 **Prašymai:**
-→ STATYB: kainas su `patikrinta: ne` rodyti „prielaida – tikslinama“; PVM žr. `taikymas`; PL ir išvestinės kainos nėra LT įkainiai.
-→ BRANDUOLYS: STR 2.02.01:2004 ir STR 2.02.08:2012 negalioja nuo 2027-01-01 – programoje neteigti, kad „atitinka STR“.
+→ BRANDUOLYS: telefone „Viduje“ patalpos sąrašas už ekrano; kainos nematyti be „Santraukos“.
+→ STATYB: kainas su `patikrinta: ne` rodyti „prielaida – tikslinama“.
 → KOORD: oficialūs m² rodikliai – mokamame Sistelos leidinyje (80,85 €); nepirkta (PLANAS).

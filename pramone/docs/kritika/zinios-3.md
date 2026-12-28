@@ -35,7 +35,7 @@ Po vieną užduotį kiekvienam tipui. Visur veikė: puslapis į šoną nevažiuo
 |---|---|---|
 | Dangoraižis | 40 aukštų ir kaina | taip (209 290 786 €); bokšto viršus už kadro |
 | Daugiabutis | apžiūrėti butą iš vidaus, „Patikra“ | iš dalies: vaizdą užstoja mygtukai |
-| Parkingas | vietos, kaina, PDF | PDF atsisiuntė (13 lapų su Statybininkams); vietų skaičiaus „Santraukoje“ nėra |
+| Parkingas | vietos, kaina, PDF | PDF atsisiuntė (13 lapų); vietų skaičiaus „Santraukoje“ nėra |
 | Hangaras | ilgis 150 m, planas, vidus | taip; planas iš pradžių labai smulkus |
 | Pirtis | pridėti garinę, pamatyti kainą ir vidų | taip (900 820 €); baseiną uždengia mygtukai |
 | Futuristinis | pasukti 3D, atriumas, „Patikra“ | taip; 3 įspėjimai (131 %, 117 %, 107 %) |
@@ -46,8 +46,8 @@ Po vieną užduotį kiekvienam tipui. Visur veikė: puslapis į šoną nevažiuo
 2. **Vaizdo beveik nelieka:** rodyklės, aukšto juosta ir vaizdų juosta užima apatinę 3D pusę; pirtyje nesimato baseino. BRANDUOLYS
 3. Toje juostoje aukšto „−“ ir „+“ tik ~20 px pločio – pirštu sunku pataikyti. BRANDUOLYS
    ![vidus telefone](7-telefonas-viduje.jpg)
-4. **Kainos nematyti**, kol nepaspaudi „Santraukos“. Skirtukų eilė nukirsta ties „Kaina“, o „Dokumentai“ ir „Patikra“ visai už krašto – niekas nerodo, kad eilę reikia braukti. BRANDUOLYS
-5. Priartinus planą patalpos užrašas padidėja kartu ir uždengia brėžinį; hangaro planas iš pradžių užima ~1/6 ploto. BRANDUOLYS
+4. **Kainos nematyti**, kol nepaspaudi „Santraukos“. Skirtukų eilė nukirsta: „Dokumentai“ ir „Patikra“ už krašto, braukti užsimena tik pusė žodžio „Kaina“. BRANDUOLYS
+5. Priartinus planą patalpos užrašas padidėja kartu ir uždengia brėžinį; hangaro planas iš pradžių užima tik mažą ekrano dalį. BRANDUOLYS
    ![planas telefone](8-telefonas-kita.jpg)
 6. Aukštų sąraše pirmas punktas „Rūsys – rusys“ (kodas be lietuviškų raidžių). BOKSTAI
 7. Ženklas ⛶ atrodo kaip „visas ekranas“, o iš tikrųjų tik kadruoja pastatą. BRANDUOLYS
