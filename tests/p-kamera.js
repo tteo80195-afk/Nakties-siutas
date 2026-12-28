@@ -183,7 +183,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(!!clk, 'pirmu asmeniu – po žymekliu grindys', JSON.stringify(clk));
   if (clk) {
     const d0 = Math.hypot(clk.tx - clk.fx, clk.ty - clk.fy);
-    await pg.mouse.click(clk.x, clk.y); await wait(200);
+    await pg.mouse.click(clk.x, clk.y); // hasPath imamas iškart: po 200 ms artimą tašką figūrėlė jau būna pasiekusi
     const hasPath = await pg.evaluate(() => !!N.App.v3.walk.path);
     await waitWalk();
     const ca = await cam();

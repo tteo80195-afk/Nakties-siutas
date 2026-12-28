@@ -45,7 +45,9 @@ const APPLY = (c) => {
     case 'lubos-1500': { const l = N.getLevel(p, 0); l.height = 1500; chk = () => N.getLevel(p, 0).height > 600; break; }
     case 'durys-5m': { const g = N.levelGeom(p, 0), w = g.walls.find((x) => G.dist(x.a, x.b) > 250 && G.dist(x.a, x.b) < 400); if (!w) return { skip: 'nėra 3 m sienos' }; const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2]; const o = { id: N.uid('o'), level: 0, kind: 'door', type: 'single', x: Math.round(m[0]), y: Math.round(m[1]), w: 500, h: 210, sill: 0, hinge: 'l' }; p.openings.push(o); id = o.id; chk = () => p.openings.some((x) => x.id === id && x.w > G.dist(w.a, w.b)); break; }
     // kritiko rankiniai atvejai (koordinatorius 13:00)
-    case 'trikampis-be-stogo': { const b = [bb.x0, bb.y0]; p.rooms = [{ id: (id = N.uid('r')), level: 0, type: 'living', name: 'Trikampis', pts: [[b[0], b[1]], [b[0] + 1000, b[1] + 800], [b[0], b[1] + 800]] }]; p.items = []; p.openings = []; p.levels = p.levels.filter((l) => l.idx === 0); chk = () => { try { const m = N.RoofGeo.model(p); return !m.roofs.some((r) => (r.faces || []).length || (r.slabs || []).length); } catch (e) { return true; } }; break; }
+    case 'trikampis-be-stogo': { const b = [bb.x0, bb.y0]; p.rooms = [{ id: (id = N.uid('r')), level: 0, type: 'living', name: 'Trikampis', pts: [[b[0], b[1]], [b[0] + 1000, b[1] + 800], [b[0], b[1] + 800]] }]; p.items = []; p.openings = []; p.levels = p.levels.filter((l) => l.idx === 0); // bloga būsena – trikampis lieka be stogo: tikrinama, ar stogo plokštumos dengia VISĄ trikampį (36 taškai)
+      chk = () => { try { const F = N.RoofGeo.model(p).roofs.flatMap((r) => (r.faces || []).concat(r.slabs || [])).map((f) => (f.pts || []).map((q) => [q[0], q[1]])).filter((q) => q.length > 2);
+        const [A, B, C] = p.rooms[0].pts; for (let i = 1; i <= 8; i++) for (let j = 1; i + j <= 9; j++) { const u = i / 10, v = j / 10, pt = [A[0] + u * (B[0] - A[0]) + v * (C[0] - A[0]), A[1] + u * (B[1] - A[1]) + v * (C[1] - A[1])]; if (!F.some((q) => G.inPoly(pt, q))) return true; } return false; } catch (e) { return true; } }; break; }
     case 'karnizas-6m': { p.roof.overhang = 600; chk = () => (p.roof.overhang || 0) > 150; break; }
     case 'perdanga-0': { const l = N.getLevel(p, 1) || N.getLevel(p, 0); l.slab = 0; const li = l.idx; chk = () => (N.getLevel(p, li).slab || 0) < 10; break; }
     case 'auto-miegamajame': { const r = p.rooms.find((x) => /bed|kids/.test(x.type)) || big; const c = G.centroid(r.pts); const it = { id: N.uid('i'), level: r.level, cat: 'car', x: Math.round(c[0]), y: Math.round(c[1]), rot: 0 }; p.items.push(it); id = it.id; chk = () => p.items.some((x) => x.id === id && p.rooms.some((q) => q.id === r.id && G.inPoly([x.x, x.y], q.pts))); break; }
@@ -100,6 +102,8 @@ const APPLY = (c) => {
     /* savininko sprendimas (P 23:45): didelis kambarys ir rūsys be laiptų – leidžiami SU ĮSPĖJIMU (įspėjimas vietoj draudimo) → įspėjimas = gerai */
     const WARN_OK = ['milzinas-220', 'rusys-be-laiptu'];
     if (!r.crash && WARN_OK.includes(c.kind) && r.present && (r.msgs.length || (r.issues || []).length)) { if (process.env.KOKYBE_V) console.log(tag, 'priimta su įspėjimu – gerai'); continue; }
+    // programa pati padaro teisingą būseną (uždengia stogu) – atmesti nėra ko, pranešimo nereikia
+    if (!r.crash && !errs.length && !r.nan && c.kind === 'trikampis-be-stogo' && r.present === false) continue;
     if (!r.crash) {
       if (r.present) { res.accepted.push(`${tag}${r.present !== true ? ' (' + r.present + ')' : ''}`); bad = true; }
       if (!r.msgs.length) { res.silent.push(`${tag}${r.present ? ' (priimta)' : ' (atmesta)'}`); bad = true; }
