@@ -1,4 +1,4 @@
-# BOKŠTAI – būsena (2026-12-28 15:59 UTC)
+# BOKŠTAI – būsena (2026-12-28 16:02 UTC)
 
 **Padaryta** (sulieta su `kurimas` 15:58)
 - **Klaidos po užšaldymo, su testu – prašau sulieti prieš skelbimą:** `b01e687d` – 15 iš 338 aukštų variantų (pvz. `miesto-biurai` 34 a., `lesis-prie-upes` 25–38 a.) 646 biurai likdavo visiškai tušti ir perjungimas strigo ~1 s, nes kolona stovi prie lifto durų; dabar tuščių 0. `ffde0b20` – `narsykle-greitis` krito (311 ms > 300), dabar ~215 ms, žalias.
@@ -12,7 +12,7 @@
 - Ribos (`154e7fb4`, `4354399c`): 418 bokšto variantų – liko 1 perkrova (žr. STATYB); 381 daugiabučio variantas – 0 (skaičiuota prieš mūro pakeitimą).
 - Karūnos lamelės ir stiebai – ne kolonos (FAS-LAM, PLI-KON); žmonės pavieniui ir poromis.
 - Testai: bokstas + perkrovos 35/35 (su 200 atsitiktinių bokštų), daugiabutis + bendra + statybininkas + kainos 129/129.
-- Naršyklė (`ffde0b20`, po vieną, ramiai): greitis ir šablonai-bokstas žali; šablonai-daugiabutis ir tipas-daugiabutis žali ant `b4cba84b`; tipas-bokstas vyksta. Laiko testai krinta, kai lygiagrečiai kraunamas procesorius – leisti po vieną.
+- Naršyklė (`ffde0b20`, po vieną, ramiai): greitis, šablonai-bokstas, tipas-bokstas, tipas-daugiabutis žali; šablonai-daugiabutis žalias ant `b4cba84b`. Laiko testai krinta, kai lygiagrečiai kraunamas procesorius – leisti po vieną.
 - Greitis: super-80 modelis 456 ms, `pakopinis-klasikas` 449 ms (node, ramiai).
 **Liko** – kai kuriuose aukštų variantuose (pvz. 34 a.) kolona stovi 0,7 m priešais lifto duris: baldai sutvarkyti, bet pačią koloną ar liftą reikia patraukti; `pakopinis-klasikas` ir `butu-bokstas` vestibiulyje registratūra iš žiūrėjimo taško matoma prastai.
 **Nepatikrinta / prielaidos**
