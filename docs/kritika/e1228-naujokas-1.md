@@ -85,7 +85,7 @@ Pradžios ekrane paspaudžiau „Pradėti“, pasirinkau „Šeimos namas“ ir 
 
 Kas gide gerai: visi 10 žingsnių pereiti be užstrigimo, skiltys atsidaro pačios, paryškinamas reikiamas mygtukas, „Parodyk už mane“ ir „Praleisti“ neleidžia įklimpti, o „Pataisyti visus (1)“ sąmatoje pats pridėjo duris (244 524 → 244 530 €) ir klaida dingo. Pati prilipdyta patalpa liko.
 
-## Papildomai: „Statyba“, ėjimas (kodas 3ffdd13e, apie 08:30–08:55 UTC)
+## Papildomai: „Statyba“, ėjimas (kodas 3ffdd13e, apie 08:26–08:33 UTC)
 
 | Nr. | Kas ir kur | Kaip atkartoti | Kiek trukdo | Sesija | Kadras |
 |---|---|---|---|---|---|
@@ -95,6 +95,27 @@ Kas gide gerai: visi 10 žingsnių pereiti be užstrigimo, skiltys atsidaro pač
 | R45 | „Greitas namas“ L formos pavadinamas „Mano namas – l formos“: mažoji „l“ skaitosi kaip „I“ | Greitas namas → L formos → Sukurti | smulkmena | P | – |
 
 Kas gerai: „Greitas namas“ visiškai suprantamas, namas atsiranda su kambariais (prašiau 120 m², gavau 115,2 m²); statybos žurnalas su vėlavimais įdomus ir aiškus; „Pirmu asmeniu“ įsijungia vienu paspaudimu. Judėjimo klavišais nebandžiau (koordinatorius nukreipė į 2 dalį).
+
+## Pakartota 10:29–10:42 UTC (`darbas/e1228-pagrindinis` 0338ccf6)
+
+Tikrinta tik R1–R4, R17, R18, R37, tais pačiais mygtukais Playwright naršyklėje 1440×900. Kiti radiniai šioje versijoje iš naujo netikrinti.
+
+| Nr. | Rezultatas | Ką mačiau | Kadras |
+|---|---|---|---|
+| R1 baldai iš viršaus | **pataisyta** | „Iš viršaus“ be stogo matyti baldai, virtuvė, grindys | [49](kadrai/e1228-naujokas/49-pakartota-r1-is-virsaus.jpg) |
+| R2 rūsys šlaite iš viršaus | **pataisyta iš dalies** | Pakibusių rėmų ir ore kyšančių durų nebėra, matyti laiptai, lentynos, katilas (vaizdą pasukus). Liko: iš pradinio kampo rūsį dengia didelė tamsi trikampė plokštuma, ant vidinių sienų tamsūs įstriži pleištai, pievoje juodas apskritimas, kurio nesupratau | [50](kadrai/e1228-naujokas/50-pakartota-r2-rusys.jpg), [51](kadrai/e1228-naujokas/51-pakartota-r2-tamsi-plokstuma.jpg) |
+| R3 dvi kainos | **pataisyta** | 233 518 € → keturšlaitis 232 856 € → Atšaukti 233 518 € → Grąžinti 232 856 €; „Sąmata“ rodo tą patį, ką viršus | – |
+| R4 fasadas keičiasi su stogu | **pataisyta** | Pakeitus į keturšlaitį fasadas lieka kreminis | [52](kadrai/e1228-naujokas/52-pakartota-r4-fasadas.jpg) |
+| R17 vidiniai užrašai | **pataisyta iš dalies** | „ruošia Aplinka“ ir „Aplinkos“ tekstų „Dangose“ ir visame baseinų kataloge (47) neberadau. Kortelių be paveikslo dabar daug, žr. R46 | [53](kadrai/e1228-naujokas/53-dangu-katalogas-be-paveikslu.jpg) |
+| R18 terasa ant tako | **pataisyta** | Nauja terasa prigludusi prie namo galinės sienos, ne ant tako. Pastaba (smulkmena): toje sienoje nemačiau durų, tai iš vidaus į terasą neišeisi | [55](kadrai/e1228-naujokas/55-pakartota-r18-terasa.jpg) |
+| R37 „Parodyk už mane“ 4 žingsnyje | **pataisyta** | Patalpa nepridėta: 233 518 € ir 130,8 m² kaip buvo, gidas rašo „Puiku! Spauskite „Toliau“.“. Ką rodymo metu animavo, nemačiau (kadras po 25 s) | [56](kadrai/e1228-naujokas/56-pakartota-r37-gidas.jpg) |
+
+### Nauja, pastebėta kartojant
+
+| Nr. | Kas ir kur | Kaip atkartoti | Kiek trukdo | Sesija | Kadras |
+|---|---|---|---|---|---|
+| R46 | „Kiemas“ katalogo kortelės be paveikslo: „Dangose“ visos 12 matytų katalogo kortelių tuščios (palaukus 30 s irgi), „Baseinuose“ tuščios kubilų ir pirties kortelės (baseinų paveikslai yra). Iš pavadinimo nesuprantu, kaip atrodys | Šeimos namas → Kiemas → Dangos (arba Baseinai) → slinkti iki „Iš katalogo“ | erzina | EKRANAS (`ekranas-kiemas.js`) | [53](kadrai/e1228-naujokas/53-dangu-katalogas-be-paveikslu.jpg), [54](kadrai/e1228-naujokas/54-kubilai-be-paveikslu.jpg) |
+| R47 | „Išorės“ skiltyje suskleistas 2D planas virsta tuščia balta juostele su dviem ženkliukais be užrašo; nesupratau, kad tai planas (matyta viename paleidime) | Šeimos namas → Išorė | smulkmena | EKRANAS | [52](kadrai/e1228-naujokas/52-pakartota-r4-fasadas.jpg) |
 
 ## Užduotys žingsnis po žingsnio
 
