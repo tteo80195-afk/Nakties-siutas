@@ -75,3 +75,7 @@ test('pusaukščio plane – tik to lygio daiktai, o sraigtinė rampa telpa visa
   const M = D('miesto'), b = M.aukstai.find((q) => q.nr === 1), r = M.elementai.find((e) => e.rusis === 'rampa' && e.aukstas === b.id), R = dezute(r.kelias), vb = planas(M, b.id, { ekranas: [900, 700] }).match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
   assert.ok(vb[0] < R.x0 - r.dydis[0] / 2 && vb[0] + vb[2] > R.x1, `rampa nukirsta: ${vb[0]} / ${R.x0}`);
 });
+test('pusaukščių parkinge rašoma „Pusaukščiai“, visuose kituose šablonuose – „Aukštai“', async () => {
+  const { aukstuPav } = await import('../src/statybininkas/apimtys.js'), { visiTipai } = await import('../src/tipai/registras.js'), { sukurkModeli } = await import('../src/branduolys/modelis.js'), P = [];
+  for (const t of visiTipai()) for (const s of t.sablonai) if (aukstuPav(sukurkModeli(t.id, s.param || {})) !== 'Aukštai') P.push(s.id); assert.deepEqual(P, ['pusaukstis']);
+});

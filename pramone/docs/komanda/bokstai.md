@@ -1,24 +1,23 @@
-# BOKŠTAI – būsena (2026-12-28 14:42 UTC)
+# BOKŠTAI – būsena (2026-12-28 16:02 UTC)
 
-**Padaryta** (sulieta su `kurimas` 13:43)
-- Perkrovos (`1ef0049e`): su nauja STATYB skaičiuokle visi 14 šablonų ≤ 100 %, neatremtų dalių nėra (`perkrovos.test.js` 14/14).
-- Siluetai (`e75afa90`, `18f90ce2`): super-80 – 4 pakopos, karūna su stiebu; butų bokštas – balkonai pakaitomis, sodas; dabar 37×34 m, kelias iki laiptinės telpa į 30 m.
-- Evakuacija (`f0c34b94`): papėdės prekybos aukštai turi savo laiptines su išėjimu į lauką; laiptų plotis pagal 1-14 taisyklių 85 p. 6 lentelę. Šablonuose pažeidimų 0 (buvo 5), 117 atsitiktinių bokštų – 0. Super-80 evakuacijos koridoriuje stovėjo kolona – praėjimas praplatintas.
-- Vidus: vestibiulis, biurai, butai per `vidus/irenk`; bokštų papėdės ir daugiabučių 1 a. parduotuvės bei kavinės su baldais.
-- Butų numeriai `butai[].numeris`, `butai[].vieta` (bokšte 1203, daugiabutyje iš eilės pagal laiptines).
-- Vėjo poslinkis buvo per mažas; pridėta supleišėjęs betonas, angos, šlytis, antros eilės poveikis: miesto-biurai 2,8 → ~4,5 cm (H/2990), super-80 15,5 → ~21,5 cm (H/1478). Riba H/500.
-- 3 ratas: perkrovos ties ribomis – 5 iš 6 ištaisytos pastate (krašto rygelių aukštis pagal tarpatramį, storesnė branduolio siena prie aukštų aukštų); 74 parametrų ribos po vieną – liko tik `vestibiulioH=4.5` (žr. STATYB).
-- 4 ratas: daugiabučių svetainės perstatytos – virtuvė su matomu frontu (šaldytuvas gale), stalas su pakabinamu šviestuvu, sofa, kilimas, televizorius, paveikslai, užuolaidos, didesnėse lentyna ir fotelis. Visi 7 namai peržiūrėti „Viduje“ akimis, testas neleidžia tuščios svetainės.
-- 3 ratas: parkavimo įspėjimas su sprendimu – kiek reikia 1–3 zonose (STR 2.06.04 108.1 p.), kiek trūksta, kokio ploto atskiros saugyklos reikia.
-- Rastas ir ištaisytas nutylėtas pažeidimas: rūsiai siekė −13,6 m (super-80) ir −10,2 m (miesto-biurai), o leidžiama iki −9 m. Dabar daugiausia 3 lygiai po 3 m; super-80 vietų 720 → 540.
-- Testai: bokstas 16/16, perkrovos + daugiabutis + bendra 36/36; naršyklės – `tipas-bokstas`, `tipas-daugiabutis`, šablonai-daugiabutis, greitis žali (prieš 4 rato baldus); šablonai-bokstas krito: `pakopinis-klasikas` 1677 ms > 1500, kai lygiagrečiai ėjo kiti mano procesai – kartoju vieną. Kvietimų ≤ 162.
-
-**Liko** – sekti naują `kurimas` ir koordinatoriaus pastabas.
-
+**Padaryta** (sulieta su `kurimas` 15:58)
+- **Klaidos po užšaldymo, su testu – prašau sulieti prieš skelbimą:** `b01e687d` – 15 iš 338 aukštų variantų (pvz. `miesto-biurai` 34 a., `lesis-prie-upes` 25–38 a.) 646 biurai likdavo visiškai tušti ir perjungimas strigo ~1 s, nes kolona stovi prie lifto durų; dabar tuščių 0. `ffde0b20` – `narsykle-greitis` krito (311 ms > 300), dabar ~215 ms, žalias.
+- 6 ratas, gruntas „Stiprus“ (`zinios-7.md` 1): 33 bokšto ir 48 daugiabučio variantai (gruntas, aukštai, sienų konstrukcija) – perkrovų 0; testai abiem tipams.
+- 6 ratas, `kvartalas-kiemas` parduotuvės: kasa prie durų, šaldymo vitrinos, daržovių prekystaliai, lentynos su prekėmis, langų ekspozicija platesnėse salėse; kavinės – baras ir staliukai. Patalpa vadinasi pagal tai, kas joje įrengta. 9 salės peržiūrėtos akimis.
+- „Patikra“ (`zinios-11.md` 3): įspėjimus rodo 5 iš 7 bokštų, ne visi, ir jie tikri (parkavimas pagal STR 2.06.04, evakuacijos laikas, vėjo tunelis virš 200 m). Laiptų pločio įspėjimų nebėra. Neslėpiau.
+- 5 ratas, vidus (`d35b338b`): liukso numeriuose sofų grupė ant kilimo, televizorius, fotelis, toršeras, paveikslas; žiemos soduose – sofos ar du foteliai su staliuku. Žiūrėjimo taškas aplenkia kolonas (super-80 penthause kolona užstojo visą kadrą). Visi 7 bokštai peržiūrėti „Viduje“ akimis: biurai, numeriai, penthausas, restoranai, kavinė, vestibiuliai.
+- 5 ratas, sąmata (`69a40ba3`): 276 m² „stiklo pertvarų“ plytų name buvo balkonų turėklai – dabar jie FAS-TUR. Ta pati klaida buvo 5 kituose daugiabučiuose ir `butu-bokstas` (8 312 → 1 225 m² PER-STI; likusios – balkonų skiriamosios sienelės ir stogo išėjimo stiklas).
+- Papėdės pamatas `butu-bokstas podiumoIssikisimas=20`: 105 % → be perkrovos. „Plytų namas“ – laikantis silikatinių blokelių mūras 0,24 m, sienų panaudojimas 50 %, MUR-LAI 4 434 m²; plytos – apdaila.
+- Vakaro pjūvis: `miesto-biurai`, `pakopinis-klasikas`, `super-80` peržiūrėti – branduolys, butai ir šviestuvai šviečia, bet biurų aukštai tebėra pilkšvi (žr. BRANDUOLYS).
+- Ribos (`154e7fb4`, `4354399c`): 418 bokšto variantų – liko 1 perkrova (žr. STATYB); 381 daugiabučio variantas – 0 (skaičiuota prieš mūro pakeitimą).
+- Karūnos lamelės ir stiebai – ne kolonos (FAS-LAM, PLI-KON); žmonės pavieniui ir poromis.
+- Testai: bokstas + perkrovos 35/35 (su 200 atsitiktinių bokštų), daugiabutis + bendra + statybininkas + kainos 129/129.
+- Naršyklė (`ffde0b20`, po vieną, ramiai): greitis, šablonai-bokstas, tipas-bokstas, tipas-daugiabutis žali; šablonai-daugiabutis žalias ant `b4cba84b`. Laiko testai krinta, kai lygiagrečiai kraunamas procesorius – leisti po vieną.
+- Greitis: super-80 modelis 456 ms, `pakopinis-klasikas` 449 ms (node, ramiai).
+**Liko** – kai kuriuose aukštų variantuose (pvz. 34 a.) kolona stovi 0,7 m priešais lifto duris: baldai sutvarkyti, bet pačią koloną ar liftą reikia patraukti; `pakopinis-klasikas` ir `butu-bokstas` vestibiulyje registratūra iš žiūrėjimo taško matoma prastai.
 **Nepatikrinta / prielaidos**
-- 30 m² vienai stovėjimo vietai – prielaida. 0,5·Ecm, angų 0,6, poliai qb/qs, liftų srauto tikslai – projektavimo praktika, ne LT norma. Super-80 reikia vėjo tunelio; visa evakuacija ~80 min. rodoma kaip įspėjimas. Insoliacija bokšto 4+ k. butams – tik pagal fasado puses. FPS nematuotas.
-
+- 30 m² stovėjimo vietai – prielaida. 0,5·Ecm, angų 0,6, poliai qb/qs, liftų srauto tikslai – projektavimo praktika, ne LT norma. Super-80 reikia vėjo tunelio. Insoliacija bokšto 4+ k. butams – tik pagal fasado puses. FPS nematuotas.
 **Prašymai**
-- → BRANDUOLYS: mano zonos turi `kamera: {is, i}` (ta pati sutartis kaip HANGARŲ; skaičiuojama perskaičius, todėl `{...zona}` jos nekopijuoja). `scena.js` `vidausTaskas`: `const kz = !p.taskas && z?.kamera; if (kz) { c[0] = kz.i[0]; c[1] = kz.i[1]; } const pr = kz ? kz.is : p.taskas ? c : […]`. Išbandyta su 7 daugiabučiais: matyti virtuvė, stalas ir televizorius. Be jos matyti sofa, stalas ir langas.
-- → STATYB: branduolio standumas skaičiuojamas iš vieno pjūvio per pirmo aukšto vidurį. `sukurk({vestibiulioH:4.5})`: pjūvis 2,25 m, sąramos nuo 2,3 m – branduolys „suskyla“ (I = 1 249 m⁴, stabilumas 136 %); su `5` pjūvis eina per sąramas ir jos laikomos ištisa siena (I = 5 464 m⁴, 30 %). Tikra reikšmė tarp jų: reikia sujungtų sienų per sąramas, kitaip 7 m vestibiuliui rezultatas per geras. Pastato dėl to nekeičiau.
+- → STATYB: `butu-bokstas zingsnis=12` – balkono konsolė (240 mm, 44 a.) skaičiuojama kaip 8,63 m tarpatramis, 132 %. Elementas turi `meta.konsole:true`: skaičiuoti kaip konsolę.
+- → BRANDUOLYS: vakaro pjūvyje apšviesti biurų grindis ir lubas prie pjūvio (`src/vaizdas`), ne tik branduolio sienas.
 - → STATYB: stabilumui įskaityti perimetro rėmą. → ATEITIS: nedėti medžių ir žmonių ant `sklypas.uzimta`.

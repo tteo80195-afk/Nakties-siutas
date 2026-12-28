@@ -56,7 +56,7 @@ test('patalpų plotas ne didesnis už bendrą', async () => {
 
 test('kraštinis ilgis ar modulių skaičius neperkrauna pamatų ir TT plokščių', () => {
   const S = (id) => T.sablonai.find((s) => s.id === id).param;
-  for (const [id, P] of [['miesto', { moduliai: 5 }], ['miesto', { ilgis: 150 }], ['prekybos', { moduliai: 5 }], ['prekybos', { ilgis: 150 }], ['persedimo', { ilgis: 150 }], ['persedimo', { ilgis: 150, gruntas: 180 }]]) {
+  for (const [id, P] of [['miesto', { moduliai: 5 }], ['miesto', { ilgis: 150 }], ['prekybos', { moduliai: 5 }], ['prekybos', { ilgis: 150 }], ['persedimo', { ilgis: 150 }], ['persedimo', { ilgis: 150, gruntas: 180 }], ['miesto', { antzeminiai: 3, ilgis: 147, moduliai: 5, aukstis: 3.25, rampa: 'pusaukstis', nuolydis: 10, vietosPlotis: 2.8, vietosIlgis: 5.2, pravaziavimas: 7.25, karkasas: 'plokste' }]]) {
     const blogi = skaiciuokKonstr(T.sukurk({ ...S(id), ...P })).konstrukcija.elementai.filter((e) => e.isnaudojimas > 1);
     assert.deepEqual(blogi.map((e) => e.pav), [], `${id} ${JSON.stringify(P)}`);
   }

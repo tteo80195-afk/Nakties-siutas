@@ -11,7 +11,9 @@ function aplinka(q, durys, kolonos = [], daiktai = [], P = null) {
   // salės, sujungtos per visą plotį be durų: praėjimas – bendros ribos vieta be kolonos, kuo arčiau vidurio
   if (P) for (const d of durys) if (d.atvira && (d.is === q.id || d.i === q.id)) { const o = P.find((x) => x.id === (d.is === q.id ? d.i : d.is)), e = o && bendraRiba(q.k, o.k); if (e) D.push({ pos: e.find((c) => kolonos.every((k) => hyp(k[0] - c[0], k[1] - c[1]) > 2.2)) || e[0], plotis: 1.6, gylis: 0.9 }); }
   const K = [...kolonos.map((c) => ({ x: c[0], y: c[1], w: (c[2] || 1) + 0.1, d: (c[2] || 1) + 0.1, k: 0 })), ...daiktai.filter((e) => !e.nuoLubu).map((e) => ({ x: e.c[0], y: e.c[1], w: e.dydis[0], d: e.dydis[1], k: e.kampas }))].filter((c) => c.x > r.x0 - 3 && c.x < r.x1 + 3 && c.y > r.y0 - 3 && c.y < r.y1 + 3);
-  return { durys: D, kliutys: K, kontura: grynas(q.k, 0.18) };
+  // durys, prie pat kurių stovi kolona, į takų patikrą neįtraukiamos: per jas nepraeinama, o dėl jų visa salė liktų be baldų
+  const laisvos = D.filter((d) => !K.some((c) => Math.hypot(Math.max(0, Math.abs(d.pos[0] - c.x) - c.w / 2), Math.max(0, Math.abs(d.pos[1] - c.y) - c.d / 2)) < 1.15));
+  return { durys: laisvos.length ? laisvos : D, kliutys: K, kontura: grynas(q.k, 0.18) };
 }
 const isElementu = (L) => L.flatMap((e) => (e.kartoti || [[0, 0, 0, 0]]).map((k) => ({ modelis: e.modelis, rusis: e.rusis, vmedz: e.medz, vmeta: e.meta, c: [r3(e.pos[0] + k[0]), r3(e.pos[1] + k[1])], dz: r3(e.pos[2] + (k[2] || 0)), dydis: e.dydis, kampas: r3((((e.kampas + (k[3] || 0)) % 360) + 360) % 360) })));
 const atm = new Map();   // tos pačios patalpos (kontūras, durys, kliūtys) baldai skaičiuojami vieną kartą
@@ -43,7 +45,7 @@ export function dedykle({ iranga, durys, kolonos = [] }) {
 const zona = (P, id) => P.find((q) => q.id === id);
 
 /** Kabantys linijiniai šviestuvai virš salės. */
-function sviestuvai(D, iranga, q, sx, sy, ilgis = 2.4, kampas = 0) { if (q) D.tinklelis(q, sx, sy, (c) => { const s = stac(c, [ilgis, 0.12], kampas); if (sankirta(s, q.k) < plotas(s) - 0.005) return false; iranga.push({ modelis: 'sviestuvas-linija', rusis: 'sviestuvas', medz: 'aliuminis', c: c.map(r3), dydis: [ilgis, 0.12, 0.4], kampas, nuoLubu: 0.4 }); return true; }); }
+export function sviestuvai(D, iranga, q, sx, sy, ilgis = 2.4, kampas = 0) { if (q) D.tinklelis(q, sx, sy, (c) => { const s = stac(c, [ilgis, 0.12], kampas); if (sankirta(s, q.k) < plotas(s) - 0.005) return false; iranga.push({ modelis: 'sviestuvas-linija', rusis: 'sviestuvas', medz: 'aliuminis', c: c.map(r3), dydis: [ilgis, 0.12, 0.4], kampas, nuoLubu: 0.4 }); return true; }); }
 
 export function vestibiulioBaldai({ P, durys, iranga, br, kolonos }) {
   const D = dedykle({ iranga, durys, kolonos }), S = zona(P, 'salS'), V = zona(P, 'salV'), K = zona(P, 'salP'), cx = (br.x0 + br.x1) / 2, kv = (br.koridorius.y0 + br.koridorius.y1) / 2, sl = (n, z) => Array.from({ length: n }, (_, i) => (i % 2 ? 1 : -1) * Math.ceil(i / 2) * z);
