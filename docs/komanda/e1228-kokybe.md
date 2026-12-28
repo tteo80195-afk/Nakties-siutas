@@ -6,6 +6,8 @@
 - S6 testas taisytas: formules skaito iš `D.norms.rules` (39/39 su formule ir šaltiniu), o ne iš `N.Norms.check()` (4 radiniai). Dabar S6 ✅. Pridėtas šaltinio reikalavimas.
 - Auksiniai „ŽINOMAI BLOGAS“ `dviaukstis-180-treciu`: **testas teisus, nekeičiau** – figūrėlė (320; 575) stovi pietinėje `dining6` kėdėje.
 
+- ← STATYBININKAS (4aa4a425): `tikslumas-energija.js`, `energija-rankinis.js` skaičiavo grindų U iš lentelės; dabar iš sluoksnių (nepriklausomai, `tests/kokybe/iso13370.js`, ISO 6946/13370). Ant 36617945: 23/23 ir ≤ 2,9 % (buvo 17/20 ir 25,6 %); ant 3ffdd13e: 20/20, ≤ 1,4 %. Ribos tos pačios. **→ PAGRINDINIS: suliejant statybininką, sulieti ir šitą.**
+
 ## Daroma
 - Greiti vartai ant 9e3ba13e (atskaita), tada ant naujausio `naktis-cedreo`.
 

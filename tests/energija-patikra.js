@@ -15,6 +15,8 @@ const T = (process.argv[2] || 'seimos-100,kompaktiskas-110').split(',');
     const strip = (o) => JSON.parse(JSON.stringify(o, (k, v) => (k === 'solW' || k === 'sol' ? undefined : v)));
     return {
       id, settings: p.settings, exterior: p.exterior, utilities: p.utilities || {}, north: (p.site && p.site.north) || 0, roof: p.roof,
+      /* grindų sluoksniai rankiniam U (ISO 13370) – tik kai programa U skaičiuoja iš sluoksnių (nuo 4aa4a425) */
+      floorLayers: N.Statyb && N.Statyb.uEnv ? N.Core.derive(p).constructions.floor.layers.map((l) => ({ name: l.name, t: l.t, lam: l.lam, frac: l.frac })) : null,
       levels: p.levels, rooms: p.rooms.filter((r) => !N.isOutdoor(r)).map((r) => ({ id: r.id, type: r.type, level: r.level, pts: r.pts })),
       openings: p.openings.map((o) => ({ id: o.id, kind: o.kind, type: o.type, level: o.level, x: o.x, y: o.y, w: o.w, h: o.h, frame: o.frame, style: o.style })),
       roofWindows: (p.roof.windows || []).length,
