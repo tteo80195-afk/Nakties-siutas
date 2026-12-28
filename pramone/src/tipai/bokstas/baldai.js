@@ -43,7 +43,7 @@ export function dedykle({ iranga, durys, kolonos = [] }) {
 const zona = (P, id) => P.find((q) => q.id === id);
 
 /** Kabantys linijiniai šviestuvai virš salės. */
-function sviestuvai(D, iranga, q, sx, sy, ilgis = 2.4, kampas = 0) { if (q) D.tinklelis(q, sx, sy, (c) => { const s = stac(c, [ilgis, 0.12], kampas); if (sankirta(s, q.k) < plotas(s) - 0.005) return false; iranga.push({ modelis: 'sviestuvas-linija', rusis: 'sviestuvas', medz: 'aliuminis', c: c.map(r3), dydis: [ilgis, 0.12, 0.4], kampas, nuoLubu: 0.4 }); return true; }); }
+export function sviestuvai(D, iranga, q, sx, sy, ilgis = 2.4, kampas = 0) { if (q) D.tinklelis(q, sx, sy, (c) => { const s = stac(c, [ilgis, 0.12], kampas); if (sankirta(s, q.k) < plotas(s) - 0.005) return false; iranga.push({ modelis: 'sviestuvas-linija', rusis: 'sviestuvas', medz: 'aliuminis', c: c.map(r3), dydis: [ilgis, 0.12, 0.4], kampas, nuoLubu: 0.4 }); return true; }); }
 
 export function vestibiulioBaldai({ P, durys, iranga, br, kolonos }) {
   const D = dedykle({ iranga, durys, kolonos }), S = zona(P, 'salS'), V = zona(P, 'salV'), K = zona(P, 'salP'), cx = (br.x0 + br.x1) / 2, kv = (br.koridorius.y0 + br.koridorius.y1) / 2, sl = (n, z) => Array.from({ length: n }, (_, i) => (i % 2 ? 1 : -1) * Math.ceil(i / 2) * z);

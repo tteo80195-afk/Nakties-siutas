@@ -5,7 +5,7 @@ Bandomasis ratas: `kurimas` a6b5b64, 15:12–15:23 UTC. Po vieną pilną kelią 
 ## Atsakymas
 **Gyvai, šalia sėdėdamas – taip**, kaip eskizo ir apytikslės kainos įrankį. **Vieno kliento su nuoroda ar PDF dar nepalikčiau**: skaičiai PDF ir ekrane nesutampa, o dokumentuose matyti mūsų darbinės pastabos.
 
-Kas veikia: visi 12 kelių praėjo iki PDF, konsolės klaidų nėra, kaina persiskaičiuoja, telefone niekas neišlenda į šoną, vaizdai iš lauko, baseinų salė ir atriumas atrodo tikrai gerai, PDF turi planus, pjūvius, fasadus ir sąmatą.
+Kas veikia: visi 12 kelių praėjo iki PDF, konsolės klaidų nėra, kaina persiskaičiuoja, telefone niekas neišlenda į šoną, perkrovus puslapį projektas lieka („Mano projektai“ pradinio lapo apačioje), vaizdai iš lauko, baseinų salė ir atriumas atrodo tikrai gerai, PDF turi planus, pjūvius, fasadus ir sąmatą.
 
 3 punktas suskaičiuotas be naršyklės visiems 48 šablonams ir patikrintas sąsajoje 7 šablonuose – sutampa.
 
