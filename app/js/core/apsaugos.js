@@ -490,7 +490,12 @@
     const r = (p.rooms || []).find((x) => x.id === e.id);
     if (!r) return false;
     const n = Math.max(2, Math.ceil(e.a / (e.max * 0.98)));
-    const parts = splitN(e.orig, n);
+    // e1228 (kritikas b5a1 2): dalijama ten, kur kambarys DABAR matomas. Po sumažinimo jis galėjo būti perstumtas (nuo namo, į sklypą) – nubraižytoje
+    // vietoje dalys atsidurdavo ant namo ir būdavo išsklaidomos. Nubraižytas dydis grąžinamas tik jei ten telpa (sklype, ant nieko neužlipa).
+    const site = sitePoly(p), others = isOut(r) ? [] : sameLevel(p, r).map((q) => q.pts), c0 = G().centroid(e.orig), c1 = G().centroid(r.pts);
+    const full = shift(e.orig, Math.round(c1[0] - c0[0]), Math.round(c1[1] - c0[1]));
+    const fits = [e.orig, full].find((P) => inSite(p, P, site) && samples(P).every(freeOf(others)) && !others.some((Q) => samples(Q).some((q) => G().inPoly(q, P) && edgeDist(q, P) > 1)) && nearest(P, r.pts).d < 1 && G().inPoly(c1, P));
+    const parts = splitN(fits || r.pts, n);
     if (parts.length < 2 || parts.some((q) => G().absArea(q) > e.max + 1)) return false;
     r.pts = parts[0];
     parts.slice(1).forEach((q, i) => p.rooms.push(Object.assign(JSON.parse(JSON.stringify(r)), { id: N.uid ? N.uid('r') : r.id + '-' + (i + 2), pts: q, name: rName(r) + ' ' + (i + 2) })));
