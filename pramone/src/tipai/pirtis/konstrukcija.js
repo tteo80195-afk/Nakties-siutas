@@ -85,7 +85,7 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
     const s = pastum(t), w = s[2] - s[0], d = s[3] - s[1], c = [(s[0] + s[2]) / 2, (s[1] + s[3]) / 2], vid = [t.st[2] - t.st[0], t.st[3] - t.st[1]];
     const kamb = rs.filter((r) => r.turis === t.id && r.st), tarp = Math.max(...kamb.map((r) => Math.min(r.st[2] - r.st[0], r.st[3] - r.st[1]))), atv = kamb.length === 1 && Math.min(...vid) > 6.5 || t.sale;
     kn.didziausias = Math.max(kn.didziausias, t.sale ? Math.min(...vid) : tarp);
-    const plSt = apv(Math.max(K.perdanga === 'gelzbetonis-C30' ? 0.22 : 0.2, Math.ceil(((atv ? 5 : tarp) / K.kPl) * 50) / 50, Math.ceil(((1.48 * (kol.liko[t.id] || 0)) / 31 + 0.04) * 50) / 50), 2); if (!t.sale) kn.plokste = Math.max(kn.plokste, plSt);
+    const plSt = apv(Math.max(K.perdanga === 'gelzbetonis-C30' ? 0.22 : 0.2, Math.ceil(((atv ? 5 : tarp) / K.kPl) * 50) / 50, Math.ceil(((1.48 * (kol.liko[t.id] || 0)) / 30 + 0.04) * 50) / 50), 2); if (!t.sale) kn.plokste = Math.max(kn.plokste, plSt);
     if (t.aukstu === 2) { const sk = [pl.patalpos.find((q) => q.id === 'laiptine1').skyle, pl.patalpos.find((q) => q.id === 'laiptine2')?.skyle].filter(Boolean).map(st4); el.push(Plo(`perdanga-${t.id}`, st4([t.st[0], t.st[1], t.st[2], t.st[3]]), H - plSt, plSt, K.perdanga, { aukstas: 0, skyles: sk })); }
     const rus1 = t.sale && !t.kupolas ? STOGAS : t.paviljonas || t.id === 'namas' ? 'dvislaitis' : 'plokscias';
     // Salės stogas visada iš klijuotos medienos ir CLT: lengvesnis, šiltas ir nebijo chloro garų kaip plienas
@@ -168,6 +168,7 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
   if (ied) {
     const x = ied.pos[0], y0 = ied.pos[1] + ts, W = 5.2, G = 2.6, ap2 = () => ({ sluoksnis: 'aplinka' });
     el.push(E('stogelis', 'perdanga', [x, y0 + G / 2, 2.85], [W, G, 0.18], 'v-antracitas', { ...ap2(), meta: { stogelis: true, vaizdui: {} }, modelis: 'p-stogelis' }), E('stogelio-kolonos', 'kolona', [x, y0 + G - 0.25, 0], [0.12, 0.12, 2.85], 'v-antracitas', { sluoksnis: 'aplinka', kartoti: [[-W / 2 + 0.25, 0, 0, 0], [W / 2 - 0.25, 0, 0, 0]], prie: 'zeme' }));
+    el.push(E('iejimo-aikstele', 'zenklas', [x, y0 + G / 2, -0.008], [W, G, 0.01], 'p-klintis', { sluoksnis: 'aplinka' }));   // plane rodo stogelio plotą – be jo kolonos atrodo kaip atsitiktiniai taškai
     el.push(E('takas-iejimo', 'perdanga', [x, y0 + 5, -0.06], [4, 10, 0.05], 'p-akmuo', { sluoksnis: 'aplinka' }), E('iejimo-suoliukai', 'suolas', [x + 4.6, y0 + 1, 0], [2, 0.45, 0.45], 'v-azuolas', { sluoksnis: 'aplinka', modelis: 'v-suoliukas', kartoti: [[0, 0, 0, 0], [-9.2, 0, 0, 0]] }), E('iejimo-vazonai', 'baldas', [x + 3.1, y0 + 0.6, 0], [0.58, 0.58, 1.8], 'v-augalas', { sluoksnis: 'aplinka', modelis: 'v-augalas', kartoti: [[0, 0, 0, 0], [-6.2, 0, 0, 0]] }));
   }
   if (p.tvenkinys && pl.ter) {

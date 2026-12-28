@@ -23,19 +23,21 @@ function daiktai(m, z, a) {
   }
   return { D, K };
 }
-/** @returns {{ taskas:[x,y], i:[x,y], zemyn:number, matosi:number } | null}  taskas – kur stovėti, i – į ką žiūrėti plane, zemyn – posvyris (rad), matosi – kadre esančių daiktų dalis 0…1; null – patalpoje daiktų nėra */
+/** @returns {{ taskas:[x,y], i:[x,y], zemyn:number, matosi:number } | null}  taskas – kur stovėti, i – į ką žiūrėti plane, zemyn – posvyris (rad), matosi – kadre esančių daiktų dalis 0…1; null – daiktų nėra arba salė pilna aukštų stelažų (tada tinka vaizdas nuo durų) */
 export function vidausKamera(m, z) {
   const a = z?.kontura && aukstoRaktas(m, z.aukstas); if (!a) return null; const { D, K } = daiktai(m, z, a); if (!D.length) return null;
   const r = ribos(z.kontura), vid = itrauk(z.kontura, Math.min(0.45, Math.min(r.w, r.d) * 0.28)), T = [], c = centras(z.kontura), nx = Math.min(9, Math.max(3, Math.round(r.w / 0.8))), ny = Math.min(9, Math.max(3, Math.round(r.d / 0.8))), v = ribos(vid);
   for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const p = [v.x0 + (v.w * i) / nx, v.y0 + (v.d * j) / ny]; if (viduje([p[0] + (c[0] - p[0]) * 1e-3, p[1] + (c[1] - p[1]) * 1e-3], vid) && !D.some((q) => q.z < 1.9 && (q.h > 0.45 || q.z < -0.2) && Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < q.r + 0.3 && viduje(p, itrauk(q.k, -0.25)))) T.push(p); }
   const auksti = D.filter((q) => q.h > 1.4), ikiK = (p, q) => (viduje(p, q.k) ? 0 : Math.min(...q.k.map((A, i) => atstAtk(p, A, q.k[(i + 1) % 4]))));   // aukšti daiktai (spintelės, lentynos) užstoja kitus
+  const v0 = (Q) => Q.reduce((s, q) => s + q.v, 0); if (ribos(z.kontura).w * ribos(z.kontura).d > 500 && v0(auksti) > 0.6 * v0(D)) return null;   // stelažų salė – geriau vaizdas nuo durų praėjimu
+  const UZ = [...K, ...auksti.flatMap((t) => [[t.k[0], t.k[2]], [t.k[1], t.k[3]]])];
   const viso = D.reduce((s, q) => s + q.v, 0), N = 24; let ger = null;
   for (const p of T) {
-    const M = []; for (const q of D) { const d = Math.hypot(q.p[0] - p[0], q.p[1] - p[1]); if (d < 0.3 || K.some(([A, B]) => kerta(p, q.p, A, B)) || !viduje([(p[0] + q.p[0]) / 2, (p[1] + q.p[1]) / 2], z.kontura)) continue; const uz = auksti.some((t) => t !== q && (kerta(p, q.p, t.k[0], t.k[2]) || kerta(p, q.p, t.k[1], t.k[3]))), e = ikiK(p, q); M.push({ q, d, uz, arti: e < (q.h > 1.3 ? 1.5 : 1) && q.h > 0.7 ? q.k.map((A) => Math.atan2(A[1] - p[1], A[0] - p[0])) : null, e, f: Math.atan2(q.p[1] - p[1], q.p[0] - p[0]) }); }
+    const art = UZ.filter(([A, B]) => atstAtk(p, A, B) < 10.5), M = []; for (const q of D) { const d = Math.hypot(q.p[0] - p[0], q.p[1] - p[1]); if (d < 0.3 || K.some(([A, B]) => kerta(p, q.p, A, B)) || !viduje([(p[0] + q.p[0]) / 2, (p[1] + q.p[1]) / 2], z.kontura)) continue; const uz = auksti.some((t) => t !== q && (kerta(p, q.p, t.k[0], t.k[2]) || kerta(p, q.p, t.k[1], t.k[3]))), e = ikiK(p, q); M.push({ q, d, uz, arti: e < (q.h > 1.3 ? 1.5 : 1) && q.h > 0.7 ? q.k.map((A) => Math.atan2(A[1] - p[1], A[0] - p[0])) : null, e, f: Math.atan2(q.p[1] - p[1], q.p[0] - p[0]) }); }
     for (let i = 0; i < N; i++) {
       const f = (i * 2 * Math.PI) / N, u = [Math.cos(f), Math.sin(f)]; let s = 0, mat = 0;
       for (const { q, d, f: g, uz, arti, e } of M) { const k = skirt(f, g); if (arti && (k < PUSE || arti.some((x) => skirt(f, x) < PUSE))) s -= (q.h > 1.3 ? 3 : 1.5) * (1.6 - e); if (k > PUSE + 0.1 || uz) continue; const sv = k < PUSE * 0.6 ? 1 : 0.6; { s += (q.v * sv * Math.min(1, d / 1.6)) / (1 + (d / 9) ** 2); if (d > 1.1) mat += q.v; } }
-      let L = 0; while (L < 10 && viduje([p[0] + u[0] * (L + 0.4), p[1] + u[1] * (L + 0.4)], z.kontura) && !K.some(([A, B]) => kerta(p, [p[0] + u[0] * (L + 0.4), p[1] + u[1] * (L + 0.4)], A, B))) L += 0.4;
+      let L = 0; while (L < 10 && viduje([p[0] + u[0] * (L + 0.4), p[1] + u[1] * (L + 0.4)], z.kontura) && !art.some(([A, B]) => kerta(p, [p[0] + u[0] * (L + 0.4), p[1] + u[1] * (L + 0.4)], A, B))) L += 0.4;
       s += (viso / Math.max(3, D.length)) * 0.35 * Math.min(L, 8) - (L < 1.2 ? viso : 0); if (!ger || s > ger.s + 1e-9) ger = { s, p, u, L, mat };
     }
   }

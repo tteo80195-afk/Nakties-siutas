@@ -1,5 +1,5 @@
 // Pirties patalpų įranga: suolai, krosnys, dušai, baseinai, gultai. Pirtims – sava vietinė sistema: durys ties y=0, x – palei durų sieną.
-import { apv, itrauk, ribos, telpa, viduje } from '../../vidus/geom.js';
+import { apv, itrauk, plotas, ribos, telpa, viduje } from '../../vidus/geom.js';
 import { Deliotojas, grupuok } from '../../vidus/deliotojas.js';
 import { irenk, kiekis, STILIAI } from '../../vidus/irenk.js';
 import { N } from './normos.js';
@@ -82,7 +82,8 @@ export function irenkPirti(zonos, bas, p, pr, kol = []) {
     if (PIRTIES[z.paskirtis] && !z.durys.length) continue;   // be durų – klaidą parodys tikrink()
     if (PIRTIES[z.paskirtis]) { const F = remelis(z, z0.vidus ? -0.06 : 0.12), l = []; z0.iranga = z.iranga = PIRTIES[z.paskirtis](F, l, z.z, p); ded(grupuok(l, z)); continue; }
     if (z.id.startsWith('dus-')) {
-      const L = new Deliotojas(z, { durys: z.durys, z: z.z, takas: 0.8 }), reik = dusuSk(gr[g]); let v = 0;
+      const L = new Deliotojas(z, { durys: z.durys, z: z.z, takas: 0.8 }), prs = zonos.find((q) => q.id === `pers-${g}`), reik = Math.max(dusuSk(gr[g]), prs ? Math.ceil(Math.round(plotas(prs.kontura) / 1.6) / 5) : 0);   // dušų užtenka ir persirengimo kambario plotui (1,6 m² vietai – prielaida)
+      let v = 0;
       const D = { w: 0.95, d: 0.95, h: 2.15, priekis: 0.75, rusis: 'iranga', modelis: 'v-dusas', medz: 'v-stiklas' };
       v += L.prieSienos({ ...D, w: 1.5, d: 1.3, modelis: 'v-dusas-zn', priekis: 0.8 }, { n: reik > 3 || g === 's' ? 1 : 0 });
       v += L.prieSienos(D, { n: reik - v, tarpas: 0, krastai: 'ilgiausi' }); if (v < reik) v += L.prieSienos({ ...D, w: 0.9, d: 0.9, priekis: 0.7 }, { n: reik - v, tarpas: 0 });
