@@ -40,3 +40,8 @@ test('rūsys po dalimi pastato: grindys ant grunto rūsio sienų neapkrauna, pas
 test('salės stogas šalia antro aukšto neša sniegą: naudojimo apkrova ne mažesnė už visų stogų sniegą ir antro aukšto grindis', () => {
   const r = skaiciuok(model('pirtis', 'viesbucio-spa')), k = r.konstrukcija.kelias; assert.ok(k.naudojimo > r.ap.stogas * 1.28 * 0.97 + (r.ap.aukstai.find((a) => a.nr === 2)?.S || 0) * 1.5, `${k.naudojimo}`);
 });
+test('palyginimas: aukštybiniams bent 3 patikrinti objektai, požeminis parkingas nelyginamas su antžeminiu', () => {
+  const b = skaiciuok(model('bokstas', 'miesto-biurai')).kaina.etalonas; assert.ok(b.eilutes.filter((e) => e.ribose).length >= 3); assert.doesNotMatch(b.isvada, /tik vienas/);
+  const p = skaiciuok(model('parkingas', 'po-parku')).kaina.etalonas; assert.equal(p.tipas, 'pozeminis'); assert.ok(p.eilutes.filter((e) => e.ribose).every((e) => /požem/.test(e.pav)));
+  for (const e of [...b.eilutes, ...p.eilutes]) assert.match(e.url, /^https?:/);
+});
