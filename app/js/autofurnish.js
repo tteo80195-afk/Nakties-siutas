@@ -1691,8 +1691,13 @@
     const RW = roomCtx(p, r, { skip: new Set([it.id]) }); // perkėlimas neturi užstoti lango (apstatymo langų zona)
     // ne ant lango zonos ir ne ant kitų daiktų / laiptų angos. Stiklinė siena iki grindų turi ir „durų“ zoną, todėl ji tikrinama atskirai (kitaip lango zona nepasiekiama)
     const noWin = () => { RW.why = {}; RW.check(it, dm.w, dm.d, dm.h, { useOk: true, doorShallow: true, glazedZoneOk: true }); const P = G.itemPts(it, dm.w, dm.d); return !RW.why.win && !Object.keys(RW.why).some((k) => k.startsWith('item:')) && !RW.zones.some((Z) => Z.glazed && overlap(P, Z.shallow)); };
-    for (const k of [10, -10, 20, -20, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100, 130, -130]) for (const u of ax) {
+    // sieninis daiktas kambario viduje tinka tik tada, kai bent vienu kraštu lieka prie sienos (≤ 45 cm nuo jos paviršiaus)
+    const atWall = (o) => { const a = ((o.rot || 0) * Math.PI) / 180; return [[0, -dm.d / 2], [0, dm.d / 2], [-dm.w / 2, 0], [dm.w / 2, 0]].some(([u, v]) => { const q = [o.x + u * Math.cos(a) - v * Math.sin(a), o.y + u * Math.sin(a) + v * Math.cos(a)]; return RW.inner.some((e, i) => G.proj(e, RW.inner[(i + 1) % RW.inner.length], q).d <= 45); }); };
+    for (const k of [10, -10, 20, -20, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100, 130, -130]) for (const [ui, u] of ax.entries()) {
+      const off = ui === 1 && Math.abs(k) > 30 && (DEF(it.cat) || {}).wall; // toli nuo savo sienos: lova ir virtuvė – ne, kiti – tik jei lieka prie kitos
+      if (off && /^(bed|kit-|fridge)/.test(it.cat)) continue;
       it.x = sx + u[0] * k; it.y = sy + u[1] * k;
+      if (off && !atWall(it)) continue;
       if (!G.inPoly([it.x, it.y], r.pts) || !roofOk(p, it) || !noWin()) continue;
       if (ok() && clean()) return true;
     }
@@ -1702,7 +1707,7 @@
     const o = { step: 20, over: { w: dm.w, d: dm.d, h: dm.h } };
     const dist = (c) => G.dist([c.o.x, c.o.y], [sx, sy]);
     const lists = [R.wallCands(it.cat, o).sort((a, b) => dist(a) - dist(b))];
-    if (!/^(wardrobe|dresser|shelf|bookcase|tv|hall-wardrobe|closet|heatpump|boiler|water-heater|recup|buffer-tank|tech-shelf|bed|nightstand|sofa|kit-|fridge)/.test(it.cat)) lists.push(R.centerCands(it.cat, { step: 20, over: o.over, rots: [sr, (sr + 90) % 360] }).sort((a, b) => dist(a) - dist(b)));
+    if (!/^(wardrobe|dresser|shelf|bookcase|tv|hall-wardrobe|closet|heatpump|boiler|water-heater|recup|buffer-tank|tech-shelf|bed|nightstand|sofa|kit-|fridge)/.test(it.cat)) lists.push(R.centerCands(it.cat, { step: 20, over: o.over, rots: [sr, (sr + 90) % 360] }).filter((c) => !(DEF(it.cat) || {}).wall || atWall(c.o)).sort((a, b) => dist(a) - dist(b)));
     for (const cs of lists) for (const c of cs.slice(0, 40)) {
       it.x = c.o.x; it.y = c.o.y; it.rot = c.o.rot;
       if (noWin() && ok() && clean()) return true;
@@ -1743,6 +1748,12 @@
           }
           if (okB) { handled = true; break; }
           it.cat = cat0; if (w0 != null) it.w = w0; if (d0 != null) it.d = d0; it.x = x0; it.y = y0; it.rot = r0;
+        }
+        if (/^shower/.test(it.cat) && N.itemDims(it).w > 80) { // didelis dušas užstoja duris – bandome 80 cm prie tos pačios ar kitos sienos
+          const w0 = it.w, d0 = it.d, x0 = it.x, y0 = it.y, r0 = it.rot;
+          it.w = 80; it.d = 80;
+          if (N.reachRoom(p, r, opt).ok || relocateItem(p, r, it, () => N.reachRoom(p, r, opt).ok)) { handled = true; break; }
+          if (w0 != null) it.w = w0; else delete it.w; if (d0 != null) it.d = d0; else delete it.d; it.x = x0; it.y = y0; it.rot = r0;
         }
         if (essential(it)) continue;
         p.items.splice(p.items.indexOf(it), 1); removed.push(it); handled = true; break;
