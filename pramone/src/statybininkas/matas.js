@@ -61,3 +61,5 @@ export function matuok(el) {
   }
   return { n, L: L * n, A: A * n, V: V * n, kg: kg == null ? null : kg * n, P, vieno: { L, A, V, kg }, md, pr, prielaida };
 }
+/** Išnaudojimas procentais: vos viršyta riba rodoma su dešimtąja, kad „100 %“ neatrodytų telpantis. */
+export const procentai = (x) => { const p = x * 100; return p > 100 && p < 100.5 ? (Math.ceil(p * 10) / 10).toFixed(1).replace('.', ',') : Math.round(p).toLocaleString('lt-LT'); };

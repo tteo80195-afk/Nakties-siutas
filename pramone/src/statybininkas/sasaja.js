@@ -1,4 +1,4 @@
-import { h, sk, stilius, eilute, dydziai, rodyk, zyma, vnt, skl, busena } from './vaizdeliai.js'; import { SKYRIAI, kainynas } from '../kainos/kainynas.js';
+import { h, sk, stilius, eilute, dydziai, rodyk, zyma, vnt, skl, busena } from './vaizdeliai.js'; import { SKYRIAI, kainynas } from '../kainos/kainynas.js'; import { procentai } from './matas.js';
 const KB = { gerai: ['Tinka', 'ger'], nepakanka: ['Nepakanka', 'blg'], tikslinama: ['Tikslinama', 'isp'] };
 function kiekiai(el, k) {
   stilius(); const Q = k.D.kiekiai || [], pr = Q.filter((q) => q.prielaida).length; el.append(h('h3', {}, 'Kiekiai'), h('p', { style: 'color:var(--tek2)' }, `${Q.length} eilutės iš modelio; ${pr} – su prielaida. Paspauskite eilutę: iš kur kiekis ir kuo jis pagrįstas.`));
@@ -8,9 +8,9 @@ function kiekiai(el, k) {
 function konstrukcija(el, k) {
   stilius(); const C = k.D.konstrukcija; if (!C?.elementai) return el.append(h('p', {}, 'Laikančių elementų modelyje nėra.')); const bl = C.elementai.filter((e) => e.bukle === 'nepakanka').length;
   el.append(h('h3', {}, 'Preliminari patikra'), h('p', { style: 'color:var(--tek2)' }, bl ? `Nepakanka ${bl} iš ${C.elementai.length} patikrintų vietų.` : `Patikrinta vietų: ${C.elementai.length}, visos telpa į ribas.`));
-  C.elementai.forEach((e, i) => { const [t, r] = KB[e.bukle] || [e.bukle, 'pil']; el.append(eilute(`kon-${i}-${e.rusis}`, e.pav, busena(e.isnaudojimas == null ? t : `${sk(e.isnaudojimas * 100)} % · ${t}`, r), [e.vieta, e.N != null && `N = ${sk(e.N)} kN`].filter(Boolean).join(' · '), () => [h('p', {}, `Formulė: ${e.formule}`), dydziai(e.dydziai), e.siulymas && h('p', { style: 'color:var(--tek)' }, `Siūlymas: ${e.siulymas}.`.replace('..', '.')), e.pagrindas && h('p', {}, `Pagrindas: ${e.pagrindas}`), rodyk(k, e.is)])); });
+  C.elementai.forEach((e, i) => { const [t, r] = KB[e.bukle] || [e.bukle, 'pil']; el.append(eilute(`kon-${i}-${e.rusis}`, e.pav, busena(e.isnaudojimas == null ? t : `${procentai(e.isnaudojimas)} % · ${t}`, r), [e.vieta, e.N != null && `N = ${sk(e.N)} kN`].filter(Boolean).join(' · '), () => [h('p', {}, `Formulė: ${e.formule}`), dydziai(e.dydziai), e.siulymas && h('p', { style: 'color:var(--tek)' }, `Siūlymas: ${e.siulymas}.`.replace('..', '.')), e.pagrindas && h('p', {}, `Pagrindas: ${e.pagrindas}`), rodyk(k, e.is)])); });
   if (C.apkrovos?.length) { el.append(h('h3', {}, 'Apkrovos')); C.apkrovos.forEach((a, i) => el.append(eilute('apk-' + i, a.pav, `${skl(a.reiksme)} ${vnt(a.vnt)}`, null, () => [a.formule && h('p', {}, `Formulė: ${a.formule}`), dydziai(a.dydziai), a.pagrindas && h('p', {}, `Pagrindas: ${a.pagrindas}`)]))); }
-  if (C.kelias?.length) el.append(h('h3', {}, 'Apkrovos kelias iki pamato'), h('table', { class: 'lent' }, h('tbody', {}, C.kelias.map((q) => h('tr', {}, h('td', {}, q.pav || q[0]), h('td', {}, q.N != null ? `${sk(q.N)} kN` : q[1]))))));
+  const q = C.kelias; if (q?.atramu) el.append(h('h3', {}, 'Apkrovos kelias iki pamato'), dydziai([['Apatinių atramų', sk(q.atramu)], ['Iš jų remiasi į pamatą', sk(q.suPamatu)], ['Nuolatinė apkrova', `${sk(q.svoris)} kN`], ['Naudojimo ir sniego apkrova', `${sk(q.naudojimo)} kN`], ['Atramų be atramos po savimi', sk(q.neperduota)]]));
   el.append(h('p', { class: 'past' }, C.pastaba), zyma());
 }
 function inzinerija(el, k) {
