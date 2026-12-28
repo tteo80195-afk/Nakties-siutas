@@ -25,6 +25,8 @@ export function medziaga(m) {
   const r = { rusis: k, klase }; mKes.set(m, r); return r;
 }
 
+/** Apvalus skerspjūvis: gręžtinis polis be profilio arba tipo modulio nurodytas apvalus elementas su lygiomis kraštinėmis. */
+export const apvalus = (el) => !el.profilis && !el.kontura && el.dydis && Math.abs(el.dydis[0] - el.dydis[1]) < 1e-6 && (el.rusis === 'polis' || (el.rusis === 'kolona' && !!el.meta?.vaizdui?.apvalus));
 /** Erdvinio daugiakampio plotas. */
 export const plotas3 = (t) => { let x = 0, y = 0, z = 0; for (let i = 0; i < t.length; i++) { const a = t[i], b = t[(i + 1) % t.length]; x += a[1] * b[2] - a[2] * b[1]; y += a[2] * b[0] - a[0] * b[2]; z += a[0] * b[1] - a[1] * b[0]; } return Math.hypot(x, y, z) / 2; };
 /** → { n, L, A, V, kg, P, prielaida? } VISIEMS pakartojimams kartu (n – vienetai). A – plokštės plotas arba šoninis plotas, P – perimetras. */
@@ -48,6 +50,7 @@ export function matuok(el) {
   if (el.rusis === 'laiptai' && !el.kontura && !el.kelias && dz > 0) { // dydis – laiptinės gabaritas, ne betono tūris
     const a = Math.max(1, Math.round(dz / 3.4)); A = dx * dy * a; V = A * 0.21; prielaida = 'laiptatakių ir aikštelių tūris – 0,21 m³ iš 1 m² laiptinės plano kiekvienam 3,4 m aukščiui';
   }
+  if (apvalus(el)) { V *= Math.PI / 4; P *= Math.PI / 4; A *= Math.PI / 4; }
   if (el.profilis && !pr) prielaida = `nežinomas profilis „${el.profilis}“`;
   if (md.rusis === 'plienas') {
     if (pr && pr.kgM) kg = pr.kgM * L;
