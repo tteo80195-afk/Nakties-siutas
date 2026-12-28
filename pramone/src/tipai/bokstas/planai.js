@@ -44,7 +44,7 @@ export function aukstoPlanas(kont, br, paskirtis, bus, par = {}) {
         if (paskirtis === 'prekyba') { dek(id, 'prekyba', `Parduotuvė ${nr}`, q); const c = (e0 + e1) / 2, w = Math.min(3, e1 - e0 - 0.4); durys.push({ a: T(c - w / 2, 0), b: T(c + w / 2, 0), h: 2.6, is: j.ziedas, i: id }); continue; }
         const uz = riba(j.u[0] ? rq.w : rq.g, 1, 99);
         if (paskirtis === 'viesbutis') {
-          const pv = 2.25, lp = e1 - e0 - 1.3, pu = lp < 3.2 ? lp : 2.3, du0 = kamp && i === 0 ? e1 - 1.3 : e0;   // vonia prie koridoriaus, šalia – įėjimas
+          const pv = 2.25, uq = j.u[0] ? [rq.x0, rq.x1] : [rq.y0, rq.y1], lp = !kamp ? e1 - e0 - 1.3 : i === 0 ? e1 - 1.3 - uq[0] : uq[1] - e0 - 1.3, pu = lp < 3.2 ? lp : 2.3, du0 = kamp && i === 0 ? e1 - 1.3 : e0;   // vonia prie koridoriaus, šalia – įėjimas
           const vk = kamp && i === 0 ? [e1 - 1.3 - pu, e1 - 1.3] : [e0 + 1.3, e0 + 1.3 + pu], c0 = T(vk[0], 0), c1 = T(vk[1], pv);
           const vb = [[Math.min(c0[0], c1[0]), Math.min(c0[1], c1[1])], [Math.max(c0[0], c1[0]), Math.min(c0[1], c1[1])], [Math.max(c0[0], c1[0]), Math.max(c0[1], c1[1])], [Math.min(c0[0], c1[0]), Math.max(c0[1], c1[1])]];
           const telpa = pu >= 1.5 && Math.abs(sankirta(vb, q) - plotas(vb)) < 0.02 && [vk[0] - 0.1, vk[1] + 0.1].every((u) => ikiKonturo(kont, ...T(u, pv + 0.1)) > 0.5 && ikiKonturo(kont, ...T(u, 0.1)) > 0.5);
@@ -54,8 +54,7 @@ export function aukstoPlanas(kont, br, paskirtis, bus, par = {}) {
             const kamb = iskirpk(q, vb, j, vk, pv, T); dek(id, 'viesbucio-kambarys', liuks ? 'Liukso numeris' : 'Dvivietis numeris', kamb, { bazinis: q, iskirpk: (g) => iskirpk(g, vb, j, [vk[0] - 0.075, vk[1] + 0.075], pv + 0.075, T, 0.075) }); dek(id + '-v', 'vonia', 'Numerio vonia', vb, { slapia: true });
             const du = kamp && i === 0 ? vk[1] : vk[0]; durys.push({ a: T(du, pv - 1.05), b: T(du, pv - 0.25), h: 2.1, is: id, i: id + '-v' });
             iranga.push({ modelis: 'unitazas', c: T((vk[0] + vk[1]) / 2, 0.42), dydis: [0.65, 0.38, 0.82], kampas: irangosKampas({ u: j.u, v: j.v }, 'g') }, { modelis: 'praustuvas', c: T(vk[0] + 0.45, 1.3), dydis: [0.46, 0.6, 0.86], kampas: irangosKampas({ u: j.u, v: j.v }, 'k') });
-            const lv = Math.min(rq.w, rq.g) > 3 ? pv + 1.7 : null, lu = (Math.max(a, (j.u[0] ? rq.x0 : rq.y0)) + Math.min(b, (j.u[0] ? rq.x1 : rq.y1))) / 2;
-            if (lv && !kamp && j.g > 5.4) iranga.push({ modelis: 'lova', c: T(b - 1.15, lv), dydis: [2.02, 1.6, 0.5], kampas: irangosKampas({ u: j.u, v: j.v }, 'd') }); void lu;
+            numerioBaldai({ z: { k: kamb }, j, a, b, pv, T, iranga, durys: durys.slice(-1), kolonos: par.kolonos, liuks });
           } else dek(id, 'viesbucio-kambarys', 'Dvivietis numeris', q);
           durys.push({ a: T(du0 + 0.18, 0), b: T(du0 + 1.13, 0), h: 2.1, is: j.ziedas, i: id, iejimo: true }); continue;
         }
@@ -151,6 +150,15 @@ function iskirpk(q, vb, j, vk, pv, T, v0 = 0) {
 /** Fasado x (ar y) koordinatė duotame y (x): kryptis ±1. */
 export function krastas(k, y, zn) { let m = zn > 0 ? -Infinity : Infinity; for (let i = 0; i < k.length; i++) { const a = k[i], b = k[(i + 1) % k.length]; if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) { const x = a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]); m = zn > 0 ? Math.max(m, x) : Math.min(m, x); } } return r3(m); }
 export const krastasY = (k, x, zn) => krastas(k.map((p) => [p[1], p[0]]), x, zn);
+
+/** Viešbučio numerio baldai: lova prie bendros sienos, staliukas ir sofa prie lango – ten, kur telpa tarp kolonų ir lenkto fasado. */
+function numerioBaldai({ z, j, a, b, pv, T, iranga, durys, kolonos, liuks }) {
+  const F = dedykle({ iranga, durys, kolonos }), U = z.k.map((p) => p[0] * j.u[0] + p[1] * j.u[1]), V = z.k.map((p) => (p[0] - j.o[0]) * j.v[0] + (p[1] - j.o[1]) * j.v[1]), u0 = Math.max(a, Math.min(...U)), u1 = Math.min(b, Math.max(...U)), v1 = Math.max(...V), kp = (s) => irangosKampas({ u: j.u, v: j.v }, s);
+  const eil = (x0, x1) => { const o = []; for (let x = x0; x <= x1; x += 0.3) o.push(x); return o; };
+  const bandyk = (md, d, nuo, kt) => eil(nuo, v1 - 0.5).some((v) => [['d', u1 - 0.12 - d[0] / 2], ['k', u0 + 0.12 + d[0] / 2]].some(([s, u]) => F.dek(z, md, T(u, v), d, kp(s), kt)));
+  if (!bandyk('lova', [2.02, 1.6, 0.5], pv + 1.05, { tarpas: 0.45 })) bandyk('lova', [2.02, 0.9, 0.5], pv + 0.7, { tarpas: 0.4 });
+  bandyk('valgomojo-stalas', [0.8, 1.3, 0.75], pv + 1, {}); if (liuks) bandyk('sofa', [0.92, 2.2, 0.8], pv + 1.4, {});
+}
 
 /**
  * Gilus butas (nuo koridoriaus iki fasado > 11,5 m arba lenktas fasadas): prie fasado – miegamieji, viduryje – vonios ir drabužinė,
