@@ -28,6 +28,7 @@ h1,h2,h3{font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
 .tipas:hover img{transform:scale(1.025)}
 .tipas b{font-size:18px;font-weight:600;margin:11px 0 2px}.tipas span.ap{color:var(--tek2)}
 .pr h2{font-size:19px;margin:38px 0 12px}
+.sabl,.tipai{align-items:start}
 .sabl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
 .sab{border:0;background:none;padding:0;text-align:left;display:block;width:100%}
 .sab .vz{aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#dfe5e6;display:block}
@@ -103,7 +104,7 @@ dialog header{display:flex;justify-content:space-between;align-items:center;marg
  .kr,.ds{grid-area:p;border:0}.kr .tab,.ds .tab{display:none}.rd[data-puse=k] .ds,.rd[data-puse=d] .kr{display:none}
  .mobt{display:flex;grid-area:t;background:var(--pav);border-top:1px solid var(--rib)}
  .mg,.seg button{min-height:38px}.mg.ik{width:38px}.lk input[type=number]{min-height:38px;font-size:16px}.lk select{min-height:42px;font-size:16px}.kort select{font-size:16px}input[type=range]{height:34px}
- .plk.vk{top:8px;left:8px;right:8px}.plk.ap{bottom:8px;max-width:calc(100% - 16px)}.pln svg{padding:98px 4px 62px}.kort input[type=range]{width:120px}.eit{bottom:62px;right:8px}.zin{bottom:62px;left:8px;right:8px;max-width:none}.zin.krt{position:fixed;left:0;right:0;bottom:0;border-radius:14px 14px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -6px 24px rgba(30,35,40,.16)}
+ .plk.vk{top:8px;left:8px;right:8px}.plk.ap{bottom:8px;max-width:calc(100% - 16px)}.pln svg{padding:98px 4px 62px}.kort input[type=range]{width:120px}.eit{bottom:62px;right:8px}.zin{bottom:62px;left:8px;right:8px;max-width:none}.zin.krt{position:fixed;background:#fff;left:0;right:0;bottom:0;border-radius:14px 14px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -6px 24px rgba(30,35,40,.16)}
 }
 @media (max-width:400px){.vir .seg button{padding:4px 7px;font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

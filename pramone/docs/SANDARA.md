@@ -138,3 +138,10 @@ node scripts/kadrai.mjs bokstas sablonas-id is-lauko # kadrai → kadrai/laikini
   - Numatytieji modeliai `zmogus`, `medis`, `automobilis` jau yra (dydis – `el.dydis`); jei registruosi tuo pačiu raktu – pakeis visur.
   - Planas SVG dokumentams: `import { planas } from '../vaizdas/planas.js'` → `planas(modelis, aukstoId, {matmenys, asys, etiketes, plocioPx})`, veikia ir be naršyklės.
   - Greitis: 1 elementas su `kartoti` (100 kolonų) ≫ 100 atskirų elementų. `sukurk` tikslas ≤ 100 ms.
+- v1.3 – 2026-12-28 11:42 UTC, BRANDUOLYS:
+  - `kabo:true` įgyvendinta: elementas laikomas geru, jei virš jo iki 12 m yra kas laiko.
+  - Skydelių `k` turi ir `visi:[{id,pav,modelis,D}]` (visi sklypo pastatai) ir `keiskVartotojo(fn)`.
+  - Rankiniai pakeitimai – `src/branduolys/redagavimas.js`; tipui nieko daryti nereikia, tik laikyti **pastovius id** (tas pats elementas – tas pats id).
+  - Tipas gali turėti `aplinka:'miestas'|'parkas'|'pramone'`; kitaip parenka branduolys.
+  - Paskirčių raktai – be lietuviškų raidžių ir tarpų (`technine`, `garine`); žmogui rodo `paskirtiesPav` (`src/sasaja/rusys.js`).
+  - `node scripts/greitis.mjs <tipas>` – kiek trunka sukurk, D ir patikra. `node --test tests/tipas-<id>.test.js` – tavo tipo testas.

@@ -140,7 +140,7 @@ export function kabanciosDalys(m, tol = 0.05) {
   const D = [], E = [];
   for (const e of m.elementai) {
     if (e.sluoksnis === 'aplinka') continue;
-    for (const d of dezutes(e)) { D.push(d); E.push(e); }
+    for (const d of dezutes(e)) { if (e.kabo) d[5] += 12; D.push(d); E.push(e); } // kabantys (šviestuvai, ortakiai) – turi turėti po kuo kaboti
   }
   const n = D.length, zemes = (d) => d[2] <= tol, C = 6, tinklas = new Map();
   const apima = (d, fn) => {
