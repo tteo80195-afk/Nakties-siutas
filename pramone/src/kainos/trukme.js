@@ -10,9 +10,9 @@ export function trukme(kiekiai, ap) {
   const pol = q('POL-GRE'), pam = q('BET-PAM'), gr = Math.max(1, Math.ceil(pol / 1500));
   t = E('pamatai', 'Poliai ir pamatai', t, pol / (30 * gr) + Math.max(8, pam / 90), 't = Vpolių / (30·n) + Vpamatų / 90', [['Vpolių', f(pol, 0) + ' m³'], ['n', gr + ' gręžimo įrenginiai'], ['Vpamatų', f(pam, 0) + ' m³']]);
   if (ap.nPoz) t = E('pozeminis', 'Požeminiai aukštai', t, ap.nPoz * Math.max(12, ap.pozeminis / ap.nPoz / 90), 't = n·max(12; A / 90)', [['n', String(ap.nPoz)], ['A aukšto', f(ap.pozeminis / ap.nPoz, 0) + ' m²']]);
-  const pl = q('PLI-KON', 'PLI-SAN'), tipA = ap.virsZemes / Math.max(1, ap.nVirs), bet = q('BET-PER') + q('SUR-PER') * 0.15 > 1 && ap.nVirs * tipA > 0, kr = Math.min(4, Math.max(1, Math.ceil(tipA / 700))), cikl = Math.max(5, tipA / (110 * kr));
+  const pl = q('PLI-KON', 'PLI-SAN'), tipA = ap.virsZemes / Math.max(1, ap.nVirs), bet = q('BET-PER') + q('SUR-PER') * 0.15 > 1 && ap.nVirs * tipA > 0, kr = Math.min(4, Math.max(1, Math.ceil(tipA / 700))), cikl = Math.max(7, tipA / (110 * kr));
   const dk = bet && pl < ap.virsZemes * 0.06 ? ap.nVirs * cikl : Math.max(ap.nVirs * 4, pl / 6), t0 = t;
-  t = E('karkasas', 'Antžeminis karkasas', t, dk, bet && pl < ap.virsZemes * 0.06 ? 't = n·max(5; A / (110·b))' : 't = m / 6 t per dieną', bet && pl < ap.virsZemes * 0.06 ? [['n', ap.nVirs + ' aukštai'], ['A', f(tipA, 0) + ' m² aukštas'], ['b', kr + ' brigados'], ['ciklas', f(cikl) + ' d. aukštui']] : [['m', f(pl) + ' t']]);
+  t = E('karkasas', 'Antžeminis karkasas', t, dk, bet && pl < ap.virsZemes * 0.06 ? 't = n·max(7; A / (110·b))' : 't = m / 6 t per dieną', bet && pl < ap.virsZemes * 0.06 ? [['n', ap.nVirs + ' aukštai'], ['A', f(tipA, 0) + ' m² aukštas'], ['b', kr + ' brigados'], ['ciklas', f(cikl) + ' d. aukštui']] : [['m', f(pl) + ' t']]);
   const Af = ap.visasFas, bf = Math.max(1, Math.min(5, Math.ceil(Af / 4000))), fPr = t0 + dk * (ap.nVirs > 5 ? 0.3 : 0.8), fd = Math.max(8, Af / (45 * bf)), fEnd = Math.max(fPr + fd, t + (ap.nVirs > 5 ? 15 : 0));
   E('fasadas', 'Fasadai, langai ir vartai', fPr, fEnd - fPr, 't = A / (45·b), baigiama po karkaso', [['A', f(Af, 0) + ' m²'], ['b', bf + ' brigados']]);
   const sEnd = t + Math.max(5, ap.stogas / 110); E('stogas', 'Stogas', t, sEnd - t, 't = A / 110', [['A', f(ap.stogas, 0) + ' m²']]);
