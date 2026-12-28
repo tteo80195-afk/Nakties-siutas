@@ -1,7 +1,7 @@
 # Aruodo kopija – matuoklis (KOKYBĖ)
 
 > **Galutinis (KOKYBĖ 12:11 UTC), 44 namai ant `d47b66b4`: A 95,02 %**, namų vidurkis 95,06 % (24 d. – 94,7 % tais pačiais namais). Riba 96 % **nepasiekta**; žemiau 85 % vienas: 36 (78,7 %).
-> Pastebėta: **21 namas 97,3 → 87,2 %** (nuo `b5cba5ba` matavimo) – priežastis netirta.
+> Pastebėta: **21 namas 97,3 → 87,2 %** (nuo `b5cba5ba` matavimo) – tiesūs laiptai nebesistato į vietą (829; 255), nuokrypis 65 cm; kaltas commit’as (spėju `9d1e32cd`) nepatikrintas.
 
 commit d47b66b4 · 2026-12-28 12:10 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
 
