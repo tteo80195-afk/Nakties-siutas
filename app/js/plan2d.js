@@ -163,7 +163,8 @@
   function winderSym(kind, w, d, it) {
     const Wl = N.stairWinder(kind, w, d, it && it.cat && N.stairN ? N.stairN(Object.assign({}, it, { w, d })) : 16);
     const f = (v) => Math.round(v * 10) / 10;
-    let s = `<path class="fs" d="M${Wl.outline.map((q) => f(q[0]) + ' ' + f(q[1])).join('L')}Z"/>`;
+    // U: tarpas tarp maršų – ne kambarys: spustelėjus laiptų vidurį pažymimi laiptai (e1228; anksčiau pataikoma į kambarį po jais)
+    let s = (kind === 'Uw' ? `<rect x="${f(-w / 2)}" y="${f(-d / 2)}" width="${f(w)}" height="${f(d)}" fill="none" stroke="none" pointer-events="all"/>` : '') + `<path class="fs" d="M${Wl.outline.map((q) => f(q[0]) + ' ' + f(q[1])).join('L')}Z"/>`;
     for (let j = 1; j < Wl.bnd.length - 1; j++) { const b = Wl.bnd[j]; s += `<line class="fl2" x1="${f(b.I[0])}" y1="${f(b.I[1])}" x2="${f(b.O[0])}" y2="${f(b.O[1])}"/>`; }
     const P = Wl.path, e = P[P.length - 1], q = P[P.length - 2], L = Math.hypot(e[0] - q[0], e[1] - q[1]) || 1, ux = (e[0] - q[0]) / L, uy = (e[1] - q[1]) / L;
     const tip = [e[0] - ux * 12, e[1] - uy * 12];
