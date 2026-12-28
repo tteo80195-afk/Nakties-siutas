@@ -33,6 +33,8 @@ function isdestyk({ kont, kliut, draud, a, w, L, B, d, kryptis, posl, vidOnly })
   return v;
 }
 
+/** Stačiakampis, kurio išlindusios kraštinės (iki 0,6 m) patrauktos iki kontūro: laiptinė iškyšoje turi sieną už zonos ribos. */
+const ikiKonturo = (r, k) => { const o = { ...r }, juosta = { x0: () => R(o.x0, o.y0 + 0.65, o.x0 + 0.02, o.y1 - 0.65), x1: () => R(o.x1 - 0.02, o.y0 + 0.65, o.x1, o.y1 - 0.65), y0: () => R(o.x0 + 0.65, o.y0, o.x1 - 0.65, o.y0 + 0.02), y1: () => R(o.x0 + 0.65, o.y1 - 0.02, o.x1 - 0.65, o.y1) }; if (r.x1 - r.x0 < 1.5 || r.y1 - r.y0 < 1.5) return o; for (const s in juosta) for (let n = 0; n < 12 && !telpa(juosta[s](), k); n++) o[s] += s[1] === '0' ? 0.05 : -0.05; return o; };
 export function rusioParkingas(kontura, param = {}) {
   const p = { lygiai: 1, z: 0, aukstis: 3.2, perdanga: 0.3, vietosPlotis: 2.5, vietosIlgis: 5.2, pravaziavimas: 6, nuolydis: 15, rampa: 'auto', kolonos: [], branduoliai: [], skyles: [], durys: null, sklypas: null, uzimtumas: 55, ev: 20, neigaliuju: 3, sienos: true, perdangos: true, pamatas: true, laiptines: null, juosta: false, id: (nr) => `a${nr}`, ...param };
   const radiniai = [], tuscia = (t) => ({ aukstai: [], elementai: [], zonos: [], vietos: [], vietu: 0, rampa: null, anga: null, isvaziavimas: null, kontura, radiniai: [...radiniai, { lygis: 'ispejimas', kodas: 'R-NETELPA', tekstas: t, vieta: null }] });
@@ -52,6 +54,7 @@ export function rusioParkingas(kontura, param = {}) {
   const stulpai = (s, ver, pls, D, zio, rk) => { const v = pls ? D0[s] + 0.1 : D0[s] - 0.1, a0 = ver ? D.y0 : D.x0, a1 = ver ? D.y1 : D.x1, o = [], n = Math.ceil((a1 - a0) / 7); for (let i = 1; i < n; i++) { const u = a0 + (a1 - a0) * i / n, q = ver ? R(v - 0.15, u - 0.3, v + 0.15, u + 0.3) : R(u - 0.3, v - 0.15, u + 0.3, v + 0.15); const u0 = ver ? rk.y0 : rk.x0, u1 = ver ? rk.y1 : rk.x1; if (u > u0 - ZIOTYS - 0.4 && u < u1 + ZIOTYS + 0.4) continue; o.push(q); } for (const u of ver ? [rk.y0 - ZIOTYS - 0.4, rk.y1 + ZIOTYS + 0.4] : [rk.x0 - ZIOTYS - 0.4, rk.x1 + ZIOTYS + 0.4]) if (u > a0 + 1.5 && u < a1 - 1.5) o.push(ver ? R(v - 0.15, u - 0.3, v + 0.15, u + 0.3) : R(u - 0.3, v - 0.15, u + 0.3, v + 0.15)); return o; };
   /* ── Rampos vieta ── */
   const Lr = tiesiosIlgis(h, p.nuolydis), variantai = [];
+  const prieDuru = (p.durys || []).map((q) => { const [x, y] = i_(q); return R(x - 0.9, y - 0.9, x + 0.9, y + 0.9); });   // priešais laiptinės duris rampos nebūna
   const bandyk = (W, isore, betkaip = false) => {
     for (const s of ['x0', 'x1', 'y0', 'y1']) {
       const ver = s[0] === 'x', pls = s[1] === '1', J = W + 0.3; let kont = K0;
@@ -61,7 +64,7 @@ export function rusioParkingas(kontura, param = {}) {
       const D = dez(kont), gyl = ver ? D.x1 - D.x0 : D.y1 - D.y0; for (let sh = 0; sh <= (isore ? 0 : pilnas < 0.985 ? gyl * 0.36 : 4); sh += pilnas < 0.985 ? 1 : 0.5) { const v0 = (pls ? -sh : sh) + (pls ? D[s] - SIENA - 0.05 - W : D[s] + SIENA + 0.05), ilg = ver ? D.y1 - D.y0 : D.x1 - D.x0, pr = ver ? D.y0 : D.x0; if (ilg < Lr + 2 * ZIOTYS + 2 * SIENA) continue;
       const nuo = pr + SIENA + ZIOTYS, iki = pr + ilg - SIENA - ZIOTYS - Lr, tsk = [nuo, iki, (nuo + iki) / 2];
       for (const u of tsk) { const r = ver ? R(v0, u, v0 + W, u + Lr) : R(u, v0, u + Lr, v0 + W), zio = [ver ? R(v0, u - ZIOTYS, v0 + W, u) : R(u - ZIOTYS, v0, u, v0 + W), ver ? R(v0, u + Lr, v0 + W, u + Lr + ZIOTYS) : R(u + Lr, v0, u + Lr + ZIOTYS, v0 + W)];
-        if (!telpa(pl(r, 0.33), kont) || !zio.every((q) => telpa(q, kont)) || [...kol, ...brP].some((q) => kertasi(q, pl(r, 0.08)) || zio.some((z) => kertasi(q, z)))) continue;
+        if (!telpa(pl(r, 0.33), kont) || !zio.every((q) => telpa(q, kont)) || [...kol, ...brP].some((q) => kertasi(q, pl(r, 0.08)) || zio.some((z) => kertasi(q, z))) || prieDuru.some((q) => kertasi(q, r))) continue;
         const kr = ver ? Math.sign(gatve[1]) || 1 : Math.sign(gatve[0]) || 1; variantai.push({ s, r, zio, W, kont, isore, kr, ver, D, sh, st: isore && p.juosta ? stulpai(s, ver, pls, D, zio, r) : [] }); if (iki - nuo < 1) break; }
       if (variantai.length > (isore ? 40 : 14)) return; }
     }
@@ -145,7 +148,7 @@ export function rusioParkingas(kontura, param = {}) {
     const vid = V.s[1] === '1' ? (V.ver ? rk.x0 : rk.y0) - 0.07 : (V.ver ? rk.x1 : rk.y1) + 0.07; K.d('pertvara', 'konstrukcija', V.ver ? [vid, c2[1], z] : [c2[0], vid, z], V.ver ? [0.12, Lr, h - p.perdanga] : [Lr, 0.12, h - p.perdanga], { aukstas: id, medz: 'gelzbetonis-C35', meta: { dalis: 'siena palei rampą' } });
     rampos.push({ nuo: id, iki: nr === -1 ? null : p.id(nr + 1), r: rk, nuolydis: p.nuolydis, plotis: V.W });
     // zona, vietos, automobiliai
-    const kS = suSkylemis(zk, [ang, ...br.filter((r) => telpa(r, zk)).map((r) => staciakampis(...kr4(r)))]).map((t) => t.map((q) => apv(q))); zonos.push({ id: `${id}-parkingas`, aukstas: id, paskirtis: 'parkingas', pav: `Stovėjimo aikštelė, ${vn.length} viet.`, kontura: kS, atvira: true, z: apv(z - 0.05) });
+    const kS = suSkylemis(zk, [ang, ...br.map((r) => ikiKonturo(r, zk)).filter((r) => telpa(r, zk)).map((r) => staciakampis(...kr4(r)))]).map((t) => t.map((q) => apv(q))); zonos.push({ id: `${id}-parkingas`, aukstas: id, paskirtis: 'parkingas', pav: `Stovėjimo aikštelė, ${vn.length} viet.`, kontura: kS, atvira: true, z: apv(z - 0.05) });
     const kt = kS.reduce((q, b) => (Math.hypot(b[0] - zc[0], b[1] - zc[1]) > Math.hypot(q[0] - zc[0], q[1] - zc[1]) ? b : q)), km = [zc[0] + (kt[0] - zc[0]) * 0.72, zc[1] + (kt[1] - zc[1]) * 0.72];
     vn.forEach((v, j) => { const n = j + (nr + 9) * 977, kam = v.k[1] ? (v.k[1] > 0 ? 0 : 180) : v.k[0] > 0 ? 270 : 90, g = [v.x - v.k[0] * (L / 2 - 0.2), v.y - v.k[1] * (L / 2 - 0.2)];
       K.d('vieta', 'iranga', [v.x, v.y, z + 0.004], [v.w, L, 0.008], { aukstas: id, kampas: kam, medz: medzV[v.tipas], modelis: 'stovejimo-vieta', meta: { tipas: v.tipas, ev: v.tipas === 'ev' } });
