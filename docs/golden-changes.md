@@ -5,7 +5,7 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 836 431 € (**+27,61 %**; šablonų pokytis +20,82 % … +43,12 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 836 412 € (**+27,61 %**; šablonų pokytis +20,82 % … +43,12 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
@@ -24,7 +24,7 @@ Visų 29 šablonų sumų suma: 6 924 411 → 8 836 431 € (**+27,61 %**; šablo
 | kompaktiskas-110 | 187 515 | 238 161 | +27,01 % | 21,0 % |
 | kubas-160 | 279 994 | 341 144 | +21,84 % | 20,3 % |
 | l-150 | 245 908 | 314 984 | +28,09 % | 20,2 % |
-| mansarda-130 | 243 807 | 299 997 | +23,05 % | 24,6 % |
+| mansarda-130 | 243 807 | 299 977 | +23,04 % | 24,6 % |
 | miesto-3 | 252 416 | 317 067 | +25,61 % | 23,5 % |
 | mini-barn-60 | 151 209 | 198 406 | +31,21 % | 15,7 % |
 | pusantro-160 | 276 411 | 340 863 | +23,32 % | 25,5 % |
@@ -907,3 +907,7 @@ Poveikis: tik `vila-220`: found −253,00 €, shell +319,31 €, mep +0,33 €;
 Priežastis: `engineering.js` taškų vietas skaičiavo pagal sienų ašis, todėl 53 iš 1579 sieninių taškų (29 šablonai) buvo sienų sandūroje, 14 – durų ar lango angoje, 1 – ant kito taško; miesto-3 vandens kolektorius buvo sienoje; su-rusiu nuotekų stovas – praustuvo vietoje, viduryje patalpos. Dabar: taškas ≥ 8 cm nuo gretimos sienos paviršiaus, už angos krašto, ne arčiau kaip 14 cm nuo kitos dėžutės; prie šoninės sienos prispaustos lovos rozetė – 70 cm aukštyje. Testas `tests/statyb-meistras.js` (306/349 → 349/349).
 Poveikis: 27 šablonai, keičiasi laidų ilgiai (ELE-40, ELE-41, kubas-160 ELE-66) – nuo −14,37 iki +40,24 €; su-rusiu dar nuotekų vamzdžiai INZ-62 / INZ-63 (iš viso −40,57 €); miesto-3 vandentiekio trasos INZ-60 / INZ-61 ilgesnės, nes kolektorius perkeltas į kitą šilumos siurblio pusę, ir dėl to laikino šildymo priedas GRF-SIL (iš viso +819,20 €, +0,26 %).
 | 2026-12-28 | IŠORĖ (KS): pastogės vidinių durų prie šlaito vyriai / varstymo pusė parenkami ten, kur po stogu telpa varčia (atidaryta varčia kyšojo pro stogą). Jungiklis atsiduria kitoje durų pusėje | mansarda-130 | mep ELE-40 224 → 223, suma 299 893 → 299 890 € (po suliejimo su naktis-cedreo 10:06 UTC šio skirtumo nebelieka – etalonas sutampa su jos) |
+
+### 2026-12-28 PAGRINDINIS (dviejų užrašytų pokyčių suma po suliejimo) – `mansarda-130`
+Priežastis: STATYB ortakių trasa (88,8 → 87,1 m) ir IŠORĖS varčios pusė (ELE-41 364) galioja kartu; kiekviena šaka etaloną buvo įrašiusi atskirai.
+Poveikis: tik `mansarda-130`: mep −19,46 €; total 299 996,51 → 299 977,05 € (−0,01 %).
