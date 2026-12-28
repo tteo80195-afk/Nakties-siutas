@@ -85,3 +85,10 @@ test('tarp skirtingo aukščio dalių prie pirties durų lieka laikantis tarpula
   }
   assert.ok(n > 0, 'nėra ką tikrinti');
 });
+
+test('laikančios sienos sausose patalpose nudažytos: plikas betonas ar mūras viduje nematomas', () => {
+  for (const s of pirtis.sablonai) {
+    const m = pirtis.sukurk(s.param), ap = new Set(m.elementai.filter((e) => e.meta?.apdaila).map((e) => `${e.id.replace(/-[a-z]*\d+$/, '')}|${e.meta.a}`));
+    for (const e of m.elementai.filter((q) => q.meta?.laikanti && !q.meta.isorine && /^s\d-/.test(q.id) && q.dydis[0] > 0.5)) for (const r of [e.meta.a, e.meta.b]) if (r && m.zonos.find((z) => z.id === r && z.zona !== 'laukas')) assert.ok(ap.has(`${e.id.replace(/-[a-z]*\d+$/, '')}|${r}`), `${s.id}: ${e.id} iš ${r} pusės be apdailos`);
+  }
+});
