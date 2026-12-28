@@ -62,14 +62,14 @@
  {
   "kodas": "VED-BIURAI",
   "tema": "vėdinimas",
-  "reiksme": null,
-  "vienetas": "l/s/žm.",
-  "taikymas": "negyvenamųjų patalpų oro kiekiai (STR 2.09.02, HN 42) netikrinti",
-  "saltinis": "nerasta",
-  "url": "",
-  "punktas": "-",
-  "data": "nezinoma",
-  "patikrinta": "ne"
+  "reiksme": "36 (10 l/s) žmogui; kai žmonių skaičius nežinomas 3,6 (1 l/s) m2",
+  "vienetas": "m3/h",
+  "taikymas": "LT administracinės paskirties darbo kambarys; vidutinis oro kokybės lygis",
+  "saltinis": "STR 2.09.02:2005 „Šildymas, vėdinimas ir oro kondicionavimas“",
+  "url": "https://e-seimas.lrs.lt/rs/legalact/TAD/TAIS.257930/format/ISO_PDF/",
+  "punktas": "1 priedas",
+  "data": "2005 (suvestinė)",
+  "patikrinta": "taip"
  },
  {
   "kodas": "VED-BASEINAS",
@@ -82,5 +82,29 @@
   "punktas": "-",
   "data": "nezinoma",
   "patikrinta": "ne"
+ },
+ {
+  "kodas": "VED-BIURAI-LANKYTOJAI",
+  "tema": "vėdinimas",
+  "reiksme": "36 žmogui; arba 5,4 m2",
+  "vienetas": "m3/h",
+  "taikymas": "LT darbo kambarys, atviras lankytojams",
+  "saltinis": "STR 2.09.02:2005 „Šildymas, vėdinimas ir oro kondicionavimas“",
+  "url": "https://e-seimas.lrs.lt/rs/legalact/TAD/TAIS.257930/format/ISO_PDF/",
+  "punktas": "1 priedas",
+  "data": "2005 (suvestinė)",
+  "patikrinta": "taip"
+ },
+ {
+  "kodas": "VED-PASITARIMAI",
+  "tema": "vėdinimas",
+  "reiksme": "36 žmogui; arba 14,4 m2",
+  "vienetas": "m3/h",
+  "taikymas": "LT pasitarimų kambarys (senesnėse redakcijose „iki 25 m2“)",
+  "saltinis": "STR 2.09.02:2005 „Šildymas, vėdinimas ir oro kondicionavimas“",
+  "url": "https://e-seimas.lrs.lt/rs/legalact/TAD/TAIS.257930/format/ISO_PDF/",
+  "punktas": "1 priedas",
+  "data": "2005 (suvestinė)",
+  "patikrinta": "taip"
  }
 ]
