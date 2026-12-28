@@ -12,10 +12,10 @@ export const KABINOS = [
 ];
 export const GREICIAI = [1, 1.6, 2.5, 4, 5, 6, 8, 10];
 
-// Srauto tikslai: žmonių tankis, 5 min. piko dalis, didžiausias vidutinis intervalas. Tarptautinė projektavimo praktika, ne LT norma.
+// Srauto tikslai: 5 min. piko dalis ir didžiausias intervalas – ISO 8100-32:2020 2 lentelė (data/zinios/liftai.json, antrinis šaltinis). Žmonių tankis – projektavimo praktika, ne norma.
 export const SRAUTAI = {
-  biurai: { m2Zm: 12, dalis: 0.12, intervalas: 32, pav: 'Biurai' },
-  viesbutis: { m2Zm: 25, dalis: 0.1, intervalas: 40, pav: 'Viešbutis' },
+  biurai: { m2Zm: 12, dalis: 0.12, intervalas: 30, pav: 'Biurai' },
+  viesbutis: { m2Zm: 25, dalis: 0.12, intervalas: 40, pav: 'Viešbutis' },
   butai: { m2Zm: 32, dalis: 0.06, intervalas: 60, pav: 'Butai' },
 };
 
@@ -113,3 +113,5 @@ export const liftoReikia = (aukstai) => aukstai > 4;
 export function daugiabucioLiftai(aukstai) { return aukstai >= 10 ? { liftu: 2, riba: 500 } : aukstai === 9 ? { liftu: 1, riba: 400 } : aukstai >= 5 ? { liftu: 1, riba: 550 } : { liftu: 1, riba: 800 }; }
 /** Daugiabučio laiptinė: aikštelės 1,5 m, pakopa ≤ 0,18 m – STR 2.02.01:2004 198 p. 11 lentelė. */
 export const namoLaiptine = (h, plotis = 1.2) => laiptine(h, { plotis, minAikstele: 1.5, maxPakopa: 0.18 });
+/** Vietos žmonėms su negalia – STR 2.03.01:2019 1 lentelė (data/zinios/parkingai.json). */
+export const znVietu = (n) => (n <= 0 ? 0 : n <= 20 ? 1 : n <= 50 ? 2 : n <= 200 ? Math.ceil(n * 0.04) : Math.max(8, Math.ceil(n * 0.03)));
