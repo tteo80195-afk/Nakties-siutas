@@ -4,6 +4,7 @@ import { Kaupas } from './kunai.js';
 import { bokstas, dvyniai, juostinis, atriumas, konsoles, vartai, kupolas } from './pastatai.js';
 import { baigtiBaldus, grindys, pamatai, zonuDangos } from './vidus.js';
 import { vejas, ZYMA, PRIELAIDOS, PRADINIAI, nustatykKF } from './konstrukcija.js';
+import { ziurejimoTaskai } from './ziurejimas.js';
 import { liftuGrupes } from './liftai.js';
 import { apimtys } from '../../statybininkas/apimtys.js';
 import { konstrukcija } from '../../statybininkas/konstrukcija.js';
@@ -95,14 +96,14 @@ const blogasAukstas = (m, { K, E }) => { const nr = new Set(K.ispejimai.filter((
 const neislaiko = (K) => K.elementai.some((e) => e.isnaudojimas > 1) || K.ispejimai.some((e) => e.kodas === 'apkrovos-kelias'), silpna = (m) => neislaiko(konstrukcija(m, apimtys(m)));
 const mazink = (T, p, k) => [...T, { param: 'konsole', buvo: p.konsole, tapo: k, kodel: 'Ilgesnės konsolės perdavimo santvaros neišlaikytų' }];
 function statyk(p, pataisyta) {
-  const K = Object.assign(new Kaupas(), { zmoniu: p.aukstai > 24 ? 4 : p.aukstai > 9 ? 2 : 1 }), F = { bokstas, dvyniai, atriumas, konsoles, vartai, kupolas }[p.forma], r = F ? F(K, p) : juostinis(K, p, p.forma); baigtiBaldus(K); grindys(K); zonuDangos(K); pamatai(K, { apk: p.forma === 'dvyniai' ? 26 : 20.5 });
+  const K = Object.assign(new Kaupas(), { zmoniu: p.aukstai > 24 ? 4 : p.aukstai > 9 ? 2 : 1 }), F = { bokstas, dvyniai, atriumas, konsoles, vartai, kupolas }[p.forma], r = F ? F(K, p) : juostinis(K, p, p.forma); baigtiBaldus(K); const vaizdoTaskai = ziurejimoTaskai(K, p, r); grindys(K); zonuDangos(K); pamatai(K, { apk: p.forma === 'dvyniai' ? 26 : 20.5 });
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const a of K.aukstai) for (const [x, y] of a.kontura) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const m = 22, sx = [Math.floor(x0 - m), Math.ceil(x1 + m)], sy = [Math.floor(y0 - m), Math.ceil(y1 + m + 6)], f = (v, d = 0) => v.toLocaleString('lt-LT', { maximumFractionDigits: d }), ob = (r.visi || [r]).map((w) => vejas({ H: w.H, plotis: Math.max(12, w.plotis), branduolys: [w.brd.ca * 2, w.brd.cb * 2], t: w.t, R: w.R, santvara: w.so ? { A: w.so.A, n: w.so.kiek / Math.max(1, Math.ceil(p.aukstai / 3)) } : null }));
   const v = ob.sort((a, b) => b.poslinkis / b.riba - a.poslinkis / a.riba)[0]; K.aukstai.sort((a, b) => a.nr - b.nr || (a.id < b.id ? -1 : 1));
   const kd = r.kd || r.B?.kd, rod = [['Aukštis', `${f(r.H, 1)} m`], ['Liftai', `${f(K.branduoliai.reduce((s, b) => s + (b.liftai || 0), 0) || 2)}`], ['Laikanti sistema', p.santvara && r.so ? 'Branduolys ir santvarinė oda' : p.forma === 'kupolas' ? 'Tinklinis plieno kupolas' : p.forma === 'vartai' || p.forma === 'konsoles' ? 'Branduoliai ir aukšto santvaros' : 'Branduoliai ir kolonos']];
   if (r.atriumas) rod.push(['Atriumas', `${f(r.atriumas.ilgis)} × ${f(r.atriumas.plotis)} m, aukštis ${f(r.atriumas.aukstis)} m`]); if (r.tiltai) rod.push(['Oro tiltai', `${r.tiltai}`]); if (r.konsole) rod.push(['Didžiausia konsolė', `${f(r.konsole, 1)} m`]); if (r.tarpatramis) rod.push(['Tarpatramis tarp bokštų', `${f(r.tarpatramis, 1)} m`]); if (p.sukimas && (p.forma === 'bokstas' || p.forma === 'dvyniai')) rod.push(['Pasukimas', `${f(p.sukimas)}°, ${f(p.sukimas / p.aukstai, 1)}° aukštui`]);
   return { v: 1, tipas: 'ateitis', param: p, pav: TIPAI[p.forma], pataisyta, sklypas: { kontura: [[sx[0], sy[0]], [sx[1], sy[0]], [sx[1], sy[1]], [sx[0], sy[1]]], ivaziavimai: [] }, asys: { x: [], y: [] },
-    aukstai: K.aukstai, branduoliai: K.branduoliai, zonos: K.zonos, elementai: K.elementai, fasadai: K.fasadai, stogas: { rusis: 'savas', nuolydis: 0, medz: p.zaluma ? 'zole' : 'plokstes-lauko', param: stogoPlotas(K, p) }, rodikliai: rod, vartotojo: {}, ...(p.forma === 'kupolas' ? {} : { skaiciavimai: { liftai: liftuGrupes(K, p) } }),
+    aukstai: K.aukstai, branduoliai: K.branduoliai, zonos: K.zonos, elementai: K.elementai, fasadai: K.fasadai, stogas: { rusis: 'savas', nuolydis: 0, medz: p.zaluma ? 'zole' : 'plokstes-lauko', param: stogoPlotas(K, p) }, rodikliai: rod, vaizdoTaskai, vartotojo: {}, ...(p.forma === 'kupolas' ? {} : { skaiciavimai: { liftai: liftuGrupes(K, p) } }),
     konstrukcija: { vejas: v, kolona: kd ? { skersmuo: kd.D, betonas: kd.betonas, N: kd.N, isnaudojimas: kd.isnaudojimas } : null, perdanga: r.st || r.B?.st || null, branduolioSiena: r.t, santvara: r.sv || r.so || null, konsole: r.konsole || 0, tarpatramis: r.tarpatramis || 0, kupolas: r.kupolas || null, prielaidos: PRIELAIDOS, zyma: ZYMA } };
 }
 
