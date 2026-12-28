@@ -1097,6 +1097,19 @@
     return h;
   }
   const roomOfItem = (p, it) => p.rooms.find((r) => r.id === it.kg);
+  /** Naujokas R8: suplanavus kamera kambaryje atsisuka į virtuvę – kitaip atrodo, kad niekas neįvyko. */
+  function lookAtKitchen(app, r) {
+    const v = app.v3, S = N.Shell;
+    if (!v || !S || !S.enterInside || app.walking) return;
+    if (!(v.inside && v.inside() && S._inRoom === r.id) && !S.enterInside(app, r.id)) return;
+    const its = app.p.items.filter((it) => it.kg === r.id && it.km !== 'stool');
+    if (!its.length) return;
+    const x = its.reduce((a, it) => a + it.x, 0) / its.length / 100, y = its.reduce((a, it) => a + it.y, 0) / its.length / 100;
+    v.orbit.theta = Math.atan2(v.orbit.target.x - x, v.orbit.target.z - y);
+    v._applyOrbit();
+    v.dirty = true;
+  }
+  const scrollPanelTo = (sel) => { const e = typeof document !== 'undefined' && document.querySelector('#pb ' + sel); if (e) e.scrollIntoView({ block: 'center' }); };
   if (A) {
     wrap(A, 'panelRoom', function (orig, r) {
       let h = orig.call(this, r);
@@ -1106,6 +1119,8 @@
         const i = h.indexOf('<div class="types">');
         const j = i >= 0 ? h.indexOf('</div></div>', i) : -1;
         h = j >= 0 ? h.slice(0, j + 12) + blk + h.slice(j + 12) : h + blk;
+        // Naujokas R7: planuotojas buvo už kelių ekranų – panelės viršuje mygtukas į jį
+        h = `<div class="row">${this.p.rooms.find((q) => q.id === r.id).kitchen ? '<button class="btn" data-kmjump="1">Virtuvės planuotojas ↓</button>' : '<button class="btn pri" data-kmgo="auto">Suplanuoti virtuvę</button>'}</div>` + h;
       } catch (e) { console.error('kitchen panel', e); }
       return h;
     });
@@ -1121,9 +1136,10 @@
     wrap(A, 'panelClick', function (orig, e) {
       const b = e.target.closest('button');
       const d = b ? b.dataset : {};
-      const mine = d.kmgo || d.kmshape || d.kmfront || d.kmfs || d.kmtop || d.kmupper || d.kmfix || d.kmdel || d.kmroom;
+      const mine = d.kmgo || d.kmshape || d.kmfront || d.kmfs || d.kmtop || d.kmupper || d.kmfix || d.kmdel || d.kmroom || d.kmjump;
       if (!mine) return orig.call(this, e);
       if (d.kmroom) return this.select({ kind: 'room', id: d.kmroom });
+      if (d.kmjump) return scrollPanelTo('.kmp');
       if (this.locked) return this.lockedToast();
       const r = this.selObj();
       if (!r || !r.pts) return;
@@ -1133,7 +1149,11 @@
         if (!res.items) { this.toast(tt(res.err || 'Nepavyko suplanuoti virtuvės.')); return false; }
         apply(p, r, res);
         this.commit();
-        if (!res.ok) this.toast(tt(res.err)); else if (msgOk) this.toast(typeof msgOk === 'function' ? msgOk(res) : msgOk);
+        lookAtKitchen(this, r);
+        // Naujokas R9: ne „žr. patikras“, o kas konkrečiai netelpa, ir panelė nuslenka prie patikros
+        const bad = res.ok ? null : (res.checks || []).find((c) => !c.ok);
+        if (bad) { this.toast(tt('Virtuvė suplanuota, bet: {x}', { x: bad.msg })); scrollPanelTo('.kmck.bad'); }
+        else if (!res.ok) this.toast(tt(res.err)); else if (msgOk) this.toast(typeof msgOk === 'function' ? msgOk(res) : msgOk);
         return true;
       };
       if (d.kmgo) return regen(d.kmgo === 'auto' ? { auto: true } : {}, d.kmgo === 'auto' ? (res) => { const n = SHAPE_NAME[res.shape] || ''; return tt('Virtuvė suplanuota: {x}.', { x: /^[LU] /.test(n) ? tt(n) : tt(n).toLowerCase() }); } : null);

@@ -226,8 +226,10 @@
   R.merge = (p, notes) => {
     if (!Array.isArray(p.rfi)) p.rfi = [];
     let added = 0, updated = 0;
+    p.rfi.forEach((q) => { q.nr = Math.max(0, Math.floor(+q.nr)) || 0; });
     (notes || []).forEach((m) => {
       if (!m || !m.id || !m.ref || !Array.isArray(m.log)) return;
+      N.safeData(m); m.nr = Math.max(0, Math.floor(+m.nr)) || p.rfi.reduce((mx, q) => Math.max(mx, q.nr || 0), 0) + 1; // svetimas failas: numeris – tik skaičius
       const n = p.rfi.find((q) => q.id === m.id);
       if (!n) { const c = JSON.parse(JSON.stringify(m)); if (p.rfi.some((q) => q.nr === c.nr)) c.nr = p.rfi.reduce((mx, q) => Math.max(mx, q.nr || 0), 0) + 1; p.rfi.push(c); added++; return; }
       const ids = new Set(n.log.map((l) => l.id));
@@ -264,7 +266,7 @@
   R.rows = (p) => R.list(p).slice().sort((a, b) => a.nr - b.nr).map((n) => row(p, n));
   R.csv = (p) => {
     const H = ['Nr.', 'Būsena', 'Elementas', 'Elemento ID', 'Aukštas', 'Lapai', 'Pastaba / klausimas', 'Autorius', 'Sukurta', 'Atsakymas', 'Atsakė', 'Atsakyta', 'Uždarė', 'Uždaryta'];
-    const q = (v) => { const s = String(v == null ? '' : v); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const q = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@\t]/.test(s) && !/^[+-]?[\d\s.,]+$/.test(s)) s = "'" + s; /* svetima pastaba „=…“ – Excel nevykdytų formulės */ return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const L = [H.map((h) => q(t(h))).join(';')];
     R.rows(p).forEach((r) => L.push([r.nr, r.state, r.el, r.id, r.level, r.sheets, r.text, r.author, r.created, r.answer, r.answeredBy, r.answeredAt, r.closedBy, r.closedAt].map(q).join(';')));
     return '﻿' + L.join('\r\n') + '\r\n';
@@ -334,7 +336,7 @@
     if (!m) return null;
     const u8 = unb64u(m[2]);
     const raw = m[1] === 'z' ? await pipe(u8, new DecompressionStream('deflate-raw')) : u8;
-    return JSON.parse(new TextDecoder().decode(raw));
+    return N.safeData(JSON.parse(new TextDecoder().decode(raw)));
   };
   /** Peržiūros režimas: modelis neredaguojamas (įrankiai užrakinti, bet koks pakeitimas atstatomas), pastabos – svečio naršyklėje. */
   R.enterView = (app, p) => {

@@ -457,6 +457,7 @@
     const cf = () => { try { if (colFurn(p)) p._rev = (p._rev || 0) + 1; } catch (e) { console.warn('kolonos ir baldai', e); } };
     if (!f || !f.items) { cf(); return p; }
     f.items.forEach((q) => {
+      if (q[0] === 'iadd') { p.items.push(Object.assign({ id: N.uid('i'), rot: 0 }, q[1])); return; } // baldas, kuriam vieta liko tik perkėlus laiptus
       const it = p.items.find((o) => o.level === q[1] && o.cat === q[4] && Math.abs(o.x - q[2]) < 1 && Math.abs(o.y - q[3]) < 1);
       if (!it) return;
       if (q[0] === 'idel') p.items.splice(p.items.indexOf(it), 1);

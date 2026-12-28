@@ -31,6 +31,8 @@
     "Pagal šiuos filtrus nieko nerasta – pakeiskite paiešką.": "Nothing matches these filters – change your search.",
     "Rodyti daugiau": "Show more",
     "su PVM": "incl. VAT",
+    "Virtuvės planuotojas ↓": "Kitchen planner ↓",
+    "Virtuvė suplanuota, bet: {x}": "Kitchen planned, but: {x}",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

@@ -208,6 +208,7 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
 .ek-kc .ek-kpv svg{width:100%;height:100%;display:block}
 .ek-kc b{font-size:13px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .ek-kc small{font-size:11px;line-height:1.3}
+.ek-kc small.ek-ksm{color:var(--warn,#9a5b00);font-weight:600}
 .ek-kfoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-top:4px}
 .ek-kp{font-weight:650;font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .ek-kp.mu{font-weight:400;font-size:12px}
@@ -518,3 +519,17 @@ main.inoff #inbar .ek-zbar,main.walk #inbar .ek-zbar{display:none}
 /* R11: tuščias lapas – kortelė virš 3D langelio (sklypas lieka laisvas), netelpant – šalia jo */
 #main.swap.ek-blank #empty{left:var(--ek-blankl,16px);right:16px}
 #main.swap.ek-blank.ek-blanktop #empty{left:var(--ek-blankl);right:auto;width:var(--ek-blankw);top:var(--ek-blankt);bottom:auto;transform:none;margin:0}
+/* Naujokas R41: su pirmo paleidimo gidu fonas siekia lango apačią – vietą kortelei palieka turinio tarpas, ne tuščia pilka juosta */
+body.ms-docked #start.ek-start{padding-bottom:0}
+body.ms-docked #start.ek-start .us-home{min-height:100%;box-sizing:border-box;padding-bottom:calc(var(--msh,0px) + 24px)}
+/* Uždengimai (KOKYBĖ „visas kelias“): užuomina – virš paros laiko ir orų mygtukų; vaikštant 2D langelis – virš „Garsas“ / „Gyventojai“ */
+@media (min-width:701px){
+  main#main:not(.swap):not(.walk) #bottom #hint{margin-bottom:84px}
+  main#main.walk .cv{bottom:120px}
+}
+@media (max-width:700px){
+  /* telefonas: paros laiko slankiklis – viršuje šalia orų mygtuko (apačioje jį dengė užuominos); vaikštant užuominos – virš „Gyventojai“ / „Garsas“ */
+  main#main #v3clock{top:48px!important;bottom:auto!important}
+  main#main.walk #v3hint{left:8px;right:8px;transform:none;max-width:none;width:auto;bottom:166px;border-radius:14px;font-size:12px}
+  main#main.walk .ej-uzuomina{bottom:124px!important;white-space:nowrap}
+}
