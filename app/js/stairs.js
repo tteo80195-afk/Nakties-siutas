@@ -385,7 +385,7 @@
     // Aruodas (01 split-level: laiptai pro sienos angą tarp lygių): artimiausia laisva vieta toliau nei 1 m – laiptai paliekami ten, kur spustelėta
     // (su perspėjimu „kerta sieną“), o ne nunešami už kelių metrų
     if (best && Math.hypot(best.x - pt[0], best.y - pt[1]) > 100) best = { x: pt[0], y: pt[1], rot: rot0 != null ? rot0 : best.rot, bad: 1 };
-    if (best && !best.bad && !it.id && def.stairs === 'spiral') best = Object.assign({}, best, { rot: N.spiralRot(p, Object.assign({ w, d }, it, { x: best.x, y: best.y, level: li, rot: best.rot })) });
+    if (best && !best.bad && !it.id && def.stairs === 'spiral') best = Object.assign({}, best, { rot: N.spiralRot(p, Object.assign({ w, d }, it, { x: best.x, y: best.y, level: li, rot: best.rot }), 90) });
     const res = best ? { x: Math.round(best.x), y: Math.round(best.y), rot: Math.round(best.rot * 100) / 100, d, clash: best.bad > 0, room: room.id }
       : { x: Math.round(pt[0]), y: Math.round(pt[1]), rot: rot0 || 0, d, clash: true };
     MEMO = { k: mk, p, v: res };
@@ -414,10 +414,11 @@
     const any = (l, b, degs) => degs.some((q) => spiralEndFree(p, l, it, R, b + (q * Math.PI) / 180));
     return any(li, a, [0, 12, 25]) && (!N.getLevel(p, li + 1) || any(li + 1, a + SPIRAL_TURN, [0, -15, -30, -45]));
   };
-  /** Posūkis, su kuriuo apačia ir viršus laisvi: esamas, jei tinka, kitaip artimiausias (kas 45°); netinka nė vienas – esamas. */
-  N.spiralRot = (p, it) => {
+  /** Posūkis, su kuriuo apačia ir viršus laisvi: esamas, jei tinka, kitaip artimiausias (kas step°); netinka nė vienas – esamas.
+      Naudotojo dedamiems (stairPlace) – tik kas 90°: klavišas R suka po 90°, iš 45° kampo į tiesų nebegrįžtama (KOKYBĖ: Aruodo 22 / 28 / 35). */
+  N.spiralRot = (p, it, step = 45) => {
     const r0 = it.rot || 0;
-    for (const k of [0, 45, -45, 90, -90, 135, -135, 180]) { const r = (((r0 + k) % 360) + 360) % 360; if (N.spiralOk(p, it, r)) return r; }
+    for (const k of [0, 45, -45, 90, -90, 135, -135, 180].filter((q) => q % step === 0)) { const r = (((r0 + k) % 360) + 360) % 360; if (N.spiralOk(p, it, r)) return r; }
     return r0;
   };
   /** Kritikas A6: tinkami laiptai iš aukšto li į li + 1 – patalpoje (holas, koridorius, svetainė…), be susikirtimų su sienomis ir baldais,
