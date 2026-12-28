@@ -10,10 +10,33 @@
 - ŽINIOS 6–11: trupmeniniai liftai pastabose, durys – ištaisyta; baldų eilutė „neįskaičiuota“ yra visur, kur modelyje yra baldų; `ikrovimo` transformatorinė (iki 200 kVA) – parašyta, kad nenumatyta ir neįskaičiuota. `zinios-11` 2: „paieškos ištraukoje“, „yahoo“, „netikrinta“ iš šaltinių ir PDF pašalinta (abejonė lieka: „nepatikrinta“, „tikslinama“; išsamiai `data/*.json`); `zinios-11` 5: ekrane ir PDF – „kaina, orientacinė“.
 - 4 RATAS, PDF PERŽIŪRA AKIMIS (visi lapai po vieną pastatą tipui; dalis – sumažinti). Rasta ir ištaisyta: parkingų planuose nebuvo stovėjimo vietų (dabar tiek, kiek parašyta, su spalvų paaiškinimu ir eismo kryptimis); angarų fasaduose langus ir vartus uždažydavo siena; viršutiniame aukšte trūko laiptų; užrašus kirto ašys; skyriaus antraštė likdavo lapo apačioje viena.
 - KAINŲ ŠALTINIAI: +21 atidarytas įrašas. **Rangovo pridėtinės ir pelnas buvo 6 % (prielaida), dabar 11,3 %** – trijų lietuviškų sąmatų vidurkis (10,8; 11,1; 12,0 %; KTU baigiamieji darbai, 2016–2017 m.; ne norminis dokumentas), todėl sumos ~5 % didesnės. Prielaidų dalis sumoje: bokštai 45 → 21 %, daugiabučiai 61 → 31, parkingai 61 → 23, hangarai 68 → 35, pirtys 78 → 42, ateitis 43 → 20. „Išvesta“ reiškia, kad dalis eilutės (pvz., šiltinimas) vis tiek prielaida – parašyta prie eilutės.
-- KAINA be PVM, optimali, €/m²: bokštai 1 453–2 131, daugiabučiai 1 270–1 982, parkingai 487–992, hangarai 978–1 535, pirtys 2 165–3 060, ateitis 1 672–2 507.
+- KAINA be PVM, optimali, €/m²: bokštai 1 481–2 131, daugiabučiai 1 270–1 982, parkingai 487–992, hangarai 978–1 535, pirtys 2 165–3 060, ateitis 1 715–2 507.
 - PALYGINTA SU SKELBTOMIS: aukštybiniai 1 890–3 595 (3 objektai) – `miesto-biurai` 11 % pigesnis už pigiausią, kiti 4 telpa (`apvalus-viesbutis` ir `lesis-prie-upes` lyginti su butais ir biurais); butai 1 000–1 838 – telpa 6 iš 7; pirtys 1 809–2 883 – 7 iš 8; sandėliai 833–1 185 – hangarai iki 37 % brangesni; parkingai 9 250–14 655 € už vietą – mūsų antžeminiai 7–23 % brangesni už viršutinę ribą, `pusaukstis` 81 %, `kombinuotas` 141 %; požeminis 9 % pigesnis už vienintelį objektą (39 159 €). Pagal tai sumų nederinau.
 - SAVO KLAIDOS, KURIAS RADAU: **538 daugiabučių sandėliukai buvo laikomi tualetais** (plytelės, vėdinimas, vanduo) – kaina sumažėjo 1–4 %; polių tūris +27 %, dalinio rūsio apkrova 222 → 34 %, betono E pagal paskutinę sieną, branduolio standumas šokinėjo pagal vestibiulio aukštį, plieno grandžių skaičius (3 ratas), „Žiedo“ kiemo fasadas. 14:38 įkėliau su vienu krentančiu savo testu (apvalinimo riba), ištaisyta 14:40.
 - SILPNOS VIETOS: `super-80` apvirtimas 99 % – atsargos nėra; dalis atsitiktinių pirčių su mūro sienomis 105–156 % (rodoma raudonai, šablonuose nėra). Be šaltinio: vėdinimas ir vėsinimas už m², baseinų įranga, didelės transformatorinės, gaisro signalizacija. Portugališkas kainynas nuo 14:51 automatinių užklausų nebeįsileidžia (403), todėl daugiau jo įrašų nepridėjau. STR 2.02.01 / 02 / 07 / 08 nuo 2027-01-01 keičia STR 2.02.12:2026.
+
+## 7 patikra (16:07–16:20 UTC): visi 48 šablonai, tikrais mygtukais, užšaldyta versija 7cadae76
+**Suma ekrane (Santrauka ir Kaina) = PDF = CSV cento tikslumu: 48 iš 48**, konsolės klaidų 0. Po viešbučio pataisos pakartoti 3 pakitę šablonai – sutampa 3 iš 3.
+| Tipas | Sutampa | €/m² be PVM: mediana (nuo–iki) | Prielaida, sumos dalis (šablonuose) | Iš šaltinio / išvesta | Didžiausios prielaidos |
+|---|---|---|---|---|---|
+| Bokštai | 7/7 | 1 970 (1 481–2 131) | **19 %** (17–26) | 4 / 77 % | vėsinimo sistema, vėdinimas, stiklinės pertvaros |
+| Daugiabučiai | 7/7 | 1 399 (1 270–1 982) | **31 %** (26–34) | 3 / 66 % | langai, vėdinimas, vandentiekis ir nuotekos |
+| Parkingai | 8/8 | 627 (487–992) | **25 %** (16–29) | 14 / 61 % | elektra, plieno priešgaisrinė apsauga, stogo danga |
+| Hangarai | 8/8 | 1 298 (978–1 535) | **36 %** (29–39) | 10 / 54 % | vėdinimas, langai, didieji vartai |
+| Pirtys | 8/8 | 2 584 (2 165–3 060) | **44 %** (35–49) | 2 / 54 % | baseinų įranga, vėdinimas, langai |
+| Futuristiniai | 10/10 | 1 906 (1 715–2 507) | **18 %** (14–27) | 2 / 80 % | vėsinimo sistema, vėdinimas, lubos |
+
+Nuo savo tipo medianos daugiau kaip 25 % skyrėsi 6 iš 48:
+| Šablonas | Skirtumas | Kodėl |
+|---|---|---|
+| `apvalus-viesbutis` | −26 → −25 % | **klaida, ištaisyta su testu:** numeriai skaičiuoti kaip butai (grindinis šildymas, beveik be vėsinimo); dabar 1 453 → 1 481 €/m² (vėsinimas 25 W/m² – prielaida). Dar pigesnis, nes juostiniai langai vietoj stiklo fasado (−173 €/m²) ir 27 % ploto po žeme. Tas pats `pusmenulis` +2,6 %, `super-80` +0,5 % |
+| `suktas-bokstas` | +32 % | išorinė plieninė santvarų oda, 5 714 t; be jos būtų 2 025 €/m² (+6 %) |
+| `galerinis-medis` | +42 % | mažas (1 187 m², kiti 5 853–28 389): fasado 1,04 m² vienam m² ploto (kitų 0,40–0,59) – +171 €/m², liftas 4 aukštams – +68 |
+| `po-parku` | +58 % | visas po žeme: žemė, pamatai ir hidroizoliacija +227 €/m², sprinkleriai ir vėdinimas +81 |
+| `kombinuotas` | +37 % | 41 % po žeme, želdintas stogas, betono plokščių fasadas |
+| `pusaukstis` | +35 % | 21 % po žeme, 340 mm perdangos (armatūra +68 €/m²), želdintas stogas |
+
+Parkingų dalys (žemė, sprinkleriai) lygintos su kitų penkių parkingų eilučių medianomis. Priežastys – iš eilučių palyginimo; specialistas netikrino.
 
 ## Atsakymai ir prašymai (14:48 UTC)
 - HANGARAI: veja, 45 % danga, apvirtimas, pusaukščiai – padaryta; jūsų pavyzdžiai dabar 83–93 %, 89 m hangaro apvirtimas 16 %.
