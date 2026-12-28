@@ -47,10 +47,11 @@ export function ziurejimoTaskai(K, p, r) {
   // dangaus sodas – pavėsyje: tiesioginėje saulėje akis, pripratusi prie vidaus, apaktų
   const sod = (K.sodai || []).map((q) => { const dx = q.kr[0] - q.c[0], dy = q.kr[1] - q.c[1], L = Math.hypot(dx, dy) || 1; return [(dx * SAULE[0] + dy * SAULE[1]) / L, q]; }).sort((x, y) => x[0] - y[0])[0]?.[1]; if (sod) dek(K.zonos.find((z) => z.aukstas === sod.aukstas && z.pav === 'Dangaus sodas' && viduj(sod.is, z.kontura)) || K.zonos.find((z) => z.aukstas === sod.aukstas && z.pav === 'Dangaus sodas'), 'Dangaus sodas', { is: sod.is.map(ap), i: sod.i.map(ap), zemyn: 0.03 });
   { const z = grazi(/^(Apžvalgos salė|Restoranas|Žiemos sodas)/, n); if (z) dek(z, z.pav.replace(/ [\d.]+$/, '')); } if (p.forma === 'konsoles') dek(rask(/^Bendradarbių svetainė/), 'Svetainė tarp santvarų'); dek(grazi(/^(Kavos ir|Aukšto svetainė|Poilsio erdvė)/, vid_), 'Kavos ir susitikimų zona'); if (p.paskirtis === 'tyrimai') dek(grazi(/^Laboratorija/, vid_), 'Laboratorija');
-  for (let i = 0; i < 4 && T.length < 4; i++) { const z = grazi(/^(Skaitykla|Kavinė|Priimamasis|Bendradarbystės|Laukiamasis|Kūrybinė|Restoranas|Parodų)/, 1); if (z) dek(z, z.pav); }
+  for (let i = 0; i < 4 && T.length < 4; i++) { const z = grazi(/^(Skaitykla|Kavinė|Priimamasis|Bendradarbystės|Laukiamasis|Kūrybinė|Restoranas|Parodų)/, 1); if (z) dek(z, z.pav.replace(/ \d+$/, '')); }
   for (const z of K.zonos) if (!z.kamera && auk.get(z.aukstas)?.nr === 1 && /^(Priimamasis|Kavinė|Laukiamasis|Parodų|Bendradarb|Konferenc|Parduotuvė|Sporto|Restoranas|Mokymų|Kūrybinė|Poilsio)/.test(z.pav)) dek(z); // pirmas aukštas, pro kurį įeinama
   // žmogus nestovi prieš pat akis
   const Z = new Map(K.zonos.map((z) => [z.id, z])), kam = T.slice(0, 4).map((q) => { const z = Z.get(q.zona), k = z.kamera, L = Math.hypot(k.i[0] - k.is[0], k.i[1] - k.is[1]) || 1; return [k.is, (k.i[0] - k.is[0]) / L, (k.i[1] - k.is[1]) / L, auk.get(z.aukstas).z]; });
   K.elementai = K.elementai.filter((e) => e.rusis !== 'zmogus' || e.kartoti || !kam.some(([s, c, d, z]) => { const x = e.pos[0] - s[0], y = e.pos[1] - s[1], u = x * c + y * d; return Math.abs(e.pos[2] - z) < 1 && u > -0.6 && u < 5 && Math.abs(-x * d + y * c) < 0.6 + u * 0.35; }));
-  return T.slice(0, 4);
+  // pirmas – įspūdingiausias; laboratorija rodoma paskutinė
+  return T.slice(0, 4).sort((x, y) => (x.pav === 'Laboratorija') - (y.pav === 'Laboratorija'));
 }

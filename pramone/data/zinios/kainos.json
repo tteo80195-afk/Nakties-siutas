@@ -790,5 +790,17 @@
   "punktas": "",
   "data": "2026-12-28",
   "patikrinta": "ne"
+ },
+ {
+  "kodas": "KAIN-RANGOVO-PRIDETINES-UK",
+  "tema": "kainos",
+  "reiksme": "2,5–10",
+  "vienetas": "% nuo projekto išlaidų (centrinės įstaigos pridėtinės)",
+  "taikymas": "UK orientyras; statybvietės išlaidos ir pelnas į jį neįeina; Lietuvos procento neradau",
+  "saltinis": "Designing Buildings Wiki, Overheads and profit",
+  "url": "https://www.designingbuildings.co.uk/wiki/Overheads_and_profit",
+  "punktas": "",
+  "data": "2026-12-28",
+  "patikrinta": "taip"
  }
 ]
