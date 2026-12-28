@@ -152,3 +152,9 @@ test('žmonės aplink pastatą – ne būriu: arčiau kaip per 2,5 m stovi ne da
   for (const s of T.sablonai) { const m = T.sukurk(s.param), Z = m.elementai.filter((e) => e.rusis === 'zmogus' && e.sluoksnis === 'aplinka').flatMap((e) => e.kartoti.map((q) => [e.pos[0] + q[0], e.pos[1] + q[1]]));
     assert.ok(Z.length >= 6, s.id); for (const a of Z) assert.ok(Z.filter((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 2.5).length <= 2, `${s.id}: būrys ties ${a}`); }
 });
+test('šablonai kraštinėse reikšmėse: niekas neperkrauta, aukštų nemažinama', async () => {
+  const { skaiciuok } = await import('../../statybininkas/skaiciuok.js');
+  for (const [id, x] of [['super-80', { paskirtis: 'butai' }], ['super-80', { gylis: 24 }], ['pakopinis-klasikas', { podiumoIssikisimas: 20 }], ['pakopinis-klasikas', { paskirtis: 'butai' }], ['apvalus-viesbutis', { zingsnis: 12 }], ['istrizas-tinklas', { gylis: 24 }], ['lesis-prie-upes', { aukstai: 10 }]]) {
+    const p = { ...T.sablonai.find((q) => q.id === id).param, ...x }, m = T.sukurk(p); assert.equal(m.param.aukstai, p.aukstai, id); assert.ok(!('_gilinti' in m.param));
+    for (const e of skaiciuok(m).konstrukcija.elementai) assert.ok(!(e.isnaudojimas > 1), `${id} ${JSON.stringify(x)}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`); }
+});
