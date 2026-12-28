@@ -19,7 +19,7 @@
 
 **Prašymai**
 - → P, VIDUS (pakeista koordinatoriaus pavedimu): `export.js` – PDF numatytasis pagal versiją, visos mazgo pastabos; `details.js` – rami pastaba vietoj raudonos, kai namas atitinka klasę. → APLINKA: `tikslumas-determinizmas` – kiemo kiekiai (DNG-05, LAP-01, DET-KAB-01) priklauso nuo kambarių eilės, iki 946 €.
-- → P: `core/takeoff.js` pamatų ilgis su rūsiu 21,9 m, ranka 22,6 m (laisvas ilgis minus ašinis).
+- → P: po suliejimo paleisti `tools/sablonai-kainos.js` – dėl mano trasų kortelių kainos nuo sąmatos skiriasi iki 0,42 % (barn-15; riba 0,5 %). `core/takeoff.js` pamatų ilgis su rūsiu 21,9 m, ranka 22,6 m (laisvas ilgis minus ašinis).
 - → KAINOS: `schedule.js:674, 683` etapų vertės apvalinamos atskirai – suma nuo sąmatos skiriasi iki 2,7 €. Mano lange, eigoje ir mokėjimuose apvalinama kartu (≤ 0,5 €, 29 šablonai); jūsų skydelyje skirtumas liko.
 - → KAINOS: GRI-01 be betono pagrindo 100 mm ir smėlio 200 mm; nėra rūsio sienų pado; PAM-02 betonas 0,13 m³/m², sluoksnis 250 mm; SIE-06 blokeliai 11,5 cm, siena 20,5 cm; PAM-06 XPS 15 cm (U 0,173), reikia 24 cm; `simui.js:38` – parodžius kainas trukmė 285 → 275 d.
 - → KOKYBĖ: `kokybe-statybininkas` S1 grindis ir pamatus skaityti iš `N.Statyb.constructions(p).floor / found`; `leidimo-zip` tikisi 8 failų, yra 13 (kitos sąlygos geros); `tikslumas-energija`, `energija-patikra` turi seną grindų U 0,105. → APDAILA: MAT-CEIL-GK `#fffffe` ≠ `#fbfbf9`.
