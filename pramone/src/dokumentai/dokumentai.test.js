@@ -26,3 +26,7 @@ test('lenkta oda, kupolas ir šlaitinis stogas piešiami tikra forma, ne gabarit
   const st = kn({ rusis: 'perdanga', modelis: 'p-stogas-dvislaitis', dydis: [12, 8, 3], pos: [0, 0, 3], meta: { vaizdui: {} } }); assert.equal(Math.max(...st.flatMap((q) => q.p.map((p) => p[2]))), 6); const kr = st.flatMap((q) => pjuvyje(q, 1, 0.01)).flat(); assert.ok(kr.some(([y, z]) => Math.abs(y) < 0.01 && Math.abs(z - 6) < 0.01) && !kr.some(([y, z]) => Math.abs(y) > 3 && z > 5));
   const ku = kn({ modelis: 'ateitis-kupolas', dydis: [20, 20, 9], meta: { vaizdui: { R: 10, H: 9, eil: 6, m: 24 } } }); const z7 = ku.map((q) => atkarpaZ(q, 7)).filter(Boolean); assert.ok(z7.length && z7.every(([a]) => Math.hypot(a[0] - 5, a[1] - 5) < 7.5));
 });
+test('lapo formatas parenkamas pagal mastelį, pjūvis neina per tarpą tarp pastato pusių', async () => {
+  const { pjuvioVieta } = await import('./rinkinys.js'), m = VISI.bokstas(), a = lapai(m, null, { dalys: ['planai'] }).filter((l) => l.grupe === 'Planai'); assert.ok(a.every((l) => l.mastelis <= 200 || l.formatas === 'A1'));
+  const K = (y) => [[0, y], [40, y], [40, y + 15], [0, y + 15]], ap = { ribos: { x0: 0, x1: 40, y0: 0, y1: 32 }, aukstai: [{ a: { kontura: K(0) } }, { a: { kontura: K(17) } }] }, c = pjuvioVieta({ asys: {} }, ap, 0); assert.ok(c < 15 || c > 17, String(c));
+});
