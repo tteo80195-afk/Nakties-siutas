@@ -1,9 +1,9 @@
-# HANGARAI – būsena (2026-12-28 12:56 UTC)
+# HANGARAI – būsena (2026-12-28 12:55 UTC)
 
 **Padaryta** (šaka `pramone/hangarai`)
 - **Parkingas:** 8 šablonai (miesto, požeminis po parku, pusaukščių, prekybos, oro uosto, įkrovimo, persėdimo, biurų). 108 atvejai per `patikra` – 0 klaidų. Ribos iš ZINIOS (keliai iki laiptinės, rampų nuolydis ir skaičius, gylis, vietos žmonėms su negalia, įkrovimas).
 - **Hangaras:** 8 šablonai, 108 atvejai – 0 klaidų, kūrimas iki 273 ms (150 derinių, be kitos apkrovos). Gamyklos vidus: linijos, saugos takai, robotų tvorelės, kranas. Planas su ašimis: įranga matoma visuose keturiuose žiūrėtuose šablonuose.
-- **Išnaudojimas:** visuose 16 šablonų nė vieno laikančio elemento > 100 % (STATYB skaičiavimas). Atsitiktiniai: hangaras 0 iš 130, 1 iš 60 (vėjo apvirtimas, žr. prašymą); parkingas 0 iš 80, kituose 100 – 3 iš 50 ir 3 iš 50, didžiuma pusaukščiai dėl skaičiuoklės (žr. prašymą).
+- **Išnaudojimas:** visuose 16 šablonų nė vieno laikančio elemento > 100 % (STATYB skaičiavimas). Atsitiktiniai: hangaras 2 iš 220 (abu – vėjo apvirtimas, žr. prašymą); parkingas 0 iš 80, kituose 100 – 3 iš 50 ir 3 iš 50, didžiuma pusaukščiai dėl skaičiuoklės (žr. prašymą).
 - **Vakaras ir telefonas:** hangaruose šviečia stoglangiai, langai ir fasado prožektoriai; 390 px plotyje žiūrėti 4 šablonai – telpa.
 - **Statybininkams:** hangaras – sniegas, vėjas, gruntas; parkingas – gruntas, plokštės storis. Visi keičia konstrukciją ir kainą.
 - **Parkingas po bokštu:** `suParkingu(modelis)` (`tipai/parkingas/popastatu.js`), pritaikytas prie naujo bokštų rūsio su laiptinėmis į lauką. 27 atvejai – 0 klaidų, kelias iki laiptinės 25–35 m. Vietos: miesto-biurai 390 → 579, super-80 524 → 704, apvalus 232 → 334, lesis-prie-upes 130 → 168, pakopinis 124 → 151. butu-bokstas ir istrizas-tinklas – paliekamas jų rūsys, ten vietų daugiau.
