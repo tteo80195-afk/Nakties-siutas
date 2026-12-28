@@ -67,3 +67,11 @@ test('planų antraštėse aukštai nesikartoja, padai suglausti ir nė vienas pe
   const k = skaiciuok(model('pirtis', 'termos')).konstrukcija, p = k.elementai.filter((e) => e.rusis === 'pamatas'); assert.ok(p.length <= 8, String(p.length)); assert.ok(p.some((e) => /^Kiti pamatai/.test(e.pav)));
   const di = Math.max(...p.map((e) => e.isnaudojimas)); assert.equal(p[0].isnaudojimas, di);
 });
+
+/* Brėžiniai: ko plane ir fasade negali trūkti. */
+const { planoLapas, fasadoLapas } = await import('../dokumentai/breziniai.js');
+const kopija = (l) => { const o = []; l.piesk(new Proxy({}, { get: (_, k) => (k === 'iskirpk' ? (x, y, w, h, fn) => fn() : k === 'kelias' ? (p, q) => o.push([p, q]) : () => 0) })); return o; };
+const modelis = (tipas, id) => { const t = R.tipas(tipas), s = t.sablonai.find((q) => q.id === id); return t.sukurk({ ...Object.fromEntries(t.parametrai.map((q) => [q.id, q.numatyta])), ...s.param }); };
+test('parkingo plane nubraižyta tiek vietų, kiek parašyta', () => { for (const id of ['po-parku', 'miesto', 'ikrovimo']) { const m = modelis('parkingas', id), S = skaiciuok(m); for (const a of S.ap.aukstai) { const n = a.zonos.reduce((s, z) => s + (+/(\d+) viet/.exec(z.pav)?.[1] || 0), 0); if (!n) continue; const k = kopija(planoLapas(m, S.ap, a)).filter(([, q]) => q.spalva === '#66727a').length; assert.equal(k, n, `${id} ${a.id}`); } } });
+test('angaro fasaduose langų ir vartų neuždažo siena', () => { const m = modelis('hangaras', 'gamykla'), S = skaiciuok(m), rb = (p) => [0, 1].flatMap((j) => [Math.min(...p.map((q) => q[j])), Math.max(...p.map((q) => q[j]))]); const matomi = (kr, spalva) => { const K = kopija(fasadoLapas(m, S.ap, kr)); return K.filter(([p, q], i) => { if (q.pild !== spalva) return false; const a = rb(p); return a[1] - a[0] > 3 && !K.slice(i + 1).some(([p2, q2]) => { const b = rb(p2); return q2.pild === '#c9d0d4' && b[0] <= a[0] && b[1] >= a[1] && b[2] <= a[2] && b[3] >= a[3]; }); }).length; };
+  assert.deepEqual([0, 1].map((k) => matomi(k, '#b7c0c6')), [2, 2], 'vartai'); for (const k of [0, 1, 2, 3]) assert.ok(matomi(k, '#a9c9d6') >= 1, `langai, fasadas ${k}`); });
