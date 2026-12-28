@@ -1,8 +1,8 @@
-# HANGARAI – būsena (2026-12-28 15:49 UTC)
+# HANGARAI – būsena (2026-12-28 15:53 UTC)
 
 **Padaryta** (šaka `pramone/hangarai`, viskas įkelta)
 - **Šablonai:** hangarai 8, parkingai 8. Parkingas po bokštu – `suParkingu(modelis)` (`tipai/parkingas/popastatu.js`).
-- **5 ir 6 ratas:** 1) visi 16 šablonų telefone (390 px) diena ir vakare, 32 kadrai peržiūrėti – klaidų nerasta. 2) Parkingo „Šilumos punktas 1 kW“ STATYB jau ištaisė: 5 šablonuose vietoj jo elektriniai šildytuvai, punktas liko tik ten, kur reikia 13 ir 16 kW (`persedimo`, `kombinuotas`). 3) Pusaukščių planas rodo „iš viso 35,56 m“, dokų juostos 82,73 m nebedengia (abu – BRANDUOLIO pataisa, patikrinta akimis).
+- **5 ir 6 ratas:** 1) visi 16 šablonų telefone (390 px) diena ir vakare, 32 kadrai iš lauko – klaidų nerasta; 16 kadrų vakare viduje – grindys telefone perdegė iki baltumo, pataisyta su testu (šviesos dėmės, piešiant tiesiai į ekraną, maišomos kitaip; kompiuterio vaizdas nepasikeitė). 2) Parkingo „Šilumos punktas 1 kW“ STATYB jau ištaisė: 5 šablonuose vietoj jo elektriniai šildytuvai, punktas liko tik ten, kur reikia 13 ir 16 kW (`persedimo`, `kombinuotas`). 3) Pusaukščių planas rodo „iš viso 35,56 m“, dokų juostos 82,73 m nebedengia (abu – BRANDUOLIO pataisa, patikrinta akimis).
 - **Po 4 rato (15:05–15:43):**
   - `zinios-7.md`: kraštiniai parametrai – 932 variantai po vieną pakeitimą, perkrovų 0 (buvo 6: 5 parkingo pamatai, 1 rėmo poslinkis). Po 100 atsitiktinių derinių tipui – 0; kolonos apkrova plačiose vietose dabar iš tikro ploto. Pridėti testai.
   - Sporto salė: kamera aikštės kampe (BRANDUOLIO prašymas), aikštė ir tribūnos kiekviename tarpatramyje, tiltinio krano nebelieka (su paaiškinimu).
@@ -10,7 +10,7 @@
   - Pusaukščių parkingo galuose – lempos; parkingų lubos vakare šviesesnės. Platus ūkio pastatas – dvi technikos eilės.
 - **4 ratas:** kaina vienai vietai Santraukoje, stogo ratilai, žibintai, visų 16 šablonų vidus ir planai peržiūrėti akimis.
 - **Peržiūrėta akimis dar kartą:** 8 hangarai iš gatvės dieną, 4 hangarai ir 4 parkingai vakare, 4 šablonai telefone, 7 kraštinės formos.
-- **Patikra 15:37–15:42, suliejus e41bc223:** hangaras 208 atvejai, parkingas 108 – 0 klaidų. Mano testai 41 iš 41. `tipas-*` 2 iš 2, `narsykle-sablonai-*` 2 iš 2. Kortelės 390 px pločio telefone: 152 + 152, be NaN.
+- **Patikra 15:37–15:42, suliejus e41bc223:** hangaras 208 atvejai, parkingas 108 – 0 klaidų. Mano testai 42 iš 42. `tipas-*` 2 iš 2, `narsykle-sablonai-*` 2 iš 2. Kortelės 390 px pločio telefone: 152 + 152, be NaN.
 - **Kainos:** nuo pamatų pataisymo miesto parkingas +0,3 %, oro uosto +0,1 %, kitų 14 šablonų nepasikeitė.
 
 **Daroma** – naujų dalykų nebepridedu; tik klaidų taisymai su testu.
