@@ -2,17 +2,21 @@
 
 Šaka `darbas/e1228-statybininkas`. Žyma „neperžiūrėta specialisto – tik pagalbinė priemonė“ lieka.
 
-**Padaryta** (1) 36617945 inžinerijos lapai: 5 planai aukštui + 4 schemos, PDF mastelis 29 šablonai, 331 lapas, nuokrypis 0,000 mm (`statyb-lapai` 1001/1001).
-(2) normos: formulė, įstatyti dydžiai, riba, punktas lange, PDF, CSV; `statyb-normu-skaiciavimai` 4374/4374. Rasta ir rodoma „iš dalies“: miegamųjų langai 1:8, o STR 2.02.09 iki 2026-12-31 prašo 1:6. Signalizatorius kiekviename miegamajame (+31…186 €, golden įrašyta).
-(3) vienas skaičius lange, sąmatoje, PDF, CSV: `statyb-vienas-skaicius` 1244/1244, 29 šablonai, skirtumas 0; U – 4aa4a425.
-(5) etapų kortelės (skirtukas „Brigadai“, PDF, CSV): darbai, įrankiai, žmonės, valandos, patikros prieš uždengiant.
+**Padaryta – visos 6 užduotys**
+1. Inžinerijos lapai (36617945, 5d13b20b): 5 planai aukštui + 4 schemos; `statyb-lapai` 1030/1030, 29 šablonai, mastelis PDF 0,000 mm. Bendrame A4 dokumente tyliai dingdavo rozečių lapas (7 namai) – ištaisyta.
+2. Normos su formule, dydžiais, riba ir punktu (342d16ec): `statyb-normu-skaiciavimai` 4374/4374. „Iš dalies“: miegamųjų langai 1:8, o STR 2.02.09 iki 2026-12-31 prašo 1:6.
+3. Vienas skaičius lange, sąmatoje, PDF, CSV (342d16ec): 1244/1244, 29 šablonai, skirtumas 0.
+4. Trys namai ranka (8aba3d07, `docs/reports/statyb-ranka.md`): 62 iš 63 dydžių ≤ 2 % (didžiausias 1,42 %); vienas 3,1 % – `takeoff.js`, žr. → P.
+5. Statybos eiga (342d16ec): etapų kortelės „Brigadai“ – darbai, įrankiai, žmonės, valandos, patikros prieš uždengiant; lange, PDF, CSV.
+6. Mazgai iš tikrų sluoksnių MZ-1…4 (56a58ea2, 5d13b20b): `statyb-mazgai` 4440/4440, storio nuokrypis 0,000 mm. A4 dokumente lango mazgo nebuvo nė viename name – ištaisyta.
+Taip pat: „Patikrinkite prieš užsakydami“ (ko nėra sąmatoje), EN vertimai, mokėjimų suapvalinimas rodomas.
 
-**Daroma** (4) trys namai nepriklausomai; (6) mazgai iš tikrų sluoksnių.
+**Krinta (priežastis ne mano failuose, ribų nekeičiau)** – `statyb-eiga` 1, `statyb-mokejimai` 1 (KAINOS, žr. žemiau); `kokybe-statybininkas` 13/14; `leidimo-zip` 0/2; `test:core` MAT-CEIL-GK.
 
-**Nepatikrinta** – grunto λ = 2,0 ir grindų temperatūros pataisa 0,6 (prielaidos); įrankių sąrašas – įprasta praktika, ne norma; normų punktai skaityti teisės aktų veidrodyje, ne e-tar.lt.
+**Nepatikrinta** – kainos; laikantys elementai; trasų ilgiai statyboje; grunto λ 2,0, grindų pataisa 0,6 ir stogo daugiklis 1,1 (prielaidos); įrankių sąrašas – įprasta praktika; normų punktai skaityti teisės aktų veidrodyje, ne e-tar.lt.
 
 **Prašymai**
-- → KAINOS: PAM-06 (`prices-sheet.js`, `quantities.js`) – „XPS 15 cm“, o rūsio sienai U ≤ 0,12 reikia 24 cm (su 15 cm U = 0,173). `simui.js:38` – vien parodžius kainas įrašoma šiandienos pradžia, trukmė `seimos-100` pasikeičia 285 → 275 d.
-- → KOKYBĖ: `tikslumas-energija`, `energija-patikra`, `energija-rankinis` turi įrašytą lentelinę grindų U 0,105; iš sluoksnių ir B′ – 0,0916–0,1158. `kokybe-statybininkas` S1 grindų ir pamatų ieško `D.struct` (radiniai) – jie yra `N.Statyb.constructions(p).floor / found`. Ribų nekeičiau, testų neliečiau.
-- → KOKYBĖ: `leidimo-zip` tikisi 8 failų, o pakete jų 11 (dabar 13); `dxf-audit` reikia python `ezdxf`. `regresija-t3` ELE-06 krinta ir bazėje.
-- → APDAILA: MAT-CEIL-GK spalva `#fffffe` ≠ N.MAT `#fbfbf9` (`test:core` krito ir bazėje 9e3ba13e).
+- → P: `core/takeoff.js` pamatų ilgis su rūsiu 21,9 m, ranka 22,6 m (laisvas ilgis minus ašinis).
+- → KAINOS: `schedule.js:674, 683` etapų vertės apvalinamos iki euro – suma nuo sąmatos skiriasi iki 2,91 € (seimos-100 1,73 €). Kopijoje su centais liko 0,03 €; dar 1–3 centai lieka apvalinant kiekvieną mokėjimą (`:169`), juos turi sugerti paskutinis.
+- → KAINOS: GRI-01 be betono pagrindo 100 mm ir smėlio 200 mm; nėra rūsio sienų pado; PAM-02 betonas 0,13 m³/m², sluoksnis 250 mm; SIE-06 blokeliai 11,5 cm, siena 20,5 cm; PAM-06 XPS 15 cm (U 0,173), reikia 24 cm; `simui.js:38` – parodžius kainas trukmė 285 → 275 d.
+- → KOKYBĖ: `kokybe-statybininkas` S1 grindis ir pamatus skaityti iš `N.Statyb.constructions(p).floor / found`; `leidimo-zip` tikisi 8 failų, yra 13 (kitos sąlygos geros); `tikslumas-energija`, `energija-patikra` turi seną grindų U 0,105. → APDAILA: MAT-CEIL-GK `#fffffe` ≠ `#fbfbf9`.
