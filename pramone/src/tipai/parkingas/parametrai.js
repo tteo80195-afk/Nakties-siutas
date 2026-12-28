@@ -23,6 +23,8 @@ export const parametrai = [
   P('ev', 'Elektromobilių įkrovimo vietos', 'Vietos', 0, 100, 5, 20, '%'),
   P('uzimtumas', 'Pastatytų automobilių vaizde', 'Vietos', 0, 100, 5, 60, '%'),
   R('karkasas', 'Konstrukcija', 'Konstrukcija', 'plokste', [['plokste', 'Gelžbetonio plokštė, kolonos kas 8 m'], ['plienas', 'Plieno sijos per 16 m, be kolonų tarp vietų'], ['surenkamas', 'Surenkamos TT plokštės per 16 m']]),
+  P('plokstesStoris', 'Perdangos plokštė, ne plonesnė kaip', 'Konstrukcija', 300, 450, 10, 300, 'mm', { statybininkui: true, rodyti: (p) => p.karkasas === 'plokste' }),
+  P('gruntas', 'Grunto atsparumas (tikslina geologija)', 'Konstrukcija', 100, 250, 10, 250, 'kPa', { statybininkui: true }),
   R('fasadas', 'Fasadas', 'Fasadas', 'lameles', [['atviras', 'Atviras su bortu'], ['lameles', 'Aliuminio lamelės'], ['medis', 'Medinės lamelės'], ['tinklas', 'Metalo tinklas'], ['zalias', 'Žalia siena'], ['uzdaras', 'Uždaras, betono plokštės']], { rodyti: virs }),
   R('virsus', 'Viršus', 'Fasadas', 'vietos', [['vietos', 'Stovėjimo aikštelė'], ['saule', 'Aikštelė po saulės elektrine'], ['zalias', 'Žalias stogas'], ['plokscias', 'Plokščias stogas']], { rodyti: virs }),
 ];
