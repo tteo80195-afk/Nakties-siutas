@@ -1,5 +1,5 @@
 // Futuristiniai pastatai: sukti, siaurėjantys, lenkti ir žiedo tūriai, konsolės, oro tiltai, atriumai, stiklo kupolas.
-import { FORMOS } from './formos.js';
+import { FORMOS, plotas } from './formos.js';
 import { Kaupas } from './kunai.js';
 import { bokstas, dvyniai, juostinis, atriumas, konsoles, vartai, kupolas } from './pastatai.js';
 import { baigtiBaldus, grindys, pamatai } from './vidus.js';
@@ -51,6 +51,12 @@ export function pritaikyk(q) {
   return { p, pataisyta: T };
 }
 
+// Tikras stogo plotas ten, kur jo negalima gauti iš vieno viršutinio aukšto: žiedas – be kiemo, keli bokštai – kiekvieno viršus
+function stogoPlotas(K, p) {
+  if (p.forma === 'ziedas') { const a = K.aukstai.at(-1); return { plotas: Math.round(plotas(a.kontura) - a.skyles.reduce((s, q) => s + plotas(q), 0)) }; }
+  if (p.forma !== 'dvyniai') return {};
+  const v = new Map(); for (const a of K.aukstai) v.set(a.id[0], a); return { plotas: Math.round([...v.values()].reduce((s, a) => s + plotas(a.kontura), 0)) };
+}
 function sukurk(q) {
   const { p, pataisyta } = pritaikyk(q), K = Object.assign(new Kaupas(), { zmoniu: p.aukstai > 24 ? 4 : p.aukstai > 9 ? 2 : 1 }), F = { bokstas, dvyniai, atriumas, konsoles, vartai, kupolas }[p.forma], r = F ? F(K, p) : juostinis(K, p, p.forma); baigtiBaldus(K); grindys(K); pamatai(K, { apk: p.forma === 'dvyniai' ? 26 : 20.5 });
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const a of K.aukstai) for (const [x, y] of a.kontura) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -59,7 +65,7 @@ function sukurk(q) {
   const kd = r.kd || r.B?.kd, rod = [['Aukštis', `${f(r.H, 1)} m`], ['Liftai', `${f(r.lf || 2)}`], ['Laikanti sistema', p.santvara && r.so ? 'Branduolys ir santvarinė oda' : p.forma === 'kupolas' ? 'Tinklinis plieno kupolas' : p.forma === 'vartai' || p.forma === 'konsoles' ? 'Branduoliai ir aukšto santvaros' : 'Branduoliai ir kolonos']];
   if (r.atriumas) rod.push(['Atriumas', `${f(r.atriumas.ilgis)} × ${f(r.atriumas.plotis)} m, aukštis ${f(r.atriumas.aukstis)} m`]); if (r.tiltai) rod.push(['Oro tiltai', `${r.tiltai}`]); if (r.konsole) rod.push(['Didžiausia konsolė', `${f(r.konsole, 1)} m`]); if (r.tarpatramis) rod.push(['Tarpatramis tarp bokštų', `${f(r.tarpatramis, 1)} m`]); if (p.sukimas && (p.forma === 'bokstas' || p.forma === 'dvyniai')) rod.push(['Pasukimas', `${f(p.sukimas)}°, ${f(p.sukimas / p.aukstai, 1)}° aukštui`]);
   return { v: 1, tipas: 'ateitis', param: p, pav: TIPAI[p.forma], pataisyta, sklypas: { kontura: [[sx[0], sy[0]], [sx[1], sy[0]], [sx[1], sy[1]], [sx[0], sy[1]]], ivaziavimai: [] }, asys: { x: [], y: [] },
-    aukstai: K.aukstai, branduoliai: K.branduoliai, zonos: K.zonos, elementai: K.elementai, fasadai: K.fasadai, stogas: { rusis: 'savas', nuolydis: 0, medz: p.zaluma ? 'zole' : 'plokstes-lauko', param: {} }, rodikliai: rod, vartotojo: {},
+    aukstai: K.aukstai, branduoliai: K.branduoliai, zonos: K.zonos, elementai: K.elementai, fasadai: K.fasadai, stogas: { rusis: 'savas', nuolydis: 0, medz: p.zaluma ? 'zole' : 'plokstes-lauko', param: stogoPlotas(K, p) }, rodikliai: rod, vartotojo: {},
     konstrukcija: { vejas: v, kolona: kd ? { skersmuo: kd.D, betonas: kd.betonas, N: kd.N, isnaudojimas: kd.isnaudojimas } : null, perdanga: r.st || r.B?.st || null, branduolioSiena: r.t, santvara: r.sv || r.so || null, konsole: r.konsole || 0, tarpatramis: r.tarpatramis || 0, kupolas: r.kupolas || null, prielaidos: PRIELAIDOS, zyma: ZYMA } };
 }
 

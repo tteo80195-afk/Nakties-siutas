@@ -34,7 +34,7 @@ export function baseinai(p) {
   const E = [e1, e2].filter((e) => e.length), sumD = E.reduce((s, e) => s + gl(e), 0) + T * Math.max(0, E.length - 1);
   let y = -sumD / 2; const visi = [];
   for (const e of E) { let x = -pl(e) / 2; const g = gl(e); for (const b of e) { visi.push({ ...b, x: x + b.w / 2, y: y + g / 2 }); x += b.w + T; } y += g + T; }
-  return { visi, w: Math.max(5, ...E.map(pl)) + 2 * T + 0.6, d: Math.max(3.4, sumD) + 2 * T + (n > 30 ? 1.6 : 0.4), vanduo: visi.reduce((s, b) => s + b.w * b.d, 0) };
+  return { visi, w: Math.max(n > 30 ? 5 : 3, ...E.map(pl)) + 2 * T + 0.6, d: Math.max(3.4, sumD) + 2 * T + (n > 30 ? 1.6 : 0.4), vanduo: visi.reduce((s, b) => s + b.w * b.d, 0) };
 }
 const apv5 = (v) => Math.round(v * 2) / 2;
 
@@ -177,7 +177,9 @@ export function planuok(p, kf) {
   // Baseinai: iš salės centro (arba kieme ir lauke)
   const pools = [], sr = R.get('sale');
   if (pr.rotonda) { const c = pr.rotonda.c, vis = bs.visi, pg = vis.find((b) => b.id === 'siltas') || vis[0]; if (pg) pools.push({ ...pg, w: pr.rotonda.rb * 2, d: pr.rotonda.rb * 2, x: c[0], y: c[1], forma: 'apvalus', r: 'sale' }); }
-  else if (sr) { const s = sr.st, c = [(s[0] + s[2]) / 2, (s[1] + s[3]) / 2]; for (const b of bs.visi) pools.push({ ...b, x: c[0] + b.x, y: c[1] + b.y, r: 'sale' }); }
+  else if (sr) { const s = sr.st, c = [(s[0] + s[2]) / 2, (s[1] + s[3]) / 2]; for (const b of bs.visi) pools.push({ ...b, x: c[0] + b.x, y: c[1] + b.y, r: 'sale' });
+    // Vienintelis baseinas auga kartu su sale: aplink lieka bent 2,6 m takui ir gultams
+    if (pools.length === 1 && pools[0].id !== 'plaukimo') { const b = pools[0], di = b.id === 'saltas' ? 1.4 : 1.7, dy = (v, L) => Math.max(v, Math.min(apv5(v * di), Math.floor((L - 5.2) * 2) / 2)); b.w = dy(b.w, s[2] - s[0]); b.d = dy(b.d, s[3] - s[1]); } }
   // Terasa už pastato
   let ter = null;
   if (p.terasa) {

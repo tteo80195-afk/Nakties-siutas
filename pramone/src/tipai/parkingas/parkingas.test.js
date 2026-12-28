@@ -32,3 +32,11 @@ test('patikra pastebi koloną vietoje, žemą lubą ir stačią rampą', () => {
   const m = kopija(T.sablonai[0].param), v = surink(m)[1].vietos[5], a = m.aukstai[1]; m.elementai.push({ id: 'k-bloga', rusis: 'kolona', aukstas: a.id, sluoksnis: 'konstrukcija', pos: [(v.x0 + v.x1) / 2, (v.y0 + v.y1) / 2, a.z], dydis: [0.4, 0.4, 2.5], medz: 'gelzbetonis-C30' }); assert.ok(kodai(m).some((k) => /KOLON/.test(k)), kodai(m).join());
   const r = kopija(T.sablonai[0].param); r.isvestis = { ...r.isvestis, rampos: r.isvestis.rampos.map((q) => ({ ...q, nuolydis: 25 })) }; assert.ok(kodai(r).some((k) => /RAMP|NUOLYD/.test(k)), kodai(r).join());
 });
+
+test('monolitinė perdanga neperkraunama jokiam vietų ir juostos pločiui', async () => {
+  const { skaiciuok } = await import('../../statybininkas/index.js');
+  for (const vietosPlotis of [2.5, 2.65, 2.8]) for (const [pravaziavimas, vietosIlgis] of [[6, 5.5], [6.25, 5.5], [6.75, 5.25], [7.25, 5.5]]) {
+    const m = T.sukurk({ antzeminiai: 3, moduliai: 2, ilgis: 60, karkasas: 'plokste', rampa: 'sraigtas', virsus: 'saule', plokstesStoris: 300, vietosPlotis, pravaziavimas, vietosIlgis });
+    for (const e of skaiciuok(m).konstrukcija.elementai) assert.ok(!(e.isnaudojimas > 1.005), `${e.pav}: ${Math.round(e.isnaudojimas * 100)} % (${vietosPlotis} / ${pravaziavimas} / ${vietosIlgis})`);
+  }
+});

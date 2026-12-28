@@ -17,7 +17,7 @@ const RUSYS = [
   ['posedziai', /pos[eė]d|susitikim|konferenc/], ['kabinetas', /kabinet|vadov/], ['valgykla', /valgykl|kavin|restoran|poilsio-virtuv/],
   ['baras', /(^|[^a-z])baras/], ['vestibiulis', /vestibiul|hol|priimam|atrium|lobby|registrat/], ['apzvalga', /apžvalg|apzvalg/],
   ['treniruokliu', /treniruokl|sporto|gym/], ['proceduros', /proced|masaz|masaž/], ['serverine', /server/], ['biuras', /biur|ofis|darbo-viet|coworking/],
-  ['miegamasis', /miegam/], ['vaiku', /vaik/], ['virtuve', /virtuv/], ['svetaine', /svetain/], ['vonia', /vonia|vonios|dusas|dušas/], ['prieskambaris', /prie[sš]kambar/],
+  ['miegamasis', /miegam/], ['vaiku', /vaik/], ['svetaine', /svetain/], ['virtuve', /virtuv/], ['vonia', /vonia|vonios|dusas|dušas/], ['prieskambaris', /prie[sš]kambar/],
   ['butas', /but(as|ai)($|[^a-z])|studij|apartament/], ['poilsis', /poils|relaks/], ['technine', /techn|katilin|vedinim|vėdinim|siurbl|agregat|skydin/],
   ['sandelis', /sand[eė]l|inventor|atliek/],
 ];
@@ -163,11 +163,16 @@ const receptai = {
     if (A(z) > 16) { L.prieSienos(dusas, { n: Math.ceil(A(z) / 18), tarpas: 0 }); L.prieSienos(irang('v-spinta', 1.0, 0.6, 2, 0.8, 'v-metalas'), { n: 1 }); }
   },
   svetaine(L, z, S) {
-    L.prieSienos({ w: 2.2, d: 1.95, h: 0.8, priekis: 0.5, dalys: [D('v-sofa', 2.2, 0.9, 0.78, 0, -0.52, 0, S.audinys), D('v-staliukas', 1, 0.55, 0.38, 0, 0.62, 0, S.medis)] }, { n: 1, nuo: 'centras' });
+    // Svetainė su virtuve: virtuvės linija pirmoji – prie sienos arčiau durų, kad liktų vietos sofai prie lango
+    if (/virtuv/i.test(`${z.pav} ${z.paskirtis}`) || (L.papild && L.papild.virtuve)) { const prie = L.krastai('toliausi').reverse().map((q) => q.i);
+      for (const w of A(z) > 24 ? [3, 2.4, 1.8] : [2.4, 1.8]) if (prie.some((i) => L.prieSienos({ w, d: 0.62, h: 2.1, priekis: 0.95, modelis: 'v-virtuve', medz: S.pavirsius, rusis: 'iranga' }, { n: 1, krastai: (e) => e.i === i }))) break; }
+    const sofaSu = (w, stal) => ({ w, d: stal ? 1.95 : 0.9, h: 0.8, priekis: 0.5, dalys: [D('v-sofa', w, 0.9, 0.78, 0, stal ? -0.52 : 0, 0, S.audinys), ...(stal ? [D('v-staliukas', 1, 0.55, 0.38, 0, 0.62, 0, S.medis)] : [])] });
+    const siaura = Math.min(ribos(L.p).w, ribos(L.p).d) < 3.6;                    // siauroje patalpoje – be staliuko, kad tilptų valgomasis stalas
+    for (const v of siaura ? [[1.6, false]] : [[2.2, true], [2.2, false], [1.6, false]]) if (L.prieSienos(sofaSu(...v), { n: 1, nuo: 'centras' })) break;
     const sofa = L.dalys.findLast((q) => q.modelis === 'v-sofa'), tv = { w: 1.6, d: 0.4, h: 1.4, priekis: 0.6, modelis: 'v-tv', medz: S.medis };   // televizorius – priešais sofą
     if (!(sofa && L.prieSienos(tv, { n: 1, nuo: 'centras', krastai: (e) => Math.abs((((e.k - sofa.k) % 360) + 360) % 360 - 180) < 30 }))) L.prieSienos(tv, { n: 1, nuo: 'centras' });
-    if (A(z) > 16) L.salos(RINKINIAI.valgomasis(S, 2), { n: 1, krastas: 0.7 }) || L.prieSienos({ ...RINKINIAI.valgomasis(S, 2), priekis: 0.3 }, { n: 1 });
-    if (/virtuv/i.test(`${z.pav} ${z.paskirtis}`) || (L.papild && L.papild.virtuve)) L.prieSienos({ w: 2.4, d: 0.62, h: 2.1, priekis: 0.95, modelis: 'v-virtuve', medz: S.pavirsius, rusis: 'iranga' }, { n: 1 });
+    if (A(z) > 16) L.salos(RINKINIAI.valgomasis(S, 2), { n: 1, krastas: 0.7 }) || L.prieSienos({ ...RINKINIAI.valgomasis(S, 2), priekis: 0.3 }, { n: 1 }) || L.prieSienos({ ...RINKINIAI.valgomasis(S, 1), priekis: 0.2 }, { n: 1 })
+      || L.prieSienos({ w: 1.95, d: 0.7, h: 0.85, priekis: 0.1, dalys: [D('v-stalas', 0.8, 0.7, 0.74, 0, 0, 0, S.medis), ...[-1, 1].map((q) => D('v-kede', 0.46, 0.5, 0.84, q * 0.66, 0, q * 90, S.audinys))] }, { n: 1 });
     L.prieSienos({ w: 0.9, d: 0.35, h: 2, priekis: 0.5, modelis: 'v-lentyna', medz: S.medis }, { n: 1 });
     L.kampuose(augalas(0.45), 1);
   },
