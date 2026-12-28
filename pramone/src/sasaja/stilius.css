@@ -47,7 +47,7 @@ h1,h2,h3{font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
 .kr{grid-area:k;border-right:1px solid var(--rib)}.ds{grid-area:d;border-left:1px solid var(--rib)}
 .tab{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--rib);overflow-x:auto;scrollbar-width:none;flex:none}
 .tab::-webkit-scrollbar{display:none}
-.ds .tab{flex-wrap:wrap}.ds .tab button{padding:10px 8px 8px}
+.ds .tab{flex-wrap:wrap}.ds .tab button{padding:7px 8px 6px}
 .tab button{border:0;background:none;padding:12px 9px 10px;border-bottom:2px solid transparent;color:var(--tek2);white-space:nowrap}
 .tab button[aria-selected=true]{color:var(--tek);border-color:var(--ak);font-weight:600}
 .sk{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 16px 28px;min-height:0;overscroll-behavior:contain}
