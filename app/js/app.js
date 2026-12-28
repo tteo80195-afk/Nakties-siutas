@@ -177,6 +177,7 @@
       const lv = N.groundLevels(this.p);
       this.level = lv.length ? lv[0] : 0;
       this.sel = null;
+      if (this.simOpts && !this.viewOnly) this.simOpts(); // statybos pradžia („Dabar“ = šiandiena) – iškart, ne pirmą kartą atidarius „Sąmatą“: kaina ir trukmė visur nuo tos pačios datos
       this.hist.reset(this.p);
       if (N.Apsaugos) N.Apsaugos.remember(this.p);
       $('#pname').value = this.p.name;
@@ -243,8 +244,9 @@
       this.restore(s);
     },
     restore(s) {
-      const sim = this.p.sim, rfi = this.p.rfi;
+      const sim = this.p.sim, rfi = this.p.rfi, rev0 = this.p._rev || 0;
       this.p = N.normalize(Object.assign(s, { sim, rfi, id: this.p.id }));
+      this.p._rev = Math.max(this.p._rev || 0, rev0) + 1; // versija tik didėja: po „Atšaukti“ ir „Grąžinti“ abi buvo 1, kainos talpyklos (raktas – id ir _rev) rodė seną kainą (naujokas R3)
       if (N.MatPicker) N.MatPicker.ensure(this.p); // E7: atspalviai po atšaukimo
       this.sel = null;
       // SCN-10: atšaukus aukšto pridėjimą (ar pakartojus jo trynimą) rodomas aukštas gali išnykti – pereinama į artimiausią esamą
@@ -2080,6 +2082,7 @@
       p.id = N.uid('p');
       p.created = Date.now();
       this.setProject(p, true);
+      Promise.resolve().then(() => { if (this.p && this.p.id === p.id && !this.hist.u.length) this.hist.reset(this.p); }); // kitų sričių pataisos po atidarymo (baldai, šviestuvai, kolonos) – pradinės būsenos dalis: „Atšaukti“ grąžina būtent ją (kaina ta pati)
       this.showStart(false);
       this.toast('Šablonas „' + t.name + '“ atidarytas' + (bare ? ' be baldų' : '') + '. Keiskite viską, kaip norite.');
     },

@@ -40,11 +40,11 @@
   }
   function cull(view) {
     const c = view.cam.position, dir = view.cam.getWorldDirection(new T.Vector3());
-    const key = [c.x, c.y, c.z].map((v) => Math.round(v / 0.3)).join() + '|' + [dir.x, dir.z].map((v) => Math.round(v * 20)).join() + '|' + (view._glCullRev || 0);
+    const key = [c.x, c.y, c.z].map((v) => Math.round(v / 0.3)).join() + '|' + [dir.x, dir.z].map((v) => Math.round(v * 20)).join() + '|' + (view._glCullRev || 0) + '|' + (view.cutaway ? 1 : 0);
     if (key === view._glCullKey) return;
     view._glCullKey = key;
     restoreAll(view);
-    if (N.GL_NASUMAS_OFF || view._glPT || !view.p || !camOutside(view)) return;
+    if (N.GL_NASUMAS_OFF || view._glPT || !view.p || view.cutaway || !camOutside(view)) return; // cutaway – stogas nuimtas: vidus matomas iš viršaus, neslepiamas (naujokas R1)
     const W = extWindows(view), cx = c.x * 100, cz = c.z * 100;
     const facing = (w) => w.n[0] * (cx - w.x) + w.n[1] * (cz - w.y) > 0;
     const seen = W.filter((w) => w.ext && w.win && facing(w) && Math.hypot(w.x - cx, w.y - cz) < 1800); // toliau pro langą baldų nesimato
