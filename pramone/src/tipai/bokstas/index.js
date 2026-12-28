@@ -7,6 +7,7 @@ import { hyp, plotas, remai, r3, riba, stacViduje, viduje, taskaiKonturu, spindu
 import { SISTEMOS, NAUDINGOS, perdanga, sija, kolona, stabilumas, parinkSistema, poliai, GRUNTAI, ZYMA } from './konstrukcija.js';
 import { rinkejas, atkarpa, antKonturo, grynas, pertvaruDalys } from './sudetis.js';
 import { BALKONAI, BALK_T, gylis, aukstoBalkonai } from './balkonai.js';
+import { numeruokButus } from '../../bendra/butai.js';
 import { tikrink } from './tikrink.js';
 import sablonai from './sablonai.js';
 
@@ -283,7 +284,8 @@ function surink(p, S, X, br, pataisyta, tikVejas = false) {
     // laiptai ir liftai
     if (kitas) for (const q of pn.laiptai) { const l = laiptine(a.h, { plotis: q.plotis || br.laiptine.plotis }); E.dek({ rusis: 'laiptai', sluoksnis: 'konstrukcija', modelis: 'laiptine', dydis: [l.dydis[0], l.dydis[1], r3(a.h)], medz: 'gelzbetonis-C30', meta: { vaizdui: { marsai: l.marsai, marse: l.marse, plotis: l.plotis, aikstele: l.aikstele }, pakopa: r3(l.pakopa), gylis: l.gylis, pakopu: l.pakopu } }, [q.c[0], q.c[1], z], q.kampas); }
     for (const q of pn.liftai) if (q.gaisrinis || q.stoja) { const sd2 = (q.gaisrinis ? 2.6 : q.g.kabina.sachta[1]) / 2, w = q.gaisrinis ? 1.3 : q.g.kabina.durys, f = (q.kampas * Math.PI) / 180, c = [q.c[0] + Math.sin(f) * (sd2 + 0.1 + tv / 2), q.c[1] - Math.cos(f) * (sd2 + 0.1 + tv / 2)]; E.dek({ rusis: 'liftas', sluoksnis: 'vidus', modelis: 'lifto-durys', dydis: [r3(w + 0.3), 0.12, 2.35], medz: 'plienas-nerudijantis', meta: { gaisrinis: q.gaisrinis || undefined } }, [c[0], c[1], z], q.kampas); }
-    for (const e of pn.iranga) if (e.vmedz) E.dek({ rusis: e.rusis || 'baldas', sluoksnis: 'vidus', modelis: e.modelis, dydis: e.dydis, medz: e.vmedz, meta: { ...(e.vmeta?.vaizdui ? { vaizdui: e.vmeta.vaizdui } : {}) } }, [e.c[0], e.c[1], r3(z + e.dz)], e.kampas); else E.dek({ rusis: e.rusis || (TECH.has(e.modelis) ? 'iranga' : null) || (['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'iranga' : 'baldas'), sluoksnis: TECH.has(e.modelis) ? 'iranga' : 'vidus', modelis: e.modelis, dydis: e.dydis, medz: e.medz || e.modelis === 'darbo-vietos-4' ? 'mediena-sviesi' : ['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'keramika-balta' : 'audinys-pilkas', meta: {}, ...(e.nuoLubu ? { kabo: true } : {}) }, [e.c[0], e.c[1], e.nuoLubu ? r3(z + hs - e.nuoLubu) : z], e.kampas);
+    E.dekRinkini(pn.rinkinys ||= pn.iranga.filter((e) => e.vmedz).map((e) => ({ el: { rusis: e.rusis || 'baldas', sluoksnis: 'vidus', modelis: e.modelis, dydis: e.dydis, medz: e.vmedz, meta: e.vmeta?.vaizdui ? { vaizdui: e.vmeta.vaizdui } : {} }, c: e.c, dz: e.dz, kampas: e.kampas })), z);
+    for (const e of pn.iranga) if (!e.vmedz) E.dek({ rusis: e.rusis || (TECH.has(e.modelis) ? 'iranga' : null) || (['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'iranga' : 'baldas'), sluoksnis: TECH.has(e.modelis) ? 'iranga' : 'vidus', modelis: e.modelis, dydis: e.dydis, medz: e.medz || e.modelis === 'darbo-vietos-4' ? 'mediena-sviesi' : ['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'keramika-balta' : 'audinys-pilkas', meta: {}, ...(e.nuoLubu ? { kabo: true } : {}) }, [e.c[0], e.c[1], e.nuoLubu ? r3(z + hs - e.nuoLubu) : z], e.kampas);
   });
   Mb.baik();
   // liftų kabinos: po vieną kiekvienai šachtai, skirtinguose aukštuose
@@ -320,7 +322,7 @@ function surink(p, S, X, br, pataisyta, tikVejas = false) {
     asys: { x: asys(stovai, 'x'), y: asys(stovai, 'y') },
     aukstai, zonos, elementai: E.visi(), fasadai, stogas, vartotojo: {},
     branduoliai: [{ id: 'branduolys', kontura: staciakampis(br.x0, br.y0, br.x1, br.y1), nuo: visi[0].nr, iki: n, liftai: X.L.viso + (br.moduliai.find((m) => m.rusis === 'gaisrinis')?.liftu || 1), laiptines: X.lp.skaicius, laiptuPlotis: X.lp.plotis, gaisriniai: br.moduliai.find((m) => m.rusis === 'gaisrinis')?.liftu || 1, eiles: br.eiles }],
-    rysiai, butai: butuSar, rodikliai,
+    rysiai, butai: numeruokButus(butuSar, zonos, { pagalAuksta: true }), rodikliai,
     skaiciavimai: {
       zyma: ZYMA, H, bendrasPlotas: r3(bendr), naudingasPlotas: r3(naud), efektyvumas: r3(naud / bendr), zmones: zm, butai, numeriai, darboVietos: S.A.reduce((s, a) => s + (a.paskirtis === 'biurai' ? a.plan.iranga.filter((e) => e.modelis === 'v-kede-biuro').length : 0), 0),
       liftai: X.L.grupes.map(({ aukstai: _a, ...g }) => ({ ...g, kabina: g.kabina.kg, zmoniu: g.kabina.zm })), laiptines: { ...X.lp, ...br.laiptine }, evakuacijaMin: evakuacijosLaikas({ zmones: zm, laiptines: X.lp.skaicius, plotis: X.lp.plotis, aukstis: H }),
@@ -412,8 +414,10 @@ function dekLaiptine(E, v, A, h) {
   const g = atkarpa([v.lauk[0] - u[0] * 0.5, v.lauk[1] - u[1] * 0.5], [v.lauk[0] + u[0] * 0.5, v.lauk[1] + u[1] * 0.5], 0.1, 2.1, 0); E.dek({ rusis: 'durys', sluoksnis: 'vidus', modelis: 'durys-lauko', dydis: g.dydis, medz: 'stiklas-skaidrus', meta: { evakuacine: true } }, g.pos, g.kampas); void h;
 }
 
+const paramosAtm = new Map();
 /** Didžiausias tikras paramos plotas kiekvienai kolonų grupei: aukšto taškai priskiriami artimiausiai kolonai arba branduoliui. */
 function paramosPlotai(aukstai, stovai, br) {
+  const rk = JSON.stringify([aukstai.map((a) => a && [a.kont, a.nr, a.s]), stovai.map((s) => [s.x, s.y, s.pakopa, s.rusis, s.iki]), br.x0, br.x1, br.y0, br.y1]); if (paramosAtm.has(rk)) return paramosAtm.get(rk);
   const o = new Map(), gr = (s) => `${s.pakopa}${s.rusis}`;
   for (const a of aukstai) {
     if (!a) continue; const r = remai(a.kont), st = Math.max(0.7, Math.sqrt((r.w * r.g) / 2600)), ms = a.podiumas ? 1 : a.s, K = stovai.filter((s) => s.iki >= a.nr).map((s) => ({ x: s.x * ms, y: s.y * ms, g: gr(s), n: 0 }));
@@ -423,7 +427,7 @@ function paramosPlotai(aukstai, stovai, br) {
     }
     for (const k of K) { const g = a.nr < 1 ? `${k.g}|p` : k.g; o.set(g, Math.max(o.get(g) || 0, k.n * st * st)); }
   }
-  return o;
+  if (paramosAtm.size > 20) paramosAtm.clear(); paramosAtm.set(rk, o); return o;
 }
 /** Didelė liftų šachtų grupė dalijama perdangos sijomis (20 cm) į ≤ 26 m² angas – tarp šachtų reikia atramos kreipiančiosioms. */
 function sachtosAngos(k) {

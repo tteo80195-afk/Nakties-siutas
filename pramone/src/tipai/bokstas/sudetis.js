@@ -12,6 +12,15 @@ export function rinkejas(pre) {
       if (!e) { e = { id: `${pre}${++nr}`, ...el, pos: pos.map(r3), kampas, kartoti: [] }; m.set(k, e); }
       e.kartoti.push([r3(pos[0] - e.pos[0]), r3(pos[1] - e.pos[1]), r3(pos[2] - e.pos[2]), r3(kampas - e.kampas)]); return e;
     },
+    /** Vienodo aukšto baldų rinkinys: grupės sudaromos kartą, kituose aukštuose keičiasi tik z. sar – [{ el, c:[x,y], dz, kampas }]. */
+    dekRinkini(sar, z) {
+      const G = (sar.grupes ||= (() => { const g = new Map(); for (const q of sar) { const k = [q.el.rusis, q.el.modelis, q.el.medz, q.el.dydis.map((v) => Math.round(v * 1000)).join('x'), q.el.sluoksnis, q.el.meta?.vaizdui ? JSON.stringify(q.el.meta.vaizdui) : '', ''].join('|'); (g.get(k) || g.set(k, { k, el: q.el, T: [] }).get(k)).T.push(q); } return [...g.values()]; })());
+      for (const g of G) {
+        let e = m.get(g.k); if (!e) { const q = g.T[0]; e = { id: `${pre}${++nr}`, ...g.el, pos: [r3(q.c[0]), r3(q.c[1]), r3(z + q.dz)], kampas: q.kampas, kartoti: [] }; m.set(g.k, e); }
+        if (g.e !== e) { g.e = e; g.R = g.T.map((q) => [r3(q.c[0] - e.pos[0]), r3(q.c[1] - e.pos[1]), q.dz, r3(q.kampas - e.kampas)]); }
+        for (const q of g.R) e.kartoti.push([q[0], q[1], r3(z + q[2] - e.pos[2]), q[3]]);
+      }
+    },
     /** Kontūrinė plokštė, kartojama per aukštus. */
     plokste(el, z, gr) { const k = `P|${el.rusis}|${el.medz}|${el.storis}|${gr}`; let e = m.get(k); if (!e) { e = { id: `${pre}${++nr}`, ...el, pos: [0, 0, r3(z)], kampas: 0, kartoti: [] }; m.set(k, e); } e.kartoti.push([0, 0, r3(z - e.pos[2])]); return e; },
     /** Strypas `kelias`: vienodo krypties vektoriaus ir profilio strypai – vienas elementas. */
