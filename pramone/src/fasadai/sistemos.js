@@ -162,9 +162,9 @@ function zaliaSiena({ ilgis, h }, fas) {
     const nx = Math.max(1, Math.round(w / z)), ny = Math.max(1, Math.round(h / z));
     for (let a = 0; a < nx; a++) for (let b = 0; b < ny; b++) {
       const cx = x0 + (a + 0.5) * w / nx, cy = (b + 0.5) * h / ny; if (lang && Math.abs(cx - x) < lw / 2 + 0.1 && cy > pal - 0.12 && cy < pal + hl + 0.12) continue;
-      const r = atsit(a + i * 17 + 1, b + ilgis), r2 = atsit(b * 3 + 5, a + i * 7), bg = z * (1.15 + 0.5 * r);
+      const r = atsit(a + i * 17 + 1, b + ilgis), r2 = atsit(b * 3 + 5, a + i * 7), bg = z * (1.05 + 0.85 * r);
       const dem = Math.sin((x0 + cx) * 0.9 + b * 1.1) + Math.sin(cx * 0.37 - b * 0.7 + ilgis); // dėmės pagal augalų rūšį
-      out.push(d(cx + (r - 0.5) * 0.18, cy - bg / 2, 0.14 + 0.05 * r2, bg, bg, 0.34 + 0.26 * r2, rus[dem > 0.9 ? 2 : dem > 0 ? 0 : dem > -1 ? 1 : 3], { geomId: 'kupstas', kampas: 0 }));
+      out.push(d(cx + (r - 0.5) * 0.36, cy - bg / 2 + (r2 - 0.5) * 0.3, 0.14 + 0.05 * r2, bg, bg, 0.34 + 0.26 * r2, rus[dem > 0.9 ? 2 : dem > 0 ? 0 : dem > -1 ? 1 : 3], { geomId: 'kupstas' + Math.floor(r2 * 3.99) }));
     }
   }
   out.push(s(-0.1, 0, 0.24, h, -0.03, 0.12, 'aliuminis-tamsus'));
