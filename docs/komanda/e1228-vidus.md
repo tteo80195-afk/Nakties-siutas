@@ -1,4 +1,4 @@
-# e1228 VIDUS – būsena (2026-12-28, atnaujinta 10:43 UTC)
+# e1228 VIDUS – būsena (2026-12-28, atnaujinta 11:02 UTC)
 **Padaryta** (prieš → po)
 - Kolonos `d6854c06`+vėlesnis: ant baldų 14/136 → 0, durų angose 14/136 → 1; kolona virš kolonos 4 išsiskyrę → 0. `interjeras-kolonos` 6/6, golden 29/29.
 - Daiktai sienose `e6873271`: 35/311 → 0. Spintelės ant langų `9c5a4f7d`: 26 → 0. Rozetės angose `f371e9b4`: 219 → 0.
@@ -21,3 +21,5 @@
 - → KOKYBĖ: `kokybe-pilnumas` F1 garaže ieško tik `LUB-01` (eilutė `NAM-LGA-01-O`); F7 „siūlė 2 mm“ → dydį skaito mm.
 - Pamokos: S2/E2 MOKYKLA jau buvo pastačiusi, todėl dariau S3 (`Mokykla`, `darbas/pamokos`, `docs/komanda/pamokos.md`).
 - Iš RADINIAI B neimta: R7–R9, R16, R28, R29, R31, R41.
+- `tech-shelf` per stogą (KOKYBĖ): jau pataisė PAGRINDINIS `45a36f87`; 4 šablonai prieš suliejimą 2 krito, po – 0 (patikrinta ant `0c0875d4`). Nieko nekeičiau.
+- R46 (katalogo kortelės be paveikslo): taip pat ir `3c80` (`40021f15`, kadras), ne R17 pasekmė – netaisyta. Priežastis `ekranas.css:267` `canvas{display:block}` nepaiso `hidden`; taisymas viena eilutė `.ek-kc .ek-kpv canvas[hidden]{display:none}` (išbandyta naršyklėje, paveikslai atsiranda).
