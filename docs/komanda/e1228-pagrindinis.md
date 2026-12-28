@@ -12,7 +12,7 @@
 **A++ (tik šiltinimas, riba nekeista):** pakeistas 61 šablonas – grindų ar sienų EPS iki 30 cm, jei neužtenka – PIR. Kaina: mediana +674 €, daugiausia +4 087 € (+1,08 %, `g-2-0-5-1`).
 **Laiptai (5a, rado imtis iš 322 šablonų; klaida yra ir 3c80):** trys bendros priežastys pataisytos `9d1e32cd` – angos aptvaras stovėjo skersai sukrautų laiptų, rūsio anga buvo po pirma pakopa, ankštame hole neįlipama iš šono. `g-2-1-2-4`, `g-3-0-4-2`: nepasiekiami 3 / 8 kambariai → 0. Likę šablonai skaičiuojami.
 **→ KOKYBĖ (skubu, prieš vartus): `kokybe-pasiekiamumas.js` raktas `key(x, y, l)` be aukščio klysta sukrautuose laiptuose.** Rūsio laiptų viršus (0 a., −0,3 m) pažymi langelį, ir laiptai virš jo (0 a., +2,4 m) laikomi jau aplankytais. Įrodymas `g-15-1-2-5`: tikru `_collide` / `_floorAt` nueinama 0 → 3,10 m, 1 a., o testas sustoja ties 2,33 m. Siūlymas: prie rakto pridėti `Math.round(y / 1.2)`. Testo nekeičiu – sprendi tu.
-**→ KOKYBĖ: „trikampis be stogo“ neatkartota** – ta pati galva 14/14 (`kokybe-kritika31`) ir 3 / 3 atskirai; tikėtina, 400 ms laukimas esant apkrovai. Prašau pakartoti vieną.
+**→ KOKYBĖ: „trikampis be stogo“ – testo laukimas, ne stogas.** Pirmas tipas (gable) po 400 ms – 0 tinklelių, po 650 ms – 12, tada 14/14 (`1f534be9`); `N.RoofGeo.coverage` = 1 visais 30 tipo × kraigo × nuolydžio derinių. `be7113df` sąlyga galioja tik `hip`. Siūlymas: laukti, kol atsiras stogo tinkleliai (iki 6 s). `roofgeo.js` nekeičiu.
 **Likutis:** R6, R12, R13, R22, R30, R35, R43 – nespėta (smulkmenos, pirma ėjo A++ ir regresijos).
 **Neatkartota:** R19 (šablono terasa dvigubu spustelėjimu pažymima); klaidingas „išėjo už sklypo ribų“ (0 iš 432), „prilipusi kamera“.
 **Prašymai ir pakeitimai svetimuose failuose**
