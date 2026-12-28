@@ -85,6 +85,17 @@ Pradžios ekrane paspaudžiau „Pradėti“, pasirinkau „Šeimos namas“ ir 
 
 Kas gide gerai: visi 10 žingsnių pereiti be užstrigimo, skiltys atsidaro pačios, paryškinamas reikiamas mygtukas, „Parodyk už mane“ ir „Praleisti“ neleidžia įklimpti, o „Pataisyti visus (1)“ sąmatoje pats pridėjo duris (244 524 → 244 530 €) ir klaida dingo. Pati prilipdyta patalpa liko.
 
+## Papildomai: „Statyba“, ėjimas (kodas 3ffdd13e, apie 08:30–08:55 UTC)
+
+| Nr. | Kas ir kur | Kaip atkartoti | Kiek trukdo | Sesija | Kadras |
+|---|---|---|---|---|---|
+| R42 | „Statyba“: dar neprasidėjus darbams (8 diena, išleista 0 €) tuščiame sklype jau stovi visi langai ir durys (ir antro aukšto, ore), laiptukai ir vazonai. 40 dieną, dar be pamatų, tebestovi. Atrodo sugedę. Pakartota su dviem namais (Šeimos namas ir „Greitas namas“) | Statyba → ▶ Statyti | erzina (rimta: pirmas, ką matai) | P | [46](kadrai/e1228-naujokas/46-statyba-langai-ore.jpg), [47](kadrai/e1228-naujokas/47-statyba-40-diena.jpg) |
+| R43 | Statybos pabaigoje „išleista 246 335 €“, o viršuje kaina 244 558 € (kitame name 246 177 ir 244 530). Priežastis tikriausiai žurnale apačioje (meistro klaida +204 €, ❄), bet prie sumos nepaaiškinta | Statyti → ×20 → pabaiga | smulkmena | P, K | [48](kadrai/e1228-naujokas/48-statyba-pabaiga.jpg) |
+| R44 | Du taškai: „darbai prasidės 2027 m. sausio 11 d..“ | Statyti, pirmas pranešimas | smulkmena | P | [46](kadrai/e1228-naujokas/46-statyba-langai-ore.jpg) |
+| R45 | „Greitas namas“ L formos pavadinamas „Mano namas – l formos“: mažoji „l“ skaitosi kaip „I“ | Greitas namas → L formos → Sukurti | smulkmena | P | – |
+
+Kas gerai: „Greitas namas“ visiškai suprantamas, namas atsiranda su kambariais (prašiau 120 m², gavau 115,2 m²); statybos žurnalas su vėlavimais įdomus ir aiškus; „Pirmu asmeniu“ įsijungia vienu paspaudimu. Judėjimo klavišais nebandžiau (koordinatorius nukreipė į 2 dalį).
+
 ## Užduotys žingsnis po žingsnio
 
 ### a) Šeimos namas iš šablono, pakeisti virtuvę ir stogą
@@ -146,4 +157,4 @@ Pradžios ekranas, šablonų filtrai, stogo piktogramos, kambario piešimas velk
 
 ## Nebandyta
 
-„Greitas namas“, „Perpiešti plano nuotrauką“, „Namas pagal norus“ variantų kūrimas, ėjimas „Trečiu / Pirmu asmeniu“, skirtukas „Statyba“, Excel / CSV / HTML / GLB / OBJ atsisiuntimai, PDF variantai „Pristatymas klientui“ ir „Statybos leidimo paketas“, „Statybininkams“ versija, telefono ekranas, tikra vaizdo plokštė.
+„Greitas namas“, „Perpiešti plano nuotrauką“, „Namas pagal norus“ variantų kūrimas, ėjimas „Trečiu asmeniu“ ir judėjimas klavišais, „Statybų video“, Excel / CSV / HTML / GLB / OBJ atsisiuntimai, PDF variantai „Pristatymas klientui“ ir „Statybos leidimo paketas“, „Statybininkams“ versija, telefono ekranas, tikra vaizdo plokštė.
