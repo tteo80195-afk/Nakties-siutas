@@ -10,12 +10,15 @@ const PAGALBINES = /laiptin|liftas|sacht|šacht|technin|koridor|holas|vestibiul|
 export function plotai(m) {
   let bendras = 0, turis = 0, naudingas = 0, nuomojamas = 0, uzstatymas = 0, antzeminis = 0, pozeminis = 0;
   const pagalPaskirti = {};
+  // atviras kiemas – didelė anga jau pirmame aukšte (atriumas pirmame aukšte turi grindis); keli bokštai to paties lygio sudedami
+  const pirmas = Math.min(...m.aukstai.filter((a) => a.nr >= 0).map((a) => a.nr)), lygiai = {}, didelis = (h) => plotas(h) > 30, kiemas = m.aukstai.some((a) => a.nr === pirmas && (a.skyles || []).some(didelis));
   for (const a of m.aukstai) {
-    const p = plotasSuSkylemis(a.kontura, a.skyles);
+    const p = plotasSuSkylemis(a.kontura, a.skyles), S = plotas(a.kontura) - (kiemas && a.nr >= 0 ? (a.skyles || []).filter(didelis).reduce((q, h) => q + plotas(h), 0) : 0);
     if (!a.stogas) bendras += p;
-    turis += plotas(a.kontura) * a.h;
-    if (a.nr < 0) pozeminis += p; else { if (!a.stogas) antzeminis += p; uzstatymas = Math.max(uzstatymas, plotas(a.kontura)); }
+    turis += S * a.h;
+    if (a.nr < 0) pozeminis += p; else { if (!a.stogas) antzeminis += p; lygiai[a.nr] = (lygiai[a.nr] || 0) + S; }
   }
+  uzstatymas = Math.max(0, ...Object.values(lygiai));
   for (const z of m.zonos) {
     const p = plotas(z.kontura);
     pagalPaskirti[z.paskirtis] = (pagalPaskirti[z.paskirtis] || 0) + p;

@@ -29,10 +29,10 @@ export default (B) => {
 
   /** Dangaus kupolas: visada už visko, nepriklauso nuo kameros far. */
   function dangus(laikas) {
-    const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, uniforms: { v: { value: laikas === 'vakaras' ? 1 : 0 }, s: { value: new T.Vector3(-0.45, 0.62, 0.64).normalize() } },
+    const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, uniforms: { mg: { value: new T.Color(0.235, 0.147, 0.13) }, v: { value: laikas === 'vakaras' ? 1 : 0 }, s: { value: new T.Vector3(-0.45, 0.62, 0.64).normalize() } },
       vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
-      fragmentShader: 'uniform float v; uniform vec3 s; varying vec3 d;\n' + BENDRAS + 'void main(){ vec3 n=normalize(d); vec3 c=dangus(n,v,false); c=mix(c,mix(vec3(.843,.901,.901),vec3(.235,.147,.130),v),n.y<0.?1.:exp(-n.y*mix(24.,20.,v))); float k=max(dot(n,s),0.); c+=(1.-v)*(vec3(1.,.93,.8)*(pow(k,700.)*6.+pow(k,24.)*.16)); vec2 z=floor(n.xz/(n.y+.3)*260.); c+=v*step(.9985,hB(z))*smoothstep(.2,.7,n.y)*.5; gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
-    const o = new T.Mesh(imk('sf', () => new T.SphereGeometry(10, 48, 24)), m); o.renderOrder = -9; o.frustumCulled = false; o.name = 'dangus'; o.raycast = () => {}; return o;
+      fragmentShader: 'uniform float v; uniform vec3 s; uniform vec3 mg; varying vec3 d;\n' + BENDRAS + 'void main(){ vec3 n=normalize(d); vec3 c=dangus(n,v,false); c=mix(c,mg,n.y<0.?1.:exp(-n.y*mix(24.,42.,v))); float k=max(dot(n,s),0.); c+=(1.-v)*(vec3(1.,.93,.8)*(pow(k,700.)*6.+pow(k,24.)*.16)); vec2 z=floor(n.xz/(n.y+.3)*260.); c+=v*step(.9985,hB(z))*smoothstep(.2,.7,n.y)*.5; gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+    const o = new T.Mesh(imk('sf', () => new T.SphereGeometry(10, 48, 24)), m); o.renderOrder = -9; o.frustumCulled = false; o.name = 'dangus'; o.raycast = () => {}; o.onBeforeRender = (_, sc) => { if (sc.fog) m.uniforms.mg.value.copy(sc.fog.color); }; return o; // horizontas – scenos miglos spalvos, kad žemė ir dangus susilietų
   }
 
   function sukurk(rusis, sklypas, { kontura, pastatai, laikas } = {}, M) {
@@ -54,10 +54,12 @@ export default (B) => {
     const vr = D.kvartalai.reduce((r, k) => [Math.min(r[0], k.r[0]), Math.min(r[1], k.r[1]), Math.max(r[2], k.r[2]), Math.max(r[3], k.r[3])], Q), wA = D.gatve;
     plokste('asfaltas', vr[0] - wA, vr[1] - wA, vr[2] + wA, vr[3] + wA, -0.7, 0.5); { const cx = (Q[0] + Q[2]) / 2, cy = (Q[1] + Q[3]) / 2; plokste('zole', cx - 4500, cy - 4500, cx + 4500, cy + 4500, -1.2, 0.7); }
     const kv = (r, medz, bortas = 0.25) => { plokste('bortas', r[0], r[1], r[2], r[3], -0.5, 0.41); plokste(medz, r[0] + bortas, r[1] + bortas, r[2] - bortas, r[3] - bortas, -0.4, 0.34); };
-    kv(Q, 'trinkeles'); for (const k of D.kvartalai) kv(k.r, k.medz);
-    plokste(D.danga, S[0], S[1], S[2], S[3], -0.4, 0.32);
+    plokste('bortas', ...Q, -0.5, 0.41); for (const r of [[Q[0] + 0.25, Q[1] + 0.25, Q[2] - 0.25, S[1]], [Q[0] + 0.25, S[3], Q[2] - 0.25, Q[3] - 0.25], [Q[0] + 0.25, S[1], S[0], S[3]], [S[2], S[1], Q[2] - 0.25, S[3]]]) plokste('trinkeles', ...r, -0.4, 0.34); // šaligatvis – tik aplink sklypą, kad neuždengtų jo dangos
+    for (const k of D.kvartalai) kv(k.r, k.medz);
+    plokste(D.danga, S[0], S[1], S[2], S[3], -0.4, 0.335);
     if (kontura?.length > 2) { const ap = praplesk(kontura, 4.5), sh = new T.Shape(ap.map((p) => new T.Vector2(p[0], -p[1]))); for (const k of angos) if (k.every((q) => viduj(q, ap))) sh.holes.push(new T.Path(k.map((q) => new T.Vector2(q[0], -q[1])))); const m = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.36, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, -0.4, 0), M('plokstes-lauko')); m.receiveShadow = true; m.name = 'nuogrinda'; g.add(m);
       if (D.danga === 'zole') { const r = rezis(kontura), cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2; deze('plokstes-lauko', cx, (cy + S[3]) / 2, -0.4, 6, S[3] - cy, 0.345, 0, null, false); deze('plokstes-lauko', (cx + S[2]) / 2, cy, -0.4, S[2] - cx, 4, 0.345, 0, null, false); } }
+    for (const v of D.vejos) { const x = (v[0] + v[2]) / 2, y = (v[1] + v[3]) / 2, w = v[2] - v[0], h = v[3] - v[1]; deze('bortas', x, y, -0.4, w + 0.3, h + 0.3, 0.36, 0, null, false); deze('zole', x, y, -0.4, w, h, 0.41, 0, null, false); }
     for (const t of D.takai) deze('plokstes-lauko', (t[0][0] + t[1][0]) / 2, (t[0][1] + t[2][1]) / 2, -0.4, t[1][0] - t[0][0] - 0.5, t[2][1] - t[0][1], 0.37, 0, null, false);
     // ženklinimas aplink sklypo kvartalą: ašis ir perėjos
     const br = (x, y, dx, dy) => deze('zenklinimas', x, y, -0.2, dx, dy, 0.008, 0, null, false);
@@ -86,7 +88,7 @@ export default (B) => {
   B.registruokAplinka('dangus', { pav: 'Tik dangus', sukurk: (sk, info = {}) => { const g = new T.Group(); g.add(dangus(info.laikas)); return g; } });
   // bendri modeliai kitoms sritims
   const mod = (id, f, medz) => B.registruokModeli(id, (el, M) => { const o = new T.Group(); for (const [geom, md, s] of f(el)) { const m = new T.Mesh(geom, M(md || medz)); m.scale.setScalar(s); m.castShadow = true; o.add(m); } return o; });
-  mod('zmogus', (el) => [[zmogus((el.meta?.vaizdui?.nr || 0) % 12), 'figuros', (el.dydis?.[2] || 1.75) / 1.75]]);
+  mod('zmogus', (el) => [[zmogus((el.meta?.vaizdui?.nr ?? [...String(el.id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7)) % 12), 'figuros', (el.dydis?.[2] || 1.75) / 1.75]]);
   mod('zmogus-sedi', (el) => [[imk('zs' + (el.meta?.vaizdui?.nr || 0) % 4, () => zmogausGeometrija(T, 20 + (el.meta?.vaizdui?.nr || 0) % 4, 'sedi')), 'figuros', 1]]);
   for (const r of MEDZIAI) mod('medis-' + r, (el) => { const nr = (el.meta?.vaizdui?.nr || 0) % 3, m = medis(r, nr + 1), h = el.dydis?.[2] || 7; return [[m.laja, el.medz?.startsWith('lapija') ? el.medz : 'lapija', h], ...(m.kamienas ? [[m.kamienas, 'zieve', h]] : [])]; });
   for (const r of AUTO) mod('gatves-' + r, () => [[autom(r), 'figuros', 1]]);

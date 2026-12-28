@@ -34,12 +34,12 @@ export function parametruSkydelis(kur, { tipas, keisk }) {
       laukai.push({ a, rasyk: (v, q) => { s.selectedIndex = Math.max(0, a.pasirinkimai.findIndex((x) => reiksme(x) === v)); pastaba(q); } });
       return h('div', { class: 'lk' }, h('div', { class: 'e' }, h('label', { for: id }, a.pav)), s, past);
     }
-    let virs = null; // įvesta už ribų – paaiškinama prie laukelio
+    let dabar = null, virs = null; // dabar – tikroji pastato reikšmė (pakeitimas gali nepavykti), virs – įvesta už ribų – paaiškinama prie laukelio
     const rib = (v) => Math.min(a.max ?? Infinity, Math.max(a.min ?? -Infinity, v)), ap = (v) => +(+v).toFixed(Math.max(d, 0));
-    const n = h('input', { type: 'number', id, min: a.min, max: a.max, step: a.zingsnis || 1, inputmode: d ? 'decimal' : 'numeric', onchange: () => { const v = parseFloat(n.value); if (!Number.isFinite(v)) { n.value = n.defaultValue; return; } const t = rib(v); virs = t === v ? null : { buvo: v, tapo: t, kodel: `Leidžiama ${rodyk(a.min, a, d)}–${rodyk(a.max, a, d)}${a.vienetas ? ` ${a.vienetas}` : ''}.` }; keisk({ [a.id]: t }); n.value = ap(t); pastaba(virs ? [virs] : []); }, onkeydown: (e) => e.key === 'Enter' && n.blur() });
+    const n = h('input', { type: 'number', id, min: a.min, max: a.max, step: a.zingsnis || 1, inputmode: d ? 'decimal' : 'numeric', onchange: () => { const v = parseFloat(n.value); if (!Number.isFinite(v)) { n.value = n.defaultValue; return; } const t = rib(v); virs = t === v ? null : { buvo: v, tapo: t, kodel: `Leidžiama ${rodyk(a.min, a, d)}–${rodyk(a.max, a, d)}${a.vienetas ? ` ${a.vienetas}` : ''}.` }; dabar = t; keisk({ [a.id]: t }); if (dabar !== t) virs = null; n.value = ap(dabar); pastaba(virs ? [virs] : []); }, onkeydown: (e) => e.key === 'Enter' && n.blur() });
     const r = a.min != null && a.max != null ? h('input', { type: 'range', min: a.min, max: a.max, step: a.zingsnis || 1, 'aria-label': a.pav, oninput: () => { const v = ap(r.value); virs = null; n.value = v; p(v); keisk({ [a.id]: v }, { tempia: true }); }, onchange: () => keisk({ [a.id]: ap(r.value) }) }) : null;
     const p = (v) => r && r.style.setProperty('--p', `${((v - a.min) / (a.max - a.min || 1)) * 100}%`);
-    laukai.push({ a, rasyk: (v, q) => { if (document.activeElement !== n) n.value = n.defaultValue = ap(v); if (r) { if (document.activeElement !== r || !q.length) r.value = v; p(v); } if (virs && virs.tapo !== v) virs = null; pastaba(q.length ? q : virs ? [virs] : []); } });
+    laukai.push({ a, rasyk: (v, q) => { dabar = v; if (document.activeElement !== n) n.value = n.defaultValue = ap(v); if (r) { if (document.activeElement !== r || !q.length) r.value = v; p(v); } if (virs && virs.tapo !== v) virs = null; pastaba(q.length ? q : virs ? [virs] : []); } });
     return h('div', { class: 'lk' }, h('div', { class: 'e' }, h('label', { for: id }, a.pav), h('span', { class: 'sv' }, n, a.vienetas ? h('span', {}, a.vienetas) : null)), r, past);
   }
   return { atnaujink: (p, stat, pat = []) => kurk(p, stat, pat), dabar };

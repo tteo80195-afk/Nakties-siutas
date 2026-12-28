@@ -1,5 +1,5 @@
 // Kurią patalpą rodyti „Viduje“ ir kur atsistoti. Grynos funkcijos (be 3D), kad veiktų ir Node testuose.
-import { plotas, centras, viduje, atstumasIkiKrasto } from './geom.js';
+import { plotas, centras, dezute, viduje, atstumasIkiKrasto } from './geom.js';
 import { aukstoRaktas, kopijosAukste } from './modelis.js';
 
 const TARNYB = /techn|wc|tualet|san\.? ?mazg|laiptin|lift|sand[eė]liuk|[sš]acht|korid|prie[sš]kamb|tamb|elektr|serverin|vandentiek|v[eė]din|branduol|evakuac/i;
@@ -40,4 +40,11 @@ export function geriausiosDurys(m, a, k) {
     const verte = laisva * 3 + Math.min(L, 30); if (verte > b + 1e-6) { b = verte; ger = q; }
   }
   return ger;
+}
+/** Kur pradėti pjūvį (0–1 pagal ašį): per vidurį, o jei ten tarpas tarp bokštų – per didžiausio bokšto centrą. */
+export function pjuvioVieta(m, asis) {
+  const i = asis === 'x' ? 0 : 1, virs = m.aukstai.filter((a) => a.nr >= 0 && !a.stogas), K = (virs.length ? virs : m.aukstai).map((a) => a.kontura), D = m.aukstai.map((a) => dezute(a.kontura));
+  const n = Math.min(...D.map((d) => (i ? d.y0 : d.x0))), x = Math.max(...D.map((d) => (i ? d.y1 : d.x1))), v = (n + x) / 2, kerta = (k) => { const q = dezute(k); return i ? q.y0 + 1 < v && q.y1 - 1 > v : q.x0 + 1 < v && q.x1 - 1 > v; };
+  if (!(x > n) || K.filter(kerta).length >= K.length / 2) return 0.5; const d = dezute(K.slice().sort((a, b) => plotas(b) - plotas(a))[0]);
+  return Math.min(0.95, Math.max(0.05, ((i ? d.cy : d.cx) - n) / (x - n)));
 }

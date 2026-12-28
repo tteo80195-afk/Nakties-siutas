@@ -32,8 +32,9 @@ const ap = (v) => Math.round(v * 20) / 20;
 // Išdėlioja medį stačiakampyje; grąžina Map patalpa → [x0,y0,x1,y1]
 export function isdestyk(m, x0, y0, x1, y1, isv = new Map()) {
   if (m.r) { isv.set(m.r, [x0, y0, x1, y1]); return isv; }
+  // K po apvalinimo gali būti keliais cm mažesnis už mažiausią – tada skaičiuojama su mažiausiu (kitaip MAX ir 500 km siena)
   const X = !!m.x, V = m.x || m.y, L = X ? x1 - x0 : y1 - y0, K = X ? y1 - y0 : x1 - x0;
-  const d = V.map((q) => (X ? plotis(q, K) : gylis(q, K))), liko = L - d.reduce((a, b) => a + b, 0);
+  const d = V.map((q) => (X ? plotis(q, Math.max(K, minD(q))) : gylis(q, Math.max(K, minW(q))))), liko = L - d.reduce((a, b) => a + b, 0);
   const sv = V.map((q) => (stand(q, X ? 'x' : 'y') ? 0 : svoris(q))), S = sv.reduce((a, b) => a + b, 0);
   let t = X ? x0 : y0;
   V.forEach((q, i) => {
