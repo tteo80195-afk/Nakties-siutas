@@ -128,7 +128,12 @@
         if (it.level !== li || !N.ITEMS[it.cat] || N.ITEMS[it.cat].stairs !== 'straight') continue;
         const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a);
         const P = (lx, ly) => [it.x + lx * ux - ly * uy, it.y + lx * uy + ly * ux];
-        for (const sx of [-1, 1]) segs.push({ a: P((sx * dd.w) / 2, -dd.d / 2 + 30), b: P((sx * dd.w) / 2, dd.d / 2 - 30), r: 2, stairSide: true });
+        // e1228: ankštame hole (nuo pirmos pakopos iki sienos < 75 cm) ant pirmų dviejų pakopų užlipama iš šono – kliūtis prasideda nuo trečios
+        const sw = N.stairWorldPath ? N.stairWorldPath(it) : null, s0 = sw && sw[0], sLo = s0 ? Math.sign((s0[0] - it.x) * -uy + (s0[1] - it.y) * ux) : 0;
+        const c75 = [35, 55, 75].map((k) => P(0, sLo * (dd.d / 2 + k)));
+        const tight = !!sLo && g.walls.some((w) => w.kind !== 'fence' && c75.some((q) => G.proj(w.a, w.b, q).d < (w.t || 12) / 2 + 5));
+        const eN = tight && sLo < 0 ? 70 : 30, eP = tight && sLo > 0 ? 70 : 30;
+        for (const sx of [-1, 1]) segs.push({ a: P((sx * dd.w) / 2, -dd.d / 2 + eN), b: P((sx * dd.w) / 2, dd.d / 2 - eP), r: 2, stairSide: true });
       }
       // Kokybė: į laiptų angą viršutiniame aukšte iš šono neįkrentama – angos kraštinės (išskyrus tą, prie kurios laiptai baigiasi) yra sienos
       for (const it of p.items) {

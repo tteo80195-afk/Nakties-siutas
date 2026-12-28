@@ -2790,9 +2790,12 @@ vec3 NamasAgX( vec3 color ) {
       for (const it of stairsItems(p, li - 1)) {
         const drop = ap3StairDrop(p, it, li), foot = (N.stairHoleOutline && N.stairHoleOutline(it)) || itemFoot(it), st = ap3RailStyle(p, it), path = N.stairWorldPath ? N.stairWorldPath(it) : null, end = path && path.length ? path[path.length - 1] : null;
         const inR = (q) => rooms.some((r) => G.inPoly(q, r.pts));
+        // e1228: kur virš angos eina šio aukšto laiptai (sukrauti ar paslinkti), aptvaro nėra (nei ties jų pirma pakopa, +6 cm) – jis stovėjo skersai pakopų ir užtvėrė lipimą (g-2-1-2-4, g-3-0-4-2)
+        const over = (stairsItems(p, li) || []).filter((o) => o !== it).map((o) => { const dm = N.itemDims(o); return G.itemPts(o, Math.max(10, dm.w - 8), dm.d + 12); });
+        const nearW = (q, tol) => nearWall(q, tol) || over.some((P) => G.inPoly(q, P));
         if (!inR(G.centroid(foot)) && !foot.some((a, i) => { const b = foot[(i + 1) % foot.length], L = G.dist(a, b) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; return inR([m[0] + n[0] * 30, m[1] + n[1] * 30]) || inR([m[0] - n[0] * 30, m[1] - n[1] * 30]); })) continue; // anga aukšte – centre arba šalia yra kambarys
         const skip = -1; // išėjimo pusė atpažįstama pagal kritimą (drop ≤ 0,3 m prie viršutinės pakopos) – U laiptų pradžios pusė išlieka aptverta
-        n += ap3HoleEdges(g, st, foot, skip, drop, nearWall, y0);
+        n += ap3HoleEdges(g, st, foot, skip, drop, nearW, y0);
         { const lb = N.getLevel(p, li - 1); if (lb) n += ap3HoleLiner(g, foot, M(zOf(p, li) - (lb.slab || 30)), M(zOf(p, li))); }
         out.holes++;
       }
@@ -12500,7 +12503,12 @@ function isoMetal(color, o) {
         if (it.level !== li || !N.ITEMS[it.cat] || N.ITEMS[it.cat].stairs !== 'straight') continue;
         const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a);
         const P = (lx, ly) => [it.x + lx * ux - ly * uy, it.y + lx * uy + ly * ux];
-        for (const sx of [-1, 1]) segs.push({ a: P((sx * dd.w) / 2, -dd.d / 2 + 30), b: P((sx * dd.w) / 2, dd.d / 2 - 30), r: 2, stairSide: true });
+        // e1228: ankštame hole (nuo pirmos pakopos iki sienos < 75 cm) ant pirmų dviejų pakopų užlipama iš šono – kliūtis prasideda nuo trečios
+        const sw = N.stairWorldPath ? N.stairWorldPath(it) : null, s0 = sw && sw[0], sLo = s0 ? Math.sign((s0[0] - it.x) * -uy + (s0[1] - it.y) * ux) : 0;
+        const c75 = [35, 55, 75].map((k) => P(0, sLo * (dd.d / 2 + k)));
+        const tight = !!sLo && g.walls.some((w) => w.kind !== 'fence' && c75.some((q) => G.proj(w.a, w.b, q).d < (w.t || 12) / 2 + 5));
+        const eN = tight && sLo < 0 ? 70 : 30, eP = tight && sLo > 0 ? 70 : 30;
+        for (const sx of [-1, 1]) segs.push({ a: P((sx * dd.w) / 2, -dd.d / 2 + eN), b: P((sx * dd.w) / 2, dd.d / 2 - eP), r: 2, stairSide: true });
       }
       // Kokybė: į laiptų angą viršutiniame aukšte iš šono neįkrentama – angos kraštinės (išskyrus tą, prie kurios laiptai baigiasi) yra sienos
       for (const it of p.items) {
