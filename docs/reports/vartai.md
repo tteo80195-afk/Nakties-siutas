@@ -1,11 +1,9 @@
 # Vartai (KOKYBĖ) – greitas BAIGTA
 
-naktis-cedreo **9e3ba13e** (bazė šakoje 9e3ba13) · 2026-12-28 07:57 UTC · 32 min · imtis: greita
+naktis-cedreo **3ffdd13e** (bazė šakoje 3ffdd13) · 2026-12-28 08:24 UTC · 26 min · imtis: greita
 
-Pakartota viena (kritimas lygiagrečiai): kokybe-garazas, kritika-apdaila-kambario, kokybe-kritika31, kokybe-golden.
 
-**PARAUDO (buvo žalia) – → P: NESKELBTI:**
-- 28 garažo grindys ir vartai žemės lygyje: garažo grindys žemės lygyje (±5 cm): blogai 3 / 12 · garažo vartai iki žemės (±5 cm): blogai 3 / 12
+Naujai paraudusių eilučių nėra.
 
 | BAIGTA | Kriterijus | Būsena | Kas krenta |
 |---|---|---|---|
@@ -21,7 +19,7 @@ Pakartota viena (kritimas lygiagrečiai): kokybe-garazas, kritika-apdaila-kambar
 | 7a | Greitas namas | ✅ |  |
 | 8 | siena už sklypo | ✅ |  |
 | 9 | laiptai | ❌ | (4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn |
-| 10 | z-fighting | ❌ | (g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (79365 trikampių) |
+| 10 | z-fighting | ❌ | (g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (79395 trikampių) |
 | 10a | kolonos ant baldų / durų | ❌ | (1) kolonos nestovi ant baldų / per stalą: 14 iš 136 · (2) kolonos ne durų angoje: 14 iš 136 |
 | 10b | kolonos laiptuose | ✅ |  |
 | 12 | telefonas | ✅ |  |
@@ -37,7 +35,7 @@ Pakartota viena (kritimas lygiagrečiai): kokybe-garazas, kritika-apdaila-kambar
 | 24 | šablonai rodomi visi, derinių ≥ 5 | ❌ | (1) rodoma 311 iš 323, paslėpta 12 · (2) derinių su < 5 šablonų: 19 iš 36 |
 | 25 | architektūra: yra / kuriama / 3D / kaina | ✅ |  |
 | 26 | variantai: visos kategorijos ≥ 10 skirtingų | ✅ |  |
-| 28 | garažo grindys ir vartai žemės lygyje | ❌ | garažo grindys žemės lygyje (±5 cm): blogai 3 / 12 · garažo vartai iki žemės (±5 cm): blogai 3 / 12 |
+| 28 | garažo grindys ir vartai žemės lygyje | ✅ |  |
 | A | Aruodas: fasado plotas ≤ perimetras × aukštis | ✅ |  |
 | B | Aruodas: priestato stogas ≤ kraigas | ✅ |  |
 | D | Aruodas: vonios plotas nedeformuoja kaimyno | ✅ |  |
@@ -56,10 +54,10 @@ Pakartota viena (kritimas lygiagrečiai): kokybe-garazas, kritika-apdaila-kambar
 | KP | kritikas 2: kiekviena siena – savo kambario apdaila (pastogė) | ✅ |  |
 | KD | kritikas 2: lietvamzdžiai neina per angas | ❌ | lietvamzdžiai neina per angas (282 namų) |
 | KVP | kritikas: virtuvė pilna (kaitlentė, kriauklė, rozetės ne ant angų) | ❌ | rozetės ir jungikliai ne lango / durų angoje (14721) |
-| KAP | kritikas: Aruodo kopija apstatoma (kiekvienas kambarys veikia) | ❌ | 02-L-istriza: visi 10 kambariai naudojami · 04-antra-sviesa: visi 15 kambariai naudojami · 07-sublokuotas: visi 11 kambariai naudojami · 11-T-erkeris-balkonas: visi 12 kambariai naudojami · 13-bokstelis-apvali: visi 11 kambariai naudojami · 15-barnhouse-antresole: visi 6 kambariai naudojami · 16-mie |
+| KAP | kritikas: Aruodo kopija apstatoma (kiekvienas kambarys veikia) | ❌ | 04-antra-sviesa: visi 15 kambariai naudojami · 07-sublokuotas: visi 11 kambariai naudojami · 11-T-erkeris-balkonas: visi 12 kambariai naudojami · 13-bokstelis-apvali: visi 11 kambariai naudojami · 15-barnhouse-antresole: visi 6 kambariai naudojami · 16-miesto-3a: visi 12 kambariai naudojami · 18-A-f |
 | SV | statybininkas: Paprasta ↔ Statybininkams | ✅ |  |
-| S1-7 | statybininko bruožai 1–7 | ❌ | S1 konstrukcijų sluoksniai ir U vertės, 3D pjūvis: iš dalies · S6 STR normos su formulėmis: iš dalies · S7 dokumentai su konstrukcijų ir inžinerijos lapais: iš dalies |
+| S1-7 | statybininko bruožai 1–7 | ❌ | S7 dokumentai su konstrukcijų ir inžinerijos lapais: iš dalies |
 | k31 | kritika 31: 0 m², ant kito, aukšto trynimas, trikampis | ✅ |  |
 | g | auksiniai vaizdai | ❌ | dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje); po pataisos: --write ir išimti iš KNOWN_BAD · klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining6“ pėdsake (V4); po pataisos: --writ |
 
-Testai: pasiekiamumas OK (67 s), sablonai KRENTA (79 s), kliutys OK (50 s), vaikscioti KRENTA (212 s), fuzz KRENTA (227 s), ribos OK (135 s), kolonos KRENTA (245 s), kritika31 (pakartota) OK (44 s), telefonas OK (60 s), sprintas KRENTA (410 s), variantai OK (158 s), sablonu-galerija KRENTA (5 s), katalogas-dialogas OK (91 s), namas-matomas OK (104 s), statybininkas KRENTA (44 s), garazas (pakartota) KRENTA (67 s), architektura OK (111 s), aruodas OK (88 s), pilnumas KRENTA (134 s), baseinas-epoksidas OK (176 s), kritika-k1 KRENTA (70 s), kritika-plikas-muras OK (63 s), kritika-langai OK (66 s), kritika-k2 OK (189 s), kritika-lietvamzdziai KRENTA (7 s), orai-eiga OK (365 s), kritika-apdaila-kambario (pakartota) OK (43 s), kritika-kopija-apstatyta KRENTA (65 s), kritika-virtuve-pilna KRENTA (184 s), golden (pakartota) KRENTA (269 s).
+Testai: pasiekiamumas OK (79 s), sablonai KRENTA (97 s), kliutys OK (57 s), vaikscioti KRENTA (227 s), fuzz KRENTA (247 s), ribos OK (180 s), kolonos KRENTA (284 s), kritika31 OK (71 s), telefonas OK (66 s), sprintas KRENTA (515 s), variantai OK (180 s), sablonu-galerija KRENTA (7 s), statybininkas KRENTA (41 s), namas-matomas OK (112 s), katalogas-dialogas OK (103 s), garazas OK (74 s), architektura OK (107 s), aruodas OK (87 s), baseinas-epoksidas OK (181 s), pilnumas KRENTA (166 s), kritika-k1 KRENTA (68 s), kritika-plikas-muras OK (64 s), orai-eiga OK (362 s), kritika-langai OK (70 s), kritika-lietvamzdziai KRENTA (9 s), kritika-k2 OK (200 s), kritika-apdaila-kambario OK (58 s), kritika-kopija-apstatyta KRENTA (69 s), kritika-virtuve-pilna KRENTA (185 s), golden KRENTA (279 s).
