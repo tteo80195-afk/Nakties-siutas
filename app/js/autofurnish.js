@@ -1908,6 +1908,84 @@
     }
     return best;
   };
+  /* ---------- 10a: baldai nuo kolonų ---------- */
+  /* Kai kolonos po sija pastumti nebėra kur (N.Span.settleColumns), pasitraukia baldas: išilgai savo sienos, o jei nepavyksta –
+     prie kitos tos pačios patalpos sienos. Priimama tik vieta, kurioje baldų patikra to daikto pastabų nepadaugina. */
+  const CC_SOFT = /^(rug|ceilingLight|pendant|mirror|towel|wallLight|picture|curtain)$/;
+  const CC_SPARE = /^(plant|tech-shelf|garage-shelf|shelf|pouf|side-table|toy-box)/;
+  N.clearColumns = (p) => {
+    const cols = (p.supports || []).filter((c) => c.kind === 'column' && c.x != null);
+    if (!cols.length) return 0;
+    let n = 0;
+    const colPoly = (c) => [[c.x - 15.5, c.y - 15.5], [c.x + 15.5, c.y - 15.5], [c.x + 15.5, c.y + 15.5], [c.x - 15.5, c.y + 15.5]];
+    const solid = (it) => { const c = N.ITEMS[it.cat]; if (!c || c.ceiling || c.outdoor || c.stairs || CC_SOFT.test(c.model || '') || c.sym === 'rug') return false; const dm = N.itemDims(it); return !!dm && dm.h >= 40; };
+    const pts = (it) => { const dm = N.itemDims(it); return G.itemPts(it, dm.w, dm.d); };
+    for (const it of p.items.filter(solid)) {
+      const mine = cols.filter((c) => c.level === it.level);
+      if (!mine.some((c) => overlap(pts(it), colPoly(c), 0.01))) continue;
+      const r = p.rooms.find((q) => q.level === it.level && q.pts.length >= 3 && G.inPoly([it.x, it.y], q.pts));
+      if (!r) continue;
+      const issues = () => N.FurnCheck.run(p, it.level);
+      const before = issues(), own0 = before.filter((x) => x.id === it.id && !/kolonos/.test(x.msg)).length, all0 = before.filter((x) => !/kolonos/.test(x.msg)).length;
+      const others = p.items.filter((o) => o !== it && o.level === it.level && solid(o)).map(pts);
+      const doors = N.levelGeom(p, it.level).openings.filter((a) => a.o.kind === 'door' && a.wall);
+      const nearDoor = (P) => doors.some((a) => { const L = G.dist(a.wall.a, a.wall.b), c = [a.wall.a[0] + ((a.wall.b[0] - a.wall.a[0]) * a.along) / L, a.wall.a[1] + ((a.wall.b[1] - a.wall.a[1]) * a.along) / L], h = (a.o.w || 90) / 2; return overlap(P, [[c[0] - h, c[1] - h], [c[0] + h, c[1] - h], [c[0] + h, c[1] + h], [c[0] - h, c[1] + h]], 1); });
+      const start = { x: it.x, y: it.y, rot: it.rot || 0 };
+      // prie daikto pritvirtinti plokšti sieniniai (veidrodis virš praustuvo) juda kartu
+      const ride = p.items.filter((o) => o !== it && o.level === it.level && /mirror/.test((N.ITEMS[o.cat] || {}).model || '') && Math.hypot(o.x - it.x, o.y - it.y) < 45).map((o) => ({ o, x: o.x, y: o.y, rot: o.rot || 0 }));
+      const fits = () => {
+        const P = pts(it);
+        return insidePoly(P, r.pts) && !mine.some((c) => overlap(P, colPoly(c), 0.01)) && !others.some((Q) => overlap(P, Q, 1)) && !nearDoor(P) && roofOk(p, it);
+      };
+      const tryAt = (x, y, rot) => {
+        it.x = Math.round(x); it.y = Math.round(y); it.rot = rot;
+        if (!fits()) return false;
+        ride.forEach((q) => { q.o.x = Math.round(q.x + it.x - start.x); q.o.y = Math.round(q.y + it.y - start.y); });
+        const after = issues();
+        return after.filter((x) => x.id === it.id).length <= own0 && after.length <= all0;
+      };
+      let ok = false;
+      const a = (start.rot * Math.PI) / 180, ax = [Math.cos(a), Math.sin(a)];
+      // ir truputį nuo sienos (iki 10 cm) – jei daiktas stovėjo įlindęs į ją
+      const nx0 = -Math.sin(a), ny0 = Math.cos(a);
+      for (let d = 5; d <= 180 && !ok; d += 5) {
+        for (const g of [0, 4, -4, 8, -8]) {
+          const bx = start.x + nx0 * g, by = start.y + ny0 * g;
+          if ((ok = tryAt(bx + ax[0] * d, by + ax[1] * d, start.rot) || tryAt(bx - ax[0] * d, by - ax[1] * d, start.rot))) break;
+        }
+      }
+      if (!ok && !ride.length) {
+        // prie kitos sienos: nugara į sieną, slenkant išilgai jos
+        const dm = N.itemDims(it), ctr = r.pts.reduce((s, q) => [s[0] + q[0] / r.pts.length, s[1] + q[1] / r.pts.length], [0, 0]);
+        for (let i = 0; i < r.pts.length && !ok; i++) {
+          const A = r.pts[i], B = r.pts[(i + 1) % r.pts.length], L = G.dist(A, B);
+          if (L < dm.w + 4) continue;
+          const u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L];
+          let nv = [-u[1], u[0]];
+          if ((ctr[0] - A[0]) * nv[0] + (ctr[1] - A[1]) * nv[1] < 0) nv = [-nv[0], -nv[1]];
+          const rot = Math.round((Math.atan2(-nv[0], nv[1]) * 180) / Math.PI); // daikto priekis (+y vietinėse) – nuo sienos
+          for (let s = dm.w / 2 + 2; s <= L - dm.w / 2 - 2 && !ok; s += 10) {
+            for (const gap of [dm.d / 2 + 2, dm.d / 2 + 8]) { if (tryAt(A[0] + u[0] * s + nv[0] * gap, A[1] + u[1] * s + nv[1] * gap, rot)) { ok = true; break; } }
+          }
+        }
+      }
+      if (ok) { n++; continue; }
+      it.x = start.x; it.y = start.y; it.rot = start.rot;
+      ride.forEach((q) => { q.o.x = q.x; q.o.y = q.y; });
+      if (CC_SPARE.test(it.cat)) { p.items.splice(p.items.indexOf(it), 1); n++; }
+    }
+    if (n) p._rev = (p._rev || 0) + 1;
+    return n;
+  };
+  /** Kolonos po šablono atidarymo ar apstatymo: kolona – nuo durų ir baldų, o jei jos judinti nėra kur – durys ar baldas nuo kolonos. */
+  N.settleSupports = (p) => {
+    if (!p || !N.Span || !N.Span.settleColumns || !(p.supports || []).some((c) => c.kind === 'column')) return 0;
+    let n = N.Span.settleColumns(p);
+    if (N.Span.slideDoors(p)) { n++; if (N.reachAll) N.reachAll(p, { any: true }); }
+    if (N.FurnCheck) n += N.clearColumns(p);
+    return n;
+  };
+
   // Pasiekiamumas po šablono atidarymo: P pataisos (N.TplPlus.afterFurn) vykdomos po N.furnCheckFix ir gali vėl užstoti duris – todėl po newFromTemplate
   // dar kartą taisome (idempotentiška; kai P pats pridės N.reachAll kvietimą į afterFurn – nieko nebekeičia).
   (() => {
@@ -1930,6 +2008,8 @@
           try { if (this.p && N.markKitchenWindows) N.markKitchenWindows(this.p); } catch (e) { console.error('Priešsienis', e); }
           try { if (this.p) { this.p._rev = (this.p._rev || 0) + 1; if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(this.p); } } catch (e) { /* sąmatos talpykla */ }
           try { if (this.p && N.reachAll) N.reachAll(this.p, { any: true }); } catch (e) { console.error('Pasiekiamumas', e); }
+          // kolonos – paskutinės: kai baldai jau galutinėse vietose (10a: ne durų angoje, ne per baldus)
+          try { if (this.p && N.settleSupports(this.p) && N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(this.p); } catch (e) { console.error('Kolonos', e); }
           return r;
         };
         // Ištrynus kambarį jo baldai ir šviestuvai nebekaba lauke: prieš istorijos įrašą pašalinami daiktai be kambario (kritika 31 a)
