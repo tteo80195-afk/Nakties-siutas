@@ -6351,7 +6351,7 @@ function isoMetal(color, o) {
   function buildTrims(ctx) {
     const p = ctx.p, T0 = N.Core && N.Core.facade && N.Core.facade.trimOf ? N.Core.facade.trimOf(p) : (p.exterior || {}).winTrim;
     if (!T0 || !T0.style || T0.style === 'none' || !(N.Core && N.Core.facade && N.Core.facade.extOpenings)) return;
-    const tw = T0.w || 12, m = matOf(T0.mat || 'fac-paint-white'), b = ctx.batch, proj = 2.5;
+    const tw = T0.w || 12, m = matOf(T0.mat || 'fac-paint-white'), b = ctx.batch, proj = 2.1; // z-fighting: kampinės lentos išorė 2,6 cm – apvadas 5 mm giliau
     for (const x of N.Core.facade.extOpenings(p)) {
       const o = x.o;
       if (o.kind !== 'window') continue;
@@ -12492,6 +12492,7 @@ function isoMetal(color, o) {
         const cx = sp.x != null ? sp.x : sp.a && sp.a[0], cy = sp.y != null ? sp.y : sp.a && sp.a[1];
         if (isFinite(cx) && isFinite(cy)) boxes.push({ c: [cx, cy], u: [1, 0], hw: 9, hd: 9, id: sp.id, top: 9999 });
       }
+      for (const it of p.items) if ((it.level === li || it.level === li - 1) && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs === 'spiral') boxes.push({ c: [it.x, it.y], u: [1, 0], hw: 4, hd: 4, id: it.id, top: 9999 }); // sraigtinių laiptų stulpas – per jį nepereinama
       for (const it of p.items) {
         if (it.level !== li || !N.ITEMS[it.cat] || N.ITEMS[it.cat].stairs !== 'straight') continue;
         const dd = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a);
@@ -13735,6 +13736,8 @@ function isoMetal(color, o) {
       else if (this._doorsMoved) this._shDirty = true; // judėjimas baigtas – šešėliai perpiešiami vieną kartą
       this._doorsMoved = moved;
     }
+    /** Durų varčios vidurys plane (cm) – kad „į kurias žiūrima“ būtų pagal varčią, ne vyrius. */
+    _doorMid(d) { if (!d.mid) { const c = new T.Box3().setFromObject(d.o).getCenter(new T.Vector3()); d.mid = [c.x * 100, c.z * 100]; } return d.mid; }
     doorToggle() {
       const ctx = this.ctx, w = this.walk;
       if (!ctx || !ctx._doors || this.mode !== 'walk') return false;
@@ -13742,7 +13745,7 @@ function isoMetal(color, o) {
       //   (vyrių taškas – ne varčios vidurys, todėl „artimiausios“ dažnai būdavo kitos durys)
       //   Sprintas A: tarp lygių – tos, į kurias žiūrima (varčios vidurio kryptis vs žvilgsnis; už nugaros – tik jei nieko priekyje)
       const rank = (d) => { const sec = d.o.userData.doorPivot && d.o.userData.doorPivot.secret; return sec && sec === this._nearSec ? 0 : 1; };
-      const mid = (d) => { if (!d.mid) { const bb = new T.Box3().setFromObject(d.o), c = bb.getCenter(new T.Vector3()); d.mid = [c.x * 100, c.z * 100]; } return d.mid; };
+      const mid = (d) => this._doorMid(d);
       const score = (d) => { const m = mid(d), dx = m[0] - w.x, dy = m[1] - w.y, L = Math.hypot(dx, dy) || 1, cos = (dx * Math.cos(w.yaw) + dy * Math.sin(w.yaw)) / L; return L + 220 * (1 - cos); };
       let best = null;
       for (const d of ctx._doors) { const dd = Math.hypot(mid(d)[0] - w.x, mid(d)[1] - w.y), rk = rank(d), sc = score(d); if (Math.abs(d.p.y - w.fy) < 1.5 && dd < 220 && (!best || rk < best.rk || (rk === best.rk && sc < best.sc))) best = { d, dd, rk, sc }; }
@@ -20642,6 +20645,15 @@ void main() {
     return b;
   };
 
+  /** Kiek tiesiai žiūrima į tašką plane (cm): kampo kosinusas (1 – tiesiai). */
+  P._ejAim = function (q) { const w = this.walk, dx = q[0] - w.x, dy = q[1] - w.y; return (dx * Math.cos(w.yaw) + dy * Math.sin(w.yaw)) / (Math.hypot(dx, dy) || 1); };
+  /** Tiesiausiai žiūrimos durys, kurias pasiekia E (varčios vidurys ≤ 220 cm, kaip doorToggle). */
+  P._ejDoorAim = function () {
+    const w = this.walk; let b = -1;
+    for (const d of (this.ctx && this.ctx._doors) || []) { if (Math.abs(d.p.y - w.fy) > 1.5) continue; const m = this._doorMid(d); if (Math.hypot(m[0] - w.x, m[1] - w.y) < 220) b = Math.max(b, this._ejAim(m)); }
+    return b;
+  };
+
   /* ---------- Veiksmai ---------- */
   /** Dabartinė sąveika (užuominai ir E): sėdint / atsirėmus – „atsistoti“. */
   P._ejCurrent = function () {
@@ -20649,7 +20661,7 @@ void main() {
     if (a) return { kind: 'stand', text: a.kind === 'sit' ? (a.swing ? 'nulipti nuo sūpynių' : a.hammock ? 'išlipti iš hamako' : a.car ? 'išlipti iš automobilio' : a.bed ? 'atsikelti iš lovos' : a.lie ? 'atsikelti' : a.tub ? 'išlipti iš kubilo' : 'atsistoti') : 'atsitraukti nuo turėklo' };
     const c = this._ejCand;
     if (!c) return null;
-    if (c.kind === 'lamp' && c.sw && c.d < 70) return c; // žiūrima į jungiklį (ir prie durų) – jungiklis
+    if (c.kind === 'lamp' && c.sw && c.d < 70 && this._ejAim([c.sw.x, c.sw.y]) >= this._ejDoorAim()) return c; // žiūrima į jungiklį labiau nei į duris šalia jo – jungiklis (BAIGTA 19: stovint tiesiai prieš duris E – durys)
     if (c.kind !== 'lamp' && this._ejDoorDist() < c.d) return null; // durys arčiau – E jas atidaro (P)
     if (c.kind === 'lamp' && this._ejDoorDist() < 230) return null; // P doorToggle siekia 220 cm – durims pirmenybė
     return c;
@@ -22515,7 +22527,7 @@ void main() {
         <p class="v3st-m">Sukite kamerą – nupjaunama arčiau jūsų esanti namo pusė.</p>`;
     }
     if (St && this.p) {
-      const g = St.get(this.p, S.kind), c = St.calc(g.layers, S.kind);
+      const g = St.get(this.p, S.kind), c = St.calcP(this.p, g.layers, S.kind);
       h += `<div class="v3st-r">${kinds.map((k) => `<button type="button" class="chip${k === S.kind ? ' on' : ''}" data-sp="kind" data-v="${k}" aria-pressed="${k === S.kind}">${esc({ wall: 'Siena', roof: 'Stogas', floor: 'Grindys', slab: 'Perdanga', found: 'Pamatai', base: 'Rūsio siena' }[k])}</button>`).join('')}</div>
         <ol class="v3st-l">${c.rows.filter((r) => r.t > 0).map((r) => `<li><i style="background:${r.col}"></i><span>${esc(r.name)}</span><b>${fn(r.t, r.t % 1 ? 1 : 0)} mm</b></li>`).join('')}</ol>
         ${S.kind === 'roof' && S.rafters ? `<div class="v3st-m" data-sp-raf><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#b8834a;border:1px solid rgba(0,0,0,.3);vertical-align:-1px"></i> Gegnės ${esc(S.rafters.sec)} mm kas ${S.rafters.step} cm (pjūvyje: ${S.rafters.cross} skerspjūviai, ${S.rafters.along} išilgai)</div>` : ''}<div class="v3st-u">U = <b>${fn(c.U, 3)}</b> W/(m²·K) · ${fn(c.t / 10, 1)} cm <button type="button" class="lnk" data-sp="edit">Keisti sluoksnius</button></div>`;
@@ -30309,7 +30321,7 @@ void main() {
       if (det) obox(A.metal, C0, u, n, W * 0.2 - 20, W * 0.2 + 20, -20, 20, y1 + 0.2, y1 + 0.8, 'nNuUt');
       // tamsios medinės apdailos intarpas priekiniame fasade (trečdalis pločio, per visą aukštį) ir galinėje sienoje
       const ab = at(0, h.face * Dd / 2), AN = [n[0] * h.face, n[1] * h.face], a0 = hs(8) < 0.5 ? -W / 2 : W / 6;
-      obox(A.wallOf('woodD'), ab, u, AN, a0, a0 + W / 3, 0, 3, y0 + 0.65, y1 + 0.45, 'nuUt');
+      obox(A.wallOf('woodD'), ab, u, AN, a0, a0 + W / 3, 0, 3, y0 + 0.65, y1 + 0.45, 'nuU'); // be viršaus: sutaptų su parapeto viršumi (z-fighting)
     } else if (!h.hip) {
       [-1, 1].forEach((sg) => {
         ra.quad(Pq(-Wx, sg * Dx, ye), Pq(Wx, sg * Dx, ye), Pq(Wx, 0, yr), Pq(-Wx, 0, yr), nUp(sg));

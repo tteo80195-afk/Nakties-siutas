@@ -109,6 +109,42 @@
       if (N.ITEMS) Object.keys(N.ITEMS).forEach((k) => { if (N.ITEMS[k] && !N.ITEMS[k].id) N.ITEMS[k].id = k; }); // aruodas 3–5: N.ITEMS[k] be id (pvz. stairs-spiral-roof) – kortelė „data-cat=undefined“, paieška krisdavo
       this.plan = new N.Plan2D($('#svg'), this);
       this.hist = new N.History();
+      // e1228 (krovimas): pirma parodomas pradžios ekranas, 3D variklis (WebGL) kuriamas iškart po to (rest); iki tol this.v3 = null
+      this.v3 = null;
+      this.bindUI();
+      this.showStart(true);
+      let started = false;
+      const rest = () => {
+        if (started) return; started = true;
+        this.initView3D();
+        if (this.v3 && this.p) { this.v3.setProject(this.p); this.v3.setFocusLevel(this.level); this.v3.fitView(); } // projektas atidarytas dar prieš 3D
+        N.Store.init().then(async (mode) => {
+          this.wallet = await N.Store.wallet();
+          if (N.Pro) { try { await N.Pro.load(); } catch (e) { console.warn(e); } }
+          if (N.UserModels) { try { await N.UserModels.init(); } catch (e) { console.warn(e); } }
+          this.renderWallet();
+          $('#saved').textContent = mode === 'cloud' ? 'Saugoma paskyroje' : 'Saugoma naršyklėje';
+          // Kritikas 4 (1): paskutinis projektas atkuriamas po pradžios ekranu, bet pradžia NEuždaroma – ji lieka, kol vartotojas pats
+          // pasirenka (šabloną, tuščią lapą, „Greitas namas“ ar „Tęsti projektą …“ – data-act="closestart"). Jei vartotojas jau spėjo pasirinkti – neliečiama.
+          const last = N.Store.lastId();
+          if (last && !this.p) {
+            const p = await N.Store.load(last);
+            if (p && !this.p) this.setProject(p);
+          }
+          if (!$('#start').hidden) this.renderStart();
+        });
+        setInterval(() => this.tick(), 100);
+      };
+      this.afterPaint(rest);
+    },
+    /** Vykdo fn, kai pradžios ekranas jau parodytas (ne tik suplanuotas): du kadrai ir 150 ms.
+     *  Vien requestAnimationFrame neužtenka – WebGL kūrimas užimdavo vaizdo procesą ir kadras pasirodydavo ~1,5 s vėliau. Fone (rAF neveikia) – laikmatis. */
+    afterPaint(fn) {
+      let done = false; const go = () => { if (!done) { done = true; fn(); } };
+      if (window.requestAnimationFrame) requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 150)));
+      setTimeout(go, 700);
+    },
+    initView3D() {
       try {
         this.v3 = new N.View3D($('#v3c'), {
           onPick: (sel) => this.pick3d(sel),
@@ -119,29 +155,12 @@
           onCamType: (t) => { if (t === 'top') { if (this.walking) this.stopWalk(); } else if (!this.walking) this._walkUI(); if (N.Shell && N.Shell.renderCam) N.Shell.renderCam(); },
         });
         $('#v3load').classList.add('off');
+        window.dispatchEvent(new Event('nk-v3')); // 3D mygtukai (photo.js, pano-ui.js) – kai variklis jau yra
       } catch (e) {
         console.error(e);
         this.v3 = null;
         $('#v3load').textContent = '3D vaizdas šioje naršyklėje neveikia (išjungtas WebGL). Planas, sąmata, brėžiniai ir PDF veikia. 3D įjungsite Chrome, Edge ar Firefox naršyklėje, nustatymuose įjungę aparatinį spartinimą.';
       }
-      this.bindUI();
-      this.showStart(true);
-      N.Store.init().then(async (mode) => {
-        this.wallet = await N.Store.wallet();
-        if (N.Pro) { try { await N.Pro.load(); } catch (e) { console.warn(e); } }
-        if (N.UserModels) { try { await N.UserModels.init(); } catch (e) { console.warn(e); } }
-        this.renderWallet();
-        $('#saved').textContent = mode === 'cloud' ? 'Saugoma paskyroje' : 'Saugoma naršyklėje';
-        // Kritikas 4 (1): paskutinis projektas atkuriamas po pradžios ekranu, bet pradžia NEuždaroma – ji lieka, kol vartotojas pats
-        // pasirenka (šabloną, tuščią lapą, „Greitas namas“ ar „Tęsti projektą …“ – data-act="closestart"). Jei vartotojas jau spėjo pasirinkti – neliečiama.
-        const last = N.Store.lastId();
-        if (last && !this.p) {
-          const p = await N.Store.load(last);
-          if (p && !this.p) this.setProject(p);
-        }
-        if (!$('#start').hidden) this.renderStart();
-      });
-      setInterval(() => this.tick(), 100);
     },
 
     /* ---------- Projektas ---------- */
@@ -245,7 +264,7 @@
 
     /* ---------- Žingsniai ---------- */
     setStep(s) {
-      if (this.walking) this.stopWalk();
+      if (this.walking) { this.stopWalk(); if (this.v3) this.v3.fitView(); } // e1228 6: iš vaikščiojimo į kitą žingsnį – visas namas, ne vaizdas prie figūrėlės (prie durų)
       this.zoneFilter = null;
       // N1 zonos: „Išorė“ ir „Aplinka“ – tas pats žingsnis ext, skiriasi skirtukas (extnav.js); paskutinis zonos skirtukas prisimenamas
       if (s === 'out') { this.extTab = OUT_TABS.includes(this._outTab) ? this._outTab : 'roof'; s = 'ext'; }
@@ -1902,6 +1921,23 @@
       const pr = this.renderStart();
       if (where === 'templates' && !N.UIStart) Promise.resolve(pr).then(() => { const h = $('#st-tpl'); if (h) h.scrollIntoView({ block: 'start' }); }); // E1.3: šablonų vaizdas prasideda „Atgal į pradžią“ ir antrašte
     },
+    /** Vieno bazinio šablono duomenys kortelei ir atitikimui: projektas t._p, statistika t._s (plotas, kaina, stogas, garažas). */
+    tplStats(t) {
+      const TP = N.TplPlus;
+      try {
+        if (!t._p) t._p = N.normalize(t.build());
+        if (!t._s) {
+          const st = N.templateStats(t._p);
+          st.flat = ['flat', 'terrace', 'green'].includes(t._p.roof.type);
+          st.basement = t._p.rooms.some((r) => r.level < 0);
+          st.garage = t._p.rooms.some((r) => r.type === 'garage');
+          t._s = st;
+        }
+        // kaina (sąmata ~0,1–0,2 s šablonui) – tik kai reikia biudžeto filtrui; kitaip skaičiuojama fone po pradžios ekrano (tplPricesSoon)
+        if (t._s.total == null && TP) t._s.total = TP.price(t.id, 'keep'); // iš anksto apskaičiuota (p-sablonai-kainos.js)
+        if (t._s.total == null && (this.wiz || {}).budget) t._s.total = TP ? TP.computePrice(t, 'keep') : N.estimate(t._p).total;
+      } catch (e) { console.warn(t.id, e); }
+    },
     async renderStart() {
       const el = $('#start');
       const TP = N.TplPlus, PLUS = N.TEMPLATES_PLUS || []; // E5: papildomi šablonai (p-sablonai.js) – kuriami tik atidarant
@@ -1913,22 +1949,7 @@
       // ~0,3 s, lėtame kompiuteryje > 1 s iki pirmo vaizdo); jos sukuriamos iškart po pirmo nupiešto kadro (žr. funkcijos pabaigą)
       const light = this.startView === 'home' && !this._tplReady && !wizOn;
       // šablonų duomenys atitikimui: plotas, kaina, stogas, garažas
-      if (!light) (N.TEMPLATES || []).forEach((t) => {
-        try {
-          if (!t._p) t._p = N.normalize(t.build());
-          if (!t._s) {
-            const st = N.templateStats(t._p);
-            st.flat = ['flat', 'terrace', 'green'].includes(t._p.roof.type);
-            st.basement = t._p.rooms.some((r) => r.level < 0);
-            st.garage = t._p.rooms.some((r) => r.type === 'garage');
-            t._s = st;
-          }
-          // kaina (sąmata ~0,1–0,2 s šablonui) – tik kai reikia biudžeto filtrui; kitaip skaičiuojama fone po pradžios ekrano (tplPricesSoon)
-          if (t._s.total == null && TP) t._s.total = TP.price(t.id, 'keep'); // iš anksto apskaičiuota (p-sablonai-kainos.js)
-          if (t._s.total == null && wz.budget) t._s.total = TP ? TP.computePrice(t, 'keep') : N.estimate(t._p).total;
-        } catch (e) { console.warn(t.id, e); }
-      });
-      if (TP && !light) PLUS.forEach((t) => TP.statsOf(t));
+      if (!light) { (N.TEMPLATES || []).forEach((t) => this.tplStats(t)); if (TP) PLUS.forEach((t) => TP.statsOf(t)); }
       // filtras „su garažu“ – pagal patalpas (ne tik žymą), kad nepraleistų šablonų su garažu sparne
       let tpls = light ? [] : (N.TEMPLATES || []).concat(PLUS).filter((t) => ft === 'visi' || (ft === 'su garažu' ? !!(t._s && t._s.garage) : (t.tags || []).includes(ft)));
       const fit = (t) => {
@@ -2001,10 +2022,17 @@
         ${this.startTplHTML(tags, ft, wz, wizOn, gcards, tcards, tplAll)}</div></div>`;
       if (light) { // kortelės – po pirmo kadro (requestAnimationFrame fone neveikia – atsarginis laikmatis)
         if (!this._tplSoon) {
-          const full = () => { if (this._tplReady) return; this._tplReady = true; this.renderStart(); };
+          // e1228 (krovimas): šablonai ruošiami po vieną (~20 ms), kad pradžios mygtukai iškart reaguotų; kortelės – kai visi paruošti
+          const TS = N.TEMPLATES || [], full = () => { if (this._tplReady) return; this._tplReady = true; this.renderStart(); };
+          let k = 0;
+          const step = () => {
+            if (this._tplReady) return;
+            const t0 = performance.now();
+            while (k < TS.length && performance.now() - t0 < 12) this.tplStats(TS[k++]);
+            if (k < TS.length) setTimeout(step, 4); else full();
+          };
           this._tplSoon = true;
-          if (window.requestAnimationFrame) requestAnimationFrame(() => setTimeout(full, 0));
-          setTimeout(full, 1200);
+          this.afterPaint(() => setTimeout(step, 0));
         }
         return;
       }

@@ -18,11 +18,11 @@
   const KINDS = {
     wall: { name: 'Išorinė siena', rsi: 0.13, rse: 0.04, flow: 'h', env: true },
     roof: { name: 'Stogas', rsi: 0.10, rse: 0.04, flow: 'up', env: true },
-    floor: { name: 'Grindys ant grunto', rsi: 0.17, rse: 0, flow: 'down', env: true, note: 'Sluoksnių U – be grunto įtakos; energinės klasės skaičiavime grunto įtaka pridedama atskirai.' },
+    floor: { name: 'Grindys ant grunto', rsi: 0.17, rse: 0, flow: 'down', env: true, note: 'U – su grunto įtaka pagal LST EN ISO 13370 (A ir P – iš plano, grunto λ = 2,0 W/(m·K) – prielaida, tikslinama). Ta pati vertė – energinėje klasėje, PDF ir CSV.' },
     slab: { name: 'Perdanga tarp aukštų', rsi: 0.17, rse: 0.17, flow: 'down', env: false, note: 'Tarp šildomų aukštų U nenormuojama – rodoma palyginimui.' },
     found: { name: 'Pamatai (cokolis)', rsi: 0.13, rse: 0.04, flow: 'h', env: false, note: 'Pamato ir sienos sandūros šilumos tiltelis energinės klasės skaičiavime vertinamas atskirai (Ψ).' },
     // namas šlaite / su rūsiu: siena, besiliečianti su gruntu (išorėje – gruntas, Rse = 0); rodoma tik kai yra požeminis aukštas arba namas įkastas į šlaitą
-    base: { name: 'Rūsio / cokolinio aukšto siena', tab: 'Rūsio siena', rsi: 0.13, rse: 0, flow: 'h', env: false, when: (p) => !!p && slope(p).show, note: 'Sluoksnių U – be grunto įtakos; energinės klasės skaičiavime rūsio sienoms taikomas grunto koeficientas.' },
+    base: { name: 'Rūsio / cokolinio aukšto siena', tab: 'Rūsio siena', rsi: 0.13, rse: 0, flow: 'h', env: false, when: (p) => !!p && slope(p).show, note: 'U – su grunto įtaka pagal LST EN ISO 13370 (gylis – iš rūsio aukščio, grunto λ = 2,0 W/(m·K) – prielaida, tikslinama). Ta pati vertė – energinėje klasėje, PDF ir CSV.' },
   };
   const ORDER = ['wall', 'roof', 'floor', 'slab', 'found', 'base'];
 
@@ -149,6 +149,8 @@
      layers(I) – sluoksniai; I = { wall, roof, floor (cm), ins (medžiagos id pagrindiniam šiltinimui), vent (ventiliuojamas fasadas) }. */
   const insWall = (I) => L(I.ins, I.wall * 10, { main: true });
   const outer = (I) => (I.vent ? [L('ved-tarpas', 30), L('fasado-apdaila', 12)] : [L('tinkas-fas', 8)]);
+  /** Rūsio sienos XPS storis, mm: mažiausias (kas 20 mm), su kuriuo U su grunto įtaka (LST EN ISO 13370) ≤ 0,12 W/(m²·K) – U(A++), kurį energijos skaičiavimas ir anksčiau laikė rūsiui. */
+  const BASE_XPS = 240;
   const PRESETS = {
     wall: [
       { id: 'keram', name: 'Keraminiai blokeliai 25 cm + šiltinimas', set: { structure: 'SIE-01' }, layers: (I) => [L('tinkas-vid', 15), L('keram-blok', 250), insWall(I)].concat(outer(I)) },
@@ -183,9 +185,9 @@
       { id: 'poliniai', name: 'Poliniai pamatai su rostverku', set: { foundation: 'PAM-03' }, need: (p) => (hasBasement(p) ? 'su rūsiu poliniai pamatai netinka' : null), layers: () => [L('gb', 400), L('hidroizol', 0), L('xps', 100, { main: true }), L('tinkas-fas', 8)] },
     ],
     base: [
-      { id: 'gb-xps', name: 'Monolitinė g/b siena 25 cm + hidroizoliacija + XPS + drenažinė membrana', layers: () => [L('tinkas-vid', 10), L('gb', 250), L('hidro-tept', 0), L('xps', 150, { main: true }), L('drenaz-membr', 0), L('drenaz-uzpilas', 300)] },
-      { id: 'blokai-xps', name: 'Betoniniai pamatų blokai 40 cm + hidroizoliacija + XPS + drenažinė membrana', layers: () => [L('tinkas-vid', 15), L('beton-blok', 400), L('hidro-tept', 0), L('xps', 150, { main: true }), L('drenaz-membr', 0), L('drenaz-uzpilas', 300)] },
-      { id: 'balta-vonia', name: 'Vandeniui nelaidus g/b 30 cm („baltoji vonia“) + XPS – aukštam gruntiniam vandeniui', layers: () => [L('tinkas-vid', 10), L('gb-wu', 300), L('xps', 150, { main: true }), L('drenaz-membr', 0), L('drenaz-uzpilas', 300)] },
+      { id: 'gb-xps', name: 'Monolitinė g/b siena 25 cm + hidroizoliacija + XPS + drenažinė membrana', layers: () => [L('tinkas-vid', 10), L('gb', 250), L('hidro-tept', 0), L('xps', BASE_XPS, { main: true }), L('drenaz-membr', 0), L('drenaz-uzpilas', 300)] },
+      { id: 'blokai-xps', name: 'Betoniniai pamatų blokai 40 cm + hidroizoliacija + XPS + drenažinė membrana', layers: () => [L('tinkas-vid', 15), L('beton-blok', 400), L('hidro-tept', 0), L('xps', BASE_XPS, { main: true }), L('drenaz-membr', 0), L('drenaz-uzpilas', 300)] },
+      { id: 'balta-vonia', name: 'Vandeniui nelaidus g/b 30 cm („baltoji vonia“) + XPS – aukštam gruntiniam vandeniui', layers: () => [L('tinkas-vid', 10), L('gb-wu', 300), L('xps', BASE_XPS, { main: true }), L('drenaz-membr', 0), L('drenaz-uzpilas', 300)] },
     ],
   };
   const hasBasement = (p) => (p.levels || []).some((l) => l.level < 0 || l.index < 0) || (p.rooms || []).some((r) => r.level < 0);
@@ -196,10 +198,10 @@
   const INS_MAT = { eps: 'eps-graf', wool: 'vata', pir: 'pir' };
 
   /** Projekto šiltinimo duomenys (N.insulOf – estimate.js; be jo – numatytieji storiai). */
-  function insul(p) {
+  function insul(p, fac) {
     const ex = p.exterior || {};
     let I = null;
-    try { I = N.insulOf ? N.insulOf(p) : null; } catch (e) { I = null; }
+    try { I = N.insulOf ? N.insulOf(p, fac) : null; } catch (e) { I = null; }
     if (!I) I = { wall: +ex.insWall || 20, roof: +ex.insRoof || 30, floor: +ex.insFloor || (ex.foundation === 'PAM-02' ? 30 : 15), type: ex.insType || 'eps', plaster: true };
     return { wall: I.wall, roof: I.roof, floor: I.floor, type: I.type, ins: INS_MAT[I.type] || 'eps-graf', vent: !I.plaster };
   }
@@ -307,12 +309,83 @@
     const a = calc(g.layers, kind), b = calc(defaults(p, kind).layers, kind);
     return a.ok && b.ok ? a.R - b.R : 0;
   }
-  /** U energinės klasės skaičiavimui: u – norms.js vertė numatytiesiems sluoksniams. */
   const uAdj = (p, kind, u) => { const d = dR(p, kind); return d && u > 0 ? 1 / Math.max(0.05, 1 / u + d) : u; };
+
+  /* ---------- VIENAS U: grunto įtaka (LST EN ISO 13370) ir projekto atitvaros U ----------
+     Priežastis (2026-12-28): energinė klasė U ėmė iš tipinių lentelių (norms.js U_WALL / U_FLOOR), langas ir PDF – iš sluoksnių, šilumos nuostoliai rodė U × pataisą,
+     todėl grindų U buvo trys: 0,133 / 0,105 / 0,063. Dabar visur viena vertė – envCalc(p, rūšis).U: sluoksniai (LST EN ISO 6946) + gruntas (LST EN ISO 13370).
+     Grindys ant grunto: B′ = A / (0,5·P); dt = w + λg·(Rsi + ΣR + Rse); dt < B′: U = 2λg / (π·B′ + dt) · ln(π·B′ / dt + 1), kitaip U = λg / (0,457·B′ + dt);
+     rūsio grindims vietoj dt – dt + z/2. Rūsio siena: dw = λg·(Rsi + ΣR + Rse), U = 2λg / (π·z) · (1 + 0,5·dt / (dt + z)) · ln(z / dw + 1).
+     λg = 2,0 W/(m·K) – smėlis / žvyras (EN ISO 13370 1 lentelė; prielaida – tikslinama pagal geologiją); Rse = 0,04. */
+  const GROUND = { lam: 2.0, rse: 0.04, plinth: 0.45 };
+  /** Žemiausio šildomo aukšto grindys: A (m², sienų ašimis – kaip energijos skaičiavime), P (m, išorinių sienų ilgis), z (m, gylis žemiau grunto), w (m, sienos storis). */
+  function groundGeo(p) {
+    const w = Math.max(0.2, (+((p.settings || {}).extWall) || 40) / 100), out = { A: 0, P: 0, z: 0, w };
+    try {
+      const rooms = (p.rooms || []).filter((r) => r.type !== 'garage' && r.pts && r.pts.length >= 3 && !(N.isOutdoor && N.isOutdoor(r)));
+      if (!rooms.length) return out;
+      const li = Math.min(...rooms.map((r) => r.level)), low = rooms.filter((r) => r.level === li), ids = new Set(low.map((r) => r.id));
+      out.A = low.reduce((a, r) => a + N.G.absArea(r.pts), 0) / 1e4;
+      out.P = N.levelGeom(p, li).raw.filter((q) => q.ext && ids.has((q.rooms || [])[0])).reduce((a, q) => a + N.G.dist(q.a, q.b), 0) / 100;
+      if (li < 0) { const L = N.getLevel(p, li) || { height: 250, slab: 30 }; out.z = Math.max(0.3, (L.height + L.slab) / 100 - GROUND.plinth); }
+    } catch (e) { /* be geometrijos – be grunto pataisos */ }
+    return out;
+  }
+  function groundFloor(Rl, geo) {
+    if (!(geo.A > 0.5 && geo.P > 1)) return null;
+    const lg = GROUND.lam, B = geo.A / (0.5 * geo.P), dt = geo.w + lg * (Rl + GROUND.rse) + geo.z / 2;
+    return { U: dt < B ? ((2 * lg) / (Math.PI * B + dt)) * Math.log((Math.PI * B) / dt + 1) : lg / (0.457 * B + dt), B, dt };
+  }
+  function groundWall(Rl, dt0, z) {
+    if (!(z > 0.2)) return null;
+    const lg = GROUND.lam, dw = lg * (Rl + GROUND.rse), dt = Math.min(dt0, dw);
+    return { U: ((2 * lg) / (Math.PI * z)) * (1 + (0.5 * dt) / (dt + z)) * Math.log(z / dw + 1), dw, dt };
+  }
+  /** Projekto konstrukcijos U: kaip calc(), o grindims ant grunto ir rūsio sienai – su gruntu. Rl – sluoksnių varža su paviršiais, Rg – grunto dalis, R = 1/U = Rl + Rg. */
+  function calcP(p, layers, kind, geo) {
+    const c = calc(layers, kind);
+    c.Rl = c.R; c.Rg = 0; c.ground = null;
+    if ((kind !== 'floor' && kind !== 'base') || !c.ok || !p) return c;
+    const g = Object.assign(groundGeo(p), geo || {});
+    let q = null;
+    if (kind === 'floor') q = groundFloor(c.R, g);
+    else {
+      const Sl = slope(p), z = g.z > 0 ? g.z : Math.max(0, Sl.buried || 0), fl = calc(get(p, 'floor').layers, 'floor');
+      q = groundWall(c.R, g.w + GROUND.lam * (fl.R + GROUND.rse), z);
+      if (q) g.z = z;
+    }
+    if (!q || !(q.U > 0)) return c;
+    c.U = q.U; c.R = 1 / q.U; c.Rg = c.R - c.Rl;
+    c.ground = Object.assign({ lam: GROUND.lam }, g, q);
+    return c;
+  }
+  /** Konstrukcijos sluoksniai konkrečiai fasado apdailai (akcentinės zonos): fac – apdailos kodas (FAS-…). */
+  const layersFor = (p, kind, fac) => { const P = presetOf(kind, defPreset(p, kind)); return P ? P.layers(insul(p, fac)) : []; };
+  /** VIENINTELIS atitvaros U šaltinis (energinė klasė, šilumos nuostoliai, langas, PDF, CSV, mazgai): N.Norms.energy ima iš čia. null – skaičiuoti negalima. */
+  function uEnv(p, kind, o) {
+    o = o || {};
+    try {
+      let c;
+      if (kind === 'wall' && o.fac) {
+        c = calc(layersFor(p, 'wall', o.fac), 'wall');
+        const d = dR(p, 'wall');
+        if (c.ok && stored(p, 'wall')) { const main = ((N.MAT || {})[(p.exterior || {}).facade] || {}).price || 'FAS-01'; if (o.fac === main) c = calc(get(p, 'wall').layers, 'wall'); else if (d) return 1 / Math.max(0.05, c.R + d); }
+      } else c = calcP(p, get(p, kind).layers, kind, o.geo);
+      return c.ok ? c.U : null;
+    } catch (e) { return null; }
+  }
+  /** Numatytasis (programos parenkamas) šiltinimo storis, cm: lentelės storis didinamas tol, kol U iš tikrų sluoksnių ≤ riba (N.Norms.insulAuto). I – N.insulOf rezultatas. */
+  function autoT(p, kind, I, list, t0, lim) {
+    const P = presetOf(kind, defPreset(p, kind));
+    if (!P || !P.layers || !N.Statyb) return t0;
+    const base = { wall: I.wall, roof: I.roof, floor: I.floor, type: I.type, ins: INS_MAT[I.type] || 'eps-graf', vent: !I.plaster };
+    const uOf = (t) => { const c = calcP(p, P.layers(Object.assign({}, base, { [kind]: t })), kind); return c.ok ? c.U : 0; };
+    return list.filter((t) => t >= t0).find((t) => uOf(t) <= lim + 1e-9) || t0;
+  }
   function summary(p) {
     return kindsOf(p).map((kind) => {
-      const g = get(p, kind), c = calc(g.layers, kind), P = presetOf(kind, g.preset);
-      return { kind, name: KINDS[kind].name, env: KINDS[kind].env, preset: g.preset, presetName: P ? P.name : '', near: !!(P && P.near), custom: g.custom, layers: g.layers, U: c.U, R: c.R, t: c.t, rows: c.rows, vent: c.vent };
+      const g = get(p, kind), c = calcP(p, g.layers, kind), P = presetOf(kind, g.preset);
+      return { kind, name: KINDS[kind].name, env: KINDS[kind].env, preset: g.preset, presetName: P ? P.name : '', near: !!(P && P.near), custom: g.custom, layers: g.layers, U: c.U, R: c.R, Rl: c.Rl, Rg: c.Rg, ground: c.ground, Rsi: c.Rsi, Rse: c.Rse, t: c.t, rows: c.rows, vent: c.vent };
     });
   }
   /** Šiam projektui taikomos konstrukcijų rūšys (rūsio siena – tik kai yra požeminis aukštas arba namas įkastas į šlaitą). */
@@ -362,5 +435,5 @@
   const tr = (s) => { const t = i18n(); return t ? t.tr(s) : s; };
   const trDom = (el) => { const t = i18n(); if (t && el) t.trDom(el); return el; };
   if (typeof document !== 'undefined' && N.LANG === 'en' && !(N.I18N && N.I18N.statyb) && document.readyState === 'loading' && document.write) document.write('<script src="js/i18n-en-statyb.js"><\/script>');
-  N.Statyb = Object.assign(N.Statyb || {}, { tr, trDom, dc: N.LANG === 'en' ? '.' : ',', _tabs: TABS, tab, kindExtra, KINDS, ORDER, MATS, PRESETS, airR, calc, defaults, get, set, applyPreset, reset, dR, uAdj, summary, isBuilder, presetOf, sigOf, insul, kindsOf, slope, baseChecks });
+  N.Statyb = Object.assign(N.Statyb || {}, { tr, trDom, dc: N.LANG === 'en' ? '.' : ',', _tabs: TABS, tab, kindExtra, KINDS, ORDER, MATS, PRESETS, airR, calc, defaults, get, set, applyPreset, reset, dR, uAdj, summary, GROUND, groundGeo, calcP, uEnv, autoT, isBuilder, presetOf, sigOf, insul, kindsOf, slope, baseChecks });
 })();

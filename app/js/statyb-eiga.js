@@ -50,6 +50,7 @@
     if (ek === 'roof') return by('roof') || by('frame') || cands[0];
     return cands.slice().sort((a, b) => (b.hours || 0) - (a.hours || 0))[0];
   }
+  S.stagePick = pick; // etapų kortelės (statyb-kontrole.js) darbus skirsto ta pačia taisykle
   let cache = null;
   /** Statybos eigos planas: etapai (darbo dienomis ir datomis), brigados, kaina ir medžiagos kiekvienam etapui. */
   function progress(p) {

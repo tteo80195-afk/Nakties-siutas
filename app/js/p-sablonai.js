@@ -181,6 +181,13 @@
       if (d.form === 'atrium' && wd < o.dayExt) o.wing.rooms[o.wing.rooms.length - 1][2] += o.dayExt - wd;
       if (d.form === 'atrium') o.gallery = { w: 160, name: 'Galerija' };
     }
+    // e1228 7: vedlio L forma turi atrodyti kaip L – pietų sparnas kyšo ne 3 m (~25 % gylio), o per pusę namo gylio, ir kiek siauresnis (šablonų aprašams d.wz nėra)
+    if (d.wz && d.form === 'L' && o.dayExt) {
+      const D0 = o.Ht + o.Cw + o.Hb, L0 = o.Lw;
+      o.dayExt = Math.max(o.dayExt, Math.round((D0 * 0.55) / 10) * 10);
+      o.Lw = Math.max(Math.min(L0, MW.living || 400), Math.round((L0 * 0.88) / 10) * 10);
+      o.W -= L0 - o.Lw;
+    }
     if (wingForm && d.garage) o.garage = { w: d.garage === 2 ? 620 : 400, d: 600, cars: d.garage };
     // trečias aukštas
     if (three && o.upper) {
@@ -454,7 +461,9 @@
     }
     p.template = d.id;
     p.name = d.name;
-    return applyFix(N.normalize(p), d.fix);
+    const q = applyFix(N.normalize(p), d.fix);
+    q.items.forEach((it) => { if ((N.ITEMS[it.cat] || {}).stairs === 'spiral' && N.spiralRot) { const r = N.spiralRot(q, it); if (r !== (it.rot || 0)) { it.rot = r; q._rev = (q._rev || 0) + 1; } } }); // e1228 (BAIGTA 9): apačia ir viršus – į laisvas grindis
+    return q;
   }
 
   /* ---------- Baldai ---------- */
@@ -631,7 +640,7 @@
       if (fl === '1.5' && !['gable', 'hip', 'barn', 'mansard'].includes(roof.type)) roof.type = 'gable';
       return roof;
     };
-    const mk = (form) => ({ id: 'vedlys', name: 'Mano namas', fl, bas, bed, area: T, form, roof: roofOf(form), style: o.style || 'modern', garage: +o.garage || 0, open: true, office: false, v: 0 });
+    const mk = (form) => ({ id: 'vedlys', name: 'Mano namas', fl, bas, bed, area: T, form, roof: roofOf(form), style: o.style || 'modern', garage: +o.garage || 0, open: true, office: false, v: 0, wz: 1 });
     let d = mk(form0), r = wizardTry(d, T), form = form0;
     // forma neleidžia tokio mažo ploto – artimiausia forma (ne didesnis plotas)
     if (r.A > T * 1.1) {
