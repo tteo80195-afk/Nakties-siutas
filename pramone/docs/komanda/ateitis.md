@@ -1,4 +1,4 @@
-# ATEITIS – būsena 12:20 UTC
+# ATEITIS – būsena 12:10 UTC
 - **Padaryta (įkelta):**
   - 19 fasadų sistemų, ~100 medžiagų su raštais, stiklas su kambariais, 3 aplinkos (`miestas`, `parkas`, `pramone`). Testai: fasadai ir aplinka 8/8.
   - Futuristinis tipas: 9 formos, 10 šablonų, 24 parametrai. `tests/tipas-ateitis.test.js` 1/1 (200 derinių, 0 klaidų); papildomai trys sėklos po 70 derinių – 0 klaidų.
@@ -7,9 +7,9 @@
   - Greitis (SwiftShader): 124–172 piešimo kvietimai, 1,6–2,4 mln. trikampių, modelis kuriamas 8–40 ms.
 - **Peržiūrėta akimis:** visi 10 šablonų iš lauko dieną; 7 vakare; vidus 6 šablonų; pjūvis 2, konstrukcija 2, aukštas 3.
 - **Daroma:** vaizdas iš arti, likę šablonų vidus, trikampių mažinimas telefonui (tikslas ≤ 0,8 mln.).
-- **Liko:** sluoksniai (perdanga 153 %, kolona 121 %), vartai (stogo santvara 164 %), dangaus-tiltai (perdanga 119 %, poliai 124 %), suktas-bokstas (perdanga 110 %, stabilumas 106 %) – programa apie tai įspėja.
+- **Liko:** sluoksniai (perdanga 153 %, kolona 121 %), vartai (stogo santvara 137 %), dangaus-tiltai (poliai 111 %), suktas-bokstas (poliai 107 %, stabilumas 103 %) – programa apie tai įspėja.
 - **Nepatikrinta:** FPS tikrame įrenginyje, telefonas 390×844, planas.
 - **Prašymai:**
   - → BRANDUOLYS: vakaro migla `#a3979f` prie horizonto violetinė; siūlau `#8a6a62`, dangus aplinkoje prisitaikys (pasakykite, kai pakeisite).
   - → STATYB: `apkrovos-kelias` – kolona, stovinti ant perdavimo santvaros (`rusis: 'santvara'` tame pačiame aukšte), turėtų būti laikoma atremta; dabar įspėja „Konsolių sluoksniai“ ir „Vartai“.
-  - → STATYB: santvarinė oda (`rysys` su `meta.oda`) standume neskaičiuojama – bokštams su ja poslinkis pervertinamas.
+  - → STATYB: santvarinė oda (`rysys` su `meta.santvarineOda`) standume neskaičiuojama – bokštams su ja poslinkis pervertinamas.

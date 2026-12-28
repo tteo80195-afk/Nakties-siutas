@@ -52,7 +52,7 @@ export function pritaikyk(q) {
 }
 
 function sukurk(q) {
-  const { p, pataisyta } = pritaikyk(q), K = new Kaupas(), F = { bokstas, dvyniai, atriumas, konsoles, vartai, kupolas }[p.forma], r = F ? F(K, p) : juostinis(K, p, p.forma); baigtiBaldus(K); grindys(K); pamatai(K);
+  const { p, pataisyta } = pritaikyk(q), K = new Kaupas(), F = { bokstas, dvyniai, atriumas, konsoles, vartai, kupolas }[p.forma], r = F ? F(K, p) : juostinis(K, p, p.forma); baigtiBaldus(K); grindys(K); pamatai(K, { apk: p.forma === 'dvyniai' ? 26 : 20.5 });
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const a of K.aukstai) for (const [x, y] of a.kontura) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const m = 22, sx = [Math.floor(x0 - m), Math.ceil(x1 + m)], sy = [Math.floor(y0 - m), Math.ceil(y1 + m + 6)], f = (v, d = 0) => v.toLocaleString('lt-LT', { maximumFractionDigits: d }), ob = (r.visi || [r]).map((w) => vejas({ H: w.H, plotis: Math.max(12, w.plotis), branduolys: [w.brd.ca * 2, w.brd.cb * 2], t: w.t, R: w.R, santvara: w.so ? { A: w.so.A, n: w.so.kiek / Math.max(1, Math.ceil(p.aukstai / 3)) } : null }));
   const v = ob.sort((a, b) => b.poslinkis / b.riba - a.poslinkis / a.riba)[0]; K.aukstai.sort((a, b) => a.nr - b.nr || (a.id < b.id ? -1 : 1));

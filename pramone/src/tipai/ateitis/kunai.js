@@ -96,8 +96,8 @@ export function kilpa(K, o) {
   const aukId = H.map((_, k) => `${pav || 'a'}${nr0 + k}`), D = o.D, brK = br ? br.kontura : null;
   H.forEach((h, k) => { const pask = o.paskirtys(k); K.aukstai.push({ id: aukId[k], nr: nr0 + k, z: Z[k], h, paskirtis: pask.aukstui, pav: `${pav ? pav + ' · ' : ''}${nr0 + k} aukštas`, kontura: o.registras ? supaprastink(lyg[k].kontura) : lyg[k].kontura, skyles: [], pasukta: ap(lyg[k].T.fi || 0) }); });
   // perdangos: vienodos – vienas elementas
-  const zing = o.kolZing || 4, l1 = lyg[Math.min(1, n)], st = perdangosStoris(didziausiasNuotolis(l1.kontura, [], o.beKolonu ? [] : Array.from({ length: Math.ceil(N / zing) }, (_, i) => l1.f(i * zing, 0.85)), brK ? [brK] : [])), plk = new Map();
-  for (let k = 1; k <= n; k++) { const l = lyg[k], m = lyg[k - 1], did = Math.abs(plotas(m.kontura)) > Math.abs(plotas(l.kontura)) * 1.0001 && !o.laisvas ? m : l, kont = did.kontura, r = JSON.stringify(kont); if (!plk.has(r)) plk.set(r, { kont, z: [], a: aukId[Math.min(k, n - 1)] }); plk.get(r).z.push(ap(Z[k] - st)); }
+  const zing = o.kolZing || 4, st = (K.stPriedas || 0) + perdangosStoris(Math.max(...[1, Math.round(n / 4), Math.round(n / 2), Math.round(n * 0.75), n].map((k) => { const l1 = lyg[Math.min(k, n)]; return didziausiasNuotolis(l1.kontura, [], o.beKolonu ? [] : Array.from({ length: Math.ceil(N / zing) }, (_, i) => l1.f(i * zing, 0.85)), brK ? [brK] : []); }))), plk = new Map();
+  for (let k = 1; k <= n; k++) { const l = lyg[k], kont = o.registras ? l.kontura : Array.from({ length: N }, (_, i) => l.f(i, 0.12)), r = JSON.stringify(kont); if (!plk.has(r)) plk.set(r, { kont, z: [], a: aukId[Math.min(k, n - 1)] }); plk.get(r).z.push(ap(Z[k] - st)); }
   for (const { kont, z, a } of plk.values()) K.el('perdanga', 'konstrukcija', o.medzPerd || 'gelzbetonis-C35-balta', { kontura: o.registras ? supaprastink(kont) : kont, pos: [kont[0][0], kont[0][1], z[0]], storis: st, aukstas: a, kartoti: kartok(z, z[0]), meta: { rusis: 'įtempta' } });
   // kolonos palei fasadą
   const plKol = (o.plotasA / (N / zing)) * 0.72, kd = kolona(plKol, n, st);
@@ -124,15 +124,15 @@ export function kilpa(K, o) {
 
 /** Santvarinė oda: mazgai kas `m` aukštų, strypai rombais prieš fasadą. */
 export function santvarineOda(K, B, { m = 3, q = 4, apkrova, isor = -0.45, medz = 'plienas-baltas-apsviestas' }) {
-  const { lyg, Z, N, n } = B, eil = []; for (let k = 0; k < n; k += m) eil.push(k); if (n - eil.at(-1) < m * 0.6 && eil.length > 1) eil.pop(); eil.push(n);
+  const { lyg, Z, N, n } = B, eil = [], p0 = (Math.round(N / 4) + q / 2) % q; /* koja – ne prieš įėjimą */ for (let k = 0; k < n; k += m) eil.push(k); if (n - eil.at(-1) < m * 0.6 && eil.length > 1) eil.pop(); eil.push(n);
   // mazgai nesisuka kartu su aukštais: kitaip visi strypai pasvirtų į vieną pusę ir oda nebūtų santvara
   const T = (k, i) => { const u = i - (lyg[k].T.fi - lyg[0].T.fi) / 360 * N, j = Math.floor(u + 1e-6), w = u - j, a = lyg[k].f(j, isor), b = lyg[k].f(j + 1, isor); return w < 1e-3 ? a : [ap(a[0] + (b[0] - a[0]) * w), ap(a[1] + (b[1] - a[1]) * w)]; }, V = (k, i) => { const u = i - (lyg[k].T.fi - lyg[0].T.fi) / 360 * N, j = Math.floor(u + 1e-6), w = u - j, a = lyg[k].f(j, 0.3), b = lyg[k].f(j + 1, 0.3); return [ap(a[0] + (b[0] - a[0]) * w), ap(a[1] + (b[1] - a[1]) * w)]; };
   // strypas seka fasadą per kiekvieną aukštą: tiesi styga išlinkusioje sienoje pasinertų į stiklą
   const linija = (r, i, s) => { const a = eil[r], b = eil[r + 1], t = []; for (let k = a; k <= b; k++) t.push([...T(k, i + s * (k - a) / (b - a)), ap(Z[k])]); return t; };
   const l = Math.hypot((Z[Math.min(m, n)] - Z[0]), B.zingsnis || 6), pr = strypas(apkrova, l); let kiek = 0;
-  for (let r = 0; r + 1 < eil.length; r++) { const p = (r % 2) * q / 2;
+  for (let r = 0; r + 1 < eil.length; r++) { const p = p0 + (r % 2) * q / 2;
     for (let i = p; i < N + p; i += q) for (const s of [-q / 2, q / 2]) { K.el('rysys', 'konstrukcija', medz, { kelias: linija(r, i, s), profilis: pr.profilis, meta: { santvarineOda: true } }); kiek++; } }
-  for (let r = 0; r < eil.length; r++) { const p = (r % 2) * q / 2; // trumpos jungtys nuo mazgo į perdangą
+  for (let r = 0; r < eil.length; r++) { const p = p0 + (r % 2) * q / 2; // trumpos jungtys nuo mazgo į perdangą
     if (r) for (let i = p; i < N + p; i += q) K.el('sija', 'konstrukcija', medz, { kelias: [[...T(eil[r], i), ap(Z[eil[r]] - B.st / 2)], [...V(eil[r], i), ap(Z[eil[r]] - B.st / 2)]], profilis: 'CHS219x10' }); }
   return { ...pr, kiek };
 }
