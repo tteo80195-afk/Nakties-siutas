@@ -25,3 +25,6 @@ test('langų plotas ir brėžinys imami iš tos pačios fasado geometrijos', asy
   const g = langaiKraste({ id: 'p', sistema: 'plytos', modulis: [3, 0], param: { langai: 0.5 } }, { ilgis: 12, h: 3.3, i: 0 }) / (12 * 3.3); assert.ok(g > 0.2 && g < 0.45, String(g));
   const k = [[0, 0], [10, 0], [10, 10], [0, 10]], a = { z: 0, h: 3, kontura: k }; assert.equal(sienosUzFasado({ elementai: [] }, [a]), 0); assert.ok(Math.abs(sienosUzFasado({ elementai: [{ rusis: 'siena', medz: 'gelzbetonis-C30', pos: [5, 0.15, 0], dydis: [10, 0.3, 3] }] }, [a]) - 0.25) < 0.03);
 });
+test('bendra „salė“ ar nežinoma paskirtis sprendžiama iš patalpos pavadinimo', () => {
+  for (const [p, pav, k] of [['sale', 'Baseinų salė', 'baseinas'], ['sale', 'Didžioji salė', 'konferencijos'], ['susitikimu-kambarelis', 'x', 'konferencijos'], ['fokusas', 'Tylos kambarys', 'biuras'], ['x', 'Vadovo kabinetas', 'biuras'], ['biuras', 'Baseinų salė', 'biuras'], ['x', 'Drabužinė ir sandėlis', 'kita'], ['poilsis', 'Procedūrų kabinetas 1', 'poilsis'], ['koridorius', 'Skaitykla 2.1', 'biuras'], ['koridorius', 'Galerija prie pirčių', 'koridorius'], ['koridorius', 'Projektų erdvė 3', 'biuras'], ['koridorius', 'Liftų holas', 'koridorius'], ['koridorius', 'Tualetų prieškambaris', 'koridorius'], ['koridorius', 'Aukšto aikštelė', 'koridorius']]) assert.equal(kategorija(p, false, pav), k, `${p} / ${pav}`);
+});

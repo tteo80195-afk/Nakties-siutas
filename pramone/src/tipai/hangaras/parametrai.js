@@ -15,6 +15,7 @@ export const parametrai = [
   P('zingsnis', 'Rėmų žingsnis', 'Konstrukcija', 4.5, 9, 0.5, 6, 'm'),
   R('sniegas', 'Sniego rajonas', 'Konstrukcija', 'II', [['I', 'I – 1,2 kN/m²'], ['II', 'II – 1,6 kN/m²']], { statybininkui: true }),
   R('vejas', 'Vėjo rajonas', 'Konstrukcija', 'I', [['I', 'I – 24 m/s'], ['II', 'II – 28 m/s'], ['III', 'III – 32 m/s']], { statybininkui: true }),
+  P('gruntas', 'Grunto atsparumas (tikslina geologija)', 'Konstrukcija', 100, 250, 10, 200, 'kPa', { statybininkui: true }),
   R('siena', 'Sienos', 'Sienos ir stogas', 'pir', [['pir', 'Daugiasluoksnės plokštės (PIR)'], ['vata', 'Daugiasluoksnės plokštės (akmens vata)'], ['skarda', 'Profiliuota skarda, nešildoma']]),
   P('sienosStoris', 'Plokštės storis', 'Sienos ir stogas', 80, 200, 20, 120, 'mm', { rodyti: (p) => p.siena !== 'skarda' }),
   R('kryptis', 'Plokščių kryptis', 'Sienos ir stogas', 'horizontali', [['horizontali', 'Horizontali'], ['vertikali', 'Vertikali']], { rodyti: (p) => !arka(p) }),

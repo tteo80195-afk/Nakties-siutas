@@ -12,7 +12,7 @@ export function h(z, a, ...v) {
 }
 const nf = {};
 export const sk = (v, d = 0) => (v == null || !Number.isFinite(v) ? '–' : (nf[d] ||= new Intl.NumberFormat('lt-LT', { minimumFractionDigits: d, maximumFractionDigits: d })).format(v));
-export const formatas = { sk, eur: (v) => `${sk(v)} €`, m2: (v) => `${sk(v, Math.abs(v) < 100 ? 1 : 0)} m²`, m3: (v) => `${sk(v)} m³`, m: (v) => `${sk(v, 2)} m` };
+export const formatas = { sk, eur: (v) => `${sk(v)} €`, eurT: (v) => (v == null ? '–' : `${sk(Math.round(v / 1000) * 1000)} €`), m2: (v) => `${sk(v, Math.abs(v) < 100 ? 1 : 0)} m²`, m3: (v) => `${sk(v)} m³`, m: (v) => `${sk(v, 2)} m` };
 const I = (d) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const IK = {
   atgal: I('<path d="M12 4l-6 6 6 6"/>'), atsaukti: I('<path d="M7 4L3 8l4 4"/><path d="M3 8h9a4.5 4.5 0 010 9H8"/>'), grazinti: I('<path d="M13 4l4 4-4 4"/><path d="M17 8H8a4.5 4.5 0 000 9h4"/>'),

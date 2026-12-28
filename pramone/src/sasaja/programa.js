@@ -1,7 +1,8 @@
 // Programos būsena ir du ekranai: pastato pasirinkimas ir redaktorius.
 import { visiTipai, tipas } from '../tipai/registras.js';
 import { gaukSkydelius } from '../branduolys/registrai.js';
-import { sukurkModeli } from '../branduolys/modelis.js';
+import { sukurkModeli, aukstoRaktas } from '../branduolys/modelis.js';
+import { didziausiaPatalpa } from '../branduolys/patalpos.js';
 import { isvesk, papildykRadiniais } from '../branduolys/isvesk.js';
 import { naujasPastatas, naujasProjektas, aktyvus, iJson, isJson, saugykla } from '../branduolys/projektas.js';
 import { istorija } from '../branduolys/istorija.js';
@@ -80,7 +81,7 @@ export function paleisk(app) {
 
     const rodinys = seg([['3d', '3D'], ['planas', 'Planas']], (v) => { S.rodinys = v; atnaujinkVaizda(true); }, 'Rodinys');
     const laikas = h('button', { class: 'mg ik', onclick: () => keiskProjekta((p) => { p.laikas = p.laikas === 'vakaras' ? 'diena' : 'vakaras'; }) });
-    const rezS = seg(REZIMAI.map((r) => [r.id, r.pav]), (v) => { S.rez = v; if (v === 'aukstas' || v === 'vidus') S.aukstas ??= pirmas(); atnaujinkVaizda(true); }, 'Vaizdo režimas');
+    const rezS = seg(REZIMAI.map((r) => [r.id, r.pav]), (v) => { S.rez = v; if (v === 'vidus' && !S.zona && !S.rinkoAuksta) gerPatalpa(); if (v === 'aukstas' || v === 'vidus') S.aukstas ??= pirmas(); atnaujinkVaizda(true); }, 'Vaizdo režimas');
     const valdikliai = h('div', { class: 'kort', hidden: true }), info = h('div', { class: 'zin', hidden: true });
     const eit = h('div', { class: 'eit', hidden: true }, [['pr', '↑', 'Pirmyn'], ['ka', '←', 'Kairėn'], ['at', '↓', 'Atgal'], ['de', '→', 'Dešinėn']].map(([k, t, a]) => h('button', { 'aria-label': a, onpointerdown: () => V?.eik(k, true), onpointerup: () => V?.eik(k, false), onpointerleave: () => V?.eik(k, false), onpointercancel: () => V?.eik(k, false) }, t)));
     st.append(h('div', { class: 'plk vk' }, rodinys.el, h('div', { style: 'display:flex;gap:8px' }, h('button', { class: 'mg ik', 'aria-label': 'Rodyti visą pastatą', title: 'Rodyti visą', html: IK.taikinys, onclick: () => V?.kameraPagal(S.rez, V.param) }), laikas)), h('div', { class: 'plk ap' }, valdikliai, rezS.el), eit, info);
@@ -94,8 +95,10 @@ export function paleisk(app) {
       for (const s of ui.skydai) s.pasirink?.(e.id);
     });
     const pirmas = () => { const m = modelis(aktyvus(P)).m; return (m.aukstai.find((a) => a.nr === 1) || m.aukstai.find((a) => a.nr >= 0) || m.aukstai[0]).id; };
+    // „Viduje“ atsidaro didžiausioje įrengtoje patalpoje, kol vartotojas pats nepasirinko aukšto
+    const gerPatalpa = () => { const m = modelis(aktyvus(P)).m, z = didziausiaPatalpa(m); if (z) { S.aukstas = aukstoRaktas(m, z.aukstas).id; S.zona = z.id; } };
     const k = () => { const b = aktyvus(P), x = modelis(b); return { modelis: x.m, D: x.D, visi: P.pastatai.map((q) => ({ id: q.id, pav: q.pav, ...(({ m, D }) => ({ modelis: m, D }))(modelis(q)) })), projektas: P, pastatas: b, statybininkams: P.versija === 'statybininkams', keisk, keiskProjekta, keiskVartotojo, rodyk, formatas, h }; };
-    function rodyk({ vaizdas, aukstas, zona, elementai } = {}) { S.rodinys = vaizdas === 'planas' ? 'planas' : '3d'; if (vaizdas && vaizdas !== 'planas') S.rez = vaizdas; if (aukstas != null) S.aukstas = aukstas; if (zona) S.zona = zona; S.pazymeti = elementai || null; atnaujinkVaizda(!!vaizdas); }
+    function rodyk({ vaizdas, aukstas, zona, elementai } = {}) { S.rodinys = vaizdas === 'planas' ? 'planas' : '3d'; if (vaizdas && vaizdas !== 'planas') S.rez = vaizdas; if (aukstas != null) { S.aukstas = aukstas; S.zona = null; S.rinkoAuksta = true; } if (zona) S.zona = zona; else if (vaizdas === 'vidus' && !S.zona && !S.rinkoAuksta) gerPatalpa(); S.pazymeti = elementai || null; atnaujinkVaizda(!!vaizdas); }
 
     const pl = planoLangas(kurPl, { gauk: () => { const b = aktyvus(P); return { modelis: modelis(b).m, pastatas: b, aukstas: S.aukstas, pazymeti: S.pazymeti }; }, rasyk: (fn) => keiskVartotojo(fn), pasirinkta: (b) => { S.pazymeti = b ? [b.id] : null; pl.piesk(); } });
     // skydeliai
@@ -143,12 +146,13 @@ export function paleisk(app) {
     // vaizdas
     function atnaujinkVaizda(kamera = false) {
       const b = aktyvus(P), x = modelis(b), m = x.m, a3 = S.rodinys === '3d' && V; if (!m.aukstai.some((a) => a.id === S.aukstas)) S.aukstas = null;
+      const kas = `${b.id}/${b.sablonas}`; if (S.kas !== kas) { const buvo = S.kas; S.kas = kas; if (buvo) { S.zona = null; S.rinkoAuksta = false; if (S.rez === 'vidus') gerPatalpa(); } }
       kur3d.hidden = !a3; kurPl.hidden = !!a3; rodinys.rasyk(S.rodinys); rezS.rasyk(S.rez); rezS.el.hidden = !a3; eit.hidden = !(a3 && S.rez === 'vidus');
-      if (a3) { if (V.laikas !== P.laikas) V.nustatykLaika(P.laikas); V.aplinka = aplinkosId(); const t0 = performance.now(); V.nustatyk(P.pastatai.map((q) => ({ id: q.id, modelis: modelis(q).g, pos: q.pos, kampas: q.kampas })), b.id); x.ms3d = performance.now() - t0; V.rezimas(S.rez, S.rez === 'pjuvis' ? S.pjuvis : { aukstas: S.aukstas, zona: S.zona }, kamera); if (S.rez === 'vidus' && V.zonaId) S.zona = V.zonaId; V.pazymek(S.pazymeti || (S.pasirinkta ? [S.pasirinkta] : null)); }
+      if (a3) { if (V.laikas !== P.laikas) V.nustatykLaika(P.laikas); V.aplinka = aplinkosId(); const t0 = performance.now(); V.nustatyk(P.pastatai.map((q) => ({ id: q.id, modelis: modelis(q).g, pos: q.pos, kampas: q.kampas })), b.id); x.ms3d = performance.now() - t0; V.rezimas(S.rez, S.rez === 'pjuvis' ? S.pjuvis : { aukstas: S.aukstas, zona: S.zona }, kamera); if (!kamera && x.kadruota !== x.g) V.perkadruok(); x.kadruota = x.g; if (S.rez === 'vidus' && V.zonaId) S.zona = V.zonaId; V.pazymek(S.pazymeti || (S.pasirinkta ? [S.pasirinkta] : null)); }
       laikas.innerHTML = P.laikas === 'vakaras' ? IK.saule : IK.menulis; laikas.setAttribute('aria-label', P.laikas === 'vakaras' ? 'Rodyti dieną' : 'Rodyti vakarą'); laikas.title = laikas.getAttribute('aria-label');
       const auk = !a3 || S.rez === 'aukstas' || S.rez === 'vidus'; if (auk) S.aukstas ??= pirmas(); valdikliai.hidden = !(auk || S.rez === 'pjuvis');
       if (auk) {
-        const e = m.aukstai.slice().sort((p, q) => p.nr - q.nr), i = e.findIndex((q) => q.id === S.aukstas), eik = (j) => { S.aukstas = e[Math.max(0, Math.min(e.length - 1, j))].id; S.zona = null; atnaujinkVaizda(S.rez === 'vidus' || S.rez === 'aukstas'); };
+        const e = m.aukstai.slice().sort((p, q) => p.nr - q.nr), i = e.findIndex((q) => q.id === S.aukstas), eik = (j) => { S.aukstas = e[Math.max(0, Math.min(e.length - 1, j))].id; S.zona = null; S.rinkoAuksta = true; atnaujinkVaizda(S.rez === 'vidus' || S.rez === 'aukstas'); };
         const s = h('select', { 'aria-label': 'Aukštas', onchange: () => eik(s.selectedIndex) }, e.map((q) => h('option', {}, `${aukstoPav(q)}${q.paskirtis ? ` – ${paskirtiesPav(q.paskirtis).toLowerCase()}` : ''}`))); s.selectedIndex = i;
         const zz = a3 && S.rez === 'vidus' ? m.zonos.filter((z) => (z.aukstas === S.aukstas || z.aukstas === e[i].nr) && !z.lauke) : [], zs = zz.length ? h('select', { 'aria-label': 'Patalpa', onchange: () => { S.zona = zz[zs.selectedIndex].id; atnaujinkVaizda(true); } }, zz.map((z) => h('option', {}, z.pav || paskirtiesPav(z.paskirtis)))) : null; if (zs) zs.selectedIndex = Math.max(0, zz.findIndex((z) => z.id === S.zona));
         valdikliai.replaceChildren(h('button', { class: 'mg ik', 'aria-label': 'Žemesnis aukštas', html: IK.minus, disabled: i <= 0, onclick: () => eik(i - 1) }), s, h('button', { class: 'mg ik', 'aria-label': 'Aukštesnis aukštas', html: IK.plius, disabled: i >= e.length - 1, onclick: () => eik(i + 1) }), ...(zs ? [zs] : []));
@@ -160,7 +164,7 @@ export function paleisk(app) {
     }
     ui = {
       S, k, skydai: gaukSkydelius(), atnaujink(kamera) {
-        if (document.activeElement !== pavad) pavad.value = P.pav; bA.disabled = !ist.galiAtsaukti; bG.disabled = !ist.galiGrazinti; ver.rasyk(P.versija);
+        if (document.activeElement !== pavad) pavad.value = P.pav; bA.disabled = !ist.galiAtsaukti; bG.disabled = !ist.galiGrazinti; ver.rasyk(P.versija); root.classList.toggle('sb', P.versija === 'statybininkams');
         atnaujinkVaizda(kamera); skydeliuAtn();
       }, skydeliuAtn, rodyk,
     };
