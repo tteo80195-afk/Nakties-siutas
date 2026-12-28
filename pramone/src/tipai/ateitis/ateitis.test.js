@@ -35,6 +35,9 @@ test('liftų šablonuose pakanka rytiniam pikui, o „Būstinės“ atriumas nev
   for (const [id, m] of M) { const S = m.aukstai.reduce((s, a) => s + Math.abs(plotas(a.kontura)) - (a.skyles || []).reduce((q, k) => q + Math.abs(plotas(k)), 0), 0), l = m.branduoliai.reduce((s, b) => s + (b.liftai || 0), 0); assert.ok(l >= 2, id); if (m.aukstai.length > 8) assert.ok(S / l < 4200, `${id}: vienam liftui ${Math.round(S / l)} m²`); }
   const b = M.find(([i]) => i === 'bustine')[1]; assert.ok(Math.max(...b.aukstai.map((a) => a.z)) <= 26.5);
 });
+test('lenktų pastatų branduoliuose nupiešta tiek liftų ir durų, kiek skaičiuojama', () => {
+  for (const id of ['ziedas', 'tyrimu-centras', 'pusmenulis']) { const m = M.find(([i]) => i === id)[1], n = m.branduoliai.reduce((s, b) => s + b.liftai, 0); assert.equal(m.elementai.filter((e) => e.rusis === 'liftas').reduce((s, e) => s + (e.kartoti?.length || 1), 0), n, id); assert.equal(m.elementai.filter((e) => e.rusis === 'durys' && e.meta?.liftas).length, n * m.param.aukstai, id); }
+});
 test('visos elementų medžiagos yra registre', () => { for (const [id, m] of M) for (const e of m.elementai) assert.ok(!e.medz || MEDZIAGOS[e.medz], `${id}: ${e.medz}`); });
 test('kiekvienas antžeminis aukštas turi grindų dangą, baldų ir branduolį', () => {
   for (const [id, m] of M) { if (id === 'biosfera') continue; const gr = m.elementai.filter((e) => e.meta?.grindys), z = new Set(gr.flatMap((e) => (e.kartoti || [[0, 0, 0]]).map((k) => Math.round((e.pos[2] + k[2]) * 100)))); for (const a of m.aukstai) if (a.nr > 1) assert.ok(z.has(Math.round(a.z * 100)), `${id}: ${a.id} be grindų`);
