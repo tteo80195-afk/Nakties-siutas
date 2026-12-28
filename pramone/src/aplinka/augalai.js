@@ -48,7 +48,7 @@ export function medzioGeometrija(THREE, rusis = 'liepa', seed = 1, toli = false)
   const f = rnd(seed * 977 + rusis.length), K = new Rinkinys(), L = new Rinkinys();
   const P = { liepa: { y0: 0.26, y1: 0.98, r: 0.31, n: 24, lapu: 62, d: 0.028, kup: 0.13 }, berzas: { y0: 0.24, y1: 1, r: 0.2, n: 22, lapu: 48, d: 0.022, kup: 0.1 }, pusis: { y0: 0.5, y1: 1, r: 0.27, n: 18, lapu: 64, d: 0.024, kup: 0.115 }, kolona: { y0: 0.12, y1: 1, r: 0.12, n: 22, lapu: 48, d: 0.022, kup: 0.09 }, krumas: { y0: 0.15, y1: 0.85, r: 0.5, n: 14, lapu: 46, d: 0.075, kup: 0.28 } }[rusis] || {};
   const virs = P.y0 + (P.y1 - P.y0) * 0.62, lenk = [(f() - 0.5) * 0.05, (f() - 0.5) * 0.05];
-  if (rusis !== 'krumas') { kugis(K, [0, 0, 0], [lenk[0], P.y0, lenk[1]], 0.021, 0.015, 9); kugis(K, [lenk[0], P.y0, lenk[1]], [lenk[0] * 1.5, virs, lenk[1] * 1.5], 0.015, 0.006); kugis(K, [0, 0, 0], [0, 0.03, 0], 0.03, 0.021, 9); }
+  if (rusis !== 'krumas') { kugis(K, [0, 0, 0], [lenk[0], P.y0, lenk[1]], 0.021, 0.015, 9); kugis(K, [lenk[0], P.y0, lenk[1]], [lenk[0] * 1.5, virs, lenk[1] * 1.5], 0.015, 0.006); kugis(K, [0, 0, 0], [lenk[0] * 0.3, P.y0 * 0.3, lenk[1] * 0.3], 0.027, 0.0185, 9); }
   for (let i = 0; i < P.n; i++) {
     const t = (i + 0.5) / P.n, y = P.y0 + P.kup * 0.7 + (P.y1 - P.y0 - P.kup * 1.5) * t, a = i * 2.39996 + f() * 0.6;
     const forma = rusis === 'pusis' ? 0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.1)) : Math.pow(Math.sin(Math.PI * (0.12 + 0.83 * t)), 0.75), q = P.r * forma * (0.35 + 0.65 * Math.sqrt(f())) * 0.82;

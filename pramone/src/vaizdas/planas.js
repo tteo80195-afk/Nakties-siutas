@@ -33,7 +33,9 @@ export function planas(m, aukstas, { matmenys = true, asys = true, etiketes = tr
 
   // elementai: baldai, laiptai, tada sienos, durys, kolonos
   const lygis = { zenklas: 0, vieta: 0, baseinas: 0, rampa: 1, laiptai: 1, liftas: 1, iranga: 2, suolas: 2, krosnis: 2, baldas: 2, automobilis: 2, pertvara: 3, siena: 3, durys: 4, vartai: 4, langas: 4, kolona: 5 };
-  const kop = new Map(), el = m.elementai.filter((e) => { if (!(e.rusis in lygis) || (!baldai && lygis[e.rusis] === 2)) return false; const k = kopijosAukste(m, e, a); if (k.length) kop.set(e, k); return k.length > 0; }).sort((p, q) => lygis[p.rusis] - lygis[q.rusis]);
+  const aPl = plotas(a.kontura), kop = new Map(), el = m.elementai.filter((e) => { if (!(e.rusis in lygis) || (!baldai && lygis[e.rusis] === 2)) return false;
+    if (e.dydis && !e.kelias && ((e.rusis === 'langas' && Math.min(e.dydis[0], e.dydis[1]) > 0.9) || (lygis[e.rusis] === 2 && e.dydis[0] * e.dydis[1] > 0.25 * aPl))) return false; // stoglangiai ir visą pastatą gaubiantys modeliai plano neuždengia
+    const k = kopijosAukste(m, e, a); if (k.length) kop.set(e, k); return k.length > 0; }).sort((p, q) => lygis[p.rusis] - lygis[q.rusis]);
   const plona = f2(Math.max(0.02, u * 0.05));
   let n = 0;
   for (const e of el) {
@@ -83,8 +85,8 @@ export function planas(m, aukstas, { matmenys = true, asys = true, etiketes = tr
   if (asys && m.asys) {
     const r = u * 0.85, ret = (v) => { const s = []; let pr = -Infinity; for (const [i, x] of v.entries()) if (x - pr >= r * 2.1) { s.push([i, x]); pr = x; } return s; };
     const raide = (i) => (i >= 24 ? 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(i / 24) - 1] : '') + 'ABCDEFGHJKLMNPQRSTUVWXYZ'[i % 24];
-    for (const [i, x] of ret(m.asys.x || [])) o.push(`<path d="M${f2(x)} ${f2(d.y0 - u * 2.6)}V${f2(d.y1 + u * 0.8)}" stroke="#b06a3b" stroke-opacity=".5" stroke-width="${f2(u * 0.05)}" stroke-dasharray="${f2(u)} ${f2(u * 0.3)} ${f2(u * 0.2)} ${f2(u * 0.3)}"/><circle cx="${f2(x)}" cy="${f2(d.y0 - u * 3.5)}" r="${f2(r)}" fill="#fff" stroke="#b06a3b" stroke-width="${f2(u * 0.07)}"/><text x="${f2(x)}" y="${f2(d.y0 - u * 3.5)}" font-size="${f2(u * 0.9)}" text-anchor="middle" dominant-baseline="central" fill="#8a4d24">${i + 1}</text>`);
-    for (const [i, y] of ret(m.asys.y || [])) o.push(`<path d="M${f2(d.x0 - u * 2.6)} ${f2(y)}H${f2(d.x1 + u * 0.8)}" stroke="#b06a3b" stroke-opacity=".5" stroke-width="${f2(u * 0.05)}" stroke-dasharray="${f2(u)} ${f2(u * 0.3)} ${f2(u * 0.2)} ${f2(u * 0.3)}"/><circle cx="${f2(d.x0 - u * 3.5)}" cy="${f2(y)}" r="${f2(r)}" fill="#fff" stroke="#b06a3b" stroke-width="${f2(u * 0.07)}"/><text x="${f2(d.x0 - u * 3.5)}" y="${f2(y)}" font-size="${f2(u * 0.9)}" text-anchor="middle" dominant-baseline="central" fill="#8a4d24">${raide(i)}</text>`);
+    for (const [i, x] of ret(m.asys.x || [])) o.push(`<path d="M${f2(x)} ${f2(dy0 - u * 2.6)}V${f2(d.y1 + u * 0.8)}" stroke="#b06a3b" stroke-opacity=".5" stroke-width="${f2(u * 0.05)}" stroke-dasharray="${f2(u)} ${f2(u * 0.3)} ${f2(u * 0.2)} ${f2(u * 0.3)}"/><circle cx="${f2(x)}" cy="${f2(dy0 - u * 3.5)}" r="${f2(r)}" fill="#fff" stroke="#b06a3b" stroke-width="${f2(u * 0.07)}"/><text x="${f2(x)}" y="${f2(dy0 - u * 3.5)}" font-size="${f2(u * 0.9)}" text-anchor="middle" dominant-baseline="central" fill="#8a4d24">${i + 1}</text>`);
+    for (const [i, y] of ret(m.asys.y || [])) o.push(`<path d="M${f2(dx0 - u * 2.6)} ${f2(y)}H${f2(d.x1 + u * 0.8)}" stroke="#b06a3b" stroke-opacity=".5" stroke-width="${f2(u * 0.05)}" stroke-dasharray="${f2(u)} ${f2(u * 0.3)} ${f2(u * 0.2)} ${f2(u * 0.3)}"/><circle cx="${f2(dx0 - u * 3.5)}" cy="${f2(y)}" r="${f2(r)}" fill="#fff" stroke="#b06a3b" stroke-width="${f2(u * 0.07)}"/><text x="${f2(dx0 - u * 3.5)}" y="${f2(y)}" font-size="${f2(u * 0.9)}" text-anchor="middle" dominant-baseline="central" fill="#8a4d24">${raide(i)}</text>`);
   }
   if (matmenys) {
     const y = d.y1 + u * 2.6, x = d.x1 + u * 2.6, s = `stroke="#59636a" stroke-width="${f2(u * 0.07)}"`, t = u * 0.35;

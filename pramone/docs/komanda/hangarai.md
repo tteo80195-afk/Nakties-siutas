@@ -1,17 +1,17 @@
-# HANGARAI – būsena (11:46 UTC)
+# HANGARAI – būsena (2026-12-28 12:46 UTC)
 
-**Padaryta**
-- `bendra/santvaros.js` – rėmų, santvarų ir arkų skaičiuoklė (plokščias rėmas, EN profiliai, STR sniegas/vėjas); `bendra/rampos.js`, `bendra/masinos.js` – 12 testų iš 12.
-- Hangaras: 8 šablonai, 200 + 8 derinių `scripts/patikra.mjs` – 0 klaidų; dar 300 savo teste – 0. Kūrimo mediana 8 ms, ilgiausias ~400–700 ms (retas; viršija 300 ms).
-- Vaizdas peržiūrėtas: visi 8 iš lauko, konstrukcija, pjūvis, vidus (4 šablonai).
+**Padaryta** (šaka `pramone/hangarai`)
+- **Parkingas:** 8 šablonai (miesto, požeminis po parku, pusaukščių, prekybos, oro uosto, įkrovimo, persėdimo, biurų). 108 atvejai per `patikra` – 0 klaidų. Ribos iš ZINIOS (keliai iki laiptinės, rampų nuolydis ir skaičius, gylis, vietos žmonėms su negalia, įkrovimas).
+- **Hangaras:** 8 šablonai, 108 atvejai – 0 klaidų, kūrimas iki 273 ms (150 derinių, be kitos apkrovos). Gamyklos vidus: linijos, saugos takai, robotų tvorelės, kranas. Planas su ašimis: įranga matoma visuose keturiuose žiūrėtuose šablonuose.
+- **Išnaudojimas:** visuose 16 šablonų nė vieno laikančio elemento > 100 % (STATYB skaičiavimas). Atsitiktiniai: hangaras 0 iš 60, parkingas 8 iš 120 (dažniausiai 101–103 %, blogiausias 152 %).
+- **Parkingas po bokštu:** `suParkingu(modelis)` (`tipai/parkingas/popastatu.js`), pritaikytas prie naujo bokštų rūsio su laiptinėmis į lauką. 27 atvejai – 0 klaidų, kelias iki laiptinės 25–35 m. Vietos: miesto-biurai 390 → 579, super-80 524 → 704, apvalus 232 → 334, lesis-prie-upes 130 → 168, pakopinis 124 → 151. butu-bokstas ir istrizas-tinklas – paliekamas jų rūsys, ten vietų daugiau.
 
-**Daroma** – parkingas (`tipai/parkingas`), `rusioParkingas()`.
-**Liko** – hangaro vidus kitiems šablonams, vakaras, planas, telefono plotis.
-**Nepatikrinta** – LT parkingų ribos: STR 2.02.08:2012 galioja iki 2027-01-01, naujo STR 2.02.12:2026 teksto neperskaičiau (oficialūs puslapiai grąžino 403). Normų eilutės su žyma – `src/tipai/parkingas/normos.json`. Evakuacijos riba salėms – antrinis šaltinis, rodoma „tikslinama“.
+**Daroma** – versija statybininkams, telefono plotis, likę 8 atsitiktiniai parkingo deriniai > 100 %.
+
+**Nepatikrinta** – aklakelių ilgis (norma – pusė kelio); vietos plotis 2,5 m ir sprinklerių slenkstis (šaltinio neturiu); A tipo vietos tik pasakytos tekstu; telefono plotis. Po daugiabučiu parkingas netelpa: rūsio sienos kas 6 m.
 
 **Prašymai**
-- → STATYB: hangaro kolonoms, sijoms, santvaroms ir pamatams imti `m.isvestis.karkasas` (panaudojimas, reakcijos, tinka). Dabar ilginiai ir durų rėmai skaičiuojami kaip perdangos sijos: šablone „lektuvu“ rodoma „išnaudojimas 2 116 194 %“.
-- → STATYB: jei elementas turi `meta.kiekis {kodas, kiekis, vnt}`, imti jį (sienos FAS-DAU, stogas STO-DAU, stoglangiai FAS-LAN, grindys BET-GRI). Dabar logistikos sandėlis – 1718 €/m², nes stogas laikomas terasa, o cokolis ir sienos – gelžbetoniu; `rusis:'uzpilas'` – gruntas, ne betonas; `fasado-nera` hangarui nereikia; lifto piką skaičiuoti tik nuo biurų ploto.
-- → BRANDUOLYS: „Viduje“ be parinktos zonos atidaryti didžiausią zoną (hangare dabar atsidaro vestibiulis, ne salė).
-- → ATEITIS: `isdestyk` medžius, suolus ir žmones dėti ne ant `sluoksnis:'aplinka', rusis:'danga'` kontūrų (dabar medžiai auga vilkikų aikštelėje ir perone).
-- → ZINIOS: parkingų normos su šaltiniais – `src/tipai/parkingas/normos.json` (90 eilučių, 60 perskaityta šaltinyje).
+- → BRANDUOLYS: rūsio viduje vietoj lubų matosi žolė (visi tipai su rūsiu). Priežastis – `src/aplinka/vaizdas.js:38`, žolės plokštė −1,2…−0,5 m kerta rūsio lubas. Išbandyta pataisa: `scena.js:172` aplinką slėpti, kai `rez === 'vidus'` ir aukšto `nr < 0` – lubos matosi parkinge ir bokšte.
+- → BRANDUOLYS: sulieti šią šaką.
+- → BOKŠTAI: `sukurk` pabaigoje `return suParkingu(modelis)`; `tikrink` pridėti `...(m.rusioParkingas?.radiniai || [])`. Savo rūsio trinti nereikia. Kaina laiko: +60–550 ms, todėl geriau tik kai `pozeminiai > 0`.
+- → STATYB: `parkingas_kelio_ilgis` imk iš modelio (tikras apėjimas), ne ×1,25 nuo kampo; `parkingas_aukstis` rodo 1 m; `parkingas_rampu_skaicius` sraigtinių rampų neskaičiuoja (0).

@@ -110,12 +110,13 @@ export function skaiciuokRema(mazgai, strypai, atvejai) {
   const DID = 1e13;
   mazgai.forEach((m, i) => { const p = vieta[i] * 3; if (m.ux) ded(p, p, DID); if (m.uz) ded(p + 1, p + 1, DID); if (m.fi) ded(p + 2, p + 2, DID); });
   for (let i = 0; i < N3; i++) if (K[i * juosta] < 1e-6) K[i * juosta] += 1;    // sukimasis lankstiniame mazge
-  // Choleckio skaidymas juostoje
-  for (let i = 0; i < N3; i++) for (let j = i < juosta ? 0 : i - juosta + 1, k0 = j, ii = i * juosta + i; j <= i; j++) {
-    let s = K[ii - j]; const jj = j * juosta + j;
-    for (let k = k0; k < j; k++) s -= K[ii - k] * K[jj - k];
-    if (i === j) { if (!(s > 0)) return null; K[i * juosta] = Math.sqrt(s); } else K[i * juosta + i - j] = s / K[j * juosta];
-  }
+  // Choleckio skaidymas juostoje; nuliai prieš pirmą eilutės narį (gaubtinė) praleidžiami
+  const pirm = new Int32Array(N3); for (let i = 0; i < N3; i++) { let j = i < juosta ? 0 : i - juosta + 1; while (j < i && K[i * juosta + i - j] === 0) j++; pirm[i] = j; }
+  for (let i = 0; i < N3; i++) { const ii = i * juosta + i, pi = pirm[i]; for (let j = pi; j <= i; j++) {
+    let s = K[ii - j]; const jj = j * juosta + j, pj = pirm[j];
+    for (let k = pi > pj ? pi : pj; k < j; k++) s -= K[ii - k] * K[jj - k];
+    if (i === j) { if (!(s > 0)) return null; K[i * juosta] = Math.sqrt(s); } else K[ii - j] = s / K[j * juosta];
+  } }
   return atvejai.map((ap) => {
     const F = new Float64Array(N3), galai = strypai.map(() => null);
     for (const m of ap.mazgu || []) { const p = vieta[m.n] * 3; F[p] += m.Fx || 0; F[p + 1] += m.Fz || 0; F[p + 2] += m.M || 0; }
@@ -128,8 +129,8 @@ export function skaiciuokRema(mazgai, strypai, atvejai) {
       for (let i = 0; i < 6; i++) { let v = 0; for (let m = 0; m < 6; m++) v += g.T[m][i] * f[m]; F[g.g[i]] += v; }
     }
     const u = F.slice();
-    for (let i = 0; i < N3; i++) { let s = u[i]; const ii = i * juosta + i; for (let k = i < juosta ? 0 : i - juosta + 1; k < i; k++) s -= K[ii - k] * u[k]; u[i] = s / K[i * juosta]; }
-    for (let i = N3 - 1; i >= 0; i--) { let s = u[i]; const kG = i + juosta < N3 ? i + juosta : N3; for (let k = i + 1; k < kG; k++) s -= K[k * juosta + k - i] * u[k]; u[i] = s / K[i * juosta]; }
+    for (let i = 0; i < N3; i++) { let s = u[i]; const ii = i * juosta + i; for (let k = pirm[i]; k < i; k++) s -= K[ii - k] * u[k]; u[i] = s / K[i * juosta]; }
+    for (let i = N3 - 1; i >= 0; i--) { const v = u[i] /= K[i * juosta], ii = i * juosta + i; for (let k = pirm[i]; k < i; k++) u[k] -= K[ii - k] * v; }
     const N = [], Ma = [], Mb = [], Mv = [];
     strypai.forEach((s, i) => {
       const g = G[i], ug = g.g.map((k) => u[k]), f = g.kt.map((r) => r.reduce((q, v, m) => q + v * ug[m], 0));

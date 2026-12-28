@@ -53,11 +53,11 @@ export function pjaukStac(k, x0, y0, x1, y1) {
 /** Pašalina sutampančius ir vienoje tiesėje esančius taškus. */
 export function valyk(k, tol = 1e-4) {
   let o = k.filter((p, i) => { const q = k[(i + 1) % k.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-4; });
-  o = o.filter((p, i) => {
-    const a = o[(i + o.length - 1) % o.length], b = o[(i + 1) % o.length];
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    return Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / l > tol;
-  });
+  // po vieną: išmetus tašką, kaimynai vertinami iš naujo (kitaip dingtų abu gretimi beveik sutampantys taškai ir visas plotas)
+  for (let i = 0; i < o.length && o.length > 2; i++) {
+    const p = o[i], a = o[(i + o.length - 1) % o.length], b = o[(i + 1) % o.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    if (Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / l <= tol) { o.splice(i, 1); i--; }
+  }
   return o.length > 2 ? o : [];
 }
 /** Lygiagretus poslinkis į vidų (d > 0). d – skaičius arba funkcija kraštinei (i, a, b) → m. Tinka iškiliems ir stačiakampiams L formos kontūrams. */
@@ -213,3 +213,5 @@ export function sienosDalys(s, h) {
 
 /** Perdangos laukai dažytoms luboms: modelis ir trumpas kontūro raktas, kad skirtingos plokštės nesusilietų talpykloje. */
 export function dazytosLubos(kontura, skyles, storis) { let h = 7; for (const c of JSON.stringify([kontura, skyles, storis])) h = (h * 31 + c.charCodeAt(0)) >>> 0; return { modelis: 'perdanga-dazyta', vaizdui: { k: h.toString(36) } }; }
+/** Kairysis kontūro kraštas aukščio juostoje y ± h (didžiausias x, kad daiktas niekur neišlįstų). */
+export function krastinis(k, y, h) { let m = -Infinity; for (const yy of [y - h, y, y + h]) { let x0 = Infinity; k.forEach((a, i) => { const b = k[(i + 1) % k.length]; if ((a[1] - yy) * (b[1] - yy) <= 0 && Math.abs(a[1] - b[1]) > 1e-9) x0 = Math.min(x0, a[0] + ((yy - a[1]) / (b[1] - a[1])) * (b[0] - a[0])); }); if (x0 < Infinity) m = Math.max(m, x0); } return m; }

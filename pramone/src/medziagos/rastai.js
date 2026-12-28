@@ -22,7 +22,7 @@ vec3 dangus(vec3 d, float vak, bool sod){
     float e=fwidth(d.y)+.004; float m=1.-smoothstep(ht-e,ht+e,d.y);
     vec3 nam=mix(vec3(.42,.46,.50)+.14*hA(a*5.1),vec3(.055,.06,.085)+vec3(.20,.13,.07)*step(.72,hB(floor(vec2(az*17.,d.y*210.))))*(1.-smoothstep(.2,.8,fwidth(d.y*210.))),vak);
     c=mix(c,nam,m*.85);
-    vec3 zem=mix(vec3(.44,.47,.46)+.10*fbm(d.xz/max(-d.y,.08)*2.),vec3(.05,.05,.06),vak); c=mix(c,zem,smoothstep(.02,-.05,d.y));
+    vec3 zem=mix(vec3(.55,.60,.63)+.10*fbm(d.xz/max(-d.y,.08)*2.),vec3(.05,.05,.06),vak); c=mix(c,zem,smoothstep(.02,-.05,d.y));
   }
   return c; }
 `;
@@ -35,13 +35,14 @@ export const RUKAS = `outgoingLight=mix(outgoingLight,mix(vec3(.72,.80,.86),vec3
 export const RASTAI = {
   betonas: `float n=fbm(q*.55)*.6+fbm(q*vec2(3.1,2.4))*.4; sp*=.94+.12*n; si+=.08*(n-.5); sp*=1.-.04*smoothstep(.62,.8,nB(q*vec2(1.3,.9)+7.)); au=.002*nB(q*34.);`,
   plokste: `sp*=.975+.05*hB(floor(q/vec2(1.5,3.)))+.02*(fbm(q*.4)-.5);`,
-  briaunos: `float b=abs(fract(q.y/.30)-.5); float g=smoothstep(.40,.46,b)*min(1.,.05/max(fwidth(q.y),1e-4)); sp*=1.-.20*g; au=-.010*g; sp*=.985+.03*fbm(q*.3);`,
+  // iš toli, kai banga nebetelpa į 2–3 taškus, raštas ištirpsta į vidurkį – kitaip stogas marguoja apskritimais
+  briaunos: `float bfw=fwidth(q.y)/.30, bg=1.-smoothstep(.12,.38,bfw); float b=abs(fract(q.y/.30)-.5); float g=mix(.15,smoothstep(.40-bfw,.46+bfw,b),bg); sp*=1.-.20*g; au=-.010*g*bg; sp*=.985+.03*fbm(q*.3);`,
   tinklas: `vec2 e=q/vec2(.16,.075); e.x+=.5*mod(floor(e.y),2.); vec2 f=abs(fract(e)-.5); float k=f.x+f.y; float fw=fwidth(e.y); if(fw<.55 && k<.33) discard;`,
   keramika: `float eil=floor(q.y/.30); float st=q.x/1.2+.5*mod(eil,2.); sp*=.88+.22*hB(vec2(eil,floor(st))); float t=max(tarpas(q.y,.30,.012),tarpas(q.x+.6*mod(eil,2.),1.2,.008)); sp*=1.-.6*t; au=-.006*t; sp*=.95+.1*fbm(q*vec2(9.,2.));`,
   plytos: `float eil=floor(q.y/.077); float st=q.x/.25+.5*mod(eil,2.); float v=hB(vec2(eil,floor(st))); float ar=1.-smoothstep(.02,.12,fwidth(q.y)); sp*=mix(1.,.70+.48*v,ar)*(.92+.16*fbm(q*.6)); float t=max(tarpas(q.y,.077,.011),tarpas(q.x+.125*mod(eil,2.),.25,.011)); sp=mix(sp,vec3(1.18,1.22,1.25),t*.55); au=-.005*t+.001*v;`,
   lubos: `sp*=.985+.03*fbm(q*.3); rSv=.30; if(NN.y<-.7){ rSv=.42; sp*=vec3(1.10,1.16,1.27); vec2 lz=q/vec2(2.4); vec2 lc=(fract(lz)-.5)*2.4; float lr=length(lc), lw=fwidth(q.x)+.004; rEm=(1.-smoothstep(.075-lw,.075+lw,lr))*min(1.,.02/lw)*(.8+1.6*uVakaras)+.20*uVakaras*exp(-lr*.9); sp*=1.-.10*max(tarpas(q.x+1.2,2.4,.02),tarpas(q.y+1.2,2.4,.02)); }`,
   // ąžuolo lamelės: 6 cm lentelė, 3 cm šešėlinis tarpas
-  lameles: `float lx=q.x/.09, lf=fract(lx), ln=floor(lx); float lw2=fwidth(lx); float tp=smoothstep(.66-lw2,.66+lw2,lf); tp=mix(tp,.34,smoothstep(.35,1.1,lw2)); float gy=fbm(vec2(q.x*38.+hA(ln)*20.,q.y*1.1+hA(ln)*9.)); sp*=(.84+.22*hA(ln)+.30*(gy-.4)); sp*=1.-.80*tp; au=-.02*tp; rSv=.42;`,
+  lameles: `float lx=q.x/.09, lf=fract(lx), ln=floor(lx); float lw2=fwidth(lx); float tp=smoothstep(.66-lw2,.66+lw2,lf); tp=mix(tp,.34,smoothstep(.18,.60,lw2)); float gy=fbm(vec2(q.x*38.+hA(ln)*20.,q.y*1.1+hA(ln)*9.)); sp*=(.84+.22*hA(ln)+.30*(gy-.4)); sp*=1.-.80*tp; au=-.02*tp*(1.-smoothstep(.10,.32,lw2)); rSv=.42;`,
   apsviesta: `rSv=.55;`,
   baltas: `sp*=.99+.02*fbm(q*.4); rSv=.26;`,
   tinkas: `rSv=.34; sp*=.95+.09*fbm(q*.35); au=.0016*nB(q*48.); sp*=.985+.03*nB(q*20.);`,
