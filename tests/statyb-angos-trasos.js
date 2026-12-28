@@ -4,12 +4,14 @@
 // 2) vandens stovas ne tame pačiame taške kaip nuotekų stovas;
 // 3) kiekvienas difuzorius ir vandens prietaisas trasa pasiekiamas nuo įrenginio, stovo ar šachtos (tarpas iki 1 m – sienos storis);
 // 4) stovų schemoje prietaisas prie to stovo, prie kurio jį jungia vamzdis plane; stovų vardai nesikartoja;
+// 7) vamzdžių ir ortakių metrai statybininko žiniaraštyje = trasų ilgis plane (≤ 2 %);
+// 6) vandens įvadas – ne virš žemės esančio aukšto sienoje ir ≥ 1 m nuo nuotekų išvado; šachtos užraše – ir tiekimo, ir šalinimo ortakio skersmuo;
 // 5) lauko sieninio šviestuvo aukštis – ne „lubose“; A4 schemose mažiausia raidė ≥ 1,5 mm.
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const ROOT = process.env.APP_ROOT || path.join(__dirname, '../app'), MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 let ok = 0, bad = 0; const cnt = {}; const t = (c, k, m) => { if (c) ok++; else { bad++; cnt[k] = (cnt[k] || 0) + 1; if (bad <= 60) console.log('BLOGAI: ' + m); } };
 const inPage = async (id) => {
-  N.App.newFromTemplate(id); const p = N.App.p, d = N.Eng.view(p), P = d.plumb || [], V = d.vent || [], S = N.Statyb, DR = N.Drawings, o = { ang: [], same: [], gap: [], fix: [], names: [], lamp: [], small: [] };
+  N.App.newFromTemplate(id); const p = N.App.p, d = N.Eng.view(p), P = d.plumb || [], V = d.vent || [], S = N.Statyb, DR = N.Drawings, o = { ang: [], same: [], gap: [], fix: [], names: [], lamp: [], small: [], inl: [], sh: [], len: [] };
   const lvs = [...new Set(p.rooms.filter((r) => !N.isOutdoor(r)).map((r) => r.level))].sort((a, b) => a - b);
   // atstumas iki angos skaičiuojamas iš angos rėmo ir sienos krypties, ne iš variklio funkcijų
   const hit = (li, x, y, m, z) => { for (const q of N.levelGeom(p, li).openings) { if (!q.wall) continue; const F = N.openingFrame(q), c = F.c, a = ((F.ang != null ? F.ang : 0) * Math.PI) / 180, w = q.wall, u = w.a ? [w.b[0] - w.a[0], w.b[1] - w.a[1]] : [Math.cos(a), Math.sin(a)], L = Math.hypot(u[0], u[1]) || 1; const dx = x - c[0], dy = y - c[1], s = Math.abs((dx * u[0] + dy * u[1]) / L), n = Math.abs((dy * u[0] - dx * u[1]) / L); if (z != null && q.o.kind !== 'door' && (q.o.sill || 0) >= z) continue; if (n < 48 && s < q.o.w / 2 + m) return `${q.o.kind} ${q.o.w} cm, ${li} a.`; } return null; };
@@ -42,6 +44,14 @@ const inPage = async (id) => {
     if (Object.keys(want).some((k) => want[k] !== got[k])) o.fix.push(JSON.stringify(want) + ' ≠ ' + JSON.stringify(got));
   }
   lvs.forEach((li) => S.mepSetOut(p, li).forEach((R) => R.rows.forEach((r) => { if (r.q && r.q.t === 'light-out' && r.h === 'lubose') o.lamp.push(li + ' a.'); })));
+  // kiekviena trasa turi ilgį, ir statybininko žiniaraštyje – visi modelio metrai (ilgis skaičiuojamas iš taškų)
+  [['plumb', 'cold', /Šalto/], ['plumb', 'hot', /Karšto vandens vamz/], ['plumb', 'sewer', /Nuotekų vamzdžiai/], ['vent', 'sup', /Tiekimo ortakiai/], ['vent', 'ext', /Ištraukimo ortakiai/]].forEach(([k, t, re]) => { const m = d[k].filter((q) => q.k === 'ln' && q.t === t).reduce((a, l) => a + l.pts.slice(1).reduce((x, v, i) => x + Math.hypot(v[0] - l.pts[i][0], v[1] - l.pts[i][1]), 0), 0) / 100, r = S.mep(p).systems.flatMap((x) => x.rows).find((x) => re.test(x.name)), v = r ? +r.qty : 0; if (!(Math.abs(v - m) <= Math.max(0.3, m * 0.02))) o.len.push(`${t} ${v} m, trasose ${m.toFixed(1)} m`); });
+  // vandens įvadas – žemiausiame antžeminiame (arba rūsio) aukšte, ne per antro aukšto sieną, ir ≥ 1 m nuo nuotekų išvado
+  const inl = P.find((q) => q.t === 'inlet'), wm = P.find((q) => q.t === 'wman');
+  if (wm && !inl) o.inl.push('įvado nėra'); if (inl) { if (inl.level > Math.min(...lvs.filter((l) => l >= 0))) o.inl.push(`${inl.level} a. (virš žemės)`); if (wm.level > inl.level && !P.some((q) => q.t === 'riser' && q.level === inl.level && Math.hypot(q.x - wm.x, q.y - wm.y) < 5)) o.inl.push('nėra stovo iki kolektoriaus');
+    P.filter((q) => q.t === 'sewer-out').forEach((q) => { const m = Math.hypot(q.x - inl.x, q.y - inl.y); if (m < 100) o.inl.push(`iki nuotekų išvado ${Math.round(m)} cm`); }); }
+  // ortakių šachtos užraše – visi per ją einantys ortakiai (tiekimas ir šalinimas)
+  if (V.some((q) => q.t === 'vshaft')) lvs.forEach((li) => { const e = tx('mep-ved', li).filter((x) => /^šachta /.test(x.s)); const un = V.find((q) => q.t === 'unit') || {}; if (li === un.level || !V.some((q) => q.t === 'vshaft' && q.level === li)) return; ['sup', 'ext'].forEach((k) => { if (V.some((q) => q.t === k && q.k !== 'ln' && q.level === li) && !e.some((x) => x.s.includes(k === 'sup' ? 'T Ø' : 'Š Ø'))) o.sh.push(`${li} a. ${k}`); }); });
   const J = await S.jsPDF(), doc = new J.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), lt = await S.pdfFont(doc); let fsz = 10, mn = 1e9; const F = doc.setFontSize.bind(doc), T = doc.text.bind(doc); doc.setFontSize = (v) => { fsz = v; return F(v); }; doc.text = (...a) => { if (String(a[0]).trim()) mn = Math.min(mn, fsz / 2.8346); return T(...a); };
   S.mepSheets(p).filter((x) => /skydas|stovai|schema/.test(x.kind)).forEach((x) => { mn = 1e9; S.sheetPages(doc, p, lt, { a4: true, list: [x] }); if (mn < 1.5) o.small.push(`${x.kind} ${mn.toFixed(2)} mm`); });
   return o;
@@ -51,7 +61,7 @@ const inPage = async (id) => {
   await new Promise((r) => srv.listen(0, r)); const b = await chromium.launch(), errs = [];
   const open = async () => { const pg = await b.newPage(); pg.on('pageerror', (e) => errs.push(e.message)); await pg.goto(`http://localhost:${srv.address().port}/index.html`); await pg.waitForFunction(() => window.N && N.App && N.TEMPLATES && N.Statyb && N.Statyb.pdfFont && N.UIStart); await pg.evaluate(() => { N.UIStart.setVersion('builder', true); }); return pg; };
   const A = await open(), ids = process.argv[2] ? process.argv[2].split(',') : await A.evaluate(() => N.TEMPLATES.map((x) => x.id)), pages = ids.length > 3 ? [A, await open(), await open()] : [A], queue = ids.slice();
-  await Promise.all(pages.map(async (pg) => { while (queue.length) { const id = queue.shift(), r = await pg.evaluate(inPage, id); [['ang', 'prieš langą ar duris'], ['same', 'vandens stovas nuotekų stove'], ['gap', 'neprijungta'], ['fix', 'schemoje prietaisai prie kito stovo'], ['names', 'stovų vardai'], ['lamp', 'lauko šviestuvas „lubose“'], ['small', 'per smulkus tekstas A4']].forEach(([k, m]) => t(!r[k].length, k, `${id}: ${m} – ${r[k].join('; ')}`)); } }));
+  await Promise.all(pages.map(async (pg) => { while (queue.length) { const id = queue.shift(), r = await pg.evaluate(inPage, id); [['ang', 'prieš langą ar duris'], ['same', 'vandens stovas nuotekų stove'], ['gap', 'neprijungta'], ['fix', 'schemoje prietaisai prie kito stovo'], ['names', 'stovų vardai'], ['lamp', 'lauko šviestuvas „lubose“'], ['small', 'per smulkus tekstas A4'], ['inl', 'vandens įvadas'], ['len', 'žiniaraščio metrai ≠ trasų'], ['sh', 'šachtos užraše trūksta ortakio']].forEach(([k, m]) => t(!r[k].length, k, `${id}: ${m} – ${r[k].join('; ')}`)); } }));
   t(!errs.length, 'js', 'JS klaidos: ' + errs.slice(0, 3).join(' | '));
   await b.close(); srv.close();
   console.log(`${bad ? 'KLAIDA' : 'OK'}: statyb-angos-trasos ${ok}/${ok + bad} (${ids.length} šablonai${bad ? '; ' + JSON.stringify(cnt) : ''})`); process.exit(bad ? 1 : 0);

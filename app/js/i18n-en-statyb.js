@@ -2553,6 +2553,7 @@
     "Sluoksniuose yra hidroizoliacija (arba vandeniui nelaidus betonas).": "The layers include waterproofing (or watertight concrete).",
     "St – vandentiekio stovas": "St – water riser",
     "Vandentiekio stovas": "Water riser",
+    "Įvadas Ø# į VK (# aukštas)": "Inlet Ø# to VK (floor #)",
     "Ortakių šachta": "Duct shaft",
     "Šynos tęsinys": "Busbar continued",
     " (tęsinys)": " (continued)",
