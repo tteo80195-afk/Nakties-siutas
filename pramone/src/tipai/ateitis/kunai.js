@@ -111,8 +111,8 @@ export function kilpa(K, o) {
       const ats = sod && rib[i] < sod[1] && rib[i + 1] > sod[0]; K.zona(id, ats ? 'sodas' : p, ats ? 'Dangaus sodas' : `${v} ${k + nr0}.${i + 1}`, [...out, ...inn], { atvira: op || ats || undefined });
       if (o.vidus !== false && !ats) baldai(K, id, p, out, [...inn].reverse(), Z[k]);
       if (o.vidus !== false && !op && !ats && h > 3) { // stiklinė siena į koridorių, durys ir pertvaros
-        K.el('pertvara', 'vidus', 'stiklas-skaidrus', { kelias: [...inn].reverse().map((q) => [q[0], q[1], ap(Z[k] + hp)]), dydis: [0.05, hp], aukstas: id });
-        let m = Math.floor((rib[i] + rib[i + 1]) / 2); for (let j = rib[i], g = 0.9; j < rib[i + 1]; j++) { const u = l.f(m, D), v = l.f(m + 1, D); if (Math.hypot(u[0] - v[0], u[1] - v[1]) >= g) break; m = j; } const a = l.f(m, D), b = l.f(m + 1, D); K.siena('durys', 'vidus', 'stiklas-matinis', a, [a[0] + (b[0] - a[0]) * Math.min(1, 1 / Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1]))), a[1] + (b[1] - a[1]) * Math.min(1, 1 / Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])))], Z[k], 0.09, 2.2, { aukstas: id });
+        K.el('pertvara', 'vidus', p === 'kambarys' ? 'balta' : 'stiklas-skaidrus', { kelias: [...inn].reverse().map((q) => [q[0], q[1], ap(Z[k] + hp)]), dydis: [0.05, hp], aukstas: id });
+        let m = Math.floor((rib[i] + rib[i + 1]) / 2); for (let j = rib[i], g = 0.9; j < rib[i + 1]; j++) { const u = l.f(m, D), v = l.f(m + 1, D); if (Math.hypot(u[0] - v[0], u[1] - v[1]) >= g) break; m = j; } const a = l.f(m, D), b = l.f(m + 1, D); K.siena('durys', 'vidus', p === 'kambarys' ? 'medis-azuolas' : 'stiklas-matinis', a, [a[0] + (b[0] - a[0]) * Math.min(1, 1 / Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1]))), a[1] + (b[1] - a[1]) * Math.min(1, 1 / Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])))], Z[k], 0.09, 2.2, { aukstas: id });
         for (const j of [rib[i], rib[i + 1]]) if (j === rib[i] || P.patalpos[(i + 1 + k * 3) % P.patalpos.length][2]) K.siena('pertvara', 'vidus', 'balta', l.f(j, 0.45), l.f(j, D), Z[k], 0.1, hp, { aukstas: id });
       }
     }
