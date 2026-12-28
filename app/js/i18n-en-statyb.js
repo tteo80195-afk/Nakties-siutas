@@ -2652,6 +2652,9 @@
     "Varstymas ir reguliavimas": "Opening and adjustment",
     "Pagrindas sausas ir lygus": "Substrate dry and even",
     "Viršutinės spintelės – # m": "Wall cabinets – # m",
+    "Šviesos jungiklis": "Light switch",
+    "Š + K Ø#": "C + H Ø#",
+    "Š. Ø#": "C Ø#",
   });
   // ---- Variklis: tikslus atitikmuo → šablonas su skaičiais (#) → sudėtinis tekstas iš dalių ----
   const NUM = /-?\d+(?:[\u00a0\u202f,]\d{3})*(?:[.,]\d+)?/g;
