@@ -73,3 +73,15 @@ test('stogo plotas: žiedas be kiemo, trys bokštai – trys stogai', () => {
   const z = T.sukurk(T.sablonai.find((s) => s.id === 'ziedas').param), p = z.param, S = Math.PI * ((p.ilgis / 2) ** 2 - (p.ilgis / 2 - p.plotis) ** 2); assert.ok(Math.abs(z.stogas.param.plotas / S - 1) < 0.03, `${z.stogas.param.plotas} ≠ ${S}`);
   const d = T.sukurk(T.sablonai.find((s) => s.id === 'dangaus-tiltai').param); assert.ok(d.stogas.param.plotas > 3000, String(d.stogas.param.plotas));
 });
+test('pirmame aukšte – vienas priimamasis, patalpų vardai nesikartoja, „Galerijos“ nebėra', () => {
+  for (const [id, m] of M) { assert.ok(!m.zonos.some((z) => z.paskirtis === 'galerija' || z.pav === 'Galerija'), id); if (m.param.forma === 'kupolas') continue;
+    for (const a of m.aukstai.filter((q) => q.nr === 1)) { const V = m.zonos.filter((z) => z.aukstas === a.id).map((z) => z.pav), be = V.filter((v) => !/^(Vestibiulis|Vidinė gatvė|Koridorius|Liftų|Viršutinių|Laiptinė|Sanitar|Inžin|Skydin|Atriumas)/.test(v)); assert.equal(V.filter((v) => v === 'Priimamasis').length, 1, `${id} ${a.id}: ${V}`); assert.equal(new Set(be).size, be.length, `${id} ${a.id}: ${be}`); assert.ok(be.length >= 6, id); } }
+});
+test('priimamasis – prie pagrindinio įėjimo', () => { const m = M.find(([i]) => i === 'bustine')[1], cy = (z) => z.kontura.reduce((s, q) => s + q[1], 0) / z.kontura.length, z = m.zonos.find((q) => q.pav === 'Priimamasis'); assert.ok(cy(z) >= Math.max(...m.zonos.filter((q) => q.aukstas === z.aukstas).map(cy)) - 1); });
+test('atriumas – tik kol viršutinio aukšto grindys iki 26,5 m, ir tai paaiškinama', () => {
+  for (const [aukstis, aukstis1] of [[4.1, 6], [3.6, 4.5], [5.4, 9]]) { const m = T.sukurk({ forma: 'atriumas', aukstai: 40, aukstis, aukstis1 }); assert.ok(Math.max(...m.aukstai.map((a) => a.z)) <= 26.5); assert.ok(m.pataisyta.some((q) => q.param === 'aukstai' && /26,5/.test(q.kodel))); }
+});
+test('Santraukoje – visų bokštų liftai', () => { for (const [id, m] of M) if (m.param.forma !== 'kupolas') assert.equal(+m.rodikliai.find((r) => r[0] === 'Liftai')[1], m.branduoliai.reduce((s, b) => s + (b.liftai || 0), 0), id); });
+test('lubų detalės kabo virš galvos ir neišlenda pro perdangą, zonų danga – visuose šablonuose', () => {
+  for (const [id, m] of M) { if (m.param.forma === 'kupolas') continue; const auk = new Map(m.aukstai.map((a) => [a.id, a])), l = m.elementai.filter((e) => e.modelis === 'ateitis-lubos'); assert.ok(l.length, id); for (const e of l) { const a = auk.get(e.aukstas); assert.ok(e.pos[2] - a.z >= 2.6 && e.pos[2] + e.dydis[2] <= a.z + a.h - 0.1, id); } assert.ok(m.elementai.some((e) => e.rusis === 'danga' && e.sluoksnis === 'vidus'), id); }
+});

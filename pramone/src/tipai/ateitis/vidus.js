@@ -3,12 +3,25 @@ import { KF } from './konstrukcija.js';
 import { praplesk } from '../../aplinka/isdestymas.js';
 import { plotas } from './formos.js';
 
+/** Bendros atviros erdvės: skaičiuojamos kaip holai, o darbo vietos jose – pagal pavadinimą. */
+export const BENDROS = 'holas';
+
+// pirmas aukštas: priimamasis – prie įėjimo, toliau į abi puses – vis kita paskirtis; kai jos baigiasi, vardas kartojamas su numeriu
+const PIRMAS = [['kavine', 'Kavinė', true], ['laukiamasis', 'Laukiamasis', true], ['paroda', 'Parodų erdvė', true], [BENDROS, 'Bendradarbystės erdvė', true, 'biurai'], ['posedziai', 'Konferencijų salė', false], [BENDROS, 'Skaitykla', true, 'skaitykla'], ['prekyba', 'Parduotuvė', true], ['sportas', 'Sporto salė', false], ['restoranas', 'Restoranas', true], ['posedziai', 'Mokymų salė', false], [BENDROS, 'Kūrybinė erdvė', true, 'paroda'], ['poilsis', 'Poilsio erdvė', true]];
+/** Pirmo aukšto patalpų eilė: centrai – patalpų vidurio taškai, įėjimas – pietuose (didžiausias y). */
+export function pirmasAukstas(centrai) {
+  const n = centrai.length, cx = centrai.reduce((s, q) => s + q[0], 0) / n, v = (q) => q[1] - 0.3 * Math.abs(q[0] - cx); let e = 0; centrai.forEach((q, i) => { if (v(q) > v(centrai[e]) + 0.01) e = i; });
+  const R = Array(n), kiek = new Map(); R[e] = ['vestibiulis', 'Priimamasis', true, 'laukiamasis']; for (let j = 1; j < n; j++) { const i = (e + (j % 2 ? 1 : -1) * Math.ceil(j / 2) + n * 2) % n, [p, pav, op, bl] = PIRMAS[(j - 1) % PIRMAS.length], k = (kiek.get(pav) || 0) + 1; kiek.set(pav, k); R[i] = [p, k > 1 ? `${pav} ${k}` : pav, op, bl]; } return R;
+}
+/** Patalpa i-toje vietoje: [paskirtis, vardas, atvira, baldai]. */
+export const patalpa = (P, i, nr, pirm) => { if (pirm) return pirm[i % pirm.length]; const [p, v, op, bl] = P.patalpos[i % P.patalpos.length]; return [p, `${v} ${nr}`, op, bl]; };
+
 const ap = (v) => Math.round(v * 1000) / 1000, DEG = 180 / Math.PI;
 // modelis: [ilgis palei patalpą, gylis, aukštis], žingsnis, medžiaga; žmonių – vienas kas `zm` vietų
 const RINK = {
   biurai: ['ateitis-stalai', 3.3, 3.0, 1.2, 4.5, 'balta', 3], posedziai: ['ateitis-posedis', 4.2, 2.6, 1.1, 5.6, 'medis-azuolas', 2], laboratorija: ['ateitis-laboratorija', 3.0, 2.4, 1.9, 4.2, 'balta', 3],
   poilsis: ['ateitis-sofos', 3.4, 2.8, 0.85, 5.2, 'audinys-pilkas', 2], laukiamasis: ['ateitis-sofos', 3.4, 2.8, 0.85, 6, 'audinys-melynas', 2], vestibiulis: ['ateitis-sofos', 3.4, 2.8, 0.85, 7.5, 'audinys-pilkas', 2], apzvalga: ['ateitis-sofos', 3.4, 2.8, 0.85, 6.4, 'audinys-melynas', 1],
-  kavine: ['ateitis-staliukai', 3.6, 2.2, 0.9, 4.2, 'medis-azuolas', 2], restoranas: ['ateitis-staliukai', 3.6, 2.2, 0.9, 4, 'medis-azuolas', 2], paroda: ['ateitis-eksponatas', 2.2, 2.2, 3, 5.5, 'balta', 1], sodas: ['ateitis-lysve', 3, 1.4, 1.2, 4.6, 'lapija', 2], kambarys: ['ateitis-lova', 2.6, 3.0, 1.1, 99, 'audinys-pilkas', 0],
+  kavine: ['ateitis-staliukai', 3.6, 2.2, 0.9, 4.2, 'medis-azuolas', 2], restoranas: ['ateitis-staliukai', 3.6, 2.2, 0.9, 4, 'medis-azuolas', 2], paroda: ['ateitis-eksponatas', 2.2, 2.2, 3, 5.5, 'balta', 1], skaitykla: ['ateitis-skaitykla', 3.4, 3.0, 1.45, 4.8, 'medis-azuolas', 2], prekyba: ['ateitis-prekes', 3.0, 2.6, 1.45, 4.4, 'medis-azuolas', 2], sportas: ['ateitis-sportas', 3.2, 2.3, 1.5, 4.2, 'juoda', 2], sodas: ['ateitis-lysve', 3, 1.4, 1.2, 4.6, 'lapija', 2], kambarys: ['ateitis-lova', 2.6, 3.0, 1.1, 99, 'audinys-pilkas', 0],
 };
 const viduj = ([x, y], k) => { let r = false; for (let i = 0, j = k.length - 1; i < k.length; j = i++) if (k[i][1] > y !== k[j][1] > y && x < (k[j][0] - k[i][0]) * (y - k[i][1]) / (k[j][1] - k[i][1]) + k[i][0]) r = !r; return r; };
 const ilgiai = (k) => { const s = [0]; for (let i = 1; i < k.length; i++) s.push(s[i - 1] + Math.hypot(k[i][0] - k[i - 1][0], k[i][1] - k[i - 1][1])); return s; };
@@ -36,14 +49,14 @@ export function baigtiBaldus(K) {
   const ties2 = (e) => (bz.get(Math.round(e.pos[2] * 10)) || []).some(([a, b, c, s, L, G]) => { const dx = e.pos[0] - a, dy = e.pos[1] - b; return Math.abs(dx * c + dy * s) < L + 0.12 && Math.abs(-dx * s + dy * c) < G + 0.12; });
   K.elementai = K.elementai.filter((e) => e.rusis !== 'zmogus' || e.sluoksnis === 'aplinka' || (!kliudo(e.pos[0], e.pos[1], e.pos[2], 0, 0.4, 0.4) && !ties2(e)));
   for (const { aukstas, modelis, medz, d, l: visi } of (K.vieta || new Map()).values()) { const l = visi.filter((q) => !kliudo(q[0], q[1], q[2], q[3], d[0] - 0.5, d[1] - 0.4)); if (!l.length) continue; const [x, y, z, k] = l[0]; K.deze('baldas', 'vidus', medz, x, y, z, d[0], d[1], d[2], { modelis, kampas: k, aukstas, kartoti: l.map((q) => [ap(q[0] - x), ap(q[1] - y), ap(q[2] - z), ap(q[3] - k)]) }); }
-  K.vieta = new Map();
+  lubuDetales(K); K.vieta = new Map();
 }
 const VIDURYS = {
   vestibiulis: [['laukiamasis', 'Vestibiulis'], ['kavine', 'Vestibiulis'], ['vestibiulis', 'Vestibiulis'], ['paroda', 'Vestibiulis']],
-  biurai: [['biurai', 'Bendradarbystės erdvė'], ['poilsis', 'Kavos ir susitikimų zona'], ['biurai', 'Projektų erdvė'], ['poilsis', 'Skaitykla']],
-  laboratorijos: [['biurai', 'Duomenų analizės erdvė'], ['poilsis', 'Kavos ir susitikimų zona'], ['biurai', 'Tyrėjų darbo erdvė'], ['poilsis', 'Skaitykla']],
-  viesbutis: [['poilsis', 'Aukšto svetainė'], ['kavine', 'Pusryčių zona'], ['poilsis', 'Skaitykla'], ['kavine', 'Arbatos zona']],
-  apzvalga: [['sodas', 'Žiemos sodas'], ['poilsis', 'Svetainė'], ['sodas', 'Žiemos sodas'], ['poilsis', 'Skaitykla']],
+  biurai: [['biurai', 'Bendradarbystės erdvė'], ['poilsis', 'Kavos ir susitikimų zona'], ['biurai', 'Projektų erdvė'], ['skaitykla', 'Skaitykla']],
+  laboratorijos: [['biurai', 'Duomenų analizės erdvė'], ['poilsis', 'Kavos ir susitikimų zona'], ['biurai', 'Tyrėjų darbo erdvė'], ['skaitykla', 'Skaitykla']],
+  viesbutis: [['poilsis', 'Aukšto svetainė'], ['kavine', 'Pusryčių zona'], ['skaitykla', 'Skaitykla'], ['kavine', 'Arbatos zona']],
+  apzvalga: [['sodas', 'Žiemos sodas'], ['poilsis', 'Svetainė'], ['sodas', 'Žiemos sodas'], ['skaitykla', 'Skaitykla']],
 };
 const KOR = 2.2;
 /** Erdvė tarp fasado patalpų ir branduolio: 2,2 m koridorius aplink branduolį, likusi dalis – atviros darbo ir poilsio erdvės. Grąžina false, kai netelpa. */
@@ -54,7 +67,7 @@ export function vidurys(K, id, paskirtis, nr, kilpa, br, c, z, sektoriai) {
   if (!zn || kor.some((q) => !viduj(q, kilpa))) return false; const nuo = (q) => { let d = 1e9; for (let i = 0; i < kilpa.length; i++) { const a = kilpa[i], b = kilpa[(i + 1) % kilpa.length], ex = b[0] - a[0], ey = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * ex + (q[1] - a[1]) * ey) / (ex * ex + ey * ey || 1))); d = Math.min(d, Math.hypot(q[0] - a[0] - t * ex, q[1] - a[1] - t * ey)); } return d; };
   if (Math.min(...kor.map(nuo)) < 0.6) return false; let maks = 0; for (let i = 0; i < 4; i++) { const p = kor[i], q = kor[(i + 1) % 4]; maks = Math.max(maks, nuo([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2])); } if (maks < 2.6) return false;
   sektoriai(kor, br, c).forEach((s) => K.zona(id, 'koridorius', 'Koridorius', s, { atvira: true }));
-  sektoriai(kilpa, kor, c).forEach((s, i) => { const [p, v] = zn[(i + nr) % 4]; /* tieZmones – erdvė to paties aukšto darbuotojams: evakuacijai skaičiuojama, liftams – ne */ K.zona(id, paskirtis === 'vestibiulis' ? 'vestibiulis' : 'galerija', paskirtis === 'vestibiulis' ? v : `${v} ${nr}`, s, { atvira: true, tieZmones: true });
+  sektoriai(kilpa, kor, c).forEach((s, i) => { const [p, v] = zn[(i + nr) % 4]; /* tieZmones – erdvė to paties aukšto darbuotojams: evakuacijai skaičiuojama, liftams – ne */ K.zona(id, paskirtis === 'vestibiulis' ? 'vestibiulis' : BENDROS, paskirtis === 'vestibiulis' ? v : `${v} ${nr}`, s, { atvira: true, tieZmones: true });
     // baldai: išorinė linija – kilpos dalis, vidinė – koridoriaus kraštinė
     const g = kor.map((q) => s.findIndex((e) => Math.hypot(e[0] - q[0], e[1] - q[1]) < 0.01)).filter((j) => j >= 0); if (g.length !== 2) return; const n = s.length, j0 = (g[1] - g[0] + n) % n === 1 ? g[1] : g[0], sar = Array.from({ length: n - 2 }, (_, e) => s[(j0 + 1 + e) % n]), v0 = s[(j0 - 1 + n) % n], v1 = s[j0]; baldai(K, id, p, sar, [v1, v0], z); });
   return true;
@@ -62,12 +75,30 @@ export function vidurys(K, id, paskirtis, nr, kilpa, br, c, z, sektoriai) {
 /** Lubų šviesos linija palei uždarą ar atvirą liniją. */
 export function lubuSviesa(K, linija, z, aukstas, medz = 'sviesa-balta', plotis = 0.12) { if (linija.length > 1) K.el('sviestuvas', 'iranga', medz, { kelias: linija.map((q) => [ap(q[0]), ap(q[1]), ap(z)]), dydis: [plotis, 0.05], aukstas }); }
 
+/** Kabančios lubų detalės virš baldų: medinės plokštės virš sofų, sugėrikliai su šviesa virš stalų, šviesos žiedai aukštuose vestibiuliuose. */
+const LUBOS = { 'ateitis-sofos': ['medis', 3.2, 2.5], 'ateitis-skaitykla': ['medis', 3.2, 2.5], 'ateitis-stalai': ['stalai', 3.1, 1.7], 'ateitis-posedis': ['stalai', 3.1, 1.2] };
+function lubuDetales(K) {
+  const auk = new Map(K.aukstai.map((a) => [a.id, a]));
+  for (const e of K.elementai.filter((q) => q.rusis === 'baldas' && LUBOS[q.modelis])) { const a = auk.get(e.aukstas); if (!a?.h) continue; let [r, L, W] = LUBOS[e.modelis]; const auksta = a.h > 5; if (auksta && r === 'medis') { r = 'ziedas'; L = W = 2.7; }
+    const z = auksta ? Math.min(4.2, a.h - 1.6) : 3.0, v = ap(a.h - 0.25 - z); if (v < 0.25) continue;
+    K.deze('sviestuvas', 'iranga', r === 'medis' ? 'medis-azuolas' : 'sviesa-silta', e.pos[0], e.pos[1], e.pos[2] + z, L, W, v, { modelis: 'ateitis-lubos', kampas: e.kampas, aukstas: e.aukstas, kartoti: e.kartoti, meta: { vaizdui: { r } } }); }
+}
+
 const GRINDYS = { biurai: 'kilimas-smelio', viesbutis: 'kilimas-smelio', apzvalga: 'medis-azuolas', laboratorijos: 'terrazzo' };
 /** Antro ir aukštesnių aukštų grindų danga: 20 mm, su angomis atriumui ir branduoliams; vienodi aukštai – vienas elementas. */
 export function grindys(K) {
   const g = new Map(), T = (k) => (plotas(k) > 0 ? k : [...k].reverse());
   for (const a of K.aukstai) { if (a.nr < 2) continue; const kont = praplesk(T(a.kontura), -0.3).map((q) => q.map(ap)), sk = [...(a.skyles || []).map((s) => praplesk(T(s), 0.12).map((q) => q.map(ap))), ...K.branduoliai.filter((b) => viduj([(b.kontura[0][0] + b.kontura[2][0]) / 2, (b.kontura[0][1] + b.kontura[2][1]) / 2], a.kontura)).map((b) => T(b.kontura))], md = GRINDYS[a.paskirtis] || 'terrazzo', r = md + JSON.stringify([kont, sk]); if (!g.has(r)) g.set(r, { a, kont, sk, md, z: [] }); g.get(r).z.push(a.z); }
   for (const { a, kont, sk, md, z } of g.values()) K.el('perdanga', 'vidus', md, { kontura: kont, ...(sk.length ? { skyles: sk } : {}), pos: [kont[0][0], kont[0][1], z[0]], storis: 0.03, aukstas: a.id, kartoti: z.map((q) => [0, 0, ap(q - z[0])]), meta: { grindys: true } });
+}
+
+// zonų danga ant bendrų grindų: ąžuolas, kur geriama kava, kilimas, kur dirbama tyliai; ir ąžuolo lamelių lubos aukštame vestibiulyje
+const DANGOS = [[/^Dangaus sodas|sodas$/, null], [/^(Kavinė|Restoranas|Parduotuvė|Kavos ir|Poilsio|Pusryčių|Arbatos|Aukšto svetainė|Bendradarbių svetainė)/, 'medis-azuolas'], [/^(Konferencijų|Mokymų|Pasitarimų|Seminarų|Sporto|Skaitykla)/, 'kilimas'], [/^(Bendradarbystės|Kūrybin)/, 'kilimas-smelio']];
+export function zonuDangos(K) {
+  const auk = new Map(K.aukstai.map((a) => [a.id, a])), maza = (k, d) => { const S = plotas(k), r = praplesk(k, -d).map((q) => q.map(ap)), s = plotas(r); return s > 0.3 * S && s > 6 ? r : null; };
+  for (const z of K.zonos) { const a = auk.get(z.aukstas); if (!a) continue; const md = DANGOS.find(([re]) => re.test(z.pav))?.[1];
+    if (md && md !== (a.nr > 1 ? GRINDYS[a.paskirtis] : 0)) { const k = maza(z.kontura, 0.12); if (k) K.el('danga', 'vidus', md, { kontura: k, pos: [k[0][0], k[0][1], ap(a.z + 0.03)], storis: 0.012, aukstas: a.id }); }
+    if (a.h > 5.4 && z.pav === 'Vestibiulis') { const k = maza(z.kontura, 0.8), v = a.z + a.h, pl = K.elementai.find((e) => e.rusis === 'perdanga' && e.sluoksnis === 'konstrukcija' && e.storis && (e.kartoti || [[0, 0, 0]]).some((q) => Math.abs(e.pos[2] + q[2] + e.storis - v) < 0.06)); if (k && pl) K.el('danga', 'vidus', 'medis-lameles', { kontura: k, pos: [k[0][0], k[0][1], ap(v - pl.storis - 0.1)], storis: 0.09, aukstas: a.id }); } }
 }
 
 /** Pirmo aukšto grindys ant grunto, pamatų plokštė ir gręžtiniai poliai. apk – vidutinė skaičiuotinė apkrova aukštui, kN/m². */
