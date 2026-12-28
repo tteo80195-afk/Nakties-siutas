@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 
 const aprasai = new Map(), gatavos = new Map(), nezinomos = new Set();
-export const bendri = { uVakaras: { value: 0 }, uPjuvis: { value: 0 }, uRukas: { value: 260 } };
+export const bendri = { uVakaras: { value: 0 }, uPjuvis: { value: 0 }, uRukas: { value: 260 },
+  uPjSv: { value: 0 }, uPjD0: { value: new THREE.Vector3() }, uPjD1: { value: new THREE.Vector3() } }; // vakare perpjauto pastato vidus apšviestas: stipris ir pastato gretasienis
 // migla prasideda už žiūrimo pastato (dangoraižis žiūrimas iš 700 m – pats neturi išblukti)
 export const rukas = (s) => { if (s.fragmentShader.includes('-260.')) { s.uniforms.uRukas = bendri.uRukas; s.fragmentShader = `uniform float uRukas;\n${s.fragmentShader.replaceAll('-260.', '-uRukas')}`; } };
 
@@ -29,34 +30,46 @@ export function M(pav) {
   return gatavos.get(k);
 }
 
+// Šviesos dėmė: vienas skritulys, švelniai gęstantis nuo centro (`deme: true`). Vieno sluoksnio užtenka –
+// sudėjus daug persidengiančių, be papildomo apdorojimo (silpnesni įrenginiai) jie perdega iki geltonos dėmės.
+let demesT = null;
+function demesTekstura() {
+  if (demesT) return demesT; const n = 64, d = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = Math.max(0, 1 - Math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2)), v = Math.round(255 * k * k * (3 - 2 * k)); d.set([v, v, v, 255], (y * n + x) * 4); }
+  demesT = new THREE.DataTexture(d, n, n); demesT.magFilter = demesT.minFilter = THREE.LinearFilter; demesT.needsUpdate = true; return demesT;
+}
+
 function sukurk(pav, a) {
   const { spalva = '#cccccc', siurkstumas = 0.8, metalas = 0, skaidrumas = 0, sviecia, mastelis, pav: _p, kaina: _k, stiklas, ...kiti } = a;
   const st = stiklas ?? (skaidrumas > 0 || !!kiti.transparent), sava = kiti.onBeforeCompile, savasRaktas = kiti.customProgramCacheKey;
   delete kiti.onBeforeCompile; delete kiti.customProgramCacheKey;
   if (kiti.triuksmas) { const [k, f] = kiti.triuksmas; kiti.map = triuksmoTekstura(k, f); }
+  if (kiti.deme) kiti.emissiveMap = demesTekstura();
   const m = new THREE.MeshPhysicalMaterial({ color: spalva, roughness: siurkstumas, metalness: metalas });
   for (const [k, v] of Object.entries(kiti)) if (k in m) { if (m[k] && m[k].isColor) m[k].set(v); else m[k] = v; }
   if (st) { m.transparent = true; m.opacity = kiti.opacity ?? 1 - 0.8 * skaidrumas; m.depthWrite = kiti.depthWrite ?? false; m.side = kiti.side ?? THREE.FrontSide; m.transmission = 0; }
   if (sviecia) { m.emissive.set(typeof sviecia === 'string' ? sviecia : sviecia.spalva || '#ffe2b0'); m.userData.sviecia = typeof sviecia === 'number' ? sviecia : sviecia.stipris ?? 2.2; m.userData.dienaSviecia = sviecia.diena ?? 0; m.emissiveIntensity = m.userData.dienaSviecia + (m.userData.sviecia - m.userData.dienaSviecia) * bendri.uVakaras.value; }
   m.userData.stiklas = st; m.name = pav;
   if (sava) { // srities šešėliuoklė: paliekama jos išvaizda, pridedamas bendras vakaro stipris ir pjūvio spalva
-    m.onBeforeCompile = (s, r) => { sava.call(m, s, r); s.uniforms.uVakaras = bendri.uVakaras; s.uniforms.uPjuvis = bendri.uPjuvis; if (!st) pjuvioSpalva(s); rukas(s); };
+    m.onBeforeCompile = (s, r) => { sava.call(m, s, r); s.uniforms.uVakaras = bendri.uVakaras; s.uniforms.uPjuvis = bendri.uPjuvis; if (!st) pjuvioSpalva(s, pav); rukas(s); };
     m.customProgramCacheKey = () => `sava-${savasRaktas ? savasRaktas.call(m) : pav}-${st}`;
   } else priedai(m, { mastelis: mastelis || 0, langai: st && a.langai !== false });
   return m;
 }
 
 // Pjūvyje matomos vidinės kietų kūnų pusės nudažomos vienoda spalva – atrodo kaip perpjauta medžiaga
-function pjuvioSpalva(s) {
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uPjuvis;')
-    .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n if (uPjuvis > 0.5 && !gl_FrontFacing) gl_FragColor = vec4(mix(diffuse, vec3(0.05), 0.72), 1.0);');
+const LAUKO = /^(zole|veja|trinkel|asfalt|plokstes-lauko|lapija|zieve|zeme|smelis|zvyr|kaimynai|figuros|slait)|lauko$/; // kiemas ir gatvė nuo vidaus šviestuvų nešviečia
+function pjuvioSpalva(s, pav) {
+  for (const k of ['uPjSv', 'uPjD0', 'uPjD1']) s.uniforms[k] = k === 'uPjSv' && LAUKO.test(pav) ? { value: 0 } : bendri[k];
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uPjuvis; uniform float uPjSv; uniform vec3 uPjD0, uPjD1;')
+    .replace('#include <opaque_fragment>', 'if (uPjSv > 0.0) { vec3 pw = transpose(mat3(viewMatrix)) * (-vViewPosition - viewMatrix[3].xyz); if (all(greaterThan(pw, uPjD0)) && all(lessThan(pw, uPjD1))) outgoingLight += diffuseColor.rgb * vec3(1.0, 0.85, 0.64) * uPjSv; }\n#include <opaque_fragment>\n if (uPjuvis > 0.5 && !gl_FrontFacing) gl_FragColor = vec4(mix(diffuse, vec3(0.05), 0.72), 1.0);');
 }
 function priedai(m, { mastelis, langai }) {
   const map = mastelis && (m.map || m.normalMap || m.roughnessMap || m.bumpMap);
   if (map) for (const k of ['map', 'normalMap', 'roughnessMap', 'bumpMap']) if (m[k]) { m[k].wrapS = m[k].wrapT = THREE.RepeatWrapping; }
   m.onBeforeCompile = (s) => {
     s.uniforms.uVakaras = bendri.uVakaras; s.uniforms.uPjuvis = bendri.uPjuvis;
-    if (!map && !langai) { pjuvioSpalva(s); return; }
+    if (!map && !langai) { pjuvioSpalva(s, m.name); return; }
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vVieta;')
       .replace('#include <uv_vertex>', `
         vec3 mSc = vec3(1.0);
@@ -95,7 +108,7 @@ function priedai(m, { mastelis, langai }) {
           totalEmissiveRadiance += sv * dega * uVakaras * (0.35 + 0.5 * fract(r * 13.0)) ;
         }`);
   };
-  const pr = m.onBeforeCompile; m.onBeforeCompile = (s) => { pr(s); if (map || langai) if (!langai) pjuvioSpalva(s); };
+  const pr = m.onBeforeCompile; m.onBeforeCompile = (s) => { pr(s); if (map || langai) if (!langai) pjuvioSpalva(s, m.name); };
   m.customProgramCacheKey = () => `pr-${mastelis}-${langai}`;
 }
 

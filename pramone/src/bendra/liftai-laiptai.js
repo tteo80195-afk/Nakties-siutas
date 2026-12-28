@@ -96,8 +96,7 @@ export function laiptine(h, { plotis = 1.2, maxPakopa = 0.17, gylis = 0.28, tarp
 
 /** Laiptų plotis ir skaičius pagal žmones didžiausiame aukšte (7,6 mm žmogui – IBC 1005.3.1 orientyras; LT punktas tikslinamas). */
 export function laiptinesPagalZmones(zmones, { maziausiai = 2, minPlotis = 1.2 } = {}) {
-  let n = maziausiai, w;
-  do { w = Math.max(minPlotis, Math.ceil(((zmones * 0.0076) / n) * 20) / 20); if (w <= 1.6) break; n++; } while (n < 4);
+  const pl = (n) => Math.max(minPlotis, Math.ceil(((zmones * 0.0076) / n) * 20) / 20); let n = maziausiai; while (n < 4 && pl(n) > 1.6) n++; const w = pl(n);
   return { skaicius: n, plotis: Math.min(w, 1.8), pakanka: w <= 1.8 };
 }
 

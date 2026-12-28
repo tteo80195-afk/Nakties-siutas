@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isdestyk, RUSYS, viduj, atstumas, modelioKliutys, duobes } from './isdestymas.js';
+import { isdestyk, RUSYS, viduj, atstumas, modelioKliutys, duobes, pedsakas } from './isdestymas.js';
 import hangaras from '../tipai/hangaras/index.js';
 import ateitis from '../tipai/ateitis/index.js';
 import pirtis from '../tipai/pirtis/index.js';
+import parkingas from '../tipai/parkingas/index.js';
 
 const PAST = [[[0, 0], [30, 0], [30, 20], [0, 20]], [[0, 0], [120, 0], [120, 70], [0, 70]], Array.from({ length: 48 }, (_, i) => [55 * Math.cos(i * 0.1309), 55 * Math.sin(i * 0.1309)])];
 const visi = function* () { for (const r of Object.keys(RUSYS)) for (const k of PAST) for (const sk of [null, { kontura: [[-25, -25], [150, -25], [150, 100], [-25, 100]], ivaziavimai: [[60, 100]] }]) for (let s = 1; s < 5; s++) yield { r, k, sk, D: isdestyk(r, sk, k, s) }; };
@@ -44,4 +45,10 @@ test('sklypo danga matoma: iš viršaus sklype – jo danga, veja ar takas, o ne
     for (let i = 1; i < 12; i++) for (let j = 1; j < 9; j++) { const x = sk[0][0] + (sk[2][0] - sk[0][0]) * i / 12, y = sk[0][1] + (sk[2][1] - sk[0][1]) * j / 9; if (viduj([x, y], k)) continue; const h = new T.Raycaster(new T.Vector3(x, 60, y), new T.Vector3(0, -1, 0)).intersectObjects(tik, false)[0]; const n = h?.object.material.name; rasta[n] = (rasta[n] || 0) + 1; }
     assert.ok(!rasta.trinkeles && rasta[laukiama] > 5 && rasta.zole > 5, `${id}: ${JSON.stringify(rasta)}`);
   }
+});
+test('pusaukščių parkingas: pėdsakas apima abi puses, o žemė neuždengia nė vieno rūsio lygio', () => {
+  const T = parkingas, m = T.sukurk(T.sablonai.find((s) => s.id === 'pusaukstis').param), k = pedsakas(m), a = duobes(m);
+  const vid = (q) => q.reduce((s, p) => [s[0] + p[0] / q.length, s[1] + p[1] / q.length], [0, 0]);
+  for (const b of m.aukstai) assert.ok(b.kontura.every((p) => viduj(p, k) || atstumas(p, k) < 0.6), `${b.id} už pėdsako`);
+  const r = m.aukstai.filter((b) => b.nr < 0); assert.ok(r.length >= 2); for (const b of r) assert.ok(a.some((q) => viduj(vid(b.kontura), q)), `${b.id} uždengtas žeme`);
 });

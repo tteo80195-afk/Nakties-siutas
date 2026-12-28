@@ -22,7 +22,7 @@ test('aukštai: bokštai greta nesumuojami', () => {
 test('€/m² palyginimas: ribose tik panašūs patikrinti objektai, išvada parašyta žodžiais', () => {
   const nam = {}; for (const [t, id] of [['bokstas', 'miesto-biurai'], ['daugiabutis', 'l-namas'], ['parkingas', 'oro-uosto'], ['hangaras', 'logistika'], ['pirtis', 'termos'], ['ateitis', 'sluoksniai']]) { const E = rask(t, id).kaina.etalonas; nam[t] = E.tipas; assert.ok(E.eilutes.length >= 3 && E.eilutes.every((e) => e.url && e.pav), id); assert.ok(E.isvada.length > 20, id); for (const e of E.eilutes) if (e.ribose) { assert.ok(e.sutikrinta); assert.doesNotMatch(e.pastaba, /karkasas|sklyp/); } }
   assert.deepEqual(nam, { bokstas: 'aukstybinis', daugiabutis: 'butai', parkingas: 'parkingas', hangaras: 'pramone', pirtis: 'pirtis', ateitis: 'ateitis' });
-  assert.match(rask('bokstas', 'miesto-biurai').kaina.etalonas.isvada, /tik vienas.*prielaida/);
+  assert.match(rask('parkingas', 'po-parku').kaina.etalonas.isvada, /tik vienas.*prielaida/);
 });
 test('užstatymas: „Žiedo“ atviras kiemas neįskaitomas, „Vartų“ – abu korpusai', () => {
   const z = rask('ateitis', 'ziedas').ap, v = rask('ateitis', 'vartai').ap; assert.ok(Math.abs(z.uzstatymas - 7190) < 30, String(z.uzstatymas)); assert.ok(z.turis < 170000, String(z.turis)); assert.ok(v.uzstatymas > 2 * 1400, String(v.uzstatymas));

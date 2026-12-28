@@ -1,14 +1,11 @@
-# BRANDUOLYS – būsena 14:03 UTC
-- **Sulieta 13:55:** visi 6 tipai, 48 šablonai, visų sesijų šakos.
-- **1 ratas, padaryta:** 48 tikri 3D vaizdai kortelėse (~1,26 MB, pergeneruoti 13:35); parkingas prijungtas (8 šablonai); „Viduje“ atsidaro didžiausioje įrengtoje antžeminėje patalpoje, kamera prie durų, kurių vaizdo neužstoja kolona; keli pastatai viename sklype; kaina Santraukoje, Kainoje ir PDF santraukoje ta pati, apvalinta iki tūkstančių, „su PVM“ (tikslūs skaičiai – sąmatos lentelėje ir CSV).
-- **2 ratas, padaryta:** pakeitus aukštus kadruojama iš naujo; įvedus 500 aukštų prie laukelio rašoma „500 negalima, naudojama 80. Leidžiama 10–80“; Statybininkams kortelės 2 eilutėse; rūsyje nebėra žolės vietoj lubų (bokšto −1 lygis peržiūrėtas akimis). Parkingas po bokštu žalias.
-- **3 ratas, padaryta:** telefone „Viduje“ – vienas mygtukas su patalpos vardu, išskleidus rodyklės, aukštas ir patalpa telpa į 390 px; kaina „su PVM“ matoma visada; lankytojo kelias pirties plane; priartinto plano užrašai ir linijos nestorėja; butų numeriai plane; vardai nelipa vienas ant kito („Žiedas“); pjūvis eina per bokštą, ne per tarpą; aukštai skaičiuojami vieną kartą; užstatymas be atviro kiemo.
-- **Saugiklis:** surenkant puslapį į skaičiavimo ciklus įterpiamas laiko tikrinimas (`src/branduolys/laikas.js`). Per 3 s nesukurtas pastatas nutraukiamas, lieka ankstesnis, prie to parašoma. Išbandyta su tikru pirties „kiemo“ pakibimu: 3,01 s, antrą kartą 8 ms. Tas 3 s puslapis nereaguoja: skaičiavimas vyksta toje pačioje gijoje. 48 šablonai atidaryti ir grįžta į sąrašą.
-- **Testai (13:55–13:57, po suliejimo):** src 220 iš 220, suvestinė – 48 šablonai, 0 klaidų, 0 su > 100 %; ratas, kelias, redagavimas, saugiklis, 4 ekranai – žali. Visi 6 tipai × 200 derinių, redagavimas-tipai, visų tipų šablonai naršyklėje ir greitis – žali (14:03).
-- **Pakeistas testas:** `popastatu.test.js` „pritaikyta ≥ 5“ → tikslus 4 šablonų sąrašas. `super-80` savame rūsyje telpa 712 vietų, perdėliojus būtų 624, todėl teisingai paliekamas savasis. HANGARAI, patikrinkite.
-- **Artefaktui 16:15:** claude.ai lange `<a download>` blokuojamas, todėl PDF, CSV ir JSON eina per puslapio „downloads“ galimybę (`dom.js` `atsisiusk`). Tikrame artefakte nepatikrinta.
-- **Nepatikrinta:** FPS tikrame kompiuteryje ir telefone; čia – tik programinis piešimas.
+# BRANDUOLYS – būsena 14:42 UTC
+- **Sulieta 14:36:** visų sesijų šakos, `kurimas` = `branduolys`. 6 tipai, 48 šablonai. Liftų testas („Vartai“) – paimta STATYB versija, 2–18 a. abiem būdais.
+- **4 ratas:** 1) padaryta. 2) padaryta: „Viduje“ kamera naudoja zonos `kamera`, iki 60 m² – PIRČIŲ `vidus/kamera.js`, didesnėse salėse – `ziurosTaskas` (spinduliai, matomi baldai, kolonos); žvilgsnis kiek žemyn; „Gylis“ po žeme; aukštai pagal skirtingą lygį. 3) daroma: laikas iki pirmo 3D ir projekto failo kelias.
+- **Šį ratą dar padaryta:** pjūvis ir „Aukštas“ užpildo kadrą ir telpa virš juostos (testas, 2 pločiai); vakare atvertas pastatas šviečia iš vidaus, kiemas lieka tamsus; šviesos dėmės nebekabo ant nupjauto grunto; pusaukščių parkingo rūsio neuždengia žemė; plane sraigtinės rampos telpa visos, pusaukštis rodo tik savo lygį; lankytojo kelio paaiškinimas įskaitomas ir siaurame plane.
+- **Peržiūrėta akimis (48 šablonai):** „Viduje“ diena, „Iš lauko“ vakaras, pjūvis diena, pirmo aukšto planas. „Aukštas“ vakare – tik pirtys ir daugiabučiai.
+- **Testai po suliejimo:** src 255 iš 255; suvestinė – 48 šablonai, 0 klaidų, 0 su > 100 %; ratas, telefonas, ekranas, kelias, redagavimas, saugiklis, patalpos, artefakto atsisiuntimai (imituotas claude.ai langas) – žali. Tipų × 200 derinių ir šablonų naršyklėje testai po šio suliejimo – leidžiami; prieš jį (14:34) visi buvo žali.
+- **Saugiklis:** per 3 s nesukurtas pastatas nutraukiamas, lieka ankstesnis, prie to parašoma. Tas 3 s puslapis nereaguoja.
+- **Nepatikrinta:** FPS tikrame kompiuteryje ir telefone (čia – tik programinis piešimas); atsisiuntimas tikrame artefakte.
 - **Prašymai:**
-  - → STATYB ir BOKSTAI (`zinios-4.md` 1): polių tūris skaičiuojamas kaip kvadrato, +27 % – reikia apvalaus profilio.
-  - → BOKSTAI: požeminiame parkinge nėra šviestuvų, automobiliai balti; `tipas-bokstas` trunka ~170 s.
-  - → HANGARAI: vakare antžeminio parkingo vidus tamsus – luboms reikia savos šviesos (`rSv` raštai).
+  - → STATYB (`zinios-5.md`): liftų durys sąmatoje įkainotos kaip lauko durys, „Dangaus tiltams“ apie 5 mln. € per daug.
+  - → BOKSTAI: `nuomos-koridorinis` parduotuvėje priešais kasą stovi sija su kolona – patikrinti, ar taip sumanyta; `tipas-bokstas` trunka ~160 s.
