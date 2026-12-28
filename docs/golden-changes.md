@@ -5,7 +5,7 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 835 735 € (**+27,60 %**; šablonų pokytis +20,83 % … +43,13 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 835 801 € (**+27,60 %**; šablonų pokytis +20,83 % … +43,13 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
@@ -36,7 +36,7 @@ Visų 29 šablonų sumų suma: 6 924 411 → 8 835 735 € (**+27,60 %**; šablo
 | su-kabinetu-garazu | 328 477 | 470 138 | +43,13 % | 24,8 % |
 | su-rusiu | 305 044 | 374 885 | +22,90 % | 20,1 % |
 | vienslaitis-100 | 185 833 | 232 392 | +25,05 % | 21,5 % |
-| vila-220 | 388 237 | 515 618 | +32,81 % | 22,7 % |
+| vila-220 | 388 237 | 515 684 | +32,83 % | 22,7 % |
 | zalias-130 | 189 753 | 244 674 | +28,94 % | 14,7 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
@@ -899,3 +899,7 @@ Poveikis: tik `vila-220`: found +253,00 €, shell −319,31 €, mep −0,33 �
 ### 2026-12-28 STATYB (e1228): pastogės ortakiai nebeina per kitos sistemos difuzorių
 Priežastis: `engineering.js atticTree` tiekiamo oro trasą vedė tiesiai per ištraukimo difuzorių, todėl 3D ją apeidavo iš apačios – pusantro-160 12 ruožų buvo žemiau lubų (`tests/mep-3d.js`, taip pat ir bazėje 9e3ba13e). Dabar trasa laikosi ≥ 25 cm nuo kitos sistemos difuzoriaus: 0 ruožų žemiau lubų, 0 kolizijų (29 šablonai).
 Poveikis: tik lines.mep:INZ-72 (ortakių ilgis): barn-15 84,9 → 85,1 m (+2,65 €); mansarda-130 88,8 → 87,1 m (−22,56 €); klasika-mansarda 77,9 → 77,5 m (−5,30 €); pusantro-160 95,7 → 95,2 m (−6,64 €).
+
+### 2026-12-28 PAGRINDINIS (suliejimas: VIDUS kolonų sutapatinimas) – `vila-220`
+Priežastis: kolona virš kolonos nebeišsiskiria, todėl sutampantis padas KOL-02 nebeskaičiuojamas du kartus (3 → 2) ir ankstesnis −0,01 % pokytis atsišaukia.
+Poveikis: tik `vila-220`: found −253,00 €, shell +319,31 €, mep +0,33 €; total 515 617,77 → 515 684,40 € (+0,01 %).
