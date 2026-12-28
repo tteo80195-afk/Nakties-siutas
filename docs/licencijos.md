@@ -23,7 +23,6 @@ Leistinos licencijos ir taisyklės – `CLAUDE.md` („Trečiųjų šalių ište
 | Procedūrinės tekstūros (lentos, eglutė, plytelės, tinkas, betonas, dailylentės, čerpės, skarda, žolė, trinkelės, žvyras) – projekto kodas | `parts3d/a-pbr.js` (šioje repozitorijoje) | own | 2026-12-13 | Visos medžiagos be skenuoto rinkinio ir atsarginis vaizdas, kol skenuotas neįkeltas; medžiagų kataloge `source.license: "own"` (E7) |
 | Medžiagų katalogas, lizdai, paletės ir medžiagų taisyklės – projekto duomenys | `data/materials/*.json`, `data/materials/legacy/*.json`, `data/palettes/*.json`, `data/rules/materials/*.json` → `app/js/core/materials-data.js` (`node tools/materials-gen.js`) | own | 2026-12-14 | `app/js/core/materials.js` (N.Core.materials, E7). Kiekvienas įrašas turi `source.license` ∈ {CC0, MIT, Zlib, own}; CC0 įrašai nurodo aukščiau išvardytus ambientCG rinkinius (`data/materials/sets.json`, tikri matmenys mm), `own` – procedūrinė tekstūra (`parts3d/a-pbr.js`) arba nevizualinė sluoksnio medžiaga. Tikrina `tests/materials.node.js` |
 
-Kiti `app/vendor/` failai (three.js, jsPDF, pdf.js, šriftai) – juos pridėję agentai įrašo atskirai.
 | HDRI „Kloofendal 43d Clear (Pure Sky)“, 2k, .hdr (Greg Zaal) | https://polyhaven.com/a/kloofendal_43d_clear_puresky (failas: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_43d_clear_puresky_2k.hdr) | CC0 | 2026-12-14 | `app/assets/hdri/kloofendal_43d_clear_puresky_2k.rgbe.png` (1.5 MB; be nuostolių perkoduota iš .hdr į RGBE PNG – R, G, B, E baitai RGBA kanaluose, `tools/hdri-rgbe-png.py`; šaltinis `tools/hdri/kloofendal_43d_clear_puresky_2k.hdr`). Fotorealistinio vaizdo dangus „Giedra“ (`PT_HDRIS.clear`, `parts3d/e-pt.js`, REN-03). Įkeliama tik kuriant fotorealistinį vaizdą su šiuo dangumi; saulės diskas pašalinamas programiškai, dangus pasukamas pagal saulės azimutą ir projekto šiaurę |
 | HDRI „Kloofendal Overcast (Pure Sky)“, 2k, .hdr (Greg Zaal) | https://polyhaven.com/a/kloofendal_overcast_puresky (failas: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_overcast_puresky_2k.hdr) | CC0 | 2026-12-14 | `app/assets/hdri/kloofendal_overcast_puresky_2k.rgbe.png` (1.6 MB; be nuostolių perkoduota iš .hdr į RGBE PNG – R, G, B, E baitai RGBA kanaluose, `tools/hdri-rgbe-png.py`; šaltinis `tools/hdri/kloofendal_overcast_puresky_2k.hdr`). Fotorealistinio vaizdo dangus „Debesuota“ (`PT_HDRIS.overcast`, `parts3d/e-pt.js`, REN-03). Įkeliama tik kuriant fotorealistinį vaizdą su šiuo dangumi; saulės diskas pašalinamas programiškai, dangus pasukamas pagal saulės azimutą ir projekto šiaurę |
 | HDRI „Qwantani Sunset (Pure Sky)“, 2k, .hdr (Greg Zaal, Jarod Guest) | https://polyhaven.com/a/qwantani_sunset_puresky (failas: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/qwantani_sunset_puresky_2k.hdr) | CC0 | 2026-12-14 | `app/assets/hdri/qwantani_sunset_puresky_2k.rgbe.png` (1.4 MB; be nuostolių perkoduota iš .hdr į RGBE PNG – R, G, B, E baitai RGBA kanaluose, `tools/hdri-rgbe-png.py`; šaltinis `tools/hdri/qwantani_sunset_puresky_2k.hdr`). Fotorealistinio vaizdo dangus „Auksinė valanda“ (`PT_HDRIS.golden`, `parts3d/e-pt.js`, REN-03). Įkeliama tik kuriant fotorealistinį vaizdą su šiuo dangumi; saulės diskas pašalinamas programiškai, dangus pasukamas pagal saulės azimutą ir projekto šiaurę |
@@ -53,3 +52,77 @@ Tik skaičiai ir faktai (plotai, matmenys, aukščiai, stogo tipas ir kampas, pa
 | Apdailos faktai: grindjuostės, palangės (aliuminio, skardos, akmens, PVC), laiptų dalys (balustrai, stulpai, turėklai, sraigtiniai / moduliniai komplektai), slaptų durų kainos, RAL / NCS spalvų (apytikslės ekrano) reikšmės, lubų darbų kainų orientyrai | parduotuvių ir gamintojų puslapiai (Dolle, Edelstahl Trummer, Doorstore.ie, Eclisse ir LT parduotuvės), paslaugos.lt skelbimai, Wikipedia RAL / NCS lentelės – `data/materials/apdaila/*.csv` | faktai, ne turinys (pavadinimas, gamintojas, matmenys, kaina, nuoroda, data); nuotraukos ir aprašymai nekopijuoti | 2026-12-20 |
 | Sklypų kadastro ribos – VĮ Registrų centras, Nekilnojamojo turto kadastro atviri duomenys (INSPIRE „Cadastral Parcels“, Statybos sektoriaus plėtros agentūra), © VĮ Registrų centras | https://www.geoportal.lt/geoportal/atviri-duomenys · WFS `https://www.inspire-geoportal.lt/geoserver/cp/wfs` (sluoksnis `cp:CP.CadastralParcel`, laukas `label` – kadastro Nr., versija 2026-12-01) | **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/) – savininko sprendimas 2026-12-20: leidžiama su aiškia šaltinio nuoroda. Reikalavimai: nurodyti autorių, licenciją, pakeitimus | 2026-12-20 | Duomenys neįtraukti į repozitoriją; vartotojo įvesto numerio kontūras imamas vykdymo metu (`app/js/siteplan.js` `N.Cadastre`, `tools/kadastras.js`). Šaltinio eilutė rodoma sklypo plane ir dialoge, įrašoma `p.site.cadastre.att`; pakeitimas – perprojektavimas į plano koordinates. Pastaba: INSPIRE rinkinio metaduomenys nurodo „otherRestrictions“, o CC BY 4.0 nurodyta Registrų centro atvirų duomenų puslapyje geoportal.lt – jei pasikeistų sąlygos, išjungti. |
 | Baldų, šviestuvų, vonios įrangos ir virtuvės 3D variantai (kainos lygiai, fasado stiliai) | – | savi procedūriniai modeliai ir medžiagos (three.js MeshStandard/Physical, tekstūros generuojamos kode); išorinių CC0 failų nenaudojama | 2026-12-21 | parts3d/d-furn.js, d4-kitchen.js, d5-interjeras.js |
+
+## Bibliotekos ir šriftai: OFL, Apache 2.0, BSD (P, 2026-12-28)
+
+Radinys – `docs/reports/licencijos-auditas.md` (KOKYBĖ); įrašyti nurodė koordinatorius (2026-12-28). Visos leidžia komercinį naudojimą, jei paliekamas licencijos ir autorių tekstas.
+
+| Pavadinimas | Šaltinis | Licencija | Data | Kur naudojama |
+|---|---|---|---|---|
+| Work Sans (Regular, Bold) – © 2019 The Work Sans Project Authors | https://github.com/weiweihuanghuang/Work-Sans | SIL OFL 1.1 – visas tekstas `app/vendor/fonts/OFL.txt` | 2026-12-28 (įrašyta) | `app/vendor/fonts/WorkSans-*.ttf` → PDF (`app/js/export.js`) |
+| Inter – © The Inter Project Authors | https://github.com/rsms/inter (kraunama iš https://fonts.googleapis.com) | SIL OFL 1.1 – https://openfontlicense.org ; failo repozitorijoje nėra | 2026-12-28 (įrašyta) | sąsajos šriftas (`app/index.html`) |
+| pdf.js 3.11.174 – © 2023 Mozilla Foundation | https://github.com/mozilla/pdf.js | Apache License 2.0 – pranešimas failų antraštėse, visas tekstas http://www.apache.org/licenses/LICENSE-2.0 ; failai nekeisti | 2026-12-28 (įrašyta) | `app/vendor/pdf.min.js`, `pdf.worker.min.js` → PDF planų skaitymas |
+| jsPDF 2.5.1 – © 2010–2021 James Hall, yWorks GmbH, Lukas Holländer ir kt. | https://github.com/parallax/jsPDF | MIT – antraštė faile | 2026-12-28 (įrašyta) | `app/vendor/jspdf.umd.min.js` → PDF eksportas |
+| jsPDF viduje: JPEG koduotuvas – © 2008 Adobe Systems Incorporated | tas pats failas (nuo 232 eil.) | BSD 3-Clause – tekstas žemiau ir faile | 2026-12-28 (įrašyta) | paveikslai PDF |
+| glslSmartDeNoise – © 2018–2019 Michele Morrone | https://github.com/BrutPitt/glslSmartDeNoise | BSD 2-Clause – tekstas žemiau, pranešimas `app/vendor/pathtracer.min.js` (~4229 eil.) | 2026-12-28 (įrašyta) | foto režimo triukšmo šalinimas |
+
+**BSD 2-Clause (glslSmartDeNoise):**
+
+```
+Copyright (c) 2018-2019 Michele Morrone
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+**BSD 3-Clause (Adobe JPEG koduotuvas, jsPDF dalis; nukopijuota iš failo):**
+
+```
+Copyright (c) 2008, Adobe Systems Incorporated
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+* Redistributions of source code must retain the above copyright notice,
+this list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+* Neither the name of Adobe Systems Incorporated nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```

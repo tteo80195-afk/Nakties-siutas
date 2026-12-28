@@ -114,7 +114,7 @@
       const l = LS.get('nk-p-' + id);
       return l ? { updated: l.updated || 0, json: JSON.stringify(l) } : null;
     },
-    async save(p) {
+    async save(p, opt) {
       // išsaugoma su schema: 2 – migruojama KOPIJA: atidarytas projektas už istorijos ribų nekeičiamas (kitaip kitas commit()
       // įrašytų papildomą atšaukimo žingsnį, pvz. S4 site.objects susietą įrašą naujai lauko zonai – SCN-10)
       const { _rev, ...clean } = mig(JSON.parse(JSON.stringify(p)));
@@ -135,11 +135,12 @@
       this.base(p.id, clean.updated);
       const json = JSON.stringify(clean);
       // vietinė kopija visada
-      LS.set('nk-p-' + p.id, clean);
+      const kept = LS.set('nk-p-' + p.id, clean);
+      if (!kept && this.mode !== 'cloud') throw Object.assign(new Error('Naršyklės saugykla pilna'), { full: true }); // neįrašyta – nesakoma „Išsaugota“
       const idx = (LS.get('nk-index') || []).filter((x) => x.id !== p.id);
       idx.push({ id: p.id, name: p.name, updated: p.updated, json: null });
       LS.set('nk-index', idx);
-      LS.set('nk-last', p.id);
+      if (!(opt && opt.background)) LS.set('nk-last', p.id);
       if (this.mode === 'cloud') {
         await this.col().doc(p.id).set({ kind: 'project', name: p.name, updated: p.updated, json });
         this._boot = null; this._listPut({ id: p.id, name: p.name, updated: p.updated, json, where: 'cloud' });

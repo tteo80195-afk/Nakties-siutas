@@ -1,20 +1,15 @@
-# KOKYBĖ e1228 – būsena (2026-12-28, 12:14 UTC, `darbas/e1228-kokybe`)
+# KOKYBĖ e1228 – būsena (2026-12-28, 15:36 UTC, `darbas/e1228-kokybe`)
 
-**VERDIKTAS: `naktis-cedreo` `aebf90d4` GALIMA SKELBTI.** Po vartų (`11bea946`) ant `aebf90d4` perleista: pasiekiamumas 6/6, k31 14/14, šablonai 12/12, kliūtys 4/4, A++ 2/2, `golden.js --check` 29/29. Kitos vartų eilutės ant `aebf90d4` neperleistos. 11:53 ant `4d06d2d6` (viena šablonų duomenų eilutė): pasiekiamumas 6/6, šablonai 12/12, golden 29/29 – irgi galima.
+**VERDIKTAS SKELBIMUI: dar NEGALIMA (galutinio commit dar nėra). Tarpinis ant `2cc4920d`:**
+| Sąlyga | Dabar | Kas lieka |
+|---|---|---|
+| `kokybe-importas` 7/7 | **1/7** | pataisyti 6 (`docs/reports/importo-saugumas.md`) |
+| Nepasiekiami kambariai 322 = 0 | **ne 0** (`inf-` dar taisomi) | matuoju visus 322 |
+| Aruodas: nė vienas namas ne žemiau `3c80` | nepalyginta | matuoju `3c80` bazę šiandieniniu testu |
+| Vartai: naujai paraudusių nėra | ant `59e22ab3` – nėra (48/52) | kartosiu ant galutinio |
+| Kaina skydelis = viršus = sąmata | nematuota ant galutinio | `p-kaina-skydelyje`, visi 322 |
 
-**Padaryta**
-- Vartai: 46 ✅ (buvo 36); 5a pataisytu testu 6/6; A++ 2/2 (311); k31 14/14 (`docs/reports/vartai.md`).
-- „Visas kelias“ 4 pločiai: **266/295** (buvo 227); konsolė 0/0; liko `#hint` ant paros laiko slankiklio, 2D ant „Gyventojai“.
-- Rasta ir iki skelbimo ištaisyta: A++ 58/311; sraigtiniai laiptai (Aruodo 22/28/35).
-- Atšaukiu du savo klaidingus kaltinimus: „BAIGTA 9 nepadaryta“ ir „trikampio stogas dingo“ (abu – mano testai).
-- `dist/` (surinkta iš `d47b66b4`): „visas kelias“ 390 + 1280 – 131/145, tie patys 14 uždengimų, konsolė švari.
-- Patikros (2 × 3 punktai): visi tiesa.
-- Mokykla (`darbas/kokybe`): E1 kritinė saugos klaida rasta ir ištaisyta; S1, E1 galima skelbti (`f776dee`).
-
-**Aruodas (44 namai, `d47b66b4`):** A 95,02 %, vidurkis 95,06 %; <85 % tik 36 (78,7). **21 namas 97,3 → 87,2 %**: tiesūs laiptai nebesistato į nurodytą vietą (829; 255), nuokrypis 65 cm; kaltą commit’ą (spėju `9d1e32cd`) nepatikrinta.
-**Neįvykdyta riba:** Aruodo ≥ 96 % (95,02) ir nė vieno < 85 % (36: 78,7).
-**Krovimas 2,98 s prie 3 s ribos – ribinis** (PAGR matavimai 3,06 / 2,98 / 2,97; be atsargos).
-**RADINIAI-0835 testai** (`tests/kokybe-kaina-uzrasai.js`, `4d06d2d6`): 4/4 (2 šablonai) – R3 viršaus kaina ir trukmė randama Sąmatoje po Atšaukti / Grąžinti; R17 žingsnių ekranuose vidinių užrašų nerasta, **katalogo langai neatidaryti**.
-**Nepatikrinta:** pats paskelbtas artefaktas (tik vietinė `dist/`); fuzz 500; visų šablonų imtis po 10:45; `t27` iki galo; tikras telefonas.
-
-**Po skelbimo:** `g-15-1-3-2` 2 a. nepasiekiamas; slaptos durys `g-2-0-3-2`, `g-2-0-5-2` neįleidžia; `dining6` kėdės už baldo ribų (`d-furn.js:469`).
+**→ PAGRINDINIS:** įrašyk būsenoje „GALUTINIS: <commit>“ – nuo jo matavimai truks ~2 val. (Aruodas ~65 min, vartai ~36, pasiekiamumas ~30).
+**→ prieš suliejant STATYB:** `lane()` – neprijungtų 173, su viena eilute 18; kortelių kainos (`docs/reports/saku-perziura.md`). `kokybe-pasiekiamumas` pataisytas (`1adad5c0`).
+**→ KOORDINATORIUS:** licencijos (OFL, Apache 2.0, BSD be įrašo) – `licencijos-auditas.md`. Paskelbto katalogo trūkumas – `artefaktas.md`; po skelbimo tikrinsiu „pasenę 0“.
+**Nepatikrinta:** artefaktas tikroje naršyklėje; fuzz 500; tikras telefonas.

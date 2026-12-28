@@ -37,7 +37,7 @@
     const add = (c, pref) => {
       const q = Object.assign({}, it, c), b = bbS(q);
       if (!c.orig && !inside(b, A, -4)) return;
-      const HP = N.stairHoleParts(q, -10); if (!c.orig && HP.some((pp) => WR.some((R) => hit(pp, R)))) return;
+      const HP = N.stairHoleParts(q, -1); if (!c.orig && HP.some((pp) => WR.some((R) => hit(pp, R)))) return;
       const f = land(q, false, 90), t = land(q, true, 90);
       const cut = (z, r) => { const w0 = (z.x1 - z.x0) * (z.y1 - z.y0), w1 = Math.max(0, Math.min(z.x1, r.x1 - 6) - Math.max(z.x0, r.x0 + 6)) * Math.max(0, Math.min(z.y1, r.y1 - 6) - Math.max(z.y0, r.y0 + 6)); return 90 * w1 / w0; };
       const lf = cut(f, h), lt = cut(t, u);
@@ -77,14 +77,15 @@
   SV.doors = (p) => {
     const D = [], lvS = new Set(p.items.filter(sd).flatMap((i) => [i.level, i.level + 1]));
     for (const li of lvS) { if (!p.levels.some((l) => l.idx === li)) continue; const g = N.levelGeom(p, li), cols = (p.supports || []).filter((c) => c.kind === 'column' && c.level === li);
+      const tight = (w, u, c, hw) => g.walls.some((q) => q !== w && q.kind !== 'fence' && q.kind !== 'rail' && Math.abs((q.b[0] - q.a[0]) * u[0] + (q.b[1] - q.a[1]) * u[1]) < 0.2 * G.dist(q.a, q.b) && [1, -1].some((k) => G.proj(q.a, q.b, [c[0] + u[0] * hw * k, c[1] + u[1] * hw * k]).d < (q.t || 12) / 2 + 2));
       for (const x of g.openings) { if (x.o.kind !== 'door' || !x.wall || x.wall.kind === 'fence' || x.wall.kind === 'rail') continue;
         const w = x.wall, L = G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], hw = x.o.w / 2;
         const zones = (s) => T.doorZones({ o: x.o, wall: w, along: s }).filter((Z) => !w.ext || N.levelPolys(p, li).some((pp) => G.inPoly([(Z[2][0] + Z[3][0]) / 2, (Z[2][1] + Z[3][1]) / 2], pp)));
-        const opts = [{ s: x.along, c: [x.o.x, x.o.y], dd: 0, Z: zones(x.along) }];
+        const opts = [{ cur: 1, s: x.along, c: [x.o.x, x.o.y], dd: 0, Z: zones(x.along) }];
         if (!w.ext) { const S0 = T.doorSides(p, li, x).map((r) => r && r.id), oth = g.openings.filter((q) => q.wall === w && q.o !== x.o);
           for (let s = hw + 10; s <= L - hw - 10; s += 6) { if (Math.abs(s - x.along) < 5) continue; if (oth.some((q) => q.o.kind !== 'door' && Math.abs(q.along - s) < q.o.w / 2 + hw + 10)) continue;
             if ([s - hw - 8, s, s + hw + 8].some((v) => { const q = T.doorSides(p, li, x, v).map((r) => r && r.id); return q[0] !== S0[0] || q[1] !== S0[1]; })) continue;
-            const c = [w.a[0] + u[0] * s, w.a[1] + u[1] * s]; if (cols.some((q) => G.dist([q.x, q.y], c) < hw + 22)) continue; opts.push({ s, c, dd: Math.abs(s - x.along), Z: zones(s) }); } }
+            const c = [w.a[0] + u[0] * s, w.a[1] + u[1] * s]; if (cols.some((q) => G.dist([q.x, q.y], c) < hw + 22) || tight(w, u, c, hw)) continue; opts.push({ s, c, dd: Math.abs(s - x.along), Z: zones(s) }); } }
         opts.forEach((o) => { o.w = w; });
         if (!w.ext) { // kita siena: ta pati patalpa B, kitoje pusėje – holas / koridorius (ūkinėms – ir virtuvė, skalbykla)
           const pr = T.doorSides(p, li, x), isH = (r) => r && /^(hall|corridor)$/.test(r.type); let A0 = pr[0], B0 = pr[1]; if (!isH(A0)) { const t = A0; A0 = B0; B0 = t; }
@@ -95,17 +96,17 @@
                 if (!(same || isH(C) || (util && /^(laundry|tech|kitchen)$/.test(C.type)))) continue;
                 if ([s - hw - 8, s + hw + 8].some((v) => { const z = T.doorSides(p, li, X2(v), v); return z[0] !== q[0] || z[1] !== q[1]; })) continue;
                 if (oth2.some((z) => z.o.kind !== 'door' && Math.abs(z.along - s) < z.o.w / 2 + hw + 10)) continue;
-                const c = [w2.a[0] + u2[0] * s, w2.a[1] + u2[1] * s]; if (cols.some((z) => G.dist([z.x, z.y], c) < hw + 22)) continue;
+                const c = [w2.a[0] + u2[0] * s, w2.a[1] + u2[1] * s]; if (cols.some((z) => G.dist([z.x, z.y], c) < hw + 22) || tight(w2, u2, c, hw)) continue;
                 opts.push({ s, c, w: w2, dd: same ? 400 : isH(C) ? 700 : 1100, flip: (into ? iB : 1 - iB) === 1, Z: T.doorZones(X2(s)) }); any++; } } } }
-        opts.sort((a, b) => a.dd - b.dd); D.push({ o: x.o, w, li, opts, hw }); } }
+        opts.sort((a, b) => a.dd - b.dd); { const S1 = T.doorSides(p, li, x).map((r) => r && r.id); if (!w.ext && opts.length > 1 && (tight(w, u, [x.o.x, x.o.y], hw) || [x.along - hw + 4, x.along + hw - 4].some((v) => { const q = T.doorSides(p, li, x, v).map((r) => r && r.id); return q[0] !== S1[0] || q[1] !== S1[1]; }))) opts.shift(); /* durys ant pertvaros */ } D.push({ o: x.o, w, li, opts, hw }); } }
     return D;
   };
   const mask = (D, c, li0, mdb) => { const P = N.stairHoleParts(c.q, 0); c.m = D.map((d) => d.li !== li0 && d.li !== li0 + 1 ? null : d.opts.map((o) => !o.Z.some((Z) => P.some((pp) => hit(Z, pp))))); c.nb = c.m.filter((m) => m && !m.some(Boolean)).length; return c.nb <= mdb; };
   /** parinkti durų vietas visiems laiptams; null – netelpa */
   const place = (D, cs, mdb) => {
     const R = []; let nb = 0; for (let i = 0; i < D.length; i++) { const d = D[i], ok = d.opts.map((o, k) => cs.every((c) => !c.m[i] || c.m[i][k])); R.push({ d, ok, n: ok.filter(Boolean).length }); if (!R[i].n) { if (++nb > mdb) return null; ok[0] = true; R[i].n = 1; } }
-    const ord = R.map((r, i) => i).sort((a, b) => (R[a].ok[0] ? 1 : 0) - (R[b].ok[0] ? 1 : 0) || R[a].n - R[b].n), got = [], mv = []; let cost = nb * 40;
-    for (const i of ord.sort((a, b) => (R[b].ok[0] ? 1 : 0) - (R[a].ok[0] ? 1 : 0) || R[a].n - R[b].n)) { const { d, ok } = R[i]; const k = d.opts.findIndex((o, j) => ok[j] && !(j && got.some((g) => g.w === o.w && Math.abs(g.s - o.s) < g.hw + d.hw + 10))); if (k < 0) return null; got.push({ w: d.opts[k].w, s: d.opts[k].s, hw: d.hw }); if (k) { mv.push([d.o.id, d.opts[k].c, d.opts[k].flip]); cost += 6 + d.opts[k].dd * 0.03; } }
+    const ord = R.map((r, i) => i).sort((a, b) => (R[a].ok[0] ? 1 : 0) - (R[b].ok[0] ? 1 : 0) || R[a].n - R[b].n), got = [], mv = []; let cost = nb * 160;
+    for (const i of ord.sort((a, b) => (R[b].ok[0] ? 1 : 0) - (R[a].ok[0] ? 1 : 0) || R[a].n - R[b].n)) { const { d, ok } = R[i]; const k = d.opts.findIndex((o, j) => ok[j] && !(j && got.some((g) => g.w === o.w && Math.abs(g.s - o.s) < g.hw + d.hw + 10))); if (k < 0) return null; got.push({ w: d.opts[k].w, s: d.opts[k].s, hw: d.hw }); if (!d.opts[k].cur) { mv.push([d.o.id, d.opts[k].c, d.opts[k].flip]); cost += 6 + d.opts[k].dd * 0.03; } }
     return { mv, cost };
   };
   /** a – žemesnio aukšto laiptai, b – aukštesnio: ar dera */
@@ -145,15 +146,15 @@
   const W = (r) => (r.name || r.type) + r.level;
   SV.test = (p, B) => {
     if (T.stairWallHit(p).length > B.wh) return { why: 'siena' };
-    if (T.doorBlock(p).length > B.db) return { why: 'durų zona' };
+    if (T.doorBlock(p).length > 0) return { why: 'durų zona' };
     const n = norms(p), more = Object.keys(n).filter((k) => n[k] > (B.n[k] || 0)); if (more.length) return { why: 'norma ' + more[0] };
     const r = F.reach(p, { open: 1 }); return { bad: r.bad.map(W) };
   };
   SV.solve = (id, ms = 60000) => {
     const t0 = performance.now(), p0 = SV.build(id), st = p0.items.filter(sd).sort((a, b) => a.level - b.level), B = { wh: T.stairWallHit(p0).length, n: norms(p0), db: T.doorBlock(p0).length };
-    const r0 = F.reach(p0, { open: 1 }).bad.map(W), R = { id, r0, db: B.db, wh: B.wh, st0: st.map((s) => [s.level, s.cat, s.x, s.y, s.rot]) }; if (!r0.length) return Object.assign(R, { ok: true, same: true });
+    const r0 = F.reach(p0, { open: 1 }).bad.map(W), R = { id, r0, db: B.db, wh: B.wh, st0: st.map((s) => [s.level, s.cat, s.x, s.y, s.rot]) }; if (!r0.length && !B.db) return Object.assign(R, { ok: true, same: true }); 
     const D = SV.doors(p0), C = st.map((s) => SV.cands(p0, s)); R.nc = C.map((c) => c.length);
-    C.forEach((c, i) => { C[i] = c.filter((q) => mask(D, q, st[i].level, B.db)); }); R.nd = C.map((c) => c.length);
+    C.forEach((c, i) => { C[i] = c.filter((q) => mask(D, q, st[i].level, 0)); }); R.nd = C.map((c) => c.length);
     const run = (v, mv) => {
       const p = clone(p0); v.forEach((c, i) => { if (!c.c.orig) Object.assign(p.items.find((q) => q.id === st[i].id), c.c); });
       mv.forEach(([oid, c, fl]) => { const o = p.openings.find((q) => q.id === oid); o.x = Math.round(c[0]); o.y = Math.round(c[1]); if (fl != null) o.flip = fl; }); p._rev = (p._rev || 0) + 1000 + Math.floor(Math.random() * 1e6);
@@ -163,11 +164,11 @@
     const thin = (c) => { const seen = {}, a = [], b = []; for (const q of c) { const k = q.c.cat + q.c.rot + q.c.w + '|' + Math.round((q.c.rot % 180 ? q.c.y : q.c.x) / 40) + '/' + Math.round((q.c.rot % 180 ? q.c.x : q.c.y) / 60); seen[k] = (seen[k] || 0) + 1; (seen[k] <= 4 ? a : b).push(q); } return a.slice(0, 900); };
     let combos = [{ v: [], sc: 0 }];
     for (let i = 0; i < C.length; i++) { const nx = [], ci = thin(C[i]); for (const a of combos) for (const b of ci) { if (a.v.some((q, k) => st[k].level === st[i].level ? ov(q.b, b.b) : st[k].level === st[i].level - 1 ? pair(q, b) < 0 : false)) continue; nx.push({ v: a.v.concat(b), sc: a.sc + b.sc }); } nx.sort((a, b) => a.sc - b.sc); combos = nx.slice(0, 20000); }
-    R.combos = combos.length; const fin = [], t1 = performance.now(); let kk = 0; for (const c of combos) { if (kk++ > 12000 || performance.now() - t1 > ms * 0.3) break; const q = place(D, c.v, B.db); if (q) fin.push({ v: c.v, mv: q.mv, sc: c.sc + q.cost }); } fin.sort((a, b) => a.sc - b.sc); R.fin = fin.length;
+    R.combos = combos.length; const fin = [], t1 = performance.now(); let kk = 0; for (const c of combos) { if (kk++ > 12000 || performance.now() - t1 > ms * 0.3) break; const q = place(D, c.v, 0); if (q) fin.push({ v: c.v, mv: q.mv, sc: c.sc + q.cost }); } fin.sort((a, b) => a.sc - b.sc); R.fin = fin.length;
     const seen = {}, ord = [], late = []; for (const c of fin) { const k = c.v.map((q) => q.c.cat + q.c.rot + '|' + Math.round((q.c.rot % 180 ? q.c.y : q.c.x) / 30)).join('/'); seen[k] = (seen[k] || 0) + 1; (seen[k] % 3 === 1 ? ord : late).push(c); }
     const hist = {}, t2 = performance.now(); R.tp = [t1 - t0, t2 - t1].map(Math.round); let best = null, n = 0; for (const c of ord.concat(late)) { if (performance.now() - t2 > ms || n >= 250) break; n++; const q = run(c.v, c.mv); const k = q.why || 'blogų ' + q.bad.length; hist[k] = (hist[k] || 0) + 1; if (!q.why && (!best || q.bad.length < best.bad.length)) { best = q; if (!q.bad.length) break; } }
     R.n = n; R.hist = hist; R.ms = Math.round(performance.now() - t0);
-    if (best && best.bad.length < r0.length) Object.assign(R, { ok: !best.bad.length, bad: best.bad, st: best.st, mv: best.mv });
+    if (best && (!best.bad.length || best.bad.length < r0.length)) Object.assign(R, { ok: !best.bad.length, bad: best.bad, st: best.st, mv: best.mv });
     return R;
   };
 })()
