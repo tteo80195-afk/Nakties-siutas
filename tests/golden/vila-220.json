@@ -1,12 +1,12 @@
 {
- "total": 515750.9,
+ "total": 515560.59,
  "stages": {
-  "facade": 39715.6,
+  "facade": 39526.23,
   "found": 16312.61,
   "furniture": 30669.43,
   "interior": 132203.27,
   "landscape": 59114.41,
-  "mep": 60539.6,
+  "mep": 60538.65,
   "openings": 35287.74,
   "prep": 13934.58,
   "roof": 34208.46,
@@ -17,7 +17,6 @@
   "facade:FAS-02": 164,
   "facade:FAS-05": 164,
   "facade:FAS-06": 35,
-  "facade:FAS-11": 15.65,
   "facade:LAN-08": 17.6,
   "facade:PAR-09": 339.4,
   "facade:SIL-01": 175.4,
