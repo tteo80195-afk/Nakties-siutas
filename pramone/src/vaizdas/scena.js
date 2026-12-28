@@ -10,8 +10,9 @@ import { statyk, modelioDezute } from './statinys.js';
 import { ismesk, elementasPagalPataikyma } from './surinktuvas.js';
 import { aplinkaPagal } from './registrai.js';
 import { sukurkSklypa } from './sklypas.js';
-import { aukstoRaktas, kopijosAukste } from '../branduolys/modelis.js';
-import { atstumasIkiKrasto, viduje, centras, plotas, sukimas } from '../branduolys/geom.js';
+import { aukstoRaktas } from '../branduolys/modelis.js';
+import { viduje, centras, plotas, sukimas } from '../branduolys/geom.js';
+import { didziausiaPatalpa, geriausiosDurys } from '../branduolys/patalpos.js';
 
 export const REZIMAI = [
   { id: 'is-lauko', pav: 'Iš lauko' }, { id: 'is-virsaus', pav: 'Iš viršaus' }, { id: 'pjuvis', pav: 'Pjūvis' },
@@ -172,7 +173,9 @@ export class Vaizdas {
     this.r.clippingPlanes = kl; bendri.uPjuvis.value = kl[0] === TOLI ? 0 : 1; this.pusesNaujai();
     // Aukšto vaizde nupjautų viršutinių aukštų šešėlio nebėra, o žemame pjūvyje nerodomi per pusę perkirsti medžiai ir žmonės
     this.saule.shadow.intensity = rez === 'aukstas' ? 0 : 1; this.zemai = rez === 'aukstas' && kl[0].constant < 12;
-    if (this.apl) { this.apl.visible = true; this.auksti(); }
+    if (this.apl) { // rūsio viduje žolės plokštė kirstų lubas
+      const zf = rez === 'vidus' ? aukstoRaktas(x.modelis, x.modelis.zonos.find((q) => q.id === param.zona)?.aukstas ?? param.aukstas) : null;
+      this.apl.visible = !(zf && zf.nr < 0); this.auksti(); }
     this.vaiksto = rez === 'vidus'; this.v.enabled = !this.vaiksto; this.kam.fov = this.vaiksto ? 62 : 38;
     this.sviesa(); this.r.shadowMap.needsUpdate = true;
     if (kamera || pries !== rez) this.kameraPagal(rez, this.param, kamera === 'iskart' ? 0 : 550);
@@ -195,10 +198,16 @@ export class Vaizdas {
   pusesNaujai() {
     for (const y of this.pastatai.values()) for (const o of y.g.children) { const m = o.material; if (m.userData.stiklas || m.side !== THREE.FrontSide) continue; m.side = THREE.DoubleSide; m.shadowSide = THREE.BackSide; m.userData.vienpuse = true; m.needsUpdate = true; }
   }
-  kameraPagal(rez, p, ms = 550) {
+  // Pastatui paaugus ar sumažėjus, vaizdas kadruojamas iš naujo, kryptis lieka vartotojo
+  perkadruok() {
+    if (this.vaiksto || this.rez === 'aukstas') return; const d = this.dezute().getSize(new THREE.Vector3()), s = this.kadroD; if (s && Math.abs(d.y - s.y) < 0.08 * s.y && Math.abs(Math.hypot(d.x, d.z) - Math.hypot(s.x, s.z)) < 0.12 * Math.hypot(s.x, s.z)) return;
+    this.kameraPagal(this.rez, this.param, 450, this.rez === 'is-lauko' ? this.kam.position.clone().sub(this.v.target) : null);
+  }
+  kameraPagal(rez, p, ms = 550, kryptis = null) {
     const b = this.dezute(), a = this.akt, c = b.getCenter(new THREE.Vector3()), d = b.getSize(new THREE.Vector3());
     let kr = new THREE.Vector3(-0.72, 0.36, 1), t = c.clone();
     if (d.y > Math.max(d.x, d.z) * 1.4) kr.set(-0.75, 0.2, 1);
+    if (kryptis) kr.copy(kryptis); this.kadroD = d.clone();
     if (rez === 'is-virsaus') kr.set(0, 1, 0.0015);
     if (rez === 'pjuvis') { const s = p.vieta ?? 0.5; if (p.asis === 'x') { t.x = b.min.x + d.x * s; kr.set(1, 0.14, 0.12); } else { t.z = b.min.z + d.z * s; kr.set(0.12, 0.14, 1); } }
     if (rez === 'aukstas') { const f = aukstoRaktas(a.modelis, p.aukstas); const q = new THREE.Box3(new THREE.Vector3(a.d.x0, f.z, a.d.y0), new THREE.Vector3(a.d.x1, f.z + 1.6, a.d.y1)); const k = f.kontura; q.makeEmpty(); for (const w of k) { q.expandByPoint(new THREE.Vector3(w[0], f.z, w[1])); q.expandByPoint(new THREE.Vector3(w[0], f.z + 1.6, w[1])); } q.applyMatrix4(a.g.matrixWorld); b.copy(q); b.getCenter(t); b.getSize(d); kr.set(0, 1, 0.58); }
@@ -214,21 +223,14 @@ export class Vaizdas {
     this.piesk();
   }
   vidausTaskas(p) {
-    // pirmiausia – patalpa, kurią verta parodyti: erdvus vestibiulis, svetainė, baseinas, ne praėjimas
-    const svoris = (z) => { const A = plotas(z.kontura), r = `${z.paskirtis} ${z.pav || ''}`; return A * (/techn|wc|tualet|laiptin|lift|sand[eė]l|[sš]acht|korid|prie[sš]kamb|[iį][eė]jim|tamb/i.test(r) ? 0.1 : A > 40 && /vestib|atri|holas|registrat|poils|basein/i.test(r) ? 6 : /svetain/i.test(r) ? 3 : 1); };
-    const a = this.akt, m = a.modelis; let f = aukstoRaktas(m, p.aukstas) || m.aukstai.find((q) => q.nr >= 0) || m.aukstai[0], z = m.zonos.find((q) => q.id === p.zona) || m.zonos.filter((q) => aukstoRaktas(m, q.aukstas) === f && !q.lauke).sort((u, w) => svoris(w) - svoris(u))[0]; this.zonaId = z?.id || null;
+    const a = this.akt, m = a.modelis; let f = aukstoRaktas(m, p.aukstas) || m.aukstai.find((q) => q.nr >= 0) || m.aukstai[0]; const z = m.zonos.find((q) => q.id === p.zona) || didziausiaPatalpa(m, f.id); this.zonaId = z?.id || null;
     if (z) f = aukstoRaktas(m, z.aukstas) || f;
     const c = p.taskas || (z ? centras(z.kontura) : centras(f.kontura)), k = z?.kontura || f.kontura; let g = null, gi = 0;
     for (const w of k) { const L = Math.hypot(w[0] - c[0], w[1] - c[1]); if (L > gi) { gi = L; g = w; } }
-    // mažoje patalpoje stovima prie durų (ten laisva), didelėje – toliausiame kampe
-    const du = !p.taskas && z && plotas(k) < 150 ? this.durysPrie(m, f, k) : null; if (du) { const L = Math.hypot(c[0] - du[0], c[1] - du[1]) || 1, q = Math.min(0.75, L * 0.6), t = [du[0] + ((c[0] - du[0]) / L) * q, du[1] + ((c[1] - du[1]) / L) * q]; if (viduje(t, k)) g = [c[0] + (t[0] - c[0]) / 0.72, c[1] + (t[1] - c[1]) / 0.72]; }
+    // stovima vos įėjus pro duris, žiūrima į patalpos vidurį; be durų – toliausiame kampe
+    const du = !p.taskas && z ? geriausiosDurys(m, f, k) : null; if (du) { const L = Math.hypot(c[0] - du[0], c[1] - du[1]) || 1, q = Math.min(plotas(k) > 150 ? 1.1 : 0.75, L * 0.6), t = [du[0] + ((c[0] - du[0]) / L) * q, du[1] + ((c[1] - du[1]) / L) * q]; if (viduje(t, k)) g = [c[0] + (t[0] - c[0]) / 0.72, c[1] + (t[1] - c[1]) / 0.72]; }
     const pr = p.taskas ? c : [c[0] + (g[0] - c[0]) * 0.72, c[1] + (g[1] - c[1]) * 0.72], v3 = new THREE.Vector3(pr[0], f.z + 1.62, pr[1]).applyMatrix4(a.g.matrixWorld), cv = new THREE.Vector3(c[0], f.z + 1.62, c[1]).applyMatrix4(a.g.matrixWorld);
     this.vZ = v3.y; return { taskas: v3, kryptis: p.kryptis ?? Math.atan2(cv.x - v3.x, -(cv.z - v3.z)) };
-  }
-  durysPrie(m, f, k) { // toliausios nuo centro durys ant patalpos krašto
-    const c = centras(k); let ger = null, L = 0;
-    for (const e of m.elementai) if (e.rusis === 'durys' && e.pos) for (const [, [dx = 0, dy = 0]] of kopijosAukste(m, e, f)) { const q = [e.pos[0] + dx, e.pos[1] + dy], a = Math.hypot(q[0] - c[0], q[1] - c[1]); if (a > L && atstumasIkiKrasto(q, k) < 0.35) { L = a; ger = q; } }
-    return ger;
   }
   ziurek() { const { h, v } = this.ziur; this.kam.lookAt(this.kam.position.x + Math.sin(h) * Math.cos(v), this.kam.position.y + Math.sin(v), this.kam.position.z - Math.cos(h) * Math.cos(v)); }
   zingsnis(t) {
