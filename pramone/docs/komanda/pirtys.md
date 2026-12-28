@@ -16,8 +16,7 @@
 - Vakaras: vidaus paviršiai ir vanduo šviečia; dažytos lubos; hamamo mozaikos juosta; rūsys su šviesa ir įranga. Peržiūrėtas ir 390 px vaizdas.
 **Žinoma:** piešimo kvietimai 141–292 (riba 300, daugiausia termos).
 **Nepatikrinta**
-- HN 39 ir HN 109 tik iš antrinių šaltinių; LT teisės aktų puslapiai grąžino 403. STR 2.03.01 matmenys, evakuacijos ribos, temperatūros pagal pirties rūšį – nerasta, programoje pažymėta „nepatikrinta“.
-- Patikrinta tik: DGUV 207-006 slidumo klasės ir nuolydžiai, universalaus WC 1,8 × 2,5 m rekomendacija.
+- HN 39 ir HN 109 tik iš antrinių šaltinių; LT teisės aktų puslapiai grąžino 403. STR 2.03.01 matmenys, evakuacijos ribos, temperatūros pagal pirties rūšį – nerasta, programoje pažymėta „nepatikrinta“. Patikrinta tik: DGUV 207-006 slidumo klasės ir nuolydžiai, universalaus WC 1,8 × 2,5 m rekomendacija.
 **Prašymai**
 → ATEITIS: `src/aplinka/vaizdas.js:41` ištisinė plokštė (viršus −0,04) eina po pastatu ir uždengia baseinų dugnus, o asfaltas (−0,70…−0,20) kerta rūsį (kol kas rūsyje dedu žemesnes lubas) – padaryti angą pagal `kontura` arba `sklypas.duobes`. Medžių, žmonių ir suolų nedėti į `sklypas.uzimta` (terasos kontūrai): dabar medžiai auga terasoje, žmogus stovi kubile.
 → STATYB: 1) **salės stogo sijai dviejų aukštų pastate skaičiuojama aukšto grindų apkrova** („perdanga virš 1 aukšto“, nes sijos viršus 5,5 m tarp 3,6 ir 7,2): `termos` 110 %, `viesbucio-spa` 140 %, nors virš sijos tik stogas; 2) **atviras vidinis kiemas įskaitomas kaip stogas** (atsitiktinis pirties derinys 133: tarpulangis 0,73 m gauna 1 022 kN, 453 %); 3) `sale/plienas` 99, 205: gretimos 200 mm plokštės tarpatramis imamas iš salės (L 7,5–9,4 m); 4) `FAS-PAG` nedėti, kai yra laikančių išorinių sienų.
