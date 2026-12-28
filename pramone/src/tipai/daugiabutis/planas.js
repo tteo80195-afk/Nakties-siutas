@@ -36,7 +36,7 @@ export function rinkinys() {
     for (const k of b.kambariai) R.patalpos.push({ id: `${id}-${k.id}`, paskirtis: k.paskirtis, pav: k.pav, k: konturasRemu(rb, k.k), butas: id, ...(k.slapia ? { slapia: true } : {}) });
     for (const d of b.durys) R.durys.push({ a: taskas(rb, d.a), b: taskas(rb, d.b), h: d.h, is: d.is === 'BENDRAS' ? holas : `${id}-${d.is}`, i: `${id}-${d.i}`, iejimo: d.iejimo });
     for (const l of b.langai) R.langai.push({ a: taskas(rb, l.a), b: taskas(rb, l.b), w: l.w, h: l.h, sill: l.sill, zona: `${id}-${l.kambarys}`, butas: id, balkonas: l.balkonas });
-    for (const e of b.iranga) R.iranga.push({ modelis: e.modelis, zona: `${id}-${e.kamb}`, c: taskas(rb, [e.u, e.v]), dydis: [e.du, e.dv, e.h], kampas: irangosKampas(rb, e.puse) });
+    for (const e of b.iranga) R.iranga.push({ modelis: e.modelis, zona: `${id}-${e.kamb}`, c: taskas(rb, [e.u, e.v]), dydis: [e.du, e.dv, e.h], kampas: irangosKampas(rb, e.puse), ...(e.z ? { z: e.z } : {}) });
     for (const q of b.nes || []) R.siena(rb, q[0], q[1]);
     R.butai.push({ id, n: b.n, pav: BUTU_PAV[b.n], plotas: r3(plotas(S(0, 0, o.w, o.g))), stovai: b.stovai.map((s) => taskas(rb, s)), iejimas: [taskas(rb, ie.a), taskas(rb, ie.b)], rusis: o.rusis });
     return b;

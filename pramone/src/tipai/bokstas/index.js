@@ -1,4 +1,5 @@
 // Pastato tipas „Dangoraižis“: 10–80 aukštų. Gryna logika: tas pats param → tas pats modelis.
+import { papuosk, suKamera } from '../daugiabutis/jaukumas.js';
 import { konturas, branduolioCentras, FORMOS } from './forma.js';
 import { isdestykBranduoli } from './branduolys.js';
 import { papedesVieta, evakuacijosJuosta, aukstoPlanas, krastasY } from './planai.js';
@@ -264,10 +265,11 @@ function surink(p, S, X, br, pataisyta, tikVejas = false) {
         pn.patalpos.push({ id, paskirtis: 'laiptine', pav: `Laiptinė į lauką ${i + 1}`, k, lauke: true }); pn.bruozai.push({ id, paskirtis: 'laiptine', pav: `Laiptinė į lauką ${i + 1}`, k, grynas: grynas(k, 0.13) });
         pn.durys.push({ a: [r3(v.durys[0] - h), r3(v.durys[1] - g)], b: [r3(v.durys[0] + h), r3(v.durys[1] + g)], h: 2.1, is: z.id, i: id }); pn.laiptai.push({ nr: 10 + i, c: v.c, kampas: v.kampas, zona: id, plotis: 1.2 });
       });
+      if (a.paskirtis === 'butai') papuosk(pn.bruozai, pn.iranga, { uzimtaSiena: (p) => ikiKonturo(a.kont, ...p) < 0.9 || pn.durys.some((d) => hyp((d.a[0] + d.b[0]) / 2 - p[0], (d.a[1] + d.b[1]) / 2 - p[1]) < 0.8) });
       planai.set(rk, pn);
     }
     aukstai.push({ id: `a${a.nr}`, nr: a.nr, z: a.z, h: a.h, paskirtis: a.paskirtis, pav: a.pav || `${a.nr} aukštas`, aprasas: PAV[a.paskirtis], kontura: a.paskirtis === 'parkingas' ? pozem.kontV : a.kont, skyles: [], pasukta: 0, tipas: rk });
-    for (const q of pn.bruozai) zonos.push({ id: `a${a.nr}-${q.id}`, aukstas: `a${a.nr}`, paskirtis: q.paskirtis, pav: q.pav, kontura: q.grynas, ...(q.slapia ? { slapia: true } : {}), ...(q.butas ? { butas: `a${a.nr}-${q.butas}` } : {}) });
+    for (const q of pn.bruozai) zonos.push(suKamera({ id: `a${a.nr}-${q.id}`, aukstas: `a${a.nr}`, paskirtis: q.paskirtis, pav: q.pav, kontura: q.grynas, ...(q.slapia ? { slapia: true } : {}), ...(q.butas ? { butas: `a${a.nr}-${q.butas}` } : {}) }, q, pn.iranga));
     a.plan = pn; a.t = t;
     if (a.paskirtis === 'butai') { butai += pn.butai.length; for (const b of pn.butai) butuSar.push({ id: `a${a.nr}-${b.id}`, aukstas: `a${a.nr}`, kambariai: b.n, plotas: b.plotas, pav: b.pav, puse: b.puse, kampinis: b.kamp, krastai: b.krastai, stovai: b.stovai }); }
     if (a.paskirtis === 'viesbutis') numeriai += pn.patalpos.filter((q) => q.paskirtis === 'viesbucio-kambarys').length;
@@ -308,7 +310,7 @@ function surink(p, S, X, br, pataisyta, tikVejas = false) {
     if (kitas) for (const q of pn.laiptai) if (!(q.papede && a.nr >= S.pod)) { const l = laiptine(a.h, { plotis: q.plotis || br.laiptine.plotis }); E.dek({ rusis: 'laiptai', sluoksnis: 'konstrukcija', modelis: 'laiptine', dydis: [l.dydis[0], l.dydis[1], r3(a.h)], medz: 'gelzbetonis-C30', meta: { vaizdui: { marsai: l.marsai, marse: l.marse, plotis: l.plotis, aikstele: l.aikstele }, pakopa: r3(l.pakopa), gylis: l.gylis, pakopu: l.pakopu } }, [q.c[0], q.papede ? r3(q.c[1] + q.poslinkis * (l.dydis[1] / 2 + 0.12)) : q.c[1], z], q.kampas); }
     for (const q of pn.liftai) if (q.gaisrinis || q.stoja) { const sd2 = (q.gaisrinis ? 2.6 : q.g.kabina.sachta[1]) / 2, w = q.gaisrinis ? 1.3 : q.g.kabina.durys, f = (q.kampas * Math.PI) / 180, c = [q.c[0] + Math.sin(f) * (sd2 + 0.1 + tv / 2), q.c[1] - Math.cos(f) * (sd2 + 0.1 + tv / 2)]; E.dek({ rusis: 'liftas', sluoksnis: 'vidus', modelis: 'lifto-durys', dydis: [r3(w + 0.3), 0.12, 2.35], medz: 'plienas-nerudijantis', meta: { gaisrinis: q.gaisrinis || undefined } }, [c[0], c[1], z], q.kampas); }
     E.dekRinkini(pn.rinkinys ||= pn.iranga.filter((e) => e.vmedz).map((e) => ({ el: { rusis: e.rusis || 'baldas', sluoksnis: 'vidus', modelis: e.modelis, dydis: e.dydis, medz: e.vmedz, meta: e.vmeta?.vaizdui ? { vaizdui: e.vmeta.vaizdui } : {} }, c: e.c, dz: e.dz, kampas: e.kampas })), z);
-    for (const e of pn.iranga) if (!e.vmedz) E.dek({ rusis: e.rusis || (TECH.has(e.modelis) ? 'iranga' : null) || (['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'iranga' : 'baldas'), sluoksnis: TECH.has(e.modelis) ? 'iranga' : 'vidus', modelis: e.modelis, dydis: e.dydis, medz: e.medz || e.modelis === 'darbo-vietos-4' ? 'mediena-sviesi' : ['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'keramika-balta' : 'audinys-pilkas', meta: {}, ...(e.nuoLubu ? { kabo: true } : {}) }, [e.c[0], e.c[1], e.nuoLubu ? r3(z + hs - e.nuoLubu) : z], e.kampas);
+    for (const e of pn.iranga) if (!e.vmedz) E.dek({ rusis: e.rusis || (TECH.has(e.modelis) ? 'iranga' : null) || (['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'iranga' : 'baldas'), sluoksnis: TECH.has(e.modelis) ? 'iranga' : 'vidus', modelis: e.modelis, dydis: e.dydis, medz: e.medz || e.modelis === 'darbo-vietos-4' ? 'mediena-sviesi' : ['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'keramika-balta' : 'audinys-pilkas', meta: {}, ...(e.nuoLubu || e.z ? { kabo: true } : {}) }, [e.c[0], e.c[1], e.nuoLubu ? r3(z + hs - e.nuoLubu) : r3(z + (e.z || 0))], e.kampas);
   });
   Mb.baik();
   // liftų kabinos: po vieną kiekvienai šachtai, skirtinguose aukštuose
