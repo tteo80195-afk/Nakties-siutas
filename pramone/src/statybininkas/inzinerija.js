@@ -52,9 +52,11 @@ export function inzinerija(m, ap) {
     E(s1, 'savitoji-galia', 'Savitoji šildymo galia', Qsil * 1000 / sildoma, 'W/m²', 'Φ / A', [['A šildoma', f(sildoma) + ' m²']], 'kontrolinis dydis');
     const vesA = Z.filter((z) => z.vesa >= 20).reduce((s, z) => s + z.S, 0), Qves = Z.filter((z) => z.vesa >= 20).reduce((s, z) => s + z.S * z.vesa, 0) / 1000, Qsaul = vesA ? stiklo * 0.25 * 350 * 0.45 / 1000 * Math.min(1, vesA / sildoma) : 0;
     const Qc = vesA ? E(s1, 'saltio-galia', 'Vėsinimo galia', (Qves + Qsaul) * 0.85, 'kW', 'Φc = (Σ(A·q) + Astiklo·g·I·k)·0,85', [['Σ(A·q)', f(Qves) + ' kW'], ['Astiklo', f(stiklo) + ' m²'], ['g', '0,25'], ['I', '350 W/m²'], ['k', '0,45 – vienu metu apšviesta dalis'], ['0,85', 'vienalaikiškumas']], 'supaprastinta pagal LST EN 16798-11 logiką; dydžiai – prielaida', 'prielaida') : 0;
-    Q('INZ-SIL-PUN', 'Šilumos punktas', Qsil, 'kW', 'iš inžinerijos: šilumos punkto galia');
+    const maza = Qsil < 10; // kelioms mažoms patalpoms šilumos punktas ir vamzdynas nedaromi
+    if (maza) E(s1, 'elektrinis-sildymas', 'Šildymas elektriniais šildytuvais', Qsil, 'kW', 'Φ < 10 kW', [['Φ', f(Qsil, 1) + ' kW']], 'poreikis per mažas atskiram šilumos punktui; šildytuvai – elektros instaliacijos dalyje', 'prielaida');
+    else Q('INZ-SIL-PUN', 'Šilumos punktas', Qsil, 'kW', 'iš inžinerijos: šilumos punkto galia');
     const gyvS = Z.filter((z) => z.gyv).reduce((s, z) => s + z.S, 0), koncS = Z.filter((z) => !z.gyv && !z.pramone && !z.pirtis && z.ti >= 15 && z.k !== 'laiptine').reduce((s, z) => s + z.S, 0);
-    Q('INZ-SIL-GYV', 'Šildymo sistema butuose ir bendrose patalpose', gyvS, 'm2', 'butų plotas'); Q('INZ-SIL-KON', 'Šildymo ir vėsinimo sistema (ventiliatoriniai konvektoriai, vamzdynai)', koncS, 'm2', 'viešųjų patalpų plotas');
+    Q('INZ-SIL-GYV', 'Šildymo sistema butuose ir bendrose patalpose', gyvS, 'm2', 'butų plotas'); if (!maza) Q('INZ-SIL-KON', 'Šildymo ir vėsinimo sistema (ventiliatoriniai konvektoriai, vamzdynai)', koncS, 'm2', 'viešųjų patalpų plotas');
     Q('INZ-SIL-PRA', 'Pramoninių patalpų šildymas (oro šildytuvai)', pramS, 'm2', 'gamybos ir sandėlių plotas'); Q('INZ-SAL', 'Šalčio gamyba (aušintuvai, aušinimo kontūras)', Qc, 'kW', 'iš inžinerijos: vėsinimo galia');
   }
   // ---------- Vėdinimas ----------
