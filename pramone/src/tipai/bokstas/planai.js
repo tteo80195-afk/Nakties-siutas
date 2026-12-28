@@ -1,5 +1,6 @@
 // Dangoraižio aukštų planai: patalpos žiede tarp branduolio ir fasado.
 import { pjauk, valyk, viduje, ikiKonturo, pjaukStac, plotas, remai, r3, riba, sankirta } from './geom.js';
+import { vestibiulioBaldai, atviroAukstoBaldai, dedykle } from './baldai.js';
 import { branduolioPatalpos } from './branduolys.js';
 import { isdestykButa, kambariuPagalPloti, konturasRemu, taskas, irangosKampas, BUTU_PAV } from '../../bendra/butai.js';
 
@@ -32,7 +33,7 @@ export function aukstoPlanas(kont, br, paskirtis, bus, par = {}) {
     let nr = 0;
     for (const j of juostos) {
       // vidinės ribos: pirmoji ir paskutinė turi remtis į koridorių bent 1,4 m, kad į kampinį vienetą būtų durys
-      const ap = j.za > j.a + 0.5, r0 = ap ? j.za + 1.5 : j.a, r1 = ap ? j.zb - 1.5 : j.b, m = Math.max(ap ? 0 : 1, Math.round((r1 - r0) / tikslas));
+      const ap = j.za > j.a + 0.5, kr = paskirtis === 'butai' ? riba((j.zb - j.za) / 2 - (j.zb - j.za > 15.5 ? 2.8 : 0), 1.5, 6.4) : 1.5, r0 = ap ? j.za + kr : j.a, r1 = ap ? j.zb - kr : j.b, m = Math.max(ap && r1 - r0 < 5 ? 0 : 1, Math.round((r1 - r0) / tikslas));
       const rib = ap ? [j.a, ...Array.from({ length: m + 1 }, (_, i) => r0 + (m ? ((r1 - r0) * i) / m : 0)), j.b] : Array.from({ length: m + 1 }, (_, i) => r0 + ((r1 - r0) * i) / m);
       if (ap && !m) rib.splice(1, rib.length - 2, (r0 + r1) / 2);
       for (let i = 0; i < rib.length - 1; i++) {
@@ -72,6 +73,8 @@ export function aukstoPlanas(kont, br, paskirtis, bus, par = {}) {
             butai.push({ id, n, plotas: r3(plotas(q)), pav: BUTU_PAV[n], puse: j.id, kamp, krastai: krastaiButo(j, kamp, i), stovai: u.stovai.map((s) => taskas(rem, s)) }); continue;
           }
         }
+        let gilus = null; for (const sodas of kamp ? [0, 3.4, 4, 4.6, 5.4] : [0]) if ((gilus = gilusButas({ q, id, j, a, b, e0, e1, kamp: kamp && i === 0, T, kolonos: par.kolonos, sodas }))) break;
+        if (gilus) { P.push(...gilus.P); durys.push(...gilus.durys); iranga.push(...gilus.iranga); butai.push({ id, n: gilus.n, plotas: r3(gilus.P.reduce((s, z) => s + plotas(z.k), 0)), pav: BUTU_PAV[gilus.n], puse: j.id, kamp, krastai: krastaiButo(j, kamp, i), stovai: [] }); continue; }
         dek(id, 'butas', `Laisvo plano butas (${Math.round(plotas(q))} m²)`, q, { butas: id }); butai.push({ id, n: Math.max(1, Math.round(plotas(q) / 26)), plotas: r3(plotas(q)), pav: 'Laisvo plano butas', puse: j.id, kamp, krastai: krastaiButo(j, kamp, i), stovai: [] }); void kv2;
         const c = (e0 + e1) / 2; durys.push({ a: T(c - 0.48, 0), b: T(c + 0.48, 0), h: 2.1, is: j.ziedas, i: id, iejimo: true });
       }
@@ -89,6 +92,7 @@ export function aukstoPlanas(kont, br, paskirtis, bus, par = {}) {
     if (br.y1 - e1 > 1.5 && dek('aps', 'administracija', 'Apsaugos, pašto ir gaisro valdymo patalpa', kirpk(br.x1, e1, BIG, br.y1))) { const rr = remai(P.at(-1).k); durys.push({ a: [rr.x0 + 1, e1], b: [rr.x0 + 2, e1], h: 2.1, is: 'ev', i: 'aps' }); }
     jung('salS', 'salV'); iSale((s) => (s ? 'salS' : 'salP'));
     const xe = krastas(kont, kv, 1), ys = krastasY(kont, cx, 1); durys.push({ a: [xe, kv - 0.9], b: [xe, kv + 0.9], h: 2.3, is: 'ev', i: 'LAUKAS', lauko: true }, { a: [cx - 2, ys], b: [cx + 2, ys], h: 3, is: 'salS', i: 'LAUKAS', lauko: true, pagrindinis: true });
+    vestibiulioBaldai({ P, durys, iranga, br, kolonos: par.kolonos });
     return { patalpos: P, durys, iranga, liftai: B.liftai, laiptai: B.laiptai, butai };
   }
 
@@ -111,13 +115,15 @@ export function aukstoPlanas(kont, br, paskirtis, bus, par = {}) {
   }
   for (const q of lauko) if (!q.padaryta) { const r = remai(q.k), sia = r.y1 >= br.y1 - 1e-6, y = sia ? r.y1 : r.y0, c = (r.x0 + r.x1) / 2; durys.push({ a: [c - 0.5, y], b: [c + 0.5, y], h: 2.1, is: sia ? 'salS' : 'salP', i: q.id }); }
   galas(br.x0, 'koridorius', 'salV'); galas(br.x1, 'koridorius', 'salR');
+  if (paskirtis === 'apzvalga' || paskirtis === 'techninis') atviroAukstoBaldai({ P, durys, iranga, br, kolonos: par.kolonos, paskirtis });
   if (paskirtis === 'biurai') {                                  // darbo vietų salos po 4 (3,2 × 1,6 m), takai ≥ 1,6 m
-    for (const q of P.filter((x) => x.id.startsWith('sal') && x.paskirtis === 'biuras')) {
+    const D = dedykle({ iranga: [], durys, kolonos: par.kolonos }); for (const q of P.filter((x) => x.id.startsWith('sal') && x.paskirtis === 'biuras')) {
       const r = remai(q.k), nx = Math.floor((r.w - 2) / 4.8), ny = Math.floor((r.g - 2) / 3.4);
       for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
         const c = [r3(r.x0 + 1.8 + 1.6 + i * 4.8 + (r.w - 2 - nx * 4.8) / 2), r3(r.y0 + 1 + 1.7 + j * 3.4 + (r.g - 2 - ny * 3.4) / 2)], K = [[c[0] - 2, c[1] - 1.5], [c[0] + 2, c[1] - 1.5], [c[0] + 2, c[1] + 1.5], [c[0] - 2, c[1] + 1.5]];
         if (Math.abs(sankirta(K, q.k) - 12) > 0.02 || (Math.abs(c[1] - kv) < 2.6 && (q.id === 'salV' || q.id === 'salR') && Math.abs(c[0] - (q.id === 'salV' ? br.x0 : br.x1)) < 3.4)) continue;
-        iranga.push({ modelis: 'darbo-vietos-4', c, dydis: [3.2, 1.6, 1.1], kampas: 0 });
+        if (D.telpa(q, c, [3.2, 2.6], 0, 0)) iranga.push({ modelis: 'darbo-vietos-4', c, dydis: [3.2, 1.6, 1.1], kampas: 0 });
+        iranga.push({ modelis: 'sviestuvas-linija', rusis: 'sviestuvas', medz: 'aliuminis', c, dydis: [2.4, 0.12, 0.4], kampas: 0, nuoLubu: 0.4 });
       }
     }
   }
@@ -145,3 +151,33 @@ function iskirpk(q, vb, j, vk, pv, T, v0 = 0) {
 /** Fasado x (ar y) koordinatė duotame y (x): kryptis ±1. */
 export function krastas(k, y, zn) { let m = zn > 0 ? -Infinity : Infinity; for (let i = 0; i < k.length; i++) { const a = k[i], b = k[(i + 1) % k.length]; if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) { const x = a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]); m = zn > 0 ? Math.max(m, x) : Math.min(m, x); } } return r3(m); }
 export const krastasY = (k, x, zn) => krastas(k.map((p) => [p[1], p[0]]), x, zn);
+
+/**
+ * Gilus butas (nuo koridoriaus iki fasado > 11,5 m arba lenktas fasadas): prie fasado – miegamieji, viduryje – vonios ir drabužinė,
+ * šalia per visą gylį – svetainė su virtuve, lenktame kampe – žiemos sodas (`sodas` – jo plotis). Kambariai – buto kontūro dalys, todėl tinka ir lenktam fasadui. Netinka – null.
+ */
+function gilusButas({ q, id, j, a, b, e0, e1, kamp, T, kolonos, sodas = 0 }) {
+  const rq = remai(q), U = j.u[0] ? [rq.x0, rq.x1] : [rq.y0, rq.y1], g = j.g, ua = Math.max(a, U[0]), ub = Math.min(b, U[1]), w0 = ub - ua, w = w0 - sodas; if (w < 7.6 || g < 9.2) return null;
+  // svetainė toje pusėje, kur butas remiasi į koridorių; miegamieji – kitoje
+  const gale = kamp || e0 > ua + 0.5, M = (d) => (gale ? ub - d : ua + d), dalis = (d0, v0, d1, v1) => { const p = T(M(d0), v0), r = T(M(d1), v1), k = pjaukStac(q, Math.min(p[0], r[0]), Math.min(p[1], r[1]), Math.max(p[0], r[0]), Math.max(p[1], r[1])); return k.length > 2 ? k : null; };
+  const nB = w >= 14.6 ? 3 : w >= 10.2 ? 2 : 1, wB = Math.min(4, (w - Math.max(4.3, w * 0.36)) / nB), wS = w - wB * nB, gylis = (d) => { const k = dalis(d - 0.1, 0, d, BIG); return k ? plotas(k) / 0.1 : 0; }, vM = Math.min(g - 5, gylis(w) - 3.4), vH = vM - 1.4, vV = vH - 2.5; if (wB < 2.8 || vV < 0.2) return null;
+  const P = [], durys = [], iranga = [], dek = (n, paskirtis, pav, k, min, kt = {}) => { if (!k || plotas(k) < min) return false; P.push({ id: `${id}-${n}`, paskirtis, pav, k, butas: id, ...kt }); return true; }, B1 = `${id}-`;
+  const D = (d0, v0, d1, v1, is, i, kt = {}) => durys.push({ a: T(M(d0), v0), b: T(M(d1), v1), h: 2.1, is: is === j.ziedas ? is : B1 + is, i: B1 + i, ...kt });
+  if (!dek('sv', 'svetaine-virtuve', 'Svetainė su virtuve', dalis(0, 0, wS, BIG), 22) || !dek('hol', 'holas', 'Miegamųjų koridorius', dalis(wS, vH, w, vM), 3)) return null;
+  for (let i = 0; i < nB; i++) if (!dek(`m${i + 1}`, 'miegamasis', i ? (nB > 2 ? `Vaikų kambarys ${i}` : 'Vaikų kambarys') : 'Tėvų miegamasis', dalis(wS + i * wB, vM, wS + (i + 1) * wB, BIG), 9)) return null;
+  if (sodas && !dek('sod', 'svetaine', 'Žiemos sodas', dalis(w, 0, w0, BIG), 9)) return null; if (sodas) D(w, vH + 0.25, w, vH + 1.15, 'hol', 'sod');
+  const wT = w - wS, v2 = wT >= 5.6; if (!dek('v1', 'vonia', 'Vonios kambarys', dalis(wS, vV, wS + (v2 ? wT / 2 : wT), vH), 4, { slapia: true }) || (v2 && !dek('v2', 'vonia', 'Antra vonia', dalis(wS + wT / 2, vV, w, vH), 4, { slapia: true }))) return null;
+  if (vV > 1.4) { if (!dek('dr', 'drabuzine', 'Drabužinė ir sandėlis', dalis(wS, 0, w, vV), 2.5)) return null; D(wS, vV / 2 - 0.45, wS, vV / 2 + 0.45, 'sv', 'dr'); } else return null;
+  D(wS, vH + 0.25, wS, vH + 1.15, 'sv', 'hol'); for (let i = 0; i < nB; i++) D(wS + i * wB + 0.35, vM, wS + i * wB + 1.25, vM, 'hol', `m${i + 1}`); D(wS + 0.35, vH, wS + 1.15, vH, 'hol', 'v1'); if (v2) D(wS + wT / 2 + 0.35, vH, wS + wT / 2 + 1.15, vH, 'hol', 'v2');
+  // buto durys – svetainės ruože, kuris remiasi į bendrą koridorių
+  const s0 = Math.max(e0, Math.min(M(0), M(wS))) + 0.3, s1 = Math.min(e1, Math.max(M(0), M(wS))) - 0.3; if (s1 - s0 < 1) return null; const ce = gale ? Math.max(s0 + 0.5, Math.min(s1 - 0.5, M(wS) + 1.1)) : Math.min(s1 - 0.5, Math.max(s0 + 0.5, M(wS) - 1.1));
+  durys.push({ a: T(ce - 0.48, 0), b: T(ce + 0.48, 0), h: 2.1, is: j.ziedas, i: B1 + 'sv', iejimo: true });
+  const F = dedykle({ iranga, durys, kolonos }), z = (n) => P.find((x) => x.id === B1 + n), kp = (s) => irangosKampas({ u: j.u, v: j.v }, s), A = gale ? 'd' : 'k', C = gale ? 'k' : 'd', bandyk = (n, md, V, d, k, kt) => V.some(([x, y]) => F.dek(z(n), md, T(M(x), y), d, k, kt));
+  const eil = (x0, x1, z0) => { const o = []; for (let x = x0; x <= x1; x += z0) o.push(x); return o; };
+  bandyk('sv', 'virtuves-spinteles', eil(2, 7, 0.4).map((y) => [0.42, y]), [0.62, 3.2, 0.9], kp(A)); bandyk('sv', 'saldytuvas', eil(0.6, 9, 0.2).map((y) => [0.45, y]), [0.64, 0.6, 1.95], kp(A));
+  bandyk('sv', 'valgomojo-stalas', eil(4, g - 5, 0.4).flatMap((y) => [[wS / 2, y], [wS / 2 + 0.6, y]]), [0.8, 1.3, 0.75], kp('g'), { tarpas: 0.4 }); bandyk('sv', 'sofu-grupe', eil(2.6, 7, 0.4).flatMap((y) => [[wS / 2, g - y], [wS / 2 - 0.5, g - y], [wS / 2 + 0.5, g - y]]), [3.4, 3.2, 0.8], kp('g')); bandyk('sv', 'vazonas', [[0.8, g - 1.2], [wS - 0.8, g - 1.2], [0.8, g - 2.6]], [0.8, 0.8, 2.3], 0);
+  for (let i = 0; i < nB; i++) { const x0 = wS + i * wB, pl = i ? 0.9 : 1.6; bandyk(`m${i + 1}`, 'lova', eil(1.4, 3.4, 0.2).flatMap((y) => [[x0 + wB - 1.12, vM + y]]), [2.02, pl, 0.5], kp(C)); }
+  for (const [n, x0, x1] of [['v1', wS, wS + (v2 ? wT / 2 : wT)], ...(v2 ? [['v2', wS + wT / 2, w]] : [])]) { bandyk(n, 'vonia', [[(x0 + x1) / 2, vV + 0.5]], [0.72, 1.65, 0.56], kp('g')); bandyk(n, 'unitazas', eil(1.2, 2.2, 0.1).map((y) => [x1 - 0.45, vV + y]), [0.65, 0.38, 0.82], kp(C)); bandyk(n, 'praustuvas', eil(1.0, 2.2, 0.1).map((y) => [x0 + 0.36, vV + y]), [0.46, 0.6, 0.86], kp(A)); }
+  if (sodas) { F.tinklelis(z('sod'), 1.3, 1.5, (c) => F.dek(z('sod'), 'vazonas', c, [0.8, 0.8, 2.3], 0, { takas: 0.15 }), 5); }
+  return { P, durys, iranga, n: nB + 1 };
+}

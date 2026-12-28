@@ -1,7 +1,7 @@
 // Bendri modelio matmenys: aukštai, plotai, fasadai, stogas, zonos pagal kategorijas. Vienas skaičiavimas – naudoja visi kiti moduliai.
-import { plotas, perimetras, plotasSuSkylem, ribos, viduje, centras } from './geom.js';
+import { laikantis } from './vaidmuo.js'; import { plotas, perimetras, plotasSuSkylem, ribos, viduje, centras } from './geom.js';
 import { kategorija, KATEGORIJOS } from './paskirtys.js';
-import { raktas } from './matas.js';
+import { raktas } from './matas.js'; import { langaiKraste } from './fasadas.js';
 
 export const FASADU_TIPAI = [
   // [atpažinimas, kodas, pavadinimas, stiklo dalis, U W/(m²K) aklinos dalies, U stiklo]
@@ -53,7 +53,8 @@ export function apimtys(m) {
     for (let i = 0; i < k.length; i++) if (f.krastas == null || f.krastas === 'visi' || (Array.isArray(f.krastas) && f.krastas.includes(i))) priskirta.set(o.id + '|' + i, [f, o, i]);
   }
   const fMap = new Map();
-  for (const [f, o, i] of priskirta.values()) { const k = o.a.kontura, a = k[i], b = k[(i + 1) % k.length], s = Math.hypot(b[0] - a[0], b[1] - a[1]) * o.h; const q = fMap.get(f) || { f, ...fasadoTipas(f), S: 0 }; q.S += s; fMap.set(f, q); }
+  for (const [f, o, i] of priskirta.values()) { const k = o.a.kontura, a = k[i], b = k[(i + 1) % k.length], s = Math.hypot(b[0] - a[0], b[1] - a[1]) * o.h; const q = fMap.get(f) || { f, ...fasadoTipas(f), S: 0, langai: 0, auk: new Set() }; q.S += s; q.auk.add(o.a); const g = ['FAS-LAM', 'FAS-TUR'].includes(q.kodas) || !(s > 0.05) ? 0 : langaiKraste(f, { ilgis: s / o.h, h: o.h, i }); if (g == null) q.langai = null; else if (q.langai != null) q.langai += g; fMap.set(f, q); }
+  for (const q of fMap.values()) if (q.langai != null && q.S > 0 && !['FAS-LAM', 'FAS-TUR'].includes(q.kodas)) { q.stiklas = Math.min(1, q.langai / q.S); q.prielaidaStiklui = false; q.isGeometrijos = true; }
   fas.push(...fMap.values());
   const visasFas = A.filter((o) => o.nr >= 0).reduce((s, o) => s + o.P * o.h, 0), aprasytas = fas.reduce((s, f) => s + f.S, 0);
   // Stogas: viršutinio aukšto kontūras ir pakopos (kiek aukštas išsikiša iš po viršutinio) + nuolydis
@@ -62,5 +63,9 @@ export function apimtys(m) {
   if (m.stogas?.param?.plotas > 0) { stogas = m.stogas.param.plotas; eksploatuojamas = 0; }
   const nuol = m.stogas?.param?.plotas > 0 ? 0 : Math.min(60, Math.abs(m.stogas?.nuolydis || 0)), stogoPlotas = stogas / Math.cos(nuol * Math.PI / 180);
   const pirmas = virs[0] || A[0], uzstatymas = pirmas ? pirmas.Sb : 0;
-  return { aukstai: A, pagalId, zonos, zKat, zonuPlotas, nepriskirta, bendras, pozeminis, virsZemes, turis, H, uzstatymas, fas, visasFas, neaprasytasFas: Math.max(0, visasFas - aprasytas), stogas: stogoPlotas, stogoPakopos: eksploatuojamas, sienosPozem, nVirs: virs.length, nPoz: A.length - virs.length, sklypas: plotas(m.sklypas?.kontura || []), ribos: ribos(A.flatMap((o) => o.a.kontura || [])), gylis: Math.max(0, -Math.min(0, ...A.map((o) => o.z))), viduje, centras };
+  // laikančių konstrukcijų viršus: aukštesnė salė, karūna ar stogo šlaitas virš paskutinio aukšto
+  let virsus = H; for (const e of m.elementai || []) { if (e?.sluoksnis === 'aplinka' || !(laikantis(e) || e.meta?.stogas || e.rusis === 'stogas')) continue; const kd = Math.max(0, ...(e.kartoti || []).map((q) => q[2] || 0)), t = (e.pos?.[2] || 0) + kd, z = e.kelias?.length ? Math.max(...e.kelias.map((p) => p[2] || 0)) + kd : e.plokstuma?.length ? Math.max(...e.plokstuma.map((p) => p[2] || 0)) + kd : t + (e.storis ?? e.dydis?.[2] ?? 0); if (z > virsus) virsus = z; }
+  if (!(m.elementai || []).some((e) => ['kolona', 'siena', 'sija'].includes(e.rusis))) for (const e of m.elementai || []) if (/stogin/.test(e.modelis || '') && e.pos && e.dydis) virsus = Math.max(virsus, e.pos[2] + e.dydis[2]); // atvira aikštelė su stoginėmis
+  const aikstele = A.length === 1 && (m.elementai || []).length > 0 && !!zKat.parkingas && !(m.fasadai || []).length && !(m.elementai || []).some((e) => ['kolona', 'siena', 'sija', 'santvara', 'stogas'].includes(e.rusis)); // atvira aikštelė: nei fasadų, nei stogo, nei pastato pamatų
+  return { aikstele, aukstai: A, pagalId, zonos, zKat, zonuPlotas, nepriskirta, bendras, pozeminis, virsZemes, turis, H, virsus, uzstatymas, fas, visasFas, neaprasytasFas: Math.max(0, visasFas - aprasytas), stogas: stogoPlotas, stogoPakopos: eksploatuojamas, sienosPozem, nVirs: virs.length, nPoz: A.length - virs.length, sklypas: plotas(m.sklypas?.kontura || []), ribos: ribos(A.flatMap((o) => o.a.kontura || [])), gylis: Math.max(0, -Math.min(0, ...A.map((o) => o.z))), viduje, centras };
 }

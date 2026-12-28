@@ -1,10 +1,11 @@
 // Dangoraižio patikros. Kur normos punkto neperskaitėme, rašome „tikslinama“ – skaičius tada yra projektavimo praktikos orientyras.
 import { r3 } from './geom.js';
-import { SRAUTAI } from '../../bendra/liftai-laiptai.js';
+import { SRAUTAI, znVietu } from '../../bendra/liftai-laiptai.js';
 import { saulesKelias, langoValandos } from '../daugiabutis/saule.js';
 import { ZYMA } from './konstrukcija.js';
 
 const R = (lygis, kodas, tekstas, vieta, taisyti) => ({ lygis, kodas, tekstas, vieta, ...(taisyti ? { taisyti: { param: taisyti } } : {}) });
+const GS = 'Gaisrinės saugos pagrindiniai reikalavimai';
 const TIKSL = 'LT normos punktas tikslinamas';
 const sk = (v, n = 1) => String(Math.round(v * 10 ** n) / 10 ** n).replace('.', ',');
 
@@ -34,23 +35,25 @@ export function tikrink(m) {
   // --- evakuacija ---
   const nep = nepasiekiamos(m); for (const z of nep.slice(0, 3)) o.push(R('klaida', 'nepasiekiama', `Į patalpą „${z.pav}“ (${z.aukstas.slice(1)} a.) nepatenkama`, z.id));
   if (b.laiptines < 2) o.push(R('klaida', 'evakuacija-laiptines', 'Dangoraižiui reikia bent dviejų laiptinių', 'branduolys'));
-  else o.push(R('info', 'evakuacija-laiptines', `${b.laiptines} priešdūminės laiptinės su tambūrais, maršas ${sk(b.laiptuPlotis, 2)} m (${TIKSL})`, 'branduolys'));
+  else o.push(R('info', 'evakuacija-laiptines', `${b.laiptines} priešdūminės laiptinės su tambūrais, maršas ${sk(b.laiptuPlotis, 2)} m (${GS}, 102 ir 104 p.: iš kiekvieno aukšto – 2 keliai)`, 'branduolys'));
   if (!s.laiptines.pakanka) o.push(R('ispejimas', 'evakuacija-plotis', `Didžiausiam aukštui laiptų pločio neužtenka: daugiau nei 4 laiptinės po 1,8 m`, 'branduolys', { plotis: Math.max(28, p.plotis - 6) }));
   const tip = m.aukstai.find((a) => SRAUTAI[a.paskirtis]), kelias = tip ? ilgiausiasKelias(m, tip) : 0;
-  if (kelias > 45) o.push(R('ispejimas', 'evakuacija-kelias', `Ilgiausias kelias iki laiptinės ~${sk(kelias, 0)} m – ilgesnis nei 45 m orientyras (${TIKSL})`, tip.id, { plotis: Math.max(28, p.plotis - 6) }));
-  else if (tip) o.push(R('info', 'evakuacija-kelias', `Ilgiausias kelias iki laiptinės ~${sk(kelias, 0)} m (${TIKSL})`, tip.id));
+  const gyv = tip?.paskirtis === 'butai', kRiba = gyv ? 30 : 45, kSalt = gyv ? 'riba 30 m, Gyvenamųjų pastatų gaisrinės saugos taisyklės, 35 p.' : `orientyras 45 m, ${TIKSL}`;
+  if (kelias > kRiba) o.push(R('ispejimas', 'evakuacija-kelias', `Ilgiausias kelias iki laiptinės ~${sk(kelias, 0)} m – per ilgas (${kSalt})`, tip.id, { plotis: Math.max(28, p.plotis - 6) }));
+  else if (tip) o.push(R('info', 'evakuacija-kelias', `Ilgiausias kelias iki laiptinės ~${sk(kelias, 0)} m (${kSalt})`, tip.id));
   if (s.evakuacijaMin > 60) o.push(R('ispejimas', 'evakuacija-laikas', `Viso pastato iškraustymas laiptais užtruktų apie ${s.evakuacijaMin} min.: numatyta etapinė evakuacija ir saugos zonos techniniuose aukštuose (${s.techniniai.join(', ')} a.), tikrina gaisrinės saugos specialistas`, 'branduolys'));
   let pr = 1, tarpas = 0; for (const t of [...s.techniniai]) { tarpas = Math.max(tarpas, t - pr); pr = t; }
   if (tarpas > 26) o.push(R('ispejimas', 'saugos-zonos', `Tarp techninių aukštų – ${tarpas} aukštai; saugos zona turėtų būti kas ≤ 25 aukštus (praktika, ${TIKSL})`, 'aukstai'));
-  o.push(R('info', 'gaisras', `Sprinkleriai visuose aukštuose, dūmų šalinimas, ${b.gaisriniai} gaisrin${b.gaisriniai > 1 ? 'iai liftai' : 'is liftas'} (LST EN 81-72; ${TIKSL})`, 'branduolys'));
+  o.push(R('info', 'gaisras', `Sprinkleriai visuose aukštuose, dūmų šalinimas, ${b.gaisriniai} gaisrin${b.gaisriniai > 1 ? 'iai liftai' : 'is liftas'} (${GS}, 161–165 p.)`, 'branduolys'));
   // --- liftai ---
   for (const g of s.liftai) if (!g.pakanka) o.push(R('ispejimas', 'liftai-srautas', `Liftų grupė ${g.id} (${g.nuo}–${g.iki} a.): intervalas ${sk(g.intervalas)} s (tikslas ≤ ${g.tikslas.intervalas} s), per 5 min. perveža ${sk(g.dalis * 100)} % (tikslas ≥ ${g.tikslas.dalis * 100} %)`, 'branduolys'));
-  if (s.liftai.every((g) => g.pakanka)) o.push(R('info', 'liftai-srautas', `Keleivinių liftų – ${s.liftai.reduce((q, g) => q + g.liftu, 0)}, zonų – ${s.liftai.length}; ilgiausias vidutinis intervalas ${sk(Math.max(...s.liftai.map((g) => g.intervalas)))} s (projektavimo praktikos tikslai)`, 'branduolys'));
+  if (s.liftai.every((g) => g.pakanka)) o.push(R('info', 'liftai-srautas', `Keleivinių liftų – ${s.liftai.reduce((q, g) => q + g.liftu, 0)}, zonų – ${s.liftai.length}; ilgiausias vidutinis intervalas ${sk(Math.max(...s.liftai.map((g) => g.intervalas)))} s (ISO 8100-32: biurams ≤ 30 s, viešbučiui ≤ 40 s, butams ≤ 60 s)`, 'branduolys'));
   // --- neįgaliųjų prieiga ---
   const siauros = m.elementai.filter((e) => e.rusis === 'durys' && !['lifto-durys'].includes(e.modelis) && e.dydis[0] < 0.8);
   if (siauros.length) o.push(R('ispejimas', 'prieiga-durys', `Durys siauresnės nei 0,8 m: ${siauros.reduce((q, e) => q + (e.kartoti?.length || 1), 0)} vnt.`, siauros[0].id));
   if (['biurai', 'misrus'].includes(p.paskirtis) && !m.zonos.some((z) => z.paskirtis === 'wc-zn')) o.push(R('klaida', 'prieiga-wc', 'Nėra tualeto žmonėms su negalia', 'branduolys'));
-  o.push(R('info', 'prieiga', `Įėjimas be slenksčio, liftai iki visų aukštų, tualetai su 1,5 m apsisukimo vieta, ${p.pozeminiai ? '2 pritaikytos vietos kiekviename požeminiame lygyje' : 'požeminės saugyklos nėra – pritaikytas vietas numatyti sklype'} (STR 2.03.01:2019, punktai tikslinami)`, 'a1'));
+  o.push(R('info', 'prieiga', `Įėjimas be slenksčio, liftai iki visų aukštų, tualetai su 1,5 m apsisukimo vieta, ${p.pozeminiai ? `${s.vietosSuNegalia} vietos žmonėms su negalia prie liftų (STR 2.03.01:2019 1 lentelė)` : 'požeminės saugyklos nėra – pritaikytas vietas numatyti sklype'} (STR 2.03.01:2019, punktai tikslinami)`, 'a1'));
+  if (p.pozeminiai && s.vietosSuNegalia < znVietu(s.parkavimas)) o.push(R('klaida', 'prieiga-vietos', `Vietų žmonėms su negalia ${s.vietosSuNegalia}, reikia ${znVietu(s.parkavimas)} (STR 2.03.01:2019 1 lentelė)`, 'a-1'));
   // --- konstrukcija ---
   const be = kolonosBeAtramos(m); if (be.length) o.push(R('klaida', 'kolona-be-atramos', `${be.length} kolonos neturi atramos žemesniame aukšte (pirma: x ${sk(be[0].x)}, y ${sk(be[0].y)}, z ${sk(be[0].z)})`, 'konstrukcija'));
   const kitaSist = { branduolys: 'autrigeriai', autrigeriai: 'vamzdis', vamzdis: 'diagrid' }[v.sistema];

@@ -14,3 +14,24 @@ test('pašalinus pamatus, patikra tai parodo', () => { const m = hangaras(); m.e
 test('susilpnintas profilis nepakanka', () => { const m = hangaras(); for (const e of m.elementai) if (e.rusis === 'santvara') e.profilis = 'SHS60x4'; const e = rask(skaiciuok(m).konstrukcija, /^Santvara/); assert.equal(e.bukle, 'nepakanka'); assert.ok(e.siulymas); });
 test('vėjas ir standumas: nuo 25 aukštų patikra privaloma, plonesnis branduolys – didesnis poslinkis', () => { const K = skaiciuok(bokstas()).konstrukcija, d = rask(K, /poslinkis/); assert.ok(d && d.isnaudojimas > 0.2 && d.isnaudojimas < 2); const m = bokstas(); for (const e of m.elementai) if (e.id.startsWith('br-')) { const i = e.dydis[0] < e.dydis[1] ? 0 : 1; e.dydis[i] = 0.2; } assert.ok(rask(skaiciuok(m).konstrukcija, /poslinkis/).isnaudojimas > d.isnaudojimas * 1.4); });
 test('kiekviena eilutė turi formulę, dydžius ir pagrindą; nėra NaN', () => { for (const [id, fn] of Object.entries(VISI)) for (const e of skaiciuok(fn()).konstrukcija.elementai) { assert.ok(e.formule && e.pagrindas && e.dydziai.length, id + e.pav); assert.ok(e.isnaudojimas == null || Number.isFinite(e.isnaudojimas), id + e.pav); assert.ok(!/NaN|undefined|Infinity/.test(JSON.stringify(e)), id + JSON.stringify(e)); } });
+test('plienbetonio sija sutampa su skaičiavimu ranka (IPE550, plokštė 140 mm, beff 3,25 m, C35)', async () => {
+  const { plienbetonis } = await import('./konstrukcija.js'), k = plienbetonis(profilis('IPE550'), 3.25, 0.14, 355, 35);
+  art(k.M, 13440 * 0.355 * (0.275 + 0.14 - 0.074 / 2), 0.01, 'MRd'); assert.equal(k.eta, 1); assert.ok(k.I > 2 * 671e-6 && k.I < 3.2 * 671e-6);
+});
+test('perdavimo santvara: jėga tarp dviejų atramų pasidalija, įstrižainės jėga = V/sinθ', async () => {
+  const { perdavimas } = await import('./perdavimas.js'); const e = (a, b, rusis = 'santvara') => ({ id: 's' + a + b, rusis, medz: 'plienas-S355', profilis: 'SHS300x15', kelias: [a, b] });
+  // 3 m aukščio santvara, tarpatramis 8 m, viduryje kolona 1000 kN; tinklelis: iš viduriu apačios į viršutinius galų mazgus
+  const el = [e([0, 0, 0], [4, 0, 0]), e([4, 0, 0], [8, 0, 0]), e([0, 0, 3], [4, 0, 3]), e([4, 0, 3], [8, 0, 3]), e([0, 0, 3], [4, 0, 0]), e([8, 0, 3], [4, 0, 0])], st = (x) => ({ a: [x, 0, -3], b: [x, 0, 3], bx: 0.4, by: 0.4, mt: 'betonas' }), P = perdavimas(el, [st(0), st(8), { ...st(4), a: [4, 0, 0] }]);
+  const V = [{ rus: 'k', x: 0, y: 0 }, { rus: 'k', x: 8, y: 0 }], t = P.kelias([4, 0], 0, V); assert.ok(t); assert.equal(t.r.length, 2); for (const [, d] of t.r) assert.ok(Math.abs(d - 0.5) < 0.01, String(d));
+  P.pridek(t, 1000); const N = Math.max(...P.grupes()[0].sch.S.filter((s) => s.s && Math.abs(s.c[2]) > 0.1).map((s) => Math.abs(s.N))); assert.ok(Math.abs(N - 500 / (3 / 5)) < 15, String(N));
+  // santvara, kuri remiasi tik viena linija, o eina per visą perimetrą, nelaikoma atrama
+  assert.equal(perdavimas([...el, e([8, 0, 0], [8, 12, 0]), e([8, 12, 0], [0, 12, 0])], []).kelias([8, 12], 0, V), null);
+});
+test('perkeliamoji sija nelaiko, jei prie vieno galo nėra atramos', async () => {
+  const { perdavimas } = await import('./perdavimas.js'), el = [{ id: 'b', rusis: 'sija', medz: 'gelzbetonis-C35', pos: [3, 0, 2.4], dydis: [6, 0.4, 0.6] }], a = { rus: 'k', x: 0.1, y: 0 }, b = { rus: 'k', x: 5.9, y: 0 };
+  assert.equal(perdavimas(el).kelias([2, 0], 3, [a]), null); const t = perdavimas(el).kelias([2, 0], 3, [a, b]); assert.ok(Math.abs(t.r[0][1] - 2 / 3) < 1e-9);
+});
+test('fasado įstrižinis tinklas: EI ir GA pagal rankinį skaičiavimą', async () => {
+  const { apvalkalas } = await import('./apvalkalas.js'); const k = [[0, 0], [20, 0], [20, 20], [0, 20]], el = []; for (const [x0, y0, x1, y1] of [[0, 0, 10, 0], [20, 0, 10, 0], [0, 20, 10, 20], [20, 20, 10, 20], [0, 0, 0, 10], [0, 20, 0, 10], [20, 0, 20, 10], [20, 20, 20, 10]]) el.push({ id: 'd' + x0 + y0 + x1 + y1, rusis: 'rysys', medz: 'plienas-S355', profilis: 'CHS508x20', meta: { santvarineOda: true }, kelias: [[x0, y0, 0], [x1, y1, 10]] });
+  const r = apvalkalas(el, { z: 0, h: 10 }, [k], () => 30), A = Math.PI * (0.508 ** 2 - 0.468 ** 2) / 4; assert.equal(r.rusis, 'tinklas'); const s = Math.SQRT1_2; assert.ok(Math.abs(r.EI[0] / (210e6 * A * s ** 3 * (4 * 100 + 4 * 25)) - 1) < 0.01); assert.ok(Math.abs(r.GA[0] / (210e6 * A * s ** 3 * 4) - 1) < 0.01);
+});

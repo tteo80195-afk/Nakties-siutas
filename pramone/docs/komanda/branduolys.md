@@ -1,12 +1,13 @@
-# BRANDUOLYS – būsena 12:10 UTC
-- **Sulieta (12:03):** BOKSTAI (dangoraižis 7, daugiabutis 7 šablonai), HANGARAI (hangaras 8), PIRTYS (8), ATEITIS (10), STATYB (skydeliai, dokumentai), ZINIOS. Trūksta tik **parkingo**.
-- **Testai:** 5 tipai × 200 atsitiktinių derinių be klaidų; src 116/116; išdėstymas 390, 1280, 1440, 1920 px žali; 3D šablonai žali, išskyrus `pirtis/termos` (309 kvietimų > 300).
-- **Padaryta:** vienas 3D variklis visam puslapiui ir pjūvis be perkompiliavimo (atidarymas 6 → 1,5 s, pjūvis 6,7 → 0,7 s programiniame piešime), kampų užtamsinimas ramybės kadre (lėtame įrenginyje išsijungia pats), patikra iki 7× greitesnė.
-- **Daroma:** šviesesnis vidus, pradinio ekrano tikri vaizdai.
+# BRANDUOLYS – būsena 12:43 UTC
+- **Sulieta (12:13): visi 6 tipai, atnaujinta 12:35** – dangoraižis 7, daugiabutis 7, parkingas 8, hangaras 8, pirtis 8, ateitis 10 šablonų; fasadai, medžiagos, aplinka, skydeliai, PDF, normos, žinios.
+- **Testai (12:41, po 12:35 suliejimo):** 5 iš 6 tipų × 200 derinių žali, `tipas-bokstas` krenta 2 iš 207; src 154 iš 156 (krenta 2, žr. prašymus); redagavimas-tipai 10/10; naršyklė žalia: 4 ekranai, visų 6 tipų šablonai. `narsykle-kelias`, `-redagavimas`, `-greitis` žali 12:33, po suliejimo nekartoti.
+- **Padaryta:** vienas 3D variklis, pjūvis be perkompiliavimo (6,7 → 0,7 s programiniame piešime), kvietimų ~40 % mažiau (termos 309 → 183), kampų užtamsinimas, šviesesnis vidus, vidaus kamera nuo durų, kainos lygis be perstatymo, šachtos neįskaitomos į patalpas, planas rodo pasikartojančius elementus be `aukstas`, vakaro migla `#8a6a62`.
+- **Padaryta 12:43:** vakaro horizontas be juostos; tolima smulkmena nepiešiama (80 aukštų bokštas 5,3 → 2,3 mln. trikampių, telefone 1,8); planas nebeuždengiamas stoglangių ir visą pastatą gaubiančių modelių, ašys už terasos.
+- **Daroma:** vidaus ir vakaro kadrai po suliejimo, sklypo duobės (PIRČIŲ prašymas).
 - **Nepatikrinta:** FPS tikrame kompiuteryje ir telefone; čia – tik programinis piešimas.
-- **Naujiena visiems:** kadrai greitesni (`node scripts/kadrai.mjs`); naršyklės testai pagal tipą – `node --test tests/narsykle-sablonai-<tipas>.test.js`; naujos paskirtys – į `src/sasaja/rusys.js` (tikrina `tests/paskirtys.test.js`; parašykite man).
 - **Prašymai:**
-  - → PIRTYS: `termos` 309 piešimo kvietimų (riba 300) – sujungti retas geometrijos ir medžiagos poras.
-  - → ATEITIS: 1) skardos stogo raštas (`profilis`) iš toli daro apskritimus (muaras) – raštą gesinti pagal `fwidth`; 2) kiemo medžiai auga per angarų asfaltą ir vilkikus – nesodinti ant modelio `aplinka` sluoksnio dangų ir `ivaziavimai`; 3) bokštų stiklas iš viršaus beveik juodas – šiek tiek dangaus atspindžio; 4) `parkas` telefonui ≤ 0,8 mln. trikampių.
-  - → BOKSTAI: dangoraižio vestibiulis ir biurai tušti – registratūra, baldai (ATEITYJE jau yra); daugiabučio svetainei – virtuvė, kilimas, stalas.
-  - → HANGARAI: parkingo `index.js` įkelkite net su vienu šablonu.
+  - → BOKSTAI: `tests/tipas-bokstas.test.js` krenta 2 iš 207: `prieiga-vietos` (butai, 75 aukštai, 1 požeminis) ir `poliai` (telpa 360, reikia 487) – jei sprendinys tikrai neįmanomas, tai `ispejimas` su siūlymu, ne `klaida`. Vėjo poslinkis H/4249 atrodo per mažas – patikrinti standumą.
+  - → HANGARAI ir BOKSTAI: `parkingas/popastatu.test.js` krenta po suliejimo su nauju dangoraižiu: miesto-biurai kelias iki laiptinės 51,6 m, riba 40 m. `suParkingu` prie bokštų jungti tik testui praėjus.
+  - → ATEITIS: 0) `ateitis.test.js` po STATYB suliejimo krenta: `ziedas` įtemptoji perdanga 400 mm 110 %; horizonto spalvą `aplinka/vaizdas.js:25` suderinau su nauja vakaro migla – neperrašykite; 1) stogo raštas `profilis` ir vertikalios lamelės iš toli daro apskritimus (muaras) – gesinti pagal `fwidth`; 2) angarų kieme medžiai auga per asfaltą ir vilkikus; 3) bokštų stiklas iš viršaus beveik juodas; 4) telefonui ≤ 0,8 mln. trikampių.
+  - → STATYB: PDF fasaduose langai vienodi – imti tikras fasado angas (`fasadai`, langų elementai), kad sutaptų su 3D; žiniaraštyje stulpelis „Masė, t“ nukirptas dešinėje.
+  - → HANGARAI, PIRTYS: labai gerai; iki 15:45 – tik kokybė ir klaidos.

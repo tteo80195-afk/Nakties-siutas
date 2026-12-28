@@ -1,7 +1,7 @@
 // Pirties patalpų įranga: suolai, krosnys, dušai, baseinai, gultai. Pirtims – sava vietinė sistema: durys ties y=0, x – palei durų sieną.
 import { apv, itrauk, ribos, telpa, viduje } from '../../vidus/geom.js';
 import { Deliotojas, grupuok } from '../../vidus/deliotojas.js';
-import { irenk, kiekis } from '../../vidus/irenk.js';
+import { irenk, kiekis, STILIAI } from '../../vidus/irenk.js';
 import { N } from './normos.js';
 import { dusuSk, wcSk } from './planas.js';
 
@@ -96,14 +96,14 @@ export function irenkPirti(zonos, bas, p, pr, kol = []) {
       if (p.plaukimo !== 'nera') L.prieSienos({ w: 0.8, d: 0.9, h: 2.1, priekis: 0.5, rusis: 'iranga', modelis: 'p-gelbetojas', medz: 'v-balta' }, { n: 1, nuo: 'centras' });
       if (p.saltas) L.prieSienos({ w: 0.9, d: 0.8, h: 2.3, priekis: 0.6, rusis: 'iranga', modelis: 'p-kibiro-dusas', medz: 'p-termo' }, { n: 1 });
       L.prieSienos({ w: 0.6, d: 0.6, h: 1.0, priekis: 0.6, rusis: 'iranga', modelis: 'p-ledo-fontanas', medz: 'p-akmuo' }, { n: pr.pirtys.length > 2 ? 1 : 0 });
-      const v = L.prieSienos({ w: 0.72, d: 2.0, h: 0.95, priekis: 0.5, modelis: 'v-gultas', medz: 'v-azuolas' }, { n: Math.min(40, Math.ceil(p.lankytojai * 0.12) + 1), tarpas: 0.4, krastai: 'ilgiausi' });
-      L.kampuose({ w: 0.6, d: 0.6, h: 2, priekis: 0, modelis: 'v-augalas', medz: 'v-augalas' }, r.w * r.d > 120 ? 3 : 1); ded(L.elementai()); z0.iranga = z.iranga = { gultai: v }; continue;
+      const v = L.prieSienos({ w: 0.72, d: 2.0, h: 0.95, priekis: 0.5, modelis: 'v-gultas', medz: STILIAI[zst].medis }, { n: Math.min(40, Math.ceil(p.lankytojai * 0.12) + 1), tarpas: 0.4, krastai: 'ilgiausi' });
+      L.kampuose({ w: 0.58, d: 0.58, h: 1.8, priekis: 0, modelis: 'v-augalas', medz: 'v-augalas' }, r.w * r.d > 120 ? 3 : 1); ded(L.elementai()); z0.iranga = z.iranga = { gultai: v }; continue;
     }
     if (z.paskirtis === 'terasa') {
       const L = new Deliotojas(z, { durys: z.durys.length ? z.durys : [{ pos: z.kontura[0], plotis: 1 }], kliutys: kl, z: z.z, takas: 1 }); z0.iranga = z.iranga = {};
       if (z.id === 'terasa' && p.kubilai) z.iranga.kubilai = L.salos({ w: 2.2, d: 2.2, h: 1.05, priekis: 0, rusis: 'baseinas', modelis: 'p-kubilas', medz: 'p-termo' }, { n: p.kubilai, zx: 1.2, zy: 1.2, krastas: 0.9 }) || L.prieSienos({ w: 2.2, d: 2.2, h: 1.05, priekis: 0.8, rusis: 'baseinas', modelis: 'p-kubilas', medz: 'p-termo' }, { n: p.kubilai, krastai: 'ilgiausi', tarpas: 0.8 });
       if (z.id === 'terasa' && p.kubilai) for (let i = z.iranga.kubilai; i < p.kubilai; i++) z.iranga.kubilai += L.prieSienos({ w: 2.2, d: 2.2, h: 1.05, priekis: 0.7, rusis: 'baseinas', modelis: 'p-kubilas', medz: 'p-termo' }, { n: 1, krastai: 'ilgiausi' });
-      if (z.id !== 'takas') { z.iranga.gultai = L.prieSienos({ w: 0.72, d: 2, h: 0.95, priekis: 0.6, modelis: 'v-gultas', medz: 'v-azuolas' }, { n: Math.min(24, 2 + Math.ceil(p.lankytojai * 0.08)), tarpas: 0.6, krastai: 'ilgiausi' }); L.kampuose({ w: 0.7, d: 0.7, h: 1.6, priekis: 0, modelis: 'v-augalas', medz: 'v-augalas' }, 4); }
+      if (z.id !== 'takas') { z.iranga.gultai = L.prieSienos({ w: 0.72, d: 2, h: 0.95, priekis: 0.6, modelis: 'v-gultas', medz: STILIAI[zst].medis }, { n: Math.min(24, 2 + Math.ceil(p.lankytojai * 0.08)), tarpas: 0.6, krastai: 'ilgiausi' }); L.kampuose({ w: 0.58, d: 0.58, h: 1.8, priekis: 0, modelis: 'v-augalas', medz: 'v-augalas' }, 4); }
       ded(L.elementai()); continue;
     }
     if (z.paskirtis === 'laiptine') continue;

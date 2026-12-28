@@ -120,6 +120,7 @@ export const kainynas = {
   'ELE-ZAI': P('ele', 'Žaibosauga ir įžeminimas', 'm2', [5, 7, 9], 'stogo ploto rodiklis'),
   'IRA-KRA': P('ira', 'Tiltinis kranas su bėgiais', 't', [5200, 6500, 8500], 'keliamosios galios tonai; kranas, pokraniniai bėgiai'),
   'IRA-RAM': P('ira', 'Krovos rampos su išlyginimo tilteliu', 'vnt', [4500, 5239.34, 9500], 'tiltelis, sandarintuvas, atmušos'),
+  'IRA-SAU': P('ira', 'Saulės elektrinės stoginės virš automobilių', 'kW', [1100, 1450, 1900], 'plieno stoginė su pamatais, moduliai, keitikliai, prijungimas'),
   'IRA-STE': P('ira', 'Sandėlio stelažai', 'vnt', [900, 1200, 1700], 'vienai sekcijai'),
   'IRA-BAS': P('ira', 'Baseinas su apdaila, vandens ruošimu ir įranga', 'm2', [1500, 2100, 3400], 'vonia, mozaika ar plytelės, filtravimas; m² vandens paviršiaus'),
   'IRA-KRO': P('ira', 'Pirties krosnys ir garo generatoriai', 'kW', [110, 170, 320], 'krosnis, valdymas, akmenys'),

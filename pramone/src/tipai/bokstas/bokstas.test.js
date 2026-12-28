@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import T from './index.js';
 import { nepasiekiamos, kolonosBeAtramos } from './tikrink.js';
-import { parinkLiftus, liftuGrupe, laiptine, KABINOS, GREICIAI } from '../../bendra/liftai-laiptai.js';
+import { znVietu, parinkLiftus, liftuGrupe, laiptine, KABINOS, GREICIAI } from '../../bendra/liftai-laiptai.js';
 import { qp, poslinkis, poliai } from './konstrukcija.js';
 import { tikrinkModeli } from '../../branduolys/tikrink.js';
 import { sekla } from '../../branduolys/geom.js';
@@ -44,4 +44,18 @@ test('skaičiavimai ranka: liftai, qp, gembė, laiptai, poliai', () => {
   const l = laiptine(3.9); assert.ok(l.pakopa <= 0.17 && l.zingsnis >= 0.59 && l.zingsnis <= 0.65);
   const p = poliai(100000, { x0: 0, y0: 0, x1: 30, y1: 30 }, 'vidutinis'); assert.ok(p.skaicius * p.R >= 100000);
   assert.ok(parinkLiftus([{ paskirtis: 'biurai', aukstai: Array.from({ length: 60 }, (_, i) => ({ nr: i + 2, z: 5 + i * 4, h: 4, zmones: 100 })) }]).grupes.length >= 3); assert.ok(GREICIAI.length);
+});
+
+test('saugykla: laiptinės pakraščiuose, vietos žmonėms su negalia pagal lentelę; salės su baldais, daiktai nelenda į kolonas', () => {
+  for (const s of T.sablonai) {
+    const m = T.sukurk(s.param), k = m.skaiciavimai; if (m.param.pozeminiai) { assert.ok(k.vietosSuNegalia >= znVietu(k.parkavimas), s.id); assert.ok(k.saugyklosLaiptines >= 1, s.id); }
+    const L = m.aukstai.find((a) => a.nr === -1); if (L) { const T2 = m.zonos.filter((z) => z.aukstas === 'a-1' && z.paskirtis === 'laiptine').map((z) => z.kontura.reduce((q, p) => [q[0] + p[0] / z.kontura.length, q[1] + p[1] / z.kontura.length], [0, 0]));
+      for (const p of L.kontura) assert.ok(Math.min(...T2.map((t) => Math.hypot(t[0] - p[0], t[1] - p[1]))) * 1.25 <= 40.5, `${s.id}: iš kampo ${p} per toli iki laiptinės`); }
+    for (const md of ['registratura', 'turniketai', 'kavines-baras', 'sofu-grupe']) assert.ok(m.elementai.some((e) => e.modelis === md), `${s.id}: nėra ${md}`);
+    const kol = m.elementai.filter((e) => e.rusis === 'kolona' && e.dydis).flatMap((e) => (e.kartoti || [[0, 0, 0]]).map((q) => [e.pos[0] + q[0], e.pos[1] + q[1], e.pos[2] + q[2], e.dydis]));
+    for (const e of m.elementai.filter((x) => ['registratura', 'turniketai', 'sofu-grupe', 'kavines-stalas', 'kavines-baras', 'vedinimo-kamera', 'darbo-vietos-4'].includes(x.modelis))) for (const q of e.kartoti || [[0, 0, 0, 0]]) {
+      const x = e.pos[0] + q[0], y = e.pos[1] + q[1], z = e.pos[2] + q[2], st = Math.round(((e.kampas || 0) + (q[3] || 0)) / 90) % 2 !== 0, hx = (st ? e.dydis[1] : e.dydis[0]) / 2, hy = (st ? e.dydis[0] : e.dydis[1]) / 2;
+      const b = kol.find((c) => Math.abs(c[2] - z) < 0.1 && Math.abs(c[0] - x) < hx + c[3][0] / 2 - 0.02 && Math.abs(c[1] - y) < hy + c[3][1] / 2 - 0.02); assert.ok(!b, `${s.id}: ${e.modelis} (${x}; ${y}; ${z}) kolonoje`);
+    }
+  }
 });

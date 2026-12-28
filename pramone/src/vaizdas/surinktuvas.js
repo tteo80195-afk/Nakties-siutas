@@ -2,7 +2,7 @@
 // kartojami – InstancedMesh, pavieniai – sulieti į vieną geometriją pagal sluoksnį ir medžiagą.
 import * as THREE from 'three';
 
-const RIBA = 4; // tiek ir daugiau kartų ta pati geometrija → InstancedMesh
+const RIBA = 4, MAZAI = 1800; // nuo 4 kopijų – InstancedMesh, bet smulkmena iki 1800 trikampių pigiau sulieti (mažiau piešimo kvietimų)
 const v = new THREE.Vector3(), nm = new THREE.Matrix3();
 
 export class Surinktuvas {
@@ -27,7 +27,7 @@ export class Surinktuvas {
     for (const b of this.k.values()) {
       const nT = (b.geom.index ? b.geom.index.count : b.geom.attributes.position.count) / 3;
       stat.trikampiu += nT * b.m.length; stat.instancu += b.m.length;
-      if (b.m.length < RIBA && nT * b.m.length < 60000) {
+      if (nT * b.m.length < (b.m.length < RIBA ? 60000 : MAZAI)) {
         const r = `${b.sluoksnis}|${b.medz.uuid}`;
         if (!lieti.has(r)) lieti.set(r, { sluoksnis: b.sluoksnis, medz: b.medz, d: [] });
         lieti.get(r).d.push(b); continue;
@@ -35,7 +35,7 @@ export class Surinktuvas {
       const im = new THREE.InstancedMesh(b.geom, b.medz, b.m.length);
       const arr = im.instanceMatrix.array;
       for (let i = 0; i < b.m.length; i++) arr.set(b.m[i].elements, i * 16);
-      im.computeBoundingSphere(); im.userData.elementai = b.e;
+      im.computeBoundingSphere(); im.userData.elementai = b.e; im.userData.dydis = didziausias(b);
       pridek(im, b.sluoksnis, b.medz);
     }
     for (const l of lieti.values()) {
@@ -45,6 +45,12 @@ export class Surinktuvas {
     g.userData.stat = stat; g.userData.geom = [...this.g.values()];
     return g;
   }
+}
+// didžiausias kopijos matmuo m – pagal jį toli praleidžiama smulkmena
+function didziausias(b) {
+  if (!b.geom.boundingSphere) b.geom.computeBoundingSphere(); let k = 0;
+  for (let i = 0; i < b.m.length; i++) k = Math.max(k, b.m[i].getMaxScaleOnAxis());
+  return 2 * b.geom.boundingSphere.radius * k;
 }
 function suliek(d) {
   let nv = 0, ni = 0;

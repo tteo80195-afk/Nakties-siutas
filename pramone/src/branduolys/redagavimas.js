@@ -1,6 +1,6 @@
 // Rankinio plano redagavimo veiksmai: gryna logika (modelis, vartotojo įrašas) → pakeistas vartotojo įrašas.
 import { aukstoRaktas, aukstoParasas, kopijosAukste } from './modelis.js';
-import { plotas, plotasZ, dezute, kertaSave, atstumasIkiAtkarpos } from './geom.js';
+import { plotas, plotasZ, dezute, kertaSave, atstumasIkiAtkarpos, atstumasIkiKrasto, sankirtosPlotas, vidujeArKraste } from './geom.js';
 
 export const TINKLELIS = 0.1;
 export const apv = (v, z = TINKLELIS) => +(Math.round(v / z) * z).toFixed(3);
@@ -67,6 +67,12 @@ export function stumkSiena(v, m, baze, f, zonaId, i, d) {
   }
   const nauji = [];
   for (const [id, ks] of kr) { const z = zz.find((q) => q.id === id), t = new Set([...ks].flatMap((j) => [j, (j + 1) % z.kontura.length])), k = z.kontura.map((p, j) => (t.has(j) ? [+(p[0] + nr[0] * d).toFixed(3), +(p[1] + nr[1] * d).toFixed(3)] : p)); if (plotas(k) < 0.5 || kertaSave(k) || Math.sign(plotasZ(k)) !== Math.sign(plotasZ(z.kontura)) || dezute(k).w < 0.6 || dezute(k).h < 0.6) return false; nauji.push([z, k]); }
+  // išorinė siena keičiama aukšto kontūru, ne patalpa: niekas neišlenda už pastato, neužlipa ant kaimynų ir nepalieka tuščio tarpo
+  const vid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (kr.size === 1 && !Z.lauke && atstumasIkiKrasto(vid, f.kontura) < 0.6) return false;
+  for (const [z, k] of nauji) {
+    if (!z.lauke && k.some((p, j) => p !== z.kontura[j] && !vidujeArKraste(p, f.kontura, 0.05) && vidujeArKraste(z.kontura[j], f.kontura, 0.05))) return false;
+    for (const q of zz) { const qk = nauji.find(([w]) => w === q)?.[1] || q.kontura; if (q !== z && sankirtosPlotas(k, qk) > sankirtosPlotas(z.kontura, q.kontura) + 0.05) return false; }
+  }
   for (const [z, k] of nauji) keiskZona(v, baze, f, z, { kontura: k });
   const judina = [];
   for (const e of m.elementai) if (['pertvara', 'siena', 'durys', 'langas'].includes(e.rusis) && e.sluoksnis === 'vidus' && e.pos && e.dydis) for (const [kn, [dx = 0, dy = 0, , dk = 0]] of kopijosAukste(m, e, f)) {
