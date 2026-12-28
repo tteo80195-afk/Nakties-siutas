@@ -66,6 +66,94 @@
   })();
   N.settlePhotoView = settle;
 
+  /* ---------- K2: namas šlaite – PDF fasade atidengtas apatinis aukštas ir tikra žemės linija ----------
+     drawings.js rūsio paviršius laiko požeminiais (base) – nubrėžia tik punktyrą, o žemę – lygią (be groundProfile). Čia, per
+     N.Drawings.faceHooks, rūsio sienos, langai ir durys, kurių žemė prie sienos žemesnė už įprastą, tampa matomais paviršiais
+     (apkirpti pagal reljefą), o brėžinys daromas su reljefo profiliu. Lygiame sklype niekas nesikeičia. */
+  const TER = -45; // įprastas žemės paviršius (cm) – kaip drawings.js
+  const VIEW = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
+  let slopeSide = null, slopeHit = null;
+  function exposeBasement(p, F) {
+    const v = slopeSide && VIEW[slopeSide], T = N.Terrain;
+    if (!v || !T || !T.ground) return;
+    /* matoma virš žemės: prie pačios sienos IR prie fasado linijos (gruntas priekyje uždengia tai, kas už jo; ta linija ir nubrėžiama) */
+    const hr = T.houseRect && T.houseRect(p);
+    const front = (q) => (!hr ? q : slopeSide === 'S' ? [q[0], hr.y1 + 30] : slopeSide === 'N' ? [q[0], hr.y0 - 30] : slopeSide === 'E' ? [hr.x1 + 30, q[1]] : [hr.x0 - 30, q[1]]);
+    const ground = (q, n) => { const fq = front(q); return Math.max(T.ground(p, q[0] + n[0] * 30, q[1] + n[1] * 30), T.ground(p, fq[0], fq[1])); };
+    const add = [];
+    F.forEach((f) => {
+      if (!f.base || f.li >= 0 || !f.n || f.n[0] * v[0] + f.n[1] * v[1] <= 0.02 || f.P.length !== 4) return;
+      const a = f.P[0], b = f.P[1], z0 = Math.min(a[2], f.P[2][2]), z1 = Math.max(a[2], f.P[2][2]);
+      const at = (k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+      if (f.kind === 'win' || f.kind === 'door') { // anga matoma, jei bent pusė jos virš žemės
+        if (ground(at(0.5), f.n) <= (z0 + z1) / 2) add.push(Object.assign({}, f, { base: false }));
+        return;
+      }
+      if (f.kind !== 'wall') return;
+      const top = Math.min(z1, TER), n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 20));
+      const S = [];
+      let low = Infinity;
+      const e = Math.min(0.5, 25 / Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1]))); // pačiame kampe (duobės kraštas) imama 25 cm į vidų
+      for (let i = 0; i <= n; i++) { const g = ground(at(Math.max(e, Math.min(1 - e, i / n))), f.n); low = Math.min(low, g); S.push([i / n, Math.max(z0, Math.min(top, g))]); }
+      if (low > TER - 30) return; // žemė beveik įprasta – cokolio juosta lieka kaip buvo
+      const vis = S.map((s) => s[1] < top - 3);
+      const i0 = vis.indexOf(true), i1 = vis.lastIndexOf(true);
+      if (i0 < 0) return;
+      let B = S.slice(Math.max(0, i0 - 1), Math.min(n, i1 + 1) + 1);
+      B = B.filter((s, i) => !i || i === B.length - 1 || Math.abs(B[i - 1][1] + B[i + 1][1] - 2 * s[1]) > 1); // tiesūs gabalai – be tarpinių taškų
+      const pt = (s, z) => at(s).concat(z);
+      const P = [pt(B[0][0], B[0][1])].concat(B.slice(1).map((s) => pt(s[0], s[1])), [pt(B[B.length - 1][0], top), pt(B[0][0], top)]);
+      add.push(Object.assign({}, f, { P, base: false, exposed: true }));
+    });
+    if (add.length) slopeHit = { faces: add.filter((f) => f.exposed).length, openings: add.filter((f) => f.kind === 'win' || f.kind === 'door').length };
+    add.forEach((f) => F.push(f));
+  }
+  function sloped(p) {
+    const T = N.Terrain, hr = T && T.houseRect && T.houseRect(p);
+    if (!hr) return false;
+    for (let i = 0; i <= 8; i++) {
+      const x = hr.x0 - 30 + ((hr.x1 - hr.x0 + 60) * i) / 8, y = hr.y0 - 30 + ((hr.y1 - hr.y0 + 60) * i) / 8;
+      if ([[x, hr.y0 - 30], [x, hr.y1 + 30], [hr.x0 - 30, y], [hr.x1 + 30, y]].some((q) => Math.abs(T.ground(p, q[0], q[1]) - TER) > 5)) return true;
+    }
+    return false;
+  }
+  /** Kliento PDF fasadas (tas pats rezultatas kaip contentSVG 'elev'); šlaite – su atidengtu apatiniu aukštu, `slope` – kas atidengta. */
+  function elevSVG(p, side, opts = {}) {
+    const DR = N.Drawings;
+    DR.faceHooks = DR.faceHooks || [];
+    if (!DR.faceHooks.includes(exposeBasement)) DR.faceHooks.push(exposeBasement);
+    if (!sloped(p)) return DR.contentSVG(p, 'elev', side, opts);
+    let r;
+    slopeSide = side; slopeHit = null;
+    try { r = DR.contentSVG(p, 'elev', side, Object.assign({}, opts, { groundProfile: true })); } finally { slopeSide = null; }
+    let svg = r.svg, w = r.w;
+    // „atidengto pamato“ pilkas plotas dengtų atidengto aukšto langus, o po konsolėmis jo iš viso nėra – tikros sienos jau nubrėžtos
+    if (slopeHit) svg = svg.replace(/<polygon [^>]*fill="#7d8188"[^>]*\/>/, '');
+    // klientui – viena tikra žemės linija (be esamo reljefo punktyro ir jo parašų)
+    svg = svg.replace(/<polyline [^>]*style="stroke:#6b7280;stroke-dasharray:[^>]*\/>/g, '')
+      .replace(/<text [^>]*>Esamas žemės paviršius \(punktyras\)<\/text>/, '').replace('>Projektinis žemės paviršius</text>', () => '>' + t('Žemės paviršius') + '</text>');
+    // apatinio aukšto grindų altitudė
+    const li = Math.min(...p.rooms.map((q) => q.level || 0)), L = DR.lib;
+    if (slopeHit && li < 0 && L && N.levelZ && isFinite(r.info.hMax)) {
+      const S = opts.S || 100, u = (mm) => (mm * S) / 10, z = N.levelZ(p, li), x = r.info.hMax + u(9), s = u(1.6), f = (n) => Math.round(n * 100) / 100;
+      const mark = `<polygon points="${f(x - s)},${f(-z - s * 1.2)} ${f(x + s)},${f(-z - s * 1.2)} ${f(x)},${f(-z)}" class="st-thin" fill="#111"/>`
+        + `<polyline points="${f(x - s * 2)},${f(-z)} ${f(x + u(16))},${f(-z)}" class="st-dim" fill="none"/>`
+        + `<text x="${f(x + s * 1.6)}" y="${f(-z - u(0.7))}" font-size="${f(u(L.TXT.s))}" text-anchor="start" font-weight="700">${L.lvTxt(z)}</text>`
+        + `<text x="${f(x + s * 1.6 + u(11))}" y="${f(-z - u(0.7))}" font-size="${f(u(1.8))}" text-anchor="start" style="fill:#5d6573;">${t('Apatinio aukšto grindys')}</text>`;
+      svg = svg.replace(/<\/svg>$/, mark + '</svg>');
+      // parašas netelpa brėžinio ribose – praplečiama dešinėn
+      const vb = svg.match(/viewBox="([^"]+)"/), need = x + s * 1.6 + u(11) + u(1.8) * 0.56 * t('Apatinio aukšto grindys').length;
+      if (vb) {
+        const [vx, vy, vw, vh] = vb[1].split(' ').map(Number), nw = f(Math.max(vw, need - vx + u(2)));
+        const k = nw / vw;
+        w = Math.round(r.w * k);
+        svg = svg.replace(vb[0], `viewBox="${vx} ${vy} ${nw} ${vh}"`).replace(/width="\d+"/, `width="${w}"`).replace(/(<rect [^>]*?)width="[^"]+"([^>]*fill="#fff"\/>)/, `$1width="${nw}"$2`);
+      }
+    }
+    return Object.assign({}, r, { svg, w, slope: slopeHit });
+  }
+  N.PdfClient = Object.assign(N.PdfClient || {}, { elevSVG });
+
   /* ---------- KRITIKA 1330 #8: namas užima 60–70 % kadro pločio (ne fitView su visu sklypu, keliu ir kaimynais) ----------
      Namo dėžė: kambarių (be lauko zonų) planas × aukštis iki stogo viršaus; kamera nukreipta į jos centrą, atstumas parenkamas dvejetainės
      paieškos būdu, kad dėžės projekcija užimtų `fill` kadro pločio (ir ne daugiau kaip 80 % aukščio). θ, φ – orbitos kampai (φ didesnis – kamera žemiau). */
@@ -394,7 +482,7 @@
       for (let i = 0; i < 2; i++) {
         const [sd, cap] = slots[i];
         try {
-          const r = N.Drawings.contentSVG(p, 'elev', sd, { S: 100, pxPerCm: 1, padMm: 2, color: true });
+          const r = elevSVG(p, sd, { S: 100, pxPerCm: 1, padMm: 2, color: true });
           const k = Math.min(gw / r.w, gh / r.h), w = r.w * k, h = r.h * k, x = M + i * (gw + 10 * K) + (gw - w) / 2, y = 30 * K + (gh - h) / 2;
           const png = await L.svgToPng(r.svg, Math.round(w * 6), Math.round(h * 6), 0.86);
           if (png) doc.addImage(png, 'JPEG', x, y, w, h, undefined, 'FAST');
