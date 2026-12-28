@@ -36,6 +36,7 @@ export function sutvarkyk(param) {
     if (p.stogas === 'vienslaitis' && p.nuolydis > 10) keisk('nuolydis', 10, 'Vienšlaičio stogo nuolydis iki 10 %');
     if (p.karkasas === 'santvarinis' && p.nuolydis > 12) keisk('nuolydis', 12, 'Santvaros viršutinės juostos nuolydis iki 12 %');
   }
+  if (p.paskirtis === 'sportas') keisk('kranas', '0', 'Virš žiūrovų ir žaidėjų tiltinis kranas nestatomas');
   if (p.kranas !== '0') {
     if (p.tarpatramis > 40) keisk('kranas', '0', 'Tiltiniam kranui tarpatramis iki 40 m');
     else { const m = kranoTarpas(p.kranas) + 4.5; if (p.aukstis < m) keisk('aukstis', Math.ceil(m * 2) / 2, `${p.kranas} t kranui reikia aukštesnės salės`); }

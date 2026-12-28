@@ -29,7 +29,7 @@ export const parametrai = [
   P('vartuAukstis', 'Vartų aukštis', 'Vartai ir krovimas', 3, 20, 0.25, 4.5, 'm', { rodyti: (p) => p.vartai !== 'nera' }),
   P('dokai', 'Krovimo rampos (dokai)', 'Vartai ir krovimas', 0, 40, 1, 0, 'vnt.', { rodyti: (p) => !arka(p) }),
   P('aikstele', 'Sunkvežimių aikštės gylis', 'Vartai ir krovimas', 30, 50, 1, 35, 'm', { rodyti: (p) => p.dokai > 0 }),
-  R('kranas', 'Tiltinis kranas', 'Įranga', '0', [['0', 'Be krano'], ['5', '5 t'], ['10', '10 t'], ['20', '20 t'], ['32', '32 t']], { rodyti: (p) => !arka(p) }),
+  R('kranas', 'Tiltinis kranas', 'Įranga', '0', [['0', 'Be krano'], ['5', '5 t'], ['10', '10 t'], ['20', '20 t'], ['32', '32 t']], { rodyti: (p) => !arka(p) && p.paskirtis !== 'sportas' }),
   R('stelazai', 'Stelažai', 'Įranga', 'siauri', [['nera', 'Be stelažų'], ['platus', 'Platūs praėjimai (balansinis krautuvas)'], ['siauri', 'Siauri praėjimai (reach truck)'], ['vna', 'Labai siauri (VNA)']], { rodyti: (p) => p.paskirtis === 'sandelis' }),
   P('priestatas', 'Biurų priestato aukštai', 'Priestatas', 0, 4, 1, 2, ''),
   P('priestatoIlgis', 'Priestato ilgis', 'Priestatas', 15, 60, 1, 24, 'm', { rodyti: (p) => p.priestatas > 0 }),
