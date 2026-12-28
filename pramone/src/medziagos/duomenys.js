@@ -2,8 +2,8 @@
 // spalva, siurkstumas, metalas, skaidrumas – pagal SANDARA; rastas – procedūrinis raštas (raštai.js);
 // sviecia – vakare uždegama. grupe ir pav – sąsajos pasirinkimams.
 const m = (pav, grupe, spalva, siurkstumas = 0.7, metalas = 0, kita = {}) => ({ pav, grupe, spalva, siurkstumas, metalas, ...kita });
-const stiklas = (pav, spalva, f0, artiAlfa, kita = {}) => m(pav, 'stiklas', spalva, 0.05, 0, { rastas: 'langas', f0, artiAlfa, sviecia: { spalva: '#ffd9a0', stipris: 1 }, ...kita });
-const sviesa = (pav, spalva, stipris = 2.2, kita = {}) => m(pav, 'šviesa', spalva, 0.4, 0, { rastas: 'sviesa', sviecia: { spalva, stipris }, ...kita });
+const stiklas = (pav, spalva, f0, artiAlfa, kita = {}) => m(pav, 'stiklas', spalva, 0.05, 0, { rastas: 'langas', f0, artiAlfa, sviecia: { spalva: '#ffd9a0', stipris: 1, diena: 0 }, ...kita });
+const sviesa = (pav, spalva, stipris = 2.2, kita = {}) => m(pav, 'šviesa', spalva, 0.4, 0, { rastas: 'sviesa', sviecia: { spalva, stipris, diena: 0.25 }, ...kita });
 
 export const MEDZIAGOS = {
   // ── konstrukcijos
@@ -28,9 +28,9 @@ export const MEDZIAGOS = {
   'aliuminis-juodas': m('Juodas aliuminis', 'metalas', '#1c2024', 0.45, 0.5),
   'aliuminis-bronza': m('Bronzos aliuminis', 'metalas', '#8a6a48', 0.36, 0.8),
   'kompozitas-baltas': m('Aliuminio kompozitas, baltas', 'plokštės', '#f1f2f0', 0.32, 0.05, { rastas: 'plokste' }),
-  'kompozitas-sidabras': m('Aliuminio kompozitas, sidabras', 'plokštės', '#bfc5c9', 0.3, 0.65, { rastas: 'plokste' }),
-  'kompozitas-grafitas': m('Aliuminio kompozitas, grafitas', 'plokštės', '#4a5056', 0.35, 0.4, { rastas: 'plokste' }),
-  'kompozitas-varis': m('Aliuminio kompozitas, varis', 'plokštės', '#a07a60', 0.32, 0.75, { rastas: 'plokste' }),
+  'kompozitas-sidabras': m('Aliuminio kompozitas, sidabras', 'plokštės', '#c3c8cb', 0.3, 0.4, { rastas: 'plokste' }),
+  'kompozitas-grafitas': m('Aliuminio kompozitas, grafitas', 'plokštės', '#565c62', 0.35, 0.25, { rastas: 'plokste' }),
+  'kompozitas-varis': m('Aliuminio kompozitas, varis', 'plokštės', '#a07a60', 0.32, 0.45, { rastas: 'plokste' }),
   'daugiasluoksne-balta': m('Daugiasluoksnė plokštė, balta', 'plokštės', '#e9ebea', 0.45, 0.1, { rastas: 'briaunos' }),
   'daugiasluoksne-pilka': m('Daugiasluoksnė plokštė, pilka', 'plokštės', '#a9b0b5', 0.45, 0.25, { rastas: 'briaunos' }),
   'daugiasluoksne-grafitas': m('Daugiasluoksnė plokštė, grafitas', 'plokštės', '#474d53', 0.45, 0.25, { rastas: 'briaunos' }),
@@ -81,7 +81,7 @@ export const MEDZIAGOS = {
   'lapija-pilkoka': m('Pilkšva lapija', 'žaluma', '#7f9478', 0.8, 0, { rastas: 'lapija', side: 2 }),
   'zole': m('Žolė', 'žaluma', '#74875a', 0.95, 0, { rastas: 'zole' }),
   'dirvozemis': m('Dirvožemis', 'žaluma', '#4c3c2f', 0.97, 0, { rastas: 'zole' }),
-  'zieve': m('Medžio žievė', 'žaluma', '#66564a', 0.95, 0, { rastas: 'medis' }),
+  'zieve': m('Medžio žievė', 'žaluma', '#6d6156', 0.95, 0, { rastas: 'zieve' }),
   // ── grindys ir danga
   'terrazzo': m('Teraco grindys', 'grindys', '#e6e4de', 0.22, 0, { rastas: 'terrazzo' }),
   'grindys-baltos': m('Baltos poliruotos grindys', 'grindys', '#f0f0ed', 0.16, 0, { rastas: 'plyteles' }),
@@ -90,16 +90,17 @@ export const MEDZIAGOS = {
   'trinkeles': m('Betono trinkelės', 'danga', '#b9b6af', 0.88, 0, { rastas: 'trinkeles' }),
   'plokstes-lauko': m('Lauko akmens plokštės', 'danga', '#cfccc4', 0.8, 0, { rastas: 'lauko-plokstes' }),
   'bortas': m('Granito bortas', 'danga', '#96969a', 0.85),
-  'zenklinimas': m('Kelio ženklinimas', 'danga', '#eeeeea', 0.8),
+  'zenklinimas': m('Kelio ženklinimas', 'danga', '#eeeeea', 0.8, 0, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }),
   'vanduo': m('Vanduo', 'danga', '#3f7f8c', 0.04, 0, { rastas: 'vanduo', f0: 0.05 }),
   // ── kita
+  'figuros': m('Žmonės ir automobiliai', 'aplinka', '#ffffff', 0.55, 0, { vertexColors: true }),
   'balta': m('Balta matinė', 'vidus', '#f3f3f0', 0.55),
   'pilka': m('Pilka matinė', 'vidus', '#9ea3a6', 0.6),
   'juoda': m('Juoda matinė', 'vidus', '#23262a', 0.6),
   'guma': m('Sandarinimo tarpas', 'vidus', '#15181b', 0.8),
   'audinys-pilkas': m('Pilkas audinys', 'vidus', '#7f878c', 0.95),
   'audinys-melynas': m('Mėlynas audinys', 'vidus', '#3f6c8f', 0.95),
-  'kaimynai': m('Kaimyninis pastatas', 'aplinka', '#cfcfca', 0.85, 0, { rastas: 'kaimynas', sviecia: { spalva: '#ffd092', stipris: 0.8 } }),
+  'kaimynai': m('Kaimyninis pastatas', 'aplinka', '#cfcfca', 0.85, 0, { rastas: 'kaimynas', sviecia: { spalva: '#ffd092', stipris: 0.8, diena: 0 } }),
 };
 
 export const medziaguSarasas = (grupe) => Object.entries(MEDZIAGOS)

@@ -1,16 +1,19 @@
 // Augalų geometrijos: lapai – atskiri rombai su „pūstomis“ normalėmis, todėl laja atrodo minkšta, o ne kampuota.
 export const rnd = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
-class Rinkinys {
+export class Rinkinys {
   constructor() { this.p = []; this.n = []; this.uv = []; this.c = []; }
-  tri(a, b, c, na, nb, nc, sp) { this.p.push(...a, ...b, ...c); this.n.push(...na, ...nb, ...nc); this.uv.push(0, 0, 1, 0, 0.5, 1); if (sp) this.c.push(...sp, ...sp, ...sp); }
+  tri(a, b, c, na, nb, nc, sp) {
+    // apsukimas pagal normalę – kad vienpusė medžiaga niekada nerodytų „vidaus“
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], m = [na[0] + nb[0] + nc[0], na[1] + nb[1] + nc[1], na[2] + nb[2] + nc[2]];
+    if ((u[1] * v[2] - u[2] * v[1]) * m[0] + (u[2] * v[0] - u[0] * v[2]) * m[1] + (u[0] * v[1] - u[1] * v[0]) * m[2] < 0) { [b, c] = [c, b]; [nb, nc] = [nc, nb]; } this.p.push(...a, ...b, ...c); this.n.push(...na, ...nb, ...nc); this.uv.push(0, 0, 1, 0, 0.5, 1); if (sp) this.c.push(...sp, ...sp, ...sp); }
   geometrija(THREE) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     if (this.c.length) g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); return g;
   }
 }
-const vien = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
-const krz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const vien = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
+export const krz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 /** Vienas lapas-rombas: centras c, kryptis nuo lajos centro o, dydis r. */
 function lapas(R, c, o, r, f) {
@@ -21,23 +24,24 @@ function lapas(R, c, o, r, f) {
 }
 
 /** Žalios sienos kupstas vienetinėje dėžėje: x ±0,5, y 0…1, z ±0,5 (z+ – į lauką). */
-export function kupstoGeometrija(THREE) {
-  const R = new Rinkinys(), f = rnd(7);
+export function kupstoGeometrija(THREE, seed = 7) {
+  const R = new Rinkinys(), f = rnd(seed);
   for (let i = 0; i < 26; i++) { const a = f() * 6.283, q = Math.sqrt(f()) * 0.5, x = Math.cos(a) * q, y = Math.sin(a) * q, z = Math.sqrt(Math.max(0, 0.27 - q * q)) - 0.06; lapas(R, [x, y + 0.5, z * 0.9], vien([x * 1.1, y * 0.9 + 0.12, 0.42 + z]), 0.13 + 0.09 * f(), f); }
   return R.geometrija(THREE);
 }
 
-function kugis(R, a, b, ra, rb, n = 7) {
+export function kugis(R, a, b, ra, rb, n = 7, sp = undefined) {
   const d = vien([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), u = vien(krz(Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], d)), v = krz(d, u);
   const t = (c, r, i) => { const w = i / n * 6.2832, o = u.map((x, k) => x * Math.cos(w) + v[k] * Math.sin(w)); return [c.map((x, k) => x + o[k] * r), o]; };
-  for (let i = 0; i < n; i++) { const [p, np] = t(a, ra, i), [q, nq] = t(a, ra, i + 1), [s, ns] = t(b, rb, i), [w, nw] = t(b, rb, i + 1); R.tri(p, s, q, np, ns, nq); R.tri(q, s, w, nq, ns, nw); }
+  for (let i = 0; i < n; i++) { const [p, np] = t(a, ra, i), [q, nq] = t(a, ra, i + 1), [s, ns] = t(b, rb, i), [w, nw] = t(b, rb, i + 1); R.tri(p, s, q, np, ns, nq, sp); R.tri(q, s, w, nq, ns, nw, sp); }
 }
 
 /**
  * Medis vienetinio aukščio (y 0…1). rusis: 'liepa' (apvali), 'berzas' (pailga, reta), 'pusis' (skėtinė), 'kolona' (siaura), 'krumas'.
  * Grąžina { kamienas, laja } – dvi geometrijos dviem medžiagoms.
  */
-export function medzioGeometrija(THREE, rusis = 'liepa', seed = 1) {
+export function medzioGeometrija(THREE, rusis = 'liepa', seed = 1, toli = false) {
+  const lk = toli ? 0.3 : 1.9, ld = toli ? 1.75 : 0.68; // tolimiems – mažiau, bet didesnių lapų
   const f = rnd(seed * 977 + rusis.length), K = new Rinkinys(), L = new Rinkinys();
   const P = { liepa: { y0: 0.26, y1: 0.98, r: 0.31, n: 24, lapu: 62, d: 0.028, kup: 0.13 }, berzas: { y0: 0.24, y1: 1, r: 0.2, n: 22, lapu: 48, d: 0.022, kup: 0.1 }, pusis: { y0: 0.5, y1: 1, r: 0.27, n: 18, lapu: 64, d: 0.024, kup: 0.115 }, kolona: { y0: 0.12, y1: 1, r: 0.12, n: 22, lapu: 48, d: 0.022, kup: 0.09 }, krumas: { y0: 0.15, y1: 0.85, r: 0.5, n: 14, lapu: 46, d: 0.075, kup: 0.28 } }[rusis] || {};
   const virs = P.y0 + (P.y1 - P.y0) * 0.62, lenk = [(f() - 0.5) * 0.05, (f() - 0.5) * 0.05];
@@ -46,8 +50,8 @@ export function medzioGeometrija(THREE, rusis = 'liepa', seed = 1) {
     const t = (i + 0.5) / P.n, y = P.y0 + P.kup * 0.7 + (P.y1 - P.y0 - P.kup * 1.5) * t, a = i * 2.39996 + f() * 0.6;
     const forma = rusis === 'pusis' ? 0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.1)) : Math.pow(Math.sin(Math.PI * (0.12 + 0.83 * t)), 0.75), q = P.r * forma * (0.35 + 0.65 * Math.sqrt(f())) * 0.82;
     const c = [Math.cos(a) * q + lenk[0] * 1.3, y, Math.sin(a) * q + lenk[1] * 1.3], kr = P.kup * (0.75 + 0.5 * f());
-    if (rusis !== 'krumas') kugis(K, [lenk[0], Math.max(P.y0 * 0.95, y - 0.16 - q * 0.4), lenk[1]], c, 0.006, 0.002, 5);
-    for (let j = 0; j < P.lapu; j++) { const o = vien([f() - 0.5, (f() - 0.42) * 0.9, f() - 0.5]), rr = kr * (0.55 + 0.5 * f()); const o2 = vien([o[0] * 0.75 + c[0] * 1.2, o[1] * 0.75 + (y - 0.62) * 0.6 + 0.18, o[2] * 0.75 + c[2] * 1.2]); lapas(L, [c[0] + o[0] * rr, c[1] + o[1] * rr * 0.72, c[2] + o[2] * rr], o2, P.d * (0.7 + 0.6 * f()), f); }
+    if (rusis !== 'krumas' && !toli) kugis(K, [lenk[0], Math.max(P.y0 * 0.95, y - 0.16 - q * 0.4), lenk[1]], c, 0.006, 0.002, 5);
+    for (let j = 0; j < P.lapu * lk; j++) { const o = vien([f() - 0.5, (f() - 0.42) * 0.9, f() - 0.5]), rr = kr * (0.55 + 0.5 * f()); const o2 = vien([o[0] * 0.75 + c[0] * 1.2, o[1] * 0.75 + (y - 0.62) * 0.6 + 0.18, o[2] * 0.75 + c[2] * 1.2]); lapas(L, [c[0] + o[0] * rr, c[1] + o[1] * rr * 0.72, c[2] + o[2] * rr], o2, P.d * ld * (0.7 + 0.6 * f()), f); }
   }
   return { kamienas: K.p.length ? K.geometrija(THREE) : null, laja: L.geometrija(THREE) };
 }

@@ -51,7 +51,7 @@ h1,h2,h3{font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
 .sk{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 16px 28px;min-height:0;overscroll-behavior:contain}
 .st{grid-area:s;position:relative;min-width:0;min-height:0;overflow:hidden;background:#dfe7ea}
 .st canvas{display:block;position:absolute;inset:0;outline-offset:-3px;touch-action:none}
-.pln{position:absolute;inset:0;background:#fbfaf7;display:flex}.pln svg{width:100%;height:100%;padding:58px 14px 74px;touch-action:none}
+.pln{position:absolute;inset:0;background:#fbfaf7;display:flex}.pln svg{width:100%;height:100%;padding:104px 14px 74px;touch-action:none;user-select:none;-webkit-user-select:none}.pln [data-taskas],.pln [data-krastas]{cursor:grab}
 .plk{position:absolute;display:flex;gap:8px;align-items:center;z-index:2}
 .plk.vk{top:12px;left:12px;right:12px;justify-content:space-between;pointer-events:none}.plk.vk>*{pointer-events:auto}
 .plk.ap{bottom:14px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);flex-direction:column}
@@ -103,7 +103,7 @@ dialog header{display:flex;justify-content:space-between;align-items:center;marg
  .kr,.ds{grid-area:p;border:0}.kr .tab,.ds .tab{display:none}.rd[data-puse=k] .ds,.rd[data-puse=d] .kr{display:none}
  .mobt{display:flex;grid-area:t;background:var(--pav);border-top:1px solid var(--rib)}
  .mg,.seg button{min-height:38px}.mg.ik{width:38px}.lk input[type=number]{min-height:38px;font-size:16px}.lk select{min-height:42px;font-size:16px}.kort select{font-size:16px}input[type=range]{height:34px}
- .plk.vk{top:8px;left:8px;right:8px}.plk.ap{bottom:8px;max-width:calc(100% - 16px)}.pln svg{padding:56px 4px 62px}.kort input[type=range]{width:120px}.eit{bottom:62px;right:8px}.zin{bottom:62px;left:8px;right:8px;max-width:none}
+ .plk.vk{top:8px;left:8px;right:8px}.plk.ap{bottom:8px;max-width:calc(100% - 16px)}.pln svg{padding:98px 4px 62px}.kort input[type=range]{width:120px}.eit{bottom:62px;right:8px}.zin{bottom:62px;left:8px;right:8px;max-width:none}.zin.krt{position:fixed;background:#fff;left:0;right:0;bottom:0;border-radius:14px 14px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -6px 24px rgba(30,35,40,.16)}
 }
 @media (max-width:400px){.vir .seg button{padding:4px 7px;font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
