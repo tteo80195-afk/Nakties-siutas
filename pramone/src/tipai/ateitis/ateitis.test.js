@@ -49,3 +49,15 @@ test('pritaikyk: neįmanomas derinys pakeičiamas ir paaiškinamas, tinkamas –
   const a = pritaikyk({ forma: 'bokstas', planas: 'keturkampis', aukstai: 60, ilgis: 26, plotis: 14, sukimas: 180 }); assert.ok(a.pataisyta.length >= 2); assert.ok(a.pataisyta.every((q) => q.kodel && q.kodel.length > 10));
   for (const s of T.sablonai) assert.deepEqual(pritaikyk(s.param).pataisyta, [], s.id); void plotas;
 });
+
+test('baseinuose nestovi kolonos, daiktai ar žmonės, o plane jie apvalūs', () => {
+  for (const [id, dydziai] of [['biosfera', [50, 78, 110]], ['ziedas', [110, 130, 160]]]) for (const ilgis of dydziai) {
+    const m = T.sukurk({ ...T.sablonai.find((s) => s.id === id).param, ilgis }), b = m.elementai.find((e) => e.rusis === 'baseinas'); assert.ok(b.kontura.length >= 24, `${id}: baseino kontūras`);
+    const viduje = (x, y) => Math.hypot((x - b.pos[0]) / (b.dydis[0] / 2), (y - b.pos[1]) / (b.dydis[1] / 2)) < 1.02;
+    for (const e of m.elementai) { if (e === b || !['kolona', 'baldas', 'suolas', 'zmogus', 'augalas', 'medis'].includes(e.rusis)) continue; const p = e.kelias?.[0] || e.pos; if (!p) continue; for (const q of e.kartoti || [[0, 0, 0]]) if (p[2] + (q[2] || 0) < 1) assert.ok(!viduje(p[0] + q[0], p[1] + q[1]), `${id} ${ilgis}: ${e.rusis} ${e.modelis || ''} baseine`); }
+  }
+});
+test('stogo plotas: žiedas be kiemo, trys bokštai – trys stogai', () => {
+  const z = T.sukurk(T.sablonai.find((s) => s.id === 'ziedas').param), p = z.param, S = Math.PI * ((p.ilgis / 2) ** 2 - (p.ilgis / 2 - p.plotis) ** 2); assert.ok(Math.abs(z.stogas.param.plotas / S - 1) < 0.03, `${z.stogas.param.plotas} ≠ ${S}`);
+  const d = T.sukurk(T.sablonai.find((s) => s.id === 'dangaus-tiltai').param); assert.ok(d.stogas.param.plotas > 3000, String(d.stogas.param.plotas));
+});
