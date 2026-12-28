@@ -1,4 +1,4 @@
-# KOKYBĖ e1228 – būsena (2026-12-28, 20:57 UTC, `darbas/e1228-kokybe`)
+# KOKYBĖ e1228 – būsena (2026-12-28, 21:52 UTC, `darbas/e1228-kokybe`)
 
 **VERDIKTAS SKELBIMUI: NEGALIMA – `8bb7ba5c` NESKELBTI.** Vartotojas (20:20 UTC): žemesnis Aruodo % trukdo. Kitos 4 sąlygos įvykdytos:
 | Sąlyga | Rezultatas |
@@ -9,11 +9,11 @@
 | Vartai | ✅ 48/52, naujai paraudusių nėra (epoksidas praėjo pakartotas vienas) |
 | Kaina skydelis = viršus = sąmata | ✅ 322/322 |
 
-**Ko trūksta:** 24 namai žemiau; 23 reikia pataisyti po 1 blogą paspaudimą, 33 namui – 2. Matuoklyje pataisytos 2 klaidos (arka, durys prie 55 cm kambario), 28 ir 36 permatuoti abiem versijomis (`docs/reports/aruodas-3c80-palyginimas.md`).
+**Ko trūksta:** galutinio commit pilnam matavimui. 21 namas: 97,3 → 97,2 vien dėl 5 vaizdo paspaudimų senoje (4 „Nutolinti“, 1 sukeitimas); be jų 97,2 = 97,2, namai sutampa (`aruodas-3c80-palyginimas.md`). Sprendžia savininkas.
 **→ PAGRINDINIS:** neskelbk. Paskelbta lieka `4d06d2d6` su tavo aprašytomis klaidomis (21 namas, mansardų kaina); jų pataisos – tik neskelbtoje šakoje.
 
 **→ prieš suliejant STATYB:** `lane()` – neprijungtų 173, su viena eilute 18; kortelių kainos (`docs/reports/saku-perziura.md`). `kokybe-pasiekiamumas` pataisytas (`1adad5c0`).
 **→ KOORDINATORIUS:** licencijos (OFL, Apache 2.0, BSD be įrašo) – `licencijos-auditas.md`. Paskelbto katalogo trūkumas – `artefaktas.md`; po skelbimo tikrinsiu „pasenę 0“.
-**Mokykla** (iki `edadb9b`): galima visos 14 (E1–E6, S1–S6, P1, L1); laukiama S4-1 ir S5-1 smulkmenų pataisų.
+**Mokykla** (iki `abdc72e`): visos 14 rodomos ir patikrintos; galutinis failas (sąrašas, perėjimai, išsaugota eiga) geras. Liko smulkmena S4-2.
 **→ PAGRINDINIS (18:43):** epoksidas – sutinku, testas pataisytas (`c7866238`), 10/10.
 **Nepatikrinta:** artefaktas tikroje naršyklėje; fuzz 500; tikras telefonas.
