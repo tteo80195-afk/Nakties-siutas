@@ -303,6 +303,8 @@
     "Šlaito nuolydis, °": "Roof pitch, °",
     "Balkonas": "Balcony",
     "aukštas": "floor",
+    "Apatinio aukšto grindys": "Lower floor level",
+    "Žemės paviršius": "Ground level",
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();
