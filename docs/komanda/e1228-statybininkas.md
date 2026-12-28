@@ -9,6 +9,7 @@
 4. Trys namai ranka (8aba3d07, `docs/reports/statyb-ranka.md`): 62 iš 63 dydžių ≤ 2 % (didžiausias 1,42 %); vienas 3,1 % – `takeoff.js`, žr. → P.
 5. Statybos eiga (342d16ec): etapų kortelės „Brigadai“ – darbai, įrankiai, žmonės, valandos, patikros prieš uždengiant; lange, PDF, CSV.
 6. Mazgai iš tikrų sluoksnių MZ-1…4 (56a58ea2, 5d13b20b): `statyb-mazgai` 4440/4440, storio nuokrypis 0,000 mm. A4 dokumente lango mazgo nebuvo nė viename name – ištaisyta.
+7. Pastogės ortakiai: `pusantro-160` 12 ruožų ėjo žemiau lubų (ir bazėje) – ištaisyta; `mep-3d` 29/29, 0 kolizijų (leisti dalimis, visas > 10 min.). Sąmata: 4 šablonai, iki −22,56 €, įrašyta golden.
 Taip pat: „Patikrinkite prieš užsakydami“ (ko nėra sąmatoje), EN vertimai, mokėjimų suapvalinimas rodomas.
 
 **Krinta (priežastis ne mano failuose, ribų nekeičiau)** – `statyb-eiga` 1, `statyb-mokejimai` 1 (KAINOS, žr. žemiau); `kokybe-statybininkas` 13/14; `leidimo-zip` 0/2; `test:core` MAT-CEIL-GK.

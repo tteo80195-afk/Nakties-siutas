@@ -145,6 +145,8 @@
     const W = 297, M = 14, ink = () => doc.setTextColor(17, 19, 23), mut = () => doc.setTextColor(93, 101, 115);
     const head = (title, sub) => { doc.addPage(); doc.setFont('helvetica', 'bold'); doc.setFontSize(16); ink(); doc.text(lt(title), M, 16); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); mut(); doc.text(lt(sub), M, 22); };
     let pages = (S.mainPages ? S.mainPages(doc, p, lt0) : 0) + (S.mzSheets && S.sheetPages && doc.lines ? S.sheetPages(doc, p, lt0, { a4: true, list: S.mzSheets(p) }).length : 0); // e1228: pagrindiniai skaičiai ir normų skaičiavimai
+    /** Tekstas telpa į w mm: pirma mažinamas šriftas (iki 5,4 pt), tik tada trumpinama su „…“ (anksčiau pabaiga tyliai dingdavo). */
+    const fit = (s, x, y, w) => { const s0 = doc.getFontSize(); let t = lt(s), z = s0; while (z > 5.4 && doc.getTextWidth(t) > w) { z -= 0.2; doc.setFontSize(z); } if (doc.getTextWidth(t) > w) { while (t.length > 1 && doc.getTextWidth(t + '…') > w) t = t.slice(0, -1); t += '…'; } doc.text(t, x, y); doc.setFontSize(s0); };
     // 1) konstrukcijų sluoksniai – dvi skiltys
     const K = kinds(p);
     head('Konstrukcijų sluoksniai', NOTE);
@@ -156,7 +158,7 @@
       if (y + need > 200) { if (col === 0) { col = 1; y = 30; } else { head('Konstrukcijų sluoksniai (tęsinys)', NOTE); pages++; col = 0; y = 30; } }
       const x0 = M + col * (colW + 10);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); ink(); doc.text(lt(`${k.name}: U = ${fn(k.U, 3)} W/(m²·K)`), x0, y);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); mut(); doc.text(lt(`${k.presetName}; storis ${fn(k.t / 10, 1)} cm${k.custom ? '; sluoksniai pakeisti rankomis' : ''}${k.ground ? `; su grunto varža R = ${fn(k.Rg, 2)}` : ''}${k.near ? '; kaina pagal artimiausią įkainį – tikslinama' : ''}`).slice(0, 110), x0, y + 4);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); mut(); fit(`${k.presetName}; storis ${fn(k.t / 10, 1)} cm${k.custom ? '; sluoksniai pakeisti rankomis' : ''}${k.ground ? `; su grunto varža R = ${fn(k.Rg, 2)}` : ''}${k.near ? '; kaina pagal artimiausią įkainį – tikslinama' : ''}`, x0, y + 4, colW);
       // pjūvio eskizas
       const sx = x0, sy = y + 7, sw = 22, sh = Math.max(14, k.rows.length * 4.3), vis = k.rows.filter((r) => r.kind !== 'mem' && r.t > 0), tot = vis.reduce((s, r) => s + r.t, 0) || 1, vert = k.kind === 'wall' || k.kind === 'found' || k.kind === 'base';
       let pos = 0;
@@ -176,7 +178,7 @@
       k.rows.forEach((r, i) => {
         const yy = y + 13.5 + i * 4.3;
         if (r.counted || r.kind === 'mem') ink(); else mut();
-        doc.text(doc.splitTextToSize(lt(`${i + 1}. ${r.name}${r.main ? ' (pagr. šiltinimas)' : ''}${r.frac ? ` – karkasas ${fn(r.frac * 100, 0)} %` : ''}`), 60)[0], tx, yy);
+        fit(`${i + 1}. ${r.name}${r.main ? ' (pagr. šiltinimas)' : ''}${r.frac ? ` – karkasas ${fn(r.frac * 100, 0)} %` : ''}`, tx, yy, 60);
         doc.text(lt(r.kind === 'mem' ? '-' : fn(r.t, r.t % 1 ? 1 : 0)), tx + 62, yy);
         doc.text(lt(['mem', 'air', 'vent', 'gr'].includes(r.kind) ? '-' : fn(r.lam, 3)), tx + 76, yy);
         doc.text(lt(r.kind === 'mem' ? '-' : r.counted ? fn(r.R, 3) : 'neįsk.'), tx + 90, yy);
@@ -197,12 +199,12 @@
         doc.setFont('helvetica', 'normal');
         s.rows.forEach((r) => {
           yy += 4.4; ink();
-          doc.text(doc.splitTextToSize(lt(r.name), 58)[0], x0, yy); doc.text(lt(`${fn(r.qty, r.unit === 'm' ? 1 : 0)} ${r.unit}`), x0 + 60, yy);
+          fit(r.name, x0, yy, 58); doc.text(lt(`${fn(r.qty, r.unit === 'm' ? 1 : 0)} ${r.unit}`), x0 + 60, yy);
           const nl = (doc.splitTextToSize(lt(r.note || ''), colW - 78) || []).slice(0, 2); mut();
           nl.forEach((t, j) => doc.text(t, x0 + 76, yy + j * 3.4));
           if (nl.length > 1) yy += 3.4;
         });
-        if (s.calc) { yy += 5; mut(); doc.text(doc.splitTextToSize(lt(s.calc), colW)[0], x0, yy); }
+        if (s.calc) { yy += 5; mut(); doc.splitTextToSize(lt(s.calc), colW).forEach((t, j) => doc.text(t, x0, yy + j * 3.4)); }
       });
     }
     return pages;

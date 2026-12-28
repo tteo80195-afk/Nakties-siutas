@@ -5,12 +5,12 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 835 766 € (**+27,60 %**; šablonų pokytis +20,83 % … +43,13 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 835 735 € (**+27,60 %**; šablonų pokytis +20,83 % … +43,13 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
 | atriumas-170 | 257 501 | 331 339 | +28,67 % | 19,8 % |
-| barn-15 | 248 894 | 303 137 | +21,79 % | 17,5 % |
+| barn-15 | 248 894 | 303 140 | +21,79 % | 17,5 % |
 | barn-90 | 195 642 | 237 862 | +21,58 % | 14,6 % |
 | cabin-40 | 122 224 | 154 690 | +26,56 % | 17,6 % |
 | drugelis-110 | 206 824 | 255 145 | +23,36 % | 16,8 % |
@@ -20,14 +20,14 @@ Visų 29 šablonų sumų suma: 6 924 411 → 8 835 766 € (**+27,60 %**; šablo
 | erdvus-120 | 218 822 | 274 488 | +25,44 % | 20,9 % |
 | jaukus-80 | 158 862 | 203 207 | +27,91 % | 22,1 % |
 | keturslaitis-140 | 241 578 | 310 941 | +28,71 % | 19,7 % |
-| klasika-mansarda | 248 898 | 300 737 | +20,83 % | 23,0 % |
+| klasika-mansarda | 248 898 | 300 731 | +20,83 % | 23,0 % |
 | kompaktiskas-110 | 187 515 | 238 167 | +27,01 % | 21,0 % |
 | kubas-160 | 279 994 | 341 146 | +21,84 % | 20,3 % |
 | l-150 | 245 908 | 314 987 | +28,09 % | 20,2 % |
-| mansarda-130 | 243 807 | 299 997 | +23,05 % | 24,6 % |
+| mansarda-130 | 243 807 | 299 974 | +23,04 % | 24,6 % |
 | miesto-3 | 252 416 | 316 248 | +25,29 % | 23,4 % |
 | mini-barn-60 | 151 209 | 198 409 | +31,22 % | 15,7 % |
-| pusantro-160 | 276 411 | 340 882 | +23,32 % | 25,5 % |
+| pusantro-160 | 276 411 | 340 876 | +23,32 % | 25,5 % |
 | seimos-100 | 180 689 | 233 524 | +29,24 % | 21,1 % |
 | skandinaviskas-120 | 225 792 | 289 092 | +28,03 % | 15,0 % |
 | sodyba-pirtis | 214 193 | 273 037 | +27,47 % | 14,8 % |
@@ -896,3 +896,6 @@ Poveikis: visi 29 šablonai, nuo +30.95 iki +185.72 € (+0,02–0,05 %); keiči
 ### 2026-12-28 PAGRINDINIS (suliejimas: VIDUS d6854c06, 10a kolonos) – `vila-220`
 Priežastis: kolonos nebestovi ant baldų ir durų angose, todėl vienos sijos tarpatramis padalytas papildoma kolona (KOL-02 2 → 3, sija plonesnė).
 Poveikis: tik `vila-220`: found +253,00 €, shell −319,31 €, mep −0,33 €; total 515 684,40 → 515 617,77 € (−0,01 %).
+### 2026-12-28 STATYB (e1228): pastogės ortakiai nebeina per kitos sistemos difuzorių
+Priežastis: `engineering.js atticTree` tiekiamo oro trasą vedė tiesiai per ištraukimo difuzorių, todėl 3D ją apeidavo iš apačios – pusantro-160 12 ruožų buvo žemiau lubų (`tests/mep-3d.js`, taip pat ir bazėje 9e3ba13e). Dabar trasa laikosi ≥ 25 cm nuo kitos sistemos difuzoriaus: 0 ruožų žemiau lubų, 0 kolizijų (29 šablonai).
+Poveikis: tik lines.mep:INZ-72 (ortakių ilgis): barn-15 84,9 → 85,1 m (+2,65 €); mansarda-130 88,8 → 87,1 m (−22,56 €); klasika-mansarda 77,9 → 77,5 m (−5,30 €); pusantro-160 95,7 → 95,2 m (−6,64 €).
