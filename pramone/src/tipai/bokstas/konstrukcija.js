@@ -69,19 +69,19 @@ export function poslinkis(aukstai, jegos, EI) {
   aukstai.forEach((a, i) => { const f1 = f + (m[i] / EI(i)) * a.h; const dd = ((f + f1) / 2) * a.h; d += dd; dmax = Math.max(dmax, dd / a.h); f = f1; });
   return { virsuje: d, aukste: dmax };
 }
-/** Branduolio inercija abiem kryptimis: išorinės sienos t, vidinės 0,25, angų nuostolis 0,75. */
+/** Branduolio inercija abiem kryptimis: išorinės sienos t, vidinės 0,25, durų ir koridorių angų nuostolis 0,6 (prielaida – tikslinama erdviniu modeliu). */
 export function branduolioInercija(br, t) {
   const W = br.w + t, G = br.g + t, sk = br.moduliai.length;
   const Ix = (W * G ** 3 - (W - 2 * t) * (G - 2 * t) ** 3) / 12 + Math.max(2, sk - 2) * 0.25 * (br.eilG ** 3 / 12 + br.eilG * ((br.g - br.eilG) / 2) ** 2) * 0.6;
   const Iy = (G * W ** 3 - (G - 2 * t) * (W - 2 * t) ** 3) / 12 + 2 * 0.25 * (W ** 3 / 12) * 0.6;
-  return { x: Ix * 0.75, y: Iy * 0.75, A: 2 * t * (W + G - 2 * t) + (sk * br.eilG + 2 * br.w) * 0.25 * 0.8 };
+  return { x: Ix * 0.6, y: Iy * 0.6, A: 2 * t * (W + G - 2 * t) + (sk * br.eilG + 2 * br.w) * 0.25 * 0.8 };
 }
 
 /**
  * Bendras skaičiavimas. d = { aukstai:[{nr,z,h,B:{x,y},plotas,paskirtis}], br, kolonos:[{x,y,…}], medziaga, sistema, vb, vietove, svoris:N kN }
  */
 export function stabilumas(d) {
-  const H = d.aukstai.at(-1).z + d.aukstai.at(-1).h, E = 26e6;    // suirusio skerspjūvio C50–C60 efektyvus modulis, kN/m²
+  const H = d.aukstai.at(-1).z + d.aukstai.at(-1).h, E = 18.5e6;    // supleišėjusio C50 branduolio modulis 0,5·Ecm, kN/m² (Ecm – LST EN 1992-1-1 3.1 lentelė; 0,5 – projektavimo praktika)
   const Ax = vejas(d.aukstai.map((a) => ({ ...a, B: a.Bx })), d), Ay = vejas(d.aukstai.map((a) => ({ ...a, B: a.By })), d);
   // Ax: vėjas išilgai y (plotis x) – lenkia apie x ašį; Ay: vėjas išilgai x
   const fas = (kr) => d.krastoKolonos.reduce((s, k) => s + k.A * k[kr] ** 2, 0) * (d.medziaga === 'plienas' ? 210e6 : 26e6) * FASADO_DALIS[d.sistema];
@@ -91,9 +91,11 @@ export function stabilumas(d) {
     const maz = (i) => 1 - 0.75 * (i / n);
     const EIx = (i) => E * (I.x + (Iv.x - I.x) * (i / n)) + fas('y') * maz(i), EIy = (i) => E * (I.y + (Iv.y - I.y) * (i / n)) + fas('x') * maz(i);
     const px = poslinkis(d.aukstai, Ax.jegos, EIx), py = poslinkis(d.aukstai, Ay.jegos, EIy);
+    // šlytis branduolio sienelėse ir antros eilės poveikis (svoris ant išlinkusio bokšto; Ncr ≈ 7,84·EI/H² tolygiai apkrautai gembei)
+    for (const [q, A, b, EI] of [[px, Ax, d.br.g, EIx], [py, Ay, d.br.w, EIy]]) { let Q = 0, sl = 0; for (let i = n - 1; i >= 0; i--) { Q += A.jegos[i]; sl += ((Q - A.jegos[i] / 2) * d.aukstai[i].h) / ((E / 2.4) * 2 * b * t * 0.7); } const k = 1 / (1 - Math.min(0.75, (d.svoris * H * H) / (7.84 * EI(n * 0.3)))); q.virsuje = (q.virsuje + sl * (1 - 0.5 * (FASADO_DALIS[d.sistema] || 0))) * k; q.aukste *= k; q.k2 = r3(k); }
     const Nbr = d.svoris * 0.45, sig = (Nbr * 1.35) / I.A / 1000;   // MPa
     const daliaB = (E * I.x) / (E * I.x + fas('y')), e = (Ax.M * daliaB) / Nbr, ribaE = I.x / (I.A * ((d.br.g + t) / 2));
-    rez = { t: r3(t), tVirs: r3(Math.max(0.3, Math.ceil(t * 10) / 20)), posl: { y: px.virsuje, x: py.virsuje }, posA: Math.max(px.aukste, py.aukste), sig, e, ribaE, I };
+    rez = { t: r3(t), tVirs: r3(Math.max(0.3, Math.ceil(t * 10) / 20)), posl: { y: px.virsuje, x: py.virsuje }, posA: Math.max(px.aukste, py.aukste), k2: Math.max(px.k2, py.k2), sig, e, ribaE, I };
     if (Math.max(px.virsuje, py.virsuje) <= H / 500 && rez.posA <= 1 / 400 && sig <= 0.45 * (50 / 1.5) + 4) break;
   }
   const dmax = Math.max(rez.posl.x, rez.posl.y), f1 = 46 / H;      // EN 1991-1-4 F priedo apytikslė formulė

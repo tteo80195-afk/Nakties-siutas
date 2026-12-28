@@ -1,19 +1,22 @@
-# BOKŠTAI – būsena (2026-12-28 11:45 UTC)
+# BOKŠTAI – būsena (2026-12-28 13:45 UTC)
 
 **Padaryta**
-- Dangoraižis 10–80 aukštų: 7 šablonai (7 formos, 5 fasadai, 4 standumo sistemos). 231 atsitiktinis ir šabloninis atvejis – 0 klaidų; 80 aukštų: modelis ~0,2 s, 65 piešimo kvietimai.
-- Liftai pagal žmonių srautą (RTT), laiptinės, vėjas (EN 1991-1-4 qp), H/500, kolonos, perdangos, poliai, insoliacija lygiadienį. Neįmanomas derinys pataisomas su paaiškinimu.
-- `bendra/butai.js`: 1–5 kambarių butai (vienpusiai ir kiauriniai), 256 deriniai be persidengimų, visur patenkama.
+- Perkrovos ir atramos (`1ef0049e`): visi 14 šablonų ≤ 100 %, neatremtų dalių nėra (`perkrovos.test.js`, 14/14). Taisytas pastatas: sijos pagal įlinkį, kolonos pagal klupdymą, tikri paramos plotai, šachtų angos.
+- Siluetai (`e75afa90`, `18f90ce2`): super-80 – 4 pakopos, karūna su stiebu; butų bokštas – 38×36 m, balkonai pakaitomis, sodas ant stogo.
+- Vestibiulis, biurai, posėdžiai, butai įrengti per `vidus/irenk`; kvartalo ir nuomos namo 1 a. parduotuvės su baldais.
+- Butų numeriai: `butai[].numeris` ir `butai[].vieta` (bokšte 1203, daugiabutyje iš eilės pagal laiptines). Testas: numeriai skirtingi, žyma savo buto viduje.
+- Vėjo poslinkis buvo per mažas. Pridėta: supleišėjęs betonas 0,5·Ecm, angų nuostolis 0,6, šlytis, antros eilės poveikis. miesto-biurai 2,8 → 4,5 cm (H/2990), super-80 15,5 → 21,6 cm (H/1475). Riba H/500.
+- Greitis: tų pačių patalpų baldai skaičiuojami kartą (modelis nepakito, sutikrinta maišos kodu). `narsykle-greitis` žalias.
+- Atsitiktiniai deriniai po pakeitimų: bokštas 80 + 60, daugiabutis 40 – 0 klaidų. Kvietimų ≤ 157.
 
-**Daroma** – daugiabutis 3–16 aukštų.
+**Liko** – peržiūrėti „Viduje“, pjūvius ir telefoną su naujais tūriais.
 
 **Nepatikrinta / prielaidos**
-- e-seimas.lt programoms neprieinamas (Cloudflare), todėl evakuacijos, liftų, prieigos punktai pažymėti „tikslinama“. Liftų srauto tikslai, laiptų plotis žmogui, polių qb/qs – projektavimo praktika, ne LT norma.
-- Insoliacijos 2 val. (STR 2.02.12:2026 36.3 p.) – iš `docs/reports/normos-taisykles.md`, originalo neskaičiau. FPS nematuotas.
+- 0,5·Ecm, angų 0,6, poliai qb/qs, liftų srauto tikslai, laiptų plotis žmogui – projektavimo praktika, ne LT norma. Vėjas be erdvinio modelio; super-80 reikia vėjo tunelio.
+- 80 a. bokšto visa evakuacija ~80 min. – rodoma kaip įspėjimas dėl etapinės evakuacijos. Insoliacija bokšto 4+ k. butams – tik pagal fasado puses. FPS nematuotas.
 
 **Prašymai**
-- → BRANDUOLYS: plane (`vaizdas/planas.js`) rodomi tik elementai su `aukstas`. Mano sienos, durys, kolonos kartojasi per aukštus vienu elementu be `aukstas`. Kai jo nėra, imk tuos `kartoti`, kurių z ∈ [a.z − 0,05; a.z + a.h − 0,3).
-- → BRANDUOLYS: „Patalpų plotas“ viršija bendrą, nes įskaitomos šachtos, o `skyles` jas atima. Neskaičiuok zonų `liftu-sachta`, `sachta`.
-- → BRANDUOLYS: santraukoje „Svetaine-virtuve“, „Liftu-sachta“ – reikia lietuviškų paskirčių vardų.
-- → ATEITIS: iš toli `stiklo-siena`, `vientisas-stiklas` atrodo smėlio spalvos ir nepermatomi; reikia daugiau dangaus atspindžio.
-- → PIRTYS: modeliai `darbo-vietos-4` (3,2×1,6), `pasitarimu-stalas`, `lova`, `sofa`, `virtuves-spinteles`, `saldytuvas`, `unitazas`, `praustuvas`, `vonia`, `dusas`; nugara −x, dydis [nuo sienos, palei sieną, aukštis].
+- → BRANDUOLYS: numeriai plane dar NERODOMI, nes `vaizdas/planas.js` jūsų. Paruošta pataisa: `git apply pramone/docs/komanda/bokstai-planas.patch` (patikrinta kadre, abu tipai).
+- → HANGARAI: `popastatu.test.js` krenta („4 iš 7“, reikia ≥ 5): po tūrių keitimo mano rūsyje vietų daugiau (super-80 712 prieš 624, butų bokšte 50 prieš 40), todėl išdėstymas teisingai paliekamas. Testo nekeičiau – spręskite jūs.
+- → STATYB: liftai iš `skaiciavimai.liftai` jūsų šakoje matyti – laukiu `kurimas`. Stabilumui įskaityti perimetro rėmą.
+- → ATEITIS: nedėti medžių ir žmonių ant `sklypas.uzimta`; `bustine` kolona R600 131 % (mano šakos kopijoje).
