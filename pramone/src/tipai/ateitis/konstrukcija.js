@@ -12,7 +12,11 @@ export function didziausiasNuotolis(kont, skyles, kolonos, branduoliai) {
   return m + st * 0.35;
 }
 /** Įtemptosios monolitinės perdangos storis: L/d ≤ 40, L = √2 · didžiausias atstumas iki atramos (kaip konstrukcijų patikroje). */
-export function perdangosStoris(nuotolis) { return +Math.min(0.5, Math.max(0.22, ap(nuotolis * Math.SQRT2 / 40 + 0.035, 0.02))).toFixed(2); }
+export function perdangosStoris(nuotolis, riba = 40) { return +Math.min(0.5, Math.max(0.22, ap(nuotolis * Math.SQRT2 / riba + 0.035, 0.02))).toFixed(2); }
+/** Perdavimo santvara virš tarpo L: spyrio jėga N = V/sin θ, V – pusė visų aukštų apkrovos virš tarpo, tenkanti vienai santvarai; dėžinis profilis su 10 % storio sienele. */
+export function perdavimoSantvara(L, gylis, h, zingsnis, aukstai) {
+  const V = L / 2 * gylis * 9.5 * 1.4 * aukstai, N = V * Math.hypot(h, zingsnis) / h, A = N / (355e3 / 1.05 * 0.62), b = Math.max(0.3, ap(Math.sqrt(A / 0.36), 0.05)), t = Math.ceil(b * 100); return { M: Math.round(V * L / 4), N: Math.round(N), b, profilis: `SHS${Math.round(b * 1000)}x${t}` };
+}
 export function kolona(plotas, aukstai, st, betonas = aukstai > 25 ? 'C60' : aukstai > 10 ? 'C50' : 'C40') {
   const g = 25 * st + PRIELAIDOS.nuolatine + 0.8, q = PRIELAIDOS.naudojimo, fcd = { C40: 26.7, C50: 33.3, C60: 40 }[betonas], N = plotas * (aukstai + 0.6) * (1.35 * g + 1.3 * 0.72 * q) * 1.08; // kN, su kolonos svoriu; 0,6 – stogo danga ir sniegas
   let D = 0.4, R = 0; for (; D < 2.2; D += 0.05) { const e = Math.max(D / 30, 0.02), Fi = Math.max(0.05, Math.min(1.14 * (1 - 2 * e / D) - 0.08 / D, 1 - 2 * e / D)); R = Fi * Math.PI * D * D / 4 * (fcd + 0.02 * 435) * 1000; if (R >= N * 1.03) break; }

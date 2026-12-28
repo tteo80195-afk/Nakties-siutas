@@ -2,7 +2,7 @@
 import { planas, perk, juosta, supaprastink, plotas, atkarpa, vidinisR, maziausiasR } from './formos.js';
 import { kilpa, ribos, branduolys, branduolioDydis, branduolioZonos, telpantisBranduolys, liftuKiekis, santvarineOda, kolonosLinija, sektoriai, pagalH } from './kunai.js';
 import { baldai, lubuSviesa, vidurys } from './vidus.js';
-import { perdangosStoris, didziausiasNuotolis, kolona, branduolioSiena, santvara, strypas } from './konstrukcija.js';
+import { perdangosStoris, didziausiasNuotolis, kolona, branduolioSiena, santvara, perdavimoSantvara, strypas } from './konstrukcija.js';
 
 const ap = (v) => Math.round(v * 1000) / 1000, TAU = Math.PI * 2, kon = 'konstrukcija';
 export const lygiai = (n, h, h1) => { const Z = [0, h1]; for (let i = 1; i < n; i++) Z.push(ap(h1 + i * h)); return Z; };
@@ -110,7 +110,7 @@ export function juostinis(K, p, rusis) {
   const out = (i, k, D = 0) => J.taskas(i, w - maz(k) - D + bg(i, Math.min(k, n - 1), 1)), inn = (i, k, D = 0) => J.taskas(i, -(w - maz(k) - D + bg(i, Math.min(k, n - 1), -1)));
   const eile = (f, k, D) => Array.from({ length: J.m }, (_, i) => f(i, k, D)), gal = 6, galas = (i, k, D, atg) => Array.from({ length: gal - 1 }, (_, q) => { const u = (q + 1) / gal, a = out(i, k, D), b = inn(i, k, D), v = atg ? 1 - u : u; return [ap(a[0] + (b[0] - a[0]) * v), ap(a[1] + (b[1] - a[1]) * v)]; });
   const konA = (k, D = 0) => (J.uzdara ? eile(out, k, D) : [...eile(out, k, D), ...galas(J.n, k, D, false), ...eile(inn, k, D).reverse(), ...galas(0, k, D, true)]), konV = (k, D = 0) => eile(inn, k, D);
-  const plk = new Map(), zgS = J.L / J.n, zkS = Math.max(3, Math.round(7.2 / zgS)), st = perdangosStoris(Math.hypot(w - 1.1 + 0.4 * p.bangavimas, zkS * zgS / 2));
+  const plk = new Map(), zgS = J.L / J.n, zkS = Math.max(3, Math.round(7.2 / zgS)), st = perdangosStoris(Math.hypot(w - 1.1 + 0.4 * p.bangavimas, zkS * zgS / 2), 36);
   H.forEach((h, k) => K.aukstai.push({ id: aukId[k], nr: k + 1, z: Z[k], h, paskirtis: paskirtys(p.paskirtis, n)(k).aukstui, pav: `${k + 1} aukštas`, kontura: konA(k), skyles: J.uzdara ? [konV(k)] : [], pasukta: 0 }));
   for (let k = 1; k <= n; k++) { const kk = Math.min(k, n - 1), kont = konA(kk, -0.02), sk = J.uzdara ? [konV(kk, -0.02)] : undefined, r = JSON.stringify(kont); if (!plk.has(r)) plk.set(r, { kont, sk, z: [], a: aukId[kk] }); plk.get(r).z.push(ap(Z[k] - st)); }
   for (const q of plk.values()) K.el('perdanga', kon, 'gelzbetonis-C35-balta', { kontura: q.kont, ...(q.sk ? { skyles: q.sk } : {}), pos: [q.kont[0][0], q.kont[0][1], q.z[0]], storis: st, meta: { rusis: 'įtempta' }, aukstas: q.a, kartoti: q.z.map((z) => [0, 0, ap(z - q.z[0])]) });
@@ -221,7 +221,7 @@ function blokas(K, p, { a, b, x = 0, y = 0, k0, k1, Z, brs, apacia, pask, pav = 
   for (let i = 0; i < N; i += kz) { const q = f(i, 0.75), rem = !k0 || !apacia || apacia.some((A) => Math.abs(q[0] - A.x) <= A.a - 0.3 && Math.abs(q[1] - A.y) <= A.b - 0.3); if (k0 && !rem) { kab.push(i); const d = Math.min(...apacia.map((A) => Math.hypot(Math.max(0, Math.abs(q[0] - A.x) - A.a), Math.max(0, Math.abs(q[1] - A.y) - A.b)))); konsole = Math.max(konsole, d); }
     K.el('kolona', kon, rem ? `gelzbetonis-${kd.betonas}-balta` : 'plienas-baltas', { kelias: [[...q, zz[0]], [...q, zz[n]]], profilis: rem ? `R${Math.round(kd.D * 1000)}` : plk, meta: { N: kd.N, isnaudojimas: kd.isnaudojimas } }); }
   let sv = null; if (k0) { // aukšto aukščio santvara per visą bloko perimetrą – perduoda konsolę į atremtas kolonas ir branduolį
-    const L = Math.max(3, konsole), h = H[0]; sv = santvara(L, h * Math.min(2, n), 5 * 9.5 * 1.4 * n * (nViso.laisvas ? 9.5 : 1)); sv.L = ap(konsole);
+    const L = Math.max(3, konsole), h = H[0]; sv = nViso.tarpas ? perdavimoSantvara(2 * nViso.tarpas, b, h, zg * kz, n) : santvara(L, h * Math.min(2, n), 5 * 9.5 * 1.4 * n); sv.L = ap(konsole);
     for (let i = 0; i < N; i += kz) { const u = f(i, 0.75), v = f(i + kz, 0.75), e = (i / kz) % 2; if (Math.hypot(u[0] - v[0], u[1] - v[1]) < 1.5) continue; const xv = (u[0] + v[0]) / 2, dalis = nViso.tarpas ? { santvara: Math.abs(xv) < nViso.tarpas ? 'tarpas' : xv < 0 ? 'kaire' : 'desine' } : {}; /* tarpą dengianti dalis ir dalys virš bokštų – atskiros santvaros */ K.el('santvara', kon, 'plienas-baltas', { kelias: [[...(e ? u : v), ap(zz[1] - st)], [...(e ? v : u), zz[0]]], profilis: sv.profilis, meta: { konsoles: true, N: sv.N, ...dalis } }); for (const z of [zz[0] + 0.15, zz[1] - st - 0.15]) K.el('santvara', kon, 'plienas-baltas', { kelias: [[...u, ap(z)], [...v, ap(z)]], profilis: sv.profilis, meta: { konsoles: true, ...dalis } }); }
     // apačios apdaila ir šviesos linija konsolės pakraštyje
     K.el('perdanga', 'vidus', 'kompozitas-baltas', { kontura: supaprastink(pl.P.map((_, i) => f(i, 0.05))), pos: [kont[0][0], kont[0][1], ap(zz[0] - st - 0.12)], storis: 0.1, aukstas: aukId[0] });
@@ -240,7 +240,7 @@ export function konsoles(K, p) {
   for (let i = 0; i < kB; i++) { const m = i ? 1 : 0.86, x = ap(Math.max(-ribX * 0.98, Math.min(ribX * 0.98, posl[i][0] * p.konsole / 1.34)) * (i ? 1 : 0.4)), y = ap(Math.max(-ribY * 0.98, Math.min(ribY * 0.98, posl[i][1] * p.konsole / 1.34)) * (i ? 1 : 0.4)); Q.push({ a: ap(Math.max(6.2 + bd.ca + 1.7 + Math.abs(x), a * m)), b: ap(Math.max(6.2 + bd.cb + 1.7 + Math.abs(y), b * m)), x, y }); }
   // vidinės kolonos: tos pačios vietos visuose blokuose, todėl apkrova eina tiesiai į pamatą
   const vidK = []; for (let i = -6; i <= 6; i++) for (let j = -4; j <= 4; j++) { const x = i ? ap(Math.sign(i) * (bd.ca + (Math.abs(i) - 0.35) * 7.6)) : 0, y = j ? ap(Math.sign(j) * (bd.cb + (Math.abs(j) - 0.35) * 7.6)) : 0; if (Math.abs(x) < bd.ca + 1 && Math.abs(y) < bd.cb + 1) continue; if (Q.every((q) => Math.abs(x - q.x) < q.a - 2.6 && Math.abs(y - q.y) < q.b - 2.6)) vidK.push([x, y]); }
-  const brK = [br.kontura], stB = Math.max(...Q.map((q) => { const pl = planas('keturkampis', q.a, q.b, 64, 3.2), f = (i, D) => { const e = pl.ofs(i, D); return [e[0] + q.x, e[1] + q.y]; }, kz = Math.max(1, Math.round(7.2 / (pl.perimetras / 64))); return perdangosStoris(didziausiasNuotolis(pl.P.map((_, i) => f(i, 0)), [], [...vidK, ...Array.from({ length: Math.floor(64 / kz) }, (_, i) => f(i * kz, 0.75))], brK)); })), kdV = kolona(58, n, stB);
+  const brK = [br.kontura], stB = Math.max(...Q.map((q) => { const pl = planas('keturkampis', q.a, q.b, 64, 3.2), f = (i, D) => { const e = pl.ofs(i, D); return [e[0] + q.x, e[1] + q.y]; }, kz = Math.max(1, Math.round(7.2 / (pl.perimetras / 64))); return perdangosStoris(didziausiasNuotolis(pl.P.map((_, i) => f(i, 0)), [], [...vidK, ...Array.from({ length: Math.floor(64 / kz) }, (_, i) => f(i * kz, 0.75))], brK), 37); })), kdV = kolona(58, n, stB);
   Q.forEach((q, i) => { B.push({ ...blokas(K, p, { ...q, k0: rib[i], k1: rib[i + 1], Z, brs: [br], apacia: ap0 ? [ap0] : null, pask, nViso: { n, st: stB, kf: 2.7 } }), q, k0: rib[i], k1: rib[i + 1] }); ap0 = q; });
   for (let k = 0; k < n; k++) for (const [pa, v, q, o] of branduolioZonos(bd)) K.zona(`a${k + 1}`, pa, v, q, o);
   for (const [x, y] of vidK) K.el('kolona', kon, `gelzbetonis-${kdV.betonas}-balta`, { kelias: [[x, y, 0], [x, y, Z[n]]], profilis: `R${Math.round(kdV.D * 1000)}`, meta: { N: kdV.N, isnaudojimas: kdV.isnaudojimas } });
@@ -254,12 +254,12 @@ export function konsoles(K, p) {
 export function vartai(K, p) {
   const n = p.aukstai, top = Math.max(2, Math.min(5, Math.round(n / 4))), Z = lygiai(n, p.aukstis, p.aukstis1), H = Z.slice(1).map((z, i) => ap(z - Z[i])), b = p.plotis / 2, lf0 = Math.ceil(liftuKiekis(p.ilgis * p.plotis * n * 0.78, n, p.aukstis) / 2), gil = b > 15.9, maksL = (gil ? 3 : 2) * Math.max(1, Math.floor((2 * (p.ilgis * 0.36 - 7.9) - 6.4) / 2.3)), bd = branduolioDydis(Math.min(lf0, maksL), gil), lf = bd.liftai, aT = ap(Math.max(6.2 + bd.ca + 1.7, Math.min(p.ilgis * 0.21, bd.ca + 13))), X = ap(p.ilgis / 2 - aT), t = branduolioSiena(n), pask = paskirtys(p.paskirtis, n);
   const nT = n - top, brs = [-1, 1].map((s, i) => branduolys(K, { x: s * X, y: 0, ...bd }, { Z, H, aukId: H.map((_, k) => (k < nT ? `${'AB'[i]}${k + 1}` : `a${k + 1}`)), zonos: false, nuo: 1, iki: n, t, medz: 'gelzbetonis-C50-balta' })), nV = { n, laisvas: true, tarpas: ap(X - aT) + 0.5, st: 0.36, kf: 1.15 };
-  const B = [-1, 1].map((s, i) => blokas(K, p, { a: aT, b, x: s * X, y: 0, k0: 0, k1: nT, Z, brs: [brs[i]], apacia: null, pask, pav: 'AB'[i], nViso: { n, st: 0.36, kf: 1.1 } }));
+  const B = [-1, 1].map((s, i) => blokas(K, p, { a: aT, b, x: s * X, y: 0, k0: 0, k1: nT, Z, brs: [brs[i]], apacia: null, pask, pav: 'AB'[i], nViso: { n, st: 0.36, kf: 1.4 } }));
   const V = blokas(K, p, { a: p.ilgis / 2, b, k0: nT, k1: n, Z, brs, apacia: [-1, 1].map((s) => ({ a: aT, b, x: s * X, y: 0 })), pask, pav: '', nViso: nV });
   for (let k = 0; k < n; k++) brs.forEach((br, i) => { for (const [pa, v, q, o] of branduolioZonos(bd, br.centras[0], 0)) K.zona(k < nT ? `${'AB'[i]}${k + 1}` : `a${k + 1}`, pa, v, q, o); });
   stogas(K, p, V.pl.P.map((_, i) => V.f(i, 0.5)), Z[n], { R: b * 0.6 }); parapetas(K, { P: V.pl.P, ofs: V.f }, Z[n]); registroFasadas(K, p, 1, n); for (const s of [-1, 1]) { iejimas(K, [s * X, b + 0.15], p); priimamasis(K, s * X, b - 4.5, 0, 0); }
   for (let i = 0; i < 12; i++) { const q = B[i % 2].f(i * 5, 2 + (i * 0.618 % 1) * 3); zmogus(K, q[0], q[1], 0, i * 60, i); }
-  const L = ap(2 * (X - aT)), sv = santvara(L / 2, Z[n] - Z[nT], b * 9.5 * 1.4 * top); return { n, lf: lf * 2, H: Z[n], plotis: 2 * b, brd: bd, t, R: b, kd: B[0].kd, st: B[0].st, tarpatramis: L, sv, branduoliu: 2, virsus: top };
+  const L = ap(2 * (X - aT)), sv = V.sv || santvara(L / 2, Z[n] - Z[nT], b * 9.5 * 1.4 * top); return { n, lf: lf * 2, H: Z[n], plotis: 2 * b, brd: bd, t, R: b, kd: B[0].kd, st: B[0].st, tarpatramis: L, sv, branduoliu: 2, virsus: top };
 }
 
 // ───────────────────────── stiklo kupolas su terasomis
