@@ -9,7 +9,7 @@
 - Aruodo 19: kraigas „skersai“ nebestato 74° šlaitų (47°), `isore-kraigas-adatos` 1/2 → 2/2 `be7113df`. 19 % nepamatuotas po pataisos.
 - Aruodo bazė (prieš mano 3D pakeitimus, `851c9394`): A 94,6 % (44 namai).
 ## Daroma
-- Silpni namai: matuoklio spustelėjimas (žr. prašymą) – tikrinu 15/16/17/38/39 su pataisyta kopija.
+- Silpni namai: su `_ndc` pataisyta matuoklio kopija – 15 92,0 → 100 %, 16 89,9 → 97,6, 38 94,9 → 97,2, 39 92,0 → 95,9; 17 92,4 → 86,6 (matuoklis pusę spėja iš x/y, nors spec `wall: south` – programa teisi). Tikrinu 19, 44.
 ## Liko
 - Silpni namai 33, 19, 39, 44, 16, 38; 37 kubeliai. 4 paslėpti: `inf-1a-1r-2m-01` (kambariai 5–6 m²), `inf-3a-0r-4m-01/02` (siena be atramos ~11,5 m), `inf-ma-0r-1m-02` (sraigtiniai laiptai kerta sieną).
 ## Nepatikrinta
@@ -17,6 +17,7 @@
 ## Prašymai
 - → STATYBININKAS: `drawings.js` fasadų lapai – tas pats atidengtas rūsys kaip `pdf-client.js N.PdfClient.elevSVG` (dabar pilkas pamatas jį uždengia).
 - → PAGRINDINIS: `b-build.js`/`b2-struct.js` sutampančios plokštumos plokštė×cokolis (10/30), ×juosta (8), juosta×laiptai (8), sija×siena (5).
-- → KOKYBĖ: `kokybe-aruodo-kopija.js` `pickMainRoof` taškus skaičiuoja be `v._ndc` poslinkio (atvertas 2D langelis) – spustelėjimai krenta į žemę, todėl portikai / carport / pergola eina atsarginiu keliu be pločio. Pataisa: `rc.setFromCamera(v._ndc(x, y, R), v.cam)`.
+- → KOKYBĖ: `kokybe-aruodo-kopija.js` `pickMainRoof` taškus skaičiuoja be `v._ndc` poslinkio (atvertas 2D langelis) – spustelėjimai krenta į žemę, todėl portikai / carport / pergola eina atsarginiu keliu be pločio. Pataisa: `rc.setFromCamera(v._ndc(x, y, R), v.cam)`; carport pusę imti iš `features[].wall`.
+- → PAGRINDINIS: 37 „kubeliai po konsole“ = 2 a. perdangos (`slab:1`) baltas kampas pro tarpą fasado apdailoje ties (−100; 950), aukštis 288–305 cm (`b-build.js`).
 - → P: 34 namas 97,4 → 80,5 % (lubos < 200 cm ir siauri laiptai nebeįvedami) – ne mano sritis.
 - → KOKYBĖ: lietvamzdžių testas atkurtas kaip `tests/isore-lietvamzdziai.js`; `kokybe-kritika-k1` pirmas atidarytas šablonas rodo tik 1 aukštą – jo pažeidimų (S) nemato.
