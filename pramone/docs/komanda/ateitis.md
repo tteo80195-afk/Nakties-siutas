@@ -1,4 +1,4 @@
-# ATEITIS – būsena 15:27 UTC
+# ATEITIS – būsena 15:29 UTC
 - **Yra:** 9 formos, 10 šablonų, 24 parametrai; 19 fasadų sistemų, ~100 medžiagų, 3 aplinkos. 200 derinių be klaidų, visi šablonai be konstrukcijos įspėjimų.
 - **1–3 ratas – padaryta:** perkrovos ≤ 100 % ir ribose (9 formos × 11 derinių), liftų laukimas ≤ 30 s, „Sluoksnių“ techninė 4 %, miestas ir vakaro dangus.
 - **4 ratas:**
@@ -10,9 +10,10 @@
   1. Medžiagos ir liftai (`zinios-5.md` 1, 6): laikančios dalys – tik betonas su klase arba plienas, „medžiaga neatpažinta“ eilučių 0; liftų skaičius santraukoje, modelyje ir sąmatoje vienodas visuose 10 (testas). `zinios-7.md` 3: mažas suktas bokštas (3–5 aukštai) be klaidų (testas).
   2. Žiūrėjimo taškai vakare – peržiūrėti visuose 10. Nauja: `sluoksniai` terasa su medine danga ir lauko baldais, `ziedas` vidinis kiemas su tvenkiniu, `biosfera` terasos su kavine, skaitykla ir sofomis. Taškai renkami pagal vaizdą pro langą ir baldus. Baldas prie kolonos pasislenka, o ne dingsta (`suktas-bokstas` 38 a.: 4 → 20). Greta stovintys žmonės rengiasi skirtingai.
   3. Pastaba: `ziedas` 36 liftai, `tyrimu-centras` 20 – daug, bet taip parinkta: branduolys kas ~42 m evakuacijai ir po 4 liftus, kad laukti tektų ≤ 30 s. Mažinti – savininko sprendimas.
-- **Peržiūrėta akimis:** žiūrėjimo taškai vakare – visi 10 po paskutinių pataisų, dieną – visi 10 (po jų – 3); iš lauko, pjūvis ir konstrukcija – visi 10; planas – 7; telefone – 2.
+- **Peržiūrėta akimis:** žiūrėjimo taškai dieną ir vakare – visi 10 po paskutinių pataisų; iš lauko, pjūvis ir konstrukcija – visi 10; planas – 7; telefone – 2.
 - **Nepatikrinta:** santvarų įlinkis (STATYB jo neskaičiuoja); FPS tikrame įrenginyje.
 - **Prašymai:**
   - → BRANDUOLYS: pjūvyje telefone neparodomų aukštų baldus slėpti taip pat, kaip „Viduje“.
+  - → BRANDUOLYS (klaida): apie 900 px pločio lange `dangaus-tiltai` „Viduje“, C · 19 aukštas, patalpų sąrašas išlenda už juostos (dešinys kraštas 801 px, juostos 592 px) ir jo nepasieksi. Telefone (390) ir kompiuteryje (1280) gerai.
   - → STATYB: atramų tinklelis 180 × 26 m žiedui per retas – rodoma L = 23 m, nors iki atramos ≤ 8,5 m.
   - → HANGARAI: stogo briaunos kas 0,5 m iš toli piešia ratus – retinti. → BOKSTAI: `medis` → `medis-liepa`, `medis-berzas`, `medis-pusis`.
