@@ -8,7 +8,7 @@ export function angosSiena(k, f, stiklas) {
   const deze = (x0, x1, y0, y1, z0, z1, medz) => { if (x1 - x0 > 0.004 && y1 - y0 > 0.004) o.push({ dydis: [x1 - x0, y1 - y0, z1 - z0], pos: [(x0 + x1) / 2, y0, (z0 + z1) / 2], medz }); };
   const siena = (x0, x1, y0, y1) => deze(x0, x1, y0, y1, 0, t, f.medz), c0 = p.cokolis ? 0.35 : 0;
   // sluoksniais: stulpai tarp angų, palangės, sąramos
-  let x = 0; for (const a of A) { siena(x, a.x, c0, h); if (a.sill > c0) siena(a.x, a.x + a.w, c0, a.sill); siena(a.x, a.x + a.w, a.sill + a.h, h); x = a.x + a.w; } siena(x, L, c0, h);
+  let x = -t; for (const a of A) { siena(x, a.x, c0, h); if (a.sill > c0) siena(a.x, a.x + a.w, c0, a.sill); siena(a.x, a.x + a.w, a.sill + a.h, h); x = a.x + a.w; } siena(x, L, c0, h);
   if (c0) { let q = -t - 0.03; for (const a of A.filter((y) => y.sill < c0)) { deze(q, a.x, 0, c0, 0, t + 0.03, 'granitas-tamsus'); q = a.x + a.w; } deze(q, L, 0, c0, 0, t + 0.03, 'granitas-tamsus'); }
   // akcentinės plokštės šalia balkono durų – tik kur netrukdo kitos angos
   A.forEach((a, i) => {

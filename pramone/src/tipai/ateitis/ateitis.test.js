@@ -1,0 +1,45 @@
+// Futuristinio tipo savybės, kurių bendra patikra nemato: skirtingumas, konstrukcijos, vidus, grindys, pamatai.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import T, { pritaikyk } from './index.js';
+import { ribos, liftuKiekis } from './kunai.js';
+import { planas, plotas } from './formos.js';
+import { perdangosStoris } from './konstrukcija.js';
+import { MEDZIAGOS } from '../../medziagos/duomenys.js';
+import { apimtys } from '../../statybininkas/apimtys.js';
+import { konstrukcija } from '../../statybininkas/konstrukcija.js';
+
+const M = T.sablonai.map((s) => [s.id, T.sukurk(s.param)]), viduj = ([x, y], k) => { let r = false; for (let i = 0, j = k.length - 1; i < k.length; j = i++) if (k[i][1] > y !== k[j][1] > y && x < (k[j][0] - k[i][0]) * (y - k[i][1]) / (k[j][1] - k[i][1]) + k[i][0]) r = !r; return r; };
+
+test('šablonai: bent 8 ir iš tikrųjų skirtingi – forma, oda arba aukštis', () => {
+  assert.ok(M.length >= 8); const r = M.map(([, m]) => [m.param.forma, m.param.planas, m.param.oda, m.param.santvara, Math.round(m.aukstai.length / 6), Math.round(m.param.ilgis / 20)].join()); assert.equal(new Set(r).size, M.length);
+  assert.ok(new Set(M.map(([, m]) => m.param.forma)).size >= 7, 'bent 7 skirtingos tūrio formos');
+});
+test('šablonų laikančios dalys neviršija leistino išnaudojimo daugiau, nei nurodyta būsenoje', () => {
+  // ribos – žinomi likučiai (docs/komanda/ateitis.md); naujas viršijimas testą sugriauna
+  const RIBA = { sluoksniai: 1.55, vartai: 1.4, 'dangaus-tiltai': 1.15, 'suktas-bokstas': 1.1 };
+  for (const [id, m] of M) for (const e of konstrukcija(m, apimtys(m)).elementai) assert.ok(!(e.isnaudojimas > (RIBA[id] || 1.02)), `${id}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`);
+});
+test('visos elementų medžiagos yra registre', () => { for (const [id, m] of M) for (const e of m.elementai) assert.ok(!e.medz || MEDZIAGOS[e.medz], `${id}: ${e.medz}`); });
+test('kiekvienas antžeminis aukštas turi grindų dangą, baldų ir branduolį', () => {
+  for (const [id, m] of M) { if (id === 'biosfera') continue; const gr = m.elementai.filter((e) => e.meta?.grindys), z = new Set(gr.flatMap((e) => (e.kartoti || [[0, 0, 0]]).map((k) => Math.round((e.pos[2] + k[2]) * 100)))); for (const a of m.aukstai) if (a.nr > 1) assert.ok(z.has(Math.round(a.z * 100)), `${id}: ${a.id} be grindų`);
+    const b = m.elementai.filter((e) => e.rusis === 'baldas').reduce((s, e) => s + (e.kartoti?.length || 1), 0); assert.ok(b > m.aukstai.length * 3, `${id}: baldų ${b}`); }
+});
+test('baldai yra savo aukšto kontūre ir ne kolonose', () => {
+  for (const [id, m] of M) { const A = new Map(m.aukstai.map((a) => [a.id, a])); for (const e of m.elementai) if (e.rusis === 'baldas' && A.has(e.aukstas)) for (const k of e.kartoti || [[0, 0, 0]]) assert.ok(viduj([e.pos[0] + k[0], e.pos[1] + k[1]], A.get(e.aukstas).kontura), `${id}: ${e.id} lauke`); }
+});
+test('perdangos nekyšo pro suktą fasadą', () => {
+  const m = M.find(([i]) => i === 'suktas-bokstas')[1], A = m.aukstai; for (const e of m.elementai) if (e.rusis === 'perdanga' && e.sluoksnis === 'konstrukcija' && e.kontura?.length > 20 && !e.meta?.grindys) { const v = e.pos[2] + e.storis, a = A.find((q) => Math.abs(q.z - v) < 0.02); if (a) for (const p of e.kontura) assert.ok(viduj(p, a.kontura), `${e.id} ${a.id}`); }
+});
+test('pamatai: plokštė ir poliai po kiekvienu pastatu, išskyrus kupolo žiedą', () => { for (const [id, m] of M) assert.ok(m.elementai.some((e) => e.rusis === 'polis') && m.elementai.some((e) => e.rusis === 'pamatas' && e.meta?.pamatuPlokste), id); });
+test('patalpų ribos: kampuose vidinė siena ne trumpesnė kaip 1,8 m', () => {
+  const pl = planas('keturkampis', 30, 20, 96, 6), r = ribos(96, 16, pl.ofs, 7.4); assert.equal(r[0], 0); assert.equal(r.at(-1), 96);
+  for (let i = 1; i < r.length; i++) { let s = 0; for (let j = r[i - 1]; j < r[i]; j++) { const a = pl.ofs(j, 7.4), b = pl.ofs(j + 1, 7.4); s += Math.hypot(a[0] - b[0], a[1] - b[1]); } assert.ok(s >= 1.79, `${i}: ${s}`); }
+});
+test('liftų daugėja su plotu, perdanga storėja su tarpatramiu ir lieka 0,22–0,5 m', () => {
+  assert.ok(liftuKiekis(60000, 40) > liftuKiekis(20000, 40)); assert.ok(liftuKiekis(500, 3) >= 2); assert.equal(perdangosStoris(1), 0.22); assert.ok(perdangosStoris(10) > perdangosStoris(6)); assert.equal(perdangosStoris(40), 0.5);
+});
+test('pritaikyk: neįmanomas derinys pakeičiamas ir paaiškinamas, tinkamas – nekeičiamas', () => {
+  const a = pritaikyk({ forma: 'bokstas', planas: 'keturkampis', aukstai: 60, ilgis: 26, plotis: 14, sukimas: 180 }); assert.ok(a.pataisyta.length >= 2); assert.ok(a.pataisyta.every((q) => q.kodel && q.kodel.length > 10));
+  for (const s of T.sablonai) assert.deepEqual(pritaikyk(s.param).pataisyta, [], s.id); void plotas;
+});

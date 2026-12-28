@@ -10,16 +10,16 @@ import { statyk, modelioDezute } from './statinys.js';
 import { ismesk, elementasPagalPataikyma } from './surinktuvas.js';
 import { aplinkaPagal } from './registrai.js';
 import { sukurkSklypa } from './sklypas.js';
-import { aukstoRaktas } from '../branduolys/modelis.js';
-import { centras, plotas, sukimas } from '../branduolys/geom.js';
+import { aukstoRaktas, kopijosAukste } from '../branduolys/modelis.js';
+import { atstumasIkiKrasto, viduje, centras, plotas, sukimas } from '../branduolys/geom.js';
 
 export const REZIMAI = [
   { id: 'is-lauko', pav: 'Iš lauko' }, { id: 'is-virsaus', pav: 'Iš viršaus' }, { id: 'pjuvis', pav: 'Pjūvis' },
   { id: 'aukstas', pav: 'Aukštas' }, { id: 'vidus', pav: 'Viduje' }, { id: 'konstrukcija', pav: 'Konstrukcija' },
 ];
 const DANGUS = {
-  diena: { virsus: '#6fa3d2', vid: '#bcd5e6', horiz: '#f1f3ef', zeme: '#c9c6b8', saule: '#fff0d8', sStipris: 3.4, sKrypt: [-0.62, 0.68, 0.5], eksp: 1.0, aplink: 0.95, migla: '#e4ebeb' },
-  vakaras: { virsus: '#22365a', vid: '#6a7ca3', horiz: '#e3b79c', zeme: '#4a4d57', saule: '#ffc49a', sStipris: 0.7, sKrypt: [-0.85, 0.26, 0.45], eksp: 1.25, aplink: 0.8, migla: '#a3979f' },
+  diena: { virsus: '#6fa3d2', vid: '#bcd5e6', horiz: '#f1f3ef', zeme: '#c9c6b8', saule: '#fff0d8', sStipris: 3.4, sKrypt: [-0.62, 0.68, 0.5], eksp: 1.0, aplink: 0.95, migla: '#e4ebeb', miglaT: [0.843, 0.901, 0.901] },
+  vakaras: { virsus: '#22365a', vid: '#6a7ca3', horiz: '#e3b79c', zeme: '#4a4d57', saule: '#ffc49a', sStipris: 0.7, sKrypt: [-0.85, 0.26, 0.45], eksp: 1.25, aplink: 0.8, migla: '#8a6a62', miglaT: [0.235, 0.147, 0.13] },
 };
 
 const TOLI = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e5);
@@ -73,6 +73,7 @@ export class Vaizdas {
     if (this.vaiksto) this.zingsnis(t); else if (this.v.enabled) this.v.update();
     this.dangus.position.copy(this.kam.position);
     const at = this.kam.position.distanceTo(this.v.target); this.kam.near = this.rez === 'vidus' ? 0.08 : Math.max(0.2, at / 400); this.kam.far = 6500; this.kam.updateProjectionMatrix();
+    bendri.uRukas.value = Math.max(260, at * 1.2);
     this.r.render(this.s, this.kam); this.kvietimai = this.r.info.render.calls; this.trikampiai = this.r.info.render.triangles;
     clearTimeout(this.ramybe); if (this.sesiai && !this.anim) this.ramybe = setTimeout(() => this.grazusKadras(), 180);
   }
@@ -87,19 +88,26 @@ export class Vaizdas {
       this.komp.addPass(new RenderPass(this.s, this.kam)); this.komp.addPass(ao); this.komp.addPass(new OutputPass());
     }
     if (this.kompD !== `${w}x${h}`) { this.komp.setPixelRatio(pr); this.komp.setSize(w, h); this.kompD = `${w}x${h}`; }
-    const m = this.rez === 'vidus' ? 0.6 : Math.min(2.2, Math.max(0.5, this.kam.position.distanceTo(this.v.target) / 45)); this.ao.updateGtaoMaterial({ radius: m, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 16, distanceFallOff: 1, screenSpaceRadius: false }); this.ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+    const m = this.rez === 'vidus' ? 0.45 : Math.min(2.2, Math.max(0.5, this.kam.position.distanceTo(this.v.target) / 45)); this.ao.updateGtaoMaterial({ radius: m, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 24, distanceFallOff: 1, screenSpaceRadius: false }); this.ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 4, normalPhi: 2, radius: 9, rings: 3, samples: 24 }); this.ao.blendIntensity = this.rez === 'vidus' ? 0.75 : 0.9;
     // silpnas įrenginys: du lėti kadrai iš eilės (readPixels priverčia sulaukti GPU) – užtamsinimo nebedaroma
-    const t = performance.now(), gl = this.r.getContext(); this.komp.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    const t = performance.now(), gl = this.r.getContext(); const f = this.s.fog.color, f0 = f.clone(); f.setRGB(...(DANGUS[this.laikas] || DANGUS.diena).miglaT); // čia migla dedama prieš tonų keitimą
+    this.komp.render(); f.copy(f0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     this.leti = performance.now() - t > 220 ? (this.leti || 0) + 1 : 0; if (this.leti > 1) this.sesiai = false;
   }
   nustatykLaika(l, tyliai) {
     this.laikas = l; const d = DANGUS[l] || DANGUS.diena, u = this.dangus.material.uniforms;
     u.a.value.set(d.virsus); u.b.value.set(d.vid); u.c.value.set(d.horiz); u.d.value.set(d.zeme); u.k.value.set(...d.sKrypt); u.sv.value = l === 'diena' ? 1 : 0.25;
-    this.saule.color.set(d.saule); this.saule.intensity = d.sStipris; this.r.toneMappingExposure = d.eksp; this.s.environmentIntensity = d.aplink; this.pus.intensity = l === 'diena' ? 0.55 : 0.18;
-    this.s.fog = new THREE.Fog(d.migla, 500, 2600);
+    this.saule.color.set(d.saule); this.saule.intensity = d.sStipris; this.s.environmentIntensity = d.aplink; this.sviesa();
+    this.s.fog = new THREE.Fog(d.migla, 900, 2250);
     if (!this.env[l]) { const s = new THREE.Scene(), k = this.dangus.clone(); k.position.set(0, 0, 0); k.scale.setScalar(0.02); k.material = k.material.clone(); for (const [q, n] of [['a', 0.5], ['b', 0.62], ['c', 0.35], ['d', 0.3]]) { const c = k.material.uniforms[q].value, g = c.r * 0.3 + c.g * 0.6 + c.b * 0.1; c.lerp(new THREE.Color(g * 1.03, g, g * 0.95), n); } s.add(k); // pilkesnis dangus šviesai – kad šešėliai nebūtų mėlyni
       const tm = this.r.toneMapping; this.r.toneMapping = THREE.NoToneMapping; this.env[l] = this.pm.fromScene(s, 0, 0.1, 200).texture; this.r.toneMapping = tm; }
     this.s.environment = this.env[l]; vakaras(l === 'vakaras' ? 1 : 0); this.saulesDezute(); if (!tyliai) { this.aplinkaNauja(); this.piesk(); }
+  }
+  // Viduje akis (ir kamera) prisitaiko: ilgesnis išlaikymas, šviesa nuo lubų ir sienų beveik balta
+  sviesa() {
+    const d = DANGUS[this.laikas] || DANGUS.diena, vid = this.rez === 'vidus', di = this.laikas === 'diena';
+    this.r.toneMappingExposure = d.eksp * (vid ? (di ? 1.1 : 1.3) : 1); this.pus.intensity = vid ? (di ? 1.05 : 0.9) : di ? 0.55 : 0.18;
+    this.pus.color.set(vid ? '#ffffff' : '#f4f2ec'); this.pus.groundColor.set(vid ? '#f2f0ea' : '#b8b2a2');
   }
   // pastatai: [{id, modelis, pos, kampas}]; perstatomi tik pasikeitę
   nustatyk(pastatai, aktyvus) {
@@ -154,7 +162,7 @@ export class Vaizdas {
     this.r.clippingPlanes = kl; bendri.uPjuvis.value = kl[0] === TOLI ? 0 : 1; this.pusesNaujai();
     if (this.apl) this.apl.visible = true;
     this.vaiksto = rez === 'vidus'; this.v.enabled = !this.vaiksto; this.kam.fov = this.vaiksto ? 62 : 38;
-    this.r.shadowMap.needsUpdate = true;
+    this.sviesa(); this.r.shadowMap.needsUpdate = true;
     if (kamera || pries !== rez) this.kameraPagal(rez, this.param, kamera === 'iskart' ? 0 : 550);
     this.piesk();
   }
@@ -200,8 +208,15 @@ export class Vaizdas {
     if (z) f = aukstoRaktas(m, z.aukstas) || f;
     const c = p.taskas || (z ? centras(z.kontura) : centras(f.kontura)), k = z?.kontura || f.kontura; let g = null, gi = 0;
     for (const w of k) { const L = Math.hypot(w[0] - c[0], w[1] - c[1]); if (L > gi) { gi = L; g = w; } }
+    // mažoje patalpoje stovima prie durų (ten laisva), didelėje – toliausiame kampe
+    const du = !p.taskas && z && plotas(k) < 150 ? this.durysPrie(m, f, k) : null; if (du) { const L = Math.hypot(c[0] - du[0], c[1] - du[1]) || 1, q = Math.min(0.75, L * 0.6), t = [du[0] + ((c[0] - du[0]) / L) * q, du[1] + ((c[1] - du[1]) / L) * q]; if (viduje(t, k)) g = [c[0] + (t[0] - c[0]) / 0.72, c[1] + (t[1] - c[1]) / 0.72]; }
     const pr = p.taskas ? c : [c[0] + (g[0] - c[0]) * 0.72, c[1] + (g[1] - c[1]) * 0.72], v3 = new THREE.Vector3(pr[0], f.z + 1.62, pr[1]).applyMatrix4(a.g.matrixWorld), cv = new THREE.Vector3(c[0], f.z + 1.62, c[1]).applyMatrix4(a.g.matrixWorld);
     this.vZ = v3.y; return { taskas: v3, kryptis: p.kryptis ?? Math.atan2(cv.x - v3.x, -(cv.z - v3.z)) };
+  }
+  durysPrie(m, f, k) { // toliausios nuo centro durys ant patalpos krašto
+    const c = centras(k); let ger = null, L = 0;
+    for (const e of m.elementai) if (e.rusis === 'durys' && e.pos) for (const [, [dx = 0, dy = 0]] of kopijosAukste(m, e, f)) { const q = [e.pos[0] + dx, e.pos[1] + dy], a = Math.hypot(q[0] - c[0], q[1] - c[1]); if (a > L && atstumasIkiKrasto(q, k) < 0.35) { L = a; ger = q; } }
+    return ger;
   }
   ziurek() { const { h, v } = this.ziur; this.kam.lookAt(this.kam.position.x + Math.sin(h) * Math.cos(v), this.kam.position.y + Math.sin(v), this.kam.position.z - Math.cos(h) * Math.cos(v)); }
   zingsnis(t) {

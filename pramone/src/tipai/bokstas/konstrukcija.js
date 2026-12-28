@@ -21,8 +21,9 @@ const IPE = [['IPE300', 628, 0.3], ['IPE360', 1019, 0.36], ['IPE400', 1307, 0.4]
 /** Perdanga: storis pagal tarpatramį. */
 export function perdanga(medziaga, L) {
   if (medziaga === 'plienas') return { rusis: 'Kompozitinė plokštė ant profiliuoto pakloto', t: 0.15, vid: 0.11, sija: true };
-  const t = riba(Math.ceil((L / 34) * 50) / 50, 0.2, 0.34);
-  return { rusis: L > 8 ? 'Įtempta monolitinė plokštė' : 'Monolitinė plokštė', t, vid: t, sija: false };
+  // paprastai armuota: L/d ≤ 32 (LST EN 1992-1-1 7.4.2 su papildoma armatūra), d = t − 35 mm; virš 9 m – įtempta, ~L/34 (praktika)
+  const ip = L > 9, t = riba(Math.ceil((ip ? L / 34 : L / 32 + 0.035) * 50 - 1e-6) / 50, ip ? 0.28 : 0.2, 0.36);
+  return { rusis: ip ? 'Įtempta monolitinė plokštė' : 'Monolitinė plokštė', t, vid: t, sija: false };
 }
 export function sija(L, zings, q) {                               // antrinė sija kas ≤ 3 m, bendras darbas su plokšte ×1,6
   const M = (q * zings * L * L) / 8, W = (M / (355e3 * 1.6)) * 1e6;
@@ -108,11 +109,11 @@ export function poliai(N, bounds, grunt, M = 0) {
   const Dmin = N > 6e5 ? 1.2 : N > 2.5e5 ? 0.9 : 0.6, Lmin = N > 6e5 ? 28 : N > 2.5e5 ? 20 : 12;
   for (const D of [0.6, 0.75, 0.9, 1.2, 1.5, 1.8]) if (D >= Dmin) for (let L = Lmin; L <= 68; L += 4) {
     const R = ((Math.PI * D * D) / 4 * g.qb + Math.PI * D * L * g.qs) / 1.9;
-    const reikia = Math.ceil((N * 1.08 + (M * 6) / Math.min(W, G) * 0.35) / R), zi = 2.75 * D;
+    const reikia = Math.ceil((N * 1.12 + (M * 6) / Math.min(W, G) * 0.35) / R), zi = 2.75 * D;
     const nx = Math.floor((W - 2 * D) / zi) + 1, ny = Math.floor((G - 2 * D) / zi) + 1; if (nx < 2 || ny < 2 || nx * ny < reikia) continue;
     const turis = (reikia * Math.PI * D * D * L) / 4 + reikia * 1.5; if (!ger || turis < ger.turis) ger = { D, L, R: Math.round(R), reikia, nx, ny, turis };
   }
-  if (!ger) { const D = 1.8, L = 68, R = ((Math.PI * D * D) / 4 * g.qb + Math.PI * D * L * g.qs) / 1.9, nx = Math.max(2, Math.floor((W - 2 * D) / 4.95) + 1), ny = Math.max(2, Math.floor((G - 2 * D) / 4.95) + 1); ger = { D, L, R: Math.round(R), reikia: Math.ceil((N * 1.08) / R), nx, ny, nepakanka: nx * ny < Math.ceil((N * 1.08) / R) }; }
+  if (!ger) { const D = 1.8, L = 68, R = ((Math.PI * D * D) / 4 * g.qb + Math.PI * D * L * g.qs) / 1.9, nx = Math.max(2, Math.floor((W - 2 * D) / 4.95) + 1), ny = Math.max(2, Math.floor((G - 2 * D) / 4.95) + 1); ger = { D, L, R: Math.round(R), reikia: Math.ceil((N * 1.12) / R), nx, ny, nepakanka: nx * ny < Math.ceil((N * 1.12) / R) }; }
   // tinklelis kuo arčiau reikiamo skaičiaus
   let best = null;
   for (let a = 2; a <= ger.nx; a++) for (let b = 2; b <= ger.ny; b++) if (a * b >= Math.min(ger.reikia, ger.nx * ger.ny)) { const s = a * b * 1000 + Math.abs(a / b - W / G); if (!best || s < best.s) best = { s, a, b }; }

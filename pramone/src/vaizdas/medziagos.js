@@ -2,7 +2,9 @@
 import * as THREE from 'three';
 
 const aprasai = new Map(), gatavos = new Map(), nezinomos = new Set();
-export const bendri = { uVakaras: { value: 0 }, uPjuvis: { value: 0 } };
+export const bendri = { uVakaras: { value: 0 }, uPjuvis: { value: 0 }, uRukas: { value: 260 } };
+// migla prasideda už žiūrimo pastato (dangoraižis žiūrimas iš 700 m – pats neturi išblukti)
+export const rukas = (s) => { if (s.fragmentShader.includes('-260.')) { s.uniforms.uRukas = bendri.uRukas; s.fragmentShader = `uniform float uRukas;\n${s.fragmentShader.replaceAll('-260.', '-uRukas')}`; } };
 
 export function registruokMedziaga(pav, a) { aprasai.set(pav, a); if (gatavos.has(pav)) { gatavos.get(pav).dispose(); gatavos.delete(pav); } }
 export const medziaguSarasas = () => [...aprasai.keys()];
@@ -38,7 +40,7 @@ function sukurk(pav, a) {
   if (sviecia) { m.emissive.set(typeof sviecia === 'string' ? sviecia : sviecia.spalva || '#ffe2b0'); m.userData.sviecia = typeof sviecia === 'number' ? sviecia : sviecia.stipris ?? 2.2; m.userData.dienaSviecia = sviecia.diena ?? 0; m.emissiveIntensity = m.userData.dienaSviecia + (m.userData.sviecia - m.userData.dienaSviecia) * bendri.uVakaras.value; }
   m.userData.stiklas = st; m.name = pav;
   if (sava) { // srities šešėliuoklė: paliekama jos išvaizda, pridedamas bendras vakaro stipris ir pjūvio spalva
-    m.onBeforeCompile = (s, r) => { sava.call(m, s, r); s.uniforms.uVakaras = bendri.uVakaras; s.uniforms.uPjuvis = bendri.uPjuvis; if (!st) pjuvioSpalva(s); };
+    m.onBeforeCompile = (s, r) => { sava.call(m, s, r); s.uniforms.uVakaras = bendri.uVakaras; s.uniforms.uPjuvis = bendri.uPjuvis; if (!st) pjuvioSpalva(s); rukas(s); };
     m.customProgramCacheKey = () => `sava-${savasRaktas ? savasRaktas.call(m) : pav}-${st}`;
   } else priedai(m, { mastelis: mastelis || 0, langai: st && a.langai !== false });
   return m;
