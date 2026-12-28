@@ -104,3 +104,8 @@ test('kvartalo parduotuvė: kasa, šaldymo vitrina, prekystalis ir lentynos toje
   for (const z of K) assert.ok(yra(z, 'kavines-baras') && yra(z, 'kavines-stalas') && !yra(z, 'prekystalis'), `${z.id}: kavinė be baro ar staliukų`);
   assert.ok(P.filter((z) => yra(z, 'vitrinos-ekspozicija')).length >= 6, 'platesnių parduotuvių vitrinos tuščios');
 });
+
+test('laiptų plotis perduodamas normų patikrai: „plotis nenurodytas“ nebelieka', async () => {
+  const { isvesk } = await import('../../branduolys/isvesk.js');
+  for (const [s, m] of M) { assert.ok(m.branduoliai.length && m.branduoliai.every((b) => b.laiptuPlotis >= 1.05), s.id); assert.ok(!JSON.stringify(isvesk(m)).includes('plotis nenurodytas'), s.id); }
+});
