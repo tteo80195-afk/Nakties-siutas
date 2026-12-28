@@ -27,18 +27,19 @@ export const KATEGORIJOS = {
   garine: K('Garinės, hamamai', 'C3', 5, 2, 0, 12, 0, 40, 20, 'GRI-BAS', 'SIE-GAR', 'LUB-GAR', { slapia: true, pirtis: true }),
   persirengimas: K('Persirengimo patalpos', 'C3', 5, 3, 25, 15, 10, 24, 10, 'GRI-PLY', 'SIE-DAZ', 'LUB-DRE'),
   poilsis: K('Poilsio patalpos', 'C1', 3, 5, 25, 8, 20, 22, 10, 'GRI-VES', 'SIE-DAZ', 'LUB-PAK'),
+  sportas: K('Sporto ir treniruočių salės', 'C4', 5, 10, 25, 12, 60, 18, 20, 'GRI-VES', 'SIE-DAZ', 'LUB-AKU'),
   atriumas: K('Atriumai', 'C3', 5, 15, 20, 6, 30, 20, 5, 'GRI-VES', 'SIE-VES', null),
   tuscia: K('Tuštumos', null, 0, 0, 0, 0, 0, null, 0, null, null, null, { sachta: true }),
   kita: K('Kitos patalpos', 'B', 2, 15, 25, 4, 15, 20, 10, 'GRI-BIU', 'SIE-DAZ', 'LUB-PAK'),
 };
 const TAIS = [
-  [/tustum|void|dvigubo auks|skyle/, 'tuscia'], [/atrium/, 'atriumas'], [/hamam|garin|gar(as|o)\b|turkisk/, 'garine'], [/persireng|rubin/, 'persirengimas'],
-  [/sauna|pirt|kaitin|ruska|rusisk/, 'sauna'], [/basein|sukurin|vandens zon|kubil/, 'baseinas'], [/^(wc|san|dus|von)|tualet|dusa|dusin|vonia|praus|slapi/, 'sanitarine'],
-  [/lift|sacht/, 'sachta'], [/laipt/, 'laiptine'], [/korid|\bhol|tambur|galerij|praejim|rampa/, 'koridorius'], [/vestib|registrat|recep|lobby|fojė|foje|iejim/, 'vestibiulis'],
+  [/svetain|miegam|prieskamb|garderob|viesbucio.kamb/, 'butas'], [/lift.*hol/, 'koridorius'], [/sport|treniruok/, 'sportas'], [/tustum|void|dvigubo auks|skyle/, 'tuscia'], [/atrium|sodas/, 'atriumas'], [/hamam|\bgar(in|as|o\b)|turkisk/, 'garine'], [/persireng|rubin/, 'persirengimas'],
+  [/sauna|pirt|infra|kaitin|ruska|rusisk/, 'sauna'], [/basein|sukurin|vandens zon|kubil/, 'baseinas'], [/^(wc|san|dus|von)|tualet|dusa|dusin|vonia|praus|slapi/, 'sanitarine'],
+  [/lift|sacht/, 'sachta'], [/laipt/, 'laiptine'], [/korid|\bhol|tambur|galerij|praejim|rampa/, 'koridorius'], [/vestib|laukiam|registrat|recep|lobby|fojė|foje|iejim/, 'vestibiulis'],
   [/balkon|teras|lodz/, 'balkonas'], [/techn|serverin|skydin|transformat|kateline|sildymo punk|ventkam|siurbl|elektr/, 'technine'],
-  [/park|automob|stovejim|aikstel/, 'parkingas'], [/sandeliuk/, 'sandeliukai'], [/orlaiv|lektuv|angar|hangar/, 'hangaras'], [/sandel|krovim|logist/, 'sandelis'],
-  [/gamyb|cech|dirbtuv|pramon|surinkim/, 'gamyba'], [/virtuv(?!.*svet)/, 'virtuve'], [/restor|kavin|valgykl|baras/, 'restoranas'], [/konfer|susitik|posed|aukl|sale|audit|ekspoz/, 'konferencijos'],
-  [/preky|parduot|komerc/, 'prekyba'], [/poils|ramyb|masaz|spa|procedur|apzvalg|apzval|lounge/, 'poilsis'], [/but|gyven|miegam|svetain|kambar/, 'butas'], [/biur|kabinet|ofis|darbo|komand|laborat/, 'biuras'],
+  [/park|automob|stovejim|aikstel/, 'parkingas'], [/sandeliuk|pagalbin/, 'sandeliukai'], [/orlaiv|lektuv|angar|hangar/, 'hangaras'], [/sandel|krovim|logist|priemim|\bukis/, 'sandelis'],
+  [/gamyb|servis|cech|dirbtuv|pramon|surinkim/, 'gamyba'], [/virtuv(?!.*svet)/, 'virtuve'], [/restor|kavin|valgykl|baras/, 'restoranas'], [/konfer|susitik|posed|aukl|sale|audit|ekspoz|parod/, 'konferencijos'],
+  [/preky|parduot|komerc/, 'prekyba'], [/poils|ramyb|masaz|spa|procedur|apzvalg|apzval|lounge/, 'poilsis'], [/but|gyven|miegam|svetain|kambar/, 'butas'], [/biur|kabinet|ofis|darbo|komand|laborat|administr/, 'biuras'],
 ];
 const kes = new Map();
 /** Paskirties tekstas → kategorijos raktas. */
@@ -51,4 +52,4 @@ export function kategorija(paskirtis, slapia) {
   kes.set(k, r); return r;
 }
 // ψ0 – STR 2.05.04:2003 10 priedas, 1 lentelė (patikrinta tekste)
-export const PSI0 = { A: 0.7, 'A-balkonas': 0.7, B: 0.7, C1: 0.7, C2: 0.7, C3: 0.7, D1: 0.7, E: 1, E1: 1, E2: 1, F: 0.7, G: 0.7, laiptai: 0.7 };
+export const PSI0 = { A: 0.7, 'A-balkonas': 0.7, B: 0.7, C1: 0.7, C2: 0.7, C3: 0.7, C4: 0.7, D1: 0.7, E: 1, E1: 1, E2: 1, F: 0.7, G: 0.7, laiptai: 0.7 };

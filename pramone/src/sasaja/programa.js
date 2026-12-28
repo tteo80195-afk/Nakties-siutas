@@ -20,11 +20,11 @@ export function paleisk(app) {
   const url = new URLSearchParams(location.search || location.hash.slice(1));
   let ls = null; try { ls = window.localStorage; } catch { /* uždrausta – bus atmintyje */ }
   const sg = saugykla(ls || { getItem() { throw 0; }, setItem() { throw 0; } });
-  let P = null, ist = null, V = null, ui = null, modeliai = new Map();
+  let P = null, ist = null, V = null, variklis = null, ui = null, modeliai = new Map();
 
   // ————— pradinis ekranas —————
   function pradinis(tipoId = null) {
-    if (V) { V.sunaikink(); V = null; } P = null; ui = null; modeliai.clear();
+    if (V) { V.atjunk(); V = null; } P = null; ui = null; modeliai.clear();
     const T = visiTipai(), t = tipoId && tipas(tipoId), pav = (tp, sab) => VAIZDAI[`${tp}/${sab}`] || null;
     const foto = (tp, sab, alt) => { const s = pav(tp, sab); return h('span', { class: 'vz' }, s ? h('img', { src: s, alt, loading: 'lazy' }) : null); };
     const pj = sg.sarasas().slice(0, 8);
@@ -82,7 +82,7 @@ export function paleisk(app) {
     const eit = h('div', { class: 'eit', hidden: true }, [['pr', '↑', 'Pirmyn'], ['ka', '←', 'Kairėn'], ['at', '↓', 'Atgal'], ['de', '→', 'Dešinėn']].map(([k, t, a]) => h('button', { 'aria-label': a, onpointerdown: () => V?.eik(k, true), onpointerup: () => V?.eik(k, false), onpointerleave: () => V?.eik(k, false), onpointercancel: () => V?.eik(k, false) }, t)));
     st.append(h('div', { class: 'plk vk' }, rodinys.el, h('div', { style: 'display:flex;gap:8px' }, h('button', { class: 'mg ik', 'aria-label': 'Rodyti visą pastatą', title: 'Rodyti visą', html: IK.taikinys, onclick: () => V?.kameraPagal(S.rez, V.param) }), laikas)), h('div', { class: 'plk ap' }, valdikliai, rezS.el), eit, info);
 
-    try { V = new Vaizdas(kur3d, { saugotiKadra: url.has('kadrai') }); } catch (e) { kur3d.append(h('p', { style: 'padding:30vh 24px;text-align:center' }, 'Šis įrenginys neleidžia rodyti 3D vaizdo. Planas, parametrai ir kaina veikia toliau.')); console.warn(e); V = null; S.rodinys = 'planas'; }
+    try { V?.atjunk(); if (variklis) (V = variklis).perkelk(kur3d); else V = variklis = new Vaizdas(kur3d, { saugotiKadra: url.has('kadrai') }); } catch (e) { kur3d.append(h('p', { style: 'padding:30vh 24px;text-align:center' }, 'Šis įrenginys neleidžia rodyti 3D vaizdo. Planas, parametrai ir kaina veikia toliau.')); console.warn(e); V = null; S.rodinys = 'planas'; }
     V?.klausosi.push((x) => {
       if (!x) { S.pasirinkta = null; V.pazymek(null); info.hidden = true; return; }
       if (x.pastatas !== P.aktyvus) { keiskProjekta((p) => { p.aktyvus = x.pastatas; }); return; }
@@ -183,6 +183,7 @@ export function paleisk(app) {
   // bandymams ir kadrams
   window.PRAMONE = {
     tipai: () => visiTipai({ suPavyzdziu: true }).map((t) => ({ id: t.id, pav: t.pav, sablonai: t.sablonai.map((s) => s.id) })),
+    bePiesimo: () => { Vaizdas.prototype.kadras = () => {}; }, // tik išdėstymo testams
     atidaryk: (t, s, o = {}) => { const p = naujasProjektas(t, s); Object.assign(p.pastatai[0].param, o.param || {}); if (o.laikas) p.laikas = o.laikas; if (o.versija) p.versija = o.versija; if (o.aplinka) p.aplinka = o.aplinka; atidaryk(p); return window.PRAMONE.matavimai(); },
     rodyk: (o) => { ui.rodyk(o); if (V?.anim) { V.anim.ms = 0; } V?.piesk(true); }, keisk: (p) => { const t = performance.now(); keisk(p); V?.piesk(true); return performance.now() - t; },
     matavimai: () => { const x = modelis(aktyvus(P)); return { ms: x.ms, ms3d: x.ms3d, ...(V ? V.info() : {}), elementu: x.m.elementai.length }; },

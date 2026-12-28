@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import t from './index.js';
+import { tikrink, kreiviStovai, mazosPatalpos, beSaules } from './tikrink.js';
+import { znVietu } from './kiemas.js';
+import { nepasiekiamos } from '../bokstas/tikrink.js';
+import { krastai, sekla } from '../../branduolys/geom.js';
+import { plotas, viduje } from '../bokstas/geom.js';
+import { daugiabucioLiftai, liftoReikia } from '../../bendra/liftai-laiptai.js';
+
+const M = t.sablonai.map((s) => [s, t.sukurk(s.param)]);
+const atsitiktiniai = (n, seed) => { const r = sekla(seed); return Array.from({ length: n }, () => Object.fromEntries(t.parametrai.map((p) => [p.id, p.rusis === 'skaicius' ? p.min + Math.round((r() * (p.max - p.min)) / p.zingsnis) * p.zingsnis : p.rusis === 'pasirinkimas' ? p.pasirinkimai[Math.floor(r() * p.pasirinkimai.length)].v : r() > 0.5]))); };
+
+test('bent 6 tikrai skirtingi šablonai: skiriasi planas, konstrukcija arba fasadas, be klaidų', () => {
+  assert.ok(M.length >= 6); assert.ok(new Set(M.map(([s]) => s.param.planas)).size >= 6); assert.equal(new Set(M.map(([s]) => s.param.fasadas)).size, M.length);
+  for (const [s, m] of M) { const kl = tikrink(m).filter((r) => r.lygis === 'klaida'); assert.deepEqual(kl, [], s.id); assert.equal(m.pataisyta, undefined, `${s.id}: šablono parametrai keičiami automatiškai`); }
+});
+test('šablonų butai: patalpų matmenys, insoliacija ir evakuacijos kelias atitinka patikrintas normas', () => {
+  for (const [s, m] of M) { assert.deepEqual(mazosPatalpos(m), [], s.id); assert.equal(beSaules(m.butai).length, 0, `${s.id}: saulė`); assert.ok(Math.max(...m.butai.map((b) => b.kelias.vid + b.kelias.kor)) <= 30, `${s.id}: kelias`); }
+});
+test('200 atsitiktinių namų: visur patenkama, stovai vertikalūs, liftas ir vietos pagal normą', () => {
+  const butu = new Set();
+  for (const p of atsitiktiniai(200, 11)) {
+    const m = t.sukurk(p), z = JSON.stringify(p); assert.deepEqual(nepasiekiamos(m).map((q) => q.pav), [], z); assert.equal(kreiviStovai(m).length, 0, z);
+    if (liftoReikia(m.param.aukstai)) { const e = m.elementai.filter((q) => q.modelis === 'lifto-kabina').reduce((a, q) => a + q.kartoti.length, 0); assert.ok(e >= m.skaiciavimai.laiptines.skaicius * daugiabucioLiftai(m.param.aukstai).liftu, `liftai: ${z}`); }
+    assert.ok(m.skaiciavimai.kiemas.zn >= znVietu(m.skaiciavimai.vietu), z);
+    for (const b of m.butai) { butu.add(b.kambariai); const l = m.zonos.filter((q) => q.butas === b.id).map((q) => q.paskirtis); assert.ok(l.includes('vonia') && l.some((q) => /virtuve/.test(q)) && l.includes('prieskambaris'), `${b.id}: ${z}`); }
+  }
+  assert.deepEqual([...butu].sort(), [1, 2, 3, 4, 5]);
+});
+test('fasado langai sutampa su laikančios sienos angomis ir plano langais', () => {
+  for (const [s, m] of M) for (const f of m.fasadai.slice(0, 2)) {
+    const a = m.aukstai.find((q) => q.nr === f.nuo); let langu = 0;
+    for (const k of krastai(a.kontura)) for (const o of f.param.angos[k.i]) {
+      const c = [(k.a[0] * (k.ilgis - o.x - o.w / 2) + k.b[0] * (o.x + o.w / 2)) / k.ilgis, (k.a[1] * (k.ilgis - o.x - o.w / 2) + k.b[1] * (o.x + o.w / 2)) / k.ilgis], z = a.z + o.sill + 0.5, p = [c[0] - k.isorine[0] * 0.12, c[1] - k.isorine[1] * 0.12]; langu++;
+      const kliuva = m.elementai.filter((e) => e.rusis === 'siena' && e.meta?.isorine && e.aukstas === a.id).some((e) => e.kartoti.some((q) => { const g = (((e.kampas || 0) + (q[3] || 0)) * Math.PI) / 180, dx = p[0] - e.pos[0] - q[0], dy = p[1] - e.pos[1] - q[1], u = Math.abs(dx * Math.cos(g) + dy * Math.sin(g)), v = Math.abs(-dx * Math.sin(g) + dy * Math.cos(g)); return u < e.dydis[0] / 2 - 0.02 && v < e.dydis[1] / 2 && z > e.pos[2] + q[2] + 0.02 && z < e.pos[2] + q[2] + e.dydis[2] - 0.02; }));
+      assert.ok(!kliuva, `${s.id} ${a.id}: langas už sienos ties ${p.map((v) => v.toFixed(2))}`);
+    }
+    assert.ok(langu > 8);
+  }
+});
+test('viršutinių aukštų laikančios sienos turi atramą rūsyje', () => {
+  for (const [s, m] of M.filter(([q]) => q.param.rusys !== false && q.param.pirmas !== 'komercija')) {
+    const sien = (id) => m.elementai.filter((e) => ['siena', 'sija'].includes(e.rusis) && e.sluoksnis === 'konstrukcija' && e.aukstas === id && !e.meta?.isorine).flatMap((e) => e.kartoti.map((q) => ({ x: e.pos[0] + q[0], y: e.pos[1] + q[1], L: e.dydis[0], k: (((e.kampas || 0) + (q[3] || 0)) * Math.PI) / 180 })));
+    const zem = sien('a-1'), be = sien('a2').filter((v) => v.L > 1 && !zem.some((w) => { const dx = v.x - w.x, dy = v.y - w.y, u = Math.abs(dx * Math.cos(w.k) + dy * Math.sin(w.k)), n = Math.abs(-dx * Math.sin(w.k) + dy * Math.cos(w.k)); return n < 0.35 && u < w.L / 2 + 1.6; }));
+    assert.equal(be.length, 0, `${s.id}: ${be.slice(0, 3).map((q) => `${q.x.toFixed(1)};${q.y.toFixed(1)}`)}`);
+  }
+});
+test('kiemas: vietos, žaidimų aikštelė ir vejos sklype ir ne po namu', () => {
+  for (const [s, m] of M) { const k = m.aukstai.find((a) => a.nr === 1).kontura; for (const e of m.elementai.filter((q) => ['vieta', 'zenklas', 'medis'].includes(q.rusis))) for (const q of e.kartoti || [[0, 0, 0]]) { const p = [e.pos[0] + q[0], e.pos[1] + q[1]]; assert.ok(!viduje(k, p[0], p[1], 0), `${s.id}: ${e.rusis} po namu`); assert.ok(viduje(m.sklypas.kontura, p[0], p[1], 0.01), `${s.id}: ${e.rusis} už sklypo`); } }
+});
+test('pakeistas parametras keičia modelį; blogos reikšmės pataisomos su paaiškinimu', () => {
+  const a = t.sukurk({ aukstai: 5 }), b = t.sukurk({ aukstai: 7 }); assert.ok(b.butai.length > a.butai.length && plotas(a.aukstai[1].kontura) > 100);
+  const c = t.sukurk({ planas: 'galerinis', aukstai: 99, liftas: false }); assert.equal(c.param.aukstai, 6); assert.equal(c.param.liftas, true); assert.ok(c.pataisyta.every((q) => q.kodel));
+});
