@@ -6,7 +6,7 @@
   2. „Pakilk ir apsidairyk“ (`ziurejimas.js`): kiekviename šablone 4 taškai – atriumo sodas, balkonas virš atriumo, oro tiltas, dangaus sodas pavėsyje, terasa po kupolu, apžvalgos salė, svetainė tarp santvarų. Duomenys: zonos `kamera: { is, i, zemyn }` ir `m.vaizdoTaskai: [{ pav, zona, aukstas }]`. Testas: laisva vieta, nei kolona, nei žmogus prieš akis.
   3. Telefonas ≤ 0,8 mln. trikampių: iš lauko ir konstrukcija – visi 10 (0,40–0,64 mln.). „Viduje“, „Aukštas“ ir pjūvis – dar ne: aukšti bokštai iki 1,7 mln. (buvo 2,3), reikia branduolio pataisos, žr. prašymus.
 - **Papildomai:** pirmame aukšte vienas priimamasis prie įėjimo ir skirtingos patalpos; medinės lamelės ir žiediniai šviestuvai; atriumas iki 26,5 m; „Liftai“ – visų bokštų suma.
-- **Peržiūrėta akimis:** žiūrėjimo taškai – visi 40 dieną, 16 vakare (`bustine`, `dangaus-tiltai`, `biosfera`, `sluoksniai`); iš lauko, planas, pjūvis ir konstrukcija – visi 10; telefone po palengvinimo – 2.
+- **Peržiūrėta akimis:** žiūrėjimo taškai – visi 40 dieną, 16 vakare (`bustine`, `dangaus-tiltai`, `biosfera`, `sluoksniai`); iš lauko, pjūvis ir konstrukcija – visi 10; planas – 7; telefone po palengvinimo – 2.
 - **Nepatikrinta:** santvarų įlinkis (STATYB jo neskaičiuoja); FPS tikrame įrenginyje.
 - **Prašymai:**
   - → BRANDUOLYS (telefonas): „Viduje“ ir „Aukštas“ nepiešti kitų aukštų `vidus` ir `iranga` egzempliorių. Išbandyta laikinai: palikus tik tuos, kurių matricos y tarp aukšto grindų −0,6 ir +7 m, „Viduje“ `suktas-bokstas` 1,74 → 0,71, `dangaus-tiltai` 1,73 → 0,80, `vartai` 1,57 → 0,58 mln. Dėmesio: kartu perrikiuoti `userData.elementai`, kad liktų teisingas pasirinkimas spustelėjus. Atriumo pastatuose tuščių aukštų vaizdas nenagrinėtas.
