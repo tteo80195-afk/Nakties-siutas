@@ -8,7 +8,7 @@ import { istorija } from '../branduolys/istorija.js';
 import { Vaizdas, REZIMAI } from '../vaizdas/scena.js';
 import { aukstoPav } from '../vaizdas/planas.js';
 import { planoLangas } from './planoLangas.js';
-import { RUSYS } from './rusys.js';
+import { RUSYS, paskirtiesPav } from './rusys.js';
 import { visosAplinkos } from '../vaizdas/registrai.js';
 import { dezute } from '../branduolys/geom.js';
 import { h, IK, sk, formatas, pranesk, atsisiusk, failoVardas } from './dom.js';
@@ -30,7 +30,7 @@ export function paleisk(app) {
     const pj = sg.sarasas().slice(0, 8);
     app.replaceChildren(h('main', { class: 'pr' },
       h('header', {}, h('div', {}, t ? h('button', { class: 'mg', onclick: () => pradinis(), html: `${IK.atgal}Visi pastatai`, style: 'margin-bottom:14px' }) : null, h('h1', {}, t ? t.pav : 'Pramoniniai pastatai'), h('p', {}, t ? `${t.aprasymas || ''} Pasirinkite šabloną – visus matmenis galėsite keisti.` : 'Pasirinkite pastatą. Tada keiskite matmenis, konstrukciją ir fasadą, o planas, kaina ir trukmė persiskaičiuos.')),
-        h('button', { class: 'mg', onclick: importuok }, 'Atidaryti projekto failą')),
+        t ? null : h('button', { class: 'mg', onclick: importuok }, 'Atidaryti projekto failą')),
       t ? h('div', { class: 'sabl' }, t.sablonai.map((s) => h('button', { class: 'sab', onclick: () => atidaryk(naujasProjektas(t.id, s.id)) }, foto(t.id, s.id, s.pav), h('b', {}, s.pav), h('small', {}, s.aprasymas || ''))))
         : h('div', { class: 'tipai' }, T.map((x) => h('button', { class: 'tipas', onclick: () => pradinis(x.id) }, foto(x.id, x.sablonai[0].id, x.pav), h('b', {}, x.pav), h('span', { class: 'ap' }, x.aprasymas || '')))),
       !t && pj.length ? [h('h2', {}, 'Mano projektai'), h('ul', { class: 'pj' }, pj.map((q) => h('li', {}, h('button', { onclick: () => { try { atidaryk(sg.gauk(q.id)); } catch (e) { pranesk(`Projekto atidaryti nepavyko: ${e.message}`); } } }, q.pav, h('small', {}, new Date(q.pakeista).toLocaleString('lt-LT', { dateStyle: 'short', timeStyle: 'short' }))), h('button', { class: 'x', 'aria-label': `Ištrinti projektą ${q.pav}`, onclick: () => { if (confirm(`Ištrinti projektą „${q.pav}“?`)) { sg.salink(q.id); pradinis(); } } }, '×'))))] : null));
@@ -91,7 +91,7 @@ export function paleisk(app) {
       for (const s of ui.skydai) s.pasirink?.(e.id);
     });
     const pirmas = () => { const m = modelis(aktyvus(P)).m; return (m.aukstai.find((a) => a.nr === 1) || m.aukstai.find((a) => a.nr >= 0) || m.aukstai[0]).id; };
-    const k = () => { const b = aktyvus(P), x = modelis(b); return { modelis: x.m, D: x.D, projektas: P, pastatas: b, statybininkams: P.versija === 'statybininkams', keisk, keiskProjekta, keiskVartotojo, rodyk, formatas, h }; };
+    const k = () => { const b = aktyvus(P), x = modelis(b); return { modelis: x.m, D: x.D, visi: P.pastatai.map((q) => ({ id: q.id, pav: q.pav, ...(({ m, D }) => ({ modelis: m, D }))(modelis(q)) })), projektas: P, pastatas: b, statybininkams: P.versija === 'statybininkams', keisk, keiskProjekta, keiskVartotojo, rodyk, formatas, h }; };
     function rodyk({ vaizdas, aukstas, zona, elementai } = {}) { S.rodinys = vaizdas === 'planas' ? 'planas' : '3d'; if (vaizdas && vaizdas !== 'planas') S.rez = vaizdas; if (aukstas != null) S.aukstas = aukstas; if (zona) S.zona = zona; S.pazymeti = elementai || null; atnaujinkVaizda(!!vaizdas); }
 
     const pl = planoLangas(kurPl, { gauk: () => { const b = aktyvus(P); return { modelis: modelis(b).m, pastatas: b, aukstas: S.aukstas, pazymeti: S.pazymeti }; }, rasyk: (fn) => keiskVartotojo(fn), pasirinkta: (b) => { S.pazymeti = b ? [b.id] : null; pl.piesk(); } });
@@ -146,8 +146,8 @@ export function paleisk(app) {
       const auk = !a3 || S.rez === 'aukstas' || S.rez === 'vidus'; if (auk) S.aukstas ??= pirmas(); valdikliai.hidden = !(auk || S.rez === 'pjuvis');
       if (auk) {
         const e = m.aukstai.slice().sort((p, q) => p.nr - q.nr), i = e.findIndex((q) => q.id === S.aukstas), eik = (j) => { S.aukstas = e[Math.max(0, Math.min(e.length - 1, j))].id; S.zona = null; atnaujinkVaizda(S.rez === 'vidus' || S.rez === 'aukstas'); };
-        const s = h('select', { 'aria-label': 'Aukštas', onchange: () => eik(s.selectedIndex) }, e.map((q) => h('option', {}, `${aukstoPav(q)}${q.paskirtis ? ` – ${q.paskirtis}` : ''}`))); s.selectedIndex = i;
-        const zz = a3 && S.rez === 'vidus' ? m.zonos.filter((z) => (z.aukstas === S.aukstas || z.aukstas === e[i].nr) && !z.lauke) : [], zs = zz.length ? h('select', { 'aria-label': 'Patalpa', onchange: () => { S.zona = zz[zs.selectedIndex].id; atnaujinkVaizda(true); } }, zz.map((z) => h('option', {}, z.pav || z.paskirtis))) : null; if (zs) zs.selectedIndex = Math.max(0, zz.findIndex((z) => z.id === S.zona));
+        const s = h('select', { 'aria-label': 'Aukštas', onchange: () => eik(s.selectedIndex) }, e.map((q) => h('option', {}, `${aukstoPav(q)}${q.paskirtis ? ` – ${paskirtiesPav(q.paskirtis).toLowerCase()}` : ''}`))); s.selectedIndex = i;
+        const zz = a3 && S.rez === 'vidus' ? m.zonos.filter((z) => (z.aukstas === S.aukstas || z.aukstas === e[i].nr) && !z.lauke) : [], zs = zz.length ? h('select', { 'aria-label': 'Patalpa', onchange: () => { S.zona = zz[zs.selectedIndex].id; atnaujinkVaizda(true); } }, zz.map((z) => h('option', {}, z.pav || paskirtiesPav(z.paskirtis)))) : null; if (zs) zs.selectedIndex = Math.max(0, zz.findIndex((z) => z.id === S.zona));
         valdikliai.replaceChildren(h('button', { class: 'mg ik', 'aria-label': 'Žemesnis aukštas', html: IK.minus, disabled: i <= 0, onclick: () => eik(i - 1) }), s, h('button', { class: 'mg ik', 'aria-label': 'Aukštesnis aukštas', html: IK.plius, disabled: i >= e.length - 1, onclick: () => eik(i + 1) }), ...(zs ? [zs] : []));
       } else if (S.rez === 'pjuvis' && !valdikliai.querySelector('input[type=range]')) {
         const r = h('input', { type: 'range', min: 2, max: 98, value: S.pjuvis.vieta * 100, 'aria-label': 'Pjūvio vieta', oninput: () => { S.pjuvis = { ...S.pjuvis, vieta: r.value / 100 }; r.style.setProperty('--p', `${r.value}%`); V.rezimas('pjuvis', S.pjuvis, false); } });
