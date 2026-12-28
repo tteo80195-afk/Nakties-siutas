@@ -1,0 +1,119 @@
+// Preliminari dangoraižio konstrukcija: apkrovos, kolonos, sijos, perdangos, branduolys, vėjas, poliai.
+// NEPERŽIŪRĖTA KONSTRUKTORIAUS – tik pagalbinė priemonė. Vienetai: m, kN, MPa.
+import { r3, riba } from './geom.js';
+
+export const ZYMA = 'Neperžiūrėta konstruktoriaus – tik pagalbinė priemonė';
+export const NAUDINGOS = { biurai: 3, viesbutis: 2, butai: 2, vestibiulis: 5, prekyba: 5, apzvalga: 5, techninis: 7.5, parkingas: 2.5 }; // kN/m², EN 1991-1-1 kategorijų eilės dydis
+export const SISTEMOS = [
+  { v: 'auto', pav: 'Parinkti pagal aukštį' },
+  { v: 'branduolys', pav: 'Gelžbetoninis branduolys ir kolonos' },
+  { v: 'autrigeriai', pav: 'Branduolys su autrigeriais' },
+  { v: 'vamzdis', pav: 'Vamzdis vamzdyje (tankios kolonos)' },
+  { v: 'diagrid', pav: 'Įstrižinis fasado tinklas' },
+];
+// Fasado lenkiamojo standumo dalis, įtraukiama dirbti kartu su branduoliu (šlyties vėlavimas, autrigerių pasidavimas) – prielaida.
+const FASADO_DALIS = { branduolys: 0.02, autrigeriai: 0.30, vamzdis: 0.42, diagrid: 0.65 };
+
+// Plotai (cm²) ir plastiniai atsparumo momentai (cm³) – standartinių profilių lentelės.
+const HEB = [['HEB200', 78.1], ['HEB240', 106], ['HEB300', 149], ['HEB360', 181], ['HEB400', 198], ['HEB500', 239], ['HEM300', 303]];
+const IPE = [['IPE300', 628, 0.3], ['IPE360', 1019, 0.36], ['IPE400', 1307, 0.4], ['IPE450', 1702, 0.45], ['IPE500', 2194, 0.5], ['IPE550', 2787, 0.55], ['IPE600', 3512, 0.6]];
+
+/** Perdanga: storis pagal tarpatramį. */
+export function perdanga(medziaga, L) {
+  if (medziaga === 'plienas') return { rusis: 'Kompozitinė plokštė ant profiliuoto pakloto', t: 0.15, vid: 0.11, sija: true };
+  const t = riba(Math.ceil((L / 34) * 50) / 50, 0.2, 0.34);
+  return { rusis: L > 8 ? 'Įtempta monolitinė plokštė' : 'Monolitinė plokštė', t, vid: t, sija: false };
+}
+export function sija(L, zings, q) {                               // antrinė sija kas ≤ 3 m, bendras darbas su plokšte ×1,6
+  const M = (q * zings * L * L) / 8, W = (M / (355e3 * 1.6)) * 1e6;
+  return { ...(([p, w, h]) => ({ profilis: p, W: w, h }))(IPE.find((i) => i[1] >= W) || IPE.at(-1)), pakanka: W <= IPE.at(-1)[1], M: Math.round(M) };
+}
+/** Kolonos skerspjūvis ašinei jėgai N (kN, ULS). */
+export function kolona(N, medziaga, aukstu) {
+  if (medziaga === 'plienas') {
+    const A = (N / (355e3 * 0.72)) * 1e4, p = HEB.find((q) => q[1] >= A);
+    if (p) return { profilis: p[0], a: Number(p[0].slice(3)) / 1000 > 0.3 ? 0.4 : 0.3, medz: 'plienas-S355', A: p[1] / 1e4, panaud: r3(A / p[1]) };
+    for (let b = 0.4; b <= 1.6; b += 0.1) { const t = Math.min(0.1, b / 8), a = 4 * (b - t) * t * 1e4; if (a >= A) { const tt = Math.ceil((A / 1e4 / (4 * b)) * 1.12 * 200) / 200; return { profilis: `SHS${Math.round(b * 1000)}x${Math.round(tt * 1000)}`, a: r3(b), medz: 'plienas-S355', A: r3(4 * (b - tt) * tt), panaud: r3(A / 1e4 / (4 * (b - tt) * tt)) }; } }
+    return { profilis: 'SHS1600x100', a: 1.6, medz: 'plienas-S355', A: 0.6, panaud: r3(A / 6000) };
+  }
+  const fck = aukstu > 45 ? 60 : aukstu > 18 ? 50 : 35, sig = (fck / 1.5) * 0.975 + 0.025 * 435;      // 2,5 % armatūros
+  const A = N / (sig * 1000 * 0.62), a = Math.max(0.35, Math.ceil(Math.sqrt(A) * 20) / 20);
+  return { a: r3(a), medz: `gelzbetonis-C${fck}`, A: r3(a * a), panaud: r3(A / (a * a)) };
+}
+
+/** Vėjas pagal EN 1991-1-4: qp(z). vb – m/s, vietovė 0–IV. */
+const VIETOVES = { I: [0.01, 1], II: [0.05, 2], III: [0.3, 5], IV: [1, 10] };
+export function qp(z, vb = 24, vietove = 'III') {
+  const [z0, zmin] = VIETOVES[vietove], kr = 0.19 * (z0 / 0.05) ** 0.07, zz = Math.max(z, zmin), ln = Math.log(zz / z0), vm = kr * ln * vb;
+  return ((1 + 7 / ln) * 0.5 * 1.25 * vm * vm) / 1000;            // kN/m²
+}
+/** Pagrindo jėgos: aukštai [{z,h,B}] – B plotis statmenai vėjui. */
+export function vejas(aukstai, { vb, vietove, cf = 1.3 }) {
+  let V = 0, M = 0; const jegos = [];
+  for (const a of aukstai) { const F = cf * qp(a.z + a.h / 2, vb, vietove) * a.B * a.h; V += F; M += F * (a.z + a.h / 2); jegos.push(F); }
+  return { V, M, jegos };
+}
+/** Viršaus poslinkis gembei su kintamu EI (integruojama kreivė); jegos – per aukštą. */
+export function poslinkis(aukstai, jegos, EI) {
+  let Q = 0, M = 0; const m = new Array(aukstai.length);
+  for (let i = aukstai.length - 1; i >= 0; i--) { m[i] = M + Q * aukstai[i].h + (jegos[i] * aukstai[i].h) / 2; Q += jegos[i]; M = m[i]; }
+  let f = 0, d = 0, dmax = 0;
+  aukstai.forEach((a, i) => { const f1 = f + (m[i] / EI(i)) * a.h; const dd = ((f + f1) / 2) * a.h; d += dd; dmax = Math.max(dmax, dd / a.h); f = f1; });
+  return { virsuje: d, aukste: dmax };
+}
+/** Branduolio inercija abiem kryptimis: išorinės sienos t, vidinės 0,25, angų nuostolis 0,75. */
+export function branduolioInercija(br, t) {
+  const W = br.w + t, G = br.g + t, sk = br.moduliai.length;
+  const Ix = (W * G ** 3 - (W - 2 * t) * (G - 2 * t) ** 3) / 12 + Math.max(2, sk - 2) * 0.25 * (br.eilG ** 3 / 12 + br.eilG * ((br.g - br.eilG) / 2) ** 2) * 0.6;
+  const Iy = (G * W ** 3 - (G - 2 * t) * (W - 2 * t) ** 3) / 12 + 2 * 0.25 * (W ** 3 / 12) * 0.6;
+  return { x: Ix * 0.75, y: Iy * 0.75, A: 2 * t * (W + G - 2 * t) + (sk * br.eilG + 2 * br.w) * 0.25 * 0.8 };
+}
+
+/**
+ * Bendras skaičiavimas. d = { aukstai:[{nr,z,h,B:{x,y},plotas,paskirtis}], br, kolonos:[{x,y,…}], medziaga, sistema, vb, vietove, svoris:N kN }
+ */
+export function stabilumas(d) {
+  const H = d.aukstai.at(-1).z + d.aukstai.at(-1).h, E = 26e6;    // suirusio skerspjūvio C50–C60 efektyvus modulis, kN/m²
+  const Ax = vejas(d.aukstai.map((a) => ({ ...a, B: a.Bx })), d), Ay = vejas(d.aukstai.map((a) => ({ ...a, B: a.By })), d);
+  // Ax: vėjas išilgai y (plotis x) – lenkia apie x ašį; Ay: vėjas išilgai x
+  const fas = (kr) => d.krastoKolonos.reduce((s, k) => s + k.A * k[kr] ** 2, 0) * (d.medziaga === 'plienas' ? 210e6 : 26e6) * FASADO_DALIS[d.sistema];
+  const n = d.aukstai.length; let t = 0.3, rez;
+  for (; t <= 1.2001; t += 0.05) {
+    const I = branduolioInercija(d.br, t), Iv = branduolioInercija(d.br, Math.max(0.3, t * 0.5));
+    const maz = (i) => 1 - 0.75 * (i / n);
+    const EIx = (i) => E * (I.x + (Iv.x - I.x) * (i / n)) + fas('y') * maz(i), EIy = (i) => E * (I.y + (Iv.y - I.y) * (i / n)) + fas('x') * maz(i);
+    const px = poslinkis(d.aukstai, Ax.jegos, EIx), py = poslinkis(d.aukstai, Ay.jegos, EIy);
+    const Nbr = d.svoris * 0.45, sig = (Nbr * 1.35) / I.A / 1000;   // MPa
+    const daliaB = (E * I.x) / (E * I.x + fas('y')), e = (Ax.M * daliaB) / Nbr, ribaE = I.x / (I.A * ((d.br.g + t) / 2));
+    rez = { t: r3(t), tVirs: r3(Math.max(0.3, Math.ceil(t * 10) / 20)), posl: { y: px.virsuje, x: py.virsuje }, posA: Math.max(px.aukste, py.aukste), sig, e, ribaE, I };
+    if (Math.max(px.virsuje, py.virsuje) <= H / 500 && rez.posA <= 1 / 400 && sig <= 0.45 * (50 / 1.5) + 4) break;
+  }
+  const dmax = Math.max(rez.posl.x, rez.posl.y), f1 = 46 / H;      // EN 1991-1-4 F priedo apytikslė formulė
+  const slankumas = H / Math.min(Math.min(...d.aukstai.slice(0, Math.ceil(n / 2)).map((a) => Math.min(a.Bx, a.By))), 1e9);
+  return { ...rez, t: Math.min(rez.t, 1.2), H: r3(H), sistema: d.sistema, vejas: { Vx: Math.round(Ax.V), Mx: Math.round(Ax.M), Vy: Math.round(Ay.V), My: Math.round(Ay.M), qpVirs: r3(qp(H, d.vb, d.vietove)) },
+    poslinkis: r3(dmax), riba: r3(H / 500), santykis: Math.round(H / dmax), pakanka: dmax <= H / 500 && rez.posA <= 1 / 400, kilnojimas: rez.e > rez.ribaE * 1.6, f1: r3(f1), slankumas: r3(slankumas) };
+}
+export function parinkSistema(p, aukstu) {
+  if (p.sistema && p.sistema !== 'auto') return p.sistema;
+  return aukstu <= 30 ? 'branduolys' : aukstu <= 60 ? 'autrigeriai' : 'vamzdis';
+}
+
+// Gręžtinių polių laikomosios galios prielaidos (kPa); tikslias duoda geologiniai tyrimai.
+export const GRUNTAI = { silpnas: { qb: 1800, qs: 45, pav: 'Silpnas (dumblas, purus smėlis)' }, vidutinis: { qb: 3500, qs: 75, pav: 'Vidutinis (smėlis, priemolis)' }, stiprus: { qb: 6000, qs: 110, pav: 'Stiprus (tankus smėlis, moreninis priemolis)' } };
+/** Poliai: N kN (charakteristinė), plotas – rostverko stačiakampis. Grąžina skersmenį, ilgį, tinklelį. */
+export function poliai(N, bounds, grunt, M = 0) {
+  const g = GRUNTAI[grunt] || GRUNTAI.vidutinis; let ger = null;
+  const W = bounds.x1 - bounds.x0, G = bounds.y1 - bounds.y0;
+  for (const D of [0.6, 0.75, 0.9, 1.2, 1.5, 1.8]) for (let L = 12; L <= 60; L += 4) {
+    const R = ((Math.PI * D * D) / 4 * g.qb + Math.PI * D * L * g.qs) / 1.9;
+    const reikia = Math.ceil((N * 1.08 + (M * 6) / Math.min(W, G) * 0.35) / R), zi = 3 * D;
+    const nx = Math.floor((W - 2 * D) / zi) + 1, ny = Math.floor((G - 2 * D) / zi) + 1; if (nx < 2 || ny < 2 || nx * ny < reikia) continue;
+    const turis = (reikia * Math.PI * D * D * L) / 4 + reikia * 1.5; if (!ger || turis < ger.turis) ger = { D, L, R: Math.round(R), reikia, nx, ny, turis };
+  }
+  if (!ger) { const D = 1.8, L = 60, R = ((Math.PI * D * D) / 4 * g.qb + Math.PI * D * L * g.qs) / 1.9, nx = Math.max(2, Math.floor((W - 2 * D) / 5.4) + 1), ny = Math.max(2, Math.floor((G - 2 * D) / 5.4) + 1); ger = { D, L, R: Math.round(R), reikia: Math.ceil((N * 1.08) / R), nx, ny, nepakanka: nx * ny < Math.ceil((N * 1.08) / R) }; }
+  // tinklelis kuo arčiau reikiamo skaičiaus
+  let best = null;
+  for (let a = 2; a <= ger.nx; a++) for (let b = 2; b <= ger.ny; b++) if (a * b >= Math.min(ger.reikia, ger.nx * ger.ny)) { const s = a * b * 1000 + Math.abs(a / b - W / G); if (!best || s < best.s) best = { s, a, b }; }
+  const t = []; for (let i = 0; i < best.a; i++) for (let j = 0; j < best.b; j++) t.push([r3(bounds.x0 + ger.D + ((W - 2 * ger.D) * i) / (best.a - 1)), r3(bounds.y0 + ger.D + ((G - 2 * ger.D) * j) / (best.b - 1))]);
+  return { ...ger, taskai: t, skaicius: t.length, pakanka: !ger.nepakanka };
+}
