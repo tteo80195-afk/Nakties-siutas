@@ -1674,28 +1674,57 @@
     const fan = (P0, out, zf) => {
       if (P0.length < 3) return;
       const ids = P0.map((v) => (v.k >= 0 ? v.k : addV(v.q[0], v.q[1], zf)));
-      const cr = (P0[1].q[0] - P0[0].q[0]) * (P0[2].q[1] - P0[0].q[1]) - (P0[1].q[1] - P0[0].q[1]) * (P0[2].q[0] - P0[0].q[0]);
+      const cr = P0.reduce((m, v, k) => { const w = P0[(k + 1) % P0.length].q; return m + v.q[0] * w[1] - w[0] * v.q[1]; }, 0); // visas plotas – pirmi 3 taškai po kirpimo gali būti vienoje tiesėje
       for (let k = 1; k < P0.length - 1; k++) out.push(...(cr < 0 ? [ids[0], ids[k], ids[k + 1]] : [ids[0], ids[k + 1], ids[k]]));
     };
     const cut = r ? { x0: r.x0 - 60, x1: r.x1 + 60, y0: r.y0 - 60, y1: r.y1 + 60 } : null;
     const iPlot = [], iOut = [], iCut = [], iAll = [];
-    // kritika 1630 K1: po rūsiu žemės paviršiaus nėra (pro 1 a. laiptų angą matydavosi žolė rūsyje) – langeliai rūsio kontūro viduje (≥ 30 cm nuo krašto) praleidžiami
-    const BP = []; (p.levels || []).forEach((l) => { if (l.idx < 0) N.levelPolys(p, l.idx).forEach((q) => BP.push(q)); });
-    const edgeD = (q, P) => { let m = Infinity; for (let k = 0; k < P.length; k++) { const pr = G.proj(P[k], P[(k + 1) % P.length], q); if (pr.d < m) m = pr.d; } return m; };
-    const underBase = (x, y) => BP.some((P) => G.inPoly([x, y], P) && edgeD([x, y], P) >= 30);
+    // kritika 1630 K1, K1(a): patalpose, kurių grindys žemiau žemės (rūsys; nuleistas garažas, vonia), žemės paviršiaus nėra – iškerpama tiksliai
+    // pagal patalpos kontūrą (sienų ašis), langelis dalijamas (lygiame sklype visas sklypas – vienas langelis, todėl praleisti jo negalima)
+    const HOLE = [];
+    p.rooms.forEach((q) => {
+      if (N.isOutdoor(q) || !q.pts || q.pts.length < 3) return;
+      const zf = N.levelZ(p, q.level) + (N.Arch && N.Arch.floorOff ? N.Arch.floorOff(p, q) : 0);
+      if (q.level >= 0 && !q.pts.concat([G.centroid(q.pts)]).some((v) => zf < (flat ? TERRAIN_Y * 100 : TR.ground(p, v[0], v[1])) - 1)) return;
+      const n = q.pts.length, sg = q.pts.map((v, k) => { const u = q.pts[(k + 1) % n], w = q.pts[(k + 2) % n]; return (u[0] - v[0]) * (w[1] - u[1]) - (u[1] - v[1]) * (w[0] - u[0]); });
+      const convex = n === 4 && (sg.every((c) => c >= 0) || sg.every((c) => c <= 0));
+      (convex ? [q.pts] : T.ShapeUtils.triangulateShape(q.pts.map((v) => new T.Vector2(v[0], v[1])), []).map((t) => t.map((k) => q.pts[k]))).forEach((C) => {
+        const ar = C.reduce((m, v, k) => m + v[0] * C[(k + 1) % C.length][1] - C[(k + 1) % C.length][0] * v[1], 0);
+        if (Math.abs(ar) < 1) return;
+        const b = G.bbox(C), s2 = ar > 0 ? 1 : -1;
+        const fs = C.map((v, k) => { const u = C[(k + 1) % C.length], L = G.dist(v, u); return L < 1e-6 ? null : (q2) => (s2 * ((u[0] - v[0]) * (q2[1] - v[1]) - (u[1] - v[1]) * (q2[0] - v[0]))) / L; }).filter(Boolean);
+        HOLE.push({ fs, x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1 });
+      });
+    });
+    /** Iš iškilų gabalų atima iškilą duobę: kiekviena kraštinė nukerpa lauko dalį, likutis viduje išmetamas. */
+    const minusHole = (pcs, H) => pcs.flatMap((P0) => {
+      if (!P0.some((v) => v.q[0] > H.x0) || !P0.some((v) => v.q[0] < H.x1) || !P0.some((v) => v.q[1] > H.y0) || !P0.some((v) => v.q[1] < H.y1)) return [P0];
+      const o = [];
+      let rest = P0;
+      for (const f of H.fs) {
+        if (rest.every((v) => f(v.q) <= 1e-6)) return [P0]; // visas gabalas už kraštinės – nesikerta
+        if (rest.some((v) => f(v.q) < -1e-6)) o.push(clipF(rest, (q2) => -f(q2)));
+        rest = clipF(rest, f);
+        if (rest.length < 3) return [P0];
+      }
+      return o.filter((c) => c.length >= 3);
+    });
     for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
       const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
-      const q = [a, c, b, b, c, d];
       const cx = (xs[i] + xs[i + 1]) / 2, cy = (ys[j] + ys[j + 1]) / 2;
       const inCut = cut && cx > cut.x0 && cx < cut.x1 && cy > cut.y0 && cy < cut.y1;
-      if (BP.length && underBase(cx, cy)) continue;
+      const cell = [{ q: [xs[i], ys[j]], k: a }, { q: [xs[i + 1], ys[j]], k: b }, { q: [xs[i + 1], ys[j + 1]], k: d }, { q: [xs[i], ys[j + 1]], k: c }];
+      const hs = HOLE.filter((h) => h.x1 > xs[i] && h.x0 < xs[i + 1] && h.y1 > ys[j] && h.y0 < ys[j + 1]);
+      const pcs = hs.length ? hs.reduce(minusHole, [cell]) : [cell];
       if (ZE.length) {
         const zh = ZE.filter((e) => segHitsRect(e, xs[i], ys[j], xs[i + 1], ys[j + 1]));
         if (zh.length === 1 && !(SP && SPE.some((e) => segHitsRect(e, xs[i], ys[j], xs[i + 1], ys[j + 1])))) {
-          const e = zh[0], cell = [{ q: [xs[i], ys[j]], k: a }, { q: [xs[i + 1], ys[j]], k: b }, { q: [xs[i + 1], ys[j + 1]], k: d }, { q: [xs[i], ys[j + 1]], k: c }];
+          const e = zh[0];
           const tq = [];
-          fan(clipF(cell, e.f), tq, () => e.Z.z);
-          fan(clipF(cell, (qq) => -e.f(qq)), tq, (qq) => TR.ground(p, qq[0] + e.no[0] * 2, qq[1] + e.no[1] * 2));
+          pcs.forEach((pc) => {
+            fan(clipF(pc, e.f), tq, () => e.Z.z);
+            fan(clipF(pc, (qq) => -e.f(qq)), tq, (qq) => TR.ground(p, qq[0] + e.no[0] * 2, qq[1] + e.no[1] * 2));
+          });
           iAll.push(...tq);
           if (inPlot(i, j)) { iPlot.push(...tq); if (!inCut) iCut.push(...tq); } else iOut.push(...tq);
           continue;
@@ -1704,16 +1733,16 @@
       if (SP && xs[i] >= S.x - 0.1 && xs[i + 1] <= S.x + S.w + 0.1 && ys[j] >= S.y - 0.1 && ys[j + 1] <= S.y + S.d + 0.1) {
         const hits = SPE.filter((e) => segHitsRect(e, xs[i], ys[j], xs[i + 1], ys[j + 1]));
         if (hits.length === 1) {
-          const cell = [{ q: [xs[i], ys[j]], k: a }, { q: [xs[i + 1], ys[j]], k: b }, { q: [xs[i + 1], ys[j + 1]], k: d }, { q: [xs[i], ys[j + 1]], k: c }];
           const tIn = [], tOut = [];
-          fan(clipF(cell, hits[0].f), tIn);
-          fan(clipF(cell, (qq) => -hits[0].f(qq)), tOut);
+          pcs.forEach((pc) => { fan(clipF(pc, hits[0].f), tIn); fan(clipF(pc, (qq) => -hits[0].f(qq)), tOut); });
           iAll.push(...tIn, ...tOut);
           iPlot.push(...tIn); iOut.push(...tOut);
           if (!inCut) iCut.push(...tIn);
           continue;
         }
       }
+      let q = [a, c, b, b, c, d];
+      if (hs.length) { q = []; pcs.forEach((pc) => fan(pc, q)); }
       iAll.push(...q);
       if (inPlot(i, j)) {
         iPlot.push(...q);
@@ -1744,6 +1773,8 @@
     }
   }
 
+  /** Tik žemės tinklelis (be visos scenos) – tests/p-zeme-rusys.js. Grąžina { terrain, terrainPlot, terrainCut }. */
+  N.terrainMeshes = (p) => { const ctx = { p, root: new T.Group() }; buildTerrain(ctx, N.Terrain.siteOf(p)); return ctx; };
   function buildSite(ctx) {
     const { p, root } = ctx;
     const s = p.site || {};

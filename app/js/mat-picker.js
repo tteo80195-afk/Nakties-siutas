@@ -234,6 +234,11 @@
   });
   // rinkinio blokas kambario apdailos skydelyje (App.finishBlock – P; apgaubiama čia, kad nereikėtų liesti app.js)
   (function hook(n) { const A = N.App; if (A && typeof A.finishBlock === 'function') { if (!A.finishBlock._mpSet) { const base = A.finishBlock; A.finishBlock = function (r, compact) { const h = base.call(this, r, compact); return compact ? h : N.Apdaila.roomSetHtml(r) + h; }; A.finishBlock._mpSet = true; } return; } if (n < 200) setTimeout(() => hook(n + 1), 100); })(0);
+  /** Sausų patalpų (prieškambaris, koridorius, miegamasis, svetainė ir pan.) sienų plytelės – klaida (kopijuotojas dažnai uždeda vonios plytelių ir prieškambariui, kritika #6): nuimamos, sienos lieka dažytos. Virtuvė (prijuostė) ir šlapios patalpos – neliečiamos. */
+  const DRY_TILE_OK = new Set(['kitchen', 'sauna', 'garage', 'tech', 'storage', 'utility', 'laundry', 'boiler']);
+  N.Apdaila.fixDryTiles = (p) => { let n = 0; for (const r of (p && p.rooms) || []) { if (!r.tile || (N.isOutdoor && N.isOutdoor(r))) continue; const T = N.ROOM_TYPES[r.type] || {}; if (T.wet || DRY_TILE_OK.has(r.type)) continue; r.tile = null; n++; } if (n && p._rev != null) p._rev++; return n; };
+  // „Apstatyti visą namą“ prieš tai sutvarko sausų patalpų plyteles (furnishHouse – autofurnish.js; apgaubiama čia)
+  (function hookFH(n) { if (N.furnishHouse && !N.furnishHouse._mpFix) { const base = N.furnishHouse; N.furnishHouse = function (p, o) { try { N.Apdaila.fixDryTiles(p); } catch (e) { console.error(e); } return base.call(this, p, o); }; N.furnishHouse._mpFix = true; return; } if (n < 200) setTimeout(() => hookFH(n + 1), 100); })(0);
   // atspalviai nerodomi kaip atskiri katalogo variantai (N.matsOf – visiems sąrašams), tik kaip pasirinkta reikšmė
   // techninės medžiagos (tech: true – senieji epoksidai tik techninėms patalpoms; naujus žr. FABLE epoksidus) pasirinkimo sąraše nerodomos, bet N.MAT lieka (stiliai, projektai, sąmata)
   ['fl-epoxy-grey', 'fl-epoxy-beige'].forEach((id) => { if (N.MAT && N.MAT[id]) N.MAT[id].tech = true; });
