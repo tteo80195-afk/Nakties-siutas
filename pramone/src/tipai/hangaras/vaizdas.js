@@ -1,14 +1,7 @@
 // Hangarų 3D modeliai. Vietinės koordinatės: x – ilgis, y – aukštyn (apačia 0), z – plano y; sienoms +z – į lauką.
 import * as THREE from 'three';
-import { Forma, registruokMasinas } from '../../bendra/masinos-vaizdas.js';
+import { Forma, registruokMasinas, sviesosDeme } from '../../bendra/masinos-vaizdas.js';
 
-/* Kontūro (u,v) atkarpos pjūvyje: asis 0 – pastovus u (stačios linijos), 1 – pastovus v (gulsčios). */
-function atkarpos(kont, skyles, asis, c) {
-  const kirs = (k) => { const r = []; for (let i = 0; i < k.length; i++) { const a = k[i], b = k[(i + 1) % k.length]; if ((a[asis] > c) !== (b[asis] > c)) r.push(a[1 - asis] + (b[1 - asis] - a[1 - asis]) * (c - a[asis]) / (b[asis] - a[asis])); } return r.sort((x, y) => x - y); };
-  const s = kirs(kont); let at = []; for (let i = 0; i + 1 < s.length; i += 2) at.push([s[i], s[i + 1]]);
-  for (const h of skyles) { const q = kirs(h); for (let i = 0; i + 1 < q.length; i += 2) at = at.flatMap(([a, b]) => (q[i] >= b || q[i + 1] <= a ? [[a, b]] : [[a, q[i]], [q[i + 1], b]].filter(([x, y]) => y - x > 0.02))); }
-  return at;
-}
 class Tinklas { // greitas daugelio gretasienių rinkinys vienoje geometrijoje
   constructor() { this.p = []; this.n = []; }
   q(a, b, c, d) { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1; for (const p of [a, b, c, a, c, d]) { this.p.push(...p); this.n.push(n[0] / l, n[1] / l, n[2] / l); } }
@@ -16,12 +9,7 @@ class Tinklas { // greitas daugelio gretasienių rinkinys vienoje geometrijoje
   geom() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); return g; }
 }
 function siena(el, M) {
-  const { kontura, skyles, tipas, modulis } = el.meta.vaizdui, t = el.dydis[1], F = new Forma(M); F.e(kontura, t, el.medz, 0, 0, 0, skyles);
-  const us = kontura.map((q) => q[0]), vs = kontura.map((q) => q[1]), u0 = Math.min(...us), u1 = Math.max(...us), v1 = Math.max(...vs), T = new Tinklas(), z = t / 2;
-  if (tipas === 'horizontali') { for (let v = modulis; v < v1 - 0.05; v += modulis) for (const [a, b] of atkarpos(kontura, skyles, 1, v + 1e-4)) T.d(a, v - 0.02, z, b, v + 0.02, z + 0.012); for (let u = u0 + 6; u < u1 - 2; u += 6) for (const [a, b] of atkarpos(kontura, skyles, 0, u + 1e-4)) T.d(u - 0.03, a, z, u + 0.03, b, z + 0.018); } else if (tipas === 'vertikali') { for (let u = u0 + modulis; u < u1 - 0.05; u += modulis) for (const [a, b] of atkarpos(kontura, skyles, 0, u + 1e-4)) T.d(u - 0.02, a, z, u + 0.02, b, z + 0.012); } else if (tipas === 'banguota') {
-    const R = new Tinklas(); for (let u = u0 + 0.12; u < u1 - 0.1; u += 0.25) for (const [a, b] of atkarpos(kontura, skyles, 0, u + 1e-4)) { const y0 = a, y1 = b, w0 = 0.075, w1 = 0.045, zz = z + 0.035; R.q([u - w1, y0, zz], [u + w1, y0, zz], [u + w1, y1, zz], [u - w1, y1, zz]); R.q([u + w1, y0, zz], [u + w0, y0, z], [u + w0, y1, z], [u + w1, y1, zz]); R.q([u - w0, y0, z], [u - w1, y0, zz], [u - w1, y1, zz], [u - w0, y1, z]); } F.pr(R.geom(), el.medz);
-  }
-  if (T.p.length) F.pr(T.geom(), /^plokste-/.test(el.medz) ? el.medz.replace('plokste-', 'siule-') : 'plokste-siule'); return F.g;
+  const { kontura, skyles, tipas } = el.meta.vaizdui, F = new Forma(M), q = { horizontali: ':h', vertikali: ':v', banguota: ':b' }[tipas]; F.e(kontura, el.dydis[1], /^plokste-/.test(el.medz) && q ? el.medz + q : el.medz, 0, 0, 0, skyles); return F.g; // siūlės ir bangos – tekstūroje (masinos-vaizdas.js)
 }
 /* Stogo juosta pagal skerspjūvio liniją su išpjovomis [y0,y1,s0,s1] */
 function stogoGeom(v, tik, pakelta = 0) {
@@ -35,10 +23,8 @@ function stogoGeom(v, tik, pakelta = 0) {
   return { T, ties, S, ss, viso, skyle };
 }
 function stogas(el, M) {
-  const v = el.meta.vaizdui, F = new Forma(M), r = stogoGeom(v, false); F.pr(r.T.geom(), el.medz);
-  const lenkta = v.asis.length > 12, did = Math.max(v.y1 - v.y0, v.asis[v.asis.length - 1][0] - v.asis[0][0]), z = did < 45 ? 1 : did < 80 ? 1.5 : 2, R = new Tinklas(), h = 0.05, w = 0.05, t = v.storis; // plokščių siūlės (1 m plokštė); dideliam stogui rodoma kas antra – tankesnės iš toli susilieja į ratilus
-  for (let y = v.y0 + z / 2; y < v.y1; y += z) for (let i = 0; i + 1 < r.ss.length; i++) { const s0 = r.ss[i], s1 = r.ss[i + 1]; if (s1 - s0 < 0.05 || r.skyle((s0 + s1) / 2, y)) continue; const a = r.ties(s0, t - 0.005), b = r.ties(s1, t - 0.005), A = r.ties(s0, t + h), B = r.ties(s1, t + h); R.q([A[0], A[1], y + w * 0.6], [B[0], B[1], y + w * 0.6], [B[0], B[1], y - w * 0.6], [A[0], A[1], y - w * 0.6]); R.q([a[0], a[1], y + w], [b[0], b[1], y + w], [B[0], B[1], y + w * 0.6], [A[0], A[1], y + w * 0.6]); R.q([b[0], b[1], y - w], [a[0], a[1], y - w], [A[0], A[1], y - w * 0.6], [B[0], B[1], y - w * 0.6]); }
-  F.pr(R.geom(), el.medz);
+  const v = el.meta.vaizdui, F = new Forma(M), r = stogoGeom(v, false), g = r.T.geom(), P = g.attributes.position, lenkta = v.asis.length > 12, t = v.storis;
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(Array.from({ length: P.count }, (_, i) => [P.getZ(i), P.getX(i)]).flat(), 2)); F.pr(g, /^(stogo-plokste|skarda-profiliuota)$/.test(el.medz) ? el.medz + ':s' : el.medz); // plokščių briaunos kas 1 m – tekstūroje: iš toli nesudaro ratilų
   if (!lenkta) for (let i = 1; i + 1 < v.asis.length; i++) { const [x, y] = v.asis[i], kr = y > v.asis[i - 1][1] && y > v.asis[i + 1][1]; if (kr && !v.juostos.some((j) => Math.abs((j[2] + j[3]) / 2 - r.S[i]) < 0.2)) { const n0 = v.asis[i + 1], a = Math.atan2(y - n0[1], n0[0] - x); for (const q of [-1, 1]) F.d(0.34, 0.03, v.y1 - v.y0, x + q * 0.16, y + t + 0.03, 0, el.medz, -q * a); } }
   return F.g;
 }
@@ -106,8 +92,18 @@ const MODELIAI = [
   ['priziuros-kopecios', (el, M) => { const F = new Forma(M), [L, D, H] = el.dydis, m = el.medz, h = H - 1.1; F.d(1.3, 0.06, D, L / 2 - 0.65, h, 0, 'plienas-cinkuotas'); for (const x of [L / 2 - 1.25, L / 2 - 0.05]) for (const z of [-1, 1]) F.t([x, 0.12, z * (D / 2 - 0.05)], [x, H, z * (D / 2 - 0.05)], 0.03, m); for (const z of [-1, 1]) { F.t([-L / 2, 0.15, z * (D / 2 - 0.05)], [L / 2 - 1.25, h, z * (D / 2 - 0.05)], 0.04, m); F.t([-L / 2, 1.15, z * (D / 2 - 0.05)], [L / 2 - 1.25, H, z * (D / 2 - 0.05)], 0.025, m); F.t([L / 2 - 1.25, H, z * (D / 2 - 0.05)], [L / 2 - 0.05, H, z * (D / 2 - 0.05)], 0.025, m); for (const x of [-L / 2 + 0.2, L / 2 - 0.2]) F.c(0.1, 0.06, x, 0.1, z * (D / 2 - 0.1), 'guma-juoda', 'z', 10); } const n = Math.round(h / 0.22); for (let i = 1; i < n; i++) F.d(0.2, 0.03, D - 0.12, -L / 2 + (L - 1.25) * i / n, 0.15 + (h - 0.15) * i / n, 0, 'plienas-cinkuotas'); return F.g; }],
   ['siaudu-ritinys', (el, M) => { const F = new Forma(M), r = el.dydis[0] / 2; F.c(r, el.dydis[1] * 0.97, 0, r, 0, el.medz, 'x', 24); return F.g; }],
   ['fasado-prozektorius', (el, M) => { const F = new Forma(M), h = el.meta?.vaizdui?.h || 5; F.d(0.06, 0.06, 0.4, 0, 0.2, 0.2, 'irenginys-tamsus'); F.d(0.46, 0.08, 0.3, 0, 0.16, 0.42, 'irenginys-tamsus'); F.d(0.4, 0.03, 0.24, 0, 0.13, 0.42, el.medz); // šviesos dėmė ant žemės – tik vakare
-    for (let i = 1; i <= 20; i++) F.pr(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2).scale(0.3 * i, 1, 0.23 * i), 'sviesos-deme', 0, 0.07 + i * 0.002 - h, 0.23 * i * 0.6 + 2); return F.g; }],
+    F.pr(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2).scale(6, 1, 4.6), 'sviesos-deme', 0, 0.09 - h, 4.6); return F.g; }],
   ['pramoninis-sviestuvas', (el, M) => { const F = new Forma(M), [L, D] = el.dydis; F.d(L, 0.06, D, 0, 0.03, 0, 'aliuminis'); F.d(L - 0.06, 0.03, D - 0.06, 0, 0, 0, el.medz); for (const x of [-0.4, 0.4]) F.d(0.012, 0.28, 0.012, x, 0.08, 0, 'irenginys-tamsus'); return F.g; }],
+  ['grindu-sviesa', (el, M) => { const F = new Forma(M), r = el.meta.vaizdui.r; sviesosDeme(F, r * 2.3, r * 2.3, 0, 'grindu-sviesa'); return F.g; }],
+  ['darbuotojas', (el, M) => { // šalmas, ryški liemenė su atšvaitais, darbo kelnės
+    const F = new Forma(M), { nr = 0, eina } = el.meta?.vaizdui || {}, H = el.dydis[2] / 1.75, lie = ['liemene-geltona', 'liemene-oranzine', 'liemene-geltona'][nr % 3], sal = ['irenginys-baltas', 'dazai-geltoni', 'dazai-melyni'][nr % 3], kel = ['darbo-kelnes', 'darbo-kelnes-pilkos'][nr % 2], e = eina ? 0.2 : 0.03, el3 = (rx, ry, rz, x, y, z, m) => F.pr(new THREE.SphereGeometry(1, 12, 9).scale(rx, ry, rz), m, x, y, z);
+    for (const s of [-1, 1]) { const z = s * 0.09, x = s * e; F.t([0, 0.9, z], [x * 0.4 + 0.03, 0.5, z], 0.078, kel, 8); F.t([x * 0.4 + 0.03, 0.5, z], [x - 0.02, 0.09, z], 0.06, kel, 8); F.d(0.27, 0.09, 0.1, x + 0.04, 0, z, 'guma-juoda'); const r = eina ? [-s * 0.2 + 0.05, 0.92, s * 0.25] : [0.34, 1.12 + s * 0.04, s * 0.13], al = eina ? [-s * 0.1, 1.15, s * 0.25] : [0.08, 1.14, s * 0.25]; F.t([0, 1.42, s * 0.19], al, 0.052, kel, 7); F.t(al, r, 0.043, kel, 7); el3(0.05, 0.05, 0.04, ...r, 'oda-ranka'); }
+    el3(0.13, 0.14, 0.17, 0, 0.94, 0, kel); el3(0.135, 0.29, 0.195, 0, 1.22, 0, lie); el3(0.1, 0.08, 0.215, 0, 1.42, 0, lie); for (const y of [1.08, 1.24]) F.pr(new THREE.CylinderGeometry(1, 1, 0.04, 14, 1, true).scale(0.138, 1, 0.198), 'atsvaitas', 0, y, 0);
+    F.c(0.05, 0.12, 0, 1.52, 0, 'oda-ranka', 'y', 8); el3(0.095, 0.12, 0.08, 0.015, 1.64, 0, 'oda-ranka'); F.pr(new THREE.SphereGeometry(0.125, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), sal, 0, 1.68, 0); F.d(0.15, 0.014, 0.2, 0.09, 1.675, 0, sal); F.g.scale.setScalar(H); return F.g; }],
+  ['saugos-kugelis', (el, M) => { const F = new Forma(M), h = el.dydis[2]; F.d(0.36, 0.03, 0.36, 0, 0, 0, 'guma-juoda'); F.c(0.13, h - 0.03, 0, (h - 0.03) / 2 + 0.03, 0, el.medz, 'y', 14, 0.03); F.c(0.101, 0.13, 0, h * 0.5, 0, 'dazai-kelio', 'y', 14, 0.076); return F.g; }],
+  ['irankiu-vezimelis', (el, M) => { const F = new Forma(M), [w, d, h] = el.dydis; F.d(w, h - 0.18, d, 0, 0.14, 0, el.medz); F.d(w + 0.04, 0.03, d + 0.04, 0, h - 0.04, 0, 'nerudijantis'); for (let i = 0; i < 5; i++) F.d(w * 0.86, 0.015, 0.02, 0, 0.26 + i * 0.13, d / 2 + 0.01, 'nerudijantis'); for (const x of [-1, 1]) for (const z of [-1, 1]) F.c(0.07, 0.05, x * (w / 2 - 0.1), 0.07, z * (d / 2 - 0.06), 'guma-juoda', 'z', 10); F.d(0.32, 0.1, 0.18, -0.2, h - 0.01, 0, 'dazai-melyni'); F.d(0.3, 0.03, 0.05, 0.25, h - 0.01, 0.1, 'plienas-begis'); return F.g; }],
+  ['antzeminis-agregatas', (el, M) => { const F = new Forma(M), [w, d, h] = el.dydis; F.d(w, h * 0.68, d, 0, 0.32, 0, el.medz); F.d(w * 0.4, h * 0.36, 0.03, -w * 0.2, 0.52, d / 2 + 0.01, 'irenginys-tamsus'); F.d(w * 0.3, h * 0.3, 0.03, w * 0.26, 0.6, d / 2 + 0.01, 'irenginys-baltas'); for (const x of [-1, 1]) for (const z of [-1, 1]) F.c(0.22, 0.14, x * w * 0.32, 0.22, z * (d / 2 - 0.05), 'guma-juoda', 'z', 14); F.t([-w / 2, 0.35, 0], [-w / 2 - 0.8, 0.15, 0], 0.035, 'irenginys-tamsus'); F.c(0.05, 0.3, w * 0.3, h * 0.68 + 0.45, -d * 0.25, 'irenginys-tamsus', 'y', 10); return F.g; }],
+  ['gesintuvo-vezimelis', (el, M) => { const F = new Forma(M), h = el.dydis[2]; F.c(0.16, h * 0.62, 0, h * 0.42, 0, el.medz, 'y', 16); F.pr(new THREE.SphereGeometry(0.16, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), el.medz, 0, h * 0.73, 0); for (const z of [-1, 1]) { F.c(0.15, 0.05, -0.1, 0.15, z * 0.24, 'guma-juoda', 'z', 14); F.t([-0.14, 0.2, z * 0.17], [-0.22, h, z * 0.17], 0.018, 'irenginys-tamsus', 6); } F.t([-0.22, h, -0.17], [-0.22, h, 0.17], 0.018, 'irenginys-tamsus', 6); return F.g; }],
   ['aiksteles-linijos', (el, M) => { const F = new Forma(M), [w, L] = el.dydis, m = el.medz, b = 0.05, ln = (x, z, a, c) => F.d(a, 0.004, c, x, 0, z, m); ln(0, -L / 2, w, b); ln(0, L / 2, w, b); ln(0, 0, w, b); ln(-w / 2, 0, b, L); ln(w / 2, 0, b, L); for (const s of [-1, 1]) F.pr(new THREE.RingGeometry(5.95, 6, 40, 1, 0, Math.PI).rotateX(-Math.PI / 2), m, 0, 0.004, s * L / 2, 0, s > 0 ? 0 : Math.PI, 0); F.pr(new THREE.RingGeometry(2.95, 3, 48).rotateX(-Math.PI / 2), m, 0, 0.004, 0); return F.g; }],
   ['vartai-sportui', (el, M) => { const F = new Forma(M), [w, d, h] = el.dydis; for (const x of [-1, 1]) { F.d(0.08, h, 0.08, x * w / 2, 0, 0, el.medz); F.t([x * w / 2, h, 0], [x * w / 2, 0, -d + 0.2], 0.02, 'nerudijantis'); } F.d(w + 0.08, 0.08, 0.08, 0, h, 0, el.medz); F.d(w, 0.03, 0.03, 0, 0, -d + 0.2, 'nerudijantis'); return F.g; }],
   ['tribuna', (el, M) => { const F = new Forma(M), [w, L, h] = el.dydis, n = 5; for (let i = 0; i < n; i++) { const x = -w / 2 + (i + 0.5) * w / n, y = (i + 1) * h * 0.72 / n; F.d(w / n + 0.02, y, L, x, 0, 0, 'baldas-pilkas'); F.d(0.38, 0.06, L - 0.3, x + 0.12, y + 0.36, 0, 'dazai-melyni'); F.d(0.05, 0.36, L - 0.4, x + 0.12, y, 0, 'baldas-tamsus'); } F.d(0.04, 0.9, L, w / 2 - 0.02, h * 0.72, 0, 'plienas-cinkuotas'); return F.g; }],
@@ -120,4 +116,5 @@ const MODELIAI = [
   ['wc-kabina', (el, M) => { const F = new Forma(M), [w, d, h] = el.dydis; F.d(0.03, h - 0.15, d, w / 2, 0.15, 0, el.medz); F.d(w - 0.05, h - 0.15, 0.03, 0, 0.15, d / 2, 'durys-medis'); F.d(0.38, 0.4, 0.5, 0, 0, -d / 2 + 0.4, 'keramika'); F.d(0.4, 0.4, 0.16, 0, 0.4, -d / 2 + 0.1, 'keramika'); return F.g; }],
 ];
 export { Tinklas };
-export default (B) => { registruokMasinas(B); for (const [k, fn] of MODELIAI) B.registruokModeli(k, fn); void vart; };
+const MEDZ = { 'liemene-geltona': { spalva: '#c9e01f', siurkstumas: 0.7 }, 'liemene-oranzine': { spalva: '#f0661c', siurkstumas: 0.7 }, atsvaitas: { spalva: '#e9ecec', siurkstumas: 0.3 }, 'darbo-kelnes': { spalva: '#2a3548', siurkstumas: 0.85 }, 'darbo-kelnes-pilkos': { spalva: '#4a4d50', siurkstumas: 0.85 }, 'oda-ranka': { spalva: '#c99474', siurkstumas: 0.7 } };
+export default (B) => { registruokMasinas(B); for (const [k, v] of Object.entries(MEDZ)) B.registruokMedziaga(k, v); for (const [k, fn] of MODELIAI) B.registruokModeli(k, fn); void vart; };

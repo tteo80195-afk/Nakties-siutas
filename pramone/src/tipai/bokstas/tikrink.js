@@ -3,6 +3,7 @@ import { r3 } from './geom.js';
 import { SRAUTAI, znVietu } from '../../bendra/liftai-laiptai.js';
 import { saulesKelias, langoValandos } from '../daugiabutis/saule.js';
 import { ZYMA } from './konstrukcija.js';
+import { skaiciuok } from '../../statybininkas/skaiciuok.js';
 
 const R = (lygis, kodas, tekstas, vieta, taisyti) => ({ lygis, kodas, tekstas, vieta, ...(taisyti ? { taisyti: { param: taisyti } } : {}) });
 const GS = 'Gaisrinės saugos pagrindiniai reikalavimai';
@@ -54,6 +55,7 @@ export function tikrink(m) {
   if (['biurai', 'misrus'].includes(p.paskirtis) && !m.zonos.some((z) => z.paskirtis === 'wc-zn')) o.push(R('klaida', 'prieiga-wc', 'Nėra tualeto žmonėms su negalia', 'branduolys'));
   o.push(R('info', 'prieiga', `Įėjimas be slenksčio, liftai iki visų aukštų, tualetai su 1,5 m apsisukimo vieta, ${p.pozeminiai ? `${s.vietosSuNegalia} vietos žmonėms su negalia prie liftų (STR 2.03.01:2019 1 lentelė)` : 'požeminės saugyklos nėra – pritaikytas vietas numatyti sklype'} (STR 2.03.01:2019, punktai tikslinami)`, 'a1'));
   if (p.pozeminiai && s.vietosSuNegalia < znVietu(s.parkavimas)) o.push(R('klaida', 'prieiga-vietos', `Vietų žmonėms su negalia ${s.vietosSuNegalia}, reikia ${znVietu(s.parkavimas)} (STR 2.03.01:2019 1 lentelė)`, 'a-1'));
+  o.push(...parkavimoSprendimas(m));
   // --- konstrukcija ---
   const be = kolonosBeAtramos(m); if (be.length) o.push(R('klaida', 'kolona-be-atramos', `${be.length} kolonos neturi atramos žemesniame aukšte (pirma: x ${sk(be[0].x)}, y ${sk(be[0].y)}, z ${sk(be[0].z)})`, 'konstrukcija'));
   const kitaSist = { branduolys: 'autrigeriai', autrigeriai: 'vamzdis', vamzdis: 'diagrid' }[v.sistema];
@@ -83,4 +85,15 @@ function insoliacija(m, o) {
   const be = m.butai.filter((b) => Math.max(...b.krastai.map(val)) < 2), viso = m.butai.length;
   if (be.length) o.push(R('ispejimas', 'insoliacija', `${be.length} iš ${viso} butų lygiadienį gauna mažiau nei 2 val. saulės (STR 2.02.12:2026 36.3 p.). Pasukite pastatą sklype arba junkite šiaurinius butus su kampiniais`, 'aukstai', { siaure: ((m.param.siaure || 0) + 45) % 360 }));
   else o.push(R('info', 'insoliacija', `Visi ${viso} butai lygiadienį gauna ≥ 2 val. saulės (kaimyniniai pastatai neįvertinti)`, 'aukstai'));
+}
+
+const VIETOS_M2 = 30; // m² vienai vietai su pravažiavimais ir rampomis – prielaida
+/** Kai normos patikra randa per mažai stovėjimo vietų: kiek jų reikia pagal savivaldybės zoną, ar padėtų dar vienas rūsio lygis ir kokios saugyklos trūksta. Poreikį skaičiuoja src/normos, čia tik sprendimas. */
+export function parkavimoSprendimas(m) {
+  const q = skaiciuok(m).normos.find((x) => /^parkavimas_/.test(x.kodas)); if (!q || q.riba == null || q.reiksme >= q.riba) return [];
+  const yra = q.reiksme, zona = [[1, 0.25], [2, 0.5], [3, 0.75], [4, 1]].map(([z, k]) => [z, Math.ceil(q.riba * k)]), t = (v) => String(v).replace(/\B(?=(\d{3})+$)/g, ' ');
+  const pakanka = zona.filter(([, n]) => n <= yra).map(([z]) => z), reik = zona.find(([, n]) => n > yra), truksta = reik[1] - yra;
+  const rus = m.aukstai.filter((a) => a.nr < 0), h = rus.length >= 2 ? 3 : 3.4, gyl = r3((rus.length + 1) * h);
+  const rusys = gyl > 9 ? `dar vienas požeminis lygis netinka – grindys būtų ${sk(gyl)} m gylyje, leidžiama iki 9 m (${GS}, 3 priedo 2 p.)` : `dar vienas požeminis lygis duotų apie ${t(rus.length ? Math.round(yra / rus.length) : 0)} vietų`;
+  return [R('info', 'parkavimas-sprendimas', `Stovėjimas: yra ${t(yra)}, be mažinimo reikia ${t(q.riba)} vietų. Savivaldybės tarybos patvirtintose zonose mažiau: ${zona.slice(0, 3).map(([z, n]) => `${z} zonoje ${t(n)}`).join(', ')} (STR 2.06.04:2014, 108.1 p.). ${pakanka.length ? `Tiek vietų pakanka ${pakanka.join(' ir ')} zonoje; ${reik[0]} zonoje trūksta ${t(truksta)}` : `Net 1 zonoje trūksta ${t(truksta)}`} – tai atskira saugykla apie ${t(Math.ceil((truksta * VIETOS_M2) / 100) * 100)} m² (${VIETOS_M2} m² vienai vietai – prielaida); ${rusys}. Sklypo zoną patikslinti savivaldybėje.`, 'a-1')];
 }
