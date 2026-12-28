@@ -74,25 +74,33 @@
  {
   "kodas": "PIRTIS-KAITINIMO-T",
   "tema": "pirtys/temperatūra",
-  "reiksme": null,
+  "reiksme": {
+   "sausa": "80–100",
+   "garine": "50–80"
+  },
   "vienetas": "°C",
-  "taikymas": "HN 39 (ištrauktame tekste) saunos ar garinės temperatūros nenustato",
-  "saltinis": "HN 39:2016 „Pirčių visuomenės sveikatos saugos reikalavimai“, suvestinė nuo 2025-03-11",
-  "url": "https://e-seimas.lrs.lt/rs/actualedition/TAIS.260223/RnMUxHVJWV/format/ISO_PDF/",
-  "punktas": "-",
-  "data": "2025-03-11",
+  "taikymas": "įprastinės reikšmės (mokymų medžiaga, sausoje drėgmė iki 30 %); ar tai galiojančios HN 39 punktas, nepatvirtinta – akto tekstas neatsivėrė",
+  "saltinis": "kursai24.lt mokymų medžiaga (antrinis šaltinis)",
+  "url": "https://kursai24.lt/temos/pirties-patalpos/",
+  "punktas": "",
+  "data": "2026-12-28",
   "patikrinta": "ne"
  },
  {
   "kodas": "PIRTIS-PERSIR-PLOTAS",
   "tema": "pirtys/plotas",
-  "reiksme": null,
-  "vienetas": "m2/žm.",
-  "taikymas": "HN 39 ploto vienam žmogui nenustato (tik sėdėjimo vietos ir spintelės)",
-  "saltinis": "HN 39:2016 „Pirčių visuomenės sveikatos saugos reikalavimai“, suvestinė nuo 2025-03-11",
-  "url": "https://e-seimas.lrs.lt/rs/actualedition/TAIS.260223/RnMUxHVJWV/format/ISO_PDF/",
-  "punktas": "16",
-  "data": "2025-03-11",
+  "reiksme": {
+   "persirengimas-poilsis": 1.5,
+   "prausykla": 2.0,
+   "dusine": 1.0,
+   "kaitinimasis": 1.0
+  },
+  "vienetas": "m2/žm. (mažiausiai)",
+  "taikymas": "senesnė rekomendacija, galiojančioje HN 39:2016 ploto reikalavimo neradau – naudoti tik kaip orientyrą",
+  "saltinis": "sos03.lt straipsnis „Pirtys turi būti saugios sveikatai“ (antrinis, sena redakcija)",
+  "url": "http://www.sos03.lt/Pirtys_turi_buti_saugios_sveikatai",
+  "punktas": "",
+  "data": "2026-12-28",
   "patikrinta": "ne"
  },
  {
@@ -226,5 +234,64 @@
   "punktas": "-",
   "data": "nezinoma",
   "patikrinta": "ne"
+ },
+ {
+  "kodas": "WC-DARBUOTOJAI-UK",
+  "reiksme": {
+   "1-5": 1,
+   "6-25": 2,
+   "26-50": 3,
+   "51-75": 4,
+   "76-100": 5
+  },
+  "vienetas": "unitazai (ir tiek pat praustuvų) pagal darbuotojų skaičių",
+  "taikymas": "mišrios arba moterų patalpos darbe; LT darbovietėms skaičiaus neradau",
+  "tema": "pirtys_baseinai_wc",
+  "saltinis": "HSE (JK) lankstinukas INDG293, 1–2 lentelės (užsienio norma, ne LT)",
+  "url": "https://hse.gov.uk/pubns/indg293.PDF",
+  "punktas": "Table 1, Table 2",
+  "data": "2026-12-28",
+  "patikrinta": "taip"
+ },
+ {
+  "kodas": "WC-VYRAI-UK",
+  "reiksme": {
+   "1-15": [
+    1,
+    1
+   ],
+   "16-30": [
+    2,
+    1
+   ],
+   "31-45": [
+    2,
+    2
+   ],
+   "46-60": [
+    3,
+    2
+   ],
+   "61-75": [
+    3,
+    3
+   ],
+   "76-90": [
+    4,
+    3
+   ],
+   "91-100": [
+    4,
+    4
+   ]
+  },
+  "vienetas": "[unitazai, pisuarai] pagal vyrų skaičių",
+  "taikymas": "tik vyrų tualetai darbe",
+  "tema": "pirtys_baseinai_wc",
+  "saltinis": "HSE (JK) lankstinukas INDG293, 1–2 lentelės (užsienio norma, ne LT)",
+  "url": "https://hse.gov.uk/pubns/indg293.PDF",
+  "punktas": "Table 1, Table 2",
+  "data": "2026-12-28",
+  "patikrinta": "taip"
  }
 ]
