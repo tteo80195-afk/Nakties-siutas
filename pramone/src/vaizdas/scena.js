@@ -194,7 +194,8 @@ export class Vaizdas {
     this.piesk();
   }
   vidausTaskas(p) {
-    const svoris = (z) => plotas(z.kontura) * (/vestib|atrium|holas|registrat|poils|basein/i.test(z.paskirtis) ? 6 : /techn|wc|tualet|laiptin|lift|sandel|šacht/i.test(z.paskirtis) ? 0.1 : 1);
+    // pirmiausia – patalpa, kurią verta parodyti: erdvus vestibiulis, svetainė, baseinas, ne praėjimas
+    const svoris = (z) => { const A = plotas(z.kontura), r = `${z.paskirtis} ${z.pav || ''}`; return A * (/techn|wc|tualet|laiptin|lift|sand[eė]l|[sš]acht|korid|prie[sš]kamb|[iį][eė]jim|tamb/i.test(r) ? 0.1 : A > 40 && /vestib|atri|holas|registrat|poils|basein/i.test(r) ? 6 : /svetain/i.test(r) ? 3 : 1); };
     const a = this.akt, m = a.modelis; let f = aukstoRaktas(m, p.aukstas) || m.aukstai.find((q) => q.nr >= 0) || m.aukstai[0], z = m.zonos.find((q) => q.id === p.zona) || m.zonos.filter((q) => aukstoRaktas(m, q.aukstas) === f && !q.lauke).sort((u, w) => svoris(w) - svoris(u))[0]; this.zonaId = z?.id || null;
     if (z) f = aukstoRaktas(m, z.aukstas) || f;
     const c = p.taskas || (z ? centras(z.kontura) : centras(f.kontura)), k = z?.kontura || f.kontura; let g = null, gi = 0;

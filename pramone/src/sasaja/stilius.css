@@ -47,6 +47,7 @@ h1,h2,h3{font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
 .kr{grid-area:k;border-right:1px solid var(--rib)}.ds{grid-area:d;border-left:1px solid var(--rib)}
 .tab{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--rib);overflow-x:auto;scrollbar-width:none;flex:none}
 .tab::-webkit-scrollbar{display:none}
+.ds .tab{flex-wrap:wrap}.ds .tab button{padding:10px 8px 8px}
 .tab button{border:0;background:none;padding:12px 9px 10px;border-bottom:2px solid transparent;color:var(--tek2);white-space:nowrap}
 .tab button[aria-selected=true]{color:var(--tek);border-color:var(--ak);font-weight:600}
 .sk{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 16px 28px;min-height:0;overscroll-behavior:contain}
@@ -85,6 +86,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 /* skaičiai */
 .did{font-size:27px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .lent{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.lent td,.lent th{padding:7px 0;border-bottom:1px solid var(--rusv);text-align:left;font-weight:400;vertical-align:top}.lent td:last-child,.lent th:last-child{text-align:right;white-space:nowrap;padding-left:10px}
+.lent.eil td:first-child{width:44%}.lent.eil td:last-child{white-space:normal;text-wrap:balance}
 .lent th{color:var(--tek2);font-size:13px}
 .sk h3{font-size:15px;margin:20px 0 6px}.sk h3:first-child{margin-top:0}
 .rad{list-style:none;margin:0;padding:0}.rad li{padding:9px 0;border-bottom:1px solid var(--rusv);display:grid;grid-template-columns:18px 1fr;gap:8px}.rad .t{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#9aa3a8}.rad .klaida .t{background:var(--kl)}.rad .ispejimas .t{background:#d08a00}
