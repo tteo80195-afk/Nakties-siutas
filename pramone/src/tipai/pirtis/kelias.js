@@ -1,7 +1,7 @@
 // Lankytojo kelias plane: įėjimas → persirengimo → dušai → baseinas → pirtis → poilsis. Trumpiausias kelias (A*) pro duris, aplink baldus ir baseinus.
 import { apv, centras, ribos, suk, viduje } from '../../vidus/geom.js';
 
-const C = 0.4, KLIUTYS = new Set(['baldas', 'iranga', 'suolas', 'krosnis', 'kolona', 'baseinas']);
+const C = 0.4, UZRASAS = 5, LAUKE = 30, KLIUTYS = new Set(['baldas', 'iranga', 'suolas', 'krosnis', 'kolona', 'baseinas']);
 const PIRTYS = ['sauna', 'garine', 'rusiska', 'hamamas', 'infra'];
 
 function tinklas(zonos, elementai) {
@@ -12,6 +12,11 @@ function tinklas(zonos, elementai) {
     if (!KLIUTYS.has(e.rusis) || !e.pos || !e.dydis || (e.pos[2] || 0) > 1.6 || (e.pos[2] || 0) < -2.9 || e.sluoksnis === 'aplinka' && e.rusis !== 'baseinas') continue;
     for (const [dx = 0, dy = 0, dz = 0, kk = 0] of e.kartoti || [[0, 0, 0, 0]]) { if (dz > 1.6) continue; const k = (e.kampas || 0) + kk, a = e.dydis[0] / 2, b = e.dydis[1] / 2, m = Math.hypot(a, b) + 0.4, x = e.pos[0] + dx, y = e.pos[1] + dy; sr(x - m, y - m, x + m, y + m, (i, j, q) => { const [u, v] = suk([cx(i) - x, cy(j) - y], -k), t = Math.max(Math.abs(u) - a, Math.abs(v) - b); if (t < 0.05) kn[q] = 60; else if (t < 0.35) kn[q] = Math.max(kn[q], 5); }); }
   }
+  for (let q = 0; q < W * D; q++) if (zn[q] < 0 || Z[zn[q]].lauke) kn[q] = Math.max(kn[q], LAUKE);   // lankytojas neina per lauką, jei galima viduje
+  // Patalpų užrašai plane: kelias juos aplenkia (dydis – kaip „vaizdas/planas.js“, kai planas telpa į ~1100 px langą)
+  const RV = ribos(zonos.filter((z) => z.z === 0).flatMap((z) => z.kontura)), u = Math.max(0.16, (RV.y1 - RV.y0) / 45, (RV.x1 - RV.x0) / 28);
+  Z.forEach((z, k) => { const c = centras(z.kontura); if (!viduje(c, z.kontura)) return; const r = ribos(z.kontura), l = String(z.pav || '').length, n = Math.max(3, l * 0.56), st = r.d > r.w * 1.5 && n * u > r.w * 0.9, w = st ? r.d : r.w, h = st ? r.w : r.d, e = Math.min(u * 1.15, (w * 0.92) / n, h * 0.36), a = Math.max(l * 0.27, 2) * e + 0.15, b = e * 1.15 + 0.15;
+    const [A, B] = st ? [b, a] : [a, b], y = c[1] + (st ? 0 : e * 0.2); sr(c[0] - A, y - B, c[0] + A, y + B, (i, j, q) => { if (zn[q] === k) kn[q] = Math.max(kn[q], UZRASAS); }); });
   for (let q = W; q < W * D - W; q++) if (zn[q] >= 0 && kn[q] < 3 && [q - 1, q + 1, q - W, q + W].some((v) => zn[v] !== zn[q])) kn[q] = 3;   // ne palei pat sieną
   const pereiti = new Map(), sk = zonos.reduce((s, z) => s + z.durys.length, 0); if (!sk) return null;
   Z.forEach((z, k) => { for (const d of z.durys) { const t = Z.findIndex((q) => q.id === d.i), rk = Math.min(k, t) + '|' + Math.max(k, t); (pereiti.get(rk) || pereiti.set(rk, []).get(rk)).push(d); } });
@@ -57,4 +62,4 @@ export function lankytojoKelias(zonos, baseinai, elementai, grupes) {
     el.push({ id: `kelio-zymos-${zona}`, rusis: 'zenklas', aukstas: AUK, sluoksnis: 'vidus', pos: [apv(x), apv(y), 0.031], dydis: [0.24, 0.24, 0.005], kampas: 0, kontura: F, storis: 0.005, medz: 'v-metalas', kartoti: V.map((q) => [apv(q[0] - x), apv(q[1] - y), 0, apv(q[2] - k0, 1)]), meta: { kelias: zona } }); }
   return { keliai, stoteles, elementai: el };
 }
-function baseinoKrastas(T, b, nuo) { let g = null, gv = 1e9; const k = T.Z.findIndex((q) => q.id === b.r); for (let i = 0; i < T.zn.length; i++) { if (T.zn[i] !== k || T.kn[i] > 5) continue; const p = T.vt(i), dx = Math.max(0, Math.abs(p[0] - b.x) - b.w / 2), dy = Math.max(0, Math.abs(p[1] - b.y) - b.d / 2), t = Math.hypot(dx, dy); if (t > 0.95) continue; const v = Math.hypot(p[0] - nuo[0], p[1] - nuo[1]); if (v < gv) { gv = v; g = p; } } return g; }
+function baseinoKrastas(T, b, nuo) { let g = null, gv = 1e9; const k = T.Z.findIndex((q) => q.id === b.r); for (let i = 0; i < T.zn.length; i++) { if (T.zn[i] !== k || T.kn[i] >= 60) continue; const p = T.vt(i), dx = Math.max(0, Math.abs(p[0] - b.x) - b.w / 2), dy = Math.max(0, Math.abs(p[1] - b.y) - b.d / 2), t = Math.hypot(dx, dy); if (t > 0.95) continue; const v = Math.hypot(p[0] - nuo[0], p[1] - nuo[1]); if (v < gv) { gv = v; g = p; } } return g; }
