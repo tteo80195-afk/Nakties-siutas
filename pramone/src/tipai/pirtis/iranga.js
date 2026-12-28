@@ -7,7 +7,7 @@ import { dusuSk, wcSk } from './planas.js';
 
 // Rėmelis pirties patalpai: didžiausias stačiakampis su durimis ties y=0
 export function remelis(z, tp = 0.12) {
-  const e = tp / 2 + 0.01, d = z.durys[0].pos;
+  const e = tp / 2 + 0.04, d = z.durys[0].pos;
   if (z.apvalus) {                                                   // žiedo dalis: vidus – link centro
     const { c, Rh, zd, f, pus } = z.apvalus, ap = Rh, w = 2 * ap * Math.tan(Math.min(pus, 1)) - 2 * e - 0.1, dd = Math.min(zd * 1 - 2 * e, Math.sqrt(Math.max(1, ((Rh + zd) * 0.991) ** 2 - (w / 2) ** 2)) - Rh - 2 * e);
     const v = [Math.cos(f), Math.sin(f)], u = [v[1], -v[0]], o = [c[0] + v[0] * (Rh + e) - (u[0] * w) / 2, c[1] + v[1] * (Rh + e) - (u[1] * w) / 2];

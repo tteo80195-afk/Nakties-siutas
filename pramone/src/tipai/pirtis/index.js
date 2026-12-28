@@ -3,7 +3,7 @@ import { apv, plotas, ribos } from '../../vidus/geom.js';
 import { planuok, H, H_RUSIO, PIRTYS } from './planas.js';
 import { atkarpos, durys, langai, vidiniaiStiklai, sienuElementai, centrasT, isorine } from './sienos.js';
 import { irenkPirti } from './iranga.js';
-import { konstrukcija, KONSTR } from './konstrukcija.js';
+import { baseinoSkyle, konstrukcija, KONSTR } from './konstrukcija.js';
 import { MIKRO, N } from './normos.js';
 import { tikrink } from './tikrinimas.js';
 import { sablonai } from './sablonai.js';
@@ -22,7 +22,7 @@ export const parametrai = [
   jun('poilsis', 'Poilsio kambarys', L, true), jun('baras', 'Baras prie salės', L, true, { rodyti: didele }), jun('kavine', 'Kavinė prie vestibiulio', L, false, { rodyti: didele }), jun('terasa', 'Terasa', L, true),
   sk('sausos', 'Sausos saunos', P, 0, 4, 1), sk('garines', 'Garinės', P, 0, 3, 1), sk('rusiskos', 'Rusiškos pirtys', P, 0, 3, 0), sk('hamamai', 'Hamamai', P, 0, 2, 0), sk('infra', 'Infraraudonųjų kabinos', P, 0, 3, 0),
   pas('plaukimo', 'Plaukimo baseinas', B, 'nera', [['nera', 'Nėra'], ['12', '12,5 m'], ['25', '25 m']], { rodyti: salej }), sk('takeliai', 'Plaukimo takeliai', B, 2, 8, 3, '', { rodyti: (p) => salej(p) && p.plaukimo !== 'nera' }),
-  jun('siltas', 'Šiltas baseinas', B, true, { rodyti: (p) => p.kompozicija !== 'paviljonai' }), jun('saltas', 'Šaltas baseinas', B, true), jun('vaiku', 'Vaikų baseinas', B, false, { rodyti: salej }), jun('laukoBaseinas', 'Lauko šiltas baseinas', B, false, { rodyti: (p) => p.terasa || p.kompozicija === 'kiemas' }), sk('kubilai', 'Kubilai terasoje', B, 0, 6, 0, '', { rodyti: (p) => p.terasa }),
+  jun('siltas', 'Šiltas baseinas', B, true, { rodyti: (p) => p.kompozicija !== 'paviljonai' }), jun('saltas', 'Šaltas baseinas', B, true), jun('vaiku', 'Vaikų baseinas', B, false, { rodyti: salej }), jun('laukoBaseinas', 'Lauko šiltas baseinas', B, false, { rodyti: (p) => p.terasa || p.kompozicija === 'kiemas' }), sk('kubilai', 'Kubilai terasoje', B, 0, 6, 0, '', { rodyti: (p) => p.terasa }), jun('tvenkinys', 'Tvenkinys su lieptu', B, false, { rodyti: (p) => p.terasa }),
   pas('konstrukcija', 'Konstrukcija', K, 'gelzbetonis', Object.entries(KONSTR).map(([v, q]) => [v, q.pav])),
   pas('fasadas', 'Fasado apdaila', K, 'medis', [['rastai', 'Rąstai'], ['medis', 'Vertikalios termo lentos'], ['degintas', 'Deginta mediena'], ['plyta', 'Raudona plyta'], ['akmuo', 'Klintis'], ['skalda', 'Tamsus akmuo'], ['tinkas', 'Baltas tinkas'], ['varis', 'Vario lakštai']]),
   pas('stogas', 'Salės stogas', K, 'plokscias', [['plokscias', 'Plokščias'], ['dvislaitis', 'Dvišlaitis'], ['arkinis', 'Arkinis'], ['sedlinis', 'Šėdinis su šviesa iš šiaurės']], { rodyti: salej }), jun('zalias', 'Želdintas stogas', K, false, { rodyti: didele }),
@@ -45,7 +45,7 @@ export function normalizuok(param = {}) {
   if (!salej(p)) { keisk('plaukimo', 'nera', 'plaukimo baseinui reikia stačiakampės salės'); keisk('vaiku', false, 'vaikų baseinas dedamas tik stačiakampėje salėje'); keisk('stogas', 'plokscias', 'šios formos stogas savas'); }
   if (k === 'paviljonai') keisk('siltas', false, 'nameliams tinka kubilai ir lauko baseinas');
   if (p.persirengimas === 'bendras') { keisk('seimos', false, 'kai persirengimo kambarys bendras, šeimos kambario nereikia'); if (p.lankytojai > 30) keisk('persirengimas', 'atskiri', 'daugiau nei 30 lankytojų reikia atskirų persirengimo kambarių'); }
-  if (!p.terasa) { keisk('kubilai', 0, 'kubilai stovi terasoje'); if (k !== 'kiemas' && k !== 'elka') keisk('laukoBaseinas', false, 'lauko baseinui reikia terasos ar kiemo'); }
+  if (!p.terasa) { keisk('kubilai', 0, 'kubilai stovi terasoje'); keisk('tvenkinys', false, 'lieptas į tvenkinį eina iš terasos'); if (k !== 'kiemas' && k !== 'elka') keisk('laukoBaseinas', false, 'lauko baseinui reikia terasos ar kiemo'); }
   if (p.terasa && k === 'juosta' && p.kubilai > 3) keisk('kubilai', 3, 'mažos pirties terasoje telpa iki 3 kubilų');
   const viso = Object.values(PIRTYS).reduce((s, [q]) => s + p[q], 0);
   if (!viso) keisk('sausos', 1, 'pirtyje turi būti bent viena pirtis');
@@ -63,7 +63,7 @@ function statyk(p, kf) {
   const pl = planuok(p, kf), K0 = KONSTR[p.konstrukcija], f1 = FAS[p.fasadas];
   // Antras fasado akcentas: salė – kita medžiaga, kad tūriai skirtųsi
   const f2 = { rastai: 'p-termo-lentos', medis: 'p-tinkas', degintas: 'p-termo-lentos', plyta: 'p-klintis', akmuo: 'p-klintis', skalda: 'p-termo-lentos', tinkas: 'p-termo-lentos', varis: 'p-akmuo-tamsus' }[p.fasadas];
-  const K = { ...K0, pertvara: 'p-dazai', fasadas: (s) => (['sale', 'galerija'].includes(s.a.r) && p.kompozicija !== 'kupolai' && p.kompozicija !== 'juosta' && !(s.a.r === 'galerija' && p.kompozicija !== 'kiemas') ? f2 : f1), durys: (g) => ({ sauna: 'v-stiklas-pilkas', iejimas: 'v-stiklas', terasa: 'v-stiklas', stikl: 'v-stiklas', tarnyb: 'v-antracitas', avarinis: 'v-antracitas', gaisr: 'v-balta' })[g.tipas] || 'v-azuolas' };
+  const K = { ...K0, pertvara: 'p-dazai', pirtis: { drebule: 'p-drebule', termo: 'p-termo', kedras: 'p-kedras' }[p.suolai], fasadas: (s) => (['sale', 'galerija'].includes(s.a.r) && p.kompozicija !== 'kupolai' && p.kompozicija !== 'juosta' && !(s.a.r === 'galerija' && p.kompozicija !== 'kiemas') ? f2 : f1), durys: (g) => ({ sauna: 'v-stiklas-pilkas', iejimas: 'v-stiklas', terasa: 'v-stiklas', stikl: 'v-stiklas', tarnyb: 'v-antracitas', avarinis: 'v-antracitas', gaisr: 'v-balta' })[g.tipas] || 'v-azuolas' };
   const turH = Object.fromEntries(pl.turiai.map((t) => [t.id, t.h])), hS = (r) => (r.aukstas < 0 ? H_RUSIO : turH[r.turis] || H);
   const viso = [], truksta = [];
   for (const nr of [-1, 0, 1]) {
@@ -85,6 +85,7 @@ function statyk(p, kf) {
     return z;
   });
   for (const b of pl.baseinai) { b.plotas = apv(b.forma === 'apvalus' ? (Math.PI * b.w * b.w) / 4 : b.w * b.d, 1); b.turis = apv((b.plotas * (b.gyliai[0] + b.gyliai[1])) / 2, 1); }
+  for (const b of pl.baseinai) { const z = zonos.find((q) => q.id === b.r); (z.skyles ||= []).push(baseinoSkyle(b).map((q) => q.map((v) => apv(v)))); }
   pl.pr.turis = pl.baseinai.reduce((s, b) => s + b.turis, 0);
   el.push(...irenkPirti(zonos, pl.baseinai, p, pl.pr)); const { el: ke, kn } = konstrukcija(pl, viso, K, p, zonos); el.push(...ke);
   return { pl, zonos, el, kn, viso, truksta, K };
@@ -112,9 +113,10 @@ export function sukurk(param = {}) {
   for (const z of zonos) delete z.nr0; for (const e of el) if (typeof e.aukstas === 'number') e.aukstas = AID(e.aukstas);
   const R = ribos(pl.patalpos.flatMap((r) => r.poly)), sal = Math.max(...pl.turiai.map((t) => t.h * (t.aukstu || 1)));
   const lb = pl.patalpos.filter((r) => r.r === 'laiptine' && r.aukstas === 0), iej = zonos.find((z) => z.id === 'vestibiulis').durys.find((d) => d.tipas === 'iejimas');
+  const SG = p.tvenkinys ? Math.max(24, (R.x1 - R.x0) * 0.7) : 10;
   return {
     v: 1, tipas: 'pirtis', param: p, pav: 'Pirtis', pataisyta,
-    sklypas: { kontura: [[R.x0 - 10, R.y0 - 10], [R.x1 + 10, R.y0 - 10], [R.x1 + 10, R.y1 + 20], [R.x0 - 10, R.y1 + 20]].map((q) => q.map((v) => apv(v))), ivaziavimai: [[apv((iej?.pos[0] || 0) + 6), apv(R.y1 + 20)]], duobes: pl.baseinai.map((b) => [[b.x - b.w / 2, b.y - b.d / 2], [b.x + b.w / 2, b.y - b.d / 2], [b.x + b.w / 2, b.y + b.d / 2], [b.x - b.w / 2, b.y + b.d / 2]].map((q) => q.map((v) => apv(v)))) },
+    sklypas: { kontura: [[R.x0 - 10, R.y0 - SG], [R.x1 + 10, R.y0 - SG], [R.x1 + 10, R.y1 + 20], [R.x0 - 10, R.y1 + 20]].map((q) => q.map((v) => apv(v))), ivaziavimai: [[apv((iej?.pos[0] || 0) + 6), apv(R.y1 + 20)]], uzimta: zonos.filter((z) => z.id === 'terasa' || z.lauke).map((z) => z.kontura), duobes: pl.baseinai.map((b) => [[b.x - b.w / 2, b.y - b.d / 2], [b.x + b.w / 2, b.y - b.d / 2], [b.x + b.w / 2, b.y + b.d / 2], [b.x - b.w / 2, b.y + b.d / 2]].map((q) => q.map((v) => apv(v)))) },
     asys: { x: [...new Set(pl.patalpos.filter((r) => r.st && r.aukstas === 0 && !r.lauke).flatMap((r) => [r.st[0], r.st[2]]))].sort((a, b) => a - b), y: [...new Set(pl.patalpos.filter((r) => r.st && r.aukstas === 0 && !r.lauke).flatMap((r) => [r.st[1], r.st[3]]))].sort((a, b) => a - b) },
     aukstai, branduoliai: lb.map((r) => ({ id: r.id, kontura: r.poly, nuo: p.rusys && r.id === 'laiptine1' ? -1 : 1, iki: p.antras ? 2 : 1, liftai: r.id === 'laiptine1' ? 1 : 0, laiptines: 1 })),
     zonos, elementai: el, fasadai: [], stogas: { rusis: 'savas', nuolydis: 0, medz: 'p-stogo-danga', param: { salesStogas: p.stogas } },
