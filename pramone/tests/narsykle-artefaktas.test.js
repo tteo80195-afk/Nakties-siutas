@@ -39,3 +39,6 @@ test('santraukos skaičiai sutampa su dokumentų skaičiais – visi šablonai',
   }
   assert.equal(n, 48); assert.deepEqual(p.klaidos, []); await p.close();
 });
+test('telefone puslapis nelenda po Claude programėlės viršutine juosta', async () => {
+  const p = await A.puslapis({ plotis: 390, aukstis: 844, dpr: 0.5, be: '&be-sesiu' }), v = await p.evaluate(() => document.querySelector('meta[name=viewport]').content); assert.match(v, /width=device-width/); assert.doesNotMatch(v, /viewport-fit=cover/); await p.close();
+});
