@@ -1,4 +1,4 @@
-# e1228 PAGRINDINIS – būsena (2026-12-28, atnaujinta 10:22 UTC)
+# e1228 PAGRINDINIS – būsena (2026-12-28, atnaujinta 10:53 UTC)
 **Padaryta**
 - **1, 2 žemė** `41a2a30f`: `p-zeme-rusys` 2/4 → 4/4 (86 šablonai + 9 projektai), `kokybe-garazas` 4/4, `kritika-zole-rusyje` 5/5 (paskutinę klaidą pataisė IŠORĖ). **4 krovimas**: 8,8 → 2,98 s (3 kartai; be atsargos). **6** žyma pagal kamerą. **7** `p-dalijimas` 4/4; „Kopijuoti kontūrą“ 16,5 → 1,1 s.
 - **BAIGTA 9** `b5cba5ba`: šablonų ir vedlio sraigtiniai laiptai pasukami į laisvas grindis, stulpas – kliūtis: `kokybe-vaikscioti` 20/20. **Mano regresija (rado KOKYBĖ):** ranka dedamų laiptų posūkis numušė Aruodo 22 / 28 / 35 – išimta `0338ccf6`. **19** (E – durys, į kurias žiūrima): dviaukstis-180 10/25 → 25/25, miesto-3 24/24, klasika-mansarda 26/27 (1 – neišsiaiškinta).
@@ -8,7 +8,10 @@
 - **R2, R42** langai ir durys nebekabo ore: paslėptų dalių piešiama 83 ir 101 → 0; **R37** „Parodyk už mane“ paruošto namo nekeičia (buvo +11 093 €); R39, R44, R45, R33, R38, R40 – tekstai ir lango vieta; **R26** „Namas kraunasi…“; R1 tikrinta Žemoje, Vidutinėje ir Aukštoje – baldai matomi. „Atšaukti“ vos atidarius dviaukstis-180 ir vila-220 buvo aktyvus (1 žingsnis) → 0. Testas `p-gidas-statyba` 4/4.
 - **BAIGTA 10**: 7 šablonuose sutampančių plokštumų ~50 → 7, platesnėje imtyje (20) 19 be nė vienos.
 **Nepatikrinta:** `dist/` artefakto aplinkoje; pilnas fuzz 500; Aruodo namų % po šiandienos pakeitimų (tik `kokybe-aruodas` 6/6).
-**Likutis:** nepasiekiami aukštai – 21+ šablonų ir be baldų (laiptai užima visą holą arba du maršai prasideda tame pačiame gale); **taip pat ir 3c80** (`miesto-3`, `inf-ma-0r-3m-03`, `g-2-1-2-4`, `g-15-1-2-5`, `g-3-0-4-2` – palyginta `40021f15`). Vartų 5a paraudo tik pasikeitus imčiai. R6, R12, R13, R22, R30, R35, R43 – nespėta (smulkmenos, pirma ėjo A++ ir regresijos).
+**Laiptai (5a, rado imtis iš 322 šablonų; klaida yra ir 3c80):** trys bendros priežastys pataisytos `9d1e32cd` – angos aptvaras stovėjo skersai sukrautų laiptų, rūsio anga buvo po pirma pakopa, ankštame hole neįlipama iš šono. `g-2-1-2-4`, `g-3-0-4-2`: nepasiekiami 3 / 8 kambariai → 0. Likę šablonai skaičiuojami.
+**→ KOKYBĖ (skubu, prieš vartus): `kokybe-pasiekiamumas.js` raktas `key(x, y, l)` be aukščio klysta sukrautuose laiptuose.** Rūsio laiptų viršus (0 a., −0,3 m) pažymi langelį, ir laiptai virš jo (0 a., +2,4 m) laikomi jau aplankytais. Įrodymas `g-15-1-2-5`: tikru `_collide` / `_floorAt` nueinama 0 → 3,10 m, 1 a., o testas sustoja ties 2,33 m. Siūlymas: prie rakto pridėti `Math.round(y / 1.2)`. Testo nekeičiu – sprendi tu.
+**→ KOKYBĖ: „trikampis be stogo“ neatkartota** – ta pati galva 14/14 (`kokybe-kritika31`) ir 3 / 3 atskirai; tikėtina, 400 ms laukimas esant apkrovai. Prašau pakartoti vieną.
+**Likutis:** R6, R12, R13, R22, R30, R35, R43 – nespėta (smulkmenos, pirma ėjo A++ ir regresijos).
 **Neatkartota:** R19 (šablono terasa dvigubu spustelėjimu pažymima); klaidingas „išėjo už sklypo ribų“ (0 iš 432), „prilipusi kamera“.
 **Prašymai ir pakeitimai svetimuose failuose**
 - → IŠORĖ: `i2-gl-g-nasumas.js` (suliejimas pagal etapą, aukštą, dalį; `cutaway`), `p-sablonai.js build()` (sraigtinių posūkis, `fitA`), `i-site.js` / `i-sklypas.js` (laiptai 4 mm siauresni, bortai +3 mm). R15: šablono pavadinimas „L formos“, o `form: U`.
