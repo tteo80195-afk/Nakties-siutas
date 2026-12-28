@@ -107,9 +107,10 @@ export class Vaizdas {
     if (this.apl) { ismesk(this.apl); this.apl.traverse((o) => o.userData.savas && o.geometry?.dispose()); }
     this.apl = new THREE.Group();
     const pp = [...this.pastatai.values()].map((x) => { const f = x.modelis.aukstai.filter((a) => a.nr >= 0)[0] || x.modelis.aukstai[0], t = (k) => (k || []).map((p) => { const q = sukimas(p, [0, 0], x.kampas); return [q[0] + x.pos[0], q[1] + x.pos[1]]; }); return { modelis: x.modelis, kontura: t(f?.kontura), sklypas: t(x.sklypas?.kontura), ivaziavimai: t(x.sklypas?.ivaziavimai?.filter((q) => Array.isArray(q) && q.length === 2)) }; });
-    try { this.apl.add(sukurkSklypa(pp, M, { laikas: this.laikas })); } catch (e) { console.warn('Sklypas:', e.message); }
-    const a = aplinkaPagal(this.aplinka);
-    if (a && pp[0]) try { const b = this.dezute(), o = a.sukurk(pp[0].sklypas.length ? pp[0].sklypas : pp[0].kontura, { kontura: pp[0].kontura, pastatai: pp, dydis: [b.max.x - b.min.x, b.max.z - b.min.z, b.max.y], laikas: this.laikas }, M); if (o) this.apl.add(o); } catch (e) { console.warn(`Aplinka „${this.aplinka}“: ${e.message}`); }
+    const a = aplinkaPagal(this.aplinka), visi = pp.flatMap((q) => q.sklypas.length ? q.sklypas : q.kontura), rb = visi.length ? [Math.min(...visi.map((q) => q[0])), Math.min(...visi.map((q) => q[1])), Math.max(...visi.map((q) => q[0])), Math.max(...visi.map((q) => q[1]))] : null;
+    this.dangus.visible = !a;
+    if (!a) try { this.apl.add(sukurkSklypa(pp, M, { laikas: this.laikas })); } catch (e) { console.warn('Sklypas:', e.message); }
+    if (a && pp[0]) try { const b = this.dezute(), o = a.sukurk(pp.length > 1 ? [[rb[0], rb[1]], [rb[2], rb[1]], [rb[2], rb[3]], [rb[0], rb[3]]] : pp[0].sklypas.length ? pp[0].sklypas : pp[0].kontura, { kontura: pp[0].kontura, konturai: pp.map((q) => q.kontura), pastatai: pp, dydis: [b.max.x - b.min.x, b.max.z - b.min.z, b.max.y], laikas: this.laikas }, M); if (o) this.apl.add(o); } catch (e) { console.warn(`Aplinka „${this.aplinka}“: ${e.message}`); }
     this.s.add(this.apl); this.r.shadowMap.needsUpdate = true;
   }
   rezimas(rez, param = {}, kamera = true) {
@@ -124,12 +125,26 @@ export class Vaizdas {
     const kl = [];
     if (rez === 'aukstas') { const a = aukstoRaktas(x.modelis, param.aukstas) || x.modelis.aukstai.find((q) => q.nr >= 0) || x.modelis.aukstai[0]; this.param = { ...param, aukstas: a.id }; kl.push(new THREE.Plane(new THREE.Vector3(0, -1, 0), a.z + Math.min(a.h - 0.35, param.pjovimas || 1.6))); }
     if (rez === 'pjuvis') { const b = this.dezute(), t = param.vieta ?? 0.5, iX = param.asis === 'x'; kl.push(iX ? new THREE.Plane(new THREE.Vector3(-1, 0, 0), b.min.x + (b.max.x - b.min.x) * t) : new THREE.Plane(new THREE.Vector3(0, 0, -1), b.min.z + (b.max.z - b.min.z) * t)); }
+    this.gruntas(rez === 'pjuvis' ? param : null);
     this.r.clippingPlanes = kl; bendri.uPjuvis.value = kl.length ? 1 : 0; this.pusesNaujai(kl.length > 0);
     if (this.apl) this.apl.visible = true;
     this.vaiksto = rez === 'vidus'; this.v.enabled = !this.vaiksto; this.kam.fov = this.vaiksto ? 62 : 38;
     this.r.shadowMap.needsUpdate = true;
     if (kamera || pries !== rez) this.kameraPagal(rez, this.param, kamera === 'iskart' ? 0 : 550);
     this.piesk();
+  }
+  // Gruntas pjūvyje: siena po žeme su angomis rūsiams, kad pastatas nekabėtų virš dangaus
+  gruntas(p) {
+    if (this.gr) { this.gr.geometry.dispose(); this.gr.removeFromParent(); this.gr = null; } if (!p) return;
+    const b = this.dezute(), iX = p.asis === 'x', t = p.vieta ?? 0.5, c = iX ? b.min.x + (b.max.x - b.min.x) * t : b.min.z + (b.max.z - b.min.z) * t, f = new THREE.Shape([[-700, -160], [700, -160], [700, -0.42], [-700, -0.42]].map((q) => new THREE.Vector2(...q)));
+    for (const x of this.pastatai.values()) {
+      const po = x.modelis.aukstai.filter((a) => a.nr < 0); if (!po.length) continue; let m0 = Infinity, m1 = -Infinity; const z0 = Math.min(...po.map((a) => a.z)) - 0.35;
+      for (const a of po) { const k = a.kontura.map((q) => { const w = sukimas(q, [0, 0], x.kampas); return iX ? [w[1] + x.pos[1], w[0] + x.pos[0]] : [w[0] + x.pos[0], w[1] + x.pos[1]]; }); k.forEach((u, i) => { const w = k[(i + 1) % k.length]; if ((u[1] - c) * (w[1] - c) <= 0 && u[1] !== w[1]) { const v = u[0] + ((w[0] - u[0]) * (c - u[1])) / (w[1] - u[1]); m0 = Math.min(m0, v); m1 = Math.max(m1, v); } }); }
+      if (m1 > m0) f.holes.push(new THREE.Path([[m0, z0], [m1, z0], [m1, -0.43], [m0, -0.43]].map((q) => new THREE.Vector2(...q))));
+    }
+    const g = new THREE.ShapeGeometry(f); this.grM ||= new THREE.MeshBasicMaterial({ color: '#8f8371', side: THREE.DoubleSide }); this.gr = new THREE.Mesh(g, this.grM);
+    if (iX) { this.gr.rotation.y = -Math.PI / 2; this.gr.position.set(c - 1.2, 0, 0); } else this.gr.position.set(0, 0, c - 1.2);
+    this.s.add(this.gr);
   }
   pusesNaujai(abi) { // pjūvyje matyti ir vidinės pusės – jos dažomos „pjūvio“ spalva
     if (this.abi === abi && !this.pastatai.size) return; this.abi = abi;

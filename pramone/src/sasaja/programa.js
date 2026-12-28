@@ -124,7 +124,7 @@ export function paleisk(app) {
       el.append(h('h3', {}, 'Pastatai sklype'), pastatuSar(true), h('button', { class: 'mg', html: `${IK.plius}Pridėti pastatą`, onclick: pridekLanga }),
         h('h3', {}, 'Vieta sklype'), h('div', { style: 'display:grid;gap:8px' }, lk('Į rytus', b.pos[0], -500, 500, 1, 'm', (q, v) => { q.pos = [v, q.pos[1]]; }), lk('Į pietus', b.pos[1], -500, 500, 1, 'm', (q, v) => { q.pos = [q.pos[0], v]; }), lk('Pasukimas', b.kampas, -180, 180, 5, '°', (q, v) => { q.kampas = v; })));
       const sus = susikerta(); if (sus) el.append(h('p', { style: 'color:var(--kl)' }, sus));
-      const ap = visosAplinkos(); if (ap.length) { const s = h('select', { 'aria-label': 'Aplinka', style: 'width:100%', onchange: () => keiskProjekta((p) => { p.aplinka = s.value || null; }) }, h('option', { value: '' }, 'Paprastas sklypas'), ap.map((a) => h('option', { value: a.id }, a.pav || a.id))); s.value = P.aplinka || ''; el.append(h('h3', {}, 'Aplinka'), h('div', { class: 'lk' }, s)); }
+      const ap = visosAplinkos(); if (ap.length) { const s = h('select', { 'aria-label': 'Aplinka', style: 'width:100%', onchange: () => keiskProjekta((p) => { p.aplinka = s.value || null; }) }, h('option', { value: '' }, 'Pagal pastatą'), h('option', { value: 'paprasta' }, 'Paprastas sklypas'), ap.map((a) => h('option', { value: a.id }, a.pav || a.id))); s.value = P.aplinka || ''; el.append(h('h3', {}, 'Aplinka'), h('div', { class: 'lk' }, s)); }
     }
     const plotKont = (b) => { const d = modelis(b).m.aukstai.reduce((r, a) => { const q = dezute(a.kontura); return { x0: Math.min(r.x0, q.x0), y0: Math.min(r.y0, q.y0), x1: Math.max(r.x1, q.x1), y1: Math.max(r.y1, q.y1) }; }, { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }); return isUtil.stac(d, b); };
     function susikerta() { for (let i = 0; i < P.pastatai.length; i++) for (let j = i + 1; j < P.pastatai.length; j++) if (isUtil.kertasi(plotKont(P.pastatai[i]), plotKont(P.pastatai[j])) > 0.5) return `„${P.pastatai[i].pav}“ ir „${P.pastatai[j].pav}“ užlipa vienas ant kito. Pakeiskite vietą.`; return null; }
@@ -133,11 +133,12 @@ export function paleisk(app) {
       pild(null); document.body.append(d); d.showModal();
     }
 
+    function aplinkosId() { const v = visosAplinkos().map((a) => a.id), t = tipas(aktyvus(P).tipas), n = t.aplinka || { bokstas: 'miestas', hangaras: 'pramone', parkingas: 'miestas' }[t.id] || 'parkas'; return P.aplinka || (v.includes(n) ? n : v.find((q) => q !== 'dangus') || null); }
     // vaizdas
     function atnaujinkVaizda(kamera = false) {
       const b = aktyvus(P), x = modelis(b), m = x.m, a3 = S.rodinys === '3d' && V; if (!m.aukstai.some((a) => a.id === S.aukstas)) S.aukstas = null;
       kur3d.hidden = !a3; kurPl.hidden = !!a3; rodinys.rasyk(S.rodinys); rezS.rasyk(S.rez); rezS.el.hidden = !a3; eit.hidden = !(a3 && S.rez === 'vidus');
-      if (V) { if (V.laikas !== P.laikas) V.nustatykLaika(P.laikas); V.aplinka = P.aplinka; const t0 = performance.now(); V.nustatyk(P.pastatai.map((q) => ({ id: q.id, modelis: modelis(q).m, pos: q.pos, kampas: q.kampas })), b.id); x.ms3d = performance.now() - t0; if (a3) V.rezimas(S.rez, S.rez === 'pjuvis' ? S.pjuvis : { aukstas: S.aukstas, zona: S.zona }, kamera); V.pazymek(S.pazymeti || (S.pasirinkta ? [S.pasirinkta] : null)); }
+      if (V) { if (V.laikas !== P.laikas) V.nustatykLaika(P.laikas); V.aplinka = aplinkosId(); const t0 = performance.now(); V.nustatyk(P.pastatai.map((q) => ({ id: q.id, modelis: modelis(q).m, pos: q.pos, kampas: q.kampas })), b.id); x.ms3d = performance.now() - t0; if (a3) V.rezimas(S.rez, S.rez === 'pjuvis' ? S.pjuvis : { aukstas: S.aukstas, zona: S.zona }, kamera); V.pazymek(S.pazymeti || (S.pasirinkta ? [S.pasirinkta] : null)); }
       laikas.innerHTML = P.laikas === 'vakaras' ? IK.saule : IK.menulis; laikas.setAttribute('aria-label', P.laikas === 'vakaras' ? 'Rodyti dieną' : 'Rodyti vakarą'); laikas.title = laikas.getAttribute('aria-label');
       const auk = !a3 || S.rez === 'aukstas' || S.rez === 'vidus'; if (auk) S.aukstas ??= pirmas(); valdikliai.hidden = !(auk || S.rez === 'pjuvis');
       if (auk) {
