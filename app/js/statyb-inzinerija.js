@@ -685,5 +685,7 @@
   }
   Object.assign(S, { mepSheets, sheetPage, sheetPages, sheetsPdf, ltPdf, mepPdf: (p) => sheetsPdf(p, mepSheets(p)), drawPrims, sheetKit: { Out, Sym, Column, Sch, C, FLAG, circ, scaleBar, fn, short } });
   /** Lapų rūšys ir jų pavadinimai (inžinerijos planai, schemos, mazgai) – sąrašas kitiems moduliams. */
-  DR.SHEETS = () => Object.keys(DR.kinds).map((k) => ({ kind: k, name: DR.kinds[k].name || k }));
+  // Statybininko lapų sąrašas – duomenys (ne funkcija): ką galima atsispausdinti, su pavadinimais (kokybės patikra skaito šį sąrašą).
+  const SHEET_NAMES = { det: 'Konstrukcijų mazgai M-1…', wsched: 'Langų ir durų žiniaraštis', fzones: 'Fasadų zonos', struct: 'Konstrukcijų schema', 'mep-el1': 'Inžinerija – elektra: apšvietimas', 'mep-el2': 'Inžinerija – elektra: rozetės, galia ir silpnos srovės', 'mep-vn': 'Inžinerija – vandentiekis ir nuotekos', 'mep-sild': 'Inžinerija – šildymas', 'mep-ved': 'Inžinerija – vėdinimas', 'mep-skydas': 'Elektros skydo vienlinijinė schema', 'mep-stovai': 'Vandentiekio ir nuotekų stovų schema', 'mep-sildschema': 'Šildymo sistemos schema', 'mep-vedschema': 'Vėdinimo sistemos schema', mz: 'Konstrukcijų mazgai iš šio namo sluoksnių' };
+  Object.defineProperty(DR, 'SHEETS', { enumerable: true, configurable: true, get: () => Object.keys(DR.kinds).map((k) => ({ kind: k, name: DR.kinds[k].name || SHEET_NAMES[k] || k })) });
 })();
