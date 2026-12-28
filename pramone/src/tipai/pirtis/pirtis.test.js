@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import pirtis from './index.js'; import { atsitiktiniai, klaidos } from './bandymai.js'; import { centras, viduje } from '../../vidus/geom.js'; import { planas } from '../../vaizdas/planas.js'; import { skaiciuok } from '../../statybininkas/skaiciuok.js';
+import pirtis from './index.js'; import { atsitiktiniai, klaidos } from './bandymai.js'; import { centras, viduje } from '../../vidus/geom.js'; import { planas } from '../../vaizdas/planas.js'; import { pastaba } from './normos.js'; import { pjuvioVieta } from '../../branduolys/patalpos.js'; import { skaiciuok } from '../../statybininkas/skaiciuok.js';
 
 test('šablonai: bent 6, skirtingos formos, be klaidų ir be pataisymų', () => {
   assert.ok(pirtis.sablonai.length >= 6); assert.ok(new Set(pirtis.sablonai.map((s) => s.param.kompozicija)).size >= 6);
@@ -133,5 +133,20 @@ test('planas: įėjimo žymeklis virš matmens, lankytojo kelias neina per lauk�
       if (i > 1) assert.ok(vid.some((z) => viduje(x, z.kontura)) || vid.some((z) => z.durys.some((d) => Math.hypot(d.pos[0] - x[0], d.pos[1] - x[1]) < 1.2)), `${s.id}: ${k.pav} eina per lauką (${x})`);
       assert.ok(Math.abs(x[0] - c[0]) > A || Math.abs(x[1] - c[1]) > B, `${s.id}: ${k.pav} eina per užrašą „${v.pav}“`);
     }
+  }
+});
+
+test('klientas nemato darbinių pastabų, o šablonai atsidaro be įspėjimų', () => {
+  for (const s of pirtis.sablonai) for (const q of pirtis.tikrink(pirtis.sukurk(s.param))) {
+    assert.doesNotMatch(q.tekstas, /neskaityt|santrauk|nepatikrint|matyt|TODO|\.lt\b|\.com\b/i, s.id); assert.equal(q.lygis, 'info', `${s.id}: ${q.tekstas}`);
+  }
+  assert.match(pastaba('gylioZenklai'), /^HN 109:2016; prielaida – tikslinama$/); assert.match(pastaba('kelias'), /tikslinama$/);   // kad skaičius neperskaitytas akte – vis tiek pasakoma
+  const t = pirtis.sablonai.find((s) => s.id === 'termos'); assert.ok(pirtis.tikrink(pirtis.sukurk({ ...t.param, lankytojai: 260 })).some((q) => q.kodas === 'kelias' && q.lygis === 'ispejimas'), 'riba lieka 30 m');
+});
+
+test('dviejų aukštų pirties pradinis pjūvis rodo baseiną, o ne dušų eilę', () => {
+  for (const s of pirtis.sablonai.filter((q) => q.param.antras)) {
+    const m = pirtis.sukurk(s.param), Y = m.aukstai.flatMap((a) => a.kontura.map((q) => q[1])), n = Math.min(...Y), y = n + (Math.max(...Y) - n) * pjuvioVieta(m, 'y');
+    assert.ok(m.pirtis.baseinai.some((b) => y > b.y && y < b.y + b.d / 2 + 2), `${s.id}: pjūvis ${y.toFixed(1)} m ne prie baseino`);
   }
 });
