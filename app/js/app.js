@@ -183,10 +183,21 @@
       $('#pname').value = this.p.name;
       this.fitName();
       this.locked = !!(this.p.sim && this.p.sim.status === 'running') || !!this.viewOnly;
-      if (this.v3) { this.v3.setProject(this.p); this.v3.setFocusLevel(this.level); setTimeout(() => this.v3 && this.v3.fitView(), 250); }
+      if (this.v3) { this.v3.setProject(this.p); this.v3.setFocusLevel(this.level); setTimeout(() => this.v3 && this.v3.fitView(), 250); this.v3Busy(); }
       this.setStep(this.p.sim && this.p.sim.status && this.p.sim.status !== 'idle' ? 'build' : 'plan');
       requestAnimationFrame(() => this.plan.fit());
       if (fresh) this.save();
+    },
+    /** Naujokas R26: atidarius projektą 3D lange kelias sekundes matėsi tik dangus – kol namas nenupieštas, rodoma „Namas kraunasi…“. */
+    v3Busy() {
+      const el = $('#v3load'), v = this.v3, t0 = performance.now(); if (!el || !v || !v.renderer) return;
+      const f0 = v.renderer.info.render.frame;
+      clearInterval(this._v3b);
+      this._v3b = setInterval(() => {
+        const dt = performance.now() - t0, wait = v._compiling || v._busy || v.renderer.info.render.frame <= f0 + 1;
+        if (!wait || dt > 60000) { clearInterval(this._v3b); el.classList.add('off'); el.classList.remove('busy'); return; }
+        if (dt > 300 && !el.classList.contains('busy')) { el.innerHTML = `<span role="status">${N.t('Namas kraunasi…')}</span>`; el.classList.add('busy'); el.classList.remove('off'); }
+      }, 150);
     },
     changed(live) {
       this.p._rev = (this.p._rev || 0) + 1;
@@ -2082,7 +2093,7 @@
       p.id = N.uid('p');
       p.created = Date.now();
       this.setProject(p, true);
-      Promise.resolve().then(() => { if (this.p && this.p.id === p.id && !this.hist.u.length) this.hist.reset(this.p); }); // kitų sričių pataisos po atidarymo (baldai, šviestuvai, kolonos) – pradinės būsenos dalis: „Atšaukti“ grąžina būtent ją (kaina ta pati)
+      Promise.resolve().then(() => { if (this.p && this.p.id === p.id) this.hist.reset(this.p); }); // kitų sričių pataisos po atidarymo (baldai, šviestuvai, kolonos) – pradinės būsenos dalis: „Atšaukti“ grąžina būtent ją (kaina ta pati)
       this.showStart(false);
       this.toast('Šablonas „' + t.name + '“ atidarytas' + (bare ? ' be baldų' : '') + '. Keiskite viską, kaip norite.');
     },

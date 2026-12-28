@@ -89,6 +89,7 @@ main.inoff .cv .inb .ic{transform:rotate(180deg)}
 .v3hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(28,32,39,.82);color:#fff;font-size:13px;padding:6px 14px;border-radius:999px;white-space:nowrap;z-index:2;pointer-events:none}
 .v3load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px;pointer-events:none;padding:0 32px;text-align:center;line-height:1.5}
 .v3load.off{display:none}
+.v3load.busy{z-index:2}.v3load.busy span{background:rgba(28,32,39,.82);color:#fff;font-size:15px;padding:10px 20px;border-radius:999px}
 /* pasivaikščiojimas: 3D per visą puslapį, planas – minižemėlapis */
 main.walk .panel,main.walk .lcol,main.walk .bottom{display:none}
 main.walk .v3{inset:0;border-radius:0;border:0}

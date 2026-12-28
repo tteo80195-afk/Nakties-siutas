@@ -355,8 +355,9 @@
     if (sunR.length) T('sun', 'Gyvenamieji kambariai ir miegamieji', `langų į PR–PV = ${sunWins.filter((az) => sunny(az)).length} iš ${sunWins.length}`, '≥ 1', sunWins.some((az) => sunny(az)));
     if (sunR.length && !sunWins.some((az) => sunny(az))) {
       const ew = sunWins.some((az) => az >= 67.5 && az <= 292.5); // rytų ar vakarų saulė yra
+      const nn = sunWins.some((az) => az < 67.5 || az > 292.5); // naujokas R33: dalis langų – į šiaurę
       add(ew ? 'patarimas' : 'įspėjimas', 'sun', ew ? 'Tik rytų ar vakarų saulė' : 'Nėra tiesioginės saulės',
-        (ew ? 'Gyvenamųjų kambarių ir miegamųjų langai žiūri tik į rytus ar vakarus – saulė bus tik rytais ar vakarais.' : 'Nė vienas gyvenamasis kambarys ar miegamasis neturi lango į pietų pusę.') + ' Bent vienoje gyvenamojoje patalpoje rekomenduojama tiesioginė saulė iš pietryčių–pietvakarių (insoliacija).',
+        (ew ? (nn ? 'Gyvenamųjų kambarių ir miegamųjų langai žiūri į rytus, vakarus ar šiaurę, nė vienas – į pietus: saulė bus tik rytais ar vakarais.' : 'Gyvenamųjų kambarių ir miegamųjų langai žiūri tik į rytus ar vakarus – saulė bus tik rytais ar vakarais.') : 'Nė vienas gyvenamasis kambarys ar miegamasis neturi lango į pietų pusę.') + ' Bent vienoje gyvenamojoje patalpoje rekomenduojama tiesioginė saulė iš pietryčių–pietvakarių (insoliacija).',
         `Pridėkite langą pietų pusėje svetainėje ar miegamajame${(p.site && +p.site.north) ? '' : ' arba nurodykite tikrąją šiaurės kryptį (dabar laikoma, kad šiaurė – plano viršus)'}.`, sunR[0].level, sunR[0].id);
     }
 
