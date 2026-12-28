@@ -184,7 +184,7 @@ function branduoliuVietos(C, blk, eil) {
     // kiek laiptinių reikia: 2, 3, … ; vietos gerinamos po vieną, kol toliausias taškas telpa į ribą
     const blogis = (im) => { let v = 0, su = 0; for (let t = 0; t < tsk.length; t++) { let g = Infinity; for (const i of im) if (D[i][t] < g) g = D[i][t]; if (g > v) v = g; if (g > riba - C.ats) su += g - riba + C.ats; } return su > 0 ? 1000 + su : v; };
     let im = [...new Set(sp)]; while (blogis(im) > riba - C.ats && im.length < Math.min(10, kand.length)) {
-      let gi = -1, gv = Infinity; for (let i = 0; i < kand.length; i++) if (!im.includes(i)) { const v = blogis([...im, i]); if (v < gv - 0.01) { gv = v; gi = i; } } if (gi < 0) break; im.push(gi);
+      let gi = -1, gv = Infinity; for (let i = 0; i < kand.length; i++) if (!im.includes(i)) { const v = blogis([...im, i]); if (v < gv - 0.01) { gv = v; gi = i; } } if (gi < 0 || (im.length > 1 && gv > 1000 && gv - 1000 > (blogis(im) - 1000) * 0.93)) break; im.push(gi);
       for (let ra = 0; ra < 3; ra++) for (let q = 0; q < im.length; q++) { let gb = blogis(im), gk = im[q]; for (let i = 0; i < kand.length; i++) if (!im.includes(i)) { const b = im.slice(); b[q] = i; const v = blogis(b); if (v < gb - 0.05) { gb = v; gk = i; } } im[q] = gk; }
     }
     im.forEach((i, nr) => { const k = kand[i], pp = plk.filter((q) => !pu || q.puse === pu); blk.bendri.push(k.vis || k.r); C.branduoliai.push({ id: `laiptine-${C.branduoliai.length + 1}`, nr: C.branduoliai.length + 1, r: k.r, e: k.e, b: k.b, plk: pp, nuo: pp[0].nr, iki: pp[pp.length - 1].nr, liftas: !C.split || nr === 0, ...branduolioDuomenys(k.r, k.e.puse === 'v' ? 1 : -1) }); });
