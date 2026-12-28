@@ -19,3 +19,10 @@ test('praėjimas: daiktas, kuris atskirtų duris, atmetamas', () => { const D = 
 test('WC blokas turi neįgaliųjų kabiną; spintelių tiek, kiek prašyta', () => { const w = irenk({ id: 'z', paskirtis: 'wc', kontura: st(5, 6), durys: [{ pos: [2.5, 0], plotis: 1 }] }); assert.equal(kiekis(w, 'v-wc-kabina-zn'), 1); assert.ok(kiekis(w, 'v-wc-kabina') >= 2); const p = irenk({ id: 'z', paskirtis: 'persirengimo', kontura: st(9, 8), durys: [{ pos: [4, 0], plotis: 1 }] }, 'medis', { vnt: 60 }); assert.ok(kiekis(p, 'v-spintele') * 2 >= 60); });
 test('paskirtys atpažįstamos iš pavadinimo', () => { for (const [a, b] of [['Moterų WC', 'wc'], ['Biurai', 'biuras'], ['Posėdžių kambarys', 'posedziai'], ['Butas 12', 'butas'], ['Gamyklos buitinės', 'persirengimo-gamyklos'], ['Vestibiulis', 'vestibiulis']]) assert.equal(rusis({ pav: a }), b); });
 test('tipinis aukštas skaičiuojamas vieną kartą, id – pagal zoną', () => { const z = (id, a) => ({ id, aukstas: a, paskirtis: 'biuras', kontura: st(30, 30), durys: [{ pos: [15, 0], plotis: 2 }] }); const a = irenk(z('x', 'a1'), 'sviesus', { z: 0 }), t = performance.now(); for (let i = 0; i < 80; i++) irenk(z(`y${i}`, `a${i}`), 'sviesus', { z: i * 4 }); assert.ok(performance.now() - t < 400); const b = irenk(z('y3', 'a3'), 'sviesus', { z: 12 }); assert.equal(b[0].zona, 'y3'); assert.equal(b[0].aukstas, 'a3'); assert.equal(b[0].pos[2], a[0].pos[2] + 12); });
+
+test('svetainė su virtuve: yra ir virtuvė, ir sofa, ir stalas – pagal tikrus daugiabučio dydžius', () => {
+  for (const [w, d] of [[3.6, 6.9], [3.8, 7], [4.4, 8.7], [5.4, 8.6], [6.4, 8.7], [7.9, 3.9], [8.6, 5.4]]) for (const pav of ['svetaine-virtuve', 'Svetainė su virtuve']) {
+    const z = { id: 'z', aukstas: 'a1', paskirtis: pav, pav, kontura: [[0, 0], [w, 0], [w, d], [0, d]], durys: [{ pos: [w / 2, 0], plotis: 1 }] }, m = irenk(z).map((e) => e.modelis);
+    for (const b of ['v-virtuve', 'v-sofa', 'v-stalas']) assert.ok(m.includes(b), `${w}×${d} ${pav}: nėra ${b} (${m})`);
+  }
+});
