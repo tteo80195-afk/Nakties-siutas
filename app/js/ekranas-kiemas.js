@@ -185,18 +185,24 @@
       const d = Math.hypot(x + w / 2 - cx, y + h / 2 - cy) + (y + h / 2 < cy ? 400 : 0); // pirmenybė – kiemo pusė (žemiau namo plane)
       if (!best || d < best.d) best = { x, y, d };
     }
-    return best ? { x: best.x, y: best.y } : { x: H.x0, y: H.y1 + 200 };
+    return best ? { x: best.x, y: best.y } : { x: H.x0, y: H.y1 + 200, none: true };
   }
 
   /* ---------- pakeitimas projekto kopijai / projektui ---------- */
   const uid = (p) => (N.uid ? N.uid(p) : p + Math.random().toString(36).slice(2, 9));
+  /** R48: baseino išorė (su aikštele) iš vandens dydžio – tas pats santykis kaip parts3d/i-sklypas-vanduo2.js ir core/pricebook.js:
+      apvadas A = 0,14 × min(w, d), 0,5–1 m, ir 0,3 m kraštas iš kiekvienos pusės. */
+  const apronCm = (m) => Math.max(50, Math.min(100, m));
+  const poolOuter = ([W, D]) => { const a = apronCm((0.14 * (Math.min(W, D) + 60)) / 0.72); return [Math.round(W + 2 * a + 60), Math.round(D + 2 * a + 60)]; };
+  const poolWater = (it) => { const a = apronCm(0.14 * Math.min(it.w, it.d)); return { w: mText(it.w - 2 * a - 60), d: mText(it.d - 2 * a - 60) }; };
   function change(p, o, opts) {
     opts = opts || {};
     p.site = p.site || {}; p.site.objects = Array.isArray(p.site.objects) ? p.site.objects : [];
     p.items = p.items || [];
     if (o.how === 'pool') { // senas Aplinkos „pool“ objektas (gylis 0,38 m) nebenaudojamas – katalogo / Variantų baseinai → sk-baseinas (stačiakampis), dydis pagal vandens plotą + aikštelė
       const sz = o.size || [800, 400], c = o.cfg || {};
-      o = { how: 'sk', cat: skCat(tier()), color: c.type === 'concrete' ? '#1f5f99' : '#4fb3d9', w: Math.round(sz[0] + 150), d: Math.round(sz[1] + 170) };
+      const [w, d] = poolOuter(sz);
+      o = { how: 'sk', cat: skCat(tier()), color: c.type === 'concrete' ? '#1f5f99' : '#4fb3d9', w, d, depth: c.depth, pool: true };
     }
     if (o.how === 'sk') { // Aplinkos sklypo daiktas (sk-baseinas, sk-kubilas): vieta – jų spotFor (kiemo pusė), kitaip mūsų spot
       const c = (N.ITEMS || {})[o.cat];
@@ -205,9 +211,14 @@
       const W0 = o.w || (T && T.w) || c.w || 300, D0 = o.d || (T && T.d) || c.d || 300;
       let s = null, sc = 1;
       if (T && SK.spotFor && !opts.at) for (sc of [1, 0.85, 0.75, 0.66]) { try { s = SK.spotFor(p, Object.assign({}, T, { w: Math.round(W0 * sc), d: Math.round(D0 * sc) }), env); } catch (e) { s = null; } if (s) break; }
-      if (!s) { sc = 1; const at = opts.at || spot(p, W0, D0); s = { x: Math.round(at.x + W0 / 2), y: Math.round(at.y + D0 / 2), rot: 0 }; }
+      if (!s) { // R48: baseinas nededamas ant terasos ar už sklypo – jei niekur netelpa, pasakoma, kad vietos nėra
+        let at = opts.at;
+        for (sc of o.pool && !at ? [1, 0.85, 0.75, 0.66] : [1]) { at = at || spot(p, Math.round(W0 * sc), Math.round(D0 * sc)); if (!at.none) break; if (o.pool && !opts.at) at = null; }
+        if (!at) return { noRoom: true };
+        s = { x: Math.round(at.x + (W0 * sc) / 2), y: Math.round(at.y + (D0 * sc) / 2), rot: 0 }; }
       const it = { id: uid('i'), level: 0, cat: o.cat, x: Math.round(s.x), y: Math.round(s.y), rot: s.rot || 0 };
       if (o.color) it.color = o.color;
+      if (o.depth) { it.depth = Math.max(90, Math.min(250, Math.round(o.depth))); it.fx = ':' + it.depth; }
       if (o.w || sc < 1) { it.w = Math.round(W0 * sc); it.d = Math.round(D0 * sc); }
       p.items.push(it);
       return { item: it, at: s, shrunk: sc < 1 };
@@ -255,19 +266,23 @@
   }
   const clone = (p) => JSON.parse(JSON.stringify(p));
   const total = (p) => { try { return N.estimate(p).total; } catch (e) { return null; } };
-  const PC = new Map();
+  const PC = new Map(), BASE = {};
   /** Naujokas R16: kai vietos mažiau, baseinas / kubilas dedamas mažesnis – tada ir kaina mažesnė; dydis parašomas kortelėje. */
   const SMALL = new Map(); // o.id → pastaba (paskutinio delta skaičiavimo)
   const mText = (cm) => (Math.round(cm / 10) / 10).toLocaleString(N.LANG === 'en' ? 'en-GB' : 'lt-LT', { maximumFractionDigits: 1 });
+  const noRoomText = () => t('Sklype šiam baseinui nėra laisvos vietos – pasirinkite mažesnį.');
   /** Kainos pokytis (K sąmata) – talpykla pagal projekto _rev ir pasirinkimą. */
   function delta(o, opts) {
     const p = A().p, key = [p.id, p._rev || 0, N.PRICES_REV || 0, o.id, o.mat || o.cat || '', JSON.stringify(opts || {})].join('|');
     if (PC.has(key)) { const c = PC.get(key); SMALL.set(o.id, c.small); return c.d; }
     let d = null, small = '';
     try {
-      const base = total(clone(p)), q = clone(p), res = change(q, o, opts);
-      if (res && res.shrunk) small = t('Vietos mažiau – bus dedamas {w} × {d} m', { w: mText(res.item.w), d: mText(res.item.d) });
-      if (res && base != null) { const after = total(q); d = after != null ? after - base : null; }
+      const bk = [p.id, p._rev || 0, N.PRICES_REV || 0].join('|');
+      if (BASE.k !== bk) { BASE.k = bk; BASE.v = total(clone(p)); } // ta pati bazinė sąmata visoms kortelėms
+      const base = BASE.v, q = clone(p), res = change(q, o, opts);
+      if (res && res.noRoom) small = noRoomText();
+      else if (res && res.shrunk) small = o.how === 'pool' ? t('Vietos mažiau – vandens paviršius bus {w} × {d} m', poolWater(res.item)) : t('Vietos mažiau – bus dedamas {w} × {d} m', { w: mText(res.item.w), d: mText(res.item.d) });
+      if (res && !res.noRoom && base != null) { const after = total(q); d = after != null ? after - base : null; }
     } catch (e) { d = null; }
     PC.set(key, { d, small });
     SMALL.set(o.id, small);
@@ -304,10 +319,16 @@
     const f = { pool: () => PV.pool(), 'hot-tub': PV.tub, 'kubilas-lauko': PV.tub, lounger: PV.lounger, pergola: PV.pergola, 'lauko-pirtis': PV.gazebo, 'lauko-dusas': PV.lamp, 'lauko-virtuve': PV.table, 'outdoor-light': PV.lamp }[k];
     return (f || PV.gazebo)(c);
   }
+  /** R48: kiek pabrangs namas pridėjus šį variantą (tas pats skaičiavimas kaip viršutinių kortelių „+X €“) ir ar tilps visas dydis. */
+  function houseLine(r) {
+    const d = delta(Object.assign({ id: r.id }, r.taikymas.laukai)), small = SMALL.get(r.id);
+    return (d == null ? '' : `<span class="ek-kh">${esc(t('Namo sąmatoje: {x}', { x: (d >= 0 ? '+' : '−') + money(Math.abs(d)).replace(/ /g, '\u00a0') }))}</span>`) + (small ? `<small class="mu ek-ksmall">${esc(small)}</small>` : '');
+  }
   function katCard(r) {
     const P = katPrice(r), L = r.taikymas.laukai, ok = L.how !== 'item' || has(L.cat);
     return `<div class="ek-kc ek-kcat" data-kat="${esc(r.id)}"><div class="ek-kpv"><canvas width="240" height="160" data-kv="${esc(r.id)}" hidden></canvas>${katPv(r)}</div><b>${esc(r.pavadinimas)}</b>` +
       `<span class="ek-kr">${esc(t('nuo {a} iki {b}', { a: kmoney(P.lo), b: kmoney(P.hi) }))} ${esc(P.u)}${P.ver ? '' : ` <i class="ek-kpre" title="${esc(t('Preliminari kaina – prielaida, tikslinama; nepatikrinta parduotuvėje'))}">${esc(t('preliminari'))}</i>`}</span>` +
+      (ok ? houseLine(r) : '') +
       `<div class="ek-kfoot">${ok ? `<button type="button" class="btn sm pri" data-kcat="${esc(r.id)}">${esc(t('Pridėti'))}</button>` : `<span class="mu">${esc(t('3D modelio dar nėra'))}</span>`}</div></div>`;
   }
   function katSection(tabId) {
@@ -338,14 +359,16 @@
     const before = total(p);
     const res = change(p, L, {});
     if (!res) return null;
+    if (res.noRoom) { a.toast(noRoomText()); return null; }
+    const less = res.shrunk && L.how === 'pool' ? poolWater(res.item) : null;
     K.last = { name: r.pavadinimas, before, after: null };
     if (res.item) res.item.variant = { id: r.id, name: r.pavadinimas, eur: r.kaina.eur, unit: r.kaina.vienetas, prelim: !verified(r) };
     if (res.obj) res.obj.variant = { id: r.id, name: r.pavadinimas, prelim: !verified(r) };
     a.commit();
     if (res.item && a.select) a.select({ kind: 'item', id: res.item.id });
     K.last.after = total(a.p);
-    a.toast(t('Pridėta: {n}. Perkelti – plane arba 3D (dukart spustelėjus).', { n: r.pavadinimas }));
-    PC.clear(); setTimeout(render, 60);
+    a.toast(less ? t('Pridėta: {n}. Tiek vietos kieme nėra – vandens paviršius {w} × {d} m.', { n: r.pavadinimas, w: less.w, d: less.d }) : t('Pridėta: {n}. Perkelti – plane arba 3D (dukart spustelėjus).', { n: r.pavadinimas }));
+    PC.clear(); BASE.k = ''; setTimeout(render, 60);
     return res;
   };
 
@@ -449,6 +472,7 @@
     const before = total(p);
     const r = change(p, o, K.mode === 'epoxy' ? { rooms: K.rooms } : mode === 'restyle' ? { restyle: true } : {});
     if (!r) return null;
+    if (r.noRoom) { a.toast(noRoomText()); return null; }
     a.commit();
     K.last = { name: t(o.name), before, after: total(a.p) };
     if (r.item && a.select) a.select({ kind: 'item', id: r.item.id });
@@ -533,8 +557,10 @@
     if (!it || !/^sk-baseinas/.test(it.cat) || !S || !S.setPool || !S.APRONS) return '';
     const PO = S.POOL || { depth: 135, waterline: 12, min: 90, max: 250 }, cur = +it.depth || PO.depth;
     const ap = S.apronOf ? S.apronOf(it) : it.apron, D = poolDeltas(p, it), list = DEPTHS.includes(cur) ? DEPTHS : DEPTHS.concat(cur).sort((a, b) => a - b);
+    const wat = poolWater({ w: it.w || (N.ITEMS[it.cat] || {}).w, d: it.d || (N.ITEMS[it.cat] || {}).d });
     const sg = (v) => (v == null ? '' : v === 0 ? '' : ` <small>${v > 0 ? '+' : '−'}${esc(money(Math.abs(v)))}</small>`);
     return `<div class="ek-pool">
+      <p class="mu ek-pwater">${esc(t('Vandens paviršius ≈ {w} × {d} m', wat))}</p>
       <div class="ek-pl"><b>${esc(t('Baseino gylis'))}</b><span class="mu">${esc(t('vandens gylis ≈ {w} m (vandens linija {l} cm žemiau krašto)', { w: N.fmtN ? N.fmtN((cur - PO.waterline) / 100, 2) : ((cur - PO.waterline) / 100).toFixed(2), l: PO.waterline }))}</span></div>
       <div class="ek-pch" role="group" aria-label="${esc(t('Baseino gylis'))}">${list.map((dd) => `<button type="button" class="chip${dd === cur ? ' on' : ''}" data-pdep="${dd}" aria-pressed="${dd === cur}">${dd} cm${dd === PO.depth ? ` <small>${esc(t('įprastas'))}</small>` : ''}${sg(D[dd])}</button>`).join('')}</div>
       <div class="ek-pl"><b>${esc(t('Aikštelės danga'))}</b></div>
