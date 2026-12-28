@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# įrašo paieškos sprendimus į šablonų fix.stairs / fix.ops
+# įrašo paieškos sprendimus į šablonų fix.stairs / fix.ops; po to BŪTINA --tikrinti: mansardose programa duris po šlaitu pati paslenka (62 → 82, 112), tada „set“ vieta – dar nepaslinkta (62)
 import json,re,sys
 root=sys.argv[1];files=sys.argv[2:]
 res={}
