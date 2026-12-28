@@ -18,7 +18,8 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   const asp = await pg.evaluate(() => { const c = N.App.v3.renderer.domElement; return c.clientWidth / c.clientHeight; });
   // langas neturi sustingti: matuojame ilgiausią pertrauką tarp laikmačio kvietimų 4 s po atidarymo
   await pg.evaluate(() => { window.__gap = 0; let last = performance.now(); const t0 = last; const id = setInterval(() => { const n = performance.now(); window.__gap = Math.max(window.__gap, n - last); last = n; if (n - t0 > 4000) clearInterval(id); }, 50); });
-  await pg.click('#v3photo'); await pg.waitForTimeout(4200);
+  if (!(await pg.isVisible('#v3photo'))) { await pg.click('#ekMore'); await pg.click('#ekMorePop >> text=/Fotorealist/i'); } else await pg.click('#v3photo'); // nuo 12-21 mygtukas po „Daugiau“
+  await pg.waitForTimeout(4200);
   const gap = await pg.evaluate(() => window.__gap);
   const opts = await pg.$$eval('#d-q option', (o) => o.map((x) => x.value));
   await pg.waitForFunction(() => /šiame kompiuteryje/.test((document.querySelector('#d-m') || {}).textContent || ''), null, { timeout: 30000 }).catch(() => {});

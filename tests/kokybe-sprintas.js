@@ -166,7 +166,8 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
       const g = N.levelGeom(p, l.idx);
       for (const at of g.openings.filter((x) => x.o.kind === 'door' && (x.o.w || 90) >= 70)) {
         const wl = at.wall, Lw = G.dist(wl.a, wl.b), u = [(wl.b[0] - wl.a[0]) / Lw, (wl.b[1] - wl.a[1]) / Lw], n = [-u[1], u[0]], c = [wl.a[0] + u[0] * at.along, wl.a[1] + u[1] * at.along];
-        const tgt = v.ctx._doors.filter((d) => Math.hypot(d.p.x * 100 - c[0], d.p.z * 100 - c[1]) < 80).sort((a, b) => Math.hypot(a.p.x * 100 - c[0], a.p.z * 100 - c[1]) - Math.hypot(b.p.x * 100 - c[0], b.p.z * 100 - c[1]))[0];
+        const lz = N.levelZ(p, l.idx) / 100; // tik to paties aukšto durys (kitaip taikiniu tapdavo durys aukštu žemiau / aukščiau)
+        const tgt = v.ctx._doors.filter((d) => Math.abs(d.p.y - lz) < 1.5 && Math.hypot(d.p.x * 100 - c[0], d.p.z * 100 - c[1]) < 80).sort((a, b) => Math.hypot(a.p.x * 100 - c[0], a.p.z * 100 - c[1]) - Math.hypot(b.p.x * 100 - c[0], b.p.z * 100 - c[1]))[0];
         if (!tgt) continue;
         for (const sg of [1, -1]) {
           const q = [c[0] + n[0] * sg * (wl.t / 2 + 80), c[1] + n[1] * sg * (wl.t / 2 + 80)], cc = v._collide(q[0], q[1], l.idx);
