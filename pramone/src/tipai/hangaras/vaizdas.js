@@ -9,7 +9,7 @@ class Tinklas { // greitas daugelio gretasienių rinkinys vienoje geometrijoje
   geom() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); return g; }
 }
 function siena(el, M) {
-  const { kontura, skyles, tipas } = el.meta.vaizdui, F = new Forma(M), q = { horizontali: ':h', vertikali: ':v', banguota: ':b' }[tipas]; F.e(kontura, el.dydis[1], /^plokste-/.test(el.medz) && q ? el.medz + q : el.medz, 0, 0, 0, skyles); return F.g; // siūlės ir bangos – tekstūroje (masinos-vaizdas.js)
+  const { kontura, skyles, tipas } = el.meta.vaizdui, F = new Forma(M), q = { horizontali: ':h', vertikali: ':v', banguota: ':b' }[tipas]; F.e(kontura, el.dydis[1], /^plokste-/.test(el.medz) && q ? el.medz + q : el.medz, 0, 0, 0, skyles); if (/^plokste-/.test(el.medz) && q) F.e(kontura, 0.012, 'plokste-vidus' + q, 0, 0, -el.dydis[1] / 2 - 0.004, skyles); return F.g; // vidinė plokštės skarda – šviesi; siūlės ir bangos – tekstūroje (masinos-vaizdas.js)
 }
 /* Stogo juosta pagal skerspjūvio liniją su išpjovomis [y0,y1,s0,s1] */
 function stogoGeom(v, tik, pakelta = 0) {
