@@ -1,6 +1,6 @@
 // Pastato dalių statytojai: aukštai, perdangos, branduoliai, kolonos, patalpos, oda. Gryna logika.
 import { planas, perk, supaprastink, plotas, vidinisR } from './formos.js';
-import { baldai, lubuSviesa } from './vidus.js';
+import { baldai, lubuSviesa, vidurys } from './vidus.js';
 import { liftoCiklas, LIFTO_GREICIAI } from '../../statybininkas/inzinerija.js';
 import { perdangosStoris, didziausiasNuotolis, kolona, branduolioSiena, strypas } from './konstrukcija.js';
 
@@ -117,7 +117,7 @@ export function kilpa(K, o) {
       }
     }
     if (o.vidus !== false && brK) lubuSviesa(K, Array.from({ length: N + 1 }, (_, i) => l.f(i % N, D + 0.55)), Z[k] + h - st - 0.01, id);
-    if (brK) { const kil = Array.from({ length: N }, (_, i) => l.f(i, D)); sektoriai(kil, brK, br.centras).forEach((s, i) => K.zona(id, k ? 'koridorius' : 'vestibiulis', k ? 'Koridorius' : 'Vestibiulis', s, { atvira: true })); }
+    if (brK) { const kil = Array.from({ length: N }, (_, i) => l.f(i, D)); if (!vidurys(K, id, P.aukstui, k + nr0, kil, brK, br.centras, Z[k], sektoriai)) sektoriai(kil, brK, br.centras).forEach((s, i) => K.zona(id, k ? 'koridorius' : 'vestibiulis', k ? 'Koridorius' : 'Vestibiulis', s, { atvira: true })); }
   }
   return { lyg, Z, H, n, st, kd, aukId, N, D };
 }

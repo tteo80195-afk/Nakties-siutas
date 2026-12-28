@@ -35,7 +35,7 @@ export class Surinktuvas {
       const im = new THREE.InstancedMesh(b.geom, b.medz, b.m.length);
       const arr = im.instanceMatrix.array;
       for (let i = 0; i < b.m.length; i++) arr.set(b.m[i].elements, i * 16);
-      im.computeBoundingSphere(); im.userData.elementai = b.e;
+      im.computeBoundingSphere(); im.userData.elementai = b.e; im.userData.dydis = didziausias(b);
       pridek(im, b.sluoksnis, b.medz);
     }
     for (const l of lieti.values()) {
@@ -45,6 +45,12 @@ export class Surinktuvas {
     g.userData.stat = stat; g.userData.geom = [...this.g.values()];
     return g;
   }
+}
+// didžiausias kopijos matmuo m – pagal jį toli praleidžiama smulkmena
+function didziausias(b) {
+  if (!b.geom.boundingSphere) b.geom.computeBoundingSphere(); let k = 0;
+  for (let i = 0; i < b.m.length; i++) k = Math.max(k, b.m[i].getMaxScaleOnAxis());
+  return 2 * b.geom.boundingSphere.radius * k;
 }
 function suliek(d) {
   let nv = 0, ni = 0;

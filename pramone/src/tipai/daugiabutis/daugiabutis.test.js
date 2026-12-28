@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import t from './index.js';
 import { tikrink, kreiviStovai, mazosPatalpos, beSaules } from './tikrink.js';
-import { znVietu } from './kiemas.js';
+import { znVietu } from '../../bendra/liftai-laiptai.js';
 import { nepasiekiamos } from '../bokstas/tikrink.js';
 import { krastai, sekla } from '../../branduolys/geom.js';
 import { plotas, viduje } from '../bokstas/geom.js';

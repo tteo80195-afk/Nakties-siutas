@@ -14,6 +14,8 @@ export function rinkejas(pre) {
     },
     /** Kontūrinė plokštė, kartojama per aukštus. */
     plokste(el, z, gr) { const k = `P|${el.rusis}|${el.medz}|${el.storis}|${gr}`; let e = m.get(k); if (!e) { e = { id: `${pre}${++nr}`, ...el, pos: [0, 0, r3(z)], kampas: 0, kartoti: [] }; m.set(k, e); } e.kartoti.push([0, 0, r3(z - e.pos[2])]); return e; },
+    /** Strypas `kelias`: vienodo krypties vektoriaus ir profilio strypai – vienas elementas. */
+    strypas(el) { const [A, B] = el.kelias, k = ['S', el.profilis, el.medz, el.meta?.pav, ...[0, 1, 2].map((i) => Math.round((B[i] - A[i]) * 100))].join('|'); let e = m.get(k); if (!e) { e = { id: `${pre}${++nr}`, kampas: 0, ...el, kartoti: [] }; m.set(k, e); } e.kartoti.push([0, 1, 2].map((i) => r3(A[i] - e.kelias[0][i])).concat(0)); return e; },
     vienas(el) { const e = { id: `${pre}${++nr}`, kampas: 0, ...el }; m.set('V' + nr, e); return e; },
     visi: () => [...m.values()],
   };

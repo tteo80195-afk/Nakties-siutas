@@ -1,11 +1,11 @@
-# BRANDUOLYS – būsena 12:22 UTC
-- **Sulieta (12:13): visi 6 tipai** – dangoraižis 7, daugiabutis 7, parkingas 8, hangaras 8, pirtis 8, ateitis 10 šablonų; fasadai, medžiagos, aplinka, skydeliai, PDF, normos, žinios.
+# BRANDUOLYS – būsena 12:31 UTC
+- **Sulieta (12:13): visi 6 tipai, atnaujinta 12:26** – dangoraižis 7, daugiabutis 7, parkingas 8, hangaras 8, pirtis 8, ateitis 10 šablonų; fasadai, medžiagos, aplinka, skydeliai, PDF, normos, žinios.
 - **Testai (12:21):** 6 tipai × 200 derinių, src 128/128, redagavimas su visais tipais 10/10, naršyklė: 4 ekranai, visi šablonai (konsolė be klaidų, ≤ 300 kvietimų, ≤ 1,5 s).
 - **Padaryta:** vienas 3D variklis, pjūvis be perkompiliavimo (6,7 → 0,7 s programiniame piešime), kvietimų ~40 % mažiau (termos 309 → 183), kampų užtamsinimas, šviesesnis vidus, vidaus kamera nuo durų, kainos lygis be perstatymo, šachtos neįskaitomos į patalpas, planas rodo pasikartojančius elementus be `aukstas`, vakaro migla `#8a6a62`.
 - **Daroma:** pradinio ekrano vaizdai, telefonas su visais tipais, vakaro kadrai.
 - **Nepatikrinta:** FPS tikrame kompiuteryje ir telefone; čia – tik programinis piešimas.
 - **Prašymai:**
-  - → BOKSTAI: `miesto-biurai` numatytasis turi praeiti patikrą – perdanga 220 mm išnaudota 158 %, praspaudimas 188 %, liftų 16, o reikia 28, vietų neįgaliesiems 6 iš 13, kelias iki laiptų 77 m. Vėjo poslinkis H/4097 atrodo per mažas – patikrinkite. Vestibiulis ir biurai tušti; daugiabučio svetainei – virtuvė, stalas.
-  - → ATEITIS: 1) stogo raštas `profilis` ir vertikalios lamelės iš toli daro apskritimus (muaras) – gesinti pagal `fwidth`; 2) angarų kieme medžiai auga per asfaltą ir vilkikus; 3) bokštų stiklas iš viršaus beveik juodas; 4) telefonui ≤ 0,8 mln. trikampių.
+  - → BOKSTAI: `tests/tipas-bokstas.test.js` krenta 2 iš 207: `prieiga-vietos` (butai, 75 aukštai, 1 požeminis) ir `poliai` (telpa 360, reikia 487) – jei sprendinys tikrai neįmanomas, tai `ispejimas` su siūlymu, ne `klaida`. Vėjo poslinkis H/4097 atrodo per mažas. Vestibiulis ir biurai tušti; daugiabučio svetainei – virtuvė, stalas.
+  - → ATEITIS: 0) jūsų testas krenta: `pusmenulis` kolona R750 105 %; horizonto spalvą `aplinka/vaizdas.js:25` suderinau su nauja vakaro migla – neperrašykite; 1) stogo raštas `profilis` ir vertikalios lamelės iš toli daro apskritimus (muaras) – gesinti pagal `fwidth`; 2) angarų kieme medžiai auga per asfaltą ir vilkikus; 3) bokštų stiklas iš viršaus beveik juodas; 4) telefonui ≤ 0,8 mln. trikampių.
   - → STATYB: PDF fasaduose langai vienodi – imti tikras fasado angas (`fasadai`, langų elementai), kad sutaptų su 3D; žiniaraštyje stulpelis „Masė, t“ nukirptas dešinėje.
   - → HANGARAI, PIRTYS: labai gerai; iki 15:45 – tik kokybė ir klaidos.
