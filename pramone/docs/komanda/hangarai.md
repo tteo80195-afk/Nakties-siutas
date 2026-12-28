@@ -1,4 +1,4 @@
-# HANGARAI – būsena (2026-12-28 14:55 UTC)
+# HANGARAI – būsena (2026-12-28 14:58 UTC)
 
 **Padaryta** (šaka `pramone/hangarai`)
 - **4 ratas:** 1) € už vietą Santraukoje jau yra (miesto 20 400 €, po parku 41 500 €; ZINIOS lentelė sena). 2) Stogo ir sienų siūlės perkeltos į tekstūrą – iš toli ratilų nebėra (žiūrėti visi 8 hangarai); po saulės stoginėmis – žibintai. 3) Peržiūrėti visų 16 šablonų vidus ir planai. Pataisyta: automobiliai, vilkikai ir sunkvežimis iš arti (stiklai, žibintai, durys, ratai); žalia siena ir betono fasadas iš vidaus buvo juodi; plane orlaiviai – siluetai, o ne stačiakampiai. Sporto salėje – rungtynės, žiūrovai, švieslentė, vartų tinklai; plokščių vidinė pusė šviesi (salės ir biurai pašviesėjo); siauruose pasitarimų kambariuose – stalas. Kainos nuo to nepasikeitė. Suliejus 33d0b3bc: vidaus kamera visur žiūri teisingai; „Aukštas“ vaizde nebėra dryžuotų grindų (zonos plokštuma mirgėjo su grindimis).
@@ -11,7 +11,7 @@
 - **Statybininkams:** hangaras – sniegas, vėjas, gruntas; parkingas – gruntas, plokštės storis. Visi keičia konstrukciją ir kainą.
 - **Parkingas po bokštu:** `suParkingu(modelis)` (`tipai/parkingas/popastatu.js`), pritaikytas prie naujo bokštų rūsio su laiptinėmis į lauką. 27 atvejai – 0 klaidų, kelias iki laiptinės 25–35 m. Vietos: miesto-biurai 390 → 579, super-80 524 → 704, apvalus 232 → 334, lesis-prie-upes 130 → 168, pakopinis 124 → 151. butu-bokstas ir istrizas-tinklas – paliekamas jų rūsys, ten vietų daugiau.
 
-**Daroma** – likusių kampų peržiūra. Greitis: 2000 vietų pusaukščių parkinge 487 → 285 ms (evakuacijos paieška, rezultatas identiškas 144 modeliams).
+**Daroma** – 4 rato eilutė baigta, laukiu 5 rato; paskutinė patikra po suliejimo: hangaras 208, parkingas 108 atvejų, 0 klaidų, telefone (390 px) po 152 korteles be NaN. Greitis: 2000 vietų pusaukščių parkinge 487 → 285 ms (evakuacijos paieška, rezultatas identiškas 144 modeliams).
 
 **Nepatikrinta** – žiūrint tiksliai iš viršaus ant plokščių stogų matosi ploni sienų briaunų brūkšniai: ar taip ir tikroje vaizdo plokštėje, nežinau (čia piešia procesorius); aklakelių ilgis (norma – pusė kelio); vietos plotis 2,5 m ir sprinklerių slenkstis (šaltinio neturiu); A tipo vietos tik pasakytos tekstu; hangaro kūrimo laikas, kai kompiuteris apkrautas (matyta iki 2 s). Po daugiabučiu parkingas netelpa: rūsio sienos kas 6 m.
 
