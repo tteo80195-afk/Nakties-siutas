@@ -73,6 +73,7 @@ export class Vaizdas {
     if (this.vaiksto) this.zingsnis(t); else if (this.v.enabled) this.v.update();
     this.dangus.position.copy(this.kam.position);
     const at = this.kam.position.distanceTo(this.v.target); this.kam.near = this.rez === 'vidus' ? 0.08 : Math.max(0.2, at / 400); this.kam.far = 6500; this.kam.updateProjectionMatrix();
+    bendri.uRukas.value = Math.max(260, at * 1.2);
     this.r.render(this.s, this.kam); this.kvietimai = this.r.info.render.calls; this.trikampiai = this.r.info.render.triangles;
     clearTimeout(this.ramybe); if (this.sesiai && !this.anim) this.ramybe = setTimeout(() => this.grazusKadras(), 180);
   }
@@ -96,7 +97,7 @@ export class Vaizdas {
     this.laikas = l; const d = DANGUS[l] || DANGUS.diena, u = this.dangus.material.uniforms;
     u.a.value.set(d.virsus); u.b.value.set(d.vid); u.c.value.set(d.horiz); u.d.value.set(d.zeme); u.k.value.set(...d.sKrypt); u.sv.value = l === 'diena' ? 1 : 0.25;
     this.saule.color.set(d.saule); this.saule.intensity = d.sStipris; this.s.environmentIntensity = d.aplink; this.sviesa();
-    this.s.fog = new THREE.Fog(d.migla, 500, 2600);
+    this.s.fog = new THREE.Fog(d.migla, 900, 2250);
     if (!this.env[l]) { const s = new THREE.Scene(), k = this.dangus.clone(); k.position.set(0, 0, 0); k.scale.setScalar(0.02); k.material = k.material.clone(); for (const [q, n] of [['a', 0.5], ['b', 0.62], ['c', 0.35], ['d', 0.3]]) { const c = k.material.uniforms[q].value, g = c.r * 0.3 + c.g * 0.6 + c.b * 0.1; c.lerp(new THREE.Color(g * 1.03, g, g * 0.95), n); } s.add(k); // pilkesnis dangus šviesai – kad šešėliai nebūtų mėlyni
       const tm = this.r.toneMapping; this.r.toneMapping = THREE.NoToneMapping; this.env[l] = this.pm.fromScene(s, 0, 0.1, 200).texture; this.r.toneMapping = tm; }
     this.s.environment = this.env[l]; vakaras(l === 'vakaras' ? 1 : 0); this.saulesDezute(); if (!tyliai) { this.aplinkaNauja(); this.piesk(); }

@@ -15,6 +15,7 @@ import { h, IK, sk, formatas, pranesk, atsisiusk, failoVardas } from './dom.js';
 import { parametruSkydelis } from './parametrai.js';
 import { santrauka, patikra, isUtil } from './skydeliai.js';
 import VAIZDAI from './vaizdai.json';
+const VIRSELIS = { ateitis: 'suktas-bokstas', hangaras: 'lektuvu', pirtis: 'termos' }; // kurio šablono vaizdas atstovauja tipui
 
 export function paleisk(app) {
   const url = new URLSearchParams(location.search || location.hash.slice(1));
@@ -29,10 +30,10 @@ export function paleisk(app) {
     const foto = (tp, sab, alt) => { const s = pav(tp, sab); return h('span', { class: 'vz' }, s ? h('img', { src: s, alt, loading: 'lazy' }) : null); };
     const pj = sg.sarasas().slice(0, 8);
     app.replaceChildren(h('main', { class: 'pr' },
-      h('header', {}, h('div', {}, t ? h('button', { class: 'mg', onclick: () => pradinis(), html: `${IK.atgal}Visi pastatai`, style: 'margin-bottom:14px' }) : null, h('h1', {}, t ? t.pav : 'Pramoniniai pastatai'), h('p', {}, t ? `${t.aprasymas || ''} Pasirinkite šabloną – visus matmenis galėsite keisti.` : 'Pasirinkite pastatą. Tada keiskite matmenis, konstrukciją ir fasadą, o planas, kaina ir trukmė persiskaičiuos.')),
+      h('header', {}, h('div', {}, t ? h('button', { class: 'mg', onclick: () => pradinis(), html: `${IK.atgal}Visi pastatai`, style: 'margin-bottom:14px' }) : null, h('h1', {}, t ? t.pav : 'Pramoniniai pastatai'), h('p', {}, t ? `${(t.aprasymas || '').replace(/[^.]$/, '$&.')} Pasirinkite šabloną – visus matmenis galėsite keisti.` : 'Pasirinkite pastatą. Tada keiskite matmenis, konstrukciją ir fasadą, o planas, kaina ir trukmė persiskaičiuos.')),
         t ? null : h('button', { class: 'mg', onclick: importuok }, 'Atidaryti projekto failą')),
       t ? h('div', { class: 'sabl' }, t.sablonai.map((s) => h('button', { class: 'sab', onclick: () => atidaryk(naujasProjektas(t.id, s.id)) }, foto(t.id, s.id, s.pav), h('b', {}, s.pav), h('small', {}, s.aprasymas || ''))))
-        : h('div', { class: 'tipai' }, T.map((x) => h('button', { class: 'tipas', onclick: () => pradinis(x.id) }, foto(x.id, x.sablonai[0].id, x.pav), h('b', {}, x.pav), h('span', { class: 'ap' }, x.aprasymas || '')))),
+        : h('div', { class: 'tipai' }, T.map((x) => h('button', { class: 'tipas', onclick: () => pradinis(x.id) }, foto(x.id, VIRSELIS[x.id] || x.sablonai[0].id, x.pav), h('b', {}, x.pav), h('span', { class: 'ap' }, x.aprasymas || '')))),
       !t && pj.length ? [h('h2', {}, 'Mano projektai'), h('ul', { class: 'pj' }, pj.map((q) => h('li', {}, h('button', { onclick: () => { try { atidaryk(sg.gauk(q.id)); } catch (e) { pranesk(`Projekto atidaryti nepavyko: ${e.message}`); } } }, q.pav, h('small', {}, new Date(q.pakeista).toLocaleString('lt-LT', { dateStyle: 'short', timeStyle: 'short' }))), h('button', { class: 'x', 'aria-label': `Ištrinti projektą ${q.pav}`, onclick: () => { if (confirm(`Ištrinti projektą „${q.pav}“?`)) { sg.salink(q.id); pradinis(); } } }, '×'))))] : null));
     scrollTo(0, 0);
   }
