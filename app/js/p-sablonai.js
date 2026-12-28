@@ -148,6 +148,8 @@
       bot.splice(at, 0, ['corridor', 'Holas į sparną', o.wing.w, { win: false, fixed: true }]);
     }
     if (d.compact && !wingForm) compact(o, d.compact, d.bed, three, d.tiny);
+    // gar: pavadinime ar apraše žadėtas garažas – compact() jį išmeta, todėl priglaudžiamas šone (kambarių planas nesikeičia)
+    if (d.gar && d.garage && d.compact && !wingForm) o.garage = { w: d.garage === 2 ? 620 : 400, d: 600, cars: d.garage };
     else if (d.s && d.s < 1) shrink(o, d.s);
     // K3: mažiausi patalpų pločiai pagal tipą ir juostų gylis depth (d.mw, ašimis, cm) – kad kambariai atitiktų normų plotį ir plotą (tools/sablonai-lib.js)
     const MW = d.mw || {};
