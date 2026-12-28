@@ -23,6 +23,14 @@ Nė vienas aukščiau esantis radinys nedingo: konsolės įspėjimai (po 2 kiekv
 
 Krenta pagal rūšį: konsolė 4, žyma 21, uždengta 29, kamera 4, planas 10.
 
+## naktis-cedreo b5cba5ba, 2026-12-28 ~08:52 UTC (390 ir 1280) – **126 / 145**
+
+Sutvarkyta: konsolės įspėjimai, žyma „Viduje / Lauke“ visuose žingsniuose, po vaikščiojimo „Sąmata“ rodo namą (390 ir 1280). Liko **tik uždengimai** (14 žingsnių) ir planas (5):
+- `#hint` dengia paros laiko slankiklį, 🌅 ir (1280) orų mygtuką – Vidus, Išorė, Aplinka, Planas;
+- vaikštant 2D langelis dengia „♪ Garsas“ ir „👪 Gyventojai“ (1280), o 390 – `#v3c` dengia „Gyventojai“ ir užuominos tekstą;
+- 390 „planas-2d“: paros laiko mygtukus dengia 2D planas;
+- 1280: „+ − ⛶“ dengia 21 / 600 plano kambarių taškų.
+
 ## Ką testas matuoja ir ko ne
 
 - **Uždengta:** kiekvienas matomas mygtukas, laukas ir teksto eilutė, 5 taškai (`elementsFromPoint`, ir su `pointer-events: none`). Dalykai po vartotojo paties atidarytu skydeliu (Sąmata, telefono lapas) – ne klaida.

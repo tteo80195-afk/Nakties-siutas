@@ -1,7 +1,7 @@
 {
- "head": "9e3ba13e",
- "base": "9e3ba13",
- "at": "2026-12-28T07:57:01.549Z",
+ "head": "b5cba5ba",
+ "base": "17907a2",
+ "at": "2026-12-28T08:59:51.075Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -30,9 +30,9 @@
   },
   "6": {
    "s": "raudona",
-   "why": "programos įkėlimas – be konsolės įspėjimų · (d) baldai neišlenda per sienas: pažeista 2 iš 16",
+   "why": "(b) normų klaidos / įspėjimai: 3 iš 16 šablonų · (d) baldai neišlenda per sienas: pažeista 2 iš 16",
    "keys": [
-    "programos įkėlimas – be konsolės įspėjimų",
+    "(b) normų klaidos / įspėjimai: # iš # šablonų",
     "(d) baldai neišlenda per sienas: pažeista # iš #"
    ]
   },
@@ -58,7 +58,7 @@
   },
   "10": {
    "s": "raudona",
-   "why": "(g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (79365 trikampių)",
+   "why": "(g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (79207 trikampių)",
    "keys": [
     "(g) z-fighting: sutampančios plokštumos # iš # šablonų (# trikampių)"
    ]
@@ -87,7 +87,7 @@
   },
   "19": {
    "s": "raudona",
-   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 11/25",
+   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 9/25",
    "keys": [
     "(D#) E atidaro tas duris# į kurias žiūrima: #/#"
    ]
@@ -131,12 +131,9 @@
    "keys": []
   },
   "28": {
-   "s": "raudona",
-   "why": "garažo grindys žemės lygyje (±5 cm): blogai 3 / 12 · garažo vartai iki žemės (±5 cm): blogai 3 / 12",
-   "keys": [
-    "garažo grindys žemės lygyje (±# cm): blogai # / #",
-    "garažo vartai iki žemės (±# cm): blogai # / #"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "31": {
    "s": "žalia",
@@ -261,11 +258,9 @@
    "keys": []
   },
   "KD": {
-   "s": "raudona",
-   "why": "lietvamzdžiai neina per angas (282 namų)",
-   "keys": [
-    "lietvamzdžiai neina per angas (# namų)"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "KVP": {
    "s": "raudona",
@@ -276,9 +271,8 @@
   },
   "KAP": {
    "s": "raudona",
-   "why": "02-L-istriza: visi 10 kambariai naudojami · 04-antra-sviesa: visi 15 kambariai naudojami · 07-sublokuotas: visi 11 kambariai naudojami · 11-T-erkeris-balkonas: visi 12 kambariai naudojami · 13-bokstelis-apvali: visi 11 kambariai naudojami · 15-barnhouse-antresole: visi 6 kambariai naudojami · 16-mie",
+   "why": "04-antra-sviesa: visi 15 kambariai naudojami · 07-sublokuotas: visi 11 kambariai naudojami · 11-T-erkeris-balkonas: visi 12 kambariai naudojami · 13-bokstelis-apvali: visi 11 kambariai naudojami · 15-barnhouse-antresole: visi 6 kambariai naudojami · 16-miesto-3a: visi 12 kambariai naudojami · 18-A-f",
    "keys": [
-    "#-L-istriza: visi # kambariai naudojami",
     "#-antra-sviesa: visi # kambariai naudojami",
     "#-sublokuotas: visi # kambariai naudojami",
     "#-T-erkeris-balkonas: visi # kambariai naudojami",
@@ -289,7 +283,6 @@
     "#-trobele-priestatai: visi # kambariai naudojami",
     "#-kiemas-mansardos: visi # kambariai naudojami",
     "#-laiptu-rusys: visi # kambariai naudojami",
-    "#-zemos-pastoges: visi # kambariai naudojami",
     "#-garazas-antresole: visi # kambariai naudojami",
     "#-tvartas-rekonstruotas: visi # kambariai naudojami",
     "#-du-turiai-#: visi # kambariai naudojami",
@@ -298,8 +291,6 @@
     "#-didziosios-erdves: visi # kambariai naudojami",
     "#-sala-pravaziavimas-pirtis: visi # kambariai naudojami",
     "#-ribos-ilgi-siauri-smailus: visi # kambariai naudojami",
-    "#-kabantis-kubas: visi # kambariai naudojami",
-    "#-perstumti-kubai: visi # kambariai naudojami",
     "#-vila-bokstelis: visi # kambariai naudojami"
    ]
   },
@@ -310,10 +301,8 @@
   },
   "S1-7": {
    "s": "raudona",
-   "why": "S1 konstrukcijų sluoksniai ir U vertės, 3D pjūvis: iš dalies · S6 STR normos su formulėmis: iš dalies · S7 dokumentai su konstrukcijų ir inžinerijos lapais: iš dalies",
+   "why": "S7 dokumentai su konstrukcijų ir inžinerijos lapais: iš dalies",
    "keys": [
-    "S# konstrukcijų sluoksniai ir U vertės# #D pjūvis: iš dalies",
-    "S# STR normos su formulėmis: iš dalies",
     "S# dokumentai su konstrukcijų ir inžinerijos lapais: iš dalies"
    ]
   },
