@@ -5,7 +5,7 @@ import { pakrauk } from '../src/branduolys/pakrauk.js';
 import { visiTipai } from '../src/tipai/registras.js';
 import { sukurkModeli } from '../src/branduolys/modelis.js';
 import { PASKIRTYS } from '../src/sasaja/rusys.js';
-const TIKRI = new Set('tamburas koridorius parkingas vestibiulis administracija biuras restoranas vonia butas prieskambaris garderobas terasa balkonas galerija krovimas valgykla liftas sportas servisas poilsis hamamas baras paroda laukiamasis atriumas biurai laboratorija sodas miegamasis sale angaras gamyba prekyba butai kambarys rampa vieta aikstele'.split(' '));
+const TIKRI = new Set(['poilsio galerija', ...'tamburas koridorius parkingas vestibiulis administracija biuras restoranas vonia butas prieskambaris garderobas terasa balkonas galerija krovimas valgykla liftas sportas servisas poilsis hamamas baras paroda laukiamasis atriumas biurai laboratorija sodas miegamasis sale angaras gamyba prekyba butai kambarys rampa vieta aikstele'.split(' ')]);
 await pakrauk();
 test('paskirčių pavadinimai su lietuviškomis raidėmis', () => {
   const be = new Set();

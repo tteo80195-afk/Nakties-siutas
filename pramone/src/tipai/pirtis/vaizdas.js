@@ -3,8 +3,11 @@ import { registras, Klojykla, THREE } from '../../vidus/detales.js';
 import { med } from '../../vidus/vaizdas.js';
 
 const PI = Math.PI;
+// Vakare vidaus paviršiai ir vanduo švyti silpnai – kaip apšviesti iš vidaus (dieną – ne)
+const silta = (h) => `#${new THREE.Color(h).multiply(new THREE.Color('#ffdcb0')).getHexString()}`;
+const VAKARE = { 'p-dazai': 0.42, 'p-drebule': 0.3, 'p-kedras': 0.24, 'p-klt': 0.26, 'p-mozaika': 0.3, 'p-marmuras': 0.22, 'p-plytele-sviesi': 0.36, 'p-plytele-neslidi': 0.2, 'p-akmuo': 0.2, 'p-vanduo': 0.75, 'p-vanduo-saltas': 0.6 };
 export default (B) => {
-  const m0 = med(B), r = registras(B), A = {}, m = (id, ...x) => { A[id] = x; m0(id, ...x); };
+  const m0 = med(B), r = registras(B), A = {}, m = (id, ...x) => { if (VAKARE[id]) x[3] = { ...x[3], sviecia: { spalva: /vanduo/.test(id) ? x[0] : silta(x[0]), stipris: VAKARE[id], diena: 0 } }; A[id] = x; m0(id, ...x); };
   m('p-drebule', '#cfc0a4', 0.62, 0, { rastas: 'medis' }); m('p-termo', '#7d6250', 0.62, 0, { rastas: 'medis' }); m('p-kedras', '#9c7a61', 0.6, 0, { rastas: 'medis' }); m('p-klt', '#cfc1a8', 0.68, 0, { rastas: 'medis' });
   m('p-rastai', '#9a8068', 0.78, 0, { rastas: 'rastai' }); m('p-lentos-rudos', '#796656', 0.74, 0, { rastas: 'lentos' }); m('p-degintas', '#2e2b2a', 0.8, 0, { rastas: 'lentos' }); m('p-terasa', '#94836f', 0.78, 0, { rastas: 'lentos' }); m('p-stogas-medis', '#6b6560', 0.85, 0, { rastas: 'lentos', side: 2 });
   m('p-plyta', '#86665b', 0.9, 0, { rastas: 'plytos' }); m('p-klintis', '#cdc6b7', 0.85, 0, { rastas: 'akmuo' }); m('p-akmuo-tamsus', '#5a5a58', 0.8, 0, { rastas: 'akmuo' }); m('p-akmuo', '#cfc8ba', 0.6, 0, { rastas: 'plyteles' }); m('p-tinkas', '#e6e6e5', 0.92, 0, { rastas: 'tinkas' }); m('p-varis', '#8a6d5b', 0.42, 0.65, { rastas: 'siules' }); m('p-dazai', '#e9e8e5', 0.92, 0, { rastas: 'tinkas' });
@@ -14,6 +17,7 @@ export default (B) => {
   m('p-akmenys', '#6c6864', 0.95); m('p-infra', '#5a2a1e', 0.6, 0, { sviecia: { spalva: '#ff4a1c', stipris: 1.6, diena: 0.8 } }); m('p-raudona', '#c23b32', 0.6); m('p-baltas-plast', '#f4f4f2', 0.5); m('p-ledas', '#e4f1f5', 0.2); m('p-lapeliai', '#6c7a45', 0.9, 0, { side: 2 }); m('p-povandenine', '#eafcff', 0.4, 0, { sviecia: { spalva: '#bff3ff', stipris: 3, diena: 0.8 } });
 
   m('p-tvenkinys', '#39535a', 0.04, 0, { envMapIntensity: 1.5, clearcoat: 1 }); m('p-krantas', '#a39b88', 0.95, 0, { rastas: 'zvyras' });
+  m('p-tadelaktas', '#c3a88c', 0.5, 0, { rastas: 'tinkas', sviecia: { spalva: '#a88a68', stipris: 0.3, diena: 0 } });
   // Tas pats fasadas ant skirtingos laikančios sienos (sąmatai); piešia siena, todėl fasado sistema pati nieko nededa
   for (const f of ['p-rastai', 'p-lentos-rudos', 'p-degintas', 'p-plyta', 'p-klintis', 'p-akmuo-tamsus', 'p-tinkas', 'p-varis']) for (const k of ['mediena', 'klt', 'muras', 'gelzbetonis']) m0(`${f}-${k}`, ...A[f]);
   for (const k of ['mediena', 'gelzbetonis']) m0(`p-dazytas-${k}`, ...A['p-dazai']);
@@ -32,7 +36,7 @@ export default (B) => {
   r('p-suolas-plytele', (k, w, d, h, el) => { k.d(el.medz, w, h - 0.05, d - 0.08, 0, 0, -0.04).d(el.medz, w, 0.05, d, 0, h - 0.05); k.d('v-lempa', w - 0.1, 0.015, 0.015, 0, h - 0.07, d / 2 - 0.09); });
   /* ---------- krosnys ---------- */
   const akm = (k, x, y, z, w, d, R = 0.065, sl = 2) => { let s = 7; const q = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let l = 0; l < sl; l++) for (let i = 0; i < Math.ceil(w / (R * 1.7)); i++) for (let j = 0; j < Math.ceil(d / (R * 1.7)); j++) { const g = new THREE.IcosahedronGeometry(R * (0.8 + q() * 0.45), 0); g.rotateX(q() * 6); g.rotateY(q() * 6); g.scale(1, 0.8, 1); k.geom('p-akmenys', g, x - w / 2 + R + i * R * 1.7 + (q() - 0.5) * 0.03, y + l * R * 1.1 + q() * 0.02, z - d / 2 + R + j * R * 1.7 + (q() - 0.5) * 0.03); } };
-  r('p-krosnis', (k, w, d, h) => { const a = 0.07, W = w - 2 * a, D = d - 2 * a; k.d('v-juoda', W * 0.8, 0.12, D * 0.8); k.d('v-antracitas', W, h - 0.42, D, 0, 0.12); k.d('v-chromas', W + 0.01, 0.03, D + 0.01, 0, h - 0.32); akm(k, 0, h - 0.28, 0, W - 0.03, D - 0.03); for (const s of [-1, 1]) { k.d('p-drebule', 0.035, 0.06, d, s * (w / 2 - 0.02), h - 0.22).d('p-drebule', 0.035, h - 0.16, 0.035, s * (w / 2 - 0.02), 0, d / 2 - 0.02).d('p-drebule', 0.035, h - 0.16, 0.035, s * (w / 2 - 0.02), 0, -d / 2 + 0.02); k.d('p-drebule', w, 0.06, 0.035, 0, h - 0.22, s * (d / 2 - 0.02)); } });
+  r('p-krosnis', (k, w, d, h) => { const a = 0.07, W = w - 2 * a, D = d - 2 * a; k.d('v-juoda', W * 0.8, 0.12, D * 0.8); k.d('v-juoda', W, h - 0.42, D, 0, 0.12); k.d('v-chromas', W + 0.01, 0.03, D + 0.01, 0, h - 0.32); akm(k, 0, h - 0.28, 0, W - 0.03, D - 0.03); for (const s of [-1, 1]) { k.d('p-drebule', 0.035, 0.06, d, s * (w / 2 - 0.02), h - 0.22).d('p-drebule', 0.035, h - 0.16, 0.035, s * (w / 2 - 0.02), 0, d / 2 - 0.02).d('p-drebule', 0.035, h - 0.16, 0.035, s * (w / 2 - 0.02), 0, -d / 2 + 0.02); k.d('p-drebule', w, 0.06, 0.035, 0, h - 0.22, s * (d / 2 - 0.02)); } });
   r('p-krosnis-murine', (k, w, d, h, el) => { k.d(el.medz, w - 0.06, h - 0.4, d - 0.06); k.d('p-klintis', w, 0.07, d, 0, h - 0.4).d('p-klintis', w, 0.08, d); k.d(el.medz, w * 0.5, 0.33, d * 0.5, 0, h - 0.33); k.d('v-juoda', w * 0.34, 0.34, 0.03, 0, 0.35, d / 2 - 0.02).d('v-zarija', w * 0.22, 0.16, 0.01, 0, 0.45, d / 2 - 0.002); k.d('v-juoda', w * 0.5, 0.42, 0.03, 0, 1.0, d / 2 - 0.02); akm(k, 0, 1.03, d / 2 - 0.02, w * 0.42, 0.06, 0.06, 4); k.c('v-chromas', 0.02, 0.02, 0.12, w * 0.2, 0.5, d / 2 + 0.02, 8); });
   r('p-garo-kolona', (k, w, d, h, el) => { k.d(el.medz, w, h, d); k.d('p-marmuras', w + 0.04, 0.05, d + 0.04, 0, h); k.d('v-chromas', w * 0.5, 0.05, 0.02, 0, 0.18, d / 2 + 0.01); });
   r('p-infra-skydas', (k, w, d, h) => { k.d('p-kedras', w, h, d * 0.5, 0, 0, -d / 4); k.d('p-infra', w - 0.08, h - 0.1, d * 0.4, 0, 0.05, d * 0.1); for (let i = 0; i < 7; i++) k.d('v-antracitas', w - 0.04, 0.012, 0.012, 0, 0.08 + (i * (h - 0.16)) / 6, d / 2 - 0.006); });

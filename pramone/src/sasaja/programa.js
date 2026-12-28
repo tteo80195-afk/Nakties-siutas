@@ -15,6 +15,7 @@ import { h, IK, sk, formatas, pranesk, atsisiusk, failoVardas } from './dom.js';
 import { parametruSkydelis } from './parametrai.js';
 import { santrauka, patikra, isUtil } from './skydeliai.js';
 import VAIZDAI from './vaizdai.json';
+const VIRSELIS = { ateitis: 'suktas-bokstas', hangaras: 'lektuvu', pirtis: 'termos' }; // kurio šablono vaizdas atstovauja tipui
 
 export function paleisk(app) {
   const url = new URLSearchParams(location.search || location.hash.slice(1));
@@ -29,10 +30,10 @@ export function paleisk(app) {
     const foto = (tp, sab, alt) => { const s = pav(tp, sab); return h('span', { class: 'vz' }, s ? h('img', { src: s, alt, loading: 'lazy' }) : null); };
     const pj = sg.sarasas().slice(0, 8);
     app.replaceChildren(h('main', { class: 'pr' },
-      h('header', {}, h('div', {}, t ? h('button', { class: 'mg', onclick: () => pradinis(), html: `${IK.atgal}Visi pastatai`, style: 'margin-bottom:14px' }) : null, h('h1', {}, t ? t.pav : 'Pramoniniai pastatai'), h('p', {}, t ? `${t.aprasymas || ''} Pasirinkite šabloną – visus matmenis galėsite keisti.` : 'Pasirinkite pastatą. Tada keiskite matmenis, konstrukciją ir fasadą, o planas, kaina ir trukmė persiskaičiuos.')),
+      h('header', {}, h('div', {}, t ? h('button', { class: 'mg', onclick: () => pradinis(), html: `${IK.atgal}Visi pastatai`, style: 'margin-bottom:14px' }) : null, h('h1', {}, t ? t.pav : 'Pramoniniai pastatai'), h('p', {}, t ? `${(t.aprasymas || '').replace(/[^.]$/, '$&.')} Pasirinkite šabloną – visus matmenis galėsite keisti.` : 'Pasirinkite pastatą. Tada keiskite matmenis, konstrukciją ir fasadą, o planas, kaina ir trukmė persiskaičiuos.')),
         t ? null : h('button', { class: 'mg', onclick: importuok }, 'Atidaryti projekto failą')),
       t ? h('div', { class: 'sabl' }, t.sablonai.map((s) => h('button', { class: 'sab', onclick: () => atidaryk(naujasProjektas(t.id, s.id)) }, foto(t.id, s.id, s.pav), h('b', {}, s.pav), h('small', {}, s.aprasymas || ''))))
-        : h('div', { class: 'tipai' }, T.map((x) => h('button', { class: 'tipas', onclick: () => pradinis(x.id) }, foto(x.id, x.sablonai[0].id, x.pav), h('b', {}, x.pav), h('span', { class: 'ap' }, x.aprasymas || '')))),
+        : h('div', { class: 'tipai' }, T.map((x) => h('button', { class: 'tipas', onclick: () => pradinis(x.id) }, foto(x.id, VIRSELIS[x.id] || x.sablonai[0].id, x.pav), h('b', {}, x.pav), h('span', { class: 'ap' }, x.aprasymas || '')))),
       !t && pj.length ? [h('h2', {}, 'Mano projektai'), h('ul', { class: 'pj' }, pj.map((q) => h('li', {}, h('button', { onclick: () => { try { atidaryk(sg.gauk(q.id)); } catch (e) { pranesk(`Projekto atidaryti nepavyko: ${e.message}`); } } }, q.pav, h('small', {}, new Date(q.pakeista).toLocaleString('lt-LT', { dateStyle: 'short', timeStyle: 'short' }))), h('button', { class: 'x', 'aria-label': `Ištrinti projektą ${q.pav}`, onclick: () => { if (confirm(`Ištrinti projektą „${q.pav}“?`)) { sg.salink(q.id); pradinis(); } } }, '×'))))] : null));
     scrollTo(0, 0);
   }
@@ -43,8 +44,10 @@ export function paleisk(app) {
   // ————— būsena —————
   function atidaryk(pr) { P = pr; ist = istorija(P); modeliai.clear(); redaktorius(); }
   function modelis(b) {
-    const r = JSON.stringify([b.tipas, b.param, b.vartotojo]); let x = modeliai.get(b.id);
-    if (!x || x.r !== r) { const t0 = performance.now(), m = sukurkModeli(b.tipas, b.param, b.vartotojo && Object.keys(b.vartotojo).length ? b.vartotojo : null); x = { r, m, D: isvesk(m, { patikra: false }), ms: performance.now() - t0, tikrinta: false }; modeliai.set(b.id, x); }
+    // kainos lygis geometrijos nekeičia: tik perskaičiuojama išvestis, 3D (x.g) lieka tas pats
+    const { kainosLygis, ...vr } = b.vartotojo || {}, r = JSON.stringify([b.tipas, b.param, vr]); let x = modeliai.get(b.id);
+    if (x && x.r === r && x.lygis !== kainosLygis) { const m = { ...x.g, vartotojo: b.vartotojo }; x = { ...x, m, lygis: kainosLygis, D: isvesk(m, { patikra: false }), tikrinta: false }; modeliai.set(b.id, x); }
+    if (!x || x.r !== r) { const t0 = performance.now(), m = sukurkModeli(b.tipas, b.param, b.vartotojo && Object.keys(b.vartotojo).length ? b.vartotojo : null); x = { r, m, g: m, lygis: kainosLygis, D: isvesk(m, { patikra: false }), ms: performance.now() - t0, tikrinta: false }; modeliai.set(b.id, x); }
     return x;
   }
   let eile = 0, laukia = null;
@@ -141,7 +144,7 @@ export function paleisk(app) {
     function atnaujinkVaizda(kamera = false) {
       const b = aktyvus(P), x = modelis(b), m = x.m, a3 = S.rodinys === '3d' && V; if (!m.aukstai.some((a) => a.id === S.aukstas)) S.aukstas = null;
       kur3d.hidden = !a3; kurPl.hidden = !!a3; rodinys.rasyk(S.rodinys); rezS.rasyk(S.rez); rezS.el.hidden = !a3; eit.hidden = !(a3 && S.rez === 'vidus');
-      if (a3) { if (V.laikas !== P.laikas) V.nustatykLaika(P.laikas); V.aplinka = aplinkosId(); const t0 = performance.now(); V.nustatyk(P.pastatai.map((q) => ({ id: q.id, modelis: modelis(q).m, pos: q.pos, kampas: q.kampas })), b.id); x.ms3d = performance.now() - t0; V.rezimas(S.rez, S.rez === 'pjuvis' ? S.pjuvis : { aukstas: S.aukstas, zona: S.zona }, kamera); if (S.rez === 'vidus' && V.zonaId) S.zona = V.zonaId; V.pazymek(S.pazymeti || (S.pasirinkta ? [S.pasirinkta] : null)); }
+      if (a3) { if (V.laikas !== P.laikas) V.nustatykLaika(P.laikas); V.aplinka = aplinkosId(); const t0 = performance.now(); V.nustatyk(P.pastatai.map((q) => ({ id: q.id, modelis: modelis(q).g, pos: q.pos, kampas: q.kampas })), b.id); x.ms3d = performance.now() - t0; V.rezimas(S.rez, S.rez === 'pjuvis' ? S.pjuvis : { aukstas: S.aukstas, zona: S.zona }, kamera); if (S.rez === 'vidus' && V.zonaId) S.zona = V.zonaId; V.pazymek(S.pazymeti || (S.pasirinkta ? [S.pasirinkta] : null)); }
       laikas.innerHTML = P.laikas === 'vakaras' ? IK.saule : IK.menulis; laikas.setAttribute('aria-label', P.laikas === 'vakaras' ? 'Rodyti dieną' : 'Rodyti vakarą'); laikas.title = laikas.getAttribute('aria-label');
       const auk = !a3 || S.rez === 'aukstas' || S.rez === 'vidus'; if (auk) S.aukstas ??= pirmas(); valdikliai.hidden = !(auk || S.rez === 'pjuvis');
       if (auk) {
