@@ -19,7 +19,7 @@ export function aukstoPlanas(kont, br, paskirtis, bus, par = {}) {
   const iSale = (sale) => { for (const q of lauko) { const r = remai(q.k), sia = r.y1 >= br.y1 - 1e-6, y = sia ? r.y1 : r.y0, c = (r.x0 + r.x1) / 2; durys.push({ a: [c - 0.5, y], b: [c + 0.5, y], h: 2.1, is: sale(sia), i: q.id }); } };
 
   if (paskirtis === 'viesbutis' || paskirtis === 'butai' || paskirtis === 'prekyba') {
-    const zk = paskirtis === 'prekyba' ? 2.6 : ZIEDO_KOR, z = { x0: br.x0 - zk, y0: br.y0 - zk, x1: br.x1 + zk, y1: br.y1 + zk };
+    const pl = paskirtis === 'prekyba' ? par.papede : null, zk = paskirtis === 'prekyba' ? 2.6 : ZIEDO_KOR, z = { x0: br.x0 - zk, y0: br.y0 - zk, x1: pl && !pl.toli ? pl.xs : br.x1 + zk, y1: br.y1 + zk };
     dek('zP', 'koridorius', 'Koridorius', kirpk(z.x0, z.y0, z.x1, br.y0)); dek('zS', 'koridorius', 'Koridorius', kirpk(z.x0, br.y1, z.x1, z.y1));
     dek('zV', 'koridorius', 'Koridorius', kirpk(z.x0, br.y0, br.x0, br.y1)); dek('zR', 'koridorius', 'Koridorius', kirpk(br.x1, br.y0, z.x1, br.y1));
     jung('zP', 'zV'); jung('zP', 'zR'); jung('zS', 'zV'); jung('zS', 'zR'); galas(br.x0, 'koridorius', 'zV'); galas(br.x1, 'koridorius', 'zR'); iSale((s) => (s ? 'zS' : 'zP'));
@@ -31,6 +31,13 @@ export function aukstoPlanas(kont, br, paskirtis, bus, par = {}) {
       { id: 'R', o: [z.x1, 0], u: [0, 1], v: [1, 0], a: z.y0, b: z.y1, za: z.y0, zb: z.y1, g: R.x1 - z.x1, ziedas: 'zR', kir: (a, b) => kirpk(z.x1, a, BIG, b) },
     ];
     let nr = 0;
+    if (pl) {                                                    // papėdės laiptinės rytų juostoje: abipus praėjimo į parduotuvę
+      juostos.pop(); const { xs, w, L, y0, y1 } = pl, zx = z.x1, xv = xs + w, du = pl.puses.includes(1), Y0 = y0 - L, Y1 = du ? y1 + L : z.y1, vid = (a, b, g = 1) => { const c = (a + b) / 2, d = Math.min(g, (b - a) / 2 - 0.2); return [r3(c - d), r3(c + d)]; };
+      const parduotuve = (q, x, a, b, is = 'zR') => { const id = `R${++nr}`, [u, v] = vid(a, b, 1.5); if (dek(id, 'prekyba', `Parduotuvė ${nr}`, q)) durys.push({ a: [x, u], b: [x, v], h: 2.6, is, i: id }); };
+      dek('ps', 'koridorius', 'Praėjimas', staciakampis(zx, y0, xv, du ? y1 : z.y1)); jung('zR', 'ps'); parduotuve(kirpk(xv, Y0, BIG, Y1), xv, y0, y1, 'ps');
+      for (const p of pl.puses) { const id = `laiptineP${p > 0 ? 2 : 1}`, ye = p > 0 ? y1 : y0, q0 = p > 0 ? ye : Y0, q1 = p > 0 ? Y1 : ye; dek(id, 'laiptine', `Papėdės laiptinė ${p > 0 ? 2 : 1}`, staciakampis(xs, q0, xv, q1), { papede: true }); durys.push({ a: [r3(xs + 0.2), ye], b: [r3(xs + 1.4), ye], h: 2.1, is: 'ps', i: id }); B.laiptai.push(papedesLaiptai(pl, p, ye, id)); if (pl.toli) parduotuve(staciakampis(zx, q0, xs, q1), zx, q0, q1); }
+      for (const [q0, q1] of [[z.y0, Y0], ...(du ? [[Y1, z.y1]] : [])]) parduotuve(kirpk(zx, q0, BIG, q1), zx, q0, q1);
+    }
     for (const j of juostos) {
       // vidinės ribos: pirmoji ir paskutinė turi remtis į koridorių bent 1,4 m, kad į kampinį vienetą būtų durys
       const ap = j.za > j.a + 0.5, kr = paskirtis === 'butai' ? riba((j.zb - j.za) / 2 - (j.zb - j.za > 15.5 ? 2.8 : 0), 1.5, 6.4) : 1.5, r0 = ap ? j.za + kr : j.a, r1 = ap ? j.zb - kr : j.b, m = Math.max(ap && r1 - r0 < 5 ? 0 : 1, Math.round((r1 - r0) / tikslas));
@@ -86,12 +93,19 @@ export function aukstoPlanas(kont, br, paskirtis, bus, par = {}) {
     // gatvė – pietuose (y > 0): vestibiulis priekyje, prekės ir kavinė – šone bei gale
     dek('salS', 'vestibiulis', 'Vestibiulis ir registratūra', kirpk(-BIG, br.y1, BIG, BIG)); dek('salV', 'vestibiulis', 'Laukiamoji ir turniketai', kirpk(-BIG, br.y0, br.x0, br.y1));
     if (dek('salP', 'kavine', 'Kavinė ir parduotuvė', kirpk(-BIG, -BIG, BIG, br.y0))) jung('salV', 'salP');
-    const e0 = k.y0, e1 = k.y1, cx = (br.x0 + br.x1) / 2;
+    const [e0, e1] = par.evJuosta || [k.y0, k.y1], cx = (br.x0 + br.x1) / 2;
     dek('ev', 'koridorius', 'Evakuacijos koridorius į lauką', kirpk(br.x1, e0, BIG, e1)); galas(br.x1, 'koridorius', 'ev'); galas(br.x0, 'koridorius', 'salV'); if (br.eiles === 1) durys.push({ is: 'koridorius', i: 'salS', a: [cx - 1.2, k.y1], b: [cx + 1.2, k.y1], h: 2.6 });
-    if (dek('prek', 'prekiu-priemimas', 'Prekių ir atliekų patalpa', kirpk(br.x1, br.y0, BIG, e0))) { const rr = remai(P.at(-1).k); durys.push({ a: [rr.x0 + 1, e0], b: [rr.x0 + 2.4, e0], h: 2.3, is: 'ev', i: 'prek' }); }
-    if (br.y1 - e1 > 1.5 && dek('aps', 'administracija', 'Apsaugos, pašto ir gaisro valdymo patalpa', kirpk(br.x1, e1, BIG, br.y1))) { const rr = remai(P.at(-1).k); durys.push({ a: [rr.x0 + 1, e1], b: [rr.x0 + 2, e1], h: 2.1, is: 'ev', i: 'aps' }); }
+    const pl = par.papede, xr = pl ? pl.xs + pl.w : br.x1;
+    if (pl) for (const p of pl.puses) {                          // papėdės laiptinės baigiasi evakuacijos koridoriuje, vedančiame tiesiai į lauką
+      const id = `laiptineP${p > 0 ? 2 : 1}`, ye = p > 0 ? e1 : e0, yg = p > 0 ? br.y1 : br.y0, J = (x0, x1, a, b) => kirpk(x0, Math.min(a, b), x1, Math.max(a, b)), g = p > 0 ? 'aps' : 'prek', ug = (br.x1 + pl.xs) / 2;
+      dek(id, 'laiptine', `Papėdės laiptinė ${p > 0 ? 2 : 1}`, J(pl.xs, xr, ye, ye + p * pl.L), { papede: true }); durys.push({ a: [r3(pl.xs + 0.2), ye], b: [r3(pl.xs + 1.4), ye], h: 2.1, is: 'ev', i: id }); B.laiptai.push(papedesLaiptai(pl, p, ye, id));
+      if (dek(`${g}2`, 'pagalbine', p > 0 ? 'Pašto ir siuntų patalpa' : pl.toli ? 'Dviračių saugykla' : 'Valymo ir ūkio patalpa', J(br.x1, pl.xs, ye, yg))) durys.push({ a: [r3(ug - 0.5), ye], b: [r3(ug + 0.5), ye], h: 2.1, is: 'ev', i: `${g}2` });
+      if (dek(`${g}3`, 'pagalbine', p > 0 ? 'Archyvas' : 'Atliekų patalpa', J(pl.xs, xr, ye + p * pl.L, yg))) { const c = (ye + p * pl.L + yg) / 2; durys.push({ a: [xr, r3(c - 0.5)], b: [xr, r3(c + 0.5)], h: 2.1, is: g, i: `${g}3` }); }
+    }
+    if (dek('prek', 'prekiu-priemimas', 'Prekių ir atliekų patalpa', kirpk(xr, br.y0, BIG, e0))) { const rr = remai(P.at(-1).k); durys.push({ a: [rr.x0 + 1, e0], b: [rr.x0 + 2.4, e0], h: 2.3, is: 'ev', i: 'prek' }); }
+    if (br.y1 - e1 > 1.5 && dek('aps', 'administracija', 'Apsaugos, pašto ir gaisro valdymo patalpa', kirpk(pl?.puses.includes(1) ? xr : br.x1, e1, BIG, br.y1))) { const rr = remai(P.at(-1).k); durys.push({ a: [rr.x0 + 1, e1], b: [rr.x0 + 2, e1], h: 2.1, is: 'ev', i: 'aps' }); }
     jung('salS', 'salV'); iSale((s) => (s ? 'salS' : 'salP'));
-    const xe = krastas(kont, kv, 1), ys = krastasY(kont, cx, 1); durys.push({ a: [xe, kv - 0.9], b: [xe, kv + 0.9], h: 2.3, is: 'ev', i: 'LAUKAS', lauko: true }, { a: [cx - 2, ys], b: [cx + 2, ys], h: 3, is: 'salS', i: 'LAUKAS', lauko: true, pagrindinis: true });
+    const ke = (e0 + e1) / 2, xe = krastas(kont, ke, 1), ys = krastasY(kont, cx, 1); durys.push({ a: [xe, r3(ke - 0.9)], b: [xe, r3(ke + 0.9)], h: 2.3, is: 'ev', i: 'LAUKAS', lauko: true }, { a: [cx - 2, ys], b: [cx + 2, ys], h: 3, is: 'salS', i: 'LAUKAS', lauko: true, pagrindinis: true });
     vestibiulioBaldai({ P, durys, iranga, br, kolonos: par.kolonos });
     return { patalpos: P, durys, iranga, liftai: B.liftai, laiptai: B.laiptai, butai };
   }
@@ -123,6 +137,28 @@ export function aukstoPlanas(kont, br, paskirtis, bus, par = {}) {
     }
   }
   return { patalpos: P, durys, iranga, liftai: B.liftai, laiptai: B.laiptai, butai };
+}
+/** Papėdės laiptinės maršai: pradžios aikštelė – prie durų (ye); centras pagal aukšto laiptų ilgį. */
+const papedesLaiptai = (pl, p, ye, id) => ({ nr: p > 0 ? 22 : 21, c: [r3(pl.xs + pl.w / 2), ye], poslinkis: p, kampas: p > 0 ? 0 : 180, zona: id, plotis: pl.plotis, papede: true });
+/**
+ * Papėdės prekybos aukštų evakuacinės laiptinės – atskiros nuo bokšto branduolio, su išėjimu į lauką. Vieta: branduolio rytuose, prie evakuacijos koridoriaus,
+ * be kolonų. Grąžina { xs, w, L, plotis, puses } arba null, kai papėdėje parduotuvių nėra ar vietos neužtenka.
+ */
+export function papedesVieta(kont, br, aukstai, kolonos, plotis, laiptine) {
+  const A = aukstai.filter((a) => a.podiumas); if (!A.some((a) => a.paskirtis === 'prekyba')) return null;
+  const D = A.slice(0, -1).map((a) => laiptine(a.h, { plotis }).dydis), w = r3(Math.max(...D.map((d) => d[0])) + 0.25), L = r3(Math.max(...D.map((d) => d[1])) + 0.25), [y0, y1] = evakuacijosJuosta(br, kolonos), zx = r3(br.x1 + 2.6);
+  const puses = [-1, 1].filter((p) => (p > 0 ? br.y1 - y1 : y0 - br.y0) >= L); if (!puses.length) return null;
+  for (let xs = zx; [y0 - L, y1 + L].every((y) => krastas(kont, y, 1) - xs - w >= 4); xs = r3(xs + 0.2)) {
+    if (xs - zx > 2.5 && xs - zx < 4.5) continue;                 // arčiau – platesnis koridorius, toliau – tarpe telpa parduotuvė
+    if (puses.every((p) => { const v = p > 0 ? y1 : y0 - L; return kolonos.every(([x, y, d]) => x + d / 2 < xs - 0.1 || x - d / 2 > xs + w + 0.1 || y + d / 2 < v - 0.1 || y - d / 2 > v + L + 0.1); })) return { xs, w, L, plotis, puses, y0, y1, toli: xs - zx > 4 };
+  }
+  return null;
+}
+/** Evakuacijos koridoriaus į lauką juosta [y0, y1]: jei jame stovi kolona, platinama, kad šalia liktų 1,2 m praėjimas. */
+export function evakuacijosJuosta(br, kolonos) {
+  let { y0, y1 } = br.koridorius; const zn = br.eiles === 1 ? -1 : 1;
+  for (const [x, y, d] of kolonos) if (x > br.x1 && y + d / 2 > y0 && y - d / 2 < y1 && Math.max(y - d / 2 - y0, y1 - y - d / 2) < 1.2) { if (zn > 0) y1 = r3(Math.max(y1, y + d / 2 + 1.25)); else y0 = r3(Math.min(y0, y - d / 2 - 1.25)); }
+  return [y0, y1];
 }
 /** Buto fasadų normalės į lauką. */
 const krastaiButo = (j, kamp, i) => [j.v, ...(kamp ? [i === 0 ? j.u.map((x) => -x) : j.u] : [])];
