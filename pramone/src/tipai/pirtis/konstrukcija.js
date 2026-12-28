@@ -2,7 +2,7 @@
 // Skerspjūviai – preliminarūs, iš tarpatramio ir žingsnio; neperžiūrėta konstruktoriaus.
 import { apv, itrauk, plotas, ribos, viduje } from '../../vidus/geom.js';
 import { H, H_RUSIO } from './planas.js';
-import { isorine } from './sienos.js';
+import { isorine } from './sienos.js'; import { rusioKampai, rusyje } from './kolonos.js';
 
 export const KONSTR = {
   rastai: { pav: 'Rąstai / tašai', siena: 'p-rastai-mediena', ts: 0.28, tp: 0.12, sija: 'klijuota-mediena', lsk: 16, perdanga: 'mediena', kPl: 26 },
@@ -18,6 +18,7 @@ const apskr = (x, y, r, n = 24) => Array.from({ length: n }, (_, i) => [x + r * 
 const kupK = (x, y, r) => apskr(x, y, r, 28).map((q) => q.map((v) => apv(v)));   // kiekiams: 0,15 m kevalas, pusrutulio plotas = 2 × pagrindo
 export const baseinoSkyle = (b) => (b.forma === 'apvalus' ? apskr(b.x, b.y, b.w / 2, 36) : st4([b.x - b.w / 2, b.y - b.d / 2, b.x + b.w / 2, b.y + b.d / 2]));
 
+const ribuKampas = (k) => [Math.min(...k.map((q) => q[0])), Math.min(...k.map((q) => q[1]))];
 export function konstrukcija(pl, at, K, p, zonos, kol = []) {
   const el = [], T = pl.turiai, kn = { sijos: [], plokste: 0, didziausias: 0 }, bas = pl.baseinai;
   const ts = K.ts, tH = (t) => t.h * (t.aukstu || 1), yraT = (x, y) => T.find((t) => t.st && x > t.st[0] && x < t.st[2] && y > t.st[1] && y < t.st[3]);
@@ -27,18 +28,28 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
 
   /* pamatai */
   const svietl = T.filter((t) => t.st).flatMap((t) => { const v = (t.aukstu || 1) - 1; return svieslangiai(t, v, [(t.st[0] + t.st[2]) / 2, 0], t.st[2] - t.st[0]).map((q) => [...q, v]); });
-  let nr = 0; const ziemes = (s) => rus.length && s.a.turis === 'priekis';
-  for (const s of at) if (s.a.aukstas === 0 && s.L > 0.3 && (isorine(s) || (s.b && s.t > 0.2)) && !ziemes(s)) { const o = isorine(s) ? s.t / 2 : 0; el.push(E(`pam-${nr++}`, 'pamatas', [(s.p0[0] + s.p1[0]) / 2 + s.n[0] * o, (s.p0[1] + s.p1[1]) / 2 + s.n[1] * o, -1.3], [s.L + 0.3, apv(s.t + (p.antras && s.a.turis === 'priekis' ? 0.8 : 0.5)), 1.1], 'gelzbetonis-C30', { kampas: apv(s.k, 2) })); }
+  const RK = rusioKampai(pl); let nr = 0;
+  // Juostinis pamatas dedamas tik ten, kur po siena nėra rūsio: grąžina atkarpos dalis [t0, t1] už rūsio kontūro
+  const uzRusio = (s) => { if (!RK || s.a.turis !== 'priekis') return [[0, s.L]]; const n = Math.max(4, Math.ceil(s.L / 0.1)), v = []; for (let i = 0; i < n; i++) { const t = ((i + 0.5) * s.L) / n; if (rusyje(RK, s.p0[0] + s.u[0] * t, s.p0[1] + s.u[1] * t) !== 'lauke') continue; const a = (i * s.L) / n, b = ((i + 1) * s.L) / n, g = v[v.length - 1]; if (g && a - g[1] < 1e-6) g[1] = b; else v.push([a, b]); } return v.filter(([a, b]) => b - a > 0.3); };
+  for (const s of at) if (s.a.aukstas === 0 && s.L > 0.3 && (isorine(s) || (s.b && s.t > 0.2))) for (const [t0, t1] of uzRusio(s)) { const o = isorine(s) ? s.t / 2 : 0, tv = (t0 + t1) / 2; el.push(E(`pam-${nr++}`, 'pamatas', [s.p0[0] + s.u[0] * tv + s.n[0] * o, s.p0[1] + s.u[1] * tv + s.n[1] * o, -1.3], [t1 - t0 + (t0 > 0.01 || t1 < s.L - 0.01 ? 0 : 0.3), apv(s.t + (p.antras && s.a.turis === 'priekis' ? 0.8 : 0.5)), 1.1], 'gelzbetonis-C30', { kampas: apv(s.k, 2) })); }
   // Vidinės kolonos pertvarose, po jomis – pėdos (virš rūsio – kolona iki pamatų plokštės)
   for (const [i, c] of kol.entries()) {
-    const rs2 = rus.length && c.turis === 'priekis', b = c.fasado ? 0.25 : c.n > 1 ? 0.45 : 0.36, pd = Math.max(c.fasado ? 1.4 : c.n > 1 ? 2.4 : 2.2, Math.ceil(Math.sqrt(((c.A || 0) * 14.5 + 25) / 190) * 5) / 5);   // pėda pagal tenkantį plotą; gruntas 250 kPa, 14,5 kN/m² – prielaidos
+    const vt = c.turis === 'priekis' ? rusyje(RK, c.x, c.y) : 'lauke', rs2 = vt === 'viduje', b = c.fasado ? 0.25 : c.n > 1 ? 0.45 : 0.36, pd = Math.max(c.fasado ? 1.4 : c.n > 1 ? 2.4 : 2.2, Math.ceil(Math.sqrt(((c.A || 0) * 14.5 + 25) / 190) * 5) / 5);   // pėda pagal tenkantį plotą; gruntas 250 kPa, 14,5 kN/m² – prielaidos
     for (const a of [...(rs2 ? [-1] : []), ...c.aukstai]) el.push(E(`kolona-v${i}-${a < 0 ? 'r' : a}`, 'kolona', [c.x, c.y, a < 0 ? -H_RUSIO : a * H], [b, c.fasado ? 0.25 : 0.22, a < 0 ? H_RUSIO - 0.2 : H - (a + 1 < c.n ? 0.2 : 0)], `p-dazytas-${K.sija === 'gelzbetonis-C30' ? 'gelzbetonis' : 'mediena'}`, { aukstas: a, kampas: c.k, meta: { pertvaroje: !c.fasado } }));
-    if (!rs2) el.push(E(`pam-k${i}`, 'pamatas', [c.x, c.y, -0.7], [pd, pd, 0.5], 'gelzbetonis-C30'));
+    if (vt === 'lauke') el.push(E(`pam-k${i}`, 'pamatas', [c.x, c.y, -0.7], [pd, pd, 0.5], 'gelzbetonis-C30'));
   }
-  if (rus.length) { const r = pl.pr.priekis0 || T.find((t) => t.id === 'priekis').st; el.push(Plo('pam-rusio', itrauk(st4(r), -ts - 0.3), -H_RUSIO - 0.45, 0.45, 'gelzbetonis-C30', { rusis: 'pamatas', aukstas: -1 })); }
+  if (rus.length) { el.push(Plo('pam-rusio', itrauk(st4(RK.st), -ts - 0.6), -H_RUSIO - 0.45, 0.45, 'gelzbetonis-C30', { rusis: 'pamatas', aukstas: -1 })); }
   for (const t of T) {
     const kont = t.st ? [st4(pastum(t))] : rs.filter((r) => r.turis === t.id).map((r) => (r.apvali ? r.poly : itrauk(r.poly, -0.02)));
-    kont.forEach((k, i) => { const sk = bas.filter((b) => !b.lauke && viduje([b.x, b.y], k)).map(baseinoSkyle), r = rus.length && t.id === 'priekis'; if (r) sk.push(st4(pl.patalpos.find((q) => q.id === 'laiptine1').skyle)); el.push(Plo(`grindys-${t.id}${i || ''}`, k, -0.2, 0.2, 'gelzbetonis-C30', { rusis: r ? 'perdanga' : 'pamatas', ...(r ? { aukstas: -1 } : {}), ...(sk.length ? { skyles: sk } : {}), meta: { turis: t.id, grindys: true } })); });
+    kont.forEach((k, i) => {
+      const sk = bas.filter((b) => !b.lauke && viduje([b.x, b.y], k)).map(baseinoSkyle), r = rus.length && t.id === 'priekis';
+      if (r) {                                                         // virš rūsio – laikanti perdanga, likusi dalis – grindys ant grunto
+        const [a, b] = ribuKampas(k), [, , c, d] = RK.st, ls = st4(pl.patalpos.find((q) => q.id === 'laiptine1').skyle), rp = st4([a, b, c, d]);
+        el.push(Plo('grindys-rusio', rp, -0.28, 0.28, 'gelzbetonis-C30', { rusis: 'perdanga', aukstas: -1, skyles: [ls], meta: { turis: t.id } })); 
+        const X = Math.max(...k.map((q) => q[0])), Y = Math.max(...k.map((q) => q[1])); k = X - c > 0.3 ? [[c, b], [X, b], [X, Y], [a, Y], [a, d], [c, d]].map((q) => q.map((v) => apv(v))) : st4([a, d, X, Y]);
+      }
+      el.push(Plo(`grindys-${t.id}${i || ''}`, k, -0.2, 0.2, 'gelzbetonis-C30', { rusis: 'pamatas', ...(sk.length ? { skyles: sk } : {}), meta: { turis: t.id, grindys: true } }));
+    });
   }
   // Grindų danga patalpomis: šlapioje zonoje – neslidi plytelė
   const DANGA = { sale: 'p-grindys-salei', galerija: 'p-grindys-salei', dusai: 'p-plytele-neslidi', 'wc-slapias': 'p-plytele-neslidi', wc: 'p-plytele-neslidi', garine: 'p-garines-mozaika', hamamas: 'p-garines-mozaika', rusiska: 'p-plytele-neslidi', sauna: 'p-plytele-neslidi', infra: 'p-termo', persirengimo: 'p-plytele-sviesi', vestibiulis: 'p-akmuo', koridorius: 'p-akmuo', kavine: 'v-azuolas', technine: 'gelzbetonis-C30', sandelis: 'gelzbetonis-C30', laiptine: 'p-akmuo' };

@@ -2,7 +2,7 @@
 // Lankytojo kelias: vestibiulis → sausas koridorius → persirengimo → dušai → šlapia galerija → salė → pirtys, poilsis, terasa.
 import { eile, gylis, isdestyk, lapas, minD, minW, stulpelis } from './pjaustymas.js';
 import { N } from './normos.js';
-import { teigiama } from '../../vidus/geom.js';
+import { teigiama, viduje } from '../../vidus/geom.js';
 
 export const PIRTYS = { sauna: ['sausos', 'Sausa sauna'], garine: ['garines', 'Garinė'], rusiska: ['rusiskos', 'Rusiška pirtis'], hamamas: ['hamamai', 'Hamamas'], infra: ['infra', 'Infraraudonųjų kabina'] };
 export const H = 3.6, H_RUSIO = 3.4;
@@ -168,7 +168,11 @@ export function planuok(p, kf) {
     for (const [id0, st] of m) { const lp = id0.startsWith('laiptine'), id = lp ? `${id0}-2` : id0, [r, pav] = lp ? ['laiptine', `Laiptinė ${id0.slice(8)}`] : PV[id0] || ['proceduros', `Procedūrų kabinetas ${id0.slice(10)}`]; R.set(id, { id, aukstas: 1, st, poly: st4(st), r, pav, turis: 'priekis' }); if (id !== 'koridorius2') J.push([id, 'koridorius2', lp ? 'gaisr' : undefined]); }
   }
   if (p.rusys && pr.priekisSt) {
-    const [, , w, d] = pr.priekisSt, L = R.get('laiptine1').st, m = new Map([['laiptine1', L], ['sandelis0', [0, L[3], L[2], d]], ['technine', [L[2], 0, w, d]]]);
+    // Rūsys – tik technikai reikalingo ploto, prie laiptinės: iki tolimiausio kampo tiesiai ≤ 11,6 m (su apėjimais × 1,25 ≤ 15 m, visuomeninio pastato riba žemiau 0)
+    const w = pr.priekisSt[2], L = R.get('laiptine1').st, d = pr.dA + pr.kor, vid = L[3] / 2, wR = L[2] / 2 + Math.sqrt(11.6 ** 2 - Math.max(vid, d - vid) ** 2), wN = L[2] + Math.max(5, (techP * 1.15) / d);
+    // Kraštas – ties pirmo aukšto patalpos siena, kad už rūsio neliktų trumpų pamato galiukų
+    const sv = (x) => (x < noras ? 3 * (noras - x) : x - noras), rib = Math.min(w, wR), noras = Math.min(rib, Math.max(wN, 9)), sienos = [...R.values()].filter((q) => q.aukstas === 0 && q.st && q.st[1] < 0.01).map((q) => q.st[2]).filter((x) => x <= rib + 1e-6 && x > L[2] + 4);
+    const rw = sienos.some((x) => x > noras * 0.85) ? sienos.reduce((a, b) => (sv(b) < sv(a) ? b : a)) : Math.floor(noras * 10) / 10, m = new Map([['laiptine1', L], ['sandelis0', [0, L[3], L[2], d]], ['technine', [L[2], 0, rw, d]]]);
     for (const [id0, st] of m) { const lp = id0 === 'laiptine1', id = lp ? 'laiptine1-0' : id0; R.set(id, { id, aukstas: -1, st, poly: st4(st), r: lp ? 'laiptine' : id0 === 'technine' ? 'technine' : 'sandelis', pav: lp ? 'Laiptinė 1' : id0 === 'technine' ? 'Techninė: filtrai, siurbliai, vėdinimas' : 'Atsargos', turis: 'rusys' }); }
     J.push(['laiptine1-0', 'technine', 'gaisr'], ['sandelis0', 'technine']);
   }
@@ -188,7 +192,12 @@ export function planuok(p, kf) {
   }
   const kiemas = R.get('kiemas'), lb = p.laukoBaseinas ? { id: 'lauko', pav: 'Lauko šiltas baseinas', w: 8, d: 4.5, gyliai: [1.1, 1.3], t: 36, lauke: true, masazas: true } : null;
   if (lb && kiemas) { const s = kiemas.st, w = s[2] - s[0], d = s[3] - s[1]; pools.push({ ...lb, w: apv5(Math.min(14, w - 5)), d: apv5(Math.min(9, d - 5)), x: (s[0] + s[2]) / 2, y: (s[1] + s[3]) / 2, r: 'kiemas' }); }
-  else if (lb && ter) pools.push({ ...lb, w: Math.min(8, ter[2] - ter[0] - 4), x: (ter[0] + ter[2]) / 2 - (p.kubilai ? 0 : 0), y: ter[1] + 4.6, r: 'terasa' });
+  else if (lb && ter) {
+    // Rotondos terasa – nestačiakampė: imamas didžiausias baseinas, kurio kampai su 1 m taku telpa į jos kontūrą
+    const x = (ter[0] + ter[2]) / 2; let g = { w: Math.min(8, ter[2] - ter[0] - 4), d: lb.d, y: ter[1] + 4.6 };
+    if (pr.terPoly) { const K = teigiama(pr.terPoly), telpa = (q) => [-1, 0, 1].every((i) => [-1, 1].every((j) => viduje([x + i * (q.w / 2 + 1), q.y + j * (q.d / 2 + 1)], K))); ieska: for (const w of [8, 7, 6, 5, 4]) for (const d of [4.5, 3.5, 3]) for (let y = ter[1] + 3; y < ter[3] - 2; y += 0.4) if (w <= g.w + 1e-6 && telpa({ w, d, y })) { g = { w, d, y }; break ieska; } }
+    pools.push({ ...lb, ...g, x, r: 'terasa' });
+  }
   if (komp === 'paviljonai' && p.saltas && ter) pools.push({ id: 'saltas', pav: 'Šaltas baseinas', w: 2.5, d: 2, gyliai: [1.2, 1.2], t: 12, lauke: true, x: ter[0] + 2.4, y: ter[1] + 2, r: 'terasa' });
   if (ter) R.set('terasa', { id: 'terasa', aukstas: 0, r: 'terasa', pav: 'Terasa', lauke: true, st: ter, poly: pr.terPoly || st4(ter) });
   if (ter && komp === 'paviljonai') J.push(['takas', 'terasa', 'atvira']);
