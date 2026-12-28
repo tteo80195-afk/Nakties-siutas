@@ -40,3 +40,12 @@ test('paskirties keitimas: angare nelieka krovimo dokų, atsiranda lėktuvų var
     assert.equal(T.tikrink(m).filter((q) => q.lygis === 'klaida').length, 0, `${s.id} → ${pask}`);
   }
 });
+
+test('„Viduje“ žiūrėjimo taškas – salėje ir ne kliūtyje', () => {
+  let n = 0; const blogi = [];
+  const tirk = (param, pav) => { const m = T.sukurk(param); for (const z of m.zonos) { if (!z.kamera) continue; n++; const [x, y] = z.kamera.is;
+    if (!m.zonos.some((q) => q.aukstas === z.aukstas && viduje(x, y, q.kontura))) blogi.push(`${pav}: (${x}; ${y}) ne patalpoje`);
+    for (const k of m.isvestis.kliutys) if (!k.z && x > k.x0 - 0.2 && x < k.x1 + 0.2 && y > k.y0 - 0.2 && y < k.y1 + 0.2) { blogi.push(`${pav}: (${x}; ${y}) kliūtyje`); break; } } };
+  for (const s of T.sablonai) tirk(s.param, s.id); for (let i = 0; i < 80; i++) tirk(atsitiktinis(i), '#' + i);
+  assert.ok(n > 30, `taškų ${n}`); assert.deepEqual(blogi, []);
+});
