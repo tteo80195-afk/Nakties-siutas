@@ -108,7 +108,7 @@ export function kilpa(K, o) {
     const sod = o.sodai?.(k) || null;
     for (let i = 0; i < grupes; i++) {
       const [p, v, op] = P.patalpos[(i + k * 3) % P.patalpos.length], out = [], inn = []; for (let j = rib[i]; j <= rib[i + 1]; j++) { out.push(l.f(j, 0.2)); const q = l.f(j, D); if (!inn.length || Math.hypot(q[0] - inn[0][0], q[1] - inn[0][1]) > 0.02) inn.unshift(q); }
-      const ats = sod && rib[i] < sod[1] && rib[i + 1] > sod[0]; K.zona(id, ats ? 'sodas' : p, ats ? 'Dangaus sodas' : `${v} ${k + nr0}.${i + 1}`, [...out, ...inn], { atvira: op || ats || undefined });
+      const ats = sod && rib[i] < sod[1] && rib[i + 1] > sod[0]; K.zona(id, ats ? 'poilsis' : p, ats ? 'Dangaus sodas' : `${v} ${k + nr0}.${i + 1}`, [...out, ...inn], { atvira: op || ats || undefined });
       if (o.vidus !== false && !ats) baldai(K, id, p, out, [...inn].reverse(), Z[k]);
       if (o.vidus !== false && !op && !ats && h > 3) { // stiklinė siena į koridorių, durys ir pertvaros
         K.el('pertvara', 'vidus', p === 'kambarys' ? 'balta' : 'stiklas-skaidrus', { kelias: [...inn].reverse().map((q) => [q[0], q[1], ap(Z[k] + hp)]), dydis: [0.05, hp], aukstas: id });

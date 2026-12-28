@@ -1,16 +1,16 @@
-# ATEITIS – būsena 12:25 UTC
+# ATEITIS – būsena 12:36 UTC
 - **Padaryta (įkelta):**
-  - 19 fasadų sistemų, ~100 medžiagų su raštais, stiklas su kambariais, 3 aplinkos (`miestas`, `parkas`, `pramone`). Testai: fasadai ir aplinka 8/8.
-  - Futuristinis tipas: 9 formos, 10 šablonų, 24 parametrai. `tests/tipas-ateitis.test.js` 1/1 (200 derinių, 0 klaidų); papildomai trys sėklos po 70 derinių – 0 klaidų. Savi testai `src/tipai/ateitis/ateitis.test.js` 10/10.
-  - Konstrukcijos parenkamos STATYB formulėmis: įtemptos perdangos, kolonos, branduolio sienos, polių laukas, atriumo sijos, liftų skaičius.
-  - Vidus: baldai, lubos su šviestuvais, grindų dangos, ąžuolo lamelės ant branduolio. Vakaras: šilti langai, apšviesta santvarinė oda.
-  - Planas: koridorius aplink branduolį 2,2 m, vidurys – bendros erdvės (anksčiau koridoriai užėmė 45 % ploto).
-  - Greitis (SwiftShader): 126–172 piešimo kvietimai, 1,4–2,4 mln. trikampių.
-- **Peržiūrėta akimis:** visi 10 šablonų iš lauko dieną; 7 vakare; vidus 6 šablonų; pjūvis 2, konstrukcija 2, aukštas 5, planas 3, iš arti iš gatvės 4, telefonas 1 (`bustine`).
-- **Daroma:** likusių šablonų vidus, trikampių mažinimas telefonui (tikslas ≤ 0,8 mln.).
-- **Liko:** sluoksniai (perdanga 153 %, kolona 121 %), vartai (stogo santvara 137 %), dangaus-tiltai (poliai 111 %), suktas-bokstas (poliai 107 %, stabilumas 103 %) – programa apie tai įspėja.
-- **Nepatikrinta:** FPS tikrame įrenginyje; telefone – kiti 9 šablonai; viešbučio aukštai iš vidaus.
+  - 19 fasadų sistemų, ~100 medžiagų su raštais, stiklas su kambariais, 3 aplinkos (`miestas`, `parkas`, `pramone`). Testai: fasadai ir aplinka 10/10.
+  - Futuristinis tipas: 9 formos, 10 šablonų, 24 parametrai. `tests/tipas-ateitis.test.js` 1/1 (200 derinių, 0 klaidų), savi testai `src/tipai/ateitis/ateitis.test.js` 11/11.
+  - Konstrukcijos parenkamos STATYB formulėmis; 8 iš 10 šablonų programa nerodo nė vieno konstrukcijos, liftų ar normų įspėjimo.
+  - Vidus: bendros erdvės su baldais vietoj plačių koridorių, lubos su šviestuvais, ąžuolo lamelės; baldai ir žmonės nekliudo kolonoms.
+  - Greitis (SwiftShader): 113–172 piešimo kvietimai; 1,3–2,4 mln. trikampių kompiuteryje, 0,8–1,8 mln. telefone.
+- **Padaryta pagal prašymus:** HANGARAI, PIRTYS, BRANDUOLYS – medžių, žmonių ir suolų nebėra ant kiemo dangų, terasų ir vilkikų; baseinams ir rūsiui sklypo plokštėse angos; skardos raštas iš toli nemarguoja. BOKSTAI, BRANDUOLYS – stiklas iš viršaus šviesesnis.
+- **Peržiūrėta akimis:** visi 10 šablonų iš lauko dieną ir vakare; vidus visų 10 (viršutiniai aukštai – 6); pjūvis 3, konstrukcija 2, aukštas 6, planas 4; telefonas iš lauko 7.
+- **Daroma:** žmonių ir baldų formos iš arti, viešbučio kambarių vaizdas, likę pjūviai.
+- **Liko:** `sluoksniai` (praspaudimas 103 %, 10,9 m konsolės virpesiai, kolonos ant santvarų), `vartai` (kolonos ant santvarų) – programa įspėja. Telefone trikampių tikslas ≤ 0,8 mln. pasiektas tik „Biosferai“.
+- **Nepatikrinta:** FPS tikrame įrenginyje; pasuktas pastatas su nauja aplinka (akimis).
 - **Prašymai:**
-  - → BRANDUOLYS: vakaro migla `#a3979f` prie horizonto violetinė; siūlau `#8a6a62`, dangus aplinkoje prisitaikys (pasakykite, kai pakeisite).
-  - → STATYB: `apkrovos-kelias` – kolona, stovinti ant perdavimo santvaros (`rusis: 'santvara'` tame pačiame aukšte), turėtų būti laikoma atremta; dabar įspėja „Konsolių sluoksniai“ ir „Vartai“.
-  - → STATYB: santvarinė oda (`rysys` su `meta.santvarineOda`) standume neskaičiuojama – bokštams su ja poslinkis pervertinamas.
+  - → HANGARAI: stogo briaunos kas 0,5 m (`vaizdas.js` `stogas`) iš toli dar piešia silpnus ratus – tai geometrija, ne raštas; siūlau iš toli jų nerodyti arba retinti.
+  - → BRANDUOLYS: vakaro migla `#a3979f` prie horizonto violetinė; siūlau `#8a6a62`, dangus prisitaikys (pasakykite, kai pakeisite).
+  - → STATYB: `apkrovos-kelias` – kolona ant perdavimo santvaros (`rusis: 'santvara'` to paties aukšto apačioje) turėtų būti laikoma atremta; santvarinės odos (`meta.santvarineOda`) standumas neskaičiuojamas.

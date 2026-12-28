@@ -1,16 +1,24 @@
 import { medzioGeometrija } from './augalai.js';
 import { zmogausGeometrija, gatvesAutoGeometrija } from './figuros.js';
-import { isdestyk, RUSYS, praplesk, rezis, viduj } from './isdestymas.js';
+import { isdestyk, RUSYS, praplesk, rezis, viduj, modelioKliutys, duobes } from './isdestymas.js';
 import { BENDRAS } from '../medziagos/rastai.js';
 
 const AUTO = ['hecbekas', 'sedanas', 'visureigis', 'furgonas'], DAZAI = ['#f2f2f0', '#1b1d20', '#7d858b', '#b9bec2', '#23405f', '#7a1f22', '#4a5a4c'], MEDZIAI = ['liepa', 'berzas', 'pusis', 'kolona', 'krumas'];
 
+/** Pastato koordinatės → scenos: posūkis ir poslinkis atpažįstami iš to paties aukšto kontūro abiejose sistemose. */
+function perkelk(p) {
+  const a = (p.modelis?.aukstai || []).filter((x) => x.nr >= 0)[0]?.kontura || p.modelis?.aukstai?.[0]?.kontura, b = p.kontura; if (!a?.length || !b?.length || a.length !== b.length) return (k) => k;
+  let j = 1; for (let i = 1; i < a.length; i++) if (Math.hypot(a[i][0] - a[0][0], a[i][1] - a[0][1]) > Math.hypot(a[j][0] - a[0][0], a[j][1] - a[0][1])) j = i;
+  const t = Math.atan2(b[j][1] - b[0][1], b[j][0] - b[0][0]) - Math.atan2(a[j][1] - a[0][1], a[j][0] - a[0][0]), c = Math.cos(t), s = Math.sin(t);
+  return (k) => k.map((q) => { const x = q[0] - a[0][0], y = q[1] - a[0][1]; return [b[0][0] + x * c - y * s, b[0][1] + x * s + y * c]; });
+}
+
 /** Pastato dėmės plane: pirmas aukštas ir visi, kurie iš jo išsikiša (konsolės, tiltai). */
 function demes(p) {
-  const a = (p.modelis?.aukstai || []).filter((x) => x.nr >= 0 && x.kontura?.length > 2), o = p.kontura?.length > 2 ? [p.kontura] : [], c = p.kampas || 0;
-  if (!o.length || !a.length) return o; const d = [p.kontura[0][0] - a[0].kontura[0][0], p.kontura[0][1] - a[0].kontura[0][1]]; if (c) return o;
+  const a = (p.modelis?.aukstai || []).filter((x) => x.nr >= 0 && x.kontura?.length > 2), o = p.kontura?.length > 2 ? [p.kontura] : [];
+  if (!o.length || !a.length) return o; const t = perkelk(p);
   const ras = new Set([rezis(a[0].kontura).map(Math.round).join()]);
-  for (const x of a.slice(1)) { const r = rezis(x.kontura).map(Math.round).join(); if (ras.has(r)) continue; ras.add(r); if (x.kontura.some((q) => o.every((k) => !viduj([q[0] + d[0], q[1] + d[1]], k)))) o.push(x.kontura.map((q) => [q[0] + d[0], q[1] + d[1]])); if (o.length > 14) break; }
+  for (const x of a.slice(1)) { const r = rezis(x.kontura).map(Math.round).join(); if (ras.has(r)) continue; ras.add(r); const k2 = t(x.kontura); if (k2.some((q) => o.every((k) => !viduj(q, k)))) o.push(k2); if (o.length > 14) break; }
   return o;
 }
 
@@ -29,17 +37,25 @@ export default (B) => {
   function sukurk(rusis, sklypas, { kontura, pastatai, laikas } = {}, M) {
     // branduolys perduoda sklypą kaip kontūrą, pastatus – su modeliais; kliūtis – visų antžeminių aukštų dėmės
     const pp = pastatai || [], sk = Array.isArray(sklypas) ? { kontura: sklypas, ivaziavimai: pp.flatMap((p) => p.ivaziavimai || []) } : sklypas, kont = pp.length ? pp.flatMap((p) => demes(p)) : kontura ? [kontura] : [];
-    kontura ||= kont[0]; const D = isdestyk(rusis, sk, kont), g = new T.Group(), G = new Map(); g.name = 'aplinka-' + rusis;
+    kontura ||= kont[0]; const kliutys = pp.flatMap((p) => { const t = perkelk(p); return modelioKliutys(p.modelis).map(t); }), angos = pp.flatMap((p) => { const t = perkelk(p); return duobes(p.modelis).map(t); });
+    // telefone medžiai paprastesni ir tolumoje retesni: iš tokio atstumo mažame ekrane skirtumo nematyti, o trikampių perpus mažiau
+    const tel = Math.min(globalThis.innerWidth || 1e4, globalThis.innerHeight || 1e4) < 600, D = isdestyk(rusis, sk, kont, 1, kliutys); if (tel) { D.medziai = D.medziai.filter((m, i) => !m.toli || i % 2 === 0).map((m) => ({ ...m, paprastas: true })); D.zmones = D.zmones.filter((_, i) => i % 2 === 0); }
+    const g = new T.Group(), G = new Map(); g.name = 'aplinka-' + rusis;
     const dek = (geom, medz, x, y, z, k, d, sp, sesel = true) => { const r = geom.uuid + medz + sesel; if (!G.has(r)) G.set(r, { geom, medz, l: [], sesel }); G.get(r).l.push([x, y, z, k, d, sp]); };
     const deze = (medz, x, y, z, dx, dy, dz, k = 0, sp, sesel) => dek(DEZ, medz, x, z, y, k, [dx, dz, dy], sp, sesel);
     const Q = D.kvartalas, S = D.sklypas, W = D.gatve;
+    // plokštė su angomis baseinams ir rūsiui; be angų – paprasta dėžė
+    const plokste = (medz, x0, y0, x1, y1, z, h) => { const vid = angos.filter((k) => { const r = rezis(k); return r[0] > x0 && r[1] > y0 && r[2] < x1 && r[3] < y1; });
+      if (!vid.length) return deze(medz, (x0 + x1) / 2, (y0 + y1) / 2, z, x1 - x0, y1 - y0, h, 0, null, false);
+      const sh = new T.Shape([[x0, -y0], [x1, -y0], [x1, -y1], [x0, -y1]].map((q) => new T.Vector2(...q))); for (const k of vid) sh.holes.push(new T.Path(k.map((q) => new T.Vector2(q[0], -q[1]))));
+      const m = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, z, 0), M(medz)); m.receiveShadow = true; m.name = 'sklypo-plokste'; m.userData.aplinka = m.userData.savas = true; g.add(m); };
     // pagrindas – asfaltas; kvartalai pakelti bortu 14 cm. Sklypo danga 6 cm žemiau ±0,00, kad pastatų plokštės su ja nesutaptų
     const vr = D.kvartalai.reduce((r, k) => [Math.min(r[0], k.r[0]), Math.min(r[1], k.r[1]), Math.max(r[2], k.r[2]), Math.max(r[3], k.r[3])], Q), wA = D.gatve;
-    deze('asfaltas', (vr[0] + vr[2]) / 2, (vr[1] + vr[3]) / 2, -0.7, vr[2] - vr[0] + 2 * wA, vr[3] - vr[1] + 2 * wA, 0.5, 0, null, false); deze('zole', (Q[0] + Q[2]) / 2, (Q[1] + Q[3]) / 2, -1.2, 9000, 9000, 0.7, 0, null, false);
-    const kv = (r, medz, bortas = 0.25) => { const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2, w = r[2] - r[0], h = r[3] - r[1]; deze('bortas', cx, cy, -0.5, w, h, 0.41, 0, null, false); deze(medz, cx, cy, -0.4, w - 2 * bortas, h - 2 * bortas, 0.34, 0, null, false); };
+    plokste('asfaltas', vr[0] - wA, vr[1] - wA, vr[2] + wA, vr[3] + wA, -0.7, 0.5); { const cx = (Q[0] + Q[2]) / 2, cy = (Q[1] + Q[3]) / 2; plokste('zole', cx - 4500, cy - 4500, cx + 4500, cy + 4500, -1.2, 0.7); }
+    const kv = (r, medz, bortas = 0.25) => { plokste('bortas', r[0], r[1], r[2], r[3], -0.5, 0.41); plokste(medz, r[0] + bortas, r[1] + bortas, r[2] - bortas, r[3] - bortas, -0.4, 0.34); };
     kv(Q, 'trinkeles'); for (const k of D.kvartalai) kv(k.r, k.medz);
-    deze(D.danga, (S[0] + S[2]) / 2, (S[1] + S[3]) / 2, -0.4, S[2] - S[0], S[3] - S[1], 0.32, 0, null, false);
-    if (kontura?.length > 2) { const ap = praplesk(kontura, 4.5), sh = new T.Shape(ap.map((p) => new T.Vector2(p[0], -p[1]))), m = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.36, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, -0.4, 0), M('plokstes-lauko')); m.receiveShadow = true; m.name = 'nuogrinda'; g.add(m);
+    plokste(D.danga, S[0], S[1], S[2], S[3], -0.4, 0.32);
+    if (kontura?.length > 2) { const ap = praplesk(kontura, 4.5), sh = new T.Shape(ap.map((p) => new T.Vector2(p[0], -p[1]))); for (const k of angos) if (k.every((q) => viduj(q, ap))) sh.holes.push(new T.Path(k.map((q) => new T.Vector2(q[0], -q[1])))); const m = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.36, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, -0.4, 0), M('plokstes-lauko')); m.receiveShadow = true; m.name = 'nuogrinda'; g.add(m);
       if (D.danga === 'zole') { const r = rezis(kontura), cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2; deze('plokstes-lauko', cx, (cy + S[3]) / 2, -0.4, 6, S[3] - cy, 0.345, 0, null, false); deze('plokstes-lauko', (cx + S[2]) / 2, cy, -0.4, S[2] - cx, 4, 0.345, 0, null, false); } }
     for (const t of D.takai) deze('plokstes-lauko', (t[0][0] + t[1][0]) / 2, (t[0][1] + t[2][1]) / 2, -0.4, t[1][0] - t[0][0] - 0.5, t[2][1] - t[0][1], 0.37, 0, null, false);
     // ženklinimas aplink sklypo kvartalą: ašis ir perėjos
@@ -48,7 +64,7 @@ export default (B) => {
     for (let i = 0.6; i < W - 0.5; i += 1.1) for (const y of [Q[3], Q[1] - W]) for (const x of [Q[0] + 3, Q[2] - 3]) br(x, y + i, 3, 0.5);
     for (const k of D.kaimynai) deze('kaimynai', k.x, k.y, -0.1, k.w, k.g, k.h + 0.1, 0, k.spalva, k.ziedas <= 2);
     for (const k of D.vaga) deze('aliuminis', k.x, k.y, k.z, k.w, k.g, k.h, 0, null, false);
-    D.medziai.forEach((m, i) => { const q = medis(m.rusis, m.toli ? 1 : i % 2 + 1, m.toli), d = [m.h, m.h, m.h]; dek(q.laja, m.rusis === 'pusis' ? 'lapija-tamsi' : m.rusis === 'berzas' ? 'lapija-sviesi' : 'lapija', m.x, -0.06, m.y, m.kampas, d, null, !m.toli); if (q.kamienas) dek(q.kamienas, 'zieve', m.x, -0.06, m.y, m.kampas, d, null, !m.toli); });
+    D.medziai.forEach((m, i) => { const q = medis(m.rusis, m.toli ? 1 : i % 2 + 1, m.toli || m.paprastas), d = [m.h, m.h, m.h]; dek(q.laja, m.rusis === 'pusis' ? 'lapija-tamsi' : m.rusis === 'berzas' ? 'lapija-sviesi' : 'lapija', m.x, -0.06, m.y, m.kampas, d, null, !m.toli); if (q.kamienas) dek(q.kamienas, 'zieve', m.x, -0.06, m.y, m.kampas, d, null, !m.toli); });
     for (const z of D.zmones) { const h = 0.94 + ((z.r * 37) % 11) / 90; dek(zmogus(z.r), 'figuros', z.x, -0.05, z.y, z.kampas, [h, h, h]); }
     for (const a of D.auto) dek(autom(AUTO[a.r]), 'figuros', a.x, -0.2, a.y, a.kampas, [1, 1, 1], new T.Color(DAZAI[a.sp]).toArray());
     for (const z of D.zibintai) { deze('aliuminis-tamsus', z.x, z.y, -0.05, 0.13, 0.13, 5.6); const c = Math.cos(z.kampas * Math.PI / 180), s = Math.sin(z.kampas * Math.PI / 180); deze('aliuminis-tamsus', z.x + c * 0.7, z.y + s * 0.7, 5.55, 1.6, 0.16, 0.09, z.kampas); deze('sviesa-silta', z.x + c * 1.0, z.y + s * 1.0, 5.51, 0.8, 0.12, 0.035, z.kampas, null, false); }
