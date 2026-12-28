@@ -1708,7 +1708,7 @@
   /** Pastogės ortakiai virš sąvarų lubų: maršrutas 10 cm tinkleliu ten, kur tarpas iki šlaito ≥ need (pertvaros ten nekliudo);
    *  žemiau – tik jei kitaip neįmanoma (12× brangiau). Posūkis – 4 langeliai. Medis auginamas nuo šaltinio; grąžina atkarpas
    *  [{ pts, keys, q, main }] nuo šaltinio tolyn, kur srautas pastovus. */
-  function atticTree(C, li, src, tgs, need, used) {
+  function atticTree(C, li, src, tgs, need, used, avoid) {
     const p = C.p, AI = N.Attic.info(p), ST = 10;
     const rooms = indoor(p, li);
     const iw = ((N.levelGeom(p, li) || {}).walls || []).filter((w) => !w.ext);
@@ -1729,6 +1729,8 @@
       GC[gk] = base;
     }
     const cost = GC[gk].slice();
+    // e1228: per kitos sistemos difuzorių trasa neina (≥ 25 cm nuo jo) – kitaip ortakis jį apeitų iš apačios, žemiau lubų (pusantro-160)
+    (avoid || []).forEach((q) => { const i0 = Math.round((q[0] - bb.x0) / ST), j0 = Math.round((q[1] - bb.y0) / ST); for (let j = j0 - 3; j <= j0 + 3; j++) for (let i = i0 - 3; i <= i0 + 3; i++) { if (i < 0 || j < 0 || i >= nx || j >= ny) continue; const c = j * nx + i; if (Math.hypot(X(c) - q[0], Y(c) - q[1]) < 25) cost[c] += 40; } });
     // kitos sistemos (tiekiamo / šalinamo oro) ortakiai – šalia jų brangiau, kad trasos eitų lygiagrečiai ≥ 20 cm, o ne viena virš kitos
     // kirsti kitą trasą galima tik ten, kur virš lubų telpa abu ortakiai vienas virš kito (tarpas ≥ 2·need), išskyrus prie šaltinio
     if (used && used.size) used.forEach((q) => { const i0 = Math.round((q[0] - bb.x0) / ST), j0 = Math.round((q[1] - bb.y0) / ST); for (let j = j0 - 2; j <= j0 + 2; j++) for (let i = i0 - 2; i <= i0 + 2; i++) { if (i < 0 || j < 0 || i >= nx || j >= ny) continue; const c = j * nx + i; if (!isFinite(cost[c])) continue; const dd = Math.abs(i - i0) + Math.abs(j - j0); if (dd === 0 && atticVoid(p, AI, [X(c), Y(c)]) < 2 * need + 4 && G.dist([X(c), Y(c)], src) > 40) cost[c] = Infinity; else cost[c] += dd <= 1 ? 4 : 1.5; } });
@@ -1938,7 +1940,7 @@
         if (isU && dnS) tg.push({ key: 'dn', pt: dnS, q: flow((l) => l < li, t) });
         if (!tg.length) return;
         if (li === AL) {
-          const ET = atticTree(C, li, isU ? unit.pt : srcPt, tg, ATT_NEED, attUsed);
+          const ET = atticTree(C, li, isU ? unit.pt : srcPt, tg, ATT_NEED, attUsed, ds.filter((q) => q.t !== t).map((q) => [q.x, q.y]));
           if (ET.length) {
             ET.forEach((E) => raw.push({ t, d: seg(t, li, E.q, E.main || E.keys.length > 1 || E.keys.some((k) => k === 'up' || k === 'dn'), E.pts, E.keys), level: li, pts: E.pts }));
             if (!isU) { const f2 = tg.reduce((s2, x) => s2 + x.q, 0); seg(t, li, f2, true, [], [], { shaft: li, len: Math.abs(L[li].z - L[unit.li].z) / 100 }); }
@@ -3612,8 +3614,8 @@
     const zAt = (s) => { let zz = z; iv.forEach((x) => { if (s >= x.a - 1e-6 && s <= x.b + 1e-6) zz = Math.min(zz, x.z); }); return zz; };
     let zLow = z;
     // galų aukštis nurodytas (šaka jungiasi prie nuleistos magistralės)
-    if (o.endZ) [['s', 0], ['e', 1]].forEach(([k, w]) => { const zz = o.endZ[k]; if (zz == null || zz >= z - 0.5 || !(tot > 0)) return; const ln = Math.min(tot, r + 3); iv.push(w ? { a: tot - ln, b: tot, z: zz } : { a: 0, b: ln, z: zz }); });
-    if (iv.length) zLow = Math.min(z, ...iv.map((x) => x.z));
+    if (o.endZ) [['s', 0], ['e', 1]].forEach(([k, w]) => { const zz = o.endZ[k]; if (zz == null || zz >= z - 0.5 || !(tot > 0)) return; const ln = Math.min(tot, r + 3); iv.push(w ? { a: tot - ln, b: tot, z: zz, c: !!path.above } : { a: 0, b: ln, z: zz, c: !!path.above }); }); // e1228: pastogėje nuleistas tik galas, visa trasa lieka virš lubų
+    if (iv.length) zLow = Math.min(z, ...iv.filter((x) => !x.c).map((x) => x.z));
     const ns = Math.max(1, Math.ceil(tot / 4));
     for (let pass = 0; pass < 5 && tot > 0; pass++) {
       const need = [], byCeil = [];
