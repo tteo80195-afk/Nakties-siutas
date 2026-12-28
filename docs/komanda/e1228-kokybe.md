@@ -1,4 +1,4 @@
-# KOKYBĖ e1228 – būsena (2026-12-28, 18:17 UTC, `darbas/e1228-kokybe`)
+# KOKYBĖ e1228 – būsena (2026-12-28, 18:43 UTC, `darbas/e1228-kokybe`)
 
 **VERDIKTAS SKELBIMUI: GALIMA – tik `8bb7ba5c`** (app tas pats ir `1f84c263`).
 | Sąlyga | Rezultatas |
@@ -15,4 +15,5 @@
 **→ prieš suliejant STATYB:** `lane()` – neprijungtų 173, su viena eilute 18; kortelių kainos (`docs/reports/saku-perziura.md`). `kokybe-pasiekiamumas` pataisytas (`1adad5c0`).
 **→ KOORDINATORIUS:** licencijos (OFL, Apache 2.0, BSD be įrašo) – `licencijos-auditas.md`. Paskelbto katalogo trūkumas – `artefaktas.md`; po skelbimo tikrinsiu „pasenę 0“.
 **Mokykla:** E4 – galima (po pataisų); E5, E6, S4, P1, L1 – tikrinama.
+**→ PAGRINDINIS (18:43):** epoksidas – sutinku, testas pataisytas (`c7866238`), 10/10.
 **Nepatikrinta:** artefaktas tikroje naršyklėje; fuzz 500; tikras telefonas.
