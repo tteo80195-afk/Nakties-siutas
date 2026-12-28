@@ -94,11 +94,15 @@ export function kilpa(K, o) {
 /** Santvarinė oda: mazgai kas `m` aukštų, strypai rombais prieš fasadą. */
 export function santvarineOda(K, B, { m = 3, q = 4, apkrova, isor = -0.45, medz = 'plienas-baltas' }) {
   const { lyg, Z, N, n } = B, eil = []; for (let k = 0; k < n; k += m) eil.push(k); if (n - eil.at(-1) < m * 0.6 && eil.length > 1) eil.pop(); eil.push(n);
+  // mazgai nesisuka kartu su aukštais: kitaip visi strypai pasvirtų į vieną pusę ir oda nebūtų santvara
+  const T = (k, i) => { const u = i - (lyg[k].T.fi - lyg[0].T.fi) / 360 * N, j = Math.floor(u + 1e-6), w = u - j, a = lyg[k].f(j, isor), b = lyg[k].f(j + 1, isor); return w < 1e-3 ? a : [ap(a[0] + (b[0] - a[0]) * w), ap(a[1] + (b[1] - a[1]) * w)]; }, V = (k, i) => { const u = i - (lyg[k].T.fi - lyg[0].T.fi) / 360 * N, j = Math.floor(u + 1e-6), w = u - j, a = lyg[k].f(j, 0.3), b = lyg[k].f(j + 1, 0.3); return [ap(a[0] + (b[0] - a[0]) * w), ap(a[1] + (b[1] - a[1]) * w)]; };
+  // strypas seka fasadą per kiekvieną aukštą: tiesi styga išlinkusioje sienoje pasinertų į stiklą
+  const linija = (r, i, s) => { const a = eil[r], b = eil[r + 1], t = []; for (let k = a; k <= b; k++) t.push([...T(k, i + s * (k - a) / (b - a)), ap(Z[k])]); return t; };
   const l = Math.hypot((Z[Math.min(m, n)] - Z[0]), B.zingsnis || 6), pr = strypas(apkrova, l); let kiek = 0;
-  for (let r = 0; r + 1 < eil.length; r++) { const a = lyg[eil[r]], b = lyg[eil[r + 1]], p = (r % 2) * q / 2;
-    for (let i = p; i < N + p; i += q) for (const s of [-q / 2, q / 2]) { K.el('rysys', 'konstrukcija', medz, { kelias: [[...a.f(i, isor), ap(Z[eil[r]])], [...b.f(i + s, isor), ap(Z[eil[r + 1]])]], profilis: pr.profilis, meta: { santvarineOda: true } }); kiek++; } }
-  for (let r = 0; r < eil.length; r++) { const a = lyg[eil[r]], p = (r % 2) * q / 2; // trumpos jungtys nuo mazgo į perdangą
-    if (r) for (let i = p; i < N + p; i += q) K.el('sija', 'konstrukcija', medz, { kelias: [[...a.f(i, isor), ap(Z[eil[r]] - B.st / 2)], [...a.f(i, 0.3), ap(Z[eil[r]] - B.st / 2)]], profilis: 'CHS219x10' }); }
+  for (let r = 0; r + 1 < eil.length; r++) { const p = (r % 2) * q / 2;
+    for (let i = p; i < N + p; i += q) for (const s of [-q / 2, q / 2]) { K.el('rysys', 'konstrukcija', medz, { kelias: linija(r, i, s), profilis: pr.profilis, meta: { santvarineOda: true } }); kiek++; } }
+  for (let r = 0; r < eil.length; r++) { const p = (r % 2) * q / 2; // trumpos jungtys nuo mazgo į perdangą
+    if (r) for (let i = p; i < N + p; i += q) K.el('sija', 'konstrukcija', medz, { kelias: [[...T(eil[r], i), ap(Z[eil[r]] - B.st / 2)], [...V(eil[r], i), ap(Z[eil[r]] - B.st / 2)]], profilis: 'CHS219x10' }); }
   return { ...pr, kiek };
 }
 export { vidinisR };

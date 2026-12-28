@@ -22,7 +22,7 @@ vec3 dangus(vec3 d, float vak, bool sod){
     float e=fwidth(d.y)+.004; float m=1.-smoothstep(ht-e,ht+e,d.y);
     vec3 nam=mix(vec3(.42,.46,.50)+.14*hA(a*5.1),vec3(.055,.06,.085)+vec3(.20,.13,.07)*step(.72,hB(floor(vec2(az*17.,d.y*210.))))*(1.-smoothstep(.2,.8,fwidth(d.y*210.))),vak);
     c=mix(c,nam,m*.85);
-    vec3 zem=mix(vec3(.31,.33,.32),vec3(.05,.05,.06),vak); c=mix(c,zem,smoothstep(.02,-.05,d.y));
+    vec3 zem=mix(vec3(.44,.47,.46)+.10*fbm(d.xz/max(-d.y,.08)*2.),vec3(.05,.05,.06),vak); c=mix(c,zem,smoothstep(.02,-.05,d.y));
   }
   return c; }
 `;
