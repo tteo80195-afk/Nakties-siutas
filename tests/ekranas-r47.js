@@ -11,5 +11,5 @@ const L = require('./kokybe/lib.js');
     c.chk(r.off && r.w > 40 && !r.clip && r.inside && /2D/.test(r.tx), w + ' px: suskleistame langelyje matomas pavadinimas ' + JSON.stringify(r));
     await pg.click('#inFold'); await pg.waitForTimeout(400);
   }
-  await A.b.close(); c.summary(); process.exit(c.fail.length ? 1 : 0);
+  await A.close(); c.summary(); process.exit(c.fail.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

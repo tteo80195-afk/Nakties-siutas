@@ -11,6 +11,7 @@
 - → KOKYBĖ: `kritika-baldai-ne-vietoje` darbastalį vadina biuro stalu pagal `model:'desk'`, nors 3D piešiamas darbastalis (`workbenchInto`); `apdaila-turekliai-visi` `miesto-3` 4 taškai – tai užlipimas į kitą laiptų maršą (testas nežino dviejų maršų vienas virš kito).
 - Krito ir prieš mano pakeitimus: `apdaila-atspindys` 8/9, `variantai-aprepitis`/`-katalogas`; → PAGRINDINIS: `p-laiptai-tipai` 14/15, `laiptai` 1, `p-laiptai-durys` 1/3.
 **R47** (suskleistas 2D planas – tuščia juosta): `ekranas-r47` 0/3 → 3/3, kiti 2D langelio testai žali (98/98, 25/25).
+**R51** („Pridėti“ kataloge be patvirtinimo – pranešimas buvo po langu): `ekranas-r51` 0/2 → 2/2, `ekranas-kiemas` 56/56.
 **Nepatikrinta:** `ekranas-aruodas-kelias` (>900 s); tikras telefonas; telefone 3D pažymėjimas ir ženkleliai kataloge (senas likutis). R28 – → FABLE (žemiau).
 **→ KOORD (piniginiai, nedariau):** (1) `finishLines` (grindjuostės, zonos, laiptai, turėklai) neįeina į bendrą sumą – `estimate.js`; (2) katalogo duomenys atsilikę nuo kainyno (626 kainos).
 **Prašymai → PAGRINDINIS:** telefone „Įrankiai → Baldai“ be sąrašo (`p-ekranai.js`); `restore`/`setStep` be `v3.select(null)`; `ui-variantai.js` rodo kito gaminio vardą; „W A S D“ telefone; `app.js` `min="180"`; `colPlaces` neatmeta durų angų. → FABLE: „Įranga ir poilsis“ dukart.
