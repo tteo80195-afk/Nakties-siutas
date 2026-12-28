@@ -455,7 +455,7 @@
     // režimai
     const type = o.type === 'gable' || o.type === 'barn' ? 'gable' : o.type === 'shed' ? 'shed' : 'hip';
     let ridgeU = null;
-    if (type === 'gable') { const L0 = edges.reduce((m, e) => (e.L > m.L ? e : m), edges[0]); ridgeU = L0.u; if (o.ridge === 'across') ridgeU = [-ridgeU[1], ridgeU[0]]; } // kraigo kryptis: išilgai (numatyta) arba skersai ilgiausios kraštinės
+    if (type === 'gable') { const L0 = edges.reduce((m, e) => (e.L > m.L ? e : m), edges[0]); ridgeU = L0.u; if (o.ridge === 'across') { const xs = P0.map((q) => q[0]), ys = P0.map((q) => q[1]), bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys), el = Math.max(bw, bh) / Math.max(1, Math.min(bw, bh)); if (!(o.id === 'main' && el >= 1.6 && (p.roofs || []).some((q) => !q.lowerAuto))) ridgeU = [-ridgeU[1], ridgeU[0]]; /* K3 (galutinė 1630, namas 02): pailgo pagrindinio sparno „skersai“ šalia kito namo stogo = „išilgai“ (kitaip 3 m per aukštas atviras frontonas) */ } } // kraigo kryptis: išilgai (numatyta) arba skersai ilgiausios kraštinės
     if (type === 'shed') { // vienšlaitis: žemoji pusė – pasirinkta (shedLow: W N E S) arba ilgiausia kraštinė; kitos – frontonai
       const want = o.shedLow != null ? NOUT[o.shedLow] : null;
       const low = want ? edges.reduce((m, e) => (e.n[0] * want[0] + e.n[1] * want[1] > m.d ? { e, d: e.n[0] * want[0] + e.n[1] * want[1] } : m), { e: edges[0], d: -9 }).e : edges.reduce((m, e) => (e.L > m.L ? e : m), edges[0]);
@@ -539,7 +539,9 @@
       const iX = axI(0) || axI(2), iY = axI(1) || axI(3);
       const elong = Math.max(x1 - x0, y1 - y0) / Math.max(1, Math.min(x1 - x0, y1 - y0)); // K30 (kritika): ryškiai pailgo stačiakampio kraigas – išilgai ilgosios pusės (ne „link kaimyno“), kad pagrindinis sparnas neapsisuktų
       const bigRect = (x1 - x0) * (y1 - y0) >= 0.85 * Math.max(...rects.map((q) => (q[2] - q[0]) * (q[3] - q[1]))); // tik didžiausias stačiakampis (pagrindinis sparnas)
-      const axis = ridgeAxis(o.ridge, r, elong >= 1.6 && bigRect && o.id === 'main' ? (x1 - x0 >= y1 - y0 ? 'x' : 'y') : iX && !iY ? 'x' : iY && !iX ? 'y' : x1 - x0 >= y1 - y0 ? 'x' : 'y');
+      // K3 (kritika galutinė 1630, namas 02): pailgo pagrindinio sparno kraigas „skersai“ (kai šalia yra kitas to namo stogas) duotų 3 m per aukštą atvirą frontoną – tokiu atveju „skersai“ elgiasi kaip „išilgai“
+      const ridgeOv = o.ridge === 'across' && o.id === 'main' && rects.length > 1 && (p.roofs || []).some((q) => !q.lowerAuto) ? 'along' : o.ridge;
+      const axis = ridgeAxis(ridgeOv, r, elong >= 1.6 && bigRect && o.id === 'main' ? (x1 - x0 >= y1 - y0 ? 'x' : 'y') : iX && !iY ? 'x' : iY && !iX ? 'y' : x1 - x0 >= y1 - y0 ? 'x' : 'y');
       const isEnd = (k) => (axis === 'x' ? k === 0 || k === 2 : k === 1 || k === 3);
       // tankiai per visą kraštinę (kas ≤ 60 cm), kad neliktų nepastebėtų atskiro stogo patalpų
       const dense = (k) => { const W = span(k)[1] - span(k)[0], n = Math.max(3, Math.ceil(W / 60)); return Array.from({ length: n }, (_, i) => (i + 0.5) / n); };

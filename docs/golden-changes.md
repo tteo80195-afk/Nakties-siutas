@@ -5,7 +5,7 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 836 140 € (**+27,61 %**; šablonų pokytis +20,83 % … +43,13 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 835 833 € (**+27,60 %**; šablonų pokytis +20,83 % … +43,13 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
@@ -36,8 +36,8 @@ Visų 29 šablonų sumų suma: 6 924 411 → 8 836 140 € (**+27,61 %**; šablo
 | su-kabinetu-garazu | 328 477 | 470 138 | +43,13 % | 24,8 % |
 | su-rusiu | 305 044 | 374 885 | +22,90 % | 20,1 % |
 | vienslaitis-100 | 185 833 | 232 392 | +25,05 % | 21,5 % |
-| vila-220 | 388 237 | 515 875 | +32,88 % | 22,7 % |
-| zalias-130 | 189 753 | 244 792 | +29,01 % | 14,7 % |
+| vila-220 | 388 237 | 515 684 | +32,83 % | 22,7 % |
+| zalias-130 | 189 753 | 244 674 | +28,94 % | 14,7 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -885,6 +885,7 @@ visi 29 šablonai +0,04–0,07 %. Plieninių sijų aptaisymas LUB-10 (GK + daža
 K (2026-12-24, papildymas): statybų grafiko brigadų perkalibravimas (data/schedule: M12 / K11 „Aplinka“ 5,1 → 6,9, M08 4,2 → 4,6) po to, kai Aplinkos numatytasis sklypas išsiplėtė (daugiau darbo valandų) – trukmės grįžta į tyrimo ±15 %;
 keičiasi tik laikino šildymo priedas GRF-SIL (kelių šablonų ±1–2 %), statybos eilutės nesikeičia.
 | 2026-12-24 | X (nauji namai 39 / 14, K17): mansardos apatinio lūžio šlaito aukštis neina žemiau pastogės aukšto grindų (h1 ≤ H + perdanga + 12; stogas nebedengia apatinio aukšto langų); pastogės sienos ir stogas naudoja tą patį `R.mansard` low / up / h1 (attic.js) | mansarda-130 | roof −110 €, facade +76 €, shell +53 €, interior +12 € | 299 853 € | 299 893 € (+0,01 %) |
+| 2026-12-24 | X (kritika galutinė 1630, 37): plokščio pagrindinio stogo namui su mediniu fasadu savaime nebededami balti langų apvadai ir kampinės lentos (FAS-11 išnyksta; apvadai tik jei naudotojas pasirinko) | vila-220, zalias-130 | facade −190 € / −117 € | 515 751 € / 244 730 € | 515 561 € / 244 612 € (−0,04 / −0,05 %) |
 
 ### 2026-12-28 STATYB (e1228): dūmų signalizatorius kiekviename miegamajame
 Priežastis: PAGD 2010-02-22 Nr. 1-66 taisyklių 52 p. – signalizatorius reikalingas visose patalpose, kur miegama, ir patalpose prieš jas (tekstas skaitytas teisės aktų veidrodyje – patikrinti e-tar.lt). Iki šiol modelis dėjo tik po vieną prieš miegamuosius kiekviename aukšte.
