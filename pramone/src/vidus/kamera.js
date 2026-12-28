@@ -2,7 +2,7 @@
 import { atstAtk, centras, ribos, viduje, itrauk } from './geom.js';
 import { aukstoRaktas, kopijosAukste } from '../branduolys/modelis.js';
 
-const VERTE = { baseinas: 3, krosnis: 1.6, suolas: 1.5, baldas: 1, iranga: 1, automobilis: 1.4, zmogus: 0.4, laiptai: 0.6 };
+const VERTE = { baseinas: 3, krosnis: 2.6, suolas: 1.5, baldas: 1, iranga: 1, automobilis: 1.4, zmogus: 0.4, laiptai: 0.6 };
 const staciakampis = (x, y, X, Y, k) => { const a = (k * Math.PI) / 180, c = Math.cos(a) / 2, s = Math.sin(a) / 2; return [[-X, -Y], [X, -Y], [X, Y], [-X, Y]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]); };
 const PUSE = 0.47;                                                      // pusė regos kampo (rad): siauriausias dažnas kadras
 const kerta = (a, b, c, d) => { const s = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return s(a, b, c) * s(a, b, d) < 0 && s(c, d, a) * s(c, d, b) < 0; };

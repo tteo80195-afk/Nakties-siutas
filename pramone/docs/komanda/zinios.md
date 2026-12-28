@@ -1,21 +1,21 @@
-# ZINIOS – būsena (13:52 UTC)
+# ZINIOS – būsena (14:48 UTC)
 
 **Padaryta:**
-- 1 dalis: `pramone/data/zinios/`, 281 įrašas (509dd94, c1bbfec ir vėlesni).
-- kritika 1–3 (a8856c9, 6c7c98c, b6a3454, 1dd2ec2).
-- 3 ratas, `docs/kritika/zinios-4.md`: Statybininkams versija (bokštas, hangaras, pirtis; ecca64e) ir
-  lentelė, ar ištaisyti 1–3 punktai (`kurimas` bf89e95).
+- 1 dalis: `pramone/data/zinios/`, 290 įrašų.
+- kritika 1–5 (`zinios-1..5.md`): naujokas, telefonas, Statybininkams, durų klaida sąmatoje.
+- 4 ratas: `zinios-6.md` – visi 48 šablonai iš vidaus (tikra 35, keista 8, tuščia 5);
+  `zinios-8.md` – Statybininkams daugiabutis, parkingas, futuristinis (c24ec04 ir vėliau).
+- `zinios-7.md` – 2 883 parametrų variantai: 0 lūžimų, 140 su perkrova.
 
-**Daroma:** laukiu kito rato.
-**Liko:** 14:30 UTC pakartoti su naujausia `kurimas`.
+**Daroma:** visų 48 šablonų sąmatos tarpusavio patikra.
+**Liko:** 1 dalies spragos.
 
-**Nepatikrinta:** greitis (tik programinė 3D); tikras telefonas (tik imituotas lietimas); sausos saunos krosnis,
-daugiabučio pjūvis, futuristinio „Aukšto“ vaizdas; duomenyse `patikrinta: ne` – m² savikaina, LT stiklo fasadas,
-pramoniniai vartai, greitaeigiai liftai, LT sprinkleriai, požeminė vieta, Šiaulių ir Panevėžio apkrovos, biurų WC, SPA plotai.
+**Nepatikrinta:** greitis (tik programinė 3D); tikras telefonas; duomenyse `patikrinta: ne` – gelžbetonio karkaso,
+greitaeigių liftų, sprinklerių, pramoninių vartų LT kainos, pirčių temperatūros, baseinų vėdinimas.
 
 **Prašymai:**
-→ STATYB / BOKSTAI: polių betono tūris skaičiuojamas kaip kvadrato (+27 %).
-→ PIRTYS + STATYB: pirties stogo gegnės neįkainotos. PIRTYS: `termos` 110 %, `viesbucio-spa` 140 %.
-→ BRANDUOLYS: telefone patalpos sąrašas už ekrano; kainos nematyti be „Santraukos“.
-→ STATYB: kainas su `patikrinta: ne` rodyti „prielaida – tikslinama“.
+→ STATYB: liftų ir vidaus durys įkainotos kaip lauko (`kiekiai.js` 68) – dar neištaisyta cc42f6b.
+→ ATEITIS: `dangaus-tiltai` liftai 15 / 45 / 66 trijose vietose.
+→ BOKSTAI: gruntas „Stiprus“ → poliai perkrauti 115–120 %.
+→ BRANDUOLYS: butuose kamera nerodo virtuvės; kamera prieš kolonas; pirties „Aukštis 3,60 m“.
 → KOORD: oficialūs m² rodikliai – mokamame Sistelos leidinyje (80,85 €); nepirkta (PLANAS).

@@ -52,3 +52,9 @@ test('pusaukščių parkingas: pėdsakas apima abi puses, o žemė neuždengia n
   for (const b of m.aukstai) assert.ok(b.kontura.every((p) => viduj(p, k) || atstumas(p, k) < 0.6), `${b.id} už pėdsako`);
   const r = m.aukstai.filter((b) => b.nr < 0); assert.ok(r.length >= 2); for (const b of r) assert.ok(a.some((q) => viduj(vid(b.kontura), q)), `${b.id} uždengtas žeme`);
 });
+
+test('telefone tolimas medis perpus lengvesnis, bet laja lieka tokio pat dydžio', async () => {
+  const THREE = await import('three'), { medzioGeometrija } = await import('./augalai.js'), kiek = (toli) => ['liepa', 'berzas', 'pusis'].map((r) => { const g = medzioGeometrija(THREE, r, 1, toli).laja; g.computeBoundingBox(); const d = g.boundingBox.getSize(new THREE.Vector3()); return { t: g.attributes.position.count / 3, d }; });
+  const plat = kiek(true), w = globalThis.innerWidth, h = globalThis.innerHeight; let tel, arti; try { globalThis.innerWidth = 390; globalThis.innerHeight = 844; tel = kiek(true); arti = kiek(false); } finally { globalThis.innerWidth = w; globalThis.innerHeight = h; }
+  tel.forEach((q, i) => { assert.ok(q.t <= plat[i].t * 0.62, `${q.t} iš ${plat[i].t}`); for (const a of ['x', 'y', 'z']) assert.ok(Math.abs(q.d[a] / plat[i].d[a] - 1) < 0.25, `laja ${a}: ${q.d[a]} vietoj ${plat[i].d[a]}`); assert.ok(arti[i].t > plat[i].t * 2, 'artimi medžiai lieka tankūs'); });
+});

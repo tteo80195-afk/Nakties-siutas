@@ -1,6 +1,6 @@
 // Pastato dalių statytojai: aukštai, perdangos, branduoliai, kolonos, patalpos, oda. Gryna logika.
 import { planas, perk, supaprastink, plotas, vidinisR } from './formos.js';
-import { baldai, lubuSviesa, vidurys, pirmasAukstas, patalpa } from './vidus.js';
+import { baldai, lubuSviesa, vidurys, pirmasAukstas, patalpa, BENDROS } from './vidus.js';
 import { liftoCiklas, LIFTO_GREICIAI } from '../../statybininkas/inzinerija.js';
 import { perdangosStoris, didziausiasNuotolis, kolona, branduolioSiena, strypas, vidineSiena } from './konstrukcija.js';
 
@@ -108,7 +108,7 @@ export function kilpa(K, o) {
     const sod = o.sodai?.(k) || null;
     for (let i = 0; i < grupes; i++) {
       const [p, v, op, bl = p] = patalpa(P, pirm ? i : i + k * 3, `${k + nr0}.${i + 1}`, pirm), out = [], inn = []; for (let j = rib[i]; j <= rib[i + 1]; j++) { out.push(l.f(j, 0.2)); const q = l.f(j, D); if (!inn.length || Math.hypot(q[0] - inn[0][0], q[1] - inn[0][1]) > 0.02) inn.unshift(q); }
-      const ats = sod && rib[i] < sod[1] && rib[i + 1] > sod[0]; K.zona(id, ats ? 'poilsis' : p, ats ? 'Dangaus sodas' : v, [...out, ...inn], { atvira: op || ats || undefined });
+      const tl = (o.tiltai || []).some(([kt, i0, i1]) => kt === k && [-N, 0, N].some((d) => rib[i] < i1 + d && rib[i + 1] > i0 + d)), ats = tl || (sod && rib[i] < sod[1] && rib[i + 1] > sod[0]); /* prie oro tilto – atviras holas, ne kabinetas */ K.zona(id, tl ? BENDROS : ats ? 'poilsis' : p, tl ? 'Oro tilto holas' : ats ? 'Dangaus sodas' : v, [...out, ...inn], { atvira: op || ats || undefined });
       if (o.vidus !== false && !ats) baldai(K, id, bl, out, [...inn].reverse(), Z[k]);
       if (o.vidus !== false && !op && !ats && h > 3) { // stiklinė siena į koridorių, durys ir pertvaros
         K.el('pertvara', 'vidus', p === 'kambarys' ? 'balta' : 'stiklas-skaidrus', { kelias: [...inn].reverse().map((q) => [q[0], q[1], ap(Z[k] + hp)]), dydis: [0.05, hp], aukstas: id });

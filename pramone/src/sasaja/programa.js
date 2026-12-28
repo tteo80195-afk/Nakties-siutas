@@ -101,7 +101,7 @@ export function paleisk(app) {
     const eit = h('div', { class: 'eit', hidden: true }, [['pr', '↑', 'Pirmyn'], ['ka', '←', 'Kairėn'], ['at', '↓', 'Atgal'], ['de', '→', 'Dešinėn']].map(([k, t, a]) => h('button', { 'aria-label': a, onpointerdown: () => V?.eik(k, true), onpointerup: () => V?.eik(k, false), onpointerleave: () => V?.eik(k, false), onpointercancel: () => V?.eik(k, false) }, t)));
     st.append(h('div', { class: 'plk vk' }, rodinys.el, kainaZ, h('div', { style: 'display:flex;gap:8px' }, h('button', { class: 'mg ik', 'aria-label': 'Rodyti visą pastatą', title: 'Rodyti visą', html: IK.taikinys, onclick: () => V?.kameraPagal(S.rez, V.param) }), laikas)), h('div', { class: 'plk ap' }, skl, valdikliai, rezS.el), eit, info);
 
-    try { V?.atjunk(); if (variklis) (V = variklis).perkelk(kur3d); else V = variklis = new Vaizdas(kur3d, { saugotiKadra: url.has('kadrai') }); } catch (e) { kur3d.append(h('p', { style: 'padding:30vh 24px;text-align:center' }, 'Šis įrenginys neleidžia rodyti 3D vaizdo. Planas, parametrai ir kaina veikia toliau.')); console.warn(e); V = null; S.rodinys = 'planas'; }
+    try { V?.atjunk(); if (variklis) (V = variklis).perkelk(kur3d); else V = variklis = new Vaizdas(kur3d, { saugotiKadra: url.has('kadrai'), pakopomis: !url.has('kadrai') || url.has('pakopos') }); } catch (e) { kur3d.append(h('p', { style: 'padding:30vh 24px;text-align:center' }, 'Šis įrenginys neleidžia rodyti 3D vaizdo. Planas, parametrai ir kaina veikia toliau.')); console.warn(e); V = null; S.rodinys = 'planas'; }
     V?.klausosi.push((x) => {
       if (!x) { S.pasirinkta = null; V.pazymek(null); info.hidden = true; return; }
       if (x.pastatas !== P.aktyvus) { keiskProjekta((p) => { p.aktyvus = x.pastatas; }); return; }
@@ -197,7 +197,7 @@ export function paleisk(app) {
     if (!P) return; let nauja = false;
     for (const b of P.pastatai) { const x = modelis(b); if (!x.tikrinta) { papildykRadiniais(x.m, x.D); x.tikrinta = true; nauja = true; } } if (nauja) ui.skydeliuAtn();
   }
-  function kadroFailas() { if (!V) return pranesk('3D vaizdo nėra'); V.piesk(true); V.r.domElement.toBlob((b) => atsisiusk(`${failoVardas(P.pav)}.png`, b)); }
+  function kadroFailas() { if (!V) return pranesk('3D vaizdo nėra'); V.visasKadras(); V.r.domElement.toBlob((b) => atsisiusk(`${failoVardas(P.pav)}.png`, b)); }
 
   addEventListener('keydown', (e) => {
     if (!P || !(e.ctrlKey || e.metaKey) || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') return;

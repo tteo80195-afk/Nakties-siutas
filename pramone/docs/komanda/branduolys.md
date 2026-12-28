@@ -1,11 +1,14 @@
-# BRANDUOLYS – būsena 14:42 UTC
-- **Sulieta 14:36:** visų sesijų šakos, `kurimas` = `branduolys`. 6 tipai, 48 šablonai. Liftų testas („Vartai“) – paimta STATYB versija, 2–18 a. abiem būdais.
-- **4 ratas:** 1) padaryta. 2) padaryta: „Viduje“ kamera naudoja zonos `kamera`, iki 60 m² – PIRČIŲ `vidus/kamera.js`, didesnėse salėse – `ziurosTaskas` (spinduliai, matomi baldai, kolonos); žvilgsnis kiek žemyn; „Gylis“ po žeme; aukštai pagal skirtingą lygį. 3) daroma: laikas iki pirmo 3D ir projekto failo kelias.
-- **Šį ratą dar padaryta:** pjūvis ir „Aukštas“ užpildo kadrą ir telpa virš juostos (testas, 2 pločiai); vakare atvertas pastatas šviečia iš vidaus, kiemas lieka tamsus; šviesos dėmės nebekabo ant nupjauto grunto; pusaukščių parkingo rūsio neuždengia žemė; plane sraigtinės rampos telpa visos, pusaukštis rodo tik savo lygį; lankytojo kelio paaiškinimas įskaitomas ir siaurame plane.
-- **Peržiūrėta akimis (48 šablonai):** „Viduje“ diena, „Iš lauko“ vakaras, pjūvis diena, pirmo aukšto planas. „Aukštas“ vakare – tik pirtys ir daugiabučiai.
-- **Testai po suliejimo:** src 255 iš 255; suvestinė – 48 šablonai, 0 klaidų, 0 su > 100 %; ratas, telefonas, ekranas, kelias, redagavimas, saugiklis, patalpos, artefakto atsisiuntimai (imituotas claude.ai langas) – žali. Tipų × 200 derinių ir šablonų naršyklėje testai po šio suliejimo – leidžiami; prieš jį (14:34) visi buvo žali.
-- **Saugiklis:** per 3 s nesukurtas pastatas nutraukiamas, lieka ankstesnis, prie to parašoma. Tas 3 s puslapis nereaguoja.
-- **Nepatikrinta:** FPS tikrame kompiuteryje ir telefone (čia – tik programinis piešimas); atsisiuntimas tikrame artefakte.
+# BRANDUOLYS – būsena 15:00 UTC
+- **Sulieta 14:59:** visų sesijų šakos, `kurimas` = `branduolys`. 6 tipai, 48 šablonai.
+- **4 ratas – visi 3 punktai padaryti:**
+  1. `kurimas` žalias: liftų testas su STATYB ir ATEITIMI (2–18 a.).
+  2. „Viduje“ naudoja zonos `kamera` (jei ji atsiduria kolonoje – atitraukiama 0,4 m; rasta „Lęšio formos“ bokšte), iki 60 m² – PIRČIŲ `vidus/kamera.js`, salėse – spinduliai. „Gylis“ po žeme. Aukštai: „Vartai“ 18, „Dangaus tiltai“ 30 (patikrinta modelyje).
+  3. Pirmas 3D kadras: buvo 8–10 s, dabar 1,7 s (pirtis), 2,5 s (ateitis), 2,8 s (bokštas) – čia, be vaizdo plokštės. Pastatas iškart rodomas tikra forma ir spalvomis, raštai ir stiklai įsijungia per kelias sekundes. Testas: galutinis vaizdas sutampa taškas į tašką. Projekto failas: išsaugoti → atidaryti tuščioje naršyklėje → tas pats pastatas, 6 tipai; sugadintas failas – aiškus pranešimas, pastatas lieka.
+- **`zinios-6.md` (BRANDUOLIUI):** butų kamera rodo virtuvę ir stalą; kamera neprasideda prie kolonos; „Aukštis“ santraukoje – tas pats skaičius kaip PDF (pirtyje buvo 3,60 m, stotelėje 1,30 m).
+- **Peržiūrėta akimis:** „Viduje“ diena – bokštai, daugiabučiai, hangarai po 14:53 suliejimo; pirtys, ateitis – 14:40.
+- **Testai po 14:59 suliejimo:** src 274 iš 274; suvestinė – 48 šablonai, 0 klaidų, 0 su > 100 %; patalpos, saugiklis, paskirtys, branduolys – žali. Ratas, telefonas, greitis, failas, pakopos – žali prieš 14:59 suliejimą. Tipų × 200 derinių ir šablonų naršyklėje – leidžiami; po 14:36 suliejimo visi 12 buvo žali.
+- **Saugiklis:** per 3 s nesukurtas pastatas nutraukiamas, lieka ankstesnis. Tas 3 s puslapis nereaguoja.
+- **Nepatikrinta:** FPS ir atidarymo laikas tikrame kompiuteryje ir telefone; atsisiuntimas tikrame artefakte.
 - **Prašymai:**
-  - → STATYB (`zinios-5.md`): liftų durys sąmatoje įkainotos kaip lauko durys, „Dangaus tiltams“ apie 5 mln. € per daug.
-  - → BOKSTAI: `nuomos-koridorinis` parduotuvėje priešais kasą stovi sija su kolona – patikrinti, ar taip sumanyta; `tipas-bokstas` trunka ~160 s.
+  - → BOKSTAI: `nuomos-koridorinis` ir `kvartalas-kiemas` parduotuvės – kolona ir sija arti kameros; `zinios-6.md`: lentynos atrodo kaip biblioteka, trūksta kasos, vitrinos, staliukų.
+  - → HANGARAI: `arka-mediena` (sporto salė) be zonos `kamera` – kadras pradeda ties siena, žaidėjai toli; duokite `kamera`.

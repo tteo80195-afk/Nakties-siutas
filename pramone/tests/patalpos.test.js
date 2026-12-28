@@ -15,7 +15,8 @@ test('didžiausia patalpa ir žiūrėjimo vieta visuose šablonuose', (t) => {
     const a = aukstoRaktas(m, z.aukstas), virs = m.zonos.some((q) => !q.lauke && aukstoRaktas(m, q.aukstas)?.nr >= 0 && plotas(q.kontura) > 30);
     if (virs) assert.ok(a.nr >= 0, `${v}: atsidaro po žeme (${z.pav || z.paskirtis})`);
     assert.doesNotMatch(String(z.paskirtis), /^(wc|laiptin|lift|sacht|korid|technin)/, `${v}: ${z.paskirtis}`);
-const T0 = performance.now(), d = ziurosTaskas(m, a, z), ms = performance.now() - T0; assert.ok(d, `${v}: nerasta, kur atsistoti`); assert.ok(ms < 250, `${v}: ${ms.toFixed(0)} ms`);
+    const laik = () => { const q = performance.now(); ziurosTaskas(m, a, z); return performance.now() - q; }, d = ziurosTaskas(m, a, z), ms = Math.min(laik(), laik(), laik()); // mažiausias iš trijų – kitų programų apkrova ne šios funkcijos reikalas
+    assert.ok(d, `${v}: nerasta, kur atsistoti`); assert.ok(ms < 60, `${v}: ${ms.toFixed(0)} ms`);
     // stovima patalpoje, ne daikte, o priekyje – bent 3 m laisva
     assert.ok(viduje(d.is, d.sava ? a.kontura : z.kontura), `${v}: kamera ne patalpoje`); assert.ok(d.laisva >= 3, `${v}: priekyje tik ${d.laisva.toFixed(1)} m`);
     for (const e of m.elementai) if (e.rusis === 'kolona' && e.pos && e.dydis) for (const [, q] of kopijosAukste(m, e, a)) assert.ok(Math.hypot(e.pos[0] + q[0] - d.is[0], e.pos[1] + q[1] - d.is[1]) > Math.min(e.dydis[0], e.dydis[1]) / 2 + 0.2, `${v}: kamera kolonoje`);
