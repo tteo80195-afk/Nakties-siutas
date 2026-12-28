@@ -24,7 +24,7 @@ test('liftai: jei reikia daugiau, nei yra modelyje, naudotojas mato kodėl', () 
 
 test('evakuacija: plotis imamas iš branduolio, žmonės – iš aukšto virš žemės, 80 aukštų laikas sutampa su tipo', () => {
   const { D, m } = rask('super-80'), N = Object.values(D.normos).flat().filter((x) => x?.pav), p = N.find((x) => x.pav === 'Laiptų plotis pagal žmonių skaičių'), l = N.find((x) => x.kodas === 'evakuacijos_laikas_viso' || x.pav === 'Viso pastato išėjimo laiptais laikas');
-  assert.equal(p.reiksme, m.branduoliai[0].laiptuPlotis); assert.ok(!/aukštas 1\)/.test(JSON.stringify(p.dydziai))); assert.equal(l.reiksme, m.skaiciavimai.evakuacijaMin); assert.equal(l.bukle, 'reikalavimas'); assert.match(l.pastaba, /etapinė evakuacija/);
+  assert.equal(p.reiksme, m.branduoliai[0].laiptuPlotis); assert.ok(!/aukštas 1\)/.test(JSON.stringify(p.dydziai))); assert.equal(l.reiksme, m.skaiciavimai.evakuacijaMin); assert.equal(l.bukle, 'reikalavimas'); assert.equal(l.dydziai.at(-1).join(' '), `t ${m.skaiciavimai.evakuacijaMin} min`); assert.match(l.pastaba, /etapinė evakuacija/);
   assert.ok(evakuacijosLaikas({ zmones: 9950, laiptines: 2, plotis: 1.2, aukstis: 330 }) > 60);
 });
 test('vidinio kiemo oda ir kupolas patenka į fasado kiekį, stogas po kupolu neskaičiuojamas', () => {
@@ -38,3 +38,15 @@ test('atviras kiemas: nei stogo kiekis, nei stogo apkrova', () => {
   const a = m(true), b = m(false); assert.equal(Math.round(apimtys(a).stogas), 24 * 24 - 144); assert.equal(Math.round(apimtys(b).stogas), 576);
   const N = (x) => skaiciuok(x).konstrukcija.elementai.find((e) => /^Kolona/.test(e.pav)).isnaudojimas; assert.ok(N(a) < N(b) * 0.95, `${N(a)} ir ${N(b)}`);
 });
+test('pusaukščių parkingas: gretimo pusaukščio plokštė ir laiptinė nelaikoma stogu ar atrama', () => {
+  const m = kurk('parkingas', { rampa: 'pusaukstis', ilgis: 99, moduliai: 2, antzeminiai: 4, vietosIlgis: 5.4, pravaziavimas: 6.5, karkasas: 'plokste' }), D = skaiciuok(m), K = D.konstrukcija;
+  for (const e of K.elementai) assert.ok(!(e.isnaudojimas > 1), `${e.pav} ${e.isnaudojimas}`); assert.ok(!K.ispejimai.some((i) => /neturi atramos/.test(i.tekstas)));
+  assert.ok(Object.values(D.normos).flat().find((e) => /pravažiavimo aukštis/.test(e?.pav || '')).reiksme > 2.2);
+});
+test('sraigtinės rampos įskaičiuotos', () => { const D = skaiciuok(kurk('parkingas', { rampa: 'sraigtas', antzeminiai: 5, moduliai: 3 })), e = Object.values(D.normos).flat().find((x) => x?.kodas === 'parkingas_rampu_skaicius'); assert.ok(e && +e.dydziai.find((d) => d[0] === 'rampų elementų')[1] > 0); });
+test('vėjas į salę su antresole: spaudžiamas visas salės aukštis; apvirtimui įskaitomas pamatų svoris', () => {
+  const m = kurk('hangaras', { paskirtis: 'angaras', tarpatramis: 89, navos: 2, ilgis: 29, vejas: 'II' }), e = skaiciuok(m).konstrukcija.elementai.find((x) => /^Apvirtimas/.test(x.pav)), v = (k) => +e.dydziai.find((d) => d[0] === k)[1].replace(/[^\d,]/g, '').replace(',', '.');
+  assert.ok(v('Mvėjo') > 8000, `${v('Mvėjo')}`); assert.ok(v('Gpam') > 0); assert.ok(e.isnaudojimas < 1);
+});
+test('žmonių skaičius sutampa su tipo skaičiumi (bokštas – visi, daugiabutis – gyventojai)', () => { for (const { t, id, m, D } of VISI) { const r = D.inzinerija.rodikliai, z = m.skaiciavimai?.zmones; if (t === 'bokstas') assert.ok(Math.abs(r.zmones - z) < 1, `${id} ${r.zmones} ${z}`); if (t === 'daugiabutis') assert.ok(Math.abs(r.gyventojai - z) < 1, `${id} ${r.gyventojai} ${z}`); } });
+test('salės stogas šalia antro aukšto: sija neša stogą su sniegu, ne aukšto grindis', () => { for (const id of ['termos', 'viesbucio-spa']) { const K = rask(id).D.konstrukcija, sij = K.elementai.filter((e) => /medienos sija/.test(e.pav)); assert.ok(sij.length, id); for (const e of sij) if (!/perdanga virš/.test(e.vieta)) assert.ok(e.isnaudojimas <= 1, `${id} ${e.pav} ${e.isnaudojimas}`); assert.ok(sij.some((e) => /stogas/.test(e.vieta)), id); } });
