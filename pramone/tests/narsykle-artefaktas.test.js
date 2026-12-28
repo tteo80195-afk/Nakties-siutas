@@ -42,3 +42,11 @@ test('santraukos skaičiai sutampa su dokumentų skaičiais – visi šablonai',
 test('telefone puslapis nelenda po Claude programėlės viršutine juosta', async () => {
   const p = await A.puslapis({ plotis: 390, aukstis: 844, dpr: 0.5, be: '&be-sesiu' }), v = await p.evaluate(() => document.querySelector('meta[name=viewport]').content); assert.match(v, /width=device-width/); assert.doesNotMatch(v, /viewport-fit=cover/); await p.close();
 });
+test('ekrane nėra programos šiukšlių ir darbinių pastabų: visi tipai, visi Statybininkams skirtukai, viskas išskleista', async () => {
+  const p = await A.puslapis({ plotis: 1280, aukstis: 720, dpr: 0.5, be: '&be-sesiu' }), blogai = new Set(); await p.evaluate(() => PRAMONE.bePiesimo());
+  for (const t of A.T.filter((q) => q.id !== 'pavyzdys')) {
+    await p.evaluate(([t, s]) => PRAMONE.atidaryk(t, s, { versija: 'statybininkams' }), [t.id, t.sablonai[0]]); const T = await p.locator('.ds [role=tab]').allTextContents(); assert.ok(T.length >= 8);
+    for (const k of T) { await p.locator('.ds [role=tab]', { hasText: k }).first().click(); const x = await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.querySelector('.ds').textContent; }); for (const m of x.matchAll(/.{0,50}(undefined|NaN|\[object|TODO|neskaityt|paieškos ištrauk|yahoo).{0,50}/g)) blogai.add(`${t.id}/${k}: ${m[0]}`); }
+  }
+  assert.deepEqual([...blogai], []); await p.close();
+});
