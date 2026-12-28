@@ -1,0 +1,22 @@
+// Fasado konstrukcijos standumas: įstrižinis tinklas (santvarinė oda) ir standus perimetro rėmas (vamzdis). Dirba lygiagrečiai su branduoliu.
+import { ikiAtkarpos } from './geom.js'; import { medziaga } from './matas.js'; import { profilis } from './profiliai.js';
+export const istrizinis = (e) => e.rusis === 'rysys' && !!e.kelias && !!e.profilis && (!!e.meta?.santvarineOda || /istriz|įstriž/i.test(String(e.meta?.pav || '') + (e.meta?.dalis || '')));
+const Emod = (md, fck) => (md.rusis === 'plienas' ? 210e6 : 0.5 * 22e6 * ((fck + 8) / 10) ** 0.3); // kN/m²; betonui 0,5 – plyšiai
+/** A.kr – pastato kraštai [[a,b]…] ties skaičiuojamu aukštu (kontūro linijos). Grąžina { EI:[x,y], GA:[x,y], pav, … } arba null. */
+export function apvalkalas(el, a, ks, fckIs) {
+  const zv = a.z + a.h * 0.5, r = { EI: [0, 0], GA: [0, 0], pav: null, n: 0, is: new Set() };
+  const kr = ks.flatMap((k) => k.map((p, i) => [p, k[(i + 1) % k.length]])), ikiKr = (p) => { let b = 1e9, q = null; for (const s of kr) { const d = ikiAtkarpos(p, s[0], s[1]); if (d < b) { b = d; q = s; } } return [b, q]; };
+  const taskai = []; // strypai, kertantys aukšto vidurį
+  for (const e of el) { if (!istrizinis(e)) continue; const p = profilis(e.profilis); if (!p) continue; for (const [dx = 0, dy = 0, dz = 0] of e.kartoti || [[0, 0, 0]]) for (let i = 1; i < e.kelias.length; i++) { const [A, B] = [e.kelias[i - 1], e.kelias[i]], z0 = A[2] + dz, z1 = B[2] + dz; if ((z0 - zv) * (z1 - zv) > 0 || z0 === z1) continue; const t = (zv - z0) / (z1 - z0), L = Math.hypot(B[0] - A[0], B[1] - A[1], z1 - z0), s = Math.abs(z1 - z0) / L; taskai.push({ x: A[0] + (B[0] - A[0]) * t + dx, y: A[1] + (B[1] - A[1]) * t + dy, A: p.A / 1e6, s, c: [Math.abs(B[0] - A[0]) / L, Math.abs(B[1] - A[1]) / L] }); r.is.add(e.id); break; } }
+  if (taskai.length >= 6) { const cx = taskai.reduce((q, t) => q + t.x, 0) / taskai.length, cy = taskai.reduce((q, t) => q + t.y, 0) / taskai.length; for (const t of taskai) { const EA = 210e6 * t.A; r.EI[0] += EA * t.s ** 3 * (t.x - cx) ** 2; r.EI[1] += EA * t.s ** 3 * (t.y - cy) ** 2; r.GA[0] += EA * t.c[0] ** 2 * t.s; r.GA[1] += EA * t.c[1] ** 2 * t.s; } return { ...r, rusis: 'tinklas', pav: 'įstrižinis fasado tinklas', n: taskai.length }; }
+  // standus perimetro rėmas: kolonos kas ≤ 5 m ir krašto rygeliai
+  const K = []; for (const e of el) { if (e.rusis !== 'kolona' || e.kelias || !e.pos) continue; for (const q of e.kartoti || [[0, 0, 0]]) { const z = e.pos[2] + (q[2] || 0); if (z > zv || z + e.dydis[2] < zv) continue; const x = e.pos[0] + q[0], y = e.pos[1] + q[1], [d, s] = ikiKr([x, y]); if (d < 1.2) K.push({ e, x, y, s }); } }
+  const zr = a.z + a.h, R = el.filter((e) => e.rusis === 'sija' && !e.kelias && e.pos && /krašto rygel/i.test(String(e.meta?.dalis || '') + (e.meta?.pav || '')) && (e.kartoti || [[0, 0, 0]]).some((q) => Math.abs(e.pos[2] + (q[2] || 0) + e.dydis[2] - zr) < 0.6)); if (K.length < 12 || !R.length) return null;
+  const per = kr.reduce((q, s) => q + Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]), 0), zg = per / K.length; if (zg > 6) return null;
+  const cx = K.reduce((q, t) => q + t.x, 0) / K.length, cy = K.reduce((q, t) => q + t.y, 0) / K.length, sk = (e, vert) => { const md = medziaga(e.medz), pr = e.profilis || e.meta?.profilis ? profilis(e.profilis || e.meta.profilis) : null, E = Emod(md, fckIs(e.medz)); if (pr) return { EA: E * pr.A / 1e6, EI: E * pr.Iy / 1e12 }; const b = Math.min(e.dydis[0], e.dydis[1]), h = vert ? Math.max(e.dydis[0], e.dydis[1]) : e.dydis[2]; if (md.rusis === 'plienas') return null; return { EA: E * b * h, EI: E * b * h ** 3 / 12 }; };
+  const rg = sk(R[0]); if (!rg) return null; const web = [0, 0], EIc = [0, 0]; for (const t of K) { const q = sk(t.e, true); if (!q) return null; r.is.add(t.e.id); r.EI[0] += q.EA * (t.x - cx) ** 2; r.EI[1] += q.EA * (t.y - cy) ** 2; const dx = Math.abs(t.s[1][0] - t.s[0][0]), dy = Math.abs(t.s[1][1] - t.s[0][1]), l = Math.hypot(dx, dy) || 1; for (const [ax, c] of [[0, dx / l], [1, dy / l]]) { web[ax] += c * c; EIc[ax] += q.EI * c * c; } }
+  for (const ax of [0, 1]) { r.EI[ax] *= 0.5; /* šlyties vėlavimas – prielaida */ const EIb = rg.EI * web[ax]; r.GA[ax] = EIc[ax] && EIb ? 12 / (a.h * (a.h / EIc[ax] + zg / EIb)) * a.h : 0; }
+  return { ...r, rusis: 'remas', pav: 'standus perimetro rėmas', n: K.length };
+}
+/** Viršaus poslinkis nuo jėgų jeg [[P,z]…]: lenkimas ir šlytis, m. */
+export const poslinkis = (jeg, H, EI, GA) => jeg.reduce((s, [P, z]) => s + P * z * z * (3 * H - z) / (6 * EI) + (GA ? P * z / GA : 0), 0);

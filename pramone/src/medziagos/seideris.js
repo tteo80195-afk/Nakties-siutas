@@ -77,7 +77,7 @@ const STIKLO_PAB = (rusis, f0, arti) => /* glsl */`
   vec3 c; float a;
 ${rusis === 'langas' ? `
   if(l.isore){ vec3 T=normalize(vec3(N0.z,0.,-N0.x)); vec3 sil=max(emissive/max(vak,1e-3),vec3(0.)); if(vak<.001) sil=vec3(1.);
-    vec3 k=kambarys(l,V,N0,T,vak,sil)*mix(diffuse,vec3(.86,.85,.82),vak*.8); c=k*(1.-F)+at*F; float ga=smoothstep(22.,75.,tol); a=mix(${arti.toFixed(2)},1.,ga); a=mix(a,1.,F); c=mix(at*F/max(a,.05)+k*.55*(1.-F),c,ga); }
+    F=min(1.,F+.15*smoothstep(35.,160.,tol)*(1.-vak)); vec3 k=kambarys(l,V,N0,T,vak,sil)*mix(diffuse,vec3(.86,.85,.82),vak*.8); c=k*(1.-F)+at*F; float ga=smoothstep(22.,75.,tol); a=mix(${arti.toFixed(2)},1.,ga); a=mix(a,1.,F); c=mix(at*F/max(a,.05)+k*.55*(1.-F),c,ga); }
   else { a=.05+.5*(F-${f0.toFixed(3)}); c=mix(diffuse*.25,at,.5)*(1.-.6*vak); }` : rusis === 'skaidrus' ? `
   a=clamp(${arti.toFixed(2)}+F,0.,1.); c=at*F/a+diffuse*.10*(1.-.8*vak)*(${arti.toFixed(2)}/a);` : rusis === 'vanduo' ? `
   vec2 w=vWp.xz; float t1=nB(w*1.7), t2=nB(w*3.9+4.); N=normalize(vec3((t1-.5)*.10+(t2-.5)*.05,1.,(nB(w*1.9+9.)-.5)*.10)); cosI=clamp(-dot(N,V),0.,1.); F=.03+.97*pow(1.-cosI,5.); R=reflect(V,N); R.y=abs(R.y); at=dangus(R,vak,true); c=diffuse*(1.-F)*mix(.55,.06,vak)+at*F; a=1.;` : `
