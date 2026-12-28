@@ -14,3 +14,7 @@ Laukai: kodas, tema, reiksme, vienetas, taikymas, saltinis, url, punktas, data, 
 - „PARDAVIMO kaina“ nėra statybos savikaina.
 - PL kainos perskaičiuotos kursu 4,4515 zł/EUR; USD ir GBP palikta originalu.
 - PVM: žr. `taikymas`. Ne visi šaltiniai jį nurodo – prieš dedant +10 % (PLANAS) patikrinkite.
+
+## apkrovos.json
+- LT STR 2.05.04:2003 (vėjo vietovės A/B/C) ir EN 1991 (vietovės 0–IV) yra skirtingos sistemos – nemaišyti.
+- Tai duomenys vizualizacijai ir orientaciniam įvertinimui, ne konstrukciniam skaičiavimui; programoje rašyti „konstrukcijas skaičiuoja konstruktorius“.
