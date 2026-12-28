@@ -248,7 +248,8 @@
         const o = { id: N.uid('i'), level: r.level, cat, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, rot, auto: true };
         const c = DEF(cat);
         if (c.colors) o.color = c.colors[0][0];
-        if (k) { o.size = k; o.w = dm.w; o.d = dm.d; if (sizeOf(cat, k).h) o.h = dm.h; }
+        const sz = k ? sizeOf(cat, k) : null; // tokio dydžio gaminys gali neturėti (pvz. sofa2 be dydžių) – tada lieka numatytieji matmenys
+        if (sz) { o.size = k; o.w = dm.w; o.d = dm.d; if (sz.h) o.h = dm.h; }
         if (over) { if (over.w) o.w = over.w; if (over.d) o.d = over.d; }
         return { o, dm };
       },
@@ -352,7 +353,7 @@
   /** Virtuvė: kampinė L arba tiesi, šaldytuvo kolona šalia, sala dideliame kambaryje. */
   function kitchenSet(R, opt = {}) {
     const runSizes = ['420', '360', '300', '240', '180'];
-    const kz = frontZone(105);
+    const kz = frontZone(opt.front || 105);
     // naudingas stalviršio ilgis: iki tikslo vertinama pilnai, virš jo – mažiau (palieka vietos šaldytuvui, praėjimams)
     const target = opt.target || (R.type === 'kitchen' ? N.clamp(R.area * 40, 420, 700) : 480);
     const fit = (len) => Math.min(len, target) * 0.6 - Math.max(0, len - target) * 0.15;
@@ -682,9 +683,11 @@
         if (c) { R.commit(c); const i = R.missing.indexOf(cat); if (i >= 0) R.missing.splice(i, 1); break loop; }
       }
     }
+    // „Virtuvė su svetaine“ be virtuvės (maža patalpa su laiptais viduryje) – bent trumpas bėgimas prie sienos
+    if (t === 'living' && /virtuv/i.test(R.r.name || '') && !R.placed.some((F) => /^kit-/.test(F.cat))) for (const front of [90, 70]) { if (kitchenSet(R, { allowL: false, front })) break; }
     if (/^(bedroom|kids|living|office)$/.test(t)) { // dar viena atsarginė: laisvai kambaryje (ne prie sienos) – kai prie sienų niekur netelpa
       const need = { bedroom: [R.area >= 8, /^bed/, ['bed160', 'bed90'], ['140', '120', '90']], kids: [R.area >= 6, /^(bed|bunk)/, ['bed90'], ['90', '80']], living: [R.area >= 14, /^sofa/, ['sofa3', 'sofa2'], ['2']], office: [R.area >= 6, /^desk/, ['desk'], ['120', '140']] }[t];
-      if (need && need[0] && !has(need[1])) for (const cat of need[2]) { if (!DEF(cat)) continue; const c = R.centerCands(cat, { sizes: need[3], zones: aroundZone(30), useOk: true, winOk: true, step: 15 })[0]; if (c) { R.commit(c); break; } }
+      if (need && need[0] && !has(need[1])) loop: for (const zones of t === 'living' ? [aroundZone(30), frontZone(50)] : [aroundZone(30)]) for (const cat of need[2]) { if (!DEF(cat)) continue; const c = R.centerCands(cat, { sizes: need[3], zones, useOk: true, winOk: true, step: 15 })[0]; if (c) { R.commit(c); break loop; } } // siauroje svetainėje sofai užtenka laisvos vietos priekyje
     }
     if (t === 'kitchen' && !R.placed.some((F) => /^(fridge|kit-tall)/.test(F.cat))) { // laisvai stovintis šaldytuvas prie bet kurios sienos
       const c = R.wallCands('fridge', { zones: frontZone(40), score: cornerScore, doorShallow: true, useOk: true })[0]; if (c) R.commit(c);
