@@ -10,6 +10,7 @@ import { apimtys } from '../../statybininkas/apimtys.js';
 import { santvaruStrypai } from './strypai.js';
 import { matuok } from '../../statybininkas/matas.js';
 import { konstrukcija } from '../../statybininkas/konstrukcija.js';
+import { medziaga } from '../../statybininkas/matas.js';
 
 const M = T.sablonai.map((s) => [s.id, T.sukurk(s.param)]), viduj = ([x, y], k) => { let r = false; for (let i = 0, j = k.length - 1; i < k.length; j = i++) if (k[i][1] > y !== k[j][1] > y && x < (k[j][0] - k[i][0]) * (y - k[i][1]) / (k[j][1] - k[i][1]) + k[i][0]) r = !r; return r; };
 
@@ -106,4 +107,12 @@ test('Kiekvienas šablonas turi 4 gražiausius žiūrėjimo taškus: laisva viet
       }
     }
   }
+});
+
+test('laikančios dalys – iš tikrų konstrukcinių medžiagų su klase: ne „balta“, ne „teracas“', () => {
+  for (const [id, m] of M) for (const e of m.elementai) { if (e.sluoksnis !== 'konstrukcija' || !['perdanga', 'siena', 'kolona', 'sija', 'pamatas', 'polis'].includes(e.rusis) || (e.rusis === 'siena' && e.medz === 'kompozitas-baltas') /* parapeto apkala */) continue; const q = medziaga(e.medz); assert.ok(q.rusis === 'plienas' || (q.rusis === 'betonas' && q.klase), `${id}: ${e.rusis} iš „${e.medz}“`); }
+});
+
+test('mažas suktas bokštas (3–5 aukštai): patalpų kontūrai nekerta patys savęs', async () => {
+  const { tikrinkModeli } = await import('../../branduolys/tikrink.js'), s = T.sablonai.find((q) => q.id === 'suktas-bokstas'); for (const aukstai of [3, 4, 5]) assert.deepEqual(tikrinkModeli(T.sukurk({ ...s.param, aukstai })).filter((q) => q.lygis === 'klaida').map((q) => q.tekstas), []);
 });
