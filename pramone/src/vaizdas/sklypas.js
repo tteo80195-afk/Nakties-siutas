@@ -12,8 +12,10 @@ export function sukurkSklypa(pastatai, M) {
   const R = 1400, isor = [[-R, -R], [R, -R], [R, R], [-R, R]].map(([x, y]) => [x + (d.x0 + d.x1) / 2, y + (d.y0 + d.y1) / 2]);
   const kont = pastatai.map((p) => p.kontura).filter((k) => k.length > 2);
   const skl = pastatai.map((p) => p.sklypas).filter((k) => k.length > 2);
-  pagrindas(isor, skl.length ? skl : kont, -0.12, 'zole');
-  for (const [i, p] of pastatai.entries()) if (p.sklypas.length > 2) pagrindas(p.sklypas, kont.filter((k) => k.every((q) => viduje(q, pastatai[i].sklypas))), -0.06, 'trinkeles');
+  // baseinų ir kitos duobės lauke (esančias po pastatu jau apima pastato anga)
+  const lauko = (p) => (p.duobes || []).filter((k) => k.length > 2 && !k.some((q) => kont.some((c) => viduje(q, c))));
+  pagrindas(isor, skl.length ? skl : [...kont, ...pastatai.flatMap(lauko)], -0.12, 'zole');
+  for (const [i, p] of pastatai.entries()) if (p.sklypas.length > 2) pagrindas(p.sklypas, [...kont, ...lauko(p)].filter((k) => k.every((q) => viduje(q, pastatai[i].sklypas))), -0.06, 'trinkeles');
   // gatvė palei priekinį kraštą
   const yG = d.y1 + 9; S.dek('aplinka', 'g', new THREE.BoxGeometry(1200, 0.1, 9), M('asfaltas'), new THREE.Matrix4().makeTranslation((d.x0 + d.x1) / 2, -0.13, yG));
   const zym = []; for (let x = d.x0 - 200; x < d.x1 + 200; x += 9) zym.push([x, yG, 0, 0]);
