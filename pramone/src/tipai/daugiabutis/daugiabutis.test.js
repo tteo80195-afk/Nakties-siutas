@@ -65,3 +65,10 @@ test('pirmo aukšto parduotuvės ir kavinės: kiekvienoje yra baldų, jie nelend
   }
   assert.ok(salonu > 20, `salonų ${salonu}`);
 });
+
+test('butų numeriai: visi skirtingi, iš eilės pagal laiptines, žyma plane – savo buto viduje', () => {
+  for (const s of t.sablonai) {
+    const m = t.sukurk(s.param), n = m.butai.map((b) => +b.numeris); assert.deepEqual([...n].sort((a, b) => a - b), n.map((_, i) => i + 1), s.id);
+    for (const b of m.butai) assert.ok(b.vieta && m.zonos.some((z) => z.butas === b.id && !z.lauke && viduje(z.kontura, ...b.vieta)), `${s.id}: butas ${b.numeris} be žymos`);
+  }
+});

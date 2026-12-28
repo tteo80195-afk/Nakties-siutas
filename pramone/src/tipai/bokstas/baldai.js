@@ -14,8 +14,9 @@ function aplinka(q, durys, kolonos = [], daiktai = [], P = null) {
   return { durys: D, kliutys: K, kontura: grynas(q.k, 0.18) };
 }
 const isElementu = (L) => L.flatMap((e) => (e.kartoti || [[0, 0, 0, 0]]).map((k) => ({ modelis: e.modelis, rusis: e.rusis, vmedz: e.medz, vmeta: e.meta, c: [r3(e.pos[0] + k[0]), r3(e.pos[1] + k[1])], dz: r3(e.pos[2] + (k[2] || 0)), dydis: e.dydis, kampas: r3((((e.kampas + (k[3] || 0)) % 360) + 360) % 360) })));
+const atm = new Map();   // tos pačios patalpos (kontūras, durys, kliūtys) baldai skaičiuojami vieną kartą
 /** Patalpa įrengiama pagal bendrą receptą (biuras, posėdžiai, kabinetas, butas …). */
-export function irenkPatalpa(q, rusis, { durys, kolonos, iranga, P, stilius = 'sviesus', ...kt }) { const a = aplinka(q, durys, kolonos, [], P); if (!a.durys.length) return 0; const L = isElementu(irenk({ id: q.id, paskirtis: q.paskirtis, pav: q.pav, kontura: a.kontura }, stilius, { rusis, durys: a.durys, kliutys: a.kliutys, ...kt })); iranga.push(...L); return L.length; }
+export function irenkPatalpa(q, rusis, { durys, kolonos, iranga, P, stilius = 'sviesus', ...kt }) { const a = aplinka(q, durys, kolonos, [], P); if (!a.durys.length) return 0; const rk = JSON.stringify([rusis, q.id, q.paskirtis, q.pav, a, stilius, kt]); let L = atm.get(rk); if (!L) { L = isElementu(irenk({ id: q.id, paskirtis: q.paskirtis, pav: q.pav, kontura: a.kontura }, stilius, { rusis, durys: a.durys, kliutys: a.kliutys, ...kt })); if (atm.size > 600) atm.clear(); atm.set(rk, L); } for (const e of L) iranga.push({ ...e }); return L.length; }
 /** Laukiamojo salė: sofų grupės ir augalai iš bendro modulio aplink jau pastatytą registratūrą, vartus ir kolonas. */
 function laukiamasis(q, { P, durys, kolonos, iranga, grupiu, takas = 1.2 }) {
   const a = aplinka(q, durys, kolonos, iranga, P), S = STILIAI.medis; if (plotas(a.kontura) < 20) return;

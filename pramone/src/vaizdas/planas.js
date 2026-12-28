@@ -78,14 +78,22 @@ export function planas(m, aukstas, { matmenys = true, asys = true, etiketes = tr
     const u0 = u; { const u = u0 / Math.max(1, mastelis);
     const taskai = el.filter((e) => e.rusis === 'kolona').flatMap((e) => kop.get(e).map(([, q]) => { const b = e.kelias ? e.kelias[0] : e.pos; return [b[0] + (q[0] || 0), b[1] + (q[1] || 0)]; }));
     const rS = u * 0.8, stot = matmenys ? (m.stoteles || []).filter((q) => q.aukstas === a.id).map((q) => q.pos) : [];
+    const zymos = (m.butai || []).filter((b) => b.vieta && b.numeris && aukstoRaktas(m, b.aukstas) === a); // buto numeris ir plotas – matomi bet kuriame mastelyje
+    const vardai = []; // siaurose lenktose patalpose vardai susikirstų – lieka didesnės patalpos vardas, kitas atsiranda priartinus
     for (const z of zz) { // netelpančio pavadinimo nerašom: patalpų sąrašas yra šone, o priartinus planą vietos atsiranda
       const q = dezute(z.kontura), p = plotas(z.kontura), vardas = String(z.pav || z.paskirtis || ''), n = Math.max(3, vardas.length * 0.56), st = q.h > q.w * 1.5 && n * u > q.w * 0.9, w = st ? q.h : q.w, hh = st ? q.w : q.h, e = Math.min(u * 1.15, (w * 0.92) / n, hh * 0.36);
-      if (e < u * 0.62) continue;
+      if (e < u * 0.62 || zymos.some((b) => viduje(b.vieta, z.kontura))) continue;
       const c = etiketesVieta(z.kontura); if (!st) for (const t of taskai) if (Math.abs(t[0] - c[0]) < n * e * 0.5 && t[1] > c[1] - e && t[1] < c[1] + e * 1.4) { const y = t[1] - e * 2; if (viduje([c[0], y - e * 0.6], z.kontura)) c[1] = y; break; }
       if (!st) for (const t of stot) if (Math.abs(t[0] - c[0]) < n * e * 0.5 + rS && t[1] > c[1] - e - rS && t[1] < c[1] + e * 1.3 + rS) { // vardas – virš stotelės skritulio arba po juo
         const y = [t[1] - rS - e * 1.4, t[1] + rS + e * 1.05].filter((v) => viduje([c[0], v - e * 0.7], z.kontura) && viduje([c[0], v + e * 1.1], z.kontura)).sort((p, q) => Math.abs(p - c[1]) - Math.abs(q - c[1]))[0]; if (y != null) c[1] = y; break; }
-      o.push(`<g text-anchor="middle" pointer-events="none" transform="translate(${f2(c[0])} ${f2(c[1])})${st ? ' rotate(-90)' : ''}"><text font-size="${f2(e)}" fill="#23282c" paint-order="stroke" stroke="#fff" stroke-opacity=".75" stroke-width="${f2(e * 0.22)}">${esc(vardas)}</text><text y="${f2(e * 1.15)}" font-size="${f2(e * 0.88)}" fill="#59636a" paint-order="stroke" stroke="#fff" stroke-opacity=".75" stroke-width="${f2(e * 0.2)}">${sk(p)} m²</text></g>`);
+      const pw = Math.max(vardas.length * 0.52, 4) * e * 0.5, ph = e * 1.1, cy = c[1] + e * 0.2; vardai.push({ p, x: st ? c[0] + e * 0.2 : c[0], y: st ? c[1] : cy, w: st ? ph : pw, h: st ? pw : ph, t: `<g class="pt" text-anchor="middle" pointer-events="none" transform="translate(${f2(c[0])} ${f2(c[1])})${st ? ' rotate(-90)' : ''}"><text font-size="${f2(e)}" fill="#23282c" paint-order="stroke" stroke="#fff" stroke-opacity=".75" stroke-width="${f2(e * 0.22)}">${esc(vardas)}</text><text y="${f2(e * 1.15)}" font-size="${f2(e * 0.88)}" fill="#59636a" paint-order="stroke" stroke="#fff" stroke-opacity=".75" stroke-width="${f2(e * 0.2)}">${sk(p)} m²</text></g>` });
     }
+    const deti = []; for (const q of vardai.sort((a, b) => b.p - a.p)) if (!deti.some((k) => Math.abs(k.x - q.x) < k.w + q.w && Math.abs(k.y - q.y) < k.h + q.h)) { deti.push(q); o.push(q.t); }
+    // ankštai (telefone) – tik numeris; jei ir jis liestų kitą žymą, praleidžiamas, kol planas nepriartintas
+    const zym = (pilna) => zymos.map((b) => { const e = u * (pilna ? 0.95 : 0.85), t1 = String(b.numeris), t2 = pilna ? `${sk(b.plotas, 1)} m²` : ''; return { b, e, t1, t2, w: Math.max(t1.length * 0.62, t2.length * 0.46) * e + e * 0.7, h: e * (pilna ? 2.3 : 1.35) }; });
+    const liecia = (p, q) => Math.abs(p.b.vieta[0] - q.b.vieta[0]) < (p.w + q.w) / 2 && Math.abs(p.b.vieta[1] - q.b.vieta[1]) < (p.h + q.h) / 2;
+    let Z = zym(true); if (Z.some((p, i) => Z.slice(i + 1).some((q) => liecia(p, q)))) { Z = []; for (const q of zym(false)) if (!Z.some((p) => liecia(p, q))) Z.push(q); }
+    for (const { b, e, t1, t2, w, h } of Z) o.push(`<g class="bt" text-anchor="middle" pointer-events="none" transform="translate(${f2(b.vieta[0])} ${f2(b.vieta[1])})"><rect x="${f2(-w / 2)}" y="${f2(-h / 2)}" width="${f2(w)}" height="${f2(h)}" rx="${f2(e * 0.35)}" fill="#fff" stroke="#0f6b5c" stroke-width="${f2(u * 0.07)}"/><text y="${f2(t2 ? -e * 0.12 : e * 0.35)}" font-size="${f2(e)}" font-weight="600" fill="#0f6b5c">${esc(t1)}</text>${t2 ? `<text y="${f2(e * 0.82)}" font-size="${f2(e * 0.76)}" fill="#23282c">${esc(t2)}</text>` : ''}</g>`);
     }
   }
   o.push('<g pointer-events="none">');

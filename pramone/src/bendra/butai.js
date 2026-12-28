@@ -1,7 +1,7 @@
 // Butų išdėstymas: 1–5 kambarių butas stačiakampyje. Be DOM ir three.
 // Vietinės koordinatės: u – palei fasadą 0…w, v – nuo bendro koridoriaus (0) iki fasado (g).
 // „vienpusis“ – langai priekyje (ir šone, jei kampinis); „kiaurinis“ – langai abiejuose fasaduose (v=0 ir v=g), įėjimas iš šono u=0.
-import { r3, plotas, plotasZ, pjaukStac, riba } from '../tipai/bokstas/geom.js';
+import { r3, plotas, plotasZ, pjaukStac, riba, remai, viduje, ikiKonturo } from '../tipai/bokstas/geom.js';
 
 const S = (u0, v0, u1, v1) => [[r3(u0), r3(v0)], [r3(u1), r3(v0)], [r3(u1), r3(v1)], [r3(u0), r3(v1)]];
 export const BUTU_PAV = { 1: '1 kambario butas', 2: '2 kambarių butas', 3: '3 kambarių butas', 4: '4 kambarių butas', 5: '5 kambarių butas' };
@@ -148,3 +148,20 @@ export function irangosKampas(r, puse) {
   return (Math.round((Math.atan2(-d[1], -d[0]) * 180) / Math.PI) + 360) % 360;
 }
 export { pjaukStac };
+
+/**
+ * Butų numeriai ir žymos vieta plane. `pagalAuksta` (bokštas): aukštas + eilės numeris, pvz. 1203; kitaip – iš eilės pagal laiptines, kaip daugiabučiuose įprasta.
+ * Prideda butai[].numeris ir butai[].vieta [x, y] – prieškambaryje (ar holo, svetainės) viduryje.
+ */
+export function numeruokButus(butai, zonos, { pagalAuksta = false } = {}) {
+  const Z = new Map(); for (const z of zonos) if (z.butas && !z.lauke) (Z.get(z.butas) || Z.set(z.butas, []).get(z.butas)).push(z);
+  const auk = (b) => +String(b.aukstas).slice(1), lapt = (b) => (String(b.id).match(/^a-?\d+-(k\d+s\d+|k\d+)/) || [0, ''])[1];
+  const eil = pagalAuksta ? butai : [...butai].sort((a, b) => lapt(a).localeCompare(lapt(b), 'lt', { numeric: true }) || auk(a) - auk(b)), sk = new Map();
+  eil.forEach((b, i) => {
+    const n = (sk.get(b.aukstas) || 0) + 1; sk.set(b.aukstas, n); b.numeris = pagalAuksta ? `${auk(b)}${String(n).padStart(2, '0')}` : String(i + 1);
+    const zz = Z.get(b.id) || [], z = zz.find((q) => q.paskirtis === 'prieskambaris') || zz.find((q) => /^svetaine/.test(q.paskirtis)) || zz[0]; if (!z) return;
+    const r = remai(z.kontura); let c = null, m = 0; for (let i2 = 1; i2 < 8; i2++) for (let j = 1; j < 8; j++) { const t = [r.x0 + (r.w * i2) / 8, r.y0 + (r.g * j) / 8]; if (!viduje(z.kontura, ...t)) continue; const d = ikiKonturo(z.kontura, ...t); if (d > m) { m = d; c = t; } }
+    if (c) b.vieta = c.map(r3);
+  });
+  return butai;
+}

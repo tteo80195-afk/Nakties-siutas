@@ -1,6 +1,6 @@
 // Pastato tipas „Daugiabutis“: 3–16 aukštų. Gryna logika: tas pats param → tas pats modelis.
 import { rinkinys, sekcija, kampas, koridorinis, galerinis, rusioJuosta, dalyk, uzpildyk, kiaurPlotis, SUDETIS, LANGO_W, KIEMO, LAIPT_G, KOR, GALERIJA, LIFTO_W } from './planas.js';
-import { PLOCIAI, taskas } from '../../bendra/butai.js';
+import { PLOCIAI, taskas, numeruokButus } from '../../bendra/butai.js';
 import { namoLaiptine, daugiabucioLiftai, laiptinesPagalZmones, evakuacijosLaikas, liftuGrupe, KABINOS, liftoReikia, SRAUTAI } from '../../bendra/liftai-laiptai.js';
 import { plotas, remai, r3, riba, perimetras, viduje, centras, ikiKonturo, dazytosLubos } from '../bokstas/geom.js';
 import { rinkejas, atkarpa, antKonturo, grynas, pertvaruDalys } from '../bokstas/sudetis.js';
@@ -236,7 +236,7 @@ function dekModeli(p, X) {
     v: 1, tipas: 'daugiabutis', param: p, pav, sklypas: kie.sklypas, asys: { x: asV(0), y: asV(1) }, aukstai, zonos, elementai: E.visi(), fasadai,
     stogas: { rusis: p.stogas === 'dvislaitis' ? 'savas' : p.stogas === 'zalias' ? 'zalias' : 'plokscias', nuolydis: p.stogas === 'dvislaitis' ? 30 : 2, medz: p.stogas === 'zalias' ? 'zole' : p.stogas === 'dvislaitis' ? 'skarda-pilka' : 'bitumas', param: { parapetas: 0.6, parapetoMedz: 'aliuminis-tamsus' } }, vartotojo: {},
     branduoliai: rs.laiptai.map((q, i) => ({ id: `laiptine${i + 1}`, kontura: rs.patalpos.find((y) => y.id === q.zona).k, nuo: visi[0].nr, iki: Math.max(...visi.filter((a) => a.R.patalpos.some((y) => y.id === q.zona)).map((a) => a.nr)), liftai: p.liftas ? liftuK : 0, laiptines: 1 })),
-    rysiai, butai,
+    rysiai, butai: numeruokButus(butai, zonos),
     rodikliai: [['Butai', `${butai.length} (${pagal.map((k, i) => (k ? `${i + 1} k. – ${k}` : '')).filter(Boolean).join(', ')})`], ['Butų plotas', `${Math.round(naud).toLocaleString('lt-LT')} m²`], ['Laiptinės', String(lapt)], ['Liftai', p.liftas ? String(lapt * liftuK) : 'nėra'], ...(p.rusys ? [['Sandėliukai', String(sand)]] : []), ['Automobilių vietos kieme', String(kie.vietu)], ...(kom ? [['Komercinis plotas', `${Math.round(kom1)} m²`]] : [])],
     skaiciavimai: { zyma: ZYMA, H, bendrasPlotas: r3(bendr), butuPlotas: r3(naud), efektyvumas: r3((naud + kom1) / bendr), butai: butai.length, pagalKambarius: pagal, zmones: zm, sandeliukai: sand, balkonai, laiptines: { skaicius: lapt, ...namoLaiptine(h, marsas) }, liftas: lg, liftuNorma: { ...daugiabucioLiftai(n), plotas: Math.round(plotas(visi.find((a) => a.nr === 2).kont) / lapt), yra: p.liftas ? liftuK : 0 }, H1: visi.at(-1).z, evakuacijaMin: evakuacijosLaikas({ zmones: zm / lapt, laiptines: 1, plotis: marsas, aukstis: H }), langai: [...langai].map(([k, v]) => ({ dydis: k, kiek: v })), konstrukcija: konstr, kiemas: kie.rodikliai, vietu: kie.vietu, reikiaVietu: vietu },
     ...(pataisyta.length ? { pataisyta } : {}),

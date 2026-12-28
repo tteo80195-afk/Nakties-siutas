@@ -40,3 +40,15 @@ test('monolitinė perdanga neperkraunama jokiam vietų ir juostos pločiui', asy
     for (const e of skaiciuok(m).konstrukcija.elementai) assert.ok(!(e.isnaudojimas > 1.005), `${e.pav}: ${Math.round(e.isnaudojimas * 100)} % (${vietosPlotis} / ${pravaziavimas} / ${vietosIlgis})`);
   }
 });
+
+test('norimas vietų skaičius parenka matmenis arba pasako, kodėl netelpa', () => {
+  for (const s of T.sablonai) for (const n of [100, 300, 800]) {
+    const m = T.sukurk({ ...s.param, pagalVietas: true, norimaVietu: n }), v = m.isvestis.vietu, p = m.pataisyta.find((q) => q.param === 'norimaVietu');
+    assert.ok(Math.abs(v - n) <= n * 0.1 || (p && p.tapo === v && p.kodel), `${s.id}: norėta ${n}, išėjo ${v}`);
+    assert.equal(m.param.norimaVietu, n); assert.equal(T.tikrink(m).filter((q) => q.lygis === 'klaida').length, 0, `${s.id} ${n}`);
+  }
+});
+test('patalpų plotas ne didesnis už bendrą', async () => {
+  const { plotai } = await import('../../branduolys/isvesk.js');
+  for (const p of [...T.sablonai.map((s) => s.param), ...Array.from({ length: 60 }, (_, i) => atsitiktinis(i + 900))]) { const m = T.sukurk(p), P = plotai(m); assert.ok(P.naudingas <= P.bendras + 1, `${Math.round(P.naudingas)} > ${Math.round(P.bendras)} ${JSON.stringify(m.param)}`); }
+});
