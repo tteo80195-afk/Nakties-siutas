@@ -52,3 +52,36 @@ Vieninteliai naujame kode krentantys ir `3c80` nekritę žingsniai – „Naujas
 | 42-pakopines-terasos | 206 / 1 / 99.5 | 201 / 1 / 99.5 | 5 | tie patys |
 | 43-du-barnhouse | 123 / 1 / 99.2 | 115 / 1 / 99.1 | 8 | tik 3c80: Naujas tuščias projektas; tik naujas: Sklypas: 40 × 40 m |
 | 44-vila-bokstelis | 248 / 21 / 92.2 | 240 / 21 / 92.0 | 8 | tik 3c80: Naujas tuščias projektas; tik naujas: Sklypas: 45 × 45 m |
+
+## Kiek trūksta, kad nė vienas namas nebūtų žemiau (vartotojo sprendimas 20:20 UTC: skirtumas trukdo)
+
+25 namams užtenka, kad 1 dabar blogas paspaudimas taptų geru, 33 namui – 2 (iš viso 27). Iš 26 namų 14 turi bent vieną krentantį laiptų žingsnį. Kas tiksliai krenta kiekviename name – `aruodo-kopija.md`, stulpelis „Kas krenta“.
+
+| Namas | 3c80 % | naujas % | blogų dabar | reikia pataisyti |
+|---|---|---|---|---|
+| 01-split-level | 97.3 | 97.2 | 4 | 1 |
+| 02-L-istriza | 92.5 | 92.2 | 8 | 1 |
+| 03-mansarda-stoglangiai | 92.7 | 92.5 | 11 | 1 |
+| 04-antra-sviesa | 96.9 | 96.8 | 4 | 1 |
+| 05-ketursl-priestatas | 93.5 | 93.2 | 8 | 1 |
+| 06-plokscias-konsoles | 96.2 | 96.1 | 6 | 1 |
+| 07-sublokuotas | 92.5 | 92.0 | 7 | 1 |
+| 09-medinis-verandos | 98.5 | 98.4 | 2 | 1 |
+| 10-dvibutis | 92.8 | 92.6 | 16 | 1 |
+| 11-T-erkeris-balkonas | 95.0 | 94.8 | 8 | 1 |
+| 13-bokstelis-apvali | 98.6 | 98.5 | 2 | 1 |
+| 15-barnhouse-antresole | 92.0 | 91.6 | 9 | 1 |
+| 18-A-formos | 95.5 | 95.2 | 4 | 1 |
+| 20-murinis-priestatai | 91.7 | 91.5 | 15 | 1 |
+| 21-trobele-priestatai | 97.3 | 97.2 | 4 | 1 |
+| 22-kiemas-mansardos | 90.7 | 90.5 | 19 | 1 |
+| 25-zemos-pastoges | 91.5 | 91.3 | 15 | 1 |
+| 26-garazas-antresole | 97.1 | 96.9 | 4 | 1 |
+| 28-tvartas-rekonstruotas | 98.1 | 98.0 | 4 | 1 |
+| 30-dvarelis-portikas | 92.7 | 92.6 | 14 | 1 |
+| 33-sala-pravaziavimas-pirtis | 75.6 | 74.6 | 32 | 2 |
+| 36-ribos-ilgi-siauri-smailus | 79.3 | 78.4 | 25 | 1 |
+| 37-kabantis-kubas | 93.1 | 92.9 | 18 | 1 |
+| 39-dvaras-mansarda | 91.6 | 91.2 | 20 | 1 |
+| 43-du-barnhouse | 99.2 | 99.1 | 1 | 1 |
+| 44-vila-bokstelis | 92.2 | 92.0 | 21 | 1 |
