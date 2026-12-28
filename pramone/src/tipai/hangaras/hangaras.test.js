@@ -49,3 +49,9 @@ test('„Viduje“ žiūrėjimo taškas – salėje ir ne kliūtyje', () => {
   for (const s of T.sablonai) tirk(s.param, s.id); for (let i = 0; i < 80; i++) tirk(atsitiktinis(i), '#' + i);
   assert.ok(n > 30, `taškų ${n}`); assert.deepEqual(blogi, []);
 });
+
+test('pamatų padai: skaičiuotinė apkrova telpa į grunto atsparumą', () => {
+  for (const p of [...T.sablonai.map((s) => s.param), ...Array.from({ length: 80 }, (_, i) => atsitiktinis(i)), { paskirtis: 'ukis', tarpatramis: 71, navos: 2, ilgis: 20, aukstis: 9, karkasas: 'santvarinis', zingsnis: 5, sniegas: 'II', gruntas: 230 }]) {
+    const m = T.sukurk(p); for (const e of m.elementai) if (e.meta?.dalis === 'padas') { const sl = e.meta.N / (e.dydis[0] * e.dydis[1]) + 15; assert.ok(sl <= m.param.gruntas + 0.5, `${m.param.paskirtis} ${m.param.tarpatramis} m: ${sl.toFixed(0)} kPa > ${m.param.gruntas}`); }
+  }
+});

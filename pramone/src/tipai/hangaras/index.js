@@ -451,7 +451,7 @@ function pamataiGrindys(C) {
   C.pamatai = [];
   F.xs.forEach((x) => {
     const r = F.reakcijos.find((q) => Math.abs(q.x - x) < 0.05) || { Fz: 100, Fx: 0, kelia: 0, eksploat: 100 }, stab = r.kelia / 0.9 / 25 / 0.6;
-    const a = Math.max(p.aukstis > 0.7 * p.tarpatramis * p.navos ? 1.7 : 1, Math.ceil(Math.max(Math.sqrt(Math.max(r.eksploat, r.Fz / 1.4) / (sg - 25)), Math.sqrt(stab)) * 10) / 10), b = apv(a * (arka || p.karkasas === 'reminis' ? 1.3 : 1), 1);
+    const a = Math.max(p.aukstis > 0.7 * p.tarpatramis * p.navos ? 1.7 : 1, Math.ceil(Math.max(Math.sqrt(Math.max(r.eksploat, r.Fz) / (sg - 25)), Math.sqrt(stab)) * 10) / 10), b = apv(a * (arka || p.karkasas === 'reminis' ? 1.3 : 1), 1);
     C.pamatai.push({ x, a, b, N: Math.round(r.Fz), H: Math.round(r.Fx) });
     const kart = { kartoti: ys.map((y) => [0, y - ys[0], 0]), medz: 'gelzbetonis-C30', prie: 'zeme' };
     S.deze('pamatas', 'konstrukcija', [x, ys[0], -1.6], [b, a, 0.6], { ...kart, meta: { dalis: 'padas', N: Math.round(r.Fz) } });
