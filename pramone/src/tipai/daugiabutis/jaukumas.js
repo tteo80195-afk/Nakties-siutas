@@ -4,7 +4,7 @@ import { r3, plotas, viduje, ikiKonturo, remai } from '../bokstas/geom.js';
 
 const kryptis = (k) => { const f = ((k || 0) * Math.PI) / 180; return [Math.cos(f), Math.sin(f)]; };
 const kont = (q) => q.grynas || q.k;
-const SVORIS = { 'virtuves-spinteles': 4, 'v-virtuve': 4, sofa: 3, 'sofa-lova': 3, 'sofu-grupe': 4, 'v-sofa': 3, 'valgomojo-stalas': 3, lova: 4, 'v-lova': 4, televizorius: 1.5, 'v-tv': 1.5, 'pakabinamas-sviestuvas': 1, paveikslas: 1, saldytuvas: 1, vonia: 2, 'v-vonia': 2, kilimas: 0.6, 'sviestuvas-linija': 0.1 };
+const SVORIS = { 'virtuves-spinteles': 4, 'v-virtuve': 4, sofa: 3, 'sofa-lova': 3, 'sofu-grupe': 4, 'v-sofa': 3, 'valgomojo-stalas': 3, lova: 4, 'v-lova': 4, televizorius: 1.5, 'v-tv': 1.5, 'pakabinamas-sviestuvas': 1, paveikslas: 1, saldytuvas: 1, vonia: 2, 'v-vonia': 2, kilimas: 0.6, 'sviestuvas-linija': 0.1, kasa: 4, 'saldymo-vitrina': 3, prekystalis: 3, 'prekiu-lentyna': 1, 'vitrinos-ekspozicija': 1.5, 'kavines-baras': 4, 'kavines-stalas': 1.5 };
 const kabo = (e) => e.nuoLubu || e.z;
 
 /** Atstumas nuo taško iki daikto stačiakampio plane (0 – viduje). */
@@ -50,7 +50,9 @@ export function ziurejimoTaskas(q, daiktai, kolonos = []) {
     const p = [x, y]; if (!viduje(k, x, y) || ikiKonturo(k, x, y) < 0.32 || tikri.some((e) => ikiDaikto(p, e) < Math.max(tarp, e.dydis[2] > 1.2 ? 0.55 : 0.3))) continue;
     const mat = T.map(({ e, w }) => { const dx = e.c[0] - x, dy = e.c[1] - y, d = Math.hypot(dx, dy); return d < 1.1 || [0.35, 0.65, 0.9].some((s) => !viduje(k, x + dx * s, y + dy * s)) || uzstota(p, e, d) ? null : { u: [dx / d, dy / d], w: w * Math.min(1, d / 2.8) ** 1.5 * Math.min(1, 7 / d) }; }).filter(Boolean);
     // aukštas ar platus daiktas prie pat akių užima pusę kadro
-    const arti = tikri.filter((e) => e.dydis[2] > 0.6 && ikiDaikto(p, e) < (e.dydis[2] > 1.2 || SVORIS[e.modelis] >= 3 ? 1.3 : 0.7)).map((e) => { const d = Math.hypot(e.c[0] - x, e.c[1] - y) || 1; return [(e.c[0] - x) / d, (e.c[1] - y) / d]; });
+    const arti = tikri.filter((e) => e.dydis[2] > 0.6 && ikiDaikto(p, e) < (e.modelis === 'kavines-baras' ? 2.2 : e.dydis[2] > 1.2 || SVORIS[e.modelis] >= 3 ? 1.3 : 0.7)).map((e) => { const d = Math.hypot(e.c[0] - x, e.c[1] - y) || 1; return [(e.c[0] - x) / d, (e.c[1] - y) / d]; });
+    // aukštas daiktas (šaldymo vitrina, spinta) užstoja ir šonu – iš šono tikrinami abu jo galai ir vidurys
+    for (const e of tikri) if (e.dydis[2] > 1.8 && e.modelis !== 'kolona' && ikiDaikto(p, e) < 3) { const [kx, ky] = kryptis(e.kampas), sonu = Math.abs((x - e.c[0]) * kx + (y - e.c[1]) * ky) > e.dydis[0] / 2; if (!sonu && ikiDaikto(p, e) > 1.3) continue; for (const t of [-0.5, 0, 0.5]) { const dx = e.c[0] + kx * e.dydis[0] * t - x, dy = e.c[1] + ky * e.dydis[0] * t - y, d = Math.hypot(dx, dy) || 1; if (d < 3.4) arti.push([dx / d, dy / d]); } }
     for (let j = 0; j < 24; j++) { const f = (j * Math.PI) / 12, u = [Math.cos(f), Math.sin(f)], s = mat.reduce((a, m) => { const c = m.u[0] * u[0] + m.u[1] * u[1]; return a + (c > P ? m.w * (0.35 + (0.65 * (c - P)) / (1 - P)) : 0); }, 0) * (arti.some((a) => a[0] * u[0] + a[1] * u[1] > 0.6) ? 0.35 : 1); if (s > 0 && (!g || s > g.s + 1e-9)) g = { s, p, u }; }
   }
   return g && { is: g.p.map(r3), i: [r3(g.p[0] + g.u[0] * 2), r3(g.p[1] + g.u[1] * 2)] };

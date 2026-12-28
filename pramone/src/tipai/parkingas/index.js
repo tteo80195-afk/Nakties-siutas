@@ -15,7 +15,7 @@ export const T = 0.5, SKERS = 6, GRUPE = 3, RAMPA = 6.8, JUOSTA_KRASTE = 8, PRIE
 const SIJOS = ['IPE360', 'IPE400', 'IPE450', 'IPE500', 'IPE550', 'IPE600', 'HEA550', 'HEA600', 'HEA650', 'HEA700', 'HEA800'];
 /** Perdangos aukštis po grindimis (plokštė + sijos), m. */
 export function perdangosAukstis(kons, w, a, L, storis = 0) {
-  if (kons === 'plokste') { const n = GRUPE * w + T, b = 2 * L + a, t0 = n > 8.7 && b > 16.8 ? 0.33 : n > 8.1 || b > 16.25 ? 0.32 : 0.3, t = Math.max(t0, storis / 1000); return { viso: t, plokste: t }; }   // didesnis kolonų žingsnis – storesnė plokštė
+  if (kons === 'plokste') { const n = GRUPE * w + T, b = 2 * L + a, t0 = n > 8.7 && b > 17.4 ? 0.34 : n > 8.7 && b > 16.8 ? 0.33 : n > 8.1 || b > 16.25 ? 0.32 : 0.3, t = Math.max(t0, storis / 1000); return { viso: t, plokste: t }; }   // didesnis kolonų žingsnis – storesnė plokštė
   const tarpatramis = 2 * L + a, zingsnis = (GRUPE * w + T) / 3, g = PLOKSTE[kons] * 25 + 1, q = (1.35 * g + 1.3 * 2.5) * zingsnis;
   if (kons === 'plienas') { const s = parinkSija(SIJOS, tarpatramis, q, 2.5 * zingsnis, { riba: 250, Lz: 0.1 }); return { viso: 0.14 + profilis(s.profilis).h, plokste: 0.14, sija: s.profilis, eta: s.eta, zingsnis, tarpatramis }; }
   const h = Math.ceil(tarpatramis / 25.5 * 20) / 20; return { viso: h, plokste: 0.12, briauna: h - 0.12, zingsnis, tarpatramis };
@@ -265,7 +265,7 @@ function konstrukcija(C) {
   const skR = (q) => (C.rampR && C.rampos.some((r) => r.iki === q.id) ? [staciakampis(C.rampR.x0, C.rampR.y0, C.rampR.x1, C.rampR.y1)] : []);
   C.kontura = (q) => sritis(q).map((t) => t.map((v) => apv(v))); C.skyles = (q) => [...skR(q), ...C.branduoliai.filter((b) => b.plk.includes(q) && q !== b.plk[0]).flatMap((b) => b.sachtos)].map((k) => k.map((t) => t.map((v) => apv(v))));
   // kolonų vietos plane
-  const virsLygiu = (q) => plk.filter((s) => s.z >= q.z - 0.01 && (!C.split || s.puse === q.puse)).length, sluoksniai = C.split ? C.viso : plk.length, N1 = (kons === 'plokste' ? 8 * 8.2 : 8 * (a + 2 * L) * 0.9) * (1.35 * ((kons === 'plokste' ? 0.3 : 0.2) * 25 + 1) + 1.3 * 2.5), Nk = N1 * (sluoksniai - (plk[plk.length - 1].atviras ? 1 : 0)) + (p.virsus === 'zalias' || C.atvBokstas ? N1 * (C.atvBokstas ? 1.6 : 0.4) : 0);
+  const virsLygiu = (q) => plk.filter((s) => s.z >= q.z - 0.01 && (!C.split || s.puse === q.puse)).length, sluoksniai = C.split ? C.viso : plk.length, N1 = (kons === 'plokste' ? Math.max(8 * 8.2, (GRUPE * w + T) * (a + 2 * L) / 2) : 8 * (a + 2 * L) * 0.9) * (1.35 * ((kons === 'plokste' ? 0.3 : 0.2) * 25 + 1) + 1.3 * 2.5), Nk = N1 * (sluoksniai - (plk[plk.length - 1].atviras ? 1 : 0)) + (p.virsus === 'zalias' || C.atvBokstas ? N1 * (C.atvBokstas ? 1.6 : 0.4) : 0);
   const HEsar =  ['HEB260', 'HEB300', 'HEB360', 'HEB450', 'HEB550', 'HEB650', 'HEB800', 'HEB1000'], tinka = kons === 'plienas' ? HEsar.find((s) => profilis(s).A * 1e4 * 0.1 * 355 * 0.48 >= Nk) : null, plienas = !!tinka, pk = tinka || null,   // per didelei apkrovai – gelžbetonio kolonos su plieno sijomis
      dy = plienas ? profilis(pk).h : Math.min(1, Math.max(0.4, Math.ceil(Nk / (0.4 * 13500) * 20) / 20)), dx = plienas ? profilis(pk).b : 0.4;
   C.kolona = { dx, dy, profilis: pk, N: Math.round(Nk) }; const sq = dy / 2, vt = [];
