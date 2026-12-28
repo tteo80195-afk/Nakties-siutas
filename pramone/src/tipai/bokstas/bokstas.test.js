@@ -19,6 +19,7 @@ test('200 atsitiktinių derinių: visur patenkama, kolonos turi atramą, skaiči
   const r = sekla(77); let max = 0;
   for (let i = 0; i < 200; i++) {
     const p = atsitiktinis(T, r); let t = performance.now(); const m = T.sukurk(p); let tr = performance.now() - t;
+    for (const e of m.elementai) assert.ok([...(e.pos || []), ...(e.dydis || []), ...(e.kartoti || []).flat()].every(Number.isFinite), `${e.rusis} ${e.meta?.pav || ''}: neskaičius ${JSON.stringify(p)}`);
     if (tr > 1000) for (let k = 0; k < 2; k++) { t = performance.now(); T.sukurk(p); tr = Math.min(tr, performance.now() - t); }   // užimtas procesorius – tikrai lėtas derinys bus lėtas ir pakartotas
     max = Math.max(max, tr);
     assert.equal(nepasiekiamos(m).length, 0, `nepasiekiama ${nepasiekiamos(m)[0]?.id}: ${JSON.stringify(p)}`);
@@ -135,5 +136,19 @@ test('rūsys ne giliau −9 m, o kai stovėjimo vietų per mažai – parašomas
 
 test('kraštinės parametrų reikšmės: rygeliai ir branduolio sienos nepersikrauna', async () => {
   const { skaiciuok } = await import('../../statybininkas/skaiciuok.js');
-  for (const p of [{ plotis: 84 }, { gylis: 72 }, { pakopos: 4 }, { aukstoH: 4.5 }, { zingsnis: 12 }]) for (const e of skaiciuok(T.sukurk(p)).konstrukcija.elementai) assert.ok(!(e.isnaudojimas > 1), `${JSON.stringify(p)}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`);
+  for (const p of [{ plotis: 84 }, { gylis: 72 }, { pakopos: 4 }, { aukstoH: 4.5 }, { zingsnis: 12 }, { vestibiulioH: 4.5 }, { gruntas: 'stiprus' }, { medziaga: 'plienas' }, { podiumas: 0 }, { aukstai: 10 }]) for (const e of skaiciuok(T.sukurk(p)).konstrukcija.elementai) assert.ok(!(e.isnaudojimas > 1), `${JSON.stringify(p)}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`);
+});
+
+test('puošyba – ne kolonos: aliuminio lamelės ir viršūnės stiebai nepatenka į laikančių elementų sąrašą, bet įkainoti', () => {
+  for (const v of ['karuna', 'smaile', 'pakopine']) { const m = T.sukurk({ ...T.sablonai.find((s) => s.id === 'super-80').param, aukstai: 62, virsune: v });
+    for (const e of m.elementai) if (e.rusis === 'kolona') assert.ok(/betonis|S355/.test(e.medz), `${v}: kolona iš ${e.medz}`);
+    const p = m.elementai.filter((e) => e.modelis === 'smailes-dalis' || e.meta?.puosyba); assert.ok(p.length && p.every((e) => e.rusis === 'iranga' && e.meta.pav && e.meta.kiekis.kiekis > 0), v); }
+});
+test('stiprus gruntas neperkrauna polių: jų ne mažiau, nei reikia su atsargiomis prielaidomis', () => {
+  for (const id of ['miesto-biurai', 'apvalus-viesbutis', 'istrizas-tinklas']) for (const [k, x] of [['gruntas', 'stiprus'], ['aukstai', 10]]) { const s = T.sukurk({ ...T.sablonai.find((q) => q.id === id).param, [k]: x }).skaiciavimai, q = s.poliai, R = ((Math.PI * q.D ** 2) / 4 * 2500 + Math.PI * q.D * q.L * 70) / 1.2;
+    assert.ok(q.skaicius * R >= s.konstrukcija.NEd * 0.7, `${id} ${k}=${x}: ${q.skaicius} polių po ${Math.round(R)} kN, reikia ${s.konstrukcija.NEd}`); }
+});
+test('žmonės aplink pastatą – ne būriu: arčiau kaip per 2,5 m stovi ne daugiau kaip du', () => {
+  for (const s of T.sablonai) { const m = T.sukurk(s.param), Z = m.elementai.filter((e) => e.rusis === 'zmogus' && e.sluoksnis === 'aplinka').flatMap((e) => e.kartoti.map((q) => [e.pos[0] + q[0], e.pos[1] + q[1]]));
+    assert.ok(Z.length >= 6, s.id); for (const a of Z) assert.ok(Z.filter((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 2.5).length <= 2, `${s.id}: būrys ties ${a}`); }
 });
