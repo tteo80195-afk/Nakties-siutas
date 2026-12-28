@@ -23,6 +23,8 @@ export const parametrai = [
   P('ev', 'Elektromobilių įkrovimo vietos', 'Vietos', 0, 100, 5, 20, '%'),
   P('uzimtumas', 'Pastatytų automobilių vaizde', 'Vietos', 0, 100, 5, 60, '%'),
   R('karkasas', 'Konstrukcija', 'Konstrukcija', 'plokste', [['plokste', 'Gelžbetonio plokštė, kolonos kas 8 m'], ['plienas', 'Plieno sijos per 16 m, be kolonų tarp vietų'], ['surenkamas', 'Surenkamos TT plokštės per 16 m']]),
+  P('plokstesStoris', 'Perdangos plokštė, ne plonesnė kaip', 'Konstrukcija', 300, 450, 10, 300, 'mm', { statybininkui: true, rodyti: (p) => p.karkasas === 'plokste' }),
+  P('gruntas', 'Grunto atsparumas (tikslina geologija)', 'Konstrukcija', 100, 250, 10, 250, 'kPa', { statybininkui: true }),
   R('fasadas', 'Fasadas', 'Fasadas', 'lameles', [['atviras', 'Atviras su bortu'], ['lameles', 'Aliuminio lamelės'], ['medis', 'Medinės lamelės'], ['tinklas', 'Metalo tinklas'], ['zalias', 'Žalia siena'], ['uzdaras', 'Uždaras, betono plokštės']], { rodyti: virs }),
   R('virsus', 'Viršus', 'Fasadas', 'vietos', [['vietos', 'Stovėjimo aikštelė'], ['saule', 'Aikštelė po saulės elektrine'], ['zalias', 'Žalias stogas'], ['plokscias', 'Plokščias stogas']], { rodyti: virs }),
 ];
@@ -32,7 +34,7 @@ export const sablonai = [
   S('po-parku', 'Požeminis po parku', '2 lygiai po žeme, viršuje – parkas su medžiais', { antzeminiai: 0, pozeminiai: 2, ilgis: 78, moduliai: 3, rampa: 'tiesi', aukstis: 3.1, ev: 30 }),
   S('pusaukstis', 'Pusaukščių parkingas', 'Glaustas: pusės perstumtos per pusę aukšto, trumpos rampos', { antzeminiai: 4, pozeminiai: 1, ilgis: 54, moduliai: 2, rampa: 'pusaukstis', aukstis: 2.9, fasadas: 'medis', virsus: 'zalias' }),
   S('prekybos', 'Prekybos centro parkingas', '2 platūs lygiai su saulės elektrine ant viršaus', { antzeminiai: 2, ilgis: 110, moduliai: 4, rampa: 'isorine', nuolydis: 10, vietosPlotis: 2.6, pravaziavimas: 6.5, aukstis: 3.4, karkasas: 'surenkamas', fasadas: 'atviras', virsus: 'saule', seimos: 8, ivaziavimai: 2 }),
-  S('oro-uosto', 'Oro uosto parkingas', '7 lygiai, du dvipusiai sraigtai', { antzeminiai: 7, ilgis: 118, moduliai: 4, rampa: 'sraigtai2', nuolydis: 10, karkasas: 'plienas', aukstis: 3.2, fasadas: 'tinklas', virsus: 'plokscias', eismas: 'vienkryptis', ivaziavimai: 2 }),
+  S('oro-uosto', 'Oro uosto parkingas', '7 lygiai, du dvipusiai sraigtai, saulės elektrinė ant viršaus', { antzeminiai: 7, ilgis: 118, moduliai: 4, rampa: 'sraigtai2', nuolydis: 10, karkasas: 'plienas', aukstis: 3.2, fasadas: 'tinklas', virsus: 'saule', eismas: 'vienkryptis', ivaziavimai: 2 }),
   S('ikrovimo', 'Įkrovimo stotelė', 'Vienas lygis po saulės elektrine, visos vietos su įkrovimu', { antzeminiai: 1, ilgis: 46, moduliai: 1, ev: 100, virsus: 'saule', vietosPlotis: 2.7, vietosIlgis: 5.4, pravaziavimas: 6.5, uzkardos: false, seimos: 0, uzimtumas: 70 }),
   S('persedimo', 'Persėdimo aikštelė prie stoties', '3 lygiai, L raidės planas, žalios sienos', { antzeminiai: 3, ilgis: 94, moduliai: 3, forma: 'l', rampa: 'tiesi', nuolydis: 13, fasadas: 'zalias', virsus: 'vietos', karkasas: 'plokste' }),
   S('kombinuotas', 'Biurų kvartalo parkingas', '2 lygiai po žeme ir 3 virš žemės, uždaras fasadas', { antzeminiai: 3, pozeminiai: 2, ilgis: 70, moduliai: 2, rampa: 'tiesi', fasadas: 'uzdaras', virsus: 'zalias', ev: 50, aukstis: 3 }),

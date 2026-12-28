@@ -1,6 +1,8 @@
 // Plokštumos geometrija bokštams ir daugiabučiams. Tik skaičiai: jokio DOM ir three.
 // Kontūrai – prieš laikrodžio rodyklę, metrais.
 export const EPS = 1e-6;
+/** Atkarpos ilgis: Math.hypot čia kviečiamas šimtus tūkstančių kartų ir yra kelis kartus lėtesnis. */
+export const hyp = (x, y) => Math.sqrt(x * x + y * y);
 export const r3 = (v) => Math.round(v * 1000) / 1000;
 export const riba = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -12,7 +14,7 @@ export function plotasZ(k) {
 export const plotas = (k) => Math.abs(plotasZ(k));
 export function perimetras(k) {
   let s = 0;
-  for (let i = 0; i < k.length; i++) { const a = k[i], b = k[(i + 1) % k.length]; s += Math.hypot(b[0] - a[0], b[1] - a[1]); }
+  for (let i = 0; i < k.length; i++) { const a = k[i], b = k[(i + 1) % k.length]; s += hyp(b[0] - a[0], b[1] - a[1]); }
   return s;
 }
 export function centras(k) {
@@ -52,10 +54,10 @@ export function pjaukStac(k, x0, y0, x1, y1) {
 }
 /** Pašalina sutampančius ir vienoje tiesėje esančius taškus. */
 export function valyk(k, tol = 1e-4) {
-  let o = k.filter((p, i) => { const q = k[(i + 1) % k.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-4; });
+  let o = k.filter((p, i) => { const q = k[(i + 1) % k.length]; return hyp(p[0] - q[0], p[1] - q[1]) > 1e-4; });
   // po vieną: išmetus tašką, kaimynai vertinami iš naujo (kitaip dingtų abu gretimi beveik sutampantys taškai ir visas plotas)
   for (let i = 0; i < o.length && o.length > 2; i++) {
-    const p = o[i], a = o[(i + o.length - 1) % o.length], b = o[(i + 1) % o.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const p = o[i], a = o[(i + o.length - 1) % o.length], b = o[(i + 1) % o.length], l = hyp(b[0] - a[0], b[1] - a[1]) || 1;
     if (Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / l <= tol) { o.splice(i, 1); i--; }
   }
   return o.length > 2 ? o : [];
@@ -64,7 +66,7 @@ export function valyk(k, tol = 1e-4) {
 export function ividu(k, d) {
   const n = k.length, o = [], L = [];
   for (let i = 0; i < n; i++) {
-    const a = k[i], b = k[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const a = k[i], b = k[(i + 1) % n], l = hyp(b[0] - a[0], b[1] - a[1]) || 1;
     const nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, t = typeof d === 'function' ? d(i, a, b) : d;
     L.push([a[0] + nx * t, a[1] + ny * t, (b[0] - a[0]) / l, (b[1] - a[1]) / l]);
   }
@@ -88,7 +90,7 @@ export function viduje(k, x, y, paklaida = 1e-6) {
 export function atstumasIkiAtkarpos(x, y, a, b) {
   const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
   const t = l ? riba(((x - a[0]) * dx + (y - a[1]) * dy) / l, 0, 1) : 0;
-  return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t);
+  return hyp(x - a[0] - dx * t, y - a[1] - dy * t);
 }
 export const ikiKonturo = (k, x, y) => k.reduce((m, a, i) => Math.min(m, atstumasIkiAtkarpos(x, y, a, k[(i + 1) % k.length])), Infinity);
 export const stacViduje = (k, x0, y0, x1, y1) => staciakampis(x0, y0, x1, y1).every((p) => viduje(k, p[0], p[1], 1e-3));
@@ -139,7 +141,7 @@ export function taskaiKonturu(k, zings) {
   kampai.forEach((i0, s) => {
     const i1 = lygus ? n : kampai[(s + 1) % kampai.length] + (s + 1 >= kampai.length ? n : 0);
     let L = 0; const seg = [];
-    for (let i = i0; i < i1; i++) { const a = k[i % n], b = k[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); seg.push([a, b, l, L]); L += l; }
+    for (let i = i0; i < i1; i++) { const a = k[i % n], b = k[(i + 1) % n], l = hyp(b[0] - a[0], b[1] - a[1]); seg.push([a, b, l, L]); L += l; }
     const m = Math.max(1, Math.round(L / zings + 0.2));
     for (let j = 0; j < m; j++) {
       const u = (L * j) / m, g = seg.find((q) => u <= q[3] + q[2] + 1e-9) || seg.at(-1), t = (u - g[3]) / (g[2] || 1);
@@ -163,7 +165,7 @@ export function spindulysStac(r, p) {
 export function sienosIsPatalpu(patalpos, durys, praleisk = () => false) {
   const tieses = new Map();
   const raktas = (a, b) => {
-    let ux = b[0] - a[0], uy = b[1] - a[1]; const l = Math.hypot(ux, uy); ux /= l; uy /= l;
+    let ux = b[0] - a[0], uy = b[1] - a[1]; const l = hyp(ux, uy); ux /= l; uy /= l;
     if (ux < -1e-6 || (Math.abs(ux) <= 1e-6 && uy < 0)) { ux = -ux; uy = -uy; }
     return { ux, uy, c: -uy * a[0] + ux * a[1], k: `${Math.round(Math.atan2(uy, ux) * 2e3)}|${Math.round((-uy * a[0] + ux * a[1]) * 50)}` };
   };
@@ -175,12 +177,12 @@ export function sienosIsPatalpu(patalpos, durys, praleisk = () => false) {
   };
   for (const kont of patalpos) for (let i = 0; i < kont.length; i++) {
     const a = kont[i], b = kont[(i + 1) % kont.length];
-    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.05 || praleisk(a, b)) continue;
+    if (hyp(b[0] - a[0], b[1] - a[1]) < 0.05 || praleisk(a, b)) continue;
     const t = imk(a, b), s0 = a[0] * t.ux + a[1] * t.uy, s1 = b[0] * t.ux + b[1] * t.uy;
     t.tarpai.push([Math.min(s0, s1), Math.max(s0, s1)]);
   }
   for (const d of durys) {
-    if (Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]) < 0.05) continue;
+    if (hyp(d.b[0] - d.a[0], d.b[1] - d.a[1]) < 0.05) continue;
     const t = imk(d.a, d.b), s0 = d.a[0] * t.ux + d.a[1] * t.uy, s1 = d.b[0] * t.ux + d.b[1] * t.uy;
     t.durys.push([Math.min(s0, s1), Math.max(s0, s1), d.h]);
   }
