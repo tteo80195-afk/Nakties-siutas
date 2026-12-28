@@ -5,7 +5,7 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 836 412 € (**+27,61 %**; šablonų pokytis +20,82 % … +43,12 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 839 747 € (**+27,66 %**; šablonų pokytis +20,82 % … +43,12 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
@@ -24,7 +24,7 @@ Visų 29 šablonų sumų suma: 6 924 411 → 8 836 412 € (**+27,61 %**; šablo
 | kompaktiskas-110 | 187 515 | 238 161 | +27,01 % | 21,0 % |
 | kubas-160 | 279 994 | 341 144 | +21,84 % | 20,3 % |
 | l-150 | 245 908 | 314 984 | +28,09 % | 20,2 % |
-| mansarda-130 | 243 807 | 299 977 | +23,04 % | 24,6 % |
+| mansarda-130 | 243 807 | 303 312 | +24,41 % | 24,3 % |
 | miesto-3 | 252 416 | 317 067 | +25,61 % | 23,5 % |
 | mini-barn-60 | 151 209 | 198 406 | +31,21 % | 15,7 % |
 | pusantro-160 | 276 411 | 340 863 | +23,32 % | 25,5 % |
@@ -911,3 +911,7 @@ Poveikis: 27 šablonai, keičiasi laidų ilgiai (ELE-40, ELE-41, kubas-160 ELE-6
 ### 2026-12-28 PAGRINDINIS (dviejų užrašytų pokyčių suma po suliejimo) – `mansarda-130`
 Priežastis: STATYB ortakių trasa (88,8 → 87,1 m) ir IŠORĖS varčios pusė (ELE-41 364) galioja kartu; kiekviena šaka etaloną buvo įrašiusi atskirai.
 Poveikis: tik `mansarda-130`: mep −19,46 €; total 299 996,51 → 299 977,05 € (−0,01 %).
+
+### 2026-12-28 VIDUS (e1228): perstumiami baldai nebestatomi prie stiklinės sienos iki grindų – `mansarda-130`
+Priežastis: perkeliant baldą (kad kambarys būtų praeinamas) stiklinės sienos „durų“ zona užgoždavo lango patikrą, o svetainės virtuvės išdėstymas po to būdavo apkarpomas. Dabar lango zona tikrinama.
+Poveikis: tik `mansarda-130`, svetainėje vietoj trumpo žemų spintelių ruožo – pilna L virtuvė su sala (baldų patikra – 0 pastabų, visi 1 a. kambariai praeinami); furniture +2 810,90 €, interior +225,09 €, mep +299,35 €; total 299 977,05 → 303 312,39 € (+1,11 %).

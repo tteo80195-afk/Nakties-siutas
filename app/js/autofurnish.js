@@ -359,6 +359,9 @@
     const base = (c) => -R.edgeDoors(c.e) * 30 + (opt.preferFar ? R.doorDist([c.o.x, c.o.y]) * 0.02 : 0);
     const distinct = (list, n) => { const out = []; for (const c of list) { if (out.some((q) => q.e === c.e && Math.abs(q.s - c.s) < 25 && q.k === c.k)) continue; out.push(c); if (out.length >= n) break; } return out; };
     let cands = [], X = {};
+    // plati anga be durų: apstatymo zona saugo tik vidurį, o pasiekiamumas – visą angą; bėgimas, lendantis į ją, renkamas paskutinis
+    const openZones = R.doors.filter((q) => q.o.type === 'opening' && q.o.w > 170).map((d) => { const at = (s, k) => add(add(d.e.a, d.e.u, s), d.e.n, k); return [at(d.s0 - 4, 0), at(d.s1 + 4, 0), at(d.s1 + 4, 70), at(d.s0 - 4, 70)]; });
+    const inOpening = (c) => c.legs.some((l) => openZones.some((z) => overlap(G.itemPts(l.o, l.dm.w, l.dm.d), z)));
     const gen = () => {
     // tiesi su viršutinėmis spintelėmis (ne prieš langus)
     for (const c of distinct(R.wallCands('kit-base', { sizes: runSizes, allSizes: true, zones: kz, ...X, score: (c) => fit(c.dm.w) - R.edgeWins(c.e) * 40 + base(c) }), 30)) cands.push(Object.assign(c, { len: c.dm.w, legs: [c] }));
@@ -373,7 +376,7 @@
     }
     // mažos / siauros virtuvės: trumpesnis (150 / 120 / 90 cm) modulių bėgimas, kad kambarys nelikų be virtuvės
     for (const sz of ['150', '120', '90']) {
-      if (cands.length) break;
+      if (cands.some((c) => !inOpening(c))) break;
       for (const c of distinct(R.wallCands('kit-base', { sizes: [sz], allSizes: true, zones: kz, ...X, score: (c) => fit(c.dm.w) - R.edgeWins(c.e) * 40 + base(c) }), 12)) cands.push(Object.assign(c, { len: c.dm.w, legs: [c] }));
     }
     };
@@ -397,6 +400,7 @@
       return null;
     };
     let best = null;
+    for (const c of cands) if (inOpening(c)) c.score -= 1000;
     for (const c of cands.sort((a, b) => b.score - a.score).slice(0, 60)) {
       commitC(c);
       const t = tallFor(c);
@@ -1685,7 +1689,8 @@
     // 1) mažas pastūmimas išilgai baldo ašių (pvz. lova 10 cm į durų zoną)
     const ax = [[Math.cos(a0), Math.sin(a0)], [-Math.sin(a0), Math.cos(a0)]];
     const RW = roomCtx(p, r, { skip: new Set([it.id]) }); // perkėlimas neturi užstoti lango (apstatymo langų zona)
-    const noWin = () => { RW.why = {}; RW.check(it, dm.w, dm.d, dm.h, { useOk: true, doorShallow: true }); return !RW.why.win && !Object.keys(RW.why).some((k) => k.startsWith('item:')); }; // ne ant lango zonos ir ne ant kitų daiktų / laiptų angos
+    // ne ant lango zonos ir ne ant kitų daiktų / laiptų angos. Stiklinė siena iki grindų turi ir „durų“ zoną, todėl ji tikrinama atskirai (kitaip lango zona nepasiekiama)
+    const noWin = () => { RW.why = {}; RW.check(it, dm.w, dm.d, dm.h, { useOk: true, doorShallow: true, glazedZoneOk: true }); const P = G.itemPts(it, dm.w, dm.d); return !RW.why.win && !Object.keys(RW.why).some((k) => k.startsWith('item:')) && !RW.zones.some((Z) => Z.glazed && overlap(P, Z.shallow)); };
     for (const k of [10, -10, 20, -20, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100, 130, -130]) for (const u of ax) {
       it.x = sx + u[0] * k; it.y = sy + u[1] * k;
       if (!G.inPoly([it.x, it.y], r.pts) || !roofOk(p, it) || !noWin()) continue;
