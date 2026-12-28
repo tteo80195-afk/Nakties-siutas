@@ -1,10 +1,10 @@
-# ATEITIS – būsena 15:29 UTC
+# ATEITIS – būsena 15:36 UTC
 - **Yra:** 9 formos, 10 šablonų, 24 parametrai; 19 fasadų sistemų, ~100 medžiagų, 3 aplinkos. 200 derinių be klaidų, visi šablonai be konstrukcijos įspėjimų.
 - **1–3 ratas – padaryta:** perkrovos ≤ 100 % ir ribose (9 formos × 11 derinių), liftų laukimas ≤ 30 s, „Sluoksnių“ techninė 4 %, miestas ir vakaro dangus.
 - **4 ratas:**
   1. `sluoksniai` 225 → 72 kg plieno 1 m² (`strypai.js`): kiekvienas santvaros strypas parenkamas pagal savo jėgą iš 12 profilių (testas ≤ 80 kg/m²).
   2. „Pakilk ir apsidairyk“ (`ziurejimas.js`): kiekviename šablone 4 taškai – atriumo sodas, balkonas virš atriumo, oro tiltas, dangaus sodas pavėsyje, terasa po kupolu, apžvalgos salė, svetainė tarp santvarų. Duomenys: zonos `kamera: { is, i, zemyn }` ir `m.vaizdoTaskai: [{ pav, zona, aukstas }]`. Testas: laisva vieta, nei kolona, nei žmogus prieš akis.
-  3. Telefonas (su branduolio pataisa, išmatuota visuose 10): iš lauko ≤ 0,63, „Aukštas“ ≤ 0,70, konstrukcija ≤ 0,42 mln. trikampių; „Viduje“ ≤ 0,73, tik `bustine` 0,86. Pjūvis dar iki 1,52 mln. (`dangaus-tiltai`), 1,44 (`vartai`).
+  3. Telefonas (390 px): viskas ≤ 0,75 mln. trikampių visuose 10, tik pjūvis dar iki 1,39 mln. (`dangaus-tiltai`), 1,22 (`vartai`), ~0,87 (`suktas-bokstas`, `ziedas`). Baldų nematomi paviršiai nepiešiami, žmonės 40 % lengvesni (testas); 6 kadrai prieš ir po – skirtumo nematyti.
 - **Papildomai:** pirmame aukšte vienas priimamasis prie įėjimo ir skirtingos patalpos; medinės lamelės ir žiediniai šviestuvai; atriumas iki 26,5 m; „Liftai“ – visų bokštų suma.
 - **5 ratas:**
   1. Medžiagos ir liftai (`zinios-5.md` 1, 6): laikančios dalys – tik betonas su klase arba plienas, „medžiaga neatpažinta“ eilučių 0; liftų skaičius santraukoje, modelyje ir sąmatoje vienodas visuose 10 (testas). `zinios-7.md` 3: mažas suktas bokštas (3–5 aukštai) be klaidų (testas).

@@ -25,7 +25,7 @@ function demes(p) {
 export default (B) => {
   const T = B.THREE, kes = {}, imk = (k, f) => (kes[k] ||= f()), Y = new T.Vector3(0, 1, 0), DEZ = imk('dez', () => new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0));
   const SLAIT = imk('slait', () => new T.ExtrudeGeometry(new T.Shape([new T.Vector2(-0.5, 0), new T.Vector2(0.5, 0), new T.Vector2(0, 1)]), { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5).rotateY(Math.PI / 2));
-  const medis = (r, s, toli) => imk('m' + r + s + (toli ? 't' : ''), () => medzioGeometrija(T, r, s, toli)), zmogus = (n) => imk('z' + n, () => zmogausGeometrija(T, n, n >= 8 ? 'stovi' : 'eina')), autom = (r) => imk('a' + r, () => gatvesAutoGeometrija(T, r));
+  const MAZE = Math.min(globalThis.innerWidth || 1e4, globalThis.innerHeight || 1e4) < 600, medis = (r, s, toli) => imk('m' + r + s + (toli ? 't' : ''), () => medzioGeometrija(T, r, s, toli)), zmogus = (n) => imk('z' + n, () => zmogausGeometrija(T, n, n >= 8 ? 'stovi' : 'eina', MAZE)), autom = (r) => imk('a' + r, () => gatvesAutoGeometrija(T, r));
 
   /** Dangaus kupolas: visada už visko, nepriklauso nuo kameros far. */
   function dangus(laikas) {
@@ -89,7 +89,7 @@ export default (B) => {
   // bendri modeliai kitoms sritims
   const mod = (id, f, medz) => B.registruokModeli(id, (el, M) => { const o = new T.Group(); for (const [geom, md, s] of f(el)) { const m = new T.Mesh(geom, M(md || medz)); m.scale.setScalar(s); m.castShadow = true; o.add(m); } return o; });
   mod('zmogus', (el) => [[zmogus((el.meta?.vaizdui?.nr ?? [...String(el.id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7)) % 12), 'figuros', (el.dydis?.[2] || 1.75) / 1.75]]);
-  mod('zmogus-sedi', (el) => [[imk('zs' + (el.meta?.vaizdui?.nr || 0) % 4, () => zmogausGeometrija(T, 20 + (el.meta?.vaizdui?.nr || 0) % 4, 'sedi')), 'figuros', 1]]);
+  mod('zmogus-sedi', (el) => [[imk('zs' + (el.meta?.vaizdui?.nr || 0) % 4, () => zmogausGeometrija(T, 20 + (el.meta?.vaizdui?.nr || 0) % 4, 'sedi', MAZE)), 'figuros', 1]]);
   for (const r of MEDZIAI) mod('medis-' + r, (el) => { const nr = (el.meta?.vaizdui?.nr || 0) % 3, m = medis(r, nr + 1), h = el.dydis?.[2] || 7; return [[m.laja, el.medz?.startsWith('lapija') ? el.medz : 'lapija', h], ...(m.kamienas ? [[m.kamienas, 'zieve', h]] : [])]; });
   for (const r of AUTO) mod('gatves-' + r, () => [[autom(r), 'figuros', 1]]);
 };
