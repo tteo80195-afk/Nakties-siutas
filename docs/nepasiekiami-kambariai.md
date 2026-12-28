@@ -4,7 +4,7 @@ Matuota tuo pačiu ėjimo kodu kaip programoje (`_collide`, `_floorAt`), slaptos
 
 Priežastys: laiptai užima visą holo plotį ir už jų lieka užtvertos durys; rūsio laiptai išlenda po kito aukšto laiptais; laiptų gale nėra vietos išlipti; durų vidurys ant dviejų kambarių pertvaros.
 
-## Pataisyta: 44 šablonai, 316 kambariai
+## Pataisyta: 49 šablonai, 375 kambariai
 
 Normų radinių pokytis kiekviename: 0 (jei kitaip – parašyta). „3D“ – tikras atidarymas naršyklėje: nepasiekiami be baldų / su baldais. Kaina – kortelės (su baldais).
 
@@ -27,11 +27,13 @@ Normų radinių pokytis kiekviename: 0 (jei kitaip – parašyta). „3D“ – 
 | `g-15-1-4-1` | 4 | 0 | 0 / 0 | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 3 | 345371 → 344558 | -813 |
 | `g-15-1-4-3` | 14 | 0 | 0 / 0 | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 2 | 408963 → 407647 | -1316 |
 | `g-15-1-4-5` | 14 | 0 | 0 / 0 | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 1 | 354155 → 353765 | -390 |
+| `g-15-1-5-2` | 16 | 0 | nepatikrinta | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 6 | 415305 → 414779 | -526 |
 | `g-15-1-5-3` | 19 | 0 | 0 / 0 | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 3 | 395382 → 394137 | -1245 |
 | `g-15-1-5-4` | 2 | 0 | 0 / 0 | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 7 | 411360 → 409068 | -2292 |
 | `g-2-0-4-2` | 1 | 0 | 0 / 0 | 0→1 a.: tiesūs | 3 | 319003 → 318635 | -368 |
 | `g-2-0-4-4` | 1 | 0 | 0 / 0 | 0→1 a.: tiesūs | 1 | 303955 → 302933 | -1022 |
 | `g-2-0-4-5` | 1 | 0 | 0 / 0 | 0→1 a.: tiesūs | 2 | 311442 → 311455 | +13 |
+| `g-2-0-5-3` | 2 | 0 | nepatikrinta | 0→1 a.: U su pasukamomis pakopomis | 5 | 351481 → 355196 | +3715 |
 | `g-2-0-5-5` | 1 | 0 | 0 / 0 | 0→1 a.: tiesūs | 2 | 314906 → 314184 | -722 |
 | `g-2-0-6-1` | 1 | 0 | 0 / 0 | 0→1 a.: tiesūs | 4 | 342882 → 341780 | -1102 |
 | `g-2-0-6-2` | 1 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis | 1 | 373782 → 374749 | +967 |
@@ -48,23 +50,21 @@ Normų radinių pokytis kiekviename: 0 (jei kitaip – parašyta). „3D“ – 
 | `g-2-1-4-5` | 9 | 0 | 0 / 0 | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 3 | 393557 → 392317 | -1240 |
 | `g-2-1-5-1` | 16 | 0 | 0 / 0 | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 2 | 416669 → 416629 | -40 |
 | `g-2-1-5-2` | 15 | 0 | 0 / 0 | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 1 | 414953 → 414176 | -777 |
+| `g-2-1-6-1` | 17 | 0 | nepatikrinta | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 6 | 490003 → 490568 | +565 |
 | `g-2-1-6-2` | 17 | 0 | 0 / Dušas1 | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 2 | 420510 → 420264 | -246 |
+| `g-2-2-4-2` | 19 | 0 | 0 / 0 | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 5 | 462440 → 461747 | -693 |
 | `g-3-0-4-1` | 7 | 0 | 0 / 0 | 1→2 a.: tiesūs | 0 | 320390 → 319042 | -1348 |
+| `g-3-1-4-1` | 5 | 0 | nepatikrinta | 1→2 a.: tiesūs | 0 | 355479 → 355655 | +176 |
 | `inf-2a-0r-3m-03` | 5 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis | 0 | 205838 → 207529 | +1691 |
 | `inf-ma-0r-1m-02` | 4 | 0 | 0 / 0 | nekeisti | 1 | 165440 → 164936 | -504 |
 | `inf-ma-0r-1m-04` | 5 | 0 | 0 / 0 | nekeisti | 1 | 194398 → 194269 | -129 |
 | `inf-ma-0r-2m-01` | 3 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis | 2 | 201266 → 204535 | +3269 |
 
-## `g-` likę: 9
+## `g-` likę: 4
 
-- `g-15-1-5-2` – 16: Kabinetas (0), Miegamasis (1), Drabužinė (1), Vonia (1), Dušas (1), Koridorius (1), Vaikų kambarys 1 (1), Vaikų kambarys 2 (1), Vaikų kambarys 3 (1), Sandėliukas (1), Pirtis (−1), Dušas (−1), Kino kambarys (−1), Rūsio koridorius (−1), Techninė patalpa (−1), Sandėlis (−1)
-- `g-2-0-5-3` – 2: Vonia (1), Dušas (1)
-- `g-2-1-6-1` – 17: WC (0), Skalbykla (0), Miegamasis (1), Drabužinė (1), Vonia (1), Dušas (1), Vaikų kambarys 4 (1), Koridorius (1), Vaikų kambarys 1 (1), Vaikų kambarys 2 (1), Vaikų kambarys 3 (1), Sandėliukas (1), Techninė patalpa (−1), Sandėlis (−1), Rūsio koridorius (−1), Sporto salė (−1), Skalbykla (−1)
 - `g-2-2-4-1` – 3: Skalbykla (0), Dušas (1), Kino kambarys (−1)
-- `g-2-2-4-2` – 19: Skalbykla (0), Miegamasis (1), Drabužinė (1), Vonia (1), Dušas (1), Koridorius (1), Vaikų kambarys 1 (1), Vaikų kambarys 2 (1), Sandėliukas (1), Pirtis (−1), Dušas (−1), Kino kambarys (−1), Rūsio koridorius (−1), Techninė patalpa (−1), Sandėlis (−1), Sandėlis (−2), Šilumos punktas (−2), Rūsio koridorius (−2), Kino kambarys (−2)
 - `g-2-2-5-1` – 21: WC (0), Skalbykla (0), Miegamasis (1), Drabužinė (1), Vonia (1), Dušas (1), Koridorius (1), Vaikų kambarys 1 (1), Vaikų kambarys 2 (1), Vaikų kambarys 3 (1), Sandėliukas (1), Pirtis (−1), Dušas (−1), Kino kambarys (−1), Rūsio koridorius (−1), Techninė patalpa (−1), Sandėlis (−1), Sandėlis (−2), Šilumos punktas (−2), Rūsio koridorius (−2), Kino kambarys (−2)
 - `g-2-2-5-2` – 4: Skalbykla (0), Dušas (1), Vyno rūsys (−1), Sporto salė (−1)
-- `g-3-1-4-1` – 5: Miegamasis (2), Vonia (2), Koridorius (2), Kambarys (2), Sandėliukas (2)
 - `g-3-1-4-2` – 11: Dušas (1), Miegamasis (2), Vonia (2), Koridorius (2), Kambarys (2), Sandėliukas (2), Techninė patalpa (−1), Sandėlis (−1), Rūsio koridorius (−1), Sporto salė (−1), Skalbykla (−1)
 
 ## `inf-` likę (IŠORĖ): 32
