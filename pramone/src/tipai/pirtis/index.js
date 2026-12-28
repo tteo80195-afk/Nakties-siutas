@@ -4,7 +4,7 @@ import { planuok, H, H_RUSIO, PIRTYS } from './planas.js';
 import { atkarpos, durys, langai, vidiniaiStiklai, APD, sienuElementai, centrasT, isorine } from './sienos.js';
 import { irenkPirti } from './iranga.js';
 import { baseinoSkyle, konstrukcija, KONSTR } from './konstrukcija.js';
-import { kolonuVietos } from './kolonos.js';
+import { fasadoKolonos, kolonuVietos } from './kolonos.js';
 import { MIKRO, N } from './normos.js';
 import { tikrink } from './tikrinimas.js';
 import { sablonai } from './sablonai.js';
@@ -67,7 +67,7 @@ function statyk(p, kf) {
   const pl = planuok(p, kf), K0 = KONSTR[p.konstrukcija], f1 = FAS[p.fasadas];
   // Antras fasado akcentas: salė – kita medžiaga, kad tūriai skirtųsi
   const f2 = { rastai: 'p-lentos-rudos', medis: 'p-tinkas', degintas: 'p-lentos-rudos', plyta: 'p-klintis', akmuo: 'p-klintis', skalda: 'p-lentos-rudos', tinkas: 'p-lentos-rudos', varis: 'p-akmuo-tamsus' }[p.fasadas];
-  const K = { ...K0, pertvara: 'p-dazai', pirtis: { drebule: 'p-drebule', termo: 'p-termo', kedras: 'p-kedras' }[p.suolai], fasadas: (s) => (['sale', 'galerija'].includes(s.a.r) && p.kompozicija !== 'kupolai' && p.kompozicija !== 'juosta' && !(s.a.r === 'galerija' && p.kompozicija !== 'kiemas') ? f2 : f1) + `-${LAIKO[p.konstrukcija]}`, tuscias: LAIKO[p.konstrukcija] === 'klt' ? apv(1 - 0.14 / K0.ts, 2) : 0, durys: (g) => ({ sauna: 'v-stiklas-pilkas', iejimas: 'v-stiklas', terasa: 'v-stiklas', stikl: 'v-stiklas', tarnyb: 'v-antracitas', avarinis: 'v-antracitas', gaisr: 'v-antracitas' })[g.tipas] || 'v-azuolas' };
+  const K = { ...K0, pertvara: 'p-dazai', pirtis: { drebule: 'p-drebule', termo: 'p-termo', kedras: 'p-kedras' }[p.suolai], fasadas: (s) => (['sale', 'galerija'].includes(s.a.r) && p.kompozicija !== 'kupolai' && p.kompozicija !== 'juosta' && !(s.a.r === 'galerija' && p.kompozicija !== 'kiemas') ? f2 : f1) + `-${LAIKO[p.konstrukcija]}`, vsiena: p.konstrukcija === 'muras' ? 'p-dazytas-gelzbetonis' : null, tuscias: LAIKO[p.konstrukcija] === 'klt' ? apv(1 - 0.14 / K0.ts, 2) : 0, durys: (g) => ({ sauna: 'v-stiklas-pilkas', iejimas: 'v-stiklas', terasa: 'v-stiklas', stikl: 'v-stiklas', tarnyb: 'v-antracitas', avarinis: 'v-antracitas', gaisr: 'v-antracitas' })[g.tipas] || 'v-azuolas' };
   const turH = Object.fromEntries(pl.turiai.map((t) => [t.id, t.h])), hS = (r) => (r.aukstas < 0 ? H_RUSIO : turH[r.turis] || H);
   const viso = [], truksta = [];
   for (const nr of [-1, 0, 1]) {
@@ -96,7 +96,7 @@ function statyk(p, kf) {
   for (const z of zonos) { const r = pl.patalpos.find((q) => q.id === z.id); if (!r.st || r.lauke || z.kontura.length !== 4) continue; const g = ribos(z.kontura), d = [0, 0, 0, 0], K4 = [g.x0, g.y0, g.x1, g.y1];
     for (const s of viso) { if (s.a !== r && s.b !== r) continue; const X = Math.abs(s.u[0]) > 0.5, v = X ? s.p0[1] : s.p0[0], i = X ? (Math.abs(v - g.y0) < Math.abs(v - g.y1) ? 1 : 3) : Math.abs(v - g.x0) < Math.abs(v - g.x1) ? 0 : 2; d[i] = Math.max(d[i], (s.isor ? 0 : s.t / 2) + APD); }
     const [a, b, c, e] = K4.map((v, i) => apv(v + (i < 2 ? 1 : -1) * d[i], 3)); z.vidus = [[a, b], [c, b], [c, e], [a, e]]; }
-  const kol = kolonuVietos(pl, viso, p.antras ? 2.9 : 3.5);
+  const kol = kolonuVietos(pl, viso, p.antras ? 2.9 : 3.2); kol.push(...fasadoKolonos(viso));
   el.push(...irenkPirti(zonos, pl.baseinai, p, pl.pr, kol)); const { el: ke, kn } = konstrukcija(pl, viso, K, p, zonos, kol); el.push(...ke);
   return { pl, zonos, el, kn, viso, truksta, K };
 }
